@@ -17,30 +17,19 @@ namespace threeTermHofstadter_twoCycle
 
 private abbrev seed (xs : Array ℤ) (M : ℤ) := ((xs.push 2).push M).push 2
 
-private theorem lookup_push (xs : Array ℤ) (v j : ℤ) :
-    threeTermHofstadterLookup true (xs.push v) j =
-      if j = (xs.size : ℤ) + 1 then some v else threeTermHofstadterLookup true xs j := by
-  by_cases hj : j ≤ 0
-  · simp [threeTermHofstadterLookup, hj, show j ≠ (xs.size : ℤ) + 1 by omega]
-  · simp only [threeTermHofstadterLookup, hj, ite_false, Array.getElem?_push]
-    simp only [show ((j - 1).toNat = xs.size) ↔ j = (xs.size : ℤ) + 1 by omega]
-
-private theorem lookup_nonpos (xs : Array ℤ) {j : ℤ} (hj : j ≤ 0) :
-    threeTermHofstadterLookup true xs j = some 0 := by simp [threeTermHofstadterLookup, hj]
-
 -- The two entries equal to 2 both select the middle entry M.
 private theorem next_double (xs : Array ℤ) {M : ℤ} (hM : (xs.size : ℤ) + 5 ≤ M) :
     threeTermHofstadterNext true (seed xs M) = some (M + M) := by
   simp (disch := omega) only [threeTermHofstadterNext, seed, Array.size_push, Nat.cast_add,
-    Nat.cast_one, lookup_push, ite_eq_left, ite_eq_right, lookup_nonpos, Option.bind_some,
-    Option.map_some, add_zero]
+    Nat.cast_one, threeTermHofstadterLookup_push, ite_eq_left, ite_eq_right,
+    threeTermHofstadterLookup_true_of_nonpos, Option.bind_some, Option.map_some, add_zero]
 
 -- Both large entries now select padded zeros, leaving just the previous 2.
 private theorem next_two (xs : Array ℤ) {M : ℤ} (hM : (xs.size : ℤ) + 5 ≤ M) :
     threeTermHofstadterNext true ((seed xs M).push (M + M)) = some 2 := by
   simp (disch := omega) only [threeTermHofstadterNext, seed, Array.size_push, Nat.cast_add,
-    Nat.cast_one, lookup_push, ite_eq_left, ite_eq_right, lookup_nonpos, Option.bind_some,
-    Option.map_some, add_zero, zero_add]
+    Nat.cast_one, threeTermHofstadterLookup_push, ite_eq_left, ite_eq_right,
+    threeTermHofstadterLookup_true_of_nonpos, Option.bind_some, Option.map_some, add_zero, zero_add]
 
 /-- Read the last term after extending a prefix by the given number of steps. -/
 private def lastAfter (xs : Array ℤ) (k : ℕ) : Option ℤ :=
@@ -54,7 +43,7 @@ private theorem lastAfter_succ {xs : Array ℤ} {v : ℤ}
     Nat.add_right_comm xs.size 1 k, Nat.add_assoc]
 
 private theorem lastAfter_push (xs : Array ℤ) (v : ℤ) : lastAfter (xs.push v) 0 = some v := by
-  simp [lastAfter, threeTermHofstadterExtend, lookup_push]
+  simp [lastAfter, threeTermHofstadterExtend, threeTermHofstadterLookup_push]
 
 -- Beyond a suffix 2, M, 2, the next two terms are 2M, 2. They give another
 -- suffix of the same form, with a larger prefix and a doubled middle entry.
@@ -107,8 +96,8 @@ public theorem threeTermHofstadter_twoCycle {K : ℕ} (hK : 1 ≤ K) {M : ℤ}
         threeTermHofstadterTerm true (a ++ [2, M, 2]) j =
           threeTermHofstadterLookup true (seed a.toArray M) j := by
       rw [threeTermHofstadterTerm_of_le_length _ _ (by simpa using hj), hseed]
-    simp (disch := omega) only [hinit, seed, lookup_push, Array.size_push, List.size_toArray,
-      Nat.cast_add, Nat.cast_one, ite_eq_left, ite_eq_right]
+    simp (disch := omega) only [hinit, seed, threeTermHofstadterLookup_push, Array.size_push,
+      List.size_toArray, Nat.cast_add, Nat.cast_one, ite_eq_left, ite_eq_right]
     simp
   case succ.succ =>
     have hterm (n : ℕ) : threeTermHofstadterTerm true (a ++ [2, M, 2]) (a.length + 3 + n) =

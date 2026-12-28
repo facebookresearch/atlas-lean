@@ -3,6 +3,7 @@
 Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, contractible and locally contractible spaces, the fundamental group and groupoid, covering spaces and deck transformations, fibre bundles and topological vector bundles, CW complexes, higher and relative homotopy groups with their exact sequences, homotopy groups of spheres, H-spaces and Hopf invariant one, spectra and stable equivalence, and deforming families of maps to be adapted to an open cover; simplicial methods are in Simplicial homotopy theory and model categories in Model categories and homotopical algebra.
 
 - [Paths and path homotopies](paths-and-path-homotopies/README.md)
+- [Homotopy lifting for covering spaces](homotopy-lifting-for-covering-spaces/README.md)
 - [Contractibility and local contractibility](contractibility-and-local-contractibility/README.md)
 - [Bing's house with two rooms](bing-s-house-with-two-rooms/README.md)
 - [Cones and suspensions](cones-and-suspensions/README.md)
@@ -42,4 +43,5 @@ Sources: [Frédéric Paulin, *Topologie, analyse et calcul différentiel*, E.92,
 - [Quotient $X/A$ of a CW complex $X$ by a subcomplex $A$: a CW complex whose cells are the cells of $X - A$ together with one $0$-cell, the image of $A$](cw-quotient-by-subcomplex.md)
 - [Subcomplex of a CW complex: a closed subspace that is a union of cells; a CW pair $(X, A)$](cw-subcomplex.md)
 - [Homotopy of continuous maps](homotopy.md)
-- [The mapping cylinder $M_f$ of a map $f\colon X \to Y$ deformation retracts onto $Y$, by a retraction $r\colon M_f \to Y$ with $r \circ i = f$ for the inclusion $i\colon X \to M_f$](mapping-cylinder-deformation-retracts-onto-target.md)
+- [Homotopy relative to a subspace](homotopy-relative-to-a-subspace.md)
+- [Mapping cylinders](mapping-cylinders/README.md)

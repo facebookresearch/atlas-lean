@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/dynamic-information-transfer-lower-bounds/lg-pos.md"}], "id": "af_b30017d9b88077565d1b6f67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CellProbe.lg_pos"}}]}

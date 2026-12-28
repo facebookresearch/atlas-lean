@@ -5,7 +5,7 @@ An *interactive machine* $M$ with imported interface $I$ and exported interface 
 ## Depends on
 
 - [UC emulation](../uc-emulation.md)
-- [Packages and composition in state-separating proofs](../../../security-games/state-separating-proofs/ssp-packages.md)
+- [Packages with an initial state law and separate imports, and their composition](../../../security-games/state-separating-proofs/state-packages.md)
 
 ## Sources
 

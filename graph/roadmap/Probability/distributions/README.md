@@ -6,3 +6,4 @@ Named discrete and continuous laws and their moments, densities, mass functions 
 - [Continuous distributions](continuous/README.md)
 - [Distribution functions and quantiles](distribution-functions/README.md)
 - [Affine contrasts of independent normal variables](has-law-affine-normal.md)
+- [Uniform laws relative to a reference measure](uniform-laws-relative-to-a-reference-measure/README.md)

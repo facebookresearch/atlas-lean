@@ -337,9 +337,8 @@ theorem hclib_forward_at_zero (q : ℝ) :
     not_false_eq_true, zero_pow, mul_zero]
   norm_num
 
-/-- At `q = 2` the inequality raised to `2/q` is an equality; the hypotheses `0 ≤ t ≤ 1` are not
-needed. -/
-theorem hclib_reverse_of_bts {t : ℝ} (_ht0 : 0 ≤ t) (_ht1 : t ≤ 1) :
+/-- At `q = 2` the inequality raised to `2/q` is an equality for every real `t`. -/
+theorem hclib_reverse_of_bts {t : ℝ} :
     (((1 + t) ^ (2 : ℝ) + (1 - t) ^ (2 : ℝ)) / 2) ^ (2 / (2 : ℝ)) = 1 + ((2 : ℝ) - 1) * t ^ 2 := by
   rw [show (2 : ℝ) / 2 = 1 by norm_num, Real.rpow_one, show ((2 : ℝ) - 1) = 1 by norm_num,
     Real.rpow_two, Real.rpow_two]

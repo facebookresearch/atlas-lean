@@ -12,6 +12,7 @@ public import CSLibExt.Algorithms.Lean.MDP.HistoryPolicy
 public import Mathlib.Order.LiminfLimsup
 
 import Mathlib.Analysis.SpecificLimits.Basic
+import CSLibExt.Algorithms.Lean.MDP.HistoryPolicyStationary
 
 /-!
 # Verification theorem for average-cost Markov decision processes
@@ -45,6 +46,8 @@ bounded. The averages are bounded too, so the lim inf in `ℝ` is the usual one.
 `g + h(s) = min_a (c(s, a) + ∑ s', P(s' | s, a) h(s'))`, `σ` is greedy for `h`, the competing
 policies are deterministic Markov policies and the average cost is a lim sup.
 -/
+
+open Cslib.Algorithms.Lean.MarkovDecision.HistoryPolicy (sum_law_succ_mul)
 
 @[expose] public section
 
@@ -84,31 +87,17 @@ private theorem stateMean_zero (f : S → ℝ) : stateMean M hM π s₀ f 0 = f 
   change ∑ s : S, (law M hM π s₀ 0 s).toReal * f s = f s₀
   simp [hlaw]
 
-/-- Integrating over the last action and state of a history of `t + 1` transitions. -/
-private theorem sum_law_succ (t : ℕ) (F : History S A t → A → S → ℝ) :
-    ∑ p : History S A t × (A × S), (law M hM π s₀ (t + 1) p).toReal * F p.1 p.2.1 p.2.2 =
-      ∑ x : History S A t, (law M hM π s₀ t x).toReal *
-        ∑ a, (π.actionLaw t x a).toReal * ∑ s, M.prob (History.last t x) a s * F x a s := by
-  rw [Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Fintype.sum_prod_type, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [Finset.mul_sum, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun s _ => ?_
-  rw [law_toReal_apply_succ M hM π s₀ t x a s]
-  ring
-
 private theorem expectedReward_eq_stepMean (t : ℕ) :
     π.expectedReward M hM s₀ t = stepMean M hM π s₀ M.reward t := by
   unfold expectedReward stepMean
-  rw [sum_law_succ M hM π s₀ t fun x a _ => M.reward (History.last t x) a]
+  rw [sum_law_succ_mul M hM π s₀ t fun x a _ => M.reward (History.last t x) a]
   simp only [← Finset.sum_mul, hM.2, one_mul]
 
 private theorem stateMean_succ (f : S → ℝ) (t : ℕ) :
     stateMean M hM π s₀ f (t + 1) =
       stepMean M hM π s₀ (fun s a => ∑ s', M.prob s a s' * f s') t := by
   change ∑ p : History S A t × (A × S), (law M hM π s₀ (t + 1) p).toReal * f p.2.2 = _
-  exact sum_law_succ M hM π s₀ t fun _ _ s => f s
+  exact sum_law_succ_mul M hM π s₀ t fun _ _ s => f s
 
 private theorem add_stateMean (g : ℝ) (f : S → ℝ) (t : ℕ) :
     g + stateMean M hM π s₀ f t = stepMean M hM π s₀ (fun s _ => g + f s) t := by

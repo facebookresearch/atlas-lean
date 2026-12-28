@@ -18,7 +18,7 @@ example (A : (PowerSeries ℚ)ˣ) :
     coeff 2 (↑A⁻¹ : PowerSeries ℚ) * coeff 0 (A : PowerSeries ℚ) +
       coeff 1 (↑A⁻¹ : PowerSeries ℚ) * coeff 1 (A : PowerSeries ℚ) +
       coeff 0 (↑A⁻¹ : PowerSeries ℚ) * coeff 2 (A : PowerSeries ℚ) = 0 := by
-  have h := power_coeff_convolution_zpow A (-1) 1 (by decide) (by decide) 2
+  have h := power_coeff_convolution_zpow A (-1) 1 (by decide) 2
   norm_num [Finset.sum_range_succ] at h ⊢
   linear_combination h / 2
 
@@ -26,6 +26,6 @@ example (A : (PowerSeries ℚ)ˣ) :
 example (A : (PowerSeries ℚ)ˣ) :
     2 * coeff 1 (↑A⁻¹ : PowerSeries ℚ) * coeff 0 ((↑A⁻¹ : PowerSeries ℚ) ^ 2) =
       coeff 0 (↑A⁻¹ : PowerSeries ℚ) * coeff 1 ((↑A⁻¹ : PowerSeries ℚ) ^ 2) := by
-  have h := power_coeff_convolution_zpow A (-1) (-2) (by decide) (by decide) 1
+  have h := power_coeff_convolution_zpow A (-1) (-2) (by decide) 1
   norm_num [Finset.sum_range_succ, zpow_neg, ← inv_pow] at h ⊢
   linear_combination 2 * h

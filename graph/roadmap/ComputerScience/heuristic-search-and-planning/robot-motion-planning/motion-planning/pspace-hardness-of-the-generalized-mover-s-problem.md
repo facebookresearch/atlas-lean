@@ -21,8 +21,13 @@ A good expansion adds a page for each pending prerequisite below and links it un
 
 ## Depends on
 
-- [Semi-algebraic motion planning instances and input size](semi-algebraic-motion-planning-instances-and-input-size.md)
+- [Semi-algebraic motion planning queries](semialgebraic-motion-planning-queries.md)
+- [Binary inputs for motion planning](binary-inputs-for-motion-planning.md)
 - [Polynomial space for decision problems](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

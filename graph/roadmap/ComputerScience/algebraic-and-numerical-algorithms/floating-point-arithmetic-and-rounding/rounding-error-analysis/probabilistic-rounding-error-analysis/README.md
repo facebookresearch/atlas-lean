@@ -7,7 +7,6 @@ Worst-case rounding error bounds grow like $nu$, through the constant $\gamma_n 
 - [Is Rounding Pair](is-rounding-pair.md)
 - [Probability Up](probability-up-2.md)
 - [Round](round.md)
-- [Law](law-2.md)
 - [Seeds](seeds.md)
 - [Proportional stochastic rounding](stochastic-rounding-specification.md)
 - [Stochastic rounding](stochastic-rounding.md)

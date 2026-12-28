@@ -12,6 +12,7 @@
 - [Security of Yao's garbled-circuit protocol against semi-honest adversaries](security-of-yao-s-garbled-circuit-protocol.md)
 - [UC emulation](uc-emulation.md)
 - [Emulation for one-exchange bit protocols](one-exchange-bit-protocols/README.md)
+- [External writes, sessions and caller compliance in UC](uc-writes-sessions-and-compliance/README.md)
 - [Universal composition theorem](universal-composition-theorem.md)
 - [Foundations of Semi-Honest Multiparty Computation](semi-honest-mpc-foundations/README.md)
 - [Arithmetic MPC: BGW, Beaver Triples and SPDZ](arithmetic-mpc-protocols/README.md)
@@ -30,3 +31,4 @@
 - [Authorization](to-scheme-authorized-iff.md)
 - [Reconstruction by any recombination vector](reconstruct-of-coefficients.md)
 - [Comparing joint share laws](share-law-equivalent-iff.md)
+- [Yao's simulated tables decode to the prescribed output](yao-simulated-tables-decode.md)

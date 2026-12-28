@@ -58,11 +58,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **PARALLEL PROCESSOR TOTAL FLOW TIME belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted parallelProcessorTotalFlowTime_mem_NP :
-    parallelProcessorTotalFlowTimeDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to PARALLEL PROCESSOR TOTAL FLOW TIME.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 

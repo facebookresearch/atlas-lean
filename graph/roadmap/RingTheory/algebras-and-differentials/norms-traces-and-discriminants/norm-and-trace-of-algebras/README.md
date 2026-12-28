@@ -5,6 +5,7 @@
 - [Computing the norm of a power-basis generator](norm-of-a-power-basis-generator/README.md)
 - [The trace commutes with base change](trace-base-change.md)
 - [Conjugation, trace and norm in quadratic algebras](quadratic-algebra-trace-and-norm/README.md)
+- [Multiplication matrices and discriminants after localization](multiplication-matrices-and-discriminants-after/README.md)
 - [Norm in a product algebra is the product of norms](norm-prod.md)
 - [Norm on a subsingleton algebra is one](norm-of-subsingleton.md)
 
@@ -29,3 +30,5 @@ Multiplication by an element gives a linear endomorphism of the algebra. Its tra
 - [Composition of norms in a free algebra tower](norm-in-a-tower.md)
 - [The trace pairing of a commutative algebra](algebra-trace-pairing.md)
 - [Separability, a nonzero trace and nondegeneracy of the trace pairing](separability-and-the-trace-pairing.md)
+- [Trace-dual bases in separable extensions](trace-dual-bases-in-separable-extensions/README.md)
+- [Self-dual normal bases of finite fields](self-dual-normal-bases-of-finite-fields/README.md)

@@ -10,7 +10,7 @@ The reduction of $\Phi$ by $b,d$ is the tuple obtained by replacing $a_\bot$ by 
 
 ## Depends on
 
-- [Modular lattice](../modular-lattice.md)
+- [Modular lattice](../modularity-of-a-lattice/modular-lattice.md)
 - [Von Neumann frames in modular lattices](von-neumann-frame.md)
 
 ## Proof depends on

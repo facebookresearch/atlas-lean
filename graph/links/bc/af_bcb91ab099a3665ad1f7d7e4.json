@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/missed-dose-protocols-under-random-nonadherence/interval-exposure.md"}], "id": "af_bcb91ab099a3665ad1f7d7e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NonadherentBolusDosingWanted.intervalExposure"}}]}

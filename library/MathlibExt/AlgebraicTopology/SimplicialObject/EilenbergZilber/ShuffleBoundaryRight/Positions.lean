@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleBoundaryRight.Injective
+import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleBoundaryLeft.Positions
 
 @[expose] public section
 
@@ -77,22 +78,6 @@ theorem map_insertSuccAbove_rightBoundaryPredecessorPositions
           (rightBoundaryPredecessorPositions s r hr)) = s.rightPositions := by
   rw [insertSuccAbove_rightBoundaryPredecessorPositions,
     map_rightBoundarySourcePositions]
-
-private theorem right_succAbove_eq_of_adj {n : ℕ} {r : Fin (n + 1)} {y : Fin n}
-    {lower upper : Fin (n + 1)} (hyEq : r.succAbove y = lower)
-    (hrEq : r = upper) (hAdj : lower.val + 1 = upper.val) :
-    r = y.succ := by
-  subst lower
-  subst upper
-  apply Fin.ext
-  by_cases hlt : y.castSucc < r
-  · rw [Fin.succAbove_of_castSucc_lt _ _ hlt] at hAdj
-    simpa only [Fin.val_castSucc, Fin.val_succ] using hAdj.symm
-  · have hle : r ≤ y.castSucc := Fin.not_lt.mp hlt
-    rw [Fin.succAbove_of_le_castSucc _ _ hle] at hAdj
-    have hleVal : r.val ≤ y.val := hle
-    simp only [Fin.val_succ] at hAdj
-    omega
 
 noncomputable def rightBoundaryPredecessorShuffle (s : Shuffle p (q + 1))
     (r : Fin (p + q + 1)) (hr : r ∈ rightBoundarySourcePositions s) :
@@ -186,7 +171,7 @@ theorem rightBoundaryPair_surjective :
             (rightBoundaryFinEquiv.symm upper).val := by
         simpa using hadj
       have hrSucc : r = y.succ :=
-        right_succAbove_eq_of_adj hyEq rfl hAdjSource
+        succAbove_eq_of_adj hyEq rfl hAdjSource
       let a : Fin (q + 2) := Fin.succ (Fin.castSucc k)
       have ha : rightInsertedPosition t a = r := by
         simpa [a, hk] using hrSucc.symm

@@ -1,5 +1,6 @@
 # Explicit bounds for the nth prime
 
+- [Dusart's lower bound for the $n$th prime with constant $2.1$](dusart-nth-prime-lower-bound.md)
 - [Axler's lower bound for the $n$th prime](axler-nth-prime-lower-bound.md)
 - [Axler's upper bound for the $n$th prime](axler-nth-prime-upper-bound.md)
 - [Proof steps for Axler's bounds for the $n$th prime](axler-nth-prime-bounds-proof/README.md)

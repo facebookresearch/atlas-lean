@@ -206,8 +206,7 @@ private theorem candidates_mod_eight (L : LucasSequenceParams) (hP : L.p ≠ 0)
       rw [hp2, hqz]
       decide
     | more k ih0 ih1 =>
-      have hs := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L) 2 1
-        (by decide)).1 k
+      have hs := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L) 2 1).1 k
       rw [hv2] at hs
       have hs' := congrArg (fun z : ℤ => (z : ZMod 8)) hs
       push_cast at hs'
@@ -219,8 +218,7 @@ private theorem candidates_mod_eight (L : LucasSequenceParams) (hP : L.p ≠ 0)
   have hquot (n : ℕ) : L.p * W n = lucasU L (2 * n) :=
     Int.mul_ediv_cancel' ((p_dvd_lucasU_two_mul_and_lucasV_of_odd L).1 n)
   have hwrec (n : ℕ) : W (n + 2) = (L.p ^ 2 - 2 * L.q) * W (n + 1) - L.q ^ 2 * W n := by
-    have hs := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L) 2 0
-      (by decide)).1 n
+    have hs := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L) 2 0).1 n
     simp only [Nat.add_zero, hv2] at hs
     apply mul_left_cancel₀ hP
     linear_combination hs + hquot (n + 2) - (L.p ^ 2 - 2 * L.q) * hquot (n + 1) +

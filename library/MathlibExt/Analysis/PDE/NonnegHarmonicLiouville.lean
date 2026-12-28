@@ -34,7 +34,7 @@ namespace NonnegHarmonicLiouville
 nonnegative on $\mathbb R^n$, then $h$ is constant.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-22.10, p. 336. -/
+22.10, p. 336 (not read; unverified). -/
 theorem eq_of_harmonicOnNhd_univ_of_nonneg {n : ℕ} {h : EuclideanSpace ℝ (Fin n) → ℝ}
     (hh : HarmonicOnNhd h univ) (hpos : ∀ x, 0 ≤ h x) (x y : EuclideanSpace ℝ (Fin n)) :
     h x = h y := by

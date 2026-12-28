@@ -104,10 +104,6 @@ theorem floodFromLeft_subset (ω : ConfigSpace (Sym2 (Site 2))) (α β m m' c d 
   obtain ⟨ww⟩ := w
   exact boxMinusP_walk_dest ω α β m m' c d xB hxB hxbox hxP ww
 
-theorem arcS_leftRegion_subset_box (ω : ConfigSpace (Sym2 (Site 2))) (α β m m' c d : ℤ)
-    (xB : Site 2) (hxB : xB ∈ rect m m' c d) {z : Site 2}
-    (hz : z ∈ arcS_leftRegion ω α β m m' c d xB hxB) : z ∈ rect α β c d := hz.1
-
 theorem arcS_leftRegion_left (ω : ConfigSpace (Sym2 (Site 2))) (α β m m' c d : ℤ)
     (xB : Site 2) (hxB : xB ∈ rect m m' c d)
     (z : Site 2) (hz : z ∈ rect α β c d) (hzα : z 0 = α) :

@@ -26,7 +26,7 @@ Formalize the implication for a maximal commutative subfield of the right quotie
 
 ## Related results
 
-- [Central polynomial denominators suffice for skew rational functions](https://github.com/facebookresearch/atlas-lean/blob/27e3a82011b5108b2ef0bc7b6429b020badf864a/graph/roadmap/Algebra/associative-algebras/embedding-domains-in-skew-fields/skew-polynomial-arithmetic-and-fractions/central-denominators.md) (#33749) gives a special quotient division ring with central denominators; the present theorem does not require central denominators in $A$.
+- [Central polynomial denominators for skew rational functions](../skew-polynomial-arithmetic-and-fractions/polynomial-fraction-model.md) gives a special quotient division ring with central denominators; the present theorem does not require central denominators in $A$.
 - [The left Ore test in a ring without zero divisors](https://github.com/facebookresearch/atlas-lean/blob/09149c4eda4886c78dd7433639e2681c47368820/graph/roadmap/Algebra/associative-algebras/embedding-domains-in-skew-fields/ore-localization-of-rings/criterion-without-zero-divisors.md) (#33975) uses the left-handed denominator condition, rather than the right-fraction convention above.
 
 ## Sources

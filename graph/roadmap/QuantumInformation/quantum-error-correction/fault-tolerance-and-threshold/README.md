@@ -4,7 +4,7 @@ Concatenating a code with itself gives distance at least the product of the dist
 maps an error rate $p$ to roughly $A p^{t+1}$. Below a threshold the failure probability then falls doubly exponentially
 in the number of levels: arbitrary quantum circuits can be simulated reliably with polylogarithmic overhead under local
 stochastic noise. The arithmetic of the recursion is the
-[error recursion for concatenated codes](../error-recursion-for-concatenated-fault-tolerant-codes.md).
+[error recursion for concatenated codes](quadratic-error-reduction/concatenated-error-le.md).
 
 - [Concatenated quantum code](concatenated-quantum-code.md)
 - [Distance of a concatenated code](distance-of-a-concatenated-code.md)
@@ -22,12 +22,12 @@ stochastic noise. The arithmetic of the recursion is the
 - [A fault-tolerant simulation with only good extended rectangles is exact](simulation-with-only-good-extended-rectangles-is-exact.md)
 - [Bad extended rectangles simulate faulty locations](bad-extended-rectangles-simulate-faulty-locations.md)
 - [Level reduction](level-reduction.md)
+- [Quadratic error reduction under concatenation](quadratic-error-reduction/README.md)
 - [The threshold theorem from fault-tolerant gadgets](threshold-theorem-from-fault-tolerant-gadgets.md)
 - [Steane error correction](steane-error-correction.md)
 
 ## Related topics
 
-- [Error recursion for concatenated fault-tolerant codes](../error-recursion-for-concatenated-fault-tolerant-codes.md): the recursion $p_{j+1} \le c\, p_j^2$ and its solution.
 - [Fault-tolerant gates](../fault-tolerant-gates/README.md): the gadgets that the threshold theorem assembles.
 
 ## Sources

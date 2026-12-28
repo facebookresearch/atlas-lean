@@ -14,7 +14,7 @@ Then $f \circ g$ is a Möbius transformation of $\hat{\mathbb{C}}$, with coeffic
 
 ## Proof depends on
 
-- [Matrix of a Möbius transformation on the projective line](matrix-of-a-mobius-transformation-on-the-projective-line.md)
+- [A Möbius transformation acts by its matrix in homogeneous coordinates](homogeneous-mobius-action.md)
 
 ## Sources
 

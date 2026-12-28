@@ -131,7 +131,7 @@ any probability distribution. The integral form of this fact is `integral_olsEst
 this finite form is proved here. -/
 lemma expectation_olsEstimator_calibration {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
     (hX : IsUnit (Xᵀ * X)) {α : Type*} [Fintype α] (p : α → ℝ) (ε : α → Fin m → ℝ)
-    (y : α → Fin m → ℝ) (β : Fin n → ℝ) (_hp0 : ∀ ω, 0 ≤ p ω)
+    (y : α → Fin m → ℝ) (β : Fin n → ℝ)
     (hp1 : ∑ ω, p ω = 1) (hmean : ∀ i, expectation p (fun ω => ε ω i) = 0)
     (hmodel : ∀ ω, y ω = X *ᵥ β + ε ω) (j : Fin n) :
     expectation p (fun ω => olsEstimator X (y ω) j) = β j := by
@@ -150,7 +150,7 @@ in `expectation_olsEstimator_calibration`, the proof uses only `∑ ω, p ω = 1
 what makes `expectation p` the mean under a probability distribution. -/
 lemma expectation_linearUnbiased_calibration {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
     {α : Type*} [Fintype α] (p : α → ℝ) (ε : α → Fin m → ℝ)
-    (y : α → Fin m → ℝ) (β : Fin n → ℝ) (_hp0 : ∀ ω, 0 ≤ p ω)
+    (y : α → Fin m → ℝ) (β : Fin n → ℝ)
     (hp1 : ∑ ω, p ω = 1) (hmean : ∀ i, expectation p (fun ω => ε ω i) = 0)
     (hmodel : ∀ ω, y ω = X *ᵥ β + ε ω)
     (A : Matrix (Fin n) (Fin m) ℝ) (hA : A * X = 1) (j : Fin n) :
@@ -224,7 +224,7 @@ unbiasedness lemmas. This combines `expectation_olsEstimator_calibration`,
 `expectation_linearUnbiased_calibration` and `calibration_covariance_minimality`. -/
 theorem calibration_blue {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
     (hX : IsUnit (Xᵀ * X)) {α : Type*} [Fintype α] (p : α → ℝ) (ε : α → Fin m → ℝ)
-    (σ : ℝ) (hp0 : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1)
+    (σ : ℝ) (hp1 : ∑ ω, p ω = 1)
     (hmean : ∀ i, expectation p (fun ω => ε ω i) = 0)
     (hcov : covMatrix p ε = σ ^ 2 • 1)
     (y : α → Fin m → ℝ) (β : Fin n → ℝ) (hmodel : ∀ ω, y ω = X *ᵥ β + ε ω)
@@ -233,8 +233,8 @@ theorem calibration_blue {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
       (∀ j, expectation p (fun ω => (A *ᵥ y ω) j) = β j) ∧
       (covMatrix p (fun ω => A *ᵥ y ω) -
         covMatrix p (fun ω => olsEstimator X (y ω))).PosSemidef :=
-  ⟨expectation_olsEstimator_calibration X hX p ε y β hp0 hp1 hmean hmodel,
-    expectation_linearUnbiased_calibration X p ε y β hp0 hp1 hmean hmodel A hA,
+  ⟨expectation_olsEstimator_calibration X hX p ε y β hp1 hmean hmodel,
+    expectation_linearUnbiased_calibration X p ε y β hp1 hmean hmodel A hA,
     calibration_covariance_minimality X hX p ε σ hp1 hcov y β hmodel A hA⟩
 
 /-! ## B. Inverse prediction and first-order uncertainty -/

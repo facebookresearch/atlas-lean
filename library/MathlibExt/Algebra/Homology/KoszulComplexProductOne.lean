@@ -33,11 +33,14 @@ namespace KoszulComplex
 
 universe u v
 
-variable (R : Type u) [CommRing R]
-variable (M : Type v) [AddCommGroup M] [Module R M]
+section CommSemiring
 
-/-- The original functional on the product module after one coefficient
-is added. -/
+variable (R : Type u) [CommSemiring R]
+variable (M : Type v) [AddCommMonoid M] [Module R M]
+
+/-- For a commutative semiring `R`, an `R`-module `M`, a functional `y : M →ₗ[R] R` and a
+coefficient `f : R`, the functional `(m, r) ↦ y m + f * r` on the product module `M × R`
+after one coefficient is added. -/
 def productOneFunctional (y : M →ₗ[R] R) (f : R) : (M × R) →ₗ[R] R :=
   y.comp (LinearMap.fst R M R) + f • LinearMap.snd R M R
 
@@ -50,6 +53,11 @@ theorem productOneFunctional_comp_inl (y : M →ₗ[R] R) (f : R) :
   apply LinearMap.ext
   intro m
   simp
+
+end CommSemiring
+
+variable (R : Type u) [CommRing R]
+variable (M : Type v) [AddCommGroup M] [Module R M]
 
 /-- Naturality for the original summand in each differential. -/
 theorem productOneDifferential_map_inl

@@ -637,7 +637,7 @@ lemma profileFlux_pair_apply
 
 omit [LinearOrder V] in
 @[simp] lemma profileFlux_empty_twoUnitFlux
-    (G : SimpleGraph V) (e f : G.edgeFinset) (_hne : e ≠ f) :
+    (G : SimpleGraph V) (e f : G.edgeFinset) :
     profileFlux G (twoUnitFlux G e f)
         (∅ : Finset (Copy G (twoUnitFlux G e f))) = 0 := by
   funext g
@@ -738,22 +738,22 @@ lemma bondwiseRunToggleCovariance_twoUnit_iff
   constructor
   · intro h
     refine ⟨?_, ?_, ?_, ?_⟩
-    · simpa [profileFlux_empty_twoUnitFlux G e f hne] using
+    · simpa [profileFlux_empty_twoUnitFlux G e f] using
         h (∅ : Finset (Copy G (twoUnitFlux G e f)))
-    · simpa [profileFlux_empty_twoUnitFlux G e f hne] using h
+    · simpa [profileFlux_empty_twoUnitFlux G e f] using h
         ({firstCopy G e f hne} : Finset (Copy G (twoUnitFlux G e f)))
-    · simpa [profileFlux_empty_twoUnitFlux G e f hne] using h
+    · simpa [profileFlux_empty_twoUnitFlux G e f] using h
         ({secondCopy G e f hne} : Finset (Copy G (twoUnitFlux G e f)))
-    · simpa [profileFlux_empty_twoUnitFlux G e f hne] using h
+    · simpa [profileFlux_empty_twoUnitFlux G e f] using h
         ({firstCopy G e f hne, secondCopy G e f hne} :
           Finset (Copy G (twoUnitFlux G e f)))
   · rintro ⟨hzero, hfirst, hsecond, hboth⟩ T
     rcases subset_eq_of_twoUnitFlux G e f hne T with
       rfl | rfl | rfl | rfl
-    · simpa [profileFlux_empty_twoUnitFlux G e f hne] using hzero
-    · simpa [profileFlux_empty_twoUnitFlux G e f hne] using hfirst
-    · simpa [profileFlux_empty_twoUnitFlux G e f hne] using hsecond
-    · simpa [profileFlux_empty_twoUnitFlux G e f hne] using hboth
+    · simpa [profileFlux_empty_twoUnitFlux G e f] using hzero
+    · simpa [profileFlux_empty_twoUnitFlux G e f] using hfirst
+    · simpa [profileFlux_empty_twoUnitFlux G e f] using hsecond
+    · simpa [profileFlux_empty_twoUnitFlux G e f] using hboth
 
 lemma fullRun_activeHead_twoUnit_covariance
     (d : shb_ExplorationDomain V) (e f : d.graph.edgeFinset)

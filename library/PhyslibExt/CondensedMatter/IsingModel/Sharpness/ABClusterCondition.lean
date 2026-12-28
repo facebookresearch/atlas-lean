@@ -277,11 +277,6 @@ lemma abcc_surface_inter_conn_eq_inside (B : Set W) (S : Finset W)
   abcc_surface_inter_conn_eq_inside_set H B S {g} y
     (Set.singleton_subset_iff.mpr (Finset.mem_coe.mpr hgS))
 
-omit [Fintype W] [DecidableEq W] [DecidableRel H.Adj] in
-lemma abcc_conn_inside_subset_global (S : Finset W) (y g : W) :
-    connEvent H (S : Set W) y {g} ⊆ connEvent H Set.univ y {g} :=
-  abcc_conn_inside_set_subset_global H S y {g}
-
 /-! ## C. Cluster conditioning -/
 
 lemma abcc_cluster_conditioning_set (p : Sym2 W → ℝ)

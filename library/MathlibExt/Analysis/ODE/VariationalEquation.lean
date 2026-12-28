@@ -127,7 +127,7 @@ private lemma mem_closedBall_of_tube {W : E → E} {f g : ℝ → E} {C : Set E}
     (h0 : dist (f 0) (g 0) * Real.exp (K * T) < c) :
     ∀ u ∈ Icc 0 T, g u ∈ closedBall (f u) c := fun u hu ↦
   (MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap (v := fun _ ↦ W)
-    (g' := fun u ↦ W (g u)) (ε := 0) (δ := dist (f 0) (g 0)) hT le_rfl hc
+    (g' := fun u ↦ W (g u)) (ε := 0) (δ := dist (f 0) (g 0)) (T := T) le_rfl hc
     (by rwa [gronwallBound_ε0]) (fun t ht ↦ hW.mono (hfC t ht))
     (fun t ht ↦ (hf t ht).continuousAt.continuousWithinAt)
     (fun t ht ↦ (hf t (Ico_subset_Icc_self ht)).hasDerivWithinAt)

@@ -8,13 +8,13 @@ For an uncovered winner $w$, either $w$ weakly defeats the optimum $o$, which by
 
 ## Depends on
 
-- [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
+- [Metric distortion of a deterministic voting rule](metric-election-and-distortion.md)
 - [Copeland score](../../voting-rules-and-majority-relations/voting-rules/copeland-score.md)
 - [Scoring Score](../../voting-rules-and-majority-relations/voting-rules/scoring-score.md)
 
 ## Proof depends on
 
-- [The uncovered set is nonempty and contains every Copeland winner](../../voting-rules-and-majority-relations/voting-rules/uncovered-set-contains-copeland-winners.md)
+- [The uncovered set is nonempty and contains every Copeland winner, as a statement](../../voting-rules-and-majority-relations/voting-rules/uncovered-set-contains-copeland-winners.md)
 
 ## Sources
 

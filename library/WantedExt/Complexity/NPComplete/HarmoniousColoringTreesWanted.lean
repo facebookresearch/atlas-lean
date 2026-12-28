@@ -48,11 +48,6 @@ from SAT (`Cslib.CookLevin.satDec`).
 open MetaMathlibExt.Complexity.NPComplete.HarmoniousColoring
   (HarmoniousColoringInstance Graph HarmoniousColoringFeasible)
 
-/-- **HARMONIOUS COLORING OF TREES belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted harmoniousColoringTrees_mem_NP :
-    harmoniousColoringTreesDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to HARMONIOUS COLORING OF TREES.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 

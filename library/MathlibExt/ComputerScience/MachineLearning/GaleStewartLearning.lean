@@ -146,4 +146,29 @@ public theorem learnerWins_isFinitelyDecidable {X : Type*} (H : Set (X → Bool)
     funext fun i => hq i i.isLt
   rw [hs, hn]
 
+/-- **Gale–Stewart games with round-dependent move sets.** Fix two sequences of sets $X_t$ and
+$Y_t$. In round $t$, starting at $0$, the first player chooses a point of $X_t$ and the second
+replies with an element of $Y_t$, both seeing all previous moves. With this protocol fixed,
+a game is specified by the second player's winning set $W$ of infinite sequences of pairs.
+Every play in $W$ must have a finite prefix of complete rounds whose every continuation is
+in $W$. The first player wins on the complement.
+
+Source: [O. Bousquet et al., *A Theory of Universal Learning*
+(§3.2 and Appendix A.1) (not read; unverified)][bousquet2021universal]. -/
+abbrev GaleStewartGame (X : ℕ → Type*) (Y : ℕ → Type*) :=
+  {W : Set ((t : ℕ) → X t × Y t) // ∀ p ∈ W, ∃ n : ℕ, ∀ q, (∀ i < n, q i = p i) → q ∈ W}
+
+/-- **Gale–Stewart games for learning.** For a class $H$ of binary functions on $X$, the first
+player picks a point of $X$ and the second replies with a bit in each round. The second player
+wins when some finite prefix has no function in $H$ matching every point and bit in it. This
+includes the empty prefix if $H$ is empty. The first player wins otherwise. The game pairs
+this winning set with its finite decidability: every winning play for the second player has
+a prefix forcing a win regardless of the continuation.
+
+Source: [O. Bousquet et al., *A Theory of Universal Learning*
+(§3.2 and Appendix A.1) (not read; unverified)][bousquet2021universal]. -/
+def learningGame {X : Type*} (H : Set (X → Bool)) :
+    GaleStewartGame (fun _ => X) (fun _ => Bool) :=
+  ⟨learnerWins H, learnerWins_isFinitelyDecidable H⟩
+
 end Cslib.MachineLearning.GaleStewartLearning

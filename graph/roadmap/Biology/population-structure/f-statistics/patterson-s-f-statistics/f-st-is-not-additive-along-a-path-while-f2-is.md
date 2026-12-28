@@ -24,6 +24,16 @@ $$F_{ST}(\mathrm{anc},\mathrm{desc})=\tfrac38
 ## Depends on
 
 - [Neutral lineage second moments](martingale-orthogonality-of-drift-increments-alo.md)
+- [Expected squared allele-frequency difference $f_2$](f2.md)
+- [Hudson's one-site denominator, the integrand of $\pi_{XY}$](../abba-baba-test-and-f-statistic-estimators/hudson-den.md)
+- [Neutral Wright–Fisher transition matrix](../../../population-genetics/wright-fisher-markov-chain/wright-fisher.md)
+
+## Proof depends on
+
+- [Entries of the Wright–Fisher matrix](../../../population-genetics/wright-fisher-markov-chain/wright-fisher-prob.md)
+- [Heterozygosity of a Wright–Fisher state](../../../population-genetics/wright-fisher-markov-chain/heterozygosity.md)
+- [One-step decay of expected heterozygosity](../../../population-genetics/wright-fisher-markov-chain/sum-prob-mul-heterozygosity.md)
+- [One-step martingale property of the allele count](../../../population-genetics/wright-fisher-markov-chain/sum-prob-mul-wright-fisher.md)
 
 ## Expansion
 
@@ -41,3 +51,4 @@ normalized index, not all metrics called fixation indices.
 ## Sources
 
 - B. M. Peter, *Admixture, population structure, and F-statistics*, Genetics 202 (2016), 1485–1501, <https://doi.org/10.1534/genetics.115.183913>, bibliographic background only, not used as proof. The complete finite rational example is derived above.
+- ATLAS, `MathlibExt.Biology.PopulationGenetics`: `FStatistics.f2`, `ADMIXTOOLS.hudsonDen`, `WrightFisherChain.wrightFisher` and `WrightFisherChain.heterozygosity` for the definitions used in the two-edge example derived here.

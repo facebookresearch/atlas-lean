@@ -1,13 +1,11 @@
-# Metric election and distortion of a voting rule
+# Metric distortion of a deterministic voting rule
 
-Let $V$ be a finite set of $n$ voters and $C$ a finite set of $m$ candidates. A metric on $V \cup C$ is a function $d$ that is nonnegative, symmetric, satisfies the triangle inequality and has $d(x, x) = 0$; distinct points may be at distance $0$ (a pseudometric). A ranking profile $\sigma = (\succ_v)_{v \in V}$ of strict orders on $C$ is consistent with $d$ if $d(v, a) < d(v, b)$ implies $a \succ_v b$. The social cost of a candidate is $\mathrm{SC}(c, d) = \sum_{v \in V} d(v, c)$. The distortion of a deterministic rule $f$ mapping profiles to candidates is
-
-$$
-\mathrm{dist}(f) = \sup_{\sigma} \; \sup_{d \text{ consistent with } \sigma} \frac{\mathrm{SC}(f(\sigma), d)}{\min_{c \in C} \mathrm{SC}(c, d)},
-$$
-
-with $0/0 := 1$; for a randomized rule returning a distribution on $C$, the numerator is the expected social cost.
+Let $V$ be a finite voter type and $C$ a candidate type. A rule $f$ assigns a candidate to each
+profile $\sigma$ of strict total rankings of $C$ by the voters. Its distortion is the supremum
+over all such $\sigma$ and all consistent pseudometrics $d$ on $V\sqcup C$ of
+$\mathrm{SC}(f(\sigma),d)/\inf_{c\in C}\mathrm{SC}(c,d)$. Here $\mathrm{SC}$ is the sum of voter
+distances, and the ratio is taken in $[0,\infty]$ with $0/0=1$ and $x/0=+\infty$ for $x>0$.
 
 ## Sources
 
-- E. Anshelevich, O. Bhardwaj, E. Elkind, J. Postl, P. Skowron, "Approximating optimal social choice under metric preferences", Artificial Intelligence 264 (2018); AAAI 2015.
+- introduced here, for the distortion of a voting rule of E. Anshelevich, O. Bhardwaj, E. Elkind, J. Postl and P. Skowron, *Approximating optimal social choice under metric preferences*, Artificial Intelligence 264 (2018) 27–51 (the accepted manuscript, read on the Oxford University Research Archive), Section 2, Definition 3 (p. 7 of the manuscript), which is stated there profile by profile, as the inner supremum, for finite sets of agents and alternatives and for voting rules that output a non-empty set of winners, with the largest social cost of a winner as the numerator.

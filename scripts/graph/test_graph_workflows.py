@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regressions for the workflows that check the graph: every workflow's copy of AutoformBot, and in CI's
+"""Regressions for the workflows that check the graph: every workflow's copy of autoform, and in CI's
 `check the graph` the move ledger gate, the check of the graph's data files and the choice to run the slow tests.
 Moved from scripts/website/test_blueprint_workflow.py when blueprint-pages.yml was retired."""
 
@@ -7,12 +7,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import yaml
 
@@ -22,6 +24,11 @@ import fragments  # noqa: E402
 
 GIT_ENV = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t",
            "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
+# CI runs these tests in the job whose steps they run. A step run here inherits none of that job's variables, each test
+# giving it those it reads: neither the runner's (GITHUB_*, RUNNER_*) nor these, which ci.yml's steps write to
+# $GITHUB_ENV or take from the event. Inherited, the job's GRAPH_BASE would be the base of a check given none.
+JOB_ENV = {"AUTOFORM", "AUTOFORM_MATHJAX_DIR", "ATLAS_AUDIT_RESTORED", "GRAPH_BASE", "GRAPH_DIR", "LEAN_NUM_THREADS",
+           "BASE", "BEFORE", "EVENT", "GROUP_BASE"}
 
 
 def graph_steps() -> dict[str, dict]:
@@ -35,15 +42,21 @@ def git(root: Path, *arguments: str) -> str:
                           env={**os.environ, **GIT_ENV}).stdout
 
 
+def inherited_env() -> dict[str, str]:
+    """This process's environment, less the CI job's variables: JOB_ENV and the runner's."""
+    return {name: value for name, value in os.environ.items()
+            if name not in JOB_ENV and not name.startswith(("GITHUB_", "RUNNER_"))}
+
+
 def run_step(step: dict, cwd: Path, **env: str) -> subprocess.CompletedProcess:
-    """A step's script as CI runs it, in bash from *cwd*, with *env* over this process's environment."""
+    """A step's script as CI runs it, in bash from *cwd*, with *env* over the environment it may inherit."""
     return subprocess.run(["bash", "-c", step["run"]], cwd=cwd, capture_output=True, text=True,
-                          env={**os.environ, **GIT_ENV, **env})
+                          env={**inherited_env(), **GIT_ENV, **env})
 
 
-class AutoformBotCopiesTests(unittest.TestCase):
-    def test_every_copy_of_autoformbot_is_the_commits_own_in_a_job_that_cannot_write(self):
-        # Every job that checks AutoformBot out takes the commit's own autoform/ in the same way, with no ref and no
+class AutoformCopiesTests(unittest.TestCase):
+    def test_every_copy_of_autoform_is_the_commits_own_in_a_job_that_cannot_write(self):
+        # Every job that checks autoform out takes the commit's own autoform/ in the same way, with no ref and no
         # credentials, and none of them can write: no write permission, no id-token, no pull_request_target.
         expected = {"persist-credentials": "false", "path": "autoform-engine", "sparse-checkout": "/autoform/",
                     "sparse-checkout-cone-mode": "false"}
@@ -52,7 +65,7 @@ class AutoformBotCopiesTests(unittest.TestCase):
             workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
             for name, job in workflow.get("jobs", {}).items():
                 for step in job.get("steps", []):
-                    if step.get("name") != "Check out AutoformBot":
+                    if step.get("name") != "Check out autoform":
                         continue
                     jobs.append(f"{path.name}:{name}")
                     with self.subTest(job=jobs[-1]):
@@ -171,7 +184,7 @@ class MoveLedgerGateTests(unittest.TestCase):
         lean.chmod(0)
         try:
             result = subprocess.run(["bash", "-c", self.gate["run"]], cwd=root, capture_output=True, text=True, env={
-                **os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "PYTHON": sys.executable,
+                **inherited_env(), "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "PYTHON": sys.executable,
                 "UV_ARGUMENTS": str(tools / "arguments"), "RUNNER_TEMP": str(tools),
                 "EVENT": event, "GROUP_BASE": "", "BEFORE": "",
                 "PYTHONDONTWRITEBYTECODE": self.gate["env"]["PYTHONDONTWRITEBYTECODE"], **env})
@@ -549,6 +562,23 @@ class GraphDataFilesCheckTests(unittest.TestCase):
         status, output, _ = self.check(top, work, head, base, EVENT="workflow_dispatch")
         self.assertEqual(status, 0, output)
 
+    def test_a_step_inherits_nothing_of_the_ci_job(self):
+        """CI runs these tests in the job whose steps they run, once `Find the base commit` has written the job's base
+        to $GITHUB_ENV: the data files' check, given no base here, still finds none, whatever the job and the runner
+        hold. JOB_ENV holds every variable a step of ci.yml writes to $GITHUB_ENV."""
+        ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+        written = set(re.findall(r'(\w+)=[^\n]*>> "\$GITHUB_ENV"', ci))
+        self.assertIn("GRAPH_BASE", written)
+        self.assertLessEqual(written, JOB_ENV)
+        top, (_, _, head) = self.server()
+        work = self.checkout(top)
+        job = dict.fromkeys(JOB_ENV | {"GITHUB_SHA", "GITHUB_EVENT_NAME", "RUNNER_TEMP"}, "f" * 40)
+        with mock.patch.dict(os.environ, job):
+            status, output, temp = self.check(top, work, head, None, EVENT="merge_group")
+        self.assertEqual(status, 1, output)
+        self.assertIn("No base commit to check the graph's data files against", output)
+        self.assertFalse((temp / "pages").exists())
+
     def test_a_merge_of_a_branch_made_before_the_cutover(self):
         """The branch deleted the whole bibliography, so git merges it into main after the cutover with no conflict,
         and keeps both entries: refused, as committed, before any repair. The merge convert makes passes."""
@@ -674,7 +704,7 @@ class GraphDataFilesCheckTests(unittest.TestCase):
 
 
 class SlowTestsDecisionTests(unittest.TestCase):
-    """The slow graph suites run when what they test or read changed since the base: scripts/, AutoformBot, this
+    """The slow graph suites run when what they test or read changed since the base: scripts/, autoform, this
     workflow, the rows (graph/links/) and the taxonomy (graph/taxonomy.json, graph/taxonomy/), as a change of
     scripts/taxonomy.json did before the taxonomy moved to the graph's folder; test_cards checks the real cards against
     the committed taxonomy. A page or a Lean file alone does not run them."""

@@ -1,4 +1,5 @@
-# The left tail is at most the combined tail
+# Adding a nonnegative element on the left increases an element
 
-For every measure $\mu$ on $\mathbb{R}$ and
-every real $x$, the left tail of $\mu$ at $x$ is at most the combined tail of $\mu$ at $x$.
+Let $\alpha$ be a set equipped with a binary operation $+$, a two-sided identity element $0$,
+and a relation $\le$ such that $x \le y$ implies $x + z \le y + z$ for every $z \in \alpha$.
+Then for any $a, b \in \alpha$, if $0 \le b$ then $a \le b + a$.

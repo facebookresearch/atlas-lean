@@ -53,7 +53,7 @@ every $x$, the function $t\mapsto f(x-t)|t|^{-a}$ is absolutely integrable on th
 No sign assumption on $f$ is required.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.20, p. 158, hint p. 444. -/
+Exercise 15.20, p. 158, hint p. 444 (not read; unverified). -/
 theorem ae_integrable_inverse_power_convolution {a : ℝ} (ha : 0 ≤ a) (ha' : a < 1)
     {f : ℝ → ℝ} (hf : Integrable f) :
     ∀ᵐ x : ℝ, Integrable (fun t : ℝ ↦ f (x - t) * |t| ^ (-a)) := by
@@ -81,7 +81,7 @@ $\int_{\mathbb R} f(x-t)|t|^{-a}\,dt$ is finite for almost every $x$. The Lean k
 value $0$ at $t=0$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.20, p. 158, hint p. 444. -/
+Exercise 15.20, p. 158, hint p. 444 (not read; unverified). -/
 theorem ae_lintegral_inverse_power_convolution_lt_top {a : ℝ} (ha : 0 < a) (ha' : a < 1)
     {f : ℝ → ℝ} (hf : Integrable f) (hn : ∀ y, 0 ≤ f y) :
     ∀ᵐ x : ℝ, (∫⁻ t : ℝ, ENNReal.ofReal (f (x - t) * |t| ^ (-a))) < ∞ := by
@@ -98,7 +98,7 @@ almost-everywhere finiteness theorem `ae_lintegral_inverse_power_convolution_lt_
 general be removed.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.20, p. 158. -/
+Exercise 15.20, p. 158 (not read; unverified). -/
 theorem exists_infinite_inverse_power_convolution_at_zero {a : ℝ} (ha : 0 < a) :
     ∃ f : ℝ → ℝ, (∀ y, 0 ≤ f y) ∧ Integrable f ∧
       (∫⁻ t : ℝ, ENNReal.ofReal (f (-t) * |t| ^ (-a))) = ∞ := by

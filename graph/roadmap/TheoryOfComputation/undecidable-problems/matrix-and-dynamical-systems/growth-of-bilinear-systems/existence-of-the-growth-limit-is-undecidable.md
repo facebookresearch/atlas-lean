@@ -2,13 +2,16 @@
 
 For bilinear systems with nonnegative coefficients and a nonnegative starting vector, no algorithm decides whether the $n$-th root of the largest entry converges; with a strictly positive vector it always converges.
 
-**Theorem.** In the nonnegative setting, it is undecidable whether, for a [bilinear system](bilinear-systems-and-their-growth-rate.md) $(*,s)$ with nonnegative coefficients and a nonnegative starting vector, the limit $\lim_{n\to\infty}\sqrt[n]{g(n)}$ exists. The page assumes rational inputs.
+**Theorem.** In the nonnegative setting, it is undecidable whether, for a [bilinear system](../../bilinear-systems-and-their-growth-rate/system.md) $(*,s)$ with nonnegative coefficients and a nonnegative starting vector, the limit $\lim_{n\to\infty}\sqrt[n]{g(n)}$ exists. Here $g(n)$ is the [largest attainable coordinate](../../bilinear-systems-and-their-growth-rate/largest-entry.md) among the bracketings of $n$ copies of $s$. The page assumes rational inputs.
 
-When $s$ is strictly positive the limit always exists. This answers a question of Rosenfeld.
+When $s$ is strictly positive, [the limit always exists](bilinear-systems-growth-rate.md). This answers a question of Rosenfeld.
 
 ## Depends on
 
-- [Bilinear systems and their growth rate](bilinear-systems-and-their-growth-rate.md)
+- [System](../../bilinear-systems-and-their-growth-rate/system.md)
+- [Coefficient](coefficient.md)
+- [Is Nonnegative](../../bilinear-systems-and-their-growth-rate/is-nonnegative.md)
+- [Root Entry](../../bilinear-systems-and-their-growth-rate/root-entry.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

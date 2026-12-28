@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.CategoryTheory.DGMoritaCospanModels
+public import MathlibExt.CategoryTheory.DGCoproductFunctor
 public import MathlibExt.CategoryTheory.DGModuleDiagramModels
 public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftedModuleMap
 
@@ -47,9 +47,6 @@ open MathlibExt.Algebra.Homology.RelativeCyclicGluing
 open CochainComplex.HomComplex
 
 universe u
-
-/-- Assemble the actual all-object cyclic Hom bar, with its fixed faces, units and rotation. -/
-def_wanted dg_category_cyclic_bar (k : Type u) [Field k] (C : DGCat k) : CyclicBarModel C
 
 /-- Assemble the actual direct-sum Hochschild trace with its fixed differential. -/
 def_wanted dg_category_hochschild_trace (k : Type u) [Field k] (C : DGCat k) : TraceTotalModel C
@@ -159,10 +156,6 @@ def_wanted dg_module_diagram_projective_replacement (k : Type u) [Field k]
 
 /-- Construct the actual coherent source DG frames used by Morita mapping-space tests. -/
 def_wanted dg_category_frame_system (k : Type u) [Field k] : DGFrameSystem k
-
-/-- The combined DG functor is fixed on both actual coproduct inclusions. -/
-def_wanted dg_category_coproduct_functor (k : Type u) [Field k] (A B X : DGCat k)
-    (P : DGCoproductModel A B) (f : A ⟶ X) (g : B ⟶ X) : CoproductFunctorModel P f g
 
 /-- The full [[u]] trace of the actual coproduct splits on its native inclusion maps. -/
 def_wanted dg_negative_coproduct (k : Type u) [Field k] (A B : DGCat k)

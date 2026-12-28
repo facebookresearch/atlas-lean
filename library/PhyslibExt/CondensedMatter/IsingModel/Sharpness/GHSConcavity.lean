@@ -85,11 +85,6 @@ lemma shg_magnetization_differentiable (β : ℝ) (o : V) :
       DifferentiableAt ℝ (fun h => isingExpectation G β h (fun s => spin s o)) h :=
   fun h _ => (hasDerivAt_magnetization G β h o).differentiableAt
 
-lemma shg_magnetization_antitoneOn_deriv (β : ℝ) (o : V)
-    (hconc : ConcaveOn ℝ (Ici 0) (fun h => isingExpectation G β h (fun s => spin s o))) :
-    AntitoneOn (deriv (fun h => isingExpectation G β h (fun s => spin s o))) (Ici 0) :=
-  hconc.antitoneOn_deriv (shg_magnetization_differentiable G β o)
-
 lemma shg_magnetization_deriv_le_slope (β : ℝ) (o : V)
     (hconc : ConcaveOn ℝ (Ici 0) (fun h => isingExpectation G β h (fun s => spin s o)))
     {a b : ℝ} (ha : a ∈ Ici (0 : ℝ)) (hb : b ∈ Ici (0 : ℝ)) (hab : a < b) :

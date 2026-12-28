@@ -305,8 +305,6 @@ private theorem sum_erase_univ_finset_fin₂ (n m : ℕ) (g : ℕ → ℕ → �
   rw [sum_erase_univ_finset_fin m (g (n - r)), mul_sum]
   exact sum_congr rfl fun c _ => by ring
 
--- The positivity hypotheses `hn` and `hm` are not needed.
-set_option linter.unusedVariables false in
 /-- Mertens' Theorem 1, over `ℤ`: the dominating count is the
 total placement count minus the placements whose nonempty rows
 and columns form a smaller covered board.
@@ -317,7 +315,7 @@ Graph", Theorem 1 (`thm:R-E`).
 Proves `Wanted` entry
 `rookDominatingCount_eq_choose_sub_sum_rookCoverCount`. -/
 theorem rookDominatingCount_eq_choose_sub_sum_rookCoverCount
-    (n m k : ℕ) (hn : 0 < n) (hm : 0 < m) :
+    (n m k : ℕ) :
     (rookDominatingCount n m k : ℤ) =
       ((n * m).choose k : ℤ) -
         ∑ r ∈ Finset.Icc 1 n, ∑ c ∈ Finset.Icc 1 m,
@@ -366,8 +364,6 @@ private theorem sum_sum_mul_ite_eq_sub {s t : Finset ℕ} {a b : ℕ}
   simp only [h, sum_sub_distrib, sum_ite_irrel, sum_const_zero, sum_ite_eq',
     ha, hb, ite_true]
 
--- The positivity hypotheses `hn` and `hm` are not needed.
-set_option linter.unusedVariables false in
 /-- Mertens' Theorem 2, over `ℤ`: the recursion for the cover
 count, with the `(0,0)` summand excluded.
 
@@ -377,7 +373,7 @@ Graph", Theorem 2 (`thm:E-recursion`).
 Proves `Wanted` entry
 `rookCoverCount_eq_choose_sub_sum_rookCoverCount`. -/
 theorem rookCoverCount_eq_choose_sub_sum_rookCoverCount
-    (n m k : ℕ) (hn : 0 < n) (hm : 0 < m) :
+    (n m k : ℕ) :
     (rookCoverCount n m k : ℤ) =
       ((n * m).choose k : ℤ) -
         ∑ r ∈ Finset.range (n + 1), ∑ c ∈ Finset.range (m + 1),
@@ -434,7 +430,7 @@ theorem rookDominatingCount_eq_choose_sub_mul_choose
       exact_mod_cast (by linarith : (0 : ℤ) < k)
     · zify [hm2, hn]
       nlinarith
-  rw [rookDominatingCount_eq_choose_sub_sum_rookCoverCount n m k hn hm,
+  rw [rookDominatingCount_eq_choose_sub_sum_rookCoverCount n m k,
     sum_eq_single_of_mem 1 (mem_Icc.2 ⟨le_rfl, hn⟩),
     sum_eq_single_of_mem 1 (mem_Icc.2 ⟨le_rfl, hm⟩),
     rookCoverCount_eq_choose_of_lt (by omega) (by omega)]
@@ -697,8 +693,6 @@ private theorem rookDominationPolynomial_eq_add_sub (n m : ℕ) :
   rw [eq_sub_iff_add_eq, add_comm (((1 + Polynomial.X) ^ n - 1) ^ m), ← hu]
   simp only [rookDominationPolynomial, rookDominatingCount, map_natCast]
 
--- The positivity hypotheses `hn` and `hm` are not needed.
-set_option linter.unusedVariables false in
 /-- Mertens' Theorem 4: the single-sum form of the rook domination
 polynomial.
 
@@ -707,7 +701,7 @@ Graph", Theorem 4 (`thm:domination-polynomial`).
 
 Proves `Wanted` entry `rookDominationPolynomial_eq`. -/
 theorem rookDominationPolynomial_eq
-    (n m : ℕ) (hn : 0 < n) (hm : 0 < m) :
+    (n m : ℕ) :
     rookDominationPolynomial n m =
       ((1 + Polynomial.X) ^ n - 1) ^ m -
         (-1 : Polynomial ℤ) ^ m *
@@ -722,8 +716,6 @@ theorem rookDominationPolynomial_eq
   simp only [map_natCast]
   linear_combination (-((1 + Polynomial.X) ^ m - 1) ^ n) * h2
 
--- The positivity hypotheses `hn` and `hm` are not needed.
-set_option linter.unusedVariables false in
 /-- Mertens' Corollary 5: the symmetric form of the rook
 domination polynomial.
 
@@ -732,7 +724,7 @@ Graph", Corollary 5 (`cor:domination-polynomial`).
 
 Proves `Wanted` entry `rookDominationPolynomial_eq_symmetric`. -/
 theorem rookDominationPolynomial_eq_symmetric
-    (n m : ℕ) (hn : 0 < n) (hm : 0 < m) :
+    (n m : ℕ) :
     rookDominationPolynomial n m =
       ((1 + Polynomial.X) ^ n - 1) ^ m +
           ((1 + Polynomial.X) ^ m - 1) ^ n -

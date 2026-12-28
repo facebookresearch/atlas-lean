@@ -75,15 +75,6 @@ lemma fkMass_pos {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) (ω : Confi
 lemma fkMass_sum_eq_one {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     ∑ ω : ConfigSpace (Sym2 V), fkMass G p q ω = 1 := FK.fkProb_sum_eq_one G hp hp1 hq
 
-lemma fk_codeProb_eq_mass {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
-    {n : ℕ} (σ : Fin n ≃ Sym2 V) (x : ConfigSpace (Sym2 V)) :
-    (∏ t : Fin n, Coding.condProbBit (fkMass G p q)
-        (Coding.prefixSet (σ : Fin n → Sym2 V) (t : ℕ)) x
-        ((σ : Fin n → Sym2 V) t) (x ((σ : Fin n → Sym2 V) t)))
-      = fkMass G p q x :=
-  Coding.codeProb_eq_mass (fkMass G p q) (fkMass_pos G hp hp1 hq)
-    (fkMass_sum_eq_one G hp hp1 hq) σ x
-
 lemma fk_volume_codeFibre {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     {n : ℕ} (σ : Fin n ≃ Sym2 V) (x : ConfigSpace (Sym2 V)) :
     (volume (Coding.codeFibre (fkMass G p q) σ x)).toReal = fkMass G p q x :=

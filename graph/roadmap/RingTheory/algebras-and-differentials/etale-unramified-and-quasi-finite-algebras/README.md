@@ -6,6 +6,7 @@
 
 The classification uses the algebra structure, not just the underlying vector space. For the trace-pairing and embedding-count tests, see [Trace form criterion for étale algebras](../norms-traces-and-discriminants/tale-algebras-and-the-trace-form/trace-form-nondegenerate-iff-etale.md) and [Counting algebra homomorphisms from an étale algebra](../algebra-homomorphisms-into-an-algebraically-clos/nat-card-alg-hom-eq-finrank-of-is-alg-cl.md).
 
+- [An essentially finite type field extension is formally étale exactly when separable](an-essentially-finite-type-field-extension-is-fo/README.md)
 - [Formal étaleness by unique lifting through square-zero ideals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L83 "Algebra.FormallyEtale.iff_comp_bijective")
 - [Étale algebra over a commutative ring](etale-algebra.md)
 - [Formal étaleness of a finite product is tested on its factors](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Pi.lean#L29 "Algebra.FormallyEtale.pi_iff")
@@ -32,3 +33,11 @@ The classification uses the algebra structure, not just the underlying vector sp
 - [Galois descent for algebras](bijective-tensor-product-lift-of-forall.md)
 
 - [Étale fibres of finite algebras over a polynomial ring in one variable at separable irreducible polynomials](dedekind-fibre/README.md)
+- [Étaleness descends under faithfully flat scalar extension](taleness-descends-under-faithfully-flat-scalar-e/README.md)
+- [The category of finite étale algebras](the-category-of-finite-tale-algebras/README.md)
+- [A ring map is étale exactly when smooth and formally unramified](a-ring-map-is-tale-exactly-when-smooth-and-forma/README.md)
+- [Algebra local isomorphisms on principal neighbourhoods](algebra-local-isomorphisms-on-principal-neighbou/README.md)
+- [Quasi-finite ring maps by their fibres](quasi-finite-ring-maps-by-their-fibres/README.md)
+- [Formally unramified ring maps](formally-unramified-ring-maps/README.md)
+- [The unramified locus of a commutative algebra](the-unramified-locus-of-a-commutative-algebra/README.md)
+- [Finite totally split algebras](finite-totally-split-algebras/README.md)

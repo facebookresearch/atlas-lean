@@ -43,6 +43,9 @@ import MathlibExt.AlgebraicGeometry.FormalOmega.LatticeEdge
 import MathlibExt.AlgebraicGeometry.FormalOmega.EdgeChart
 import MathlibExt.AlgebraicGeometry.FormalOmega.EdgeNondegUnique
 import MathlibExt.AlgebraicGeometry.FormalOmega.QuadrupleUniqueAux
+import MathlibExt.AlgebraicGeometry.FormalOmega.QuadrupleLocalAux
+
+open CerednikDrinfeld.FormalOmega.QuadrupleLocal (hπK_of_irreducible)
 
 @[expose] public section
 
@@ -337,12 +340,8 @@ variable {𝒪 : Type} [CommRing 𝒪] [IsDomain 𝒪] [IsDiscreteValuationRing 
     [Algebra 𝒪 K] [IsFractionRing 𝒪 K] {π : 𝒪}
     {B : Type} [CommRing B] [Algebra 𝒪 B]
 
-omit [IsDomain 𝒪] [IsDiscreteValuationRing 𝒪] in
-private theorem algebraMap_ne_zero (hπ : Irreducible π) : algebraMap 𝒪 K π ≠ 0 := fun h =>
-  hπ.ne_zero ((IsFractionRing.to_map_eq_zero_iff (K := K)).mp h)
-
 private def πu (hπ : Irreducible π) : Kˣ :=
-  Units.mk0 (algebraMap 𝒪 K π) (algebraMap_ne_zero (K := K) hπ)
+  Units.mk0 (algebraMap 𝒪 K π) (hπK_of_irreducible (K := K) hπ)
 
 variable (hπ : Irreducible π) (Q : DrinfeldDatum (K := K) π B) (d : DeligneDatum (K := K) π B)
   (hQ : Q.IsQuadrupleOf d) (x : PrimeSpectrum B) (hπx : algebraMap 𝒪 B π ∈ x.asIdeal)
@@ -453,7 +452,7 @@ private theorem not_vertexNondegAt_L₀_of_E : ¬ d.VertexNondegAt π x.asIdeal 
     (tmul_smul_mem_line_L₀_sup Q d hQ x hS1 w hw1)
   rintro ⟨w', hw'⟩
   have : w = (w' : Fin 2 → K) :=
-    smul_right_injective (Fin 2 → K) (algebraMap_ne_zero (K := K) hπ) hw'
+    smul_right_injective (Fin 2 → K) (hπK_of_irreducible (K := K) hπ) hw'
   exact hw0 (this ▸ w'.2)
 
 include hπ hQ hS0 hS1 in
@@ -600,7 +599,7 @@ private theorem N₁_le_of_E_E (hS1 : S1 Q) (hN0 : Q.N₀ x = Q'.N₀ x) : Q.N�
   have hmem' := tmul_mem_of_eq d x hL _ (Q.smul_le x w hw)
     (by change _ ∈ Q'.N₀ x; rw [← hN0]; exact Q.smul_le x w hw) hmem
   obtain ⟨w', hw', hww'⟩ := exists_of_tmul_mem Q' d hQ' x _ _ hmem'
-  have : w = w' := smul_right_injective (Fin 2 → K) (algebraMap_ne_zero (K := K) hπ) hww'
+  have : w = w' := smul_right_injective (Fin 2 → K) (hπK_of_irreducible (K := K) hπ) hww'
   exact this ▸ hw'
 
 omit [IsDomain 𝒪] [IsDiscreteValuationRing 𝒪] [IsFractionRing 𝒪 K] in
@@ -789,13 +788,12 @@ end IsoInv
 end CerednikDrinfeld.FormalOmega.QuadrupleUnique
 
 open CerednikDrinfeld.FormalOmega.QuadrupleUniqueAux in
-set_option linter.unusedVariables false in
 /-- Two Drinfeld quadruples of the same Deligne datum with the same lattices `N₀` and `N₁` at
 every point are isomorphic. -/
 theorem CerednikDrinfeld.FormalOmega.DrinfeldDatum.IsQuadrupleOf.isIsomorphic_of_N_eq
     {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K]
-    [Algebra 𝒪 K] {π : 𝒪} (hπ : Irreducible π)
-    {B : Type} [CommRing B] [Algebra 𝒪 B] (hB : IsNilpotent (algebraMap 𝒪 B π))
+    [Algebra 𝒪 K] {π : 𝒪}
+    {B : Type} [CommRing B] [Algebra 𝒪 B]
     {Q : DrinfeldDatum (K := K) π B} {d : DeligneDatum (K := K) π B} (h : Q.IsQuadrupleOf d)
     (Q' : DrinfeldDatum (K := K) π B) (h' : Q'.IsQuadrupleOf d)
     (h₀ : ∀ x : PrimeSpectrum B, Q.N₀ x = Q'.N₀ x)
@@ -878,7 +876,7 @@ theorem CerednikDrinfeld.FormalOmega.DrinfeldDatum.IsQuadrupleOf.isQuadrupleOf_i
     (Q' : DrinfeldDatum (K := K) π B) : Q'.IsQuadrupleOf d ↔ Q'.IsIsomorphic Q := by
   constructor
   · intro h'
-    exact DrinfeldDatum.IsQuadrupleOf.isIsomorphic_of_N_eq hπ hB h Q' h'
+    exact DrinfeldDatum.IsQuadrupleOf.isIsomorphic_of_N_eq h Q' h'
       (fun x => (DrinfeldDatum.IsQuadrupleOf.N_eq_of_isQuadrupleOf hπ hB h Q' h' x).1)
       (fun x => (DrinfeldDatum.IsQuadrupleOf.N_eq_of_isQuadrupleOf hπ hB h Q' h' x).2)
   · rintro ⟨e⟩

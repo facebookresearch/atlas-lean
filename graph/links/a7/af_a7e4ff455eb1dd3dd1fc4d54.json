@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-postcomposition.md"}], "id": "af_a7e4ff455eb1dd3dd1fc4d54", "extensions": {"org.atlas-wiki": {"kind": "lemma", "counterpart": [{"mathlib": "Function.Bijective.of_comp_iff'", "relation": "same"}]}}}

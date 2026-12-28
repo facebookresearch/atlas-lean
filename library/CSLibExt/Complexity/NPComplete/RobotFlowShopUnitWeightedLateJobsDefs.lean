@@ -18,9 +18,10 @@ public import CSLibExt.Complexity.NPComplete.RobotFlowShopUnitWeightedTardinessD
 
 Two-machine unit flow shop, single transport robot, weighted number of late jobs.
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.RobotFlowShopUnitWeightedLateJobsWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+Membership in NP is proved in
+`RobotFlowShopUnitWeightedLateJobsRobotFlowShopUnitWeightedLateJobsMemNP` and the reduction
+from SAT in `RobotFlowShopUnitWeightedLateJobsHardness`, both modules of
+`CSLibExt.Complexity.NPComplete`.
 
 INSTANCE: two machines `M₁, M₂` in a flow shop and `n` jobs, each job `j` consisting of an
 operation of unit length on `M₁` (`p₁ⱼ = 1`) followed by an operation of unit length on `M₂`

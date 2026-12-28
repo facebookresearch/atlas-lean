@@ -443,7 +443,7 @@ theorem sum_mul_dirichletMultinomialReal (ha : ∀ i, 0 < a i) (N : ℕ) (i : Fi
           ∂dirichletMeasure a := by
           refine lintegral_congr_ae ?_
           filter_upwards [ae_dirichletMeasure a] with p hp
-          rw [sum_mul_multinomialReal hp.2 (fun j ↦ (hp.1 j).le),
+          rw [sum_mul_multinomialReal hp.2,
             ENNReal.ofReal_mul (Nat.cast_nonneg _)]
       _ = _ := by
           rw [lintegral_const_mul _ (measurable_pi_apply i).ennreal_ofReal,
@@ -510,7 +510,7 @@ theorem sum_mul_sub_one_dirichletMultinomialReal (ha : ∀ i, 0 < a i) (N : ℕ)
           ∂dirichletMeasure a := by
           refine lintegral_congr_ae ?_
           filter_upwards [ae_dirichletMeasure a] with p hp
-          rw [sum_mul_sub_one_multinomialReal hp.2 (fun j ↦ (hp.1 j).le),
+          rw [sum_mul_sub_one_multinomialReal hp.2,
             ENNReal.ofReal_mul hN, ENNReal.ofReal_pow (hp.1 i).le]
       _ = _ := by
           rw [lintegral_const_mul _ ((measurable_pi_apply i).ennreal_ofReal.pow_const 2),

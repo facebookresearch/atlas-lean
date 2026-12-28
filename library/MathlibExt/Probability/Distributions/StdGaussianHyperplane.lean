@@ -256,20 +256,10 @@ theorem map_inner_pair_stdGaussian {e₁ e₂ : E} (h₁ : ‖e₁‖ = 1) (h₂
       (gaussianReal 0 1).prod (gaussianReal 0 1) := by
   -- first into `EuclideanSpace ℝ (Fin 2)`
   let P : E → EuclideanSpace ℝ (Fin 2) := fun r => WithLp.toLp 2 ![inner ℝ e₁ r, inner ℝ e₂ r]
-  have hPc : Continuous P :=
-    (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i => by fin_cases i <;> fun_prop)
-  have hP : Measurable P := hPc.measurable
+  have hP : Measurable P := by fun_prop
   have hmapP : (stdGaussian E).map P = stdGaussian (EuclideanSpace ℝ (Fin 2)) := by
     refine Measure.ext_of_charFun (funext fun t => ?_)
-    rw [charFun_apply, integral_map hP.aemeasurable (by fun_prop), charFun_stdGaussian]
-    have h := charFun_stdGaussian (E := E) (t 0 • e₁ + t 1 • e₂)
-    rw [charFun_apply] at h
-    have hint : ∀ x : E, inner ℝ (P x) t = inner ℝ x (t 0 • e₁ + t 1 • e₂) := by
-      intro x
-      simp only [P, PiLp.inner_apply, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-        inner_add_right, real_inner_smul_right, RCLike.inner_apply, conj_trivial,
-        real_inner_comm x]
-    simp_rw [hint, h]
+    rw [charFun_map_inner_pair e₁ e₂ t, charFun_stdGaussian]
     congr 3
     rw [← Complex.ofReal_pow, ← Complex.ofReal_pow]
     congr 1
@@ -288,6 +278,17 @@ theorem map_inner_pair_stdGaussian {e₁ e₂ : E} (h₁ : ‖e₁‖ = 1) (h₂
     exact (measurePreserving_finTwoArrow (gaussianReal 0 1)).map_eq
   rw [← hpi, ← hmapP, Measure.map_map (by fun_prop) hP]
   rfl
+
+/-- **Hyperplanes through the origin are null for the standard Gaussian.** For a unit vector `u`,
+the set `{r : ⟪u, r⟫ = 0}` has standard Gaussian measure `0`. -/
+theorem stdGaussian_inner_eq_zero {u : E} (hu : ‖u‖ = 1) :
+    stdGaussian E {r | inner ℝ u r = 0} = 0 := by
+  have hmeas : Measurable fun r : E => inner ℝ u r :=
+    (continuous_const.inner continuous_id).measurable
+  have : {r : E | inner ℝ u r = 0} = (fun r => inner ℝ u r) ⁻¹' {0} := rfl
+  rw [this, ← Measure.map_apply hmeas (measurableSet_singleton 0), map_inner_stdGaussian hu,
+    gaussianReal_of_var_ne_zero 0 one_ne_zero]
+  exact withDensity_absolutelyContinuous _ _ Real.volume_singleton
 
 /-- **A random hyperplane separates two unit vectors with probability angle over π.** For unit
 vectors `u`, `v` of a finite-dimensional real inner product space and a standard Gaussian vector
@@ -322,24 +323,18 @@ theorem stdGaussian_sign_ne {u v : E} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
       have := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 h0
       exact eq_neg_of_add_eq_zero_right (norm_eq_zero.1 this)
     have hset : {r : E | (0 ≤ inner ℝ u r) ≠ (0 ≤ inner ℝ v r)} =
-        (fun r => inner ℝ u r) ⁻¹' {0}ᶜ := by
+        {r : E | inner ℝ u r = 0}ᶜ := by
       ext r
-      simp only [hvu, inner_neg_left, mem_ofPred_eq, mem_preimage, mem_compl_iff,
-        mem_singleton_iff, ne_eq, eq_iff_iff]
+      simp only [hvu, inner_neg_left, mem_ofPred_eq, mem_compl_iff, ne_eq, eq_iff_iff]
       constructor
       · intro h h0; rw [h0, neg_zero] at h; exact h (Iff.rfl)
       · intro h0 h
         rcases lt_or_gt_of_ne h0 with hl | hl
         · exact absurd (h.2 (by linarith)) (by linarith)
         · exact absurd (h.1 hl.le) (by linarith)
-    have hmeas : Measurable fun r : E => inner ℝ u r :=
-      (continuous_const.inner continuous_id).measurable
-    rw [hset, ← Measure.map_apply hmeas (measurableSet_singleton 0).compl,
-      map_inner_stdGaussian hu, prob_compl_eq_one_sub (measurableSet_singleton 0)]
-    have hzero : gaussianReal 0 1 {0} = 0 := by
-      rw [gaussianReal_of_var_ne_zero 0 one_ne_zero]
-      exact withDensity_absolutelyContinuous _ _ Real.volume_singleton
-    rw [hzero, tsub_zero, ← h2, arccos_neg_one, div_self hpi.ne', ENNReal.ofReal_one]
+    rw [hset, prob_compl_eq_one_sub (measurableSet_eq_fun (by fun_prop) measurable_const),
+      stdGaussian_inner_eq_zero hu, tsub_zero, ← h2, arccos_neg_one, div_self hpi.ne',
+      ENNReal.ofReal_one]
   -- the main case `-1 < ⟪u, v⟫ < 1`
   set ρ := inner ℝ u v with hρ
   have hp : 0 < ‖u + v‖ := by
@@ -399,17 +394,6 @@ theorem stdGaussian_sign_ne {u v : E} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
       rw [this]; ring
     rw [this, arccos_cos (by linarith) (by linarith)]
   rw [h2a]
-
-/-- **Hyperplanes through the origin are null for the standard Gaussian.** For a unit vector `u`,
-the set `{r : ⟪u, r⟫ = 0}` has standard Gaussian measure `0`. -/
-theorem stdGaussian_inner_eq_zero {u : E} (hu : ‖u‖ = 1) :
-    stdGaussian E {r | inner ℝ u r = 0} = 0 := by
-  have hmeas : Measurable fun r : E => inner ℝ u r :=
-    (continuous_const.inner continuous_id).measurable
-  have : {r : E | inner ℝ u r = 0} = (fun r => inner ℝ u r) ⁻¹' {0} := rfl
-  rw [this, ← Measure.map_apply hmeas (measurableSet_singleton 0), map_inner_stdGaussian hu,
-    gaussianReal_of_var_ne_zero 0 one_ne_zero]
-  exact withDensity_absolutelyContinuous _ _ Real.volume_singleton
 
 /-- **Quadrant probability for two directions.** For unit vectors `u`, `v` of a
 finite-dimensional real inner product space and a standard Gaussian vector `r`,

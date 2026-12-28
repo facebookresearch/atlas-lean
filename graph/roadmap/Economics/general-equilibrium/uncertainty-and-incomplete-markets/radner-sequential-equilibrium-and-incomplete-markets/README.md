@@ -14,4 +14,5 @@ Two-period General Equilibrium with Incomplete markets (GEI): sequential budget 
 - [Record of the numeraire-asset economy predicates](economy-definitions.md)
 - [Geanakoplos–Polemarchakis economy with numeraire assets](geanakoplos-polemarchakis-numeraire-asset-economy.md)
 - [Constrained Pareto efficiency in incomplete-markets economies](constrained-pareto-efficiency-in-gei.md)
+- [Full row rank of the asset-transfer welfare matrix gives constrained suboptimality](full-row-rank-welfare-matrix-gives-constrained-suboptimality.md)
 - [Geanakoplos–Polemarchakis generic constrained suboptimality of incomplete markets](geanakoplos-polemarchakis-generic-constrained-suboptimality.md)

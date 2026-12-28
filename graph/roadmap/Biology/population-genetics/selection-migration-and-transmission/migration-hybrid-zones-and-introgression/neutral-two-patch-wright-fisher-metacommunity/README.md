@@ -1,3 +1,16 @@
 # Neutral two-patch Wright–Fisher metacommunity
 
 - [Migration between patches slows neutral extinction in a two-patch Wright–Fisher metacommunity](migration-between-patches-slows-neutral-extinction-in-a-two-patch-wright-fisher-metacommunity.md)
+- [Combined frequency](pooled.md)
+- [Two-patch exchange](migrate.md)
+- [Pooled migrate](pooled-migrate.md)
+- [Finite two-patch parameters](chain.md)
+- [One step of the two-patch chain](transition.md)
+- [Stochastic](stochastic.md)
+- [Absorbing extinction states](absorbing.md)
+- [Conservation in expectation](mean-pooled.md)
+- [Two-patch differential operator](generator.md)
+- [Merged-patch profile](merged.md)
+- [Merged corners](merged-corners.md)
+- [Generator on the merged-patch profile](neg-generator-merged.md)
+- [Merged-patch subsolution inequality](merged-subsolution.md)

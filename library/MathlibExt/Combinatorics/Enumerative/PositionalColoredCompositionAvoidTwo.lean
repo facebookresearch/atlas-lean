@@ -123,7 +123,7 @@ public theorem colorTwoRestrictedCompositions_eq_even (k : ℕ) :
     · have he : positionalColoredCompositionCount 2 0 (n + 2) =
           positionalColoredCompositionCount 2 0 (n + 1) +
             positionalColoredCompositionCount 2 1 (n + 1) :=
-        positionalColoredCompositionCount_succ 2 1 (n + 1) (by decide) (by decide) (by omega)
+        positionalColoredCompositionCount_succ 2 1 (n + 1) (by decide) (by omega)
       rw [restrictedCount_succ_succ, he, oddCount_succ, ih (n + 1) (by omega)]
       congr 1
       apply Finset.sum_congr rfl

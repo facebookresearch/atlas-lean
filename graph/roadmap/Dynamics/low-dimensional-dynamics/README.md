@@ -2,6 +2,7 @@
 
 Low-dimensional dynamics covers maps of the interval and circle, continued-fraction-type maps, flows in the plane and homeomorphisms of surfaces.
 
+- [Translation numbers of circle lifts](translation-numbers-of-circle-lifts/README.md)
 - [Circle homeomorphisms](circle-homeomorphisms/README.md)
 - [Linearization of circle diffeomorphisms](linearization-of-circle-diffeomorphisms/README.md)
 - [Return sections of circle rotations](return-sections-of-circle-rotations/README.md)

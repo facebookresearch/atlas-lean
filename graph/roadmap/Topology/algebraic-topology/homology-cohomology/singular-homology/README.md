@@ -25,5 +25,5 @@
 - [For a nonempty path-connected space $X$, the zeroth singular homology $H_0(X)$ is isomorphic to $\mathbb{Z}$](h0-path-connected.md)
 - [Singular homology of a one-point space: $H_0 \cong \mathbb{Z}$ and $H_n = 0$ for $n \neq 0$](homology-of-point.md)
 - [Reduced homology groups H̃_n(X) of a nonempty space, from the augmented singular chain complex](reduced-homology.md)
-- [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](relative-homology-with-coefficients.md)
+- [Relative singular homology with coefficients](relative-homology-with-coefficients.md)
 - [The singular boundary homomorphisms of a topological space satisfy $\partial_n \circ \partial_{n+1} = 0$](singular-boundary-squared-zero.md)

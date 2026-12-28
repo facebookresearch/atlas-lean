@@ -87,7 +87,6 @@ example :
     (ux := fun t _x : ℝ => t + 2) (uxx := fun _ _ : ℝ => 0)
     (src := fun _ x : ℝ => x) (t := 1)
     (by norm_num)
-    (fun x _ => by simpa using ((hasDerivAt_id (1 : ℝ)).add_const 2).mul_const x)
     (fun x _ => by simpa using (hasDerivAt_id x).const_mul ((1 : ℝ) + 2))
     (fun x _ => hasDerivAt_const x ((1 : ℝ) + 2))
     (fun _ _ => by ring)
@@ -122,7 +121,6 @@ example :
 PDE-level derivative data for `u`. -/
 example {D L k h0 hL Ta t : ℝ} (hk : 0 < k) (hL0 : 0 ≤ L)
     {u ut ux uxx : ℝ → ℝ → ℝ}
-    (hut : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun τ : ℝ => u τ x) (ut t x) t)
     (hux : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun y : ℝ => u t y) (ux t x) x)
     (huxx : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun y : ℝ => ux t y) (uxx t x) x)
     (hPDE : ∀ x ∈ Set.uIcc 0 L, ut t x = D * uxx t x)
@@ -142,7 +140,6 @@ example {D L k h0 hL Ta t : ℝ} (hk : 0 < k) (hL0 : 0 ≤ L)
     (ConductionPorts.heatEnergy_hasDerivAt
       (u := fun τ x : ℝ => u τ x - Ta) (ut := ut) (ux := ux) (uxx := uxx)
       (src := fun _ _ : ℝ => 0) hL0
-      (fun x hx => (hut x hx).sub_const Ta)
       (fun x hx => (hux x hx).sub_const Ta)
       huxx
       (fun x hx => by simp [hPDE x hx])
@@ -154,10 +151,6 @@ the difference field, given source-free PDE data for both fields. -/
 example {D L k h0 hL Ta T : ℝ} (hD : 0 ≤ D) (hL0 : 0 < L)
     (hk : 0 < k) (hh0 : 0 ≤ h0) (hhL : 0 ≤ hL)
     {u1 u2 ut1 ut2 ux1 ux2 uxx1 uxx2 : ℝ → ℝ → ℝ}
-    (hut1 : ∀ t ∈ Set.Ioo 0 T, ∀ x ∈ Set.uIcc 0 L,
-      HasDerivAt (fun τ : ℝ => u1 τ x) (ut1 t x) t)
-    (hut2 : ∀ t ∈ Set.Ioo 0 T, ∀ x ∈ Set.uIcc 0 L,
-      HasDerivAt (fun τ : ℝ => u2 τ x) (ut2 t x) t)
     (hux1 : ∀ t ∈ Set.Ioo 0 T, ∀ x ∈ Set.uIcc 0 L,
       HasDerivAt (fun y : ℝ => u1 t y) (ux1 t x) x)
     (hux2 : ∀ t ∈ Set.Ioo 0 T, ∀ x ∈ Set.uIcc 0 L,
@@ -197,7 +190,6 @@ example {D L k h0 hL Ta T : ℝ} (hD : 0 ≤ D) (hL0 : 0 < L)
       (ux := fun τ x : ℝ => ux1 τ x - ux2 τ x)
       (uxx := fun τ x : ℝ => uxx1 τ x - uxx2 τ x)
       (src := fun _ _ : ℝ => 0) hL0.le
-      (fun x hx => (hut1 t ht x hx).sub (hut2 t ht x hx))
       (fun x hx => (hux1 t ht x hx).sub (hux2 t ht x hx))
       (fun x hx => (huxx1 t ht x hx).sub (huxx2 t ht x hx))
       (fun x hx => by rw [hPDE1 t ht x hx, hPDE2 t ht x hx]; ring)

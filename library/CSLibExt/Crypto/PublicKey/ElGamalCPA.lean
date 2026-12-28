@@ -34,6 +34,12 @@ in `CSLibExt.Crypto.Framework.Oracle`). This file only instantiates it for ElGam
   It chains the generic step with the existing `ElGamal.eavAdvantage_eq_ddhAdvantage`, closing
   the CPA step that `CSLibExt.Crypto.PublicKey.ElGamal` leaves unformalized.
   `ElGamal.cpaAdvantage_le` is the bound form.
+* `ElGamal.cpaOfDdh q g D` and `ElGamal.pubCpaAdvantage_cpaOfDdh` (**the converse reduction**,
+  after Boneh and Shoup, Exercise 11.5(b)): from a DDH distinguisher `D`, the framework
+  eavesdropper with uniform coins `(γ, s)` that submits `1` and `g ^ γ` and guesses `D u v e s` on
+  the public key `u` and the ciphertext `(v, e)`. Its experiment with challenge `1` is the real DDH
+  experiment and with challenge `g ^ γ` the random one, so
+  `pubCpaAdvantage (scheme q g) (cpaOfDdh q g D) = ddhAdvantage q g D / 2`. Needs only `g ^ q = 1`.
 
 **Simplifications.** Encryption randomness is uniform on a finite type (`ZMod q`); the query
 bound is structural (every path).
@@ -42,6 +48,8 @@ bound is structural (every path).
 
 * J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 2nd ed., CRC Press, 2014,
   Section 11.2.2 (Proposition 11.3), Section 11.4.1 (Construction 11.16, Theorem 11.18).
+* [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*
+  (Exercise 11.5(b), p. 459)][boneh2023graduate]
 -/
 
 @[expose] public section
@@ -125,6 +133,86 @@ theorem cpaAdvantage_le (hgen : ∀ x : G, x ∈ Subgroup.zpowers g) (hcard : Fi
     (hε : ddhAdvantage q g (reduction (toElGamal (A.toEav (encrypt (q := q) g) n))) ≤ ε) :
     pubOracleCpaAdvantage (scheme q g) A ≤ ε :=
   (cpaAdvantage_eq_ddhAdvantage g hgen hcard A hA hcoins).le.trans hε
+
+/-! ### The converse reduction: a CPA adversary from a DDH distinguisher -/
+
+section Converse
+
+variable {S : Type*} [Fintype S] [Nonempty S]
+
+variable (q) in
+/-- **CPA adversary against ElGamal from a DDH distinguisher.** Let $G$ be a commutative group,
+$g \in G$ and $q \ge 1$ a natural number, and let $D$ be a distinguisher that maps three elements of
+$G$ and coins in a finite nonempty set $S$ to a bit. The CPA adversary built from $D$ is the
+following adversary in the public-key CPA game with public keys and messages in $G$ and
+ciphertexts in $G \times G$. Its coins $(\gamma, s)$, with $\gamma \in \mathbb{Z}/q\mathbb{Z}$ and
+$s \in S$, are drawn uniformly. On every public key it chooses the two messages $m_0 = 1$ and
+$m_1 = g^{\gamma}$, and on the public key $u$, a ciphertext $(v, e)$ and the coins $(\gamma, s)$ it
+guesses the bit $D(u, v, e, s)$. Here $g^{\gamma}$ means $g^{n}$ for the representative
+$n \in \{0, \dots, q - 1\}$ of $\gamma$.
+
+Source: derived here, after [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*
+(Exercise 11.5(b), p. 459)][boneh2023graduate]. -/
+noncomputable def cpaOfDdh (D : G → G → G → S → Bool) :
+    PubCPAAdversary G G (G × G) (ZMod q × S) where
+  coins := uniformOfFintype (ZMod q × S)
+  choose _ ω := (1, gpow g ω.1)
+  guess u c ω := D u c.1 c.2 ω.2
+
+omit [Fintype G] in
+-- With the challenge `1`, the CPA experiment of `cpaOfDdh D` is the real DDH experiment.
+private theorem pubCpaExp_cpaOfDdh_false (hg : g ^ q = 1) (D : G → G → G → S → Bool) :
+    pubCpaExp (scheme q g) (cpaOfDdh q g D) false = ddhReal q g D := by
+  simp only [pubCpaExp, scheme, cpaOfDdh, ddhReal, pick_false, encrypt, publicKey, mul_one,
+    ← gpow_mul hg, ← uniformOfFintype_prod, PMF.bind_map, PMF.map_bind, PMF.bind_bind,
+    PMF.map_comp, Function.comp_def, PMF.bind_const]
+  -- the coin `γ` is unused; draw the encryption randomness before the distinguisher's coins
+  refine congrArg (uniformOfFintype (ZMod q)).bind (funext fun x => ?_)
+  simp only [← PMF.bind_pure_comp, Function.comp_def]
+  exact PMF.bind_comm _ _ _
+
+omit [Fintype G] in
+-- With the challenge `g ^ γ` for a uniform `γ`, the CPA experiment of `cpaOfDdh D` is the random
+-- DDH experiment.
+private theorem pubCpaExp_cpaOfDdh_true (hg : g ^ q = 1) (D : G → G → G → S → Bool) :
+    pubCpaExp (scheme q g) (cpaOfDdh q g D) true = ddhRand q g D := by
+  -- the mask `g ^ γ` turns the third component `g ^ (x y)` into `g ^ (x y + γ)`, a uniform power
+  let e : ZMod q × (ZMod q × S) × ZMod q ≃ ZMod q × ZMod q × ZMod q × S :=
+    { toFun := fun ω => (ω.1, ω.2.2, ω.1 * ω.2.2 + ω.2.1.1, ω.2.1.2)
+      invFun := fun ω => (ω.1, (ω.2.2.1 - ω.1 * ω.2.1, ω.2.2.2), ω.2.1)
+      left_inv := fun ω => by simp
+      right_inv := fun ω => by simp }
+  rw [ddhRand, ← uniformOfFintype_map_equiv e, PMF.map_comp]
+  simp only [pubCpaExp, scheme, cpaOfDdh, pick_true, encrypt, publicKey, ← gpow_mul hg,
+    ← gpow_add hg, ← uniformOfFintype_prod, PMF.bind_map, PMF.map_bind, PMF.map_comp,
+    Function.comp_def]
+  rfl
+
+omit [Fintype G] in
+/-- **A CPA adversary from a DDH distinguisher has half its DDH advantage.** Let $G$ be a
+commutative group, $q \ge 1$ a natural number and $g \in G$ with $g^q = 1$, and let $D$ be a
+distinguisher that maps three elements of $G$ and coins in a finite nonempty set $S$ to a bit. A
+power $k^a$ with $k \in G$ and $a \in \mathbb{Z}/q\mathbb{Z}$ means $k^{n}$ for the representative
+$n \in \{0, \dots, q - 1\}$ of $a$. In the CPA game against ElGamal for $g$ with exponents in
+$\mathbb{Z}/q\mathbb{Z}$, the public key is $u = g^{\alpha}$, the challenge bit $b$ is a uniform
+bit and the challenge message $m_b$ chosen by the adversary is encrypted as
+$(g^{\beta}, u^{\beta} m_b)$, for uniform $\alpha, \beta \in \mathbb{Z}/q\mathbb{Z}$. Let the
+adversary draw $\gamma \in \mathbb{Z}/q\mathbb{Z}$ and $s \in S$ uniformly, choose the messages
+$m_0 = 1$ and $m_1 = g^{\gamma}$, and on the public key $u$ and the ciphertext $(v, e)$ guess
+$\hat b = D(u, v, e, s)$, all draws being independent. Then $|\Pr[\hat b = b] - 1/2|$ is exactly
+half of $|P_{\mathrm{real}} - P_{\mathrm{rand}}|$, where $P_{\mathrm{real}}$ and
+$P_{\mathrm{rand}}$ are the probabilities that $D(g^x, g^y, g^{xy}, s)$ and $D(g^x, g^y, g^z, s)$
+are true for independent uniform $x, y, z \in \mathbb{Z}/q\mathbb{Z}$ and $s \in S$.
+
+Source: derived here, after [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*
+(Exercise 11.5(b), p. 459)][boneh2023graduate]. -/
+theorem pubCpaAdvantage_cpaOfDdh (hg : g ^ q = 1) (D : G → G → G → S → Bool) :
+    pubCpaAdvantage (scheme q g) (cpaOfDdh q g D) = ddhAdvantage q g D / 2 := by
+  rw [pubCpaAdvantage_eq, pubCpaExp_cpaOfDdh_true g hg, pubCpaExp_cpaOfDdh_false g hg, advantage,
+    ddhAdvantage, abs_sub_comm]
+  rfl
+
+end Converse
 
 end ElGamal
 

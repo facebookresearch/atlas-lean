@@ -108,17 +108,16 @@ private theorem luckyFlags_eq_laceFlags {n : ℕ} (L : List ℕ) (hL : ∀ a ∈
           simp [nextSpot_eq_some_iff ha, h, hcontinue.mp h, Option.filter, ht, eq_comm (a := j)]
       · simp [nextSpot_eq_some_iff ha, h, mt hcontinue.mpr h, Option.filter, ha, eq_comm (a := j)]
 
--- Retain the source's hypotheses even though the list invariant only needs the range bound.
-set_option linter.unusedVariables false in
-/-- **Lucky cars of 1-metered parking are the lace starts.** Let $0 < m \le n$ and let
+/-- **Lucky cars of 1-metered parking are the lace starts.** Let $m, n \in \mathbb{N}$ and let
 $\alpha = (a_1, \dots, a_m)$, with each $a_i \in \{1, \dots, n\}$, be any sequence of preferred
 spots of $m$ cars on $n$ spots. Under the $1$-metered parking scheme, car $i$ is lucky (it parks
 in its preferred spot $a_i$) if and only if position $i$ is the first position of one of the
 laces of the lace decomposition $\mathrm{lace}(\alpha)$.
 
 Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
-Functions*, INTEGERS 25 (2025), Article A73, Lemma 1 (`integers-2025-A73-lem-1`). -/
-public theorem one_metered_lucky_iff_lace_start {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n)
+Functions*, INTEGERS 25 (2025), Article A73, Lemma 1 (`integers-2025-A73-lem-1`).
+The source assumes $0 < m \le n$; the unrestricted natural-number case is derived here. -/
+public theorem one_metered_lucky_iff_lace_start {m n : ℕ}
     (f : Fin m → Fin n) :
     ((List.ofFn fun i => (f i : ℕ)).zip (meteredOutcome 1 n (List.ofFn fun i => (f i : ℕ)))).map
         (fun p => decide (p.2 = some p.1)) =

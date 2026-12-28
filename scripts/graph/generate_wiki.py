@@ -1077,12 +1077,18 @@ def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[
     for subject, entry in ((subjects or {}).items()):
         for path, spec in taxonomy_folders(entry.get("fields", []) if isinstance(entry, dict) else []):
             fields[f"{subject}/{path}"] = (spec["title"], {sub["slug"] for sub in spec.get("subfields", [])})
+    # Each field's topics, in order, and each title's slug, worked out once: a folder is checked only against the
+    # topics of its own field.
+    in_field: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    for other in sorted(topics) if found else []:
+        in_field[other[0]].append(other)
+    slug = functools.cache(slugify)
     for (to, title), folder in sorted(found.items()):
-        for other in sorted(topics):
-            if other[0] != to or other == (to, title):
+        for other in in_field.get(to, []):
+            if other == (to, title):
                 continue
-            theirs = found.get(other) or slugify(other[1])
-            if folder == theirs or re.fullmatch(re.escape(slugify(other[1])) + r"-\d+", folder):
+            theirs = found.get(other) or slug(other[1])
+            if folder == theirs or re.fullmatch(re.escape(slug(other[1])) + r"-\d+", folder):
                 raise SystemExit(f"{where}: topic {title!r} in {to} names the folder {folder!r}, which topic "
                                  f"{other[1]!r} of the field has or would be numbered to")
         if to in fields and (folder in fields[to][1] or same_title(title, fields[to][0])):

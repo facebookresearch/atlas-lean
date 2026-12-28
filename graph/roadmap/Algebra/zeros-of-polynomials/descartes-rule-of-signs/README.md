@@ -13,6 +13,7 @@ For a polynomial, sign changes are counted between successive nonzero coefficien
 - [Descartes' rule of signs with parity](exists-sign-variations-eq-roots-count-p.md)
 - [Multiplying by $X + 1$ does not increase the number of sign changes](sign-variations-x-add-one-mul-le.md)
 - [The sign changes of $(X + 1)^n P$ are non-increasing in $n$](antitone-sign-variations-x-add-one-pow-m.md)
+- [Extremal sign variation after substitution](extremal-sign-variation-after-substitution/README.md)
 
 ## Prescribed sign patterns and realizability
 

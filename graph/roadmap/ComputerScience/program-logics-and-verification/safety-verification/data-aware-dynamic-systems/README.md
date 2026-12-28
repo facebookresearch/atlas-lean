@@ -7,3 +7,7 @@ Dynamic systems whose state is a relational database evolved by actions that inj
 - [Run-boundedness of data-centric dynamic systems is undecidable](run-boundedness-of-dcds-undecidable.md)
 - [Model checking artifact-centric multi-agent systems is undecidable](model-checking-artifact-centric-mas-undecidable.md)
 - [Verification of relational multiagent systems with a successor data type is undecidable](verification-of-relational-multiagent-systems.md)
+- [Encoding a two-counter machine with two unary relations](dms-unary-counter-encoding.md)
+- [The unary DMS encoding preserves and reflects control-state reachability](dms-unary-counter-reachability.md)
+- [MSO-FO model checking on infinite DMS runs](dms-mso-fo-model-checking.md)
+- [An MSO-FO test for nonreachability on infinite DMS runs](dms-infinite-run-nonreachability.md)

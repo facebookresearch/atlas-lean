@@ -17,8 +17,8 @@ Because $\mathrm{BQP} \subseteq \mathrm{PSPACE}$, the conjecture implies $\mathr
 
 - [The polynomial hierarchy is contained in PSPACE](../../../complexity-classes/polynomial-hierarchy/ph-subset-pspace.md)
 - [BQP is contained in PSPACE](../../quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/bqp-subset-pspace.md)
-- [Raz-Tal: an oracle relative to which BQP is not contained in PH](../../../hierarchy-theorems-and-barriers/forrelation-and-bqp-versus-ph/oracle-separation-of-bqp-and-ph.md)
-- [Oracles relative to which P = NP yet BQP escapes the polynomial hierarchy](../../../hierarchy-theorems-and-barriers/forrelation-and-bqp-versus-ph/oracles-with-p-equal-np-but-bqp-larger.md)
+- [Raz-Tal: an oracle relative to which BQP is not contained in PH](../../../computational-complexity/hierarchy-theorems-and-barriers/forrelation-and-bqp-versus-ph/oracle-separation-of-bqp-and-ph.md)
+- [Oracles relative to which P = NP yet BQP escapes the polynomial hierarchy](../../../computational-complexity/hierarchy-theorems-and-barriers/forrelation-and-bqp-versus-ph/oracles-with-p-equal-np-but-bqp-larger.md)
 
 ## What would settle it
 

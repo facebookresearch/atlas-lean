@@ -25,3 +25,4 @@ The gamma family: gamma laws with moment matching, Poisson–Gamma duality and t
 - [Critical values of the chi-square law with two degrees of freedom](chi-square-critical-value-two.md)
 - [The 5% critical value with two degrees of freedom is 5.99](chi-square-critical-value-two-five-perce.md)
 - [The 1% critical value with two degrees of freedom is 9.21](chi-square-critical-value-two-one-percen.md)
+- [Gamma measures in the shape–rate convention](gamma-measures-in-the-shape-rate-convention/README.md)

@@ -21,7 +21,7 @@
 - [Face Law zero](face-law-zero.md)
 - [Face Law top](face-law-top.md)
 - [Family eq singleton empty](family-eq-singleton-empty.md)
-- [Pure weighted simplicial complexes and their face distributions](pure-weighted-complex.md)
+- [Pure weighted simplicial complexes and their face distributions](pure-weighted-complex-2.md)
 - [Uniform](uniform-2.md)
 - [Pure simplicial complex of dimension `d`](is-pure.md)
 - [Full-support probability distribution on `k`-faces](is-weighting.md)
@@ -43,4 +43,3 @@
 - [Kaufman–Oppenheim elementary bounded-degree local spectral expanders](kaufman-oppenheim-construction.md)
 - [Explicit Ramanujan complexes and their local spectral expansion](ramanujan-complex-existence.md)
 - [Spectral independence implies polynomial mixing of Glauber dynamics](spectral-independence-glauber.md)
-- [Pure Weighted Complex](pure-weighted-complex-2.md)

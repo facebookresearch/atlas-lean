@@ -592,7 +592,7 @@ private theorem lruMisses_le_tail {k h : ℕ} (hh : 1 ≤ h) (hhk : h ≤ k) :
             omega
           have hmt : misses es' = misses (es'.take P.length ++ [e2]) + misses es2 := by
             conv_lhs => rw [hsplit', hes2]
-            rw [← misses_append, List.append_assoc, List.singleton_append]
+            simp only [misses, ← List.countP_append, List.append_assoc, List.singleton_append]
           have hseg' : (k - h + 1) * lruMisses k c (p :: P) ≤
               k * misses (es'.take P.length ++ [e2]) :=
             calc (k - h + 1) * lruMisses k c (p :: P) ≤ (k - h + 1) * k :=

@@ -16,16 +16,22 @@ $n \times n$ matrices for some $n$. Let $N$ be a unipotent algebraic group over 
 
 ## Expansion
 
-A good expansion has statement pages for the central series, for the exponential map and for the sections, each citing the
-source below with locators. The section is $s = \exp \circ \sigma \circ \exp^{-1}$ for a linear section $\sigma$ of
-$d\pi \colon \mathfrak{n} \to \mathfrak{n}''$: then $\pi \circ s = \exp \circ\, d\pi \circ \sigma \circ \exp^{-1} = \mathrm{id}$, since the
-exponential commutes with $\pi$.
+- Prove that a unipotent group variety over a field with a subnormal series whose quotients are isomorphic to $\mathbb{G}_a$ is isomorphic as a variety to affine space (stated without proof in Milne, *Algebraic Groups*, v2.00, 3.28, p. 61).
+- Prove that over a field of characteristic zero every affine algebraic group is smooth, so the kernel of a surjective homomorphism $\pi \colon N \to N''$ of unipotent algebraic groups is smooth (Milne, *Algebraic Groups*, v2.00, Theorem 3.38).
+- Prove that a surjective homomorphism of group varieties with smooth kernel has surjective differential $d\pi \colon \mathfrak{n} \to \mathfrak{n}''$ at the identity (Milne, *Algebraic Groups*, v2.00, Proposition 1.49).
+- Define $s = \exp \circ \sigma \circ \exp^{-1} \colon N'' \to N$ for a $k$-linear section $\sigma \colon \mathfrak{n}'' \to \mathfrak{n}$ of $d\pi$ (not covered in Milne, *Algebraic Groups*, v2.00, §15).
+- Prove that $\pi \circ s = \mathrm{id}_{N''}$ (not covered in Milne, *Algebraic Groups*, v2.00, §15).
+- Prove that for a field $k$ of characteristic zero, the exponential maps of unipotent algebraic groups over $k$ commute with homomorphisms of unipotent algebraic groups (used without proof in Milne, *Algebraic Groups*, v2.00, Corollary 15.32 and Theorem 15.36 (b), pp. 259, 261).
+- Prove that for a unipotent algebraic group $G$ over $k$, a $k$-algebra $R$, $X \in \mathfrak{g}_R = R \otimes_k \mathfrak{g}$ for $\mathfrak{g}$ the Lie algebra of $G$ and $g \in G(R)$, $g \exp(X) g^{-1} = \exp(\operatorname{Ad}(g)(X))$ (stated without proof in Milne, *Algebraic Groups*, v2.00, §15.c, p. 258).
 
 ## Depends on
 
 - [Linear algebraic groups over local fields and their groups of rational points](../../RepresentationTheory/reductive-groups-over-local-fields/linear-algebraic-groups-over-local-fields.md), for linear algebraic groups over a field and their algebraic subgroups
 
 ## Proof depends on
+
+- [Central series of a unipotent group in characteristic zero](central-series-of-a-unipotent-group-in-characteristic-zero.md)
+- [Exponential map of a unipotent group in characteristic zero](exponential-map-of-a-unipotent-group-in-characteristic-zero.md)
 
 Its proof is that of the sources below, as the Expansion describes.
 

@@ -2,6 +2,10 @@
 
 Homology, cohomology and Tate cohomology of groups with coefficients in modules, with their functoriality, additivity, periodicity and the Herbrand quotient.
 
+- [Tate–Shafarevich subgroups of Galois cohomology](tate-shafarevich-subgroups-of-galois-cohomology/README.md)
+- [Periodic resolution of a finite cyclic group](periodic-resolution-of-a-finite-cyclic-group/README.md)
+- [Exactness at a group cohomology connecting map](exactness-at-a-group-cohomology-connecting-map/README.md)
+- [Exactness at a group homology connecting map](exactness-at-a-group-homology-connecting-map/README.md)
 - [Continuous cohomology of topological groups](continuous-cohomology/README.md)
 - [Group homology and cohomology](group-homology-and-cohomology/README.md)
 - [Restriction, corestriction, inflation and Tate's theorem in group cohomology](restriction-corestriction-inflation-and-tate-s-theorem.md)

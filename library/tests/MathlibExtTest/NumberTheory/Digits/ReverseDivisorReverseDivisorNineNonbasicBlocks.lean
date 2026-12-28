@@ -24,8 +24,8 @@ private theorem not_basic_10891089 : ∀ r : ℕ, 10891089 ≠ 11 * (10 ^ (r + 2
 
 -- Its outer block is `S_0 = 1089`, so the reversal of `11 n` ends with `11`.
 example : Nat.reverseDigits 10 (11 * 10891089) % 100 = 11 :=
-  (((reverseDivisor_nine_nonbasic_blocks 10891089 (by decide) (by decide)
-    not_basic_10891089).2 0 ⟨4, 1089, by decide, by decide⟩ (by decide)).1 rfl).2
+  (((reverseDivisor_nine_nonbasic_blocks 10891089 (by decide) (by decide)).2
+    0 ⟨4, 1089, by decide, by decide⟩ (by decide)).1 rfl).2
 
 -- `10989010989 = 10989 0 10989` has the outer block `S_1 = 10989`.
 example : Nat.reverseDigits 10 ((10 ^ 2 + 1) * 10989010989) % 10 ^ 3 = 11 :=

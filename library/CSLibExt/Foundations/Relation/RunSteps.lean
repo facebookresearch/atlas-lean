@@ -30,11 +30,6 @@ undefined before step `n`. -/
 def runSteps (n : ℕ) (x : σ) : Option σ :=
   (fun s : Option σ => s.bind f)^[n] (some x)
 
-/-- Extend a run by one step without restarting it from the initial configuration. -/
-theorem runSteps_succ (n : ℕ) (x : σ) :
-    runSteps f (n + 1) x = (runSteps f n x).bind f :=
-  Function.iterate_succ_apply' _ _ _
-
 /-- Splitting finite replay at time `n` neither loses a live configuration nor revives a run
 that already stopped. -/
 theorem runSteps_add (n k : ℕ) (x : σ) :
@@ -42,10 +37,10 @@ theorem runSteps_add (n k : ℕ) (x : σ) :
   induction k with
   | zero => cases runSteps f n x <;> rfl
   | succ k ih =>
-    rw [Nat.add_succ, runSteps_succ, ih]
+    rw [Nat.add_succ, runSteps, Function.iterate_succ_apply', ← runSteps, ih]
     cases runSteps f n x with
     | none => rfl
-    | some z => exact (runSteps_succ f k z).symm
+    | some z => exact (Function.iterate_succ_apply' (fun s : Option σ => s.bind f) k (some z)).symm
 
 /-- Executable replay returns exactly the endpoints of CSLib's exact-length step relation. -/
 theorem runSteps_eq_some_iff (n : ℕ) (x y : σ) :
@@ -53,7 +48,7 @@ theorem runSteps_eq_some_iff (n : ℕ) (x y : σ) :
   induction n generalizing y with
   | zero => simp [runSteps]
   | succ n ih =>
-    rw [Relation.RelatesInSteps.succ_iff, runSteps_succ]
+    rw [Relation.RelatesInSteps.succ_iff, runSteps, Function.iterate_succ_apply', ← runSteps]
     simp only [Option.bind_eq_some_iff, ih]
 
 /-- If each successful step deletes `d` and adds `sel x` to the length `len x`, then over a
@@ -69,7 +64,7 @@ theorem length_of_runSteps (len sel : σ → ℕ) (d : ℕ)
     obtain rfl := Option.some.inj h
     simp
   | succ n ih =>
-    rw [runSteps_succ, Option.bind_eq_some_iff] at h
+    rw [runSteps, Function.iterate_succ_apply', ← runSteps, Option.bind_eq_some_iff] at h
     obtain ⟨z, hz, hy⟩ := h
     have hprev := ih hz
     have hlast := hstep hy

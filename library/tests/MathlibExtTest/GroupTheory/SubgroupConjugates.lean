@@ -41,7 +41,8 @@ example : (H.normalizerCosetsEquivConjugates (QuotientGroup.mk g) : Subgroup S3)
   exact (by decide : (g * s * g⁻¹) 2 ≠ 2) (MulAction.mem_stabilizer_iff.mp (le hs))
 
 example : Nat.card ((⊤ : Subgroup S3).conjugateSubgroups) = 1 := by
-  rw [Subgroup.card_conjugateSubgroups,
-    Subgroup.normalizer_eq_top (H := (⊤ : Subgroup S3)), Subgroup.index_top]
+  rw [Nat.card_congr (⊤ : Subgroup S3).normalizerCosetsEquivConjugates.symm,
+    Subgroup.normalizer_eq_top (H := (⊤ : Subgroup S3))]
+  exact Subgroup.index_top
 
 end SubgroupConjugatesTest

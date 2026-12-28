@@ -3167,66 +3167,8 @@ lemma coeff_step_geometric_eq_fibTreePartial_le (m r : ℕ) (hr : r ≤ m) :
 lemma coeff_step_geometric_eq_fibTreePartial (m : ℕ) :
     PowerSeries.coeff m
         (∑ i ∈ Finset.range (m + 1), treeStepSeries ^ i) =
-      PowerSeries.coeff m (fibTreePartialSeries m) := by
-  let castPS : PowerSeries ℕ →+* PowerSeries ℤ :=
-    PowerSeries.map (Nat.castRingHom ℤ)
-  let t : PowerSeries ℤ := castPS catalanTreeSeries
-  rcases geom_sub_fibPolynomial_dvd m with ⟨q, hq⟩
-  have hev := congrArg
-    (Polynomial.eval₂ PowerSeries.C t) hq
-  have hzero : PowerSeries.coeff m
-      (Polynomial.eval₂ PowerSeries.C t
-        ((Polynomial.X : Polynomial ℤ) ^ (m + 1) * q)) = 0 := by
-    rw [Polynomial.eval₂_mul, Polynomial.eval₂_pow, Polynomial.eval₂_X]
-    rw [show t ^ (m + 1) = PowerSeries.X ^ (m + 1) *
-        (PowerSeries.map (Nat.castRingHom ℤ) PowerSeries.catalanSeries) ^
-          (m + 1) by
-      dsimp [t, castPS]
-      rw [catalanTreeSeries, map_mul, PowerSeries.map_X, mul_pow]]
-    rw [mul_assoc, PowerSeries.coeff_X_pow_mul']
-    exact ite_eq_right (Nat.not_succ_le_self m)
-  have hdifference : PowerSeries.coeff m
-      (Polynomial.eval₂ PowerSeries.C t
-        ((geomStepPolynomial m).map (Nat.castRingHom ℤ) -
-          (fibPolynomial m).map (Nat.castRingHom ℤ))) = 0 := by
-    rw [hq]
-    exact hzero
-  have hevalGeom : Polynomial.eval₂ PowerSeries.C t
-      ((geomStepPolynomial m).map (Nat.castRingHom ℤ)) =
-      castPS (∑ i ∈ Finset.range (m + 1), treeStepSeries ^ i) := by
-    rw [Polynomial.eval₂_map]
-    change (Polynomial.eval₂RingHom (PowerSeries.C.comp (Nat.castRingHom ℤ)) t)
-      (∑ i ∈ Finset.range (m + 1),
-        (Polynomial.X + Polynomial.X ^ 2) ^ i) = _
-    rw [map_sum]
-    dsimp [castPS]
-    rw [map_sum]
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [Polynomial.eval₂_pow, Polynomial.eval₂_add,
-      Polynomial.eval₂_X, Polynomial.eval₂_pow, Polynomial.eval₂_X]
-    rw [map_pow, treeStepSeries, map_add, map_pow]
-  have hevalFib : Polynomial.eval₂ PowerSeries.C t
-      ((fibPolynomial m).map (Nat.castRingHom ℤ)) =
-      castPS (fibTreePartialSeries m) := by
-    rw [Polynomial.eval₂_map]
-    change (Polynomial.eval₂RingHom (PowerSeries.C.comp (Nat.castRingHom ℤ)) t)
-      (∑ r ∈ Finset.range (m + 1),
-        Polynomial.C (fib (r + 1)) * Polynomial.X ^ r) = _
-    rw [map_sum]
-    dsimp [fibTreePartialSeries]
-    rw [map_sum]
-    apply Finset.sum_congr rfl
-    intro r hr
-    rw [Polynomial.eval₂_mul, Polynomial.eval₂_C,
-      Polynomial.eval₂_pow, Polynomial.eval₂_X]
-    dsimp [t, castPS]
-    rw [map_mul, map_pow, PowerSeries.map_C]
-    rfl
-  rw [Polynomial.eval₂_sub, hevalGeom, hevalFib, map_sub,
-    PowerSeries.coeff_map, PowerSeries.coeff_map] at hdifference
-  have hcast := sub_eq_zero.mp hdifference
-  exact Nat.cast_injective hcast
+      PowerSeries.coeff m (fibTreePartialSeries m) :=
+  coeff_step_geometric_eq_fibTreePartial_le m m le_rfl
 
 lemma coeff_suffix_mul_step_geometric (m : ℕ) :
     PowerSeries.coeff m

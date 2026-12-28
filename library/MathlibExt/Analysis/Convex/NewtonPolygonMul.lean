@@ -16,7 +16,7 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # The Newton polygon of a product is the Minkowski sum (Ostrowski)
 
-For bivariate polynomials `f, g` over a ring without zero divisors,
+For bivariate polynomials `f, g` over a commutative semiring without zero divisors,
 `New(f g) = New(f) + New(g)`: multiplying polynomials adds their Newton polygons. The inclusion
 `⊆` holds because every exponent of `f g` is a sum of exponents of `f` and `g`. For `⊇`, every
 vertex of `New(f) + New(g)` decomposes in exactly one way as a sum of exponents of `f` and `g`,
@@ -38,7 +38,7 @@ namespace MathlibExt.Analysis.Convex.NewtonPolygonMul
 open NewtonPolygon
 open scoped Pointwise
 
-variable {k : Type*} [CommRing k] [NoZeroDivisors k]
+variable {k : Type*} [CommSemiring k] [NoZeroDivisors k]
 
 private theorem exponentToReal_add (a b : Fin 2 →₀ ℕ) :
     exponentToReal (a + b) = exponentToReal a + exponentToReal b := by
@@ -52,7 +52,7 @@ private theorem exponentToReal_injective : Function.Injective exponentToReal := 
 
 omit [NoZeroDivisors k] in
 /-- **Newton support of a product.** Every exponent of `f g` is the sum of an exponent of `f` and
-an exponent of `g`, over any commutative ring. -/
+an exponent of `g`, over any commutative semiring. -/
 theorem newtonSupport_mul_subset (f g : MvPolynomial (Fin 2) k) :
     newtonSupport (f * g) ⊆ newtonSupport f + newtonSupport g := by
   classical
@@ -107,8 +107,8 @@ theorem add_mem_support_of_extreme (f g : MvPolynomial (Fin 2) k) {a b : Fin 2 �
   · intro h
     exact absurd (by simp : (a, b) ∈ Finset.antidiagonal (a + b)) h
 
-/-- **Ostrowski's theorem in the plane.** For bivariate polynomials over a ring without zero
-divisors, the Newton polygon of a product is the Minkowski sum of the Newton polygons,
+/-- **Ostrowski's theorem in the plane.** For bivariate polynomials over a commutative semiring
+without zero divisors, the Newton polygon of a product is the Minkowski sum of the Newton polygons,
 `New(f g) = New(f) + New(g)` (Sturmfels, *Solving Systems of Polynomial Equations*, CBMS 97,
 Section 3.1). -/
 theorem newtonPolygon_mul (f g : MvPolynomial (Fin 2) k) :

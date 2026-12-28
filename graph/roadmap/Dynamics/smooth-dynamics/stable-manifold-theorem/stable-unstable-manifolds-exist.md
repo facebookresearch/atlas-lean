@@ -2,7 +2,7 @@
 
 Let $f : \mathbb{R}^n \to
 \mathbb{R}^n$ be continuously differentiable on a neighbourhood of a point $x_0$ with
-$f(x_0) = x_0$, and suppose that the derivative $Df(x_0)$ is invertible and hyperbolic. Then
+$f(x_0) = x_0$, and suppose that the derivative $Df(x_0)$ is hyperbolic (Hadamard–Perron and Knill also state invertibility of $Df(x_0)$; dropping invertibility for the set-level intersection is derived here). Then
 there is an open set $U$ containing $x_0$ such that the local stable set
 $W^s = \{x : f^k(x) \in U \text{ for all } k \ge 0 \text{ and } f^k(x) \to x_0 \text{ as }
 k \to \infty\}$ and the local unstable set $W^u$, consisting of the points $x$ for which there

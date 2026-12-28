@@ -17,6 +17,8 @@ $$
 
 - [Stable commutator length of an element in the derived subgroup](commutator-length-and-stable-commutator-length.md)
 - [Free group](../../../free-groups/free-group.md)
+- [The end-to-start cancellation test](../../../free-groups/cyclically-reduced-words/end-to-start-test.md)
+- [Lower bounds pass to the infimum](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/lower-bounds-pass-to-the-infimum.md)
 
 ## Expansion
 

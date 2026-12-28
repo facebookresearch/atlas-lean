@@ -53,7 +53,7 @@ private theorem volume_range_eq_zero_for_quadratic_modulus
         norm_num
       _ = ∞ := lintegral_rpow_neg_one_Ioc_eq_top
   exact (MeasureTheory.null_image_iff_lintegral_inverse_power_eq_top 2 (by decide)
-    (fun r => r ^ 2) (continuous_pow 2).continuousOn (fun r _ => sq_nonneg r)
+    (fun r => r ^ 2) (continuous_pow 2).continuousOn
     hstrict (convexOn_pow 2) (by norm_num) hratio).mpr hintegral A f hf
 
 -- The linear modulus in the same dimension admits an image of positive outer measure.
@@ -69,7 +69,7 @@ private theorem exists_positive_image_for_linear_modulus :
     exact (inv_le_inv₀ hy hx).2 hxy
   have hfinite := (lintegral_rpow_Ioc_ne_top_iff (-(2 : ℝ)⁻¹)).mpr (by norm_num)
   have hnot := mt (MeasureTheory.null_image_iff_lintegral_inverse_power_eq_top 2 (by decide)
-    id continuous_id.continuousOn (fun _ hr => hr) (strictMono_id.strictMonoOn _)
+    id continuous_id.continuousOn (strictMono_id.strictMonoOn _)
     (convexOn_id (convex_Ici _)) rfl hratio).mp hfinite
   push Not at hnot
   exact hnot

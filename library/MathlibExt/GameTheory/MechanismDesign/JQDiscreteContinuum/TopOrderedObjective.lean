@@ -90,7 +90,7 @@ theorem innerCurveEq_top_quantile_data {rr : ℕ → ℝ → ℝ} {lam vv d : �
     · have hF := hF_of_share h hp (hsel hp)
       have hrev := hrev_of_share h hp (hsel hp)
       have hlt := share_lt_pot h.concave h.cont h.zero h.one_lt hint h.lam_pos
-        hF h.lin hrev hp (hsel hp)
+        hF h.lin hrev (hsel hp)
       rw [innerCurveEq_of_lt hp hlt]
       exact after (topState_interior h hint hp (hsel hp))
     · by_cases hfull : buyerPot (rr i) (vv i) ≤ d i

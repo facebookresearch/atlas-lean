@@ -34,9 +34,9 @@ The ratio is `D(t) / P(t) = exp (λ t) - 1`, so `1 + D(t) / P(t)` is
 `exp (λ t)`; the logarithm inverts the exponential (`Real.log_exp`)
 and division by `λ ≠ 0` recovers `t`. The ratio itself is nonnegative
 for `t ≥ 0` and is `0` at `t = 0`; only `1 + D(t) / P(t) = exp (λ t)`
-needs to be positive. The hypothesis `t ≥ 0` is kept as the
-admissibility condition for the age even though the algebra needs only
-`P0 > 0` and `λ > 0`. This is the single-system daughter/parent
+needs to be positive. Physical ages satisfy `t ≥ 0`, whereas the algebraic
+inversion theorem requires only `P0 > 0` and `λ > 0` and holds for all real `t`.
+This is the single-system daughter/parent
 inversion; `EarthScience.isochron_age_eq` inverts a two-sample
 isochron slope instead.
 
@@ -61,16 +61,15 @@ isochron slope instead.
 
 namespace EarthScience
 
-set_option linter.unusedVariables false in
 /-- Age inversion recovers time from the daughter/parent ratio: for a decay constant
-`λ > 0` and an age `t ≥ 0`, in a closed single-step system with initial parent `P0 > 0`, no
+`λ > 0` and any real `t`, in a closed single-step system with initial parent `P0 > 0`, no
 initial daughter, parent `P(t) = P0 * exp (-λ t)` and daughter
 `D(t) = P0 - P(t)`, the age recovered from the daughter/parent ratio,
 `log (1 + D(t) / P(t)) / λ`, equals `t`. For admissible ages `t ≥ 0`
 the ratio is nonnegative (zero at `t = 0`), and the logarithm's
 argument `1 + D(t) / P(t) = exp (λ t)` is positive. -/
 theorem radiometric_age_from_ratio {lam P0 t : ℝ} (hlam : 0 < lam)
-    (hP0 : 0 < P0) (ht : 0 ≤ t) :
+    (hP0 : 0 < P0) :
     Real.log (1 + (P0 - P0 * Real.exp (-lam * t))
         / (P0 * Real.exp (-lam * t))) / lam = t := by
   have hlam_ne : lam ≠ 0 := ne_of_gt hlam

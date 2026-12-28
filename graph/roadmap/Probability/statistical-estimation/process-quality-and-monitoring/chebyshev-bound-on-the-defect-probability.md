@@ -13,7 +13,7 @@ distribution-free. One-sided bounds are a different result.
 
 ## Depends on
 
-- [Process capability indices](process-capability-indices.md)
+- [Process capability indices](process-capability-indices-2.md)
 
 ## Proof depends on
 

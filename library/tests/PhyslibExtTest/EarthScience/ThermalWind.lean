@@ -44,14 +44,14 @@ No new definitions or results are introduced here.
 
 /-- Public shape of the thermal-wind theorem. -/
 example {f rho0 g rho_y rho_x : ℝ} {ug vg py px : ℝ → ℝ} {t : ℝ} {A B Dpy Dpx : ℝ}
-    (hf : f ≠ 0) (hrho : rho0 ≠ 0)
+    (hrho : rho0 ≠ 0)
     (hug : HasDerivAt ug A t) (hvg : HasDerivAt vg B t)
     (hpy : HasDerivAt py Dpy t) (hpx : HasDerivAt px Dpx t)
     (hgeo_u : ∀ z, f * ug z = -py z / rho0)
     (hgeo_v : ∀ z, f * vg z = px z / rho0)
     (hhydro_y : Dpy = -g * rho_y) (hhydro_x : Dpx = -g * rho_x) :
     f * A = (g / rho0) * rho_y ∧ f * B = -(g / rho0) * rho_x :=
-  EarthScience.thermal_wind hf hrho hug hvg hpy hpx hgeo_u hgeo_v hhydro_y hhydro_x
+  EarthScience.thermal_wind hrho hug hvg hpy hpx hgeo_u hgeo_v hhydro_y hhydro_x
 
 /-- Public shape of the shear-sign theorem: only the zonal balance is required. -/
 example {f rho0 g rho_y : ℝ} {ug py : ℝ → ℝ} {t A Dpy : ℝ}
@@ -82,7 +82,7 @@ example (t : ℝ) :
   have hgeo_v : ∀ z, (1 : ℝ) * (-30 * z) = (-30 * z) / 1 := by
     intro z; ring
   exact EarthScience.thermal_wind (f := 1) (rho0 := 1) (g := 10) (rho_y := 2)
-    (rho_x := 3) (by norm_num) (by norm_num) hug hvg hpy hpx
+    (rho_x := 3) (by norm_num) hug hvg hpy hpx
     hgeo_u hgeo_v (by norm_num) (by norm_num)
 
 /-- No-gradient boundary: `rho_y = rho_x = 0` gives zero shears. -/

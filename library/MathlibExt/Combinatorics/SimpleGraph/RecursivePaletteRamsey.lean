@@ -1403,13 +1403,32 @@ noncomputable def recursivePaletteCertificate
         hcard hseparated f g hcover i' i (Ne.symm hne)
           v u u' colour hactive hu hu'
 
--- Count bad rows and matrices to obtain the required coordinate guesses.
+public section
+
+/-- **Alphabet matrix saturation.** Write $[k] = \{0, \ldots, k - 1\}$, with $[0] = \varnothing$.
+For natural numbers $H$, $m$ and $s$, consider the matrix with rows $[s]$ whose columns are all
+words of length $m$ over the alphabet $[H]$, written curried: $A\,r\,z \in [H]$ is its entry in
+row $r \in [s]$ and column $z \in [H]^m$. The matrix is *saturated* if, for every set
+$T \subseteq [H]^m$ of exactly $m + 1$ distinct columns, some row $r \in [s]$ takes every symbol
+on $T$: $\{A\,r\,z : z \in T\} = [H]$.
+
+Source: as defined on the repository page [Alphabet matrix saturation](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/GraphTheory/graph-ramsey-theory/multicolor-triangle-ramsey-numbers/alphabet-matrix-saturation.md),
+which gives no full reference for its source and credits OpenAI's ten-proofs formal development
+at revision 94bc0feb, unrefereed (not read; unverified). -/
 def IsSaturated {H m s : ℕ}
     (A : Fin s → (Fin m → Fin H) → Fin H) : Prop :=
   ∀ T : Finset (Fin m → Fin H), T.card = m + 1 →
     ∃ row : Fin s, ∀ symbol : Fin H,
       ∃ column ∈ T, A row column = symbol
 
+theorem isSaturated_iff {H m s : ℕ} (A : Fin s → (Fin m → Fin H) → Fin H) :
+    IsSaturated A ↔ ∀ T : Finset (Fin m → Fin H), T.card = m + 1 →
+      ∃ row : Fin s, ∀ symbol : Fin H, ∃ column ∈ T, A row column = symbol :=
+  Iff.rfl
+
+end
+
+-- Count bad rows and matrices to obtain the required coordinate guesses.
 def RowCovers {H m : ℕ}
     (T : Finset (Fin m → Fin H))
     (row : (Fin m → Fin H) → Fin H) : Prop :=

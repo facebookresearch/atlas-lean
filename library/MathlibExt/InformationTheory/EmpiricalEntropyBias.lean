@@ -47,7 +47,7 @@ public theorem empirical_entropy_bias {X : Type*} [Fintype X] [Nonempty X] [Deci
   have wn : ∑ x ∈ S, W x = 1 := sum_multinomialReal pn
   have m1 i : ∑ x ∈ S, W x*u x i = p i := by
     dsimp only [u]; simp_rw [mul_div_assoc',mul_comm (W _) _,← sum_div]
-    rw [sum_mul_multinomialReal pn (fun i => (hp i).le),mul_div_cancel_left₀ _ n0.ne']
+    rw [sum_mul_multinomialReal pn,mul_div_cancel_left₀ _ n0.ne']
   have split x i : u x i*log (u x i/p i) = u x i*log (u x i)-u x i*log (p i) := by
     by_cases z : u x i=0
     · simp [z]
@@ -70,7 +70,7 @@ public theorem empirical_entropy_bias {X : Type*} [Fintype X] [Nonempty X] [Deci
           (((x i:ℝ)-n*p i)^2*W x)/(n^2*p i)+2*(W x*u x i)-p i*W x := by
         dsimp [u]; field_simp [n0.ne',(hp i).ne']; ring
       simp_rw [e,sum_sub_distrib,sum_add_distrib,← sum_div,← mul_sum,m1,wn,mul_one]
-      have var := sum_covariance_multinomialReal (N := n) pn (fun i => (hp i).le) i i
+      have var := sum_covariance_multinomialReal (N := n) pn i i
       simp only [ite_true,← sq] at var; rw [var]; field_simp [n0.ne',(hp i).ne']; ring
     have allmom : (∑ x ∈ S, W x*∑ i, (u x i)^2/p i) = B := by
       simp_rw [mul_sum,mul_div_assoc']; rw [sum_comm]

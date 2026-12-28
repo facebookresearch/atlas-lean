@@ -10,3 +10,4 @@ Multiplicative large sieve and Barban–Davenport–Halberstam mean-square bound
 - [Goldston–Pintz–Yıldırım unconditional theorem on small gaps between primes](gpy-unconditional-small-prime-gaps.md)
 - [Maynard–Tao multidimensional Selberg sieve weights](maynard-tao-multidimensional-sieve-weights.md)
 - [Maynard's Proposition 4.1: asymptotics of $S_1$ and $S_2$ for multidimensional sieve weights](maynard-tao-sieve-asymptotics.md)
+- [Spacing of reduced fractions modulo one](farey-fraction-spacing.md)

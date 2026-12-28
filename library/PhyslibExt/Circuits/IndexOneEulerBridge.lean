@@ -434,12 +434,13 @@ against the exact initial state `1`. -/
 noncomputable def scalarEulerIterates (h : ℝ) : ℕ → Fin 1 → ℝ :=
   fun k _ => (11 / 10 : ℝ) * (1 - h) ^ k
 
-/-- **Two step sizes and a nonzero initial mismatch.** For each step size `h ∈ {1/2, 1/4}`, the
-scalar iterates are a reduced Euler sequence of the fixture with initial mismatch `1/10`, the
-reconstructed algebraic iterates are their negatives, and `(e^{-t}, -e^{-t})` is a solution on
-`[0, 1]` through the consistent pair `(1, -1)`; at the horizon `T = 1` the iterates take the
-values `11/40` (two steps of `1/2`) and `891/2560` (four steps of `1/4`). -/
-lemma scalarEuler_twoStepSizes (h : ℝ) (hh : h = 1 / 2 ∨ h = 1 / 4) :
+/-- **Two step sizes and a nonzero initial mismatch.** For every real step size `h` (no
+restriction `h ∈ {1/2, 1/4}` is needed), the scalar iterates are a reduced Euler sequence of the
+fixture with initial mismatch `1/10`, the reconstructed algebraic iterates are their negatives, and
+`(e^{-t}, -e^{-t})` is a solution on `[0, 1]` through the consistent pair `(1, -1)`; at the horizon
+`T = 1` the iterates take the values `11/40` (two steps of `1/2`) and `891/2560` (four steps of
+`1/4`). -/
+lemma scalarEuler_twoStepSizes (h : ℝ) :
     IsReducedEulerSequence (0 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ)
         (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ) (fun _ _ => 0) (fun _ _ => 0)
         0 h (scalarEulerIterates h) ∧
@@ -452,7 +453,6 @@ lemma scalarEuler_twoStepSizes (h : ℝ) (hh : h = 1 / 2 ∨ h = 1 / 4) :
         0 1 (fun t _ => Real.exp (-t)) (fun t _ => -Real.exp (-t)) ∧
       scalarEulerIterates (1 / 2) 2 = (fun _ => 11 / 40) ∧
       scalarEulerIterates (1 / 4) 4 = (fun _ => 891 / 2560) := by
-  have _ := hh
   have hfield : ∀ (t : ℝ) (v : Fin 1 → ℝ), reducedField (0 : Matrix (Fin 1) (Fin 1) ℝ)
       (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ)
       (1 : Matrix (Fin 1) (Fin 1) ℝ) (fun _ _ => 0) (fun _ _ => 0) t v = -v := by

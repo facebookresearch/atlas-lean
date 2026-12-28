@@ -118,10 +118,6 @@ theorem le_boxRadius (hG₀ : 0 < G₀) (hε : 0 < ε) (M : ℕ → ℝ) :
       have h1 : (1 : ℝ) ≤ 1 + ε := by linarith
       exact le_mul_of_one_le_right hG₀.le (one_le_pow₀ h1)
 
-theorem boxRadius_pos (hG₀ : 0 < G₀) (hε : 0 < ε) (M : ℕ → ℝ) (t : ℕ) :
-    0 < boxRadius G₀ ε M t := by
-  exact lt_of_lt_of_le hG₀ (le_boxRadius hG₀ hε M t)
-
 theorem boxRadius_succ_of_le {M : ℕ → ℝ} {t : ℕ}
     (h : M (t + 1) ≤ (1 + ε) * boxRadius G₀ ε M t) :
     boxRadius G₀ ε M (t + 1) = boxRadius G₀ ε M t := by
@@ -133,7 +129,7 @@ theorem lt_boxRadius_succ_of_lt (hG₀ : 0 < G₀) (hε : 0 < ε) {M : ℕ → �
   have hnot : ¬ M (t + 1) ≤ (1 + ε) * boxRadius G₀ ε M t := not_le_of_gt h
   rw [boxRadius_succ, ite_eq_right hnot]
   refine ⟨le_mul_pow_sInf hG₀ hε _, ?_⟩
-  have hpos := boxRadius_pos hG₀ hε M t
+  have hpos := lt_of_lt_of_le hG₀ (le_boxRadius hG₀ hε M t)
   have hlt : boxRadius G₀ ε M t < (1 + ε) * boxRadius G₀ ε M t :=
     lt_mul_of_one_lt_left hpos (by linarith)
   exact lt_of_lt_of_le (lt_trans hlt h) (le_mul_pow_sInf hG₀ hε _)
@@ -163,7 +159,7 @@ theorem le_one_add_mul_boxRadius (hG₀ : 0 < G₀) (hε : 0 < ε) (M : ℕ → 
       exact h
     · have hle := (lt_boxRadius_succ_of_lt hG₀ hε (lt_of_not_ge h)).1
       have h1 : (1 : ℝ) ≤ 1 + ε := by linarith
-      have hpos := (boxRadius_pos hG₀ hε M (t + 1)).le
+      have hpos := (lt_of_lt_of_le hG₀ (le_boxRadius hG₀ hε M (t + 1))).le
       exact le_trans hle (le_mul_of_one_le_left hpos h1)
 
 /-- Eq. (14). -/
@@ -388,7 +384,7 @@ theorem box_invariant [Finite ι] {F : (ι → ℝ) → ι → ℝ} {α w : ι �
       ∀ i, |x (t₀ + n) ω i / v i - boxProcess v G₀ ε x t₀ ω *
           restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω|
         ≤ boxProcess v G₀ ε x t₀ ω := by
-  have hg0 : 0 < boxProcess v G₀ ε x t₀ ω := boxRadius_pos hG₀ hε _ _
+  have hg0 : 0 < boxProcess v G₀ ε x t₀ ω := lt_of_lt_of_le hG₀ (le_boxRadius hG₀ hε _ _)
   have hGg : G₀ ≤ boxProcess v G₀ ε x t₀ ω := le_boxRadius hG₀ hε _ _
   induction n with
   | zero =>
@@ -903,7 +899,7 @@ theorem ae_scaledIterate_of_stronglyAdapted
   have hW : ∀ i n, |restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω| ≤ ε :=
     fun i n => hT i t₀ ht₀ n
   obtain ⟨heq, hcoord⟩ := box_invariant hx hτ_le hv hβ hF hG₀ hε hpar hω_α hM hW n
-  have hg : 0 < boxProcess v G₀ ε x t₀ ω := boxRadius_pos hG₀ hε _ _
+  have hg : 0 < boxProcess v G₀ ε x t₀ ω := lt_of_lt_of_le hG₀ (le_boxRadius hG₀ hε _ _)
   exact ⟨heq, fun i => abs_le_of_box_invariant hv hg (hW i n) (hcoord i)⟩
 
 /-- **Scaled-iterate lemma** (proof of Theorem 1: Lemma 2, eq. (15) and Lemma 3).

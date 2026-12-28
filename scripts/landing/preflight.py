@@ -43,7 +43,7 @@ merged. Each removal restarts every build behind it. The checks, in order:
    each of its change requests blocks until it is dismissed.
 3. Required checks: every check that main's rules require passed on the head, in its latest run that is this
    pull request's (see Provenance), reported by the app the rules name. A skipped or neutral run passes, as GitHub
-   counts them: CI skips four of them on pull requests, and the merge group runs every required check and decides.
+   counts them: CI skips three of them on pull requests, and the merge group runs every required check and decides.
    A failed, timed-out, cancelled, stale or missing one does not. A commit status of the check's name must not fail
    or be pending either; as it names no app, it passes, or stands in for a missing run, only for a check whose rule
    names none. Advisory checks are never waited for; a failed one is a warning.
@@ -174,7 +174,7 @@ REPO = "facebookresearch/atlas-lean"
 API = "https://api.github.com"
 PIN_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml")
 # The conclusions with which a required check's run passes, as GitHub counts them: a skipped run passes too (CI skips
-# four of the required checks on pull requests and runs them in merge groups, docs/infra/github-ci.md), and so does a
+# three of the required checks on pull requests and runs them in merge groups, docs/infra/github-ci.md), and so does a
 # neutral one.
 PASSED = ("success", "neutral", "skipped")
 ACTIONS_APP_ID = 15368  # GitHub Actions

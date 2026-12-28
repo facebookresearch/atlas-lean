@@ -2,6 +2,7 @@
 
 - [Computable predicates are closed under conjunction](and.md)
 - [Computable predicates are closed under disjunction](or.md)
+- [Computable predicates are closed under negation](computable-pred-not.md)
 - [Recursively enumerable predicates are closed under conjunction](and-2.md)
 - [Recursively enumerable predicates are closed under disjunction](or-2.md)
 - [Bounded existential quantification preserves recursive enumerability](exists-mem.md)
@@ -9,6 +10,8 @@
 - [Searching a computable list with a computable test is computable](computable-list-any.md)
 - [Selection for r.e. relations](exists-partrec-choose.md)
 - [Existential projection preserves recursive enumerability](exists.md)
+- [Recursively enumerable predicates](recursively-enumerable-predicates.md)
+- [Recursive enumerability under pointwise equivalence](recursive-enumerability-under-pointwise-equivalence.md)
 - [Decidability by multi-stack machines](tm2-decidable.md)
 - [Recognizability by multi-stack machines](tm2-recognizable.md)
 - [Co-recognizability by multi-stack machines](tm2-co-recognizable.md)

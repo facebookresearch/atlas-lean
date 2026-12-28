@@ -90,13 +90,6 @@ private theorem ld_posDef (l : Fin 2) (p : Fin 2) : (ld l p).PosDef := by
       norm_num [dotProduct, mulVec, Fin.sum_univ_two]
       nlinarith [sq_nonneg (x 0 + x 1)]
 
-private theorem ld_diagonal (l : Fin 2) (p : Fin 2) (j : Fin (snpCount l)) :
-    ld l p j j = 1 := by
-  fin_cases l
-  · simp [ld]
-  · change (!![1, 1 / 2; 1 / 2, 1] : Matrix (Fin 2) (Fin 2) ℝ) j j = 1
-    fin_cases j <;> rfl
-
 private theorem model :
     ∃ (w : (l : Fin 2) → PriorWeights (Fin (snpCount l) → Bool))
       (μ : (l : Fin 2) → ProbabilityMeasure
@@ -132,7 +125,7 @@ private theorem model :
   simpa only [ncp_eq, prior_eq, coefficient, annotation, dotProduct, Fin.sum_univ_one, one_mul,
     modelPi]
     using transEthnicFineMapping 2 2 1 snpCount ld
-      ld_posDef ld_diagonal
+      ld_posDef
       effect genotypeVariance sampleSize 2 (by norm_num) annotation coefficient
 
 example :

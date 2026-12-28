@@ -12,8 +12,7 @@ LICENSE file in the root directory of this source tree.
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [ND10] BOUNDED COMPONENT SPANNING FOREST,
-p. 208, comment: "Remains NP-complete even if all weights equal 1 and B is any fixed integer
-larger than 2 [Garey and Johnson, ——]" (unpublished);
+p. 208, comment on the fixed-bound case with unit weights (unpublished);
 M. E. Dyer and A. M. Frieze, "On the complexity of partitioning graphs into connected
 subgraphs", Discrete Applied Mathematics 10 (1985), 139-153, doi:10.1016/0166-218X(85)90008-3,
 Theorem 2.1(a).
@@ -58,15 +57,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the hardness half of NP-completeness: a polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **BOUNDED COMPONENT SPANNING FOREST with unit weights belongs to NP for every fixed `B ≥ 3`.**
-A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted boundedComponentSpanningForestUnitWeightsFixedB_mem_NP (B : ℕ) (hB : 3 ≤ B) :
-    boundedComponentSpanningForestUnitWeightsDec B ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to BOUNDED COMPONENT SPANNING FOREST with unit weights for every fixed `B ≥
 3`.** The reduction is polynomial-time and preserves the decision on every bit string.

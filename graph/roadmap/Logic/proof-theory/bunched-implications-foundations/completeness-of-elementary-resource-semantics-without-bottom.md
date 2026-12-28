@@ -16,9 +16,11 @@ None.
 
 ## Expansion
 
-The converse direction is [soundness](soundness-of-elementary-resource-semantics.md). The restriction to $\bot$-free sequents cannot be dropped: see [incompleteness of the elementary resource semantics with $\bot$](elementary-resource-semantics-is-incomplete-with-bottom.md).
+The converse is [soundness](soundness-of-elementary-resource-semantics.md). The restriction to $\bot$-free sequents is necessary; see [incompleteness with bottom](elementary-resource-semantics-is-incomplete-with-bottom.md).
 
-Missing prerequisite of a proof page: the prime-bunch term model of elementary Kripke resource models, which Galmiche, Méry and Pym and Pym, O'Hearn and Yang both attribute to Pym's monograph (not read for this page); Gheorghiu and Pym restate the theorem as previously known, proved by a term-model construction. Pym, O'Hearn and Yang give a simpler Yoneda-style argument for the smaller fragment without both $\bot$ and $\vee$: the propositions form a preordered commutative monoid with $\varphi \sqsubseteq \psi$ iff $\varphi \vdash \psi$, $\varphi \circ \psi = \varphi \ast \psi$ and $e = \mathrm{I}$, in which $\varphi \models \psi$ iff $\varphi \vdash \psi$ (their Proposition 7, with their reversed order convention). That argument fails exactly at $\vee$ and $\bot$; the prime-bunch construction repairs the case of $\vee$.
+For the smaller fragment without either $\bot$ or $\vee$, the Yoneda-style argument uses the [formula-world resource monoid](bi-disjunction-free-term-monoid.md) and its [forcing lemma](bi-disjunction-free-term-forcing.md) to prove [elementary completeness for single-formula antecedents](bi-disjunction-free-completeness.md). The formula-world induction fails at $\vee$ because a disjunction can entail itself without entailing either disjunct. It fails at $\bot$ because $\bot$ entails itself, whereas no world in an elementary resource model forces $\bot$.
+
+The full $\bot$-free result still needs the prime-bunch term-model construction attributed to Pym’s monograph: the construction of an elementary resource model and a proof that its forcing relation handles disjunction and yields a countermodel for each underivable $\bot$-free sequent. The formula-world construction for the smaller fragment does not supply that step.
 
 ## Sources
 

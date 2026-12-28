@@ -17,6 +17,7 @@ if and only if there is a finite $M\ge0$ such that $|F(iy)|\le M/y$ for every $y
 
 ## Proof depends on
 
+- [Real-line representing data of a Herglotz–Nevanlinna function](representing-data-on-the-real-line.md)
 - [Imaginary-part bound and finite representing mass](imaginary-part-bound-and-finite-mass.md)
 - [Removing the compensator for a finite representing measure](finite-measure-form-and-real-constant.md)
 - [Sectorial asymptotics for finite representing mass](sectorial-asymptotics-for-finite-mass.md)
@@ -24,7 +25,8 @@ if and only if there is a finite $M\ge0$ such that $|F(iy)|\le M/y$ for every $y
 
 ## Expansion
 
-Attach the existence of real-line representing data from Theorem 3.20 and the finite-measure kernel bound (3.63) used with (3.99)–(3.103), §§3.2, 3.4, pp. 112, 121–123.
+- Prove that every Herglotz–Nevanlinna function has [real-line representing data](representing-data-on-the-real-line.md) (Teschl, 2014, Theorem 3.20, pp. 121–122).
+- Prove that the Borel transform $F(z)=\int_{\mathbb R}(\lambda-z)^{-1}\,d\mu(\lambda)$ of a finite nonzero positive Borel measure $\mu$ on $\mathbb R$ is a Herglotz–Nevanlinna function with $|F(z)|\le\mu(\mathbb R)/\operatorname{Im}z$ for every $z\in\mathbb C_+$ (Teschl, 2014, Theorem 3.9, p. 112).
 
 ## Sources
 

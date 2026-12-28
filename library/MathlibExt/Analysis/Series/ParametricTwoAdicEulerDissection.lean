@@ -16,11 +16,12 @@ import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
-# Real parametric two-adic dissection of the Euler product
+# Real parametric dissection of the Euler product
 
-Split each positive Euler product into odd and even factors. In logarithms, a factor of the
-parametric dissection is the difference of two successive weighted Euler logarithms. A ratio
-bound proves summability of these logarithms for every real parameter, including negative ones.
+Split each positive Euler product into residue classes modulo a base `b ≥ 2`. In logarithms,
+a factor of the parametric dissection is the difference of two successive weighted Euler
+logarithms. The dyadic case gives a common summable bound for every base at each real
+parameter, including negative ones.
 
 * Christophe Vignat and Michael Milgram, *Curious Multisection Identities by Index Factorization*,
   Journal of Integer Sequences 27 (2024), Article 24.5.5, Proposition 19, equation (150).
@@ -80,33 +81,34 @@ private theorem logProduct_bound {q r : ℝ} (hq : q < 1) (hr : 0 ≤ r) (hrq : 
       exact inv_anti₀ (by linarith) (by linarith)
     _ = _ := by rw [div_eq_mul_inv]; ring
 
--- A logarithmic version of the even/odd residue-class split.
-private theorem logProduct_split {r : ℝ} (hr : 0 ≤ r) (hr₁ : r < 1) :
-    logProduct r r = logProduct r (r ^ 2) + logProduct (r ^ 2) (r ^ 2) := by
-  let e := (Equiv.prodComm (Fin 2) ℕ).trans (Nat.divModEquiv 2).symm
+-- The last residue class consists of multiples of b, hence gives the next Euler logarithm.
+private theorem logProduct_split {r : ℝ} (hr : 0 ≤ r) (hr₁ : r < 1) (b : ℕ) (hb : 0 < b) :
+    logProduct r r = (∑ i ∈ Finset.range (b - 1), logProduct (r ^ (i + 1)) (r ^ b)) +
+      logProduct (r ^ b) (r ^ b) := by
+  have : NeZero b := ⟨hb.ne'⟩
+  let e := (Equiv.prodComm (Fin b) ℕ).trans (Nat.divModEquiv b).symm
   have h := e.hasSum_iff.mpr (summable_log_term r hr hr₁).hasSum
-  let g (i : Fin 2) := logProduct (r * r ^ i.val) (r ^ 2)
-  have hf := h.prod_fiberwise (g := g) (by
+  let g (i : ℕ) := logProduct (r ^ (i + 1)) (r ^ b)
+  have hf := h.prod_fiberwise (g := fun i => g i.val) (by
     intro i
-    have hsq := pow_lt_one₀ hr hr₁ (by decide : (2 : ℕ) ≠ 0)
-    apply (summable_log_term (r * r ^ i.val) (pow_nonneg hr _) hsq).hasSum.congr_fun
+    have hpow := pow_lt_one₀ hr hr₁ hb.ne'
+    apply (summable_log_term (r ^ (i.val + 1)) (pow_nonneg hr _) hpow).hasSum.congr_fun
     intro n
-    change Real.log (1 - r * r ^ (n * 2 + i.val)) =
-      Real.log (1 - (r * r ^ i.val) * (r ^ 2) ^ n)
-    rw [pow_add, Nat.mul_comm n 2, pow_mul]
+    change Real.log (1 - r * r ^ (n * b + i.val)) =
+      Real.log (1 - r ^ (i.val + 1) * (r ^ b) ^ n)
+    rw [pow_add, Nat.mul_comm n b, pow_mul, pow_succ]
     congr 1
     ring)
-  have v := hf.unique (hasSum_fintype g)
-  rw [Fin.sum_univ_two] at v
-  simpa [g, pow_two, logProduct] using v
+  have v := hf.unique (hasSum_fintype _)
+  rw [← Finset.sum_range g] at v
+  have last := Finset.sum_range_succ g (b - 1)
+  simp only [Nat.sub_add_cancel hb, g] at last
+  exact v.trans last
 
 private def dyadic (q : ℝ) (j : ℕ) : ℝ := q ^ (2 ^ j : ℕ)
 
 private theorem dyadic_succ (q : ℝ) (j : ℕ) : dyadic q (j + 1) = dyadic q j ^ 2 := by
   rw [dyadic, pow_succ (2 : ℕ), pow_mul, dyadic]
-
-private theorem dyadic_pos {q : ℝ} (hq : 0 < q) (j : ℕ) : 0 < dyadic q j :=
-  pow_pos hq _
 
 private theorem dyadic_le {q : ℝ} (hq₀ : 0 ≤ q) (hq₁ : q ≤ 1) (j : ℕ) :
     dyadic q j ≤ q := by
@@ -134,51 +136,67 @@ private theorem summable_dyadic_majorant {q : ℝ} (hq₀ : 0 ≤ q) (hq₁ : q 
       rw [pow_succ, dyadic_succ]; ring
     _ ≤ 1 / 2 * (|p| ^ j * dyadic q j) := mul_le_mul_of_nonneg_right hj' (hnonneg j)
 
-private noncomputable def weightedLog (q p : ℝ) (j : ℕ) : ℝ :=
-  p ^ j * logProduct (dyadic q j) (dyadic q j)
+private noncomputable def weightedLog (b : ℕ) (q p : ℝ) (j : ℕ) : ℝ :=
+  p ^ j * logProduct (q ^ b ^ j) (q ^ b ^ j)
 
-private theorem summable_weightedLog {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) (p : ℝ) :
-    Summable (weightedLog q p) := by
-  apply ((summable_dyadic_majorant hq₀.le hq₁ p).mul_left ((1 - q)⁻¹ ^ 2)).of_norm_bounded
+private theorem summable_weightedLog {b : ℕ} (hb : 2 ≤ b) {q : ℝ} (hq₀ : 0 ≤ q) (hq₁ : q < 1)
+    (p : ℝ) : Summable (weightedLog b q p) := by
+  apply ((summable_dyadic_majorant hq₀ hq₁ p).mul_left ((1 - q)⁻¹ ^ 2)).of_norm_bounded
   intro j
-  rw [weightedLog, norm_mul, norm_pow, Real.norm_eq_abs p]
-  calc
-    |p| ^ j * ‖logProduct (dyadic q j) (dyadic q j)‖
-      ≤ |p| ^ j * ((1 - q)⁻¹ ^ 2 * dyadic q j) :=
-        mul_le_mul_of_nonneg_left
-          (logProduct_bound hq₁ (dyadic_pos hq₀ j).le (dyadic_le hq₀.le hq₁.le j)) (by positivity)
-    _ = _ := by ring
+  have hle : q ^ b ^ j ≤ dyadic q j :=
+    pow_le_pow_of_le_one hq₀ hq₁.le (Nat.pow_le_pow_left hb j)
+  rw [weightedLog, norm_mul, norm_pow, Real.norm_eq_abs p, mul_left_comm ((1 - q)⁻¹ ^ 2)]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  exact (logProduct_bound hq₁ (pow_nonneg hq₀ _) (hle.trans (dyadic_le hq₀ hq₁.le j))).trans
+    (mul_le_mul_of_nonneg_left hle (sq_nonneg _))
 
 -- The logarithm of one dissection factor is the difference of consecutive weighted logs.
-private theorem factor_eq_exp {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) (p : ℝ) (j : ℕ) :
-    ((∏' k : ℕ, term (dyadic q j) (dyadic q (j + 1)) k) /
-        (∏' k : ℕ, term (dyadic q (j + 1)) (dyadic q (j + 1)) k) ^ (p - 1)) ^ (p ^ j) =
-      Real.exp (weightedLog q p j - weightedLog q p (j + 1)) := by
-  let r := dyadic q j
-  have hr₀ : 0 < r := dyadic_pos hq₀ j
-  have hr₁ : r < 1 := (dyadic_le hq₀.le hq₁.le j).trans_lt hq₁
-  have hs₀ : 0 < r ^ (2 : ℕ) := pow_pos hr₀ _
-  have hs₁ : r ^ (2 : ℕ) < 1 := pow_lt_one₀ hr₀.le hr₁ (by decide)
-  rw [dyadic_succ]
-  change ((∏' k : ℕ, term r (r ^ 2) k) /
-      (∏' k : ℕ, term (r ^ 2) (r ^ 2) k) ^ (p - 1)) ^ (p ^ j) = _
-  rw [tprod_term_eq_exp hr₀.le hr₁ hs₀.le hs₁, tprod_term_eq_exp hs₀.le hs₁ hs₀.le hs₁]
-  have hodd : 0 < Real.exp (logProduct r (r ^ 2)) := Real.exp_pos _
-  have heven : 0 < Real.exp (logProduct (r ^ 2) (r ^ 2)) ^ (p - 1) :=
-    Real.rpow_pos_of_pos (Real.exp_pos _) _
-  rw [Real.rpow_def_of_pos (div_pos hodd heven), Real.log_div hodd.ne' heven.ne',
-    Real.log_rpow (Real.exp_pos _) (p - 1)]
-  simp only [Real.log_exp]
-  rw [show weightedLog q p j = p ^ j * logProduct r r from rfl,
-    show weightedLog q p (j + 1) = (p ^ j * p) * logProduct (r ^ 2) (r ^ 2) by
-      rw [weightedLog, dyadic_succ, pow_succ]]
-  rw [logProduct_split hr₀.le hr₁]
+private theorem factor_eq_exp {b : ℕ} (hb : 0 < b) {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1)
+    (p : ℝ) (j : ℕ) :
+    ((∏ i ∈ Finset.range (b - 1), ∏' k : ℕ, term (q ^ ((i + 1) * b ^ j)) (q ^ b ^ (j + 1)) k) /
+        (∏' k : ℕ, term (q ^ b ^ (j + 1)) (q ^ b ^ (j + 1)) k) ^ (p - 1)) ^ (p ^ j) =
+      Real.exp (weightedLog b q p j - weightedLog b q p (j + 1)) := by
+  let r := q ^ b ^ j
+  have hr₀ : 0 ≤ r := (pow_pos hq₀ _).le
+  have hr₁ : r < 1 := pow_lt_one₀ hq₀.le hq₁ (pow_pos hb j).ne'
+  have hs₀ := pow_nonneg hr₀ b
+  have hs₁ := pow_lt_one₀ hr₀ hr₁ hb.ne'
+  have hnum : (∏ i ∈ Finset.range (b - 1), ∏' k : ℕ, term (q ^ ((i + 1) * b ^ j)) (r ^ b) k) =
+      Real.exp (∑ i ∈ Finset.range (b - 1), logProduct (r ^ (i + 1)) (r ^ b)) := by
+    rw [Real.exp_sum]
+    refine Finset.prod_congr rfl fun i _ => ?_
+    rw [Nat.mul_comm (i + 1), pow_mul]
+    exact tprod_term_eq_exp (pow_nonneg hr₀ _) (pow_lt_one₀ hr₀ hr₁ (Nat.succ_ne_zero i)) hs₀ hs₁
+  unfold weightedLog
+  rw [show q ^ b ^ (j + 1) = r ^ b by rw [pow_succ b, pow_mul], hnum,
+    tprod_term_eq_exp hs₀ hs₁ hs₀ hs₁, ← Real.exp_mul, ← Real.exp_sub, ← Real.exp_mul,
+    logProduct_split hr₀ hr₁ b hb, pow_succ p]
   congr 1
   ring
 
 end parametricEulerDissectionProof
 
 open parametricEulerDissectionProof in
+/-- **Parametric Euler dissection in any base.** For a natural number $b \ge 2$ and real
+numbers $q,p$ with $0 < q < 1$, put $r_j = q^{b^j}$ and
+$(x;y)_\infty = \prod_{k \ge 0}(1 - x y^k)$. Then
+$$\prod_{j \ge 0}\left(\frac{\prod_{i=1}^{b-1}(r_j^i;r_{j+1})_\infty}
+{(r_{j+1};r_{j+1})_\infty^{p-1}}\right)^{p^j} = (q;q)_\infty,$$
+where the products are unconditional and the outer powers are real. -/
+public theorem tprod_qPochhammer_baseAdic_parametric (b : ℕ) (hb : 2 ≤ b) (q p : ℝ)
+    (hq₀ : 0 < q) (hq₁ : q < 1) :
+    ∏' j : ℕ, ((∏ i ∈ Finset.range (b - 1), ∏' k : ℕ,
+          (1 - q ^ ((i + 1) * b ^ j) * (q ^ b ^ (j + 1)) ^ k))
+        / (∏' k : ℕ, (1 - q ^ b ^ (j + 1) * (q ^ b ^ (j + 1)) ^ k)) ^ (p - 1)) ^ (p ^ j)
+      = ∏' k : ℕ, (1 - q * q ^ k) := by
+  have hw := (summable_weightedLog hb hq₀.le hq₁ p).hasSum
+  have hd := hw.sub ((hasSum_nat_add_iff' 1).mpr hw)
+  rw [sub_sub_cancel, Finset.sum_range_one] at hd
+  refine (tprod_congr (factor_eq_exp (by omega : 0 < b) hq₀ hq₁ p)).trans ?_
+  refine hd.rexp.tprod_eq.trans ?_
+  simpa only [weightedLog, term, pow_zero, pow_one, one_mul] using
+    (tprod_term_eq_exp hq₀.le hq₁ hq₀.le hq₁).symm
+
 /-- **Parametric 2-adic dissection of the Euler function for real q.** Let $q$ and $p$ be real
 numbers with $0 < q < 1$, and write $(a; r)_\infty = \prod_{k \ge 0} (1 - a r^k)$ for real $a$
 and $r$ (an unconditional infinite product). Then, with real exponents $p - 1$ and $p^j$,
@@ -193,23 +211,7 @@ public theorem tprod_qPochhammer_twoAdic_parametric (q p : ℝ) (hq₀ : 0 < q)
     ∏' j : ℕ, ((∏' k : ℕ, (1 - q ^ 2 ^ j * (q ^ 2 ^ (j + 1)) ^ k))
         / (∏' k : ℕ, (1 - q ^ 2 ^ (j + 1) * (q ^ 2 ^ (j + 1)) ^ k)) ^ (p - 1)) ^ (p ^ j)
       = ∏' k : ℕ, (1 - q * q ^ k) := by
-  have hw := summable_weightedLog hq₀ hq₁ p
-  have hs := (summable_nat_add_iff 1).2 hw
-  have hd := hw.sub hs
-  have htail := hw.sum_add_tsum_nat_add 1
-  rw [Finset.sum_range_one] at htail
-  have hsum : (∑' j : ℕ, (weightedLog q p j - weightedLog q p (j + 1))) =
-      weightedLog q p 0 := by
-    rw [hw.tsum_sub hs]
-    linarith only [htail]
-  have hp : HasProd (fun j : ℕ => Real.exp (weightedLog q p j - weightedLog q p (j + 1)))
-      (Real.exp (∑' j : ℕ, (weightedLog q p j - weightedLog q p (j + 1)))) := by
-    exact hd.hasSum.rexp.congr_fun fun _ => rfl
-  change (∏' j : ℕ, ((∏' k : ℕ, term (dyadic q j) (dyadic q (j + 1)) k) /
-      (∏' k : ℕ, term (dyadic q (j + 1)) (dyadic q (j + 1)) k) ^ (p - 1)) ^ (p ^ j)) =
-    ∏' k : ℕ, term q q k
-  rw [tprod_congr (factor_eq_exp hq₀ hq₁ p), hp.tprod_eq, hsum,
-    tprod_term_eq_exp hq₀.le hq₁ hq₀.le hq₁]
-  simp only [weightedLog, dyadic, pow_zero, pow_one, one_mul]
+  simpa only [show 2 - 1 = (1 : ℕ) by decide, Finset.prod_range_one, zero_add, one_mul] using
+    tprod_qPochhammer_baseAdic_parametric 2 (by decide) q p hq₀ hq₁
 
 end MetaMathlibExt

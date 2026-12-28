@@ -191,12 +191,6 @@ theorem tentWidths_succ_of_even (k : ℕ) (hk : k % 2 = 0) :
   change (if (k + 1) % 2 = 0 then (1 : ℕ) else 2) = 2
   rw [ite_eq_right (show (k + 1) % 2 ≠ 0 by omega)]
 
-theorem tentWidths_even (i : ℕ) : tentWidths (2 * i) = 1 :=
-  tentWidths_of_even (2 * i) (by omega)
-
-theorem tentWidths_odd (i : ℕ) : tentWidths (2 * i + 1) = 2 :=
-  tentWidths_of_odd (2 * i + 1) (by omega)
-
 instance tentWidths_neZero (n : ℕ) : NeZero (tentWidths n) := by
   constructor
   change tentWidths n ≠ 0

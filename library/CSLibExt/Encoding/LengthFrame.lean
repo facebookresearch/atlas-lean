@@ -21,7 +21,8 @@ that same code only for the width of the count. This second construction is the 
 $k+1$, where $k$ is the payload length.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Prefix separation and the stated integer
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Prefix separation and the stated integer
 overheads of the chosen length headers are proved here.
 -/
 
@@ -39,7 +40,8 @@ framed representation of an object $a$ is $G(k)$ followed immediately by $F(a)$,
 number of bits of $F(a)$.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The length-header framing of a payload
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The length-header framing of a payload
 is defined here. -/
 def lengthFrame (G : ℕ → List Bool) (F : α → List Bool) (a : α) : List Bool :=
   G (F a).length ++ F a
@@ -48,7 +50,8 @@ def lengthFrame (G : ℕ → List Bool) (F : α → List Bool) (a : α) : List B
 representation of natural numbers, the framed code is prefix-free, hence also injective.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Prefix separation for this framing under
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Prefix separation for this framing under
 the given hypotheses is proved here. -/
 theorem isPrefixFree_lengthFrame {G : ℕ → List Bool} {F : α → List Bool}
     (hG : IsPrefixFree G) (hF : Function.Injective F) : IsPrefixFree (lengthFrame G F) := by
@@ -80,7 +83,8 @@ code gives a prefix-free representation. A payload of $k$ bits then occupies exa
 $k+2\lfloor\log_2(k+1)\rfloor+1$ bits with its header.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The single-logarithmic overhead for this
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The single-logarithmic overhead for this
 particular header is proved here. -/
 theorem expGolomb_lengthFrame {F : α → List Bool} (hF : Function.Injective F) :
     IsPrefixFree (lengthFrame encodeUnsigned F) ∧ ∀ a, (lengthFrame encodeUnsigned F a).length =
@@ -94,7 +98,8 @@ Encode $w$ with the unsigned Exp-Golomb code and follow it with the $w$ binary d
 after the leading one of $k+1$ is removed. For $k=0$ the latter field is empty.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The width-coded natural-number header
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The width-coded natural-number header
 and its rounding convention are defined here. -/
 def compactLengthHeader (k : ℕ) : List Bool :=
   let w := (k + 1).log2
@@ -104,7 +109,8 @@ def compactLengthHeader (k : ℕ) : List Bool :=
 of all natural numbers, including $0$.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Unique separation of the width-coded
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Unique separation of the width-coded
 headers is proved here. -/
 theorem isPrefixFree_compactLengthHeader : IsPrefixFree compactLengthHeader := by
   let tailBits (k : ℕ) := Nat.toBitsBE (k + 1).log2 (k + 1 - 2 ^ (k + 1).log2)
@@ -133,7 +139,8 @@ length is exactly $k+w+2\lfloor\log_2(w+1)\rfloor+1$. In particular the empty pa
 one bit.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The iterated-logarithmic overhead,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The iterated-logarithmic overhead,
 including the exact zero-length convention, is proved here. -/
 theorem compact_lengthFrame {F : α → List Bool} (hF : Function.Injective F) :
     IsPrefixFree (lengthFrame compactLengthHeader F) ∧ ∀ a,

@@ -95,9 +95,6 @@ def latticeMinusBoundary (K : Set (Site d)) : SimpleGraph (Site d) where
     (latticeMinusBoundary K).Adj x y ↔
       (hypercubicLattice d).Adj x y ∧ ¬ edgeStraddles K s(x, y) := Iff.rfl
 
-lemma latticeMinusBoundary_le (K : Set (Site d)) :
-    latticeMinusBoundary K ≤ hypercubicLattice d := fun _ _ h => h.1
-
 /-! ## B. Walks avoiding the boundary -/
 
 lemma barrier_sameComponent (K : Set (Site d)) {x y : Site d}

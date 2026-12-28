@@ -11,13 +11,15 @@ module
 public import MathlibExt.NumberTheory.LucasSequence
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
 
 /-!
 # Subsequences of a second-order linear recurrence
 
 For Lucas sequence parameters `(P, Q)` and an integer sequence `w` with
 `w (n + 2) = P * w (n + 1) - Q * w n`, the main result `subsequence_secondOrderRecurrence` shows
-that for `t > 0` the subsequence `n ↦ w (t * n + r)` satisfies the second-order recurrence with
+that for every `t : ℕ` the subsequence `n ↦ w (t * n + r)` satisfies the second-order recurrence
+with
 coefficients `V_t` and `Q ^ t`, where `U` and `V` are the Lucas sequences of `(P, Q)`, and that its
 discriminant is `V_t ^ 2 - 4 * Q ^ t = U_t ^ 2 * (P ^ 2 - 4 * Q)`.
 
@@ -25,6 +27,9 @@ The recurrence is proved in the form `w (n + 2 * t) + Q ^ t * w n = V_t * w (n +
 induction on `t`, and the discriminant identity follows from `V_t = 2 * U_(t+1) - P * U_t` and
 Cassini's identity for `U`.
 -/
+
+open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
+  (lucasV_eq_two_mul_lucasU_add_one_sub)
 
 namespace MetaMathlibExt
 
@@ -62,27 +67,6 @@ private theorem subsequence_secondOrderRecurrence_add_two_mul
     rw [show n + 2 * (t + 2) = n + 2 * t + 4 by ring, show n + (t + 2) = n + t + 2 by ring, hV]
     linear_combination hA + params.p * h1 - params.q * h0 + params.q ^ (t + 1) * hB
 
-/-- The companion sequence in terms of the first: `V_n = 2 U_(n+1) - P U_n`. -/
-private theorem subsequence_secondOrderRecurrence_lucasV_eq
-    (params : LucasSequenceParams) (n : ℕ) :
-    lucasV params n = 2 * lucasU params (n + 1) - params.p * lucasU params n := by
-  induction n using Nat.twoStepInduction with
-  | zero => simp [lucasV, lucasU]
-  | one =>
-    simp only [lucasV, lucasU]
-    ring
-  | more n ih0 ih1 =>
-    have ih1' : lucasV params (n + 1) =
-        2 * lucasU params (n + 2) - params.p * lucasU params (n + 1) := ih1
-    have hV : lucasV params (n + 2) =
-        params.p * lucasV params (n + 1) - params.q * lucasV params n := rfl
-    have hU3 : lucasU params (n + 3) =
-        params.p * lucasU params (n + 2) - params.q * lucasU params (n + 1) := rfl
-    have hU2 : lucasU params (n + 2) =
-        params.p * lucasU params (n + 1) - params.q * lucasU params n := rfl
-    change lucasV params (n + 2) = 2 * lucasU params (n + 3) - params.p * lucasU params (n + 2)
-    linear_combination hV + params.p * ih1' - params.q * ih0 - 2 * hU3 + params.p * hU2
-
 -- Both identities also hold for `t = 0`; the hypothesis `ht` is kept from the source's statement.
 set_option linter.unusedVariables false in
 /-- **Subsequences of a second-order linear recurrence.** Let $(P, Q)$ be Lucas sequence
@@ -99,13 +83,16 @@ $D(a, b) = a^2 + 4b$; this is the statement above with $P = a$ and $Q = -b$. The
 identification of the characteristic roots of the new recurrence as $\alpha^t$ and $\beta^t$ is
 not part of this statement.
 
+Somer and Křížek assume `t > 0`; the statement for every `t : ℕ` (including `t = 0`, where
+`V₀ = 2` and `U₀ = 0`) is derived here.
+
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
 25 (2025), Article A1, Theorem 2.4 (`integers-2025-A1-thm-2-4`). -/
 public theorem subsequence_secondOrderRecurrence
     (params : LucasSequenceParams) (w : ℕ → ℤ)
     (hw : ∀ n : ℕ, w (n + 2) = params.p * w (n + 1) - params.q * w n)
-    (t r : ℕ) (ht : 0 < t) :
+    (t r : ℕ) :
     (∀ n : ℕ, w (t * (n + 2) + r)
       = lucasV params t * w (t * (n + 1) + r)
         - params.q ^ t * w (t * n + r)) ∧
@@ -116,7 +103,7 @@ public theorem subsequence_secondOrderRecurrence
     rw [show t * n + r + 2 * t = t * (n + 2) + r by ring,
       show t * n + r + t = t * (n + 1) + r by ring] at h
     linear_combination h
-  · have hV := subsequence_secondOrderRecurrence_lucasV_eq params t
+  · have hV := lucasV_eq_two_mul_lucasU_add_one_sub params t
     have hC := lucasU_cassini params t
     have hU : lucasU params (t + 2) =
         params.p * lucasU params (t + 1) - params.q * lucasU params t := rfl

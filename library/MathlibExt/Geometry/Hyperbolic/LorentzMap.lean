@@ -111,8 +111,6 @@ past-pointing time-like vectors. -/
 def IsNegativeLorentzMap (f : Minkowski n → Minkowski n) : Prop :=
   IsLorentzMap f ∧ ∀ x, IsFutureTimelike x → IsPastTimelike (f x)
 
-theorem isLorentzMap_id : IsLorentzMap (id : Minkowski n → Minkowski n) := fun _ _ => rfl
-
 theorem IsLorentzMap.comp {f g : Minkowski n → Minkowski n} (hf : IsLorentzMap f)
     (hg : IsLorentzMap g) : IsLorentzMap (f ∘ g) := fun x y => by
   simp only [Function.comp, hf (g x), hg x y]

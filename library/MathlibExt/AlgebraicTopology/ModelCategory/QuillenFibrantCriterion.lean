@@ -26,7 +26,7 @@ of those endpoints as part of the hypothesis.
 * André Joyal and Myles Tierney, *Quasi-categories vs Segal spaces*, §7,
   Lemma 7.14 and Proposition 7.15 (https://arxiv.org/abs/math/0607820v2).
 
-The original Formal-Math development is by Tsutomu Okano and Avocado.
+The original Formal-Math development is by Tsutomu Okano.
 -/
 
 @[expose] public section

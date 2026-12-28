@@ -7,14 +7,22 @@ A *doubly closed category* (DCC) is a category with two monoidal closed structur
 ## Depends on
 
 - [Natural deduction for BI](natural-deduction-for-bi.md)
+- [Monoidal closed category](../../../CategoryTheory/monoidal-categories/closed-monoidal-categories/monoidal-closed-category.md)
+- [Cartesian tensor products](../../../CategoryTheory/monoidal-categories/cartesian-monoidal-and-markov-categories/cartesian-tensor-products/statement.md)
 
 ## Proof depends on
 
-None.
+- [Pointwise monoidal structure on diagrams](../../../CategoryTheory/monoidal-categories/day-convolution-and-tensor-powers/pointwise-monoidal-structure-on-diagrams/statement.md)
+- [The exponential bijection for set-valued functors](../../../CategoryTheory/monoidal-categories/closed-monoidal-categories/closed-structures-on-functor-categories/functor-to-types-hom-equiv.md)
+- [Uncurrying a curried morphism for a closed object](../../../CategoryTheory/enriched-categories/weighted-coends-and-ends/weighted-coend-fubini-rows/scalar-fiber-diagram-map-uncurry.md)
+- [Day convolution of two functors](../../../CategoryTheory/monoidal-categories/day-convolution-and-tensor-powers/day-convolution-of-two-functors/statement.md)
 
 ## Expansion
 
-This node is still to expand. A good expansion states the definition of bicartesian doubly closed categories and the interpretation of NBI derivations as morphisms, soundness and completeness at the level of provability, the non-interconvertibility of the two implications through Example 5, and Day's construction, each on its own page, with prerequisites for monoidal closed and cartesian closed categories.
+- Bicartesian doubly closed categories and the interpretation of NBI derivations as morphisms.
+- Soundness and completeness for BI provability in bicartesian doubly closed categories (corrected Proposition 4).
+- Non-interderivability of the additive and multiplicative implications (Example 5).
+- Finite coproducts of presheaves and the symmetric monoidal closed structure for Day convolution (Proposition 6).
 
 ## Sources
 

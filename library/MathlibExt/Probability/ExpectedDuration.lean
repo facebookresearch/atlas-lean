@@ -76,85 +76,29 @@ theorem integrable_sup_aux {ι κ Ω : Type*} [MeasurableSpace Ω] (μ : Measure
     [Fintype ι] (D : κ → Ω → ℝ) (path : ι → Multiset κ)
     (hD : ∀ j : κ, Integrable (D j) μ) (s : Finset ι) (hs : s.Nonempty) :
     Integrable (fun ω => ⨆ p : { p // p ∈ s }, pathDuration D path p ω) μ := by
-  classical
-  revert hs
-  induction s using Finset.induction with
-  | empty =>
-    intro hs
-    obtain ⟨x, hx⟩ := hs
-    exact absurd hx (Finset.notMem_empty x)
-  | insert a s _has ih =>
-    intro _
-    by_cases hs' : s.Nonempty
-    · have hne_ins : Nonempty { p // p ∈ insert a s } := ⟨⟨a, Finset.mem_insert_self a s⟩⟩
-      have hne_s : Nonempty { p // p ∈ s } := by
-        obtain ⟨x, hx⟩ := hs'
-        exact ⟨⟨x, hx⟩⟩
-      have heq : (fun ω => ⨆ p : { p // p ∈ insert a s }, pathDuration D path p ω)
-          = (fun ω => pathDuration D path a ω)
-            ⊔ (fun ω => ⨆ p : { p // p ∈ s }, pathDuration D path p ω) := by
-        funext ω
-        show (⨆ p : { p // p ∈ insert a s }, pathDuration D path p ω)
-          = pathDuration D path a ω ⊔ (⨆ p : { p // p ∈ s }, pathDuration D path p ω)
-        have hBdd_s : BddAbove (Set.range fun q : { p // p ∈ s } => pathDuration D path q ω) :=
-          Finite.bddAbove_range _
-        have hBdd_ins : BddAbove (Set.range fun q : { p // p ∈ insert a s } => pathDuration D path q ω) :=
-          Finite.bddAbove_range _
-        apply le_antisymm
-        · refine @ciSup_le ℝ _ _ hne_ins _ _ (fun p => ?_)
-          obtain ⟨p, hp⟩ := p
-          rcases Finset.mem_insert.mp hp with rfl | hp
-          · exact le_sup_left
-          · exact (le_ciSup hBdd_s ⟨p, hp⟩).trans le_sup_right
-        · refine sup_le (le_ciSup hBdd_ins ⟨a, Finset.mem_insert_self a s⟩) ?_
-          refine @ciSup_le ℝ _ _ hne_s _ _ (fun p => ?_)
-          obtain ⟨p, hp⟩ := p
-          exact le_ciSup hBdd_ins ⟨p, Finset.mem_insert_of_mem hp⟩
-      rw [heq]
-      exact (integrable_ms_sum μ D hD (path a)).sup (ih hs')
-    · have hs0 : s = ∅ := Finset.not_nonempty_iff_eq_empty.mp hs'
-      have hne_ins : Nonempty { p // p ∈ insert a s } := ⟨⟨a, Finset.mem_insert_self a s⟩⟩
-      have heq : (fun ω => ⨆ p : { p // p ∈ insert a s }, pathDuration D path p ω)
-          = (fun ω => pathDuration D path a ω) := by
-        funext ω
-        show (⨆ p : { p // p ∈ insert a s }, pathDuration D path p ω)
-          = pathDuration D path a ω
-        have hBdd_ins : BddAbove (Set.range fun q : { p // p ∈ insert a s } => pathDuration D path q ω) :=
-          Finite.bddAbove_range _
-        apply le_antisymm
-        · refine @ciSup_le ℝ _ _ hne_ins _ _ (fun p => ?_)
-          obtain ⟨p, hp⟩ := p
-          rcases Finset.mem_insert.mp hp with rfl | hp
-          · exact le_rfl
-          · rw [hs0] at hp
-            exact absurd hp (Finset.notMem_empty p)
-        · exact le_ciSup hBdd_ins ⟨a, Finset.mem_insert_self a s⟩
-      rw [heq]
-      exact integrable_ms_sum μ D hD (path a)
+  have : Nonempty { p // p ∈ s } := hs.to_subtype
+  have heq : (fun ω => ⨆ p : { p // p ∈ s }, pathDuration D path p ω)
+      = s.sup' hs (fun p => pathDuration D path p) := by
+    funext ω
+    rw [Finset.sup'_apply]
+    have hBdd := Finite.bddAbove_range fun p : { p // p ∈ s } => pathDuration D path p ω
+    apply le_antisymm
+    · exact ciSup_le fun p => Finset.le_sup' (fun q => pathDuration D path q ω) p.property
+    · exact Finset.sup'_le hs _ fun p hp => le_ciSup hBdd ⟨p, hp⟩
+  rw [heq]
+  exact Finset.sup'_induction (p := fun g => Integrable g μ) hs _
+    (fun _ h₁ _ h₂ => h₁.sup h₂) (fun p _ => integrable_ms_sum μ D hD (path p))
 
 theorem integrable_sup_pathDuration {ι κ Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [Fintype ι] [Nonempty ι] (D : κ → Ω → ℝ) (path : ι → Multiset κ)
     (hD : ∀ j : κ, Integrable (D j) μ) :
     Integrable (fun ω => ⨆ p : ι, pathDuration D path p ω) μ := by
   have hUniv := integrable_sup_aux μ D path hD Finset.univ Finset.univ_nonempty
-  have hne_univ : Nonempty { p // p ∈ (Finset.univ : Finset ι) } := by
-    obtain ⟨x, hx⟩ := Finset.univ_nonempty (α := ι)
-    exact ⟨⟨x, hx⟩⟩
   have heq : (fun ω => ⨆ p : ι, pathDuration D path p ω)
       = (fun ω => ⨆ p : { p // p ∈ (Finset.univ : Finset ι) }, pathDuration D path p ω) := by
     funext ω
-    show (⨆ p : ι, pathDuration D path p ω)
-      = (⨆ p : { p // p ∈ (Finset.univ : Finset ι) }, pathDuration D path p ω)
-    have hBdd_ι : BddAbove (Set.range fun q : ι => pathDuration D path q ω) :=
-      Finite.bddAbove_range _
-    have hBdd_univ : BddAbove (Set.range fun q : { p // p ∈ (Finset.univ : Finset ι) } => pathDuration D path q ω) :=
-      Finite.bddAbove_range _
-    apply le_antisymm
-    · refine ciSup_le (fun p => ?_)
-      exact le_ciSup hBdd_univ ⟨p, Finset.mem_univ p⟩
-    · refine @ciSup_le ℝ _ _ hne_univ _ _ (fun p => ?_)
-      obtain ⟨p, -⟩ := p
-      exact le_ciSup hBdd_ι p
+    exact ((Equiv.subtypeUnivEquiv Finset.mem_univ).iSup_comp
+      (g := fun p => pathDuration D path p ω)).symm
   rw [heq]
   exact hUniv
 

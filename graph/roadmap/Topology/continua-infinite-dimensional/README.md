@@ -2,6 +2,7 @@
 
 Compact connected spaces, Peano continua and space-filling curves, absolute retracts, hyperspaces, the Hilbert cube and fixed-point properties.
 
+- [Vietoris topology on hyperspaces](vietoris-topology-on-hyperspaces/README.md)
 - [Absolute retracts](absolute-retracts/README.md)
 - [Fixed points on hyperspaces of convex sets](fixed-points-on-hyperspaces-of-convex-sets/README.md)
 - [Hilbert cube](hilbert-cube/README.md)

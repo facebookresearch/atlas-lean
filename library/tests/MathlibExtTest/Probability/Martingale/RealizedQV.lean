@@ -45,7 +45,7 @@ example {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMe
       (fun ω => SkorokhodSpace.ofContinuous (Z ω)) (fun _ => μ) P' :=
   tendstoInDistribution_arrayStepProcess hξ hmds hL2 hQV hLind Z hZm.aemeasurable
     (tendstoInDistribution_fdd_martingaleDifference_floor hξ hmds hL2 hLind
-      (tendstoInMeasure_sum_sq_floor_of_qv hξ hL2 hQV hLind) Z hZm hZ)
+      (tendstoInMeasure_sum_sq_floor_of_qv hξ hL2 hQV hLind) Z hZm.aemeasurable hZ)
 
 /-! ### Non-vacuity: a concrete array satisfying every hypothesis
 

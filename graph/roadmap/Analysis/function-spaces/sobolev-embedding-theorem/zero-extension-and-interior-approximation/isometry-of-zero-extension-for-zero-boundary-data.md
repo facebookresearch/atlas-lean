@@ -30,10 +30,8 @@ Here the $p$th power of the norm is the sum of the $p$th powers of the $L^p$ nor
 - [Hölder's inequality with an essentially bounded factor](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/e-lp-norm-le-e-lp-norm-mul-e-lp-norm-top.md)
 - [Weak gradients are unique almost everywhere](../../../../Biology/cancer-genomics/spatial-and-pde-tumour-growth/nonlocal-transport-model-of-tumour-growth/ae-eq.md)
 - [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
-
-## Expansion
-
-Attach integration by parts against a whole-space test function for a smooth approximant compactly supported inside the open set, as used in Kinnunen, Theorem 1.25, pp. 22–23.
+- [Integration by parts for interior smooth functions against whole-space tests](interior-integration-by-parts-against-whole-space-tests.md)
+- [Sobolev approximation preserves pairings with whole-space tests](sobolev-approximation-pairings-with-whole-space-tests.md)
 
 ## Sources
 

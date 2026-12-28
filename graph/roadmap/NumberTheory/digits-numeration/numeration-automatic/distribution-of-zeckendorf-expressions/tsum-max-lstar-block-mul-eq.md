@@ -1,7 +1,6 @@
 # Shifted maximal blocks scale geometrically
 
-Let $L = (e_1, \dots, e_N)$ and $\tilde L$ be
-lists of natural numbers of length at least $2$ with nonzero first entries, and let $\tilde Q$ be
+Let $L = (e_1, \dots, e_N)$ be any list of natural numbers (for $L = []$, $\bar\beta_s = 0$ identically), let $\tilde L$ be a list of natural numbers of length at least $2$ with nonzero first entry, and let $\tilde Q$ be
 a strictly decreasing sequence with values in $(0, 1)$ such that
 $\varepsilon \mapsto \sum_k \varepsilon_k \tilde Q_k$ is a bijection from $\tilde E^*$, the
 periodic Zeckendorf collection for $(0, 1)$ determined by $\tilde L$, onto $(0, 1)$. For
@@ -15,4 +14,4 @@ $\tilde Q_1 = \tilde\omega$.
 
 ## Sources
 
-- Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25, Lemma 16 (arXiv:2308.12872v1, Section 4.1).
+- Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25, Lemma 16 (arXiv:2308.12872v1, Section 4.1). The hypotheses that $L$ has length at least $2$ and a nonzero first entry are dropped here because the proof does not use them.

@@ -1,6 +1,6 @@
 # Trade with variable markups and a choke price
 
-Arkolakis, Costinot, Donaldson and Rodríguez-Clare study monopolistic competition with a general demand system that has a choke price, Pareto productivity and no fixed costs of market access, so that markups vary with a firm's relative efficiency. The source's welfare formula with variable markups is a node still to be expanded here.
+Arkolakis, Costinot, Donaldson and Rodríguez-Clare study monopolistic competition with a general demand system that has a choke price, Pareto productivity and no fixed costs of market access, so that markups vary with a firm's relative efficiency. Their welfare formula expresses the equivalent variation of a small trade shock through the change in the domestic expenditure share, the Pareto shape $\theta$, the demand parameter $\beta$ and the average markup elasticity $\rho$.
 
 ## Idea
 
@@ -9,7 +9,12 @@ The demand system covers additively separable utility, QMOR expenditure function
 ## Statements
 
 - [Monopolistic competition trade model with variable markups and a choke price](variable-markup-trade-model.md)
-- [Welfare effects of trade with variable markups](welfare-formula-with-variable-markups.md)
+- [Aggregate trade flows, profits and entry with variable markups](aggregate-trade-flows-profits-and-entry.md)
+- [The average markup elasticity is common to all country pairs](common-average-markup-elasticity.md)
+- [First-order change in expenditure with variable markups](first-order-change-in-expenditure.md)
+- [The aggregate demand shifter with variable markups](aggregate-demand-shifter.md)
+- [Domestic expenditure share and marginal cost changes with variable markups](domestic-share-and-marginal-cost-changes.md)
+- [Welfare effects of small trade shocks with variable markups](welfare-effects-of-small-trade-shocks.md)
 
 
 ## Sources

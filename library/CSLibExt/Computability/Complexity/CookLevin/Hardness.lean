@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 /-
 Copyright 2026 Joshua Tan.
-Authors: Joshua Tan (original development); ported and adapted by Adam Kiezun and Metamate.
+Authors: Joshua Tan (original development); ported and adapted by Adam Kiezun.
 
 The helper lemmas (`eval_le_pow`, `pull`, `encX`) and the shape of `v_correct` are adapted from the
 final section of `Pkg.lean` of `JoshuaTan42/millennium-cook-levin` at commit

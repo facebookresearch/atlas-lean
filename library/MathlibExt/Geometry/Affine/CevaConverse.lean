@@ -93,13 +93,26 @@ private theorem exists_cevian_weights (r : Fin 3 → k) (hr0 : ∀ i, r i ≠ 0)
     · change (r 1 * (1 - r 2) + r 1 * r 2) * r 2 = r 1 * r 2
       ring
 
+/-- **An affine combination on a cevian.** Let `t` be a triangle in an affine space over a
+field, and let `u` be weights on its vertices with sum `1`. For a vertex index `i` and a
+parameter `r`, let `d` be the point `AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) r`
+of the line through the other two vertices. If `(u (i + 1) + u (i + 2)) * r = u (i + 2)`, then
+the affine combination of the vertices with weights `u` lies on the line through `t.points i`
+and `d`. -/
+public theorem affineCombination_mem_line_lineMap (t : Triangle k P) (u : Fin 3 → k) (r : k)
+    (i : Fin 3) (hu : ∑ j, u j = 1) (hside : (u (i + 1) + u (i + 2)) * r = u (i + 2)) :
+    Finset.univ.affineCombination k t.points u ∈
+      line[k, t.points i, AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) r] := by
+  rw [Finset.univ.affineCombination_eq_weightedVSubOfPoint_vadd_of_sum_eq_one u t.points hu
+    (t.points i), cevian_weightedVSub t u (fun _ => r) i hside]
+  exact smul_vsub_vadd_mem_affineSpan_pair _ _ _
+
 /-- A weight triple compatible with the three side parameters and with nonzero sum
 normalizes to an affine combination lying in all three cevians. -/
 public theorem exists_mem_cevians_of_weights (t : Triangle k P) (r w : Fin 3 → k)
     (hside : ∀ i, (w (i + 1) + w (i + 2)) * r i = w (i + 2)) (hs : (∑ i, w i) ≠ 0) :
     let d i := AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i)
     ∃ q : P, ∀ i, q ∈ line[k, t.points i, d i] := by
-  let d (i : Fin 3) := AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i)
   let s := ∑ i, w i
   let u (i : Fin 3) := w i / s
   have hu : ∑ i, u i = 1 := by
@@ -107,12 +120,8 @@ public theorem exists_mem_cevians_of_weights (t : Triangle k P) (r w : Fin 3 →
     exact mul_inv_cancel₀ hs
   have huside (i : Fin 3) : (u (i + 1) + u (i + 2)) * r i = u (i + 2) := by
     simp only [u, ← add_div, div_mul_eq_mul_div, hside]
-  refine ⟨Finset.univ.affineCombination k t.points u, fun i => ?_⟩
-  rw [Finset.univ.affineCombination_eq_weightedVSubOfPoint_vadd_of_sum_eq_one u t.points hu
-    (t.points i), cevian_weightedVSub t u r i (huside i)]
-  change (u (i + 1) + u (i + 2)) • (d i -ᵥ t.points i) +ᵥ t.points i ∈
-    line[k, t.points i, d i]
-  exact smul_vsub_vadd_mem_affineSpan_pair _ _ _
+  exact ⟨Finset.univ.affineCombination k t.points u,
+    fun i => affineCombination_mem_line_lineMap t u (r i) i hu (huside i)⟩
 
 /-- A weight triple compatible with the three side parameters, with all weights nonzero
 and total weight zero, gives a common direction for the cevians. -/

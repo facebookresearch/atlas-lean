@@ -73,12 +73,8 @@ theorem two_box_total_stock_deriv_closed {V1 V2 Q : ℝ} {S1 S2 : ℝ → ℝ} {
     (h1 : HasDerivAt S1 (Q * (S2 t - S1 t) / V1) t)
     (h2 : HasDerivAt S2 (Q * (S1 t - S2 t) / V2) t) :
     HasDerivAt (fun t => V1 * S1 t + V2 * S2 t) 0 t := by
-  have hV1' : V1 ≠ 0 := ne_of_gt hV1
-  have hV2' : V2 ≠ 0 := ne_of_gt hV2
-  have h := (h1.const_mul V1).add (h2.const_mul V2)
-  have heq : V1 * (Q * (S2 t - S1 t) / V1) + V2 * (Q * (S1 t - S2 t) / V2) = 0 := by
-    field_simp
-    ring
-  rwa [heq] at h
+  have h := two_box_total_stock_deriv (F1 := 0) (F2 := 0) hV1 hV2
+    (by rwa [add_zero]) (by rwa [add_zero])
+  rwa [add_zero] at h
 
 end EarthScience

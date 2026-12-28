@@ -1,8 +1,8 @@
 # The highest-numbered common ancestor lies in the component
 
 Under the [numbering properties](is-dfsnumbering.md), let $v$ and $w$ be strongly connected and let
-$u$ be a common ancestor of $v$ and $w$ in the depth-first spanning forest whose number is at
-least that of every common ancestor. Then $u$ lies in the strongly connected component of $v$
+$u$ be a tree ancestor of $v$ in the depth-first spanning forest whose number is at
+least that of every common ancestor of $v$ and $w$ (being an ancestor of $w$ is not required). Then $u$ lies in the strongly connected component of $v$
 and $w$.
 
 ## Background
@@ -12,6 +12,8 @@ and $w$.
   of $u$.
 - [Strongly connected components are closed under tree paths](strongly-connected-of-tree-ancestor-betw.md):
   in the proof, $u$ lies on the tree path from $u_0$ to $v$.
+
+Tarjan's Lemma 10 assumes $u$ is a common ancestor of both $v$ and $w$; the general statement requiring only that $u$ is a tree ancestor of $v$ is proved here.
 
 ## Sources
 

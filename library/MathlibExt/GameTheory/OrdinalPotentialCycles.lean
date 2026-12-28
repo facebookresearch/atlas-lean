@@ -206,12 +206,6 @@ section OrdinalSufficiency
 
 variable [Finite (∀ i, A i)]
 
-/-- With finitely many profiles, a nonworsening move does not increase the strict lower
-count. -/
-theorem strictLowerCount_le_of_nonworseningMove {t s : ∀ i, A i}
-    (h : NonworseningMove cost t s) : strictLowerCount cost t ≤ strictLowerCount cost s :=
-  Set.ncard_le_ncard (strictLowerSet_subset_of_nonworseningMove h)
-
 /-- With finitely many profiles and no weak improvement cycle, a strictly improving move strictly
 decreases the strict lower count. -/
 theorem strictLowerCount_lt_of_improvingMove (hc : HasNoWeakImprovementCycle cost)
@@ -236,8 +230,8 @@ theorem isOrdinalPotential_strictLowerPotential (hc : HasNoWeakImprovementCycle 
     exact_mod_cast hlt'
   · intro hΦ
     by_contra hnot
-    have hle := strictLowerCount_le_of_nonworseningMove
-      (nonworseningMove_reverse (cost := cost) i a (not_lt.mp hnot))
+    have hle := Set.ncard_le_ncard (strictLowerSet_subset_of_nonworseningMove
+      (nonworseningMove_reverse (cost := cost) i a (not_lt.mp hnot)))
     unfold strictLowerPotential at hΦ
     have hle' :
         (strictLowerCount cost s : ℝ) ≤ strictLowerCount cost (Function.update s i a) := by

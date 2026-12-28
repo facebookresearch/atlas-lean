@@ -9,15 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.POTCosections
+public import MathlibExt.AlgebraicGeometry.POTCosectionLocalization
 
 /-!
-# Cosection reduction and support of the computed POT virtual class
+# Support of the computed POT virtual class
 
-Both targets use the actual polynomial-presentation cone and actual
-obstruction-module cosection. Cone reduction is set-theoretic: the literal
-linear cosection equation is nilpotent in the atlas algebra, rather than an
-incorrect scheme-theoretic vanishing claim. The localized class lives on the
+The remaining target is `localizedVirtualClass`. The set-theoretic cone reduction is proved
+in `MathlibExt.AlgebraicGeometry.POTCosectionLocalization`: the linear cosection equation is
+nilpotent in the atlas algebra. The localized class lives on the
 literal coefficient-ideal degeneracy scheme and its closed push must equal
 the already computed zero-section cone class.
 
@@ -43,12 +42,6 @@ open MathlibExt.AlgebraicGeometry.POTCosections
 
 variable {B : Type} [CommRing B] [Algebra ℂ B]
     (P : Algebra.Extension.{0} ℂ B) (F : ConePresentation P)
-
-/-- The actual intrinsic cone is supported in the cosection kernel. -/
-public theorem_wanted cosection_cone_reduction
-    (_polynomial : ∃ n : ℕ, Nonempty (P.Ring ≃ₐ[ℂ] MvPolynomial (Fin n) ℂ))
-    (_pot : IsObstructionTheory F) (s : Cosection F) :
-    IsNilpotent (atlasHom F (bundleEquation F s))
 
 /-- A supported refinement of the fixed cone class in the actual degeneracy
 Chow group, with its literal closed-push compatibility included. -/

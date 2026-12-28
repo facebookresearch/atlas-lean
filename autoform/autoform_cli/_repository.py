@@ -10,7 +10,7 @@ when the root lies in ``GITHUB_WORKSPACE``, and ask Git when the root is
 outside it or the variable is empty; ``repository_top_level`` places the root
 in its working tree. Every Git command here runs without the caller's ``GIT_*``
 variables, except ``GIT_CEILING_DIRECTORIES``, so the given directory alone
-selects the repository; ``autoform --version``, ``move`` and the scaffold's pin
+selects the repository; ``autoform --version`` and the scaffold's pin
 run Git through ``git`` and ``run_git`` too.
 """
 
@@ -20,7 +20,7 @@ import hashlib
 import os
 import subprocess
 import unicodedata
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
@@ -272,14 +272,13 @@ def _normalize_remote(remote: str) -> str | None:
     return urlunsplit((parsed.scheme, netloc, path, "", ""))
 
 
-def git(root: str | Path, *arguments: str, environment: Mapping[str, str] | None = None) -> str | None:
+def git(root: str | Path, *arguments: str) -> str | None:
     """Git's output in ``root``, stripped, or ``None`` if it failed or printed nothing.
 
-    ``environment`` adds variables to the stripped environment. Output that is
-    not UTF-8 raises ``UnicodeDecodeError``, a ``ValueError``.
+    Output that is not UTF-8 raises ``UnicodeDecodeError``, a ``ValueError``.
     """
 
-    result = run_git(root, *arguments, environment=environment)
+    result = run_git(root, *arguments)
     output = result.stdout.decode().strip()
     return output if result.returncode == 0 and output else None
 
@@ -289,7 +288,6 @@ def run_git(
     *arguments: str,
     stdin: bytes | None = None,
     timeout: float | None = 10,
-    environment: Mapping[str, str] | None = None,
 ) -> subprocess.CompletedProcess[bytes]:
     """Run Git in ``root`` without the caller's ``GIT_*`` variables, except ``GIT_CEILING_DIRECTORIES``.
 
@@ -303,7 +301,7 @@ def run_git(
             cwd=str(root),
             input=stdin,
             capture_output=True,
-            env={**_git_environment(), **(environment or {})},
+            env=_git_environment(),
             timeout=timeout,
             check=False,
         )

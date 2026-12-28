@@ -519,13 +519,27 @@ private noncomputable def rootMass {L n : ℕ} (z : Fin n → Haplotype L) (k : 
     (Λ : Finset (Fin L)) : ℝ :=
   Real.rpow ((zeroCount z Λ : ℝ) / n) (1 / (2 * k : ℝ))
 
-/-- The Möbius-inversion haplotype estimate. -/
-private noncomputable def mobeEst {L n : ℕ} (z : Fin n → Haplotype L) (k : ℕ)
+/-- **Collapsed-data estimate of haplotype frequencies.** Estimate the frequency of haplotype `y`
+on `L` biallelic loci from `n` collapsed pool vectors `z`. Each pool contains `k` diploid
+individuals, hence `K = 2k` haplotypes. A collapsed vector is `true` at a locus exactly when
+some haplotype in the pool carries the variant there. Let `Λ(y)` and `Λ'(y)` be the false and true
+loci of `y`. For a set `A` of loci, take the real `K`-th root of the fraction of
+pools that are false at every locus in `A`. Start with the root for `Λ(y)`.
+For each `r` from `1` to `m = |Λ'(y)|`, add `(-1) ^ r` times the sum of the roots
+for `Λ(y) ∪ S` over the `r`-element subsets `S` of `Λ'(y)`.
+The sampling interpretation uses `n, k > 0`; the formula itself uses Lean's
+conventions `x / 0 = 0` and `x ^ (0 : ℝ) = 1`.
+
+Source: [A. Y. Kuk, X. Li, J. Xu and J. Xu, *An EM algorithm based on an internal list for
+estimating haplotype distributions of rare variants from pooled genotype data*
+(Methods, Eq. 1) (not read; unverified)][kuk2013internallist]. -/
+noncomputable def mobeEst {L n : ℕ} (z : Fin n → Haplotype L) (k : ℕ)
     (y : Haplotype L) : ℝ :=
-  rootMass z k (zeroLoci y) +
+  let root (Λ : Finset (Fin L)) := Real.rpow ((zeroCount z Λ : ℝ) / n) (1 / (2 * k : ℝ))
+  root (zeroLoci y) +
     ∑ r ∈ Finset.Icc 1 (oneLoci y).card,
       (-1 : ℝ) ^ r * ∑ S ∈ (oneLoci y).powersetCard r,
-        rootMass z k (zeroLoci y ∪ S)
+        root (zeroLoci y ∪ S)
 
 /-- The estimate equals the alternating sum over all subsets of true-loci. -/
 private theorem mobeEst_eq_powerset {L n : ℕ} (z : Fin n → Haplotype L)
@@ -579,7 +593,7 @@ private theorem mobeEst_eq_powerset {L n : ℕ} (z : Fin n → Haplotype L)
   apply Finset.sum_congr rfl
   intro S hS
   have hr : S.card = r := (Finset.mem_powersetCard.mp hS).2
-  rw [hr]
+  rw [hr, rootMass]
 
 /-- The alternating sum over a subset interval detects equality. -/
 private theorem alternating_interval_sum {L : ℕ} (Λ T : Finset (Fin L)) :

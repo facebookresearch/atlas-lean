@@ -142,13 +142,9 @@ def prodStrategy (p : ι → ℝ) (q : κ → ℝ) : ι × κ → ℝ :=
 theorem isMixed_single [DecidableEq ι] (i : ι) : IsMixed (Pi.single i (1 : ℝ)) :=
   ⟨fun j => by by_cases hj : j = i <;> simp [hj], by simp⟩
 
-/-- A mixed strategy other than the pure strategy `i` puts positive weight on some `j ≠ i`. -/
-theorem IsMixed.exists_pos_of_ne_single [DecidableEq ι] {p : ι → ℝ} (hp : IsMixed p) {i : ι}
-    (hne : p ≠ Pi.single i 1) : ∃ j, j ≠ i ∧ 0 < p j := by
-  by_contra h
-  simp only [not_exists, not_and, not_lt] at h
-  apply hne
-  have hzero : ∀ j, j ≠ i → p j = 0 := fun j hj => le_antisymm (h j hj) (hp.1 j)
+/-- A mixed strategy that vanishes at every `j ≠ i` is the pure strategy `i`. -/
+private theorem IsMixed.eq_single_of_forall_ne_eq_zero [DecidableEq ι] {p : ι → ℝ} (hp : IsMixed p)
+    {i : ι} (hzero : ∀ j, j ≠ i → p j = 0) : p = Pi.single i 1 := by
   have hsum : ∑ j, p j = p i :=
     Finset.sum_eq_single i (fun j _ hj => hzero j hj) (fun hi => absurd (mem_univ i) hi)
   funext j
@@ -156,6 +152,13 @@ theorem IsMixed.exists_pos_of_ne_single [DecidableEq ι] {p : ι → ℝ} (hp : 
   · subst hj
     rw [Pi.single_eq_same, ← hsum, hp.2]
   · rw [Pi.single_eq_of_ne hj, hzero j hj]
+
+/-- A mixed strategy other than the pure strategy `i` puts positive weight on some `j ≠ i`. -/
+theorem IsMixed.exists_pos_of_ne_single [DecidableEq ι] {p : ι → ℝ} (hp : IsMixed p) {i : ι}
+    (hne : p ≠ Pi.single i 1) : ∃ j, j ≠ i ∧ 0 < p j := by
+  by_contra h
+  simp only [not_exists, not_and, not_lt] at h
+  exact hne (hp.eq_single_of_forall_ne_eq_zero fun j hj => le_antisymm (h j hj) (hp.1 j))
 
 /-- Against a fixed payoff vector `v`, a mixed strategy earns at most the best pure payoff. -/
 theorem IsMixed.dotProduct_le {p : ι → ℝ} (hp : IsMixed p) {v : ι → ℝ} {c : ℝ}
@@ -194,37 +197,32 @@ theorem IsStrictNash.le_right (h : IsStrictNash A B p q) {q' : κ → ℝ} (hq' 
   · rw [hqq]
   · exact (h.2.2 q' hq' hqq).le
 
-/-- **A strict Nash equilibrium is pure in role I.** -/
-theorem IsStrictNash.exists_eq_single_left [DecidableEq ι] (h : IsStrictNash A B p q) :
-    ∃ i, p = Pi.single i 1 := by
+/-- A mixed strategy `p` that earns strictly more against the payoff vector `v` than every other
+mixed strategy is a pure strategy. -/
+private theorem IsMixed.exists_eq_single_of_strict_max [DecidableEq ι] (hp : IsMixed p) {v : ι → ℝ}
+    (h : ∀ p', IsMixed p' → p' ≠ p → p' ⬝ᵥ v < p ⬝ᵥ v) : ∃ i, p = Pi.single i 1 := by
   have hne : (univ : Finset ι).Nonempty := by
     by_contra h0
     rw [Finset.not_nonempty_iff_eq_empty] at h0
-    have := h.1.1.2
+    have := hp.2
     rw [h0, Finset.sum_empty] at this
     exact zero_ne_one this
-  obtain ⟨i, -, hi⟩ := Finset.exists_max_image univ (A *ᵥ q) hne
+  obtain ⟨i, -, hi⟩ := Finset.exists_max_image univ v hne
   refine ⟨i, ?_⟩
   by_contra hpi
-  have hlt := h.2.1 _ (isMixed_single i) (Ne.symm hpi)
+  have hlt := h _ (isMixed_single i) (Ne.symm hpi)
   rw [single_dotProduct, one_mul] at hlt
-  exact absurd (h.1.1.dotProduct_le fun j => hi j (mem_univ j)) (not_le.2 hlt)
+  exact absurd (hp.dotProduct_le fun j => hi j (mem_univ j)) (not_le.2 hlt)
+
+/-- **A strict Nash equilibrium is pure in role I.** -/
+theorem IsStrictNash.exists_eq_single_left [DecidableEq ι] (h : IsStrictNash A B p q) :
+    ∃ i, p = Pi.single i 1 :=
+  h.1.1.exists_eq_single_of_strict_max h.2.1
 
 /-- **A strict Nash equilibrium is pure in role II.** -/
 theorem IsStrictNash.exists_eq_single_right [DecidableEq κ] (h : IsStrictNash A B p q) :
-    ∃ k, q = Pi.single k 1 := by
-  have hne : (univ : Finset κ).Nonempty := by
-    by_contra h0
-    rw [Finset.not_nonempty_iff_eq_empty] at h0
-    have := h.1.2.2
-    rw [h0, Finset.sum_empty] at this
-    exact zero_ne_one this
-  obtain ⟨k, -, hk⟩ := Finset.exists_max_image univ (B *ᵥ p) hne
-  refine ⟨k, ?_⟩
-  by_contra hqk
-  have hlt := h.2.2 _ (isMixed_single k) (Ne.symm hqk)
-  rw [single_dotProduct, one_mul] at hlt
-  exact absurd (h.1.2.dotProduct_le fun l => hk l (mem_univ l)) (not_le.2 hlt)
+    ∃ k, q = Pi.single k 1 :=
+  h.1.2.exists_eq_single_of_strict_max h.2.2
 
 /-- **Pure strict Nash equilibria.** The pure pair `(i, k)` is a strict Nash equilibrium iff `i`
 is the unique best reply to `k` in role I and `k` is the unique best reply to `i` in role II. -/
@@ -394,12 +392,7 @@ theorem IsMixed.eq_single_of_marginals [DecidableEq ι] [DecidableEq κ] {x : ι
       simp only [marginals, Pi.single_eq_of_ne hj] at h1
       rw [← h1]
       exact Finset.single_le_sum (f := fun l' => x (j, l')) (fun l' _ => hx.1 _) (mem_univ l)
-  have hsum : ∑ a, x a = x (i, k) :=
-    Finset.sum_eq_single (i, k) (fun a _ ha => hzero a ha) (fun h => absurd (mem_univ _) h)
-  funext a
-  by_cases ha : a = (i, k)
-  · rw [ha, Pi.single_eq_same, ← hsum, hx.2]
-  · rw [Pi.single_eq_of_ne ha, hzero a ha]
+  exact hx.eq_single_of_forall_ne_eq_zero hzero
 
 /-- **The symmetric-game ESS of the symmetrized role game** (Hofbauer–Sigmund 1998, Ch. 10). For
 `0 < ρ < 1`, a mixed strategy `x` on the pure behavior strategies `ι × κ` is an ESS of the matrix

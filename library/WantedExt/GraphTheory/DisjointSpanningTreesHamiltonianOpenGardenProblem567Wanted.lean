@@ -54,7 +54,8 @@ def completeEdges (n : ℕ) : Finset (Sym2 (Fin n)) :=
 def weight (w : Sym2 (Fin n) → ℝ) (T : Finset (Sym2 (Fin n))) : ℝ :=
   ∑ e ∈ T, w e
 
-/-- `T` is the edge set of a spanning tree of `K_n` that uses only edges of `A`. -/
+/-- `T` is a spanning tree within `A`: `T ⊆ A`, and the graph on `Fin n` with edge set `T`,
+diagonal pairs `{v, v}` dropped, is a tree. -/
 def IsSpanningTreeIn (A T : Finset (Sym2 (Fin n))) : Prop :=
   T ⊆ A ∧ (SimpleGraph.fromEdgeSet (T : Set (Sym2 (Fin n)))).IsTree
 
@@ -98,7 +99,8 @@ def HasShortestHamiltonianPath (w : Sym2 (Fin n) → ℝ) (H : SimpleGraph (Fin 
     ∀ (a' b' : Fin n) (q : (⊤ : SimpleGraph (Fin n)).Walk a' b'), q.IsHamiltonian →
       walkWeight w p ≤ walkWeight w q
 
-/-- `H` contains a Hamiltonian cycle (`H` is Hamiltonian). -/
+/-- `H` contains a Hamiltonian cycle: some closed walk of `H` is a cycle through every vertex
+exactly once. In particular, this is false for the one-vertex graph. -/
 def HasHamiltonianCycle (H : SimpleGraph (Fin n)) : Prop :=
   ∃ (a : Fin n) (p : H.Walk a a), p.IsHamiltonianCycle
 

@@ -1,6 +1,6 @@
 # Lower bound for the number of lonely singles partitions
 
-For every $n \ge 2$, the number
+For every $n \in \mathbb{N}$, the number
 $L_n$ of lonely singles partitions of $\{0, \dots, n-1\}$ satisfies
 
 $$
@@ -12,4 +12,4 @@ where a binomial coefficient $\binom{a}{b}$ with $a < 0$ or $b < 0$ is taken to 
 
 ## Sources
 
-- Julien Rouyer and Alain Ninet, *Two New Integer Sequences Related to Crossroads and Catalan Numbers*, Journal of Integer Sequences 28 (2025), Article 25.1.1, Proposition 26.
+- Julien Rouyer and Alain Ninet, *Two New Integer Sequences Related to Crossroads and Catalan Numbers*, Journal of Integer Sequences 28 (2025), Article 25.1.1, Proposition 26. The source states it for $n \ge 2$; the cases $n = 0$ and $n = 1$, where both sums are empty, are derived here.

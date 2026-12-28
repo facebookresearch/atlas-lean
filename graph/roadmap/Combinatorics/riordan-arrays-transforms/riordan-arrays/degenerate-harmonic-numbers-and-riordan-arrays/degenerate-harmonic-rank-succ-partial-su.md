@@ -1,7 +1,6 @@
 # Partial sums of degenerate harmonic numbers of rank as a convolution
 
-Let $\lambda > 0$
-and $\alpha > 0$ be real and let $n$ and $r$ be natural numbers. Write $H_\lambda(k, r, \alpha)$
+Let $\lambda, \alpha \in \mathbb{R}$ (Duran, Ömür and Koparal assume $\lambda, \alpha > 0$; extending to all real $\lambda, \alpha$ is derived here) and let $n$ and $r$ be natural numbers. Write $H_\lambda(k, r, \alpha)$
 for the generalized degenerate harmonic numbers of rank $r$ and $H_{m,\lambda}(\alpha)$ for the
 generalized degenerate harmonic numbers. Then
 

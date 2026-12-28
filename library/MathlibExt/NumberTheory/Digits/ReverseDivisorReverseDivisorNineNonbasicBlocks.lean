@@ -453,8 +453,7 @@ specifies no quotient; its use in the proof of Proposition 4 is for quotient $9$
 begins with $p$ if $x = p \cdot 10^t + m$ for some natural numbers $t,m$ with $m < 10^t$.
 The final digits are specified by the remainder modulo the corresponding power of $10$. -/
 theorem reverseDivisor_nine_nonbasic_blocks (n : ℕ)
-    (h9 : Nat.reverseDigits 10 n = 9 * n) (hpos : 0 < n)
-    (_hnb : ∀ r : ℕ, n ≠ 11 * (10 ^ (r + 2) - 1)) :
+    (h9 : Nat.reverseDigits 10 n = 9 * n) (hpos : 0 < n) :
     (∃ r : ℕ, (∃ t m : ℕ, m < 10 ^ t ∧ n = (11 * (10 ^ (r + 2) - 1)) * 10 ^ t + m) ∧
         n % 10 ^ (r + 4) = 11 * (10 ^ (r + 2) - 1)) ∧
       ∀ r : ℕ, (∃ t m : ℕ, m < 10 ^ t ∧ n = (11 * (10 ^ (r + 2) - 1)) * 10 ^ t + m) →

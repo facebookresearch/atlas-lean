@@ -16,7 +16,7 @@ Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/
 The source files carry no per-file copyright notice or author list.
 Modified: the natural derived-functor comparisons are kept as a standalone module;
 no Stacks package is imported.
-The injective-resolution constructor is generalized by Toskua and Avocado
+The injective-resolution constructor is generalized by Toskua
 to the preadditive setting, retaining its augmentation and mapped complex.
 -/
 module

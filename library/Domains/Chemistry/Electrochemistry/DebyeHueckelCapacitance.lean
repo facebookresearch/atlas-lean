@@ -200,18 +200,16 @@ theorem debye_hueckel_double_layer_capacitance {ψ ψ' ρ : ℝ → ℝ} {ε ψD
        _ = _ := integral_diffuseChargeDensity ε ψD hℓ
 
 /-- **Debye–Hückel capacitance of a dilute, electroneutral electrolyte.** Suppose `ε`, `kB`, `T`
-and `e` are positive. The bulk concentrations `νᵢ c₀` are nonnegative, the bulk charge vanishes,
-and `∑ᵢ zᵢ² νᵢ c₀ > 0`. Then the screening length `ℓ` computed from these species is positive.
-If `ψ(0) = ψD`, `ψ` is bounded and satisfies `ψ'' = ψ / ℓ²` on the half-line (right derivatives
-at zero), and `ρ = -ε ψ''` there, then `ψ(x) = ψD exp(-x / ℓ)`, the integrated diffuse charge
-is `-ε ψD / ℓ`, and its voltage derivative along the bounded profiles is `-ε / ℓ`.
-Nonnegativity and electroneutrality describe the bulk from which the linearized equation is
-obtained; once that equation is assumed, they are not needed to solve it. The small-voltage
+and `e` are positive, and `∑ᵢ zᵢ² νᵢ c₀ > 0` (no separate nonnegativity or electroneutrality
+assumption on the bulk concentrations `νᵢ c₀` is required once the linearized equation is
+assumed). Then the screening length `ℓ` computed from these species is positive. If `ψ(0) = ψD`,
+`ψ` is bounded and satisfies `ψ'' = ψ / ℓ²` on the half-line (right derivatives at zero), and
+`ρ = -ε ψ''` there, then `ψ(x) = ψD exp(-x / ℓ)`, the integrated diffuse charge is `-ε ψD / ℓ`,
+and its voltage derivative along the bounded profiles is `-ε / ℓ`. The small-voltage
 condition motivates the linearization rather than imposing a numerical cutoff. -/
 theorem debye_hueckel_capacitance_of_electrolyte {ι : Type*} [Fintype ι]
     {ε kB T e c₀ ψD : ℝ} {z : ι → ℤ} {ν : ι → ℝ} {ψ ψ' ρ : ℝ → ℝ}
     (hε : 0 < ε) (hkB : 0 < kB) (hT : 0 < T) (he : 0 < e)
-    (_hbulk : ∀ i, 0 ≤ ν i * c₀) (_hneutral : ∑ i, (z i : ℝ) * (ν i * c₀) = 0)
     (hions : 0 < ∑ i, (z i : ℝ) ^ 2 * ν i * c₀)
     (h₀ : ψ 0 = ψD) (hb : ∃ M, ∀ x, 0 ≤ x → |ψ x| ≤ M)
     (h₁ : ∀ x ≥ 0, HasDerivWithinAt ψ (ψ' x) (Ici 0) x)

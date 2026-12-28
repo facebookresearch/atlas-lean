@@ -16,7 +16,7 @@ The source also states that model checking computation tree logic over lossy cha
 
 ## Proof depends on
 
-- [Recurrent control-state reachability for lossy channel systems is undecidable](recurrent-control-states-of-lossy-channel.md)
+- [Undecidability of recurrence in lossy channel systems](undecidability-of-lossy-channel-recurrence.md)
 
 ## Expansion
 

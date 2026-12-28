@@ -1,6 +1,6 @@
 # No large set of fixed points for an embedding of models of height λ+2
 
-Let $\lambda$ be an ordinal. Write $[\lambda]^\omega$ for the set of subsets of $\lambda$ of order type $\omega$, and let $\mathrm{ZFC}_{+2}$ be the theory consisting of the sentences that ZFC proves to hold in $V_{\lambda'+2}$ for every limit ordinal $\lambda'$. Let $M$ and $N$ be transitive models of $\mathrm{ZFC}_{+2}$, both of height $\lambda + 2$, and let $j \colon M \to N$ be an elementary embedding such that $([\lambda]^\omega)^N \subseteq M$ and $\kappa < j(\kappa)$ for some $\kappa < \lambda$. Then there is no set $T \subseteq \lambda$ with $T \in N$ that has cardinality $\lambda$ in $N$ (that is, $N$ contains a bijection between $T$ and $\lambda$) and $j(\beta) = \beta$ for every $\beta \in T$.
+Let $\lambda$ be an infinite ordinal. Write $[\lambda]^\omega$ for the set of subsets of $\lambda$ of order type $\omega$, and let $\mathrm{ZFC}_{+2}$ be the theory consisting of the sentences that ZFC proves to hold in $V_{\lambda'+2}$ for every limit ordinal $\lambda'$. Let $M$ and $N$ be transitive models of $\mathrm{ZFC}_{+2}$, both of height $\lambda + 2$, and let $j \colon M \to N$ be an elementary embedding such that $([\lambda]^\omega)^N \subseteq M$ and $\kappa < j(\kappa)$ for some $\kappa < \lambda$. Then there is no set $T \subseteq \lambda$ with $T \in N$ that has cardinality $\lambda$ in $N$ (that is, $N$ contains a bijection between $T$ and $\lambda$) and $j(\beta) = \beta$ for every $\beta \in T$.
 
 Here elementarity is the preservation of first-order formulas of set theory with parameters, for the set structures $(M, \in)$ and $(N, \in)$.
 
@@ -19,7 +19,7 @@ None on this graph; the cited input is listed under `## Expansion`.
 
 ## Expansion
 
-- Missing proof input: the Erdős–Hajnal theorem that for every ordinal $\lambda$ there is an $\omega$-Jónsson function $f \colon [\lambda]^\omega \to \lambda$, used in the source as cited from Kanamori, *The Higher Infinite* (not read). The source notes that such a function exists in $V_{\lambda+2}$, so its existence is one of the sentences of $\mathrm{ZFC}_{+2}$ (§6, the paragraph before Lemma 36, p. 38).
+- Missing proof input: the Erdős–Hajnal theorem that for every infinite ordinal $\lambda$ there is an $\omega$-Jónsson function $f \colon [\lambda]^\omega \to \lambda$ (for a finite $\lambda \ge 1$ there is none, since $[A]^\omega$ is then empty), used in the source as cited from Kanamori, *The Higher Infinite* (not read). The source notes that such a function exists in $V_{\lambda+2}$, so its existence is one of the sentences of $\mathrm{ZFC}_{+2}$ (§6, the paragraph before Lemma 36, p. 38).
 
 ## Sources
 

@@ -22,7 +22,7 @@ example :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ h ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, t + h ≤ 1 →
       ‖Real.exp (-1 * (t + h)) - (Real.exp (-1 * t) + h • (-1 * Real.exp (-1 * t)))‖ ≤
         C * h ^ 2 :=
-  decay_local_truncation_le (lam := 1) (T := 1) (by norm_num) (by norm_num)
+  decay_local_truncation_le (lam := 1) (T := 1) (by norm_num)
 
 -- Euler powers instantiate the numerical recurrence for scalar decay `x' = -x`.
 example :
@@ -30,7 +30,7 @@ example :
       ∃ C : ℝ, ∀ h ∈ Ioc (0 : ℝ) 1, ∀ X : ℕ → ℝ, X 0 = 1 →
         (∀ n, X (n + 1) = X n + h • (-1 * X n)) →
         ∀ n : ℕ, (n : ℝ) * h ≤ 1 → ‖X n - x ((n : ℝ) * h)‖ ≤ C * h :=
-  decay_global_convergence (lam := 1) (T := 1) (by norm_num) (by norm_num)
+  decay_global_convergence (lam := 1) (T := 1) (by norm_num)
 
 -- Numeric instance: the Euler value at `lam = 1`, `h = 1 / 10`, `n = 10`.
 example : (1 - 1 * (1 / 10 : ℝ)) ^ 10 = (9 / 10) ^ 10 := by norm_num

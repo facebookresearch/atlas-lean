@@ -61,11 +61,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from INDEPENDENT SET (`Cslib.Complexity.Karp.indSetDec`).
 -/
 
-/-- **INTEGRAL FLOW WITH BUNDLES with unit capacities and two-arc bundles belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted integralFlowBundlesUnitCapacities_mem_NP :
-    integralFlowBundlesUnitCapacitiesDec ∈ Cslib.Complexity.NP
-
 /-- **INDEPENDENT SET reduces to INTEGRAL FLOW WITH BUNDLES with unit capacities and two-arc
 bundles.** The reduction is polynomial-time and preserves the decision on every bit string.
 

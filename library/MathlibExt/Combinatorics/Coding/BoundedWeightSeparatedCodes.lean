@@ -87,7 +87,7 @@ private theorem count_tail {A : Type*} [Fintype A] [Nonempty A] {n : ℕ} (hn : 
     dsimp [g]; split_ifs <;> norm_num
   have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   have hb := mcdiarmid_product (n := n) (fun _ ↦ w) (fun _ ↦ h₀) (fun _ ↦ h₁) f
-    (fun _ ↦ 1) (by simp) (by simpa using hn') (t * n) (mul_pos ht hn') lip
+    (fun _ ↦ 1) (by simpa using hn') (t * n) (mul_pos ht hn') lip
   have he : (fun x : Fin n → A ↦ t * n ≤ f x - ∑ y, mass w y * f y) =
       (fun x ↦ (p + t) * n ≤ (univ.filter fun i ↦ P (x i)).card) := by
     funext x; rw [hm, hf]; apply propext; constructor <;> intro h <;> linarith

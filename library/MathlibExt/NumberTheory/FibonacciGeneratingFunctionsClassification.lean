@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.FibonacciGeneratingFunctionsKnappMRelations
 import all MathlibExt.NumberTheory.FibonacciGeneratingFunctions
-import all MathlibExt.NumberTheory.SecondOrderMValueSmallNonneg
+import MathlibExt.NumberTheory.SecondOrderMValueSmallNonneg
 import Mathlib.Data.Int.Lemmas
 import Mathlib.Data.Set.Function
 import Mathlib.Order.WellFounded
@@ -47,7 +47,7 @@ nor a zero of the generating function, it has a representative of the displayed 
 * The Lean proof uses `gibonacci_denom_ne_zero` and `isGibonacciGood_transform` from
   `MathlibExt.NumberTheory.FibonacciGeneratingFunctions`, `knappM_recurrence_and_quadratic`
   from `MathlibExt.NumberTheory.FibonacciGeneratingFunctionsKnappMRelations`, and
-  `exists_small_secondOrderMValue_of_nonneg.exists_intCast_eq_of_sq_eq` from
+  `Rat.exists_intCast_eq_of_sq_eq` from
   `MathlibExt.NumberTheory.SecondOrderMValueSmallNonneg` to deduce integrality from the square.
 -/
 
@@ -55,7 +55,8 @@ namespace MetaMathlibExt
 
 open Function Set
 
-private theorem fibonacciPairOrbit_mapsTo (v : ℤ × ℤ) :
+-- The two-sided Fibonacci orbit of `v` is closed under the forward and the backward step.
+public theorem fibonacciPairOrbit_mapsTo (v : ℤ × ℤ) :
     MapsTo fibonacciPairStep (fibonacciPairOrbit v) (fibonacciPairOrbit v) ∧
       MapsTo fibonacciPairStepBack (fibonacciPairOrbit v) (fibonacciPairOrbit v) := by
   constructor
@@ -72,7 +73,8 @@ private theorem fibonacciPairOrbit_mapsTo (v : ℤ × ℤ) :
       | succ n => exact ⟨n, Or.inl (by rw [iterate_succ_apply', fibonacciPairStepBack_step])⟩
     · exact ⟨n + 1, Or.inr (iterate_succ_apply' _ n v).symm⟩
 
-private theorem fibonacciPairOrbit_subset {v : ℤ × ℤ} {s : Set (ℤ × ℤ)}
+-- A set that contains `v` and is closed under both steps contains the two-sided orbit of `v`.
+public theorem fibonacciPairOrbit_subset {v : ℤ × ℤ} {s : Set (ℤ × ℤ)}
     (hf : MapsTo fibonacciPairStep s s) (hb : MapsTo fibonacciPairStepBack s s) (hv : v ∈ s) :
     fibonacciPairOrbit v ⊆ s := by
   rintro _ ⟨n, rfl | rfl⟩
@@ -107,7 +109,7 @@ private theorem knappM_eq_signed_root (a b p q : ℤ) (hq : q ≠ 0) :
 
 -- If the center has least absolute value, the invariant lies outside the gap
 -- between `-M²` and `5M²`.
-private theorem knapp_bounds_of_minimum (M N : ℤ) (hN : M ^ 2 ≤ N ^ 2)
+public theorem knapp_bounds_of_minimum (M N : ℤ) (hN : M ^ 2 ≤ N ^ 2)
     (hprev : M ^ 2 ≤ (3 * M + N) ^ 2) :
     5 * M ^ 2 ≤ M ^ 2 + 3 * M * N + N ^ 2 ∨ M ^ 2 + 3 * M * N + N ^ 2 ≤ -M ^ 2 := by
   wlog hM : 0 ≤ M generalizing M N
@@ -224,7 +226,7 @@ public theorem gibonacci_good_families_classification (a b : ℤ) (hab : (a, b) 
         ((5 * k ^ 2 + (2 * b - 6 * a) * k + (a - b) ^ 2 : ℤ) : ℚ) := by
       push_cast
       exact hdisc
-    obtain ⟨M, hcast⟩ := exists_small_secondOrderMValue_of_nonneg.exists_intCast_eq_of_sq_eq hdisc'
+    obtain ⟨M, hcast⟩ := Rat.exists_intCast_eq_of_sq_eq hdisc'
     rw [hcast] at hM hdisc'
     refine ⟨k, M, by exact_mod_cast hk', hcast, by exact_mod_cast hdisc', ?_⟩
     have h2k : 2 * (k : ℚ) ≠ 0 := mul_ne_zero (by norm_num) hk'

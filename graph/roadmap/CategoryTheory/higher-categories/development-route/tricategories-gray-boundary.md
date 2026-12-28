@@ -119,7 +119,8 @@ Develop algebraic tricategories with objects, one-, two- and three-cells. Retain
 
 - [Minimal Γ-operations for object duality](complete-segal-semantics/gamma-object-duality.md).
 - [Recursive full dualizability on actual cells](complete-segal-semantics/recursive-full-dualizability.md).
-- [All-arity symmetric monoidal higher functor semantics](complete-segal-semantics/symmetric-monoidal-semantics.md).
+- [Strong symmetric monoidal functors of complete Segal models](complete-segal-semantics/gamma-strong-functors.md).
+- [Higher symmetric monoidal transformations with fixed boundaries](complete-segal-semantics/gamma-higher-transformations.md).
 - [Serre automorphisms, categorical actions and fixed points](complete-segal-semantics/serre-actions-fixed-points.md).
 
 ## References

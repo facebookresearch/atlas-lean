@@ -18,7 +18,7 @@ import MathlibExt.Probability.FiniteTransportCostSum
 /-!
 # Duality over a finite transport ball
 
-For nonnegative weights summing to one on a finite type, nonnegative real transport costs with
+For nonnegative weights summing to one on a finite type, real transport costs with
 zero diagonal, arbitrary real destination losses, and a nonnegative budget, the maximum loss over
 plans with the given row sums and cost at most the budget equals the attained dual minimum.
 The diagonal plan gives primal feasibility. In the LP, each row equality is encoded as two
@@ -39,7 +39,7 @@ open MathlibExt.Probability.FiniteTransport (transportCost transportCost_eq_sum_
 namespace MathlibExt.Analysis.Convex.RobustLinearProgramming
 
 /-- **Duality for distributional robustness over a finite transport ball.** On a finite type `ι`,
-let `p` be nonnegative nominal weights summing to one, `d` nonnegative real costs with zero
+let `p` be nonnegative nominal weights summing to one, `d` real costs with zero
 diagonal, `ℓ` arbitrary real destination losses, and `ε ≥ 0` a budget. There is a common value
 that is both the greatest `∑ i, ∑ j, π i j * ℓ j` over nonnegative plans `π` with row sums `p`
 and total cost `transportCost d π = ∑ i, ∑ j, π i j * d i j` at most `ε`, and the least
@@ -53,7 +53,7 @@ This is a finite transport specialization of LP duality; see Alexander Schrijver
 *A Course in Combinatorial Optimization*, §2.4, Theorem 2.6 and Corollary 2.6a. -/
 public theorem finite_transport_ball_duality {ι : Type*} [Fintype ι]
     (p ℓ : ι → ℝ) (d : Matrix ι ι ℝ) (ε : ℝ) (hp : ∀ i, 0 ≤ p i) (hmass : ∑ i, p i = 1)
-    (_hd : ∀ i j, 0 ≤ d i j) (hdiag : ∀ i, d i i = 0) (hε : 0 ≤ ε) :
+    (hdiag : ∀ i, d i i = 0) (hε : 0 ≤ ε) :
     ∃ v : ℝ,
       IsGreatest {v | ∃ π : Matrix ι ι ℝ, (∀ i j, 0 ≤ π i j) ∧
         (∀ i, ∑ j, π i j = p i) ∧ transportCost d π ≤ ε ∧

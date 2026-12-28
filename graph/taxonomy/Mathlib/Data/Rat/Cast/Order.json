@@ -1,1 +1,1 @@
-{"module": "Mathlib/Data/Rat/Cast/Order", "title": "Canonical maps from the rationals", "to": "SetTheory/number-systems"}
+{"module": "Mathlib/Data/Rat/Cast/Order", "title": "The canonical ring homomorphism from the rationals to a division ring of characteristic zero", "to": "SetTheory/number-systems"}

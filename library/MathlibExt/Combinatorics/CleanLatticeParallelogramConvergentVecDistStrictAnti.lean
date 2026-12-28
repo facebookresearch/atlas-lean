@@ -272,7 +272,7 @@ public theorem convergentVec_dist_strictAnti {a n m : ℕ} (ha : 1 ≤ a) (han :
     exact (div_lt_div_iff_of_pos_right hsqrt).mpr herr
   · intro i hi him β α hβ hβa hα hαn hβB hpu hpv
     have hidx : (i : ℤ) - 1 = ((i - 1 : ℕ) : ℤ) := by omega
-    obtain ⟨s, t, hp⟩ := (convergentVec_parallelogram_latticePoints ha han hm
+    obtain ⟨s, t, hp⟩ := (convergentVec_parallelogram_latticePoints ha hm
       (i := (i : ℤ) - 1) (by omega) (by omega)).2 ((β : ℝ), (α : ℝ))
       ⟨(β, α), rfl⟩
     rw [hidx, show ((i - 1 : ℕ) : ℤ) + 1 = (i : ℤ) by omega] at hp

@@ -1,6 +1,6 @@
 # Variable-order neighbourhoods in the space of test functions
 
-Let $\Omega$ be a nonempty open subset of $\mathbb R^r$, $r\ge1$, and take real- or complex-valued smooth functions. Write $\mathcal D(\Omega)=C_c^\infty(\Omega)$ and let $\mathcal D_K$ consist of those functions whose closed support lies in the compact set $K\subset\Omega$. The topology on a step $\mathcal D_K$ is uniform convergence on $K$ of each partial derivative. The LF topology on $\mathcal D(\Omega)$ is the finest locally convex vector topology for which every step inclusion is continuous; convexity is over $\mathbb R$.
+Let $\Omega$ be an open subset of $\mathbb R^r$ for any $r \in \mathbb N$ (neither $r \ge 1$ nor $\Omega \ne \varnothing$ is needed in the formalization here), and take real- or complex-valued smooth functions. Write $\mathcal D(\Omega)=C_c^\infty(\Omega)$ and let $\mathcal D_K$ consist of those functions whose closed support lies in the compact set $K\subset\Omega$. The topology on a step $\mathcal D_K$ is uniform convergence on $K$ of each partial derivative. The LF topology on $\mathcal D(\Omega)$ is the finest locally convex vector topology for which every step inclusion is continuous; convexity is over $\mathbb R$.
 
 How much control of the derivatives does a neighbourhood of a test function require? Choose a continuous $\varepsilon:\Omega\to(0,\infty)$ that extends by zero continuously across $\partial\Omega$. At $f\in\mathcal D(\Omega)$ put
 

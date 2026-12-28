@@ -4,7 +4,7 @@ Given a ranking profile $\sigma$ over candidates $C$ for voters $V$, let $\mathr
 
 ## Depends on
 
-- [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
+- [Preference profile (Arrow's theorem)](../../arrow-s-impossibility-theorem/profile.md)
 
 ## Sources
 

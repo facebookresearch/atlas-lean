@@ -78,13 +78,6 @@ private lemma integral_map_shift (g : Multiplicative (Site d))
     integral_map (continuous_shift g).measurable.aemeasurable
       f.continuous.aestronglyMeasurable]
 
-lemma pst_integral_plusShifted (β h : ℝ) (g : Multiplicative (Site d)) (n : ℕ)
-    (f : ConfigSpace (Site d) →ᵇ ℝ) :
-    (∫ x, f x ∂((pst_plusShiftedFinite β h g n : ProbabilityMeasure _) : Measure _))
-      = ∫ x, f (shift g x)
-          ∂((plusMeasure d n β h : ProbabilityMeasure _) : Measure _) :=
-  integral_map_shift g (plusMeasure d n β h) f
-
 lemma pst_integral_minusShifted (β h : ℝ) (g : Multiplicative (Site d)) (n : ℕ)
     (f : ConfigSpace (Site d) →ᵇ ℝ) :
     (∫ x, f x ∂((pst_minusShiftedFinite β h g n : ProbabilityMeasure _) : Measure _))

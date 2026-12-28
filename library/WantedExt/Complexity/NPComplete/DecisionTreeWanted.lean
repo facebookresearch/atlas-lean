@@ -58,13 +58,4 @@ checkable in polynomial time. -/
 public theorem_wanted decisionTree_mem_NP :
     decisionTreeDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to DECISION TREE.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [MS15]; Hyafil and Rivest (1976).
--/
-public theorem_wanted satDec_polyManyOneRed_decisionTree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec decisionTreeDec
-
 end MetaMathlibExt.Complexity.NPComplete.DecisionTree

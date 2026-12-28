@@ -55,7 +55,7 @@ public theorem conditional_type_extension {A X : Type*} [Fintype A] [Fintype X] 
     have w0 v : 0 ≤ w v := multinomialReal_nonneg (hk a) _
     have mass : ∑ v ∈ S, w v = 1 := sum_multinomialReal (kn a)
     have var : ∑ v ∈ S, g v^2*w v = (m a:ℝ)*K a x*(1-K a x) := by
-      have z := sum_covariance_multinomialReal (N := m a) (kn a) (hk a) x x
+      have z := sum_covariance_multinomialReal (N := m a) (kn a) x x
       simp only [ite_true] at z; dsimp only [g]
       rw [show (m a:ℝ)*K a x*(1-K a x) = (m a:ℝ)*(K a x-K a x*K a x) by ring]
       simpa only [sq] using z

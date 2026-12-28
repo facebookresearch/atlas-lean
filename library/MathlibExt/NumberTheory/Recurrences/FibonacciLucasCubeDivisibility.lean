@@ -34,8 +34,7 @@ private theorem oddCompanionStep (P : LucasSequenceParams) (n : ℕ) :
     ring
   | succ n ih =>
     rcases ih with ⟨z, hz⟩
-    have h := (subsequence_secondOrderRecurrence P (lucasV P) (fun _ => rfl) 2 1
-      (by decide)).1 n
+    have h := (subsequence_secondOrderRecurrence P (lucasV P) (fun _ => rfl) 2 1).1 n
     have h₂ : lucasV P 2 = P.p ^ 2 - 2 * P.q := by
       simp only [lucasV]
       ring
@@ -74,9 +73,7 @@ public theorem ten_mul_fib_cube_dvd (k n : ℕ) :
   let A := fibonacciLucasParams
   let P : LucasSequenceParams := ⟨lucasV A k, A.q ^ k, pow_ne_zero _ A.q_ne_zero⟩
   have hF := subsequence_secondOrderRecurrence A (lucasU A) (lucasU_add_two A) k 0
-    (Nat.pos_of_ne_zero hk)
   have hL := subsequence_secondOrderRecurrence A (lucasV A) (fun _ => rfl) k 0
-    (Nat.pos_of_ne_zero hk)
   have hMulU (m : ℕ) : lucasU A (k * m) = lucasU A k * lucasU P m := by
     induction m using Nat.twoStepInduction with
     | zero => simp [lucasU]

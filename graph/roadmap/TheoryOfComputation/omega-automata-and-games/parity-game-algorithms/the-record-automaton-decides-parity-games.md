@@ -25,9 +25,11 @@ Eve's own record is no separator: for the least $\ell$ with $2^\ell > 2n$, on $2
 - [Parity game](../parity-games/parity-game.md)
 - [i-sequences and records](i-sequences-and-records.md)
 - [Separating automata for parity games](separating-automata-for-parity-games.md)
+- [Safety automaton acceptance](accepts-iff.md)
 
 ## Proof depends on
 
+- [Characterization by reachable nonempty closed walks](satisfies-parity-from-iff-all-reachable.md)
 - [Long i-sequences detect the winner of a positional play](i-sequences-detect-the-winner-of-positional-plays.md)
 - [Records witness i-sequences](records-witness-i-sequences.md)
 - [Reachability and safety games are positionally determined and solvable in linear time](../muller-rabin-and-streett-games/reachability-and-safety-games.md)

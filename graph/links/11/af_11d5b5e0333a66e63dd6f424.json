@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/stochastic-cell-biology-transport-and-inference/flux-eq-iff.md"}], "id": "af_11d5b5e0333a66e63dd6f424", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MFALK.MotorDensity.flux_eq_iff"}}]}

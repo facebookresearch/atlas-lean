@@ -10,7 +10,7 @@ In particular $(\delta_{-1} c)(v) = c(\emptyset)$ for every vertex $v$, so $\del
 
 ## Depends on
 
-- [Pure weighted simplicial complexes and their face distributions](../local-spectral-high-dimensional-expanders/pure-weighted-complex.md)
+- [Pure weighted simplicial complexes and their face distributions](../local-spectral-high-dimensional-expanders/pure-weighted-complex-2.md)
 - [Simplicial boundary matrix](../rational-homology-of-simplicial-complexes/boundary-matrix.md)
 
 ## Sources

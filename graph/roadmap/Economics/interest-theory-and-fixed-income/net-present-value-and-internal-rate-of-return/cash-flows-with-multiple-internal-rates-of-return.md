@@ -1,11 +1,14 @@
 # Cash flows with several internal rates of return
 
-The cash flows $(-1, 5, -6)$ at times $0, 1, 2$ have net present value $-1 + 5/(1+i) - 6/(1+i)^2$, which vanishes at both $i = 1$ and $i = 2$, so they have two internal rates of return. A single sign change is not necessary for uniqueness: $(-1, 4, -4)$ changes sign twice, but its net present value is $-(i - 1)^2/(1+i)^2$, so $i = 1$ is its only internal rate on $i > -1$. Uniqueness under a conventional pattern (one initial outflow followed by nonnegative, not all zero, inflows) is a separate sufficient condition.
+Consider two projects with cash flows $(-1, 5, -6)$ and $(-1, 4, -4)$ at dates $0, 1, 2$ and zero thereafter. Both change sign twice. An internal rate of return is a real rate $i > -1$ at which the net present value through date $2$ is zero.
+
+- For $(-1, 5, -6)$ the net present value is $-1 + 5/(1+i) - 6/(1+i)^2$ for every real $i$, with division by zero defined to give zero. The internal rates of return are exactly $1$ and $2$.
+- For $(-1, 4, -4)$ the net present value is $-(i-1)^2/(1+i)^2$ for $i > -1$. The only internal rate of return is $1$, so a single sign change is not necessary for uniqueness.
 
 ## Background
 
-- [A conventional project has a unique IRR](exists-unique-is-irr.md): uniqueness for a conventional cash-flow pattern.
+- [A conventional project has a unique IRR](exists-unique-is-irr.md): an initial outflow followed by nonnegative inflows, at least one positive, is sufficient for uniqueness.
 
 ## Sources
 
-- The statement is derived on this page from its definitions and the linked results; no external source is followed.
+- Both examples are derived here from the definitions of [net present value](npv.md) and [internal rate of return](is-irr.md).

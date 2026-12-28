@@ -63,9 +63,7 @@ public theorem lucasNumber_eq_fib_sq_iff (m n : ℕ) :
   constructor
   · intro h
     have hm : m ≤ 3 := by
-      rcases Nat.eq_zero_or_pos m with rfl | H
-      · decide
-      · have := cohn_square_lucas m _ H h; omega
+      have := cohn_square_lucas m _ h; omega
     have hn : n ≤ 3 := by
       by_contra! H
       have hb := Nat.fib_mono (by omega : 4 ≤ n)

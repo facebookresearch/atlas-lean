@@ -25,7 +25,7 @@ example (M : Model 1 1 2) (θ : Fin 1 → ℝ) :
     ‖prepared M θ‖ = 1 ∧
     Finset.univ.inf' Finset.univ_nonempty M.hermitian.eigenvalues ≤
       ∑ l, M.weights l * expectationValue (M.pauli l) (prepared M θ) := by
-  have h := (variationalQuantumEigensolver M (fun _ => 2) (by intro l; decide)
+  have h := (variationalQuantumEigensolver M (fun _ => 2)
     (fun _ => 0) (fun _ _ => 0) 3 (by decide)).1 θ
   exact ⟨h.1, h.2.2.1 ▸ h.2.2.2⟩
 
@@ -36,7 +36,7 @@ example (M : Model 1 1 2) (θ₀ : Fin 1 → ℝ)
     ∃ r ∈ (experiment M (fun _ => 2) θ₀ update (List.ofFn x)).1,
       ∀ s ∈ (experiment M (fun _ => 2) θ₀ update (List.ofFn x)).1, r.2 ≤ s.2 := by
   obtain ⟨hlen, r, _, hr, hmin⟩ :=
-    (variationalQuantumEigensolver M (fun _ => 2) (by intro l; decide)
+    (variationalQuantumEigensolver M (fun _ => 2)
       θ₀ update 3 (by decide)).2.1 x
   exact ⟨hlen, r, hr, hmin⟩
 
@@ -45,7 +45,7 @@ example (M : Model 1 1 2) (S : Submodule ℂ (EuclideanSpace ℂ (Fin 2)))
     (hne : ∃ ψ ∈ S, IsNormalized ψ) :
     ∃ ψ ∈ S, IsNormalized ψ ∧
       expectationValue M.hamiltonian ψ = sInf (sectorEnergies M S) := by
-  have h := (variationalQuantumEigensolver M (fun _ => 2) (by intro l; decide)
+  have h := (variationalQuantumEigensolver M (fun _ => 2)
     (fun _ => 0) (fun _ _ => 0) 3 (by decide)).2.2.1 S hS hne
   obtain ⟨ψ, ⟨hm, hn⟩, he⟩ := h.1.1
   exact ⟨ψ, hm, hn, he⟩
@@ -57,7 +57,7 @@ example (M : Model 1 1 2) (number : Matrix (Fin 2) (Fin 2) ℂ)
     (href : M.reference ∈ S)
     (hcomm : ∀ θ, Commute (M.circuit θ : Matrix _ _ ℂ) number) (θ : Fin 1 → ℝ) :
     sInf (sectorEnergies M S) ≤ energy M θ := by
-  have h := (variationalQuantumEigensolver M (fun _ => 2) (by intro l; decide)
+  have h := (variationalQuantumEigensolver M (fun _ => 2)
     (fun _ => 0) (fun _ _ => 0) 3 (by decide)).2.2.1 S hH ⟨M.reference, href, M.normalized⟩
   exact h.2.1 (h.2.2.1 number 1 hS href hcomm) θ
 
@@ -71,7 +71,7 @@ example (M : Model 2 2 3) (S : Submodule ℂ (EuclideanSpace ℂ (Fin 4)))
       j (WithLp.toLp 2 (B *ᵥ φ.ofLp))) (φ : EuclideanSpace ℂ (Fin 2)) (hφ : IsNormalized φ) :
     Finset.univ.inf' Finset.univ_nonempty hB.eigenvalues = sInf (sectorEnergies M S) ∧
     sInf (sectorEnergies M S) ≤ expectationValue B φ := by
-  have h := (variationalQuantumEigensolver M (fun _ => 2) (by intro l; decide)
+  have h := (variationalQuantumEigensolver M (fun _ => 2)
     (fun _ => 0) (fun _ _ => 0) 3 (by decide)).2.2.1 S hS hne
   have hb := h.2.2.2 2 B hB j hr hj
   exact ⟨hb.1, hb.2 φ hφ⟩
@@ -85,7 +85,7 @@ example (M : Model 1 1 2) :
         r.2 < Finset.univ.inf' Finset.univ_nonempty M'.hermitian.eigenvalues := by
   classical
   obtain ⟨q, m, L, M', shots, hshots, θ₀, update, steps, x, _, hm, r, ha, hl⟩ :=
-    (variationalQuantumEigensolver M (fun _ => 2) (by intro l; decide)
+    (variationalQuantumEigensolver M (fun _ => 2)
       (fun _ => 0) (fun _ _ => 0) 3 (by decide)).2.2.2.1
   exact ⟨q, m, L, M', shots, θ₀, update, List.ofFn x, hshots, hm, r, List.argmin_mem ha, hl⟩
 
@@ -98,7 +98,7 @@ example (M : Model 1 1 2) :
         sInf (sectorEnergies M'
           (Module.End.eigenspace (Matrix.toEuclideanLin number) (N : ℂ))) := by
   obtain ⟨q, m, L, M', number, N, hn, hc, hS, ψ, _, _, he, hl⟩ :=
-    (variationalQuantumEigensolver M (fun _ => 2) (by intro l; decide)
+    (variationalQuantumEigensolver M (fun _ => 2)
       (fun _ => 0) (fun _ _ => 0) 3 (by decide)).2.2.2.2
   exact ⟨q, m, L, M', number, N, hn, hc, hS, he ▸ hl⟩
 

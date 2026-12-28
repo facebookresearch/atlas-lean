@@ -33,7 +33,9 @@ instance $t = 1$, $p = p_T/16$ and $\varepsilon = |C| p_T / 2$ give $\lceil \log
 ## Proof depends on
 
 - [Level reduction](level-reduction.md)
-- [Error recursion for concatenated fault-tolerant codes](../error-recursion-for-concatenated-fault-tolerant-codes.md)
+- [Error recursion for concatenated fault-tolerant codes](quadratic-error-reduction/concatenated-error-le.md)
+- [Sufficient concatenation depth for a target error](quadratic-error-reduction/concatenated-error-le-of-depth.md)
+- [Growth of the sufficient concatenation depth](quadratic-error-reduction/concatenated-error-depth-is-big-o.md)
 
 ## Sources
 

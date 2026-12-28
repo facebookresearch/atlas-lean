@@ -88,7 +88,8 @@ For an elliptic curve `W` over a field `F` and an algebraically closed
 extension `K`, the `n`-torsion subgroup has cardinality `n ^ 2` whenever
 `n` is nonzero in `K`. The proof counts fibres of multiplication by `n`
 through the division polynomials `ΨSq` and `preΨ`, separates the cases
-`n = 1`, `n = 2`, odd `n`, prime powers, and coprime factorisations.
+`n = 1`, `n = 2`, odd `n`, prime powers, and coprime factorisations. On the way it proves that
+multiplication by every `n > 0` is surjective on the points over `K`, in every characteristic.
 -/
 
 
@@ -365,34 +366,42 @@ section AlgClosed
 
 variable [IsAlgClosed K]
 
-private theorem smul_surjective [W.IsElliptic] {n : ℕ} (hn : (n : K) ≠ 0) :
+/-- **Multiplication by a positive integer is surjective.** Let $E$ be an elliptic curve over a
+field $F$ and let $K$ be an algebraically closed field containing $F$. For every integer $n > 0$
+the map $P \mapsto nP$ on the group $E(K)$ of points of $E$ over $K$ is surjective, in every
+characteristic. The proof here takes, for $Q = (x_Q, y_Q)$, a root $x_0$ of the degree-$n^2$
+polynomial $\Phi_n - x_Q \Psi_n^2$, where $\Phi_n$ and $\Psi_n^2$ are the division polynomials of
+$E$, so that $x(nP) = \Phi_n(x(P)) / \Psi_n^2(x(P))$ whenever $\Psi_n^2(x(P)) \ne 0$.
+
+Source: [A. V. Sutherland, *18.783 Elliptic Curves, Lecture 6: Torsion subgroups and endomorphism
+rings* (§6.2, p. 3)][sutherland2025ec6], where it follows from the surjectivity of nonconstant
+morphisms of curves. -/
+public theorem _root_.WeierstrassCurve.Affine.Point.nsmul_surjective_of_isAlgClosed
+    [W.IsElliptic] {n : ℕ} (hpos : 0 < n) :
     Function.Surjective (fun P : W.toAffine⟮K⟯ => n • P) := by
-  have hpos : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; simp at hn)
   intro Q
   rcases Q with _ | ⟨xQ, yQ, hQ⟩
   · refine ⟨0, ?_⟩
-    show n • (0 : W.toAffine⟮K⟯) = Point.zero
+    change n • (0 : W.toAffine⟮K⟯) = Point.zero
     rw [nsmul_zero]
     exact Point.zero_def
   set F' := (W.baseChange K).Φ n with hFdef
   set G := (W.baseChange K).ΨSq n with hGdef
-  have hnQ : ((n : ℕ) : K) ≠ 0 := hn
-  have hnZ : (((n : ℕ) : ℤ) : K) ≠ 0 := by exact_mod_cast hnQ
   have hFdeg : F'.natDegree = n ^ 2 := by
     have h := WeierstrassCurve.natDegree_Φ (W.baseChange K) (n : ℤ)
     rw [Int.natAbs_natCast] at h
     rw [hFdef, h]
-  have hGdeg : G.natDegree = n ^ 2 - 1 := by
-    have h := WeierstrassCurve.natDegree_ΨSq (W.baseChange K) hnZ
+  have hGdeg : G.natDegree ≤ n ^ 2 - 1 := by
+    have h := WeierstrassCurve.natDegree_ΨSq_le (W.baseChange K) (n : ℤ)
     rw [Int.natAbs_natCast] at h
-    rw [hGdef, h]
+    rw [hGdef]; exact h
   have h1n : 1 ≤ n ^ 2 := Nat.one_le_iff_ne_zero.mpr (pow_ne_zero 2 hpos.ne')
   set p : K[X] := F' - C xQ * G with hpdef
   have hpdeg : p.natDegree = n ^ 2 := by
     rw [hpdef]
     rw [natDegree_sub_eq_left_of_natDegree_lt, hFdeg]
     refine lt_of_le_of_lt (natDegree_C_mul_le xQ G) ?_
-    rw [hFdeg, hGdeg]
+    rw [hFdeg]
     omega
   have hpdegne : p.degree ≠ 0 := by
     have hpos' : 0 < p.natDegree := by rw [hpdeg]; omega
@@ -411,7 +420,6 @@ private theorem smul_surjective [W.IsElliptic] {n : ℕ} (hn : (n : K) ≠ 0) :
     rw [eval_add, eval_mul, eval_mul, eval_one, hF0, hG0, mul_zero, mul_zero,
       add_zero] at h1
     exact zero_ne_one h1
-
   obtain ⟨y₀, hy₀⟩ : ∃ y : K, (W.baseChange K).toAffine.Equation x₀ y := by
     obtain ⟨y, hy⟩ := IsAlgClosed.exists_root
       (C 1 * X ^ 2 + C ((W.baseChange K).a₁ * x₀ + (W.baseChange K).a₃) * X
@@ -443,13 +451,14 @@ private theorem smul_surjective [W.IsElliptic] {n : ℕ} (hn : (n : K) ≠ 0) :
         -(n • (Point.some x₀ y₀ h₀ : W.toAffine⟮K⟯)) :=
       neg_nsmul (Point.some x₀ y₀ h₀ : W.toAffine⟮K⟯) n
     refine ⟨-(Point.some x₀ y₀ h₀), ?_⟩
-    show n • -(Point.some x₀ y₀ h₀ : W.toAffine⟮K⟯) = Point.some x' yQ hQ
+    change n • -(Point.some x₀ y₀ h₀ : W.toAffine⟮K⟯) = Point.some x' yQ hQ
     rw [hsn, hprev, neg_neg]
 
 private theorem card_smul_fiber [W.IsElliptic] {n : ℕ} (hn : (n : K) ≠ 0)
     (Q : W.toAffine⟮K⟯) :
     Nat.card {P : W.toAffine⟮K⟯ // n • P = Q} = Nat.card (nTorsion W (K := K) n) := by
-  obtain ⟨P₀, hP₀⟩ := smul_surjective W hn Q
+  have hpos : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; simp at hn)
+  obtain ⟨P₀, hP₀⟩ := Point.nsmul_surjective_of_isAlgClosed W hpos Q
   have hP₀' : n • P₀ = Q := hP₀
   have e : nTorsion W (K := K) n ≃ {P : W.toAffine⟮K⟯ // n • P = Q} := by
     refine Equiv.subtypeEquiv (Equiv.addRight P₀) fun P => ?_

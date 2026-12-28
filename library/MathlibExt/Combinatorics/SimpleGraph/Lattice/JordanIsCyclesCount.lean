@@ -360,7 +360,7 @@ theorem jic_tc_close_edge (P : PlanarZ2Subgraph) (Kq : SimpleGraph P.V)
   have hlatpq : (hypercubicLattice 2).Adj p q := P.isSub hadjG
   obtain ⟨f0, g0, hfg, hshared⟩ := jfc_flankingFaces hlatpq
   have hpres : s(f0, g0) ∈ (whb_faceRegion (jei_pushGraph P Kq)).edgeSet :=
-    jfc_flankingEdge_present P Kq hadjG hnotKq hfg hshared
+    jfc_flankingEdge_present P Kq hnotKq hfg hshared
   have hcontourEq : ((insert (sharedPrimalEdge f0 g0)
         (jei_pushGraph_edgeSet_finite P Kq).toFinset : Finset (Sym2 (Site 2)))
         : Set (Sym2 (Site 2)))
@@ -617,9 +617,6 @@ theorem jic_twoSq_isCycles : jic_twoSq_P.G.IsCycles := by
       by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jic_twoSq_rel]⟩
   · exact ⟨4, 6, by decide,
       by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jic_twoSq_rel]⟩
-
-theorem jic_faithfulDiscreteJordan_twoSquares : whc_FaithfulDiscreteJordan jic_twoSq_P :=
-  jic_faithfulDiscreteJordan jic_twoSq_P jic_twoSq_isCycles
 
 end Lattice
 

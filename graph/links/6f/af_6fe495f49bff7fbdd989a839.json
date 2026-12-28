@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/alternating-automata/alternating-automata-on-finite-words.md"}], "id": "af_6fe495f49bff7fbdd989a839", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/alternating-automata/alternating-automata-on-finite-words.md"}], "id": "af_6fe495f49bff7fbdd989a839", "object": [{"location": {"declaration": "Cslib.Automata.AlternatingFinite"}}]}

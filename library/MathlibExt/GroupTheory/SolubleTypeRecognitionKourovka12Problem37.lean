@@ -723,6 +723,34 @@ private theorem not_isSolvable_gl32 : ¬ Group.IsSolvable gl32 := by
 
 The values at the divisors of `168` are those of Tables 2 and 4 of Piwek's paper. -/
 
+set_option hygiene false in
+/-- Closes `Nat.card {x : G // x ^ n = 1} = tbl l (Nat.gcd n 168)` for a finite group `G` with
+decidable equality and exponent dividing `E`, through `card_pow_eq_one_eq_tbl E`, checking the
+counts at the divisors of `E` and the order of `G` by kernel computation. The exponent must be
+the variable `n` of the enclosing statement, which the macro reads by name. -/
+local macro "tbl_decide " E:term:max : tactic =>
+  `(tactic| (
+    refine card_pow_eq_one_eq_tbl $E _ (by norm_num) (by decide) ?_ ?_ n
+    · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
+      decide +kernel
+    · rw [Nat.card_eq_fintype_card]
+      decide +kernel))
+
+set_option hygiene false in
+/-- Closes `Nat.card {x : Ext p G χ // x ^ n = 1} = tbl l (Nat.gcd n 168)` for a semidirect
+product of exponent dividing `E` in which every element of `G` satisfies `g ^ k = 1`, through
+`card_pow_eq_one_eq_tbl E`: the counts come from `card_ext_pow_eq_one_gcd`, and they and the
+order of the product are checked by kernel computation. The exponent must be the variable `n`
+of the enclosing statement, which the macro reads by name. -/
+local macro "tbl_ext_decide " E:term:max ppSpace G:term:max ppSpace k:term:max : tactic =>
+  `(tactic| (
+    refine card_pow_eq_one_eq_tbl $E _ (by norm_num) (by decide) ?_ ?_ n
+    · have hG : ∀ g : $G, g ^ $k = 1 := by decide +kernel
+      simp only [card_ext_pow_eq_one_gcd _ _ hG]
+      decide +kernel
+    · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
+      decide +kernel))
+
 private theorem card_GL32 (n : ℕ) : Nat.card {x : gl32 // x ^ n = 1} =
     tbl [1, 22, 57, 64, 78, 49, 64, 120, 70, 105, 120, 112, 126, 112, 168, 168]
       (Nat.gcd n 168) := by
@@ -736,274 +764,131 @@ private theorem card_GL32 (n : ℕ) : Nat.card {x : gl32 // x ^ n = 1} =
 
 private theorem card_C2 (n : ℕ) : Nat.card {x : C 2 // x ^ n = 1} =
     tbl [1, 2, 1, 2, 2, 1, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 2 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 2
 
 private theorem card_C3 (n : ℕ) : Nat.card {x : C 3 // x ^ n = 1} =
     tbl [1, 1, 3, 1, 3, 1, 1, 3, 1, 3, 3, 1, 3, 1, 3, 3] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 3 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 3
 
 private theorem card_Dic3 (n : ℕ) : Nat.card {x : QuaternionGroup 3 // x ^ n = 1} =
     tbl [1, 2, 3, 8, 6, 1, 8, 12, 2, 3, 12, 8, 6, 8, 12, 12] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 12 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 12
 
 private theorem card_A4 (n : ℕ) : Nat.card {x : A4 // x ^ n = 1} =
     tbl [1, 4, 9, 4, 12, 1, 4, 12, 4, 9, 12, 4, 12, 4, 12, 12] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 6 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 6
 
 private theorem card_SD16 (n : ℕ) : Nat.card {x : SD16 // x ^ n = 1} =
     tbl [1, 6, 1, 12, 6, 1, 16, 12, 6, 1, 16, 12, 6, 16, 12, 16] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 8 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 8
 
 private theorem card_C7sC3 (n : ℕ) : Nat.card {x : F21 // x ^ n = 1} =
     tbl [1, 1, 15, 1, 15, 7, 1, 15, 7, 21, 15, 7, 21, 7, 21, 21] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 21 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : C 3, g ^ 3 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 21 (C 3) 3
 
 private theorem card_D12 (n : ℕ) : Nat.card {x : DihedralGroup 12 // x ^ n = 1} =
     tbl [1, 14, 3, 16, 18, 1, 16, 24, 14, 3, 24, 16, 18, 16, 24, 24] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 12 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 12
 
 private theorem card_C3sD4 (n : ℕ) : Nat.card {x : C3sD4 // x ^ n = 1} =
     tbl [1, 10, 3, 16, 18, 1, 16, 24, 10, 3, 24, 16, 18, 16, 24, 24] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 12 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : DihedralGroup 4, g ^ 4 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 12 (DihedralGroup 4) 4
 
 private theorem card_Dic7 (n : ℕ) : Nat.card {x : QuaternionGroup 7 // x ^ n = 1} =
     tbl [1, 2, 1, 16, 2, 7, 16, 16, 14, 7, 16, 28, 14, 28, 28, 28] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 28 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 28
 
 private theorem card_F7 (n : ℕ) : Nat.card {x : F7 // x ^ n = 1} =
     tbl [1, 8, 15, 8, 36, 7, 8, 36, 14, 21, 36, 14, 42, 14, 42, 42] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 42 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : C 6, g ^ 6 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 42 (C 6) 6
 
 private theorem card_D21 (n : ℕ) : Nat.card {x : DihedralGroup 21 // x ^ n = 1} =
     tbl [1, 22, 3, 22, 24, 7, 22, 24, 28, 21, 24, 28, 42, 28, 42, 42] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 42 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 42
 
 private theorem card_D24 (n : ℕ) : Nat.card {x : DihedralGroup 24 // x ^ n = 1} =
     tbl [1, 26, 3, 28, 30, 1, 32, 36, 26, 3, 48, 28, 30, 32, 36, 48] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 24 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 24
 
 private theorem card_D28 (n : ℕ) : Nat.card {x : DihedralGroup 28 // x ^ n = 1} =
     tbl [1, 30, 1, 32, 30, 7, 32, 32, 42, 7, 32, 56, 42, 56, 56, 56] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 28 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 28
 
 private theorem card_Dic7sC6 (n : ℕ) : Nat.card {x : Dic7sC6 // x ^ n = 1} =
     tbl [1, 18, 15, 32, 102, 7, 32, 144, 42, 21, 144, 56, 126, 56, 168, 168] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 84 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : DihedralGroup 4 × C 3, g ^ 12 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 84 (DihedralGroup 4 × C 3) 12
 
 private theorem card_C14A4 (n : ℕ) : Nat.card {x : C14A4 // x ^ n = 1} =
     tbl [1, 2, 57, 8, 114, 7, 8, 120, 14, 63, 120, 56, 126, 56, 168, 168] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 84 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : SL23, g ^ 12 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 84 SL23 12
 
 private theorem card_C7sF7 (n : ℕ) : Nat.card {x : C7sF7 // x ^ n = 1} =
     tbl [1, 50, 15, 50, 162, 49, 50, 162, 98, 147, 162, 98, 294, 98, 294, 294] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 42 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : F7, g ^ 42 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 42 F7 42
 
 private theorem card_D12D7 (n : ℕ) : Nat.card {x : D12D7 // x ^ n = 1} =
     tbl [1, 14, 3, 100, 18, 7, 128, 108, 98, 21, 192, 196, 126, 224, 252, 336] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 168 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : P48, g ^ 24 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 168 P48 24
 
 private theorem card_C4 (n : ℕ) : Nat.card {x : C 4 // x ^ n = 1} =
     tbl [1, 2, 1, 4, 2, 1, 4, 4, 2, 1, 4, 4, 2, 4, 4, 4] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 4 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 4
 
 private theorem card_D3 (n : ℕ) : Nat.card {x : DihedralGroup 3 // x ^ n = 1} =
     tbl [1, 4, 3, 4, 6, 1, 4, 6, 4, 3, 6, 4, 6, 4, 6, 6] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 6 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 6
 
 private theorem card_C7 (n : ℕ) : Nat.card {x : C 7 // x ^ n = 1} =
     tbl [1, 1, 1, 1, 1, 7, 1, 1, 7, 7, 1, 7, 7, 7, 7, 7] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 7 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 7
 
 private theorem card_D4 (n : ℕ) : Nat.card {x : DihedralGroup 4 // x ^ n = 1} =
     tbl [1, 6, 1, 8, 6, 1, 8, 8, 6, 1, 8, 8, 6, 8, 8, 8] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 4 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 4
 
 private theorem card_D7 (n : ℕ) : Nat.card {x : DihedralGroup 7 // x ^ n = 1} =
     tbl [1, 8, 1, 8, 8, 7, 8, 8, 14, 7, 8, 14, 14, 14, 14, 14] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 14 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 14
 
 private theorem card_SL23 (n : ℕ) : Nat.card {x : SL23 // x ^ n = 1} =
     tbl [1, 2, 9, 8, 18, 1, 8, 24, 2, 9, 24, 8, 18, 8, 24, 24] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 12 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 12
 
 private theorem card_C24sC2 (n : ℕ) : Nat.card {x : P48 // x ^ n = 1} =
     tbl [1, 14, 3, 28, 18, 1, 32, 36, 14, 3, 48, 28, 18, 32, 36, 48] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 24 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : SD16, g ^ 8 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 24 SD16 8
 
 private theorem card_C7sD4 (n : ℕ) : Nat.card {x : C7sD4 // x ^ n = 1} =
     tbl [1, 18, 1, 32, 18, 7, 32, 32, 42, 7, 32, 56, 42, 56, 56, 56] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 28 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : DihedralGroup 4, g ^ 4 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 28 (DihedralGroup 4) 4
 
 private theorem card_C7sC12 (n : ℕ) : Nat.card {x : C7sC12 // x ^ n = 1} =
     tbl [1, 2, 15, 16, 30, 7, 16, 72, 14, 21, 72, 28, 42, 28, 84, 84] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 84 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : C 12, g ^ 12 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 84 (C 12) 12
 
 private theorem card_Dic21 (n : ℕ) : Nat.card {x : QuaternionGroup 21 // x ^ n = 1} =
     tbl [1, 2, 3, 44, 6, 7, 44, 48, 14, 21, 48, 56, 42, 56, 84, 84] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 84 _ (by norm_num) (by decide) ?_ ?_ n
-  · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_decide 84
 
 private theorem card_C7sA4 (n : ℕ) : Nat.card {x : C7sA4 // x ^ n = 1} =
     tbl [1, 4, 57, 4, 60, 7, 4, 60, 28, 63, 60, 28, 84, 28, 84, 84] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 42 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : A4, g ^ 6 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 42 A4 6
 
 private theorem card_C7sD7 (n : ℕ) : Nat.card {x : C7sD7 // x ^ n = 1} =
     tbl [1, 50, 1, 50, 50, 49, 50, 50, 98, 49, 50, 98, 98, 98, 98, 98] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 14 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : DihedralGroup 7, g ^ 14 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 14 (DihedralGroup 7) 14
 
 private theorem card_C4sF7 (n : ℕ) : Nat.card {x : C4sF7 // x ^ n = 1} =
     tbl [1, 30, 15, 32, 114, 7, 32, 144, 42, 21, 144, 56, 126, 56, 168, 168] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 84 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : DihedralGroup 4 × C 3, g ^ 12 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 84 (DihedralGroup 4 × C 3) 12
 
 private theorem card_C21sD4 (n : ℕ) : Nat.card {x : C21sD4 // x ^ n = 1} =
     tbl [1, 22, 3, 64, 54, 7, 64, 96, 70, 21, 96, 112, 126, 112, 168, 168] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 84 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : C3sD4, g ^ 12 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 84 C3sD4 12
 
 private theorem card_C7sD12 (n : ℕ) : Nat.card {x : C7sD12 // x ^ n = 1} =
     tbl [1, 50, 3, 64, 54, 7, 64, 96, 98, 21, 96, 112, 126, 112, 168, 168] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 84 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : DihedralGroup 12, g ^ 12 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 84 (DihedralGroup 12) 12
 
 private theorem card_F8sC3 (n : ℕ) : Nat.card {x : AGL18 // x ^ n = 1} =
     tbl [1, 8, 57, 8, 120, 49, 8, 120, 56, 105, 120, 56, 168, 56, 168, 168] (Nat.gcd n 168) := by
@@ -1018,22 +903,12 @@ private theorem card_F8sC3 (n : ℕ) : Nat.card {x : AGL18 // x ^ n = 1} =
 
 private theorem card_D8sD7 (n : ℕ) : Nat.card {x : D8sD7 // x ^ n = 1} =
     tbl [1, 52, 1, 96, 52, 7, 128, 96, 112, 7, 128, 168, 112, 224, 168, 224] (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 56 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : P32, g ^ 8 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 56 P32 8
 
 private theorem card_C7sD24 (n : ℕ) : Nat.card {x : C7sD24 // x ^ n = 1} =
     tbl [1, 98, 3, 100, 102, 7, 128, 108, 182, 21, 192, 196, 210, 224, 252, 336]
       (Nat.gcd n 168) := by
-  refine card_pow_eq_one_eq_tbl 168 _ (by norm_num) (by decide) ?_ ?_ n
-  · have hG : ∀ g : DihedralGroup 24, g ^ 24 = 1 := by decide +kernel
-    simp only [card_ext_pow_eq_one_gcd _ _ hG]
-    decide +kernel
-  · rw [SemidirectProduct.card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    decide +kernel
+  tbl_ext_decide 168 (DihedralGroup 24) 24
 
 /-! ### Piwek's groups -/
 

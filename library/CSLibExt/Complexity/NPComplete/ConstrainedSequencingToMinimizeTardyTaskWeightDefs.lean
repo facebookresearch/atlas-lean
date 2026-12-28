@@ -15,9 +15,8 @@ public import CSLibExt.Computability.Complexity.Karp.WeightedTardyJobs
 /-!
 # CONSTRAINED SEQUENCING TO MINIMIZE TARDY TASK WEIGHT: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.ConstrainedSequencingToMinimizeTardyTaskWeightWanted` uses, moved
-here from that module so that its proof can import them from `CSLibExt`.
+These definitions are used in the NP-completeness proof in
+`CSLibExt.Complexity.NPComplete.ConstrainedSequencingToMinimizeTardyTaskWeight`.
 
 INSTANCE: a set `T` of tasks, for each task `t ∈ T` a length `l(t) ∈ ℤ⁺`, a weight
 `w(t) ∈ ℤ⁺` and a deadline `d(t) ∈ ℤ⁺`, a subset `S ⊆ T`, a positive integer `K`, and a

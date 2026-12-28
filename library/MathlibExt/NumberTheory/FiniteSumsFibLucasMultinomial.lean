@@ -218,8 +218,7 @@ $x = \sqrt{5}$, $m = 2$.
 Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
 Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
 Theorem 15. -/
-theorem add_mul_fibBeta_pow_eq_sum (q m : ℕ)
-    (hq : 1 ≤ q) (x : ℝ) :
+theorem add_mul_fibBeta_pow_eq_sum (q m : ℕ) (x : ℝ) :
     (x + q * fibBeta) ^ m =
       ∑ n ∈ Finset.range (m + 1),
         ∑ jℓ ∈ (Finset.univ :
@@ -236,7 +235,6 @@ theorem add_mul_fibBeta_pow_eq_sum (q m : ℕ)
             (∏ i, ((Nat.fib ((jℓ.1 i).val + 1) : ℝ) /
               ((jℓ.1 i).val + 1 : ℕ))) *
             x ^ (m - n) := by
-  have _ := hq
   calc
     _ = (m.factorial : ℝ) * coeff m ((fibSeries ^ q * bernSeries ^ q) *
         expSeries x) := by
@@ -269,8 +267,7 @@ factors $\ell_i!$.
 Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
 Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
 Theorem 18. -/
-theorem two_pow_mul_add_half_pow (q m : ℕ)
-    (hq : 1 ≤ q) (x : ℝ) :
+theorem two_pow_mul_add_half_pow (q m : ℕ) (x : ℝ) :
     (2 : ℝ) ^ q * (x + (q : ℝ) / 2) ^ m =
       ∑ n ∈ Finset.range (m + 1),
         ∑ jℓ ∈ (Finset.univ :
@@ -286,7 +283,6 @@ theorem two_pow_mul_add_half_pow (q m : ℕ)
             (∏ i, (eulerSecNumber (jℓ.2 i).val : ℝ)) *
             (∏ i, (lucasNumber (jℓ.1 i).val : ℝ)) *
             x ^ (m - n) := by
-  have _ := hq
   calc
     _ = (m.factorial : ℝ) * coeff m ((lucasSeries ^ q * scaledEulerSeries ^ q) *
         expSeries x) := by
@@ -371,8 +367,7 @@ multinomial coefficient and no correction terms, the identity fails already at $
 Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
 Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
 Theorem 20. -/
-theorem two_sqrt5_pow_mul_add (q m : ℕ) (hq : 1 ≤ q)
-    (x : ℝ) :
+theorem two_sqrt5_pow_mul_add (q m : ℕ) (x : ℝ) :
     (2 * Real.sqrt 5) ^ q * (x + q * fibBeta) ^ m =
       ∑ n ∈ Finset.range (m + 1), (Nat.choose m n : ℝ) *
         x ^ (m - n) *
@@ -382,7 +377,6 @@ theorem two_sqrt5_pow_mul_add (q m : ℕ) (hq : 1 ≤ q)
           ((n.factorial : ℝ) /
               ∏ i, ((j i).val.factorial : ℝ)) *
             ∏ i, genLucasCoeff (j i).val := by
-  have _ := hq
   calc
     _ = (m.factorial : ℝ) * coeff m ((genocchiLucasSeries ^ q * 1 ^ q) *
         expSeries x) := by

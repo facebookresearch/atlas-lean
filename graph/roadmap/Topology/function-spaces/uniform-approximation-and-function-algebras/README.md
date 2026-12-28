@@ -9,6 +9,7 @@ Algebras of real- or complex-valued functions, their uniform closures, and the h
 - [Two-point interpolation in a function algebra](two-point-interpolation.md)
 - [Self-adjoint function algebras](self-adjoint-function-algebra.md)
 - [Separation and nonvanishing of polynomials](polynomial-point-separation.md)
+- [The common zero of a separating function algebra](the-common-zero-of-a-separating-function-algebra.md)
 
 ## Related topics
 

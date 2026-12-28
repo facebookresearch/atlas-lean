@@ -35,7 +35,8 @@ open MathlibExt.Combinatorics.LorentzianPolynomialsWanted.LorentzianPolynomials
 
 variable {n : ℕ}
 
-private abbrev NN (p : MvPolynomial (Fin n) ℝ) := ∀ m, 0 ≤ p.coeff m
+/-- All coefficients of the real polynomial `p` are nonnegative. -/
+abbrev NN (p : MvPolynomial (Fin n) ℝ) := ∀ m, 0 ≤ p.coeff m
 
 private abbrev Stable (p : MvPolynomial (Fin n) ℝ) :=
   MathlibExt.Combinatorics.LorentzianPolynomialsWanted.LorentzianPolynomials.IsStable p
@@ -52,13 +53,17 @@ private lemma stable_cx {p : MvPolynomial (Fin n) ℝ} (hs : Stable p) (hp : p �
   have h := hs.resolve_left hp (fun i => ⟨z i, hz i⟩)
   simpa [cx, eval_map, aeval_def, Function.comp_def] using h
 
-private lemma partial_nn {p : MvPolynomial (Fin n) ℝ} (h : NN p) (i : Fin n) :
+/-- Each partial derivative of a real polynomial with nonnegative coefficients has
+nonnegative coefficients. -/
+lemma partial_nn {p : MvPolynomial (Fin n) ℝ} (h : NN p) (i : Fin n) :
     NN (pderiv i p) := by
   intro m
   rw [coeff_pderiv]
   exact mul_nonneg (h _) (by positivity)
 
-private lemma partial_mem (p : MvPolynomial (Fin n) ℝ) (i : Fin n) (m : Fin n →₀ ℕ) :
+/-- An exponent `m` occurs in the `i`-th partial derivative of a real polynomial `p` exactly
+when `m + eᵢ` occurs in `p`, where `eᵢ` is the `i`-th unit vector. -/
+lemma partial_mem (p : MvPolynomial (Fin n) ℝ) (i : Fin n) (m : Fin n →₀ ℕ) :
     m ∈ (pderiv i p).support ↔ m + single i 1 ∈ p.support := by
   simp only [MvPolynomial.mem_support_iff, coeff_pderiv]
   have h : (m i : ℝ) + 1 ≠ 0 := by positivity
@@ -83,7 +88,9 @@ private lemma eval_pos {p : MvPolynomial (Fin n) ℝ} (h : NN p) {x : Fin n → 
     exact ⟨m, hm, mul_pos ((h m).lt_of_ne' (MvPolynomial.mem_support_iff.mp hm))
       (Finset.prod_pos fun j hj => pow_pos (ht j hj) _)⟩
 
-private lemma eval_pos_strict {p : MvPolynomial (Fin n) ℝ} (h : NN p) (hp : p ≠ 0)
+/-- A nonzero real polynomial with nonnegative coefficients takes a positive value at every
+point with strictly positive coordinates. -/
+lemma eval_pos_strict {p : MvPolynomial (Fin n) ℝ} (h : NN p) (hp : p ≠ 0)
     {x : Fin n → ℝ} (hx : ∀ j, 0 < x j) : 0 < eval x p := by
   obtain ⟨m, hm⟩ := support_nonempty.mpr hp
   exact (eval_pos h fun j => (hx j).le).2 ⟨m, hm, fun j _ => hx j⟩

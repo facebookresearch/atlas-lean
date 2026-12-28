@@ -377,65 +377,6 @@ def prepared_files(config: dict) -> list[str]:
     return sorted(set(files))
 
 
-def _strip_lean_comments_and_strings(source: str) -> str:
-    """Source with comments and string/char literals blanked (newlines kept).
-
-    A `-- theorem N1` line, a `/- theorem N1 -/` block, or a string
-    containing that text is not a declaration. Block comments nest in
-    Lean. A `'` is a char literal only when it matches `'x'` / `'\\n'`
-    etc.; a trailing prime in `smul_tmul'` is part of the identifier
-    and is left alone."""
-    out: list[str] = []
-    i, n = 0, len(source)
-    while i < n:
-        ch, nxt = source[i], source[i + 1] if i + 1 < n else ""
-        if ch == '"':
-            out.append(" ")
-            i += 1
-            while i < n and source[i] != '"':
-                if source[i] == "\\" and i + 1 < n:
-                    out.append("\n" if source[i] == "\n" else " ")
-                    i += 1
-                    out.append("\n" if source[i] == "\n" else " ")
-                    i += 1
-                    continue
-                out.append("\n" if source[i] == "\n" else " ")
-                i += 1
-            if i < n:
-                out.append(" ")
-                i += 1
-            continue
-        if ch == "'" and re.match(r"'(?:\\.|[^'\\])'", source[i:]):
-            out.append("   " if source[i + 1] != "\\" else "    ")
-            i += 3 if source[i + 1] != "\\" else 4
-            continue
-        if ch == "-" and nxt == "-":
-            while i < n and source[i] != "\n":
-                out.append(" ")
-                i += 1
-            continue
-        if ch == "/" and nxt == "-":
-            depth = 1
-            out.append("  ")
-            i += 2
-            while i < n and depth > 0:
-                if source[i] == "/" and i + 1 < n and source[i + 1] == "-":
-                    depth += 1
-                    out.append("  ")
-                    i += 2
-                elif source[i] == "-" and i + 1 < n and source[i + 1] == "/":
-                    depth -= 1
-                    out.append("  ")
-                    i += 2
-                else:
-                    out.append("\n" if source[i] == "\n" else " ")
-                    i += 1
-            continue
-        out.append(ch)
-        i += 1
-    return "".join(out)
-
-
 def _is_existing_bump_pr(pr: dict, repo: str, branch: str) -> bool:
     """True if `pr` is this repo's bump PR on `branch` targeting main. A fork
     can use the predictable branch name `bump-pinned/<target>`, so the head

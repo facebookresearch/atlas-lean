@@ -108,7 +108,7 @@ example : ∑ _t ∈ Finset.Icc 1 1,
         (fun _ ↦ 1 / 2 : Fin 1 → ℝ) ⬝ᵥ e₁) ≤
     √(8 * (1 : ℕ) * 1 * Real.log ((LinUCB.gram 1 (fun _ ↦ e₁) 1).det /
       (LinUCB.gram 1 (fun _ ↦ e₁) 0).det)) := by
-  refine (isLinUCB_one.regret_le le_rfl le_rfl one_pos zero_le_one ?_ ?_ le_rfl ?_ ?_).1
+  refine (isLinUCB_one.regret_le (L := 1) le_rfl le_rfl one_pos ?_ ?_ le_rfl ?_ ?_).1
   · intro _ _ b hb b' hb'
     rcases hb with rfl | rfl <;> rcases hb' with rfl | rfl <;> norm_num [e₁, dotProduct]
   · intro _ _ b hb

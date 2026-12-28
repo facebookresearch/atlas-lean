@@ -4,5 +4,5 @@ It is not the case that there is a real $C$ such that for all sufficiently large
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #927, https://www.erdosproblems.com/927.
-- J. H. Spencer, On cliques in graphs, Israel J. Math. (1971), 419–421.
+- T. F. Bloom, Erdős Problems, Problem #927, https://www.erdosproblems.com/927 (not read; unverified).
+- J. H. Spencer, On cliques in graphs, Israel J. Math. (1971), 419–421 (not read; unverified).

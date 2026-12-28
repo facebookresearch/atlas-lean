@@ -2,6 +2,7 @@
 
 - [Comparison-based search needs $\Omega(\log_B N)$ I/Os](external-search-lower-bound.md)
 - [Packed memory arrays](packed-memory-array.md)
+- [Packed array sizes, windows and insertion](packed-array-operations/README.md)
 - [Is Complete](is-complete.md)
 - [Node Paths](node-paths.md)
 - [Top Tree](top-tree.md)

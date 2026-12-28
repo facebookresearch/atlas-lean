@@ -151,8 +151,6 @@ theorem fk_q2_subcritical_decay_of_cov {E : Type*} [Fintype E]
     (cRf : ℕ → ℝ → ℝ)
     (α δ β M : ℝ) (N : ℕ)
     (hδ : 0 < δ) (hα : 0 < α) (hα1 : α ≤ 1) (hMnn : 0 ≤ M) (hN : 1 ≤ N)
-    (_hJ : ∀ e, 0 < J e)
-    (_hxpos : ∀ x ∈ Icc (β - 2 * δ) β, 0 < x)
     (hd : ∀ n : ℕ, ∀ x ∈ Icc (β - 2 * δ) β, HasDerivAt (θ n) (θ' n x) x)
     (hθnn : ∀ n : ℕ, ∀ x ∈ Icc (β - 2 * δ) β, 0 ≤ θ n x)
     (hθM : ∀ n : ℕ, ∀ x ∈ Icc (β - 2 * δ) β, θ n x ≤ M)
@@ -196,8 +194,6 @@ theorem fk_q2_sharp_differential_of_cov {E : Type*} [Fintype E]
     (cRf : ℕ → ℝ → ℝ)
     (α δ β M : ℝ) (N : ℕ)
     (hδ : 0 < δ) (hα : 0 < α) (hα1 : α ≤ 1) (hMnn : 0 ≤ M) (hN : 1 ≤ N)
-    (hJ : ∀ e, 0 < J e)
-    (hxpos : ∀ x ∈ Icc (β - 2 * δ) β, 0 < x)
     (hd : ∀ n : ℕ, ∀ x ∈ Icc (β - 2 * δ) β, HasDerivAt (θ n) (θ' n x) x)
     (hθnn : ∀ n : ℕ, ∀ x ∈ Icc (β - 2 * δ) β, 0 ≤ θ n x)
     (hθM : ∀ n : ℕ, ∀ x ∈ Icc (β - 2 * δ) β, θ n x ≤ M)
@@ -225,7 +221,7 @@ theorem fk_q2_sharp_differential_of_cov {E : Type*} [Fintype E]
     (∃ Q : ℝ, 0 < Q ∧ ∀ n : ℕ, 1 ≤ n →
         θ n (β - 2 * δ) ≤ M * Real.exp (-(((n : ℝ) / Q) * δ)))
       ∧ (β₂ - β₂' ≤ fβ₂ - fβ₂') :=
-  ⟨fk_q2_subcritical_decay_of_cov θ θ' J Cov Sgn cRf α δ β M N hδ hα hα1 hMnn hN hJ hxpos
+  ⟨fk_q2_subcritical_decay_of_cov θ θ' J Cov Sgn cRf α δ β M N hδ hα hα1 hMnn hN
       hd hθnn hθM hθlt1 hθmono hSpos hSgnpos hCovnn hderiv hcov hcRf hident hSpoly,
    meanField_lower T mseq β₂' β₂ fβ₂ fβ₂' m hββ hm1 hTβ hTβ' hmlim hbound⟩
 

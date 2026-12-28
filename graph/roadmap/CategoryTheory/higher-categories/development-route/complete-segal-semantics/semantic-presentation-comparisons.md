@@ -10,7 +10,10 @@ Use the named Quillen and cosmological comparisons between the coherent-nerve, J
 - [Functorial bicategory extraction and replacement invariance](functorial-bicategories.md)
 - [Fully dualizable Kan cores and structured preservation](fully-dualizable-core.md)
 - [Dwyer–Kan recognition for higher Segal models](higher-dwyer-kan-recognition.md)
-- [All-arity symmetric monoidal higher functor semantics](symmetric-monoidal-semantics.md)
+- [Completion preserves special Γ diagrams](gamma-completion.md)
+- [Truncation and extension of symmetric monoidal Segal spaces](gamma-truncation-extension.md)
+- [Strong symmetric monoidal functors of complete Segal models](gamma-strong-functors.md)
+- [Higher symmetric monoidal transformations with fixed boundaries](gamma-higher-transformations.md)
 - [Coherent nerves and semantic comparisons](enriched-nerve-semantic-bridges.md)
 - [Quillen presentation comparisons and coherence](../../../../Topology/homotopical-algebra/model-category-development/presentation-comparisons.md)
 
