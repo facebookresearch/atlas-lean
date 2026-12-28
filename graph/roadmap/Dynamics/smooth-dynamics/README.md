@@ -24,6 +24,7 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 - [Standard sine map](standard-sine-map/README.md)
 
 - [Ergodicity of the specular billiard flow in an irrational triangle](ergodicity-of-irrational-triangle-billiards.md)
+- [Billiard flow in a triangle](billiard-flow-in-a-triangle/README.md)
 
 - [Bifurcations and chaotic attractors](bifurcations-and-chaotic-attractors/README.md)
 
