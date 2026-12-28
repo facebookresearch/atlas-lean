@@ -29,8 +29,8 @@ is `Nat.count Nat.Prime p + 1`. Iteratively defined height functions (Matula's
 `H(pᵢ) = H(i) + 1`) are stated for every completely additive `H` satisfying the defining
 equations, which determine `H` uniquely by strong induction.
 
-Proved targets (`nthPrimeOne_rosser_schoenfeld`) are re-exported via the module header
-above.
+Proved targets (`nthPrimeOne_rosser_schoenfeld`, `meinardus_asymptotic`) are re-exported via
+the module header above.
 -/
 module
 
@@ -49,35 +49,13 @@ public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaIsGreatestLe
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqAverageOrder
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqPlanePartitionProfileGrowth
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightNthPrimeOneRosserSchoenfeld
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMeinardusAsymptotic
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Filter
-
-/-- **Meinardus' theorem.** Let $b_0, b_1, b_2, \dots$ be nonnegative reals with $b_k \ne 0$ for
-some $k \ge 1$, and let $a_n$ be the coefficients of the weighted partition product
-$\prod_{k \ge 1} (1 - q^k)^{-b_k}$. Suppose that the weights satisfy Meinardus' hypotheses
-(M1)–(M3) with exponent $\alpha > 0$, residue $A > 0$ and continuation $G$, and put
-$\kappa = (\operatorname{Re} G(0) - 1 - \alpha/2)/(\alpha + 1)$ and
-$C_2 = (1 + 1/\alpha)\,(A\,\Gamma(\alpha + 1)\,\zeta(\alpha + 1))^{1/(\alpha + 1)}$. Then there is
-$C_1 > 0$ with $a_n \sim C_1 n^{\kappa} \exp(C_2 n^{\alpha/(\alpha + 1)})$ as $n \to \infty$, and
-$\log a_n \sim C_2 n^{\alpha/(\alpha + 1)}$ as $n \to \infty$.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Theorem 3 (`integers-2026-A116-thm-3`),
-quoting Meinardus. -/
-public theorem_wanted meinardus_asymptotic {b : ℕ → ℝ} (hb : ∀ k, 0 ≤ b k)
-    (hb0 : ∃ k, 1 ≤ k ∧ b k ≠ 0) {α A : ℝ} (hα : 0 < α) (hA : 0 < A) {G : ℂ → ℂ}
-    (hM : MeinardusHypotheses b α A G) :
-    let κ := ((G 0).re - 1 - α / 2) / (α + 1)
-    let C₂ := (1 + 1 / α) *
-      (A * Real.Gamma (α + 1) * (riemannZeta (α + 1)).re) ^ (1 / (α + 1))
-    (∃ C₁ : ℝ, 0 < C₁ ∧ Asymptotics.IsEquivalent atTop (fun n : ℕ => weightedPartitionCoeff b n)
-      (fun n : ℕ => C₁ * (n : ℝ) ^ κ * Real.exp (C₂ * (n : ℝ) ^ (α / (α + 1))))) ∧
-      Asymptotics.IsEquivalent atTop (fun n : ℕ => Real.log (weightedPartitionCoeff b n))
-        (fun n : ℕ => C₂ * (n : ℝ) ^ (α / (α + 1)))
 
 /-- **Meinardus asymptotics for the levels of a height function.** Let $H$ be a height function,
 for $k \ge 0$ let $\pi_k$ be the number of primes $p$ with $H(p) = k$, and for $n \ge 0$ let $N_n$
