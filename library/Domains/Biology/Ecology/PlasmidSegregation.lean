@@ -416,15 +416,6 @@ private theorem plasmidBlock_above_diag (p : Fin P.maxCopies → ℝ) {i j : Fin
   have hne : (j : ℕ) + 1 ≠ i := by omega
   simp only [plasmidBlock, Matrix.of_apply, hij, hne, h.le, ↓reduceIte, zero_add]
 
--- The entries of the plasmid-bearing block that are neither on, just below nor above the
--- diagonal vanish.
-private theorem plasmidBlock_far_below (p : Fin P.maxCopies → ℝ) {i j : Fin P.maxCopies}
-    (h : (j : ℕ) + 1 < i) : P.plasmidBlock p i j = 0 := by
-  have hij : i ≠ j := fun h' => by subst h'; omega
-  have hne : (j : ℕ) + 1 ≠ i := by omega
-  have hle : ¬ ((i : ℕ) ≤ j) := by omega
-  simp only [plasmidBlock, Matrix.of_apply, hij, hne, hle, ↓reduceIte, add_zero]
-
 -- The kernel sends a mother cell with `z₀ ≥ 2` plasmids into class `1` when `0 < q < 1`.
 private theorem segregationKernel_one_pos {q : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ) 1) {z₀ : ℕ}
     (hz₀ : 1 ≤ z₀) : 0 < segregationKernel q 1 z₀ := by

@@ -106,13 +106,6 @@ private theorem subset_usedAfter_succ (A : OnlineMatcher n) (π : Equiv.Perm (Fi
   · rw [h]
   · rw [h]; exact List.subset_cons_self _ _
 
-private theorem usedAfter_mono (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) {k l : ℕ}
-    (h : k ≤ l) :
-    usedAfter A π k ⊆ usedAfter A π l := by
-  induction h with
-  | refl => exact List.Subset.refl _
-  | step _ ih => exact List.Subset.trans ih (subset_usedAfter_succ A π _)
-
 private theorem nodup_usedAfter (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
     ∀ k, (usedAfter A π k).Nodup
   | 0 => List.nodup_nil
