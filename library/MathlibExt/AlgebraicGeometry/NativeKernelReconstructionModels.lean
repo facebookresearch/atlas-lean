@@ -47,17 +47,11 @@ open MathlibExt.CategoryTheory.NativeDerivedBimoduleCalculus
 open MathlibExt.CategoryTheory.NativeRingedReconstructionMaps
 open scoped Manifold ContDiff
 
-variable [∀ Z : TopCat.{0}, HasSheafify (Opens.grothendieckTopology Z) (ModuleCat.{0} ℂ)]
-  (n : ℕ) (X : Type) [TopologicalSpace X] [T2Space X]
+variable (n : ℕ) (X : Type) [TopologicalSpace X]
   [ChartedSpace (TemperedDistributionSectionModels.ComplexCoordinates n) X]
   [IsManifold 𝓘(ℂ, TemperedDistributionSectionModels.ComplexCoordinates n) ∞ X]
-  [ProjectiveComplexSource]
-  [HasSheafify (Opens.grothendieckTopology X) RingCat.{0}]
-  [HasWeakSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{0}]
-  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{0}]
   [CompactSheafSource ℂ (TopCat.of X)] [IndSpaceSource (TopCat.of X)]
   [DifferentialBetaSource X (analyticCoefficients n X)]
-  [OppositeDifferentialBetaSource X (analyticCoefficients n X)]
   [CompactSheafSource ℂ (ProductSpace X)] [IndSpaceSource (ProductSpace X)]
   [CompactSheafSource ℂ (enhancedSpace (TopCat.of X)).ambient]
   [IndSpaceSource (enhancedSpace (TopCat.of X)).ambient]
@@ -70,7 +64,6 @@ variable [∀ Z : TopCat.{0}, HasSheafify (Opens.grothendieckTopology Z) (Module
 local instance reconstructionIndPreadditive (Z : TopCat.{0}) [CompactSheafSource ℂ Z] :
     Preadditive (IndSheaf ℂ Z) := Abelian.toPreadditive
 local instance reconstructionModulePreadditive (Z : TopCat.{0})
-    [HasSheafify (Opens.grothendieckTopology Z) (ModuleCat.{0} ℂ)]
     [CompactSheafSource ℂ Z] [IndSpaceSource Z] (R S : Mon (IndSheaf ℂ Z)) :
     Preadditive (Bimod R S) := Abelian.toPreadditive
 local instance reconstructionOrdinaryPreadditive :
