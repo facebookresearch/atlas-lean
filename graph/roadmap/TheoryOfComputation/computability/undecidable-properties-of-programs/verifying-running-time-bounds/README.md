@@ -4,7 +4,9 @@ Whether a given Turing machine runs within a time bound is undecidable for multi
 
 - [Turing machines running within a time bound](turing-machines-running-within-a-time-bound.md)
 - [Running time in a class with arbitrarily large constants cannot be verified](running-time-in-a-class-with-arbitrarily-large.md)
-- [Verifying a time bound for multi-tape machines is undecidable exactly when T(n) ≥ n+1](verifying-a-time-bound-for-multi-tape-machines.md)
+- [Verifying a multi-tape time bound below n+1 at some length is decidable](sublinear-threshold-time-bound-is-decidable.md)
+- [Reduction from empty-input non-halting to multi-tape time bounds at least n+1](multi-tape-linear-step-reduction.md)
+- [Verifying a time bound for multi-tape machines is undecidable exactly when T(n) ≥ n+1](multi-tape-time-bound-undecidability-threshold.md)
 - [Verifying a time bound T(n) ≥ n+1 of order Ω(n log n) for one-tape machines is undecidable](verifying-an-n-log-n-time-bound-for-one-tape.md)
 - [Bounded single-tape halting](halts-within-time.md)
 - [Mono](mono.md)
