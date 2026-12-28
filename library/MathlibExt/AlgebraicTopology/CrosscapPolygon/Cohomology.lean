@@ -135,7 +135,14 @@ lemma cocycle_on_pair (u : Cocycles g) (j : Fin g) :
     funext ⟨j, b⟩
     cases b <;> simp [d₁, face, front, back, diagonal, CharTwo.add_self_eq_zero]⟩
 
-private lemma outer_kernel [NeZero g] : (cochains g).abToCycles.range = (outer g).ker := by
+private lemma outer_kernel : (cochains g).abToCycles.range = (outer g).ker := by
+  rcases Nat.eq_zero_or_pos g with rfl | hg
+  · have : IsEmpty (Edge 0) := ⟨fun e => by cases e <;> exact Fin.elim0 ‹_›⟩
+    ext u
+    have hu : u = 0 := Subtype.ext (funext fun e => isEmptyElim e)
+    subst hu
+    exact iff_of_true (zero_mem _) (zero_mem _)
+  have : NeZero g := ⟨hg.ne'⟩
   ext u
   constructor
   · rintro ⟨v, rfl⟩
@@ -158,19 +165,21 @@ private lemma outer_kernel [NeZero g] : (cochains g).abToCycles.range = (outer g
       change u.val (.ray 0 false) - 0 = u.val (.ray j b)
       cases b <;> simp [hbase, (cocycle_on_pair g u j).1, hr]
 
-/-- **First cohomology of the crosscap polygon modulo two.** For the polygon of positive genus
+/-- **First cohomology of the crosscap polygon modulo two.** For the polygon of genus
 $g$ with attaching word $a_1^2\cdots a_g^2$, evaluating a one-cocycle on the $g$ oriented
-rim loops identifies its first cohomology with $(\mathbb Z/2)^g$.
+rim loops identifies its first cohomology with $(\mathbb Z/2)^g$. At $g=0$ both sides are
+trivial.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.2, Example 2.37, p. 141 and §3.2, Example 3.8, p. 208. -/
-def firstCoordinate [NeZero g] : HOne g ≃+ (Fin g → F) := by
+online edition, §2.2, Example 2.37, p. 141 and §3.2, Example 3.8, p. 208, for positive genus;
+that is the special case $g\geq1$. -/
+def firstCoordinate : HOne g ≃+ (Fin g → F) := by
   let B : AddSubgroup (Cocycles g) := (cochains g).abToCycles.range
   have he : B = (outer g).ker := outer_kernel g
   exact (QuotientAddGroup.quotientAddEquivOfEq he).trans
     (QuotientAddGroup.quotientKerEquivOfSurjective (outer g) fun v => ⟨normalized g v, rfl⟩)
 
-lemma firstCoordinate_class [NeZero g] (u : Cocycles g) :
+lemma firstCoordinate_class (u : Cocycles g) :
     firstCoordinate g (classOne g u) = fun j => u.val (.rim j) := by rfl
 
 variable {g} in
