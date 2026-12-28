@@ -16,8 +16,10 @@ edges, `x y` being nested inside `v w` if `v < x < y < w`.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+import MathlibExt.GraphTheory.PlanarQueueNumber.PlanarPartition
+
+/-! # A 766-queue layout for every finite planar graph -/
 
 @[expose] public section
 
@@ -60,6 +62,8 @@ queue-number, FOCS 2019 and J. ACM (2020); arXiv:1904.04791, abstract and main t
 graphs have bounded queue-number, proving the conjecture of Heath, Leighton and Rosenberg (1992),
 https://arxiv.org/abs/1904.04791.
 -/
-public theorem_wanted planarGraphsHaveBoundedQueueNumber_holds : planarGraphsHaveBoundedQueueNumber
+public theorem planarGraphsHaveBoundedQueueNumber_holds : planarGraphsHaveBoundedQueueNumber :=
+  ⟨766, fun _ _ _ h => PlanarQueueNumber.planar_layout_of_partition_theorem
+    PlanarQueueNumber.Geometry.Faces.enclosed_partition h⟩
 
 end MathlibExt.GraphTheory.PlanarGraphQueueNumberAMR54Problem0052Wanted

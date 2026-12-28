@@ -89,9 +89,10 @@ variable {G : SimpleGraph V} (D : G.TreeDecomposition)
 def HasWidthAtMost (k : ℕ) : Prop :=
   ∀ t, (D.bag t).encard ≤ k + 1
 
-/-- A node `t₀` of the subtree of bags containing `a` that is nearest to `i` lies on a path from
-`i` to every other node of that subtree. -/
-private theorem exists_isPath_mem_support (a : V) {i t t₀ : D.ι} (ha : a ∈ D.bag t)
+/-- **Entering an occurrence subtree.** Fix a tree node and a graph vertex. Among the bags
+containing that vertex, a bag nearest the fixed node lies on the path from the fixed node to
+every bag containing the vertex. -/
+theorem exists_isPath_mem_support (a : V) {i t t₀ : D.ι} (ha : a ∈ D.bag t)
     (ha₀ : a ∈ D.bag t₀) (hmin : ∀ s, a ∈ D.bag s → D.T.dist i t₀ ≤ D.T.dist i s) :
     ∃ W : D.T.Walk i t, W.IsPath ∧ t₀ ∈ W.support := by
   classical
