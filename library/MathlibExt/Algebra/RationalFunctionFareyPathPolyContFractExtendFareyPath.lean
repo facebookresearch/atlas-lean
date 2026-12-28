@@ -11,6 +11,7 @@ module
 public import MathlibExt.Algebra.ContinuedFractions.RationalFunctionFareyPath
 import Mathlib.Algebra.Polynomial.Degree.Domain
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.Algebra.RationalFunctionFareyPathPolyContFractConvergentsFareyPath
 
 /-!
 # Extending a Farey path extends the continued fraction
@@ -27,157 +28,6 @@ Rational Functions*, INTEGERS 26 (2026), Article A3, Theorem 5.
 namespace MetaMathlibExt
 
 open Polynomial
-
-private theorem base_zero {F : Type*} [Field F] (a : ℕ → F[X]) (n : ℕ) (A B : ℕ → F[X])
-    (hA : ∀ i ≤ n, (polyContFract a n).nums i = algebraMap F[X] (RatFunc F) (A i))
-    (hB : ∀ i ≤ n, (polyContFract a n).dens i = algebraMap F[X] (RatFunc F) (B i)) :
-    A 0 = a 0 ∧ B 0 = 1 := by
-  have hinj := RatFunc.algebraMap_injective F
-  have hA0 := hA 0 (Nat.zero_le n)
-  have hB0 := hB 0 (Nat.zero_le n)
-  rw [polyContFract_nums_zero] at hA0
-  rw [polyContFract_dens_zero] at hB0
-  constructor
-  · exact hinj hA0.symm
-  · have h : algebraMap F[X] (RatFunc F) (B 0) = algebraMap F[X] (RatFunc F) 1 := by
-      simpa using hB0.symm
-    exact hinj h
-
-private theorem base_one {F : Type*} [Field F] (a : ℕ → F[X]) {n : ℕ} (hn : 1 ≤ n) (A B : ℕ → F[X])
-    (hA : ∀ i ≤ n, (polyContFract a n).nums i = algebraMap F[X] (RatFunc F) (A i))
-    (hB : ∀ i ≤ n, (polyContFract a n).dens i = algebraMap F[X] (RatFunc F) (B i)) :
-    A 1 = a 1 * a 0 + 1 ∧ B 1 = a 1 := by
-  have hinj := RatFunc.algebraMap_injective F
-  have hA1 := hA 1 hn
-  have hB1 := hB 1 hn
-  rw [polyContFract_nums_one a (by omega : 0 < n)] at hA1
-  rw [polyContFract_dens_one a (by omega : 0 < n)] at hB1
-  exact ⟨hinj hA1.symm, hinj hB1.symm⟩
-
-private theorem poly_rec {F : Type*} [Field F] (a : ℕ → F[X]) (n : ℕ) (A B : ℕ → F[X])
-    (hA : ∀ i ≤ n, (polyContFract a n).nums i = algebraMap F[X] (RatFunc F) (A i))
-    (hB : ∀ i ≤ n, (polyContFract a n).dens i = algebraMap F[X] (RatFunc F) (B i))
-    (i : ℕ) (hi : i + 2 ≤ n) :
-    A (i + 2) = a (i + 2) * A (i + 1) + A i ∧
-      B (i + 2) = a (i + 2) * B (i + 1) + B i := by
-  have hinj := RatFunc.algebraMap_injective F
-  have hs : (polyContFract a n).s.get? (i + 1) =
-      some ⟨1, algebraMap F[X] (RatFunc F) (a (i + 2))⟩ := by
-    simp [polyContFract_s_get?, show i + 1 < n by omega]
-  have hAi := hA i (by omega)
-  have hAi1 := hA (i + 1) (by omega)
-  have hAi2 := hA (i + 2) hi
-  have hBi := hB i (by omega)
-  have hBi1 := hB (i + 1) (by omega)
-  have hBi2 := hB (i + 2) hi
-  have hnums := GenContFract.nums_recurrence (n := i) hs hAi hAi1
-  have hdens := GenContFract.dens_recurrence (n := i) hs hBi hBi1
-  rw [hAi2] at hnums
-  rw [hBi2] at hdens
-  constructor
-  · have h : algebraMap F[X] (RatFunc F) (A (i + 2)) =
-        algebraMap F[X] (RatFunc F) (a (i + 2) * A (i + 1) + A i) := by
-      simpa only [map_add, map_mul, one_mul] using hnums
-    exact hinj h
-  · have h : algebraMap F[X] (RatFunc F) (B (i + 2)) =
-        algebraMap F[X] (RatFunc F) (a (i + 2) * B (i + 1) + B i) := by
-      simpa only [map_add, map_mul, one_mul] using hdens
-    exact hinj h
-
--- Denominators are nonzero with nondecreasing degrees (strictly increasing after `B 1`).
-private theorem B_ne_deg {F : Type*} [Field F] (a : ℕ → F[X]) {n : ℕ}
-    (ha1 : a 1 ≠ 0) (ha : ∀ i, 2 ≤ i → i ≤ n → 0 < (a i).natDegree)
-    (A B : ℕ → F[X])
-    (hA : ∀ i ≤ n, (polyContFract a n).nums i = algebraMap F[X] (RatFunc F) (A i))
-    (hB : ∀ i ≤ n, (polyContFract a n).dens i = algebraMap F[X] (RatFunc F) (B i))
-    (i : ℕ) (hi : i ≤ n) : B i ≠ 0 ∧ (1 ≤ i → (B (i - 1)).degree ≤ (B i).degree) := by
-  induction i using Nat.twoStepInduction with
-  | zero =>
-    obtain ⟨-, hB0⟩ := base_zero a n A B hA hB
-    refine ⟨by rw [hB0]; exact one_ne_zero, fun h => absurd h (by omega)⟩
-  | one =>
-    have hn : 1 ≤ n := hi
-    obtain ⟨-, hB0⟩ := base_zero a n A B hA hB
-    obtain ⟨-, hB1⟩ := base_one a hn A B hA hB
-    have hne : B 1 ≠ 0 := by
-      rw [hB1]
-      exact ha1
-    refine ⟨hne, fun _ => ?_⟩
-    rw [hB0, hB1, degree_one]
-    exact zero_le_degree_iff.mpr ha1
-  | more i ih0 ih1 =>
-    have hi2 : i + 2 ≤ n := hi
-    obtain ⟨hBi_ne, -⟩ := ih0 (by omega)
-    obtain ⟨hBi1_ne, hdeg1⟩ := ih1 (by omega)
-    have hlt : (B i).degree ≤ (B (i + 1)).degree := hdeg1 (by omega)
-    obtain ⟨-, hrec⟩ := poly_rec a n A B hA hB i hi2
-    have ha2 : 0 < (a (i + 2)).natDegree := ha (i + 2) (by omega) hi2
-    have hapos : (0 : WithBot ℕ) < (a (i + 2)).degree :=
-      natDegree_pos_iff_degree_pos.mp ha2
-    have hBne_bot : (B (i + 1)).degree ≠ ⊥ := degree_eq_bot.not.mpr hBi1_ne
-    have hmul : (B (i + 1)).degree < ((a (i + 2)) * B (i + 1)).degree := by
-      rw [degree_mul]
-      have h := WithBot.add_lt_add_right hBne_bot hapos
-      simpa [zero_add] using h
-    have hsum : ((B i).degree < ((a (i + 2)) * B (i + 1)).degree) :=
-      hlt.trans_lt hmul
-    have hdeg_eq : (a (i + 2) * B (i + 1) + B i).degree =
-        ((a (i + 2)) * B (i + 1)).degree :=
-      degree_add_eq_left_of_degree_lt hsum
-    have hB2_ne : B (i + 2) ≠ 0 := by
-      rw [hrec]
-      intro hcon
-      rw [hcon, degree_zero] at hdeg_eq
-      rw [← hdeg_eq] at hmul
-      exact not_lt_bot hmul
-    refine ⟨hB2_ne, fun _ => ?_⟩
-    have hsub : i + 2 - 1 = i + 1 := by omega
-    rw [hsub, hrec, hdeg_eq]
-    exact hmul.le
-
--- Consecutive convergents have unit determinant.
-private theorem det_unit {F : Type*} [Field F] (a : ℕ → F[X]) {n : ℕ}
-    (A B : ℕ → F[X])
-    (hA : ∀ i ≤ n, (polyContFract a n).nums i = algebraMap F[X] (RatFunc F) (A i))
-    (hB : ∀ i ≤ n, (polyContFract a n).dens i = algebraMap F[X] (RatFunc F) (B i))
-    (i : ℕ) (hi1 : 1 ≤ i) (hin : i ≤ n) :
-    IsUnit (A i * B (i - 1) - A (i - 1) * B i) := by
-  have base : ∀ h : 1 ≤ n, IsUnit (A 1 * B (1 - 1) - A (1 - 1) * B 1) := by
-    intro h
-    obtain ⟨hA0, hB0⟩ := base_zero a n A B hA hB
-    obtain ⟨hA1, hB1⟩ := base_one a h A B hA hB
-    have hdet : A 1 * B (1 - 1) - A (1 - 1) * B 1 = 1 := by
-      simp only [Nat.sub_self] at *
-      rw [hA1, hB1, hA0, hB0]
-      ring
-    rw [hdet]
-    exact isUnit_one
-  have step : ∀ m : ℕ, ∀ hmn : 1 ≤ m,
-      (m ≤ n → IsUnit (A m * B (m - 1) - A (m - 1) * B m)) →
-      (m + 1 ≤ n → IsUnit (A (m + 1) * B (m + 1 - 1) - A (m + 1 - 1) * B (m + 1))) := by
-    intro m hmn ih hmn1
-    have hm_le : m ≤ n := by omega
-    have ihu := ih hm_le
-    have hsub : m + 1 - 1 = m := by omega
-    rw [hsub]
-    -- recurrence with (m-1)+2 = m+1
-    have hm2 : m - 1 + 2 = m + 1 := by omega
-    have hrec := poly_rec a n A B hA hB (m - 1) (by omega)
-    rw [hm2] at hrec
-    obtain ⟨hArec, hBrec⟩ := hrec
-    have hsub2 : m - 1 + 1 = m := by omega
-    rw [hsub2] at hArec hBrec
-    -- D(m+1) = -D(m)
-    have hdet : A (m + 1) * B m - A m * B (m + 1) =
-        -(A m * B (m - 1) - A (m - 1) * B m) := by
-      rw [hArec, hBrec]
-      ring
-    rw [hdet]
-    exact ihu.neg
-  have h := Nat.le_induction
-    (motive := fun j _ => j ≤ n → IsUnit (A j * B (j - 1) - A (j - 1) * B j))
-    (fun hle => base hle) (fun m hmn ih hle => step m hmn ih hle) i hi1 hin
-  exact h
 
 -- A unit linear combination gives coprimality.
 private theorem coprime_of_adj {F : Type*} [CommRing F] (u v P Q : F[X])
@@ -275,10 +125,16 @@ public theorem polyContFract_extend_farey_path {F : Type*} [Field F] (a : ℕ �
       (polyContFract (Function.update a (n + 1) b) (n + 1)).convs (n + 1) =
         algebraMap F[X] (RatFunc F) u / algebraMap F[X] (RatFunc F) v := by
   have hinj := RatFunc.algebraMap_injective F
-  obtain ⟨hBn_ne, hmono_fn⟩ := B_ne_deg a ha1 ha A B hA hB n le_rfl
-  have hmono : (B (n - 1)).degree ≤ (B n).degree := hmono_fn hn
-  have hdet_n : IsUnit (A n * B (n - 1) - A (n - 1) * B n) :=
-    det_unit a A B hA hB n hn le_rfl
+  obtain ⟨hdet_n, hmono⟩ : IsUnit (A n * B (n - 1) - A (n - 1) * B n) ∧
+      (B (n - 1)).degree ≤ (B n).degree := by
+    have hAB (i : ℕ) (hi : i ≤ n) : A i = convNum a i ∧ B i = convDen a i := by
+      obtain ⟨hN, hD, -⟩ := conv_farey_aux a n (fun _ => ha1) ha i hi
+      exact ⟨hinj ((hA i hi).symm.trans hN), hinj ((hB i hi).symm.trans hD)⟩
+    obtain ⟨hAn, hBn⟩ := hAB n le_rfl
+    obtain ⟨hAprev, hBprev⟩ := hAB (n - 1) (Nat.sub_le _ _)
+    rw [hAn, hBn, hAprev, hBprev]
+    obtain ⟨-, -, -, -, hdet, hgrowth⟩ := conv_farey_aux a n (fun _ => ha1) ha n le_rfl
+    exact ⟨hdet hn, hgrowth hn⟩
   have hv_ne : v ≠ 0 := ne_zero_of_degree_gt (lt_of_le_of_lt bot_le hdeg)
   obtain ⟨w, hw⟩ := hadj.exists_left_inv
   -- b*d = e where d = u*B n - v*A n, e = v*A(n-1) - u*B(n-1)
