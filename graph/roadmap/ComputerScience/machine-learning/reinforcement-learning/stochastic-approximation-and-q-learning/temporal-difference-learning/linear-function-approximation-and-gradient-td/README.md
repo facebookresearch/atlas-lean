@@ -30,4 +30,7 @@ the same conditional law for the next state.
 
 - [Baird's counterexample: divergence of off-policy TD with linear features](baird-counterexample-off-policy-divergence.md)
 - [Convergence of gradient temporal-difference methods (GTD2 and TDC)](convergence-of-gradient-temporal-difference-methods.md)
-- [Finite-time error bounds for TD learning with linear function approximation](finite-time-analysis-of-linear-td.md)
+- [The mean direction of linear TD(0) is a pseudo-gradient](td-mean-direction-is-a-pseudo-gradient.md)
+- [Finite-time bounds for linear TD(0) with independent observations](finite-time-bounds-for-linear-td-with-independent-observations.md)
+- [Bias of projected linear TD(0) along a Markov trajectory](bias-of-projected-td-along-a-markov-trajectory.md)
+- [Finite-time bounds for projected linear TD(0) on a Markov trajectory](finite-time-bounds-for-projected-td-on-a-markov-trajectory.md)
