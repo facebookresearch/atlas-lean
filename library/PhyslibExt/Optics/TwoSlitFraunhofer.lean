@@ -87,49 +87,30 @@ private lemma cos_sq_one_iff (x : ℝ) :
       nlinarith [sq_abs (Real.cos x)]
   simpa only [eq_comm] using h.trans Real.abs_cos_eq_one_iff
 
+private lemma phase_order_iff {lam : ℝ} (hlam : lam ≠ 0) (d s r : ℝ) :
+    Real.pi * d * s / lam = r * Real.pi ↔ d * s = r * lam := by
+  rw [div_eq_iff hlam, mul_assoc, mul_comm r, mul_assoc, mul_right_inj' Real.pi_ne_zero]
+
+private lemma half_fringe_phase (lam d s : ℝ) :
+    2 * Real.pi * d * s / lam / 2 = Real.pi * d * s / lam := by ring
+
 private lemma envelope_zero (lam a θ : ℝ) (hlam : 0 < lam) :
     Real.sinc (Real.pi * a * Real.sin θ / lam) = 0 ↔
       ∃ n : ℤ, n ≠ 0 ∧ a * Real.sin θ = (n : ℝ) * lam := by
-  rw [sinc_zero_iff]
-  constructor
-  · rintro ⟨n, hn, h⟩
-    refine ⟨n, hn, ?_⟩
-    have h' := (div_eq_iff hlam.ne').mp h
-    nlinarith [Real.pi_pos]
-  · rintro ⟨n, hn, h⟩
-    refine ⟨n, hn, ?_⟩
-    rw [div_eq_iff hlam.ne']
-    nlinarith [Real.pi_pos]
+  simp only [sinc_zero_iff, phase_order_iff hlam.ne']
 
 private lemma fringe_one (lam d θ : ℝ) (hlam : 0 < lam) :
     Real.cos (2 * Real.pi * d * Real.sin θ / lam / 2) ^ 2 = 1 ↔
       ∃ m : ℤ, d * Real.sin θ = (m : ℝ) * lam := by
-  rw [cos_sq_one_iff]
-  constructor
-  · rintro ⟨m, hm⟩
-    refine ⟨m, ?_⟩
-    have h' := (div_eq_iff (by norm_num : (2 : ℝ) ≠ 0)).mp hm
-    have h'' := (div_eq_iff hlam.ne').mp h'
-    nlinarith [Real.pi_pos]
-  · rintro ⟨m, hm⟩
-    refine ⟨m, ?_⟩
-    field_simp
-    nlinarith [Real.pi_pos]
+  simp only [half_fringe_phase, cos_sq_one_iff, phase_order_iff hlam.ne']
 
 private lemma fringe_zero (lam d θ : ℝ) (hlam : 0 < lam) :
     Real.cos (2 * Real.pi * d * Real.sin θ / lam / 2) = 0 ↔
       ∃ m : ℤ, d * Real.sin θ = ((m : ℝ) + 1 / 2) * lam := by
-  rw [Real.cos_eq_zero_iff]
-  constructor
-  · rintro ⟨m, hm⟩
-    refine ⟨m, ?_⟩
-    have h' := (div_eq_iff (by norm_num : (2 : ℝ) ≠ 0)).mp hm
-    have h'' := (div_eq_iff hlam.ne').mp h'
-    nlinarith [Real.pi_pos]
-  · rintro ⟨m, hm⟩
-    refine ⟨m, ?_⟩
-    field_simp
-    nlinarith [Real.pi_pos]
+  rw [half_fringe_phase, Real.cos_eq_zero_iff]
+  refine exists_congr fun m => ?_
+  rw [show (2 * (m : ℝ) + 1) * Real.pi / 2 = ((m : ℝ) + 1 / 2) * Real.pi by ring,
+    phase_order_iff hlam.ne']
 
 private lemma accessible (lam d : ℝ) (hlam : 0 < lam) (hd : 0 < d) (m : ℤ) :
     (∃ θ ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2),
@@ -213,6 +194,15 @@ private lemma fringe_derivative (c θ : ℝ) (hg : Real.cos (c * Real.sin θ) ^ 
     nlinarith [Real.sin_sq_add_cos_sq (c * Real.sin θ)]
   simpa [hs] using! ((Real.hasDerivAt_cos (c * Real.sin θ)).comp θ
     ((Real.hasDerivAt_sin θ).const_mul c)).pow 2
+
+private lemma intensity_derivative_at_fringe {F E : ℝ → ℝ} {lam d θ : ℝ}
+    (hFactor : ∀ t, F t = E t * Real.cos (2 * Real.pi * d * Real.sin t / lam / 2) ^ 2)
+    (hE : DifferentiableAt ℝ E θ)
+    (hg : Real.cos (2 * Real.pi * d * Real.sin θ / lam / 2) ^ 2 = 1) :
+    HasDerivAt F (deriv E θ) θ := by
+  simp only [← div_mul_eq_mul_div] at hFactor hg
+  rw [funext hFactor]
+  simpa [hg] using! hE.hasDerivAt.mul (fringe_derivative _ θ hg)
 
 private lemma sin_sub_mul_cos_pos (x : ℝ) (hx : 0 < x) (hπ : x < Real.pi) :
     0 < Real.sin x - x * Real.cos x := by
@@ -619,20 +609,9 @@ public theorem twoSlit_fraunhofer_pattern {lam a d : ℝ}
       exact hmzero (Int.cast_eq_zero.mp hm')
     have hβ : β θ ≠ 0 :=
       div_ne_zero (mul_ne_zero (mul_ne_zero Real.pi_ne_zero ha.ne') hs) hlam.ne'
-    have hE : DifferentiableAt ℝ E θ := envelope_differentiable lam a θ hβ
-    have hg : G = fun t : ℝ => Real.cos ((Real.pi * d / lam) * Real.sin t) ^ 2 := by
-      ext t
-      dsimp [G, δ]
-      congr 2
-      ring
-    have hG : HasDerivAt G 0 θ := by
-      rw [hg]
-      apply fringe_derivative
-      simpa only [hg] using (hFringe θ).mpr ⟨m, hm⟩
-    have hF : HasDerivAt F (deriv E θ) θ := by
-      have hf : F = fun t => E t * G t := funext hFactor
-      rw [hf]
-      simpa [(hFringe θ).mpr ⟨m, hm⟩] using! hE.hasDerivAt.mul hG
+    have hF : HasDerivAt F (deriv E θ) θ :=
+      intensity_derivative_at_fringe hFactor (envelope_differentiable lam a θ hβ)
+        ((hFringe θ).mpr ⟨m, hm⟩)
     have heq : E = fun t : ℝ => Real.sinc ((Real.pi * a / lam) * Real.sin t) ^ 2 := by
       ext t
       dsimp [E, β]
@@ -691,17 +670,8 @@ public theorem twoSlit_fraunhofer_pattern {lam a d : ℝ}
     exact (envelope_zero lam a θ hlam).or (fringe_zero lam d θ hlam)
   · intro θ m _ hm
     rw [hOrder θ m hm, pow_eq_zero_iff (by norm_num : (2 : ℕ) ≠ 0), sinc_zero_iff]
-    constructor
-    · rintro ⟨n, hn, h⟩
-      refine ⟨n, hn, ?_⟩
-      have h' := (div_eq_iff hdpos.ne').mp h
-      apply (div_eq_iff hdpos.ne').mpr
-      nlinarith [Real.pi_pos]
-    · rintro ⟨n, hn, h⟩
-      refine ⟨n, hn, ?_⟩
-      apply (div_eq_iff hdpos.ne').mpr
-      have h' := (div_eq_iff hdpos.ne').mp h
-      nlinarith [Real.pi_pos]
+    refine exists_congr fun n => and_congr Iff.rfl ?_
+    rw [phase_order_iff hdpos.ne', div_eq_iff hdpos.ne']
   · intro hla
     have hAccessible : ∀ m : ℤ, |(m : ℝ)| < d / a → |(m : ℝ)| * lam ≤ d := by
       intro m hm
@@ -739,20 +709,9 @@ public theorem twoSlit_fraunhofer_pattern {lam a d : ℝ}
       intro hs
       simp [hs] at hc
       linarith
-    have hE : DifferentiableAt ℝ E θ := envelope_differentiable lam a θ hβ
-    have hg : G = fun t : ℝ => Real.cos ((Real.pi * d / lam) * Real.sin t) ^ 2 := by
-      ext t
-      dsimp [G, δ]
-      congr 2
-      ring
-    have hG : HasDerivAt G 0 θ := by
-      rw [hg]
-      apply fringe_derivative
-      simpa only [hg] using (hFringe θ).mpr ⟨m, hm⟩
-    have hF : HasDerivAt F (deriv E θ) θ := by
-      have hf : F = fun t => E t * G t := funext hFactor
-      rw [hf]
-      simpa [(hFringe θ).mpr ⟨m, hm⟩] using! hE.hasDerivAt.mul hG
+    have hF : HasDerivAt F (deriv E θ) θ :=
+      intensity_derivative_at_fringe hFactor (envelope_differentiable lam a θ hβ)
+        ((hFringe θ).mpr ⟨m, hm⟩)
     rw [hF.deriv, he]
   · intro L hL
     refine ⟨screen_limit L hL, ?_, ?_⟩
@@ -762,28 +721,9 @@ public theorem twoSlit_fraunhofer_pattern {lam a d : ℝ}
       · push_cast
         ring
     · intro y
-      have h : Real.pi * d * (y / L) / lam =
-          2 * Real.pi * d * (y / L) / lam / 2 := by ring
-      rw [h]
-      have hfringe : Real.cos (2 * Real.pi * d * (y / L) / lam / 2) ^ 2 = 1 ↔
-          ∃ m : ℤ, d * (y / L) = (m : ℝ) * lam := by
-        rw [cos_sq_one_iff]
-        constructor <;> rintro ⟨m, hm⟩ <;> refine ⟨m, ?_⟩
-        · have h' := (div_eq_iff (by norm_num : (2 : ℝ) ≠ 0)).mp hm
-          have h'' := (div_eq_iff hlam.ne').mp h'
-          nlinarith [Real.pi_pos]
-        · field_simp
-          have hmy : d * y = (m : ℝ) * lam * L := by
-            exact (div_eq_iff hL.ne').mp (by simpa only [← mul_div_assoc] using hm)
-          nlinarith [congrArg (fun z : ℝ => Real.pi * z) hmy]
-      rw [hfringe]
-      constructor <;> rintro ⟨m, hm⟩ <;> refine ⟨m, ?_⟩
-      · apply (eq_div_iff hdpos.ne').mpr
-        have h' : d * y = (m : ℝ) * lam * L := by
-          have := (div_eq_iff hL.ne').mp (by simpa only [← mul_div_assoc] using hm)
-          exact this
-        nlinarith
-      · rw [hm]
-        field_simp
+      rw [cos_sq_one_iff]
+      refine exists_congr fun m => ?_
+      rw [phase_order_iff hlam.ne', ← mul_div_assoc, div_eq_iff hL.ne',
+        eq_div_iff hdpos.ne', mul_comm d]
 
 end PhyslibExt.Physics
