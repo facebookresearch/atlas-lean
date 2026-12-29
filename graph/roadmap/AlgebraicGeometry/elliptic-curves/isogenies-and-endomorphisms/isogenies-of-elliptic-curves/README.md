@@ -18,6 +18,7 @@ Isogenies between elliptic curves: degree and separability, kernels and quotient
 - [Multiplication by m is separable exactly when the characteristic does not divide m](separability-of-multiplication-by-m.md)
 - [Structure of the prime-power torsion of an elliptic curve](structure-of-prime-power-torsion.md)
 - [A separable isogeny is a composite of prime-degree isogenies](decomposition-into-prime-degree-isogenies.md)
+- [Multiplication by p factors through the Frobenius](multiplication-by-p-factors-through-frobenius.md)
 - [Existence and uniqueness of the dual isogeny](dual-isogeny.md)
 - [Composition, sum and double-dual rules for dual isogenies](properties-of-the-dual-isogeny.md)
 - [Vélu's formulas for the quotient by a finite subgroup](velu-formulas.md)

@@ -22,10 +22,9 @@ Moreover $\varphi\circ\hat\varphi=[m]_{E'}$, $\deg\hat\varphi=m$, and $\hat\varp
 - [Multiplication by m is separable exactly when the characteristic does not divide m](separability-of-multiplication-by-m.md), for the separability of $[\ell]$ when $\ell$ is prime to the characteristic and the inseparability of $[p]$
 - [A separable isogeny is a composite of prime-degree isogenies](decomposition-into-prime-degree-isogenies.md)
 - [An isogeny factors through a separable isogeny with contained kernel](factorization-through-a-separable-isogeny.md)
-
-## Expansion
-
-Uniqueness: if $\psi_1\circ\varphi=\psi_2\circ\varphi$ then $\psi_1=\psi_2$, because $\varphi$ is surjective. Existence, by induction on the number of prime factors of $m$: write $\varphi$ as a separable isogeny after a power of Frobenius and the separable part as a composite of prime-degree isogenies up to an isomorphism, and dualize each factor. A separable factor $\varphi_i$ of prime degree $\ell$ has kernel inside $E[\ell]=\ker[\ell]$, so if $\ell$ is prime to the characteristic $[\ell]$ is separable and factors as $\hat\varphi_i\circ\varphi_i$. Sutherland's proof of Theorem 6.7 handles the prime-degree step in his own way, separating the separable and the purely inseparable cases (including the Frobenius, through the fact that $[p]$ factors through it); this page does not claim his exact route. Then $\varphi\circ\hat\varphi\circ\varphi=\varphi\circ[m]=[m]\circ\varphi$, and cancelling the surjective $\varphi$ on the right gives $\varphi\circ\hat\varphi=[m]$. The degree follows from $\deg[m]=m^2$ and multiplicativity. Galbraith instead defines $\hat\varphi$ through the pull-back of divisor classes on $\operatorname{Pic}^0$. A good expansion states on its own page that $[p]$ factors through the $p$-power Frobenius, which the purely inseparable case uses.
+- [The kernel of a nonzero isogeny has order its separable degree](kernel-order-equals-separable-degree.md), for the kernel of a separable isogeny of prime degree
+- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../../../GroupTheory/group-basics/lagrange-theorem.md), for the fact that a group of order $\ell$ is killed by $\ell$
+- [Multiplication by p factors through the Frobenius](multiplication-by-p-factors-through-frobenius.md)
 
 ## Sources
 
