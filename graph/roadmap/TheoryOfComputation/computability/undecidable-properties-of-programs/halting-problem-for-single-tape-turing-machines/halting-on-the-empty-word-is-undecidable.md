@@ -12,12 +12,11 @@ The page assumes the encoding of machines.
 
 ## Proof depends on
 
-- [Empty-input halting in the recurrent network reductions](../../../../ComputerScience/machine-learning/transformers-and-language-models/recurrent-language-models/empty-input-halting-in-rnn-reductions.md)
-- [Decidability transfers along mapping reductions](../halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+Dependencies not recorded.
 
 ## Expansion
 
-A good expansion adds a page, from a source that settles it, for a computable map that sends each single-tape machine of [Halting of a single-tape machine](tm0-halts-on.md), whose tape is infinite in both directions, to a deterministic Turing machine with a left end marker that halts on the empty word exactly when the single-tape machine halts on the empty word, and lists that page under Proof depends on.
+The source gives no proof of the result: it recalls it as well known and cites Sipser's textbook for it (see Sources). A good expansion takes a source that proves the result and links the pages its proof uses.
 
 ## Sources
 
