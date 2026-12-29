@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import MathlibExt.Combinatorics.SimpleGraph.TreewidthDuality
 
 @[expose] public section
 
@@ -477,89 +478,11 @@ private theorem det_reducedLaplacian_eq_card_rooted {V : Type*} [Fintype V] [Dec
       simp [h]
   rw [Finset.sum_congr rfl hterm, Finset.sum_boole]
 
-open Classical in
 private theorem isTree_fromRel_of_isRootedMap {V : Type*} [Finite V]
     (root : V) (g : V → V) (h : IsRootedMap root g) :
     (SimpleGraph.fromRel (fun u w => g u = w)).IsTree := by
-  have := Fintype.ofFinite V
-  classical
-  have hrooted := h
-  obtain ⟨hgroot, hrank, hrank_lt⟩ := h
-  have hne_self : ∀ x : V, x ≠ root → g x ≠ x := by
-    intro x hx hcon
-    have hlt := hrank_lt x hx
-    rw [hcon] at hlt
-    exact lt_irrefl _ hlt
-  have hReach : ∀ y : V, (SimpleGraph.fromRel (fun u w => g u = w)).Reachable y root := by
-    refine hrooted.induction SimpleGraph.Reachable.rfl fun y hyr ih => ?_
-    have hadj : (SimpleGraph.fromRel (fun u w => g u = w)).Adj y (g y) := by
-      rw [SimpleGraph.fromRel_adj]
-      exact ⟨Ne.symm (hne_self y hyr), Or.inl rfl⟩
-    exact SimpleGraph.Reachable.trans (SimpleGraph.Adj.reachable hadj) ih
-  have hconn : (SimpleGraph.fromRel (fun u w => g u = w)).Connected := by
-    rw [SimpleGraph.connected_iff_exists_forall_reachable]
-    exact ⟨root, fun w => SimpleGraph.Reachable.symm (hReach w)⟩
-  rw [SimpleGraph.isTree_iff_connected_and_card]
-  refine ⟨hconn, ?_⟩
-  have hbij : (Finset.univ.erase root).card =
-      (SimpleGraph.fromRel (fun u w => g u = w)).edgeFinset.card := by
-    apply Finset.card_bij (fun x _ => s(x, g x))
-    · intro x hx
-      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, SimpleGraph.fromRel_adj]
-      have hxne : x ≠ root := Finset.ne_of_mem_erase hx
-      exact ⟨Ne.symm (hne_self x hxne), Or.inl rfl⟩
-    · intro x hx y hy hxy
-      rw [Sym2.eq_iff] at hxy
-      cases hxy with
-      | inl h => exact h.1
-      | inr h =>
-        obtain ⟨h1, h2⟩ := h
-        have hxne : x ≠ root := Finset.ne_of_mem_erase hx
-        have hyne : y ≠ root := Finset.ne_of_mem_erase hy
-        have hgy := hrank_lt y hyne
-        have hgx := hrank_lt x hxne
-        rw [← h1] at hgy
-        rw [h2] at hgx
-        omega
-    · intro e he
-      induction e using Sym2.ind with
-      | _ u v =>
-        rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet,
-          SimpleGraph.fromRel_adj] at he
-        obtain ⟨hne, hor⟩ := he
-        cases hor with
-        | inl h =>
-          have hune : u ≠ root := by
-            intro hcon
-            subst hcon
-            rw [hgroot] at h
-            exact hne h
-          refine ⟨u, Finset.mem_erase.mpr ⟨hune, Finset.mem_univ _⟩, ?_⟩
-          show s(u, g u) = s(u, v)
-          rw [h]
-        | inr h =>
-          have hvne : v ≠ root := by
-            intro hcon
-            subst hcon
-            rw [hgroot] at h
-            exact hne h.symm
-          refine ⟨v, Finset.mem_erase.mpr ⟨hvne, Finset.mem_univ _⟩, ?_⟩
-          show s(v, g v) = s(u, v)
-          rw [h]
-          exact Sym2.eq_swap
-  have hcardV : 1 ≤ Fintype.card V := by
-    have hne : Nonempty V := ⟨root⟩
-    have hpos := (Fintype.card_pos_iff).mpr hne
-    omega
-  have huniv : (Finset.univ.erase root).card = Fintype.card V - 1 := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ root), Finset.card_univ]
-  rw [huniv] at hbij
-  have hedge : (SimpleGraph.fromRel (fun u w => g u = w)).edgeFinset.card =
-      Fintype.card ((SimpleGraph.fromRel (fun u w => g u = w)).edgeSet) := by
-    rw [SimpleGraph.edgeFinset_card]
-  rw [hedge] at hbij
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  omega
+  obtain ⟨hroot, d, hd⟩ := h
+  exact MetaMathlibExt.TreewidthDuality.ParentTree.isTree ⟨V, root, g, d, hroot, hd⟩
 
 private theorem fromRel_injective_on_rooted {V : Type*} [Finite V]
     (root : V) (g₁ g₂ : V → V) (h₁ : g₁ root = root) (h₂ : IsRootedMap root g₂)
