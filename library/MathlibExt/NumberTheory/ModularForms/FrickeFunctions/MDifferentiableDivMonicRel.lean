@@ -68,19 +68,6 @@ private lemma mdifferentiable_of_analyticOnNhd {f : ℍ → ℂ}
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f :=
   UpperHalfPlane.mdifferentiable_iff.mpr hf.differentiableOn
 
-private theorem mdifferentiable_eq_zero_or_eq_zero_of_mul_eq_zero {f g : ℍ → ℂ}
-    (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g)
-    (hfg : f * g = 0) : f = 0 ∨ g = 0 := by
-  rw [UpperHalfPlane.mdifferentiable_iff] at hf hg
-  have hU : IsOpen {z : ℂ | 0 < z.im} := isOpen_upperHalfPlaneSet
-  have key := AnalyticOnNhd.eq_zero_or_eq_zero_of_mul_eq_zero (hf.analyticOnNhd hU)
-    (hg.analyticOnNhd hU) (fun z hz ↦ by
-      have := congrFun hfg (ofComplex z)
-      simpa using this) (convex_halfSpace_im_gt 0).isPreconnected
-  rcases key with k | k
-  · left; funext τ; simpa [ofComplex_apply] using k (τ : ℂ) τ.im_pos
-  · right; funext τ; simpa [ofComplex_apply] using k (τ : ℂ) τ.im_pos
-
 end HBridge
 
 end Aux

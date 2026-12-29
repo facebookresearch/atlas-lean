@@ -567,7 +567,7 @@ private lemma coeff_X_sub_C_mul (a : ℂ) (p : Polynomial ℂ) (k : ℕ) :
   | succ k' => simp [Polynomial.coeff_X_mul]
 
 omit [Fintype I] in
-private lemma mdiff_orbitCoeff_prod (hhol : ∀ i, MDiff (h i)) (s : Finset I) (k : ℕ) :
+public lemma mdiff_orbitCoeff_prod (hhol : ∀ i, MDiff (h i)) (s : Finset I) (k : ℕ) :
     MDiff ((fun τ : ℍ => (∏ i ∈ s, (X - C (h i τ))).coeff k) : ℍ → ℂ) := by
   induction s using Finset.cons_induction generalizing k with
   | empty =>
@@ -588,7 +588,7 @@ private lemma mdiff_orbitCoeff_prod (hhol : ∀ i, MDiff (h i)) (s : Finset I) (
       exact (ih k').sub ((hhol a).mul (ih (k' + 1)))
 
 omit [Fintype I] in
-private lemma bounded_orbitCoeff_prod
+public lemma bounded_orbitCoeff_prod
     (hbd : ∀ i, IsBoundedAtImInfty (h i * ⇑CuspForm.discriminant ^ m)) (s : Finset I) (k : ℕ) :
     IsBoundedAtImInfty (fun τ =>
       (∏ i ∈ s, (X - C (h i τ))).coeff k * CuspForm.discriminant τ ^ ((s.card - k) * m)) := by
