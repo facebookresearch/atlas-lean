@@ -214,9 +214,6 @@ private lemma firstBelowAux_succ (p : Nat → Bool) (s fuel : Nat) :
       if p s then some s else firstBelowAux p (s + 1) fuel :=
   rfl
 
-private lemma firstBelow_zero (p : Nat → Bool) : firstBelow p 0 = none :=
-  rfl
-
 private lemma lastBelow_zero (p : Nat → Bool) : lastBelow p 0 = none :=
   rfl
 

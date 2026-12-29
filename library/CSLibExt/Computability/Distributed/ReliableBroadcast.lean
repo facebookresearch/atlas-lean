@@ -404,10 +404,6 @@ private theorem delivered_mono (hex : lts.OmegaExecution ss μs) {t t' : ℕ} (h
     (p : P) : (ss t).delivered p ⊆ (ss t').delivered p :=
   monotone_nat_of_le_succ (f := fun n => (ss n).delivered p) (fun n => delivered_subset (hex n) p) h
 
-private theorem nextSeq_mono (hex : lts.OmegaExecution ss μs) {t t' : ℕ} (h : t ≤ t')
-    (p : P) : (ss t).nextSeq p ≤ (ss t').nextSeq p :=
-  monotone_nat_of_le_succ (f := fun n => (ss n).nextSeq p) (fun n => nextSeq_le (hex n) p) h
-
 omit [DecidableEq P] in
 /-- If the set `c'` is `insert p c` when `cut` is `some S` and `c` when `cut` is `none`, and
 `p ∉ c'`, then `cut = none`. -/

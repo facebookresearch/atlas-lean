@@ -716,10 +716,6 @@ private noncomputable def rangeEquiv {N : Type w'} [L.Structure N] (φ : N → A
       change RelMap R (_ ∘ rangeFactorization φ ∘ x) ↔ _
       rw [← Function.comp_assoc, hinv, Function.id_comp] }
 
-private theorem rangeEquiv_apply {N : Type w'} [L.Structure N] (φ : N → A)
-    (hφ : Function.Injective φ) (x : N) :
-    ((rangeEquiv (L := L) φ hφ x : range φ) : A) = φ x := rfl
-
 open scoped Classical in
 /-- The function symbols of the union structure. -/
 private noncomputable def unionFunMap {J : Type*} [Nonempty J] (T : J → Stage L A)
