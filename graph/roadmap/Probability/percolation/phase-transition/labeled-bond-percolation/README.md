@@ -8,6 +8,7 @@
 - [Absence of infinite critical clusters on quasi-transitive bond graphs, as a statement](no-critical-infinite-cluster.md)
 - [Critical two-point norm on labelled bond graphs](critical-two-point-norm-on-labelled-bond-graphs.md)
 - [Operator threshold gap on labelled bond graphs](operator-threshold-gap-on-labelled-bond-graphs.md)
+- [Uniqueness of the infinite cluster excludes a bounded two-point operator](uniqueness-excludes-a-bounded-two-point-operator.md)
 - [Coupled nonuniqueness interval on labelled bond graphs](coupled-nonuniqueness-on-labelled-bond-graphs.md)
 - [Simultaneous nonuniqueness between the two thresholds](simultaneous-nonuniqueness-between-the-thresholds.md)
 - [Stability of infinite clusters on quasi-transitive graphs](cluster-stability-on-quasi-transitive-graphs.md)
