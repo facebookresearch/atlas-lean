@@ -16,10 +16,6 @@ For a commutative algebra $A$ over a commutative ring $k$, the sequences of any 
 - [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md)
 - [Extending a fixed sequence and integrating a derivation](integrals-of-sequences.md)
 
-## Expansion
-
-Control the inverse sequence as well as compositions for ideal preservation. For the submodule, take the first component after composition for addition and after scaling the parameter for scalar multiplication.
-
 ## Sources
 
 - M. de la Paz Tirado Hernández, [*Leaps of modules of integrable derivations in the sense of Hasse–Schmidt*](https://arxiv.org/pdf/1901.03580v1), arXiv:1901.03580v1 (11 January 2019), §1, Lemma 1.4, p. 3; the operations it uses are on p. 2. Published in *Journal of Pure and Applied Algebra* 224 (2020), article 106209.
