@@ -235,16 +235,12 @@ private theorem fk_vec0_injective : Function.Injective (![] : Fin 0 → ℕ) := 
 private theorem fk_vec1_injective (x : ℕ) : Function.Injective ![x] :=
   fun i j _ => Subsingleton.elim i j
 
-private theorem fk_vec2_injective {x y : ℕ} (h : x ≠ y) : Function.Injective ![x, y] := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all
-
 /-- **Support of a clock penalty term.** For $r + 1 < T$ its two addresses $N + r$, $N + r + 1$ are
 distinct qubits of the register of $N + T$ qubits. -/
 theorem clockTerm_support {N T r : ℕ} (hr : r + 1 < T) :
     Function.Injective (prodAddr N (![] : Fin 0 → ℕ) ![r, r + 1]) ∧
       ∀ i, prodAddr N (![] : Fin 0 → ℕ) ![r, r + 1] i < N + T :=
-  ⟨prodAddr_injective fk_vec0_injective (fk_vec2_injective (by omega)) fun i => i.elim0,
+  ⟨prodAddr_injective fk_vec0_injective (injective_pair_iff_ne.mpr (by omega)) fun i => i.elim0,
     prodAddr_lt (fun i => i.elim0) fun j => by fin_cases j <;> simp <;> omega⟩
 
 /-- **Support of an input term.** For $q < N$ and $T \ge 1$ its addresses $q$ and $N$ are distinct
