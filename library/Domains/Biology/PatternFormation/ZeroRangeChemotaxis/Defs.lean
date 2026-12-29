@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Topology.Instances.AddCircle.Defs
 public import Mathlib.MeasureTheory.Group.AddCircle
 public import Mathlib.MeasureTheory.Constructions.Pi
@@ -26,6 +25,14 @@ public import Mathlib.Order.Monotone.Basic
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Fin
+
+/-!
+# A zero-range process in a random chemical environment
+
+Configurations on the discrete torus, the random environment, the zero-range generator and its
+evolutions, the grand-canonical measures, the macroscopic density, and the empirical and
+macroscopic means.
+-/
 
 @[expose] public section
 
@@ -169,93 +176,5 @@ noncomputable def empiricalMean {d N : ℕ} (G : C(Torus d, ℝ)) (η : Config d
 /-- Macroscopic mean `∫ G(u) ρ(u) du` against torus volume. -/
 noncomputable def macroMean {d : ℕ} (G : C(Torus d, ℝ)) (ρ : Torus d → ℝ) : ℝ :=
   ∫ u, G u * ρ u ∂torusVolume d
-
-/-- **Hydrodynamic limit of a zero-range process in a slowly varying random chemical
-environment.** Cells on the discrete torus `𝕋^d_N` perform symmetric nearest-neighbour
-jumps at rate `N² g (η x) p^N_x` with `p^N_x = v (x / N) + q_x`, where `v` is the
-slowly varying mean and `q` is a stationary ergodic mean-zero field of law `m`. Assume
-that `v` is `C¹` on the torus and nonnegative; that `0 < a < b` and `a ≤ p^N_x ≤ b` for
-every `N` and `x`, for `m`-almost every `q`; that `q` is uniformly bounded, `m`-almost
-surely; and that `g ≥ 0` with `g n = 0 ↔ n = 0`, `|g (n + 1) - g n| ≤ g*` for some `g*`,
-and `g n ≥ g₀ n` for `n ≥ 1` with some `g₀ > 0`. For initial laws `μ^N_0` with profile
-`ρ₀ ∈ L^∞` such that, for `m`-almost every `q`, for some `φ > 0` and `C`, the relative
-entropy `H(μ^N_0 | ν^{N,p}_φ) ≤ C N^d` and `E Σ_x η(x)² ≤ C N^d` for every `N`, the empirical
-mean converges in probability to `∫ G ρ_t` for `m`-almost every environment, where
-`ρ_t` is the weak solution of `∂_t ρ_t (u) = Δ Φ (u, ρ_t (u))` with `Φ` inverse to `R`:
-for every `C²` test function `H` and `t ≥ 0`,
-`∫ H ρ_t = ∫ H ρ₀ + ∫₀ᵗ ∫ ΔH Φ(·, ρ_s)`.
-
-Source: S. Großkinsky, D. Marahrens and A. Stevens, "A hydrodynamic limit for
-chemotaxis in a given heterogeneous environment", Vietnam J. Math. 45 (2017);
-preprint arXiv:1508.03569, Theorem 2.1 with Assumption 1 (proof in Section 3),
-https://arxiv.org/abs/1508.03569.
-
-The linear-growth bound is stated for `n ≠ 0` (the source infimum is over `n ≥ 1`);
-the `m`-a.e. reading of `p^N_x ∈ [a, b]`, the initial condition `ρ 0 = ρ₀`,
-nonnegativity and `L^∞` bound of the density (source Lemma 3.4), the weak PDE
-formulation with its initial datum, the one-sided time regularity of the evolution
-and the characterization of `Φ` follow the source. -/
-public theorem_wanted hydrodynamicLimit
-    (d : ℕ) (hd : 1 ≤ d)
-    (a b : ℝ) (ha : 0 < a) (hab : a < b)
-    (v : Torus d → ℝ)
-    (hv_diff : ContDiff ℝ 1 (torusLift v))
-    (hv_nonneg : ∀ u : Torus d, 0 ≤ v u)
-    (m : Measure (Env d))
-    (hm_prob : IsProbabilityMeasure m)
-    (hm_stat : ∀ z : Fin d → ℤ, MeasurePreserving (fun q => envShift q z) m m)
-    (hm_erg : IsErgodicField d m)
-    (hm_mean : ∫ q, q 0 ∂m = 0)
-    (hm_bdd : ∃ B : ℝ, ∀ᵐ q ∂m, ∀ z : Fin d → ℤ, |q z| ≤ B)
-    (hp_bdd : ∀ᵐ q ∂m, ∀ N : ℕ, ∀ x : Site d N, chemEnv v q x ∈ Set.Icc a b)
-    (g : ℕ → ℝ)
-    (hg_nonneg : ∀ n : ℕ, 0 ≤ g n)
-    (hg_zero : ∀ n : ℕ, g n = 0 ↔ n = 0)
-    (hg_lip : ∃ gstar : ℝ, ∀ n : ℕ, |g (n + 1) - g n| ≤ gstar)
-    (hg_lin : ∃ g0 : ℝ, 0 < g0 ∧ ∀ n : ℕ, n ≠ 0 → g0 ≤ g n / (n : ℝ))
-    (ρ0 : Torus d → ℝ)
-    (hρ0_mem : MemLp ρ0 ∞ (torusVolume d))
-    (μ0 : (q : Env d) → (N : ℕ) → Measure (Config d N))
-    (hμ0_prob : ∀ᵐ q ∂m, ∀ N : ℕ, IsProbabilityMeasure (μ0 q N))
-    (hμ0_prof : ∀ᵐ q ∂m, ∀ G : C(Torus d, ℝ), ∀ δ : ℝ, 0 < δ →
-      Filter.Tendsto
-        (fun N => (μ0 q N) {η | δ ≤ |empiricalMean G η - macroMean G ρ0|})
-        Filter.atTop (nhds 0))
-    (hμ0_bdd : ∀ᵐ q ∂m, ∃ φ : ℝ, ∃ _ : 0 < φ, ∃ C : ℝ, ∀ N : ℕ,
-      InformationTheory.klDiv (μ0 q N) (grandCan g (chemEnv v q) φ) ≤
-        ENNReal.ofReal (C * (N : ℝ) ^ d) ∧
-      Integrable (fun η => ∑ x : Site d N, ((η x : ℝ)) ^ 2) (μ0 q N) ∧
-      (∫ η, (∑ x : Site d N, ((η x : ℝ)) ^ 2) ∂(μ0 q N)) ≤ C * (N : ℝ) ^ d)
-    (μ : (q : Env d) → (N : ℕ) → (t : ℝ) → Measure (Config d N))
-    (hμ_prob : ∀ q : Env d, ∀ N : ℕ, ∀ t : ℝ, IsProbabilityMeasure (μ q N t))
-    (hμ_zr : ∀ᵐ q ∂m, ∀ N : ℕ,
-      IsZeroRangeEvolution g (chemEnv v q) (μ0 q N) (μ q N))
-    (Φ : Torus d → ℝ → ℝ)
-    (hR_mono : ∀ u : Torus d,
-      StrictMonoOn (fun φ => macroDensity v m g u φ) (Set.Ici 0))
-    (hΦ_inv : ∀ u : Torus d, ∀ r : ℝ, 0 ≤ r → macroDensity v m g u (Φ u r) = r)
-    (hΦ_nonneg : ∀ u : Torus d, ∀ r : ℝ, 0 ≤ r → 0 ≤ Φ u r)
-    (ρ : ℝ → Torus d → ℝ)
-    (hρ_mem : ∀ t : ℝ, MemLp (ρ t) ∞ (torusVolume d))
-    (hρ_nonneg : ∀ t : ℝ, ∀ u : Torus d, 0 ≤ ρ t u)
-    (hρ_init : ∀ u : Torus d, ρ 0 u = ρ0 u)
-    (hρ_joint : Measurable (fun p : ℝ × Torus d => ρ p.1 p.2))
-    (hρ_flux : ∀ H : C(Torus d, ℝ), ContDiff ℝ 2 (torusLift H) →
-      ∀ s : ℝ, 0 ≤ s →
-        Integrable (fun u => torusLaplacian H u * Φ u (ρ s u)) (torusVolume d))
-    (hρ_time : ∀ H : C(Torus d, ℝ), ContDiff ℝ 2 (torusLift H) →
-      ∀ t : ℝ, 0 ≤ t → IntervalIntegrable
-        (fun s => ∫ u, torusLaplacian H u * Φ u (ρ s u) ∂torusVolume d)
-        volume 0 t)
-    (hρ_weak : ∀ H : C(Torus d, ℝ), ContDiff ℝ 2 (torusLift H) →
-      ∀ t : ℝ, 0 ≤ t →
-        ∫ u, H u * ρ t u ∂torusVolume d =
-          ∫ u, H u * ρ0 u ∂torusVolume d +
-            ∫ s in (0)..(t),
-              ∫ u, torusLaplacian H u * Φ u (ρ s u) ∂torusVolume d) :
-    ∀ᵐ q ∂m, ∀ t : ℝ, 0 < t → ∀ G : C(Torus d, ℝ), ∀ δ : ℝ, 0 < δ →
-      Filter.Tendsto
-        (fun N => (μ q N t) {η | δ ≤ |empiricalMean G η - macroMean G (ρ t)|})
-        Filter.atTop (nhds 0)
 
 end WantedExt.Biology.ZeroRangeChemotaxisWanted
