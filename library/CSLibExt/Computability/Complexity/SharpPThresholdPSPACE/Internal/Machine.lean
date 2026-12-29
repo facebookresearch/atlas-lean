@@ -1253,6 +1253,58 @@ theorem length_flatten_xBitEnc (l : List Bool) :
     rw [List.map_cons, List.flatten_cons, List.length_append, ih]
     simp [xBitEnc]; omega
 
+private theorem parse_two_true {R : List Bool × List Bool → Bool}
+    (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
+    {y enc rem : List Bool} {S : ℕ} {ws : WorkState M.tm p.natDegree}
+    (hy : y = enc ++ true :: true :: rem) (hw : HeadsInWindow S ws) :
+    ReachesInWindow M p S
+      (view (some .parse0) (mkIp y enc.length (by rw [hy]; simp)) ws [])
+      (view (some .parse2) (mkIp y (enc.length + 2) (by rw [hy]; simp)) ws []) := by
+  have s0 := parse_adv_step M p y enc.length (by rw [hy]; simp) .parse0 .parse1 hw
+    (by simp [transition, hy])
+  have s1 := parse_adv_step M p y (enc.length + 1) (by rw [hy]; simp) .parse1 .parse2 hw
+    (by simp [transition, hy])
+  exact s0.join s1
+
+private theorem parse_block_payload {R : List Bool × List Bool → Bool}
+    (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
+    {y pre rem : List Bool} {b : Bool} {S : ℕ}
+    (hy : y = (pre.map xBitEnc).flatten ++ true :: true :: true :: b :: rem)
+    (hS : pre.length + 1 ≤ S) :
+    let pos := (pre.map xBitEnc).flatten.length
+    HeadsInWindow S (parseWorkState M.tm p.natDegree (pre ++ [b])) ∧
+    ReachesInWindow M p S
+      (view (some .parse0) (mkIp y pos (by rw [hy]; simp [pos]))
+        (parseWorkState M.tm p.natDegree pre) [])
+      (view (some .parse4) (mkIp y (pos + 4) (by rw [hy]; simp [pos]))
+        (parseWorkState M.tm p.natDegree (pre ++ [b])) []) := by
+  intro pos
+  have hw := parseWorkState_inWindow (T := M.tm) (D := p.natDegree) (S := S) (pre := pre)
+    (by omega)
+  have s2 := parse_adv_step M p y (pos + 2) (by rw [hy]; simp [pos]) .parse2 .parse3 hw
+    (by simp [transition, hy, pos])
+  have s3 := parse3_step M p y pre (pos + 3) (by rw [hy]; simp [pos]) hS
+  rw [show y[pos + 3]'(by rw [hy]; simp [pos]) = b by simp [hy, pos]] at s3
+  exact ⟨parseWorkState_inWindow (by simpa using hS), (parse_two_true M p hy hw).join (s2.join s3)⟩
+
+private theorem parse_block_trailer {R : List Bool × List Bool → Bool}
+    (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
+    {y pre rem : List Bool} {b : Bool} {S : ℕ}
+    (hy : y = (pre.map xBitEnc).flatten ++ true :: true :: true :: b :: true :: rem)
+    (hS : pre.length + 1 ≤ S) :
+    let pos := (pre.map xBitEnc).flatten.length
+    HeadsInWindow S (parseWorkState M.tm p.natDegree (pre ++ [b])) ∧
+    ReachesInWindow M p S
+      (view (some .parse0) (mkIp y pos (by rw [hy]; simp [pos]))
+        (parseWorkState M.tm p.natDegree pre) [])
+      (view (some .parse5) (mkIp y (pos + 5) (by rw [hy]; simp [pos]))
+        (parseWorkState M.tm p.natDegree (pre ++ [b])) []) := by
+  intro pos
+  obtain ⟨hw, hread⟩ := parse_block_payload M p hy hS
+  have s4 := parse_adv_step M p y (pos + 4) (by rw [hy]; simp [pos]) .parse4 .parse5 hw
+    (by simp [transition, hy, pos])
+  exact ⟨hw, hread.join s4⟩
+
 private theorem parse_block_step {R : List Bool × List Bool → Bool}
     (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
     {y pre rem : List Bool} {b : Bool} {S : ℕ}
@@ -1267,28 +1319,10 @@ private theorem parse_block_step {R : List Bool × List Bool → Bool}
   intro pos hpos
   have hy' : y = (pre.map xBitEnc).flatten ++ (xBitEnc b ++ rem) := by
     simpa [List.append_assoc] using hy
-  have hg0 : y[pos]'(by omega) = true := by simp [hy', pos, xBitEnc]
-  have hg1 : y[pos + 1]'(by omega) = true := by simp [hy', pos, xBitEnc]
-  have hg2 : y[pos + 2]'(by omega) = true := by simp [hy', pos, xBitEnc]
-  have hg3 : y[pos + 3]'(by omega) = b := by simp [hy', pos, xBitEnc]
-  have hg4 : y[pos + 4]'(by omega) = true := by simp [hy', pos, xBitEnc]
-  have hg5 : y[pos + 5]'(by omega) = false := by simp [hy', pos, xBitEnc]
-  have hw0 := parseWorkState_inWindow (T := M.tm) (D := p.natDegree) (S := S) (pre := pre)
-    (by omega)
-  have hw1 := parseWorkState_inWindow (T := M.tm) (D := p.natDegree) (S := S) (pre := pre ++ [b])
-    (by simp; omega)
-  have s0 := parse_adv_step M p y pos (by omega) .parse0 .parse1 hw0 (by simp [transition, hg0])
-  have s1 := parse_adv_step M p y (pos + 1) (by omega) .parse1 .parse2 hw0
-    (by simp [transition, hg1])
-  have s2 := parse_adv_step M p y (pos + 2) (by omega) .parse2 .parse3 hw0
-    (by simp [transition, hg2])
-  have s3 := parse3_step M p y pre (pos + 3) (by omega) hS
-  rw [hg3] at s3
-  have s4 := parse_adv_step M p y (pos + 4) (by omega) .parse4 .parse5 hw1
-    (by simp [transition, hg4])
+  obtain ⟨hw1, hprefix⟩ := parse_block_trailer M p (rem := false :: rem) (b := b) hy' hS
   have s5 := parse_adv_step M p y (pos + 5) (by omega) .parse5 .parse0 hw1
-    (by simp [transition, hg5])
-  exact s0.join (s1.join (s2.join (s3.join (s4.join s5))))
+    (by simp [transition, hy', pos, xBitEnc])
+  exact hprefix.join s5
 
 theorem parse_valid_prefix {R : List Bool × List Bool → Bool}
     (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
@@ -1443,106 +1477,46 @@ theorem parse_reject_invalid {R : List Bool × List Bool → Bool}
           (by rw [inputSymbol_mkIp_lt (by rw [hy]; simp [pos])]
               simp [transition, hget 1 (by simp)])
         exact ⟨_, _, s0.join s1⟩
-      | true :: true :: [], hy, _, _, hget, hEnd =>
-        have hg0 : y[pos]'(by rw [hy]; simp [pos]) = true := hget 0 (by simp)
-        have s0 := parse_adv_step M p y pos (by rw [hy]; simp [pos]) .parse0 .parse1 hw0
-          (by simp [transition, hg0])
-        have s1 := parse_adv_step M p y (pos + 1) (by rw [hy]; simp [pos]) .parse1 .parse2 hw0
-          (by simp [transition, hget 1 (by simp)])
+      | true :: true :: [], hy, _, _, _, hEnd =>
+        have hprefix := parse_two_true M p hy hw0
         have s2 := parse_halt_false M p y (pos + 2) (by rw [hy]; simp [pos]) .parse2 hw0
           (by rw [hEnd 2 rfl]; rfl)
-        exact ⟨_, _, s0.join (s1.join s2)⟩
+        exact ⟨_, _, hprefix.join s2⟩
       | true :: true :: false :: r, hy, _, _, hget, _ =>
-        have hg0 : y[pos]'(by rw [hy]; simp [pos]) = true := hget 0 (by simp)
-        have s0 := parse_adv_step M p y pos (by rw [hy]; simp [pos]) .parse0 .parse1 hw0
-          (by simp [transition, hg0])
-        have s1 := parse_adv_step M p y (pos + 1) (by rw [hy]; simp [pos]) .parse1 .parse2 hw0
-          (by simp [transition, hget 1 (by simp)])
+        have hprefix := parse_two_true M p hy hw0
         have s2 := parse_halt_false M p y (pos + 2) (by rw [hy]; simp [pos]) .parse2 hw0
           (by rw [inputSymbol_mkIp_lt (by rw [hy]; simp [pos])]
               simp [transition, hget 2 (by simp)])
-        exact ⟨_, _, s0.join (s1.join s2)⟩
+        exact ⟨_, _, hprefix.join s2⟩
       | true :: true :: true :: [], hy, _, _, hget, hEnd =>
-        have hg0 : y[pos]'(by rw [hy]; simp [pos]) = true := hget 0 (by simp)
-        have s0 := parse_adv_step M p y pos (by rw [hy]; simp [pos]) .parse0 .parse1 hw0
-          (by simp [transition, hg0])
-        have s1 := parse_adv_step M p y (pos + 1) (by rw [hy]; simp [pos]) .parse1 .parse2 hw0
-          (by simp [transition, hget 1 (by simp)])
+        have hprefix := parse_two_true M p hy hw0
         have s2 := parse_adv_step M p y (pos + 2) (by rw [hy]; simp [pos]) .parse2 .parse3 hw0
           (by simp [transition, hget 2 (by simp)])
         have s3 := parse_halt_false M p y (pos + 3) (by rw [hy]; simp [pos]) .parse3 hw0
           (by rw [hEnd 3 rfl]; rfl)
-        exact ⟨_, _, s0.join (s1.join (s2.join s3))⟩
-      | true :: true :: true :: b :: [], hy, _, hle, hget, hEnd =>
-        have hg0 : y[pos]'(by rw [hy]; simp [pos]) = true := hget 0 (by simp)
-        have hw1 := parseWorkState_inWindow (T := M.tm) (D := p.natDegree) (S := S)
-          (pre := pre ++ [b]) (by simp at hle ⊢; omega)
-        have s0 := parse_adv_step M p y pos (by rw [hy]; simp [pos]) .parse0 .parse1 hw0
-          (by simp [transition, hg0])
-        have s1 := parse_adv_step M p y (pos + 1) (by rw [hy]; simp [pos]) .parse1 .parse2 hw0
-          (by simp [transition, hget 1 (by simp)])
-        have s2 := parse_adv_step M p y (pos + 2) (by rw [hy]; simp [pos]) .parse2 .parse3 hw0
-          (by simp [transition, hget 2 (by simp)])
-        have s3 := parse3_step M p y pre (pos + 3) (S := S) (by rw [hy]; simp [pos])
-          (by simp at hle; omega)
-        rw [hget 3 (by simp)] at s3
+        exact ⟨_, _, hprefix.join (s2.join s3)⟩
+      | true :: true :: true :: b :: [], hy, _, hle, _, hEnd =>
+        obtain ⟨hw1, hprefix⟩ := parse_block_payload M p (S := S) hy (by simp at hle; omega)
         have s4 := parse_halt_false M p y (pos + 4) (by rw [hy]; simp [pos]) .parse4 hw1
           (by rw [hEnd 4 rfl]; rfl)
-        exact ⟨_, _, s0.join (s1.join (s2.join (s3.join s4)))⟩
+        exact ⟨_, _, hprefix.join s4⟩
       | true :: true :: true :: b :: false :: r, hy, _, hle, hget, _ =>
-        have hg0 : y[pos]'(by rw [hy]; simp [pos]) = true := hget 0 (by simp)
-        have hw1 := parseWorkState_inWindow (T := M.tm) (D := p.natDegree) (S := S)
-          (pre := pre ++ [b]) (by simp at hle ⊢; omega)
-        have s0 := parse_adv_step M p y pos (by rw [hy]; simp [pos]) .parse0 .parse1 hw0
-          (by simp [transition, hg0])
-        have s1 := parse_adv_step M p y (pos + 1) (by rw [hy]; simp [pos]) .parse1 .parse2 hw0
-          (by simp [transition, hget 1 (by simp)])
-        have s2 := parse_adv_step M p y (pos + 2) (by rw [hy]; simp [pos]) .parse2 .parse3 hw0
-          (by simp [transition, hget 2 (by simp)])
-        have s3 := parse3_step M p y pre (pos + 3) (S := S) (by rw [hy]; simp [pos])
-          (by simp at hle; omega)
-        rw [hget 3 (by simp)] at s3
+        obtain ⟨hw1, hprefix⟩ := parse_block_payload M p (S := S) hy (by simp at hle; omega)
         have s4 := parse_halt_false M p y (pos + 4) (by rw [hy]; simp [pos]) .parse4 hw1
           (by rw [inputSymbol_mkIp_lt (by rw [hy]; simp [pos])]
               simp [transition, hget 4 (by simp)])
-        exact ⟨_, _, s0.join (s1.join (s2.join (s3.join s4)))⟩
-      | true :: true :: true :: b :: true :: [], hy, _, hle, hget, hEnd =>
-        have hg0 : y[pos]'(by rw [hy]; simp [pos]) = true := hget 0 (by simp)
-        have hw1 := parseWorkState_inWindow (T := M.tm) (D := p.natDegree) (S := S)
-          (pre := pre ++ [b]) (by simp at hle ⊢; omega)
-        have s0 := parse_adv_step M p y pos (by rw [hy]; simp [pos]) .parse0 .parse1 hw0
-          (by simp [transition, hg0])
-        have s1 := parse_adv_step M p y (pos + 1) (by rw [hy]; simp [pos]) .parse1 .parse2 hw0
-          (by simp [transition, hget 1 (by simp)])
-        have s2 := parse_adv_step M p y (pos + 2) (by rw [hy]; simp [pos]) .parse2 .parse3 hw0
-          (by simp [transition, hget 2 (by simp)])
-        have s3 := parse3_step M p y pre (pos + 3) (S := S) (by rw [hy]; simp [pos])
-          (by simp at hle; omega)
-        rw [hget 3 (by simp)] at s3
-        have s4 := parse_adv_step M p y (pos + 4) (by rw [hy]; simp [pos]) .parse4 .parse5 hw1
-          (by simp [transition, hget 4 (by simp)])
+        exact ⟨_, _, hprefix.join s4⟩
+      | true :: true :: true :: b :: true :: [], hy, _, hle, _, hEnd =>
+        obtain ⟨hw1, hprefix⟩ := parse_block_trailer M p (S := S) hy (by simp at hle; omega)
         have s5 := parse_halt_false M p y (pos + 5) (by rw [hy]; simp [pos]) .parse5 hw1
           (by rw [hEnd 5 rfl]; rfl)
-        exact ⟨_, _, s0.join (s1.join (s2.join (s3.join (s4.join s5))))⟩
+        exact ⟨_, _, hprefix.join s5⟩
       | true :: true :: true :: b :: true :: true :: r, hy, _, hle, hget, _ =>
-        have hg0 : y[pos]'(by rw [hy]; simp [pos]) = true := hget 0 (by simp)
-        have hw1 := parseWorkState_inWindow (T := M.tm) (D := p.natDegree) (S := S)
-          (pre := pre ++ [b]) (by simp at hle ⊢; omega)
-        have s0 := parse_adv_step M p y pos (by rw [hy]; simp [pos]) .parse0 .parse1 hw0
-          (by simp [transition, hg0])
-        have s1 := parse_adv_step M p y (pos + 1) (by rw [hy]; simp [pos]) .parse1 .parse2 hw0
-          (by simp [transition, hget 1 (by simp)])
-        have s2 := parse_adv_step M p y (pos + 2) (by rw [hy]; simp [pos]) .parse2 .parse3 hw0
-          (by simp [transition, hget 2 (by simp)])
-        have s3 := parse3_step M p y pre (pos + 3) (S := S) (by rw [hy]; simp [pos])
-          (by simp at hle; omega)
-        rw [hget 3 (by simp)] at s3
-        have s4 := parse_adv_step M p y (pos + 4) (by rw [hy]; simp [pos]) .parse4 .parse5 hw1
-          (by simp [transition, hget 4 (by simp)])
+        obtain ⟨hw1, hprefix⟩ := parse_block_trailer M p (S := S) hy (by simp at hle; omega)
         have s5 := parse_halt_false M p y (pos + 5) (by rw [hy]; simp [pos]) .parse5 hw1
           (by rw [inputSymbol_mkIp_lt (by rw [hy]; simp [pos])]
               simp [transition, hget 5 (by simp)])
-        exact ⟨_, _, s0.join (s1.join (s2.join (s3.join (s4.join s5))))⟩
+        exact ⟨_, _, hprefix.join s5⟩
       | true :: true :: true :: b :: true :: false :: r, hy, hlen, hle, _, _ =>
         have hstep := parse_block_step M p (pre := pre) (b := b) (rem := r) (S := S)
           (by simpa [xBitEnc, List.append_assoc] using hy) (by simp at hle; omega)
@@ -1786,6 +1760,42 @@ theorem copyK_and_rewind {R : List Bool × List Bool → Bool}
 
 -- Section 6: Phase 2 (Evaluating `p(|x|)` onto the witness tape)
 
+-- Lower counters are reset, the current counter reads `r`, and higher counters are bounded.
+private theorem eval_counter_bounds {D n r j : ℕ} (hj : j < D) {cp : Fin D → ℤ}
+    (hr : r ≤ n) (hlo : ∀ k : Fin D, k.val < j → cp k = 0) (hcur : cp ⟨j, hj⟩ = r)
+    (hhi : ∀ k : Fin D, j < k.val → 0 ≤ cp k ∧ cp k ≤ n) :
+    ∀ k, 0 ≤ cp k ∧ cp k ≤ n := by
+  intro k
+  rcases lt_trichotomy k.val j with hlt | heq | hgt
+  · rw [hlo k hlt]; omega
+  · rw [show k = ⟨j, hj⟩ from Fin.ext heq, hcur]; omega
+  · exact hhi k hgt
+
+-- At the blank past a counter's last mark, the first rewind step moves its head left.
+private theorem evalCheck_rewind_step {R : List Bool × List Bool → Bool}
+    (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
+    {y : List Bool} {S n : ℕ} (ip : Fin (y.length + 2)) (i : Fin (polyDegrees p).length)
+    (j : Fin p.natDegree) {ws : WorkState M.tm p.natDegree} (hw : HeadsInWindow S ws)
+    (hpos : ws.ctrPos j = n) (hblank : ws.ctrTape j n = none) (hS : 1 ≤ S) :
+    ReachesInWindow M p S (view (some (.evalCheck i j)) ip ws [])
+      (view (some (.evalRewind i j)) ip
+        { ws with ctrPos := Function.update ws.ctrPos j ((n : ℤ) - 1) } []) := by
+  refine ReachesInWindow.single ?_ hw ?_
+  · rw [step_view]
+    simp only [transition, tapeFn_apply_tCtr, hpos, hblank]
+    refine command_apply_view (moveInputPos_zero _)
+      rfl (by simp) rfl (by simp) rfl (by simp) rfl (by simp)
+      (fun _ => by split_ifs <;> rfl) (fun k => ?_) (fun _ _ => rfl) (fun _ _ => by simp)
+    by_cases hk : k = j
+    · subst k; simp [hpos]; omega
+    · simp [hk]
+  · obtain ⟨hx, hk, hw', hc, hctr, hstk⟩ := hw
+    refine ⟨hx, hk, hw', hc, ?_, hstk⟩
+    apply (Function.forall_update_iff ws.ctrPos (fun _ z => z ∈ window S)).mpr
+    have hj := hctr j
+    rw [hpos, window, Finset.mem_Icc] at hj
+    exact ⟨mem_window_of_bounds (by omega) (by omega), fun k _ => hctr k⟩
+
 theorem eval_poly_run {R : List Bool × List Bool → Bool}
     (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
     {y x kBits : List Bool} {S : ℕ} (ip : Fin (y.length + 2))
@@ -1992,87 +2002,26 @@ theorem eval_poly_run {R : List Bool × List Bool → Bool}
           have hrx : r = x.length := by omega
           subst hrx
           dsimp only
-          have hw0 : HeadsInWindow S
-              { base with
-  wTape := listTape wL, wPos := wL.length, ctrPos := cp } :=
-            hwBase wL wL.length cp (by simp at hwL; omega) (by simp at hwL; omega) (fun j' => by
-              by_cases h0 : j' = ⟨0, hj⟩
-              · subst h0; rw [hcp0]; omega
-              · have hgt : 0 < j'.val := by
-                  have : j'.val ≠ 0 := fun hz => h0 (Fin.ext hz)
-                  omega
-                have := hcpHi j' hgt; omega)
-          have hw1 : HeadsInWindow S
-              { base with
-  wTape := listTape wL, wPos := wL.length,
-                ctrPos := Function.update cp ⟨0, hj⟩ ((x.length : ℤ) - 1) } :=
-            hwBase wL wL.length _ (by simp at hwL; omega) (by simp at hwL; omega) (fun j' => by
-              by_cases h0 : j' = ⟨0, hj⟩
-              · subst h0; simp; omega
-              · rw [Function.update_of_ne h0]
-                have hgt : 0 < j'.val := by
-                  have : j'.val ≠ 0 := fun hz => h0 (Fin.ext hz)
-                  omega
-                have := hcpHi j' hgt; omega)
-          have s0 : ReachesInWindow M p S
-              (view (some (.evalCheck i ⟨0, hj⟩)) ip
-                { base with
-  wTape := listTape wL, wPos := wL.length, ctrPos := cp } [])
-              (view (some (.evalRewind i ⟨0, hj⟩)) ip
-                { base with
-  wTape := listTape wL, wPos := wL.length,
-                  ctrPos := Function.update cp ⟨0, hj⟩ ((x.length : ℤ) - 1) } []) := by
-            apply ReachesInWindow.single _ hw0 hw1
-            rw [step_view]
-            have hrc : base.ctrTape ⟨0, hj⟩ (cp ⟨0, hj⟩) = none := by
-              simp only [base, afterParseWS, hcp0, listTape_at_nat]
-              exact List.getElem?_eq_none (by simp)
-            simp only [transition, tapeFn_apply_tCtr, hrc]
-            refine command_apply_view (moveInputPos_zero _)
-              rfl (by simp) rfl (by simp) rfl (by simp) rfl (by simp)
-              (fun _ => by split_ifs <;> rfl) (fun j' => ?_) (fun _ _ => rfl) (fun _ _ => by simp)
-            by_cases h0 : j' = ⟨0, hj⟩
-            · subst h0; simp [hcp0]; omega
-            · simp [h0]
-          have s1 := hrewCtr i ⟨0, hj⟩ wL cp x.length (by simp at hwL; omega) le_rfl
-            (fun j' hne => by
-              have hgt : 0 < j'.val := by
-                have : j'.val ≠ 0 := fun hz => hne (Fin.ext hz)
-                omega
-              have := hcpHi j' hgt; omega)
-            (fun j' hne => by
-              have hgt : 0 < j'.val := by
-                have : j'.val ≠ 0 := fun hz => hne (Fin.ext hz)
-                omega
-              have := hcpHi j' hgt; omega)
+          have hcp := eval_counter_bounds hj (cp := cp) hr (by simp) hcp0 hcpHi
+          have hw0 := hwBase wL wL.length cp (by omega) (by omega)
+            (fun k => by have := hcp k; omega)
+          have s0 := evalCheck_rewind_step M p (y := y) ip i ⟨0, hj⟩ hw0 hcp0
+            (by simp [base, afterParseWS, listTape_at_nat]) (by omega)
+          have s1 := hrewCtr i ⟨0, hj⟩ wL cp x.length (by omega) le_rfl
+            (fun k _ => by have := hcp k; omega) (fun k _ => by have := hcp k; omega)
           simpa using s0.join s1
         | succ rem ihRem =>
           intro r wL cp hrem hr hwL hcp0 hcpHi
           dsimp only
           have hrlt : r < x.length := by omega
-          have hw0 : HeadsInWindow S
-              { base with
-  wTape := listTape wL, wPos := wL.length, ctrPos := cp } :=
-            hwBase wL wL.length cp (by omega) (by omega) (fun j' => by
-              by_cases h0 : j' = ⟨0, hj⟩
-              · subst h0; rw [hcp0]; omega
-              · have hgt : 0 < j'.val := by
-                  have : j'.val ≠ 0 := fun hz => h0 (Fin.ext hz)
-                  omega
-                have := hcpHi j' hgt; omega)
-          have hw1 : HeadsInWindow S
-              { base with
-  wTape := listTape (wL ++ [false]), wPos := (wL ++ [false]).length,
-                ctrPos := Function.update cp ⟨0, hj⟩ ((r + 1 : ℕ) : ℤ) } :=
-            hwBase (wL ++ [false]) (wL ++ [false]).length _ (by simp; omega)
-              (by simp at hwL ⊢; omega) (fun j' => by
-              by_cases h0 : j' = ⟨0, hj⟩
-              · subst h0; simp; omega
-              · rw [Function.update_of_ne h0]
-                have hgt : 0 < j'.val := by
-                  have : j'.val ≠ 0 := fun hz => h0 (Fin.ext hz)
-                  omega
-                have := hcpHi j' hgt; omega)
+          have hcp := eval_counter_bounds hj (cp := cp) hr (by simp) hcp0 hcpHi
+          have hw0 := hwBase wL wL.length cp (by omega) (by omega)
+            (fun k => by have := hcp k; omega)
+          have hw1 := hwBase (wL ++ [false]) (wL ++ [false]).length
+            (Function.update cp ⟨0, hj⟩ ((r + 1 : ℕ) : ℤ)) (by simp; omega)
+            (by simp at hwL ⊢; omega)
+            ((Function.forall_update_iff cp (fun _ z => -(S : ℤ) ≤ z ∧ z ≤ S)).mpr
+              ⟨by omega, fun k _ => by have := hcp k; omega⟩)
           have s0 : ReachesInWindow M p S
               (view (some (.evalCheck i ⟨0, hj⟩)) ip
                 { base with
@@ -2152,68 +2101,21 @@ theorem eval_poly_run {R : List Bool × List Bool → Bool}
           have hrx : r = x.length := by omega
           subst hrx
           dsimp only
-          have hcpBnd : ∀ j' : Fin p.natDegree, -(S : ℤ) ≤ cp j' ∧ cp j' ≤ S := by
-            intro j'
-            rcases lt_trichotomy j'.val (jVal + 1) with hlt | heq | hgt
-            · rw [hcpLo j' hlt]; omega
-            · have : j' = ⟨jVal + 1, hj⟩ := Fin.ext heq
-              subst this; rw [hcpCur]; omega
-            · have := hcpHi j' hgt; omega
-          have hw0 : HeadsInWindow S
-              { base with
-  wTape := listTape wL, wPos := wL.length, ctrPos := cp } :=
-            hwBase wL wL.length cp (by simp at hwL; omega) (by simp at hwL; omega) hcpBnd
-          have hw1 : HeadsInWindow S
-              { base with
-  wTape := listTape wL, wPos := wL.length,
-                ctrPos := Function.update cp ⟨jVal + 1, hj⟩ ((x.length : ℤ) - 1) } :=
-            hwBase wL wL.length _ (by simp at hwL; omega) (by simp at hwL; omega) (fun j' => by
-              by_cases h0 : j' = ⟨jVal + 1, hj⟩
-              · subst h0; simp; omega
-              · rw [Function.update_of_ne h0]; exact hcpBnd j')
-          have s0 : ReachesInWindow M p S
-              (view (some (.evalCheck i ⟨jVal + 1, hj⟩)) ip
-                { base with
-  wTape := listTape wL, wPos := wL.length, ctrPos := cp } [])
-              (view (some (.evalRewind i ⟨jVal + 1, hj⟩)) ip
-                { base with
-  wTape := listTape wL, wPos := wL.length,
-                  ctrPos := Function.update cp ⟨jVal + 1, hj⟩ ((x.length : ℤ) - 1) } []) := by
-            apply ReachesInWindow.single _ hw0 hw1
-            rw [step_view]
-            have hrc : base.ctrTape ⟨jVal + 1, hj⟩ (cp ⟨jVal + 1, hj⟩) = none := by
-              simp only [base, afterParseWS, hcpCur, listTape_at_nat]
-              exact List.getElem?_eq_none (by simp)
-            simp only [transition, tapeFn_apply_tCtr, hrc]
-            refine command_apply_view (moveInputPos_zero _)
-              rfl (by simp) rfl (by simp) rfl (by simp) rfl (by simp)
-              (fun _ => by split_ifs <;> rfl) (fun j' => ?_) (fun _ _ => rfl) (fun _ _ => by simp)
-            by_cases h0 : j' = ⟨jVal + 1, hj⟩
-            · subst h0; simp [hcpCur]; omega
-            · simp [h0]
-          have s1 := hrewCtr i ⟨jVal + 1, hj⟩ wL cp x.length (by simp at hwL; omega) le_rfl
-            (fun j' _ => hcpBnd j')
-            (fun j' hne => by
-              rcases lt_trichotomy j'.val (jVal + 1) with hlt | heq | hgt
-              · rw [hcpLo j' hlt]; omega
-              · exact absurd (Fin.ext heq) hne
-              · have := hcpHi j' hgt; omega)
+          have hcp := eval_counter_bounds hj hr hcpLo hcpCur hcpHi
+          have hw0 := hwBase wL wL.length cp (by omega) (by omega)
+            (fun k => by have := hcp k; omega)
+          have s0 := evalCheck_rewind_step M p (y := y) ip i ⟨jVal + 1, hj⟩ hw0 hcpCur
+            (by simp [base, afterParseWS, listTape_at_nat]) (by omega)
+          have s1 := hrewCtr i ⟨jVal + 1, hj⟩ wL cp x.length (by omega) le_rfl
+            (fun k _ => by have := hcp k; omega) (fun k _ => by have := hcp k; omega)
           simpa using s0.join s1
         | succ rem ihRem =>
           intro r wL cp hrem hr hwL hcpLo hcpCur hcpHi
           dsimp only
           have hrlt : r < x.length := by omega
-          have hcpBnd : ∀ j' : Fin p.natDegree, -(S : ℤ) ≤ cp j' ∧ cp j' ≤ S := by
-            intro j'
-            rcases lt_trichotomy j'.val (jVal + 1) with hlt | heq | hgt
-            · rw [hcpLo j' hlt]; omega
-            · have : j' = ⟨jVal + 1, hj⟩ := Fin.ext heq
-              subst this; rw [hcpCur]; omega
-            · have := hcpHi j' hgt; omega
-          have hw0 : HeadsInWindow S
-              { base with
-  wTape := listTape wL, wPos := wL.length, ctrPos := cp } :=
-            hwBase wL wL.length cp (by omega) (by omega) hcpBnd
+          have hcp := eval_counter_bounds hj hr hcpLo hcpCur hcpHi
+          have hw0 := hwBase wL wL.length cp (by omega) (by omega)
+            (fun k => by have := hcp k; omega)
           have s0 : ReachesInWindow M p S
               (view (some (.evalCheck i ⟨jVal + 1, hj⟩)) ip
                 { base with
@@ -2239,11 +2141,7 @@ theorem eval_poly_run {R : List Bool × List Bool → Bool}
             (by rw [Nat.sub_zero]; omega)
             (fun j' hlt => hcpLo j' (by omega))
             (by simpa using hcpLo ⟨jVal, by omega⟩ (by simp))
-            (fun j' hgt => by
-              rcases eq_or_lt_of_le (Nat.succ_le_of_lt hgt) with heq | hgt'
-              · have : j' = ⟨jVal + 1, hj⟩ := Fin.ext heq.symm
-                subst this; rw [hcpCur]; omega
-              · exact hcpHi j' hgt')
+            (fun j' _ => hcp j')
           simp only [Nat.sub_zero, hdeg, ↓reduceDIte] at s1
           have hupdSelf : Function.update cp ⟨jVal, by omega⟩ 0 = cp :=
             Function.update_eq_self_iff.mpr (hcpLo ⟨jVal, by omega⟩ (by simp)).symm
