@@ -2538,12 +2538,6 @@ private theorem cv_l3_encodeNat_nil (j : ℕ) :
     subst h
     rfl
 
-private theorem cv_l3_T_push (pre : List ℕ) (u : ℕ) :
-    (delimit (rc u)).reverse ++ (tbl pre).reverse =
-      (tbl (pre ++ [u])).reverse := by
-  rw [cv_l3_tbl_append, cv_l3_tbl_cons, cv_l3_tbl_nil]
-  simp [List.reverse_append]
-
 private theorem cv_l3_rc_le_tbl (pre : List ℕ) (u : ℕ)
     (rest : List ℕ) :
     (rc u).length ≤ (tbl (pre ++ u :: rest)).length := by
@@ -2648,7 +2642,7 @@ theorem walk_run (e : Bool) : ∀ (as pre : List ℕ) (j : ℕ) (v : Bool) (St :
         have htake : (u :: rest).take (0 + 1) = [u] := by simp
         have hget : (u :: rest).getD 0 0 = u := by simp
         have hTpush : S₂ .T = (tbl (pre ++ [u])).reverse := by
-          rw [hT₂, hT, cv_l3_T_push]
+          rw [hT₂, hT, cv_l2b_emit_tbl]
         have hJ₂ : S₂ .J = [] := by
           have hj : S₂ .J = St .J := by
             apply hkeep₂
@@ -2771,7 +2765,7 @@ theorem walk_run (e : Bool) : ∀ (as pre : List ℕ) (j : ℕ) (v : Bool) (St :
           (by decide) (by decide)
         rw [ht, hT]
       have hT₃ : S₃ .T = (tbl (pre ++ [u])).reverse := by
-        rw [hT₃, hT₂, cv_l3_T_push]
+        rw [hT₃, hT₂, cv_l2b_emit_tbl]
       have hJ₃ : S₃ .J = encodeNat n := by
         have hj : S₃ .J = S₂ .J := hkeep₃ .J
           (by decide) (by decide)
