@@ -22,6 +22,7 @@ Actions of finite groups on finite sets: Burnside-type counting, stabilizers, mu
 - [Wreath products and primitive actions](wreath-products-primitive-actions/README.md)
 - [A subgroup stabilizing a subset has order dividing its size](card-stabilizer-dvd-card.md)
 - [Burnside's lemma with a uniform fixed-point count](card-add-mul-card-sub-one-eq-card-orbits.md)
+- [Centralizer of a transitive permutation group](centralizer-of-a-transitive-group.md)
 - [Frobenius's theorem on the Frobenius kernel](frobenius-kernel-is-normal.md)
 - [Orders of finite $5$-transitive permutation groups](five-transitive-card-classification.md)
 
