@@ -14,15 +14,12 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.BandwidthMemNP
 
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolyTimeKit.NatArith
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.TakeWhile
 import Mathlib.Tactic.Ring
@@ -1053,11 +1050,9 @@ end Subdivisions
 
 section Verifier
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding Decoded
+open Cslib.Complexity.PolyTimeKit (Decodable size_add_le size_le_self)
 open MaximumWeightConnectedSubgraph (size_decodeNat_le)
 
 private abbrev Input := BandwidthInstance × List ℕ
@@ -1198,205 +1193,77 @@ private theorem check_spec_iff (n k : ℕ) (es : List Edge) (w : List ℕ) :
       · exact fun b hb he => original_unique.1
           (hl.1.nodup_iff.2 (List.nodup_dedup _)) a ha b hb hn he
 
-/-- A Boolean test on encoded inputs whose truth is equivalent to the predicate. -/
-private def Checked {α : Type} [BitstringEncoding α] (p : α → Prop) : Prop :=
-  ∃ f : α → Bool, PolyRaw f ∧ ∀ a, f a = true ↔ p a
-
-private theorem checked_and {α : Type} [BitstringEncoding α] {p q : α → Prop}
-    (hp : Checked p) (hq : Checked q) : Checked (fun a => p a ∧ q a) := by
-  obtain ⟨f, hf, he⟩ := hp
-  obtain ⟨g, hg, ge⟩ := hq
-  exact ⟨fun a => f a && g a, PolyRaw.boolOp Bool.and hf hg, fun a => by simp [he, ge]⟩
-
-private theorem checked_or {α : Type} [BitstringEncoding α] {p q : α → Prop}
-    (hp : Checked p) (hq : Checked q) : Checked (fun a => p a ∨ q a) := by
-  obtain ⟨f, hf, he⟩ := hp
-  obtain ⟨g, hg, ge⟩ := hq
-  exact ⟨fun a => f a || g a, PolyRaw.boolOp Bool.or hf hg, fun a => by simp [he, ge]⟩
-
-private theorem checked_not {α : Type} [BitstringEncoding α] {p : α → Prop}
-    (hp : Checked p) : Checked (fun a => ¬ p a) := by
-  obtain ⟨f, hf, he⟩ := hp
-  exact ⟨fun a => !f a, PolyRaw.boolOp (fun b _ => !b) hf (PolyRaw.const false),
-    fun a => by simp only [← he]; cases f a <;> decide⟩
-
-private theorem checked_imp {α : Type} [BitstringEncoding α] {p q : α → Prop}
-    (hp : Checked p) (hq : Checked q) : Checked (fun a => p a → q a) := by
-  classical
-  simpa only [imp_iff_not_or] using checked_or (checked_not hp) hq
-
-private theorem checked_lt {α : Type} [BitstringEncoding α] {f g : α → ℕ}
-    (hf : PolyRaw f) (hg : PolyRaw g) : Checked (fun a => f a < g a) :=
-  ⟨_, (hf.pair hg).comp PolyRaw.natLt, fun _ => decide_eq_true_iff⟩
-
-private theorem checked_le {α : Type} [BitstringEncoding α] {f g : α → ℕ}
-    (hf : PolyRaw f) (hg : PolyRaw g) : Checked (fun a => f a ≤ g a) := by
-  simpa only [Nat.not_lt] using checked_not (checked_lt hg hf)
-
-private theorem checked_eq {α : Type} [BitstringEncoding α] {f g : α → ℕ}
-    (hf : PolyRaw f) (hg : PolyRaw g) : Checked (fun a => f a = g a) :=
-  ⟨_, (hf.pair hg).comp PolyRaw.natEq, fun _ => decide_eq_true_iff⟩
-
-private theorem polyAllBool : PolyRaw (fun l : List Bool => l.all id) := by
-  refine ⟨fun x => [allF (fun _ p => p.headD false) [] x],
-    polyBit (polyAllF (polyHead polyAfterFrame) (polyConst [])
-      Cslib.Complexity.PolynomialEncoding.polyId), fun l => ?_⟩
-  have ht := allF_decode (P := fun _ p => p.headD false) (c := [])
-    (bitDecode_bitEncode l) (Q := id) (fun b a he => by simp [bool_eq_of_decode he])
-  simpa only [PolyRaw.encode_bool] using congrArg (fun b : Bool => [b]) ht
-
-private theorem checked_all {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {p : α → β → Prop} (hl : PolyRaw l)
-    (hp : Checked (fun q : α × β => p q.1 q.2)) :
-    Checked (fun a => ∀ x ∈ l a, p a x) := by
-  obtain ⟨f, hf, he⟩ := hp
-  refine ⟨fun a => ((l a).map fun x => f (a, x)).all id,
-    (PolyRaw.listMap hl hf).comp polyAllBool, fun a => ?_⟩
-  simp [List.all_eq_true, he]
-
-private theorem checked_any {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {p : α → β → Prop} (hl : PolyRaw l)
-    (hp : Checked (fun q : α × β => p q.1 q.2)) :
-    Checked (fun a => ∃ x ∈ l a, p a x) := by
-  classical
-  simpa only [not_forall, exists_prop, not_not] using
-    checked_not (checked_all (p := fun a b => ¬p a b) hl (checked_not hp))
-
-private theorem raw_first {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {f : α → β × γ} (hf : PolyRaw f) :
-    PolyRaw (fun a => (f a).1) := hf.comp PolyRaw.fst
-
-private theorem raw_second {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {f : α → β × γ} (hf : PolyRaw f) :
-    PolyRaw (fun a => (f a).2) := hf.comp PolyRaw.snd
-
-private theorem raw_index {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {f : α → List β} (hf : PolyRaw f) : PolyRaw (fun a => (f a).zipIdx) :=
-  hf.comp PolyRaw.zipIdx
-
-private theorem raw_length {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {f : α → List β} (hf : PolyRaw f) : PolyRaw (fun a => (f a).length) :=
-  hf.comp PolyRaw.length
-
-private theorem raw_add {α : Type} [BitstringEncoding α] {f g : α → ℕ}
-    (hf : PolyRaw f) (hg : PolyRaw g) : PolyRaw (fun a => f a + g a) :=
-  (hf.pair hg).comp Cslib.Complexity.PolynomialEncoding.BinaryNatArith.natAdd_raw
-
-set_option maxHeartbeats 2500000 in
--- The verifier traverses nested lists of edges and positions with several projections per test.
-private theorem checked_spec : Checked CheckSpec := by
+private theorem checked_spec : Test CheckSpec := by
+  -- Indexing is a raw map, so first canonicalize the list read from the input.
+  have indexed {α β : Type} [BitstringEncoding α] [BitstringEncoding β] [Decodable β]
+      {l : α → List β} (hl : Readable l) : Readable (fun x => (l x).zipIdx) := by
+    obtain ⟨L, hL, h⟩ := hl
+    obtain ⟨C, hC, he⟩ := Decodable.canon (α := List β)
+    obtain ⟨F, hF, hf⟩ := PolyRaw.zipIdx (δ := β)
+    refine ⟨_, (hL.comp hC).comp hF, fun s x hs => ?_⟩
+    simp only [Function.comp_apply, he _ _ (h s x hs), hf, bitDecode_bitEncode]
   unfold CheckSpec
   simp only [ne_eq]
   with_reducible
     repeat' first
-      | apply checked_and
-      | apply checked_or
-      | apply checked_not
-      | apply checked_lt
-      | apply checked_le
-      | apply checked_eq
-      | apply checked_all
-      | apply checked_any
-      | apply checked_imp
-      | exact PolyRaw.fst
-      | exact PolyRaw.snd
-      | apply PolyRaw.const
-      | apply raw_first
-      | apply raw_second
-      | apply raw_index
-      | apply raw_length
-      | apply raw_add
-
-private def decodeInput (q : List Bool × List Bool) : Option Input :=
-  bitDecode (delimit q.1 ++ q.2)
-
-private theorem decode_input_eq (q : List Bool × List Bool) :
-    decodeInput q = (bitDecode (α := BandwidthInstance) q.1).bind fun i =>
-      (bitDecode (α := List ℕ) q.2).map (i, ·) := by
-  simp only [decodeInput, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-    undelimit_delimit, Option.bind_some]
-
-private theorem polyVerifier {f : Input → Bool} (hf : PolyRaw f) :
-    IsPolyTime (fun q : List Bool × List Bool => (decodeInput q).elim false f) := by
-  have hcN := polyCanonical_nat
-  have hcE := polyCanonical_list (polyCanonical_prod hcN hcN)
-  have hc := polyCanonical_prod (polyCanonical_prod hcN (polyCanonical_prod hcE hcN))
-    (polyCanonical_list hcN)
-  have hdN := polyDecodable_nat
-  have hdE := polyDecodable_list (polyDecodable_prod hdN hdN)
-  have hd := polyDecodable_prod (polyDecodable_prod hdN (polyDecodable_prod hdE hdN))
-    (polyDecodable_list hdN)
-  have huf : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  have h := (polyPack (polyFirstFrame.comp huf) (polyAfterFrame.comp huf)).comp
-    (PolyRaw.decodeElim hc hd hf false)
-  apply polyFromRaw h
-  rintro ⟨x, w⟩
-  simp only [Function.comp_apply, decodeInput, PolyRaw.encode_pair, firstFrame_delimit,
-    afterFrame_delimit, unframeBits_encode]
+      | apply Test.and
+      | apply Test.or
+      | apply Test.not
+      | apply Test.lt
+      | apply Test.le
+      | apply Test.eq
+      | apply Test.all
+      | apply Test.ex
+      | apply Test.imp
+      | exact Readable.input
+      | apply Readable.const
+      | apply Readable.fst
+      | apply Readable.snd
+      | apply indexed
+      | apply Readable.len
+      | apply Readable.add
 
 private noncomputable def witnessBound : Polynomial ℕ :=
   let X := Polynomial.X
   (2 * X + (2 * X + 1) * (3 * (2 * X) + (2 * X) ^ 3)) * (2 * (X + 2) + 1)
-
-private theorem certificate_length {x : List Bool} {n k : ℕ} {es : List Edge} {w : List ℕ}
-    (hx : bitDecode (α := BandwidthInstance) x = some (n, es, k))
-    (hw : Layout n es k w) (hl : w.length ≤ wordBound es.length) :
-    (bitEncode w).length ≤ witnessBound.eval x.length := by
-  have hm : es.length ≤ x.length := decoded_middle_list_length_le hx
-  have hn : n.size ≤ x.length + 1 := by
-    obtain ⟨a, r, rfl, ha, _⟩ := decoded_pair_parts hx
-    have h := size_decodeNat_le a
-    rw [Option.some.inj ha] at h
-    simp only [List.length_append, length_delimit]
-    omega
-  have hn' : n < 2 ^ (x.length + 1) := Nat.size_le.mp hn
-  have hm' : es.length < 2 ^ (x.length + 1) := by
-    refine lt_of_le_of_lt hm ?_
-    generalize x.length = l
-    induction l with
-    | zero => decide
-    | succ l ih => rw [pow_succ]; omega
-  have hbits : ∀ a ∈ w, a.size ≤ x.length + 2 := by
-    intro a ha
-    have h := hw.2.1 a ha
-    rw [Nat.size_le, show x.length + 2 = (x.length + 1) + 1 by omega, pow_succ]
-    omega
-  have h2 : 2 * es.length ≤ 2 * x.length := Nat.mul_le_mul_left _ hm
-  have hlen : wordBound es.length ≤ wordBound x.length := by
-    unfold wordBound
-    exact Nat.add_le_add h2 (Nat.mul_le_mul (Nat.succ_le_succ h2)
-      (Nat.add_le_add (Nat.mul_le_mul_left _ h2) (Nat.pow_le_pow_left h2 _)))
-  exact (list_nat_encode_length_le w (x.length + 2) hbits).trans (by
-    simpa [witnessBound, wordBound] using
-      Nat.mul_le_mul_right (2 * (x.length + 2) + 1) (hl.trans hlen))
 
 /-- **TOPOLOGICAL BANDWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem topologicalBandwidth_mem_NP :
     topologicalBandwidthDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨f, hf, hcheck⟩ := checked_spec
-  refine ⟨witnessBound, fun q => (decodeInput q).elim false f, polyVerifier hf, ?_⟩
-  intro x
-  cases hx : bitDecode (α := BandwidthInstance) x with
-  | none => simp [topologicalBandwidthDec, decode_input_eq, hx]
-  | some i =>
-    obtain ⟨n, es, k⟩ := i
-    simp only [topologicalBandwidthDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hfeasible⟩
-      obtain ⟨w, hl, hb⟩ := exists_short_layout hw.2 (layout_complete hw.1 hfeasible)
-      refine ⟨bitEncode w, certificate_length hx hl hb, ?_⟩
-      simpa only [decode_input_eq, hx, bitDecode_bitEncode, Option.bind_some, Option.map_some,
-        Option.elim_some] using (hcheck _).2 ((check_spec_iff n k es w).2 ⟨hw, hl⟩)
-    · rintro ⟨c, -, hc⟩
-      cases hw : bitDecode (α := List ℕ) c with
-      | none => simp [decode_input_eq, hx, hw] at hc
-      | some w =>
-        simp only [decode_input_eq, hx, hw, Option.bind_some, Option.map_some, Option.elim_some]
-          at hc
-        have h := (check_spec_iff n k es w).1 ((hcheck _).1 hc)
-        exact ⟨h.1, layout_sound h.1.1 h.2⟩
+  refine DecodedInputTests.mem_NP_of_checks
+    (good := fun i => WellFormed i ∧ TopologicalBandwidthFeasible i)
+    (check := fun i w => CheckSpec (i, w))
+    (fun _ h => h.comp (Decodable.isSome (α := BandwidthInstance)))
+    (fun _ h => h.comp (Decodable.isSome (α := List ℕ)))
+    witnessBound (fun x => ?_) checked_spec (fun i w h => ?_) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := BandwidthInstance) x <;> simp [topologicalBandwidthDec, hx]
+  · obtain ⟨n, es, k⟩ := i
+    obtain ⟨hw, hl⟩ := (check_spec_iff n k es w).mp h
+    exact ⟨hw, layout_sound hw.1 hl⟩
+  · obtain ⟨n, es, k⟩ := i
+    obtain ⟨hw, hf⟩ := hg
+    obtain ⟨w, hl, hb⟩ := exists_short_layout hw.2 (layout_complete hw.1 hf)
+    refine ⟨w, (check_spec_iff n k es w).mpr ⟨hw, hl⟩, ?_⟩
+    have hm : es.length ≤ x.length := decoded_middle_list_length_le hx
+    have hsize : n.size ≤ x.length + 1 := by
+      obtain ⟨a, r, rfl, ha, _⟩ := decoded_pair_parts hx
+      have h := size_decodeNat_le a
+      rw [Option.some.inj ha] at h
+      simp only [List.length_append, length_delimit]
+      omega
+    have hbits : ∀ a ∈ w, a.size ≤ x.length + 2 := by
+      intro a ha
+      refine (Nat.size_le_size (hl.2.1 a ha)).trans ((size_add_le n es.length).trans ?_)
+      have := size_le_self es.length
+      omega
+    have hlen : wordBound es.length ≤ wordBound x.length := by
+      unfold wordBound
+      gcongr
+    exact (list_nat_encode_length_le w (x.length + 2) hbits).trans (by
+      simpa [witnessBound, wordBound] using
+        Nat.mul_le_mul_right (2 * (x.length + 2) + 1) (hb.trans hlen))
 
 end Verifier
 
