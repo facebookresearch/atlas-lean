@@ -9,6 +9,7 @@ module
 
 public import Domains.Biology.Ecology.BdDbMoran
 public import Domains.Biology.Ecology.BirthDeathMoran
+import MathlibExt.LinearAlgebra.Matrix.FullRankLinearSystem
 import MathlibExt.Probability.MarkovChain.AbsorptionComparison
 import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 import MathlibExt.Probability.MarkovChain.AbsorptionTimes
@@ -292,15 +293,20 @@ private theorem sum_transitionMatrix_mul (q : V → Finset V → ℝ) (r : ℝ) 
     simp only [mul_ite, mul_one, mul_zero, ite_mul, zero_mul, sum_ite_eq, mem_univ, ↓reduceIte]
     ring
 
-private theorem transitionMatrix_nonneg (hq : IsKernel G q) (hr : 0 < r) (S T : Finset V) :
-    0 ≤ transitionMatrix G q r S T := by
-  simp only [transitionMatrix, Matrix.of_apply]
-  refine sum_nonneg fun v _ => mul_nonneg (div_nonneg (fitness_pos hr S v).le
+private theorem transitionTerm_nonneg (hq : IsKernel G q) (hr : 0 < r) (S T : Finset V) (v : V) :
+    0 ≤ fitness r S v / (∑ w, fitness r S w) *
+      (if v ∈ S then ∑ A ∈ (G.neighborFinset v).powerset, q v A * (if S ∪ A = T then 1 else 0)
+       else ∑ u, dispersal G v u * (if S.erase u = T then 1 else 0)) := by
+  refine mul_nonneg (div_nonneg (fitness_pos hr S v).le
     (sum_nonneg fun w _ => (fitness_pos hr S w).le)) ?_
   split_ifs
   · exact sum_nonneg fun A _ => mul_nonneg (hq.1 v A) (by split_ifs <;> norm_num)
   · exact sum_nonneg fun u _ =>
       mul_nonneg (dispersal_nonneg (G := G) v u) (by split_ifs <;> norm_num)
+
+private theorem transitionMatrix_nonneg (hq : IsKernel G q) (hr : 0 < r) (S T : Finset V) :
+    0 ≤ transitionMatrix G q r S T :=
+  sum_nonneg fun v _ => transitionTerm_nonneg hq hr S T v
 
 -- The one-step expectation of a function that takes the value `c` at every set reachable in one
 -- step is `c`.
@@ -371,18 +377,8 @@ private theorem pow_succ_apply_pos {X : Type*} [Fintype X] [DecidableEq X] {P : 
 private theorem transitionMatrix_erase_pos (hq : IsKernel G q) (hr : 0 < r) {S : Finset V} {u w : V}
     (hu : u ∉ S) (hadj : G.Adj u w) : 0 < transitionMatrix G q r S (S.erase w) := by
   have hF : 0 < ∑ x, fitness r S x := sum_pos (fun x _ => fitness_pos hr S x) ⟨u, mem_univ u⟩
-  simp only [transitionMatrix, Matrix.of_apply]
-  have hterm : ∀ v ∈ univ, 0 ≤ fitness r S v / (∑ x, fitness r S x) *
-      (if v ∈ S then ∑ A ∈ (G.neighborFinset v).powerset,
-          q v A * (if S ∪ A = S.erase w then 1 else 0)
-        else ∑ x, dispersal G v x * (if S.erase x = S.erase w then 1 else 0)) := by
-    intro v _
-    refine mul_nonneg (div_nonneg (fitness_pos hr S v).le hF.le) ?_
-    split_ifs
-    · exact sum_nonneg fun A _ => mul_nonneg (hq.1 v A) (by split_ifs <;> norm_num)
-    · exact sum_nonneg fun x _ => mul_nonneg (dispersal_nonneg (G := G) v x)
-        (by split_ifs <;> norm_num)
-  refine lt_of_lt_of_le ?_ (single_le_sum hterm (mem_univ u))
+  refine lt_of_lt_of_le ?_ (single_le_sum (fun v _ =>
+    transitionTerm_nonneg hq hr S (S.erase w) v) (mem_univ u))
   simp only [hu, ↓reduceIte]
   refine mul_pos (div_pos (fitness_pos hr S u) hF) ?_
   refine lt_of_lt_of_le ?_ (single_le_sum (f := fun x => dispersal G u x *
@@ -397,18 +393,8 @@ private theorem transitionMatrix_union_pos (hq : IsKernel G q) (hr : 0 < r) {S :
     (hw : w ∈ S) {B : Finset V} (hB : B ⊆ G.neighborFinset w) (hfull : 0 < q w B) :
     0 < transitionMatrix G q r S (S ∪ B) := by
   have hF : 0 < ∑ x, fitness r S x := sum_pos (fun x _ => fitness_pos hr S x) ⟨w, mem_univ w⟩
-  simp only [transitionMatrix, Matrix.of_apply]
-  have hterm : ∀ v ∈ univ, 0 ≤ fitness r S v / (∑ x, fitness r S x) *
-      (if v ∈ S then ∑ A ∈ (G.neighborFinset v).powerset,
-          q v A * (if S ∪ A = S ∪ B then 1 else 0)
-        else ∑ x, dispersal G v x * (if S.erase x = S ∪ B then 1 else 0)) := by
-    intro v _
-    refine mul_nonneg (div_nonneg (fitness_pos hr S v).le hF.le) ?_
-    split_ifs
-    · exact sum_nonneg fun A _ => mul_nonneg (hq.1 v A) (by split_ifs <;> norm_num)
-    · exact sum_nonneg fun x _ => mul_nonneg (dispersal_nonneg (G := G) v x)
-        (by split_ifs <;> norm_num)
-  refine lt_of_lt_of_le ?_ (single_le_sum hterm (mem_univ w))
+  refine lt_of_lt_of_le ?_ (single_le_sum (fun v _ =>
+    transitionTerm_nonneg hq hr S (S ∪ B) v) (mem_univ w))
   simp only [hw, ↓reduceIte]
   refine mul_pos (div_pos (fitness_pos hr S w) hF) ?_
   refine lt_of_lt_of_le ?_ (single_le_sum (f := fun A => q w A *
@@ -416,6 +402,13 @@ private theorem transitionMatrix_union_pos (hq : IsKernel G q) (hr : 0 < r) {S :
       (hq.1 w A) (by split_ifs <;> norm_num)) (mem_powerset.mpr hB))
   simp only [↓reduceIte, mul_one]
   exact hfull
+
+omit [DecidableEq V] [DecidableRel G.Adj] in
+private theorem exists_boundary_adj (hG : G.Connected) {S : Finset V} (hS0 : S ≠ ∅)
+    (hSU : S ≠ univ) : ∃ x ∈ S, ∃ y ∉ S, G.Adj x y := by
+  obtain ⟨w, hw⟩ := nonempty_iff_ne_empty.mpr hS0
+  obtain ⟨u, hu⟩ := not_forall.mp (mt eq_univ_of_forall hSU)
+  exact hG.preconnected.exists_adj_of_mem_of_notMem (s := (S : Set V)) hw hu
 
 -- On a connected graph, every set other than `V` reaches `∅`.
 private theorem exists_pow_pos_empty (hG : G.Connected) (hq : IsKernel G q) (hr : 0 < r) :
@@ -427,19 +420,12 @@ private theorem exists_pow_pos_empty (hG : G.Connected) (hq : IsKernel G q) (hr 
     intro hSU
     by_cases hS0 : S = ∅
     · exact ⟨0, by simp [hS0]⟩
-    obtain ⟨w, hw⟩ := nonempty_iff_ne_empty.mpr hS0
-    obtain ⟨u, hu⟩ : ∃ u, u ∉ S := by
-      by_contra hc
-      push Not at hc
-      exact hSU (eq_univ_of_forall hc)
-    obtain ⟨x, hx, y, hy, hxy⟩ := hG.preconnected.exists_adj_of_mem_of_notMem
-      (s := (S : Set V)) (mem_coe.mpr hw) (by simpa using hu)
-    have hy' : y ∉ S := by simpa using hy
-    have hlt : #(S.erase x) < k := by rw [← h]; exact card_erase_lt_of_mem (by simpa using hx)
+    obtain ⟨x, hx, y, hy, hxy⟩ := exists_boundary_adj hG hS0 hSU
+    have hlt : #(S.erase x) < k := by rw [← h]; exact card_erase_lt_of_mem hx
     obtain ⟨n, hn⟩ := ih _ hlt (S.erase x) rfl (fun h' => by
       have := h' ▸ mem_univ y
-      exact hy' (mem_of_mem_erase this))
-    exact ⟨n + 1, pow_succ_apply_pos hnn (transitionMatrix_erase_pos hq hr hy' hxy.symm) hn⟩
+      exact hy (mem_of_mem_erase this))
+    exact ⟨n + 1, pow_succ_apply_pos hnn (transitionMatrix_erase_pos hq hr hy hxy.symm) hn⟩
 
 -- On a connected graph, every nonempty set reaches `V` when, for every edge `v w`, the kernel
 -- gives positive weight to some set of neighbours of `v` that contains `w`.
@@ -453,28 +439,17 @@ private theorem exists_pow_pos_univ_of {P : Matrix (Finset V) (Finset V) ℝ} (h
     intro hS0
     by_cases hSU : S = univ
     · exact ⟨0, by simp [hSU]⟩
-    obtain ⟨w, hw⟩ := nonempty_iff_ne_empty.mpr hS0
-    obtain ⟨u, hu⟩ : ∃ u, u ∉ S := by
-      by_contra hc
-      push Not at hc
-      exact hSU (eq_univ_of_forall hc)
-    obtain ⟨x, hx, y, hy, hxy⟩ := hG.preconnected.exists_adj_of_mem_of_notMem
-      (s := (S : Set V)) (mem_coe.mpr hw) (by simpa using hu)
-    have hx' : x ∈ S := by simpa using hx
-    have hy' : y ∉ S := by simpa using hy
+    obtain ⟨x, hx, y, hy, hxy⟩ := exists_boundary_adj hG hS0 hSU
     obtain ⟨A, hA, hyA, hqA⟩ := hspread x y hxy
     have hlt : #(S ∪ A)ᶜ < k := by
       rw [← h]
       refine card_lt_card ⟨compl_subset_compl.mpr subset_union_left, fun hsub => ?_⟩
-      have hyc : y ∈ Sᶜ := mem_compl.mpr hy'
+      have hyc : y ∈ Sᶜ := mem_compl.mpr hy
       have := hsub hyc
       simp only [mem_compl, mem_union, not_or] at this
       exact this.2 hyA
-    obtain ⟨n, hn⟩ := ih _ hlt (S ∪ A) rfl (fun h' => by
-      have : w ∈ S ∪ A := mem_union_left _ hw
-      rw [h'] at this
-      exact notMem_empty w this)
-    exact ⟨n + 1, pow_succ_apply_pos hnn (hstep S x A hx' hA hqA) hn⟩
+    obtain ⟨n, hn⟩ := ih _ hlt (S ∪ A) rfl (ne_empty_of_mem (mem_union_left _ hx))
+    exact ⟨n + 1, pow_succ_apply_pos hnn (hstep S x A hx hA hqA) hn⟩
 
 private theorem exists_pow_pos_univ (hG : G.Connected) (hq : IsKernel G q) (hr : 0 < r)
     (hspread : Spreads G q) :
@@ -512,16 +487,13 @@ private noncomputable def enum : Finset V ≃ Fin ((2 ^ Fintype.card V - 1) + 1)
   e1.trans (Equiv.swap (e1 univ) (Fin.last _))
 
 omit [DecidableEq V] in
-private theorem last_ne_zero [Nonempty V] :
-    (Fin.last (2 ^ Fintype.card V - 1) : Fin ((2 ^ Fintype.card V - 1) + 1)) ≠ 0 := by
-  have h1 : 1 ≤ Fintype.card V := Fintype.card_pos
-  have h2 : 2 ≤ 2 ^ Fintype.card V := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ Fintype.card V := Nat.pow_le_pow_right (by norm_num) h1
-  intro h
-  have := congrArg Fin.val h
-  simp only [Fin.val_last, Fin.val_zero] at this
-  omega
+private theorem lastIndex_ne_zero [Nonempty V] : 2 ^ Fintype.card V - 1 ≠ 0 :=
+  (Nat.sub_pos_of_lt (one_lt_pow₀ (by decide : 1 < (2 : ℕ)) Fintype.card_ne_zero)).ne'
+
+omit [DecidableEq V] in
+private theorem last_ne_zero [Nonempty V] : Fin.last (2 ^ Fintype.card V - 1) ≠ 0 := by
+  let _ : NeZero (2 ^ Fintype.card V - 1) := ⟨lastIndex_ne_zero⟩
+  exact Fin.last_pos'.ne'
 
 omit [DecidableEq V] in
 private theorem enum_empty [Nonempty V] : enum (V := V) ∅ = 0 := by
@@ -567,6 +539,43 @@ private theorem toStochastic_isAbsorbing (hP : P ∈ Matrix.rowStochastic ℝ (F
   rw [Matrix.apply_of_absorbing hP hS]
   simp only [enum.symm_apply_eq]
 
+omit [DecidableEq V] in
+private theorem enum_symm_zero [Nonempty V] : enum.symm 0 = (∅ : Finset V) :=
+  enum.symm_apply_eq.mpr enum_empty.symm
+
+omit [DecidableEq V] in
+private theorem enum_symm_last : enum.symm (Fin.last _) = (univ : Finset V) :=
+  enum.symm_apply_eq.mpr enum_univ.symm
+
+-- In the enumerated chain the endpoints are absorbing and absorption is certain.
+private theorem toStochastic_absorption [Nonempty V] (hP : IsGood P) :
+    (toStochastic hP.1).IsAbsorbing 0 ∧ (toStochastic hP.1).IsAbsorbing (Fin.last _) ∧
+      ∀ i, Tendsto (fun t => (toStochastic hP.1).matPow t i 0 +
+        (toStochastic hP.1).matPow t i (Fin.last _)) atTop (𝓝 1) := by
+  obtain ⟨hst, h0, hV, hreach⟩ := hP
+  refine ⟨by simpa only [enum_empty] using toStochastic_isAbsorbing hst h0,
+    by simpa only [enum_univ] using toStochastic_isAbsorbing hst hV, fun i => ?_⟩
+  simp only [toStochastic_matPow, enum_symm_zero, enum_symm_last]
+  have hsum := Matrix.sum_limUnder_pow_apply_eq_one hst (B := {∅, univ})
+    (fun b hb => by
+      simp only [mem_insert, mem_singleton] at hb
+      rcases hb with rfl | rfl <;> assumption)
+    (fun x hx => hreach x (fun h => hx (by simp [h])) (fun h => hx (by simp [h]))) (enum.symm i)
+  rw [sum_pair (univ_nonempty (α := V)).ne_empty.symm] at hsum
+  rw [← hsum]
+  exact (Matrix.tendsto_pow_apply_of_absorbing hst h0 _).add
+    (Matrix.tendsto_pow_apply_of_absorbing hst hV _)
+
+-- Transport a first-step equation with source term `c` along the enumeration.
+private theorem toStochastic_firstStep [Nonempty V] (hP : P ∈ Matrix.rowStochastic ℝ (Finset V))
+    {u c : Finset V → ℝ} (hu : ∀ S, S ≠ ∅ → S ≠ univ → u S = c S + ∑ T, P S T * u T)
+    (i : Fin ((2 ^ Fintype.card V - 1) + 1)) (hi0 : i ≠ 0) (hil : i ≠ Fin.last _) :
+    u (enum.symm i) = c (enum.symm i) + ∑ j, (toStochastic hP).prob i j * u (enum.symm j) := by
+  rw [hu _ (by simpa only [Ne, Equiv.symm_apply_eq, enum_empty] using hi0)
+    (by simpa only [Ne, Equiv.symm_apply_eq, enum_univ] using hil)]
+  exact congrArg (c (enum.symm i) + ·)
+    (Equiv.sum_comp enum.symm (fun T => P (enum.symm i) T * u T)).symm
+
 -- Absorption time from the first-step equations: for a stochastic matrix `P` under which `∅` and
 -- `V` are absorbing and every other set reaches `∅` or `V`, if `u` vanishes at `∅` and `V` and
 -- `u S = 1 + ∑_T P(S, T) u T` for every other set `S`, then the series that defines
@@ -577,49 +586,11 @@ private theorem hasSum_absorptionTime [Nonempty V] (hP : P ∈ Matrix.rowStochas
     {u : Finset V → ℝ} (hu0 : u ∅ = 0) (huV : u univ = 0)
     (hu : ∀ S, S ≠ ∅ → S ≠ univ → u S = 1 + ∑ T, P S T * u T) (S : Finset V) :
     HasSum (fun t : ℕ => 1 - (P ^ t) S ∅ - (P ^ t) S univ) (u S) := by
-  have hne : (∅ : Finset V) ≠ univ := (univ_nonempty (α := V)).ne_empty.symm
-  set Q := toStochastic hP
-  have hM : 2 ^ Fintype.card V - 1 ≠ 0 := by
-    intro h
-    have := last_ne_zero (V := V)
-    apply this
-    ext
-    simp [h]
-  have hQ0 : Q.IsAbsorbing 0 := by
-    have := toStochastic_isAbsorbing hP h0
-    rwa [enum_empty] at this
-  have hQl : Q.IsAbsorbing (Fin.last _) := by
-    have := toStochastic_isAbsorbing hP hV
-    rwa [enum_univ] at this
-  have hsymm0 : enum.symm (0 : Fin ((2 ^ Fintype.card V - 1) + 1)) = (∅ : Finset V) := by
-    rw [Equiv.symm_apply_eq, enum_empty]
-  have hsymml : enum.symm (Fin.last (2 ^ Fintype.card V - 1)) = (univ : Finset V) := by
-    rw [Equiv.symm_apply_eq, enum_univ]
-  -- absorption is certain
-  have hcert : ∀ T : Finset V, Tendsto (fun t => (P ^ t) T ∅ + (P ^ t) T univ) atTop (𝓝 1) := by
-    intro T
-    have hsum := Matrix.sum_limUnder_pow_apply_eq_one hP (B := {∅, univ})
-      (fun b hb => by rcases mem_insert.mp hb with rfl | hb; · exact h0
-                      · rw [mem_singleton.mp hb]; exact hV)
-      (fun x hx => hreach x (fun h => hx (by simp [h])) (fun h => hx (by simp [h]))) T
-    rw [sum_pair hne] at hsum
-    rw [← hsum]
-    exact (Matrix.tendsto_pow_apply_of_absorbing hP h0 T).add
-      (Matrix.tendsto_pow_apply_of_absorbing hP hV T)
-  have habs : ∀ i, Tendsto (fun t => Q.matPow t i 0 + Q.matPow t i (Fin.last _)) atTop (𝓝 1) := by
-    intro i
-    simp only [Q, toStochastic_matPow, hsymm0, hsymml]
-    exact hcert _
-  have h := Q.hasSum_absorptionTail hM hQ0 hQl habs (u := fun i => u (enum.symm i))
-    (by simp [hsymm0, hu0]) (by simp [hsymml, huV]) (fun i hi0 hil => by
-      have h1 : enum.symm i ≠ ∅ := fun h => hi0 (by rw [← hsymm0] at h; exact enum.symm.injective h)
-      have h2 : enum.symm i ≠ univ := fun h => hil (by
-        rw [← hsymml] at h; exact enum.symm.injective h)
-      rw [hu _ h1 h2]
-      congr 1
-      simp only [Q, toStochastic]
-      exact (Equiv.sum_comp enum.symm (fun T => P (enum.symm i) T * u T)).symm) (enum S)
-  simpa [Q, toStochastic_matPow, hsymm0, hsymml] using h
+  obtain ⟨hQ0, hQl, habs⟩ := toStochastic_absorption (P := P) ⟨hP, h0, hV, hreach⟩
+  have h := (toStochastic hP).hasSum_absorptionTail lastIndex_ne_zero hQ0 hQl habs
+    (u := fun i => u (enum.symm i)) (by simp [enum_symm_zero, hu0])
+    (by simp [enum_symm_last, huV]) (toStochastic_firstStep hP (c := fun _ => 1) hu) (enum S)
+  simpa [toStochastic_matPow, enum_symm_zero, enum_symm_last] using h
 
 -- Fixation time from the first-step equations: for `P` as above and `Φ_S` the fixation
 -- probability, if `θ` vanishes at `∅` and `V` and `θ S = Φ_S + ∑_T P(S, T) θ T` for every other
@@ -633,49 +604,16 @@ theorem hasSum_fixationTime [Nonempty V] (hP : P ∈ Matrix.rowStochastic ℝ (F
     (hS : fixationProbFrom P S ≠ 0) :
     HasSum (fun t : ℕ => 1 - (P ^ t) S univ / fixationProbFrom P S)
       (θ S / fixationProbFrom P S) := by
-  have hne : (∅ : Finset V) ≠ univ := (univ_nonempty (α := V)).ne_empty.symm
-  set Q := toStochastic hP
-  have hQ0 : Q.IsAbsorbing 0 := by
-    have := toStochastic_isAbsorbing hP h0
-    rwa [enum_empty] at this
-  have hQl : Q.IsAbsorbing (Fin.last _) := by
-    have := toStochastic_isAbsorbing hP hV
-    rwa [enum_univ] at this
-  have hsymm0 : enum.symm (0 : Fin ((2 ^ Fintype.card V - 1) + 1)) = (∅ : Finset V) := by
-    rw [Equiv.symm_apply_eq, enum_empty]
-  have hsymml : enum.symm (Fin.last (2 ^ Fintype.card V - 1)) = (univ : Finset V) := by
-    rw [Equiv.symm_apply_eq, enum_univ]
-  have hcert : ∀ T : Finset V, Tendsto (fun t => (P ^ t) T univ + (P ^ t) T ∅) atTop (𝓝 1) := by
-    intro T
-    have hsum := Matrix.sum_limUnder_pow_apply_eq_one hP (B := {∅, univ})
-      (fun b hb => by rcases mem_insert.mp hb with rfl | hb; · exact h0
-                      · rw [mem_singleton.mp hb]; exact hV)
-      (fun x hx => hreach x (fun h => hx (by simp [h])) (fun h => hx (by simp [h]))) T
-    rw [sum_pair hne, add_comm] at hsum
-    rw [← hsum]
-    exact (Matrix.tendsto_pow_apply_of_absorbing hP hV T).add
-      (Matrix.tendsto_pow_apply_of_absorbing hP h0 T)
-  have habs : ∀ i, Tendsto (fun t => Q.matPow t i (Fin.last _) + Q.matPow t i 0) atTop
-      (𝓝 1) := by
-    intro i
-    simp only [Q, toStochastic_matPow, hsymm0, hsymml]
-    exact hcert _
-  have hπ : ∀ i, Tendsto (fun t => Q.matPow t i (Fin.last _)) atTop
-      (𝓝 (fixationProbFrom P (enum.symm i))) := by
-    intro i
-    simp only [Q, toStochastic_matPow, hsymml]
-    exact Matrix.tendsto_pow_apply_of_absorbing hP hV _
-  have hlast0 : (Fin.last (2 ^ Fintype.card V - 1)) ≠ 0 := last_ne_zero
-  have h := Q.hasSum_condAbsorptionTail hlast0 hQl hQ0 habs hπ (θ := fun i => θ (enum.symm i))
-    (by simp [hsymml, hθV]) (by simp [hsymm0, hθ0]) (fun j hjl hj0 => by
-      have h1 : enum.symm j ≠ ∅ := fun h => hj0 (by rw [← hsymm0] at h; exact enum.symm.injective h)
-      have h2 : enum.symm j ≠ univ := fun h => hjl (by
-        rw [← hsymml] at h; exact enum.symm.injective h)
-      rw [hθ _ h1 h2]
-      congr 1
-      simp only [Q, toStochastic]
-      exact (Equiv.sum_comp enum.symm (fun T => P (enum.symm j) T * θ T)).symm) (enum S)
-  simp only [Q, toStochastic_matPow, hsymml, Equiv.symm_apply_apply] at h
+  obtain ⟨hQ0, hQl, habs⟩ := toStochastic_absorption (P := P) ⟨hP, h0, hV, hreach⟩
+  have h := (toStochastic hP).hasSum_condAbsorptionTail last_ne_zero hQl hQ0
+    (fun i => by simpa only [add_comm] using habs i)
+    (π := fun i => fixationProbFrom P (enum.symm i)) (fun i => by
+      simp only [toStochastic_matPow, enum_symm_last]
+      exact Matrix.tendsto_pow_apply_of_absorbing hP hV _)
+    (θ := fun i => θ (enum.symm i)) (by simp [enum_symm_last, hθV])
+    (by simp [enum_symm_zero, hθ0]) (fun i hil hi0 =>
+      toStochastic_firstStep hP (c := fixationProbFrom P) hθ i hi0 hil) (enum S)
+  simp only [toStochastic_matPow, enum_symm_last, Equiv.symm_apply_apply] at h
   refine (h.div_const (fixationProbFrom P S)).congr_fun fun t => ?_
   field_simp
 
@@ -760,10 +698,25 @@ private theorem fsMatrix_det_ne_zero [Nonempty V] (hP : IsGood P) : (fsMatrix P)
     rw [hB ∅ (Or.inl rfl), hB univ (Or.inr rfl)] at this
     simpa using this
 
+private theorem fsMatrix_solve [Nonempty V] (hP : IsGood P) (c : Finset V → ℝ) :
+    fsMatrix P *ᵥ ((fsMatrix P)⁻¹ *ᵥ c) = c :=
+  (Matrix.mulVec_eq_iff_inv_mulVec (isUnit_iff_ne_zero.mpr (fsMatrix_det_ne_zero hP))).mpr rfl
+
+-- A harmonic function with the fixation boundary values is the fixation probability.
+private theorem fixation_eq_of_harmonic (hP : IsGood P) {v : Finset V → ℝ}
+    (hv0 : v ∅ = 0) (hvV : v univ = 1)
+    (hv : ∀ T, ¬(T = ∅ ∨ T = univ) → v T = ∑ U, P T U * v U) (S : Finset V) :
+    fixationProbFrom P S = v S := by
+  obtain ⟨hst, h0, hV, hreach⟩ := hP
+  refine Matrix.limUnder_pow_apply_eq_of_harmonic hst (B := {T | T = ∅ ∨ T = univ})
+    (fun b hb => by rcases hb with rfl | rfl <;> assumption) (fun T hT => ?_)
+    (Or.inr rfl) hv hvV (fun b hb hbV => by rw [Or.resolve_right hb hbV]; exact hv0) S
+  obtain ⟨n, b, hb, hpos⟩ := hreach T (fun h => hT (Or.inl h)) (fun h => hT (Or.inr h))
+  exact ⟨n, b, by simpa using hb, hpos⟩
+
 -- A solution of the system for the fixation probabilities is the fixation probability.
 private theorem fixationProbFrom_eq_of_fsMatrix [Nonempty V] (hP : IsGood P) {v : Finset V → ℝ}
     (h : fsMatrix P *ᵥ v = rhsFix P) (S : Finset V) : fixationProbFrom P S = v S := by
-  obtain ⟨hst, h0, hV, hreach⟩ := hP
   have hne : (∅ : Finset V) ≠ univ := (univ_nonempty (α := V)).ne_empty.symm
   have hv0 : v ∅ = 0 := by
     have := ends_of_fsMatrix h (Or.inl rfl)
@@ -771,33 +724,27 @@ private theorem fixationProbFrom_eq_of_fsMatrix [Nonempty V] (hP : IsGood P) {v 
   have hvV : v univ = 1 := by
     have := ends_of_fsMatrix h (Or.inr rfl)
     simpa [rhsFix] using this
-  refine Matrix.limUnder_pow_apply_eq_of_harmonic hst (B := {T | T = ∅ ∨ T = univ})
-    (fun b hb => by rcases hb with rfl | rfl; · exact h0
-                    · exact hV) (fun T hT => ?_) (Or.inr rfl) (fun T hT => ?_) hvV
-    (fun b hb hbV => ?_) S
-  · obtain ⟨n, b, hb, hpos⟩ := hreach T (fun h => hT (Or.inl h)) (fun h => hT (Or.inr h))
-    exact ⟨n, b, by simpa using hb, hpos⟩
-  · have hT' : ¬(T = ∅ ∨ T = univ) := hT
-    have := harmonic_of_fsMatrix h hT'
-    rw [hv0, hvV] at this
-    simp only [rhsFix, ite_eq_right_of_eq_false _ _ (eq_false hT')] at this
-    linarith
-  · rcases hb with rfl | rfl
-    · exact hv0
-    · exact absurd rfl hbV
+  refine fixation_eq_of_harmonic hP hv0 hvV (fun T hT => ?_) S
+  simpa [rhsFix, hT, hv0, hvV, add_comm] using harmonic_of_fsMatrix h hT
 
--- A solution of the system for the absorption times is the absorption time.
-private theorem absorptionTime_eq_of_fsMatrix [Nonempty V] (hP : IsGood P) {v : Finset V → ℝ}
-    (h : fsMatrix P *ᵥ v = rhsAbs) (S : Finset V) : absorptionTime P S = v S := by
+private theorem inv_mulVec_rhsFix [Nonempty V] (hP : IsGood P) (S : Finset V) :
+    ((fsMatrix P)⁻¹ *ᵥ rhsFix P) S = fixationProbFrom P S :=
+  (fixationProbFrom_eq_of_fsMatrix hP (fsMatrix_solve hP _) S).symm
+
+private theorem hasSum_absorptionTime_of_fsMatrix [Nonempty V] (hP : IsGood P) {v : Finset V → ℝ}
+    (h : fsMatrix P *ᵥ v = rhsAbs) (S : Finset V) :
+    HasSum (fun t : ℕ => 1 - (P ^ t) S ∅ - (P ^ t) S univ) (v S) := by
   obtain ⟨hst, h0, hV, hreach⟩ := hP
   have hv0 : v ∅ = 0 := by simpa [rhsAbs] using ends_of_fsMatrix h (Or.inl rfl)
   have hvV : v univ = 0 := by simpa [rhsAbs] using ends_of_fsMatrix h (Or.inr rfl)
-  refine (hasSum_absorptionTime hst h0 hV hreach hv0 hvV (fun T h1 h2 => ?_) S).tsum_eq
-  have hT : ¬(T = ∅ ∨ T = univ) := by tauto
-  have := harmonic_of_fsMatrix h hT
-  rw [hv0, hvV] at this
-  simp only [rhsAbs, ite_eq_right_of_eq_false _ _ (eq_false hT)] at this
-  linarith
+  refine hasSum_absorptionTime hst h0 hV hreach hv0 hvV (fun T h1 h2 => ?_) S
+  have hT : ¬(T = ∅ ∨ T = univ) := not_or.mpr ⟨h1, h2⟩
+  simpa [rhsAbs, hT, hv0, hvV] using harmonic_of_fsMatrix h hT
+
+-- A solution of the system for the absorption times is the absorption time.
+private theorem absorptionTime_eq_of_fsMatrix [Nonempty V] (hP : IsGood P) {v : Finset V → ℝ}
+    (h : fsMatrix P *ᵥ v = rhsAbs) (S : Finset V) : absorptionTime P S = v S :=
+  (hasSum_absorptionTime_of_fsMatrix hP h S).tsum_eq
 
 -- A solution of the system for the fixation times gives the fixation time.
 private theorem fixationTime_eq_of_fsMatrix [Nonempty V] (hP : IsGood P) {v : Finset V → ℝ}
@@ -821,11 +768,8 @@ theorem absorptionTime_eq_of_closed [Nonempty V] (hP : IsGood P) {C : Set (Finse
     (hu0 : u ∅ = 0) (huV : u univ = 0) (hu : ∀ S ∈ C, u S = 1 + ∑ T, P S T * u T) {S : Finset V}
     (hS : S ∈ C) : absorptionTime P S = u S := by
   classical
-  have hdet := fsMatrix_det_ne_zero hP
-  set τ := (fsMatrix P)⁻¹ *ᵥ rhsAbs with hτ
-  have hsys : fsMatrix P *ᵥ τ = rhsAbs := by
-    rw [hτ, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdet),
-      Matrix.one_mulVec]
+  set τ := (fsMatrix P)⁻¹ *ᵥ rhsAbs
+  have hsys : fsMatrix P *ᵥ τ = rhsAbs := fsMatrix_solve hP _
   have hτS : ∀ T, absorptionTime P T = τ T := fun T => absorptionTime_eq_of_fsMatrix hP hsys T
   have hτ0 : τ ∅ = 0 := by simpa [rhsAbs] using ends_of_fsMatrix hsys (Or.inl rfl)
   have hτV : τ univ = 0 := by simpa [rhsAbs] using ends_of_fsMatrix hsys (Or.inr rfl)
@@ -928,18 +872,14 @@ private theorem tendsto_of_fsMatrix [Nonempty V] {ι : Type*} {l : Filter ι}
       exact (continuous_apply S').continuousAt.tendsto.comp hF
   have hC := hmul hrC
   -- eventually the quantities are the solutions
-  have hsolve : ∀ i, IsGood (Q i) → ∀ c, fsMatrix (Q i) *ᵥ ((fsMatrix (Q i))⁻¹ *ᵥ c) = c := by
-    intro i hi c
-    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr
-      (fsMatrix_det_ne_zero hi)), Matrix.one_mulVec]
   have hevF : ∀ᶠ i in l, ∀ T, fixationProbFrom (Q i) T =
       ((fsMatrix (Q i))⁻¹ *ᵥ rhsFix (Q i)) T :=
-    hgood.mono fun i hi T => fixationProbFrom_eq_of_fsMatrix hi (hsolve i hi _) T
+    hgood.mono fun _ hi T => (inv_mulVec_rhsFix hi T).symm
   refine ⟨?_, ?_, fun hne => ?_⟩
   · exact ((continuous_apply S).continuousAt.tendsto.comp hF).congr'
       (hevF.mono fun i hi => (hi S).symm)
   · exact ((continuous_apply S).continuousAt.tendsto.comp hA).congr'
-      (hgood.mono fun i hi => (absorptionTime_eq_of_fsMatrix hi (hsolve i hi _) S).symm)
+      (hgood.mono fun i hi => (absorptionTime_eq_of_fsMatrix hi (fsMatrix_solve hi _) S).symm)
   · have hlimF := (continuous_apply S).continuousAt.tendsto.comp hF
     have hev2 : ∀ᶠ i in l, ((fsMatrix (Q i))⁻¹ *ᵥ rhsFix (Q i)) S ≠ 0 :=
       hlimF.eventually_ne hne
@@ -951,7 +891,7 @@ private theorem tendsto_of_fsMatrix [Nonempty V] {ι : Type*} {l : Filter ι}
       funext T
       simp only [rhsCond, hiF T]
     rw [fixationTime_eq_of_fsMatrix hi (v := (fsMatrix (Q i))⁻¹ *ᵥ
-      rhsCond ((fsMatrix (Q i))⁻¹ *ᵥ rhsFix (Q i))) (by rw [hsolve i hi, hrw]) hFS, hiF S]
+      rhsCond ((fsMatrix (Q i))⁻¹ *ᵥ rhsFix (Q i))) (by rw [fsMatrix_solve hi, hrw]) hFS, hiF S]
     rfl
 
 end Linear
@@ -1241,22 +1181,12 @@ private theorem redMatrix_empty_eq_zero {S : Finset V} (hS : S ≠ ∅) : redMat
 private theorem fixationProbFrom_redMatrix [Nonempty V] (hG : G.Connected) (hq : IsKernel G q)
     (hspread : Spreads G q) {S : Finset V} (hS : S ≠ ∅) :
     fixationProbFrom (redMatrix G q) S = 1 := by
-  have hgood := redMatrix_isGood hG hq hspread
-  obtain ⟨hst, h0, hV, hreach⟩ := hgood
   have hne : (∅ : Finset V) ≠ univ := (univ_nonempty (α := V)).ne_empty.symm
-  have key := Matrix.limUnder_pow_apply_eq_of_harmonic hst (B := {T | T = ∅ ∨ T = univ})
-    (fun b hb => by rcases hb with rfl | rfl; · exact h0
-                    · exact hV) (fun T hT => ?_) (z := univ) (Or.inr rfl)
-    (φ := fun T => if T = ∅ then 0 else 1) (fun T hT => ?_) (by simp [hne.symm])
-    (fun b hb hbV => by rcases hb with rfl | rfl; · simp
-                        · exact absurd rfl hbV) S
-  · have h2 : fixationProbFrom (redMatrix G q) S =
-        limUnder atTop fun n => (redMatrix G q ^ n) S univ := rfl
-    rw [h2, key]
-    simp [hS]
-  · obtain ⟨n, b, hb, hpos⟩ := hreach T (fun h => hT (Or.inl h)) (fun h => hT (Or.inr h))
-    exact ⟨n, b, by simpa using hb, hpos⟩
-  · have hT0 : T ≠ ∅ := fun h => hT (Or.inl h)
+  have key := fixation_eq_of_harmonic (redMatrix_isGood hG hq hspread)
+    (v := fun T => if T = ∅ then 0 else 1) (by simp) (by simp [hne.symm]) (fun T hT => ?_) S
+  · simpa [hS] using key
+  · have hst := (redMatrix_isGood hG hq hspread).1
+    have hT0 : T ≠ ∅ := fun h => hT (Or.inl h)
     have hφ : ∀ U : Finset V, (if U = ∅ then (0 : ℝ) else 1) = 1 - (if U = ∅ then 1 else 0) :=
       fun U => by split_ifs <;> ring
     simp only [hT0, ↓reduceIte, hφ, mul_sub, mul_one, sum_sub_distrib, mul_ite, mul_zero,
@@ -1289,24 +1219,18 @@ theorem tendsto_atTop_of_tendsto_kernel [Nonempty V] {q : V → Finset V → ℝ
     exact transitionMatrix_isGood hG hkr hr
   obtain ⟨-, hA, hT⟩ := tendsto_of_fsMatrix (tendsto_transitionMatrix_atTop_of_tendsto hk hlim)
     (fsMatrix_det_ne_zero hred) hgood S
-  have hsolve : ∀ c, fsMatrix (redMatrix G q) *ᵥ ((fsMatrix (redMatrix G q))⁻¹ *ᵥ c) = c := by
-    intro c
-    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr
-      (fsMatrix_det_ne_zero hred)), Matrix.one_mulVec]
-  have hΦ : ∀ T, ((fsMatrix (redMatrix G q))⁻¹ *ᵥ rhsFix (redMatrix G q)) T =
-      fixationProbFrom (redMatrix G q) T := fun T =>
-    (fixationProbFrom_eq_of_fsMatrix hred (hsolve _) T).symm
   have hrhs : rhsCond ((fsMatrix (redMatrix G q))⁻¹ *ᵥ rhsFix (redMatrix G q)) = rhsAbs := by
     funext T
     simp only [rhsCond, rhsAbs]
     by_cases hT : T = ∅ ∨ T = univ
     · simp only [hT, ↓reduceIte]
     · simp only [hT, ↓reduceIte]
-      rw [hΦ T, fixationProbFrom_redMatrix hG hq hspread (fun h => hT (Or.inl h))]
+      rw [inv_mulVec_rhsFix hred T,
+        fixationProbFrom_redMatrix hG hq hspread (fun h => hT (Or.inl h))]
   have h1 : ((fsMatrix (redMatrix G q))⁻¹ *ᵥ rhsFix (redMatrix G q)) S = 1 := by
-    rw [hΦ S, fixationProbFrom_redMatrix hG hq hspread hS0]
+    rw [inv_mulVec_rhsFix hred S, fixationProbFrom_redMatrix hG hq hspread hS0]
   have hτ : ((fsMatrix (redMatrix G q))⁻¹ *ᵥ rhsAbs) S = absorptionTime (redMatrix G q) S :=
-    (absorptionTime_eq_of_fsMatrix hred (hsolve _) S).symm
+    (absorptionTime_eq_of_fsMatrix hred (fsMatrix_solve hred _) S).symm
   refine ⟨by rwa [hτ] at hA, ?_⟩
   have := hT (by rw [h1]; exact one_ne_zero)
   rwa [hrhs, h1, div_one, hτ] at this
@@ -1322,37 +1246,16 @@ private theorem tendsto_atTop_of_kernel [Nonempty V] {q : V → Finset V → ℝ
     (eventually_gt_atTop 0).mono fun r hr => transitionMatrix_isGood hG hq hr
   obtain ⟨hF, -, -⟩ := tendsto_of_fsMatrix (tendsto_transitionMatrix_atTop hq)
     (fsMatrix_det_ne_zero hred) hgood S
-  have hsolve : ∀ c, fsMatrix (redMatrix G q) *ᵥ ((fsMatrix (redMatrix G q))⁻¹ *ᵥ c) = c := by
-    intro c
-    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr
-      (fsMatrix_det_ne_zero hred)), Matrix.one_mulVec]
-  have hΦ : ∀ T, ((fsMatrix (redMatrix G q))⁻¹ *ᵥ rhsFix (redMatrix G q)) T =
-      fixationProbFrom (redMatrix G q) T := fun T =>
-    (fixationProbFrom_eq_of_fsMatrix hred (hsolve _) T).symm
-  have h1 : ((fsMatrix (redMatrix G q))⁻¹ *ᵥ rhsFix (redMatrix G q)) S = 1 := by
-    rw [hΦ S, fixationProbFrom_redMatrix hG hq hspread hS0]
+  rw [inv_mulVec_rhsFix hred, fixationProbFrom_redMatrix hG hq hspread hS0] at hF
   obtain ⟨hA, hT⟩ := tendsto_atTop_of_tendsto_kernel hG hq hspread
     (Eventually.of_forall fun _ => hq) (fun _ _ => tendsto_const_nhds) hS0
-  exact ⟨by rwa [h1] at hF, _, hA, hT⟩
+  exact ⟨hF, _, hA, hT⟩
 
 -- The absorption time from a set other than `∅` and `V` is at least `1`.
 theorem one_le_absorptionTime [Nonempty V] {P : Matrix (Finset V) (Finset V) ℝ} (hP : IsGood P)
     {S : Finset V} (hS0 : S ≠ ∅) (hSU : S ≠ univ) : 1 ≤ absorptionTime P S := by
-  have hdet := fsMatrix_det_ne_zero hP
-  have hsys : fsMatrix P *ᵥ ((fsMatrix P)⁻¹ *ᵥ rhsAbs) = rhsAbs := by
-    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdet),
-      Matrix.one_mulVec]
-  obtain ⟨hst, h0, hV, hreach⟩ := hP
-  have hv0 : ((fsMatrix P)⁻¹ *ᵥ rhsAbs) ∅ = 0 := by
-    simpa [rhsAbs] using ends_of_fsMatrix hsys (Or.inl rfl)
-  have hvV : ((fsMatrix P)⁻¹ *ᵥ rhsAbs) univ = 0 := by
-    simpa [rhsAbs] using ends_of_fsMatrix hsys (Or.inr rfl)
-  have hsum := hasSum_absorptionTime hst h0 hV hreach hv0 hvV (fun T h1 h2 => by
-    have hT : ¬(T = ∅ ∨ T = univ) := by tauto
-    have := harmonic_of_fsMatrix hsys hT
-    rw [hv0, hvV] at this
-    simp only [rhsAbs, ite_eq_right_of_eq_false _ _ (eq_false hT)] at this
-    linarith) S
+  have hsum := hasSum_absorptionTime_of_fsMatrix hP (fsMatrix_solve hP rhsAbs) S
+  have hst := hP.1
   have hne : (∅ : Finset V) ≠ univ := (univ_nonempty (α := V)).ne_empty.symm
   have hnonneg : ∀ t : ℕ, 0 ≤ 1 - (P ^ t) S ∅ - (P ^ t) S univ := fun t => by
     have hpow := Submonoid.pow_mem (Matrix.rowStochastic ℝ (Finset V)) hst t
@@ -1585,29 +1488,18 @@ private theorem lazyMatrix_isGood [Nonempty V] (hG : G.Connected) (hq : IsKernel
 private theorem fixationProbFrom_lazyMatrix [Nonempty V] (hG : G.Connected) (hq : IsKernel G q)
     (hr : 0 < r) {K : ℝ} (hK : 1 ≤ K) (hrK : r ≤ K) (S : Finset V) :
     fixationProbFrom (lazyMatrix G q r K) S = fixationProbFrom (transitionMatrix G q r) S := by
-  obtain ⟨hst, h0, hV, hreach⟩ := lazyMatrix_isGood hG hq hr hK hrK (G := G)
-  obtain ⟨hstP, h0P, hVP, hreachP⟩ := transitionMatrix_isGood hG hq hr (G := G)
-  have hne : (∅ : Finset V) ≠ univ := (univ_nonempty (α := V)).ne_empty.symm
-  have h2 : fixationProbFrom (lazyMatrix G q r K) S =
-      limUnder atTop fun n => (lazyMatrix G q r K ^ n) S univ := rfl
-  rw [h2]
-  refine Matrix.limUnder_pow_apply_eq_of_harmonic hst (B := {T | T = ∅ ∨ T = univ})
-    (fun b hb => by rcases hb with rfl | rfl; · exact h0
-                    · exact hV) (fun T hT => ?_) (Or.inr rfl)
-    (φ := fun T => fixationProbFrom (transitionMatrix G q r) T) (fun T hT => ?_)
-    (Matrix.limUnder_pow_apply_self_of_absorbing hstP hVP)
-    (fun b hb hbV => by rcases hb with rfl | rfl
-                        · exact Matrix.limUnder_pow_apply_eq_zero_of_absorbing hstP h0P hne
-                        · exact absurd rfl hbV) S
-  · obtain ⟨n, b, hb, hpos⟩ := hreach T (fun h => hT (Or.inl h)) (fun h => hT (Or.inr h))
-    exact ⟨n, b, by simpa using hb, hpos⟩
-  · have hharm : fixationProbFrom (transitionMatrix G q r) T =
-        ∑ y, transitionMatrix G q r T y * fixationProbFrom (transitionMatrix G q r) y :=
-      Matrix.limUnder_pow_apply_eq_sum_of_absorbing hstP hVP T
-    simp only [lazyMatrix, Matrix.of_apply, add_mul, sum_add_distrib, mul_assoc, ← mul_sum,
-      mul_ite, mul_one, mul_zero, ite_mul, zero_mul, sum_ite_eq, mem_univ, ↓reduceIte]
-    rw [← hharm]
-    ring
+  obtain ⟨hstP, h0P, hVP, -⟩ := transitionMatrix_isGood hG hq hr
+  refine fixation_eq_of_harmonic (lazyMatrix_isGood hG hq hr hK hrK)
+    (v := fixationProbFrom (transitionMatrix G q r))
+    (Matrix.limUnder_pow_apply_eq_zero_of_absorbing hstP h0P univ_nonempty.ne_empty.symm)
+    (Matrix.limUnder_pow_apply_self_of_absorbing hstP hVP) (fun T _ => ?_) S
+  have hharm : fixationProbFrom (transitionMatrix G q r) T =
+      ∑ y, transitionMatrix G q r T y * fixationProbFrom (transitionMatrix G q r) y :=
+    Matrix.limUnder_pow_apply_eq_sum_of_absorbing hstP hVP T
+  simp only [lazyMatrix, Matrix.of_apply, add_mul, sum_add_distrib, mul_assoc, ← mul_sum,
+    mul_ite, mul_one, mul_zero, ite_mul, zero_mul, sum_ite_eq, mem_univ, ↓reduceIte]
+  rw [← hharm]
+  ring
 
 -- The fixation probability is monotone in the set of mutants.
 private theorem fixationProbFrom_mono [Nonempty V] (hG : G.Connected) (hq : IsKernel G q)
@@ -1789,19 +1681,11 @@ private theorem fixationProbFrom_le_of_dom [Nonempty V] (hG : G.Connected) (hq :
   have hharm : fixationProbFrom (transitionMatrix G q' r) T = ∑ U, transitionMatrix G q' r T U *
       fixationProbFrom (transitionMatrix G q' r) U :=
     Matrix.limUnder_pow_apply_eq_sum_of_absorbing hst' hV' T
-  have hδ := sum_transitionMatrix_mul_sub (G := G) (q := q) (q' := q') (r := r) T
-    (fun U => fixationProbFrom (transitionMatrix G q' r) U)
-  have h0 : 0 ≤ ∑ v ∈ T, fitness r T v / (∑ w, fitness r T w) *
-      (∑ A ∈ (G.neighborFinset v).powerset,
-          q' v A * fixationProbFrom (transitionMatrix G q' r) (T ∪ A) -
-        ∑ A ∈ (G.neighborFinset v).powerset,
-          q v A * fixationProbFrom (transitionMatrix G q' r) (T ∪ A)) :=
-    sum_nonneg fun v hv => mul_nonneg (div_nonneg (fitness_pos hr T v).le
-      (sum_nonneg fun w _ => (fitness_pos hr T w).le)) (sub_nonneg.mpr (hdom T v hv))
-  linarith
+  rw [hharm, ← sub_nonneg, sum_transitionMatrix_mul_sub]
+  exact sum_nonneg fun v hv => mul_nonneg (div_nonneg (fitness_pos hr T v).le
+    (sum_nonneg fun w _ => (fitness_pos hr T w).le)) (sub_nonneg.mpr (hdom T v hv))
 
--- If `q'` moves every monotone function more than `q`, the fixation probabilities under `q` lie
--- below those under `q'`, with a margin `δ(S)` at every set.
+-- The one-step gain under `q'` is a lower bound on the gain in fixation probability.
 private theorem fixationProbFrom_le_add [Nonempty V] (hG : G.Connected) (hq : IsKernel G q)
     (hq' : IsKernel G q') (hr : 0 < r)
     (hdom : ∀ S, ∀ v ∈ S, ∑ A ∈ (G.neighborFinset v).powerset,
@@ -1810,45 +1694,20 @@ private theorem fixationProbFrom_le_add [Nonempty V] (hG : G.Connected) (hq : Is
         q' v A * fixationProbFrom (transitionMatrix G q' r) (S ∪ A)) (S : Finset V) :
     fixationProbFrom (transitionMatrix G q r) S +
         (∑ T, transitionMatrix G q' r S T * fixationProbFrom (transitionMatrix G q' r) T -
-          ∑ T, transitionMatrix G q r S T * fixationProbFrom (transitionMatrix G q' r) T) *
-          (if S = ∅ ∨ S = univ then 0 else 1) ≤
+          ∑ T, transitionMatrix G q r S T * fixationProbFrom (transitionMatrix G q' r) T) ≤
       fixationProbFrom (transitionMatrix G q' r) S := by
   set P := transitionMatrix G q r
   set P' := transitionMatrix G q' r
   set u := fun T => fixationProbFrom P' T
-  obtain ⟨hst, h0, hV, hreach⟩ := transitionMatrix_isGood hG hq hr (G := G)
-  obtain ⟨hst', h0', hV', hreach'⟩ := transitionMatrix_isGood hG hq' hr (G := G)
-  have hne : (∅ : Finset V) ≠ univ := (univ_nonempty (α := V)).ne_empty.symm
-  have hu0 : u ∅ = 0 := Matrix.limUnder_pow_apply_eq_zero_of_absorbing hst' h0' hne
-  have huV : u univ = 1 := Matrix.limUnder_pow_apply_self_of_absorbing hst' hV'
-  have hharm : ∀ T, u T = ∑ U, P' T U * u U := fun T =>
-    Matrix.limUnder_pow_apply_eq_sum_of_absorbing hst' hV' T
-  -- the margin is nonnegative
-  have hδ : ∀ T, 0 ≤ ∑ U, P' T U * u U - ∑ U, P T U * u U := fun T => by
-    rw [sum_transitionMatrix_mul_sub]
-    exact sum_nonneg fun v hv => mul_nonneg (div_nonneg (fitness_pos hr T v).le
-      (sum_nonneg fun w _ => (fitness_pos hr T w).le)) (sub_nonneg.mpr (hdom T v hv))
-  -- `u` is superharmonic for `P`, so `Φ_P ≤ u`
-  have hle : ∀ T, fixationProbFrom P T ≤ u T := fixationProbFrom_le_of_superharmonic
-    (transitionMatrix_isGood hG hq hr) hu0 huV fun T _ _ => by
-      have := hδ T
-      rw [← hharm T] at this
-      linarith
-  by_cases hS : S = ∅ ∨ S = univ
-  · simp only [hS, ↓reduceIte, mul_zero, add_zero]
-    exact hle S
-  · simp only [hS, ↓reduceIte, mul_one]
-    -- `u - Φ_P` solves the first-step equations of `P` with the source term `δ`
-    have hΦ : fixationProbFrom P S = ∑ T, P S T * fixationProbFrom P T :=
-      Matrix.limUnder_pow_apply_eq_sum_of_absorbing hst hV S
-    have hw : 0 ≤ ∑ T, P S T * (u T - fixationProbFrom P T) := sum_nonneg fun T _ =>
-      mul_nonneg (Matrix.nonneg_of_mem_rowStochastic hst) (sub_nonneg.mpr (hle T))
-    have hsplit : ∑ T, P S T * (u T - fixationProbFrom P T) =
-        ∑ T, P S T * u T - ∑ T, P S T * fixationProbFrom P T := by
-      rw [← sum_sub_distrib]
-      exact sum_congr rfl fun T _ => by ring
-    rw [← hharm S] at *
-    linarith
+  obtain ⟨hst, -, hV, -⟩ := transitionMatrix_isGood hG hq hr
+  have hle : ∀ T, fixationProbFrom P T ≤ u T := fixationProbFrom_le_of_dom hG hq hq' hr hdom
+  have hΦ : fixationProbFrom P S = ∑ T, P S T * fixationProbFrom P T :=
+    Matrix.limUnder_pow_apply_eq_sum_of_absorbing hst hV S
+  have hharm : u S = ∑ U, P' S U * u U := Matrix.limUnder_pow_apply_eq_sum_of_absorbing
+    (transitionMatrix_mem_rowStochastic hq' hr) (transitionMatrix_univ hq' hr) S
+  have hw : ∑ T, P S T * fixationProbFrom P T ≤ ∑ T, P S T * u T :=
+    sum_le_sum fun T _ => mul_le_mul_of_nonneg_left (hle T) (Matrix.nonneg_of_mem_rowStochastic hst)
+  linarith
 
 -- A spreading process fixes with positive probability from every nonempty set.
 private theorem fixationProbFrom_pos [Nonempty V] (hG : G.Connected) (hq : IsKernel G q)
@@ -1911,6 +1770,16 @@ theorem singleton_identity [Nonempty V] (hG : G.Connected) (hq : IsKernel G q) (
   rw [hexp] at hharm
   linear_combination hharm + Φ {v} * hsum
 
+omit [DecidableEq V] in
+-- A kernel moves a monotone function less than the whole neighbourhood does.
+private theorem sum_kernel_mul_le {q : V → Finset V → ℝ} (hq : IsKernel G q) (v : V)
+    {h : Finset V → ℝ} (hh : ∀ A A', A ⊆ A' → h A ≤ h A') :
+    ∑ A ∈ (G.neighborFinset v).powerset, q v A * h A ≤ h (G.neighborFinset v) := by
+  calc ∑ A ∈ (G.neighborFinset v).powerset, q v A * h A
+      ≤ ∑ A ∈ (G.neighborFinset v).powerset, q v A * h (G.neighborFinset v) :=
+        sum_le_sum fun A hA => mul_le_mul_of_nonneg_left (hh _ _ (mem_powerset.mp hA)) (hq.1 v A)
+    _ = h (G.neighborFinset v) := by rw [← sum_mul, hq.2 v, one_mul]
+
 -- A single mutant fixes with smaller probability than its closed neighbourhood.
 private theorem fixationProbFrom_singleton_lt [Nonempty V] (hG : G.Connected) (hq : IsKernel G q)
     (hr : 0 < r) (hspread : Spreads G q) {v : V} (hv : ({v} : Finset V) ≠ univ) :
@@ -1918,44 +1787,18 @@ private theorem fixationProbFrom_singleton_lt [Nonempty V] (hG : G.Connected) (h
       fixationProbFrom (transitionMatrix G q r) (insert v (G.neighborFinset v)) := by
   set P := transitionMatrix G q r
   set Φ := fun T => fixationProbFrom P T
-  obtain ⟨hst, h0, hV, -⟩ := transitionMatrix_isGood hG hq hr (G := G)
-  have hne : (∅ : Finset V) ≠ univ := (univ_nonempty (α := V)).ne_empty.symm
-  have hΦ0 : Φ ∅ = 0 := Matrix.limUnder_pow_apply_eq_zero_of_absorbing hst h0 hne
-  have hharm : Φ {v} = ∑ T, P {v} T * Φ T := Matrix.limUnder_pow_apply_eq_sum_of_absorbing hst hV _
-  rw [sum_transitionMatrix_mul_eq_moveExp] at hharm
   set N := insert v (G.neighborFinset v)
   have hF : 0 < ∑ w, fitness r {v} w := sum_pos (fun w _ => fitness_pos hr _ w) univ_nonempty
   -- the mutant's move
   have hmut : moveExp G q {v} v Φ ≤ Φ N := by
     simp only [moveExp, mem_singleton_self, ↓reduceIte]
-    calc ∑ A ∈ (G.neighborFinset v).powerset, q v A * Φ ({v} ∪ A)
-        ≤ ∑ A ∈ (G.neighborFinset v).powerset, q v A * Φ N := sum_le_sum fun A hA =>
-          mul_le_mul_of_nonneg_left (fixationProbFrom_mono hG hq hr (by
-            rw [singleton_union]
-            exact insert_subset_insert v (mem_powerset.mp hA))) (hq.1 v A)
-      _ = Φ N := by rw [← sum_mul, hq.2 v, one_mul]
-  -- the moves of the residents
-  have hres : ∀ w ∈ univ.erase v, moveExp G q {v} w Φ = (1 - dispersal G w v) * Φ {v} := by
-    intro w hw
-    have hwv : w ∉ ({v} : Finset V) := by simpa using ne_of_mem_erase hw
-    simp only [moveExp, hwv, ↓reduceIte]
-    rw [← add_sum_erase univ _ (mem_univ v), erase_singleton, hΦ0, mul_zero, zero_add]
-    have : ∀ u ∈ univ.erase v, dispersal G w u * Φ (({v} : Finset V).erase u) =
-        dispersal G w u * Φ {v} := fun u hu => by
-      rw [erase_eq_of_notMem (by simpa [eq_comm] using ne_of_mem_erase hu)]
-    rw [sum_congr rfl this, ← sum_mul]
-    congr 1
-    have h1 := sum_dispersal (G := G) w
-    rw [← add_sum_erase univ _ (mem_univ v)] at h1
-    linarith
+    change _ ≤ Φ (insert v (G.neighborFinset v))
+    rw [← singleton_union]
+    exact sum_kernel_mul_le hq v (h := fun A => Φ ({v} ∪ A)) fun A B h =>
+      fixationProbFrom_mono hG hq hr (union_subset_union (subset_refl _) h)
   -- a neighbour of `v` can replace it
-  obtain ⟨w₀, hw₀⟩ : ∃ w, w ≠ v := by
-    by_contra hc
-    push Not at hc
-    exact hv (eq_univ_of_forall fun w => by simp [hc w])
-  have : Nontrivial V := nontrivial_of_ne w₀ v hw₀
-  have hdeg : G.degree v ≠ 0 := (hG.preconnected.degree_pos_of_nontrivial v).ne'
-  obtain ⟨z, hz⟩ := (G.degree_pos_iff_exists_adj v).mp (Nat.pos_of_ne_zero hdeg)
+  obtain ⟨x, hx, z, _, hxz⟩ := exists_boundary_adj hG (singleton_ne_empty v) hv
+  have hz : G.Adj v z := mem_singleton.mp hx ▸ hxz
   have hκ : 0 < ∑ w ∈ univ.erase v, fitness r {v} w / (∑ x, fitness r {v} x) * dispersal G w v := by
     have hterm : ∀ w ∈ univ.erase v, 0 ≤ fitness r {v} w / (∑ x, fitness r {v} x) *
         dispersal G w v := fun w _ => mul_nonneg (div_nonneg (fitness_pos hr _ w).le hF.le)
@@ -1964,34 +1807,42 @@ private theorem fixationProbFrom_singleton_lt [Nonempty V] (hG : G.Connected) (h
       mem_univ z⟩))
     exact mul_pos (div_pos (fitness_pos hr _ z) hF) (dispersal_pos_of_adj (G := G) hz.symm)
   have hNpos : 0 < Φ N := fixationProbFrom_pos hG hq hr hspread (insert_ne_empty v _)
-  -- combine
-  rw [← add_sum_erase univ (fun w => fitness r {v} w / (∑ x, fitness r {v} x) *
-    moveExp G q {v} w Φ) (mem_univ v)] at hharm
-  have hres_sum : ∑ w ∈ univ.erase v, fitness r {v} w / (∑ x, fitness r {v} x) *
-      moveExp G q {v} w Φ = ∑ w ∈ univ.erase v, fitness r {v} w / (∑ x, fitness r {v} x) *
-        ((1 - dispersal G w v) * Φ {v}) := sum_congr rfl fun w hw => by rw [hres w hw]
-  rw [hres_sum] at hharm
-  have hsum : fitness r {v} v / (∑ x, fitness r {v} x) +
-      ∑ w ∈ univ.erase v, fitness r {v} w / (∑ x, fitness r {v} x) = 1 := by
-    rw [add_sum_erase univ (fun w => fitness r {v} w / (∑ x, fitness r {v} x)) (mem_univ v),
-      ← sum_div, div_self hF.ne']
   set a := fitness r {v} v / (∑ x, fitness r {v} x)
   set κ := ∑ w ∈ univ.erase v, fitness r {v} w / (∑ x, fitness r {v} x) * dispersal G w v
-  have hexp : ∑ w ∈ univ.erase v, fitness r {v} w / (∑ x, fitness r {v} x) *
-      ((1 - dispersal G w v) * Φ {v}) =
-      (∑ w ∈ univ.erase v, fitness r {v} w / (∑ x, fitness r {v} x)) * Φ {v} - κ * Φ {v} := by
-    rw [sum_mul, sum_mul, ← sum_sub_distrib]
-    exact sum_congr rfl fun w _ => by ring
-  rw [hexp] at hharm
   have ha : 0 < a := div_pos (fitness_pos hr _ v) hF
-  have hkey : (a + κ) * Φ {v} = a * moveExp G q {v} v Φ := by
-    linear_combination hharm + Φ {v} * hsum
+  have hkey : (a + κ) * Φ {v} = a * moveExp G q {v} v Φ := singleton_identity hG hq hr
   have h1 : (a + κ) * Φ {v} ≤ a * Φ N := by
     rw [hkey]
     exact mul_le_mul_of_nonneg_left hmut ha.le
   have h2 : a * Φ N < (a + κ) * Φ N := by nlinarith
   have h3 : (a + κ) * Φ {v} < (a + κ) * Φ N := lt_of_le_of_lt h1 h2
   exact lt_of_mul_lt_mul_left h3 (by linarith)
+
+-- A positive gain proportional to the range of every monotone observable gives a strict
+-- comparison at a singleton whose closed neighbourhood has larger fixation probability.
+private theorem fixationProbFrom_lt_of_margin [Nonempty V] (hG : G.Connected) (hq : IsKernel G q)
+    (hq' : IsKernel G q') (hr : 0 < r)
+    (hgap : ∀ w (f : Finset V → ℝ), (∀ A B, A ⊆ B → f A ≤ f B) → ∃ ε > (0 : ℝ),
+      ∑ A ∈ (G.neighborFinset w).powerset, q w A * f A + ε * (f (G.neighborFinset w) - f ∅) ≤
+        ∑ A ∈ (G.neighborFinset w).powerset, q' w A * f A)
+    {v : V} (hlt : fixationProbFrom (transitionMatrix G q' r) {v} <
+      fixationProbFrom (transitionMatrix G q' r) (insert v (G.neighborFinset v))) :
+    fixationProbFrom (transitionMatrix G q r) {v} <
+      fixationProbFrom (transitionMatrix G q' r) {v} := by
+  let Φ := fixationProbFrom (transitionMatrix G q' r)
+  have hmono (S A B : Finset V) (h : A ⊆ B) : Φ (S ∪ A) ≤ Φ (S ∪ B) :=
+    fixationProbFrom_mono hG hq' hr (union_subset_union (subset_refl S) h)
+  have key := fixationProbFrom_le_add hG hq hq' hr (fun S w _ => by
+    obtain ⟨ε, hε, h⟩ := hgap w (fun A => Φ (S ∪ A)) (hmono S)
+    exact (le_add_of_nonneg_right (mul_nonneg hε.le
+      (sub_nonneg.mpr (hmono S _ _ (empty_subset _))))).trans h) {v}
+  rw [sum_transitionMatrix_mul_sub, sum_singleton] at key
+  obtain ⟨ε, hε, h⟩ := hgap v (fun A => Φ ({v} ∪ A)) (hmono {v})
+  rw [union_empty, singleton_union] at h
+  have hgain := (lt_add_of_pos_right _ (mul_pos hε (sub_pos.mpr hlt))).trans_le h
+  have hF := div_pos (fitness_pos hr {v} v)
+    (sum_pos (fun w _ => fitness_pos hr {v} w) univ_nonempty)
+  exact (lt_add_of_pos_right _ (mul_pos hF (sub_pos.mpr hgain))).trans_le key
 
 end Compare
 
@@ -2045,16 +1896,6 @@ theorem binomialMatrix_zero : binomialMatrix G r 0 = bernoulliMatrix G r 0 := by
     simp only [binomialKernel, bernoulliKernel, zero_pow h0, zero_mul, hA0, ↓reduceIte, add_zero,
       ite_self]
 
-omit [DecidableEq V] in
--- A kernel moves a monotone function less than the whole neighbourhood does.
-private theorem sum_kernel_mul_le {q : V → Finset V → ℝ} (hq : IsKernel G q) (v : V)
-    {h : Finset V → ℝ} (hh : ∀ A A', A ⊆ A' → h A ≤ h A') :
-    ∑ A ∈ (G.neighborFinset v).powerset, q v A * h A ≤ h (G.neighborFinset v) := by
-  calc ∑ A ∈ (G.neighborFinset v).powerset, q v A * h A
-      ≤ ∑ A ∈ (G.neighborFinset v).powerset, q v A * h (G.neighborFinset v) :=
-        sum_le_sum fun A hA => mul_le_mul_of_nonneg_left (hh _ _ (mem_powerset.mp hA)) (hq.1 v A)
-    _ = h (G.neighborFinset v) := by rw [← sum_mul, hq.2 v, one_mul]
-
 -- Bernoulli proliferation with `p = 1` fixes at least as often as any process with the same
 -- resident moves.
 private theorem fixationProbFrom_le_bernoulli_one [Nonempty V] (hG : G.Connected) (hr : 0 < r)
@@ -2071,90 +1912,25 @@ theorem fixationProbFrom_bernoulli_lt [Nonempty V] (hG : G.Connected) (hr : 0 < 
     (hv : ({v} : Finset V) ≠ univ) {p p' : ℝ} (hp' : 0 ≤ p') (hpp : p' < p) (hp : p ≤ 1) :
     fixationProbFrom (bernoulliMatrix G r p') {v} <
       fixationProbFrom (bernoulliMatrix G r p) {v} := by
-  unfold bernoulliMatrix
-  have hk' := bernoulliKernel_isKernel (G := G) hp' (by linarith)
-  have hk := bernoulliKernel_isKernel (G := G) (by linarith) hp
-  have hmono : ∀ T T', T ⊆ T' → fixationProbFrom (transitionMatrix G (bernoulliKernel G p) r) T ≤
-      fixationProbFrom (transitionMatrix G (bernoulliKernel G p) r) T' := fun T T' h =>
-    fixationProbFrom_mono hG hk hr h
-  have key := fixationProbFrom_le_add hG hk' hk hr (fun T w _ => by
-    rw [sum_bernoulliKernel_mul, sum_bernoulliKernel_mul]
-    have h1 := hmono _ _ (union_subset_union (subset_refl T) (empty_subset (G.neighborFinset w)))
-    nlinarith [mul_nonneg (sub_nonneg.mpr hpp.le) (sub_nonneg.mpr h1)]) {v}
-  have hS : ¬(({v} : Finset V) = ∅ ∨ ({v} : Finset V) = univ) := by
-    rintro (h | h)
-    · exact singleton_ne_empty v h
-    · exact hv h
-  simp only [hS, ↓reduceIte, mul_one] at key
-  rw [sum_transitionMatrix_mul_sub, sum_singleton, sum_bernoulliKernel_mul,
-    sum_bernoulliKernel_mul, union_empty, singleton_union] at key
-  have hlt := fixationProbFrom_singleton_lt hG hk hr (bernoulliKernel_spreads (by linarith)) hv
-  have hF : 0 < fitness r {v} v / ∑ w, fitness r {v} w :=
-    div_pos (fitness_pos hr _ v) (sum_pos (fun w _ => fitness_pos hr _ w) univ_nonempty)
-  have : 0 < (fitness r {v} v / ∑ w, fitness r {v} w) *
-      (p * fixationProbFrom (transitionMatrix G (bernoulliKernel G p) r)
-          (insert v (G.neighborFinset v)) +
-        (1 - p) * fixationProbFrom (transitionMatrix G (bernoulliKernel G p) r) {v} -
-        (p' * fixationProbFrom (transitionMatrix G (bernoulliKernel G p) r)
-          (insert v (G.neighborFinset v)) +
-          (1 - p') * fixationProbFrom (transitionMatrix G (bernoulliKernel G p) r) {v})) := by
-    apply mul_pos hF
-    nlinarith
-  linarith
+  have hk := bernoulliKernel_isKernel (G := G) (hp'.trans hpp.le) hp
+  refine fixationProbFrom_lt_of_margin hG (bernoulliKernel_isKernel hp' (hpp.le.trans hp)) hk hr
+    (fun w f _ => ?_) (fixationProbFrom_singleton_lt hG hk hr
+      (bernoulliKernel_spreads (hp'.trans_lt hpp)) hv)
+  refine ⟨p - p', sub_pos.mpr hpp, ?_⟩
+  rw [sum_bernoulliKernel_mul, sum_bernoulliKernel_mul]
+  exact le_of_eq (by ring)
 
 -- Binomial proliferation: a single mutant fixes strictly more often for a larger `p`.
 private theorem fixationProbFrom_binomial_lt [Nonempty V] (hG : G.Connected) (hr : 0 < r) {v : V}
     (hv : ({v} : Finset V) ≠ univ) {p p' : ℝ} (hp' : 0 ≤ p') (hpp : p' < p) (hp : p ≤ 1) :
     fixationProbFrom (binomialMatrix G r p') {v} <
       fixationProbFrom (binomialMatrix G r p) {v} := by
-  unfold binomialMatrix
-  have hk' := binomialKernel_isKernel (G := G) hp' (by linarith)
-  have hk := binomialKernel_isKernel (G := G) (by linarith) hp
-  have hmono : ∀ T T', T ⊆ T' → fixationProbFrom (transitionMatrix G (binomialKernel G p) r) T ≤
-      fixationProbFrom (transitionMatrix G (binomialKernel G p) r) T' := fun T T' h =>
-    fixationProbFrom_mono hG hk hr h
-  have hbin : ∀ T w, ∑ A ∈ (G.neighborFinset w).powerset, binomialKernel G p' w A *
-        fixationProbFrom (transitionMatrix G (binomialKernel G p) r) (T ∪ A) +
-      (p - p') ^ #(G.neighborFinset w) *
-        (fixationProbFrom (transitionMatrix G (binomialKernel G p) r) (T ∪ G.neighborFinset w) -
-          fixationProbFrom (transitionMatrix G (binomialKernel G p) r) (T ∪ ∅)) ≤
-      ∑ A ∈ (G.neighborFinset w).powerset, binomialKernel G p w A *
-        fixationProbFrom (transitionMatrix G (binomialKernel G p) r) (T ∪ A) := fun T w =>
-    binomial_sum_mono (G.neighborFinset w)
-      (h := fun A => fixationProbFrom (transitionMatrix G (binomialKernel G p) r) (T ∪ A))
-      (fun A A' hAA => hmono _ _ (union_subset_union (subset_refl T) hAA)) hp' hpp.le hp
-  have key := fixationProbFrom_le_add hG hk' hk hr (fun T w _ => by
-    have h1 := hbin T w
-    have h2 : 0 ≤ (p - p') ^ #(G.neighborFinset w) *
-        (fixationProbFrom (transitionMatrix G (binomialKernel G p) r) (T ∪ G.neighborFinset w) -
-          fixationProbFrom (transitionMatrix G (binomialKernel G p) r) (T ∪ ∅)) :=
-      mul_nonneg (pow_nonneg (by linarith) _) (sub_nonneg.mpr (hmono _ _
-        (union_subset_union (subset_refl T) (empty_subset _))))
-    linarith) {v}
-  have hS : ¬(({v} : Finset V) = ∅ ∨ ({v} : Finset V) = univ) := by
-    rintro (h | h)
-    · exact singleton_ne_empty v h
-    · exact hv h
-  simp only [hS, ↓reduceIte, mul_one] at key
-  rw [sum_transitionMatrix_mul_sub, sum_singleton] at key
-  have hlt := fixationProbFrom_singleton_lt hG hk hr (binomialKernel_spreads (by linarith)) hv
-  have hF : 0 < fitness r {v} v / ∑ w, fitness r {v} w :=
-    div_pos (fitness_pos hr _ v) (sum_pos (fun w _ => fitness_pos hr _ w) univ_nonempty)
-  have h1 := hbin {v} v
-  rw [union_empty, singleton_union] at h1
-  have hpos : 0 < (p - p') ^ #(G.neighborFinset v) *
-      (fixationProbFrom (transitionMatrix G (binomialKernel G p) r)
-          (insert v (G.neighborFinset v)) -
-        fixationProbFrom (transitionMatrix G (binomialKernel G p) r) {v}) :=
-    mul_pos (pow_pos (by linarith) _) (sub_pos.mpr hlt)
-  have : 0 < (fitness r {v} v / ∑ w, fitness r {v} w) *
-      (∑ A ∈ (G.neighborFinset v).powerset, binomialKernel G p v A *
-          fixationProbFrom (transitionMatrix G (binomialKernel G p) r) ({v} ∪ A) -
-        ∑ A ∈ (G.neighborFinset v).powerset, binomialKernel G p' v A *
-          fixationProbFrom (transitionMatrix G (binomialKernel G p) r) ({v} ∪ A)) := by
-    apply mul_pos hF
-    linarith
-  linarith
+  have hk := binomialKernel_isKernel (G := G) (hp'.trans hpp.le) hp
+  refine fixationProbFrom_lt_of_margin hG (binomialKernel_isKernel hp' (hpp.le.trans hp)) hk hr
+    (fun w f hf => ?_) (fixationProbFrom_singleton_lt hG hk hr
+      (binomialKernel_spreads (hp'.trans_lt hpp)) hv)
+  exact ⟨(p - p') ^ #(G.neighborFinset w), pow_pos (sub_pos.mpr hpp) _,
+    binomial_sum_mono _ hf hp' hpp.le hp⟩
 
 end MonoP
 
@@ -2190,12 +1966,7 @@ private theorem continuousWithinAt_fixationProbFrom [Nonempty V] (hG : G.Connect
     (Q := fun p => transitionMatrix G (q p) r) (P₀ := transitionMatrix G (q p₀) r)
     (fun S T => ((continuous_transitionMatrix_apply hcont S T).tendsto p₀).mono_left
       nhdsWithin_le_nhds) (fsMatrix_det_ne_zero hgood₀) hgood S
-  have hsolve : fsMatrix (transitionMatrix G (q p₀) r) *ᵥ
-      ((fsMatrix (transitionMatrix G (q p₀) r))⁻¹ *ᵥ rhsFix (transitionMatrix G (q p₀) r)) =
-      rhsFix (transitionMatrix G (q p₀) r) := by
-    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr
-      (fsMatrix_det_ne_zero hgood₀)), Matrix.one_mulVec]
-  rw [← fixationProbFrom_eq_of_fsMatrix hgood₀ hsolve S] at hF
+  rw [inv_mulVec_rhsFix hgood₀] at hF
   exact hF
 
 private theorem continuousOn_meanFixationProb [Nonempty V] (hG : G.Connected) (hr : 0 < r)
@@ -2214,19 +1985,10 @@ theorem fixationProbFrom_bernoulli_zero [Nonempty V] (hG : G.Connected) (hr : 0 
     {T : Finset V} (hT : T ≠ univ) : fixationProbFrom (bernoulliMatrix G r 0) T = 0 := by
   unfold bernoulliMatrix
   have hk := bernoulliKernel_isKernel (G := G) le_rfl zero_le_one
-  obtain ⟨hst, h0, hV, hreach⟩ := transitionMatrix_isGood hG hk hr (G := G)
   have hne : (∅ : Finset V) ≠ univ := (univ_nonempty (α := V)).ne_empty.symm
-  have h2 : fixationProbFrom (transitionMatrix G (bernoulliKernel G 0) r) T =
-      limUnder atTop fun n => (transitionMatrix G (bernoulliKernel G 0) r ^ n) T univ := rfl
-  rw [h2]
-  have key := Matrix.limUnder_pow_apply_eq_of_harmonic hst (B := {U | U = ∅ ∨ U = univ})
-    (fun b hb => by rcases hb with rfl | rfl; · exact h0
-                    · exact hV) (fun U hU => ?_) (z := univ) (Or.inr rfl)
-    (φ := fun U => if U = univ then 1 else 0) (fun U hU => ?_) (by simp)
-    (fun b hb hbV => by simp [hbV]) T
+  have key := fixation_eq_of_harmonic (transitionMatrix_isGood hG hk hr)
+    (v := fun U => if U = univ then 1 else 0) (by simp [hne]) (by simp) (fun U hU => ?_) T
   · simpa [hT] using key
-  · obtain ⟨n, b, hb, hpos⟩ := hreach U (fun h => hU (Or.inl h)) (fun h => hU (Or.inr h))
-    exact ⟨n, b, by simpa using hb, hpos⟩
   · have hUV : U ≠ univ := fun h => hU (Or.inr h)
     simp only [hUV, ↓reduceIte, mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ]
     symm
