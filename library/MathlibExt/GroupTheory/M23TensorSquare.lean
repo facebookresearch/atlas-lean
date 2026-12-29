@@ -363,81 +363,33 @@ private def row5 : Fin 23 × List Perm23 := (5, representatives generators5 word
 
 private def generators6 : List Perm23 := []
 
-private theorem generators1_le : generated generators1 ≤ generated generators0 := by
+-- Each triple selects a generator and the two representatives in its Schreier product.
+private theorem generated_le_of_schreier {gs hs : List Perm23} (ws : List (List ℕ))
+    (indices : List (ℕ × ℕ × ℕ)) (h : hs = indices.map (schreier gs (representatives gs ws))) :
+    generated hs ≤ generated gs := by
+  rw [h]
   apply generated_le_of_mem
-  simp only [generators1, List.mem_cons, List.not_mem_nil, or_false]
-  rintro g (rfl | rfl)
-  · have he : gen1_0 = schreier generators0 row0.2 (0, 5, 6) := by
-      exact Equiv.ext (by decide)
-    rw [he]
-    exact schreier_mem (ws := words0) (0, 5, 6)
-  · have he : gen1_1 = schreier generators0 row0.2 (0, 7, 8) := by
-      exact Equiv.ext (by decide)
-    rw [he]
-    exact schreier_mem (ws := words0) (0, 7, 8)
+  intro g hg
+  obtain ⟨i, _, rfl⟩ := List.mem_map.mp hg
+  exact schreier_mem i
 
-private theorem generators2_le : generated generators2 ≤ generated generators1 := by
-  apply generated_le_of_mem
-  simp only [generators2, List.mem_cons, List.not_mem_nil, or_false]
-  rintro g (rfl | rfl | rfl)
-  · have he : gen2_0 = schreier generators1 row1.2 (0, 1, 13) := by
-      exact Equiv.ext (by decide)
-    rw [he]
-    exact schreier_mem (ws := words1) (0, 1, 13)
-  · have he : gen2_1 = schreier generators1 row1.2 (0, 2, 5) := by
-      exact Equiv.ext (by decide)
-    rw [he]
-    exact schreier_mem (ws := words1) (0, 2, 5)
-  · have he : gen2_2 = schreier generators1 row1.2 (0, 4, 4) := by
-      exact Equiv.ext (by decide)
-    rw [he]
-    exact schreier_mem (ws := words1) (0, 4, 4)
+private theorem generators1_le : generated generators1 ≤ generated generators0 :=
+  generated_le_of_schreier words0 [(0, 5, 6), (0, 7, 8)] (by decide)
 
-private theorem generators3_le : generated generators3 ≤ generated generators2 := by
-  apply generated_le_of_mem
-  simp only [generators3, List.mem_cons, List.not_mem_nil, or_false]
-  rintro g (rfl | rfl | rfl)
-  · have he : gen3_0 = schreier generators2 row2.2 (0, 2, 13) := by
-      exact Equiv.ext (by decide)
-    rw [he]
-    exact schreier_mem (ws := words2) (0, 2, 13)
-  · have he : gen3_1 = schreier generators2 row2.2 (0, 8, 7) := by
-      exact Equiv.ext (by decide)
-    rw [he]
-    exact schreier_mem (ws := words2) (0, 8, 7)
-  · have he : gen3_2 = schreier generators2 row2.2 (0, 9, 15) := by
-      exact Equiv.ext (by decide)
-    rw [he]
-    exact schreier_mem (ws := words2) (0, 9, 15)
+private theorem generators2_le : generated generators2 ≤ generated generators1 :=
+  generated_le_of_schreier words1 [(0, 1, 13), (0, 2, 5), (0, 4, 4)] (by decide)
 
-private theorem generators4_le : generated generators4 ≤ generated generators3 := by
-  apply generated_le_of_mem
-  simp only [generators4, List.mem_cons, List.not_mem_nil, or_false]
-  rintro g (rfl | rfl | rfl)
-  · have he : gen4_0 = schreier generators3 row3.2 (0, 2, 3) := by
-      exact Equiv.ext (by decide)
-    rw [he]
-    exact schreier_mem (ws := words3) (0, 2, 3)
-  · have he : gen4_1 = schreier generators3 row3.2 (0, 3, 1) := by
-      exact Equiv.ext (by decide)
-    rw [he]
-    exact schreier_mem (ws := words3) (0, 3, 1)
-  · have he : gen4_2 = schreier generators3 row3.2 (0, 4, 10) := by
-      exact Equiv.ext (by decide)
-    rw [he]
-    exact schreier_mem (ws := words3) (0, 4, 10)
+private theorem generators3_le : generated generators3 ≤ generated generators2 :=
+  generated_le_of_schreier words2 [(0, 2, 13), (0, 8, 7), (0, 9, 15)] (by decide)
 
-private theorem generators5_le : generated generators5 ≤ generated generators4 := by
-  apply generated_le_of_mem
-  simp only [generators5, List.mem_cons, List.not_mem_nil, or_false]
-  rintro g rfl
-  have he : gen5_0 = schreier generators4 row4.2 (0, 2, 3) := Equiv.ext (by decide)
-  rw [he]
-  exact schreier_mem (ws := words4) (0, 2, 3)
+private theorem generators4_le : generated generators4 ≤ generated generators3 :=
+  generated_le_of_schreier words3 [(0, 2, 3), (0, 3, 1), (0, 4, 10)] (by decide)
 
-private theorem generators6_le : generated generators6 ≤ generated generators5 := by
-  apply generated_le_of_mem
-  simp [generators6]
+private theorem generators5_le : generated generators5 ≤ generated generators4 :=
+  generated_le_of_schreier words4 [(0, 2, 3)] (by decide)
+
+private theorem generators6_le : generated generators6 ≤ generated generators5 :=
+  generated_le_of_schreier words5 [] rfl
 
 private theorem generated0_eq : generated generators0 = M23 := by
   have ha : gen0_0 = m23Cycle := Equiv.ext (by decide)
