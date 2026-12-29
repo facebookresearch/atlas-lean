@@ -76,162 +76,6 @@ namespace MathlibExt.NumberTheory.Ramanujan.Part1Ch3
 
 namespace Entry16Corollary1JensenSeries
 
-/-- Absolute summability of the Jensen-series terms. The key estimate is
-`‖term k‖ ≤ C * q ^ k` with `q = |n| * exp (1 - n) < 1` on the range
-`-ρ < n < 1` (using `ρ * exp (ρ + 1) = 1` at the left endpoint) and
-`C = exp (‖x‖ / |n|)`; the case `n = 0` is the exponential series. -/
-private lemma summable_jensen_series (ρ : ℝ) (hρ_pos : 0 < ρ)
-    (hρ_eq : ρ * Real.exp (ρ + 1) = 1) (n : ℝ) (hn : -ρ < n ∧ n < 1) (x : ℂ) :
-    Summable (fun k : ℕ => (x + (k : ℂ) * (n : ℂ)) ^ k /
-        ((Nat.factorial k : ℂ) * Complex.exp ((k : ℂ) * (n : ℂ)))) := by
-  have hρ_lt_one : ρ < 1 := by
-    by_contra h
-    have h1ρ : (1 : ℝ) ≤ ρ := not_lt.mp h
-    have hexp : Real.exp 2 ≤ Real.exp (ρ + 1) := Real.exp_le_exp.mpr (by linarith)
-    have h3 : (3 : ℝ) ≤ Real.exp (ρ + 1) := by
-      have h23 : (2 : ℝ) + 1 ≤ Real.exp 2 := Real.add_one_le_exp 2
-      linarith
-    have hcon : (1 : ℝ) < ρ * Real.exp (ρ + 1) := by
-      calc (1 : ℝ) < 1 * 3 := by norm_num
-        _ ≤ ρ * Real.exp (ρ + 1) := mul_le_mul h1ρ h3 (by norm_num) hρ_pos.le
-    linarith [hρ_eq]
-  have hq_lt_one : |n| * Real.exp (1 - n) < 1 := by
-    rcases lt_trichotomy n 0 with hn0 | hn0 | hn0
-    · have h1 : -n < ρ := by linarith [hn.1]
-      have hn_neg : (0 : ℝ) < -n := neg_pos.mpr hn0
-      have he : Real.exp (-n) < Real.exp ρ := Real.exp_lt_exp.mpr h1
-      have hmul := mul_lt_mul'' h1 he hn_neg.le (Real.exp_pos _).le
-      have hexp1 : Real.exp (1 - n) = Real.exp 1 * Real.exp (-n) := by
-        rw [← Real.exp_add]; ring_nf
-      rw [abs_of_neg hn0, hexp1]
-      have e11 : Real.exp 1 * Real.exp ρ = Real.exp (ρ + 1) := by
-        rw [← Real.exp_add]; ring_nf
-      have h2 : Real.exp 1 * ((-n) * Real.exp (-n))
-          < Real.exp 1 * (ρ * Real.exp ρ) :=
-        mul_lt_mul_of_pos_left hmul (Real.exp_pos _)
-      have h3 : Real.exp 1 * (ρ * Real.exp ρ) = ρ * Real.exp (ρ + 1) := by
-        rw [← e11]; ring
-      rw [h3, hρ_eq] at h2
-      linarith [h2]
-    · subst hn0
-      simp
-    · have hn1 : n ≠ 1 := ne_of_lt hn.2
-      have hlog := Real.log_lt_sub_one_of_pos hn0 hn1
-      have hexp : Real.exp (1 - n) < Real.exp (-Real.log n) :=
-        Real.exp_lt_exp.mpr (by linarith)
-      rw [Real.exp_neg, Real.exp_log hn0] at hexp
-      rw [abs_of_pos hn0]
-      have hfin := mul_lt_mul_of_pos_left hexp hn0
-      rwa [mul_inv_cancel₀ (ne_of_gt hn0)] at hfin
-  have hnorm : ∀ k : ℕ, ‖(x + (k : ℂ) * (n : ℂ)) ^ k /
-        ((Nat.factorial k : ℂ) * Complex.exp ((k : ℂ) * (n : ℂ)))‖
-      = ‖x + (k : ℂ) * (n : ℂ)‖ ^ k / ((Nat.factorial k : ℝ) * Real.exp ((k : ℝ) * n)) := by
-    intro k
-    have hkn : (k : ℂ) * (n : ℂ) = (((k : ℝ) * n : ℝ) : ℂ) := by push_cast; ring
-    rw [norm_div, norm_mul, norm_pow, Complex.norm_natCast, hkn, Complex.norm_exp,
-      Complex.ofReal_re]
-  by_cases hn0 : n = 0
-  · subst hn0
-    have hfun : (fun k : ℕ => (x + (k : ℂ) * (((0 : ℝ)) : ℂ)) ^ k /
-        ((Nat.factorial k : ℂ) * Complex.exp ((k : ℂ) * (((0 : ℝ)) : ℂ))))
-        = (fun k : ℕ => x ^ k / ((Nat.factorial k : ℂ))) := by
-      funext k
-      simp
-    rw [hfun]
-    apply Summable.of_norm_bounded (Real.summable_pow_div_factorial ‖x‖)
-    intro k
-    rw [norm_div, norm_pow, Complex.norm_natCast]
-  · have habs : 0 < |n| := abs_pos.mpr hn0
-    have habsne : |n| ≠ 0 := ne_of_gt habs
-    set C : ℝ := Real.exp (‖x‖ / |n|) with hC
-    have hC1 : 1 ≤ C := Real.one_le_exp (div_nonneg (norm_nonneg _) habs.le)
-    have hqnn : 0 ≤ |n| * Real.exp (1 - n) :=
-      mul_nonneg habs.le (Real.exp_pos _).le
-    have hbound : ∀ k : ℕ, ‖(x + (k : ℂ) * (n : ℂ)) ^ k /
-          ((Nat.factorial k : ℂ) * Complex.exp ((k : ℂ) * (n : ℂ)))‖
-        ≤ C * (|n| * Real.exp (1 - n)) ^ k := by
-      intro k
-      rw [hnorm k]
-      by_cases hk : k = 0
-      · subst hk
-        simp only [pow_zero, mul_one, Nat.factorial_zero, Nat.cast_one, Nat.cast_zero,
-          zero_mul, add_zero, Real.exp_zero, div_one]
-        exact hC1
-      · have hkpos : 0 < k := Nat.pos_of_ne_zero hk
-        have hkr : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hkpos
-        have hkrne : (k : ℝ) ≠ 0 := ne_of_gt hkr
-        have hD : (0 : ℝ) < (Nat.factorial k : ℝ) * Real.exp ((k : ℝ) * n) :=
-          mul_pos (by exact_mod_cast Nat.factorial_pos k) (Real.exp_pos _)
-        have h1 : ‖x + (k : ℂ) * (n : ℂ)‖ ≤ ‖x‖ + (k : ℝ) * |n| := by
-          have hle := norm_add_le x ((k : ℂ) * (n : ℂ))
-          refine le_trans hle ?_
-          rw [norm_mul, norm_natCast, Complex.norm_real, Real.norm_eq_abs]
-        have hkk : ((k : ℝ)) ^ k / (Nat.factorial k : ℝ) ≤ Real.exp (k : ℝ) :=
-          Real.pow_div_factorial_le_exp _ (Nat.cast_nonneg _) _
-        have kk : (k : ℝ) * (‖x‖ / (k : ℝ)) = ‖x‖ := by
-          field_simp
-        have e5 : ‖x‖ + (k : ℝ) * |n| = (k : ℝ) * (|n| + ‖x‖ / (k : ℝ)) := by
-          rw [mul_add, kk, add_comm]
-        have h2 : (1 + (‖x‖ / |n|) / (k : ℝ)) ^ k ≤ Real.exp (‖x‖ / |n|) := by
-          have hle : (1 + (‖x‖ / |n|) / (k : ℝ)) ≤ Real.exp ((‖x‖ / |n|) / (k : ℝ)) := by
-            have hh := Real.add_one_le_exp ((‖x‖ / |n|) / (k : ℝ)); linarith
-          have h3 := pow_le_pow_left₀ (by positivity) hle k
-          rw [← Real.exp_nat_mul] at h3
-          have e4 : (k : ℝ) * ((‖x‖ / |n|) / (k : ℝ)) = ‖x‖ / |n| := by
-            field_simp
-          rwa [e4] at h3
-        have hfac : |n| + ‖x‖ / (k : ℝ) = |n| * (1 + (‖x‖ / |n|) / (k : ℝ)) := by
-          field_simp
-        have e6 : (|n| + ‖x‖ / (k : ℝ)) ^ k
-            = |n| ^ k * (1 + (‖x‖ / |n|) / (k : ℝ)) ^ k := by
-          rw [hfac, mul_pow]
-        have hstep1 : ‖x + (k : ℂ) * (n : ℂ)‖ ^ k
-            ≤ ((k : ℝ)) ^ k * (|n| + ‖x‖ / (k : ℝ)) ^ k := by
-          calc ‖x + (k : ℂ) * (n : ℂ)‖ ^ k ≤ (‖x‖ + (k : ℝ) * |n|) ^ k :=
-                pow_le_pow_left₀ (norm_nonneg _) h1 k
-            _ = ((k : ℝ)) ^ k * (|n| + ‖x‖ / (k : ℝ)) ^ k := by rw [e5, mul_pow]
-        have hstep2 : ((k : ℝ)) ^ k * (|n| + ‖x‖ / (k : ℝ)) ^ k / (Nat.factorial k : ℝ)
-            ≤ Real.exp (k : ℝ) * (|n| + ‖x‖ / (k : ℝ)) ^ k := by
-          have heq : ((k : ℝ)) ^ k * (|n| + ‖x‖ / (k : ℝ)) ^ k / (Nat.factorial k : ℝ)
-              = (((k : ℝ)) ^ k / (Nat.factorial k : ℝ)) * (|n| + ‖x‖ / (k : ℝ)) ^ k := by
-            ring
-          rw [heq]
-          exact mul_le_mul_of_nonneg_right hkk (pow_nonneg (by positivity) _)
-        have hexp_eq : Real.exp (k : ℝ) / Real.exp ((k : ℝ) * n)
-            = (Real.exp (1 - n)) ^ k := by
-          rw [← Real.exp_sub, ← Real.exp_nat_mul]
-          congr 1
-          ring
-        have hstep3 : Real.exp (k : ℝ) * (|n| + ‖x‖ / (k : ℝ)) ^ k
-            / Real.exp ((k : ℝ) * n) ≤ C * (|n| * Real.exp (1 - n)) ^ k := by
-          rw [e6, hC, mul_pow]
-          have hpos1 : (0 : ℝ) ≤ |n| ^ k := pow_nonneg habs.le _
-          calc Real.exp (k : ℝ) * (|n| ^ k * (1 + (‖x‖ / |n|) / (k : ℝ)) ^ k)
-                / Real.exp ((k : ℝ) * n)
-              = (Real.exp (k : ℝ) / Real.exp ((k : ℝ) * n))
-                * (|n| ^ k * (1 + (‖x‖ / |n|) / (k : ℝ)) ^ k) := by ring
-            _ = (Real.exp (1 - n)) ^ k * (|n| ^ k * (1 + (‖x‖ / |n|) / (k : ℝ)) ^ k) := by
-                rw [hexp_eq]
-            _ ≤ (Real.exp (1 - n)) ^ k * (|n| ^ k * Real.exp (‖x‖ / |n|)) :=
-                mul_le_mul_of_nonneg_left
-                  (mul_le_mul_of_nonneg_left h2 hpos1) (pow_nonneg (Real.exp_pos _).le _)
-            _ = Real.exp (‖x‖ / |n|) * (|n| ^ k * (Real.exp (1 - n)) ^ k) := by ring
-        calc ‖x + (k : ℂ) * (n : ℂ)‖ ^ k / ((Nat.factorial k : ℝ) * Real.exp ((k : ℝ) * n))
-            = (‖x + (k : ℂ) * (n : ℂ)‖ ^ k / (Nat.factorial k : ℝ))
-              / Real.exp ((k : ℝ) * n) := by ring
-          _ ≤ ((((k : ℝ)) ^ k * (|n| + ‖x‖ / (k : ℝ)) ^ k) / (Nat.factorial k : ℝ))
-              / Real.exp ((k : ℝ) * n) :=
-              div_le_div_of_nonneg_right
-                (div_le_div_of_nonneg_right hstep1
-                  (by exact_mod_cast (Nat.factorial_pos k).le))
-                (Real.exp_pos _).le
-          _ ≤ (Real.exp (k : ℝ) * (|n| + ‖x‖ / (k : ℝ)) ^ k) / Real.exp ((k : ℝ) * n) :=
-              div_le_div_of_nonneg_right hstep2 (Real.exp_pos _).le
-          _ ≤ C * (|n| * Real.exp (1 - n)) ^ k := hstep3
-    have hgeom := summable_geometric_of_norm_lt_one
-      (by rwa [Real.norm_eq_abs, abs_of_nonneg hqnn])
-    exact Summable.of_norm_bounded (hgeom.mul_left C) hbound
-
 /-- The Jensen series at `n = 0` is the exponential series. -/
 private lemma jensen_series_zero (x : ℂ) :
     HasSum (fun k : ℕ => (x + (k : ℂ) * (((0 : ℝ)) : ℂ)) ^ k /
@@ -979,152 +823,102 @@ private lemma jensenG_of_gt (n : ℝ) (N j : ℕ) (hj : ¬ j ≤ N) :
   unfold jensenG
   simp only [hj, ite_false]
 
+/-- Sum a row supported on `0, …, N` with the common Jensen normalization. -/
+private lemma tsum_normalized_range (N : ℕ) (a : ℕ → ℂ) :
+    (∑' k, if k ≤ N then a k / (N : ℂ) ^ N else 0) =
+      (∑ k ∈ Finset.range (N + 1), a k) / (N : ℂ) ^ N := by
+  rw [tsum_eq_sum (s := Finset.range (N + 1)), Finset.sum_div]
+  · apply Finset.sum_congr rfl
+    exact fun k hk => ite_eq_left (Nat.le_of_lt_succ (Finset.mem_range.mp hk))
+  · intro k hk
+    exact ite_eq_right (fun h => hk (Finset.mem_range.mpr (Nat.lt_succ_of_le h)))
+
 /-- The finite Jensen identity, divided by `N^N`. -/
 private lemma tsum_jensenF_eq_tsum_jensenG (x : ℂ) (n : ℝ) (N : ℕ) :
     ∑' k, jensenF x n N k = ∑' j, jensenG n N j := by
-  have hF : ∑' k, jensenF x n N k
-      = (∑ k ∈ Finset.range (N + 1), ((N.choose k : ℕ) : ℂ) *
-        (x + (k : ℂ) * (n : ℂ)) ^ k *
-        ((N : ℂ) - x - (k : ℂ) * (n : ℂ)) ^ (N - k)) / (N : ℂ) ^ N := by
-    have hsupp : ∀ k ∉ Finset.range (N + 1), jensenF x n N k = 0 := by
-      intro k hk
-      simp only [Finset.mem_range, not_lt] at hk
-      exact jensenF_of_gt x n N k (by omega)
-    rw [tsum_eq_sum hsupp]
-    have hsum : ∑ k ∈ Finset.range (N + 1), jensenF x n N k
-        = ∑ k ∈ Finset.range (N + 1), (((N.choose k : ℕ) : ℂ) *
-          (x + (k : ℂ) * (n : ℂ)) ^ k *
-          ((N : ℂ) - x - (k : ℂ) * (n : ℂ)) ^ (N - k) / (N : ℂ) ^ N) := by
-      apply Finset.sum_congr rfl
-      intro k hk
-      simp only [Finset.mem_range] at hk
-      exact jensenF_of_le x n N k (by omega)
-    rw [hsum, Finset.sum_div]
-  have hG : ∑' j, jensenG n N j
-      = (∑ j ∈ Finset.range (N + 1), ((Nat.descFactorial N j : ℕ) : ℂ) *
-        (n : ℂ) ^ j * ((N : ℂ) ^ (N - j))) / (N : ℂ) ^ N := by
-    have hsupp : ∀ j ∉ Finset.range (N + 1), jensenG n N j = 0 := by
-      intro j hj
-      simp only [Finset.mem_range, not_lt] at hj
-      exact jensenG_of_gt n N j (by omega)
-    rw [tsum_eq_sum hsupp]
-    have hsum : ∑ j ∈ Finset.range (N + 1), jensenG n N j
-        = ∑ j ∈ Finset.range (N + 1), (((Nat.descFactorial N j : ℕ) : ℂ) *
-          (n : ℂ) ^ j * ((N : ℂ) ^ (N - j)) / (N : ℂ) ^ N) := by
-      apply Finset.sum_congr rfl
-      intro j hj
-      simp only [Finset.mem_range] at hj
-      exact jensenG_of_le n N j (by omega)
-    rw [hsum, Finset.sum_div]
-  rw [hF, hG]
+  unfold jensenF jensenG
+  rw [tsum_normalized_range, tsum_normalized_range]
   have hfin := finite_jensen_sum N x ((N : ℂ) - x) (n : ℂ)
   have hxy : x + ((N : ℂ) - x) = (N : ℂ) := by ring
   rw [hxy] at hfin
   rw [hfin]
 
+/-- The common falling-factorial coefficient of both complex limits tends to one. -/
+private lemma tendsto_complex_descFactorial_div_pow (k : ℕ) :
+    Filter.Tendsto (fun N : ℕ => (N.descFactorial k : ℂ) / (N : ℂ) ^ k)
+      Filter.atTop (nhds 1) := by
+  simpa [Function.comp_def] using
+    (Complex.continuous_ofReal.tendsto 1).comp (tendsto_descFactorial_div_pow k)
+
+/-- Separate the falling-factorial coefficient from the geometric term. -/
+private lemma jensenG_eq_ratio (n : ℝ) (N j : ℕ) (hj : j ≤ N) (hN : 1 ≤ N) :
+    jensenG n N j = (N.descFactorial j : ℂ) / (N : ℂ) ^ j * (n : ℂ) ^ j := by
+  have hNne : (N : ℂ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
+  have hpow : (N : ℂ) ^ N = (N : ℂ) ^ j * (N : ℂ) ^ (N - j) := by
+    rw [← pow_add, Nat.add_sub_cancel' hj]
+  rw [jensenG_of_le n N j hj, hpow, ← div_mul_div_comm, div_self (pow_ne_zero _ hNne),
+    mul_one, div_mul_eq_mul_div]
+
 /-- Pointwise limit of the right-hand side. -/
 private lemma tendsto_jensenG (n : ℝ) (j : ℕ) :
     Filter.Tendsto (fun N => jensenG n N j) Filter.atTop (nhds ((n : ℂ) ^ j)) := by
-  have hreal := tendsto_descFactorial_div_pow j
-  have hofReal : Filter.Tendsto
-      (fun N : ℕ => (((((Nat.descFactorial N j : ℕ) : ℝ) / (N : ℝ) ^ j : ℝ)) : ℂ))
-      Filter.atTop (nhds 1) := by
-    have hcomp := (Complex.continuous_ofReal.tendsto 1).comp hreal
-    rw [Complex.ofReal_one] at hcomp
-    exact hcomp
-  have hconst : Filter.Tendsto (fun _ : ℕ => (n : ℂ) ^ j) Filter.atTop
-      (nhds ((n : ℂ) ^ j)) := tendsto_const_nhds
-  have hmul := hofReal.mul hconst
+  have hmul := (tendsto_complex_descFactorial_div_pow j).mul_const ((n : ℂ) ^ j)
   rw [one_mul] at hmul
   apply hmul.congr'
-  have hid : ∀ N : ℕ, j ≤ N → 1 ≤ N →
-      (((((Nat.descFactorial N j : ℕ) : ℝ) / (N : ℝ) ^ j : ℝ)) : ℂ) * (n : ℂ) ^ j
-        = jensenG n N j := by
-    intro N hjN hN1
-    have hNne : (N : ℂ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
-    have hNpow : (N : ℂ) ^ N = (N : ℂ) ^ j * (N : ℂ) ^ (N - j) := by
-      rw [← pow_add, Nat.add_sub_cancel' hjN]
-    have hMm : (N : ℂ) ^ (N - j) ≠ 0 := pow_ne_zero _ hNne
-    have hcast : (((((Nat.descFactorial N j : ℕ) : ℝ) / (N : ℝ) ^ j : ℝ)) : ℂ)
-        = ((Nat.descFactorial N j : ℕ) : ℂ) / (N : ℂ) ^ j := by
-      push_cast
-      ring
-    rw [hcast, jensenG_of_le n N j hjN, hNpow, ← div_mul_div_comm,
-      div_self hMm, mul_one, div_mul_eq_mul_div]
-  have h0 := Filter.eventually_ge_atTop (max j 1)
-  apply h0.mono
-  intro N hN
-  exact hid N (le_trans (Nat.le_max_left _ _) hN) (le_trans (Nat.le_max_right _ _) hN)
+  filter_upwards [Filter.eventually_ge_atTop j, Filter.eventually_ge_atTop 1] with N hj hN
+  exact (jensenG_eq_ratio n N j hj hN).symm
 
 /-- Domination for the right-hand side. -/
 private lemma norm_jensenG_le (n : ℝ) (N j : ℕ) (hN : 1 ≤ N) :
     ‖jensenG n N j‖ ≤ |n| ^ j := by
   by_cases hj : j ≤ N
-  · rw [jensenG_of_le n N j hj]
-    have hNpos : (0 : ℝ) < (N : ℝ) := by
-      exact_mod_cast Nat.pos_of_ne_zero (by omega)
-    have hpow : (N : ℝ) ^ N = (N : ℝ) ^ j * (N : ℝ) ^ (N - j) := by
-      rw [← pow_add, Nat.add_sub_cancel' hj]
-    have hMme : (N : ℝ) ^ (N - j) ≠ 0 := pow_ne_zero _ (ne_of_gt hNpos)
+  · rw [jensenG_eq_ratio n N j hj hN]
     simp only [norm_div, norm_mul, norm_pow, Complex.norm_natCast,
       Complex.norm_real, Real.norm_eq_abs]
-    rw [hpow, ← div_mul_div_comm, div_self hMme, mul_one, ← div_mul_eq_mul_div]
-    have hle := descFactorial_div_pow_le_one N j hN
-    calc ((Nat.descFactorial N j : ℕ) : ℝ) / (N : ℝ) ^ j * |n| ^ j
-        ≤ 1 * |n| ^ j :=
-          mul_le_mul_of_nonneg_right hle (pow_nonneg (abs_nonneg _) _)
-      _ = |n| ^ j := one_mul _
+    exact mul_le_of_le_one_left (by positivity) (descFactorial_div_pow_le_one N j hN)
   · rw [jensenG_of_gt n N j hj, norm_zero]
     exact pow_nonneg (abs_nonneg _) _
+
+/-- Under a summable bound the row sums converge to `s` exactly when the limit
+terms sum to `s`. The same bound proves summability, not just convergence of the `tsum`s. -/
+private lemma tendsto_tsum_iff_hasSum {f : ℕ → ℕ → ℂ} {g : ℕ → ℂ} {b : ℕ → ℝ} {s : ℂ}
+    (hb : Summable b) (hlim : ∀ k, Filter.Tendsto (fun N => f N k) Filter.atTop (nhds (g k)))
+    (hbound : ∀ N, 1 ≤ N → ∀ k, ‖f N k‖ ≤ b k) :
+    Filter.Tendsto (fun N => ∑' k, f N k) Filter.atTop (nhds s) ↔ HasSum g s := by
+  have hdom := (Filter.eventually_ge_atTop 1).mono hbound
+  have hg : Summable g := hb.of_norm_bounded fun k =>
+    le_of_tendsto (hlim k).norm (hdom.mono fun _ h => h k)
+  have h := tendsto_tsum_of_dominated_convergence hb hlim hdom
+  rw [hg.hasSum_iff]
+  exact ⟨fun hs => tendsto_nhds_unique h hs, fun heq => heq ▸ h⟩
 
 /-- The right-hand side tends to the geometric sum. -/
 private lemma tendsto_tsum_jensenG (ρ : ℝ) (hρ_pos : 0 < ρ)
     (hρ_eq : ρ * Real.exp (ρ + 1) = 1) (n : ℝ) (hn : -ρ < n ∧ n < 1) :
     Filter.Tendsto (fun N => ∑' j, jensenG n N j) Filter.atTop
       (nhds (1 / (1 - (n : ℂ)))) := by
-  have habs : |n| < 1 := abs_n_lt_one ρ hρ_pos hρ_eq n hn
-  have hM : Summable (fun j : ℕ => |n| ^ j) := by
-    apply summable_geometric_of_norm_lt_one
-    rwa [Real.norm_eq_abs, abs_of_nonneg (abs_nonneg _)]
-  have hdom : ∀ᶠ N : ℕ in Filter.atTop, ∀ j, ‖jensenG n N j‖ ≤ |n| ^ j := by
-    have h0 := Filter.eventually_ge_atTop 1
-    apply h0.mono
-    intro N hN j
-    exact norm_jensenG_le n N j hN
-  have hlim := tendsto_tsum_of_dominated_convergence
-    (f := fun N j => jensenG n N j) (g := fun j => (n : ℂ) ^ j)
-    (bound := fun j => |n| ^ j) hM (fun j => tendsto_jensenG n j) hdom
-  have hnorm : ‖(n : ℂ)‖ < 1 := by
-    rw [Complex.norm_real, Real.norm_eq_abs]
-    exact habs
-  have hgeom : ∑' j : ℕ, (n : ℂ) ^ j = 1 / (1 - (n : ℂ)) := by
-    rw [one_div]
-    exact tsum_geometric_of_norm_lt_one hnorm
-  rw [hgeom] at hlim
-  exact hlim
+  have habs := abs_n_lt_one ρ hρ_pos hρ_eq n hn
+  apply (tendsto_tsum_iff_hasSum (summable_geometric_of_lt_one (abs_nonneg n) habs)
+    (tendsto_jensenG n) (fun N hN j => norm_jensenG_le n N j hN)).mpr
+  rw [one_div]
+  exact hasSum_geometric_of_norm_lt_one (by rwa [Complex.norm_real, Real.norm_eq_abs])
 
 /-- Pointwise limit of the left-hand side. -/
 private lemma tendsto_jensenF (x : ℂ) (n : ℝ) (k : ℕ) :
     Filter.Tendsto (fun N => jensenF x n N k) Filter.atTop (nhds (jensenL x n k)) := by
-  have hreal := tendsto_descFactorial_div_pow k
-  have hofReal : Filter.Tendsto
-      (fun N : ℕ => (((((Nat.descFactorial N k : ℕ) : ℝ) / (N : ℝ) ^ k : ℝ)) : ℂ))
-      Filter.atTop (nhds 1) := by
-    have hcomp := (Complex.continuous_ofReal.tendsto 1).comp hreal
-    rw [Complex.ofReal_one] at hcomp
-    exact hcomp
+  have hcoeff := tendsto_complex_descFactorial_div_pow k
   have hexp := tendsto_one_sub_div_pow_shift (x + (k : ℂ) * (n : ℂ)) k
   have hconst : Filter.Tendsto
       (fun _ : ℕ => (x + (k : ℂ) * (n : ℂ)) ^ k / ((Nat.factorial k : ℕ) : ℂ))
       Filter.atTop
       (nhds ((x + (k : ℂ) * (n : ℂ)) ^ k / ((Nat.factorial k : ℕ) : ℂ))) :=
     tendsto_const_nhds
-  have hmul := (hconst.mul hofReal).mul hexp
+  have hmul := (hconst.mul hcoeff).mul hexp
   rw [mul_one] at hmul
   apply hmul.congr'
   have hid : ∀ N : ℕ, k ≤ N → 1 ≤ N →
       ((x + (k : ℂ) * (n : ℂ)) ^ k / ((Nat.factorial k : ℕ) : ℂ)) *
-        (((((Nat.descFactorial N k : ℕ) : ℝ) / (N : ℝ) ^ k : ℝ)) : ℂ) *
+        ((N.descFactorial k : ℂ) / (N : ℂ) ^ k) *
         ((1 - (x + (k : ℂ) * (n : ℂ)) / (N : ℂ)) ^ (N - k))
         = jensenF x n N k := by
     intro N hkN hN1
@@ -1144,10 +938,6 @@ private lemma tendsto_jensenF (x : ℂ) (n : ℝ) (k : ℕ) :
       calc ((N.choose k : ℕ) : ℂ) * ((Nat.factorial k : ℕ) : ℂ)
           = ((((Nat.factorial k * N.choose k : ℕ))) : ℂ) := by push_cast; ring
         _ = ((Nat.descFactorial N k : ℕ) : ℂ) := hcast
-    have hcast : (((((Nat.descFactorial N k : ℕ) : ℝ) / (N : ℝ) ^ k : ℝ)) : ℂ)
-        = ((Nat.descFactorial N k : ℕ) : ℂ) / (N : ℂ) ^ k := by
-      push_cast
-      ring
     have hbase : (N : ℂ) - x - (k : ℂ) * (n : ℂ)
         = (N : ℂ) - (x + (k : ℂ) * (n : ℂ)) := by ring
     have h1w : (1 : ℂ) - (x + (k : ℂ) * (n : ℂ)) / (N : ℂ)
@@ -1156,12 +946,10 @@ private lemma tendsto_jensenF (x : ℂ) (n : ℝ) (k : ℕ) :
     have heN : ((1 : ℂ) - (x + (k : ℂ) * (n : ℂ)) / (N : ℂ)) ^ (N - k)
         = ((N : ℂ) - (x + (k : ℂ) * (n : ℂ))) ^ (N - k) / (N : ℂ) ^ (N - k) := by
       rw [h1w, div_pow]
-    rw [jensenF_of_le x n N k hkN, hC, hNpow, hcast, hbase, heN]
+    rw [jensenF_of_le x n N k hkN, hC, hNpow, hbase, heN]
     field_simp
-  have h0 := Filter.eventually_ge_atTop (max k 1)
-  apply h0.mono
-  intro N hN
-  exact hid N (le_trans (Nat.le_max_left _ _) hN) (le_trans (Nat.le_max_right _ _) hN)
+  filter_upwards [Filter.eventually_ge_atTop k, Filter.eventually_ge_atTop 1] with N hk hN
+  exact hid N hk hN
 
 /-- First-factor bound for the left side. -/
 private lemma jensenF_R1_le (x : ℂ) (n : ℝ) (k : ℕ) (hk0 : 0 < k) :
@@ -1179,10 +967,13 @@ private lemma jensenF_R1_le (x : ℂ) (n : ℝ) (k : ℕ) (hk0 : 0 < k) :
   exact pow_le_pow_left₀ hnn hle2 k
 
 /-- Second-factor bound for the left side. -/
-private lemma jensenF_R2_le (x : ℂ) (n : ℝ) (N k : ℕ) (hkN : k < N) (hn1 : n < 1) :
+private lemma jensenF_R2_le (x : ℂ) (n : ℝ) (N k : ℕ) (hkNle : k ≤ N) (hn1 : n < 1) :
     (‖(N : ℂ) - x - (k : ℂ) * (n : ℂ)‖ / (((N - k : ℕ)) : ℝ)) ^ (N - k)
       ≤ Real.exp ((k : ℝ) * (1 - n) + ‖x‖) := by
-  have hkNle : k ≤ N := le_of_lt hkN
+  rcases hkNle.eq_or_lt with rfl | hkN
+  · rw [Nat.sub_self, pow_zero]
+    exact Real.one_le_exp (add_nonneg (mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr hn1.le))
+      (norm_nonneg _))
   have hM1 : 1 ≤ N - k := by omega
   have hMNpos : (0 : ℝ) < (((N - k : ℕ)) : ℝ) := by
     exact_mod_cast Nat.sub_pos_of_lt hkN
@@ -1231,10 +1022,13 @@ private lemma jensenF_R2_le (x : ℂ) (n : ℝ) (N k : ℕ) (hkN : k < N) (hn1 :
   rw [habs1] at hpow hexp
   exact le_trans hpow hexp
 
-/-- Power-factor bound for the left side. -/
-private lemma jensenF_pow_le (x : ℂ) (n : ℝ) (k : ℕ) (hk0 : 0 < k) (hn0 : n ≠ 0) :
-    (|n| + ‖x‖ / (k : ℝ)) ^ k ≤ |n| ^ k * Real.exp (‖x‖ / |n|) := by
-  have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk0
+/-- First-factor estimate including the constant term. -/
+private lemma jensenF_pow_le (x : ℂ) (n : ℝ) (k : ℕ) (hn0 : n ≠ 0) :
+    (‖x + (k : ℂ) * (n : ℂ)‖ / (k : ℝ)) ^ k ≤ |n| ^ k * Real.exp (‖x‖ / |n|) := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk0
+  · rw [pow_zero, pow_zero, one_mul]
+    exact Real.one_le_exp (div_nonneg (norm_nonneg _) (abs_nonneg _))
+  apply (jensenF_R1_le x n k hk0).trans
   have habs : (0 : ℝ) < |n| := abs_pos.mpr hn0
   have habs_ne : |n| ≠ 0 := ne_of_gt habs
   have hfac : |n| + ‖x‖ / (k : ℝ) = |n| * (1 + (‖x‖ / |n|) / (k : ℝ)) := by
@@ -1247,21 +1041,22 @@ private lemma jensenF_pow_le (x : ℂ) (n : ℝ) (k : ℕ) (hk0 : 0 < k) (hn0 : 
     one_add_div_pow_le_exp (‖x‖ / |n|) (div_nonneg (norm_nonneg _) habs.le) k hk0
   exact mul_le_mul_of_nonneg_left hle hnn
 
-/-- Domination for the left side, middle case. -/
-private lemma norm_jensenF_mid (x : ℂ) (n : ℝ) (N k : ℕ) (hN : 1 ≤ N)
-    (hk0 : 0 < k) (hkN : k < N) (hn1 : n < 1) (hn0 : n ≠ 0) :
+/-- The two normalizing factors cancel even at an endpoint, where the exponent is zero. -/
+private lemma scaled_pow_cancel (a t : ℝ) (k : ℕ) :
+    ((k : ℝ) / t) ^ k * (a / (k : ℝ)) ^ k = (a / t) ^ k := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp
+  rw [← mul_pow, div_mul_div_comm, mul_comm t, mul_div_mul_left _ _ (Nat.cast_pos.mpr hk).ne']
+
+/-- Domination for the left side, using one binomial estimate including `k = 0` and `k = N`. -/
+private lemma norm_jensenF_le (x : ℂ) (n : ℝ) (N k : ℕ) (hN : 1 ≤ N)
+    (hn1 : n < 1) (hn0 : n ≠ 0) :
     ‖jensenF x n N k‖
       ≤ Real.exp ‖x‖ * Real.exp (‖x‖ / |n|) * (|n| * Real.exp (1 - n)) ^ k := by
-  have hkNle : k ≤ N := le_of_lt hkN
-  have hNpos : (0 : ℝ) < (N : ℝ) := by
-    exact_mod_cast Nat.pos_of_ne_zero (by omega)
-  have hNne : (N : ℝ) ≠ 0 := ne_of_gt hNpos
-  have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk0
-  have hkne : (k : ℝ) ≠ 0 := ne_of_gt hkpos
-  have hMNpos : (0 : ℝ) < (((N - k : ℕ)) : ℝ) := by
-    exact_mod_cast Nat.sub_pos_of_lt hkN
-  have hMNne : ((((N - k : ℕ)) : ℝ)) ≠ 0 := ne_of_gt hMNpos
-  have habs : (0 : ℝ) < |n| := abs_pos.mpr hn0
+  by_cases hkNle : k ≤ N
+  case neg =>
+    rw [jensenF_of_gt x n N k hkNle, norm_zero]
+    positivity
   have hnorm : ‖jensenF x n N k‖
       = ((N.choose k : ℕ) : ℝ) * ‖x + (k : ℂ) * (n : ℂ)‖ ^ k *
         ‖(N : ℂ) - x - (k : ℂ) * (n : ℂ)‖ ^ (N - k) / (N : ℝ) ^ N := by
@@ -1271,189 +1066,46 @@ private lemma norm_jensenF_mid (x : ℂ) (n : ℝ) (N k : ℕ) (hN : 1 ≤ N)
   have hpow : (N : ℝ) ^ N = (N : ℝ) ^ k * (N : ℝ) ^ (N - k) := by
     rw [← pow_add, Nat.add_sub_cancel' hkNle]
   have hB := binom_prob_le_one N k hN hkNle
-  have hkk : (k : ℝ) ^ k ≠ 0 := pow_ne_zero _ hkne
-  have hMM : ((((N - k : ℕ)) : ℝ)) ^ (N - k) ≠ 0 := pow_ne_zero _ hMNne
-  have hNk : (N : ℝ) ^ k ≠ 0 := pow_ne_zero _ hNne
-  have hNM : (N : ℝ) ^ (N - k) ≠ 0 := pow_ne_zero _ hNne
   have hfactor : ((N.choose k : ℕ) : ℝ) * ‖x + (k : ℂ) * (n : ℂ)‖ ^ k *
         ‖(N : ℂ) - x - (k : ℂ) * (n : ℂ)‖ ^ (N - k) / (N : ℝ) ^ N
       = (((N.choose k : ℕ) : ℝ) * ((k : ℝ) / (N : ℝ)) ^ k *
         ((((N - k : ℕ)) : ℝ) / (N : ℝ)) ^ (N - k))
         * ((‖x + (k : ℂ) * (n : ℂ)‖ / (k : ℝ)) ^ k *
           (‖(N : ℂ) - x - (k : ℂ) * (n : ℂ)‖ / (((N - k : ℕ)) : ℝ)) ^ (N - k)) := by
-    rw [hpow]
-    simp only [div_pow]
-    field_simp
+    conv_rhs =>
+      rw [mul_assoc (N.choose k : ℝ), mul_assoc (N.choose k : ℝ), mul_mul_mul_comm,
+        scaled_pow_cancel, scaled_pow_cancel]
+    rw [hpow, div_pow, div_pow]
+    ring
   rw [hfactor]
-  have hRnn : (0 : ℝ) ≤ (‖x + (k : ℂ) * (n : ℂ)‖ / (k : ℝ)) ^ k *
-      (‖(N : ℂ) - x - (k : ℂ) * (n : ℂ)‖ / (((N - k : ℕ)) : ℝ)) ^ (N - k) := by
-    positivity
-  have hBle1 : (((N.choose k : ℕ) : ℝ) * ((k : ℝ) / (N : ℝ)) ^ k *
-        ((((N - k : ℕ)) : ℝ) / (N : ℝ)) ^ (N - k))
-        * ((‖x + (k : ℂ) * (n : ℂ)‖ / (k : ℝ)) ^ k *
-          (‖(N : ℂ) - x - (k : ℂ) * (n : ℂ)‖ / (((N - k : ℕ)) : ℝ)) ^ (N - k))
-      ≤ (‖x + (k : ℂ) * (n : ℂ)‖ / (k : ℝ)) ^ k *
-        (‖(N : ℂ) - x - (k : ℂ) * (n : ℂ)‖ / (((N - k : ℕ)) : ℝ)) ^ (N - k) := by
-    have h := mul_le_mul_of_nonneg_right hB hRnn
-    rwa [one_mul] at h
-  apply le_trans hBle1
-  have hR1 := jensenF_R1_le x n k hk0
-  have hR2 := jensenF_R2_le x n N k hkN hn1
-  have hR1b := jensenF_pow_le x n k hk0 hn0
+  refine (mul_le_of_le_one_left (by positivity) hB).trans ?_
   calc (‖x + (k : ℂ) * (n : ℂ)‖ / (k : ℝ)) ^ k *
         (‖(N : ℂ) - x - (k : ℂ) * (n : ℂ)‖ / (((N - k : ℕ)) : ℝ)) ^ (N - k)
-      ≤ (|n| + ‖x‖ / (k : ℝ)) ^ k * Real.exp ((k : ℝ) * (1 - n) + ‖x‖) :=
-        mul_le_mul hR1 hR2 (by positivity) (by positivity)
-    _ ≤ (|n| ^ k * Real.exp (‖x‖ / |n|)) *
-        (Real.exp ((k : ℝ) * (1 - n)) * Real.exp ‖x‖) := by
-        rw [Real.exp_add]
-        exact mul_le_mul hR1b le_rfl (by positivity) (by positivity)
+      ≤ (|n| ^ k * Real.exp (‖x‖ / |n|)) * Real.exp ((k : ℝ) * (1 - n) + ‖x‖) :=
+        mul_le_mul (jensenF_pow_le x n k hn0) (jensenF_R2_le x n N k hkNle hn1)
+          (by positivity) (by positivity)
     _ = Real.exp ‖x‖ * Real.exp (‖x‖ / |n|) * (|n| * Real.exp (1 - n)) ^ k := by
-        rw [mul_pow, ← Real.exp_nat_mul]
+        rw [Real.exp_add, mul_pow, ← Real.exp_nat_mul]
         ring
 
-/-- Domination for the left side, top case. -/
-private lemma norm_jensenF_top (x : ℂ) (n : ℝ) (N : ℕ) (hN : 1 ≤ N)
-    (hn1 : n < 1) (hn0 : n ≠ 0) :
-    ‖jensenF x n N N‖
-      ≤ Real.exp ‖x‖ * Real.exp (‖x‖ / |n|) * (|n| * Real.exp (1 - n)) ^ N := by
-  have hNpos : (0 : ℝ) < (N : ℝ) := by
-    exact_mod_cast Nat.pos_of_ne_zero (by omega)
-  have hnorm : ‖jensenF x n N N‖
-      = ‖x + (N : ℂ) * (n : ℂ)‖ ^ N / (N : ℝ) ^ N := by
-    rw [jensenF_of_le x n N N le_rfl]
-    simp only [norm_div, norm_mul, norm_pow, Complex.norm_natCast]
-    rw [Nat.choose_self, Nat.cast_one, Nat.sub_self, pow_zero, one_mul, mul_one]
-  rw [hnorm, ← div_pow]
-  have hR1 := jensenF_R1_le x n N (by omega : 0 < N)
-  apply le_trans hR1
-  have hP := jensenF_pow_le x n N (by omega : 0 < N) hn0
-  apply le_trans hP
-  have hqpow : (|n| * Real.exp (1 - n)) ^ N
-      = |n| ^ N * Real.exp ((N : ℝ) * (1 - n)) := by
-    rw [mul_pow, ← Real.exp_nat_mul]
-  rw [hqpow]
-  have h1 : (1 : ℝ) ≤ Real.exp ‖x‖ * Real.exp ((N : ℝ) * (1 - n)) := by
-    rw [← Real.exp_add]
-    apply Real.one_le_exp
-    have h1n : (0 : ℝ) ≤ 1 - n := by linarith
-    have hNnn : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg _
-    linarith [norm_nonneg x, mul_nonneg hNnn h1n]
-  have hnn : (0 : ℝ) ≤ |n| ^ N * Real.exp (‖x‖ / |n|) := by positivity
-  have heq : Real.exp ‖x‖ * Real.exp (‖x‖ / |n|)
-      * (|n| ^ N * Real.exp ((N : ℝ) * (1 - n)))
-      = (|n| ^ N * Real.exp (‖x‖ / |n|))
-        * (Real.exp ‖x‖ * Real.exp ((N : ℝ) * (1 - n))) := by ring
-  rw [heq]
-  exact le_mul_of_one_le_right hnn h1
-
-/-- Domination for the left side, bottom case. -/
-private lemma norm_jensenF_zero (x : ℂ) (n : ℝ) (N : ℕ) (hN : 1 ≤ N) :
-    ‖jensenF x n N 0‖
-      ≤ Real.exp ‖x‖ * Real.exp (‖x‖ / |n|) * (|n| * Real.exp (1 - n)) ^ 0 := by
-  have hNpos : (0 : ℝ) < (N : ℝ) := by
-    exact_mod_cast Nat.pos_of_ne_zero (by omega)
-  have hnorm : ‖jensenF x n N 0‖ = ‖(N : ℂ) - x‖ ^ N / (N : ℝ) ^ N := by
-    rw [jensenF_of_le x n N 0 (Nat.zero_le _)]
-    simp only [norm_div, norm_mul, norm_pow, Complex.norm_natCast]
-    simp only [Nat.choose_zero_right, Nat.cast_one, Nat.cast_zero, pow_zero, Nat.sub_zero,
-      zero_mul, sub_zero, one_mul, mul_one]
-  rw [hnorm, ← div_pow, pow_zero, mul_one]
-  have hbase : ‖(N : ℂ) - x‖ / (N : ℝ) ≤ 1 + ‖x‖ / (N : ℝ) := by
-    have hle : ‖(N : ℂ) - x‖ ≤ (N : ℝ) + ‖x‖ := by
-      have h := norm_sub_le (N : ℂ) x
-      rwa [Complex.norm_natCast] at h
-    have hdiv := div_le_div_of_nonneg_right hle hNpos.le
-    have heq : ((N : ℝ) + ‖x‖) / (N : ℝ) = 1 + ‖x‖ / (N : ℝ) := by
-      rw [add_div, div_self (ne_of_gt hNpos)]
-    rwa [heq] at hdiv
-  have hpow : (‖(N : ℂ) - x‖ / (N : ℝ)) ^ N ≤ (1 + ‖x‖ / (N : ℝ)) ^ N :=
-    pow_le_pow_left₀ (div_nonneg (norm_nonneg _) hNpos.le) hbase _
-  have hexp : (1 + ‖x‖ / (N : ℝ)) ^ N ≤ Real.exp ‖x‖ :=
-    one_add_div_pow_le_exp ‖x‖ (norm_nonneg _) N hN
-  have hC : Real.exp ‖x‖ ≤ Real.exp ‖x‖ * Real.exp (‖x‖ / |n|) :=
-    le_mul_of_one_le_right (Real.exp_pos _).le
-      (Real.one_le_exp (div_nonneg (norm_nonneg _) (abs_nonneg _)))
-  exact le_trans hpow (le_trans hexp hC)
-
-/-- Domination for the left side. -/
-private lemma norm_jensenF_le (x : ℂ) (n : ℝ) (N k : ℕ) (hN : 1 ≤ N)
-    (hn1 : n < 1) (hn0 : n ≠ 0) :
-    ‖jensenF x n N k‖
-      ≤ Real.exp ‖x‖ * Real.exp (‖x‖ / |n|) * (|n| * Real.exp (1 - n)) ^ k := by
-  rcases lt_trichotomy k N with hk | hk | hk
-  · rcases Nat.eq_zero_or_pos k with rfl | hk0
-    · exact norm_jensenF_zero x n N hN
-    · exact norm_jensenF_mid x n N k hN hk0 hk hn1 hn0
-  · rw [hk]
-    exact norm_jensenF_top x n N hN hn1 hn0
-  · rw [jensenF_of_gt x n N k (by omega)]
-    rw [norm_zero]
-    exact mul_nonneg (mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
-      (pow_nonneg (mul_nonneg (abs_nonneg _) (Real.exp_pos _).le) _)
-
-/-- The left-hand side tends to the Jensen-series limit. -/
-private lemma tendsto_tsum_jensenF (ρ : ℝ)
+/-- The same domination that passes to the limit on the left also sums its limit terms. -/
+private lemma hasSum_jensenL (ρ : ℝ) (hρ_pos : 0 < ρ)
     (hρ_eq : ρ * Real.exp (ρ + 1) = 1) (n : ℝ) (hn : -ρ < n ∧ n < 1)
-    (x : ℂ) (hn0 : n ≠ 0) :
-    Filter.Tendsto (fun N => ∑' k, jensenF x n N k) Filter.atTop
-      (nhds (∑' k, jensenL x n k)) := by
-  have hq1 := q_lt_one ρ hρ_eq n hn
-  have hqnn : (0 : ℝ) ≤ |n| * Real.exp (1 - n) :=
-    mul_nonneg (abs_nonneg _) (Real.exp_pos _).le
-  have hgeom : Summable (fun k : ℕ => (|n| * Real.exp (1 - n)) ^ k) := by
-    apply summable_geometric_of_norm_lt_one
-    rwa [Real.norm_eq_abs, abs_of_nonneg hqnn]
-  have hM : Summable (fun k : ℕ => Real.exp ‖x‖ * Real.exp (‖x‖ / |n|) *
-      (|n| * Real.exp (1 - n)) ^ k) :=
-    hgeom.mul_left _
-  have hdom : ∀ᶠ N : ℕ in Filter.atTop, ∀ k,
-      ‖jensenF x n N k‖ ≤ Real.exp ‖x‖ * Real.exp (‖x‖ / |n|) *
-        (|n| * Real.exp (1 - n)) ^ k := by
-    have h0 := Filter.eventually_ge_atTop 1
-    apply h0.mono
-    intro N hN k
-    exact norm_jensenF_le x n N k hN hn.2 hn0
-  exact tendsto_tsum_of_dominated_convergence
-    (f := fun N k => jensenF x n N k) (g := fun k => jensenL x n k)
-    (bound := fun k => Real.exp ‖x‖ * Real.exp (‖x‖ / |n|) *
-      (|n| * Real.exp (1 - n)) ^ k) hM (fun k => tendsto_jensenF x n k) hdom
+    (x : ℂ) (hn0 : n ≠ 0) : HasSum (jensenL x n) (1 / (1 - (n : ℂ))) := by
+  have hgeom := summable_geometric_of_lt_one
+    (mul_nonneg (abs_nonneg n) (Real.exp_pos _).le) (q_lt_one ρ hρ_eq n hn)
+  apply (tendsto_tsum_iff_hasSum (hgeom.mul_left (Real.exp ‖x‖ * Real.exp (‖x‖ / |n|)))
+    (tendsto_jensenF x n) (fun N hN k => norm_jensenF_le x n N k hN hn.2 hn0)).mp
+  exact (tendsto_tsum_jensenG ρ hρ_pos hρ_eq n hn).congr'
+    (Filter.Eventually.of_forall fun N => (tsum_jensenF_eq_tsum_jensenG x n N).symm)
 
-/-- The limit series equals `exp (-x)` times the Jensen series. -/
-private lemma tsum_jensenL_eq (ρ : ℝ) (hρ_pos : 0 < ρ)
-    (hρ_eq : ρ * Real.exp (ρ + 1) = 1) (n : ℝ) (hn : -ρ < n ∧ n < 1) (x : ℂ) :
-    ∑' k, jensenL x n k = Complex.exp (-x) * ∑' (k : ℕ),
-      ((x + (k : ℂ) * (n : ℂ)) ^ k /
-        ((Nat.factorial k : ℂ) * Complex.exp ((k : ℂ) * (n : ℂ)))) := by
-  have hS := summable_jensen_series ρ hρ_pos hρ_eq n hn x
-  have hpt : ∀ k : ℕ, jensenL x n k = Complex.exp (-x) *
-      ((x + (k : ℂ) * (n : ℂ)) ^ k /
-        ((Nat.factorial k : ℂ) * Complex.exp ((k : ℂ) * (n : ℂ)))) := by
-    intro k
-    have hfact : ((Nat.factorial k : ℕ) : ℂ) ≠ 0 := by
-      exact_mod_cast Nat.factorial_ne_zero k
-    have hexp0 := Complex.exp_ne_zero ((k : ℂ) * (n : ℂ))
-    have hexp : Complex.exp (-(x + (k : ℂ) * (n : ℂ)))
-        = Complex.exp (-x) / Complex.exp ((k : ℂ) * (n : ℂ)) := by
-      rw [eq_div_iff hexp0, ← Complex.exp_add]
-      congr 1
-      ring
-    unfold jensenL
-    rw [hexp]
-    field_simp
-  have hHas := hS.hasSum.mul_left (Complex.exp (-x))
-  have hHasL : HasSum (fun k : ℕ => jensenL x n k) (Complex.exp (-x) * ∑' (k : ℕ),
-      ((x + (k : ℂ) * (n : ℂ)) ^ k /
-        ((Nat.factorial k : ℂ) * Complex.exp ((k : ℂ) * (n : ℂ))))) := by
-    have hfun : (fun k : ℕ => jensenL x n k) = (fun k : ℕ => Complex.exp (-x) *
-        ((x + (k : ℂ) * (n : ℂ)) ^ k /
-          ((Nat.factorial k : ℂ) * Complex.exp ((k : ℂ) * (n : ℂ))))) :=
-      funext hpt
-    rw [hfun]
-    exact hHas
-  have hLsum := hHasL.summable
-  have huniq := hHasL.unique hLsum.hasSum
-  exact huniq.symm
+/-- Multiplying by `exp x` removes the extra exponential in the limit summand. -/
+private lemma exp_mul_jensenL (x : ℂ) (n : ℝ) (k : ℕ) :
+    Complex.exp x * jensenL x n k = (x + (k : ℂ) * (n : ℂ)) ^ k /
+      ((Nat.factorial k : ℂ) * Complex.exp ((k : ℂ) * (n : ℂ))) := by
+  unfold jensenL
+  rw [mul_left_comm, ← Complex.exp_add, show x + -(x + (k : ℂ) * (n : ℂ)) =
+    -((k : ℂ) * (n : ℂ)) by ring, Complex.exp_neg, ← div_eq_mul_inv, div_div]
 
 /-- **Jensen's series (Chapter 3, Entry 16, Corollary 1).** Let $\rho$ be a positive real number
 with $\rho e^{\rho + 1} = 1$, let $n$ be a real number with $-\rho < n < 1$, and let $x$ be a
@@ -1474,31 +1126,8 @@ theorem ramanujan_part1_ch3_entry16_corollary1_jensen_series (ρ : ℝ)
   by_cases hn0 : n = 0
   · subst hn0
     exact jensen_series_zero x
-  · have hS := summable_jensen_series ρ hρ_pos hρ_eq n hn x
-    rw [hS.hasSum_iff]
-    have hF := tendsto_tsum_jensenF ρ hρ_eq n hn x hn0
-    have hG := tendsto_tsum_jensenG ρ hρ_pos hρ_eq n hn
-    have hev : (fun N => ∑' k, jensenF x n N k)
-        =ᶠ[Filter.atTop] (fun N => ∑' j, jensenG n N j) :=
-      Filter.Eventually.of_forall (fun N => tsum_jensenF_eq_tsum_jensenG x n N)
-    have hFL := tsum_jensenL_eq ρ hρ_pos hρ_eq n hn x
-    have hG2 := hF.congr' hev
-    have heq := tendsto_nhds_unique hG2 hG
-    have hexp1 : Complex.exp x * Complex.exp (-x) = 1 := by
-      rw [← Complex.exp_add, add_neg_cancel, Complex.exp_zero]
-    have hfin : Complex.exp (-x) * (∑' (k : ℕ),
-        ((x + (k : ℂ) * (n : ℂ)) ^ k /
-          ((Nat.factorial k : ℂ) * Complex.exp ((k : ℂ) * (n : ℂ)))))
-        = 1 / (1 - (n : ℂ)) :=
-      hFL.symm.trans heq
-    calc (∑' (k : ℕ), ((x + (k : ℂ) * (n : ℂ)) ^ k /
-          ((Nat.factorial k : ℂ) * Complex.exp ((k : ℂ) * (n : ℂ)))))
-        = Complex.exp x * (Complex.exp (-x) * (∑' (k : ℕ),
-          ((x + (k : ℂ) * (n : ℂ)) ^ k /
-            ((Nat.factorial k : ℂ) * Complex.exp ((k : ℂ) * (n : ℂ)))))) := by
-          rw [← mul_assoc, hexp1, one_mul]
-      _ = Complex.exp x * (1 / (1 - (n : ℂ))) := by rw [hfin]
-      _ = Complex.exp x / (1 - (n : ℂ)) := by rw [mul_one_div]
+  · have h := (hasSum_jensenL ρ hρ_pos hρ_eq n hn x hn0).mul_left (Complex.exp x)
+    simpa only [exp_mul_jensenL, mul_one_div] using h
 
 end Entry16Corollary1JensenSeries
 end MathlibExt.NumberTheory.Ramanujan.Part1Ch3
