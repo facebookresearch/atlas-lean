@@ -8,6 +8,7 @@ Matroids and their invariants: algebraic matroids, Edmonds' intersection and par
 - [Matroids from independence axioms](matroids-from-independence-axioms/README.md)
 - [Matroid minors](matroid-minors/README.md)
 - [Algebraic matroids](algebraic-matroids/README.md)
+- [Binary matroids](binary-matroids/README.md)
 - [Heron–Rota–Welsh conjecture](heron-rota-welsh-conjecture/README.md)
 - [Hodge theory for matroids](hodge-theory-for-matroids/README.md)
 - [Infinite oriented matroids and tracts](infinite-oriented-matroids-and-tracts/README.md)

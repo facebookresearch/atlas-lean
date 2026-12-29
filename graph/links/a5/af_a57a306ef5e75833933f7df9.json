@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/binary-matroids/circuits-as-minimal-zero-sums.md"}], "id": "af_a57a306ef5e75833933f7df9", "object": [{"location": {"declaration": "Matroid.DivisionRingRepresentation.isCircuit_iff_atom_zeroSum"}}]}
