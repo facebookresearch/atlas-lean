@@ -353,16 +353,15 @@ theorem horseshoe_shortExact :
   ShortComplex.shortExact_of_iso (transportedIso (hS := hS) (I₁ := I₁) (I₃ := I₃)).symm
     (transported_shortExact (hS := hS) (I₁ := I₁) (I₃ := I₃))
 
-/- Proof implementation note.
-Bridge: the endpoint augmentation followed by the unop-identification
-equals `single₀UnopIso` followed by the unop'd op-side augmentation.
-
-Informal sketch: degreewise (`Hom.ext`). In degree `0` everything is an
-identity (`rfl`-bridges for `comp_f`/`unopFunctor`-`f`/`opFunctor`-`f` and
-the `π`-unfolding, `unop_comp`, `(·.op).unop`, `single₀OpIso_hom_f_zero`);
-off degree `0` both sides are maps out of a zero object
-(`IsZero.eq_of_src`).
--/
+-- At either endpoint the comparison maps are identities in degree zero.
+private lemma augmentation_bridge_f_zero {X Y : C} (f : X ⟶ Y) :
+    f ≫ 𝟙 Y = (single₀UnopIso (C := C) X).hom.f 0 ≫
+      (f.op ≫ (single₀OpIso X).hom.f 0).unop := by
+  have h : f.op ≫ (single₀OpIso X).hom.f 0 = f.op :=
+    (congrArg (f.op ≫ ·) (single₀OpIso_hom_f_zero X)).trans (Category.comp_id f.op)
+  have hop := (congrArg Quiver.Hom.unop h).trans (Quiver.Hom.unop_op f)
+  exact (Category.comp_id f).trans
+    ((congrArg₂ (· ≫ ·) (single₀UnopIso_hom_f_zero X) hop).trans (Category.id_comp f)).symm
 
 /-- Let `C` be abelian and `I` an injective resolution of `S.X₁`.
 The augmentation `I.ι`, followed by the inverse comparison to the transported
@@ -373,46 +372,8 @@ theorem augmentation_bridge_right (I : InjectiveResolution S.X₁) :
       (single₀UnopIso (C := C) S.X₁).hom ≫
         (HomologicalComplex.unopFunctor C (ComplexShape.down ℕ)).map
           (opProjRight I).π.op := by
-  apply HomologicalComplex.Hom.ext
-  funext n
-  have b1 : ((I.ι ≫ (unopObjIsoR I).inv)).f n = I.ι.f n ≫ 𝟙 _ := rfl
-  have b2 : (((single₀UnopIso (C := C) S.X₁).hom ≫
-        (HomologicalComplex.unopFunctor C (ComplexShape.down ℕ)).map
-          (opProjRight I).π.op)).f n =
-      (single₀UnopIso (C := C) S.X₁).hom.f n ≫
-        (((HomologicalComplex.opFunctor C (ComplexShape.up ℕ)).map I.ι.op).f n ≫
-          (single₀OpIso S.X₁).hom.f n).unop := rfl
-  have b3 : (((HomologicalComplex.opFunctor C (ComplexShape.up ℕ)).map I.ι.op).f n) =
-      (I.ι.f n).op := rfl
-  by_cases hn : n = 0
-  · subst hn
-    have hU0 : (single₀UnopIso (C := C) S.X₁).hom.f 0 = 𝟙 _ := rfl
-    have hO0 : (single₀OpIso S.X₁).hom.f 0 =
-        𝟙 (Opposite.op (((CochainComplex.single₀ C).obj S.X₁).X 0)) :=
-      single₀OpIso_hom_f_zero S.X₁
-    -- Freshly elaborated (uniform instances), so `simp` fires here even
-    -- though it cannot inside the `rw`-produced goal below.
-    have hinner : ((I.ι.f 0).op ≫
-          𝟙 (Opposite.op (((CochainComplex.single₀ C).obj S.X₁).X 0))).unop =
-        I.ι.f 0 := by
-      simp only [Category.comp_id, Quiver.Hom.unop_op]
-    rw [b1, b2, b3, hU0, hO0]
-    exact (Category.comp_id _).trans ((Category.id_comp _).symm.trans
-      (congrArg (𝟙 _ ≫ ·) hinner).symm)
-  · have hX1 : ((CochainComplex.single₀ C).obj S.X₁).X n = (0 : C) := by
-      simp [CochainComplex.single₀, HomologicalComplex.single, hn]
-    have hZ : IsZero (((CochainComplex.single₀ C).obj S.X₁).X n) :=
-      hX1.symm ▸ isZero_zero C
-    exact hZ.eq_of_src _ _
-
-/- Proof implementation note.
-Naturality of `single₀UnopIso` through `op`: pushing a `single₀`-map
-through the unop-identification.
-
-Informal sketch: degreewise (`Hom.ext`). In degree `0` both single₀-maps
-are the underlying arrow (`single₀_map_f_zero`) and the iso components
-are identities; off degree `0` both sides are maps out of a zero object.
--/
+  apply HomologicalComplex.from_single_hom_ext (c := ComplexShape.up ℕ)
+  exact augmentation_bridge_f_zero (X := S.X₁) (I.ι.f 0)
 
 /-- For objects `X`, `Y` of an abelian category `C` and a map `f : X → Y`,
 the canonical comparison between the transported opposite chain complex
@@ -425,41 +386,19 @@ theorem single₀UnopIso_naturality {X Y : C} (f : X ⟶ Y) :
           (((ChainComplex.single₀ Cᵒᵖ).map f.op).op) =
       (CochainComplex.single₀ C).map f ≫
         (single₀UnopIso (C := C) Y).hom := by
-  apply HomologicalComplex.Hom.ext
-  funext n
-  have c1 : (((single₀UnopIso (C := C) X).hom ≫
-        (HomologicalComplex.unopFunctor C (ComplexShape.down ℕ)).map
-          (((ChainComplex.single₀ Cᵒᵖ).map f.op).op))).f n =
-      (single₀UnopIso (C := C) X).hom.f n ≫
-        (((ChainComplex.single₀ Cᵒᵖ).map f.op).f n).unop := rfl
-  have c2 : (((CochainComplex.single₀ C).map f ≫
-        (single₀UnopIso (C := C) Y).hom)).f n =
-      (((CochainComplex.single₀ C).map f).f n ≫
-        (single₀UnopIso (C := C) Y).hom.f n) := rfl
-  by_cases hn : n = 0
-  · subst hn
-    have hUX : (single₀UnopIso (C := C) X).hom.f 0 = 𝟙 _ := rfl
-    have hUY : (single₀UnopIso (C := C) Y).hom.f 0 = 𝟙 _ := rfl
-    have hop : (f.op).unop = f := rfl
-    -- Term-mode combination: `rw` on these goals trips over `(down ℕ).symm`
-    -- vs `up ℕ` shape ascriptions (reducible-transparency mismatch), while
-    -- elaboration-time unification (default transparency) is robust.
-    have e1 : ((((ChainComplex.single₀ Cᵒᵖ).map f.op).f 0)).unop = f :=
-      (congrArg Quiver.Hom.unop (ChainComplex.single₀_map_f_zero _)).trans hop
-    have e2 : ((((CochainComplex.single₀ C).map f).f 0)) = f :=
-      CochainComplex.single₀_map_f_zero _
-    have a1 : (single₀UnopIso (C := C) X).hom.f 0 ≫
-          ((((ChainComplex.single₀ Cᵒᵖ).map f.op).f 0)).unop = f :=
-      (congrArg₂ (· ≫ ·) hUX e1).trans (Category.id_comp _)
-    have a2 : (((CochainComplex.single₀ C).map f).f 0) ≫
-          (single₀UnopIso (C := C) Y).hom.f 0 = f :=
-      (congrArg₂ (· ≫ ·) e2 hUY).trans (Category.comp_id _)
-    exact (c1.trans (a1.trans a2.symm)).trans c2.symm
-  · have hX1 : ((CochainComplex.single₀ C).obj X).X n = (0 : C) := by
-      simp [CochainComplex.single₀, HomologicalComplex.single, hn]
-    have hZ : IsZero (((CochainComplex.single₀ C).obj X).X n) :=
-      hX1.symm ▸ isZero_zero C
-    exact hZ.eq_of_src _ _
+  apply HomologicalComplex.from_single_hom_ext (c := ComplexShape.up ℕ)
+  -- Compose equalities as terms across the `(down ℕ).symm` and `up ℕ` shapes.
+  have hop : (((ChainComplex.single₀ Cᵒᵖ).map f.op).f 0).unop = f :=
+    (congrArg Quiver.Hom.unop (ChainComplex.single₀_map_f_zero f.op)).trans
+      (Quiver.Hom.unop_op f)
+  have h₁ : (single₀UnopIso (C := C) X).hom.f 0 ≫
+      (((ChainComplex.single₀ Cᵒᵖ).map f.op).f 0).unop = f :=
+    (congrArg₂ (· ≫ ·) (single₀UnopIso_hom_f_zero X) hop).trans (Category.id_comp f)
+  have h₂ : ((CochainComplex.single₀ C).map f).f 0 ≫
+      (single₀UnopIso (C := C) Y).hom.f 0 = f :=
+    (congrArg₂ (· ≫ ·) (CochainComplex.single₀_map_f_zero f)
+      (single₀UnopIso_hom_f_zero Y)).trans (Category.comp_id f)
+  exact h₁.trans h₂.symm
 
 /-- Let `C` be abelian and `I` an injective resolution of `S.X₃`.
 Its augmentation followed by the inverse comparison to the transported
@@ -470,37 +409,8 @@ theorem augmentation_bridge_left (I : InjectiveResolution S.X₃) :
       (single₀UnopIso (C := C) S.X₃).hom ≫
         (HomologicalComplex.unopFunctor C (ComplexShape.down ℕ)).map
           (opProjLeft I).π.op := by
-  apply HomologicalComplex.Hom.ext
-  funext n
-  have b1 : ((I.ι ≫ (unopObjIsoL I).inv)).f n = I.ι.f n ≫ 𝟙 _ := rfl
-  have b2 : (((single₀UnopIso (C := C) S.X₃).hom ≫
-        (HomologicalComplex.unopFunctor C (ComplexShape.down ℕ)).map
-          (opProjLeft I).π.op)).f n =
-      (single₀UnopIso (C := C) S.X₃).hom.f n ≫
-        (((HomologicalComplex.opFunctor C (ComplexShape.up ℕ)).map I.ι.op).f n ≫
-          (single₀OpIso S.X₃).hom.f n).unop := rfl
-  have b3 : (((HomologicalComplex.opFunctor C (ComplexShape.up ℕ)).map I.ι.op).f n) =
-      (I.ι.f n).op := rfl
-  by_cases hn : n = 0
-  · subst hn
-    have hU0 : (single₀UnopIso (C := C) S.X₃).hom.f 0 = 𝟙 _ := rfl
-    have hO0 : (single₀OpIso S.X₃).hom.f 0 =
-        𝟙 (Opposite.op (((CochainComplex.single₀ C).obj S.X₃).X 0)) :=
-      single₀OpIso_hom_f_zero S.X₃
-    -- Freshly elaborated (uniform instances), so `simp` fires here even
-    -- though it cannot inside the `rw`-produced goal below.
-    have hinner : ((I.ι.f 0).op ≫
-          𝟙 (Opposite.op (((CochainComplex.single₀ C).obj S.X₃).X 0))).unop =
-        I.ι.f 0 := by
-      simp only [Category.comp_id, Quiver.Hom.unop_op]
-    rw [b1, b2, b3, hU0, hO0]
-    exact (Category.comp_id _).trans ((Category.id_comp _).symm.trans
-      (congrArg (𝟙 _ ≫ ·) hinner).symm)
-  · have hX1 : ((CochainComplex.single₀ C).obj S.X₃).X n = (0 : C) := by
-      simp [CochainComplex.single₀, HomologicalComplex.single, hn]
-    have hZ : IsZero (((CochainComplex.single₀ C).obj S.X₃).X n) :=
-      hX1.symm ▸ isZero_zero C
-    exact hZ.eq_of_src _ _
+  apply HomologicalComplex.from_single_hom_ext (c := ComplexShape.up ℕ)
+  exact augmentation_bridge_f_zero (X := S.X₃) (I.ι.f 0)
 
 end HorseshoeData
 
