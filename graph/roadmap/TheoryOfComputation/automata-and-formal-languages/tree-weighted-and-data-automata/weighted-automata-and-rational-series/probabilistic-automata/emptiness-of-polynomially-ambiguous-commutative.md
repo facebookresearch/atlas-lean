@@ -18,10 +18,10 @@ For general PFA, emptiness is the classical undecidable [emptiness problem for p
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-
-## Expansion
-
-The proof reduces Hilbert's tenth problem: whether an integer polynomial $P(n_1, \dots, n_k)$ has a zero is reduced to whether a $\mathbb Z$-rational formal power series vanishes on some word. Since the matrices commute, only the Parikh vector of the input matters, so a word over $\{a_1, \dots, a_k\}$ stands for the tuple of letter counts. The values of $P$ are encoded with upper-triangular matrices built from Kronecker products, which are polynomially ambiguous (Lemma 6), instead of Turakainen's general conversion of weighted to stochastic matrices, which would make every entry positive and the automaton exponentially ambiguous. Further encodings pass from non-strict to strict cut-points and to a binary alphabet.
+- [Polynomials as acceptance probabilities of commutative probabilistic automata](polynomials-as-acceptance-probabilities-of-commutative-automata.md)
+- [The halting problem is undecidable by multi-stack machines](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Decidability transfers along mapping reductions](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../../computability/decidable-and-recognizable-predicates/not.md)
 
 ## Sources
 

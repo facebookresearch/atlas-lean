@@ -3,6 +3,7 @@
 Probabilistic finite automata, labeled Markov chains and nondeterministic probabilistic automata, and the undecidability of emptiness, equivalence, isolation, value-1, distance-threshold and resolvability problems for them.
 
 - [Emptiness of polynomially ambiguous commutative probabilistic automata is undecidable](emptiness-of-polynomially-ambiguous-commutative.md)
+- [Polynomials as acceptance probabilities of commutative probabilistic automata](polynomials-as-acceptance-probabilities-of-commutative-automata.md)
 - [Equivalence of nondeterministic probabilistic automata is undecidable](equivalence-of-nondeterministic-probabilistic.md)
 - [Injectivity of linearly ambiguous four-state probabilistic automata is undecidable](injectivity-of-linearly-ambiguous-probabilistic.md)
 - [Encoding pairs of words by radix expansions in coprime bases](radix-encoding-of-pairs-of-words.md)
