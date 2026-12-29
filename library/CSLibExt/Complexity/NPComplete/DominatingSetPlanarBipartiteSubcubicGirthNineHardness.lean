@@ -720,9 +720,8 @@ private theorem raw_emit : PolyRaw emit := by
 
 /-! ### The reduction -/
 
--- One map reduces SAT to every decision problem that agrees with DOMINATING SET on the instances
--- of the class.
-private theorem satDec_polyManyOneRed_of_agree {L : DecisionProblem}
+/-- SAT reduces to every problem that agrees with DOMINATING SET on the instances of the class. -/
+theorem Internal.satDec_polyManyOneRed_of_agree {L : DecisionProblem}
     (hL : ∀ i, WellFormed i → (L (bitEncode i) = true ↔ DominatingSetFeasible i)) :
     PolyManyOneRed Cslib.CookLevin.satDec L := by
   classical
@@ -748,7 +747,7 @@ subdivision; Zverovich and Zverovich (1995); ISGCI (`gc_1226`). -/
 public theorem satDec_polyManyOneRed_dominatingSetPlanarBipartiteSubcubicGirthNine :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec dominatingSetPlanarBipartiteSubcubicGirthNineDec :=
-  satDec_polyManyOneRed_of_agree fun i hi => by
+  Internal.satDec_polyManyOneRed_of_agree fun i hi => by
     simp [dominatingSetPlanarBipartiteSubcubicGirthNineDec, bitDecode_bitEncode, hi]
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetPlanarBipartiteSubcubicGirthNine
