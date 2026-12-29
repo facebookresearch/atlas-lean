@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.ShiftedFloorThresholdCounts
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.NumberTheory.LegendreSymbol.ZModChar
 public import Mathlib.SetTheory.Cardinal.Finite
 import MathlibExt.NumberTheory.JacobiTwoSquareCount
 import MathlibExt.NumberTheory.DistinctEisensteinPrimes
@@ -191,7 +192,9 @@ private lemma shells_sum {A : Type*} (Q : A → ℤ) (hpos : ∀ x, 0 ≤ Q x)
   simp only [Nat.cast_zero, hzero, Nat.cast_one]
   exact congrArg (1 + ·) (sum_congr rfl fun j hj => hh j (mem_Icc.mp hj).1)
 
-private lemma chiFour_sum (q : ℕ) : ∑ d ∈ Icc 1 q, ZMod.χ₄ (d : ZMod 4) =
+/-- For every natural number `q`, the sum of the character `ZMod.χ₄` from one through `q`
+is one if the number `(q + 1) / 2` of odd terms is odd, and zero otherwise. -/
+public lemma chiFour_sum (q : ℕ) : ∑ d ∈ Icc 1 q, ZMod.χ₄ (d : ZMod 4) =
     if (q + 1) / 2 % 2 = 1 then 1 else 0 := by
   induction q with
   | zero => decide

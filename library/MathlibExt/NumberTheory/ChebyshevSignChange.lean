@@ -23,20 +23,27 @@ limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.NumberTheory.ChebyshevSignChange` — chebyshev_sign_change (manifest `manifests/problems/chebyshev_sign_change.toml`, rev 1, submitter Kim Morrison, status archived) —
+38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.NumberTheory.ChebyshevSignChange` —
+chebyshev_sign_change (manifest `manifests/problems/chebyshev_sign_change.toml`, rev 1,
+submitter Kim Morrison, status archived) —
 distributed under the Apache License, Version 2.0. lean-eval ships no
 `NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
 into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.NumberTheory.ChebyshevSignChangeWanted` namespace. Mathematical
-statements are unchanged. Source: G.H. Hardy and J.E. Littlewood, 'Contributions to the theory of the Riemann zeta-function and the theory of the distribution of primes', Acta Math. 41 (1916) 119–196 (announced 1914). Chebyshev's original observation: P. Chebyshev, letter to M. Fuss, 1853, in *Œuvres de P.L. Tchebychef*, vol. I (Saint Petersburg, 1899). Listed as §106 in O. Knill, *Some Fundamental Theorems in Mathematics* (https://people.math.harvard.edu/~knill/graphgeometry/papers/fundamental.pdf).
+and placed the declarations in the `MathlibExt.NumberTheory.ChebyshevSignChangeWanted`
+namespace. Mathematical statements are unchanged. Source: G.H. Hardy and J.E. Littlewood,
+'Contributions to the theory of the Riemann zeta-function and the theory of the distribution
+of primes', Acta Math. 41 (1916) 119–196 (announced 1914). Chebyshev's original observation:
+P. Chebyshev, letter to M. Fuss, 1853, in *Œuvres de P.L. Tchebychef*, vol. I (Saint Petersburg,
+1899). Listed as §106 in O. Knill, *Some Fundamental Theorems in Mathematics*
+(https://people.math.harvard.edu/~knill/graphgeometry/papers/fundamental.pdf).
+Here we supply a proof of the theorem and move the declarations to the proved library.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.PrimeCounting.ResidueClass
-public import Mathlib
+import MathlibExt.NumberTheory.ChebyshevSignChange.LogDerivative
 
 @[expose] public section
 
@@ -45,35 +52,24 @@ namespace NumberTheory
 namespace ChebyshevSignChangeProblem
 
 /-!
-# Hardy–Littlewood sign-change for the prime race mod 4
+# Sign changes in the prime race modulo four
 
-The difference `π₃(n) − π₁(n)` between the number of primes `≤ n` in
-residue class `3 mod 4` and in residue class `1 mod 4` changes sign
-infinitely often: both `{n : π₃(n) > π₁(n)}` and
-`{n : π₁(n) > π₃(n)}` are infinite. Hardy–Littlewood 1914
-(unconditional). §106 in Knill's *Some Fundamental Theorems in
-Mathematics* (boxed under "strong law of small numbers"; the named
-unconditional content is this Hardy–Littlewood sign-change theorem).
-
-Chebyshev observed (1853) that `π₃` is "usually" ahead of `π₁` — the
-**Chebyshev bias** — but Hardy–Littlewood showed unconditionally that
-`π₁` overtakes infinitely often.
+For each of the two residue classes one and three modulo four there are infinitely many
+natural bounds at which that class contains more primes than the other. We prove this
+by ruling out both possible eventual signs of the count difference.
 -/
 
-open Filter
+open Filter MathlibExt.NumberTheory.ChebyshevRace
 
-/- The number of primes `p ≤ n` in the residue class `a mod 4`. -/
-
+-- Both original names include the inner NumberTheory namespace.
+set_option linter.dupNamespace false in
 /-- **The set where primes $\equiv 3 \pmod 4$ lead.** This is the set of natural numbers $n$
 for which the number of primes $p \le n$ with $p \equiv 3 \pmod 4$ is strictly greater than the
 number of primes $p \le n$ with $p \equiv 1 \pmod 4$. -/
 def chebyshevLead : Set ℕ :=
   {n : ℕ | Nat.primeCountingMod n 4 1 < Nat.primeCountingMod n 4 3}
 
-/- **Hardy–Littlewood sign-change for the prime race mod 4**
-(Hardy–Littlewood 1914, unconditional). The difference `π₃(n) − π₁(n)`
-changes sign infinitely often: both
-`{n : π₃(n) > π₁(n)}` and `{n : π₁(n) > π₃(n)}` are infinite. -/
+set_option linter.dupNamespace false in
 /-- **Hardy–Littlewood sign changes in the prime race modulo 4.** There are infinitely many
 natural numbers $n$ for which the primes $p \le n$ with $p \equiv 3 \pmod 4$ strictly outnumber
 the primes $p \le n$ with $p \equiv 1 \pmod 4$, and infinitely many natural numbers $n$ for which
@@ -86,9 +82,26 @@ Chebyshev's original observation: P. Chebyshev, letter to M. Fuss, 1853, in *Œu
 Tchebychef*, vol. I (Saint Petersburg, 1899). Listed as §106 in O. Knill, *Some Fundamental Theorems
 in Mathematics* (https://people.math.harvard.edu/~knill/graphgeometry/papers/fundamental.pdf). Via
 leanprover/lean-eval@38361be, problem `chebyshev_sign_change`. -/
-public theorem_wanted chebyshev_sign_change :
+public theorem chebyshev_sign_change :
     chebyshevLead.Infinite ∧
-    {n : ℕ | Nat.primeCountingMod n 4 3 < Nat.primeCountingMod n 4 1}.Infinite
+    {n : ℕ | Nat.primeCountingMod n 4 3 < Nat.primeCountingMod n 4 1}.Infinite := by
+  constructor
+  · rw [Set.infinite_iff_exists_gt]
+    intro N
+    by_contra h
+    apply no_eventual_sign (a := -1) (by norm_num)
+    filter_upwards [eventually_gt_atTop N] with n hn
+    have hle : Nat.primeCountingMod n 4 3 ≤ Nat.primeCountingMod n 4 1 :=
+      le_of_not_gt fun hgt => h ⟨n, hgt, hn⟩
+    rw [abs_of_nonpos (show excess n ≤ 0 from sub_nonpos.mpr (by exact_mod_cast hle)), neg_one_mul]
+  · rw [Set.infinite_iff_exists_gt]
+    intro N
+    by_contra h
+    apply no_eventual_sign (a := 1) (by norm_num)
+    filter_upwards [eventually_gt_atTop N] with n hn
+    have hle : Nat.primeCountingMod n 4 1 ≤ Nat.primeCountingMod n 4 3 :=
+      le_of_not_gt fun hgt => h ⟨n, hgt, hn⟩
+    rw [abs_of_nonneg (show 0 ≤ excess n from sub_nonneg.mpr (by exact_mod_cast hle)), one_mul]
 
 end ChebyshevSignChangeProblem
 end NumberTheory
