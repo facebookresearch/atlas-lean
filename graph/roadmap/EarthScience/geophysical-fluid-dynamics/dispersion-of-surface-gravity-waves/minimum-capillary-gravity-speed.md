@@ -36,15 +36,6 @@ $$
 \min_{k>0}c(k)=\left(\frac{4g\gamma}{\rho}\right)^{1/4}.
 $$
 
-## Depends on
-
-- [Capillary length and finite-depth dispersion](capillary-gravity-dispersion.md)
-- [Phase and group velocities](../../../Physics/waves-and-acoustics/superposition-beats-and-group-velocity/group-velocity-of-a-wave-packet.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - H. Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb),
