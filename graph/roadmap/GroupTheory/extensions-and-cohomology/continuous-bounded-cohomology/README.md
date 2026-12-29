@@ -5,6 +5,7 @@ Functorial and continuous bounded cohomology of locally compact groups, Banach a
 - [Banach G-module and coefficient module](banach-g-module-and-coefficient-module.md)
 - [Continuous bounded cohomology of a locally compact group](continuous-bounded-cohomology-of-locally-compact-groups.md)
 - [Relatively injective Banach G-module and strong resolution](relatively-injective-banach-g-module-and-strong-resolution.md)
+- [The standard complex is a relatively injective strong resolution](standard-resolution-is-a-relatively-injective-strong-resolution.md)
 - [Fundamental lemma of homological algebra for continuous bounded cohomology](fundamental-lemma-of-continuous-bounded-cohomology.md)
 - [Zimmer-amenable G-space](zimmer-amenable-g-space.md)
 - [Relative injectivity of weak-star bounded functions on amenable G-spaces](relative-injectivity-of-weak-star-bounded-functions.md)
