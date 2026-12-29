@@ -9,6 +9,7 @@
 - [Tame inertia away from three for a representation matching the curve](tame-inertia-away-from-three-for-matching-traces.md)
 - [A nonzero inertia-fixed point forces an inertia image of order two](inertia-image-at-three-from-a-fixed-point.md)
 - [A section of reduction for two-by-two matrices over the field of three elements](explicit-section-of-reduction-modulo-three.md)
+- [The characteristic-zero lift of a surjective mod-three representation](characteristic-zero-lift-of-a-surjective-mod-three-representation.md)
 - [Weight-one traces at a level free of prime cubes away from three](weight-one-traces-at-a-tame-level.md)
 - [Weight-one traces with exactly one factor of three in the level](weight-one-traces-with-one-factor-of-three.md)
 - [Integral Fourier expansions span the weight-two cusp forms](integral-spanning-in-weight-two.md)
