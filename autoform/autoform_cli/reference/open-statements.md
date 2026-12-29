@@ -8,7 +8,7 @@ theorem's statement lands only with its proof. `open_statements: allowed` in
 stated but not proved, is an open statement.
 
 A proof that uses one compiles and records `proof: formalized`, but is reported
-as conditionally proved, never fully proved. Status, `work` and the site derive
+as conditionally proved, never fully proved. Status, `task` and the site derive
 this from the Markdown dependencies, and CI from what the Lean uses. So CI may
 print `sorry-free` for an article the site shows as conditional, but it fails
 when the Lean reaches an open statement the Markdown does not declare.

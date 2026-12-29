@@ -829,13 +829,12 @@ def _is_countable(graph: Graph, node_id: str, containers: frozenset[str]) -> boo
     """Whether *node_id* is a formalization target the dashboards should count.
 
     A leaf, and a leaf that declares something. Counting every leaf made a
-    freshly scaffolded vault report "0 of 1 targets complete, 1 ready now": the
-    roadmap landing page has no children yet, so it counted as an unstarted
-    result, and the site claimed work existed before any had been planned. A
-    module catalog declares nothing, so it never counts. A scope counts with
-    is_scope_target instead, the only predicate that also counts a not-ready
-    leaf that declares nothing (README, "What coverage completeness does and
-    does not claim").
+    fresh vault report "0 of 1 targets complete, 1 ready now": the roadmap
+    landing page has no children yet, so it counted as an unstarted result, and
+    the site claimed work existed before any had been planned. A module catalog
+    declares nothing, so it never counts. A scope counts with is_scope_target
+    instead, the only predicate that also counts a not-ready leaf that declares
+    nothing (README, "What coverage completeness does and does not claim").
     """
 
     return node_id not in containers and graph.nodes[node_id].formalizable
@@ -972,10 +971,9 @@ def _chapter_issues(roadmap_root: Path) -> list[str]:
     -- a real project reached publication with 71 of 72 articles at the root
     and a clean ``autoform check``.
 
-    A load failure rather than an audit finding: audit is advisory, the
-    generated CI never runs it, and it reports after the fact. The layout
-    decides what the book is, so it belongs at the gate every author and both
-    workflows already pass through.
+    A load failure rather than an audit finding: audit is advisory, CI never
+    runs it, and it reports after the fact. The layout decides what the book
+    is, so it belongs at the gate every author and CI already pass through.
 
     Only directories directly under ``roadmap/`` are chapters. Deeper ones --
     the ``definitions/`` and ``theorems/`` buckets a chapter files its articles
@@ -1489,9 +1487,9 @@ def _parse_frontmatter(node_id: str, lines: list[str]) -> tuple[dict[str, str], 
                 f"{node_id}: a mathlib: true article cannot record statement: retracted; to retract it, also omit"
                 " mathlib, mathlib_declaration and mathlib_file"
             )
-    # Load errors rather than audit findings: the generated workflows never run
-    # the audit, so either state would otherwise publish as proved with no Lean
-    # statement behind it. `mathlib: true` exempts neither.
+    # Load errors rather than audit findings: CI never runs the audit, so either
+    # state would otherwise publish as proved with no Lean statement behind it.
+    # `mathlib: true` exempts neither.
     if metadata.get("proof") == _FORMALIZED and metadata.get("statement") not in {_FORMALIZED, _RETRACTED}:
         issues.append(f"{node_id}: proof: formalized needs statement: formalized")
     formalized = [key for key in ("statement", "proof") if metadata.get(key) == _FORMALIZED]

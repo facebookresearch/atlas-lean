@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from tests.explorer_fixture import ARTICLE, build_site, run_book
 from tests.facts_fixture import write_annotated
 
@@ -19,7 +19,7 @@ def book(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Home with child indexes, a chapter of three statements and a source text, an overview topic whose index is two
     lists, and an appendix."""
     project = tmp_path_factory.mktemp("reader-focus") / "book"
-    scaffold_project(project, title="Reader focus book")
+    new_project(project, title="Reader focus book")
     # A site may convert lists with sane_lists, which keeps a numbered list after a bulleted one apart: the topic's
     # index is then two lists, and its page ends with them.
     config = project / "mkdocs.yml"

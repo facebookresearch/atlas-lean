@@ -164,6 +164,9 @@ python3 scripts/checks/check_public_references.py \
   --metadata pr-metadata.json
 ```
 
+`autoform task claim` and `autoform submission create` run this scan, with the PR's title
+and body, before they push. Run it yourself before any other push.
+
 On an already-public branch, add
 `--public "$(git rev-parse origin/main)" --public "$(git rev-parse origin/my-branch)"`,
 naming the branch you pushed (skips published history, not re-introduced content). The CI
@@ -192,6 +195,12 @@ with what you ran and could not run, then mark your draft ready. If your
 claim was held without a draft, use the [held-claim hand-in](picking-work.md#claim-the-work-you-start).
 Your own review is no approval: an independent reviewer
 [claims the review](reviewing.md#taking-a-review).
+
+To mark your draft ready, run `autoform submission create`. It runs the public-reference scan,
+pushes the commit it scanned, then marks the draft ready. It runs none of the checks above
+unless you pass `--local-checks`: it then first runs `scripts/check.sh preflight` and the
+focused checks on your machine, as you: without the GitHub token variables or `gh`'s login,
+but your home directory stays reachable.
 
 ## Answering reviews
 

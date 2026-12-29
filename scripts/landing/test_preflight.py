@@ -890,7 +890,7 @@ class CheckCodeTests(unittest.TestCase):
                 self.assertEqual(preflight.is_data(path), read is not None)
 
     def test_nothing_in_the_engine_is_data(self):
-        # AutoformBot's engine is code, its Markdown prompts and its Lean probes included.
+        # The autoform engine is code, its Markdown prompts and its Lean probes included.
         for path in ("autoform/autoform_cli/work_loop/prompts/author.md", "autoform/autoform_cli/probes/x.lean",
                      "autoform/autoform_cli/work_loop/statement_facts.lean", "autoform/README.md",
                      "autoform/autoform_cli/graph.py"):

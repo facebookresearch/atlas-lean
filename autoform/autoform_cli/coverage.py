@@ -11,8 +11,8 @@ but its marker; a table, row or cell hidden by its own or an ancestor's
 so a stylesheet class or inline ``display: none`` still counts as published; a
 row whose removal would change the rest of the page is refused; a link missing
 its closing parenthesis does not count; and fragments are checked against the
-heading IDs Python-Markdown produces with the extensions the generated
-``mkdocs.yml`` enables.
+heading IDs Python-Markdown produces with the extensions a site's
+``mkdocs.yml`` enables (``markdown.SITE_EXTENSIONS``).
 """
 
 from __future__ import annotations

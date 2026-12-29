@@ -13,7 +13,7 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 import html5lib
 import pytest
 
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from autoform_cli.ui import dag_viewer, project_map, site_index
 from autoform_cli.ui.render import render_site
 from tests.facts_fixture import write_annotated
@@ -126,7 +126,7 @@ def explorer_consumer(tmp_path_factory: pytest.TempPathFactory) -> Iterator[_Exp
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("explorer-consumer") / "project"
-    scaffold_project(project, title="Explorer consumer")
+    new_project(project, title="Explorer consumer")
     roadmap = project / "blueprint/roadmap"
     _write_consumer(project / "blueprint/README.md", (
         "# Explorer consumer\n\nComplete authored reading is available without JavaScript.\n\n"
@@ -306,7 +306,7 @@ def empty_consumer_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("empty-explorer-consumer") / "project"
-    scaffold_project(project, title="Fresh roadmap")
+    new_project(project, title="Fresh roadmap")
     _write_consumer(project / "blueprint/roadmap/README.md", "# Fresh roadmap\n\nNo mathematical articles are authored yet.\n")
     render_site(project / "blueprint", project / "site-src")
     build(load_config(config_file=str(project / "mkdocs.yml"), strict=True))
@@ -321,7 +321,7 @@ def overview_consumer_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("overview-consumer") / "project"
-    scaffold_project(project, title="Overview consumer")
+    new_project(project, title="Overview consumer")
     roadmap = project / "blueprint/roadmap"
     _write_consumer(roadmap / "README.md", (
         "# Overview roadmap\n\n## Parts\n\n- [Algebra](algebra/README.md)\n- [Topology](topology/README.md)\n"
@@ -343,7 +343,7 @@ def indexed_consumer_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[s
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("indexed-consumer") / "project"
-    scaffold_project(project, title="Indexed consumer")
+    new_project(project, title="Indexed consumer")
     roadmap = project / "blueprint/roadmap"
     _write_consumer(roadmap / "README.md", (
         "# Indexed roadmap\n\nThe opening paragraph, from <https://example.org/>.\n\n## Topics\n\n"
@@ -367,7 +367,7 @@ def readmeless_consumer_url(tmp_path_factory: pytest.TempPathFactory) -> Iterato
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("readmeless-consumer") / "project"
-    scaffold_project(project, title="Readmeless consumer")
+    new_project(project, title="Readmeless consumer")
     roadmap = project / "blueprint/roadmap"
     (roadmap / "README.md").unlink()
     _consumer_article(roadmap, "top", "Top theorem")
@@ -393,7 +393,7 @@ def site_url(request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFa
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("site") / "project"
-    scaffold_project(project, title="Explorer fixture")
+    new_project(project, title="Explorer fixture")
     roadmap = project / "blueprint/roadmap"
     setting = getattr(request, "param", None)
     (roadmap / "README.md").write_text(
@@ -592,7 +592,7 @@ def marked_math_site_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[s
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("marked-math-site") / "project"
-    scaffold_project(project, title="Marked mathematics fixture")
+    new_project(project, title="Marked mathematics fixture")
     (project / "blueprint/tex-macros.json").write_text(
         json.dumps({"ZZ": r"\mathbb{Z}"}), encoding="utf-8",
     )
@@ -687,7 +687,7 @@ def sectioned_site_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str
         write_annotated(path, f"---\ndeclaration: theorem\n---\n\n# {title}\n\nA statement.\n\n## Depends on\n\n{depends}")
 
     project = tmp_path_factory.mktemp("sectioned-site") / "project"
-    scaffold_project(project, title="Sectioned fixture")
+    new_project(project, title="Sectioned fixture")
     roadmap = project / "blueprint/roadmap"
     (roadmap / "README.md").write_text(
         "# Sectioned roadmap\n\n- [Algebra](algebra/README.md)\n- [Topology](topology/README.md)\n", encoding="utf-8",
@@ -722,7 +722,7 @@ def chapters_site_url(request: pytest.FixtureRequest, tmp_path_factory: pytest.T
 
     sizes = request.param
     project = tmp_path_factory.mktemp("chapters-site") / "project"
-    scaffold_project(project, title="Chapters fixture")
+    new_project(project, title="Chapters fixture")
     roadmap = project / "blueprint/roadmap"
     chapters = ["algebra", "topology", "geometry"][:len(sizes)] + [f"part-{n}" for n in range(3, len(sizes))]
     (roadmap / "README.md").write_text(
@@ -6520,7 +6520,7 @@ def lean_site_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("lean-site") / "project"
-    scaffold_project(project, title="Lean fixture")
+    new_project(project, title="Lean fixture")
     (project / "Fixture").mkdir()
     (project / "Fixture/Basic.lean").write_text(_LEAN_FIXTURE, encoding="utf-8")
     roadmap = project / "blueprint/roadmap"

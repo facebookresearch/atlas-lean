@@ -2105,7 +2105,7 @@ def test_check_cli_reports_validation_errors(tmp_path: Path) -> None:
 def test_check_warns_about_a_container_that_declares_something(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Issue #221: audit reports this as formalizable-container, but the generated workflows run check.
+    """Issue #221: audit reports this as formalizable-container, but CI runs check.
 
     The site still builds, so like #325's warnings it keeps the exit code. A declaring README.md with
     nothing below it is a leaf, and a container below the top level is caught.

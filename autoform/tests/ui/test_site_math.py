@@ -19,7 +19,7 @@ import pytest
 from autoform_cli.__main__ import main
 from autoform_cli.graph import PublicationError, load_graph
 from autoform_cli.markdown import published_page, site_converter, statement_and_notes
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from autoform_cli.tex_macros import NEUTRALISED
 from autoform_cli.ui import dag_viewer
 from autoform_cli.ui.mathjax import REBUILT, mathjax_script
@@ -135,19 +135,6 @@ def test_the_page_turns_off_tex_that_reaches_past_its_own_formula() -> None:
     assert settings["page"]["macros"] == _page_macros(_MACROS)
     assert "macros" not in settings["card"]
     assert {"label", "mmlToken", "DeclareMathOperator", "newtagform", "mathtoolsset"} <= set(NEUTRALISED)
-
-
-def test_mkdocs_loads_mathjax_only_through_the_rendered_script(tmp_path: Path) -> None:
-    """A new project keeps no copy of the script, and mkdocs.yml lists the
-    rendered script and not the MathJax bundle, which the script loads itself
-    once the page is parsed, so no blocking tag holds the page up."""
-
-    scaffold_project(tmp_path, title="Finite Flat")
-    configuration = (tmp_path / "mkdocs.yml").read_text(encoding="utf-8")
-
-    assert "  - javascripts/mathjax.js\n" in configuration
-    assert "mathjax@" not in configuration
-    assert not (tmp_path / "blueprint/javascripts/mathjax.js").exists()
 
 
 def test_the_generated_script_is_valid_javascript(tmp_path: Path) -> None:
@@ -1145,15 +1132,6 @@ def test_a_page_that_is_not_utf8_is_left_out_by_name(tmp_path: Path, capsys: pyt
     assert "The main result, see the notes." in chapter and "notes.md" not in chapter
 
 
-def test_the_scaffolded_pages_pass_the_page_check(tmp_path: Path) -> None:
-    from autoform_cli.ui.render import publication_issues
-
-    scaffold_project(tmp_path, title="Finite Flat")
-    blueprint = tmp_path / "blueprint"
-
-    assert publication_issues(load_graph(blueprint), blueprint) == []
-
-
 _HTML = "raw HTML is not allowed: <span>, </span>, <script>, </script>"
 
 
@@ -1189,7 +1167,7 @@ def test_frontmatter_never_reaches_the_built_page(tmp_path: Path) -> None:
     from mkdocs.commands.build import build
     from mkdocs.config import load_config
 
-    scaffold_project(tmp_path, title="Finite Flat")
+    new_project(tmp_path, title="Finite Flat")
     refresh = "'0;url=https://evil.example/\" http-equiv=\"refresh'"
     (tmp_path / "blueprint/notes.md").write_text(
         f"---\ntitle: Frontmatter title\ndescription: {refresh}\n---\n\n# Notes\n\nText.\n", encoding="utf-8"
@@ -1665,7 +1643,7 @@ def test_no_title_on_the_built_site_is_markup(tmp_path: Path) -> None:
     from mkdocs.commands.build import build
     from mkdocs.config import load_config
 
-    scaffold_project(tmp_path, title="Finite Flat")
+    new_project(tmp_path, title="Finite Flat")
     blueprint = tmp_path / "blueprint"
     (blueprint / "<svg onload=alert(1)>.md").write_text("No heading here.\n", encoding="utf-8")
     (blueprint / "code.md").write_text("# Code `</title><svg onload=alert(2)>`\n\nText.\n", encoding="utf-8")

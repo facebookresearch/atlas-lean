@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 
 from autoform_cli.__main__ import main
 from tests.facts_fixture import edit_annotated, write_annotated
@@ -304,3 +305,26 @@ def test_check_leaves_the_site_warnings_to_render(tmp_path: Path, capsys) -> Non
     edit_annotated(article, "---\n\n#", "lean: Demo.missing\n---\n\n#")
     assert main(["check", str(blueprint), "--lean-root", str(lean_root), "--no-site-warnings"]) == 1
     assert f"error: result: declaration not found in {lean_root}: Demo.missing" in capsys.readouterr().out
+
+
+_CONTRIBUTOR_COMMANDS = [
+    *[("task", action) for action in ("next", "claim", "release", "list", "nodes", "context")],
+    ("submission", "create"),
+    *[("review", action) for action in ("next", "claim", "submit")],
+    ("board", "status"),
+    *[("merge", action) for action in ("list", "acquire", "batch-ready", "enqueue", "release")],
+]
+
+
+@pytest.mark.parametrize(
+    "command", [(group,) for group in ("task", "submission", "review", "board", "merge")] + _CONTRIBUTOR_COMMANDS
+)
+def test_each_contributor_command_names_its_docs_pages(command: tuple[str, ...], repo_root: Path, capsys) -> None:
+    """`--help` ends each contributor command's description with one `Docs:` line, whose pages exist."""
+    with pytest.raises(SystemExit) as done:
+        main([*command, "--help"])
+    assert done.value.code == 0
+    lines = [line for line in capsys.readouterr().out.splitlines() if line.startswith("Docs: ")]
+    assert len(lines) == 1, command
+    for page in lines[0].removeprefix("Docs: ").split(", "):
+        assert (repo_root.parent / page.split("#")[0].split(" (")[0]).is_file(), (command, page)

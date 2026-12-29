@@ -19,7 +19,7 @@ change and [what to leave to the tools](#what-the-tools-own).
   (`scripts/graph/extract_v2_lean_dependencies.py`; which declarations add
   which dependencies:
   [Statement and proof prerequisites](pages.md#statement-and-proof-prerequisites)).
-- `autoform/`: AutoformBot's
+- `autoform/`: autoform's
   [blueprint format](../../autoform/autoform_cli/reference/blueprint-format.md),
   which these guides extend only where ATLAS needs it; add missing format
   features in `autoform/`.

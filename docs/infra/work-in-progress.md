@@ -58,9 +58,12 @@ Key fields (indexing details in `scripts/graph/work_in_progress.py`):
 
 - Comment `Review claim` as the first line, or post a verdict review (approval
   or change request; Comment reviews claim nothing). Either claims every later
-  head until the reviewer stops.
+  head until the reviewer stops. `autoform review claim N` posts the comment;
+  `autoform review submit` posts a verdict review.
 - Read comments and reviews before claiming: recent claims may not yet be in
-  the list.
+  the list. `autoform review claim` reads them, and claims nothing while
+  another reviewer holds the review or while a push the list has not read
+  renews earlier claims.
 - A claim lapses after 24 hours without action while waiting on the claimant
   (new head, reply, failed check); anyone eligible may comment to take over.
   Because the list cannot read replies, it clocks from the later of an
@@ -150,4 +153,6 @@ Failed runs catch up on the next run.
 `https://facebookresearch.github.io/atlas-lean/board.html` (built by
 `scripts/graph/control_board.py`) shows open PRs by stage, reviewer, author and
 search. It reads the two files mirrored by `work-data.yml` onto the parentless,
-non-building branch `work-data-files`.
+non-building branch `work-data-files`. In a terminal, `autoform board status`
+counts the open PRs by stage, with the takeovers and each merge area's holder;
+`--mine` lists your PRs and the reviews you hold.

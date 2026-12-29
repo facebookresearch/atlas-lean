@@ -18,7 +18,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 import pytest
 
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from autoform_cli.ui.render import render_site
 from tests.ui.test_integrated_publication import _decoded_relations
 from tests.ui.test_integrated_workspace_browser import (
@@ -118,7 +118,7 @@ def scoped_site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[_Workspace
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("native-scoped-overview") / "project"
-    scaffold_project(project, title="Independent scoped mathematical consumer")
+    new_project(project, title="Independent scoped mathematical consumer")
     blueprint, edges = project / "blueprint", _model()
     _write(blueprint / "README.md", "# Elementary workshop\n\n- [Mathematical workshop](roadmap/README.md)\n")
     _write(blueprint / "roadmap/README.md", (

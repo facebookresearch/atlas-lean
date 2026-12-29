@@ -78,7 +78,7 @@ else:
     import graph_folder
 
 ROOT = Path(__file__).resolve().parents[2]
-# AutoformBot's engine is the checkout's own autoform/: the scripts import autoform_cli from there, ahead of any copy
+# The autoform engine is the checkout's own autoform/: the scripts import autoform_cli from there, ahead of any copy
 # installed in the environment, which supplies only its dependencies. A checkout without autoform/ (CI's sparse ones
 # leave it out) uses the installed copy. The folder goes right after sys.path's first entry, the running script's
 # folder or the working directory, so that autoform/'s own tests/ and scripts/ never come before the checkout's.

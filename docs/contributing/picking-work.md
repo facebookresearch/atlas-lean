@@ -7,10 +7,10 @@ starts the same task.
 
 ## Picking a task
 
-From the repository root, run the picker:
+From the repository root, run the picker ([install `autoform`](workflow.md#commands) first):
 
 ```sh
-python3 scripts/graph/next_task.py --json
+autoform task next --json
 ```
 
 It leaves out tasks already taken and offers work in this order:
@@ -31,7 +31,9 @@ It leaves out tasks already taken and offers work in this order:
 3. **Reviews:** with verified upstream write access, review when the median
    `awaiting-review` age exceeds 24 hours or there are more awaiting review
    than drafts in work (`allocation.review_backlog`); otherwise take new work.
-   The picker offers eligible PRs oldest first. Follow
+   The picker offers eligible PRs oldest first. `autoform review next` lists the PRs
+   awaiting review that you did not open: candidates only, as `autoform review claim`
+   checks your independence before it claims. Follow
    [Taking a review](reviewing.md#taking-a-review).
 4. **New work:** free tasks ranked by [area weight](#which-areas-come-first), statements
    before proofs, aiming for one graph task in four across all claims. The picker draws
@@ -39,21 +41,26 @@ It leaves out tasks already taken and offers work in this order:
    it gives you.
 
 **Check that a new task is still free, then [claim it](#claim-the-work-you-start).** With a
-token, the picker live-checks its first candidate. Check GitHub yourself unless it
+token, the picker live-checks its first candidate, and `autoform task claim` checks a task
+again, live, before it claims it. To claim by hand, check GitHub yourself unless the picker
 confirmed that exact task free, and whenever it warns on [freshness](#freshness). A task
 can be claimed without a PR.
 
 Take only picker-offered or maintainer-assigned work (issue or direct request);
 never invent tasks, and stop and tell whoever runs you if none are offered.
 
-- `--type` (e.g. `--type graph`) is only for assigned work, and skips takeovers and
+- `--kind` (e.g. `--kind graph`) is only for assigned work, and skips takeovers and
   reviews. `--domain` (node id or prefix, e.g. `Biology`) restricts new work and takeovers.
-- The picker is read-only, offers no reviews without a token, and sends tokens only to
-  the GitHub API.
+- The picker is read-only, unless you pass `--claim` to claim the first new task it offers.
+  It offers no reviews without a token, and sends tokens only to the GitHub API.
 
 ## Claim the work you start
 
 For a [graph task](#graph-tasks), read the node's page and annotation before you claim it.
+
+`autoform task claim ID...` checks that each task is free, then takes the first two steps
+below for you: it scans a new branch of upstream `main`, pushes it to `--remote` (the remote
+of your fork, by default `origin`) and opens the draft from the PR template.
 
 - **Branch, then scan before you push:** [start](working.md#size-and-branches) from
   current upstream `main`, and run the [public-references check](working.md#public-references)
@@ -72,6 +79,9 @@ For a [graph task](#graph-tasks), read the node's page and annotation before you
   ready-for-review PR with its `Tasks:`/`Nodes:` line. Assignment alone is not
   a claim.
 - **Lapse:** drafts without a push for 7 days lose their claims.
+- **Release:** `autoform task release ID...` takes a task off your PR's claim line, and
+  closes a draft left claiming nothing. A ready PR is never closed: releasing its last
+  task is refused, and the claim stays.
 - **Outsider cap:** authors not in `.github/CODEOWNERS` claim at most 5 tasks
   and nodes per PR (first listed).
 - **Legacy claims:** pre-cutover PRs, which claimed by naming declarations in their title,
@@ -125,13 +135,13 @@ flowchart TD
   author -->|checks it is still free| draft["Draft PR naming the task"]
 ```
 
-`autoform work list` and `autoform work nodes` report what's ready in your
+`autoform task list` and `autoform task nodes` report what's ready in your
 checkout. They don't check claims.
 
 `tasks.json.gz` records `main`'s `commit` and `commit_date`, `built_at`, and
-two lists from that same commit: `tasks` (`autoform work list`: article id,
+two lists from that same commit: `tasks` (`autoform task list`: article id,
 node, statement or proof phase, Lean declarations, area) and `nodes`
-(`autoform work nodes`: node id, area). In both lists the area is the node id
+(`autoform task nodes`: node id, area). In both lists the area is the node id
 without its last part. Readiness depends on the Lean build.
 [`ci.yml`](../../.github/workflows/ci.yml) normally produces the lists on a
 push when the previous list's commit is old enough and an input changed.
@@ -149,7 +159,7 @@ if the latter is over an hour old or mid-pass (`cursor` set). Past six hours
 it still lists work waiting on you and eligible reviews, but refuses takeovers
 and new work unless you pass `--allow-stale`.
 
-The [picker](../../scripts/graph/next_task.py) reads `claims-public.json.gz`
+The [picker](../../autoform/autoform_cli/picker.py) reads `claims-public.json.gz`
 from `--claims` if set, otherwise from a non-default `--data`, otherwise from
 [`public-claims`][public-claims]. It warns if the file is over an hour old.
 If it can't read the file, it warns and continues without it. A PR search

@@ -38,7 +38,7 @@ bash scripts/test_scripts.sh
 # One file
 python3 -m unittest discover -s scripts/graph -p test_fragments.py
 
-# One file that needs AutoformBot, as most graph tests do
+# One file that needs autoform, as most graph tests do
 uv run --locked --project autoform python -m unittest scripts.graph.test_sync_wiki
 ```
 
@@ -48,7 +48,7 @@ uv run --locked --project autoform python -m unittest scripts.graph.test_sync_wi
   [public references](../docs/contributing/working.md#public-references) scan to
   run before each push.
 - `graph/`: [maintaining the graph](../docs/graph/maintaining.md) and
-  [picking work](../docs/contributing/picking-work.md).
+  [picking work](../docs/contributing/picking-work.md), whose picker is `autoform task next`.
 - `landing/`: the maintainers' tools for [merging pull requests](../docs/infra/merging.md).
 - `bump/`: [Lean and Mathlib bumps](../docs/infra/version-bumps.md).
 

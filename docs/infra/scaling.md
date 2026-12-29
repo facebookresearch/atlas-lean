@@ -16,7 +16,7 @@ follow them too: each contributes as a person does, starting from [AGENTS.md](..
 - **Review:** draw on several independent reviewers, and keep each with their PR through merge.
   When reviews back up, open fewer new PRs.
 - **Fixes after review:** keep PRs small. Before you pick new work, run
-  `python3 scripts/graph/next_task.py --mine` and deal with what waits on you.
+  `autoform task next --mine` and deal with what waits on you.
 - **Compiling Lean:** limit how many builds you run at once: a cold build takes hours and many
   GB of RAM. [CI does not build PRs](github-ci.md#cost-and-safety), so
   [build once](../using-atlas-lean.md#building-a-checkout), then copy that checkout's `.lake`

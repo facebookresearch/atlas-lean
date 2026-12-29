@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from tests.explorer_fixture import ARTICLE, build_site, run_book
 from tests.facts_fixture import write_annotated
 
@@ -25,7 +25,7 @@ def library(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A book whose chapter holds 150 results, every other one proved, a module article and a note, beside two source
     texts: more than a page of the list."""
     project = tmp_path_factory.mktemp("library")
-    scaffold_project(project, title="Library")
+    new_project(project, title="Library")
     roadmap = project / "blueprint/roadmap"
     (roadmap / "README.md").write_text("# Library\n\nThe whole library.\n", encoding="utf-8")
     (roadmap / "results").mkdir()
@@ -53,7 +53,7 @@ def words(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A book of entries whose search ranks tie, change order as a query grows, or lowercase in Greek and Turkish, beside
     a chapter of thirty results and one more Zeckendorf entry."""
     project = tmp_path_factory.mktemp("words")
-    scaffold_project(project, title="Ranks")
+    new_project(project, title="Ranks")
     roadmap = project / "blueprint/roadmap"
     (roadmap / "README.md").write_text("# Ranks\n\nWords.\n", encoding="utf-8")
     entries = [

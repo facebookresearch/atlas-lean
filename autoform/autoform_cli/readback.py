@@ -44,10 +44,9 @@ another case, is reported as that declaration's invalid card.
 
 Writing. Writes name a card by the hash of its bytes, so a card that is not
 UTF-8 is replaced like any other. Filing content identical to the current card
-writes nothing in its directory, so it succeeds even in a read-only one. The
-blueprint ``.gitignore`` that ``autoform init`` writes for a new project
-ignores the ``.autoform-readback-*.tmp`` staging file. A crash just after a
-write can lose the card; filing it again restores it. The lock and
+writes nothing in its directory, so it succeeds even in a read-only one. A
+write stages the card in a ``.autoform-readback-*.tmp`` file beside it. A crash
+just after a write can lose the card; filing it again restores it. The lock and
 compare-and-swap cover Autoform's writers only: an editor's save, or a
 directory moved, during a write is not detected. Git for Windows checks text
 out with CRLF line ends by default, hence the ``* -text`` ``.gitattributes``.

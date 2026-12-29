@@ -9,7 +9,7 @@ from pathlib import Path
 import html5lib
 import pytest
 
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from autoform_cli.ui.render import render_site
 from tests.facts_fixture import annotated_text, write_annotated
 from tests.test_lean_sources import _git_commit
@@ -19,7 +19,7 @@ _REPOSITORY = "https://github.com/owner/repo"
 
 def _project(tmp_path: Path) -> Path:
     project = tmp_path / "project"
-    scaffold_project(project, title="Search", repository_url=_REPOSITORY)
+    new_project(project, title="Search", repository_url=_REPOSITORY)
     roadmap = project / "blueprint" / "roadmap"
     (roadmap / "README.md").write_text(
         "---\n---\n\n# Roadmap\n\nOne chapter.\n\n## Chapters\n\n- [Chapter](ch/README.md)\n", encoding="utf-8"

@@ -1,4 +1,4 @@
-"""Command-line entry point for Autoform's project utilities."""
+"""Command-line entry point of autoform, ATLAS-Lean's tool for contributors."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from . import status
+from . import board, merges, picker, reviews, status, submissions, tasks
 from ._repository import git
 from .annotations import scan as scan_links
 from .audit import audit_blueprint
@@ -70,15 +70,26 @@ def main(argv: Sequence[str] | None = None) -> int:
         # reap every child, and Popen would report each exit status as 0. Autoform
         # waits for its own children.
         signal.signal(signal.SIGCHLD, signal.SIG_DFL)
-    parser = argparse.ArgumentParser(prog="autoform")
+    parser = argparse.ArgumentParser(
+        prog="autoform",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="ATLAS-Lean's tool for contributors: find, claim and hand in work, review pull requests and\n"
+        "land them (maintainers), and check, search, move and render the graph in your clone.",
+        epilog=f"Start with the docs, https://github.com/{picker.REPOSITORY}/blob/main/docs/README.md:\n"
+        "each command's --help names its page.",
+    )
     parser.add_argument(
         "--version", action=_Version, nargs=0, default=argparse.SUPPRESS, help="show the version and exit"
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
+    _add_task_parser(subparsers)
+    submissions.add_parser(subparsers)
+    reviews.add_parser(subparsers)
+    board.add_parser(subparsers)
+    merges.add_parser(subparsers)
     _add_check_parser(subparsers)
     _add_audit_parser(subparsers)
-    _add_work_parser(subparsers)
     _add_search_parser(subparsers)
     _add_move_parser(subparsers)
     _add_render_parser(subparsers)
@@ -91,12 +102,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     # calls it unguarded would run its whole command again in each worker.
     args.page_workers = argv is None
 
+    if hasattr(args, "handler"):
+        # Every contributor command stops on a Failure, with its reason as the error, and writes nothing more.
+        try:
+            return args.handler(args)
+        except picker.Failure as failure:
+            print(f"error: {picker.shown(failure)}", file=sys.stderr)
+            return 1
     if args.command == "check":
         return _check(args)
     if args.command == "audit":
         return _audit(args)
-    if args.command == "work":
-        return _work(args)
     if args.command == "search":
         return _search(args)
     if args.command == "move":
@@ -126,15 +142,15 @@ def _byte_order_mark_warnings(graph: Graph) -> list[str]:
 def _source_link_issues(graph: Graph) -> tuple[list[str], list[str]]:
     """Name each ``## Sources`` link to a local path that is not a file in the blueprint, or is hidden.
 
-    Returns the errors, then the warnings. The generated workflows gate on
-    ``check`` and run ``audit`` only as a report, and render publishes a missing
-    or escaping target broken: a page a strict MkDocs build cannot find, or the
-    link's text alone. Render omits hidden files, so a hidden target is refused
-    too, unless it is a note under ``sources/`` that exists. Only a repository
-    link reaches that note, which render writes once the verified commit holds
-    it, so it is only warned about: it must be committed. A link whose
-    text wraps across lines is only warned about too. Fragments and other
-    schemes stay with ``audit``, whose anchor check renders each cited note.
+    Returns the errors, then the warnings. CI gates on ``check``, not on
+    ``audit``, and render publishes a missing or escaping target broken: a page
+    a strict MkDocs build cannot find, or the link's text alone. Render omits
+    hidden files, so a hidden target is refused too, unless it is a note under
+    ``sources/`` that exists. Only a repository link reaches that note, which
+    render writes once the verified commit holds it, so it is only warned
+    about: it must be committed. A link whose text wraps across lines is only
+    warned about too. Fragments and other schemes stay with ``audit``, whose
+    anchor check renders each cited note.
     """
     rejected = {
         "source-not-found": "does not resolve to a file",
@@ -177,13 +193,13 @@ def _source_link_issues(graph: Graph) -> tuple[list[str], list[str]]:
 def _formalizable_container_warnings(graph: Graph) -> list[str]:
     """Name each article that sets ``declaration`` and also contains articles.
 
-    The generated workflows gate on ``check`` and run ``audit``, which reports
-    these as ``formalizable-container``, only as a report. Nothing counts or
-    schedules a container's own declaration, yet its scope is drawn complete
-    once its leaves are proved. The site still builds, so ``check`` warns rather
-    than fails. The message names the move because deleting only
-    ``declaration:`` silences both commands, and a container left with ``lean:``
-    and ``statement:`` is still drawn complete while its own proof is open.
+    CI gates on ``check``, not on ``audit``, which reports these as
+    ``formalizable-container``. Nothing counts or schedules a container's own
+    declaration, yet its scope is drawn complete once its leaves are proved.
+    The site still builds, so ``check`` warns rather than fails. The message
+    names the move because deleting only ``declaration:`` silences both
+    commands, and a container left with ``lean:`` and ``statement:`` is still
+    drawn complete while its own proof is open.
     """
     containers = {node.parent for node in graph.nodes.values() if node.parent is not None}
     return [
@@ -392,21 +408,32 @@ def _audit(args: argparse.Namespace) -> int:
     return 0 if result.clean else 1
 
 
-def _add_work_parser(subparsers: argparse._SubParsersAction) -> None:
-    work = subparsers.add_parser("work", help="inspect the Markdown-derived formalization frontier")
-    work_subparsers = work.add_subparsers(dest="work_command", required=True)
-    work_list = work_subparsers.add_parser("list", help="list ready formalization leaves")
+def _add_task_parser(subparsers: argparse._SubParsersAction) -> None:
+    # `work` was this object's name until the contributor commands joined it; ci.yml still runs `work list` and
+    # `work nodes`, so it stays an alias.
+    task = subparsers.add_parser(
+        "task", aliases=["work"], help="find, claim and release work; list the graph's tasks",
+        description="Find, claim and release work; list the graph's tasks.\n\nDocs: docs/contributing/picking-work.md",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    actions = task.add_subparsers(dest="action", required=True)
+    job_list = "\n\nDocs: docs/contributing/picking-work.md#the-job-list, autoform/autoform_cli/reference/work.md"
+    raw = argparse.RawDescriptionHelpFormatter
+    work_list = actions.add_parser("list", help="list ready formalization leaves", formatter_class=raw,
+                                   description="List the ready formalization leaves." + job_list)
     work_list.add_argument(
         "target", nargs="?", default=".", help="project root or blueprint directory"
     )
     work_list.add_argument("--json", action="store_true", help="write stable machine-readable output")
-    work_nodes = work_subparsers.add_parser("nodes", help="list the pages still to break down (not_ready)")
+    work_nodes = actions.add_parser("nodes", help="list the pages still to break down (not_ready)", formatter_class=raw,
+                                    description="List the pages still to break down." + job_list)
     work_nodes.add_argument(
         "target", nargs="?", default=".", help="project root or blueprint directory"
     )
     work_nodes.add_argument("--json", action="store_true", help="write stable machine-readable output")
-    work_context_parser = work_subparsers.add_parser(
-        "context", help="show one article's phase, dependencies, sources, and claim target"
+    work_context_parser = actions.add_parser(
+        "context", help="show one article's phase, dependencies, sources, and claim target", formatter_class=raw,
+        description="Show one article's phase, dependencies, sources and claim target." + job_list,
     )
     work_context_parser.add_argument("selector", help="path-derived node id or durable article_id")
     work_context_parser.add_argument(
@@ -415,15 +442,18 @@ def _add_work_parser(subparsers: argparse._SubParsersAction) -> None:
     work_context_parser.add_argument(
         "--json", action="store_true", help="write stable machine-readable output"
     )
+    for action in (work_list, work_nodes, work_context_parser):
+        action.set_defaults(handler=_work)
+    tasks.add_parsers(actions)
 
 
 def _work(args: argparse.Namespace) -> int:
     # Only loading the roadmap can fail on the project's paths; printing the
     # result stays outside, so an output error is not reported as one.
     try:
-        if args.work_command == "list":
+        if args.action == "list":
             frontier = list_ready_work(args.target)
-        elif args.work_command == "nodes":
+        elif args.action == "nodes":
             to_expand = list_nodes_to_expand(args.target)
         else:
             source_revision, item = work_context(args.target, args.selector)
@@ -438,7 +468,7 @@ def _work(args: argparse.Namespace) -> int:
         print("error: project or blueprint path cannot be read", file=sys.stderr)
         return 2
 
-    if args.work_command == "list":
+    if args.action == "list":
         if args.json:
             print(frontier.to_json())
             return 0
@@ -456,7 +486,7 @@ def _work(args: argparse.Namespace) -> int:
                 print("  revision: the statement was retracted")
         return 0
 
-    if args.work_command == "nodes":
+    if args.action == "nodes":
         if args.json:
             print(to_expand.to_json())
             return 0

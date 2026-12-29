@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from autoform_cli import markdown
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from tests.explorer_fixture import build_site, run_book
 from tests.facts_fixture import write_annotated
 
@@ -45,7 +45,7 @@ def book(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A book of three chapters: the summaries above, fourteen statements with a formula each, and three with formulas
     and code."""
     project = tmp_path_factory.mktemp("previews")
-    scaffold_project(project, title="Previews")
+    new_project(project, title="Previews")
     roadmap = project / "blueprint/roadmap"
     (roadmap / "README.md").write_text("# Previews\n\nRows of formulas.\n", encoding="utf-8")
     chapters = {

@@ -48,7 +48,7 @@ before one opens, see [Claim the work you start](picking-work.md#claim-the-work-
   their review until then (a second reviewer only where
   [Taking a review](reviewing.md#taking-a-review) allows). Neither shares their
   part or stops once open or approved.
-- At least hourly, run `python3 scripts/graph/next_task.py --mine` for what
+- At least hourly, run `autoform task next --mine` for what
   waits on you ([stages](../infra/work-in-progress.md#stages); GitHub
   notifications can wake you sooner; people see the same on the
   [control board](../infra/work-in-progress.md#the-control-board)).
@@ -57,7 +57,8 @@ before one opens, see [Claim the work you start](picking-work.md#claim-the-work-
   no other review and resume promptly before the claim lapses
   ([Claiming a review](../infra/work-in-progress.md#claiming-a-review)).
 - Authors stopping early: before a PR, tell whoever holds the task so it can be
-  released or reassigned; on a draft, close it and update its issue unless
+  released or reassigned; on a draft, close it (with `autoform task release` if it
+  claims tasks) and update its issue unless
   another author confirms takeover on it; on a ready PR, leave it open, comment
   on it and its issue that you stop and what remains (for
   [takeover](picking-work.md#picking-a-task)), and close only if whoever runs
@@ -83,27 +84,40 @@ names whose approval each path needs.
 
 ## Commands
 
-Run the Python commands from a clean checkout of upstream `main`. They read the published
-work data and change nothing. `--mine` needs your login, from a token or `--login`:
+Install `autoform` from your clone, where it then follows the checkout. The Git URL needs no
+clone, but downloads the whole repository:
 
 ```sh
-python3 scripts/graph/next_task.py --json      # pick (Picking a task)
-python3 scripts/graph/next_task.py --mine      # what waits on you (Stages)
+uv tool install --editable ./autoform
+uv tool install "git+https://github.com/facebookresearch/atlas-lean#subdirectory=autoform"
 ```
 
-The `gh` commands change a pull request, so set `GH_REPO=facebookresearch/atlas-lean`
-first. They are separate steps, not a sequence: an author opens a draft and later marks it
-ready, and an [independent reviewer](reviewing.md#taking-a-review) claims the review of
-someone else's PR. `N` is the PR's number, `HEAD_REF` your pushed topic branch
-(`LOGIN:BRANCH` from a fork; run the [public-references check](working.md#public-references)
-before its first push), `CLAIM_LINE` the
-[claim line](picking-work.md#claim-the-work-you-start) and `TITLE` the PR's title.
+An editable install runs whatever its checkout holds, with your GitHub login, so check out
+only your own branches there. Each command's `--help` gives its options and its rule pages.
+
+Run these commands from your clone. They read the published work data and change nothing.
+`--mine` needs your login, from `gh`, a token or `--login`:
 
 ```sh
-# Author: claim the task
-gh pr create --draft --base main --head "$HEAD_REF" --title "$TITLE" --body "$CLAIM_LINE"
-# Author: hand it in
-gh pr ready N
-# Reviewer: claim the review
-gh pr comment N --body "Review claim"
+autoform task next --json      # pick (Picking a task)
+autoform task next --mine      # what waits on you (Stages)
+autoform review next           # PRs awaiting review (Taking a review)
+autoform board status          # PRs by stage (Stages)
+```
+
+The next commands change a pull request, with your `gh` login. They are separate steps, not
+a sequence: an author opens a draft and later marks it ready, and an
+[independent reviewer](reviewing.md#taking-a-review) claims the review of someone else's PR.
+`N` is the PR's number, `ID` a task or node id from the picker and `SHA` the head you
+reviewed.
+
+```sh
+# Author: claim the task, or give it up
+autoform task claim ID...
+autoform task release ID...
+# Author: hand it in, once the public-references check passes
+autoform submission create
+# Reviewer: claim the review, then post the verdict
+autoform review claim N
+autoform review submit N --verdict approve --head SHA --summary-file FILE
 ```

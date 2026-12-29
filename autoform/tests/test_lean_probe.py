@@ -1414,18 +1414,18 @@ def _project_with_both_lakefiles(tmp_path: Path) -> Path:
 
 def test_lakefile_lean_wins_when_both_lakefiles_exist(tmp_path: Path, monkeypatch) -> None:
     project = _project_with_both_lakefiles(tmp_path)
-    translated: list[Path] = []
+    translated: list[tuple[Path, dict[str, str] | None]] = []
 
-    def translate(root: Path) -> bytes:
-        translated.append(root)
+    def translate(root: Path, env: dict[str, str] | None) -> bytes:
+        translated.append((root, env))
         return b'name = "fromlean"\n\n[[lean_lib]]\nname = "FromLean"\nsrcDir = "lean-src"\nroots = ["LeanRoot"]\n'
 
     monkeypatch.setattr("autoform_cli.lean_probe._translate_lakefile", translate)
 
-    (library,) = lean_libraries(project)
+    (library,) = lean_libraries(project, env={"HOME": "/nowhere"})
 
     # Lake builds from lakefile.lean when both exist, so its libraries are the project's.
-    assert translated == [project.resolve()]
+    assert translated == [(project.resolve(), {"HOME": "/nowhere"})]
     assert (library.name, library.src_dir, library.roots) == ("FromLean", project.resolve() / "lean-src", ("LeanRoot",))
 
 
@@ -1471,7 +1471,7 @@ def test_lakefile_lean_libraries_nest_under_the_package_source_directory(tmp_pat
     # lake translate-config writes the package's srcDir as a top-level key.
     monkeypatch.setattr(
         "autoform_cli.lean_probe._translate_lakefile",
-        lambda _root: b'name = "proj"\nsrcDir = "pkgsrc"\n\n[[lean_lib]]\nname = "Proj"\n',
+        lambda _root, _env: b'name = "proj"\nsrcDir = "pkgsrc"\n\n[[lean_lib]]\nname = "Proj"\n',
     )
 
     (library,) = lean_libraries(project)

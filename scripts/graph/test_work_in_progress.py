@@ -1720,7 +1720,7 @@ class ClaimsListedLater(unittest.TestCase):
                          [{"tasks": [], "nodes": []}, {"tasks": [T1], "nodes": []}])
 
     def test_a_row_that_claims_is_not_read_for_this_and_keeps_its_claim_whatever_its_text_now_says(self):
-        import next_task
+        from test_picker import picker
         github = FakeGitHub([pr(1, body=f"Tasks: {T2}"), pr(5, body=f"Tasks: {T1}"),
                              pr(7, "outsider", body="No claim.")])
         first = self.build(github, tasks_json(), None, NOW)
@@ -1731,7 +1731,7 @@ class ClaimsListedLater(unittest.TestCase):
         got = rows(second)
         self.assertEqual({n: (got[n]["claims"]["tasks"], got[n]["takeover"], got[n]["taken_over_by"]) for n in (5, 7)},
                          {5: ([T1], False, None), 7: ([T1], False, None)})
-        self.assertIn(T1, next_task.claimed(second)[0])  # and the picker does not offer it
+        self.assertIn(T1, picker.claimed(second)[0])  # and the picker does not offer it
 
     def test_a_stalled_holder_is_taken_over_as_at_the_newcomer_s_daily_read_only_sooner(self):
         github = FakeGitHub([pr(1, body=f"Tasks: {T2}"), Takeovers.asked(5, body=f"Tasks: {T1}"),
@@ -1980,7 +1980,7 @@ class ReadBudget(unittest.TestCase):
         self.assertEqual([rows(second)[n]["claims"] for n in (2, 3)], [rows(old)[n]["claims"] for n in (2, 3)])
 
     def test_a_carried_draft_pushed_just_before_its_lapse_keeps_its_claim(self):
-        import next_task
+        from test_picker import picker
         pushed = work_in_progress.stamp(NOW - work_in_progress.DRAFT_LAPSE + timedelta(minutes=10))
         first = run(FakeGitHub([pr(1, body=f"Tasks: {T2}"),
                                 pr(9, draft=True, created=ago(days=8), committed=pushed, updated=pushed)]))
@@ -1992,7 +1992,7 @@ class ReadBudget(unittest.TestCase):
             control, _ = self.later(self.GitHub(changed), first)
         self.assertEqual((carried["pending"], control["pending"]), ([9], []))
         for progress in (first, carried, control):
-            self.assertEqual((rows(progress)[9]["lapsed"], T1 in next_task.claimed(progress)[0]), (False, True))
+            self.assertEqual((rows(progress)[9]["lapsed"], T1 in picker.claimed(progress)[0]), (False, True))
 
     @staticmethod
     def asked(number, acted, **fields):
@@ -2022,7 +2022,7 @@ class ReadBudget(unittest.TestCase):
                          [(False, 6), (False, None), (True, None)])
 
     def test_a_handover_stands_only_while_its_taker_takes_it_over_and_a_carried_claim_starts_none(self):
-        import next_task
+        from test_picker import picker
         later, stalling = NOW + timedelta(minutes=5), NOW - work_in_progress.AUTHOR_LAPSE + timedelta(minutes=10)
         long_silent, changed = NOW - timedelta(days=10), work_in_progress.stamp(NOW + timedelta(minutes=5))
         cases = {  # before, then the run's pull requests, the one carried, and the tasks a control holds
@@ -2044,8 +2044,8 @@ class ReadBudget(unittest.TestCase):
                 control, _ = self.later(self.GitHub(after), first)
                 self.assertEqual((carried in short["pending"], carried in control["pending"]), (True, False))
                 # The picker holds what a full read holds, and these tasks.
-                self.assertEqual(next_task.claimed(short)[0], next_task.claimed(control)[0])
-                self.assertLessEqual(held, next_task.claimed(short)[0])
+                self.assertEqual(picker.claimed(short)[0], picker.claimed(control)[0])
+                self.assertLessEqual(held, picker.claimed(short)[0])
 
     def test_rows_least_recently_read_go_first_so_a_carried_one_is_read_on_the_next_run(self):
         running = guard(None)  # a required check still running at every read

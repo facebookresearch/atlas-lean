@@ -79,7 +79,7 @@ BUILT = [
     "autoformx/x.py",
     "Autoform/x.py",
 ]
-# AutoformBot's tree: the build and the tool tests never read it; the site-script tests and its own tests do.
+# autoform's tree: the build and the tool tests never read it; the site-script tests and its own tests do.
 ENGINE = [
     "autoform/autoform_cli/graph.py",
     "autoform/README.md",
@@ -120,7 +120,7 @@ ALWAYS = [
     "scripts/landing test_merge_queue_checks.py",
     "scripts test_ci_scope.py",
     "scripts/checks test_ci_build_trims.py",
-    "scripts/graph test_next_task.py",
+    "scripts/graph test_picker.py",
     "scripts/landing test_preflight.py",
     "scripts/landing test_merge_areas.py",
     "scripts/landing test_merge_tasks.py",
@@ -166,7 +166,7 @@ class NeedsBuildTests(unittest.TestCase):
                 self.assertTrue(ci_scope.needs_tool_tests([path]))
 
     def test_autoform_needs_no_build_but_the_tool_tests_and_the_site_tests(self):
-        # scripts/graph imports AutoformBot (cards.site_hook asks autoform_cli.moved), so a change to its tree runs the
+        # scripts/graph imports autoform (cards.site_hook asks autoform_cli.moved), so a change to its tree runs the
         # tool tests that import it.
         for path in ENGINE:
             with self.subTest(path=path):
@@ -181,13 +181,13 @@ class NeedsBuildTests(unittest.TestCase):
 
     def test_autoform_tests_run_on_its_tree_and_workflow_only(self):
         self.assertTrue(ci_scope.needs_autoform_tests([]))
-        for path in ENGINE + [".github/workflows/ci.yml"]:
+        for path in ENGINE + list(ci_scope.ENGINE_TEST_INPUTS):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_autoform_tests([path]))
                 self.assertTrue(ci_scope.needs_autoform_tests(SKIPPED + BUILT + [path]))
         for path in SKIPPED + BUILT + LEAN:
             if path in ci_scope.ENGINE_TEST_INPUTS:
-                continue  # ci.yml, whose `repository integrity` runs them
+                continue  # ci.yml, whose `repository integrity` runs them, and the docs pages autoform's help names
             with self.subTest(path=path):
                 self.assertFalse(ci_scope.needs_autoform_tests([path]))
 
@@ -317,9 +317,9 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(job.count("ATLAS_TOOL_TESTS"), 1)
         self.assertEqual(decide_step("preflight", "Decide which tests to run"), decide_step())
 
-    def test_repository_integrity_runs_autoformbots_tests_unless_a_pull_request_leaves_them_out(self):
+    def test_repository_integrity_runs_the_autoform_tests_unless_a_pull_request_leaves_them_out(self):
         # A required check runs them, so that a change that breaks them cannot land green: every step after the
-        # repository checks is AutoformBot's, only a pull request's `autoform_tests=false` skips it, and none goes on
+        # repository checks is autoform's, only a pull request's `autoform_tests=false` skips it, and none goes on
         # past its own failure.
         job = "\n".join(job_lines("preflight")) + "\n"
         after = job.split("        run: scripts/check.sh preflight\n", 1)[1]

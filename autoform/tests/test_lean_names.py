@@ -1,12 +1,11 @@
 """Every reader of Lean names in the package uses lean.py's one grammar.
 
 The readers below are built on it and read each spelling one way, quoted
-components and malformed spellings included. lean_probe and the generated
-audit helper keep readers of their own, since neither may import the package:
-lean_probe reads every name the grammar takes into the same components, and the
-helper reads every spelling as lean_probe does. Lake's names, in
-project/_lake_metadata.py, use the grammar's character classes under Lake's own
-rules: a quoted component may hold «, and a component may be a number.
+components and malformed spellings included. lean_probe keeps a reader of its
+own, since it may not import the package: it reads every name the grammar takes
+into the same components. Lake's names, in project/_lake_metadata.py, use the
+grammar's character classes under Lake's own rules: a quoted component may hold
+«, and a component may be a number.
 """
 
 from __future__ import annotations
@@ -22,11 +21,10 @@ from autoform_cli.lean import (
     _name_parts,
     _unquoted_parts,
 )
-from autoform_cli.lean_probe import SkeletonError, lean_name_components, lean_name_parts
+from autoform_cli.lean_probe import SkeletonError, lean_name_parts
 from autoform_cli.library.citations import _drop_needless_quotes
 from autoform_cli.library.index import _module_name
 from autoform_cli.search import unquoted
-from tests.audit_fixture import _load_helper
 
 _NAMES = [
     line
@@ -114,15 +112,3 @@ def test_lean_probe_reads_every_name_the_grammar_takes_into_the_same_components(
         if _CONTINUATION_IDENTIFIER.fullmatch(name):
             parts = tuple((part[1:-1], True) if part[:1] == "«" else (part, False) for part in _name_parts(name))
             assert _probe_parts(name) == parts, name
-
-
-def test_the_audit_helper_reads_declaration_names_as_lean_probe_does(repo_root: Path) -> None:
-    helper = _load_helper(repo_root)
-    for name in [*_NAMES, *_QUOTED_SPELLINGS, *_PROBE_SPELLINGS]:
-        try:
-            parts = helper._declaration_name_parts(name, name)
-        except helper.AuditInputError:
-            parts = None
-        assert parts == _probe_parts(name), name
-        if parts is not None:
-            assert helper._json_declaration_name(name) == list(lean_name_components(name)), name

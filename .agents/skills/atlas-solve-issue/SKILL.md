@@ -17,7 +17,7 @@ orders the steps; each step's rules are on the page it links.
 
 1. Use the task or issue you were assigned or have already picked. With none, take what the
    [picker](../../../docs/contributing/picking-work.md#picking-a-task) offers; if you were
-   asked for graph work only, run `python3 scripts/graph/next_task.py --type graph --json`.
+   asked for graph work only, run `autoform task next --kind graph --json`.
    A review goes to [atlas-review-pr](../atlas-review-pr/SKILL.md).
 2. For a graph task (`phase: graph`), read the node's page and its annotation
    first ([Graph tasks](../../../docs/contributing/picking-work.md#graph-tasks)).

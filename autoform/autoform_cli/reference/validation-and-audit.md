@@ -100,8 +100,7 @@ theorem.
 A wanted command has the kind it mirrors but backs no proved article:
 `lean-target-wanted` reports one named, directly or through an alias, by an
 article that records `proof: formalized` or `mathlib: true`, or by a stated
-definition. Its placeholder has no `sorry`, so no `sorry` check catches it. The
-generated verify workflow accepts it only behind an article not yet proved.
+definition. Its placeholder has no `sorry`, so no `sorry` check catches it.
 
 ### Warnings
 

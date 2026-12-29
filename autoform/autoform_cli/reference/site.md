@@ -19,7 +19,8 @@ work, but click callbacks and HTML labels do not.
 
 `mkdocs.yml` needs `docs_dir: site-src`, `md_in_html`, a `pymdownx.superfences` mermaid
 fence, and render's `javascripts/mathjax.js` and `javascripts/blueprint-mermaid.js` in place
-of the libraries they load. The [setup template](../templates/mkdocs.yml) has them all.
+of the libraries they load. The
+[example project's](../../tests/fixtures/cabannes-thesis-project/mkdocs.yml) has them all.
 
 ## Files render writes
 

@@ -638,14 +638,16 @@ class LeanLibrary:
     artifact_dir: Path | None = None
 
 
-def lean_libraries(lean_root: str | Path) -> tuple[LeanLibrary, ...]:
+def lean_libraries(lean_root: str | Path, *, env: dict[str, str] | None = None) -> tuple[LeanLibrary, ...]:
     """Read the project's library targets from its Lake configuration.
 
     ``lakefile.toml`` is read directly. ``lakefile.lean`` is evaluated by Lake
     itself through ``lake translate-config``, the same way the generated verify
     workflow reads the root package name, so both configuration languages are
     handled without a second parser for Lean syntax. When both exist, Lake
-    builds from ``lakefile.lean``, so that is the one read here too.
+    builds from ``lakefile.lean``, so that is the one read here too. Evaluating
+    it runs the project's code, in the environment ``env``, or in this process's
+    when that is ``None``.
 
     As in Lake, a library's ``srcDir`` is relative to the package's ``srcDir``,
     which is also the source directory of a package without library targets.
@@ -653,7 +655,7 @@ def lean_libraries(lean_root: str | Path) -> tuple[LeanLibrary, ...]:
 
     root = Path(lean_root).expanduser().resolve()
     if read_snapshot_file(root / "lakefile.lean") is not None:
-        text = _translate_lakefile(root)
+        text = _translate_lakefile(root, env)
     elif (toml_snapshot := read_snapshot_file(root / "lakefile.toml")) is not None:
         text = toml_snapshot[0]
     else:
@@ -716,7 +718,7 @@ def lean_libraries(lean_root: str | Path) -> tuple[LeanLibrary, ...]:
     return tuple(libraries)
 
 
-def _translate_lakefile(root: Path) -> bytes:
+def _translate_lakefile(root: Path, env: dict[str, str] | None) -> bytes:
     lake = shutil.which("lake")
     if lake is None:
         raise SkeletonError(["lake is not on PATH, so lakefile.lean cannot be evaluated"])
@@ -727,6 +729,7 @@ def _translate_lakefile(root: Path) -> bytes:
             cwd=root,
             timeout=120,
             context="lake translate-config",
+            env=env,
         )
         if result.returncode != 0:
             output = (result.stderr or result.stdout).strip()

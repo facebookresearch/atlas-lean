@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import hashlib
 import io
 import json
 import re
@@ -18,7 +17,6 @@ import tomli
 
 from autoform_cli.graph import load_graph
 from autoform_cli.markdown import markdown_anchors, markdown_links
-from autoform_cli.scaffold import scaffold_project
 from autoform_cli.ui.render import render_site
 from autoform_cli.status import derive
 from tests.test_lean_sources import _git_commit
@@ -120,64 +118,9 @@ def test_the_example_static_site_contract(repo_root: Path, tmp_path: Path) -> No
 
     mkdocs = (example / "mkdocs.yml").read_text(encoding="utf-8")
     # Material renders repo_url as the header link, so it must be the project's
-    # own repository. Pointing it at AutoformBot sends readers to the plugin.
+    # own repository.
     assert "repo_url: https://github.com/VivienCabannes/cabannes-thesis" in mkdocs
-    assert "repo_url: https://github.com/facebookresearch/autoform-bot" not in mkdocs
     assert "javascripts/blueprint-dag.js" not in mkdocs
-
-
-def test_the_generated_workflows_keep_their_safety_steps(tmp_path: Path) -> None:
-    """The verify workflow `init` writes builds the root package clean, refuses kernel-check bypasses and audits
-    every root-package declaration with a checksummed elan; each workflow pins every action by its full commit.
-    Pages deploys only a verified main commit, which tests/test_pages_workflow.py checks."""
-    scaffold_project(
-        tmp_path,
-        title="Safety",
-        repository_url="https://example.test/repo",
-        autoform_source="https://github.com/facebookresearch/autoform-bot.git",
-        autoform_ref="0" * 40,
-    )
-    workflow = (tmp_path / ".github/workflows/blueprint-pages.yml").read_text(encoding="utf-8")
-    verify = (tmp_path / ".github/workflows/autoform-verify.yml").read_text(encoding="utf-8")
-
-    assert 'lake clean "$root_package"' in verify
-    assert "Reject kernel-check bypass options" in verify
-    assert 'forbidden="skip""KernelTC"' in verify
-    assert 'git grep -n -I "$forbidden" -- .' in verify
-    assert "Audit every root-package declaration" in verify
-    assert "python3 .github/autoform_audit.py" in verify
-    assert "elan/releases/download/v4.2.3" in verify
-    assert "df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2" in verify
-    for contents in (workflow, verify):
-        assert "@main" not in contents
-        action_refs = re.findall(r"uses:\s+[^@\s]+@([^\s]+)", contents)
-        assert action_refs and all(re.fullmatch(r"[0-9a-f]{40}", ref) for ref in action_refs)
-
-
-def test_the_example_site_config_matches_what_init_would_write(repo_root) -> None:
-    """The example fixture is a second copy of the scaffold's mkdocs.yml.
-
-    Only the two substituted lines may differ. Everything else -- theme, fonts,
-    logo, features, plugins, extensions -- has to be what `autoform init`
-    writes, or the example stops demonstrating the product. It already drifted
-    once: the template moved to Plus Jakarta Sans and the example kept
-    requesting Merriweather, so the built demo showed the old typeface.
-    """
-    substituted = {"site_name", "repo_url"}
-
-    def significant(text: str) -> list[str]:
-        return [
-            line
-            for line in text.splitlines()
-            if line.strip()
-            and not line.lstrip().startswith("#")
-            and line.split(":", 1)[0].strip() not in substituted
-        ]
-
-    template = (repo_root / "autoform_cli/templates/mkdocs.yml").read_text(encoding="utf-8")
-    example = (repo_root / _EXAMPLE / "mkdocs.yml").read_text(encoding="utf-8")
-
-    assert significant(example) == significant(template)
 
 
 def _tracked_markdown(repo_root: Path) -> list[Path]:
@@ -264,19 +207,11 @@ def test_documented_autoform_commands_parse(repo_root: Path, monkeypatch: pytest
     def commands(node):
         return next((a.choices for a in node._actions if isinstance(a, argparse._SubParsersAction)), {})
 
-    # Inline `autoform verify` names the generated workflow, not a command.
-    workflows = {
-        name.strip()
-        for template in sorted((repo_root / "autoform_cli/templates/github/workflows").glob("*.yml"))
-        for name in re.findall(r"^name:(.+)$", template.read_text(encoding="utf-8"), re.MULTILINE)
-    }
     failures, checked = [], 0
     reference = _cli_reference(repo_root)
     documented: set[tuple[str, ...]] = set()
     for page in reference:
         for command, fenced in _documented_commands(page.read_text(encoding="utf-8")):
-            if not fenced and f"autoform {command}" in workflows:
-                continue
             where, checked = f"{page.relative_to(repo_root)}: autoform {command}", checked + 1
             words = shlex.split(re.sub(r"[\[\]]", "", command), comments=True)
             words = words[: next((i for i, word in enumerate(words) if word in {"<", ">", "|", "&&"}), None)]
@@ -314,12 +249,6 @@ _RETIRED_SCHEMAS = {
 
 def test_documented_schema_ids_exist_in_code(repo_root: Path) -> None:
     code = _shipped_code(repo_root)
-    # The generated verify workflow checks the review policy marker by the sha256 of its line.
-    workflow = (repo_root / "autoform_cli/templates/github/workflows/autoform-verify.yml").read_text(encoding="utf-8")
-    code += "".join(
-        f'"{schema}"' for schema in ("autoform-review-policy/v1",)
-        if hashlib.sha256(f"{schema}\n".encode()).hexdigest() in workflow
-    )
     named = [
         (page.relative_to(repo_root), schema)
         for page in _tracked_markdown(repo_root)

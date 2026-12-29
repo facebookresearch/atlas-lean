@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "autoform"
 version = "0.7.0"
-description = "Markdown-blueprint roadmaps for Lean projects"
+description = "ATLAS-Lean's contributor tool: claim, hand in, review and land work, and check and render the graph"
 license = "Apache-2.0"
 requires-python = ">=3.11,<3.15"
 dependencies = [
@@ -56,8 +56,3 @@ allow-direct-references = true
 
 [tool.ruff]
 line-length = 120
-
-[tool.ruff.per-file-target-version]
-# Generated projects' CI runs this helper with the runner's python3, which can be 3.10.
-"autoform_cli/templates/github/autoform_audit.py" = "py310"
-

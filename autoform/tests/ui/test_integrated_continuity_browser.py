@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 import pytest
 
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from autoform_cli.ui.render import render_site
 from tests.ui.test_integrated_workspace_browser import (
     _LAST_SENTENCE,
@@ -51,7 +51,7 @@ def continuity_outline_site(tmp_path_factory: pytest.TempPathFactory) -> Iterato
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("continuity-outline") / "project"
-    scaffold_project(project, title="Large authored outline")
+    new_project(project, title="Large authored outline")
     blueprint = project / "blueprint"
     topics = [f"topic-{number:03d}" for number in range(128)]
     _write(blueprint / "README.md", "# Large authored outline\n\n- [Mathematics](roadmap/README.md)\n")

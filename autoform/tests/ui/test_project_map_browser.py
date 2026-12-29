@@ -8,7 +8,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from autoform_cli.ui import project_map, render
 from autoform_cli.ui.render import render_site
 from tests.facts_fixture import write_annotated
@@ -32,7 +32,7 @@ def map_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("map-site") / "project"
-    scaffold_project(project, title="Map fixture")
+    new_project(project, title="Map fixture")
     roadmap = project / "blueprint/roadmap"
     (roadmap / "README.md").write_text("# Fixture library\n\n- [Algebra](algebra/README.md)\n- [Analysis](analysis/README.md)\n",
                                        encoding="utf-8")
@@ -145,7 +145,7 @@ def routed_map_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("routed-map") / "project"
-    scaffold_project(project, title="Dependency routing fixture")
+    new_project(project, title="Dependency routing fixture")
     roadmap = project / "blueprint/roadmap"
     (roadmap / "README.md").write_text("# Dependency routing\n\n- [Results](results/README.md)\n", encoding="utf-8")
     folder = roadmap / "results"
@@ -386,7 +386,7 @@ def own_results_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("own-results-map") / "project"
-    scaffold_project(project, title="Own results fixture")
+    new_project(project, title="Own results fixture")
     roadmap = project / "blueprint/roadmap"
     (roadmap / "README.md").write_text("# Own results\n\n- [Logic](logic/README.md)\n- [Sets](sets/README.md)\n",
                                        encoding="utf-8")

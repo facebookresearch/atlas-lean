@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from tests.explorer_fixture import build_site, run_book
 from tests.facts_fixture import write_annotated
 
@@ -22,7 +22,7 @@ def wiki(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A book with a focal article holding statements X and Y, another article, and a chapter of 35 outgoing and 27
     incoming concepts to link them with."""
     project = tmp_path_factory.mktemp("wiki")
-    scaffold_project(project, title="Wiki")
+    new_project(project, title="Wiki")
     roadmap = project / "blueprint/roadmap"
     (roadmap / "README.md").write_text("# Wiki\n\nThe library's articles.\n", encoding="utf-8")
     statement = "---\ndeclaration: theorem\n---\n\n# {}\n\nA statement.\n\n## Depends on\n\nThis has no prerequisites.\n"

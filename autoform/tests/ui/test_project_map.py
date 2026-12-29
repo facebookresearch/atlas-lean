@@ -453,11 +453,11 @@ def test_a_map_needs_exactly_one_root() -> None:
 
 
 def test_a_blueprint_chapter_named_map_keeps_its_page(tmp_path: Path) -> None:
-    from autoform_cli.scaffold import scaffold_project
+    from tests.project_fixture import new_project
     from autoform_cli.ui.render import render_site
 
     project = tmp_path / "project"
-    scaffold_project(project, title="Map chapter")
+    new_project(project, title="Map chapter")
     (project / "blueprint/map").mkdir()
     (project / "blueprint/map/README.md").write_text("# Maps\n\nCharts and atlases.\n", encoding="utf-8")
     render_site(project / "blueprint", project / "site-src")

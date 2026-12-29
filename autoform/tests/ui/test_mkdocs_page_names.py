@@ -12,16 +12,16 @@ import pytest
 
 from autoform_cli.graph import load_graph
 from autoform_cli.lean import PUBLICATION_MANIFEST
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from autoform_cli.ui.render import publication_issues, render_site
 from tests.facts_fixture import write_annotated
 from tests.test_lean_sources import _git_commit
 
 
 def _rendered(tmp_path: Path, pages: dict[str, str], *, home: bool = True) -> tuple[list[str], dict]:
-    """Render's warnings and publication.json's inventory for a scaffolded project with ``pages`` added to its
+    """Render's warnings and publication.json's inventory for a new project with ``pages`` added to its
     blueprint, and without its README.md unless ``home``."""
-    scaffold_project(tmp_path, title="Names")
+    new_project(tmp_path, title="Names")
     blueprint = tmp_path / "blueprint"
     if not home:
         (blueprint / "README.md").unlink()
@@ -67,7 +67,7 @@ def test_a_page_suffix_in_another_case_leaves_the_file_out_with_its_rename(tmp_p
 def test_a_note_with_such_a_suffix_is_linked_at_the_verified_commit(tmp_path: Path) -> None:
     """Once the commit is verified, the repository reaches what the site leaves out under sources/, such a note
     too, with nothing to warn about."""
-    scaffold_project(tmp_path, title="Names")
+    new_project(tmp_path, title="Names")
     blueprint = tmp_path / "blueprint"
     (blueprint / "sources/Notes.MD").write_text("# Notes\n", encoding="utf-8")
     (blueprint / "sources/a.md").write_text("# Newer\n", encoding="utf-8")
@@ -296,7 +296,7 @@ def test_the_strict_build_fails_without_a_root_readme_md(tmp_path: Path) -> None
 
 def test_a_flagged_root_readme_spelled_otherwise_is_shown_as_typed(tmp_path: Path) -> None:
     """It is a page like any other, not the landing page, which would take only its title and lead."""
-    scaffold_project(tmp_path, title="Names")
+    new_project(tmp_path, title="Names")
     blueprint = tmp_path / "blueprint"
     (blueprint / "README.md").unlink()
     (blueprint / "readme.md").write_text("# Home\n\n<b>Raw</b> HTML.\n", encoding="utf-8")
@@ -341,7 +341,7 @@ def test_mkdocs_builds_each_page_where_the_inventory_lists_it(tmp_path: Path) ->
 def test_a_note_the_site_leaves_out_is_not_said_to_be_published(tmp_path: Path) -> None:
     """published: false in a note's frontmatter takes no effect, but where the site leaves the note out anyway, check
     does not add that the site publishes it. A README spelled otherwise still hears that its folder is published."""
-    scaffold_project(tmp_path, title="Names")
+    new_project(tmp_path, title="Names")
     blueprint = tmp_path / "blueprint"
     unpublished = "---\npublished: false\n---\n\n# Kept\n"
     for name in ("sources/Paper.MD", "sources/book.markdown", "sources/kept.md", "sources/drafts/Readme.MD"):

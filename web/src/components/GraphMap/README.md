@@ -2,7 +2,7 @@
 
 The Graph page (`src/pages/explorer.js`, "The Graph of all Maths") draws one zoomable map of every
 result from these files. They began as the project map of the public ATLAS site
-(https://facebookresearch.github.io/atlas-lean/dependencies/map/index.html), AutoformBot's renderer
+(https://facebookresearch.github.io/atlas-lean/dependencies/map/index.html), autoform's renderer
 in atlas-lean. Since 2026-12-13 this site is the map's source of truth: the files are maintained
 here, and nothing is copied back from atlas-lean.
 

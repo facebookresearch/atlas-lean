@@ -5,7 +5,6 @@ import os
 import re
 import subprocess
 import sys
-import tomllib
 from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
@@ -110,19 +109,20 @@ def test_anchors_are_what_the_configured_renderer_publishes(
     assert markdown_anchors(article) == set(expected)
 
 
-def test_the_extension_config_matches_the_scaffolded_mkdocs_yml() -> None:
+def test_the_extension_config_matches_the_example_mkdocs_yml() -> None:
     """The checker's idea of the site config must be the site's config.
 
     Anchor prediction is only as good as the extension list it runs, and that
-    list lives in the template MkDocs actually builds with. Enabling a new
-    heading-affecting extension there without telling this module would make the
-    audit disagree with the published page, so bind the two together.
+    list lives in the mkdocs.yml MkDocs actually builds with: the example
+    project's, which every site the tests build uses (tests/project_fixture.py).
+    Enabling a new heading-affecting extension there without telling this module
+    would make the audit disagree with the published page, so bind the two together.
     """
 
-    template = (
-        Path(__file__).resolve().parents[1] / "autoform_cli/templates/mkdocs.yml"
+    config = (
+        Path(__file__).resolve().parent / "fixtures/cabannes-thesis-project/mkdocs.yml"
     ).read_text(encoding="utf-8")
-    block = template[template.index("markdown_extensions:") :]
+    block = config[config.index("markdown_extensions:") :]
     block = block[: block.index("\nextra_css:")]
 
     declared = set(re.findall(r"^  - ([\w.]+):?(?:\s+#.*)?$", block, re.MULTILINE))
@@ -133,37 +133,6 @@ def test_the_extension_config_matches_the_scaffolded_mkdocs_yml() -> None:
     assert SITE_EXTENSION_CONFIGS["toc"] == {"toc_depth": "2-3"}
     assert "generic: true" in block
     assert SITE_EXTENSION_CONFIGS["pymdownx.arithmatex"] == {"generic": True}
-
-
-#: Pins the Pages build may keep below uv.lock. mkdocs-literate-nav 0.6.2
-#: requires only mkdocs>=1.4.1, so it resolves beside the pinned mkdocs; the
-#: lock's 0.6.3 would also install properdocs.
-PAGES_PINS_BELOW_THE_LOCK = {"mkdocs-literate-nav": "0.6.2"}
-
-
-def test_the_pages_build_pins_the_renderer_and_the_locked_versions() -> None:
-    """Checks and the published site parse pages with the same exact renderer versions,
-    and the build's other pins are the set uv.lock resolved."""
-
-    root = Path(__file__).resolve().parents[1]
-    pyproject = (root / "pyproject.toml").read_text(encoding="utf-8")
-    locked: dict[str, set[str]] = {}
-    with (root / "uv.lock").open("rb") as handle:
-        for package in tomllib.load(handle)["package"]:
-            locked.setdefault(package["name"], set()).add(package["version"])
-    pages = (root / "autoform_cli/templates/github/workflows/blueprint-pages.yml").read_text(encoding="utf-8")
-    for package in ("markdown", "pymdown-extensions"):
-        (pin,) = re.findall(rf'^    "{re.escape(package)}==([^"]+)",$', pyproject, re.MULTILINE)
-        assert re.findall(rf"--with {re.escape(package)}==(\S+)", pages) == [pin], package
-    pinned = dict(re.findall(r"--(?:from|with) ([\w.-]+)==(\S+)", pages))
-
-    assert "mkdocs-material" in pinned
-    drifted = {
-        name: (version, sorted(locked[name]))
-        for name, version in pinned.items()
-        if name in locked and locked[name] != {version} and PAGES_PINS_BELOW_THE_LOCK.get(name) != version
-    }
-    assert drifted == {}, "Pages pins that differ from uv.lock"
 
 
 def test_rendered_visible_text_is_what_a_reader_sees() -> None:

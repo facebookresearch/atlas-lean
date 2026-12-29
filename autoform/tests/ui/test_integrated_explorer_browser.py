@@ -19,7 +19,7 @@ from urllib.request import urlopen
 
 import pytest
 
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from autoform_cli.ui.mathjax import MATHJAX_BASE, MATHJAX_BUNDLE
 from autoform_cli.ui.render import render_site
 
@@ -124,7 +124,7 @@ def reader_site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("integrated-reader") / "project"
-    scaffold_project(project, title="Complete mathematical reader")
+    new_project(project, title="Complete mathematical reader")
     blueprint = project / "blueprint"
     (blueprint / "tex-macros.json").write_text('{"RR":"\\\\mathbb{R}"}', encoding="utf-8")
     roadmap = blueprint / "roadmap"

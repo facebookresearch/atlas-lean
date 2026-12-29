@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from autoform_cli import markdown
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from autoform_cli.tex_macros import TEX_MACROS
 from autoform_cli.ui import dag_viewer, site_index
 from autoform_cli.ui.graph_views import GraphView, ViewEdge, ViewNode
@@ -207,7 +207,7 @@ def test_index_and_breadcrumbs_ship_an_escaped_title_as_its_page_shows_it(tmp_pa
 def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A book whose titles carry formulas, a project macro and code: the chapter's own and its statements'."""
     project = tmp_path_factory.mktemp("book")
-    scaffold_project(project, title="Library")
+    new_project(project, title="Library")
     blueprint = project / "blueprint"
     roadmap = blueprint / "roadmap"
     (blueprint / TEX_MACROS).write_text(json.dumps({"ZZ": r"\mathbb{Z}"}), encoding="utf-8")

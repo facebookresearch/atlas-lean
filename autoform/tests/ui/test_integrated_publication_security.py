@@ -142,12 +142,12 @@ def test_protected_narrative_keeps_canonical_ids_code_math_and_cross_slot_refere
 def test_compiled_runtime_failure_preserves_publication_and_cli_error_shape(tmp_path: Path, monkeypatch, capsys) -> None:
     from autoform_cli.__main__ import main
     from autoform_cli.graph import PublicationError
-    from autoform_cli.scaffold import scaffold_project
+    from tests.project_fixture import new_project
     from autoform_cli.ui import dag_viewer
     from autoform_cli.ui.render import render_site
 
     project = tmp_path / "project"
-    scaffold_project(project, title="Publication runtime fixture")
+    new_project(project, title="Publication runtime fixture")
     output = tmp_path / "site"
     # This test isolates the publication transaction, not runtime verification.
     monkeypatch.setattr(dag_viewer, "viewer_script", lambda: "/* verified runtime fixture */\n")
@@ -171,12 +171,12 @@ def test_compiled_runtime_failure_preserves_publication_and_cli_error_shape(tmp_
 def test_a_stale_explorer_bundle_stops_render_before_it_publishes(tmp_path: Path, monkeypatch) -> None:
     """The explorer's sources load on first use; render still checks the bundle against them before it publishes."""
     from autoform_cli.graph import PublicationError
-    from autoform_cli.scaffold import scaffold_project
+    from tests.project_fixture import new_project
     from autoform_cli.ui import dag_viewer
     from autoform_cli.ui.render import render_site
 
     project = tmp_path / "project"
-    scaffold_project(project, title="Stale runtime fixture")
+    new_project(project, title="Stale runtime fixture")
     output = tmp_path / "site"
     render_site(project / "blueprint", output)
     before = {path.relative_to(output): path.read_bytes() for path in output.rglob("*") if path.is_file()}

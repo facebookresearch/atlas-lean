@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from autoform_cli.markdown import site_converter
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from autoform_cli.ui.lean_blocks import _lean_code, _lean_fences_as_blocks
 from autoform_cli.ui.chapters import _shared_references
 from autoform_cli.ui.markdown_html import _protect_markdown_in_html
@@ -143,7 +143,7 @@ def test_mkdocs_publishes_each_fence_as_render_wrote_it(tmp_path: Path) -> None:
     from mkdocs.commands.build import build
     from mkdocs.config import load_config
 
-    scaffold_project(tmp_path, title="Fences")
+    new_project(tmp_path, title="Fences")
     blueprint = tmp_path / "blueprint"
     (blueprint / "notes.md").write_text(
         "# Notes\n\n"

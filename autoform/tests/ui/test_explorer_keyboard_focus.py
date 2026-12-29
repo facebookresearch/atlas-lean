@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from tests.explorer_fixture import ARTICLE, build_site, run_book
 from tests.facts_fixture import write_annotated
 
@@ -18,7 +18,7 @@ from tests.facts_fixture import write_annotated
 def book(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A chapter of statements in two states, with a source text, so Browse is a menu and the filter can hide one."""
     project = tmp_path_factory.mktemp("keyboard-focus") / "book"
-    scaffold_project(project, title="Keyboard focus book")
+    new_project(project, title="Keyboard focus book")
     pages = {
         "README.md": "# Keyboard focus book\n\nA small book.\n\n## Chapters\n\n- [Chapter](chapter/README.md)\n",
         "chapter/README.md": "# Chapter\n\nThe chapter's own prose.\n",

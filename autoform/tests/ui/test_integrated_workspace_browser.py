@@ -19,7 +19,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 import html5lib
 import pytest
 
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from autoform_cli.ui.mathjax import MATHJAX_BUNDLE, MATHJAX_VERSION
 from autoform_cli.ui.render import render_site
 from tests.facts_fixture import write_annotated
@@ -93,7 +93,7 @@ def workspace_site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[_Worksp
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("integrated-workspace") / "project"
-    scaffold_project(project, title="Synthetic mathematical workspace")
+    new_project(project, title="Synthetic mathematical workspace")
     blueprint = project / "blueprint"
     _write(blueprint / "tex-macros.json", '{"RR":"\\\\mathbb{R}"}')
     _write(blueprint / "README.md", "# Synthetic mathematical workspace\n\n- [Mathematical library](roadmap/README.md)\n")
@@ -218,7 +218,7 @@ def navigation_overview_site(tmp_path_factory: pytest.TempPathFactory) -> Iterat
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("navigation-only-overview") / "project"
-    scaffold_project(project, title="Authored mathematical map")
+    new_project(project, title="Authored mathematical map")
     blueprint = project / "blueprint"
     areas = ("Algebra", "Analysis", "Discrete mathematics", "Geometry", "Logic")
     topics = [(area, f"topic-{number}-{part}") for number, area in enumerate(areas) for part in range(3)]
@@ -264,7 +264,7 @@ def escaped_titles_site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[_W
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("escaped-titles") / "project"
-    scaffold_project(project, title="Escaped titles")
+    new_project(project, title="Escaped titles")
     blueprint = project / "blueprint"
     _write(blueprint / "README.md", "# Escaped titles\n\n- [Library](roadmap/README.md)\n")
     _write(blueprint / "roadmap/README.md", "# Library\n\n- [Topic](escapes/README.md)\n")
@@ -1352,7 +1352,7 @@ def reader_declutter_site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("reader-declutter") / "project"
-    scaffold_project(project, title="Independent mathematical reader")
+    new_project(project, title="Independent mathematical reader")
     blueprint = project / "blueprint"
     _write(blueprint / "README.md", "# Independent mathematical reader\n\n- [Mathematics](roadmap/README.md)\n")
     exposition = "\n\n".join(

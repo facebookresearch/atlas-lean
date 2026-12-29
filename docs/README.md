@@ -42,8 +42,8 @@ Three worked examples:
 
 ## Contributing
 
-- [The workflow](contributing/workflow.md): who acts at each step from task to merge, and
-  where its rules are.
+- [The workflow](contributing/workflow.md): who acts at each step from task to merge,
+  where its rules are, and the [`autoform` commands](contributing/workflow.md#commands).
 - [Picking work](contributing/picking-work.md): finding a free task, claiming it, and the
   job list behind the picker.
 - [Working on a PR](contributing/working.md): Lean and graph PRs, `Graph:` and `Place:`

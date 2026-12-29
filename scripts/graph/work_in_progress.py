@@ -240,7 +240,7 @@ def login(actor: object) -> str | None:
 
 
 class SameOriginRedirects(urllib.request.HTTPRedirectHandler):
-    """Follow a redirect, without the token when it leads away from the GitHub API (as next_task.py does)."""
+    """Follow a redirect, without the token when it leads away from the GitHub API (as autoform's picker does)."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         new = super().redirect_request(req, fp, code, msg, headers, newurl)

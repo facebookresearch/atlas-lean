@@ -1,22 +1,21 @@
-#!/usr/bin/env python3
 """Pick ATLAS work: what waits on you, then a pull request its author left, then a review or a free task.
 
-    python3 scripts/graph/next_task.py [--json] [-n N] [--mine] [--login LOGIN] [--type TYPE] [--domain AREA]...
-                                       [--active-review PR] [--data DIR_OR_URL] [--claims DIR_OR_URL] [--allow-stale]
-    python3 scripts/graph/next_task.py --merge [--ready] [--json] [--data DIR_OR_URL]
+    autoform task next [--json] [-n N] [--mine] [--login LOGIN] [--kind KIND] [--domain AREA]... [--claim]
+                       [--active-review PR] [--data DIR_OR_URL] [--claims DIR_OR_URL] [--allow-stale]
 
 docs/contributing/picking-work.md says how to pick and claim; docs/infra/work-in-progress.md describes the
 in-progress list and its stages. The picker downloads tasks.json.gz (the job list) and in-progress.json.gz (the work
 under way) from the release `work-data`, with no token, trying a failed download once more; --data reads them from a
 folder or another address. It prints both files' ages, warns when the in-progress list is more than an hour old
-or still being built, and refuses takeovers and new work past six hours unless --allow-stale. It writes nothing.
+or still being built, and refuses takeovers and new work past six hours unless --allow-stale. It writes nothing:
+--claim hands the first task it offers to `autoform task claim`.
 
 1. What waits on you: the open pull requests whose `waiting_on` holds your login (--login, else the token's).
    --mine prints only these.
 2. Takeovers: awaiting-author pull requests that claim work and whose author has been silent for a week (the
    list's `takeover`, never one another author's pull request has taken over, `taken_over_by`), longest silent
    first, none that you opened or reviewed (so it needs your login), and with --domain only those claiming work
-   there. Not with an explicit --type other than author. Their tasks are not free tasks: they are offered only here.
+   there. Not with an explicit --kind other than author. Their tasks are not free tasks: they are offered only here.
    With a token, the same one search as step 4's, for the first takeover's first claimed id: it is dropped when a
    pull request by another author than its own already names that id (the next list shows it taken over).
 3. Reviews or new work. An account whose token shows WRITE, MAINTAIN or ADMIN on upstream ATLAS and the `repo` or
@@ -24,7 +23,7 @@ or still being built, and refuses takeovers and new work past six hours unless -
    show the awaiting-review backlog's median age over REVIEW_AGE hours, or more than REVIEW_RATIO times as many
    pull requests awaiting review as drafts in work: awaiting-review pull requests you did not open, oldest first.
    `allocation.review_backlog` gives the numbers and the decision. Not with --active-review PR (the review you hold)
-   or another --type than all.
+   or another --kind than all.
 4. Free tasks: claimed by no open pull request (a draft with no push for 7 days claims nothing) and by none merged
    since tasks.json's commit (a pull request taken over holds nothing; one that can be taken over holds its claims);
    by area weight (graph/priorities.json; load_priorities and priority below), statements
@@ -39,15 +38,16 @@ or still being built, and refuses takeovers and new work past six hours unless -
    work taken without a pull request yet. The picker reads it once and goes on without it, saying so, when it
    cannot; it warns too when that file is more than an hour old.
 
---merge prints the merge tasks instead (docs/infra/merging.md#merge-tasks): each merge area's holder in the list, or
-free, read with no token; with --ready, the ready-to-merge pull requests, the longest waiting first, one number a line.
-Maintainers assign merge tasks, so the picker never offers one otherwise: a merge task's row is `merging`.
+merge_tasks prints the merge tasks for `autoform merge` (docs/infra/merging.md#merge-tasks): each merge area's
+holder in the list, or free, read with no token; or the ready-to-merge pull requests, the longest waiting first.
+Maintainers assign merge tasks, so the picker never offers one: a merge task's row is `merging`.
 
---type statement, proof, formalization or graph picks that kind, for work you were assigned; author skips the
+--kind statement, proof, formalization or graph picks that kind, for work you were assigned; author skips the
 reviews; all is the default. --domain narrows takeovers and new work to node ids at or under an area. The token
 comes from ATLAS_GITHUB_LOGIN (that gh account's token, and no other; GH_TOKEN and GITHUB_TOKEN are then ignored,
-with a note), else GH_TOKEN or GITHUB_TOKEN. It goes only to api.github.com; a redirect elsewhere drops it. Standard
-library only.
+with a note), else GH_TOKEN or GITHUB_TOKEN, else the account gh is logged in to. It goes only to api.github.com; a
+redirect elsewhere drops it. Standard library only, and no import from the package: the scripts' tests load this
+file by its path.
 """
 
 from __future__ import annotations
@@ -102,9 +102,16 @@ def wiki_folder(root: Path) -> str:
     return "graph" if (root / "graph" / "roadmap").is_dir() else "blueprint"
 
 
-CHECKOUT = Path(__file__).resolve().parents[2]
-VAULT = wiki_folder(CHECKOUT)
-PRIORITIES = CHECKOUT / VAULT / "priorities.json"
+def priorities_path() -> Path | None:
+    """graph/priorities.json of the ATLAS checkout the picker runs in, None outside one (a repository with no
+    graph/roadmap or blueprint/roadmap)."""
+    try:
+        top = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], stdin=subprocess.DEVNULL,
+                                  capture_output=True, text=True, timeout=10, check=True).stdout.strip())
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    folder = top / wiki_folder(top)
+    return folder / "priorities.json" if (folder / "roadmap").is_dir() else None
 
 
 class Failure(Exception):
@@ -127,7 +134,7 @@ OPENER = urllib.request.build_opener(SameOriginRedirects)
 def request(url: str, token: str | None = None, data: bytes | None = None, received: dict | None = None) -> bytes:
     """The body *url* answers with; only a request to the GitHub API carries *token*. *received*, when given, gets the
     answer's headers by their names in lower case."""
-    headers = {"User-Agent": "atlas-next-task"}
+    headers = {"User-Agent": "autoform"}
     if url.startswith(API + "/"):
         headers.update({"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
         if token:
@@ -201,9 +208,10 @@ def load_data(source: str) -> tuple[dict, dict]:
     return tasks, progress
 
 
-def held_elsewhere(source: str, notes: list[str]) -> set[str]:
-    """The ids claims-public.json.gz (CLAIMS_SCHEMA) in the folder or at the address *source* lists, read once; none,
-    with a note, when it cannot be read or is malformed, and a note too when it is more than an hour old."""
+def held_elsewhere(source: str, notes: list[str]) -> dict[str, object] | None:
+    """The ids claims-public.json.gz (CLAIMS_SCHEMA) in the folder or at the address *source* lists, read once, each
+    with what it says of it (`by`, `state`); None, with a note, when it cannot be read or is malformed, and a note too
+    when it is more than an hour old."""
     url = re.match(r"https?://", source) is not None
     where = source.rstrip("/") + "/claims-public.json.gz" if url else os.path.join(source, "claims-public.json.gz")
     try:
@@ -215,10 +223,10 @@ def held_elsewhere(source: str, notes: list[str]) -> set[str]:
     except (Failure, OSError, EOFError, ValueError, KeyError, TypeError, AttributeError, zlib.error,
             http.client.HTTPException):
         notes.append(f"no claims-public.json.gz read from {source}: tasks taken without a pull request are not skipped")
-        return set()
+        return None
     if age > STALE:
         notes.append(f"claims-public.json.gz is {int(age.total_seconds() // 60)} min old: newer claims may be missing")
-    return {i for i in claims["claimed_ids"] if isinstance(i, str)}
+    return claims["claimed_ids"]
 
 
 def moment(text: str) -> datetime:
@@ -226,6 +234,17 @@ def moment(text: str) -> datetime:
     if when.tzinfo is None:
         raise ValueError(text)
     return when
+
+
+def freshness(progress: dict, age: timedelta) -> list[str]:
+    """What the picker notes of the in-progress list, *age* old: that it is more than an hour old, or still being
+    built."""
+    notes = []
+    if age > STALE:
+        notes.append("the in-progress list is more than an hour old: claims made since may be missing")
+    if progress.get("cursor") is not None:
+        notes.append("the in-progress list is still being built (a full pass is under way): claims may be missing")
+    return notes
 
 
 def weight(value: object) -> bool:
@@ -289,10 +308,11 @@ def within(node_id: str, domains: list[str]) -> bool:
     return not domains or any(parts[:len(names)] == names for names in (name.casefold().split("/") for name in domains))
 
 
-def gh_token(user: str) -> str | None:
-    """The token gh keeps for *user* on github.com (a gh that keeps several accounts), if it has one."""
+def gh_token(user: str | None) -> str | None:
+    """The token gh keeps for *user* on github.com (a gh that keeps several accounts), or for the account gh is logged
+    in to, if it has one."""
     try:
-        done = subprocess.run(["gh", "auth", "token", "--hostname", "github.com", "--user", user],
+        done = subprocess.run(["gh", "auth", "token", "--hostname", "github.com", *(["--user", user] if user else [])],
                               stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10, check=True)
     except (OSError, subprocess.SubprocessError, ValueError):
         return None
@@ -314,7 +334,7 @@ def github_token() -> tuple[str | None, str | None, list[str]]:
         verb = "is" if len(ignored) == 1 else "are"
         notes = [f"ATLAS_GITHUB_LOGIN is set, so {' and '.join(ignored)} {verb} not used"] if ignored else []
         return token, named, notes
-    return os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"), None, []
+    return os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or gh_token(None), None, []
 
 
 def viewer(token: str, named: str | None) -> tuple[str | None, str | None]:
@@ -455,18 +475,25 @@ def allocate(value: int, formalization_free: bool, graph_free: bool) -> dict:
             "reason": "share" if chosen == preferred else f"{preferred}_pool_empty" if chosen else "no_free_tasks"}
 
 
-def claim_ids(body: object) -> set[str]:
-    """The items of the `Tasks:` and `Nodes:` lines of a body, outside HTML comments, read as the in-progress list
-    reads them."""
+def claim_ids(body: object, tasks: set[str] | None = None, nodes: set[str] | None = None) -> set[str]:
+    """The items of the `Tasks:` and `Nodes:` lines of a body, outside HTML comments. Without the job list, all that a
+    line may name: of a `Nodes:` line its whole value and its comma-separated parts. With its *tasks* and *nodes*,
+    exactly what the in-progress list reads: the tasks named on `Tasks:` lines, and of a `Nodes:` line its whole value
+    when that is a node, commas and all, else its parts that are nodes."""
     found: set[str] = set()
     text = body[:BODY_MAX].replace("\r\n", "\n").replace("\r", "\n") if isinstance(body, str) else ""
     for kind, value in CLAIM_LINE.findall(HTML_COMMENT.sub("", text)):
         value = value.strip()
         if kind == "Tasks":
-            found.update(item.strip("`") for item in re.split(r"[\s,]+", value))
+            items = {item.strip("`") for item in re.split(r"[\s,]+", value)}
+            found |= items if tasks is None else items & tasks
+            continue
+        whole = value.strip("`").strip()
+        parts = {item.strip().removeprefix("`").removesuffix("`").strip() for item in value.split(",")}
+        if nodes is None:
+            found |= {whole} | parts
         else:
-            found.add(value.strip("`").strip())
-            found.update(item.strip().removeprefix("`").removesuffix("`").strip() for item in value.split(","))
+            found |= {whole} if whole in nodes else parts & nodes
     return found
 
 
@@ -516,14 +543,6 @@ def domain(text: str) -> str:
     return text
 
 
-def annotate(message: str) -> None:
-    """In GitHub Actions, *message* as an error annotation too, escaped as GitHub reads one: anyone can read a check
-    run's annotations, where a job's log may stay out of reach. Failure messages hold no pull request text."""
-    if os.environ.get("GITHUB_ACTIONS") == "true":
-        escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-        print(f"::error title=next-task::{escaped}")
-
-
 def draw(pool: list[dict], key, rng: random.Random) -> list[dict]:
     """*pool*, which is sorted by *key*: the tasks that come first by *key* in random order, one area at a time (a
     random area's random task, then another area's, and so on), so that agents picking at once spread out; then the
@@ -544,88 +563,122 @@ def draw(pool: list[dict], key, rng: random.Random) -> list[dict]:
     return drawn + pool[len(best):]
 
 
-def merge_tasks(progress: dict, as_json: bool, ready: bool) -> int:
-    """--merge: each merge area's holder in the in-progress list, or free, or unknown when the list predates merge
-    tasks (docs/infra/merging.md#merge-tasks); with --ready, the ready-to-merge pull requests instead, the longest
-    waiting first, one number a line. The holders are candidates, the list's snapshot (SNAPSHOT): one that has lapsed
-    since the list was built shows as free, and preflight alone decides who holds an area."""
-    now = datetime.now(timezone.utc)
+def merge_holders(progress: dict, now: datetime) -> dict | None:
+    """Each merge area's holder in the in-progress list, by area (None for a free area), or None for a list that
+    predates merge tasks. The holders are candidates, the list's snapshot (SNAPSHOT): one that has lapsed since the
+    list was built shows as free, and preflight alone decides who holds an area."""
     holders = progress.get("merge_tasks")
-    if holders is not None:
-        holders = {area: holder if holder and now - moment(holder["since"]) < MERGE_LAPSE else None
-                   for area, holder in holders.items()}
-    numbers = [row["pr"] for row in sorted(progress["rows"], key=lambda row: (row["since"], row["pr"]))
-               if row["stage"] == "ready-to-merge"]
+    if holders is None:
+        return None
+    return {area: holder if holder and now - moment(holder["since"]) < MERGE_LAPSE else None
+            for area, holder in holders.items()}
+
+
+def holder_lines(progress: dict, holders: dict | None) -> list[str]:
+    """What `autoform merge list` prints of *holders*, merge_holders's answer."""
+    if holders is None:
+        return ["Merge tasks: unknown (the in-progress list was written before merge tasks)"]
+    lines = [f"Merge tasks as of {shown(progress['indexed_through'])}, {SNAPSHOT} (docs/infra/merging.md#merge-tasks):"]
+    for area, holder in sorted(holders.items()):
+        lines.append(f"  {area}: " + (f"#{holder['pr']} by {holder['author']} since {shown(holder['since'])} "
+                                      f"{pr_url(holder['pr'])}" if holder else "free"))
+    return lines
+
+
+def ready_to_merge(progress: dict) -> list[int]:
+    """The in-progress list's ready-to-merge pull requests, the longest waiting first."""
+    return [row["pr"] for row in sorted(progress["rows"], key=lambda row: (row["since"], row["pr"]))
+            if row["stage"] == "ready-to-merge"]
+
+
+def merge_tasks(progress: dict, as_json: bool, ready: list[int] | None = None) -> int:
+    """`autoform merge list`: each merge area's holder in the in-progress list, or free, or unknown when the list
+    predates merge tasks (docs/infra/merging.md#merge-tasks, merge_holders); given *ready* (`merge batch-ready`), those
+    pull requests instead, one number a line."""
+    now = datetime.now(timezone.utc)
+    holders = merge_holders(progress, now)
     age = now - moment(progress["indexed_through"])
     if age > STALE:
         print(f"note: the in-progress list is {int(age.total_seconds() // 60)} min old: it may be stale",
               file=sys.stderr)
     if as_json:
         print(json.dumps({"indexed_through": progress["indexed_through"], "merge_tasks": holders, "note": SNAPSHOT}
-                         | ({"ready": numbers} if ready else {}), indent=2))
-    elif ready:
-        print("\n".join(map(str, numbers)))
-    elif holders is None:
-        print("Merge tasks: unknown (the in-progress list was written before merge tasks)")
+                         | ({"ready": ready} if ready is not None else {}), indent=2))
+    elif ready is not None:
+        print("\n".join(map(str, ready)))
     else:
-        print(f"Merge tasks as of {shown(progress['indexed_through'])}, {SNAPSHOT} "
-              "(docs/infra/merging.md#merge-tasks):")
-        for area, holder in sorted(holders.items()):
-            print(f"  {area}: " + (f"#{holder['pr']} by {holder['author']} since {shown(holder['since'])} "
-                                   f"{pr_url(holder['pr'])}" if holder else "free"))
+        print("\n".join(holder_lines(progress, holders)))
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def login_argument(text: str) -> str:
+    if not LOGIN.fullmatch(text):
+        raise argparse.ArgumentTypeError("not a GitHub login")
+    return text
+
+
+def add_data_arguments(parser: argparse.ArgumentParser, claims: bool = False) -> None:
+    """--data, where the job list and the in-progress list are, and with *claims* --claims, where the public claims
+    are: every command that reads them takes these."""
+    parser.add_argument("--data", metavar="DIR_OR_URL", default=RELEASE,
+                        help="where tasks.json.gz and in-progress.json.gz are (default the release work-data)")
+    if claims:
+        parser.add_argument("--claims", metavar="DIR_OR_URL",
+                            help="where claims-public.json.gz is (default public-claims, or --data when given)")
+
+
+def add_arguments(parser: argparse.ArgumentParser) -> None:
+    """The options of `autoform task next`."""
     parser.add_argument("-n", "--count", type=positive, default=5,
                         help="how many alternatives for one task or review (default 5)")
     parser.add_argument("--json", action="store_true", help="print JSON for agents")
     parser.add_argument("--mine", action="store_true", help="only list the pull requests waiting on you")
-    parser.add_argument("--merge", action="store_true",
-                        help="only list the merge tasks: each merge area's holder, or free")
-    parser.add_argument("--ready", action="store_true",
-                        help="with --merge, list the ready-to-merge pull requests instead, the longest waiting first")
-    parser.add_argument("--login", type=lambda t: t if LOGIN.fullmatch(t) else parser.error("--login: not a login"),
+    parser.add_argument("--claim", action="store_true",
+                        help="claim the first new task offered, as `autoform task claim` does")
+    parser.add_argument("--login", type=login_argument,
                         help="your GitHub login, for step 1 (default the token's account)")
-    parser.add_argument("--type", choices=("statement", "proof", "formalization", "graph", "author", "all"),
+    parser.add_argument("--kind", choices=("statement", "proof", "formalization", "graph", "author", "all"),
                         default="all", help="the kind of work you were assigned (default all)")
     parser.add_argument("--domain", action="append", type=domain, default=[], metavar="AREA",
                         help="authoring under this node id or area only, such as Biology; repeat for several")
     parser.add_argument("--active-review", type=positive, metavar="PR",
                         help="the review you hold: no review turn while you wait on it")
-    parser.add_argument("--data", metavar="DIR_OR_URL", default=RELEASE,
-                        help="where tasks.json.gz and in-progress.json.gz are (default the release work-data)")
-    parser.add_argument("--claims", metavar="DIR_OR_URL",
-                        help="where claims-public.json.gz is (default public-claims, or --data when given)")
+    add_data_arguments(parser, claims=True)
     parser.add_argument("--allow-stale", action="store_true",
                         help="pick new work even from an in-progress list more than six hours old")
     parser.add_argument("--seed", type=int, help="fix the draw among the first tasks, for tests (default random)")
-    args = parser.parse_args(argv)
+
+
+def claims_source(args: argparse.Namespace) -> str:
+    """Where claims-public.json.gz is: --claims, else the branch public-claims beside the release, else --data."""
+    if args.claims is not None:
+        return args.claims
+    return CLAIMS if args.data.rstrip("/") == RELEASE.rstrip("/") else args.data
+
+
+def run(args: argparse.Namespace, claim=None) -> int:
+    """`autoform task next`. With --claim, *claim* takes the first new task offered and gives back what it made (the
+    pull request, its address and the branch), or raises Failure."""
     now = datetime.now(timezone.utc)
     notes: list[str] = []
     try:
-        if args.merge:  # the holders alone: no token, no account, no priorities
-            return merge_tasks(load_data(args.data)[1], args.json, args.ready)
         token, named, notes = github_token()
         login, refusal = viewer(token, named) if token else (None, "no token")
         tasks, progress = load_data(args.data)
-        priorities = load_priorities(PRIORITIES) if PRIORITIES.is_file() else None
+        path = priorities_path()
+        priorities = load_priorities(path) if path is not None and path.is_file() else None
     except Failure as failure:
         print(f"error: {shown(failure)}", file=sys.stderr)
-        annotate(shown(failure))
         return 1
+    vault = path.parent.name if path is not None else "graph"
     age = {"tasks": now - moment(tasks["built_at"]), "progress": now - moment(progress["indexed_through"])}
     minutes = {name: int(value.total_seconds() // 60) for name, value in age.items()}
     notes.append(f"tasks.json is {minutes['tasks']} min old (commit {tasks['commit'][:12]}); in-progress.json is "
                  f"{minutes['progress']} min old")
     if priorities is None:
-        notes.append(f"no priorities file at {PRIORITIES} (a checkout without graph/roadmap?), so area weights are "
-                     "not applied: every area weighs the same")
-    if age["progress"] > STALE:
-        notes.append("the in-progress list is more than an hour old: claims made since may be missing")
-    if progress.get("cursor") is not None:
-        notes.append("the in-progress list is still being built (a full pass is under way): claims may be missing")
+        notes.append(f"no priorities file at {path or 'a checkout'} (not run in an ATLAS checkout?), so area weights "
+                     "are not applied: every area weighs the same")
+    notes += freshness(progress, age["progress"])
     if progress["tasks_commit"] != tasks["commit"]:
         notes.append("the in-progress list was computed against another tasks.json commit; it is catching up")
     me = args.login or login
@@ -636,10 +689,10 @@ def main(argv: list[str] | None = None) -> int:
     mine = waiting(progress, me) if me else []
     if not me:
         notes.append("no login (pass --login or a token), so neither what waits on you nor takeovers are listed")
-    unassigned = args.type in ("all", "author")
+    unassigned = args.kind in ("all", "author")
     logins = {name.casefold() for name in (me, login) if name}
     stale = age["progress"] > REFUSE and not args.allow_stale
-    turn = review_turn(progress, age["progress"]) if args.type == "all" and args.active_review is None \
+    turn = review_turn(progress, age["progress"]) if args.kind == "all" and args.active_review is None \
         and refusal is None else None
     if args.mine or (mine and unassigned):
         report.update(allocation={"next_type": "mine" if mine else None, "reason": "waiting_on_you"}, next=mine)
@@ -660,15 +713,14 @@ def main(argv: list[str] | None = None) -> int:
               "try again later, or pass --allow-stale", file=sys.stderr)
         return 1
     else:
-        if refusal and args.type == "all" and args.active_review is None:
+        if refusal and args.kind == "all" and args.active_review is None:
             notes.append(f"reviews: {refusal}")
         elif turn:
             notes.append("reviews: the backlog is small and fresh, so new work comes first"
                          if turn["decision"] == "new_work" else
                          "reviews: no awaiting-review pull request on the in-progress list that you did not open")
         held, recent = claimed(progress)
-        held |= held_elsewhere(args.claims if args.claims is not None
-                               else (CLAIMS if args.data.rstrip("/") == RELEASE.rstrip("/") else args.data), notes)
+        held.update(held_elsewhere(claims_source(args), notes) or {})
         kinds = {"statement": ("statement",), "proof": ("proof",), "formalization": ("statement", "proof")}
 
         def formal_key(task: dict) -> tuple:
@@ -679,13 +731,13 @@ def main(argv: list[str] | None = None) -> int:
 
         formal = sorted((dict(task, node_id=task["node"]) for task in tasks["tasks"]
                          if task["id"] not in held and within(task["node"], args.domain)
-                         and task["phase"] in kinds.get(args.type, ("statement", "proof"))), key=formal_key)
+                         and task["phase"] in kinds.get(args.kind, ("statement", "proof"))), key=formal_key)
         graph = sorted((dict(node, node_id=node["id"]) for node in tasks["nodes"]
                         if node["id"] not in held and within(node["id"], args.domain)), key=graph_key)
         if unassigned:
             allocation = allocate(balance(recent), bool(formal), bool(graph))
         else:
-            kind = "graph" if args.type == "graph" else "formalization"
+            kind = "graph" if args.kind == "graph" else "formalization"
             allocation = {"next_type": kind if (graph if kind == "graph" else formal) else None,
                           "reason": "assigned"}
         pool = graph if allocation["next_type"] == "graph" else formal if allocation["next_type"] else []
@@ -702,7 +754,7 @@ def main(argv: list[str] | None = None) -> int:
         rows = []
         for item in chosen:
             row = by_id[item]
-            common = {"node_id": row["node_id"], "article_path": f"{VAULT}/roadmap/{row['node_id']}.md",
+            common = {"node_id": row["node_id"], "article_path": f"{vault}/roadmap/{row['node_id']}.md",
                       "priority": priority(row, priorities)}
             if allocation["next_type"] == "graph":
                 rows.append({"phase": "graph", "claim_target": row["node_id"], **common})
@@ -712,12 +764,22 @@ def main(argv: list[str] | None = None) -> int:
         if turn:
             allocation["review_backlog"] = turn
         report.update(allocation=allocation, next=rows)
+    kind = report["allocation"]["next_type"]
+    code = 0
+    if args.claim:
+        if kind in ("statement", "proof", "formalization", "graph") and report["next"]:
+            try:
+                report["claimed"] = claim(report["next"][0]["claim_target"])
+            except Failure as failure:
+                notes.append(f"nothing claimed: {failure}")
+                code = 1
+        else:
+            notes.append("nothing claimed: --claim claims only a new task, and the picker offers none")
     for note in notes:
         print(f"note: {shown(note)}", file=sys.stderr)
     if args.json:
         print(json.dumps(report, indent=2))  # ASCII only: nothing downloaded reaches the terminal unescaped
-        return 0
-    kind = report["allocation"]["next_type"]
+        return code
     if kind in ("mine", None) and (args.mine or kind == "mine"):
         print("Waiting on you:" if report["next"] else "Nothing waits on you.")
         for row in report["next"]:
@@ -728,7 +790,7 @@ def main(argv: list[str] | None = None) -> int:
         for row in report["next"]:
             print(f"  #{row['number']} by {shown(row['author'])}, silent since {row['silent_since']} {row['url']}")
     elif kind == "review":
-        print(f"Next: review as {shown(login)}. Check and claim one with atlas-review-pr:")
+        print(f"Next: review as {shown(login)}. Claim one with `autoform review claim PR`:")
         for row in report["next"]:
             print(f"  #{row['number']} awaiting review since {row['since']} {row['url']}")
     elif kind is None:
@@ -738,11 +800,11 @@ def main(argv: list[str] | None = None) -> int:
         for row in report["next"]:
             print(f"  {row['phase']}: {shown(row['claim_target'])}  node {shown(row['node_id'])}  priority "
                   f"{row['priority']}")
-        anchor = "graph-tasks" if kind == "graph" else "claim-the-work-you-start"
-        print(f"Claim the first with a draft pull request naming its claim_target on a "
-              f"{'Nodes:' if kind == 'graph' else 'Tasks:'} line (docs/contributing/picking-work.md#{anchor}).")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+        if "claimed" in report:
+            made = report["claimed"]
+            print(f"Claimed {shown(report['next'][0]['claim_target'])} with draft #{made['pr']} {made['url']}; "
+                  f"work on its branch {shown(made['branch'])}.")
+        elif not args.claim:
+            print("Claim the first with `autoform task claim ID` (docs/contributing/picking-work.md"
+                  "#claim-the-work-you-start).")
+    return code

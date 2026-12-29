@@ -21,11 +21,14 @@ other checkout nested in it, gets no blueprint links and no warning.
 
 from __future__ import annotations
 
+import importlib.metadata
+import json
 import os
 import re
 from collections.abc import Callable
 from contextlib import nullcontext
 from dataclasses import replace
+from functools import cache
 from pathlib import Path
 
 from .. import status
@@ -73,7 +76,6 @@ from ..review import (
     ReviewError,
     ReviewFinding,
 )
-from ..scaffold import autoform_revision
 from ..skeleton import SkeletonReport
 from ..tex_macros import TEX_MACROS, project_macros
 from . import _page_pool, dag_viewer, graph_pages, graph_views, mathjax, site_index, source_citations
@@ -727,6 +729,39 @@ def publication_source_revision(blueprint_dir: str | Path) -> str:
     """Return the deterministic source hash stored in ``publication.json``."""
 
     return _source_revision(_capture_blueprint(blueprint_root(blueprint_dir))[0])
+
+
+#: The repository ``publication.json`` names for autoform, as an install from Git records it: one on github.com only,
+#: since the site publishes it, with no credential.
+_GITHUB_SOURCE = re.compile(r"https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+?(?:\.git)?")
+
+
+@cache
+def autoform_revision() -> tuple[str, str, str]:
+    """The running autoform's version, then the commit and the repository it was installed from, each empty when
+    nothing records it: the ``direct_url.json`` that pip and uv write for an install from Git, as `uv tool install`
+    makes, while that install holds the code running. An install from a checkout records no commit."""
+
+    try:
+        distribution = importlib.metadata.distribution("autoform")
+    except importlib.metadata.PackageNotFoundError:
+        return "", "", ""
+    try:
+        recorded = json.loads(distribution.read_text("direct_url.json") or "null")
+    except (ValueError, RecursionError):
+        recorded = None
+    vcs = recorded.get("vcs_info") if isinstance(recorded, dict) else None
+    commit = vcs.get("commit_id") if isinstance(vcs, dict) and vcs.get("vcs") == "git" else None
+    # Code run from another tree, through PYTHONPATH, is not this install's.
+    if not (
+        isinstance(commit, str)
+        and re.fullmatch(r"[0-9a-f]{40}", commit.lower())
+        and Path(distribution.locate_file("autoform_cli/ui/render.py")).resolve() == Path(__file__).resolve()
+    ):
+        return distribution.version, "", ""
+    url = recorded.get("url")
+    source = _GITHUB_SOURCE.fullmatch(url) if isinstance(url, str) else None
+    return distribution.version, commit.lower(), f"{source[0].removesuffix('.git')}.git" if source else ""
 
 
 def _in_working_tree(path: Path, root: Path) -> bool:

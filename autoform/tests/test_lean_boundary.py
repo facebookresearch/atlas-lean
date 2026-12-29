@@ -1,12 +1,15 @@
 """Process and import boundaries that a review can miss.
 
 Within autoform_cli/, only lean_probe.py looks programs up on PATH or starts a
-process other than Git, so every Lean and Lake run gets its
-timeouts, output caps and descendant cleanup. lean_probe.py imports nothing
-from autoform_cli, so any module can import it without a cycle. It loads
-autoform_cli/_process.py by path, from beside itself, so that file imports only
-the standard library and psutil, and under `python -m autoform_cli` a
-consumer's own module of the same name is never the one that runs.
+process other than gh or Git, so every Lean and Lake run gets its timeouts,
+output caps and descendant cleanup. The contributor commands' modules named in
+_ONE_MODULE also start what a person runs by hand: github.py the
+public-reference check of what a command publishes, submissions.py an author's
+checks before handing in, and merges.py main's landing scripts. lean_probe.py
+imports nothing from autoform_cli, so any module can import it without a cycle.
+It loads autoform_cli/_process.py by path, from beside itself, so that file
+imports only the standard library and psutil, and under `python -m autoform_cli`
+a consumer's own module of the same name is never the one that runs.
 """
 
 from __future__ import annotations
@@ -20,6 +23,22 @@ from collections import Counter
 from pathlib import Path
 
 _RUNNER = "autoform_cli/lean_probe.py"
+# Programs any module may start, named by the literal first element of the argument list: git, and gh, the
+# contributor's own GitHub CLI, which the contributor commands write through (github.py).
+_ANY_MODULE = {"gh", "git"}
+# And the programs one module may start besides. github.py runs upstream main's public-reference check
+# (scripts/checks/check_public_references.py, docs/contributing/working.md) on what `autoform task claim` and
+# `autoform submission create` are about to publish, before they push. `autoform submission create` runs the other
+# checks an author runs before handing in (scripts/check.sh, a `lake build` of the changed modules, and ruff and pytest
+# through uv as ci.yml runs them): from the author's clone, in the foreground, so that their output reaches the terminal
+# in full and Ctrl-C stops them, as when the author runs them by hand. merges.py runs main's
+# scripts/landing/merge_areas.py and preflight.py with `python3 -I`, from a clean checkout of upstream main, as the
+# merge-task procedure has a maintainer run them.
+_ONE_MODULE = {
+    "autoform_cli/github.py": {"python3"},
+    "autoform_cli/merges.py": {"python3"},
+    "autoform_cli/submissions.py": {"scripts/check.sh", "lake", "uv"},
+}
 
 
 def _starts_a_process(name: str) -> bool:
@@ -119,11 +138,11 @@ def test_only_lean_probe_starts_programs_other_than_git(repo_root: Path) -> None
         found += [
             f"{where}:{line}: {name}({program or '...'})"
             for line, name, program in _process_starts(path, where)
-            if name == "shutil.which" or program != "git"
+            if name == "shutil.which" or program not in _ANY_MODULE | _ONE_MODULE.get(where, set())
         ]
     assert not found, (
-        f"only {_RUNNER} may search PATH or start a program other than git;"
-        ' elsewhere, name the program as a literal, as in ["git", ...]:\n' + "\n".join(found)
+        f"only {_RUNNER} may search PATH or start a program other than gh or git, besides those"
+        ' _ONE_MODULE names; elsewhere, name the program as a literal, as in ["git", ...]:\n' + "\n".join(found)
     )
 
 

@@ -39,7 +39,7 @@ def problem(text: str) -> str | None:
     return "leading comment is not a copyright header"
 
 
-# AutoformBot's Lean files, under autoform/, are data of the engine rather than ATLAS's library: its probe templates,
+# autoform's Lean files, under autoform/, are data of the engine rather than ATLAS's library: its probe templates,
 # which it fills and runs and whose leading imports it reads back, and its tests' fixture projects, whose bytes the
 # tests pin (source digests, golden reports). A header would hide the probes' imports from the engine and break the
 # pinned bytes, so they carry none; docs/contributing/code-style.md states the exception.

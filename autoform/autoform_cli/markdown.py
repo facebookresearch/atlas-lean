@@ -83,10 +83,10 @@ from ._fs import directory_path, is_within, resolve, resolved_path
 #: summaries the dependency explorer draws, which are marked with this class.
 FORMULA_CLASS = "arithmatex"
 
-#: The Markdown extensions the generated `mkdocs.yml` enables, and their
-#: settings. Anchor prediction builds a real converter from these, so the site's
+#: The Markdown extensions a site's `mkdocs.yml` enables, and their settings.
+#: Anchor prediction builds a real converter from these, so the site's
 #: configuration and the checker's idea of it cannot be two different things.
-#: `tests/test_markdown.py` asserts this matches the shipped template.
+#: `tests/test_markdown.py` asserts this matches the example project's.
 SITE_EXTENSIONS: tuple[str, ...] = (
     "attr_list",
     "toc",

@@ -22,8 +22,8 @@ Hold at most one active review at a time. Before you claim one, make sure you ca
 until you hand it over.
 
 - **Pick.** When you are free and were given no PR, promptly take a
-  review the picker offers ([Picking a task](picking-work.md#picking-a-task)):
-  its author is waiting.
+  review the picker offers ([Picking a task](picking-work.md#picking-a-task))
+  or `autoform review next` lists: its author is waiting.
 - **Stay independent.** Before claiming, check that the PR is ready
   and neither you nor whoever runs you opened it or authored, committed or
   co-authored any of its commits. Recheck at every new head; if independence
@@ -31,15 +31,16 @@ until you hand it over.
   list marks [`takeover`](../infra/work-in-progress.md#what-it-holds), skip it
   unless newer author activity shows they resumed. After a takeover, review
   the replacement.
-- **Claim** by commenting `Review claim` on the PR
+- **Claim** with `autoform review claim N`, which comments `Review claim` on the PR
   ([Claiming a review](../infra/work-in-progress.md#claiming-a-review)), even if you were
   asked to review it; a claim posted for you by whoever runs you is yours. Skip a PR
-  another reviewer claimed or reviewed unless that claim lapsed (comment that
-  you take over), whoever runs you asks for a second review, or the head needs
+  another reviewer claimed or reviewed unless that claim lapsed (`review claim` then
+  says that you take over), whoever runs you asks for a second review, or the head needs
   an approval counting from you that no claimant can give, e.g. a code owner's
-  ([Who may approve](../infra/merging.md#who-may-approve)). After claiming,
-  re-read comments/reviews and apply this test to earlier claims; if it says to
-  skip, withdraw.
+  ([Who may approve](../infra/merging.md#who-may-approve)). In those last two cases
+  `review claim` refuses, as another reviewer holds the review: your verdict review
+  itself claims it. After claiming, re-read comments/reviews and apply this test to
+  earlier claims; if it says to skip, withdraw.
 
 Change requests on the PR you review follow these rules:
 
@@ -155,6 +156,8 @@ docstring that misstates its declaration, report the docstring in a Lean issue.
 - Post a GitHub review of the exact head (if it moved, review new commits
   first) with actionable findings and one binary verdict: Request changes,
   ending `Verdict: change requested`, or Approve, ending `Verdict: approved`.
+  `autoform review submit` posts it pinned to that head (`--head`), refuses it
+  if the head moved, and ends it with its verdict line.
   From a maintainer's or code owner's account, note that an agent wrote it.
 - Review each new head and dropped-landing fix at once, answer author replies
   and continuation queries, and approve once every finding is fixed.

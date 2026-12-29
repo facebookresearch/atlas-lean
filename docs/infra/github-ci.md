@@ -35,7 +35,7 @@ run in the merge group.
 
 | Check | Workflow | What it checks | Cost |
 | --- | --- | --- | --- |
-| repository integrity | `ci.yml` | `scripts/check.sh preflight`: the repository's layout, the scripts' tests, Lean copyright headers, every Lean file's imports against the import policy; AutoformBot's lint and tests when `autoform/` changes | minutes, no Lean |
+| repository integrity | `ci.yml` | `scripts/check.sh preflight`: the repository's layout, the scripts' tests, Lean copyright headers, every Lean file's imports against the import policy; autoform's lint and tests when `autoform/` changes | minutes, no Lean |
 | build | `ci.yml` | compiles every library, so every proof; no `sorry` or `native_decide`; only the three standard axioms; all modules load together | hours from scratch, much less from the cache |
 | check the graph | `ci.yml` | `autoform check`: pages and links agree with the Lean; the card move ledger; [the data files](../graph/data.md#the-data-files), the change since the base and [each merge since it](../graph/maintaining.md#merges) | minutes, no Lean build |
 | guard | `bump-guard.yml` | the toolchain pins ([Version bumps](version-bumps.md)) and the CLA | minutes; runs again on every label change of an open PR |

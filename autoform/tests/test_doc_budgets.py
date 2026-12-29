@@ -7,19 +7,18 @@ from __future__ import annotations
 
 from pathlib import Path
 
-# Cut prose before raising a budget, and say why in the change that raises it.
+# Each budget is its page's length: cut prose before raising one, and say why in the change that raises it.
 BUDGETS = {
-    "autoform_cli/README.md": 412,  # K5: command contracts moved to their reference pages.
-    "autoform_cli/reference/blueprint-format.md": 251,  # K5: the README's format sections.
-    "autoform_cli/reference/links.md": 26,  # New in #660; other docs' budgets fell by more.
-    "autoform_cli/reference/open-statements.md": 168,
+    "autoform_cli/README.md": 186,
+    "autoform_cli/reference/blueprint-format.md": 216,
+    "autoform_cli/reference/links.md": 26,
+    "autoform_cli/reference/open-statements.md": 39,
     "autoform_cli/reference/pinned-names.md": 41,
-    "autoform_cli/reference/runtime-and-publication.md": 122,
-    "autoform_cli/reference/search.md": 173,
-    "autoform_cli/reference/site.md": 114,
-    # 252 (was 246): G7c documents the G7 gate checks.
-    "autoform_cli/reference/validation-and-audit.md": 252,  # #193's credit rule; #485's list of captioned commands.
-    "autoform_cli/reference/work.md": 134,  # work nodes: the pages still to break down, which work list leaves out.
+    "autoform_cli/reference/runtime-and-publication.md": 56,
+    "autoform_cli/reference/search.md": 98,
+    "autoform_cli/reference/site.md": 74,
+    "autoform_cli/reference/validation-and-audit.md": 166,
+    "autoform_cli/reference/work.md": 36,
 }
 
 

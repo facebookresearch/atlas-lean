@@ -36,7 +36,7 @@ page, `planned`. With --base-ledger (a folder holding the base commit's card-mov
 scripts/ does), --base-links (a copy of the base commit's graph/links/, named links) and --renames (`git diff
 --name-status -M BASE HEAD -- graph/roadmap`), the ledger is held to the base's (base_problems, guard) and every change
 since the base commit is checked against the rows of the fragments the base does not have. Run with a Python that has
-Autoform and the site's Markdown extensions installed (AutoformBot's locked environment has them).
+Autoform and the site's Markdown extensions installed (autoform's locked environment has them).
 
 rollup removes its output first and writes it, whole, only once the check passed, so an error leaves no card data.
 

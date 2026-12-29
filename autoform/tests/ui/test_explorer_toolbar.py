@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from autoform_cli.scaffold import scaffold_project
+from tests.project_fixture import new_project
 from tests.explorer_fixture import ARTICLE, ORIGIN, build_site, run_book
 from tests.facts_fixture import write_annotated
 
@@ -23,7 +23,7 @@ INDEX = "dependencies/index.json"
 @pytest.fixture(scope="module")
 def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
     project = tmp_path_factory.mktemp("book")
-    scaffold_project(project, title="Library")
+    new_project(project, title="Library")
     roadmap = project / "blueprint/roadmap"
     (roadmap / "README.md").write_text("# Library\n\nGoal.\n\n## Chapters\n\n- [Here](here/README.md)\n- [There](there/README.md)\n",
                                        encoding="utf-8")

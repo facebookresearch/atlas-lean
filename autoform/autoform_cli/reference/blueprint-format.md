@@ -125,7 +125,7 @@ it. The names below are those Autoform's messages use, not lines to paste into t
   exposition have none. One that introduces data has no separate proof to give,
   whatever its modifiers (such as `noncomputable`); an `axiom` still has one.
 - `article_id`: the durable identity, `af_` and 24 lowercase hex digits, which
-  `autoform work` requires on unfinished formalizable leaves.
+  `autoform task list` requires on unfinished formalizable leaves.
 - `lean`: the declaration name or names that discharge the article, starting with
   the one that takes the [credit](validation-and-audit.md#warnings).
 - `statement: formalized`: the Lean statement exists and compiles. Requires

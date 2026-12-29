@@ -1,5 +1,5 @@
 site_name: Cabannes thesis formalization
-# A project's own repository, never AutoformBot's. Setup fills this in.
+# A project's own repository, never autoform's.
 repo_url: https://github.com/VivienCabannes/cabannes-thesis
 
 # `autoform render` writes this directory from blueprint/. The vault stays the

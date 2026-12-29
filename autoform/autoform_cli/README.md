@@ -27,6 +27,10 @@ Run the examples from the root of a project that keeps its blueprint in `bluepri
 [Contracts](#contracts) links the pages that give the rules and output formats. Every
 invocation on those pages and this one is parse-checked.
 
+Autoform also takes a contributor's steps on ATLAS-Lean, such as claiming a task, handing it
+in or reviewing a pull request. [The workflow](../../docs/contributing/workflow.md#commands)
+lists those commands and says how to install Autoform. `autoform --help` lists every command.
+
 `autoform --version` prints the installed version, followed by the commit of
 the checkout it runs from, as in `autoform 0.7.0 (745a88599469)`.
 
@@ -45,7 +49,8 @@ uv run --with mkdocs --with mkdocs-material --with mkdocs-literate-nav \
 To preview work in progress, start at `render` and leave out `--require-declarations`. It
 then only warns about a Lean name that does not exist yet, where `check --lean-root .` fails.
 
-[The published site](reference/site.md) says what `render` publishes.
+[The published site](reference/site.md) says what `render` publishes, and
+[the website's README](../../web/README.md#graph-data) how ATLAS's website reads it.
 
 ### check
 
@@ -85,25 +90,26 @@ Lean declarations the articles name
 offline. Pass `--json` for stable machine-readable output. A nonzero exit status means at
 least one finding; [warnings](reference/validation-and-audit.md#warnings) never change it.
 
-### work
+### task
 
-See what is ready to state or prove, and what one article still needs:
+See what is ready to state or prove, and what one article still needs (`autoform work`, the
+former name, still works):
 
 ```bash
-autoform work list .
-autoform work list . --json
-autoform work nodes . --json
-autoform work context chapter/result . --json
+autoform task list .
+autoform task list . --json
+autoform task nodes . --json
+autoform task context chapter/result . --json
 ```
 
-`work list` returns only what can be done now: the
+`task list` returns only what can be done now: the
 [formalizable leaves](reference/blueprint-format.md#assertions-and-derived-status) whose next
 statement or proof phase is unblocked, by the rule behind the derived `can_state` and
 `can_prove` states and the site's Next up card (see
 [Open statements](reference/open-statements.md#open-statements)). To see what blocks an
-article, use `work context`, which takes its path-derived node ID or its `article_id`
-([Work list and context](reference/work.md#work-list-and-context)). `work nodes` lists the
-pages still to break down ([Work nodes](reference/work.md#work-nodes)).
+article, use `task context`, which takes its path-derived node ID or its `article_id`
+([Task list and context](reference/work.md#task-list-and-context)). `task nodes` lists the
+pages still to break down ([Task nodes](reference/work.md#task-nodes)).
 
 ### search
 
@@ -172,8 +178,8 @@ Each page gives the rules and output formats for one area:
   that carry articles' facts.
 - [Open statements](reference/open-statements.md): letting a theorem's statement land before
   its proof, and results that rest on such a statement.
-- [Work](reference/work.md): the results ready to state or prove, one article's context, and
-  the pages still to break down.
+- [Task lists](reference/work.md): the results ready to state or prove, one article's
+  context, and the pages still to break down.
 - [The published site](reference/site.md): what render writes and publishes, MathJax, and
   subdirectory projects.
 - [Runtime and publication](reference/runtime-and-publication.md): the graph as Python code

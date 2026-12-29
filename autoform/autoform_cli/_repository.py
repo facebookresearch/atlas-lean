@@ -10,8 +10,8 @@ when the root lies in ``GITHUB_WORKSPACE``, and ask Git when the root is
 outside it or the variable is empty; ``repository_top_level`` places the root
 in its working tree. Every Git command here runs without the caller's ``GIT_*``
 variables, except ``GIT_CEILING_DIRECTORIES``, so the given directory alone
-selects the repository; ``autoform --version`` and the scaffold's pin
-run Git through ``git`` and ``run_git`` too.
+selects the repository; ``autoform --version`` runs Git through ``git`` and
+``run_git`` too.
 """
 
 from __future__ import annotations
