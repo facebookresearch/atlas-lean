@@ -787,8 +787,7 @@ resolution: K. Muliarchyk, Involution centralizers and a linear obstruction: Kou
 and 18.60, preprint, 2026, Theorem 1: for an F_2-space V of dimension at least 4, no K ≤ GL(V)
 transitive on V ∖ {0} has a point stabilizer preserving a complement W_v to F_2 v and transitive on
 W_v ∖ {0}; Corollary 2: the nonexistence conjecture of Problem 18.60 holds; the Kourovka Notebook
-(21st issue) marks 18.60 solved,
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_18_59-18_60_solution.pdf.
+(21st issue) marks 18.60 solved.
 -/
 theorem noTransitiveFieldLikeAutomorphismGroup_holds : noTransitiveFieldLikeAutomorphismGroup := by
   intro V _ _ _ h2 hG

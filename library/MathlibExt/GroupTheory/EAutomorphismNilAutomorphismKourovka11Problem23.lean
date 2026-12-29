@@ -82,8 +82,7 @@ Source: E. I. Khukhro and V. D. Mazurov
 nil-automorphism, preprint (2026), main theorem: the cyclic shift
 `(g₀, g₁, g₂, g₃) ↦ (g₁, g₂, g₃, g₀)` on `Γ⁴`, `Γ` the first Grigorchuk group, is an
 `e`-automorphism of order four and not a nil-automorphism; the Kourovka Notebook (21st issue) marks
-11.23 solved,
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_11_23_solution.pdf.
+11.23 solved.
 -/
 public theorem eAutomorphismIsNil_refuted : ¬ eAutomorphismIsNil := by
   intro h

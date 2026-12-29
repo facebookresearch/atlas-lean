@@ -36,7 +36,7 @@ Resolved true: Answered affirmatively: S. Sureaux, Automorphism ratios of finite
 a finite group G with |Aut(G)|/|G| = r. The Kourovka Notebook (arXiv:1401.0300v49) marks Problem
 21.97 solved with this reference. Source: S. Sureaux, Automorphism ratios of finite groups
 (preprint, 2026, Kourovka Notebook site),
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/08/21.97-solution.pdf; E. I.
+E. I.
 Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st
 issue, arXiv:1401.0300v49 (20 October 2026), Problem 21.97, https://arxiv.org/abs/1401.0300v49.
 Moved from `OpenConjectures/GroupTheory/AutomorphismQuotientRealization`.

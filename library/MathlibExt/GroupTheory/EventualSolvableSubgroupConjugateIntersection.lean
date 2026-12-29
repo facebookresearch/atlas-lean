@@ -958,7 +958,7 @@ there is N such that for every n ≥ N and G = S_n or A_n, every pair of soluble
 G admits x ∈ G with H ∩ x⁻¹Kx = 1. The Kourovka Notebook (arXiv:1401.0300v49) marks part a) of
 Problem 21.3 solved with this reference; part b), the threshold n ≥ 21, remains open. Source: A.
 Rizzoli, The soluble-intersection limit in S_n (preprint, 2026, Kourovka Notebook site),
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_21_3a.pdf; E. I.
+E. I.
 Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st
 issue, arXiv:1401.0300v49 (20 October 2026), Problem 21.3, https://arxiv.org/abs/1401.0300v49.
 Moved from `OpenConjectures/GroupTheory/EventualSolvableSubgroupConjugateIntersection`.

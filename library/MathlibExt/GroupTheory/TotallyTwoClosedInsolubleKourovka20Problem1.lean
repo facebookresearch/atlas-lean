@@ -87,8 +87,7 @@ Appl. 17 (2018), no. 4, 1850065, Kinyon-Urban, Section 3.34 (Problem 20.1): J1 �
 2-closed, insoluble, with Fitting subgroup C13 (Lemma 3.11: direct products of totally 2-closed
 groups of coprime orders are totally 2-closed), an AI solution confirmed by G. Tracey; the Kourovka
 Notebook (21st issue) also derives J1 × C_p (p ∈ {13, 17} or p > 19) from Theorem 1.1 of
-Arezoomand-Iranmanesh-Praeger-Tracey and Theorem 2 and Proposition 2 of Abdollahi-Arezoomand,
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf.
+Arezoomand-Iranmanesh-Praeger-Tracey and Theorem 2 and Proposition 2 of Abdollahi-Arezoomand.
 -/
 public theorem insolubleTotallyTwoClosedWithNontrivialFitting_holds :
     insolubleTotallyTwoClosedWithNontrivialFitting := by
