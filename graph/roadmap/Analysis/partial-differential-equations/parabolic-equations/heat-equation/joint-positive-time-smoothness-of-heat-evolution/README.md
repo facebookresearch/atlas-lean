@@ -8,4 +8,5 @@
 
 ## Spatial analyticity at positive time
 
-- [Spatial analyticity of heat solutions on the line](spatial-analyticity-of-heat-solutions-on-the-line.md)
+- [Interior Cauchy estimates for heat solutions](interior-cauchy-estimates-for-heat-solutions.md)
+- [Spatial analyticity of heat solutions on the line](real-analyticity-of-positive-time-heat-slices.md)
