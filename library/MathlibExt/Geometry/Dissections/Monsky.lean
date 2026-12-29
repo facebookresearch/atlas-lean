@@ -279,6 +279,12 @@ private noncomputable def monskyFaceForm
   | .inl (t, i) => (monskyTriangleBasis T htriangle hcard hvolume t).coord i
   | .inr i => monskySquareSideForm i
 
+private lemma monsky_square_corner_ne_next (i : Fin 4) :
+    monskySquareCorner i ≠ monskySquareCorner (i + 1) := by
+  intro h
+  have heq := congrArg (monskySquareSideForm (i - 1)) h
+  fin_cases i <;> norm_num [monskySquareSideForm, monskySquareCorner, monskyCoordinate] at heq
+
 private lemma monsky_face_endpoints_ne
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
     (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
@@ -288,19 +294,7 @@ private lemma monsky_face_endpoints_ne
   rcases f with ⟨t, i⟩ | i
   · apply (monsky_vertices_independent T htriangle hcard hvolume t).injective.ne
     fin_omega
-  · fin_cases i
-    · intro h
-      have := congrArg (fun x : EuclideanSpace ℝ (Fin 2) ↦ x.ofLp 0) h
-      norm_num [monskyFaceLeft, monskyFaceRight, monskySquareCorner] at this
-    · intro h
-      have := congrArg (fun x : EuclideanSpace ℝ (Fin 2) ↦ x.ofLp 1) h
-      norm_num [monskyFaceLeft, monskyFaceRight, monskySquareCorner] at this
-    · intro h
-      have := congrArg (fun x : EuclideanSpace ℝ (Fin 2) ↦ x.ofLp 0) h
-      norm_num [monskyFaceLeft, monskyFaceRight, monskySquareCorner] at this
-    · intro h
-      have := congrArg (fun x : EuclideanSpace ℝ (Fin 2) ↦ x.ofLp 1) h
-      norm_num [monskyFaceLeft, monskyFaceRight, monskySquareCorner] at this
+  · exact monsky_square_corner_ne_next i
 
 private lemma monsky_faceForm_left_right
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
@@ -328,15 +322,9 @@ private lemma monsky_mem_tile_iff_faceForms
     (hvolume : ∀ t ∈ T, (volume t).toReal = 1 / (T.card : ℝ))
     (t : ↑T) (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ t.1 ↔ ∀ i : Fin 3, 0 ≤ monskyFaceForm T htriangle hcard hvolume (.inl (t, i)) x := by
-  let b := monskyTriangleBasis T htriangle hcard hvolume t
-  have hrange : Set.range (monskyVertices T htriangle t) = Set.range b := by
-    ext y
-    simp only [Set.mem_range]
-    constructor <;> rintro ⟨i, rfl⟩
-    · exact ⟨i, (monsky_triangleBasis_apply T htriangle hcard hvolume t i).symm⟩
-    · exact ⟨i, monsky_triangleBasis_apply T htriangle hcard hvolume t i⟩
-  rw [monsky_vertices_spec T htriangle t, hrange, b.convexHull_eq_nonneg_coord]
-  rfl
+  rw [monsky_vertices_spec T htriangle t]
+  exact Set.ext_iff.mp
+    (monskyTriangleBasis T htriangle hcard hvolume t).convexHull_eq_nonneg_coord x
 
 private lemma monsky_mem_interior_tile_iff_faceForms
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
@@ -346,15 +334,8 @@ private lemma monsky_mem_interior_tile_iff_faceForms
     (t : ↑T) (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ interior t.1 ↔
       ∀ i : Fin 3, 0 < monskyFaceForm T htriangle hcard hvolume (.inl (t, i)) x := by
-  let b := monskyTriangleBasis T htriangle hcard hvolume t
-  have hrange : Set.range (monskyVertices T htriangle t) = Set.range b := by
-    ext y
-    simp only [Set.mem_range]
-    constructor <;> rintro ⟨i, rfl⟩
-    · exact ⟨i, (monsky_triangleBasis_apply T htriangle hcard hvolume t i).symm⟩
-    · exact ⟨i, monsky_triangleBasis_apply T htriangle hcard hvolume t i⟩
-  rw [monsky_vertices_spec T htriangle t, hrange, b.interior_convexHull]
-  rfl
+  rw [monsky_vertices_spec T htriangle t]
+  exact Set.ext_iff.mp (monskyTriangleBasis T htriangle hcard hvolume t).interior_convexHull x
 
 private lemma monsky_mem_unitSquare_iff_faceForms
     (x : EuclideanSpace ℝ (Fin 2)) :
@@ -435,6 +416,17 @@ private lemma monsky_mem_affineSpan_face_iff_coord_zero
   rw [b.affineCombination_coord_eq_self] at h
   exact h
 
+-- On the line of side i, the preceding side's form is the parameter along side i.
+private lemma monsky_square_lineMap_of_zero (i : Fin 4) (x : EuclideanSpace ℝ (Fin 2))
+    (hx : monskySquareSideForm i x = 0) :
+    AffineMap.lineMap (monskySquareCorner i) (monskySquareCorner (i + 1))
+      (monskySquareSideForm (i - 1) x) = x := by
+  ext j
+  fin_cases i <;> fin_cases j <;> norm_num [monskySquareSideForm, monskySquareCorner,
+    monskyCoordinate, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, PiLp.smul_apply,
+    smul_eq_mul] at hx ⊢
+  all_goals linarith
+
 private lemma monsky_mem_faceLine_iff_faceForm_eq_zero
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
     (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
@@ -456,35 +448,7 @@ private lemma monsky_mem_faceLine_iff_faceForm_eq_zero
                 monskyTriangleBasis T htriangle hcard hvolume t (i + 2)} :
                   Set (EuclideanSpace ℝ (Fin 2))))
     · rw [monskyFaceLine, mem_affineSpan_pair_iff_exists_lineMap_eq]
-      fin_cases i
-      · refine ⟨x.ofLp 0, ?_⟩
-        ext j
-        fin_cases j <;> norm_num [monskyFaceForm, monskyFaceLeft, monskyFaceRight,
-          monskySquareSideForm, monskySquareCorner, monskyCoordinate,
-          AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, PiLp.smul_apply,
-          smul_eq_mul] at hx ⊢
-        all_goals linarith
-      · refine ⟨x.ofLp 1, ?_⟩
-        ext j
-        fin_cases j <;> norm_num [monskyFaceForm, monskyFaceLeft, monskyFaceRight,
-          monskySquareSideForm, monskySquareCorner, monskyCoordinate,
-          AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, PiLp.smul_apply,
-          smul_eq_mul] at hx ⊢
-        all_goals linarith
-      · refine ⟨1 - x.ofLp 0, ?_⟩
-        ext j
-        fin_cases j <;> norm_num [monskyFaceForm, monskyFaceLeft, monskyFaceRight,
-          monskySquareSideForm, monskySquareCorner, monskyCoordinate,
-          AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add,
-          PiLp.smul_apply, smul_eq_mul] at hx ⊢
-        all_goals linarith
-      · refine ⟨1 - x.ofLp 1, ?_⟩
-        ext j
-        fin_cases j <;> norm_num [monskyFaceForm, monskyFaceLeft, monskyFaceRight,
-          monskySquareSideForm, monskySquareCorner, monskyCoordinate,
-          AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, PiLp.smul_apply,
-          smul_eq_mul] at hx ⊢
-        all_goals linarith
+      exact ⟨monskySquareSideForm (i - 1) x, monsky_square_lineMap_of_zero i x hx⟩
 
 private noncomputable def monskyIntersectionPoint
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
@@ -1381,6 +1345,33 @@ private lemma monsky_faceForm_continuous
     all_goals norm_num [monskyFaceForm, monskySquareSideForm, monskyCoordinate]
     all_goals fun_prop
 
+private lemma monsky_faceLine_eq_of_zero
+    (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
+    (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
+      t = convexHull ℝ {a, b, c}) (hcard : T.card ≠ 0)
+    (hvolume : ∀ t ∈ T, (volume t).toReal = 1 / (T.card : ℝ))
+    (f : MonskyFace T) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
+    (hef : e ∈ monskyFaceAtomList T htriangle f) (g : MonskyFace T)
+    (hg : monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) = 0) :
+    monskyFaceLine T htriangle f = monskyFaceLine T htriangle g := by
+  by_contra hne
+  exact monsky_atomMidpoint_not_mem_distinct_faceLine T htriangle hcard hvolume f g e hef hne
+    ((monsky_mem_faceLine_iff_faceForm_eq_zero T htriangle hcard hvolume g _).2 hg)
+
+-- The probes preserve the signs of forms nonzero at m and straddle each line through m.
+private def MonskyProbes {ι : Type*} (F : ι → EuclideanSpace ℝ (Fin 2) →ᵃ[ℝ] ℝ)
+    (m p n : EuclideanSpace ℝ (Fin 2)) : Prop :=
+  (∀ i, F i m ≠ 0 → 0 < F i m * F i p ∧ 0 < F i m * F i n) ∧
+    (∀ i, F i m = 0 → F i p * F i n < 0)
+
+private lemma MonskyProbes.ne_zero {ι : Type*} {F : ι → EuclideanSpace ℝ (Fin 2) →ᵃ[ℝ] ℝ}
+    {m p n : EuclideanSpace ℝ (Fin 2)} (h : MonskyProbes F m p n) (i : ι) :
+    F i p ≠ 0 ∧ F i n ≠ 0 := by
+  by_cases hm : F i m = 0
+  · exact mul_ne_zero_iff.mp (h.2 i hm).ne
+  · obtain ⟨hp, hn⟩ := h.1 i hm
+    exact ⟨(mul_ne_zero_iff.mp hp.ne').2, (mul_ne_zero_iff.mp hn.ne').2⟩
+
 private lemma monsky_exists_atom_probes
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
     (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
@@ -1389,16 +1380,7 @@ private lemma monsky_exists_atom_probes
     (f : MonskyFace T) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
     (hef : e ∈ monskyFaceAtomList T htriangle f) :
     ∃ p n : EuclideanSpace ℝ (Fin 2),
-      (∀ g : MonskyFace T,
-        monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) ≠ 0 →
-          0 < monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) *
-              monskyFaceForm T htriangle hcard hvolume g p ∧
-            0 < monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) *
-              monskyFaceForm T htriangle hcard hvolume g n) ∧
-      (∀ g : MonskyFace T,
-        monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) = 0 →
-          monskyFaceForm T htriangle hcard hvolume g p *
-            monskyFaceForm T htriangle hcard hvolume g n < 0) := by
+      MonskyProbes (monskyFaceForm T htriangle hcard hvolume) (monskyAtomMidpoint e) p n := by
   let m := monskyAtomMidpoint e
   let z := monskyFaceOffPoint T htriangle f
   let probe : ℝ → EuclideanSpace ℝ (Fin 2) := AffineMap.lineMap m z
@@ -1440,13 +1422,7 @@ private lemma monsky_exists_atom_probes
   refine ⟨probe δ, probe (-δ), ?_, ?_⟩
   · simpa only [m] using hpreserveδ
   · intro g hgm
-    have hmg : monskyAtomMidpoint e ∈ monskyFaceLine T htriangle g :=
-      (monsky_mem_faceLine_iff_faceForm_eq_zero
-        T htriangle hcard hvolume g (monskyAtomMidpoint e)).2 hgm
-    have hline : monskyFaceLine T htriangle f = monskyFaceLine T htriangle g := by
-      by_contra hne
-      exact monsky_atomMidpoint_not_mem_distinct_faceLine
-        T htriangle hcard hvolume f g e hef hne hmg
+    have hline := monsky_faceLine_eq_of_zero T htriangle hcard hvolume f e hef g hgm
     have hznotf : z ∉ monskyFaceLine T htriangle f := by
       intro hzf
       have hz0 := (monsky_mem_faceLine_iff_faceForm_eq_zero
@@ -1735,68 +1711,12 @@ private lemma monsky_mem_open_square_face_iff
         vsub_eq_sub, vadd_eq_add, PiLp.smul_apply, smul_eq_mul]
       all_goals first | exact hr.1 | exact hr.2
   · rintro ⟨hi, hpos⟩
-    fin_cases i
-    · refine ⟨x.ofLp 0, ?_, ?_⟩
-      · have hxpos := hpos 3 (by decide)
-        have hxlt := hpos 1 (by decide)
-        change 0 < x.ofLp 0 at hxpos
-        change 0 < 1 - x.ofLp 0 at hxlt
-        exact ⟨hxpos, by linarith⟩
-      · ext j
-        fin_cases j <;> norm_num [monskyFaceLeft, monskyFaceRight,
-          monskySquareCorner, AffineMap.lineMap_apply, vsub_eq_sub,
-          vadd_eq_add, PiLp.smul_apply, smul_eq_mul, monskySquareSideForm,
-          monskyCoordinate] at hi ⊢
-        all_goals linarith
-    · refine ⟨x.ofLp 1, ?_, ?_⟩
-      · have hypos := hpos 0 (by decide)
-        have hylt := hpos 2 (by decide)
-        change 0 < x.ofLp 1 at hypos
-        change 0 < 1 - x.ofLp 1 at hylt
-        exact ⟨hypos, by linarith⟩
-      · ext j
-        fin_cases j <;> norm_num [monskyFaceLeft, monskyFaceRight,
-          monskySquareCorner, AffineMap.lineMap_apply, vsub_eq_sub,
-          vadd_eq_add, PiLp.smul_apply, smul_eq_mul, monskySquareSideForm,
-          monskyCoordinate] at hi ⊢
-        all_goals linarith
-    · refine ⟨1 - x.ofLp 0, ?_, ?_⟩
-      · have hxpos := hpos 3 (by decide)
-        have hxlt := hpos 1 (by decide)
-        change 0 < x.ofLp 0 at hxpos
-        change 0 < 1 - x.ofLp 0 at hxlt
-        exact ⟨by linarith, by linarith⟩
-      · ext j
-        fin_cases j <;> norm_num [monskyFaceLeft, monskyFaceRight,
-          monskySquareCorner, AffineMap.lineMap_apply, vsub_eq_sub,
-          vadd_eq_add, PiLp.smul_apply, smul_eq_mul, monskySquareSideForm,
-          monskyCoordinate] at hi ⊢
-        all_goals linarith
-    · refine ⟨1 - x.ofLp 1, ?_, ?_⟩
-      · have hypos := hpos 0 (by decide)
-        have hylt := hpos 2 (by decide)
-        change 0 < x.ofLp 1 at hypos
-        change 0 < 1 - x.ofLp 1 at hylt
-        exact ⟨by linarith, by linarith⟩
-      · ext j
-        fin_cases j <;> norm_num [monskyFaceLeft, monskyFaceRight,
-          monskySquareCorner, AffineMap.lineMap_apply, vsub_eq_sub,
-          vadd_eq_add, PiLp.smul_apply, smul_eq_mul, monskySquareSideForm,
-          monskyCoordinate] at hi ⊢
-        all_goals linarith
-
-private lemma monsky_faceLine_eq_of_atomMidpoint_mem
-    (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
-    (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
-      t = convexHull ℝ {a, b, c}) (hcard : T.card ≠ 0)
-    (hvolume : ∀ t ∈ T, (volume t).toReal = 1 / (T.card : ℝ))
-    (f : MonskyFace T) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
-    (hef : e ∈ monskyFaceAtomList T htriangle f) (g : MonskyFace T)
-    (hmg : monskyAtomMidpoint e ∈ monskyFaceLine T htriangle g) :
-    monskyFaceLine T htriangle f = monskyFaceLine T htriangle g := by
-  by_contra hne
-  exact monsky_atomMidpoint_not_mem_distinct_faceLine
-    T htriangle hcard hvolume f g e hef hne hmg
+    refine ⟨monskySquareSideForm (i - 1) x, ⟨hpos _ (by fin_omega), ?_⟩,
+      monsky_square_lineMap_of_zero i x hi⟩
+    have hnext := hpos (i + 1) (by fin_omega)
+    have hsum : monskySquareSideForm (i - 1) x + monskySquareSideForm (i + 1) x = 1 := by
+      fin_cases i <;> simp [monskySquareSideForm, monskyCoordinate]
+    linarith
 
 private lemma monsky_triangle_atom_occ_iff
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
@@ -1835,50 +1755,9 @@ private lemma monsky_square_atom_occ_iff
   simpa only [monskyFaceForm] using
     (monsky_mem_open_square_face_iff T htriangle i (monskyAtomMidpoint e))
 
-private lemma monsky_triangle_atom_unique_zero
-    (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
-    (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
-      t = convexHull ℝ {a, b, c}) (hcard : T.card ≠ 0)
-    (hvolume : ∀ t ∈ T, (volume t).toReal = 1 / (T.card : ℝ))
-    (f : MonskyFace T) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
-    (hef : e ∈ monskyFaceAtomList T htriangle f) (t : ↑T) (i j : Fin 3)
-    (hi : monskyFaceForm T htriangle hcard hvolume (.inl (t, i))
-      (monskyAtomMidpoint e) = 0)
-    (hj : monskyFaceForm T htriangle hcard hvolume (.inl (t, j))
-      (monskyAtomMidpoint e) = 0) : i = j := by
-  have hmi := (monsky_mem_faceLine_iff_faceForm_eq_zero T htriangle hcard hvolume
-    (.inl (t, i)) (monskyAtomMidpoint e)).2 hi
-  have hmj := (monsky_mem_faceLine_iff_faceForm_eq_zero T htriangle hcard hvolume
-    (.inl (t, j)) (monskyAtomMidpoint e)).2 hj
-  have hfi := monsky_faceLine_eq_of_atomMidpoint_mem
-    T htriangle hcard hvolume f e hef (.inl (t, i)) hmi
-  have hfj := monsky_faceLine_eq_of_atomMidpoint_mem
-    T htriangle hcard hvolume f e hef (.inl (t, j)) hmj
-  exact monsky_triangle_faceLine_injective T htriangle hcard hvolume t
-    (hfi.symm.trans hfj)
-
-private lemma monsky_square_atom_unique_zero
-    (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
-    (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
-      t = convexHull ℝ {a, b, c}) (hcard : T.card ≠ 0)
-    (hvolume : ∀ t ∈ T, (volume t).toReal = 1 / (T.card : ℝ))
-    (f : MonskyFace T) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
-    (hef : e ∈ monskyFaceAtomList T htriangle f) (i j : Fin 4)
-    (hi : monskyFaceForm T htriangle hcard hvolume (.inr i)
-      (monskyAtomMidpoint e) = 0)
-    (hj : monskyFaceForm T htriangle hcard hvolume (.inr j)
-      (monskyAtomMidpoint e) = 0) : i = j := by
-  have hmi := (monsky_mem_faceLine_iff_faceForm_eq_zero T htriangle hcard hvolume
-    (.inr i) (monskyAtomMidpoint e)).2 hi
-  have hmj := (monsky_mem_faceLine_iff_faceForm_eq_zero T htriangle hcard hvolume
-    (.inr j) (monskyAtomMidpoint e)).2 hj
-  have hfi := monsky_faceLine_eq_of_atomMidpoint_mem
-    T htriangle hcard hvolume f e hef (.inr i) hmi
-  have hfj := monsky_faceLine_eq_of_atomMidpoint_mem
-    T htriangle hcard hvolume f e hef (.inr j) hmj
-  exact monsky_square_faceLine_injective T htriangle hcard hvolume (hfi.symm.trans hfj)
-
-private lemma monsky_triangle_atom_parity
+-- A tile and the square both have distinct supporting lines and membership given by
+-- nonnegative face forms. Count incidences by testing the same two probes in either region.
+private lemma monsky_atom_parity
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
     (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
       t = convexHull ℝ {a, b, c}) (hcard : T.card ≠ 0)
@@ -1886,82 +1765,22 @@ private lemma monsky_triangle_atom_parity
     (f : MonskyFace T) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
     (hef : e ∈ monskyFaceAtomList T htriangle f)
     (p n : EuclideanSpace ℝ (Fin 2))
-    (hstable : ∀ g : MonskyFace T,
-      monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) ≠ 0 →
-        0 < monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) *
-            monskyFaceForm T htriangle hcard hvolume g p ∧
-          0 < monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) *
-            monskyFaceForm T htriangle hcard hvolume g n)
-    (hflip : ∀ g : MonskyFace T,
-      monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) = 0 →
-        monskyFaceForm T htriangle hcard hvolume g p *
-          monskyFaceForm T htriangle hcard hvolume g n < 0)
-    (t : ↑T) :
-    ∑ i : Fin 3, monskyIndicator
-        (e ∈ monskyFaceAtomList T htriangle (.inl (t, i))) =
-      monskyIndicator (p ∈ t.1) + monskyIndicator (n ∈ t.1) := by
-  have h := monsky_form_parity
-    (m := fun i : Fin 3 ↦ monskyFaceForm T htriangle hcard hvolume
-      (.inl (t, i)) (monskyAtomMidpoint e))
-    (p := fun i : Fin 3 ↦ monskyFaceForm T htriangle hcard hvolume (.inl (t, i)) p)
-    (n := fun i : Fin 3 ↦ monskyFaceForm T htriangle hcard hvolume (.inl (t, i)) n)
-    (occ := fun i : Fin 3 ↦ e ∈ monskyFaceAtomList T htriangle (.inl (t, i)))
-    (monsky_triangle_atom_unique_zero T htriangle hcard hvolume f e hef t)
-    (fun i ↦ hstable (.inl (t, i))) (fun i ↦ hflip (.inl (t, i)))
-    (monsky_triangle_atom_occ_iff T htriangle hcard hvolume f e hef t)
-  calc
-    _ = monskyIndicator (∀ i : Fin 3,
-          0 ≤ monskyFaceForm T htriangle hcard hvolume (.inl (t, i)) p) +
-        monskyIndicator (∀ i : Fin 3,
-          0 ≤ monskyFaceForm T htriangle hcard hvolume (.inl (t, i)) n) := h
-    _ = _ := congrArg₂ (· + ·)
-      (congrArg monskyIndicator
-        (propext (monsky_mem_tile_iff_faceForms T htriangle hcard hvolume t p))).symm
-      (congrArg monskyIndicator
-        (propext (monsky_mem_tile_iff_faceForms T htriangle hcard hvolume t n))).symm
-
-private lemma monsky_square_atom_parity
-    (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
-    (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
-      t = convexHull ℝ {a, b, c}) (hcard : T.card ≠ 0)
-    (hvolume : ∀ t ∈ T, (volume t).toReal = 1 / (T.card : ℝ))
-    (f : MonskyFace T) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
-    (hef : e ∈ monskyFaceAtomList T htriangle f)
-    (p n : EuclideanSpace ℝ (Fin 2))
-    (hstable : ∀ g : MonskyFace T,
-      monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) ≠ 0 →
-        0 < monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) *
-            monskyFaceForm T htriangle hcard hvolume g p ∧
-          0 < monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) *
-            monskyFaceForm T htriangle hcard hvolume g n)
-    (hflip : ∀ g : MonskyFace T,
-      monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) = 0 →
-        monskyFaceForm T htriangle hcard hvolume g p *
-          monskyFaceForm T htriangle hcard hvolume g n < 0) :
-    ∑ i : Fin 4, monskyIndicator
-        (e ∈ monskyFaceAtomList T htriangle (.inr i)) =
-      monskyIndicator
-          (p ∈ {x : EuclideanSpace ℝ (Fin 2) | ∀ i, 0 ≤ x.ofLp i ∧ x.ofLp i ≤ 1}) +
-        monskyIndicator
-          (n ∈ {x : EuclideanSpace ℝ (Fin 2) | ∀ i, 0 ≤ x.ofLp i ∧ x.ofLp i ≤ 1}) := by
-  have h := monsky_form_parity
-    (m := fun i : Fin 4 ↦ monskyFaceForm T htriangle hcard hvolume
-      (.inr i) (monskyAtomMidpoint e))
-    (p := fun i : Fin 4 ↦ monskyFaceForm T htriangle hcard hvolume (.inr i) p)
-    (n := fun i : Fin 4 ↦ monskyFaceForm T htriangle hcard hvolume (.inr i) n)
-    (occ := fun i : Fin 4 ↦ e ∈ monskyFaceAtomList T htriangle (.inr i))
-    (monsky_square_atom_unique_zero T htriangle hcard hvolume f e hef)
-    (fun i ↦ hstable (.inr i)) (fun i ↦ hflip (.inr i))
-    (monsky_square_atom_occ_iff T htriangle hcard hvolume f e hef)
-  calc
-    _ = monskyIndicator (∀ i : Fin 4, 0 ≤ monskySquareSideForm i p) +
-        monskyIndicator (∀ i : Fin 4, 0 ≤ monskySquareSideForm i n) := by
-      simpa only [monskyFaceForm] using h
-    _ = _ := congrArg₂ (· + ·)
-      (congrArg monskyIndicator
-        (propext (monsky_mem_unitSquare_iff_faceForms p))).symm
-      (congrArg monskyIndicator
-        (propext (monsky_mem_unitSquare_iff_faceForms n))).symm
+    (hprobe : MonskyProbes (monskyFaceForm T htriangle hcard hvolume) (monskyAtomMidpoint e) p n)
+    {ι : Type*} [inst : Fintype ι] (face : ι → MonskyFace T) (s : Set (EuclideanSpace ℝ (Fin 2)))
+    (hinj : Function.Injective fun i ↦ monskyFaceLine T htriangle (face i))
+    (hocc : ∀ i, e ∈ monskyFaceAtomList T htriangle (face i) ↔
+      monskyFaceForm T htriangle hcard hvolume (face i) (monskyAtomMidpoint e) = 0 ∧
+        ∀ j, j ≠ i → 0 < monskyFaceForm T htriangle hcard hvolume (face j) (monskyAtomMidpoint e))
+    (hmem : ∀ x, x ∈ s ↔ ∀ i, 0 ≤ monskyFaceForm T htriangle hcard hvolume (face i) x) :
+    ∑ i, monskyIndicator (e ∈ monskyFaceAtomList T htriangle (face i)) =
+      monskyIndicator (p ∈ s) + monskyIndicator (n ∈ s) := by
+  rw [hmem p, hmem n]
+  let F := fun i ↦ monskyFaceForm T htriangle hcard hvolume (face i)
+  refine monsky_form_parity (fun i ↦ F i (monskyAtomMidpoint e)) (fun i ↦ F i p) (fun i ↦ F i n)
+    _ ?_ (fun i ↦ hprobe.1 (face i)) (fun i ↦ hprobe.2 (face i)) hocc
+  intro i j hi hj
+  have hline := monsky_faceLine_eq_of_zero T htriangle hcard hvolume f e hef
+  exact hinj ((hline (face i) hi).symm.trans (hline (face j) hj))
 
 private lemma monsky_sum_indicator_eq_indicator_of_unique
     {ι : Type*} [Fintype ι] (P : ι → Prop) (Q : Prop)
@@ -1979,37 +1798,6 @@ private lemma monsky_sum_indicator_eq_indicator_of_unique
       intro i hi
       exact hQ (hexists.mpr ⟨i, hi⟩)
     simp [monskyIndicator, hQ, hP]
-
-private lemma monsky_probe_faceForms_ne_zero
-    (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
-    (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
-      t = convexHull ℝ {a, b, c}) (hcard : T.card ≠ 0)
-    (hvolume : ∀ t ∈ T, (volume t).toReal = 1 / (T.card : ℝ))
-    (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
-    (p n : EuclideanSpace ℝ (Fin 2))
-    (hstable : ∀ g : MonskyFace T,
-      monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) ≠ 0 →
-        0 < monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) *
-            monskyFaceForm T htriangle hcard hvolume g p ∧
-          0 < monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) *
-            monskyFaceForm T htriangle hcard hvolume g n)
-    (hflip : ∀ g : MonskyFace T,
-      monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) = 0 →
-        monskyFaceForm T htriangle hcard hvolume g p *
-          monskyFaceForm T htriangle hcard hvolume g n < 0) (g : MonskyFace T) :
-    monskyFaceForm T htriangle hcard hvolume g p ≠ 0 ∧
-      monskyFaceForm T htriangle hcard hvolume g n ≠ 0 := by
-  by_cases hm : monskyFaceForm T htriangle hcard hvolume g (monskyAtomMidpoint e) = 0
-  · have hprod := hflip g hm
-    constructor <;> intro hzero <;> simp [hzero] at hprod
-  · have hprod := hstable g hm
-    constructor
-    · intro hzero
-      rw [hzero, mul_zero] at hprod
-      exact (lt_irrefl 0) hprod.1
-    · intro hzero
-      rw [hzero, mul_zero] at hprod
-      exact (lt_irrefl 0) hprod.2
 
 private lemma monsky_tile_membership_unique
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
@@ -2080,10 +1868,8 @@ private lemma monsky_atom_incidence_parity
         monskyIndicator (e ∈ monskyFaceAtomList T htriangle (.inl (t, i))) =
       ∑ i : Fin 4,
         monskyIndicator (e ∈ monskyFaceAtomList T htriangle (.inr i)) := by
-  obtain ⟨p, n, hstable, hflip⟩ :=
-    monsky_exists_atom_probes T htriangle hcard hvolume f e hef
-  have hne := monsky_probe_faceForms_ne_zero
-    T htriangle hcard hvolume e p n hstable hflip
+  obtain ⟨p, n, hprobe⟩ := monsky_exists_atom_probes T htriangle hcard hvolume f e hef
+  have hne := hprobe.ne_zero
   have hp := monsky_sum_tile_indicator_eq_square
     T htriangle hcard hvolume hcover hdisjoint p (fun t i ↦ (hne (.inl (t, i))).1)
   have hn := monsky_sum_tile_indicator_eq_square
@@ -2091,8 +1877,11 @@ private lemma monsky_atom_incidence_parity
   calc
     _ = ∑ t : ↑T, (monskyIndicator (p ∈ t.1) + monskyIndicator (n ∈ t.1)) :=
       Finset.sum_congr rfl fun t _ ↦
-        monsky_triangle_atom_parity
-          T htriangle hcard hvolume f e hef p n hstable hflip t
+        monsky_atom_parity T htriangle hcard hvolume f e hef p n hprobe
+          (fun i : Fin 3 ↦ .inl (t, i)) t.1
+          (monsky_triangle_faceLine_injective T htriangle hcard hvolume t)
+          (monsky_triangle_atom_occ_iff T htriangle hcard hvolume f e hef t)
+          (monsky_mem_tile_iff_faceForms T htriangle hcard hvolume t)
     _ = (∑ t : ↑T, monskyIndicator (p ∈ t.1)) +
         ∑ t : ↑T, monskyIndicator (n ∈ t.1) := Finset.sum_add_distrib
     _ = monskyIndicator
@@ -2100,8 +1889,10 @@ private lemma monsky_atom_incidence_parity
         monskyIndicator
           (n ∈ {x : EuclideanSpace ℝ (Fin 2) | ∀ i, 0 ≤ x.ofLp i ∧ x.ofLp i ≤ 1}) := by
       rw [hp, hn]
-    _ = _ := (monsky_square_atom_parity
-      T htriangle hcard hvolume f e hef p n hstable hflip).symm
+    _ = _ := (monsky_atom_parity T htriangle hcard hvolume f e hef p n hprobe Sum.inr _
+      (monsky_square_faceLine_injective T htriangle hcard hvolume)
+      (monsky_square_atom_occ_iff T htriangle hcard hvolume f e hef)
+      monsky_mem_unitSquare_iff_faceForms).symm
 
 private noncomputable def monskyColor (V : ValuationSubring ℝ)
     (p : EuclideanSpace ℝ (Fin 2)) : Fin 3 :=
@@ -2194,11 +1985,11 @@ private lemma monsky_color_add_of_color_two (V : ValuationSubring ℝ)
     exact ⟨by simpa using V.valuation.map_add_lt hp0 hz0,
       by simpa using V.valuation.map_add_lt hp1 hz1⟩
 
-private lemma monsky_det_ne_zero_of_colors (V : ValuationSubring ℝ)
+private lemma monsky_one_le_valuation_det_of_colors (V : ValuationSubring ℝ)
     (a b c : EuclideanSpace ℝ (Fin 2)) (ha : monskyColor V a = 0)
     (hb : monskyColor V b = 1) (hc : monskyColor V c = 2) :
-    (a - c).ofLp 0 * (b - c).ofLp 1 -
-      (a - c).ofLp 1 * (b - c).ofLp 0 ≠ 0 := by
+    1 ≤ V.valuation ((a - c).ofLp 0 * (b - c).ofLp 1 -
+      (a - c).ofLp 1 * (b - c).ofLp 0) := by
   obtain ⟨hc0, hc1⟩ := (monsky_color_eq_two_iff V c).1 hc
   have hnegc : monskyColor V (-c) = 2 := (monsky_color_eq_two_iff V (-c)).2 ⟨by
     simpa using (V.valuation.map_neg (c.ofLp 0)).trans_lt hc0, by
@@ -2209,35 +2000,27 @@ private lemma monsky_det_ne_zero_of_colors (V : ValuationSubring ℝ)
     rw [sub_eq_add_neg, monsky_color_add_of_color_two V b (-c) hnegc, hb]
   obtain ⟨ha0, ha10⟩ := (monsky_color_eq_zero_iff V (a - c)).1 ha'
   obtain ⟨hb1, hb01⟩ := (monsky_color_eq_one_iff V (b - c)).1 hb'
-  intro hdet
-  have hprod : (a - c).ofLp 0 * (b - c).ofLp 1 =
-      (a - c).ofLp 1 * (b - c).ofLp 0 := sub_eq_zero.mp hdet
-  have hval := congrArg V.valuation hprod
-  rw [V.valuation.map_mul, V.valuation.map_mul] at hval
-  have hlt : V.valuation ((a - c).ofLp 1) * V.valuation ((b - c).ofLp 0) <
-      V.valuation ((a - c).ofLp 0) * V.valuation ((b - c).ofLp 1) := calc
-    _ ≤ V.valuation ((a - c).ofLp 0) * V.valuation ((b - c).ofLp 0) :=
-      mul_le_mul_left ha10 _
-    _ < V.valuation ((a - c).ofLp 0) * V.valuation ((b - c).ofLp 1) :=
-      mul_lt_mul_of_pos_left hb01 (zero_lt_one.trans_le ha0)
-  exact hlt.ne hval.symm
+  have hlt : V.valuation ((a - c).ofLp 1 * (b - c).ofLp 0) <
+      V.valuation ((a - c).ofLp 0 * (b - c).ofLp 1) := by
+    simp only [V.valuation.map_mul]
+    calc
+      _ ≤ V.valuation ((a - c).ofLp 0) * V.valuation ((b - c).ofLp 0) :=
+        mul_le_mul_left ha10 _
+      _ < V.valuation ((a - c).ofLp 0) * V.valuation ((b - c).ofLp 1) :=
+        mul_lt_mul_of_pos_left hb01 (zero_lt_one.trans_le ha0)
+  rw [V.valuation.map_sub_eq_of_lt_left hlt, V.valuation.map_mul]
+  simpa only [one_mul] using mul_le_mul' ha0 hb1
 
 private lemma monsky_not_collinear_of_colors (V : ValuationSubring ℝ)
     (a b c : EuclideanSpace ℝ (Fin 2)) (ha : monskyColor V a = 0)
     (hb : monskyColor V b = 1) (hc : monskyColor V c = 2) :
     ¬Collinear ℝ ({a, b, c} : Set (EuclideanSpace ℝ (Fin 2))) := by
-  intro hcollinear
-  obtain ⟨p, v, hp⟩ :=
-    (collinear_iff_exists_forall_eq_smul_vadd
-      ({a, b, c} : Set (EuclideanSpace ℝ (Fin 2)))).1 hcollinear
-  obtain ⟨ra, hra⟩ := hp a (by simp)
-  obtain ⟨rb, hrb⟩ := hp b (by simp)
-  obtain ⟨rc, hrc⟩ := hp c (by simp)
-  apply monsky_det_ne_zero_of_colors V a b c ha hb hc
-  rw [hra, hrb, hrc]
-  simp only [vadd_eq_add, add_sub_add_right_eq_sub, PiLp.sub_apply,
-    PiLp.smul_apply, smul_eq_mul]
-  ring
+  apply affineIndependent_iff_not_collinear_set.mp
+  apply monsky_affineIndependent_of_det_ne_zero
+  intro hzero
+  have hval := monsky_one_le_valuation_det_of_colors V a b c ha hb hc
+  rw [hzero, map_zero] at hval
+  exact not_le_of_gt zero_lt_one hval
 
 private lemma monsky_facePointList_mem_faceLine
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
@@ -2506,63 +2289,19 @@ private lemma monsky_sum_weighted_swap {α β : Type*} [Fintype β]
       intro a ha
       rw [Finset.mul_sum]
 
-private lemma monsky_triangle_boundary_eq_atom_sum (V : ValuationSubring ℝ)
+private lemma monsky_boundary_eq_atom_sum (V : ValuationSubring ℝ)
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
     (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
       t = convexHull ℝ {a, b, c}) (hcard : T.card ≠ 0)
-    (hvolume : ∀ t ∈ T, (volume t).toReal = 1 / (T.card : ℝ)) :
-    ∑ t : ↑T, ∑ i : Fin 3,
-        monskyEdgeWeight
-          (monskyColor V (monskyFaceLeft T htriangle (.inl (t, i))))
-          (monskyColor V (monskyFaceRight T htriangle (.inl (t, i)))) =
+    (hvolume : ∀ t ∈ T, (volume t).toReal = 1 / (T.card : ℝ))
+    {ι : Type*} [inst : Fintype ι] (face : ι → MonskyFace T) :
+    ∑ i, monskyEdgeWeight
+          (monskyColor V (monskyFaceLeft T htriangle (face i)))
+          (monskyColor V (monskyFaceRight T htriangle (face i))) =
       ∑ e ∈ monskyAtoms T htriangle, monskyAtomWeight V e *
-        ∑ t : ↑T, ∑ i : Fin 3,
-          monskyIndicator (e ∈ monskyFaceAtomList T htriangle (.inl (t, i))) := by
-  classical
-  let A := monskyAtoms T htriangle
-  let w := monskyAtomWeight V
-  calc
-    _ = ∑ t : ↑T, ∑ i : Fin 3, ∑ e ∈ A,
-        w e * monskyIndicator (e ∈ monskyFaceAtomList T htriangle (.inl (t, i))) := by
-      apply Finset.sum_congr rfl
-      intro t ht
-      apply Finset.sum_congr rfl
-      intro i hi
-      exact monsky_faceEndpointWeight_eq_sum_atoms
-        V T htriangle hcard hvolume (.inl (t, i))
-    _ = ∑ t : ↑T, ∑ e ∈ A, w e * ∑ i : Fin 3,
-        monskyIndicator (e ∈ monskyFaceAtomList T htriangle (.inl (t, i))) := by
-      apply Finset.sum_congr rfl
-      intro t ht
-      exact monsky_sum_weighted_swap A w _
-    _ = _ := by
-      exact monsky_sum_weighted_swap A w _
-
-private lemma monsky_square_boundary_eq_atom_sum (V : ValuationSubring ℝ)
-    (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
-    (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
-      t = convexHull ℝ {a, b, c}) (hcard : T.card ≠ 0)
-    (hvolume : ∀ t ∈ T, (volume t).toReal = 1 / (T.card : ℝ)) :
-    ∑ i : Fin 4,
-        monskyEdgeWeight
-          (monskyColor V (monskyFaceLeft T htriangle (.inr i)))
-          (monskyColor V (monskyFaceRight T htriangle (.inr i))) =
-      ∑ e ∈ monskyAtoms T htriangle, monskyAtomWeight V e *
-        ∑ i : Fin 4,
-          monskyIndicator (e ∈ monskyFaceAtomList T htriangle (.inr i)) := by
-  classical
-  let A := monskyAtoms T htriangle
-  let w := monskyAtomWeight V
-  calc
-    _ = ∑ i : Fin 4, ∑ e ∈ A,
-        w e * monskyIndicator (e ∈ monskyFaceAtomList T htriangle (.inr i)) := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      exact monsky_faceEndpointWeight_eq_sum_atoms
-        V T htriangle hcard hvolume (.inr i)
-    _ = ∑ e ∈ A, w e * ∑ i : Fin 4,
-        monskyIndicator (e ∈ monskyFaceAtomList T htriangle (.inr i)) :=
-      monsky_sum_weighted_swap A w _
+        ∑ i, monskyIndicator (e ∈ monskyFaceAtomList T htriangle (face i)) := by
+  simp_rw [monsky_faceEndpointWeight_eq_sum_atoms V T htriangle hcard hvolume]
+  exact monsky_sum_weighted_swap _ _ _
 
 private lemma monsky_boundary_weight_identity (V : ValuationSubring ℝ)
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
@@ -2580,14 +2319,20 @@ private lemma monsky_boundary_weight_identity (V : ValuationSubring ℝ)
         monskyEdgeWeight
           (monskyColor V (monskyFaceLeft T htriangle (.inr i)))
           (monskyColor V (monskyFaceRight T htriangle (.inr i))) := by
-  rw [monsky_triangle_boundary_eq_atom_sum V T htriangle hcard hvolume,
-    monsky_square_boundary_eq_atom_sum V T htriangle hcard hvolume]
-  apply Finset.sum_congr rfl
-  intro e he
-  apply congrArg (monskyAtomWeight V e * ·)
-  obtain ⟨f, hef⟩ := monsky_atom_mem_exists_face T htriangle he
-  exact monsky_atom_incidence_parity
-    T htriangle hcard hvolume hcover hdisjoint f e hef
+  rw [monsky_boundary_eq_atom_sum V T htriangle hcard hvolume Sum.inr]
+  calc
+    _ = ∑ t : ↑T, ∑ e ∈ monskyAtoms T htriangle, monskyAtomWeight V e *
+        ∑ i : Fin 3, monskyIndicator (e ∈ monskyFaceAtomList T htriangle (.inl (t, i))) :=
+      Finset.sum_congr rfl fun t _ ↦
+        monsky_boundary_eq_atom_sum V T htriangle hcard hvolume (fun i : Fin 3 ↦ .inl (t, i))
+    _ = _ := by
+      rw [monsky_sum_weighted_swap]
+      apply Finset.sum_congr rfl
+      intro e he
+      apply congrArg (monskyAtomWeight V e * ·)
+      obtain ⟨f, hef⟩ := monsky_atom_mem_exists_face T htriangle he
+      exact monsky_atom_incidence_parity
+        T htriangle hcard hvolume hcover hdisjoint f e hef
 
 private lemma monsky_square_boundary_weight_eq_one (V : ValuationSubring ℝ)
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
@@ -2692,32 +2437,6 @@ private lemma monsky_exists_rainbow_triangle (V : ValuationSubring ℝ)
       rcases hindices i with rfl | rfl | rfl <;> simp
   refine ⟨t, v i0, v i1, v i2, ?_, hi0, hi1, hi2⟩
   rw [monsky_vertices_spec T htriangle t, ← hrange]
-
-private lemma monsky_one_le_valuation_det_of_colors (V : ValuationSubring ℝ)
-    (a b c : EuclideanSpace ℝ (Fin 2)) (ha : monskyColor V a = 0)
-    (hb : monskyColor V b = 1) (hc : monskyColor V c = 2) :
-    1 ≤ V.valuation ((a - c).ofLp 0 * (b - c).ofLp 1 -
-      (a - c).ofLp 1 * (b - c).ofLp 0) := by
-  obtain ⟨hc0, hc1⟩ := (monsky_color_eq_two_iff V c).1 hc
-  have hnegc : monskyColor V (-c) = 2 := (monsky_color_eq_two_iff V (-c)).2 ⟨by
-    simpa using (V.valuation.map_neg (c.ofLp 0)).trans_lt hc0, by
-    simpa using (V.valuation.map_neg (c.ofLp 1)).trans_lt hc1⟩
-  have ha' : monskyColor V (a - c) = 0 := by
-    rw [sub_eq_add_neg, monsky_color_add_of_color_two V a (-c) hnegc, ha]
-  have hb' : monskyColor V (b - c) = 1 := by
-    rw [sub_eq_add_neg, monsky_color_add_of_color_two V b (-c) hnegc, hb]
-  obtain ⟨ha0, ha10⟩ := (monsky_color_eq_zero_iff V (a - c)).1 ha'
-  obtain ⟨hb1, hb01⟩ := (monsky_color_eq_one_iff V (b - c)).1 hb'
-  have hlt : V.valuation ((a - c).ofLp 1 * (b - c).ofLp 0) <
-      V.valuation ((a - c).ofLp 0 * (b - c).ofLp 1) := by
-    simp only [V.valuation.map_mul]
-    calc
-      _ ≤ V.valuation ((a - c).ofLp 0) * V.valuation ((b - c).ofLp 0) :=
-        mul_le_mul_left ha10 _
-      _ < V.valuation ((a - c).ofLp 0) * V.valuation ((b - c).ofLp 1) :=
-        mul_lt_mul_of_pos_left hb01 (zero_lt_one.trans_le ha0)
-  rw [V.valuation.map_sub_eq_of_lt_left hlt, V.valuation.map_mul]
-  simpa only [one_mul] using mul_le_mul' ha0 hb1
 
 private lemma monsky_odd_card_contradiction (V : ValuationSubring ℝ)
     (hint : ∀ z : ℤ, V.valuation (z : ℝ) ≤ 1) (htwo : V.valuation 2 < 1)
