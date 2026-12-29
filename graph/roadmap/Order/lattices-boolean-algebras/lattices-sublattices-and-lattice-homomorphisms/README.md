@@ -8,6 +8,8 @@ Lattices and semilattices, bounded and distributive lattices, sublattices and la
 - [A colored-graph criterion for finite congruence lattices](finite-congruence-lattice-colored-graph-criterion.md)
 - [Omitting zero inputs from a finite supremum](omitting-zero-inputs-from-a-finite-supremum/README.md)
 - [Comparison by adjoining a join summand](comparison-by-adjoining-a-join-summand/README.md)
+- [The median identity characterizes distributivity](median-identity-characterizes-distributivity.md)
+- [Unique irredundant join decomposition](unique-irredundant-join-decomposition.md)
 - [Join semilattices](join-semilattices/README.md)
 - [When a binary join is bottom](when-a-binary-join-is-bottom/README.md)
 - [Bounded lattice homomorphisms](bounded-lattice-homomorphisms/README.md)
