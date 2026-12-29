@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.GeneRegulation
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -50,9 +51,7 @@ open Matrix
 
 /-- Regulatory role of protein `j` on mRNA species `i`: no regulation, activation
 (`+α g` term) or repression (`α - α g` term). -/
-inductive GeneRegulation
-  | none | activation | repression
-  deriving DecidableEq
+abbrev GeneRegulation := Domains.Biology.GeneRegulation
 
 /-- Regulation matrix entry: $0$ for no regulation, $-\alpha_{ij}$ for activation and
 $\alpha_{ij}$ for repression. -/
