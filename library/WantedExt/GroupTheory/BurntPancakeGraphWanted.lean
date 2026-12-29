@@ -15,7 +15,7 @@ public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Domains.Biology.ComputationalBiology.RearrangementWalkLikelihood
-public import WantedExt.GraphTheory.AMR11Problem33Wanted
+public import MathlibExt.GraphTheory.CayleyReturn.Walk
 
 @[expose] public section
 

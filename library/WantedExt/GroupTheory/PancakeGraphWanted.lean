@@ -10,7 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Cayley
 public import Mathlib.Combinatorics.SimpleGraph.Diam
-public import WantedExt.GraphTheory.AMR11Problem33Wanted
+public import MathlibExt.GraphTheory.CayleyReturn.Walk
 
 /-!
 # The pancake graph and the pancake number
