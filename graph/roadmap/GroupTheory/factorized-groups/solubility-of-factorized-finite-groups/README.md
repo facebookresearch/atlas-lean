@@ -1,5 +1,6 @@
 # Solubility of factorized finite groups
 
+- [Kegel–Wielandt theorem on products of nilpotent groups](is-solvable-of-is-nilpotent.md)
 - [Kourovka Problem 9.63 (finite groups of the form ABA)](aba-factorized-soluble.md)
 - [Finite groups ABA with A abelian and B cyclic are soluble](aba-factorized-soluble-holds.md)
 - [Kourovka Problem 8.48 (products of two soluble subgroups of odd index)](odd-index-soluble-factorization-soluble.md)

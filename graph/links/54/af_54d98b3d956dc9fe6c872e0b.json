@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/factorized-groups/solubility-of-factorized-finite-groups/is-solvable-of-is-nilpotent.md"}], "id": "af_54d98b3d956dc9fe6c872e0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KegelWielandt.isSolvable_of_isNilpotent"}}]}
