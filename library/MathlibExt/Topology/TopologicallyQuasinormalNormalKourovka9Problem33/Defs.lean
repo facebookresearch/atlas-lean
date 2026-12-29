@@ -16,7 +16,6 @@ and H. Scheerer): if `H` is a closed subgroup of a connected locally compact gro
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.Topology.Algebra.Group.Defs
@@ -59,19 +58,5 @@ quasinormal subgroup of a connected locally compact group is normal. -/
 def topologicallyQuasinormalIsNormal : Prop :=
   ∀ (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [LocallyCompactSpace G]
     [T2Space G] [ConnectedSpace G] (Q : Subgroup G), IsTopologicallyQuasinormal Q → Q.Normal
-
-/--
-Resolved true: Scheiderer proves the Kümmich-Scheerer conjecture that every topologically
-quasinormal subgroup of a connected locally compact group is normal, the answer the Kourovka Archive
-gives to 9.33 (whose printed hypothesis `closure (H X) = closure H * closure X` is a misprint of
-`closure (H X) = closure (X H)`). Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems
-in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved
-Problems, Problem 9.33 (Yu. N. Mukhin; F. Kümmich, H. Scheerer); resolution: C. Scheiderer,
-Topologisch quasinormale Untergruppen zusammenhängender lokalkompakter Gruppen, Monatsh. Math. 98
-(1984), 75-81, Kourovka Archive, Problem 9.33: Yes, it is (Scheiderer); paper, abstract: every
-topologically quasinormal subgroup of a connected locally compact group is normal (also zbMATH Zbl
-0543.22003), https://doi.org/10.1007/BF01536910.
--/
-public theorem_wanted topologicallyQuasinormalIsNormal_holds : topologicallyQuasinormalIsNormal
 
 end MathlibExt.Topology.TopologicallyQuasinormalNormalKourovka9Problem33Wanted
