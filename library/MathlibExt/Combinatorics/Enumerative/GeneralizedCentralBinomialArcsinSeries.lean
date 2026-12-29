@@ -98,28 +98,12 @@ private theorem b_step (k : ℕ) : ((k : ℝ) + 1 + 1 / 2) * b (k + 1) = ((k : �
 
 private noncomputable def sReal (n k : ℕ) : ℝ := zuritaSCoeff n k
 
-private theorem s_zero (n : ℕ) : (1 / 2 - (n : ℝ)) * sReal n 0 = 1 := by
-  have h : (1 / 2 - (n : ℝ)) ≠ 0 := by
-    cases n with
-    | zero => norm_num
-    | succ n => push_cast; linarith [Nat.cast_nonneg (α := ℝ) n]
-  rw [sReal, zuritaSCoeff]
-  push_cast
-  exact mul_one_div_cancel h
+private theorem s_zero (n : ℕ) : (1 / 2 - (n : ℝ)) * sReal n 0 = 1 :=
+  (zuritaSCoeff_recurrence n).1
 
 private theorem s_step (n k : ℕ) :
-    ((k : ℝ) + 1 - n + 1 / 2) * sReal n (k + 1) = ((k : ℝ) - n) * sReal n k := by
-  have h : (k : ℝ) + 1 - n + 1 / 2 ≠ 0 := by
-    rcases le_or_gt n (k + 1) with hk | hk
-    · have := (Nat.cast_le (α := ℝ)).mpr hk
-      push_cast at this
-      linarith
-    · have := (Nat.cast_le (α := ℝ)).mpr (show k + 2 ≤ n by omega)
-      push_cast at this
-      linarith
-  simp only [sReal, zuritaSCoeff, Rat.cast_mul, Rat.cast_div, Rat.cast_sub, Rat.cast_add,
-    Rat.cast_natCast, Rat.cast_ofNat, Rat.cast_one]
-  rw [← mul_assoc, mul_div_cancel₀ _ h]
+    ((k : ℝ) + 1 - n + 1 / 2) * sReal n (k + 1) = ((k : ℝ) - n) * sReal n k :=
+  (zuritaSCoeff_recurrence n).2 k
 
 private theorem s_eq_zero_of_lt {n k : ℕ} (h : n < k) : sReal n k = 0 := by
   induction k with
@@ -141,31 +125,6 @@ private theorem sum_s (n j : ℕ) :
     rw [sum_range_succ, ih]
     push_cast
     linear_combination s_step n j
-
-private theorem t_weight (m i k : ℕ) (hk : k + i = m) :
-    ((k : ℝ) + 1 - (m + 2)) * (zuritaTCoeffRev (m + 2) i : ℝ) =
-      ((k : ℝ) - (m + 2)) * sReal (m + 2) k - 1 := by
-  induction i generalizing k with
-  | zero =>
-    have hk' : k = m := by omega
-    subst k
-    rw [zuritaTCoeffRev, zuritaC, show m + 2 - 1 = m + 1 by omega]
-    push_cast
-    rw [← sReal, ← sReal]
-    have h₁ := s_step (m + 2) m
-    have h₂ := s_step (m + 2) (m + 1)
-    push_cast at h₁ h₂
-    linear_combination h₂ + h₁
-  | succ i ih =>
-    have h := ih (k + 1) (by omega)
-    have hs := s_step (m + 2) k
-    rw [zuritaTCoeffRev, show m + 2 - 2 - i = k + 1 by omega]
-    push_cast at h hs ⊢
-    have hkm : (k : ℝ) ≤ m := by exact_mod_cast (show k ≤ m by omega)
-    rw [mul_div_cancel₀ _ (by linarith)]
-    change ((k : ℝ) + 1 + 1 - (↑m + 2)) * (zuritaTCoeffRev (m + 2) i : ℝ) +
-      sReal (m + 2) (k + 1) / 2 = _
-    linear_combination h + hs
 
 -- The coefficient of degree j + 1 in the product of Sₙ with the arcsine factor.
 private noncomputable def coeff (n j : ℕ) : ℝ :=
@@ -216,16 +175,11 @@ private theorem coeff_weight (n j : ℕ) :
 -- Below degree n, T removes the part of the coefficient coming from S.
 private theorem coeff_add_t (n j : ℕ) (hj : j + 1 < n) :
     coeff n j + (zuritaTCoeff n j : ℝ) = (a (j + 1) - 1) / ((j : ℝ) + 1 - n) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  have ht := t_weight m (m - j) j (by omega)
-  have hc := coeff_weight (m + 2) j
-  rw [sum_s] at hc
-  have hlt : (j : ℝ) + 1 < ↑(m + 2 : ℕ) := by exact_mod_cast hj
-  rw [eq_div_iff (by linarith : (j : ℝ) + 1 - ↑(m + 2 : ℕ) ≠ 0)]
-  unfold zuritaTCoeff
-  rw [Nat.add_sub_cancel]
-  push_cast at hc ⊢
-  linear_combination hc + ht
+  have hc := coeff_weight n j
+  rw [sum_s, sReal] at hc
+  have hlt : (j : ℝ) + 1 < n := by exact_mod_cast hj
+  rw [eq_div_iff (sub_ne_zero.mpr hlt.ne)]
+  linear_combination hc + zuritaTCoeff_weight hj
 
 -- Above degree n, the full sum of s/2 is 1 and only the reciprocal binomial coefficient remains.
 private theorem coeff_eq_of_le (n j : ℕ) (hj : n ≤ j) :

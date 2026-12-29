@@ -203,35 +203,62 @@ Coefficients*, INTEGERS 26 (2026), Article A2, Definition 4. -/
 noncomputable def zuritaN (n : ℕ) (x : ℝ) : ℝ :=
   ∑ k ∈ range (n - 1), (zuritaNCoeff n k : ℝ) * x ^ k
 
+/-- **Denominator-free recurrence for Zurita's $S_n$ coefficients.** For a natural number $n$,
+let $s_0 = 1/(\tfrac12 - n)$ and $s_{k+1} = \frac{k - n}{k + 1 - n + \tfrac12}s_k$ for $k \ge 0$.
+Viewed in $\mathbb R$, these rational numbers satisfy $(\tfrac12 - n)s_0 = 1$ and
+$(k + 1 - n + \tfrac12)s_{k+1} = (k - n)s_k$ for every natural number $k$. -/
+theorem zuritaSCoeff_recurrence (n : ℕ) :
+    (1 / 2 - (n : ℝ)) * (zuritaSCoeff n 0 : ℝ) = 1 ∧
+      ∀ k : ℕ, ((k : ℝ) + 1 - n + 1 / 2) * (zuritaSCoeff n (k + 1) : ℝ) =
+        ((k : ℝ) - n) * (zuritaSCoeff n k : ℝ) := by
+  have h (k : ℕ) : (k : ℝ) - n + 1 / 2 ≠ 0 := by
+    have : 2 * (k : ℝ) - 2 * n + 1 ≠ 0 := by
+      exact_mod_cast (show 2 * (k : ℤ) - 2 * n + 1 ≠ 0 by omega)
+    exact fun he => this (by linarith)
+  constructor
+  · rw [zuritaSCoeff]
+    push_cast
+    exact mul_one_div_cancel (by simpa [sub_eq_add_neg, add_comm] using h 0)
+  · intro k
+    rw [zuritaSCoeff]
+    push_cast
+    rw [← mul_assoc, mul_div_cancel₀ _ (by simpa using h (k + 1))]
+
+private theorem zuritaC_succ (m : ℕ) : (zuritaC (m + 1) : ℝ) =
+    -(zuritaSCoeff (m + 1) m : ℝ) - 1 := by
+  unfold zuritaC
+  push_cast
+  have h := (zuritaSCoeff_recurrence (m + 1)).2 m
+  push_cast at h
+  linarith
+
+/-- **Weighted coefficients of Zurita's polynomials.** For natural numbers $n$ and $k$ with
+$k + 1 < n$, let $s_k$ and $t_k$ be the coefficients of $x^k$ in Zurita's polynomials $S_n(x)$
+and $T_{n-2}(x)$, respectively. Then $(k + 1 - n)t_k = (k - n)s_k - 1$ in $\mathbb R$. -/
+theorem zuritaTCoeff_weight {n k : ℕ} (hk : k + 1 < n) :
+    ((k : ℝ) + 1 - n) * (zuritaTCoeff n k : ℝ) =
+      ((k : ℝ) - n) * (zuritaSCoeff n k : ℝ) - 1 := by
+  unfold zuritaTCoeff
+  induction hi : n - 2 - k generalizing k with
+  | zero =>
+    obtain rfl : n = k + 2 := by omega
+    rw [zuritaTCoeffRev]
+    have hs := (zuritaSCoeff_recurrence (k + 2)).2 k
+    push_cast at hs ⊢
+    linear_combination zuritaC_succ (k + 1) + hs
+  | succ i ih =>
+    have h := ih (k := k + 1) (by omega) (by omega)
+    rw [zuritaTCoeffRev, show n - 2 - i = k + 1 by omega]
+    push_cast at h ⊢
+    have hkn : (k : ℝ) + 1 < n := by exact_mod_cast hk
+    rw [mul_div_cancel₀ _ (sub_ne_zero.mpr hkn.ne)]
+    linear_combination h + (zuritaSCoeff_recurrence n).2 k
+
 namespace ZuritaAntiderivative
 
 -- The coefficients of x P'(x) - n P(x) are (k - n) times those of P.
 private noncomputable def weightedSum (a : ℕ → ℚ) (l n : ℕ) (x : ℝ) : ℝ :=
   ∑ k ∈ range l, ((k : ℝ) - n) * (a k : ℝ) * x ^ k
-
-private theorem s_step (n k : ℕ) :
-    ((k : ℝ) + 1 - n + 1 / 2) * (zuritaSCoeff n (k + 1) : ℝ) =
-      ((k : ℝ) - n) * (zuritaSCoeff n k : ℝ) := by
-  have h : (k : ℝ) + 1 - n + 1 / 2 ≠ 0 := by
-    rcases le_or_gt n (k + 1) with hk | hk
-    · have := (Nat.cast_le (α := ℝ)).mpr hk
-      push_cast at this
-      linarith
-    · have := (Nat.cast_le (α := ℝ)).mpr (show k + 2 ≤ n by omega)
-      push_cast at this
-      linarith
-  rw [zuritaSCoeff]
-  push_cast
-  rw [← mul_assoc, mul_div_cancel₀ _ h]
-
-private theorem s_zero (n : ℕ) : (1 / 2 - (n : ℝ)) * (zuritaSCoeff n 0 : ℝ) = 1 := by
-  have h : 1 / 2 - (n : ℝ) ≠ 0 := by
-    cases n with
-    | zero => norm_num
-    | succ n => push_cast; linarith [Nat.cast_nonneg (α := ℝ) n]
-  rw [zuritaSCoeff]
-  push_cast
-  exact mul_one_div_cancel h
 
 -- Summing the coefficient recurrence leaves just the constant and the last term.
 private theorem s_identity (n : ℕ) (x : ℝ) :
@@ -243,47 +270,15 @@ private theorem s_identity (n : ℕ) (x : ℝ) :
     induction l with
     | zero =>
       simp [weightedSum]
-      linarith only [s_zero n]
+      linarith only [(zuritaSCoeff_recurrence n).1]
     | succ l ih =>
       unfold weightedSum at *
       rw [sum_range_succ, sum_range_succ (f := fun k =>
         ((k : ℝ) - n) * (zuritaSCoeff n k : ℝ) * x ^ k)]
       push_cast
       rw [pow_succ x (l + 1)]
-      linear_combination ih + x ^ (l + 1) * s_step n l
+      linear_combination ih + x ^ (l + 1) * (zuritaSCoeff_recurrence n).2 l
   simpa [zuritaS] using partial_sum n
-
-private theorem c_eq (m : ℕ) : (zuritaC (m + 1) : ℝ) =
-    -(zuritaSCoeff (m + 1) m : ℝ) - 1 := by
-  unfold zuritaC
-  push_cast
-  have h := s_step (m + 1) m
-  push_cast at h
-  linarith
-
--- Solve the recurrence for (k + 1 - n) tₖ, working down from k = n - 2.
-private theorem t_weight (m i k : ℕ) (hk : k + i = m) :
-    ((k : ℝ) - (m + 1)) * (zuritaTCoeffRev (m + 2) i : ℝ) =
-      ((k : ℝ) - (m + 2)) * (zuritaSCoeff (m + 2) k : ℝ) - 1 := by
-  induction i generalizing k with
-  | zero =>
-    simp only [Nat.add_zero] at hk
-    subst k
-    rw [zuritaTCoeffRev]
-    push_cast
-    have hc := c_eq (m + 1)
-    have hs := s_step (m + 2) m
-    push_cast at hs
-    linear_combination hc + hs
-  | succ i ih =>
-    have h := ih (k + 1) (by omega)
-    have hs := s_step (m + 2) k
-    rw [zuritaTCoeffRev, show m + 2 - 2 - i = k + 1 by omega]
-    push_cast at *
-    have hkm : (k : ℝ) ≤ m := by exact_mod_cast (show k ≤ m by omega)
-    rw [show (k : ℝ) - (m + 1) = (k : ℝ) + 1 - (m + 2) by ring,
-      mul_div_cancel₀ _ (by linarith)]
-    linear_combination h + hs
 
 private theorem t_identity (m : ℕ) (x : ℝ) :
     (1 - x) * (weightedSum (zuritaTCoeff (m + 1)) m m x + (zuritaC (m + 1) : ℝ) * x ^ m) +
@@ -291,10 +286,8 @@ private theorem t_identity (m : ℕ) (x : ℝ) :
   have hcoeff (k : ℕ) (hk : k ∈ range m) :
       ((k : ℝ) - m) * (zuritaTCoeff (m + 1) k : ℝ) =
         ((k : ℝ) - (m + 1)) * (zuritaSCoeff (m + 1) k : ℝ) - 1 := by
-    obtain _ | m := m
-    · simp at hk
-    have hk' := mem_range.mp hk
-    simpa [zuritaTCoeff, add_assoc, one_add_one_eq_two] using t_weight m (m - k) k (by omega)
+    simpa only [Nat.cast_succ, add_sub_add_right_eq_sub] using
+      zuritaTCoeff_weight (Nat.succ_lt_succ (mem_range.mp hk))
   have hsum :
       weightedSum (zuritaTCoeff (m + 1)) m m x + (zuritaC (m + 1) : ℝ) * x ^ m =
         weightedSum (zuritaSCoeff (m + 1)) (m + 1 + 1) (m + 1) x -
@@ -304,7 +297,7 @@ private theorem t_identity (m : ℕ) (x : ℝ) :
     simp only [sub_self, zero_mul, add_zero]
     rw [sum_range_succ (n := m), sum_range_succ (f := fun k => x ^ k)]
     push_cast
-    rw [c_eq]
+    rw [zuritaC_succ]
     have h := sum_congr rfl fun k hk => congrArg (· * x ^ k) (hcoeff k hk)
     simp only [sub_mul, one_mul, sum_sub_distrib] at h ⊢
     linarith only [h]
