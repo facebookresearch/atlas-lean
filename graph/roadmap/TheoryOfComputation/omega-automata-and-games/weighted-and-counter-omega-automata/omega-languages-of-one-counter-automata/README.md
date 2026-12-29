@@ -7,6 +7,7 @@ Infinite-word languages accepted by real-time Büchi one-counter and pushdown au
 - [Real-time Büchi counter automata for Σ¹₁ sets of infinite words](real-time-counter-automata-for-sigma-one-one-sets.md)
 - [Words that are not padded codes form a real-time one-counter ω-language](complement-of-the-padded-codes.md)
 - [Universality of real-time Büchi one-counter automata is Π¹₂-complete](universality-of-one-counter-omega-languages.md)
+- [Cofiniteness of real-time Büchi one-counter languages is Π¹₂-complete](cofiniteness-of-one-counter-omega-languages.md)
 - [Inclusion and equivalence of real-time Büchi one-counter automata are Π¹₂-complete](inclusion-of-one-counter-omega-languages.md)
 - [Regularity of real-time Büchi one-counter ω-languages lies in Π¹₂](regularity-of-one-counter-omega-languages-lies-in-pi12.md)
 - [Regularity of real-time Büchi one-counter ω-languages is Π¹₂-hard](regularity-of-one-counter-omega-languages-is-pi12-hard.md)

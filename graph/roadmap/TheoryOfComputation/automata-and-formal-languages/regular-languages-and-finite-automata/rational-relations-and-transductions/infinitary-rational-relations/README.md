@@ -13,4 +13,7 @@ Relations between infinite words accepted by Büchi transducers, and the ω-rati
 - [Intersection emptiness for relations of deterministic transducers is undecidable](intersection-emptiness-of-deterministic-transducers.md)
 - [Intersection emptiness of deterministic transducers reduces to equivalence of deterministic Büchi transducers](intersection-emptiness-reduces-to-buchi-equivalence.md)
 - [Uniformizing infinitary rational relations by computable functions is undecidable](uniformization-by-computable-functions.md)
+- [Coding real-time Büchi one-counter automata by two-tape automata](one-counter-transducer-coding.md)
+- [Four reductions from one-counter languages to infinitary rational relations](one-counter-transducer-reductions.md)
+- [Π¹₂ upper bounds for four problems about infinitary rational relations](pi12-upper-bounds-for-infinitary-rational-relations.md)
 - [Universality, inclusion and equivalence of infinitary rational relations are Π¹₂-complete](universality-of-infinitary-rational-relations.md)
