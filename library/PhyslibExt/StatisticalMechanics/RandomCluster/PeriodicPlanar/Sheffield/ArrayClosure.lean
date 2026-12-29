@@ -934,46 +934,6 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.exists_endpointSources
   · simpa [horizontalSeed,
       PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed, zRight] using hright.2
 
-lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.exists_sharedEndpointTemplate
-    (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
-    (hTI : P.IsTranslationInvariant mu)
-    {S : Finset V} {p : Real}
-    (family : E.NormalBoundaryBandFamily mu S p)
-    (verticalMargin horizontalMargin : Nat) (a b c d : Int)
-    (hbottomWidth : 2 * (family.radiusBottom verticalMargin : Int) ≤ b - a)
-    (htopWidth : 2 * (family.radiusTop verticalMargin : Int) ≤ b - a)
-    (hbottomHeight : (family.radiusBottom verticalMargin : Int) ≤ d - c)
-    (htopHeight : (family.radiusTop verticalMargin : Int) ≤ d - c)
-    (hleftWidth : (family.radiusLeft horizontalMargin : Int) ≤ b - a)
-    (hrightWidth : (family.radiusRight horizontalMargin : Int) ≤ b - a)
-    (hleftHeight : 2 * (family.radiusLeft horizontalMargin : Int) ≤ d - c)
-    (hrightHeight : 2 * (family.radiusRight horizontalMargin : Int) ≤ d - c) :
-    ∃ bottom top left right : Finset V,
-      let template := P.fourBoundaryComponentTemplate bottom top left right
-      (template : Set V) ⊆ E.rectVertices a b c d ∧
-      p < mu.real (E.rectSideConnectionEvent a b c d (template : Set V)
-        (E.rectBottomBoundaryVertices a b c d)) ∧
-      p < mu.real (E.rectSideConnectionEvent a b c d (template : Set V)
-        (E.rectTopBoundaryVertices a b c d)) ∧
-      p < mu.real (E.rectSideConnectionEvent a b c d (template : Set V)
-        (E.rectLeftBoundaryVertices a b c d)) ∧
-      p < mu.real (E.rectSideConnectionEvent a b c d (template : Set V)
-        (E.rectRightBoundaryVertices a b c d)) := by
-  obtain ⟨bottom, top, left, right, hbottomSource, hbottomScore,
-      htopSource, htopScore, hleftSource, hleftScore,
-      hrightSource, hrightScore⟩ :=
-    family.exists_endpointSources E mu hTI verticalMargin horizontalMargin
-      a b c d a b c d hbottomWidth htopWidth hbottomHeight htopHeight
-      hleftWidth hrightWidth hleftHeight hrightHeight
-  refine ⟨bottom, top, left, right, ?_⟩
-  exact E.exists_sharedBoundaryComponentTemplate mu p a b c d
-    bottom top left right a b d a b c b c d a c d
-    hbottomSource htopSource hleftSource hrightSource
-    hbottomScore htopScore hleftScore hrightScore
-    le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl
-    le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl
-
 lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.exists_sharedEndpointComponents
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
@@ -1027,6 +987,38 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.exists_sharedEndpointCompo
   exact ⟨bottom, top, left, right,
     hbottomSource, hbottomScore, htopSource, htopScore,
     hleftSource, hleftScore, hrightSource, hrightScore, hshared⟩
+
+lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.exists_sharedEndpointTemplate
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hTI : P.IsTranslationInvariant mu)
+    {S : Finset V} {p : Real}
+    (family : E.NormalBoundaryBandFamily mu S p)
+    (verticalMargin horizontalMargin : Nat) (a b c d : Int)
+    (hbottomWidth : 2 * (family.radiusBottom verticalMargin : Int) ≤ b - a)
+    (htopWidth : 2 * (family.radiusTop verticalMargin : Int) ≤ b - a)
+    (hbottomHeight : (family.radiusBottom verticalMargin : Int) ≤ d - c)
+    (htopHeight : (family.radiusTop verticalMargin : Int) ≤ d - c)
+    (hleftWidth : (family.radiusLeft horizontalMargin : Int) ≤ b - a)
+    (hrightWidth : (family.radiusRight horizontalMargin : Int) ≤ b - a)
+    (hleftHeight : 2 * (family.radiusLeft horizontalMargin : Int) ≤ d - c)
+    (hrightHeight : 2 * (family.radiusRight horizontalMargin : Int) ≤ d - c) :
+    ∃ bottom top left right : Finset V,
+      let template := P.fourBoundaryComponentTemplate bottom top left right
+      (template : Set V) ⊆ E.rectVertices a b c d ∧
+      p < mu.real (E.rectSideConnectionEvent a b c d (template : Set V)
+        (E.rectBottomBoundaryVertices a b c d)) ∧
+      p < mu.real (E.rectSideConnectionEvent a b c d (template : Set V)
+        (E.rectTopBoundaryVertices a b c d)) ∧
+      p < mu.real (E.rectSideConnectionEvent a b c d (template : Set V)
+        (E.rectLeftBoundaryVertices a b c d)) ∧
+      p < mu.real (E.rectSideConnectionEvent a b c d (template : Set V)
+        (E.rectRightBoundaryVertices a b c d)) := by
+  obtain ⟨bottom, top, left, right, _, _, _, _, _, _, _, _, hshared⟩ :=
+    family.exists_sharedEndpointComponents E mu hTI verticalMargin horizontalMargin
+      a b c d hbottomWidth htopWidth hbottomHeight htopHeight
+      hleftWidth hrightWidth hleftHeight hrightHeight
+  exact ⟨bottom, top, left, right, hshared⟩
 
 /-! ## D. Common boundary scores on a grid -/
 
@@ -1443,6 +1435,11 @@ def PeriodicPlaneEmbedding.NormalBoundaryBandFamily.fullHorizontalRequirement
       (((family.radiusTop v : Int) + family.baseRight 0 -
         family.baseTop 0).toNat))
 
+private lemma pairedMarginBounds {a b : Nat → Int} {x y : Int} {margin : Nat → Nat}
+    (h : ∀ n, max (a n - x).toNat (b n - y).toNat ≤ margin n) :
+    (∀ n, a n ≤ x + margin n) ∧ (∀ n, b n ≤ y + margin n) := by
+  simpa only [max_le_iff, Int.toNat_le, sub_le_iff_le_add', forall_and] using h
+
 omit [Countable V] in
 lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.exists_fullAlternatingMargins
     (E : PeriodicPlaneEmbedding P)
@@ -1469,57 +1466,11 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.exists_fullAlternatingMarg
   obtain ⟨horizontal, vertical, hh, hv, hhv, hvh⟩ :=
     exists_alternating_dominating_sequences
       family.fullVerticalRequirement family.fullHorizontalRequirement
-  refine ⟨horizontal, vertical, hh, hv, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro n
-    have hle := (Nat.le_max_left
-      (max
-        (((family.radiusLeft (horizontal n) : Int) + family.baseLeft 1 -
-          family.baseBottom 1).toNat)
-        (((family.radiusRight (horizontal n) : Int) + family.baseRight 1 -
-          family.baseBottom 1).toNat)) _).trans (hhv n)
-    have hle' := (Nat.le_max_left _ _).trans hle
-    have := Int.toNat_le.mp hle'
-    omega
-  · intro n
-    have hle := (Nat.le_max_left
-      (max
-        (((family.radiusLeft (horizontal n) : Int) + family.baseLeft 1 -
-          family.baseBottom 1).toNat)
-        (((family.radiusRight (horizontal n) : Int) + family.baseRight 1 -
-          family.baseBottom 1).toNat)) _).trans (hhv n)
-    have hle' := (Nat.le_max_right _ _).trans hle
-    have := Int.toNat_le.mp hle'
-    omega
-  · intro n
-    have hle := (Nat.le_max_right _ _).trans (hhv n)
-    have hle' := (Nat.le_max_left _ _).trans hle
-    have := Int.toNat_le.mp hle'
-    omega
-  · intro n
-    have hle := (Nat.le_max_right _ _).trans (hhv n)
-    have hle' := (Nat.le_max_right _ _).trans hle
-    have := Int.toNat_le.mp hle'
-    omega
-  · intro n
-    have hle := (Nat.le_max_left _ _).trans (hvh n)
-    have hle' := (Nat.le_max_left _ _).trans hle
-    have := Int.toNat_le.mp hle'
-    omega
-  · intro n
-    have hle := (Nat.le_max_left _ _).trans (hvh n)
-    have hle' := (Nat.le_max_right _ _).trans hle
-    have := Int.toNat_le.mp hle'
-    omega
-  · intro n
-    have hle := (Nat.le_max_right _ _).trans (hvh n)
-    have hle' := (Nat.le_max_left _ _).trans hle
-    have := Int.toNat_le.mp hle'
-    omega
-  · intro n
-    have hle := (Nat.le_max_right _ _).trans (hvh n)
-    have hle' := (Nat.le_max_right _ _).trans hle
-    have := Int.toNat_le.mp hle'
-    omega
+  obtain ⟨hLB, hRB⟩ := pairedMarginBounds fun n ↦ (max_le_iff.mp (hhv n)).1
+  obtain ⟨hLT, hRT⟩ := pairedMarginBounds fun n ↦ (max_le_iff.mp (hhv n)).2
+  obtain ⟨hBL, hTL⟩ := pairedMarginBounds fun n ↦ (max_le_iff.mp (hvh n)).1
+  obtain ⟨hBR, hTR⟩ := pairedMarginBounds fun n ↦ (max_le_iff.mp (hvh n)).2
+  exact ⟨horizontal, vertical, hh, hv, hLB, hRB, hLT, hRT, hBL, hTL, hBR, hTR⟩
 
 omit [Countable V] in
 lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.exists_alternatingMargins_with_requirements
@@ -1545,43 +1496,11 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.exists_alternatingMargins_
     max (family.verticalRadiusRequirement E v) (horizontalRequirement v)
   obtain ⟨horizontal, vertical, hh, hv, hhv, hvh⟩ :=
     exists_alternating_dominating_sequences verticalStep horizontalStep
-  refine ⟨horizontal, vertical, hh, hv, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro n
-    exact (Nat.le_max_right _ _).trans (hhv n)
-  · intro n
-    exact (Nat.le_max_right _ _).trans (hvh n)
-  · intro n
-    have hreq : family.horizontalRadiusRequirement E (horizontal n) ≤
-        vertical n := (Nat.le_max_left _ _).trans (hhv n)
-    have hle : (((family.radiusLeft (horizontal n) : Int) +
-        family.baseLeft 1 - family.baseBottom 1).toNat) ≤ vertical n :=
-      (Nat.le_max_left _ _).trans hreq
-    have := Int.toNat_le.mp hle
-    omega
-  · intro n
-    have hreq : family.horizontalRadiusRequirement E (horizontal n) ≤
-        vertical n := (Nat.le_max_left _ _).trans (hhv n)
-    have hle : (((family.radiusRight (horizontal n) : Int) +
-        family.baseRight 1 - family.baseBottom 1).toNat) ≤ vertical n :=
-      (Nat.le_max_right _ _).trans hreq
-    have := Int.toNat_le.mp hle
-    omega
-  · intro n
-    have hreq : family.verticalRadiusRequirement E (vertical n) ≤
-        horizontal (n + 1) := (Nat.le_max_left _ _).trans (hvh n)
-    have hle : (((family.radiusBottom (vertical n) : Int) +
-        family.baseBottom 0 - family.baseLeft 0).toNat) ≤
-        horizontal (n + 1) := (Nat.le_max_left _ _).trans hreq
-    have := Int.toNat_le.mp hle
-    omega
-  · intro n
-    have hreq : family.verticalRadiusRequirement E (vertical n) ≤
-        horizontal (n + 1) := (Nat.le_max_left _ _).trans (hvh n)
-    have hle : (((family.radiusTop (vertical n) : Int) +
-        family.baseTop 0 - family.baseLeft 0).toNat) ≤
-        horizontal (n + 1) := (Nat.le_max_right _ _).trans hreq
-    have := Int.toNat_le.mp hle
-    omega
+  obtain ⟨hLB, hRB⟩ := pairedMarginBounds fun n ↦ (max_le_iff.mp (hhv n)).1
+  obtain ⟨hBL, hTL⟩ := pairedMarginBounds fun n ↦ (max_le_iff.mp (hvh n)).1
+  exact ⟨horizontal, vertical, hh, hv,
+    fun n ↦ (Nat.le_max_right _ _).trans (hhv n),
+    fun n ↦ (Nat.le_max_right _ _).trans (hvh n), hLB, hRB, hBL, hTL⟩
 
 omit [Countable V] in
 lemma
@@ -1620,52 +1539,14 @@ lemma
       vertical n := (Nat.le_max_left _ _).trans (hhv n)
   have hH (n : Nat) : family.fullHorizontalRequirement E (vertical n) ≤
       horizontal (n + 1) := (Nat.le_max_left _ _).trans (hvh n)
-  refine ⟨horizontal, vertical, hh, hv,
+  obtain ⟨hLB, hRB⟩ := pairedMarginBounds fun n ↦ (max_le_iff.mp (hV n)).1
+  obtain ⟨hLT, hRT⟩ := pairedMarginBounds fun n ↦ (max_le_iff.mp (hV n)).2
+  obtain ⟨hBL, hTL⟩ := pairedMarginBounds fun n ↦ (max_le_iff.mp (hH n)).1
+  obtain ⟨hBR, hTR⟩ := pairedMarginBounds fun n ↦ (max_le_iff.mp (hH n)).2
+  exact ⟨horizontal, vertical, hh, hv,
     fun n ↦ (Nat.le_max_right _ _).trans (hhv n),
     fun n ↦ (Nat.le_max_right _ _).trans (hvh n),
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro n
-    have hle := (Nat.le_max_left
-      (max
-        (((family.radiusLeft (horizontal n) : Int) + family.baseLeft 1 -
-          family.baseBottom 1).toNat)
-        (((family.radiusRight (horizontal n) : Int) + family.baseRight 1 -
-          family.baseBottom 1).toNat)) _).trans (hV n)
-    have := Int.toNat_le.mp ((Nat.le_max_left _ _).trans hle)
-    omega
-  · intro n
-    have hle := (Nat.le_max_left
-      (max
-        (((family.radiusLeft (horizontal n) : Int) + family.baseLeft 1 -
-          family.baseBottom 1).toNat)
-        (((family.radiusRight (horizontal n) : Int) + family.baseRight 1 -
-          family.baseBottom 1).toNat)) _).trans (hV n)
-    have := Int.toNat_le.mp ((Nat.le_max_right _ _).trans hle)
-    omega
-  · intro n
-    have hle := (Nat.le_max_right _ _).trans (hV n)
-    have := Int.toNat_le.mp ((Nat.le_max_left _ _).trans hle)
-    omega
-  · intro n
-    have hle := (Nat.le_max_right _ _).trans (hV n)
-    have := Int.toNat_le.mp ((Nat.le_max_right _ _).trans hle)
-    omega
-  · intro n
-    have hle := (Nat.le_max_left _ _).trans (hH n)
-    have := Int.toNat_le.mp ((Nat.le_max_left _ _).trans hle)
-    omega
-  · intro n
-    have hle := (Nat.le_max_left _ _).trans (hH n)
-    have := Int.toNat_le.mp ((Nat.le_max_right _ _).trans hle)
-    omega
-  · intro n
-    have hle := (Nat.le_max_right _ _).trans (hH n)
-    have := Int.toNat_le.mp ((Nat.le_max_left _ _).trans hle)
-    omega
-  · intro n
-    have hle := (Nat.le_max_right _ _).trans (hH n)
-    have := Int.toNat_le.mp ((Nat.le_max_right _ _).trans hle)
-    omega
+    hLB, hRB, hLT, hRT, hBL, hTL, hBR, hTR⟩
 
 /-- The margin, in grid steps, that contains the buffered connector of radius `radius` in both
 coordinate directions. -/
@@ -2177,10 +2058,7 @@ lemma PeriodicPlaneEmbedding.exists_alignedSharedLevel_choice
       _hLB, _hRB, _hLT, _hRT, _hBL, _hTL, _hBR, _hTR⟩ := hschedule
   let horizontalMargin := horizontal 0
   let verticalMargin := vertical 0
-  obtain ⟨coordinateCutoff, hcoordinateCutoff⟩ := exists_nat_ge
-    (max
-      (E.orbitBoxCoordinateBound (P.bufferedRadius (connectorRadius m)) 0)
-      (E.orbitBoxCoordinateBound (P.bufferedRadius (connectorRadius m)) 1))
+  let coordinateCutoff := E.connectorMarginRequirement (connectorRadius m)
   let extent := coordinateCutoff +
     2 * (family m).radiusBottom verticalMargin +
     2 * (family m).radiusTop verticalMargin +
@@ -2189,76 +2067,20 @@ lemma PeriodicPlaneEmbedding.exists_alignedSharedLevel_choice
   have hcoordinateCutoffExtent : coordinateCutoff ≤ extent := by
     dsimp only [extent]
     omega
-  have hcoordinateZero :
-      E.orbitBoxCoordinateBound (P.bufferedRadius (connectorRadius m)) 0 ≤
-        (extent : Real) :=
-    (le_max_left _ _).trans <| hcoordinateCutoff.trans <| by
-      exact_mod_cast hcoordinateCutoffExtent
-  have hcoordinateOne :
-      E.orbitBoxCoordinateBound (P.bufferedRadius (connectorRadius m)) 1 ≤
-        (extent : Real) :=
-    (le_max_right _ _).trans <| hcoordinateCutoff.trans <| by
-      exact_mod_cast hcoordinateCutoffExtent
-  have hconnector :
-      (P.orbitBox (P.bufferedRadius (connectorRadius m)) : Set V) ⊆
-        E.rectVertices (-(extent : Real)) extent
-          (-(extent : Real)) extent := by
-    intro v hv
-    have hv0 := E.abs_vertexCoord_le_orbitBoxCoordinateBound hv (0 : Fin 2)
-    have hv1 := E.abs_vertexCoord_le_orbitBoxCoordinateBound hv (1 : Fin 2)
-    rw [abs_le] at hv0 hv1
-    exact ⟨by linarith [hv0.1, hcoordinateZero],
-      hv0.2.trans hcoordinateZero,
-      by linarith [hv1.1, hcoordinateOne],
-      hv1.2.trans hcoordinateOne⟩
-  have hbottomWidth :
-      2 * ((family m).radiusBottom verticalMargin : Int) ≤
-        (extent : Int) - -(extent : Int) := by
-    dsimp only [extent]
-    push_cast
-    omega
-  have htopWidth :
-      2 * ((family m).radiusTop verticalMargin : Int) ≤
-        (extent : Int) - -(extent : Int) := by
-    dsimp only [extent]
-    push_cast
-    omega
-  have hbottomHeight :
-      ((family m).radiusBottom verticalMargin : Int) ≤
-        (extent : Int) - -(extent : Int) := by
-    dsimp only [extent]
-    push_cast
-    omega
-  have htopHeight :
-      ((family m).radiusTop verticalMargin : Int) ≤
-        (extent : Int) - -(extent : Int) := by
-    dsimp only [extent]
-    push_cast
-    omega
-  have hleftWidth :
-      ((family m).radiusLeft horizontalMargin : Int) ≤
-        (extent : Int) - -(extent : Int) := by
-    dsimp only [extent]
-    push_cast
-    omega
-  have hrightWidth :
-      ((family m).radiusRight horizontalMargin : Int) ≤
-        (extent : Int) - -(extent : Int) := by
-    dsimp only [extent]
-    push_cast
-    omega
-  have hleftHeight :
-      2 * ((family m).radiusLeft horizontalMargin : Int) ≤
-        (extent : Int) - -(extent : Int) := by
-    dsimp only [extent]
-    push_cast
-    omega
-  have hrightHeight :
-      2 * ((family m).radiusRight horizontalMargin : Int) ≤
-        (extent : Int) - -(extent : Int) := by
-    dsimp only [extent]
-    push_cast
-    omega
+  have hbound : (coordinateCutoff : Real) ≤ extent := Nat.cast_le.mpr hcoordinateCutoffExtent
+  have hconnector := (E.orbitBox_subset_connectorMarginSquare (connectorRadius m)).trans
+    (E.rectVertices_mono (neg_le_neg hbound) hbound (neg_le_neg hbound) hbound)
+  have hspan (r : Nat) (hr : r ≤ extent) :
+      2 * (r : Int) ≤ (extent : Int) - -(extent : Int) ∧
+      (r : Int) ≤ (extent : Int) - -(extent : Int) := by omega
+  obtain ⟨hbottomWidth, hbottomHeight⟩ := hspan ((family m).radiusBottom verticalMargin)
+    (by dsimp only [extent]; omega)
+  obtain ⟨htopWidth, htopHeight⟩ := hspan ((family m).radiusTop verticalMargin)
+    (by dsimp only [extent]; omega)
+  obtain ⟨hleftHeight, hleftWidth⟩ := hspan ((family m).radiusLeft horizontalMargin)
+    (by dsimp only [extent]; omega)
+  obtain ⟨hrightHeight, hrightWidth⟩ := hspan ((family m).radiusRight horizontalMargin)
+    (by dsimp only [extent]; omega)
   obtain ⟨bottom, top, left, right,
       hbottomSource, hbottomScore, htopSource, htopScore,
       hleftSource, hleftScore, hrightSource, hrightScore, hshared⟩ :=
@@ -2611,27 +2433,8 @@ lemma exists_cofinalIndex_uniform_tendsto_one_below_diagonal
     ∃ index : Nat → Nat, (∀ n, n ≤ index n) ∧
       ∀ k : Nat → Nat, (∀ n, k n < n + 1) →
         Tendsto (fun n ↦ f (k n) (index n)) atTop (nhds 1) := by
-  let defect : Nat → Nat → Real := fun k n ↦ 1 - f k n
-  have hdefect (k : Nat) : Tendsto (defect k) atTop (nhds 0) := by
-    simpa [defect] using
-      (tendsto_const_nhds (x := (1 : Real))).sub (hf k)
-  obtain ⟨index, hindex, hsum⟩ :=
-    exists_cofinalIndex_finsetSum_tendsto_zero defect hdefect
-  refine ⟨index, hindex, ?_⟩
-  intro k hk
-  have hnonneg (n : Nat) : 0 ≤ defect (k n) (index n) := by
-    exact sub_nonneg.mpr (hle (k n) (index n))
-  have hupper (n : Nat) : defect (k n) (index n) ≤
-      ∑ j ∈ Finset.range (n + 1), defect j (index n) := by
-    exact Finset.single_le_sum
-      (s := Finset.range (n + 1))
-      (f := fun j ↦ defect j (index n))
-      (fun j _hj ↦ sub_nonneg.mpr (hle j (index n)))
-      (Finset.mem_range.mpr (hk n))
-  have hzero : Tendsto (fun n ↦ defect (k n) (index n))
-      atTop (nhds 0) := squeeze_zero hnonneg hupper hsum
-  have hone := (tendsto_const_nhds (x := (1 : Real))).sub hzero
-  simpa [defect] using hone
+  simpa only [Nat.max_zero] using
+    uniform_cofinal_diagonal_below_growing_cutoff f hf hle (fun _ ↦ 0)
 
 /-! ## H. Crossings from boundary scores and four-shift templates -/
 
@@ -2995,52 +2798,34 @@ lemma fourShift_crossing_tendsto_one_of_coordBounds
       hbottomLimit htopLimit pad hpad
   refine ⟨radius, ?_⟩
   intro width height hwidth hheight hx hy
-  apply hcross width height hwidth hheight
-  · intro n v
+  have hvertical (n : Nat) (v : PreferenceGridVertex (width n) (height n)) :
+      P.shift (preferenceGridSite v + verticalShift (-(pad n))) ''
+        (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
+          E.rectVertices (-(M n : Real)) (M n + width n : Real)
+            (-(M n : Real) - pad n) (M n + height n - pad n : Real) := by
     simpa only [verticalShift_zero_apply, verticalShift_one_apply,
       Int.cast_zero, add_zero, Int.cast_neg, sub_eq_add_neg] using
       E.preferenceGrid_orbitBox_subset_translated_rect
         (P.bufferedRadius (radius n)) (M n) (width n) (height n)
         (verticalShift (-(pad n))) (hx n) (hy n) v
-  · intro n v
-    have hbase := E.preferenceGrid_orbitBox_subset_translated_rect
-      (P.bufferedRadius (radius n)) (M n) (width n) (height n)
-      (verticalShift (-(pad n))) (hx n) (hy n) v
-    have hbase' :
-        P.shift (preferenceGridSite v + verticalShift (-(pad n))) ''
-          (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
-            E.rectVertices (-(M n : Real)) (M n + width n : Real)
-              (-(M n : Real) - pad n) (M n + height n - pad n : Real) := by
-      simpa only [verticalShift_zero_apply, verticalShift_one_apply,
-        Int.cast_zero, add_zero, Int.cast_neg, sub_eq_add_neg] using hbase
-    apply hbase'.trans
-    apply E.rectVertices_mono le_rfl le_rfl le_rfl
-    have hp : (0 : Real) ≤ pad n := by exact_mod_cast hpad n
-    linarith
-  · intro n v
+  have hhorizontal (n : Nat) (v : PreferenceGridVertex (width n) (height n)) :
+      P.shift (preferenceGridSite v + horizontalShift (-(pad n))) ''
+        (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
+          E.rectVertices (-(M n : Real) - pad n) (M n + width n - pad n : Real)
+            (-(M n : Real)) (M n + height n : Real) := by
     simpa only [horizontalShift_zero_apply, horizontalShift_one_apply,
       Int.cast_zero, add_zero, Int.cast_neg, sub_eq_add_neg] using
       E.preferenceGrid_orbitBox_subset_translated_rect
         (P.bufferedRadius (radius n)) (M n) (width n) (height n)
         (horizontalShift (-(pad n))) (hx n) (hy n) v
-  · intro n v
-    have hbase := E.preferenceGrid_orbitBox_subset_translated_rect
-      (P.bufferedRadius (radius n)) (M n) (width n) (height n)
-      (horizontalShift (-(pad n))) (hx n) (hy n) v
-    have hbase' :
-        P.shift (preferenceGridSite v + horizontalShift (-(pad n))) ''
-          (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
-            E.rectVertices (-(M n : Real) - pad n)
-              (M n + width n - pad n : Real)
-              (-(M n : Real)) (M n + height n : Real) := by
-      simpa only [horizontalShift_zero_apply, horizontalShift_one_apply,
-        Int.cast_zero, add_zero, Int.cast_neg, sub_eq_add_neg] using hbase
-    apply hbase'.trans
-    apply E.rectVertices_mono le_rfl
-    · have hp : (0 : Real) ≤ pad n := by exact_mod_cast hpad n
-      linarith
-    · exact le_rfl
-    · exact le_rfl
+  have hpadLe (n : Nat) (x : Real) : x - pad n ≤ x + pad n := by
+    have hp : (0 : Real) ≤ pad n := by exact_mod_cast hpad n
+    exact (sub_le_self x hp).trans (le_add_of_nonneg_right hp)
+  refine hcross width height hwidth hheight hvertical ?_ hhorizontal ?_
+  · exact fun n v ↦ (hvertical n v).trans
+      (E.rectVertices_mono le_rfl le_rfl le_rfl (hpadLe n _))
+  · exact fun n v ↦ (hhorizontal n v).trans
+      (E.rectVertices_mono le_rfl (hpadLe n _) le_rfl le_rfl)
 
 end PeriodicPlaneEmbedding
 
