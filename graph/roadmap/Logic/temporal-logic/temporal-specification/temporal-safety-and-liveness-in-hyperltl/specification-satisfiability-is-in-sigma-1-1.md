@@ -7,7 +7,7 @@ Atomic propositions are drawn from a fixed countably infinite supply. Consider t
 A good expansion adds pages for:
 
 - the reduction of satisfiability by a nonempty set of traces to HyperLTL satisfiability, which allows the empty set;
-- the $\Sigma^1_1$ bound for HyperLTL satisfiability with $\mathrm{AP}$ part of the input, since [the existing page](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-is-sigma-1-1-complete.md) fixes $\mathrm{AP}$;
+- the $\Sigma^1_1$ bound for HyperLTL satisfiability with $\mathrm{AP}$ part of the input;
 - the closure of $\Sigma^1_1$ under preimages by computable functions.
 
 ## Depends on
@@ -19,7 +19,7 @@ A good expansion adds pages for:
 ## Proof depends on
 
 - [Folding an LTL requirement into a universal trace block](fold-ltl-into-universal-trace-block.md)
-- [HyperLTL satisfiability is Σ¹₁-complete](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-is-sigma-1-1-complete.md): membership, for a fixed $\mathrm{AP}$.
+- [HyperLTL satisfiability is in Σ¹₁](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-sigma-1-1/hyperltl-satisfiability-is-in-sigma-1-1.md): membership, for a fixed $\mathrm{AP}$.
 - The reduction from satisfiability by a nonempty set of traces to satisfiability, the $\Sigma^1_1$ bound for HyperLTL satisfiability with $\mathrm{AP}$ part of the input, and the closure of $\Sigma^1_1$ under computable preimages. These are distinct prerequisites with no page here; see `## Expansion`.
 
 ## Sources

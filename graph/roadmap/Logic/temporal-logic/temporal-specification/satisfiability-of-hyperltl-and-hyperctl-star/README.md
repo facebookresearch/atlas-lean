@@ -6,7 +6,7 @@ The satisfiability, realizability and alternation-level problems of HyperLTL and
 - [HyperCTL* satisfiability is Σ²₁-complete](hyperctl-star-satisfiability-is-sigma-2-1.md)
 - [The class Σ²₁ of existential third-order arithmetic](existential-third-order-arithmetic-sigma-2-1.md)
 - [Membership in a HyperLTL alternation level is Π¹₁-complete](hyperltl-alternation-level-membership-is-pi-1-1.md)
-- [HyperLTL satisfiability is Σ¹₁-complete](hyperltl-satisfiability-is-sigma-1-1-complete.md)
+- [Σ¹₁-completeness of HyperLTL satisfiability](hyperltl-satisfiability-sigma-1-1/README.md)
 - [HyperLTL over one proposition expresses HyperLTL over every finite alphabet](hyperltl-over-one-proposition.md)
 - [Recurring computations of two-counter machines as models of HyperLTL sentences](recurring-computations-as-hyperltl-models.md)
 - [HyperLTL satisfiability over ultimately periodic traces is Σ¹₁-complete for every nonempty finite alphabet](periodic-hyperltl-satisfiability-over-nonempty-alphabets.md)

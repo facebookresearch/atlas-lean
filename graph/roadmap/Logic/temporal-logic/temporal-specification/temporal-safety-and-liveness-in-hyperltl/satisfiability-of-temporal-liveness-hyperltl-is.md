@@ -22,7 +22,7 @@ Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithm
 - [Folding an LTL requirement into a universal trace block](fold-ltl-into-universal-trace-block.md)
 - [Satisfiability, validity and model checking of LTL are PSPACE-complete](../../../../TheoryOfComputation/completeness-other-classes/satisfiability-and-model-checking-for-linear-tem/ltl-pspace-complete.md)
 - [Effective reduction of HyperLTL specifications to liveness](hyperltl-specification-liveness-reduction.md)
-- [HyperLTL satisfiability is Σ¹₁-complete](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-is-sigma-1-1-complete.md)
+- [HyperLTL satisfiability is in Σ¹₁](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-sigma-1-1/hyperltl-satisfiability-is-in-sigma-1-1.md)
 - [The hierarchy is closed under computable precomposition](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/comp-closure.md)
 
 ## Sources

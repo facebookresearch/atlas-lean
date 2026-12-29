@@ -25,7 +25,7 @@ A good expansion combines the reduction from recurring computations of two-count
 
 ## Related topics
 
-- [HyperLTL satisfiability is Σ¹₁-complete](hyperltl-satisfiability-is-sigma-1-1-complete.md)
+- [HyperLTL satisfiability is Σ¹₁-complete](hyperltl-satisfiability-sigma-1-1/hyperltl-satisfiability-sigma-1-1-completeness.md)
 
 ## Sources
 
