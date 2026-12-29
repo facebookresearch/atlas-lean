@@ -14,7 +14,7 @@ For every sufficiently small $\varepsilon>0$, take any nearby configuration $Z_k
 ## Depends on
 
 - [Good configurations for backward hard-sphere transport](good-hard-sphere-configurations.md): $\mathcal G_k(\varepsilon_0)$
-- [Hard-sphere N-particle flow and s-particle marginals](../hard-sphere-dynamics-and-marginals.md): hard-sphere scattering
+- [Hard-sphere phase space, collision law and pathological trajectories](hard-sphere-phase-space-and-collision-dynamics.md): hard-sphere scattering
 
 ## Proof depends on
 
