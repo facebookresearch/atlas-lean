@@ -22,7 +22,7 @@ The original equation also has the solution $y(x)=0$.
 
 ## Proof depends on
 
-- [Integrating factors depending on one coordinate](one-coordinate-integrating-factors.md): the factor depends on $y$ alone.
+- [Integrating factors depending on one coordinate](integrating-factors-depending-on-one-coordinate.md): the factor depends on $y$ alone.
 - [Derivative of the logarithm of absolute value on each half-line](derivative-of-log-abs-on-half-lines.md)
 
 ## Sources
