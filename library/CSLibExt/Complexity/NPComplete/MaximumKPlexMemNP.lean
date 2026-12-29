@@ -10,30 +10,22 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MaximumKPlexDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.EdgeListCheck
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PairProjection
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 
 /-!
 # MAXIMUM K-PLEX belongs to NP
 
-A certificate for an instance `(n, E, c)` has two parts.
-
-* A certificate of GRAPH COLORING for `(n, E, n)`, checked by
-  `GraphColoring.Verification.gcCheck`. Every graph on `n` vertices is `n`-colorable, so this part
-  only checks that the edge list `E` is well formed (`GraphColoring.EdgeListCheck`).
-* A list `T` of pairs `(v, J)`: the vertices `v` of a `k`-plex `S` in increasing order, each with
-  the increasing list `J` of the positions in `T` of its neighbours in `S`. The check `check`
-  asks that `T` has `c` entries, that `c > 0`, that the vertices increase and are below `n`, and
-  that for each entry the positions increase and are below `c`, each names a vertex joined to `v`
-  by an edge of `E`, and there are at least `c - k` of them.
+A certificate for an instance `(n, E, c)` is a list `T` of pairs `(v, J)`: the vertices `v`
+of a `k`-plex `S` in increasing order, each with the increasing list `J` of the positions in `T`
+of its neighbours in `S`. The check `check` asks that `T` has `c` entries, that `c > 0`, that
+the vertices increase and are below `n`, and that for each entry the positions increase and are
+below `c`, each names a vertex joined to `v` by an edge of `E`, and there are at least `c - k`
+of them. The verifier checks well-formedness of the edge list directly on the decoded instance.
 
 The vertex count is only compared, never unrolled. A `k`-plex with more than `k` vertices has no
 isolated vertex, so its size is at most `k + 2 |E|`, and the certificate stays polynomially
@@ -41,17 +33,13 @@ bounded.
 
 * `check_sound`, `check_complete`: a passing certificate on a well-formed edge list gives a
   well-formed instance with a `k`-plex of size `c`, and a `k`-plex of size `c` of a well-formed
-  instance gives a passing certificate (`certificateOf`). With the GRAPH COLORING part, the
-  certificate has at most `200 (|x| + k + 1)³` bits on an encoding `x` (`length_certificate_le`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  it to `check`.
+  instance gives a passing certificate (`certificateOf`). It has at most `200 (|x| + k + 1)³` bits
+  on an encoding `x` (`length_certificate_le`).
+* `checkPoly`: the decoded checks run in polynomial time.
 * `maximumKPlexDec_mem_NP`: MAXIMUM K-PLEX belongs to NP for every `k`, and
   `maximumKPlex_mem_NP` for every `k ≥ 1`.
 
-The check and its proofs follow the layout of `ConjunctiveBooleanQueryMemNP`; the private lemmas
-copied or adapted from it, or from `PolynomialEncoding/FrameLoop.lean`, say so where they are
-stated.
+The check and its proofs follow the layout of `ConjunctiveBooleanQueryMemNP`.
 
 Source: derived here.
 -/
@@ -61,10 +49,9 @@ Source: derived here.
 namespace MetaMathlibExt.Complexity.NPComplete.MaximumKPlex
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit polyPair)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
+open DecodedInputTests
 
 /-! ### The check on decoded instances -/
 
@@ -273,253 +260,60 @@ private theorem card_le_of_isKPlex {k n c : ℕ} {E : List (ℕ × ℕ)} {S : Fi
     rw [hlen] at this
     omega
 
-/-! ### The check on raw bit strings -/
+/-! ### Polynomial-time checks on decoded inputs -/
 
-/-- The keys of consecutive frames of `xs` increase, and the last is below the key of `top`. -/
-private def ascRaw (key : List Bool → List Bool) (xs top : List Bool) : Bool :=
-  xs.isEmpty ||
-    all2 (fun _ a b => decide (decodeNat (key a) < decodeNat (key b))) [] xs
-      (afterFrame xs ++ delimit top)
+private theorem checksAsc {α : Type} [BitstringEncoding α] {l : α → List ℕ} {n : α → ℕ}
+    (hl : Reads l) (hn : Reads n) : Checks (fun x => ascBelow (l x) (n x) = true) := by
+  have ha : PolyRaw (fun z : List ℕ × ℕ => ascBelow z.1 z.2) := by
+    simp only [ascBelow, ← List.drop_one]
+    apply PolyRaw.all_comp
+    · exact (PolyRaw.fst.pair ((PolyRaw.fst.drop_comp (PolyRaw.const 1)).append
+        PolyRaw.snd.singleton)).comp PolyRaw.zip
+    · fun_prop
+  obtain ⟨P, hp, ep⟩ := hl.pair hn
+  exact ⟨_, hp.comp (polyDecodeThen ha.isPolyTime false), fun hd => by simp [ep hd]⟩
 
-/-- The vertex at position `t` of the certificate `W` is joined to `v` by an edge of `E`, read on
-`delimit (delimit v ++ (delimit W ++ E)) ++ t`. -/
-private def adjRaw (ctx t : List Bool) : Bool :=
-  anyF GraphColoring.EdgeListCheck.joinsRaw
-    (delimit (firstFrame ctx) ++ firstFrame (frameAt t (firstFrame (afterFrame ctx))))
-    (afterFrame (afterFrame ctx))
-
-/-- An entry `e` of the certificate `W`, read on `delimit (delimit c ++ (delimit W ++ E)) ++ e`. -/
-private def entryRaw (k : ℕ) (ctx e : List Bool) : Bool :=
-  ascRaw id (afterFrame e) (firstFrame ctx) &&
-    allF adjRaw (delimit (firstFrame e) ++ afterFrame ctx) (afterFrame e) &&
-    frameLt (firstFrame ctx) (afterFrame e ++ List.replicate (k + 1) false)
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (k : ℕ) (x w : List Bool) : Bool :=
-  frameCountEq (afterFrame (afterFrame x)) w && !(afterFrame (afterFrame x)).isEmpty &&
-    ascRaw firstFrame w (delimit (firstFrame x)) &&
-    allF (entryRaw k) (delimit (afterFrame (afterFrame x)) ++
-      (delimit w ++ firstFrame (afterFrame x))) w
-
-/-! ### The raw check reads the decoded instance -/
-
--- A copy of the private `decodeNat_eq_of_decode` of `ConjunctiveBooleanQueryMemNP.lean`.
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
--- A copy of the private `blocks_of_decode` of `PolynomialEncoding/FrameLoop.lean`: a decoded list
--- is a sequence of frames whose payloads decode.
-private theorem frames_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    ∃ bs, undelimitBlocks x = some bs ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
-private theorem map_eq_of_forall₂ {α : Type} [BitstringEncoding α] (g : List Bool → ℕ)
-    (f : α → ℕ) (hf : ∀ b a, bitDecode (α := α) b = some a → g b = f a) :
-    ∀ {bs : List (List Bool)} {as : List α},
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as → bs.map g = as.map f
-  | _, _, .nil => rfl
-  | _, _, .cons hba h => by simp [hf _ _ hba, map_eq_of_forall₂ g f hf h]
-
-private theorem firstFrame_delimit' (p : List Bool) : firstFrame (delimit p) = p := by
-  simpa using firstFrame_delimit p []
-
-private theorem ascRaw_eq {α : Type} [BitstringEncoding α] (key : List Bool → List Bool)
-    (f : α → ℕ) (hf : ∀ b a, bitDecode (α := α) b = some a → decodeNat (key b) = f a)
-    {xs : List Bool} {as : List α} (hxs : bitDecode (α := List α) xs = some as)
-    (top : List Bool) :
-    ascRaw key xs top = ascBelow (as.map f) (decodeNat (key top)) := by
-  obtain ⟨bs, hb, hfa⟩ := frames_of_decode hxs
-  have ex : xs = (bs.map delimit).flatten :=
-    Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb
-  have hmap := map_eq_of_forall₂ (fun b => decodeNat (key b)) f hf hfa
-  subst ex
-  cases bs with
-  | nil =>
-    cases hfa
-    rfl
-  | cons b bs =>
-    have hafter : afterFrame ((b :: bs).map delimit).flatten ++ delimit top =
-        ((bs ++ [top]).map delimit).flatten := by
-      simp
-    have hne : (((b :: bs).map delimit).flatten).isEmpty = false := by
-      cases b <;> rfl
-    have hlen : decide ((b :: bs).length = (bs ++ [top]).length) = true := by simp
-    have htail : ((b :: bs).map fun b => decodeNat (key b)).tail ++ [decodeNat (key top)] =
-        (bs ++ [top]).map fun b => decodeNat (key b) := by simp
-    rw [ascRaw, hne, Bool.false_or, hafter, all2_frames, ← hmap, ascBelow, hlen, Bool.true_and,
-      htail, List.zip_map, List.all_map]
-    rfl
-
-private theorem replicate_false_eq (m : ℕ) :
-    List.replicate m false = ((List.replicate m ([] : List Bool)).map delimit).flatten := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [List.replicate_succ, List.replicate_succ, List.map_cons, List.flatten_cons, ← ih]
-    rfl
-
-private theorem frameLt_pad {J : List Bool} {Jl : List ℕ} (hJ : bitDecode J = some Jl)
-    (C : List Bool) (m : ℕ) :
-    frameLt C (J ++ List.replicate m false) = decide (decodeNat C < Jl.length + m) := by
-  obtain ⟨bs, hb, hf⟩ := frames_of_decode hJ
-  have ex : J = (bs.map delimit).flatten :=
-    Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb
-  have hpad : J ++ List.replicate m false = ((bs ++ List.replicate m []).map delimit).flatten := by
-    rw [List.map_append, List.flatten_append, ← ex, ← replicate_false_eq]
-  unfold frameLt
-  rw [hpad, undelimitBlocks_flatten_delimit]
-  simp [hf.length_eq]
-
--- The vertex at a binary position of a decoded certificate, and `0` past its end.
-private theorem frameAt_fst {W : List Bool} {T : Certificate} (hW : bitDecode W = some T)
-    (t : List Bool) :
-    decodeNat (firstFrame (frameAt t W)) = (T.map Prod.fst).getD (decodeNat t) 0 := by
-  by_cases h : decodeNat t < T.length
-  · have hd := frameAt_decode hW h
-    rw [List.getD_eq_getElem _ _ (by simpa using h), List.getElem_map]
-    generalize T[decodeNat t] = e at hd
-    obtain ⟨v, J⟩ := e
-    exact decodeNat_eq_of_decode (decode_pair_fields hd).1
-  · rw [List.getD_eq_default _ _ (by simpa using h)]
-    obtain ⟨bs, hb, hf⟩ := frames_of_decode hW
-    have he : frameAt t W = [] := by
-      simp only [frameAt, hb]
-      exact List.getD_eq_default _ _ (by rw [hf.length_eq]; omega)
-    rw [he]
-    rfl
-
-private theorem adjRaw_eq (V W Es t : List Bool) {T : Certificate} {E : List (ℕ × ℕ)}
-    (hW : bitDecode W = some T) (hE : bitDecode Es = some E) :
-    adjRaw (delimit V ++ (delimit W ++ Es)) t =
-      joined E (decodeNat V) ((T.map Prod.fst).getD (decodeNat t) 0) := by
-  simp only [adjRaw, firstFrame_delimit, afterFrame_delimit]
-  rw [GraphColoring.EdgeListCheck.anyF_joinsRaw hE, frameAt_fst hW]
-  rfl
-
-private theorem entryRaw_eq (k : ℕ) (C W Es e : List Bool) {T : Certificate}
-    {E : List (ℕ × ℕ)} {entry : ℕ × List ℕ} (hW : bitDecode W = some T)
-    (hE : bitDecode Es = some E) (he : bitDecode e = some entry) :
-    entryRaw k (delimit C ++ (delimit W ++ Es)) e = entryOk k (decodeNat C) E T entry := by
-  obtain ⟨v, J⟩ := entry
-  obtain ⟨hv, hJ⟩ := decode_pair_fields he
-  simp only [entryRaw, entryOk, firstFrame_delimit, afterFrame_delimit]
-  rw [ascRaw_eq id id (fun b a hb => decodeNat_eq_of_decode hb) hJ, frameLt_pad hJ,
-    allF_decode hJ (fun t a ht => by rw [adjRaw_eq _ _ _ t hW hE, decodeNat_eq_of_decode ht]),
-    decodeNat_eq_of_decode hv, List.map_id]
-  rfl
-
-private theorem not_isEmpty_eq (C : List Bool) : (!C.isEmpty) = decide (0 < decodeNat C) := by
-  cases C with
-  | nil => rfl
-  | cons b C =>
-    have h : decodeNat (b :: C) ≠ 0 := fun h => by simpa using (decodeNat_eq_zero_iff _).mp h
-    simp [Nat.pos_of_ne_zero h]
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq (k : ℕ) {x w : List Bool} {n c : ℕ} {E : List (ℕ × ℕ)}
-    {T : Certificate} (hx : bitDecode (α := MaximumKPlexInstance) x = some (n, E, c))
-    (hw : bitDecode w = some T) : checkRaw k x w = check k (n, E, c) T := by
-  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hE, hC⟩ := decode_pair_fields hx₁
-  have en := decodeNat_eq_of_decode hN
-  have ec := decodeNat_eq_of_decode hC
-  simp only [checkRaw, check]
-  rw [frameCountEq_decode hw, not_isEmpty_eq,
-    ascRaw_eq firstFrame Prod.fst
-      (fun b a hb => by
-        obtain ⟨a₁, a₂⟩ := a
-        exact decodeNat_eq_of_decode (decode_pair_fields hb).1) hw,
-    allF_decode hw (fun e entry he => entryRaw_eq k _ _ _ e hw hE he),
-    firstFrame_delimit', en, ec]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyAscRaw {key X Top : List Bool → List Bool} (hkey : IsPolyTime key)
-    (hX : IsPolyTime X) (hTop : IsPolyTime Top) :
-    IsPolyTime fun s => ascRaw key (X s) (Top s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hP : IsPolyTime fun s => decide (decodeNat (key (firstFrame (afterFrame s))) <
-      decodeNat (key (afterFrame (afterFrame s)))) :=
-    polyNatLt ((hA.comp hF).comp hkey) ((hA.comp hA).comp hkey)
-  exact combine Bool.or (hX.comp polyIsEmpty)
-    (polyAll2 (P := fun _ a b => decide (decodeNat (key a) < decodeNat (key b))) hP
-      (polyConst []) hX (polyAppend (hX.comp hA) (hTop.comp polyDelimit)))
-
-private theorem polyAdjRaw : IsPolyTime fun s => adjRaw (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  exact polyAnyF GraphColoring.EdgeListCheck.isPolyTime_joinsRaw
-    (polyPack (hF.comp hF) ((polyFrameAt hA ((hF.comp hA).comp hF)).comp hF))
-    ((hF.comp hA).comp hA)
-
-private theorem polyEntryRaw (k : ℕ) :
-    IsPolyTime fun s => entryRaw k (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hid : IsPolyTime (id : List Bool → List Bool) :=
-    isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst
-  exact combine Bool.and (combine Bool.and
-    (polyAscRaw hid (hA.comp hA) (hF.comp hF))
-    (polyAllF polyAdjRaw (polyPack (hA.comp hF) (hF.comp hA)) (hA.comp hA)))
-    (polyFrameLt (hF.comp hF) (polyAppend (hA.comp hA) (polyConst _)))
-
-private theorem polyCheckRaw (k : ℕ) {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw k (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hC := (hX.comp hA).comp hA
-  exact combine Bool.and (combine Bool.and (combine Bool.and
-    (polyFrameCountEq hC hW) (polyNotB (hC.comp polyIsEmpty)))
-    (polyAscRaw hF hW ((hX.comp hF).comp polyDelimit)))
-    (polyAllF (polyEntryRaw k) (polyPack hC (polyPack hW ((hX.comp hA).comp hF))) hW)
-
-/-- **The verifier.** The instance and the second part `afterFrame w` of the certificate decode,
-the first part `firstFrame w` passes the check of GRAPH COLORING for `(n, E, n)`, and the raw
-check passes. -/
-private def verify (k : ℕ) (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := MaximumKPlexInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) (afterFrame q.2)).isSome &&
-    GraphColoring.Verification.gcCheck (GraphColoring.EdgeListCheck.oneColorPerVertex q.1)
-      (firstFrame q.2) &&
-    checkRaw k q.1 (afterFrame q.2)
-
--- Adapted from the private `polyVerify` of `ConjunctiveBooleanQueryMemNP.lean`.
-private theorem polyVerify (k : ℕ) : IsPolyTime (verify k) := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable MaximumKPlexInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-      polyDecodable_nat)
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_list polyDecodable_nat))
-  have hgc := (polyPair (hX.comp GraphColoring.EdgeListCheck.isPolyTime_oneColorPerVertex)
-      (hW.comp polyFirstFrame)).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (hinst _ hX)
-    (hcert _ (hW.comp polyAfterFrame))) hgc) (polyCheckRaw k hX (hW.comp polyAfterFrame))
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+private theorem checkPoly (k : ℕ) : Checks (fun z : MaximumKPlexInstance × Certificate =>
+    WellFormed z.1 ∧ check k z.1 z.2 = true) := by
+  have h : Reads (fun z : MaximumKPlexInstance × Certificate => z) := Reads.self
+  have hn := h.fst.fst
+  have hE := h.fst.snd.fst
+  have hc := h.fst.snd.snd
+  have hpos := Checks.lt (Reads.const 0) hc
+  apply Checks.and
+  · unfold WellFormed
+    apply Checks.and _ hpos
+    apply Checks.and
+    · have hd : PolyRaw (fun E : List (ℕ × ℕ) => decide (E.dedup = E)) := by fun_prop
+      obtain ⟨E, he, ee⟩ := hE
+      exact ⟨_, he.comp (polyDecodeThen hd.isPolyTime false), fun hx => by
+        simp [ee hx, List.dedup_eq_self]⟩
+    · apply Checks.all hE
+      exact (Checks.lt Reads.self.snd.fst hn.lift).and ((Checks.lt Reads.self.snd.snd hn.lift).and
+        ((Checks.eq Reads.self.snd.fst Reads.self.snd.snd).not.and
+          (Checks.edge hE.lift Reads.self.snd.snd Reads.self.snd.fst).not))
+  have hv : Reads (fun z : MaximumKPlexInstance × Certificate => z.2.map Prod.fst) := by
+    have hm : PolyRaw (fun T : Certificate => T.map Prod.fst) := by fun_prop
+    obtain ⟨T, ht, et⟩ := h.snd
+    obtain ⟨F, hf, ef⟩ := Decodable.canon (α := Certificate)
+    obtain ⟨M, hm, em⟩ := hm
+    refine ⟨_, (ht.comp hf).comp hm, fun hd => ?_⟩
+    simp only [Function.comp_apply, ef _ _ (et hd), em, bitDecode_bitEncode]
+  simp only [check, entryOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, joined_iff]
+  apply Checks.and (((Checks.lengthEq h.snd hc).and hpos).and (checksAsc hv hn))
+  apply Checks.all h.snd
+  have hj : Reads (fun z : (MaximumKPlexInstance × Certificate) × ℕ × List ℕ => z.2.2) :=
+    Reads.self.snd.snd
+  apply Checks.and _ (Checks.lt hc.lift (Decoded.Readable.add (Decoded.Readable.len hj)
+    (Reads.const (k + 1))))
+  apply Checks.and (checksAsc hj hc.lift)
+  apply Checks.all hj
+  have ht : Reads (fun z : ((MaximumKPlexInstance × Certificate) × ℕ × List ℕ) × ℕ =>
+      (z.1.1.2.map Prod.fst).getD z.2 0) := Decoded.Readable.get hv.lift.lift Reads.self.snd 0
+  exact (Checks.edge hE.lift.lift Reads.self.fst.snd.fst ht).or
+    (Checks.edge hE.lift.lift ht Reads.self.fst.snd.fst)
 
 /-! ### The certificate is short -/
-
--- A copy of the private `size_decodeNat_le` of `ConjunctiveBooleanQueryMemNP.lean`.
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
 private theorem length_encode_entry_le (v : ℕ) (J : List ℕ) (A : ℕ) (hv : v.size ≤ A)
     (hJ : ∀ t ∈ J, t.size ≤ A) :
@@ -529,44 +323,26 @@ private theorem length_encode_entry_le (v : ℕ) (J : List ℕ) (A : ℕ) (hv : 
   simp only [List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat]
   omega
 
--- Adapted from the private `length_encode_pairs_le` of `ConjunctiveBooleanQueryMemNP.lean`.
-private theorem length_encode_certificate_le (T : Certificate) (B : ℕ)
-    (h : ∀ e ∈ T, (bitEncode e).length ≤ B) :
-    (bitEncode T).length ≤ T.length * (2 * B + 1) := by
-  induction T with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons e T ih =>
-    have he := h e (List.mem_cons_self ..)
-    have hT := ih fun f hf => h f (List.mem_cons_of_mem _ hf)
-    change (delimit (bitEncode e) ++ bitEncode T).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons]
-    nlinarith
-
-/-- **The certificate is short.** On an encoding `x` of an instance with a `k`-plex `S` of size
-`c`, the certificate built from a GRAPH COLORING certificate `w₁` of the size that
-`GraphColoring.Verification.graphColoringDec_iff` gives and from `certificateOf E S` has at most
-`200 (|x| + k + 1)³` bits. -/
-private theorem length_certificate_le {k n c : ℕ} {E : List (ℕ × ℕ)} {x w₁ : List Bool}
+/-- On an encoding `x` of an instance with a `k`-plex `S` of size `c`, the certificate
+`certificateOf E S` has at most `200 (|x| + k + 1)³` bits. -/
+private theorem length_certificate_le {k n c : ℕ} {E : List (ℕ × ℕ)} {x : List Bool}
     (hx : bitDecode (α := MaximumKPlexInstance) x = some (n, E, c)) {S : Finset (Fin n)}
-    (hS : S.card = c) (hk : IsKPlex (Graph (n, E, c)) k S)
-    (hw₁ : w₁.length ≤ 15 * ((GraphColoring.EdgeListCheck.oneColorPerVertex x).length + 1) ^ 2) :
-    (delimit w₁ ++ bitEncode (certificateOf E S)).length ≤ 200 * (x.length + (k + 1)) ^ 3 := by
-  have hred := GraphColoring.EdgeListCheck.length_oneColorPerVertex_le x
-  have hE := Cslib.Complexity.PolynomialEncoding.decoded_middle_list_length_le hx
+    (hS : S.card = c) (hk : IsKPlex (Graph (n, E, c)) k S) :
+    (bitEncode (certificateOf E S)).length ≤ 200 * (x.length + (k + 1)) ^ 3 := by
+  have hE := decoded_middle_list_length_le hx
   have hcS := card_le_of_isKPlex hk
   rw [hS] at hcS
-  obtain ⟨N, r, rfl, hN, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  obtain ⟨Es, C, rfl, -, hC⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr
-  set m := (delimit N ++ (delimit Es ++ C)).length with hm
-  have hNm : N.length ≤ m := by simp only [hm, List.length_append, length_delimit]; omega
-  have hCm : C.length ≤ m := by simp only [hm, List.length_append, length_delimit]; omega
-  have hm₂ : 2 ≤ m := by simp only [hm, List.length_append, length_delimit]; omega
+  set m := x.length
   have hn : n.size ≤ m + 1 := by
-    rw [← decodeNat_eq_of_decode hN]
-    exact (size_decodeNat_le N).trans (by omega)
+    obtain ⟨N, r, hx', hN, -⟩ := decoded_pair_parts hx
+    have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le N
+    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
+      show decodeNat N = n from Option.some.inj hN, BinaryNatEncoding.length_encodeNat] at h
+    simp only [m, hx', List.length_append, length_delimit]
+    omega
   have hc : c.size ≤ m + 1 := by
-    rw [← decodeNat_eq_of_decode hC]
-    exact (size_decodeNat_le C).trans (by omega)
+    have hcn : c ≤ n := by simpa [hS] using Finset.card_le_univ S
+    exact (Nat.size_le_size hcn).trans hn
   have hlenL : (S.sort (· ≤ ·)).length = c := by rw [Finset.length_sort, hS]
   have hentry : ∀ e ∈ certificateOf E S,
       (bitEncode e).length ≤ (2 * (m + 1) + 1) * (c + 1) := by
@@ -584,23 +360,16 @@ private theorem length_certificate_le {k n c : ℕ} {E : List (ℕ × ℕ)} {x w
         joined E u.val (((S.sort (· ≤ ·)).map Fin.val).getD t 0)).length ≤ c :=
       (List.length_filter_le _ _).trans (by rw [List.length_range, hlenL])
     nlinarith
-  have hT := length_encode_certificate_le _ _ hentry
+  have hT := length_bitEncode_list_le hentry
   have hTl : (certificateOf E S).length = c := by
     simp only [certificateOf, List.length_map, hlenL]
   rw [hTl] at hT
-  simp only [List.length_append, length_delimit]
   set M := m + (k + 1)
   have h₁ : 2 * (m + 1) + 1 ≤ 3 * M := by omega
   have h₂ : c + 1 ≤ 2 * M := by omega
   have h₃ : (2 * (m + 1) + 1) * (c + 1) ≤ 6 * M ^ 2 := by nlinarith
   have h₄ : c * (2 * ((2 * (m + 1) + 1) * (c + 1)) + 1) ≤ 2 * M * (12 * M ^ 2 + 1) :=
     Nat.mul_le_mul (by omega) (by omega)
-  have h₅ : w₁.length ≤ 15 * (3 * M) ^ 2 :=
-    hw₁.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 2))
-  have hM₁ : 3 ≤ M := by omega
-  have hM₂ : 3 * M ^ 2 ≤ M ^ 3 := by
-    calc 3 * M ^ 2 ≤ M * M ^ 2 := Nat.mul_le_mul_right _ hM₁
-      _ = M ^ 3 := by ring
   have hM₃ : M ≤ M ^ 3 := by
     calc M = M ^ 1 := (pow_one M).symm
       _ ≤ M ^ 3 := Nat.pow_le_pow_right (by omega) (by norm_num)
@@ -622,36 +391,22 @@ a polynomially bounded certificate checkable in polynomial time.
 Source: derived here. -/
 public theorem maximumKPlexDec_mem_NP (k : ℕ) : maximumKPlexDec k ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 200 * (Polynomial.X + Polynomial.C (k + 1)) ^ 3, verify k, polyVerify k,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := MaximumKPlexInstance) x with
-  | none => simp [maximumKPlexDec, hx, verify]
-  | some i =>
-    obtain ⟨n, E, c⟩ := i
-    simp only [maximumKPlexDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, S, hS, hk⟩
-      have hgx := GraphColoring.EdgeListCheck.bitDecode_oneColorPerVertex hx
-      obtain ⟨w₁, hw₁, hc₁⟩ := (GraphColoring.Verification.graphColoringDec_iff _).mp
-        ((GraphColoring.EdgeListCheck.graphColoringDec_iff_wellFormed hgx le_rfl).mpr hw.1)
-      rw [GraphColoring.Verification.eval_witnessBound] at hw₁
-      refine ⟨delimit w₁ ++ bitEncode (certificateOf E S), ?_, ?_⟩
-      · simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-          Polynomial.eval_add, Polynomial.eval_X]
-        exact length_certificate_le hx hS hk hw₁
-      · simp only [verify, hx, Option.isSome_some, firstFrame_delimit, afterFrame_delimit,
-          bitDecode_bitEncode, hc₁, Bool.true_and]
-        rw [checkRaw_eq k hx (bitDecode_bitEncode _)]
-        exact check_complete hw hS hk
-    · rintro ⟨w, -, hv⟩
-      simp only [verify, Bool.and_eq_true] at hv
-      obtain ⟨⟨⟨-, hT⟩, hg⟩, hc⟩ := hv
-      cases hT' : bitDecode (α := Certificate) (afterFrame w) with
-      | none => simp [hT'] at hT
-      | some T =>
-        rw [checkRaw_eq k hx hT'] at hc
-        exact check_sound (GraphColoring.EdgeListCheck.wellFormed_of_gcCheck
-          (GraphColoring.EdgeListCheck.bitDecode_oneColorPerVertex hx) hg) hc
+  have hn := polyDecodable_nat
+  have hi : PolyDecodable MaximumKPlexInstance := polyDecodable_prod hn
+    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod hn hn)) hn)
+  have ht : PolyDecodable Certificate := polyDecodable_list
+    (polyDecodable_prod hn (polyDecodable_list hn))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ MaximumKPlexFeasible k i)
+    (check := fun i T => WellFormed i ∧ check k i T = true) hi ht
+    (Polynomial.C 200 * (Polynomial.X + Polynomial.C (k + 1)) ^ 3) (fun x => ?_)
+    (checkPoly k) (fun i T h => ?_) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := MaximumKPlexInstance) x <;> simp [maximumKPlexDec, hx]
+  · exact check_sound h.1.1 h.2
+  · obtain ⟨n, E, c⟩ := i
+    obtain ⟨hw, S, hS, hk⟩ := hg
+    exact ⟨certificateOf E S, ⟨hw, check_complete hw hS hk⟩, by
+      simpa only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+        Polynomial.eval_add, Polynomial.eval_X] using length_certificate_le hx hS hk⟩
 
 -- `hk` is kept from the wanted statement; the proof does not use it, as `maximumKPlexDec_mem_NP`
 -- holds for every `k`.
