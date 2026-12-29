@@ -123,6 +123,12 @@ private theorem ctb_psi_nat (N : ℕ) : Chebyshev.psi (N : ℝ) =
   unfold Chebyshev.psi
   rw [Nat.floor_natCast]
 
+/-- Every subsum of the weighted von Mangoldt sum is nonnegative. -/
+private theorem ctb_weighted_nonneg (N : ℕ) (s : Finset ℕ) :
+    0 ≤ ∑ n ∈ s, ArithmeticFunction.vonMangoldt n * ((ctbW (N / n) : ℤ) : ℝ) :=
+  Finset.sum_nonneg fun _ _ => mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
+    (by exact_mod_cast ctbW_nonneg _)
+
 /-- `ψ(N) - ψ(N/6) ≤ U(N) ≤ ψ(N)`. -/
 private theorem ctb_sandwich_nat (N : ℕ) :
     Chebyshev.psi (N : ℝ) - Chebyshev.psi (((N / 6 : ℕ)) : ℝ) ≤ ctbU N ∧
@@ -138,10 +144,7 @@ private theorem ctb_sandwich_nat (N : ℕ) :
       (∑ n ∈ Finset.Ioc (N / 6) N, ArithmeticFunction.vonMangoldt n) =
       ∑ n ∈ Finset.Ioc 0 N, ArithmeticFunction.vonMangoldt n :=
     Finset.sum_Ioc_consecutive _ (Nat.zero_le _) (Nat.div_le_self N 6)
-  have h1 : (0 : ℝ) ≤ ∑ n ∈ Finset.Ioc 0 (N / 6),
-      ArithmeticFunction.vonMangoldt n * ((ctbW (N / n) : ℤ) : ℝ) :=
-    Finset.sum_nonneg (fun n _ => mul_nonneg
-      ArithmeticFunction.vonMangoldt_nonneg (by exact_mod_cast ctbW_nonneg _))
+  have h1 := ctb_weighted_nonneg N (Finset.Ioc 0 (N / 6))
   have hterm : ∀ n ∈ Finset.Ioc (N / 6) N,
       ArithmeticFunction.vonMangoldt n * ((ctbW (N / n) : ℤ) : ℝ) =
       ArithmeticFunction.vonMangoldt n := by
@@ -176,14 +179,11 @@ private theorem ctb_sandwich_nat (N : ℕ) :
 private theorem ctb_sandwich_real (x : ℝ) :
     Chebyshev.psi x - Chebyshev.psi (x / 6) ≤ ctbU ⌊x⌋₊ ∧
     ctbU ⌊x⌋₊ ≤ Chebyshev.psi x := by
-  have h6 : ⌊x / 6⌋₊ = ⌊x⌋₊ / 6 := by
-    have hcast : (6 : ℝ) = ((6 : ℕ) : ℝ) := by norm_num
-    rw [hcast, Nat.floor_div_natCast]
   have e1 : Chebyshev.psi x = Chebyshev.psi ((⌊x⌋₊ : ℕ) : ℝ) :=
     Chebyshev.psi_eq_psi_coe_floor x
   have e2 : Chebyshev.psi (x / 6) =
       Chebyshev.psi ((((⌊x⌋₊ / 6 : ℕ))) : ℝ) := by
-    rw [Chebyshev.psi_eq_psi_coe_floor (x / 6), h6]
+    rw [Chebyshev.psi_eq_psi_coe_floor (x / 6), Nat.floor_div_ofNat]
   rw [e1, e2]
   exact ctb_sandwich_nat ⌊x⌋₊
 
@@ -368,15 +368,19 @@ private theorem ctbA0_eq_wanted :
     Real.log_rpow (by norm_num) _, Real.log_rpow (by norm_num) _,
     Real.log_rpow (by norm_num) _, Real.log_rpow (by norm_num) _]
 
+/-- Numeric side facts: `log 30 = log 2 + log 3 + log 5`. -/
+private theorem ctb_log30_eq :
+    Real.log 30 = Real.log 2 + Real.log 3 + Real.log 5 := by
+  have e : (30 : ℝ) = 2 * 3 * 5 := by norm_num
+  conv_lhs => rw [e]
+  rw [Real.log_mul (by norm_num) (by norm_num),
+    Real.log_mul (by norm_num) (by norm_num)]
+
 /-- `ctbA0` in the `(7/15, 3/10, 1/6)` form, hence positive. -/
 private theorem ctbA0_eq' : ctbA0 =
     (7 / 15) * Real.log 2 + (3 / 10) * Real.log 3 + (1 / 6) * Real.log 5 := by
-  have h30 : Real.log 30 = Real.log 2 + Real.log 3 + Real.log 5 := by
-    have e : (30 : ℝ) = 2 * 3 * 5 := by norm_num
-    rw [e, Real.log_mul (by norm_num) (by norm_num),
-      Real.log_mul (by norm_num) (by norm_num)]
   unfold ctbA0
-  rw [h30]
+  rw [ctb_log30_eq]
   ring
 
 private theorem ctbA0_pos : 0 < ctbA0 := by
@@ -418,31 +422,24 @@ private theorem ctb_fiveA0 : 5 * ctbA0 < (5 / 2) * Real.log 5 + 1 := by
   rw [ctbA0_eq']
   linarith
 
+/-- Logarithms at the four smaller scales in Chebyshev's combination. -/
+private theorem ctb_log_divs (x : ℝ) (hx : 0 < x) :
+    Real.log (x / 2) = Real.log x - Real.log 2 ∧
+    Real.log (x / 3) = Real.log x - Real.log 3 ∧
+    Real.log (x / 5) = Real.log x - Real.log 5 ∧
+    Real.log (x / 30) = Real.log x - Real.log 30 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> exact Real.log_div hx.ne' (by norm_num)
+
 /-- The signed five-term main-term identity. -/
 private theorem ctb_main_identity (x : ℝ) (hx : 0 < x) :
     (x * Real.log x - x) - ((x / 2) * Real.log (x / 2) - (x / 2)) -
       ((x / 3) * Real.log (x / 3) - (x / 3)) -
       ((x / 5) * Real.log (x / 5) - (x / 5)) +
       ((x / 30) * Real.log (x / 30) - (x / 30)) = ctbA0 * x := by
-  have e2 : Real.log (x / 2) = Real.log x - Real.log 2 :=
-    Real.log_div (ne_of_gt hx) (by norm_num)
-  have e3 : Real.log (x / 3) = Real.log x - Real.log 3 :=
-    Real.log_div (ne_of_gt hx) (by norm_num)
-  have e5 : Real.log (x / 5) = Real.log x - Real.log 5 :=
-    Real.log_div (ne_of_gt hx) (by norm_num)
-  have e30 : Real.log (x / 30) = Real.log x - Real.log 30 :=
-    Real.log_div (ne_of_gt hx) (by norm_num)
+  obtain ⟨e2, e3, e5, e30⟩ := ctb_log_divs x hx
   rw [e2, e3, e5, e30]
   unfold ctbA0
   ring
-
-/-- Numeric side facts: `log 30 = log 2 + log 3 + log 5`. -/
-private theorem ctb_log30_eq :
-    Real.log 30 = Real.log 2 + Real.log 3 + Real.log 5 := by
-  have e : (30 : ℝ) = 2 * 3 * 5 := by norm_num
-  conv_lhs => rw [e]
-  rw [Real.log_mul (by norm_num) (by norm_num),
-    Real.log_mul (by norm_num) (by norm_num)]
 
 /-- Small factorials: `log (n!) ≤ (5/2) * log n` for `1 ≤ n < 5`. -/
 private theorem ctb_log_fact_small (n : ℕ) (h1 : 1 ≤ n) (h5 : n < 5) :
@@ -503,207 +500,129 @@ private theorem ctb_three_sub_log30_lt_log (x : ℝ) (hx : 5 ≤ x) :
     Real.log_mul (by norm_num) (by linarith)
   linarith [ctb_log150_gt_three]
 
+/-- Write `U` using floors of the scaled real arguments for the Stirling estimates. -/
+private theorem ctbU_floor (x : ℝ) :
+    ctbU ⌊x⌋₊ = Real.log (⌊x⌋₊ ! : ℝ) - Real.log (⌊x / 2⌋₊ ! : ℝ) -
+      Real.log (⌊x / 3⌋₊ ! : ℝ) - Real.log (⌊x / 5⌋₊ ! : ℝ) +
+      Real.log (⌊x / 30⌋₊ ! : ℝ) := by
+  simp only [ctbU, Nat.floor_div_ofNat]
+
+/-- Both bounds use Stirling at the first four scales once `x ≥ 5`.
+Only the last factorial needs a separate argument below `30`. -/
+private theorem ctbU_bounds_of_five_le (x : ℝ) (hx : 5 ≤ x) :
+    ctbA0 * x - (5 / 2) * Real.log x - 1 < ctbU ⌊x⌋₊ ∧
+    ctbU ⌊x⌋₊ < ctbA0 * x + (5 / 2) * Real.log x := by
+  have hx0 : 0 < x := by linarith
+  obtain ⟨e2, e3, e5, e30⟩ := ctb_log_divs x hx0
+  have hid := ctb_main_identity x hx0
+  have h30 := ctb_log30_eq
+  have l0 := ctb_le_log_fact_floor x (by linarith)
+  have u0 := ctb_log_fact_floor_upper x (by linarith)
+  have l2 := ctb_le_log_fact_floor (x / 2) (by linarith)
+  have u2 := ctb_log_fact_floor_upper (x / 2) (by linarith)
+  have l3 := ctb_le_log_fact_floor (x / 3) (by linarith)
+  have u3 := ctb_log_fact_floor_upper (x / 3) (by linarith)
+  have l5 := ctb_le_log_fact_floor (x / 5) (by linarith)
+  have u5 := ctb_log_fact_floor_upper (x / 5) (by linarith)
+  rw [ctbU_floor]
+  rcases lt_or_ge x 30 with hsmall | hbig
+  · have ht0 : 0 < x / 30 := by linarith
+    have ht1 : x / 30 < 1 := by linarith
+    rw [Nat.floor_eq_zero.mpr ht1, Nat.factorial_zero, Nat.cast_one, Real.log_one]
+    have hlog := ctb_three_sub_log30_lt_log x hx
+    constructor
+    · have hneg := mul_neg_of_pos_of_neg ht0 (Real.log_neg ht0 ht1)
+      linarith only [l0, u2, u3, u5, hid, e2, e3, e5, h30, hlog, hneg, ht0]
+    · have hgap := ctb_sub_le_mul_log_sub 1 (x / 30) one_pos ht0
+      rw [Real.log_one, sub_zero] at hgap
+      linarith only [u0, l2, l3, l5, hid, e2, e3, e5, h30, hlog, hgap]
+  · constructor
+    · have l30 := ctb_le_log_fact_floor (x / 30) (by linarith)
+      linarith only [l0, u2, u3, u5, l30, hid, e2, e3, e5, e30, h30, ctb_log30_gt_one]
+    · have u30 := ctb_log_fact_floor_upper (x / 30) (by linarith)
+      linarith only [u0, l2, l3, l5, u30, hid, e2, e3, e5, e30, h30, ctb_log30_gt_one]
+
 /-- Upper bound for `U(⌊x⌋₊)`. -/
 private theorem ctbU_lt_upper (x : ℝ) (hx : 1 ≤ x) :
     ctbU ⌊x⌋₊ < ctbA0 * x + (5 / 2) * Real.log x := by
   have hx0 : (0 : ℝ) < x := by linarith
   have hle : ((⌊x⌋₊ : ℕ) : ℝ) ≤ x := Nat.floor_le (by linarith)
-  have f2 : ⌊x / 2⌋₊ = ⌊x⌋₊ / 2 := by
-    have hcast : (2 : ℝ) = ((2 : ℕ) : ℝ) := by norm_num
-    rw [hcast, Nat.floor_div_natCast]
-  have f3 : ⌊x / 3⌋₊ = ⌊x⌋₊ / 3 := by
-    have hcast : (3 : ℝ) = ((3 : ℕ) : ℝ) := by norm_num
-    rw [hcast, Nat.floor_div_natCast]
-  have f5 : ⌊x / 5⌋₊ = ⌊x⌋₊ / 5 := by
-    have hcast : (5 : ℝ) = ((5 : ℕ) : ℝ) := by norm_num
-    rw [hcast, Nat.floor_div_natCast]
-  have f30 : ⌊x / 30⌋₊ = ⌊x⌋₊ / 30 := by
-    have hcast : (30 : ℝ) = ((30 : ℕ) : ℝ) := by norm_num
-    rw [hcast, Nat.floor_div_natCast]
-  have e2 : Real.log (x / 2) = Real.log x - Real.log 2 :=
-    Real.log_div (ne_of_gt hx0) (by norm_num)
-  have e3 : Real.log (x / 3) = Real.log x - Real.log 3 :=
-    Real.log_div (ne_of_gt hx0) (by norm_num)
-  have e5 : Real.log (x / 5) = Real.log x - Real.log 5 :=
-    Real.log_div (ne_of_gt hx0) (by norm_num)
-  have e30 : Real.log (x / 30) = Real.log x - Real.log 30 :=
-    Real.log_div (ne_of_gt hx0) (by norm_num)
-  have hid := ctb_main_identity x hx0
-  have h30 := ctb_log30_eq
-  rcases lt_or_ge x 30 with hsmall | hbig
-  · rcases lt_or_ge x 5 with hsmall5 | hmid
-    · -- Case `1 ≤ x < 5`.
-      have hn1 : 1 ≤ ⌊x⌋₊ := (Nat.one_le_floor_iff x).mpr (by linarith)
-      have hn5 : ⌊x⌋₊ < 5 :=
-        (Nat.floor_lt (by linarith)).mpr (by exact_mod_cast hsmall5)
-      have hn30 : ⌊x⌋₊ / 30 = 0 := Nat.div_eq_of_lt (by omega)
-      have hsmall := ctb_log_fact_small ⌊x⌋₊ hn1 hn5
-      have hlogx : Real.log ((⌊x⌋₊ : ℕ) : ℝ) ≤ Real.log x :=
-        Real.log_le_log (by exact_mod_cast (by omega : 0 < ⌊x⌋₊)) hle
-      have hU : ctbU ⌊x⌋₊ ≤ Real.log ((⌊x⌋₊ ! : ℕ) : ℝ) := by
-        unfold ctbU
-        rw [hn30, Nat.factorial_zero, Nat.cast_one, Real.log_one]
-        have hsub : ∀ d : ℕ, (0 : ℝ) ≤
-            Real.log ((((⌊x⌋₊ / d : ℕ)) ! : ℕ) : ℝ) := by
-          intro d
-          apply Real.log_nonneg
-          have h1d : 1 ≤ (⌊x⌋₊ / d)! :=
-            Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _)
-          exact_mod_cast h1d
-        linarith [hsub 2, hsub 3, hsub 5]
-      have hpos : 0 < ctbA0 * x := mul_pos ctbA0_pos hx0
-      have hscale : (5 / 2 : ℝ) * Real.log ((⌊x⌋₊ : ℕ) : ℝ) ≤
-          (5 / 2) * Real.log x :=
-        mul_le_mul_of_nonneg_left hlogx (by norm_num)
-      linarith
-    · -- Case `5 ≤ x < 30`.
-      have hn30 : ⌊x⌋₊ / 30 = 0 :=
-        Nat.div_eq_of_lt ((Nat.floor_lt (by linarith)).mpr (by exact_mod_cast hsmall))
-      have u0 := ctb_log_fact_floor_upper x (by linarith)
-      have l2 := ctb_le_log_fact_floor (x / 2) (by linarith)
-      rw [f2] at l2
-      have l3 := ctb_le_log_fact_floor (x / 3) (by linarith)
-      rw [f3] at l3
-      have l5 := ctb_le_log_fact_floor (x / 5) (by linarith)
-      rw [f5] at l5
-      have hgt : -((x / 30) * Real.log (x / 30) - (x / 30)) ≤ 1 := by
-        have ht0 : (0 : ℝ) < x / 30 := by linarith
-        have h1 : Real.log ((x / 30)⁻¹) = -Real.log (x / 30) :=
-          Real.log_inv _
-        have h2 := Real.log_le_sub_one_of_pos
-          (show (0 : ℝ) < (x / 30)⁻¹ by positivity)
-        rw [h1] at h2
-        have h3 := mul_le_mul_of_nonneg_left h2 (le_of_lt ht0)
-        have heq : (x / 30) * ((x / 30)⁻¹ - 1) = 1 - (x / 30) := by
-          rw [mul_sub, mul_inv_cancel₀ (ne_of_gt ht0), mul_one]
-        rw [heq] at h3
-        have hb : (x / 30) * (-Real.log (x / 30)) =
-            -((x / 30) * Real.log (x / 30)) := by
-          ring
-        linarith
+  rcases lt_or_ge x 5 with hsmall5 | hmid
+  · -- Case `1 ≤ x < 5`.
+    have hn1 : 1 ≤ ⌊x⌋₊ := (Nat.one_le_floor_iff x).mpr (by linarith)
+    have hn5 : ⌊x⌋₊ < 5 :=
+      (Nat.floor_lt (by linarith)).mpr (by exact_mod_cast hsmall5)
+    have hn30 : ⌊x⌋₊ / 30 = 0 := Nat.div_eq_of_lt (by omega)
+    have hsmall := ctb_log_fact_small ⌊x⌋₊ hn1 hn5
+    have hlogx : Real.log ((⌊x⌋₊ : ℕ) : ℝ) ≤ Real.log x :=
+      Real.log_le_log (by exact_mod_cast (by omega : 0 < ⌊x⌋₊)) hle
+    have hU : ctbU ⌊x⌋₊ ≤ Real.log ((⌊x⌋₊ ! : ℕ) : ℝ) := by
       unfold ctbU
       rw [hn30, Nat.factorial_zero, Nat.cast_one, Real.log_one]
-      linarith [ctb_three_sub_log30_lt_log x hmid]
-  · -- Case `x ≥ 30`.
-    have u0 := ctb_log_fact_floor_upper x (by linarith)
-    have u30 := ctb_log_fact_floor_upper (x / 30) (by linarith)
-    rw [f30] at u30
-    have l2 := ctb_le_log_fact_floor (x / 2) (by linarith)
-    rw [f2] at l2
-    have l3 := ctb_le_log_fact_floor (x / 3) (by linarith)
-    rw [f3] at l3
-    have l5 := ctb_le_log_fact_floor (x / 5) (by linarith)
-    rw [f5] at l5
-    unfold ctbU
-    linarith [ctb_log30_gt_one]
+      have hsub : ∀ d : ℕ, (0 : ℝ) ≤
+          Real.log ((((⌊x⌋₊ / d : ℕ)) ! : ℕ) : ℝ) := by
+        intro d
+        apply Real.log_nonneg
+        have h1d : 1 ≤ (⌊x⌋₊ / d)! :=
+          Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _)
+        exact_mod_cast h1d
+      linarith [hsub 2, hsub 3, hsub 5]
+    have hpos : 0 < ctbA0 * x := mul_pos ctbA0_pos hx0
+    have hscale : (5 / 2 : ℝ) * Real.log ((⌊x⌋₊ : ℕ) : ℝ) ≤
+        (5 / 2) * Real.log x :=
+      mul_le_mul_of_nonneg_left hlogx (by norm_num)
+    linarith
+  · exact (ctbU_bounds_of_five_le x hmid).2
 
 /-- Lower bound for `U(⌊x⌋₊)`. -/
 private theorem ctb_lower_lt_U (x : ℝ) (hx : 1 < x) :
     ctbA0 * x - (5 / 2) * Real.log x - 1 < ctbU ⌊x⌋₊ := by
-  have hx0 : (0 : ℝ) < x := by linarith
-  have e2 : Real.log (x / 2) = Real.log x - Real.log 2 :=
-    Real.log_div (ne_of_gt hx0) (by norm_num)
-  have e3 : Real.log (x / 3) = Real.log x - Real.log 3 :=
-    Real.log_div (ne_of_gt hx0) (by norm_num)
-  have e5 : Real.log (x / 5) = Real.log x - Real.log 5 :=
-    Real.log_div (ne_of_gt hx0) (by norm_num)
-  have e30 : Real.log (x / 30) = Real.log x - Real.log 30 :=
-    Real.log_div (ne_of_gt hx0) (by norm_num)
-  have hid := ctb_main_identity x hx0
-  have h30 := ctb_log30_eq
-  have f2 : ⌊x / 2⌋₊ = ⌊x⌋₊ / 2 := by
-    have hcast : (2 : ℝ) = ((2 : ℕ) : ℝ) := by norm_num
-    rw [hcast, Nat.floor_div_natCast]
-  have f3 : ⌊x / 3⌋₊ = ⌊x⌋₊ / 3 := by
-    have hcast : (3 : ℝ) = ((3 : ℕ) : ℝ) := by norm_num
-    rw [hcast, Nat.floor_div_natCast]
-  have f5 : ⌊x / 5⌋₊ = ⌊x⌋₊ / 5 := by
-    have hcast : (5 : ℝ) = ((5 : ℕ) : ℝ) := by norm_num
-    rw [hcast, Nat.floor_div_natCast]
-  have f30 : ⌊x / 30⌋₊ = ⌊x⌋₊ / 30 := by
-    have hcast : (30 : ℝ) = ((30 : ℕ) : ℝ) := by norm_num
-    rw [hcast, Nat.floor_div_natCast]
-  rcases lt_or_ge x 30 with hsmall | hbig
-  · rcases lt_or_ge x 5 with hsmall5 | hmid
-    · -- Case `1 < x < 5`: `U ≥ 0` and the chord bound.
-      have hU0 : (0 : ℝ) ≤ ctbU ⌊x⌋₊ := by
-        rw [ctbU_eq_sum]
-        apply Finset.sum_nonneg
-        intro n _
-        apply mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
-        exact_mod_cast ctbW_nonneg _
-      set t : ℝ := (x - 1) / 4 with htdef
-      have htx : x = 1 + 4 * t := by rw [htdef]; ring
-      have ht0 : (0 : ℝ) ≤ t := by rw [htdef]; linarith
-      have ht1 : t ≤ 1 := by rw [htdef]; linarith
-      have hamgm := Real.geom_mean_le_arith_mean2_weighted
-        (show (0 : ℝ) ≤ 1 - t by linarith) (show (0 : ℝ) ≤ t by linarith)
-        (show (0 : ℝ) ≤ 1 by norm_num) (show (0 : ℝ) ≤ 5 by norm_num)
-        (show (1 - t) + t = 1 by ring)
-      rw [Real.one_rpow, one_mul] at hamgm
-      have hx5t : (5 : ℝ) ^ t ≤ x := by
-        have heq : (1 - t) * 1 + t * 5 = x := by rw [htx]; ring
-        rw [heq] at hamgm
-        exact hamgm
-      have hlogt : t * Real.log 5 ≤ Real.log x := by
-        have h := Real.log_le_log (by positivity : (0 : ℝ) < (5 : ℝ) ^ t) hx5t
-        rw [Real.log_rpow (by norm_num)] at h
-        exact h
-      have hc0 : ctbA0 - 1 < 0 := by linarith [ctbA0_lt_one]
-      have hc1 : 5 * ctbA0 - (5 / 2) * Real.log 5 - 1 < 0 := by
-        linarith [ctb_fiveA0]
-      have hcomb : ctbA0 * x - (5 / 2) * (t * Real.log 5) - 1 =
-          (1 - t) * (ctbA0 - 1) +
-            t * (5 * ctbA0 - (5 / 2) * Real.log 5 - 1) := by
-        rw [htx]
-        ring
-      have htc : (1 - t) * (ctbA0 - 1) +
-          t * (5 * ctbA0 - (5 / 2) * Real.log 5 - 1) < 0 := by
-        rcases eq_or_lt_of_le ht0 with h0 | hpos
-        · rw [← h0]
-          simpa using hc0
-        · have e1 : (1 - t) * (ctbA0 - 1) ≤ 0 :=
-            mul_nonpos_of_nonneg_of_nonpos (by linarith) (le_of_lt hc0)
-          have e2t : t * (5 * ctbA0 - (5 / 2) * Real.log 5 - 1) < 0 :=
-            mul_neg_of_pos_of_neg hpos hc1
-          linarith
-      have hV : ctbA0 * x - (5 / 2) * (t * Real.log 5) - 1 < 0 := by
-        linarith [hcomb, htc]
-      have hscale : (5 / 2 : ℝ) * (t * Real.log 5) ≤ (5 / 2) * Real.log x :=
-        mul_le_mul_of_nonneg_left hlogt (by norm_num)
-      linarith
-    · -- Case `5 ≤ x < 30`.
-      have hn30 : ⌊x⌋₊ / 30 = 0 :=
-        Nat.div_eq_of_lt ((Nat.floor_lt (by linarith)).mpr (by exact_mod_cast hsmall))
-      have l0 := ctb_le_log_fact_floor x (by linarith)
-      have u2 := ctb_log_fact_floor_upper (x / 2) (by linarith)
-      rw [f2] at u2
-      have u3 := ctb_log_fact_floor_upper (x / 3) (by linarith)
-      rw [f3] at u3
-      have u5 := ctb_log_fact_floor_upper (x / 5) (by linarith)
-      rw [f5] at u5
-      have hG30 : (x / 30) * Real.log (x / 30) - (x / 30) ≤ 0 := by
-        have ht0 : (0 : ℝ) < x / 30 := by linarith
-        have ht1 : x / 30 < 1 := by linarith
-        have hneg : Real.log (x / 30) < 0 := Real.log_neg ht0 ht1
-        have hprod : (x / 30) * Real.log (x / 30) < 0 :=
-          mul_neg_of_pos_of_neg ht0 hneg
+  rcases lt_or_ge x 5 with hsmall5 | hmid
+  · -- Case `1 < x < 5`: `U ≥ 0` and the chord bound.
+    have hU0 : (0 : ℝ) ≤ ctbU ⌊x⌋₊ := by
+      rw [ctbU_eq_sum]
+      exact ctb_weighted_nonneg _ _
+    set t : ℝ := (x - 1) / 4 with htdef
+    have htx : x = 1 + 4 * t := by rw [htdef]; ring
+    have ht0 : (0 : ℝ) ≤ t := by rw [htdef]; linarith
+    have ht1 : t ≤ 1 := by rw [htdef]; linarith
+    have hamgm := Real.geom_mean_le_arith_mean2_weighted
+      (show (0 : ℝ) ≤ 1 - t by linarith) (show (0 : ℝ) ≤ t by linarith)
+      (show (0 : ℝ) ≤ 1 by norm_num) (show (0 : ℝ) ≤ 5 by norm_num)
+      (show (1 - t) + t = 1 by ring)
+    rw [Real.one_rpow, one_mul] at hamgm
+    have hx5t : (5 : ℝ) ^ t ≤ x := by
+      have heq : (1 - t) * 1 + t * 5 = x := by rw [htx]; ring
+      rw [heq] at hamgm
+      exact hamgm
+    have hlogt : t * Real.log 5 ≤ Real.log x := by
+      have h := Real.log_le_log (by positivity : (0 : ℝ) < (5 : ℝ) ^ t) hx5t
+      rw [Real.log_rpow (by norm_num)] at h
+      exact h
+    have hc0 : ctbA0 - 1 < 0 := by linarith [ctbA0_lt_one]
+    have hc1 : 5 * ctbA0 - (5 / 2) * Real.log 5 - 1 < 0 := by
+      linarith [ctb_fiveA0]
+    have hcomb : ctbA0 * x - (5 / 2) * (t * Real.log 5) - 1 =
+        (1 - t) * (ctbA0 - 1) +
+          t * (5 * ctbA0 - (5 / 2) * Real.log 5 - 1) := by
+      rw [htx]
+      ring
+    have htc : (1 - t) * (ctbA0 - 1) +
+        t * (5 * ctbA0 - (5 / 2) * Real.log 5 - 1) < 0 := by
+      rcases eq_or_lt_of_le ht0 with h0 | hpos
+      · rw [← h0]
+        simpa using hc0
+      · have e1 : (1 - t) * (ctbA0 - 1) ≤ 0 :=
+          mul_nonpos_of_nonneg_of_nonpos (by linarith) (le_of_lt hc0)
+        have e2t : t * (5 * ctbA0 - (5 / 2) * Real.log 5 - 1) < 0 :=
+          mul_neg_of_pos_of_neg hpos hc1
         linarith
-      unfold ctbU
-      rw [hn30, Nat.factorial_zero, Nat.cast_one, Real.log_one]
-      linarith [ctb_three_sub_log30_lt_log x hmid]
-  · -- Case `x ≥ 30`.
-    have l0 := ctb_le_log_fact_floor x (by linarith)
-    have l30 := ctb_le_log_fact_floor (x / 30) (by linarith)
-    rw [f30] at l30
-    have u2 := ctb_log_fact_floor_upper (x / 2) (by linarith)
-    rw [f2] at u2
-    have u3 := ctb_log_fact_floor_upper (x / 3) (by linarith)
-    rw [f3] at u3
-    have u5 := ctb_log_fact_floor_upper (x / 5) (by linarith)
-    rw [f5] at u5
-    unfold ctbU
-    linarith [ctb_log30_gt_one]
+    have hV : ctbA0 * x - (5 / 2) * (t * Real.log 5) - 1 < 0 := by
+      linarith [hcomb, htc]
+    have hscale : (5 / 2 : ℝ) * (t * Real.log 5) ≤ (5 / 2) * Real.log x :=
+      mul_le_mul_of_nonneg_left hlogt (by norm_num)
+    linarith
+  · exact (ctbU_bounds_of_five_le x hmid).1
 
 /-- Chebyshev's lower bound for `ψ`. -/
 private theorem ctb_psi_lower (x : ℝ) (hx : 1 < x) :
@@ -712,17 +631,22 @@ private theorem ctb_psi_lower (x : ℝ) (hx : 1 < x) :
   have h9 := ctb_lower_lt_U x hx
   linarith
 
+/-- Expand the quadratic error term after shifting the logarithm by `t * log 6`. -/
+private theorem ctb_sq_shift (y t : ℝ) :
+    (5 / (4 * Real.log 6)) * (y - t * Real.log 6) ^ 2 =
+      (5 / (4 * Real.log 6)) * y ^ 2 - (5 / 2) * t * y + (5 / 4) * t ^ 2 * Real.log 6 := by
+  have hL0 := ctb_log6_pos.ne'
+  field_simp
+  ring
+
 /-- Auxiliary: the upper bound holds below `6 ^ k`. -/
 private theorem ctb_psi_upper_aux (k : ℕ) : ∀ x : ℝ, 1 ≤ x → x < (6 : ℝ) ^ k →
     Chebyshev.psi x < (6 / 5) * ctbA0 * x +
       (5 / (4 * Real.log 6)) * (Real.log x) ^ 2 + (5 / 4) * Real.log x +
       1 := by
-  have hL0 : Real.log 6 ≠ 0 := ne_of_gt ctb_log6_pos
   have hC : (0 : ℝ) ≤ 5 / (4 * Real.log 6) := by
     apply div_nonneg (by norm_num)
     apply mul_nonneg (by norm_num) (le_of_lt ctb_log6_pos)
-  have hCL : (5 / (4 * Real.log 6)) * Real.log 6 = 5 / 4 := by
-    field_simp
   induction k with
   | zero =>
     intro x hx1 hxlt
@@ -742,67 +666,25 @@ private theorem ctb_psi_upper_aux (k : ℕ) : ∀ x : ℝ, 1 ≤ x → x < (6 : 
       rw [hpsi6, sub_zero] at hle
       have hψ : Chebyshev.psi x < ctbA0 * x + (5 / 2) * Real.log x := by
         linarith
-      have g1 : (5 / (4 * Real.log 6)) * (Real.log 6 * Real.log x) =
-          (5 / 4) * Real.log x := by
-        rw [← mul_assoc, hCL]
-      have g2 : (5 / (4 * Real.log 6)) * (Real.log 6 / 2) ^ 2 =
-          (5 / 16) * Real.log 6 := by
-        have e : (Real.log 6 / 2) ^ 2 =
-            Real.log 6 * (Real.log 6 / 4) := by
-          ring
-        rw [e, ← mul_assoc, hCL]
-        ring
-      have hbridge : (5 / (4 * Real.log 6)) *
-          (Real.log x - Real.log 6 / 2) ^ 2 =
-          (5 / (4 * Real.log 6)) * (Real.log x) ^ 2 - (5 / 4) * Real.log x +
-            (5 / 16) * Real.log 6 := by
-        have e : (Real.log x - Real.log 6 / 2) ^ 2 = (Real.log x) ^ 2 -
-            Real.log 6 * Real.log x + (Real.log 6 / 2) ^ 2 := by
-          ring
-        rw [e, mul_add, mul_sub, g1, g2]
       have hsq : (0 : ℝ) ≤ (5 / (4 * Real.log 6)) *
           (Real.log x - Real.log 6 / 2) ^ 2 :=
         mul_nonneg hC (sq_nonneg _)
-      rw [hbridge] at hsq
+      have hbridge := ctb_sq_shift (Real.log x) (1 / 2)
       have hA0x : (0 : ℝ) < (1 / 5) * ctbA0 * x :=
         mul_pos (mul_pos (by norm_num) ctbA0_pos) hx0
       have hrem : (0 : ℝ) ≤ 1 - (5 / 16) * Real.log 6 := by
         have h := ctb_log6_lt_two
         linarith
-      have hbase : (0 : ℝ) < (1 / 5) * ctbA0 * x +
-          ((5 / (4 * Real.log 6)) * (Real.log x) ^ 2 - (5 / 4) * Real.log x +
-            1) := by
-        linarith
-      linarith
+      linarith only [hψ, hsq, hbridge, hA0x, hrem]
     · -- Step: `ψ x ≤ U + ψ (x / 6)`, induction at `x / 6`.
       have h6k : x / 6 < (6 : ℝ) ^ k := by
         have e : (6 : ℝ) ^ (k + 1) = (6 : ℝ) ^ k * 6 := pow_succ _ _
         linarith
       have hIH := ih (x / 6) (by linarith) h6k
       rw [e6] at hIH
-      have g3 : (5 / (4 * Real.log 6)) * (2 * Real.log 6 * Real.log x) =
-          (5 / 2) * Real.log x := by
-        have e : (2 : ℝ) * Real.log 6 * Real.log x =
-            Real.log 6 * (2 * Real.log x) := by
-          ring
-        rw [e, ← mul_assoc, hCL]
-        ring
-      have g4 : (5 / (4 * Real.log 6)) * (Real.log 6) ^ 2 =
-          (5 / 4) * Real.log 6 := by
-        have e : (Real.log 6) ^ 2 = Real.log 6 * Real.log 6 := by ring
-        rw [e, ← mul_assoc, hCL]
-      have hsq2 : (5 / (4 * Real.log 6)) * (Real.log x - Real.log 6) ^ 2 =
-          (5 / (4 * Real.log 6)) * (Real.log x) ^ 2 - (5 / 2) * Real.log x +
-            (5 / 4) * Real.log 6 := by
-        have e : (Real.log x - Real.log 6) ^ 2 = (Real.log x) ^ 2 -
-            (2 * Real.log 6 * Real.log x) + (Real.log 6) ^ 2 := by
-          ring
-        rw [e, mul_add, mul_sub, g3, g4]
-      have hm : (5 / 4 : ℝ) * (Real.log x - Real.log 6) =
-          (5 / 4) * Real.log x - (5 / 4) * Real.log 6 := mul_sub _ _ _
-      have hb6 : (6 / 5 : ℝ) * ctbA0 * (x / 6) = (1 / 5) * ctbA0 * x := by
-        ring
-      linarith
+      have hsq2 := ctb_sq_shift (Real.log x) 1
+      rw [one_mul] at hsq2
+      linarith only [hle, hU, hIH, hsq2]
 
 /-- Chebyshev's upper bound for `ψ`. -/
 private theorem ctb_psi_upper (x : ℝ) (hx : 1 ≤ x) :
