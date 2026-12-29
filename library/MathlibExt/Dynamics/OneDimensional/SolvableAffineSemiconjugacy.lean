@@ -179,18 +179,6 @@ private lemma endpointDerivative_mul (f k : ClosedUnitInterval ≃o ClosedUnitIn
     ⟨zero_le_one, le_rfl⟩).derivWithin
     (uniqueDiffOn_Icc zero_lt_one 1 ⟨zero_le_one, le_rfl⟩)
 
-private lemma endpointDerivative_nonneg (f : ClosedUnitInterval ≃o ClosedUnitInterval) :
-    0 ≤ endpointDerivative f :=
-  ((extend_mono f).monotoneOn (Set.Icc (0 : ℝ) 1)).derivWithin_nonneg
-
-private lemma endpointDerivative_pos {G : Type*} [Group G]
-    (φ : G →* (ClosedUnitInterval ≃o ClosedUnitInterval))
-    (hC1 : ∀ g : G, ContDiffOn ℝ 1 (extend (φ g)) (Set.Icc (0 : ℝ) 1)) (g : G) :
-    0 < endpointDerivative (φ g) := by
-  have he := endpointDerivative_mul (φ g) (φ g⁻¹) (hC1 g) (hC1 g⁻¹)
-  rw [← φ.map_mul, mul_inv_cancel, φ.map_one, endpointDerivative_one] at he
-  exact lt_of_le_of_ne (endpointDerivative_nonneg _) (fun hz => by simp [← hz] at he)
-
 private noncomputable def endpointHom {G : Type*} [Group G]
     (φ : G →* (ClosedUnitInterval ≃o ClosedUnitInterval))
     (hC1 : ∀ g : G, ContDiffOn ℝ 1 (extend (φ g)) (Set.Icc (0 : ℝ) 1)) : G →* ℝ where
@@ -210,37 +198,6 @@ private lemma endpointDerivative_commutator {G : Type*} [Group G]
       ring
     _ = d (g * g⁻¹) * d (k * k⁻¹) := by rw [map_mul, map_mul]
     _ = 1 := by simp
-
-private lemma local_lower_length_bound (f : ClosedUnitInterval ≃o ClosedUnitInterval)
-    (hf : ContDiffOn ℝ 1 (extend f) (Set.Icc (0 : ℝ) 1))
-    (c : ℝ) (hc : c < endpointDerivative f) :
-    ∃ σ : ℝ, 0 < σ ∧ σ < 1 ∧
-      ∀ x y : ClosedUnitInterval, σ < (x : ℝ) → x ≤ y →
-        c * ((y : ℝ) - x) ≤ (f y : ℝ) - f x := by
-  have hd := hf.continuousOn_derivWithin (uniqueDiffOn_Icc zero_lt_one) le_rfl
-  have he := (tendsto_order.mp (hd 1 ⟨zero_le_one, le_rfl⟩)).1 c hc
-  obtain ⟨U, hU, hsub⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp he
-  obtain ⟨σ₀, hσ₀, hσU⟩ :=
-    exists_Ioc_subset_of_mem_nhds' hU (show (0 : ℝ) < 1 from zero_lt_one)
-  obtain ⟨σ, hσ, hσ₁⟩ := exists_between hσ₀.2
-  refine ⟨σ, hσ₀.1.trans_lt hσ, hσ₁, ?_⟩
-  intro x y hσx hxy
-  rcases eq_or_lt_of_le hxy with h | h
-  · subst y
-    simp
-  have hsubI : Set.Icc (x : ℝ) y ⊆ Set.Icc (0 : ℝ) 1 :=
-    Set.Icc_subset_Icc x.property.1 y.property.2
-  obtain ⟨z, hz, heq⟩ := exists_hasDerivAt_eq_slope (extend f)
-    (derivWithin (extend f) (Set.Icc (0 : ℝ) 1)) h
-    (hf.continuousOn.mono hsubI) (fun z hz =>
-      ((hf.differentiableOn one_ne_zero z
-        ⟨x.property.1.trans hz.1.le, hz.2.le.trans y.property.2⟩).hasDerivWithinAt).hasDerivAt
-          (Icc_mem_nhds (x.property.1.trans_lt hz.1) (hz.2.trans_le y.property.2)))
-  have hzD : c < derivWithin (extend f) (Set.Icc (0 : ℝ) 1) z :=
-    hsub ⟨hσU ⟨hσ.trans (hσx.trans hz.1), hz.2.le.trans y.property.2⟩,
-      x.property.1.trans hz.1.le, hz.2.le.trans y.property.2⟩
-  rw [heq, extend_coe, extend_coe] at hzD
-  exact ((lt_div_iff₀ (sub_pos.mpr (show (x : ℝ) < y from h))).mp hzD).le
 
 private noncomputable def derivative (f : ClosedUnitInterval ≃o ClosedUnitInterval)
     (R : ClosedUnitInterval) : ℝ := derivWithin (extend f) (Set.Icc (0 : ℝ) 1) R
@@ -3829,20 +3786,21 @@ private lemma c1_affine_injective {G : Type*} [Group G]
     Set.InjOn h (Set.Ioo (0 : ℝ) 1) := by
   have hR : (4 / 5 : ℝ) < 1 := by norm_num
   have hR₀ : (0 : ℝ) < 4 / 5 := by norm_num
-  let d := endpointDerivative (φ a)
-  let e := endpointDerivative (φ a⁻¹)
-  have hd : 0 < d := endpointDerivative_pos φ hC1 a
-  have he : 0 < e := endpointDerivative_pos φ hC1 a⁻¹
-  have hde : d * e = 1 := by
-    have ht := endpointDerivative_mul (φ a) (φ a⁻¹) (hC1 a) (hC1 a⁻¹)
-    rw [← φ.map_mul, mul_inv_cancel, φ.map_one, endpointDerivative_one] at ht
-    exact ht.symm
-  obtain ⟨σa, hσa₀, hσa₁, hσa⟩ := local_lower_length_bound (φ a) (hC1 a)
+  let R : ClosedUnitInterval := ⟨1, zero_le_one, le_rfl⟩
+  have haR : φ a R = R := OrderIso.map_top (φ a)
+  have hai := hC1 a⁻¹
+  rw [φ.map_inv] at hai
+  let d := derivative (φ a) R
+  let e := derivative (φ a)⁻¹ R
+  have hd : 0 < d := derivative_positive (φ a) R (hC1 a) hai haR
+  have he : 0 < e := derivative_positive (φ a)⁻¹ R hai (by simpa using hC1 a) (OrderIso.map_top _)
+  have hde : d * e = 1 := derivative_reciprocal (φ a) R (hC1 a) hai haR
+  obtain ⟨σa, hσa₀, hσa₁, hσa⟩ := local_lower_at (φ a) R zero_lt_one (hC1 a)
     ((4 / 5) * d) ((mul_lt_mul_of_pos_right hR hd).trans_eq (one_mul d))
-  obtain ⟨σi, hσi₀, hσi₁, hσi⟩ := local_lower_length_bound (φ a⁻¹) (hC1 a⁻¹)
+  obtain ⟨σi, hσi₀, hσi₁, hσi⟩ := local_lower_at (φ a)⁻¹ R zero_lt_one hai
     ((4 / 5) * e) ((mul_lt_mul_of_pos_right hR he).trans_eq (one_mul e))
-  obtain ⟨σb, hσb₀, hσb₁, hσb⟩ := local_lower_length_bound (φ b) (hC1 b)
-    (4 / 5) (by rw [hdb]; exact hR)
+  obtain ⟨σb, hσb₀, hσb₁, hσb⟩ := local_lower_at (φ b) R zero_lt_one (hC1 b)
+    (4 / 5) (hR.trans_eq hdb.symm)
   let σ := max σa (max σi σb)
   have hσ₀ : 0 < σ := hσa₀.trans_le (le_max_left _ _)
   have hσ₁ : σ < 1 := max_lt hσa₁ (max_lt hσi₁ hσb₁)
@@ -3854,11 +3812,9 @@ private lemma c1_affine_injective {G : Type*} [Group G]
     exact (lt_of_le_of_lt (le_max_right _ _) hpH).not_ge ht
   have hpa : ∀ x : ClosedUnitInterval, p ≤ x → x ≤ φ a x := by
     intro x hpx
-    have htop : φ a ⟨1, zero_le_one, le_rfl⟩ = ⟨1, zero_le_one, le_rfl⟩ :=
-      OrderIso.map_top (φ a)
     rcases eq_or_lt_of_le x.property.2 with hx₁ | hx₁
-    · have heq1 : x = ⟨1, zero_le_one, le_rfl⟩ := Subtype.ext hx₁
-      rw [heq1, htop]
+    · have heq1 : x = R := Subtype.ext hx₁
+      rw [heq1, haR]
     · have hx₀ : 0 < (x : ℝ) := hp₀.trans_le hpx
       have hpos : 0 < h x :=
         (lt_of_le_of_lt (le_max_left _ _) hpH).trans_le (hm ⟨hp₀, hp₁⟩ ⟨hx₀, hx₁⟩ hpx)
@@ -3888,18 +3844,17 @@ private lemma c1_affine_injective {G : Type*} [Group G]
     have hf' : ∀ u v : ClosedUnitInterval, p ≤ u → u ≤ v →
         ((4 / 5) * d) * ((v : ℝ) - u) ≤ (φ a v : ℝ) - φ a u := by
       intro u v hpu huv
-      apply hσa u v _ huv
+      apply hσa u v _ huv v.property.2
       exact (le_max_left σa (max σi σb)).trans_lt (hpσ.trans_le hpu)
     have hi' : ∀ u v : ClosedUnitInterval, p ≤ u → u ≤ v →
         ((4 / 5) * e) * ((v : ℝ) - u) ≤ ((φ a)⁻¹ v : ℝ) - (φ a)⁻¹ u := by
       intro u v hpu huv
-      rw [← φ.map_inv]
-      apply hσi u v _ huv
+      apply hσi u v _ huv v.property.2
       exact ((le_max_left σi σb).trans (le_max_right σa _)).trans_lt (hpσ.trans_le hpu)
     have hb' : ∀ u v : ClosedUnitInterval, p ≤ u → u ≤ v →
         (4 / 5) * ((v : ℝ) - u) ≤ (φ b v : ℝ) - φ b u := by
       intro u v hpu huv
-      apply hσb u v _ huv
+      apply hσb u v _ huv v.property.2
       exact ((le_max_right σi σb).trans (le_max_right σa _)).trans_lt (hpσ.trans_le hpu)
     have hconst : ((4 / 5) * d) * (4 / 5) * ((4 / 5) * e) = (4 / 5 : ℝ) ^ 3 := by
       calc
