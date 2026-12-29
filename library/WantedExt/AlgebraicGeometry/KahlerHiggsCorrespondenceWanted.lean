@@ -166,20 +166,6 @@ def_wanted polystable_higgs_harmonic_metric [CompactSpace M] [T2Space M] [Second
 
 /-- Part of the nonabelian Hodge correspondence: let $M$ be a compact, connected, nonempty,
 Hausdorff, second-countable complex manifold modelled on $\mathbb{C}^n$ (smooth as a real
-manifold) with a Kähler form $\eta$, and let $A$ be a flat connection on a smooth complex vector
-bundle $B$ on $M$ that is pluriharmonic for a Hermitian metric $h$ (`IsPluriharmonic`). Then the
-local system of horizontal sections of $A$ is semisimple: every locally constant subsheaf of
-finite rank of its sheaf of horizontal sections has a retraction. We assume the local calculus,
-gluing and sheafification properties of the functions, sections and forms on $M$ used to define
-these objects. -/
-theorem_wanted pluriharmonic_flat_horizontals_semisimple [CompactSpace M] [T2Space M] [SecondCountableTopology M]
-    [ConnectedSpace M] [Nonempty M] (eta : KahlerStructure n M)
-    {r : ℕ} (B : SmoothComplexBundle n M r) (h : HermitianMetric B) (A : SmoothConnection B)
-    [SectionCalculus B A.value] [HasSheafify (Opens.grothendieckTopology M) (ModuleCat.{0} ℂ)]
-    (hflat : IsFlat B A) (hh : IsPluriharmonic B h A) : SemisimpleHorizontals B A
-
-/-- Part of the nonabelian Hodge correspondence: let $M$ be a compact, connected, nonempty,
-Hausdorff, second-countable complex manifold modelled on $\mathbb{C}^n$ (smooth as a real
 manifold) with a Kähler form $\eta$, let $E$ be a locally free holomorphic Higgs sheaf on $M$
 with a smooth realization `R` (a smooth complex vector bundle with a holomorphic Higgs field), and
 let $h$, $h'$ be Hermitian metrics on the bundle that are both harmonic for the Higgs field, with
