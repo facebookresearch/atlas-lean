@@ -11,6 +11,7 @@ public import MathlibExt.Analysis.Ramanujan.Chudnovsky.FixedPointNumerics
 public import MathlibExt.Analysis.Ramanujan.Chudnovsky.ModularEquation
 public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 public import Mathlib.Analysis.Calculus.MeanValue
+import MathlibExt.Analysis.Ramanujan.Chudnovsky.Weber41
 
 /-!
 # The value `j(τ') = -640320³`
@@ -51,38 +52,12 @@ private theorem evalM_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S
 /- The formal partials are the complex partial derivatives (first variable). -/
 private theorem hasDerivAt_evalM_fst (L : List Mono) (u v : ℂ) :
     HasDerivAt (fun x => evalM L x v) (evalM (dU L) u v) u := by
-  induction L with
-  | nil => simpa [evalM, dU] using hasDerivAt_const u (0 : ℂ)
-  | cons m L ih =>
-    obtain ⟨c, i, j⟩ := m
-    have h1 : HasDerivAt (fun x => (c : ℂ) * x ^ i * v ^ j)
-        ((c : ℂ) * (i * u ^ (i - 1)) * v ^ j) u :=
-      ((hasDerivAt_pow i u).const_mul (c : ℂ)).mul_const _
-    have hf : (fun x => evalM ((c, i, j) :: L) x v) =
-        (fun x => (c : ℂ) * x ^ i * v ^ j) + fun x => evalM L x v := by
-      funext x; simp [evalM_cons]
-    rw [hf]
-    convert h1.add ih using 1
-    have hU : dU ((c, i, j) :: L) = (c * i, i - 1, j) :: dU L := rfl
-    rw [hU, evalM_cons]; push_cast; ring
+  simpa using hasDerivAt_evalM_comp L (hasDerivAt_id u) (hasDerivAt_const u v)
 
 /- The formal partials are the complex partial derivatives (second variable). -/
 private theorem hasDerivAt_evalM_snd (L : List Mono) (u v : ℂ) :
     HasDerivAt (fun y => evalM L u y) (evalM (dV L) u v) v := by
-  induction L with
-  | nil => simpa [evalM, dV] using hasDerivAt_const v (0 : ℂ)
-  | cons m L ih =>
-    obtain ⟨c, i, j⟩ := m
-    have h1 : HasDerivAt (fun y => (c : ℂ) * u ^ i * y ^ j)
-        ((c : ℂ) * u ^ i * (j * v ^ (j - 1))) v :=
-      (hasDerivAt_pow j v).const_mul _
-    have hf : (fun y => evalM ((c, i, j) :: L) u y) =
-        (fun y => (c : ℂ) * u ^ i * y ^ j) + fun y => evalM L u y := by
-      funext y; simp [evalM_cons]
-    rw [hf]
-    convert h1.add ih using 1
-    have hV : dV ((c, i, j) :: L) = (c * j, i, j - 1) :: dV L := rfl
-    rw [hV, evalM_cons]; push_cast; ring
+  simpa using hasDerivAt_evalM_comp L (hasDerivAt_const v u) (hasDerivAt_id v)
 
 /- The list with absolute values of the coefficients. -/
 private def labs (L : List Mono) : List Mono := L.map fun m => (|m.1|, m.2)
