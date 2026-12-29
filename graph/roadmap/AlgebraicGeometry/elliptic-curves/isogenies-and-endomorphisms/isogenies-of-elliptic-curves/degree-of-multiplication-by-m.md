@@ -17,10 +17,11 @@ For $m=0$ the map $[0]$ is the zero isogeny, of degree $0=0^2$. When $[m]$ is se
 ## Proof depends on
 
 - [`x`-coordinate of `n • (x, y)`](../function-field-pullbacks-on-a-weierstrass-curve/zsmul-some-eq-some-div.md), for the $x$-coordinate $\Phi_n(x)/\Psi\mathrm{Sq}_n(x)$ of $nP$ when $\psi_n(P)\ne0$, on a general Weierstrass model, in every characteristic
-- [`ψₙ` squared on the curve, over a field](../../../not-yet-classified/eval-eval-sq.md), for $\psi_n^2=\Psi\mathrm{Sq}_n(x)$ on the curve, so that $\psi_n$ vanishes only at points whose $x$-coordinate is a root of $\Psi\mathrm{Sq}_n$
+- [`ψₙ` squared on the curve, over a field](../../../not-yet-classified/eval-eval-sq.md), for $\psi_n^2=\Psi\mathrm{Sq}_n(x)$ on the curve
 - [The polynomial Φₙ of a Weierstrass curve has degree n²](degree-of-phi-n.md)
 - [The polynomial ΨSqₙ of a Weierstrass curve has degree at most n² − 1](degree-bound-of-psi-sq-n.md)
-- [`Φₙ` and `ΨSqₙ` are coprime](../../../not-yet-classified/is-coprime-sq.md), over an algebraic closure of $k$, for $n\gt 0$; the maps $[-n]$ and $[n]$ have the same $x$-coordinate
+- [`Φₙ` and `ΨSqₙ` are coprime](../../../not-yet-classified/is-coprime-sq.md), over an algebraic closure of $k$, for $n\gt 0$
+- [The coordinates of the negative point](../../weierstrass-equations-and-coordinates/negation-of-an-affine-weierstrass-point/the-coordinates-of-the-negative-point.md), for the $x$-coordinate of $-P$
 - [The degree of an isogeny is the degree of its x-coordinate map](degree-from-the-x-coordinate.md)
 
 ## Sources
