@@ -136,40 +136,9 @@ lemma totalRightDerivedCohomologyUnit_comp_model
         (F.totalRightDerivedHomologyIsoOfKInjectiveModel K I q hq n).hom =
       HomologicalComplex.homologyMap
         ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map q) n := by
-  let H := DerivedCategory.homologyFunctor D n
-  let E := F.totalRightDerivedObjIsoOfKInjectiveModel K I q hq
-  let a := (F.mapHomologicalComplex (ComplexShape.up ℤ)).map q
-  have hu : H.map (F.totalRightDerivedCochainUnit.app K) ≫ H.map E.hom =
-      H.map (DerivedCategory.Q.map a) := by
-    have h := congrArg (fun f => H.map f)
-      (F.totalRightDerivedObjIsoOfKInjectiveModel_cochainUnit K I q hq)
-    simpa only [Functor.map_comp] using h
-  have hf : H.map (DerivedCategory.Q.map a) ≫
-      (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) =
-    (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫
-      HomologicalComplex.homologyMap a n :=
-    (DerivedCategory.homologyFunctorFactors D n).hom.naturality a
-  have hstep : H.map (F.totalRightDerivedCochainUnit.app K) ≫
-      (H.map E.hom ≫ (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) =
-    (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫
-      HomologicalComplex.homologyMap a n := by
-    rw [← Category.assoc, hu]
-    exact hf
-  change ((DerivedCategory.homologyFunctorFactors D n).inv.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫
-      H.map (F.totalRightDerivedCochainUnit.app K)) ≫
-        (H.map E.hom ≫ (DerivedCategory.homologyFunctorFactors D n).hom.app
-          ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) =
-      HomologicalComplex.homologyMap a n
-  rw [Category.assoc, hstep]
-  exact Iso.inv_hom_id_assoc
-    ((DerivedCategory.homologyFunctorFactors D n).app
-      ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K))
-    (HomologicalComplex.homologyMap a n)
+  rw [totalRightDerivedCohomologyUnit, totalRightDerivedHomologyIsoOfKInjectiveModel_hom,
+    Category.assoc, ← Functor.map_comp_assoc, totalRightDerivedObjIsoOfKInjectiveModel_cochainUnit,
+    DerivedCategory.homologyFunctorFactors_hom_naturality, Iso.inv_hom_id_app_assoc]
 
 section Coefficients
 
@@ -242,32 +211,10 @@ lemma totalRightDerivedHomologyIsoOfKInjectiveModel_coefficient
     (F.totalRightDerivedHomologyIsoOfKInjectiveModel K I q hq n).hom ≫
       HomologicalComplex.homologyMap
         ((α.mapHomologicalComplex (ComplexShape.up ℤ)).app I) n := by
-  let H := DerivedCategory.homologyFunctor D n
-  let EF := F.totalRightDerivedObjIsoOfKInjectiveModel K I q hq
-  let EG := G.totalRightDerivedObjIsoOfKInjectiveModel K I q hq
-  let a := (α.mapHomologicalComplex (ComplexShape.up ℤ)).app I
-  let δ := (totalRightDerivedCoefficient α).app (DerivedCategory.Q.obj K)
-  have hm : H.map δ ≫ H.map EG.hom =
-      H.map EF.hom ≫ H.map (DerivedCategory.Q.map a) := by
-    have h := congrArg (fun f => H.map f)
-      (totalRightDerivedCoefficient_comp_model_hom α K I q hq)
-    simpa only [Functor.map_comp] using h
-  have hf : H.map (DerivedCategory.Q.map a) ≫
-      (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) =
-    (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) ≫
-      HomologicalComplex.homologyMap a n :=
-    (DerivedCategory.homologyFunctorFactors D n).hom.naturality a
-  change H.map δ ≫ (H.map EG.hom ≫
-      (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) =
-    (H.map EF.hom ≫ (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) ≫
-      HomologicalComplex.homologyMap a n
-  rw [← Category.assoc, hm]
-  simp only [Category.assoc]
-  rw [hf]
+  rw [G.totalRightDerivedHomologyIsoOfKInjectiveModel_hom,
+    F.totalRightDerivedHomologyIsoOfKInjectiveModel_hom_assoc, ← Functor.map_comp_assoc,
+    totalRightDerivedCoefficient_comp_model_hom, Functor.map_comp_assoc,
+    DerivedCategory.homologyFunctorFactors_hom_naturality]
 
 /-- The original coefficient unit and its actual model reading commute in the
 same cohomology degree. -/

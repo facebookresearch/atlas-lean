@@ -49,38 +49,11 @@ lemma totalRightDerivedHomologyIsoOfKInjectiveModel_hom_naturality
           ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map m) n =
       (DerivedCategory.homologyFunctor D n).map ((RF).map (DerivedCategory.Q.map f)) ≫
         (F.totalRightDerivedHomologyIsoOfKInjectiveModel L J r hr n).hom := by
-  let H := DerivedCategory.homologyFunctor D n
-  let EK := F.totalRightDerivedObjIsoOfKInjectiveModel K I q hq
-  let EL := F.totalRightDerivedObjIsoOfKInjectiveModel L J r hr
-  let a := (F.mapHomologicalComplex (ComplexShape.up ℤ)).map m
-  have hmap : H.map EK.hom ≫ H.map (DerivedCategory.Q.map a) =
-      H.map ((RF).map (DerivedCategory.Q.map f)) ≫ H.map EL.hom := by
-    have h := congrArg (fun g => H.map g)
-      (F.totalRightDerivedObjIsoOfKInjectiveModel_hom_naturality_unbounded
-        K I L J q hq r hr f m hm)
-    simpa only [Functor.map_comp] using h
-  have hfactor : H.map (DerivedCategory.Q.map a) ≫
-      (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj J) =
-    (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) ≫
-      HomologicalComplex.homologyMap a n :=
-    (DerivedCategory.homologyFunctorFactors D n).hom.naturality a
-  have hstep : H.map EK.hom ≫
-      (H.map (DerivedCategory.Q.map a) ≫ (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj J)) =
-    H.map ((RF).map (DerivedCategory.Q.map f)) ≫
-      (H.map EL.hom ≫ (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj J)) := by
-    rw [← Category.assoc, hmap, Category.assoc]
-  change (H.map EK.hom ≫ (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) ≫
-      HomologicalComplex.homologyMap a n =
-    H.map ((RF).map (DerivedCategory.Q.map f)) ≫
-      (H.map EL.hom ≫ (DerivedCategory.homologyFunctorFactors D n).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj J))
-  rw [Category.assoc, ← hfactor]
-  exact hstep
+  rw [totalRightDerivedHomologyIsoOfKInjectiveModel_hom_assoc,
+    totalRightDerivedHomologyIsoOfKInjectiveModel_hom,
+    ← DerivedCategory.homologyFunctorFactors_hom_naturality, ← Functor.map_comp_assoc,
+    F.totalRightDerivedObjIsoOfKInjectiveModel_hom_naturality_unbounded K I L J q hq r hr f m hm,
+    Functor.map_comp_assoc]
 
 /-- The inverse charts retain the same actual cochain square. -/
 @[reassoc]
@@ -94,31 +67,8 @@ lemma totalRightDerivedHomologyIsoOfKInjectiveModel_inv_naturality
       (F.totalRightDerivedHomologyIsoOfKInjectiveModel L J r hr n).inv =
     (F.totalRightDerivedHomologyIsoOfKInjectiveModel K I q hq n).inv ≫
       (DerivedCategory.homologyFunctor D n).map ((RF).map (DerivedCategory.Q.map f)) := by
-  let H := DerivedCategory.homologyFunctor D n
-  let EK := F.totalRightDerivedObjIsoOfKInjectiveModel K I q hq
-  let EL := F.totalRightDerivedObjIsoOfKInjectiveModel L J r hr
-  let a := (F.mapHomologicalComplex (ComplexShape.up ℤ)).map m
-  have hmap : H.map (DerivedCategory.Q.map a) ≫ H.map EL.inv =
-      H.map EK.inv ≫ H.map ((RF).map (DerivedCategory.Q.map f)) := by
-    have h := congrArg (fun g => H.map g)
-      (F.totalRightDerivedObjIsoOfKInjectiveModel_inv_naturality_unbounded
-        K I L J q hq r hr f m hm)
-    simpa only [Functor.map_comp] using h
-  have hfactor : HomologicalComplex.homologyMap a n ≫
-      (DerivedCategory.homologyFunctorFactors D n).inv.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj J) =
-    (DerivedCategory.homologyFunctorFactors D n).inv.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) ≫
-      H.map (DerivedCategory.Q.map a) :=
-    (DerivedCategory.homologyFunctorFactors D n).inv.naturality a
-  change HomologicalComplex.homologyMap a n ≫
-      ((DerivedCategory.homologyFunctorFactors D n).inv.app
-          ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj J) ≫ H.map EL.inv) =
-    ((DerivedCategory.homologyFunctorFactors D n).inv.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) ≫ H.map EK.inv) ≫
-      H.map ((RF).map (DerivedCategory.Q.map f))
-  rw [← Category.assoc, hfactor, Category.assoc, hmap]
-  simp only [Category.assoc]
+  rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq]
+  exact F.totalRightDerivedHomologyIsoOfKInjectiveModel_hom_naturality K I L J q hq r hr f m hm n
 
 /-- The canonical cohomology map is the conjugate of the original mapped
 model morphism through the two constructed charts. -/
