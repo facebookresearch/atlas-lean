@@ -95,10 +95,6 @@ private lemma summable_real_geometric {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
     exact hq1
   exact summable_geometric_of_norm_lt_one h
 
-private lemma summable_const_mul_real_geometric {C q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
-    Summable (fun n : ℕ => C * q ^ n) :=
-  (summable_real_geometric hq0 hq1).mul_left C
-
 private lemma summable_shifted_geometric {C q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
     Summable (fun j : ℕ => C * q ^ (j + 1)) := by
   have hgeo : Summable (fun j : ℕ => (C * q) * q ^ j) :=

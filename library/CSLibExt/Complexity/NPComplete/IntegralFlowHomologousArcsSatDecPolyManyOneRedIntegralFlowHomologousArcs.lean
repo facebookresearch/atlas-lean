@@ -97,10 +97,6 @@ private theorem selectedFlow_value {n m : ℕ} (edges : Fin m → Fin n × Fin n
     (∑ u, selectedFlow edges x u sink) = ∑ i, x i := by
   simp [selectedFlow, sink, Fintype.sum_sum_type]
 
-private theorem selectedFlow_sink_out {n m : ℕ} (edges : Fin m → Fin n × Fin n)
-    (x : Fin n → ℕ) (u : Node n m) : selectedFlow edges x sink u = 0 := by
-  rcases u with a | i | ⟨e, b⟩ <;> simp [selectedFlow, sink]
-
 private theorem selectedFlow_homologous {n m : ℕ} (edges : Fin m → Fin n × Fin n)
     (x : Fin n → ℕ) (e : Fin m) :
     selectedFlow edges x (vertex (edges e).1) sink =
