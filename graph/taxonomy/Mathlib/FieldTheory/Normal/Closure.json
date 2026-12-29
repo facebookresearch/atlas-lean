@@ -1,1 +1,1 @@
-{"module": "Mathlib/FieldTheory/Normal/Closure", "title": "Normal closures of field extensions", "to": "FieldTheory/extensions-and-closure"}
+{"module": "Mathlib/FieldTheory/Normal/Closure", "title": "Relative normal closure from images of embeddings", "to": "FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields"}
