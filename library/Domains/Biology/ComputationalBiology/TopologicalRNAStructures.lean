@@ -46,8 +46,10 @@ The chord-diagram series `𝐂_g` and its Harer–Zagier form are
 `MetaMathlibExt.HarerZagier.chordSeries` and `MetaMathlibExt.HarerZagier.chordFormula`. The
 genus-`0` functional equation of the source is proved in
 `Domains.Biology.ComputationalBiology.TopologicalRNAStructuresGenusZero` and the shape decomposition
-in `Domains.Biology.ComputationalBiology.TopologicalRNAStructuresShapeDecomposition`. The other
-theorems on RNA structures (the closed form of `𝐒_g`, the singular expansion and the
+in `Domains.Biology.ComputationalBiology.TopologicalRNAStructuresShapeDecomposition`. The singular
+expansion is proved in
+`Domains.Biology.ComputationalBiology.TopologicalRNAStructuresSingularExpansion`. The other
+theorems on RNA structures (the closed form of `𝐒_g` and the
 central limit theorem) are stated in
 `WantedExt.Biology.ComputationalBiology.TopologicalRNAStructuresWanted`.
 

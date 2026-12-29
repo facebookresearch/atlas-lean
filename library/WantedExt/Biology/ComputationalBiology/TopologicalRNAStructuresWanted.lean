@@ -14,16 +14,13 @@ arc-length `λ` by their bivariate generating function `𝐃_g(x, y) = ∑ d_g(n
 (`Domains.Biology.ComputationalBiology.TopologicalRNAStructures.genFun`). This file states:
 
 * for `g ≥ 1`, the Huang–Reidys form of the shape series `𝐒_g` (Theorem 4);
-* for `g, λ, r ≥ 1` with `λ ≤ r + 1`: the singular expansion of `𝐃_g` at
-  `ρ(y)` with exponent `-(6g - 1)/2` and the coefficient asymptotics
-  `[xⁿ] 𝐃_g(x, y) = c_g(y) n^{(6g-3)/2} ρ(y)^{-n} (1 + O(n⁻¹))` (Theorem 8), and the central
+* for `g, λ, r ≥ 1` with `λ ≤ r + 1`: the central
   limit theorem with speed `O(n^{-1/2})` for the number of arcs of a uniformly random genus-`g`
   structure (Theorem 9).
 
 Encodings: power-series identities hold in `ℚ⟦x, y⟧` with `x = X 0` and `y = X 1`, with the
-power-series inverse for division and `PowerSeries.subst` for substitution. The singular
-expansion is stated for `x` in the open disc `|x| < |ρ(y)|` with the principal complex power,
-uniformly for `y` in a complex neighbourhood of `1`. The speed of convergence in the central
+power-series inverse for division and `PowerSeries.subst` for substitution.
+The speed of convergence in the central
 limit theorem is a bound `K / √n` on `|P(Y*_{g,n} < t) - Φ(t)|` that holds for all real `t` and
 all large `n`, where `Φ` is the distribution function of the standard Gaussian law.
 
@@ -31,6 +28,8 @@ The genus-`0` functional equation `(x²y)^r 𝐃_0² - 𝐁 𝐃_0 + 𝐀 = 0` f
 (Theorem 5, equation (3)) is proved in
 `Domains.Biology.ComputationalBiology.TopologicalRNAStructuresGenusZero`. The shape decomposition is
 proved in `Domains.Biology.ComputationalBiology.TopologicalRNAStructuresShapeDecomposition`.
+The singular expansion of `𝐃_g` and the asymptotics of its coefficients (Theorem 8) are proved in
+`Domains.Biology.ComputationalBiology.TopologicalRNAStructuresSingularExpansion`.
 The Harer–Zagier form of
 `𝐂_g` and the integrality of the coefficients `κ_g(n)` (Theorems 2 and 3) are stated in
 `WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted`.
@@ -68,40 +67,6 @@ arXiv:1606.06956 (2016), Theorem 4, attributed there to F. Huang and C. M. Reidy
 topological RNA structures*, Math. Biosci. 270 (2015). -/
 public theorem_wanted shapeSeries_eq_shapeFormula {g : ℕ} (hg : 1 ≤ g) :
     shapeSeries g = (shapeFormula g : PowerSeries ℚ)
-
-/-- **Singular expansion of `𝐃_g`** (Li–Reidys 2016, Theorem 8, equations (10) and (11)): let
-`g ≥ 1`, `λ ≥ 1`, `r ≥ 1` and `λ ≤ r + 1`. There are a neighbourhood `U` of `1` in `ℂ` and
-functions `ρ`, `δ_g` and `c_g` from `ℂ` to `ℂ` such that:
-
-* for every `y ∈ U`, `x = ρ(y)` solves `𝐁(x, y)² - 4(x²y)^r 𝐀(x, y) = 0`, and for real `y ∈ U`
-  it is the least positive real solution `rho λ r y`;
-* `δ_g` is analytic at `1` with `δ_g(1) ≠ 0`, and
-  `𝐃_g(x, y) = δ_g(y) (ρ(y) - x)^{-(6g-1)/2} (1 + o(1))` as `x → ρ(y)` in the disc
-  `|x| < |ρ(y)|`, uniformly for `y ∈ U`: for every `ε > 0` there is `η > 0` such that
-  `|𝐃_g(x, y) (ρ(y) - x)^{(6g-1)/2} - δ_g(y)| ≤ ε |δ_g(y)|` (principal complex power) whenever
-  `y ∈ U`, `|x| < |ρ(y)|` and `|x - ρ(y)| < η`;
-* `c_g` is continuous and nonzero on `U`, and
-  `[xⁿ] 𝐃_g(x, y) = c_g(y) n^{(6g-3)/2} ρ(y)^{-n} (1 + O(n⁻¹))` uniformly for `y ∈ U`: there
-  are `K` and `N` such that, for `y ∈ U` and `n ≥ N`, the difference between `[xⁿ] 𝐃_g(x, y)`
-  and `c_g(y) n^{(6g-3)/2} ρ(y)^{-n}` has absolute value at most `K / n` times that of the
-  latter.
-
-Here `𝐃_g(x, y)` is `genFunValue g λ r x y` and `[xⁿ] 𝐃_g(x, y)` is `coeffAt g λ r n y`.
-
-Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
-arXiv:1606.06956 (2016), Theorem 8, equations (10) and (11). -/
-public theorem_wanted singular_expansion {g lam r : ℕ} (hg : 1 ≤ g) (hlam : 1 ≤ lam)
-    (hr : 1 ≤ r) (hlr : lam ≤ r + 1) :
-    ∃ U ∈ 𝓝 (1 : ℂ), ∃ ρ δ c : ℂ → ℂ,
-      (∀ y ∈ U, MvPolynomial.aeval ![ρ y, y] (discriminant lam r) = 0) ∧
-      (∀ y : ℝ, (y : ℂ) ∈ U → ρ y = (rho lam r y : ℂ)) ∧
-      AnalyticAt ℂ δ 1 ∧ δ 1 ≠ 0 ∧
-      (∀ ε > 0, ∃ η > 0, ∀ y ∈ U, ∀ x : ℂ, ‖x‖ < ‖ρ y‖ → ‖x - ρ y‖ < η →
-        ‖genFunValue g lam r x y * (ρ y - x) ^ ((6 * (g : ℂ) - 1) / 2) - δ y‖ ≤ ε * ‖δ y‖) ∧
-      ContinuousOn c U ∧ (∀ y ∈ U, c y ≠ 0) ∧
-      ∃ K : ℝ, ∃ N : ℕ, ∀ y ∈ U, ∀ n ≥ N,
-        ‖coeffAt g lam r n y - c y * (((n : ℝ) ^ ((6 * (g : ℝ) - 3) / 2) : ℝ) : ℂ) * (ρ y)⁻¹ ^ n‖ ≤
-          K * ‖c y * (((n : ℝ) ^ ((6 * (g : ℝ) - 3) / 2) : ℝ) : ℂ) * (ρ y)⁻¹ ^ n‖ / n
 
 /-- **Central limit theorem for the number of arcs** (Li–Reidys 2016, Theorem 9, equations (12)
 and (13)): let `g ≥ 1`, `λ ≥ 1`, `r ≥ 1` and `λ ≤ r + 1`, and let `𝕐_{g,n}` be the number of
