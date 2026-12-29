@@ -12,7 +12,7 @@
 - [Parameterized realizability in token rings is undecidable](parameterized-realizability-in-token-rings.md)
 - [Parameterized synthesis over data words](parameterized-synthesis-over-data-words/README.md)
 - [Register transducer synthesis from data-word specifications](register-transducer-synthesis-from-data-word.md)
-- [Register transducer synthesis from nondeterministic register automata is undecidable](synthesis-from-nondeterministic-register-automata.md)
+- [Register transducer synthesis from nondeterministic register automata is undecidable](register-transducer-synthesis-from-nra-is-undecidable.md)
 - [Register transducer synthesis from universal register automata is undecidable](synthesis-from-universal-register-automata.md)
 - [Symmetric synthesis for a two-process pipeline is undecidable](symmetric-synthesis-for-a-two-process-pipeline.md)
 - [Six-player Petri games](six-player-petri-games/README.md)
