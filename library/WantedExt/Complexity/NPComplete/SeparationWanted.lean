@@ -55,16 +55,8 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
 The polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`) to SEPARATION is
-stated here. `CSLibExt.Complexity.NPComplete.SeparationMemNP` proves `separation_mem_NP`.
+proved in `CSLibExt.Complexity.NPComplete.SeparationHardness`.
+`CSLibExt.Complexity.NPComplete.SeparationMemNP` proves `separation_mem_NP`.
 -/
-
-/-- **SAT reduces to SEPARATION.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Leung, Vornberger and Witthoff (1984); Miller and Pritikin
-(1989); Garey and Johnson (1979), [GT40] (the dual problem). -/
-public theorem_wanted satDec_polyManyOneRed_separation :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec separationDec
 
 end MetaMathlibExt.Complexity.NPComplete.Separation
