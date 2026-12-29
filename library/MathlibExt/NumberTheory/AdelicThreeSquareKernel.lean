@@ -28,9 +28,6 @@ open scoped BigOperators
 noncomputable section
 
 private def three {R : Type*} [CommRing R] (s : Fin 3 → R) := s 0 ^ 2 + s 1 ^ 2 + s 2 ^ 2
-private theorem three_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (s : Fin 3 → R) :
-    f (three s) = three (fun i ↦ f (s i)) := by simp [three]
-
 -- A unit modulo an odd prime is a sum of two squares, by the public criteria of `SumTwoSquares`.
 private lemma unitSumTwoSquares {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {u : ℤ_[p]}
     (hu : PadicInt.toZMod u ≠ 0) : ∃ x y : ℤ_[p], x ^ 2 + y ^ 2 = u := by

@@ -604,11 +604,6 @@ private lemma CS_nonneg {R : ℝ} (hR : 1 ≤ R) (n : ℕ) : 0 ≤ CS R n := by
   | zero => simp only [CS]; linarith
   | succ n ih => simp only [CS]; linarith
 
-private lemma CS_mono {R : ℝ} (hR : 1 ≤ R) {m n : ℕ} (h : m ≤ n) : CS R m ≤ CS R n := by
-  induction n, h using Nat.le_induction with
-  | base => exact le_rfl
-  | succ n hmn ih => simp only [CS]; linarith [CS_nonneg hR n]
-
 /-- **The `(n+2)`-th difference test.** -/
 private lemma good_all {R : ℝ} (hR : 1 ≤ R) (n : ℕ) :
     Good (n + 2) R (pS n) ((1 / 2) ^ n) (CS R n) := by
