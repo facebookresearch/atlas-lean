@@ -18,5 +18,4 @@ The irrotational free-boundary Euler water-wave system, the Dirichlet–Neumann 
 - [Good unknown for a difference of water-wave solutions](good-unknown-for-water-wave-differences.md)
 - [Uniqueness for water waves with unit surface tension](unit-surface-tension-water-wave-uniqueness.md)
 - [Local well-posedness for water waves with unit surface tension](unit-surface-tension-water-wave-local-well-posedness.md)
-- [Local well-posedness for gravity–capillary water waves](capillary-gravity-water-wave-local-well-posedness.md)
 - [Wu's almost-global 2D and global 3D small-data gravity water-wave theorems](global-and-almost-global-small-data-water-waves.md)
