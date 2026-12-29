@@ -21,7 +21,7 @@ Fairness can be assessed on assignment probabilities before a lottery is drawn, 
 
 ## Related topics
 
-- [School choice: justified envy and DA](../../school-choice-justified-envy-and-da.md): deterministic assignments with strict priorities.
+- [The school-choice model and stability](../../school-choice-with-strict-priorities/school-choice-model.md): deterministic assignments with strict priorities.
 - [Random Assignment](../../../social-choice/random-assignment/README.md): assignment without school priorities.
 
 ## Sources

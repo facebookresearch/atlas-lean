@@ -120,7 +120,7 @@ Background pages: [Stable marriage problem](../../GraphTheory/matchings-and-flow
 ## School choice and priority-based assignment
 
 - Atila Abdulkadiroğlu, Tayfun Sönmez, "School Choice: A Mechanism Design Approach". American Economic Review, 2003-05-01. <https://doi.org/10.1257/000282803322157061>
-    Formulates school choice as a mechanism design problem with priorities, examining the Boston mechanism and the student-optimal stable and top trading cycles mechanisms. Read: abstract only. Existing page stating part of its contribution: [School choice: justified envy and DA](school-choice-justified-envy-and-da.md) (its Proposition 1).
+    Formulates school choice as a mechanism design problem with priorities, examining the Boston mechanism and the student-optimal stable and top trading cycles mechanisms. Read: abstract only. Existing page stating part of its contribution: [Student optimality among matchings without justified envy](school-choice-with-strict-priorities/student-optimality-without-justified-envy.md) (its Proposition 1).
 
 - Haluk I. Ergin, "Efficient Resource Allocation on the Basis of Priorities". Econometrica, 2002-11. <https://doi.org/10.1111/1468-0262.00383>
     Studies the priority structures (acyclicity) under which the student-optimal stable rule is Pareto efficient, group strategy-proof or consistent. Read: abstract only. Correction: see the published comment <https://doi.org/10.3982/ecta8740>.
