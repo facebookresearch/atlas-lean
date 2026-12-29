@@ -425,53 +425,6 @@ private theorem exists_equiv_prod_ker {Q₁ Q₂ : Type*} [AddCommGroup Q₁] [M
               have hk' : π k = 0 := hk
               ext <;> simp [hs', hk'] }, fun x => rfl⟩
 
-private theorem subsingleton_of_finrank_fiber_eq_zero (K : Type*) [AddCommGroup K] [Module A K]
-  [Module.Finite A K]
-    (hK : ∀ p : PrimeSpectrum A, Module.finrank p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[A]
-      K) = 0) :
-    Subsingleton K := by
-
-  have hnak : ∀ 𝔪 : Ideal A, 𝔪.IsMaximal → ∃ r : A, r - 1 ∈ 𝔪 ∧ ∀ k : K, r • k = 0 := by
-    intro 𝔪 h𝔪
-    let p : PrimeSpectrum A := ⟨𝔪, h𝔪.isPrime⟩
-    let κ := p.asIdeal.ResidueField
-    haveI : Module.Finite κ (κ ⊗[A] K) := Module.Finite.base_change A κ K
-    have hsub : Subsingleton (κ ⊗[A] K) :=
-      (subsingleton_iff_forall_eq 0).mpr (finrank_zero_iff_forall_zero.mp (hK p))
-
-    have hbij := Ideal.bijective_algebraMap_quotient_residueField 𝔪
-    let f : (A ⧸ 𝔪) →ₗ[A] κ := (IsScalarTower.toAlgHom A (A ⧸ 𝔪) κ).toLinearMap
-    have hf : Function.Bijective f := hbij
-    let e : (A ⧸ 𝔪) ≃ₗ[A] κ := LinearEquiv.ofBijective f hf
-    have hsub' : Subsingleton ((A ⧸ 𝔪) ⊗[A] K) :=
-      (TensorProduct.congr e (LinearEquiv.refl A K)).toEquiv.subsingleton
-    have hsub'' : Subsingleton (K ⧸ (𝔪 • (⊤ : Submodule A K))) :=
-      (TensorProduct.quotTensorEquivQuotSMul K 𝔪).symm.toEquiv.subsingleton
-    have htop : (𝔪 • (⊤ : Submodule A K)) = ⊤ := Submodule.Quotient.subsingleton_iff.mp hsub''
-    obtain ⟨r, hr, hr0⟩ := Submodule.exists_sub_one_mem_and_smul_eq_zero_of_fg_of_le_smul 𝔪 (⊤ :
-      Submodule A K)
-      Module.Finite.fg_top (by rw [htop])
-    exact ⟨r, hr, fun k => hr0 k Submodule.mem_top⟩
-
-  by_contra hne
-  have hann : Module.annihilator A K ≠ ⊤ := by
-    intro htop
-    apply hne
-    refine ⟨fun x y => ?_⟩
-    have h1 : (1 : A) ∈ Module.annihilator A K := by rw [htop]; exact Submodule.mem_top
-    rw [Module.mem_annihilator] at h1
-    have hx := h1 x
-    have hy := h1 y
-    rw [one_smul] at hx hy
-    rw [hx, hy]
-  obtain ⟨𝔪, h𝔪, hle⟩ := Ideal.exists_le_maximal _ hann
-  obtain ⟨r, hr, hr0⟩ := hnak 𝔪 h𝔪
-  have hrmem : r ∈ 𝔪 := hle (Module.mem_annihilator.mpr hr0)
-  have : (1 : A) ∈ 𝔪 := by
-    have := 𝔪.sub_mem hrmem hr
-    rwa [sub_sub_cancel] at this
-  exact h𝔪.ne_top (𝔪.eq_top_of_isUnit_mem this isUnit_one)
-
 end Modules
 
 variable {n : ℕ}
@@ -653,9 +606,10 @@ private theorem ker_π_eq_bot : LinearMap.ker (π h P e) = ⊥ := by
       = h (e + 1) := by
       rw [← P.rankAtStalk_piece (e + 1) p, Module.rankAtStalk_eq]
     omega
-  have hsub := subsingleton_of_finrank_fiber_eq_zero (LinearMap.ker (π h P e)) hfib
-  exact Submodule.eq_bot_iff _ |>.mpr fun x hx => congrArg Subtype.val (Subsingleton.elim (⟨x, hx⟩
-    : LinearMap.ker _) 0)
+  rw [← Submodule.subsingleton_iff_eq_bot, ← Module.support_eq_empty_iff (R := A),
+    Set.eq_empty_iff_forall_notMem]
+  simpa only [Module.mem_support_iff_nontrivial_residueField_tensorProduct,
+    not_nontrivial_iff_subsingleton, Module.finrank_zero_iff] using hfib
 
 include hm in
 private theorem mem_J'_of_mem (q : MvPolynomial (Fin (n + 1)) A) (hqI : q ∈ P.I) (hq :
