@@ -9,3 +9,6 @@
 - [Smallest remainders come from discarding the smallest terms](forall-sum-compl-le-iff-forall-le.md)
 - [Smallest remainders of squares](forall-sum-compl-sq-le-iff-forall-abs-le.md)
 - [Sedrakyan's inequality for finite sums](sedrakyan-inequality-for-finite-sums.md)
+- [Sums of powers over an integer interval](sum-ico-pow-le.md)
+- [Left Riemann sums of t − x₀](sum-ico-div-sub-le.md)
+- [Left Riemann sums of t² − x₀²](sum-ico-div-sq-sub-le.md)

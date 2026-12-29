@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/certified-numerical-analysis/to-real-exp-lb-le-exp.md"}], "id": "af_39347304c1bed5667196c9b9", "object": [{"location": {"declaration": "ScaledNat.toReal_expLb_le_exp"}}]}
