@@ -16,14 +16,12 @@ public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.PhiSqMulPhiSqTenE
 public import MathlibExt.NumberTheory.QuaternaryQuadraticFormsPhiSqTwoMulPhiSqFiveEisenstein
 import Mathlib.NumberTheory.ModularForms.Discriminant
 import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.MDifferentiable
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
 import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
 import MathlibExt.NumberTheory.ModularForms.OldForms
 import MathlibExt.NumberTheory.ModularForms.Gamma0Index
 import MathlibExt.NumberTheory.ModularForms.SturmBoundGamma0
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
-import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
-import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 import Mathlib.Combinatorics.Enumerative.Pentagonal.Basic
 import Mathlib.RingTheory.PowerSeries.Expand
@@ -64,156 +62,15 @@ local notation "𝕢" => Function.Periodic.qParam 1
 local notation "𝐗" => (PowerSeries.X : PowerSeries ℂ)
 local notation "𝐂" => (PowerSeries.C : ℂ →+* PowerSeries ℂ)
 
+open phi_sq_mul_phi_sq_ten_eisenstein (phi_eq_products)
+
 section Helpers
 
--- The two components of the eta-squared multiplier are determined by
--- the reductions of the matrix modulo 3 and modulo 4.
-private def phase3 (a b c d : ZMod 3) : ZMod 3 :=
-  if a = 0 then c * (d + a) else a * (b - c)
-
-private def phase4 (a b c d : ZMod 4) : ZMod 4 :=
-  if a = 1 ∨ a = -1 then a * (b - c) + (a - 1) else c * (d + a + 1)
-
-private lemma phase3_mulT : ∀ a b c d : ZMod 3, a * d - b * c = 1 →
-    phase3 a (a + b) c (c + d) = phase3 a b c d + 1 := by decide
-
-private lemma phase3_mulS : ∀ a b c d : ZMod 3, a * d - b * c = 1 →
-    phase3 b (-a) d (-c) = phase3 a b c d := by decide
-
-private lemma phase4_mulT : ∀ a b c d : ZMod 4, a * d - b * c = 1 →
-    phase4 a (a + b) c (c + d) = phase4 a b c d + 1 := by decide
-
-private lemma phase4_mulS : ∀ a b c d : ZMod 4, a * d - b * c = 1 →
-    phase4 b (-a) d (-c) = phase4 a b c d + 1 := by decide
-
-private def phase (γ : SL(2, ℤ)) : ZMod 3 × ZMod 4 :=
-  (phase3 (γ 0 0) (γ 0 1) (γ 1 0) (γ 1 1), phase4 (γ 0 0) (γ 0 1) (γ 1 0) (γ 1 1))
-
-private lemma phase_one : phase 1 = 0 := by
-  norm_num [phase, phase3, phase4]
-
-private lemma phase_T (γ : SL(2, ℤ)) : phase (γ * T) = phase γ + (1, 1) := by
-  have hd : γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0 = 1 := by
-    rw [← Matrix.det_fin_two]; exact γ.2
-  have h3 := congrArg (fun x : ℤ => (x : ZMod 3)) hd
-  have h4 := congrArg (fun x : ℤ => (x : ZMod 4)) hd
-  push_cast at h3 h4
-  exact Prod.ext
-    (by simpa [phase, T, Matrix.mul_apply, Fin.sum_univ_two] using phase3_mulT _ _ _ _ h3)
-    (by simpa [phase, T, Matrix.mul_apply, Fin.sum_univ_two] using phase4_mulT _ _ _ _ h4)
-
-private lemma phase_S (γ : SL(2, ℤ)) : phase (γ * S) = phase γ + (0, 1) := by
-  have hd : γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0 = 1 := by
-    rw [← Matrix.det_fin_two]; exact γ.2
-  have h3 := congrArg (fun x : ℤ => (x : ZMod 3)) hd
-  have h4 := congrArg (fun x : ℤ => (x : ZMod 4)) hd
-  push_cast at h3 h4
-  exact Prod.ext
-    (by simpa [phase, S, Matrix.mul_apply, Fin.sum_univ_two] using phase3_mulS _ _ _ _ h3)
-    (by simpa [phase, S, Matrix.mul_apply, Fin.sum_univ_two] using phase4_mulS _ _ _ _ h4)
-
-private lemma phase_mul (γ δ : SL(2, ℤ)) : phase (γ * δ) = phase γ + phase δ := by
-  have hδ : δ ∈ Subgroup.closure {S, T} := by simp [SpecialLinearGroup.SL2Z_generators]
-  induction hδ using Subgroup.closure_induction_right with
-  | one => simp [phase_one]
-  | mul_right a _ b hbmem hb =>
-    rcases (by simpa using hbmem : b = S ∨ b = T) with rfl | rfl
-    · rw [← mul_assoc, phase_S, phase_S, hb, add_assoc]
-    · rw [← mul_assoc, phase_T, phase_T, hb, add_assoc]
-  | mul_inv_cancel a _ b hbmem hb =>
-    rcases (by simpa using hbmem : b = S ∨ b = T) with rfl | rfl
-    · apply add_right_cancel (b := (0, 1))
-      rw [← phase_S, mul_assoc, inv_mul_cancel_right,
-        add_assoc, ← phase_S, inv_mul_cancel_right]
-      exact hb
-    · apply add_right_cancel (b := (1, 1))
-      rw [← phase_T, mul_assoc, inv_mul_cancel_right,
-        add_assoc, ← phase_T, inv_mul_cancel_right]
-      exact hb
-
-private noncomputable def multiplier (x : ZMod 3 × ZMod 4) : ℂ :=
-  ZMod.stdAddChar x.1 * ZMod.stdAddChar (-x.2)
-
-private lemma multiplier_zero : multiplier 0 = 1 := by simp [multiplier]
-
-private lemma multiplier_add (x y : ZMod 3 × ZMod 4) :
-    multiplier (x + y) = multiplier x * multiplier y := by
-  simp only [multiplier, Prod.fst_add, Prod.snd_add, neg_add,
-    AddChar.map_add_eq_mul]
-  ring
-
-private lemma multiplier_T : multiplier (1, 1) = exp (π * I / 6) := by
-  simp only [multiplier]
-  rw [show (1 : ZMod 3) = ((1 : ℤ) : ZMod 3) by rfl,
-      show -(1 : ZMod 4) = ((-1 : ℤ) : ZMod 4) by simp,
-      ZMod.stdAddChar_coe, ZMod.stdAddChar_coe, ← exp_add]
-  congr 1
-  push_cast
-  ring
-
-private lemma multiplier_S : multiplier (0, 1) = -I := by
-  simp only [multiplier, AddChar.map_zero_eq_one, one_mul]
-  rw [show -(1 : ZMod 4) = ((-1 : ℤ) : ZMod 4) by simp, ZMod.stdAddChar_coe]
-  norm_num only [Int.cast_ofNat]
-  rw [show 2 * π * I * (-1 : ℂ) / 4 = -(π / 2 * I) by ring, exp_neg]
-  simp [exp_pi_div_two_mul_I, inv_I]
-
-private noncomputable def etaSquare (z : ℍ) : ℂ := η z ^ 2
-
-private lemma etaSquare_T : etaSquare ∣[(1 : ℤ)] T = multiplier (phase T) • etaSquare := by
-  ext z
-  have h := phase_T 1
-  rw [one_mul, phase_one, zero_add] at h
-  rw [h, multiplier_T]
-  simp only [SL_slash_apply, modular_T_smul, coe_vadd, Complex.ofReal_one,
-    Pi.smul_apply, smul_eq_mul, etaSquare, ModularForm.eta]
-  have hdenom : denom T z = 1 := by simp [ModularGroup.denom_apply, T]
-  rw [hdenom, one_zpow, mul_one, add_comm (1 : ℂ), show Function.Periodic.qParam 24 ((z : ℂ) + 1) =
-    exp (π * I / 12) * Function.Periodic.qParam 24 z by
-      simp only [Function.Periodic.qParam, ofReal_ofNat]
-      rw [show 2 * π * I * ((z : ℂ) + 1) / 24 = π * I / 12 + 2 * π * I * z / 24 by ring]
-      rw [exp_add]]
-  have hper : Function.Periodic (Function.Periodic.qParam 1 : ℂ → ℂ) 1 := by
-    intro z
-    simp [Function.Periodic.qParam, mul_add, exp_add]
-  simp only [eta_q, show ∀ w, Function.Periodic.qParam 1 (w + 1) =
-    Function.Periodic.qParam 1 w from hper, mul_pow, ← exp_nat_mul]
-  push_cast
-  ring_nf
-
-private lemma etaSquare_S : etaSquare ∣[(1 : ℤ)] S = multiplier (phase S) • etaSquare := by
-  ext z
-  have h := phase_S 1
-  rw [one_mul, phase_one, zero_add] at h
-  rw [h, multiplier_S]
-  simp only [SL_slash_apply, ModularGroup.denom_S, zpow_neg_one, modular_S_smul,
-    Pi.smul_apply, smul_eq_mul, etaSquare]
-  have he := eta_comp_eq_csqrt_I_inv z.2
-  simp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul, Pi.mul_apply, neg_div, one_div] at he
-  rw [inv_neg, he]
-  have hs (w : ℂ) : w.sqrt ^ 2 = w := by
-    exact Complex.cpow_nat_inv_pow w two_ne_zero
-  rw [mul_pow, mul_pow, inv_pow, hs, hs, inv_I]
-  field_simp [z.ne_zero]
-
-private lemma etaSquare_slash (γ : SL(2, ℤ)) :
-    etaSquare ∣[(1 : ℤ)] γ = multiplier (phase γ) • etaSquare := by
-  have hγ : γ ∈ Subgroup.closure {S, T} := by simp [SpecialLinearGroup.SL2Z_generators]
-  induction hγ using Subgroup.closure_induction with
-  | mem a ha =>
-    rcases (by simpa using ha : a = S ∨ a = T) with rfl | rfl
-    · exact etaSquare_S
-    · exact etaSquare_T
-  | one => simp [phase_one, multiplier_zero, SlashAction.slash_one]
-  | mul a b _ _ ha hb =>
-    rw [SlashAction.slash_mul, ha, phase_mul, multiplier_add, SL_smul_slash, hb, smul_smul]
-  | inv a _ ha =>
-    have h := congrArg (fun f : ℍ → ℂ => f ∣[(1 : ℤ)] a⁻¹) ha
-    rw [← SlashAction.slash_mul, mul_inv_cancel, SlashAction.slash_one, SL_smul_slash] at h
-    have hm : multiplier (phase a⁻¹) * multiplier (phase a) = 1 := by
-      rw [← multiplier_add, ← phase_mul, inv_mul_cancel, phase_one, multiplier_zero]
-    have h' := congrArg (multiplier (phase a⁻¹) • ·) h
-    rwa [smul_smul, hm, one_smul, eq_comm] at h'
+open f1_mul_f3_two_dissection (norm_pow_lt_one)
+open phi_sq_mul_phi_sq_ten_eisenstein
+  (phase3 phase4 phase multiplier multiplier_zero multiplier_add etaSquare etaSquare_slash
+    E2_bdd_cusp HasQSeries eisensteinBase lambert_eq_e2 raw_ne_zero
+    polynomial_coeff_eq_zero_of_eval_dvd)
 
 -- Rescale by the twelve positive divisors of 60.
 private def level (i : Fin 12) : ℕ := ![1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60] i
@@ -514,32 +371,6 @@ private lemma eAt_slash (i : Fin 12) (γ : SL(2, ℤ)) (k : ℤ) (hc : γ 1 0 = 
   push_cast
   linear_combination (((1 / (2 * riemannZeta 2)) * 2 * π * I * (k : ℂ)) / denom γ z) * hm
 
-private lemma D2_bdd (γ : SL(2, ℤ)) : IsBoundedAtImInfty (D2 γ) := by
-  by_cases hγ : γ 1 0 = 0
-  · rw [show D2 γ = 0 by ext z; simp [D2, hγ]]
-    exact zero_form_isBoundedAtImInfty
-  refine isBoundedAtImInfty_iff.mpr ⟨2 * π, 1, fun z hz => ?_⟩
-  rw [D2, norm_div, norm_mul, norm_mul, norm_mul, norm_I, mul_one, norm_ofNat,
-    norm_real, Real.norm_of_nonneg Real.pi_pos.le,
-    div_le_iff₀ (norm_pos_iff.mpr (denom_ne_zero γ z))]
-  have hden : ‖(γ 1 0 : ℂ)‖ ≤ ‖denom γ z‖ := by
-    calc
-      _ = |(γ 1 0 : ℝ)| := by rw [← ofReal_intCast, norm_real, Real.norm_eq_abs]
-      _ ≤ |(γ 1 0 : ℝ)| * z.im := le_mul_of_one_le_right (abs_nonneg _) hz
-      _ = |(denom γ z).im| := by
-        simp [ModularGroup.denom_apply, ← ofReal_intCast, mul_im, abs_mul,
-          abs_of_pos z.im_pos]
-      _ ≤ _ := abs_im_le_norm _
-  gcongr
-
-private lemma E2_bdd_cusp {c : OnePoint ℝ} (hc : IsCusp c 𝒮ℒ) :
-    OnePoint.IsBoundedAt c E2 2 := by
-  rw [OnePoint.isBoundedAt_iff_forall_SL2Z hc]
-  intro γ _
-  rw [E2_slash_action]
-  exact Asymptotics.IsBigO.sub isBoundedAtImInfty_E2
-    (Filter.BoundedAtFilter.smul _ (D2_bdd γ))
-
 private noncomputable def eForm : ModularForm (CongruenceSubgroup.Gamma0 60) 2 where
   toFun := ∑ i, eWeight i • eAt i
   slash_action_eq' g hg := by
@@ -567,25 +398,6 @@ private noncomputable def eForm : ModularForm (CongruenceSubgroup.Gamma0 60) 2 w
     rw [ModularForm.smul_slash]
     exact Filter.BoundedAtFilter.smul _ (bounded_dilate i 2 E2_bdd_cusp hSL g hg)
 
-private lemma euler_eq_raw (q : ℂ) (hq : ‖q‖ < 1) :
-    eulerFunction q = 𝔣 q := by
-  rw [eulerFunction_eq_tprod hq, QPochhammer.qPochhammerInfRaw]
-  simp only [pow_succ']
-
-private lemma euler_ne_zero (q : ℂ) (hq : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
-  rw [eulerFunction_eq_tprod hq]
-  simp_rw [sub_eq_add_neg]
-  refine tprod_one_add_ne_zero_of_summable (f := fun n : ℕ => -(q ^ (n + 1))) ?_ ?_
-  · intro n
-    rw [← sub_eq_add_neg, sub_ne_zero]
-    have hn : ‖q ^ (n + 1)‖ < 1 := by
-      rw [norm_pow]
-      exact pow_lt_one₀ (norm_nonneg _) hq (Nat.succ_ne_zero _)
-    intro h
-    simp [← h] at hn
-  · have hs : Summable (fun n : ℕ => q ^ n) := summable_geometric_of_norm_lt_one hq
-    exact ((summable_nat_add_iff (f := fun n : ℕ => q ^ n) 1).mpr hs).neg.norm
-
 private lemma qparam_dilate (i : Fin 12) (z : ℍ) :
     𝕢 ((dilate i • z : ℍ) : ℂ) = 𝕢 (z : ℂ) ^ level i := by
   rw [dilate_apply]
@@ -593,89 +405,16 @@ private lemma qparam_dilate (i : Fin 12) (z : ℍ) :
   congr 1
   ring
 
-private lemma norm_qparam (z : ℍ) : ‖𝕢 (z : ℂ)‖ < 1 :=
-  Function.Periodic.norm_qParam_lt_one one_pos z.2
-
-private lemma lambert_eq_e2 (z : ℍ) : 𝐏 (𝕢 (z : ℂ)) = E2 z := by
-  rw [E2_eq_tsum_cexp]
-  have h := tsum_pow_div_one_sub_eq_tsum_sigma (norm_qparam z) 1
-  rw [tsum_pnat_eq_tsum_succ (f := fun m : ℕ =>
-    (m : ℂ) ^ 1 * 𝕢 (z : ℂ) ^ m / (1 - 𝕢 (z : ℂ) ^ m))] at h
-  have he : (∑' m : ℕ+, σ 1 m * cexp (2 * π * I * z) ^ (m : ℕ)) =
-      ∑' m : ℕ+, ((σ 1 m : ℕ) : ℂ) * 𝕢 (z : ℂ) ^ (m : ℕ) := by
-    simp [Function.Periodic.qParam]
-  rw [he, ← h]
-  simp only [pow_one]
-
-private def HasQSeries (P : PowerSeries ℂ) (F : ℍ → ℂ) : Prop :=
-  ∀ z : ℍ, HasSum (fun n : ℕ => P.coeff n * 𝕢 (z : ℂ) ^ n) (F z)
-
-private lemma HasQSeries.mul {P Q : PowerSeries ℂ} {F G : ℍ → ℂ}
-    (hP : HasQSeries P F) (hQ : HasQSeries Q G) :
-    HasQSeries (P * Q) (F * G) :=
-  ModularCurve.hasSum_qParam_mul 1 one_pos P Q F G hP hQ
-
-private lemma HasQSeries.add {P Q : PowerSeries ℂ} {F G : ℍ → ℂ}
-    (hP : HasQSeries P F) (hQ : HasQSeries Q G) :
-    HasQSeries (P + Q) (F + G) := fun z => by simpa [add_mul] using (hP z).add (hQ z)
-
-private lemma HasQSeries.monomial (m : ℕ) (c : ℂ) :
-    HasQSeries (𝐂 c * 𝐗 ^ m) (fun z => c * 𝕢 (z : ℂ) ^ m) := fun z => by
-  refine (hasSum_ite_eq m (c * 𝕢 (z : ℂ) ^ m)).congr_fun fun n => ?_
-  by_cases h : n = m <;> simp [PowerSeries.coeff_X_pow, h]
-
-private lemma HasQSeries.one : HasQSeries 1 (1 : ℍ → ℂ) := by
-  change HasQSeries 1 (fun _ => (1 : ℂ))
-  simpa only [pow_zero, map_one, mul_one] using HasQSeries.monomial 0 1
-
-private lemma HasQSeries.smul (c : ℂ) {P : PowerSeries ℂ} {F : ℍ → ℂ}
-    (hP : HasQSeries P F) : HasQSeries (𝐂 c * P) (c • F) := by
-  have h := (HasQSeries.monomial 0 c).mul hP
-  rw [show (fun z : ℍ => c * 𝕢 (z : ℂ) ^ 0) * F = c • F by ext z; simp] at h
-  simpa only [pow_zero, mul_one] using h
-
-private lemma HasQSeries.pow {P : PowerSeries ℂ} {F : ℍ → ℂ}
-    (hP : HasQSeries P F) (n : ℕ) : HasQSeries (P ^ n) (F ^ n) := by
-  induction n with
-  | zero => simpa using HasQSeries.one
-  | succ n ih => simpa only [pow_succ] using ih.mul hP
-
-private lemma HasQSeries.prod {ι : Type*} (s : Finset ι)
-    {P : ι → PowerSeries ℂ} {F : ι → ℍ → ℂ}
-    (hP : ∀ i ∈ s, HasQSeries (P i) (F i)) :
-    HasQSeries (∏ i ∈ s, P i) (∏ i ∈ s, F i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using HasQSeries.one
-  | insert i s hi ih =>
-    simp only [Finset.prod_insert hi]
-    exact (hP i (Finset.mem_insert_self _ _)).mul (ih
-      fun j hj => hP j (Finset.mem_insert_of_mem hj))
-
-private lemma HasQSeries.expand (i : Fin 12) {P : PowerSeries ℂ} {F : ℍ → ℂ}
-    (hP : HasQSeries P F) :
-    HasQSeries (P.expand (level i) (level_pos i).ne') (F ∘ (dilate i • ·)) := by
-  intro z
-  have hinj : Function.Injective (fun n : ℕ => level i * n) :=
-    fun _ _ h => Nat.eq_of_mul_eq_mul_left (level_pos i) h
-  refine (hinj.hasSum_iff fun n hn => ?_).mp ?_
-  · rw [PowerSeries.coeff_expand_of_not_dvd _ _ _ (by
-      rintro ⟨m, rfl⟩
-      exact hn ⟨m, rfl⟩), zero_mul]
-  · simpa only [Function.comp_def, PowerSeries.coeff_expand_mul, pow_mul, qparam_dilate]
-      using hP (dilate i • z)
-
 private noncomputable def eulerSeries (i : Fin 12) : PowerSeries ℂ :=
   (PowerSeries.pentagonalSeries ℂ).expand (level i) (level_pos i).ne'
 
 private lemma eulerSeries_spec (i : Fin 12) :
     HasQSeries (eulerSeries i) (fun z => eulerFunction (𝕢 (z : ℂ) ^ level i)) := by
   have h : HasQSeries (PowerSeries.pentagonalSeries ℂ) (eulerFunction ∘ (𝕢 ∘ ((↑) : ℍ → ℂ))) :=
-    fun z => hasSum_eulerFunction_pentagonalSeries (norm_qparam z)
-  simpa only [eulerSeries, Function.comp_def, qparam_dilate] using h.expand i
-
-private noncomputable def eisensteinBase : PowerSeries ℂ :=
-  PowerSeries.mk fun n => if n = 0 then 1 else -24 * σ 1 n
+    fun z => hasSum_eulerFunction_pentagonalSeries
+      (Function.Periodic.norm_qParam_lt_one one_pos z.2)
+  simp_rw [← qparam_dilate]
+  exact h.expand (level_pos i).ne'
 
 private noncomputable def eisensteinSeries : PowerSeries ℂ :=
   ∑ i, 𝐂 (eCoeff i) * eisensteinBase.expand (level i) (level_pos i).ne'
@@ -685,7 +424,7 @@ private lemma eisensteinSeries_spec : HasQSeries eisensteinSeries eForm := by
   have h : HasQSeries eisensteinBase E2 := fun w => by
     simpa [eisensteinBase, smul_eq_mul, Function.Periodic.qParam] using hasSum_qExpansion_E2 w
   have hsum := hasSum_sum (s := Finset.univ) (fun i (_ : i ∈ (Finset.univ : Finset (Fin 12))) =>
-    ((h.expand i).smul (eCoeff i)) z)
+    ((h.expand (level_pos i).ne').smul (eCoeff i)) z)
   convert hsum using 1
   · ext n
     simp [eisensteinSeries, Finset.sum_mul, map_sum]
@@ -717,8 +456,7 @@ private lemma etaPowers_eq (s : Fin 12 → ℕ) (hs : 24 ∣ ∑ i, level i * s 
     etaPowers s z = 𝕢 (z : ℂ) ^ ((∑ i, level i * s i) / 24) *
       ∏ i, eulerFunction (𝕢 (z : ℂ) ^ level i) ^ s i := by
   have h (i : Fin 12) : ‖𝕢 (z : ℂ) ^ level i‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) (norm_qparam z) (level_pos i).ne'
+    exact norm_pow_lt_one (Function.Periodic.norm_qParam_lt_one one_pos z.2) (level_pos i).ne'
   have he (i : Fin 12) : η (dilate i • z : ℍ) =
       Function.Periodic.qParam 24 (dilate i • z : ℍ) *
         eulerFunction (𝕢 (z : ℂ) ^ level i) := by
@@ -742,63 +480,19 @@ private lemma etaPowers_eq (s : Fin 12 → ℕ) (hs : 24 ∣ ∑ i, level i * s 
 private lemma etaSeries_spec (s : Fin 12 → ℕ) (hs : 24 ∣ ∑ i, level i * s i) :
     HasQSeries (etaSeries s) (etaPowers s) := by
   have hh := (HasQSeries.monomial ((∑ i, level i * s i) / 24) 1).mul
-    (HasQSeries.prod Finset.univ (fun i _ => (eulerSeries_spec i).pow (s i)))
+    (phi_sq_mul_phi_sq_ten_eisenstein.HasQSeries.prod Finset.univ
+      (fun i _ => (eulerSeries_spec i).pow (s i)))
   convert hh using 1
   · simp [etaSeries]
   · ext z
     simp only [etaPowers_eq s hs, Pi.mul_apply, one_mul, Finset.prod_apply, Pi.pow_apply]
 
-private lemma raw_ne_zero (q : ℂ) (hq : ‖q‖ < 1) : 𝔣 q ≠ 0 :=
-  euler_eq_raw q hq ▸ euler_ne_zero q hq
-
-private lemma norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {n : ℕ} (hn : n ≠ 0) :
-    ‖q ^ n‖ < 1 := by
-  rw [norm_pow]
-  exact pow_lt_one₀ (norm_nonneg _) hq hn
-
-private lemma square_term (q : ℂ) (n : ℤ) :
-    ramanujanThetaTerm q q n = q ^ (n * n).toNat := by
-  rw [ramanujanThetaTerm, ← pow_add]
-  congr 1
-  have hp : 0 ≤ n * (n + 1) := by
-    rcases le_or_gt 0 n with hn | hn
-    · exact mul_nonneg hn (by omega)
-    · exact mul_nonneg_of_nonpos_of_nonpos hn.le (by omega)
-  have hm : 0 ≤ n * (n - 1) := by
-    rcases le_or_gt n 0 with hn | hn
-    · exact mul_nonneg_of_nonpos_of_nonpos hn (by omega)
-    · exact mul_nonneg hn.le (by omega)
-  have hp' := Int.ediv_mul_cancel (Int.even_mul_succ_self n).two_dvd
-  have hm' := Int.ediv_mul_cancel (Int.even_mul_pred_self n).two_dvd
-  apply Int.ofNat_inj.mp
-  rw [Nat.cast_add, Int.toNat_of_nonneg (Int.ediv_nonneg hp (by decide)),
-    Int.toNat_of_nonneg (Int.ediv_nonneg hm (by decide)), Int.toNat_of_nonneg (mul_self_nonneg _)]
-  linarith only [hp', hm']
-
-private lemma phi_eq_products (q : ℂ) (hq : ‖q‖ < 1) :
-    φ q = (𝔣 (q ^ 2)) ^ 5 / ((𝔣 q) ^ 2 * (𝔣 (q ^ 4)) ^ 2) := by
-  have hq2 := norm_pow_lt_one hq two_ne_zero
-  have hq4 := norm_pow_lt_one hq (by decide : (4 : ℕ) ≠ 0)
-  have hTheta : φ q = 𝔣 (q ^ 2) * (QPochhammer.qPochhammerInfRaw (-q) (q ^ 2)) ^ 2 := by
-    obtain ⟨_, _, h⟩ :=
-      Analysis.SpecialFunctions.JacobiTripleProduct.jacobi_triple_product 1 q one_ne_zero hq
-    simp only [one_zpow, one_mul, inv_one] at h
-    simp only [ramanujanThetaRaw, square_term, h]
-    have h1 := QPochhammer.hasProd_qPochhammerInf (q ^ 2) (q ^ 2) hq2
-    have h2 := QPochhammer.hasProd_qPochhammerInf (-q) (q ^ 2) hq2
-    have hp := (h1.mul h2).mul h2
-    rw [pow_two (QPochhammer.qPochhammerInfRaw (-q) (q ^ 2)), ← mul_assoc]
-    refine HasProd.tprod_eq (hp.congr_fun fun n => ?_)
-    simp only [pow_mul, pow_add, neg_mul, sub_neg_eq_add]
-    ring
-  rw [hTheta, (ramanujan_psi_f_chi_eq_qPochhammer q hq).2.2.1]
-  field_simp [raw_ne_zero q hq, raw_ne_zero _ hq4]
-
 private lemma etaPowers_at (s : Fin 12 → ℕ) (hs : 24 ∣ ∑ i, level i * s i)
     (z : ℍ) {q : ℂ} (hQ : 𝕢 (z : ℂ) = q) (hq : ‖q‖ < 1) :
     etaPowers s z = q ^ ((∑ i, level i * s i) / 24) * ∏ i, (𝔣 (q ^ level i)) ^ s i := by
   rw [etaPowers_eq s hs z, hQ]
-  simp_rw [euler_eq_raw _ (norm_pow_lt_one hq (level_pos _).ne')]
+  simp_rw [← QPochhammer.qPochhammerInfRaw_eq_eulerFunction
+    (norm_pow_lt_one hq (level_pos _).ne')]
 
 -- Clearing the theta denominator makes the eta exponents nonnegative.
 -- The factors at 6 and 10 enforce the divisibility conditions for the multiplier.
@@ -1168,13 +862,9 @@ private lemma eulerApprox_coeff (i : Fin 12) {n : ℕ} (hn : n < cutoff) :
     · intro j _
       exact ite_eq_right fun hj => h ⟨_, hj⟩
 
-private lemma constant_mul_coeff (c : ℤ) (p : PowerSeries ℂ) (n : ℕ) :
-    ((c : PowerSeries ℂ) * p).coeff n = (c : ℂ) * p.coeff n := by
-  rw [show (c : PowerSeries ℂ) = 𝐂 (c : ℂ) by simp, PowerSeries.coeff_C_mul]
-
 private lemma eisensteinApprox_coeff {n : ℕ} (hn : n < cutoff) :
     (eisensteinApprox 𝐗).coeff n = eisensteinSeries.coeff n := by
-  simp only [eisensteinApprox, eisensteinSeries, map_sum, constant_mul_coeff,
+  simp only [eisensteinApprox, eisensteinSeries, map_sum, PowerSeries.coeff_intCast_mul,
     PowerSeries.coeff_C_mul, PowerSeries.coeff_expand, eisensteinBase_coeff, eCoeff]
   apply Finset.sum_congr rfl
   intro i _
@@ -1355,35 +1045,6 @@ private lemma differenceApprox_bdd (n : ℕ) (hn : n < cutoff) :
   have hval := (hh n hn).trans_lt (by decide +kernel : _ < radix)
   simpa only [differenceApprox, normalized, Int.cast_ofNat] using hval
 
-private lemma polynomial_coeff_eq_zero_of_eval_dvd (x : ℤ) (hx : 0 < x) (m : ℕ)
-    (p : Polynomial ℤ) (hdiv : x ^ m ∣ p.eval x)
-    (hb : ∀ n < m, |p.coeff n| < x) :
-    ∀ n < m, p.coeff n = 0 := by
-  induction m generalizing p with
-  | zero => simp
-  | succ m ih =>
-    have he : p.eval x = x * p.divX.eval x + p.coeff 0 := by
-      simpa only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_C]
-        using congrArg (Polynomial.eval x) (Polynomial.X_mul_divX_add p).symm
-    have hd : x ∣ p.coeff 0 := by
-      have h := (dvd_pow_self x (Nat.succ_ne_zero m)).trans hdiv
-      rw [he] at h
-      exact (dvd_add_left (dvd_mul_right x (p.divX.eval x))).mp (by rwa [add_comm])
-    have hc : p.coeff 0 = 0 := by
-      apply Int.eq_zero_of_dvd_of_natAbs_lt_natAbs hd
-      have h := hb 0 (Nat.zero_lt_succ _)
-      exact_mod_cast (show ((p.coeff 0).natAbs : ℤ) < (x.natAbs : ℤ) from by
-        simpa [Int.natCast_natAbs, abs_of_pos hx] using h)
-    intro n hn
-    cases n with
-    | zero => exact hc
-    | succ n =>
-      rw [← Polynomial.coeff_divX]
-      apply ih p.divX _ (fun i hi => by simpa using hb (i + 1) (Nat.succ_lt_succ hi))
-        n (Nat.lt_of_succ_lt_succ hn)
-      rw [he, hc, add_zero, pow_succ', mul_dvd_mul_iff_left (ne_of_gt hx)] at hdiv
-      exact hdiv
-
 private lemma differenceApprox_zero (n : ℕ) (hn : n < cutoff) :
     (differenceApprox 𝐗).coeff n = 0 := by
   let f : Polynomial ℤ →+* PowerSeries ℂ :=
@@ -1502,7 +1163,7 @@ private lemma period_one : (1 : ℝ) ∈
 private noncomputable def normSeries : PowerSeries ℂ := ∏ b, (𝐗 ^ 8 * signedSeries b)
 
 private lemma normSeries_spec : HasQSeries normSeries normForm :=
-  HasQSeries.prod Finset.univ fun b _ => signedSeries_spec b
+  phi_sq_mul_phi_sq_ten_eisenstein.HasQSeries.prod Finset.univ fun b _ => signedSeries_spec b
 
 private lemma normSeries_dvd : 𝐗 ^ 4609 ∣ normSeries := by
   classical
