@@ -26,7 +26,7 @@ private theorem coeff_evenOdd_sum (a b : ℤ[X]) (l n : ℕ) :
   rw [coeff_add, coeff_X_pow_mul', ← expand_eq_comp_X_pow, ← expand_eq_comp_X_pow,
     coeff_expand two_pos, coeff_expand two_pos]
 
-private theorem coeff_evenOdd_sum_even (a b : ℤ[X]) {l : ℕ} (hl : Odd l) (i : ℕ) :
+theorem coeff_evenOdd_sum_even (a b : ℤ[X]) {l : ℕ} (hl : Odd l) (i : ℕ) :
     (a.comp (X ^ 2) + X ^ l * b.comp (X ^ 2)).coeff (2 * i) = a.coeff i := by
   obtain ⟨t, ht⟩ := hl
   rw [coeff_evenOdd_sum, ite_eq_left (dvd_mul_right 2 i), Nat.mul_div_cancel_left _ two_pos]
@@ -39,7 +39,7 @@ private theorem coeff_evenOdd_sum_below (a b : ℤ[X]) {l n : ℕ} (hn : Odd n) 
   obtain ⟨t, ht⟩ := hn
   rw [coeff_evenOdd_sum, ite_eq_right (by omega), ite_eq_right (not_le.mpr h), add_zero]
 
-private theorem coeff_evenOdd_sum_odd (a b : ℤ[X]) {l : ℕ} (hl : Odd l) (i : ℕ) :
+theorem coeff_evenOdd_sum_odd (a b : ℤ[X]) {l : ℕ} (hl : Odd l) (i : ℕ) :
     (a.comp (X ^ 2) + X ^ l * b.comp (X ^ 2)).coeff (l + 2 * i) = b.coeff i := by
   obtain ⟨t, ht⟩ := hl
   rw [coeff_evenOdd_sum, ite_eq_right (by omega), ite_eq_left (by omega),
