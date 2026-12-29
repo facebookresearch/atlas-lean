@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.DivisorNativeOperations
 import MathlibExt.AlgebraicGeometry.DivisorPullbackTensors
+import MathlibExt.AlgebraicGeometry.GroupifiedDeligneFaltings.Cartesian
 import MathlibExt.AlgebraicGeometry.LineBundlePullback
 import MathlibExt.AlgebraicGeometry.LineBundleTensor
 import MathlibExt.AlgebraicGeometry.SheafTensorSections
@@ -30,6 +31,7 @@ namespace MathlibExt.AlgebraicGeometry.DivisorNativeOperations
 open _root_.CategoryTheory _root_.CategoryTheory.MonoidalCategory Opposite _root_.AlgebraicGeometry
 open CoherentCurveLinearSeries AlgebraicLineBundleFamilies LineBundleTaskContracts
 open DeligneFaltingsCategories ModuleTensorPullbackSections GeometricHiggsFamilies
+open FractionDescent (leftUnit_elem rightUnit_elem pull_map pull_tensor pull_id_elem pull_comp_elem)
 open scoped TensorProduct
 
 /-- Tensor and inverse image take line bundles to line bundles, and the pullback of the unit is
@@ -58,18 +60,6 @@ private lemma section_ext {X : Scheme.{0}} {M : X.Modules} {s t : Section M}
   ext U
   exact h U.unop
 
-private lemma left_pure {X : Scheme.{0}} (M : X.Modules) (U : X.Opens) (r : Γ(X, U)) (m : Γ(M, U)) :
-    ev (tensorLeftUnit X M).hom U (localTensor _ _ U r m) = r • m := by
-  let adj := NativeTensorComparisons.moduleAdjunction X
-  have h := (adj.homEquiv _ M).apply_symm_apply (λ_ ((forgetModules X).obj M)).hom
-  exact congrArg (fun q ↦ q.app' (op U) (r ⊗ₜ[Γ(X, U)] m)) h
-
-private lemma right_pure {X : Scheme.{0}} (M : X.Modules) (U : X.Opens) (m : Γ(M, U))
-    (r : Γ(X, U)) : ev (tensorRightUnit X M).hom U (localTensor _ _ U m r) = r • m := by
-  let adj := NativeTensorComparisons.moduleAdjunction X
-  have h := (adj.homEquiv _ M).apply_symm_apply (ρ_ ((forgetModules X).obj M)).hom
-  exact congrArg (fun q ↦ q.app' (op U) (m ⊗ₜ[Γ(X, U)] r)) h
-
 private lemma swap_pure {X : Scheme.{0}} (L M : X.Modules) (U : X.Opens) (l : Γ(L, U))
     (m : Γ(M, U)) : ev (tensorSwap X L M).hom U (localTensor _ _ U l m) =
       localTensor _ _ U m l :=
@@ -79,7 +69,7 @@ private lemma swap_pure {X : Scheme.{0}} (L M : X.Modules) (U : X.Opens) (l : Γ
 private lemma diagonal_one (X : Scheme.{0}) (U : X.Opens) :
     ev (tensorLeftUnit X (structureModule X)).inv U 1 = localTensor (structureModule X)
       (structureModule X) U 1 1 := by
-  have h := left_pure (structureModule X) U 1 1
+  have h := leftUnit_elem (L := structureModule X) (U := U) 1 1
   rw [one_smul] at h
   calc
     _ = ev (tensorLeftUnit X (structureModule X)).inv U
@@ -95,13 +85,6 @@ private lemma tensor_one {X : Scheme.{0}} (L M : DivisorObject X) (U : X.Opens) 
     (ev (tensorLeftUnit X (structureModule X)).inv U 1) = _
   rw [diagonal_one]
   exact SheafTensorSections.tensorMap_tensorSection X _ _ U _ _ _ _
-
-private lemma pull_map {X Y : Scheme.{0}} (f : X ⟶ Y) {M N : Y.Modules} (a : M ⟶ N)
-    (U : Y.Opens) (s : Γ(M, U)) :
-    ev ((Scheme.Modules.pullback f).map a) (f ⁻¹ᵁ U) (localPullback f M U s) =
-      localPullback f N U (ev a U s) :=
-  (congrArg (fun b ↦ ev b U s)
-    ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.naturality a)).symm
 
 private lemma pull_unit {X Y : Scheme.{0}} (f : X ⟶ Y) (U : Y.Opens) (r : Γ(Y, U)) :
     ev (pullbackStructureModuleIso f).hom (f ⁻¹ᵁ U) (localPullback f _ U r) = f.app U r := by
@@ -121,7 +104,7 @@ private lemma pull_one {X Y : Scheme.{0}} (f : X ⟶ Y) (L : DivisorObject Y) (U
     exact congrArg (fun k ↦ ev k (f ⁻¹ᵁ U) (localPullback f (structureModule Y) U 1))
       (pullbackStructureModuleIso f).hom_inv_id
   exact (congrArg (ev ((Scheme.Modules.pullback f).map L.sectionMap) (f ⁻¹ᵁ U)) hi).trans
-    (pull_map f L.sectionMap U 1)
+    (pull_map f L.sectionMap (U := U) 1)
 
 private lemma section_ext_preimage {X Y : Scheme.{0}} (f : X ⟶ Y) {M : X.Modules}
     {s t : Section M} (h : ∀ U : Y.Opens, ev s (f ⁻¹ᵁ U) 1 = ev t (f ⁻¹ᵁ U) 1) : s = t := by
@@ -129,13 +112,6 @@ private lemma section_ext_preimage {X Y : Scheme.{0}} (f : X ⟶ Y) {M : X.Modul
   apply (SheafOfModules.bijective_pushforwardSections f.toRingCatSheafHom M).injective
   ext U
   exact h U.unop
-
-private lemma compare_preimage {X Y : Scheme.{0}} (f : X ⟶ Y) (P : PullbackTensorData f)
-    (M N : Y.Modules) (U : Y.Opens) (s : Γ(M, U)) (t : Γ(N, U)) :
-    ev (P.comparison M N).hom (f ⁻¹ᵁ U) (localPullback f _ U (localTensor M N U s t)) =
-      localTensor _ _ _ (localPullback f M U s) (localPullback f N U t) := by
-  have h := P.local_normalization M N U (f ⁻¹ᵁ U) le_rfl s t
-  simpa [ev, localPullbackOn] using! h
 
 set_option maxHeartbeats 1400000 in
 -- The associativity comparison expands two different bracketings of tensor sections.
@@ -149,11 +125,11 @@ public theorem sectionCoherence : Coherence lineLanding where
   left_unit X L := by
     apply section_ext; intro U
     rw [ev_comp, tensor_one]
-    exact (left_pure L.module U 1 (ev L.sectionMap U 1)).trans (one_smul _ _)
+    exact (leftUnit_elem 1 (ev L.sectionMap U 1)).trans (one_smul _ _)
   right_unit X L := by
     apply section_ext; intro U
     rw [ev_comp, tensor_one]
-    exact (right_pure L.module U (ev L.sectionMap U 1) 1).trans (one_smul _ _)
+    exact (rightUnit_elem (ev L.sectionMap U 1) 1).trans (one_smul _ _)
   symmetry X L M := by
     apply section_ext; intro U
     rw [ev_comp, tensor_one, swap_pure, tensor_one]
@@ -171,7 +147,7 @@ public theorem sectionCoherence : Coherence lineLanding where
     apply (Iso.comp_inv_eq _).2
     apply section_ext_preimage f; intro U
     rw [ev_comp, tensor_one, pull_one, pull_one, pull_one, tensor_one]
-    exact (compare_preimage f P L.module M.module U _ _).symm
+    exact (pull_tensor f P (ev L.sectionMap U 1) (ev M.sectionMap U 1)).symm
 
 /- A bracketed product of sheafified tensors is generated by local pure tensors of its leaves:
 sheafifying the corresponding product of presheaves only once gives the same object. -/
@@ -305,12 +281,12 @@ private lemma ev_assoc_inv {X : Scheme.{0}} (A B C : DivisorObject X) (U : X.Ope
 private lemma ev_left {X : Scheme.{0}} (M : DivisorObject X) (U : X.Opens) (r : Γ(X, U)) (t) :
     ev (leftUnitor lineLanding sectionCoherence X M).hom.iso.hom U (localTensor _ _ U r t) =
       r • t :=
-  left_pure M.module U r t
+  leftUnit_elem r t
 
 private lemma ev_right {X : Scheme.{0}} (M : DivisorObject X) (U : X.Opens) (s) (r : Γ(X, U)) :
     ev (rightUnitor lineLanding sectionCoherence X M).hom.iso.hom U (localTensor _ _ U s r) =
       r • s :=
-  right_pure M.module U s r
+  rightUnit_elem s r
 
 private lemma ev_swap {X : Scheme.{0}} (A B : DivisorObject X) (U : X.Opens) (s t) :
     ev (symmetry lineLanding sectionCoherence X A B).hom.iso.hom U (localTensor _ _ U s t) =
@@ -442,7 +418,7 @@ private lemma ev_left_inv {X : Scheme.{0}} (A : DivisorObject X) (U : X.Opens) (
     ev (leftUnitor lineLanding sectionCoherence X A).inv.iso.hom U s = localTensor
       (structureModule X) A.module U 1 s := by
   rw [mod_inv]
-  have h := left_pure A.module U 1 s
+  have h := leftUnit_elem 1 s
   rw [one_smul] at h
   calc
     _ = ev (tensorLeftUnit X A.module).inv U
@@ -455,7 +431,7 @@ private lemma ev_right_inv {X : Scheme.{0}} (A : DivisorObject X) (U : X.Opens) 
     ev (rightUnitor lineLanding sectionCoherence X A).inv.iso.hom U s = localTensor A.module
       (structureModule X) U s 1 := by
   rw [mod_inv]
-  have h := right_pure A.module U s 1
+  have h := rightUnit_elem s 1
   rw [one_smul] at h
   calc
     _ = ev (tensorRightUnit X A.module).inv U
@@ -492,7 +468,7 @@ local macro "on_pulled " f:term:max t:term : tactic => `(tactic|
 private lemma pullStep {X Y : Scheme.{0}} (f : X ⟶ Y) {M N : Y.Modules} {a : M ⟶ N}
     {U : Y.Opens} {s : Γ(M, U)} {t : Γ(N, U)} (h : ev a U s = t) :
     ev ((Scheme.Modules.pullback f).map a) (f ⁻¹ᵁ U) (localPullback f M U s) =
-      localPullback f N U t := (pull_map f a U s).trans (congrArg (localPullback f N U) h)
+      localPullback f N U t := (pull_map f a s).trans (congrArg (localPullback f N U) h)
 
 set_option maxHeartbeats 3000000 in
 -- The coherence fields compare iterated tensors on both sides of the adjunction.
@@ -521,12 +497,12 @@ set_option maxHeartbeats 3000000 in
     let ps := localPullback f A.module U s
     let pt := localPullback f B.module U t
     let pu := localPullback f C.module U u
-    exact (chain (compare_preimage f P (A ⊗ B).module C.module U (localTensor _ _ U s t) u)
-      (chain (pairStep (compare_preimage f P A.module B.module U s t) (ev_id (F C).module V pu))
+    exact (chain (pull_tensor f P (localTensor _ _ U s t) u)
+      (chain (pairStep (pull_tensor f P s t) (ev_id (F C).module V pu))
         (ev_assoc (F A) (F B) (F C) V ps pt pu))).trans
       (chain (pullStep f (ev_assoc A B C U s t u))
-        (chain (compare_preimage f P A.module (B ⊗ C).module U s (localTensor _ _ U t u))
-          (pairStep (ev_id (F A).module V ps) (compare_preimage f P B.module C.module U t u)))).symm
+        (chain (pull_tensor f P s (localTensor _ _ U t u))
+          (pairStep (ev_id (F A).module V ps) (pull_tensor f P t u)))).symm
   · intro A; on_pulled f (atom A); intro U s
     diagram
     simp only [mod_δ, mod_η, mod_pull]
@@ -534,7 +510,7 @@ set_option maxHeartbeats 3000000 in
     have h := (pull_unit f U 1).trans (map_one (f.app U).hom)
     exact (ev_left_inv (F A) (f ⁻¹ᵁ U) ps).trans
       (chain (pullStep f (ev_left_inv A U s))
-        (chain (compare_preimage f P (structureModule Y) A.module U 1 s)
+        (chain (pull_tensor f P (L := structureModule Y) 1 s)
           (pairStep h (ev_id (F A).module _ ps)))).symm
   · intro A; on_pulled f (atom A); intro U s
     diagram
@@ -543,33 +519,15 @@ set_option maxHeartbeats 3000000 in
     have h := (pull_unit f U 1).trans (map_one (f.app U).hom)
     exact (ev_right_inv (F A) (f ⁻¹ᵁ U) ps).trans
       (chain (pullStep f (ev_right_inv A U s))
-        (chain (compare_preimage f P A.module (structureModule Y) U s 1)
+        (chain (pull_tensor f P (M := structureModule Y) s 1)
           (pairStep (ev_id (F A).module _ ps) h))).symm
-
-private lemma id_apply {X : Scheme.{0}} (M : X.Modules) (U : X.Opens) (s : Γ(M, U)) :
-    ev ((Scheme.Modules.pullbackId X).hom.app M) U (localPullback (𝟙 X) M U s) = s := by
-  have h := CategoryTheory.unit_conjugateEquiv Adjunction.id
-    (Scheme.Modules.pullbackPushforwardAdjunction (𝟙 X)) (Scheme.Modules.pullbackId X).hom M
-  rw [Scheme.Modules.conjugateEquiv_pullbackId_hom] at h
-  exact (congrArg (fun k ↦ ev k U s) h).symm
-
-private lemma comp_apply {X Y Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X) (M : X.Modules)
-    (U : X.Opens) (s : Γ(M, U)) :
-    ev ((Scheme.Modules.pullbackComp f g).inv.app M) ((f ≫ g) ⁻¹ᵁ U) (localPullback (f ≫ g) M U s) =
-      localPullback f _ (g ⁻¹ᵁ U) (localPullback g M U s) := by
-  have h := CategoryTheory.unit_conjugateEquiv
-    ((Scheme.Modules.pullbackPushforwardAdjunction g).comp
-      (Scheme.Modules.pullbackPushforwardAdjunction f))
-    (Scheme.Modules.pullbackPushforwardAdjunction (f ≫ g)) (Scheme.Modules.pullbackComp f g).inv M
-  rw [Scheme.Modules.conjugateEquiv_pullbackComp_inv, Adjunction.comp_unit_app] at h
-  exact (congrArg (fun k ↦ ev k U s) h).symm
 
 private def identityComparison (X : Scheme.{0}) : pullbackFunctor lineLanding (𝟙 X) ≅ 𝟭
     (DivisorObject X) :=
   NatIso.ofComponents (fun M ↦ asIso (show pullback lineLanding (𝟙 X) M ⟶ M from
     ⟨(Scheme.Modules.pullbackId X).app M.module, by
       apply section_ext_preimage (𝟙 X); intro U
-      rw [ev_comp, pull_one]; exact id_apply M.module U _⟩)) fun k ↦ by
+      rw [ev_comp, pull_one]; exact pull_id_elem M.module (V := U) _⟩)) fun k ↦ by
     apply DivisorObject.Hom.ext; apply Iso.ext
     exact (Scheme.Modules.pullbackId X).hom.naturality k.iso.hom
 
@@ -584,7 +542,7 @@ private def compositeComparison {X Y Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X)
       change ev (pullback lineLanding f (pullback lineLanding g M)).sectionMap (f ⁻¹ᵁ
         (g ⁻¹ᵁ U)) 1 = _
       rw [pull_one, pull_one, ev_comp, pull_one]
-      exact (comp_apply f g M.module U _).symm⟩)) fun k ↦ by
+      exact (pull_comp_elem g f M.module (V := U) _).symm⟩)) fun k ↦ by
     apply DivisorObject.Hom.ext; apply Iso.ext
     exact (Scheme.Modules.pullbackComp f g).hom.naturality k.iso.hom
 
