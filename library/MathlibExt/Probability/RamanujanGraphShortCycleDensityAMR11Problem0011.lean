@@ -144,10 +144,6 @@ private noncomputable def adjacency {V : Type*} (G : SimpleGraph V) [G.LocallyFi
 private lemma adjacency_apply {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
     (f : V → ℝ) (x : V) : adjacency G f x = ∑ y : G.neighborSet x, f y := rfl
 
-private lemma adjacency_mono {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
-    {f g : V → ℝ} (h : f ≤ g) : adjacency G f ≤ adjacency G g :=
-  fun _ => Finset.sum_le_sum fun _ _ => h _
-
 private lemma adjacency_nonneg {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
     {f : V → ℝ} (hf : 0 ≤ f) : 0 ≤ adjacency G f :=
   fun _ => Finset.sum_nonneg fun _ _ => hf _

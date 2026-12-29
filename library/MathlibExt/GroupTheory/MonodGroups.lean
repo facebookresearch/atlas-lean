@@ -409,10 +409,6 @@ private theorem closedArc_subset_closure {a b : RealProjectiveLine} (hab : a ≠
 
 /-! ### Finite points and the point at infinity -/
 
-private theorem homeomorphProjectivization_coe (t : ℝ) :
-    OnePoint.homeomorphProjectivization ℝ t = finitePoint t :=
-  rfl
-
 private theorem homeomorphProjectivization_infty :
     OnePoint.homeomorphProjectivization ℝ OnePoint.infty = infinity :=
   rfl
