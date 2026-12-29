@@ -19,6 +19,7 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 - [Sparse recovery under the restricted isometry property](sparse-recovery-under-the-restricted-isometry-pr/README.md)
 - [Uniform approximation by partial sums of one power series](uniform-approximation-by-partial-sums-of-one-pow/README.md)
 - [Runge's theorem](runge.md)
+- [Diagonal Padé approximants of the exponential function](diagonal-pade-approximants-of-the-exponential.md)
 - [Universal approximation theorem](universal-approximation.md)
 
 ## Related topics

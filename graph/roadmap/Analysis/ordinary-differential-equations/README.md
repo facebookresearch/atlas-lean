@@ -17,6 +17,7 @@ Existence and uniqueness (Cauchy–Peano, Picard, maximal solutions), linear sys
 - [Periodic linear systems and Floquet theory](periodic-linear-systems-and-floquet-theory/README.md)
 - [Decay rate of solutions of $y' = -y^3$](cubic-decay-asymptotic.md)
 - [Duhamel's formula (variation of constants)](duhamel-variation-of-constants.md)
+- [Perturbation formula for a nonlinear differential equation](perturbation-formula-for-a-nonlinear-equation.md)
 - [Nonresonant forced oscillator](exists-unique-periodic-solution-and-is-b.md)
 
 - [Variation of constants on a compact interval](variation-of-constants-on-a-compact-interval.md)
