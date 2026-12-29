@@ -315,83 +315,48 @@ theorem fiberIndex_cover {N k : ℕ} {addr : Fin k → ℕ}
     have h2 := fiberIndex_agree addr s (localBits addr u.val) kk hne
     exact h1.symm.trans h2
 
+/-- Action of an embedded operator on a state, as a fiber sum. -/
+private theorem embedLocal_mulVec_apply {N k : ℕ} {addr : Fin k → ℕ}
+    (haddr : Function.Injective addr) (hlt : ∀ i, addr i < N)
+    (A : Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ) (φ : Fin (2 ^ N) → ℂ)
+    (s : Fin (2 ^ N)) :
+    (embedLocal N addr A *ᵥ φ) s =
+      ∑ x, A (localBits addr s.val) x * φ (fiberIndex addr s x) := by
+  rw [Matrix.mulVec_apply_eq_sum]
+  symm
+  refine Fintype.sum_of_injective _ (fiberIndex_injective haddr hlt s) _ _ ?_ ?_
+  · intro u hu
+    have hoff : ¬ ∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s.val = qBit q u.val :=
+      fun h => hu ⟨_, (fiberIndex_cover haddr hlt s u h).symm⟩
+    rw [embedLocal, ite_eq_right hoff, zero_mul]
+  · intro x
+    rw [embedLocal, ite_eq_left (fiberIndex_agree addr s x), fiberIndex_localBits haddr hlt]
+
 open Classical in
 private theorem pauliEmb_mul_self {N k : ℕ} {addr : Fin k → ℕ}
     (haddr : Function.Injective addr) (hlt : ∀ i, addr i < N)
     (a b : Fin k → ZMod 2) :
     pauliEmb N addr a b * pauliEmb N addr a b = 1 := by
   ext s t
-  rw [Matrix.mul_apply]
-  simp only [pauliEmb, embedLocal]
-  by_cases hC : (∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s.val = qBit q t.val)
-  · set F : Fin (2 ^ N) → ℂ := fun u =>
-      (if (∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s.val = qBit q u.val)
-        then hermPauli a b (localBits addr s.val) (localBits addr u.val) else 0) *
-      (if (∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q u.val = qBit q t.val)
-        then hermPauli a b (localBits addr u.val) (localBits addr t.val) else 0) with hF
-    have hvan : ∀ u ∈ (Finset.univ : Finset (Fin (2 ^ N))),
-        u ∉ Finset.image (fiberIndex addr s) Finset.univ → F u = 0 := by
-      intro u _ hu
-      by_cases h1 : (∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s.val = qBit q u.val)
-      · exfalso
-        apply hu
-        rw [Finset.mem_image]
-        exact ⟨localBits addr u.val, Finset.mem_univ _,
-          (fiberIndex_cover haddr hlt s u h1).symm⟩
-      · simp only [hF]
-        rw [ite_eq_right h1, zero_mul]
-    have hsub : ∑ u ∈ Finset.image (fiberIndex addr s) Finset.univ, F u
-        = ∑ u ∈ Finset.univ, F u :=
-      Finset.sum_subset (Finset.subset_univ _) hvan
-    rw [← hsub]
-    have hinj : Set.InjOn (fiberIndex addr s)
-        ↑(Finset.univ : Finset (Fin k → ZMod 2)) :=
-      fun x _ y _ hxy => fiberIndex_injective haddr hlt s hxy
-    rw [Finset.sum_image hinj]
-    have hfib : ∀ x : Fin k → ZMod 2, F (fiberIndex addr s x)
-        = hermPauli a b (localBits addr s.val) x
-          * hermPauli a b x (localBits addr t.val) := by
-      intro x
-      have h1 := fiberIndex_agree addr s x
-      have h2 : (∀ q : ℕ, (∀ i, addr i ≠ q)
-          → qBit q (fiberIndex addr s x).val = qBit q t.val) :=
-        agree_trans addr _ _ _ (agree_symm addr s.val _ h1) hC
-      have hLx : localBits addr (fiberIndex addr s x).val = x :=
-        fiberIndex_localBits haddr hlt s x
-      simp only [hF]
-      rw [ite_eq_left h1, ite_eq_left h2, hLx]
-    simp only [hfib]
-    have hHH := hermPauli_mul_self a b
-    have hmul : (∑ x, hermPauli a b (localBits addr s.val) x
-          * hermPauli a b x (localBits addr t.val))
-        = (1 : Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ)
-          (localBits addr s.val) (localBits addr t.val) := by
-      rw [← Matrix.mul_apply, hHH]
-    rw [hmul, Matrix.one_apply, Matrix.one_apply]
+  -- Apply the fiber sum to column t of the second factor.
+  change (embedLocal N addr (hermPauli a b) *ᵥ fun u => pauliEmb N addr a b u t) s = _
+  rw [embedLocal_mulVec_apply haddr hlt]
+  by_cases hC : ∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s.val = qBit q t.val
+  · have hagree (x : Fin k → ZMod 2) :=
+      agree_trans addr _ _ _ (agree_symm addr _ _ (fiberIndex_agree addr s x)) hC
+    simp only [pauliEmb, embedLocal, ite_eq_left (hagree _), fiberIndex_localBits haddr hlt]
+    rw [← Matrix.mul_apply, hermPauli_mul_self, Matrix.one_apply, Matrix.one_apply]
     by_cases hst : s = t
     · subst hst
       simp
-    · have hLne : localBits addr s.val ≠ localBits addr t.val :=
-        fun heq => hst (eq_of_agree hC heq)
-      rw [ite_eq_right hLne, ite_eq_right hst]
+    · rw [ite_eq_right hst, ite_eq_right (fun heq => hst (eq_of_agree hC heq))]
   · have hst : s ≠ t := by
       rintro rfl
       exact hC (agree_refl addr _)
     rw [Matrix.one_apply, ite_eq_right hst]
-    have hterm : ∀ u : Fin (2 ^ N),
-        (if (∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s.val = qBit q u.val)
-          then hermPauli a b (localBits addr s.val) (localBits addr u.val) else 0) *
-        (if (∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q u.val = qBit q t.val)
-          then hermPauli a b (localBits addr u.val) (localBits addr t.val) else 0) = 0 := by
-      intro u
-      by_cases h1 : (∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s.val = qBit q u.val)
-      · by_cases h2 : (∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q u.val = qBit q t.val)
-        · exfalso
-          exact hC (agree_trans addr s.val u.val t.val h1 h2)
-        · rw [ite_eq_right h2, mul_zero]
-      · rw [ite_eq_right h1, zero_mul]
-    conv_rhs => rw [← Finset.sum_const_zero (s := (Finset.univ : Finset (Fin (2 ^ N))))]
-    exact Finset.sum_congr rfl (fun u _ => hterm u)
+    refine Finset.sum_eq_zero fun x _ => ?_
+    rw [pauliEmb, embedLocal, ite_eq_right (fun h => hC
+      (agree_trans addr _ _ _ (fiberIndex_agree addr s x) h)), mul_zero]
 
 private theorem sqNorm_mulVec_unitary {N : ℕ}
     {U : Matrix (Fin (2 ^ N)) (Fin (2 ^ N)) ℂ}
@@ -530,6 +495,30 @@ private theorem flatMap_length_le_of_le {α β : Type} (f : α → List β)
       rw [Nat.mul_add, Nat.mul_one]
     omega
 
+/-- Each letter contributes only basis changes and a CNOT on its qubit and the ancilla. -/
+private theorem mem_letterGates {a b : ZMod 2} {q anc : ℕ} {g : QGate}
+    (hg : g ∈ basisChangeGates a b q anc ++ parityGates a b q anc) :
+    g = embeddedGate sDagGate q anc ∨ g = embeddedGate omegaH q anc ∨
+      g = controlledGate xGate q anc := by
+  unfold basisChangeGates parityGates at hg
+  split_ifs at hg <;>
+    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, false_or] at hg <;>
+    tauto
+
+/-- The gates before the optional sign flip are well-formed. -/
+private theorem labelGates_wellFormed {N k anc : ℕ} {addr : Fin k → ℕ}
+    (a b : Fin k → ZMod 2) (hlt : ∀ i, addr i < N) (hanc : anc < N)
+    (hne : ∀ i, addr i ≠ anc) :
+    ∀ g ∈ (List.finRange k).flatMap (fun i =>
+      basisChangeGates (a i) (b i) (addr i) anc ++ parityGates (a i) (b i) (addr i) anc),
+      QGateWellFormed N g := by
+  intro g hg
+  obtain ⟨i, _, hi⟩ := List.mem_flatMap.mp hg
+  rcases mem_letterGates hi with rfl | rfl | rfl
+  · exact embeddedGate_wellFormed _ sDagGate_unitary (hne i) (hlt i) hanc
+  · exact embeddedGate_wellFormed _ omegaH_unitary (hne i) (hlt i) hanc
+  · exact controlledGate_wellFormed _ xGate_unitary (hne i) (hlt i) hanc
+
 /-- Every gate of the per-label circuit is well-formed when every address
 `addr i` is below `N`, the ancilla satisfies `0 < anc < N`, and no address
 equals the ancilla. The addresses need not be injective. -/
@@ -540,27 +529,9 @@ theorem perLabelCircuit_wellFormed {N k anc : ℕ} {addr : Fin k → ℕ}
     ∀ g ∈ perLabelCircuit addr a b neg anc, QGateWellFormed N g := by
   intro g hg
   unfold perLabelCircuit perLabelCore at hg
-  simp only [List.mem_append, List.mem_flatMap, List.mem_singleton] at hg
-  rcases hg with (⟨i, _, hg⟩ | hg_sign) | rfl
-  · rcases hg with hg_basis | hg_parity
-    · unfold basisChangeGates at hg_basis
-      by_cases ha : a i = 1
-      · simp only [ha, ite_true] at hg_basis
-        by_cases hbb : b i = 1
-        · simp only [hbb, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false] at hg_basis
-          rcases hg_basis with rfl | rfl
-          · exact embeddedGate_wellFormed _ sDagGate_unitary (hne i) (hlt i) hanc
-          · exact embeddedGate_wellFormed _ omegaH_unitary (hne i) (hlt i) hanc
-        · simp only [hbb, ite_false, List.mem_singleton] at hg_basis
-          rcases hg_basis with rfl
-          exact embeddedGate_wellFormed _ omegaH_unitary (hne i) (hlt i) hanc
-      · simp [ha] at hg_basis
-    · unfold parityGates at hg_parity
-      by_cases h : a i = 0 ∧ b i = 0
-      · simp [h] at hg_parity
-      · simp only [h, ite_false, List.mem_singleton] at hg_parity
-        rcases hg_parity with rfl
-        exact controlledGate_wellFormed _ xGate_unitary (hne i) (hlt i) hanc
+  simp only [List.mem_append, List.mem_singleton] at hg
+  rcases hg with (hg | hg_sign) | rfl
+  · exact labelGates_wellFormed a b hlt hanc hne g hg
   · by_cases hn : neg = true
     · simp only [hn, ite_true, List.mem_singleton] at hg_sign
       rcases hg_sign with rfl
@@ -811,46 +782,6 @@ private theorem star_qAct_dotProduct {N q : ℕ} (hq : q < N)
     setQBit_qBit, star_mul, Matrix.star_apply]
   ring
 
-/-- Action of an embedded operator on a state, as a fiber sum. -/
-private theorem embedLocal_mulVec_apply {N k : ℕ} {addr : Fin k → ℕ}
-    (haddr : Function.Injective addr) (hlt : ∀ i, addr i < N)
-    (A : Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ) (φ : Fin (2 ^ N) → ℂ)
-    (s : Fin (2 ^ N)) :
-    (embedLocal N addr A *ᵥ φ) s =
-      ∑ x, A (localBits addr s.val) x * φ (fiberIndex addr s x) := by
-  classical
-  rw [Matrix.mulVec_apply_eq_sum]
-  simp only [embedLocal]
-  set F : Fin (2 ^ N) → ℂ := fun u =>
-      (if (∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s.val = qBit q u.val)
-        then A (localBits addr s.val) (localBits addr u.val) else 0) * φ u with hF
-  have hvan : ∀ u ∈ (Finset.univ : Finset (Fin (2 ^ N))),
-      u ∉ Finset.image (fiberIndex addr s) Finset.univ → F u = 0 := by
-    intro u _ hu
-    by_cases h1 : (∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s.val = qBit q u.val)
-    · exfalso
-      apply hu
-      rw [Finset.mem_image]
-      exact ⟨localBits addr u.val, Finset.mem_univ _,
-        (fiberIndex_cover haddr hlt s u h1).symm⟩
-    · simp only [hF]
-      rw [ite_eq_right h1, zero_mul]
-  have hsub : ∑ u ∈ Finset.image (fiberIndex addr s) Finset.univ, F u
-      = ∑ u ∈ Finset.univ, F u :=
-    Finset.sum_subset (Finset.subset_univ _) hvan
-  rw [← hsub]
-  have hinj : Set.InjOn (fiberIndex addr s)
-      ↑(Finset.univ : Finset (Fin k → ZMod 2)) :=
-    fun x _ y _ hxy => fiberIndex_injective haddr hlt s hxy
-  rw [Finset.sum_image hinj]
-  apply Finset.sum_congr rfl
-  intro x _
-  have h1 := fiberIndex_agree addr s x
-  have hLx : localBits addr (fiberIndex addr s x).val = x :=
-    fiberIndex_localBits haddr hlt s x
-  simp only [hF]
-  rw [ite_eq_left h1, hLx]
-
 /-- Action of the embedded Pauli string on a state, single fiber term. -/
 private theorem pauliEmb_mulVec_apply {N k : ℕ} {addr : Fin k → ℕ}
     (haddr : Function.Injective addr) (hlt : ∀ i, addr i < N)
@@ -1021,6 +952,16 @@ private theorem pauliEmb_peel {N k : ℕ} {addr : Fin k → ℕ}
   rw [hH, hH', hLetter, hub, hPZ, hIW]
   ring
 
+/-- A Pauli shift with zero flip bit at a letter leaves its addressed bit unchanged. -/
+private theorem pauliComm_qBit_fiber_trivial {N k : ℕ} {addr : Fin k → ℕ}
+    (haddr : Function.Injective addr) (hlt : ∀ i, addr i < N)
+    (i : Fin k) (a : Fin k → ZMod 2) (ha : a i = 0) (s : Fin (2 ^ N)) :
+    qBit (addr i) (fiberIndex addr s (localBits addr s.val + a)).val =
+      qBit (addr i) s.val := by
+  apply pauliComm_qBitCast_inj
+  simpa only [localBits, Pi.add_apply, ha, add_zero] using
+    congrFun (fiberIndex_localBits haddr hlt s (localBits addr s.val + a)) i
+
 /-- At a trivial letter, the embedded Pauli commutes with the
 one-qubit action at that letter's qubit. -/
 private theorem pauliEmb_qAct_comm {N k : ℕ} {addr : Fin k → ℕ}
@@ -1030,19 +971,7 @@ private theorem pauliEmb_qAct_comm {N k : ℕ} {addr : Fin k → ℕ}
     pauliEmb N addr a b *ᵥ (qAct N (addr i) A φ) =
       qAct N (addr i) A (pauliEmb N addr a b *ᵥ φ) := by
   funext s
-  have hqb : qBit (addr i) (fiberIndex addr s (localBits addr s.val + a)).val =
-      qBit (addr i) s.val := by
-    apply pauliComm_qBitCast_inj
-    change ((qBit (addr i)
-      (fiberIndex addr s (localBits addr s.val + a)).val).val : ZMod 2) = _
-    have hloc : localBits addr
-        (fiberIndex addr s (localBits addr s.val + a)).val =
-        localBits addr s.val + a :=
-      fiberIndex_localBits haddr hlt s (localBits addr s.val + a)
-    have h1 := congrFun hloc i
-    simp only [localBits] at h1
-    rw [h1]
-    simp only [Pi.add_apply, h0.1, add_zero, localBits]
+  have hqb := pauliComm_qBit_fiber_trivial haddr hlt i a h0.1 s
   have hH : ∀ c : ZMod 2, hermPauli a b
       (Function.update (localBits addr s.val) i c)
       (Function.update (localBits addr s.val) i c + a) =
@@ -1143,24 +1072,6 @@ private theorem pauliComm_cnot_localBits {N k anc : ℕ} {addr : Fin k → ℕ}
   simp only [localBits]
   rw [pauliComm_cnot_qBit_off _ _ _ _ (hne j)]
 
-private theorem pauliComm_qBit_fiber_trivial {N k : ℕ} {addr : Fin k → ℕ}
-    (haddr : Function.Injective addr) (hlt : ∀ i, addr i < N)
-    (i : Fin k) (a b : Fin k → ZMod 2) (h0 : a i = 0 ∧ b i = 0)
-    (s : Fin (2 ^ N)) :
-    qBit (addr i) (fiberIndex addr s (localBits addr s.val + a)).val =
-      qBit (addr i) s.val := by
-  apply pauliComm_qBitCast_inj
-  change ((qBit (addr i)
-    (fiberIndex addr s (localBits addr s.val + a)).val).val : ZMod 2) = _
-  have hloc : localBits addr
-      (fiberIndex addr s (localBits addr s.val + a)).val =
-      localBits addr s.val + a :=
-    fiberIndex_localBits haddr hlt s (localBits addr s.val + a)
-  have h1 := congrFun hloc i
-  simp only [localBits] at h1
-  rw [h1]
-  simp only [Pi.add_apply, h0.1, add_zero, localBits]
-
 private theorem pauliComm_cnot_fiber_point {N k anc : ℕ} {addr : Fin k → ℕ}
     (haddr : Function.Injective addr) (hlt : ∀ i, addr i < N)
     (hne : ∀ i, addr i ≠ anc)
@@ -1169,9 +1080,7 @@ private theorem pauliComm_cnot_fiber_point {N k anc : ℕ} {addr : Fin k → ℕ
     fiberIndex addr (cnotIndex N (addr i) anc s) (localBits addr s.val + a) =
       cnotIndex N (addr i) anc
         (fiberIndex addr s (localBits addr s.val + a)) := by
-  have hbr : qBit (addr i) (fiberIndex addr s (localBits addr s.val + a)).val =
-      qBit (addr i) s.val :=
-    pauliComm_qBit_fiber_trivial haddr hlt i a b h0 s
+  have hbr := pauliComm_qBit_fiber_trivial haddr hlt i a h0.1 s
   apply fin_eq_of_qBit_eq
   intro qq hqq
   by_cases hj : ∃ j, addr j = qq
@@ -1266,6 +1175,15 @@ private theorem starDot_re_sum {N : ℕ} (φ ψ : Fin (2 ^ N) → ℂ) :
   intro s _
   rw [Pi.star_apply, ← starRingEnd_apply]
 
+/-- Split the squared norm into the weights of the two ancilla outcomes. -/
+private theorem sqNorm_eq_ancWeights {N : ℕ} (anc : ℕ) (φ : Fin (2 ^ N) → ℂ) :
+    sqNorm φ =
+      (∑ s : Fin (2 ^ N), if qBit anc s.val = 1 then 0 else (starRingEnd ℂ (φ s) * φ s).re) +
+      (∑ s : Fin (2 ^ N), if qBit anc s.val = 1 then (starRingEnd ℂ (φ s) * φ s).re else 0) := by
+  rw [sqNorm_eq_re_star_dotProduct, starDot_re_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  by_cases h : qBit anc s.val = 1 <;> simp [h]
+
 /-- The ancilla-`1` weight from the tracked correlation. -/
 private theorem ancProb_eq_ancCorr {N k anc : ℕ} {addr : Fin k → ℕ}
     (φ : Fin (2 ^ N) → ℂ) :
@@ -1276,12 +1194,7 @@ private theorem ancProb_eq_ancCorr {N k anc : ℕ} {addr : Fin k → ℕ}
     (starRingEnd ℂ (φ s) * φ s).re else 0 with hP1
   set P0 := ∑ s : Fin (2 ^ N), if qBit anc s.val = 1 then (0 : ℝ) else
     (starRingEnd ℂ (φ s) * φ s).re with hP0
-  have hSq : sqNorm φ = P0 + P1 := by
-    rw [sqNorm_eq_re_star_dotProduct, starDot_re_sum]
-    rw [hP0, hP1, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro s _
-    by_cases h : qBit anc s.val = 1 <;> simp [h]
+  have hSq : sqNorm φ = P0 + P1 := sqNorm_eq_ancWeights anc φ
   have hC : (ancCorr anc addr 0 0 φ).re = P0 - P1 := by
     have hP : pauliEmb N addr 0 0 = 1 := pauliEmb_zero_zero
     simp only [ancCorr, hP, Matrix.one_mulVec]
@@ -1338,52 +1251,18 @@ private theorem ancProb_embeddedX {N anc : ℕ} (hanc0 : 0 < anc) (hanc : anc < 
     fun s => applyGate_embeddedGate_xGate hqp hanc hpN φ s
   have hinvF : Function.Involutive (flipBit N anc) :=
     fun s => flipBit_flipBit N anc s
-  set P1 := ∑ s : Fin (2 ^ N), if qBit anc s.val = 1 then
-    (starRingEnd ℂ (φ s) * φ s).re else 0 with hP1
-  set P0 := ∑ s : Fin (2 ^ N), if qBit anc s.val = 1 then (0 : ℝ) else
-    (starRingEnd ℂ (φ s) * φ s).re with hP0
-  have hSq : sqNorm φ = P0 + P1 := by
-    rw [sqNorm_eq_re_star_dotProduct, starDot_re_sum]
-    rw [hP0, hP1, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro s _
-    by_cases h : qBit anc s.val = 1 <;> simp [h]
-  have hLHS : (∑ s : Fin (2 ^ N), if qBit anc s.val = 1 then
-        (starRingEnd ℂ (applyGate N (embeddedGate xGate anc 0) φ s) *
-          applyGate N (embeddedGate xGate anc 0) φ s).re else 0) = P0 := by
-    have hF : (∑ s : Fin (2 ^ N), if qBit anc s.val = 1 then
-          (starRingEnd ℂ (applyGate N (embeddedGate xGate anc 0) φ s) *
-            applyGate N (embeddedGate xGate anc 0) φ s).re else 0) =
-        ∑ s : Fin (2 ^ N), if qBit anc s.val = 1 then
-          (starRingEnd ℂ (φ (flipBit N anc s)) * φ (flipBit N anc s)).re else 0 := by
-      apply Finset.sum_congr rfl
-      intro s _
-      simp only [hgate s]
-    rw [hF]
-    have hre : (∑ s : Fin (2 ^ N), if qBit anc s.val = 1 then
-          (starRingEnd ℂ (φ (flipBit N anc s)) * φ (flipBit N anc s)).re else 0) =
-        ∑ t : Fin (2 ^ N), (fun s => if qBit anc s.val = 1 then
-          (starRingEnd ℂ (φ (flipBit N anc s)) * φ (flipBit N anc s)).re else 0)
-          (Function.Involutive.toPerm (flipBit N anc) hinvF t) :=
-      (Equiv.sum_comp (Function.Involutive.toPerm (flipBit N anc) hinvF) _).symm
-    rw [hre, hP0]
-    apply Finset.sum_congr rfl
-    intro t _
-    change (if qBit anc (flipBit N anc t).val = 1 then
-        (starRingEnd ℂ (φ (flipBit N anc (flipBit N anc t))) *
-          φ (flipBit N anc (flipBit N anc t))).re else 0) =
-      (if qBit anc t.val = 1 then (0 : ℝ) else (starRingEnd ℂ (φ t) * φ t).re)
-    have hff : flipBit N anc (flipBit N anc t) = t := flipBit_flipBit N anc t
-    rw [hff]
-    have hself := qBit_flipBit_self hanc t
-    rw [hself]
-    rcases fin2_dichot (qBit anc t.val) with hb | hb
-    · rw [hb, ite_eq_left (by decide : ((0 : Fin 2) + 1) = 1),
-        ite_eq_right (by decide : ¬((0 : Fin 2) = 1))]
-    · rw [hb, ite_eq_right (by decide : ¬(((1 : Fin 2) + 1) = 1)),
-        ite_eq_left (by decide : (1 : Fin 2) = 1)]
-  rw [hLHS, hSq]
-  ring
+  rw [sqNorm_eq_ancWeights anc φ, add_sub_cancel_right,
+    ← Equiv.sum_comp (Function.Involutive.toPerm (flipBit N anc) hinvF)]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  change (if qBit anc (flipBit N anc t).val = 1 then
+      (starRingEnd ℂ (applyGate N (embeddedGate xGate anc 0) φ (flipBit N anc t)) *
+        applyGate N (embeddedGate xGate anc 0) φ (flipBit N anc t)).re else 0) = _
+  rw [hgate, flipBit_flipBit, qBit_flipBit_self hanc]
+  rcases fin2_dichot (qBit anc t.val) with hb | hb
+  · rw [hb, ite_eq_left (by decide : ((0 : Fin 2) + 1) = 1),
+      ite_eq_right (by decide : ¬((0 : Fin 2) = 1))]
+  · rw [hb, ite_eq_right (by decide : ¬(((1 : Fin 2) + 1) = 1)),
+      ite_eq_left (by decide : (1 : Fin 2) = 1)]
 
 /-- One CNOT step updates the tracked label's `b` at its letter. -/
 private theorem ancCorr_cnot {N k anc : ℕ} {addr : Fin k → ℕ}
@@ -1780,17 +1659,9 @@ theorem ancProb_perLabelCore {N k anc : ℕ} {addr : Fin k → ℕ}
   set Φflat : Fin (2 ^ N) → ℂ := applyCircuit N ((List.finRange k).flatMap (fun i =>
     basisChangeGates (a i) (b i) (addr i) anc ++
       parityGates (a i) (b i) (addr i) anc)) ψ with hΦ
-  have hgs : ∀ g ∈ (List.finRange k).flatMap (fun i =>
-      basisChangeGates (a i) (b i) (addr i) anc ++
-        parityGates (a i) (b i) (addr i) anc), QGateWellFormed N g := by
-    intro g hg
-    have hgmem : g ∈ perLabelCircuit addr a b neg anc := by
-      simp only [perLabelCircuit, perLabelCore, List.mem_append]
-      exact Or.inl (Or.inl hg)
-    exact perLabelCircuit_wellFormed a b neg hlt hanc0 hanc hne g hgmem
   have hsq : sqNorm Φflat = sqNorm ψ := by
     rw [hΦ]
-    exact sqNorm_applyCircuit hgs ψ
+    exact sqNorm_applyCircuit (labelGates_wellFormed a b hlt hanc hne) ψ
   have hcorr : ancCorr anc addr 0 0 Φflat =
       star ψ ⬝ᵥ (pauliEmb N addr a b *ᵥ ψ) := by
     have hfm := ancCorr_flatMap haddr hlt hanc hne a b (List.finRange k)
@@ -2105,68 +1976,15 @@ theorem perLabelCore_preserves_qBit {N k anc : ℕ} {addr : Fin k → ℕ}
   intro s hs
   unfold perLabelCore
   rw [applyCircuit_append]
-  have hflat_av : ∀ g ∈ (List.finRange k).flatMap (fun i =>
-      basisChangeGates (a i) (b i) (addr i) anc ++
-        parityGates (a i) (b i) (addr i) anc),
-      q ≠ g.1 ∧ q ≠ g.2.1 := by
-    intro g hg
-    simp only [List.mem_flatMap, List.mem_append] at hg
-    obtain ⟨i, _, hg⟩ := hg
-    rcases hg with hg_basis | hg_parity
-    · unfold basisChangeGates at hg_basis
-      by_cases ha : a i = 1
-      · simp only [ha, ite_true] at hg_basis
-        by_cases hbb : b i = 1
-        · simp only [hbb, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false] at hg_basis
-          rcases hg_basis with rfl | rfl
-          · unfold embeddedGate
-            by_cases h : addr i < anc
-            · rw [ite_eq_left h]
-              exact ⟨Ne.symm (hq i), hqa⟩
-            · rw [ite_eq_right h]
-              exact ⟨hqa, Ne.symm (hq i)⟩
-          · unfold embeddedGate
-            by_cases h : addr i < anc
-            · rw [ite_eq_left h]
-              exact ⟨Ne.symm (hq i), hqa⟩
-            · rw [ite_eq_right h]
-              exact ⟨hqa, Ne.symm (hq i)⟩
-        · simp only [hbb, ite_false, List.mem_singleton] at hg_basis
-          rcases hg_basis with rfl
-          unfold embeddedGate
-          by_cases h : addr i < anc
-          · rw [ite_eq_left h]
-            exact ⟨Ne.symm (hq i), hqa⟩
-          · rw [ite_eq_right h]
-            exact ⟨hqa, Ne.symm (hq i)⟩
-      · simp [ha] at hg_basis
-    · unfold parityGates at hg_parity
-      by_cases h : a i = 0 ∧ b i = 0
-      · simp [h] at hg_parity
-      · simp only [h, ite_false, List.mem_singleton] at hg_parity
-        rcases hg_parity with rfl
-        unfold controlledGate
-        by_cases hc : addr i < anc
-        · rw [ite_eq_left hc]
-          exact ⟨Ne.symm (hq i), hqa⟩
-        · rw [ite_eq_right hc]
-          exact ⟨hqa, Ne.symm (hq i)⟩
-  have hflat_wf : ∀ g ∈ (List.finRange k).flatMap (fun i =>
-      basisChangeGates (a i) (b i) (addr i) anc ++
-        parityGates (a i) (b i) (addr i) anc),
-      QGateWellFormed N g := by
-    intro g hg
-    have hmem : g ∈ perLabelCircuit addr a b neg anc := by
-      unfold perLabelCircuit perLabelCore
-      simp only [List.mem_append] at hg ⊢
-      exact Or.inl (Or.inl hg)
-    exact perLabelCircuit_wellFormed a b neg hlt hanc0 hanc hne g hmem
   have hcomb : ∀ g ∈ (List.finRange k).flatMap (fun i =>
       basisChangeGates (a i) (b i) (addr i) anc ++
         parityGates (a i) (b i) (addr i) anc),
       QGateWellFormed N g ∧ q ≠ g.1 ∧ q ≠ g.2.1 := by
     intro g hg
-    exact ⟨hflat_wf g hg, hflat_av g hg⟩
+    refine ⟨labelGates_wellFormed a b hlt hanc hne g hg, ?_⟩
+    obtain ⟨i, _, hi⟩ := List.mem_flatMap.mp hg
+    rcases mem_letterGates hi with rfl | rfl | rfl <;>
+      by_cases h : addr i < anc <;> simp [embeddedGate, controlledGate, h, (hq i).symm, hqa]
   set ψ₁ := applyCircuit N ((List.finRange k).flatMap (fun i =>
     basisChangeGates (a i) (b i) (addr i) anc ++
       parityGates (a i) (b i) (addr i) anc)) ψ with hψ₁def
