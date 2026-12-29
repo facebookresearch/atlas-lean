@@ -416,7 +416,7 @@ private theorem exists_equiv_sum_symm_inl' {ι : Type*} [Fintype ι] {k : ℕ} (
   obtain ⟨e, he⟩ := exists_equiv_sum_symm_inl_fin (r.trans (Fintype.equivFin ι).toEmbedding)
   exact ⟨(Fintype.equivFin ι).trans e, fun i => by simp [he]⟩
 
-private theorem exists_normalForm {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+theorem exists_normalForm {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
     (F : Matrix ι κ K) {k : ℕ} (hF : F.rank = k) :
     ∃ (P : Matrix (Fin k ⊕ Fin (Fintype.card ι - k)) ι K)
       (P' : Matrix ι (Fin k ⊕ Fin (Fintype.card ι - k)) K)

@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.DeterminantalTangent
 
+import MathlibExt.LinearAlgebra.Matrix.RankManifold
 import Mathlib.Algebra.TrivSqZeroExt.Basic
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.LinearAlgebra.Basis.Prod
@@ -318,68 +319,11 @@ private theorem rank_normal_form {k : Type*} [Field k] {m n : ℕ}
       (Vi : Matrix (Fin A.rank ⊕ Fin b) (Fin n) k),
       U * Ui = 1 ∧ Ui * U = 1 ∧ V * Vi = 1 ∧ Vi * V = 1 ∧
       U * A * V = Matrix.fromBlocks 1 0 0 0 ∧ A.rank + a = m ∧ A.rank + b = n := by
-  let f := A.mulVecLin
-  let I := LinearMap.range f
-  let K := LinearMap.ker f
-  obtain ⟨P, hP⟩ := Submodule.exists_isCompl K
-  obtain ⟨Q, hQ⟩ := Submodule.exists_isCompl I
-  let eP : P ≃ₗ[k] I := (K.quotientEquivOfIsCompl P hP).symm ≪≫ₗ f.quotKerEquivRange
-  have heP (x : P) : (eP x : Fin m → k) = f x := by
-    simp only [eP, LinearEquiv.trans_apply, Submodule.quotientEquivOfIsCompl_symm_apply]
-    exact f.quotKerEquivRange_apply_mk x
-  let bI := Module.finBasis k I
-  let bK := Module.finBasis k K
-  let bQ := Module.finBasis k Q
-  let bV := ((bI.map eP.symm).prod bK).map (P.prodEquivOfIsCompl K hP.symm)
-  let bW := (bI.prod bQ).map (I.prodEquivOfIsCompl Q hQ)
-  let U := bW.toMatrix (Pi.basisFun k (Fin m))
-  let Ui := (Pi.basisFun k (Fin m)).toMatrix bW
-  let V := (Pi.basisFun k (Fin n)).toMatrix bV
-  let Vi := bV.toMatrix (Pi.basisFun k (Fin n))
-  have hinl (j : Fin (Module.finrank k I)) : f (bV (Sum.inl j)) = bW (Sum.inl j) := by
-    simp only [bV, bW, Module.Basis.map_apply, Module.Basis.prod_apply, Sum.elim_inl,
-      Function.comp_apply, LinearMap.inl_apply, Submodule.coe_prodEquivOfIsCompl',
-      Submodule.coe_zero, add_zero]
-    simpa only [LinearEquiv.apply_symm_apply] using (heP (eP.symm (bI j))).symm
-  have hinr (j : Fin (Module.finrank k K)) : f (bV (Sum.inr j)) = 0 := by
-    simp only [bV, Module.Basis.map_apply, Module.Basis.prod_apply, Sum.elim_inr,
-      Function.comp_apply, LinearMap.inr_apply, Submodule.coe_prodEquivOfIsCompl',
-      Submodule.coe_zero, zero_add]
-    exact (bK j).property
-  have hn : LinearMap.toMatrix bV bW f = Matrix.fromBlocks 1 0 0 0 := by
-    apply Matrix.ext
-    intro i j
-    cases j with
-    | inl j =>
-      rw [LinearMap.toMatrix_apply, hinl]
-      cases i <;> simp [Matrix.fromBlocks, Matrix.one_apply, Finsupp.single_apply, eq_comm]
-    | inr j =>
-      rw [LinearMap.toMatrix_apply, hinr, map_zero]
-      cases i <;> rfl
-  refine ⟨Module.finrank k Q, Module.finrank k K, U, Ui, V, Vi,
-    Module.Basis.toMatrix_mul_toMatrix_flip _ _, Module.Basis.toMatrix_mul_toMatrix_flip _ _,
-    Module.Basis.toMatrix_mul_toMatrix_flip _ _, Module.Basis.toMatrix_mul_toMatrix_flip _ _,
-    ?_, ?_, ?_⟩
-  · change bW.toMatrix (Pi.basisFun k (Fin m)) * A *
-      (Pi.basisFun k (Fin n)).toMatrix bV = _
-    have hstd : LinearMap.toMatrix (Pi.basisFun k (Fin n)) (Pi.basisFun k (Fin m)) f = A := by
-      change LinearMap.toMatrix (Pi.basisFun k (Fin n)) (Pi.basisFun k (Fin m)) A.mulVecLin = A
-      rw [← Matrix.toLin'_apply', ← Matrix.toLin_eq_toLin']
-      exact LinearMap.toMatrix_toLin _ _ A
-    calc
-      _ = bW.toMatrix (Pi.basisFun k (Fin m)) *
-          LinearMap.toMatrix (Pi.basisFun k (Fin n)) (Pi.basisFun k (Fin m)) f *
-          (Pi.basisFun k (Fin n)).toMatrix bV :=
-        congrArg (fun M ↦ bW.toMatrix (Pi.basisFun k (Fin m)) * M *
-          (Pi.basisFun k (Fin n)).toMatrix bV) hstd.symm
-      _ = LinearMap.toMatrix bV bW f :=
-        basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix _ _ _ _ _
-      _ = _ := hn
-  · have hd := (I.prodEquivOfIsCompl Q hQ).finrank_eq
-    simpa only [Module.finrank_prod, Module.finrank_pi, Fintype.card_fin, I, f, Matrix.rank]
-      using hd
-  · simpa only [Module.finrank_pi, Fintype.card_fin, K, f, Matrix.rank] using
-      f.finrank_range_add_finrank_ker
+  have hnf := Matrix.RankManifold.exists_normalForm A rfl
+  rw [Fintype.card_fin m, Fintype.card_fin n] at hnf
+  obtain ⟨U, Ui, V, Vi, hU, hUi, hV, hVi, hn⟩ := hnf
+  exact ⟨m - A.rank, n - A.rank, U, Ui, V, Vi, hU, hUi, hV, hVi, hn,
+    Nat.add_sub_of_le A.rank_le_height, Nat.add_sub_of_le A.rank_le_width⟩
 
 private def normalMap {k : Type*} [Field k] {m n r a b : ℕ}
     (U : Matrix (Fin r ⊕ Fin a) (Fin m) k)

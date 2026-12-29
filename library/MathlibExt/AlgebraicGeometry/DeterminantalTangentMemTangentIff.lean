@@ -510,89 +510,15 @@ private def canonicalMatrix {K : Type*} [CommRing K] (m n r : ℕ) :
     Matrix (Fin m) (Fin n) K :=
   fun i j ↦ if i.val = j.val ∧ i.val < r then 1 else 0
 
-private theorem exists_normalForm_sum {K : Type*} [Field K] {m n r : ℕ}
-    (M : Matrix (Fin m) (Fin n) K) (hM : Matrix.rank M = r) :
-    ∃ (P : Matrix (Fin r ⊕ Fin (m - r)) (Fin m) K)
-      (P' : Matrix (Fin m) (Fin r ⊕ Fin (m - r)) K)
-      (Q : Matrix (Fin n) (Fin r ⊕ Fin (n - r)) K)
-      (Q' : Matrix (Fin r ⊕ Fin (n - r)) (Fin n) K),
-      P * P' = 1 ∧ P' * P = 1 ∧ Q * Q' = 1 ∧ Q' * Q = 1 ∧
-        P * M * Q = Matrix.fromBlocks 1 0 0 0 := by
-  classical
-  obtain ⟨e₁, e₂, hAu⟩ := Matrix.exists_reindex_isUnit_det_toBlocks₁₁ M hM
-  set G := reindex e₁ e₂ M with hG
-  have hGrank : G.rank = Fintype.card (Fin r) := by
-    rw [hG, rank_reindex, hM, Fintype.card_fin]
-  have hD :=
-    (Matrix.RankManifold.rank_eq_iff_toBlocks₂₂_eq_of_isUnit_det_toBlocks₁₁ G hAu).mp
-      hGrank
-  set A := G.toBlocks₁₁ with hAdef
-  set B := G.toBlocks₁₂ with hBdef
-  set C := G.toBlocks₂₁ with hCdef
-  set D := G.toBlocks₂₂ with hDdef
-  have hGblk : G = fromBlocks A B C D := (fromBlocks_toBlocks G).symm
-  let P₀ : Matrix (Fin r ⊕ Fin (m - r)) (Fin m) K :=
-    (1 : Matrix (Fin m) (Fin m) K).submatrix e₁.symm id
-  let P₀' : Matrix (Fin m) (Fin r ⊕ Fin (m - r)) K :=
-    (1 : Matrix (Fin m) (Fin m) K).submatrix id e₁.symm
-  let Q₀ : Matrix (Fin n) (Fin r ⊕ Fin (n - r)) K :=
-    (1 : Matrix (Fin n) (Fin n) K).submatrix id e₂.symm
-  let Q₀' : Matrix (Fin r ⊕ Fin (n - r)) (Fin n) K :=
-    (1 : Matrix (Fin n) (Fin n) K).submatrix e₂.symm id
-  have hP₀ : P₀ * P₀' = 1 := by
-    ext a b
-    simp [P₀, P₀', Matrix.mul_apply, Matrix.one_apply]
-  have hP₀' : P₀' * P₀ = 1 := by
-    simp only [P₀, P₀']
-    rw [submatrix_mul_equiv, Matrix.one_mul, submatrix_id_id]
-  have hQ₀ : Q₀ * Q₀' = 1 := by
-    simp only [Q₀, Q₀']
-    rw [submatrix_mul_equiv, Matrix.one_mul, submatrix_id_id]
-  have hQ₀' : Q₀' * Q₀ = 1 := by
-    ext a b
-    simp [Q₀, Q₀', Matrix.mul_apply, Matrix.one_apply]
-  have hPFQ : P₀ * M * Q₀ = G := by
-    ext a b
-    simp [P₀, Q₀, G, Matrix.mul_apply, Matrix.one_apply]
-  have hinv : A⁻¹ * A = 1 := nonsing_inv_mul A hAu
-  have hinv' : A * A⁻¹ = 1 := mul_nonsing_inv A hAu
-  let L : Matrix (Fin r ⊕ Fin (m - r)) (Fin r ⊕ Fin (m - r)) K :=
-    fromBlocks A⁻¹ 0 (-(C * A⁻¹)) 1
-  let L' : Matrix (Fin r ⊕ Fin (m - r)) (Fin r ⊕ Fin (m - r)) K :=
-    fromBlocks A 0 C 1
-  let R : Matrix (Fin r ⊕ Fin (n - r)) (Fin r ⊕ Fin (n - r)) K :=
-    fromBlocks 1 (-(A⁻¹ * B)) 0 1
-  let R' : Matrix (Fin r ⊕ Fin (n - r)) (Fin r ⊕ Fin (n - r)) K :=
-    fromBlocks 1 (A⁻¹ * B) 0 1
-  have hL : L * L' = 1 := by
-    simp [L, L', fromBlocks_multiply, hinv, Matrix.mul_assoc]
-  have hL' : L' * L = 1 := by
-    simp [L, L', fromBlocks_multiply, hinv']
-  have hR : R * R' = 1 := by
-    simp [R, R', fromBlocks_multiply]
-  have hR' : R' * R = 1 := by
-    simp [R, R', fromBlocks_multiply]
-  have hLGR : L * G * R = fromBlocks 1 0 0 0 := by
-    rw [hGblk, hD]
-    simp [L, R, fromBlocks_multiply, hinv, Matrix.mul_assoc]
-  refine ⟨L * P₀, P₀' * L', Q₀ * R, R' * Q₀', ?_, ?_, ?_, ?_, ?_⟩
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc P₀, hP₀, Matrix.one_mul, hL]
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc L', hL', Matrix.one_mul, hP₀']
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc R, hR, Matrix.one_mul, hQ₀]
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc Q₀', hQ₀', Matrix.one_mul, hR']
-  · rw [show L * P₀ * M * (Q₀ * R) = L * (P₀ * M * Q₀) * R by
-      simp only [Matrix.mul_assoc],
-      hPFQ, hLGR]
-
-
 private theorem exists_normalForm_fin {K : Type*} [Field K] {m n r : ℕ}
     (A : Matrix (Fin m) (Fin n) K) (hA : Matrix.rank A = r) :
     ∃ (P P' : Matrix (Fin m) (Fin m) K) (Q Q' : Matrix (Fin n) (Fin n) K),
       P * P' = 1 ∧ P' * P = 1 ∧ Q * Q' = 1 ∧ Q' * Q = 1 ∧
         P * A * Q = canonicalMatrix m n r := by
   classical
-  obtain ⟨P₀, P₀', Q₀, Q₀', hP₀, hP₀', hQ₀, hQ₀', hPAQ⟩ :=
-    exists_normalForm_sum A hA
+  have hnf := Matrix.RankManifold.exists_normalForm A hA
+  rw [Fintype.card_fin m, Fintype.card_fin n] at hnf
+  obtain ⟨P₀, P₀', Q₀, Q₀', hP₀, hP₀', hQ₀, hQ₀', hPAQ⟩ := hnf
   have hrm : r ≤ m := hA ▸ Matrix.rank_le_height A
   have hrn : r ≤ n := hA ▸ Matrix.rank_le_width A
   have hm : r + (m - r) = m := by omega
