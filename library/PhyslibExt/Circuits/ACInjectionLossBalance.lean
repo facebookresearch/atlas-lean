@@ -153,22 +153,6 @@ positive factor and does not rotate them. With `x / 0 = 0` it is `0` at `Sbase =
 noncomputable def perUnitComplexPower (S : ℂ) (Sbase : ℝ) : ℂ :=
   powerPerUnit 1 (Sbase / 3) S
 
-private theorem re_sum {ι : Type*} (s : Finset ι) (f : ι → ℂ) :
-    (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re := by
-  classical
-  refine Finset.induction_on s ?_ ?_
-  · simp
-  · intro a t hmem ih
-    rw [Finset.sum_insert hmem, Finset.sum_insert hmem, Complex.add_re, ih]
-
-private theorem im_sum {ι : Type*} (s : Finset ι) (f : ι → ℂ) :
-    (∑ i ∈ s, f i).im = ∑ i ∈ s, (f i).im := by
-  classical
-  refine Finset.induction_on s ?_ ?_
-  · simp
-  · intro a t hmem ih
-    rw [Finset.sum_insert hmem, Finset.sum_insert hmem, Complex.add_im, ih]
-
 private theorem conj_mul_ofReal_re (z : ℂ) (r : ℝ) :
     (conj z * ((r : ℝ) : ℂ)).re = z.re * r := by
   rw [Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.ofReal_re,
@@ -243,7 +227,7 @@ theorem total_realPower_eq_branch_add_shunt_losses (nN nE : ℕ)
         ∑ v : Fin nN, (ys v).re * Complex.normSq (V v) := by
   have h := total_complexPower_eq_branch_add_shunt nN nE B V y ys
   have h2 := congrArg Complex.re h
-  simp only [re_sum, Complex.add_re] at h2
+  simp only [Complex.re_sum, Complex.add_re] at h2
   simp only [conj_mul_ofReal_re] at h2
   exact h2
 
@@ -258,7 +242,7 @@ lemma total_reactivePower_eq_neg_susceptive (nN nE : ℕ)
         ∑ v : Fin nN, (ys v).im * Complex.normSq (V v) := by
   have h := total_complexPower_eq_branch_add_shunt nN nE B V y ys
   have h2 := congrArg Complex.im h
-  simp only [im_sum, Complex.add_im] at h2
+  simp only [Complex.im_sum, Complex.add_im] at h2
   simp only [conj_mul_ofReal_im] at h2
   rw [Finset.sum_neg_distrib, Finset.sum_neg_distrib] at h2
   rw [sub_eq_add_neg]
