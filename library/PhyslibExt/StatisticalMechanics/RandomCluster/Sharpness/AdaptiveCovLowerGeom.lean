@@ -269,75 +269,10 @@ lemma fk_q2_hcov_lattice
             Lindeberg.mean (fkMass G p 2) (fun ω =>
               if ConnectedToSet d (liftCfg edge ω) x (centeredBoundary x j)
               then (1 : ℝ) else 0)) / (n : ℝ))
-      ≤ ∑ e, Lindeberg.cov (fkMass G p 2) (crossInd edge o n) (Lindeberg.coord e) := by
-  classical
-  let μ : ConfigSpace (Sym2 W) → ℝ := fkMass G p 2
-  let conn : Site d → ℕ → ℝ := fun x j =>
-    Lindeberg.mean μ (fun ω =>
-      if ConnectedToSet d (liftCfg edge ω) x (centeredBoundary x j)
-      then (1 : ℝ) else 0)
-  let M : ℝ := Λ.sup' hne (fun x => ∑ j ∈ Finset.range n, conn x j)
-  have hμ0 : ∀ ω, 0 ≤ μ ω := fun ω => (fkMass_pos G hp hp1 (by norm_num) ω).le
-  have hconn0 : ∀ x j, 0 ≤ conn x j := fun x j => mean_indicator_nonneg hμ0 _
-  have hMpos : 0 < M := by
-    obtain ⟨x, hx⟩ := hne
-    have hconnzero : conn x 0 = 1 := by
-      have hall : (fun ω : ConfigSpace (Sym2 W) =>
-          if ConnectedToSet d (liftCfg edge ω) x (centeredBoundary x 0)
-          then (1 : ℝ) else 0) = fun _ => 1 := by
-        funext ω
-        rw [ite_eq_left]
-        exact ⟨x, centeredRadius_self x, connected_refl _ _⟩
-      change Lindeberg.mean μ (fun ω =>
-        if ConnectedToSet d (liftCfg edge ω) x (centeredBoundary x 0)
-        then (1 : ℝ) else 0) = 1
-      rw [hall]
-      exact Lindeberg.mean_const μ (fkMass_sum_eq_one G hp hp1 (by norm_num)) 1
-    have hsum : 1 ≤ ∑ j ∈ Finset.range n, conn x j := by
-      rw [← hconnzero]
-      apply Finset.single_le_sum (fun j _ => hconn0 x j)
-      simp
-      omega
-    have hsup : (∑ j ∈ Finset.range n, conn x j) ≤ M := by
-      exact Finset.le_sup' (fun y => ∑ j ∈ Finset.range n, conn y j) hx
-    linarith
-  have hncard : (Fintype.card (↥(Finset.Icc 1 n)) : ℝ) = (n : ℝ) := by
-    rw [Fintype.card_coe, Nat.card_Icc]
-    norm_num
-  have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.lt_of_lt_of_le Nat.zero_lt_one hn
-  let D : ℝ := 4 * M / (n : ℝ)
-  have hDpos : 0 < D := by unfold D; positivity
-  have hsum : ∀ e : Sym2 W,
-      (∑ k : ↥(Finset.Icc 1 n), boxReveal μ edge endU endV (k : ℕ) e)
-        ≤ (Fintype.card (↥(Finset.Icc 1 n)) : ℝ) * D := by
-    intro e
-    have hu := revealment_sum_bound_lattice μ hμ0 edge Λ hne (endU e) (hLu e) (hUbox e)
-    have hv := revealment_sum_bound_lattice μ hμ0 edge Λ hne (endV e) (hLv e) (hVbox e)
-    have hsplit :
-        (∑ k : ↥(Finset.Icc 1 n), boxReveal μ edge endU endV (k : ℕ) e) =
-          (∑ k ∈ Finset.Icc 1 n, Lindeberg.mean μ (fun ω =>
-            if ConnectedToSet d (liftCfg edge ω) (endU e) (vertexBoundary d k)
-            then (1 : ℝ) else 0))
-          + (∑ k ∈ Finset.Icc 1 n, Lindeberg.mean μ (fun ω =>
-            if ConnectedToSet d (liftCfg edge ω) (endV e) (vertexBoundary d k)
-            then (1 : ℝ) else 0)) := by
-      rw [Finset.sum_coe_sort (Finset.Icc 1 n)
-        (fun k => boxReveal μ edge endU endV k e)]
-      simp only [boxReveal, Finset.sum_add_distrib]
-    rw [hsplit, hncard]
-    change _ ≤ (n : ℝ) * (4 * M / (n : ℝ))
-    have hright : (n : ℝ) * (4 * M / (n : ℝ)) = 4 * M := by field_simp
-    rw [hright]
-    change _ ≤ 4 * Λ.sup' hne (fun x => ∑ j ∈ Finset.range n, conn x j)
-    linarith
-  have hsum' : ∀ e : Sym2 W,
-      (∑ k : ↥(Finset.Icc 1 n), boxReveal (fkMass G p 2) edge endU endV (k : ℕ) e)
-        ≤ (Fintype.card (↥(Finset.Icc 1 n)) : ℝ) * D := by
-    simpa [μ] using hsum
-  have hmain := acl_fk_q2_hcov_crossTree G hp hp1 hinj hcoh hadj o l hl disc₀
-    hdisc₀sub hdisc₀sup hoB ho n hn D hDpos hsum'
-  change _ ≤ _
-  simpa [μ, conn, M, D] using hmain
+      ≤ ∑ e, Lindeberg.cov (fkMass G p 2) (crossInd edge o n) (Lindeberg.coord e) :=
+  hcov_lattice_mass (fkMass G p 2) (fkMass_pos G hp hp1 zero_lt_two)
+    (fkMass_sum_eq_one G hp hp1 zero_lt_two) (FK.fkProb_FKGLatticeCondition G hp hp1 one_le_two)
+    hinj hcoh hadj o l hl disc₀ hdisc₀sub hdisc₀sup hoB ho n hn Λ hne hLu hLv hUbox hVbox
 
 end AdaptiveCovLowerGeom
 end OSSS
