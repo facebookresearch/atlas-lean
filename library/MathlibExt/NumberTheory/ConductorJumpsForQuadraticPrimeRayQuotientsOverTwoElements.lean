@@ -15,97 +15,13 @@ public import Mathlib.Combinatorics.Colex
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.PackedBinaryPolynomial
 
 /-!
 # Conductor jumps in a quadratic-prime ray tower
 -/
 namespace WildQuadraticRayQuotients
-open Finset Polynomial
-private abbrev K :=
-  ZMod 2
-
-private abbrev Pol :=
-  Polynomial K
-
-private noncomputable def poly (n : ℕ) : Pol :=
-  ∑ j ∈ n.bitIndices.toFinset, X ^ j
-
-private def bit (n j : ℕ) : K :=
-  if n.testBit j then 1 else 0
-
-private lemma cf (n j : ℕ) : (poly n).coeff j = bit n j := by
-  unfold poly bit
-  rw [finsetSum_coeff]; simp only [coeff_X_pow]; simp [Finset.sum_ite_eq]
-
-private lemma xorPoly (u v : ℕ) : poly (u ^^^ v) = poly u + poly v := by
-  ext j
-  rw [coeff_add, cf, cf, cf]; unfold bit; rw [Nat.testBit_xor]
-  cases u.testBit j <;> cases v.testBit j <;> decide
-
-private lemma shiftPoly (u j : ℕ) : poly (u <<< j) = poly u * X ^ j := by
-  ext k
-  rw [cf, coeff_mul_X_pow', cf]; unfold bit; rw [Nat.testBit_shiftLeft]
-  by_cases h : j ≤ k <;> simp [h]
-
-private lemma powPoly (j : ℕ) : poly (2 ^ j) = X ^ j := by
-  ext k; rw [cf, coeff_X_pow]
-  simp [bit, Nat.testBit_two_pow, eq_comm]
-
-private lemma zeroPoly : poly 0 = 0 := by simp [poly]
-
-private lemma rangePack (x : Pol) (n : ℕ) (h : x.natDegree < n) :
-    ∃ j : Fin (2 ^ n), poly j.val = x := by
-  let m : ℕ := ∑ i ∈ x.support, 2 ^ i
-  have bound : m < 2 ^ n := by
-    have inc : x.support ⊆ range n := fun i hi =>
-      mem_range.mpr (lt_of_le_of_lt (le_natDegree_of_mem_supp i hi) h)
-    have t :=
-      Finset.sum_le_sum_of_subset_of_nonneg inc (f := fun i => 2 ^ i)
-        (fun _ _ _ => Nat.zero_le _)
-    have all (t : ℕ) : (∑ j ∈ range t, 2 ^ j) + 1 = 2 ^ t := by
-      induction t with
-      | zero => simp
-      | succ k ih => rw [sum_range_succ, pow_succ]; omega
-    have eq := all n
-    unfold m; omega
-  refine ⟨⟨m, bound⟩, ?_⟩; change poly m = x; ext j; rw [cf]
-  have eq : m.testBit j = true ↔ j ∈ x.support := by
-    rw [← Nat.mem_bitIndices, ← List.mem_toFinset]
-    change j ∈ (∑ i ∈ x.support, 2 ^ i).bitIndices.toFinset ↔ _
-    rw [Finset.toFinset_bitIndices_sum_two_pow]
-  unfold bit; by_cases e : j ∈ x.support
-  · rw [ite_eq_left (eq.2 e)]
-    exact ((by decide +kernel : ∀ z : K, z ≠ 0 → z = 1) _ (mem_support_iff.mp e)).symm
-  · rw [ite_eq_right (fun h => e (eq.1 h))]; exact (notMem_support_iff.mp e).symm
-
-private def pm (a b : ℕ) : ℕ :=
-  b.bitIndices.foldr (fun j z => (a <<< j) ^^^ z) 0
-
-private lemma timesPoly (a b : ℕ) : poly (pm a b) = poly a * poly b := by
-  have eq (l : List ℕ) :
-    poly (l.foldr (fun j z => (a <<< j) ^^^ z) 0) =
-      poly a * (l.map (fun j => (X : Pol) ^ j)).sum := by
-    induction l with
-    | nil => simp [zeroPoly]
-    | cons j l ih =>
-      simp only [List.foldr_cons, xorPoly, shiftPoly, ih, List.map_cons, List.sum_cons,
-        mul_add]
-  rw [pm, eq]; unfold poly; congr 1
-  exact (List.sum_toFinset (fun j => (X : Pol) ^ j) Nat.bitIndices_nodup).symm
-
-private lemma polyInj : Function.Injective poly := by
-  intro a b h
-  apply Nat.eq_of_testBit_eq; intro j; have e := congrArg (fun f : Pol => f.coeff j) h
-  change (poly a).coeff j = (poly b).coeff j at e; rw [cf, cf] at e; unfold bit at e
-  cases ha : a.testBit j <;> cases hb : b.testBit j <;> simp_all
-
-private lemma bounded {x : ℕ} {n : ℕ} (hn : 0 < n) : (poly x).natDegree < n ↔ x < 2 ^ n := by
-  constructor
-  · intro h; obtain ⟨w, e⟩ := rangePack _ n h; exact polyInj e ▸ w.isLt
-  · intro h; apply lt_of_le_of_lt (b := n - 1) _ (by omega)
-    apply natDegree_le_iff_coeff_eq_zero.mpr; intro j hj; rw [cf]
-    have lt : x < 2 ^ j := lt_of_lt_of_le h (Nat.pow_le_pow_right (by decide) (by omega))
-    have e : x.testBit j = false := Nat.testBit_lt_two_pow lt; rw [bit, e]; rfl
+open Finset Polynomial PackedBinaryPolynomial
 
 private noncomputable def primeP : Pol :=
   X ^ 2 + X + 1
@@ -123,8 +39,6 @@ private lemma irr : Irreducible primeP := by
 private lemma p7 : poly 7 = primeP := by
   change poly (2 ^ 2 ^^^ 2 ^ 1 ^^^ 2 ^ 0) = _
   rw [xorPoly, xorPoly, powPoly, powPoly, powPoly]; simp [primeP]
-
-private lemma p1 : poly 1 = 1 := by simpa using powPoly 0
 
 private abbrev I :=
   Fin 7
