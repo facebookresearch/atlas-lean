@@ -60,8 +60,6 @@ def Fits {m k t} (F : Frame m k t) (p : Fin t → Fin t → Fin k) : Prop :=
   (∀ i j j', j'.val = j.val+1 → (tile i j).east = (tile i j').west)
 private def digits (w v : ℕ) : List Bool := match w with
   | 0 => [] | w+1 => (v%2 == 1) :: digits w (v/2)
-private theorem digit_size (w v : ℕ) : (digits w v).length = w := by
-  induction w generalizing v with | zero => rfl | succ w ih => simp [digits,ih]
 private def word : ℕ → List Bool → Option (ℕ × List Bool) × ℕ
   | 0,s => (some (0,s),1)
   | _+1,[] => (none,1)

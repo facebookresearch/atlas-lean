@@ -204,10 +204,6 @@ private noncomputable def mkBCF
     rw [abs_le]
     constructor <;> linarith
 
-private theorem mkBCF_apply
-    {W : Type*} [TopologicalSpace W] [CompactSpace W] [Nonempty W]
-    (f : W → ℝ) (hf : Continuous f) (x : W) : mkBCF f hf x = f x := rfl
-
 /-- A bounded continuous function on a nonempty compact space attains its maximum. -/
 private theorem exists_max_attain
     {W : Type*} [TopologicalSpace W] [CompactSpace W] [Nonempty W]

@@ -81,9 +81,6 @@ private theorem below_antisymm (hc : T.Connected) {r x y : V} (h₁ : Below T r 
   have h₃ : T.dist x y = 0 := by omega
   exact (hc.dist_eq_zero_iff).mp h₃
 
-private theorem below_self (r y : V) : Below T r y y := by
-  simp [Below]
-
 private theorem below_root (r y : V) : Below T r r y := by
   simp [Below]
 
