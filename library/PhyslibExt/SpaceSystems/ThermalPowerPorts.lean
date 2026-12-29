@@ -350,6 +350,46 @@ private lemma exists_last_time_ge {T : ℝ → ℝ} {B t : ℝ} (ht : 0 ≤ t)
     have h1' : -(T s0) = -B := h1
     exact neg_inj.mp h1'
 
+private lemma exists_last_downcrossing {T : ℝ → ℝ} {B t : ℝ} (ht : 0 ≤ t)
+    (h0 : B ≤ T 0) (hlt : T t < B)
+    (hcont : ∀ x ∈ Set.Icc 0 t, ContinuousWithinAt T (Set.Ici 0) x) :
+    ∃ s ∈ Set.Ico 0 t, T s = B ∧ ∀ u ∈ Set.Icc 0 t, s < u → T u < B := by
+  obtain ⟨s, hs, hB, hafter, heq⟩ := exists_last_time_ge ht h0 hcont
+  have hst : s < t := hs.2.lt_of_ne (by rintro rfl; exact hlt.not_ge hB)
+  exact ⟨s, ⟨hs.1, hst⟩, heq hst, hafter⟩
+
+private lemma exists_sub_eq_mul_rate {T rate : ℝ → ℝ} {a b : ℝ}
+    (hT : ∀ s : ℝ, 0 ≤ s → HasDerivWithinAt T (rate s) (Set.Ici 0) s)
+    (ha : 0 ≤ a) (hab : a < b) :
+    ∃ c ∈ Set.Ioo a b, T b - T a = (b - a) * rate c := by
+  have hcont : ContinuousOn T (Set.Ici 0) := fun x hx => (hT x hx).continuousWithinAt
+  have hsub : Set.Icc a b ⊆ Set.Ici 0 := fun _ hx => ha.trans hx.1
+  obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope T rate hab (hcont.mono hsub)
+    (fun x hx => (hT x (ha.trans hx.1.le)).hasDerivAt (Ici_mem_nhds (ha.trans_lt hx.1)))
+  refine ⟨c, hc, ?_⟩
+  rw [mul_comm, hslope, div_mul_cancel₀ _ (sub_ne_zero.mpr hab.ne')]
+
+private lemma exists_neg_rate_below {T rate : ℝ → ℝ} {B t : ℝ}
+    (hT : ∀ s : ℝ, 0 ≤ s → HasDerivWithinAt T (rate s) (Set.Ici 0) s)
+    (ht : 0 ≤ t) (h0 : B ≤ T 0) (hlt : T t < B) :
+    ∃ c ∈ Set.Icc 0 t, T c < B ∧ rate c < 0 := by
+  obtain ⟨s, hs, heq, hafter⟩ := exists_last_downcrossing ht h0 hlt
+    (fun x hx => (hT x hx.1).continuousWithinAt)
+  obtain ⟨c, hc, hdiff⟩ := exists_sub_eq_mul_rate hT hs.1 hs.2
+  have hc' : c ∈ Set.Icc 0 t := ⟨hs.1.trans hc.1.le, hc.2.le⟩
+  have hneg : (t - s) * rate c < 0 := by
+    rw [← hdiff, heq]
+    exact sub_neg.mpr hlt
+  exact ⟨c, hc', hafter c hc' hc.1, neg_of_mul_neg_right hneg (sub_nonneg.mpr hs.2.le)⟩
+
+private lemma exists_pos_rate_above {T rate : ℝ → ℝ} {B t : ℝ}
+    (hT : ∀ s : ℝ, 0 ≤ s → HasDerivWithinAt T (rate s) (Set.Ici 0) s)
+    (ht : 0 ≤ t) (h0 : T 0 ≤ B) (hlt : B < T t) :
+    ∃ c ∈ Set.Icc 0 t, B < T c ∧ 0 < rate c := by
+  obtain ⟨c, hc, hTc, hneg⟩ := exists_neg_rate_below (T := -T) (rate := -rate)
+    (fun s hs => (hT s hs).neg) ht (neg_le_neg h0) (neg_lt_neg hlt)
+  exact ⟨c, hc, neg_lt_neg_iff.mp hTc, neg_neg_iff_pos.mp hneg⟩
+
 /-- Box trapping for an actual forward solution: if `T` has
 within-derivative `radiatorRate C Krad Q (T s)` on `Set.Ici 0` at
 every `s ≥ 0`, with `0 ≤ Tmin ≤ Tmax`, the inward signs above, and
@@ -368,41 +408,10 @@ theorem radiator_solution_trapped {C Krad Q Tmin Tmax : ℝ}
   have hcont : ∀ x ∈ Set.Icc 0 t, ContinuousWithinAt T (Set.Ici 0) x := by
     intro x hx
     exact (hT x hx.1).continuousWithinAt
-  have hcontOn : ∀ a b : ℝ, 0 ≤ a → ContinuousOn T (Set.Icc a b) := by
-    intro a b ha x hx
-    have hx0 : 0 ≤ x := le_trans ha hx.1
-    have hcw : Filter.Tendsto T (nhdsWithin x (Set.Ici 0)) (nhds (T x)) :=
-      (hT x hx0).continuousWithinAt
-    have hsub : Set.Icc a b ⊆ Set.Ici 0 := fun y hy => le_trans ha hy.1
-    exact hcw.mono_left (nhdsWithin_mono x hsub)
-  have hderivAt : ∀ x : ℝ, 0 < x → HasDerivAt T (radiatorRate C Krad Q (T x)) x := by
-    intro x hx
-    exact (hT x (le_of_lt hx)).hasDerivAt (Ici_mem_nhds hx)
   have hupper : T t ≤ Tmax := by
     by_contra hcon
     have htt : Tmax < T t := lt_of_not_ge hcon
-    obtain ⟨s0, hs0mem, hs0le, hs0gt, hs0eq⟩ :=
-      exists_last_time_le ht h0le.2 hcont
-    have hs0lt : s0 < t := by
-      have hne : s0 ≠ t := by
-        intro hcon2
-        rw [hcon2] at hs0le
-        linarith [htt]
-      exact lt_of_le_of_ne hs0mem.2 hne
-    have hs0eq' : T s0 = Tmax := hs0eq hs0lt
-    obtain ⟨c, hcIoo, hc_slope⟩ := exists_hasDerivAt_eq_slope T
-      (fun x => radiatorRate C Krad Q (T x)) hs0lt (hcontOn s0 t hs0mem.1)
-      (fun x hx => hderivAt x (lt_of_le_of_lt hs0mem.1 hx.1))
-    have hc_slope' : radiatorRate C Krad Q (T c) = (T t - T s0) / (t - s0) := hc_slope
-    have hts0 : t - s0 ≠ 0 := sub_ne_zero.mpr (ne_of_gt hs0lt)
-    have hmul : radiatorRate C Krad Q (T c) * (t - s0) = T t - T s0 :=
-      (eq_div_iff hts0).mp hc_slope'
-    have hcEq : T t - T s0 = (t - s0) * radiatorRate C Krad Q (T c) := by
-      rw [mul_comm]
-      exact hmul.symm
-    have hcIcc : c ∈ Set.Icc 0 t :=
-      ⟨le_trans hs0mem.1 (le_of_lt hcIoo.1), le_of_lt hcIoo.2⟩
-    have hTc : Tmax < T c := hs0gt c hcIcc hcIoo.1
+    obtain ⟨c, -, hTc, hpos⟩ := exists_pos_rate_above hT ht h0le.2 htt
     have hrate : radiatorRate C Krad Q (T c) < 0 := by
       unfold radiatorRate
       have hpow : Tmax ^ 4 < (T c) ^ 4 :=
@@ -411,10 +420,7 @@ theorem radiator_solution_trapped {C Krad Q Tmin Tmax : ℝ}
         mul_lt_mul_of_pos_left hpow hK
       have hnum : Q - Krad * (T c) ^ 4 < 0 := by linarith [hhi, hKpow]
       exact div_neg_of_neg_of_pos hnum hC
-    have hneg : (t - s0) * radiatorRate C Krad Q (T c) < 0 :=
-      mul_neg_of_pos_of_neg (sub_pos.mpr hs0lt) hrate
-    rw [hs0eq'] at hcEq
-    linarith [hcEq, htt, hneg]
+    exact hpos.not_ge hrate.le
   have hlower : Tmin ≤ T t := by
     by_cases hQ : Q = 0
     · have hTmin0 : Tmin = 0 := by
@@ -426,32 +432,16 @@ theorem radiator_solution_trapped {C Krad Q Tmin Tmax : ℝ}
       rw [hTmin0]
       by_contra hconTt
       have htt : T t < 0 := lt_of_not_ge hconTt
-      obtain ⟨s1, hs1mem, hs1le, hs1gt, hs1eq⟩ :=
-        exists_last_time_ge ht (le_trans hmin h0le.1) hcont
-      have hs1lt : s1 < t := by
-        have hne : s1 ≠ t := by
-          intro hcon2
-          rw [hcon2] at hs1le
-          linarith [htt]
-        exact lt_of_le_of_ne hs1mem.2 hne
-      have hs1eq' : T s1 = 0 := hs1eq hs1lt
+      obtain ⟨s1, ⟨hs10, hs1lt⟩, hs1eq', hs1gt⟩ :=
+        exists_last_downcrossing ht (le_trans hmin h0le.1) htt hcont
+      have hs1mem : s1 ∈ Set.Icc 0 t := ⟨hs10, hs1lt.le⟩
       have hKne : Krad ≠ 0 := ne_of_gt hK
       have perV : ∀ v ∈ Set.Icc 0 t, s1 < v →
           C / ((v - s1) * Krad) ≤ (-T v) ^ 3 := by
         intro v hvIcc hvs1
         have hTvneg : T v < 0 := hs1gt v hvIcc hvs1
         have hwpos : 0 < -T v := neg_pos.mpr hTvneg
-        obtain ⟨c, hcIoo, hc_slope⟩ := exists_hasDerivAt_eq_slope T
-          (fun x => radiatorRate C Krad Q (T x)) hvs1 (hcontOn s1 v hs1mem.1)
-          (fun x hx => hderivAt x (lt_of_le_of_lt hs1mem.1 hx.1))
-        have hc_slope' : radiatorRate C Krad Q (T c) = (T v - T s1) / (v - s1) :=
-          hc_slope
-        have hvs1ne : v - s1 ≠ 0 := sub_ne_zero.mpr (ne_of_gt hvs1)
-        have hcmul : radiatorRate C Krad Q (T c) * (v - s1) = T v - T s1 :=
-          (eq_div_iff hvs1ne).mp hc_slope'
-        have hcEq : T v - T s1 = (v - s1) * radiatorRate C Krad Q (T c) := by
-          rw [mul_comm]
-          exact hcmul.symm
+        obtain ⟨c, hcIoo, hcEq⟩ := exists_sub_eq_mul_rate hT hs10 hvs1
         rw [hs1eq'] at hcEq
         have hratec : radiatorRate C Krad Q (T c) = -(Krad * (T c) ^ 4 / C) := by
           unfold radiatorRate
@@ -464,17 +454,7 @@ theorem radiator_solution_trapped {C Krad Q Tmin Tmax : ℝ}
           ⟨hc0, le_of_lt (lt_of_lt_of_le hcIoo.2 hvIcc.2)⟩
         have hcneg : T c < 0 := hs1gt c hcIcc hcIoo.1
         have hTcle : T v ≤ T c := by
-          obtain ⟨d, hdIoo, hd_slope⟩ := exists_hasDerivAt_eq_slope T
-            (fun x => radiatorRate C Krad Q (T x)) hcv (hcontOn c v hc0)
-            (fun x hx => hderivAt x (lt_of_le_of_lt hc0 hx.1))
-          have hd_slope' : radiatorRate C Krad Q (T d) = (T v - T c) / (v - c) :=
-            hd_slope
-          have hvcne : v - c ≠ 0 := sub_ne_zero.mpr (ne_of_gt hcv)
-          have hdmul : radiatorRate C Krad Q (T d) * (v - c) = T v - T c :=
-            (eq_div_iff hvcne).mp hd_slope'
-          have hdEq : T v - T c = (v - c) * radiatorRate C Krad Q (T d) := by
-            rw [mul_comm]
-            exact hdmul.symm
+          obtain ⟨d, -, hdEq⟩ := exists_sub_eq_mul_rate hT hc0 hcv
           have hrated : radiatorRate C Krad Q (T d) ≤ 0 := by
             unfold radiatorRate
             rw [hQ]
@@ -574,16 +554,10 @@ theorem radiator_solution_trapped {C Krad Q Tmin Tmax : ℝ}
         intro u hu
         by_contra hcon
         have huu : T u < 0 := lt_of_not_ge hcon
-        obtain ⟨s1, hs1mem, hs1le, hs1gt, hs1eq⟩ :=
-          exists_last_time_ge hu.1 (le_trans hmin h0le.1)
+        obtain ⟨s1, hs1mem, hs1eq', hs1gt⟩ :=
+          exists_last_downcrossing hu.1 (le_trans hmin h0le.1) huu
             (fun x hx => hcont x ⟨hx.1, le_trans hx.2 hu.2⟩)
-        have hs1lt : s1 < u := by
-          have hne : s1 ≠ u := by
-            intro hcon2
-            rw [hcon2] at hs1le
-            linarith [huu]
-          exact lt_of_le_of_ne hs1mem.2 hne
-        have hs1eq' : T s1 = 0 := hs1eq hs1lt
+        have hs1lt := hs1mem.2
         have hrate0 : radiatorRate C Krad Q (T s1) = Q / C := by
           unfold radiatorRate
           rw [hs1eq']
@@ -623,28 +597,7 @@ theorem radiator_solution_trapped {C Krad Q Tmin Tmax : ℝ}
         linarith [hratepos, hle0]
       by_contra hconL
       have htt : T t < Tmin := lt_of_not_ge hconL
-      obtain ⟨s0, hs0mem, hs0le, hs0gt, hs0eq⟩ :=
-        exists_last_time_ge ht h0le.1 hcont
-      have hs0lt : s0 < t := by
-        have hne : s0 ≠ t := by
-          intro hcon2
-          rw [hcon2] at hs0le
-          linarith [htt]
-        exact lt_of_le_of_ne hs0mem.2 hne
-      have hs0eq' : T s0 = Tmin := hs0eq hs0lt
-      obtain ⟨c, hcIoo, hc_slope⟩ := exists_hasDerivAt_eq_slope T
-        (fun x => radiatorRate C Krad Q (T x)) hs0lt (hcontOn s0 t hs0mem.1)
-        (fun x hx => hderivAt x (lt_of_le_of_lt hs0mem.1 hx.1))
-      have hc_slope' : radiatorRate C Krad Q (T c) = (T t - T s0) / (t - s0) := hc_slope
-      have hts0 : t - s0 ≠ 0 := sub_ne_zero.mpr (ne_of_gt hs0lt)
-      have hmul : radiatorRate C Krad Q (T c) * (t - s0) = T t - T s0 :=
-        (eq_div_iff hts0).mp hc_slope'
-      have hcEq : T t - T s0 = (t - s0) * radiatorRate C Krad Q (T c) := by
-        rw [mul_comm]
-        exact hmul.symm
-      have hcIcc : c ∈ Set.Icc 0 t :=
-        ⟨le_trans hs0mem.1 (le_of_lt hcIoo.1), le_of_lt hcIoo.2⟩
-      have hTc : T c < Tmin := hs0gt c hcIcc hcIoo.1
+      obtain ⟨c, hcIcc, hTc, hneg⟩ := exists_neg_rate_below hT ht h0le.1 htt
       have hTc0 : 0 ≤ T c := hnonneg c hcIcc
       have hrate : 0 < radiatorRate C Krad Q (T c) := by
         unfold radiatorRate
@@ -654,10 +607,7 @@ theorem radiator_solution_trapped {C Krad Q Tmin Tmax : ℝ}
           mul_lt_mul_of_pos_left hpow hK
         have hnum : 0 < Q - Krad * (T c) ^ 4 := by linarith [hlo, hKpow]
         exact div_pos hnum hC
-      have hpos : 0 < (t - s0) * radiatorRate C Krad Q (T c) :=
-        mul_pos (sub_pos.mpr hs0lt) hrate
-      rw [hs0eq'] at hcEq
-      linarith [hcEq, htt, hpos]
+      exact hneg.not_ge hrate.le
   exact ⟨hlower, hupper⟩
 
 /-- Box trapping for a solution of the CLIPPED field: if `T` has
@@ -675,96 +625,28 @@ lemma clippedRadiator_solution_trapped {C Krad Q Tmin Tmax : ℝ}
     (h0 : T 0 ∈ Set.Icc Tmin Tmax) {t : ℝ} (ht : 0 ≤ t) :
     T t ∈ Set.Icc Tmin Tmax := by
   have h0le : Tmin ≤ T 0 ∧ T 0 ≤ Tmax := h0
-  have hcont : ∀ x ∈ Set.Icc 0 t, ContinuousWithinAt T (Set.Ici 0) x := by
-    intro x hx
-    exact (hT x hx.1).continuousWithinAt
-  have hcontOn : ∀ a b : ℝ, 0 ≤ a → ContinuousOn T (Set.Icc a b) := by
-    intro a b ha x hx
-    have hx0 : 0 ≤ x := le_trans ha hx.1
-    have hcw : Filter.Tendsto T (nhdsWithin x (Set.Ici 0)) (nhds (T x)) :=
-      (hT x hx0).continuousWithinAt
-    have hsub : Set.Icc a b ⊆ Set.Ici 0 := fun y hy => le_trans ha hy.1
-    exact hcw.mono_left (nhdsWithin_mono x hsub)
-  have hderivAt : ∀ x : ℝ, 0 < x →
-      HasDerivAt T (clippedRadiatorRate C Krad Q Tmin Tmax (T x)) x := by
-    intro x hx
-    exact (hT x (le_of_lt hx)).hasDerivAt (Ici_mem_nhds hx)
   have hupper : T t ≤ Tmax := by
     by_contra hcon
     have htt : Tmax < T t := lt_of_not_ge hcon
-    obtain ⟨s0, hs0mem, hs0le, hs0gt, hs0eq⟩ :=
-      exists_last_time_le ht h0le.2 hcont
-    have hs0lt : s0 < t := by
-      have hne : s0 ≠ t := by
-        intro hcon2
-        rw [hcon2] at hs0le
-        linarith [htt]
-      exact lt_of_le_of_ne hs0mem.2 hne
-    have hs0eq' : T s0 = Tmax := hs0eq hs0lt
-    obtain ⟨c, hcIoo, hc_slope⟩ := exists_hasDerivAt_eq_slope T
-      (fun x => clippedRadiatorRate C Krad Q Tmin Tmax (T x)) hs0lt
-      (hcontOn s0 t hs0mem.1)
-      (fun x hx => hderivAt x (lt_of_le_of_lt hs0mem.1 hx.1))
-    have hc_slope' : clippedRadiatorRate C Krad Q Tmin Tmax (T c) =
-        (T t - T s0) / (t - s0) := hc_slope
-    have hts0 : t - s0 ≠ 0 := sub_ne_zero.mpr (ne_of_gt hs0lt)
-    have hmul : clippedRadiatorRate C Krad Q Tmin Tmax (T c) * (t - s0) =
-        T t - T s0 := (eq_div_iff hts0).mp hc_slope'
-    have hcEq : T t - T s0 =
-        (t - s0) * clippedRadiatorRate C Krad Q Tmin Tmax (T c) := by
-      rw [mul_comm]
-      exact hmul.symm
-    have hcIcc : c ∈ Set.Icc 0 t :=
-      ⟨le_trans hs0mem.1 (le_of_lt hcIoo.1), le_of_lt hcIoo.2⟩
-    have hTc : Tmax < T c := hs0gt c hcIcc hcIoo.1
+    obtain ⟨c, -, hTc, hpos⟩ := exists_pos_rate_above hT ht h0le.2 htt
     have hclip : min (max (T c) Tmin) Tmax = Tmax := by
       rw [max_eq_left (le_trans hmax (le_of_lt hTc)), min_eq_right (le_of_lt hTc)]
     have hrate : clippedRadiatorRate C Krad Q Tmin Tmax (T c) ≤ 0 := by
       unfold clippedRadiatorRate
       rw [hclip]
       exact radiatorRate_nonpos_at_max hC hhi
-    have hnonpos : (t - s0) * clippedRadiatorRate C Krad Q Tmin Tmax (T c) ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos (le_of_lt (sub_pos.mpr hs0lt)) hrate
-    rw [hs0eq'] at hcEq
-    linarith [hcEq, htt, hnonpos]
+    exact hpos.not_ge hrate
   have hlower : Tmin ≤ T t := by
     by_contra hcon
     have htt : T t < Tmin := lt_of_not_ge hcon
-    obtain ⟨s0, hs0mem, hs0le, hs0gt, hs0eq⟩ :=
-      exists_last_time_ge ht h0le.1 hcont
-    have hs0lt : s0 < t := by
-      have hne : s0 ≠ t := by
-        intro hcon2
-        rw [hcon2] at hs0le
-        linarith [htt]
-      exact lt_of_le_of_ne hs0mem.2 hne
-    have hs0eq' : T s0 = Tmin := hs0eq hs0lt
-    obtain ⟨c, hcIoo, hc_slope⟩ := exists_hasDerivAt_eq_slope T
-      (fun x => clippedRadiatorRate C Krad Q Tmin Tmax (T x)) hs0lt
-      (hcontOn s0 t hs0mem.1)
-      (fun x hx => hderivAt x (lt_of_le_of_lt hs0mem.1 hx.1))
-    have hc_slope' : clippedRadiatorRate C Krad Q Tmin Tmax (T c) =
-        (T t - T s0) / (t - s0) := hc_slope
-    have hts0 : t - s0 ≠ 0 := sub_ne_zero.mpr (ne_of_gt hs0lt)
-    have hmul : clippedRadiatorRate C Krad Q Tmin Tmax (T c) * (t - s0) =
-        T t - T s0 := (eq_div_iff hts0).mp hc_slope'
-    have hcEq : T t - T s0 =
-        (t - s0) * clippedRadiatorRate C Krad Q Tmin Tmax (T c) := by
-      rw [mul_comm]
-      exact hmul.symm
-    have hcIcc : c ∈ Set.Icc 0 t :=
-      ⟨le_trans hs0mem.1 (le_of_lt hcIoo.1), le_of_lt hcIoo.2⟩
-    have hTc : T c < Tmin := hs0gt c hcIcc hcIoo.1
+    obtain ⟨c, -, hTc, hneg⟩ := exists_neg_rate_below hT ht h0le.1 htt
     have hclip : min (max (T c) Tmin) Tmax = Tmin := by
       rw [max_eq_right (le_of_lt hTc), min_eq_left hmax]
     have hrate : 0 ≤ clippedRadiatorRate C Krad Q Tmin Tmax (T c) := by
       unfold clippedRadiatorRate
       rw [hclip]
       exact radiatorRate_nonneg_at_min hC hlo
-    have hnonneg : 0 ≤ (t - s0) * clippedRadiatorRate C Krad Q Tmin Tmax (T c) :=
-      mul_nonneg (le_of_lt (sub_pos.mpr hs0lt)) hrate
-    rw [hs0eq'] at hcEq
-    linarith [hcEq, htt, hnonneg]
+    exact hneg.not_ge hrate
   exact ⟨hlower, hupper⟩
 
 /-- On the box, a clipped-field solution has the physical rate as
