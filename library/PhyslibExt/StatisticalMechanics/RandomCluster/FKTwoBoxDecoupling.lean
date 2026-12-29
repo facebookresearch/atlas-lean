@@ -15,9 +15,9 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.MonotoneWeakLimit
 /-!
 # Ergodicity of the `q = 2` infinite-volume measures from far-box product domination
 
-If the infinite-volume mass of `O_T ∩ g⁻¹O_{T'}` is eventually bounded by products of box masses of
-`O_T` and `O_{T'}` for suitable far translations `g`, the infinite-volume measure has upper decay of
-multi-open correlations and is ergodic.
+If for every large box the infinite-volume mass of `O_T ∩ g⁻¹O_{T'}` is, up to `δ`, at most the
+product of the box masses of `O_T` and `O_{T'}` for a suitable translation `g`, the infinite-volume
+measure has upper decay of multi-open correlations and is ergodic.
 
 ## i. Overview
 
@@ -25,8 +25,15 @@ Masses and products of masses of multi-open events under the box measures conver
 infinite-volume values, uniformly over a finite family (`ftb_exists_common_box_wired`). The wired
 infinite-volume measure lies below the wired box measures on increasing events. Hence a far-box
 product domination (`ftb_FarBoxProductDom`, or its finite-box form
-`ftb_FiniteBoxDisjointProductDom`) gives `fmu_UpperDecay`, and with FKG ergodicity. The domination
-hypotheses are assumed; the `..._dirac` lemmas show they are satisfiable.
+`ftb_FiniteBoxDisjointProductDom`) gives `fmu_UpperDecay`, and with FKG ergodicity.
+
+The finite-box form compares with the masses in `Λ_N` only for edge sets realized in `Λ_N`, since
+the box measure on `Λ_N` closes every edge outside `Λ_N`. The far-box form asks for its bound in all
+large boxes, not in every box. Both are **hypotheses** here; the `..._dirac` lemmas only show that
+the point mass on the all-open configuration satisfies them. For `d ≥ 1` the wired `q = 2` measures
+satisfy both forms, by `cbk_wiredDisjointBoxFactorise_ge1`, and the free ones satisfy the far-box
+form, by `freeInfiniteVolume_pairMixing_q2`. For `d = 0` the only translation is the identity, and
+all three statements fail.
 
 ## ii. Key results
 
@@ -159,26 +166,22 @@ lemma ftb_iv_le_box_multiOpen_wired_eventually (s : Finset (Sym2 (Site d)))
 
 /-- Let `O_T = fmu_multiOpen T`, and use real-valued masses (`Measure.real`). If the box products
 `(μbox m).real O_T * (μbox m).real O_{T'}` converge to `μ.real O_T * μ.real O_{T'}` as `m → ∞`
-for all finite edge sets `T, T'`, then for every finite family `P` and every `δ > 0` a single box
-index `m` makes these products `δ`-close for all `T, T' ∈ P`. -/
-private lemma ftb_exists_common_box_of_tendsto
+for all finite edge sets `T, T'`, then for every finite family `P` and every `δ > 0` these products
+are `δ`-close for all `T, T' ∈ P` at once, for all large `m`. -/
+private lemma ftb_eventually_common_box_of_tendsto
     {μbox : ℕ → Measure (ConfigSpace (Sym2 (Site d)))} {μ : Measure (ConfigSpace (Sym2 (Site d)))}
     (htend : ∀ T T' : Finset (Sym2 (Site d)),
       Tendsto (fun m => (μbox m).real (fmu_multiOpen T) * (μbox m).real (fmu_multiOpen T')) atTop
         (𝓝 (μ.real (fmu_multiOpen T) * μ.real (fmu_multiOpen T'))))
     (P : Finset (Finset (Sym2 (Site d)))) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ m : ℕ, ∀ T ∈ P, ∀ T' ∈ P,
+    ∀ᶠ m in atTop, ∀ T ∈ P, ∀ T' ∈ P,
       |(μbox m).real (fmu_multiOpen T) * (μbox m).real (fmu_multiOpen T')
         - μ.real (fmu_multiOpen T) * μ.real (fmu_multiOpen T')| < δ := by
-  have hbig : ∀ᶠ m in atTop, ∀ T ∈ P, ∀ T' ∈ P,
-      |(μbox m).real (fmu_multiOpen T) * (μbox m).real (fmu_multiOpen T')
-        - μ.real (fmu_multiOpen T) * μ.real (fmu_multiOpen T')| < δ := by
-    rw [Filter.eventually_all_finset P]
-    intro T _
-    rw [Filter.eventually_all_finset P]
-    intro T' _
-    simpa only [Real.dist_eq] using Metric.tendsto_nhds.mp (htend T T') δ hδ
-  exact hbig.exists
+  rw [Filter.eventually_all_finset P]
+  intro T _
+  rw [Filter.eventually_all_finset P]
+  intro T' _
+  simpa only [Real.dist_eq] using Metric.tendsto_nhds.mp (htend T T') δ hδ
 
 lemma ftb_exists_common_box_wired (P : Finset (Finset (Sym2 (Site d))))
     {p : ℝ} (hp : 0 < p) (hp1 : p < 1) {δ : ℝ} (hδ : 0 < δ) :
@@ -191,8 +194,8 @@ lemma ftb_exists_common_box_wired (P : Finset (Finset (Sym2 (Site d))))
               : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
           * (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
               : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')| < δ := by
-  exact ftb_exists_common_box_of_tendsto
-    (fun T T' => ftb_boxProd_multiOpen_tendsto_wired T T' hp hp1) P hδ
+  exact (ftb_eventually_common_box_of_tendsto
+    (fun T T' => ftb_boxProd_multiOpen_tendsto_wired T T' hp hp1) P hδ).exists
 
 lemma ftb_exists_common_box_free (P : Finset (Finset (Sym2 (Site d))))
     {p : ℝ} (hp : 0 < p) (hp1 : p < 1) {δ : ℝ} (hδ : 0 < δ) :
@@ -205,31 +208,30 @@ lemma ftb_exists_common_box_free (P : Finset (Finset (Sym2 (Site d))))
               : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
           * (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
               : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')| < δ := by
-  exact ftb_exists_common_box_of_tendsto
-    (fun T T' => ftb_boxProd_multiOpen_tendsto_free T T' hp hp1) P hδ
+  exact (ftb_eventually_common_box_of_tendsto
+    (fun T T' => ftb_boxProd_multiOpen_tendsto_free T T' hp hp1) P hδ).exists
 
 /-! ## C. Far-box product domination -/
 
-/-- For every finite family of finite edge sets, box index `m`, and `δ > 0`, some translation `g`
-satisfies `μ(O_T ∩ g⁻¹O_{T'}) ≤ μ_m(O_T) μ_m(O_{T'}) + δ` for all `T, T'` in the family.
--/
+/-- For every finite family of finite edge sets and every `δ > 0`, for all large `m`, some
+translation `g`, which may depend on `m`, satisfies
+`μ(O_T ∩ g⁻¹O_{T'}) ≤ μ_m(O_T) μ_m(O_{T'}) + δ` for all `T, T'` in the family. -/
 def ftb_FarBoxProductDom {p : ℝ} (_hp : 0 < p) (_hp1 : p < 1)
     (μbox : ℕ → Measure (ConfigSpace (Sym2 (Site d))))
     (μ : Measure (ConfigSpace (Sym2 (Site d)))) : Prop :=
-  ∀ (P : Finset (Finset (Sym2 (Site d)))) (m : ℕ) (δ : ℝ), 0 < δ →
-    ∃ g : Multiplicative (Site d), ∀ T ∈ P, ∀ T' ∈ P,
+  ∀ (P : Finset (Finset (Sym2 (Site d)))) (δ : ℝ), 0 < δ →
+    ∀ᶠ m in atTop, ∃ g : Multiplicative (Site d), ∀ T ∈ P, ∀ T' ∈ P,
       μ.real (fmu_multiOpen T ∩
           (shift g : ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d)))
             ⁻¹' fmu_multiOpen T')
         ≤ (μbox m).real (fmu_multiOpen T) * (μbox m).real (fmu_multiOpen T') + δ
 
-/-- For every finite family of finite edge sets and box index `N`, some translation `g` satisfies,
-for
-all large `m`, `μ_m(O_T ∩ g⁻¹O_{T'}) ≤ μ_N(O_T) μ_N(O_{T'})` for all `T, T'` in the family.
--/
+/-- For every finite family of finite edge sets realized in `Λ_N`, some translation `g` satisfies,
+for all large `m`, `μ_m(O_T ∩ g⁻¹O_{T'}) ≤ μ_N(O_T) μ_N(O_{T'})` for all `T, T'` in the family. -/
 def ftb_FiniteBoxDisjointProductDom {p : ℝ} (_hp : 0 < p) (_hp1 : p < 1)
     (μbox : ℕ → Measure (ConfigSpace (Sym2 (Site d)))) : Prop :=
   ∀ (P : Finset (Finset (Sym2 (Site d)))) (N : ℕ),
+    (∀ T ∈ P, ∃ t : Finset (Sym2 (boxVerts d N)), T = t.image (edgeIncl d N)) →
     ∃ g : Multiplicative (Site d), ∀ᶠ m in atTop, ∀ T ∈ P, ∀ T' ∈ P,
       (μbox m).real (fmu_multiOpen T ∩
           (shift g : ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d)))
@@ -246,8 +248,18 @@ lemma ftb_farBoxProductDom_of_finiteBox_wired {p : ℝ} (hp : 0 < p) (hp1 : p < 
       (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
         : Measure (ConfigSpace (Sym2 (Site d)))) := by
   classical
-  intro P N δ hδ
-  obtain ⟨g, hg⟩ := hfin P N
+  intro P δ hδ
+  have hreal : ∀ᶠ N in atTop, ∀ T ∈ P,
+      ∃ t : Finset (Sym2 (boxVerts d N)), T = t.image (edgeIncl d N) := by
+    rw [Filter.eventually_all_finset P]
+    intro T _
+    obtain ⟨N₀, t, ht⟩ := cdc_finset_in_box T
+    filter_upwards [Filter.eventually_ge_atTop N₀] with N hN
+    refine ⟨t.image (innerEdgeLE d hN), ?_⟩
+    rw [ht, Finset.image_image]
+    exact Finset.image_congr fun e _ => (edgeIncl_innerEdgeLE d hN e).symm
+  filter_upwards [hreal] with N hN
+  obtain ⟨g, hg⟩ := hfin P N hN
   refine ⟨g, ?_⟩
   intro T hT T' hT'
   have hivle : ∀ᶠ m in atTop,
@@ -297,8 +309,8 @@ private lemma ftb_upperDecay_of_tendsto_of_farBoxProductDom {p : ℝ} (hp : 0 < 
         (𝓝 (μ.real (fmu_multiOpen T) * μ.real (fmu_multiOpen T')))) :
     fmu_UpperDecay (G := Multiplicative (Site d)) μ := by
   intro P δ hδ
-  obtain ⟨m, hm⟩ := ftb_exists_common_box_of_tendsto htend P (half_pos hδ)
-  obtain ⟨g, hg⟩ := hdom P m (δ / 2) (half_pos hδ)
+  obtain ⟨m, hm, g, hg⟩ := ((ftb_eventually_common_box_of_tendsto htend P (half_pos hδ)).and
+    (hdom P (δ / 2) (half_pos hδ))).exists
   refine ⟨g, ?_⟩
   intro T hT T' hT'
   have hgTT' := hg T hT T' hT'
@@ -428,15 +440,15 @@ lemma ftb_farBoxProductDom_dirac {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     ftb_FarBoxProductDom hp hp1
       (fun _ => (Measure.dirac (fun _ : Sym2 (Site d) => true)))
       (Measure.dirac (fun _ : Sym2 (Site d) => true)) := by
-  intro P m δ hδ
-  refine ⟨1, ?_⟩
+  intro P δ hδ
+  refine Filter.Eventually.of_forall fun m => ⟨1, ?_⟩
   intro T hT T' hT'
   simp [Measure.real, fmu_multiOpen, hδ.le]
 
 lemma ftb_finiteBoxDisjointProductDom_dirac {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     ftb_FiniteBoxDisjointProductDom hp hp1
       (fun _ => (Measure.dirac (fun _ : Sym2 (Site d) => true))) := by
-  intro P N
+  intro P N _
   refine ⟨1, Filter.Eventually.of_forall (fun m => ?_)⟩
   intro T hT T' hT'
   simp [Measure.real, fmu_multiOpen]
