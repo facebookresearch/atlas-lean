@@ -75,6 +75,7 @@ The folder has pages for:
 - [Harder–Narasimhan filtration of a φ-module over K_0](harder-narasimhan-filtration-of-a-phi-module.md)
 - [Exactness of the slope filtration](exactness-of-the-slope-filtration.md)
 - [Dieudonné–Manin classification of φ-modules over K_0](dieudonne-manin-classification.md)
+- [Weakly admissible modules with trivial filtration](weakly-admissible-modules-with-trivial-filtration.md)
 - [Fontaine–Ouyang's proof that weakly admissible implies admissible](proofs-of-fontaine-and-colmez-fontaine-theorems.md)
 
 ## Sources
