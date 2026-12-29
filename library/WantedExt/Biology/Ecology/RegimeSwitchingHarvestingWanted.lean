@@ -323,13 +323,18 @@ public theorem_wanted transProb_locallyConsistent (b σ : ℝ → Fin m₀ → �
 (Theorem 2.4). Let $Q$ be an irreducible generator (`IsIrreducibleGenerator`), $\mathcal U$ a
 compact set of control values containing $0$, and $\delta > 0$. Assume that for every regime $k$
 the drift $b(\cdot, k)$ and the volatility $\sigma(\cdot, k)$ are locally Lipschitz on
-$[0, \infty)$ with $b(0, k) = \sigma(0, k) = 0$; that from every $(x, k)$ with $x \ge 0$ the
-uncontrolled system ($m_t = \delta_0$) has a relaxed solution (`IsRelaxedSolution`) with
-$X(t) \ge 0$ for all $t$ almost surely, defined for all times; and that the price-cost function
-$p(\cdot, k, \cdot)$ is continuous and bounded on $[0, \infty) \times \mathcal U$. Then for every
-$x \ge 0$ and regime $k$, the value $V^h(x, k)$ of the approximating chain (`chainValue` at the
-grid index $\lfloor x / h \rfloor$) tends to the value $V(x, k)$ (`valueFunction`) as $h \to 0$
-through the mesh sizes $h > 0$ whose grid $h\mathbb{Z}_{\ge 0}$ contains $x$.
+$[0, \infty)$ with $b(0, k) = \sigma(0, k) = 0$; that from every $(x, k)$ with $x \ge 0$, and
+for every $u \in \mathcal U$ with $u \le 0$, the system under the constant control $u$
+($m_t = \delta_u$) has a relaxed solution (`IsRelaxedSolution`) with $X(t) \ge 0$ for all $t$
+almost surely, defined for all times; and that the price-cost function $p(\cdot, k, \cdot)$ is
+continuous and bounded on $[0, \infty) \times \mathcal U$. Then for every $x \ge 0$ and regime
+$k$, the value $V^h(x, k)$ of the approximating chain (`chainValue` at the grid index
+$\lfloor x / h \rfloor$) tends to the value $V(x, k)$ (`valueFunction`) as $h \to 0$ through the
+mesh sizes $h > 0$ whose grid $h\mathbb{Z}_{\ge 0}$ contains $x$.
+
+Assumption 2.1(a) of the source asks for global solutions of the uncontrolled system $u = 0$ only;
+here they are asked for under every constant control $u \le 0$ in $\mathcal U$, that is, also
+under stocking.
 
 Source: A. Hening, K. Q. Tran and S. C. Ungureanu, "The effects of random and seasonal
 environmental fluctuations on optimal harvesting and stocking", *Journal of Mathematical Biology*
@@ -341,9 +346,8 @@ public theorem_wanted chainValue_tendsto_valueFunction (b σ : ℝ → Fin m₀ 
     (hb : ∀ k, LocallyLipschitzOn (Ici 0) fun x => b x k)
     (hσ : ∀ k, LocallyLipschitzOn (Ici 0) fun x => σ x k)
     (hb₀ : ∀ k, b 0 k = 0) (hσ₀ : ∀ k, σ 0 k = 0)
-    (hglobal : ∀ x : ℝ, 0 ≤ x → ∀ k : Fin m₀, ∃ S : ControlSetup m₀,
-      IsRelaxedSolution b σ Q {0} x k S ∧ (∀ t ω, S.m t ω = Measure.dirac 0) ∧
-        ∀ᵐ ω ∂S.P, ∀ t, 0 ≤ S.X t ω)
+    (hglobal : ∀ x : ℝ, 0 ≤ x → ∀ k : Fin m₀, ∀ u ∈ U, u ≤ 0 → ∃ S : ControlSetup m₀,
+      IsRelaxedSolution b σ Q {u} x k S ∧ ∀ᵐ ω ∂S.P, ∀ t, 0 ≤ S.X t ω)
     (hpcont : ∀ k, ContinuousOn (fun q : ℝ × ℝ => p q.1 k q.2) (Ici 0 ×ˢ U))
     (hpbdd : ∀ k, ∃ C, ∀ x, 0 ≤ x → ∀ u ∈ U, |p x k u| ≤ C)
     (x : ℝ) (hx : 0 ≤ x) (k : Fin m₀) :
