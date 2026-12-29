@@ -10,7 +10,7 @@ Then $f_n$ is nonnegative on $\mathbb R^n$ for every $n\ge1$ if and only if $\Ph
 
 ## Expansion
 
-A good expansion links pages for Timofte's half degree principle, which Acevedo, Blekherman, Debus and Riener state as their Theorem 6.8, and for the passage from a fixed number of variables to all numbers of variables in Blekherman and Riener's Theorem 3.4.
+Acevedo, Blekherman, Debus and Riener cite this lemma from Theorem 3.4 of Blekherman and Riener without proof; its proof is in that paper, listed under Sources (not read; unverified).
 
 ## Depends on
 
@@ -18,7 +18,7 @@ None.
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
 
 ## Sources
 
