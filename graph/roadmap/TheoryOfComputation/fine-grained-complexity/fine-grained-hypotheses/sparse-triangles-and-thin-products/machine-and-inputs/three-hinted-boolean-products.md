@@ -13,10 +13,14 @@ The source is an unrefereed preprint; a Lean formalization states these definiti
 ## Depends on
 
 - [Restricted integer word RAM](restricted-integer-word-ram.md)
+- [Phase access and timing on the restricted word RAM](phased-word-ram.md)
+- [Vector-hinted Boolean product specification](vector-hint-correctness.md)
+- [Matrix-vector-hinted Boolean product specification](matrix-vector-hint-correctness.md)
+- [Vector-matrix-vector-hinted Boolean product specification](vector-matrix-vector-hint-correctness.md)
 
 ## Expansion
 
-Implement fixed programs for each phase with the promise that later inputs are inaccessible until supplied. Isolate phase-wise time and prove output correctness for all valid hints, including repetitions.
+Fixed programs for each specification, with proofs of the phase bounds and output correctness for all valid hints.
 
 ## Sources
 

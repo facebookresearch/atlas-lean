@@ -19,4 +19,8 @@
 
 - [Thin products, lopsided triangles, and persistent queries](thin-matrix-query-model.md)
 - [Decay and entropy parameters for thin products](thin-product-decay-parameters.md)
+- [Phase access and timing on the restricted word RAM](phased-word-ram.md)
+- [Vector-hinted Boolean product specification](vector-hint-correctness.md)
+- [Matrix-vector-hinted Boolean product specification](matrix-vector-hint-correctness.md)
+- [Vector-matrix-vector-hinted Boolean product specification](vector-matrix-vector-hint-correctness.md)
 - [Phased hinted Boolean matrix products](three-hinted-boolean-products.md)
