@@ -21,13 +21,15 @@ public import Mathlib.AlgebraicGeometry.PullbackCarrier
   flat, quasi-compact morphisms;
 * `AlgebraicGeometry.isSeparated_descendsAlong`: so does being separated, through the diagonal;
 * `AlgebraicGeometry.isProper_descendsAlong`: so does being proper;
-* `AlgebraicGeometry.isProper_of_isProper_pullback_snd_spec_map`: for a field extension `K/k` and a
-  `k`-scheme `X`, if the base change `X_K` is proper over `K`, then `X` is proper over `k`.
+* `AlgebraicGeometry.isProper_of_isProper_pullback_snd_spec_map`: for a field `k`, a nonzero
+  `k`-algebra `K` and a `k`-scheme `X`, if the base change `X_K` is proper over `K`, then `X` is
+  proper over `k`; a field extension `K/k` is the special case.
 
 Descent is along a single surjective, flat, quasi-compact morphism, not along covering families.
 This is the Stacks project, Descent, Lemma 35.23.6 for separatedness and Lemma 35.23.16
-(Tag 02L1) for properness, and the use of the latter for a ground field extension; closed range is
-the auxiliary property proved here. Mathlib provides the descent of universal closedness and of
+(Tag 02L1) for properness, and the use of the latter for a ground field extension, which is the
+special case of the base change to a nonzero `k`-algebra stated here; closed range is the auxiliary
+property proved here. Mathlib provides the descent of universal closedness and of
 being locally of finite type, and the descent of a property to the diagonal.
 -/
 
@@ -93,11 +95,11 @@ instance isProper_descendsAlong :
     DescendsAlong.inf
   exact DescendsAlong.inf
 
-/-- Let `K/k` be a field extension and `X` a `k`-scheme, with structure morphism
+/-- Let `k` be a field, `K` a nonzero `k`-algebra and `X` a `k`-scheme, with structure morphism
 `f : X ⟶ Spec k`. If the base change `X_K ⟶ Spec K` of `f` along `Spec K ⟶ Spec k` is proper,
-then `f` is proper. -/
-theorem isProper_of_isProper_pullback_snd_spec_map {k K : Type u} [Field k] [Field K]
-    [Algebra k K] {X : Scheme} (f : X ⟶ Spec (CommRingCat.of k))
+then `f` is proper. A field extension `K/k` is the special case. -/
+theorem isProper_of_isProper_pullback_snd_spec_map {k K : Type u} [Field k] [CommRing K]
+    [Nontrivial K] [Algebra k K] {X : Scheme} (f : X ⟶ Spec (CommRingCat.of k))
     (h : IsProper (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k K))))) :
     IsProper f := by
   have hs : Surjective (Spec.map (CommRingCat.ofHom (algebraMap k K))) := inferInstance
