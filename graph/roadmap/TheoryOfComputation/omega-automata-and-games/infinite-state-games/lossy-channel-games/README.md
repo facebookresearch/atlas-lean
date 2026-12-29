@@ -4,4 +4,5 @@ Games on lossy channel systems, unbounded FIFO channels that may lose messages, 
 
 - [Almost-sure recurrence with persistence on one lossy channel is undecidable](almost-sure-recurrence-and-persistence.md)
 - [Core verification in stochastic lossy channel games is undecidable](core-verification-in-lossy-channel-games-is-und.md)
-- [Weak parity games on lossy channel systems are undecidable](weak-parity-lossy-channel-games-are-undecidable.md)
+- [Lossy channel games under incomplete information](lossy-channel-games-under-incomplete-information.md)
+- [Weak parity games on lossy channel systems are undecidable](weak-parity-games-on-lossy-channel-systems-are-undecidable.md)
