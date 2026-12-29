@@ -60,13 +60,6 @@ def_wanted dg_algebra_cosimplicial_resolution (k : Type u) [CommRing k]
 def_wanted strict_perfect_scalar_system (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N) : StrictPerfectSystem N S
 
-/-- The actual perfect realization induces the native derived DG mapping-space comparison. -/
-theorem_wanted dg_moduli_native_perfect_comparison (k : Type u) [CommRing k]
-    (T : DGCat k) (R : DGFrame k (oppositeCategory T))
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
-    (P : StrictPerfectSystem N S) (A : SAlg k) :
-  WeakEquivalence (nativePerfComparison R P A)
-
 /-- Assemble the exact computed M_T as a derived étale stack with its actual augmentation. -/
 def_wanted dg_moduli_etale_stack_model (k : Type u) [CommRing k]
     (T : DGCat k) (R : DGFrame k (oppositeCategory T))
