@@ -53,16 +53,6 @@ public def_wanted native_pullback_complement (k : Type) [Field k]
     (H : BundleGeometry X ((Scheme.Modules.pullback f.left).obj M) d) :
     ComplementMap H G f (𝟙 _)
 
-/-- Construct the actual finite generic-image cycle of the original support and whole frame. -/
-public def_wanted native_finite_bundle_cycle_geometry (k : Type) [Field k]
-    [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
-    (P : SmoothProductSystem k) (A : StandardSchemes P)
-    (X : SmoothScheme k) (M L : X.scheme.left.Modules) (d e n : ℕ)
-    (G : BundleGeometry X M d) (G_L : BundleGeometry X L e)
-    (G_S : BundleGeometry X (M ⊞ L) n)
-    (φ : (M ⊞ L) ≅ SheafOfModules.free (R := X.scheme.left.ringCatSheaf) (Fin n))
-    (z : G.RelativeGenerator) : CycleGeometry A G G_L G_S φ z
-
 variable {k : Type} [Field k]
   [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
   {D₀ : CompositionSystem k} {G₀ : GraphSystem k}
