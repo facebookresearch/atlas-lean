@@ -47,8 +47,8 @@ other bidders.
 * `discriminatory_not_truthful`: charging each winner the next-lower bid is not DSIC.
 
 That the winners maximize reported welfare and that the critical bids coincide with the VCG
-payments `vcgPayment` are stated as wanted theorems in
-`WantedExt.GameTheory.UniformKPlusOnePriceWanted`.
+payments `vcgPayment` are proved in
+`MathlibExt.GameTheory.MechanismDesign.UniformKPlusOnePriceVCG`.
 
 ## References
 
