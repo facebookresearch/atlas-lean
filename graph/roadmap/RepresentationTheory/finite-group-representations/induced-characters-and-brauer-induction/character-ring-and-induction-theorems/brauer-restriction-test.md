@@ -6,11 +6,12 @@ Let $G$ be a finite group and $f:G\to\mathbb C$ a class function. Then $f\in R(G
 
 - [Class function](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/is-class-fun.md)
 - [The character ring of a finite group](character-ring.md)
-- [Brauer's induction theorem](../../brauer-induction-theorem.md)
+- [Elementary groups in Brauer induction](../../elementary-groups.md)
 - [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
 
 ## Proof depends on
 
+- [Brauer induction from elementary subgroups](../../brauer-induction-from-elementary-subgroups.md), for an integral expansion of the trivial character
 - [Projection formula for induction](../induced-mul-of-conj-invariant.md)
 - [Frobenius reciprocity for characters](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/frobenius-reciprocity-for-characters.md)
 - [Expansion of class functions in irreducible characters](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/classfun-expand.md)

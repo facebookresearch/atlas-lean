@@ -15,7 +15,7 @@
 
 Artin’s theorem allows rational coefficients and induction from cyclic subgroups. The subgroup covering criterion describes exactly when a family of subgroups suffices.
 
-For the integral induction theorem and the definition of an elementary subgroup, see [Brauer's induction theorem](../../brauer-induction-theorem.md). The separate [Brauer's induction theorem for arbitrary subgroups](../exists-trace-eq-sum-zsmul-induced.md) page does not require its inducing subgroups to be elementary.
+For the integral induction theorem see [Brauer induction from elementary subgroups](../../brauer-induction-from-elementary-subgroups.md). The [elementary group](../../elementary-groups.md) condition distinguishes it from [Brauer's induction theorem for arbitrary subgroups](../exists-trace-eq-sum-zsmul-induced.md).
 
 ## Sources
 
