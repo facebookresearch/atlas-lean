@@ -25,6 +25,7 @@
 - [Asynchronous model checking of HyperMTL with a quantifier alternation is undecidable](model-checking-hypermtl-with-a-quantifier.md)
 - [Synchronous one-clock model checking with an existential trace followed by two universal traces](synchronous-model-checking-hypermtl-with-a-one-clock-model.md)
 - [Synchronous model checking of HyperMTL with an untimed model and a metric-interval-automaton specification](synchronous-model-checking-hypermtl-with-an-untimed-model.md)
+- [Two trace quantifiers make synchronous model checking against untimed models undecidable](two-quantifier-synchronous-model-checking-with-an-untimed-model.md)
 - [Temporal team logics](temporal-team-logics/README.md)
 - [Totality](serial-iff.md)
 - [Infinite paths](omega-run-iff.md)
