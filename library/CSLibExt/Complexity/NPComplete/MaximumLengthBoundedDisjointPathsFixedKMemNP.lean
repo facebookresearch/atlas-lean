@@ -10,17 +10,15 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MaximumLengthBoundedDisjointPathsFixedKDefs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.MaximumFixedLengthDisjointPathsFixedKMemNP
-import CSLibExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKMemNP
 import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # MAXIMUM LENGTH-BOUNDED DISJOINT PATHS with fixed `K ≥ 5` belongs to NP
@@ -34,11 +32,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.MaximumLengthBoundedDisjointPaths
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open MaximumLengthBoundedDisjointPaths
-open MaximumFixedLengthDisjointPathsFixedK (flatten_decode join_codes)
-open MaximumLengthBoundedEdgeDisjointPathsFixedK (containsArc containsArc_iff polyContainsArc)
+open MaximumFixedLengthDisjointPathsFixedK (flatten_decode)
 open Cslib.Complexity.PolynomialEncoding FrameLoop FrameCount StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
+open DecodedInputTests
 open MathlibExt.Combinatorics.SimpleGraph.MengerVertexWanted
 
 private abbrev Bits := List Bool
@@ -53,73 +51,70 @@ private def rowOk (K : ℕ) (E : Edges) (s t : ℕ) (r : List ℕ) : Prop :=
 private def rowsOk (K : ℕ) (E : Edges) (s t : ℕ) (C : Rows) : Prop :=
   C.Nodup ∧ C.flatten.Nodup ∧ s ∉ C.flatten ∧ t ∉ C.flatten ∧ ∀ r ∈ C, rowOk K E s t r
 
-/-! ### Verification on framed lists -/
+/-! ### Verification on decoded lists -/
 
-private def src (x : Bits) := firstFrame (afterFrame (afterFrame x))
-private def dst (x : Bits) := firstFrame (afterFrame (afterFrame (afterFrame x)))
-private def edgeBits (x : Bits) := firstFrame (afterFrame x)
-private def demand (x : Bits) := afterFrame (afterFrame (afterFrame (afterFrame x)))
+private def check (K : ℕ) (i : FixedBoundInstance) (C : Rows) : Prop :=
+  WellFormed (withBound i K) ∧ C.length = i.2.2.2.2 ∧ rowsOk K i.2.1 i.2.2.1 i.2.2.2.1 C
 
-private def next (D a b : Bits) : Bool := containsArc D a b || containsArc D b a
+-- Executable form of the same predicate for the verifier tests.
+private def verify (K : ℕ) (q : Bits × Bits) : Bool :=
+  (bitDecode (α := FixedBoundInstance) q.1).any fun i =>
+    (bitDecode (α := Rows) q.2).any fun C =>
+      @decide (check K i C) (by
+        letI decAdj : DecidableRel (adjacent i.2.1) := fun _ _ => by
+          unfold adjacent
+          infer_instance
+        unfold check WellFormed rowsOk rowOk
+        infer_instance)
 
-private def checkRow (K : ℕ) (x r : Bits) : Bool :=
-  !frameLt (encodeNat (K - 1)) r &&
-    all2 next (edgeBits x) (delimit (src x) ++ r) (r ++ delimit (dst x))
-
-private theorem checkRow_iff {x w : Bits} {K : ℕ} {E : Edges} {r : List ℕ}
-    (hK : 0 < K) (he : bitDecode (edgeBits x) = some E) (hr : bitDecode w = some r) :
-    checkRow K x w = true ↔ rowOk K E (decodeNat (src x)) (decodeNat (dst x)) r := by
+-- Count canonical frames, so different encodings of the same entry are counted together.
+private theorem checksNodup {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+    {l : α → List β} (hb : PolyCanonical β) (hl : Reads l) :
+    Checks (fun x => (l x).Nodup) := by
   classical
-  have hs : bitDecode (delimit (src x) ++ w) = some (decodeNat (src x) :: r) := by
-    rw [decode_list_delimit, hr]
-    rfl
-  have ht : bitDecode (α := List ℕ) (delimit (dst x)) = some [decodeNat (dst x)] := by
-    rw [← List.append_nil (delimit (dst x)), decode_list_delimit]
-    rfl
-  rw [checkRow, Bool.and_eq_true, frameLt_decode hr, decode_encodeNat,
-    all2_decode (Q := fun a b => decide (adjacent E a b)) hs (join_codes hr ht)]
-  · rw [rowOk, ← List.cons_append, List.isChain_cons_append_singleton_iff_forall₂,
-      List.forall₂_iff_zip]
-    simp only [Bool.not_eq_true', decide_eq_false_iff_not, not_lt, List.all_eq_true,
-      decide_eq_true_eq, Bool.and_eq_true, Prod.forall]
-    exact and_congr_left' (by omega)
-  · intro a b u v hu hv
-    rw [Bool.eq_iff_iff]
-    simp only [next, Bool.or_eq_true, containsArc_iff he, Option.some.inj hu,
-      Option.some.inj hv]
-    exact (@decide_eq_true_iff (adjacent E u v) (Classical.propDecidable _)).symm
+  obtain ⟨C, hc, ec⟩ := polyCanonical_list hb
+  obtain ⟨L, hL, eL⟩ := hl
+  refine ⟨_, (polyPair (hL.comp hc) (polyConst [true, true])).comp
+    (isPolyTime_countCheck false), fun h => ?_⟩
+  simp only [Function.comp_apply, ec _ _ (eL h), FrameRows.countCheck_bitEncode,
+    decide_eq_true_eq]
 
-private def avoids (p a : Bits) : Bool :=
-  !decide (decodeNat (firstFrame p) = decodeNat a) &&
-    !decide (decodeNat (afterFrame p) = decodeNat a)
-
-private theorem avoids_iff {w : Bits} {l : List ℕ} (h : bitDecode w = some l) (S T : Bits) :
-    allF avoids (delimit S ++ T) w = true ↔ decodeNat S ∉ l ∧ decodeNat T ∉ l := by
-  rw [allF_decode (Q := fun a => !decide (decodeNat S = a) && !decide (decodeNat T = a)) h]
-  · simp only [List.all_eq_true, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not]
-    constructor
-    · intro h
-      exact ⟨fun hs => (h _ hs).1 rfl, fun ht => (h _ ht).2 rfl⟩
-    · exact fun ⟨hs, ht⟩ a ha => ⟨fun e => hs (e ▸ ha), fun e => ht (e ▸ ha)⟩
-  · intro p a hp
-    simp [avoids, Option.some.inj hp]
-
--- Flattening loses empty rows; reject repeated raw rows so the direct path is counted once.
-private def rawDistinct (w : Bits) : Bool := countCheck false w [true, true]
-
-private theorem rawDistinct_iff {w : Bits} {ps : List Bits} (h : undelimitBlocks w = some ps) :
-    rawDistinct w = true ↔ ps.Nodup := by
-  rw [rawDistinct, countCheck, h, List.all_eq_true, List.nodup_iff_count_eq_one]
-  simp only [beq_iff_eq, decide_eq_false_iff_not, List.length_cons, List.length_nil]
-  exact forall_congr' fun p => forall_congr' fun hp => by
-    have := List.count_pos_iff.mpr hp
-    omega
-
-private theorem empty_row_code {p : Bits} (h : bitDecode p = some ([] : List ℕ)) : p = [] := by
-  rw [decode_list_nat] at h
-  obtain ⟨ps, hp, hm⟩ := Option.map_eq_some_iff.mp h
-  have : ps = [] := List.map_eq_nil_iff.mp hm
-  simp [blocks_decode_sound hp, this]
+private theorem checkPoly {K : ℕ} (hK : 0 < K) :
+    Checks (fun z : FixedBoundInstance × Rows => check K z.1 z.2) := by
+  have z := Reads.self (α := FixedBoundInstance × Rows)
+  have n := z.fst.fst
+  have E := z.fst.snd.fst
+  have s := z.fst.snd.snd.fst
+  have t := z.fst.snd.snd.snd.fst
+  have J := z.fst.snd.snd.snd.snd
+  have C := z.snd
+  have flat : Reads (fun z : FixedBoundInstance × Rows => z.2.flatten) :=
+    ⟨_, polyAfterFrame.comp (show IsPolyTime unframeBits from polyBlocks _ _ _),
+      fun h => flatten_decode (decode_pair_fields h).2⟩
+  simp only [check, WellFormed, hK, true_and, rowsOk]
+  apply Checks.and
+  · refine Checks.and (Checks.and (checksNodup (polyCanonical_prod polyCanonical_nat
+      polyCanonical_nat) E) (Checks.all E ?_)) ?_
+    · have e := (Reads.self (α := (FixedBoundInstance × Rows) × ℕ × ℕ)).snd
+      exact (Checks.lt e.fst n.lift).and ((Checks.lt e.snd n.lift).and
+        ((Checks.eq e.fst e.snd).not.and (Checks.edge E.lift e.snd e.fst).not))
+    · exact (Checks.lt s n).and ((Checks.lt t n).and ((Checks.eq s t).not.and
+        ((Checks.lt (Reads.const 0) J).and ((Decoded.Test.le J n).and
+          (Decoded.Test.le (Reads.const K) n)))))
+  apply Checks.and (Checks.lengthEq C J)
+  -- The row test also excludes repeated empty rows, which flattening alone cannot see.
+  apply Checks.and (checksNodup (polyCanonical_list polyCanonical_nat) C)
+  apply Checks.and (checksNodup polyCanonical_nat flat)
+  apply Checks.and (Checks.mem s flat).not
+  apply Checks.and (Checks.mem t flat).not
+  apply Checks.all C
+  have r := (Reads.self (α := (FixedBoundInstance × Rows) × List ℕ)).snd
+  simp only [rowOk, ← List.cons_append, List.isChain_cons_append_singleton_iff_forall₂]
+  apply Checks.and (Checks.lt (Decoded.Readable.len r) (Reads.const K))
+  exact BusRouting.Reads.zip (BusRouting.Reads.cons s.lift r) (BusRouting.Reads.snoc r t.lift)
+    (p := fun x => adjacent x.1.1.2.1)
+    ((Checks.edge E.lift.lift Reads.self.snd.fst Reads.self.snd.snd).or
+      (Checks.edge E.lift.lift Reads.self.snd.snd Reads.self.snd.fst))
 
 private theorem rows_pairwise {C : Rows} (hC : C.flatten.Nodup) {i j : Fin C.length}
     (hij : i ≠ j) : (C.get i).Disjoint (C.get j) := by
@@ -127,128 +122,6 @@ private theorem rows_pairwise {C : Rows} (hC : C.flatten.Nodup) {i j : Fin C.len
   rcases lt_or_gt_of_ne hij with hlt | hlt
   · exact h.rel_get_of_lt hlt
   · exact (h.rel_get_of_lt hlt).symm
-
-private theorem rawDistinct_decode {w : Bits} {C : Rows} (hC : bitDecode w = some C)
-    (hf : C.flatten.Nodup) : rawDistinct w = true ↔ C.Nodup := by
-  change (undelimitBlocks w).bind (List.mapM bitDecode) = some C at hC
-  obtain ⟨ps, hp, hm⟩ := Option.bind_eq_some_iff.mp hC
-  have hdec := List.mapM_eq_some_iff_forall₂.mp hm
-  rw [rawDistinct_iff hp, List.nodup_iff_injective_get, List.nodup_iff_injective_get]
-  constructor
-  · intro hraw i j he
-    by_contra hn
-    have hi : C.get i = [] := by
-      by_contra h
-      have hm' := List.head_mem h
-      exact List.disjoint_left.mp (rows_pairwise hf hn) hm' (he ▸ hm')
-    let a := i.cast hdec.length_eq.symm
-    let b := j.cast hdec.length_eq.symm
-    have ha := empty_row_code (hi ▸ hdec.get a.isLt i.isLt)
-    have hb := empty_row_code ((he.symm.trans hi) ▸ hdec.get b.isLt j.isLt)
-    exact hn (Fin.ext (congrArg (Fin.val : Fin ps.length → ℕ) (hraw (ha.trans hb.symm))))
-  · intro hrows i j hij
-    let a := i.cast hdec.length_eq
-    let b := j.cast hdec.length_eq
-    have ha := hdec.get i.isLt a.isLt
-    have hb := hdec.get j.isLt b.isLt
-    have heq : C.get a = C.get b := Option.some.inj (ha.symm.trans (hij ▸ hb))
-    exact Fin.ext (congrArg (Fin.val : Fin C.length → ℕ) (hrows heq))
-
-private def verify (K : ℕ) (q : Bits × Bits) : Bool :=
-  let (x, w) := q
-  let N := firstFrame x
-  let S := src x
-  let T := dst x
-  let J := demand x
-  let flat := unframeBits w
-  (bitDecode (α := FixedBoundInstance) x).isSome && (bitDecode (α := Rows) w).isSome &&
-    MaximumLengthBoundedEdgeDisjointPathsFixedK.simple N (edgeBits x) &&
-    decide (decodeNat S < decodeNat N) && decide (decodeNat T < decodeNat N) &&
-    !decide (decodeNat S = decodeNat T) && decide (decodeNat [] < decodeNat J) &&
-    !decide (decodeNat N < decodeNat J) && !decide (decodeNat N < decodeNat (encodeNat K)) &&
-    frameCountEq J w && allF (checkRow K) x w && rawDistinct w &&
-    (bitDecode (α := List ℕ) flat).any (fun l => decide l.Nodup) &&
-    allF avoids (delimit S ++ T) flat
-
-private theorem verify_iff {x w : Bits} {n s t J K : ℕ} {E : Edges} {C : Rows}
-    (hK : 0 < K) (hx : bitDecode x = some (n, E, s, t, J)) (hw : bitDecode w = some C) :
-    verify K (x, w) = true ↔ WellFormed (n, E, s, t, J, K) ∧ C.length = J ∧ rowsOk K E s t C := by
-  classical
-  obtain ⟨hn, h₁⟩ := decode_pair_fields hx
-  obtain ⟨he, h₂⟩ := decode_pair_fields h₁
-  obtain ⟨hs, h₃⟩ := decode_pair_fields h₂
-  obtain ⟨ht, hj⟩ := decode_pair_fields h₃
-  have hn' : decodeNat (firstFrame x) = n := Option.some.inj hn
-  have he' : bitDecode (edgeBits x) = some E := he
-  have hs' : decodeNat (src x) = s := Option.some.inj hs
-  have ht' : decodeNat (dst x) = t := Option.some.inj ht
-  have hj' : decodeNat (demand x) = J := Option.some.inj hj
-  have hflat := flatten_decode hw
-  have hall : allF (checkRow K) x w = true ↔ ∀ r ∈ C, rowOk K E s t r := by
-    rw [allF_decode (Q := fun r => decide (rowOk K E s t r)) hw (fun a r ha => by
-      rw [Bool.eq_iff_iff, checkRow_iff hK he' ha, hs', ht', decide_eq_true_iff])]
-    simp
-  simp only [verify, hx, hw, hflat, Option.isSome_some, Option.any_some, Bool.true_and,
-    Bool.and_eq_true, MaximumLengthBoundedEdgeDisjointPathsFixedK.simple_iff he',
-    avoids_iff hflat, hall, frameCountEq_decode hw, hn', hs', ht', hj', decode_encodeNat,
-    show decodeNat [] = 0 from rfl, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
-    decide_eq_true_eq, WellFormed, hK, true_and, rowsOk, ne_eq, and_assoc]
-  constructor
-  · rintro ⟨hne, he, hs, ht, hst, hj, hjn, hkn, hl, hr, hd, hf, havs, havt⟩
-    exact ⟨hne, he, hs, ht, hst, hj, hjn, hkn, hl, (rawDistinct_decode hw hf).mp hd,
-      hf, havs, havt, hr⟩
-  · rintro ⟨hne, he, hs, ht, hst, hj, hjn, hkn, hl, hc, hf, havs, havt, hr⟩
-    exact ⟨hne, he, hs, ht, hst, hj, hjn, hkn, hl, hr, (rawDistinct_decode hw hf).mpr hc,
-      hf, havs, havt⟩
-
-private theorem polyVerify (K : ℕ) : IsPolyTime (verify K) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have st := a.comp a
-  have hs := st.comp f
-  have ht := (st.comp a).comp f
-  have hj := (st.comp a).comp a
-  have he := a.comp f
-  have hnext : IsPolyTime fun z => next (firstFrame z) (firstFrame (afterFrame z))
-      (afterFrame (afterFrame z)) :=
-    combine Bool.or (polyContainsArc f (a.comp f) st) (polyContainsArc f st (a.comp f))
-  have hrow : IsPolyTime fun z => checkRow K (firstFrame z) (afterFrame z) := by
-    exact combine Bool.and (polyNotB (polyFrameLt (polyConst (encodeNat (K - 1))) a))
-      (polyAll2 hnext (f.comp he) (polyPack (f.comp hs) a)
-        (polyAppend a ((f.comp ht).comp polyDelimit)))
-  have havoids : IsPolyTime fun z => avoids (firstFrame z) (afterFrame z) :=
-    combine Bool.and (polyNotB (polyNatEq (f.comp f) a)) (polyNotB (polyNatEq (f.comp a) a))
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := f.comp hu
-  have w := a.comp hu
-  have n := x.comp f
-  have e := x.comp he
-  have s := x.comp hs
-  have t := x.comp ht
-  have j := x.comp hj
-  have flat := w.comp hu
-  have nat := polyDecodable_nat
-  have pair := polyDecodable_prod nat nat
-  have inst : PolyDecodable FixedBoundInstance := polyDecodable_prod nat
-    (polyDecodable_prod (polyDecodable_list pair) (polyDecodable_prod nat pair))
-  have cert : PolyDecodable Rows := polyDecodable_list (polyDecodable_list nat)
-  have hg := MaximumLengthBoundedEdgeDisjointPathsFixedK.polySimple n e
-  have h₀ := combine Bool.and (combine Bool.and (inst _ x) (cert _ w)) hg
-  have h₁ := combine Bool.and (combine Bool.and (combine Bool.and h₀ (polyNatLt s n))
-    (polyNatLt t n)) (polyNotB (polyNatEq s t))
-  have h₂ := combine Bool.and (combine Bool.and (combine Bool.and h₁ (polyNatLt (polyConst []) j))
-    (polyNotB (polyNatLt n j))) (polyNotB (polyNatLt n (polyConst (encodeNat K))))
-  have h₃ := combine Bool.and (combine Bool.and h₂ (polyFrameCountEq j w)) (polyAllF hrow x w)
-  have hd : IsPolyTime fun z => rawDistinct (unframeBits (afterFrame z)) :=
-    (polyPair w (polyConst [true, true])).comp (isPolyTime_countCheck false)
-  have h := combine Bool.and
-    (combine Bool.and (combine Bool.and h₃ hd) (BanksWinner.polyNodupNat flat))
-    (polyAllF havoids (polyPack s t) flat)
-  refine polyFromRaw h ?_
-  rintro ⟨u, v⟩
-  simp only [show bitEncode (u, v) = delimit (bitEncode u) ++ bitEncode v from rfl,
-    Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  rfl
 
 /-! ### From certificates to paths and back -/
 
@@ -405,7 +278,7 @@ private theorem rows_of_feasible {n s t J K : ℕ} {E : Edges}
 private theorem certificate_length {x : Bits} {n s t J K : ℕ} {E : Edges} {C : Rows}
     (hx : bitDecode x = some (n, E, s, t, J)) (hw : WellFormed (n, E, s, t, J, K))
     (hc : rowsOk K E s t C) :
-    (bitEncode C).length ≤ (2 * x.length) * (2 * ((2 * x.length) * (2 * x.length + 1)) + 1) := by
+    (bitEncode C).length ≤ (2 * x.length) * (2 * (K * (2 * x.length + 1)) + 1) := by
   let vertices := E.map Prod.fst ++ E.map Prod.snd
   have key_mem (r : List ℕ) : r.headD t ∈ r ++ [t] := by cases r <;> simp
   have hk (r) (hr : r ∈ C) : r.headD t ∈ vertices := covered (hc.2.2.2.2 r hr).2 (key_mem r)
@@ -432,18 +305,13 @@ private theorem certificate_length {x : Bits} {n s t J K : ℕ} {E : Edges} {C :
     rw [Option.some.inj hn] at h
     rw [hx', List.length_append, length_delimit]
     omega
-  refine (MinimumEquivalentDigraph.length_encode_list_le C ((2 * x.length) * (2 * x.length + 1))
-    ?_).trans (Nat.mul_le_mul_right _ hC)
+  refine (length_bitEncode_list_le (l := C) (m := K * (2 * x.length + 1)) ?_).trans
+    (Nat.mul_le_mul_right _ hC)
   intro l hl
-  have h := (hc.2.2.2.2 l hl).2
-  have hlen := (List.nodup_flatten.mp hc.2.1).1 l hl |>.length_le_of_subset
-    (show l ⊆ vertices from fun _ ha => covered h (List.mem_append_left _ ha))
-  have hlx : l.length ≤ 2 * x.length := by
-    simp only [vertices, List.length_append, List.length_map] at hlen
-    have he := decoded_middle_list_length_le hx
-    omega
+  obtain ⟨hlen, hchain⟩ := hc.2.2.2.2 l hl
   exact (list_nat_encode_length_le l x.length fun a ha =>
-    (Nat.size_le_size (row_vertex_lt hw h ha).le).trans hn').trans (Nat.mul_le_mul_right _ hlx)
+    (Nat.size_le_size (row_vertex_lt hw hchain ha).le).trans hn').trans
+      (Nat.mul_le_mul_right _ hlen.le)
 
 /-- **MAXIMUM LENGTH-BOUNDED DISJOINT PATHS belongs to NP for every fixed `K ≥ 5`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
@@ -451,23 +319,18 @@ public theorem maximumLengthBoundedDisjointPathsFixedK_mem_NP (K : ℕ) (hK : 5 
     fixedBoundDec K ∈ Cslib.Complexity.NP := by
   classical
   have hp : 0 < K := by omega
-  refine ⟨2 * Polynomial.X * (2 * ((2 * Polynomial.X) * (2 * Polynomial.X + 1)) + 1),
-    verify K, polyVerify K, fun x => ?_⟩
-  cases hx : bitDecode (α := FixedBoundInstance) x with
-  | none => simp [fixedBoundDec, hx, verify]
-  | some i =>
-    obtain ⟨n, E, s, t, J⟩ := i
-    simp only [fixedBoundDec, hx, decide_eq_true_eq, withBound]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨C, hl, hc⟩ := rows_of_feasible hw.2.2.2.1 hf
-      refine ⟨bitEncode C, ?_, (verify_iff hp hx (bitDecode_bitEncode C)).mpr ⟨hw, hl, hc⟩⟩
-      simpa using certificate_length hx hw hc
-    · rintro ⟨w, -, hv⟩
-      cases hc : bitDecode (α := Rows) w with
-      | none => simp [verify, hc] at hv
-      | some C =>
-        obtain ⟨hw, hl, hr⟩ := (verify_iff hp hx hc).mp hv
-        exact ⟨hw, feasible_of_rows hw hl hr⟩
+  have nat := polyDecodable_nat
+  have pair := polyDecodable_prod nat nat
+  have inst : PolyDecodable FixedBoundInstance := polyDecodable_prod nat
+    (polyDecodable_prod (polyDecodable_list pair) (polyDecodable_prod nat pair))
+  have cert : PolyDecodable Rows := polyDecodable_list (polyDecodable_list nat)
+  refine mem_NP_of_checks (check := check K) (good := fun i => WellFormed (withBound i K) ∧
+    MaximumLengthBoundedDisjointPathsFeasible (withBound i K)) inst cert
+    (2 * Polynomial.X * (2 * (Polynomial.C K * (2 * Polynomial.X + 1)) + 1))
+    (fun x => ?_) (checkPoly hp) (fun i C h => ?_) (fun x i hx h => ?_)
+  · cases hx : bitDecode (α := FixedBoundInstance) x <;> simp [fixedBoundDec, hx]
+  · exact ⟨h.1, feasible_of_rows h.1 h.2.1 h.2.2⟩
+  · obtain ⟨C, hl, hc⟩ := rows_of_feasible h.1.2.2.2.1 h.2
+    exact ⟨C, ⟨h.1, hl, hc⟩, by simpa using certificate_length hx h.1 hc⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumLengthBoundedDisjointPathsFixedK
