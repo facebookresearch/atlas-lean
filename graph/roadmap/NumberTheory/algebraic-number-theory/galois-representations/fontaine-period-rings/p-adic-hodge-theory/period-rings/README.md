@@ -64,6 +64,7 @@ The folder has pages for:
 - [The Lubin–Tate formal group over Z_{p^h} and the eigenspaces P^+_{h,1}](lubin-tate-formal-groups.md)
 - [Lubin–Tate elements in B_cris^+](lubin-tate-elements.md)
 - [Steps of the proof of Colmez's Fundamental Lemma](colmez-fundamental-lemma-steps.md)
+- [Systems with q-th powers over a complete algebraically closed field](systems-with-q-th-powers-over-a-complete-algebraically-closed-field.md)
 - [Colmez's Fundamental Lemma](colmez-fundamental-lemma.md)
 - [B_e is an almost Euclidean, hence principal ideal, domain](b-e-is-a-principal-ideal-domain.md)
 - [Fontaine's equivalence for étale φ-modules](fontaine-etale-phi-module-equivalence.md)
