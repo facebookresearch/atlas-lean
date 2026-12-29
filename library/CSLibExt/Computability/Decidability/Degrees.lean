@@ -248,6 +248,11 @@ def decodeOracleCodeFuel : ℕ → ℕ → ℕ → Option OracleCode
     else if tag = 8 ∧ payload = 0 then some .oracle
     else none
 
+private lemma binary_fuel_bounds (a b : OracleCode) {fuel : ℕ}
+    (h : max (oracleCodeDepth a) (oracleCodeDepth b) + 1 < fuel + 1) :
+    oracleCodeDepth a < fuel ∧ oracleCodeDepth b < fuel :=
+  max_lt_iff.mp (Nat.succ_lt_succ_iff.mp h)
+
 /-- **The fuel-indexed decoder inverts the encoder.** Write $\langle a, b \rangle$ for the pairing
 bijection $\mathbb{N} \times \mathbb{N} \to \mathbb{N}$ of the Gödel numbering. Let $c$ be an
 oracle code with Gödel number $\langle t, p \rangle$. For every fuel $f$ strictly greater than the
@@ -261,78 +266,28 @@ theorem decodeOracleCodeFuel_complete : ∀ (c : OracleCode) (fuel : ℕ),
       (encodeOracleCode c).unpair.2 = some c := by
   intro c
   induction c with
-  | zero => intro fuel h; cases fuel with
-    | zero => omega
-    | succ fuel => simp [encodeOracleCode, Nat.unpair_pair, decodeOracleCodeFuel]
-  | succ => intro fuel h; cases fuel with
-    | zero => omega
-    | succ fuel => simp [encodeOracleCode, Nat.unpair_pair, decodeOracleCodeFuel]
-  | left => intro fuel h; cases fuel with
-    | zero => omega
-    | succ fuel => simp [encodeOracleCode, Nat.unpair_pair, decodeOracleCodeFuel]
-  | right => intro fuel h; cases fuel with
-    | zero => omega
-    | succ fuel => simp [encodeOracleCode, Nat.unpair_pair, decodeOracleCodeFuel]
-  | oracle => intro fuel h; cases fuel with
-    | zero => omega
-    | succ fuel => simp [encodeOracleCode, Nat.unpair_pair, decodeOracleCodeFuel]
-  | pair a b iha ihb =>
-    intro fuel h
-    cases fuel with
-    | zero => omega
-    | succ fuel =>
-      have hdepth : oracleCodeDepth (.pair a b) = max (oracleCodeDepth a)
-          (oracleCodeDepth b) + 1 := rfl
-      have ha : oracleCodeDepth a < fuel := by
-        have h1 := Nat.le_max_left (oracleCodeDepth a) (oracleCodeDepth b)
-        omega
-      have hb : oracleCodeDepth b < fuel := by
-        have h1 := Nat.le_max_right (oracleCodeDepth a) (oracleCodeDepth b)
-        omega
-      have e1 := iha fuel ha
-      have e2 := ihb fuel hb
-      simp [encodeOracleCode, Nat.unpair_pair, decodeOracleCodeFuel, e1, e2]
-  | comp a b iha ihb =>
-    intro fuel h
-    cases fuel with
-    | zero => omega
-    | succ fuel =>
-      have hdepth : oracleCodeDepth (.comp a b) = max (oracleCodeDepth a)
-          (oracleCodeDepth b) + 1 := rfl
-      have ha : oracleCodeDepth a < fuel := by
-        have h1 := Nat.le_max_left (oracleCodeDepth a) (oracleCodeDepth b)
-        omega
-      have hb : oracleCodeDepth b < fuel := by
-        have h1 := Nat.le_max_right (oracleCodeDepth a) (oracleCodeDepth b)
-        omega
-      have e1 := iha fuel ha
-      have e2 := ihb fuel hb
-      simp [encodeOracleCode, Nat.unpair_pair, decodeOracleCodeFuel, e1, e2]
-  | prec a b iha ihb =>
-    intro fuel h
-    cases fuel with
-    | zero => omega
-    | succ fuel =>
-      have hdepth : oracleCodeDepth (.prec a b) = max (oracleCodeDepth a)
-          (oracleCodeDepth b) + 1 := rfl
-      have ha : oracleCodeDepth a < fuel := by
-        have h1 := Nat.le_max_left (oracleCodeDepth a) (oracleCodeDepth b)
-        omega
-      have hb : oracleCodeDepth b < fuel := by
-        have h1 := Nat.le_max_right (oracleCodeDepth a) (oracleCodeDepth b)
-        omega
-      have e1 := iha fuel ha
-      have e2 := ihb fuel hb
-      simp [encodeOracleCode, Nat.unpair_pair, decodeOracleCodeFuel, e1, e2]
+  | zero | succ | left | right | oracle =>
+    rintro (_ | fuel) h
+    · omega
+    · simp [encodeOracleCode, decodeOracleCodeFuel]
+  | pair a b iha ihb | comp a b iha ihb | prec a b iha ihb =>
+    rintro (_ | fuel) h
+    · omega
+    · obtain ⟨ha, hb⟩ := binary_fuel_bounds a b h
+      simp [encodeOracleCode, decodeOracleCodeFuel, iha fuel ha, ihb fuel hb]
   | rfind a ih =>
-    intro fuel h
-    cases fuel with
-    | zero => omega
-    | succ fuel =>
-      have hdepth : oracleCodeDepth (.rfind a) = oracleCodeDepth a + 1 := rfl
-      have ha : oracleCodeDepth a < fuel := by omega
-      have e1 := ih fuel ha
-      simp [encodeOracleCode, Nat.unpair_pair, decodeOracleCodeFuel, e1]
+    rintro (_ | fuel) h
+    · omega
+    · have ha : oracleCodeDepth a < fuel := Nat.succ_lt_succ_iff.mp h
+      simp [encodeOracleCode, decodeOracleCodeFuel, ih fuel ha]
+
+-- Leaf tags, binary tags, unbounded search, or no instruction.
+private lemma oracleTag_cases (tag : ℕ) :
+    (tag = 0 ∨ tag = 1 ∨ tag = 2 ∨ tag = 3 ∨ tag = 8) ∨
+    (tag = 4 ∨ tag = 5 ∨ tag = 6) ∨ tag = 7 ∨ (∀ i ≤ 8, tag ≠ i) := by
+  by_cases h : 8 < tag
+  · exact .inr (.inr (.inr fun _ hi => (hi.trans_lt h).ne'))
+  · omega
 
 /-- **Decoder soundness.** Write $\langle a, b \rangle$ for the pairing bijection
 $\mathbb{N} \times \mathbb{N} \to \mathbb{N}$ of the Gödel numbering. For every fuel $f$, tag
@@ -353,17 +308,15 @@ theorem decodeOracleCodeFuel_sound : ∀ (fuel : ℕ) (tag payload : ℕ)
   | zero => intro tag payload c h; simp [decodeOracleCodeFuel] at h
   | succ fuel ih =>
     intro tag payload c h
-    obtain ht | ht | rfl | hgt : (tag ≤ 3 ∨ tag = 8) ∨ (4 ≤ tag ∧ tag ≤ 6) ∨ tag = 7 ∨ 8 < tag := by
-      omega
-    · obtain rfl | rfl | rfl | rfl | rfl : tag = 0 ∨ tag = 1 ∨ tag = 2 ∨ tag = 3 ∨ tag = 8 := by
-        omega
+    obtain ht | ht | rfl | hinvalid := oracleTag_cases tag
+    · obtain rfl | rfl | rfl | rfl | rfl := ht
       all_goals
         by_cases hp : payload = 0
         · simp [decodeOracleCodeFuel, hp] at h
           obtain rfl := h.symm
           simp [encodeOracleCode, hp]
         · simp [decodeOracleCodeFuel, hp] at h
-    · obtain rfl | rfl | rfl : tag = 4 ∨ tag = 5 ∨ tag = 6 := by omega
+    · obtain rfl | rfl | rfl := ht
       all_goals
         simp only [decodeOracleCodeFuel] at h
         rw [ite_true] at h
@@ -377,13 +330,7 @@ theorem decodeOracleCodeFuel_sound : ∀ (fuel : ℕ) (tag payload : ℕ)
           | some b =>
             rw [h1, h2] at h
             obtain rfl := Option.some_inj.1 h
-            have ha := ih _ _ _ h1
-            have hb := ih _ _ _ h2
-            have e1 : encodeOracleCode a = payload.unpair.1 := by
-              rw [ha]; exact Nat.pair_unpair _
-            have e2 : encodeOracleCode b = payload.unpair.2 := by
-              rw [hb]; exact Nat.pair_unpair _
-            simp [encodeOracleCode, e1, e2, Nat.pair_unpair]
+            simp [encodeOracleCode, ih _ _ _ h1, ih _ _ _ h2]
     · simp only [decodeOracleCodeFuel] at h
       rw [ite_true] at h
       cases hdec : decodeOracleCodeFuel fuel payload.unpair.1 payload.unpair.2 with
@@ -391,25 +338,15 @@ theorem decodeOracleCodeFuel_sound : ∀ (fuel : ℕ) (tag payload : ℕ)
       | some a =>
         rw [hdec] at h
         obtain rfl := Option.some_inj.1 h
-        have ha := ih _ _ _ hdec
-        have e : encodeOracleCode a = payload := by
-          rw [ha]; exact Nat.pair_unpair _
-        show encodeOracleCode (OracleCode.rfind a) = Nat.pair 7 payload
-        simp [encodeOracleCode, e]
-    · simp only [decodeOracleCodeFuel] at h
-      have h0 : ¬(tag = 0 ∧ payload = 0) := by omega
-      have h1 : ¬(tag = 1 ∧ payload = 0) := by omega
-      have h2 : ¬(tag = 2 ∧ payload = 0) := by omega
-      have h3 : ¬(tag = 3 ∧ payload = 0) := by omega
-      have h4 : ¬tag = 4 := by omega
-      have h5 : ¬tag = 5 := by omega
-      have h6 : ¬tag = 6 := by omega
-      have h7 : ¬tag = 7 := by omega
-      have h8 : ¬(tag = 8 ∧ payload = 0) := by omega
-      rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
-        ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7,
-        ite_eq_right h8] at h
-      simp at h
+        simp [encodeOracleCode, ih _ _ _ hdec]
+    · simp (disch := decide) [decodeOracleCodeFuel, hinvalid] at h
+
+private lemma binary_depth_le_encode {a b : OracleCode} {tag : ℕ} (ht : 1 ≤ tag)
+    (ha : oracleCodeDepth a ≤ encodeOracleCode a) (hb : oracleCodeDepth b ≤ encodeOracleCode b) :
+    max (oracleCodeDepth a) (oracleCodeDepth b) + 1 ≤
+      Nat.pair tag (Nat.pair (encodeOracleCode a) (encodeOracleCode b)) :=
+  Nat.lt_of_le_of_lt (max_le (ha.trans (Nat.left_le_pair _ _)) (hb.trans (Nat.right_le_pair _ _)))
+    (pair_gt_snd_of_pos ht)
 
 /-- **Depth is bounded by the code number.** For every oracle code $c$, the depth of $c$ is at most
 the code number of $c$ under the Gödel numbering of oracle codes.
@@ -420,48 +357,11 @@ theorem oracleCodeDepth_le_encode : ∀ c : OracleCode,
     oracleCodeDepth c ≤ encodeOracleCode c := by
   intro c
   induction c with
-  | zero => simp [oracleCodeDepth, encodeOracleCode]
-  | succ => simp [oracleCodeDepth, encodeOracleCode]
-  | left => simp [oracleCodeDepth, encodeOracleCode]
-  | right => simp [oracleCodeDepth, encodeOracleCode]
-  | oracle => simp [oracleCodeDepth, encodeOracleCode]
-  | pair a b iha ihb =>
-    show max (oracleCodeDepth a) (oracleCodeDepth b) + 1 ≤
-      Nat.pair 4 (Nat.pair (encodeOracleCode a) (encodeOracleCode b))
-    have h1 : max (oracleCodeDepth a) (oracleCodeDepth b) ≤
-        Nat.pair (encodeOracleCode a) (encodeOracleCode b) := by
-      have hge1 := Nat.left_le_pair (encodeOracleCode a) (encodeOracleCode b)
-      have hge2 := Nat.right_le_pair (encodeOracleCode a) (encodeOracleCode b)
-      omega
-    have h2 := pair_gt_snd_of_pos (t := 4)
-      (x := Nat.pair (encodeOracleCode a) (encodeOracleCode b)) (by decide)
-    omega
-  | comp a b iha ihb =>
-    show max (oracleCodeDepth a) (oracleCodeDepth b) + 1 ≤
-      Nat.pair 5 (Nat.pair (encodeOracleCode a) (encodeOracleCode b))
-    have h1 : max (oracleCodeDepth a) (oracleCodeDepth b) ≤
-        Nat.pair (encodeOracleCode a) (encodeOracleCode b) := by
-      have hge1 := Nat.left_le_pair (encodeOracleCode a) (encodeOracleCode b)
-      have hge2 := Nat.right_le_pair (encodeOracleCode a) (encodeOracleCode b)
-      omega
-    have h2 := pair_gt_snd_of_pos (t := 5)
-      (x := Nat.pair (encodeOracleCode a) (encodeOracleCode b)) (by decide)
-    omega
-  | prec a b iha ihb =>
-    show max (oracleCodeDepth a) (oracleCodeDepth b) + 1 ≤
-      Nat.pair 6 (Nat.pair (encodeOracleCode a) (encodeOracleCode b))
-    have h1 : max (oracleCodeDepth a) (oracleCodeDepth b) ≤
-        Nat.pair (encodeOracleCode a) (encodeOracleCode b) := by
-      have hge1 := Nat.left_le_pair (encodeOracleCode a) (encodeOracleCode b)
-      have hge2 := Nat.right_le_pair (encodeOracleCode a) (encodeOracleCode b)
-      omega
-    have h2 := pair_gt_snd_of_pos (t := 6)
-      (x := Nat.pair (encodeOracleCode a) (encodeOracleCode b)) (by decide)
-    omega
-  | rfind a ih =>
-    show oracleCodeDepth a + 1 ≤ Nat.pair 7 (encodeOracleCode a)
-    have h2 := pair_gt_snd_of_pos (t := 7) (x := encodeOracleCode a) (by decide)
-    omega
+  | zero | succ | left | right | oracle => simp [oracleCodeDepth]
+  | pair _ _ ha hb => exact binary_depth_le_encode (tag := 4) (by decide) ha hb
+  | comp _ _ ha hb => exact binary_depth_le_encode (tag := 5) (by decide) ha hb
+  | prec _ _ ha hb => exact binary_depth_le_encode (tag := 6) (by decide) ha hb
+  | rfind _ ih => exact Nat.lt_of_le_of_lt ih (pair_gt_snd_of_pos (t := 7) (by decide))
 
 /-- **Decoding oracle codes.** The computable decoder for the Gödel numbering of oracle codes
 sends a natural number $n$ to the result of the fuel-indexed decoder with fuel $n + 1$, tag $n_1$
@@ -485,6 +385,12 @@ theorem decodeOracleCode_encode (c : OracleCode) :
     have h := oracleCodeDepth_le_encode c
     omega)
 
+private lemma decodeOracleCodeFuel_eq_some_iff {fuel tag payload : ℕ} {c : OracleCode}
+    (h : Nat.pair tag payload < fuel) :
+    decodeOracleCodeFuel fuel tag payload = some c ↔ encodeOracleCode c = Nat.pair tag payload := by
+  refine ⟨decodeOracleCodeFuel_sound _ _ _ _, fun he => ?_⟩
+  have hc := (oracleCodeDepth_le_encode c).trans_lt (he.trans_lt h)
+  simpa only [he, Nat.unpair_pair] using decodeOracleCodeFuel_complete c fuel hc
 
 /-- **The fuel-indexed decoder agrees with the total decoder** whenever the
 code number is below the fuel: decoding `(tag, payload)` at any fuel above
@@ -495,36 +401,11 @@ theorem decodeOracleCodeFuel_eq_decode {fuel tag payload : ℕ}
     (h : Nat.pair tag payload < fuel) :
     decodeOracleCodeFuel fuel tag payload =
       decodeOracleCode (Nat.pair tag payload) := by
-  cases hdec : decodeOracleCodeFuel fuel tag payload with
-  | none =>
-    by_contra hne
-    obtain ⟨c, hc⟩ := Option.ne_none_iff_exists'.mp (Ne.symm hne)
-    have hcomp : decodeOracleCodeFuel (Nat.pair tag payload + 1) tag payload =
-        some c := by
-      have hc' := hc
-      unfold decodeOracleCode at hc'
-      rw [Nat.unpair_pair] at hc'
-      exact hc'
-    have henc := decodeOracleCodeFuel_sound _ _ _ _ hcomp
-    have hle : oracleCodeDepth c ≤ Nat.pair tag payload := by
-      rw [← henc]; exact oracleCodeDepth_le_encode c
-    have hcomp2 := decodeOracleCodeFuel_complete c fuel (by omega)
-    rw [henc] at hcomp2
-    rw [Nat.unpair_pair] at hcomp2
-    rw [hdec] at hcomp2
-    exact absurd hcomp2 (by simp)
-  | some c =>
-    have henc := decodeOracleCodeFuel_sound _ _ _ _ hdec
-    have hcomp := decodeOracleCodeFuel_complete c (Nat.pair tag payload + 1) (by
-      have hle : oracleCodeDepth c ≤ Nat.pair tag payload := by
-        rw [← henc]; exact oracleCodeDepth_le_encode c
-      omega)
-    rw [henc] at hcomp
-    rw [Nat.unpair_pair] at hcomp
-    show some c = decodeOracleCode (Nat.pair tag payload)
-    unfold decodeOracleCode
-    rw [Nat.unpair_pair]
-    exact hcomp.symm
+  unfold decodeOracleCode
+  rw [Nat.unpair_pair]
+  apply Option.ext
+  intro c
+  rw [decodeOracleCodeFuel_eq_some_iff h, decodeOracleCodeFuel_eq_some_iff (Nat.lt_succ_self _)]
 
 /-- **The first unpairing component is below a pairing with positive first argument.** Let
 $\langle a, b \rangle$ denote the pairing of natural numbers and $(p_1, p_2)$ the unpairing of $p$.
@@ -541,6 +422,11 @@ Source: Rogers, *Theory of Recursive Functions and Effective Computability*,
 §1.3 (pairing functions). -/
 private theorem unpair_snd_lt_pair {t p : ℕ} (ht : 1 ≤ t) : p.unpair.2 < Nat.pair t p :=
   lt_of_le_of_lt (Nat.unpair_right_le p) (pair_gt_snd_of_pos ht)
+
+private lemma decodeOracleCodeFuel_unpair {n fuel : ℕ} (h : n < fuel) :
+    decodeOracleCodeFuel fuel n.unpair.1 n.unpair.2 = decodeOracleCode n := by
+  have hn : Nat.pair n.unpair.1 n.unpair.2 < fuel := by rwa [Nat.pair_unpair]
+  simpa only [Nat.pair_unpair] using decodeOracleCodeFuel_eq_decode hn
 
 /-- **The decoder, by cases on the tag.** Write $\langle t, p \rangle$ for the pairing of natural
 numbers used by the Gödel numbering of oracle codes, $(p_1, p_2)$ for the unpairing of $p$ (so that
@@ -582,97 +468,15 @@ theorem decodeOracleCode_pair (tag payload : ℕ) :
         | none => none
       else if tag = 8 ∧ payload = 0 then some .oracle
       else none := by
-  have htag : tag = 0 ∨ tag = 1 ∨ tag = 2 ∨ tag = 3 ∨ tag = 4 ∨ tag = 5 ∨
-      tag = 6 ∨ tag = 7 ∨ tag = 8 ∨ 8 < tag := by omega
-  rcases htag with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | hgt
-  · by_cases hp : payload = 0
-    · subst hp
-      simp [decodeOracleCode, decodeOracleCodeFuel, Nat.unpair_pair]
-    · simp [decodeOracleCode, decodeOracleCodeFuel, Nat.unpair_pair, hp]
-  · by_cases hp : payload = 0
-    · subst hp
-      simp [decodeOracleCode, decodeOracleCodeFuel, Nat.unpair_pair]
-    · simp [decodeOracleCode, decodeOracleCodeFuel, Nat.unpair_pair, hp]
-  · by_cases hp : payload = 0
-    · subst hp
-      simp [decodeOracleCode, decodeOracleCodeFuel, Nat.unpair_pair]
-    · simp [decodeOracleCode, decodeOracleCodeFuel, Nat.unpair_pair, hp]
-  · by_cases hp : payload = 0
-    · subst hp
-      simp [decodeOracleCode, decodeOracleCodeFuel, Nat.unpair_pair]
-    · simp [decodeOracleCode, decodeOracleCodeFuel, Nat.unpair_pair, hp]
-  · have hsub1 : Nat.pair payload.unpair.1.unpair.1 payload.unpair.1.unpair.2 <
-        Nat.pair 4 payload := by
-      rw [Nat.pair_unpair]; exact unpair_fst_lt_pair (by decide : 1 ≤ 4)
-    have hsub2 : Nat.pair payload.unpair.2.unpair.1 payload.unpair.2.unpair.2 <
-        Nat.pair 4 payload := by
-      rw [Nat.pair_unpair]; exact unpair_snd_lt_pair (by decide : 1 ≤ 4)
-    have e1 := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 4 payload)
-      (tag := payload.unpair.1.unpair.1) (payload := payload.unpair.1.unpair.2) hsub1
-    have e2 := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 4 payload)
-      (tag := payload.unpair.2.unpair.1) (payload := payload.unpair.2.unpair.2) hsub2
-    rw [Nat.pair_unpair] at e1 e2
-    conv_lhs => unfold decodeOracleCode
-    conv_lhs => simp only [Nat.unpair_pair, decodeOracleCodeFuel, ite_true]
-    rw [e1, e2]
-    simp
-  · have hsub1 : Nat.pair payload.unpair.1.unpair.1 payload.unpair.1.unpair.2 <
-        Nat.pair 5 payload := by
-      rw [Nat.pair_unpair]; exact unpair_fst_lt_pair (by decide : 1 ≤ 5)
-    have hsub2 : Nat.pair payload.unpair.2.unpair.1 payload.unpair.2.unpair.2 <
-        Nat.pair 5 payload := by
-      rw [Nat.pair_unpair]; exact unpair_snd_lt_pair (by decide : 1 ≤ 5)
-    have e1 := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 5 payload)
-      (tag := payload.unpair.1.unpair.1) (payload := payload.unpair.1.unpair.2) hsub1
-    have e2 := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 5 payload)
-      (tag := payload.unpair.2.unpair.1) (payload := payload.unpair.2.unpair.2) hsub2
-    rw [Nat.pair_unpair] at e1 e2
-    conv_lhs => unfold decodeOracleCode
-    conv_lhs => simp only [Nat.unpair_pair, decodeOracleCodeFuel, ite_true]
-    rw [e1, e2]
-    simp
-  · have hsub1 : Nat.pair payload.unpair.1.unpair.1 payload.unpair.1.unpair.2 <
-        Nat.pair 6 payload := by
-      rw [Nat.pair_unpair]; exact unpair_fst_lt_pair (by decide : 1 ≤ 6)
-    have hsub2 : Nat.pair payload.unpair.2.unpair.1 payload.unpair.2.unpair.2 <
-        Nat.pair 6 payload := by
-      rw [Nat.pair_unpair]; exact unpair_snd_lt_pair (by decide : 1 ≤ 6)
-    have e1 := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 6 payload)
-      (tag := payload.unpair.1.unpair.1) (payload := payload.unpair.1.unpair.2) hsub1
-    have e2 := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 6 payload)
-      (tag := payload.unpair.2.unpair.1) (payload := payload.unpair.2.unpair.2) hsub2
-    rw [Nat.pair_unpair] at e1 e2
-    conv_lhs => unfold decodeOracleCode
-    conv_lhs => simp only [Nat.unpair_pair, decodeOracleCodeFuel, ite_true]
-    rw [e1, e2]
-    simp
-  · have hsub : Nat.pair payload.unpair.1 payload.unpair.2 < Nat.pair 7 payload := by
-      rw [Nat.pair_unpair]; exact pair_gt_snd_of_pos (by decide : 1 ≤ 7)
-    have e := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 7 payload)
-      (tag := payload.unpair.1) (payload := payload.unpair.2) hsub
-    rw [Nat.pair_unpair] at e
-    conv_lhs => unfold decodeOracleCode
-    conv_lhs => simp only [Nat.unpair_pair, decodeOracleCodeFuel, ite_true]
-    rw [e]
-    simp
-  · by_cases hp : payload = 0
-    · subst hp
-      simp [decodeOracleCode, decodeOracleCodeFuel, Nat.unpair_pair]
-    · simp [decodeOracleCode, decodeOracleCodeFuel, Nat.unpair_pair, hp]
-  · have h0 : ¬(tag = 0 ∧ payload = 0) := by omega
-    have h1 : ¬(tag = 1 ∧ payload = 0) := by omega
-    have h2 : ¬(tag = 2 ∧ payload = 0) := by omega
-    have h3 : ¬(tag = 3 ∧ payload = 0) := by omega
-    have h4 : ¬tag = 4 := by omega
-    have h5 : ¬tag = 5 := by omega
-    have h6 : ¬tag = 6 := by omega
-    have h7 : ¬tag = 7 := by omega
-    have h8 : ¬(tag = 8 ∧ payload = 0) := by omega
-    conv_lhs => unfold decodeOracleCode
-    conv_lhs => simp only [Nat.unpair_pair, decodeOracleCodeFuel]
-    simp only [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
-      ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7,
-      ite_eq_right h8]
+  conv_lhs => unfold decodeOracleCode
+  rw [Nat.unpair_pair, decodeOracleCodeFuel]
+  -- Only a positive tag can request a recursive call, and all three inputs then fit.
+  by_cases ht : tag = 0
+  · simp [ht]
+  have hpos := Nat.one_le_iff_ne_zero.mpr ht
+  rw [decodeOracleCodeFuel_unpair (unpair_fst_lt_pair (p := payload) hpos),
+    decodeOracleCodeFuel_unpair (unpair_snd_lt_pair (p := payload) hpos),
+    decodeOracleCodeFuel_unpair (pair_gt_snd_of_pos (x := payload) hpos)]
 
 /-- **Whether a code number decodes.** For a natural number $n$, this is the Boolean value that is
 true exactly when the computable decoder of oracle codes returns an oracle code on $n$.
@@ -684,6 +488,12 @@ Source: Rogers, *Theory of Recursive Functions and Effective Computability*,
 §1.6 (Gödel numberings; decoding). -/
 def decodeIsSome (n : ℕ) : Bool :=
   (decodeOracleCode n).isSome
+
+private lemma isSome_binary (f : OracleCode → OracleCode → OracleCode) (a b : Option OracleCode) :
+    (match a, b with
+      | some x, some y => some (f x y)
+      | _, _ => none).isSome = (a.isSome && b.isSome) := by
+  cases a <;> cases b <;> rfl
 
 /-- **The definedness predicate, by cases on the tag.** Write $\langle a, b \rangle$ for the
 pairing bijection $\mathbb{N} \times \mathbb{N} \to \mathbb{N}$ of the Gödel numbering, and say
@@ -709,70 +519,16 @@ theorem decodeIsSome_pair (tag payload : ℕ) :
       else if tag = 7 then decodeIsSome payload
       else if tag = 8 ∧ payload = 0 then true
       else false := by
-  have htag : tag = 0 ∨ tag = 1 ∨ tag = 2 ∨ tag = 3 ∨ tag = 4 ∨ tag = 5 ∨
-      tag = 6 ∨ tag = 7 ∨ tag = 8 ∨ 8 < tag := by omega
-  rcases htag with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | hgt
-  · by_cases hp : payload = 0 <;> simp [decodeIsSome, decodeOracleCode_pair, hp]
-  · by_cases hp : payload = 0 <;> simp [decodeIsSome, decodeOracleCode_pair, hp]
-  · by_cases hp : payload = 0 <;> simp [decodeIsSome, decodeOracleCode_pair, hp]
-  · by_cases hp : payload = 0 <;> simp [decodeIsSome, decodeOracleCode_pair, hp]
-  · have e0 : ¬(4 = 0 ∧ payload = 0) := by simp
-    have e1 : ¬(4 = 1 ∧ payload = 0) := by simp
-    have e2 : ¬(4 = 2 ∧ payload = 0) := by simp
-    have e3 : ¬(4 = 3 ∧ payload = 0) := by simp
-    rw [decodeIsSome, decodeOracleCode_pair]
-    simp only [ite_eq_right e0, ite_eq_right e1, ite_eq_right e2, ite_eq_right e3,
-      ite_eq_left rfl]
-    cases h1 : decodeOracleCode payload.unpair.1 <;>
-      cases h2 : decodeOracleCode payload.unpair.2 <;>
-      simp [decodeIsSome, h1, h2]
-  · have e0 : ¬(5 = 0 ∧ payload = 0) := by simp
-    have e1 : ¬(5 = 1 ∧ payload = 0) := by simp
-    have e2 : ¬(5 = 2 ∧ payload = 0) := by simp
-    have e3 : ¬(5 = 3 ∧ payload = 0) := by simp
-    have e4 : ¬(5 = 4) := by simp
-    rw [decodeIsSome, decodeOracleCode_pair]
-    simp only [ite_eq_right e0, ite_eq_right e1, ite_eq_right e2, ite_eq_right e3,
-      ite_eq_right e4, ite_eq_left rfl]
-    cases h1 : decodeOracleCode payload.unpair.1 <;>
-      cases h2 : decodeOracleCode payload.unpair.2 <;>
-      simp [decodeIsSome, h1, h2]
-  · have e0 : ¬(6 = 0 ∧ payload = 0) := by simp
-    have e1 : ¬(6 = 1 ∧ payload = 0) := by simp
-    have e2 : ¬(6 = 2 ∧ payload = 0) := by simp
-    have e3 : ¬(6 = 3 ∧ payload = 0) := by simp
-    have e4 : ¬(6 = 4) := by simp
-    have e5 : ¬(6 = 5) := by simp
-    rw [decodeIsSome, decodeOracleCode_pair]
-    simp only [ite_eq_right e0, ite_eq_right e1, ite_eq_right e2, ite_eq_right e3,
-      ite_eq_right e4, ite_eq_right e5, ite_eq_left rfl]
-    cases h1 : decodeOracleCode payload.unpair.1 <;>
-      cases h2 : decodeOracleCode payload.unpair.2 <;>
-      simp [decodeIsSome, h1, h2]
-  · have e0 : ¬(7 = 0 ∧ payload = 0) := by simp
-    have e1 : ¬(7 = 1 ∧ payload = 0) := by simp
-    have e2 : ¬(7 = 2 ∧ payload = 0) := by simp
-    have e3 : ¬(7 = 3 ∧ payload = 0) := by simp
-    have e4 : ¬(7 = 4) := by simp
-    have e5 : ¬(7 = 5) := by simp
-    have e6 : ¬(7 = 6) := by simp
-    rw [decodeIsSome, decodeOracleCode_pair]
-    simp only [ite_eq_right e0, ite_eq_right e1, ite_eq_right e2, ite_eq_right e3,
-      ite_eq_right e4, ite_eq_right e5, ite_eq_right e6, ite_eq_left rfl]
-    cases h1 : decodeOracleCode payload <;> simp [decodeIsSome, h1]
-  · by_cases hp : payload = 0 <;> simp [decodeIsSome, decodeOracleCode_pair, hp]
-  · have h0 : ¬(tag = 0 ∧ payload = 0) := by omega
-    have h1 : ¬(tag = 1 ∧ payload = 0) := by omega
-    have h2 : ¬(tag = 2 ∧ payload = 0) := by omega
-    have h3 : ¬(tag = 3 ∧ payload = 0) := by omega
-    have h4 : ¬tag = 4 := by omega
-    have h5 : ¬tag = 5 := by omega
-    have h6 : ¬tag = 6 := by omega
-    have h7 : ¬tag = 7 := by omega
-    have h8 : ¬(tag = 8 ∧ payload = 0) := by omega
-    simp only [decodeIsSome, decodeOracleCode_pair, ite_eq_right h0, ite_eq_right h1,
-      ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5,
-      ite_eq_right h6, ite_eq_right h7, ite_eq_right h8, Option.isSome_none]
+  unfold decodeIsSome
+  rw [decodeOracleCode_pair]
+  obtain ht | ht | rfl | hinvalid := oracleTag_cases tag
+  · rcases ht with rfl | rfl | rfl | rfl | rfl <;> simp [apply_ite Option.isSome]
+  · rcases ht with rfl | rfl | rfl
+    · exact isSome_binary .pair _ _
+    · exact isSome_binary .comp _ _
+    · exact isSome_binary .prec _ _
+  · cases decodeOracleCode payload <;> rfl
+  · simp (disch := decide) [hinvalid]
 
 /-- **One step of the course-of-values recursion for definedness.** Write $\langle a, b \rangle$
 for the pairing bijection $\mathbb{N} \times \mathbb{N} \to \mathbb{N}$ of the Gödel numbering.
@@ -808,6 +564,11 @@ def decodeIsSomeStep : Unit → List ℕ → Option ℕ := fun _ L =>
   else if (L.length).unpair.1 = 8 then some (if (L.length).unpair.2 = 0 then 1 else 0)
   else some 0
 
+private lemma primrec_decode_tag (tag : ℕ) :
+    PrimrecPred (fun p : Unit × List ℕ => p.2.length.unpair.1 = tag) :=
+  Primrec.eq.comp (Primrec.fst.comp (Primrec.unpair.comp (Primrec.list_length.comp Primrec.snd)))
+    (Primrec.const tag)
+
 /-- **The course-of-values step for definedness is primitive recursive.** One step of the
 course-of-values recursion for definedness is primitive recursive as a function of its two
 arguments, an element of the unit type and a list of natural numbers.
@@ -818,8 +579,6 @@ theorem primrec₂_decodeIsSomeStep : Primrec₂ decodeIsSomeStep := by
   have hL : Primrec (fun p : Unit × List ℕ => p.2) := Primrec.snd
   have hlen : Primrec (fun p : Unit × List ℕ => (p.2).length) :=
     Primrec.list_length.comp Primrec.snd
-  have htag : Primrec (fun p : Unit × List ℕ => ((p.2).length).unpair.1) :=
-    Primrec.fst.comp (Primrec.unpair.comp hlen)
   have hpay : Primrec (fun p : Unit × List ℕ => ((p.2).length).unpair.2) :=
     Primrec.snd.comp (Primrec.unpair.comp hlen)
   have hpay1 : Primrec
@@ -828,38 +587,9 @@ theorem primrec₂_decodeIsSomeStep : Primrec₂ decodeIsSomeStep := by
   have hpay2 : Primrec
       (fun p : Unit × List ℕ => (((p.2).length).unpair.2).unpair.2) :=
     Primrec.snd.comp (Primrec.unpair.comp hpay)
-  have hlookup1 : Primrec
-      (fun p : Unit × List ℕ =>
-        (p.2)[(((p.2).length).unpair.2).unpair.1]?.getD 0) :=
-    Primrec₂.comp Primrec.option_getD
-      (Primrec₂.comp Primrec.list_getElem? hL hpay1) (Primrec.const 0)
-  have hlookup2 : Primrec
-      (fun p : Unit × List ℕ =>
-        (p.2)[(((p.2).length).unpair.2).unpair.2]?.getD 0) :=
-    Primrec₂.comp Primrec.option_getD
-      (Primrec₂.comp Primrec.list_getElem? hL hpay2) (Primrec.const 0)
-  have hlookup : Primrec
-      (fun p : Unit × List ℕ => (p.2)[((p.2).length).unpair.2]?.getD 0) :=
-    Primrec₂.comp Primrec.option_getD
-      (Primrec₂.comp Primrec.list_getElem? hL hpay) (Primrec.const 0)
-  have htag0 : PrimrecPred (fun p : Unit × List ℕ => ((p.2).length).unpair.1 = 0) :=
-    Primrec.eq.comp htag (Primrec.const 0)
-  have htag1 : PrimrecPred (fun p : Unit × List ℕ => ((p.2).length).unpair.1 = 1) :=
-    Primrec.eq.comp htag (Primrec.const 1)
-  have htag2 : PrimrecPred (fun p : Unit × List ℕ => ((p.2).length).unpair.1 = 2) :=
-    Primrec.eq.comp htag (Primrec.const 2)
-  have htag3 : PrimrecPred (fun p : Unit × List ℕ => ((p.2).length).unpair.1 = 3) :=
-    Primrec.eq.comp htag (Primrec.const 3)
-  have htag4 : PrimrecPred (fun p : Unit × List ℕ => ((p.2).length).unpair.1 = 4) :=
-    Primrec.eq.comp htag (Primrec.const 4)
-  have htag5 : PrimrecPred (fun p : Unit × List ℕ => ((p.2).length).unpair.1 = 5) :=
-    Primrec.eq.comp htag (Primrec.const 5)
-  have htag6 : PrimrecPred (fun p : Unit × List ℕ => ((p.2).length).unpair.1 = 6) :=
-    Primrec.eq.comp htag (Primrec.const 6)
-  have htag7 : PrimrecPred (fun p : Unit × List ℕ => ((p.2).length).unpair.1 = 7) :=
-    Primrec.eq.comp htag (Primrec.const 7)
-  have htag8 : PrimrecPred (fun p : Unit × List ℕ => ((p.2).length).unpair.1 = 8) :=
-    Primrec.eq.comp htag (Primrec.const 8)
+  have hlookup1 := (Primrec.list_getD 0).comp hL hpay1
+  have hlookup2 := (Primrec.list_getD 0).comp hL hpay2
+  have hlookup := (Primrec.list_getD 0).comp hL hpay
   have hpay0 : PrimrecPred (fun p : Unit × List ℕ => ((p.2).length).unpair.2 = 0) :=
     Primrec.eq.comp hpay (Primrec.const 0)
   have hl1 : PrimrecPred
@@ -889,10 +619,32 @@ theorem primrec₂_decodeIsSomeStep : Primrec₂ decodeIsSomeStep := by
     Primrec.option_some_iff.2 (Primrec.ite hlr (Primrec.const 1) (Primrec.const 0))
   have vElse : Primrec (fun _ : Unit × List ℕ => some 0) :=
     Primrec.option_some_iff.2 (Primrec.const 0)
-  exact Primrec.ite htag0 vLeaf (Primrec.ite htag1 vLeaf (Primrec.ite htag2 vLeaf
-    (Primrec.ite htag3 vLeaf (Primrec.ite htag4 vBin (Primrec.ite htag5 vBin
-    (Primrec.ite htag6 vBin (Primrec.ite htag7 vRfind (Primrec.ite htag8 vLeaf
-    vElse))))))))
+  exact Primrec.ite (primrec_decode_tag 0) vLeaf <|
+    Primrec.ite (primrec_decode_tag 1) vLeaf <|
+    Primrec.ite (primrec_decode_tag 2) vLeaf <|
+    Primrec.ite (primrec_decode_tag 3) vLeaf <|
+    Primrec.ite (primrec_decode_tag 4) vBin <|
+    Primrec.ite (primrec_decode_tag 5) vBin <|
+    Primrec.ite (primrec_decode_tag 6) vBin <|
+    Primrec.ite (primrec_decode_tag 7) vRfind <|
+    Primrec.ite (primrec_decode_tag 8) vLeaf vElse
+
+private lemma decodeIsSomeStep_leaf {tag payload : ℕ} {L : List ℕ}
+    (hlen : L.length = Nat.pair tag payload)
+    (ht : tag = 0 ∨ tag = 1 ∨ tag = 2 ∨ tag = 3 ∨ tag = 8) :
+    decodeIsSomeStep () L = some (decodeIsSome (Nat.pair tag payload)).toNat := by
+  rcases ht with rfl | rfl | rfl | rfl | rfl <;> by_cases hp : payload = 0 <;>
+    simp [decodeIsSomeStep, hlen, decodeIsSome_pair, hp]
+
+private lemma decodeIsSomeStep_binary {tag payload : ℕ} {L : List ℕ}
+    (hlen : L.length = Nat.pair tag payload) (ht : tag = 4 ∨ tag = 5 ∨ tag = 6)
+    (hlookup : ∀ k < Nat.pair tag payload, L[k]? = some (decodeIsSome k).toNat) :
+    decodeIsSomeStep () L = some (decodeIsSome (Nat.pair tag payload)).toNat := by
+  have hpos : 1 ≤ tag := by omega
+  have hl := hlookup _ (unpair_fst_lt_pair hpos)
+  have hr := hlookup _ (unpair_snd_lt_pair hpos)
+  rcases ht with rfl | rfl | rfl <;>
+    simp [decodeIsSomeStep, hlen, hl, hr, decodeIsSome_pair, Bool.toNat]
 
 /-- **The definedness step function is correct.** For a natural number $n$, let $b_n$ be $1$ if
 the computable decoder returns an oracle code on $n$, and $0$ otherwise. For every natural number
@@ -913,106 +665,13 @@ theorem decodeIsSomeStep_correct (m : ℕ) :
   have hlookup : ∀ k < Nat.pair tag payload,
       L[k]? = some ((decodeIsSome k).toNat) := by
     intro k hk
-    simp [hL, List.getElem?_map, List.getElem?_range, hk]
-  have htag : tag = 0 ∨ tag = 1 ∨ tag = 2 ∨ tag = 3 ∨ tag = 4 ∨ tag = 5 ∨
-      tag = 6 ∨ tag = 7 ∨ tag = 8 ∨ 8 < tag := by omega
-  rcases htag with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | hgt
-  · have hstep : decodeIsSomeStep () L =
-        some (if payload = 0 then 1 else 0) := by
-      simp [decodeIsSomeStep, hLlen, Nat.unpair_pair]
-    rw [hstep]
-    by_cases hp : payload = 0 <;> simp [decodeIsSome_pair, hp]
-  · have hstep : decodeIsSomeStep () L =
-        some (if payload = 0 then 1 else 0) := by
-      simp [decodeIsSomeStep, hLlen, Nat.unpair_pair]
-    rw [hstep]
-    by_cases hp : payload = 0 <;> simp [decodeIsSome_pair, hp]
-  · have hstep : decodeIsSomeStep () L =
-        some (if payload = 0 then 1 else 0) := by
-      simp [decodeIsSomeStep, hLlen, Nat.unpair_pair]
-    rw [hstep]
-    by_cases hp : payload = 0 <;> simp [decodeIsSome_pair, hp]
-  · have hstep : decodeIsSomeStep () L =
-        some (if payload = 0 then 1 else 0) := by
-      simp [decodeIsSomeStep, hLlen, Nat.unpair_pair]
-    rw [hstep]
-    by_cases hp : payload = 0 <;> simp [decodeIsSome_pair, hp]
-  · have hsub1 : payload.unpair.1 < Nat.pair 4 payload :=
-      unpair_fst_lt_pair (by decide : 1 ≤ 4)
-    have hsub2 : payload.unpair.2 < Nat.pair 4 payload :=
-      unpair_snd_lt_pair (by decide : 1 ≤ 4)
-    have hl1 := hlookup _ hsub1
-    have hl2 := hlookup _ hsub2
-    have hstep : decodeIsSomeStep () L =
-        some (if (decodeIsSome payload.unpair.1).toNat = 1 ∧
-          (decodeIsSome payload.unpair.2).toNat = 1 then 1 else 0) := by
-      simp [decodeIsSomeStep, hLlen, Nat.unpair_pair, hl1, hl2]
-    rw [hstep]
-    cases ha : decodeIsSome payload.unpair.1 <;> cases hb : decodeIsSome payload.unpair.2 <;>
-      simp [decodeIsSome_pair, ha, hb]
-  · have hsub1 : payload.unpair.1 < Nat.pair 5 payload :=
-      unpair_fst_lt_pair (by decide : 1 ≤ 5)
-    have hsub2 : payload.unpair.2 < Nat.pair 5 payload :=
-      unpair_snd_lt_pair (by decide : 1 ≤ 5)
-    have hl1 := hlookup _ hsub1
-    have hl2 := hlookup _ hsub2
-    have hstep : decodeIsSomeStep () L =
-        some (if (decodeIsSome payload.unpair.1).toNat = 1 ∧
-          (decodeIsSome payload.unpair.2).toNat = 1 then 1 else 0) := by
-      simp [decodeIsSomeStep, hLlen, Nat.unpair_pair, hl1, hl2]
-    rw [hstep]
-    cases ha : decodeIsSome payload.unpair.1 <;> cases hb : decodeIsSome payload.unpair.2 <;>
-      simp [decodeIsSome_pair, ha, hb]
-  · have hsub1 : payload.unpair.1 < Nat.pair 6 payload :=
-      unpair_fst_lt_pair (by decide : 1 ≤ 6)
-    have hsub2 : payload.unpair.2 < Nat.pair 6 payload :=
-      unpair_snd_lt_pair (by decide : 1 ≤ 6)
-    have hl1 := hlookup _ hsub1
-    have hl2 := hlookup _ hsub2
-    have hstep : decodeIsSomeStep () L =
-        some (if (decodeIsSome payload.unpair.1).toNat = 1 ∧
-          (decodeIsSome payload.unpair.2).toNat = 1 then 1 else 0) := by
-      simp [decodeIsSomeStep, hLlen, Nat.unpair_pair, hl1, hl2]
-    rw [hstep]
-    cases ha : decodeIsSome payload.unpair.1 <;> cases hb : decodeIsSome payload.unpair.2 <;>
-      simp [decodeIsSome_pair, ha, hb]
-  · have hsub : payload < Nat.pair 7 payload :=
-      pair_gt_snd_of_pos (by decide : 1 ≤ 7)
-    have hl := hlookup _ hsub
-    have hstep : decodeIsSomeStep () L =
-        some (if (decodeIsSome payload).toNat = 1 then 1 else 0) := by
-      simp [decodeIsSomeStep, hLlen, Nat.unpair_pair, hl]
-    rw [hstep]
-    cases ha : decodeIsSome payload <;> simp [decodeIsSome_pair, ha]
-  · have hstep : decodeIsSomeStep () L =
-        some (if payload = 0 then 1 else 0) := by
-      simp [decodeIsSomeStep, hLlen, Nat.unpair_pair]
-    rw [hstep]
-    by_cases hp : payload = 0 <;> simp [decodeIsSome_pair, hp]
-  · have e0 : tag ≠ 0 := by omega
-    have e1 : tag ≠ 1 := by omega
-    have e2 : tag ≠ 2 := by omega
-    have e3 : tag ≠ 3 := by omega
-    have e4 : tag ≠ 4 := by omega
-    have e5 : tag ≠ 5 := by omega
-    have e6 : tag ≠ 6 := by omega
-    have e7 : tag ≠ 7 := by omega
-    have e8 : tag ≠ 8 := by omega
-    have hstep : decodeIsSomeStep () L = some 0 := by
-      simp [decodeIsSomeStep, hLlen, Nat.unpair_pair, e0, e1, e2, e3, e4, e5, e6, e7, e8]
-    rw [hstep]
-    have h0 : ¬(tag = 0 ∧ payload = 0) := by omega
-    have h1 : ¬(tag = 1 ∧ payload = 0) := by omega
-    have h2 : ¬(tag = 2 ∧ payload = 0) := by omega
-    have h3 : ¬(tag = 3 ∧ payload = 0) := by omega
-    have h4 : ¬tag = 4 := by omega
-    have h5 : ¬tag = 5 := by omega
-    have h6 : ¬tag = 6 := by omega
-    have h7 : ¬tag = 7 := by omega
-    have h8 : ¬(tag = 8 ∧ payload = 0) := by omega
-    simp [decodeIsSome_pair, ite_eq_right h0, ite_eq_right h1, ite_eq_right h2,
-      ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
-      ite_eq_right h7, ite_eq_right h8]
+    simp [hL, hk]
+  obtain ht | ht | rfl | hinvalid := oracleTag_cases tag
+  · exact decodeIsSomeStep_leaf hLlen ht
+  · exact decodeIsSomeStep_binary hLlen ht hlookup
+  · have hl := hlookup payload (pair_gt_snd_of_pos (by decide))
+    simp [decodeIsSomeStep, hLlen, hl, decodeIsSome_pair, Bool.toNat]
+  · simp (disch := decide) [decodeIsSomeStep, hLlen, decodeIsSome_pair, hinvalid]
 
 /-- **The definedness predicate is primitive recursive.** The function $\mathbb{N} \to \mathbb{N}$
 sending $n$ to $1$ if $n$ decodes to an oracle code under the computable decoder and to $0$
