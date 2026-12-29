@@ -27,7 +27,7 @@ Local finiteness is tested in the original compactified topology.
 Source: D'Agnolo--Kashiwara1311.2374v2 Definitions4.9.1--2, printed58;
 the standard subanalytic two-point compactification by reciprocal charts.
 Mathlib56a005 native sheaf direct image, submodules, Q, cohomology and
-EReal, Apache2.0; exactness and Ind comparison proofs are separate Wanted.
+EReal, Apache2.0; exactness and boundedness proofs are separate Wanted.
 -/
 
 set_option autoImplicit false
