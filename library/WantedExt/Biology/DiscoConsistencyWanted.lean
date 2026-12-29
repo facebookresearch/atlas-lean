@@ -52,9 +52,15 @@ instance {α : Type*} [DecidableEq α] (t : TaggedTree α) (a b c d : α) :
   unfold DisplaysQuartet
   infer_instance
 
+/-- The trees `t` and `u` have the same leaves, each label with the same multiplicity, and display
+the same quartets: for any four distinct labels `a`, `b`, `c`, `d` of leaves of `t`, there is a
+vertex of `t` with `a` and `b` but neither `c` nor `d` among the labels below it, or with `c` and
+`d` but neither `a` nor `b`, exactly when there is such a vertex of `u` (`DisplaysQuartet`). If no
+label occurs twice, such a vertex exists exactly when an edge separates `a, b` from `c, d`, and the
+position of the root, the order of the children and the tags make no difference. -/
 def SameUnrooted {α : Type*} [DecidableEq α] (t u : TaggedTree α) : Prop :=
   (leaves t).Perm (leaves u) ∧
-    ∀ a b c d, [a, b, c, d].Nodup →
+    ∀ a ∈ labels t, ∀ b ∈ labels t, ∀ c ∈ labels t, ∀ d ∈ labels t, [a, b, c, d].Nodup →
       (DisplaysQuartet t a b c d ↔ DisplaysQuartet u a b c d)
 
 /-- A leaf carries a gene-copy identity independently of its species label. -/
