@@ -44,28 +44,6 @@ private abbrev Bits := List Bool
 
 /-! ### Facets and ridges -/
 
-private theorem listed_card {d : ℕ} {i : ShellabilityInstance} (hi : WellFormed d i)
-    {F : Face} (hF : F ∈ i.map List.toFinset) : F.card = d + 1 := by
-  obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hF
-  obtain ⟨hn, hl⟩ := (wellFormed_iff d i).mp hi |>.2 s hs
-  exact (List.toFinset_card_of_nodup hn).trans hl
-
-private theorem facet_iff {d : ℕ} {i : ShellabilityInstance} (hi : WellFormed d i) (F : Face) :
-    IsFacet (complex i) F ↔ F ∈ i.map List.toFinset := by
-  have mem := mem_complex i
-  have listed {G : Face} (h : G ∈ i.map List.toFinset) : G ∈ complex i :=
-    (mem G).mpr ⟨G, h, Finset.Subset.refl _⟩
-  constructor
-  · intro h
-    obtain ⟨G, hG, hFG⟩ := (mem F).mp h.1
-    rwa [← h.2 G (listed hG) hFG]
-  · intro hF
-    refine ⟨listed hF, fun G hG hFG => ?_⟩
-    obtain ⟨H, hH, hGH⟩ := (mem G).mp hG
-    have he := Finset.eq_of_subset_of_card_le (hFG.trans hGH)
-      (by rw [listed_card hi hH, listed_card hi hF])
-    exact Finset.Subset.antisymm (he.symm ▸ hGH) hFG
-
 -- For the predecessor G of F, H witnesses a ridge of F containing F ∩ G.
 private def Ridge (F G H : Face) : Prop := ∃ v ∈ F, v ∉ G ∧ F.erase v ⊆ H
 
