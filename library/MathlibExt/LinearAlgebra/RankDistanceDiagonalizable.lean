@@ -18,6 +18,7 @@ import Mathlib.Algebra.Polynomial.Taylor
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import MathlibExt.Analysis.Control.PolePlacement
+import MathlibExt.LinearAlgebra.InvariantSymplecticForm
 import MathlibExt.LinearAlgebra.Matrix.JordanNormalForm
 
 /-!
@@ -461,26 +462,6 @@ private theorem count_le_finrank_inf (A : End K V) {k : ℕ} (d : Fin k → ℕ)
   rw [finrank_span_eq_card (b.linearIndependent.comp head hi)] at h
   exact Nat.card_eq_fintype_card (α := I) ▸ h
 
-private theorem coordinates (A : End K V) {k : ℕ} (d : Fin k → ℕ) (a : Fin k → K)
-    (b : Basis (Σ i, Fin (d i + 1)) K V) (hz : ∀ i, A (b ⟨i, 0⟩) = a i • b ⟨i, 0⟩)
-    (hs : ∀ i (j : Fin (d i)), A (b ⟨i, j.succ⟩) = a i • b ⟨i, j.succ⟩ + b ⟨i, j.castSucc⟩) :
-    ∃ e : V ≃ₗ[K] ((i : Fin k) → Fin (d i + 1) → K),
-      ∀ x, e (A x) = piMap (fun i => JB (d i + 1) (a i)) (e x) := by
-  let e := b.equivFun.trans (LinearEquiv.piCurry K fun i (_ : Fin (d i + 1)) => K)
-  refine ⟨e, fun x => ?_⟩
-  have h := A.toMatrix_mulVec_repr b b x
-  rw [LinearMap.toMatrix_eq_blockDiagonal_jordanBlock d b A a hz hs] at h
-  funext i j
-  change b.repr (A x) ⟨i, j⟩ = _
-  rw [← congrFun h ⟨i, j⟩]
-  change (∑ q : Σ l, Fin (d l + 1),
-    Matrix.blockDiagonal' (fun l => jordanBlock (d l + 1) (a l)) ⟨i, j⟩ q * b.repr x q) =
-    ∑ r, jordanBlock (d i + 1) (a i) j r * b.repr x ⟨i, r⟩
-  rw [Fintype.sum_sigma, Finset.sum_eq_single i]
-  · simp
-  · intro l _ hl; simp [Matrix.blockDiagonal'_apply_ne _ _ _ hl.symm]
-  · simp
-
 end DiagonalizationDistance
 
 namespace Module.End
@@ -515,7 +496,7 @@ public theorem isLeast_rank_sub_diagonalizable_of_jordanBasis (A : End K V) {m :
     apply Finset.sup_le
     intro i _
     exact (count_le_finrank_inf A d a b h0 hs (a i)).trans (lowerBound_of_diag A D hD (a i))
-  obtain ⟨e, he⟩ := coordinates A d a b h0 hs
+  obtain ⟨e, he⟩ := SymplecticIsometry.jordan_coordinates A d a b h0 hs
   obtain ⟨D, hD, hr⟩ := near_pull e he (near_piMap_jordanBlocks d a)
   refine ⟨⟨D, hD, le_antisymm hr (lower D hD)⟩, ?_⟩
   rintro _ ⟨S, hS, rfl⟩
