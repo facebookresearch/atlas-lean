@@ -7,14 +7,20 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.MeasureTheory.Measure.Portmanteau
-public import Mathlib.Probability.BrownianMotion.Basic
-public import Mathlib.Probability.Distributions.Uniform
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.UniformOn
 public import Mathlib.Topology.ContinuousMap.Compact
+
+/-!
+# Cubical complexes, crossing cylinders and the cubical random walk
+
+The model behind the convergence of random walks to Brownian motion on cubical complexes: unit
+cubes and their faces, cubical complexes with their face atlases, reduced crossing walks, the
+crossing cylinders of paths and their weights, and the moves of the random walk.
+-/
 
 @[expose] public section
 
@@ -269,66 +275,5 @@ noncomputable def moveMeasure (n : ℕ) (t₀ : ℝ) (m : ℕ) : Measure (Fin n 
   (uniformOn (Set.univ : Set (Fin n))).prod
     ((cond volume (Set.Ioo (-Real.sqrt (3 * t₀ / m)) (Real.sqrt (3 * t₀ / m)))).prod
       (cond volume (Set.Ico (0 : ℝ) 1)))
-
-/-- Endpoint convergence of Algorithm 1 to Brownian motion on a locally finite cubical complex.
-The dimension is positive so that uniform coordinate selection is defined. The finite face
-atlas enumerates every incident cube, including the current cube. The Brownian specification
-uses Definition 5's crossing sigma algebra and its cylinder formula: independent standard real
-Brownian coordinates are folded at zero and one, then lifted with independent uniform face
-choices. The path domain discards paths that meet codimension-two faces or end on a
-codimension-one face. Endpoint measurability is required only for
-that restricted sigma algebra. For the walk, only eventually admissible indices `m > 0` with
-`sqrt (3 t₀ / m) < 1` are constrained; their increments have variance `t₀ / m`, and the endpoint
-is taken after exactly `mn` moves. Linear interpolation has the same endpoint.
-
-The conclusion concerns endpoint probability measures, together with the null-boundary Borel
-set formulation, and imposes no curvature assumption.
-
-Sources: T. M. W. Nye, "Convergence of random walks to Brownian motion on cubical complexes"
-(2015), Definition 5, Algorithm 1, Theorem 10 and Section 5,
-https://doi.org/10.48550/arXiv.1508.02906; published as "Random walks and Brownian motion on
-cubical complexes", Stochastic Processes and their Applications 130 (2020), 2185–2199,
-https://doi.org/10.1016/j.spa.2019.06.013. -/
-theorem_wanted tendsto_randomWalk_brownian_endpoint
-    (n : ℕ) (hn : 0 < n) (X : Type*) [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
-    (C : CubicalComplex n X) (htop : Nonempty (C.Cell n))
-    (hloc : LocallyFinite (fun c : Σ k, C.Cell k => Set.range (C.chart c.1 c.2)))
-    (hconn : (incidenceGraph C).Connected) (A : FaceAtlas C)
-    (t₀ : ℝ) (ht : 0 < t₀) (c₀ : C.Cell n) (u₀ : Cube n)
-    (hu : u₀ ∈ cubeInterior n)
-    (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-    (b : Fin n → ℝ≥0 → Ω → ℝ)
-    (hb : ∀ i, IsBrownianReal (b i) P)
-    (hind : iIndepFun (fun i ω t => b i t ω) P)
-    (ρ : Ω → C(Set.Icc (0 : ℝ) t₀, Cube n))
-    (hρ : ∀ᵐ ω ∂P, ∀ t i, (ρ ω t).1 i =
-      foldCoordinate (u₀.1 i + b i ⟨t.1, t.2.1⟩ ω))
-    (R : ProbabilityMeasure C(Set.Icc (0 : ℝ) t₀, Cube n))
-    (hR : HasLaw ρ (R : Measure _) P)
-    (B : @Measure (RegularPath C A c₀ t₀ ht (C.chart n c₀ u₀))
-      (crossingMeasurableSpace C A c₀ t₀ ht (C.chart n c₀ u₀)))
-    (hB : @IsProbabilityMeasure _
-      (crossingMeasurableSpace C A c₀ t₀ ht (C.chart n c₀ u₀)) B)
-    (hB_cyl : ∀ (w : CrossingWalk C A c₀) (U : Set X), MeasurableSet U →
-      B (Subtype.val ⁻¹' crossingCylinder C A c₀ t₀ ht (C.chart n c₀ u₀) w U) =
-        crossingWeight w * (R : Measure _) (projectedCylinder C A c₀ t₀ ht w U))
-    (hB_eval : @Measurable _ _
-      (crossingMeasurableSpace C A c₀ t₀ ht (C.chart n c₀ u₀)) _ regularEndpoint)
-    (μ : ProbabilityMeasure X)
-    (hμ : ∀ U : Set X, MeasurableSet U →
-      (μ : Measure X) U = B (regularEndpoint ⁻¹' U))
-    (ΩW : Type*) [MeasurableSpace ΩW]
-    (PW : ℕ → Measure ΩW) (input : ℕ → ℕ → ΩW → Fin n × ℝ × ℝ)
-    (W : ℕ → ProbabilityMeasure X)
-    (hW : ∀ᶠ m : ℕ in atTop, 0 < m ∧ Real.sqrt (3 * t₀ / m) < 1 ∧
-      IsProbabilityMeasure (PW m) ∧ iIndepFun (input m) (PW m) ∧
-      (∀ j, HasLaw (input m j) (moveMeasure n t₀ m) (PW m)) ∧
-      HasLaw (fun ω => C.chart n
-        (runWalk C A (c₀, u₀) (fun j => input m j ω) (m * n)).1
-        (runWalk C A (c₀, u₀) (fun j => input m j ω) (m * n)).2)
-        (W m : Measure X) (PW m)) :
-    Tendsto W atTop (𝓝 μ) ∧
-      ∀ U : Set X, MeasurableSet U → (μ : Measure X) (frontier U) = 0 →
-        Tendsto (fun m => (W m : Measure X) U) atTop (𝓝 ((μ : Measure X) U))
 
 end WantedExt.Biology.CubicalRandomWalkWanted
