@@ -86,11 +86,8 @@ private theorem mem_links {i j : ℕ} : (i, j) ∈ links r V ↔
   · rintro ⟨hlt, a, b, ha, hb, hab⟩
     exact ⟨a, i, b, j, ⟨⟨ha, hb⟩, hlt, hab⟩, rfl, rfl⟩
 
-private theorem nodup_positions (l : List α) : (l.zipIdx.map Prod.snd).Nodup :=
-  List.zipIdx_map_snd 0 l ▸ List.nodup_range'
-
 private theorem nodup_links : (links r V).Nodup := by
-  have hz := nodup_positions V
+  have hz := List.nodup_zipIdx_map_snd V
   refine List.Nodup.map_on ?_ (((hz.of_map _).product (hz.of_map _)).filter _)
   rintro ⟨a, b⟩ hx ⟨c, d⟩ hy h
   obtain ⟨ha, hb⟩ := List.mem_product.mp (List.mem_filter.mp hx).1
@@ -275,7 +272,7 @@ private theorem mem_vertices {φ : CNF} {v : Label} : v ∈ vertices φ ↔
 private theorem nodup_byPosition {α β : Type} (key : β → ℕ) {f : α × ℕ → List β}
     (hf : ∀ a, (f a).Nodup) (hk : ∀ a, ∀ b ∈ f a, key b = a.2) (l : List α) :
     (l.zipIdx.flatMap f).Nodup :=
-  List.nodup_flatMap.mpr ⟨fun a _ => hf a, (List.pairwise_map.mp (nodup_positions l)).imp
+  List.nodup_flatMap.mpr ⟨fun a _ => hf a, (List.pairwise_map.mp (List.nodup_zipIdx_map_snd l)).imp
     fun hab x hx hy => hab ((hk _ x hx).symm.trans (hk _ x hy))⟩
 
 private theorem nodup_vertices (φ : CNF) : (vertices φ).Nodup := by
