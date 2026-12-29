@@ -5,7 +5,7 @@ finite monoids with varieties of languages, and Reiterman's theorem describes va
 identities. Simon's theorem characterizes the piecewise testable languages by $\mathcal{J}$-trivial monoids, the locally
 testable languages are those whose syntactic semigroup is locally idempotent and commutative, and the Krohn–Rhodes theorem
 shows that every finite monoid divides a wreath product of groups and copies of a three-element aperiodic monoid. The star-free languages, characterized by aperiodic monoids,
-are in [first-order definable word languages are exactly the star-free languages](first-order-definable-languages-are-star-free.md).
+are in [first-order definable, star-free and aperiodic word languages coincide](first-order-definable-star-free-and-aperiodic-languages-coincide.md).
 The closure properties of aperiodic monoids, the pseudovariety of aperiodic finite monoids, and the direction of
 Schützenberger's theorem that star-free languages have aperiodic syntactic monoids have a topic of their own below.
 
@@ -33,4 +33,7 @@ Schützenberger's theorem that star-free languages have aperiodic syntactic mono
 - [The empty word is excluded](not-mem-nil.md)
 - [Positive local testability implies local testability](of-positive.md)
 - [Finite-window consequence of local testability](exists-window.md)
-- [First-order definable word languages are exactly the star-free languages](first-order-definable-languages-are-star-free.md)
+- [Star-free languages are first-order definable](star-free-languages-are-first-order-definable.md)
+- [Every first-order definable language of finite words is star-free](every-first-order-definable-language-is-star-free.md)
+- [McNaughton–Papert theorem: first-order definable word languages are the star-free languages](mcnaughton-papert-theorem.md)
+- [First-order definable, star-free and aperiodic word languages coincide](first-order-definable-star-free-and-aperiodic-languages-coincide.md)

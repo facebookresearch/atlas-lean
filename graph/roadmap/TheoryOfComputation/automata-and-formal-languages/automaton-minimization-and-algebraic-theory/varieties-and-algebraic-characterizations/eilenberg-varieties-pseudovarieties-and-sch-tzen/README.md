@@ -13,4 +13,5 @@
 - [A one-letter language has an aperiodic syntactic monoid](of-syntactic-monoid-singleton.md)
 - [Concatenation preserves aperiodic syntactic monoids](of-syntactic-monoid-concat.md)
 - [Star-free languages have aperiodic syntactic monoids](aperiodic-syntactic-monoid.md)
+- [Recognition by a finite aperiodic monoid is aperiodicity of the syntactic monoid](recognition-by-finite-aperiodic-monoids.md)
 - [Is Star Free](is-star-free.md)
