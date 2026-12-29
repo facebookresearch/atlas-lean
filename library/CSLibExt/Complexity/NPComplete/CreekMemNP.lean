@@ -10,12 +10,13 @@ module
 
 public import CSLibExt.Complexity.NPComplete.CreekDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Data.Fintype.Prod
 
@@ -35,9 +36,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.Creek
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MaximumWeightConnectedSubgraph (polyNatAdd length_encode_list_le)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le size_le_self)
+open DecodedInputTests
 
 -- Each mark pairs a lattice coordinate with its label in the certificate.
 local notation "Mark" => (ℕ × ℕ) × ℕ
@@ -332,73 +333,9 @@ private theorem complete {i : CreekInstance} (hw : WellFormed i) (hf : CreekFeas
       omega
     · omega
 
-/-! ### The verifier on raw bit strings -/
+/-! ### Checking the decoded lattice -/
 
--- The first frame of a mark or of either header field holds a pair of coordinates.
-private def readCoords (e : Bits) : ℕ × ℕ :=
-  (decodeNat (firstFrame (firstFrame e)), decodeNat (afterFrame (firstFrame e)))
-
-private def mark (e : Bits) : Mark := (readCoords e, decodeNat (afterFrame e))
-private def base (w : Bits) := readCoords (afterFrame w)
-
-private theorem mark_decode {b : Bits} {e : Mark} (h : bitDecode b = some e) : mark b = e := by
-  obtain ⟨⟨a, c⟩, d⟩ := e
-  obtain ⟨hp, hd⟩ := decode_pair_fields h
-  obtain ⟨ha, hc⟩ := decode_pair_fields hp
-  simp only [mark, readCoords, Option.some.inj ha, Option.some.inj hc, Option.some.inj hd]
-
-private def someMark (P : Bits → Mark → Bool) (c l : Bits) :=
-  anyF (fun z b => P z (mark b)) c l
-
-private theorem someMark_eq {l : Bits} {L : List Mark} (hl : bitDecode l = some L)
-    (P : Bits → Mark → Bool) (c : Bits) : someMark P c l = L.any (P c) :=
-  anyF_decode hl fun _ _ h => by rw [mark_decode h]
-
-private def same (p q : ℕ × ℕ) := decide (p.1 = q.1) && decide (p.2 = q.2)
-
-private theorem same_iff (p q : ℕ × ℕ) : same p q = true ↔ p = q := by simp [same, Prod.ext_iff]
-
-private def shapeRaw (x w : Bits) : Bool :=
-  frameCountEq (firstFrame (firstFrame w)) x && decide (1 < (readCoords w).1) &&
-    decide (1 < (readCoords w).2) && allF (fun n r => frameCountEq n r &&
-      allF (fun _ a => decide (decodeNat a < 6)) [] r) (afterFrame (firstFrame w)) x
-
-private theorem shapeRaw_iff {x : Bits} {i : CreekInstance} (hx : bitDecode x = some i) (w : Bits) :
-    shapeRaw x w = true ↔ Shape i (readCoords w) := by
-  let Q (r : List ℕ) := decide (r.length = (readCoords w).2) && r.all fun a => decide (a < 6)
-  unfold shapeRaw
-  rw [frameCountEq_decode hx, allF_decode (Q := Q) hx]
-  · simp only [Q, Shape, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, and_assoc]
-    rfl
-  · intro b r hb
-    rw [frameCountEq_decode hb, allF_decode (Q := fun a => decide (a < 6)) hb]
-    · rfl
-    · intro p a hp
-      rw [Option.some.inj hp]
-
-private def blueRaw (e l : Bits) (t : Bool × Bool) : Bool :=
-  someMark (fun z f => decide (f.2 = 1) && corner t f.1 (mark z).1) e l
-
-private def value (x e : Bits) :=
-  frameAt (afterFrame (firstFrame e)) (frameAt (firstFrame (firstFrame e)) x)
-
-private def clueRaw (x e l : Bits) : Bool :=
-  decide (decodeNat (value x e) = 0) ||
-    decide (decodeNat (value x e) = tally (blueRaw e l) + 1)
-
-private def pointRaw (z e : Bits) : Bool :=
-  let w := afterFrame z
-  let l := afterFrame (afterFrame w)
-  let p := (mark e).1
-  let d := (mark e).2
-  decide (p.1 < (readCoords w).1) && decide (p.2 < (readCoords w).2) &&
-    (edge (readCoords w) p == decide (d = 0)) &&
-    (decide (p.1 + 1 = (readCoords w).1) || someMark (fun b f => down (mark b).1 f.1) e l) &&
-    (decide (p.2 + 1 = (readCoords w).2) || someMark (fun b f => right (mark b).1 f.1) e l) &&
-    (!decide (1 < d) ||
-      (!someMark (fun b f => same f.1 (mark b).1 && decide (f.2 = 1)) e l &&
-        (same p (base w) || someMark (fun b f => parent (mark b) f) e l))) &&
-    clueRaw (firstFrame z) e l
+private abbrev Cert := (ℕ × ℕ) × (ℕ × ℕ) × List Mark
 
 private def PointOk (i : CreekInstance) (s root : ℕ × ℕ) (L : List Mark) (e : Mark) : Prop :=
   (e.1.1 < s.1 ∧ e.1.2 < s.2) ∧ (edge s e.1 = true ↔ e.2 = 0) ∧
@@ -407,277 +344,137 @@ private def PointOk (i : CreekInstance) (s root : ℕ × ℕ) (L : List Mark) (e
   (1 < e.2 → (e.1, 1) ∉ L ∧ (e.1 = root ∨ ∃ f ∈ L, parent e f = true)) ∧
   (entry i e.1.1 e.1.2 = 0 ∨ entry i e.1.1 e.1.2 = tally (blueAt L e.1) + 1)
 
-private theorem pointRaw_iff {x w b : Bits} {i : CreekInstance} {L : List Mark} {e : Mark}
-    (hx : bitDecode x = some i) (hl : bitDecode (afterFrame (afterFrame w)) = some L)
-    (he : bitDecode b = some e) (hs : Shape i (readCoords w)) :
-    pointRaw (delimit x ++ w) b = true ↔ PointOk i (readCoords w) (base w) L e := by
-  have hm := mark_decode he
-  have hb : blueRaw b (afterFrame (afterFrame w)) = blueAt L e.1 := by
-    funext t
-    simp only [blueRaw, blueAt, someMark_eq hl, hm]
-  have hclear : (L.any fun f => same f.1 e.1 && decide (f.2 = 1)) = true ↔ (e.1, 1) ∈ L := by
-    simp only [List.any_eq_true, Bool.and_eq_true, same_iff, decide_eq_true_eq]
-    constructor
-    · rintro ⟨f, hf, h₁, h₂⟩
-      exact (show f = (e.1, 1) from Prod.ext h₁ h₂) ▸ hf
-    · exact fun h => ⟨_, h, rfl, rfl⟩
-  simp only [pointRaw, firstFrame_delimit, afterFrame_delimit, someMark_eq hl, hm,
-    Bool.and_eq_true, decide_eq_true_eq, PointOk]
-  by_cases h : e.1.1 < (readCoords w).1 ∧ e.1.2 < (readCoords w).2
-  · have hv : decodeNat (value x b) = entry i e.1.1 e.1.2 := by
-      rw [← hm] at h ⊢
-      have ha : (mark b).1.1 < i.length := hs.1.symm ▸ h.1
-      have hr := frameAt_decode hx (j := firstFrame (firstFrame b)) ha
-      have hc : (mark b).1.2 < i[(mark b).1.1].length := by
-        rw [(hs.2.2.2 _ (List.getElem_mem ha)).1]; exact h.2
-      have hk := frameAt_decode hr (j := afterFrame (firstFrame b)) hc
-      rw [entry, List.getD_eq_getElem _ _ ha, List.getD_eq_getElem _ _ hc]
-      exact Option.some.inj hk
-    rw [clueRaw, hb, hv]
-    have hborder : (edge (readCoords w) e.1 == decide (e.2 = 0)) = true ↔
-        (edge (readCoords w) e.1 = true ↔ e.2 = 0) := by
-      rw [beq_iff_eq, Bool.eq_iff_iff, decide_eq_true_iff]
-    simp only [hborder, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff,
-      Ne, hclear, decide_eq_true_eq]
-    simp only [same_iff, List.any_eq_true, and_assoc, ← imp_iff_not_or]
-  · exact iff_of_false (fun h' => h h'.1.1.1.1.1) (fun h' => h h'.1)
+private theorem valid_iff (i : CreekInstance) (s root : ℕ × ℕ) (L : List Mark) :
+    Valid i s root L ↔ Shape i s ∧ (∃ e ∈ L, e.1 = (0, 0)) ∧
+      (∃ e ∈ L, e.1 = root ∧ 1 < e.2) ∧ ∀ e ∈ L, PointOk i s root L e := by
+  constructor
+  · intro h
+    exact ⟨h.shape, h.start, h.white, fun e he => ⟨h.bounds e he, h.border e he,
+      h.south e he, h.east e he, fun hd => ⟨h.clear e he hd, h.step e he hd⟩, h.clue e he⟩⟩
+  · rintro ⟨hs, h₀, hw, hp⟩
+    exact ⟨hs, h₀, hw, fun e he => (hp e he).1, fun e he => (hp e he).2.1,
+      fun e he => (hp e he).2.2.1, fun e he => (hp e he).2.2.2.1,
+      fun e he hd => ((hp e he).2.2.2.2.1 hd).1, fun e he hd => ((hp e he).2.2.2.2.1 hd).2,
+      fun e he => (hp e he).2.2.2.2.2⟩
 
-private def checkLattice (x w : Bits) : Bool :=
-  let marks := afterFrame (afterFrame w)
-  shapeRaw x w && someMark (fun _ e => same e.1 (0, 0)) [] marks &&
-    someMark (fun c e => same e.1 (base c) && decide (1 < e.2)) w marks &&
-    allF pointRaw (delimit x ++ w) marks
+section Tests
 
-private theorem checkLattice_iff {x w : Bits} {i : CreekInstance} {L : List Mark}
-    (hx : bitDecode x = some i) (hl : bitDecode (afterFrame (afterFrame w)) = some L) :
-    checkLattice x w = true ↔ Valid i (readCoords w) (base w) L := by
-  classical
-  by_cases hs : Shape i (readCoords w)
-  · have hall : allF pointRaw (delimit x ++ w) (afterFrame (afterFrame w)) =
-        L.all (fun e => decide (PointOk i (readCoords w) (base w) L e)) := by
-      refine allF_decode hl fun b e he => ?_
-      rw [Bool.eq_iff_iff, decide_eq_true_iff, pointRaw_iff hx hl he hs]
-    simp only [checkLattice, hall, Bool.and_eq_true, shapeRaw_iff hx, someMark_eq hl,
-      List.any_eq_true, same_iff, List.all_eq_true, decide_eq_true_eq]
-    constructor
-    · rintro ⟨⟨⟨-, h₀⟩, hw⟩, hp⟩
-      exact ⟨hs, h₀, hw, fun e he => (hp e he).1, fun e he => (hp e he).2.1,
-        fun e he => (hp e he).2.2.1, fun e he => (hp e he).2.2.2.1,
-        fun e he hd => ((hp e he).2.2.2.2.1 hd).1, fun e he hd => ((hp e he).2.2.2.2.1 hd).2,
-        fun e he => (hp e he).2.2.2.2.2⟩
-    · intro h
-      exact ⟨⟨⟨hs, h.start⟩, h.white⟩, fun e he => ⟨h.bounds e he, h.border e he,
-        h.south e he, h.east e he, fun hd => ⟨h.clear e he hd, h.step e he hd⟩, h.clue e he⟩⟩
-  · have hn : ¬ Valid i (readCoords w) (base w) L := fun h => hs h.shape
-    simp [checkLattice, shapeRaw_iff hx, hs, hn]
+variable {A : Type} [BitstringEncoding A]
 
-private def verifyCreek (q : Bits × Bits) : Bool :=
-  (bitDecode (α := CreekInstance) q.1).isSome &&
-    (bitDecode (α := List Mark) (afterFrame (afterFrame q.2))).isSome && checkLattice q.1 q.2
+private theorem checksCoords {p q : A → ℕ × ℕ} (hp : Reads p) (hq : Reads q) :
+    Checks (fun z => p z = q z) := by
+  simp only [Prod.ext_iff]
+  exact (Checks.eq hp.fst hq.fst).and (Checks.eq hp.snd hq.snd)
 
-/-! ### Running time -/
+private theorem checksOffset {x a : A → ℕ} (hx : Reads x) (ha : Reads a) (b : Bool) :
+    Checks (fun z => offset b (x z) (a z) = true) := by
+  cases b <;> simp only [offset, Bool.false_eq_true, ite_false, ite_true, decide_eq_true_eq]
+  · exact Checks.eq hx ha
+  · exact Checks.eq (Decoded.Reads.add hx (Reads.const 1)) ha
 
--- The code need not be canonical, in particular when it comes from the input.
-private def Code (n : Bits → ℕ) : Prop :=
-  ∃ f : Bits → Bits, IsPolyTime f ∧ n = fun z => decodeNat (f z)
+-- Sum the four indicators for blue squares touching the lattice point.
+private theorem readsTally {L : A → List Mark} {p : A → ℕ × ℕ} (hl : Reads L) (hp : Reads p) :
+    Reads (fun z => tally (blueAt (L z) (p z))) := by
+  have blue (t : Bool × Bool) : Checks (fun z => blueAt (L z) (p z) t = true) := by
+    simp only [blueAt, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq, corner]
+    apply Checks.any hl
+    have e : Reads (fun z : A × Mark => z.2) := Reads.self.snd
+    exact (Checks.eq e.snd (Reads.const 1)).and
+      ((checksOffset e.fst.fst hp.fst.lift t.1).and (checksOffset e.fst.snd hp.snd.lift t.2))
+  have count (s : Finset (Bool × Bool)) :
+      Reads (fun z => ∑ t ∈ s, if blueAt (L z) (p z) t then 1 else (0 : ℕ)) := by
+    induction s using Finset.induction_on with
+    | empty => simpa using (Reads.const (α := A) 0)
+    | @insert t s ht ih =>
+      simp only [Finset.sum_insert ht]
+      apply Decoded.Reads.add _ ih
+      obtain ⟨f, hf, he⟩ := blue t
+      refine ⟨_, polyIte hf (polyConst (bitEncode 1)) (polyConst (bitEncode 0)), ?_⟩
+      intro w z hw
+      simp only [he hw]
+      split <;> exact bitDecode_bitEncode _
+  simpa only [tally, Finset.sum_boole, Nat.cast_id] using count Finset.univ
 
-private theorem codeConst (k : ℕ) : Code (fun _ => k) := by
-  refine ⟨_, polyConst (bitEncode k), funext fun _ => ?_⟩
-  exact (Option.some.inj (bitDecode_bitEncode k)).symm
+end Tests
 
-private theorem Code.eq {n m : Bits → ℕ} (hn : Code n) (hm : Code m) :
-    IsPolyTime fun z => decide (n z = m z) := by
-  obtain ⟨_, hn, rfl⟩ := hn
-  obtain ⟨_, hm, rfl⟩ := hm
-  exact polyNatEq hn hm
+private theorem checksPoint : Checks (fun z : (CreekInstance × Cert) × Mark =>
+    PointOk z.1.1 z.1.2.1 z.1.2.2.1 z.1.2.2.2 z.2) := by
+  have h : Reads (fun z : (CreekInstance × Cert) × Mark => z) := Reads.self
+  have e := h.snd
+  have s := h.fst.snd.fst
+  have hl := h.fst.snd.snd.snd
+  have south := Checks.eq (Decoded.Reads.add e.fst.fst (Reads.const 1)) s.fst
+  have east := Checks.eq (Decoded.Reads.add e.fst.snd (Reads.const 1)) s.snd
+  have f : Reads (fun z : ((CreekInstance × Cert) × Mark) × Mark => z.2) := Reads.self.snd
+  have a := e.lift (γ := Mark)
+  have downEF := (Checks.eq (Decoded.Reads.add a.fst.fst (Reads.const 1)) f.fst.fst).and
+    (Checks.eq a.fst.snd f.fst.snd)
+  have rightEF := (Checks.eq (Decoded.Reads.add a.fst.snd (Reads.const 1)) f.fst.snd).and
+    (Checks.eq a.fst.fst f.fst.fst)
+  simp only [PointOk, edge, down, right, parent, near, Bool.or_eq_true, Bool.and_eq_true,
+    decide_eq_true_eq]
+  apply Checks.and ((Checks.lt e.fst.fst s.fst).and (Checks.lt e.fst.snd s.snd))
+  apply Checks.and
+  · have hz := Checks.eq e.snd (Reads.const 0)
+    have hb := south.or east
+    simpa only [iff_iff_implies_and_implies] using (hb.imp hz).and (hz.imp hb)
+  apply Checks.and
+  · apply Checks.or south
+    apply Checks.any hl
+    exact downEF
+  apply Checks.and
+  · apply Checks.or east
+    apply Checks.any hl
+    exact rightEF
+  apply Checks.and
+  · apply Checks.imp (Checks.lt (Reads.const 1) e.snd)
+    apply Checks.and
+    · have clear := Checks.any (p := fun z d => d.1 = z.2.1 ∧ d.2 = 1) hl
+        ((checksCoords f.fst a.fst).and (Checks.eq f.snd (Reads.const 1)))
+      simpa [← Prod.ext_iff] using clear.not
+    apply Checks.or (checksCoords e.fst h.fst.snd.snd.fst)
+    apply Checks.any hl
+    apply Checks.and ((Checks.lt (Reads.const 1) f.snd).and (Checks.lt f.snd a.snd))
+    have downFE := (Checks.eq (Decoded.Reads.add f.fst.fst (Reads.const 1)) a.fst.fst).and
+      (Checks.eq f.fst.snd a.fst.snd)
+    have rightFE := (Checks.eq (Decoded.Reads.add f.fst.snd (Reads.const 1)) a.fst.snd).and
+      (Checks.eq f.fst.fst a.fst.fst)
+    exact ((downEF.or downFE).or rightEF).or rightFE
+  · have hv := Decoded.Reads.getD (Decoded.Reads.getD h.fst.fst e.fst.fst []) e.fst.snd 0
+    exact (Checks.eq hv (Reads.const 0)).or
+      (Checks.eq hv (Decoded.Reads.add (readsTally hl e.fst) (Reads.const 1)))
 
-private theorem Code.lt {n m : Bits → ℕ} (hn : Code n) (hm : Code m) :
-    IsPolyTime fun z => decide (n z < m z) := by
-  obtain ⟨_, hn, rfl⟩ := hn
-  obtain ⟨_, hm, rfl⟩ := hm
-  exact polyNatLt hn hm
-
-private theorem Code.succEq {n m : Bits → ℕ} (hn : Code n) (hm : Code m) :
-    IsPolyTime fun z => decide (n z + 1 = m z) := by
-  obtain ⟨_, hn, rfl⟩ := hn
-  obtain ⟨_, hm, rfl⟩ := hm
-  exact polyNatAdd hn (polyConst (bitEncode (1 : ℕ))) hm
-
-private def Coords (p : Bits → ℕ × ℕ) : Prop := Code (fun z => (p z).1) ∧ Code (fun z => (p z).2)
-
-private theorem coords {f : Bits → Bits} (hf : IsPolyTime f) : Coords (fun z => readCoords (f z)) :=
-  ⟨⟨_, (hf.comp polyFirstFrame).comp polyFirstFrame, rfl⟩,
-    ⟨_, (hf.comp polyFirstFrame).comp polyAfterFrame, rfl⟩⟩
-
-private theorem labelCode {f : Bits → Bits} (hf : IsPolyTime f) : Code (fun z => (mark (f z)).2) :=
-  ⟨_, hf.comp polyAfterFrame, rfl⟩
-
-private theorem Coords.same {p q : Bits → ℕ × ℕ} (hp : Coords p) (hq : Coords q) :
-    IsPolyTime fun z => Creek.same (p z) (q z) :=
-  combine Bool.and (hp.1.eq hq.1) (hp.2.eq hq.2)
-
-private theorem Coords.down {p q : Bits → ℕ × ℕ} (hp : Coords p) (hq : Coords q) :
-    IsPolyTime fun z => Creek.down (p z) (q z) :=
-  combine Bool.and (hp.1.succEq hq.1) (hp.2.eq hq.2)
-
-private theorem Coords.right {p q : Bits → ℕ × ℕ} (hp : Coords p) (hq : Coords q) :
-    IsPolyTime fun z => Creek.right (p z) (q z) :=
-  combine Bool.and (hp.2.succEq hq.2) (hp.1.eq hq.1)
-
-private theorem Code.offset {n m : Bits → ℕ} (hn : Code n) (hm : Code m) (t : Bool) :
-    IsPolyTime fun z => Creek.offset t (n z) (m z) := by
-  cases t
-  · exact hn.eq hm
-  · exact hn.succEq hm
-
-private theorem polySomeMark {P : Bits → Mark → Bool}
-    (h : IsPolyTime fun z => P (firstFrame z) (mark (afterFrame z)))
-    {c l : Bits → Bits} (hc : IsPolyTime c) (hl : IsPolyTime l) :
-    IsPolyTime fun z => someMark P (c z) (l z) :=
-  polyAnyF (P := fun b e => P b (mark e)) h hc hl
-
-private theorem polyBlue {e l : Bits → Bits} (he : IsPolyTime e) (hl : IsPolyTime l)
-    (t : Bool × Bool) : IsPolyTime fun z => blueRaw (e z) (l z) t := by
-  unfold blueRaw
-  refine polySomeMark ?_ he hl
-  have hp := coords polyAfterFrame
-  have hq := coords polyFirstFrame
-  exact combine Bool.and ((labelCode polyAfterFrame).eq (codeConst 1))
-    (combine Bool.and (hp.1.offset hq.1 t.1) (hp.2.offset hq.2 t.2))
-
--- A fixed truth table on four bits, with binary output.
-private theorem polyBranch {F : Bits → Bool → Bits} {g : Bits → Bool}
-    (hg : IsPolyTime g) (hF : ∀ b, IsPolyTime fun z => F z b) :
-    IsPolyTime fun z => F z (g z) := by
-  convert polyIte hg (hF true) (hF false) using 1
-  funext z
-  cases g z <;> rfl
-
-private theorem tallyCode {g : Bits → Bool × Bool → Bool}
-    (hg : ∀ t, IsPolyTime fun z => g z t) : Code (fun z => tally (g z) + 1) := by
-  let table (a b c d : Bool) : Bool × Bool → Bool
-    | (false, false) => a
-    | (false, true) => b
-    | (true, false) => c
-    | (true, true) => d
-  let out (a b c d : Bool) := bitEncode (tally (table a b c d) + 1)
-  refine ⟨fun z => out (g z (false, false)) (g z (false, true)) (g z (true, false))
-    (g z (true, true)), ?_, ?_⟩
-  · refine polyBranch (F := fun z a => out a (g z (false, true)) (g z (true, false))
-      (g z (true, true))) (hg _) fun a => ?_
-    refine polyBranch (F := fun z b => out a b (g z (true, false)) (g z (true, true)))
-      (hg _) fun b => ?_
-    refine polyBranch (F := fun z c => out a b c (g z (true, true))) (hg _) fun c => ?_
-    exact polyBranch (F := fun _ d => out a b c d) (hg _) fun d => polyConst _
-  · funext z
-    have ht : table (g z (false, false)) (g z (false, true)) (g z (true, false))
-        (g z (true, true)) = g z := by
-      funext ⟨a, b⟩
-      cases a <;> cases b <;> rfl
-    dsimp only [out]
-    rw [ht]
-    exact (Option.some.inj (bitDecode_bitEncode (tally (g z) + 1))).symm
-
-private theorem polyClue {x e l : Bits → Bits} (hx : IsPolyTime x) (he : IsPolyTime e)
-    (hl : IsPolyTime l) : IsPolyTime fun z => clueRaw (x z) (e z) (l z) := by
-  have hp := he.comp polyFirstFrame
-  have hv : Code (fun z => decodeNat (value (x z) (e z))) :=
-    ⟨_, polyFrameAt (hp.comp polyAfterFrame) (polyFrameAt (hp.comp polyFirstFrame) hx), rfl⟩
-  exact combine Bool.or (hv.eq (codeConst 0))
-    (hv.eq (tallyCode (g := fun z => blueRaw (e z) (l z)) (polyBlue he hl)))
-
-private theorem polyPoint : IsPolyTime fun z => pointRaw (firstFrame z) (afterFrame z) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hw := hF.comp hA
-  have hl := (hw.comp hA).comp hA
-  have hp := coords hA
-  have hq := coords hF
-  have hd := labelCode hA
-  have hs := coords hw
-  have hr := coords (hw.comp hA)
-  have h₁ := hp.1.succEq hs.1
-  have h₂ := hp.2.succEq hs.2
-  have hnear := combine Bool.or (combine Bool.or (combine Bool.or (hq.down hp) (hp.down hq))
-    (hq.right hp)) (hp.right hq)
-  have hpar : IsPolyTime fun z => parent (mark (firstFrame z)) (mark (afterFrame z)) :=
-    combine Bool.and (combine Bool.and ((codeConst 1).lt hd) (hd.lt (labelCode hF))) hnear
-  unfold pointRaw
-  refine combine Bool.and ?_ (polyClue (hF.comp hF) hA hl)
-  refine combine Bool.and ?_ (combine Bool.or (polyNotB ((codeConst 1).lt hd)) ?_)
-  · refine combine Bool.and ?_ (combine Bool.or h₂ (polySomeMark (hq.right hp) hA hl))
-    refine combine Bool.and ?_ (combine Bool.or h₁ (polySomeMark (hq.down hp) hA hl))
-    exact combine Bool.and (combine Bool.and (hp.1.lt hs.1) (hp.2.lt hs.2))
-      (combine (· == ·) (combine Bool.or h₁ h₂) (hd.eq (codeConst 0)))
-  · exact combine Bool.and (polyNotB (polySomeMark
-      (combine Bool.and (hp.same hq) (hd.eq (codeConst 1))) hA hl))
-      (combine Bool.or (hp.same hr) (polySomeMark hpar hA hl))
-
-private theorem polyShape {x w : Bits → Bits} (hx : IsPolyTime x) (hw : IsPolyTime w) :
-    IsPolyTime fun z => shapeRaw (x z) (w z) := by
-  have hs := coords hw
-  have hval : Code (fun z => decodeNat (afterFrame z)) := ⟨_, polyAfterFrame, rfl⟩
-  unfold shapeRaw
-  refine combine Bool.and (combine Bool.and (combine Bool.and
-    (polyFrameCountEq ((hw.comp polyFirstFrame).comp polyFirstFrame) hx)
-    ((codeConst 1).lt hs.1)) ((codeConst 1).lt hs.2)) ?_
-  refine polyAllF ?_ ((hw.comp polyFirstFrame).comp polyAfterFrame) hx
-  exact combine Bool.and (polyFrameCountEq polyFirstFrame polyAfterFrame)
-    (polyAllF (hval.lt (codeConst 6)) (polyConst []) polyAfterFrame)
-
-private theorem polyCheckLattice {x w : Bits → Bits} (hx : IsPolyTime x) (hw : IsPolyTime w) :
-    IsPolyTime fun z => checkLattice (x z) (w z) := by
-  have hl := (hw.comp polyAfterFrame).comp polyAfterFrame
-  have hp := coords polyAfterFrame
-  have hr := coords (polyFirstFrame.comp polyAfterFrame)
-  have hz : Coords (fun _ => (0, 0)) := ⟨codeConst 0, codeConst 0⟩
-  unfold checkLattice
-  refine combine Bool.and ?_ (polyAllF polyPoint (polyPack hx hw) hl)
-  exact combine Bool.and (combine Bool.and (polyShape hx hw)
-    (polySomeMark (hp.same hz) (polyConst []) hl)) (polySomeMark
-    (combine Bool.and (hp.same hr) ((codeConst 1).lt (labelCode polyAfterFrame))) hw hl)
-
-private theorem polyVerifyCreek : IsPolyTime verifyCreek := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hi := polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  have hm := polyDecodable_list (polyDecodable_prod
-    (polyDecodable_prod polyDecodable_nat polyDecodable_nat) polyDecodable_nat)
-  have h := combine Bool.and (combine Bool.and (hi _ hx)
-    (hm _ ((hw.comp polyAfterFrame).comp polyAfterFrame))) (polyCheckLattice hx hw)
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verifyCreek]
+private theorem checksValid : Checks (fun z : CreekInstance × Cert =>
+    Valid z.1 z.2.1 z.2.2.1 z.2.2.2) := by
+  have h : Reads (fun z : CreekInstance × Cert => z) := Reads.self
+  have s := h.snd.fst
+  have hl := h.snd.snd.snd
+  simp only [valid_iff, Shape]
+  apply Checks.and
+  · apply Checks.and (Checks.lengthEq h.fst s.fst)
+    apply Checks.and (Checks.lt (Reads.const 1) s.fst)
+    apply Checks.and (Checks.lt (Reads.const 1) s.snd)
+    apply Checks.all h.fst
+    apply Checks.and (Checks.lengthEq Reads.self.snd s.snd.lift)
+    apply Checks.all Reads.self.snd
+    exact Checks.lt Reads.self.snd (Reads.const 6)
+  apply Checks.and
+  · apply Checks.any hl
+    exact checksCoords Reads.self.snd.fst (Reads.const (0, 0))
+  apply Checks.and
+  · apply Checks.any hl
+    exact (checksCoords Reads.self.snd.fst h.snd.snd.fst.lift).and
+      (Checks.lt (Reads.const 1) Reads.self.snd.snd)
+  apply Checks.all hl
+  exact checksPoint
 
 /-! ### Certificate size and NP membership -/
 
-private def certificate (s root : ℕ × ℕ) (L : List Mark) : Bits :=
-  delimit (bitEncode s) ++ (delimit (bitEncode root) ++ bitEncode L)
-
-private theorem readCoords_encode (p : ℕ × ℕ) (tail : Bits) :
-    readCoords (delimit (bitEncode p) ++ tail) = p := by
-  obtain ⟨a, b⟩ := p
-  have hp : bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-  simp only [readCoords, hp, firstFrame_delimit, afterFrame_delimit,
-    Option.some.inj (bitDecode_bitEncode a), Option.some.inj (bitDecode_bitEncode b)]
-
-private theorem certificate_passes {x : Bits} {i : CreekInstance} {s root : ℕ × ℕ} {L : List Mark}
-    (hx : bitDecode x = some i) (h : Valid i s root L) :
-    verifyCreek (x, certificate s root L) = true := by
-  have hl : bitDecode (afterFrame (afterFrame (certificate s root L))) = some L := by
-    simp [certificate, bitDecode_bitEncode]
-  simp only [verifyCreek, hx, hl, Option.isSome_some, Bool.true_and, checkLattice_iff hx hl]
-  simpa only [base, certificate, afterFrame_delimit, readCoords_encode] using h
-
-private theorem certificate_length {x : Bits} {i : CreekInstance} {root : ℕ × ℕ} {L : List Mark}
-    (hx : bitDecode x = some i) (h : Valid i (i.length, (i.headD []).length) root L)
-    (hr : root.1 < i.length) (hc : root.2 < (i.headD []).length)
-    (hlen : L.length ≤ i.length * (i.headD []).length)
-    (hd : ∀ e ∈ L, e.2 ≤ i.length * (i.headD []).length + 2) :
-    (certificate (i.length, (i.headD []).length) root L).length ≤ 40 * (x.length + 1) ^ 4 := by
+private theorem shortCertificate {x : Bits} {i : CreekInstance}
+    (hx : bitDecode x = some i) (hw : WellFormed i) (hf : CreekFeasible i) :
+    ∃ c : Cert, Valid i c.1 c.2.1 c.2.2 ∧ (bitEncode c).length ≤ 40 * (x.length + 1) ^ 4 := by
+  obtain ⟨root, L, h, hr, hc, hlen, hd⟩ := complete hw hf
+  refine ⟨((i.length, (i.headD []).length), root, L), h, ?_⟩
   have hm := decoded_list_length_le hx
   have hn : (i.headD []).length ≤ x.length := by
     have hs := sum_le_of_decode (fun r : List ℕ => r.length)
@@ -688,28 +485,24 @@ private theorem certificate_length {x : Bits} {i : CreekInstance} {root : ℕ ×
       rw [List.headD_cons]
       exact (List.le_sum_of_mem (List.mem_map_of_mem List.mem_cons_self)).trans hs
   have ha := Nat.mul_le_mul hm hn
-  have sz (n : ℕ) : n.size ≤ n := Nat.size_le.mpr Nat.lt_two_pow_self
   have hp (p : ℕ × ℕ) (hp₁ : p.1 ≤ x.length) (hp₂ : p.2 ≤ x.length) :
       (bitEncode p).length ≤ 3 * x.length + 1 := by
-    change (delimit (bitEncode p.1) ++ bitEncode p.2).length ≤ _
-    rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      BinaryNatEncoding.length_bitEncode]
-    have := sz p.1
-    have := sz p.2
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    have := size_le_self p.1
+    have := size_le_self p.2
     omega
   have he (e : Mark) (he : e ∈ L) : (bitEncode e).length ≤
       6 * x.length + x.length * x.length + 5 := by
     obtain ⟨h₁, h₂⟩ := h.bounds e he
     have := hp e.1 (h₁.le.trans hm) (h₂.le.trans hn)
     have := hd e he
-    have := sz e.2
-    change (delimit (bitEncode e.1) ++ bitEncode e.2).length ≤ _
-    rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+    have := size_le_self e.2
+    rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  have hl := (length_encode_list_le _ L he).trans (Nat.mul_le_mul_right _ (hlen.trans ha))
-  have := hp root (hr.le.trans hm) (hc.le.trans hn)
-  have := hp (i.length, (i.headD []).length) hm hn
-  simp only [certificate, List.length_append, length_delimit]
+  have hl := (length_bitEncode_list_le he).trans (Nat.mul_le_mul_right _ (hlen.trans ha))
+  have hr' := hp root (hr.le.trans hm) (hc.le.trans hn)
+  have hs := hp (i.length, (i.headD []).length) hm hn
+  simp only [length_bitEncode_prod] at hr' hs ⊢
   nlinarith [Nat.zero_le (x.length ^ 3), Nat.zero_le (x.length ^ 4)]
 
 /-- **CREEK belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
@@ -717,20 +510,15 @@ polynomial time. -/
 public theorem creek_mem_NP :
     creekDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 40 * (Polynomial.X + 1) ^ 4, verifyCreek, polyVerifyCreek, fun x => ?_⟩
-  cases hx : bitDecode (α := CreekInstance) x with
-  | none => simp [creekDec, hx, verifyCreek]
-  | some i =>
-    simp only [creekDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨root, L, hv, hr, hc, hl, hd⟩ := complete hw hf
-      refine ⟨_, ?_, certificate_passes hx hv⟩
-      simpa only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
-        Polynomial.eval_X, Polynomial.eval_one] using certificate_length hx hv hr hc hl hd
-    · rintro ⟨w, -, hp⟩
-      simp only [verifyCreek, Bool.and_eq_true] at hp
-      obtain ⟨L, hl⟩ := Option.isSome_iff_exists.mp hp.1.2
-      exact sound ((checkLattice_iff hx hl).mp hp.2)
+  have hn := polyDecodable_nat
+  have hp := polyDecodable_prod hn hn
+  have hi : PolyDecodable CreekInstance := polyDecodable_list (polyDecodable_list hn)
+  have hc : PolyDecodable Cert :=
+    polyDecodable_prod hp (polyDecodable_prod hp (polyDecodable_list (polyDecodable_prod hp hn)))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ CreekFeasible i)
+    (check := fun i c => Valid i c.1 c.2.1 c.2.2) hi hc (Polynomial.C 40 * (Polynomial.X + 1) ^ 4)
+    (fun x => ?_) checksValid (fun _ _ h => sound h) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := CreekInstance) x <;> simp [creekDec, hx]
+  · simpa using shortCertificate hx hg.1 hg.2
 
 end MetaMathlibExt.Complexity.NPComplete.Creek
