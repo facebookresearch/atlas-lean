@@ -12,9 +12,10 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Convolution
+public import MathlibExt.Analysis.Complex.CauchyGreen.Basic
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.FDeriv.Congr
 import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
@@ -22,14 +23,9 @@ import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.SpecialFunctions.PolarCoord
-import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.ContDiff
-import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Topology.Compactness.LocallyCompact
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 
@@ -296,15 +292,6 @@ private noncomputable def hartogsextBarPartial
   (2 : ℂ)⁻¹ *
     (fderiv ℝ f x (EuclideanSpace.single i 1) +
       Complex.I * fderiv ℝ f x (EuclideanSpace.single i Complex.I))
-
-/-- **The Wirtinger derivative with respect to z̄.** For $f : \mathbb{C} \to \mathbb{C}$ and
-$z \in \mathbb{C}$, the Wirtinger derivative of $f$ at $z$ is
-$\frac{\partial f}{\partial \bar z}(z) = \frac{1}{2}\bigl(Df(z)(1) + i\,Df(z)(i)\bigr)$, where
-$Df(z)$ is the real derivative of $f$ at $z$, taken to be $0$ when $f$ is not real differentiable
-at $z$. When $f$ is real differentiable at $z$, this equals
-$\frac{1}{2}\bigl(\frac{\partial f}{\partial x}(z) + i\,\frac{\partial f}{\partial y}(z)\bigr)$. -/
-noncomputable def barDeriv (f : ℂ → ℂ) (z : ℂ) : ℂ :=
-  (2 : ℂ)⁻¹ * (fderiv ℝ f z 1 + Complex.I * fderiv ℝ f z Complex.I)
 
 private noncomputable def hartogsextBarEvalCLM
     {n : ℕ} (i : Fin n) :
@@ -606,30 +593,10 @@ private theorem hartogsext_barDeriv_slice
   rw [barDeriv, hartogsextBarPartial, hcomp'.fderiv]
   simp only [ContinuousLinearMap.comp_apply, hartogsextSingleCLM_apply]
 
-private noncomputable def hartogsextCauchyGreenKernel (z : ℂ) : ℂ :=
-  (Real.pi : ℂ)⁻¹ * z⁻¹
-
-private noncomputable def hartogsextCauchyGreenTransform (g : ℂ → ℂ) : ℂ → ℂ :=
-  hartogsextCauchyGreenKernel ⋆[ContinuousLinearMap.mul ℝ ℂ, volume] g
-
-private theorem hartogsext_cauchyGreenKernel_locallyIntegrable :
-    LocallyIntegrable hartogsextCauchyGreenKernel (volume : Measure ℂ) := by
-  refine locallyIntegrable_of_norm_le_rpow
-    (E := ℂ) (F := ℂ) (μ := volume) (C := Real.pi⁻¹) (α := 1)
-    (by norm_num [Complex.finrank_real_complex])
-    (by norm_num [Complex.finrank_real_complex]) ?_ ?_
-  · apply ae_of_all
-    intro z
-    simp only [hartogsextCauchyGreenKernel, norm_mul, norm_inv, Real.rpow_neg_one,
-      Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
-    exact le_rfl
-  · change AEStronglyMeasurable (fun z : ℂ ↦ (Real.pi : ℂ)⁻¹ * z⁻¹) volume
-    exact (measurable_const.mul measurable_id.inv).aestronglyMeasurable
-
 private noncomputable def hartogsextPartialCauchyGreen
     {n : ℕ} (i : Fin n) (g : EuclideanSpace ℂ (Fin n) → ℂ)
     (x : EuclideanSpace ℂ (Fin n)) : ℂ :=
-  hartogsextCauchyGreenTransform (hartogsextSlice i g x) (WithLp.ofLp x i)
+  Complex.cauchyGreenTransform (hartogsextSlice i g x) (WithLp.ofLp x i)
 
 private theorem hartogsext_contDiff_uncurry_slice
     {n : ℕ} {g : EuclideanSpace ℂ (Fin n) → ℂ}
@@ -688,13 +655,13 @@ private theorem hartogsext_contDiff_partialCauchyGreen
     (v := fun x : EuclideanSpace ℂ (Fin n) ↦ WithLp.ofLp x i)
     hcoord isOpen_univ (isCompact_closedBall (0 : ℂ) R)
     (fun p z hp hz ↦ hsupport p z hz)
-    hartogsext_cauchyGreenKernel_locallyIntegrable hparam.contDiffOn
+    Complex.locallyIntegrable_cauchyGreenKernel hparam.contDiffOn
   change ContDiff ℝ 1 (fun x : EuclideanSpace ℂ (Fin n) ↦
-    (hartogsextCauchyGreenKernel ⋆[ContinuousLinearMap.mul ℝ ℂ, volume]
+    (Complex.cauchyGreenKernel ⋆[ContinuousLinearMap.mul ℝ ℂ, volume]
       hartogsextSlice i g x) (WithLp.ofLp x i))
   have hconv' : ContDiffOn ℝ 1
       (fun x : EuclideanSpace ℂ (Fin n) ↦
-        (hartogsextCauchyGreenKernel ⋆[ContinuousLinearMap.mul ℝ ℂ, volume]
+        (Complex.cauchyGreenKernel ⋆[ContinuousLinearMap.mul ℝ ℂ, volume]
           hartogsextSlice i g x) (WithLp.ofLp x i)) Set.univ :=
     hconv.of_le (by norm_num)
   simpa only [contDiffOn_univ] using hconv'
@@ -756,7 +723,7 @@ private theorem hartogsext_fderiv_partialCauchyGreen_apply
     (hgc : HasCompactSupport g) (hg : ContDiff ℝ 1 g) (i : Fin n)
     (x v : EuclideanSpace ℂ (Fin n)) :
     fderiv ℝ (hartogsextPartialCauchyGreen i g) x v =
-      ∫ t : ℂ, hartogsextCauchyGreenKernel t *
+      ∫ t : ℂ, Complex.cauchyGreenKernel t *
         fderiv ℝ g (x - EuclideanSpace.single i t) v := by
   obtain ⟨R, hRpos, hsupport⟩ := hartogsext_slice_uniform_support hgc i
   let k : Set ℂ := Metric.closedBall 0 R
@@ -765,7 +732,7 @@ private theorem hartogsext_fderiv_partialCauchyGreen_apply
   have hq := hasFDerivAt_convolution_right_with_param
     (ContinuousLinearMap.mul ℝ ℂ) isOpen_univ hk
     (fun p z hp hz ↦ hsupport p z hz)
-    hartogsext_cauchyGreenKernel_locallyIntegrable hparam.contDiffOn
+    Complex.locallyIntegrable_cauchyGreenKernel hparam.contDiffOn
     (x, WithLp.ofLp x i) (Set.mem_univ x)
   let P : EuclideanSpace ℂ (Fin n) →L[ℝ] ℂ :=
     (EuclideanSpace.proj (𝕜 := ℂ) i).restrictScalars ℝ
@@ -785,7 +752,7 @@ private theorem hartogsext_fderiv_partialCauchyGreen_apply
     rfl
   have hcomp := hq.comp x hdiag
   have hcomp' : HasFDerivAt (hartogsextPartialCauchyGreen i g)
-      (((hartogsextCauchyGreenKernel ⋆[
+      (((Complex.cauchyGreenKernel ⋆[
         (ContinuousLinearMap.mul ℝ ℂ).precompR
           (EuclideanSpace ℂ (Fin n) × ℂ), volume]
           fun t : ℂ ↦ fderiv ℝ (Function.uncurry (hartogsextSlice i g)) (x, t))
@@ -812,7 +779,7 @@ private theorem hartogsext_fderiv_partialCauchyGreen_apply
       (hasFDerivAt_zero_of_eventually_const (0 : ℂ) hevent).fderiv
     exact ht hzero
   rw [convolution_precompR_apply (ContinuousLinearMap.mul ℝ ℂ)
-    hartogsext_cauchyGreenKernel_locallyIntegrable hDcompact hDcont
+    Complex.locallyIntegrable_cauchyGreenKernel hDcompact hDcont
     (WithLp.ofLp x i) (hartogsextDiagCLM i v)]
   simp only [convolution_def]
   apply integral_congr_ae
@@ -834,7 +801,7 @@ private theorem hartogsext_integrable_kernel_fderiv
     {n : ℕ} {g : EuclideanSpace ℂ (Fin n) → ℂ}
     (hgc : HasCompactSupport g) (hg : ContDiff ℝ 1 g) (i : Fin n)
     (x v : EuclideanSpace ℂ (Fin n)) :
-    Integrable (fun t : ℂ ↦ hartogsextCauchyGreenKernel t *
+    Integrable (fun t : ℂ ↦ Complex.cauchyGreenKernel t *
       fderiv ℝ g (x - EuclideanSpace.single i t) v) := by
   let a : EuclideanSpace ℂ (Fin n) → ℂ := fun y ↦ fderiv ℝ g y v
   have hac : HasCompactSupport a := hgc.fderiv_apply ℝ v
@@ -851,14 +818,14 @@ private theorem hartogsext_integrable_kernel_fderiv
     ha.comp (hartogsext_continuous_replace_right i x)
   have hexists := hsliceCompact.convolutionExists_right
     (ContinuousLinearMap.mul ℝ ℂ)
-    hartogsext_cauchyGreenKernel_locallyIntegrable hsliceContinuous
+    Complex.locallyIntegrable_cauchyGreenKernel hsliceContinuous
     (WithLp.ofLp x i)
   apply hexists.congr
   filter_upwards with t
   rw [ContinuousLinearMap.mul_apply']
-  change hartogsextCauchyGreenKernel t *
+  change Complex.cauchyGreenKernel t *
       fderiv ℝ g (hartogsextReplace i x (WithLp.ofLp x i - t)) v =
-    hartogsextCauchyGreenKernel t *
+    Complex.cauchyGreenKernel t *
       fderiv ℝ g (x - EuclideanSpace.single i t) v
   rw [hartogsextReplace_sub]
 
@@ -873,7 +840,7 @@ private theorem hartogsext_barPartial_partialCauchyGreen
     (EuclideanSpace.single j 1)]
   rw [hartogsext_fderiv_partialCauchyGreen_apply hgc hg i x
     (EuclideanSpace.single j Complex.I)]
-  unfold hartogsextPartialCauchyGreen hartogsextCauchyGreenTransform
+  unfold hartogsextPartialCauchyGreen Complex.cauchyGreenTransform
   simp only [convolution_def]
   have h1 := hartogsext_integrable_kernel_fderiv hgc hg i x
     (EuclideanSpace.single j 1)
@@ -884,7 +851,7 @@ private theorem hartogsext_barPartial_partialCauchyGreen
   apply integral_congr_ae
   filter_upwards with t
   rw [ContinuousLinearMap.mul_apply']
-  change _ = hartogsextCauchyGreenKernel t *
+  change _ = Complex.cauchyGreenKernel t *
     hartogsextBarPartial j g
       (hartogsextReplace i x (WithLp.ofLp x i - t))
   rw [hartogsextReplace_sub]
@@ -1001,430 +968,6 @@ private theorem hartogsext_differentiableAt_of_barPartial_eq_zero
       exact (hLsingle i (WithLp.ofLp y i)).symm
     _ = L y := by rw [← map_sum, ← hy]
 
-private theorem hartogsext_cauchyGreenTransform_hasFDerivAt
-    {g : ℂ → ℂ} (hgc : HasCompactSupport g) (hg : ContDiff ℝ 1 g) (z : ℂ) :
-    HasFDerivAt (hartogsextCauchyGreenTransform g)
-      ((hartogsextCauchyGreenKernel ⋆[
-        (ContinuousLinearMap.mul ℝ ℂ).precompR ℂ, volume] fderiv ℝ g) z) z := by
-  exact hgc.hasFDerivAt_convolution_right (ContinuousLinearMap.mul ℝ ℂ)
-    hartogsext_cauchyGreenKernel_locallyIntegrable hg z
-
-private theorem hartogsext_barDeriv_cauchyGreenTransform
-    {g : ℂ → ℂ} (hgc : HasCompactSupport g) (hg : ContDiff ℝ 1 g) (z : ℂ) :
-    barDeriv (hartogsextCauchyGreenTransform g) z =
-      (hartogsextCauchyGreenKernel ⋆[ContinuousLinearMap.mul ℝ ℂ, volume] barDeriv g) z := by
-  have hD := hartogsext_cauchyGreenTransform_hasFDerivAt hgc hg z
-  have hDf : Continuous (fderiv ℝ g) := hg.continuous_fderiv (by norm_num)
-  have hconv_one := (hgc.fderiv_apply ℝ (1 : ℂ)).convolutionExists_right
-    (ContinuousLinearMap.mul ℝ ℂ) hartogsext_cauchyGreenKernel_locallyIntegrable
-    ((continuous_clm_apply.mp hDf) 1)
-  have hconv_I := (hgc.fderiv_apply ℝ Complex.I).convolutionExists_right
-    (ContinuousLinearMap.mul ℝ ℂ) hartogsext_cauchyGreenKernel_locallyIntegrable
-    ((continuous_clm_apply.mp hDf) Complex.I)
-  rw [barDeriv, hD.fderiv]
-  rw [convolution_precompR_apply (ContinuousLinearMap.mul ℝ ℂ)
-    hartogsext_cauchyGreenKernel_locallyIntegrable (hgc.fderiv ℝ) hDf z 1]
-  rw [convolution_precompR_apply (ContinuousLinearMap.mul ℝ ℂ)
-    hartogsext_cauchyGreenKernel_locallyIntegrable (hgc.fderiv ℝ) hDf z Complex.I]
-  simp only [convolution_def]
-  change (2 : ℂ)⁻¹ *
-      ((∫ t, hartogsextCauchyGreenKernel t * fderiv ℝ g (z - t) 1) +
-        Complex.I * ∫ t, hartogsextCauchyGreenKernel t * fderiv ℝ g (z - t) Complex.I) =
-    ∫ t, hartogsextCauchyGreenKernel t * barDeriv g (z - t)
-  have hone : Integrable
-      (fun t ↦ hartogsextCauchyGreenKernel t * fderiv ℝ g (z - t) 1) volume :=
-    hconv_one z
-  have hI : Integrable
-      (fun t ↦ hartogsextCauchyGreenKernel t * fderiv ℝ g (z - t) Complex.I) volume :=
-    hconv_I z
-  rw [← integral_const_mul]
-  rw [← integral_add hone (hI.const_mul Complex.I), ← integral_const_mul]
-  apply integral_congr_ae
-  filter_upwards with t
-  simp only [barDeriv]
-  ring
-
-private noncomputable def hartogsextUnitCircle (θ : ℝ) : ℂ :=
-  Real.cos θ + Real.sin θ * Complex.I
-
-private theorem hartogsextUnitCircle_ne_zero (θ : ℝ) : hartogsextUnitCircle θ ≠ 0 := by
-  rw [← norm_ne_zero_iff]
-  simp [hartogsextUnitCircle, Complex.norm_cos_add_sin_mul_I]
-
-private theorem hartogsext_barDeriv_polar_identity
-    (L : ℂ →L[ℝ] ℂ) (r θ : ℝ) (hr : r ≠ 0) :
-    (hartogsextUnitCircle θ)⁻¹ *
-        ((2 : ℂ)⁻¹ * (L 1 + Complex.I * L Complex.I)) =
-      (2 : ℂ)⁻¹ *
-        (L (hartogsextUnitCircle θ) +
-          Complex.I * (r : ℂ)⁻¹ *
-            L ((r : ℂ) * Complex.I * hartogsextUnitCircle θ)) := by
-  let c := Real.cos θ
-  let s := Real.sin θ
-  let e := hartogsextUnitCircle θ
-  have heq : e = c • (1 : ℂ) + s • Complex.I := by
-    simp [e, c, s, hartogsextUnitCircle, RCLike.real_smul_eq_coe_mul]
-  have hIeq : Complex.I * e = (-s) • (1 : ℂ) + c • Complex.I := by
-    rw [heq]
-    simp only [mul_add, mul_smul_comm, Complex.I_mul_I, mul_one, smul_neg]
-    simp only [RCLike.real_smul_eq_coe_mul]
-    push_cast
-    ring
-  have hLe : L e = c • L 1 + s • L Complex.I := by
-    rw [heq, map_add, map_smul, map_smul]
-  have hLrIe : L ((r : ℂ) * Complex.I * e) =
-      r • ((-s) • L 1 + c • L Complex.I) := by
-    have hrIe : (r : ℂ) * Complex.I * e = r • (Complex.I * e) := by
-      simp [RCLike.real_smul_eq_coe_mul, mul_assoc]
-    rw [hrIe, map_smul, hIeq, map_add, map_smul, map_smul]
-  have heinv : e⁻¹ = (c : ℂ) - s * Complex.I := by
-    have heexp : e = Complex.exp ((θ : ℂ) * Complex.I) := by
-      rw [Complex.exp_mul_I]
-      simp [e, hartogsextUnitCircle]
-    rw [heexp, ← Complex.exp_neg]
-    rw [show -((θ : ℂ) * Complex.I) = ((-θ : ℝ) : ℂ) * Complex.I by
-      push_cast
-      ring]
-    rw [Complex.exp_mul_I]
-    dsimp [c, s]
-    simp [sub_eq_add_neg]
-  rw [hLe, hLrIe]
-  rw [heinv]
-  simp only [RCLike.real_smul_eq_coe_mul]
-  push_cast
-  field_simp [hr]
-  ring_nf
-  rw [Complex.I_sq]
-  ring_nf
-  simp only [sub_eq_add_neg]
-  ac_rfl
-
-private theorem hartogsext_barDeriv_polar_identity'
-    (L : ℂ →L[ℝ] ℂ) (r θ : ℝ) (hr : r ≠ 0) :
-    (hartogsextUnitCircle θ)⁻¹ *
-        ((2 : ℂ)⁻¹ * (L 1 + Complex.I * L Complex.I)) =
-      (2 : ℂ)⁻¹ *
-        (L (hartogsextUnitCircle θ) +
-          Complex.I * L (Complex.I * hartogsextUnitCircle θ)) := by
-  rw [hartogsext_barDeriv_polar_identity L r θ hr]
-  congr 2
-  have hinput : (r : ℂ) * Complex.I * hartogsextUnitCircle θ =
-      r • (Complex.I * hartogsextUnitCircle θ) := by
-    simp [RCLike.real_smul_eq_coe_mul, mul_assoc]
-  rw [hinput, map_smul]
-  simp only [RCLike.real_smul_eq_coe_mul]
-  field_simp [hr]
-  rfl
-
-private theorem hartogsext_hasDerivAt_polar_radius
-    {h : ℂ → ℂ} (hh : Differentiable ℝ h) (r θ : ℝ) :
-    HasDerivAt (fun ρ : ℝ ↦ h ((ρ : ℂ) * hartogsextUnitCircle θ))
-      (fderiv ℝ h ((r : ℂ) * hartogsextUnitCircle θ) (hartogsextUnitCircle θ)) r := by
-  have hin : HasDerivAt (fun ρ : ℝ ↦ (ρ : ℂ) * hartogsextUnitCircle θ)
-      (hartogsextUnitCircle θ) r := by
-    convert ((hasDerivAt_id (𝕜 := ℝ) (x := r)).smul_const
-      (hartogsextUnitCircle θ)) using 1 <;> simp [RCLike.real_smul_eq_coe_mul]
-  exact (hh ((r : ℂ) * hartogsextUnitCircle θ)).hasFDerivAt.comp_hasDerivAt r hin
-
-private theorem hartogsext_hasDerivAt_polar_angle
-    {h : ℂ → ℂ} (hh : Differentiable ℝ h) (r θ : ℝ) :
-    HasDerivAt (fun φ : ℝ ↦ h ((r : ℂ) * hartogsextUnitCircle φ))
-      (fderiv ℝ h ((r : ℂ) * hartogsextUnitCircle θ)
-        ((r : ℂ) * Complex.I * hartogsextUnitCircle θ)) θ := by
-  have hcircle : (fun φ : ℝ ↦ (r : ℂ) * hartogsextUnitCircle φ) = circleMap 0 r := by
-    funext φ
-    simp [circleMap, hartogsextUnitCircle, Complex.exp_mul_I]
-  have hin : HasDerivAt (fun φ : ℝ ↦ (r : ℂ) * hartogsextUnitCircle φ)
-      ((r : ℂ) * Complex.I * hartogsextUnitCircle θ) θ := by
-    rw [hcircle]
-    convert hasDerivAt_circleMap 0 r θ using 1
-    simp [circleMap, hartogsextUnitCircle, Complex.exp_mul_I]
-    ring
-  exact (hh ((r : ℂ) * hartogsextUnitCircle θ)).hasFDerivAt.comp_hasDerivAt θ hin
-
-private theorem hartogsext_integral_inv_mul_barDeriv_eq_polar (h : ℂ → ℂ) :
-    (∫ z : ℂ, z⁻¹ * barDeriv h z) =
-      ∫ p in Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi,
-        (hartogsextUnitCircle p.2)⁻¹ *
-          barDeriv h ((p.1 : ℂ) * hartogsextUnitCircle p.2) := by
-  rw [← Complex.integral_comp_polarCoord_symm (fun z : ℂ ↦ z⁻¹ * barDeriv h z)]
-  change (∫ p in Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi,
-    p.1 • ((Complex.polarCoord.symm p)⁻¹ * barDeriv h (Complex.polarCoord.symm p))) = _
-  apply setIntegral_congr_fun (measurableSet_Ioi.prod measurableSet_Ioo)
-  intro p hp
-  simp only [Complex.polarCoord_symm_apply]
-  change (p.1 : ℂ) *
-      (((p.1 : ℂ) * hartogsextUnitCircle p.2)⁻¹ *
-        barDeriv h ((p.1 : ℂ) * hartogsextUnitCircle p.2)) =
-    (hartogsextUnitCircle p.2)⁻¹ *
-      barDeriv h ((p.1 : ℂ) * hartogsextUnitCircle p.2)
-  field_simp [ne_of_gt hp.1, hartogsextUnitCircle_ne_zero]
-
-private theorem hartogsext_integrableOn_polar_fderiv
-    {h : ℂ → ℂ} (hhc : HasCompactSupport h) (hh : ContDiff ℝ 1 h)
-    {v : ℝ → ℂ} (hv : Continuous v) :
-    IntegrableOn
-      (fun p : ℝ × ℝ ↦ fderiv ℝ h ((p.1 : ℂ) * hartogsextUnitCircle p.2) (v p.2))
-      (Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi) := by
-  let φ : ℝ × ℝ → ℂ := fun p ↦
-    fderiv ℝ h ((p.1 : ℂ) * hartogsextUnitCircle p.2) (v p.2)
-  have hDf : Continuous (fderiv ℝ h) := hh.continuous_fderiv (by norm_num)
-  have hpoint : Continuous (fun p : ℝ × ℝ ↦
-      (p.1 : ℂ) * hartogsextUnitCircle p.2) := by
-    unfold hartogsextUnitCircle
-    fun_prop
-  have hφ : Continuous φ :=
-    (hDf.comp hpoint).clm_apply (hv.comp continuous_snd)
-  obtain ⟨R, hRpos, hR⟩ := hhc.isCompact.isBounded.exists_pos_norm_lt
-  let q : Set (ℝ × ℝ) := Set.Icc 0 R ×ˢ Set.Icc (-Real.pi) Real.pi
-  have hq : IsCompact q := isCompact_Icc.prod isCompact_Icc
-  have hφq : IntegrableOn φ q := hφ.continuousOn.integrableOn_compact hq
-  have hind : Integrable (q.indicator φ) := hφq.integrable_indicator hq.measurableSet
-  apply hind.integrableOn.congr_fun _ (measurableSet_Ioi.prod measurableSet_Ioo)
-  intro p hp
-  by_cases hpR : p.1 ≤ R
-  · rw [Set.indicator_of_mem]
-    exact ⟨⟨hp.1.le, hpR⟩, ⟨hp.2.1.le, hp.2.2.le⟩⟩
-  · rw [Set.indicator_of_notMem]
-    · dsimp [φ]
-      have hz : (p.1 : ℂ) * hartogsextUnitCircle p.2 ∉ tsupport h := by
-        intro hz
-        have hnorm := hR _ hz
-        have heq : ‖(p.1 : ℂ) * hartogsextUnitCircle p.2‖ = p.1 := by
-          rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hp.1]
-          simp [hartogsextUnitCircle, Complex.norm_cos_add_sin_mul_I]
-        rw [heq] at hnorm
-        exact hpR hnorm.le
-      rw [fderiv_of_notMem_tsupport ℝ hz]
-      simp
-    · intro hpq
-      exact hpR hpq.1.2
-
-private theorem hartogsext_integral_polar_radius
-    {h : ℂ → ℂ} (hhc : HasCompactSupport h) (hh : ContDiff ℝ 1 h) (θ : ℝ) :
-    (∫ r in Set.Ioi (0 : ℝ),
-      fderiv ℝ h ((r : ℂ) * hartogsextUnitCircle θ) (hartogsextUnitCircle θ)) =
-        -h 0 := by
-  let q : ℝ → ℂ := fun r ↦ h ((r : ℂ) * hartogsextUnitCircle θ)
-  have hline : ContDiff ℝ 1 (fun r : ℝ ↦ (r : ℂ) * hartogsextUnitCircle θ) := by
-    simpa [RCLike.real_smul_eq_coe_mul] using
-      (contDiff_id.smul_const (hartogsextUnitCircle θ) :
-        ContDiff ℝ 1 (fun r : ℝ ↦ r • hartogsextUnitCircle θ))
-  have hq : ContDiff ℝ 1 q := by
-    simpa only [q, Function.comp_def] using hh.comp hline
-  obtain ⟨R, hRpos, hR⟩ := hhc.isCompact.isBounded.exists_pos_norm_lt
-  have hqc : HasCompactSupport q := by
-    refine HasCompactSupport.of_support_subset_isCompact
-      (show IsCompact (Set.Icc (-R) R) from isCompact_Icc) ?_
-    intro r hr
-    have hz : (r : ℂ) * hartogsextUnitCircle θ ∈ tsupport h :=
-      subset_closure hr
-    have hnorm := hR _ hz
-    have habs : |r| < R := by
-      simpa [norm_mul, Complex.norm_real, Real.norm_eq_abs, hartogsextUnitCircle,
-        Complex.norm_cos_add_sin_mul_I] using hnorm
-    exact ⟨(neg_lt_of_abs_lt habs).le, (lt_of_abs_lt habs).le⟩
-  calc
-    (∫ r in Set.Ioi (0 : ℝ),
-        fderiv ℝ h ((r : ℂ) * hartogsextUnitCircle θ) (hartogsextUnitCircle θ)) =
-      ∫ r in Set.Ioi (0 : ℝ), deriv q r := by
-        apply setIntegral_congr_fun measurableSet_Ioi
-        intro r hr
-        exact (hartogsext_hasDerivAt_polar_radius (hh.differentiable (by norm_num)) r θ).deriv.symm
-    _ = -q 0 := hqc.integral_Ioi_deriv_eq hq 0
-    _ = -h 0 := by simp [q]
-
-private theorem hartogsext_integral_polar_angle
-    {h : ℂ → ℂ} (hh : ContDiff ℝ 1 h) {r : ℝ} (hr : 0 < r) :
-    (∫ θ in Set.Ioo (-Real.pi) Real.pi,
-      Complex.I * fderiv ℝ h ((r : ℂ) * hartogsextUnitCircle θ)
-        (Complex.I * hartogsextUnitCircle θ)) = 0 := by
-  let q : ℝ → ℂ := fun θ ↦ h ((r : ℂ) * hartogsextUnitCircle θ)
-  have hcircle : (fun θ : ℝ ↦ (r : ℂ) * hartogsextUnitCircle θ) = circleMap 0 r := by
-    funext θ
-    simp [circleMap, hartogsextUnitCircle, Complex.exp_mul_I]
-  have hinner : ContDiff ℝ 1 (fun θ : ℝ ↦ (r : ℂ) * hartogsextUnitCircle θ) := by
-    rw [hcircle]
-    exact contDiff_circleMap 0 r
-  have hq : ContDiff ℝ 1 q := by
-    simpa only [q, Function.comp_def] using hh.comp hinner
-  have hderiv (θ : ℝ) : deriv q θ =
-      fderiv ℝ h ((r : ℂ) * hartogsextUnitCircle θ)
-        ((r : ℂ) * Complex.I * hartogsextUnitCircle θ) :=
-    (hartogsext_hasDerivAt_polar_angle (hh.differentiable (by norm_num)) r θ).deriv
-  have hrewrite (θ : ℝ) :
-      Complex.I * fderiv ℝ h ((r : ℂ) * hartogsextUnitCircle θ)
-          (Complex.I * hartogsextUnitCircle θ) =
-        (Complex.I * (r : ℂ)⁻¹) * deriv q θ := by
-    rw [hderiv]
-    have hinput : (r : ℂ) * Complex.I * hartogsextUnitCircle θ =
-        r • (Complex.I * hartogsextUnitCircle θ) := by
-      simp [RCLike.real_smul_eq_coe_mul, mul_assoc]
-    rw [hinput, map_smul]
-    simp only [RCLike.real_smul_eq_coe_mul]
-    field_simp [hr.ne']
-    exact mul_comm _ _
-  calc
-    (∫ θ in Set.Ioo (-Real.pi) Real.pi,
-        Complex.I * fderiv ℝ h ((r : ℂ) * hartogsextUnitCircle θ)
-          (Complex.I * hartogsextUnitCircle θ)) =
-      ∫ θ in Set.Ioo (-Real.pi) Real.pi,
-        (Complex.I * (r : ℂ)⁻¹) * deriv q θ := by
-          apply setIntegral_congr_fun measurableSet_Ioo
-          intro θ hθ
-          exact hrewrite θ
-    _ = (Complex.I * (r : ℂ)⁻¹) *
-        ∫ θ in Set.Ioo (-Real.pi) Real.pi, deriv q θ := by
-      rw [integral_const_mul]
-    _ = (Complex.I * (r : ℂ)⁻¹) *
-        ∫ θ in (-Real.pi)..Real.pi, deriv q θ := by
-      rw [← integral_Ioc_eq_integral_Ioo,
-        ← intervalIntegral.integral_of_le (by linarith [Real.pi_pos] : -Real.pi ≤ Real.pi)]
-    _ = (Complex.I * (r : ℂ)⁻¹) * (q Real.pi - q (-Real.pi)) := by
-      rw [intervalIntegral.integral_deriv_of_contDiffOn_Icc hq.contDiffOn
-        (by linarith [Real.pi_pos] : -Real.pi ≤ Real.pi)]
-    _ = 0 := by
-      simp [q, hartogsextUnitCircle]
-
-private theorem hartogsext_integral_inv_mul_barDeriv
-    {h : ℂ → ℂ} (hhc : HasCompactSupport h) (hh : ContDiff ℝ 1 h) :
-    (∫ z : ℂ, z⁻¹ * barDeriv h z) = -(Real.pi : ℂ) * h 0 := by
-  let radial : ℝ × ℝ → ℂ := fun p ↦
-    fderiv ℝ h ((p.1 : ℂ) * hartogsextUnitCircle p.2) (hartogsextUnitCircle p.2)
-  let angular : ℝ × ℝ → ℂ := fun p ↦
-    Complex.I * fderiv ℝ h ((p.1 : ℂ) * hartogsextUnitCircle p.2)
-      (Complex.I * hartogsextUnitCircle p.2)
-  have hunit : Continuous hartogsextUnitCircle := by
-    unfold hartogsextUnitCircle
-    fun_prop
-  have hradial : IntegrableOn radial
-      (Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi) := by
-    exact hartogsext_integrableOn_polar_fderiv hhc hh hunit
-  have hangbase : IntegrableOn
-      (fun p : ℝ × ℝ ↦ fderiv ℝ h ((p.1 : ℂ) * hartogsextUnitCircle p.2)
-        (Complex.I * hartogsextUnitCircle p.2))
-      (Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi) := by
-    apply hartogsext_integrableOn_polar_fderiv hhc hh
-      (v := fun θ ↦ Complex.I * hartogsextUnitCircle θ)
-    exact continuous_const.mul hunit
-  have hangular : IntegrableOn angular
-      (Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi) :=
-    hangbase.const_mul Complex.I
-  have hradialIntegral :
-      (∫ p in Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi, radial p) =
-        -(2 * Real.pi : ℝ) * h 0 := by
-    calc
-      (∫ p in Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi, radial p) =
-          ∫ p in Set.Ioo (-Real.pi) Real.pi ×ˢ Set.Ioi (0 : ℝ), radial p.swap :=
-        (setIntegral_prod_swap (Set.Ioi (0 : ℝ))
-          (Set.Ioo (-Real.pi) Real.pi) radial).symm
-      _ = ∫ θ in Set.Ioo (-Real.pi) Real.pi,
-          ∫ r in Set.Ioi (0 : ℝ), radial (r, θ) := by
-        simpa only [Measure.volume_eq_prod, Function.comp_apply,
-          Prod.swap_prod_mk] using
-          (setIntegral_prod (radial ∘ Prod.swap) hradial.swap)
-      _ = ∫ _θ in Set.Ioo (-Real.pi) Real.pi, -h 0 := by
-        apply setIntegral_congr_fun measurableSet_Ioo
-        intro θ hθ
-        exact hartogsext_integral_polar_radius hhc hh θ
-      _ = -(2 * Real.pi : ℝ) * h 0 := by
-        have hpi : 0 ≤ Real.pi - -Real.pi := by linarith [Real.pi_pos]
-        have hlength : Real.pi - -Real.pi = 2 * Real.pi := by ring
-        rw [integral_const]
-        simp only [Measure.restrict_apply_univ, measureReal_def, Real.volume_Ioo,
-          ENNReal.toReal_ofReal hpi, RCLike.real_smul_eq_coe_mul]
-        rw [hlength]
-        push_cast
-        rw [neg_mul, mul_neg]
-        rfl
-  have hangularIntegral :
-      (∫ p in Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi, angular p) = 0 := by
-    calc
-      (∫ p in Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi, angular p) =
-          ∫ r in Set.Ioi (0 : ℝ),
-            ∫ θ in Set.Ioo (-Real.pi) Real.pi, angular (r, θ) := by
-        simpa only [Measure.volume_eq_prod] using
-          (setIntegral_prod angular hangular)
-      _ = 0 := by
-        apply setIntegral_eq_zero_of_forall_eq_zero
-        intro r hr
-        exact hartogsext_integral_polar_angle hh hr
-  rw [hartogsext_integral_inv_mul_barDeriv_eq_polar]
-  calc
-    (∫ p in Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi,
-        (hartogsextUnitCircle p.2)⁻¹ *
-          barDeriv h ((p.1 : ℂ) * hartogsextUnitCircle p.2)) =
-      ∫ p in Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi,
-        (2 : ℂ)⁻¹ * (radial p + angular p) := by
-      apply setIntegral_congr_fun (measurableSet_Ioi.prod measurableSet_Ioo)
-      intro p hp
-      exact hartogsext_barDeriv_polar_identity'
-        (fderiv ℝ h ((p.1 : ℂ) * hartogsextUnitCircle p.2)) p.1 p.2
-          (ne_of_gt hp.1)
-    _ = (2 : ℂ)⁻¹ *
-        ((∫ p in Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi, radial p) +
-          ∫ p in Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi, angular p) := by
-      rw [integral_const_mul, integral_add hradial hangular]
-    _ = -(Real.pi : ℂ) * h 0 := by
-      rw [hradialIntegral, hangularIntegral]
-      push_cast
-      ring
-
-private theorem hartogsext_barDeriv_const_sub
-    {g : ℂ → ℂ} (hg : Differentiable ℝ g) (z t : ℂ) :
-    barDeriv (fun w ↦ g (z - w)) t = -barDeriv g (z - t) := by
-  have hinner : HasFDerivAt (fun w : ℂ ↦ z - w) (-(1 : ℂ →L[ℝ] ℂ)) t :=
-    (hasFDerivAt_id t).const_sub z
-  have hcomp := (hg (z - t)).hasFDerivAt.comp t hinner
-  have hcomp' : HasFDerivAt (fun w ↦ g (z - w))
-      (fderiv ℝ g (z - t) ∘L (-(1 : ℂ →L[ℝ] ℂ))) t := by
-    apply hcomp.congr_of_eventuallyEq
-    filter_upwards with w
-    rfl
-  rw [barDeriv, barDeriv, hcomp'.fderiv]
-  simp only [ContinuousLinearMap.comp_apply, neg_apply, one_apply_eq_self, map_neg]
-  ring
-
-private theorem hartogsext_integral_inv_mul_barDeriv_const_sub
-    {g : ℂ → ℂ} (hgc : HasCompactSupport g) (hg : ContDiff ℝ 1 g) (z : ℂ) :
-    (∫ t : ℂ, t⁻¹ * barDeriv g (z - t)) = (Real.pi : ℂ) * g z := by
-  let h : ℂ → ℂ := fun t ↦ g (z - t)
-  have hhc : HasCompactSupport h := by
-    simpa only [h, Function.comp_def, Homeomorph.subLeft,
-      Homeomorph.homeomorph_mk_coe, Equiv.subLeft_apply] using
-      hgc.comp_homeomorph (Homeomorph.subLeft z)
-  have hh : ContDiff ℝ 1 h := by
-    have hinner : ContDiff ℝ 1 (fun t : ℂ ↦ z - t) :=
-      contDiff_const.sub contDiff_id
-    simpa only [h, Function.comp_def] using hg.comp hinner
-  have hcore := hartogsext_integral_inv_mul_barDeriv hhc hh
-  calc
-    (∫ t : ℂ, t⁻¹ * barDeriv g (z - t)) =
-        -(∫ t : ℂ, t⁻¹ * barDeriv h t) := by
-      rw [← integral_neg]
-      apply integral_congr_ae
-      filter_upwards with t
-      rw [hartogsext_barDeriv_const_sub (hg.differentiable (by norm_num))]
-      ring
-    _ = -(-(Real.pi : ℂ) * h 0) := by rw [hcore]
-    _ = (Real.pi : ℂ) * g z := by simp [h]
-
-private theorem hartogsext_barDeriv_cauchyGreenTransform_eq
-    {g : ℂ → ℂ} (hgc : HasCompactSupport g) (hg : ContDiff ℝ 1 g) (z : ℂ) :
-    barDeriv (hartogsextCauchyGreenTransform g) z = g z := by
-  rw [hartogsext_barDeriv_cauchyGreenTransform hgc hg]
-  simp only [convolution_def, hartogsextCauchyGreenKernel]
-  calc
-    (∫ t : ℂ, ((Real.pi : ℂ)⁻¹ * t⁻¹) * barDeriv g (z - t)) =
-        (Real.pi : ℂ)⁻¹ * ∫ t : ℂ, t⁻¹ * barDeriv g (z - t) := by
-      rw [← integral_const_mul]
-      apply integral_congr_ae
-      filter_upwards with t
-      ac_rfl
-    _ = g z := by
-      rw [hartogsext_integral_inv_mul_barDeriv_const_sub hgc hg z]
-      field_simp [ne_of_gt Real.pi_pos]
-
 /-- **Solving the ∂̄-equation for compactly supported C¹ data.** Let $g : \mathbb{C} \to
 \mathbb{C}$ be real differentiable on all of $\mathbb{C}$, with continuous real derivative and
 compact support. Then there is a function $u : \mathbb{C} \to \mathbb{C}$, real differentiable on
@@ -1435,10 +978,9 @@ theorem exists_differentiable_barDeriv_eq_of_hasCompactSupport
     (hgc : HasCompactSupport g) :
     ∃ u : ℂ → ℂ, Differentiable ℝ u ∧ ∀ z, barDeriv u z = g z := by
   have hg' : ContDiff ℝ 1 g := contDiff_one_iff_fderiv.mpr ⟨hg, hDg⟩
-  refine ⟨hartogsextCauchyGreenTransform g, ?_, ?_⟩
-  · intro z
-    exact (hartogsext_cauchyGreenTransform_hasFDerivAt hgc hg' z).differentiableAt
-  · exact hartogsext_barDeriv_cauchyGreenTransform_eq hgc hg'
+  exact ⟨Complex.cauchyGreenTransform g,
+    (Complex.contDiff_cauchyGreenTransform hgc hg').differentiable (by norm_num),
+    Complex.barDeriv_cauchyGreenTransform hgc hg'⟩
 
 private theorem hartogsext_barPartial_partialCauchyGreen_self
     {n : ℕ} {g : EuclideanSpace ℂ (Fin n) → ℂ}
@@ -1455,15 +997,8 @@ private theorem hartogsext_barPartial_partialCauchyGreen_self
     hartogsextBarPartial i (hartogsextPartialCauchyGreen i g) x =
         hartogsextPartialCauchyGreen i (hartogsextBarPartial i g) x :=
       hartogsext_barPartial_partialCauchyGreen hgc hg i i x
-    _ = (hartogsextCauchyGreenKernel ⋆[ContinuousLinearMap.mul ℝ ℂ, volume]
-          barDeriv (hartogsextSlice i g x)) (WithLp.ofLp x i) := by
-      unfold hartogsextPartialCauchyGreen hartogsextCauchyGreenTransform
-      rw [hfun]
-    _ = barDeriv (hartogsextCauchyGreenTransform (hartogsextSlice i g x))
-        (WithLp.ofLp x i) :=
-      (hartogsext_barDeriv_cauchyGreenTransform hsc hsd _).symm
-    _ = hartogsextSlice i g x (WithLp.ofLp x i) :=
-      hartogsext_barDeriv_cauchyGreenTransform_eq hsc hsd _
+    _ = hartogsextSlice i g x (WithLp.ofLp x i) := by
+      rw [hartogsextPartialCauchyGreen, ← hfun, Complex.cauchyGreenTransform_barDeriv hsc hsd]
     _ = g x := by
       unfold hartogsextSlice
       rw [hartogsextReplace_self]
@@ -1474,7 +1009,7 @@ private theorem hartogsext_partialCauchyGreen_eq_zero_of_coord
     (hR : ∀ y ∈ tsupport g, ‖y‖ < R)
     {x : EuclideanSpace ℂ (Fin n)} (hx : R ≤ ‖WithLp.ofLp x j‖) :
     hartogsextPartialCauchyGreen i g x = 0 := by
-  unfold hartogsextPartialCauchyGreen hartogsextCauchyGreenTransform
+  unfold hartogsextPartialCauchyGreen Complex.cauchyGreenTransform
   simp only [convolution_def]
   apply integral_eq_zero_of_ae
   filter_upwards with t
