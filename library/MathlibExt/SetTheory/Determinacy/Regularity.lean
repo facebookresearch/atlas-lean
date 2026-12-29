@@ -11,7 +11,7 @@ module
 public import MathlibExt.SetTheory.Determinacy.GaleStewart
 public import Mathlib.MeasureTheory.Measure.NullMeasurable
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
+import MathlibExt.MeasureTheory.Constructions.Polish.UniversallyMeasurable
 import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.MeasureTheory.Measure.Regular
 
@@ -74,64 +74,6 @@ private lemma cell_basis {U : Set Space} (hU : IsOpen U) {x : Space} (hx : x ∈
   rw [cell_history]
   exact fun y hy => h (PiNat.mem_cylinder_iff.mpr fun i hi =>
     (PiNat.mem_cylinder_iff.mp hy i hi).trans (PiNat.mem_cylinder_iff.mp hz i hi))
-
-private lemma exists_branch {P : List ℕ → Prop} (h₀ : P [])
-    (hs : ∀ p, P p → ∃ k, P (p ++ [k])) : ∃ y : Space, ∀ n, P (history y n) := by
-  choose! next hnext using hs
-  let y := play next next
-  refine ⟨y, fun n => ?_⟩
-  induction n with
-  | zero => simpa [history] using h₀
-  | succ n ih =>
-    rw [history_succ, show y n = next (history y n) by simp [y, play_eq next next n]]
-    exact hnext _ ih
-
--- A measurable hull is contained almost everywhere in every measurable superset.
-private lemma hull_min (μ : Measure Space) [IsFiniteMeasure μ] {A B : Set Space}
-    (hB : MeasurableSet B) (h : A ⊆ B) : toMeasurable μ A ≤ᵐ[μ] B := by
-  rw [ae_subset, sdiff_eq, Measure.measure_toMeasurable_inter hB.compl (measure_ne_top _ _)]
-  rw [← sdiff_eq, sdiff_eq_empty.mpr h, measure_empty]
-
--- Along a branch, continuity determines every coordinate of a point in all the image closures.
-private lemma eq_of_image_closures {f : Space → Space} (hf : Continuous f) {x y : Space}
-    (hx : ∀ n, x ∈ closure (f '' cell (history y n))) : f y = x := by
-  funext i
-  let V : Set Space := (fun z : Space => z i) ⁻¹' {f y i}
-  have hV : IsClopen V := (isClopen_discrete _).preimage (continuous_apply i)
-  obtain ⟨n, hn⟩ := cell_basis (hV.isOpen.preimage hf) (show y ∈ f ⁻¹' V from rfl)
-  exact ((closure_minimal (image_subset_iff.mpr hn) hV.isClosed (hx n)) : x i = f y i).symm
-
--- Outside one null set, each point in the hull at a node lies in the hull of a child
--- and in the closure of the actual image. Following the children recovers a preimage.
-private lemma analytic_nullMeasurable {A : Set Space} (hA : AnalyticSet A)
-    (μ : Measure Space) [IsFiniteMeasure μ] : NullMeasurableSet A μ := by
-  obtain ⟨Y, _, _, g, hg, rfl⟩ := analyticSet_iff_exists_polishSpace_range.mp hA
-  cases isEmpty_or_nonempty Y
-  · rw [range_eq_empty]
-    exact nullMeasurableSet_empty
-  obtain ⟨e, he, hsurj⟩ := PolishSpace.exists_nat_nat_continuous_surjective Y
-  let f := g ∘ e
-  have hf : Continuous f := hg.comp he
-  rw [← hsurj.range_comp g]
-  let R := fun p => f '' cell p
-  let H := fun p => toMeasurable μ (R p)
-  have hc (p) : H p ≤ᵐ[μ] closure (R p) := hull_min μ isClosed_closure.measurableSet subset_closure
-  have hs (p) : H p ≤ᵐ[μ] ⋃ k, H (p ++ [k]) := by
-    apply hull_min μ (MeasurableSet.iUnion fun _ => measurableSet_toMeasurable _ _)
-    change f '' cell p ⊆ _
-    rw [cell_succ p, image_iUnion]
-    exact iUnion_mono fun k => subset_toMeasurable μ (R (p ++ [k]))
-  have hroot : R [] = range f := by simp [R, cell_nil]
-  refine (measurableSet_toMeasurable μ (R [])).nullMeasurableSet.congr ?_
-  filter_upwards [ae_all_iff.mpr hc, ae_all_iff.mpr hs] with x hcx hsx
-  change x ∈ H [] ↔ x ∈ range f
-  constructor
-  · intro hx
-    obtain ⟨y, hy⟩ := exists_branch (P := fun p => x ∈ H p) hx
-      (fun p hp => mem_iUnion.mp (hsx p hp))
-    exact ⟨y, eq_of_image_closures hf fun n => hcx _ (hy n)⟩
-  · rw [← hroot]
-    exact fun hx => subset_toMeasurable μ _ hx
 
 -- Borel dependence of a branch on parameters when each move at a fixed position is Borel.
 private lemma measurable_branch {next : Space → List ℕ → ℕ}
@@ -273,7 +215,7 @@ private lemma positive_outcomes (μ : Measure Space) [IsFiniteMeasure μ] (hμ :
   have pos (j : ℕ) (hj : j < 2) (σ : List ℕ → ℕ) :
       ∃ B ⊆ f '' {z : Space | Follows j σ z}, MeasurableSet B ∧ μ B ≠ 0 := by
     let A := f '' {z : Space | Follows j σ z}
-    have hA := analytic_nullMeasurable ((follows_borel j σ).analyticSet_image hf) μ
+    have hA : NullMeasurableSet A μ := ((follows_borel j σ).analyticSet_image hf).nullMeasurableSet
     obtain ⟨B, hB, hm, he⟩ := hA.exists_measurable_subset_ae_eq
     refine ⟨B, hB, hm, ?_⟩
     rw [measure_congr he]
