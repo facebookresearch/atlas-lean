@@ -10,11 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.OptimalDeleteFreePlanningDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
 
 /-!
 # OPTIMAL DELETE-FREE PLANNING belongs to NP
@@ -36,9 +35,8 @@ a state containing `G` (`OptimalDeleteFreePlanningFeasible`).
   executes from `I` and reaches all goals passes its own certificate, step `t` getting time `t`;
   for a plan of at most `|O|` actions it has at most `9 (|x| + 1)²` bits on an encoding `x`
   (`length_certificateOf_le_of_decode`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates it
-  to `check`.
+* `checkPoly`: the test looks up the action of each step and checks support by searching the
+  initial atoms and the steps of the certificate.
 * `optimalDeleteFreePlanning_mem_NP`: OPTIMAL DELETE-FREE PLANNING belongs to NP.
 -/
 
@@ -47,8 +45,8 @@ a state containing `G` (`OptimalDeleteFreePlanningFeasible`).
 namespace MetaMathlibExt.Complexity.NPComplete.OptimalDeleteFreePlanning
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open MetaMathlibExt.Complexity.NPComplete.DecodedInputTests
 
 /-! ### Short plans -/
 
@@ -318,180 +316,40 @@ private theorem check_complete {O : List (List ℕ × List ℕ)} {I G : List ℕ
     · exact Or.inl (List.mem_toFinset.mp h)
     · exact Or.inr ⟨e', he', (mem_certificateOf he').2.2, by omega, hf'⟩
 
-/-! ### The check on raw bit strings -/
+/-! ### Polynomial-time tests on decoded inputs -/
 
-/-- An atom `y` equal to the atom `c`, read on `delimit c ++ y`. -/
-private def eqRaw (c y : List Bool) : Bool :=
-  decide (decodeNat y = decodeNat c)
+private theorem checksSupported {α : Type} [BitstringEncoding α]
+    {O : α → List (List ℕ × List ℕ)} {I : α → List ℕ} {E : α → Certificate} {τ f : α → ℕ}
+    (hO : Decoded.Reads O) (hI : Decoded.Reads I) (hE : Decoded.Reads E)
+    (hτ : Decoded.Reads τ) (hf : Decoded.Reads f) :
+    Checks (fun x => supported (O x) (I x) (E x) (τ x) (f x) = true) := by
+  simp only [supported_eq_true]
+  apply Checks.or (Checks.mem hf hI)
+  apply Checks.any hE
+  have he := (Decoded.source (α := α × (ℕ × ℕ))).right
+  apply Checks.and (he.right.ltLen hO.up)
+  exact (Checks.lt he.left hτ.up).and (Checks.mem hf.up (hO.up.getD he.right ([], [])).right)
 
-/-- A step `e` with a time below `τ` whose action adds the atom `f`, read on
-`delimit (delimit f ++ delimit τ ++ O) ++ e`. -/
-private def stepAddsRaw (c e : List Bool) : Bool :=
-  frameLt (afterFrame e) (afterFrame (afterFrame c)) &&
-    decide (decodeNat (firstFrame e) < decodeNat (firstFrame (afterFrame c))) &&
-    anyF eqRaw (firstFrame c) (afterFrame (frameAt (afterFrame e) (afterFrame (afterFrame c))))
-
-/-- `supported O I E τ f`, read on `delimit (delimit τ ++ delimit O ++ delimit I ++ E) ++ f`. -/
-private def supportedRaw (c f : List Bool) : Bool :=
-  anyF eqRaw f (firstFrame (afterFrame (afterFrame c))) ||
-    anyF stepAddsRaw (delimit f ++ (delimit (firstFrame c) ++ firstFrame (afterFrame c)))
-      (afterFrame (afterFrame (afterFrame c)))
-
-/-- A step `e` of a certificate `E`, read on `delimit (delimit O ++ delimit I ++ E) ++ e`. -/
-private def stepOkRaw (c e : List Bool) : Bool :=
-  frameLt (afterFrame e) (firstFrame c) &&
-    allF supportedRaw (delimit (firstFrame e) ++ c)
-      (firstFrame (frameAt (afterFrame e) (firstFrame c)))
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  !frameLt (afterFrame (afterFrame (afterFrame x))) w &&
-    allF stepOkRaw (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ w)) w &&
-    allF supportedRaw (delimit (afterFrame (afterFrame (afterFrame x))) ++
-        (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ w)))
-      (firstFrame (afterFrame (afterFrame x)))
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := OptimalDeleteFreePlanningInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
--- `Option.some.inj` in the form the rewrites below use.
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
-private theorem anyF_eqRaw_eq (c : List Bool) {y : List Bool} {l : List ℕ}
-    (hy : bitDecode y = some l) : anyF eqRaw c y = l.any fun g => decide (g = decodeNat c) := by
-  rw [anyF_decode hy]
-  intro b g hb
-  rw [eqRaw, decodeNat_eq_of_decode hb]
-
-private theorem stepAddsRaw_eq (f τ Ow e : List Bool) {O : List (List ℕ × List ℕ)}
-    {st : ℕ × ℕ} (hO : bitDecode Ow = some O) (he : bitDecode e = some st) :
-    stepAddsRaw (delimit f ++ (delimit τ ++ Ow)) e =
-      (decide (st.2 < O.length) && decide (st.1 < decodeNat τ) &&
-        (O.getD st.2 ([], [])).2.any fun g => decide (g = decodeNat f)) := by
-  obtain ⟨t, a⟩ := st
-  obtain ⟨ht, ha⟩ := decode_pair_fields he
-  simp only [stepAddsRaw, firstFrame_delimit, afterFrame_delimit, frameLt_decode hO,
-    decodeNat_eq_of_decode ht, decodeNat_eq_of_decode ha]
-  by_cases hlt : a < O.length
-  · have hr : bitDecode (frameAt (afterFrame e) Ow) = some (O.getD a ([], [])) := by
-      have h := frameAt_decode hO (j := afterFrame e) (by rwa [decodeNat_eq_of_decode ha])
-      simp only [decodeNat_eq_of_decode ha] at h
-      rw [List.getD_eq_getElem _ _ hlt]
-      exact h
-    generalize O.getD a ([], []) = o at hr ⊢
-    obtain ⟨pre, add⟩ := o
-    rw [anyF_eqRaw_eq _ (decode_pair_fields hr).2]
-  · simp [hlt]
-
-private theorem supportedRaw_eq (τ Ow Iw Ew f : List Bool) {O : List (List ℕ × List ℕ)}
-    {I : List ℕ} {E : Certificate} (hO : bitDecode Ow = some O) (hI : bitDecode Iw = some I)
-    (hE : bitDecode Ew = some E) :
-    supportedRaw (delimit τ ++ (delimit Ow ++ (delimit Iw ++ Ew))) f =
-      supported O I E (decodeNat τ) (decodeNat f) := by
-  simp only [supportedRaw, supported, firstFrame_delimit, afterFrame_delimit,
-    anyF_eqRaw_eq _ hI]
-  rw [anyF_decode hE (fun e st he => stepAddsRaw_eq f τ Ow e hO he)]
-
-private theorem stepOkRaw_eq (Ow Iw Ew e : List Bool) {O : List (List ℕ × List ℕ)}
-    {I : List ℕ} {E : Certificate} {st : ℕ × ℕ} (hO : bitDecode Ow = some O)
-    (hI : bitDecode Iw = some I) (hE : bitDecode Ew = some E) (he : bitDecode e = some st) :
-    stepOkRaw (delimit Ow ++ (delimit Iw ++ Ew)) e =
-      (decide (st.2 < O.length) && (O.getD st.2 ([], [])).1.all (supported O I E st.1)) := by
-  obtain ⟨t, a⟩ := st
-  obtain ⟨ht, ha⟩ := decode_pair_fields he
-  simp only [stepOkRaw, firstFrame_delimit, frameLt_decode hO, decodeNat_eq_of_decode ha]
-  by_cases hlt : a < O.length
-  · have hr : bitDecode (frameAt (afterFrame e) Ow) = some (O.getD a ([], [])) := by
-      have h := frameAt_decode hO (j := afterFrame e) (by rwa [decodeNat_eq_of_decode ha])
-      simp only [decodeNat_eq_of_decode ha] at h
-      rw [List.getD_eq_getElem _ _ hlt]
-      exact h
-    generalize O.getD a ([], []) = o at hr ⊢
-    obtain ⟨pre, add⟩ := o
-    rw [allF_decode (decode_pair_fields hr).1 (fun f g hf => by
-      rw [supportedRaw_eq _ Ow Iw Ew f hO hI hE, decodeNat_eq_of_decode ht,
-        decodeNat_eq_of_decode hf])]
-  · simp [hlt]
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : OptimalDeleteFreePlanningInstance}
-    {E : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some E) :
-    checkRaw x w = check i E := by
-  obtain ⟨O, I, G, K⟩ := i
-  obtain ⟨hO, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hI, hx₂⟩ := decode_pair_fields hx₁
-  obtain ⟨hG, hK⟩ := decode_pair_fields hx₂
-  simp only [checkRaw, check, frameLt_decode hw, decodeNat_eq_of_decode hK]
-  rw [allF_decode hw (fun e st he => stepOkRaw_eq _ _ w e hO hI hw he),
-    allF_decode hG (fun f g hf => by
-      rw [supportedRaw_eq _ _ _ w f hO hI hw, decodeNat_eq_of_decode hK,
-        decodeNat_eq_of_decode hf])]
-
-private theorem verify_of_decode {x w : List Bool} {i : OptimalDeleteFreePlanningInstance}
-    {E : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some E) :
-    verify (x, w) = check i E := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := OptimalDeleteFreePlanningInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hEq : IsPolyTime fun s => eqRaw (firstFrame s) (afterFrame s) := polyNatEq hA hF
-  have hAdds : IsPolyTime fun s => stepAddsRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and
-      (polyFrameLt (hA.comp hA) ((hF.comp hA).comp hA))
-      (polyNatLt (hA.comp hF) ((hF.comp hA).comp hF)))
-      (polyAnyF hEq (hF.comp hF) ((polyFrameAt (hA.comp hA) ((hF.comp hA).comp hA)).comp hA))
-  have hSupp : IsPolyTime fun s => supportedRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyAnyF hEq hA (((hF.comp hA).comp hA).comp hF))
-      (polyAnyF hAdds (polyPack hA (polyPack (hF.comp hF) ((hF.comp hA).comp hF)))
-        (((hF.comp hA).comp hA).comp hA))
-  have hStep : IsPolyTime fun s => stepOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyFrameLt (hA.comp hA) (hF.comp hF))
-      (polyAllF hSupp (polyPack (hA.comp hF) hF)
-        ((polyFrameAt (hA.comp hA) (hF.comp hF)).comp hF))
-  have hO := hX.comp hF
-  have hI := (hX.comp hA).comp hF
-  have hG := ((hX.comp hA).comp hA).comp hF
-  have hK := ((hX.comp hA).comp hA).comp hA
-  exact combine Bool.and (combine Bool.and (polyNotB (polyFrameLt hK hW))
-      (polyAllF hStep (polyPack hO (polyPack hI hW)) hW))
-    (polyAllF hSupp (polyPack hK (polyPack hO (polyPack hI hW))) hG)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hlist := polyDecodable_list polyDecodable_nat
-  have hinst : PolyDecodable OptimalDeleteFreePlanningInstance :=
-    polyDecodable_prod (polyDecodable_list (polyDecodable_prod hlist hlist))
-      (polyDecodable_prod hlist (polyDecodable_prod hlist polyDecodable_nat))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+private theorem checkPoly :
+    Checks (fun z : OptimalDeleteFreePlanningInstance × Certificate => check z.1 z.2 = true) := by
+  have h := Decoded.source (α := OptimalDeleteFreePlanningInstance × Certificate)
+  have hO := h.left.left
+  have hI := h.left.right.left
+  have hG := h.left.right.right.left
+  have hK := h.left.right.right.right
+  have hE := h.right
+  simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
+    List.all_eq_true, decide_eq_true_eq, and_assoc]
+  apply Checks.and (Checks.lengthLe hE hK)
+  apply Checks.and
+  · apply Checks.all hE
+    have he := (Decoded.source
+      (α := (OptimalDeleteFreePlanningInstance × Certificate) × ℕ × ℕ)).right
+    apply Checks.and (he.right.ltLen hO.up)
+    apply Checks.all (hO.up.getD he.right ([], [])).left
+    exact checksSupported hO.up.up hI.up.up hE.up.up he.left.up Decoded.source.right
+  · apply Checks.all hG
+    exact checksSupported hO.up hI.up hE.up hK.up Decoded.source.right
 
 /-! ### The certificate is short -/
 
@@ -517,24 +375,20 @@ certificate checkable in polynomial time. -/
 public theorem optimalDeleteFreePlanning_mem_NP :
     optimalDeleteFreePlanningDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 9 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := OptimalDeleteFreePlanningInstance) x with
-  | none => simp [optimalDeleteFreePlanningDec, hx, verify_of_decode_none_left hx]
-  | some i =>
-    simp only [optimalDeleteFreePlanningDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨p, hp, S, hres, hG⟩
-      obtain ⟨q, -, hqp, hqO, hq⟩ := exists_nodup_result_eq hres
-      refine ⟨bitEncode (certificateOf q 0), ?_, ?_⟩
-      · simpa using length_certificateOf_le_of_decode hx hqO
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        obtain ⟨O, I, G, K⟩ := i
-        exact check_complete hq hG (hqp.trans hp)
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some E =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hlist := polyDecodable_list polyDecodable_nat
+  have hi : PolyDecodable OptimalDeleteFreePlanningInstance :=
+    polyDecodable_prod (polyDecodable_list (polyDecodable_prod hlist hlist))
+      (polyDecodable_prod hlist (polyDecodable_prod hlist polyDecodable_nat))
+  have hc : PolyDecodable Certificate :=
+    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_checks (good := OptimalDeleteFreePlanningFeasible)
+    (check := fun i E => check i E = true) hi hc (Polynomial.C 9 * (Polynomial.X + 1) ^ 2)
+    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (fun x i hx h => ?_)
+  · cases hx : bitDecode (α := OptimalDeleteFreePlanningInstance) x <;>
+      simp [optimalDeleteFreePlanningDec, hx]
+  · obtain ⟨p, hp, S, hres, hG⟩ := h
+    obtain ⟨q, -, hqp, hqO, hq⟩ := exists_nodup_result_eq hres
+    exact ⟨certificateOf q 0, check_complete hq hG (hqp.trans hp),
+      by simpa using length_certificateOf_le_of_decode hx hqO⟩
 
 end MetaMathlibExt.Complexity.NPComplete.OptimalDeleteFreePlanning
