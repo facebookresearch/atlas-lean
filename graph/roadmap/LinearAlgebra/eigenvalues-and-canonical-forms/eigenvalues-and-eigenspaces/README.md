@@ -11,3 +11,4 @@
 - [A character of an algebra acting faithfully has a joint eigenvector](exists-ne-zero-forall-smul-eq-alg-hom.md)
 - [A character of a commutative algebra of endomorphisms has a joint eigenvector](exists-ne-zero-forall-apply-eq-smul-of-a.md)
 - [A real matrix of even size with negative determinant has a positive eigenvalue](exists-pos-mem-spectrum-of-det-neg.md)
+- [Integer matrices without large eigenvalues](exists-two-le-norm-pow-or-mul-pow-sub-on.md)

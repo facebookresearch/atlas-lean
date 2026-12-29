@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/preperiodic-points-and-grand-orbits/le-of-abs-pow-mul-vec-le.md"}], "id": "af_def6da61c9ea11b37d113198", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.le_of_abs_pow_mulVec_le"}}]}
