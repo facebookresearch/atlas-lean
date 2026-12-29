@@ -3,6 +3,8 @@
 Exploration and planning when values or dynamics have low-dimensional structure: linear MDPs and least-squares value iteration with optimism, self-normalized concentration, linear mixture and model-ensemble classes, witness rank and low-rank representation learning, and exponential lower bounds when only an optimal value function is linearly realizable.
 
 - [Linear MDP](linear-mdp.md)
+- [Values of a measurable policy in an episodic MDP with a measurable state space](values-of-a-measurable-policy.md)
+- [Linearity of action values needs a measurable policy](linear-action-values-need-a-measurable-policy.md)
 - [Action values are linear in a linear MDP](action-values-are-linear-in-a-linear-mdp.md)
 - [Bellman closure of linear Q-functions forces linear transitions](linear-q-closure-forces-linear-transitions.md)
 - [Self-normalized bound for vector-valued martingales](self-normalized-bound-for-vector-martingales.md)
