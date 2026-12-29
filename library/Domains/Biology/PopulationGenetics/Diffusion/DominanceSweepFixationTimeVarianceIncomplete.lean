@@ -14,6 +14,7 @@ public import Mathlib.Probability.Moments.Variance
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMeanExplosionTimeEq
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixation
 
+import Domains.Biology.PopulationGenetics.Diffusion.KimuraFixationProcess
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -730,166 +731,10 @@ private lemma variance_identity (α h : ℝ) :
 
 /-! ### Absorption of the conditioned diffusion -/
 
--- The finite and countable hitting bounds follow the martingale argument in
--- `KimuraFixationProcess`, using the supermartingale inequality on each hitting event.
-
-/-- For a supermartingale and finitely many times `r ≤ t`, the integral of `Y t` over the event that
-`Y r ≤ δ` for one of them is at most that of the constant `δ`. -/
-private theorem finite_hit_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {Y : ℝ≥0 → Ω → ℝ} (hY : Supermartingale Y ℱ μ) (t : ℝ≥0) (δ : ℝ)
-    (S : Finset ℝ≥0) (ht : ∀ r ∈ S, r ≤ t) :
-    (∫ ω in {ω | ∃ r ∈ S, Y r ω ≤ δ}, Y t ω ∂μ) ≤
-      ∫ _ in {ω | ∃ r ∈ S, Y r ω ≤ δ}, δ ∂μ := by
-  classical
-  revert ht
-  induction S using Finset.induction_on_max with
-  | empty => simp
-  | @insert a S hmax ih =>
-    intro ht
-    let E : Set Ω := {ω | ∃ r ∈ S, Y r ω ≤ δ}
-    let A : Set Ω := {ω | Y a ω ≤ δ} \ E
-    have hE : MeasurableSet[ℱ a] E := by
-      have heq : E = ⋃ r ∈ S, {ω | Y r ω ≤ δ} := by
-        ext ω
-        simp [E]
-      rw [heq]
-      exact Finset.measurableSet_biUnion S fun r hr =>
-        measurableSet_le ((hY.stronglyMeasurable r).mono
-          (ℱ.mono (hmax r hr).le)).measurable measurable_const
-    have hA : MeasurableSet[ℱ a] A :=
-      (measurableSet_le (hY.stronglyMeasurable a).measurable measurable_const).diff hE
-    have hA0 : MeasurableSet A := ℱ.le a A hA
-    have hdis : Disjoint E A := by
-      apply Set.disjoint_left.mpr
-      intro ω hω hAω
-      exact hAω.2 hω
-    have heq : {ω | ∃ r ∈ insert a S, Y r ω ≤ δ} = E ∪ A := by
-      ext ω
-      simp only [Finset.mem_insert, or_and_right, exists_or, exists_eq_left]
-      change (Y a ω ≤ δ ∨ ω ∈ E) ↔ ω ∈ E ∨ (Y a ω ≤ δ ∧ ω ∉ E)
-      tauto
-    rw [heq, setIntegral_union hdis hA0 (hY.integrable t).integrableOn
-      (hY.integrable t).integrableOn,
-      setIntegral_union hdis hA0 (integrable_const δ).integrableOn
-        (integrable_const δ).integrableOn]
-    refine add_le_add (ih (fun r hr => ht r (Finset.mem_insert_of_mem hr))) ?_
-    refine (hY.setIntegral_le (ht a (Finset.mem_insert_self a S)) hA).trans ?_
-    exact setIntegral_mono_on (hY.integrable a).integrableOn
-      (integrable_const δ).integrableOn hA0 fun ω hω => hω.1
-
-/-- The countable version of `finite_hit_bound` along `min (u k) t`, for `0 ≤ δ`. -/
-private theorem countable_hit_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {Y : ℝ≥0 → Ω → ℝ} (hY : Supermartingale Y ℱ μ)
-    (t : ℝ≥0) (δ : ℝ) (hδ : 0 ≤ δ) (u : ℕ → ℝ≥0) :
-    (∫ ω in {ω | ∃ k, Y (min (u k) t) ω ≤ δ}, Y t ω ∂μ) ≤ δ := by
-  classical
-  let S : ℕ → Finset ℝ≥0 := fun n => (Finset.range n).image (fun k => min (u k) t)
-  let E : ℕ → Set Ω := fun n => {ω | ∃ r ∈ S n, Y r ω ≤ δ}
-  have hE : ∀ n, MeasurableSet (E n) := by
-    intro n
-    have heq : E n = ⋃ r ∈ S n, {ω | Y r ω ≤ δ} := by
-      ext ω
-      simp [E]
-    rw [heq]
-    exact Finset.measurableSet_biUnion (S n) fun r _ =>
-      measurableSet_le ((hY.stronglyMeasurable r).mono (ℱ.le r)).measurable
-        measurable_const
-  have hmono : Monotone E := by
-    intro n m hnm ω hω
-    rcases hω with ⟨r, hr, hYω⟩
-    refine ⟨r, ?_, hYω⟩
-    exact Finset.image_subset_image (Finset.range_mono hnm) hr
-  have heq : (⋃ n, E n) = {ω | ∃ k, Y (min (u k) t) ω ≤ δ} := by
-    ext ω
-    simp only [mem_iUnion, E, mem_ofPred_eq, S, Finset.mem_image, Finset.mem_range]
-    constructor
-    · rintro ⟨n, r, ⟨k, _, rfl⟩, hω⟩
-      exact ⟨k, hω⟩
-    · rintro ⟨k, hω⟩
-      exact ⟨k + 1, min (u k) t, ⟨k, Nat.lt_succ_self k, rfl⟩, hω⟩
-  rw [← heq]
-  apply le_of_tendsto (tendsto_setIntegral_of_monotone hE hmono
-    (hY.integrable t).integrableOn)
-  exact Eventually.of_forall fun n => (finite_hit_bound hY t δ (S n) (by
-    intro r hr
-    rcases Finset.mem_image.mp hr with ⟨k, _, rfl⟩
-    exact min_le_right _ _)).trans (by
-      calc (∫ _ in E n, δ ∂μ) ≤ ∫ _, δ ∂μ :=
-             setIntegral_le_integral (integrable_const δ) (Eventually.of_forall fun _ => hδ)
-           _ = δ := by simp)
-
-/-- A continuous nonnegative supermartingale that is zero before a fixed time is zero
-at that time almost surely. -/
-private theorem fixed_time_zero {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {Y : ℝ≥0 → Ω → ℝ} (hY : Supermartingale Y ℱ μ) (hnn : ∀ t ω, 0 ≤ Y t ω)
-    (hc : ∀ ω, Continuous fun t => Y t ω) (u : ℕ → ℝ≥0) (hu : DenseRange u)
-    (t : ℝ≥0) :
-    ∀ᵐ ω ∂μ, ∀ s, s < t → Y s ω = 0 → Y t ω = 0 := by
-  let E : ℕ → Set Ω := fun m =>
-    {ω | ∃ k, Y (min (u k) t) ω ≤ 1 / ((m : ℝ) + 1)}
-  let D : Set Ω := ⋂ m, E m
-  have hE : ∀ m, MeasurableSet (E m) := by
-    intro m
-    have heq : E m = ⋃ k, {ω | Y (min (u k) t) ω ≤ 1 / ((m : ℝ) + 1)} := by
-      ext; simp [E]
-    rw [heq]
-    exact MeasurableSet.iUnion fun k =>
-      measurableSet_le ((hY.stronglyMeasurable (min (u k) t)).mono
-        (ℱ.le _)).measurable measurable_const
-  have hD : MeasurableSet D := MeasurableSet.iInter hE
-  have hbound : ∀ m : ℕ, (∫ ω in D, Y t ω ∂μ) ≤ 1 / ((m : ℝ) + 1) := by
-    intro m
-    refine (setIntegral_mono_set (hY.integrable t).integrableOn
-      (Eventually.of_forall fun ω => hnn t ω) ?_).trans
-        (countable_hit_bound hY t _ (by positivity) u)
-    exact Eventually.of_forall fun ω hω => mem_iInter.mp hω m
-  have hzero : (∫ ω in D, Y t ω ∂μ) = 0 := by
-    apply le_antisymm
-    · exact ge_of_tendsto tendsto_one_div_add_atTop_nhds_zero_nat
-        (Eventually.of_forall hbound)
-    · exact integral_nonneg (hnn t)
-  have hae : ∀ᵐ ω ∂μ, ω ∈ D → Y t ω = 0 := by
-    apply (ae_restrict_iff' hD).mp
-    exact (setIntegral_eq_zero_iff_of_nonneg_ae
-      (Eventually.of_forall fun ω => hnn t ω) (hY.integrable t).integrableOn).mp hzero
-  filter_upwards [hae] with ω hω
-  intro s hst hs
-  apply hω
-  apply mem_iInter.mpr
-  intro m
-  have hδ : 0 < 1 / ((m : ℝ) + 1) := by positivity
-  obtain ⟨k, hr⟩ := hu.exists_mem_open
-    ((isOpen_lt (hc ω) continuous_const).inter isOpen_Iio)
-    (show ({r | Y r ω < 1 / ((m : ℝ) + 1)} ∩ Iio t).Nonempty from
-      ⟨s, by simpa [hs] using hδ, hst⟩)
-  refine ⟨k, ?_⟩
-  rw [min_eq_left (show u k ≤ t from hr.2.le)]
-  exact hr.1.le
-
-/-- A nonnegative supermartingale with continuous paths stays at `0` once it hits `0`. -/
-private theorem ae_stay_zero_of_supermartingale {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {Y : ℝ≥0 → Ω → ℝ} (hY : Supermartingale Y ℱ μ)
-    (hnn : ∀ t ω, 0 ≤ Y t ω) (hc : ∀ ω, Continuous fun t => Y t ω) :
-    ∀ᵐ ω ∂μ, ∀ s t, s ≤ t → Y s ω = 0 → Y t ω = 0 := by
-  obtain ⟨u, hu⟩ := TopologicalSpace.exists_dense_seq ℝ≥0
-  have hall : ∀ᵐ ω ∂μ, ∀ k : ℕ, ∀ s, s < u k → Y s ω = 0 → Y (u k) ω = 0 :=
-    ae_all_iff.mpr fun k => fixed_time_zero hY hnn hc u hu (u k)
-  filter_upwards [hall] with ω hω
-  intro s t hst hs
-  rcases hst.eq_or_lt with rfl | hst
-  · exact hs
-  · by_contra ht
-    obtain ⟨k, hr⟩ := hu.exists_mem_open
-      ((isOpen_ne_fun (hc ω) continuous_const).inter isOpen_Ioi)
-      (show ({r | Y r ω ≠ 0} ∩ Ioi s).Nonempty from ⟨t, ht, hst⟩)
-    exact hr.1 (hω k s hr.2 hs)
-
-
 section Solution
+
+open MathlibExt.Biology.PopulationGenetics.Diffusion.KimuraFixationProcess
+  (ae_stay_zero_of_supermartingale)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {α h : ℝ}
   {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω} [IsProbabilityMeasure μ] {X : ℝ≥0 → Ω → ℝ}
