@@ -13,13 +13,11 @@ Let $D$ be a [simply connected](../../../../../../Topology/algebraic-topology/si
 
 ## Proof depends on
 
-- [Local exactness of closed `1`-forms](../../../../../real-functions/multivariable-calculus/integration-in-several-variables/poincar-lemma-for-differential-forms/exists-mem-nhds-forall-has-fderiv-at-of.md): potentials near each point.
-
-The remaining inputs are listed under Expansion.
+Dependencies not recorded.
 
 ## Expansion
 
-The source states this criterion without proof. A good expansion adds a page showing that on a simply connected open set the local potentials of a closed $1$-form fit together into one potential, for instance a page on the invariance of line integrals of closed $1$-forms under homotopies of paths with fixed endpoints.
+The source states this criterion without proof and cites no proof of it.
 
 ## Sources
 
