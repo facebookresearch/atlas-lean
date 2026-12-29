@@ -56,20 +56,6 @@ public theorem_wanted log_log_add_le_sum_inv_primes_le {x : ℝ} (hx : 2 ≤ x) 
     log (log x) + 0.2614 ≤ ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime, (1 : ℝ) / p ∧
       ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime, (1 : ℝ) / p ≤ log (log x) + 0.8666
 
-/-- **Explicit bound for a cosine-weighted sum over primes.** Let $K$ be a real number with
-$\frac{1}{2\pi} \int_0^{2\pi} |\cos t - K| \, dt = 1 - K$ (this equation has exactly one real
-solution, $K \approx 0.3286$). Then for every real $\alpha$ with $0 < \alpha \le 1$ and every real
-$\tau$, $\sum_{p \le e^{1/\alpha}} |\cos(\tau \log p) - K|/p \le (1 - K) \log(1/\alpha) +
-(2 + 2K) \log \log(|\tau| + 3) + 7.28$, where the sum runs over the primes $p \le e^{1/\alpha}$.
-
-Source: Matteo Bordignon and Forrest J. Francis, *Explicit Improvements to the Burgess Bound via
-Pólya--Vinogradov*, INTEGERS 24 (2024), Article A66, Lemma 7 (`integers-2024-A66-lem-7`). -/
-public theorem_wanted sum_abs_cos_sub_div_primes_le {K : ℝ}
-    (hK : (2 * π)⁻¹ * ∫ t in (0 : ℝ)..(2 * π), |cos t - K| = 1 - K)
-    {α : ℝ} (hα₀ : 0 < α) (hα₁ : α ≤ 1) (τ : ℝ) :
-    ∑ p ∈ (Finset.Iic ⌊exp (1 / α)⌋₊).filter Nat.Prime, |cos (τ * log p) - K| / p ≤
-      (1 - K) * log (1 / α) + (2 + 2 * K) * log (log (|τ| + 3)) + 7.28
-
 /-- **Upper bound for twisted prime sums with real coefficients.** Throughout, sums over $p$ run
 over primes. Let $K$ be a real number with
 $\frac{1}{2\pi} \int_0^{2\pi} |\cos t - K| \, dt = 1 - K$. Let $g$ be a real-valued function on
