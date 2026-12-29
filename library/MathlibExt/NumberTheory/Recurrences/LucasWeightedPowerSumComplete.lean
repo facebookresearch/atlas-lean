@@ -1918,13 +1918,6 @@ private theorem inZAlpha_int (α β : ℝ) (z : ℤ) : InZAlpha α β z z :=
 private theorem inZAlpha_root (α β : ℝ) : InZAlpha α β α β :=
   ⟨1, 0, by simp, by simp⟩
 
-private theorem inZAlpha_add {α β x₁ y₁ x₂ y₂ : ℝ}
-    (h₁ : InZAlpha α β x₁ y₁) (h₂ : InZAlpha α β x₂ y₂) :
-    InZAlpha α β (x₁ + x₂) (y₁ + y₂) := by
-  rcases h₁ with ⟨c₁, d₁, hx₁, hy₁⟩
-  rcases h₂ with ⟨c₂, d₂, hx₂, hy₂⟩
-  refine ⟨c₁ + c₂, d₁ + d₂, ?_, ?_⟩ <;> push_cast <;> linarith
-
 private theorem inZAlpha_sub {α β x₁ y₁ x₂ y₂ : ℝ}
     (h₁ : InZAlpha α β x₁ y₁) (h₂ : InZAlpha α β x₂ y₂) :
     InZAlpha α β (x₁ - x₂) (y₁ - y₂) := by

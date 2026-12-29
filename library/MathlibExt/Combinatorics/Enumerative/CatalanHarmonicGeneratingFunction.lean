@@ -353,12 +353,6 @@ private lemma hasDerivAt_Fval {y : ℝ} (hy : |y| < 1 / 4) :
     (fun r hr hr1 => summable_uF hr.le hr1)
     (fun r hr hr1 n z hz => dF_bound hr.le hr1 hz n) hy).1
 
-private lemma summable_dF {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dF n y) :=
-  (hasDerivAt_tsum_of_bound (fun r n => ((n:ℝ) * ((n:ℝ)+1)) * (4*r)^n) term_deriv_F
-    (summable_cat_harm_pow_succ le_rfl (by norm_num) (by simp))
-    (fun r hr hr1 => summable_uF hr.le hr1)
-    (fun r hr hr1 n z hz => dF_bound hr.le hr1 hz n) hy).2
-
 /-- `y * (n * y^(n-1)) = n * y^n` for all `n` (including `n = 0`). -/
 private lemma ypow_lemma (y : ℝ) (n : ℕ) : y * ((n:ℝ) * y^(n-1)) = (n:ℝ) * y^n := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
