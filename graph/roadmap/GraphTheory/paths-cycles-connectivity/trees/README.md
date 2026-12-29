@@ -9,3 +9,4 @@ Finite and embedded trees: the tripod lemma, the Helly property of subtrees, ind
 - [Rewriting rooted ternary trees](ternary-rewrite/README.md)
 - [Tree Exterior Amalgam](tree-exterior-amalgam-separated.md)
 - [Tripod lemma for finite trees](tree-tripod/README.md)
+- [Edge supports along ancestor sets](edge-supports-along-ancestor-sets/README.md)
