@@ -434,22 +434,6 @@ private theorem medianOfMedians_loop_pivot_weak_discard {α : Type u} [LinearOrd
     hgroups (medianOfMedians_loop_correct fuel _ _ _ hresult).2
   simpa only [List.flatten_toChunks] using h
 
-private theorem medianOfMedians_loop_pivot_strict_discard {α : Type u} [LinearOrder α]
-    {xs : List α} (fuel : Nat) {pivot : α} (hnodup : xs.Nodup)
-    (hresult : (medianOfMedians.loop fuel (medianOfMediansGroups xs).ret
-      ((medianOfMediansGroups xs).ret.length / 2)).ret = some pivot) :
-    3 * ((xs.length + 9) / 10 - 2) ≤ xs.countP (fun y => decide (y < pivot)) ∧
-      3 * ((xs.length + 9) / 10 - 2) ≤ xs.countP (fun y => decide (pivot < y)) := by
-  have hgroups := medianOfMediansGroups_correct xs
-  have hcount := hgroups.length_eq.trans (medianOfMediansGroups_length xs)
-  have h := medianOfMedians_strict_discard_bound (xs.toChunks 5)
-    (medianOfMediansGroups xs).ret pivot
-    (by simpa only [List.flatten_toChunks] using hcount)
-    (fun group hg => List.length_eq_of_mem_dropLast_toChunks 5 xs group hg)
-    hgroups (medianOfMedians_loop_correct fuel _ _ _ hresult).2
-    (by simpa only [List.flatten_toChunks] using hnodup)
-  simpa only [List.flatten_toChunks] using h
-
 private theorem medianOfMedians_loop_base_time {α : Type u} [LinearOrder α]
     (fuel : Nat) (xs : List α) (k : Nat) (hlen : xs.length ≤ 140) :
     (medianOfMedians.loop fuel xs k).time ≤ 80 * xs.length := by
