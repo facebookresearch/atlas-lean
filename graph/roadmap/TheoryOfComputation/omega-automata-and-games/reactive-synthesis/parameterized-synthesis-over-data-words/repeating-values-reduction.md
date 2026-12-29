@@ -33,7 +33,7 @@ separate reduction between machine conventions needed?
 Separate the counter encoding from the change of play convention. Identify the fragment and
 run tests used in the reduction: compare the counter encodings for
 [past obligations](../../infinite-state-games/games-of-repeating-values/games-of-repeating-values-with-past-obligations.md)
-and for [single-sided future obligations](../../infinite-state-games/games-of-repeating-values/single-sided-future-games-of-repeating-values.md).
+and for [single-sided future obligations](../../infinite-state-games/games-of-repeating-values/single-sided-future-games-of-repeating-values-are-undecidable.md).
 Then give the effective construction of the split alphabet and two-variable sentence, and
 check both directions of the simulation with arbitrary Environment events and the finite
 and infinite fairness clauses. The construction must account for a finite population of
