@@ -28,7 +28,9 @@ This file proves the consistency bound
 `‖xlam - xdag‖ ≤ delta / (2 * sqrt lam) + sqrt lam * ‖w‖ / 2`
 when `‖bdelta - b‖ ≤ delta`, via the normal-equation energy bound
 `lam * ‖x‖^2 ≤ ‖z‖ * ‖A x‖ - ‖A x‖^2 ≤ ‖z‖^2 / 4`, and convergence
-`xlam → xdag` as `delta → 0+` with the parameter choice `lam = delta`.
+`xlam → xdag` as `delta → 0+` with the parameter choice `lam = delta`. Convergence (without a
+rate) needs only `xdag ∈ (ker A)ᗮ`, which the source condition implies, and data that are
+`delta`-close for all sufficiently small `delta > 0`.
 This is the `lam → 0` consistency regime, not the `lam → ∞` limit
 proved for Tikhonov solutions in
 `MathlibExt.Analysis.FunctionalAnalysis.TikhonovRegularization`.
@@ -38,7 +40,7 @@ proved for Tikhonov solutions in
 - `energy_bound`: the normal-equation energy bound.
 - `norm_le_of_normal_equations`: `‖x‖ ≤ ‖z‖ / (2 * sqrt lam)`.
 - `consistency_bound`: the small-noise error bound.
-- `convergence`: convergence with `lam(delta) = delta`.
+- `convergence`: convergence with `lam(delta) = delta`, for every `xdag ∈ (ker A)ᗮ`.
 
 ## References
 
@@ -51,7 +53,10 @@ These give the classical error estimate for Tikhonov regularization under the
 source condition `xdag = A† w`: a data error of at most `delta / (2 * sqrt lam)`
 plus an approximation error of at most `sqrt lam * ‖w‖ / 2`, so that
 `lam ~ delta` gives the rate `O(sqrt delta)`. `consistency_bound` proves this
-estimate with these constants directly from the normal equations.
+estimate with these constants directly from the normal equations. `convergence`
+generalises their source-condition convergence statement: the source condition
+`xdag = A† w` is the special case of `xdag ∈ (ker A)ᗮ` in which `xdag` lies in the range of
+`A†`, and it is used only to get the rate.
 -/
 
 @[expose] public section
@@ -177,55 +182,79 @@ theorem consistency_bound (A : H →L[ℝ] K) (xdag : H) (w : K) (b bdelta : K)
     _ = delta / (2 * Real.sqrt lam) + lam * ‖w‖ / (2 * Real.sqrt lam) := by rw [add_div]
     _ = delta / (2 * Real.sqrt lam) + Real.sqrt lam * ‖w‖ / 2 := by rw [h_lam_div]
 
-/-- Convergence with the parameter choice `lam(delta) = delta`: as
-`delta → 0+`, the Tikhonov solutions for data within `delta` of `b`
-converge to `xdag`. -/
-theorem convergence (A : H →L[ℝ] K) (xdag : H) (w : K) (b : K)
+/-- Convergence with the parameter choice `lam(delta) = delta`: if `xdag` is orthogonal to the
+kernel of `A`, `b = A xdag`, and for all sufficiently small `delta > 0` the Tikhonov solution
+`xlam delta` solves the normal equations for data `bdelta delta` within `delta` of `b`, then
+`xlam delta → xdag` as `delta → 0+`. No source condition is needed for convergence (it is needed
+only for the rate in `consistency_bound`): the source-condition setting `xdag = A† w` of
+Engl–Hanke–Neubauer and Kirsch is a special case, since the range of `A†` is orthogonal to the
+kernel of `A`. Likewise the data hypothesis need only hold eventually as `delta → 0+`; requiring
+it for every `delta > 0` is a special case. Every element of `(ker A)ᗮ` is approximated by
+source elements `A† w'`, to which `consistency_bound` applies. -/
+theorem convergence (A : H →L[ℝ] K) (xdag : H) (b : K)
     (xlam : ℝ → H) (bdelta : ℝ → K)
-    (hsource : xdag = ContinuousLinearMap.adjoint A w) (hb : b = A xdag)
-    (h : ∀ delta : ℝ, 0 < delta →
+    (hsource : xdag ∈ (LinearMap.ker (A : H →ₗ[ℝ] K))ᗮ) (hb : b = A xdag)
+    (h : ∀ᶠ delta in 𝓝[>] (0 : ℝ),
       tikhonovOperator A delta (xlam delta) = ContinuousLinearMap.adjoint A (bdelta delta) ∧
         ‖bdelta delta - b‖ ≤ delta) :
     Filter.Tendsto (fun delta : ℝ => xlam delta) (𝓝[>] 0) (𝓝 xdag) := by
-  have h_bound_all : ∀ delta : ℝ, 0 < delta →
-      ‖xlam delta - xdag‖ ≤ Real.sqrt delta / 2 + Real.sqrt delta * ‖w‖ / 2 := by
-    intro delta hdelta
-    have h_pair := h delta hdelta
-    have hx := h_pair.1
-    have hnoise : ‖bdelta delta - b‖ ≤ delta := h_pair.2
-    have h_cons := consistency_bound A xdag w b (bdelta delta) (xlam delta)
-      hdelta hsource hb hnoise hx
-    have h_delta_eq : delta / (2 * Real.sqrt delta) = Real.sqrt delta / 2 := by
-      simpa using mul_div_two_mul_sqrt delta 1
-    rw [h_delta_eq] at h_cons
-    exact h_cons
-  have h_event : ∀ᶠ delta in 𝓝[>] (0 : ℝ),
-      ‖xlam delta - xdag‖ ≤ Real.sqrt delta / 2 + Real.sqrt delta * ‖w‖ / 2 := by
-    filter_upwards [self_mem_nhdsWithin] with delta hdelta
-    exact h_bound_all delta hdelta
   have h_sqrt_tendsto : Filter.Tendsto (fun delta : ℝ => Real.sqrt delta) (𝓝[>] 0) (𝓝 0) := by
     have h_cont : Filter.Tendsto (fun delta : ℝ => Real.sqrt delta) (𝓝 0) (𝓝 (Real.sqrt 0)) :=
       Real.continuous_sqrt.tendsto 0
     rw [Real.sqrt_zero] at h_cont
     exact h_cont.mono_left nhdsWithin_le_nhds
-  have h1 : Filter.Tendsto (fun delta : ℝ => Real.sqrt delta / 2) (𝓝[>] 0) (𝓝 0) := by
-    have := h_sqrt_tendsto.div_const 2
-    simpa using this
-  have h2 : Filter.Tendsto (fun delta : ℝ => Real.sqrt delta * ‖w‖ / 2) (𝓝[>] 0) (𝓝 0) := by
-    have := (h_sqrt_tendsto.mul_const ‖w‖).div_const 2
-    simpa using this
-  have h_bound_tendsto : Filter.Tendsto
-      (fun delta : ℝ => Real.sqrt delta / 2 + Real.sqrt delta * ‖w‖ / 2) (𝓝[>] 0) (𝓝 0) := by
-    have := h1.add h2
-    simpa using this
-  have h_zero : Filter.Tendsto (fun delta : ℝ => xlam delta - xdag) (𝓝[>] 0) (𝓝 0) :=
-    squeeze_zero_norm' h_event h_bound_tendsto
-  have h_eq : (fun delta : ℝ => xlam delta)
-      = (fun delta : ℝ => (xlam delta - xdag) + xdag) := by
-    funext delta
+  -- `(ker A)ᗮ` is the closure of the range of `A†`.
+  rw [ContinuousLinearMap.orthogonal_ker] at hsource
+  have hs : xdag ∈ closure
+      ((LinearMap.range (ContinuousLinearMap.adjoint A : K →ₗ[ℝ] H) : Set H)) := by
+    rw [← Submodule.topologicalClosure_coe]
+    exact hsource
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  -- Approximate `xdag` by a source element `xdag' = A† w'`.
+  obtain ⟨xdag', ⟨w', hw'⟩, hclose⟩ := Metric.mem_closure_iff.mp hs (ε / 2) (by linarith)
+  set e0 := xdag - xdag' with he0
+  have he0_lt : ‖e0‖ < ε / 2 := by rwa [he0, ← dist_eq_norm]
+  have hsqrt : ∀ᶠ d in 𝓝[>] (0 : ℝ), Real.sqrt d / 2 + Real.sqrt d * ‖w'‖ / 2 < ε / 2 := by
+    have h_bound : Filter.Tendsto (fun d : ℝ => Real.sqrt d / 2 + Real.sqrt d * ‖w'‖ / 2)
+        (𝓝[>] 0) (𝓝 0) := by
+      simpa using (h_sqrt_tendsto.div_const 2).add
+        ((h_sqrt_tendsto.mul_const ‖w'‖).div_const 2)
+    exact h_bound (Iio_mem_nhds (half_pos hε))
+  filter_upwards [self_mem_nhdsWithin, h, hsqrt] with d hd hdata hsq
+  obtain ⟨hx, hnoise⟩ := hdata
+  -- `u` solves the normal equations for the exact data `A e0`, and `‖u - e0‖ ≤ ‖e0‖`.
+  obtain ⟨u, hu⟩ := exists_tikhonov_normal_equations A (A e0) d hd
+  have hT : tikhonovOperator A d (u - e0) = -((d : ℝ) • e0) := by
+    rw [map_sub, hu, tikhonovOperator_apply]
+    simp
+  have hue : ‖u - e0‖ ≤ ‖e0‖ := by
+    have h1 := tikhonovOperator_le_norm A d (u - e0)
+    rw [hT, norm_neg, norm_smul, Real.norm_eq_abs, abs_of_pos hd] at h1
+    exact le_of_mul_le_mul_left h1 hd
+  -- `xlam d - u` solves the normal equations for `bdelta d - A e0`, at noise level `d`
+  -- around `A xdag'`, with source element `w'`.
+  have hT' : tikhonovOperator A d (xlam d - u) =
+      ContinuousLinearMap.adjoint A (bdelta d - A e0) := by
+    rw [map_sub, hx, hu]
+    simp only [map_sub]
+  have hnoise' : ‖(bdelta d - A e0) - A xdag'‖ ≤ d := by
+    have : (bdelta d - A e0) - A xdag' = bdelta d - b := by
+      rw [hb, he0, map_sub]
+      abel
+    rw [this]
+    exact hnoise
+  have hcons := consistency_bound A xdag' w' (A xdag') (bdelta d - A e0) (xlam d - u) hd
+    hw'.symm rfl hnoise' hT'
+  have h_delta_eq : d / (2 * Real.sqrt d) = Real.sqrt d / 2 := by
+    simpa using mul_div_two_mul_sqrt d 1
+  rw [h_delta_eq] at hcons
+  have hsplit : xlam d - xdag = (xlam d - u - xdag') + (u - e0) := by
+    rw [he0]
     abel
-  rw [h_eq]
-  have := h_zero.add_const xdag
-  simpa using this
+  rw [dist_eq_norm, hsplit]
+  calc ‖(xlam d - u - xdag') + (u - e0)‖ ≤ ‖xlam d - u - xdag'‖ + ‖u - e0‖ := norm_add_le _ _
+    _ < ε / 2 + ε / 2 := add_lt_add_of_le_of_lt (hcons.trans hsq.le) (hue.trans_lt he0_lt)
+    _ = ε := by ring
 
 end MathlibExt.Analysis.FunctionalAnalysis.TikhonovConsistency
