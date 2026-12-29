@@ -153,7 +153,8 @@ def diagonalAugmentation (C : DGCat k) (x : C) (y : Cᵒᵖ) (r : ℤ) :
           (degreeCast (diagonalBarTerm C 0 x y) (by omega))
       | _ + 1 => 0)
 
-/-- The path's intermediate adjacent Hom factors, excluding its outer endpoint factors. -/
+/-- The Hom factors between consecutive vertices of the list `a :: xs`, with no closing factor (see
+`pathFactors_eq_middle`). -/
 def middleFactors (C : DGCat k) (a : C) : List C → List (Cochains k)
   | [] => []
   | z :: zs => dgHomComplex k a z :: middleFactors C z zs

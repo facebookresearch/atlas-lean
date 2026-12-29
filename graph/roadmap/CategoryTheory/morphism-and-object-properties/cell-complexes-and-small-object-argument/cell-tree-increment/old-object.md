@@ -1,3 +1,3 @@
 # Old Object
 
-Keep an object over the new root under the original root as well.
+Regard an object under the new root as an object under the original root as well.

@@ -217,7 +217,8 @@ def insideOrderIso (i : I) :
   toEquiv := insideEquiv B (S i) (hInto i)
   map_rel_iff' := Iff.rfl
 
-/-- Every actual original prefix field is transported to its literal inside carrier. -/
+/-- The cell tree of the prefix `F i`, with all its fields, is transported to its literal inside
+carrier. -/
 def insideTree (i : I) :
     letI := insideOrders (O := O) (M := M) (chi := chi)
       (B := B) (S := S) (hInto := hInto) (F := F) i

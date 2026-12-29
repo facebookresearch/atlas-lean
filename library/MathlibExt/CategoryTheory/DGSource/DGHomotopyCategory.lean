@@ -8,7 +8,8 @@ module
 /-
 This completed source port retains the original Apache 2.0 license and author credit.
 Source: https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/TauCeti/CategoryTheory/DG/HomotopyCategory.lean
-Only module/namespace paths are adapted for Atlas; source operations and hypotheses are retained.
+Module/namespace paths are adapted for Atlas and the descriptions of `dgConcreteCyclesComp` and
+`dgConcreteHomotopyComp` are corrected; source operations and hypotheses are retained.
 -/
 
 public import Mathlib.CategoryTheory.Linear.Basic
@@ -403,8 +404,8 @@ theorem coe_dgCyclesComp {X Y Z : C} (f : dgCycles R X Y) (g : dgCycles R Y Z) :
       dgCompZero R (X := X) (Y := Y) (Z := Z) f g :=
   (rfl)
 
-/-- Composition of homotopy classes, obtained by descending DG composition through the
-coboundary quotients. -/
+/-- Composition of degree-zero cocycles, transported to the concrete cycle modules `K` of Mathlib's
+left homology data. -/
 private def dgConcreteCyclesComp (X Y Z : C) :
     ((dgHomComplex R X Y).sc' (-1) 0 1).moduleCatLeftHomologyData.K →ₗ[R]
       ((dgHomComplex R Y Z).sc' (-1) 0 1).moduleCatLeftHomologyData.K →ₗ[R]
@@ -418,6 +419,8 @@ private def dgConcreteCyclesComp (X Y Z : C) :
     (fun _ _ _ ↦ by simp)
     (fun _ _ _ ↦ by simp)
 
+/-- Composition of homotopy classes, obtained by descending DG composition through the
+coboundary quotients. -/
 private def dgConcreteHomotopyComp (X Y Z : C) :
     ((dgHomComplex R X Y).sc' (-1) 0 1).moduleCatLeftHomologyData.H →ₗ[R]
       ((dgHomComplex R Y Z).sc' (-1) 0 1).moduleCatLeftHomologyData.H →ₗ[R]

@@ -66,8 +66,9 @@ def cochainFromUnit {F G : Cochains k}
   have hz := dgClosedHom_mem_dgCycles (C := Cochains k) k h
   simpa only [z, mem_dgCycles, dgDifferential_linearHomComplex, zero_add] using! hz
 
-/-- Point evaluation fixes the actual cochain object and every map. It
-does not choose an arbitrary module realization. -/
+/-- Point evaluation, up to chosen isomorphisms: the value at `M` is identified with the actual
+cochain object `M x` by `objectIso`, and under these identifications every map is the actual
+component at `x`. -/
 structure ModuleEvaluation (C : Type u) [DGCategory k C] (x : Cᵒᵖ) where
   functor : RightModule k C ⥤ Cochains k
   objectIso : ∀ M : RightModule k C,

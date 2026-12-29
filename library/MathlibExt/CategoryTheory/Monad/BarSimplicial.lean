@@ -497,8 +497,8 @@ section TwoSidedBar
 variable {T : Monad C} {R : RightModule T D} {L : LeftModule A T}
 
 /--
-Cat-valued two-sided monadic bar as a thin instantiation of the generic `Data.toSimplicialObject`
-transport.
+Functor-valued two-sided monadic bar as a thin instantiation of the generic
+`Data.toSimplicialObject` transport.
 -/
 noncomputable def twoSidedBar (T : Monad C) (R : RightModule T D)
     (L : LeftModule A T) : SimplicialObject (A ⥤ D) :=

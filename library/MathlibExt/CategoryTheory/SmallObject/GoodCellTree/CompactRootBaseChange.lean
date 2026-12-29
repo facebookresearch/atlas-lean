@@ -309,7 +309,8 @@ def rootPushoutSymmetry :
       · simp [rootPushoutDiagram, reverseRootPushoutDiagram, Under.pushout,
           Under.post, Category.assoc])
 
-/-- The native under-presentation and both left adjoints give the actual rotated colimit. -/
+/-- The native under-presentation, the pushout left adjoint and the forgetful functor (which
+preserves connected colimits) give the actual rotated colimit. -/
 abbrev reverseRootPushoutPresentation :
     ColimitPresentation (Under i) (pushout (A.presentation.ι.app i) U.hom) where
   diag := reverseRootPushoutDiagram chi A i U
@@ -881,7 +882,8 @@ section ActualMovingMapTranspose
 variable [HasPushouts C] (chi : Cardinal.{w}) [Fact chi.IsRegular] {X : C}
   (A : CompactApproximation chi X)
 
-/-- Transpose a whole actual moving-root arrow to its receiver's native pushout object. -/
+/-- Transpose a whole actual moving-root arrow to a map from its sender's native pushout, along the
+root transition, to its receiver. -/
 abbrev transposeMovingMap {U V : Comma A.presentation.diag (𝟭 C)} (f : U ⟶ V) :
     (Under.pushout (A.presentation.diag.map (homOfLE (leOfHom f.left)))).obj (Under.mk U.hom) ⟶
       (Under.mk V.hom : Under (A.presentation.diag.obj V.left)) :=
@@ -975,7 +977,8 @@ abbrev birthPastInclusion : LowerSet.Iio a.1 ⥤ B where
 abbrev birthPastDiagram : LowerSet.Iio a.1 ⥤ Comma A.presentation.diag (𝟭 C) :=
   birthPastInclusion B a ⋙ D
 
-/-- The genuine existing diagram supplies every actual predecessor-to-vertex arrow. -/
+/-- The arrow `b ⟶ a` of the label order `B` for a strict predecessor `b` of `a`; a diagram `D`
+sends it to its predecessor-to-vertex arrow. -/
 abbrev birthPastArrow (b : LowerSet.Iio a.1) :
     (birthPastInclusion B a).obj b ⟶ a := homOfLE b.2.le
 
@@ -2008,7 +2011,7 @@ abbrev commonPrefixRootCocone : Cocone (S.diagram ⋙ Comma.fst A.presentation.d
   IsCardinalFiltered.cocone (κ := chi) (S.diagram ⋙ Comma.fst A.presentation.diag (𝟭 C))
     ((hasCardinalLT_arrow_iff_of_isThin B chi (Fact.out : chi.IsRegular).aleph0_le).2 hB)
 
-/-- The selected root is the point of the actual entire root-diagram cone. -/
+/-- The selected root is the point of the chosen cocone on the entire root diagram. -/
 abbrev commonPrefixRoot : A.index := (commonPrefixRootCocone chi A T S hB).pt
 
 /-- Every actual original birth root has its genuine transition to that selected common root. -/
@@ -2501,7 +2504,9 @@ theorem extensionObject_new (b : ↥(B ⊔ LowerSet.Iic a)) (hb : b.1 ∉ B) :
   classical
   exact dite_eq_right hb
 
-/-- Every actual extension arrow is the original old map or its genuine predecessor cocone leg. -/
+/-- Every actual extension arrow is the old map between old labels, the predecessor cocone leg from
+an old label to the new one, or the identity of the cocone point at the new label (up to transport
+along the object equalities). -/
 abbrev extensionMap {b d : ↥(B ⊔ LowerSet.Iic a)} (f : b ⟶ d) :
     extensionObject B a hPast F c b ⟶ extensionObject B a hPast F c d := by
   classical

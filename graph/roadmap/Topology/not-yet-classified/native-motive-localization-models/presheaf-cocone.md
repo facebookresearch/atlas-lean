@@ -1,3 +1,4 @@
 # Presheaf Cocone
 
-The apex belongs to the same actual presheaf span, including its full nullhomotopy.
+A coherent cocone on the given presheaf span, with all its homotopies, whose apex is the image
+of a raw presheaf. That `Z` is zero in the localization is asked only by `PresheafCofiber`.

@@ -96,7 +96,9 @@ def perfectCategoryVertex (C : PerfectInfinityCategory.{0}) : (perfectCategories
 def IsCompactPerfectCategory (k : Cardinal.{0}) (C : PerfectInfinityCategory.{0}) : Prop :=
   IsKappaCompactVertex k (perfectCategories A) (perfectCategoryVertex A C)
 
-/-- A small source skeleton has the actual complete exact-functor Homs and all compact objects. -/
+/-- A small full source category of compact representatives (not necessarily skeletal: equivalent
+representatives may repeat) has the actual complete exact-functor Homs and represents every compact
+object up to equivalence. -/
 structure CompactStableSkeleton (k : Cardinal.{0}) where
   carrier : Type
   enrichment : EnrichedCategory SSet.{0} carrier
