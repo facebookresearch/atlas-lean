@@ -12,6 +12,7 @@ Statistical estimation and optimization across heterogeneous decentralized sites
 - [Bounded local-update drift of FedAvg](fedavg-local-drift-bound.md)
 - [Detailed strongly convex convergence of FedAvg under partial participation](fedavg-strongly-convex-detailed-convergence.md)
 - [Detailed convex convergence of FedAvg under partial participation](fedavg-convex-detailed-convergence.md)
+- [FedAvg descent recurrence for smooth non-convex objectives](fedavg-nonconvex-descent-recurrence.md)
 - [Detailed non-convex convergence of FedAvg under partial participation](fedavg-nonconvex-detailed-convergence.md)
 - [Convergence rate of FedAvg under partial participation and heterogeneity](fedavg-convergence-under-partial-participation.md)
 - [SCAFFOLD control-variate federated optimization algorithm](scaffold-control-variate-algorithm.md)
