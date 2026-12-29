@@ -673,103 +673,50 @@ theorem length_merge_adj_lt [LinearOrder α] (ts : List (LHeap α)) (h : ts.leng
     have hle := length_merge_adj (ts' : List (LHeap α))
     omega
 
+section
+
+variable [LinearOrder α]
+
+/-- The accumulator is a reversed prefix; newly merged pairs follow it in
+input order. This additional output characterization is not required by the
+original exercise. Append appears only in the specification, not the algorithm. -/
+theorem merge_adj2_eq_reverse_append (acc ts : List (LHeap α)) :
+    merge_adj2 acc ts = acc.reverse ++ merge_adj ts := by
+  match ts with
+  | [] => simp [merge_adj2, merge_adj]
+  | [t] => simp [merge_adj2, merge_adj, List.reverse_cons]
+  | t1 :: t2 :: ts' =>
+    rw [merge_adj2, merge_adj2_eq_reverse_append (t1.merge t2 :: acc) ts']
+    simp [merge_adj, List.reverse_cons, List.append_assoc]
+
+end
+
 theorem length_merge_adj2_le [LinearOrder α] (acc ts : List (LHeap α)) :
   (merge_adj2 acc ts).length ≤ acc.length + ts.length := by
-  match ts with
-  | [] =>
-    simp [merge_adj2]
-  | [t] =>
-    simp [merge_adj2]
-  | t1 :: t2 :: ts' =>
-    simp only [merge_adj2]
-    have ih := length_merge_adj2_le (t1.merge t2 :: acc) ts'
-    simp at ih
-    have hlen : (t1 :: t2 :: ts').length = ts'.length + 2 := by simp
-    omega
+  rw [merge_adj2_eq_reverse_append, List.length_append, List.length_reverse]
+  exact Nat.add_le_add_left (length_merge_adj ts) _
 
 theorem length_merge_adj2_lt [LinearOrder α] (ts : List (LHeap α)) (h : ts.length ≥ 2) :
   (merge_adj2 ([] : List (LHeap α)) ts).length < ts.length := by
-  match ts with
-  | [] => simp at h
-  | [t] => simp at h
-  | t1 :: t2 :: ts' =>
-    simp only [merge_adj2]
-    have hle := length_merge_adj2_le [t1.merge t2] ts'
-    simp at hle
-    have hlen : (t1 :: t2 :: ts').length = ts'.length + 2 := by simp
-    omega
+  rw [merge_adj2_eq_reverse_append, List.reverse_nil, List.nil_append]
+  exact length_merge_adj_lt ts h
 
 -- merge_adj2 sum and heap/ltree
 theorem sumMSet_merge_adj2 [LinearOrder α] (acc ts : List (LHeap α)) :
   sumMSet (merge_adj2 acc ts) = sumMSet acc + sumMSet ts := by
-  match ts with
-  | [] =>
-    simp only [merge_adj2, sumMSet_reverse, sumMSet]
-    simp
-  | [t] =>
-    simp only [merge_adj2, sumMSet, sumMSet_reverse]
-    ac_rfl
-  | t1 :: t2 :: ts' =>
-    simp only [merge_adj2]
-    rw [sumMSet_merge_adj2 (t1.merge t2 :: acc) ts']
-    simp [sumMSet, mset_merge]
-    ac_rfl
+  rw [merge_adj2_eq_reverse_append, sumMSet_append, sumMSet_reverse, sumMSet_merge_adj]
 
 theorem heapList_merge_adj2 [LinearOrder α] (acc ts : List (LHeap α))
   (hacc : HeapList acc) (hts : HeapList ts) :
   HeapList (merge_adj2 acc ts) := by
-  match ts with
-  | [] =>
-    simp only [merge_adj2]
-    rw [HeapList_reverse]
-    exact hacc
-  | t :: [] =>
-    simp only [merge_adj2]
-    rw [HeapList_reverse, HeapList_cons]
-    constructor
-    · exact hts t (by simp)
-    · exact hacc
-  | t1 :: t2 :: ts' =>
-    simp only [merge_adj2]
-    have hacc' : HeapList (t1.merge t2 :: acc) := by
-      rw [HeapList_cons]
-      constructor
-      · apply heap_merge
-        · exact hts t1 (by simp)
-        · exact hts t2 (by simp [List.mem_cons])
-      · exact hacc
-    have hts' : HeapList ts' := by
-      intro v hv
-      exact hts v (by simp [hv])
-    exact heapList_merge_adj2 (t1.merge t2 :: acc) ts' hacc' hts'
+  rw [merge_adj2_eq_reverse_append, HeapList_append, HeapList_reverse]
+  exact ⟨hacc, heapList_merge_adj ts hts⟩
 
 theorem ltreeList_merge_adj2 [LinearOrder α] (acc ts : List (LHeap α))
   (hacc : LTreeList acc) (hts : LTreeList ts) :
   LTreeList (merge_adj2 acc ts) := by
-  match ts with
-  | [] =>
-    simp only [merge_adj2]
-    rw [LTreeList_reverse]
-    exact hacc
-  | t :: [] =>
-    simp only [merge_adj2]
-    rw [LTreeList_reverse, LTreeList_cons]
-    constructor
-    · exact hts t (by simp)
-    · exact hacc
-  | t1 :: t2 :: ts' =>
-    simp only [merge_adj2]
-    have hacc' : LTreeList (t1.merge t2 :: acc) := by
-      rw [LTreeList_cons]
-      constructor
-      · apply ltree_merge
-        · exact hts t1 (by simp)
-        · exact hts t2 (by simp [List.mem_cons])
-      · exact hacc
-    have hts' : LTreeList ts' := by
-      intro v hv
-      exact hts v (by simp [hv])
-    exact ltreeList_merge_adj2 (t1.merge t2 :: acc) ts' hacc' hts'
+  rw [merge_adj2_eq_reverse_append, LTreeList_append, LTreeList_reverse]
+  exact ⟨hacc, ltreeList_merge_adj ts hts⟩
 
 -- T lemmas
 theorem T_merge_adj2_eq [LinearOrder α] (acc ts : List (LHeap α)) :
@@ -909,94 +856,36 @@ theorem ltree_merge_all [LinearOrder α] (ts : List (LHeap α)) (h : LTreeList t
   · omega
   · exact h
 
--- merge_all2 lemmas (using merge_adj2)
+-- Each pass starts with an empty accumulator, so the two versions agree even
+-- when the fuel runs out before the last pass.
+private theorem merge_all2Aux_eq_merge_allAux [LinearOrder α] (fuel : Nat) (ts : List (LHeap α)) :
+    merge_all2Aux fuel ts = merge_allAux fuel ts := by
+  match fuel, ts with
+  | _, [] => rw [merge_all2Aux, merge_allAux]
+  | _, [_] => rw [merge_all2Aux, merge_allAux]
+  | 0, _ :: _ :: _ => rfl
+  | fuel + 1, t1 :: t2 :: ts' =>
+    simp only [merge_all2Aux, merge_allAux, merge_adj2_eq_reverse_append, List.reverse_nil,
+      List.nil_append]
+    exact merge_all2Aux_eq_merge_allAux fuel _
+
 theorem mset_merge_all2Aux [LinearOrder α] (fuel : Nat) (ts : List (LHeap α))
   (hf : ts.length ≤ fuel) :
   mset_tree (merge_all2Aux fuel ts) = sumMSet ts := by
-  induction fuel generalizing ts with
-  | zero =>
-    match ts with
-    | [] => simp [merge_all2Aux, sumMSet, mset_tree]
-    | [t] => simp [merge_all2Aux, sumMSet]
-    | t1 :: t2 :: ts' => simp at hf
-  | succ fuel ih =>
-    match ts with
-    | [] => simp [merge_all2Aux, sumMSet, mset_tree]
-    | [t] => simp [merge_all2Aux, sumMSet]
-    | t1 :: t2 :: ts' =>
-      simp only [merge_all2Aux]
-      have hf' : (merge_adj2 [] (t1 :: t2 :: ts')).length ≤ fuel := by
-        have hle := length_merge_adj2_le ([] : List (LHeap α)) (t1 :: t2 :: ts')
-        simp at hle
-        have hlt : (merge_adj2 [] (t1 :: t2 :: ts')).length < (t1 :: t2 :: ts').length := by
-          apply length_merge_adj2_lt; simp
-        omega
-      have hsum : sumMSet (merge_adj2 [] (t1 :: t2 :: ts')) = sumMSet (t1 :: t2 :: ts') := by
-        have h := sumMSet_merge_adj2 [] (t1 :: t2 :: ts')
-        have h2 : sumMSet ([] : List (LHeap α)) = 0 := by simp [sumMSet]
-        rw [h, h2, zero_add]
-      rw [ih (merge_adj2 [] (t1 :: t2 :: ts')) hf']
-      exact hsum
+  rw [merge_all2Aux_eq_merge_allAux]
+  exact mset_merge_allAux fuel ts hf
 
 theorem heap_merge_all2Aux [LinearOrder α] (fuel : Nat) (ts : List (LHeap α))
   (hf : ts.length ≤ fuel) (h : HeapList ts) :
   heap (merge_all2Aux fuel ts) := by
-  induction fuel generalizing ts with
-  | zero =>
-    match ts with
-    | [] => simp [merge_all2Aux, heap]
-    | [t] =>
-      simp only [merge_all2Aux]
-      exact h t (by simp)
-    | t1 :: t2 :: ts' => simp at hf
-  | succ fuel ih =>
-    match ts with
-    | [] => simp [merge_all2Aux, heap]
-    | [t] =>
-      simp only [merge_all2Aux]
-      exact h t (by simp)
-    | t1 :: t2 :: ts' =>
-      simp only [merge_all2Aux]
-      have hf' : (merge_adj2 [] (t1 :: t2 :: ts')).length ≤ fuel := by
-        have hle := length_merge_adj2_le ([] : List (LHeap α)) (t1 :: t2 :: ts')
-        simp at hle
-        have hlt : (merge_adj2 [] (t1 :: t2 :: ts')).length < (t1 :: t2 :: ts').length := by
-          apply length_merge_adj2_lt; simp
-        omega
-      have h' : HeapList (merge_adj2 [] (t1 :: t2 :: ts')) := by
-        have h0 : HeapList ([] : List (LHeap α)) := by intro t ht; simp at ht
-        exact heapList_merge_adj2 [] (t1 :: t2 :: ts') h0 h
-      exact ih (merge_adj2 [] (t1 :: t2 :: ts')) hf' h'
+  rw [merge_all2Aux_eq_merge_allAux]
+  exact heap_merge_allAux fuel ts hf h
 
 theorem ltree_merge_all2Aux [LinearOrder α] (fuel : Nat) (ts : List (LHeap α))
   (hf : ts.length ≤ fuel) (h : LTreeList ts) :
   ltree (merge_all2Aux fuel ts) := by
-  induction fuel generalizing ts with
-  | zero =>
-    match ts with
-    | [] => simp [merge_all2Aux, ltree]
-    | [t] =>
-      simp only [merge_all2Aux]
-      exact h t (by simp)
-    | t1 :: t2 :: ts' => simp at hf
-  | succ fuel ih =>
-    match ts with
-    | [] => simp [merge_all2Aux, ltree]
-    | [t] =>
-      simp only [merge_all2Aux]
-      exact h t (by simp)
-    | t1 :: t2 :: ts' =>
-      simp only [merge_all2Aux]
-      have hf' : (merge_adj2 [] (t1 :: t2 :: ts')).length ≤ fuel := by
-        have hle := length_merge_adj2_le ([] : List (LHeap α)) (t1 :: t2 :: ts')
-        simp at hle
-        have hlt : (merge_adj2 [] (t1 :: t2 :: ts')).length < (t1 :: t2 :: ts').length := by
-          apply length_merge_adj2_lt; simp
-        omega
-      have h' : LTreeList (merge_adj2 [] (t1 :: t2 :: ts')) := by
-        have h0 : LTreeList ([] : List (LHeap α)) := by intro t ht; simp at ht
-        exact ltreeList_merge_adj2 [] (t1 :: t2 :: ts') h0 h
-      exact ih (merge_adj2 [] (t1 :: t2 :: ts')) hf' h'
+  rw [merge_all2Aux_eq_merge_allAux]
+  exact ltree_merge_allAux fuel ts hf h
 
 theorem mset_merge_all2 [LinearOrder α] (ts : List (LHeap α)) :
   mset_tree (merge_all2 ts) = sumMSet ts := by
@@ -1068,18 +957,6 @@ theorem lheap_list2_correct (xs : List α) :
     (lheap_list2 xs).mset_tree = (xs : Multiset α) ∧
     (lheap_list2 xs).heap ∧ (lheap_list2 xs).ltree :=
   ⟨mset_lheap_list2 xs, heap_lheap_list2 xs, ltree_lheap_list2 xs⟩
-
-/-- The accumulator is a reversed prefix; newly merged pairs follow it in
-input order. This additional output characterization is not required by the
-original exercise. Append appears only in the specification, not the algorithm. -/
-theorem merge_adj2_eq_reverse_append (acc ts : List (LHeap α)) :
-    merge_adj2 acc ts = acc.reverse ++ merge_adj ts := by
-  match ts with
-  | [] => simp [merge_adj2, merge_adj]
-  | [t] => simp [merge_adj2, merge_adj, List.reverse_cons]
-  | t1 :: t2 :: ts' =>
-    rw [merge_adj2, merge_adj2_eq_reverse_append (t1.merge t2 :: acc) ts']
-    simp [merge_adj, List.reverse_cons, List.append_assoc]
 
 end LHeap
 
