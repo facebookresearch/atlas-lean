@@ -52,12 +52,16 @@ smoothness `IsSmooth`, exterior derivative `exteriorDerivative`). For such a for
 (`DifferentialForm.extendByZero`), restricted to `U`; only the values on `U` enter. Then:
 
 * `StarConvex.isSmooth_radialHomotopyOn`: if `α` is smooth, so is `radialHomotopyOn a α`;
-* `StarConvex.exteriorDerivative_radialHomotopyOn_add`: if `α` is smooth,
+* `StarConvex.exteriorDerivative_radialHomotopyOn_add`: if `α` is `C¹` (its extension by zero is
+  `C¹` on `U`; in particular, if `α` is smooth),
   `exteriorDerivative (radialHomotopyOn a α) + radialHomotopyOn a (exteriorDerivative α) = α`;
 * `StarConvex.exteriorDerivative_radialHomotopyOn_of_exteriorDerivative_eq_zero`: if moreover
   `exteriorDerivative α = 0`, then `exteriorDerivative (radialHomotopyOn a α) = α`;
-* `StarConvex.radialHomotopyOn_exteriorDerivative_eq_sub`: for a smooth `0`-form `f`,
-  `radialHomotopyOn a (exteriorDerivative f) x = f x - f a`.
+* `StarConvex.radialHomotopyOn_exteriorDerivative_eq_sub`: for a `C¹` (in particular, a smooth)
+  `0`-form `f`, `radialHomotopyOn a (exteriorDerivative f) x = f x - f a`.
+
+For a smooth form, the `C¹` hypothesis of the last three follows from
+`DifferentialForm.isSmooth_iff_contDiffOn_extendByZero`.
 
 Mathlib's `Mathlib/MeasureTheory/Integral/CurveIntegral/Poincare.lean` proves the degree-one case
 on convex sets, for `1`-forms written as maps `E → E →L[𝕜] F` and closedness expressed by symmetry
@@ -573,14 +577,15 @@ theorem isSmooth_radialHomotopyOn {U : Opens V} {a : V} (hs : StarConvex ℝ a U
   exact (hs.contDiffOn_radialHomotopy U.isOpen hα).congr (extendByZero_radialHomotopyOn a α)
 
 /-- **The radial homotopy formula, in the identity chart.** Let `U` be an open subset of a real
-normed space `V`, star-shaped about `a`, and let `α` be a smooth `(k + 1)`-form on `U`. Then, on
-the whole of `U`,
-`exteriorDerivative (radialHomotopyOn a α) + radialHomotopyOn a (exteriorDerivative α) = α`. -/
+normed space `V`, star-shaped about `a`, and let `α` be a `C¹` `(k + 1)`-form on `U` (its extension
+by zero is `C¹` on `U`). Then, on the whole of `U`,
+`exteriorDerivative (radialHomotopyOn a α) + radialHomotopyOn a (exteriorDerivative α) = α`.
+The case of a smooth form (`IsSmooth`, see `DifferentialForm.isSmooth_iff_contDiffOn_extendByZero`)
+is a special case. -/
 theorem exteriorDerivative_radialHomotopyOn_add {U : Opens V} {a : V} (hs : StarConvex ℝ a U)
-    {α : RoughForm ℝ V V U (k + 1)} (hα : IsSmooth ℝ V V α) :
+    {α : RoughForm ℝ V V U (k + 1)} (hα : ContDiffOn ℝ 1 (extendByZero α) U) :
     exteriorDerivative ℝ V V (radialHomotopyOn a α) +
       radialHomotopyOn a (exteriorDerivative ℝ V V α) = α := by
-  rw [isSmooth_iff_contDiffOn_extendByZero] at hα
   funext x
   have h1 : exteriorDerivative ℝ V V (radialHomotopyOn a α) x =
       extDeriv (radialHomotopy a (extendByZero α)) x.val := by
@@ -588,8 +593,7 @@ theorem exteriorDerivative_radialHomotopyOn_add {U : Opens V} {a : V} (hs : Star
     refine Filter.EventuallyEq.extDeriv_eq ?_
     filter_upwards [U.isOpen.mem_nhds x.2] with y hy
     exact extendByZero_radialHomotopyOn a α hy
-  have h3 := hs.extDeriv_radialHomotopy_add_radialHomotopy_extDeriv U.isOpen
-    (hα.of_le (by exact_mod_cast le_top)) x.2
+  have h3 := hs.extDeriv_radialHomotopy_add_radialHomotopy_extDeriv U.isOpen hα x.2
   rw [extendByZero_of_mem _ x.2] at h3
   change exteriorDerivative ℝ V V (radialHomotopyOn a α) x +
     radialHomotopyOn a (exteriorDerivative ℝ V V α) x = α x
@@ -597,11 +601,14 @@ theorem exteriorDerivative_radialHomotopyOn_add {U : Opens V} {a : V} (hs : Star
   exact h3
 
 /-- **The Poincaré lemma, in the identity chart.** Let `U` be an open subset of a real normed
-space `V`, star-shaped about `a`, and let `α` be a smooth `(k + 1)`-form on `U` with
-`exteriorDerivative α = 0`. Then the smooth `k`-form `radialHomotopyOn a α` is a primitive of `α`
-on the whole of `U`: `exteriorDerivative (radialHomotopyOn a α) = α`. -/
+space `V`, star-shaped about `a`, and let `α` be a `C¹` `(k + 1)`-form on `U` (its extension by
+zero is `C¹` on `U`) with `exteriorDerivative α = 0`. Then the `k`-form `radialHomotopyOn a α` is a
+primitive of `α` on the whole of `U`: `exteriorDerivative (radialHomotopyOn a α) = α`. The case of
+a smooth form, whose primitive is then smooth by `StarConvex.isSmooth_radialHomotopyOn`, is a
+special case. -/
 theorem exteriorDerivative_radialHomotopyOn_of_exteriorDerivative_eq_zero {U : Opens V} {a : V}
-    (hs : StarConvex ℝ a U) {α : RoughForm ℝ V V U (k + 1)} (hα : IsSmooth ℝ V V α)
+    (hs : StarConvex ℝ a U) {α : RoughForm ℝ V V U (k + 1)}
+    (hα : ContDiffOn ℝ 1 (extendByZero α) U)
     (hdα : exteriorDerivative ℝ V V α = 0) :
     exteriorDerivative ℝ V V (radialHomotopyOn a α) = α := by
   have h := hs.exteriorDerivative_radialHomotopyOn_add hα
@@ -619,16 +626,18 @@ theorem exteriorDerivative_radialHomotopyOn_of_exteriorDerivative_eq_zero {U : O
   rwa [h0, add_zero] at h
 
 /-- **The radial homotopy in degree zero, in the identity chart.** Let `U` be an open subset of a
-real normed space `V`, star-shaped about `a`, and let `f` be a smooth `0`-form on `U`. Then for
-every `x ∈ U`, `radialHomotopyOn a (exteriorDerivative f) x = f x - f a`, the values being read
-through `extendByZero f` (`a` lies in `U` since `U` is nonempty and star-shaped about `a`). -/
+real normed space `V`, star-shaped about `a`, and let `f` be a `C¹` `0`-form on `U` (its extension
+by zero is `C¹` on `U`). Then for every `x ∈ U`,
+`radialHomotopyOn a (exteriorDerivative f) x = f x - f a`, the values being read through
+`extendByZero f` (`a` lies in `U` since `U` is nonempty and star-shaped about `a`). The case of a
+smooth `0`-form (`IsSmooth`) is a special case. -/
 theorem radialHomotopyOn_exteriorDerivative_eq_sub {U : Opens V} {a : V}
-    (hs : StarConvex ℝ a U) {f : RoughForm ℝ V V U 0} (hf : IsSmooth ℝ V V f) (x : U) :
+    (hs : StarConvex ℝ a U) {f : RoughForm ℝ V V U 0} (hf : ContDiffOn ℝ 1 (extendByZero f) U)
+    (x : U) :
     radialHomotopyOn a (exteriorDerivative ℝ V V f) x =
-      extendByZero f x.val - extendByZero f a := by
-  rw [isSmooth_iff_contDiffOn_extendByZero] at hf
-  exact (radialHomotopyOn_exteriorDerivative_apply hs f x).trans
-    (hs.radialHomotopy_extDeriv_eq_sub U.isOpen (hf.of_le (by exact_mod_cast le_top)) x.2)
+      extendByZero f x.val - extendByZero f a :=
+  (radialHomotopyOn_exteriorDerivative_apply hs f x).trans
+    (hs.radialHomotopy_extDeriv_eq_sub U.isOpen hf x.2)
 
 end StarConvex
 
