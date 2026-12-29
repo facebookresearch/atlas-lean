@@ -11,11 +11,18 @@ module
 public import CSLibExt.Complexity.NPComplete.PegSolitaireOnGraphsDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw
+import CSLibExt.Complexity.NPComplete.CondorcetConstructiveControlByAddingVotersMemNP
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTime.Arithmetic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import Mathlib.Data.List.Forall2
 import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
@@ -93,14 +100,9 @@ private def jumpB (E : List (ℕ × ℕ)) (P : List ℕ) (x y z : ℕ) (P' : Lis
     P'.all (fun v => decide (v = z) || (memB v P && !decide (v = x) && !decide (v = y))) &&
     P.all (fun v => decide (v = x) || decide (v = y) || memB v P')
 
-/-- The pairs of each entry of a list with the next one, the last entry paired with the first. -/
-private def cyc {α : Type} (l : List α) (d : α) : List (α × α) := l.zip (l.tail ++ [l.headD d])
-
-/-- A strictly increasing list of numbers below `N`: each entry of `l ++ [N]` is below the next
-one, cyclically, except `N`. -/
-private def sortedBelow (N : ℕ) (l : List ℕ) : Bool :=
-  l.all (fun a => decide (a < N)) &&
-    (cyc (l ++ [N]) 0).all fun p => decide (p.1 < p.2) || decide (p.1 = N)
+open CondorcetConstructiveControlByAddingVoters
+  (cyc sortedBelow isChain_of_zip isChain_lt_of zip_append_all)
+open Cslib.Complexity.PolynomialEncoding.FrameRows (mem_of_nodup_of_lt_of_length_le)
 
 /-- A record and the next one: the jump of the first leads to the position of the second, or the
 first is the last record and its position has one peg. -/
@@ -147,29 +149,6 @@ private theorem card_toFin {n : ℕ} {l : List ℕ} (hl : ∀ a ∈ l, a < n) (h
     · intro ha
       exact ⟨⟨a, hl a ha⟩, ha, rfl⟩
   rw [← h, Finset.card_map]
-
--- The pairs of `l` with its successors, the last paired with `h`, give a chain.
-private theorem isChain_of_zip {α : Type} {R : α → α → Prop} {f : α × α → Bool}
-    (hf : ∀ a b, f (a, b) = true → R a b) :
-    ∀ (l : List α) (h : α), (l.zip (l.tail ++ [h])).all f = true → List.IsChain R l
-  | [], _, _ => .nil
-  | [a], _, _ => .singleton a
-  | a :: b :: t, h, hall => by
-    simp only [List.tail_cons, List.cons_append, List.zip_cons_cons, List.all_cons,
-      Bool.and_eq_true] at hall
-    exact .cons_cons (hf a b hall.1) (isChain_of_zip hf (b :: t) h (by simpa using hall.2))
-
-private theorem isChain_lt_of {N : ℕ} : ∀ l : List ℕ, (∀ a ∈ l, a < N) →
-    List.IsChain (fun a b => a < b ∨ a = N) (l ++ [N]) → List.IsChain (· < ·) l
-  | [], _, _ => .nil
-  | [a], _, _ => .singleton a
-  | a :: b :: t, hl, hc => by
-    rw [List.cons_append, List.cons_append, List.isChain_cons_cons] at hc
-    refine .cons_cons ?_ (isChain_lt_of (b :: t) (fun x hx => hl x (by simp [hx]))
-      (by simpa using hc.2))
-    rcases hc.1 with h | h
-    · exact h
-    · exact absurd h (hl a (by simp)).ne
 
 private theorem of_sortedBelow {N : ℕ} {l : List ℕ} (h : sortedBelow N l = true) :
     (∀ a ∈ l, a < N) ∧ l.Nodup := by
@@ -258,14 +237,6 @@ private theorem solvable_or_card {V : Type*} [DecidableEq V] {G : SimpleGraph V}
     · simp only [hb, Bool.false_eq_true, ite_false] at h
       exact Or.inl ⟨S a, .refl, h⟩
 
-private theorem mem_of_cover {M : ℕ} {l : List ℕ} (hl : ∀ a ∈ l, a < M) (hnd : l.Nodup)
-    (hlen : l.length = M) {k : ℕ} (hk : k < M) : k ∈ l := by
-  have hsub : l.toFinset ⊆ Finset.range M := fun a ha =>
-    Finset.mem_range.2 (hl a (List.mem_toFinset.1 ha))
-  have heq := Finset.eq_of_subset_of_card_le hsub (by
-    rw [Finset.card_range, List.toFinset_card_of_nodup hnd, hlen])
-  exact List.mem_toFinset.1 (heq ▸ Finset.mem_range.2 hk)
-
 /-- **Soundness.** A passing certificate gives a well-formed, solvable instance. -/
 private theorem check_sound {i : PegSolitaireOnGraphsInstance} {w : Certificate}
     (h : check i w = true) : WellFormed i ∧ PegSolitaireOnGraphsFeasible i := by
@@ -287,8 +258,8 @@ private theorem check_sound {i : PegSolitaireOnGraphsInstance} {w : Certificate}
     obtain ⟨hIl, hInd⟩ := of_sortedBelow hI
     rw [List.nodup_iff_injective_get]
     intro a b hab
-    have ha : a.val ∈ I := mem_of_cover hIl hInd hIM (hEM ▸ a.isLt)
-    have hb : b.val ∈ I := mem_of_cover hIl hInd hIM (hEM ▸ b.isLt)
+    have ha : a.val ∈ I := mem_of_nodup_of_lt_of_length_le hInd hIl hIM.ge (hEM ▸ a.isLt)
+    have hb : b.val ∈ I := mem_of_nodup_of_lt_of_length_le hInd hIl hIM.ge (hEM ▸ b.isLt)
     simp only [nodupB, List.all_eq_true] at hnd
     have := hnd a.val ha b.val hb
     simp only [Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not,
@@ -357,19 +328,6 @@ private theorem lt_of_mem_sortL {n : ℕ} {P : Finset (Fin n)} {a : ℕ} (h : a 
 
 private theorem length_sortL {n : ℕ} (P : Finset (Fin n)) : (sortL P).length = P.card := by
   simp [sortL, Finset.length_sort]
-
-private theorem zip_append_all {N : ℕ} : ∀ l : List ℕ, (∀ a ∈ l, a < N) →
-    List.IsChain (· < ·) l → ∀ h : ℕ,
-      ((l ++ [N]).zip ((l ++ [N]).tail ++ [h])).all
-        (fun p => decide (p.1 < p.2) || decide (p.1 = N)) = true
-  | [], _, _, h => by simp
-  | [a], hl, _, h => by simp [hl a (by simp)]
-  | a :: b :: t, hl, hc, h => by
-    rw [List.isChain_cons_cons] at hc
-    have ih := zip_append_all (b :: t) (fun x hx => hl x (by simp [hx])) hc.2 h
-    simp only [List.cons_append, List.tail_cons, List.zip_cons_cons, List.all_cons] at ih ⊢
-    simp only [Bool.and_eq_true]
-    exact ⟨by simp [hc.1], ih⟩
 
 private theorem sortedBelow_of {N : ℕ} {l : List ℕ} (hl : ∀ a ∈ l, a < N) (hs : l.SortedLT) :
     sortedBelow N l = true := by
@@ -516,9 +474,7 @@ private theorem check_complete {n : ℕ} {E : List (ℕ × ℕ)} (hw : WellForme
 /-! ### The check on raw bit strings -/
 
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-
-/-- The frames of a raw list with the first frame moved to the end. -/
-private def rot (L : List Bool) : List Bool := afterFrame L ++ delimit (firstFrame L)
+open CondorcetConstructiveControlByAddingVoters (rot sortedRaw)
 
 /-- A vertex `v` in a list `L`, read on `delimit v ++ L`. -/
 private def memRaw (v L : List Bool) : Bool :=
@@ -561,12 +517,6 @@ private def pairRaw (E r r' : List Bool) : Bool :=
       (firstFrame (afterFrame (afterFrame (afterFrame r))))
       (afterFrame (afterFrame (afterFrame (afterFrame r)))) (firstFrame r')
   else frameCountEq (bitEncode (1 : ℕ)) (firstFrame r)
-
-/-- A strictly increasing list `L` of numbers below `N`, read on `delimit N ++ L`. -/
-private def sortedRaw (N L : List Bool) : Bool :=
-  allF (fun N a => decide (decodeNat a < decodeNat N)) N L &&
-    all2 (fun N a b => decide (decodeNat a < decodeNat b) || decide (decodeNat a = decodeNat N)) N
-      (L ++ delimit N) (rot (L ++ delimit N))
 
 /-- An edge `e` of the edge list, read on `delimit (delimit N ++ E) ++ e`. -/
 private def edgeRaw (c e : List Bool) : Bool :=
@@ -616,51 +566,24 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
-private theorem decode_flatten {α : Type} [BitstringEncoding α] {bs : List (List Bool)}
-    {as : List α} (h : bs.mapM (bitDecode (α := α)) = some as) :
-    bitDecode (α := List α) (bs.map delimit).flatten = some as := by
-  change (undelimitBlocks _).bind (List.mapM bitDecode) = some as
-  rw [undelimitBlocks_flatten_delimit, Option.bind_some, h]
+open MetaMathlibExt.ComplexityTheory.PolyTime (decodeNat_of_decode)
+open KAnonymity (bitDecode_list_iff)
 
 private theorem decode_append_frame {α : Type} [BitstringEncoding α] {L B : List Bool}
     {l : List α} {b : α} (hL : bitDecode (α := List α) L = some l)
     (hB : bitDecode (α := α) B = some b) :
     bitDecode (α := List α) (L ++ delimit B) = some (l ++ [b]) := by
-  obtain ⟨bs, hbs, hm⟩ := Option.mem_bind_iff.mp hL
-  rw [Option.mem_def] at hbs hm
-  have hLe : L = (bs.map delimit).flatten :=
-    Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs
-  have h : L ++ delimit B = ((bs ++ [B]).map delimit).flatten := by simp [hLe]
-  rw [h]
-  exact decode_flatten (by simp [List.mapM_append, hm, hB])
+  obtain ⟨bs, rfl, hm⟩ := (bitDecode_list_iff _ _).mp hL
+  exact (bitDecode_list_iff _ _).mpr ⟨bs ++ [B], by simp, List.rel_append hm (.cons hB .nil)⟩
 
 private theorem decode_rot {α : Type} [BitstringEncoding α] {L : List Bool} {a : α} {l : List α}
     (hL : bitDecode (α := List α) L = some (a :: l)) :
     bitDecode (α := List α) (rot L) = some (l ++ [a]) ∧
       bitDecode (α := α) (firstFrame L) = some a := by
-  obtain ⟨bs, hbs, hm⟩ := Option.mem_bind_iff.mp hL
-  rw [Option.mem_def] at hbs hm
-  have hLe : L = (bs.map delimit).flatten :=
-    Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs
-  cases bs with
-  | nil => simp at hm
-  | cons b bs =>
-    rw [List.mapM_cons] at hm
-    cases hb : bitDecode (α := α) b with
-    | none => simp [hb] at hm
-    | some a' =>
-      cases hr : bs.mapM (bitDecode (α := α)) with
-      | none => simp [hb, hr] at hm
-      | some l' =>
-        simp only [hb, hr, Option.pure_def] at hm
-        obtain ⟨rfl, rfl⟩ := hm
-        subst hLe
-        simp only [List.map_cons, List.flatten_cons, rot, firstFrame_delimit, afterFrame_delimit]
-        exact ⟨decode_append_frame (decode_flatten hr) hb, hb⟩
+  obtain ⟨bs, rfl, hm⟩ := (bitDecode_list_iff _ _).mp hL
+  obtain ⟨b, rest, hb, hr, rfl⟩ := List.forall₂_cons_right_iff.mp hm
+  simp only [List.map_cons, List.flatten_cons, rot, firstFrame_delimit, afterFrame_delimit]
+  exact ⟨decode_append_frame ((bitDecode_list_iff _ _).mpr ⟨rest, rfl, hr⟩) hb, hb⟩
 
 private theorem isEmpty_of_decode {α : Type} [BitstringEncoding α] {L : List Bool} {l : List α}
     (hL : bitDecode (α := List α) L = some l) : L.isEmpty = l.isEmpty := by
@@ -683,9 +606,8 @@ private theorem isEmpty_of_decode {α : Type} [BitstringEncoding α] {L : List B
       | cons c cs => simp [h]
 
 private theorem memRaw_eq {v L : List Bool} {l : List ℕ} (hL : bitDecode L = some l) :
-    memRaw v L = memB (decodeNat v) l := by
-  simp only [memRaw, memB]
-  exact anyF_decode hL fun b a hb => by rw [decodeNat_eq_of_decode hb]
+    memRaw v L = memB (decodeNat v) l :=
+  (ClosureCertificatesRaw.natMemRaw_eq hL v).trans List.any_beq'.symm
 
 private theorem adjRaw_eq {Er u v : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = some E) :
     adjRaw Er u v = adjB E (decodeNat u) (decodeNat v) := by
@@ -693,8 +615,8 @@ private theorem adjRaw_eq {Er u v : List Bool} {E : List (ℕ × ℕ)} (hE : bit
   congr 1
   refine anyF_decode hE fun e p he => ?_
   obtain ⟨h1, h2⟩ := decode_pair_fields (a := p.1) (b := p.2) he
-  simp only [joinsRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode h1,
-    decodeNat_eq_of_decode h2]
+  simp only [joinsRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_of_decode h1,
+    decodeNat_of_decode h2]
 
 private theorem jumpRaw_eq {Er P x y z P' : List Bool} {E : List (ℕ × ℕ)} {l l' : List ℕ}
     (hE : bitDecode Er = some E) (hP : bitDecode P = some l) (hP' : bitDecode P' = some l') :
@@ -704,12 +626,12 @@ private theorem jumpRaw_eq {Er P x y z P' : List Bool} {E : List (ℕ × ℕ)} {
         (memB v l && !decide (v = decodeNat x) && !decide (v = decodeNat y)) :=
     allF_decode hP' fun b a hb => by
       simp only [newRaw, firstFrame_delimit, afterFrame_delimit, memRaw_eq hP,
-        decodeNat_eq_of_decode hb]
+        decodeNat_of_decode hb]
   have h₂ : allF oldRaw (delimit x ++ (delimit y ++ P')) P =
       l.all fun v => decide (v = decodeNat x) || decide (v = decodeNat y) || memB v l' :=
     allF_decode hP fun b a hb => by
       simp only [oldRaw, firstFrame_delimit, afterFrame_delimit, memRaw_eq hP',
-        decodeNat_eq_of_decode hb]
+        decodeNat_of_decode hb]
   simp only [jumpRaw, jumpB, adjRaw_eq hE, memRaw_eq hP, memRaw_eq hP', h₁, h₂]
 
 private theorem pairRaw_eq {Er r r' : List Bool} {E : List (ℕ × ℕ)} {p p' : Rec}
@@ -725,11 +647,11 @@ private theorem pairRaw_eq {Er r r' : List Bool} {E : List (ℕ × ℕ)} {p p' :
   cases b with
   | true =>
     simp only [ite_true]
-    rw [jumpRaw_eq hE hl hl', decodeNat_eq_of_decode hx, decodeNat_eq_of_decode hy,
-      decodeNat_eq_of_decode hz]
+    rw [jumpRaw_eq hE hl hl', decodeNat_of_decode hx, decodeNat_of_decode hy,
+      decodeNat_of_decode hz]
   | false =>
     simp only [Bool.false_eq_true, ite_false]
-    rw [frameCountEq_decode hl, decodeNat_eq_of_decode (bitDecode_bitEncode (1 : ℕ))]
+    rw [frameCountEq_decode hl, decodeNat_of_decode (bitDecode_bitEncode (1 : ℕ))]
 
 private theorem appendCount_eq {N L B : List Bool} {l : List ℕ} (hL : bitDecode L = some l) :
     frameCountEq N (L ++ delimit B) = decide (l.length + 1 = decodeNat N) := by
@@ -744,22 +666,22 @@ private theorem sortedRaw_eq {N L : List Bool} {l : List ℕ} (hL : bitDecode L 
   rw [hal] at hA
   have hR := (decode_rot hA).1
   simp only [sortedRaw, sortedBelow, cyc, hal, List.tail_cons, List.headD_cons]
-  rw [allF_decode hL fun b a hb => by rw [decodeNat_eq_of_decode hb],
+  rw [allF_decode hL fun b a hb => by rw [decodeNat_of_decode hb],
     all2_decode hA hR fun u v a b hu hv => by
-      rw [decodeNat_eq_of_decode hu, decodeNat_eq_of_decode hv]]
+      rw [decodeNat_of_decode hu, decodeNat_of_decode hv]]
   simp
 
 private theorem edgeRaw_eq {N Er e : List Bool} {E : List (ℕ × ℕ)} {ed : ℕ × ℕ}
     (hE : bitDecode Er = some E) (he : bitDecode e = some ed) :
     edgeRaw (delimit N ++ Er) e = edgeOK (decodeNat N) E ed := by
   obtain ⟨h1, h2⟩ := decode_pair_fields (a := ed.1) (b := ed.2) he
-  simp only [edgeRaw, edgeOK, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode h1,
-    decodeNat_eq_of_decode h2]
+  simp only [edgeRaw, edgeOK, firstFrame_delimit, afterFrame_delimit, decodeNat_of_decode h1,
+    decodeNat_of_decode h2]
   congr 2
   refine anyF_decode hE fun e' p hp => ?_
   obtain ⟨h1', h2'⟩ := decode_pair_fields (a := p.1) (b := p.2) hp
-  rw [decodeNat_eq_of_decode h1', decodeNat_eq_of_decode h2', decodeNat_eq_of_decode h1,
-    decodeNat_eq_of_decode h2]
+  rw [decodeNat_of_decode h1', decodeNat_of_decode h2', decodeNat_of_decode h1,
+    decodeNat_of_decode h2]
 
 private theorem nodupRaw_eq {Er Ir : List Bool} {E : List (ℕ × ℕ)} {I : List ℕ}
     (hE : bitDecode Er = some E) (hI : bitDecode Ir = some I) :
@@ -768,8 +690,8 @@ private theorem nodupRaw_eq {Er Ir : List Bool} {E : List (ℕ × ℕ)} {I : Lis
   refine allF_decode hI fun a' a ha => ?_
   simp only [nodupOuter, firstFrame_delimit, afterFrame_delimit]
   refine allF_decode hI fun b' b hb => ?_
-  obtain rfl := decodeNat_eq_of_decode ha
-  obtain rfl := decodeNat_eq_of_decode hb
+  obtain rfl := decodeNat_of_decode ha
+  obtain rfl := decodeNat_of_decode hb
   simp only [nodupInner, firstFrame_delimit, afterFrame_delimit, frameLt_decode hE]
   by_cases hla : decodeNat a' < E.length
   · by_cases hlb : decodeNat b' < E.length
@@ -777,8 +699,8 @@ private theorem nodupRaw_eq {Er Ir : List Bool} {E : List (ℕ × ℕ)} {I : Lis
       have hfb := frameAt_decode hE hlb
       obtain ⟨fa1, fa2⟩ := decode_pair_fields (a := E[decodeNat a'].1) (b := E[decodeNat a'].2) hfa
       obtain ⟨fb1, fb2⟩ := decode_pair_fields (a := E[decodeNat b'].1) (b := E[decodeNat b'].2) hfb
-      simp only [decodeNat_eq_of_decode fa1, decodeNat_eq_of_decode fa2,
-        decodeNat_eq_of_decode fb1, decodeNat_eq_of_decode fb2, hla, hlb, decide_true,
+      simp only [decodeNat_of_decode fa1, decodeNat_of_decode fa2,
+        decodeNat_of_decode fb1, decodeNat_of_decode fb2, hla, hlb, decide_true,
         Bool.true_and, List.getD_eq_getElem _ _ hla, List.getD_eq_getElem _ _ hlb, Prod.ext_iff]
       rfl
     · simp [hlb]
@@ -794,9 +716,9 @@ private theorem checkRaw_eq {x w : List Bool} {i : PegSolitaireOnGraphsInstance}
   obtain ⟨hS, hw₁⟩ := decode_pair_fields hw
   obtain ⟨hM, hw₂⟩ := decode_pair_fields hw₁
   obtain ⟨hI, hR⟩ := decode_pair_fields hw₂
-  have en := decodeNat_eq_of_decode hN
-  have es := decodeNat_eq_of_decode hS
-  have em := decodeNat_eq_of_decode hM
+  have en := decodeNat_of_decode hN
+  have es := decodeNat_of_decode hS
+  have em := decodeNat_of_decode hM
   cases R with
   | nil =>
     have he := isEmpty_of_decode hR
@@ -834,15 +756,8 @@ private theorem verify_of_decode_none_right {w : List Bool}
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit)
-
-private theorem polyRot {L : List Bool → List Bool} (hL : IsPolyTime L) :
-    IsPolyTime fun s => rot (L s) :=
-  polyAppend (hL.comp polyAfterFrame) ((hL.comp polyFirstFrame).comp polyDelimit)
-
-private theorem polyMemRaw {V L : List Bool → List Bool} (hV : IsPolyTime V) (hL : IsPolyTime L) :
-    IsPolyTime fun s => memRaw (V s) (L s) :=
-  polyAnyF (P := fun v a => decide (decodeNat a = decodeNat v))
-    (polyNatEq polyAfterFrame polyFirstFrame) hV hL
+open CondorcetConstructiveControlByAddingVoters (polyRot polySortedRaw)
+open ClosureCertificatesRaw (polyNatMemRaw)
 
 private theorem polyAdjRaw {E U V : List Bool → List Bool} (hE : IsPolyTime E) (hU : IsPolyTime U)
     (hV : IsPolyTime V) : IsPolyTime fun s => adjRaw (E s) (U s) (V s) := by
@@ -862,16 +777,16 @@ private theorem polyJumpRaw {E P X Y Z P' : List Bool → List Bool} (hE : IsPol
   have hA := polyAfterFrame
   have hNew : IsPolyTime fun s => newRaw (firstFrame s) (afterFrame s) :=
     combine Bool.or (polyNatEq hA (((hF.comp hA).comp hA).comp hA))
-      (combine Bool.and (combine Bool.and (polyMemRaw hA (hF.comp hF))
+      (combine Bool.and (combine Bool.and (polyNatMemRaw (hF.comp hF) hA)
         (polyNotB (polyNatEq hA ((hF.comp hA).comp hF))))
         (polyNotB (polyNatEq hA (((hF.comp hA).comp hA).comp hF))))
   have hOld : IsPolyTime fun s => oldRaw (firstFrame s) (afterFrame s) :=
     combine Bool.or (combine Bool.or (polyNatEq hA (hF.comp hF))
-      (polyNatEq hA ((hF.comp hA).comp hF))) (polyMemRaw hA ((hF.comp hA).comp hA))
+      (polyNatEq hA ((hF.comp hA).comp hF))) (polyNatMemRaw ((hF.comp hA).comp hA) hA)
   exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
     (combine Bool.and (combine Bool.and (polyAdjRaw hE hX hY) (polyAdjRaw hE hY hZ))
-      (polyMemRaw hX hP)) (polyMemRaw hY hP)) (polyNotB (polyMemRaw hZ hP)))
-      (polyMemRaw hZ hP'))
+      (polyNatMemRaw hP hX)) (polyNatMemRaw hP hY)) (polyNotB (polyNatMemRaw hP hZ)))
+      (polyNatMemRaw hP' hZ))
     (polyAllF hNew (polyPack hP (polyPack hX (polyPack hY hZ))) hP'))
     (polyAllF hOld (polyPack hX (polyPack hY hP')) hP)
 
@@ -888,19 +803,6 @@ private theorem polyPairRaw :
   exact polyIteB (polyHead (hrA.comp hF))
     (polyJumpRaw hF (hr.comp hF) (hrAA.comp hF) (hrAAA.comp hF) (hrAAA.comp hA) (hr'.comp hF))
     (polyFrameCountEq (polyConst (bitEncode (1 : ℕ))) (hr.comp hF))
-
-private theorem polySortedRaw {N L : List Bool → List Bool} (hN : IsPolyTime N)
-    (hL : IsPolyTime L) :
-    IsPolyTime fun s => sortedRaw (N s) (L s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hL' : IsPolyTime fun s => L s ++ delimit (N s) := polyAppend hL (hN.comp polyDelimit)
-  have hStep : IsPolyTime fun s => (fun N a b => decide (decodeNat a < decodeNat b) ||
-      decide (decodeNat a = decodeNat N)) (firstFrame s) (firstFrame (afterFrame s))
-        (afterFrame (afterFrame s)) :=
-    combine Bool.or (polyNatLt (hA.comp hF) (hA.comp hA)) (polyNatEq (hA.comp hF) hF)
-  exact combine Bool.and (polyAllF (P := fun N a => decide (decodeNat a < decodeNat N))
-    (polyNatLt hA hF) hN hL) (polyAll2 hStep hN hL' (polyRot hL'))
 
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
@@ -938,7 +840,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
       (polyAllF hEdge (polyPack hN hE) hE) (polyFrameCountEq hM hE)) (polyFrameCountEq hM hI))
       (polySortedRaw hM hI)) (polyAllF hOuter (polyPack hE hI) hI))
-      (polyNotB (hR.comp polyIsEmpty))) (polyNatLt hS hN)) (polyNotB (polyMemRaw hS hP0)))
+      (polyNotB (hR.comp polyIsEmpty))) (polyNatLt hS hN)) (polyNotB (polyNatMemRaw hP0 hS)))
       (polyFrameCountEq hN (polyAppend hP0 (hS.comp polyDelimit))))
       (polyAllF hRec hN hR)) (polyAll2 polyPairRaw hE hR (polyRot hR))
 
@@ -1033,23 +935,7 @@ private theorem chain_card {V : Type*} [DecidableEq V] {G : SimpleGraph V} :
     rw [List.getLast_cons_cons, List.length_cons]
     omega
 
-private theorem length_bitEncode_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (a : α) (b : β) :
-    (bitEncode (a, b)).length = 2 * (bitEncode a).length + 1 + (bitEncode b).length := by
-  change (delimit (bitEncode a) ++ bitEncode b).length = _
-  simp only [List.length_append, length_delimit]
-
--- The encoding of a list whose entries have encodings of length at most `k`.
-private theorem length_bitEncode_list_le {α : Type} [BitstringEncoding α] (k : ℕ) :
-    ∀ (as : List α), (∀ a ∈ as, (bitEncode a).length ≤ k) →
-      (bitEncode as).length ≤ as.length * (2 * k + 1)
-  | [], _ => by change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | a :: as, h => by
-    have ha := h a (by simp)
-    have hs := length_bitEncode_list_le k as fun b hb => h b (by simp [hb])
-    change (delimit (bitEncode a) ++ bitEncode as).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
-    omega
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le)
 
 private theorem length_bitEncode_nat_le {a n : ℕ} (h : a ≤ n) : (bitEncode a).length ≤ n := by
   have hs : a.size ≤ a := Nat.size_le.2 Nat.lt_two_pow_self
@@ -1075,12 +961,10 @@ private theorem length_rec_le {n : ℕ} {r : Rec} (hl : ∃ S : Finset (Fin n), 
     rw [hS, length_sortL]
     simpa using Finset.card_le_univ S
   have hl : (bitEncode l).length ≤ l.length * (2 * n + 1) :=
-    length_bitEncode_list_le n l fun a ha => length_bitEncode_nat_le
-      (lt_of_mem_sortL (hS ▸ ha)).le
+    length_bitEncode_list_le fun a ha => length_bitEncode_nat_le (lt_of_mem_sortL (hS ▸ ha)).le
   have hl' : l.length * (2 * n + 1) ≤ n * (2 * n + 1) := Nat.mul_le_mul_right _ hlen
   have hb : (bitEncode b).length = 1 := rfl
-  rw [length_bitEncode_pair, length_bitEncode_pair, length_bitEncode_pair, length_bitEncode_pair,
-    hb]
+  simp only [length_bitEncode_prod, hb]
   have := length_bitEncode_nat_le hx
   have := length_bitEncode_nat_le hy
   have := length_bitEncode_nat_le hz
@@ -1120,19 +1004,19 @@ private theorem length_cert_le {x : List Bool} {n : ℕ} {E : List (ℕ × ℕ)}
   set m := E.length
   set R := mkRecs E (Finset.univ.erase s) ps
   have hR : (bitEncode R).length ≤ R.length * (2 * (4 * n * n + 7 * n + 6) + 1) :=
-    length_bitEncode_list_le _ R fun r hr => by
+    length_bitEncode_list_le fun r hr => by
       obtain ⟨h1, h2, h3⟩ := mem_mkRecs_le hr
       exact length_rec_le (mem_mkRecs hr) h1 h2 h3
   have hRl : R.length ≤ n := by rw [length_mkRecs]; exact hps
   have hR' : R.length * (2 * (4 * n * n + 7 * n + 6) + 1) ≤ n * (8 * n * n + 14 * n + 13) :=
     (Nat.mul_le_mul_right _ hRl).trans (by ring_nf; exact le_rfl)
   have hI : (bitEncode (List.range m)).length ≤ m * (2 * m + 1) := by
-    have := length_bitEncode_list_le m (List.range m) fun a ha =>
+    have := length_bitEncode_list_le (m := m) (l := List.range m) fun a ha =>
       length_bitEncode_nat_le (List.mem_range.1 ha).le
     simpa using this
   have hs : (bitEncode s.val).length ≤ n := length_bitEncode_nat_le s.isLt.le
   have hM : (bitEncode m).length ≤ m := length_bitEncode_nat_le le_rfl
-  rw [length_bitEncode_pair, length_bitEncode_pair, length_bitEncode_pair]
+  simp only [length_bitEncode_prod]
   set L := x.length
   set u := L + 1
   have hu : 1 ≤ u := Nat.le_add_left 1 L

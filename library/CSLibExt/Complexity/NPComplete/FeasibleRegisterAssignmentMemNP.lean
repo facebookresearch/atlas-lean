@@ -11,6 +11,8 @@ module
 public import CSLibExt.Complexity.NPComplete.FeasibleRegisterAssignmentDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
+import CSLibExt.Complexity.NPComplete.TravelingRepairmanMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.SubsetSumDigits
@@ -22,6 +24,9 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTime.Arithmetic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import Mathlib.Data.List.Forall2
 
 /-!
 # FEASIBLE REGISTER ASSIGNMENT belongs to NP
@@ -64,8 +69,7 @@ the next one and the covering of `0, …, n` by the record vertices use
 
 One section, after the completeness proof, holds the helpers copied or adapted from private
 declarations of other modules (`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`,
-`CSLibExt.Complexity.NPComplete.KAnonymityMemNP`, and two whose statements appear privately
-elsewhere), each with a comment naming its source.
+`CSLibExt.Complexity.NPComplete.KAnonymityMemNP`), each with a comment naming its source.
 -/
 
 @[expose] public section
@@ -504,12 +508,6 @@ open Cslib.Complexity.PolynomialEncoding.FrameCount
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.FrameRows
 
--- Copy of the private lemma `decodeNat_eq_of_decode` of
--- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
 -- Copy of the private definition `natStep` of `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`:
 -- the step of the finite-state scan that puts a number in canonical form copies the bits.
 private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
@@ -581,30 +579,6 @@ private theorem polyVerifyWith {α β : Type} [BitstringEncoding α] [BitstringE
   have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
   simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
     unframeBits_encode, verifyWith]
-
--- The length of the encoding of a pair; it has the statement of the private lemma
--- `csp_s2_gen_pair` of `CSLibExt.Computability.Complexity.Karp.BinaryCspCorrect`.
-private theorem length_bitEncode_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (a : α) (b : β) :
-    (bitEncode (a, b)).length = 2 * (bitEncode a).length + 1 + (bitEncode b).length := by
-  change (delimit (bitEncode a) ++ bitEncode b).length = _
-  simp only [List.length_append, length_delimit]
-
--- The encoding of a list whose entries have encodings of length at most `k`. Adapted from the
--- private lemma `length_encode_pairs_le` of
--- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`; it has the statement of the
--- private lemma `list_encode_le` of
--- `CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.Certificate`.
-private theorem length_bitEncode_list_le {α : Type} [BitstringEncoding α] (k : ℕ) :
-    ∀ (as : List α), (∀ a ∈ as, (bitEncode a).length ≤ k) →
-      (bitEncode as).length ≤ as.length * (2 * k + 1)
-  | [], _ => by change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | a :: as, h => by
-    have ha := h a (by simp)
-    have hs := length_bitEncode_list_le k as fun b hb => h b (by simp [hb])
-    change (delimit (bitEncode a) ++ bitEncode as).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
-    omega
 
 /-! ### The check on raw bit strings -/
 
@@ -686,57 +660,25 @@ private abbrev verify : List Bool × List Bool → Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem blocks_of_list {α : Type} [BitstringEncoding α] {L : List Bool} {l : List α}
-    (hL : bitDecode (α := List α) L = some l) :
-    ∃ bs : List (List Bool), L = (bs.map delimit).flatten ∧
-      bs.mapM (bitDecode (α := α)) = some l := by
-  obtain ⟨bs, hbs, hm⟩ := Option.mem_bind_iff.mp hL
-  rw [Option.mem_def] at hbs hm
-  exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs, hm⟩
-
-private theorem decode_nil_nat : bitDecode (α := ℕ) [] = some 0 := rfl
-
--- The frame of a raw list at a binary index, the default value past its end.
-private theorem frameAt_decodeD {β : Type} [BitstringEncoding β] {X : List Bool} {xs : List β}
-    (hX : bitDecode (α := List β) X = some xs) {d : β} (hd : bitDecode (α := β) [] = some d)
-    (j : List Bool) : bitDecode (α := β) (frameAt j X) = some (xs.getD (decodeNat j) d) := by
-  by_cases h : decodeNat j < xs.length
-  · rw [List.getD_eq_getElem _ _ h]
-    exact frameAt_decode hX h
-  · rw [List.getD_eq_default _ _ (not_lt.1 h)]
-    obtain ⟨bs, hbs, hm⟩ := Option.mem_bind_iff.mp hX
-    rw [Option.mem_def] at hbs hm
-    have hlen := Cslib.Complexity.PolynomialEncoding.length_eq_of_mapM_eq_some _ hm
-    have hf : frameAt j X = [] := by
-      simp only [frameAt, hbs]
-      exact List.getD_eq_default _ _ (by omega)
-    rw [hf]
-    exact hd
+open MetaMathlibExt.ComplexityTheory.PolyTime (decodeNat_of_decode)
+open KAnonymity (bitDecode_list_iff)
+open TravelingRepairman (lookup_decode)
 
 -- A raw list that decodes to the empty list is empty.
 private theorem eq_nil_of_decode {α : Type} [BitstringEncoding α] {L : List Bool}
     (hL : bitDecode (α := List α) L = some []) : L = [] := by
-  obtain ⟨bs, rfl, hm⟩ := blocks_of_list hL
-  have := Cslib.Complexity.PolynomialEncoding.length_eq_of_mapM_eq_some _ hm
-  cases bs with
-  | nil => rfl
-  | cons b bs => simp at this
+  obtain ⟨bs, rfl, hm⟩ := (bitDecode_list_iff _ _).mp hL
+  cases hm
+  rfl
 
 -- A raw nonempty list is the frame of its first entry followed by a raw list of the others.
 private theorem eq_delimit_append {α : Type} [BitstringEncoding α] {L : List Bool} {a : α}
     {l : List α} (hL : bitDecode (α := List α) L = some (a :: l)) :
     ∃ p r : List Bool, L = delimit p ++ r ∧ bitDecode (α := α) p = some a ∧
       bitDecode (α := List α) r = some l := by
-  obtain ⟨bs, rfl, hm⟩ := blocks_of_list hL
-  cases bs with
-  | nil => simp at hm
-  | cons b bs =>
-    rw [List.map_cons, List.flatten_cons, Cslib.Complexity.PolynomialEncoding.decode_list_delimit,
-      Option.bind_eq_some_iff] at hL
-    obtain ⟨a', ha', hm'⟩ := hL
-    obtain ⟨l', hl', hal⟩ := Option.map_eq_some_iff.1 hm'
-    obtain ⟨rfl, rfl⟩ := List.cons.inj hal
-    exact ⟨b, _, rfl, ha', hl'⟩
+  obtain ⟨bs, rfl, hm⟩ := (bitDecode_list_iff _ _).mp hL
+  obtain ⟨b, rest, hb, hr, rfl⟩ := List.forall₂_cons_right_iff.mp hm
+  exact ⟨b, (rest.map delimit).flatten, rfl, hb, (bitDecode_list_iff _ _).mpr ⟨rest, rfl, hr⟩⟩
 
 -- Appending a frame to a raw list appends its entry to the decoded list.
 private theorem decode_append_frame {α : Type} [BitstringEncoding α] {p : List Bool} {a : α}
@@ -790,16 +732,17 @@ private theorem frames_encode {α : Type} [BitstringEncoding α] (f : List Bool 
 -- A raw list of numbers, put in canonical form, is the encoding of its decoding.
 private theorem normNats_eq {L : List Bool} {l : List ℕ} (hL : bitDecode (α := List ℕ) L = some l) :
     normNats L = bitEncode l := by
-  obtain ⟨bs, rfl, hm⟩ := blocks_of_list hL
+  obtain ⟨bs, rfl, hm⟩ := (bitDecode_list_iff _ _).mp hL
   rw [normNats, frameMap_frames]
-  exact frames_encode _ (fun b a hb => by rw [scan_nat, decodeNat_eq_of_decode hb]; rfl) bs l hm
+  exact frames_encode _ (fun b a hb => by rw [scan_nat, decodeNat_of_decode hb]; rfl) bs l
+    (List.mapM_eq_some_iff_forall₂.mpr hm)
 
 -- A raw list of lists of numbers, put in canonical form, is the encoding of its decoding.
 private theorem normLists_eq {L : List Bool} {l : List (List ℕ)}
     (hL : bitDecode (α := List (List ℕ)) L = some l) : normLists L = bitEncode l := by
-  obtain ⟨bs, rfl, hm⟩ := blocks_of_list hL
+  obtain ⟨bs, rfl, hm⟩ := (bitDecode_list_iff _ _).mp hL
   rw [normLists, frameMap_frames]
-  exact frames_encode _ (fun b a hb => normNats_eq hb) bs l hm
+  exact frames_encode _ (fun b a hb => normNats_eq hb) bs l (List.mapM_eq_some_iff_forall₂.mpr hm)
 
 private theorem recRaw_eq {nr Kr fr r : List Bool} {n K : ℕ} {f : List ℕ} {rec : Rec}
     (hn : bitDecode (α := ℕ) nr = some n) (hK : bitDecode (α := ℕ) Kr = some K)
@@ -809,11 +752,11 @@ private theorem recRaw_eq {nr Kr fr r : List Bool} {n K : ℕ} {f : List ℕ} {r
   obtain ⟨-, hr₁⟩ := decode_pair_fields hr
   obtain ⟨hS, hR⟩ := decode_pair_fields hr₁
   simp only [recRaw, recB, firstFrame_delimit, afterFrame_delimit]
-  rw [frameLt_decode hS, decodeNat_eq_of_decode hK,
-    allF_decode hS fun b a hb => by rw [decodeNat_eq_of_decode hb, decodeNat_eq_of_decode hn],
+  rw [frameLt_decode hS, decodeNat_of_decode hK,
+    allF_decode hS fun b a hb => by rw [decodeNat_of_decode hb, decodeNat_of_decode hn],
     all2_decode hS hR fun u g a b hu hg => by
-      rw [decodeNat_eq_of_decode (frameAt_decodeD hf decode_nil_nat u), decodeNat_eq_of_decode hu,
-        decodeNat_eq_of_decode hg],
+      rw [decodeNat_of_decode (lookup_decode hf (bitDecode_bitEncode (0 : ℕ)) u),
+        decodeNat_of_decode hu, decodeNat_of_decode hg],
     normNats_eq hR, countCheck_bitEncode]
 
 private theorem stepRaw_eq {Ar a b : List Bool} {A : List (ℕ × ℕ)} {ra rb : Rec}
@@ -828,16 +771,16 @@ private theorem stepRaw_eq {Ar a b : List Bool} {A : List (ℕ × ℕ)} {ra rb :
   -- Membership of a raw number in a raw list of numbers, read on the decoded list.
   have hmem : ∀ {L : List Bool} {l : List ℕ}, bitDecode L = some l → ∀ v : List Bool,
       anyF (fun v a => decide (decodeNat a = decodeNat v)) v L = l.contains (decodeNat v) :=
-    fun hL v => (anyF_decode hL fun b a hb => by rw [decodeNat_eq_of_decode hb]; rfl).trans
+    fun hL v => (anyF_decode hL fun b a hb => by rw [decodeNat_of_decode hb]; rfl).trans
       List.any_beq'
   simp only [stepRaw, stepB]
-  rw [hmem hSb, decodeNat_eq_of_decode hva,
+  rw [hmem hSb, decodeNat_of_decode hva,
     allF_decode hSb fun u x hu => by
-      rw [hmem hSa, decodeNat_eq_of_decode hu, decodeNat_eq_of_decode hva],
+      rw [hmem hSa, decodeNat_of_decode hu, decodeNat_of_decode hva],
     allF_decode hA fun e p he => by
       obtain ⟨h₁, h₂⟩ := decode_pair_fields he
-      rw [hmem hSa, decodeNat_eq_of_decode h₁, decodeNat_eq_of_decode h₂,
-        decodeNat_eq_of_decode hva]]
+      rw [hmem hSa, decodeNat_of_decode h₁, decodeNat_of_decode h₂,
+        decodeNat_of_decode hva]]
 
 private theorem pairRaw_eq {nr Ar a b : List Bool} {n : ℕ} {A : List (ℕ × ℕ)} {ra rb : Rec}
     (hn : bitDecode (α := ℕ) nr = some n) (hA : bitDecode Ar = some A)
@@ -845,7 +788,7 @@ private theorem pairRaw_eq {nr Ar a b : List Bool} {n : ℕ} {A : List (ℕ × �
     pairRaw (delimit nr ++ Ar) a b = (decide (ra.1 = n) || stepB A ra rb) := by
   obtain ⟨hva, -⟩ := decode_pair_fields ha
   simp only [pairRaw, firstFrame_delimit, afterFrame_delimit, stepRaw_eq hA ha hb,
-    decodeNat_eq_of_decode hva, decodeNat_eq_of_decode hn]
+    decodeNat_of_decode hva, decodeNat_of_decode hn]
 
 private theorem lastRaw_eq {nr Wr Ar r : List Bool} {n : ℕ} {W : List ℕ} {A : List (ℕ × ℕ)}
     {rec : Rec} (hn : bitDecode (α := ℕ) nr = some n) (hW : bitDecode Wr = some W)
@@ -854,16 +797,16 @@ private theorem lastRaw_eq {nr Wr Ar r : List Bool} {n : ℕ} {W : List ℕ} {A 
   obtain ⟨v, S, R⟩ := rec
   obtain ⟨hv, hr₁⟩ := decode_pair_fields hr
   obtain ⟨hS, -⟩ := decode_pair_fields hr₁
-  simp only [lastRaw, lastB, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode hv,
-    decodeNat_eq_of_decode hn]
+  simp only [lastRaw, lastB, firstFrame_delimit, afterFrame_delimit, decodeNat_of_decode hv,
+    decodeNat_of_decode hn]
   rw [allF_decode hW fun u x hu => by
-    simp only [firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode hu,
-      decodeNat_eq_of_decode hn]
+    simp only [firstFrame_delimit, afterFrame_delimit, decodeNat_of_decode hu,
+      decodeNat_of_decode hn]
     rw [anyF_decode hA fun e p he => by
         obtain ⟨-, h₂⟩ := decode_pair_fields he
-        rw [decodeNat_eq_of_decode h₂, decodeNat_eq_of_decode hu],
-      (anyF_decode hS fun b a hb => by rw [decodeNat_eq_of_decode hb]; rfl).trans List.any_beq',
-      decodeNat_eq_of_decode hu]]
+        rw [decodeNat_of_decode h₂, decodeNat_of_decode hu],
+      (anyF_decode hS fun b a hb => by rw [decodeNat_of_decode hb]; rfl).trans List.any_beq',
+      decodeNat_of_decode hu]]
 
 -- The first raw record holds nothing, read on the decoded records.
 private theorem firstHeld_eq {Zr : List Bool} {Z : List Rec} (hZ : bitDecode Zr = some Z) :
@@ -876,7 +819,7 @@ private theorem firstHeld_eq {Zr : List Bool} {Z : List Rec} (hZ : bitDecode Zr 
   | cons r rest =>
     obtain ⟨-, h₂⟩ := decode_pair_fields (decode_rot hZ).2
     obtain ⟨hS, -⟩ := decode_pair_fields h₂
-    rw [frameCountEq_decode hS, decodeNat_eq_of_decode decode_nil_nat]
+    rw [frameCountEq_decode hS, show decodeNat [] = 0 from decode_encodeNat 0]
     rfl
 
 -- The raw records paired with the next ones, cyclically, read on the decoded records.
@@ -909,23 +852,23 @@ private theorem checkRaw_eq {x w : List Bool} {i : FeasibleRegisterAssignmentIns
   simp only [checkRaw, check]
   rw [allF_decode hA fun e p he => by
       obtain ⟨h₁, h₂⟩ := decode_pair_fields he
-      rw [decodeNat_eq_of_decode h₁, decodeNat_eq_of_decode h₂],
+      rw [decodeNat_of_decode h₁, decodeNat_of_decode h₂],
     frameCountEq_decode hf,
-    allF_decode hf fun r a hr => by rw [decodeNat_eq_of_decode hr],
+    allF_decode hf fun r a hr => by rw [decodeNat_of_decode hr],
     all2_decode hA hG fun e g p l he hg => by
       obtain ⟨h₁, h₂⟩ := decode_pair_fields he
-      rw [twoEntriesRaw_eq hg, decodeNat_eq_of_decode h₁, decodeNat_eq_of_decode h₂],
+      rw [twoEntriesRaw_eq hg, decodeNat_of_decode h₁, decodeNat_of_decode h₂],
     normLists_eq hG, countCheck_bitEncode,
-    allF_decode hW fun u a hu => by rw [decodeNat_eq_of_decode hu],
+    allF_decode hW fun u a hu => by rw [decodeNat_of_decode hu],
     frameLt_decode hW, normNats_eq hW, countCheck_bitEncode,
     all2_decode hW hZ fun u r a b hu hr => by
       obtain ⟨h₁, -⟩ := decode_pair_fields hr
-      rw [decodeNat_eq_of_decode hu, decodeNat_eq_of_decode h₁],
+      rw [decodeNat_of_decode hu, decodeNat_of_decode h₁],
     firstHeld_eq hZ,
     allF_decode hZ fun r rec hr => recRaw_eq hn hK hf hr,
     pairs_eq hn hA hZ,
     anyF_decode hZ fun r rec hr => lastRaw_eq hn hW hA hr,
-    decodeNat_eq_of_decode hn, decodeNat_eq_of_decode hK, decodeNat_eq_of_decode decode_nil_nat]
+    decodeNat_of_decode hn, decodeNat_of_decode hK, show decodeNat [] = 0 from decode_encodeNat 0]
 
 /-! ### The verifier is polynomial-time -/
 
@@ -1065,6 +1008,8 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le)
+
 /-- **The certificate is short.** The certificate of a computation for a well-formed instance is
 at most `100 (|x| + 1)³` bits long on an encoding `x`. -/
 private theorem length_cert_le {x : List Bool} {i : FeasibleRegisterAssignmentInstance}
@@ -1094,11 +1039,12 @@ private theorem length_cert_le {x : List Bool} {i : FeasibleRegisterAssignmentIn
     have h₂ : (encodeNat K).length = K.size := BinaryNatEncoding.length_encodeNat K
     have h₃ := Cslib.Complexity.FramedCNF.length_normalizeNat_le Kr
     rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      decodeNat_eq_of_decode hKr] at h₃
+      decodeNat_of_decode hKr] at h₃
     have h₄ : r.size ≤ K.size := Nat.size_le_size hr.le
     omega
   -- The three parts of the certificate.
-  have hG := length_bitEncode_list_le (4 * N + 2) (A.map fun a => [a.1, a.2]) fun g hg => by
+  have hG := length_bitEncode_list_le (m := 4 * N + 2) (l := A.map fun a => [a.1, a.2])
+      fun g hg => by
     obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hg
     change (delimit (bitEncode a.1) ++ (delimit (bitEncode a.2) ++ [])).length ≤ _
     simp only [List.length_append, length_delimit, List.length_nil]
@@ -1124,12 +1070,13 @@ private theorem length_cert_le {x : List Bool} {i : FeasibleRegisterAssignmentIn
   have hrec : ∀ r ∈ recordsOf f v S, (bitEncode r).length ≤ 6 * N * N + 7 * N + 2 := by
     intro r hr
     obtain ⟨k, -, rfl⟩ := List.mem_map.1 hr
-    rw [length_bitEncode_pair, length_bitEncode_pair]
+    simp only [length_bitEncode_prod]
     obtain ⟨hl, hlt⟩ := hheld k
     have h₁ := hlen ((hvert k).trans hn)
-    have h₂ := length_bitEncode_list_le N (heldAt S k) fun u hu =>
+    have h₂ := length_bitEncode_list_le (m := N) (l := heldAt S k) fun u hu =>
       hlen ((hlt u hu).le.trans hn)
-    have h₃ := length_bitEncode_list_le (N + 1) ((heldAt S k).map (f.getD · 0)) fun r hr => by
+    have h₃ := length_bitEncode_list_le (m := N + 1) (l := (heldAt S k).map (f.getD · 0))
+        fun r hr => by
       obtain ⟨u, hu, rfl⟩ := List.mem_map.1 hr
       have hu' : u < f.length := by rw [hfl]; exact hlt u hu
       rw [List.getD_eq_getElem _ _ hu']
@@ -1140,8 +1087,8 @@ private theorem length_cert_le {x : List Bool} {i : FeasibleRegisterAssignmentIn
     have h₅ : (heldAt S k).length * (2 * (N + 1) + 1) ≤ N * (2 * (N + 1) + 1) :=
       Nat.mul_le_mul_right _ (hl.trans hn)
     nlinarith
-  have hZ := length_bitEncode_list_le _ (recordsOf f v S) hrec
-  have hW := length_bitEncode_list_le N ((recordsOf f v S).map (·.1)) fun u hu => by
+  have hZ := length_bitEncode_list_le hrec
+  have hW := length_bitEncode_list_le (m := N) (l := (recordsOf f v S).map (·.1)) fun u hu => by
     obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hu
     obtain ⟨k, -, rfl⟩ := List.mem_map.1 hr
     exact hlen ((hvert k).trans hn)
@@ -1153,7 +1100,7 @@ private theorem length_cert_le {x : List Bool} {i : FeasibleRegisterAssignmentIn
   have hm₃ : (n + 1) * (2 * (6 * N * N + 7 * N + 2) + 1) ≤
       (N + 1) * (2 * (6 * N * N + 7 * N + 2) + 1) := Nat.mul_le_mul_right _ (by omega)
   unfold certificateOf
-  rw [length_bitEncode_pair, length_bitEncode_pair]
+  simp only [length_bitEncode_prod]
   nlinarith
 
 /-- **FEASIBLE REGISTER ASSIGNMENT belongs to NP.** A yes-instance has a polynomially bounded
