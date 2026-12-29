@@ -93,8 +93,9 @@ def reverseLastEqual? (slice : SortSlice κ ν) (base : Int)
     let reversed ← sortsliceReverse? slice start count
     pure { slice := reversed.slice, fuelExhausted := reversed.fuelExhausted }
 
-/-- Result of the bounded descending probe loop, including the unresolved
-operational-equivalence suffix length. -/
+/-- Result of the bounded descending probe loop, including `equalTail`, one
+less than the length of the unresolved operational-equivalence suffix (the
+`neq` of `reverseLastEqual?`). -/
 structure DescendingScanResult (κ : Type u) (ν : Type v) where
   slice : SortSlice κ ν
   length : Nat

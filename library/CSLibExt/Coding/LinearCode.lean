@@ -399,8 +399,9 @@ same syndrome as $e$, that is $H \, T(He) = He$, and has Hamming weight at most 
 
 This is weaker than asking for minimum-weight coset leaders, and equivalent to it inside the
 radius when $2t < d$, where $d$ is the minimum distance of the code with parity-check matrix $H$
-(each coset then holds at most one word of weight at most $t$). Outside the radius the table is
-unconstrained, so for heavier errors the decoder's output need not even be a codeword. -/
+(each coset then holds at most one word of weight at most $t$). At a syndrome that no word of
+weight at most $t$ has, the table is unconstrained, so for a heavier error with such a syndrome
+the decoder's output need not even be a codeword. -/
 def IsSyndromeTable (H : Matrix ρ ι F) (t : ℕ) (table : (ρ → F) → ι → F) : Prop :=
   ∀ e : ι → F, hammingNorm e ≤ t →
     syndrome H (table (syndrome H e)) = syndrome H e ∧ hammingNorm (table (syndrome H e)) ≤ t

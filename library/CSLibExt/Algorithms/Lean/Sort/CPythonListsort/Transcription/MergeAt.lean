@@ -158,9 +158,11 @@ structure MergeAtCall (κ : Type u) (ν : Type v) where
   trimB : GallopResult
 
 /-- The observable continuation selected after `merge_at` has updated the
-pending stack and completed both trimming gallops.  Keeping the two merge
-continuations explicit makes the exact state and request at the subsequent
-`merge_getmem` call available to assembly proofs. -/
+pending stack and run its trimming gallops: `finished` if it returns early
+(possibly after the first gallop alone), `mergeLo` or `mergeHi` once both
+gallops have completed.  Keeping the two merge continuations explicit makes
+the exact state and request at the subsequent `merge_getmem` call available
+to assembly proofs. -/
 inductive MergeAtPreparation (κ : Type u) (ν : Type v) where
   | finished (result : MergeAtResult κ ν)
   | mergeLo (call : MergeAtCall κ ν)

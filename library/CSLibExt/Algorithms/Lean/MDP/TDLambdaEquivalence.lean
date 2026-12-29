@@ -43,8 +43,9 @@ accumulating traces and the offline `λ`-return update change every value by the
 ## Implementation notes
 
 States and rewards are sequences indexed by `ℕ`, of which only the first `n + 1` states and the
-first `n` rewards matter. The identities are algebraic: they hold for every real `γ` and `λ`, every
-value function and every trajectory, with no Markov decision process behind them.
+first `n` rewards matter at times `t ≤ n`. The identities are algebraic: they hold for every real
+`γ` and `λ`, every value function and every trajectory, with no Markov decision process behind
+them.
 
 ## References
 
@@ -91,7 +92,7 @@ $G^\lambda_t = V(s_t)$ for $t \ge n$. An episode that ends in a terminal state $
 $V(s_n) = 0$; a trajectory cut off before the end of an episode bootstraps with $V(s_n)$. The
 definition takes every real $\gamma$ and $\lambda$. In the formal statement the states and the
 rewards are sequences indexed by $\mathbb{N}$, of which only $s_0, \dots, s_n$ and
-$r_0, \dots, r_{n-1}$ enter.
+$r_0, \dots, r_{n-1}$ enter when $t \le n$ (for $t > n$ the value is $V(s_t)$).
 
 Source: derived here. Background: R. S. Sutton, *Learning to predict by the methods of temporal
 differences*, Machine Learning, 1988 (not read; unverified); R. S. Sutton and A. G. Barto,
@@ -208,7 +209,7 @@ each state $x$ to $V(x) + \alpha \sum_{k} \delta_k e_k(x)$, and the offline λ-r
 $V(x) + \alpha \sum_{t} (G^\lambda_t - V(s_t)) \mathbf{1}\{s_t = x\}$; statement 3 says that the
 two coincide. The statements hold for every real $\gamma$ and $\lambda$. In the formal statement
 the states and the rewards are sequences indexed by $\mathbb{N}$, of which only $s_0, \dots, s_n$
-and $r_0, \dots, r_{n-1}$ enter.
+and $r_0, \dots, r_{n-1}$ enter at times $t \le n$.
 
 Source: derived here, except for statement 2 with $\lambda = 1$, where the λ-return is the return
 to the end of the trajectory: L. Espeholt, H. Soyer, R. Munos, K. Simonyan, V. Mnih, T. Ward,

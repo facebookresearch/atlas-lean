@@ -676,9 +676,9 @@ theorem betaEtaEq_iff_zigzag {t u : Tm Γ A} :
 /-! ## Pointwise zigzag conversion of substitutions -/
 
 /-- Two substitutions are connected pointwise when corresponding images are
-connected by finite beta-eta zigzags.  This is the path-level counterpart of
-`SubBetaEtaEq`, useful when a client needs an explicit sequence of compatible
-contractions rather than only the generated equivalence relation. -/
+connected by finite beta-eta zigzags.  This is the counterpart of
+`SubBetaEtaEq` that uses the equivalence closure of single contractions; it
+states that zigzags exist and does not carry them as data. -/
 def SubBetaEtaZigzag (σ τ : Sub Γ Δ) : Prop :=
   ∀ {A} (x : Var Γ A), BetaEtaZigzag (σ x) (τ x)
 

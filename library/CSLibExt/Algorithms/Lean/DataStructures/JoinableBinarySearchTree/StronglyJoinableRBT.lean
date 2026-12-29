@@ -104,7 +104,7 @@ public def sinvc2 : Tree α (Color × ℕ) → Prop
   | .Node l _ r => sinvc l ∧ sinvc r
 
 /-- Black-height invariant (`invh`): sibling black heights agree and the
-stored height matches `sbh`. -/
+stored height is `sbh` of the left child, plus one if the node is black. -/
 public def sinvh : Tree α (Color × ℕ) → Prop
   | .Leaf => True
   | .Node l kv r =>

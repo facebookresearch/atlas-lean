@@ -118,7 +118,8 @@ theorem matchesSituation_congr {H : ℕ} (hd : depth M ≤ H) (i : ℕ)
   · rw [h k hk j (hj.trans_le hd)]
     exact hb k hk j hj
 
-/-- One-hot predicates for the control and the stack cells of a configuration. -/
+/-- Boolean predicates for the control and the stack cells of a row, intended to be one-hot; the
+type does not require this (see `encodeRow`). -/
 abbrev Bits := (ℕ → Bool) × (ℕ → ℕ → ℕ → Bool)
 
 /-- Two row stores coincide on all represented control bits and bounded stack cells. -/

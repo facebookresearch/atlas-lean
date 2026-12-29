@@ -157,8 +157,9 @@ inductive Cong : Proc → Proc → Prop
   | nu_swap (p : Proc) : Cong (.nu (.nu p)) (.nu (.nu (swapProc 0 p)))
   | repl_unfold (p : Proc) : Cong (.repl p) (.par p (.repl p))
 
-/-- Guarded-choice resolution: discard sum branches to reach a
-guarded process. Transitivity handles nested sums. -/
+/-- Choice resolution: discard zero or more sum branches. The result
+need not be guarded; `Step.commSelect` asks for an output or an input
+prefix. Transitivity handles nested sums. -/
 inductive Select : Proc → Proc → Prop
   | refl (p : Proc) : Select p p
   | left (p q : Proc) : Select (.sum p q) p

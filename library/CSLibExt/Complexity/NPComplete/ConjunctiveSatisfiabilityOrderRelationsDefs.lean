@@ -39,7 +39,8 @@ and `>`?
 This is the restriction of `ConjunctiveSatisfiabilityFunctionsInequalitiesDefs` (Pratt's
 general term syntax, relations `≤`, `>`, `=`, `≠`) to Garey and Johnson's term shapes and to the
 relations `≤` and `>`. Terms are that module's node lists; `WellFormed` adds: every constant is
-`0` or `1`, every application has exactly one argument, and that argument is a variable or a
+`0` or `1`, written `(1, (0, 0), [])` or `(1, (1, 0), [])` (other ways to write them count as
+malformed), every application has exactly one argument, and that argument is a variable or a
 constant node (so terms are `0`, `1`, `u`, `f(0)`, `f(1)`, `f(u)`); every clause relation is `0`
 (`≤`) or `1` (`>`). The values of the terms `f(t)` come from a function `φ f` on the integers,
 so equal arguments give equal values, as in Pratt's combination of the theories of `≤` and of
@@ -64,21 +65,23 @@ namespace MetaMathlibExt.Complexity.NPComplete.ConjunctiveSatisfiabilityOrderRel
 open MetaMathlibExt.Complexity.NPComplete.ConjunctiveSatisfiabilityFunctionsInequalities
 
 /-- The node `t` of the node list `nodes` has one of Garey and Johnson's shapes: a constant node
-is `0` or `1`, and an application node has exactly one argument, which is a variable or a
-constant node. -/
+is `0` or `1`, given by the pair `(0, 0)` or `(1, 0)`, and an application node has exactly one
+argument, which is a variable or a constant node. -/
 def IsGJTermNode (nodes : List TermNode) (t : TermNode) : Prop :=
   (t.1 = 1 → t.2.1.2 = 0 ∧ t.2.1.1 ≤ 1) ∧
     (t.1 = 2 → t.2.2.length = 1 ∧ ∀ j ∈ t.2.2, (nodes.getD j (0, (0, 0), [])).1 ≤ 1)
 
 /-- Well-formedness of an instance: the general problem's well-formedness, every node has one of
-Garey and Johnson's term shapes, and every clause uses `≤` (`0`) or `>` (`1`). -/
+Garey and Johnson's term shapes, with the constants written as `(1, (0, 0), [])` and
+`(1, (1, 0), [])`, and every clause uses `≤` (`0`) or `>` (`1`). -/
 def WellFormed (i : ConjunctiveSatisfiabilityInstance) : Prop :=
   ConjunctiveSatisfiabilityFunctionsInequalities.WellFormed i ∧
     (∀ t ∈ i.1, IsGJTermNode i.1 t) ∧ ∀ l ∈ i.2, l.1 ≤ 1
 
 open Classical in
 /-- CONJUNCTIVE SATISFIABILITY WITH FUNCTIONS AND INEQUALITIES restricted to `≤` and `>`, as a
-decision problem over bitstrings. -/
+decision problem over bitstrings. An instance with a constant not written as `(1, (0, 0), [])` or
+`(1, (1, 0), [])` is malformed, hence a no-instance. -/
 noncomputable def orderRelationsDec :
     MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
   match MetaMathlibExt.BitstringEncoding.bitDecode

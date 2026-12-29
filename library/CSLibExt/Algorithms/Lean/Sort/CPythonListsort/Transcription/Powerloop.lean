@@ -56,7 +56,8 @@ def powerloopLoop : Nat → PySSize → PowerloopState → PowerloopState
   | fuel + 1, n, state =>
       if state.stopped then state else powerloopLoop fuel n (powerloopStep n state)
 
-/-- Full trace of CPython's `powerloop`, including whether its finite bound stopped. -/
+/-- Final state of CPython's `powerloop` run for at most 64 iterations; `stopped` tells whether
+the loop reached its `break` within that bound. -/
 def powerloopTraced (s1 n1 n2 n : PySSize) : PowerloopState :=
   let a := 2 * s1 + n1
   let b := a + n1 + n2

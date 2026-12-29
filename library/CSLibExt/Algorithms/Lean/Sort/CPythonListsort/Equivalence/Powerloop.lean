@@ -181,7 +181,8 @@ def powerloopNatSpec (s1 n1 n2 n : PySSize) : PowerloopNatState :=
 def powerloopQuotientBit (a n k : Nat) : Nat :=
   ((2 ^ k * a) / n) % 2
 
-/-- `k` is the first zero-based quotient-bit position at which `a / n` and `b / n` differ. -/
+/-- `k` is the first zero-based quotient-bit position at which `a / n` and `b / n` differ, and the
+bit there is `0` for `a / n` and `1` for `b / n`. -/
 def IsFirstDifferingQuotientBit (a b n k : Nat) : Prop :=
   powerloopQuotientBit a n k = 0 ∧
     powerloopQuotientBit b n k = 1 ∧

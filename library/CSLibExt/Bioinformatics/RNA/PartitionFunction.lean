@@ -122,7 +122,7 @@ weighted sum over the secondary structures supported in the interval `[i, i + le
 `inside_eq_sum`). Base `i` is either unpaired, or paired with `i + 1 + k` for some `k ≥ m`
 with `CanPair pair s i (i + 1 + k)`, which contributes `w i (i + 1 + k)` times the inside
 values of the enclosed interval `[i + 1, i + 1 + k)` and of the outer interval
-`[i + k + 2, i + len + 1)`. -/
+`[i + k + 2, i + len)`. -/
 def inside [DecidableRel pair] {R : Type*} [CommSemiring R] (w : ℕ → ℕ → R) :
     ℕ → ℕ → R
   | _, 0 => 1

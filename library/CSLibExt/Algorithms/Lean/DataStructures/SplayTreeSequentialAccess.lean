@@ -449,14 +449,15 @@ private def FramesOK : Nat → List (Bool × BinaryTree Bool) → Prop
   | _, [(c, b)] => c = true ∧ TopGood b
   | h, (c, b) :: f :: fs => c = true ∧ Good b ∧ h ≤ gv b + 1 ∧ FramesOK (gv b + 1) (f :: fs)
 
-/-- The potential carried by left-spine frames above a node whose `gv` value is `h`. -/
+/-- The potential carried by colored left-spine frames above a node whose `gv` value is `h`; the
+frames' own colors are not read. -/
 private def qOld : Nat → List (Bool × BinaryTree Bool) → Nat
   | _, [] => 0
   | _, [(_, b)] => topPot b
   | h, (_, b) :: f :: fs => phi h (gv b + 1) + pot b + qOld (gv b + 1) (f :: fs)
 
-/-- The potential carried by the frames after `pairUp`, above a node whose `gv` value is
-`h`. -/
+/-- The potential carried by colored frames after `pairUp`, above a node whose `gv` value is `h`;
+the frames' own colors are not read. -/
 private def qNew : Nat → List (Bool × BinaryTree Bool) → Nat
   | _, [] => 0
   | _, [(_, b)] => topPot b

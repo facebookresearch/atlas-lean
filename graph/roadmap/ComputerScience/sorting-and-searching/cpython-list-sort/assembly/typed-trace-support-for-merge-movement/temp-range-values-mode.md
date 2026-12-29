@@ -1,4 +1,4 @@
 # Temp Range Values Mode
 
-Every initialized entry in a temporary range agrees with the explicit
-values-pointer mode.
+Every cell in a temporary range is initialized, and its entry agrees with
+the explicit values-pointer mode.

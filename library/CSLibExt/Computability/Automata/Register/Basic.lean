@@ -212,7 +212,7 @@ end DataWords
 structure TransitionRule (Q S : Type*) (Sig : ℕ → Type*) (r : ℕ) where
   /-- Source control state. -/
   src : Q
-  /-- Finite input label. -/
+  /-- Input label. -/
   label : S
   /-- Quantifier-free guard formula over the registers and current input atom. -/
   guard : QFFormula Sig r
@@ -223,7 +223,8 @@ structure TransitionRule (Q S : Type*) (Sig : ℕ → Type*) (r : ℕ) where
   dst : Q
 
 /-- A nondeterministic register automaton (NRA) without guessing over relational structure `M`,
-finite label alphabet `S`, control states `Q`, and `r` registers. -/
+label alphabet `S` (not required to be finite; only the set of rules is), control states `Q`, and
+`r` registers. -/
 structure RegisterAutomaton {Sig : ℕ → Type*} {Atom : Type*} (M : RelStructure Sig Atom)
     (S Q : Type*) (r : ℕ) where
   /-- Initial control states. -/

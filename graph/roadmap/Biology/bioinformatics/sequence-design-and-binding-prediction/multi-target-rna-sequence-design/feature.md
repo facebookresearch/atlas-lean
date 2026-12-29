@@ -1,7 +1,7 @@
 # Feature
 
-A finite family of local contributions; its value at `S` is the sum of their
-values.
+A finite family of contributions (local when `Feature.IsLocal` holds); its value
+at `S` is the sum of their values.
 
 ## Sources
 

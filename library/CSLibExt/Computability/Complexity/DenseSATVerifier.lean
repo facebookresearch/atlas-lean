@@ -69,7 +69,9 @@ the right symbols $\mathrm{inr}(o)$, where $b$ is a Boolean and $o$ is either
 $\mathrm{some}\ b$ or $\mathrm{none}$. This is the alphabet of the pair encoding, in which
 $\mathrm{inr}(\mathrm{none})$ is the separator $\#$.
 
-Formula and assignment bits are stored on the work stacks as left symbols $\mathrm{inl}(b)$. -/
+In the input $w \# y$ the assignment bits are right symbols $\mathrm{inr}(\mathrm{some}\ b)$; the
+verifier stores formula and assignment bits on the stacks $F$, $A$ and $B$ as left symbols
+$\mathrm{inl}(b)$. -/
 abbrev G := Bool ⊕ Option Bool
 
 /-- **Pair encoding $w \# y$.** For bit strings $w$ and $y$, the word over the pair alphabet

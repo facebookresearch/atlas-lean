@@ -1429,8 +1429,8 @@ private theorem isPartition_of_upgmaReaches {d : X → X → ℝ} {P : Finset (F
       exact Finset.disjoint_singleton.mpr fun e => hne (e ▸ rfl)
   | step _ hC hD _ _ ih => exact isPartition_merge ih hC hD
 
-/-- `B` is a weak cluster of `d`: two members are no farther apart than a member and an
-outsider. -/
+/-- `B` is a weak cluster of `d`: a member `x` is no farther from a member `y` than from an
+outsider `z`. -/
 private def IsWeakCluster (d : X → X → ℝ) (B : Finset X) : Prop :=
   ∀ x ∈ B, ∀ y ∈ B, ∀ z, z ∉ B → d x y ≤ d x z
 

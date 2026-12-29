@@ -62,7 +62,8 @@ namespace JoinableBinarySearchTree
 
 variable {α : Type u} {β : Type v} [LinearOrder α] [Inhabited β]
 
-/-- Binary search trees with balancing information `β` in each node.
+/-- Binary trees with a key and balancing information `β` in each node;
+the search-tree order is the separate predicate `bst`.
 `Tree α β` is the book's `(α × β) tree`. -/
 public inductive Tree (α : Type u) (β : Type v) where
   | Leaf : Tree α β
@@ -140,8 +141,8 @@ public def join2 (l r : Tree α β) : Tree α β :=
 /-- `split x t = (l, b, r)`: for a search tree `t` (the `bst t` premise of
 `split_set`), `l` holds the elements `< x`, `r` the elements `> x`, and `b`
 says whether `x` was present (book §10.2). The recursive result is bound
-once with `let`, so each visited level makes one recursive call and at most
-one `join` (calling it separately for each projection would be
+once with `let`, so each visited level makes at most one recursive call and
+at most one `join` (calling it separately for each projection would be
 exponential). `JoinData` bounds no cost of `join`, so this counts calls; it
 is not a bound on the total work. -/
 public def split (x : α) : Tree α β → Tree α β × Bool × Tree α β

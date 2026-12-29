@@ -2388,7 +2388,8 @@ inductive GState
   | s1
   /-- Idle in the first segment after its first letter. -/
   | i1
-  /-- Waiting for the first query with an atom that must not occur before it. -/
+  /-- Waiting for the first query with an atom that must not occur again before it: one guessed on
+  the first letter, different from that letter's atom, or one read on a blue letter. -/
   | tx
   /-- Waiting for the first query with a red atom that must not occur again before it. -/
   | tr
