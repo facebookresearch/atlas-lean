@@ -23,24 +23,12 @@ leaves only the constants, not all of $L^2$ of the compact quotient.
   $\chi = \lvert \cdot \rvert_p$, no nonzero function on $\mathbb{Q}^\times \backslash \mathbb{A}^\times$ transforms by $\chi$ (rational
   invariance gives $\psi(px) = \psi(x)$, the character $\psi(px) = p^{-1}\psi(x)$), while $\chi$ divided by itself
   gives the nonzero line of constants.
-- **Decomposition** (Langlands). Let $L^2_0(M(k) \backslash M(\mathbb{A}), \chi)$ be the space of measurable cuspidal
-  functions $\psi$ on $M(k) \backslash M(\mathbb{A})$ with $\psi(zm) = \chi(z) \psi(m)$ for $z \in Z_M(\mathbb{A})$ and
-  $\int_{Z_M(\mathbb{A}) M(k) \backslash M(\mathbb{A})} \nu^{-2} \lvert \psi \rvert^2 < \infty$, the integrand being invariant under
-  $Z_M(\mathbb{A})$ and $M(k)$. It is a Hilbert space, stable under right translation by $M(\mathbb{A})$, each right translation
-  being bounded (of norm $\nu(h)$ on a nonzero space) and not unitary when $\nu \ne 1$, and it is a Hilbert direct sum of
-  closed irreducible invariant subspaces, each occurring with finite multiplicity; the sum need not be algebraic,
-  and the summands need not be finite-dimensional (for $\mathrm{GL}_1$ and an automorphic $\chi$ the space is a line).
-- **Proof.** (a) Multiplication by $\nu^{-1}$ is an isometry $T$ onto $L^2_0(M(k) \backslash M(\mathbb{A}), \chi\nu^{-1})$,
-  where $\chi\nu^{-1}$ is unitary and trivial on $Z_M(k)$, and $T R(h) T^{-1} = \nu(h) R(h)$; so the invariant subspaces of
-  the two spaces correspond. (b) For a unitary character $\omega$ of $Z_M(k) \backslash Z_M(\mathbb{A})$, restriction to
-  $M(\mathbb{A})^1$ identifies $L^2_0(M(k) \backslash M(\mathbb{A}), \omega)$, with compatible measures, with the subspace of
-  $L^2_{\mathrm{cusp}}(M(k) \backslash M(\mathbb{A})^1)$ on which the compact abelian group
-  $Z_M(k) \backslash (Z_M(\mathbb{A}) \cap M(\mathbb{A})^1)$ acts by $\omega$, a closed $M(\mathbb{A})^1$-invariant summand of the
-  decomposition into the character spaces of that group; the inverse lets $A_{M,\infty}^+$ act by $\omega$, as
-  $Z_M(\mathbb{A}) = A_{M,\infty}^+ \times (Z_M(\mathbb{A}) \cap M(\mathbb{A})^1)$. (c) By the discreteness of the cuspidal spectrum
-  of $M(\mathbb{A})^1$ this summand is a Hilbert direct sum of irreducible subspaces with finite multiplicities, and
-  letting $A_{M,\infty}^+$ act by $\omega$ makes each an irreducible invariant subspace for
-  $M(\mathbb{A}) = A_{M,\infty}^+ \times M(\mathbb{A})^1$.
+- **Decomposition** (Langlands). The cuspidal space $L^2_0(M(k) \backslash M(\mathbb{A}), \chi)$ of functions $\psi$ on
+  $M(k) \backslash M(\mathbb{A})$ with $\psi(zm) = \chi(z)\psi(m)$ for $z \in Z_M(\mathbb{A})$, weighted by $\nu^{-2}$, and its decomposition into
+  closed irreducible invariant subspaces of finite multiplicity are on the page on the
+  [decomposition of the weighted cuspidal space](decomposition-of-the-weighted-cuspidal-space.md), with the norm of the
+  right translations $R(h)$. For $\mathrm{GL}_1$ over $\mathbb{Q}$ and $\chi = \lvert \cdot \rvert_{\mathbb{A}}$ the space is the line spanned
+  by $\chi$, and $R(h)$ is the identity for every idele $h$ of norm one.
 - **Use** (after Langlands, pp. 3–4). Let $\mathcal{A}^\circ_P$ be the space of smooth $K$-finite functions $\psi$ on
   $N(\mathbb{A}) P(k) \backslash G(\mathbb{A})$ such that every slice $m \mapsto \psi(mg)$ is a cuspidal automorphic form on
   $M(\mathbb{A})$, and let $U \subset V \subset \mathcal{A}^\circ_P$ be modules over the global Hecke algebra realizing an
@@ -98,29 +86,27 @@ leaves only the constants, not all of $L^2$ of the compact quotient.
 
 ## Expansion
 
-A good expansion has a statement page for the decomposition, proved from the discreteness of the cuspidal
-spectrum by the twist and the restriction to $M(\mathbb{A})^1$ above, and leaves the use, with the choice of the
-component, to the page on constituents of induced representations, with the locators below.
+The decomposition has a page of its own. A good expansion leaves the use, with the choice of the component, to
+the page on constituents of induced representations, with the locators below.
 
 ## Depends on
 
 - [Automorphic forms, cusp forms and automorphic representations](automorphic-forms-and-automorphic-representations.md), for automorphic forms and cusp forms on $M(\mathbb{A})$
 - [Parabolic subgroups and the rational Bruhat decomposition of reductive groups](../../../GroupTheory/linear-groups/parabolic-subgroups-and-rational-bruhat-decomposition.md), for parabolic subgroups and their Levi factors
 - [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the maps $H_P$ and the groups $G(\mathbb{A})^1$, applied to $M$
+- [Decomposition of the weighted cuspidal space with a fixed central character](decomposition-of-the-weighted-cuspidal-space.md), for the weighted cuspidal space and its decomposition
 - [Constant terms and Harish-Chandra's convolution identity for automorphic forms](constant-terms-and-convolution-identity.md), for the space $\mathcal{A}^\circ_P$ and Langlands's Lemma 6 in the use
 
 ## Proof depends on
 
-- [Discreteness of the cuspidal spectrum](discreteness-of-the-cuspidal-spectrum.md), for the decomposition of $L^2_{\mathrm{cusp}}(M(k) \backslash M(\mathbb{A})^1)$ under $M(\mathbb{A})^1$ in step (c); its fixed-central-character item is for $\mathrm{GL}_n$ only, and steps (a) and (b) give the general case
-- [Integration over quotients of locally compact groups](../../../MeasureTheory/haar-measure/integration-over-quotients-of-locally-compact-groups.md), for the compatible measures on $Z_M(\mathbb{A}) M(k) \backslash M(\mathbb{A})$ and $M(k) \backslash M(\mathbb{A})^1$ in step (b)
+- [Decomposition of the weighted cuspidal space with a fixed central character](decomposition-of-the-weighted-cuspidal-space.md), for the space in which the slices lie and its components $H$, in the use
 - [Rapid decay of cusp forms](rapid-decay-of-cusp-forms.md), for the square integrability of the slices, twisted by $\nu^{-1}$, in the use
 - [Harish-Chandra's finiteness theorem for automorphic forms](harish-chandra-finiteness-theorem.md), applied to $M$ at the level $L_M$, the finitely many $K_{M,\infty}$-types and the ideal $J$, for the finitely many components met by the slices of $V$ in the use
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the finiteness of $M(k) \backslash M(\mathbb{A}_f) / L_M$, by which the functions of level $L_M$ on the norm-one quotient live on finitely many arithmetic quotients, in the use; and for the compactness of $Z_M(k) \backslash (Z_M(\mathbb{A}) \cap M(\mathbb{A})^1)$: the compactness criterion applies to the identity component of $Z_M$, a torus with no proper parabolic subgroup, and its finite component group contributes a compact factor, for step (b)
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the finiteness of $M(k) \backslash M(\mathbb{A}_f) / L_M$, by which the functions of level $L_M$ on the norm-one quotient live on finitely many arithmetic quotients, in the use
 - [Parabolic subgroups, Bruhat–Tits buildings and Moy–Prasad filtrations](../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-subgroups-buildings-and-moy-prasad-filtrations.md), for the compactness of $P(k_v) \backslash G(k_v)$ and the decomposition $G(k_v) = P_0(k_v) K_v$ for a good maximal compact subgroup $K_v$, at the finite places, in the finiteness of $P(\mathbb{A}) \backslash G(\mathbb{A}) / K$ used in the use
 - [Iwasawa and Langlands decompositions of real reductive groups](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/iwasawa-and-langlands-decompositions.md), for the real Iwasawa decomposition $G_\infty = P_\infty K_\infty$ for every maximal compact subgroup $K_\infty$, for the seed spaces in the use
-- [Adelic points of reductive groups: the norm-one subgroup and maximal compact subgroups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-points-of-reductive-groups.md), for the goodness of $K_v$ at almost all places and the finiteness of $P(\mathbb{A}) \backslash G(\mathbb{A}) / K$ (Langlands, p. 3), for the seed spaces in the use; and for the decomposition $M(\mathbb{A}) = A_{M,\infty}^+ \times M(\mathbb{A})^1$ (Arthur, p. 16), for steps (b) and (c)
+- [Adelic points of reductive groups: the norm-one subgroup and maximal compact subgroups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-points-of-reductive-groups.md), for the goodness of $K_v$ at almost all places and the finiteness of $P(\mathbb{A}) \backslash G(\mathbb{A}) / K$ (Langlands, p. 3), for the seed spaces in the use
 - [Square-integrable K-finite and Z-finite functions are automorphic forms](square-integrable-automorphic-forms.md), for the regularity of square-integrable $K$-finite, $\mathcal{Z}$-finite functions on a finite-volume arithmetic quotient, at the fixed finite level of the seeds, which have smooth representatives that are automorphic forms (Borel, Proposition 4.1, p. 6, and pp. 27–28), for the projections of the seed spaces in the use
-- [Unitary representations of locally compact groups and representations of compact groups](../../lie-and-topological-representations/unitary-representations-and-representations-of-compact-groups.md), for the decomposition of a unitary representation of the compact abelian group $Z_M(k) \backslash (Z_M(\mathbb{A}) \cap M(\mathbb{A})^1)$ into its character spaces, for step (c)
 
 ## Sources
 
