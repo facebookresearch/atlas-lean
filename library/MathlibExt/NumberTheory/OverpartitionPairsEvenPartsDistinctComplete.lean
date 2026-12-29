@@ -35,9 +35,11 @@ import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongruence
 import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductFourthTwoDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
 import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
+import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 import MathlibExt.NumberTheory.ArithmeticFunction.FourTriangularNumbers
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
+import MathlibExt.NumberTheory.NineRegularPartitionIteration
 import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2SqDivF1Dissection
 
 /-!
@@ -149,16 +151,6 @@ private lemma isUnit_qEulerProduct {k : ℕ} (hk : 1 ≤ k) : IsUnit (𝔣 k) :=
   rw [PowerSeries.isUnit_iff_constantCoeff, constantCoeff_qEulerProduct hk]
   exact isUnit_one
 
-private lemma multipliable_factors (e : ℕ → ℕ) (he : ∀ i, i < e i) :
-    Multipliable (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ e i) := by
-  simp_rw [sub_eq_add_neg]
-  apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
-  apply ENat.tendsto_nhds_top_iff_natCast_lt.mpr
-  intro n
-  filter_upwards [Filter.eventually_ge_atTop n] with i hi
-  rw [order_neg, order_X_pow, Nat.cast_lt]
-  exact hi.trans_lt (he i)
-
 private lemma multipliable_plus_factors (e : ℕ → ℕ) (he : ∀ i, i < e i) :
     Multipliable (fun i : ℕ => (1 : ℤ⟦X⟧) + X ^ e i) := by
   apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
@@ -248,53 +240,7 @@ private lemma G36_cleared :
     _ = 𝔣 4 ^ 2 * (𝔣 6 ^ 2) ^ 2 := by rw [tprod_one_add_three_six]
     _ = 𝔣 4 ^ 2 * 𝔣 6 ^ 4 := by ring
 
-private lemma rescale_even {k : ℕ} (hk : k ≠ 0) (he : Even k) : σ (𝔣 k) = 𝔣 k := by
-  rw [qEulerProduct_eq_expand k hk]
-  ext n
-  rw [coeff_rescale, coeff_expand]
-  split_ifs with h
-  · rw [(he.trans_dvd h).neg_one_pow, one_mul]
-  · simp
-
-private lemma reflected_product : 𝔣 1 * σ (𝔣 1) * 𝔣 4 = 𝔣 2 ^ 3 := by
-  have cont : Continuous (σ : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro F
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    simpa using ((WithPiTopology.continuous_coeff ℤ n).const_mul ((-1 : ℤ) ^ n)).tendsto F
-  have h := hasProd_qEulerProduct 1 one_ne_zero
-  simp only [one_mul] at h
-  have hg := h.map σ cont
-  simp only [Function.comp_def, map_sub, map_one, map_pow, rescale_neg_one_X] at hg
-  let H : ℤ⟦X⟧ := ∏' i : ℕ, ((1 : ℤ⟦X⟧) - X ^ (2 * (2 * i + 1)))
-  have hH : HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (2 * (2 * i + 1))) H :=
-    (multipliable_factors (fun i => 2 * (2 * i + 1)) (fun i => by omega)).hasProd
-  have he := hasProd_qEulerProduct 2 two_ne_zero
-  have hf := hasProd_qEulerProduct 4 (by decide)
-  have hsplit : H * 𝔣 4 = 𝔣 2 := by
-    apply HasProd.unique _ he
-    apply HasProd.even_mul_odd hH
-    exact hf.congr_fun fun i => by congr 2; ring
-  have hpair : H * 𝔣 2 ^ 2 = 𝔣 1 * σ (𝔣 1) := by
-    apply HasProd.unique _ (h.mul hg)
-    apply HasProd.even_mul_odd
-    · refine hH.congr_fun fun i => ?_
-      have hodd : ((-X : ℤ⟦X⟧) ^ (2 * i + 1)) = -(X ^ (2 * i + 1)) := by
-        rw [neg_pow, Odd.neg_one_pow ⟨i, rfl⟩, neg_one_mul]
-      rw [hodd, sub_neg_eq_add]
-      have : 2 * (2 * i + 1) = (2 * i + 1) + (2 * i + 1) := by ring
-      rw [this, pow_add]; ring
-    · rw [sq]
-      refine (he.mul he).congr_fun fun i => ?_
-      have hev : ((-X : ℤ⟦X⟧) ^ (2 * i + 1 + 1)) = X ^ (2 * i + 1 + 1) := by
-        rw [neg_pow, Even.neg_one_pow ⟨i + 1, by ring⟩, one_mul]
-      have heq : 2 * (i + 1) = 2 * i + 1 + 1 := by ring
-      rw [hev, heq]
-  calc
-    𝔣 1 * σ (𝔣 1) * 𝔣 4 = (H * 𝔣 2 ^ 2) * 𝔣 4 := by rw [← hpair]
-    _ = (H * 𝔣 4) * 𝔣 2 ^ 2 := by ring
-    _ = 𝔣 2 ^ 3 := by rw [hsplit]; ring
+open MetaMathlibExt.card_nine_regular_iterate_modEq (rescale_even)
 
 private lemma expand_qEulerProduct (m k : ℕ) (hm : m ≠ 0) (hk : k ≠ 0) :
     expand m hm (𝔣 k) = 𝔣 (m * k) := by
@@ -313,8 +259,8 @@ private lemma expand_qEulerProduct (m k : ℕ) (hm : m ≠ 0) (hk : k ≠ 0) :
       exact coeff_expand_of_not_dvd k hk _ hk_ndvd
     · exact coeff_expand_of_not_dvd m hm _ hm_dvd
 
-private lemma reflected_product_three : 𝔣 3 * σ (𝔣 3) * 𝔣 12 = 𝔣 6 ^ 3 := by
-  have h := congrArg (expand 3 (by decide)) reflected_product
+private lemma reflected_product_three : σ (𝔣 3) * 𝔣 3 * 𝔣 12 = 𝔣 6 ^ 3 := by
+  have h := congrArg (expand 3 (by decide)) rescale_neg_one_qEulerProduct_identity
   have hcomm : ∀ F : ℤ⟦X⟧, expand 3 (by decide) (σ F) = σ (expand 3 (by decide) F) := by
     intro F; ext n
     rw [coeff_rescale]
@@ -987,12 +933,10 @@ private lemma G33_odd_cleared :
   have hf13 := f1_mul_f3_two_dissection
   have hsig := congrArg σ hf13
   simp only [map_sub, map_mul, map_pow, rescale_neg_one_X,
-    rescale_even two_ne_zero (by decide), rescale_even (by decide) (by decide : Even 4),
-    rescale_even (by decide) (by decide : Even 6), rescale_even (by decide) (by decide : Even 8),
-    rescale_even (by decide) (by decide : Even 12),
-    rescale_even (by decide) (by decide : Even 24)] at hsig
-  -- Multiply by `f₁ f₃` and use `reflected_product` and `reflected_product_three`:
-  -- `f₁ σ(f₁) f₄ = f₂³`, `f₃ σ(f₃) f₁₂ = f₆³`!
+    rescale_even 2 two_ne_zero (by decide), rescale_even 4 (by decide) (by decide),
+    rescale_even 6 (by decide) (by decide), rescale_even 8 (by decide) (by decide),
+    rescale_even 12 (by decide) (by decide), rescale_even 24 (by decide) (by decide)] at hsig
+  -- Multiply by `f₁ f₃` and use `σ(f₁) f₁ f₄ = f₂³` and `σ(f₃) f₃ f₁₂ = f₆³`.
   set P := 𝔣 2 ^ 2 * 𝔣 8 ^ 4 * 𝔣 12 ^ 6
   set Q := 𝔣 4 ^ 6 * 𝔣 6 ^ 2 * 𝔣 24 ^ 4
   have hinv_f13 :
@@ -1005,8 +949,9 @@ private lemma G33_odd_cleared :
     calc
       𝔣 2 ^ 4 * 𝔣 4 * 𝔣 6 ^ 4 * 𝔣 8 ^ 2 * 𝔣 12 * 𝔣 24 ^ 2
         = (𝔣 2 ^ 3) * (𝔣 6 ^ 3) * 𝔣 2 * 𝔣 4 * 𝔣 6 * 𝔣 8 ^ 2 * 𝔣 12 * 𝔣 24 ^ 2 := by ring
-      _ = (𝔣 1 * σ (𝔣 1) * 𝔣 4) * (𝔣 3 * σ (𝔣 3) * 𝔣 12) * 𝔣 2 * 𝔣 4 * 𝔣 6 * 𝔣 8 ^ 2 *
-            𝔣 12 * 𝔣 24 ^ 2 := by rw [reflected_product, reflected_product_three]
+      _ = (σ (𝔣 1) * 𝔣 1 * 𝔣 4) * (σ (𝔣 3) * 𝔣 3 * 𝔣 12) * 𝔣 2 * 𝔣 4 * 𝔣 6 * 𝔣 8 ^ 2 *
+            𝔣 12 * 𝔣 24 ^ 2 := by
+          rw [rescale_neg_one_qEulerProduct_identity, reflected_product_three]
       _ = 𝔣 1 * 𝔣 3 * (σ (𝔣 1) * σ (𝔣 3) * 𝔣 2 * 𝔣 4 ^ 2 * 𝔣 6 * 𝔣 8 ^ 2 *
             𝔣 12 ^ 2 * 𝔣 24 ^ 2) := by ring
       _ = 𝔣 1 * 𝔣 3 * (P + X * Q) := hmul
