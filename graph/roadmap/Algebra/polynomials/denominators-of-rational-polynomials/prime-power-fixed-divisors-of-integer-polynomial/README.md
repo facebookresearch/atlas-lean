@@ -37,7 +37,9 @@ A rational polynomial can take integer values even when it has a nontrivial coef
 - [Divisibility of the coefficients from successive linear divisions](successive-linear-division.md)
 - [Ordinary powers suffice when the exponent is at most p](small-exponents.md), for each primary component.
 - [The fixed-divisor ideal as an ordinary power for small exponents](small-exponents-global.md)
-- [Extra generators when the exponent exceeds p](larger-exponents.md)
+- [Weighted generators over zero when the exponent exceeds p](weighted-generators-at-zero.md)
+- [Strict containment of the ordinary power over zero when the exponent exceeds p](strict-ordinary-power.md)
+- [Translated weighted generators when the exponent exceeds p](translated-weighted-generators.md)
 - [Bounds for the factorial valuation cutoff](factorial-cutoff-bounds.md)
 - [Remainders modulo spaced products preserve divisibility on a residue class](spaced-product-remainder.md)
 - [A finite generating set from factorial valuations at every exponent](factorial-cutoff.md)
