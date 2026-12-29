@@ -12,6 +12,7 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.CenteredFi
 public import PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WiredBoxLocalized
 public import PhyslibExt.StatisticalMechanics.RandomCluster.OffCentreDomination
 public import PhyslibExt.StatisticalMechanics.RandomCluster.TranslationInvarianceFromHomogeneity
+import PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.FiniteGraphBoundaryDifferential
 
 /-!
 # Off-centre connections in the wired box
@@ -316,6 +317,22 @@ lemma innerCrossInd_restrictActive_eq_centeredShell_indicator
   rw [centeredShellEvent_eq_connToBdryEventLE d k hk1]
   rfl
 
+private lemma one_sub_exp_neg_mem_Ioo {beta : Real} (hbeta : 0 < beta) :
+    1 - Real.exp (-beta) ∈ Set.Ioo (0 : Real) 1 :=
+  ⟨sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos hbeta)), sub_lt_self _ (Real.exp_pos _)⟩
+
+private lemma activeBoxMean_eq_wired (d R : Nat) {q beta : Real}
+    (hq : 1 <= q) (hbeta : 0 < beta) (f : ConfigSpace (boxGraph d R).edgeSet → Real) :
+    Lindeberg.mean (activeBCProb (boxGraph d R) (WiredBoxDifferential.wiredBoxBoundaryGraph d R)
+      (betaParams (fun _ => 1) beta) q) f =
+      ∑ rho, f (restrictActive (boxGraph d R) rho) *
+        wiredFkProb (boxGraph d R) (boxBoundary d R) (1 - Real.exp (-beta)) q rho := by
+  obtain ⟨hp, hp1⟩ := one_sub_exp_neg_mem_Ioo hbeta
+  unfold betaParams
+  simp only [mul_one]
+  exact activeBCMean_boundaryClique_eq_wired (boxGraph d R) (boxBoundary d R)
+    hp hp1 (zero_lt_one.trans_le hq) f
+
 lemma wiredOuterInnerTheta_eq_centeredShellMass
     (d k : Nat) (hk1 : 1 <= k) (q beta : Real)
     (hq : 1 <= q) (hbeta : 0 < beta) :
@@ -326,27 +343,7 @@ lemma wiredOuterInnerTheta_eq_centeredShellMass
             (1 - Real.exp (-beta)) q rho := by
   have hk0 : k ≠ 0 := by omega
   rw [WiredBoxLocalized.wiredOuterInnerTheta, ite_eq_right hk0]
-  let p := 1 - Real.exp (-beta)
-  have hp : 0 < p := by
-    unfold p
-    have := Real.exp_lt_one_iff.mpr (by linarith : -beta < 0)
-    linarith
-  have hp1 : p < 1 := by
-    unfold p
-    linarith [Real.exp_pos (-beta)]
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
-  have hparam : FK.betaParams
-      (fun _ : Sym2 (boxVerts d (2 * k)) => (1 : Real)) beta = fun _ => p := by
-    funext e
-    simp [FK.betaParams, p]
-  rw [hparam]
-  have hmean := activeBCMean_boundaryClique_eq_wired
-    (boxGraph d (2 * k)) (boxBoundary d (2 * k)) hp hp1 hq0
-    (WiredBoxLocalized.innerCrossInd d k)
-  change FK.activeBCMean (boxGraph d (2 * k))
-      (Lattice.boundaryCliqueGraph (boxBoundary d (2 * k))) (fun _ => p) q
-      (WiredBoxLocalized.innerCrossInd d k) = _
-  rw [hmean]
+  rw [activeBoxMean_eq_wired d (2 * k) hq hbeta]
   apply Finset.sum_congr rfl
   intro rho _
   rw [innerCrossInd_restrictActive_eq_centeredShell_indicator d k hk1 rho]
@@ -561,62 +558,18 @@ lemma wiredOuterInnerConn_le_theta_strict_of_domain
       WiredBoxLocalized.wiredOuterInnerTheta d q beta k) :
     WiredBoxLocalized.wiredOuterInnerConn d n q beta x k <=
       WiredBoxLocalized.wiredOuterInnerTheta d q beta k := by
-  let p := 1 - Real.exp (-beta)
-  have hp : 0 < p := by
-    unfold p
-    have := Real.exp_lt_one_iff.mpr (by linarith : -beta < 0)
-    linarith
-  have hp1 : p < 1 := by
-    unfold p
-    linarith [Real.exp_pos (-beta)]
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
-  let obs : ConfigSpace (boxGraph d (2 * n)).edgeSet -> Real := fun eta =>
-    if ConnectedToSet d
-      (liftCfg (WiredBoxDifferential.boxActiveEdge d n)
-        (restrictConfig
-          (WiredBoxLocalized.boxActiveEdgeLE d
-            (WiredBoxLocalized.n_le_two_mul n)) eta))
-      x (centeredBoundary x k) then 1 else 0
-  have hparam : FK.betaParams
-      (fun _ : Sym2 (boxVerts d (2 * n)) => (1 : Real)) beta = fun _ => p := by
-    funext e
-    simp [FK.betaParams, p]
-  have hmean := activeBCMean_boundaryClique_eq_wired
-    (boxGraph d (2 * n)) (boxBoundary d (2 * n)) hp hp1 hq0 obs
-  have hleft : WiredBoxLocalized.wiredOuterInnerConn d n q beta x k =
-      ∑ rho, obs (restrictActive (boxGraph d (2 * n)) rho) *
-        wiredFkProb (boxGraph d (2 * n)) (boxBoundary d (2 * n)) p q rho := by
-    unfold WiredBoxLocalized.wiredOuterInnerConn
-    rw [hparam]
-    change FK.activeBCMean (boxGraph d (2 * n))
-      (Lattice.boundaryCliqueGraph (boxBoundary d (2 * n))) (fun _ => p) q obs = _
-    exact hmean
-  rw [hleft]
-  have hEventLe :
-      (∑ rho, obs (restrictActive (boxGraph d (2 * n)) rho) *
-        wiredFkProb (boxGraph d (2 * n)) (boxBoundary d (2 * n)) p q rho) <=
-      ∑ rho,
-        (ocd_innerRestrict (flc_incl hsub) ⁻¹' transShellEvent d k x).indicator
-            (fun _ => (1 : Real)) rho *
-          wiredFkProb (boxGraph d (2 * n)) (boxBoundary d (2 * n)) p q rho := by
-    apply Finset.sum_le_sum
-    intro rho _
-    apply mul_le_mul_of_nonneg_right
-    · unfold obs
-      by_cases hc : ConnectedToSet d
-          (liftCfg (WiredBoxDifferential.boxActiveEdge d n)
-            (restrictConfig
-              (WiredBoxLocalized.boxActiveEdgeLE d
-                (WiredBoxLocalized.n_le_two_mul n))
-              (restrictActive (boxGraph d (2 * n)) rho)))
-          x (centeredBoundary x k)
-      · rw [ite_eq_left hc, Set.indicator_of_mem]
-        exact outerInnerConn_subset_transShell d n k x hsub rho hc
-      · rw [ite_eq_right hc]
-        exact Set.indicator_nonneg (fun _ => by norm_num) _
-    · exact wiredFkProb_nonneg (boxGraph d (2 * n))
-        (boxBoundary d (2 * n)) hp hp1 hq0 rho
-  simpa [p] using hEventLe.trans hdom
+  obtain ⟨hp, hp1⟩ := one_sub_exp_neg_mem_Ioo hbeta
+  rw [WiredBoxLocalized.wiredOuterInnerConn, activeBoxMean_eq_wired d (2 * n) hq hbeta]
+  refine le_trans ?_ hdom
+  apply Finset.sum_le_sum
+  intro rho _
+  apply mul_le_mul_of_nonneg_right
+  · split_ifs with hc
+    · rw [Set.indicator_of_mem]
+      exact outerInnerConn_subset_transShell d n k x hsub rho hc
+    · exact Set.indicator_nonneg (fun _ => by norm_num) _
+  · exact wiredFkProb_nonneg (boxGraph d (2 * n)) (boxBoundary d (2 * n))
+      hp hp1 (zero_lt_one.trans_le hq) rho
 
 lemma centeredRadius_transEquiv (d R : Nat) (x : Site d)
     (y : boxVerts d R) :
@@ -689,6 +642,11 @@ lemma transShellEvent_mass_eq_centered
     (centeredShellEvent d k)
   rwa [reCfgIso_preimage_centeredShellEvent] at htransport
 
+private lemma transBox_subset_doubledBox {d n k : Nat} {x : Site d}
+    (hx : x ∈ box d n) (hkn : 2 * k < n) : fvs_transBox d (2 * k) x ⊆ box d (2 * n) := by
+  have hxrad : flc_vrad x ≤ n := Finset.sup_le fun i _ => hx i
+  exact (flc_transBox_subset_box x (2 * k)).trans (box_mono d (by omega))
+
 lemma transShellEvent_domain_dominated
     (d n k : Nat) (x : Site d) (hx : x ∈ box d n)
     (hk1 : 1 <= k) (hkn : 2 * k < n)
@@ -711,17 +669,7 @@ lemma transShellEvent_domain_dominated
     ∑ eta,
       (centeredShellEvent d k).indicator (fun _ => (1 : Real)) eta *
         wiredFkProb (boxGraph d (2 * k)) (boxBoundary d (2 * k)) p q eta := by
-  let hsub : fvs_transBox d (2 * k) x ⊆ box d (2 * n) := by
-    intro y hy i
-    have hyi : ((y - x) i).natAbs <= 2 * k := hy i
-    have hxi : (x i).natAbs <= n := hx i
-    have hEq : y i = (y i - x i) + x i := by ring
-    calc
-      (y i).natAbs = ((y i - x i) + x i).natAbs := by rw [← hEq]
-      _ <= (y i - x i).natAbs + (x i).natAbs := Int.natAbs_add_le _ _
-      _ = ((y - x) i).natAbs + (x i).natAbs := by simp [Pi.sub_apply]
-      _ <= 2 * k + n := Nat.add_le_add hyi hxi
-      _ <= 2 * n := by omega
+  have hsub := transBox_subset_doubledBox hx hkn
   have hxdeep : x ∈ box d (2 * n - 2 * k - 1) := by
     apply box_mono d (show n <= 2 * n - 2 * k - 1 by omega)
     exact hx
@@ -742,7 +690,7 @@ lemma transShellEvent_domain_dominated
         wiredFkProb (fvs_transBoxGraph d (2 * k) x)
           (fvs_transBoxBoundary d (2 * k) x) p q eta at hdom
   rw [transShellEvent_mass_eq_centered d k x p q] at hdom
-  simpa [hsub] using hdom
+  exact hdom
 
 lemma wiredOuterInnerConn_le_theta_strict
     (d n k : Nat) (x : Site d) (hx : x ∈ box d n)
@@ -750,44 +698,11 @@ lemma wiredOuterInnerConn_le_theta_strict
     (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta) :
     WiredBoxLocalized.wiredOuterInnerConn d n q beta x k <=
       WiredBoxLocalized.wiredOuterInnerTheta d q beta k := by
-  let p := 1 - Real.exp (-beta)
-  have hp : 0 < p := by
-    unfold p
-    have := Real.exp_lt_one_iff.mpr (by linarith : -beta < 0)
-    linarith
-  have hp1 : p < 1 := by
-    unfold p
-    linarith [Real.exp_pos (-beta)]
-  let hsub : fvs_transBox d (2 * k) x ⊆ box d (2 * n) := by
-    intro y hy i
-    have hyi : ((y - x) i).natAbs <= 2 * k := hy i
-    have hxi : (x i).natAbs <= n := hx i
-    have hEq : y i = (y i - x i) + x i := by ring
-    calc
-      (y i).natAbs = ((y i - x i) + x i).natAbs := by rw [← hEq]
-      _ <= (y i - x i).natAbs + (x i).natAbs := Int.natAbs_add_le _ _
-      _ = ((y - x) i).natAbs + (x i).natAbs := by simp [Pi.sub_apply]
-      _ <= 2 * k + n := Nat.add_le_add hyi hxi
-      _ <= 2 * n := by omega
-  have hdomain := transShellEvent_domain_dominated
-    d n k x hx hk1 hkn hp hp1 hq
-  have htheta := wiredOuterInnerTheta_eq_centeredShellMass
-    d k hk1 q beta hq hbeta
-  have hdomTheta :
-      (∑ rho,
-        (ocd_innerRestrict (flc_incl hsub) ⁻¹' transShellEvent d k x).indicator
-            (fun _ => (1 : Real)) rho *
-          wiredFkProb (boxGraph d (2 * n)) (boxBoundary d (2 * n)) p q rho) <=
-      WiredBoxLocalized.wiredOuterInnerTheta d q beta k := by
-    calc
-      _ <= ∑ eta,
-          (centeredShellEvent d k).indicator (fun _ => (1 : Real)) eta *
-            wiredFkProb (boxGraph d (2 * k)) (boxBoundary d (2 * k)) p q eta := by
-          simpa [hsub] using hdomain
-      _ = WiredBoxLocalized.wiredOuterInnerTheta d q beta k := by
-          simpa [p] using htheta.symm
-  exact wiredOuterInnerConn_le_theta_strict_of_domain
-    d n k x q beta hq hbeta hsub (by simpa [p] using hdomTheta)
+  obtain ⟨hp, hp1⟩ := one_sub_exp_neg_mem_Ioo hbeta
+  refine wiredOuterInnerConn_le_theta_strict_of_domain d n k x q beta hq hbeta
+    (transBox_subset_doubledBox hx hkn) ?_
+  rw [wiredOuterInnerTheta_eq_centeredShellMass d k hk1 q beta hq hbeta]
+  exact transShellEvent_domain_dominated d n k x hx hk1 hkn hp hp1 hq
 
 lemma wiredOuterInner_strictTranslationComparison
     (d n : Nat) (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta) :
@@ -944,15 +859,9 @@ lemma wired_outer_inner_differential_sharp
   let G := boxGraph d (2 * n)
   let C := WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n)
   let J : Sym2 (boxVerts d (2 * n)) -> Real := fun _ => 1
-  let mu := activeBCProb G C (betaParams J beta) q
   let f := WiredBoxLocalized.innerCrossInd d n
   have hJ : forall e, 0 < J e := fun _ => by simp [J]
-  have hcov : Lindeberg.mean mu f * (1 - Lindeberg.mean mu f) /
-        (8 * WiredBoxLocalized.wiredOuterInnerSig d n q beta /
-          (n : Real)) <=
-      ∑ e, Lindeberg.cov mu f (Lindeberg.coord e) := by
-    simpa [G, C, J, mu, f] using
-      wired_outer_inner_hcov_sharp d n hn q beta hq hbeta
+  have hcov := wired_outer_inner_hcov_sharp d n hn q beta hq hbeta
   obtain ⟨hcov0, hderivEq⟩ := activeBCCov_coord_nonneg_and_deriv_eq G C hJ hq hbeta
     (WiredBoxLocalized.innerCrossInd_monotone d n)
   obtain ⟨cR, hcR, hRusso⟩ :=
@@ -963,8 +872,7 @@ lemma wired_outer_inner_differential_sharp
       (deriv (fun b => activeBCMean G C (betaParams J b) q f) beta)
       (fun e => hJ e.1) hbeta hcov0 hderivEq
   refine ⟨cR, hcR, ?_⟩
-  have hmain := (mul_le_mul_of_nonneg_left hcov hcR.le).trans hRusso
-  simpa [G, C, J, mu, f] using hmain
+  exact (mul_le_mul_of_nonneg_left hcov hcR.le).trans hRusso
 
 lemma wired_outer_inner_differential_sharp_uniform
     (d n : Nat) (hn : 1 <= n) (q beta : Real)
@@ -985,41 +893,10 @@ lemma wired_outer_inner_differential_sharp_uniform
         (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
         (betaParams (fun _ => 1) b) q
         (WiredBoxLocalized.innerCrossInd d n)) beta := by
-  let G := boxGraph d (2 * n)
-  let C := WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n)
-  let J : Sym2 (boxVerts d (2 * n)) -> Real := fun _ => 1
-  let mu := activeBCProb G C (betaParams J beta) q
-  let f := WiredBoxLocalized.innerCrossInd d n
-  have hJ : forall e, 0 < J e := fun _ => by simp [J]
-  have hcov : Lindeberg.mean mu f * (1 - Lindeberg.mean mu f) /
-        (8 * WiredBoxLocalized.wiredOuterInnerSig d n q beta /
-          (n : Real)) <=
-      ∑ e, Lindeberg.cov mu f (Lindeberg.coord e) := by
-    simpa [G, C, J, mu, f] using
-      wired_outer_inner_hcov_sharp d n hn q beta hq hbeta
-  obtain ⟨hcov0, hderivEq⟩ := activeBCCov_coord_nonneg_and_deriv_eq G C hJ hq hbeta
-    (WiredBoxLocalized.innerCrossInd_monotone d n)
-  have hpref : forall e : G.edgeSet,
-      (1 : Real) <= J e.1 / (1 - Real.exp (-(beta * J e.1))) := by
-    intro e
-    have hden : 0 < 1 - Real.exp (-beta) := by
-      have := Real.exp_lt_one_iff.mpr (by linarith : -beta < 0)
-      linarith
-    simp only [J, mul_one]
-    rw [le_div_iff₀ hden]
-    linarith [Real.exp_pos (-beta)]
-  have hRusso :
-      ∑ e : G.edgeSet, activeBCCov G C (betaParams J beta) q f
-          (Lindeberg.coord e) <=
-        deriv (fun b => activeBCMean G C (betaParams J b) q f) beta := by
-    rw [hderivEq]
-    simpa using RussoPrefactor.rp_prefactor_extraction
-      (fun e : G.edgeSet => J e.1 / (1 - Real.exp (-(beta * J e.1))))
-      (fun e => activeBCCov G C (betaParams J beta) q f
-        (Lindeberg.coord e)) 1 hpref hcov0
-  have hmain := hcov.trans (by
-    simpa [mu, ActiveBoundaryDifferential.cov_activeBC_eq] using hRusso)
-  simpa [G, C, J, mu, f] using hmain
+  exact (wired_outer_inner_hcov_sharp d n hn q beta hq hbeta).trans
+    (FiniteGraphBoundaryDifferential.sum_cov_coord_le_deriv_activeBCMean
+      (boxGraph d (2 * n)) (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
+      hq hbeta (WiredBoxLocalized.innerCrossInd_monotone d n))
 
 lemma wired_outer_inner_one_sub_lower
     (d n : Nat) (q beta beta0 : Real)
@@ -1112,6 +989,17 @@ lemma wiredOuterIncident_prod_lower
   have hpow := pow_le_pow_of_le_one ha0 ha1 (wiredOuterIncident_card_le d R)
   simpa [Finset.prod_const] using hpow
 
+private lemma innerCrossInd_mean_div_nonneg (d n : Nat) (hn : 1 <= n)
+    (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta) :
+    0 ≤ Lindeberg.mean
+      (activeBCProb (boxGraph d (2 * n))
+        (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
+        (betaParams (fun _ => 1) beta) q)
+      (WiredBoxLocalized.innerCrossInd d n) /
+      (8 * WiredBoxLocalized.wiredOuterInnerSig d n q beta / (n : Real)) := by
+  have hSig := WiredBoxLocalized.wiredOuterInnerSig_pos d n hn q beta hq hbeta
+  exact div_nonneg (innerCrossInd_mean_nonneg d n hn q beta hq hbeta) (by positivity)
+
 open Classical in
 lemma wired_outer_inner_differential_uniform
     (d n : Nat) (hn : 1 <= n) (q beta beta0 : Real)
@@ -1131,40 +1019,11 @@ lemma wired_outer_inner_differential_uniform
         (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
         (betaParams (fun _ => 1) b) q
         (WiredBoxLocalized.innerCrossInd d n)) beta := by
-  let mu := activeBCProb (boxGraph d (2 * n))
-    (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
-    (betaParams (fun _ => 1) beta) q
-  let theta := Lindeberg.mean mu (WiredBoxLocalized.innerCrossInd d n)
-  let D := 8 * WiredBoxLocalized.wiredOuterInnerSig d n q beta / (n : Real)
-  let kappa := (ActiveEdgeDifferential.incidentEdges
-      (WiredBoxDifferential.boxActiveEndU d (2 * n))
-      (WiredBoxDifferential.boxActiveEndV d (2 * n)) 0).prod
-      (fun _ => Real.exp (-beta0))
-  have hlog := wired_outer_inner_differential_sharp_uniform
-    d n hn q beta hq hbeta
-  have htheta : 0 <= theta := innerCrossInd_mean_nonneg d n hn q beta hq hbeta
-  have hnR : (0 : Real) < n := by exact_mod_cast (show 0 < n by omega)
-  have hD : 0 < D := by
-    unfold D
-    have hSig := WiredBoxLocalized.wiredOuterInnerSig_pos
-      d n hn q beta hq hbeta
-    positivity
-  have hkappa : 0 < kappa := by
-    unfold kappa
-    exact Finset.prod_pos fun e he => Real.exp_pos _
-  have hgap : kappa <= 1 - theta := by
-    simpa [kappa, theta, mu] using
-      wired_outer_inner_one_sub_lower d n q beta beta0
-        hq hbeta hbeta0
-  have hlog' : (1 : Real) * (theta * (1 - theta) / D) <=
-      deriv (fun b => activeBCMean (boxGraph d (2 * n))
-        (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
-        (betaParams (fun _ => 1) b) q
-        (WiredBoxLocalized.innerCrossInd d n)) beta := by
-    simpa [theta, D, mu] using hlog
-  obtain ⟨_, hmain⟩ := ActiveEdgeDifferential.absorb_cross_complement
-    htheta hD hkappa (show (0 : Real) < 1 by norm_num) hgap hlog'
-  simpa [theta, D, kappa, mu] using hmain
+  have hgap := wired_outer_inner_one_sub_lower d n q beta beta0 hq hbeta hbeta0
+  have hscale := innerCrossInd_mean_div_nonneg d n hn q beta hq hbeta
+  refine (mul_le_mul_of_nonneg_right hgap hscale).trans ?_
+  rw [mul_comm, div_mul_eq_mul_div]
+  exact wired_outer_inner_differential_sharp_uniform d n hn q beta hq hbeta
 
 open Classical in
 lemma wired_outer_inner_differential_inequality
@@ -1207,31 +1066,10 @@ lemma wired_outer_inner_differential_uniform_box
         (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
         (betaParams (fun _ => 1) b) q
         (WiredBoxLocalized.innerCrossInd d n)) beta := by
-  let mu := activeBCProb (boxGraph d (2 * n))
-    (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
-    (betaParams (fun _ => 1) beta) q
-  let theta := Lindeberg.mean mu (WiredBoxLocalized.innerCrossInd d n)
-  let D := 8 * WiredBoxLocalized.wiredOuterInnerSig d n q beta / (n : Real)
-  let kappa := (ActiveEdgeDifferential.incidentEdges
-      (WiredBoxDifferential.boxActiveEndU d (2 * n))
-      (WiredBoxDifferential.boxActiveEndV d (2 * n)) 0).prod
-      (fun _ => Real.exp (-beta0))
-  have hbase := wired_outer_inner_differential_uniform
-    d n hn q beta beta0 hq hbeta hbeta0
-  have htheta : 0 <= theta := innerCrossInd_mean_nonneg d n hn q beta hq hbeta
-  have hnR : (0 : Real) < n := by exact_mod_cast (show 0 < n by omega)
-  have hD : 0 < D := by
-    unfold D
-    have hSig := WiredBoxLocalized.wiredOuterInnerSig_pos
-      d n hn q beta hq hbeta
-    positivity
-  have hc0le : Real.exp (-beta0) ^ (2 * d) <= kappa := by
-    simpa [kappa] using wiredOuterIncident_prod_lower
-      d (2 * n) beta0 (le_trans hbeta.le hbeta0)
-  have hscale : Real.exp (-beta0) ^ (2 * d) * (theta / D) <=
-      kappa * (theta / D) :=
-    mul_le_mul_of_nonneg_right hc0le (div_nonneg htheta hD.le)
-  exact hscale.trans (by simpa [theta, D, kappa, mu] using hbase)
+  have hprod := wiredOuterIncident_prod_lower d (2 * n) beta0 (hbeta.le.trans hbeta0)
+  have hscale := innerCrossInd_mean_div_nonneg d n hn q beta hq hbeta
+  exact (mul_le_mul_of_nonneg_right hprod hscale).trans
+    (wired_outer_inner_differential_uniform d n hn q beta beta0 hq hbeta hbeta0)
 
 end WiredBoxOffCentre
 end OSSS
