@@ -888,56 +888,20 @@ private theorem subset_convex_of_frontier_subset {s U : Set plane}
     (hsb : Bornology.IsBounded s) (hfront : frontier s ⊆ U) :
     s ⊆ U := by
   intro p hp
-  set u0 : plane := !₂[1, 0] with hu0def
-  have hu0ne : u0 ≠ 0 := by
-    intro h
-    have h0 := congrArg (fun q : plane => q 0) h
-    simp [hu0def] at h0
+  obtain ⟨u0, hu0ne⟩ := exists_ne (0 : plane)
   obtain ⟨t1, ht1, hq1⟩ :=
     exists_add_smul_mem_frontier_of_mem hsclosed hsb hp hu0ne
   obtain ⟨t2, ht2, hq2⟩ :=
     exists_add_smul_mem_frontier_of_mem hsclosed hsb hp
       (neg_ne_zero.mpr hu0ne)
-  have hU1 : p + t1 • u0 ∈ U := hfront hq1
-  have hU2 : p + t2 • (-u0) ∈ U := hfront hq2
-  by_cases ht10 : t1 = 0
-  · subst ht10
-    simpa using hU1
-  · by_cases ht20 : t2 = 0
-    · subst ht20
-      simpa using hU2
-    · have ht1pos : (0 : ℝ) < t1 := lt_of_le_of_ne' ht1 ht10
-      have ht2pos : (0 : ℝ) < t2 := lt_of_le_of_ne' ht2 ht20
-      have hpos : (0 : ℝ) < t1 + t2 := add_pos ht1pos ht2pos
-      set lam : ℝ := t2 / (t1 + t2) with hlamdef
-      have hlam1 : 1 - lam = t1 / (t1 + t2) := by
-        rw [hlamdef]
-        field_simp
-        ring
-      have hlam0 : 0 ≤ lam := div_nonneg ht2 (le_of_lt hpos)
-      have hlam1nn : 0 ≤ 1 - lam := by
-        rw [hlam1]
-        exact div_nonneg ht1 (le_of_lt hpos)
-      have hsum : lam + (1 - lam) = 1 := by ring
-      have key : lam * t1 = (1 - lam) * t2 := by
-        rw [hlam1]
-        ring
-      have hvec : lam • (p + t1 • u0) + (1 - lam) • (p + t2 • (-u0)) = p := by
-        simp only [smul_add, smul_smul]
-        rw [key]
-        have e3 : ((1 - lam) * t2) • u0 + ((1 - lam) * t2) • (-u0) = 0 := by
-          rw [smul_neg, add_neg_cancel]
-        have e4 : lam • p + (1 - lam) • p = p := by
-          rw [← add_smul, hsum, one_smul]
-        calc lam • p + ((1 - lam) * t2) • u0 +
-              ((1 - lam) • p + ((1 - lam) * t2) • (-u0))
-            = (lam • p + (1 - lam) • p) +
-              (((1 - lam) * t2) • u0 + ((1 - lam) * t2) • (-u0)) := by abel
-          _ = p + 0 := by rw [e4, e3]
-          _ = p := add_zero p
-      have hmem : p ∈ segment ℝ (p + t1 • u0) (p + t2 • (-u0)) :=
-        ⟨lam, 1 - lam, hlam0, hlam1nn, hsum, hvec⟩
-      exact hUconv.segment_subset hU1 hU2 hmem
+  let f : ℝ →ᵃ[ℝ] plane := AffineMap.lineMap p (p + u0)
+  have h1 : t1 ∈ f ⁻¹' U := by
+    simpa [f, AffineMap.lineMap_apply_module', add_comm] using hfront hq1
+  have h2 : -t2 ∈ f ⁻¹' U := by
+    simpa [f, AffineMap.lineMap_apply_module', add_comm] using hfront hq2
+  have h0 : (0 : ℝ) ∈ f ⁻¹' U :=
+    (hUconv.affine_preimage f).ordConnected.out h2 h1 ⟨neg_nonpos.mpr ht2, ht1⟩
+  simpa [f] using h0
 
 /-- Every obstacle region lies in the open quarter box when all its
 vertices do. -/
