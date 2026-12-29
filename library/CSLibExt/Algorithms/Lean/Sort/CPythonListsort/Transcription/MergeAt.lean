@@ -275,19 +275,6 @@ before trimming, as in the source. -/
 def mergeAt? (state : MergeState κ ν) (i : Nat) : Option (MergeAtResult κ ν) :=
   bindOptionAcross (prepareMergeAt? state i) finishMergeAtPreparation?
 
-private theorem combinePendingAt_layoutFrame (state : MergeState κ ν) (i : Nat)
-    (left right : PendingRun) :
-    let combined := { left with len := left.len + right.len }
-    let combinedState := combinePendingAt state i left right
-    combinedState.listlen = state.listlen ∧
-      combinedState.basekeys = state.basekeys ∧
-      combinedState.data.entries.size = state.data.entries.size ∧
-      combinedState.a.hasValues = state.a.hasValues ∧
-      combinedState.alloced = state.alloced ∧
-      combinedState.pending =
-        (state.pending.setIfInBounds i combined).eraseIdxIfInBounds (i + 1) := by
-  simp [combinePendingAt]
-
 attribute [aesop safe forward] mergeLo_layout_frame_of_eq_some
   mergeHi_layoutFrame_of_eq_some
 

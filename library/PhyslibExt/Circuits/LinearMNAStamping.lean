@@ -223,9 +223,6 @@ def satisfiesStampedEquations {nN nB : ℕ} (B : Matrix (Fin nN) (Fin nB) ℝ)
 
 /-! ### Private proof helpers -/
 
-private theorem restrictVector_apply {nB : ℕ} (s : Finset (Fin nB)) (u : Fin nB → ℝ)
-    (e : ↥s) : restrictVector s u e = u (e : Fin nB) := rfl
-
 private theorem sum_subtype_eq_sum_mem {nB : ℕ} (s : Finset (Fin nB)) (f : Fin nB → ℝ) :
     (∑ e : ↥s, f e) = ∑ e ∈ s, f e := by
   have h := Finset.sum_attach s f
