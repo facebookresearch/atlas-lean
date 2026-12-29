@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Path
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitChordalGraphsDefs
 import CSLibExt.Computability.Complexity.Karp.HamPathComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
@@ -457,14 +458,14 @@ private theorem polyBuild : PolyRaw build := by
 
 open StreamScan
 
-private def unary (m : ℕ) : Unary := List.replicate m []
+private abbrev unary (m : ℕ) : Unary := List.replicate m []
 
-private def fields (s t n : ℕ) (es : Edges) : Input :=
+private abbrev fields (s t n : ℕ) (es : Edges) : Input :=
   (unary s, unary t, unary n, es.map fun e => (unary e.1, unary e.2))
 
 private theorem build_fields (s t n : ℕ) (es : Edges) :
     build (fields s t n es) = instanceOf s t n es := by
-  simp [build, fields, unary, Function.comp_def]
+  simp [build, unary, Function.comp_def]
 
 -- States 0, 1, 2 read the three header fields. State 3 reads the first coordinate
 -- inside a framed pair, so its zeros and terminator need one extra level of framing.
@@ -474,7 +475,13 @@ private def frameStep (q : Fin 5) (b : Bool) : Fin 5 × List Bool :=
     if b then (3, [true, true, true, false]) else (4, [true, false])
   else if b then (q, [true, false]) else (if q = 4 then 3 else q + 1, [false])
 
-private def reframe (q : Fin 5) := scan frameStep (fun _ => []) q
+/-- Scan a unary PATH bit string starting in state `q`. States 0 through 2 read the source,
+target and vertex count, and states 3 and 4 frame the two endpoints of each arc. -/
+public def reframe (q : Fin 5) : List Bool → List Bool := scan frameStep (fun _ => []) q
+
+/-- By `StreamScan.polyScan`, reframing a bit string from the initial PATH state takes
+polynomial time. -/
+public theorem isPolyTime_reframe : IsPolyTime (reframe 0) := polyScan _ _ _
 
 private theorem reframe_field (q q' : Fin 5) (hq : q ≠ 3) (hn : (frameStep q false).1 = q')
     (m : ℕ) (r : List Bool) : reframe q (List.replicate m true ++ false :: r) =
@@ -516,8 +523,13 @@ private theorem reframe_edges (es : Edges) :
     obtain ⟨u, v⟩ := e
     rw [HamVerify.edgeBits_cons, reframe_pair, ih, List.map_cons, PolyRaw.encode_cons]
 
-private theorem reframe_path (s t n : ℕ) (es : Edges) :
-    reframe 0 (Path.encodeP s t n es) = bitEncode (fields s t n es) := by
+/-- Reframing `Path.encodeP s t n es` from state zero gives the bit encoding of `(s, t, n, es)`
+with each natural number `m` represented by a list of `m` empty bit strings. The order and
+multiplicity of the arcs are preserved, with no bounds on the endpoints. -/
+public theorem reframe_path (s t n : ℕ) (es : List (ℕ × ℕ)) :
+    reframe 0 (Path.encodeP s t n es) =
+      let u (m : ℕ) := List.replicate m ([] : List Bool)
+      bitEncode (u s, u t, u n, es.map fun e => (u e.1, u e.2)) := by
   rw [Path.encodeP, encodeE_eq, reframe_field 0 1 (by decide) rfl,
     reframe_field 1 2 (by decide) rfl, reframe_field 2 3 (by decide) rfl, reframe_edges]
   rfl
