@@ -109,9 +109,9 @@ private lemma posSemidef_map_ofReal {n : Type*} [Finite n]
     (hM.dotProduct_mulVec_nonneg v), him.symm⟩
 
 /-- **Oppenheim's inequality (1930).** For real positive semidefinite matrices
-`A` and `B`, the determinant of the Hadamard (entrywise) product satisfies
-`det(A) · ∏ᵢ B_{ii} ≤ det(A ⊙ B)`. This strengthens the Schur product theorem,
-which only asserts that `A ⊙ B` is positive semidefinite.
+`A` and `B` indexed by the same finite type `n`, the determinant of their
+Hadamard (entrywise) product satisfies `det(A) · ∏ᵢ B_{ii} ≤ det(A ⊙ B)`, a
+determinant bound in the same setting as the Schur product theorem.
 
 Source: [A. Oppenheim, *Inequalities connected with definite Hermitian forms*
 (pp. 114–119)][oppenheim1930inequalities] (not read; unverified). The reduction
