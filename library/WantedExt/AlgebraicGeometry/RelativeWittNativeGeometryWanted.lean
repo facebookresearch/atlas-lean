@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.RelativeWittGeneralLinearLatticeQuotient
 public import MathlibExt.AlgebraicGeometry.RelativeWittGeneralLinearOrbits
 
 /-!
@@ -56,10 +57,5 @@ public def_wanted latticeIndSpaceStages (C : CoefficientData p k B pi) :
     IndLatticeStages p k B pi n D
 
 variable (P : PointRealization B n) (A : MatrixAction p k B pi n D)
-
-/-- Normalize the fpqc loop quotient to the original finite-projective lattices. -/
-public def_wanted generalLinearLatticeQuotient
-    (C : CoefficientData p k B pi)
-    (O : OrbitCoordinates p k B pi n P D A) : QuotientComparison p k B pi n P D A O
 
 end WantedExt.AlgebraicGeometry.RelativeWittNativeGeometry
