@@ -104,8 +104,6 @@ lines 150-155.
 
 Source identifiers (stable):
 - canonical_name: Hinman-Kuca-Schlesinger-Sheydvasser weak rigidity theorem for Ulam sequences
-- concept_id: jis_dep_b6bd02b67460015658284d14
-- grounded_candidate_id: jis_grounded_4a3f4c32b68e2308906fe08d
 - source_url: https://cs.uwaterloo.ca/journals/JIS/VOL24/Sheydvasser/sheyd3.tex
 - source lines: 150-155
 - source_sha256: ee0e4d944870bbfc4ebf49a21dc3a129f9857c6c19b0fffc73a7c923d4baed68
