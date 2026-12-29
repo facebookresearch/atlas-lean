@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftMap
-import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexShift
+public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexShift
 import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 
 /-!
@@ -31,8 +31,11 @@ section
 
 variable {k : Type u} [CommRing k] {C : DGCat k}
 
--- The degree-dependent sign compensates for the sign in the shifted differential.
-private noncomputable def shiftCochains (n : ℤ) :
+namespace MathlibExt.CategoryTheory.DGModuleConeShiftModels
+
+/-- Over a commutative ring, shift cochain complexes by `n` and multiply the shift
+of each degree-`p` cochain by `(-1)^(n * p)` to preserve the DG differential. -/
+@[expose] public noncomputable def shiftCochains (n : ℤ) :
     EnrichedFunctor (Cochains k) (Cochains k) (Cochains k) := by
   refine EnrichedFunctor.ofDGMap (fun X : Cochains k => X⟦n⟧)
     (fun {X Y} p => (n * p).negOnePow • Cochain.shiftLinearMap k X Y p n) ?_ ?_ ?_
@@ -61,7 +64,9 @@ private noncomputable def shiftCochains (n : ℤ) :
     rw [Cochain.comp_v _ _ h i (i + p) j rfl (by omega), Cochain.shift_v', Cochain.shift_v',
       Cochain.comp_v _ _ h (i + n) (i + p + n) (j + n) (by omega) (by omega)]
 
-private theorem shiftCochains_map (M : RightModule k C) (n : ℤ) {x y : Cᵒᵖ} {p : ℤ}
+/-- For a right DG module over a commutative ring, the action of a degree-`p` arrow
+after shifting by `n` is the shifted action multiplied by `(-1)^(n * p)`. -/
+public theorem shiftCochains_map (M : RightModule k C) (n : ℤ) {x y : Cᵒᵖ} {p : ℤ}
     (a : DGHom k p x y) :
     (M.toEnrichedFunctor.comp (Cochains k) (shiftCochains n)).dgMap p a =
       (n * p).negOnePow • (M.toEnrichedFunctor.dgMap p a : Cochain _ _ p).shift n := by
@@ -71,6 +76,8 @@ private theorem shiftCochains_map (M : RightModule k C) (n : ℤ) {x y : Cᵒᵖ
   erw [EnrichedFunctor.dgMap_ofDGMap]
   · rfl
   all_goals assumption
+
+end MathlibExt.CategoryTheory.DGModuleConeShiftModels
 
 private noncomputable def shifted (M : RightModule k C) (n : ℤ) : ModuleShiftModel M n where
   module := ⟨M.toEnrichedFunctor.comp (Cochains k) (shiftCochains n)⟩

@@ -77,12 +77,6 @@ def_wanted dg_module_dual_biproduct (k : Type u) [Field k] (C : DGCat k)
     (DM : ModuleLeftDualModel C M) (DN : ModuleLeftDualModel C N)
     (DP : ModuleLeftDualModel C (⟨P.module, P.cofibrant⟩)) : ModuleDualBiproductModel M N P DM DN DP
 
-/-- The full projective diagram bar fixes all coefficients, faces, augmentation and
-edge/higher cells. -/
-def_wanted dg_module_bar_diagram_replacement (k : Type u) [Field k]
-    (C : DGCat k) (J : Type u) [Category.{u} J] (D : J ⥤ RightModule k C)
-    (pointwise : ∀ j : J, IsCofibrantModule (D.obj j)) : BarProjectiveDiagramReplacement D
-
 /-- The pushed diagonal of a genuine DG coproduct splits by its fixed bar-inclusion unit mates. -/
 def_wanted dg_pushed_diagonal_split (k : Type u) [Field k] (A B X : DGCat k)
     (P : DGCoproductModel A B) (f : P.category ⟶ X)
