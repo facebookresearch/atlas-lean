@@ -4,3 +4,6 @@
 - [Ehrenfeucht–Fraïssé theorem](ehrenfeuchtfraisse-theorem.md)
 - [Even cardinality is not first-order definable](even-cardinality-is-not-first-order-definable.md)
 - [Logics on finite structures as query languages](logics-on-finite-structures-as-query-languages.md)
+- [First-order logic on finite structures and the queries it defines](first-order-logic-on-finite-structures.md)
+- [First-order logic with least fixed points on finite structures](first-order-logic-with-least-fixed-points-on-finite-structures.md)
+- [Binary encoding of ordered finite structures](binary-encoding-of-ordered-finite-structures.md)
