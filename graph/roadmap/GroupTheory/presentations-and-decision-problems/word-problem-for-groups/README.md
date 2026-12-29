@@ -6,7 +6,7 @@
 - [Groups whose word problem is solvable on a set of upper Banach density one](word-problem-on-a-set-of-upper-banach-density-one.md)
 - [Exists computable word translation](exists-computable-word-translation.md)
 - [Primitive recursiveness of free-group word reduction](primrec-free-group-reduce.md)
-- [Uniform word problem for finitely presented residually finite groups](word-problem-finitely-presented-residually-finite.md)
+- [Uniform word problem for finitely presented residually finite groups](../isomorphism-recognition-and-search-problems/markov-properties-of-finite-presentations/uniform-word-problem-for-residually-finite-groups.md)
 - [Kourovka 4.3: finitely presented groups with a law and unsolvable word problem](exists-finitely-presented-law-unsolvable.md)
 - [A finitely presented group with a non-trivial law and unsolvable word problem](exists-finitely-presented-law-unsolvable-2.md)
 - [Novikov–Boone theorem (unsolvability of the word problem)](novikov-unsolvable.md)
