@@ -8,6 +8,7 @@ Block designs, Steiner systems, pairwise balanced designs and linear spaces, Lat
 - [Existence of Steiner systems](existence-of-steiner-systems/README.md)
 - [Gale–Ryser theorem](gale-ryser-theorem/README.md)
 - [High-girth Steiner triple systems](high-girth-steiner-triple-systems/README.md)
+- [Latin rectangles and completion](latin-rectangles-and-completion/README.md)
 - [Line counts of linear spaces](line-counts-of-linear-spaces/README.md)
 - [Magic squares](magic-squares/README.md)
 - [Mutually orthogonal Latin squares](mutually-orthogonal-latin-squares/README.md)
