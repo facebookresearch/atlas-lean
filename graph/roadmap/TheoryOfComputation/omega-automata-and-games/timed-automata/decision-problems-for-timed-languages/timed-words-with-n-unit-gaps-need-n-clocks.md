@@ -8,7 +8,11 @@ Let $a$ be a letter and $n \ge 2$ an integer. Let $A_n$ be the set of the finite
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
+
+## Expansion
+
+The proof is in Henzinger, Kopke and Wong-Toi, ICALP 1995 (not read; unverified), to which Finkel refers for these clock bounds in the proof of his Theorem 2 (Section 4); it is not in any text read here.
 
 ## Sources
 
