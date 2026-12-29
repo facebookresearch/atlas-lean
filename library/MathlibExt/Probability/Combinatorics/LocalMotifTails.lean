@@ -71,13 +71,12 @@ private theorem conditionalExcess {Ω : Type*} [MeasurableSpace Ω] [DiscreteMea
   exact poissonBinomialTail_le_prefactor_mul_exp_neg_rate p hp hl t (lt_of_not_ge ht') n
     (Nat.le_ceil _)
 
-/-- **Poisson tail bounds for local over-representation of network motifs.** In a finite
-loopless directed graph with independent arcs, fix the pattern with core `H` of size `k` and
-distinguished vertex of incident profile `q`. Its orbit is the deletion class. At each ordered
-position `u i` let `A i` mean that the core is isomorphic to `H`. Count each of the `m` outside
-vertices once if it extends the core to the pointed pattern. Assume these hits are independent
-conditional on `A i` whenever that event has positive probability. This is a separate assumption:
-independence of arcs (`_hEdges`) alone need not persist for hits after mixing core labellings.
+/-- **Poisson tail bounds for local over-representation of network motifs.** In a random finite
+loopless directed graph, fix the pattern with core `H` of size `k` and distinguished vertex of
+incident profile `q`. Its orbit is the deletion class. At each ordered position `u i` let `A i`
+mean that the core is isomorphic to `H`. Count each of the `m` outside vertices once if it extends
+the core to the pointed pattern. Assume these hits are independent conditional on `A i` whenever
+that event has positive probability (arc independence is not required).
 
 The conditional mean `l i` is the sum of conditional hit probabilities (zero on a null core).
 For positive mean and `t > 0`, the joint probability of occurrence and relative excess at least
@@ -92,8 +91,6 @@ Source: [E. Birmelé, *Detecting local network motifs* (pp. 908–933)][birmele2
 §3, Propositions 3.1–3.2)][birmele2010motifs] (not read; unverified). -/
 public theorem local_and_global_motif_tail_bounds {V ι : Type*} [Finite V] [Fintype ι]
     {k m : ℕ} (μ : Measure (V → V → Bool)) [IsProbabilityMeasure μ]
-    (_hEdges : iIndepSet (fun e : {e : V × V // e.1 ≠ e.2} =>
-      {G : V → V → Bool | G e.val.1 e.val.2 = true}) μ)
     (u : ι → (Fin k ⊕ Fin m) ≃ V) (H : Core k) (q : Profile k) :
     let Z := fun i G => readSite (u i) G
     let A := fun i => {G | ∃ f : Equiv.Perm (Fin k),

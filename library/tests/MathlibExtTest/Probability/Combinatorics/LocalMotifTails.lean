@@ -30,9 +30,7 @@ example : outgoing ∈ rootedProfiles core core outgoing := by decide
 example : (fun a => a.1) ∉ rootedProfiles core core outgoing := by decide
 
 -- One outside vertex needs no extra independence assumption, even after conditioning.
-example (μ : Measure Graph) [IsProbabilityMeasure μ]
-    (h : iIndepSet (fun e : {e : Vertex × Vertex // e.1 ≠ e.2} =>
-      {G : Graph | G e.val.1 e.val.2 = true}) μ) :
+example (μ : Measure Graph) [IsProbabilityMeasure μ] :
     let Z := fun G => readSite (Equiv.refl Vertex) G
     let A := {G | ∃ f : Equiv.Perm (Fin 1), ∀ a b, arc (Z G).1 a b = arc core (f a) (f b)}
     let B := fun G => rootedProfiles (Z G).1 core outgoing
@@ -44,7 +42,7 @@ example (μ : Measure Graph) [IsProbabilityMeasure μ]
     have := cond_isProbabilityMeasure hc
     exact iIndepSets.iIndepSet_of_mem (π := fun _ => Set.univ) (fun _ => Set.mem_univ _)
       (fun _ => .of_discrete) iIndepSets.of_subsingleton
-  have ht := (local_and_global_motif_tail_bounds μ h (fun _ : Unit => Equiv.refl Vertex)
+  have ht := (local_and_global_motif_tail_bounds μ (fun _ : Unit => Equiv.refl Vertex)
     core outgoing (fun _ => hi _ _)).2.1 ()
   simpa only [Fin.sum_univ_one] using ht
 

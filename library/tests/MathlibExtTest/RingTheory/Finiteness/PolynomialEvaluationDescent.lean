@@ -17,7 +17,7 @@ example {n : ℕ} (m : Fin n → M) (hsurj : Function.Surjective (piEquiv (Fin n
     {φ : End R M} {Φ : End R (Fin n → R)}
     (h : φ ∘ₗ piEquiv (Fin n) R M m = piEquiv (Fin n) R M m ∘ₗ Φ)
     (p : R[X]) (hp : aeval Φ p = 0) : aeval φ p = 0 := by
-  have heq := aeval_comp_piEquiv m hsurj h p
+  have heq := aeval_comp_piEquiv m h p
   rw [hp, LinearMap.comp_zero] at heq
   refine LinearMap.ext fun y ↦ ?_
   obtain ⟨x, rfl⟩ := hsurj y
@@ -28,5 +28,4 @@ example (p : R[X]) (φ Φ : End R (Fin 0 → R)) :
     let α := piEquiv (Fin 0) R (Fin 0 → R) 0
     aeval φ p ∘ₗ α = α ∘ₗ aeval Φ p := by
   apply aeval_comp_piEquiv
-  · exact fun y ↦ ⟨0, Subsingleton.elim _ y⟩
-  · exact Subsingleton.elim _ _
+  exact Subsingleton.elim _ _

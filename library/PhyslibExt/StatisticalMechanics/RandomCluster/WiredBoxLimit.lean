@@ -159,10 +159,11 @@ lemma wiredFiniteMeasure_real_boxBdryConnEvent_sum (d n : ℕ) {p : ℝ}
 -/
 
 /-- With all annulus edges closed and a wiring made of the inner-boundary clique and an annulus
-wiring `D`, the conditional measure on `Λ_(n+1)` equals the wired measure on `Λ_n`, on any event
-pulled back by `crossExt`. -/
+wiring `D`, for `p < 1` and `q > 0` the conditional weight sum on `Λ_(n+1)` equals the wired weight
+sum on `Λ_n` on any event pulled back by `crossExt` (giving equality of probability laws in the
+random-cluster regime `0 ≤ p < 1`). -/
 lemma condBcProb_add_sum_eq_smallerBox (d n : ℕ) {p q : ℝ}
-    (hp : 0 < p) (hp1 : p < 1) (hq0 : 0 < q)
+    (hp1 : p < 1) (hq0 : 0 < q)
     {D : SimpleGraph (boxVerts d (n + 1))} [DecidableRel D.Adj] (hD : IsAnnulusWiring d n D)
     (B : Set (ConfigSpace (Sym2 (boxVerts d (n + 1))))) :
     (∑ ρ, B.indicator (fun _ => (1 : ℝ)) ρ *
@@ -218,7 +219,7 @@ lemma condWiredSucc_le_smallerBox (d n : ℕ) {p : ℝ} (hp : 0 < p) (hp1 : p < 
       StatMech.Lattice.boundaryCliqueGraph (boxBoundary d (n + 1)))
     le_sup_right hp hp1 hq (innerEdgeFinset d n) (fun _ => false) hinc
   refine hdom.trans ?_
-  rw [condBcProb_add_sum_eq_smallerBox d n hp hp1 hq0 hD (innerBdryFinEvent d n),
+  rw [condBcProb_add_sum_eq_smallerBox d n hp1 hq0 hD (innerBdryFinEvent d n),
     crossExt_preimage_innerBdryFinEvent,
     wiredFiniteMeasure_real_boxBdryConnEvent_sum d n hp hp1]
 

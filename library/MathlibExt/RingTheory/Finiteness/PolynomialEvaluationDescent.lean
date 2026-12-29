@@ -26,16 +26,15 @@ open Polynomial
 namespace Module
 
 /-- Let $M$ be a module over a commutative ring $R$ with identity. For $n \ge 0$ and a family
-$m_1,\ldots,m_n$ in $M$, suppose the linear map $\alpha : R^n \to M$ sending the standard basis
-vectors to the corresponding $m_i$ is surjective. If $R$-linear endomorphisms $\varphi$ of $M$
-and $\Phi$ of $R^n$ satisfy $\varphi\alpha = \alpha\Phi$, then $p(\varphi)\alpha = \alpha p(\Phi)$
-for every $p \in R[X]$. Surjectivity specifies the cover; the identity itself follows from
-intertwining.
+$m_1,\ldots,m_n$ in $M$, let $\alpha : R^n \to M$ be the linear map sending the standard basis
+vectors to the corresponding $m_i$. If $R$-linear endomorphisms $\varphi$ of $M$ and $\Phi$ of
+$R^n$ satisfy $\varphi\alpha = \alpha\Phi$, then $p(\varphi)\alpha = \alpha p(\Phi)$ for every
+$p \in R[X]$.
 
 Source: [A. Altman and S. Kleiman, *A Term of Commutative Algebra*
 (1 September 2013 edition, §10.1, (10.1), p. 60)][altman2013term]. -/
 theorem aeval_comp_piEquiv {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    {n : ℕ} (m : Fin n → M) (_hsurj : Function.Surjective (piEquiv (Fin n) R M m))
+    {n : ℕ} (m : Fin n → M)
     {φ : End R M} {Φ : End R (Fin n → R)}
     (h : φ ∘ₗ piEquiv (Fin n) R M m = piEquiv (Fin n) R M m ∘ₗ Φ) (p : R[X]) :
     aeval φ p ∘ₗ piEquiv (Fin n) R M m = piEquiv (Fin n) R M m ∘ₗ aeval Φ p := by

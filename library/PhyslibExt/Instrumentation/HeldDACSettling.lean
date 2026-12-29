@@ -229,11 +229,10 @@ theorem settlingError_eq (tau u tk tk1 : ℝ) (htau : 0 < tau)
     ring
   rw [hsub, abs_mul, abs_of_pos (Real.exp_pos _)]
 
-/-- For `tau > 0`, `tk < tk1` and an output continuous on `[tk, tk1]` and differentiable with
+/-- For `tau > 0` and an output continuous on `[tk, tk1]` and differentiable with
 `tau * y' = u - y` on `(tk, tk1)`, the settling error never exceeds the initial mismatch on the
 interval, because the exponential factor is at most one for nonnegative elapsed time. -/
-lemma settlingError_le_initial (tau u tk tk1 : ℝ) (htau : 0 < tau)
-    (htk : tk < tk1) (y : ℝ → ℝ)
+lemma settlingError_le_initial (tau u tk tk1 : ℝ) (htau : 0 < tau) (y : ℝ → ℝ)
     (hcont : ContinuousOn y (Set.Icc tk tk1))
     (hdiff : ∀ s : ℝ, s ∈ Set.Ioo tk tk1 → DifferentiableAt ℝ y s)
     (hode : ∀ s : ℝ, s ∈ Set.Ioo tk tk1 → tau * deriv y s = u - y s)

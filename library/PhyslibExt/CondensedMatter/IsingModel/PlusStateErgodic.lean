@@ -625,7 +625,7 @@ lemma gv_consistency_double_sum {Sin Sout : Finset (Site d)} (hsub : Sin ⊆ Sou
   rw [hcollapse, gvProb_sum_eq_one (gvGlue η Sout σ) Sin β h, mul_one]
 
 lemma iptp_gv_crossbox_dom {Sin Sout : Finset (Site d)} (hsub : Sin ⊆ Sout)
-    {β : ℝ} (hβ : 0 ≤ β) {h : ℝ} (hh : 0 ≤ h)
+    {β : ℝ} (hβ : 0 ≤ β) {h : ℝ}
     {A : Set (ConfigSpace (Site d))} (hAmeas : MeasurableSet A) (hAinc : IsIncreasing A) :
     (gvPlusMeasure Sout β h).real A ≤ (gvPlusMeasure Sin β h).real A := by
   set g0 : ConfigSpace (Site d) → ℝ := A.indicator (fun _ => (1:ℝ)) with hg0
@@ -893,7 +893,7 @@ lemma iptp_transBox_subset_box (g : Multiplicative (Site d)) (m : ℕ) :
     _ ≤ flc_vrad (Multiplicative.toAdd g) + m := Nat.add_le_add hvi hzi
     _ = m + flc_vrad (Multiplicative.toAdd g) := by omega
 
-lemma iptp_squeeze_lower {β : ℝ} (hβ : 0 ≤ β) {h : ℝ} (hh : 0 ≤ h)
+lemma iptp_squeeze_lower {β : ℝ} (hβ : 0 ≤ β) {h : ℝ}
     (g : Multiplicative (Site d)) (T : Finset (Site d)) (m : ℕ) :
     (plusMeasure d (m + flc_vrad (Multiplicative.toAdd g)) β h
         : Measure (ConfigSpace (Site d))).real (fmu_multiOpen (E := Site d) T)
@@ -901,10 +901,10 @@ lemma iptp_squeeze_lower {β : ℝ} (hβ : 0 ≤ β) {h : ℝ} (hh : 0 ≤ h)
           (fmu_multiOpen (E := Site d) (T.image (fun x => g⁻¹ • x))) := by
   rw [← iptp_gvPlusMeasure_eq_plusMeasure m β h, ← iptp_gvPlus_real_shift g (boxFinset d m) β h T,
     ← iptp_gvPlusMeasure_eq_plusMeasure (m + flc_vrad (Multiplicative.toAdd g)) β h]
-  exact iptp_gv_crossbox_dom (iptp_transBox_subset_box g m) hβ hh
+  exact iptp_gv_crossbox_dom (iptp_transBox_subset_box g m) hβ
     ((ipe_multiOpen_isClopen T).isOpen.measurableSet) (fmu_multiOpen_isIncreasing T)
 
-lemma iptp_squeeze_upper {β : ℝ} (hβ : 0 ≤ β) {h : ℝ} (hh : 0 ≤ h)
+lemma iptp_squeeze_upper {β : ℝ} (hβ : 0 ≤ β) {h : ℝ}
     (g : Multiplicative (Site d)) (T : Finset (Site d)) {a m : ℕ}
     (hcond : a + flc_vrad (Multiplicative.toAdd g) ≤ m) :
     (plusMeasure d m β h : Measure (ConfigSpace (Site d))).real
@@ -913,7 +913,7 @@ lemma iptp_squeeze_upper {β : ℝ} (hβ : 0 ≤ β) {h : ℝ} (hh : 0 ≤ h)
           (fmu_multiOpen (E := Site d) T) := by
   rw [← iptp_gvPlusMeasure_eq_plusMeasure m β h, ← iptp_gvPlusMeasure_eq_plusMeasure a β h,
     ← iptp_gvPlus_real_shift g (boxFinset d m) β h T]
-  exact iptp_gv_crossbox_dom (iptp_box_subset_transBox g hcond) hβ hh
+  exact iptp_gv_crossbox_dom (iptp_box_subset_transBox g hcond) hβ
     ((ipe_multiOpen_isClopen T).isOpen.measurableSet) (fmu_multiOpen_isIncreasing T)
 
 lemma iptp_plusMultiHomogeneous {β : ℝ} (hβ : 0 ≤ β) {h : ℝ} (hh : 0 ≤ h)
@@ -938,11 +938,11 @@ lemma iptp_plusMultiHomogeneous {β : ℝ} (hβ : 0 ≤ β) {h : ℝ} (hh : 0 �
         (fmu_multiOpen (E := Site d) T)) atTop (𝓝 IV_T) := hfull.comp (tendsto_sub_atTop_nat c)
   have hle1 : IV_T ≤ IV_T' :=
     le_of_tendsto_of_tendsto hup hmid
-      (Filter.Eventually.of_forall (fun m => iptp_squeeze_lower hβ hh g T m))
+      (Filter.Eventually.of_forall (fun m => iptp_squeeze_lower hβ g T m))
   have hle2 : IV_T' ≤ IV_T := by
     refine le_of_tendsto_of_tendsto hmid hlow ?_
     filter_upwards [Filter.eventually_ge_atTop c] with m hm
-    exact iptp_squeeze_upper hβ hh g T (by omega : (m - c) + c ≤ m)
+    exact iptp_squeeze_upper hβ g T (by omega : (m - c) + c ≤ m)
   exact le_antisymm hle1 hle2
 
 /-- **Translation invariance of the plus state.** For `β, h ≥ 0`, the plus state of the Ising
