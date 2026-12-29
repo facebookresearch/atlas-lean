@@ -52,10 +52,6 @@ private def chart (I : Type) [Fintype I] : B ⊗[A] (I → B) ≃ₗ[B] (I → H
   classical
   exact TensorProduct.piRight A B B (fun _ : I ↦ B) ≪≫ₗ LinearEquiv.piCongrRight fun _ ↦ can
 
-omit [Group H] [Fintype H] in
-private theorem chart_tmul {I : Type} [Fintype I] (b : B) (v : I → B) (i : I) (h : H) :
-    chart can I (b ⊗ₜ[A] v) i h = can (b ⊗ₜ[A] v i) h := rfl
-
 variable (hcan : ∀ (a b : B) (h : H), can (a ⊗ₜ[A] b) h = a * τ h b)
   (hmul : ∀ (h t : H) (b : B), τ t (τ h b) = τ (h * t) b)
 
