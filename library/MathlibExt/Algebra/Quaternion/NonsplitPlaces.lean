@@ -729,57 +729,16 @@ private theorem sym_table {a₀ b₀ : ℚ} (h : (a₀, b₀) ∈ quaternionTwoN
         e * (((d % 8).toNat ^ 2 - 1) / 8) + f * (((c % 8).toNat ^ 2 - 1) / 8)) = -1 →
       sym 2 (2 ^ e * c) (2 ^ f * d) = -1 := fun e f c d hc hd h =>
     (sym_two_pow_mul e f hc hd).trans h
+  -- Each table entry is an integer with at most one factor of two.
+  let e (x : ℚ) : ℕ := if x.num % 2 = 0 then 1 else 0
+  let c (x : ℚ) : ℤ := x.num / 2 ^ e x
+  have row {x y : ℚ} (hx : x = 2 ^ e x * c x) (hy : y = 2 ^ e y * c y)
+      (hs : sym 2 (2 ^ e x * c x) (2 ^ e y * c y) = -1) : sym 2 x y = -1 :=
+    (congrArg₂ (sym 2) hx hy).trans hs
   rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
     ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
     ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · have := key 1 0 1 3 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 1 0 1 5 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 1 1 1 3 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 1 1 1 5 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 0 0 3 3 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 0 1 3 5 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 0 0 3 15 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 0 1 5 3 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 0 1 5 5 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 0 1 5 15 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 1 1 3 3 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 1 0 3 15 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 1 1 5 15 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 0 0 15 15 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 0 1 15 15 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
-  · have := key 1 1 15 15 (by decide) (by decide) (by norm_num)
-    norm_num at this
-    exact this
+  all_goals refine row ?_ ?_ (key _ _ _ _ ?_ ?_ ?_) <;> unfold c e <;> decide +kernel
 
 /-- For nonzero rationals $a, b, x, y$ and integers $m, n \equiv 1 \pmod 8$, the $2$-adic Hilbert
 symbol satisfies $(a x^2 m, b y^2 n)_2 = (a, b)_2$. -/
