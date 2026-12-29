@@ -46,10 +46,10 @@ import Mathlib.Topology.ContinuousMap.LocallyConstant
 /-!
 # A uniform stabilizer neighborhood of a locally constant compactly supported function
 
-A locally constant function `Φ` on a topological group is invariant under
-right (hence left) multiplication by elements of some open neighborhood `W`
-of `1`. The proof covers the support by finitely many translates of
-small neighborhoods on which `Φ` is constant.
+A locally constant function `Φ` with compact support on a topological group is invariant under
+right and left multiplication by elements of some open neighborhood of `1`. The tube lemma gives
+one neighborhood for right multiplication on the support. Intersecting it with its inverse
+extends the invariance to the whole group.
 
 For every compact Hausdorff space `X`, the continuous functions from `X` to the discrete integers
 form a free abelian group. They factor through the profinite space of connected components, where
@@ -87,53 +87,21 @@ invariant under right multiplication by a neighborhood of `1`. -/
 private theorem exists_isOpen_one_mem_forall_mul_eq_of_hasCompactSupport_right
     (Φ : G → M) (hlc : IsLocallyConstant Φ) (hcs : HasCompactSupport Φ) :
     ∃ W : Set G, IsOpen W ∧ (1 : G) ∈ W ∧ ∀ g : G, ∀ w ∈ W, Φ (g * w) = Φ g := by
-  classical
-  have hO : ∀ g : G, IsOpen (Φ ⁻¹' {Φ g}) := fun g => hlc {Φ g}
-  have hV : ∀ g : G, ∃ V : Set G, IsOpen V ∧ (1 : G) ∈ V ∧
-      V * V ⊆ (fun w => g * w) ⁻¹' (Φ ⁻¹' {Φ g}) := by
-    intro g
-    have hU : (fun w => g * w) ⁻¹' (Φ ⁻¹' {Φ g}) ∈ 𝓝 (1 : G) := by
-      refine ((hO g).preimage (continuous_const_mul g)).mem_nhds ?_
-      simp
-    obtain ⟨V, hVo, hV1, hVV⟩ := exists_open_nhds_one_mul_subset hU
-    exact ⟨V, hVo, hV1, hVV⟩
-  choose V hVo hV1 hVV using hV
-  set K := tsupport Φ with hK
-  have hKc : IsCompact K := hcs
-  obtain ⟨t, htK, hcover⟩ := hKc.elim_nhds_subcover
-    (fun g => (fun h => g⁻¹ * h) ⁻¹' V g) (by
-    intro g _
-    refine ((hVo g).preimage (continuous_const_mul g⁻¹)).mem_nhds ?_
-    simp [hV1 g])
-  refine ⟨⋂ g ∈ t, (V g ∩ (fun w => w⁻¹) ⁻¹' V g), ?_, ?_, ?_⟩
-  · refine isOpen_biInter_finset fun g _ => (hVo g).inter ((hVo g).preimage continuous_inv)
-  · simp only [mem_iInter, mem_inter_iff, mem_preimage, inv_one]
-    exact fun g _ => ⟨hV1 g, hV1 g⟩
-  intro h w hw
-  simp only [mem_iInter, mem_inter_iff, mem_preimage] at hw
-  have key : ∀ g ∈ t, ∀ x v : G, g⁻¹ * x ∈ V g → v ∈ V g → Φ (x * v) = Φ g := by
-    intro g hg x v hx hv
-    have hmem : g⁻¹ * x * v ∈ V g * V g := Set.mul_mem_mul hx hv
-    have := hVV g hmem
-    simp only [mem_preimage, mem_singleton_iff] at this
-    rw [← this]
-    congr 1
-    group
-  by_cases h1 : h ∈ K
-  · obtain ⟨g, hg, hgh⟩ : ∃ g ∈ t, h ∈ (fun h' => g⁻¹ * h') ⁻¹' V g := by
-      simpa only [mem_iUnion, exists_prop] using hcover h1
-    rw [key g hg h w hgh (hw g hg).1, ← mul_one h, key g hg h 1 hgh (hV1 g)]
-  · by_cases h2 : h * w ∈ K
-    · obtain ⟨g, hg, hgh⟩ : ∃ g ∈ t, h * w ∈ (fun h' => g⁻¹ * h') ⁻¹' V g := by
-        simpa only [mem_iUnion, exists_prop] using hcover h2
-      have e1 : Φ (h * w * 1) = Φ g := key g hg (h * w) 1 hgh (hV1 g)
-      have e2 : Φ (h * w * w⁻¹) = Φ g := key g hg (h * w) w⁻¹ hgh (hw g hg).2
-      rw [mul_one] at e1
-      rw [mul_inv_cancel_right] at e2
-      rw [e1, e2]
-    · have z1 : Φ h = 0 := image_eq_zero_of_notMem_tsupport h1
-      have z2 : Φ (h * w) = 0 := image_eq_zero_of_notMem_tsupport h2
-      rw [z1, z2]
+  have hopen : IsOpen {p : G × G | Φ (p.1 * p.2) = Φ p.1} :=
+    ((hlc.comp_continuous continuous_mul).prodMk (hlc.comp_continuous continuous_fst))
+      (diagonal M)
+  obtain ⟨U, V, _, hV, hU, h1, hUV⟩ :=
+    generalized_tube_lemma hcs.isCompact (isCompact_singleton (x := (1 : G))) hopen
+      (by simp [prod_subset_iff])
+  have hmul : ∀ g ∈ U, ∀ w ∈ V, Φ (g * w) = Φ g := prod_subset_iff.mp hUV
+  rw [singleton_subset_iff] at h1
+  refine ⟨V ∩ V⁻¹, hV.inter hV.inv, by simp [h1], ?_⟩
+  intro g w hw
+  by_cases hg : g ∈ tsupport Φ
+  · exact hmul g (hU hg) w hw.1
+  by_cases hgw : g * w ∈ tsupport Φ
+  · simpa only [mul_inv_cancel_right] using (hmul (g * w) (hU hgw) w⁻¹ hw.2).symm
+  rw [image_eq_zero_of_notMem_tsupport hgw, image_eq_zero_of_notMem_tsupport hg]
 
 end LocallyConstantAux
 
