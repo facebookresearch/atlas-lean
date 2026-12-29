@@ -9,7 +9,7 @@ Let $\mathcal A$ be a structure for a first-order language $L_1$ and $\mathcal B
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
 
 ## Expansion
 
