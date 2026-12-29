@@ -206,6 +206,11 @@ private theorem colSigma_g3V (n : ℕ) (es : List (ℕ × ℕ)) (col : ℕ → F
     subst h3
     simp [g3V, colSigma, colDecode_clauseV]
 
+private theorem isG2Hole_spec {e a b : ℕ} (h : isG2Hole e a b = true) :
+    b / 3 < e ∧ ((a = 3 ∧ b % 3 = 0) ∨ (a = 4 ∧ b % 3 = 0) ∨ (a = 4 ∧ b % 3 = 1)) := by
+  simp only [isG2Hole, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+  exact ⟨by omega, by tauto⟩
+
 private theorem colSigma_fixes_loops {n : ℕ} {es : List (ℕ × ℕ)}
     {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2} (col : ℕ → Fin 3)
     (p : Fin (colV n es.length) × Fin 6) (hl : colIsLoop n es hb p = true) :
@@ -240,20 +245,12 @@ private theorem colSigma_fixes_loops {n : ℕ} {es : List (ℕ × ℕ)}
         subst hs3eq
         unfold colSigma; rw [colDecode_torusV]; simp only [hg3, Bool.false_eq_true, ↓reduceIte]
         by_cases hg2 : isG2Hole es.length a.val b.val = true
-        · simp only [hg2, ↓reduceIte]
-          have hblt : b.val < 3 * es.length := by
-            simp only [isG2Hole, Bool.and_eq_true, decide_eq_true_eq] at hg2; exact hg2.1
-          have hbj : b.val / 3 < es.length := by omega
-          simp only [hbj, ↓reduceDIte]
+        · obtain ⟨hbj, hpos⟩ := isG2Hole_spec hg2
+          simp only [hg2, ↓reduceIte, hbj, ↓reduceDIte]
           set j : Fin es.length := ⟨b.val / 3, hbj⟩
           have hcase : (a.val = 3 ∧ b.val = 3 * j.val) ∨ (a.val = 4 ∧ b.val = 3 * j.val) ∨
               (a.val = 4 ∧ b.val = 3 * j.val + 1) := by
-            simp only [isG2Hole, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
-              decide_eq_true_eq] at hg2
-            rcases hg2.2 with ⟨ha3, hm0⟩ | ⟨ha4, hm0 | hm1⟩
-            · exact Or.inl ⟨ha3, by simp [j]; omega⟩
-            · exact Or.inr (Or.inl ⟨ha4, by simp [j]; omega⟩)
-            · exact Or.inr (Or.inr ⟨ha4, by simp [j]; omega⟩)
+            dsimp only [j]; omega
           have hvu : v.val ≠ (es[j.val]'j.isLt).1 := by
             intro heq
             rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
@@ -303,6 +300,26 @@ private theorem g3WithD_D3 :
     ∀ col : Fin 3, g3WithD col (2, ⟨col.val, by omega⟩, 2) = (0, ⟨col.val, by omega⟩, 2) := by
   decide
 
+private theorem g3V_torus {n e : ℕ} (v : Fin n) (idx : Fin 4) (h : idx.val < 3) :
+    g3V n e v 0 idx = torusV n e v ⟨idx.val, h⟩ 0 ⟨3 * e, by unfold colQ; omega⟩ ∧
+    g3V n e v 1 idx = torusV n e v ⟨idx.val, h⟩ 0 ⟨3 * e + 1, by unfold colQ; omega⟩ ∧
+    g3V n e v 2 idx = torusV n e v ⟨idx.val, h⟩ 1 ⟨3 * e + 1, by unfold colQ; omega⟩ := by
+  simp [g3V, h]
+
+private theorem colQ_prev_succ {e b : ℕ} (hb : b < colQ e) :
+    (b + 1 + colQ e - 1) % colQ e = b := by
+  rw [Nat.add_right_comm, Nat.add_sub_cancel, Nat.add_mod_right, Nat.mod_eq_of_lt hb]
+
+private theorem colWireFwd_g3_01 {n : ℕ} {es : List (ℕ × ℕ)}
+    {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
+    (v : Fin n) (idx : Fin 4) (h : idx.val < 3) :
+    colWireFwd n es hb (g3V n es.length v 0 idx, 1) = (g3V n es.length v 1 idx, 1) := by
+  obtain ⟨hg0, hg1, _⟩ := g3V_torus (e := es.length) v idx h
+  rw [hg0, hg1, colWireFwd_torus_1]
+  congr 1; congr 1
+  have hlt : 3 * es.length + 1 < colQ es.length := by unfold colQ; omega
+  exact Fin.ext (Nat.mod_eq_of_lt hlt)
+
 private theorem netStep_g3_eq {n : ℕ} {es : List (ℕ × ℕ)}
     {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2} (col : ℕ → Fin 3)
     (v : Fin n) (p : Fin 3 × Fin 4 × Fin 6)
@@ -313,6 +330,8 @@ private theorem netStep_g3_eq {n : ℕ} {es : List (ℕ × ℕ)}
       (g3V n es.length v q.1 q.2.1, q.2.2) := by
   simp only [netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colSigma_g3V, colWire]
   change colWireFwd n es hb (g3V n es.length v p.1 p.2.1, g3PermFn (col v.val) p.1 p.2.1 p.2.2) = _
+  obtain ⟨hg0, hg1, hg2⟩ :=
+    g3V_torus (e := es.length) v ⟨(col v.val).val, by omega⟩ (col v.val).isLt
   rcases g3Step_in_g3WithD (col v.val) p hp with hval | hD1 | hD2 | hD3
   · have hne1 : (p.1, p.2.1, g3PermFn (col v.val) p.1 p.2.1 p.2.2) ≠
         (0, ⟨(col v.val).val, by omega⟩, 1) := by
@@ -329,49 +348,20 @@ private theorem netStep_g3_eq {n : ℕ} {es : List (ℕ × ℕ)}
     obtain ⟨h2', h3'⟩ := Prod.mk.inj h2
     simp only [g3Step, hD1, g3WithD_D1]
     rw [h3', h1, h2']
-    have hlt : (col v.val).val < 3 := (col v.val).isLt
-    have hg0 : g3V n es.length v 0 ⟨(col v.val).val, by omega⟩ =
-        torusV n es.length v (col v.val) 0 ⟨3 * es.length, by unfold colQ; omega⟩ := by
-      simp [g3V, hlt]
-    have hg1 : g3V n es.length v 1 ⟨(col v.val).val, by omega⟩ =
-        torusV n es.length v (col v.val) 0 ⟨3 * es.length + 1, by unfold colQ; omega⟩ := by
-      simp [g3V, hlt]
-    rw [hg0, hg1, colWireFwd_torus_1]
-    congr 1; congr 1
-    apply Fin.ext
-    change (3 * es.length + 1) % colQ es.length = 3 * es.length + 1
-    exact Nat.mod_eq_of_lt (by unfold colQ; omega)
+    exact colWireFwd_g3_01 v _ (col v.val).isLt
   · obtain ⟨h1, h2⟩ := Prod.mk.inj hD2
     obtain ⟨h2', h3'⟩ := Prod.mk.inj h2
     simp only [g3Step, hD2, g3WithD_D2]
     rw [h3', h1, h2']
-    have hlt : (col v.val).val < 3 := (col v.val).isLt
-    have hg1 : g3V n es.length v 1 ⟨(col v.val).val, by omega⟩ =
-        torusV n es.length v (col v.val) 0 ⟨3 * es.length + 1, by unfold colQ; omega⟩ := by
-      simp [g3V, hlt]
-    have hg2 : g3V n es.length v 2 ⟨(col v.val).val, by omega⟩ =
-        torusV n es.length v (col v.val) 1 ⟨3 * es.length + 1, by unfold colQ; omega⟩ := by
-      simp [g3V, hlt]
     rw [hg1, hg2, colWireFwd_torus_0]
     rfl
   · obtain ⟨h1, h2⟩ := Prod.mk.inj hD3
     obtain ⟨h2', h3'⟩ := Prod.mk.inj h2
     simp only [g3Step, hD3, g3WithD_D3]
     rw [h3', h1, h2']
-    have hlt : (col v.val).val < 3 := (col v.val).isLt
-    have hg2 : g3V n es.length v 2 ⟨(col v.val).val, by omega⟩ =
-        torusV n es.length v (col v.val) 1 ⟨3 * es.length + 1, by unfold colQ; omega⟩ := by
-      simp [g3V, hlt]
-    have hg0 : g3V n es.length v 0 ⟨(col v.val).val, by omega⟩ =
-        torusV n es.length v (col v.val) 0 ⟨3 * es.length, by unfold colQ; omega⟩ := by
-      simp [g3V, hlt]
     rw [hg2, hg0, colWireFwd_torus_2]
     congr 1; congr 1
-    apply Fin.ext
-    change (3 * es.length + 1 + colQ es.length - 1) % colQ es.length = 3 * es.length
-    have hQ : 3 * es.length + 6 = colQ es.length := by unfold colQ; omega
-    rw [show 3 * es.length + 1 + colQ es.length - 1 = 3 * es.length + colQ es.length by omega,
-      Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+    exact Fin.ext (colQ_prev_succ (e := es.length) (b := 3 * es.length) (by unfold colQ; omega))
 
 private theorem colSigma_torus_down {n : ℕ} {es : List (ℕ × ℕ)}
     {col : ℕ → Fin 3} (hproper : ColProper col es)
@@ -386,26 +376,13 @@ private theorem colSigma_torus_down {n : ℕ} {es : List (ℕ × ℕ)}
         (a.val = 0 ∧ b.val = 3 * es.length + 1) ∨
         (a.val = 1 ∧ b.val = 3 * es.length + 1) := by
       simp only [isG3Hole, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at hg3; tauto
+    subst c
+    unfold colSigma
+    rw [colDecode_torusV]
+    simp only [hg3, ↓reduceIte]
     have hgt := g3Perm_col_torus (col v.val)
-    rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
-    · have heq : torusV n es.length v c a b =
-          g3V n es.length v 0 ⟨(col v.val).val, by omega⟩ := by
-        simp only [g3V, (col v.val).isLt, ↓reduceDIte]
-        congr 1 <;> exact Fin.ext (by simp [hvc, ha, hb0])
-      rw [heq, colSigma_g3V]
-      fin_cases s <;> simp_all [g3Perm, downPerm]
-    · have heq : torusV n es.length v c a b =
-          g3V n es.length v 1 ⟨(col v.val).val, by omega⟩ := by
-        simp only [g3V, (col v.val).isLt, ↓reduceDIte]
-        congr 1 <;> exact Fin.ext (by simp [hvc, ha, hb0])
-      rw [heq, colSigma_g3V]
-      fin_cases s <;> simp_all [g3Perm, downPerm]
-    · have heq : torusV n es.length v c a b =
-          g3V n es.length v 2 ⟨(col v.val).val, by omega⟩ := by
-        simp only [g3V, (col v.val).isLt, ↓reduceDIte]
-        congr 1 <;> exact Fin.ext (by simp [hvc, ha, hb0])
-      rw [heq, colSigma_g3V]
-      fin_cases s <;> simp_all [g3Perm, downPerm]
+    rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩ <;>
+      fin_cases s <;> simp_all [g3HoleLayer, g3Perm, downPerm]
   · unfold colSigma; rw [colDecode_torusV]; simp only [hg3, Bool.false_eq_true, ↓reduceIte]
     by_cases hg2 : isG2Hole es.length a.val b.val = true
     · simp only [hg2, ↓reduceIte]
@@ -438,23 +415,12 @@ private theorem colSigma_torus_up {n : ℕ} {es : List (ℕ × ℕ)}
     fin_cases s <;> simp_all [g3Perm, upPerm]
   · unfold colSigma; rw [colDecode_torusV]; simp only [hg3, Bool.false_eq_true, ↓reduceIte]
     by_cases hg2 : isG2Hole es.length a.val b.val = true
-    · simp only [hg2, ↓reduceIte]
-      have hblt : b.val < 3 * es.length := by
-        simp only [isG2Hole, Bool.and_eq_true, decide_eq_true_eq] at hg2; exact hg2.1
-      have hbj : b.val / 3 < es.length := by omega
-      simp only [hbj, ↓reduceDIte]
+    · obtain ⟨hbj, hcase⟩ := isG2Hole_spec hg2
+      simp only [hg2, ↓reduceIte, hbj, ↓reduceDIte]
       by_cases hcond : (v.val = (es[b.val / 3]'hbj).1 ∧ col (es[b.val / 3]'hbj).1 ≠ c) ∨
           (v.val = (es[b.val / 3]'hbj).2 ∧ col (es[b.val / 3]'hbj).1 = c)
       · simp only [hcond, ↓reduceIte]
         have hnu := hnotU hbj hcond
-        have hcase : (a.val = 3 ∧ b.val % 3 = 0) ∨ (a.val = 4 ∧ b.val % 3 = 0) ∨
-            (a.val = 4 ∧ b.val % 3 = 1) := by
-          simp only [isG2Hole, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
-            decide_eq_true_eq] at hg2
-          rcases hg2.2 with ⟨ha3, hm0⟩ | ⟨ha4, hm0 | hm1⟩
-          · exact Or.inl ⟨ha3, hm0⟩
-          · exact Or.inr (Or.inl ⟨ha4, hm0⟩)
-          · exact Or.inr (Or.inr ⟨ha4, hm1⟩)
         rcases hcase with ⟨ha, hm⟩ | ⟨ha, hm⟩ | ⟨ha, hm⟩
         · simp only [ha, ↓reduceIte]
           fin_cases s <;> simp_all [g2PermX, upPerm]
@@ -464,6 +430,46 @@ private theorem colSigma_torus_up {n : ℕ} {es : List (ℕ × ℕ)}
           fin_cases s <;> simp_all [g2PermZ, upPerm]
       · simp [hcond, hvc]
     · simp [hg2, hvc]
+
+-- At the endpoint not selected by the color test, the conflict wire keeps slot 3.
+private theorem colSigma_g2_idle {n : ℕ} {es : List (ℕ × ℕ)} (col : ℕ → Fin 3)
+    (v : Fin n) (c : Fin 3) (j : Fin es.length)
+    (hidle : ¬ ((v.val = es[j.val].1 ∧ col es[j.val].1 ≠ c) ∨
+      (v.val = es[j.val].2 ∧ col es[j.val].1 = c)))
+    (a : Fin 6) (b : Fin (colQ es.length)) (hdiv : b.val / 3 = j.val) :
+    colSigma n es col (torusV n es.length v c a b) 3 = 3 := by
+  have hg3 : isG3Hole es.length a.val b.val = false := by
+    simp [isG3Hole, show b.val ≠ 3 * es.length by omega,
+      show b.val ≠ 3 * es.length + 1 by omega]
+  unfold colSigma
+  rw [colDecode_torusV]
+  simp only [hg3, Bool.false_eq_true, ↓reduceIte, hdiv, j.isLt, ↓reduceDIte, hidle]
+  split_ifs <;> rfl
+
+private theorem cycle3_cubes {α : Type} {f : α → α} {a b d : α}
+    (h1 : f a = b) (h2 : f b = d) (h3 : f d = a) :
+    f (f (f a)) = a ∧ f (f (f b)) = b ∧ f (f (f d)) = d :=
+  ⟨by rw [h1, h2, h3], by rw [h2, h3, h1], by rw [h3, h1, h2]⟩
+
+private theorem colWireFwd_torus_close {n : ℕ} {es : List (ℕ × ℕ)}
+    {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
+    (v : Fin n) (c : Fin 3) (a : Fin 6) (b : Fin (colQ es.length)) :
+    let a1 : Fin 6 := ⟨(a.val + 1) % 6, Nat.mod_lt _ (by decide)⟩
+    let b1 : Fin (colQ es.length) :=
+      ⟨(b.val + 1) % colQ es.length, Nat.mod_lt _ (by unfold colQ; omega)⟩
+    colWireFwd n es hb (torusV n es.length v c a1 b1, 2) = (torusV n es.length v c a b, 2) := by
+  dsimp only
+  rw [← colWireBwd_torus_2 (hb := hb) v c a b, colWireFwd_bwd]
+
+private theorem torus_slot_cases : ∀ s : Fin 6, s.val < 3 → s = 0 ∨ s = 1 ∨ s = 2 := by decide
+
+private theorem torus_succ_prev {e : ℕ} (a : Fin 6) (b : Fin (colQ e)) :
+    let am : Fin 6 := ⟨(a.val + 5) % 6, Nat.mod_lt _ (by decide)⟩
+    let bm : Fin (colQ e) := ⟨(b.val + colQ e - 1) % colQ e, Nat.mod_lt _ (by unfold colQ; omega)⟩
+    (⟨(am.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ : Fin 6) = a ∧
+    (⟨(bm.val + 1) % colQ e, Nat.mod_lt _ (by unfold colQ; omega)⟩ : Fin (colQ e)) = b := by
+  intro am bm
+  exact ⟨Fin.ext (by dsimp only [am]; omega), Fin.ext (colQ_add_sub_one b.isLt)⟩
 
 theorem triPartition_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2)
@@ -523,26 +529,10 @@ theorem triPartition_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
     have hlt1 : 3 * j.val + 1 < 3 * es.length := by omega
     have hmod1 : (3 * j.val + 1) % colQ es.length = 3 * j.val + 1 :=
       Nat.mod_eq_of_lt (by unfold colQ; omega)
-    have hmodsub : (3 * j.val + 1 + colQ es.length - 1) % colQ es.length = 3 * j.val := by
-      have hQ' : 3 * es.length + 6 = colQ es.length := by unfold colQ; omega
-      rw [show 3 * j.val + 1 + colQ es.length - 1 = 3 * j.val + colQ es.length by omega,
-        Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+    have hmodsub := colQ_prev_succ (e := es.length) (b := 3 * j.val) (by unfold colQ; omega)
     obtain ⟨hf1, hf2, hf3, hf4, hf5, hf6⟩ := colWireFwd_g2 (hb := hb) j c
-    have hcycle3 : ∀ (a b d : Fin (colV n es.length) × Fin 6),
-        f a = b → f b = d → f d = a →
-        f (f (f a)) = a ∧ f (f (f b)) = b ∧ f (f (f d)) = d := by
-      intro a b d h1 h2 h3; exact ⟨by rw [h1, h2, h3], by rw [h2, h3, h1], by rw [h3, h1, h2]⟩
     by_cases huc : col edge.1 = c
-    · have hsig_u : ∀ (a' : Fin 6) (b' : Fin (colQ es.length)),
-          isG2Hole es.length a'.val b'.val = true → b'.val / 3 = j.val →
-          colSigma n es col (torusV n es.length u c a' b') 3 = 3 := by
-        intro a' b' hg2' hdiv
-        have hg3' : isG3Hole es.length a'.val b'.val = false := by
-          simp only [isG2Hole, Bool.and_eq_true, decide_eq_true_eq] at hg2'
-          simp [isG3Hole, show b'.val ≠ 3 * es.length by omega,
-            show b'.val ≠ 3 * es.length + 1 by omega]
-        unfold colSigma; rw [colDecode_torusV]
-        simp [hg3', hg2', hdiv, j.isLt, u, edge, huc, hne, downPerm]
+    · have hsig_u := colSigma_g2_idle (es := es) col u c j (by simp [u, edge, huc, hne])
       have hsig_vx : colSigma n es col (torusV n es.length v c 3 b0) = g2PermX := by
         unfold colSigma; rw [colDecode_torusV]
         simp [isG3Hole, isG2Hole, b0, hj0, hm0, hlt0, j.isLt, v, edge, huc]
@@ -554,13 +544,13 @@ theorem triPartition_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
         simp [isG3Hole, isG2Hole, b1, hj1, hm1, hlt1, j.isLt, v, edge, huc]
       have hu1 : f (torusV n es.length u c 4 b0, 3) = (torusV n es.length v c 4 b1, 3) := by
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colWire]
-        rw [hsig_u 4 b0 (by simp [isG2Hole, b0, hm0, hlt0]) hj0]; exact hf5
+        rw [hsig_u 4 b0 hj0]; exact hf5
       have hu2 : f (torusV n es.length u c 4 b1, 3) = (torusV n es.length v c 3 b0, 3) := by
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colWire]
-        rw [hsig_u 4 b1 (by simp [isG2Hole, b1, hm1, hlt1]) hj1]; exact hf3
+        rw [hsig_u 4 b1 hj1]; exact hf3
       have hu3 : f (torusV n es.length u c 3 b0, 3) = (torusV n es.length v c 4 b0, 3) := by
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colWire]
-        rw [hsig_u 3 b0 (by simp [isG2Hole, b0, hm0, hlt0]) hj0]; exact hf1
+        rw [hsig_u 3 b0 hj0]; exact hf1
       have hvx2 : f (torusV n es.length v c 3 b0, 2) = (torusV n es.length u c 4 b0, 3) := by
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colWire, hsig_vx]
         exact hf4
@@ -582,22 +572,11 @@ theorem triPartition_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colWire, hsig_vz]
         change colWireFwd n es hb (torusV n es.length v c 4 b1, 2) = _
         rw [colWireFwd_torus_2]; congr 1; congr 1; exact Fin.ext hmodsub
-      obtain ⟨c1a, c1b, c1c⟩ := hcycle3 _ _ _ hvx2 hu1 hvz3
-      obtain ⟨c2a, c2b, c2c⟩ := hcycle3 _ _ _ hvy0 hu2 hvx3
-      obtain ⟨c3a, c3b, c3c⟩ := hcycle3 _ _ _ hvz1 hu3 hvy3
+      obtain ⟨c1a, c1b, c1c⟩ := cycle3_cubes hvx2 hu1 hvz3
+      obtain ⟨c2a, c2b, c2c⟩ := cycle3_cubes hvy0 hu2 hvx3
+      obtain ⟨c3a, c3b, c3c⟩ := cycle3_cubes hvz1 hu3 hvy3
       exact ⟨c3b, c3c, c2b, c2c, c1b, c1c, fun h => absurd huc h, fun _ => ⟨c1a, c2a, c3a⟩⟩
-    · have hsig_v : ∀ (a' : Fin 6) (b' : Fin (colQ es.length)),
-          isG2Hole es.length a'.val b'.val = true → b'.val / 3 = j.val →
-          colSigma n es col (torusV n es.length v c a' b') 3 = 3 := by
-        intro a' b' hg2' hdiv
-        have hg3' : isG3Hole es.length a'.val b'.val = false := by
-          simp only [isG2Hole, Bool.and_eq_true, decide_eq_true_eq] at hg2'
-          simp [isG3Hole, show b'.val ≠ 3 * es.length by omega,
-            show b'.val ≠ 3 * es.length + 1 by omega]
-        unfold colSigma; rw [colDecode_torusV]
-        simp only [hg3', Bool.false_eq_true, ↓reduceIte, hg2', hdiv, j.isLt, ↓reduceDIte, v, edge,
-          hne', huc, false_and, and_false, or_self]
-        split_ifs <;> rfl
+    · have hsig_v := colSigma_g2_idle (es := es) col v c j (by simp [v, edge, huc, hne'])
       have hsig_ux : colSigma n es col (torusV n es.length u c 3 b0) = g2PermX := by
         unfold colSigma; rw [colDecode_torusV]
         simp [isG3Hole, isG2Hole, b0, hj0, hm0, hlt0, j.isLt, u, edge, huc]
@@ -609,13 +588,13 @@ theorem triPartition_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
         simp [isG3Hole, isG2Hole, b1, hj1, hm1, hlt1, j.isLt, u, edge, huc]
       have hv1 : f (torusV n es.length v c 4 b0, 3) = (torusV n es.length u c 4 b1, 3) := by
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colWire]
-        rw [hsig_v 4 b0 (by simp [isG2Hole, b0, hm0, hlt0]) hj0]; exact hf2
+        rw [hsig_v 4 b0 hj0]; exact hf2
       have hv2 : f (torusV n es.length v c 4 b1, 3) = (torusV n es.length u c 3 b0, 3) := by
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colWire]
-        rw [hsig_v 4 b1 (by simp [isG2Hole, b1, hm1, hlt1]) hj1]; exact hf6
+        rw [hsig_v 4 b1 hj1]; exact hf6
       have hv3 : f (torusV n es.length v c 3 b0, 3) = (torusV n es.length u c 4 b0, 3) := by
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colWire]
-        rw [hsig_v 3 b0 (by simp [isG2Hole, b0, hm0, hlt0]) hj0]; exact hf4
+        rw [hsig_v 3 b0 hj0]; exact hf4
       have hux2 : f (torusV n es.length u c 3 b0, 2) = (torusV n es.length v c 4 b0, 3) := by
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colWire, hsig_ux]
         exact hf1
@@ -637,9 +616,9 @@ theorem triPartition_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colWire, hsig_uz]
         change colWireFwd n es hb (torusV n es.length u c 4 b1, 2) = _
         rw [colWireFwd_torus_2]; congr 1; congr 1; exact Fin.ext hmodsub
-      obtain ⟨c1a, c1b, c1c⟩ := hcycle3 _ _ _ hux2 hv1 huz3
-      obtain ⟨c2a, c2b, c2c⟩ := hcycle3 _ _ _ huy0 hv2 hux3
-      obtain ⟨c3a, c3b, c3c⟩ := hcycle3 _ _ _ huz1 hv3 huy3
+      obtain ⟨c1a, c1b, c1c⟩ := cycle3_cubes hux2 hv1 huz3
+      obtain ⟨c2a, c2b, c2c⟩ := cycle3_cubes huy0 hv2 hux3
+      obtain ⟨c3a, c3b, c3c⟩ := cycle3_cubes huz1 hv3 huy3
       exact ⟨c2c, c1b, c1c, c3b, c3c, c2b, fun _ => ⟨c1a, c2a, c3a⟩, fun h => absurd h huc⟩
   intro p hp
   rcases (colIsLoop_iff p).1 hp with
@@ -691,12 +670,8 @@ theorem triPartition_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
       have s3 : f (torusV n es.length v c a1 b1, 0) = (torusV n es.length v c a₀ b₀, 2) := by
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colWire]
         rw [colSigma_torus_down hproper v c hvc a1 b1 0 (by decide) hne2]
-        change colWireFwd n es hb (torusV n es.length v c a1 b1, 2) = _
-        rw [colWireFwd_torus_2]
-        congr 1; congr 1
-        · exact Fin.ext (by dsimp only [a1]; omega)
-        · exact Fin.ext (colQ_sub_add_one b₀.isLt)
-      exact ⟨by rw [s1, s2, s3], by rw [s2, s3, s1], by rw [s3, s1, s2]⟩
+        exact colWireFwd_torus_close v c a₀ b₀
+      exact cycle3_cubes s1 s2 s3
     have hup_tri : col v.val ≠ c →
         ∀ a₀ : Fin 6, ∀ b₀ : Fin (colQ es.length),
         (∀ hbj : b₀.val / 3 < es.length,
@@ -756,75 +731,46 @@ theorem triPartition_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
       have s3 : f (torusV n es.length v c a1 b1, 1) = (torusV n es.length v c a₀ b₀, 2) := by
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, colWire]
         rw [colSigma_torus_up col v c hvc a1 b1 1 (by decide) hnu2]
-        change colWireFwd n es hb (torusV n es.length v c a1 b1, 2) = _
-        rw [colWireFwd_torus_2]
-        congr 1; congr 1
-        · exact Fin.ext (by dsimp only [a1]; omega)
-        · exact Fin.ext (colQ_sub_add_one b₀.isLt)
-      exact ⟨by rw [s1, s2, s3], by rw [s2, s3, s1], by rw [s3, s1, s2]⟩
+        exact colWireFwd_torus_close v c a₀ b₀
+      exact cycle3_cubes s1 s2 s3
     have hlt3e1 : 3 * es.length + 1 < colQ es.length := by unfold colQ; omega
+    let a₀ : Fin 6 := ⟨(a.val + 5) % 6, Nat.mod_lt _ (by decide)⟩
+    let b₀ : Fin (colQ es.length) :=
+      ⟨(b.val + colQ es.length - 1) % colQ es.length, Nat.mod_lt _ hQ⟩
+    obtain ⟨ha1, hb1⟩ : (⟨(a₀.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ : Fin 6) = a ∧
+        (⟨(b₀.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ : Fin (colQ es.length)) = b :=
+      torus_succ_prev a b
     by_cases hvc : col v.val = c
-    · by_cases hs0 : s = 0
-      · subst hs0
-        let a₀ : Fin 6 := ⟨(a.val + 5) % 6, Nat.mod_lt _ (by decide)⟩
-        let b₀ : Fin (colQ es.length) :=
-          ⟨(b.val + colQ es.length - 1) % colQ es.length, Nat.mod_lt _ hQ⟩
-        have ha1 : (⟨(a₀.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ : Fin 6) = a :=
-          Fin.ext (by dsimp [a₀]; omega)
-        have hb1 : (⟨(b₀.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ : Fin (colQ es.length)) = b :=
-          Fin.ext (colQ_add_sub_one b.isLt)
-        by_cases hD : a₀.val = 0 ∧ b₀.val = 3 * es.length
+    · obtain ⟨hg0, hg1, hg2⟩ :=
+        g3V_torus (e := es.length) v ⟨(col v.val).val, by omega⟩ (col v.val).isLt
+      rcases torus_slot_cases s hs with rfl | rfl | rfl
+      · by_cases hD : a₀.val = 0 ∧ b₀.val = 3 * es.length
         · have hae : a = 1 := by rw [← ha1]; exact Fin.ext (by simp [hD.1])
           have hbe : b = ⟨3 * es.length + 1, hlt3e1⟩ := by
             rw [← hb1]; exact Fin.ext (by simp [hD.2, Nat.mod_eq_of_lt hlt3e1])
-          have heq : torusV n es.length v c a b =
-              g3V n es.length v 2 ⟨(col v.val).val, by omega⟩ := by
-            simp only [g3V, (col v.val).isLt, ↓reduceDIte]
-            rw [hae, hbe]; congr 1; exact Fin.ext (by simp [hvc])
-          rw [heq]
+          rw [← hvc, hae, hbe, ← hg2]
           exact hg3_tri v (2, ⟨(col v.val).val, by omega⟩, 0) (Or.inr (Or.inr (Or.inl rfl)))
             (g3Step_cube_D (col v.val)).2.1
         · have h := (hdown_tri hvc a₀ b₀ hD).2.2
           rwa [ha1, hb1] at h
-      by_cases hs1 : s = 1
-      · subst hs1
-        let b₀ : Fin (colQ es.length) :=
-          ⟨(b.val + colQ es.length - 1) % colQ es.length, Nat.mod_lt _ hQ⟩
-        have hb1 : (⟨(b₀.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ : Fin (colQ es.length)) = b :=
-          Fin.ext (colQ_add_sub_one b.isLt)
-        by_cases hD : a.val = 0 ∧ b₀.val = 3 * es.length
+      · by_cases hD : a.val = 0 ∧ b₀.val = 3 * es.length
         · have hae : a = 0 := Fin.ext hD.1
           have hbe : b = ⟨3 * es.length + 1, hlt3e1⟩ := by
             rw [← hb1]; exact Fin.ext (by simp [hD.2, Nat.mod_eq_of_lt hlt3e1])
-          have heq : torusV n es.length v c a b =
-              g3V n es.length v 1 ⟨(col v.val).val, by omega⟩ := by
-            simp only [g3V, (col v.val).isLt, ↓reduceDIte]
-            rw [hae, hbe]; congr 1; exact Fin.ext (by simp [hvc])
-          rw [heq]
+          rw [← hvc, hae, hbe, ← hg1]
           exact hg3_tri v (1, ⟨(col v.val).val, by omega⟩, 1) (Or.inr (Or.inl rfl))
             (g3Step_cube_D (col v.val)).1
         · have h := (hdown_tri hvc a b₀ hD).2.1
           rwa [hb1] at h
-      have hs2 : s = 2 := Fin.ext (by
-        have h0 : s.val ≠ 0 := fun h => hs0 (Fin.ext h)
-        have h1 : s.val ≠ 1 := fun h => hs1 (Fin.ext h)
-        omega)
-      subst hs2
-      by_cases hD : a.val = 0 ∧ b.val = 3 * es.length
-      · have heq : torusV n es.length v c a b =
-            g3V n es.length v 0 ⟨(col v.val).val, by omega⟩ := by
-          simp only [g3V, (col v.val).isLt, ↓reduceDIte]
-          congr 1 <;> exact Fin.ext (by simp [hvc, hD.1, hD.2])
-        rw [heq]
-        exact hg3_tri v (0, ⟨(col v.val).val, by omega⟩, 2) (Or.inr (Or.inr (Or.inr rfl)))
-          (g3Step_cube_D (col v.val)).2.2
-      · exact (hdown_tri hvc a b hD).1
-    · by_cases hs0 : s = 0
-      · subst hs0
-        let a₀ : Fin 6 := ⟨(a.val + 5) % 6, Nat.mod_lt _ (by decide)⟩
-        have ha1 : (⟨(a₀.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ : Fin 6) = a :=
-          Fin.ext (by dsimp [a₀]; omega)
-        by_cases hU : ∃ hbj : b.val / 3 < es.length,
+      · by_cases hD : a.val = 0 ∧ b.val = 3 * es.length
+        · have hae : a = 0 := Fin.ext hD.1
+          have hbe : b = ⟨3 * es.length, by unfold colQ; omega⟩ := Fin.ext hD.2
+          rw [← hvc, hae, hbe, ← hg0]
+          exact hg3_tri v (0, ⟨(col v.val).val, by omega⟩, 2) (Or.inr (Or.inr (Or.inr rfl)))
+            (g3Step_cube_D (col v.val)).2.2
+        · exact (hdown_tri hvc a b hD).1
+    · rcases torus_slot_cases s hs with rfl | rfl | rfl
+      · by_cases hU : ∃ hbj : b.val / 3 < es.length,
             ((v.val = (es[b.val / 3]'hbj).1 ∧ col (es[b.val / 3]'hbj).1 ≠ c) ∨
              (v.val = (es[b.val / 3]'hbj).2 ∧ col (es[b.val / 3]'hbj).1 = c)) ∧
             (a₀.val = 3 ∧ b.val % 3 = 0)
@@ -842,16 +788,7 @@ theorem triPartition_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
             rw [hve, hae, hbe]; exact (htri.2.2.2.2.2.2.2 hc2).2.1
         · have h := (hup_tri hvc a₀ b (fun hbj hc hpair => hU ⟨hbj, hc, hpair⟩)).2.1
           rwa [ha1] at h
-      by_cases hs1 : s = 1
-      · subst hs1
-        let a₀ : Fin 6 := ⟨(a.val + 5) % 6, Nat.mod_lt _ (by decide)⟩
-        let b₀ : Fin (colQ es.length) :=
-          ⟨(b.val + colQ es.length - 1) % colQ es.length, Nat.mod_lt _ hQ⟩
-        have ha1 : (⟨(a₀.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ : Fin 6) = a :=
-          Fin.ext (by dsimp [a₀]; omega)
-        have hb1 : (⟨(b₀.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ : Fin (colQ es.length)) = b :=
-          Fin.ext (colQ_add_sub_one b.isLt)
-        by_cases hU : ∃ hbj : b₀.val / 3 < es.length,
+      · by_cases hU : ∃ hbj : b₀.val / 3 < es.length,
             ((v.val = (es[b₀.val / 3]'hbj).1 ∧ col (es[b₀.val / 3]'hbj).1 ≠ c) ∨
              (v.val = (es[b₀.val / 3]'hbj).2 ∧ col (es[b₀.val / 3]'hbj).1 = c)) ∧
             (a₀.val = 3 ∧ b₀.val % 3 = 0)
@@ -872,28 +809,23 @@ theorem triPartition_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
             rw [hve, hae, hbe]; exact (htri.2.2.2.2.2.2.2 hc2).2.2
         · have h := (hup_tri hvc a₀ b₀ (fun hbj hc hpair => hU ⟨hbj, hc, hpair⟩)).2.2
           rwa [ha1, hb1] at h
-      have hs2 : s = 2 := Fin.ext (by
-        have h0 : s.val ≠ 0 := fun h => hs0 (Fin.ext h)
-        have h1 : s.val ≠ 1 := fun h => hs1 (Fin.ext h)
-        omega)
-      subst hs2
-      by_cases hU : ∃ hbj : b.val / 3 < es.length,
-          ((v.val = (es[b.val / 3]'hbj).1 ∧ col (es[b.val / 3]'hbj).1 ≠ c) ∨
-           (v.val = (es[b.val / 3]'hbj).2 ∧ col (es[b.val / 3]'hbj).1 = c)) ∧
-          (a.val = 3 ∧ b.val % 3 = 0)
-      · obtain ⟨hbj, hcond, ha0, hm0⟩ := hU
-        let j : Fin es.length := ⟨b.val / 3, hbj⟩
-        have htri := hg2_tri j c
-        have hae : a = 3 := Fin.ext ha0
-        have hbe : b = ⟨3 * j.val, by unfold colQ; omega⟩ := Fin.ext (by simp [j]; omega)
-        rcases hcond with ⟨hv1, hc1⟩ | ⟨hv2, hc2⟩
-        · have hve : v = ⟨(es[j.val]'j.isLt).1, (hb _ (List.getElem_mem j.isLt)).1⟩ :=
-            Fin.ext hv1
-          rw [hve, hae, hbe]; exact (htri.2.2.2.2.2.2.1 hc1).1
-        · have hve : v = ⟨(es[j.val]'j.isLt).2, (hb _ (List.getElem_mem j.isLt)).2.1⟩ :=
-            Fin.ext hv2
-          rw [hve, hae, hbe]; exact (htri.2.2.2.2.2.2.2 hc2).1
-      · exact (hup_tri hvc a b (fun hbj hc hpair => hU ⟨hbj, hc, hpair⟩)).1
+      · by_cases hU : ∃ hbj : b.val / 3 < es.length,
+            ((v.val = (es[b.val / 3]'hbj).1 ∧ col (es[b.val / 3]'hbj).1 ≠ c) ∨
+             (v.val = (es[b.val / 3]'hbj).2 ∧ col (es[b.val / 3]'hbj).1 = c)) ∧
+            (a.val = 3 ∧ b.val % 3 = 0)
+        · obtain ⟨hbj, hcond, ha0, hm0⟩ := hU
+          let j : Fin es.length := ⟨b.val / 3, hbj⟩
+          have htri := hg2_tri j c
+          have hae : a = 3 := Fin.ext ha0
+          have hbe : b = ⟨3 * j.val, by unfold colQ; omega⟩ := Fin.ext (by simp [j]; omega)
+          rcases hcond with ⟨hv1, hc1⟩ | ⟨hv2, hc2⟩
+          · have hve : v = ⟨(es[j.val]'j.isLt).1, (hb _ (List.getElem_mem j.isLt)).1⟩ :=
+              Fin.ext hv1
+            rw [hve, hae, hbe]; exact (htri.2.2.2.2.2.2.1 hc1).1
+          · have hve : v = ⟨(es[j.val]'j.isLt).2, (hb _ (List.getElem_mem j.isLt)).2.1⟩ :=
+              Fin.ext hv2
+            rw [hve, hae, hbe]; exact (htri.2.2.2.2.2.2.2 hc2).1
+        · exact (hup_tri hvc a b (fun hbj hc hpair => hU ⟨hbj, hc, hpair⟩)).1
   · have hsrc : g3IsArc (g3Bwd q) = true := by
       cases h : g3IsArc (g3Bwd q)
       · have hf := (g3Fwd_eq_self_iff _).2 h
@@ -1031,18 +963,23 @@ private theorem torus_step_coord {n : ℕ} {es : List (ℕ × ℕ)}
       (torusV n es.length v c ⟨(a.val + da) % 6, Nat.mod_lt _ (by decide)⟩
         ⟨(b.val + db) % colQ es.length, Nat.mod_lt _ (by unfold colQ; omega)⟩, s) := by
   intro da db
-  by_cases hs0 : s = 0
-  · subst hs0; change colWireFwd n es hb _ = _; rw [colWireFwd_torus_0]
+  change colWireFwd n es hb _ = _
+  rcases torus_slot_cases s hs with rfl | rfl | rfl
+  · rw [colWireFwd_torus_0]
     congr 1; congr 1; exact Fin.ext (by simp [db, Nat.mod_eq_of_lt b.isLt])
-  by_cases hs1 : s = 1
-  · subst hs1; change colWireFwd n es hb _ = _; rw [colWireFwd_torus_1]
+  · rw [colWireFwd_torus_1]
     congr 1; congr 1; exact Fin.ext (by simp [da, Nat.mod_eq_of_lt a.isLt])
-  have hs2 : s = 2 := Fin.ext (by
-    have h0 : s.val ≠ 0 := fun h => hs0 (Fin.ext h)
-    have h1 : s.val ≠ 1 := fun h => hs1 (Fin.ext h)
-    omega)
-  subst hs2; change colWireFwd n es hb _ = _; rw [colWireFwd_torus_2]
-  rfl
+  · rw [colWireFwd_torus_2]; rfl
+
+private theorem torus_back {n : ℕ} {es : List (ℕ × ℕ)}
+    {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
+    (v : Fin n) (c : Fin 3) (a : Fin 6) (b : Fin (colQ es.length)) (s : Fin 6) (hs : s.val < 3) :
+    let p := (colWire n es hb).symm (torusV n es.length v c a b, s)
+    torusId n es.length p.1 = some (v, c) ∧ p.2 = s := by
+  dsimp only [colWire, Equiv.coe_fn_symm_mk]
+  rcases torus_slot_cases s hs with rfl | rfl | rfl <;>
+    simp only [colWireBwd_torus_0, colWireBwd_torus_1, colWireBwd_torus_2, torusId_torusV,
+      and_self]
 
 private def isDown (n e : ℕ) (σ : Fin (colV n e) → Equiv.Perm (Fin 6))
     (v : Fin n) (c : Fin 3) (a : Fin 6) (b : Fin (colQ e)) : Prop :=
@@ -1063,6 +1000,28 @@ private def isUp (n e : ℕ) (σ : Fin (colV n e) → Equiv.Perm (Fin 6))
 private theorem fin6_third :
     ∀ (t x y z : Fin 6), t.val < 3 → x.val < 3 → y.val < 3 → z.val < 3 →
       x ≠ y → x ≠ z → y ≠ z → t ≠ x → t ≠ y → t = z := by decide
+
+-- In a triangle on the torus, the first two outgoing slots are distinct from each
+-- other and the starting slot, and the last turn is at the predecessor of the start.
+private def TorusTurn {n : ℕ} {es : List (ℕ × ℕ)}
+    (hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2)
+    (σ : Fin (colV n es.length) → Equiv.Perm (Fin 6)) (u : Fin (colV n es.length))
+    (s : Fin 6) : Prop :=
+  let t := σ u s
+  let r := σ (colWireFwd n es hb (u, t)).1 t
+  t.val < 3 ∧ t ≠ s ∧ r.val < 3 ∧ r ≠ s ∧ t ≠ r ∧ σ (colWireBwd n es hb (u, s)).1 r = s
+
+private theorem TorusTurn.next {n : ℕ} {es : List (ℕ × ℕ)}
+    {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
+    {σ : Fin (colV n es.length) → Equiv.Perm (Fin 6)} {u : Fin (colV n es.length)}
+    {s t : Fin 6} (h : TorusTurn hb σ u s) (hσ : σ u s = t) (r : Fin 6)
+    (hr : s.val < 3 ∧ r.val < 3 ∧ s ≠ r ∧ t ≠ r) :
+    σ (colWireFwd n es hb (u, t)).1 t = r ∧ σ (colWireBwd n es hb (u, s)).1 r = s := by
+  dsimp only [TorusTurn] at h
+  rw [hσ] at h
+  obtain ⟨ht, hts, hr', hrs, htr, hlast⟩ := h
+  have heq := fin6_third _ s t r hr' hr.1 ht hr.2.1 hts.symm hr.2.2.1 hr.2.2.2 hrs htr.symm
+  exact ⟨heq, by rwa [← heq]⟩
 
 private theorem holeFree_step_ne {a : Fin 6} {b Q : ℕ} (hQ6 : 6 ≤ Q) (hb : b < Q)
     (t0 t1 t2 : Fin 6) (h0 : t0.val < 3) (h1 : t1.val < 3) (h2 : t2.val < 3)
@@ -1091,13 +1050,47 @@ private theorem holeFree_step_ne {a : Fin 6} {b Q : ℕ} (hQ6 : 6 ≤ Q) (hb : b
                Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at hdb
              omega)
 
-private theorem holeFree_cycle {n : ℕ} {es : List (ℕ × ℕ)}
-    {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
+private theorem netStep_fst_of_return {V : ℕ} {wire : Equiv.Perm (Fin V × Fin 6)}
+    {σ : Fin V → Equiv.Perm (Fin 6)} {p q : Fin V × Fin 6} (h : netStep wire σ q = p) :
+    q.1 = (wire.symm p).1 := by
+  have hinv : (q.1, σ q.1 q.2) = wire.symm p := (Equiv.eq_symm_apply _).2 h
+  simpa only using congrArg Prod.fst hinv
+
+section
+
+variable {n : ℕ} {es : List (ℕ × ℕ)} {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
     {σ : Fin (colV n es.length) → Equiv.Perm (Fin 6)}
     (hfix : ∀ p, colIsLoop n es hb p = true → σ p.1 p.2 = p.2)
     (htri : ∀ p, colIsLoop n es hb p = false →
       netStep (colWire n es hb) σ
         (netStep (colWire n es hb) σ (netStep (colWire n es hb) σ p)) = p)
+
+include hfix
+
+private theorem torusId_netStep_of_holeFree (v : Fin n) (c : Fin 3) (a : Fin 6)
+    (b : Fin (colQ es.length)) (hhf : isHoleFree es.length a.val b.val) (s : Fin 6)
+    (hs : s.val < 3) :
+    torusId n es.length (netStep (colWire n es hb) σ (torusV n es.length v c a b, s)).1 =
+      some (v, c) := by
+  have hlt := sigma_lt3_of_holeFree hfix v c a b hhf s hs
+  change torusId n es.length (colWire n es hb (torusV n es.length v c a b, _)).1 = _
+  rw [torus_step_coord (hb := hb) _ _ _ _ _ hlt, torusId_torusV]
+
+private theorem sigma_col4_lt4 (v : Fin n) (c : Fin 3) (b : Fin (colQ es.length)) :
+    (σ (torusV n es.length v c 4 b) 3).val < 4 := by
+  have hne : ∀ s : Fin 6, s = 4 ∨ s = 5 → σ (torusV n es.length v c 4 b) 3 ≠ s := by
+    intro s hs he
+    have hloop : colIsLoop n es hb (torusV n es.length v c 4 b, s) = true := by
+      rcases hs with rfl | rfl <;> simp [colIsLoop, colWireFwd, colDecode_torusV, isG3Hole]
+    have h : (3 : Fin 6) = s := (σ _).injective (he.trans (hfix _ hloop).symm)
+    rcases hs with rfl | rfl <;> contradiction
+  have h4 := hne 4 (Or.inl rfl)
+  have h5 := hne 5 (Or.inr rfl)
+  omega
+
+include htri
+
+private theorem holeFree_cycle
     (v : Fin n) (c : Fin 3) (a : Fin 6) (b : Fin (colQ es.length))
     (hhf : isHoleFree es.length a.val b.val) :
     let am : Fin 6 := ⟨(a.val + 5) % 6, Nat.mod_lt _ (by decide)⟩
@@ -1116,24 +1109,16 @@ private theorem holeFree_cycle {n : ℕ} {es : List (ℕ × ℕ)}
      isUp n es.length σ v c am b ∧
      isUp n es.length σ v c am bm) := by
   intro am bm
-  have hQ : 0 < colQ es.length := by unfold colQ; omega
   have hQ6 : 6 ≤ colQ es.length := by unfold colQ; omega
-  have hstep3 : ∀ s : Fin 6, s.val < 3 →
-      let s1 := σ (torusV n es.length v c a b) s
-      let p1 := colWire n es hb (torusV n es.length v c a b, s1)
-      let s2 := σ p1.1 s1
-      let p2 := colWire n es hb (p1.1, s2)
-      s1.val < 3 ∧ s2.val < 3 ∧ s1 ≠ s ∧ s2 ≠ s ∧ s1 ≠ s2 ∧ σ p2.1 s2 = s := by
+  have hstep3 : ∀ s : Fin 6, s.val < 3 → TorusTurn hb σ (torusV n es.length v c a b) s := by
     intro s hs
     let u0 := torusV n es.length v c a b
     let s1 := σ u0 s
     have hs1 : s1.val < 3 := sigma_lt3_of_holeFree hfix v c a b hhf s hs
     let p1 := colWire n es hb (u0, s1)
     have hp1_f : netStep (colWire n es hb) σ (u0, s) = p1 := rfl
-    have hp1_id : torusId n es.length p1.1 = some (v, c) := by
-      have ht := torus_step_coord (hb := hb) v c a b s1 hs1
-      change torusId n es.length (colWire n es hb (u0, s1)).1 = some (v, c)
-      rw [ht, torusId_torusV]
+    have hp1_id : torusId n es.length p1.1 = some (v, c) :=
+      torusId_netStep_of_holeFree hfix v c a b hhf s hs
     have hp1_snd : p1.2 = s1 := congrArg Prod.snd (torus_step_coord (hb := hb) v c a b s1 hs1)
     let s2 := σ p1.1 s1
     let p2 := colWire n es hb (p1.1, s2)
@@ -1145,35 +1130,11 @@ private theorem holeFree_cycle {n : ℕ} {es : List (ℕ × ℕ)}
       rw [← hp2_f, ← hp1_f]; exact htri (u0, s) hp_act
     have hp2_inv : (p2.1, σ p2.1 p2.2) = (colWire n es hb).symm (u0, s) :=
       (Equiv.eq_symm_apply _).2 hcube
-    have hp2_id : torusId n es.length p2.1 = some (v, c) := by
-      have hfst := congrArg Prod.fst hp2_inv
-      dsimp only at hfst
-      rw [hfst]
-      change torusId n es.length (colWireBwd n es hb (torusV n es.length v c a b, s)).1 =
-        some (v, c)
-      by_cases hs0 : s = 0
-      · subst hs0; rw [colWireBwd_torus_0, torusId_torusV]
-      by_cases hs1' : s = 1
-      · subst hs1'; rw [colWireBwd_torus_1, torusId_torusV]
-      have hs2' : s = 2 := Fin.ext (by
-        have h0 : s.val ≠ 0 := fun h => hs0 (Fin.ext h)
-        have h1 : s.val ≠ 1 := fun h => hs1' (Fin.ext h)
-        omega)
-      subst hs2'; rw [colWireBwd_torus_2, torusId_torusV]
-    have hp2_s3 : σ p2.1 p2.2 = s := by
-      have hsnd := congrArg Prod.snd hp2_inv
-      dsimp only at hsnd
-      rw [hsnd]
-      change (colWireBwd n es hb (torusV n es.length v c a b, s)).2 = s
-      by_cases hs0 : s = 0
-      · subst hs0; rw [colWireBwd_torus_0]
-      by_cases hs1' : s = 1
-      · subst hs1'; rw [colWireBwd_torus_1]
-      have hs2' : s = 2 := Fin.ext (by
-        have h0 : s.val ≠ 0 := fun h => hs0 (Fin.ext h)
-        have h1 : s.val ≠ 1 := fun h => hs1' (Fin.ext h)
-        omega)
-      subst hs2'; rw [colWireBwd_torus_2]
+    have hprev := torus_back (hb := hb) v c a b s hs
+    dsimp only at hprev
+    rw [← hp2_inv] at hprev
+    dsimp only at hprev
+    obtain ⟨hp2_id, hp2_s3⟩ := hprev
     have hs2 : s2.val < 3 := by
       by_contra hge
       have h3 : 3 ≤ s2.val := by omega
@@ -1185,13 +1146,11 @@ private theorem holeFree_cycle {n : ℕ} {es : List (ℕ × ℕ)}
       have htor1 : (torusId n es.length p1.1).isSome := by rw [hp1_id]; rfl
       have hdiff := torusId_wire_nonTorus (hb := hb) (p1.1, s2) hact2 h3 htor1
       exact hdiff (hp2_id.trans hp1_id.symm)
-    have hp2_snd : p2.2 = s2 := by
-      have ht1 := torus_step_coord (hb := hb) v c a b s1 hs1
-      have ht2 : p2 = colWire n es hb ((colWire n es hb (torusV n es.length v c a b, s1)).1, s2) :=
-        rfl
-      rw [ht1] at ht2; dsimp only at ht2
-      rw [torus_step_coord (hb := hb) _ _ _ _ s2 hs2] at ht2
-      exact congrArg Prod.snd ht2
+    have ht1 := torus_step_coord (hb := hb) v c a b s1 hs1
+    have ht2 : p2 = colWire n es hb ((colWire n es hb (u0, s1)).1, s2) := rfl
+    rw [ht1] at ht2; dsimp only at ht2
+    rw [torus_step_coord (hb := hb) _ _ _ _ s2 hs2] at ht2
+    have hp2_snd : p2.2 = s2 := congrArg Prod.snd ht2
     rw [hp2_snd] at hp2_s3
     have hdisp :
         let da (t : Fin 6) : ℕ := if t = 0 then 1 else if t = 1 then 0 else 5
@@ -1199,11 +1158,6 @@ private theorem holeFree_cycle {n : ℕ} {es : List (ℕ × ℕ)}
         (a.val + da s1 + da s2 + da s) % 6 = a.val ∧
         (b.val + db s1 + db s2 + db s) % colQ es.length = b.val := by
       intro da db
-      have ht1 := torus_step_coord (hb := hb) v c a b s1 hs1
-      have ht2 : p2 = colWire n es hb ((colWire n es hb (torusV n es.length v c a b, s1)).1, s2) :=
-        rfl
-      rw [ht1] at ht2; dsimp only at ht2
-      rw [torus_step_coord (hb := hb) _ _ _ _ s2 hs2] at ht2
       have ht3 : colWire n es hb (p2.1, s) = (torusV n es.length v c a b, s) := by
         calc colWire n es hb (p2.1, s)
             = colWire n es hb (p2.1, σ p2.1 s2) := by rw [hp2_s3]
@@ -1220,183 +1174,88 @@ private theorem holeFree_cycle {n : ℕ} {es : List (ℕ × ℕ)}
       · simpa [db, Nat.add_mod, Nat.mod_mod] using hbeq
     have hneq : s1 ≠ s ∧ s2 ≠ s ∧ s1 ≠ s2 :=
       holeFree_step_ne hQ6 b.isLt s s1 s2 hs hs1 hs2 hdisp.1 hdisp.2
-    exact ⟨hs1, hs2, hneq.1, hneq.2.1, hneq.2.2, hp2_s3⟩
-  obtain ⟨hs1_2, hs2_2, hne_2a, hne_2b, hne_2c, hs3_2⟩ := hstep3 2 (by decide)
-  obtain ⟨hs1_0, hs2_0, hne_0a, hne_0b, hne_0c, hs3_0⟩ := hstep3 0 (by decide)
-  obtain ⟨hs1_1, hs2_1, hne_1a, hne_1b, hne_1c, hs3_1⟩ := hstep3 1 (by decide)
+    rw [netStep_fst_of_return hcube] at hp2_s3
+    exact ⟨hs1, hneq.1, hs2, hneq.2.1, hneq.2.2, hp2_s3⟩
+  have ht2 := hstep3 2 (by decide)
+  have ht0 := hstep3 0 (by decide)
+  have ht1 := hstep3 1 (by decide)
+  obtain ⟨ha1, hb1⟩ := torus_succ_prev a b
   have h2_01 : σ (torusV n es.length v c a b) 2 = 1 ∨ σ (torusV n es.length v c a b) 2 = 0 := by
     by_cases h : σ (torusV n es.length v c a b) 2 = 1
     · exact Or.inl h
-    · exact Or.inr (fin6_third _ 2 1 0 hs1_2 (by decide) (by decide) (by decide)
-        (by decide) (by decide) (by decide) hne_2a h)
+    · exact Or.inr (fin6_third _ 2 1 0 ht2.1 (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) ht2.2.1 h)
   rcases h2_01 with h21 | h20
   · left
     have h02 : σ (torusV n es.length v c a b) 0 = 2 := by
       have hne1 : σ (torusV n es.length v c a b) 0 ≠ 1 := fun h =>
         absurd ((σ _).injective (h.trans h21.symm)) (by decide)
-      exact fin6_third _ 0 1 2 hs1_0 (by decide) (by decide) (by decide)
-        (by decide) (by decide) (by decide) hne_0a hne1
+      exact fin6_third _ 0 1 2 ht0.1 (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) ht0.2.1 hne1
     have h10 : σ (torusV n es.length v c a b) 1 = 0 := by
       have hne2 : σ (torusV n es.length v c a b) 1 ≠ 2 := fun h =>
         absurd ((σ _).injective (h.trans h02.symm)) (by decide)
-      exact fin6_third _ 1 2 0 hs1_1 (by decide) (by decide) (by decide)
-        (by decide) (by decide) (by decide) hne_1a hne2
+      exact fin6_third _ 1 2 0 ht1.1 (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) ht1.2.1 hne2
     have hd_ab : isDown n es.length σ v c a b := by
-      dsimp only [isDown]
-      have h_s2 : σ (colWire n es hb (torusV n es.length v c a b, 1)).1 1 = 0 := by
-        rw [h21] at hs2_2 hne_2b hne_2c
-        exact fin6_third _ 2 1 0 hs2_2 (by decide) (by decide) (by decide)
-          (by decide) (by decide) (by decide) hne_2b hne_2c.symm
-      have hp1 : colWire n es hb (torusV n es.length v c a b, 1) =
-          (torusV n es.length v c a ⟨(b.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩, 1) :=
-        colWireFwd_torus_1 (hb := hb) v c a b
-      rw [hp1] at h_s2
-      have h_s3 : σ (colWire n es hb (torusV n es.length v c a
-          ⟨(b.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩, 0)).1 0 = 2 := by
-        rw [h21, hp1] at hs3_2; dsimp only at hs3_2; rwa [h_s2] at hs3_2
-      rw [show (colWire n es hb (torusV n es.length v c a
-          ⟨(b.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩, 0)).1 =
-          torusV n es.length v c ⟨(a.val + 1) % 6, Nat.mod_lt _ (by decide)⟩
-            ⟨(b.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ from
-            congrArg Prod.fst (colWireFwd_torus_0 (hb := hb) ..)] at h_s3
+      obtain ⟨h_s2, h_s3⟩ := ht2.next h21 0 (by decide)
+      rw [colWireFwd_torus_1] at h_s2
+      rw [colWireBwd_torus_2] at h_s3
       exact ⟨h21, h_s2, h_s3⟩
     have hd_ambm : isDown n es.length σ v c am bm := by
+      obtain ⟨h_s2, h_s3⟩ := ht0.next h02 1 (by decide)
+      rw [colWireFwd_torus_2] at h_s2
+      rw [colWireBwd_torus_0] at h_s3
       dsimp only [isDown]
-      have ha1 : (⟨(am.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ : Fin 6) = a :=
-        Fin.ext (by dsimp [am]; omega)
-      have hb1 : (⟨(bm.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ : Fin (colQ es.length)) = b :=
-        Fin.ext (colQ_add_sub_one b.isLt)
       rw [ha1, hb1]
-      have h_s2 : σ (colWire n es hb (torusV n es.length v c a b, 2)).1 2 = 1 := by
-        rw [h02] at hs2_0 hne_0b hne_0c
-        exact fin6_third _ 0 2 1 hs2_0 (by decide) (by decide) (by decide)
-          (by decide) (by decide) (by decide) hne_0b hne_0c.symm
-      have hp1 : colWire n es hb (torusV n es.length v c a b, 2) =
-          (torusV n es.length v c am bm, 2) := colWireFwd_torus_2 (hb := hb) v c a b
-      rw [hp1] at h_s2
-      have h_s3 : σ (colWire n es hb (torusV n es.length v c am bm, 1)).1 1 = 0 := by
-        rw [h02, hp1] at hs3_0; dsimp only at hs3_0; rwa [h_s2] at hs3_0
-      have hp2 : (colWire n es hb (torusV n es.length v c am bm, 1)).1 =
-          torusV n es.length v c am b := by
-        rw [show (colWire n es hb (torusV n es.length v c am bm, 1)).1 =
-            torusV n es.length v c am ⟨(bm.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ from
-            congrArg Prod.fst (colWireFwd_torus_1 (hb := hb) ..), hb1]
-      rw [hp2] at h_s3
       exact ⟨h_s2, h_s3, h02⟩
     have hd_abm : isDown n es.length σ v c a bm := by
+      obtain ⟨h_s2, h_s3⟩ := ht1.next h10 2 (by decide)
+      rw [colWireFwd_torus_0] at h_s2
+      rw [colWireBwd_torus_1] at h_s3
       dsimp only [isDown]
-      have hb1 : (⟨(bm.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ : Fin (colQ es.length)) = b :=
-        Fin.ext (colQ_add_sub_one b.isLt)
       rw [hb1]
-      have h_s2 : σ (colWire n es hb (torusV n es.length v c a b, 0)).1 0 = 2 := by
-        rw [h10] at hs2_1 hne_1b hne_1c
-        exact fin6_third _ 1 0 2 hs2_1 (by decide) (by decide) (by decide)
-          (by decide) (by decide) (by decide) hne_1b hne_1c.symm
-      have hp1 : colWire n es hb (torusV n es.length v c a b, 0) =
-          (torusV n es.length v c ⟨(a.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ b, 0) :=
-        colWireFwd_torus_0 (hb := hb) v c a b
-      rw [hp1] at h_s2
-      have h_s3 : σ (colWire n es hb (torusV n es.length v c
-          ⟨(a.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ b, 2)).1 2 = 1 := by
-        rw [h10, hp1] at hs3_1; dsimp only at hs3_1; rwa [h_s2] at hs3_1
-      have hp2 : (colWire n es hb (torusV n es.length v c
-          ⟨(a.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ b, 2)).1 =
-          torusV n es.length v c a bm := by
-        change (colWireFwd n es hb _).1 = _
-        rw [colWireFwd_torus_2]; dsimp only; congr 1; exact Fin.ext (by dsimp only; omega)
-      rw [hp2] at h_s3
       exact ⟨h_s3, h10, h_s2⟩
     exact ⟨h21, h02, h10, hd_ab, hd_ambm, hd_abm⟩
   · right
     have h01 : σ (torusV n es.length v c a b) 0 = 1 := by
       by_contra h
       have h02 : σ (torusV n es.length v c a b) 0 = 2 :=
-        fin6_third _ 0 1 2 hs1_0 (by decide) (by decide) (by decide)
-          (by decide) (by decide) (by decide) hne_0a h
+        fin6_third _ 0 1 2 ht0.1 (by decide) (by decide) (by decide)
+          (by decide) (by decide) (by decide) ht0.2.1 h
       have h1ne0 : σ (torusV n es.length v c a b) 1 ≠ 0 := fun h' =>
         absurd ((σ _).injective (h'.trans h20.symm)) (by decide)
       have h1ne2 : σ (torusV n es.length v c a b) 1 ≠ 2 := fun h' =>
         absurd ((σ _).injective (h'.trans h02.symm)) (by decide)
-      exact hne_1a (fin6_third _ 0 2 1 hs1_1 (by decide) (by decide) (by decide)
+      exact ht1.2.1 (fin6_third _ 0 2 1 ht1.1 (by decide) (by decide) (by decide)
         (by decide) (by decide) (by decide) h1ne0 h1ne2)
     have h12 : σ (torusV n es.length v c a b) 1 = 2 := by
       have hne0 : σ (torusV n es.length v c a b) 1 ≠ 0 := fun h' =>
         absurd ((σ _).injective (h'.trans h20.symm)) (by decide)
-      exact fin6_third _ 1 0 2 hs1_1 (by decide) (by decide) (by decide)
-        (by decide) (by decide) (by decide) hne_1a hne0
+      exact fin6_third _ 1 0 2 ht1.1 (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) ht1.2.1 hne0
     have hu_ab : isUp n es.length σ v c a b := by
-      dsimp only [isUp]
-      have h_s2 : σ (colWire n es hb (torusV n es.length v c a b, 0)).1 0 = 1 := by
-        rw [h20] at hs2_2 hne_2b hne_2c
-        exact fin6_third _ 2 0 1 hs2_2 (by decide) (by decide) (by decide)
-          (by decide) (by decide) (by decide) hne_2b hne_2c.symm
-      have hp1 : colWire n es hb (torusV n es.length v c a b, 0) =
-          (torusV n es.length v c ⟨(a.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ b, 0) :=
-        colWireFwd_torus_0 (hb := hb) v c a b
-      rw [hp1] at h_s2
-      have h_s3 : σ (colWire n es hb (torusV n es.length v c
-          ⟨(a.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ b, 1)).1 1 = 2 := by
-        rw [h20, hp1] at hs3_2; dsimp only at hs3_2; rwa [h_s2] at hs3_2
-      rw [show (colWire n es hb (torusV n es.length v c
-          ⟨(a.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ b, 1)).1 =
-          torusV n es.length v c ⟨(a.val + 1) % 6, Nat.mod_lt _ (by decide)⟩
-            ⟨(b.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ from
-            congrArg Prod.fst (colWireFwd_torus_1 (hb := hb) ..)] at h_s3
+      obtain ⟨h_s2, h_s3⟩ := ht2.next h20 1 (by decide)
+      rw [colWireFwd_torus_0] at h_s2
+      rw [colWireBwd_torus_2] at h_s3
       exact ⟨h20, h_s2, h_s3⟩
     have hu_amb : isUp n es.length σ v c am b := by
+      obtain ⟨h_s2, h_s3⟩ := ht0.next h01 2 (by decide)
+      rw [colWireFwd_torus_1] at h_s2
+      rw [colWireBwd_torus_0] at h_s3
       dsimp only [isUp]
-      have ha1 : (⟨(am.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ : Fin 6) = a :=
-        Fin.ext (by dsimp [am]; omega)
       rw [ha1]
-      have h_s2 : σ (colWire n es hb (torusV n es.length v c a b, 1)).1 1 = 2 := by
-        rw [h01] at hs2_0 hne_0b hne_0c
-        exact fin6_third _ 0 1 2 hs2_0 (by decide) (by decide) (by decide)
-          (by decide) (by decide) (by decide) hne_0b hne_0c.symm
-      have hp1 : colWire n es hb (torusV n es.length v c a b, 1) =
-          (torusV n es.length v c a ⟨(b.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩, 1) :=
-        colWireFwd_torus_1 (hb := hb) v c a b
-      rw [hp1] at h_s2
-      have h_s3 : σ (colWire n es hb (torusV n es.length v c a
-          ⟨(b.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩, 2)).1 2 = 0 := by
-        rw [h01, hp1] at hs3_0; dsimp only at hs3_0; rwa [h_s2] at hs3_0
-      have hp2 : (colWire n es hb (torusV n es.length v c a
-          ⟨(b.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩, 2)).1 =
-          torusV n es.length v c am b := by
-        change (colWireFwd n es hb _).1 = _
-        rw [colWireFwd_torus_2]; dsimp only; congr 1; exact Fin.ext (colQ_sub_add_one b.isLt)
-      rw [hp2] at h_s3
       exact ⟨h_s3, h01, h_s2⟩
     have hu_ambm : isUp n es.length σ v c am bm := by
+      obtain ⟨h_s2, h_s3⟩ := ht1.next h12 0 (by decide)
+      rw [colWireFwd_torus_2] at h_s2
+      rw [colWireBwd_torus_1] at h_s3
       dsimp only [isUp]
-      have ha1 : (⟨(am.val + 1) % 6, Nat.mod_lt _ (by decide)⟩ : Fin 6) = a :=
-        Fin.ext (by dsimp [am]; omega)
-      have hb1 : (⟨(bm.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ : Fin (colQ es.length)) = b :=
-        Fin.ext (colQ_add_sub_one b.isLt)
       rw [ha1, hb1]
-      have h_s2 : σ (colWire n es hb (torusV n es.length v c a b, 2)).1 2 = 0 := by
-        rw [h12] at hs2_1 hne_1b hne_1c
-        exact fin6_third _ 1 2 0 hs2_1 (by decide) (by decide) (by decide)
-          (by decide) (by decide) (by decide) hne_1b hne_1c.symm
-      have hp1 : colWire n es hb (torusV n es.length v c a b, 2) =
-          (torusV n es.length v c am bm, 2) := colWireFwd_torus_2 (hb := hb) v c a b
-      rw [hp1] at h_s2
-      have h_s3 : σ (colWire n es hb (torusV n es.length v c am bm, 0)).1 0 = 1 := by
-        rw [h12, hp1] at hs3_1; dsimp only at hs3_1; rwa [h_s2] at hs3_1
-      have hp2 : (colWire n es hb (torusV n es.length v c am bm, 0)).1 =
-          torusV n es.length v c a bm := by
-        change (colWireFwd n es hb _).1 = _
-        rw [colWireFwd_torus_0, ha1]
-      rw [hp2] at h_s3
       exact ⟨h_s2, h_s3, h12⟩
     exact ⟨h20, h01, h12, hu_ab, hu_amb, hu_ambm⟩
 
-private theorem isDownV_step_b {n : ℕ} {es : List (ℕ × ℕ)}
-    {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
-    {σ : Fin (colV n es.length) → Equiv.Perm (Fin 6)}
-    (hfix : ∀ p, colIsLoop n es hb p = true → σ p.1 p.2 = p.2)
-    (htri : ∀ p, colIsLoop n es hb p = false →
-      netStep (colWire n es hb) σ
-        (netStep (colWire n es hb) σ (netStep (colWire n es hb) σ p)) = p)
+private theorem isDownV_step_b
     (v : Fin n) (c : Fin 3) (a : Fin 6) (b : Fin (colQ es.length))
     (hhf1 : isHoleFree es.length a.val b.val)
     (hhf2 : isHoleFree es.length a.val ((b.val + 1) % colQ es.length)) :
@@ -1422,27 +1281,19 @@ private theorem isDownV_step_b {n : ℕ} {es : List (ℕ × ℕ)}
       have h := hd_abm.1; rwa [hbm] at h
     · rw [hd2] at h20; exact absurd h20 (by decide)
 
-private theorem isDownV_step_a {n : ℕ} {es : List (ℕ × ℕ)}
-    {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
-    {σ : Fin (colV n es.length) → Equiv.Perm (Fin 6)}
-    (hfix : ∀ p, colIsLoop n es hb p = true → σ p.1 p.2 = p.2)
-    (htri : ∀ p, colIsLoop n es hb p = false →
-      netStep (colWire n es hb) σ
-        (netStep (colWire n es hb) σ (netStep (colWire n es hb) σ p)) = p)
+private theorem isDownV_step_a
     (v : Fin n) (c : Fin 3) (a : Fin 6) (b : Fin (colQ es.length))
     (hhf1 : isHoleFree es.length a.val b.val)
     (hhf2 : isHoleFree es.length ((a.val + 1) % 6) b.val) :
     let a1 : Fin 6 := ⟨(a.val + 1) % 6, Nat.mod_lt _ (by decide)⟩
     σ (torusV n es.length v c a b) 2 = 1 ↔ σ (torusV n es.length v c a1 b) 2 = 1 := by
   intro a1
-  have hQ : 0 < colQ es.length := by unfold colQ; omega
   have h1 := holeFree_cycle hfix htri v c a b hhf1
   have h2 := holeFree_cycle hfix htri v c a1 b hhf2
   constructor
   · intro hd
     rcases h1 with ⟨_, _, _, _, _, hd_abm⟩ | ⟨h20, _⟩
-    · have hbm1 : (⟨((b.val + colQ es.length - 1) % colQ es.length + 1) % colQ es.length,
-          Nat.mod_lt _ hQ⟩ : Fin (colQ es.length)) = b := Fin.ext (colQ_add_sub_one b.isLt)
+    · have hbm1 := (torus_succ_prev a b).2
       have h02 : σ (torusV n es.length v c a1 b) 0 = 2 := by
         have h := hd_abm.2.2; rwa [hbm1] at h
       rcases h2 with ⟨hd2, _⟩ | ⟨_, h01, _⟩
@@ -1456,6 +1307,38 @@ private theorem isDownV_step_a {n : ℕ} {es : List (ℕ × ℕ)}
       rcases h2 with ⟨_, h02, _⟩ | ⟨h20, _⟩
       · rw [h01] at h02; exact absurd h02 (by decide)
       · rw [hd2] at h20; exact absurd h20 (by decide)
+
+-- The orientation is constant along a whole hole-free column.
+private theorem isDownV_col (v : Fin n) (c : Fin 3) (a : Fin 6)
+    (hhf : ∀ b, isHoleFree es.length a.val b) (b : Fin (colQ es.length)) :
+    σ (torusV n es.length v c a b) 2 = 1 ↔
+      σ (torusV n es.length v c a ⟨0, by unfold colQ; omega⟩) 2 = 1 := by
+  rcases b with ⟨k, hk⟩
+  induction k with
+  | zero => exact Iff.rfl
+  | succ k ih =>
+    have hstep := isDownV_step_b hfix htri v c a ⟨k, by omega⟩ (hhf k) (hhf _)
+    have hmk : (⟨(k + 1) % colQ es.length, Nat.mod_lt _ (by unfold colQ; omega)⟩ :
+        Fin (colQ es.length)) = ⟨k + 1, hk⟩ := Fin.ext (Nat.mod_eq_of_lt hk)
+    rw [hmk] at hstep
+    exact hstep.symm.trans (ih (by omega))
+
+private theorem sigma_g3_up (v : Fin n) (c : Fin 3)
+    (hup : σ (torusV n es.length v c 5 ⟨3 * es.length, by unfold colQ; omega⟩) 2 ≠ 1) :
+    σ (g3V n es.length v 1 ⟨c.val, by omega⟩) 1 = 2 := by
+  have h5 := holeFree_cycle hfix htri v c 5 ⟨3 * es.length, by unfold colQ; omega⟩
+    (isHoleFree_col5 es.length _)
+  rcases h5 with ⟨h, _⟩ | ⟨_, _, _, hu, _, _⟩
+  · exact absurd h hup
+  · have h := hu.2.2
+    have hb1 : (⟨(3 * es.length + 1) % colQ es.length, Nat.mod_lt _ (by unfold colQ; omega)⟩ :
+        Fin (colQ es.length)) = ⟨3 * es.length + 1, by unfold colQ; omega⟩ :=
+      Fin.ext (Nat.mod_eq_of_lt (by unfold colQ; omega))
+    rw [hb1] at h
+    rw [(g3V_torus (e := es.length) v ⟨c.val, by omega⟩ c.isLt).2.1]
+    exact h
+
+end
 
 theorem colorable_of_triPartition {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2)
@@ -1471,17 +1354,7 @@ theorem colorable_of_triPartition {n : ℕ} {es : List (ℕ × ℕ)}
   let flag (v : Fin n) (c : Fin 3) : Prop := σ (torusV n es.length v c 2 b0) 2 = 1
   have hcol2 : ∀ (v : Fin n) (c : Fin 3) (b : Fin (colQ es.length)),
       σ (torusV n es.length v c 2 b) 2 = 1 ↔ flag v c := by
-    intro v c b
-    rcases b with ⟨k, hk⟩
-    induction k with
-    | zero => exact Iff.rfl
-    | succ k ih =>
-      have hstep := isDownV_step_b hfix htri v c 2 ⟨k, by omega⟩
-        (isHoleFree_col2 es.length k) (isHoleFree_col2 es.length _)
-      have hmk : (⟨(k + 1) % colQ es.length, Nat.mod_lt _ (by unfold colQ; omega)⟩ :
-          Fin (colQ es.length)) = ⟨k + 1, hk⟩ := Fin.ext (Nat.mod_eq_of_lt hk)
-      rw [hmk] at hstep
-      exact hstep.symm.trans (ih (by omega))
+    exact fun v c => isDownV_col hfix htri v c 2 (isHoleFree_col2 es.length)
   have hrow : ∀ (v : Fin n) (c : Fin 3) (a : Fin 6),
       σ (torusV n es.length v c a b3e2) 2 = 1 ↔ flag v c := by
     intro v c a
@@ -1506,49 +1379,16 @@ theorem colorable_of_triPartition {n : ℕ} {es : List (ℕ × ℕ)}
   have hcol5 : ∀ (v : Fin n) (c : Fin 3) (b : Fin (colQ es.length)),
       σ (torusV n es.length v c 5 b) 2 = 1 ↔ flag v c := by
     intro v c b
-    have hsame : ∀ k (hk : k < colQ es.length),
-        σ (torusV n es.length v c 5 ⟨k, hk⟩) 2 = 1 ↔ σ (torusV n es.length v c 5 b0) 2 = 1 := by
-      intro k hk
-      induction k with
-      | zero => exact Iff.rfl
-      | succ k ih =>
-        have hstep := isDownV_step_b hfix htri v c 5 ⟨k, by omega⟩
-          (isHoleFree_col5 es.length k) (isHoleFree_col5 es.length _)
-        have hmk : (⟨(k + 1) % colQ es.length, Nat.mod_lt _ (by unfold colQ; omega)⟩ :
-            Fin (colQ es.length)) = ⟨k + 1, hk⟩ := Fin.ext (Nat.mod_eq_of_lt hk)
-        rw [hmk] at hstep
-        exact hstep.symm.trans (ih (by omega))
-    exact (hsame b.val b.isLt).trans ((hsame b3e2.val b3e2.isLt).symm.trans (hrow v c 5))
+    have hsame := isDownV_col hfix htri v c 5 (isHoleFree_col5 es.length)
+    exact (hsame b).trans ((hsame b3e2).symm.trans (hrow v c 5))
   have hg3_ok : ∀ v : Fin n, flag v 0 ∨ flag v 1 ∨ flag v 2 := by
     intro v
     by_contra hnone
     push Not at hnone
     obtain ⟨hf0, hf1, hf2⟩ := hnone
     have hQ : 0 < colQ es.length := by unfold colQ; omega
-    have hup0 : σ (g3V n es.length v 1 0) 1 = 2 := by
-      have h5 := holeFree_cycle hfix htri v 0 5 ⟨3 * es.length, by unfold colQ; omega⟩
-        (isHoleFree_col5 es.length _)
-      have hnf : ¬ σ (torusV n es.length v 0 5 ⟨3 * es.length, by unfold colQ; omega⟩) 2 = 1 := by
-        rw [hcol5]; exact hf0
-      rcases h5 with ⟨h, _⟩ | ⟨_, _, _, hu, _, _⟩
-      · exact absurd h hnf
-      · have h := hu.2.2
-        have hb1 : (⟨(3 * es.length + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ :
-            Fin (colQ es.length)) = ⟨3 * es.length + 1, by unfold colQ; omega⟩ :=
-          Fin.ext (Nat.mod_eq_of_lt (by unfold colQ; omega))
-        rw [hb1] at h; exact h
-    have hup1 : σ (g3V n es.length v 1 1) 1 = 2 := by
-      have h5 := holeFree_cycle hfix htri v 1 5 ⟨3 * es.length, by unfold colQ; omega⟩
-        (isHoleFree_col5 es.length _)
-      have hnf : ¬ σ (torusV n es.length v 1 5 ⟨3 * es.length, by unfold colQ; omega⟩) 2 = 1 := by
-        rw [hcol5]; exact hf1
-      rcases h5 with ⟨h, _⟩ | ⟨_, _, _, hu, _, _⟩
-      · exact absurd h hnf
-      · have h := hu.2.2
-        have hb1 : (⟨(3 * es.length + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ :
-            Fin (colQ es.length)) = ⟨3 * es.length + 1, by unfold colQ; omega⟩ :=
-          Fin.ext (Nat.mod_eq_of_lt (by unfold colQ; omega))
-        rw [hb1] at h; exact h
+    have hup0 := sigma_g3_up hfix htri v 0 (by rw [Ne, hcol5]; exact hf0)
+    have hup1 := sigma_g3_up hfix htri v 1 (by rw [Ne, hcol5]; exact hf1)
     have hup2 : σ (g3V n es.length v 2 2) 0 = 1 := by
       have hr := holeFree_cycle hfix htri v 2 1 b3e2 (isHoleFree_row3e2 es.length 1)
       have hnf : ¬ σ (torusV n es.length v 2 1 b3e2) 2 = 1 := by rw [hrow]; exact hf2
@@ -1557,21 +1397,9 @@ theorem colorable_of_triPartition {n : ℕ} {es : List (ℕ × ℕ)}
       · have h := hu.2.1
         have hbm : (⟨(b3e2.val + colQ es.length - 1) % colQ es.length, Nat.mod_lt _ hQ⟩ :
             Fin (colQ es.length)) = ⟨3 * es.length + 1, by unfold colQ; omega⟩ := by
-          apply Fin.ext
-          change (3 * es.length + 2 + colQ es.length - 1) % colQ es.length = 3 * es.length + 1
-          have hQ' : 3 * es.length + 6 = colQ es.length := by unfold colQ; omega
-          rw [show 3 * es.length + 2 + colQ es.length - 1 =
-              (3 * es.length + 1) + colQ es.length by omega,
-            Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        have ham1 : (⟨((1 : Fin 6).val + 5) % 6 + 1, by decide⟩ : Fin 6) =
-            (⟨((1 : Fin 6).val + 5) % 6 + 1, by decide⟩ : Fin 6) := rfl
-        have hveq : torusV n es.length v 2
-            ⟨((⟨((1 : Fin 6).val + 5) % 6, Nat.mod_lt _ (by decide)⟩ : Fin 6).val + 1) % 6,
-              Nat.mod_lt _ (by decide)⟩
-            ⟨(b3e2.val + colQ es.length - 1) % colQ es.length, Nat.mod_lt _ hQ⟩ =
-            g3V n es.length v 2 2 := by
-          rw [hbm]; rfl
-        rwa [hveq] at h
+          exact Fin.ext (colQ_prev_succ (e := es.length) (b := 3 * es.length + 1)
+            (by unfold colQ; omega))
+        rw [hbm] at h; exact h
     have hforce : ∀ (idx : Fin 4), (idx = 0 ∨ idx = 1) →
         f (f (g3V n es.length v 0 idx, 4)) = (g3V n es.length v 2 2, 5) := by
       intro idx hidx01
@@ -1582,106 +1410,54 @@ theorem colorable_of_triPartition {n : ℕ} {es : List (ℕ × ℕ)}
       have hcube : f (f (f (g3V n es.length v 0 idx, 4))) = (g3V n es.length v 0 idx, 4) :=
         htri _ hact0
       have hp2_vert : (f (f (g3V n es.length v 0 idx, 4))).1 = g3V n es.length v 2 2 := by
-        have hinv : ((f (f (g3V n es.length v 0 idx, 4))).1,
-            σ (f (f (g3V n es.length v 0 idx, 4))).1
-              (f (f (g3V n es.length v 0 idx, 4))).2) =
-            (colWire n es hb).symm (g3V n es.length v 0 idx, 4) :=
-          (Equiv.eq_symm_apply _).2 hcube
-        have hfst := congrArg Prod.fst hinv
-        rw [hfst]
+        rw [netStep_fst_of_return hcube]
         change (colWireBwd n es hb (g3V n es.length v 0 idx, 4)).1 = g3V n es.length v 2 2
         rw [colWireBwd_g3V _ _ _ _ (Or.inr (by decide))]
         rcases hidx01 with rfl | rfl <;> rfl
+      have hlt : idx.val < 3 := by rcases hidx01 with rfl | rfl <;> decide
+      have hne2 : idx.val ≠ 2 := by rcases hidx01 with rfl | rfl <;> decide
+      obtain ⟨hg0, hg1, _⟩ := g3V_torus (e := es.length) v idx hlt
+      have hid_ne : torusId n es.length (f (f (g3V n es.length v 0 idx, 4))).1 ≠
+          some (v, ⟨idx.val, hlt⟩) := by
+        rw [hp2_vert, torusId_g3V]
+        simp [Fin.ext_iff, hne2.symm]
       generalize hs1_eq : σ (g3V n es.length v 0 idx) 4 = s1
       have hf1 : f (g3V n es.length v 0 idx, 4) =
           colWire n es hb (g3V n es.length v 0 idx, s1) := by
         simp [f, netStep, vertexPerm, hs1_eq]
       fin_cases s1 <;> dsimp only at hs1_eq hf1
       · exfalso
-        have hlt : idx.val < 3 := by rcases hidx01 with rfl | rfl <;> decide
-        have hne2 : idx.val ≠ 2 := by rcases hidx01 with rfl | rfl <;> decide
-        have hg0 : g3V n es.length v 0 idx =
-            torusV n es.length v ⟨idx.val, hlt⟩ 0 ⟨3 * es.length, by unfold colQ; omega⟩ := by
-          simp [g3V, hlt]
         have hp1 : f (g3V n es.length v 0 idx, 4) =
             (torusV n es.length v ⟨idx.val, hlt⟩ 1
               ⟨3 * es.length, by unfold colQ; omega⟩, 0) := by
           rw [hf1, hg0]; exact colWireFwd_torus_0 (hb := hb) ..
         have hhf : isHoleFree es.length 1 (3 * es.length) := by
           simp [isHoleFree, isG3Hole, isG2Hole]
-        have hs2lt := sigma_lt3_of_holeFree hfix v ⟨idx.val, hlt⟩ 1
+        apply hid_ne
+        rw [hp1]
+        exact torusId_netStep_of_holeFree hfix v ⟨idx.val, hlt⟩ 1
           ⟨3 * es.length, by unfold colQ; omega⟩ hhf 0 (by decide)
-        have hid2 : torusId n es.length (f (f (g3V n es.length v 0 idx, 4))).1 =
-            some (v, ⟨idx.val, hlt⟩) := by
-          rw [hp1]
-          change torusId n es.length (colWire n es hb
-            (torusV n es.length v ⟨idx.val, hlt⟩ 1 ⟨3 * es.length, _⟩, _)).1 = _
-          rw [torus_step_coord (hb := hb) _ _ _ _ _ hs2lt, torusId_torusV]
-        rw [hp2_vert, torusId_g3V] at hid2
-        simp only [show (2 : Fin 4).val < 3 by decide, ↓reduceDIte, Option.some.injEq,
-          Prod.mk.injEq, Fin.ext_iff] at hid2
-        exact hne2 hid2.2.symm
       · exfalso
-        have hlt : idx.val < 3 := by rcases hidx01 with rfl | rfl <;> decide
-        have hg0 : g3V n es.length v 0 idx =
-            torusV n es.length v ⟨idx.val, hlt⟩ 0 ⟨3 * es.length, by unfold colQ; omega⟩ := by
-          simp [g3V, hlt]
-        have hg1 : g3V n es.length v 1 idx =
-            torusV n es.length v ⟨idx.val, hlt⟩ 0
-              ⟨3 * es.length + 1, by unfold colQ; omega⟩ := by
-          simp [g3V, hlt]
         have hp1 : f (g3V n es.length v 0 idx, 4) = (g3V n es.length v 1 idx, 1) := by
-          rw [hf1, hg0, hg1]
-          change colWireFwd n es hb (torusV n es.length v ⟨idx.val, hlt⟩ 0
-            ⟨3 * es.length, by unfold colQ; omega⟩, 1) = _
-          rw [colWireFwd_torus_1]; congr 1; congr 1
-          apply Fin.ext
-          change (3 * es.length + 1) % colQ es.length = 3 * es.length + 1
-          exact Nat.mod_eq_of_lt (by unfold colQ; omega)
+          rw [hf1]; exact colWireFwd_g3_01 (hb := hb) v idx hlt
         have hsig1 : σ (g3V n es.length v 1 idx) 1 = 2 := by
           rcases hidx01 with rfl | rfl
           · exact hup0
           · exact hup1
-        have hp2 : f (f (g3V n es.length v 0 idx, 4)) =
-            (torusV n es.length v ⟨idx.val, hlt⟩ 5 ⟨3 * es.length, by unfold colQ; omega⟩, 2) := by
-          rw [hp1]
-          simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, hsig1, colWire]
-          rw [hg1]
-          rw [colWireFwd_torus_2]; congr 1; congr 1
-          apply Fin.ext
-          change (3 * es.length + 1 + colQ es.length - 1) % colQ es.length = 3 * es.length
-          have hQ' : 3 * es.length + 6 = colQ es.length := by unfold colQ; omega
-          rw [show 3 * es.length + 1 + colQ es.length - 1 = 3 * es.length + colQ es.length by omega,
-            Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        rw [hp2] at hp2_vert
-        have hveq : g3V n es.length v 2 2 =
-            torusV n es.length v 2 1 ⟨3 * es.length + 1, by unfold colQ; omega⟩ := rfl
-        rw [hveq] at hp2_vert
-        have ha : (5 : Fin 6) = 1 := (torusV_inj hp2_vert).2.2.1
-        exact absurd ha (by decide)
+        apply hid_ne
+        rw [hp1]
+        simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, hsig1]
+        rw [hg1, torus_step_coord (hb := hb) _ _ _ _ 2 (by decide), torusId_torusV]
       · exfalso
-        have hlt : idx.val < 3 := by rcases hidx01 with rfl | rfl <;> decide
-        have hne2 : idx.val ≠ 2 := by rcases hidx01 with rfl | rfl <;> decide
-        have hg0 : g3V n es.length v 0 idx =
-            torusV n es.length v ⟨idx.val, hlt⟩ 0 ⟨3 * es.length, by unfold colQ; omega⟩ := by
-          simp [g3V, hlt]
         let bm : Fin (colQ es.length) :=
           ⟨(3 * es.length + colQ es.length - 1) % colQ es.length, Nat.mod_lt _ hQ⟩
         have hp1 : f (g3V n es.length v 0 idx, 4) =
             (torusV n es.length v ⟨idx.val, hlt⟩ 5 bm, 2) := by
           rw [hf1, hg0]; exact colWireFwd_torus_2 (hb := hb) ..
-        have hs2lt := sigma_lt3_of_holeFree hfix v ⟨idx.val, hlt⟩ 5 bm
+        apply hid_ne
+        rw [hp1]
+        exact torusId_netStep_of_holeFree hfix v ⟨idx.val, hlt⟩ 5 bm
           (isHoleFree_col5 es.length _) 2 (by decide)
-        have hid2 : torusId n es.length (f (f (g3V n es.length v 0 idx, 4))).1 =
-            some (v, ⟨idx.val, hlt⟩) := by
-          rw [hp1]
-          change torusId n es.length (colWire n es hb
-            (torusV n es.length v ⟨idx.val, hlt⟩ 5 bm, _)).1 = _
-          rw [torus_step_coord (hb := hb) _ _ _ _ _ hs2lt, torusId_torusV]
-        rw [hp2_vert, torusId_g3V] at hid2
-        simp only [show (2 : Fin 4).val < 3 by decide, ↓reduceDIte, Option.some.injEq,
-          Prod.mk.injEq, Fin.ext_iff] at hid2
-        exact hne2 hid2.2.symm
       · exfalso
         have hp1 : f (g3V n es.length v 0 idx, 4) =
             (g3V n es.length v 1 2, if idx = 0 then 3 else 4) := by
@@ -1780,37 +1556,24 @@ theorem colorable_of_triPartition {n : ℕ} {es : List (ℕ × ℕ)}
     let b1j : Fin (colQ es.length) := ⟨3 * j.val + 1, by unfold colQ; omega⟩
     have hQ : 0 < colQ es.length := by unfold colQ; omega
     have hne : u ≠ v := fun h => hedge.2.2 (congrArg Fin.val h)
+    have hbm : (⟨(b1j.val + colQ es.length - 1) % colQ es.length, Nat.mod_lt _ hQ⟩ :
+        Fin (colQ es.length)) = b0j :=
+      Fin.ext (colQ_prev_succ (e := es.length) (b := 3 * j.val) (by unfold colQ; omega))
+    have hbm1 : (⟨(b0j.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ :
+        Fin (colQ es.length)) = b1j := Fin.ext (Nat.mod_eq_of_lt b1j.isLt)
     have hd_u : σ (torusV n es.length u c 3 b0j) 2 = 1 := by
       have h23 := isDownV_step_a hfix htri u c 2 b1j (isHoleFree_col2 es.length _)
         (isHoleFree_col3_mod1 es.length j.val)
       have h3 : σ (torusV n es.length u c 3 b1j) 2 = 1 := h23.1 ((hcol2 u c b1j).2 hfu)
       have hc3 := holeFree_cycle hfix htri u c 3 b1j (isHoleFree_col3_mod1 es.length j.val)
       rcases hc3 with ⟨_, _, _, _, _, hd_abm⟩ | ⟨h20, _⟩
-      · have hbm : (⟨(b1j.val + colQ es.length - 1) % colQ es.length, Nat.mod_lt _ hQ⟩ :
-            Fin (colQ es.length)) = b0j := by
-          apply Fin.ext
-          change (3 * j.val + 1 + colQ es.length - 1) % colQ es.length = 3 * j.val
-          have hQ' : 3 * es.length + 6 = colQ es.length := by unfold colQ; omega
-          rw [show 3 * j.val + 1 + colQ es.length - 1 = 3 * j.val + colQ es.length by omega,
-            Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        have h := hd_abm.1; rwa [hbm] at h
+      · have h := hd_abm.1; rwa [hbm] at h
       · rw [h3] at h20; exact absurd h20 (by decide)
     have hd_v : σ (torusV n es.length v c 4 b1j) 1 = 0 := by
       have h5 := holeFree_cycle hfix htri v c 5 b1j (isHoleFree_col5 es.length _)
       have h5d : σ (torusV n es.length v c 5 b1j) 2 = 1 := (hcol5 v c b1j).2 hfv
       rcases h5 with ⟨_, _, _, _, hd_ambm, _⟩ | ⟨h20, _⟩
       · have h := hd_ambm.2.1
-        have hbm : (⟨(b1j.val + colQ es.length - 1) % colQ es.length, Nat.mod_lt _ hQ⟩ :
-            Fin (colQ es.length)) = b0j := by
-          apply Fin.ext
-          change (3 * j.val + 1 + colQ es.length - 1) % colQ es.length = 3 * j.val
-          have hQ' : 3 * es.length + 6 = colQ es.length := by unfold colQ; omega
-          rw [show 3 * j.val + 1 + colQ es.length - 1 = 3 * j.val + colQ es.length by omega,
-            Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        have hbm1 : (⟨(b0j.val + 1) % colQ es.length, Nat.mod_lt _ hQ⟩ :
-            Fin (colQ es.length)) = b1j := Fin.ext (by
-              have hQ' : 3 * es.length + 6 = colQ es.length := by unfold colQ; omega
-              exact Nat.mod_eq_of_lt (by dsimp only [b0j]; omega))
         rw [hbm, hbm1] at h; exact h
       · rw [h5d] at h20; exact absurd h20 (by decide)
     obtain ⟨hf1, hf2, hf3, hf4, hf5, hf6⟩ := colWireFwd_g2 (hb := hb) j c
@@ -1822,33 +1585,23 @@ theorem colorable_of_triPartition {n : ℕ} {es : List (ℕ × ℕ)}
         (torusV n es.length v c 4 b0j, 3) := htri _ hact0
     have hp2_vert : (f (f (torusV n es.length v c 4 b0j, 3))).1 =
         torusV n es.length u c 3 b0j := by
-      have hinv := (Equiv.eq_symm_apply (colWire n es hb)).2 hcube
-      have hfst : (f (f (torusV n es.length v c 4 b0j, 3))).1 =
-          ((colWire n es hb).symm (torusV n es.length v c 4 b0j, 3)).1 := by
-        simpa [vertexPerm] using congrArg Prod.fst hinv
-      rw [hfst]; exact congrArg Prod.fst hb1
-    generalize hs1_eq : σ (torusV n es.length v c 4 b0j) 3 = s1
+      rw [netStep_fst_of_return hcube]
+      exact congrArg Prod.fst hb1
+    have hs1lt := sigma_col4_lt4 hfix v c b0j
+    generalize hs1_eq : σ (torusV n es.length v c 4 b0j) 3 = s1 at hs1lt
     have hf1_eq : f (torusV n es.length v c 4 b0j, 3) =
         colWire n es hb (torusV n es.length v c 4 b0j, s1) := by
       simp [f, netStep, vertexPerm, hs1_eq]
     fin_cases s1 <;> dsimp only at hs1_eq hf1_eq
     · have hp1 : f (torusV n es.length v c 4 b0j, 3) = (torusV n es.length v c 5 b0j, 0) := by
         rw [hf1_eq]; exact colWireFwd_torus_0 (hb := hb) ..
-      have hs2lt := sigma_lt3_of_holeFree hfix v c 5 b0j
-        (isHoleFree_col5 es.length _) 0 (by decide)
-      have hid2 : torusId n es.length (f (f (torusV n es.length v c 4 b0j, 3))).1 =
-          some (v, c) := by
-        rw [hp1]
-        change torusId n es.length (colWire n es hb (torusV n es.length v c 5 b0j, _)).1 = _
-        rw [torus_step_coord (hb := hb) _ _ _ _ _ hs2lt, torusId_torusV]
-      rw [hp2_vert, torusId_torusV] at hid2
+      have hid2 := torusId_netStep_of_holeFree hfix v c 5 b0j (isHoleFree_col5 es.length _)
+        0 (by decide)
+      rw [← hp1, hp2_vert, torusId_torusV] at hid2
       exact hne (Prod.mk.inj (Option.some.inj hid2)).1
     · have hp1 : f (torusV n es.length v c 4 b0j, 3) = (torusV n es.length v c 4 b1j, 1) := by
         rw [hf1_eq]; change colWireFwd n es hb (torusV n es.length v c 4 b0j, 1) = _
-        rw [colWireFwd_torus_1]; congr 1; congr 1
-        exact Fin.ext (by
-          have hQ' : 3 * es.length + 6 = colQ es.length := by unfold colQ; omega
-          exact Nat.mod_eq_of_lt (by dsimp only [b0j]; omega))
+        rw [colWireFwd_torus_1, hbm1]
       rw [hp1] at hp2_vert
       simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, hd_v,
         colWire] at hp2_vert
@@ -1872,17 +1625,13 @@ theorem colorable_of_triPartition {n : ℕ} {es : List (ℕ × ℕ)}
               Nat.add_mod_right, Nat.mod_eq_of_lt (by unfold colQ; omega)]
           have hm : bmj.val % 3 = 2 := by omega
           simp [hm]
-      have hs2lt := sigma_lt3_of_holeFree hfix v c 3 bmj hhf_bm 2 (by decide)
-      have hid2 : torusId n es.length (f (f (torusV n es.length v c 4 b0j, 3))).1 =
-          some (v, c) := by
-        rw [hp1]
-        change torusId n es.length (colWire n es hb (torusV n es.length v c 3 bmj, _)).1 = _
-        rw [torus_step_coord (hb := hb) _ _ _ _ _ hs2lt, torusId_torusV]
-      rw [hp2_vert, torusId_torusV] at hid2
+      have hid2 := torusId_netStep_of_holeFree hfix v c 3 bmj hhf_bm 2 (by decide)
+      rw [← hp1, hp2_vert, torusId_torusV] at hid2
       exact hne (Prod.mk.inj (Option.some.inj hid2)).1
     · have hp1 : f (torusV n es.length v c 4 b0j, 3) = (torusV n es.length u c 4 b1j, 3) := by
         rw [hf1_eq]; exact hf2
-      generalize hs2_eq : σ (torusV n es.length u c 4 b1j) 3 = s2
+      have hs2lt := sigma_col4_lt4 hfix u c b1j
+      generalize hs2_eq : σ (torusV n es.length u c 4 b1j) 3 = s2 at hs2lt
       have hf2_eq : f (f (torusV n es.length v c 4 b0j, 3)) =
           colWire n es hb (torusV n es.length u c 4 b1j, s2) := by
         rw [hp1]; simp [f, netStep, vertexPerm, hs2_eq]
@@ -1900,12 +1649,7 @@ theorem colorable_of_triPartition {n : ℕ} {es : List (ℕ × ℕ)}
       · have hp2 : f (f (torusV n es.length v c 4 b0j, 3)) =
             (torusV n es.length u c 3 b0j, 2) := by
           rw [hf2_eq]; change colWireFwd n es hb (torusV n es.length u c 4 b1j, 2) = _
-          rw [colWireFwd_torus_2]; congr 1; congr 1
-          apply Fin.ext
-          change (3 * j.val + 1 + colQ es.length - 1) % colQ es.length = 3 * j.val
-          have hQ' : 3 * es.length + 6 = colQ es.length := by unfold colQ; omega
-          rw [show 3 * j.val + 1 + colQ es.length - 1 = 3 * j.val + colQ es.length by omega,
-            Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+          rw [colWireFwd_torus_2, hbm]; rfl
         rw [hp2] at hcube
         simp only [f, netStep, vertexPerm, Equiv.Perm.mul_apply, Equiv.coe_fn_mk, hd_u,
           colWire] at hcube
@@ -1916,36 +1660,10 @@ theorem colorable_of_triPartition {n : ℕ} {es : List (ℕ × ℕ)}
         change (colWireFwd n es hb (torusV n es.length u c 4 b1j, 3)).1 = _ at hp2_vert
         rw [hf3] at hp2_vert
         exact hne (torusV_inj hp2_vert).1.symm
-      · have hact1 : colIsLoop n es hb (torusV n es.length u c 4 b1j, 3) = false :=
-          (colIsLoop_iff _).2 (Or.inr (Or.inr ⟨j, c, rfl, Or.inr (Or.inr (Or.inl rfl))⟩))
-        have hact2 := sigma_actual_of_actual hfix _ _ hact1
-        rw [hs2_eq] at hact2
-        change colIsLoop n es hb (torusV n es.length u c 4 b1j, 4) = false at hact2
-        have hl : colIsLoop n es hb (torusV n es.length u c 4 b1j, 4) = true := by
-          rw [colIsLoop, decide_eq_true_eq]
-          simp [colWireFwd, colDecode_torusV, isG3Hole]
-        rw [hl] at hact2; exact absurd hact2 (by decide)
-      · have hact1 : colIsLoop n es hb (torusV n es.length u c 4 b1j, 3) = false :=
-          (colIsLoop_iff _).2 (Or.inr (Or.inr ⟨j, c, rfl, Or.inr (Or.inr (Or.inl rfl))⟩))
-        have hact2 := sigma_actual_of_actual hfix _ _ hact1
-        rw [hs2_eq] at hact2
-        change colIsLoop n es hb (torusV n es.length u c 4 b1j, 5) = false at hact2
-        have hl : colIsLoop n es hb (torusV n es.length u c 4 b1j, 5) = true := by
-          rw [colIsLoop, decide_eq_true_eq]
-          simp [colWireFwd, colDecode_torusV, isG3Hole]
-        rw [hl] at hact2; exact absurd hact2 (by decide)
-    · have hact' := sigma_actual_of_actual hfix _ _ hact0
-      rw [hs1_eq] at hact'
-      change colIsLoop n es hb (torusV n es.length v c 4 b0j, 4) = false at hact'
-      have hl : colIsLoop n es hb (torusV n es.length v c 4 b0j, 4) = true := by
-        rw [colIsLoop, decide_eq_true_eq]; simp [colWireFwd, colDecode_torusV, isG3Hole]
-      rw [hl] at hact'; exact absurd hact' (by decide)
-    · have hact' := sigma_actual_of_actual hfix _ _ hact0
-      rw [hs1_eq] at hact'
-      change colIsLoop n es hb (torusV n es.length v c 4 b0j, 5) = false at hact'
-      have hl : colIsLoop n es hb (torusV n es.length v c 4 b0j, 5) = true := by
-        rw [colIsLoop, decide_eq_true_eq]; simp [colWireFwd, colDecode_torusV, isG3Hole]
-      rw [hl] at hact'; exact absurd hact' (by decide)
+      · exact absurd hs2lt (by decide)
+      · exact absurd hs2lt (by decide)
+    · exact absurd hs1lt (by decide)
+    · exact absurd hs1lt (by decide)
   refine (colorable_iff_exists_colProper hb).2 ?_
   classical
   let col : ℕ → Fin 3 := fun k =>
