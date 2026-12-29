@@ -120,18 +120,22 @@ public lemma valuation_mul_charVal (f : LaurentPoly K n) (y : Fin n → Kˣ) {w 
     WithTop.coe_injective ((coe_unitVal v _).trans (hw i))
   simp only [v.map_mul, ← coe_unitVal, charVal_val, hwi, tropTerm]
 
-private def weight (f : LaurentPoly K n) (u : Fin n → ℤ) (w : Fin n → ℝ) : ℝ :=
+/-- The real affine weight of the term with exponent `u`. On the support, its intercept
+is the finite valuation of the coefficient. -/
+def weight (f : LaurentPoly K n) (u : Fin n → ℤ) (w : Fin n → ℝ) : ℝ :=
   (v (f.coeff u)).untopD 0 + ∑ i, (u i : ℝ) * w i
 
-private lemma coe_weight (f : LaurentPoly K n) {u : Fin n → ℤ} (hu : u ∈ f.coeff.support)
+/-- On the support, the real weight embeds into `WithTop ℝ` as the tropical term. -/
+lemma coe_weight (f : LaurentPoly K n) {u : Fin n → ℤ} (hu : u ∈ f.coeff.support)
     (w : Fin n → ℝ) : (weight v f u w : WithTop ℝ) = tropTerm v f w u := by
   have h := v.ne_top_iff.mpr (Finsupp.mem_support_iff.mp hu)
   obtain ⟨r, hr⟩ := WithTop.ne_top_iff_exists.mp h
-  simp [weight, tropTerm, ← hr, WithTop.coe_add]
+  delta weight
+  simp [tropTerm, ← hr, WithTop.coe_add]
 
 private lemma continuous_weight (f : LaurentPoly K n) (u : Fin n → ℤ) :
     Continuous (weight v f u) := by
-  unfold weight
+  delta weight
   fun_prop
 
 /-- A point `w` lies on the tropical hypersurface of `f` iff the minimum of the real weights
@@ -441,7 +445,8 @@ private lemma weight_map [IsAlgClosed K] (A : ℝ →ₗ[ℚ] ℝ)
     refine ⟨c, ?_⟩
     rw [← show ((unitVal v c).toAdd : WithTop ℝ) = v (f.coeff a) from coe_unitVal v c]
     simp
-  simp only [weight, map_add, hA _ hc, map_sum, ← zsmul_eq_mul, map_zsmul]
+  delta weight
+  simp only [map_add, hA _ hc, map_sum, ← zsmul_eq_mul, map_zsmul]
 
 private lemma approx_zero [IsAlgClosed K] (hv : ∃ x : K, x ≠ 0 ∧ v x ≠ 0)
     (f : LaurentPoly K n) : tropicalHypersurface v f ⊆ closure (valuationsOfZeros v f) := by
