@@ -123,10 +123,6 @@ private theorem improve_of_pos {t c C : ℝ} (ht : 0 < t) (hc : 0 < c)
   have hpos : 0 < t * c := mul_pos ht hc
   nlinarith [hkey, hpos]
 
-private theorem dir_dotProduct (e : E) [DecidableEq E] (g : E → ℝ) :
-    (Pi.single e 1 : E → ℝ) ⬝ᵥ g = g e :=
-  single_one_dotProduct e g
-
 omit [Fintype ι] [DecidableEq ι] [Fintype E] in
 private theorem dir_nonneg (e e' : E) [DecidableEq E] :
     0 ≤ (Pi.single e (1 : ℝ) : E → ℝ) e' := by
@@ -378,7 +374,7 @@ theorem isConstrainedMaximizer_iff {Q : Matrix ι ι ℝ} (hQ : Q.PosDef)
       let _ := Classical.typeDecidableEq E
       set u : E → ℝ := Pi.single e 1 with hu_def
       have hug : u ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) =
-          (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e := dir_dotProduct e _
+          (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e := single_one_dotProduct e _
       obtain ⟨t, ht, hstep⟩ := exists_improving_step hQ B f l u (by rw [hug]; exact hcon)
       have hfeas' : ∀ e', 0 ≤ (l + t • u) e' := by
         intro e'
@@ -399,7 +395,7 @@ theorem isConstrainedMaximizer_iff {Q : Matrix ι ι ℝ} (hQ : Q.PosDef)
         let _ := Classical.typeDecidableEq E
         set u : E → ℝ := Pi.single e 1 with hu_def
         have hug : u ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) =
-            (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e := dir_dotProduct e _
+            (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e := single_one_dotProduct e _
         obtain ⟨t₀, ht₀, hstep⟩ := exists_improving_step hQ B f l (-u)
           (by rw [neg_dotProduct, hug]; exact neg_pos.mpr hneg)
         set t : ℝ := min (l e) t₀ with ht_def
