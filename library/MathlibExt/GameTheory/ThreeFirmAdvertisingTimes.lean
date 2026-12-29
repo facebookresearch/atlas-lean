@@ -36,8 +36,6 @@ in this monetary game. The normalized Boolean payoff table is defined here. -/
 def profit (a b c : Bool) : ℝ :=
   if a = b ∨ a = c then 0 else if a then 2 else 3
 
-private abbrev mass (x : ℝ) (a : Bool) : ℝ := if a then x else 1 - x
-
 /-- **Independent expected advertising profit.**
 Let $x,y,z$ be the morning probabilities of three firms, respectively, each in the real unit
 interval. Sum the first firm's realized profit over the eight time schedules, weighting each

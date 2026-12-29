@@ -205,8 +205,6 @@ private lemma into_chamber (v : Skin) : ∃ g : G, ∃ u : Cube, g • v = chamb
 private def E : Quaternion ℝ ≃L[ℝ] Vec :=
   (QuaternionAlgebra.linearEquivTuple (-1 : ℝ) 0 (-1)).toContinuousLinearEquiv
 
-private lemma tuple (q : Quaternion ℝ) : E q = ![q.re, q.imI, q.imJ, q.imK] := rfl
-
 private def quat (v : Vec) : Quaternion ℝ :=
   E.symm v
 

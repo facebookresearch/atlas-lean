@@ -435,8 +435,6 @@ private lemma leaf_overlap {V} [Fintype V] [DecidableEq V] {s t : Finset V} (x :
 private abbrev nV (V : Type*) [Fintype V] := Fintype.card V
 
 private abbrev Lset {V} [Fintype V] [DecidableEq V] (f : V → V) := univ.filter (loopAt f)
-
-private abbrev Tset {V} [Fintype V] [DecidableEq V] (f : V → V) := (pairs V).filter (twoAt f)
 /-! ## Deletion of isolated components -/
 
 private lemma pair_sum {V : Type*} [Fintype V] [DecidableEq V] (P : Finset V →
