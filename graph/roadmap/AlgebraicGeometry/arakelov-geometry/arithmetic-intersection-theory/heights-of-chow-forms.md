@@ -31,27 +31,17 @@ $\prod_i d_i$, the subtracted term $\frac12 (\prod_i d_i) \sum_i H_{N_i} / d_i \
 $\log(N_i + 1)$ appears in the corresponding bound for $\varepsilon$; the displayed correction
 cannot be used unchanged.
 
-A good expansion has pages for:
+The [existence, uniqueness and multidegree of Chow forms](../../varieties-and-projective-geometry/degrees-intersections-and-resultants/chow-form-of-a-projective-variety.md) over a field of
+characteristic zero, for integral subschemes that need not be geometrically integral, and their
+[specialization to hyperplane sections](../../varieties-and-projective-geometry/degrees-intersections-and-resultants/chow-form-of-a-hyperplane-section.md)
+have pages of their own. A good expansion has further pages for:
 
-- Chow forms: for a field $k$ of characteristic zero and a geometrically prime homogeneous ideal $I$
-  of $k[x_0, \dots, x_N]$ with $\dim k[x]/I = r + 1$, the existence of a Chow form of $I$, of
-  multidegree given by the degree of $V(I)$, and its uniqueness up to a nonzero scalar (the
-  classical theory of Chow and van der Waerden, recalled by Bost, Gillet and Soulé, 4.3.1, Lemma
-  4.3.1 and its proof);
 - the heights $h_0$ and $h_{\mathrm{Herm}}$ of multihomogeneous forms and of divisors in products of
   projective spaces (Bost–Gillet–Soulé §§1.4 and 4.3.3), their comparison with the Mahler measure of
   the
   [multivariable Mahler measure](../../../NumberTheory/heights-mahler-measure/multivariable-mahler-measure/README.md)
   chapter, and the identity above and its bound (Bost–Gillet–Soulé Theorem 4.3.2, 4.3.4, Theorem
   4.3.8; Bost, §1.3, Proposition 1.3);
-- Chow forms of prime ideals that are not geometrically prime: an integral variety over a field that
-  is not algebraically closed need not be geometrically integral (a quadratic closed point of
-  $\mathbb{P}^1$ is cut out by the norm of a linear form), and the integral variant of the existence
-  and uniqueness of Chow forms is a separate statement (Bost–Gillet–Soulé, §4.3.2 (ii), p. 976, for
-  the incidence characterization over fields of characteristic zero);
-- the compatibility of Chow forms with hyperplane sections: fixing the first block of variables
-  specializes the Chow form, up to a scalar, to the product of the Chow forms of the components of a
-  proper hyperplane section, raised to their multiplicities;
 - the upper bound for the arithmetic self-intersection of a model of the image of a projective
   variety under a map given by small sections, in terms of the degree and the height of the image,
   which combines these identities with the [projection formula for heights](height-of-a-cycle.md);
@@ -88,14 +78,17 @@ A good expansion has pages for:
 ## Depends on
 
 - [Height of a cycle](height-of-a-cycle.md)
+- [Chow form of a projective variety in characteristic zero](../../varieties-and-projective-geometry/degrees-intersections-and-resultants/chow-form-of-a-projective-variety.md)
 
 ## Proof depends on
 
 - [Height of a cycle](height-of-a-cycle.md), for the projection formula for heights in the upper
   bound
 - [Logarithmic Mahler measure](../../../NumberTheory/heights-mahler-measure/multivariable-mahler-measure/logarithmic-mahler-measure.md),
-  for the logarithmic Mahler measure, with which the second item of the plan above compares the
+  for the logarithmic Mahler measure, with which the first item of the plan above compares the
   heights $h_0$ and $h_{\mathrm{Herm}}$
+- [Chow form of a projective variety in characteristic zero](../../varieties-and-projective-geometry/degrees-intersections-and-resultants/chow-form-of-a-projective-variety.md)
+- [Specialization of a Chow form to a hyperplane section](../../varieties-and-projective-geometry/degrees-intersections-and-resultants/chow-form-of-a-hyperplane-section.md)
 
 ## Sources
 
