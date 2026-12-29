@@ -17,13 +17,13 @@ import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Convex.Caratheodory
 import Mathlib.Analysis.Convex.Cone.Extension
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Topology.Compactness.Compact
 import MathlibExt.Analysis.Convex.SparseMomentAtoms
+import MathlibExt.Analysis.Convex.Straszewicz
 
 /-!
 # Sharp breakpoint budgets and the geometry of sparse moments
@@ -428,109 +428,6 @@ private theorem linearIndependent_shiftedCurve (A : Finset ℕ) (hA : A.Nonempty
 
 /-! ### Section 2: Compact shifted curve and closed conic hull description of `momentCone A` -/
 
-/-- The convex hull of a compact set in a finite-dimensional real topological vector space is
-compact (via Carathéodory's theorem). -/
-private lemma isCompact_convexHull_of_isCompact {E : Type*} [AddCommGroup E] [Module ℝ E]
-    [TopologicalSpace E] [ContinuousAdd E] [ContinuousSMul ℝ E] [FiniteDimensional ℝ E]
-    {K : Set E} (hK : IsCompact K) :
-    IsCompact (convexHull ℝ K) := by
-  classical
-  by_cases hKne : K.Nonempty
-  · let n := Module.finrank ℝ E + 1
-    let Δ : Set (Fin n → ℝ) := {w | (∀ i, 0 ≤ w i) ∧ ∑ i : Fin n, w i = 1}
-    have hΔ_comp : IsCompact Δ := by
-      have hΔ_eq : Δ = (⋂ i : Fin n, {w : Fin n → ℝ | 0 ≤ w i}) ∩
-          {w : Fin n → ℝ | ∑ i : Fin n, w i = 1} := by
-        ext w; simp [Δ]
-      refine IsCompact.of_isClosed_subset
-        (isCompact_univ_pi fun _ : Fin n => isCompact_Icc (a := (0 : ℝ)) (b := 1)) ?_ ?_
-      · rw [hΔ_eq]
-        exact (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)).inter
-          (isClosed_eq (by fun_prop : Continuous fun w : Fin n → ℝ => ∑ i : Fin n, w i)
-            continuous_const)
-      · intro w ⟨hw0, hw1⟩ i _
-        refine ⟨hw0 i, ?_⟩
-        calc w i ≤ ∑ j : Fin n, w j := Finset.single_le_sum (fun j _ => hw0 j) (Finset.mem_univ i)
-          _ = 1 := hw1
-    let S : Set ((Fin n → ℝ) × (Fin n → E)) := Δ ×ˢ (Set.pi Set.univ fun _ => K)
-    have hS_comp : IsCompact S := hΔ_comp.prod (isCompact_univ_pi fun _ => hK)
-    let f : (Fin n → ℝ) × (Fin n → E) → E := fun p => ∑ i : Fin n, p.1 i • p.2 i
-    have hf_cont : Continuous f := by fun_prop
-    have himg : f '' S = convexHull ℝ K := by
-      apply Set.Subset.antisymm
-      · rintro _ ⟨⟨w, z⟩, ⟨hw, hz⟩, rfl⟩
-        exact (convex_convexHull ℝ K).sum_mem (fun i _ => hw.1 i) hw.2 fun i _ =>
-          subset_convexHull ℝ K (hz i (Set.mem_univ i))
-      · intro x hx
-        rw [convexHull_eq_union] at hx
-        simp only [Set.mem_iUnion] at hx
-        obtain ⟨t, htK, haff, hxt⟩ := hx
-        have htcard : t.card ≤ n := by
-          by_cases ht0 : t.Nonempty
-          · obtain ⟨p₀, hp₀⟩ := ht0
-            have hli := (affineIndependent_iff_linearIndependent_vsub ℝ (Subtype.val : t → E)
-              ⟨p₀, hp₀⟩).mp haff
-            have hle := hli.fintype_card_le_finrank
-            have hcard_eq : Fintype.card {y : t // y ≠ ⟨p₀, hp₀⟩} + 1 = t.card := by
-              have h1 : Fintype.card {x : t // x = ⟨p₀, hp₀⟩} = 1 := Fintype.card_unique
-              rw [Fintype.card_subtype_compl, h1, Fintype.card_coe]
-              have : 1 ≤ t.card := Finset.card_pos.mpr ⟨p₀, hp₀⟩
-              omega
-            omega
-          · rw [Finset.not_nonempty_iff_eq_empty.mp ht0]; simp [n]
-        rw [Finset.convexHull_eq] at hxt
-        obtain ⟨w, hw0, hw1, rfl⟩ := hxt
-        obtain ⟨x₀, hx₀⟩ := hKne
-        let e : t ↪ Fin n := (Fintype.equivFinOfCardEq (Fintype.card_coe t)).toEmbedding.trans
-          (Fin.castLEOrderEmb htcard).toEmbedding
-        let w' : Fin n → ℝ := fun i =>
-          if h : ∃ y : t, e y = i then w (Classical.choose h).val else 0
-        let z' : Fin n → E := fun i =>
-          if h : ∃ y : t, e y = i then (Classical.choose h).val else x₀
-        have hw'_mem : w' ∈ Δ := by
-          refine ⟨fun i => ?_, ?_⟩
-          · dsimp only [w']
-            split_ifs with h
-            · exact hw0 _ (Classical.choose h).property
-            · exact le_rfl
-          · have hsum : ∑ i : Fin n, w' i = ∑ y : t, w y.val := by
-              rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image e))]
-              · rw [Finset.sum_image (fun a _ b _ h => e.injective h)]
-                refine Finset.sum_congr rfl fun y _ => ?_
-                have hex : ∃ z : t, e z = e y := ⟨y, rfl⟩
-                simp only [w', dite_eq_left hex]
-                have := e.injective (Classical.choose_spec hex)
-                rw [this]
-              · intro i _ hni
-                have hno : ¬ ∃ y : t, e y = i := fun ⟨y, hy⟩ =>
-                  hni (Finset.mem_image.mpr ⟨y, Finset.mem_univ y, hy⟩)
-                dsimp only [w']; rw [dite_eq_right hno]
-            rw [hsum, Finset.sum_coe_sort t w, hw1]
-        have hz'_mem : z' ∈ Set.pi Set.univ fun _ : Fin n => K := by
-          intro i _
-          dsimp only [z']
-          split_ifs with h
-          · exact htK (Classical.choose h).property
-          · exact hx₀
-        refine ⟨(w', z'), ⟨hw'_mem, hz'_mem⟩, ?_⟩
-        dsimp only [f]
-        rw [Finset.centerMass_eq_of_sum_1 _ _ hw1]
-        rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image e))]
-        · rw [Finset.sum_image (fun a _ b _ h => e.injective h), ← Finset.sum_coe_sort t]
-          refine Finset.sum_congr rfl fun y _ => ?_
-          have hex : ∃ z : t, e z = e y := ⟨y, rfl⟩
-          simp only [w', z', dite_eq_left hex]
-          have := e.injective (Classical.choose_spec hex)
-          rw [this]; rfl
-        · intro i _ hni
-          have hno : ¬ ∃ y : t, e y = i := fun ⟨y, hy⟩ =>
-            hni (Finset.mem_image.mpr ⟨y, Finset.mem_univ y, hy⟩)
-          dsimp only [w']; rw [dite_eq_right hno, zero_smul]
-    rw [← himg]
-    exact hS_comp.image hf_cont
-  · rw [Set.not_nonempty_iff_eq_empty.mp hKne, convexHull_empty]
-    exact isCompact_empty
-
 /-- The shifted moment curve `K_A = shiftedCurve A hA '' Icc 0 1` is compact. -/
 private lemma isCompact_shiftedCurve (A : Finset ℕ) (hA : A.Nonempty) :
     IsCompact (shiftedCurve A hA '' Icc (0 : ℝ) 1) :=
@@ -572,7 +469,8 @@ private lemma isClosed_pointedCone_hull_of_compact {E : Type*} [NormedAddCommGro
     IsClosed (PointedCone.hull ℝ K : Set E) ∧
       (PointedCone.hull ℝ K : Set E) =
         {v | ∃ c : ℝ, 0 ≤ c ∧ ∃ u ∈ convexHull ℝ K, v = c • u} := by
-  have hC : IsCompact (convexHull ℝ K) := isCompact_convexHull_of_isCompact hK
+  have hC : IsCompact (convexHull ℝ K) :=
+    MathlibExt.Analysis.Convex.Straszewicz.IsCompact.convexHull_of_compact hK
   have hφC : ∀ u ∈ convexHull ℝ K, 0 < φ u := by
     have hsub : convexHull ℝ K ⊆ {x | 0 < φ x} :=
       convexHull_min (fun x hx => hφ x hx) ((convex_Ioi (0 : ℝ)).linear_preimage φ.toLinearMap)
