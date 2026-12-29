@@ -7,9 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-The three conversion proofs below are adapted from
-fairinternal/formal-math, CSLibExt/Foundations/Semantics/LTS/CslibBridge.lean,
-commit cbe67c4f99b625a43c98959d53f88f7b137d7119 (PR 10058).
+The three conversion proofs below are adapted from an earlier development.
 Original formalization by Adam Kiezun.
 -/
 module

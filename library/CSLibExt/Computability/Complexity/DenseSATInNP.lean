@@ -15,7 +15,7 @@ public import CSLibExt.Computability.Complexity.PairEncodingConverter
 # Dense CNF-SAT is in NP
 
 `Cslib.Complexity.DenseSAT.denseSatDec`, the decision problem of the dense CNF-SAT language
-`Cslib.Complexity.DenseSAT.SAT`, belongs to formal-math's canonical class
+`Cslib.Complexity.DenseSAT.SAT`, belongs to the canonical class
 `MetaMathlibExt.ComplexityTheory.NP`. The definition of `NP` is used unchanged: the polynomial
 is `X` (an assignment needs no more bits than the formula), the verifier relation is
 `fun p => check p.1 p.2`, and its `IsPolyTime` witness is the composite of the pair-encoding

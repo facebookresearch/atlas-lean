@@ -17,7 +17,7 @@ Public clients exercise `SSet.Edge.IsEquivalence` on Mathlib's
 map-preservation, inverse structures, coherent-isomorphism extensions,
 and both directions of the nerve criterion.
 
-The original Formal-Math development is by Tsutomu Okano.
+The original development is by Tsutomu Okano.
 -/
 
 @[expose] public section

@@ -21,7 +21,7 @@ The checksum update laws compare RFC 1624 and the earlier RFC 1141 formula to
 recomputation. The executable operations take natural numbers. Their 16-bit
 interpretation applies to inputs in the stated word ranges.
 
-Copied from the Internet checksum specification in the formal-math formalization
+Copied from the Internet checksum specification in an earlier formalization
 of RFC 1071, RFC 1141, and RFC 1624.
 -/
 

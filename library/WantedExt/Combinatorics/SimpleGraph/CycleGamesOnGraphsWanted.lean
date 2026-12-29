@@ -31,7 +31,7 @@ Deferred game-result statements from Zachary Gates, Drake Hayes, Robert Kelvey,
 Will Lillis, and Minh Phan, *Cycle Games on Graphs*, INTEGERS 24 (2024),
 Article G4. The supporting game API (predicates, joins, Petersen graph) lives in
 `MathlibExt.Combinatorics.SimpleGraph.CycleGames`; this module retains only the
-`theorem_wanted` statements, split from the formal-math `WantedExt` port per the
+`theorem_wanted` statements, split from the earlier `WantedExt` port per the
 `WantedExt` library policy. -/
 
 /-- A connected vertex-transitive finite graph has a perfect matching when its order

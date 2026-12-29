@@ -57,7 +57,7 @@ here.
 The proofs of `tendsto_cdfQuantile_of_tendsto_cdf` and `ae_tendsto_cdfQuantile_of_tendsto_cdf`
 adapt the private lemmas `tendsto_cdfQuantile_of_continuousAt` and `ae_tendsto_cdfQuantile` of
 `MathlibExt/Probability/SkorokhodRepresentation.lean`. Those prove the same quantile step inside the
-general theorem's proof, but they are private, in a file synced from Formal-Math, so they cannot be
+general theorem's proof, but they are private, in a file synced from earlier work, so they cannot be
 used from here. The lower and upper halves of the pointwise step, and the exceptional set of the
 almost-everywhere step, follow them. The change is the hypothesis: convergence at the continuity
 points of the limit distribution function, as in the source, instead of at the points that the

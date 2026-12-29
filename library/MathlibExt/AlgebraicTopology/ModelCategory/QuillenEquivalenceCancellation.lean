@@ -18,7 +18,7 @@ If the first adjunction and the actual composite are Quillen equivalences,
 then the second Quillen adjunction is a Quillen equivalence. Fibrant-source
 recognition lets the proof use the derived counit at a bifibrant object.
 
-The original Formal-Math development is by Tsutomu Okano.
+The original development is by Tsutomu Okano.
 -/
 
 @[expose] public section

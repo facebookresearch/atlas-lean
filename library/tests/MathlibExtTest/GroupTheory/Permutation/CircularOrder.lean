@@ -7,8 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from `fairinternal/formal-math/MathlibExtTest/GroupTheory/Permutation/CircularOrder.lean`
-at commit `5edfb3b6f668f04b907ff6ca3a98cb0ce1c2eb64`.
 Original source SHA-256: a1ee7f830e5f7f2fcc5fc3624e0f7b3b57eef3bbc09f64f2b2495fa5fe004249
 -/
 
