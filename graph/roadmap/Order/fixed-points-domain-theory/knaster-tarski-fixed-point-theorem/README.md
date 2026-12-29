@@ -11,6 +11,7 @@ The infimum $m$ of all pre-fixed points $\{a : f(a) \le a\}$ is below each of th
 - [The least fixed point of a monotone map on a complete lattice](is-least-lfp.md)
 - [Least fixed point of a monotone map](lfp.md): the definition as an infimum of pre-fixed points.
 - [The least fixed point is the least pre-fixed point](is-least-lfp-le.md)
+- [Simultaneous least fixed points as nested least fixed points](simultaneous-least-fixed-points-as-nested-least-fixed-points.md)
 - [Greatest fixed point of a monotone map](gfp.md): the dual definition.
 - [The greatest fixed point of a monotone map on a complete lattice](is-greatest-gfp.md): the dual statement.
 - [The fixed points of a monotone map form a complete lattice](fixed-points-complete-lattice.md): the full theorem.
