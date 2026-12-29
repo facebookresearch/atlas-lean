@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/constructible-universe/lexicographic-well-orders-on-finite-powers.md"}], "id": "af_103c4aeefd54523e68228f41", "extensions": {"org.atlas-wiki": {"kind": "lemma", "counterpart": [{"mathlib": "Pi.Lex.wellFounded", "relation": "variant"}]}, "org.autoform": {"not_ready": true}}}
