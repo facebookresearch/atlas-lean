@@ -272,7 +272,7 @@ public lemma unit_mass_in_ball {d : ℕ} (a : E d) {δ : ℝ} (hδ : 0 < δ) :
 
 /-- Reflect and dilate a kernel so that convolution samples the original function
 in the directions of the kernel support. -/
-public noncomputable def inward_kernel {d : ℕ} (ψ : E d → ℝ) (t : ℝ) (z : E d) : ℝ :=
+@[expose] public noncomputable def inward_kernel {d : ℕ} (ψ : E d → ℝ) (t : ℝ) (z : E d) : ℝ :=
   (t ^ d)⁻¹ * ψ ((-t⁻¹) • z)
 
 /-- At positive scale the reflected dilation of a smooth, compactly supported,
