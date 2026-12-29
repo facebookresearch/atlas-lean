@@ -36,6 +36,10 @@ polynomial is unique, so the existential form loses nothing.
 
 Proved and moved to `MathlibExt.NumberTheory.GcdSumMomentsExistsRiemannZetaNormLeExpLoglogSq`:
 `exists_riemannZeta_norm_le_exp_loglog_sq`.
+
+The higher-moment theorem `sum_gcdSumMean_pow_asymptotic` for integers `k ≥ 5` is proved in
+`MathlibExt.NumberTheory.GcdSumMoments.High.PowerAsymptotic`. Its real polynomial exists
+independently of the choice of `ε > 0`.
 -/
 
 namespace MetaMathlibExt
@@ -70,21 +74,6 @@ public theorem_wanted sum_gcdSumMean_pow_four_asymptotic :
     ∃ P : ℝ[X], ∀ ε : ℝ, 0 < ε →
       (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, gcdSumMean n ^ 4 - x * P.eval (Real.log x))
         =O[atTop] fun x => x ^ (157 / 199 + ε)
-
-/-- **Asymptotic formula for the higher moments of the mean gcd-sum function.** For $n \ge 1$ let
-$A(n) = \frac{1}{n} \sum_{j=1}^{n} \gcd(j, n)$ be the mean gcd-sum function, and let $k \ge 5$ be
-an integer. There is a real polynomial $P$ such that for every $\varepsilon > 0$, as
-$x \to \infty$,
-
-$$\sum_{1 \le n \le x} A(n)^k = x P(\log x) +
-O_{k,\varepsilon}\left(x^{1 + 2\varepsilon - 42/(13 \cdot 2^k - 9)}\right).$$
-
-Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
-Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Theorem 4 (`integers-2026-A70-thm-4`). -/
-public theorem_wanted sum_gcdSumMean_pow_asymptotic (k : ℕ) (hk : 5 ≤ k) :
-    ∃ P : ℝ[X], ∀ ε : ℝ, 0 < ε →
-      (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, gcdSumMean n ^ k - x * P.eval (Real.log x))
-        =O[atTop] fun x => x ^ (1 + 2 * ε - 42 / (13 * 2 ^ k - 9))
 
 /-- **Ivić's eighth-moment bound on the line $\operatorname{Re} s = 5/8$.** There are real
 constants $C$ and $T_0$ such that for every real $T \ge T_0$,
