@@ -22,7 +22,7 @@ Free and wired infinite-volume limits: their ordering and FKG inequality, transl
 - [Ergodicity of the wired q = 2 infinite-volume random-cluster measure](ergodicity-of-the-wired-q-2-infinite-volume-rand/README.md)
 - [The wired infinite-volume limit at $q = 2$](the-wired-infinite-volume-limit-at-q-2/README.md)
 - [FKG inequality and ordering for infinite-volume FK measures at $q = 2$](fkg-inequality-and-ordering-for-infinite-volume/README.md)
-- [Translation invariance of the infinite-volume limits from centred-box shift identities](translation-invariance-of-the-infinite-volume-li/README.md)
+- [Centred-box shift identities for $q = 2$ FK measures](translation-invariance-of-the-infinite-volume-li/README.md)
 - [Free and wired infinite-volume limits at $q = 2$](free-and-wired-infinite-volume-limits-at-q-2/README.md)
 - [Multi-edge events and translation invariance of $q = 2$ FK measures](multi-edge-events-and-translation-invariance-of/README.md)
 - [The off-centre carrier for wired $q = 2$ FK marginals](the-off-centre-carrier-for-wired-q-2-fk-marginal/README.md)

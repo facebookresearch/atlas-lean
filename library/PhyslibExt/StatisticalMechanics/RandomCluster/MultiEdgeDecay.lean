@@ -27,9 +27,12 @@ probability as `m → ∞`. Translation covariance of finite-volume measures say
 The events `A_s` generate the cylinder σ-algebra, so an infinite-volume measure is translation
 invariant once `A_s` and `A_{s - g}` have the same probability for every finite `s` and shift
 `g`. A *placement* of `s` for `g` writes `s` and `s - g` as images of box edge sets `t`, `t'` of a
-common box with eventually equal translated and centered masses; placements for every `g` give
-translation invariance of the free and wired infinite-volume measures. The identity shift has a
-placement unconditionally.
+common box with eventually equal translated and centered masses; if every finite `s` has one, then
+`A_s` and `A_{s - g}` have the same infinite-volume probability for every finite `s`. For the
+identity shift every `s` has a placement; for `d ≥ 2` some `s` and `g` have none. Translation
+invariance itself is proved from the limit conditions `lmc_wiredPlacement` and `lmc_freePlacement`,
+which hold for every shift: `flc_wiredIV_isTranslationInvariant` and
+`bdp_freeIV_isTranslationInvariant`.
 
 ## ii. Key results
 
@@ -39,8 +42,8 @@ placement unconditionally.
 - `med_wiredMultiHomogeneous_of_cofinal` : equal infinite-volume probabilities of `A_t` and
   `A_{t'}` from eventually equal translated masses.
 - `med_wiredPlacement`, `med_freePlacement` : the placement hypothesis.
-- `med_wiredIV_isTranslationInvariant_of_placement`,
-  `med_freeIV_isTranslationInvariant_of_placement` : translation invariance from placements.
+- `med_wiredMultiHomogeneous`, `med_freeMultiHomogeneous` : equal infinite-volume probabilities of
+  `A_s` and `A_{s - g}` from placements for `g`.
 
 ## iii. Table of contents
 
@@ -50,7 +53,7 @@ placement unconditionally.
 - D. Limits along boxes
 - E. The off-centre multi-edge carrier
 - F. Homogeneity from translated masses
-- G. Placements and translation invariance
+- G. Placements
 
 ## iv. References
 
@@ -312,7 +315,7 @@ lemma med_freeMultiHomogeneous_of_cofinal (v : Site d) (N : ℕ)
   exact htr hNm
 
 /-!
-## G. Placements and translation invariance
+## G. Placements
 -/
 
 /-- A wired placement for the shift `g`: every finite edge set `s` and its shift `g⁻¹ s` are
@@ -383,28 +386,6 @@ lemma med_freePlacement_one {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
   · refine Filter.Eventually.of_forall fun m hNm => ?_
     exact (med_centred_eq_translated_free m (Multiplicative.toAdd (1 : Multiplicative (Site d)))
       (t.image (innerEdgeLE d hNm))).symm
-
-/-- The wired infinite-volume `q = 2` measure is translation invariant if every shift has a wired
-placement. See also `flc_wiredIV_isTranslationInvariant`, which proves invariance without
-hypotheses. -/
-lemma med_wiredIV_isTranslationInvariant_of_placement {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
-    (hplace : ∀ g : Multiplicative (Site d), med_wiredPlacement hp hp1 g) :
-    ConfigSpace.IsTranslationInvariant (G := Multiplicative (Site d))
-      (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-        : Measure (ConfigSpace (Sym2 (Site d)))) :=
-  cdc_wiredIV_isTranslationInvariant_of_homogeneous hp hp1
-    (fun g _ _ _ => med_wiredMultiHomogeneous hp hp1 g (hplace g))
-
-/-- The free infinite-volume `q = 2` measure is translation invariant if every shift has a free
-placement. See also `bdp_freeIV_isTranslationInvariant`, which proves invariance without
-hypotheses. -/
-lemma med_freeIV_isTranslationInvariant_of_placement {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
-    (hplace : ∀ g : Multiplicative (Site d), med_freePlacement hp hp1 g) :
-    ConfigSpace.IsTranslationInvariant (G := Multiplicative (Site d))
-      (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-        : Measure (ConfigSpace (Sym2 (Site d)))) :=
-  cdc_freeIV_isTranslationInvariant_of_homogeneous hp hp1
-    (fun g _ _ _ => med_freeMultiHomogeneous hp hp1 g (hplace g))
 
 end FK
 

@@ -97,7 +97,6 @@
 - [Rlc right Common Gamma Reverse Rank](rlc-right-common-gamma-reverse-rank.md)
 - [Rlc right Common Rank](rlc-right-common-rank.md)
 - [Rlc right Common Reverse Rank](rlc-right-common-reverse-rank.md)
-- [Rlc Right Common Safe Connectivity](rlc-right-common-safe-connectivity.md)
 - [Rlc right Common Support](rlc-right-common-support.md)
 - [Rlc Right Diagonal Path](rlc-right-diagonal-path.md)
 - [Rlc right Diagonal](rlc-right-diagonal.md)

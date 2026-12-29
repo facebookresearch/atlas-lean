@@ -29,9 +29,7 @@
 - [Equal wired probabilities from eventually equal translated masses](med-wired-multi-homogeneous-of-cofinal.md)
 - [Equal free probabilities from eventually equal translated masses](med-free-multi-homogeneous-of-cofinal.md)
 
-## Placements and translation invariance
+## Placements
 
 - [Wired placement for a shift via eventually equal box masses](med-wired-placement.md)
 - [Free placement for a shift via eventually equal box masses](med-free-placement.md)
-- [Wired translation invariance from wired placements of every shift](med-wired-iv-is-translation-invariant-of.md)
-- [Free translation invariance from free placements of every shift](med-free-iv-is-translation-invariant-of.md)

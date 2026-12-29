@@ -14,9 +14,9 @@ public import MathlibExt.Combinatorics.SimpleGraph.Lattice.ArcSides
 
 A set `S` containing the left side of a rectangle and missing its right side, all of whose boundary
 edges in the rectangle touch a set `P`, forces every left–right path in the rectangle to meet `P`.
-Such an arc-separating set for the overlap cluster gives `StatMech.Universality.CrossingArcSides`
-and the strip-gluing step of the RSW argument. For the all-closed configuration the two-paths
-crossing property fails.
+Such arc-separating sets for the overlap clusters give `StatMech.Universality.CrossingArcSides`. For
+the all-closed configuration the two-paths crossing property fails. The strip-gluing step of the RSW
+argument is `StatMech.Lattice.jec_rsw_strip_glue`.
 
 ## Main definitions
 
@@ -37,7 +37,7 @@ crossing property fails.
 
 @[expose] public section
 
-open Set SimpleGraph MeasureTheory
+open Set SimpleGraph
 
 namespace StatMech
 
@@ -160,22 +160,6 @@ theorem tpc_arc_sides_of_sep (ω : ConfigSpace (Sym2 (Site 2))) {α β m m' c d 
   intro _hαm _hmm' _hm'β xB hxB _hxBbot _yT _hyT _hcV
   obtain ⟨S, hSleft, hSright, hSedge⟩ := hsep xB hxB
   exact ⟨S, hSleft, hSright, hSedge⟩
-
-theorem tpc_rsw_strip_glue_of_sep
-    (μ : Measure (ConfigSpace (Sym2 (Site 2)))) [IsProbabilityMeasure μ]
-    (hpa : PositivelyAssociated μ) {a m m' b c d : ℤ}
-    (ham : a ≤ m) (hmm' : m ≤ m') (hm'b : m' ≤ b)
-    (hsepL : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (xB : Site 2) (hxB : xB ∈ rect m m' c d),
-      ArcSeparatingSet (overlapComp ω m m' c d xB hxB) a m' c d)
-    (hsepR : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (xB : Site 2) (hxB : xB ∈ rect m m' c d),
-      ArcSeparatingSet (overlapComp ω m m' c d xB hxB) m b c d) :
-    μ.real (horizontalCrossingEvent a m' c d)
-        * μ.real (verticalCrossingEvent m m' c d)
-        * μ.real (horizontalCrossingEvent m b c d)
-      ≤ μ.real (horizontalCrossingEvent a b c d) :=
-  rsw_strip_glue_of_crossingArcSides μ hpa ham hmm' hm'b
-    (fun ω => tpc_arc_sides_of_sep ω (hsepL ω))
-    (fun ω => tpc_arc_sides_of_sep ω (hsepR ω))
 
 end Lattice
 
