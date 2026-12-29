@@ -645,6 +645,23 @@ private noncomputable def tableauCNF (x : Bits) : CNF :=
     transClauses V p n ++
     acceptClauses V H T
 
+-- Each pair of clauses has the same variables in both polarities.
+private theorem mem_initCertClauses {H n L : ℕ} {c : CNFClause} :
+    c ∈ initCertClauses V H n L ↔ ∃ r < L,
+      (∃ s, (s < (vE V).g ∧ s ≠ cWit V false ∧ s ≠ cWit V true) ∧
+        [((tabL V).cIdx H 0 ((vE V).kc V.tm.k₀) (n + 1 + r) s, false)] = c) ∨
+      ∃ b : Bool, c = [((tabL V).cIdx H 0 ((vE V).kc V.tm.k₀) (n + 1 + r) (cWit V false), b),
+        ((tabL V).cIdx H 0 ((vE V).kc V.tm.k₀) (n + 1 + r) (cWit V true), b)] := by
+  simp [initCertClauses, Bool.exists_bool, or_comm]
+
+private theorem mem_shiftClauses {n t i k : ℕ} {c : CNFClause} :
+    c ∈ shiftClauses V p n t i k ↔
+      let H := (hPoly V p).eval n
+      ∃ u < H - max ((vE V).pl i k) ((vE V).cn i k), ∃ s < (vE V).g, ∃ b : Bool,
+        c = sitPremise V H t i ++ [((tabL V).cIdx H t k (u + (vE V).cn i k) s, b),
+          ((tabL V).cIdx H (t + 1) k (u + (vE V).pl i k) s, !b)] := by
+  simp [shiftClauses, shiftBoundPoly_eval, Bool.exists_bool]
+
 -- Variable index bounds for `tableauCNF`.
 
 private theorem sitPremise_lt {T H t i : ℕ} (ht : t ≤ T) (hdH : depth V.tm ≤ H)
@@ -686,20 +703,11 @@ private theorem tableauCNF_vars_lt (x : Bits) :
     simp only [List.mem_singleton] at hl
     subst hl
     exact cIdx_lt V (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) (by omega) hs
-  · simp only [initCertClauses, List.mem_flatMap, List.mem_range, List.mem_append, List.mem_map,
-      List.mem_filter, List.mem_cons, List.not_mem_nil, or_false] at h
-    obtain ⟨r, hr, h | h | h⟩ := h
-    · obtain ⟨s, ⟨hs, _⟩, rfl⟩ := h
-      simp only [List.mem_singleton] at hl
+  · obtain ⟨r, hr, ⟨s, ⟨hs, _⟩, rfl⟩ | ⟨b, rfl⟩⟩ := (mem_initCertClauses V).mp h
+    · simp only [List.mem_singleton] at hl
       subst hl
       exact cIdx_lt V (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) (by omega) hs
-    · subst h
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
-      rcases hl with rfl | rfl
-      · exact cIdx_lt V (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) (by omega) (cWit_lt V false)
-      · exact cIdx_lt V (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) (by omega) (cWit_lt V true)
-    · subst h
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
       rcases hl with rfl | rfl
       · exact cIdx_lt V (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) (by omega) (cWit_lt V false)
       · exact cIdx_lt V (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) (by omega) (cWit_lt V true)
@@ -723,27 +731,12 @@ private theorem tableauCNF_vars_lt (x : Bits) :
       · exact sitPremise_lt V (by omega) hdH hl
       · have hpl := (vE V).pl_le i k
         exact cIdx_lt V (by omega) hk (by omega) hs
-    · simp only [shiftClauses, List.mem_flatMap, List.mem_range, List.mem_cons,
-        List.not_mem_nil, or_false] at h
-      obtain ⟨u, hu, s, hs, h | h⟩ := h
-      · subst h
-        have hsb := shiftBoundPoly_eval V p i k x.length
-        have hpl := (vE V).pl_le i k
-        have hcn := (vE V).cn_le i k
-        simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hl
-        rcases hl with hl | rfl | rfl
-        · exact sitPremise_lt V (by omega) hdH hl
-        · exact cIdx_lt V (by omega) hk (by omega) hs
-        · exact cIdx_lt V (by omega) hk (by omega) hs
-      · subst h
-        have hsb := shiftBoundPoly_eval V p i k x.length
-        have hpl := (vE V).pl_le i k
-        have hcn := (vE V).cn_le i k
-        simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hl
-        rcases hl with hl | rfl | rfl
-        · exact sitPremise_lt V (by omega) hdH hl
-        · exact cIdx_lt V (by omega) hk (by omega) hs
-        · exact cIdx_lt V (by omega) hk (by omega) hs
+    · obtain ⟨u, hu, s, hs, b, rfl⟩ := (mem_shiftClauses V p).mp h
+      simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hl
+      rcases hl with hl | rfl | rfl
+      · exact sitPremise_lt V ht.le hdH hl
+      · exact cIdx_lt V ht.le hk (by omega) hs
+      · exact cIdx_lt V ht hk (by omega) hs
     · simp only [overflowClauses, List.mem_flatMap, List.mem_range, List.mem_map] at h
       obtain ⟨r, hr, s, hs, rfl⟩ := h
       have hov := ovBasePoly_eval V p i k x.length
@@ -771,6 +764,18 @@ private theorem inputWord_length (x : Bits) (w : Fin (p.eval x.length) → Bool)
     (inputWord V p x w).length = (mPoly p).eval x.length := by
   simp only [inputWord, List.length_append, List.length_map, List.length_singleton,
     List.length_ofFn, mPoly_eval]
+
+private theorem inputWord_height (x : Bits) (w : Fin (p.eval x.length) → Bool) {t : ℕ}
+    (ht : t ≤ (tPoly V p).eval x.length) (k : V.tm.K) :
+    ((runI V.tm (initList V.tm (inputWord V p x w)) t).stk k).length ≤
+      (hPoly V p).eval x.length - depth V.tm := by
+  rw [hPoly_eval]
+  exact capH_height (inputWord V p x w) (inputWord_length V p x w).le ht k
+
+private theorem inputWord_halt (x : Bits) (w : Fin (p.eval x.length) → Bool) :
+    runI V.tm (initList V.tm (inputWord V p x w)) ((tPoly V p).eval x.length) =
+      haltList V.tm [V.outputAlphabet.symm (fv (x, List.ofFn w))] :=
+  v_run V x (List.ofFn w) (by simp [tPoly_eval])
 
 private theorem inputWord_getElem? (x : Bits) (w : Fin (p.eval x.length) → Bool) (j : ℕ) :
     (inputWord V p x w)[j]? =
@@ -888,6 +893,14 @@ private theorem extAsg_asgOf_cVar (x : Bits) (w : Fin (p.eval x.length) → Bool
       ((((k * H + j) * (vE V).g + sym) / (vE V).g) % H)) = _
   rw [hdivg, hmodg, hdivH, hmodH]
 
+private theorem row0_witness (x : Bits) (w : Fin (p.eval x.length) → Bool)
+    (r : Fin (p.eval x.length)) :
+    (vE V).cell (runI V.tm (initList V.tm (inputWord V p x w)) 0)
+      ((vE V).kc V.tm.k₀) (x.length + 1 + r.val) = cWit V (w r) := by
+  simp [runI, Enc.cell_kc, Enc.initList_k₀, inputWord_getElem?, cWit,
+    show ¬ x.length + 1 + r.val < x.length by omega,
+    show x.length + 1 + r.val ≠ x.length by omega]
+
 private theorem asgOf_injective (x : Bits) : Injective (asgOf V p x) := by
   intro w₁ w₂ h
   funext r
@@ -907,20 +920,7 @@ private theorem asgOf_injective (x : Bits) : Injective (asgOf V p x) := by
     simp [extAsg, hlt, h]
   rw [extAsg_asgOf_cVar V p x w₁ (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) hj (cWit_lt V true),
     extAsg_asgOf_cVar V p x w₂ (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) hj (cWit_lt V true)] at heq
-  have eval_cell (w : Fin (p.eval x.length) → Bool) :
-      (vE V).cell (runI V.tm (initList V.tm (inputWord V p x w)) 0)
-        ((vE V).kc V.tm.k₀) (x.length + 1 + r.val) = cWit V (w r) := by
-    simp only [runI, Enc.cell_kc, Enc.initList_k₀, inputWord_getElem?]
-    have hnot1 : ¬ x.length + 1 + r.val < x.length := by omega
-    have hnot2 : x.length + 1 + r.val ≠ x.length := by omega
-    have hsub : x.length + 1 + r.val - (x.length + 1) = r.val := by omega
-    have hlt2 : x.length + 1 + r.val - (x.length + 1) < p.eval x.length := by omega
-    rw [ite_eq_right hnot1, ite_eq_right hnot2, dite_eq_left hlt2]
-    have hfin : (⟨x.length + 1 + r.val - (x.length + 1), hlt2⟩ : Fin (p.eval x.length)) = r :=
-      Fin.ext hsub
-    rw [hfin]
-    rfl
-  rw [eval_cell w₁, eval_cell w₂] at heq
+  rw [row0_witness V p x w₁ r, row0_witness V p x w₂ r] at heq
   have hiff : cWit V true = cWit V (w₁ r) ↔ cWit V true = cWit V (w₂ r) :=
     decide_eq_decide.mp heq
   cases hw1 : w₁ r <;> cases hw2 : w₂ r
@@ -954,38 +954,49 @@ private theorem row0_cell_of_inputWord (x : Bits) (w : Fin (p.eval x.length) →
     rw [Enc.initList_ne _ _ hne]
     rfl
 
+private theorem satisfies_clause_append {a : ℕ → Bool} {c d : CNFClause} :
+    CNFClause.Satisfies a (c ++ d) ↔ c.Satisfies a ∨ d.Satisfies a := by
+  simp only [CNFClause.Satisfies, List.mem_append, or_and_right, exists_or]
+
+-- Only the actual situation at time t needs its conclusion checked.
+private theorem satisfies_transition (x : Bits) (w : Fin (p.eval x.length) → Bool)
+    {t i : ℕ} (ht : t ≤ (tPoly V p).eval x.length) (hi : i < (vE V).N) {rest : CNFClause}
+    (hrest : i = (vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t) →
+      rest.Satisfies (extAsg (asgOf V p x w))) :
+    CNFClause.Satisfies (extAsg (asgOf V p x w))
+      (sitPremise V ((hPoly V p).eval x.length) t i ++ rest) := by
+  let c := runI V.tm (initList V.tm (inputWord V p x w)) t
+  apply satisfies_clause_append.mpr
+  by_cases hsit : i = (vE V).sitIdx c
+  · exact Or.inr (hrest hsit)
+  left
+  by_cases hla : (vE V).la i = (vE V).code c
+  · have : ∃ k < (vE V).KK, ∃ j < depth V.tm, (vE V).wa i k j ≠ (vE V).cell c k j := by
+      by_contra hno
+      push Not at hno
+      exact hsit ((vE V).sit_inj c ((vE V).run_good (inputWord V p x w) t) hi hla hno)
+    obtain ⟨k, hk, j, hj, hwa⟩ := this
+    refine ⟨((tabL V).cIdx ((hPoly V p).eval x.length) t k j ((vE V).wa i k j), false), ?_, ?_⟩
+    · simp only [sitPremise, List.mem_cons, List.mem_flatMap, List.mem_map, List.mem_range]
+      exact Or.inr ⟨k, hk, j, hj, rfl⟩
+    · simp only [CNFLiteral.Satisfies]
+      rw [extAsg_asgOf_cVar V p x w ht hk (hj.trans_le (depth_le_hPoly V p x.length))
+        ((vE V).wa_lt i k j)]
+      simpa [c] using hwa
+  · refine ⟨((tabL V).xIdx ((hPoly V p).eval x.length) t ((vE V).la i), false),
+      List.mem_cons_self, ?_⟩
+    simp only [CNFLiteral.Satisfies]
+    rw [extAsg_asgOf_xVar V p x w ht ((vE V).la_lt i)]
+    simpa [c] using hla
+
 private theorem asgOf_satisfies (x : Bits) (w : Fin (p.eval x.length) → Bool)
     (hacc : fv (x, List.ofFn w) = true) :
     (tableauCNF V p x).Satisfies (extAsg (asgOf V p x w)) := by
-  have hH_eq := hPoly_eval V p x.length
   have hdH := depth_le_hPoly V p x.length
   have hmH := mPoly_lt_hPoly V p x.length
   have hH_pos := hPoly_pos V p x.length
   have hm_eq := mPoly_eval p x.length
   have hmt := mPoly_add_tailPoly V p x.length
-  have hlen : (inputWord V p x w).length ≤ (mPoly p).eval x.length :=
-    le_of_eq (inputWord_length V p x w)
-  have hSitFalse (t i : ℕ) (ht : t < (tPoly V p).eval x.length) (hi : i < (vE V).N)
-      (hne : i ≠ (vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) :
-      (sitPremise V ((hPoly V p).eval x.length) t i).Satisfies (extAsg (asgOf V p x w)) := by
-    let c := runI V.tm (initList V.tm (inputWord V p x w)) t
-    by_cases hla : (vE V).la i = (vE V).code c
-    · have : ∃ k < (vE V).KK, ∃ j < depth V.tm, (vE V).wa i k j ≠ (vE V).cell c k j := by
-        by_contra hno
-        push Not at hno
-        exact hne ((vE V).sit_inj c ((vE V).run_good (inputWord V p x w) t) hi hla hno)
-      obtain ⟨k, hk, j, hj, hwa⟩ := this
-      refine ⟨((tabL V).cIdx ((hPoly V p).eval x.length) t k j ((vE V).wa i k j), false), ?_, ?_⟩
-      · simp only [sitPremise, List.mem_cons, List.mem_flatMap, List.mem_map, List.mem_range]
-        exact Or.inr ⟨k, hk, j, hj, rfl⟩
-      · simp only [CNFLiteral.Satisfies]
-        rw [extAsg_asgOf_cVar V p x w (by omega) hk (lt_of_lt_of_le hj hdH) ((vE V).wa_lt i k j)]
-        simpa [c] using hwa
-    · refine ⟨((tabL V).xIdx ((hPoly V p).eval x.length) t ((vE V).la i), false),
-        List.mem_cons_self, ?_⟩
-      simp only [CNFLiteral.Satisfies]
-      rw [extAsg_asgOf_xVar V p x w (by omega) ((vE V).la_lt i)]
-      simpa [c] using hla
   intro clause hclause
   simp only [tableauCNF, List.mem_append] at hclause
   rcases hclause with ((((((h | h) | h) | h) | h) | h) | h) | h
@@ -1020,54 +1031,18 @@ private theorem asgOf_satisfies (x : Bits) (w : Fin (p.eval x.length) → Bool)
     rw [extAsg_asgOf_cVar V p x w (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) (by omega) hs]
     simp [runI, row0_cell_of_inputWord V p x w ((vE V).kc_lt V.tm.k₀)]
   · -- initCertClauses
-    simp only [initCertClauses, List.mem_flatMap, List.mem_range, List.mem_append, List.mem_map,
-      List.mem_filter, List.mem_cons, List.not_mem_nil, or_false] at h
-    obtain ⟨r, hr, h | h | h⟩ := h
-    · obtain ⟨s, ⟨hs, hns⟩, rfl⟩ := h
-      refine ⟨_, List.mem_singleton_self _, ?_⟩
-      simp only [CNFLiteral.Satisfies]
-      rw [extAsg_asgOf_cVar V p x w (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) (by omega) hs]
-      have hcell : (vE V).cell (runI V.tm (initList V.tm (inputWord V p x w)) 0)
-          ((vE V).kc V.tm.k₀) (x.length + 1 + r) = cWit V (w ⟨r, hr⟩) := by
-        simp [runI, row0_cell_of_inputWord V p x w ((vE V).kc_lt V.tm.k₀),
-          show ¬ x.length + 1 + r < x.length by omega, show x.length + 1 + r ≠ x.length by omega,
-          show x.length + 1 + r - (x.length + 1) = r by omega, hr]
-      rw [hcell]
-      cases hw : w ⟨r, hr⟩ <;> simp_all
-    · subst h
-      have hcell : (vE V).cell (runI V.tm (initList V.tm (inputWord V p x w)) 0)
-          ((vE V).kc V.tm.k₀) (x.length + 1 + r) = cWit V (w ⟨r, hr⟩) := by
-        simp [runI, row0_cell_of_inputWord V p x w ((vE V).kc_lt V.tm.k₀),
-          show ¬ x.length + 1 + r < x.length by omega, show x.length + 1 + r ≠ x.length by omega,
-          show x.length + 1 + r - (x.length + 1) = r by omega, hr]
-      cases hw : w ⟨r, hr⟩
-      · refine ⟨_, List.mem_cons_self, ?_⟩
-        simp only [CNFLiteral.Satisfies]
-        rw [extAsg_asgOf_cVar V p x w (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) (by omega)
-          (cWit_lt V false), hcell, hw]
-        simp
-      · refine ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
-        simp only [CNFLiteral.Satisfies]
-        rw [extAsg_asgOf_cVar V p x w (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) (by omega)
-          (cWit_lt V true), hcell, hw]
-        simp
-    · subst h
-      have hcell : (vE V).cell (runI V.tm (initList V.tm (inputWord V p x w)) 0)
-          ((vE V).kc V.tm.k₀) (x.length + 1 + r) = cWit V (w ⟨r, hr⟩) := by
-        simp [runI, row0_cell_of_inputWord V p x w ((vE V).kc_lt V.tm.k₀),
-          show ¬ x.length + 1 + r < x.length by omega, show x.length + 1 + r ≠ x.length by omega,
-          show x.length + 1 + r - (x.length + 1) = r by omega, hr]
-      cases hw : w ⟨r, hr⟩
-      · refine ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
-        simp only [CNFLiteral.Satisfies]
-        rw [extAsg_asgOf_cVar V p x w (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) (by omega)
-          (cWit_lt V true), hcell, hw]
-        simp [(cWit_ne V).symm]
-      · refine ⟨_, List.mem_cons_self, ?_⟩
-        simp only [CNFLiteral.Satisfies]
-        rw [extAsg_asgOf_cVar V p x w (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) (by omega)
-          (cWit_lt V false), hcell, hw]
-        simp [cWit_ne V]
+    obtain ⟨r, hr, h⟩ := (mem_initCertClauses V).mp h
+    have hj : x.length + 1 + r < (hPoly V p).eval x.length := by omega
+    have hcell := row0_witness V p x w ⟨r, hr⟩
+    have hval := fun {s} (hs : s < (vE V).g) =>
+      extAsg_asgOf_cVar V p x w (Nat.zero_le _) ((vE V).kc_lt V.tm.k₀) hj hs
+    rcases h with ⟨s, ⟨hs, hF, hT⟩, rfl⟩ | ⟨b, rfl⟩
+    · refine ⟨_, List.mem_singleton_self _, ?_⟩
+      simp only [CNFLiteral.Satisfies, hval hs, hcell]
+      cases w ⟨r, hr⟩ <;> simp [hF, hT]
+    · simp only [CNFClause.satisfies_cons, CNFClause.satisfies_nil, or_false,
+        CNFLiteral.satisfies_def, hval (cWit_lt V false), hval (cWit_lt V true), hcell]
+      cases w ⟨r, hr⟩ <;> cases b <;> simp [cWit_ne V, (cWit_ne V).symm]
   · -- initTailClauses
     simp only [initTailClauses, List.mem_flatMap, List.mem_range, List.mem_map] at h
     obtain ⟨q, hq, s, hs, rfl⟩ := h
@@ -1080,130 +1055,49 @@ private theorem asgOf_satisfies (x : Bits) (w : Fin (p.eval x.length) → Bool)
       show ¬ (mPoly p).eval x.length + q - (x.length + 1) < p.eval x.length by omega]
   · -- transClauses
     simp only [transClauses, List.mem_flatMap, List.mem_range, List.mem_append] at h
-    obtain ⟨t, ht, i, hi, h | ⟨k, hk, (h | h) | h⟩⟩ := h
+    obtain ⟨t, ht, i, hi, h⟩ := h
+    obtain ⟨-, -, -, hcode, hrow⟩ := (vE V).table_agree_run ((hPoly V p).eval x.length)
+      (inputWord V p x w) t (inputWord_height V p x w ht.le)
+    rcases h with h | ⟨k, hk, (h | h) | h⟩
     · simp only [transLabelClauses, List.mem_map, List.mem_range] at h
       obtain ⟨u, hu, rfl⟩ := h
-      by_cases hsit : i = (vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)
-      · subst hsit
-        have hhh : ∀ k', ((runI V.tm (initList V.tm (inputWord V p x w)) t).stk k').length ≤
-            (hPoly V p).eval x.length - depth V.tm :=
-          fun k' => hH_eq ▸ capH_height (inputWord V p x w) hlen (by omega) k'
-        obtain ⟨-, -, -, hcode, -⟩ := (vE V).table_agree_run ((hPoly V p).eval x.length)
-          (inputWord V p x w) t hhh
-        refine ⟨_, List.mem_append_right _ (List.mem_singleton_self _), ?_⟩
-        simp only [CNFLiteral.Satisfies]
-        rw [extAsg_asgOf_xVar V p x w (by omega) hu, hcode]
-      · obtain ⟨l, hl, hls⟩ := hSitFalse t i ht hi hsit
-        exact ⟨l, List.mem_append_left _ hl, hls⟩
+      apply satisfies_transition V p x w ht.le hi
+      rintro rfl
+      refine ⟨_, List.mem_singleton_self _, ?_⟩
+      simp only [CNFLiteral.Satisfies]
+      rw [extAsg_asgOf_xVar V p x w ht hu, hcode]
     · simp only [pushedClauses, List.mem_flatMap, List.mem_range, List.mem_map] at h
       obtain ⟨j, hj, s, hs, rfl⟩ := h
-      by_cases hsit : i = (vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)
-      · subst hsit
-        have hhh : ∀ k', ((runI V.tm (initList V.tm (inputWord V p x w)) t).stk k').length ≤
-            (hPoly V p).eval x.length - depth V.tm :=
-          fun k' => hH_eq ▸ capH_height (inputWord V p x w) hlen (by omega) k'
-        obtain ⟨-, -, -, -, hrow⟩ := (vE V).table_agree_run ((hPoly V p).eval x.length)
-          (inputWord V p x w) t hhh
-        have hpl := (vE V).pl_le
-          ((vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) k
-        refine ⟨_, List.mem_append_right _ (List.mem_singleton_self _), ?_⟩
-        simp only [CNFLiteral.Satisfies]
-        rw [extAsg_asgOf_cVar V p x w (by omega) hk (by omega) hs, hrow k hk j (by omega)]
-        simp [Enc.tabRow, hj]
-      · obtain ⟨l, hl, hls⟩ := hSitFalse t i ht hi hsit
-        exact ⟨l, List.mem_append_left _ hl, hls⟩
-    · simp only [shiftClauses, List.mem_flatMap, List.mem_range, List.mem_cons,
-        List.not_mem_nil, or_false] at h
-      obtain ⟨u, hu, s, hs, h | h⟩ := h
-      · subst h
-        by_cases hsit : i = (vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)
-        · subst hsit
-          have hhh : ∀ k', ((runI V.tm (initList V.tm (inputWord V p x w)) t).stk k').length ≤
-              (hPoly V p).eval x.length - depth V.tm :=
-            fun k' => hH_eq ▸ capH_height (inputWord V p x w) hlen (by omega) k'
-          obtain ⟨-, -, -, -, hrow⟩ := (vE V).table_agree_run ((hPoly V p).eval x.length)
-            (inputWord V p x w) t hhh
-          have hsb := shiftBoundPoly_eval V p
-            ((vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) k x.length
-          have hpl := (vE V).pl_le
-            ((vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) k
-          have hcn := (vE V).cn_le
-            ((vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) k
-          by_cases hxc : s = (vE V).cell (runI V.tm (initList V.tm (inputWord V p x w)) t) k
-              (u + (vE V).cn
-                ((vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) k)
-          · refine ⟨_, List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self), ?_⟩
-            simp only [CNFLiteral.Satisfies]
-            rw [extAsg_asgOf_cVar V p x w (by omega) hk (by omega) hs,
-              hrow k hk _ (by omega)]
-            unfold Enc.tabRow
-            rw [ite_eq_right (by omega), ite_eq_left (by omega), Nat.add_sub_cancel, ← hxc]
-            simp
-          · refine ⟨_, List.mem_append_right _ List.mem_cons_self, ?_⟩
-            simp only [CNFLiteral.Satisfies]
-            rw [extAsg_asgOf_cVar V p x w (by omega) hk (by omega) hs]
-            simpa using hxc
-        · obtain ⟨l, hl, hls⟩ := hSitFalse t i ht hi hsit
-          exact ⟨l, List.mem_append_left _ hl, hls⟩
-      · subst h
-        by_cases hsit : i = (vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)
-        · subst hsit
-          have hhh : ∀ k', ((runI V.tm (initList V.tm (inputWord V p x w)) t).stk k').length ≤
-              (hPoly V p).eval x.length - depth V.tm :=
-            fun k' => hH_eq ▸ capH_height (inputWord V p x w) hlen (by omega) k'
-          obtain ⟨-, -, -, -, hrow⟩ := (vE V).table_agree_run ((hPoly V p).eval x.length)
-            (inputWord V p x w) t hhh
-          have hsb := shiftBoundPoly_eval V p
-            ((vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) k x.length
-          have hpl := (vE V).pl_le
-            ((vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) k
-          have hcn := (vE V).cn_le
-            ((vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) k
-          by_cases hxc : s = (vE V).cell (runI V.tm (initList V.tm (inputWord V p x w)) t) k
-              (u + (vE V).cn
-                ((vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) k)
-          · refine ⟨_, List.mem_append_right _ List.mem_cons_self, ?_⟩
-            simp only [CNFLiteral.Satisfies]
-            rw [extAsg_asgOf_cVar V p x w (by omega) hk (by omega) hs]
-            simpa using hxc
-          · refine ⟨_, List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self), ?_⟩
-            simp only [CNFLiteral.Satisfies]
-            rw [extAsg_asgOf_cVar V p x w (by omega) hk (by omega) hs,
-              hrow k hk _ (by omega)]
-            unfold Enc.tabRow
-            rw [ite_eq_right (by omega), ite_eq_left (by omega), Nat.add_sub_cancel]
-            simpa using hxc
-        · obtain ⟨l, hl, hls⟩ := hSitFalse t i ht hi hsit
-          exact ⟨l, List.mem_append_left _ hl, hls⟩
+      have hpl := (vE V).pl_le i k
+      apply satisfies_transition V p x w ht.le hi
+      rintro rfl
+      refine ⟨_, List.mem_singleton_self _, ?_⟩
+      simp only [CNFLiteral.Satisfies]
+      rw [extAsg_asgOf_cVar V p x w ht hk (by omega) hs, hrow k hk j (by omega)]
+      simp [Enc.tabRow, hj]
+    · obtain ⟨u, hu, s, hs, b, rfl⟩ := (mem_shiftClauses V p).mp h
+      apply satisfies_transition V p x w ht.le hi
+      rintro rfl
+      simp only [CNFClause.satisfies_cons, CNFClause.satisfies_nil, or_false,
+        CNFLiteral.satisfies_def]
+      rw [extAsg_asgOf_cVar V p x w ht.le hk (by omega) hs,
+        extAsg_asgOf_cVar V p x w ht hk (by omega) hs, hrow k hk _ (by omega)]
+      unfold Enc.tabRow
+      rw [ite_eq_right (by omega), ite_eq_left (by omega), Nat.add_sub_cancel]
+      exact Bool.eq_or_eq_not _ b
     · simp only [overflowClauses, List.mem_flatMap, List.mem_range, List.mem_map] at h
       obtain ⟨r, hr, s, hs, rfl⟩ := h
-      by_cases hsit : i = (vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)
-      · subst hsit
-        have hhh : ∀ k', ((runI V.tm (initList V.tm (inputWord V p x w)) t).stk k').length ≤
-            (hPoly V p).eval x.length - depth V.tm :=
-          fun k' => hH_eq ▸ capH_height (inputWord V p x w) hlen (by omega) k'
-        obtain ⟨-, -, -, -, hrow⟩ := (vE V).table_agree_run ((hPoly V p).eval x.length)
-          (inputWord V p x w) t hhh
-        have hov := ovBasePoly_eval V p
-          ((vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) k x.length
-        have hpl := (vE V).pl_le
-          ((vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) k
-        have hcn := (vE V).cn_le
-          ((vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)) k
-        refine ⟨_, List.mem_append_right _ (List.mem_singleton_self _), ?_⟩
-        simp only [CNFLiteral.Satisfies]
-        rw [extAsg_asgOf_cVar V p x w (by omega) hk (by omega) hs, hrow k hk _ (by omega)]
-        unfold Enc.tabRow
-        rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-      · obtain ⟨l, hl, hls⟩ := hSitFalse t i ht hi hsit
-        exact ⟨l, List.mem_append_left _ hl, hls⟩
+      have hov := ovBasePoly_eval V p i k x.length
+      have hcn := (vE V).cn_le i k
+      apply satisfies_transition V p x w ht.le hi
+      rintro rfl
+      refine ⟨_, List.mem_singleton_self _, ?_⟩
+      simp only [CNFLiteral.Satisfies]
+      rw [extAsg_asgOf_cVar V p x w ht hk (by omega) hs, hrow k hk _ (by omega)]
+      unfold Enc.tabRow
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   · -- acceptClauses
-    have hrun : runI V.tm (initList V.tm (inputWord V p x w)) ((tPoly V p).eval x.length) =
-        haltList V.tm [V.outputAlphabet.symm (fv (x, List.ofFn w))] := by
-      have hT : V.time.eval (x.length + 1 + (List.ofFn w).length) ≤
-          (tPoly V p).eval x.length := by
-        simp [tPoly_eval]
-      exact v_run V x (List.ofFn w) hT
+    have hrun := inputWord_halt V p x w
     simp only [acceptClauses, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl
     · refine ⟨_, List.mem_singleton_self _, ?_⟩
@@ -1275,26 +1169,15 @@ private theorem row0_of_satisfies (x : Bits) (a : Fin ((vPoly V p).eval x.length
           · rw [dite_eq_left h2]
             let r : Fin (p.eval x.length) := ⟨j - (x.length + 1), h2⟩
             have hjr : x.length + 1 + r.val = j := by dsimp [r]; omega
-            have hCertMem : ∀ c ∈
-                (((List.range (vE V).g).filter fun s => s ≠ cWit V false ∧ s ≠ cWit V true).map
-                  fun s => [((tabL V).cIdx ((hPoly V p).eval x.length) 0 ((vE V).kc V.tm.k₀)
-                    (x.length + 1 + r.val) s, false)]) ++
-                [[((tabL V).cIdx ((hPoly V p).eval x.length) 0 ((vE V).kc V.tm.k₀)
-                    (x.length + 1 + r.val) (cWit V false), true),
-                  ((tabL V).cIdx ((hPoly V p).eval x.length) 0 ((vE V).kc V.tm.k₀)
-                    (x.length + 1 + r.val) (cWit V true), true)],
-                 [((tabL V).cIdx ((hPoly V p).eval x.length) 0 ((vE V).kc V.tm.k₀)
-                    (x.length + 1 + r.val) (cWit V false), false),
-                  ((tabL V).cIdx ((hPoly V p).eval x.length) 0 ((vE V).kc V.tm.k₀)
-                    (x.length + 1 + r.val) (cWit V true), false)]],
-                c ∈ tableauCNF V p x := by
-              intro c hc
+            have hCertMem {c : CNFClause}
+                (hc : c ∈ initCertClauses V ((hPoly V p).eval x.length) x.length
+                  (p.eval x.length)) : c ∈ tableauCNF V p x := by
               simp only [tableauCNF, List.mem_append]
-              left; left; left; right
-              exact List.mem_flatMap.2 ⟨r.val, List.mem_range.2 r.isLt, hc⟩
-            have hAlo := ha _ (hCertMem _ (List.mem_append_right _ List.mem_cons_self))
-            have hAmo := ha _ (hCertMem _ (List.mem_append_right _
-              (List.mem_cons_of_mem _ List.mem_cons_self)))
+              exact Or.inl (Or.inl (Or.inl (Or.inr hc)))
+            have hPair (b : Bool) := ha _ (hCertMem
+              ((mem_initCertClauses V).mpr ⟨r.val, r.isLt, Or.inr ⟨b, rfl⟩⟩))
+            have hAlo := hPair true
+            have hAmo := hPair false
             simp only [CNFClause.satisfies_cons, CNFClause.satisfies_nil, or_false,
               CNFLiteral.satisfies_def, hjr] at hAlo hAmo
             have hwr : w r = extAsg a ((tabL V).cIdx ((hPoly V p).eval x.length) 0
@@ -1316,11 +1199,8 @@ private theorem row0_of_satisfies (x : Bits) (a : Fin ((vPoly V p).eval x.length
                     rw [← hwr, hw] at hAmo
                     simpa using hAmo
                   simp [hF, cWit_ne V]
-              · have hmem := hCertMem
-                  [((tabL V).cIdx ((hPoly V p).eval x.length) 0 ((vE V).kc V.tm.k₀)
-                    (x.length + 1 + r.val) s, false)]
-                  (List.mem_append_left _ (List.mem_map.2 ⟨s,
-                    List.mem_filter.2 ⟨List.mem_range.2 hs, by simp [hsF, hsT]⟩, rfl⟩))
+              · have hmem := hCertMem ((mem_initCertClauses V).mpr
+                  ⟨r.val, r.isLt, Or.inl ⟨s, ⟨hs, hsF, hsT⟩, rfl⟩⟩)
                 have hval := hUnit hmem rfl
                 rw [hjr] at hval
                 cases hw : w r <;> simp [hval, hsF, hsT]
@@ -1359,15 +1239,9 @@ private theorem row_step_of_satisfies (x : Bits) (a : Fin ((vPoly V p).eval x.le
     (∀ k < (vE V).KK, ∀ j < (hPoly V p).eval x.length, ∀ s < (vE V).g,
       extAsg a ((tabL V).cIdx ((hPoly V p).eval x.length) (t + 1) k j s) =
         decide (s = (vE V).cell (runI V.tm (initList V.tm (inputWord V p x w)) (t + 1)) k j)) := by
-  have hH_eq := hPoly_eval V p x.length
   have hdH := depth_le_hPoly V p x.length
-  have hlen : (inputWord V p x w).length ≤ (mPoly p).eval x.length :=
-    le_of_eq (inputWord_length V p x w)
-  have hhh : ∀ k', ((runI V.tm (initList V.tm (inputWord V p x w)) t).stk k').length ≤
-      (hPoly V p).eval x.length - depth V.tm :=
-    fun k' => hH_eq ▸ capH_height (inputWord V p x w) hlen (by omega) k'
-  obtain ⟨hiN, hla, hwa, hnextCode, hnextCell⟩ :=
-    (vE V).table_agree_run ((hPoly V p).eval x.length) (inputWord V p x w) t hhh
+  obtain ⟨hiN, hla, hwa, hnextCode, hnextCell⟩ := (vE V).table_agree_run
+    ((hPoly V p).eval x.length) (inputWord V p x w) t (inputWord_height V p x w ht.le)
   set i := (vE V).sitIdx (runI V.tm (initList V.tm (inputWord V p x w)) t)
   have hPremFalse : ¬ (sitPremise V ((hPoly V p).eval x.length) t i).Satisfies (extAsg a) := by
     rintro ⟨l, hl, hls⟩
@@ -1382,11 +1256,8 @@ private theorem row_step_of_satisfies (x : Bits) (a : Fin ((vPoly V p).eval x.le
       simp at hls
   have hImply {rest : CNFClause}
       (hmem : sitPremise V ((hPoly V p).eval x.length) t i ++ rest ∈ tableauCNF V p x) :
-      rest.Satisfies (extAsg a) := by
-    obtain ⟨l, hl, hls⟩ := ha _ hmem
-    rcases List.mem_append.1 hl with hl | hl
-    · exact (hPremFalse ⟨l, hl, hls⟩).elim
-    · exact ⟨l, hl, hls⟩
+      rest.Satisfies (extAsg a) :=
+    (satisfies_clause_append.mp (ha _ hmem)).resolve_left hPremFalse
   have hTransMem {cl : CNFClause}
       (h : cl ∈ transLabelClauses V ((hPoly V p).eval x.length) t i ∨
         ∃ k < (vE V).KK, cl ∈ pushedClauses V ((hPoly V p).eval x.length) t i k ∨
@@ -1429,15 +1300,10 @@ private theorem row_step_of_satisfies (x : Bits) (a : Fin ((vPoly V p).eval x.le
       rw [ite_eq_left hj1]
       exact hsat
     · -- in-range shift
-      have hsb := shiftBoundPoly_eval V p i k x.length
-      have hu' : u < (shiftBoundPoly V p i k).eval x.length := by rw [hsb]; exact hu
-      have hsat1 := hImply (hTransMem (Or.inr ⟨k, hk, Or.inr (Or.inl
-        (List.mem_flatMap.2 ⟨u, List.mem_range.2 hu',
-          List.mem_flatMap.2 ⟨s, List.mem_range.2 hs, List.mem_cons_self⟩⟩))⟩))
-      have hsat2 := hImply (hTransMem (Or.inr ⟨k, hk, Or.inr (Or.inl
-        (List.mem_flatMap.2 ⟨u, List.mem_range.2 hu',
-          List.mem_flatMap.2 ⟨s, List.mem_range.2 hs,
-            List.mem_cons_of_mem _ List.mem_cons_self⟩⟩))⟩))
+      have hShift (b : Bool) := hImply (hTransMem (Or.inr ⟨k, hk, Or.inr (Or.inl
+        ((mem_shiftClauses V p).mpr ⟨u, hu, s, hs, b, rfl⟩))⟩))
+      have hsat1 := hShift false
+      have hsat2 := hShift true
       simp only [CNFClause.satisfies_cons, CNFClause.satisfies_nil, or_false,
         CNFLiteral.satisfies_def] at hsat1 hsat2
       have hprev := hCellT k hk (u + (vE V).cn i k) (by omega) s hs
@@ -1497,12 +1363,7 @@ private theorem eq_asgOf_of_satisfies (x : Bits) (a : Fin ((vPoly V p).eval x.le
         ((vE V).kc V.tm.k₁) 0 ((vE V).enc V.tm.k₁ (vacc V))) = true at hval
     rw [(hRow _ le_rfl).2 ((vE V).kc V.tm.k₁) ((vE V).kc_lt V.tm.k₁) 0 hH_pos
       ((vE V).enc V.tm.k₁ (vacc V)) (enc_vacc_lt V)] at hval
-    have hrun : runI V.tm (initList V.tm (inputWord V p x w)) ((tPoly V p).eval x.length) =
-        haltList V.tm [V.outputAlphabet.symm (fv (x, List.ofFn w))] := by
-      have hT : V.time.eval (x.length + 1 + (List.ofFn w).length) ≤
-          (tPoly V p).eval x.length := by
-        simp [tPoly_eval]
-      exact v_run V x (List.ofFn w) hT
+    have hrun := inputWord_halt V p x w
     have hgood := (vE V).run_good (inputWord V p x w) ((tPoly V p).eval x.length)
     rw [hrun, Enc.cell_kc] at hval
     rw [hrun] at hgood
@@ -1807,69 +1668,38 @@ private theorem polyInitTail :
   exact polySingleClause (polyLitConst
     (polyCVar V p polyAfterFrame (polyConst (encodeNat 0)) ((vE V).kc V.tm.k₀) hDepth sym) _)
 
+private theorem polyNextTime : IsPolyTime fun s => encodeNat ((firstFrame s).length + 1) :=
+  polyAddNat (polyEncodeLen polyFirstFrame) (polyConst (encodeNat 1))
+
+-- Emit one clause per index, each with the same situation premise and one conclusion.
+private theorem polyTransMap (i : ℕ) (xs : List ℕ) {lit : Bits → ℕ → ℕ × Bool}
+    (hlit : ∀ j ∈ xs, IsPolyTime fun s => bitEncode (lit s j)) :
+    IsPolyTime fun s => bitEncode (xs.map fun j =>
+      sitPremise V ((hPoly V p).eval (afterFrame s).length) (firstFrame s).length i ++
+        [lit s j]) := by
+  simp only [bitEncode_list_map, bitEncode_list_append,
+    Cslib.Complexity.DenseSAT.Converter.bitEncode_cons,
+    show bitEncode ([] : CNFClause) = [] from rfl, List.append_nil]
+  refine polyListFlatMap xs fun j hj => ?_
+  have hPrem := polySitPremise V p polyAfterFrame (polyEncodeLen polyFirstFrame) i
+  exact (polyAppend hPrem ((hlit j hj).comp polyDelimit)).comp polyDelimit
+
 private theorem polyTransLabel (i : ℕ) :
     IsPolyTime fun s =>
       bitEncode (transLabelClauses V ((hPoly V p).eval (afterFrame s).length)
         (firstFrame s).length i) := by
-  have hx := polyAfterFrame
-  have ht := polyEncodeLen polyFirstFrame
-  have ht1 : IsPolyTime fun s => encodeNat ((firstFrame s).length + 1) :=
-    polyAddNat ht (polyConst (encodeNat 1))
-  have hPrem := polySitPremise V p hx ht i
-  have hE (s : Bits) :
-      bitEncode (transLabelClauses V ((hPoly V p).eval (afterFrame s).length)
-        (firstFrame s).length i) =
-      (List.range (vE V).A0).flatMap fun u =>
-        delimit (bitEncode (sitPremise V ((hPoly V p).eval (afterFrame s).length)
-            (firstFrame s).length i) ++
-          delimit (bitEncode ((tabL V).xIdx ((hPoly V p).eval (afterFrame s).length)
-            ((firstFrame s).length + 1) u, decide (u = (vE V).na i)))) := by
-    unfold transLabelClauses
-    rw [bitEncode_list_map]
-    refine List.flatMap_congr fun u _ => ?_
-    rw [bitEncode_list_append]
-    change delimit (_ ++ (delimit _ ++ [])) = _
-    simp
-  simp only [hE]
-  refine polyListFlatMap (List.range (vE V).A0) fun u _ => ?_
-  have h := (polyAppend hPrem
-    ((polyLitConst (polyXVar V p hx ht1 u) (decide (u = (vE V).na i))).comp polyDelimit)).comp
-    polyDelimit
-  simpa only [Function.comp_def] using h
+  unfold transLabelClauses
+  refine polyTransMap V p i _ fun u _ => ?_
+  exact polyLitConst (polyXVar V p polyAfterFrame polyNextTime u) _
 
 private theorem polyPushed (i k : ℕ) :
     IsPolyTime fun s =>
       bitEncode (pushedClauses V ((hPoly V p).eval (afterFrame s).length)
         (firstFrame s).length i k) := by
-  have hx := polyAfterFrame
-  have ht := polyEncodeLen polyFirstFrame
-  have ht1 : IsPolyTime fun s => encodeNat ((firstFrame s).length + 1) :=
-    polyAddNat ht (polyConst (encodeNat 1))
-  have hPrem := polySitPremise V p hx ht i
-  have hE (s : Bits) :
-      bitEncode (pushedClauses V ((hPoly V p).eval (afterFrame s).length)
-        (firstFrame s).length i k) =
-      (List.range ((vE V).pl i k)).flatMap fun j =>
-        (List.range (vE V).g).flatMap fun sym =>
-          delimit (bitEncode (sitPremise V ((hPoly V p).eval (afterFrame s).length)
-              (firstFrame s).length i) ++
-            delimit (bitEncode ((tabL V).cIdx ((hPoly V p).eval (afterFrame s).length)
-              ((firstFrame s).length + 1) k j sym, decide (sym = (vE V).pu i k j)))) := by
-    unfold pushedClauses
-    rw [bitEncode_list_flatMap]
-    refine List.flatMap_congr fun j _ => ?_
-    rw [bitEncode_list_map]
-    refine List.flatMap_congr fun sym _ => ?_
-    rw [bitEncode_list_append]
-    change delimit (_ ++ (delimit _ ++ [])) = _
-    simp
-  simp only [hE]
+  simp only [pushedClauses, bitEncode_list_flatMap]
   refine polyListFlatMap (List.range ((vE V).pl i k)) fun j _ => ?_
-  refine polyListFlatMap (List.range (vE V).g) fun sym _ => ?_
-  have h := (polyAppend hPrem
-    ((polyLitConst (polyCVar V p hx ht1 k (polyConst (encodeNat j)) sym)
-      (decide (sym = (vE V).pu i k j))).comp polyDelimit)).comp polyDelimit
-  simpa only [Function.comp_def] using h
+  refine polyTransMap V p i _ fun sym _ => ?_
+  exact polyLitConst (polyCVar V p polyAfterFrame polyNextTime k (polyConst (encodeNat j)) sym) _
 
 private theorem polyShift (i k : ℕ) :
     IsPolyTime fun s =>
@@ -1905,7 +1735,7 @@ private theorem polyShift (i k : ℕ) :
   have hx2 := polyAfterFrame.comp polyAfterFrame
   have ht2 := polyEncodeLen (polyAfterFrame.comp polyFirstFrame)
   have ht2' : IsPolyTime fun z => encodeNat ((firstFrame (afterFrame z)).length + 1) :=
-    polyAddNat ht2 (polyConst (encodeNat 1))
+    polyAfterFrame.comp polyNextTime
   have hu2 := polyEncodeLen polyFirstFrame
   have hPrem2 := polySitPremise V p hx2 ht2 i
   have hUc := polyAddNat hu2 (polyConst (encodeNat ((vE V).cn i k)))
@@ -1922,36 +1752,12 @@ private theorem polyShift (i k : ℕ) :
 private theorem polyOverflow (i k : ℕ) :
     IsPolyTime fun s =>
       bitEncode (overflowClauses V p (afterFrame s).length (firstFrame s).length i k) := by
-  have hx := polyAfterFrame
-  have ht := polyEncodeLen polyFirstFrame
-  have ht1 : IsPolyTime fun s => encodeNat ((firstFrame s).length + 1) :=
-    polyAddNat ht (polyConst (encodeNat 1))
-  have hPrem := polySitPremise V p hx ht i
-  have hE (s : Bits) :
-      bitEncode (overflowClauses V p (afterFrame s).length (firstFrame s).length i k) =
-      (List.range ((vE V).cn i k - (vE V).pl i k)).flatMap fun r =>
-        (List.range (vE V).g).flatMap fun sym =>
-          delimit (bitEncode (sitPremise V ((hPoly V p).eval (afterFrame s).length)
-              (firstFrame s).length i) ++
-            delimit (bitEncode ((tabL V).cIdx ((hPoly V p).eval (afterFrame s).length)
-              ((firstFrame s).length + 1) k ((ovBasePoly V p i k).eval (afterFrame s).length + r)
-              sym, decide (sym = 0)))) := by
-    unfold overflowClauses
-    rw [bitEncode_list_flatMap]
-    refine List.flatMap_congr fun r _ => ?_
-    rw [bitEncode_list_map]
-    refine List.flatMap_congr fun sym _ => ?_
-    rw [bitEncode_list_append]
-    change delimit (_ ++ (delimit _ ++ [])) = _
-    simp
-  simp only [hE]
+  simp only [overflowClauses, bitEncode_list_flatMap]
   refine polyListFlatMap (List.range ((vE V).cn i k - (vE V).pl i k)) fun r _ => ?_
-  refine polyListFlatMap (List.range (vE V).g) fun sym _ => ?_
-  have hDepth := polyAddNat (polyPolyNat hx (ovBasePoly V p i k)) (polyConst (encodeNat r))
-  have h := (polyAppend hPrem
-    ((polyLitConst (polyCVar V p hx ht1 k hDepth sym) (decide (sym = 0))).comp polyDelimit)).comp
-    polyDelimit
-  simpa only [Function.comp_def] using h
+  refine polyTransMap V p i _ fun sym _ => ?_
+  have hDepth := polyAddNat (polyPolyNat polyAfterFrame (ovBasePoly V p i k))
+    (polyConst (encodeNat r))
+  exact polyLitConst (polyCVar V p polyAfterFrame polyNextTime k hDepth sym) _
 
 private theorem polyTrans :
     IsPolyTime fun x : Bits => bitEncode (transClauses V p x.length) := by
