@@ -613,12 +613,6 @@ private theorem measurable_limitAveragePayoff [Finite Player] [Finite State] [Fi
 
 end Payoff
 
-private theorem integral_eq_of_ae_eq {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {f : Ω → ℝ} {c : ℝ} (h : ∀ᵐ x ∂μ, f x = c) :
-    ∫ x, f x ∂μ = c := by
-  rw [integral_congr_ae h]
-  simp
-
 private theorem integral_le_of_ae_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {f : Ω → ℝ} {c : ℝ} (hf : Integrable f μ)
     (h : ∀ᵐ x ∂μ, f x ≤ c) : ∫ x, f x ∂μ ≤ c := by
@@ -1003,7 +997,7 @@ theorem turnBased_hasNashEquilibrium {Player State Act : Type u}
   have heq : expectedPayoff G (stratNE D s0) s0 i =
       (limitAveragePayoff G i (mainState D s0)).toReal := by
     unfold expectedPayoff
-    exact integral_eq_of_ae_eq (hmainAE.mono fun x hx => by rw [hx])
+    exact MeasureTheory.integral_eq_const (hmainAE.mono fun x hx => by rw [hx])
   -- after a unilateral deviation of `i`, almost every play pays `i` at most the equilibrium payoff
   have hdevAE : ∀ᵐ x ∂inducedMeasure G (Function.update (stratNE D s0) i τ) s0,
       (limitAveragePayoff G i (trajStates x)).toReal ≤
