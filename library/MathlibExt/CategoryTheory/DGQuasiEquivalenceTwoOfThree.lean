@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.CategoryTheory.DGModelContracts
 public import Mathlib.CategoryTheory.MorphismProperty.Composition
+import MathlibExt.Algebra.Homology.HomotopyCategory.MappingConeModuleCat
 
 /-!
 # Two out of three for quasi-equivalences of DG categories
@@ -47,25 +48,6 @@ variable {R : Type v} [CommRing R]
 
 section QuasiIso
 
-private lemma exists_iCycles_eq (K : CochainComplex (ModuleCat.{v} R) ℤ) {b c : ℤ}
-    (hbc : b + 1 = c) (z : K.X b) (hz : (K.d b c).hom z = 0) :
-    ∃ x : K.cycles b, (K.iCycles b).hom x = z := by
-  have h := ShortComplex.exact_of_f_is_kernel (ShortComplex.mk _ _ (K.iCycles_d b c))
-    (K.cyclesIsKernel b c ((ComplexShape.up ℤ).next_eq' hbc))
-  exact (ShortComplex.moduleCat_exact_iff _).1 h z hz
-
-private lemma exists_toCycles_eq (K : CochainComplex (ModuleCat.{v} R) ℤ) {a b : ℤ}
-    (hab : a + 1 = b) (x : K.cycles b) (hx : (K.homologyπ b).hom x = 0) :
-    ∃ y : K.X a, (K.toCycles a b).hom y = x := by
-  have h := ShortComplex.exact_of_g_is_cokernel
-    (ShortComplex.mk _ _ (K.toCycles_comp_homologyπ a b))
-    (K.homologyIsCokernel a b ((ComplexShape.up ℤ).prev_eq' hab))
-  exact (ShortComplex.moduleCat_exact_iff _).1 h x hx
-
-private lemma iCycles_injective (K : CochainComplex (ModuleCat.{v} R) ℤ) (b : ℤ) :
-    Function.Injective (K.iCycles b).hom :=
-  (ModuleCat.mono_iff_injective _).1 inferInstance
-
 /- A map `φ : K ⟶ L` of cochain complexes of modules is a quasi-isomorphism if and only if, in
 every degree, each cocycle of `L` is the image of a cocycle of `K` up to a coboundary, and each
 cocycle of `K` whose image is a coboundary is itself a coboundary. -/
@@ -75,75 +57,14 @@ theorem quasiIso_iff_elements {K L : CochainComplex (ModuleCat.{v} R) ℤ} (φ :
         ∃ (x : K.X b) (y : L.X a), (K.d b c).hom x = 0 ∧ (φ.f b).hom x = z + (L.d a b).hom y) ∧
       (∀ (x : K.X b) (y : L.X a), (K.d b c).hom x = 0 → (φ.f b).hom x = (L.d a b).hom y →
         ∃ x' : K.X a, (K.d a b).hom x' = x) := by
-  have key (b : ℤ) : QuasiIsoAt φ b ↔ Function.Bijective (homologyMap φ b).hom := by
-    rw [quasiIsoAt_iff_isIso_homologyMap]
-    exact ConcreteCategory.isIso_iff_bijective (homologyMap φ b)
-  have hπ (K : CochainComplex (ModuleCat.{v} R) ℤ) (b : ℤ) :
-      Function.Surjective (K.homologyπ b).hom :=
-    (ModuleCat.epi_iff_surjective _).1 inferInstance
-  have hnat (b : ℤ) (x : K.cycles b) : (homologyMap φ b).hom ((K.homologyπ b).hom x) =
-      (L.homologyπ b).hom ((cyclesMap φ b).hom x) := by
-    simp only [← ModuleCat.comp_apply, homologyπ_naturality]
-  have hi (b : ℤ) (x : K.cycles b) : (L.iCycles b).hom ((cyclesMap φ b).hom x) =
-      (φ.f b).hom ((K.iCycles b).hom x) := by
-    simp only [← ModuleCat.comp_apply, cyclesMap_i]
-  have hd (K : CochainComplex (ModuleCat.{v} R) ℤ) (b c : ℤ) (x : K.cycles b) :
-      (K.d b c).hom ((K.iCycles b).hom x) = 0 := by
-    rw [← ModuleCat.comp_apply, iCycles_d]
-    rfl
-  have ht (K : CochainComplex (ModuleCat.{v} R) ℤ) (a b : ℤ) (y : K.X a) :
-      (K.iCycles b).hom ((K.toCycles a b).hom y) = (K.d a b).hom y := by
-    rw [← ModuleCat.comp_apply, toCycles_i]
-  have ht' (K : CochainComplex (ModuleCat.{v} R) ℤ) (a b : ℤ) (y : K.X a) :
-      (K.homologyπ b).hom ((K.toCycles a b).hom y) = 0 := by
-    rw [← ModuleCat.comp_apply, toCycles_comp_homologyπ]
-    rfl
+  rw [CochainComplex.quasiIso_iff_exists]
   constructor
-  · intro hφ a b c hab hbc
-    obtain ⟨hinj, hsurj⟩ := (key b).1 (hφ.quasiIsoAt b)
-    refine ⟨fun z hz ↦ ?_, fun x y hx hxy ↦ ?_⟩
-    · obtain ⟨z, rfl⟩ := exists_iCycles_eq L hbc z hz
-      obtain ⟨x, hx⟩ := hsurj ((L.homologyπ b).hom z)
-      obtain ⟨x, rfl⟩ := hπ K b x
-      rw [hnat, ← sub_eq_zero, ← map_sub] at hx
-      obtain ⟨y, hy⟩ := exists_toCycles_eq L hab _ hx
-      refine ⟨(K.iCycles b).hom x, y, hd _ _ _ _, ?_⟩
-      rw [← ht, hy, map_sub, hi]
-      abel
-    · obtain ⟨x, rfl⟩ := exists_iCycles_eq K hbc x hx
-      have : (K.homologyπ b).hom x = 0 := by
-        apply hinj
-        have : (cyclesMap φ b).hom x = (L.toCycles a b).hom y := by
-          apply iCycles_injective
-          rw [hi, ht, hxy]
-        rw [hnat, this, ht', map_zero]
-      obtain ⟨x', hx'⟩ := exists_toCycles_eq K hab x this
-      exact ⟨x', by rw [← ht, hx']⟩
-  · intro h
-    rw [quasiIso_iff]
-    intro b
-    obtain ⟨hs, hi'⟩ := h (b - 1) b (b + 1) (by omega) rfl
-    rw [key]
-    constructor
-    · rw [injective_iff_map_eq_zero]
-      intro x hx
-      obtain ⟨x, rfl⟩ := hπ K b x
-      rw [hnat] at hx
-      obtain ⟨y, hy⟩ := exists_toCycles_eq L (a := b - 1) (by omega) _ hx
-      obtain ⟨x', hx'⟩ := hi' ((K.iCycles b).hom x) y (hd _ _ _ _) (by rw [← hi, ← hy, ht])
-      have : x = (K.toCycles (b - 1) b).hom x' := by
-        apply iCycles_injective
-        rw [ht, hx']
-      rw [this, ht']
-    · intro z
-      obtain ⟨z, rfl⟩ := hπ L b z
-      obtain ⟨x, y, hx, hxy⟩ := hs ((L.iCycles b).hom z) (hd _ _ _ _)
-      obtain ⟨x, rfl⟩ := exists_iCycles_eq K rfl x hx
-      refine ⟨(K.homologyπ b).hom x, ?_⟩
-      have : (cyclesMap φ b).hom x = z + (L.toCycles (b - 1) b).hom y := by
-        apply iCycles_injective
-        rw [hi, map_add, ht, hxy]
-      rw [hnat, this, map_add, ht', add_zero]
+  · intro h a b c hab hbc
+    obtain ⟨hinj, hsurj⟩ := h a b c hab hbc
+    exact ⟨hsurj, fun x y hx hxy ↦ hinj x hx y hxy.symm⟩
+  · intro h a b c hab hbc
+    obtain ⟨hsurj, hinj⟩ := h a b c hab hbc
+    exact ⟨fun x hx y hyx ↦ hinj x y hx hyx.symm, hsurj⟩
 
 end QuasiIso
 
