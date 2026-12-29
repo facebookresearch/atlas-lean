@@ -17,6 +17,7 @@ public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
 public import MathlibExt.NumberTheory.MallowsRepresentation
 public import MathlibExt.NumberTheory.MallowsRepresentationDefs
 public import MathlibExt.NumberTheory.SternBrocotRepresentation
+public import MathlibExt.NumberTheory.MallowsRepresentationParityEventuallyAlternatingIff
 
 /-!
 # The Mallows representation of the irrational numbers (wanted statements)
@@ -32,6 +33,9 @@ The irrational numbers of `(0, 1)` form the set `{α | α ∈ Set.Ioo 0 1 ∧ Ir
 
 `MathlibExt.NumberTheory.ContinuedFractions.SternBrocot` proves convergence of the
 Stern–Brocot fractions and identifies the letter blocks from the continued fraction.
+
+Proved targets (`parity_eventually_alternating_iff`) are re-exported via the module header
+above.
 -/
 
 namespace MetaMathlibExt
@@ -744,29 +748,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 public theorem_wanted sternBrocotFrac_parity_not_eventually_const (α : ℝ) (hα : α ∈ Set.Ioo 0 1)
     (hirr : Irrational α) :
     ¬ ∃ c j₀, ∀ j, j₀ ≤ j → (sternBrocotFrac α j).1 % 2 = c
-
-/-- **Eventually alternating parities of Stern–Brocot numerators.** Let $\alpha$ be an irrational
-number with $0 < \alpha < 1$, let $f_1(\alpha), f_2(\alpha), \dots$ be the fractions on its
-Stern–Brocot path, and let $M(\alpha) = \langle M_1(\alpha), M_2(\alpha), \dots \rangle$ be its
-Mallows representation. The following are equivalent: (a) there is $j_0$ such that for every
-$j \ge j_0$ the numerators of $f_j(\alpha)$ and $f_{j+1}(\alpha)$ have different parities;
-(b) the letter $M$ occurs infinitely often in $M(\alpha)$, and, writing $m_1 < m_2 < \cdots$ for
-the positions $i$ with $M_i(\alpha) = M$, there is an integer $k \ge 1$ such that for every
-$t \ge 2k$ and every $i$ with $m_t < i < m_{t+1}$ we have $M_i(\alpha) = R$ if $t$ is even and
-$M_i(\alpha) = L$ if $t$ is odd.
-
-In other words, from the $2k$-th occurrence of $M$ on,
-$M(\alpha) = M R^{e'_1} M L^{e'_2} M R^{e'_3} M \cdots$ with all $e'_i \ge 0$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Proposition 13 (`integers-2025-A78-prop-13`). -/
-public theorem_wanted parity_eventually_alternating_iff (α : ℝ) (hα : α ∈ Set.Ioo 0 1)
-    (hirr : Irrational α) :
-    (∃ j₀, ∀ j, j₀ ≤ j → (sternBrocotFrac α (j + 1)).1 % 2 ≠ (sternBrocotFrac α j).1 % 2) ↔
-      {i | mallowsRep α i = .M}.Infinite ∧ ∃ k, 1 ≤ k ∧ ∀ t, 2 * k - 1 ≤ t → ∀ i,
-        Nat.nth (fun n => mallowsRep α n = .M) t < i →
-        i < Nat.nth (fun n => mallowsRep α n = .M) (t + 1) →
-        mallowsRep α i = if Odd t then .R else .L
 
 /-- **Eventual period three of the numerator parities.** Let $\alpha \in (0, 1)$ be
 irrational, let $f_1(\alpha), f_2(\alpha), \dots$ be the fractions on its Stern–Brocot path,
