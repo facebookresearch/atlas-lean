@@ -15,9 +15,17 @@ In particular, testing global consequence for this logic on the product frames g
 - [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
 - [Global consequence for bimodal logics and frame classes](global-consequence-for-bimodal-logics.md)
 
-## Expansion
+## Proof depends on
 
-Separate the steps that allow a global counterexample to be witnessed on a product frame. The proof of Proposition 2 explicitly uses this step under global Kripke completeness; the proof of Corollary 1 invokes it for $\mathbf K\times\mathbf K$. A good expansion needs the product-frame representation and the preservation of global premise truth and of the counterexample to the conclusion.
+- [Commuting frames with the Church–Rosser property are covered by products](commuting-church-rosser-frames-are-covered-by-products.md)
+- [Canonical worlds and accessibility for a normal polymodal logic](../kripke-completeness-undecidability/canonical-worlds.md)
+- [Every locally consistent set extends to a canonical world](../kripke-completeness-undecidability/canonical-world-extension.md)
+- [A diamond in a canonical world has a witnessing successor](../kripke-completeness-undecidability/canonical-successor.md)
+- [Truth in the canonical polymodal model is membership](../kripke-completeness-undecidability/canonical-truth.md)
+
+## Related topics
+
+- [Invariance of modal satisfaction under bounded morphisms](../../kripke-semantics/satisfies-iff.md): for one relation
 
 ## Sources
 

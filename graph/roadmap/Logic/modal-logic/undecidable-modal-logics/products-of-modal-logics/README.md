@@ -26,6 +26,7 @@ Marx’s reduction uses a formula imposed as a global axiom: it constrains every
 - [Undecidability of global K × K consequence](undecidability-of-global-k-times-k-consequence.md)
 - [Logics between the commutator of n copies of S5 and S5ⁿ](logics-between-the-commutator-of-s5-and-s5n/README.md)
 - [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Commuting frames with the Church–Rosser property are covered by products](commuting-church-rosser-frames-are-covered-by-products.md)
 - [Undecidability with unbounded cluster-depth in product frames](unbounded-cluster-depth-product-frames.md)
 - [Horizontal and vertical ranks in a bimodal model](bimodal-model-ranks.md)
 - [Bimodal chessboards](bimodal-chessboards.md)
