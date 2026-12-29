@@ -160,6 +160,13 @@ private theorem kmc_aux_critical_cons (i : ℕ) (r : List ℕ) :
     Critical (i :: r) ↔ kmc_aux_evenZero r ∨ (i = 0 ∧ kmc_aux_oddZero r) := by
   rw [kmc_aux_critical_iff, kmc_aux_oddZero_cons, kmc_aux_evenZero_cons]
 
+private theorem kmc_aux_critical_zero_cons (r : List ℕ) : Critical (0 :: r) ↔ Critical r := by
+  rw [kmc_aux_critical_cons, eq_self_iff_true, true_and, or_comm, kmc_aux_critical_iff]
+
+private theorem kmc_aux_critical_cons_of_ne_zero {i : ℕ} (hi : i ≠ 0) (r : List ℕ) :
+    Critical (i :: r) ↔ kmc_aux_evenZero r := by
+  simp [kmc_aux_critical_cons, hi]
+
 private theorem kmc_aux_sum_const (g : ℕ → ℕ) (c n : ℕ) (h : ∀ i, g i = c) :
     ((List.range n).map g).sum = n * c := by
   induction n with
@@ -272,26 +279,21 @@ private theorem kmc_aux_counts (j d : ℕ) :
         cutLeaves (j + 1) (d + 1) := by
       rw [hdew d, ← List.countP_eq_length_filter, List.countP_flatMap,
         kmc_aux_sum_zero _ _ _ hE0 hEn, List.countP_eq_length_filter, ihO, cutLeaves_succ]
-    have hCr : ∀ r : List ℕ, Critical ((0 : ℕ) :: r) ↔ Critical r := fun r => by
-      rw [kmc_aux_critical_cons, eq_self_iff_true, true_and, or_comm, kmc_aux_critical_iff]
     have hC0 : (List.countP (fun a => decide (Critical a)) ∘
         fun i => (deweyPaths (j + 1) d).map (List.cons i)) 0 =
         List.countP (fun a => decide (Critical a)) (deweyPaths (j + 1) d) := by
       simp only [Function.comp_apply, List.countP_map]
       apply List.countP_congr
       intro r _
-      simp [hCr r]
+      simp [kmc_aux_critical_zero_cons]
     have hCn : ∀ i : ℕ, i ≠ 0 → (List.countP (fun a => decide (Critical a)) ∘
         fun i => (deweyPaths (j + 1) d).map (List.cons i)) i =
         List.countP (fun a => decide (kmc_aux_evenZero a)) (deweyPaths (j + 1) d) := by
       intro i hne
-      have hCi : ∀ r : List ℕ, Critical (i :: r) ↔ kmc_aux_evenZero r := fun r => by
-        rw [kmc_aux_critical_cons]
-        simp [hne]
       simp only [Function.comp_apply, List.countP_map]
       apply List.countP_congr
       intro r _
-      simp [hCi r]
+      simp [kmc_aux_critical_cons_of_ne_zero hne]
     have hC : ((deweyPaths (j + 1) (d + 1)).filter
         (fun a => decide (Critical a))).length = pvLeaves (j + 1) (d + 1) := by
       rw [hdew d, ← List.countP_eq_length_filter, List.countP_flatMap,
@@ -646,11 +648,53 @@ private theorem kmc_aux_prefix_list (p : Bool) (a b : α) (pos : List ℕ) (i : 
 
 end
 
+-- The position q extends pos by a bounded path satisfying P.
+private def kmc_aux_Matches (k d : ℕ) (pos q : List ℕ) (P : List ℕ → Prop) : Prop :=
+  ∃ r, q = pos ++ r ∧ r.length ≤ d ∧ (∀ x ∈ r, x < k) ∧ P r
+
 private def kmc_aux_VisitsProp (p : Bool) (a b : α) (pos : List ℕ) (t : GameTree α) (d k : ℕ)
     (P : List ℕ → Prop) : Prop :=
   (alphaBetaVisits p a b pos t).2.Nodup ∧
-    ∀ q, q ∈ (alphaBetaVisits p a b pos t).2 ↔
-      ∃ r, q = pos ++ r ∧ r.length ≤ d ∧ (∀ x ∈ r, x < k) ∧ P r
+    ∀ q, q ∈ (alphaBetaVisits p a b pos t).2 ↔ kmc_aux_Matches k d pos q P
+
+-- Split off the first move independently of the player and the search window.
+private theorem kmc_aux_matches_succ {k d : ℕ} {pos q : List ℕ} {P : List ℕ → Prop}
+    (hP : P []) :
+    kmc_aux_Matches k (d + 1) pos q P ↔ q = pos ∨
+      ∃ i < k, kmc_aux_Matches k d (pos ++ [i]) q (fun s => P (i :: s)) := by
+  constructor
+  · rintro ⟨r, rfl, hlen, hbounds, hpat⟩
+    cases r with
+    | nil => exact Or.inl (List.append_nil _)
+    | cons i s =>
+      rw [List.forall_mem_cons] at hbounds
+      exact Or.inr ⟨i, hbounds.1, s, by simp, Nat.le_of_succ_le_succ hlen, hbounds.2, hpat⟩
+  · rintro (rfl | ⟨i, hi, s, rfl, hlen, hbounds, hpat⟩)
+    · exact ⟨[], by simp, by simp, by simp, hP⟩
+    · exact ⟨i :: s, by simp, Nat.succ_le_succ hlen, List.forall_mem_cons.mpr ⟨hi, hbounds⟩, hpat⟩
+
+-- A cutoff visits only the first child, where the zero constraint switches parity.
+private theorem kmc_aux_matches_cut {k d : ℕ} {pos q : List ℕ} (hk : 0 < k) :
+    kmc_aux_Matches k (d + 1) pos q kmc_aux_evenZero ↔
+      q = pos ∨ kmc_aux_Matches k d (pos ++ [0]) q kmc_aux_oddZero := by
+  rw [kmc_aux_matches_succ kmc_aux_evenZero_nil]
+  apply or_congr Iff.rfl
+  constructor
+  · rintro ⟨i, _, s, heq, hlen, hbounds, hpat⟩
+    obtain ⟨rfl, hs⟩ := (kmc_aux_evenZero_cons i s).mp hpat
+    exact ⟨s, heq, hlen, hbounds, hs⟩
+  · rintro ⟨s, heq, hlen, hbounds, hs⟩
+    exact ⟨0, hk, s, heq, hlen, hbounds, (kmc_aux_evenZero_cons 0 s).mpr ⟨rfl, hs⟩⟩
+
+-- At a principal node the first child is principal and the remaining children are cut nodes.
+private theorem kmc_aux_matches_pv {k n d : ℕ} {pos q : List ℕ} (hk : n + 1 = k) :
+    kmc_aux_Matches k (d + 1) pos q Critical ↔
+      q = pos ∨ kmc_aux_Matches k d (pos ++ [0]) q Critical ∨
+      ∃ j < n, kmc_aux_Matches k d (pos ++ [1 + j]) q kmc_aux_evenZero := by
+  subst k
+  rw [kmc_aux_matches_succ kmc_aux_critical_nil, Nat.exists_lt_succ_left]
+  simp only [kmc_aux_critical_zero_cons, kmc_aux_critical_cons_of_ne_zero (Nat.succ_ne_zero _),
+    Nat.one_add]
 
 private theorem kmc_aux_prefix_index (pos : List ℕ) (m : ℕ) (q : List ℕ)
     (hlen : pos.length < q.length) (h : (pos ++ [m]) <+: q) : q[pos.length] = m := by
@@ -700,8 +744,7 @@ private theorem kmc_aux_scan_max [BoundedOrder α] (k d' : ℕ)
     (alphaBetaVisitsList true A B pos i ts).1 ≤ A ∧
     (alphaBetaVisitsList true A B pos i ts).2.Nodup ∧
     ∀ q, q ∈ (alphaBetaVisitsList true A B pos i ts).2 ↔
-      ∃ (j : ℕ) (hj : j < ts.length),
-        q ∈ (alphaBetaVisits false A B (pos ++ [i + j]) ts[j]).2 := by
+      ∃ j < ts.length, kmc_aux_Matches k d' (pos ++ [i + j]) q kmc_aux_evenZero := by
   revert i hu hpo hle
   induction ts with
   | nil =>
@@ -737,28 +780,8 @@ private theorem kmc_aux_scan_max [BoundedOrder α] (k d' : ℕ)
     refine ⟨ih1, ?_, ?_⟩
     · exact kmc_aux_nodup_child_append_scan false true A B A B pos i u us ch1 ih2
     · intro q
-      rw [List.mem_append]
-      constructor
-      · rintro (hq | hq)
-        · exact ⟨0, by simp, by simpa using hq⟩
-        · obtain ⟨j, hj, hq2⟩ := (ih3 q).mp hq
-          have heq : i + (j + 1) = (i + 1) + j := by omega
-          refine ⟨j + 1, by simpa using Nat.succ_lt_succ hj, ?_⟩
-          rw [heq]
-          simpa using hq2
-      · rintro ⟨j, hj, hq⟩
-        cases j with
-        | zero =>
-          left
-          simpa using hq
-        | succ j =>
-          right
-          refine (ih3 q).mpr ⟨j, ?_, ?_⟩
-          · simp only [List.length_cons] at hj
-            omega
-          · have heq : i + (j + 1) = (i + 1) + j := by omega
-            rw [heq] at hq
-            simpa using hq
+      rw [List.mem_append, ch2, ih3, List.length_cons, Nat.exists_lt_succ_left]
+      simp only [Nat.add_zero, Nat.add_assoc, Nat.add_comm 1]
 
 private theorem kmc_aux_scan_min [BoundedOrder α] (k d' : ℕ)
     (hchild : ∀ (A B : α) (pos : List ℕ) (u : GameTree α),
@@ -770,8 +793,7 @@ private theorem kmc_aux_scan_min [BoundedOrder α] (k d' : ℕ)
     B ≤ (alphaBetaVisitsList false A B pos i ts).1 ∧
     (alphaBetaVisitsList false A B pos i ts).2.Nodup ∧
     ∀ q, q ∈ (alphaBetaVisitsList false A B pos i ts).2 ↔
-      ∃ (j : ℕ) (hj : j < ts.length),
-        q ∈ (alphaBetaVisits true A B (pos ++ [i + j]) ts[j]).2 := by
+      ∃ j < ts.length, kmc_aux_Matches k d' (pos ++ [i + j]) q kmc_aux_evenZero := by
   revert i hu hpo hle
   induction ts with
   | nil =>
@@ -807,31 +829,8 @@ private theorem kmc_aux_scan_min [BoundedOrder α] (k d' : ℕ)
     refine ⟨ih1, ?_, ?_⟩
     · exact kmc_aux_nodup_child_append_scan true false A B A B pos i u us ch1 ih2
     · intro q
-      rw [List.mem_append]
-      constructor
-      · rintro (hq | hq)
-        · exact ⟨0, by simp, by simpa using hq⟩
-        · obtain ⟨j, hj, hq2⟩ := (ih3 q).mp hq
-          have heq : i + (j + 1) = (i + 1) + j := by omega
-          refine ⟨j + 1, by simpa using Nat.succ_lt_succ hj, ?_⟩
-          rw [heq]
-          simpa using hq2
-      · rintro ⟨j, hj, hq⟩
-        cases j with
-        | zero =>
-          left
-          simpa using hq
-        | succ j =>
-          right
-          refine (ih3 q).mpr ⟨j, ?_, ?_⟩
-          · simp only [List.length_cons] at hj
-            omega
-          · have heq : i + (j + 1) = (i + 1) + j := by omega
-            rw [heq] at hq
-            simpa using hq
-
-private theorem kmc_aux_cons_append (pos : List ℕ) (c : ℕ) (s : List ℕ) :
-    pos ++ (c :: s) = (pos ++ [c]) ++ s := by simp
+      rw [List.mem_append, ch2, ih3, List.length_cons, Nat.exists_lt_succ_left]
+      simp only [Nat.add_zero, Nat.add_assoc, Nat.add_comm 1]
 
 private theorem kmc_aux_invert [BoundedOrder α] (k d : ℕ) (p : Bool) (t : GameTree α)
     (hu : Uniform k (d + 1) t) (hpo : PerfectlyOrdered p t) :
@@ -847,22 +846,7 @@ private theorem kmc_aux_invert [BoundedOrder α] (k d : ℕ) (p : Bool) (t : Gam
 private theorem kmc_aux_leaf (k : ℕ) (p : Bool) (a b : α) (pos : List ℕ) (x : α)
     (P : List ℕ → Prop) (hP : P []) :
     kmc_aux_VisitsProp p a b pos (.leaf x) 0 k P := by
-  unfold kmc_aux_VisitsProp
-  rw [alphaBetaVisits.eq_1]
-  dsimp only
-  refine ⟨by simp, fun q => ?_⟩
-  constructor
-  · intro hq
-    simp at hq
-    subst hq
-    exact ⟨[], by simp, by simp, by simp, hP⟩
-  · rintro ⟨r, rfl, hlen, -, -⟩
-    have hr : r = [] := by
-      cases r with
-      | nil => rfl
-      | cons c s => simp at hlen
-    subst hr
-    simp
+  simp [kmc_aux_VisitsProp, alphaBetaVisits, kmc_aux_Matches, hP]
 
 /-- A scan of the children of `pos` never examines `pos` itself: every position it examines
 extends `pos ++ [m]` for some `m`, so it is longer than `pos`. -/
@@ -1005,96 +989,7 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
         have hpos := kmc_aux_not_mem_scan true a b pos 0 (t0 :: ts1)
         rwa [hlist, ha'_eq] at hpos
       · intro q
-        rw [List.mem_cons, List.mem_append]
-        constructor
-        · rintro (rfl | hq | hq)
-          · exact ⟨[], by simp, by simp, by simp, kmc_aux_critical_nil⟩
-          · obtain ⟨s, e, hlen_s, hbounds_s, hpat_s⟩ := (ch_mem q).mp hq
-            refine ⟨0 :: s, ?_, ?_, ?_, ?_⟩
-            · rw [e]
-              exact (kmc_aux_cons_append pos 0 s).symm
-            · simp only [List.length_cons]
-              omega
-            · intro x hx
-              simp at hx
-              rcases hx with rfl | hx
-              · omega
-              · exact hbounds_s x hx
-            · rw [kmc_aux_critical_iff] at hpat_s ⊢
-              rcases hpat_s with hpat_s | hpat_s
-              · right
-                rw [kmc_aux_evenZero_cons]
-                exact ⟨rfl, hpat_s⟩
-              · left
-                rw [kmc_aux_oddZero_cons]
-                exact hpat_s
-          · obtain ⟨j, hj, hq2⟩ := (s_mem q).mp hq
-            have hu_j : Uniform k d ts1[j] := hutail _ (List.getElem_mem hj)
-            have hp_j : PerfectlyOrdered false ts1[j] := hpotail _ (List.getElem_mem hj)
-            have hl_j : minimax false ts1[j] ≤ minimax false t0 :=
-              hrest _ (List.getElem_mem hj)
-            obtain ⟨-, chj_mem⟩ :=
-              hcutmin (minimax false t0) b (pos ++ [1 + j]) ts1[j] hb0 hu_j hp_j hl_j
-            obtain ⟨s, e, hlen_s, hbounds_s, hpat_s⟩ := (chj_mem q).mp hq2
-            refine ⟨(1 + j) :: s, ?_, ?_, ?_, ?_⟩
-            · rw [e]
-              exact (kmc_aux_cons_append pos (1 + j) s).symm
-            · simp only [List.length_cons]
-              omega
-            · intro x hx
-              simp at hx
-              rcases hx with rfl | hx
-              · omega
-              · exact hbounds_s x hx
-            · exact (kmc_aux_critical_iff _).mpr
-                (Or.inl ((kmc_aux_oddZero_cons _ _).mpr hpat_s))
-        · rintro ⟨r, rfl, hlen_r, hbounds_r, hpat_r⟩
-          cases r with
-          | nil => exact Or.inl (by simp)
-          | cons c s =>
-            cases c with
-            | zero =>
-              have hlen_s : s.length ≤ d := by
-                simp only [List.length_cons] at hlen_r
-                omega
-              have hbounds_s : ∀ x ∈ s, x < k :=
-                fun x hx => hbounds_r x (List.mem_cons_of_mem 0 hx)
-              have hpat_s : Critical s := by
-                rw [kmc_aux_critical_iff] at hpat_r ⊢
-                rcases hpat_r with hpat_r | hpat_r
-                · exact Or.inr ((kmc_aux_oddZero_cons 0 s).mp hpat_r)
-                · exact Or.inl (((kmc_aux_evenZero_cons 0 s).mp hpat_r).2)
-              exact Or.inr (Or.inl ((ch_mem (pos ++ (0 :: s))).mpr
-                ⟨s, kmc_aux_cons_append pos 0 s, hlen_s, hbounds_s, hpat_s⟩))
-            | succ c' =>
-              have hlen_s : s.length ≤ d := by
-                simp only [List.length_cons] at hlen_r
-                omega
-              have hbounds_s : ∀ x ∈ s, x < k :=
-                fun x hx => hbounds_r x (List.mem_cons_of_mem _ hx)
-              have hhead : Nat.succ c' < k := hbounds_r _ List.mem_cons_self
-              have hj_c : c' < ts1.length := by omega
-              have hpat_s : kmc_aux_evenZero s := by
-                rw [kmc_aux_critical_iff] at hpat_r
-                rcases hpat_r with hpat_r | hpat_r
-                · exact (kmc_aux_oddZero_cons _ _).mp hpat_r
-                · exfalso
-                  have h2 := (kmc_aux_evenZero_cons _ _).mp hpat_r
-                  omega
-              have hu_c : Uniform k d ts1[c'] := hutail _ (List.getElem_mem hj_c)
-              have hp_c : PerfectlyOrdered false ts1[c'] := hpotail _ (List.getElem_mem hj_c)
-              have hl_c : minimax false ts1[c'] ≤ minimax false t0 :=
-                hrest _ (List.getElem_mem hj_c)
-              obtain ⟨-, chj_mem⟩ :=
-                hcutmin (minimax false t0) b (pos ++ [1 + c']) ts1[c'] hb0 hu_c hp_c hl_c
-              have heq : Nat.succ c' = 1 + c' := by omega
-              have e' : pos ++ (Nat.succ c' :: s) = (pos ++ [1 + c']) ++ s := by
-                rw [heq]
-                exact kmc_aux_cons_append pos (1 + c') s
-              have hq' := (chj_mem (pos ++ (Nat.succ c' :: s))).mpr
-                ⟨s, e', hlen_s, hbounds_s, hpat_s⟩
-              exact Or.inr (Or.inr
-                ((s_mem (pos ++ (Nat.succ c' :: s))).mpr ⟨c', hj_c, hq'⟩))
+        rw [List.mem_cons, List.mem_append, ch_mem, s_mem, kmc_aux_matches_pv hk]
     · intro hcase
       obtain ⟨rfl, ha, hb⟩ := hcase
       have hfirst' : minimax false (.node (t0 :: ts1)) = minimax true t0 := hfirst
@@ -1140,96 +1035,7 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
         have hpos := kmc_aux_not_mem_scan false a b pos 0 (t0 :: ts1)
         rwa [hlist, hb'_eq] at hpos
       · intro q
-        rw [List.mem_cons, List.mem_append]
-        constructor
-        · rintro (rfl | hq | hq)
-          · exact ⟨[], by simp, by simp, by simp, kmc_aux_critical_nil⟩
-          · obtain ⟨s, e, hlen_s, hbounds_s, hpat_s⟩ := (ch_mem q).mp hq
-            refine ⟨0 :: s, ?_, ?_, ?_, ?_⟩
-            · rw [e]
-              exact (kmc_aux_cons_append pos 0 s).symm
-            · simp only [List.length_cons]
-              omega
-            · intro x hx
-              simp at hx
-              rcases hx with rfl | hx
-              · omega
-              · exact hbounds_s x hx
-            · rw [kmc_aux_critical_iff] at hpat_s ⊢
-              rcases hpat_s with hpat_s | hpat_s
-              · right
-                rw [kmc_aux_evenZero_cons]
-                exact ⟨rfl, hpat_s⟩
-              · left
-                rw [kmc_aux_oddZero_cons]
-                exact hpat_s
-          · obtain ⟨j, hj, hq2⟩ := (s_mem q).mp hq
-            have hu_j : Uniform k d ts1[j] := hutail _ (List.getElem_mem hj)
-            have hp_j : PerfectlyOrdered true ts1[j] := hpotail _ (List.getElem_mem hj)
-            have hl_j : minimax true t0 ≤ minimax true ts1[j] :=
-              hrest _ (List.getElem_mem hj)
-            obtain ⟨-, chj_mem⟩ :=
-              hcutmax a (minimax true t0) (pos ++ [1 + j]) ts1[j] ha0 hu_j hp_j hl_j
-            obtain ⟨s, e, hlen_s, hbounds_s, hpat_s⟩ := (chj_mem q).mp hq2
-            refine ⟨(1 + j) :: s, ?_, ?_, ?_, ?_⟩
-            · rw [e]
-              exact (kmc_aux_cons_append pos (1 + j) s).symm
-            · simp only [List.length_cons]
-              omega
-            · intro x hx
-              simp at hx
-              rcases hx with rfl | hx
-              · omega
-              · exact hbounds_s x hx
-            · exact (kmc_aux_critical_iff _).mpr
-                (Or.inl ((kmc_aux_oddZero_cons _ _).mpr hpat_s))
-        · rintro ⟨r, rfl, hlen_r, hbounds_r, hpat_r⟩
-          cases r with
-          | nil => exact Or.inl (by simp)
-          | cons c s =>
-            cases c with
-            | zero =>
-              have hlen_s : s.length ≤ d := by
-                simp only [List.length_cons] at hlen_r
-                omega
-              have hbounds_s : ∀ x ∈ s, x < k :=
-                fun x hx => hbounds_r x (List.mem_cons_of_mem 0 hx)
-              have hpat_s : Critical s := by
-                rw [kmc_aux_critical_iff] at hpat_r ⊢
-                rcases hpat_r with hpat_r | hpat_r
-                · exact Or.inr ((kmc_aux_oddZero_cons 0 s).mp hpat_r)
-                · exact Or.inl (((kmc_aux_evenZero_cons 0 s).mp hpat_r).2)
-              exact Or.inr (Or.inl ((ch_mem (pos ++ (0 :: s))).mpr
-                ⟨s, kmc_aux_cons_append pos 0 s, hlen_s, hbounds_s, hpat_s⟩))
-            | succ c' =>
-              have hlen_s : s.length ≤ d := by
-                simp only [List.length_cons] at hlen_r
-                omega
-              have hbounds_s : ∀ x ∈ s, x < k :=
-                fun x hx => hbounds_r x (List.mem_cons_of_mem _ hx)
-              have hhead : Nat.succ c' < k := hbounds_r _ List.mem_cons_self
-              have hj_c : c' < ts1.length := by omega
-              have hpat_s : kmc_aux_evenZero s := by
-                rw [kmc_aux_critical_iff] at hpat_r
-                rcases hpat_r with hpat_r | hpat_r
-                · exact (kmc_aux_oddZero_cons _ _).mp hpat_r
-                · exfalso
-                  have h2 := (kmc_aux_evenZero_cons _ _).mp hpat_r
-                  omega
-              have hu_c : Uniform k d ts1[c'] := hutail _ (List.getElem_mem hj_c)
-              have hp_c : PerfectlyOrdered true ts1[c'] := hpotail _ (List.getElem_mem hj_c)
-              have hl_c : minimax true t0 ≤ minimax true ts1[c'] :=
-                hrest _ (List.getElem_mem hj_c)
-              obtain ⟨-, chj_mem⟩ :=
-                hcutmax a (minimax true t0) (pos ++ [1 + c']) ts1[c'] ha0 hu_c hp_c hl_c
-              have heq : Nat.succ c' = 1 + c' := by omega
-              have e' : pos ++ (Nat.succ c' :: s) = (pos ++ [1 + c']) ++ s := by
-                rw [heq]
-                exact kmc_aux_cons_append pos (1 + c') s
-              have hq' := (chj_mem (pos ++ (Nat.succ c' :: s))).mpr
-                ⟨s, e', hlen_s, hbounds_s, hpat_s⟩
-              exact Or.inr (Or.inr
-                ((s_mem (pos ++ (Nat.succ c' :: s))).mpr ⟨c', hj_c, hq'⟩))
+        rw [List.mem_cons, List.mem_append, ch_mem, s_mem, kmc_aux_matches_pv hk]
     · intro hcase
       obtain ⟨rfl, hb⟩ := hcase
       have hfirst' : minimax true (.node (t0 :: ts1)) = minimax false t0 := hfirst
@@ -1251,42 +1057,7 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
         have hpos := kmc_aux_not_mem_scan true a b pos 0 (t0 :: ts1)
         rwa [hlist] at hpos
       · intro q
-        rw [List.mem_cons]
-        constructor
-        · rintro (rfl | hq)
-          · exact ⟨[], by simp, by simp, by simp, kmc_aux_evenZero_nil⟩
-          · obtain ⟨s, e, hlen_s, hbounds_s, hpat_s⟩ := (ch_mem q).mp hq
-            refine ⟨0 :: s, ?_, ?_, ?_, ?_⟩
-            · rw [e]
-              exact (kmc_aux_cons_append pos 0 s).symm
-            · simp only [List.length_cons]
-              omega
-            · intro x hx
-              simp at hx
-              rcases hx with rfl | hx
-              · omega
-              · exact hbounds_s x hx
-            · rw [kmc_aux_evenZero_cons]
-              exact ⟨rfl, hpat_s⟩
-        · rintro ⟨r, rfl, hlen_r, hbounds_r, hpat_r⟩
-          cases r with
-          | nil => exact Or.inl (by simp)
-          | cons c s =>
-            cases c with
-            | zero =>
-              have hlen_s : s.length ≤ d := by
-                simp only [List.length_cons] at hlen_r
-                omega
-              have hbounds_s : ∀ x ∈ s, x < k :=
-                fun x hx => hbounds_r x (List.mem_cons_of_mem 0 hx)
-              have hpat_s : kmc_aux_oddZero s :=
-                ((kmc_aux_evenZero_cons 0 s).mp hpat_r).2
-              exact Or.inr ((ch_mem (pos ++ (0 :: s))).mpr
-                ⟨s, kmc_aux_cons_append pos 0 s, hlen_s, hbounds_s, hpat_s⟩)
-            | succ c' =>
-              exfalso
-              have h2 := (kmc_aux_evenZero_cons _ _).mp hpat_r
-              omega
+        rw [List.mem_cons, ch_mem, kmc_aux_matches_cut (show 0 < k by omega)]
     · intro hcase
       obtain ⟨rfl, ha⟩ := hcase
       have hpo_all : ∀ u ∈ t0 :: ts1, PerfectlyOrdered false u := hchildren
@@ -1307,59 +1078,8 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
       · rw [List.nodup_cons]
         exact ⟨kmc_aux_not_mem_scan true a b pos 0 (t0 :: ts1), s_nodup⟩
       · intro q
-        rw [List.mem_cons]
-        constructor
-        · rintro (rfl | hq)
-          · exact ⟨[], by simp, by simp, by simp, kmc_aux_oddZero_nil⟩
-          · obtain ⟨j, hj, hq2⟩ := (s_mem q).mp hq
-            have hjk : j < k := by
-              rw [← hlen]
-              exact hj
-            have hu_j : Uniform k d (t0 :: ts1)[j] := hts _ (List.getElem_mem hj)
-            have hp_j : PerfectlyOrdered false (t0 :: ts1)[j] :=
-              hpo_all _ (List.getElem_mem hj)
-            have hl_j : minimax false (t0 :: ts1)[j] ≤ a :=
-              hle_all _ (List.getElem_mem hj)
-            obtain ⟨-, chj_mem⟩ :=
-              hcutmin a b (pos ++ [0 + j]) (t0 :: ts1)[j] hlt hu_j hp_j hl_j
-            obtain ⟨s, e, hlen_s, hbounds_s, hpat_s⟩ := (chj_mem q).mp hq2
-            refine ⟨j :: s, ?_, ?_, ?_, ?_⟩
-            · rw [e, Nat.zero_add]
-              exact (kmc_aux_cons_append pos j s).symm
-            · simp only [List.length_cons]
-              omega
-            · intro x hx
-              simp at hx
-              rcases hx with rfl | hx
-              · exact hjk
-              · exact hbounds_s x hx
-            · exact (kmc_aux_oddZero_cons _ _).mpr hpat_s
-        · rintro ⟨r, rfl, hlen_r, hbounds_r, hpat_r⟩
-          cases r with
-          | nil => exact Or.inl (by simp)
-          | cons c s =>
-            have hj : c < (t0 :: ts1).length := by
-              rw [hlen]
-              exact hbounds_r c (by simp)
-            have hlen_s : s.length ≤ d := by
-              simp only [List.length_cons] at hlen_r
-              omega
-            have hbounds_s : ∀ x ∈ s, x < k :=
-              fun x hx => hbounds_r x (List.mem_cons_of_mem c hx)
-            have hpat_s : kmc_aux_evenZero s := (kmc_aux_oddZero_cons _ _).mp hpat_r
-            have hu_c : Uniform k d (t0 :: ts1)[c] := hts _ (List.getElem_mem hj)
-            have hp_c : PerfectlyOrdered false (t0 :: ts1)[c] :=
-              hpo_all _ (List.getElem_mem hj)
-            have hl_c : minimax false (t0 :: ts1)[c] ≤ a :=
-              hle_all _ (List.getElem_mem hj)
-            obtain ⟨-, chj_mem⟩ :=
-              hcutmin a b (pos ++ [0 + c]) (t0 :: ts1)[c] hlt hu_c hp_c hl_c
-            have e' : pos ++ (c :: s) = (pos ++ [0 + c]) ++ s := by
-              rw [Nat.zero_add]
-              exact kmc_aux_cons_append pos c s
-            have hq' := (chj_mem (pos ++ (c :: s))).mpr
-              ⟨s, e', hlen_s, hbounds_s, hpat_s⟩
-            exact Or.inr ((s_mem (pos ++ (c :: s))).mpr ⟨c, hj, hq'⟩)
+        rw [List.mem_cons, s_mem, hlen, kmc_aux_matches_succ kmc_aux_oddZero_nil]
+        simp only [Nat.zero_add, kmc_aux_oddZero_cons]
     · intro hcase
       obtain ⟨rfl, ha⟩ := hcase
       have hfirst' : minimax false (.node (t0 :: ts1)) = minimax true t0 := hfirst
@@ -1381,42 +1101,7 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
         have hpos := kmc_aux_not_mem_scan false a b pos 0 (t0 :: ts1)
         rwa [hlist] at hpos
       · intro q
-        rw [List.mem_cons]
-        constructor
-        · rintro (rfl | hq)
-          · exact ⟨[], by simp, by simp, by simp, kmc_aux_evenZero_nil⟩
-          · obtain ⟨s, e, hlen_s, hbounds_s, hpat_s⟩ := (ch_mem q).mp hq
-            refine ⟨0 :: s, ?_, ?_, ?_, ?_⟩
-            · rw [e]
-              exact (kmc_aux_cons_append pos 0 s).symm
-            · simp only [List.length_cons]
-              omega
-            · intro x hx
-              simp at hx
-              rcases hx with rfl | hx
-              · omega
-              · exact hbounds_s x hx
-            · rw [kmc_aux_evenZero_cons]
-              exact ⟨rfl, hpat_s⟩
-        · rintro ⟨r, rfl, hlen_r, hbounds_r, hpat_r⟩
-          cases r with
-          | nil => exact Or.inl (by simp)
-          | cons c s =>
-            cases c with
-            | zero =>
-              have hlen_s : s.length ≤ d := by
-                simp only [List.length_cons] at hlen_r
-                omega
-              have hbounds_s : ∀ x ∈ s, x < k :=
-                fun x hx => hbounds_r x (List.mem_cons_of_mem 0 hx)
-              have hpat_s : kmc_aux_oddZero s :=
-                ((kmc_aux_evenZero_cons 0 s).mp hpat_r).2
-              exact Or.inr ((ch_mem (pos ++ (0 :: s))).mpr
-                ⟨s, kmc_aux_cons_append pos 0 s, hlen_s, hbounds_s, hpat_s⟩)
-            | succ c' =>
-              exfalso
-              have h2 := (kmc_aux_evenZero_cons _ _).mp hpat_r
-              omega
+        rw [List.mem_cons, ch_mem, kmc_aux_matches_cut (show 0 < k by omega)]
     · intro hcase
       obtain ⟨rfl, hb⟩ := hcase
       have hpo_all : ∀ u ∈ t0 :: ts1, PerfectlyOrdered true u := hchildren
@@ -1437,59 +1122,8 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
       · rw [List.nodup_cons]
         exact ⟨kmc_aux_not_mem_scan false a b pos 0 (t0 :: ts1), s_nodup⟩
       · intro q
-        rw [List.mem_cons]
-        constructor
-        · rintro (rfl | hq)
-          · exact ⟨[], by simp, by simp, by simp, kmc_aux_oddZero_nil⟩
-          · obtain ⟨j, hj, hq2⟩ := (s_mem q).mp hq
-            have hjk : j < k := by
-              rw [← hlen]
-              exact hj
-            have hu_j : Uniform k d (t0 :: ts1)[j] := hts _ (List.getElem_mem hj)
-            have hp_j : PerfectlyOrdered true (t0 :: ts1)[j] :=
-              hpo_all _ (List.getElem_mem hj)
-            have hl_j : b ≤ minimax true (t0 :: ts1)[j] :=
-              hle_all _ (List.getElem_mem hj)
-            obtain ⟨-, chj_mem⟩ :=
-              hcutmax a b (pos ++ [0 + j]) (t0 :: ts1)[j] hlt hu_j hp_j hl_j
-            obtain ⟨s, e, hlen_s, hbounds_s, hpat_s⟩ := (chj_mem q).mp hq2
-            refine ⟨j :: s, ?_, ?_, ?_, ?_⟩
-            · rw [e, Nat.zero_add]
-              exact (kmc_aux_cons_append pos j s).symm
-            · simp only [List.length_cons]
-              omega
-            · intro x hx
-              simp at hx
-              rcases hx with rfl | hx
-              · exact hjk
-              · exact hbounds_s x hx
-            · exact (kmc_aux_oddZero_cons _ _).mpr hpat_s
-        · rintro ⟨r, rfl, hlen_r, hbounds_r, hpat_r⟩
-          cases r with
-          | nil => exact Or.inl (by simp)
-          | cons c s =>
-            have hj : c < (t0 :: ts1).length := by
-              rw [hlen]
-              exact hbounds_r c (by simp)
-            have hlen_s : s.length ≤ d := by
-              simp only [List.length_cons] at hlen_r
-              omega
-            have hbounds_s : ∀ x ∈ s, x < k :=
-              fun x hx => hbounds_r x (List.mem_cons_of_mem c hx)
-            have hpat_s : kmc_aux_evenZero s := (kmc_aux_oddZero_cons _ _).mp hpat_r
-            have hu_c : Uniform k d (t0 :: ts1)[c] := hts _ (List.getElem_mem hj)
-            have hp_c : PerfectlyOrdered true (t0 :: ts1)[c] :=
-              hpo_all _ (List.getElem_mem hj)
-            have hl_c : b ≤ minimax true (t0 :: ts1)[c] :=
-              hle_all _ (List.getElem_mem hj)
-            obtain ⟨-, chj_mem⟩ :=
-              hcutmax a b (pos ++ [0 + c]) (t0 :: ts1)[c] hlt hu_c hp_c hl_c
-            have e' : pos ++ (c :: s) = (pos ++ [0 + c]) ++ s := by
-              rw [Nat.zero_add]
-              exact kmc_aux_cons_append pos c s
-            have hq' := (chj_mem (pos ++ (c :: s))).mpr
-              ⟨s, e', hlen_s, hbounds_s, hpat_s⟩
-            exact Or.inr ((s_mem (pos ++ (c :: s))).mpr ⟨c, hj, hq'⟩)
+        rw [List.mem_cons, s_mem, hlen, kmc_aux_matches_succ kmc_aux_oddZero_nil]
+        simp only [Nat.zero_add, kmc_aux_oddZero_cons]
 
 /-- **Knuth and Moore's Theorem 1, on uniform trees** (1975, §6, p. 305). Let `t` be a uniform
 tree with branching factor `k` and depth `d` (Knuth and Moore's degree is `k` here and their
