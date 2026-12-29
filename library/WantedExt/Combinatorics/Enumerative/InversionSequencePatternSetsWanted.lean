@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsI
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf010102120FiveClasses
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqAvoidGFNinePatterns
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqAvoidGF010101102201210Catalan
+public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilfClassCount
 
 /-!
 # Inversion sequences avoiding sets of length-3 patterns
@@ -35,6 +36,8 @@ An inversion sequence of length `n` is `e : Fin n → ℕ` with `e i ≤ i` (zer
 `I_n(B)` is the set of length-`n` inversion sequences avoiding every pattern in `B`, two pattern
 sets are I-Wilf-equivalent (`A ∼ B`) when `|I_n(A)| = |I_n(B)|` for all `n`, and
 `F_B(x) = ∑_{n ≥ 1} |I_n(B)| xⁿ`.
+
+Proved targets (`invSeq_wilfClassCount`) are re-exported via the module header above.
 -/
 
 namespace MetaMathlibExt
@@ -138,26 +141,6 @@ public theorem_wanted invSeqAvoidGF_000_100_101_102_110_120_201_210 :
           invSeqAvoidGF ({![0, 0, 0], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0],
             ![2, 0, 1], ![2, 1, 0]} : Set (Fin 3 → ℕ)) =
         2 - 2 * X - 5 * X ^ 2 - X ^ 3 - (2 - X ^ 2) * s
-
-/-- **Number of I-Wilf classes of sets of length-3 patterns.** Let $P$ be the set of the thirteen
-length-3 patterns $000, 001, 010, 011, 012, 021, 100, 101, 102, 110, 120, 201, 210$, each written
-as the word of its values. For $B \subseteq P$ let $|I_n(B)|$ be the number of inversion sequences
-of length $n$ that avoid every pattern in $B$, and let $w_d$ be the number of distinct sequences
-$(|I_n(B)|)_{n \ge 0}$ as $B$ ranges over the $d$-element subsets of $P$ (the number of
-I-Wilf-equivalence classes of such sets). Then $w_5 = 219$, $w_6 = 167$, $w_7 = 105$, $w_8 = 61$,
-$w_9 = 35$, $w_{10} = 21$, $w_{11} = 10$, $w_{12} = 4$ and $w_{13} = 1$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 1 (`integers-2024-A76-thm-1`). -/
-public theorem_wanted invSeq_wilfClassCount :
-    let P : Finset (Fin 3 → ℕ) := {![0, 0, 0], ![0, 0, 1], ![0, 1, 0], ![0, 1, 1], ![0, 1, 2],
-      ![0, 2, 1], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1],
-      ![2, 1, 0]}
-    let w : ℕ → ℕ := fun d =>
-      Nat.card ↥((fun B : Finset (Fin 3 → ℕ) => invSeqAvoidCount (B : Set (Fin 3 → ℕ))) ''
-        (P.powersetCard d : Set (Finset (Fin 3 → ℕ))))
-    w 5 = 219 ∧ w 6 = 167 ∧ w 7 = 105 ∧ w 8 = 61 ∧ w 9 = 35 ∧ w 10 = 21 ∧ w 11 = 10 ∧
-      w 12 = 4 ∧ w 13 = 1
 
 end
 
