@@ -192,7 +192,7 @@ private theorem PositivelyAssociated.mul_mul_le_of_inter_subset {E : Type*}
 
 theorem rsw_strip_glue (μ : Measure (ConfigSpace (Sym2 (Site 2))))
     [IsProbabilityMeasure μ] (hpa : PositivelyAssociated μ)
-    {a m m' b c d : ℤ} (ham : a ≤ m) (hmm' : m ≤ m') (hm'b : m' ≤ b)
+    {a m m' b c d : ℤ} (ham : a ≤ m) (hm'b : m' ≤ b)
     {p q : Site 2} (hpO : p ∈ rect m m' c d) (hqO : q ∈ rect m m' c d)
     (hpL : p ∈ rect a m' c d) (hqR : q ∈ rect m b c d) :
     μ.real (leftHalfCrossingEvent a m' c d p hpL)

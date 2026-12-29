@@ -74,10 +74,8 @@ lemma oqu_fk_q2_sharp {V : Type*} [Fintype V] [DecidableEq V]
     rw [abs_le]; exact ⟨by linarith [hf0' ω], hf1 ω⟩
   have hpos : ∀ ω, 0 < fkMass G p 2 ω := fun ω => fkMass_pos G hp hp1 (by norm_num) ω
   have hμ1 : ∑ ω, fkMass G p 2 ω = 1 := fkMass_sum_eq_one G hp hp1 (by norm_num)
-  have hmono : Monotonic.IsMonotonicMeasure (fkMass G p 2) :=
-    fkMass_isMonotonic G hp hp1 (by norm_num)
   have hTCL : acp_TailCondLaw (fkMass G p 2) σ f :=
-    cmn_tailCondLaw hpos hμ1 hmono σ hf hfC
+    cmn_tailCondLaw hpos hμ1 σ hfC
   have hBBB : AdaptCondBBB (fkMass G p 2) σ f :=
     otc_adaptCondBBB_of_tailCondLaw σ hfC hTCL
   exact adsD_fk_q2_sharp G hp hp1 σ hf hf0 hf1 hBBB

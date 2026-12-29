@@ -723,7 +723,7 @@ section BoxBounds
 
 lemma ecz_box_edge_pos (d : ℕ) (hd : 1 ≤ d) {n : ℕ} (hn : 1 ≤ n) :
     0 < (boxGraph d n).edgeFinset.card := by
-  rw [EdgeCount.boxGraph_edgeCard d n hd]
+  rw [EdgeCount.boxGraph_edgeCard d n]
   have hdp : 0 < d := hd
   have hnp : 0 < 2 * n := by omega
   have hpow : 0 < (2 * n + 1) ^ (d - 1) := pow_pos (by omega) _
@@ -744,7 +744,7 @@ lemma ecz_boxVerts_card (d n : ℕ) : Fintype.card (boxVerts d n) = (2 * n + 1) 
 
 lemma ecz_boxVerts_le_edges (d n : ℕ) (hd : 1 ≤ d) (hn : 1 ≤ n) :
     Fintype.card (boxVerts d n) ≤ 2 * (boxGraph d n).edgeFinset.card := by
-  rw [ecz_boxVerts_card, EdgeCount.boxGraph_edgeCard d n hd]
+  rw [ecz_boxVerts_card, EdgeCount.boxGraph_edgeCard d n]
   have hd1 : (2 * n + 1) ^ d = (2 * n + 1) * (2 * n + 1) ^ (d - 1) := by
     rw [← pow_succ']; congr 1; omega
   rw [hd1]
@@ -1356,10 +1356,10 @@ lemma ecz_bulkFraction_tendsto (hd : 1 ≤ d) (m : ℕ) (hm : 1 ≤ m) :
   obtain ⟨e, rfl⟩ : ∃ e, d = e + 1 := ⟨d - 1, by omega⟩
   have hEm : ((boxGraph (e + 1) m).edgeFinset.card : ℝ)
       = ((e : ℝ) + 1) * (2 * m) * (2 * (m : ℝ) + 1) ^ e := by
-    rw [EdgeCount.boxGraph_edgeCard (e + 1) m hd]; push_cast; ring_nf
+    rw [EdgeCount.boxGraph_edgeCard (e + 1) m]; push_cast; ring_nf
   have hEn : ((boxGraph (e + 1) n).edgeFinset.card : ℝ)
       = ((e : ℝ) + 1) * (2 * n) * (2 * (n : ℝ) + 1) ^ e := by
-    rw [EdgeCount.boxGraph_edgeCard (e + 1) n hd]; push_cast; ring_nf
+    rw [EdgeCount.boxGraph_edgeCard (e + 1) n]; push_cast; ring_nf
   rw [hEm, hEn, div_pow, mul_pow, pow_succ (2 * (m : ℝ) + 1) e, pow_succ (2 * (n : ℝ) + 1) e]
   have hpowMp : (0 : ℝ) < (2 * (m : ℝ) + 1) ^ e := by positivity
   have hpowNp : (0 : ℝ) < (2 * (n : ℝ) + 1) ^ e := by positivity

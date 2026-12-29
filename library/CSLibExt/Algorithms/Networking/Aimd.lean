@@ -281,11 +281,13 @@ theorem aimd_orbit_total_pos {n : ℕ} {a b goal : ℝ}
         mul_nonneg (Nat.cast_nonneg _) (le_of_lt ha)
       linarith
 
-/-- For `n > 0` users, additive increase `a > 0`, decrease factor `0 < b < 1` and a
-nonnegative initial load vector `x0` with positive total, fairness is nondecreasing along the
-whole AIMD orbit (orbit-level form of Chiu--Jain Section 2.3). -/
+/-- For `n > 0` users, additive increase `a > 0`, multiplicative factor `b > 0`, arbitrary real
+goal `goal`, and a nonnegative initial load vector `x0` with positive total, fairness is
+nondecreasing along the whole AIMD orbit. The source regime `0 < b < 1`, `goal > 0` is the
+orbit-level form of Chiu--Jain Section 2.3; the extension to every `b > 0` and real `goal` is
+derived here by iterating the single-step bound. -/
 theorem aimd_fairness_mono_orbit {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
-    (ha : 0 < a) (hb0 : 0 < b) (hb1 : b < 1)
+    (ha : 0 < a) (hb0 : 0 < b)
     (x0 : Fin n → ℝ) (hx0 : ∀ i, 0 ≤ x0 i) (hxt : 0 < total x0) :
     Monotone (fun t : ℕ => fairness ((aimdStep a b goal)^[t] x0)) := by
   apply monotone_nat_of_le_succ

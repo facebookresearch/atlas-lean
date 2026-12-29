@@ -34,9 +34,7 @@ example {n : ℕ} (σ : Fin n ≃ Sym2 (Fin 2)) :
     (MonotonicFK.fkMass_pos (p := 1 / 2) (q := 2) ⊤ (by norm_num) (by norm_num) (by norm_num))
     (MonotonicFK.fkMass_sum_eq_one (p := 1 / 2) (q := 2) ⊤ (by norm_num) (by norm_num)
       (by norm_num))
-    (MonotonicFK.fkMass_isMonotonic (p := 1 / 2) (q := 2) ⊤ (by norm_num) (by norm_num)
-      (by norm_num))
-    σ (Lindeberg.coord_mono _) (fun ω => by unfold Lindeberg.coord; split_ifs <;> norm_num)
+    σ (fun ω => by unfold Lindeberg.coord; split_ifs <;> norm_num)
 
 -- The one-step cross inequality `cvf_Cross41` for any monotonic measure.
 example {E : Type*} [Fintype E] [DecidableEq E] {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)

@@ -671,7 +671,6 @@ theorem secondOrderABSol_unique (A0 B0 k : ℝ) (gA gB : ℝ → ℝ)
     (hA0 : 0 < A0) (hB0 : 0 < B0) (hk : 0 < k) (hΔ : B0 - A0 ≠ 0)
     (hgA : ∀ t : ℝ, 0 ≤ t → HasDerivAt gA (-k * gA t * gB t) t)
     (hgB : ∀ t : ℝ, 0 ≤ t → HasDerivAt gB (-k * gA t * gB t) t)
-    (_hposA : ∀ t : ℝ, 0 ≤ t → 0 < gA t)
     (hposB : ∀ t : ℝ, 0 ≤ t → 0 < gB t)
     (hgA0 : gA 0 = A0) (hgB0 : gB 0 = B0)
     (t : ℝ) (ht : 0 ≤ t) : gA t = secondOrderABSolA A0 B0 k t := by
