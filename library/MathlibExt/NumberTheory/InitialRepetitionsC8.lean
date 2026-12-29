@@ -17,6 +17,7 @@ import Mathlib.Tactic.LinearCombination
 import MathlibExt.Combinatorics.Enumerative.Partition.RogersRamanujan
 import MathlibExt.Combinatorics.Enumerative.PentagonalExpand
 import MathlibExt.NumberTheory.DivisorCountParity
+import MathlibExt.NumberTheory.InitialRepetitionsC8Common
 
 /-!
 # Parity of partitions with initial repetitions
@@ -67,15 +68,12 @@ end
 
 namespace initialRepetitionsC8_prime_mul_add_even
 
-open Finset PowerSeries
+open InitialRepetitionsC8Common Finset PowerSeries
 
 /-! ## Counting by the largest odd part -/
 
 /-- The compulsory odd parts for the index `j`. -/
 private def mandatoryParts (j : ℕ) := (range j).image (fun i => 2 * i + 1)
-
-/-- Possible additional parts of a partition of `N`, each with multiplicity at most one. -/
-private def optionalParts (N j : ℕ) := Icc 1 j ∪ (Ioc j N).image (fun i => 2 * i)
 
 private theorem mem_mandatoryParts (a j : ℕ) : a ∈ mandatoryParts j ↔ Odd a ∧ a < 2 * j := by
   simp only [mandatoryParts, mem_image, mem_range, Nat.odd_iff]
@@ -84,15 +82,6 @@ private theorem mem_mandatoryParts (a j : ℕ) : a ∈ mandatoryParts j ↔ Odd 
     omega
   · intro h
     exact ⟨a / 2, by omega, by omega⟩
-
-private theorem mem_optionalParts (a N j : ℕ) :
-    a ∈ optionalParts N j ↔ (0 < a ∧ a ≤ j) ∨ (Even a ∧ 2 * j < a ∧ a ≤ 2 * N) := by
-  simp only [optionalParts, mem_union, mem_Icc, mem_image, mem_Ioc, Nat.even_iff]
-  constructor
-  · rintro (h | ⟨i, h, rfl⟩) <;> omega
-  · rintro (h | h)
-    · exact Or.inl h
-    · exact Or.inr ⟨a / 2, by omega⟩
 
 private theorem mandatoryParts_sum (j : ℕ) : (mandatoryParts j).val.sum = j ^ 2 := by
   have inj : Function.Injective (fun i : ℕ => 2 * i + 1) := by
@@ -234,12 +223,6 @@ private theorem mem_choices {N j : ℕ} {s : Finset ℕ} :
       j ≤ N ∧ s ⊆ optionalParts N j ∧ j ^ 2 + s.val.sum = N := by
   simp [choices]
 
-private theorem count_val (a : ℕ) (s : Finset ℕ) :
-    s.val.count a = if a ∈ s then 1 else 0 := by
-  split
-  · exact Multiset.nodup_iff_count_eq_one.mp s.nodup a ‹_›
-  · exact Multiset.count_eq_zero.mpr ‹_›
-
 private def makePartition {N j : ℕ} {s : Finset ℕ}
     (h : (⟨j, s⟩ : Σ _ : ℕ, Finset ℕ) ∈ choices N) : Nat.Partition N where
   parts := (mandatoryParts j).val + s.val
@@ -255,8 +238,8 @@ private def makePartition {N j : ℕ} {s : Finset ℕ}
 private theorem fits_make {N j : ℕ} {s : Finset ℕ}
     (h : (⟨j, s⟩ : Σ _ : ℕ, Finset ℕ) ∈ choices N) : fits (makePartition h) j := by
   intro a
-  simp only [makePartition, Multiset.count_add, count_val, Nat.le_add_right, true_and,
-    Nat.add_le_add_iff_left]
+  simp only [makePartition, Multiset.count_add, Multiset.count_eq_of_nodup, Finset.nodup,
+    mem_val, Nat.le_add_right, true_and, Nat.add_le_add_iff_left]
   have hs := (mem_choices.mp h).2.1
   split
   · simp [hs ‹_›]
@@ -286,7 +269,8 @@ private theorem c8_card (N : ℕ) : initialRepetitionsC8 N = (choices N).card :=
     have hs : (mandatoryParts j).val + s.val = p.parts := by
       ext a
       have H := h a
-      simp only [Multiset.count_add, count_val, s, mem_filter]
+      simp only [Multiset.count_add, Multiset.count_eq_of_nodup, Finset.nodup, mem_val, s,
+        mem_filter]
       by_cases hb : a ∈ mandatoryParts j <;> by_cases ho : a ∈ optionalParts N j <;>
         simp only [hb, ho, true_and, false_and, ↓reduceIte] at H ⊢ <;>
         (try split) <;> omega
@@ -374,14 +358,6 @@ private def thetaSum {R : Type*} [CommRing R] (q : R) (n : ℕ) :=
   ∑ r ∈ range (n + 1), if r = 0 then 1 else
     (-1) ^ r * (q ^ (5 * r.choose 2 + 2 * r) + q ^ (5 * r.choose 2 + 3 * r))
 
-private theorem map_tail {R S : Type*} [CommRing R] [CommRing S]
-    (f : R →+* S) (q : R) (n : ℕ) : f (tailSum q n) = tailSum (f q) n := by
-  simp [tailSum]
-
-private theorem map_theta {R S : Type*} [CommRing R] [CommRing S]
-    (f : R →+* S) (q : R) (n : ℕ) : f (thetaSum q n) = thetaSum (f q) n := by
-  simp [thetaSum, apply_ite f]
-
 /-- Compare integral coefficients over the rationals, then reduce them modulo two. -/
 private theorem coeff_tail_eq_theta {n k : ℕ} (hk : k ≤ n) :
     coeff k (tailSum (X : PowerSeries (ZMod 2)) n) = coeff k (thetaSum X n) := by
@@ -392,11 +368,11 @@ private theorem coeff_tail_eq_theta {n k : ℕ} (hk : k ≤ n) :
     apply Int.cast_injective (α := ℚ)
     change coeff k (map (Int.castRingHom ℚ) (tailSum X n)) =
       coeff k (map (Int.castRingHom ℚ) (thetaSum X n))
-    simpa only [map_tail, map_theta, map_X] using! h
+    simpa [tailSum, thetaSum, apply_ite] using! h
   have hz := congrArg (Int.castRingHom (ZMod 2)) hi
   change coeff k (map (Int.castRingHom (ZMod 2)) (tailSum X n)) =
     coeff k (map (Int.castRingHom (ZMod 2)) (thetaSum X n)) at hz
-  simpa only [map_tail, map_theta, map_X] using hz
+  simpa [tailSum, thetaSum, apply_ite] using hz
 
 /-- The exponent `k(5k - 1)/2`, split by sign as in the finite Rogers–Ramanujan sum. -/
 private def thetaExponent : ℤ → ℕ
@@ -452,8 +428,6 @@ private theorem thetaExponent_injective : Function.Injective thetaExponent := by
   rw [hab, thetaExponent_sq b] at H
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp H with h | h <;> omega
 
-private def hasRoot (m c d : ℕ) := ∃ x : ℤ, x % m = 1 ∧ x ^ 2 = c * (d:ℤ) + 1
-
 private theorem theta_root (d : ℕ) : hasRoot 10 40 d ↔ ∃ k, thetaExponent k = d := by
   constructor
   · rintro ⟨x, hx, hs⟩
@@ -481,31 +455,6 @@ private theorem coeff_theta {n d : ℕ} (hd : d ≤ n) :
     · exact fun hmem => (hmem (mem_indices (hk ▸ hd))).elim
   · rename_i h
     exact sum_eq_zero (fun k _ => ite_eq_right (fun he => h ((theta_root _).mpr ⟨k, he.symm⟩)))
-
-private theorem coeff_pentagonal_root (d : ℕ) :
-    letI := Classical.propDecidable
-    coeff d (pentagonalSeries (ZMod 2)) = if hasRoot 6 24 d then 1 else 0 := by
-  classical
-  have hs (k : ℤ) : 24 * (pentagonal k : ℤ) + 1 = (1 - 6 * k) ^ 2 := by
-    linarith [two_mul_natCast_pentagonal k]
-  have equiv : hasRoot 6 24 d ↔ d ∈ Set.range pentagonal := by
-    constructor
-    · rintro ⟨x, hx, he⟩
-      let k := (1 - x) / 6
-      have hk : 1 - 6 * k = x := by dsimp [k]; norm_num at hx; omega
-      have h := hs k
-      rw [hk, he] at h
-      exact ⟨k, by omega⟩
-    · rintro ⟨k, rfl⟩
-      exact ⟨1 - 6 * k, by norm_num, (hs _).symm⟩
-  split
-  · rename_i h
-    obtain ⟨k, rfl⟩ := equiv.mp h
-    rw [coeff_pentagonalSeries_pentagonal]
-    rcases Int.even_or_odd k with he | ho
-    · simp [Int.negOnePow_even k he]
-    · simp [Int.negOnePow_odd k ho, CharTwo.neg_eq]
-  · exact coeff_pentagonalSeries_eq_zero _ (fun h => ‹¬ hasRoot 6 24 d› (equiv.mpr h))
 
 /-! ## Parity of the representation count -/
 
@@ -607,10 +556,6 @@ private theorem y_mod_five {N : ℕ} {x y : ℤ}
   rcases test _ _ _ he with hy | hy
   · exact Or.inl ((ZMod.intCast_eq_intCast_iff y 1 5).mp (by simpa using hy))
   · exact Or.inr ((ZMod.intCast_eq_intCast_iff y 4 5).mp (by simpa using hy))
-
-private theorem odd_mod_four {x : ℤ} (h : x % 2 = 1) : x % 4 = 1 ∨ x % 4 = 3 := by
-  have he := Int.emod_emod_of_dvd x (by decide : (2 : ℤ) ∣ 4)
-  omega
 
 /-- For odd coordinates, precisely one sign of `y` gives the required residue modulo four. -/
 private theorem even_thetaPairs {N : ℕ} (hn : ¬ IsSquare (15 * N + 1)) :

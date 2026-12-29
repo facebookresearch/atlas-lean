@@ -160,12 +160,6 @@ private theorem mem_choices {N M j : ℕ} {s : Finset ℕ} :
       j ∈ Icc 1 M ∧ s ⊆ optionalParts M j ∧ j ^ 2 + s.val.sum = N := by
   simp [choices]
 
-private theorem count_val (a : ℕ) (s : Finset ℕ) :
-    s.val.count a = if a ∈ s then 1 else 0 := by
-  split
-  · exact Multiset.nodup_iff_count_eq_one.mp s.nodup a ‹_›
-  · exact Multiset.count_eq_zero.mpr ‹_›
-
 private def makePartition {N M j : ℕ} {s : Finset ℕ}
     (h : (⟨j, s⟩ : Σ _ : ℕ, Finset ℕ) ∈ choices N M) : Nat.Partition N where
   parts := Multiset.replicate (j ^ 2) 1 + s.val
@@ -181,8 +175,9 @@ private def makePartition {N M j : ℕ} {s : Finset ℕ}
 private theorem fits_make {N M j : ℕ} {s : Finset ℕ}
     (h : (⟨j, s⟩ : Σ _ : ℕ, Finset ℕ) ∈ choices N M) : fits (makePartition h) M j := by
   intro a
-  simp only [makePartition, Multiset.count_add, Multiset.count_replicate, count_val,
-    Nat.le_add_right, true_and, Nat.add_le_add_iff_left]
+  simp only [makePartition, Multiset.count_add, Multiset.count_replicate,
+    Multiset.count_eq_of_nodup s.nodup, mem_val, Nat.le_add_right, true_and,
+    Nat.add_le_add_iff_left]
   have hs := (mem_choices.mp h).2.1
   by_cases ha : a ∈ s
   · simp [ha, hs ha]
@@ -218,7 +213,8 @@ private theorem c3_card {N M : ℕ} (hNM : N ≤ M) (hM : 0 < M) :
     have hs : Multiset.replicate (j ^ 2) 1 + s.val = p.parts := by
       ext a
       have ha := hf a
-      simp only [Multiset.count_add, Multiset.count_replicate, count_val, s, mem_filter]
+      simp only [Multiset.count_add, Multiset.count_replicate,
+        Multiset.count_eq_of_nodup s.nodup, mem_val, s, mem_filter]
       generalize (if 1 = a then j ^ 2 else 0) = base at ha ⊢
       by_cases ho : a ∈ optionalParts M j
       · simp only [ho, true_and, ↓reduceIte] at ha ⊢
