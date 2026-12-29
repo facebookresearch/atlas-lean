@@ -275,12 +275,9 @@ def g3IsArc (p : Fin 3 × Fin 4 × Fin 6) : Bool :=
   g3Arcs.any fun e => e.1 == p
 
 theorem g3Fwd_g3Bwd : ∀ p, g3Fwd (g3Bwd p) = p := by decide
-private theorem g3Bwd_g3Fwd : ∀ p, g3Bwd (g3Fwd p) = p := by decide
 theorem g3Fwd_eq_self_iff : ∀ p, g3Fwd p = p ↔ g3IsArc p = false := by decide
 private theorem g3Fwd_layer : ∀ p, g3IsArc p = true →
     ((g3Fwd p).1.val : ZMod 3) = (p.1.val : ZMod 3) + 1 := by decide
-private theorem g3Fwd_valid : ∀ p, (p.2.1.val = 3 ∨ 3 ≤ p.2.2.val) →
-    (g3Fwd p).2.1.val = 3 ∨ 3 ≤ (g3Fwd p).2.2.val := by decide
 private theorem g3Bwd_valid : ∀ p, (p.2.1.val = 3 ∨ 3 ≤ p.2.2.val) →
     (g3Bwd p).2.1.val = 3 ∨ 3 ≤ (g3Bwd p).2.2.val := by decide
 private theorem g3Arcs_nodup : (g3Arcs.map Prod.fst).Nodup := by decide
@@ -465,6 +462,10 @@ theorem colWireBwd_g3V {n : ℕ} {es : List (ℕ × ℕ)}
     rw [hcl]
     fin_cases s <;> simp [colWireBwd, colDecode_clauseV]
 
+private theorem g2Column_one {e : ℕ} (j : Fin e) :
+    (3 * j.val + 1) / 3 = j.val ∧ (3 * j.val + 1) % 3 = 1 ∧ 3 * j.val + 1 < 3 * e := by
+  omega
+
 theorem colWireFwd_g2 {n : ℕ} {es : List (ℕ × ℕ)}
     {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
     (j : Fin es.length) (c : Fin 3) :
@@ -482,15 +483,10 @@ theorem colWireFwd_g2 {n : ℕ} {es : List (ℕ × ℕ)}
     colWireFwd n es hb (torusV n es.length v c 4 b1, 3) = (torusV n es.length u c 3 b0, 3) := by
   intro edge hedge u v b0 b1
   have hne' : v.val ≠ u.val := hedge.2.2.symm
-  have hj0 : (3 * j.val) / 3 = j.val := by omega
-  have hj1 : (3 * j.val + 1) / 3 = j.val := by omega
-  have hm0 : (3 * j.val) % 3 = 0 := by omega
-  have hm1 : (3 * j.val + 1) % 3 = 1 := by omega
-  have hlt0 : 3 * j.val < 3 * es.length := by omega
-  have hlt1 : 3 * j.val + 1 < 3 * es.length := by omega
+  obtain ⟨hj1, hm1, hlt1⟩ := g2Column_one j
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [colWireFwd, colDecode_torusV, isG3Hole, isG2Hole, b0, b1, u, v, edge,
-      hj0, hj1, hm0, hm1, hlt0, hlt1, j.isLt, hne']
+      hj1, hm1, hlt1, j.isLt, hne']
 
 theorem colWireBwd_g2 {n : ℕ} {es : List (ℕ × ℕ)}
     {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
@@ -509,15 +505,10 @@ theorem colWireBwd_g2 {n : ℕ} {es : List (ℕ × ℕ)}
     colWireBwd n es hb (torusV n es.length u c 3 b0, 3) = (torusV n es.length v c 4 b1, 3) := by
   intro edge hedge u v b0 b1
   have hne' : v.val ≠ u.val := hedge.2.2.symm
-  have hj0 : (3 * j.val) / 3 = j.val := by omega
-  have hj1 : (3 * j.val + 1) / 3 = j.val := by omega
-  have hm0 : (3 * j.val) % 3 = 0 := by omega
-  have hm1 : (3 * j.val + 1) % 3 = 1 := by omega
-  have hlt0 : 3 * j.val < 3 * es.length := by omega
-  have hlt1 : 3 * j.val + 1 < 3 * es.length := by omega
+  obtain ⟨hj1, hm1, hlt1⟩ := g2Column_one j
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [colWireBwd, colDecode_torusV, isG3Hole, isG2Hole, b0, b1, u, v, edge,
-      hj0, hj1, hm0, hm1, hlt0, hlt1, j.isLt, hne']
+      hj1, hm1, hlt1, j.isLt, hne']
 
 theorem colQ_add_sub_one {e b : ℕ} (hb : b < colQ e) :
     ((b + colQ e - 1) % colQ e + 1) % colQ e = b := by
@@ -551,217 +542,98 @@ theorem torusV_eq_g3V_of_isG3Hole {n e : ℕ} (v : Fin n) (c : Fin 3) (a : Fin 6
   · exact ⟨1, by simp only [g3V, c.isLt, ↓reduceDIte]; congr 1 <;> exact Fin.ext (by assumption)⟩
   · exact ⟨2, by simp only [g3V, c.isLt, ↓reduceDIte]; congr 1 <;> exact Fin.ext (by assumption)⟩
 
+private theorem torusSlot_cases : ∀ s : Fin 6, s.val < 3 → s = 0 ∨ s = 1 ∨ s = 2 := by
+  decide
+
+private theorem g2Hole_cases {e : ℕ} {a : Fin 6} {b : Fin (colQ e)}
+    (h : isG2Hole e a.val b.val = true) :
+    ∃ j : Fin e, b.val / 3 = j.val ∧
+      let b0 : Fin (colQ e) := ⟨3 * j.val, by unfold colQ; omega⟩
+      let b1 : Fin (colQ e) := ⟨3 * j.val + 1, by unfold colQ; omega⟩
+      (a = 3 ∧ b = b0) ∨ (a = 4 ∧ b = b0) ∨ (a = 4 ∧ b = b1) := by
+  simp only [isG2Hole, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+  refine ⟨⟨b.val / 3, Nat.div_lt_of_lt_mul h.1⟩, rfl, ?_⟩
+  simp only [Fin.ext_iff, Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.reduceMod]
+  omega
+
+-- A vertex-slot pair is fixed in both directions or belongs to the torus, a vertex
+-- clause, or one of the six positions of an edge conflict cycle.
+private theorem colWire_cases {n : ℕ} {es : List (ℕ × ℕ)}
+    (hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2)
+    (u : Fin (colV n es.length)) (s : Fin 6) :
+    (colWireFwd n es hb (u, s) = (u, s) ∧ colWireBwd n es hb (u, s) = (u, s)) ∨
+    (∃ v c a b, u = torusV n es.length v c a b ∧ s.val < 3) ∨
+    (∃ v l i, u = g3V n es.length v l i ∧ (i.val = 3 ∨ 3 ≤ s.val)) ∨
+    (∃ (j : Fin es.length) (c : Fin 3),
+      let edge := es[j.val]'j.isLt
+      have hedge := hb edge (List.getElem_mem j.isLt)
+      let x : Fin n := ⟨edge.1, hedge.1⟩
+      let y : Fin n := ⟨edge.2, hedge.2.1⟩
+      let b0 : Fin (colQ es.length) := ⟨3 * j.val, by unfold colQ; omega⟩
+      let b1 : Fin (colQ es.length) := ⟨3 * j.val + 1, by unfold colQ; omega⟩
+      s = 3 ∧
+      (u = torusV n es.length x c 3 b0 ∨ u = torusV n es.length x c 4 b0 ∨
+       u = torusV n es.length x c 4 b1 ∨ u = torusV n es.length y c 3 b0 ∨
+       u = torusV n es.length y c 4 b0 ∨ u = torusV n es.length y c 4 b1)) := by
+  rw [← colEncode_colDecode u]
+  rcases colDecode n es.length u with ⟨v, c, a, b⟩ | ⟨v, l⟩
+  · dsimp only [colEncode]
+    by_cases hs : s.val < 3
+    · exact Or.inr (Or.inl ⟨v, c, a, b, rfl, hs⟩)
+    by_cases hg3 : isG3Hole es.length a.val b.val = true
+    · obtain ⟨l, heq⟩ := torusV_eq_g3V_of_isG3Hole v c a b hg3
+      exact Or.inr (Or.inr (Or.inl ⟨v, l, _, heq, Or.inr (le_of_not_gt hs)⟩))
+    by_cases hslot : s = 3 ∧ isG2Hole es.length a.val b.val = true
+    · obtain ⟨rfl, hg2⟩ := hslot
+      obtain ⟨j, hj, hcase⟩ := g2Hole_cases hg2
+      have hedge := hb _ (List.getElem_mem j.isLt)
+      by_cases hv : v = ⟨es[j.val].1, hedge.1⟩ ∨ v = ⟨es[j.val].2, hedge.2.1⟩
+      · refine Or.inr (Or.inr (Or.inr ⟨j, c, rfl, ?_⟩))
+        rcases hv with rfl | rfl <;>
+          rcases hcase with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+      · left
+        simp only [Fin.ext_iff, not_or] at hv
+        simp [colWireFwd, colWireBwd, colDecode_torusV, hg3, hg2, hj, j.isLt, hv.1, hv.2]
+    · left
+      fin_cases s <;> simp_all [colWireFwd, colWireBwd, colDecode_torusV]
+  · exact Or.inr (Or.inr (Or.inl ⟨v, l, 3, rfl, Or.inl rfl⟩))
+
 theorem colWireFwd_bwd {n : ℕ} (es : List (ℕ × ℕ))
     (hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2)
     (p : Fin (colV n es.length) × Fin 6) :
     colWireFwd n es hb (colWireBwd n es hb p) = p := by
   rcases p with ⟨u, s⟩
-  have hQ : 0 < colQ es.length := by unfold colQ; omega
-  rw [← colEncode_colDecode u]
-  rcases colDecode n es.length u with ⟨v, c, a, b⟩ | ⟨v, l⟩
-  · dsimp only [colEncode]
-    by_cases hs0 : s = 0
-    · subst hs0; rw [colWireBwd_torus_0, colWireFwd_torus_0]
+  rcases colWire_cases hb u s with ⟨hf, hbwd⟩ | ⟨v, c, a, b, rfl, hs⟩ |
+      ⟨v, l, i, rfl, hvalid⟩ | ⟨j, c, rfl, hcase⟩
+  · rw [hbwd, hf]
+  · rcases torusSlot_cases s hs with rfl | rfl | rfl
+    · rw [colWireBwd_torus_0, colWireFwd_torus_0]
       congr 1; congr 1; exact Fin.ext (by dsimp only; omega)
-    by_cases hs1 : s = 1
-    · subst hs1; rw [colWireBwd_torus_1, colWireFwd_torus_1]
+    · rw [colWireBwd_torus_1, colWireFwd_torus_1]
       congr 1; congr 1; exact Fin.ext (colQ_add_sub_one b.isLt)
-    by_cases hs2 : s = 2
-    · subst hs2; rw [colWireBwd_torus_2, colWireFwd_torus_2]
+    · rw [colWireBwd_torus_2, colWireFwd_torus_2]
       congr 1; congr 1
       · exact Fin.ext (by dsimp only; omega)
       · exact Fin.ext (colQ_sub_add_one b.isLt)
-    have hs3 : 3 ≤ s.val := by
-      have h0 : s.val ≠ 0 := fun h => hs0 (Fin.ext h)
-      have h1 : s.val ≠ 1 := fun h => hs1 (Fin.ext h)
-      have h2 : s.val ≠ 2 := fun h => hs2 (Fin.ext h)
-      omega
-    by_cases hg3 : isG3Hole es.length a.val b.val = true
-    · obtain ⟨l, heq⟩ := torusV_eq_g3V_of_isG3Hole v c a b hg3
-      rw [heq, colWireBwd_g3V _ _ _ _ (Or.inr hs3),
-        colWireFwd_g3V _ _ _ _ (g3Bwd_valid _ (Or.inr hs3)), g3Fwd_g3Bwd]
-    by_cases hslot3 : s = 3 ∧ isG2Hole es.length a.val b.val = true
-    · obtain ⟨rfl, hg2⟩ := hslot3
-      have hblt : b.val < 3 * es.length := by
-        simp only [isG2Hole, Bool.and_eq_true, decide_eq_true_eq] at hg2; exact hg2.1
-      set j : Fin es.length := ⟨b.val / 3, by omega⟩
-      have hedge := hb (es[j.val]'j.isLt) (List.getElem_mem j.isLt)
-      have hcase : (a.val = 3 ∧ b.val = 3 * j.val) ∨ (a.val = 4 ∧ b.val = 3 * j.val) ∨
-          (a.val = 4 ∧ b.val = 3 * j.val + 1) := by
-        simp only [isG2Hole, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
-          decide_eq_true_eq] at hg2
-        rcases hg2.2 with ⟨ha3, hm0⟩ | ⟨ha4, hm0 | hm1⟩
-        · exact Or.inl ⟨ha3, by simp [j]; omega⟩
-        · exact Or.inr (Or.inl ⟨ha4, by simp [j]; omega⟩)
-        · exact Or.inr (Or.inr ⟨ha4, by simp [j]; omega⟩)
-      by_cases hvu : v.val = (es[j.val]'j.isLt).1
-      · have hveq : v = ⟨(es[j.val]'j.isLt).1, hedge.1⟩ := Fin.ext hvu
-        obtain ⟨hf1, hf2, hf3, hf4, hf5, hf6⟩ := colWireFwd_g2 (hb := hb) j c
-        obtain ⟨hb1, hb2, hb3, hb4, hb5, hb6⟩ := colWireBwd_g2 (hb := hb) j c
-        rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
-        · have heq : torusV n es.length v c a b =
-              torusV n es.length ⟨(es[j.val]'j.isLt).1, hedge.1⟩ c 3
-                ⟨3 * j.val, by unfold colQ; omega⟩ := by
-            rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-          rw [heq, hb6, hf6]
-        · have heq : torusV n es.length v c a b =
-              torusV n es.length ⟨(es[j.val]'j.isLt).1, hedge.1⟩ c 4
-                ⟨3 * j.val, by unfold colQ; omega⟩ := by
-            rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-          rw [heq, hb4, hf4]
-        · have heq : torusV n es.length v c a b =
-              torusV n es.length ⟨(es[j.val]'j.isLt).1, hedge.1⟩ c 4
-                ⟨3 * j.val + 1, by unfold colQ; omega⟩ := by
-            rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-          rw [heq, hb2, hf2]
-      · by_cases hvv : v.val = (es[j.val]'j.isLt).2
-        · have hveq : v = ⟨(es[j.val]'j.isLt).2, hedge.2.1⟩ := Fin.ext hvv
-          obtain ⟨hf1, hf2, hf3, hf4, hf5, hf6⟩ := colWireFwd_g2 (hb := hb) j c
-          obtain ⟨hb1, hb2, hb3, hb4, hb5, hb6⟩ := colWireBwd_g2 (hb := hb) j c
-          rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
-          · have heq : torusV n es.length v c a b =
-                torusV n es.length ⟨(es[j.val]'j.isLt).2, hedge.2.1⟩ c 3
-                  ⟨3 * j.val, by unfold colQ; omega⟩ := by
-              rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-            rw [heq, hb3, hf3]
-          · have heq : torusV n es.length v c a b =
-                torusV n es.length ⟨(es[j.val]'j.isLt).2, hedge.2.1⟩ c 4
-                  ⟨3 * j.val, by unfold colQ; omega⟩ := by
-              rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-            rw [heq, hb1, hf1]
-          · have heq : torusV n es.length v c a b =
-                torusV n es.length ⟨(es[j.val]'j.isLt).2, hedge.2.1⟩ c 4
-                  ⟨3 * j.val + 1, by unfold colQ; omega⟩ := by
-              rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-            rw [heq, hb5, hf5]
-        · have hbwd : colWireBwd n es hb (torusV n es.length v c a b, 3) =
-              (torusV n es.length v c a b, 3) := by
-            simp [colWireBwd, colDecode_torusV, hg3, hg2, show b.val / 3 < es.length by omega,
-              hvu, hvv, j]
-          have hfwd : colWireFwd n es hb (torusV n es.length v c a b, 3) =
-              (torusV n es.length v c a b, 3) := by
-            simp [colWireFwd, colDecode_torusV, hg3, hg2, show b.val / 3 < es.length by omega,
-              hvu, hvv, j]
-          rw [hbwd, hfwd]
-    · have hnot : ¬ (s.val = 3 ∧ isG2Hole es.length a.val b.val = true) := fun ⟨h1, h2⟩ =>
-        hslot3 ⟨Fin.ext h1, h2⟩
-      have hbwd : colWireBwd n es hb (torusV n es.length v c a b, s) =
-          (torusV n es.length v c a b, s) := by
-        fin_cases s <;> simp_all [colWireBwd, colDecode_torusV]
-      have hfwd : colWireFwd n es hb (torusV n es.length v c a b, s) =
-          (torusV n es.length v c a b, s) := by
-        fin_cases s <;> simp_all [colWireFwd, colDecode_torusV]
-      rw [hbwd, hfwd]
-  · dsimp only [colEncode]
-    have hcl : clauseV n es.length v l = g3V n es.length v l 3 := by simp [g3V]
-    rw [hcl, colWireBwd_g3V _ _ _ _ (Or.inl rfl),
-      colWireFwd_g3V _ _ _ _ (g3Bwd_valid _ (Or.inl rfl)), g3Fwd_g3Bwd]
+  · rw [colWireBwd_g3V _ _ _ _ hvalid,
+      colWireFwd_g3V _ _ _ _ (g3Bwd_valid _ hvalid), g3Fwd_g3Bwd]
+  · obtain ⟨hf1, hf2, hf3, hf4, hf5, hf6⟩ := colWireFwd_g2 (hb := hb) j c
+    obtain ⟨hb1, hb2, hb3, hb4, hb5, hb6⟩ := colWireBwd_g2 (hb := hb) j c
+    rcases hcase with rfl | rfl | rfl | rfl | rfl | rfl
+    · rw [hb6, hf6]
+    · rw [hb4, hf4]
+    · rw [hb2, hf2]
+    · rw [hb3, hf3]
+    · rw [hb1, hf1]
+    · rw [hb5, hf5]
 
 theorem colWireBwd_fwd {n : ℕ} (es : List (ℕ × ℕ))
     (hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2)
     (p : Fin (colV n es.length) × Fin 6) :
     colWireBwd n es hb (colWireFwd n es hb p) = p := by
-  rcases p with ⟨u, s⟩
-  have hQ : 0 < colQ es.length := by unfold colQ; omega
-  rw [← colEncode_colDecode u]
-  rcases colDecode n es.length u with ⟨v, c, a, b⟩ | ⟨v, l⟩
-  · dsimp only [colEncode]
-    by_cases hs0 : s = 0
-    · subst hs0; rw [colWireFwd_torus_0, colWireBwd_torus_0]
-      congr 1; congr 1; exact Fin.ext (by dsimp only; omega)
-    by_cases hs1 : s = 1
-    · subst hs1; rw [colWireFwd_torus_1, colWireBwd_torus_1]
-      congr 1; congr 1; exact Fin.ext (colQ_sub_add_one b.isLt)
-    by_cases hs2 : s = 2
-    · subst hs2; rw [colWireFwd_torus_2, colWireBwd_torus_2]
-      congr 1; congr 1
-      · exact Fin.ext (by dsimp only; omega)
-      · exact Fin.ext (colQ_add_sub_one b.isLt)
-    have hs3 : 3 ≤ s.val := by
-      have h0 : s.val ≠ 0 := fun h => hs0 (Fin.ext h)
-      have h1 : s.val ≠ 1 := fun h => hs1 (Fin.ext h)
-      have h2 : s.val ≠ 2 := fun h => hs2 (Fin.ext h)
-      omega
-    by_cases hg3 : isG3Hole es.length a.val b.val = true
-    · obtain ⟨l, heq⟩ := torusV_eq_g3V_of_isG3Hole v c a b hg3
-      rw [heq, colWireFwd_g3V _ _ _ _ (Or.inr hs3),
-        colWireBwd_g3V _ _ _ _ (g3Fwd_valid _ (Or.inr hs3)), g3Bwd_g3Fwd]
-    by_cases hslot3 : s = 3 ∧ isG2Hole es.length a.val b.val = true
-    · obtain ⟨rfl, hg2⟩ := hslot3
-      have hblt : b.val < 3 * es.length := by
-        simp only [isG2Hole, Bool.and_eq_true, decide_eq_true_eq] at hg2; exact hg2.1
-      set j : Fin es.length := ⟨b.val / 3, by omega⟩
-      have hedge := hb (es[j.val]'j.isLt) (List.getElem_mem j.isLt)
-      have hcase : (a.val = 3 ∧ b.val = 3 * j.val) ∨ (a.val = 4 ∧ b.val = 3 * j.val) ∨
-          (a.val = 4 ∧ b.val = 3 * j.val + 1) := by
-        simp only [isG2Hole, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
-          decide_eq_true_eq] at hg2
-        rcases hg2.2 with ⟨ha3, hm0⟩ | ⟨ha4, hm0 | hm1⟩
-        · exact Or.inl ⟨ha3, by simp [j]; omega⟩
-        · exact Or.inr (Or.inl ⟨ha4, by simp [j]; omega⟩)
-        · exact Or.inr (Or.inr ⟨ha4, by simp [j]; omega⟩)
-      by_cases hvu : v.val = (es[j.val]'j.isLt).1
-      · have hveq : v = ⟨(es[j.val]'j.isLt).1, hedge.1⟩ := Fin.ext hvu
-        obtain ⟨hf1, hf2, hf3, hf4, hf5, hf6⟩ := colWireFwd_g2 (hb := hb) j c
-        obtain ⟨hb1, hb2, hb3, hb4, hb5, hb6⟩ := colWireBwd_g2 (hb := hb) j c
-        rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
-        · have heq : torusV n es.length v c a b =
-              torusV n es.length ⟨(es[j.val]'j.isLt).1, hedge.1⟩ c 3
-                ⟨3 * j.val, by unfold colQ; omega⟩ := by
-            rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-          rw [heq, hf1, hb1]
-        · have heq : torusV n es.length v c a b =
-              torusV n es.length ⟨(es[j.val]'j.isLt).1, hedge.1⟩ c 4
-                ⟨3 * j.val, by unfold colQ; omega⟩ := by
-            rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-          rw [heq, hf5, hb5]
-        · have heq : torusV n es.length v c a b =
-              torusV n es.length ⟨(es[j.val]'j.isLt).1, hedge.1⟩ c 4
-                ⟨3 * j.val + 1, by unfold colQ; omega⟩ := by
-            rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-          rw [heq, hf3, hb3]
-      · by_cases hvv : v.val = (es[j.val]'j.isLt).2
-        · have hveq : v = ⟨(es[j.val]'j.isLt).2, hedge.2.1⟩ := Fin.ext hvv
-          obtain ⟨hf1, hf2, hf3, hf4, hf5, hf6⟩ := colWireFwd_g2 (hb := hb) j c
-          obtain ⟨hb1, hb2, hb3, hb4, hb5, hb6⟩ := colWireBwd_g2 (hb := hb) j c
-          rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
-          · have heq : torusV n es.length v c a b =
-                torusV n es.length ⟨(es[j.val]'j.isLt).2, hedge.2.1⟩ c 3
-                  ⟨3 * j.val, by unfold colQ; omega⟩ := by
-              rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-            rw [heq, hf4, hb4]
-          · have heq : torusV n es.length v c a b =
-                torusV n es.length ⟨(es[j.val]'j.isLt).2, hedge.2.1⟩ c 4
-                  ⟨3 * j.val, by unfold colQ; omega⟩ := by
-              rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-            rw [heq, hf2, hb2]
-          · have heq : torusV n es.length v c a b =
-                torusV n es.length ⟨(es[j.val]'j.isLt).2, hedge.2.1⟩ c 4
-                  ⟨3 * j.val + 1, by unfold colQ; omega⟩ := by
-              rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-            rw [heq, hf6, hb6]
-        · have hfwd : colWireFwd n es hb (torusV n es.length v c a b, 3) =
-              (torusV n es.length v c a b, 3) := by
-            simp [colWireFwd, colDecode_torusV, hg3, hg2, show b.val / 3 < es.length by omega,
-              hvu, hvv, j]
-          have hbwd : colWireBwd n es hb (torusV n es.length v c a b, 3) =
-              (torusV n es.length v c a b, 3) := by
-            simp [colWireBwd, colDecode_torusV, hg3, hg2, show b.val / 3 < es.length by omega,
-              hvu, hvv, j]
-          rw [hfwd, hbwd]
-    · have hnot : ¬ (s.val = 3 ∧ isG2Hole es.length a.val b.val = true) := fun ⟨h1, h2⟩ =>
-        hslot3 ⟨Fin.ext h1, h2⟩
-      have hfwd : colWireFwd n es hb (torusV n es.length v c a b, s) =
-          (torusV n es.length v c a b, s) := by
-        fin_cases s <;> simp_all [colWireFwd, colDecode_torusV]
-      have hbwd : colWireBwd n es hb (torusV n es.length v c a b, s) =
-          (torusV n es.length v c a b, s) := by
-        fin_cases s <;> simp_all [colWireBwd, colDecode_torusV]
-      rw [hfwd, hbwd]
-  · dsimp only [colEncode]
-    have hcl : clauseV n es.length v l = g3V n es.length v l 3 := by simp [g3V]
-    rw [hcl, colWireFwd_g3V _ _ _ _ (Or.inl rfl),
-      colWireBwd_g3V _ _ _ _ (g3Fwd_valid _ (Or.inl rfl)), g3Bwd_g3Fwd]
+  have h : Function.LeftInverse (colWireFwd n es hb) (colWireBwd n es hb) :=
+    colWireFwd_bwd es hb
+  exact h.rightInverse_of_card_le le_rfl p
 
 def colWire (n : ℕ) (es : List (ℕ × ℕ)) (hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2) :
     Equiv.Perm (Fin (colV n es.length) × Fin 6) where
@@ -797,6 +669,23 @@ private theorem zmod3_mod_colQ_sub (e b : ℕ) :
     ZMod.natCast_mod, Nat.cast_add]
   rfl
 
+private theorem colWire_g3_ne_iff {n : ℕ} {es : List (ℕ × ℕ)}
+    {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
+    (v : Fin n) (l : Fin 3) (i : Fin 4) (s : Fin 6) (hvalid : i.val = 3 ∨ 3 ≤ s.val) :
+    colWireFwd n es hb (g3V n es.length v l i, s) ≠ (g3V n es.length v l i, s) ↔
+      g3IsArc (l, i, s) = true := by
+  rw [colWireFwd_g3V _ _ _ _ hvalid]
+  constructor
+  · intro hne
+    apply Bool.eq_true_of_not_eq_false
+    intro h
+    exact hne (by simp [(g3Fwd_eq_self_iff _).2 h])
+  · intro harc heq
+    have h := g3V_inj (congrArg Prod.fst heq)
+    have hs := congrArg Prod.snd heq
+    have hfix : g3Fwd (l, i, s) = (l, i, s) := Prod.ext h.2.1 (Prod.ext h.2.2 hs)
+    exact Bool.noConfusion (harc.symm.trans ((g3Fwd_eq_self_iff _).1 hfix))
+
 theorem colWire_layer {n : ℕ} {es : List (ℕ × ℕ)}
     {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
     (p : Fin (colV n es.length) × Fin 6) (h : colIsLoop n es hb p = false) :
@@ -804,21 +693,18 @@ theorem colWire_layer {n : ℕ} {es : List (ℕ × ℕ)}
   have hne : colWireFwd n es hb p ≠ p := of_decide_eq_false h
   rcases p with ⟨u, s⟩
   change colLayer n es.length (colWireFwd n es hb (u, s)).1 = colLayer n es.length u + 1
-  rw [← colEncode_colDecode u] at hne ⊢
-  generalize colDecode n es.length u = d at hne ⊢
-  rcases d with ⟨v, c, a, b⟩ | ⟨v, l⟩
-  · dsimp only [colEncode] at hne ⊢
-    by_cases hs0 : s = 0
-    · subst hs0; rw [colWireFwd_torus_0, colLayer_torusV, colLayer_torusV]
+  rcases colWire_cases hb u s with ⟨hf, -⟩ | ⟨v, c, a, b, rfl, hs⟩ |
+      ⟨v, l, i, rfl, hvalid⟩ | ⟨j, c, rfl, hcase⟩
+  · exact (hne hf).elim
+  · rcases torusSlot_cases s hs with rfl | rfl | rfl
+    · rw [colWireFwd_torus_0, colLayer_torusV, colLayer_torusV]
       have ha6 : (((a.val + 1) % 6 : ℕ) : ZMod 3) = (a.val : ZMod 3) + 1 := by
         rw [← ZMod.natCast_mod ((a.val + 1) % 6) 3, show (a.val + 1) % 6 % 3 = (a.val + 1) % 3 by
           omega, ZMod.natCast_mod, Nat.cast_add, Nat.cast_one]
       simp only [Nat.cast_add, ha6]; ring
-    by_cases hs1 : s = 1
-    · subst hs1; rw [colWireFwd_torus_1, colLayer_torusV, colLayer_torusV]
+    · rw [colWireFwd_torus_1, colLayer_torusV, colLayer_torusV]
       simp only [Nat.cast_add, zmod3_mod_colQ_add]; ring
-    by_cases hs2 : s = 2
-    · subst hs2; rw [colWireFwd_torus_2, colLayer_torusV, colLayer_torusV]
+    · rw [colWireFwd_torus_2, colLayer_torusV, colLayer_torusV]
       have ha5 : (((a.val + 5) % 6 : ℕ) : ZMod 3) = (a.val : ZMod 3) + 2 := by
         rw [← ZMod.natCast_mod ((a.val + 5) % 6) 3, show (a.val + 5) % 6 % 3 = (a.val + 2) % 3 by
           omega, ZMod.natCast_mod, Nat.cast_add]; rfl
@@ -827,105 +713,14 @@ theorem colWire_layer {n : ℕ} {es : List (ℕ × ℕ)}
       calc (a.val : ZMod 3) + 2 + ((b.val : ZMod 3) + 2)
           = (a.val : ZMod 3) + b.val + (2 + 2) := by ring
         _ = (a.val : ZMod 3) + b.val + 1 := by rw [this]
-    have hs3 : 3 ≤ s.val := by
-      have h0 : s.val ≠ 0 := fun h => hs0 (Fin.ext h)
-      have h1 : s.val ≠ 1 := fun h => hs1 (Fin.ext h)
-      have h2 : s.val ≠ 2 := fun h => hs2 (Fin.ext h)
-      omega
-    by_cases hg3 : isG3Hole es.length a.val b.val = true
-    · obtain ⟨l, heq⟩ := torusV_eq_g3V_of_isG3Hole v c a b hg3
-      rw [heq] at hne ⊢
-      rw [colWireFwd_g3V _ _ _ _ (Or.inr hs3)] at hne ⊢
-      dsimp only
-      have harc : g3IsArc (l, ⟨c.val, by omega⟩, s) = true := by
-        by_contra hna
-        have hfa : g3IsArc (l, ⟨c.val, by omega⟩, s) = false := by
-          cases h' : g3IsArc (l, ⟨c.val, by omega⟩, s) <;> simp_all
-        have hfix := (g3Fwd_eq_self_iff _).2 hfa
-        exact hne (by simp [hfix])
-      rw [colLayer_g3V, colLayer_g3V]
-      exact g3Fwd_layer _ harc
-    by_cases hslot3 : s = 3 ∧ isG2Hole es.length a.val b.val = true
-    · obtain ⟨rfl, hg2⟩ := hslot3
-      have hblt : b.val < 3 * es.length := by
-        simp only [isG2Hole, Bool.and_eq_true, decide_eq_true_eq] at hg2; exact hg2.1
-      set j : Fin es.length := ⟨b.val / 3, by omega⟩
-      have hedge := hb (es[j.val]'j.isLt) (List.getElem_mem j.isLt)
-      have hcase : (a.val = 3 ∧ b.val = 3 * j.val) ∨ (a.val = 4 ∧ b.val = 3 * j.val) ∨
-          (a.val = 4 ∧ b.val = 3 * j.val + 1) := by
-        simp only [isG2Hole, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
-          decide_eq_true_eq] at hg2
-        rcases hg2.2 with ⟨ha3, hm0⟩ | ⟨ha4, hm0 | hm1⟩
-        · exact Or.inl ⟨ha3, by simp [j]; omega⟩
-        · exact Or.inr (Or.inl ⟨ha4, by simp [j]; omega⟩)
-        · exact Or.inr (Or.inr ⟨ha4, by simp [j]; omega⟩)
-      have h3j : ((3 * j.val : ℕ) : ZMod 3) = 0 := by
-        rw [Nat.cast_mul]; change (0 : ZMod 3) * _ = 0; rw [zero_mul]
-      by_cases hvu : v.val = (es[j.val]'j.isLt).1
-      · have hveq : v = ⟨(es[j.val]'j.isLt).1, hedge.1⟩ := Fin.ext hvu
-        obtain ⟨hf1, _, hf3, _, hf5, _⟩ := colWireFwd_g2 (hb := hb) j c
-        rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
-        · have heq : torusV n es.length v c a b =
-              torusV n es.length ⟨(es[j.val]'j.isLt).1, hedge.1⟩ c 3
-                ⟨3 * j.val, by unfold colQ; omega⟩ := by
-            rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-          rw [heq, hf1, colLayer_torusV, colLayer_torusV]
-          simp only [Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.reduceMod, Nat.cast_add, h3j]
-          decide
-        · have heq : torusV n es.length v c a b =
-              torusV n es.length ⟨(es[j.val]'j.isLt).1, hedge.1⟩ c 4
-                ⟨3 * j.val, by unfold colQ; omega⟩ := by
-            rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-          rw [heq, hf5, colLayer_torusV, colLayer_torusV]; simp [Nat.cast_add, h3j]
-        · have heq : torusV n es.length v c a b =
-              torusV n es.length ⟨(es[j.val]'j.isLt).1, hedge.1⟩ c 4
-                ⟨3 * j.val + 1, by unfold colQ; omega⟩ := by
-            rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-          rw [heq, hf3, colLayer_torusV, colLayer_torusV]
-          simp only [Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.reduceMod, Nat.cast_add, h3j]
-          decide
-      · by_cases hvv : v.val = (es[j.val]'j.isLt).2
-        · have hveq : v = ⟨(es[j.val]'j.isLt).2, hedge.2.1⟩ := Fin.ext hvv
-          obtain ⟨_, hf2, _, hf4, _, hf6⟩ := colWireFwd_g2 (hb := hb) j c
-          rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
-          · have heq : torusV n es.length v c a b =
-                torusV n es.length ⟨(es[j.val]'j.isLt).2, hedge.2.1⟩ c 3
-                  ⟨3 * j.val, by unfold colQ; omega⟩ := by
-              rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-            rw [heq, hf4, colLayer_torusV, colLayer_torusV]
-            simp only [Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.reduceMod, Nat.cast_add, h3j]
-            decide
-          · have heq : torusV n es.length v c a b =
-                torusV n es.length ⟨(es[j.val]'j.isLt).2, hedge.2.1⟩ c 4
-                  ⟨3 * j.val, by unfold colQ; omega⟩ := by
-              rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-            rw [heq, hf2, colLayer_torusV, colLayer_torusV]; simp [Nat.cast_add, h3j]
-          · have heq : torusV n es.length v c a b =
-                torusV n es.length ⟨(es[j.val]'j.isLt).2, hedge.2.1⟩ c 4
-                  ⟨3 * j.val + 1, by unfold colQ; omega⟩ := by
-              rw [hveq]; congr 1 <;> exact Fin.ext (by assumption)
-            rw [heq, hf6, colLayer_torusV, colLayer_torusV]
-            simp only [Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.reduceMod, Nat.cast_add, h3j]
-            decide
-        · exfalso; apply hne
-          simp [colWireFwd, colDecode_torusV, hg3, hg2, show b.val / 3 < es.length by omega,
-            hvu, hvv, j]
-    · exfalso; apply hne
-      have hnot : ¬ (s.val = 3 ∧ isG2Hole es.length a.val b.val = true) := fun ⟨h1, h2⟩ =>
-        hslot3 ⟨Fin.ext h1, h2⟩
-      fin_cases s <;> simp_all [colWireFwd, colDecode_torusV]
-  · dsimp only [colEncode] at hne ⊢
-    have hcl : clauseV n es.length v l = g3V n es.length v l 3 := by simp [g3V]
-    rw [hcl] at hne ⊢
-    rw [colWireFwd_g3V _ _ _ _ (Or.inl rfl)] at hne ⊢
-    dsimp only
-    have harc : g3IsArc (l, 3, s) = true := by
-      by_contra hna
-      have hfa : g3IsArc (l, 3, s) = false := by cases h' : g3IsArc (l, 3, s) <;> simp_all
-      have hfix := (g3Fwd_eq_self_iff _).2 hfa
-      exact hne (by simp [hfix])
-    rw [colLayer_g3V, colLayer_g3V]
+  · have harc := (colWire_g3_ne_iff v l i s hvalid).1 hne
+    rw [colWireFwd_g3V _ _ _ _ hvalid, colLayer_g3V, colLayer_g3V]
     exact g3Fwd_layer _ harc
+  · have h3j : ((3 * j.val : ℕ) : ZMod 3) = 0 := by
+      rw [Nat.cast_mul]; change (0 : ZMod 3) * _ = 0; rw [zero_mul]
+    obtain ⟨hf1, hf2, hf3, hf4, hf5, hf6⟩ := colWireFwd_g2 (hb := hb) j c
+    rcases hcase with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp +decide [hf1, hf2, hf3, hf4, hf5, hf6, colLayer_torusV, h3j]
 
 theorem colIsLoop_iff {n : ℕ} {es : List (ℕ × ℕ)}
     {hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2}
@@ -949,103 +744,38 @@ theorem colIsLoop_iff {n : ℕ} {es : List (ℕ × ℕ)}
   constructor
   · intro h
     have hne : colWireFwd n es hb (u, s) ≠ (u, s) := of_decide_eq_false h
-    rw [← colEncode_colDecode u] at hne ⊢
-    generalize colDecode n es.length u = d at hne ⊢
-    rcases d with ⟨v, c, a, b⟩ | ⟨v, l⟩
-    · dsimp only [colEncode] at hne ⊢
-      by_cases hs : s.val < 3
-      · exact Or.inl ⟨v, c, a, b, rfl, hs⟩
-      have hs3 : 3 ≤ s.val := by omega
-      by_cases hg3 : isG3Hole es.length a.val b.val = true
-      · obtain ⟨l, heq⟩ := torusV_eq_g3V_of_isG3Hole v c a b hg3
-        rw [heq] at hne ⊢
-        rw [colWireFwd_g3V _ _ _ _ (Or.inr hs3)] at hne
-        have harc : g3IsArc (l, ⟨c.val, by omega⟩, s) = true := by
-          by_contra hna
-          have hfa : g3IsArc (l, ⟨c.val, by omega⟩, s) = false := by
-            cases h' : g3IsArc (l, ⟨c.val, by omega⟩, s) <;> simp_all
-          exact hne (by simp [(g3Fwd_eq_self_iff _).2 hfa])
-        exact Or.inr (Or.inl ⟨v, (l, ⟨c.val, by omega⟩, s), harc, rfl⟩)
-      by_cases hslot3 : s = 3 ∧ isG2Hole es.length a.val b.val = true
-      · obtain ⟨rfl, hg2⟩ := hslot3
-        have hblt : b.val < 3 * es.length := by
-          simp only [isG2Hole, Bool.and_eq_true, decide_eq_true_eq] at hg2; exact hg2.1
-        set j : Fin es.length := ⟨b.val / 3, by omega⟩
-        have hedge := hb (es[j.val]'j.isLt) (List.getElem_mem j.isLt)
-        have hcase : (a.val = 3 ∧ b.val = 3 * j.val) ∨ (a.val = 4 ∧ b.val = 3 * j.val) ∨
-            (a.val = 4 ∧ b.val = 3 * j.val + 1) := by
-          simp only [isG2Hole, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
-            decide_eq_true_eq] at hg2
-          rcases hg2.2 with ⟨ha3, hm0⟩ | ⟨ha4, hm0 | hm1⟩
-          · exact Or.inl ⟨ha3, by simp [j]; omega⟩
-          · exact Or.inr (Or.inl ⟨ha4, by simp [j]; omega⟩)
-          · exact Or.inr (Or.inr ⟨ha4, by simp [j]; omega⟩)
-        by_cases hvu : v.val = (es[j.val]'j.isLt).1
-        · refine Or.inr (Or.inr ⟨j, c, rfl, ?_⟩)
-          rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
-          · exact Or.inl (by congr 1 <;> exact Fin.ext (by assumption))
-          · exact Or.inr (Or.inl (by congr 1 <;> exact Fin.ext (by assumption)))
-          · exact Or.inr (Or.inr (Or.inl (by congr 1 <;> exact Fin.ext (by assumption))))
-        · by_cases hvv : v.val = (es[j.val]'j.isLt).2
-          · refine Or.inr (Or.inr ⟨j, c, rfl, ?_⟩)
-            rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
-            · exact Or.inr (Or.inr (Or.inr (Or.inl (by congr 1 <;> exact Fin.ext (by assumption)))))
-            · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by
-                congr 1 <;> exact Fin.ext (by assumption))))))
-            · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (by
-                congr 1 <;> exact Fin.ext (by assumption))))))
-          · exfalso; apply hne
-            simp [colWireFwd, colDecode_torusV, hg3, hg2, show b.val / 3 < es.length by omega,
-              hvu, hvv, j]
-      · exfalso; apply hne
-        have hnot : ¬ (s.val = 3 ∧ isG2Hole es.length a.val b.val = true) := fun ⟨h1, h2⟩ =>
-          hslot3 ⟨Fin.ext h1, h2⟩
-        fin_cases s <;> simp_all [colWireFwd, colDecode_torusV]
-    · dsimp only [colEncode] at hne ⊢
-      have hcl : clauseV n es.length v l = g3V n es.length v l 3 := by simp [g3V]
-      rw [hcl] at hne ⊢
-      rw [colWireFwd_g3V _ _ _ _ (Or.inl rfl)] at hne
-      have harc : g3IsArc (l, 3, s) = true := by
-        by_contra hna
-        have hfa : g3IsArc (l, 3, s) = false := by cases h' : g3IsArc (l, 3, s) <;> simp_all
-        exact hne (by simp [(g3Fwd_eq_self_iff _).2 hfa])
-      exact Or.inr (Or.inl ⟨v, (l, 3, s), harc, rfl⟩)
+    rcases colWire_cases hb u s with ⟨hf, -⟩ | ⟨v, c, a, b, rfl, hs⟩ |
+        ⟨v, l, i, rfl, hvalid⟩ | hcycle
+    · exact (hne hf).elim
+    · exact Or.inl ⟨v, c, a, b, rfl, hs⟩
+    · have harc := (colWire_g3_ne_iff v l i s hvalid).1 hne
+      exact Or.inr (Or.inl ⟨v, (l, i, s), harc, rfl⟩)
+    · exact Or.inr (Or.inr hcycle)
   · rintro (⟨v, c, a, b, rfl, hs⟩ | ⟨v, q, harc, hpeq⟩ | ⟨j, c, hs3, hcases⟩)
     · dsimp only at hs
       rw [colIsLoop, decide_eq_false_iff_not]
       intro heq
-      by_cases hs0 : s = 0
-      · subst hs0; rw [colWireFwd_torus_0] at heq
+      rcases torusSlot_cases s hs with rfl | rfl | rfl
+      · rw [colWireFwd_torus_0] at heq
         have ha : (a.val + 1) % 6 = a.val :=
           congrArg Fin.val (torusV_inj (congrArg Prod.fst heq)).2.2.1
         omega
-      by_cases hs1 : s = 1
-      · subst hs1; rw [colWireFwd_torus_1] at heq
+      · rw [colWireFwd_torus_1] at heq
         have hb' : (b.val + 1) % colQ es.length = b.val :=
           congrArg Fin.val (torusV_inj (congrArg Prod.fst heq)).2.2.2
         have hQ : 2 ≤ colQ es.length := by unfold colQ; omega
         by_cases htop : b.val + 1 = colQ es.length
         · rw [htop, Nat.mod_self] at hb'; omega
         · rw [Nat.mod_eq_of_lt (by omega)] at hb'; omega
-      have hs2 : s = 2 := Fin.ext (by
-        have h0 : s.val ≠ 0 := fun h => hs0 (Fin.ext h)
-        have h1 : s.val ≠ 1 := fun h => hs1 (Fin.ext h)
-        omega)
-      subst hs2; rw [colWireFwd_torus_2] at heq
-      have ha : (a.val + 5) % 6 = a.val :=
-        congrArg Fin.val (torusV_inj (congrArg Prod.fst heq)).2.2.1
-      omega
+      · rw [colWireFwd_torus_2] at heq
+        have ha : (a.val + 5) % 6 = a.val :=
+          congrArg Fin.val (torusV_inj (congrArg Prod.fst heq)).2.2.1
+        omega
     · rcases Prod.mk.inj hpeq with ⟨rfl, rfl⟩
       rw [colIsLoop, decide_eq_false_iff_not]
       have hval : q.2.1.val = 3 ∨ 3 ≤ q.2.2.val :=
         (g3Src_iff q).1 (Or.inl ((g3Arcs_fst_mem_iff q).2 harc))
-      rw [colWireFwd_g3V _ _ _ _ hval]
-      intro heq
-      have h1 := g3V_inj (congrArg Prod.fst heq)
-      have h2 := congrArg Prod.snd heq
-      have hq : g3Fwd q = q := Prod.ext h1.2.1 (Prod.ext h1.2.2 h2)
-      rw [g3Fwd_eq_self_iff] at hq
-      rw [harc] at hq; exact absurd hq (by decide)
+      exact (colWire_g3_ne_iff v q.1 q.2.1 q.2.2 hval).2 harc
     · subst hs3
       rw [colIsLoop, decide_eq_false_iff_not]
       obtain ⟨hf1, hf2, hf3, hf4, hf5, hf6⟩ := colWireFwd_g2 (hb := hb) j c
@@ -1448,24 +1178,31 @@ private theorem colExtList_eq_map {n : ℕ} {es : List (ℕ × ℕ)}
       · push Not at hw
         simp only [hw, or_self, ↓reduceIte, List.map_flatMap]
         refine List.flatMap_congr fun c _ => ?_
-        have hj0 : (3 * j.val) / 3 = j.val := by omega
-        have hj1 : (3 * j.val + 1) / 3 = j.val := by omega
-        have hlt0 : 3 * j.val < 3 * es.length := by omega
-        have hlt1 : 3 * j.val + 1 < 3 * es.length := by omega
+        obtain ⟨hj1, -, hlt1⟩ := g2Column_one j
         have hx : colWireFwd n es hb
             (torusV n es.length w c 3 ⟨3 * j.val, by unfold colQ; omega⟩, 3) =
             (torusV n es.length w c 3 ⟨3 * j.val, by unfold colQ; omega⟩, 3) := by
-          simp [colWireFwd, colDecode_torusV, isG3Hole, isG2Hole, hj0, hlt0, j.isLt, hw.1, hw.2]
+          simp [colWireFwd, colDecode_torusV, isG3Hole, isG2Hole, j.isLt, hw.1, hw.2]
         have hy : colWireFwd n es hb
             (torusV n es.length w c 4 ⟨3 * j.val, by unfold colQ; omega⟩, 3) =
             (torusV n es.length w c 4 ⟨3 * j.val, by unfold colQ; omega⟩, 3) := by
-          simp [colWireFwd, colDecode_torusV, isG3Hole, isG2Hole, hj0, hlt0, j.isLt, hw.1, hw.2]
+          simp [colWireFwd, colDecode_torusV, isG3Hole, isG2Hole, j.isLt, hw.1, hw.2]
         have hz : colWireFwd n es hb
             (torusV n es.length w c 4 ⟨3 * j.val + 1, by unfold colQ; omega⟩, 3) =
             (torusV n es.length w c 4 ⟨3 * j.val + 1, by unfold colQ; omega⟩, 3) := by
           simp [colWireFwd, colDecode_torusV, isG3Hole, isG2Hole, hj1, hlt1, j.isLt, hw.1, hw.2]
         simp only [List.map_cons, List.map_nil, extPair, portPair, colWire, Equiv.coe_fn_mk,
           hx, hy, hz]; rfl
+
+private theorem mem_g3SrcList {n e : ℕ} (v : Fin n) (l : Fin 3) (i : Fin 4) (s : Fin 6)
+    (hvalid : i.val = 3 ∨ 3 ≤ s.val) : (g3V n e v l i, s) ∈ g3SrcList n e := by
+  simp only [g3SrcList, List.mem_flatMap, List.mem_finRange, true_and, List.mem_append,
+    List.mem_map]
+  refine ⟨v, ?_⟩
+  rcases (g3Src_iff (l, i, s)).2 hvalid with h | h
+  · obtain ⟨arc, harc, heq⟩ := List.mem_map.1 h
+    exact Or.inl ⟨arc, harc, by rw [heq]⟩
+  · exact Or.inr ⟨(l, i, s), h, rfl⟩
 
 private theorem colExtSrcList_mem {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2)
@@ -1478,57 +1215,28 @@ private theorem colExtSrcList_mem {n : ℕ} {es : List (ℕ × ℕ)}
     · refine List.mem_append_left _ (List.mem_append_left _ ?_)
       simp only [torusMainSrcList, List.mem_flatMap, List.mem_finRange, true_and]
       refine ⟨v, c, b, a, List.mem_append_left _ (List.mem_append_left _ ?_)⟩
-      fin_cases s <;> simp_all
+      rcases torusSlot_cases s hs with rfl | rfl | rfl <;> simp
     have hs3 : 3 ≤ s.val := by omega
     by_cases hg3 : isG3Hole es.length a.val b.val = true
     · obtain ⟨l, heq⟩ := torusV_eq_g3V_of_isG3Hole v c a b hg3
       rw [heq]
-      refine List.mem_append_left _ (List.mem_append_right _ ?_)
-      simp only [g3SrcList, List.mem_flatMap, List.mem_finRange, true_and, List.mem_append,
-        List.mem_map]
-      refine ⟨v, ?_⟩
-      rcases (g3Src_iff (l, ⟨c.val, by omega⟩, s)).2 (Or.inr hs3) with h1 | h2
-      · obtain ⟨arc, harc, heq'⟩ := List.mem_map.1 h1
-        exact Or.inl ⟨arc, harc, by rw [heq']⟩
-      · exact Or.inr ⟨(l, ⟨c.val, by omega⟩, s), h2, rfl⟩
+      exact List.mem_append_left _ (List.mem_append_right _ (mem_g3SrcList v l _ s (Or.inr hs3)))
     by_cases hslot3 : s = 3 ∧ isG2Hole es.length a.val b.val = true
     · obtain ⟨rfl, hg2⟩ := hslot3
       refine List.mem_append_right _ ?_
-      have hblt : b.val < 3 * es.length := by
-        simp only [isG2Hole, Bool.and_eq_true, decide_eq_true_eq] at hg2; exact hg2.1
-      let j : Fin es.length := ⟨b.val / 3, by omega⟩
-      have hcase : (a.val = 3 ∧ b.val = 3 * j.val) ∨ (a.val = 4 ∧ b.val = 3 * j.val) ∨
-          (a.val = 4 ∧ b.val = 3 * j.val + 1) := by
-        simp only [isG2Hole, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
-          decide_eq_true_eq] at hg2
-        rcases hg2.2 with ⟨ha3, hm0⟩ | ⟨ha4, hm0 | hm1⟩
-        · exact Or.inl ⟨ha3, by simp [j]; omega⟩
-        · exact Or.inr (Or.inl ⟨ha4, by simp [j]; omega⟩)
-        · exact Or.inr (Or.inr ⟨ha4, by simp [j]; omega⟩)
+      obtain ⟨j, -, hcase⟩ := g2Hole_cases hg2
       simp only [g2SrcList, List.mem_flatMap, List.mem_finRange, true_and, List.mem_append]
       refine ⟨j, ?_⟩
-      by_cases hvu : v.val = (es[j.val]'j.isLt).1
+      have hedge := hb _ (List.getElem_mem j.isLt)
+      by_cases hv : v = ⟨es[j.val].1, hedge.1⟩ ∨ v = ⟨es[j.val].2, hedge.2.1⟩
       · refine Or.inl ⟨c, ?_⟩
-        simp only [List.mem_cons, List.not_mem_nil, or_false]
-        rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
-        · left; congr 1; congr 1 <;> exact Fin.ext (by assumption)
-        · right; right; right; right; left; congr 1; congr 1 <;> exact Fin.ext (by assumption)
-        · right; right; left; congr 1; congr 1 <;> exact Fin.ext (by assumption)
-      · by_cases hvv : v.val = (es[j.val]'j.isLt).2
-        · refine Or.inl ⟨c, ?_⟩
-          simp only [List.mem_cons, List.not_mem_nil, or_false]
-          rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
-          · right; right; right; left; congr 1; congr 1 <;> exact Fin.ext (by assumption)
-          · right; left; congr 1; congr 1 <;> exact Fin.ext (by assumption)
-          · right; right; right; right; right; congr 1; congr 1 <;> exact Fin.ext (by assumption)
-        · refine Or.inr ⟨v, ?_⟩
-          simp only [hvu, hvv, or_self, ↓reduceIte, List.mem_flatMap, List.mem_finRange, true_and]
-          refine ⟨c, ?_⟩
-          simp only [List.mem_cons, List.not_mem_nil, or_false]
-          rcases hcase with ⟨ha, hb0⟩ | ⟨ha, hb0⟩ | ⟨ha, hb0⟩
-          · left; congr 1; congr 1 <;> exact Fin.ext (by assumption)
-          · right; left; congr 1; congr 1 <;> exact Fin.ext (by assumption)
-          · right; right; congr 1; congr 1 <;> exact Fin.ext (by assumption)
+        rcases hv with rfl | rfl <;>
+          rcases hcase with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+      · refine Or.inr ⟨v, ?_⟩
+        simp only [Fin.ext_iff] at hv
+        simp only [hv, ↓reduceIte, List.mem_flatMap, List.mem_finRange, true_and]
+        refine ⟨c, ?_⟩
+        rcases hcase with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
     · refine List.mem_append_left _ (List.mem_append_left _ ?_)
       simp only [torusMainSrcList, List.mem_flatMap, List.mem_finRange, true_and]
       refine ⟨v, c, b, a, ?_⟩
@@ -1547,17 +1255,7 @@ private theorem colExtSrcList_mem {n : ℕ} {es : List (ℕ × ℕ)}
         have hg3f : isG3Hole es.length a.val b.val = false := by
           cases h : isG3Hole es.length a.val b.val <;> simp_all
         rcases hs45 with rfl | rfl <;> simp [hg3f]
-  · dsimp only [colEncode]
-    have hcl : clauseV n es.length v l = g3V n es.length v l 3 := by simp [g3V]
-    rw [hcl]
-    refine List.mem_append_left _ (List.mem_append_right _ ?_)
-    simp only [g3SrcList, List.mem_flatMap, List.mem_finRange, true_and, List.mem_append,
-      List.mem_map]
-    refine ⟨v, ?_⟩
-    rcases (g3Src_iff (l, 3, s)).2 (Or.inl rfl) with h1 | h2
-    · obtain ⟨arc, harc, heq'⟩ := List.mem_map.1 h1
-      exact Or.inl ⟨arc, harc, by rw [heq']⟩
-    · exact Or.inr ⟨(l, 3, s), h2, rfl⟩
+  · exact List.mem_append_left _ (List.mem_append_right _ (mem_g3SrcList v l 3 s (Or.inl rfl)))
 
 private theorem colExtSrcList_length {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ x ∈ es, x.1 < n ∧ x.2 < n ∧ x.1 ≠ x.2) :
