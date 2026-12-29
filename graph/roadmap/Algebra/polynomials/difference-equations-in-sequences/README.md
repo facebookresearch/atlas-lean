@@ -9,6 +9,8 @@ Systems of polynomial difference equations solved in rings of sequences indexed 
 - [Solutions of systems of M-polynomial equations](solutions-of-difference-equations.md)
 - [Computable subfields](computable-subfields.md)
 - [Strong Nullstellensatz for systems of M-polynomial equations](strong-nullstellensatz-for-m-polynomials.md)
+- [Difference equations whose solutions follow the run of a counter machine](difference-equations-that-follow-a-counter-machine.md)
+- [Radical difference ideals and solutions in sequences over extension fields](radical-difference-ideals-and-solutions-in-extension-fields.md)
 - [Consistency of difference equations in sequences of real numbers is undecidable](difference-equations-in-real-sequences.md)
 - [Radical difference ideal membership is undecidable](radical-difference-ideal-membership.md)
 - [Consistency of equations over sequences indexed by the plane grid is undecidable](grid-sequence-consistency-is-undecidable.md)
