@@ -12,15 +12,17 @@ is elementary.)
 
 ## Proof depends on
 
-- [(φ, Γ)-modules and p-adic differential equations](phi-gamma-modules-and-p-adic-differential-equations.md), for Berger's construction of a $p$-adic differential equation with Frobenius structure from a de Rham representation and Crew's conjecture on its quasi-unipotence (proved by André, Kedlaya and Mebkhout)
+- [Berger's differential equation of a de Rham representation](p-adic-differential-equations/berger-differential-equation.md), for the module $N_{\mathrm{dR}}(V)$ with its connection and Frobenius structure.
+- [The p-adic local monodromy theorem](p-adic-differential-equations/local-monodromy.md), applied to $N_{\mathrm{dR}}(V)$, for its quasi-unipotence.
+- [Quasi-unipotence and potential semistability](p-adic-differential-equations/potential-semistability-criterion.md), for the implication from quasi-unipotence of this equation to potential semistability of $V$.
+- [Semistable and potentially semistable representations](semistable-representations.md), for the converse by descent of de Rham admissibility.
 
 ## Sources
 
-- L. Berger, "Représentations p-adiques et équations différentielles", Invent. Math. 148 (2002), 219–284,
-  author's version <https://perso.ens-lyon.fr/laurent.berger/articles/article02.pdf>: Théorème 0.7 ("Si $V$ est
-  une représentation de de Rham, alors $V$ est potentiellement semi-stable"), deduced in the introduction from
-  the quasi-unipotence of $N_{\mathrm{dR}}(V)$ proved by André, Kedlaya and Mebkhout; it is Corollaire 5.22 of the
-  paper.
+- L. Berger, *Représentations p-adiques et équations différentielles*, Invent. Math. 148 (2002), 219–284,
+  author's version <https://perso.ens-lyon.fr/laurent.berger/articles/article02.pdf>: introduction,
+  Théorème 0.7 (using the local monodromy theorem of André, Kedlaya and Mebkhout), and
+  Corollaire 5.22 (not read; unverified).
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §8.3.1, Theorem A and Remark 8.50 (the $p$-adic monodromy conjecture, first proved by Berger).
