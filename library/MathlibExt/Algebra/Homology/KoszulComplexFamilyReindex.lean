@@ -53,7 +53,9 @@ theorem familyReindexLinearEquiv_apply [Semiring R]
     simpa using
       (Equiv.piCongrLeft_apply (P := fun _ : J => R) (e := e) x j)
 
-variable [CommRing R] [Fintype I] [Fintype J]
+section Semiring
+
+variable [Semiring R] [Fintype I] [Fintype J]
 
 /-- The reindexed family functional composed with coordinate reindexing is
 the original family functional. -/
@@ -70,6 +72,10 @@ theorem familyFunctional_comp_reindex
   simpa using
     (Equiv.sum_comp e
       (fun j => x (e.symm j) * a (e.symm j))).symm
+
+end Semiring
+
+variable [CommRing R] [Fintype I] [Fintype J]
 
 omit [CommRing R] [Fintype I] [Fintype J] in
 /-- Reindexing a family along an equivalence does not change its range. -/

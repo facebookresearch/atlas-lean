@@ -43,13 +43,26 @@ open scoped BigOperators
 
 namespace KoszulComplex
 
-variable (R : Type u) [CommRing R] {I : Type v}
+section Semiring
 
-/-- Let R be a commutative ring, I any index type and a : I → R a coefficient family. Let x_a : (I
+variable (R : Type u) [Semiring R] {I : Type v}
+
+/-- Let R be a semiring, I any index type and a : I → R a coefficient family. Let x_a : (I
 →₀ R) →ₗ[R] R send v to the finite sum ∑ i, v_i * a_i. The map finsuppFunctional R a is this
-linear combination functional; its value on the unit coordinate Finsupp.single i 1 is a_i. -/
+linear combination functional; its value on the unit coordinate Finsupp.single i 1 is a_i.
+The commutative-ring case used for Koszul complexes is a special case. -/
 def finsuppFunctional (a : I → R) : (I →₀ R) →ₗ[R] R :=
   Finsupp.linearCombination R a
+
+@[simp]
+theorem finsuppFunctional_single (a : I → R) (i : I) :
+    finsuppFunctional R a (Finsupp.single i 1) = a i := by
+  classical
+  rw [finsuppFunctional, Finsupp.linearCombination_single, one_smul]
+
+end Semiring
+
+variable (R : Type u) [CommRing R] {I : Type v}
 
 /-- Let R be a commutative ring, I any index type and a : I → R a coefficient family. Let x_a : (I
 →₀ R) →ₗ[R] R send v to the finite sum ∑ i, v_i * a_i. For a finite subset s of I, composing
@@ -114,12 +127,6 @@ exterior Koszul complex with degree-n term ⋀[R]^n (I →₀ R) and boundary gi
 with x_a. For R : Type u and I : Type v it lies in ChainComplex (ModuleCat.{max u v} R) ℕ. -/
 abbrev finsuppComplex (a : I → R) : ChainComplex (ModuleCat.{max u v} R) ℕ :=
   complex R (I →₀ R) (finsuppFunctional R a)
-
-@[simp]
-theorem finsuppFunctional_single (a : I → R) (i : I) :
-    finsuppFunctional R a (Finsupp.single i 1) = a i := by
-  classical
-  rw [finsuppFunctional, Finsupp.linearCombination_single, one_smul]
 
 /-- Let R be a commutative ring, I any index type and a : I → R a coefficient family. Let x_a : (I
 →₀ R) →ₗ[R] R send v to the finite sum ∑ i, v_i * a_i. For n : ℕ and any f : Fin (n + 1) → I,
