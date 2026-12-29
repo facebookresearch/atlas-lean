@@ -104,6 +104,19 @@ private lemma pgf_interior {X : Ω → ℕ} (hX : Measurable X) (k : ℕ) {s : �
       rw [iteratedDeriv_succ]; exact (ih hv).2.deriv
     exact ⟨he.eq_of_nhds, (hstep (k + 1) hs).congr_of_eventuallyEq he⟩
 
+/-- For a measurable natural-valued random variable on a probability space and
+`0 < s < 1`, the order-`k` derivative of its probability generating function at `s`
+equals the expectation of the differentiated monomial, which is integrable. -/
+public lemma _root_.MathlibExt.Probability.iteratedDeriv_pgf {X : Ω → ℕ} (hX : Measurable X)
+    (k : ℕ) {s : ℝ} (hs : s ∈ Ioo 0 1) :
+    Integrable (fun ω ↦ ((X ω).descFactorial k : ℝ) * s ^ (X ω - k)) μ ∧
+    iteratedDeriv k (pgf X μ) s = ∫ ω, ((X ω).descFactorial k : ℝ) * s ^ (X ω - k) ∂μ := by
+  obtain ⟨b, hsb, hb⟩ := exists_between hs.2
+  obtain ⟨c, hc⟩ := uniform_bound k ⟨hs.1.trans hsb, hb⟩
+  have hm := (measurable_of_countable (fun n ↦ D k n s)).comp hX
+  exact ⟨Integrable.of_bound hm.aestronglyMeasurable c (ae_of_all _ fun ω ↦ hc _ _ ⟨hs.1, hsb⟩),
+    (pgf_interior hX k hs).1⟩
+
 /-- **Endpoint moments of probability generating functions and Laplace–Stieltjes transforms.**
 For a measurable natural-valued random variable, the $k$th interior derivative of its
 probability generating function tends from the left at one to the $k$th falling-factorial
