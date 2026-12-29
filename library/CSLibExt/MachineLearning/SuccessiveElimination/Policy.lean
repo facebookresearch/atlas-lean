@@ -445,11 +445,6 @@ with a successive-elimination rule rather than the KL-UCB policy.
 noncomputable def seRun [NeZero k] (r : ℕ → ℝ) (x : ℕ → Fin k → ℝ) (n : ℕ) : History k n :=
   detRun (fun _ h ↦ seArm r h) x n
 
-private theorem seRun_succ [NeZero k] (r : ℕ → ℝ) (x : ℕ → Fin k → ℝ) (t : ℕ) :
-    seRun r x (t + 1) = Fin.snoc (seRun r x t) (seArm r (seRun r x t),
-      x (pullCount (seArm r (seRun r x t)) (seRun r x t)) (seArm r (seRun r x t))) :=
-  rfl
-
 /- The pull count of arm `i` in a history whose round `u` plays the arm `g u`, as a sum over the
 rounds. -/
 private theorem pullCount_eq_sum_range {n : ℕ} (i : Fin k) (h : History k n) (g : ℕ → Fin k)

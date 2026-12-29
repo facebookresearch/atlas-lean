@@ -96,14 +96,6 @@ private lemma used {m s} (g : Good s m) : (verts m).card = 2 * m.card := by
     mul_comm]
   rfl
 
-private lemma good_erase {s m e} (g : Good s m) (h : e ∈ m) : Good (s \ e) (m.erase e) := by
-  refine ⟨?_, g.2.subset (erase_subset ..)⟩
-  intro f hf
-  obtain ⟨ne, hf⟩ := mem_erase.mp hf
-  have a := mem_edges.mp (g.1 hf)
-  exact mem_edges.mpr ⟨fun x hx ↦ mem_sdiff.mpr ⟨a.1 hx, Finset.disjoint_left.mp (g.2 hf h ne) hx⟩,
-      a.2⟩
-
 private lemma good_insert {s m e} (ed : e ∈ edges s) (g : Good (s \ e) m) :
     Good s (insert e m) := by
   have sub (p) (hp : p ∈ m) := mem_edges.mp (g.1 hp)

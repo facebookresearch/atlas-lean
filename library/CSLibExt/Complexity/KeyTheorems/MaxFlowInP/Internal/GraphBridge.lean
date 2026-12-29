@@ -164,13 +164,6 @@ theorem activeVerts_length_ge (E : List (ℕ × ℕ × ℕ)) (s t : ℕ) :
     2 ≤ (activeVerts E s t).length :=
   (activeVerts_prefix E s t).length_le
 
-private theorem activeVerts_length_le (E : List (ℕ × ℕ × ℕ)) (s t : ℕ) :
-    (activeVerts E s t).length ≤ 2 * E.length + 2 := by
-  have := (foldl_active_props E [s, t]).2.1
-  unfold activeVerts
-  simp only [List.length_cons, List.length_nil] at this
-  omega
-
 private theorem activeVerts_nodup (E : List (ℕ × ℕ × ℕ)) {s t : ℕ} (hst : s ≠ t) :
     (activeVerts E s t).Nodup :=
   (foldl_active_props E [s, t]).2.2.1 (by simp [hst])
