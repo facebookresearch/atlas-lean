@@ -11,6 +11,7 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import MathlibExt.CategoryTheory.DGSource.LinearHomComplex
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+import MathlibExt.Algebra.Homology.QuasiIsoElements
 
 /-!
 # Quasi-isomorphisms of complexes of modules, on elements
@@ -63,84 +64,20 @@ theorem quasiIso_iff_exists (φ : A ⟶ B) : QuasiIso φ ↔ ∀ (i j l : ℤ) (
       ∃ a' : A.X i, A.d i j a' = a) ∧
     (∀ b : B.X j, B.d j l b = 0 → ∃ (a : A.X j) (b' : B.X i), A.d j l a = 0 ∧
       φ.f j a = b + B.d i j b') := by
-  rw [quasiIso_iff_acyclic_mappingCone, acyclic_iff_exists_d_eq]
-  have hf (i j l : ℤ) (h : i + 1 = j) (h' : j + 1 = l) (c : (mappingCone φ).X i) :
-      (mappingCone.fst φ).1.v j l h' ((mappingCone φ).d i j c) =
-        -A.d j l ((mappingCone.fst φ).1.v i j h c) := by
-    have e := congrArg (fun g => g.hom c) (mappingCone.d_fst_v φ i j l h h')
-    simpa using! e
-  have hs (i j : ℤ) (h : i + 1 = j) (c : (mappingCone φ).X i) :
-      (mappingCone.snd φ).v j j (add_zero j) ((mappingCone φ).d i j c) =
-        φ.f j ((mappingCone.fst φ).1.v i j h c) +
-          B.d i j ((mappingCone.snd φ).v i i (add_zero i) c) := by
-    have e := congrArg (fun g => g.hom c) (mappingCone.d_snd_v φ i j h)
-    simpa using! e
-  have hc (i j : ℤ) (h : i + 1 = j) (a : A.X j) (b : B.X i) : ∃ c : (mappingCone φ).X i,
-      (mappingCone.fst φ).1.v i j h c = a ∧ (mappingCone.snd φ).v i i (add_zero i) c = b := by
-    refine ⟨(mappingCone.inl φ).v j i (by omega) a + (mappingCone.inr φ).f i b, ?_, ?_⟩
-    · have e₁ := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-        (mappingCone.inl_v_fst_v φ j i h)) a
-      have e₂ := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-        (mappingCone.inr_f_fst_v φ i j h)) b
-      rw [map_add]
-      exact (congrArg₂ (· + ·) e₁ e₂).trans (add_zero a)
-    · have e₁ := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-        (mappingCone.inl_v_snd_v φ j i (by omega))) a
-      have e₂ := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-        (mappingCone.inr_f_snd_v φ i)) b
-      rw [map_add]
-      exact (congrArg₂ (· + ·) e₁ e₂).trans (zero_add b)
-  have ext (i j : ℤ) (h : i + 1 = j) {c c' : (mappingCone φ).X i}
-      (h₁ : (mappingCone.fst φ).1.v i j h c = (mappingCone.fst φ).1.v i j h c')
-      (h₂ : (mappingCone.snd φ).v i i (add_zero i) c =
-        (mappingCone.snd φ).v i i (add_zero i) c') : c = c' := by
-    have e (c : (mappingCone φ).X i) : c = (mappingCone.inl φ).v j i (by omega)
-        ((mappingCone.fst φ).1.v i j h c) + (mappingCone.inr φ).f i
-          ((mappingCone.snd φ).v i i (add_zero i) c) :=
-      (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (mappingCone.id_X φ i j h)) c).symm
-    rw [e c, e c', h₁, h₂]
+  rw [quasiIso_iff]
   constructor
-  · intro H i j l hi hj
-    constructor
-    · intro a ha b hb
-      obtain ⟨c, h₁, h₂⟩ := hc i j hi a (-b)
-      obtain ⟨m, hm⟩ : ∃ m, m + 1 = i := ⟨i - 1, by omega⟩
-      obtain ⟨e, he⟩ := H m i j hm hi c (ext j l hj
-        (by rw [hf i j l hi hj, h₁, ha, neg_zero, map_zero])
-        (by rw [hs i j hi, h₁, h₂, map_neg, hb, add_neg_cancel, map_zero]))
-      refine ⟨-(mappingCone.fst φ).1.v m i hm e, ?_⟩
-      rw [map_neg, ← hf m i j hm hi, he, h₁]
-    · intro b hb
-      obtain ⟨c, h₁, h₂⟩ := hc j l hj 0 b
-      obtain ⟨n, hn⟩ : ∃ n, l + 1 = n := ⟨l + 1, rfl⟩
-      obtain ⟨e, he⟩ := H i j l hi hj c (ext l n hn
-        (by rw [hf j l n hj hn, h₁, map_zero, neg_zero, map_zero])
-        (by rw [hs j l hj, h₁, h₂, map_zero, hb, add_zero, map_zero]))
-      refine ⟨(mappingCone.fst φ).1.v i j hi e, -(mappingCone.snd φ).v i i (add_zero i) e, ?_, ?_⟩
-      · rw [← neg_eq_zero, ← hf i j l hi hj, he, h₁]
-      · have := hs i j hi e
-        rw [he, h₂] at this
-        rw [this, map_neg]
-        abel
-  · intro H i j l hi hj c hc₀
-    obtain ⟨n, hn⟩ : ∃ n, l + 1 = n := ⟨l + 1, rfl⟩
-    have h₁ := hf j l n hj hn c
-    have h₂ := hs j l hj c
-    rw [hc₀, map_zero] at h₁ h₂
-    obtain ⟨a, ha⟩ := (H j l n hj hn).1 _ (neg_eq_zero.1 h₁.symm)
-      (-(mappingCone.snd φ).v j j (add_zero j) c) (by
-        rw [map_neg]
-        exact neg_eq_of_add_eq_zero_left h₂.symm)
-    obtain ⟨a', b', ha', hb'⟩ := (H i j l hi hj).2
-      ((mappingCone.snd φ).v j j (add_zero j) c + φ.f j a) (by
-        rw [map_add, ← ConcreteCategory.comp_apply (φ.f j), φ.comm, ConcreteCategory.comp_apply, ha,
-          add_comm]
-        exact h₂.symm)
-    obtain ⟨e, h₃, h₄⟩ := hc i j hi (a' - a) (-b')
-    refine ⟨e, ext j l hj ?_ ?_⟩
-    · rw [hf i j l hi hj, h₃, map_sub, ha', ha, zero_sub, neg_neg]
-    · rw [hs i j hi, h₃, h₄, map_sub, hb', map_neg]
-      abel
+  · intro h i j l hi hj
+    obtain ⟨hinj, hsurj⟩ := (HomologicalComplex.moduleCat_quasiIsoAt_iff φ i j l
+      ((ComplexShape.up ℤ).prev_eq' hi) ((ComplexShape.up ℤ).next_eq' hj)).1 (h j)
+    refine ⟨hinj, fun b hb => ?_⟩
+    obtain ⟨a, w, ha, hw⟩ := hsurj b hb
+    exact ⟨a, -w, ha, by rw [map_neg, ← hw, add_neg_cancel_right]⟩
+  · intro h j
+    rw [HomologicalComplex.moduleCat_quasiIsoAt_iff φ (j - 1) j (j + 1) (by simp) (by simp)]
+    obtain ⟨hinj, hsurj⟩ := h (j - 1) j (j + 1) (sub_add_cancel j 1) rfl
+    refine ⟨hinj, fun b hb => ?_⟩
+    obtain ⟨a, w, ha, hw⟩ := hsurj b hb
+    exact ⟨a, -w, ha, by rw [hw, map_neg, add_neg_cancel_right]⟩
 
 /-- For a K-injective complex `W`, precomposition with a quasi-isomorphism `φ` is a
 quasi-isomorphism `Hom(B, W) ⟶ Hom(A, W)`. -/
