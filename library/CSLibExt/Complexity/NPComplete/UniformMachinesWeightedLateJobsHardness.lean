@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobsDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Partition
+public import CSLibExt.Computability.Complexity.Karp.SubsetSum
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.CookLevin.InitFamily
 import CSLibExt.Computability.Complexity.Karp.FlowShop.Hardness
@@ -47,7 +48,7 @@ open Computability (encodeNat decodeNat)
 -- of them is on time, starts at `0` and keeps its machine busy up to `D`. All speeds are `1`.
 private def lens (N : ℕ) (xs : List ℕ) : List ℕ := xs.map fun x => N * x + 1
 
-private def inst (m N b : ℕ) (xs : List ℕ) : UniformMachinesWeightedLateJobsInstance :=
+public def inst (m N b : ℕ) (xs : List ℕ) : UniformMachinesWeightedLateJobsInstance :=
   (((lens N xs ++ List.replicate (m - 1) (N * (b + 1) - 1), List.replicate m (1, 1),
       N * (b + 1) - 1),
     xs.map (fun _ => N * (b + 1) - 1) ++ List.replicate (m - 1) (N * (b + 1) - 1)),
@@ -536,10 +537,10 @@ private theorem encodeNat_due (k b : ℕ) :
       ih, List.replicate_succ, List.cons_append]
 
 -- The input `z` is the SUBSET SUM encoding: a frame holding `b`, then one frame per item.
-private def itemBits (z p : List Bool) : List Bool :=
+public def itemBits (z p : List Bool) : List Bool :=
   if p.isEmpty then [true] else true :: (List.replicate z.length false ++ p)
 
-private def dueBits (z : List Bool) : List Bool :=
+public def dueBits (z : List Bool) : List Bool :=
   List.replicate (z.length + 1) true ++ firstFrame z
 
 -- One frame `g z p` per item frame `p` of `z`, by index.
@@ -550,7 +551,7 @@ private def perItem (g : List Bool → List Bool → List Bool) (z : List Bool) 
 
 private def copies (k : ℕ) (c : List Bool) : List Bool := (List.range k).flatMap fun _ => delimit c
 
-private def writer (m : ℕ) (z : List Bool) : List Bool :=
+public def writer (m : ℕ) (z : List Bool) : List Bool :=
   delimit (delimit (delimit (perItem itemBits z ++ copies (m - 1) (dueBits z)) ++
       (delimit (bitEncode (List.replicate m ((1, 1) : ℕ × ℕ))) ++ dueBits z)) ++
     (perItem (fun z _ => dueBits z) z ++ copies (m - 1) (dueBits z))) ++
@@ -597,7 +598,7 @@ private theorem copies_spec (k : ℕ) (v : ℕ) :
       List.flatMap_append]
     simp
 
-private theorem writer_spec (m : ℕ) (xs : List ℕ) (b : ℕ) :
+public theorem writer_spec (m : ℕ) (xs : List ℕ) (b : ℕ) :
     writer m (encodeSS xs b) = bitEncode (inst m (2 ^ ((encodeSS xs b).length + 1)) b xs) := by
   set k := (encodeSS xs b).length
   have hdue : dueBits (encodeSS xs b) = encodeNat (2 ^ (k + 1) * (b + 1) - 1) := by
@@ -678,17 +679,11 @@ private theorem polyWriter (m : ℕ) : IsPolyTime (writer m) := by
 
 end Writing
 
-/-- **PARTITION reduces to UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs
-(`Qm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS3]; Karp (1972); Brucker and
-Knust, class "Parallel machine problems without preemption". -/
-public theorem partitionDec_polyManyOneRed_uniformMachinesWeightedLateJobs (m : ℕ)
-    (hm : 1 ≤ m) :
-    Cslib.Complexity.PolyManyOneRed
-      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec
-      (uniformMachinesWeightedLateJobsDec m) := by
+public theorem partitionDec_polyManyOneRed_of_unitSpeeds (m : ℕ) (hm : 1 ≤ m)
+    {L : DecisionProblem} (hbad : L [] = false)
+    (hagrees : ∀ i : UniformMachinesWeightedLateJobsInstance, i.1.1.2.1 = List.replicate m (1, 1) →
+      L (bitEncode i) = uniformMachinesWeightedLateJobsDec m (bitEncode i)) :
+    Cslib.Complexity.PolyManyOneRed partitionDec L := by
   classical
   have valid := Cslib.Complexity.PolynomialEncoding.FrameLoop.polyDecodable_list
     Cslib.Complexity.PolynomialEncoding.FrameLoop.polyDecodable_nat (fun x => x)
@@ -698,8 +693,7 @@ public theorem partitionDec_polyManyOneRed_uniformMachinesWeightedLateJobs (m : 
     (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []), fun x => ?_⟩
   cases h : bitDecode (α := List ℕ) x with
   | none =>
-    simp only [partitionDec, h, Option.isSome_none, Bool.false_eq_true, ite_false]
-    rfl
+    simp only [partitionDec, h, Option.isSome_none, Bool.false_eq_true, ite_false, hbad]
   | some as =>
     have total : (as.map (· * 2)).sum = 2 * as.sum := by
       simpa [Nat.mul_comm] using List.sum_map_mul_right as id 2
@@ -715,8 +709,22 @@ public theorem partitionDec_polyManyOneRed_uniformMachinesWeightedLateJobs (m : 
       lt_of_le_of_lt hlen (lt_of_lt_of_le (Nat.lt_two_pow_self) (Nat.pow_le_pow_right
         (by norm_num) (Nat.le_succ k)))
     simp only [partitionDec, h, Option.isSome_some, ite_true, Function.comp_apply,
-      reduceToSubsetSum, writer_spec, uniformMachinesWeightedLateJobsDec, bitDecode_bitEncode]
+      reduceToSubsetSum, writer_spec]
+    rw [hagrees _ rfl, uniformMachinesWeightedLateJobsDec, bitDecode_bitEncode]
     rw [Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq, inst_iff hm h2 hN total,
       feasible_iff_doubled_sublist]
+
+/-- **PARTITION reduces to UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs
+(`Qm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS3]; Karp (1972); Brucker and
+Knust, class "Parallel machine problems without preemption". -/
+public theorem partitionDec_polyManyOneRed_uniformMachinesWeightedLateJobs (m : ℕ)
+    (hm : 1 ≤ m) :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec
+      (uniformMachinesWeightedLateJobsDec m) := by
+  exact partitionDec_polyManyOneRed_of_unitSpeeds m hm rfl fun _ _ => rfl
 
 end MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobs
