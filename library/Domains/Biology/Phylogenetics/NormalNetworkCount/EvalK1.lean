@@ -50,52 +50,16 @@ private theorem T0_0 : ι (markedTreeEGF (relOfList rel0) s0) = bb :=
   congrArg ι (markedTreeEGF_empty_congr _ _)
 
 private theorem T0_1 : ι (markedTreeEGF (relOfList rel0) s1) =
-    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 := by
-  have h := egf_rec_list (relOfList rel0) s1 (by decide)
-    [s0]
-    (by decide) (by decide)
-    []
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s1) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 :=
+  egf_singleton T0_0 (by decide +kernel)
 
 private theorem T0_2 : ι (markedTreeEGF (relOfList rel0) s2) =
-    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 := by
-  have h := egf_rec_list (relOfList rel0) s2 (by decide)
-    [s0]
-    (by decide) (by decide)
-    []
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s2) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 :=
+  egf_singleton T0_0 (by decide +kernel)
 
 private theorem T0_3 : ι (markedTreeEGF (relOfList rel0) s3) =
-    (8 * bb ^ 5) / (2 - bb ^ 2) ^ 3 := by
-  have h := egf_rec_list (relOfList rel0) s3 (by decide)
-    []
-    (by decide) (by decide)
-    [(s2, s1), (s1, s2)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0, T0_1, T0_2] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s3) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (8 * bb ^ 5) / (2 - bb ^ 2) ^ 3 :=
+  egf_pair_mutual T0_0 T0_1 T0_2 (by decide +kernel)
 
 -- Class 1: 0 marks, forbidden pairs [] (by position).
 private abbrev rel1 : List (NetMark 1 × NetMark 1) := []
