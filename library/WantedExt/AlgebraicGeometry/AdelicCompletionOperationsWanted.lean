@@ -73,10 +73,6 @@ public def_wanted allPlaceDual (hL : IsLineBundle L) (D : AlgebraicDual (X := X)
 public def_wanted dual (m : FixedGaugeAdelicMetric (L := L) B) (D : AlgebraicDual (X := X) (L := L))
     (F : AllPlaceDual (A := A) D) : DualResult B m D F
 
-/-- Native base change fixes every residue-field unit and pulled-back section. -/
-public def_wanted allPlacePullback {Y : Over (Spec (.of K))} (f : Y ⟶ X) :
-    AllPlacePullback (A := A) (L := L) f
-
 /-- Boundary domination preserves Cauchy convergence under the actual scheme pullback. -/
 public def_wanted pullback {Y : Over (Spec (.of K))} (f : Y ⟶ X)
     (C : EffectiveBoundary A Y) (H : BoundaryDominated B f C)
