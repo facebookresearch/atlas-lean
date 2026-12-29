@@ -21,6 +21,7 @@ For an ideal containing a non-zero-divisor, the Ratliff–Rush closure is the la
 
 - [Sufficiently high ordinary powers are Ratliff–Rush closed](high-powers.md)
 - [Computing the closure of an ideal power from a reduction](power-test.md)
+- [Ratliff–Rush closure of a monomial ideal in two variables generated in one degree](closure-of-a-monomial-ideal-generated-in-one-degree.md)
 
 ## Limits of the closure properties
 
