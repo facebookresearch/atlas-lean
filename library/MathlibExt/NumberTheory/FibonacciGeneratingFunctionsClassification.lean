@@ -9,22 +9,25 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.FibonacciGeneratingFunctionsKnappMRelations
-import all MathlibExt.NumberTheory.FibonacciGeneratingFunctions
+import MathlibExt.NumberTheory.FibonacciGeneratingFunctions
 import MathlibExt.NumberTheory.SecondOrderMValueSmallNonneg
 import Mathlib.Data.Int.Lemmas
 import Mathlib.Data.Set.Function
 import Mathlib.Order.WellFounded
 import Mathlib.RingTheory.Coprime.Basic
+import Mathlib.RingTheory.Coprime.Lemmas
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.IsSquare
 import Mathlib.Tactic.Ring
 
 /-!
 # Classification of good families for Gibonacci generating functions
 
-Let `a, b` be integers not both zero and let `D = a² + ab - b²`. Every pair of integers `M, k`
+Let `a, b` be integers and let `D = a² + ab - b²` (for `(a, b) = (0, 0)`, both parts are
+vacuous). Every pair of integers `M, k`
 with `k ≠ 0` and `M² = 5k² + (2b - 6a)k + (a - b)²` gives a good rational value
 `x = (a - b - k + M) / (2k)`, where the generating function equals `k`. The printed Theorem 4
 restricts its candidates to `M` within the search bound for which the auxiliary quadratic
@@ -52,6 +55,10 @@ nor a zero of the generating function, it has a representative of the displayed 
 -/
 
 namespace MetaMathlibExt
+
+private theorem gibonacci_denom_ne_zero (x : ℚ) : 1 - x - x ^ 2 ≠ 0 := by
+  intro h
+  exact (by norm_num : ¬ IsSquare (5 : ℚ)) ⟨2 * x + 1, by linear_combination 4 * h⟩
 
 open Function Set
 
@@ -133,13 +140,11 @@ public theorem knapp_bounds_of_minimum (M N : ℤ) (hN : M ^ 2 ≤ N ^ 2)
   · exact Or.inl (by nlinarith only [mul_nonneg_of_nonpos_of_nonpos
                       (show N - M ≤ 0 by omega) (show N + 4 * M ≤ 0 by omega)])
 
--- Keep the nonzero seed assumption of Theorem 4; the implications in the bound need no case D = 0.
-set_option linter.unusedVariables false in
-/-- For `(a, b) ≠ (0, 0)`, (i) every integer solution `(M, k)`,
+/-- For integers `a, b`, (i) every integer solution `(M, k)`,
 `k ≠ 0`, of `M² = 5k² + (2b - 6a)k + (a - b)²` gives a good value
 `x = (a - b - k + M) / 2k` (whose family is good by Theorem 1); (ii) every
-family of good values other than the Fibonacci family (the one containing
-`0`) and the family containing a zero of `G^{(a,b)}` has a member
+family of good values containing neither `0` (the Fibonacci family) nor any
+zero of `G^{(a,b)}` has a member
 `x = (a - b - k + M) / 2k` with `k ≠ 0`, `M² = 5k² + (2b - 6a)k + (a - b)²`,
 `|M| ≤ C` (written `M² ≤ |a² + ab - b²|` if `a² + ab - b² < 0` and
 `5M² ≤ a² + ab - b²` if it is positive) and an integer `N` with
@@ -148,11 +153,15 @@ family of good values other than the Fibonacci family (the one containing
 The printed Theorem 4 asserts goodness only for candidates whose `M` satisfies
 both the search bound and the auxiliary quadratic equation for some integer `N`.
 Part (i) drops those two restrictions by the root formula in Section 3,
-equations (5)–(6). Part (ii) is the completeness claim of Theorem 4.
+equations (5)–(6). Part (ii) is the completeness claim of Theorem 4. The
+printed Theorem 4 assumes `(a, b) ≠ (0, 0)`; this formalization extends it to
+all integer pairs `(a, b)`, where at `(0, 0)` both parts hold vacuously
+(`M² = 5k²` has no solution with `k ≠ 0`, and `G^{(0,0)}` is identically zero
+so the nonzero-value condition fails at the starting pair).
 
 Source: Knapp, *Fibonacci Generating Functions*, Journal of Integer
 Sequences 27 (2024), Article 24.3.1, Theorem 4 (`jis-2024-24.3.1-thm-4`). -/
-public theorem gibonacci_good_families_classification (a b : ℤ) (hab : (a, b) ≠ (0, 0)) :
+public theorem gibonacci_good_families_classification (a b : ℤ) :
     (∀ M k : ℤ, k ≠ 0 → M ^ 2 = 5 * k ^ 2 + (2 * b - 6 * a) * k + (a - b) ^ 2 →
         IsGibonacciGood a b (((a - b - k + M : ℤ) : ℚ) / (2 * k))) ∧
       ∀ p q : ℤ, Int.gcd p q = 1 → q ≠ 0 → IsGibonacciGood a b ((p : ℚ) / q) →
