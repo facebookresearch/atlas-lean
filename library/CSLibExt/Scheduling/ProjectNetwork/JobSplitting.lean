@@ -646,19 +646,6 @@ private theorem walk_from_input_jobfree_nil {J : Type*} {G : Digraph J} {j : J}
           simp [splitTail] at htail
       | sourceSink =>
           simp [splitTail] at htail
-private theorem walk_from_sink_nil_ga2 {J : Type*} {G : Digraph J}
-    {d : SplitEvent J} {l : List (SplitArc G)}
-    (hl : IsArcWalk (splitTail G) (splitHead G) .sink d l) : l = [] := by
-  cases l with
-  | nil => rfl
-  | cons a rest =>
-      obtain ⟨htail, _⟩ := walk_cons_pair hl
-      cases a with
-      | job j' => simp [splitTail] at htail
-      | precedence i j' h => simp [splitTail] at htail
-      | fromSource j' h => simp [splitTail] at htail
-      | toSink j' h => simp [splitTail] at htail
-      | sourceSink => simp [splitTail] at htail
 private theorem adj_of_walk_output_input {J : Type*} {G : Digraph J} {i j : J}
     {l : List (SplitArc G)}
     (hl : IsArcWalk (splitTail G) (splitHead G) (.output i) (.input j) l)
@@ -688,7 +675,7 @@ private theorem adj_of_walk_output_input {J : Type*} {G : Digraph J} {i j : J}
           simp [splitTail] at htail
       | toSink j' h =>
           have hrest' : IsArcWalk (splitTail G) (splitHead G) .sink (.input j) rest := hrest
-          have hnil : rest = [] := walk_from_sink_nil_ga2 hrest'
+          have hnil : rest = [] := walk_from_sink_nil hrest'
           subst hnil
           obtain ⟨_, _, _, h4⟩ := hl
           have hs : splitHead G (SplitArc.toSink (G := G) j' h) = .input j :=
@@ -729,7 +716,7 @@ private theorem closed_jobfree_nil {J : Type*} {G : Digraph J} {v : SplitEvent J
           cases hcontra
       | toSink j' h =>
           have hrest' : IsArcWalk (splitTail G) (splitHead G) .sink v rest := hrest
-          have hnil : rest = [] := walk_from_sink_nil_ga2 hrest'
+          have hnil : rest = [] := walk_from_sink_nil hrest'
           subst hnil
           obtain ⟨_, _, _, h4⟩ := hl
           have hhead : splitHead G (SplitArc.toSink (G := G) j' h) = v :=
@@ -739,7 +726,7 @@ private theorem closed_jobfree_nil {J : Type*} {G : Digraph J} {v : SplitEvent J
           cases hcontra
       | sourceSink =>
           have hrest' : IsArcWalk (splitTail G) (splitHead G) .sink v rest := hrest
-          have hnil : rest = [] := walk_from_sink_nil_ga2 hrest'
+          have hnil : rest = [] := walk_from_sink_nil hrest'
           subst hnil
           obtain ⟨_, _, _, h4⟩ := hl
           have hhead : splitHead G (SplitArc.sourceSink (G := G)) = v :=
