@@ -102,6 +102,18 @@ variable {V : Type*} [DecidableEq V] [Countable V]
 
 /-! ## A. Centered and tangential boundary placements -/
 
+/-- Under a translation-invariant measure, translating a rectangle, source and target together
+preserves source containment and the strict lower bound on the connection probability. -/
+private lemma PeriodicPlaneEmbedding.translate_rectSidePlacement
+    (E : PeriodicPlaneEmbedding P) {mu : Measure (ConfigSpace (Sym2 V))}
+    (hTI : P.IsTranslationInvariant mu) (z : Site 2) {a b c d p : Real} {S side : Set V}
+    (h : S ⊆ E.rectVertices a b c d ∧ p < mu.real (E.rectSideConnectionEvent a b c d S side)) :
+    P.shift z '' S ⊆ E.rectVertices (a + z 0) (b + z 0) (c + z 1) (d + z 1) ∧
+      p < mu.real (E.rectSideConnectionEvent (a + z 0) (b + z 0) (c + z 1) (d + z 1)
+        (P.shift z '' S) (P.shift z '' side)) := by
+  rw [← E.shift_image_rectVertices, E.rectSideConnectionEvent_translate_measureReal_eq mu hTI]
+  exact ⟨Set.image_mono h.1, h.2⟩
+
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
 set_option linter.unusedFintypeInType false in
@@ -130,56 +142,19 @@ lemma PeriodicPlaneEmbedding.exists_translatedFamily_leftBoundaryExhaustion_cent
           (E.rectLeftBoundaryVertices r (r + radius)
             ((shift i 1 : Real) - radius)
             ((shift i 1 : Real) + radius))) := by
-  let normalized : ι → Site 2 := fun i =>
-    shift i + verticalShift (-(shift i 1))
-  have hnormalized (i : ι) :
-      P.shift (normalized i) '' (S : Set V) =
-        P.shift (verticalShift (-(shift i 1))) ''
-          (P.shift (shift i) '' (S : Set V)) := by
-    rw [P.shift_image_shift]
+  let normalized : ι → Site 2 := fun i => shift i - verticalShift (shift i 1)
   have hinsideNormalized (i : ι) :
-      P.shift (normalized i) '' (S : Set V) ⊆
-        E.rightHalfPlaneVertices r := by
-    rw [hnormalized]
-    exact E.shift_image_rightHalfPlaneVertices_vertical
-      (-(shift i 1)) r ▸ Set.image_mono (hinside i)
+      P.shift (normalized i) '' (S : Set V) ⊆ E.rightHalfPlaneVertices r := by
+    simpa [normalized, Set.image_subset_iff, Set.MapsTo,
+      PeriodicPlaneEmbedding.rightHalfPlaneVertices, E.vertexCoord_shift] using hinside i
   obtain ⟨radius, hradius⟩ :=
     E.exists_translatedFamily_leftBoundaryExhaustion_measureReal_gt
       mu hFKG hTI hunique r S normalized hinsideNormalized hepsilon
-  refine ⟨radius, ?_⟩
-  intro i
-  let z := verticalShift (shift i 1)
-  have hz0 : (z 0 : Real) = 0 := by simp [z]
-  have hz1 : (z 1 : Real) = shift i 1 := by simp [z]
-  have horiginal :
-      P.shift z '' (P.shift (normalized i) '' (S : Set V)) =
-        P.shift (shift i) '' (S : Set V) := by
-    rw [P.shift_image_shift]
-    apply congrArg (fun w : Site 2 => P.shift w '' (S : Set V))
-    dsimp only [normalized, z]
-    funext k
-    fin_cases k <;> simp [verticalShift]
-  constructor
-  · intro x hx
-    rw [← horiginal] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have hmem := (E.shift_mem_rectVertices z r (r + radius)
-      (-(radius : Real)) radius y).2 ((hradius i).1 hy)
-    rw [hz0, hz1] at hmem
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hmem
-  · have htranslate := E.rectLeftConnection_translate_measureReal_eq
-      mu hTI z r (r + radius) (-(radius : Real)) radius
-      (P.shift (normalized i) '' (S : Set V))
-    rw [hz0, hz1, horiginal] at htranslate
-    have hp := (hradius i).2
-    change (mu.real (P.setHitsInfinite (S : Set V))) ^ 2 - epsilon <
-      mu.real (E.rectSideConnectionEvent r (r + radius)
-        (-(radius : Real)) radius
-        (P.shift (normalized i) '' (S : Set V))
-        (E.rectLeftBoundaryVertices r (r + radius)
-          (-(radius : Real)) radius)) at hp
-    rw [← htranslate] at hp
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hp
+  refine ⟨radius, fun i => ?_⟩
+  have h := E.translate_rectSidePlacement hTI (verticalShift (shift i 1)) (hradius i)
+  simp only [normalized, P.shift_image_shift, sub_add_cancel,
+    E.shift_image_rectLeftBoundaryVertices] at h
+  simpa [sub_eq_add_neg, add_comm] using h
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
@@ -212,36 +187,9 @@ lemma PeriodicPlaneEmbedding.exists_leftBoundaryExhaustion_uniform_tangentialPla
   obtain ⟨radius, hradius⟩ :=
     E.exists_translatedFamily_leftBoundaryExhaustion_measureReal_gt
       mu hFKG hTI hunique r S normal hinside hepsilon
-  refine ⟨radius, ?_⟩
-  intro tangent i
-  dsimp only
-  let z := verticalShift (tangent i)
-  have hz0 : (z 0 : Real) = 0 := by simp [z]
-  have hz1 : (z 1 : Real) = tangent i := by simp [z]
-  have himage :
-      P.shift z '' (P.shift (normal i) '' (S : Set V)) =
-        P.shift (normal i + verticalShift (tangent i)) '' (S : Set V) := by
-    rw [P.shift_image_shift]
-  constructor
-  · intro x hx
-    rw [← himage] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have hmem := (E.shift_mem_rectVertices z r (r + radius)
-      (-(radius : Real)) radius y).2 ((hradius i).1 hy)
-    rw [hz0, hz1] at hmem
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hmem
-  · have htranslate := E.rectLeftConnection_translate_measureReal_eq
-      mu hTI z r (r + radius) (-(radius : Real)) radius
-      (P.shift (normal i) '' (S : Set V))
-    rw [hz0, hz1, himage] at htranslate
-    have hp := (hradius i).2
-    change (mu.real (P.setHitsInfinite (S : Set V))) ^ 2 - epsilon <
-      mu.real (E.rectSideConnectionEvent r (r + radius)
-        (-(radius : Real)) radius (P.shift (normal i) '' (S : Set V))
-        (E.rectLeftBoundaryVertices r (r + radius)
-          (-(radius : Real)) radius)) at hp
-    rw [← htranslate] at hp
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hp
+  refine ⟨radius, fun tangent i => ?_⟩
+  simpa [P.shift_image_shift, E.shift_image_rectLeftBoundaryVertices, sub_eq_add_neg, add_comm]
+    using E.translate_rectSidePlacement hTI (verticalShift (tangent i)) (hradius i)
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
@@ -271,52 +219,18 @@ lemma PeriodicPlaneEmbedding.exists_translatedFamily_rightBoundaryExhaustion_cen
           (E.rectRightBoundaryVertices (-(r + radius)) (-r)
             ((shift i 1 : Real) - radius)
             ((shift i 1 : Real) + radius))) := by
-  let normalized : ι → Site 2 := fun i =>
-    shift i + verticalShift (-(shift i 1))
-  have hnormalized (i : ι) :
-      P.shift (normalized i) '' (S : Set V) =
-        P.shift (verticalShift (-(shift i 1))) ''
-          (P.shift (shift i) '' (S : Set V)) := by
-    rw [P.shift_image_shift]
+  let normalized : ι → Site 2 := fun i => shift i - verticalShift (shift i 1)
   have hinsideNormalized (i : ι) :
-      P.shift (normalized i) '' (S : Set V) ⊆
-        {v | E.vertexCoord v 0 ≤ -r} := by
-    rw [hnormalized]
-    intro x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have h := hinside i hy
-    simpa [E.vertexCoord_shift, verticalShift] using h
+      P.shift (normalized i) '' (S : Set V) ⊆ {v | E.vertexCoord v 0 ≤ -r} := by
+    simpa [normalized, Set.image_subset_iff, Set.MapsTo, E.vertexCoord_shift] using hinside i
   obtain ⟨radius, hradius⟩ :=
     E.exists_translatedFamily_rightBoundaryExhaustion_measureReal_gt
       mu hFKG hTI hunique r S normalized hinsideNormalized hepsilon
-  refine ⟨radius, ?_⟩
-  intro i
-  let z := verticalShift (shift i 1)
-  have hz0 : (z 0 : Real) = 0 := by simp [z]
-  have hz1 : (z 1 : Real) = shift i 1 := by simp [z]
-  have horiginal :
-      P.shift z '' (P.shift (normalized i) '' (S : Set V)) =
-        P.shift (shift i) '' (S : Set V) := by
-    rw [P.shift_image_shift]
-    apply congrArg (fun w : Site 2 => P.shift w '' (S : Set V))
-    dsimp only [normalized, z]
-    funext k
-    fin_cases k <;> simp [verticalShift]
-  constructor
-  · intro x hx
-    rw [← horiginal] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have hmem := (E.shift_mem_rectVertices z (-(r + radius)) (-r)
-      (-(radius : Real)) radius y).2 ((hradius i).1 hy)
-    rw [hz0, hz1] at hmem
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hmem
-  · have htranslate := E.rectRightConnection_translate_measureReal_eq
-      mu hTI z (-(r + radius)) (-r) (-(radius : Real)) radius
-      (P.shift (normalized i) '' (S : Set V))
-    rw [hz0, hz1, horiginal] at htranslate
-    have hp := (hradius i).2
-    rw [← htranslate] at hp
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hp
+  refine ⟨radius, fun i => ?_⟩
+  have h := E.translate_rectSidePlacement hTI (verticalShift (shift i 1)) (hradius i)
+  simp only [normalized, P.shift_image_shift, sub_add_cancel,
+    E.shift_image_rectRightBoundaryVertices] at h
+  simpa [sub_eq_add_neg, add_comm] using h
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
@@ -346,52 +260,18 @@ lemma PeriodicPlaneEmbedding.exists_translatedFamily_bottomBoundaryExhaustion_ce
           (E.rectBottomBoundaryVertices
             ((shift i 0 : Real) - radius) ((shift i 0 : Real) + radius)
             r (r + radius))) := by
-  let normalized : ι → Site 2 := fun i =>
-    shift i + horizontalShift (-(shift i 0))
-  have hnormalized (i : ι) :
-      P.shift (normalized i) '' (S : Set V) =
-        P.shift (horizontalShift (-(shift i 0))) ''
-          (P.shift (shift i) '' (S : Set V)) := by
-    rw [P.shift_image_shift]
+  let normalized : ι → Site 2 := fun i => shift i - horizontalShift (shift i 0)
   have hinsideNormalized (i : ι) :
-      P.shift (normalized i) '' (S : Set V) ⊆
-        {v | r ≤ E.vertexCoord v 1} := by
-    rw [hnormalized]
-    intro x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have h := hinside i hy
-    simpa [E.vertexCoord_shift, horizontalShift] using h
+      P.shift (normalized i) '' (S : Set V) ⊆ {v | r ≤ E.vertexCoord v 1} := by
+    simpa [normalized, Set.image_subset_iff, Set.MapsTo, E.vertexCoord_shift] using hinside i
   obtain ⟨radius, hradius⟩ :=
     E.exists_translatedFamily_bottomBoundaryExhaustion_measureReal_gt
       mu hFKG hTI hunique r S normalized hinsideNormalized hepsilon
-  refine ⟨radius, ?_⟩
-  intro i
-  let z := horizontalShift (shift i 0)
-  have hz0 : (z 0 : Real) = shift i 0 := by simp [z]
-  have hz1 : (z 1 : Real) = 0 := by simp [z]
-  have horiginal :
-      P.shift z '' (P.shift (normalized i) '' (S : Set V)) =
-        P.shift (shift i) '' (S : Set V) := by
-    rw [P.shift_image_shift]
-    apply congrArg (fun w : Site 2 => P.shift w '' (S : Set V))
-    dsimp only [normalized, z]
-    funext k
-    fin_cases k <;> simp [horizontalShift]
-  constructor
-  · intro x hx
-    rw [← horiginal] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have hmem := (E.shift_mem_rectVertices z (-(radius : Real)) radius
-      r (r + radius) y).2 ((hradius i).1 hy)
-    rw [hz0, hz1] at hmem
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hmem
-  · have htranslate := E.rectBottomConnection_translate_measureReal_eq
-      mu hTI z (-(radius : Real)) radius r (r + radius)
-      (P.shift (normalized i) '' (S : Set V))
-    rw [hz0, hz1, horiginal] at htranslate
-    have hp := (hradius i).2
-    rw [← htranslate] at hp
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hp
+  refine ⟨radius, fun i => ?_⟩
+  have h := E.translate_rectSidePlacement hTI (horizontalShift (shift i 0)) (hradius i)
+  simp only [normalized, P.shift_image_shift, sub_add_cancel,
+    E.shift_image_rectBottomBoundaryVertices] at h
+  simpa [sub_eq_add_neg, add_comm] using h
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
@@ -421,52 +301,18 @@ lemma PeriodicPlaneEmbedding.exists_translatedFamily_topBoundaryExhaustion_cente
           (E.rectTopBoundaryVertices
             ((shift i 0 : Real) - radius) ((shift i 0 : Real) + radius)
             (-(r + radius)) (-r))) := by
-  let normalized : ι → Site 2 := fun i =>
-    shift i + horizontalShift (-(shift i 0))
-  have hnormalized (i : ι) :
-      P.shift (normalized i) '' (S : Set V) =
-        P.shift (horizontalShift (-(shift i 0))) ''
-          (P.shift (shift i) '' (S : Set V)) := by
-    rw [P.shift_image_shift]
+  let normalized : ι → Site 2 := fun i => shift i - horizontalShift (shift i 0)
   have hinsideNormalized (i : ι) :
-      P.shift (normalized i) '' (S : Set V) ⊆
-        {v | E.vertexCoord v 1 ≤ -r} := by
-    rw [hnormalized]
-    intro x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have h := hinside i hy
-    simpa [E.vertexCoord_shift, horizontalShift] using h
+      P.shift (normalized i) '' (S : Set V) ⊆ {v | E.vertexCoord v 1 ≤ -r} := by
+    simpa [normalized, Set.image_subset_iff, Set.MapsTo, E.vertexCoord_shift] using hinside i
   obtain ⟨radius, hradius⟩ :=
     E.exists_translatedFamily_topBoundaryExhaustion_measureReal_gt
       mu hFKG hTI hunique r S normalized hinsideNormalized hepsilon
-  refine ⟨radius, ?_⟩
-  intro i
-  let z := horizontalShift (shift i 0)
-  have hz0 : (z 0 : Real) = shift i 0 := by simp [z]
-  have hz1 : (z 1 : Real) = 0 := by simp [z]
-  have horiginal :
-      P.shift z '' (P.shift (normalized i) '' (S : Set V)) =
-        P.shift (shift i) '' (S : Set V) := by
-    rw [P.shift_image_shift]
-    apply congrArg (fun w : Site 2 => P.shift w '' (S : Set V))
-    dsimp only [normalized, z]
-    funext k
-    fin_cases k <;> simp [horizontalShift]
-  constructor
-  · intro x hx
-    rw [← horiginal] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have hmem := (E.shift_mem_rectVertices z (-(radius : Real)) radius
-      (-(r + radius)) (-r) y).2 ((hradius i).1 hy)
-    rw [hz0, hz1] at hmem
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hmem
-  · have htranslate := E.rectTopConnection_translate_measureReal_eq
-      mu hTI z (-(radius : Real)) radius (-(r + radius)) (-r)
-      (P.shift (normalized i) '' (S : Set V))
-    rw [hz0, hz1, horiginal] at htranslate
-    have hp := (hradius i).2
-    rw [← htranslate] at hp
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hp
+  refine ⟨radius, fun i => ?_⟩
+  have h := E.translate_rectSidePlacement hTI (horizontalShift (shift i 0)) (hradius i)
+  simp only [normalized, P.shift_image_shift, sub_add_cancel,
+    E.shift_image_rectTopBoundaryVertices] at h
+  simpa [sub_eq_add_neg, add_comm] using h
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
@@ -499,30 +345,9 @@ lemma PeriodicPlaneEmbedding.exists_rightBoundaryExhaustion_uniform_tangentialPl
   obtain ⟨radius, hradius⟩ :=
     E.exists_translatedFamily_rightBoundaryExhaustion_measureReal_gt
       mu hFKG hTI hunique r S normal hinside hepsilon
-  refine ⟨radius, ?_⟩
-  intro tangent i
-  dsimp only
-  let z := verticalShift (tangent i)
-  have hz0 : (z 0 : Real) = 0 := by simp [z]
-  have hz1 : (z 1 : Real) = tangent i := by simp [z]
-  have himage : P.shift z '' (P.shift (normal i) '' (S : Set V)) =
-      P.shift (normal i + verticalShift (tangent i)) '' (S : Set V) := by
-    rw [P.shift_image_shift]
-  constructor
-  · rintro x hx
-    rw [← himage] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have hmem := (E.shift_mem_rectVertices z (-(r + radius)) (-r)
-      (-(radius : Real)) radius y).2 ((hradius i).1 hy)
-    rw [hz0, hz1] at hmem
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hmem
-  · have ht := E.rectRightConnection_translate_measureReal_eq mu hTI z
-      (-(r + radius)) (-r) (-(radius : Real)) radius
-      (P.shift (normal i) '' (S : Set V))
-    rw [hz0, hz1, himage] at ht
-    have hp := (hradius i).2
-    rw [← ht] at hp
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hp
+  refine ⟨radius, fun tangent i => ?_⟩
+  simpa [P.shift_image_shift, E.shift_image_rectRightBoundaryVertices, sub_eq_add_neg, add_comm]
+    using E.translate_rectSidePlacement hTI (verticalShift (tangent i)) (hradius i)
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
@@ -556,30 +381,9 @@ lemma PeriodicPlaneEmbedding.exists_bottomBoundaryExhaustion_uniform_tangentialP
   obtain ⟨radius, hradius⟩ :=
     E.exists_translatedFamily_bottomBoundaryExhaustion_measureReal_gt
       mu hFKG hTI hunique r S normal hinside hepsilon
-  refine ⟨radius, ?_⟩
-  intro tangent i
-  dsimp only
-  let z := horizontalShift (tangent i)
-  have hz0 : (z 0 : Real) = tangent i := by simp [z]
-  have hz1 : (z 1 : Real) = 0 := by simp [z]
-  have himage : P.shift z '' (P.shift (normal i) '' (S : Set V)) =
-      P.shift (normal i + horizontalShift (tangent i)) '' (S : Set V) := by
-    rw [P.shift_image_shift]
-  constructor
-  · rintro x hx
-    rw [← himage] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have hmem := (E.shift_mem_rectVertices z (-(radius : Real)) radius
-      r (r + radius) y).2 ((hradius i).1 hy)
-    rw [hz0, hz1] at hmem
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hmem
-  · have ht := E.rectBottomConnection_translate_measureReal_eq mu hTI z
-      (-(radius : Real)) radius r (r + radius)
-      (P.shift (normal i) '' (S : Set V))
-    rw [hz0, hz1, himage] at ht
-    have hp := (hradius i).2
-    rw [← ht] at hp
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hp
+  refine ⟨radius, fun tangent i => ?_⟩
+  simpa [P.shift_image_shift, E.shift_image_rectBottomBoundaryVertices, sub_eq_add_neg, add_comm]
+    using E.translate_rectSidePlacement hTI (horizontalShift (tangent i)) (hradius i)
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
@@ -613,30 +417,9 @@ lemma PeriodicPlaneEmbedding.exists_topBoundaryExhaustion_uniform_tangentialPlac
   obtain ⟨radius, hradius⟩ :=
     E.exists_translatedFamily_topBoundaryExhaustion_measureReal_gt
       mu hFKG hTI hunique r S normal hinside hepsilon
-  refine ⟨radius, ?_⟩
-  intro tangent i
-  dsimp only
-  let z := horizontalShift (tangent i)
-  have hz0 : (z 0 : Real) = tangent i := by simp [z]
-  have hz1 : (z 1 : Real) = 0 := by simp [z]
-  have himage : P.shift z '' (P.shift (normal i) '' (S : Set V)) =
-      P.shift (normal i + horizontalShift (tangent i)) '' (S : Set V) := by
-    rw [P.shift_image_shift]
-  constructor
-  · rintro x hx
-    rw [← himage] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have hmem := (E.shift_mem_rectVertices z (-(radius : Real)) radius
-      (-(r + radius)) (-r) y).2 ((hradius i).1 hy)
-    rw [hz0, hz1] at hmem
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hmem
-  · have ht := E.rectTopConnection_translate_measureReal_eq mu hTI z
-      (-(radius : Real)) radius (-(r + radius)) (-r)
-      (P.shift (normal i) '' (S : Set V))
-    rw [hz0, hz1, himage] at ht
-    have hp := (hradius i).2
-    rw [← ht] at hp
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hp
+  refine ⟨radius, fun tangent i => ?_⟩
+  simpa [P.shift_image_shift, E.shift_image_rectTopBoundaryVertices, sub_eq_add_neg, add_comm]
+    using E.translate_rectSidePlacement hTI (horizontalShift (tangent i)) (hradius i)
 
 /-! ## B. Boundary-band seeds on preference grids -/
 
@@ -993,13 +776,8 @@ lemma PeriodicPlaneEmbedding.CommonSquareBoundaryBandData.leftScore_gt
         (-(M : Real)) M (-(M : Real)) M)) := by
   refine (data.left v).2.trans_le (measureReal_mono
     (E.rectSideConnectionEvent_mono_source ?_))
-  intro x hx
-  change x ∈ (S.image (P.shift data.zLeft)).image
-    (P.shift (preferenceGridSite v)) at hx
-  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
-  exact Finset.mem_image.mpr ⟨y,
-    P.image_subset_fourShiftTemplate S data.zLeft data.zRight
-      data.zBottom data.zTop hy, rfl⟩
+  exact Finset.coe_subset.mpr (Finset.image_subset_image
+    (P.image_subset_fourShiftTemplate S data.zLeft data.zRight data.zBottom data.zTop))
 
 omit [Countable V] in
 /-- The right-side score of every grid translate of the four-shift template in the common square is
@@ -1019,13 +797,8 @@ lemma PeriodicPlaneEmbedding.CommonSquareBoundaryBandData.rightScore_gt
         (-(M : Real)) M (-(M : Real)) M)) := by
   refine (data.right v).2.trans_le (measureReal_mono
     (E.rectSideConnectionEvent_mono_source ?_))
-  intro x hx
-  change x ∈ (S.image (P.shift data.zRight)).image
-    (P.shift (preferenceGridSite v)) at hx
-  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
-  exact Finset.mem_image.mpr ⟨y,
-    P.image_right_subset_fourShiftTemplate S data.zLeft data.zRight
-      data.zBottom data.zTop hy, rfl⟩
+  exact Finset.coe_subset.mpr (Finset.image_subset_image
+    (P.image_right_subset_fourShiftTemplate S data.zLeft data.zRight data.zBottom data.zTop))
 
 omit [Countable V] in
 /-- The bottom-side score of every grid translate of the four-shift template in the common square is
@@ -1045,13 +818,8 @@ lemma PeriodicPlaneEmbedding.CommonSquareBoundaryBandData.bottomScore_gt
         (-(M : Real)) M (-(M : Real)) M)) := by
   refine (data.bottom v).2.trans_le (measureReal_mono
     (E.rectSideConnectionEvent_mono_source ?_))
-  intro x hx
-  change x ∈ (S.image (P.shift data.zBottom)).image
-    (P.shift (preferenceGridSite v)) at hx
-  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
-  exact Finset.mem_image.mpr ⟨y,
-    P.image_bottom_subset_fourShiftTemplate S data.zLeft data.zRight
-      data.zBottom data.zTop hy, rfl⟩
+  exact Finset.coe_subset.mpr (Finset.image_subset_image
+    (P.image_bottom_subset_fourShiftTemplate S data.zLeft data.zRight data.zBottom data.zTop))
 
 omit [Countable V] in
 /-- The top-side score of every grid translate of the four-shift template in the common square is `>
@@ -1071,13 +839,8 @@ lemma PeriodicPlaneEmbedding.CommonSquareBoundaryBandData.topScore_gt
         (-(M : Real)) M (-(M : Real)) M)) := by
   refine (data.top v).2.trans_le (measureReal_mono
     (E.rectSideConnectionEvent_mono_source ?_))
-  intro x hx
-  change x ∈ (S.image (P.shift data.zTop)).image
-    (P.shift (preferenceGridSite v)) at hx
-  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
-  exact Finset.mem_image.mpr ⟨y,
-    P.image_top_subset_fourShiftTemplate S data.zLeft data.zRight
-      data.zBottom data.zTop hy, rfl⟩
+  exact Finset.coe_subset.mpr (Finset.image_subset_image
+    (P.image_top_subset_fourShiftTemplate S data.zLeft data.zRight data.zBottom data.zTop))
 
 variable {W : Type*} [DecidableEq W] [Countable W]
   {Pdual : PeriodicGraph W}
@@ -1190,34 +953,8 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandSeed.left_tangential
         (E.rectLeftBoundaryVertices 0 seed.radiusLeft
           ((tangent i : Real) - seed.radiusLeft)
           ((tangent i : Real) + seed.radiusLeft))) := by
-  dsimp only
-  let base := seed.baseLeft + horizontalShift i.val
-  let z := verticalShift (tangent i)
-  have hz0 : (z 0 : Real) = 0 := by simp [z]
-  have hz1 : (z 1 : Real) = tangent i := by simp [z]
-  have himage : P.shift z '' (P.shift base '' (S : Set V)) =
-      P.shift (base + verticalShift (tangent i)) '' (S : Set V) := by
-    rw [P.shift_image_shift]
-  constructor
-  · rintro _ hx
-    rw [← himage] at hx
-    obtain ⟨u, hu, rfl⟩ := hx
-    have hmem := (E.shift_mem_rectVertices z 0 seed.radiusLeft
-      (-(seed.radiusLeft : Real)) seed.radiusLeft u).2 ((seed.left i).1 hu)
-    rw [hz0, hz1] at hmem
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hmem
-  · have ht := E.rectLeftConnection_translate_measureReal_eq mu hTI z
-      0 seed.radiusLeft (-(seed.radiusLeft : Real)) seed.radiusLeft
-      (P.shift base '' (S : Set V))
-    rw [hz0, hz1, himage] at ht
-    have hp := (seed.left i).2
-    change p < mu.real (E.rectSideConnectionEvent 0 seed.radiusLeft
-      (-(seed.radiusLeft : Real)) seed.radiusLeft
-      (P.shift base '' (S : Set V))
-      (E.rectLeftBoundaryVertices 0 seed.radiusLeft
-        (-(seed.radiusLeft : Real)) seed.radiusLeft)) at hp
-    rw [← ht] at hp
-    simpa only [base, add_assoc, add_zero, sub_eq_add_neg, add_comm] using hp
+  simpa [P.shift_image_shift, E.shift_image_rectLeftBoundaryVertices, sub_eq_add_neg, add_comm]
+    using E.translate_rectSidePlacement hTI (verticalShift (tangent i)) (seed.left i)
 
 /-- Translation invariance: shifting the right band source by `tangent i` along the right side keeps
 it in the correspondingly shifted box and keeps its right-side score `> p`. -/
@@ -1242,34 +979,8 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandSeed.right_tangential
         (E.rectRightBoundaryVertices (-(seed.radiusRight : Real)) 0
           ((tangent i : Real) - seed.radiusRight)
           ((tangent i : Real) + seed.radiusRight))) := by
-  dsimp only
-  let base := seed.baseRight + horizontalShift (-(i.val : Int))
-  let z := verticalShift (tangent i)
-  have hz0 : (z 0 : Real) = 0 := by simp [z]
-  have hz1 : (z 1 : Real) = tangent i := by simp [z]
-  have himage : P.shift z '' (P.shift base '' (S : Set V)) =
-      P.shift (base + verticalShift (tangent i)) '' (S : Set V) := by
-    rw [P.shift_image_shift]
-  constructor
-  · rintro _ hx
-    rw [← himage] at hx
-    obtain ⟨u, hu, rfl⟩ := hx
-    have hmem := (E.shift_mem_rectVertices z (-(seed.radiusRight : Real)) 0
-      (-(seed.radiusRight : Real)) seed.radiusRight u).2 ((seed.right i).1 hu)
-    rw [hz0, hz1] at hmem
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hmem
-  · have ht := E.rectRightConnection_translate_measureReal_eq mu hTI z
-      (-(seed.radiusRight : Real)) 0 (-(seed.radiusRight : Real))
-      seed.radiusRight (P.shift base '' (S : Set V))
-    rw [hz0, hz1, himage] at ht
-    have hp := (seed.right i).2
-    change p < mu.real (E.rectSideConnectionEvent
-      (-(seed.radiusRight : Real)) 0 (-(seed.radiusRight : Real))
-      seed.radiusRight (P.shift base '' (S : Set V))
-      (E.rectRightBoundaryVertices (-(seed.radiusRight : Real)) 0
-        (-(seed.radiusRight : Real)) seed.radiusRight)) at hp
-    rw [← ht] at hp
-    simpa only [base, add_assoc, add_zero, sub_eq_add_neg, add_comm] using hp
+  simpa [P.shift_image_shift, E.shift_image_rectRightBoundaryVertices, sub_eq_add_neg, add_comm]
+    using E.translate_rectSidePlacement hTI (verticalShift (tangent i)) (seed.right i)
 
 /-- Translation invariance: shifting the bottom band source by `tangent i` along the bottom side
 keeps it in the correspondingly shifted box and keeps its bottom-side score `> p`. -/
@@ -1292,29 +1003,8 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandSeed.bottom_tangential
         (E.rectBottomBoundaryVertices
           ((tangent i : Real) - seed.radiusBottom)
           ((tangent i : Real) + seed.radiusBottom) 0 seed.radiusBottom)) := by
-  dsimp only
-  let base := seed.baseBottom + verticalShift i.val
-  let z := horizontalShift (tangent i)
-  have hz0 : (z 0 : Real) = tangent i := by simp [z]
-  have hz1 : (z 1 : Real) = 0 := by simp [z]
-  have himage : P.shift z '' (P.shift base '' (S : Set V)) =
-      P.shift (base + horizontalShift (tangent i)) '' (S : Set V) := by
-    rw [P.shift_image_shift]
-  constructor
-  · rintro _ hx
-    rw [← himage] at hx
-    obtain ⟨u, hu, rfl⟩ := hx
-    have hmem := (E.shift_mem_rectVertices z (-(seed.radiusBottom : Real))
-      seed.radiusBottom 0 seed.radiusBottom u).2 ((seed.bottom i).1 hu)
-    rw [hz0, hz1] at hmem
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hmem
-  · have ht := E.rectBottomConnection_translate_measureReal_eq mu hTI z
-      (-(seed.radiusBottom : Real)) seed.radiusBottom 0 seed.radiusBottom
-      (P.shift base '' (S : Set V))
-    rw [hz0, hz1, himage] at ht
-    have hp := (seed.bottom i).2
-    rw [← ht] at hp
-    simpa only [base, add_assoc, add_zero, sub_eq_add_neg, add_comm] using hp
+  simpa [P.shift_image_shift, E.shift_image_rectBottomBoundaryVertices, sub_eq_add_neg, add_comm]
+    using E.translate_rectSidePlacement hTI (horizontalShift (tangent i)) (seed.bottom i)
 
 /-- Translation invariance: shifting the top band source by `tangent i` along the top side keeps it
 in the correspondingly shifted box and keeps its top-side score `> p`. -/
@@ -1339,29 +1029,8 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandSeed.top_tangential
           ((tangent i : Real) - seed.radiusTop)
           ((tangent i : Real) + seed.radiusTop)
           (-(seed.radiusTop : Real)) 0)) := by
-  dsimp only
-  let base := seed.baseTop + verticalShift (-(i.val : Int))
-  let z := horizontalShift (tangent i)
-  have hz0 : (z 0 : Real) = tangent i := by simp [z]
-  have hz1 : (z 1 : Real) = 0 := by simp [z]
-  have himage : P.shift z '' (P.shift base '' (S : Set V)) =
-      P.shift (base + horizontalShift (tangent i)) '' (S : Set V) := by
-    rw [P.shift_image_shift]
-  constructor
-  · rintro _ hx
-    rw [← himage] at hx
-    obtain ⟨u, hu, rfl⟩ := hx
-    have hmem := (E.shift_mem_rectVertices z (-(seed.radiusTop : Real))
-      seed.radiusTop (-(seed.radiusTop : Real)) 0 u).2 ((seed.top i).1 hu)
-    rw [hz0, hz1] at hmem
-    simpa only [add_zero, sub_eq_add_neg, add_comm] using hmem
-  · have ht := E.rectTopConnection_translate_measureReal_eq mu hTI z
-      (-(seed.radiusTop : Real)) seed.radiusTop (-(seed.radiusTop : Real)) 0
-      (P.shift base '' (S : Set V))
-    rw [hz0, hz1, himage] at ht
-    have hp := (seed.top i).2
-    rw [← ht] at hp
-    simpa only [base, add_assoc, add_zero, sub_eq_add_neg, add_comm] using hp
+  simpa [P.shift_image_shift, E.shift_image_rectTopBoundaryVertices, sub_eq_add_neg, add_comm]
+    using E.translate_rectSidePlacement hTI (horizontalShift (tangent i)) (seed.top i)
 
 /-- Translation invariance and monotonicity: translating the left band source by `z` puts it in any
 rectangle whose left side passes through the translated base and whose other sides are at least the
