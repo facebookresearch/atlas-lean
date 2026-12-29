@@ -10,3 +10,7 @@ Kourovka Problem 6.18 asks whether a free group of rank 2 is residually, with su
 - [A finite set of Schreier vertices supports permutations retaining all internal edges](complete.md)
 - [Kourovka Problem 6.18 (free groups residually in a class of 2-generator groups)](free-group-residually-in-two-generator-c.md)
 - [Free groups need not be residually in a generating class of 2-generator groups](free-group-residually-in-two-generator-c-2.md)
+- [A polynomial function on a free group that vanishes on short positive words is zero](eq-zero-of-mem-poly-lt.md)
+- [The polynomial functions of bounded degree on a free group of finite rank form a finitely generated group](inst-finite-poly-lt.md)
+- [The polynomial functions of bounded degree on a free group of finite rank form a free abelian group](inst-free-poly-lt.md)
+- [Polynomial functions of bounded degree separate short elements of a free group](exists-poly-lt-ne.md)
