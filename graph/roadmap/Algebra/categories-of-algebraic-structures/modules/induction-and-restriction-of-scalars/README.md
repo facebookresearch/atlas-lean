@@ -28,3 +28,10 @@
 ## Module Cat
 
 - [Induce Restrict Scalars Adj](induce-restrict-scalars-adj.md)
+
+## Cards
+
+- [A submodule with restricted scalars in a tower](a-submodule-with-restricted-scalars-in-a-tower/README.md)
+- [Restriction of semimodule scalars along a homomorphism](restriction-of-semimodule-scalars-along-a-homomo/README.md)
+- [The restriction-of-scalars functor on module categories](the-restriction-of-scalars-functor-on-module-cat/README.md)
+- [The additive identification for restricted scalars carries the induced action](the-additive-identification-for-restricted-scala/README.md)

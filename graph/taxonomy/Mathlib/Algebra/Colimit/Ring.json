@@ -1,1 +1,1 @@
-{"module": "Mathlib/Algebra/Colimit/Ring", "title": "Direct limits of rings and fields", "to": "Algebra/rings-and-fields"}
+{"module": "Mathlib/Algebra/Colimit/Ring", "title": "Every element of the constructed ring direct limit comes from one stage", "to": "Algebra/categories-of-algebraic-structures/rings-and-algebras/filtered-direct-limits-of-rings"}
