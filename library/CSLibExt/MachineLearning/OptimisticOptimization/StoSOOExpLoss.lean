@@ -10,7 +10,6 @@ module
 public import CSLibExt.MachineLearning.OptimisticOptimization.StoSOOLoss
 import CSLibExt.MachineLearning.OptimisticOptimization.StoSOODepth
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -47,9 +46,9 @@ With `d = 0`, the sum in the definition of `h(n)` in the loss of StoSOO
 `H ≤ (n / k) ^ (1/2)`. The loss of StoSOO bounds the loss by `2 ε + w h` for every admissible `h`;
 the proof chooses `h = min (h(n) - 1) H` when it is admissible, and
 otherwise the least `h` with `w (h + 1) < 2 ε (K H m) ^ (1/2)`, for which `w h` is less than
-`2 ε (K H m) ^ (1/2) / γ`. The expected loss splits on the event of accurate estimates, which is
-measurable (`StoSOO.measurableSet_accurate`), with the loss at most `1` off that event. The choice
-of the parameters gives `n / (log n) ^ 3 ≤ k ≤ n` and `(log n) ^ (3/2) / 2 ^ (1/2) ≤
+`2 ε (K H m) ^ (1/2) / γ`. For integrable loss `L` and high-probability bound `B`, Markov's
+inequality for `1 + B - L ≥ 0` gives `P(L ≤ B) ≤ 1 + B - E[L]`. Otherwise the integral is zero.
+The choice of the parameters gives `n / (log n) ^ 3 ≤ k ≤ n` and `(log n) ^ (3/2) / 2 ^ (1/2) ≤
 (n / k) ^ (1/2) ≤ (log n) ^ (3/2)` (`StoSOO.params_of_log`), and then
 `ε ≤ (5/4) ^ (1/2) (log n) ^ 2 / n ^ (1/2)` (`StoSOO.eps_le_of_log`).
 
@@ -512,77 +511,30 @@ theorem integral_loss_le_of_eq_mul_pow (P : HierarchicalPartition X K) {ℓ : Se
     ∫ ω, loss f (xr ω) ∂μ ≤ (2 + 2 * Real.rpow (K * H * m) (1 / 2) / γ) * eps k n δ +
       c * Real.rpow γ (Real.rpow ((n : ℝ) / k) (1 / 2) / (4 * C) - 2) + 2 * δ := by
   obtain ⟨xstar, hxs⟩ := hf
-  obtain ⟨hc, hγ0, hγ1, hC1⟩ := pos_of_eq_mul_pow hxs hw hcond hwc
-  obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure μ
-  obtain ⟨hk1, -, -, hδ0, -⟩ := isRun_iff.1 (hrun ω₀)
-  have hH := IsRun.one_le_maxDepth (hrun ω₀)
-  have hmax : ∀ x, f x ≤ f xstar := fun x ↦ (hxs x).1
+  obtain ⟨hc, hγ0, -, -⟩ := pos_of_eq_mul_pow hxs hw hcond hwc
   set B := (2 + 2 * Real.rpow ((K : ℝ) * H * m) (1 / 2) / γ) * eps k n δ +
-    c * Real.rpow γ (Real.rpow ((n : ℝ) / k) (1 / 2) / (4 * C) - 2) with hB
+    c * Real.rpow γ (Real.rpow ((n : ℝ) / k) (1 / 2) / (4 * C) - 2)
   have hB0 : 0 ≤ B := by
-    have h1 : 0 ≤ Real.rpow ((K : ℝ) * H * m) (1 / 2) := Real.rpow_nonneg (by positivity) _
-    have h2 : 0 ≤ eps k n δ := width_nonneg _ _ _ _
-    have h3 : 0 ≤ Real.rpow γ (Real.rpow ((n : ℝ) / k) (1 / 2) / (4 * C) - 2) :=
-      Real.rpow_nonneg hγ0.le _
-    have : 0 ≤ 2 + 2 * Real.rpow ((K : ℝ) * H * m) (1 / 2) / γ := by positivity
+    have heps : 0 ≤ eps k n δ := width_nonneg _ _ _ _
+    simp only [B, Real.rpow_eq_pow]
     positivity
-  -- The event of accurate estimates, measurable, of probability at least `1 - 2δ`.
-  set E := {ω | ∀ j, (state P k H τ (bValue P k n δ (y ω)) j).evals.length ≤ n →
-      Accurate P k n δ f (y ω) (state P k H τ (bValue P k n δ (y ω)) j).evals} with hEdef
-  have hE : MeasurableSet E := measurableSet_accurate P τ hmeas hy
-  have hEprob : 1 - 2 * δ ≤ μ.real E := measureReal_accurate_ge P τ hmeas hindep hmean hδ0 hy
-  -- On `E`, the loss is at most `B`.
-  obtain ⟨hn, hleast, -⟩ := measureReal_loss_le_ge P ⟨xstar, hxs⟩ hw hshape hcond le_rfl
-    (by linarith) hm hk τ hmeas hindep hmean hy hrun
-  have hhn : (n : ℝ) ≤ 4 * C * k * H * (hn + 1) := by
-    have h1 : (n : ℝ) ≤ 4 * C * k * H *
-        ∑ l ∈ range (hn + 1), Real.rpow (w l + 2 * eps k n δ) (-0) := hleast.1
-    have h2 : ∑ l ∈ range (hn + 1), Real.rpow (w l + 2 * eps k n δ) (-0) = hn + 1 := by
-      simp [Real.rpow_eq_pow]
-    rwa [h2] at h1
-  set s := Real.rpow ((n : ℝ) / k) (1 / 2) with hs
-  have hs0 : 0 ≤ s := Real.rpow_nonneg (by positivity) _
-  have hs2 : s * s = n / k := by
-    rw [hs, Real.rpow_eq_pow, ← Real.sqrt_eq_rpow]
-    exact Real.mul_self_sqrt (by positivity)
-  have hHs : (H : ℝ) ≤ s := by
-    rw [hHdef]
-    exact Nat.floor_le hs0
-  have hsH : s < H + 1 := by
-    rw [hHdef]
-    exact Nat.lt_floor_add_one s
-  have hthr : 0 ≤ 2 * eps k n δ * Real.rpow ((K : ℝ) * H * m) (1 / 2) :=
-    mul_nonneg (mul_nonneg zero_le_two (width_nonneg _ _ _ _)) (Real.rpow_nonneg (by positivity) _)
-  have hBE : ∀ ω ∈ E, loss f (xr ω) ≤ B := fun ω hω ↦ by
-    have hall : ∀ h ≤ H, (h = 0 ∨
-        (h + 1 ≤ hn ∧ 2 * eps k n δ * Real.rpow ((K : ℝ) * H * m) (1 / 2) ≤ w h)) →
-          loss f (xr ω) ≤ 2 * eps k n δ + w h := fun h hh hwh ↦
-      (hrun ω).loss_le_of_accurate hxs hw hshape hcond le_rfl (by linarith) hm hk hω hh
-        (hwh.imp_right fun ⟨hhn', hwh'⟩ ↦ ⟨lt_of_not_ge fun hmem ↦ by
-          have := hleast.2 hmem
-          omega, hwh'⟩)
-    have := le_of_forall_le_two_mul_add hwc hc hγ0 hγ1 hC1 hk1 hH hs0 hHs hsH hs2 hthr hhn hall
-    rw [hB]
-    calc loss f (xr ω) ≤ _ := this
-      _ = _ := by ring
-  -- The loss is between `0` and `1`.
-  have hloss : ∀ ω, 0 ≤ loss f (xr ω) ∧ loss f (xr ω) ≤ 1 := fun ω ↦ by
-    rw [loss_eq_max_sub hmax]
-    exact ⟨by linarith [hmax (xr ω)], by linarith [(hf01 xstar).2, (hf01 (xr ω)).1]⟩
-  -- Bound the loss by `B + 1_{Eᶜ}`.
-  have hg : Integrable (fun ω ↦ B + Eᶜ.indicator (fun _ ↦ (1 : ℝ)) ω) μ :=
-    (integrable_const B).add ((integrable_const (1 : ℝ)).indicator hE.compl)
-  have hle : ∀ ω, loss f (xr ω) ≤ B + Eᶜ.indicator (fun _ ↦ (1 : ℝ)) ω := fun ω ↦ by
-    by_cases hω : ω ∈ E
-    · rw [Set.indicator_of_notMem (by simpa using hω), add_zero]
-      exact hBE ω hω
-    · rw [Set.indicator_of_mem (by simpa using hω)]
-      linarith [(hloss ω).2]
-  have hint := integral_mono_of_nonneg (ae_of_all _ fun ω ↦ (hloss ω).1) hg (ae_of_all _ hle)
-  rw [integral_add (integrable_const B) ((integrable_const (1 : ℝ)).indicator hE.compl),
-    integral_const, integral_indicator_const (1 : ℝ) hE.compl, probReal_univ,
-    one_smul, smul_eq_mul, mul_one, measureReal_compl hE, probReal_univ] at hint
-  linarith
+  by_cases hint : Integrable (fun ω ↦ loss f (xr ω)) μ
+  · have hprob : 1 - 2 * δ ≤ μ.real {ω | loss f (xr ω) ≤ B} :=
+      measureReal_loss_le_of_eq_mul_pow P ⟨xstar, hxs⟩ hw hshape hcond hwc hHdef hm hk τ
+        hmeas hindep hmean hy hrun
+    have hnonneg : ∀ ω, 0 ≤ 1 + B - loss f (xr ω) := by
+      intro ω
+      rw [loss_eq_max_sub (fun x ↦ (hxs x).1)]
+      linarith only [hB0, (hf01 xstar).2, (hf01 (xr ω)).1]
+    have hmark := mul_meas_ge_le_integral_of_nonneg (ae_of_all μ hnonneg)
+      ((integrable_const (1 + B)).sub hint) 1
+    simp only [one_mul, le_sub_iff_add_le, add_le_add_iff_left] at hmark
+    rw [integral_sub (integrable_const _) hint, integral_const, probReal_univ, one_smul] at hmark
+    linarith only [hprob.trans hmark]
+  · obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure μ
+    obtain ⟨-, -, -, hδ0, -⟩ := isRun_iff.1 (hrun ω₀)
+    rw [integral_undef hint]
+    positivity
 
 open Classical in
 /-- **Expected loss of StoSOO for exponentially decreasing diameters, for a choice of the
