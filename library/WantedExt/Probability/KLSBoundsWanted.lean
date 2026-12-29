@@ -32,17 +32,6 @@ open MathlibExt.Probability.ThinShell
 
 namespace MathlibExt.Probability.KLS
 
-/-- **Chen's subpolynomial bound on the KLS constant, weaker form.** There are a real $C > 0$ and
-an integer $N \ge 3$ such that for every $n \ge N$ the dimensional KLS constant
-$\psi_n \in [0, \infty]$ satisfies $\psi_n \le \exp\bigl(C \sqrt{\log n} \, \log \log n\bigr)$.
-
-Source: Chen, GAFA 31 (2021), 34--61; optimizationproblems `constants/20c.md`.
-Jambulapati--Lee--Vempala v1 quotes the stronger exponent `sqrt(log n * log(log n))`. -/
-public theorem_wanted chen2021_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      dimensionalKlsConstant n ≤
-        ENNReal.ofReal (Real.exp (C * Real.sqrt (Real.log n) * Real.log (Real.log n)))
-
 /-- **Klartag–Lehec polylogarithmic bound on the KLS constant.** There are a real $C > 0$ and an
 integer $N \ge 3$ such that for every $n \ge N$ the dimensional KLS constant
 $\psi_n \in [0, \infty]$ satisfies $\psi_n \le C (\log n)^5$.

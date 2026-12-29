@@ -33,7 +33,9 @@ namespace MathlibExt.Probability.ThinShell
 variable {n : ℕ} {μ : Measure (EuclideanSpace ℝ (Fin n))}
 local notation "E" => EuclideanSpace ℝ (Fin n)
 
-private lemma restricted_density {p : E → ℝ} (hp : IsLogConcaveDensity p)
+/-- The restriction of a log-concave density to a measurable convex set, extended by `0`, is a
+log-concave density. -/
+public lemma restricted_density {p : E → ℝ} (hp : IsLogConcaveDensity p)
     {s : Set E} (hs : MeasurableSet s) (hc : Convex ℝ s) :
     IsLogConcaveDensity (s.indicator p) := by
   have h0 (x : E) : 0 ≤ s.indicator p x :=
