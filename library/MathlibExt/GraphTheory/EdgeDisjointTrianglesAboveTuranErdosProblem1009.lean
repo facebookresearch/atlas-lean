@@ -94,9 +94,6 @@ private lemma cost_eq (G : SimpleGraph V) (A B : Finset V) :
   simp only [cost, mass, ← sum_add_distrib, h]
   simp [sum_add_distrib]
 
-private lemma product_bound (a b : ℕ) : 4 * a * b ≤ (a + b) ^ 2 := by
-  rcases le_total a b with h | h <;> nlinarith [Nat.mul_le_mul h h]
-
 variable [DecidableEq V]
 
 private lemma deg_union (G : SimpleGraph V) (h : Disjoint A B) (x : V) :
@@ -220,7 +217,7 @@ private lemma stable_cut {n : ℕ} {G : SimpleGraph (Fin n)} (hn : 0 < n)
   obtain ⟨X, Y, hxy, hu, h⟩ := find_cut hG
   have hs := card_union_of_disjoint hxy
   rw [hu, card_univ, Fintype.card_fin] at hs
-  have hp := product_bound #X #Y
+  have hp := four_mul_le_sq_add #X #Y
   rw [← hs] at hp
   have hw := mass_union G hxy
   rw [hu] at hw
@@ -636,7 +633,7 @@ private lemma count_edges {n : ℕ} {G : SimpleGraph (Fin n)} {A B E : Finset (F
     2 * mass G univ univ ≤ n ^ 2 + 4 * p + 2 * #E ^ 2 := by
   have hcard := card_union_of_disjoint he
   rw [hu, card_univ, Fintype.card_fin, card_union_of_disjoint hab] at hcard
-  have hprod := product_bound (#E + #A) #B
+  have hprod := four_mul_le_sq_add (#E + #A) #B
   rw [add_assoc, ← hcard] at hprod
   have hw := mass_union G he
   rw [hu, mass_union G hab] at hw
