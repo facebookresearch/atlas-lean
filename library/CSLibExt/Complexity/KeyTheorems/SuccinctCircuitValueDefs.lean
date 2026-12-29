@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# Succinct Circuit Value is EXP-complete
+# Succinct Circuit Value: definitions
 
 Source:
 C. H. Papadimitriou, Computational Complexity, Addison-Wesley, 1994, Theorem 20.2 (succinct
@@ -18,10 +18,8 @@ News 7 (1975), 18-20.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
-public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Classes
 
 @[expose] public section
@@ -32,18 +30,17 @@ open Cslib.Complexity.Classes
 open MetaMathlibExt.ComplexityTheory
 
 /-!
-# Succinct Circuit Value is EXP-complete
+# Succinct Circuit Value: definitions
 
 A *succinctly described* circuit `D` with `2 ^ n` gates is given by an ordinary circuit `C`
 with `n` inputs: on input `i` (as `n` bits), `C` outputs the description of gate `i` of `D`:
 3 bits of gate type (`0` input, `1` AND, `2` OR, `3` NOT, `4` constant true, `5` constant
 false), then `n` bits for the first predecessor index, then `n` bits for the second. The
 first `n` gates of `D` are its input gates, fed by the `n`-bit string `x` given as part of
-the instance; the problem asks whether the last gate of `D` outputs `true` on `x`. It is
-`EXP`-complete: evaluating all `2 ^ n` gates takes exponential time, and every `EXP`
-computation can be encoded. This is the EXP-complete analogue of the Circuit Value Problem;
-unlike succinct SAT, there is no existential quantification over an exponentially long
-assignment, which would make the problem NEXP-complete.
+the instance; the problem asks whether the last gate of `D` outputs `true` on `x`
+(`succinctCircuitValueDec`).
+
+`CSLibExt.Complexity.KeyTheorems.SuccinctCircuitValue` proves that this problem is `EXP`-complete.
 -/
 
 /-- **Encoded gates (Succinct Circuit Value).** An encoded gate is a pair $(k, r)$ of a natural
@@ -177,18 +174,5 @@ noncomputable def succinctCircuitValueDec :
       succWellFormed i.2.1 i.1 ∧
       (succEval i.2.1 i.1 i.2.2).getLast? = some true)
   | none => false
-
-/-- **Succinct Circuit Value is EXP-complete.** The decision problem Succinct Circuit Value
-belongs to the class EXP, and every decision problem in EXP reduces to Succinct Circuit Value
-by a polynomial-time many-one reduction.
-
-Source: C. H. Papadimitriou, Computational
-Complexity, Addison-Wesley, 1994, Theorem 20.2 (succinct versions of P-complete problems
-are EXP-complete); S. A. Cook, "A hierarchy for nondeterministic time complexity",
-Journal of Computer and System Sciences 7 (1973), 343-353; R. E. Ladner, "The circuit
-value problem is log space complete for P", SIGACT News 7 (1975), 18-20. -/
-public theorem_wanted succinct_circuit_value_exp_complete :
-    succinctCircuitValueDec ∈ EXP ∧ ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-      L ∈ EXP → Cslib.CookLevin.PolyManyOneRed L succinctCircuitValueDec
 
 end MetaMathlibExt.Complexity.KeyTheorems.SuccinctCircuitValueEXPComplete
