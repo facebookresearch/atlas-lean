@@ -9,6 +9,6 @@ every irrational $\alpha$).
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #496, https://www.erdosproblems.com/496 (page read 11 December 2026, in a stored copy of 28 November 2026; records: "This is true, and was proved by Margulis [Ma89].").
+- T. F. Bloom, Erdős Problems, Problem #496, https://www.erdosproblems.com/496 (page read 11 December 2026, in a stored copy of 28 November 2026).
 - G. A. Margulis, Discrete subgroups and ergodic theory, in Number theory, trace formulas and discrete groups (Oslo, 1987) (1989), 377–398.
 - S. G. Dani, Pure Appl. Math. Q. 4 (2008), 147–166, remark after Theorem 4.1, p. 158.

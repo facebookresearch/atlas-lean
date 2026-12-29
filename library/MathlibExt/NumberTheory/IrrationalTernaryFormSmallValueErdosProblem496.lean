@@ -9,14 +9,15 @@ LICENSE file in the root directory of this source tree.
 /-
 # Small values of `x² + y² - α z²` (Erdős Problem 496)
 
-Erdős Problem 496 (Oppenheim): for irrational `α` and `ε > 0`, are there positive integers `x, y, z`
-with `|x² + y² - z² α| < ε`?
+For positive irrational `α` and `ε > 0`, find positive integers `x, y, z` with
+`|x² + y² - z² α| < ε`.
 -/
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.Real.Irrational
+import MathlibExt.NumberTheory.TernaryShear.IrrationalOrbit
+import MathlibExt.NumberTheory.TernaryShear.TailRigidity
 
 @[expose] public section
 
@@ -53,12 +54,32 @@ every irrational $\alpha$).
 
 Sources:
 - T. F. Bloom, Erdős Problems, Problem #496, https://www.erdosproblems.com/496 (page read 11
-  December 2026, in a stored copy of 28 November 2026; records: "This is true, and was proved by
-  Margulis [Ma89].").
+  December 2026, in a stored copy of 28 November 2026).
 - G. A. Margulis, Discrete subgroups and ergodic theory, in Number theory, trace formulas and
   discrete groups (Oslo, 1987) (1989), 377–398.
 - S. G. Dani, Pure Appl. Math. Q. 4 (2008), 147–166, remark after Theorem 4.1, p. 158.
 -/
-public theorem_wanted ternaryFormSmallPositiveValue_holds : ternaryFormSmallPositiveValue
+public theorem ternaryFormSmallPositiveValue_holds : ternaryFormSmallPositiveValue := by
+  intro α hα ha ε he
+  let s := Real.sqrt α
+  have hs : 0 < s := Real.sqrt_pos_of_pos ha
+  have hd : |(TernaryShear.start s).det| = s := by rw [TernaryShear.det_start, abs_of_pos hs]
+  have hf : TernaryShear.form (TernaryShear.start s) = TernaryShear.diagonalForm α := by
+    rw [TernaryShear.form_start, Real.sq_sqrt ha.le]
+  by_contra hn
+  have hg : TernaryShear.RestrictedGap ε (TernaryShear.start s) := by
+    intro n h
+    rw [hf, TernaryShear.value_diagonal, abs_neg]
+    by_contra! hlt
+    have hsq (m : ℤ) : (m.natAbs : ℝ) ^ 2 = (m : ℝ) ^ 2 := by
+      rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs, sq_abs]
+    apply hn
+    refine ⟨(n 0).natAbs, (n 1).natAbs, (n 2).natAbs, Int.natAbs_pos.mpr (h 0),
+      Int.natAbs_pos.mpr (h 1), Int.natAbs_pos.mpr (h 2), ?_⟩
+    rw [hsq, hsq, hsq]
+    exact hlt
+  have hall := TernaryShear.unrestricted (TernaryShear.unit_of_det hs hd)
+    (TernaryShear.transverse_start hs.ne') he hg
+  exact TernaryShear.form_ne_diagonal hs he hα ha ⟨hd, hall⟩ hf
 
 end MathlibExt.NumberTheory.IrrationalTernaryFormSmallValueErdosProblem496Wanted
