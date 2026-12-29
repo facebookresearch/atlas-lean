@@ -6,6 +6,7 @@ Abelian varieties over fields: duals and polarizations, Zarhin's trick, the Nér
 - [Homomorphisms of abelian schemes and commutativity](homomorphisms-of-abelian-schemes.md)
 - [Flatness and etaleness criteria](flatness-and-etaleness-criteria-steps/README.md)
 - [Isogenies of abelian schemes](isogenies-of-abelian-schemes.md)
+- [Rational maps from a smooth variety to an abelian variety extend](rational-maps-to-abelian-varieties-extend.md)
 - [Néron model of an abelian variety](neron-model.md)
 - [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](good-reduction-l-power-torsion-unramified.md)
 - [Semistable reduction theorem for abelian varieties](semistable-reduction-theorem.md)
