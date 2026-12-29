@@ -14,6 +14,7 @@ public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.PhiSqMulPhiSqTenEisenstein
 public import MathlibExt.NumberTheory.QuaternaryQuadraticFormsPhiSqTwoMulPhiSqFiveEisenstein
+public import MathlibExt.NumberTheory.SumSquares.RepresentationCount
 
 import MathlibExt.NumberTheory.SumSquares.JacobiFourSquares
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanEntry30
@@ -105,7 +106,13 @@ private lemma theta_vectors (q : ℂ) (hq : ‖q‖ < 1) (k : ℕ) :
         Fin.cons_zero, Fin.cons_succ,
         pow_add, pow_succ, mul_comm] using ht.mul ih.2 hm
 
-private lemma theta_four_series (q : ℂ) (hq : ‖q‖ < 1) :
+/-- **The fourth power of Ramanujan's theta function counts sums of four squares.** Let $q$ be
+a complex number with $|q| < 1$, write $\varphi(q) = \sum_{n \in \mathbb{Z}} q^{n^2}$ for
+Ramanujan's theta function, and for $n \in \mathbb{N}$ let $r_4(n)$ be the number of
+$x \in \mathbb{Z}^4$ with $x_1^2 + x_2^2 + x_3^2 + x_4^2 = n$. Then
+$$\sum_{n=0}^{\infty} r_4(n)\, q^n = \varphi(q)^4,$$
+where the series converges unconditionally. -/
+public theorem hasSum_representationNumber_four_mul_pow (q : ℂ) (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ => (SumSquares.representationNumber 4 n : ℂ) * q ^ n)
       ((φ q) ^ 4) := by
   let g (x : Fin 4 → ℤ) := ∑ i, (x i).natAbs ^ 2
@@ -229,9 +236,15 @@ private lemma eisenstein_sigma (q : ℂ) (hq : ‖q‖ < 1) :
   simp only [pow_one] at h
   rw [h]
 
-private lemma phi_four_eisenstein (q : ℂ) (hq : ‖q‖ < 1) :
+/-- **The fourth power of Ramanujan's theta function in terms of Eisenstein series.** Let $q$
+be a complex number with $|q| < 1$. Write $\varphi(q) = \sum_{n \in \mathbb{Z}} q^{n^2}$ for
+Ramanujan's theta function and
+$$P(x) = 1 - 24 \sum_{m=1}^{\infty} \frac{m x^m}{1 - x^m}$$
+for Ramanujan's Eisenstein series. Then
+$$\varphi(q)^4 = \frac{4P(q^4) - P(q)}{3}.$$ -/
+public theorem ramanujanThetaRaw_self_pow_four_eq_eisenstein (q : ℂ) (hq : ‖q‖ < 1) :
     (φ q) ^ 4 = (4 * 𝐏 (q ^ 4) - 𝐏 q) / 3 := by
-  have ht := theta_four_series q hq
+  have ht := hasSum_representationNumber_four_mul_pow q hq
   have hcoeff (n : ℕ) : (SumSquares.representationNumber 4 n : ℂ) * q ^ n =
       (if n = 0 then 1 else 0) +
       8 * ((σ 1 n : ℂ) * q ^ n) -
@@ -296,9 +309,9 @@ private lemma phi_psi_eisenstein (q : ℂ) (hq : ‖q‖ < 1) :
     (φ (q ^ 2)) ^ 4 + 4 * q * (ψ (q ^ 2)) ^ 4 =
       -(1 / 6) * (𝐏 q - 𝐏 (q ^ 2) + 2 * 𝐏 (q ^ 4) - 8 * 𝐏 (q ^ 8)) := by
   have hq2 := f1_mul_f3_two_dissection.norm_pow_lt_one hq two_ne_zero
-  have h2 := phi_four_eisenstein (q ^ 2) hq2
-  have hpos := phi_four_eisenstein q hq
-  have hneg := phi_four_eisenstein (-q) (by simpa using hq)
+  have h2 := ramanujanThetaRaw_self_pow_four_eq_eisenstein (q ^ 2) hq2
+  have hpos := ramanujanThetaRaw_self_pow_four_eq_eisenstein q hq
+  have hneg := ramanujanThetaRaw_self_pow_four_eq_eisenstein (-q) (by simpa using hq)
   have hd := phi_four_difference q hq
   rw [(by decide : Even 4).neg_pow, eisenstein_neg q hq] at hneg
   norm_num only [← pow_mul, Nat.reduceMul] at h2 hpos hneg hd ⊢
