@@ -1616,6 +1616,58 @@ private lemma abs_offSum_le {q f d ℓ : ℕ} {σ : ℤ} (hσ : σ = 1 ∨ σ = 
           exact offdiag_count hA hB hd hAd hBd hσ hT0 hT
         · simp
 
+/-- The two coefficients of the twisted product equation are positive and their sum is
+at most `(1 + 2^ℓ) q² / f²`: each divisor coprime to `f` is at most `q / f`. -/
+private lemma twisted_divisor_bounds (ℓ : ℕ) {q f n₁ n₂ n₃ n₄ : ℕ} (hfq : f ∣ q)
+    (hn₁ : n₁ ∈ q.divisors) (hn₂ : n₂ ∈ q.divisors) (hn₃ : n₃ ∈ q.divisors)
+    (hn₄ : n₄ ∈ q.divisors) (hc : (n₁ * n₂).Coprime f ∧ (n₃ * n₄).Coprime f) :
+    1 ≤ n₁ * n₂ ∧ 1 ≤ 2 ^ ℓ * (n₃ * n₄) ∧
+      ((n₁ * n₂ : ℕ) : ℝ) + ((2 ^ ℓ * (n₃ * n₄) : ℕ) : ℝ) ≤
+        (1 + 2 ^ ℓ) * ((q : ℝ) ^ 2 / (f : ℝ) ^ 2) := by
+  have hq := Nat.pos_of_ne_zero (Nat.mem_divisors.mp hn₁).2
+  have hf := Nat.pos_of_dvd_of_pos hfq hq
+  have hsmall {n : ℕ} (hn : n ∈ q.divisors) (h : n.Coprime f) : n * f ≤ q :=
+    Nat.le_of_dvd hq (h.mul_dvd_of_dvd_of_dvd (Nat.dvd_of_mem_divisors hn) hfq)
+  have hpair {m n : ℕ} (hm : m ∈ q.divisors) (hn : n ∈ q.divisors) (h : (m * n).Coprime f) :
+      ((m * n : ℕ) : ℝ) ≤ (q : ℝ) ^ 2 / (f : ℝ) ^ 2 := by
+    rw [le_div_iff₀ (by positivity), sq, sq]
+    have hmn := Nat.mul_le_mul (hsmall hm h.coprime_mul_right) (hsmall hn h.coprime_mul_left)
+    rw [mul_mul_mul_comm] at hmn
+    exact_mod_cast hmn
+  have hpos : ∀ n ∈ q.divisors, 1 ≤ n := fun _ hn => Nat.pos_of_mem_divisors hn
+  refine ⟨Nat.mul_le_mul (hpos _ hn₁) (hpos _ hn₂),
+    Nat.mul_le_mul Nat.one_le_two_pow (Nat.mul_le_mul (hpos _ hn₃) (hpos _ hn₄)), ?_⟩
+  rw [Nat.cast_mul (2 ^ ℓ), Nat.cast_pow, Nat.cast_ofNat, add_mul, one_mul]
+  exact add_le_add (hpair hn₁ hn₂ hc.1) (mul_le_mul_of_nonneg_left (hpair hn₃ hn₄ hc.2)
+    (by positivity))
+
+/-- Count the four independent choices of a divisor after bounding each summand. -/
+private lemma sum4_le_card_pow {s : Finset ℕ} {F : ℕ → ℕ → ℕ → ℕ → ℝ} {M : ℝ}
+    (h : ∀ i ∈ s, ∀ j ∈ s, ∀ k ∈ s, ∀ l ∈ s, F i j k l ≤ M) :
+    ∑ i ∈ s, ∑ j ∈ s, ∑ k ∈ s, ∑ l ∈ s, F i j k l ≤ (s.card : ℝ) ^ 4 * M := by
+  calc _ ≤ ∑ _i ∈ s, ∑ _j ∈ s, ∑ _k ∈ s, ∑ _l ∈ s, M :=
+          sum_le_sum fun i hi => sum_le_sum fun j hj => sum_le_sum fun k hk =>
+            sum_le_sum (h i hi j hj k hk)
+    _ = _ := by simp only [sum_const, nsmul_eq_mul]; ring
+
+/-- The divisor estimate at `q` and uniformly up to `K q²`, with the same constant. -/
+private lemma divisor_bounds {η : ℝ} (hη : 0 < η) :
+    ∃ C : ℝ, 0 ≤ C ∧ (∀ q : ℕ, 1 ≤ q → (q.divisors.card : ℝ) ≤ C * (q : ℝ) ^ η) ∧
+      ∀ {K : ℝ} {q n : ℕ}, 0 ≤ K → 1 ≤ n → (n : ℝ) ≤ K * (q : ℝ) ^ 2 →
+        (n.divisors.card : ℝ) ≤ C * K ^ η * ((q : ℝ) ^ η) ^ 2 := by
+  obtain ⟨C, hC, hdiv⟩ := card_divisors_le_rpow hη
+  refine ⟨C, hC, hdiv, fun {K q n} hK hn hle => (hdiv n hn).trans ?_⟩
+  rw [mul_assoc, Real.rpow_pow_comm (by positivity), ← Real.mul_rpow hK (by positivity)]
+  gcongr
+
+/-- Absorb `n` factors of `q^η` into the allowed exponent loss `ε`. -/
+private lemma rpow_pow_mul_sq_le {q η ε : ℝ} {n : ℕ} (hq : 1 ≤ q) (h : η * n ≤ ε) :
+    (q ^ η) ^ n * q ^ 2 ≤ q ^ (2 + ε) := by
+  rw [← Real.rpow_mul_natCast (by positivity), ← Real.rpow_natCast, ← Real.rpow_add (by positivity)]
+  apply Real.rpow_le_rpow_of_exponent_le hq
+  push_cast
+  linarith
+
 /-- Outside the diagonal the congruence sums are small. -/
 private lemma congSum_offDiag_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ q f d : ℕ, 3 ≤ q → Odd q → f ∣ q → d ∣ f →
@@ -1623,7 +1675,7 @@ private lemma congSum_offDiag_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
       |congSum q f d ℓ (-1)| ≤ C * (q : ℝ) ^ (2 + ε) * (f : ℝ) ^ 2 / d := by
   set η := ε / 16 with hη
   have hη0 : 0 < η := by positivity
-  obtain ⟨C₁, hC₁, hdiv⟩ := card_divisors_le_rpow hη0
+  obtain ⟨C₁, hC₁, hdiv, hdiv_sq⟩ := divisor_bounds hη0
   set CH : ℝ := 1 + 2 / η with hCH
   have hCH0 : 0 ≤ CH := by positivity
   set C : ℝ := C₁ ^ 6 * CH * (2 + 2 ^ (ℓ + 1) + 2 * CH) with hC
@@ -1653,7 +1705,7 @@ private lemma congSum_offDiag_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ⟨key 1 (Or.inl rfl), key (-1) (Or.inr rfl)⟩
   intro σ hσ
   set h := (f - 1) / 2 with hh
-  set T : ℝ := C₁ * (q : ℝ) ^ (2 * η) with hT
+  set T : ℝ := C₁ * ((q : ℝ) ^ η) ^ 2 with hT
   have hT0 : 0 ≤ T := by positivity
   have hhq : ((h * h : ℕ) : ℝ) ≤ (q : ℝ) ^ (2 : ℕ) := by
     have h1 : h * h ≤ q * q := Nat.mul_le_mul (by omega) (by omega) |>.trans
@@ -1662,15 +1714,10 @@ private lemma congSum_offDiag_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
     exact_mod_cast h1
   have hTbound : ∀ u ∈ Icc 1 (h * h), (u.divisors.card : ℝ) ≤ T := by
     intro u hu
-    have hu1 := (mem_Icc.mp hu).1
-    have hu2 := (mem_Icc.mp hu).2
-    calc (u.divisors.card : ℝ) ≤ C₁ * (u : ℝ) ^ η := hdiv u hu1
-      _ ≤ C₁ * ((q : ℝ) ^ (2 : ℕ)) ^ η := by
-          gcongr
-          exact (Nat.cast_le.mpr hu2).trans hhq
-      _ = T := by
-          rw [hT, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
-          norm_num
+    obtain ⟨hu1, hu2⟩ := mem_Icc.mp hu
+    have huq := (Nat.cast_le.mpr hu2).trans hhq
+    simpa only [hT, Real.one_rpow, mul_one] using
+      hdiv_sq (q := q) (K := 1) zero_le_one hu1 (by simpa only [one_mul] using huq)
   have hbound := abs_offSum_le (q := q) (ℓ := ℓ) hσ hd hdf hfodd hT0 hTbound
   set H : ℝ := (harmonic (h * h) : ℝ) with hH
   have hH0 : 0 ≤ H := by
@@ -1701,46 +1748,20 @@ private lemma congSum_offDiag_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
   set Q : ℝ := (q : ℝ) ^ 2 / (f : ℝ) ^ 2 with hQ
   set M : ℝ := (f : ℝ) ^ 4 * (T ^ 2 * H * ((2 + 2 ^ (ℓ + 1)) * Q + 2 * H) / d) with hM
   have hM0 : 0 ≤ M := by positivity
-  have hsmall : ∀ n ∈ q.divisors, n.Coprime f → (n : ℝ) * f ≤ q := by
-    intro n hn hcop
-    exact_mod_cast Nat.le_of_dvd (by omega)
-      (Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop (Nat.dvd_of_mem_divisors hn) hfq)
-  have hpair : ∀ n ∈ q.divisors, ∀ n' ∈ q.divisors, (n * n').Coprime f →
-      ((n * n' : ℕ) : ℝ) ≤ Q := by
-    intro n hn n' hn' hcop
-    have h1 := hsmall n hn (Nat.Coprime.coprime_mul_right hcop)
-    have h2 := hsmall n' hn' (Nat.Coprime.coprime_mul_left hcop)
-    rw [hQ, le_div_iff₀ (by positivity)]
-    push_cast
-    calc (n : ℝ) * n' * (f : ℝ) ^ 2 = ((n : ℝ) * f) * ((n' : ℝ) * f) := by ring
-      _ ≤ (q : ℝ) * q := mul_le_mul h1 h2 (by positivity) (by positivity)
-      _ = (q : ℝ) ^ 2 := by ring
   have hterm : ∀ n1 ∈ q.divisors, ∀ n2 ∈ q.divisors, ∀ n3 ∈ q.divisors, ∀ n4 ∈ q.divisors,
       (if (n1 * n2).Coprime f ∧ (n3 * n4).Coprime f then
         (f : ℝ) ^ 4 * (T ^ 2 * H * (2 * ((n1 * n2 : ℕ) : ℝ) + 2 * ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) +
           2 * H) / d) else 0) ≤ M := by
     intro n1 hn1 n2 hn2 n3 hn3 n4 hn4
     split_ifs with hc
-    · have hA := hpair n1 hn1 n2 hn2 hc.1
-      have hB := hpair n3 hn3 n4 hn4 hc.2
-      have hB' : ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) ≤ 2 ^ ℓ * Q := by
-        push_cast
-        push_cast at hB
-        exact mul_le_mul_of_nonneg_left hB (by positivity)
+    · have hAB := (twisted_divisor_bounds ℓ hfq hn1 hn2 hn3 hn4 hc).2.2
       rw [hM]
       gcongr
-      have : (2 : ℝ) ^ (ℓ + 1) = 2 * 2 ^ ℓ := by ring
-      rw [this]
-      nlinarith
+      rw [hQ, pow_succ]
+      linarith only [hAB]
     · exact hM0
-  have hsum : |offSum q f d ℓ σ| ≤ (q.divisors.card : ℝ) ^ 4 * M := by
-    refine hbound.trans ?_
-    calc _ ≤ ∑ n1 ∈ q.divisors, ∑ n2 ∈ q.divisors, ∑ n3 ∈ q.divisors, ∑ n4 ∈ q.divisors, M :=
-          sum_le_sum fun n1 hn1 => sum_le_sum fun n2 hn2 => sum_le_sum fun n3 hn3 =>
-            sum_le_sum fun n4 hn4 => hterm n1 hn1 n2 hn2 n3 hn3 n4 hn4
-      _ = (q.divisors.card : ℝ) ^ 4 * M := by
-          simp only [sum_const, nsmul_eq_mul]
-          ring
+  have hsum : |offSum q f d ℓ σ| ≤ (q.divisors.card : ℝ) ^ 4 * M :=
+    hbound.trans (sum4_le_card_pow hterm)
   -- the final arithmetic
   have hcard : (q.divisors.card : ℝ) ≤ C₁ * (q : ℝ) ^ η := hdiv q (by omega)
   have hqη : (1 : ℝ) ≤ (q : ℝ) ^ η := Real.one_le_rpow hqR hη0.le
@@ -1752,15 +1773,13 @@ private lemma congSum_offDiag_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
     nlinarith [sq_nonneg (f : ℝ)]
   refine hsum.trans ?_
   calc (q.divisors.card : ℝ) ^ 4 * M
-      ≤ (C₁ * (q : ℝ) ^ η) ^ 4 * ((f : ℝ) ^ 4 * ((C₁ * (q : ℝ) ^ (2 * η)) ^ 2 *
-          (CH * (q : ℝ) ^ η) * ((2 + 2 ^ (ℓ + 1)) * Q + 2 * (CH * (q : ℝ) ^ η)) / d)) := by
-        rw [hM, hT]
+      ≤ (C₁ * (q : ℝ) ^ η) ^ 4 * ((f : ℝ) ^ 4 * (T ^ 2 * (CH * (q : ℝ) ^ η) *
+          ((2 + 2 ^ (ℓ + 1)) * Q + 2 * (CH * (q : ℝ) ^ η)) / d)) := by
+        rw [hM]
         gcongr
     _ = C₁ ^ 6 * CH * ((q : ℝ) ^ η) ^ 9 * ((2 + 2 ^ (ℓ + 1)) * ((f : ℝ) ^ 4 * Q) +
           2 * CH * (q : ℝ) ^ η * (f : ℝ) ^ 4) / d := by
-        rw [show (q : ℝ) ^ (2 * η) = ((q : ℝ) ^ η) ^ 2 by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
-          ring_nf]
+        rw [hT]
         ring
     _ ≤ C₁ ^ 6 * CH * ((q : ℝ) ^ η) ^ 10 * ((2 + 2 ^ (ℓ + 1)) * ((f : ℝ) ^ 2 * (q : ℝ) ^ 2) +
           2 * CH * ((f : ℝ) ^ 2 * (q : ℝ) ^ 2)) / d := by
@@ -1788,12 +1807,7 @@ private lemma congSum_offDiag_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
         ring
     _ ≤ C * (q : ℝ) ^ (2 + ε) * (f : ℝ) ^ 2 / d := by
         gcongr
-        rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity), ← Real.rpow_natCast,
-          ← Real.rpow_add (by positivity)]
-        apply Real.rpow_le_rpow_of_exponent_le hqR
-        rw [hη]
-        push_cast
-        linarith
+        exact rpow_pow_mul_sq_le hqR (by rw [hη]; push_cast; linarith)
 
 /-- The weight `μ(n) / k` of the index pair `(n, k)`. -/
 private noncomputable def wt' (j : ℕ × ℕ) : ℝ :=
@@ -2626,6 +2640,18 @@ private lemma hasProd_zeta_ratio :
   · field_simp
     ring
 
+/-- Bound the two ratios in the diagonal errors when both weights are at most `T`. -/
+private lemma weighted_ratios_le {A B : ℕ} {a b T M : ℝ} (hA : 1 ≤ A) (hB : 1 ≤ B)
+    (hT : 0 ≤ T) (ha : a ≤ T) (hb : b ≤ T) (hs : (A : ℝ) + B ≤ M) :
+    a * B / A + b * A / B ≤ T * M := by
+  have hAR : (1 : ℝ) ≤ A := by exact_mod_cast hA
+  have hBR : (1 : ℝ) ≤ B := by exact_mod_cast hB
+  rw [mul_div_assoc, mul_div_assoc]
+  calc _ ≤ T * B + T * A := add_le_add
+          (mul_le_mul ha (div_le_self (by positivity) hAR) (by positivity) hT)
+          (mul_le_mul hb (div_le_self (by positivity) hBR) (by positivity) hT)
+    _ ≤ T * M := by rw [← mul_add, add_comm]; exact mul_le_mul_of_nonneg_left hs hT
+
 /-- Replacing `cot(π k / f)` by `f / (π k)` in the diagonal sum. -/
 private lemma diagSum_sub_diagSum'_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ q f : ℕ, 3 ≤ q → Odd q → f ∣ q →
@@ -2633,11 +2659,8 @@ private lemma diagSum_sub_diagSum'_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
         C * (q : ℝ) ^ (2 + ε) * f := by
   set η := ε / 8 with hη
   have hη0 : 0 < η := by positivity
-  obtain ⟨C₁, hC₁, hdiv⟩ := card_divisors_le_rpow hη0
-  set K : ℝ := 1 + 2 ^ ℓ with hK
-  have hK1 : 1 ≤ K := by
-    rw [hK]
-    linarith [show (0 : ℝ) ≤ 2 ^ ℓ by positivity]
+  obtain ⟨C₁, hC₁, hdiv, hdiv_sq⟩ := divisor_bounds hη0
+  set K : ℝ := 1 + 2 ^ ℓ
   set C : ℝ := 28 * K * K ^ η * C₁ ^ 5 with hC
   refine ⟨C, by positivity, fun q f hq hodd hfq => ?_⟩
   have hq0 : q ≠ 0 := by omega
@@ -2649,7 +2672,7 @@ private lemma diagSum_sub_diagSum'_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
   have h2f : (2 ^ ℓ).Coprime f := Nat.Coprime.pow_left ℓ (Nat.coprime_two_left.mpr hfodd)
   set h := (f - 1) / 2 with hh
   have hhf : (h : ℝ) ≤ f := by exact_mod_cast (show h ≤ f by omega)
-  set T : ℝ := C₁ * (K * (q : ℝ) ^ 2) ^ η with hT
+  set T : ℝ := C₁ * K ^ η * ((q : ℝ) ^ η) ^ 2 with hT
   have hT0 : 0 ≤ T := by positivity
   set Q : ℝ := (q : ℝ) ^ 2 / (f : ℝ) ^ 2 with hQ
   -- the majorant of a term
@@ -2721,99 +2744,45 @@ private lemma diagSum_sub_diagSum'_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
     refine (abs_sum4_le _ _).trans ?_
     exact sum_le_sum fun i hi => sum_le_sum fun j hj => sum_le_sum fun k hk =>
       sum_le_sum fun l hl => hterm i hi j hj k hk l hl
-  have hsmall : ∀ n ∈ q.divisors, n.Coprime f → (n : ℝ) * f ≤ q := by
-    intro n hn hcop
-    exact_mod_cast Nat.le_of_dvd (by omega)
-      (Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop (Nat.dvd_of_mem_divisors hn) hfq)
-  have hpair : ∀ n ∈ q.divisors, ∀ n' ∈ q.divisors, (n * n').Coprime f →
-      ((n * n' : ℕ) : ℝ) ≤ Q := by
-    intro n hn n' hn' hcop
-    have h1 := hsmall n hn (Nat.Coprime.coprime_mul_right hcop)
-    have h2 := hsmall n' hn' (Nat.Coprime.coprime_mul_left hcop)
-    rw [hQ, le_div_iff₀ (by positivity)]
-    push_cast
-    calc (n : ℝ) * n' * (f : ℝ) ^ 2 = ((n : ℝ) * f) * ((n' : ℝ) * f) := by ring
-      _ ≤ (q : ℝ) * q := mul_le_mul h1 h2 (by positivity) (by positivity)
-      _ = (q : ℝ) ^ 2 := by ring
   set M : ℝ := 7 * (f : ℝ) ^ 2 * (4 * h * T * (K * Q)) with hM
   have hM0 : 0 ≤ M := by positivity
   have hsum2 : ∑ i ∈ idx q f, ∑ j ∈ idx q f, ∑ k ∈ idx q f, ∑ l ∈ idx q f, Ψ i j k l ≤
       (q.divisors.card : ℝ) ^ 4 * M := by
     rw [idx, sum_prod4]
-    calc _ ≤ ∑ n1 ∈ q.divisors, ∑ n2 ∈ q.divisors, ∑ n3 ∈ q.divisors, ∑ n4 ∈ q.divisors, M := by
-          refine sum_le_sum fun n1 hn1 => sum_le_sum fun n2 hn2 => sum_le_sum fun n3 hn3 =>
-            sum_le_sum fun n4 hn4 => ?_
-          simp only [Ψ]
-          split_ifs with hc
-          · simp_rw [← mul_sum]
-            rw [hM]
-            apply mul_le_mul_of_nonneg_left _ (by positivity)
-            have h1 : ∀ n ∈ q.divisors, 1 ≤ n := fun n hn => Nat.pos_of_mem_divisors hn
-            have hA : 1 ≤ n1 * n2 := Nat.mul_le_mul (h1 n1 hn1) (h1 n2 hn2)
-            have hB : 1 ≤ 2 ^ ℓ * (n3 * n4) :=
-              Nat.mul_le_mul (Nat.one_le_two_pow) (Nat.mul_le_mul (h1 n3 hn3) (h1 n4 hn4))
-            have hAQ := hpair n1 hn1 n2 hn2 hc.1
-            have hBQ : ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) ≤ 2 ^ ℓ * Q := by
-              have := hpair n3 hn3 n4 hn4 hc.2
-              push_cast at this ⊢
-              exact mul_le_mul_of_nonneg_left this (by positivity)
-            have hABQ : ((n1 * n2 : ℕ) : ℝ) + ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) ≤ K * Q := by
-              rw [hK]
-              linarith
-            have hTb : ∀ c ∈ Icc 1 ((n1 * n2 + 2 ^ ℓ * (n3 * n4)) * (h * h)),
-                (c.divisors.card : ℝ) ≤ T := by
-              intro c hc'
-              have hc1 := (mem_Icc.mp hc').1
-              have hc2 := (mem_Icc.mp hc').2
-              have hcK : (c : ℝ) ≤ K * (q : ℝ) ^ 2 := by
-                have : (c : ℝ) ≤ (((n1 * n2 : ℕ) : ℝ) + ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ)) *
-                    ((h : ℝ) * h) := by exact_mod_cast hc2
-                calc (c : ℝ) ≤ (((n1 * n2 : ℕ) : ℝ) + ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ)) *
-                      ((h : ℝ) * h) := this
-                  _ ≤ (K * Q) * ((f : ℝ) * f) := by gcongr
-                  _ = K * (q : ℝ) ^ 2 := by rw [hQ]; field_simp
-              calc (c.divisors.card : ℝ) ≤ C₁ * (c : ℝ) ^ η := hdiv c hc1
-                _ ≤ C₁ * (K * (q : ℝ) ^ 2) ^ η := by gcongr
-                _ = T := rfl
-            refine (diag_err_k_bound hA hB hT0 hTb).trans ?_
-            have hAR : (1 : ℝ) ≤ ((n1 * n2 : ℕ) : ℝ) := by exact_mod_cast hA
-            have hBR : (1 : ℝ) ≤ ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) := by exact_mod_cast hB
-            have hdiv1 : ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) / ((n1 * n2 : ℕ) : ℝ) ≤
-                ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) := div_le_self (by positivity) hAR
-            have hdiv2 : ((n1 * n2 : ℕ) : ℝ) / ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) ≤
-                ((n1 * n2 : ℕ) : ℝ) := div_le_self (by positivity) hBR
-            have hsumAB : ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) / ((n1 * n2 : ℕ) : ℝ) +
-                ((n1 * n2 : ℕ) : ℝ) / ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) ≤ K * Q := by linarith
-            exact mul_le_mul_of_nonneg_left hsumAB (by positivity)
-          · simp only [sum_const_zero]
-            exact hM0
-      _ = (q.divisors.card : ℝ) ^ 4 * M := by
-          simp only [sum_const, nsmul_eq_mul]
-          ring
+    refine sum4_le_card_pow ?_
+    intro n1 hn1 n2 hn2 n3 hn3 n4 hn4
+    simp only [Ψ]
+    split_ifs with hc
+    · simp_rw [← mul_sum]
+      rw [hM]
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      obtain ⟨hA, hB, hAB⟩ := twisted_divisor_bounds ℓ hfq hn1 hn2 hn3 hn4 hc
+      have hTb : ∀ c ∈ Icc 1 ((n1 * n2 + 2 ^ ℓ * (n3 * n4)) * (h * h)),
+          (c.divisors.card : ℝ) ≤ T := by
+        intro c hc'
+        obtain ⟨hc1, hc2⟩ := mem_Icc.mp hc'
+        refine hdiv_sq (q := q) (K := K) (by positivity) hc1 ?_
+        calc (c : ℝ) ≤ (((n1 * n2 : ℕ) : ℝ) + ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ)) *
+              ((h : ℝ) * h) := by exact_mod_cast hc2
+          _ ≤ (K * Q) * ((f : ℝ) * f) := by gcongr
+          _ = K * (q : ℝ) ^ 2 := by rw [hQ]; field_simp
+      refine (diag_err_k_bound hA hB hT0 hTb).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+      simpa only [one_mul] using weighted_ratios_le hA hB zero_le_one le_rfl le_rfl hAB
+    · simp only [sum_const_zero]
+      exact hM0
   have hcard : (q.divisors.card : ℝ) ≤ C₁ * (q : ℝ) ^ η := hdiv q (by omega)
   refine hsum1.trans (hsum2.trans ?_)
-  have hTq : T = C₁ * K ^ η * ((q : ℝ) ^ η) ^ 2 := by
-    rw [hT, Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast,
-      ← Real.rpow_mul (by positivity), ← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
-    push_cast
-    ring_nf
   calc (q.divisors.card : ℝ) ^ 4 * M
       ≤ (C₁ * (q : ℝ) ^ η) ^ 4 * (7 * (f : ℝ) ^ 2 * (4 * f * T * (K * Q))) := by
         rw [hM]
         gcongr
     _ = C * (((q : ℝ) ^ η) ^ 6 * (q : ℝ) ^ 2) * f := by
-        rw [hTq, hC, hQ]
+        rw [hT, hC, hQ]
         field_simp
         ring
     _ ≤ C * (q : ℝ) ^ (2 + ε) * f := by
-        have hpow : ((q : ℝ) ^ η) ^ 6 * (q : ℝ) ^ 2 ≤ (q : ℝ) ^ (2 + ε) := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity), ← Real.rpow_natCast,
-            ← Real.rpow_add (by positivity)]
-          apply Real.rpow_le_rpow_of_exponent_le hqR
-          rw [hη]
-          push_cast
-          linarith
         gcongr
+        exact rpow_pow_mul_sq_le hqR (by rw [hη]; push_cast; linarith)
 
 /-- A Dirichlet convolution as a constrained double sum. -/
 private lemma mul_apply_Icc (F G : ArithmeticFunction ℝ) {x : ℕ} (hx : 1 ≤ x) :
@@ -3695,11 +3664,8 @@ private lemma diagSum'_sub_tsum_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
         |diagSum' q f ℓ - S| ≤ C * (q : ℝ) ^ (2 + ε) / (f : ℝ) ^ 3 := by
   set η := ε / 8 with hη
   have hη0 : 0 < η := by positivity
-  obtain ⟨C₁, hC₁, hdiv⟩ := card_divisors_le_rpow hη0
-  set K : ℝ := 1 + 2 ^ ℓ with hK
-  have hK1 : 1 ≤ K := by
-    rw [hK]
-    linarith [show (0 : ℝ) ≤ 2 ^ ℓ by positivity]
+  obtain ⟨C₁, hC₁, hdiv, hdiv_sq⟩ := divisor_bounds hη0
+  set K : ℝ := 1 + 2 ^ ℓ
   set C : ℝ := C₁ ^ 5 * K ^ η * K * 16 * (6 + 2 / η) with hC
   refine ⟨C, by positivity, fun q f hq hodd hfq S hS => ?_⟩
   have hq0 : q ≠ 0 := by omega
@@ -3710,25 +3676,11 @@ private lemma diagSum'_sub_tsum_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
   have hfq' : (f : ℝ) ≤ q := by exact_mod_cast Nat.le_of_dvd (by omega) hfq
   set h := (f - 1) / 2 with hh
   set Q : ℝ := (q : ℝ) ^ 2 / (f : ℝ) ^ 2 with hQ
-  set T : ℝ := C₁ * (K * (q : ℝ) ^ 2) ^ η with hT
+  set T : ℝ := C₁ * K ^ η * ((q : ℝ) ^ η) ^ 2 with hT
   have hT0 : 0 ≤ T := by positivity
   set E : ℝ := (q.divisors.card : ℝ) ^ 4 *
     (8 * (T * (K * Q)) * (6 + 2 * Real.log (h + 1)) / (h + 1)) with hE
   -- the bound for every large truncation
-  have hsmall : ∀ n ∈ q.divisors, n.Coprime f → (n : ℝ) * f ≤ q := by
-    intro n hn hcop
-    exact_mod_cast Nat.le_of_dvd (by omega)
-      (Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop (Nat.dvd_of_mem_divisors hn) hfq)
-  have hpair : ∀ n ∈ q.divisors, ∀ n' ∈ q.divisors, (n * n').Coprime f →
-      ((n * n' : ℕ) : ℝ) ≤ Q := by
-    intro n hn n' hn' hcop
-    have h1 := hsmall n hn (Nat.Coprime.coprime_mul_right hcop)
-    have h2 := hsmall n' hn' (Nat.Coprime.coprime_mul_left hcop)
-    rw [hQ, le_div_iff₀ (by positivity)]
-    push_cast
-    calc (n : ℝ) * n' * (f : ℝ) ^ 2 = ((n : ℝ) * f) * ((n' : ℝ) * f) := by ring
-      _ ≤ (q : ℝ) * q := mul_le_mul h1 h2 (by positivity) (by positivity)
-      _ = (q : ℝ) ^ 2 := by ring
   have hQq : Q ≤ (q : ℝ) ^ 2 := by
     rw [hQ]
     apply div_le_self (by positivity)
@@ -3742,72 +3694,26 @@ private lemma diagSum'_sub_tsum_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
     have hlog : 0 ≤ Real.log ((h : ℝ) + 1) :=
       Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) h])
     split_ifs with hc
-    · have h1 : ∀ n ∈ q.divisors, 1 ≤ n := fun n hn => Nat.pos_of_mem_divisors hn
-      have hA : 1 ≤ n1 * n2 := Nat.mul_le_mul (h1 n1 hn1) (h1 n2 hn2)
-      have hB : 1 ≤ 2 ^ ℓ * (n3 * n4) :=
-        Nat.mul_le_mul (Nat.one_le_two_pow) (Nat.mul_le_mul (h1 n3 hn3) (h1 n4 hn4))
+    · obtain ⟨hA, hB, hAB⟩ := twisted_divisor_bounds ℓ hfq hn1 hn2 hn3 hn4 hc
       refine (tailSum_le hA hB h _).trans ?_
-      have hAQ := hpair n1 hn1 n2 hn2 hc.1
-      have hBQ : ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) ≤ 2 ^ ℓ * Q := by
-        have := hpair n3 hn3 n4 hn4 hc.2
-        push_cast at this ⊢
-        exact mul_le_mul_of_nonneg_left this (by positivity)
-      have hAR : (1 : ℝ) ≤ ((n1 * n2 : ℕ) : ℝ) := by exact_mod_cast hA
-      have hBR : (1 : ℝ) ≤ ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) := by exact_mod_cast hB
-      have hτA : ((n1 * n2).divisors.card : ℝ) ≤ T := by
-        refine (hdiv _ hA).trans ?_
-        rw [hT]
-        gcongr
-        calc ((n1 * n2 : ℕ) : ℝ) ≤ Q := hAQ
-          _ ≤ (q : ℝ) ^ 2 := hQq
-          _ ≤ K * (q : ℝ) ^ 2 := le_mul_of_one_le_left (by positivity) hK1
-      have hτB : ((2 ^ ℓ * (n3 * n4)).divisors.card : ℝ) ≤ T := by
-        refine (hdiv _ hB).trans ?_
-        rw [hT]
-        gcongr
-        calc ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) ≤ 2 ^ ℓ * Q := hBQ
-          _ ≤ K * (q : ℝ) ^ 2 := by
-            rw [hK]
-            have : (0 : ℝ) ≤ 2 ^ ℓ := by positivity
-            nlinarith
-      have hsum : ((n1 * n2).divisors.card : ℝ) * ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) /
-            ((n1 * n2 : ℕ) : ℝ) + ((2 ^ ℓ * (n3 * n4)).divisors.card : ℝ) *
-            ((n1 * n2 : ℕ) : ℝ) / ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) ≤ T * (K * Q) := by
-        have e1 : ((n1 * n2).divisors.card : ℝ) * ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) /
-            ((n1 * n2 : ℕ) : ℝ) ≤ T * (2 ^ ℓ * Q) := by
-          rw [div_le_iff₀ (by positivity)]
-          calc ((n1 * n2).divisors.card : ℝ) * ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ)
-              ≤ T * (2 ^ ℓ * Q) := mul_le_mul hτA hBQ (by positivity) hT0
-            _ ≤ T * (2 ^ ℓ * Q) * ((n1 * n2 : ℕ) : ℝ) :=
-                le_mul_of_one_le_right (by positivity) hAR
-        have e2 : ((2 ^ ℓ * (n3 * n4)).divisors.card : ℝ) * ((n1 * n2 : ℕ) : ℝ) /
-            ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) ≤ T * Q := by
-          rw [div_le_iff₀ (by positivity)]
-          calc ((2 ^ ℓ * (n3 * n4)).divisors.card : ℝ) * ((n1 * n2 : ℕ) : ℝ)
-              ≤ T * Q := mul_le_mul hτB hAQ (by positivity) hT0
-            _ ≤ T * Q * ((2 ^ ℓ * (n3 * n4) : ℕ) : ℝ) :=
-                le_mul_of_one_le_right (by positivity) hBR
-        have : T * (K * Q) = T * (2 ^ ℓ * Q) + T * Q := by rw [hK]; ring
-        linarith
+      have hτ {n : ℕ} (hn : 1 ≤ n) (hnK : (n : ℝ) ≤ K * Q) : (n.divisors.card : ℝ) ≤ T :=
+        hdiv_sq (q := q) (K := K) (by positivity) hn
+          (hnK.trans (mul_le_mul_of_nonneg_left hQq (by positivity)))
+      have hτA := hτ hA ((le_add_of_nonneg_right (by positivity)).trans hAB)
+      have hτB := hτ hB ((le_add_of_nonneg_left (by positivity)).trans hAB)
+      have hsum := weighted_ratios_le hA hB hT0 hτA hτB hAB
       have hden : (0 : ℝ) < (h : ℝ) + 1 := by positivity
       have hL0 : (0 : ℝ) ≤ 6 + 2 * Real.log ((h : ℝ) + 1) := by linarith
       apply div_le_div_of_nonneg_right _ hden.le
       apply mul_le_mul_of_nonneg_right _ hL0
-      linarith
+      exact mul_le_mul_of_nonneg_left hsum (by positivity)
     · positivity
   have hbound : ∀ X : ℕ, q * h * (q * h) < X →
       |diagSum' q f ℓ - ∑ m ∈ range X, diagTerm q f ℓ m| ≤ E := by
     intro X hX
     rw [sum_range_diagTerm hq0]
     refine (abs_diagSum'_sub_diagPartial_le hq0 hX).trans ?_
-    calc _ ≤ ∑ n1 ∈ q.divisors, ∑ n2 ∈ q.divisors, ∑ n3 ∈ q.divisors, ∑ n4 ∈ q.divisors,
-          8 * (T * (K * Q)) * (6 + 2 * Real.log (h + 1)) / (h + 1) :=
-          sum_le_sum fun n1 hn1 => sum_le_sum fun n2 hn2 => sum_le_sum fun n3 hn3 =>
-            sum_le_sum fun n4 hn4 => hterm X n1 hn1 n2 hn2 n3 hn3 n4 hn4
-      _ = E := by
-          rw [hE]
-          simp only [sum_const, nsmul_eq_mul]
-          ring
+    exact sum4_le_card_pow (hterm X)
   -- pass to the limit
   have hlim : |diagSum' q f ℓ - S| ≤ E := by
     have ht := hS.tendsto_sum_nat
@@ -3839,11 +3745,6 @@ private lemma diagSum'_sub_tsum_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
       _ = 6 + 2 / η * (q : ℝ) ^ η := by ring
       _ ≤ 6 * (q : ℝ) ^ η + 2 / η * (q : ℝ) ^ η := by linarith
       _ = (6 + 2 / η) * (q : ℝ) ^ η := by ring
-  have hTq : T = C₁ * K ^ η * ((q : ℝ) ^ η) ^ 2 := by
-    rw [hT, Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast,
-      ← Real.rpow_mul (by positivity), ← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
-    push_cast
-    ring_nf
   have hlog0 : 0 ≤ 6 + 2 * Real.log ((h : ℝ) + 1) := by
     have := Real.log_nonneg (show (1 : ℝ) ≤ (h : ℝ) + 1 by linarith [Nat.cast_nonneg (α := ℝ) h])
     linarith
@@ -3852,18 +3753,12 @@ private lemma diagSum'_sub_tsum_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
         rw [hE]
         gcongr
     _ = C * (((q : ℝ) ^ η) ^ 7 * (q : ℝ) ^ 2) / (f : ℝ) ^ 3 := by
-        rw [hTq, hC, hQ]
+        rw [hT, hC, hQ]
         field_simp
         ring
     _ ≤ C * (q : ℝ) ^ (2 + ε) / (f : ℝ) ^ 3 := by
-        have hpow : ((q : ℝ) ^ η) ^ 7 * (q : ℝ) ^ 2 ≤ (q : ℝ) ^ (2 + ε) := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity), ← Real.rpow_natCast,
-            ← Real.rpow_add (by positivity)]
-          apply Real.rpow_le_rpow_of_exponent_le hqR
-          rw [hη]
-          push_cast
-          linarith
         gcongr
+        exact rpow_pow_mul_sq_le hqR (by rw [hη]; push_cast; linarith)
 
 /-- The diagonal series as an Euler product. -/
 private lemma hasSum_diagTerm (ℓ : ℕ) {q f : ℕ} (hq : 3 ≤ q) (hodd : Odd q) (hfq : f ∣ q) :
