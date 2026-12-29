@@ -26,8 +26,9 @@ public import Mathlib.Data.Set.Basic
 # Joinable binary search trees: the generic join framework
 
 The `Set2` interface of Chapter 10 of *Functional Data Structures and
-Algorithms* (Nipkow, ed., book pp. 117–125, §10.1–§10.2): a binary search
-tree type `Tree α β` carrying balancing information `β` in each node, the
+Algorithms* (Nipkow, ed., book pp. 117–125, §10.1–§10.2): a binary tree
+type `Tree α β` carrying a key and balancing information `β` in each node
+(the search-tree order is the separate predicate `bst`), the
 Figure 10.2 `JoinData` specification of `join` and its invariant `inv`,
 and the derived operations `split_min`, `join2`, `split`, `insert`,
 `delete`, `union`, `inter`, `diff`, `diff1` (Exercise 10.2), `insert'` /

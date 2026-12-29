@@ -261,7 +261,7 @@ is a quantifier-free formula whose register variables `Fin.castAdd r i` are the 
 structure GuessRule (Q S : Type*) (Sig : ℕ → Type*) (r : ℕ) where
   /-- Source control state. -/
   src : Q
-  /-- Finite input label. -/
+  /-- Input label. -/
   label : S
   /-- Guard over the input atom, the old registers and the new registers. -/
   guard : QFFormula Sig (r + r)
