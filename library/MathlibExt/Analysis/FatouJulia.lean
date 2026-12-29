@@ -771,8 +771,6 @@ private noncomputable def G (S : Setup c) : List Bool → ℂ → ℂ
   | [] => fun z => z
   | a :: w => fun z => S.br a (S.G w z)
 
-private lemma G_nil (S : Setup c) (z : ℂ) : S.G [] z = z := rfl
-
 private lemma G_cons (S : Setup c) (a : Bool) (w : List Bool) (z : ℂ) :
     S.G (a :: w) z = S.br a (S.G w z) :=
   rfl
