@@ -20,134 +20,17 @@ namespace MetaMathlibExt
 private theorem falling_comp (j l : ℤ) (a : ℕ → ℤ) (n : ℕ) :
     fallingKBinomialTransform j (fallingKBinomialTransform l a) n =
       fallingKBinomialTransform (j + l) a n := by
-  have extend : ∀ jj : ℕ, jj ∈ Finset.range (n + 1) →
-      (∑ ii ∈ Finset.range (jj + 1), (Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii) =
-      (∑ ii ∈ Finset.range (n + 1), (Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii) := by
-    intro jj hjj
-    have hjn : jj ≤ n := by
-      have h := Finset.mem_range.mp hjj
-      omega
-    apply Finset.sum_subset
-    · intro x hx
-      have hx1 : x < jj + 1 := Finset.mem_range.mp hx
-      have hx2 : x < n + 1 := by omega
-      exact Finset.mem_range.mpr hx2
-    · intro x hx hx2
-      have hx2' : ¬ x < jj + 1 := fun h => hx2 (Finset.mem_range.mpr h)
-      have hlt : jj < x := by omega
-      have hz : Nat.choose jj x = 0 := Nat.choose_eq_zero_of_lt hlt
-      simp [hz]
-  have step1 : ∀ jj ∈ Finset.range (n + 1),
-      (Nat.choose n jj : ℤ) * j ^ (n - jj) *
-        (∑ ii ∈ Finset.range (jj + 1), (Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii) =
-      ∑ ii ∈ Finset.range (n + 1),
-        (Nat.choose n jj : ℤ) * j ^ (n - jj) *
-          ((Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii) := by
-    intro jj hjj
-    rw [extend jj hjj, Finset.mul_sum]
-  have restr : ∀ ii : ℕ, ii ∈ Finset.range (n + 1) →
-      (∑ jj ∈ Finset.range (n + 1),
-        (Nat.choose n jj : ℤ) * j ^ (n - jj) *
-          ((Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii)) =
-      ∑ jj ∈ Finset.Ico ii (n + 1),
-        (Nat.choose n jj : ℤ) * j ^ (n - jj) *
-          ((Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii) := by
-    intro ii hii
-    symm
-    apply Finset.sum_subset
-    · intro x hx
-      have hx2 : x < n + 1 := (Finset.mem_Ico.mp hx).2
-      exact Finset.mem_range.mpr hx2
-    · intro x hx hx2
-      have hx1 : x < n + 1 := Finset.mem_range.mp hx
-      have hx2' : ¬ (ii ≤ x ∧ x < n + 1) := fun h => hx2 (Finset.mem_Ico.mpr h)
-      have hlt : x < ii := by omega
-      have hz : Nat.choose x ii = 0 := Nat.choose_eq_zero_of_lt hlt
-      simp [hz]
-  have term : ∀ ii : ℕ, ∀ jj ∈ Finset.Ico ii (n + 1),
-      (Nat.choose n jj : ℤ) * j ^ (n - jj) *
-        ((Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii) =
-      (Nat.choose n ii : ℤ) * ((Nat.choose (n - ii) (jj - ii) : ℤ) *
-        (j ^ ((n - ii) - (jj - ii)) * l ^ (jj - ii))) * a ii := by
-    intro ii jj hjj
-    have hij : ii ≤ jj := (Finset.mem_Ico.mp hjj).1
-    have h1z : (Nat.choose n jj : ℤ) * (Nat.choose jj ii : ℤ) =
-        (Nat.choose n ii : ℤ) * (Nat.choose (n - ii) (jj - ii) : ℤ) := by
-      have h1 : Nat.choose n jj * Nat.choose jj ii =
-          Nat.choose n ii * (n - ii).choose (jj - ii) :=
-        Nat.choose_mul hij
-      exact_mod_cast h1
-    have hexp : n - jj = (n - ii) - (jj - ii) := by omega
-    rw [hexp]
-    calc (Nat.choose n jj : ℤ) * j ^ ((n - ii) - (jj - ii)) *
-            ((Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii)
-        = ((Nat.choose n jj : ℤ) * (Nat.choose jj ii : ℤ)) *
-            (j ^ ((n - ii) - (jj - ii)) * l ^ (jj - ii)) * a ii := by ring
-      _ = ((Nat.choose n ii : ℤ) * (Nat.choose (n - ii) (jj - ii) : ℤ)) *
-            (j ^ ((n - ii) - (jj - ii)) * l ^ (jj - ii)) * a ii := by rw [h1z]
-      _ = (Nat.choose n ii : ℤ) * ((Nat.choose (n - ii) (jj - ii) : ℤ) *
-            (j ^ ((n - ii) - (jj - ii)) * l ^ (jj - ii))) * a ii := by ring
-  have key : ∀ ii : ℕ, ii ∈ Finset.range (n + 1) →
-      (∑ jj ∈ Finset.range (n + 1),
-        (Nat.choose n jj : ℤ) * j ^ (n - jj) *
-          ((Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii)) =
-      (Nat.choose n ii : ℤ) * (j + l) ^ (n - ii) * a ii := by
-    intro ii hii
-    have hin : ii ≤ n := by
-      have h := Finset.mem_range.mp hii
-      omega
-    have hrange : n + 1 - ii = (n - ii) + 1 := by omega
-    have term2 : ∀ t ∈ Finset.range ((n - ii) + 1),
-        (Nat.choose n ii : ℤ) * ((Nat.choose (n - ii) ((ii + t) - ii) : ℤ) *
-          (j ^ ((n - ii) - ((ii + t) - ii)) * l ^ ((ii + t) - ii))) * a ii =
-        (Nat.choose n ii : ℤ) * ((Nat.choose (n - ii) t : ℤ) *
-          (j ^ ((n - ii) - t) * l ^ t)) * a ii := by
-      intro t _
-      have e1 : (ii + t) - ii = t := Nat.add_sub_cancel_left ii t
-      rw [e1]
-    have binom : (∑ t ∈ Finset.range ((n - ii) + 1),
-          (Nat.choose (n - ii) t : ℤ) * (j ^ ((n - ii) - t) * l ^ t)) =
-        (j + l) ^ (n - ii) := by
-      have h := add_pow l j (n - ii)
-      rw [add_comm l j] at h
-      exact (Finset.sum_congr rfl (fun t _ => by ring)).trans h.symm
-    have factor : (∑ t ∈ Finset.range ((n - ii) + 1),
-          (Nat.choose n ii : ℤ) * ((Nat.choose (n - ii) t : ℤ) *
-            (j ^ ((n - ii) - t) * l ^ t)) * a ii) =
-        (Nat.choose n ii : ℤ) *
-          (∑ t ∈ Finset.range ((n - ii) + 1),
-            (Nat.choose (n - ii) t : ℤ) * (j ^ ((n - ii) - t) * l ^ t)) * a ii := by
-      rw [Finset.mul_sum, Finset.sum_mul]
-    calc (∑ jj ∈ Finset.range (n + 1),
-            (Nat.choose n jj : ℤ) * j ^ (n - jj) *
-              ((Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii))
-        = ∑ jj ∈ Finset.Ico ii (n + 1),
-            (Nat.choose n jj : ℤ) * j ^ (n - jj) *
-              ((Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii) := restr ii hii
-      _ = ∑ jj ∈ Finset.Ico ii (n + 1),
-            (Nat.choose n ii : ℤ) * ((Nat.choose (n - ii) (jj - ii) : ℤ) *
-              (j ^ ((n - ii) - (jj - ii)) * l ^ (jj - ii))) * a ii :=
-          Finset.sum_congr rfl (term ii)
-      _ = ∑ t ∈ Finset.range ((n - ii) + 1),
-            (Nat.choose n ii : ℤ) * ((Nat.choose (n - ii) ((ii + t) - ii) : ℤ) *
-              (j ^ ((n - ii) - ((ii + t) - ii)) * l ^ ((ii + t) - ii))) * a ii := by
-          rw [Finset.sum_Ico_eq_sum_range _ ii (n + 1), hrange]
-      _ = ∑ t ∈ Finset.range ((n - ii) + 1),
-            (Nat.choose n ii : ℤ) * ((Nat.choose (n - ii) t : ℤ) *
-              (j ^ ((n - ii) - t) * l ^ t)) * a ii :=
-          Finset.sum_congr rfl term2
-      _ = (Nat.choose n ii : ℤ) *
-            (∑ t ∈ Finset.range ((n - ii) + 1),
-              (Nat.choose (n - ii) t : ℤ) * (j ^ ((n - ii) - t) * l ^ t)) * a ii := factor
-      _ = (Nat.choose n ii : ℤ) * (j + l) ^ (n - ii) * a ii := by rw [binom]
-  simp only [fallingKBinomialTransform]
-  trans ∑ jj ∈ Finset.range (n + 1), ∑ ii ∈ Finset.range (n + 1),
-    (Nat.choose n jj : ℤ) * j ^ (n - jj) * ((Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii)
-  · exact Finset.sum_congr rfl step1
-  · trans ∑ ii ∈ Finset.range (n + 1), ∑ jj ∈ Finset.range (n + 1),
-      (Nat.choose n jj : ℤ) * j ^ (n - jj) * ((Nat.choose jj ii : ℤ) * l ^ (jj - ii) * a ii)
-    · exact Finset.sum_comm
-    · exact Finset.sum_congr rfl (fun ii hii => key ii hii)
+  simp only [fallingKBinomialTransform, Finset.mul_sum, Finset.range_eq_Ico]
+  rw [← Finset.sum_Ico_Ico_comm]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hin : i ≤ n := Nat.le_of_lt_succ (Finset.mem_Ico.mp hi).2
+  -- Shift the intermediate index to i + t to match the expansion of (l + j)^(n - i).
+  rw [Finset.sum_Ico_eq_sum_range, Nat.succ_sub hin, add_comm j l, add_pow,
+    Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  rw [Nat.add_sub_cancel_left, ← Nat.sub_sub, ← mul_assoc _ _ (a i), mul_mul_mul_comm,
+    ← Nat.cast_mul, Nat.choose_mul (Nat.le_add_right i t), Nat.add_sub_cancel_left, Nat.cast_mul]
+  ac_rfl
 
 private theorem falling_zero (a : ℕ → ℤ) :
     fallingKBinomialTransform 0 a = a := by
