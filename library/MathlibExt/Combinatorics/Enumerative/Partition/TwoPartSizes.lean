@@ -790,24 +790,29 @@ private theorem fiber_eq_singleton {N : ℕ} {X Y : ℕ × ℕ}
     rw [h]
     exact preimage_mem hδ
 
+/-- Canonicalization fixes a square and keeps its nonsquare partner asymmetric. -/
+private theorem square_nonsquare_canon {X Y : ℕ × ℕ} (sqX : X.1 = X.2) (nsqY : Y.1 ≠ Y.2) :
+    canonSide X = X ∧ canonSide Y ≠ (canonSide Y).swap :=
+  ⟨canonSide_eq_self sqX.le, ne_swap_of_not_square (mt (canonSide_square_iff Y).mp nsqY)⟩
+
+/-- In a diagram containing a square, neither equality nor transposition can identify
+its sides when `N` is not a sum of two squares. -/
+private theorem square_side_separation {N : ℕ} {X Y : ℕ × ℕ}
+    (hδ : (X, Y) ∈ diagrams N) (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
+    (hsq : X.1 = X.2 ∨ Y.1 = Y.2) : X ≠ Y ∧ X ≠ Y.swap := by
+  refine ⟨?_, fun h => transpose_not_square hδ h2sq ⟨h, hsq⟩⟩
+  rintro rfl
+  have sq := hsq.elim id id
+  exact not_both_square hδ h2sq ⟨sq, sq⟩
+
 /-- `X`-square diagrams have doubleton fibers (sorted orientation). -/
 private theorem fiber_eq_pair_sqX_pos {N : ℕ} {X Y : ℕ × ℕ}
     (hδ : (X, Y) ∈ diagrams N) (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
     (hs : leProd (canonSide X) (canonSide Y))
     (sqX : X.1 = X.2) (nsqY : Y.1 ≠ Y.2) :
     fiber N (X, Y) = {preimage X Y, preimage2sqX X Y} := by
-  have hX' : canonSide X = X := canonSide_eq_self sqX.le
-  have hnsY : canonSide Y ≠ (canonSide Y).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqY ((canonSide_square_iff Y).mp hcon)
-  have hne : X ≠ Y := by
-    intro heq
-    apply nsqY
-    rw [← heq]
-    exact sqX
-  have htr : X ≠ Y.swap := fun h =>
-    transpose_not_square hδ h2sq ⟨h, Or.inl sqX⟩
+  obtain ⟨hX', hnsY⟩ := square_nonsquare_canon sqX nsqY
+  obtain ⟨hne, htr⟩ := square_side_separation hδ h2sq (Or.inl sqX)
   have hsort : leProd X Y := (mem_diagrams.mp hδ).1
   obtain ⟨heX, heY⟩ := preimage_flag_eqs_pos hs
   have hP1 : (if !(if leProd (canonSide X) (canonSide Y)
@@ -880,18 +885,8 @@ private theorem fiber_eq_pair_sqX_neg {N : ℕ} {X Y : ℕ × ℕ}
     (hs : ¬ leProd (canonSide X) (canonSide Y))
     (sqX : X.1 = X.2) (nsqY : Y.1 ≠ Y.2) :
     fiber N (X, Y) = {preimage X Y, preimage2sqX X Y} := by
-  have hX' : canonSide X = X := canonSide_eq_self sqX.le
-  have hnsY : canonSide Y ≠ (canonSide Y).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqY ((canonSide_square_iff Y).mp hcon)
-  have hne : X ≠ Y := by
-    intro heq
-    apply nsqY
-    rw [← heq]
-    exact sqX
-  have htr : X ≠ Y.swap := fun h =>
-    transpose_not_square hδ h2sq ⟨h, Or.inl sqX⟩
+  obtain ⟨hX', hnsY⟩ := square_nonsquare_canon sqX nsqY
+  obtain ⟨hne, htr⟩ := square_side_separation hδ h2sq (Or.inl sqX)
   have hsort : leProd X Y := (mem_diagrams.mp hδ).1
   obtain ⟨heY, heX⟩ := preimage_flag_eqs_neg hs
   have hQ1 : (if !(if leProd (canonSide X) (canonSide Y)
@@ -964,18 +959,8 @@ private theorem fiber_eq_pair_sqY_pos {N : ℕ} {X Y : ℕ × ℕ}
     (hs : leProd (canonSide X) (canonSide Y))
     (nsqX : X.1 ≠ X.2) (sqY : Y.1 = Y.2) :
     fiber N (X, Y) = {preimage X Y, preimage2sqY X Y} := by
-  have hY' : canonSide Y = Y := canonSide_eq_self sqY.le
-  have hnsX : canonSide X ≠ (canonSide X).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqX ((canonSide_square_iff X).mp hcon)
-  have hne : X ≠ Y := by
-    intro heq
-    apply nsqX
-    rw [heq]
-    exact sqY
-  have htr : X ≠ Y.swap := fun h =>
-    transpose_not_square hδ h2sq ⟨h, Or.inr sqY⟩
+  obtain ⟨hY', hnsX⟩ := square_nonsquare_canon sqY nsqX
+  obtain ⟨hne, htr⟩ := square_side_separation hδ h2sq (Or.inr sqY)
   have hsort : leProd X Y := (mem_diagrams.mp hδ).1
   obtain ⟨heX, heY⟩ := preimage_flag_eqs_pos hs
   have hQ1 : (if !(if leProd (canonSide X) (canonSide Y)
@@ -1048,18 +1033,8 @@ private theorem fiber_eq_pair_sqY_neg {N : ℕ} {X Y : ℕ × ℕ}
     (hs : ¬ leProd (canonSide X) (canonSide Y))
     (nsqX : X.1 ≠ X.2) (sqY : Y.1 = Y.2) :
     fiber N (X, Y) = {preimage X Y, preimage2sqY X Y} := by
-  have hY' : canonSide Y = Y := canonSide_eq_self sqY.le
-  have hnsX : canonSide X ≠ (canonSide X).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqX ((canonSide_square_iff X).mp hcon)
-  have hne : X ≠ Y := by
-    intro heq
-    apply nsqX
-    rw [heq]
-    exact sqY
-  have htr : X ≠ Y.swap := fun h =>
-    transpose_not_square hδ h2sq ⟨h, Or.inr sqY⟩
+  obtain ⟨hY', hnsX⟩ := square_nonsquare_canon sqY nsqX
+  obtain ⟨hne, htr⟩ := square_side_separation hδ h2sq (Or.inr sqY)
   have hsort : leProd X Y := (mem_diagrams.mp hδ).1
   obtain ⟨heY, heX⟩ := preimage_flag_eqs_neg hs
   have hP1 : (if !(if leProd (canonSide X) (canonSide Y)
@@ -1418,6 +1393,11 @@ private theorem preimage_ne_preimage2tr {X Y : ℕ × ℕ}
     rw [hfab] at hY
     exact hne (hP1.symm.trans hY)
 
+/-- Equal and unequal column counts contribute exactly one between `B` and `D`. -/
+private theorem column_indicators (x y : ℕ) :
+    (if x ≠ y then 1 else 0) + (if x = y then 1 else 0) = 1 := by
+  by_cases h : x = y <;> simp [h]
+
 /-- Fiber cards from the paper's case table (`lemma-mult`): each diagram
 has fiber card `[B]+[C]+[D]+[E]`. -/
 private theorem fiber_card_eq {N : ℕ} {X Y : ℕ × ℕ}
@@ -1426,6 +1406,7 @@ private theorem fiber_card_eq {N : ℕ} {X Y : ℕ × ℕ}
     (fiber N (X, Y)).card =
       (if X.2 ≠ Y.2 then 1 else 0) + (if X.1 = X.2 ∨ Y.1 = Y.2 then 1 else 0) +
       (if X.2 = Y.2 then 1 else 0) + (if X = Y.swap then 1 else 0) := by
+  rw [add_right_comm (if X.2 ≠ Y.2 then 1 else 0), column_indicators]
   by_cases sqX : X.1 = X.2
   · by_cases sqY : Y.1 = Y.2
     · exfalso
@@ -1437,16 +1418,7 @@ private theorem fiber_card_eq {N : ℕ} {X Y : ℕ × ℕ}
       have hcard : (fiber N (X, Y)).card = 2 := by
         rw [fiber_eq_pair_sqX hδ h2sq sqX sqY]
         exact Finset.card_pair_eq_two_iff.mpr preimage_ne_preimage2sqX
-      by_cases hcol : X.2 = Y.2
-      · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 0 :=
-          ite_eq_right (fun h => h hcol)
-        have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-        rw [hB, hC, hD, hE]
-        omega
-      · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-        have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 0 := ite_eq_right hcol
-        rw [hB, hC, hD, hE]
-        omega
+      rw [hcard, hC, hE]
   · by_cases sqY : Y.1 = Y.2
     · have hC : (if X.1 = X.2 ∨ Y.1 = Y.2 then (1:ℕ) else 0) = 1 :=
         ite_eq_left (Or.inr sqY)
@@ -1455,16 +1427,7 @@ private theorem fiber_card_eq {N : ℕ} {X Y : ℕ × ℕ}
       have hcard : (fiber N (X, Y)).card = 2 := by
         rw [fiber_eq_pair_sqY hδ h2sq sqX sqY]
         exact Finset.card_pair_eq_two_iff.mpr preimage_ne_preimage2sqY
-      by_cases hcol : X.2 = Y.2
-      · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 0 :=
-          ite_eq_right (fun h => h hcol)
-        have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-        rw [hB, hC, hD, hE]
-        omega
-      · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-        have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 0 := ite_eq_right hcol
-        rw [hB, hC, hD, hE]
-        omega
+      rw [hcard, hC, hE]
     · by_cases tr : X = Y.swap
       · by_cases heq : X = Y
         · exfalso
@@ -1480,32 +1443,14 @@ private theorem fiber_card_eq {N : ℕ} {X Y : ℕ × ℕ}
             rw [fiber_eq_pair_tr hδ sqX sqY tr]
             exact Finset.card_pair_eq_two_iff.mpr
               (preimage_ne_preimage2tr tr heq)
-          by_cases hcol : X.2 = Y.2
-          · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 0 :=
-              ite_eq_right (fun h => h hcol)
-            have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-            rw [hB, hC, hD, hE]
-            omega
-          · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-            have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 0 := ite_eq_right hcol
-            rw [hB, hC, hD, hE]
-            omega
+          rw [hcard, hC, hE]
       · have hC : (if X.1 = X.2 ∨ Y.1 = Y.2 then (1:ℕ) else 0) = 0 :=
           ite_eq_right (fun h => h.elim sqX sqY)
         have hE : (if X = Y.swap then (1:ℕ) else 0) = 0 := ite_eq_right tr
         have hcard : (fiber N (X, Y)).card = 1 := by
           rw [fiber_eq_singleton hδ sqX sqY tr]
           exact Finset.card_singleton _
-        by_cases hcol : X.2 = Y.2
-        · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 0 :=
-            ite_eq_right (fun h => h hcol)
-          have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-          rw [hB, hC, hD, hE]
-          omega
-        · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-          have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 0 := ite_eq_right hcol
-          rw [hB, hC, hD, hE]
-          omega
+        rw [hcard, hC, hE]
 
 /-- Summing fibers: `|A| = |B|+|C|+|D|+|E|` (`lemma-mult`). -/
 private theorem card_ATagged_eq (N : ℕ)
