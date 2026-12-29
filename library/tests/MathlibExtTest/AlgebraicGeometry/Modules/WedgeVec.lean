@@ -18,19 +18,19 @@ open MathlibExt.AlgebraicGeometry.CurveVectorBundles
 
 universe u v
 
-/-- Consumer with the original binders. -/
+/-- Consumer: no condition on `E₁` is needed. -/
 example {X : Scheme.{u}} {n : ℕ} (S : ShortComplex X.Modules) (hS : S.ShortExact)
-    (h₁ : IsVectorBundle S.X₁ n) (h₃ : IsLineBundle S.X₃) :
+    (h₃ : IsLineBundle S.X₃) :
     Epi (((Scheme.Modules.exteriorPower X n).map S.f ▷ S.X₂) ≫
       Scheme.Modules.wedgeVec n S.X₂) :=
-  Scheme.Modules.epi_whiskerRight_wedgeVec_of_shortExact S hS h₁ h₃
+  Scheme.Modules.epi_whiskerRight_wedgeVec_of_shortExact S hS h₃
 
 /-- The statement is universe polymorphic. -/
 example {X : Scheme.{v + 1}} (S : ShortComplex X.Modules) (hS : S.ShortExact)
-    (h₁ : IsVectorBundle S.X₁ 2) (h₃ : IsLineBundle S.X₃) :
+    (h₃ : IsLineBundle S.X₃) :
     Epi (((Scheme.Modules.exteriorPower X 2).map S.f ▷ S.X₂) ≫
       Scheme.Modules.wedgeVec 2 S.X₂) :=
-  Scheme.Modules.epi_whiskerRight_wedgeVec_of_shortExact S hS h₁ h₃
+  Scheme.Modules.epi_whiskerRight_wedgeVec_of_shortExact S hS h₃
 
 /-- The invertibility hypothesis is satisfiable: the structure sheaf is invertible. -/
 example (X : Scheme.{u}) : IsLineBundle (SheafOfModules.unit X.ringCatSheaf) :=

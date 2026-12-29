@@ -68,10 +68,11 @@ sheaves we compute the zero ideal locally, show it commutes with pullback and is
 for tensor products of sections.
 
 The main result `Scheme.Modules.exists_hom_tensorPow_three_support_zeroSchemeIdeal_eq` says that
-for a commutative group scheme over a field and an invertible sheaf `L` satisfying the
+for a group scheme over a commutative ring and an invertible sheaf `L` satisfying the
 theorem-of-the-square isomorphisms, every section `θ` of `L` yields a section of the tensor cube
 `SchemeModulesTensor.power L 3` whose zero support is the union of the preimages of the zero
-support of `θ` under the translations by `a`, `b` and `(a * b)⁻¹`.
+support of `θ` under the translations by `a`, `b` and `(a * b)⁻¹`. The setting of Mumford §6, a
+commutative group scheme over a field, is a special case.
 
 ## References
 
@@ -1009,12 +1010,15 @@ public theorem zeroSchemeIdeal_comp_le
   apply Scheme.Modules.le_zeroSchemeIdeal
   intro J hJ
   exact sInf_le fun U => (ZeroSchemeComp.coeffIdeal_comp_le s f U.1).trans (hJ U)
+-- Only a retraction of `f` is used, so `f` need only be a split monomorphism; an isomorphism, the
+-- case the name records, is the special case (instance `IsSplitMono.of_iso`). The name is kept
+-- for its callers.
 public theorem zeroSchemeIdeal_comp_eq_of_isIso
-    {X : Scheme.{u}} {M M' : X.Modules} (s : 𝟙_ X.Modules ⟶ M) (f : M ⟶ M') [IsIso f] :
+    {X : Scheme.{u}} {M M' : X.Modules} (s : 𝟙_ X.Modules ⟶ M) (f : M ⟶ M') [IsSplitMono f] :
     zeroSchemeIdeal (s ≫ f) = zeroSchemeIdeal s := by
   refine le_antisymm (zeroSchemeIdeal_comp_le s f) ?_
-  have h := zeroSchemeIdeal_comp_le (s ≫ f) (inv f)
-  rwa [Category.assoc, IsIso.hom_inv_id, Category.comp_id] at h
+  have h := zeroSchemeIdeal_comp_le (s ≫ f) (retraction f)
+  rwa [Category.assoc, IsSplitMono.id, Category.comp_id] at h
 end AlgebraicGeometry.Scheme.Modules
 
 namespace MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
@@ -1658,7 +1662,7 @@ open scoped CategoryTheory.MonObj
 
 namespace TranslateProduct
 
-variable {k : Type u} [Field k] {X : Scheme.{u}} (t : X ⟶ Spec (CommRingCat.of k)) [GrpObj
+variable {k : Type u} [CommRing k] {X : Scheme.{u}} (t : X ⟶ Spec (CommRingCat.of k)) [GrpObj
     (Over.mk t)]
 
 noncomputable abbrev T (x : Over.mk (𝟙 (Spec (CommRingCat.of k))) ⟶ Over.mk t) : X ⟶ X :=
@@ -1699,8 +1703,8 @@ end TranslateProduct
 
 open TranslateProduct in
 private theorem exists_hom_tensorPow_three_aux
-    (k : Type u) [Field k] {X : Scheme.{u}} (t : X ⟶ Spec (CommRingCat.of k))
-    [GrpObj (Over.mk t)] [IsCommMonObj (Over.mk t)]
+    (k : Type u) [CommRing k] {X : Scheme.{u}} (t : X ⟶ Spec (CommRingCat.of k))
+    [GrpObj (Over.mk t)]
     (L : X.Modules) (hL : IsLineBundle L)
     (hsq : ∀ x y : Over.mk (𝟙 (Spec (CommRingCat.of k))) ⟶ Over.mk t,
       Nonempty (
@@ -1759,15 +1763,16 @@ end translate_product
 end AlgebraicGeometry.Scheme.Modules
 
 open scoped CategoryTheory.MonObj in
-/-- For a commutative group scheme `t : X ⟶ Spec k` over a field and an invertible sheaf `L` with
+/-- For a group scheme `t : X ⟶ Spec k` over a commutative ring and an invertible sheaf `L` with
 the theorem-of-the-square isomorphisms `hsq`, every section `θ` of `L` gives a section of the
 tensor cube `SchemeModulesTensor.power L 3` whose zero support is the union of the preimages of
 the zero support of `θ` under the translations `g ↦ g * a`, `g ↦ g * b` and `g ↦ g * (a * b)⁻¹`,
-that is, of the zero supports of the pullbacks of `θ` along these translations. -/
+that is, of the zero supports of the pullbacks of `θ` along these translations. No commutativity
+or field hypothesis is needed. -/
 public theorem
     AlgebraicGeometry.Scheme.Modules.exists_hom_tensorPow_three_support_zeroSchemeIdeal_eq
-    (k : Type u) [Field k] {X : Scheme.{u}} (t : X ⟶ Spec (CommRingCat.of k))
-    [GrpObj (Over.mk t)] [IsCommMonObj (Over.mk t)]
+    (k : Type u) [CommRing k] {X : Scheme.{u}} (t : X ⟶ Spec (CommRingCat.of k))
+    [GrpObj (Over.mk t)]
     (L : X.Modules) (hL : IsLineBundle L)
     (hsq : ∀ x y : Over.mk (𝟙 (Spec (CommRingCat.of k))) ⟶ Over.mk t,
       Nonempty (

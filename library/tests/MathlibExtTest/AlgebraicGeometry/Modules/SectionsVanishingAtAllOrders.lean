@@ -22,17 +22,19 @@ namespace MathlibExtTest.SectionsVanishingAtAllOrders
 noncomputable example {X : Scheme.{u}} (E : X.Modules) (x : X) :
     Module (X.presheaf.stalk x) (E.presheaf.stalk x) := inferInstance
 
-/-- The statement, in the generality of its hypotheses. -/
-example {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X] (x : X) {E : X.Modules}
-    {r : ℕ} (hE : IsVectorBundle E r) (s : Γ(E, ⊤))
+/-- The statement, in the generality of its hypotheses: only the local ring at `x` is assumed
+noetherian. -/
+example {X : Scheme.{u}} [IsIntegral X] (x : X) [IsNoetherianRing (X.presheaf.stalk x)]
+    {E : X.Modules} {r : ℕ} (hE : IsVectorBundle E r) (s : Γ(E, ⊤))
     (hs : ∀ n : ℕ, E.presheaf.germ ⊤ x trivial s ∈
       IsLocalRing.maximalIdeal (X.presheaf.stalk x) ^ (n + 1) •
         (⊤ : Submodule (X.presheaf.stalk x) (E.presheaf.stalk x))) :
     s = 0 :=
   Scheme.Modules.eq_zero_of_forall_germ_mem_maximalIdeal_pow_smul_top x hE s hs
 
-/-- In the language of the quotients `E_x / 𝔪_x^{n+1} E_x`: a global section whose germ has
-zero image in all of them is zero. -/
+/-- In the language of the quotients `E_x / 𝔪_x^{n+1} E_x`, on an integral locally noetherian
+scheme: a global section whose germ has zero image in all
+of them is zero. -/
 example {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X] (x : X) {E : X.Modules}
     {r : ℕ} (hE : IsVectorBundle E r) (s : Γ(E, ⊤))
     (hs : ∀ n : ℕ, Submodule.Quotient.mk (p := IsLocalRing.maximalIdeal (X.presheaf.stalk x) ^
