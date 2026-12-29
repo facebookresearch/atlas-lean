@@ -12,7 +12,11 @@ Generators of the kernel together with generators of the whole group give an exp
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
+
+## Expansion
+
+This node is still to be broken down. Its proof is not in the source read here, which states the lemma as an observation without proof (Section 3.4, p. 11).
 
 ## Sources
 
