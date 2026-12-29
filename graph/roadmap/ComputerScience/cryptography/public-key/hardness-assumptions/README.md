@@ -44,7 +44,10 @@
 - [Random LWE experiment](lwe-rand.md)
 - [Decision LWE advantage](lwe-advantage.md)
 - [Decision learning-with-errors assumption](learning-with-errors.md)
-- [Regev's public-key encryption from learning with errors](regev-s-public-key-encryption-from-learning.md)
+- [Regev's LWE public-key cryptosystem](regev-lwe-cryptosystem.md)
+- [Decryption error of Regev's cryptosystem](regev-decryption-error.md)
+- [Regev's parameters make decryption errors negligible](regev-parameters-negligible-decryption-error.md)
+- [Semantic security of Regev's cryptosystem from learning with errors](regev-semantic-security.md)
 
 ## Key-indexed trapdoor functions
 
