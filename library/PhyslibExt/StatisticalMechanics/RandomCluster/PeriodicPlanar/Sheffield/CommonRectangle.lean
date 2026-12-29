@@ -153,144 +153,61 @@ lemma PeriodicPlaneEmbedding.exists_commonSquare_fourBoundaryPlacements
       mu hFKG hTI hunique buffer hbuffer 0
   let M : Nat → Nat := fun N =>
     max (max (radiusL N) (radiusR N)) (max (radiusB N) (radiusT N))
-  have hL (N : Nat) : radiusL N ≤ M N := by simp [M]
-  have hR (N : Nat) : radiusR N ≤ M N := by simp [M]
-  have hB (N : Nat) : radiusB N ≤ M N := by simp [M]
-  have hT (N : Nat) : radiusT N ≤ M N := by simp [M]
+  have hL (N : Nat) : (radiusL N : Real) ≤ M N := by simp [M]
+  have hR (N : Nat) : (radiusR N : Real) ≤ M N := by simp [M]
+  have hB (N : Nat) : (radiusB N : Real) ≤ M N := by simp [M]
+  have hT (N : Nat) : (radiusT N : Real) ≤ M N := by simp [M]
+  have hdouble {N : Nat} {r : Real} (h : r ≤ M N) : 0 + r ≤ 2 * (M N : Real) := by
+    rw [zero_add]
+    exact h.trans (le_mul_of_one_le_left (Nat.cast_nonneg _) one_le_two)
   have leftData := hleft
     (fun N => 2 * (M N : Real))
     (fun N => -(M N : Real)) (fun N => (M N : Real))
-    (by
-      intro N
-      have h : (radiusL N : Real) ≤ M N := by
-        exact_mod_cast hL N
-      linarith)
-    (by
-      intro N
-      have h : (radiusL N : Real) ≤ M N := by
-        exact_mod_cast hL N
-      linarith)
-    (by intro N; exact_mod_cast hL N)
+    (fun N => hdouble (hL N)) (fun N => neg_le_neg (hL N)) hL
   have rightData := hright
     (fun N => -(2 * (M N : Real)))
     (fun N => -(M N : Real)) (fun N => (M N : Real))
-    (by
-      intro N
-      have h : (radiusR N : Real) ≤ M N := by
-        exact_mod_cast hR N
-      linarith)
-    (by
-      intro N
-      have h : (radiusR N : Real) ≤ M N := by
-        exact_mod_cast hR N
-      linarith)
-    (by intro N; exact_mod_cast hR N)
+    (fun N => neg_le_neg (hdouble (hR N))) (fun N => neg_le_neg (hR N)) hR
   have bottomData := hbottom
     (fun N => -(M N : Real)) (fun N => (M N : Real))
     (fun N => 2 * (M N : Real))
-    (by
-      intro N
-      have h : (radiusB N : Real) ≤ M N := by
-        exact_mod_cast hB N
-      linarith)
-    (by intro N; exact_mod_cast hB N)
-    (by
-      intro N
-      have h : (radiusB N : Real) ≤ M N := by
-        exact_mod_cast hB N
-      linarith)
+    (fun N => neg_le_neg (hB N)) hB (fun N => hdouble (hB N))
   have topData := htop
     (fun N => -(M N : Real)) (fun N => (M N : Real))
     (fun N => -(2 * (M N : Real)))
-    (by
-      intro N
-      have h : (radiusT N : Real) ≤ M N := by
-        exact_mod_cast hT N
-      linarith)
-    (by intro N; exact_mod_cast hT N)
-    (by
-      intro N
-      have h : (radiusT N : Real) ≤ M N := by
-        exact_mod_cast hT N
-      linarith)
+    (fun N => neg_le_neg (hT N)) hT (fun N => neg_le_neg (hdouble (hT N)))
   refine ⟨M, baseL, baseR, baseB, baseT, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro N x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have hy' : y ∈ E.rectVertices 0 (2 * (M N : Real))
-        (-(M N : Real)) (M N : Real) := by simpa using leftData.1 N hy
-    have hmem := (E.shift_mem_rectVertices (commonRectLeftShift M N)
-      0 (2 * M N) (-(M N : Real)) (M N : Real) y).2
-        hy'
-    convert hmem using 1
-    simp [commonRectLeftShift]
-    ring_nf
-  · intro N x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have hy' : y ∈ E.rectVertices (-(2 * (M N : Real))) 0
-        (-(M N : Real)) (M N : Real) := by simpa using rightData.1 N hy
-    have hmem := (E.shift_mem_rectVertices (commonRectRightShift M N)
-      (-(2 * (M N : Real))) 0 (-(M N : Real)) (M N : Real) y).2
-        hy'
-    convert hmem using 1
-    simp [commonRectRightShift]
-    ring_nf
-  · intro N x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have hy' : y ∈ E.rectVertices (-(M N : Real)) (M N : Real)
-        0 (2 * (M N : Real)) := by simpa using bottomData.1 N hy
-    have hmem := (E.shift_mem_rectVertices (commonRectBottomShift M N)
-      (-(M N : Real)) (M N : Real) 0 (2 * M N) y).2
-        hy'
-    convert hmem using 1
-    simp [commonRectBottomShift]
-    ring_nf
-  · intro N x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have hy' : y ∈ E.rectVertices (-(M N : Real)) (M N : Real)
-        (-(2 * (M N : Real))) 0 := by simpa using topData.1 N hy
-    have hmem := (E.shift_mem_rectVertices (commonRectTopShift M N)
-      (-(M N : Real)) (M N : Real) (-(2 * (M N : Real))) 0 y).2
-        hy'
-    convert hmem using 1
-    simp [commonRectTopShift]
-    ring_nf
-  · apply leftData.2.congr'
-    filter_upwards with N
-    symm
-    have h := E.rectLeftConnection_translate_measureReal_eq mu hTI
-        (commonRectLeftShift M N) 0 (2 * M N)
-          (-(M N : Real)) (M N : Real)
-          (P.shift (baseL N) '' (P.orbitBox N : Set V))
-    convert h using 1
-    simp [commonRectLeftShift]
-    ring_nf
-  · apply rightData.2.congr'
-    filter_upwards with N
-    symm
-    have h := E.rectRightConnection_translate_measureReal_eq mu hTI
-        (commonRectRightShift M N) (-(2 * (M N : Real))) 0
-          (-(M N : Real)) (M N : Real)
-          (P.shift (baseR N) '' (P.orbitBox N : Set V))
-    convert h using 1 <;> simp [commonRectRightShift]
-    ring_nf
-  · apply bottomData.2.congr'
-    filter_upwards with N
-    symm
-    have h := E.rectBottomConnection_translate_measureReal_eq mu hTI
-        (commonRectBottomShift M N) (-(M N : Real)) (M N : Real)
-          0 (2 * M N)
-          (P.shift (baseB N) '' (P.orbitBox N : Set V))
-    convert h using 1
-    simp [commonRectBottomShift]
-    ring_nf
-  · apply topData.2.congr'
-    filter_upwards with N
-    symm
-    have h := E.rectTopConnection_translate_measureReal_eq mu hTI
-        (commonRectTopShift M N) (-(M N : Real)) (M N : Real)
-          (-(2 * (M N : Real))) 0
-          (P.shift (baseT N) '' (P.orbitBox N : Set V))
-    convert h using 1 <;> simp [commonRectTopShift]
-    ring_nf
+  · intro N
+    refine (Set.image_mono (leftData.1 N)).trans ?_
+    simp [E.shift_image_rectVertices, commonRectLeftShift, two_mul]
+  · intro N
+    refine (Set.image_mono (rightData.1 N)).trans ?_
+    simp [E.shift_image_rectVertices, commonRectRightShift, two_mul]
+  · intro N
+    refine (Set.image_mono (bottomData.1 N)).trans ?_
+    simp [E.shift_image_rectVertices, commonRectBottomShift, two_mul]
+  · intro N
+    refine (Set.image_mono (topData.1 N)).trans ?_
+    simp [E.shift_image_rectVertices, commonRectTopShift, two_mul]
+  · refine Tendsto.congr (fun N => ?_) leftData.2
+    simpa [commonRectLeftShift, two_mul] using
+      (E.rectLeftConnection_translate_measureReal_eq mu hTI (commonRectLeftShift M N)
+        0 (2 * M N) (-(M N : Real)) (M N)
+        (P.shift (baseL N) '' (P.orbitBox N : Set V))).symm
+  · refine Tendsto.congr (fun N => ?_) rightData.2
+    simpa [commonRectRightShift, two_mul] using
+      (E.rectRightConnection_translate_measureReal_eq mu hTI (commonRectRightShift M N)
+        (-(2 * (M N : Real))) 0 (-(M N : Real)) (M N)
+        (P.shift (baseR N) '' (P.orbitBox N : Set V))).symm
+  · refine Tendsto.congr (fun N => ?_) bottomData.2
+    simpa [commonRectBottomShift, two_mul] using
+      (E.rectBottomConnection_translate_measureReal_eq mu hTI (commonRectBottomShift M N)
+        (-(M N : Real)) (M N) 0 (2 * M N)
+        (P.shift (baseB N) '' (P.orbitBox N : Set V))).symm
+  · refine Tendsto.congr (fun N => ?_) topData.2
+    simpa [commonRectTopShift, two_mul] using
+      (E.rectTopConnection_translate_measureReal_eq mu hTI (commonRectTopShift M N)
+        (-(M N : Real)) (M N) (-(2 * (M N : Real))) 0
+        (P.shift (baseT N) '' (P.orbitBox N : Set V))).symm
 
 end StatMech.FK.PeriodicPlanar
