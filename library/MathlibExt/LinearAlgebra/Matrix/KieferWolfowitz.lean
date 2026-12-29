@@ -70,8 +70,11 @@ namespace OptimalDesign
 
 variable {ι : Type*} [Fintype ι] {d : ℕ}
 
-/-- Tracing a matrix against an outer product evaluates its quadratic form. -/
-private theorem trace_outer (A : Matrix (Fin d) (Fin d) ℝ) (z : Fin d → ℝ) :
+/-- **The trace of a matrix times an outer product is its quadratic form.** For a real
+$d \times d$ matrix $A$ and $z \in \mathbb R^d$, $\operatorname{tr}(A z z^\top) = z^\top A z$.
+
+Source: derived here. -/
+public theorem trace_outer (A : Matrix (Fin d) (Fin d) ℝ) (z : Fin d → ℝ) :
     (A * vecMulVec z z).trace = z ⬝ᵥ (A *ᵥ z) := by
   rw [mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
 
@@ -82,8 +85,14 @@ private theorem trace_info (x : ι → Fin d → ℝ) (w v : ι → ℝ) :
   rw [Matrix.mul_sum, trace_sum]
   simp only [Matrix.mul_smul, trace_smul, trace_outer, smul_eq_mul, sensitivity]
 
-/-- At an invertible design the weighted leverages sum to the dimension. -/
-private theorem sum_lev (x : ι → Fin d → ℝ) (w : ι → ℝ) (hM : IsUnit (informationMatrix x w)) :
+/-- **At weights with invertible information matrix, the weighted sensitivities sum to the
+dimension.** Let $x_i \in \mathbb R^d$ for $i$ in a finite set and let $w_i$ be real weights, which
+need not be nonnegative nor sum to $1$, whose information matrix $M(w) = \sum_i w_i x_i x_i^\top$ is
+invertible. Then $\sum_i w_i \, x_i^\top M(w)^{-1} x_i = d$.
+
+Source: a step of the proof of T. Lattimore and C. Szepesvári, *Bandit Algorithms*, Cambridge
+University Press (2020), Chapter 21, §21.1, Theorem 21.1, there for probability designs. -/
+public theorem sum_lev (x : ι → Fin d → ℝ) (w : ι → ℝ) (hM : IsUnit (informationMatrix x w)) :
     ∑ i, w i * sensitivity x w i = (d : ℝ) := by
   rw [← trace_info x w w, nonsing_inv_mul _ ((informationMatrix x w).isUnit_iff_isUnit_det.mp hM),
     trace_one, Fintype.card_fin]
