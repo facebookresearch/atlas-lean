@@ -1390,6 +1390,33 @@ private theorem bitEncode_of_triples :
     obtain ⟨T, hTlen, hT⟩ := ih rest (by simp at hlen; omega) hrest
     exact ⟨b :: T, by simp [hTlen], by rw [hT]; rfl⟩
 
+-- After the column scan, the row increment preserves the graph size and advances the row.
+private theorem valRowInc_detRun {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T : Bool)
+    {x : List Bool} (pos : Fin (x.length + 2)) {i n : ℕ}
+    {rg rg' : Fin (5 + 2 * a + foDepth ψ) → Fin (2 ^ x.length.size)}
+    (hi : i < n) (hrN : (rg (rN a (foDepth ψ))).val = n) (hrI : (rg (rI a (foDepth ψ))).val = i)
+    (hcol : ∀ r ≠ rJ a (foDepth ψ),
+      rg' r = Function.update rg (rJ a (foDepth ψ)) ⟨0, Nat.pow_pos (by omega)⟩ r) :
+    let d := foDepth ψ
+    let P := mainProg a ha ψ b0 b1F b1T
+    ∃ rg'', DetRun P x ⟨.valRowInc, pos, rg'⟩ ⟨.valRowCheck, pos, rg''⟩ ∧
+      (rg'' (rN a d)).val = n ∧ (rg'' (rI a d)).val = i + 1 ∧
+      ∀ r, r ≠ rI a d → r ≠ rJ a d → rg'' r = rg r := by
+  intro d P
+  have hpres : ∀ r ≠ rJ a d, rg' r = rg r := fun r h => by
+    rw [hcol r h, Function.update_of_ne h]
+  have hI : (rg' (rI a d)).val = i := by rw [hpres _ (by simp [rI, rJ]), hrI]
+  have hlt : (rg' (rI a d)).val + 1 < 2 ^ x.length.size := by
+    have := (rg (rN a d)).isLt
+    rw [hrN] at this
+    omega
+  refine ⟨Function.update rg' (rI a d) ⟨(rg' (rI a d)).val + 1, hlt⟩,
+    detRun_one (detStep_incOk rfl hlt), ?_, ?_, fun r h₁ h₂ => ?_⟩
+  · rw [Function.update_of_ne (by simp [rN, rI] : rN a d ≠ rI a d),
+      hpres _ (by simp [rN, rJ]), hrN]
+  · rw [Function.update_self]; exact congrArg Nat.succ hI
+  · rw [Function.update_of_ne h₁, hpres r h₂]
+
 private theorem valTriples_detRun {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T : Bool)
     (x : List Bool) (startOff n : ℕ) (hstart : startOff ≤ x.length)
     (pos₀ : Fin (x.length + 2)) (hp₀ : pos₀.val = startOff + 1)
@@ -1529,26 +1556,14 @@ private theorem valTriples_detRun {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T
         hcol n 0 (i * n) pos₁ rg1 (by omega) (Nat.zero_le _) hblt hp
           (by simp [rg1, Function.update_of_ne (by simp [rN, rJ] : rN a d ≠ rJ a d), hrN'])
           (by simp [rg1])
-      have hltI : (rg₂ (rI a d)).val + 1 < 2 ^ x.length.size := by
-        have := hbound (by omega)
-        rw [hpresC (rI a d) (by simp [rI, rJ])]
-        simp [rg1, Function.update_of_ne (by simp [rI, rJ] : rI a d ≠ rJ a d), hrI']; omega
-      have h3 := detRun_one (detStep_incOk (P := P) (x := x) (c :=
-        ⟨.valRowInc, pos₂, rg₂⟩) rfl hltI)
-      set rg₃ := Function.update rg₂ (rI a d) ⟨(rg₂ (rI a d)).val + 1, hltI⟩
+      obtain ⟨rg₃, h3, hN₃, hI₃, hpres₃⟩ :=
+        valRowInc_detRun ha ψ b0 b1F b1T pos₂ hilt hrN' hrI' hpresC
       obtain ⟨pos₃, rg₄, hpos₃, hrest, hpresR⟩ :=
         ih (i + 1) pos₂ rg₃ (by omega) (by omega)
-          (by rw [hpos₂, Nat.sub_zero, ← Nat.add_one_mul])
-          (by simp [rg₃, Function.update_of_ne (by simp [rN, rI] : rN a d ≠ rI a d),
-            hpresC (rN a d) (by simp [rN, rJ]), rg1,
-            Function.update_of_ne (by simp [rN, rJ] : rN a d ≠ rJ a d), hrN'])
-          (by simp [rg₃, hpresC (rI a d) (by simp [rI, rJ]), rg1,
-            Function.update_of_ne (by simp [rI, rJ] : rI a d ≠ rJ a d), hrI'])
+          (by rw [hpos₂, Nat.sub_zero, ← Nat.add_one_mul]) hN₃ hI₃
       refine ⟨pos₃, rg₄, hpos₃,
         detRun_trans h1 (detRun_trans h2 (detRun_trans hcolRun (detRun_trans h3 hrest))),
-        fun r h1' h2' => by
-          rw [hpresR r h1' h2']
-          simp [rg₃, Function.update_of_ne h1', hpresC r h2', rg1, Function.update_of_ne h2']⟩
+        fun r hI hJ => (hpresR r hI hJ).trans (hpres₃ r hI hJ)⟩
   have hinit := detRun_one (detStep_zero (P := P) (x := x) (c := ⟨.valRowInit, pos₀, regs⟩) rfl)
   set rg0 := Function.update regs (rI a d) ⟨0, Nat.pow_pos (by omega)⟩
   obtain ⟨posEnd, rgEnd, hposEnd, hrowRun, hpres⟩ :=
@@ -1730,21 +1745,11 @@ private theorem valTriples_sound {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T 
         hcolS n 0 (i * n) pos₁ rg1 (by omega) (Nat.zero_le _) hp
           (by simp [rg1, Function.update_of_ne (by simp [rN, rJ] : rN a d ≠ rJ a d), hrN'])
           (by simp [rg1]) ((detRun_acceptsFrom_iff h1).mp hac)
-      have hltI : (rg₂ (rI a d)).val + 1 < 2 ^ x.length.size := by
-        have := (rg (rN a d)).isLt; rw [hrN'] at this
-        rw [hpresC (rI a d) (by simp [rI, rJ])]
-        simp [rg1, Function.update_of_ne (by simp [rI, rJ] : rI a d ≠ rJ a d), hrI']; omega
-      have h2 := detRun_one (detStep_incOk (P := P) (x := x) (c :=
-        ⟨.valRowInc, pos₂, rg₂⟩) rfl hltI)
-      set rg₃ := Function.update rg₂ (rI a d) ⟨(rg₂ (rI a d)).val + 1, hltI⟩
+      obtain ⟨rg₃, h2, hN₃, hI₃, _⟩ :=
+        valRowInc_detRun ha ψ b0 b1F b1T pos₂ hilt hrN' hrI' hpresC
       obtain ⟨pos₃, rg₄, hpos₃, hlen₃, htriR, hacEnd⟩ :=
         ih (i + 1) pos₂ rg₃ (by omega) (by omega)
-          (by rw [hpos₂, Nat.sub_zero, ← Nat.add_one_mul])
-          (by simp [rg₃, Function.update_of_ne (by simp [rN, rI] : rN a d ≠ rI a d),
-            hpresC (rN a d) (by simp [rN, rJ]), rg1,
-            Function.update_of_ne (by simp [rN, rJ] : rN a d ≠ rJ a d), hrN'])
-          (by simp [rg₃, hpresC (rI a d) (by simp [rI, rJ]), rg1,
-            Function.update_of_ne (by simp [rI, rJ] : rI a d ≠ rJ a d), hrI'])
+          (by rw [hpos₂, Nat.sub_zero, ← Nat.add_one_mul]) hN₃ hI₃
           ((detRun_acceptsFrom_iff h2).mp hac2)
       refine ⟨pos₃, rg₄, hpos₃, hlen₃, fun idx hlo hhi => ?_, hacEnd⟩
       by_cases hin : idx < (i + 1) * n
@@ -1780,6 +1785,202 @@ private theorem valTriples_sound {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T 
   have := htri idx (by simp) hidx
   simpa [List.getElem?_drop, ← Nat.add_assoc] using this
 
+-- Both initialization and copying write the U registers in order, leaving all others alone.
+private theorem fillU_detRun {a d : ℕ} (ha : 0 < a) {ψ : TCFO}
+    (P : RegProg (5 + 2 * a + d) (MainL a ψ)) {x : List Bool} (pos : Fin (x.length + 2))
+    (regs : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size))
+    (label : Fin a → MainL a ψ) (value : Fin a → Fin (2 ^ x.length.size))
+    (step : ∀ c rg, (∀ r, (∀ j, r ≠ rU a d j) → rg r = regs r) →
+      DetStepTo P x ⟨label c, pos, rg⟩
+        ⟨if h : c.val + 1 < a then label ⟨c.val + 1, h⟩ else .checkMaxCopy ⟨0, ha⟩,
+          pos, Function.update rg (rU a d c) (value c)⟩) :
+    ∃ rg, DetRun P x ⟨label ⟨0, ha⟩, pos, regs⟩ ⟨.checkMaxCopy ⟨0, ha⟩, pos, rg⟩ ∧
+      (∀ c, rg (rU a d c) = value c) ∧ (∀ r, (∀ c, r ≠ rU a d c) → rg r = regs r) := by
+  have loop : ∀ (rem i : ℕ) (rg : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)),
+      a - i = rem → (∀ c : Fin a, c.val < i → rg (rU a d c) = value c) →
+      (∀ r, (∀ c, r ≠ rU a d c) → rg r = regs r) →
+      ∃ rg', DetRun P x ⟨if h : i < a then label ⟨i, h⟩ else .checkMaxCopy ⟨0, ha⟩, pos, rg⟩
+          ⟨.checkMaxCopy ⟨0, ha⟩, pos, rg'⟩ ∧
+        (∀ c, rg' (rU a d c) = value c) ∧ (∀ r, (∀ c, r ≠ rU a d c) → rg' r = regs r) := by
+    intro rem
+    induction rem with
+    | zero =>
+      intro i rg hrem hdone hoth
+      rw [dite_eq_right (by omega : ¬ i < a)]
+      exact ⟨rg, .refl _, fun c => hdone c (by omega), hoth⟩
+    | succ rem ih =>
+      intro i rg hrem hdone hoth
+      have hi : i < a := by omega
+      rw [dite_eq_left hi]
+      let rg₂ := Function.update rg (rU a d ⟨i, hi⟩) (value ⟨i, hi⟩)
+      have hdone₂ : ∀ c : Fin a, c.val < i + 1 → rg₂ (rU a d c) = value c := by
+        intro c hc
+        rcases Nat.lt_succ_iff_lt_or_eq.mp hc with hlt | heq
+        · have hne : rU a d c ≠ rU a d ⟨i, hi⟩ := by simp [rU, Fin.ext_iff]; omega
+          exact (Function.update_of_ne hne _ _).trans (hdone c hlt)
+        · have : c = ⟨i, hi⟩ := Fin.ext heq
+          subst c; exact Function.update_self ..
+      obtain ⟨rg', hrest, hU, hO⟩ := ih (i + 1) rg₂ (by omega) hdone₂ fun r h =>
+        (Function.update_of_ne (h ⟨i, hi⟩) _ _).trans (hoth r h)
+      exact ⟨rg', .head (step ⟨i, hi⟩ rg hoth) hrest, hU, hO⟩
+  simpa only [dite_eq_left ha] using
+    loop a 0 regs (by omega) (fun _ hc => absurd hc (Nat.not_lt_zero _)) (fun _ _ => rfl)
+
+-- Each component consumes exactly one guess and one range check on an accepting run.
+private theorem guessV_steps_iff {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T : Bool)
+    {x : List Bool} (pos : Fin (x.length + 2)) {n : ℕ}
+    (regs : Fin (5 + 2 * a + foDepth ψ) → Fin (2 ^ x.length.size))
+    (hrN : (regs (rN a (foDepth ψ))).val = n)
+    {cf : RegCfg (5 + 2 * a + foDepth ψ) (MainL a ψ) x}
+    (hacc : (mainProg a ha ψ b0 b1F b1T).inst cf.label = .accept) (k : ℕ) :
+    let d := foDepth ψ
+    let P := mainProg a ha ψ b0 b1F b1T
+    Relation.RelatesInSteps (RegStep P x) ⟨.guessV ⟨0, ha⟩, pos, regs⟩ cf k ↔
+      ∃ (t : Fin a → Fin n) (rg : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)) (k' : ℕ),
+        k = k' + 2 * a ∧ (∀ c, (rg (rV a d c)).val = (t c).val) ∧
+        (∀ r, (∀ c, r ≠ rV a d c) → rg r = regs r) ∧
+        Relation.RelatesInSteps (RegStep P x) ⟨.fo .entry, pos, rg⟩ cf k' := by
+  intro d P
+  have loop : ∀ (rem i : ℕ) (rg : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)) (l : ℕ),
+      a - i = rem → (rg (rN a d)).val = n →
+      (Relation.RelatesInSteps (RegStep P x)
+        ⟨if h : i < a then .guessV ⟨i, h⟩ else .fo .entry, pos, rg⟩ cf l ↔
+        ∃ (rg' : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)) (l' : ℕ),
+          l = l' + 2 * rem ∧ (∀ c : Fin a, i ≤ c.val → (rg' (rV a d c)).val < n) ∧
+          (∀ r, (∀ c : Fin a, i ≤ c.val → r ≠ rV a d c) → rg' r = rg r) ∧
+          Relation.RelatesInSteps (RegStep P x) ⟨.fo .entry, pos, rg'⟩ cf l') := by
+    intro rem
+    induction rem with
+    | zero =>
+      intro i rg l hrem _
+      rw [dite_eq_right (by omega : ¬ i < a)]
+      constructor
+      · exact fun h => ⟨rg, l, rfl, fun c hc => by omega, fun _ _ => rfl, h⟩
+      · rintro ⟨rg', l', rfl, _, hpr, h⟩
+        have : rg' = rg := funext fun r => hpr r fun c hc => by omega
+        subst rg'; exact h
+    | succ rem ih =>
+      intro i rg l hrem hN
+      have hi : i < a := by omega
+      rw [dite_eq_left hi]
+      let put := fun v => Function.update rg (rV a d ⟨i, hi⟩) v
+      have keepN (v) : (put v (rN a d)).val = n := by
+        simp [put, Function.update_of_ne (by simp [rN, rV] : rN a d ≠ rV a d ⟨i, hi⟩), hN]
+      have check (v : Fin (2 ^ x.length.size)) (hv : v.val < n) :
+          DetStepTo P x ⟨.checkV ⟨i, hi⟩, pos, put v⟩
+            ⟨if h : i + 1 < a then .guessV ⟨i + 1, h⟩ else .fo .entry, pos, put v⟩ := by
+        apply detStep_ltYes rfl
+        change (put v (rV a d ⟨i, hi⟩)).val < (put v (rN a d)).val
+        rw [keepN]; simpa [put] using hv
+      constructor
+      · intro h
+        rcases relatesInSteps_head_cases h with ⟨_, rfl⟩ | ⟨cmid, l₁, hl₁, hst, hrest⟩
+        · simp [mainProg] at hacc
+        obtain ⟨v, rfl⟩ := regStep_guess_inv (P := P) (x := x) rfl hst
+        have hv : v.val < n := by
+          by_contra hn
+          have hno := detRun_one (detStep_ltNo (P := P) (x := x)
+            (c := ⟨.checkV ⟨i, hi⟩, pos, put v⟩) rfl (by
+              change ¬ (put v (rV a d ⟨i, hi⟩)).val < (put v (rN a d)).val
+              rw [keepN]; simpa [put] using hn))
+          exact not_acceptsFrom_of_reject rfl
+            ((detRun_acceptsFrom_iff hno).mp ⟨cf, hrest.reflTransGen, hacc⟩)
+        rcases relatesInSteps_head_cases hrest with ⟨_, rfl⟩ | ⟨cnext, l₂, hl₂, hc, ht⟩
+        · exact absurd hacc (check v hv).2
+        have heq := ((check v hv).1 cnext).mp hc
+        subst cnext
+        obtain ⟨rg', l', hl', hlt, hpr, hf⟩ := (ih (i + 1) (put v) l₂ (by omega) (keepN v)).mp ht
+        refine ⟨rg', l', by omega, fun c h => ?_, fun r h => ?_, hf⟩
+        · rcases Nat.eq_or_lt_of_le h with heq | hgt
+          · have : c = ⟨i, hi⟩ := Fin.ext heq.symm
+            subst c
+            rw [hpr _ (fun c' hc' => by simp [rV, Fin.ext_iff]; omega)]
+            simpa [put] using hv
+          · exact hlt c hgt
+        · rw [hpr r (fun c hc => h c (by omega))]
+          exact Function.update_of_ne (h ⟨i, hi⟩ le_rfl) _ _
+      · rintro ⟨rg', l', hl', hlt, hpr, hf⟩
+        let v := rg' (rV a d ⟨i, hi⟩)
+        have hv : v.val < n := hlt ⟨i, hi⟩ le_rfl
+        have hpr' : ∀ r, (∀ c : Fin a, i + 1 ≤ c.val → r ≠ rV a d c) → rg' r = put v r := by
+          intro r hr
+          by_cases hri : r = rV a d ⟨i, hi⟩
+          · subst r; simp [put, v]
+          · rw [show put v r = rg r from Function.update_of_ne hri _ _]
+            exact hpr r fun c hc => by
+              rcases Nat.eq_or_lt_of_le hc with heq | hgt
+              · have : c = ⟨i, hi⟩ := Fin.ext heq.symm
+                subst c; exact hri
+              · exact hr c hgt
+        have hnext := (ih (i + 1) (put v) (l' + 2 * rem) (by omega) (keepN v)).mpr
+          ⟨rg', l', rfl, fun c hc => hlt c (by omega), hpr', hf⟩
+        rw [show l = l' + 2 * rem + 1 + 1 by omega]
+        exact (hnext.head _ _ _ _ (((check v hv).1 _).mpr rfl)).head _ _ _ _ (.guess rfl v)
+  have h := loop a 0 regs k (by omega) hrN
+  rw [dite_eq_left ha] at h
+  rw [h]
+  constructor
+  · rintro ⟨rg, k', hk, hlt, hpr, hf⟩
+    exact ⟨fun c => ⟨(rg (rV a d c)).val, hlt c (Nat.zero_le _)⟩, rg, k', hk,
+      fun _ => rfl, fun r hr => hpr r fun c _ => hr c, hf⟩
+  · rintro ⟨t, rg, k', hk, hV, hpr, hf⟩
+    exact ⟨rg, k', hk, fun c _ => by rw [hV c]; exact (t c).isLt,
+      fun r hr => hpr r fun c => hr c (Nat.zero_le _), hf⟩
+
+-- Loop invariant at the start of each reachability step.
+private def SourceMatches {a d n m : ℕ} (u : Fin a → Fin n)
+    (rg : Fin (5 + 2 * a + d) → Fin (2 ^ m)) : Prop :=
+  (rg (rN a d)).val = n ∧ (rg (rZero a d)).val = 0 ∧ ∀ c, (rg (rU a d c)).val = (u c).val
+
+-- Evaluate the body with the guessed target. The copy on the true branch makes it the next source.
+open Classical in
+private theorem tcBody_detRun {a : ℕ} (ha : 0 < a) (ψ : TCFO) (hfo : IsFO ψ)
+    (b0 b1F b1T : Bool) {n : ℕ} (hn : 0 < n) {b T : List Bool} (hT : T.length = n * n)
+    (u t : Fin a → Fin n) (pos : Fin ((delimit b ++ bitEncode T).length + 2))
+    {rg1 rg2 : Fin (5 + 2 * a + foDepth ψ) → Fin (2 ^ (delimit b ++ bitEncode T).length.size)}
+    (hsrc : SourceMatches u rg1)
+    (hV2 : ∀ c, (rg2 (rV a (foDepth ψ) c)).val = (t c).val)
+    (hpr2 : ∀ r, (∀ c, r ≠ rV a (foDepth ψ) c) → rg2 r = rg1 r) :
+    let P := mainProg a ha ψ b0 b1F b1T
+    let x := delimit b ++ bitEncode T
+    ∃ pos' rg3 rg4,
+      DetRun P x ⟨.fo .entry, pos, rg2⟩
+        ⟨if tcEval (n, T) (tcBodyEnv u t (fun _ => ⟨0, hn⟩)) (tcBase (n, T)) ψ then
+           .copyV ⟨0, ha⟩ else .reject, pos', rg3⟩ ∧
+      DetRun P x ⟨.copyV ⟨0, ha⟩, pos', rg3⟩ ⟨.checkMaxCopy ⟨0, ha⟩, pos', rg4⟩ ∧
+      SourceMatches t rg4 := by
+  intro P x
+  let d := foDepth ψ
+  obtain ⟨hrN1, hrZ1, hrU1⟩ := hsrc
+  have henv : EnvMatches 0 (Nat.zero_le d) (tcBodyEnv u t (fun _ => ⟨0, hn⟩)) rg2 := by
+    refine ⟨by rw [hpr2 _ (fun c => by simp [rN, rV, Fin.ext_iff]; omega), hrN1],
+      by rw [hpr2 _ (fun c => by simp [rZero, rV, Fin.ext_iff]; omega), hrZ1],
+        fun idx => ?_⟩
+    unfold varReg tcBodyEnv
+    simp only [Nat.not_lt_zero, ↓reduceDIte, Nat.zero_add, Nat.sub_zero]
+    by_cases h1 : idx < a
+    · rw [dite_eq_left h1, dite_eq_left h1, hpr2 _ (fun c h => by
+        have := congrArg Fin.val h; simp [rU, rV] at this; omega), hrU1]
+    · rw [dite_eq_right h1, dite_eq_right h1]
+      by_cases h2' : idx < 2 * a
+      · rw [dite_eq_left h2', dite_eq_left h2', hV2]
+      · rw [dite_eq_right h2', dite_eq_right h2',
+          hpr2 _ (fun c => by simp [rZero, rV, Fin.ext_iff]; omega), hrZ1]
+  obtain ⟨pos2, rg3, hfoRun, hpr3⟩ := detRun_foInst P hT (by omega) ψ hfo 0 (by omega)
+    (.copyV ⟨0, ha⟩) .reject .fo (fun _ => rfl) (tcBodyEnv u t (fun _ => ⟨0, hn⟩))
+    pos rg2 henv
+  have henv3 := envMatches_of_preserved henv hpr3
+  obtain ⟨rg4, hcpRun, hU4, hO4⟩ := fillU_detRun ha P pos2 rg3 .copyV (fun c => rg3 (rV a d c))
+    fun c rg hother => by
+      have hv := hother (rV a d c) (fun j => by simp [rV, rU, Fin.ext_iff]; omega)
+      rw [← hv]
+      exact detStep_copy rfl
+  refine ⟨pos2, rg3, rg4, hfoRun, hcpRun, ?_, ?_, fun c => ?_⟩
+  · rw [hO4 _ (fun c => by simp [rN, rU]), henv3.1]
+  · rw [hO4 _ (fun c => by simp [rZero, rU, Fin.ext_iff]; omega), henv3.2.1]
+  · rw [hU4, hpr3 (rV a d c) (by simp [rV, rI, Fin.ext_iff]; omega)
+      (by simp [rV, rJ, Fin.ext_iff]; omega) (by simp [rV]; omega), hV2 c]
+
 -- Main `StdReach` loop equivalence on valid graphs with `2 ≤ n`.
 private theorem tcLoop_acceptsFrom_iff {a : ℕ} (ha : 0 < a) (ψ : TCFO) (hfo : IsFO ψ)
     (b0 b1F b1T : Bool) {n : ℕ} (h2 : 2 ≤ n) {b T : List Bool} (hT : T.length = n * n)
@@ -1798,15 +1999,13 @@ private theorem tcLoop_acceptsFrom_iff {a : ℕ} (ha : 0 < a) (ψ : TCFO) (hfo :
   intro P x
   let d := foDepth ψ
   have hbound : n + 1 < 2 ^ x.length.size := (graph_size_bound (b := b) hT).2 (by omega)
-  -- Helper 1: `checkMaxCopy` from `0` reaches `.accept` iff `s = maxTuple`, else `.guessV 0`.
+  -- Checking for the maximum tuple preserves the source for the next guess.
   have hcheckMax : ∀ (u : Fin a → Fin n) (pos₁ : Fin (x.length + 2))
-      (rg : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)),
-      (rg (rN a d)).val = n → (rg (rZero a d)).val = 0 →
-      (∀ c : Fin a, (rg (rU a d c)).val = (u c).val) →
+      (rg : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)), SourceMatches u rg →
       ∃ rg', DetRun P x ⟨.checkMaxCopy ⟨0, ha⟩, pos₁, rg⟩
           ⟨if u = maxTuple n a (by omega) then .accept else .guessV ⟨0, ha⟩, pos₁, rg'⟩ ∧
-        ∀ r ≠ rTmp a d, rg' r = rg r := by
-    intro u pos₁ rg hrN' _ hrU'
+        SourceMatches u rg' := by
+    rintro u pos₁ rg ⟨hrN', hrZ', hrU'⟩
     have hloop : ∀ (rem i : ℕ) (hi : i < a)
         (rg₁ : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)),
         a - i = rem → (∀ r ≠ rTmp a d, rg₁ r = rg r) →
@@ -1865,162 +2064,13 @@ private theorem tcLoop_acceptsFrom_iff {a : ℕ} (ha : 0 < a) (ψ : TCFO) (hfo :
           refine ⟨rg3, ?_, hpr3⟩
           rw [ite_eq_right hne]
           exact detRun_trans (detRun_trans h1 h2) h3
-    exact hloop a 0 ha rg (by omega) (fun _ _ => rfl) (fun j hj => absurd hj (Nat.not_lt_zero _))
-  -- Helper 2: `copyV 0` copies `rV` into `rU` and jumps to `checkMaxCopy 0`.
-  have hcopyV : ∀ (t : Fin a → Fin n) (pos₁ : Fin (x.length + 2))
-      (rg : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)),
-      (∀ c : Fin a, (rg (rV a d c)).val = (t c).val) →
-      ∃ rg', DetRun P x ⟨.copyV ⟨0, ha⟩, pos₁, rg⟩ ⟨.checkMaxCopy ⟨0, ha⟩, pos₁, rg'⟩ ∧
-        (∀ c : Fin a, (rg' (rU a d c)).val = (t c).val) ∧
-        (∀ r, (∀ c : Fin a, r ≠ rU a d c) → rg' r = rg r) := by
-    intro t pos₁ rg hrV
-    have hloop : ∀ (rem i : ℕ) (hi : i < a)
-        (rg₁ : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)),
-        a - i = rem →
-        (∀ c : Fin a, c.val < i → (rg₁ (rU a d c)).val = (t c).val) →
-        (∀ r, (∀ c : Fin a, r ≠ rU a d c) → rg₁ r = rg r) →
-        ∃ rg', DetRun P x ⟨.copyV ⟨i, hi⟩, pos₁, rg₁⟩ ⟨.checkMaxCopy ⟨0, ha⟩, pos₁, rg'⟩ ∧
-          (∀ c : Fin a, (rg' (rU a d c)).val = (t c).val) ∧
-          (∀ r, (∀ c : Fin a, r ≠ rU a d c) → rg' r = rg r) := by
-      intro rem
-      induction rem with
-      | zero => intro i hi _ hrem; omega
-      | succ rem ih =>
-        intro i hi rg₁ hrem hdone hoth
-        have h1 := detRun_one (detStep_copy (P := P) (x := x)
-          (c := ⟨.copyV ⟨i, hi⟩, pos₁, rg₁⟩) rfl)
-        set rg2 := Function.update rg₁ (rU a d ⟨i, hi⟩) (rg₁ (rV a d ⟨i, hi⟩))
-        have hdone2 : ∀ c : Fin a, c.val < i + 1 → (rg2 (rU a d c)).val = (t c).val :=
-          fun c hc => by
-          rcases Nat.lt_succ_iff_lt_or_eq.mp hc with hlt | hceq
-          · have hne : rU a d c ≠ rU a d ⟨i, hi⟩ := fun h => by
-              have := congrArg Fin.val h; simp [rU] at this; omega
-            rw [show rg2 (rU a d c) = rg₁ (rU a d c) from Function.update_of_ne hne _ _]
-            exact hdone c hlt
-          · have : c = ⟨i, hi⟩ := Fin.ext hceq; subst this
-            simp only [rg2, Function.update_self]
-            rw [hoth (rV a d ⟨i, hi⟩) (fun c' h => by
-              have := congrArg Fin.val h; simp [rV, rU] at this; omega)]
-            exact hrV ⟨i, hi⟩
-        have hoth2 : ∀ r, (∀ c : Fin a, r ≠ rU a d c) → rg2 r = rg r := fun r h => by
-          rw [show rg2 r = rg₁ r from Function.update_of_ne (h ⟨i, hi⟩) _ _]; exact hoth r h
-        by_cases hnext : i + 1 < a
-        · simp only [hnext, ↓reduceDIte] at h1
-          obtain ⟨rg', hrest, hU', hO'⟩ := ih (i + 1) hnext rg2 (by omega) hdone2 hoth2
-          exact ⟨rg', detRun_trans h1 hrest, hU', hO'⟩
-        · simp only [hnext, ↓reduceDIte] at h1
-          exact ⟨rg2, h1, fun c => hdone2 c (by have := c.isLt; omega), hoth2⟩
-    exact hloop a 0 ha rg (by omega) (fun c hc => absurd hc (Nat.not_lt_zero _)) (fun _ _ => rfl)
-  -- Helper 3: `guessV 0` accepts iff `∃ t : Fin a → Fin n, AcceptsFrom (.fo .entry, rV := t)`.
-  have hguessIff : ∀ (pos₁ : Fin (x.length + 2))
-      (rg : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)),
-      (rg (rN a d)).val = n →
-      (AcceptsFrom P x ⟨.guessV ⟨0, ha⟩, pos₁, rg⟩ ↔
-        ∃ (t : Fin a → Fin n) (rg' : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)),
-          (∀ c : Fin a, (rg' (rV a d c)).val = (t c).val) ∧
-          (∀ r, (∀ c : Fin a, r ≠ rV a d c) → rg' r = rg r) ∧
-          AcceptsFrom P x ⟨.fo .entry, pos₁, rg'⟩) := by
-    intro pos₁ rg hrN'
-    have hloop : ∀ (rem i : ℕ) (hi : i < a)
-        (rg₁ : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)),
-        a - i = rem → (rg₁ (rN a d)).val = n →
-        (AcceptsFrom P x ⟨.guessV ⟨i, hi⟩, pos₁, rg₁⟩ ↔
-          ∃ (rg' : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)),
-            (∀ c : Fin a, i ≤ c.val → (rg' (rV a d c)).val < n) ∧
-            (∀ r, (∀ c : Fin a, i ≤ c.val → r ≠ rV a d c) → rg' r = rg₁ r) ∧
-            AcceptsFrom P x ⟨.fo .entry, pos₁, rg'⟩) := by
-      intro rem
-      induction rem with
-      | zero => intro i hi _ hrem; omega
-      | succ rem ih =>
-        intro i hi rg₁ hrem hrN1
-        constructor
-        · rintro ⟨cf, hrt, hacc⟩
-          cases hrt using Relation.ReflTransGen.head_induction_on with
-          | refl => simp [P, mainProg] at hacc
-          | head hst hrest =>
-            obtain ⟨v, hcmid⟩ := regStep_guess_inv (P := P) (x := x) rfl hst
-            subst hcmid
-            set rg2 := Function.update rg₁ (rV a d ⟨i, hi⟩) v
-            have hrN2 : (rg2 (rN a d)).val = n := by
-              simp [rg2, Function.update_of_ne (by simp [rN, rV] : rN a d ≠ rV a d ⟨i, hi⟩), hrN1]
-            by_cases hvn : v.val < n
-            · have hc := detRun_one (detStep_ltYes (P := P) (x := x)
-                (c := ⟨.checkV ⟨i, hi⟩, pos₁, rg2⟩) rfl
-                (by change (rg2 (rV a d ⟨i, hi⟩)).val < (rg2 (rN a d)).val
-                    simp only [rg2, Function.update_self, hrN2]; exact hvn))
-              have hac2 : AcceptsFrom P x ⟨if h : i + 1 < a then .guessV ⟨i + 1, h⟩ else .fo .entry,
-                  pos₁, rg2⟩ := (detRun_acceptsFrom_iff hc).mp ⟨cf, hrest, hacc⟩
-              by_cases hnext : i + 1 < a
-              · simp only [hnext, ↓reduceDIte] at hac2
-                obtain ⟨rg', hlt', hpr', hacF⟩ := (ih (i + 1) hnext rg2 (by omega) hrN2).mp hac2
-                refine ⟨rg', fun c hc => ?_, fun r h => ?_, hacF⟩
-                · rcases Nat.eq_or_lt_of_le hc with heq | hgt
-                  · have hcEq : c = ⟨i, hi⟩ := Fin.ext heq.symm; subst hcEq
-                    rw [hpr' (rV a d ⟨i, hi⟩) (fun c' hc' h' => by
-                      have := congrArg Fin.val h'; simp [rV] at this; omega)]
-                    simp [rg2, hvn]
-                  · exact hlt' c hgt
-                · rw [hpr' r (fun c hc => h c (by omega))]
-                  exact Function.update_of_ne (h ⟨i, hi⟩ (le_refl i)) _ _
-              · simp only [hnext, ↓reduceDIte] at hac2
-                refine ⟨rg2, fun c hc => ?_, fun r h => ?_, hac2⟩
-                · have hclt := c.isLt
-                  have hcEq : c = ⟨i, hi⟩ := Fin.ext (by change c.val = i; omega); subst hcEq
-                  simp [rg2, hvn]
-                · exact Function.update_of_ne (h ⟨i, hi⟩ (le_refl i)) _ _
-            · have hc := detRun_one (detStep_ltNo (P := P) (x := x)
-                (c := ⟨.checkV ⟨i, hi⟩, pos₁, rg2⟩) rfl
-                (by change ¬ (rg2 (rV a d ⟨i, hi⟩)).val < (rg2 (rN a d)).val
-                    simp only [rg2, Function.update_self, hrN2]; exact hvn))
-              exact absurd ((detRun_acceptsFrom_iff hc).mp ⟨cf, hrest, hacc⟩)
-                (not_acceptsFrom_of_reject rfl)
-        · rintro ⟨rg', hlt', hpr', hacF⟩
-          set v := rg' (rV a d ⟨i, hi⟩)
-          have hvn : v.val < n := hlt' ⟨i, hi⟩ (le_refl i)
-          set rg2 := Function.update rg₁ (rV a d ⟨i, hi⟩) v
-          have hrN2 : (rg2 (rN a d)).val = n := by
-            simp [rg2, Function.update_of_ne (by simp [rN, rV] : rN a d ≠ rV a d ⟨i, hi⟩), hrN1]
-          have hstepG : RegStep P x ⟨.guessV ⟨i, hi⟩, pos₁, rg₁⟩ ⟨.checkV ⟨i, hi⟩, pos₁, rg2⟩ :=
-            RegStep.guess rfl v
-          have hstepC := detRun_one (detStep_ltYes (P := P) (x := x)
-            (c := ⟨.checkV ⟨i, hi⟩, pos₁, rg2⟩) rfl
-            (by change (rg2 (rV a d ⟨i, hi⟩)).val < (rg2 (rN a d)).val
-                simp only [rg2, Function.update_self, hrN2]; exact hvn))
-          have hacNext : AcceptsFrom P x
-              ⟨if h : i + 1 < a then .guessV ⟨i + 1, h⟩ else .fo .entry, pos₁, rg2⟩ := by
-            by_cases hnext : i + 1 < a
-            · simp only [hnext, ↓reduceDIte]
-              refine (ih (i + 1) hnext rg2 (by omega) hrN2).mpr ⟨rg', fun c hc => hlt' c (by omega),
-                fun r hr => ?_, hacF⟩
-              by_cases hri : r = rV a d ⟨i, hi⟩
-              · subst hri; simp [rg2, v]
-              · dsimp only [rg2]; rw [Function.update_of_ne hri]
-                exact hpr' r fun c hc => by
-                  rcases Nat.eq_or_lt_of_le hc with heq | hgt
-                  · have hcEq : c = ⟨i, hi⟩ := Fin.ext heq.symm; subst hcEq; exact hri
-                  · exact hr c hgt
-            · simp only [hnext, ↓reduceDIte]
-              have heqRg : rg2 = rg' := funext fun r => by
-                by_cases hri : r = rV a d ⟨i, hi⟩
-                · subst hri; simp [rg2, v]
-                · dsimp only [rg2]; rw [Function.update_of_ne hri]
-                  exact (hpr' r fun c hc => by
-                    have hclt := c.isLt
-                    have hcEq : c = ⟨i, hi⟩ := Fin.ext (by change c.val = i; omega)
-                    subst hcEq; exact hri).symm
-              rwa [heqRg]
-          obtain ⟨cf, hrt, hacc⟩ := (detRun_acceptsFrom_iff hstepC).mpr hacNext
-          exact ⟨cf, Relation.ReflTransGen.head hstepG hrt, hacc⟩
-    rw [hloop a 0 ha rg (by omega) hrN']
-    constructor
-    · rintro ⟨rg', hlt', hpr', hac⟩
-      exact ⟨fun c => ⟨(rg' (rV a d c)).val, hlt' c (Nat.zero_le _)⟩, rg',
-        fun _ => rfl, fun r hr => hpr' r fun c _ => hr c, hac⟩
-    · rintro ⟨t, rg', hV, hpr', hac⟩
-      exact ⟨rg', fun c _ => by rw [hV c]; exact (t c).isLt,
-        fun r hr => hpr' r fun c => hr c (Nat.zero_le _), hac⟩
-  -- Helper 4: `DetRun` decreases or preserves `RelatesInSteps` to any accepting configuration.
+    obtain ⟨rg', hcm, hpr⟩ := hloop a 0 ha rg (by omega) (fun _ _ => rfl)
+      (fun j hj => absurd hj (Nat.not_lt_zero _))
+    refine ⟨rg', hcm, ?_, ?_, fun c => ?_⟩
+    · rw [hpr _ (by simp [rN, rTmp]), hrN']
+    · rw [hpr _ (by simp [rZero, rTmp]), hrZ']
+    · rw [hpr _ (by simp [rU, rTmp, Fin.ext_iff]; omega), hrU' c]
+  -- `DetRun` decreases or preserves `RelatesInSteps` to any accepting configuration.
   have hdetSteps : ∀ {c₁ c₂ cf : RegCfg (5 + 2 * a + d) (MainL a ψ) x} {k : ℕ},
       DetRun P x c₁ c₂ → Relation.RelatesInSteps (RegStep P x) c₁ cf k → P.inst cf.label = .accept →
       ∃ k' ≤ k, Relation.RelatesInSteps (RegStep P x) c₂ cf k' := by
@@ -2035,77 +2085,12 @@ private theorem tcLoop_acceptsFrom_iff {a : ℕ} (ha : 0 < a) (ψ : TCFO) (hfo :
         subst heq
         obtain ⟨k'', hle, hr''⟩ := ih hrest hacc
         exact ⟨k'', by omega, hr''⟩
-  have hguessSteps : ∀ (pos₁ : Fin (x.length + 2))
-      (rg : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size))
-      (cf : RegCfg (5 + 2 * a + d) (MainL a ψ) x) (k : ℕ),
-      (rg (rN a d)).val = n →
-      Relation.RelatesInSteps (RegStep P x) ⟨.guessV ⟨0, ha⟩, pos₁, rg⟩ cf k →
-      P.inst cf.label = .accept →
-      ∃ (t : Fin a → Fin n) (rg' : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)) (k' : ℕ),
-        k' < k ∧ (∀ c : Fin a, (rg' (rV a d c)).val = (t c).val) ∧
-        (∀ r, (∀ c : Fin a, r ≠ rV a d c) → rg' r = rg r) ∧
-        Relation.RelatesInSteps (RegStep P x) ⟨.fo .entry, pos₁, rg'⟩ cf k' := by
-    intro pos₁ rg cf k hrN' hr hacc
-    have hloop : ∀ (rem i : ℕ) (hi : i < a)
-        (rg₁ : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)) (k₁ : ℕ),
-        a - i = rem → (rg₁ (rN a d)).val = n →
-        Relation.RelatesInSteps (RegStep P x) ⟨.guessV ⟨i, hi⟩, pos₁, rg₁⟩ cf k₁ →
-        ∃ (rg' : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)) (k' : ℕ),
-          k' < k₁ ∧ (∀ c : Fin a, i ≤ c.val → (rg' (rV a d c)).val < n) ∧
-          (∀ r, (∀ c : Fin a, i ≤ c.val → r ≠ rV a d c) → rg' r = rg₁ r) ∧
-          Relation.RelatesInSteps (RegStep P x) ⟨.fo .entry, pos₁, rg'⟩ cf k' := by
-      intro rem
-      induction rem with
-      | zero => intro i hi _ _ hrem; omega
-      | succ rem ih =>
-        intro i hi rg₁ k₁ hrem hrN1 hr1
-        rcases relatesInSteps_head_cases hr1 with ⟨hk0, rfl⟩ | ⟨cmid, k₂, hk2, hst, hrest⟩
-        · simp [P, mainProg] at hacc
-        · obtain ⟨v, hcmid⟩ := regStep_guess_inv (P := P) (x := x) rfl hst
-          subst hcmid
-          set rg2 := Function.update rg₁ (rV a d ⟨i, hi⟩) v
-          have hrN2 : (rg2 (rN a d)).val = n := by
-            simp [rg2, Function.update_of_ne (by simp [rN, rV] : rN a d ≠ rV a d ⟨i, hi⟩), hrN1]
-          by_cases hvn : v.val < n
-          · have hc := detRun_one (detStep_ltYes (P := P) (x := x)
-              (c := ⟨.checkV ⟨i, hi⟩, pos₁, rg2⟩) rfl
-              (by change (rg2 (rV a d ⟨i, hi⟩)).val < (rg2 (rN a d)).val
-                  simp only [rg2, Function.update_self, hrN2]; exact hvn))
-            obtain ⟨k₃, hle₃, hr₃⟩ := hdetSteps hc hrest hacc
-            by_cases hnext : i + 1 < a
-            · simp only [hnext, ↓reduceDIte] at hr₃
-              obtain ⟨rg', k', hlt', hvn', hpr', hrF⟩ := ih (i + 1) hnext rg2 k₃ (by omega) hrN2 hr₃
-              refine ⟨rg', k', by omega, fun c hc => ?_, fun r h => ?_, hrF⟩
-              · rcases Nat.eq_or_lt_of_le hc with heq | hgt
-                · have hcEq : c = ⟨i, hi⟩ := Fin.ext heq.symm; subst hcEq
-                  rw [hpr' (rV a d ⟨i, hi⟩) (fun c' hc' h' => by
-                    have := congrArg Fin.val h'; simp [rV] at this; omega)]
-                  simp [rg2, hvn]
-                · exact hvn' c hgt
-              · rw [hpr' r (fun c hc => h c (by omega))]
-                exact Function.update_of_ne (h ⟨i, hi⟩ (le_refl i)) _ _
-            · simp only [hnext, ↓reduceDIte] at hr₃
-              refine ⟨rg2, k₃, by omega, fun c hc => ?_, fun r h => ?_, hr₃⟩
-              · have hclt := c.isLt
-                have hcEq : c = ⟨i, hi⟩ := Fin.ext (by change c.val = i; omega); subst hcEq
-                simp [rg2, hvn]
-              · exact Function.update_of_ne (h ⟨i, hi⟩ (le_refl i)) _ _
-          · have hc := detRun_one (detStep_ltNo (P := P) (x := x)
-              (c := ⟨.checkV ⟨i, hi⟩, pos₁, rg2⟩) rfl
-              (by change ¬ (rg2 (rV a d ⟨i, hi⟩)).val < (rg2 (rN a d)).val
-                  simp only [rg2, Function.update_self, hrN2]; exact hvn))
-            obtain ⟨k₃, _, hr₃⟩ := hdetSteps hc hrest hacc
-            exact absurd ⟨cf, hr₃.reflTransGen, hacc⟩ (not_acceptsFrom_of_reject rfl)
-    obtain ⟨rg', k', hlt', hvn', hpr', hrF⟩ := hloop a 0 ha rg k (by omega) hrN' hr
-    exact ⟨fun c => ⟨(rg' (rV a d c)).val, hvn' c (Nat.zero_le _)⟩, rg', k', hlt',
-      fun _ => rfl, fun r hr' => hpr' r fun c _ => hr' c, hrF⟩
   constructor
   · rintro ⟨cf, hrt, hacc⟩
     obtain ⟨k, hsteps⟩ := hrt.relatesInSteps
     have hfwd : ∀ (k : ℕ) (u : Fin a → Fin n) (pos₁ : Fin (x.length + 2))
         (rg : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)),
-        (rg (rN a d)).val = n → (rg (rZero a d)).val = 0 →
-        (∀ c : Fin a, (rg (rU a d c)).val = (u c).val) →
+        SourceMatches u rg →
         Relation.RelatesInSteps (RegStep P x) ⟨.checkMaxCopy ⟨0, ha⟩, pos₁, rg⟩ cf k →
         Relation.ReflTransGen
           (fun u' v' : Fin a → Fin n =>
@@ -2114,55 +2099,24 @@ private theorem tcLoop_acceptsFrom_iff {a : ℕ} (ha : 0 < a) (ψ : TCFO) (hfo :
       intro k
       induction k using Nat.strong_induction_on with
       | _ k ih =>
-        intro u pos₁ rg hrN' hrZ' hrU' hst
+        intro u pos₁ rg hsrc hst
         by_cases humax : u = maxTuple n a (by omega)
         · subst humax; exact Relation.ReflTransGen.refl
-        · obtain ⟨rg1, hcm, hpr1⟩ := hcheckMax u pos₁ rg hrN' hrZ' hrU'
+        · obtain ⟨rg1, hcm, hsrc1⟩ := hcheckMax u pos₁ rg hsrc
           rw [ite_eq_right humax] at hcm
           obtain ⟨k1, hle1, hr1⟩ := hdetSteps hcm hst hacc
-          have hrN1 : (rg1 (rN a d)).val = n := by rw [hpr1 _ (by simp [rN, rTmp]), hrN']
-          have hrZ1 : (rg1 (rZero a d)).val = 0 := by rw [hpr1 _ (by simp [rZero, rTmp]), hrZ']
-          have hrU1 : ∀ c, (rg1 (rU a d c)).val = (u c).val := fun c => by
-            rw [hpr1 _ (by simp [rU, rTmp, Fin.ext_iff]; omega), hrU' c]
-          obtain ⟨t, rg2, k2, hlt2, hV2, hpr2, hr2⟩ := hguessSteps pos₁ rg1 cf k1 hrN1 hr1 hacc
-          have henv : EnvMatches 0 (Nat.zero_le d) (tcBodyEnv u t (fun _ => ⟨0, by omega⟩)) rg2 :=
-            by
-            refine ⟨by rw [hpr2 _ (fun c => by simp [rN, rV, Fin.ext_iff]; omega), hrN1],
-              by rw [hpr2 _ (fun c => by simp [rZero, rV, Fin.ext_iff]; omega), hrZ1],
-                fun idx => ?_⟩
-            unfold varReg tcBodyEnv
-            simp only [Nat.not_lt_zero, ↓reduceDIte, Nat.zero_add, Nat.sub_zero]
-            by_cases h1 : idx < a
-            · rw [dite_eq_left h1, dite_eq_left h1, hpr2 _ (fun c h => by
-                have := congrArg Fin.val h; simp [rU, rV] at this; omega), hrU1]
-            · rw [dite_eq_right h1, dite_eq_right h1]
-              by_cases h2' : idx < 2 * a
-              · rw [dite_eq_left h2', dite_eq_left h2', hV2]
-              · rw [dite_eq_right h2', dite_eq_right h2',
-                  hpr2 _ (fun c => by simp [rZero, rV, Fin.ext_iff]; omega), hrZ1]
-          obtain ⟨pos2, rg3, hfoRun, hpr3⟩ := detRun_foInst P hT (by omega) ψ hfo 0 (by omega)
-            (.copyV ⟨0, ha⟩) .reject .fo (fun _ => rfl) (tcBodyEnv u t (fun _ => ⟨0, by omega⟩))
-            pos₁ rg2 henv
+          obtain ⟨t, rg2, k2, hk2, hV2, hpr2, hr2⟩ :=
+            (guessV_steps_iff ha ψ b0 b1F b1T pos₁ rg1 hsrc1.1 hacc k1).mp hr1
+          obtain ⟨pos2, rg3, rg4, hfoRun, hcpRun, hsrc4⟩ :=
+            tcBody_detRun ha ψ hfo b0 b1F b1T (by omega) hT u t pos₁ hsrc1 hV2 hpr2
           obtain ⟨k3, hle3, hr3⟩ := hdetSteps hfoRun hr2 hacc
           by_cases hsat : tcEval (n, T) (tcBodyEnv u t (fun _ => ⟨0, by omega⟩)) (tcBase (n, T)) ψ
           · simp only [hsat, ↓reduceIte] at hr3
-            have hV3 : ∀ c, (rg3 (rV a d c)).val = (t c).val := fun c => by
-              rw [hpr3 (rV a d c) (by simp [rV, rI, Fin.ext_iff]; omega)
-                (by simp [rV, rJ, Fin.ext_iff]; omega) (by simp [rV]; omega), hV2 c]
-            obtain ⟨rg4, hcpRun, hU4, hO4⟩ := hcopyV t pos2 rg3 hV3
             obtain ⟨k4, hle4, hr4⟩ := hdetSteps hcpRun hr3 hacc
-            have hrN4 : (rg4 (rN a d)).val = n := by
-              rw [hO4 _ (fun c => by simp [rN, rU]),
-                hpr3 _ (by simp [rN, rI]) (by simp [rN, rJ]) (by simp [rN]), henv.1]
-            have hrZ4 : (rg4 (rZero a d)).val = 0 := by
-              rw [hO4 _ (fun c => by simp [rZero, rU, Fin.ext_iff]; omega),
-                hpr3 _ (by simp [rZero, rI]) (by simp [rZero, rJ]) (by simp [rZero]; omega),
-                  henv.2.1]
-            exact Relation.ReflTransGen.head hsat
-              (ih k4 (by omega) t pos2 rg4 hrN4 hrZ4 hU4 hr4)
+            exact Relation.ReflTransGen.head hsat (ih k4 (by omega) t pos2 rg4 hsrc4 hr4)
           · simp only [hsat, ↓reduceIte] at hr3
             exact absurd ⟨cf, hr3.reflTransGen, hacc⟩ (not_acceptsFrom_of_reject rfl)
-    exact hfwd k s pos regs hrN hrZ hrU hsteps
+    exact hfwd k s pos regs ⟨hrN, hrZ, hrU⟩ hsteps
   · intro hrt
     have hbwd : ∀ u : Fin a → Fin n,
         Relation.ReflTransGen
@@ -2171,29 +2125,22 @@ private theorem tcLoop_acceptsFrom_iff {a : ℕ} (ha : 0 < a) (ψ : TCFO) (hfo :
           u (maxTuple n a (by omega)) →
         ∀ (pos₁ : Fin (x.length + 2))
           (rg : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)),
-          (rg (rN a d)).val = n → (rg (rZero a d)).val = 0 →
-          (∀ c : Fin a, (rg (rU a d c)).val = (u c).val) →
-          AcceptsFrom P x ⟨.checkMaxCopy ⟨0, ha⟩, pos₁, rg⟩ := by
+          SourceMatches u rg → AcceptsFrom P x ⟨.checkMaxCopy ⟨0, ha⟩, pos₁, rg⟩ := by
       intro u hu
       induction hu using Relation.ReflTransGen.head_induction_on with
       | refl =>
-        intro pos₁ rg hrN' hrZ' hrU'
-        obtain ⟨rg1, hcm, _⟩ := hcheckMax (maxTuple n a (by omega)) pos₁ rg hrN' hrZ' hrU'
+        intro pos₁ rg hsrc
+        obtain ⟨rg1, hcm, _⟩ := hcheckMax (maxTuple n a (by omega)) pos₁ rg hsrc
         rw [ite_eq_left rfl] at hcm
         exact (detRun_acceptsFrom_iff hcm).mpr ⟨_, Relation.ReflTransGen.refl, rfl⟩
       | head hstep hrest ih =>
         rename_i u t
-        intro pos₁ rg hrN' hrZ' hrU'
-        obtain ⟨rg1, hcm, hpr1⟩ := hcheckMax u pos₁ rg hrN' hrZ' hrU'
+        intro pos₁ rg hsrc
+        obtain ⟨rg1, hcm, hsrc1⟩ := hcheckMax u pos₁ rg hsrc
         rw [detRun_acceptsFrom_iff hcm]
         by_cases humax : u = maxTuple n a (by omega)
         · rw [ite_eq_left humax]; exact ⟨_, Relation.ReflTransGen.refl, rfl⟩
         · rw [ite_eq_right humax]
-          have hrN1 : (rg1 (rN a d)).val = n := by rw [hpr1 _ (by simp [rN, rTmp]), hrN']
-          have hrZ1 : (rg1 (rZero a d)).val = 0 := by rw [hpr1 _ (by simp [rZero, rTmp]), hrZ']
-          have hrU1 : ∀ c, (rg1 (rU a d c)).val = (u c).val := fun c => by
-            rw [hpr1 _ (by simp [rU, rTmp, Fin.ext_iff]; omega), hrU' c]
-          rw [hguessIff pos₁ rg1 hrN1]
           let rg2 : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size) := fun r =>
             if h : 5 + a ≤ r.val ∧ r.val < 5 + 2 * a then
               ⟨(t ⟨r.val - (5 + a), by omega⟩).val,
@@ -2206,40 +2153,16 @@ private theorem tcLoop_acceptsFrom_iff {a : ℕ} (ha : 0 < a) (ψ : TCFO) (hfo :
             have hnot : ¬ (5 + a ≤ r.val ∧ r.val < 5 + 2 * a) := fun h =>
               hr ⟨r.val - (5 + a), by omega⟩ (Fin.ext (by simp [rV]; omega))
             simp [rg2, hnot]
-          have henv : EnvMatches 0 (Nat.zero_le d) (tcBodyEnv u t (fun _ => ⟨0, by omega⟩)) rg2 :=
-            by
-            refine ⟨by rw [hpr2 _ (fun c => by simp [rN, rV, Fin.ext_iff]; omega), hrN1],
-              by rw [hpr2 _ (fun c => by simp [rZero, rV, Fin.ext_iff]; omega), hrZ1],
-                fun idx => ?_⟩
-            unfold varReg tcBodyEnv
-            simp only [Nat.not_lt_zero, ↓reduceDIte, Nat.zero_add, Nat.sub_zero]
-            by_cases h1 : idx < a
-            · rw [dite_eq_left h1, dite_eq_left h1, hpr2 _ (fun c h => by
-                have := congrArg Fin.val h; simp [rU, rV] at this; omega), hrU1]
-            · rw [dite_eq_right h1, dite_eq_right h1]
-              by_cases h2' : idx < 2 * a
-              · rw [dite_eq_left h2', dite_eq_left h2', hV2]
-              · rw [dite_eq_right h2', dite_eq_right h2',
-                  hpr2 _ (fun c => by simp [rZero, rV, Fin.ext_iff]; omega), hrZ1]
-          obtain ⟨pos2, rg3, hfoRun, hpr3⟩ := detRun_foInst P hT (by omega) ψ hfo 0 (by omega)
-            (.copyV ⟨0, ha⟩) .reject .fo (fun _ => rfl) (tcBodyEnv u t (fun _ => ⟨0, by omega⟩))
-            pos₁ rg2 henv
+          obtain ⟨pos2, rg3, rg4, hfoRun, hcpRun, hsrc4⟩ :=
+            tcBody_detRun ha ψ hfo b0 b1F b1T (by omega) hT u t pos₁ hsrc1 hV2 hpr2
           rw [ite_eq_left hstep] at hfoRun
-          have hV3 : ∀ c, (rg3 (rV a d c)).val = (t c).val := fun c => by
-            rw [hpr3 (rV a d c) (by simp [rV, rI, Fin.ext_iff]; omega)
-              (by simp [rV, rJ, Fin.ext_iff]; omega) (by simp [rV]; omega), hV2 c]
-          obtain ⟨rg4, hcpRun, hU4, hO4⟩ := hcopyV t pos2 rg3 hV3
-          have hrN4 : (rg4 (rN a d)).val = n := by
-            rw [hO4 _ (fun c => by simp [rN, rU, Fin.ext_iff]; omega),
-              hpr3 _ (by simp [rN, rI, Fin.ext_iff]) (by simp [rN, rJ,
-                Fin.ext_iff]) (by simp [rN]), henv.1]
-          have hrZ4 : (rg4 (rZero a d)).val = 0 := by
-            rw [hO4 _ (fun c => by simp [rZero, rU, Fin.ext_iff]; omega),
-              hpr3 _ (by simp [rZero, rI, Fin.ext_iff]) (by simp [rZero, rJ, Fin.ext_iff])
-                (by simp [rZero]; omega), henv.2.1]
-          exact ⟨t, rg2, hV2, hpr2,
-            (detRun_acceptsFrom_iff (detRun_trans hfoRun hcpRun)).mpr (ih pos2 rg4 hrN4 hrZ4 hU4)⟩
-    exact hbwd s hrt pos regs hrN hrZ hrU
+          obtain ⟨cf, hrun, hacc⟩ := (detRun_acceptsFrom_iff (detRun_trans hfoRun hcpRun)).mpr
+            (ih pos2 rg4 hsrc4)
+          obtain ⟨k, hk⟩ := hrun.relatesInSteps
+          have hguess := (guessV_steps_iff ha ψ b0 b1F b1T pos₁ rg1 hsrc1.1 hacc (k + 2 * a)).mpr
+            ⟨t, rg2, k, rfl, hV2, hpr2, hk⟩
+          exact ⟨cf, hguess.reflTransGen, hacc⟩
+    exact hbwd s hrt pos regs ⟨hrN, hrZ, hrU⟩
 
 private theorem initU_detRun {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T : Bool)
     (x : List Bool) (pos : Fin (x.length + 2))
@@ -2249,38 +2172,16 @@ private theorem initU_detRun {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T : Bo
       (∀ c : Fin a, (regs' (rU a (foDepth ψ) c)).val = 0) ∧
       (∀ r, (∀ c : Fin a, r ≠ rU a (foDepth ψ) c) → regs' r = regs r) := by
   intro P
-  let d := foDepth ψ
-  have hloop : ∀ (rem i : ℕ) (hi : i < a)
-      (rg : Fin (5 + 2 * a + d) → Fin (2 ^ x.length.size)),
-      a - i = rem →
-      (∀ c : Fin a, c.val < i → (rg (rU a d c)).val = 0) →
-      (∀ r, (∀ c : Fin a, r ≠ rU a d c) → rg r = regs r) →
-      ∃ regs', DetRun P x ⟨.initU ⟨i, hi⟩, pos, rg⟩ ⟨.checkMaxCopy ⟨0, ha⟩, pos, regs'⟩ ∧
-        (∀ c : Fin a, (regs' (rU a d c)).val = 0) ∧
-        (∀ r, (∀ c : Fin a, r ≠ rU a d c) → regs' r = regs r) := by
-    intro rem
-    induction rem with
-    | zero => intro i hi _ hrem; omega
-    | succ rem ih =>
-      intro i hi rg hrem hdone hoth
-      have h1 := detRun_one (detStep_zero (P := P) (x := x) (c := ⟨.initU ⟨i, hi⟩, pos, rg⟩) rfl)
-      set rg2 := Function.update rg (rU a d ⟨i, hi⟩) ⟨0, Nat.pow_pos (by omega)⟩
-      have hdone2 : ∀ c : Fin a, c.val < i + 1 → (rg2 (rU a d c)).val = 0 := fun c hc => by
-        rcases Nat.lt_succ_iff_lt_or_eq.mp hc with hlt | hceq
-        · have hne : rU a d c ≠ rU a d ⟨i, hi⟩ := fun h => by
-            have := congrArg Fin.val h; simp [rU] at this; omega
-          rw [show rg2 (rU a d c) = rg (rU a d c) from Function.update_of_ne hne _ _]
-          exact hdone c hlt
-        · have : c = ⟨i, hi⟩ := Fin.ext hceq; subst this; simp [rg2]
-      have hoth2 : ∀ r, (∀ c : Fin a, r ≠ rU a d c) → rg2 r = regs r := fun r h => by
-        rw [show rg2 r = rg r from Function.update_of_ne (h ⟨i, hi⟩) _ _]; exact hoth r h
-      by_cases hnext : i + 1 < a
-      · simp only [hnext, ↓reduceDIte] at h1
-        obtain ⟨rg', hrest, hU', hO'⟩ := ih (i + 1) hnext rg2 (by omega) hdone2 hoth2
-        exact ⟨rg', detRun_trans h1 hrest, hU', hO'⟩
-      · simp only [hnext, ↓reduceDIte] at h1
-        exact ⟨rg2, h1, fun c => hdone2 c (by have := c.isLt; omega), hoth2⟩
-  exact hloop a 0 ha regs (by omega) (fun c hc => absurd hc (Nat.not_lt_zero _)) (fun _ _ => rfl)
+  obtain ⟨rg, hrun, hU, hO⟩ := fillU_detRun ha P pos regs .initU
+    (fun _ => ⟨0, Nat.pow_pos (by omega)⟩) (fun _ _ _ => detStep_zero rfl)
+  exact ⟨rg, hrun, fun c => by rw [hU], hO⟩
+
+-- Parsing the size into the initial configuration leaves the zero register untouched.
+private theorem parseN_zero {a d : ℕ} {L : Type} (P : RegProg (5 + 2 * a + d) L)
+    (x : List Bool) (v : Fin (2 ^ x.length.size)) :
+    (Function.update (regInitCfg P x).regs (rN a d) v (rZero a d)).val = 0 := by
+  rw [Function.update_of_ne (by simp [rZero, rN] : rZero a d ≠ rN a d)]
+  rfl
 
 open Classical in
 theorem mem_NL_of_tcDefinable {K : Set TCOrderedGraph} (hdef : tcDefinable K) :
@@ -2408,11 +2309,7 @@ theorem mem_NL_of_tcDefinable {K : Set TCOrderedGraph} (hdef : tcDefinable K) :
       (delimit b ++ bitEncode T) (delimit b).length n
       (by rw [List.length_append]; omega) ⟨(delimit b).length + 1, hp⟩ rfl rg0
       (by change (rg0 (rN a d)).val = n; simp [rg0, hdec])
-      (by
-        change (rg0 (rZero a d)).val = 0
-        have hne : rZero a d ≠ rN a d := by simp [rZero, rN, Fin.ext_iff]
-        dsimp only [rg0]; rw [Function.update_of_ne hne]; rfl)
-      ⟨T, hT, by simp⟩
+      (parseN_zero P _ _) ⟨T, hT, by simp⟩
     exact (detRun_acceptsFrom_iff hval).mpr ((hdispatch n b T hT pos1 rg1 hrN1 hrZ1).mpr hmem)
   · rintro ⟨_, cf, hrt, hacc⟩
     cases hrt using Relation.ReflTransGen.head_induction_on with
@@ -2434,11 +2331,7 @@ theorem mem_NL_of_tcDefinable {K : Set TCOrderedGraph} (hdef : tcDefinable K) :
         (delimit b ++ bitEncode T) (delimit b).length v.val
         (by rw [List.length_append]; omega) pos1 hpos rg0
         (by change (rg0 (rN a d)).val = v.val; simp [rg0])
-        (by
-          change (rg0 (rZero a d)).val = 0
-          have hne : rZero a d ≠ rN a d := by simp [rZero, rN, Fin.ext_iff]
-          dsimp only [rg0]; rw [Function.update_of_ne hne]; rfl)
-        ⟨T, hT, by simp⟩
+        (parseN_zero P _ v) ⟨T, hT, by simp⟩
       have hmem : (v.val, T) ∈ K :=
         (hdispatch v.val b T hT pos2 rg2 hrN2 hrZ2).mp
           ((detRun_acceptsFrom_iff hvalRun).mp hvalAcc)
