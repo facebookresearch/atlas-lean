@@ -612,185 +612,70 @@ The surface parse and the inverse parse of the token string "everybody admires s
 seven-rule fragment are different derivation trees. -/
 theorem surface_ne_inverse : surfaceTree ≠ inverseTree := by decide
 
-theorem valid_root_subj (tr : PDerivTree Cat Token) :
-    IsValidTree Token g tr → tr.rootOf = catSubj →
-    tr = PDerivTree.leaf catSubj everybodyTok := by
-  cases tr with
+-- Classify all roots together so a binary rule determines the shapes of both children.
+private theorem valid_root_shape (tr : PDerivTree Cat Token) (c : Cat)
+    (h : IsValidTree Token g tr) (hc : tr.rootOf = c) :
+    if c = catS then tr = surfaceTree ∨ tr = inverseTree
+    else if c = catSubj then tr = .leaf catSubj everybodyTok
+    else if c = catObj then tr = .leaf catObj someoneTok
+    else if c = catTV then tr = .leaf catTV admiresTok
+    else if c = catVP then
+      tr = .node catVP catTV catObj (.leaf catTV admiresTok) (.leaf catObj someoneTok)
+    else if c = catSP then
+      tr = .node catSP catSubj catTV (.leaf catSubj everybodyTok) (.leaf catTV admiresTok)
+    else False := by
+  induction tr generalizing c with
   | leaf A a =>
-    intro hvalid hroot
-    rcases valid_leaf_cases A a hvalid with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · rfl
-    · exact absurd hroot (by decide)
-    · exact absurd hroot (by decide)
-  | node A B C l r =>
-    intro hvalid hroot
-    have h' : (⟨A, [Symbol.nonterminal B, Symbol.nonterminal C]⟩ :
-        ContextFreeRule Token Cat) ∈ g.rules ∧
-        l.rootOf = B ∧ r.rootOf = C ∧
-        IsValidTree Token g l ∧ IsValidTree Token g r := hvalid
-    obtain ⟨hrule, _hBl, _hCr, _hVl, _hVr⟩ := h'
+    subst c
+    rcases valid_leaf_cases A a h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> exact rfl
+  | node A B C l r ihl ihr =>
+    subst c
+    obtain ⟨hrule, hBl, hCr, hVl, hVr⟩ := h
+    have hl := ihl B hVl hBl
+    have hr := ihr C hVr hCr
     rcases valid_node_cases A B C hrule with
       ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
+    all_goals
+      obtain rfl := hl
+      obtain rfl := hr
+    · exact Or.inl rfl
+    · exact rfl
+    · exact Or.inr rfl
+    · exact rfl
+
+theorem valid_root_subj (tr : PDerivTree Cat Token) :
+    IsValidTree Token g tr → tr.rootOf = catSubj →
+    tr = PDerivTree.leaf catSubj everybodyTok :=
+  valid_root_shape tr catSubj
 
 theorem valid_root_obj (tr : PDerivTree Cat Token) :
     IsValidTree Token g tr → tr.rootOf = catObj →
-    tr = PDerivTree.leaf catObj someoneTok := by
-  cases tr with
-  | leaf A a =>
-    intro hvalid hroot
-    rcases valid_leaf_cases A a hvalid with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact absurd hroot (by decide)
-    · rfl
-    · exact absurd hroot (by decide)
-  | node A B C l r =>
-    intro hvalid hroot
-    have h' : (⟨A, [Symbol.nonterminal B, Symbol.nonterminal C]⟩ :
-        ContextFreeRule Token Cat) ∈ g.rules ∧
-        l.rootOf = B ∧ r.rootOf = C ∧
-        IsValidTree Token g l ∧ IsValidTree Token g r := hvalid
-    obtain ⟨hrule, _hBl, _hCr, _hVl, _hVr⟩ := h'
-    rcases valid_node_cases A B C hrule with
-      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
+    tr = PDerivTree.leaf catObj someoneTok :=
+  valid_root_shape tr catObj
 
 theorem valid_root_tv (tr : PDerivTree Cat Token) :
     IsValidTree Token g tr → tr.rootOf = catTV →
-    tr = PDerivTree.leaf catTV admiresTok := by
-  cases tr with
-  | leaf A a =>
-    intro hvalid hroot
-    rcases valid_leaf_cases A a hvalid with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact absurd hroot (by decide)
-    · exact absurd hroot (by decide)
-    · rfl
-  | node A B C l r =>
-    intro hvalid hroot
-    have h' : (⟨A, [Symbol.nonterminal B, Symbol.nonterminal C]⟩ :
-        ContextFreeRule Token Cat) ∈ g.rules ∧
-        l.rootOf = B ∧ r.rootOf = C ∧
-        IsValidTree Token g l ∧ IsValidTree Token g r := hvalid
-    obtain ⟨hrule, _hBl, _hCr, _hVl, _hVr⟩ := h'
-    rcases valid_node_cases A B C hrule with
-      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
+    tr = PDerivTree.leaf catTV admiresTok :=
+  valid_root_shape tr catTV
 
 theorem valid_root_vp (tr : PDerivTree Cat Token) :
     IsValidTree Token g tr → tr.rootOf = catVP →
     tr = PDerivTree.node catVP catTV catObj
       (PDerivTree.leaf catTV admiresTok)
-      (PDerivTree.leaf catObj someoneTok) := by
-  cases tr with
-  | leaf A a =>
-    intro hvalid hroot
-    rcases valid_leaf_cases A a hvalid with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact absurd hroot (by decide)
-    · exact absurd hroot (by decide)
-    · exact absurd hroot (by decide)
-  | node A B C l r =>
-    intro hvalid hroot
-    have h' : (⟨A, [Symbol.nonterminal B, Symbol.nonterminal C]⟩ :
-        ContextFreeRule Token Cat) ∈ g.rules ∧
-        l.rootOf = B ∧ r.rootOf = C ∧
-        IsValidTree Token g l ∧ IsValidTree Token g r := hvalid
-    obtain ⟨hrule, hBl, hCr, hVl, hVr⟩ := h'
-    rcases valid_node_cases A B C hrule with
-      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · have hl := valid_root_tv l hVl hBl
-      have hr := valid_root_obj r hVr hCr
-      rw [hl, hr]
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
+      (PDerivTree.leaf catObj someoneTok) :=
+  valid_root_shape tr catVP
 
 theorem valid_root_sp (tr : PDerivTree Cat Token) :
     IsValidTree Token g tr → tr.rootOf = catSP →
     tr = PDerivTree.node catSP catSubj catTV
       (PDerivTree.leaf catSubj everybodyTok)
-      (PDerivTree.leaf catTV admiresTok) := by
-  cases tr with
-  | leaf A a =>
-    intro hvalid hroot
-    rcases valid_leaf_cases A a hvalid with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact absurd hroot (by decide)
-    · exact absurd hroot (by decide)
-    · exact absurd hroot (by decide)
-  | node A B C l r =>
-    intro hvalid hroot
-    have h' : (⟨A, [Symbol.nonterminal B, Symbol.nonterminal C]⟩ :
-        ContextFreeRule Token Cat) ∈ g.rules ∧
-        l.rootOf = B ∧ r.rootOf = C ∧
-        IsValidTree Token g l ∧ IsValidTree Token g r := hvalid
-    obtain ⟨hrule, hBl, hCr, hVl, hVr⟩ := h'
-    rcases valid_node_cases A B C hrule with
-      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · have hl := valid_root_subj l hVl hBl
-      have hr := valid_root_tv r hVr hCr
-      rw [hl, hr]
+      (PDerivTree.leaf catTV admiresTok) :=
+  valid_root_shape tr catSP
 
 theorem valid_root_s (tr : PDerivTree Cat Token) :
     IsValidTree Token g tr → tr.rootOf = catS →
-    tr = surfaceTree ∨ tr = inverseTree := by
-  cases tr with
-  | leaf A a =>
-    intro hvalid hroot
-    rcases valid_leaf_cases A a hvalid with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact absurd hroot (by decide)
-    · exact absurd hroot (by decide)
-    · exact absurd hroot (by decide)
-  | node A B C l r =>
-    intro hvalid hroot
-    have h' : (⟨A, [Symbol.nonterminal B, Symbol.nonterminal C]⟩ :
-        ContextFreeRule Token Cat) ∈ g.rules ∧
-        l.rootOf = B ∧ r.rootOf = C ∧
-        IsValidTree Token g l ∧ IsValidTree Token g r := hvalid
-    obtain ⟨hrule, hBl, hCr, hVl, hVr⟩ := h'
-    rcases valid_node_cases A B C hrule with
-      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · have hl := valid_root_subj l hVl hBl
-      have hr := valid_root_vp r hVr hCr
-      left
-      unfold surfaceTree
-      rw [hl, hr]
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
-    · have hl := valid_root_sp l hVl hBl
-      have hr := valid_root_obj r hVr hCr
-      right
-      unfold inverseTree
-      rw [hl, hr]
-    · simp only [PDerivTree.rootOf] at hroot
-      exact absurd hroot (by decide)
+    tr = surfaceTree ∨ tr = inverseTree :=
+  valid_root_shape tr catS
 
 /-- **Exact classification of the sentence trees.**
 A derivation tree of the seven-rule fragment is valid and has root S if and only if it is the
