@@ -4,7 +4,7 @@ Let $K$ be a field of algebraic numbers that is totally real, every element of i
 
 ## Expansion
 
-A good expansion links a page for the isotropy of every nondegenerate quadratic form in at least five variables over a non-archimedean local field.
+Springer cites this theorem without proof; its proof is in Siegel's 1921 paper, listed under Sources (not read; unverified).
 
 ## Depends on
 
@@ -12,7 +12,7 @@ A good expansion links a page for the isotropy of every nondegenerate quadratic 
 
 ## Proof depends on
 
-- [Hasse–Minkowski theorem over number fields](../../arithmetic-geometry/local-to-global-principles-and-obstructions/hasse-principle-and-brauer-groups/hasse-minkowski-over-number-fields.md)
+Dependencies not recorded.
 
 ## Sources
 
