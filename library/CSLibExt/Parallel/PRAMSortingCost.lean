@@ -23,18 +23,19 @@ bound are separate results.
 
 namespace Cslib.Parallel.PRAM
 
-/-- For `p ≥ 2`, given a `p`-processor EREW key sorter taking at most `Tsort` rounds,
+/-- Given a `p`-processor EREW key sorter taking at most `Tsort` rounds,
 one fixed-address priority step has a schedule determined by sorting both request arrays.
 Every round is EREW with disjoint read and write sets. At most `2 * Nat.clog 2 p + 2`
 payload rounds suffice. Charging two sorting budgets and twelve further rounds gives
 at most `2 * Tsort + 2 * Nat.clog 2 p + 14`. The output at every address shifted by
 `2 * p` is exact for arbitrary initial contents below that offset.
 
-The width assumption retains the stated range. The construction also works at smaller
-widths. See `sortedStages_legal` for the two-bank footprint and `priority_step_online`
+The source states the bound for `p ≥ 2`; the extension to `p ≤ 1` is derived here, as the
+construction works at all widths. See `sortedStages_legal` for the two-bank footprint and
+`priority_step_online`
 for online index generation, which charges an additional comparison per doubling and
 accounts for the sorter's workspace separately. -/
-theorem priority_step_sorting_reduction {α : Type*} {p Tsort : ℕ} (_hp : 2 ≤ p)
+theorem priority_step_sorting_reduction {α : Type*} {p Tsort : ℕ}
     (sort : KeySorter p Tsort) (s : PramProg α p) :
     ∃ stages : List (PramProg α p),
       stages = sortedStages s (sort.order (readKey s)) (sort.order (writeKey s)) ∧

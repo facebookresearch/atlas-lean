@@ -396,7 +396,7 @@ theorem bernProb_threshold_level_le {p ε δ ν K : ℝ} (hp₀ : 0 < p) (hp₁ 
   obtain ⟨Cr, cr, hCr, hcr, hround⟩ := exists_int_rounding
   obtain ⟨Cπ, hCπ, hperm⟩ := exists_perm_family_mem_latticeBox
   obtain ⟨nA, KA, hKA, hadm⟩ := latticeBox_isAdmissible hδ₀ hδ₁ hν₀ hν₁
-  obtain ⟨Lc, hLc, hcor⟩ := card_levyConc_ge_le hδ₀ (by linarith) (half_pos hε₀) hp₀ hp₁ hKA
+  obtain ⟨Lc, hLc, hcor⟩ := card_levyConc_ge_le (K := KA) hδ₀ (by linarith) (half_pos hε₀) hp₀ hp₁
   obtain ⟨Ct, hCt, htens⟩ := tensorization_one.{0, 0}
   obtain ⟨Cop, hCop, hop⟩ := bernProb_opNorm_le hp₀ hp₁
   -- Our constants.

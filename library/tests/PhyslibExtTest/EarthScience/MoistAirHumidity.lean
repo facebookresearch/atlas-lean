@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import PhyslibExt.EarthScience.MoistAirHumidity
-import PhyslibExt.EarthScience.SaturationPressure
 import Mathlib.Tactic.NormNum
 
 open EarthScience.MoistAir
@@ -35,11 +34,8 @@ example :
     saturationMixingRatio es 1 2 300 10 = 1 / 8 ∧
       saturationSpecificHumidity es 1 2 300 10 = 1 / 9 := by
   intro es
-  have hMono : StrictMonoOn es (Set.Ioi 0) :=
-    EarthScience.saturation_pressure_strictMono (T0 := 300) (es0 := 2) (L := 1) (Rv := 2)
-      (by norm_num) (by norm_num) (by norm_num)
   have hes : es 300 = 2 := by norm_num [es]
-  have h := saturationRatios_eq es hMono (Rd := 1) (Rv := 2) (T := 300) (p := 10)
+  have h := saturationRatios_eq es (Rd := 1) (Rv := 2) (T := 300) (p := 10)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num [hes]) (by norm_num [hes])
   norm_num [hes] at h

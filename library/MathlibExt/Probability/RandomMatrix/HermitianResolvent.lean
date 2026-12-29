@@ -186,7 +186,7 @@ private lemma normalized_trace {n : ℕ} [NeZero n] {A : Matrix (Fin n) (Fin n) 
   · simp [Complex.real_smul, div_eq_mul_inv, mul_comm]
   · exact fun i _ => integrable_dirac (by simp)
 
-/-- For a Hermitian `n × n` complex matrix with `n ≥ 2` and `Im z > 0`, `H - zI` is invertible.
+/-- For a Hermitian `n × n` complex matrix with `n ≠ 0` and `Im z > 0`, `H - zI` is invertible.
 Each diagonal resolvent entry has positive imaginary part and is the reciprocal of its Schur
 denominator, whose imaginary part is negative. For `i ≠ j`, `G i j` equals both `-G i i` times
 row `i` of `H` against column `j` of the minor resolvent deleting `i`, and `-G j j` times row
@@ -196,9 +196,9 @@ The squared norm of row `i` is `Im (G i i) / Im z` (Ward identity).
 
 Derived here as well: the normalized trace equals the continuous Stieltjes transform of the
 empirical spectral measure at `z`, and the mean squared row norm is its imaginary part divided
-by `Im z`. The bound `_hn` keeps the stated size range; the proof needs only `n ≠ 0` because
-the minor calculations allow an empty index type. -/
-theorem schur_minor_ward {n : ℕ} [NeZero n] (_hn : 2 ≤ n)
+by `Im z`. The source states the bound for `n ≥ 2`; the extension to `n = 1` is derived here
+because the minor calculations allow an empty index type. -/
+theorem schur_minor_ward {n : ℕ} [NeZero n]
     (H : Matrix (Fin n) (Fin n) ℂ) (h : H.IsHermitian) (z : U) :
     let G := resol H z.val
     let μ := empiricalSpectralMeasureHerm h

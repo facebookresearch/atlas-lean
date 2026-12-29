@@ -78,14 +78,14 @@ private lemma leftMove {D E B : Divisor K F} {f t g : F} {n : ℕ} (ht : t ≠ 0
 /-- **The Weil divisor ratio is an nth root of unity and survives principal moves.**
 For disjoint degree-zero representatives whose $n$-multiples are principal, the formula
 is unchanged by a principal move admissible in either argument. It is unchanged under
-rescaling either function by a nonzero constant. The hypothesis `0 < n` is the source's
-standing assumption on `n` and is not used in the proof.
+rescaling either function by a nonzero constant. The source takes `0 < n`; the case `n = 0` is
+derived here (where `e ^ 0 = 1` and `g ^ 0 = 1`).
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 24,
 Definition 24.19 and Lemma 24.21, p. 9,
 <https://math.mit.edu/classes/18.783/2019/LectureNotes24.pdf>.
 This is the characteristic-zero case, proved using Weil reciprocity. -/
-public theorem weil_divisor_ratio_invariant_under_principal_moves (n : ℕ) (_hn : 0 < n)
+public theorem weil_divisor_ratio_invariant_under_principal_moves (n : ℕ)
     (D E : Divisor K F) (dD : D.degree = 0) (dE : E.degree = 0)
     (h : Disjoint D.support E.support) (f t : F) (hf : f ≠ 0) (ht : t ≠ 0)
     (hD : ∀ v, (n • D) v = v.ord f) (hE : ∀ v, (n • E) v = v.ord t) :

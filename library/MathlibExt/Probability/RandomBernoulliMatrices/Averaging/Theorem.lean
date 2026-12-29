@@ -194,17 +194,17 @@ private theorem card_block_step {p : ℝ} {n a m : ℕ} (h : a + m ≤ n) (A : F
 /-! ### Theorem 4.2 -/
 
 open Classical in
-/-- **Theorem 4.2 of the paper.** Let `δ ∈ (0, 1]`, `p ∈ (0, 1/2]`, `ε ∈ (0, p)` and `K ≥ 1`.
+/-- **Theorem 4.2 of the paper.** Let `δ ∈ (0, 1]`, `p ∈ (0, 1/2]`, `ε ∈ (0, p)` and `K : ℝ`.
 There is `L > 0` such that for every `M ≥ 1` there are `n₀ ≥ 1` and `η ∈ (0, 1]` with the
 following property: if `n ≥ n₀`, `1 ≤ N ≤ (1 - p + ε)⁻ⁿ`, `A` is `(N, n, K, δ)`-admissible and
 `f` is a probability mass function on `ℤ` whose `log₂` is `η`-Lipschitz, then
 `averaged p f (extZ x) n ≤ L / (N √n)` everywhere for all but a proportion `exp (-M n)` of the
 points `x ∈ Fintype.piFinset A`.
 
-The hypothesis `K ≥ 1` is the paper's; the proof does not use it, because `K` enters only
-through the admissibility of `A`. -/
+The paper states `K ≥ 1`; the extension to arbitrary real `K` is derived here, since `K` enters
+only through the admissibility of `A`. -/
 theorem card_averaged_large_le {δ p ε K : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1) (hp₀ : 0 < p)
-    (hp₁ : p ≤ 1 / 2) (hε₀ : 0 < ε) (hε₁ : ε < p) (_hK : 1 ≤ K) :
+    (hp₁ : p ≤ 1 / 2) (hε₀ : 0 < ε) (hε₁ : ε < p) :
     ∃ L : ℝ, 0 < L ∧ ∀ M : ℝ, 1 ≤ M → ∃ n₀ : ℕ, 1 ≤ n₀ ∧ ∃ η : ℝ, 0 < η ∧ η ≤ 1 ∧
       ∀ (n N : ℕ) (A : Fin n → Finset ℤ) (f : ℤ → ℝ), n₀ ≤ n → 1 ≤ N →
         (N : ℝ) * (1 - p + ε) ^ n ≤ 1 → IsAdmissible N n K δ A → IsProbMass f →
@@ -636,13 +636,14 @@ private theorem exists_averaged_ge_of_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp�
     exact mul_nonneg hw (hf₀ _)
 
 open Classical in
-/-- **Corollary 4.3 of the paper.** Let `δ, ε > 0` with `δ ≤ 1`, `p ∈ (0, 1/2]` and `K ≥ 1`.
+/-- **Corollary 4.3 of the paper.** Let `δ, ε > 0` with `δ ≤ 1`, `p ∈ (0, 1/2]` and `K : ℝ`.
 There is `L > 0` such that for every `M ≥ 1` there is `n₀ ≥ 1` with the following property: if
 `n ≥ n₀`, `1 ≤ N ≤ (1 - p + ε)⁻ⁿ` and `A` is `(N, n, K, δ)`-admissible, then the Lévy
 concentration function of `∑ i, b i * x i` at radius `√n` is below `L / N` for all but a
-proportion `exp (-M n)` of the points `x ∈ Fintype.piFinset A`. -/
+proportion `exp (-M n)` of the points `x ∈ Fintype.piFinset A`. The paper states `K ≥ 1`; the
+extension to arbitrary real `K` is derived here from `card_averaged_large_le`. -/
 theorem card_levyConc_ge_le {δ ε p K : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1) (hε₀ : 0 < ε)
-    (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) (hK : 1 ≤ K) :
+    (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) :
     ∃ L : ℝ, 0 < L ∧ ∀ M : ℝ, 1 ≤ M → ∃ n₀ : ℕ, 1 ≤ n₀ ∧
       ∀ (n N : ℕ) (A : Fin n → Finset ℤ), n₀ ≤ n → 1 ≤ N →
         (N : ℝ) * (1 - p + ε) ^ n ≤ 1 → IsAdmissible N n K δ A →
@@ -652,7 +653,7 @@ theorem card_levyConc_ge_le {δ ε p K : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤
   set ε' := min ε (p / 2) with hε'def
   have hε'₀ : 0 < ε' := lt_min hε₀ (by positivity)
   have hε'₁ : ε' < p := lt_of_le_of_lt (min_le_right _ _) (by linarith)
-  obtain ⟨L, hL, hthm⟩ := card_averaged_large_le hδ₀ hδ₁ hp₀ hp₁ hε'₀ hε'₁ hK
+  obtain ⟨L, hL, hthm⟩ := card_averaged_large_le (K := K) hδ₀ hδ₁ hp₀ hp₁ hε'₀ hε'₁
   refine ⟨2 * L / c, by positivity, fun M hM => ?_⟩
   obtain ⟨n₀, hn₀, η, hη₀, hη₁, hmain⟩ := hthm M hM
   refine ⟨max n₀ ⌈1 / η ^ 2⌉₊, le_trans hn₀ (le_max_left _ _), ?_⟩

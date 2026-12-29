@@ -73,15 +73,15 @@ and let `0 ≤ e < p` with positive total pressure `p`. With ideal-gas partial d
 `ε * e / (p - (1 - ε) * e)`. The virtual temperature is positive and the dry-air density at that
 temperature and pressure `p` equals `ρd + ρv`.
 
-`_hP` records the physical condition `p > 0`, which also follows from `0 ≤ e < p`; `_hε`
-records `ε < 1` for water vapour and dry air, though the exact formulas need only `ε > 0`.
+The physical condition `p > 0` follows automatically from `0 ≤ e < p`; `_hε` records `ε < 1` for
+water vapour and dry air, though the exact formulas need only `ε > 0`.
 Stull, *Practical Meteorology*, §4.1, Table 4-2a, Eqs. (4.4) and (4.7), gives the exact
 pressure formulas. Wallace and Hobbs give `q = r / (1 + r)` in *Atmospheric Science*,
 2nd ed., §3.5.1(a), p. 80. Their §3.1.1, Eqs. (3.15)–(3.16), gives the density comparison,
 and Exercise 3.7 gives the exact mixing-ratio form of `Tv`. The positivity of `Tv` is
 derived here. -/
 theorem humidityAndVirtualTemperature {Rd Rv T p e : ℝ}
-    (hRd : 0 < Rd) (hRv : 0 < Rv) (hT : 0 < T) (_hP : 0 < p)
+    (hRd : 0 < Rd) (hRv : 0 < Rv) (hT : 0 < T)
     (he : 0 ≤ e) (hep : e < p) (_hε : Rd / Rv < 1) :
     let ε := Rd / Rv
     let ρd := (p - e) / (Rd * T)
@@ -148,16 +148,15 @@ noncomputable def saturationSpecificHumidity (es : ℝ → ℝ) (Rd Rv T p : ℝ
 
 /-- **Exact saturation humidity formulas.** With positive gas constants and absolute temperature,
 `ε = Rd / Rv < 1`, and `0 < es T < p`, the saturation mixing ratio is `ε * es T / (p - es T)`
-and the saturation specific humidity is `ε * es T / (p - (1 - ε) * es T)`. The premise `_hMono`
-records that the saturation pressure increases strictly on positive temperatures; only its
-value at `T` enters these formulas. Source: Stull, *Practical Meteorology*, §4.1, Eqs. (4.5)
-and (4.8), using the exact rather than the dilute approximation. -/
-theorem saturationRatios_eq (es : ℝ → ℝ) (_hMono : StrictMonoOn es (Set.Ioi 0))
+and the saturation specific humidity is `ε * es T / (p - (1 - ε) * es T)` (only the value `es T`
+enters these pointwise formulas; monotonicity of `es` is not required). Source: Stull, *Practical
+Meteorology*, §4.1, Eqs. (4.5) and (4.8), using the exact rather than the dilute approximation. -/
+theorem saturationRatios_eq (es : ℝ → ℝ)
     {Rd Rv T p : ℝ} (hRd : 0 < Rd) (hRv : 0 < Rv) (hT : 0 < T)
     (hε : Rd / Rv < 1) (hes : 0 < es T) (hp : es T < p) :
     saturationMixingRatio es Rd Rv T p = (Rd / Rv) * es T / (p - es T) ∧
       saturationSpecificHumidity es Rd Rv T p = (Rd / Rv) * es T / (p - (1 - Rd / Rv) * es T) := by
-  have h := humidityAndVirtualTemperature hRd hRv hT (hes.trans hp) hes.le hp hε
+  have h := humidityAndVirtualTemperature hRd hRv hT hes.le hp hε
   exact ⟨h.1, h.2.2.1⟩
 
 end EarthScience.MoistAir

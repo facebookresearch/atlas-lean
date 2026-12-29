@@ -29,7 +29,7 @@ example :
     fin_cases i <;> fin_cases j <;>
       norm_num [Matrix.mul_apply, Fin.sum_univ_two, H, Matrix.one_apply] <;>
       ring_nf <;> simp
-  have hr := schur_minor_ward (by decide) H h ⟨I, by simp⟩
+  have hr := schur_minor_ward H h ⟨I, by simp⟩
   have hm : resol H I 0 0 - minor H 1 I a a =
       resol H I 0 1 * resol H I 1 0 / resol H I 1 1 :=
     hr.2.2.2.1 0 0 1 (by decide) (by decide)
@@ -49,7 +49,7 @@ example :
     resolventTransform (empiricalSpectralMeasureHerm h) I = I := by
   intro H h
   have ht : (resol H I).trace / (2 : ℂ) = resolventTransform (empiricalSpectralMeasureHerm h) I :=
-    (schur_minor_ward (by decide) H h ⟨I, by simp⟩).2.2.2.2.1
+    (schur_minor_ward H h ⟨I, by simp⟩).2.2.2.2.1
   have hi : resol H I = I • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
     apply inv_eq_right_inv
     simp [H, smul_smul]
