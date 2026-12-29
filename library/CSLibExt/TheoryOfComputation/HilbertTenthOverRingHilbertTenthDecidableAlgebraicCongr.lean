@@ -93,9 +93,6 @@ private theorem primrec_t1Of : Primrec t1Of := by
   unfold t1Of
   exact Primrec.fst.comp (Primrec.unpair.comp (Primrec.fst.comp Primrec.snd))
 private def t2Of (q : H10Input × ℕ × Bool) : ℕ := (Nat.unpair q.2.1).2
-private theorem primrec_t2Of : Primrec t2Of := by
-  unfold t2Of
-  exact Primrec.snd.comp (Primrec.unpair.comp (Primrec.fst.comp Primrec.snd))
 private def convArg (q : H10Input × ℕ × Bool) : H10Input × ℕ := (q.1, t1Of q)
 private theorem primrec_convArg : Primrec convArg := by
   unfold convArg

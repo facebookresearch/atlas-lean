@@ -721,10 +721,6 @@ private theorem blockChart_preserving {K M : ℕ} {m : Fin K → ℕ} (B : Finse
     (MeasurePreserving.id (volume : Measure V)).prod he
   exact hh.comp (hswap.comp hs)
 
-private theorem blockChart_outside {K M : ℕ} {m : Fin K → ℕ} (B : Finset (Coordinates K M m))
-    {T : Type*} [MeasurableSpace T] (e : (B → ℝ) ≃ᵐ T) (z : State K M m) :
-    (blockChart B e z).1 = outside B z := rfl
-
 private abbrev scaleCoord {K M : ℕ} {m : Fin K → ℕ} (j : Fin M) : Coordinates K M m :=
   Sum.inr (Sum.inl j)
 

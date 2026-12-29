@@ -566,10 +566,6 @@ private lemma meanPotential_mem (α h : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ)
   ⟨ge_of_tendsto' (tendsto_occPot α h hy) fun n => (occPot_mem α h n hy).1,
     le_of_tendsto' (tendsto_occPot α h hy) fun n => (occPot_mem α h n hy).2⟩
 
-private lemma occPot_le_meanPotential (α h : ℝ) (n : ℕ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
-    occPot α h n y ≤ meanPotential α h y :=
-  (occPot_mono α h hy).ge_of_tendsto (tendsto_occPot α h hy) n
-
 private lemma aestronglyMeasurable_meanPotential (α h : ℝ) :
     AEStronglyMeasurable (meanPotential α h) (volume.restrict (Icc 0 1)) :=
   aestronglyMeasurable_of_tendsto_ae atTop
