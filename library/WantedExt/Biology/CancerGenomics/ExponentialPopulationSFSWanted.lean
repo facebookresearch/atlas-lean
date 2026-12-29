@@ -50,37 +50,6 @@ open Domains.Biology.CancerGenomics.ExponentialPopulationSFS
 
 namespace WantedExt.Biology.CancerGenomics.ExponentialPopulationSFSWanted
 
-/-- **Almost-sure limits of the site frequency spectrum at a fixed time and at a fixed size.**
-Let `a > 0` be the rate of the exponential lifetimes, `ν > 0` the mutation rate and `u` an
-offspring law with mean `m = offspringMean u > 1` and finite third moment (`∑_k k³ u_k`
-summable), and let `λ = growthRate a u = a (m - 1)`. Then for `noiseLaw u`-almost every `ω`
-that survives (`Survives a ω`):
-
-1. `e^{-λ t} Z(t)` converges to `Y = martingaleLimit a u ω` as `t → ∞`;
-2. for every `j ≥ 1`, `e^{-λ t} S_j(t) → ν Y c_j` as `t → ∞`, where
-   `c_j = ∫_0^∞ e^{-λ s} p_j(s) ds` (`sfsConstant λ (sizeProb a u) j`);
-3. for every `j ≥ 1`, `S_j(τ_N) / N → ν c_j` as `N → ∞`;
-4. `e^{-λ t} M(t) → ν Y c_M` with `c_M = ∫_0^∞ e^{-λ s} (1 - p_0(s)) ds`
-   (`burdenConstant λ (sizeProb a u)`);
-5. `M(τ_N) / N → ν c_M`.
-
-Source: E. B. Gunnarsson, K. Leder and X. Zhang, Stoch. Process. Appl. 182 (2025) 104565,
-arXiv:2307.03346, Section 2.3 (the limit `Y`), Theorem 1, Eqs. (5) and (7), and Proposition 2,
-Eqs. (9) and (10). -/
-public theorem_wanted sfs_limits {a ν : ℝ} {u : PMF ℕ} (ha : 0 < a) (hν : 0 < ν)
-    (hm : 1 < offspringMean u) (h3 : Summable fun k : ℕ ↦ (k : ℝ) ^ 3 * (u k).toReal) :
-    ∀ᵐ ω ∂noiseLaw u, Survives a ω →
-      Tendsto (fun t ↦ exp (-(growthRate a u * t)) * popSize a ω t) atTop
-          (𝓝 (martingaleLimit a u ω)) ∧
-        (∀ j, 1 ≤ j → Tendsto (fun t ↦ exp (-(growthRate a u * t)) * sfs a ν ω t j) atTop
-          (𝓝 (ν * martingaleLimit a u ω * sfsConstant (growthRate a u) (sizeProb a u) j))) ∧
-        (∀ j, 1 ≤ j → Tendsto (fun N : ℕ ↦ (sfs a ν ω (hittingTime a ω N) j : ℝ) / N) atTop
-          (𝓝 (ν * sfsConstant (growthRate a u) (sizeProb a u) j))) ∧
-        Tendsto (fun t ↦ exp (-(growthRate a u * t)) * totalMutations a ν ω t) atTop
-          (𝓝 (ν * martingaleLimit a u ω * burdenConstant (growthRate a u) (sizeProb a u))) ∧
-        Tendsto (fun N : ℕ ↦ (totalMutations a ν ω (hittingTime a ω N) : ℝ) / N) atTop
-          (𝓝 (ν * burdenConstant (growthRate a u) (sizeProb a u)))
-
 /-- **The hitting time of a large size is the deterministic approximation up to `o(1)`.** Let
 `a > 0` be the rate of the exponential lifetimes and `u` an offspring law with mean
 `m = offspringMean u > 1` and finite third moment (`∑_k k³ u_k` summable), and let
