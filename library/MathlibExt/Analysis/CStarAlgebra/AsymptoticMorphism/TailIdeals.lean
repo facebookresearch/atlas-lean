@@ -40,7 +40,7 @@ namespace AsymptoticAlgebra
 
 universe uB
 
-variable {B : Type uB} [NonUnitalCStarAlgebra B]
+variable {B : Type uB}
 
 attribute [local instance] cStarAlgebra
 
@@ -97,13 +97,20 @@ theorem tailClamp_inclusion (n : ℕ) (t : TailTime n) :
   apply Subtype.ext
   exact max_eq_left t.property
 
+section TailRestrictionExtension
+
+variable [NonUnitalSeminormedRing B] [StarAddMonoid B] [NormedStarGroup B] [NormedSpace ℂ B]
+
 /-- **Restriction homomorphism to the time tail.**
 
-Let B be a nonunital complex C-star algebra, T=[1,∞), n∈ℕ and T_n={t∈T:n≤t}=[max(1,n),∞). The
+Let B be a nonunital seminormed ring with an isometric star operation and a compatible complex
+normed-space structure; a nonunital complex C-star algebra is the special case used from tailIdeal
+onwards. Let T=[1,∞), n∈ℕ and T_n={t∈T:n≤t}=[max(1,n),∞). The
 nonunital complex star homomorphism tailRestriction n B:C_b(T,B)→C_b(T_n,B) sends f to its
 restriction f|T_n.
 -/
-def tailRestriction (n : ℕ) (B : Type uB) [NonUnitalCStarAlgebra B] :
+def tailRestriction (n : ℕ) (B : Type uB)
+    [NonUnitalSeminormedRing B] [StarAddMonoid B] [NormedStarGroup B] [NormedSpace ℂ B] :
     (AsymptoticTime →ᵇ B) →⋆ₙₐ[ℂ] (TailTime n →ᵇ B) where
   toFun f := f.compContinuous (tailInclusion n)
   map_zero' := by
@@ -133,11 +140,14 @@ theorem tailRestriction_apply (n : ℕ) (f : AsymptoticTime →ᵇ B) (t : TailT
 
 /-- **Clamp extension of a bounded tail function.**
 
-Let B be a nonunital complex C-star algebra, T=[1,∞), n∈ℕ and T_n={t∈T:n≤t}=[max(1,n),∞). The
+Let B be a nonunital seminormed ring with an isometric star operation and a compatible complex
+normed-space structure; a nonunital complex C-star algebra is the special case used from tailIdeal
+onwards. Let T=[1,∞), n∈ℕ and T_n={t∈T:n≤t}=[max(1,n),∞). The
 nonunital complex star homomorphism tailExtension n B:C_b(T_n,B)→C_b(T,B) sends f to
 t↦f(max(n,t)).
 -/
-def tailExtension (n : ℕ) (B : Type uB) [NonUnitalCStarAlgebra B] :
+def tailExtension (n : ℕ) (B : Type uB)
+    [NonUnitalSeminormedRing B] [StarAddMonoid B] [NormedStarGroup B] [NormedSpace ℂ B] :
     (TailTime n →ᵇ B) →⋆ₙₐ[ℂ] (AsymptoticTime →ᵇ B) where
   toFun f := f.compContinuous (tailClamp n)
   map_zero' := by
@@ -167,7 +177,9 @@ theorem tailExtension_apply (n : ℕ) (f : TailTime n →ᵇ B) (t : AsymptoticT
 
 /-- **Tail restriction after clamp extension.**
 
-Let B be a nonunital complex C-star algebra, T=[1,∞), n∈ℕ and T_n={t∈T:n≤t}=[max(1,n),∞). For
+Let B be a nonunital seminormed ring with an isometric star operation and a compatible complex
+normed-space structure; a nonunital complex C-star algebra is the special case used from tailIdeal
+onwards. Let T=[1,∞), n∈ℕ and T_n={t∈T:n≤t}=[max(1,n),∞). For
 f∈C_b(T_n,B), tailRestriction n B (tailExtension n B f)=f.
 -/
 theorem tailRestriction_extension (n : ℕ) (f : TailTime n →ᵇ B) :
@@ -175,9 +187,14 @@ theorem tailRestriction_extension (n : ℕ) (f : TailTime n →ᵇ B) :
   ext t
   rw [tailRestriction_apply, tailExtension_apply, tailClamp_inclusion]
 
-theorem tailRestriction_surjective (n : ℕ) (B : Type uB) [NonUnitalCStarAlgebra B] :
+theorem tailRestriction_surjective (n : ℕ) (B : Type uB)
+    [NonUnitalSeminormedRing B] [StarAddMonoid B] [NormedStarGroup B] [NormedSpace ℂ B] :
     Function.Surjective (tailRestriction n B) :=
   fun f => ⟨tailExtension n B f, tailRestriction_extension n f⟩
+
+end TailRestrictionExtension
+
+variable [NonUnitalCStarAlgebra B]
 
 /-- **Ideal of functions vanishing on a time tail.**
 
