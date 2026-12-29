@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.BoundaryDrugInjection
+public import Domains.Biology.CancerGenomics.BoundaryDrugInjectionWeakSolutionUnique
 
 /-!
 # Well-posedness, tumour elimination and optimal boundary drug injection
@@ -21,8 +22,7 @@ assumes `Model.Hypotheses` (a smooth bounded domain, positive rate constants, a 
 switch, `0 < a₀ < 1 / b₁`, and (H1), (H3), (H4)).
 
 * With the input bound (H2) on every finite horizon, a global nonnegative bounded weak solution
-  exists; with Hölder continuous diffusivities and a locally Lipschitz consumption rate, weak
-  solutions are unique (Theorem 2.3).
+  exists (Theorem 2.3).
 * With one input bound for all horizons, some global weak solution is bounded uniformly in time
   (Proposition 2.4).
 * For such inputs with `‖v(t)‖_{L^∞(S)} → 0` and a global weak solution bounded uniformly in
@@ -37,7 +37,10 @@ switch, `0 < a₀ < 1 / b₁`, and (H1), (H3), (H4)).
 The drug concentration decay theorem `tendsto_eLpNorm_drug` is proved in
 `Domains.Biology.CancerGenomics.BoundaryDrugInjectionDecay`, and the exponential decay
 `tumour_exponential_decay` of the tumour density in
-`Domains.Biology.CancerGenomics.BoundaryDrugInjectionTumourDecay`.
+`Domains.Biology.CancerGenomics.BoundaryDrugInjectionTumourDecay`. The uniqueness of weak
+solutions `weakSolution_unique` for Hölder continuous diffusivities and a locally Lipschitz
+consumption rate (Theorem 2.3) is proved in
+`Domains.Biology.CancerGenomics.BoundaryDrugInjectionWeakSolutionUnique`.
 
 The classical regularity clause of Theorem 2.3 and the maximal attractor of Corollary 2.5 are
 not stated here.
@@ -75,27 +78,6 @@ public theorem_wanted exists_globalWeakSolution {n : ℕ} (M : Model n) {δ₀ r
     (hM : M.Hypotheses δ₀ r₀ R₀ k₀) (v : ℝ → E n → ℝ)
     (hv : ∀ τ : ℝ, 0 < τ → ∃ A : ℝ, M.InputBound v τ A) :
     ∃ X : State n, M.IsGlobalWeakSolution v X
-
-/-- **Uniqueness of weak solutions for Hölder continuous diffusivities** (Morgan, Tang and Yin,
-Theorem 2.3, uniqueness). Let the model `M` satisfy `Model.Hypotheses δ₀ r₀ R₀ k₀`, let the
-diffusivities be Hölder continuous in `(t, x)` (`Model.DiffusivityHolder`), and let the
-consumption rate `k₂` be locally Lipschitz in the densities, uniformly in `(t, x)`
-(`Model.ConsumptionLipschitz`). Let the injection rate `v` satisfy the input bound (H2) on
-`(0, τ)` with a constant `A` (`Model.InputBound v τ A`). Then any two weak solutions `X`, `Y` on
-`(0, τ)` for `v` (`Model.IsWeakSolution`) have the same densities `N`, `T`, `I`, `U` almost
-everywhere in `Q = (0, τ) × Ω`.
-
-The Lipschitz condition on `k₂` is added to the hypotheses of the printed statement, which asks
-for Hölder continuous diffusivities.
-
-Source: J. Morgan, B. Q. Tang, H.-M. Yin, "Existence, Stability and Optimal Drug Dosage for a
-Reaction-Diffusion System Arising in a Cancer Treatment", arXiv:2408.02227v2 (2024),
-Theorem 2.3. -/
-public theorem_wanted weakSolution_unique {n : ℕ} (M : Model n) {δ₀ r₀ R₀ k₀ : ℝ}
-    (hM : M.Hypotheses δ₀ r₀ R₀ k₀) (hd : M.DiffusivityHolder) (hk : M.ConsumptionLipschitz)
-    (v : ℝ → E n → ℝ) {τ A : ℝ} (hv : M.InputBound v τ A) (X Y : State n)
-    (hX : M.IsWeakSolution v τ X) (hY : M.IsWeakSolution v τ Y) :
-    ∀ᵐ z ∂cylMeasure τ M.Ω, X.densities z.1 z.2 = Y.densities z.1 z.2
 
 /-- **A weak solution bounded uniformly in time** (Morgan, Tang and Yin, Proposition 2.4). Let
 the model `M` satisfy `Model.Hypotheses δ₀ r₀ R₀ k₀`, and let the injection rate `v` and the
