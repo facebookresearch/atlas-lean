@@ -77,6 +77,68 @@ theorem length_pathFromRes {V : ℕ} (R : ResMat V) (d : Fin V → ℕ) (rem : �
   | zero => rw [pathFromRes_zero]; rfl
   | succ rem ih => simp [pathFromRes_succ, ih]
 
+/-! ### Folds over encoded vertices -/
+
+-- The delimited state contains the context, two counters and the accumulator.
+-- Only the accumulator bound depends on the loop body.
+private theorem foldNat_of_length (body : Bits → Bits → Bits → Bits) (ctx init : Bits)
+    (n cap bound : ℕ) (hn : n ≤ cap) (hcap : 4 * ctx.length + 8 * n.size + 2 * bound + 7 ≤ cap)
+    (hacc : ∀ m ≤ n,
+      ((List.range m).foldl (fun acc j => body ctx (encodeNat j) acc) init).length ≤ bound) :
+    foldNat body (List.replicate cap false) ctx (encodeNat n) init =
+      (List.range n).foldl (fun acc j => body ctx (encodeNat j) acc) init := by
+  rw [foldNat_spec]
+  · rw [decode_encodeNat]
+  · rwa [decode_encodeNat, List.length_replicate]
+  · rw [decode_encodeNat]
+    intro m hm
+    have := hacc m hm
+    have hmsz := Nat.size_le_size hm
+    simp only [foldNatState_eq, List.length_replicate, List.length_append, length_delimit,
+      BinaryNatEncoding.length_encodeNat]
+    omega
+
+-- When each iteration appends a block, every partial output is a prefix of the final one.
+private theorem foldNat_blocks {V : ℕ} (body : Bits → Bits → Bits → Bits) (ctx : Bits)
+    (N : ℕ) (blocks : Fin V → List ℕ) (hV : V ≤ N) (hc : ctx.length ≤ N)
+    (hlen : (bitEncode ((List.finRange V).flatMap blocks)).length ≤ N * (2 * N + 3))
+    (hstep : ∀ (u : Fin V) (acc : Bits), body ctx (encodeNat u.val) acc =
+      acc ++ bitEncode (blocks u)) :
+    foldNat body (List.replicate (16 * (N + 1) ^ 2) false) ctx (encodeNat V) [] =
+      bitEncode ((List.finRange V).flatMap blocks) := by
+  have hfold : ∀ m ≤ V, (List.range m).foldl (fun acc j => body ctx (encodeNat j) acc) [] =
+      bitEncode (((List.finRange V).take m).flatMap blocks) := by
+    intro m hm
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      have hlt : m < V := hm
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih hlt.le,
+        hstep ⟨m, hlt⟩, List.take_succ_eq_append_getElem (by simp [hlt]), List.flatMap_append,
+        List.flatMap_singleton, bitEncode_list_append]
+      simp
+  have hsize : V.size ≤ V := Nat.size_le.2 Nat.lt_two_pow_self
+  rw [foldNat_of_length body ctx [] V _ (N * (2 * N + 3)) (by nlinarith) (by nlinarith)]
+  · rw [hfold V le_rfl, List.take_of_length_le (by simp)]
+  · intro m hm
+    rw [hfold m hm]
+    rw [← List.take_append_drop m (List.finRange V), List.flatMap_append, bitEncode_list_append,
+      List.length_append] at hlen
+    exact le_trans (Nat.le_add_right _ _) hlen
+
+private theorem foldNat_vec {V : ℕ} (body : Bits → Bits → Bits → Bits) (ctx : Bits)
+    (N : ℕ) (f : Fin V → ℕ) (hV : V ≤ N) (hc : ctx.length ≤ N)
+    (hsize : ∀ u, (f u).size ≤ N + 1)
+    (hstep : ∀ (u : Fin V) (acc : Bits), body ctx (encodeNat u.val) acc =
+      acc ++ delimit (encodeNat (f u))) :
+    foldNat body (List.replicate (16 * (N + 1) ^ 2) false) ctx (encodeNat V) [] = vecBits f := by
+  have hlen := length_vecBits_le f hsize
+  rw [vecBits_eq, vecList_eq, List.map_eq_flatMap] at hlen ⊢
+  refine foldNat_blocks body ctx N (fun u => [f u]) hV hc ?_ ?_
+  · exact hlen.trans (Nat.mul_le_mul hV (by omega))
+  · intro u acc
+    rw [hstep, bitEncode_list_singleton, BinaryNatEncoding.bitEncode_nat]
+
 /-! ### Computing the distance table on bit strings -/
 
 def distInitBody (V_b u_b acc : Bits) : Bits :=
@@ -106,50 +168,32 @@ theorem distInitBits_spec {V : ℕ} (hV : 2 ≤ V) (R : ResMat V) :
   have hVle : V ≤ (matBits R).length := V_le_length_matBits R
   have hslen : s.length = 2 * V.size + 1 + (matBits R).length := by
     simp [s, List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat]
-  have hfold : ∀ m (hm : m ≤ V),
-      (List.range m).foldl (fun acc j => distInitBody (encodeNat V) (encodeNat j) acc) [] =
-        bitEncode (((List.finRange V).take m).map (distInit V ⟨1, by omega⟩)) := by
-    intro m hm
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
-      have hmlt : m < V := by omega
-      have htake : (List.finRange V).take (m + 1) = (List.finRange V).take m ++ [⟨m, hmlt⟩] := by
-        rw [List.take_succ_eq_append_getElem (by simp [hmlt])]; simp
-      rw [htake, List.map_append, List.map_singleton, bitEncode_list_append,
-        bitEncode_list_singleton]
-      simp only [distInitBody, distInit_eq, decode_encodeNat, BinaryNatEncoding.bitEncode_nat,
-        Fin.ext_iff]
-      by_cases h1 : m = 1 <;> simp [h1, show encodeNat 0 = [] from rfl]
-  unfold distInitBits
-  dsimp only
-  change foldNat distInitBody (List.replicate (16 * (s.length + 1) ^ 2) false)
-    (encodeNat V) (encodeNat V) [] = _
-  rw [foldNat_spec distInitBody _ (encodeNat V) (encodeNat V) []]
-  · rw [decode_encodeNat, hfold V le_rfl, List.take_of_length_le (by simp), vecBits_eq, vecList_eq]
-  · rw [decode_encodeNat]
-    simp only [List.length_replicate]
-    nlinarith
-  · intro m hm
-    rw [decode_encodeNat] at hm
-    rw [hfold m hm]
-    have hacc : (bitEncode (((List.finRange V).take m).map (distInit V ⟨1, by omega⟩))).length ≤
-        V * (2 * V.size + 1) := by
-      have h1 := list_nat_encode_length_le
-        (((List.finRange V).take m).map (distInit V ⟨1, by omega⟩)) V.size fun a ha => by
-          obtain ⟨u, -, rfl⟩ := List.mem_map.mp ha
-          simp only [distInit_eq]
-          split
-          · simp
-          · exact le_rfl
-      have h2 : (((List.finRange V).take m).map (distInit V ⟨1, by omega⟩)).length ≤ V := by
-        simp
-      exact le_trans h1 (Nat.mul_le_mul_right _ h2)
-    have hmsz : m.size ≤ V.size := Nat.size_le_size hm
-    simp only [foldNatState_eq, List.length_replicate, List.length_append, length_delimit,
-      BinaryNatEncoding.length_encodeNat]
-    nlinarith
+  refine foldNat_vec distInitBody (encodeNat V) s.length (distInit V ⟨1, by omega⟩)
+    (by omega) ?_ ?_ ?_
+  · rw [BinaryNatEncoding.length_encodeNat]; omega
+  · intro u
+    rw [distInit_eq]
+    split
+    · simp
+    · omega
+  · intro u acc
+    simp only [distInitBody, distInit_eq, decode_encodeNat, Fin.ext_iff]
+    by_cases h1 : u.val = 1 <;> simp [h1, show encodeNat 0 = [] from rfl]
+
+-- A graph fold body can read the index, accumulator, vertex count, residual matrix,
+-- distance vector or path, and remaining context in polynomial time.
+private theorem polyGraphBody (body : Bits → Bits → Bits → Bits)
+    (h : ∀ ctx i acc : Bits → Bits, IsPolyTime i → IsPolyTime acc →
+      IsPolyTime (firstFrame ∘ ctx) → IsPolyTime (firstFrame ∘ afterFrame ∘ ctx) →
+      IsPolyTime (firstFrame ∘ afterFrame ∘ afterFrame ∘ ctx) →
+      IsPolyTime (afterFrame ∘ afterFrame ∘ afterFrame ∘ ctx) →
+      IsPolyTime fun z => body (ctx z) (i z) (acc z)) :
+    IsPolyTime fun z =>
+      body (firstFrame z) (firstFrame (afterFrame z)) (afterFrame (afterFrame z)) :=
+  h _ _ _ (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame)
+    (polyFirstFrame.comp polyFirstFrame) (polyFirstFrame.comp (polyAfterFrame.comp polyFirstFrame))
+    (polyFirstFrame.comp (polyAfterFrame.comp (polyAfterFrame.comp polyFirstFrame)))
+    (polyFirstFrame.comp (polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame)))
 
 def distVertexBody (ctx w_b acc : Bits) : Bits :=
   let V_b := firstFrame ctx
@@ -171,15 +215,7 @@ theorem polyDistVertexBits {V_b R_b d_b u_b : Bits → Bits} (hV : IsPolyTime V_
     IsPolyTime fun x => distVertexBits (V_b x) (R_b x) (d_b x) (u_b x) := by
   have hctx := polyPack hV (polyPack hR (polyPack hd hu))
   have hcap := polyCapLin 16 64 hctx
-  have hbody : IsPolyTime fun z =>
-      distVertexBody (firstFrame z) (firstFrame (afterFrame z)) (afterFrame (afterFrame z)) := by
-    have hc := polyFirstFrame
-    have hw := polyAfterFrame.comp polyFirstFrame
-    have hacc := polyAfterFrame.comp polyAfterFrame
-    have hV' := hc.comp polyFirstFrame
-    have hR' := hc.comp (polyAfterFrame.comp polyFirstFrame)
-    have hd' := hc.comp (polyAfterFrame.comp (polyAfterFrame.comp polyFirstFrame))
-    have hu' := hc.comp (polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame))
+  have hbody := polyGraphBody distVertexBody fun _ _ _ hw hacc hV' hR' hd' hu' => by
     have hrw := polyMatGet hV' hR' hu' hw
     have hdw := polyFrameAt hw hd'
     have hcond := combine Bool.and (polyNatLt (polyConst []) hrw) (polyNatLt hdw hV')
@@ -232,21 +268,12 @@ theorem distVertexBits_spec {V : ℕ} (R : ResMat V) {d : Fin V → ℕ} (hd : �
   change foldNat distVertexBody (List.replicate (16 * ctx.length + 64) false)
     ctx (encodeNat V) (frameAt (encodeNat u.val) (vecBits d)) = _
   rw [frameAt_vecBits d u]
-  rw [foldNat_spec distVertexBody _ ctx (encodeNat V) (encodeNat (d u))]
-  · rw [decode_encodeNat, (hfold V le_rfl).1, List.take_of_length_le (by simp), distRound_eq]
-  · rw [decode_encodeNat]
-    simp only [List.length_replicate, hctx_len]; omega
+  rw [foldNat_of_length distVertexBody ctx _ V _ V.size (by omega) (by omega)]
+  · rw [(hfold V le_rfl).1, List.take_of_length_le (by simp), distRound_eq]
   · intro m hm
-    rw [decode_encodeNat] at hm
     obtain ⟨h1, h2⟩ := hfold m hm
-    rw [h1]
-    have hsz : (((List.finRange V).take m).foldl
-        (fun best w => if 0 < R u w ∧ d w < V then min best (d w + 1) else best) (d u)).size ≤
-        V.size := Nat.size_le_size h2
-    have hmsz : m.size ≤ V.size := Nat.size_le_size hm
-    simp only [foldNatState_eq, List.length_replicate, List.length_append, length_delimit,
-      BinaryNatEncoding.length_encodeNat, hctx_len]
-    omega
+    rw [h1, BinaryNatEncoding.length_encodeNat]
+    exact Nat.size_le_size h2
 
 def distRoundBody (ctx u_b acc : Bits) : Bits :=
   let V_b := firstFrame ctx
@@ -281,45 +308,12 @@ theorem distRoundBits_spec {V : ℕ} (R : ResMat V) {d : Fin V → ℕ} (hd : �
   have hctx_len : ctx.length = 2 * V.size + 1 +
       (2 * (matBits R).length + 1 + (vecBits d).length) := by
     simp [ctx, List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat]
-  have hfold : ∀ m (hm : m ≤ V),
-      (List.range m).foldl (fun acc j => distRoundBody ctx (encodeNat j) acc) [] =
-        bitEncode (((List.finRange V).take m).map (distRound V R d)) := by
-    intro m hm
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
-      have hmlt : m < V := by omega
-      have htake : (List.finRange V).take (m + 1) = (List.finRange V).take m ++ [⟨m, hmlt⟩] := by
-        rw [List.take_succ_eq_append_getElem (by simp [hmlt])]; simp
-      rw [htake, List.map_append, List.map_singleton, bitEncode_list_append,
-        bitEncode_list_singleton]
-      simp only [distRoundBody, ctx, firstFrame_delimit, afterFrame_delimit,
-        distVertexBits_spec R hd ⟨m, hmlt⟩, BinaryNatEncoding.bitEncode_nat]
-  unfold distRoundBits
-  dsimp only
-  change foldNat distRoundBody (List.replicate (16 * (ctx.length + 1) ^ 2) false)
-    ctx (encodeNat V) [] = _
-  rw [foldNat_spec distRoundBody _ ctx (encodeNat V) []]
-  · rw [decode_encodeNat, hfold V le_rfl, List.take_of_length_le (by simp), vecBits_eq, vecList_eq]
-  · rw [decode_encodeNat]
-    simp only [List.length_replicate]
-    nlinarith
-  · intro m hm
-    rw [decode_encodeNat] at hm
-    rw [hfold m hm]
-    have hacc : (bitEncode (((List.finRange V).take m).map (distRound V R d))).length ≤
-        V * (2 * V.size + 1) := by
-      have h1 := list_nat_encode_length_le
-        (((List.finRange V).take m).map (distRound V R d)) V.size fun a ha => by
-          obtain ⟨u, -, rfl⟩ := List.mem_map.mp ha
-          exact Nat.size_le_size (distRound_le_V R hd u)
-      have h2 : (((List.finRange V).take m).map (distRound V R d)).length ≤ V := by simp
-      exact le_trans h1 (Nat.mul_le_mul_right _ h2)
-    have hmsz : m.size ≤ V.size := Nat.size_le_size hm
-    simp only [foldNatState_eq, List.length_replicate, List.length_append, length_delimit,
-      BinaryNatEncoding.length_encodeNat]
-    nlinarith
+  refine foldNat_vec distRoundBody ctx ctx.length (distRound V R d) (by omega) le_rfl ?_ ?_
+  · intro u
+    exact (Nat.size_le_size (distRound_le_V R hd u)).trans (by omega)
+  · intro u acc
+    simp only [distRoundBody, ctx, firstFrame_delimit, afterFrame_delimit,
+      distVertexBits_spec R hd u]
 
 def distTableBody (ctx _ acc : Bits) : Bits :=
   distRoundBits (firstFrame ctx) (afterFrame ctx) acc
@@ -364,21 +358,12 @@ theorem distTableBits_spec {V : ℕ} (hV : 2 ≤ V) (R : ResMat V) :
   change foldNat distTableBody (List.replicate (16 * (ctx.length + 1) ^ 2) false)
     ctx (encodeNat V) (distInitBits (encodeNat V) (matBits R)) = _
   rw [distInitBits_spec hV R]
-  rw [foldNat_spec distTableBody _ ctx (encodeNat V) (vecBits (distInit V ⟨1, by omega⟩))]
-  · rw [decode_encodeNat, hfold V, distTable_eq]
-  · rw [decode_encodeNat]
-    simp only [List.length_replicate]
-    nlinarith
-  · intro m hm
-    rw [decode_encodeNat] at hm
+  rw [foldNat_of_length distTableBody ctx _ V _ (V * (2 * V.size + 1))
+    (by nlinarith) (by nlinarith)]
+  · rw [hfold V, distTable_eq]
+  · intro m _
     rw [hfold m]
-    have hacc : (vecBits ((distRound V R)^[m] (distInit V ⟨1, by omega⟩))).length ≤
-        V * (2 * V.size + 1) :=
-      length_vecBits_le _ fun u => Nat.size_le_size (distIter_le_V ⟨1, by omega⟩ R m u)
-    have hmsz : m.size ≤ V.size := Nat.size_le_size hm
-    simp only [foldNatState_eq, List.length_replicate, List.length_append, length_delimit,
-      BinaryNatEncoding.length_encodeNat]
-    nlinarith
+    exact length_vecBits_le _ fun u => Nat.size_le_size (distIter_le_V ⟨1, by omega⟩ R m u)
 
 /-! ### Finding the next vertex and reconstructing the shortest augmenting path -/
 
@@ -408,18 +393,9 @@ theorem polyNextVertBits {V_b R_b d_b rem_b cur_b : Bits → Bits} (hV : IsPolyT
     IsPolyTime fun x => nextVertBits (V_b x) (R_b x) (d_b x) (rem_b x) (cur_b x) := by
   have hctx := polyPack hV (polyPack hR (polyPack hd (polyPack hrem hcur)))
   have hcap := polyCapLin 16 64 hctx
-  have hbody : IsPolyTime fun z =>
-      nextVertBody (firstFrame z) (firstFrame (afterFrame z)) (afterFrame (afterFrame z)) := by
-    have hc := polyFirstFrame
-    have hw := polyAfterFrame.comp polyFirstFrame
-    have hacc := polyAfterFrame.comp polyAfterFrame
-    have hV' := hc.comp polyFirstFrame
-    have hR' := hc.comp (polyAfterFrame.comp polyFirstFrame)
-    have hd' := hc.comp (polyAfterFrame.comp (polyAfterFrame.comp polyFirstFrame))
-    have hrem' := hc.comp (polyAfterFrame.comp (polyAfterFrame.comp
-      (polyAfterFrame.comp polyFirstFrame)))
-    have hcur' := hc.comp (polyAfterFrame.comp (polyAfterFrame.comp
-      (polyAfterFrame.comp polyAfterFrame)))
+  have hbody := polyGraphBody nextVertBody fun _ _ _ hw hacc hV' hR' hd' hrest => by
+    have hrem' := hrest.comp polyFirstFrame
+    have hcur' := hrest.comp polyAfterFrame
     have hfound := polyHead (hacc.comp polyFirstFrame)
     have hrw := polyMatGet hV' hR' hcur' hw
     have hdw := polyFrameAt hw hd'
@@ -474,20 +450,11 @@ theorem nextVertBits_spec {V : ℕ} (R : ResMat V) (d : Fin V → ℕ) (rem : �
   dsimp only
   change afterFrame (foldNat nextVertBody (List.replicate (16 * ctx.length + 64) false)
     ctx (encodeNat V) (delimit [false] ++ encodeNat cur.val)) = _
-  rw [foldNat_spec nextVertBody _ ctx (encodeNat V) (delimit [false] ++ encodeNat cur.val)]
-  · rw [decode_encodeNat, hfold V le_rfl, List.take_of_length_le (by simp), afterFrame_delimit,
-      nextVert_eq]
-  · rw [decode_encodeNat]
-    simp only [List.length_replicate, hctx_len]; omega
+  rw [foldNat_of_length nextVertBody ctx _ V _ (3 + V.size) (by omega) (by omega)]
+  · rw [hfold V le_rfl, List.take_of_length_le (by simp), afterFrame_delimit, nextVert_eq]
   · intro m hm
-    rw [decode_encodeNat] at hm
-    rw [hfold m hm]
-    have hmsz : m.size ≤ V.size := Nat.size_le_size hm
-    have hwsz : ((((List.finRange V).take m).find? pred).getD cur).val.size ≤ V.size :=
-      Nat.size_le_size (le_of_lt ((((List.finRange V).take m).find? pred).getD cur).isLt)
-    simp only [foldNatState_eq, List.length_replicate, List.length_append, length_delimit,
-      List.length_cons, List.length_nil, BinaryNatEncoding.length_encodeNat, hctx_len]
-    omega
+    rw [hfold m hm, List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat]
+    exact Nat.add_le_add_left (Nat.size_le_size (Fin.isLt _).le) 3
 
 def pathAlgoBody (ctx step_b acc : Bits) : Bits :=
   let V_b := firstFrame ctx
@@ -512,15 +479,7 @@ theorem polyPathBitsAlgo {V_b R_b d_b : Bits → Bits} (hV : IsPolyTime V_b)
   have hL := polyFrameAt (polyConst []) hd
   have hctx := polyPack hV (polyPack hR (polyPack hd hL))
   have hcap := polyCapSq 16 hctx
-  have hbody : IsPolyTime fun z =>
-      pathAlgoBody (firstFrame z) (firstFrame (afterFrame z)) (afterFrame (afterFrame z)) := by
-    have hc := polyFirstFrame
-    have hstep := polyAfterFrame.comp polyFirstFrame
-    have hacc := polyAfterFrame.comp polyAfterFrame
-    have hV' := hc.comp polyFirstFrame
-    have hR' := hc.comp (polyAfterFrame.comp polyFirstFrame)
-    have hd' := hc.comp (polyAfterFrame.comp (polyAfterFrame.comp polyFirstFrame))
-    have hL' := hc.comp (polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame))
+  have hbody := polyGraphBody pathAlgoBody fun _ _ _ hstep hacc hV' hR' hd' hL' => by
     have hrem := polyEncodeSub hL' (polyEncodeAdd hstep (polyConst [true]))
     have hcur := hacc.comp polyFirstFrame
     have hp := hacc.comp polyAfterFrame
@@ -574,19 +533,17 @@ theorem pathBitsAlgo_spec {V : ℕ} (hV : 2 ≤ V) (R : ResMat V) (d : Fin V →
   rw [hLb]
   change afterFrame (foldNat pathAlgoBody (List.replicate (16 * (ctx.length + 1) ^ 2) false)
     ctx (encodeNat L) (delimit [] ++ delimit [])) = _
-  rw [foldNat_spec pathAlgoBody _ ctx (encodeNat L) (delimit [] ++ delimit [])]
-  · rw [decode_encodeNat, (hfold L le_rfl).2.2, afterFrame_delimit,
+  have hLsz : L.size ≤ V.size := Nat.size_le_size (le_of_lt hL)
+  rw [foldNat_of_length pathAlgoBody ctx _ L _ ((V + 1) * (2 * V.size + 1))
+    (by nlinarith) (by nlinarith)]
+  · rw [(hfold L le_rfl).2.2, afterFrame_delimit,
       pathIterStep_iterate V R d L src [src]]
     congr 1
     dsimp only [src]
     cases hL0 : L with
     | zero => simp [pathFromRes_zero]
     | succ L' => simp [pathFromRes_succ]
-  · rw [decode_encodeNat]
-    simp only [List.length_replicate]
-    nlinarith
   · intro m hm
-    rw [decode_encodeNat] at hm
     obtain ⟨_, hlen, hacc⟩ := hfold m hm
     rw [hacc]
     set st := (pathIterStep V R d)^[m] (src, L, [src])
@@ -596,13 +553,16 @@ theorem pathBitsAlgo_spec {V : ℕ} (hV : 2 ≤ V) (R : ResMat V) (d : Fin V →
         exact Nat.size_le_size (le_of_lt w.isLt)
       simpa [pathBits_eq, hlen] using h1
     have hcur_sz : st.1.val.size ≤ V.size := Nat.size_le_size (le_of_lt st.1.isLt)
-    have hmsz : m.size ≤ V.size := Nat.size_le_size (by omega)
-    have hLsz : L.size ≤ V.size := Nat.size_le_size (le_of_lt hL)
-    simp only [foldNatState_eq, List.length_replicate, List.length_append, length_delimit,
-      BinaryNatEncoding.length_encodeNat]
-    nlinarith
+    rw [List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat, Nat.succ_mul V]
+    have := hp_len.trans (Nat.mul_le_mul_right _ (show m + 1 ≤ V by omega))
+    omega
 
 /-! ### Computing the bottleneck and updating the residual matrix -/
+
+private theorem size_matEntry {V : ℕ} (R : ResMat V) (u v : Fin V) :
+    (R u v).size ≤ (matBits R).length := by
+  rw [matBits_eq]
+  exact size_le_length_bitEncode_of_mem (mem_matList R u v)
 
 def bottleneckBody (ctx j_b acc : Bits) : Bits :=
   let V_b := firstFrame ctx
@@ -742,25 +702,13 @@ theorem bottleneckBits_spec {V : ℕ} (R : ResMat V) {p : List (Fin V)} {L : ℕ
   change foldNat bottleneckBody
     (List.replicate (16 * (ctx.length + (encodeNat L).length) + 64) false)
     ctx (encodeNat L) (encodeNat (R (p.getD 0 d₀) (p.getD 1 d₀))) = _
-  rw [foldNat_spec bottleneckBody _ ctx (encodeNat L) _]
-  · rw [decode_encodeNat, (hfold L le_rfl).1, resBottleneck_eq_foldl R d₀ p L hL1 hp]
-  · rw [decode_encodeNat]
-    simp only [List.length_replicate, hctx_len]; omega
+  rw [BinaryNatEncoding.length_encodeNat,
+    foldNat_of_length bottleneckBody ctx _ L _ (matBits R).length (by omega) (by omega)]
+  · rw [(hfold L le_rfl).1, resBottleneck_eq_foldl R d₀ p L hL1 hp]
   · intro m hm
-    rw [decode_encodeNat] at hm
     obtain ⟨h1, h2⟩ := hfold m hm
-    rw [h1]
-    have h0sz : (R (p.getD 0 d₀) (p.getD 1 d₀)).size ≤ (matBits R).length := by
-      rw [matBits_eq]
-      exact size_le_length_bitEncode_of_mem (mem_matList R _ _)
-    have hsz : ((List.range m).foldl
-        (fun acc j => min acc (R (p.getD j d₀) (p.getD (j + 1) d₀)))
-        (R (p.getD 0 d₀) (p.getD 1 d₀))).size ≤ (matBits R).length :=
-      le_trans (Nat.size_le_size h2) h0sz
-    have hmsz : m.size ≤ L.size := Nat.size_le_size hm
-    simp only [foldNatState_eq, List.length_replicate, List.length_append, length_delimit,
-      BinaryNatEncoding.length_encodeNat, hctx_len]
-    omega
+    rw [h1, BinaryNatEncoding.length_encodeNat]
+    exact (Nat.size_le_size h2).trans (size_matEntry R _ _)
 
 def updateRowBody (ctx v_b acc : Bits) : Bits :=
   let V_b := firstFrame ctx
@@ -784,24 +732,25 @@ theorem polyUpdateRowBits {V_b R_b p_b b_b u_b : Bits → Bits} (hV : IsPolyTime
     IsPolyTime fun x => updateRowBits (V_b x) (R_b x) (p_b x) (b_b x) (u_b x) := by
   have hctx := polyPack hV (polyPack hR (polyPack hp (polyPack hb hu)))
   have hcap := polyCapSq 16 hctx
-  have hbody : IsPolyTime fun z =>
-      updateRowBody (firstFrame z) (firstFrame (afterFrame z)) (afterFrame (afterFrame z)) := by
-    have hc := polyFirstFrame
-    have hv := polyAfterFrame.comp polyFirstFrame
-    have hacc := polyAfterFrame.comp polyAfterFrame
-    have hV' := hc.comp polyFirstFrame
-    have hR' := hc.comp (polyAfterFrame.comp polyFirstFrame)
-    have hp' := hc.comp (polyAfterFrame.comp (polyAfterFrame.comp polyFirstFrame))
-    have hb' := hc.comp (polyAfterFrame.comp (polyAfterFrame.comp
-      (polyAfterFrame.comp polyFirstFrame)))
-    have hu' := hc.comp (polyAfterFrame.comp (polyAfterFrame.comp
-      (polyAfterFrame.comp polyAfterFrame)))
+  have hbody := polyGraphBody updateRowBody fun _ _ _ hv hacc hV' hR' hp' hrest => by
+    have hb' := hrest.comp polyFirstFrame
+    have hu' := hrest.comp polyAfterFrame
     have hcur := polyMatGet hV' hR' hu' hv
     have hval := polyIte (polyHasPathEdge hu' hv hp') (polyEncodeSub hcur hb')
       (polyIte (polyHasPathEdge hv hu' hp') (polyEncodeAdd hcur hb') hcur)
     have h := polyAppend hacc (hval.comp polyDelimit)
     simpa only [updateRowBody, Function.comp_def] using h
   exact polyFoldNat (body := updateRowBody) hbody hcap hctx hV (polyConst [])
+
+private theorem size_resUpdate {V : ℕ} (R : ResMat V) (p : List (Fin V)) (b : ℕ) (u v : Fin V) :
+    (resUpdate R p b u v).size ≤ (matBits R).length + b.size + 1 := by
+  have hRsz := size_matEntry R u v
+  rw [resUpdate_eq]
+  split
+  · exact le_trans (Nat.size_le_size (Nat.sub_le _ _)) (by omega)
+  · split
+    · have hadd := size_add_le (R u v) b; omega
+    · omega
 
 theorem updateRowBits_spec {V : ℕ} (R : ResMat V) (p : List (Fin V)) (b : ℕ) (u : Fin V) :
     updateRowBits (encodeNat V) (matBits R) (pathBits p) (encodeNat b) (encodeNat u.val) =
@@ -812,62 +761,16 @@ theorem updateRowBits_spec {V : ℕ} (R : ResMat V) (p : List (Fin V)) (b : ℕ)
   have hctx_len : ctx.length = 2 * V.size + 1 + (2 * (matBits R).length + 1 +
       (2 * (pathBits p).length + 1 + (2 * b.size + 1 + u.val.size))) := by
     simp [ctx, List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat]
-  have hval_sz (v : Fin V) : (resUpdate R p b u v).size ≤ (matBits R).length + b.size + 1 := by
-    have hRsz : (R u v).size ≤ (matBits R).length := by
-      rw [matBits_eq]
-      exact size_le_length_bitEncode_of_mem (mem_matList R u v)
-    rw [resUpdate_eq]
-    split
-    · exact le_trans (Nat.size_le_size (Nat.sub_le _ _)) (by omega)
-    · split
-      · have hadd := size_add_le (R u v) b; omega
-      · omega
-  have hfold : ∀ m (hm : m ≤ V),
-      (List.range m).foldl (fun acc j => updateRowBody ctx (encodeNat j) acc) [] =
-        bitEncode (((List.finRange V).take m).map fun v => resUpdate R p b u v) := by
-    intro m hm
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
-      have hmlt : m < V := by omega
-      have htake : (List.finRange V).take (m + 1) = (List.finRange V).take m ++ [⟨m, hmlt⟩] := by
-        rw [List.take_succ_eq_append_getElem (by simp [hmlt])]; simp
-      rw [htake, List.map_append, List.map_singleton, bitEncode_list_append,
-        bitEncode_list_singleton]
-      simp only [updateRowBody, ctx, firstFrame_delimit, afterFrame_delimit,
-        matGet_matBits R u ⟨m, hmlt⟩, hasPathEdge_pathBits u ⟨m, hmlt⟩ p,
-        hasPathEdge_pathBits ⟨m, hmlt⟩ u p, decode_encodeNat, resUpdate_eq,
-        BinaryNatEncoding.bitEncode_nat]
-      by_cases h1 : (u, ⟨m, hmlt⟩) ∈ pathEdges p
-      · simp [h1]
-      · by_cases h2 : (⟨m, hmlt⟩, u) ∈ pathEdges p <;> simp [h1, h2]
-  unfold updateRowBits
-  dsimp only
-  change foldNat updateRowBody (List.replicate (16 * (ctx.length + 1) ^ 2) false)
-    ctx (encodeNat V) [] = _
-  rw [foldNat_spec updateRowBody _ ctx (encodeNat V) []]
-  · rw [decode_encodeNat, hfold V le_rfl, List.take_of_length_le (by simp)]
-  · rw [decode_encodeNat]
-    simp only [List.length_replicate]
-    nlinarith
-  · intro m hm
-    rw [decode_encodeNat] at hm
-    rw [hfold m hm]
-    have hacc : (bitEncode (((List.finRange V).take m).map fun v => resUpdate R p b u v)).length ≤
-        V * (2 * ((matBits R).length + b.size + 1) + 1) := by
-      have h1 := list_nat_encode_length_le
-        (((List.finRange V).take m).map fun v => resUpdate R p b u v)
-        ((matBits R).length + b.size + 1) fun a ha => by
-          obtain ⟨v, -, rfl⟩ := List.mem_map.mp ha
-          exact hval_sz v
-      have h2 : (((List.finRange V).take m).map fun v => resUpdate R p b u v).length ≤ V := by
-        simp
-      exact le_trans h1 (Nat.mul_le_mul_right _ h2)
-    have hmsz : m.size ≤ V.size := Nat.size_le_size hm
-    simp only [foldNatState_eq, List.length_replicate, List.length_append, length_delimit,
-      BinaryNatEncoding.length_encodeNat]
-    nlinarith
+  rw [← vecList_eq, ← vecBits_eq]
+  refine foldNat_vec updateRowBody ctx ctx.length (resUpdate R p b u) (by omega) le_rfl ?_ ?_
+  · intro v
+    exact (size_resUpdate R p b u v).trans (by omega)
+  · intro v acc
+    simp only [updateRowBody, ctx, firstFrame_delimit, afterFrame_delimit, matGet_matBits R u v,
+      hasPathEdge_pathBits u v p, hasPathEdge_pathBits v u p, decode_encodeNat, resUpdate_eq]
+    by_cases h1 : (u, v) ∈ pathEdges p
+    · simp [h1]
+    · by_cases h2 : (v, u) ∈ pathEdges p <;> simp [h1, h2]
 
 def updateMatBody (ctx u_b acc : Bits) : Bits :=
   let V_b := firstFrame ctx
@@ -885,15 +788,8 @@ theorem polyUpdateMatBits {V_b R_b p_b b_b : Bits → Bits} (hV : IsPolyTime V_b
     IsPolyTime fun x => updateMatBits (V_b x) (R_b x) (p_b x) (b_b x) := by
   have hctx := polyPack hV (polyPack hR (polyPack hp hb))
   have hcap := polyCapSq 16 hctx
-  have hbody : IsPolyTime fun z =>
-      updateMatBody (firstFrame z) (firstFrame (afterFrame z)) (afterFrame (afterFrame z)) := by
-    have hc := polyFirstFrame
-    have hu := polyAfterFrame.comp polyFirstFrame
-    have hacc := polyAfterFrame.comp polyAfterFrame
-    have h := polyAppend hacc (polyUpdateRowBits (hc.comp polyFirstFrame)
-      (hc.comp (polyAfterFrame.comp polyFirstFrame))
-      (hc.comp (polyAfterFrame.comp (polyAfterFrame.comp polyFirstFrame)))
-      (hc.comp (polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame))) hu)
+  have hbody := polyGraphBody updateMatBody fun _ _ _ hu hacc hV' hR' hp' hb' => by
+    have h := polyAppend hacc (polyUpdateRowBits hV' hR' hp' hb' hu)
     simpa only [updateMatBody, Function.comp_def] using h
   exact polyFoldNat (body := updateMatBody) hbody hcap hctx hV (polyConst [])
 
@@ -907,64 +803,14 @@ theorem updateMatBits_spec {V : ℕ} (R : ResMat V) (p : List (Fin V)) (b : ℕ)
   have hctx_len : ctx.length = 2 * V.size + 1 + (2 * (matBits R).length + 1 +
       (2 * (pathBits p).length + 1 + b.size)) := by
     simp [ctx, List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat]
-  have hval_sz (u v : Fin V) : (resUpdate R p b u v).size ≤ (matBits R).length + b.size + 1 := by
-    have hRsz : (R u v).size ≤ (matBits R).length := by
-      rw [matBits_eq]
-      exact size_le_length_bitEncode_of_mem (mem_matList R u v)
-    rw [resUpdate_eq]
-    split
-    · exact le_trans (Nat.size_le_size (Nat.sub_le _ _)) (by omega)
-    · split
-      · have hadd := size_add_le (R u v) b; omega
-      · omega
-  have hfold : ∀ m (hm : m ≤ V),
-      (List.range m).foldl (fun acc j => updateMatBody ctx (encodeNat j) acc) [] =
-        bitEncode (((List.finRange V).take m).flatMap fun u =>
-          (List.finRange V).map fun v => resUpdate R p b u v) := by
-    intro m hm
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
-      have hmlt : m < V := by omega
-      have htake : (List.finRange V).take (m + 1) = (List.finRange V).take m ++ [⟨m, hmlt⟩] := by
-        rw [List.take_succ_eq_append_getElem (by simp [hmlt])]; simp
-      rw [htake, List.flatMap_append, List.flatMap_singleton, bitEncode_list_append]
-      simp only [updateMatBody, ctx, firstFrame_delimit, afterFrame_delimit,
-        updateRowBits_spec R p b ⟨m, hmlt⟩]
-  unfold updateMatBits
-  dsimp only
-  change foldNat updateMatBody (List.replicate (16 * (ctx.length + 1) ^ 2) false)
-    ctx (encodeNat V) [] = _
-  rw [foldNat_spec updateMatBody _ ctx (encodeNat V) []]
-  · rw [decode_encodeNat, hfold V le_rfl, List.take_of_length_le (by simp), matBits_eq, matList_eq]
-  · rw [decode_encodeNat]
-    simp only [List.length_replicate]
-    nlinarith
-  · intro m hm
-    rw [decode_encodeNat] at hm
-    rw [hfold m hm]
-    have hacc : (bitEncode (((List.finRange V).take m).flatMap fun u =>
-        (List.finRange V).map fun v => resUpdate R p b u v)).length ≤
-        (matBits R).length * (2 * ((matBits R).length + b.size + 1) + 1) := by
-      have h1 := list_nat_encode_length_le
-        (((List.finRange V).take m).flatMap fun u =>
-          (List.finRange V).map fun v => resUpdate R p b u v)
-        ((matBits R).length + b.size + 1) fun a ha => by
-          simp only [List.mem_flatMap, List.mem_map] at ha
-          obtain ⟨u, -, v, -, rfl⟩ := ha
-          exact hval_sz u v
-      have h2 : (((List.finRange V).take m).flatMap fun u =>
-          (List.finRange V).map fun v => resUpdate R p b u v).length ≤ (matBits R).length := by
-        rw [List.length_flatMap]
-        simp only [List.length_map, List.length_finRange, List.map_const', List.sum_replicate,
-          smul_eq_mul, List.length_take]
-        exact le_trans (Nat.mul_le_mul_right V (by omega)) hVsq
-      exact le_trans h1 (Nat.mul_le_mul_right _ h2)
-    have hmsz : m.size ≤ V.size := Nat.size_le_size hm
-    simp only [foldNatState_eq, List.length_replicate, List.length_append, length_delimit,
-      BinaryNatEncoding.length_encodeNat]
-    nlinarith
+  have hlen := length_matBits_le (resUpdate R p b) (size_resUpdate R p b)
+  rw [matBits_eq (resUpdate R p b), matList_eq] at hlen ⊢
+  refine foldNat_blocks updateMatBody ctx ctx.length
+    (fun u => (List.finRange V).map (resUpdate R p b u)) (by omega) le_rfl ?_ ?_
+  · exact hlen.trans (Nat.mul_le_mul (by omega) (by omega))
+  · intro u acc
+    simp only [updateMatBody, ctx, firstFrame_delimit, afterFrame_delimit,
+      updateRowBits_spec R p b u]
 
 /-! ### Full Edmonds-Karp residual-matrix step and outer loop -/
 
@@ -1080,12 +926,8 @@ public theorem ekLoopBits_spec {V : ℕ} (hV : 2 ≤ V) (cap : ResMat V) :
       have h1 := length_matBits_le ((resStep V src snk)^[i] cap)
         (B := (matBits cap).length + 1) fun u v => by
           have hle := iterate_resStep_le_add cap src snk i u v
-          have h1 : (cap u v).size ≤ (matBits cap).length := by
-            rw [matBits_eq]
-            exact size_le_length_bitEncode_of_mem (mem_matList cap u v)
-          have h2 : (cap v u).size ≤ (matBits cap).length := by
-            rw [matBits_eq]
-            exact size_le_length_bitEncode_of_mem (mem_matList cap v u)
+          have h1 := size_matEntry cap u v
+          have h2 := size_matEntry cap v u
           have hadd := size_add_le (cap u v) (cap v u)
           exact le_trans (Nat.size_le_size hle) (by omega)
       exact le_trans h1 (Nat.mul_le_mul_right _ hVsq)
