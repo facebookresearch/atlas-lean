@@ -338,54 +338,6 @@ theorem norm_indicator (s : Set X) (hs : MeasurableSet s) (hne : s.Nonempty) :
 
 /-! ### Uniform finite-range approximation -/
 
-private theorem exists_simpleFunc_uniform_approx
-    (f : BoundedMeasurableFunction X) {r : ℝ} (hr : 0 < r) :
-    ∃ g : SimpleFunc X ℂ, ∀ x, dist (g x) (f x) < r := by
-  classical
-  let K : Set ℂ := Metric.closedBall 0 ‖f‖
-  have hK : IsCompact K := isCompact_closedBall 0 ‖f‖
-  let : Nonempty K := ⟨⟨0, by simp [K]⟩⟩
-  let e : ℕ → ℂ := fun n ↦ (denseSeq K n : ℂ)
-  have hcover : K ⊆ ⋃ n : ℕ, Metric.ball (e n) r := by
-    intro y hy
-    obtain ⟨n, hn⟩ := Metric.denseRange_iff.mp (denseRange_denseSeq K) ⟨y, hy⟩ r hr
-    have hn' : dist y (e n) < r := by
-      simpa only [e, Subtype.dist_eq] using hn
-    refine Set.mem_iUnion.2 ⟨n, ?_⟩
-    simpa [Metric.mem_ball] using hn'
-  obtain ⟨t, _htuniv, htfinite, htcover⟩ :=
-    hK.elim_finite_subcover_image (b := Set.univ)
-      (c := fun n : ℕ ↦ Metric.ball (e n) r)
-      (fun _ _ ↦ Metric.isOpen_ball) (by simpa using hcover)
-  have htne : t.Nonempty := by
-    have hzero : (0 : ℂ) ∈ K := by simp [K]
-    obtain ⟨n, hnt, _hn⟩ := Set.mem_iUnion₂.mp (htcover hzero)
-    exact ⟨n, hnt⟩
-  let u : Finset ℕ := htfinite.toFinset
-  have hune : u.Nonempty := by
-    simpa [u] using htne
-  let N : ℕ := u.max' hune
-  let q : SimpleFunc ℂ ℂ := SimpleFunc.nearestPt e N
-  let g : SimpleFunc X ℂ := q.comp (fun x ↦ f x) f.measurable
-  refine ⟨g, fun x ↦ ?_⟩
-  have hfxK : f x ∈ K := by
-    change dist (f x) 0 ≤ ‖f‖
-    rw [dist_zero_right]
-    exact f.norm_apply_le_norm x
-  obtain ⟨n, hnt, hball⟩ := Set.mem_iUnion₂.mp (htcover hfxK)
-  have hnu : n ∈ u := by
-    simpa [u] using hnt
-  have hnN : n ≤ N := by
-    dsimp only [N]
-    simpa using Finset.le_max' u n hnu
-  have hnear := SimpleFunc.edist_nearestPt_le e (f x) hnN
-  have hnear' : dist (q (f x)) (f x) ≤ dist (e n) (f x) := by
-    simpa [q, edist_dist] using hnear
-  have hball' : dist (e n) (f x) < r := by
-    simpa [Metric.mem_ball, dist_comm] using hball
-  change dist (q (f x)) (f x) < r
-  exact hnear'.trans_lt hball'
-
 /-- **Uniform measurable simple-function approximation.** Let `X` be a measurable space.
 Bounded measurable complex functions have pointwise equality and norm `‖f‖∞=sup_x |f(x)|`,
 zero on an empty source. for every `f : BoundedMeasurableFunction X` and `ε>0`, there
@@ -393,12 +345,20 @@ exists measurable simple `g : X → ℂ` with `‖f-ofSimpleFunc g‖∞<ε`. -/
 theorem exists_simpleFunc_norm_sub_lt
     (f : BoundedMeasurableFunction X) {r : ℝ} (hr : 0 < r) :
     ∃ g : SimpleFunc X ℂ, ‖f - ofSimpleFunc g‖ < r := by
-  obtain ⟨g, hg⟩ := exists_simpleFunc_uniform_approx f (half_pos hr)
+  let K := Metric.closedBall (0 : ℂ) ‖f‖
+  let u : X → K := fun x ↦ ⟨f x, by simpa [K] using f.norm_apply_le_norm x⟩
+  have hu : Measurable u := f.measurable.subtype_mk
+  -- Approximate the first projection on the compact product, then pull back along the diagonal.
+  have hp : Continuous (fun z : K × K ↦ (z.1 : ℂ)) := continuous_subtype_val.comp continuous_fst
+  obtain ⟨q, hq⟩ := HasCompactSupport.exists_simpleFunc_approx_of_prod hp
+    (HasCompactSupport.of_compactSpace _) (half_pos hr)
+  let g := q.comp (fun x ↦ (u x, u x)) (hu.prodMk hu)
   have hle : ‖(f - ofSimpleFunc g).toLp‖ ≤ r / 2 := by
     apply lp.norm_le_of_forall_le (half_pos hr).le
     intro x
-    change ‖f x - ofSimpleFunc g x‖ ≤ r / 2
-    simpa only [ofSimpleFunc_apply, dist_eq_norm, norm_sub_rev] using (hg x).le
+    change ‖f x - q (u x, u x)‖ ≤ r / 2
+    rw [← dist_eq_norm]
+    exact (hq (u x, u x)).le
   exact ⟨g, hle.trans_lt (half_lt_self hr)⟩
 
 /-- **Uniform finite-range bounded measurable approximation.** Let `X` be a measurable space.
