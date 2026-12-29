@@ -723,8 +723,9 @@ noncomputable def pairedWideRightAtExtentX
 
 /-- Exact-extent paired mixed boundary scores aligned with step `k` of a paired margin schedule: the
 primal and dual source grids start at the base corners of the normal boundary-band families
-shifted inward by the schedule margins, end at the matching corners of the `extentX × extentY`
-rectangle, and the wide sides are `pairedWideLeftAtExtentX` and `pairedWideRightAtExtentX`. -/
+shifted inward by the schedule margins, end at the right and top base corners, placed at the far
+sides of the `extentX × extentY` rectangle and likewise shifted inward by the margins, and the wide
+sides are `pairedWideLeftAtExtentX` and `pairedWideRightAtExtentX`. -/
 structure AlignedExactExtentPairedMixedBoundaryScores
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
     (mu : Measure (ConfigSpace (Sym2 V)))
@@ -2167,8 +2168,9 @@ lemma AlignedExactExtentPairedMixedBoundaryScores.dualHorizontalMerge_transport_
 
 /-- A normal and an axis-swapped (rotated) aligned exact-extent score at the same schedule step,
 matched so that the normal wide span equals the rotated height plus `2 * padding` and the
-rotated wide span equals the normal height. The rotated rectangle then sits across the normal
-one with inset `padding`. -/
+rotated wide span equals the normal height. Up to a translation, the rotated rectangle then sits
+across the normal one with inset `padding`; the two equations match only lengths, so the rectangles
+themselves need not be in that position. -/
 structure AlignedNormalRotatedInsetPairedMixedBoundaryScores
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
     (mu : Measure (ConfigSpace (Sym2 V)))
