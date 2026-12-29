@@ -18,6 +18,7 @@ V. G. Bardakov's question concerns rank `n - 2` for `n ≥ 4`.
 module
 
 public import Mathlib.GroupTheory.PresentedGroup
+public import Mathlib.Data.Matrix.Basic
 import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Analysis.Normed.Group.Basic
 import Mathlib.GroupTheory.FreeGroup.Center
@@ -88,7 +89,8 @@ open FreeGroup (of lift)
 private abbrev F := FreeGroup (Fin 2)
 private abbrev M := Matrix (Fin 2) (Fin 2) ℤ
 
-private def coord (i : Fin 2) : F →* Multiplicative ℤ :=
+/-- The exponent sum of the letter indexed by `i`, in multiplicative notation. -/
+@[expose] public def coord (i : Fin 2) : FreeGroup (Fin 2) →* Multiplicative ℤ :=
   lift fun j => .ofAdd (if i = j then 1 else 0)
 
 private theorem char_eq (χ : F →* Multiplicative ℤ) (w : F) :
@@ -100,7 +102,9 @@ private theorem char_eq (χ : F →* Multiplicative ℤ) (w : F) :
   | inv_of x ih => simp [ih]; ring
   | mul x y hx hy => simp [hx, hy]; ring
 
-private def action : MulAut F →* M where
+/-- The matrix action of automorphisms of the rank-two free group on its abelianization in the
+generator basis. -/
+@[expose] public def action : MulAut (FreeGroup (Fin 2)) →* Matrix (Fin 2) (Fin 2) ℤ where
   toFun f := Matrix.of fun i j => (coord i (f (of j))).toAdd
   map_one' := by
     ext i j
@@ -488,7 +492,14 @@ private theorem Signed.length {w u} (h : Signed w u) (χ : F →* Multiplicative
   · exact hu.trans (le_abs_self _)
   · simpa using hu.trans (le_abs_self _)
 
-private theorem iaInner (f : MulAut F) (hf : action f = 1) : ∃ w : F, MulAut.conj w = f := by
+/-- **IA-automorphisms of the free group of rank two are inner.** Let $F_2$ be the free group with
+basis $x_0, x_1$, and let $\varphi$ be an automorphism of $F_2$ that acts trivially on the
+abelianization: for all $i$ and $j$, the exponent sum of $x_i$ in $\varphi(x_j)$ is $1$ if $i = j$
+and $0$ otherwise. Then $\varphi$ is the conjugation by some element of $F_2$.
+
+Source: J. Nielsen, Math. Ann. 78 (1917); formalized here. -/
+public theorem iaInner (f : MulAut (FreeGroup (Fin 2))) (hf : action f = 1) :
+    ∃ w : FreeGroup (Fin 2), MulAut.conj w = f := by
   have hg : Generates (f (of 0)) (f (of 1)) := by
     intro H h₀ h₁ w
     obtain ⟨w, rfl⟩ := f.surjective w
