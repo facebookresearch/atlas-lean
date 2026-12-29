@@ -707,11 +707,15 @@ lemma localPullback_map (N : X.Modules) {U V : X.Opens} (i : V ⟶ U) (m : Γ(N,
   simp only [Scheme.Modules.mapPresheaf_app, Opposite.unop_op, ConcreteCategory.comp_apply] at nat
   exact nat.symm
 
-lemma localPullback_smul (N : X.Modules) (U : X.Opens) (r : Γ(X, U)) (m : Γ(N, U)) :
+/-- Pulling back a scalar multiple of a local section multiplies the pulled-back section
+by the image of the scalar under the map of structure sheaves. -/
+public lemma localPullback_smul (N : X.Modules) (U : X.Opens) (r : Γ(X, U)) (m : Γ(N, U)) :
     localPullback F N U (r • m) = F.app U r • localPullback F N U m :=
   Scheme.Modules.Hom.app_smul (unitApp F N) r m
 
-lemma pullbackStructureModuleIso_hom_localPullback (U : X.Opens) (r : Γ(X, U)) :
+/-- Under the canonical identification of the pulled-back structure module with the
+structure module, pulling back a local function gives its image under `F.app U`. -/
+public lemma pullbackStructureModuleIso_hom_localPullback (U : X.Opens) (r : Γ(X, U)) :
     (pullbackStructureModuleIso F).hom.app (F ⁻¹ᵁ U)
         (localPullback F (𝟙_ X.Modules) U (toUnitSection U r)) =
       toUnitSection (F ⁻¹ᵁ U) (F.app U r) := by
