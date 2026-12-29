@@ -236,10 +236,11 @@ example : (1 : ℍ[ℚ, -1, -1]) ∉ normIdeal lipschitzOrder 2 := by
 
 /-! ### The Hecke kernel -/
 
-/-- For a set stable under left multiplication by `U`, the incidence count does not see a
-change of representative within a class. -/
+/-- For a set whose left cosets `s U` are permuted by left multiplication by `U`, the incidence
+count does not see a change of representative within a class. -/
 example (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
-    (S : Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) (hS : ∀ u ∈ U, ∀ s ∈ S, u * s ∈ S)
+    (S : Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
+    (hS : ∀ u ∈ U, ∀ s ∈ S, ∃ s' ∈ S, (↑(u * s) : _ ⧸ U) = s')
     (δ : (ℍ[ℚ, a, b])ˣ) (x u : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) (hu : u ∈ U)
     (y : ClassSet U) :
     heckeKernel U S hS (ClassSet.mk U (Submodule.finiteIdeleDiagonal _ δ * x * u)) y =
@@ -249,7 +250,8 @@ example (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ
 /-- For `S = U`, the Hecke kernel is `1` at a pair of equal classes. -/
 example (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
     (x : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) :
-    heckeKernel U U (fun _ hu _ hs => mul_mem hu hs) (ClassSet.mk U x) (ClassSet.mk U x) = 1 := by
+    heckeKernel U U (fun _ hu _ hs => ⟨_, mul_mem hu hs, rfl⟩) (ClassSet.mk U x)
+      (ClassSet.mk U x) = 1 := by
   rw [heckeKernel_mk, ENat.card_eq_one_iff_unique]
   refine ⟨{ default := ⟨((1 : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) : _ ⧸ U),
       1, one_mem U, rfl, by rw [mul_one]⟩, uniq := ?_ }⟩
@@ -260,13 +262,14 @@ example (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ
 example (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
     (x : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) (y : ClassSet U)
     (hy : y ≠ ClassSet.mk U x) :
-    heckeKernel U U (fun _ hu _ hs => mul_mem hu hs) (ClassSet.mk U x) y = 0 := by
+    heckeKernel U U (fun _ hu _ hs => ⟨_, mul_mem hu hs, rfl⟩) (ClassSet.mk U x) y = 0 := by
   rw [heckeKernel_mk, ENat.card_eq_zero_iff_empty]
   exact ⟨fun ⟨_, h, hh, _, hxy⟩ => hy (hxy.symm.trans (ClassSet.mk_mul_of_mem x h hh))⟩
 
 /-- An infinite incidence set gives the Hecke kernel `⊤`, not `0`. -/
 example (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
-    (S : Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) (hS : ∀ u ∈ U, ∀ s ∈ S, u * s ∈ S)
+    (S : Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
+    (hS : ∀ u ∈ U, ∀ s ∈ S, ∃ s' ∈ S, (↑(u * s) : _ ⧸ U) = s')
     (x : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) (y : ClassSet U)
     [Infinite (HeckeIncidence U S x y)] : heckeKernel U S hS (ClassSet.mk U x) y = ⊤ := by
   rw [heckeKernel_mk]
@@ -274,7 +277,8 @@ example (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ
 
 /-- The kernel is `⊤` exactly when the incidence set is infinite. -/
 example (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
-    (S : Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) (hS : ∀ u ∈ U, ∀ s ∈ S, u * s ∈ S)
+    (S : Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
+    (hS : ∀ u ∈ U, ∀ s ∈ S, ∃ s' ∈ S, (↑(u * s) : _ ⧸ U) = s')
     (x : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) (y : ClassSet U) :
     heckeKernel U S hS (ClassSet.mk U x) y = ⊤ ↔ Infinite (HeckeIncidence U S x y) := by
   rw [heckeKernel_mk]
@@ -282,7 +286,8 @@ example (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ
 
 /-- A finite incidence set gives its number of cosets. -/
 example (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
-    (S : Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) (hS : ∀ u ∈ U, ∀ s ∈ S, u * s ∈ S)
+    (S : Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
+    (hS : ∀ u ∈ U, ∀ s ∈ S, ∃ s' ∈ S, (↑(u * s) : _ ⧸ U) = s')
     (x : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) (y : ClassSet U)
     [Finite (HeckeIncidence U S x y)] :
     heckeKernel U S hS (ClassSet.mk U x) y = Nat.card (HeckeIncidence U S x y) := by
