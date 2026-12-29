@@ -2,6 +2,8 @@
 
 - [Word](word.md)
 - [Solvable word problem](word-problem-solvable.md)
+- [Subsets of a free group with upper Banach density one](sets-of-upper-banach-density-one-in-a-free-group.md)
+- [Groups whose word problem is solvable on a set of upper Banach density one](word-problem-on-a-set-of-upper-banach-density-one.md)
 - [Exists computable word translation](exists-computable-word-translation.md)
 - [Primitive recursiveness of free-group word reduction](primrec-free-group-reduce.md)
 - [Uniform word problem for finitely presented residually finite groups](word-problem-finitely-presented-residually-finite.md)
