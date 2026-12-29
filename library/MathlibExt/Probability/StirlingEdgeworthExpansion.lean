@@ -8,11 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Polynomial.Degree.Defs
+public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.Enumerative.Stirling
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
+import Mathlib.Probability.Distributions.Gaussian.Real
+import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
 import MathlibExt.Combinatorics.Enumerative.StirlingAscPochhammer
 
 /-!
@@ -24,8 +29,9 @@ For a compact set `L ⊆ (0, ∞)` and every order `r`, the Ewens probabilities
 
 ## Main results
 
-* `MetaMathlibExt.stirling_edgeworth_expansion`: the expansion to any order `r`, with
-  correction functions `H_j` that exist but are not given in closed form.
+* `MetaMathlibExt.stirling_edgeworth_expansion`: the expansion to any order `r`. The correction
+  functions `H_j` are polynomials in `x` of degree at most `3j`, with `H_0 = 1`; the statement does
+  not give them in closed form.
 
 ## Proof outline
 
@@ -43,8 +49,12 @@ For a compact set `L ⊆ (0, ∞)` and every order `r`, the Ewens probabilities
   a Gaussian in `s` for `|t| ≤ 1/2`.
 * For `1/2 < |t| ≤ π` the characteristic function is `O(e^{-cλ})`, and the approximant has a
   Gaussian tail beyond `|t| = 1/2`.
-* The functions `H_j` are defined by Gaussian Fourier integrals of the coefficient polynomials,
-  so no Hermite polynomial has to be computed. They depend on `r` but not on `L`.
+* The functions `H_j` are defined by Gaussian Fourier integrals of the coefficient polynomials;
+  the definition uses `r` but not `L`. The Fourier integral of `s^k e^{-s²/2}` is a multiple of
+  `He_k(x) e^{-x²/2}`, where `He_k` is the probabilists' Hermite polynomial of degree `k`. So
+  `H_j` is a linear combination of the `He_{2m+j}` with `m ≤ r`, and the `j`-th Taylor
+  coefficient of `ρ(t)^m G_θ(e^{it} - 1)` is a factor of the `m`-th term. It is `0` for `m > j`,
+  since `ρ(0) = 0`. Hence `H_j` is a polynomial of degree at most `3j`, and `H_0 = G_θ(0) = 1`.
 
 ## References
 
@@ -636,6 +646,52 @@ private lemma bFun_bounds {b : ℝ} (hb : 0 < b) :
       _ = M := by simp
   exact ⟨fun j => norm_cauchyPowerSeries_coeff_le hsph j,
     fun N t ht => norm_sub_sum_cauchyPowerSeries_le (differentiableOn_bFun hθ.1 m) hsph N ht⟩
+
+private lemma gLim_zero (θ : ℝ) : gLim θ 0 = 1 := by
+  have h : (fun n => gProd θ n 0) = fun _ => 1 := by
+    funext n
+    simp [gProd]
+  rw [gLim, h]
+  exact tendsto_const_nhds.limUnder_eq
+
+private lemma bCoeff_zero_zero {θ : ℝ} (hθ : 0 < θ) : bCoeff θ 0 0 = 1 := by
+  obtain ⟨M, -, H⟩ := bFun_bounds hθ
+  have h := (H θ ⟨hθ, le_rfl⟩ 0).2 1 0 (by simp)
+  have h1 : bFun θ 0 0 = 1 := by simp [bFun, gLim_zero]
+  have h2 : 1 - bCoeff θ 0 0 = 0 := by simpa [h1] using h
+  exact (sub_eq_zero.mp h2).symm
+
+/-- Since `ρ(t) = O(t)` at `0`, the function `ρ(t)^m G_θ(e^{it} - 1)` has no Taylor terms of order
+less than `m`. -/
+private lemma bCoeff_eq_zero_of_lt {θ : ℝ} (hθ : 0 < θ) {m j : ℕ} (hjm : j < m) :
+    bCoeff θ m j = 0 := by
+  obtain ⟨M, hM, H⟩ := bFun_bounds hθ
+  have hθ' : θ ∈ Ioc 0 θ := ⟨hθ, le_rfl⟩
+  induction j using Nat.strong_induction_on with
+  | _ j ih =>
+    have hlim : Tendsto (fun t : ℝ => 4 * M * t) (𝓝[>] 0) (𝓝 0) := by
+      simpa using ((continuous_const_mul (4 * M)).tendsto 0).mono_left nhdsWithin_le_nhds
+    refine norm_le_zero_iff.mp (ge_of_tendsto hlim ?_)
+    filter_upwards [Ioc_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 2)] with t ⟨ht0, ht⟩
+    have htn : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_of_nonneg ht0.le]
+    have hG : ‖gLim θ (cexp (t * I) - 1)‖ ≤ 2 * M := by
+      simpa [bFun] using (H θ hθ' 0).2 0 t (by rwa [htn])
+    have hρ : ‖expRemQuot t‖ ≤ t := by
+      have := norm_expRemQuot_le (z := t) (by linarith) (by exact_mod_cast ht0.ne')
+      linarith
+    have hF : ‖bFun θ m t‖ ≤ t ^ (j + 1) * (2 * M) := by
+      rw [bFun, norm_mul, norm_pow]
+      gcongr
+      exact (pow_le_pow_left₀ (norm_nonneg _) hρ m).trans
+        (pow_le_pow_of_le_one ht0.le (by linarith) hjm)
+    have hB := (H θ hθ' m).2 (j + 1) t (by rwa [htn])
+    rw [Finset.sum_range_succ, Finset.sum_eq_zero fun i hi => by
+      rw [ih i (mem_range.mp hi) ((mem_range.mp hi).trans hjm), zero_mul], zero_add, htn] at hB
+    have h1 := norm_sub_le (bFun θ m t) (bFun θ m t - bCoeff θ m j * (t : ℂ) ^ j)
+    rw [sub_sub_cancel, norm_mul, norm_pow, htn] at h1
+    refine le_of_mul_le_mul_right ?_ (pow_pos ht0 j)
+    calc ‖bCoeff θ m j‖ * t ^ j ≤ t ^ (j + 1) * (2 * M) + 2 * M * t ^ (j + 1) := by linarith
+      _ = 4 * M * t * t ^ j := by ring
 
 /-- The polynomial `c_j(s) = ∑_{m ≤ r} b_{m,j} s^{2m+j} / m!`. -/
 private noncomputable def edgeCoeff (r : ℕ) (θ : ℝ) (j : ℕ) (s : ℝ) : ℂ :=
@@ -1286,6 +1342,110 @@ private lemma main_estimate (r : ℕ) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
 private noncomputable def edgeH (r j : ℕ) (x θ : ℝ) : ℝ :=
   Real.exp (x ^ 2 / 2) / Real.sqrt (2 * π) * (edgeIntegral r θ j x).re
 
+private lemma integrable_gauss_mul_pow_mul_cexp (k : ℕ) (x : ℝ) :
+    MeasureTheory.Integrable fun s : ℝ =>
+      (Real.exp (-(s ^ 2 / 2)) : ℂ) * (s : ℂ) ^ k * cexp (-(((x * s : ℝ) : ℂ) * I)) := by
+  have h := (integrable_rpow_mul_exp_neg_mul_sq (b := 1 / 2) (by norm_num)
+    (s := k) (by linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)])).norm
+  refine h.mono' (by fun_prop) (Eventually.of_forall fun s => le_of_eq ?_)
+  rw [norm_mul, norm_cexp_neg_real_mul_I, mul_one, ← Complex.ofReal_pow, ← Complex.ofReal_mul,
+    Complex.norm_real, Real.rpow_natCast, mul_comm]
+  ring_nf
+
+/-- The Gaussian Fourier integral of a power is a Hermite polynomial times a Gaussian:
+`∫ e^{-s²/2} s^k e^{-ixs} ds = (-i)^k (2π)^{1/2} e^{-x²/2} He_k(x)`. -/
+private lemma integral_gauss_mul_pow_mul_cexp (k : ℕ) (x : ℝ) :
+    ∫ s : ℝ, (Real.exp (-(s ^ 2 / 2)) : ℂ) * (s : ℂ) ^ k * cexp (-(((x * s : ℝ) : ℂ) * I)) =
+      (-I) ^ k * ((Real.sqrt (2 * π) * Real.exp (-(x ^ 2 / 2)) *
+        Polynomial.aeval x (Polynomial.hermite k) : ℝ) : ℂ) := by
+  -- The `k`-th derivative of the characteristic function of the standard normal distribution
+  have hchar : MeasureTheory.charFun (ProbabilityTheory.gaussianReal 0 1) =
+      Complex.ofRealCLM ∘ fun t : ℝ => Real.exp (-(t ^ 2 / 2)) := by
+    ext t
+    simp [ProbabilityTheory.charFun_gaussianReal]
+  have hsmooth : ContDiff ℝ k fun t : ℝ => Real.exp (-(t ^ 2 / 2)) := by fun_prop
+  have hmom := MeasureTheory.iteratedDeriv_charFun (t := x)
+    (ProbabilityTheory.memLp_id_gaussianReal' (μ := 0) (v := 1) k (ENNReal.natCast_ne_top k))
+  rw [hchar, iteratedDeriv_eq_iteratedFDeriv,
+    Complex.ofRealCLM.iteratedFDeriv_comp_left hsmooth.contDiffAt le_rfl,
+    ContinuousLinearMap.compContinuousMultilinearMap_coe, Function.comp_apply,
+    ← iteratedDeriv_eq_iteratedFDeriv, iteratedDeriv_eq_iterate,
+    Polynomial.deriv_gaussian_eq_hermite_mul_gaussian, Complex.ofRealCLM_apply] at hmom
+  have hneg : ∫ s : ℝ, (Real.exp (-(s ^ 2 / 2)) : ℂ) * (s : ℂ) ^ k *
+      cexp (-(((x * s : ℝ) : ℂ) * I)) = (-1) ^ k * (Real.sqrt (2 * π) : ℂ) *
+        ∫ s : ℝ, (s : ℂ) ^ k * cexp (x * s * I) ∂ProbabilityTheory.gaussianReal 0 1 := by
+    rw [← MeasureTheory.integral_neg_eq_self,
+      ProbabilityTheory.integral_gaussianReal_eq_integral_smul one_ne_zero,
+      ← MeasureTheory.integral_const_mul]
+    refine MeasureTheory.integral_congr_ae (Eventually.of_forall fun s => ?_)
+    have hpi : (Real.sqrt (2 * π) : ℂ) ≠ 0 := by
+      exact_mod_cast (Real.sqrt_pos.mpr (by positivity)).ne'
+    simp only [ProbabilityTheory.gaussianPDFReal, NNReal.coe_one, mul_one, sub_zero, neg_sq,
+      Complex.real_smul, neg_div, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_neg,
+      mul_neg, neg_mul, neg_neg, neg_pow (s : ℂ) k]
+    field_simp
+  have hint : ∫ s : ℝ, (s : ℂ) ^ k * cexp (x * s * I) ∂ProbabilityTheory.gaussianReal 0 1 =
+      (-I) ^ k * (((-1) ^ k * Polynomial.aeval x (Polynomial.hermite k) *
+        Real.exp (-(x ^ 2 / 2)) : ℝ) : ℂ) := by
+    rw [hmom, ← mul_assoc, ← mul_pow]
+    simp
+  have hsq : (-1 : ℂ) ^ k * (-1) ^ k = 1 := by
+    rw [← mul_pow]
+    simp
+  rw [hneg, hint]
+  push_cast
+  linear_combination Real.sqrt (2 * π) * (-I) ^ k *
+    ((Polynomial.aeval x (Polynomial.hermite k) : ℝ) : ℂ) * cexp (-(x ^ 2 / 2)) * hsq
+
+private lemma edgeH_eq_sum_hermite (r j : ℕ) (x θ : ℝ) :
+    edgeH r j x θ = ∑ m ∈ range (r + 1),
+      (bCoeff θ m j * (-I) ^ (2 * m + j)).re / m.factorial *
+        Polynomial.aeval x (Polynomial.hermite (2 * m + j)) := by
+  have h1 : edgeIntegral r θ j x = ∑ m ∈ range (r + 1), bCoeff θ m j / ((m.factorial : ℝ) : ℂ) *
+      ∫ s : ℝ, (Real.exp (-(s ^ 2 / 2)) : ℂ) * (s : ℂ) ^ (2 * m + j) *
+        cexp (-(((x * s : ℝ) : ℂ) * I)) := by
+    simp_rw [← MeasureTheory.integral_const_mul]
+    rw [← MeasureTheory.integral_finsetSum _ fun m _ =>
+      (integrable_gauss_mul_pow_mul_cexp (2 * m + j) x).const_mul _, edgeIntegral]
+    refine MeasureTheory.integral_congr_ae (Eventually.of_forall fun s => ?_)
+    simp only [edgeCoeff, Finset.mul_sum, Finset.sum_mul, Complex.ofReal_natCast]
+    exact sum_congr rfl fun m _ => by ring
+  have hexp : Real.exp (x ^ 2 / 2) * Real.exp (-(x ^ 2 / 2)) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have hsqrt : Real.sqrt (2 * π) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
+  rw [edgeH, h1, Complex.re_sum, Finset.mul_sum]
+  refine sum_congr rfl fun m _ => ?_
+  rw [integral_gauss_mul_pow_mul_cexp, ← mul_assoc, Complex.re_mul_ofReal,
+    div_mul_eq_mul_div (bCoeff θ m j), Complex.div_ofReal_re]
+  set R := (bCoeff θ m j * (-I) ^ (2 * m + j)).re / (m.factorial : ℝ)
+  set A : ℝ := Polynomial.aeval x (Polynomial.hermite (2 * m + j))
+  calc Real.exp (x ^ 2 / 2) / Real.sqrt (2 * π) *
+        (R * (Real.sqrt (2 * π) * Real.exp (-(x ^ 2 / 2)) * A))
+      = Real.exp (x ^ 2 / 2) * Real.exp (-(x ^ 2 / 2)) * (R * A) := by field_simp
+    _ = R * A := by rw [hexp, one_mul]
+
+/-- `H_j` is a polynomial of degree at most `3j`: only the `He_{2m+j}` with `m ≤ j` contribute. -/
+private lemma exists_polynomial_edgeH {θ : ℝ} (hθ : 0 < θ) (r j : ℕ) :
+    ∃ P : Polynomial ℝ, P.natDegree ≤ 3 * j ∧ ∀ x, edgeH r j x θ = P.eval x := by
+  refine ⟨∑ m ∈ range (r + 1),
+    Polynomial.C ((bCoeff θ m j * (-I) ^ (2 * m + j)).re / m.factorial) *
+      (Polynomial.hermite (2 * m + j)).map (algebraMap ℤ ℝ),
+    Polynomial.natDegree_sum_le_of_forall_le _ _ fun m _ => ?_, fun x => ?_⟩
+  · rcases lt_or_ge j m with hjm | hmj
+    · simp [bCoeff_eq_zero_of_lt hθ hjm]
+    · refine (Polynomial.natDegree_C_mul_le _ _).trans (Polynomial.natDegree_map_le.trans ?_)
+      rw [Polynomial.natDegree_hermite]
+      omega
+  · simp only [edgeH_eq_sum_hermite, Polynomial.eval_finsetSum, Polynomial.eval_C_mul,
+      Polynomial.eval_map_algebraMap]
+
+private lemma edgeH_zero {θ : ℝ} (hθ : 0 < θ) (r : ℕ) (x : ℝ) : edgeH r 0 x θ = 1 := by
+  rw [edgeH_eq_sum_hermite, Finset.sum_eq_single 0]
+  · simp [bCoeff_zero_zero hθ]
+  · intro m _ hm
+    simp [bCoeff_eq_zero_of_lt hθ (Nat.pos_of_ne_zero hm)]
+  · simp
+
 private lemma main_term_eq (r : ℕ) {θ : ℝ} (n k : ℕ) (hlam0 : 0 < θ * Real.log n) :
     Real.exp (-(((((k : ℝ) - θ * Real.log n) / Real.sqrt (θ * Real.log n)) ^ 2) / 2)) /
         Real.sqrt (2 * Real.pi * θ * Real.log n) *
@@ -1456,20 +1616,22 @@ $n$ elements with exactly $k$ cycles), let
 $p_n(k; \theta) = \theta^k s(n, k) / (\theta (\theta + 1) \cdots (\theta + n - 1))$ be the
 probability that an Ewens permutation with parameter $\theta$ has exactly $k$ cycles, and let
 $x_n(k; \theta) = (k - \theta \log n) / \sqrt{\theta \log n}$. Then there are functions
-$H_0, H_1, \dots : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ such that for every
-$\varepsilon > 0$ there is an $N \ge 2$ with the following property: for all $n \ge N$, all
-$\theta \in L$ and all integers $1 \le k \le n$, writing $x = x_n(k; \theta)$,
+$H_0, H_1, \dots : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ with the following properties.
+For every $\theta \in L$ and every $j \ge 0$, the function $x \mapsto H_j(x, \theta)$ is a
+polynomial of degree at most $3j$, and $H_0(x, \theta) = 1$ for all real $x$. For every
+$\varepsilon > 0$ there is an $N \ge 2$ such that for all $n \ge N$, all $\theta \in L$ and all
+integers $1 \le k \le n$, writing $x = x_n(k; \theta)$,
 $$(\log n)^{(r+1)/2} \left| p_n(k; \theta) - \frac{e^{-x^2/2}}{\sqrt{2 \pi \theta \log n}}
 \sum_{j=0}^{r} \frac{H_j(x, \theta)}{(\theta \log n)^{j/2}} \right| < \varepsilon.$$
 
-The functions $H_j$ are bound existentially and may depend on both $r$ and $L$; nothing requires
-them to be polynomials.
+The functions $H_j$ are bound existentially and may depend on both $r$ and $L$. The source gives
+explicit polynomials; this statement gives no formula for them.
 
 Source: Zakhar Kabluchko, Alexander Marynych, and Henning Sulzbach, "Mode and
 Edgeworth Expansion for the Ewens Distribution and the Stirling Numbers,"
 Journal of Integer Sequences 19 (2016), Article 16.8.8, Theorem (label
-`theo:stirling_edgeworth`), lines 207–226 (Ewens probability mass function at
-lines 143–146),
+`theo:stirling_edgeworth`), lines 207–226, and for `H_0 = 1` the remark after
+it, lines 227–233 (Ewens probability mass function at lines 143–146),
 https://cs.uwaterloo.ca/journals/JIS/VOL19/Kabluchko/kabl2.tex
 -/
 public theorem stirling_edgeworth_expansion
@@ -1477,20 +1639,24 @@ public theorem stirling_edgeworth_expansion
     (L : Set ℝ)
     (hL_compact : IsCompact L)
     (hL_positive : L ⊆ Set.Ioi 0) :
-    ∃ H : ℕ → ℝ → ℝ → ℝ, ∀ ε : ℝ, 0 < ε →
-      ∀ᶠ n : ℕ in atTop, ∀ θ ∈ L, ∀ k ∈ Finset.Icc 1 n,
-        Real.rpow (Real.log n) (((r : ℝ) + 1) / 2) *
-            |θ ^ k * (Nat.stirlingFirst n k : ℝ) /
-                (∏ i ∈ Finset.range n, (θ + (i : ℝ))) -
-              Real.exp (-(((((k : ℝ) - θ * Real.log n) /
-                  Real.sqrt (θ * Real.log n)) ^ 2) / 2)) /
-                Real.sqrt (2 * Real.pi * θ * Real.log n) *
-                ∑ j ∈ Finset.range (r + 1),
-                  H j (((k : ℝ) - θ * Real.log n) /
-                    Real.sqrt (θ * Real.log n)) θ /
-                    Real.rpow (θ * Real.log n) ((j : ℝ) / 2)| < ε := by
+    ∃ H : ℕ → ℝ → ℝ → ℝ,
+      (∀ j, ∀ θ ∈ L, ∃ P : Polynomial ℝ, P.natDegree ≤ 3 * j ∧ ∀ x, H j x θ = P.eval x) ∧
+      (∀ θ ∈ L, ∀ x, H 0 x θ = 1) ∧
+      ∀ ε : ℝ, 0 < ε →
+        ∀ᶠ n : ℕ in atTop, ∀ θ ∈ L, ∀ k ∈ Finset.Icc 1 n,
+          Real.rpow (Real.log n) (((r : ℝ) + 1) / 2) *
+              |θ ^ k * (Nat.stirlingFirst n k : ℝ) /
+                  (∏ i ∈ Finset.range n, (θ + (i : ℝ))) -
+                Real.exp (-(((((k : ℝ) - θ * Real.log n) /
+                    Real.sqrt (θ * Real.log n)) ^ 2) / 2)) /
+                  Real.sqrt (2 * Real.pi * θ * Real.log n) *
+                  ∑ j ∈ Finset.range (r + 1),
+                    H j (((k : ℝ) - θ * Real.log n) /
+                      Real.sqrt (θ * Real.log n)) θ /
+                      Real.rpow (θ * Real.log n) ((j : ℝ) / 2)| < ε := by
   obtain ⟨a, b, ha, hab, hLab⟩ := exists_Icc_of_isCompact hL_compact hL_positive
-  refine ⟨edgeH r, fun ε hε => ?_⟩
+  refine ⟨edgeH r, fun j θ hθ => exists_polynomial_edgeH (hL_positive hθ) r j,
+    fun θ hθ => edgeH_zero (hL_positive hθ) r, fun ε hε => ?_⟩
   obtain ⟨N₁, K, c, hK, hc, Hmain⟩ := main_estimate r ha hab
   have hα : 0 < min 1 (min (a / 32) (c * a)) :=
     lt_min one_pos (lt_min (by positivity) (by positivity))
