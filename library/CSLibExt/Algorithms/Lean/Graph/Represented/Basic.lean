@@ -87,15 +87,17 @@ inherits the results.
 
 ## References
 
-M. Abdulaziz, *Elementary Graph Traversal Algorithms*, Archive of Formal Proofs
-(entry dated 2025-01-14, BSD), `Pair_Graph.thy` for the pair graph and reachability,
-`Vwalk.thy` for walks, `Dist.thy` for distances, `Pair_Graph_Specs.thy` for the
-adjacency-map specification, and `DFS.thy` and `BFS_2.thy` for the search states. The
-set and map specifications come from the `Set`, `Set2` and `Map` locales of
-Isabelle/HOL's `HOL-Data_Structures` library (`Set_Specs.thy`, `Map_Specs.thy`), which
-that entry imports. Isabelle locales become Lean structures here: their specification
-fields are hypotheses carried by a structure value, and the rendering adds no global
-assumptions.
+* [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`, `dgraph`, `dVs`
+  and `reachable`; theory `Vwalk`, `vwalk` and `vwalk_bet`; theory `Dist`, `distance` and
+  `distance_set`; theory `Pair_Graph_Specs`, locale `Pair_Graph_Specs`; theory `DFS`,
+  `DFS_state`; theory `BFS_2`, `BFS_state`)][abdulaziz2025graphtraversalafp], for the pair graph
+  and reachability, walks, distances, the adjacency-map specification, and the search states.
+
+The set and map specifications come from the `Set`, `Set2` and `Map` locales of Isabelle/HOL's
+`HOL-Data_Structures` library (`Set_Specs.thy`, `Map_Specs.thy`), which that entry imports
+through `Set_Addons`, `Set2_Addons` and `Map_Addons`. Isabelle locales become Lean structures
+here: their specification fields are hypotheses carried by a structure value, and the rendering
+adds no global assumptions.
 -/
 
 @[expose] public section
@@ -107,22 +109,34 @@ namespace Cslib.Algorithms.Lean.RepresentedGraph
 /-- A directed graph on a vertex type `V`, represented abstractly as a set of ordered
 pairs of vertices. Vertices are implicit in the edges, so a graph has no isolated
 vertices, and `V` itself is unrestricted: it may be infinite, and so may the edge
-set. -/
+set.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dgraph`)][abdulaziz2025graphtraversalafp]. -/
 abbrev DGraph (V : Type*) := Set (V × V)
 
 /-- The vertices of `G`: those `v` for which some edge of `G` leaves or enters `v`.
-A vertex that no edge touches isn't in `dVs G`, whatever `V` contains. -/
+A vertex that no edge touches isn't in `dVs G`, whatever `V` contains.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVs`)][abdulaziz2025graphtraversalafp]. -/
 def dVs {V : Type*} (G : DGraph V) : Set V :=
   {v | ∃ u, (v, u) ∈ G ∨ (u, v) ∈ G}
 
 /-- The out-neighbourhood of `u` in `G`: the targets `v` of edges `(u, v)` of `G`. It's
-empty when `u` has no outgoing edge, including when `u ∉ dVs G`. -/
+empty when `u` has no outgoing edge, including when `u ∉ dVs G`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`neighbourhood`)][abdulaziz2025graphtraversalafp]. -/
 def neighbourhood {V : Type*} (G : DGraph V) (u : V) : Set V :=
   {v | (u, v) ∈ G}
 
 /-- A list of vertices forming a walk in `G`. The empty list counts as a walk
 vacuously; a singleton `[v]` counts only when `v ∈ dVs G`; and `u :: v :: vs` counts
-when `(u, v) ∈ G` and `v :: vs` is a walk. Walks may repeat vertices and edges. -/
+when `(u, v) ∈ G` and `v :: vs` is a walk. Walks may repeat vertices and edges.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk`)][abdulaziz2025graphtraversalafp]. -/
 inductive VWalk {V : Type*} (G : DGraph V) : List V → Prop where
   /-- The empty list is a walk in every graph. -/
   | nil : VWalk G []
@@ -134,38 +148,56 @@ inductive VWalk {V : Type*} (G : DGraph V) : List V → Prop where
 
 /-- `p` is a walk in `G` from `u` to `v`: `p` is a walk, `p` isn't empty, the head of
 `p` is `u` and the last vertex of `p` is `v`. The endpoints use `List.head?` and
-`List.getLast?`, so no default vertex is needed. -/
+`List.getLast?`, so no default vertex is needed.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet`)][abdulaziz2025graphtraversalafp]. -/
 def VWalkBet {V : Type*} (G : DGraph V) (u : V) (p : List V) (v : V) : Prop :=
   VWalk G p ∧ p ≠ [] ∧ p.head? = some u ∧ p.getLast? = some v
 
 /-- `v` is reachable from `u` in `G`: `u` is a vertex of `G`, and the
 reflexive-transitive closure of the edge relation relates `u` to `v`. The vertex
 hypothesis matters only for the empty path, since any edge already puts its source in
-`dVs G`; in particular `reachable G u u` holds exactly when `u ∈ dVs G`. -/
+`dVs G`; in particular `reachable G u u` holds exactly when `u ∈ dVs G`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable`)][abdulaziz2025graphtraversalafp]. -/
 def reachable {V : Type*} (G : DGraph V) (u v : V) : Prop :=
   u ∈ dVs G ∧ Relation.ReflTransGen (fun a b => (a, b) ∈ G) u v
 
 /-- Reachability by one or more edges of `G`: the transitive closure of the edge
 relation relates `u` to `v`. No separate vertex hypothesis is needed, because the
-first edge supplies one. -/
+first edge supplies one.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable1`)][abdulaziz2025graphtraversalafp]. -/
 def reachable1 {V : Type*} (G : DGraph V) (u v : V) : Prop :=
   Relation.TransGen (fun a b => (a, b) ∈ G) u v
 
 /-- The extended-natural distance from `u` to `v` in `G`: the infimum, over walks from
 `u` to `v`, of the number of edges of the walk. The infimum ranges over the subtype of
 such walks, so the distance is `⊤` when there is no walk, including when `u ∉ dVs G`.
-The definition itself doesn't assert that a finite distance is attained. -/
+The definition itself doesn't assert that a finite distance is attained.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance`)][abdulaziz2025graphtraversalafp]. -/
 noncomputable def distance {V : Type*} (G : DGraph V) (u v : V) : ℕ∞ :=
   ⨅ p : {p // VWalkBet G u p v}, ((p.1.length - 1 : ℕ) : ℕ∞)
 
 /-- `p` is a walk from `u` to `v` in `G` whose number of edges equals
 `distance G u v`. The definition imposes no separate condition that the vertices of
-`p` be distinct. -/
+`p` be distinct.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`shortest_path`)][abdulaziz2025graphtraversalafp]. -/
 def shortestPath {V : Type*} (G : DGraph V) (u : V) (p : List V) (v : V) : Prop :=
   distance G u v = ((p.length - 1 : ℕ) : ℕ∞) ∧ VWalkBet G u p v
 
 /-- The distance from a set `U` of sources to `v` in `G`: the infimum of
-`distance G u v` over `u ∈ U`, hence `⊤` when `U` is empty. -/
+`distance G u v` over `u ∈ U`, hence `⊤` when `U` is empty.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_set`)][abdulaziz2025graphtraversalafp]. -/
 noncomputable def distanceSet {V : Type*} (G : DGraph V) (U : Set V) (v : V) : ℕ∞ :=
   ⨅ u ∈ U, distance G u v
 
@@ -196,7 +228,9 @@ mathematical set and a representation invariant `invar`. On representations sati
 the invariant, the abstraction sends the empty representation to `∅`, insert to
 `{x} ∪ tSet s`, delete to `tSet s \ {x}`, and the membership test agrees with
 membership in the abstraction; the empty representation satisfies the invariant, and
-insert and delete preserve it. -/
+insert and delete preserve it.
+
+Source: Isabelle/HOL's `HOL-Data_Structures` library (`Set_Specs.thy`, locale `Set`). -/
 structure SetData (α S : Type*) where
   /-- The empty represented set. -/
   empty : S
@@ -233,7 +267,10 @@ structure SetData (α S : Type*) where
 stated against `D`'s own abstraction and invariant. Taking `D` as a parameter is the
 sharing: a search that already has a graph `P` asks for `Set2Ops V VSet P.vset.toSetData`,
 not for a second, unrelated set implementation. On well-formed representations the
-three operations abstract to `∪`, `∩` and `\`, and each preserves the invariant. -/
+three operations abstract to `∪`, `∩` and `\`, and each preserves the invariant.
+
+Source: Isabelle/HOL's `HOL-Data_Structures` library (`Set_Specs.thy`, locale `Set2`); taking
+the basic interface as a parameter is this module's split. -/
 structure Set2Ops (α S : Type*) (D : SetData α S) where
   /-- The union of two represented sets. -/
   union : S → S → S
@@ -259,7 +296,9 @@ structure Set2Ops (α S : Type*) (D : SetData α S) where
 
 /-- A standalone set interface with binary operations: a basic set interface together
 with `Set2Ops` on that same interface. The searches don't use this bundle, since their
-graph has already fixed the basic set interface; they add a `Set2Ops` to it instead. -/
+graph has already fixed the basic set interface; they add a `Set2Ops` to it instead.
+
+Source: Isabelle/HOL's `HOL-Data_Structures` library (`Set_Specs.thy`, locale `Set2`). -/
 structure Set2Data (α S : Type*) extends SetData α S where
   /-- The binary operations, on the basic interface this bundle already carries. -/
   ops : Set2Ops α S toSetData
@@ -268,7 +307,10 @@ structure Set2Data (α S : Type*) extends SetData α S where
 `sel` is total, and the only thing required of it is that a representation other than
 `empty` passes its own membership test at `sel s`. Which element `sel` returns isn't
 specified, so no result proved against this interface can depend on a neighbour order,
-and the value of `sel empty` is unconstrained. -/
+and the value of `sel empty` is unconstrained.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`Set_Choose`)][abdulaziz2025graphtraversalafp]. -/
 structure SetChooseData (α S : Type*) extends SetData α S where
   /-- Choose an element of a represented set. The operation is total, and on `empty`
   its value isn't specified. -/
@@ -289,7 +331,10 @@ shouldn't have to assume, so `lookup_update` and `lookup_delete` here say the sa
 thing pointwise: the value at the key, and agreement at every other key. When
 `DecidableEq K` is available the two forms are equivalent by function extensionality,
 splitting on whether the argument is the key. No field says that finitely many keys
-are stored. -/
+are stored.
+
+Source: Isabelle/HOL's `HOL-Data_Structures` library (`Map_Specs.thy`, locale `Map`); the
+pointwise form of the update and delete fields is this module's. -/
 structure MapData (K V M : Type*) where
   /-- The empty represented map. -/
   empty : M
@@ -325,7 +370,10 @@ vertex sets `VSet`: a map from vertices to represented neighbourhoods, where the
 neighbourhoods carry choice only. No binary set operations and no decidable equality,
 hashing or order on vertices appear here, so the abstraction theorems in `Graph` assume
 none of them. The structure carries no graph of its own; a graph is a value of `AdjMap`,
-and the operations below take one explicitly. -/
+and the operations below take one explicitly.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+locale `Pair_Graph_Specs`)][abdulaziz2025graphtraversalafp]. -/
 structure PairGraphData (V AdjMap VSet : Type*) where
   /-- The adjacency map: a represented map from vertices to neighbourhoods. -/
   adjmap : MapData V VSet AdjMap
@@ -339,39 +387,57 @@ variable (P : PairGraphData V AdjMap VSet)
 
 /-- An adjacency map is well formed when it satisfies the map invariant and every
 neighbourhood it stores satisfies the vertex-set invariant. Vertices the map doesn't
-store impose nothing. -/
+store impose nothing.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`graph_inv`)][abdulaziz2025graphtraversalafp]. -/
 def graphInv (G : AdjMap) : Prop :=
   P.adjmap.invar G ∧ ∀ v s, P.adjmap.lookup G v = some s → P.vset.invar s
 
 /-- Only finitely many vertices have stored neighbourhoods in `G`. This is a hypothesis
 about one map, not a property of the `AdjMap` type, and it doesn't by itself bound the
-size of any neighbourhood. -/
+size of any neighbourhood.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+definition `finite_graph`)][abdulaziz2025graphtraversalafp]. -/
 def finiteGraph (G : AdjMap) : Prop :=
   {v | P.adjmap.lookup G v ≠ none}.Finite
 
 /-- Every value of the vertex-set type abstracts to a finite set. The quantifier ranges
 over all of `VSet`, not only over well-formed representations or over the neighbourhoods
-some map stores. -/
+some map stores.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`finite_vsets`)][abdulaziz2025graphtraversalafp]. -/
 def finiteVSets : Prop :=
   ∀ s : VSet, (P.vset.tSet s).Finite
 
 /-- The neighbourhood `G` stores at `v`, or the empty represented set when `G` stores
 nothing at `v`. Reading a missing key as empty is what lets the abstraction treat every
 vertex alike, and it's also why an isolated vertex can't be recorded: storing an empty
-neighbourhood and storing nothing give the same `neighb` everywhere. -/
+neighbourhood and storing nothing give the same `neighb` everywhere.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`neighb`)][abdulaziz2025graphtraversalafp]. -/
 def neighb (G : AdjMap) (v : V) : VSet :=
   (P.adjmap.lookup G v).getD P.vset.empty
 
 /-- The abstract graph an adjacency map represents: the pairs `(u, v)` for which the
 represented membership test accepts `v` in the neighbourhood of `u`. The definition goes
 through the raw membership test rather than through `tSet`, and it assumes no invariant;
-the abstraction lemmas in `Graph` rewrite it in terms of `tSet` under `graphInv`. -/
+the abstraction lemmas in `Graph` rewrite it in terms of `tSet` under `graphInv`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`digraph_abs`)][abdulaziz2025graphtraversalafp]. -/
 def digraphAbs (G : AdjMap) : DGraph V :=
   {e | P.vset.isin (P.neighb G e.1) e.2 = true}
 
 /-- Insert the edge `(u, v)` into `G`, creating the neighbourhood of `u` when the map
 doesn't store one. Adding an edge that's already present leaves the abstract graph
-unchanged, though the representation need not be the one the map started with. -/
+unchanged, though the representation need not be the one the map started with.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`add_edge`)][abdulaziz2025graphtraversalafp]. -/
 def addEdge (G : AdjMap) (u v : V) : AdjMap :=
   match P.adjmap.lookup G u with
   | some s => P.adjmap.update u (P.vset.insert v s) G
@@ -379,7 +445,10 @@ def addEdge (G : AdjMap) (u v : V) : AdjMap :=
 
 /-- Delete the edge `(u, v)` from `G`. When the map doesn't store `u` at all, the map
 comes back unchanged; otherwise the neighbourhood of `u` stays stored, even when the
-deletion empties it. -/
+deletion empties it.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`delete_edge`)][abdulaziz2025graphtraversalafp]. -/
 def deleteEdge (G : AdjMap) (u v : V) : AdjMap :=
   match P.adjmap.lookup G u with
   | some s => P.adjmap.update u (P.vset.delete v s) G
@@ -394,7 +463,10 @@ structures over the same representation types. They live here, with the interfac
 because a refinement argument has to relate states of two implementations without
 importing either search's proofs. -/
 
-/-- Whether a depth-first search has found its target. -/
+/-- Whether a depth-first search has found its target.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`, datatype
+`return`)][abdulaziz2025graphtraversalafp]. -/
 inductive DFSReturn where
   /-- The search has reached its target. -/
   | reachable
@@ -407,7 +479,10 @@ deriving DecidableEq, Repr
 path with its head on top, the represented set of vertices already seen, and the return
 flag. The stack is
 a `List`, so its order is real data; which neighbour gets pushed is where an
-implementation's unspecified `sel` shows through. -/
+implementation's unspecified `sel` shows through.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_state`)][abdulaziz2025graphtraversalafp]. -/
 structure DFSState (V VSet : Type*) where
   /-- The current path, with the vertex being explored at the head. -/
   stack : List V
@@ -419,7 +494,10 @@ structure DFSState (V VSet : Type*) where
 /-- The explicit program state of breadth-first search: a parent map, the current
 frontier, and the vertices visited so far. The parent map has the adjacency map's type,
 so a search records parents with the same implementation that stores neighbourhoods, and
-reads its result back through the same abstraction. -/
+reads its result back through the same abstraction.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_state`)][abdulaziz2025graphtraversalafp]. -/
 structure BFSState (AdjMap VSet : Type*) where
   /-- The parent map built so far. Its edges run from a vertex to the vertices the
   search discovered from it, so the map is a graph in its own right rather than a

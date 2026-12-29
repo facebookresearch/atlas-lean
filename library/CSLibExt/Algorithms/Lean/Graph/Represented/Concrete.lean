@@ -26,6 +26,20 @@ The adjacency function does not enumerate its stored keys, so finiteness of
 the stored keys remains a hypothesis. Choice on an unordered nonempty
 `Finset` is classical, and the packaged contexts and runs are therefore
 noncomputable. This module proves no running-time or complexity bound.
+
+## References
+
+* [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`, locale `BFS`,
+  including the `expand_tree` and `next_frontier` assumptions, and `BFS_correct_1`,
+  `BFS_correct_2` and `BFS_correct_3`; theory `DFS`, `DFS_correct_1` and
+  `DFS_correct_2`)][abdulaziz2025graphtraversalafp], for the abstract specifications and
+  searches this module instantiates, through `Basic`, `DepthFirstSearch` and
+  `BreadthFirstSearch`.
+
+Nothing here adapts a `Finset` or function implementation from that entry. The binary set
+operations, `finsetNextFrontier`, `finsetExpandTree`, their specification proofs, and the
+packaged contexts are derived here. The correctness theorems are instantiations of the abstract
+results, not source theorems about `Finset`s and not new algorithms.
 -/
 
 @[expose] public section
@@ -179,7 +193,11 @@ theorem finsetExpandTree_invar :
 
 /-- The second BFS specification field: expanding adds exactly the frontier
 edges to undiscovered neighbours, and it keeps every old tree edge.  The
-proof is pointwise, split on whether the edge's source is in the frontier. -/
+proof is pointwise, split on whether the edge's source is in the frontier.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`, locale `BFS`,
+the `expand_tree` assumptions)][abdulaziz2025graphtraversalafp]; the `Finset` implementation and
+its proof are derived here. -/
 theorem finsetExpandTree_abs :
     (finsetPairGraph V).digraphAbs (finsetExpandTree G tree frontier vis) =
       (finsetPairGraph V).digraphAbs tree ∪
@@ -197,7 +215,11 @@ theorem finsetNextFrontier_invar :
   trivial
 
 /-- The fourth BFS specification field: the next frontier abstracts to the
-union of the frontier's abstract neighbourhoods, minus the discovered set. -/
+union of the frontier's abstract neighbourhoods, minus the discovered set.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`, locale `BFS`,
+the `next_frontier` assumptions)][abdulaziz2025graphtraversalafp]; the `Finset` implementation
+and its proof are derived here. -/
 theorem finsetNextFrontier_abs :
     (finsetPairGraph V).vset.tSet (finsetNextFrontier G frontier vis) =
       (⋃ u ∈ (finsetPairGraph V).vset.tSet frontier,
@@ -237,13 +259,14 @@ noncomputable def finsetDFSContext (G : V → Option (Finset V)) (s t : V)
 /-- A concrete BFS context, with `finsetExpandTree` and `finsetNextFrontier`
 as the two operations the abstract interface takes as fields.  The surviving
 hypotheses are exactly the ones the types can't supply: finitely many stored
-keys, sources among the vertices, and at least one source.  All four operation
-specifications, the graph invariant, finite vertex sets, finite
-neighbourhoods, and the source invariant are discharged here. -/
+keys, and sources among the vertices.  Empty sources satisfy the second
+one, so they're part of this API rather than a special case.  All four
+operation specifications, the graph invariant, finite vertex sets, and the
+source invariant are discharged here; the abstract context derives finite
+neighbourhoods from the graph invariant and finite vertex sets. -/
 noncomputable def finsetBFSContext (G : V → Option (Finset V))
     (srcs : Finset V) (hfin : {u | G u ≠ none}.Finite)
-    (hsrcs : ↑srcs ⊆ dVs ((finsetPairGraph V).digraphAbs G))
-    (hne : srcs.Nonempty) :
+    (hsrcs : ↑srcs ⊆ dVs ((finsetPairGraph V).digraphAbs G)) :
     BFSContext V (V → Option (Finset V)) (Finset V) where
   P := finsetPairGraph V
   set2 := finsetSet2Ops V
@@ -259,9 +282,6 @@ noncomputable def finsetBFSContext (G : V → Option (Finset V))
   finite_graph := finsetPairGraph_finiteGraph_iff.2 hfin
   finite_vsets := finsetPairGraph_finiteVSets
   srcs_subset := hsrcs
-  finite_neighbourhoods := finsetPairGraph_neighbourhood_finite
-  srcs_nonempty := by
-    simpa [finsetPairGraph_tSet] using hne.ne_empty
   srcs_invar := trivial
 
 /-- Depth-first search on a concrete adjacency function, from the initial
@@ -276,14 +296,16 @@ noncomputable def finsetDFSRun (G : V → Option (Finset V)) (s t : V)
 
 /-- Breadth-first search on a concrete adjacency function, from the initial
 state.  As with `finsetDFSRun`, this names the abstract run rather than
-defining another algorithm. -/
+defining another algorithm.  It takes the context hypotheses as
+arguments: finitely many stored keys and
+`↑srcs ⊆ dVs ((finsetPairGraph V).digraphAbs G)`.  The source set may be
+empty. -/
 noncomputable def finsetBFSRun (G : V → Option (Finset V)) (srcs : Finset V)
     (hfin : {u | G u ≠ none}.Finite)
-    (hsrcs : ↑srcs ⊆ dVs ((finsetPairGraph V).digraphAbs G))
-    (hne : srcs.Nonempty) :
+    (hsrcs : ↑srcs ⊆ dVs ((finsetPairGraph V).digraphAbs G)) :
     BFSState (V → Option (Finset V)) (Finset V) :=
-  (finsetBFSContext G srcs hfin hsrcs hne).bfs
-    (finsetBFSContext G srcs hfin hsrcs hne).initialState
+  (finsetBFSContext G srcs hfin hsrcs).bfs
+    (finsetBFSContext G srcs hfin hsrcs).initialState
 
 end ConcreteContexts
 
@@ -294,7 +316,10 @@ variable {G : V → Option (Finset V)}
 
 /-- A `notReachable` answer from the concrete depth-first run rules out a
 walk with distinct vertices from source to target in the adjacency
-function's abstract graph. -/
+function's abstract graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_correct_1`)][abdulaziz2025graphtraversalafp]; the `Finset` instantiation is derived here. -/
 theorem finsetDFSRun_correct_notReachable {s t : V}
     {hfin : {w | G w ≠ none}.Finite}
     {hs : s ∈ dVs ((finsetPairGraph V).digraphAbs G)}
@@ -305,7 +330,10 @@ theorem finsetDFSRun_correct_notReachable {s t : V}
 
 /-- On success, the reversed final stack is a walk from source to target.
 Which walk it is can depend on `finsetSel`'s classical choice when a vertex
-has several unseen neighbours. -/
+has several unseen neighbours.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_correct_2`)][abdulaziz2025graphtraversalafp]; the `Finset` instantiation is derived here. -/
 theorem finsetDFSRun_correct_reachable {s t : V}
     {hfin : {w | G w ≠ none}.Finite}
     {hs : s ∈ dVs ((finsetPairGraph V).digraphAbs G)}
@@ -316,7 +344,11 @@ theorem finsetDFSRun_correct_reachable {s t : V}
 
 /-- The concrete search succeeds exactly when a distinct walk exists.  This
 is the abstract equivalence, and it determines the return value without
-simulating classical choice. -/
+simulating classical choice.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`, `DFS_correct_1`
+and `DFS_correct_2`)][abdulaziz2025graphtraversalafp]; the equivalence and the `Finset`
+instantiation are derived here. -/
 theorem finsetDFSRun_reachable_iff_exists_distinct_walk {s t : V}
     {hfin : {w | G w ≠ none}.Finite}
     {hs : s ∈ dVs ((finsetPairGraph V).digraphAbs G)} :
@@ -325,52 +357,60 @@ theorem finsetDFSRun_reachable_iff_exists_distinct_walk {s t : V}
         VWalkBet ((finsetPairGraph V).digraphAbs G) s p t :=
   (finsetDFSContext G s t hfin hs).dfs_reachable_iff_exists_distinct_walk
 
-/-- The concrete BFS run terminates with an empty frontier. -/
+/-- The concrete BFS run terminates with an empty frontier, empty sources
+included. -/
 theorem finsetBFSRun_current_empty {srcs : Finset V}
     {hfin : {w | G w ≠ none}.Finite}
-    {hsrcs : ↑srcs ⊆ dVs ((finsetPairGraph V).digraphAbs G)}
-    {hne : srcs.Nonempty} :
-    (finsetBFSRun G srcs hfin hsrcs hne).current = ∅ :=
-  (finsetBFSContext G srcs hfin hsrcs hne).bfs_initialState_current_empty
+    {hsrcs : ↑srcs ⊆ dVs ((finsetPairGraph V).digraphAbs G)} :
+    (finsetBFSRun G srcs hfin hsrcs).current = ∅ :=
+  (finsetBFSContext G srcs hfin hsrcs).bfs_initialState_current_empty
 
 /-- A vertex missing from the final visited `Finset` has no walk from any
-source in the adjacency function's abstract graph. -/
+source in the adjacency function's abstract graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_1`)][abdulaziz2025graphtraversalafp]; the `Finset` instantiation is derived here. -/
 theorem finsetBFSRun_correct_unvisited {srcs : Finset V} {u t : V}
     {hfin : {w | G w ≠ none}.Finite}
     {hsrcs : ↑srcs ⊆ dVs ((finsetPairGraph V).digraphAbs G)}
-    {hne : srcs.Nonempty} (hu : u ∈ srcs)
-    (ht : t ∉ (finsetBFSRun G srcs hfin hsrcs hne).visited) :
+    (hu : u ∈ srcs)
+    (ht : t ∉ (finsetBFSRun G srcs hfin hsrcs).visited) :
     ¬ ∃ p, VWalkBet ((finsetPairGraph V).digraphAbs G) u p t :=
-  (finsetBFSContext G srcs hfin hsrcs hne).bfs_correct_unvisited hu ht
+  (finsetBFSContext G srcs hfin hsrcs).bfs_correct_unvisited hu ht
 
 /-- A visited non-source is at the same distance from the sources in the
 final parents DAG as in the adjacency function's abstract graph. Distances
 are the extended-natural `distanceSet` values, so this is a specification
-statement, not a computed distance. -/
+statement, not a computed distance.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_2`)][abdulaziz2025graphtraversalafp]; the `Finset` instantiation is derived here. -/
 theorem finsetBFSRun_correct_distance {srcs : Finset V} {t : V}
     {hfin : {w | G w ≠ none}.Finite}
     {hsrcs : ↑srcs ⊆ dVs ((finsetPairGraph V).digraphAbs G)}
-    {hne : srcs.Nonempty}
-    (ht : t ∈ (finsetBFSRun G srcs hfin hsrcs hne).visited)
+    (ht : t ∈ (finsetBFSRun G srcs hfin hsrcs).visited)
     (htsrc : t ∉ srcs) :
     distanceSet ((finsetPairGraph V).digraphAbs G) ↑srcs t =
       distanceSet
         ((finsetPairGraph V).digraphAbs
-          (finsetBFSRun G srcs hfin hsrcs hne).parents) ↑srcs t :=
-  (finsetBFSContext G srcs hfin hsrcs hne).bfs_correct_distance ⟨ht, htsrc⟩
+          (finsetBFSRun G srcs hfin hsrcs).parents) ↑srcs t :=
+  (finsetBFSContext G srcs hfin hsrcs).bfs_correct_distance ⟨ht, htsrc⟩
 
 /-- Every walk in the final parents DAG from a source attains the abstract
-graph's `distanceSet` distance of its endpoint. -/
+graph's `distanceSet` distance of its endpoint.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_3`)][abdulaziz2025graphtraversalafp]; the `Finset` instantiation is derived here. -/
 theorem finsetBFSRun_correct_shortest {srcs : Finset V} {u v : V} {p : List V}
     {hfin : {w | G w ≠ none}.Finite}
     {hsrcs : ↑srcs ⊆ dVs ((finsetPairGraph V).digraphAbs G)}
-    {hne : srcs.Nonempty} (hu : u ∈ srcs)
+    (hu : u ∈ srcs)
     (hp : VWalkBet
       ((finsetPairGraph V).digraphAbs
-        (finsetBFSRun G srcs hfin hsrcs hne).parents) u p v) :
+        (finsetBFSRun G srcs hfin hsrcs).parents) u p v) :
     ((p.length - 1 : ℕ) : ℕ∞) =
       distanceSet ((finsetPairGraph V).digraphAbs G) ↑srcs v :=
-  (finsetBFSContext G srcs hfin hsrcs hne).bfs_correct_shortest hu hp
+  (finsetBFSContext G srcs hfin hsrcs).bfs_correct_shortest hu hp
 
 end ConcreteCorrectness
 

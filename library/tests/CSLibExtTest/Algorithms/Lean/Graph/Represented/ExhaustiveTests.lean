@@ -11,7 +11,7 @@ module
 public import CSLibExt.Algorithms.Lean.Graph.Represented.StdTree
 
 /-!
-# Every small directed graph, checked in the kernel
+# Small directed graphs, enumerated in the kernel
 
 The checks here compare the `Std` tree runs with naive specifications over
 lists of edges, written independently of both the tree implementation and the
@@ -21,19 +21,38 @@ statement than its author intended, or a definition that typechecks without
 evaluating can all survive a correctness proof; agreeing with an obviously
 correct scan of an edge list is harder to arrange by accident.
 
-Depth-first search has to return a stack whose reverse really is a distinct
-walk in the edge list, or fail having seen exactly the reachable vertices.
-Breadth-first search has to match the naive distance levels step by step, and
-its parents DAG has to contain exactly the edges that raise naive distance
-by one.  The last of those would catch a DAG that kept only one parent.
+When its source is a vertex, depth-first search has to return a stack whose
+reverse really is a distinct walk in the edge list, or fail having seen
+exactly the reachable vertices.  When every breadth-first source is a
+vertex, that search has to match the naive distance levels step by step,
+and its parents DAG has to contain exactly the edges whose endpoints both
+appear in those levels — finite naive distance on both sides — with the
+destination one level farther away.  Vertices the sources can't reach get
+no naive level, so an edge between them stays out.  That's the finite
+content behind the abstract iterate characterization, where a parent edge
+at iterate `k` also has destination distance at most `k`; the equation
+alone wouldn't exclude `⊤ = ⊤ + 1`.  The DAG check would still catch an
+implementation that kept only one parent.
 
 `decide +kernel` makes the kernel do the evaluation, so these are proofs and
-nothing here trusts the compiler.  All 512 directed graphs on three vertices,
-loops included, appear below in eight blocks of 64, which keeps the kernel
-memory for any one declaration modest.  All 65536 graphs on four vertices also pass compiled, but
-that check isn't in the repository: it roughly doubles the cost of this
-development's tests, and a compiled `#eval` isn't a theorem anyway.
-`RuntimeTests` keeps a small compiled smoke test instead.
+nothing here trusts the compiler.  The enumeration itself is exhaustive:
+512 masks cover every directed graph on three vertices, loops included, in
+eight blocks of 64, which keeps the kernel memory for any one declaration
+modest.  The nonempty searches on each mask are conditional, though.
+Depth-first search skips each source that no edge touches, and each
+breadth-first check, from `[0]` and from `[0, 1]`, skips the whole run when
+any listed source is absent.  So a mask such as the empty graph contributes
+no nonempty search at all.  Empty sources aren't one of the per-mask source
+lists; `APITests` covers them through a context, and a named example below
+checks that this naive checker accepts them.  Absent and mixed raw sources
+live in `StdTreeTests`, where the expected values say more than a skipped
+check could.
+
+Enumerating all 65536 masks on four vertices also passes compiled, with
+the same absent-source skips, but that check isn't in the repository: it
+roughly doubles the cost of this development's tests, and a compiled
+`#eval` isn't a theorem anyway.  `RuntimeTests` keeps a small compiled
+smoke test instead.
 -/
 
 @[expose] public section
@@ -102,11 +121,16 @@ private def checkDFS (n : ℕ) (edges : List (ℕ × ℕ)) : Bool :=
           run.seen.toList == reach
 
 /-- Breadth-first search from a list of sources, when a context would form.
+That means the empty list is checked, while a list containing a source
+that no edge touches is skipped outright.
 
 Three things meet the naive levels: the frontier after every number of fueled
-steps, the final visited set with its empty frontier, and the parents DAG. -/
+steps, the final visited set with its empty frontier, and the parents DAG.
+The naive DAG keeps an edge only when both endpoints have a level and the
+destination sits one level above the source, so unreachable edges aren't
+parent edges here either. -/
 private def checkBFS (n : ℕ) (edges : List (ℕ × ℕ)) (srcs : List ℕ) : Bool :=
-  if srcs.isEmpty || !(srcs.all (incident edges)) then true else
+  if !(srcs.all (incident edges)) then true else
   let G := treeGraphOfEdges edges
   let srcSet := Std.ExtTreeSet.ofList srcs
   let levels := naiveLevels n edges srcs
@@ -134,14 +158,18 @@ enumerate every directed graph on `n` vertices exactly once. -/
 private def edgesOfMask (n mask : ℕ) : List (ℕ × ℕ) :=
   ((pairs n).zipIdx.filter fun p => mask.testBit p.2).map (·.1)
 
-/-- Both searches on one enumerated graph.  Breadth-first search runs from one
-source and from two, so multi-source levels get covered too. -/
+/-- Both searches on one enumerated graph, subject to the source skips in
+`checkDFS` and `checkBFS`.  Breadth-first search is asked for one source
+and for two, so multi-source levels get covered whenever those sources
+are vertices. -/
 private def checkGraph (n mask : ℕ) : Bool :=
   let edges := edgesOfMask n mask
   checkDFS n edges && checkBFS n edges [0] && checkBFS n edges [0, 1]
 
--- Every directed graph on three vertices.  The recursion-depth limit is the
--- only accommodation the kernel needs.
+-- All 512 masks on three vertices.  As the module docstring says, runs
+-- with absent sources are skipped, so this isn't a nonempty search on
+-- every mask.  The recursion-depth limit is the only accommodation the
+-- kernel needs.
 set_option maxRecDepth 8192 in
 example : (List.range 64).all (checkGraph 3) = true := by decide +kernel
 set_option maxRecDepth 8192 in
@@ -173,10 +201,15 @@ private def chords (n : ℕ) : List (ℕ × ℕ) :=
 example : checkDFS 8 (chords 8) = true ∧ checkBFS 16 (chords 16) [0, 5] = true := by
   constructor <;> decide +kernel
 
--- A graph with no edges, and one where every vertex only points at itself.
--- Both are inside the exhaustive check above, but they're worth seeing named.
-example : checkGraph 3 0 = true := by decide +kernel
+-- The empty mask is inside the enumeration above, but every nonempty
+-- source is absent there, so `checkGraph` gives it no search to run.  It's
+-- worth seeing that said out loud.  Empty breadth-first sources do run,
+-- here against a graph with an edge, and `APITests` has the context-level
+-- version.
+example : checkGraph 3 0 = true ∧ checkBFS 3 [(0, 1)] [] = true := by
+  constructor <;> decide +kernel
 
+-- One where every vertex only points at itself.
 example : checkDFS 3 [(0, 0), (1, 1), (2, 2)] = true ∧
     checkBFS 3 [(0, 0), (1, 1), (2, 2)] [0, 2] = true := by
   constructor <;> decide +kernel

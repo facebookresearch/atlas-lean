@@ -139,7 +139,10 @@ variable {u v t : V} {p : List V} {k : ℕ}
 example : (C.bfs C.initialState).current = C.P.vset.empty :=
   C.bfs_initialState_current_empty
 
--- The level characterization of an iterate, in full.
+-- The level characterization of an iterate, in full.  The destination
+-- bound `C.dist e.2 ≤ k` is part of the parent-DAG claim: without it, an
+-- edge between unreachable vertices would satisfy the distance equation
+-- through `⊤ = ⊤ + 1`.
 example :
     C.invar_well_formed ((C.step)^[k] C.initialState) ∧
       C.tSet ((C.step)^[k] C.initialState).visited = {v | C.dist v < k} ∧
@@ -206,14 +209,14 @@ example :
 -- Breadth-first search says the same thing about `5`, for walks that needn't
 -- be distinct.
 example : ¬ ∃ p, VWalkBet ((treePairGraph ℕ).digraphAbs diamond) 0 p 5 :=
-  treeBFSRun_correct_unvisited diamond_sources_subset (by decide) (by simp) (by decide)
+  treeBFSRun_correct_unvisited diamond_sources_subset (by simp) (by decide)
 
 example :
     distanceSet ((treePairGraph ℕ).digraphAbs diamond)
         {x | x ∈ ({0} : TreeVertexSet ℕ)} 4 =
       distanceSet ((treePairGraph ℕ).digraphAbs (treeBFSRun diamond {0}).parents)
         {x | x ∈ ({0} : TreeVertexSet ℕ)} 4 :=
-  treeBFSRun_correct_distance diamond_sources_subset (by decide) (by decide) (by decide)
+  treeBFSRun_correct_distance diamond_sources_subset (by decide) (by decide)
 
 /-- The walk `[0, 1, 3, 4]` in the parents DAG the search built. -/
 private theorem diamond_dag_walk :
@@ -234,8 +237,65 @@ example :
     distanceSet ((treePairGraph ℕ).digraphAbs diamond)
         {x | x ∈ ({0} : TreeVertexSet ℕ)} 4 = 3 := by
   have h := treeBFSRun_correct_shortest (G := diamond) (srcs := {0})
-    diamond_sources_subset (by decide) (by simp) diamond_dag_walk
+    diamond_sources_subset (by simp) diamond_dag_walk
   simpa using h.symm
+
+/-! ## Empty breadth-first sources, through a context
+
+The raw run returning the initial state wouldn't by itself show that the
+correctness API covers this case, so these examples build the context and
+spend the level characterization and the visited-set correctness theorem.
+The three headline correctness theorems that name a source or a visited
+non-source have no such vertex to name here; what has content is that
+every iterate, and therefore the finished run, visits nothing. -/
+
+private def diamondEmptyBFSContext :
+    BFSContext ℕ (TreeAdjMap ℕ) (TreeVertexSet ℕ) :=
+  treeBFSContext diamond ∅ (by simp)
+
+private theorem diamondEmptyBFSContext_sources :
+    diamondEmptyBFSContext.sources = ∅ := by
+  ext x
+  simp [diamondEmptyBFSContext, treeBFSContext, treeBFSData, BFSData.sources,
+    BFSData.tSet, treePairGraph_tSet]
+
+-- Every iterate has empty visited and current sets and an empty parent
+-- DAG.  The unreachable edge `5 → 6` doesn't enter the DAG at any `k`,
+-- even though `⊤ = ⊤ + 1`, because its destination isn't at distance at
+-- most `k`.
+example (k : ℕ) :
+    diamondEmptyBFSContext.tSet
+        ((diamondEmptyBFSContext.step)^[k]
+          diamondEmptyBFSContext.initialState).visited = ∅ ∧
+      diamondEmptyBFSContext.tSet
+        ((diamondEmptyBFSContext.step)^[k]
+          diamondEmptyBFSContext.initialState).current = ∅ ∧
+      diamondEmptyBFSContext.dag
+        ((diamondEmptyBFSContext.step)^[k]
+          diamondEmptyBFSContext.initialState) = ∅ := by
+  obtain ⟨-, hvis, hcur, hdag⟩ := diamondEmptyBFSContext.iterate_initialState k
+  have hdist : ∀ v, diamondEmptyBFSContext.dist v = ⊤ := by
+    intro v
+    show distanceSet diamondEmptyBFSContext.graph
+      diamondEmptyBFSContext.sources v = ⊤
+    rw [diamondEmptyBFSContext_sources]
+    simp
+  rw [hvis, hcur, hdag]
+  simp [hdist]
+
+-- The finished abstract run visits nothing and ends with an empty
+-- frontier.  This is the public correctness characterization of the
+-- visited set, not an evaluation of the raw executable run.
+example :
+    diamondEmptyBFSContext.tSet
+        (diamondEmptyBFSContext.bfs
+          diamondEmptyBFSContext.initialState).visited = ∅ ∧
+      (diamondEmptyBFSContext.bfs
+        diamondEmptyBFSContext.initialState).current = ∅ := by
+  refine ⟨?_, diamondEmptyBFSContext.bfs_initialState_current_empty⟩
+  ext t
+  simp [diamondEmptyBFSContext.mem_bfs_visited_iff,
+    diamondEmptyBFSContext_sources]
 
 /-! ## Concrete contexts, refinement, and transitive closure -/
 
@@ -259,17 +319,14 @@ example :
 -- frontier, visited set, and DAG.  Classical choice doesn't weaken this,
 -- because the search never chooses an element.
 example :
-    BFSStateRel (treeBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset
-        (by simp))
-      (finsetBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset (by simp))
-      ((treeBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset
-          (by simp)).bfs
-        (treeBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset
-          (by simp)).initialState)
-      ((finsetBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset
-          (by simp)).bfs
-        (finsetBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset
-          (by simp)).initialState) :=
+    BFSStateRel (treeBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset)
+      (finsetBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset)
+      ((treeBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset).bfs
+        (treeBFSContextOfEdges diamondEdges [0]
+          diamondEdges_sources_subset).initialState)
+      ((finsetBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset).bfs
+        (finsetBFSContextOfEdges diamondEdges [0]
+          diamondEdges_sources_subset).initialState) :=
   bfs_tree_finset_rel
 
 -- Depth-first answers agree too, even though the stacks needn't: the two
@@ -284,9 +341,8 @@ example :
 -- The `Finset` run's own correctness statements, at full generality.
 example {V : Type*} [DecidableEq V] [Inhabited V] {G : V → Option (Finset V)}
     {srcs : Finset V} {hfin : {w | G w ≠ none}.Finite}
-    {hsrcs : ↑srcs ⊆ dVs ((finsetPairGraph V).digraphAbs G)}
-    {hne : srcs.Nonempty} :
-    (finsetBFSRun G srcs hfin hsrcs hne).current = ∅ :=
+    {hsrcs : ↑srcs ⊆ dVs ((finsetPairGraph V).digraphAbs G)} :
+    (finsetBFSRun G srcs hfin hsrcs).current = ∅ :=
   finsetBFSRun_current_empty
 
 example {V : Type*} [DecidableEq V] [Inhabited V] {G : V → Option (Finset V)}
@@ -308,12 +364,10 @@ example :
 
 example :
     {x | x ∈ rtranclTreeImpl diamondEdges [0]} =
-      (treeBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset
-          (by simp)).tSet
-        ((treeBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset
-            (by simp)).bfs
-          (treeBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset
-            (by simp)).initialState).visited :=
+      (treeBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset).tSet
+        ((treeBFSContextOfEdges diamondEdges [0] diamondEdges_sources_subset).bfs
+          (treeBFSContextOfEdges diamondEdges [0]
+            diamondEdges_sources_subset).initialState).visited :=
   rtranclTreeImpl_eq_bfs_visited
 
 example :

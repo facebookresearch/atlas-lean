@@ -25,6 +25,16 @@ the map, and the fueled runs use fuel counted from those lists. Theorems
 identify the fueled runs with the abstract searches under the hypotheses
 stated in each theorem, so the abstract correctness results apply to them.
 
+The raw runs themselves take no proofs, which matters at the edges of the
+model.  `treeDFSRun` accepts arbitrary source and target values, while its
+correctness theorems require the source to be a vertex of the abstract
+graph; on the empty graph, a source equal to the target still comes back
+`reachable`.  `treeBFSRun` accepts absent, mixed, and empty source sets,
+while its correctness theorems require every source to be a vertex, a
+condition the empty set satisfies.  The docstrings on the two runs spell
+out what happens outside those conditions, and `StdTreeTests` pins the
+values down.
+
 Equality of the extensional tree types is equality of entries, which is what
 the searches' represented emptiness tests need. Vertices carry
 `[Ord V] [Std.TransOrd V] [Std.LawfulEqOrd V]`, with `DecidableEq V` only
@@ -36,6 +46,21 @@ intersection, and difference are defined through element lists rather than
 the corresponding `Std` operations, and their specifications are the
 membership and minimum statements proved below; nothing here compares their
 cost with the `Std` operations.
+
+## References
+
+* [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`, locale
+  `Pair_Graph_Specs`; theory `DFS`, function `DFS`, `DFS_correct_1` and `DFS_correct_2`; theory
+  `BFS_2`, locale `BFS`, including the `expand_tree` and `next_frontier` assumptions, and
+  `BFS_correct_1`, `BFS_correct_2` and `BFS_correct_3`)][abdulaziz2025graphtraversalafp], for
+  the abstract specifications and searches these trees implement, through `Basic`,
+  `DepthFirstSearch` and `BreadthFirstSearch`.
+
+The `Std` extensional-tree instances are derived here: least-element choice, the set and map
+operations, the two frontier operations, fuel counted from the stored keys and neighbourhoods,
+and the equalities with the abstract searches. Executable correctness then follows from those
+equalities; the raw runs' behavior outside the correctness conditions is also a fact about the
+runs defined here, not about the source.
 -/
 
 @[expose] public section
@@ -665,7 +690,11 @@ theorem treeExpandTree_invar :
   treePairGraph_graphInv
 
 /-- The second BFS specification field: expansion adds exactly the
-frontier's edges to undiscovered neighbours, and keeps every old edge. -/
+frontier's edges to undiscovered neighbours, and keeps every old edge.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`, locale `BFS`,
+the `expand_tree` assumptions)][abdulaziz2025graphtraversalafp]; the `Std` tree implementation
+and its proof are derived here. -/
 theorem treeExpandTree_abs :
     (treePairGraph V).digraphAbs (treeExpandTree G tree frontier vis) =
       (treePairGraph V).digraphAbs tree ∪
@@ -698,7 +727,11 @@ theorem treeNextFrontier_invar :
 
 /-- The fourth BFS specification field: the next frontier abstracts to
 the union of the frontier's abstract neighbourhoods, minus the
-discovered set. -/
+discovered set.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`, locale `BFS`,
+the `next_frontier` assumptions)][abdulaziz2025graphtraversalafp]; the `Std` tree implementation
+and its proof are derived here. -/
 theorem treeNextFrontier_abs :
     (treePairGraph V).vset.tSet (treeNextFrontier G frontier vis) =
       (⋃ u ∈ (treePairGraph V).vset.tSet frontier,
@@ -726,7 +759,8 @@ section TreeContexts
 variable {V : Type*} [Ord V] [Std.TransOrd V] [Std.LawfulEqOrd V]
   [DecidableEq V] [Inhabited V]
 
-/-- DFS data on a tree graph, with no hypotheses. -/
+/-- DFS data on a tree graph, for arbitrary `s` and `t` and with no
+hypotheses. -/
 def treeDFSData (G : TreeAdjMap V) (s t : V) :
     DFSData V (TreeAdjMap V) (TreeVertexSet V) where
   P := treePairGraph V
@@ -746,7 +780,8 @@ def treeDFSContext (G : TreeAdjMap V) (s t : V)
   finiteVSets := treePairGraph_finiteVSets
   s_mem := hs
 
-/-- BFS data on a tree graph, with the two operations implemented. -/
+/-- BFS data on a tree graph, for an arbitrary source set and with the
+two operations implemented. -/
 def treeBFSData (G : TreeAdjMap V) (srcs : TreeVertexSet V) :
     BFSData V (TreeAdjMap V) (TreeVertexSet V) where
   P := treePairGraph V
@@ -760,29 +795,18 @@ def treeBFSData (G : TreeAdjMap V) (srcs : TreeVertexSet V) :
   next_frontier_invar := fun _ _ _ => treeNextFrontier_invar
   next_frontier_abs := fun _ _ _ => treeNextFrontier_abs
 
-/-- A tree BFS context.  Sources among the vertices, and at least one
-source, are the only hypotheses the types don't supply. -/
+/-- A tree BFS context.  Sources among the vertices are the only
+hypothesis the types don't supply, and empty sources meet it.  The
+abstract context derives finite neighbourhoods from the graph invariant
+and finite vertex sets, so neither fact needs an argument here. -/
 def treeBFSContext (G : TreeAdjMap V) (srcs : TreeVertexSet V)
-    (hsrcs : {x | x ∈ srcs} ⊆ dVs ((treePairGraph V).digraphAbs G))
-    (hne : srcs ≠ ∅) :
+    (hsrcs : {x | x ∈ srcs} ⊆ dVs ((treePairGraph V).digraphAbs G)) :
     BFSContext V (TreeAdjMap V) (TreeVertexSet V) where
   toBFSData := treeBFSData G srcs
   graph_inv := treePairGraph_graphInv
   finite_graph := treePairGraph_finiteGraph
   finite_vsets := treePairGraph_finiteVSets
   srcs_subset := hsrcs
-  finite_neighbourhoods := treePairGraph_neighbourhood_finite
-  srcs_nonempty := by
-    intro hempty
-    apply hne
-    apply Std.ExtTreeSet.ext_mem
-    intro x
-    simp only [Std.ExtTreeSet.not_mem_empty, iff_false]
-    intro hx
-    have : x ∈ (treePairGraph V).vset.tSet srcs := hx
-    have hempty' : (treePairGraph V).vset.tSet srcs = ∅ := hempty
-    rw [hempty'] at this
-    exact this
   srcs_invar := trivial
 
 end TreeContexts
@@ -806,18 +830,40 @@ def treeDFSFuel (G : TreeAdjMap V) (σ : DFSState V (TreeVertexSet V)) : ℕ :=
   2 * treeGraphVertexBound G + σ.stack.length + 1
 
 /-- The executable DFS run from an arbitrary state.  This is
-`DFSData.dfsFuel` itself, not a second algorithm. -/
+`DFSData.dfsFuel` itself, not a second algorithm, and it checks no source
+condition.  The source matters for the initial state and the invariants,
+but once `σ` is supplied the transitions consult the graph, the
+target, and `σ`, not `s`.  The equality and correctness theorems
+below are the ones that need
+`s ∈ dVs ((treePairGraph V).digraphAbs G)`, because they go through a
+`DFSContext`. -/
 def treeDFSRunState (G : TreeAdjMap V) (s t : V)
     (σ : DFSState V (TreeVertexSet V)) : DFSState V (TreeVertexSet V) :=
   (treeDFSData G s t).dfsFuel (treeDFSFuel G σ) σ
 
-/-- The executable DFS run from the initial state. -/
+/-- The executable DFS run from the initial state, for arbitrary `s` and
+`t`.
+
+Correctness needs `s ∈ dVs ((treePairGraph V).digraphAbs G)`; the target
+needs no condition.  That distinction is visible here, because the
+initial stack is `[s]` and the initial seen set is `{s}` whether or not
+an edge touches `s`.  If `s = t`, the first unit of fuel sees the target
+on top of the stack and returns `reachable` with that stack and seen set,
+even when `G` is empty.  Abstract reachability and a singleton walk both
+require `s` to be a vertex, so such an answer has no abstract correctness
+meaning.  If `s` is absent and `s ≠ t`, its neighbourhood is empty —
+missing and stored-empty keys look the same — so the run pops `s` and
+returns `notReachable` with an empty stack and seen set `{s}`.  From the
+initial state the fuel is `2 * treeGraphVertexBound G + 2`, hence at
+least two even when the bound is zero, and both cases above have the fuel
+they need. -/
 def treeDFSRun (G : TreeAdjMap V) (s t : V) :
     DFSState V (TreeVertexSet V) :=
   treeDFSRunState G s t (treeDFSData G s t).initialState
 
-/-- The executable run reaches a return branch, with the matching
-return value, from every state. -/
+/-- Under the source condition that forms the context, the executable run
+reaches a return branch, with the matching return value, from every
+state. -/
 theorem treeDFSRunState_terminal
     (hs : s ∈ dVs ((treePairGraph V).digraphAbs G)) :
     (treeDFSContext G s t hs).dfsTerminal (treeDFSRunState G s t σ) := by
@@ -863,19 +909,54 @@ variable {V : Type*} [Ord V] [Std.TransOrd V] [Std.LawfulEqOrd V]
   [Inhabited V] {G : TreeAdjMap V} {srcs : TreeVertexSet V}
   {β : BFSState (TreeAdjMap V) (TreeVertexSet V)}
   {hsrcs : {x | x ∈ srcs} ⊆ dVs ((treePairGraph V).digraphAbs G)}
-  {hne : srcs ≠ ∅}
 
 /-- Computable BFS fuel: the vertex bound plus two. -/
 def treeBFSFuel (G : TreeAdjMap V) : ℕ :=
   treeGraphVertexBound G + 2
 
-/-- The executable BFS run from an arbitrary state. -/
+/-- The executable BFS run from an arbitrary state, with
+`treeGraphVertexBound G + 2` units of fuel.  It checks no source
+condition.  The sources matter for the initial state and the invariants,
+but once `β` is supplied the transitions consult the graph and `β`,
+not `srcs`; the equality theorem below instead goes through a
+context, where every source is a vertex, and it assumes the subset
+invariant that ties those sources to `β`. -/
 def treeBFSRunState (G : TreeAdjMap V) (srcs : TreeVertexSet V)
     (β : BFSState (TreeAdjMap V) (TreeVertexSet V)) :
     BFSState (TreeAdjMap V) (TreeVertexSet V) :=
   (treeBFSData G srcs).bfsFuel (treeBFSFuel G) β
 
-/-- The executable BFS run from the initial state. -/
+/-- The executable BFS run from the initial state, for an arbitrary source
+set: absent, mixed, and empty sources all evaluate.
+
+Correctness needs
+`{x | x ∈ srcs} ⊆ dVs ((treePairGraph V).digraphAbs G)`.  Empty sources
+satisfy that condition; absent ones don't, even though the run handles
+them in a definite way.  The initial frontier is exactly `srcs`, with
+nothing visited and an empty parent map.  When `srcs` is empty, the loop
+test stops the run before any step, so it returns that initial state.
+Otherwise the fuel, `treeGraphVertexBound G + 2` and therefore at least
+two, always covers the first step.  That step unions the whole frontier
+into `visited`, inserts every supplied source as a key of `parents`, and
+makes the undiscovered graph neighbours of the frontier the new current
+set.  An absent source has an empty neighbourhood, whether its key is
+missing or stored empty, so it discovers nothing and contributes no edge
+to the abstract parents DAG; it still ends up visited, and it remains a
+parent-map key with an empty neighbourhood.
+
+The graph-only fuel is enough in the mixed case too.  Absent sources all
+leave the frontier in the first step, every later nonempty frontier
+consists of previously undiscovered abstract vertices, and the vertex
+bound is at least the number of those vertices.  The run therefore ends
+with an empty current set.  Its visited set holds the supplied sources
+together with every vertex reachable from a supplied source that is
+itself a vertex, and no abstract parent edge leaves an absent source.
+Under the subset condition above, `BFSContext.iterate_initialState`
+gives the sharper description of the `k`-th iterate: its parent edges
+are exactly the graph edges whose source has finite source distance,
+whose destination is one farther away, and whose destination distance
+is at most `k`.  An edge between unreachable vertices satisfies
+`⊤ = ⊤ + 1`, but the bound on the destination keeps it out. -/
 def treeBFSRun (G : TreeAdjMap V) (srcs : TreeVertexSet V) :
     BFSState (TreeAdjMap V) (TreeVertexSet V) :=
   treeBFSRunState G srcs (treeBFSData G srcs).initialState
@@ -884,52 +965,55 @@ def treeBFSRun (G : TreeAdjMap V) (srcs : TreeVertexSet V) :
 are `True` and the represented sets are finite by construction.  Only the
 subset invariant remains a real condition. -/
 theorem treeBFS_invar_well_formed :
-    (treeBFSContext G srcs hsrcs hne).invar_well_formed β :=
+    (treeBFSContext G srcs hsrcs).invar_well_formed β :=
   ⟨trivial, trivial, treePairGraph_graphInv, tree_tSet_finite _,
     tree_tSet_finite _⟩
 
 private theorem treeBFSMeasure_add_one_le :
-    (treeBFSContext G srcs hsrcs hne).bfsMeasure β + 1 ≤ treeBFSFuel G := by
-  have hmeasure : (treeBFSContext G srcs hsrcs hne).bfsMeasure β =
+    (treeBFSContext G srcs hsrcs).bfsMeasure β + 1 ≤ treeBFSFuel G := by
+  have hmeasure : (treeBFSContext G srcs hsrcs).bfsMeasure β =
       (dVs ((treePairGraph V).digraphAbs G) \
-        (treeBFSContext G srcs hsrcs hne).discovered β).ncard +
+        (treeBFSContext G srcs hsrcs).discovered β).ncard +
         (if β.current = (∅ : TreeVertexSet V) then 0 else 1) := rfl
   rw [hmeasure]
   unfold treeBFSFuel
   have h := treeGraph_ncard_dVs_diff_le
-    (G := G) ((treeBFSContext G srcs hsrcs hne).discovered β)
+    (G := G) ((treeBFSContext G srcs hsrcs).discovered β)
   by_cases hc : β.current = (∅ : TreeVertexSet V) <;> simp [hc] <;> omega
 
 /-- The fueled `Std` run is the abstract measure-fueled `bfs`, from every
-state satisfying the subset invariant. Without that invariant the two fuel
-amounts need not finish the run, and no equality is claimed. -/
+state satisfying the subset invariant, in a context whose sources are
+vertices (empty sources included).  The proof goes through that
+invariant, and no equality is claimed without it. -/
 theorem treeBFSRunState_eq_bfs
-    (hS : (treeBFSContext G srcs hsrcs hne).invar_subsets β) :
-    treeBFSRunState G srcs β = (treeBFSContext G srcs hsrcs hne).bfs β := by
-  set C := treeBFSContext G srcs hsrcs hne
+    (hS : (treeBFSContext G srcs hsrcs).invar_subsets β) :
+    treeBFSRunState G srcs β = (treeBFSContext G srcs hsrcs).bfs β := by
+  set C := treeBFSContext G srcs hsrcs
   have hcur : (C.bfsFuel (C.bfsMeasure β + 1) β).current =
       C.P.vset.empty :=
     C.bfs_current_empty treeBFS_invar_well_formed hS
   have := C.bfsFuel_eq_of_le_of_current_empty hcur
     (treeBFSMeasure_add_one_le (G := G) (srcs := srcs) (β := β)
-      (hsrcs := hsrcs) (hne := hne))
+      (hsrcs := hsrcs))
   exact this
 
-/-- From the initial state, the executable run is `bfs`. -/
+/-- From the initial state, the executable run is `bfs`, provided every
+source is a vertex.  Empty sources are included. -/
 theorem treeBFSRun_eq_bfs :
     treeBFSRun G srcs =
-      (treeBFSContext G srcs hsrcs hne).bfs
-        (treeBFSContext G srcs hsrcs hne).initialState :=
+      (treeBFSContext G srcs hsrcs).bfs
+        (treeBFSContext G srcs hsrcs).initialState :=
   treeBFSRunState_eq_bfs
-    ((treeBFSContext G srcs hsrcs hne).invar_subsets_iterate 0)
+    ((treeBFSContext G srcs hsrcs).invar_subsets_iterate 0)
 
-/-- The executable run ends with an empty frontier. -/
+/-- Under the context's source condition, the executable run ends with an
+empty frontier.  Empty sources are included; `treeBFSRun` describes the
+absent and mixed cases, which this theorem doesn't cover. -/
 theorem treeBFSRun_current_empty
-    (hsrcs : {x | x ∈ srcs} ⊆ dVs ((treePairGraph V).digraphAbs G))
-    (hne : srcs ≠ ∅) :
+    (hsrcs : {x | x ∈ srcs} ⊆ dVs ((treePairGraph V).digraphAbs G)) :
     (treeBFSRun G srcs).current = ∅ := by
-  rw [treeBFSRun_eq_bfs (hsrcs := hsrcs) (hne := hne)]
-  exact (treeBFSContext G srcs hsrcs hne).bfs_initialState_current_empty
+  rw [treeBFSRun_eq_bfs (hsrcs := hsrcs)]
+  exact (treeBFSContext G srcs hsrcs).bfs_initialState_current_empty
 
 end TreeBFSRuns
 
@@ -945,7 +1029,11 @@ variable {V : Type*} [Ord V] [Std.TransOrd V] [Std.LawfulEqOrd V]
 
 /-- A `notReachable` answer from the executable depth-first run rules out a
 walk with distinct vertices from source to target, provided the source is a
-vertex of the abstract graph. -/
+vertex of the abstract graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_correct_1`)][abdulaziz2025graphtraversalafp]; the executable `Std` run and its equality
+with the abstract search are derived here. -/
 theorem treeDFSRun_correct_notReachable {s t : V}
     (hs : s ∈ dVs ((treePairGraph V).digraphAbs G))
     (hret : (treeDFSRun G s t).ret = .notReachable) :
@@ -955,7 +1043,11 @@ theorem treeDFSRun_correct_notReachable {s t : V}
 
 /-- On success, the reversed final stack of the executable depth-first run
 is a walk from source to target, provided the source is a vertex of the
-abstract graph. -/
+abstract graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_correct_2`)][abdulaziz2025graphtraversalafp]; the executable `Std` run and its equality
+with the abstract search are derived here. -/
 theorem treeDFSRun_correct_reachable {s t : V}
     (hs : s ∈ dVs ((treePairGraph V).digraphAbs G))
     (hret : (treeDFSRun G s t).ret = .reachable) :
@@ -965,7 +1057,11 @@ theorem treeDFSRun_correct_reachable {s t : V}
   exact (treeDFSContext G s t hs).dfs_correct_reachable hret
 
 /-- The executable depth-first run succeeds exactly when a walk with distinct
-vertices from source to target exists, provided the source is a vertex. -/
+vertices from source to target exists, provided the source is a vertex.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`, `DFS_correct_1`
+and `DFS_correct_2`)][abdulaziz2025graphtraversalafp]; the equivalence and the executable `Std`
+run and its equality with the abstract search are derived here. -/
 theorem treeDFSRun_reachable_iff_exists_distinct_walk {s t : V}
     (hs : s ∈ dVs ((treePairGraph V).digraphAbs G)) :
     (treeDFSRun G s t).ret = .reachable ↔
@@ -981,55 +1077,68 @@ variable {V : Type*} [Ord V] [Std.TransOrd V] [Std.LawfulEqOrd V]
   [Inhabited V] {G : TreeAdjMap V} {srcs : TreeVertexSet V}
 
 /-- A vertex missing from the visited set of the executable breadth-first
-run has no walk from any source, under the context hypotheses that the
-sources are vertices and at least one source exists. -/
+run has no walk from a source, provided every source is a vertex.  The
+hypothesis `hu` names the source in question, so no separate nonemptiness
+argument is needed.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_1`)][abdulaziz2025graphtraversalafp]; the executable `Std` run and its equality
+with the abstract search are derived here. -/
 theorem treeBFSRun_correct_unvisited {u t : V}
     (hsrcs : {x | x ∈ srcs} ⊆ dVs ((treePairGraph V).digraphAbs G))
-    (hne : srcs ≠ ∅) (hu : u ∈ srcs)
+    (hu : u ∈ srcs)
     (ht : t ∉ (treeBFSRun G srcs).visited) :
     ¬ ∃ p, VWalkBet ((treePairGraph V).digraphAbs G) u p t := by
-  have ht' : t ∉ (treeBFSContext G srcs hsrcs hne).tSet
-      ((treeBFSContext G srcs hsrcs hne).bfs
-        (treeBFSContext G srcs hsrcs hne).initialState).visited := by
-    rw [← treeBFSRun_eq_bfs (hsrcs := hsrcs) (hne := hne)]
+  have ht' : t ∉ (treeBFSContext G srcs hsrcs).tSet
+      ((treeBFSContext G srcs hsrcs).bfs
+        (treeBFSContext G srcs hsrcs).initialState).visited := by
+    rw [← treeBFSRun_eq_bfs (hsrcs := hsrcs)]
     exact ht
-  exact (treeBFSContext G srcs hsrcs hne).bfs_correct_unvisited hu ht'
+  exact (treeBFSContext G srcs hsrcs).bfs_correct_unvisited hu ht'
 
 /-- A visited non-source has the same `distanceSet` distance from the
-sources in the final parents DAG as in the graph, under the context
-hypotheses. This identifies a specification distance; the run does not return
-a distance value. -/
+sources in the final parents DAG as in the graph, provided every source
+is a vertex.  This identifies a specification distance; the run does not
+return a distance value.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_2`)][abdulaziz2025graphtraversalafp]; the executable `Std` run and its equality
+with the abstract search are derived here. -/
 theorem treeBFSRun_correct_distance {t : V}
     (hsrcs : {x | x ∈ srcs} ⊆ dVs ((treePairGraph V).digraphAbs G))
-    (hne : srcs ≠ ∅)
     (ht : t ∈ (treeBFSRun G srcs).visited) (htsrc : t ∉ srcs) :
     distanceSet ((treePairGraph V).digraphAbs G) {x | x ∈ srcs} t =
       distanceSet ((treePairGraph V).digraphAbs (treeBFSRun G srcs).parents)
         {x | x ∈ srcs} t := by
-  have ht' : t ∈ (treeBFSContext G srcs hsrcs hne).tSet
-        ((treeBFSContext G srcs hsrcs hne).bfs
-          (treeBFSContext G srcs hsrcs hne).initialState).visited \
-      (treeBFSContext G srcs hsrcs hne).sources := by
-    rw [← treeBFSRun_eq_bfs (hsrcs := hsrcs) (hne := hne)]
+  have ht' : t ∈ (treeBFSContext G srcs hsrcs).tSet
+        ((treeBFSContext G srcs hsrcs).bfs
+          (treeBFSContext G srcs hsrcs).initialState).visited \
+      (treeBFSContext G srcs hsrcs).sources := by
+    rw [← treeBFSRun_eq_bfs (hsrcs := hsrcs)]
     exact ⟨ht, htsrc⟩
-  have h := (treeBFSContext G srcs hsrcs hne).bfs_correct_distance ht'
-  rwa [← treeBFSRun_eq_bfs (hsrcs := hsrcs) (hne := hne)] at h
+  have h := (treeBFSContext G srcs hsrcs).bfs_correct_distance ht'
+  rwa [← treeBFSRun_eq_bfs (hsrcs := hsrcs)] at h
 
 /-- Every walk in the final parents DAG from a source attains the graph's
-`distanceSet` distance of its endpoint, under the context hypotheses. -/
+`distanceSet` distance of its endpoint, provided every source is a
+vertex.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_3`)][abdulaziz2025graphtraversalafp]; the executable `Std` run and its equality
+with the abstract search are derived here. -/
 theorem treeBFSRun_correct_shortest {u v : V} {p : List V}
     (hsrcs : {x | x ∈ srcs} ⊆ dVs ((treePairGraph V).digraphAbs G))
-    (hne : srcs ≠ ∅) (hu : u ∈ srcs)
+    (hu : u ∈ srcs)
     (hp : VWalkBet
       ((treePairGraph V).digraphAbs (treeBFSRun G srcs).parents) u p v) :
     ((p.length - 1 : ℕ) : ℕ∞) =
       distanceSet ((treePairGraph V).digraphAbs G) {x | x ∈ srcs} v := by
-  have hp' : VWalkBet ((treeBFSContext G srcs hsrcs hne).dag
-        ((treeBFSContext G srcs hsrcs hne).bfs
-          (treeBFSContext G srcs hsrcs hne).initialState)) u p v := by
-    rw [← treeBFSRun_eq_bfs (hsrcs := hsrcs) (hne := hne)]
+  have hp' : VWalkBet ((treeBFSContext G srcs hsrcs).dag
+        ((treeBFSContext G srcs hsrcs).bfs
+          (treeBFSContext G srcs hsrcs).initialState)) u p v := by
+    rw [← treeBFSRun_eq_bfs (hsrcs := hsrcs)]
     exact hp
-  exact (treeBFSContext G srcs hsrcs hne).bfs_correct_shortest hu hp'
+  exact (treeBFSContext G srcs hsrcs).bfs_correct_shortest hu hp'
 
 end TreeBFSCorrectness
 

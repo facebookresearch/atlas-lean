@@ -80,10 +80,18 @@ walk to a distinct one takes cycle removal, which isn't in this module.
 
 ## References
 
-M. Abdulaziz, *Elementary Graph Traversal Algorithms*, Archive of Formal
-Proofs (entry dated 2025-01-14, BSD), `thys/Graph_Algorithms/DFS.thy`
-(https://www.isa-afp.org/entries/Graph_Algorithms.html).  Names follow
-the terminology of the cited formalization where that aids traceability.
+* [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`, locale `DFS`, function
+  `DFS`, `DFS_thms`, `initial_state_props`, `DFS_correct_1` and `DFS_correct_2`; theory
+  `Pair_Graph_Specs`, `are_connected_abs`)][abdulaziz2025graphtraversalafp]. Names follow the
+  terminology of the cited formalization where that aids traceability, and adapted declarations
+  name their own Isabelle declaration.
+
+The branch and whole-run invariant theorems without individual docstrings follow the
+corresponding `invar_*_holds*` and `state_rel_1_holds*` lemma families in theory `DFS`, with the
+assumptions the section comments describe; the initial-state components are the clauses of
+`initial_state_props` there. Explicit fuel, the length potential, terminal states and fuel
+stability, and the final equivalence are derived here; the source states the two correctness
+halves the equivalence assembles.
 -/
 
 @[expose] public section
@@ -185,7 +193,10 @@ anything about `G`.
 The two decidable-equality instances are for the algorithm's own tests, not
 for the graph ADT: `dfsFuel` compares the head of the stack with the target,
 and it compares the represented difference of vertex sets with the represented
-empty set, as Isabelle does. -/
+empty set, as Isabelle does.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`, locale
+`DFS`)][abdulaziz2025graphtraversalafp]. -/
 structure DFSData (V AdjMap VSet : Type*) [DecidableEq V] [DecidableEq VSet]
     where
   P : PairGraphData V AdjMap VSet
@@ -203,7 +214,10 @@ variable {V AdjMap VSet : Type*} [DecidableEq V] [DecidableEq VSet]
   (D : DFSData V AdjMap VSet)
 
 /-- The initial state: only the source is on the stack, and only the source
-has been seen (`initial_state` in Isabelle). -/
+has been seen (`initial_state` in Isabelle).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`initial_state`)][abdulaziz2025graphtraversalafp]. -/
 def initialState : DFSState V VSet where
   stack := [D.s]
   seen := D.P.vset.insert D.s D.P.vset.empty
@@ -211,31 +225,46 @@ def initialState : DFSState V VSet where
 
 /-- The push branch applies: the stack has a head other than the target,
 and the represented difference between its neighbourhood and `seen` isn't
-the represented empty set (`DFS_call_1_conds`). -/
+the represented empty set (`DFS_call_1_conds`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_call_1_conds`)][abdulaziz2025graphtraversalafp]. -/
 def dfsCall1Conds (σ : DFSState V VSet) : Prop :=
   ∃ v tl, σ.stack = v :: tl ∧ v ≠ D.t ∧
     D.set2.diff (D.P.neighb D.G v) σ.seen ≠ D.P.vset.empty
 
 /-- The pop branch applies: the stack has a head other than the target,
 and every neighbour it represents has already been seen
-(`DFS_call_2_conds`). -/
+(`DFS_call_2_conds`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_call_2_conds`)][abdulaziz2025graphtraversalafp]. -/
 def dfsCall2Conds (σ : DFSState V VSet) : Prop :=
   ∃ v tl, σ.stack = v :: tl ∧ v ≠ D.t ∧
     D.set2.diff (D.P.neighb D.G v) σ.seen = D.P.vset.empty
 
-/-- The unsuccessful return branch applies (`DFS_ret_1_conds`). -/
+/-- The unsuccessful return branch applies (`DFS_ret_1_conds`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_ret_1_conds`)][abdulaziz2025graphtraversalafp]. -/
 def dfsRet1Conds (_ : DFSData V AdjMap VSet) (σ : DFSState V VSet) : Prop :=
   σ.stack = []
 
 /-- The successful return branch applies: the target is on top of the stack
-(`DFS_ret_2_conds`). -/
+(`DFS_ret_2_conds`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_ret_2_conds`)][abdulaziz2025graphtraversalafp]. -/
 def dfsRet2Conds (σ : DFSState V VSet) : Prop :=
   ∃ tl, σ.stack = D.t :: tl
 
 /-- The push update (`DFS_upd1`).  It chooses a vertex from the represented
 difference between the head's neighbourhood and `seen`, pushes that vertex,
 and inserts it into `seen`.  An empty stack doesn't arise under the call
-conditions, and the update leaves such a state alone. -/
+conditions, and the update leaves such a state alone.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_upd1`)][abdulaziz2025graphtraversalafp]. -/
 def dfsUpd1 (σ : DFSState V VSet) : DFSState V VSet :=
   match σ.stack with
   | [] => σ
@@ -243,15 +272,24 @@ def dfsUpd1 (σ : DFSState V VSet) : DFSState V VSet :=
       let u := D.P.vset.sel (D.set2.diff (D.P.neighb D.G v) σ.seen)
       { σ with stack := u :: σ.stack, seen := D.P.vset.insert u σ.seen }
 
-/-- The pop update (`DFS_upd2`). -/
+/-- The pop update (`DFS_upd2`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_upd2`)][abdulaziz2025graphtraversalafp]. -/
 def dfsUpd2 (_ : DFSData V AdjMap VSet) (σ : DFSState V VSet) : DFSState V VSet :=
   { σ with stack := σ.stack.tail }
 
-/-- The unsuccessful return state (`DFS_ret1`). -/
+/-- The unsuccessful return state (`DFS_ret1`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_ret1`)][abdulaziz2025graphtraversalafp]. -/
 def dfsRet1 (_ : DFSData V AdjMap VSet) (σ : DFSState V VSet) : DFSState V VSet :=
   { σ with ret := .notReachable }
 
-/-- The successful return state (`DFS_ret2`). -/
+/-- The successful return state (`DFS_ret2`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_ret2`)][abdulaziz2025graphtraversalafp]. -/
 def dfsRet2 (_ : DFSData V AdjMap VSet) (σ : DFSState V VSet) : DFSState V VSet :=
   { σ with ret := .reachable }
 
@@ -259,7 +297,10 @@ def dfsRet2 (_ : DFSData V AdjMap VSet) (σ : DFSState V VSet) : DFSState V VSet
 follows Isabelle branch for branch.  Running out of fuel returns the
 state reached so far unchanged, which is truncation rather than a
 return: that state may still satisfy a call condition, or it may satisfy
-a return condition without yet carrying the matching return value. -/
+a return condition without yet carrying the matching return value.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`, function
+`DFS`)][abdulaziz2025graphtraversalafp]; the explicit fuel is this module's rendering. -/
 def dfsFuel : ℕ → DFSState V VSet → DFSState V VSet
   | 0, σ => σ
   | n + 1, σ =>
@@ -273,7 +314,10 @@ def dfsFuel : ℕ → DFSState V VSet → DFSState V VSet
             dfsFuel n (D.dfsUpd2 σ)
 
 /-- The unseen-vertex count (`call_1_measure` in `DFS.thy`): the
-number of vertices of the abstract graph that haven't been seen. -/
+number of vertices of the abstract graph that haven't been seen.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`call_1_measure`)][abdulaziz2025graphtraversalafp]. -/
 noncomputable def call_1_measure (σ : DFSState V VSet) : ℕ :=
   (dVs (D.P.digraphAbs D.G) \ D.P.vset.tSet σ.seen).ncard
 
@@ -293,30 +337,45 @@ noncomputable def dfsMeasure (σ : DFSState V VSet) : ℕ :=
 /-! ## The five invariants -/
 
 /-- The represented seen set satisfies its representation invariant
-(`invar_well_formed`). -/
+(`invar_well_formed`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`invar_well_formed`)][abdulaziz2025graphtraversalafp]. -/
 def invarWellFormed (σ : DFSState V VSet) : Prop :=
   D.P.vset.invar σ.seen
 
 /-- Reading the stack from bottom to top gives a walk in the abstract graph
-(`invar_stack_walk`). -/
+(`invar_stack_walk`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`invar_stack_walk`)][abdulaziz2025graphtraversalafp]. -/
 def invarStackWalk (σ : DFSState V VSet) : Prop :=
   VWalk (D.P.digraphAbs D.G) σ.stack.reverse
 
 /-- The stack is distinct, everything on it has been seen, and `seen`
-contains only vertices of the abstract graph (`invar_seen_stack`). -/
+contains only vertices of the abstract graph (`invar_seen_stack`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`invar_seen_stack`)][abdulaziz2025graphtraversalafp]. -/
 def invarSeenStack (σ : DFSState V VSet) : Prop :=
   σ.stack.Nodup ∧ {x | x ∈ σ.stack} ⊆ D.P.vset.tSet σ.seen ∧
     D.P.vset.tSet σ.seen ⊆ dVs (D.P.digraphAbs D.G)
 
 /-- A nonempty stack still has the source at its bottom
-(`invar_s_in_stack`). -/
+(`invar_s_in_stack`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`invar_s_in_stack`)][abdulaziz2025graphtraversalafp]. -/
 def invarSInStack (σ : DFSState V VSet) : Prop :=
   σ.stack ≠ [] → σ.stack.getLast? = some D.s
 
 /-- Every distinct walk to the target from a seen vertex meets the stack
 (`invar_visited_through_seen`).  This is the invariant that does the real
 work when the search reports failure: an empty stack then leaves no room
-for such a walk. -/
+for such a walk.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`invar_visited_through_seen`)][abdulaziz2025graphtraversalafp]. -/
 def invarVisitedThroughSeen (σ : DFSState V VSet) : Prop :=
   ∀ v ∈ D.P.vset.tSet σ.seen, ∀ p,
     VWalkBet (D.P.digraphAbs D.G) v p D.t ∧ p.Nodup →
@@ -324,7 +383,10 @@ def invarVisitedThroughSeen (σ : DFSState V VSet) : Prop :=
 
 /-- The seen set of the first state is contained in that of the second
 (`state_rel_1`).  Isabelle defines this inside `DFS_thms`, but the definition
-uses no hypothesis, so it sits with the invariants here. -/
+uses no hypothesis, so it sits with the invariants here.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`, `state_rel_1`, in
+`DFS_thms`)][abdulaziz2025graphtraversalafp]. -/
 def stateRel1 (σ τ : DFSState V VSet) : Prop :=
   D.P.vset.tSet σ.seen ⊆ D.P.vset.tSet τ.seen
 
@@ -341,7 +403,10 @@ theorem dfsUpd1_of_stack {σ : DFSState V VSet} {v : V} {tl : List V}
   unfold dfsUpd1
   rw [h]
 
-/-- One of the four branches always applies (`DFS_cases`). -/
+/-- One of the four branches always applies (`DFS_cases`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_cases`)][abdulaziz2025graphtraversalafp]. -/
 theorem dfs_cases (σ : DFSState V VSet) :
     D.dfsCall1Conds σ ∨ D.dfsCall2Conds σ ∨ D.dfsRet1Conds σ ∨
       D.dfsRet2Conds σ := by
@@ -475,7 +540,10 @@ one more unit of fuel than the length potential of the starting state.
 `Set.ncard` in the potential makes this noncomputable, even though
 `dfsFuel` itself computes from the data.  The extra unit lets the run
 inspect the state it reaches after its last recursive call and take a
-return branch. -/
+return branch.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`, function
+`DFS`)][abdulaziz2025graphtraversalafp]; the length-potential fuel is this module's rendering. -/
 noncomputable def dfs (σ : DFSState V VSet) : DFSState V VSet :=
   D.dfsFuel (D.dfsMeasure σ + 1) σ
 
@@ -506,7 +574,10 @@ vertex of the abstract graph.  Preservation, termination, and correctness
 run below, as they do in `DFS_thms`; a few return-branch cases in those
 families wouldn't need a hypothesis on their own, and they aren't split away
 from the push and pop cases that do.  Dot notation reaches the `DFSData`
-definitions above through this inheritance. -/
+definitions above through this inheritance.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`, `DFS_thms` and
+`DFS_axioms`)][abdulaziz2025graphtraversalafp]. -/
 structure DFSContext (V AdjMap VSet : Type*) [DecidableEq V]
     [DecidableEq VSet] extends DFSData V AdjMap VSet where
   graphInv : P.graphInv G
@@ -530,7 +601,10 @@ theorem neighb_invar (v : V) : C.P.vset.invar (C.P.neighb C.G v) := by
   | some s => exact C.graphInv.2 v s h
 
 /-- Membership in a represented neighbourhood is membership in the
-abstract graph (`are_connected_abs`). -/
+abstract graph (`are_connected_abs`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`are_connected_abs`)][abdulaziz2025graphtraversalafp]. -/
 theorem mem_tSet_neighb_iff (u v : V) :
     v ∈ C.P.vset.tSet (C.P.neighb C.G u) ↔ (u, v) ∈ C.P.digraphAbs C.G :=
   (C.P.vset.set_isin (C.neighb_invar u)).symm
@@ -744,7 +818,10 @@ theorem invarVisitedThroughSeen_dfsUpd1 {σ : DFSState V VSet}
 /-- Popping a vertex (`invar_visited_through_seen_holds_2`): popping one
 with no unseen neighbours preserves `invar_visited_through_seen`.  This is
 the one invariant obligation that isn't automatic, and the proof follows
-Isabelle's case analysis. -/
+Isabelle's case analysis.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`invar_visited_through_seen_holds_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem invarVisitedThroughSeen_dfsUpd2 {σ : DFSState V VSet}
     (hc : C.dfsCall2Conds σ) (hwf : C.invarWellFormed σ)
     (_hseen : C.invarSeenStack σ) (h : C.invarVisitedThroughSeen σ) :
@@ -967,7 +1044,10 @@ theorem invarSInStack_dfs {σ : DFSState V VSet}
 
 /-- The whole run preserves `invar_visited_through_seen`
 (`invar_visited_through_seen_holds`).  Preservation goes through every
-amount of fuel, so no termination hypothesis belongs here. -/
+amount of fuel, so no termination hypothesis belongs here.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`invar_visited_through_seen_holds`)][abdulaziz2025graphtraversalafp]. -/
 theorem invarVisitedThroughSeen_dfs {σ : DFSState V VSet}
     (hwf : C.invarWellFormed σ) (hseen : C.invarSeenStack σ)
     (h : C.invarVisitedThroughSeen σ) :
@@ -975,7 +1055,11 @@ theorem invarVisitedThroughSeen_dfs {σ : DFSState V VSet}
   C.dfs_of_forall_dfsFuel fun _ => C.invarVisitedThroughSeen_dfsFuel hwf hseen h
 
 /-- The seen set only grows during a fueled run, sufficient or not; the
-top-level `state_rel_1_holds` is `stateRel1_dfs` just below. -/
+top-level `state_rel_1_holds` is `stateRel1_dfs` just below.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`state_rel_1_holds`)][abdulaziz2025graphtraversalafp]; that lemma is the top-level run below;
+the fueled form is stated here. -/
 theorem stateRel1_dfsFuel {n : ℕ} {σ : DFSState V VSet}
     (hwf : C.invarWellFormed σ) : C.stateRel1 σ (C.dfsFuel n σ) := by
   induction n generalizing σ with
@@ -1032,7 +1116,10 @@ private theorem call_1_measure_dfsUpd1_add_one {σ : DFSState V VSet}
 
 /-- A push from a well-formed state sees a new vertex of the abstract
 graph, so the unseen-vertex count drops (`call_1_terminates`, without
-its seen/stack assumption). -/
+its seen/stack assumption).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`call_1_terminates`)][abdulaziz2025graphtraversalafp]. -/
 theorem call_1_measure_dfsUpd1_lt {σ : DFSState V VSet}
     (hc : C.dfsCall1Conds σ) (hwf : C.invarWellFormed σ) :
     C.call_1_measure (C.dfsUpd1 σ) < C.call_1_measure σ := by
@@ -1040,7 +1127,10 @@ theorem call_1_measure_dfsUpd1_lt {σ : DFSState V VSet}
   omega
 
 /-- A pop doesn't change the seen set (`call_2_measure_1`).  The update
-touches only the stack, so this holds for every state. -/
+touches only the stack, so this holds for every state.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`call_2_measure_1`)][abdulaziz2025graphtraversalafp]. -/
 theorem call_1_measure_dfsUpd2 (σ : DFSState V VSet) :
     C.call_1_measure (C.dfsUpd2 σ) = C.call_1_measure σ :=
   rfl
@@ -1135,7 +1225,10 @@ theorem dfs_eq_dfsFuel_dfsMeasure_add_one {σ : DFSState V VSet}
 
 /-- The push equation for the top-level run (the first part of
 Isabelle's `DFS_simps`, with well-formedness in place of a domain
-hypothesis). -/
+hypothesis).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_simps`)][abdulaziz2025graphtraversalafp]. -/
 theorem dfs_call1 {σ : DFSState V VSet} (hwf : C.invarWellFormed σ)
     (hc : C.dfsCall1Conds σ) : C.dfs σ = C.dfs (C.dfsUpd1 σ) := by
   have hwf' := C.invarWellFormed_dfsUpd1 hc hwf
@@ -1145,7 +1238,10 @@ theorem dfs_call1 {σ : DFSState V VSet} (hwf : C.invarWellFormed σ)
     C.dfsFuel_succ_call1 hc]
   rfl
 
-/-- The pop equation for the top-level run, likewise. -/
+/-- The pop equation for the top-level run, likewise.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_simps`)][abdulaziz2025graphtraversalafp]. -/
 theorem dfs_call2 {σ : DFSState V VSet} (hwf : C.invarWellFormed σ)
     (hc : C.dfsCall2Conds σ) : C.dfs σ = C.dfs (C.dfsUpd2 σ) := by
   have hwf' := C.invarWellFormed_dfsUpd2 hc hwf
@@ -1185,7 +1281,10 @@ theorem dfs_terminates {σ : DFSState V VSet} (hwf : C.invarWellFormed σ) :
   C.dfsTerminal_dfs hwf
 
 /-- An unsuccessful run from a well-formed state really did take the
-first return branch (`ret1_holds`). -/
+first return branch (`ret1_holds`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`ret1_holds`)][abdulaziz2025graphtraversalafp]. -/
 theorem ret1_holds_dfs {σ : DFSState V VSet} (hwf : C.invarWellFormed σ)
     (hret : (C.dfs σ).ret = .notReachable) : C.dfsRet1Conds (C.dfs σ) := by
   rcases C.dfsTerminal_dfs hwf with ⟨h, -⟩ | ⟨-, h⟩
@@ -1193,7 +1292,10 @@ theorem ret1_holds_dfs {σ : DFSState V VSet} (hwf : C.invarWellFormed σ)
   · rw [hret] at h; cases h
 
 /-- A successful run from a well-formed state really did take the second
-return branch (`ret2_holds`, likewise). -/
+return branch (`ret2_holds`, likewise).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`ret2_holds`)][abdulaziz2025graphtraversalafp]. -/
 theorem ret2_holds_dfs {σ : DFSState V VSet} (hwf : C.invarWellFormed σ)
     (hret : (C.dfs σ).ret = .reachable) : C.dfsRet2Conds (C.dfs σ) := by
   rcases C.dfsTerminal_dfs hwf with ⟨-, h⟩ | ⟨h, -⟩
@@ -1204,7 +1306,10 @@ theorem ret2_holds_dfs {σ : DFSState V VSet} (hwf : C.invarWellFormed σ)
 
 /-- If the stack is empty and `invar_visited_through_seen` holds, there's
 nothing for a distinct walk from a seen vertex to meet, so no such walk
-exists (`DFS_correct_ret_1`). -/
+exists (`DFS_correct_ret_1`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_correct_ret_1`)][abdulaziz2025graphtraversalafp]. -/
 theorem dfsCorrectRet1 {σ : DFSState V VSet} {u : V}
     (h : C.invarVisitedThroughSeen σ) (hc : C.dfsRet1Conds σ)
     (hu : u ∈ C.P.vset.tSet σ.seen) :
@@ -1216,7 +1321,10 @@ theorem dfsCorrectRet1 {σ : DFSState V VSet} {u : V}
 
 /-- If the target is on top of the stack, the reversed stack is a walk from
 the stack's bottom to the target (`DFS_correct_ret_2`).  Lean names the
-bottom through `getLast?`, where Isabelle writes `last`. -/
+bottom through `getLast?`, where Isabelle writes `last`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_correct_ret_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem dfsCorrectRet2 {σ : DFSState V VSet} {a : V}
     (h : C.invarStackWalk σ) (hc : C.dfsRet2Conds σ)
     (hlast : σ.stack.getLast? = some a) :
@@ -1264,7 +1372,10 @@ theorem initialState_invarVisitedThroughSeen :
   exact inter_ne_empty_of_mem (mem_of_vwalkBet hp.1) (by simp [DFSData.initialState])
 
 /-- The initial state satisfies all five invariants
-(`initial_state_props`). -/
+(`initial_state_props`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`initial_state_props`)][abdulaziz2025graphtraversalafp]. -/
 theorem initialState_props :
     C.invarWellFormed C.initialState ∧ C.invarStackWalk C.initialState ∧
       C.invarSeenStack C.initialState ∧
@@ -1284,7 +1395,10 @@ theorem dfs_initialState_terminates :
 
 /-- Correctness, failure half (`DFS_correct_1`).  If the search reports the
 target as not reachable, there is no distinct walk from `s` to `t` in the
-abstract graph. -/
+abstract graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_correct_1`)][abdulaziz2025graphtraversalafp]. -/
 theorem dfs_correct_notReachable
     (hret : (C.dfs C.initialState).ret = .notReachable) :
     ¬ ∃ p, p.Nodup ∧ VWalkBet (C.P.digraphAbs C.G) C.s p C.t := by
@@ -1298,7 +1412,10 @@ theorem dfs_correct_notReachable
 
 /-- Correctness, success half (`DFS_correct_2`).  If the search reports the
 target as reachable, the reversed final stack is a walk from `s` to `t` in
-the abstract graph. -/
+the abstract graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`,
+`DFS_correct_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem dfs_correct_reachable
     (hret : (C.dfs C.initialState).ret = .reachable) :
     VWalkBet (C.P.digraphAbs C.G) C.s (C.dfs C.initialState).stack.reverse
@@ -1317,7 +1434,10 @@ theorem dfs_correct_reachable
 exactly when a distinct walk from `s` to `t` exists.  The cited
 formalization doesn't state this equivalence, and it says nothing about
 walks with repeated vertices — getting from an arbitrary walk to a
-distinct one takes cycle removal, which isn't in this module. -/
+distinct one takes cycle removal, which isn't in this module.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`, `DFS_correct_1`
+and `DFS_correct_2`)][abdulaziz2025graphtraversalafp]; the equivalence itself is assembled here. -/
 theorem dfs_reachable_iff_exists_distinct_walk :
     (C.dfs C.initialState).ret = .reachable ↔
       ∃ p, p.Nodup ∧ VWalkBet (C.P.digraphAbs C.G) C.s p C.t := by

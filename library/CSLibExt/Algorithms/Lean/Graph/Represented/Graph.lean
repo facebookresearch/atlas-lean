@@ -109,14 +109,22 @@ and that section explains why it isn't an executable implementation.
 
 ## References
 
-M. Abdulaziz, *Elementary Graph Traversal Algorithms*, Archive of Formal Proofs (entry
-dated 2025-01-14, BSD), `Pair_Graph.thy`, `Vwalk.thy`, `Pair_Graph_Specs.thy` and
-`More_Lists.thy`; and L. Noschinski and R. Neumann, `Rtrancl_On.thy` in the Archive of
-Formal Proofs entry *Graph Theory* (BSD), for the domain-restricted closure and the
-symmetric closure. Docstrings name the corresponding source lemma where there is one, so
-a reader can compare statements. Isabelle automation packaging, such as simplification
-bundles and introduction and elimination rules that exist only to feed `auto`, isn't
-reproduced; the mathematical content those rules served is stated directly.
+* [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`, `dVs_eq` and
+  `finite_vertices_iff`; theory `Vwalk`, `reachable_vwalk_bet_iff`, `vwalk_remove_cycleE` and
+  `distinct_vwalk_bets_finite`; theory `Pair_Graph_Specs`, `are_connected_abs`,
+  `neighbourhood_abs`, `digraph_abs_insert` and `digraph_abs_delete`; theory `More_Lists`,
+  `list_2_preds` and `list_inter_mem_iff`)][abdulaziz2025graphtraversalafp].
+
+* [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`, `rtrancl_on`, `symcl`,
+  `rtrancl_on_induct` and `converse_rtrancl_on_induct`)][noschinskiNeumannGraphTheory], for the
+  domain-restricted closure and the symmetric closure.
+
+Adapted declarations name the corresponding source declaration, so a reader can compare
+statements; where this module changes the form or assembles a statement the source doesn't make,
+the docstring says so. The `Finset` instance at the end is derived here. Isabelle automation
+packaging, such as simplification bundles and introduction and elimination rules that exist only
+to feed `auto`, isn't reproduced; the mathematical content those rules served is stated
+directly.
 -/
 
 @[expose] public section
@@ -137,38 +145,59 @@ theorem mem_dVs_iff : v ∈ dVs G ↔ ∃ u, (v, u) ∈ G ∨ (u, v) ∈ G :=
   Iff.rfl
 
 /-- The source of an edge is a vertex.  This is the first half of Isabelle's
-`dVsI`. -/
+`dVsI`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVsI`)][abdulaziz2025graphtraversalafp]. -/
 theorem mem_dVs_of_edge_left (h : (u, v) ∈ G) : u ∈ dVs G :=
   ⟨v, Or.inl h⟩
 
-/-- The target of an edge is a vertex, the second half of `dVsI`. -/
+/-- The target of an edge is a vertex, the second half of `dVsI`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVsI`)][abdulaziz2025graphtraversalafp]. -/
 theorem mem_dVs_of_edge_right (h : (u, v) ∈ G) : v ∈ dVs G :=
   ⟨u, Or.inr h⟩
 
 /-- The first component of an edge of `G` is a vertex of `G`, for an edge that hasn't been split
-into a pair. This is Isabelle's `dVsI'`. -/
+into a pair. This is Isabelle's `dVsI'`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVsI'`)][abdulaziz2025graphtraversalafp]. -/
 theorem fst_mem_dVs {e : V × V} (h : e ∈ G) : e.1 ∈ dVs G :=
   ⟨e.2, Or.inl (by simpa using h)⟩
 
 /-- The second component of an edge of `G` is a vertex of `G`. This is the other half of Isabelle's
-`dVsI'`. -/
+`dVsI'`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVsI'`)][abdulaziz2025graphtraversalafp]. -/
 theorem snd_mem_dVs {e : V × V} (h : e ∈ G) : e.2 ∈ dVs G :=
   ⟨e.1, Or.inr (by simpa using h)⟩
 
 /-- `v` isn't a vertex of `G` exactly when no edge of `G` leaves or enters it. This packages the
-negative half of Isabelle's `in_dVsE`. -/
+negative half of Isabelle's `in_dVsE`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`in_dVsE`)][abdulaziz2025graphtraversalafp]. -/
 theorem not_mem_dVs_iff : v ∉ dVs G ↔ ∀ u, (v, u) ∉ G ∧ (u, v) ∉ G := by
   simp [dVs]
 
 /-- The empty graph has no vertices. There's no way to record an isolated vertex, so this isn't a
-convention about the empty case alone. -/
+convention about the empty case alone.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVs_empty`)][abdulaziz2025graphtraversalafp]. -/
 @[simp]
 theorem dVs_empty : dVs (∅ : DGraph V) = ∅ := by
   ext v
   simp [dVs]
 
 /-- Isabelle's `dVs_empty_iff`: vertices exist exactly when edges do, since
-the model has no isolated vertices. -/
+the model has no isolated vertices.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVs_empty_iff`)][abdulaziz2025graphtraversalafp]. -/
 theorem dVs_eq_empty_iff : dVs G = ∅ ↔ G = ∅ := by
   constructor
   · intro h
@@ -182,7 +211,10 @@ theorem dVs_eq_empty_iff : dVs G = ∅ ↔ G = ∅ := by
     exact dVs_empty
 
 /-- The vertices of `G` are the sources of its edges together with their targets: `dVs G = Prod.fst
-'' G ∪ Prod.snd '' G`. This is Isabelle's `dVs_eq`. -/
+'' G ∪ Prod.snd '' G`. This is Isabelle's `dVs_eq`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVs_eq`)][abdulaziz2025graphtraversalafp]. -/
 theorem dVs_eq : dVs G = Prod.fst '' G ∪ Prod.snd '' G := by
   ext v
   constructor
@@ -194,14 +226,20 @@ theorem dVs_eq : dVs G = Prod.fst '' G ∪ Prod.snd '' G := by
     · exact mem_dVs_of_edge_right h
 
 /-- The vertices of a union of two graphs are the union of their vertex sets. This is Isabelle's
-`dVs_union_distr`. -/
+`dVs_union_distr`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVs_union_distr`)][abdulaziz2025graphtraversalafp]. -/
 theorem dVs_union : dVs (G ∪ H) = dVs G ∪ dVs H := by
   ext v
   simp [dVs]
   aesop
 
 /-- The vertices of an indexed union of graphs are the indexed union of their vertex sets. This is
-Isabelle's `dVs_union_big_distr`; `dVs_sUnion` is the form over a set of graphs. -/
+Isabelle's `dVs_union_big_distr`; `dVs_sUnion` is the form over a set of graphs.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVs_union_big_distr`)][abdulaziz2025graphtraversalafp]. -/
 theorem dVs_iUnion {ι : Type*} (G : ι → DGraph V) :
     dVs (⋃ i, G i) = ⋃ i, dVs (G i) := by
   ext v
@@ -209,14 +247,20 @@ theorem dVs_iUnion {ι : Type*} (G : ι → DGraph V) :
   aesop
 
 /-- The vertices of a union of a set of graphs are the union of their vertex sets, matching
-Isabelle's statement of `dVs_union_big_distr`. -/
+Isabelle's statement of `dVs_union_big_distr`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVs_union_big_distr`)][abdulaziz2025graphtraversalafp]. -/
 theorem dVs_sUnion (𝒢 : Set (DGraph V)) : dVs (⋃₀ 𝒢) = ⋃₀ (dVs '' 𝒢) := by
   ext v
   simp [dVs]
   aesop
 
 /-- Adding edges can only add vertices: `G ⊆ H` gives `dVs G ⊆ dVs H`. This is Isabelle's
-`dVs_subset`. -/
+`dVs_subset`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVs_subset`)][abdulaziz2025graphtraversalafp]. -/
 theorem dVs_mono (h : G ⊆ H) : dVs G ⊆ dVs H := by
   rintro v ⟨u, hu | hu⟩
   · exact ⟨u, Or.inl (h hu)⟩
@@ -231,7 +275,10 @@ theorem dVs_singleton_pair : dVs ({(x, y)} : DGraph V) = {x, y} := by
 
 /-- Inserting the edge `(x, y)` gives the vertex set `{x, y} ∪ dVs G`. Isabelle states `dVs_insert`
 as an elimination rule for its automation; the equation carries the same information and is
-easier to rewrite with. -/
+easier to rewrite with.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVs_insert`)][abdulaziz2025graphtraversalafp]. -/
 theorem dVs_insert : dVs (insert (x, y) G) = {x, y} ∪ dVs G := by
   rw [← Set.singleton_union, dVs_union, dVs_singleton_pair]
 
@@ -242,7 +289,10 @@ theorem mem_dVs_insert_iff :
   rw [dVs_insert]
   simp [or_assoc]
 
-/-- Isabelle's `dVs_swap`: reversing every edge doesn't change the vertices. -/
+/-- Isabelle's `dVs_swap`: reversing every edge doesn't change the vertices.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`dVs_swap`)][abdulaziz2025graphtraversalafp]. -/
 theorem dVs_swap : dVs (Prod.swap '' G) = dVs G := by
   ext v
   constructor
@@ -259,7 +309,10 @@ theorem dVs_swap : dVs (Prod.swap '' G) = dVs G := by
 
 /-- For a graph presented as the set of entries of a list of edges, the vertices are the first
 components of the list together with its second components. This is Isabelle's `vs_are_gen`,
-and `dVs_eq` makes it a rewrite rather than an induction. -/
+and `dVs_eq` makes it a rewrite rather than an induction.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`vs_are_gen`)][abdulaziz2025graphtraversalafp]. -/
 theorem vs_are_gen (es : List (V × V)) :
     dVs {e | e ∈ es} = {z | z ∈ es.map Prod.fst} ∪ {z | z ∈ es.map Prod.snd} := by
   rw [dVs_eq]
@@ -267,12 +320,18 @@ theorem vs_are_gen (es : List (V × V)) :
   simp
 
 /-- The vertices of `G` that have an outgoing edge. The name is the source's; a vertex here may
-well have incoming edges too. -/
+well have incoming edges too.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`sources`)][abdulaziz2025graphtraversalafp]. -/
 def sources (G : DGraph V) : Set V :=
   {u | ∃ v, (u, v) ∈ G}
 
 /-- Vertices with an incoming edge, Isabelle's `sinks`.  The name is the
-source's; a vertex here may well have outgoing edges too. -/
+source's; a vertex here may well have outgoing edges too.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`sinks`)][abdulaziz2025graphtraversalafp]. -/
 def sinks (G : DGraph V) : Set V :=
   {v | ∃ u, (u, v) ∈ G}
 
@@ -296,7 +355,10 @@ theorem sinks_subset_dVs : sinks G ⊆ dVs G := by
 /-- `G` has finitely many vertices exactly when it has finitely many edges. Both directions matter
 downstream: an adjacency map gives finitely many edges and needs vertices, while a vertex bound
 is often the hypothesis a caller actually has. This is Isabelle's `finite_vertices_iff`, and it
-holds inside an arbitrary vertex type. -/
+holds inside an arbitrary vertex type.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`finite_vertices_iff`)][abdulaziz2025graphtraversalafp]. -/
 theorem finite_vertices_iff : (dVs G).Finite ↔ G.Finite := by
   constructor
   · intro h
@@ -326,7 +388,10 @@ theorem mem_neighbourhood_iff : v ∈ neighbourhood G u ↔ (u, v) ∈ G :=
 theorem neighbourhood_empty : neighbourhood (∅ : DGraph V) u = ∅ := rfl
 
 /-- The neighbourhood of `u` in a union of two graphs is the union of its neighbourhoods. This is
-Isabelle's `neighoubrhood_union`, with the spelling repaired. -/
+Isabelle's `neighoubrhood_union`, with the spelling repaired.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`neighoubrhood_union`)][abdulaziz2025graphtraversalafp]. -/
 theorem neighbourhood_union :
     neighbourhood (G ∪ H) u = neighbourhood G u ∪ neighbourhood H u := rfl
 
@@ -335,18 +400,27 @@ theorem neighbourhood_mono (h : G ⊆ H) : neighbourhood G u ⊆ neighbourhood H
   fun _ hv => h hv
 
 /-- A neighbour of any vertex is itself a vertex of the graph. This is Isabelle's
-`in_neighbourhood_dVs`. -/
+`in_neighbourhood_dVs`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`in_neighbourhood_dVs`)][abdulaziz2025graphtraversalafp]. -/
 theorem mem_dVs_of_mem_neighbourhood (h : v ∈ neighbourhood G u) : v ∈ dVs G :=
   mem_dVs_of_edge_right h
 
 /-- Every neighbourhood sits inside the vertex set. This is Isabelle's `subset_neighbourhood_dVs`.
--/
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`subset_neighbourhood_dVs`)][abdulaziz2025graphtraversalafp]. -/
 theorem neighbourhood_subset_dVs : neighbourhood G u ⊆ dVs G :=
   fun _ h => mem_dVs_of_mem_neighbourhood h
 
 /-- A nonempty neighbourhood also puts its source in the vertex set.  The ADT
 abstraction lemma `neighbourhood_absD` is this fact after unfolding the
-representation. -/
+representation.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`neighbourhood_absD`)][abdulaziz2025graphtraversalafp]; that lemma is the represented form; this
+abstract form is stated here. -/
 theorem mem_dVs_of_neighbourhood_ne_empty (h : neighbourhood G u ≠ ∅) :
     u ∈ dVs G := by
   obtain ⟨v, hv⟩ := Set.nonempty_iff_ne_empty.mpr h
@@ -391,7 +465,10 @@ stay inside too.  On `dVs G` the distinction collapses, which is exactly what
 /-- The reflexive-transitive closure of `r` on the domain `F`: `a` reaches `a` when `a ∈ F`, and a
 step `r b c` extends a path only when `c ∈ F` as well. Intermediate vertices therefore stay in
 `F`, which is what separates this from constraining the endpoints of the ordinary closure after
-the fact. -/
+the fact.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`rtrancl_on`)][noschinskiNeumannGraphTheory]. -/
 inductive RtranclOn (F : Set V) (r : V → V → Prop) : V → V → Prop where
   | refl {a : V} : a ∈ F → RtranclOn F r a a
   | tail {a b c : V} : RtranclOn F r a b → r b c → c ∈ F → RtranclOn F r a c
@@ -401,7 +478,10 @@ inductive RtranclOn (F : Set V) (r : V → V → Prop) : V → V → Prop where
 also how graphs appear here, so the definition keeps that shape instead of
 moving to a curried relation.  Nothing else in the entry mentions it; the
 lemmas below record what the definition is for, namely that its reachability
-goes both ways. -/
+goes both ways.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`symcl`)][noschinskiNeumannGraphTheory]. -/
 def symcl (R : DGraph V) : DGraph V :=
   R ∪ Prod.swap '' R
 
@@ -442,21 +522,30 @@ namespace RtranclOn
 variable {F F' : Set V} {r s : V → V → Prop} {a b c : V}
 
 /-- The source of a path in the domain-restricted closure lies in the domain. This is the first
-half of Isabelle's `in_rtrancl_on_in_F`. -/
+half of Isabelle's `in_rtrancl_on_in_F`.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`in_rtrancl_on_in_F`)][noschinskiNeumannGraphTheory]. -/
 theorem src_mem (h : RtranclOn F r a b) : a ∈ F := by
   induction h with
   | refl ha => exact ha
   | tail _ _ _ ih => exact ih
 
 /-- The target of a path in the domain-restricted closure lies in the domain. This is the second
-half of Isabelle's `in_rtrancl_on_in_F`. -/
+half of Isabelle's `in_rtrancl_on_in_F`.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`in_rtrancl_on_in_F`)][noschinskiNeumannGraphTheory]. -/
 theorem dst_mem (h : RtranclOn F r a b) : b ∈ F := by
   cases h with
   | refl ha => exact ha
   | tail _ _ hc => exact hc
 
 /-- The domain-restricted closure is transitive: a path from `a` to `b` and one from `b` to `c`,
-both inside `F`, compose to a path from `a` to `c`. This is Isabelle's `rtrancl_on_trans`. -/
+both inside `F`, compose to a path from `a` to `c`. This is Isabelle's `rtrancl_on_trans`.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`rtrancl_on_trans`)][noschinskiNeumannGraphTheory]. -/
 theorem trans (h₁ : RtranclOn F r a b) (h₂ : RtranclOn F r b c) :
     RtranclOn F r a c := by
   induction h₂ with
@@ -464,13 +553,19 @@ theorem trans (h₁ : RtranclOn F r a b) (h₂ : RtranclOn F r b c) :
   | tail _ he hc ih => exact ih.tail he hc
 
 /-- Isabelle's `converse_rtrancl_on_into_rtrancl_on`: an edge may be added at
-the front when its source is in the domain. -/
+the front when its source is in the domain.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`converse_rtrancl_on_into_rtrancl_on`)][noschinskiNeumannGraphTheory]. -/
 theorem head (he : r a b) (h : RtranclOn F r b c) (ha : a ∈ F) :
     RtranclOn F r a c :=
   ((RtranclOn.refl ha).tail he h.src_mem).trans h
 
 /-- The domain-restricted closure is monotone in both arguments: enlarging the domain and weakening
-the relation keeps every path. This is Isabelle's `rtrancl_on_mono`. -/
+the relation keeps every path. This is Isabelle's `rtrancl_on_mono`.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`rtrancl_on_mono`)][noschinskiNeumannGraphTheory]. -/
 theorem mono (hF : F ⊆ F') (hr : ∀ a b, r a b → s a b) (h : RtranclOn F r a b) :
     RtranclOn F' s a b := by
   induction h with
@@ -478,7 +573,10 @@ theorem mono (hF : F ⊆ F') (hr : ∀ a b, r a b → s a b) (h : RtranclOn F r 
   | tail _ he hc ih => exact ih.tail (hr _ _ he) (hF hc)
 
 /-- Isabelle's `rtrancl_on_rtranclI`: forgetting the domain gives the ordinary
-reflexive-transitive closure. -/
+reflexive-transitive closure.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`rtrancl_on_rtranclI`)][noschinskiNeumannGraphTheory]. -/
 theorem toReflTransGen (h : RtranclOn F r a b) : Relation.ReflTransGen r a b := by
   induction h with
   | refl => exact .refl
@@ -487,7 +585,10 @@ theorem toReflTransGen (h : RtranclOn F r a b) : Relation.ReflTransGen r a b := 
 /-- When `F` is closed under `r` from inside, an ordinary reflexive-transitive path starting in `F`
 stays in `F` and is a domain-restricted path. Consistency is the real hypothesis here; the
 target's membership comes for free from it and the source, so this statement doesn't ask for it
-separately. This is Isabelle's `rtrancl_consistent_rtrancl_on`. -/
+separately. This is Isabelle's `rtrancl_consistent_rtrancl_on`.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`rtrancl_consistent_rtrancl_on`)][noschinskiNeumannGraphTheory]. -/
 theorem ofReflTransGen (hF : ∀ a b, a ∈ F → r a b → b ∈ F) (ha : a ∈ F)
     (h : Relation.ReflTransGen r a b) : RtranclOn F r a b := by
   induction h with
@@ -495,7 +596,10 @@ theorem ofReflTransGen (hF : ∀ a b, a ∈ F → r a b → b ∈ F) (ha : a ∈
   | tail _ he ih => exact ih.tail he (hF _ _ ih.dst_mem he)
 
 /-- Reversing the relation reverses the path, on the same domain. This is Isabelle's
-`rtrancl_on_converseI`. -/
+`rtrancl_on_converseI`.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`rtrancl_on_converseI`)][noschinskiNeumannGraphTheory]. -/
 theorem swap (h : RtranclOn F r a b) : RtranclOn F (fun x y => r y x) b a := by
   induction h with
   | refl ha => exact .refl ha
@@ -503,14 +607,20 @@ theorem swap (h : RtranclOn F r a b) : RtranclOn F (fun x y => r y x) b a := by
 
 /-- Isabelle's `rtrancl_on_converseD`, the converse of `swap`.  It needs no
 proof of its own: reversing the relation twice gives the relation back, on
-the nose. -/
+the nose.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`rtrancl_on_converseD`)][noschinskiNeumannGraphTheory]. -/
 theorem of_swap (h : RtranclOn F (fun x y => r y x) a b) : RtranclOn F r b a :=
   h.swap
 
 /-- Isabelle's `rtrancl_on_sym`: the closure of a symmetric relation is
 symmetric.  The domain plays no role beyond being the same in both
 directions, which is why reversing the path and then rewriting each flipped
-step with the symmetry hypothesis is the whole argument. -/
+step with the symmetry hypothesis is the whole argument.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`rtrancl_on_sym`)][noschinskiNeumannGraphTheory]. -/
 theorem sym (hr : ∀ a b, r a b → r b a) :
     ∀ a b, RtranclOn F r a b → RtranclOn F r b a := by
   intro a b h
@@ -518,7 +628,10 @@ theorem sym (hr : ∀ a b, r a b → r b a) :
 
 /-- Induction on a path in the domain-restricted closure, building the path from the source: the
 base case gets `a ∈ F`, and the step gets the shorter path, the new step, both domain
-memberships and the induction hypothesis. This is Isabelle's `rtrancl_on_induct`. -/
+memberships and the induction hypothesis. This is Isabelle's `rtrancl_on_induct`.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`rtrancl_on_induct`)][noschinskiNeumannGraphTheory]. -/
 theorem induct {P : V → Prop} (h : RtranclOn F r a b) (base : a ∈ F → P a)
     (step : ∀ x y, RtranclOn F r a x → r x y → x ∈ F → y ∈ F → P x → P y) :
     P b := by
@@ -528,7 +641,10 @@ theorem induct {P : V → Prop} (h : RtranclOn F r a b) (base : a ∈ F → P a)
 
 /-- A domain-restricted path from `a` to `b` is either empty, with `a = b` and `b ∈ F`, or it
 begins with a step `r a c` followed by a domain-restricted path from `c` to `b`. This is
-Isabelle's `converse_rtrancl_on_cases`. -/
+Isabelle's `converse_rtrancl_on_cases`.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`converse_rtrancl_on_cases`)][noschinskiNeumannGraphTheory]. -/
 theorem cases_head (h : RtranclOn F r a b) :
     (a = b ∧ b ∈ F) ∨ ∃ c, r a c ∧ RtranclOn F r c b := by
   induction h with
@@ -540,7 +656,10 @@ theorem cases_head (h : RtranclOn F r a b) :
 
 /-- Induction on a domain-restricted path backwards from the target: the base case gets `b ∈ F`,
 and the step gets a step into a vertex that already reaches `b`, both domain memberships and
-the induction hypothesis. This is Isabelle's `converse_rtrancl_on_induct`. -/
+the induction hypothesis. This is Isabelle's `converse_rtrancl_on_induct`.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`,
+`converse_rtrancl_on_induct`)][noschinskiNeumannGraphTheory]. -/
 theorem converse_induct {P : V → Prop} (h : RtranclOn F r a b)
     (base : b ∈ F → P b)
     (step : ∀ x y, r x y → RtranclOn F r y b → x ∈ F → y ∈ F → P y → P x) :
@@ -563,7 +682,12 @@ end RtranclOn
 
 /-- The definition of `reachable` in `Basic` agrees with the domain-restricted closure
 on the vertex set.  Edges of `G` can't leave `dVs G`, so the consistency
-hypothesis of `RtranclOn.ofReflTransGen` always holds there. -/
+hypothesis of `RtranclOn.ofReflTransGen` always holds there.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable`)][abdulaziz2025graphtraversalafp]; [L. Noschinski and R. Neumann, *Graph Theory*
+(theory `Rtrancl_On`, `rtrancl_on`)][noschinskiNeumannGraphTheory]; the bridge to this module's
+`reachable` is proved here. -/
 theorem reachable_iff_rtranclOn :
     reachable G u v ↔ RtranclOn (dVs G) (fun a b => (a, b) ∈ G) u v := by
   constructor
@@ -575,42 +699,66 @@ theorem reachable_iff_rtranclOn :
 /-- Reachability in the symmetric closure goes both ways.  Isabelle doesn't
 state this — `symcl` and `rtrancl_on_sym` sit unused in `Rtrancl_On.thy` —
 but it's the one graph-level consequence of having both, so it's worth
-saying once rather than leaving a reader to assemble it. -/
+saying once rather than leaving a reader to assemble it.
+
+Source: [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`, `symcl` and
+`rtrancl_on_sym`)][noschinskiNeumannGraphTheory]; the graph-level statement is derived here. -/
 theorem reachable_symcl_symm (h : reachable (symcl G) u v) :
     reachable (symcl G) v u :=
   reachable_iff_rtranclOn.mpr
     (RtranclOn.sym symcl_symm u v (reachable_iff_rtranclOn.mp h))
 
 /-- A vertex of `G` reaches itself. The vertex hypothesis can't be dropped, since a vertex that no
-edge touches reaches nothing, itself included. This is Isabelle's `reachable_refl`. -/
+edge touches reaches nothing, itself included. This is Isabelle's `reachable_refl`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable_refl`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_refl (h : u ∈ dVs G) : reachable G u u :=
   ⟨h, .refl⟩
 
-/-- Reachability is transitive. This is Isabelle's `reachable_trans`. -/
+/-- Reachability is transitive. This is Isabelle's `reachable_trans`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable_trans`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_trans (h₁ : reachable G u v) (h₂ : reachable G v w) :
     reachable G u w :=
   ⟨h₁.1, h₁.2.trans h₂.2⟩
 
-/-- An edge makes its target reachable from its source. This is Isabelle's `reachable_edge`. -/
+/-- An edge makes its target reachable from its source. This is Isabelle's `reachable_edge`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable_edge`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_edge (h : (u, v) ∈ G) : reachable G u v :=
   ⟨mem_dVs_of_edge_left h, .single h⟩
 
 /-- The source of a reachability statement is a vertex of the graph. This is the first half of
-Isabelle's `reachable_in_dVs`. -/
+Isabelle's `reachable_in_dVs`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable_in_dVs`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_src_mem (h : reachable G u v) : u ∈ dVs G := h.1
 
 /-- The target of a reachability statement is a vertex of the graph. This is the second half of
-Isabelle's `reachable_in_dVs`, and unlike the first it isn't a projection of the definition. -/
+Isabelle's `reachable_in_dVs`, and unlike the first it isn't a projection of the definition.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable_in_dVs`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_dst_mem (h : reachable G u v) : v ∈ dVs G :=
   (reachable_iff_rtranclOn.mp h).dst_mem
 
-/-- Both endpoints of a reachability statement are vertices of the graph. -/
+/-- Both endpoints of a reachability statement are vertices of the graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable_in_dVs`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_in_dVs (h : reachable G u v) : u ∈ dVs G ∧ v ∈ dVs G :=
   ⟨h.1, reachable_dst_mem h⟩
 
 /-- Induction on reachability from the source: the base case gets `u ∈ dVs G`, and the step gets a
 vertex already reached, an edge out of it and the induction hypothesis. This is Isabelle's
-`reachable_induct`. -/
+`reachable_induct`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable_induct`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_induct {P : V → Prop} (h : reachable G u v)
     (base : u ∈ dVs G → P u)
     (step : ∀ x y, reachable G u x → (x, y) ∈ G → P x → P y) : P v :=
@@ -619,7 +767,10 @@ theorem reachable_induct {P : V → Prop} (h : reachable G u v)
 
 /-- Induction on reachability backwards from the target: the base case gets `v ∈ dVs G`, and the
 step gets an edge into a vertex that already reaches `v`. This is Isabelle's
-`converse_reachable_induct`. -/
+`converse_reachable_induct`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`converse_reachable_induct`)][abdulaziz2025graphtraversalafp]. -/
 theorem converse_reachable_induct {P : V → Prop} (h : reachable G u v)
     (base : v ∈ dVs G → P v)
     (step : ∀ x y, (x, y) ∈ G → reachable G y v → P y → P x) : P u :=
@@ -627,7 +778,10 @@ theorem converse_reachable_induct {P : V → Prop} (h : reachable G u v)
     (fun x y he hy _ _ => step x y he (reachable_iff_rtranclOn.mpr hy))
 
 /-- Reachability cases at the front: either `u = v` with `v ∈ dVs G`, or some edge `(u, x)` begins
-a path on to `v`. This is the content of Isabelle's `reachableE`. -/
+a path on to `v`. This is the content of Isabelle's `reachableE`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`reachableE`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_cases_head (h : reachable G u v) :
     (u = v ∧ v ∈ dVs G) ∨ ∃ x, (u, x) ∈ G ∧ reachable G x v := by
   rcases (reachable_iff_rtranclOn.mp h).cases_head with h | ⟨x, he, hx⟩
@@ -640,20 +794,29 @@ theorem reachable_mono (hGH : G ⊆ H) (h : reachable G u v) : reachable H u v :
     ((reachable_iff_rtranclOn.mp h).mono (dVs_mono hGH) (fun _ _ he => hGH he))
 
 /-- The source of a one-or-more-step reachability statement is a vertex of the graph, because an
-edge leaves it. This is the first half of Isabelle's `reachable1_in_dVs`. -/
+edge leaves it. This is the first half of Isabelle's `reachable1_in_dVs`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable1_in_dVs`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable1_src_mem (h : reachable1 G u v) : u ∈ dVs G := by
   induction h with
   | single he => exact mem_dVs_of_edge_left he
   | tail _ _ ih => exact ih
 
 /-- The target of a one-or-more-step reachability statement is a vertex of the graph, because an
-edge enters it. This is the second half of Isabelle's `reachable1_in_dVs`. -/
+edge enters it. This is the second half of Isabelle's `reachable1_in_dVs`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable1_in_dVs`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable1_dst_mem (h : reachable1 G u v) : v ∈ dVs G := by
   cases h with
   | single he => exact mem_dVs_of_edge_right he
   | tail _ he => exact mem_dVs_of_edge_right he
 
-/-- Both endpoints of a one-or-more-step reachability statement are vertices of the graph. -/
+/-- Both endpoints of a one-or-more-step reachability statement are vertices of the graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable1_in_dVs`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable1_in_dVs (h : reachable1 G u v) : u ∈ dVs G ∧ v ∈ dVs G :=
   ⟨reachable1_src_mem h, reachable1_dst_mem h⟩
 
@@ -665,12 +828,18 @@ theorem reachable1_trans (h₁ : reachable1 G u v) (h₂ : reachable1 G v w) :
     reachable1 G u w :=
   h₁.trans h₂
 
-/-- A path with at least one edge is a path. This is Isabelle's `reachable1_reachable`. -/
+/-- A path with at least one edge is a path. This is Isabelle's `reachable1_reachable`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable1_reachable`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable1_reachable (h : reachable1 G u v) : reachable G u v :=
   ⟨reachable1_src_mem h, h.to_reflTransGen⟩
 
 /-- Reachability between distinct vertices uses at least one edge. This is Isabelle's
-`reachable_neq_reachable1`. -/
+`reachable_neq_reachable1`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`,
+`reachable_neq_reachable1`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_neq_reachable1 (h : reachable G u v) (hne : u ≠ v) :
     reachable1 G u v := by
   rcases Relation.reflTransGen_iff_eq_or_transGen.mp h.2 with rfl | h₁
@@ -720,7 +889,10 @@ theorem VWalk.isChain (h : VWalk G p) : List.IsChain (fun a b => (a, b) ∈ G) p
   | cons he _ ih => exact .cons_cons he ih
 
 /-- Every vertex of a walk is a vertex of the graph. This is Isabelle's `vwalk_then_in_dVs`, and
-it's false for a bare chain, whose singleton may name anything. -/
+it's false for a bare chain, whose singleton may name anything.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_then_in_dVs`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.mem_dVs (h : VWalk G p) {z : V} (hz : z ∈ p) : z ∈ dVs G := by
   induction h with
   | nil => simp at hz
@@ -763,7 +935,10 @@ private theorem VWalk.of_isChain_of_subset (h : VWalk G p)
 theorem vwalk_nil : VWalk G ([] : List V) := .nil
 
 /-- `[v]` is a walk in `G` exactly when `v ∈ dVs G`. This is Isabelle's inductive simp lemma
-`vwalk_1`. -/
+`vwalk_1`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_1`)][abdulaziz2025graphtraversalafp]. -/
 theorem vwalk_singleton_iff : VWalk G [v] ↔ v ∈ dVs G := by
   constructor
   · intro h; exact h.mem_dVs (by simp)
@@ -771,7 +946,10 @@ theorem vwalk_singleton_iff : VWalk G [v] ↔ v ∈ dVs G := by
 
 /-- `u :: v :: p` is a walk exactly when `(u, v)` is an edge and `v :: p` is a walk. This is
 Isabelle's inductive simp lemma `vwalk_2`; inverting the constructor is the honest proof, since
-nothing else can build a walk of this shape. -/
+nothing else can build a walk of this shape.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem vwalk_cons_cons_iff :
     VWalk G (u :: v :: p) ↔ (u, v) ∈ G ∧ VWalk G (v :: p) := by
   constructor
@@ -781,7 +959,10 @@ theorem vwalk_cons_cons_iff :
   · rintro ⟨he, hw⟩
     exact .cons he hw
 
-/-- Isabelle's `vwalk_cons`: the first step of a walk is an edge. -/
+/-- Isabelle's `vwalk_cons`: the first step of a walk is an edge.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_cons`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.edge_of_cons_cons (h : VWalk G (u :: v :: p)) : (u, v) ∈ G :=
   vwalk_cons_cons_iff.mp h |>.1
 
@@ -797,7 +978,10 @@ theorem vwalk_pair_iff : VWalk G [u, v] ↔ (u, v) ∈ G := by
 /-- Consing a vertex onto a walk needs the vertex to be in the graph and an
 edge into the walk's head, when the walk has one.  Isabelle's `vwalkI` can't
 say this quite as cleanly, because `hd []` is an unspecified vertex rather
-than `none`. -/
+than `none`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalkI`)][abdulaziz2025graphtraversalafp]. -/
 theorem vwalk_cons_iff :
     VWalk G (u :: p) ↔
       u ∈ dVs G ∧ VWalk G p ∧ ∀ z ∈ p.head?, (u, z) ∈ G := by
@@ -819,17 +1003,25 @@ theorem VWalk.cons_of_edge (he : (u, v) ∈ G) (h : VWalk G (v :: p)) :
     VWalk G (u :: v :: p) :=
   .cons he h
 
-/-- The tail of a walk is a walk. This is Isabelle's `tl_vwalk_is_vwalk`. -/
+/-- The tail of a walk is a walk. This is Isabelle's `tl_vwalk_is_vwalk`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`tl_vwalk_is_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.tail (h : VWalk G p) : VWalk G p.tail :=
   h.of_isChain_of_subset h.isChain.tail (List.tail_subset p)
 
 /-- Dropping the head of a walk leaves a walk, even when nothing is left. This is Isabelle's
-`vwalk_ConsD`. -/
+`vwalk_ConsD`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_ConsD`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.of_cons (h : VWalk G (u :: p)) : VWalk G p :=
   h.tail
 
 /-- Dropping the last vertex of a walk leaves a walk. This is Isabelle's `butlast_vwalk_is_vwalk`.
--/
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`butlast_vwalk_is_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.dropLast (h : VWalk G p) : VWalk G p.dropLast :=
   h.of_isChain_of_subset h.isChain.dropLast (List.dropLast_subset p)
 
@@ -849,18 +1041,26 @@ theorem VWalk.infix (h : VWalk G p) (h' : q <:+: p) : VWalk G q :=
   h.of_isChain_of_subset (h.isChain.infix h') h'.subset
 
 /-- The left half of a walk written as an append is a walk. This is Isabelle's `append_vwalk_pref`.
--/
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`append_vwalk_pref`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.of_append_left (h : VWalk G (p ++ q)) : VWalk G p :=
   h.of_isChain_of_subset h.isChain.left_of_append (List.subset_append_left p q)
 
 /-- The right half of a walk written as an append is a walk. This is Isabelle's
-`append_vwalk_suff`. -/
+`append_vwalk_suff`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`append_vwalk_suff`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.of_append_right (h : VWalk G (p ++ q)) : VWalk G q :=
   h.of_isChain_of_subset h.isChain.right_of_append (List.subset_append_right p q)
 
 /-- Two walks append to a walk when the seam is an edge. The joining edge is stated through
 `getLast?` and `head?`, so an empty half needs no side hypothesis. This is Isabelle's
-`append_vwalk`. -/
+`append_vwalk`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`append_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.append (hp : VWalk G p) (hq : VWalk G q)
     (he : ∀ a ∈ p.getLast?, ∀ b ∈ q.head?, (a, b) ∈ G) : VWalk G (p ++ q) := by
   refine vwalk_of_isChain (hp.isChain.append hq.isChain he) ?_
@@ -870,7 +1070,10 @@ theorem VWalk.append (hp : VWalk G p) (hq : VWalk G q)
   · exact hq.mem_dVs hz
 
 /-- `p ++ q` is a walk exactly when both halves are walks and the seam, where there is one, is an
-edge. This is `append_vwalk` and its two converses together. -/
+edge. This is `append_vwalk` and its two converses together.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`, `append_vwalk`,
+`append_vwalk_pref` and `append_vwalk_suff`)][abdulaziz2025graphtraversalafp]. -/
 theorem vwalk_append_iff :
     VWalk G (p ++ q) ↔ VWalk G p ∧ VWalk G q ∧
       ∀ a ∈ p.getLast?, ∀ b ∈ q.head?, (a, b) ∈ G := by
@@ -882,7 +1085,10 @@ theorem vwalk_append_iff :
     exact hp.append hq he
 
 /-- The seam of a walk written as an append of two nonempty lists is an edge, from the last vertex
-of the left half to the head of the right. This is Isabelle's `vwalk_append_edge`. -/
+of the left half to the head of the right. This is Isabelle's `vwalk_append_edge`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_append_edge`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.edge_of_append (h : VWalk G (p ++ q)) (hp : p ≠ []) (hq : q ≠ []) :
     (p.getLast hp, q.head hq) ∈ G :=
   h.isChain.rel_getLast_head_of_append hp hq
@@ -897,7 +1103,10 @@ theorem VWalk.append_of_edge (hp : VWalk G p) (hq : VWalk G q)
   simp [he]
 
 /-- Isabelle's `vwalk_append2`: walks that share an endpoint splice at that
-vertex without duplicating it. -/
+vertex without duplicating it.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_append2`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.append_overlap (hp : VWalk G (xs ++ [x])) (hq : VWalk G (x :: ys)) :
     VWalk G (xs ++ x :: ys) := by
   have hc := hp.isChain.append_overlap (l₂ := [x]) (l₃ := ys) (by simpa using hq.isChain)
@@ -910,7 +1119,10 @@ theorem VWalk.append_overlap (hp : VWalk G (xs ++ [x])) (hq : VWalk G (x :: ys))
 
 /-- When `p` ends where the nonempty walk `q` begins, `p ++ q.tail` is a walk: the shared vertex
 appears once. The meeting hypothesis only speaks when `p` has a last vertex, so an empty `p` is
-allowed and gives `q.tail`. This is Isabelle's `vwalk_concat`. -/
+allowed and gives `q.tail`. This is Isabelle's `vwalk_concat`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_concat`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.concat (hp : VWalk G p) (hq : VWalk G q) (hq' : q ≠ [])
     (hm : ∀ h : p ≠ [], p.getLast h = q.head hq') : VWalk G (p ++ q.tail) := by
   obtain ⟨a, ws, rfl⟩ := List.exists_cons_of_ne_nil hq'
@@ -923,18 +1135,27 @@ theorem VWalk.concat (hp : VWalk G p) (hq : VWalk G q) (hq' : q ≠ [])
     simpa [List.append_assoc] using hp.append_overlap hq
 
 /-- An edge out of the last vertex of a walk extends that walk at the back. This is Isabelle's
-`vwalk_snoc_edge`. -/
+`vwalk_snoc_edge`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_snoc_edge`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.snoc_edge (h : VWalk G (p ++ [v])) (he : (v, w) ∈ G) :
     VWalk G (p ++ [v, w]) := by
   have := h.append (q := [w]) (VWalk.single (mem_dVs_of_edge_right he)) (by simp [he])
   simpa [List.append_assoc] using this
 
-/-- Isabelle's `vwalk_snoc_edge_2`: the last step of a walk is an edge. -/
+/-- Isabelle's `vwalk_snoc_edge_2`: the last step of a walk is an edge.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_snoc_edge_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.edge_of_snoc (h : VWalk G (p ++ [v, w])) : (v, w) ∈ G :=
   vwalk_pair_iff.mp h.of_append_right
 
 /-- An edge out of the last vertex of a nonempty walk extends it by one vertex, with the last
-vertex named through `List.getLast`. This is Isabelle's `vwalk_append_single`. -/
+vertex named through `List.getLast`. This is Isabelle's `vwalk_append_single`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_append_single`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.append_singleton (h : VWalk G p) (hp : p ≠ [])
     (he : (p.getLast hp, x) ∈ G) : VWalk G (p ++ [x]) :=
   h.append_of_edge (VWalk.single (mem_dVs_of_edge_right he)) hp (by simp)
@@ -961,7 +1182,10 @@ theorem VWalk.splice (h : VWalk G (xs ++ x :: ys ++ x :: zs)) :
   exact hpre.append_overlap hsuf
 
 /-- Isabelle's `vwalk_rotate`: a closed walk can be restarted at an interior
-vertex. -/
+vertex.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_rotate`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.rotate (h : VWalk G (x :: xs ++ y :: ys ++ [x])) :
     VWalk G (y :: ys ++ x :: xs ++ [y]) := by
   have hpre : VWalk G (x :: xs ++ [y]) := by
@@ -975,7 +1199,10 @@ theorem VWalk.rotate (h : VWalk G (x :: xs ++ y :: ys ++ [x])) :
   have := hsuf.append_overlap hpre
   simpa [List.append_assoc] using this
 
-/-- A walk in `G` is a walk in any graph that contains `G`. This is Isabelle's `vwalk_subset`. -/
+/-- A walk in `G` is a walk in any graph that contains `G`. This is Isabelle's `vwalk_subset`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_subset`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.mono (hGH : G ⊆ H) (h : VWalk G p) : VWalk H p := by
   induction h with
   | nil => exact .nil
@@ -983,7 +1210,11 @@ theorem VWalk.mono (hGH : G ⊆ H) (h : VWalk G p) : VWalk H p := by
   | cons he _ ih => exact .cons (hGH he) ih
 
 /-- The empty graph has only the empty walk.  Isabelle states the `vwalk_bet`
-version; this is slightly sharper and implies it. -/
+version; this is slightly sharper and implies it.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`not_vwalk_bet_empty`)][abdulaziz2025graphtraversalafp]; this plain-walk form is slightly
+sharper. -/
 theorem vwalk_empty_iff : VWalk (∅ : DGraph V) p ↔ p = [] := by
   constructor
   · intro h
@@ -996,7 +1227,10 @@ theorem vwalk_empty_iff : VWalk (∅ : DGraph V) p ↔ p = [] := by
     exact .nil
 
 /-- Isabelle's `vwalk_transitive_rel`: any transitive relation containing the
-edges relates a walk's head to everything after it. -/
+edges relates a walk's head to everything after it.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_transitive_rel`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.transitive_rel {R : V → V → Prop}
     (htrans : ∀ a b c, R a b → R b c → R a c) (hedge : ∀ a b, (a, b) ∈ G → R a b)
     (h : VWalk G (v :: p)) {z : V} (hz : z ∈ p) : R v z := by
@@ -1014,7 +1248,10 @@ theorem VWalk.transitive_rel {R : V → V → Prop}
 
 /-- Any transitive relation containing the edges relates every vertex before the end of a walk to
 that last vertex. Splitting at the named vertex reduces this to `VWalk.transitive_rel`, so no
-reverse induction is needed. This is Isabelle's `vwalk_transitive_rel'`. -/
+reverse induction is needed. This is Isabelle's `vwalk_transitive_rel'`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_transitive_rel'`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.transitive_rel' {R : V → V → Prop}
     (htrans : ∀ a b c, R a b → R b c → R a c) (hedge : ∀ a b, (a, b) ∈ G → R a b)
     (h : VWalk G (p ++ [v])) {z : V} (hz : z ∈ p) : R z v := by
@@ -1027,7 +1264,10 @@ theorem VWalk.transitive_rel' {R : V → V → Prop}
 
 /-- Induction on a walk from the back, with cases for the empty list, a singleton at a vertex of
 the graph, and an edge appended to a walk already handled. This is Isabelle's
-`vwalk_alt_induct` with the vertex hypothesis that its singleton case was missing. -/
+`vwalk_alt_induct` with the vertex hypothesis that its singleton case was missing.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_alt_induct`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.snoc_induct {P : List V → Prop} (h : VWalk G p) (nil : P [])
     (single : ∀ z, z ∈ dVs G → P [z])
     (snoc : ∀ xs a b, (a, b) ∈ G → VWalk G (xs ++ [a]) → P (xs ++ [a]) →
@@ -1050,7 +1290,10 @@ theorem VWalk.snoc_induct {P : List V → Prop} (h : VWalk G p) (nil : P [])
   exact key p h
 
 /-- Isabelle's `no_outgoing_last`: a vertex of a walk with no outgoing edge
-can only be its end. -/
+can only be its end.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`no_outgoing_last`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.getLast?_eq_of_no_outgoing (h : VWalk G p)
     (hout : ∀ z, (u, z) ∉ G) (hu : u ∈ p) : p.getLast? = some u := by
   have key : ∀ {p}, VWalk G p → u ∈ p → p.getLast? = some u := by
@@ -1086,7 +1329,10 @@ theorem VWalkBet.head?_eq (h : VWalkBet G u p v) : p.head? = some u := h.2.2.1
 theorem VWalkBet.getLast?_eq (h : VWalkBet G u p v) : p.getLast? = some v := h.2.2.2
 
 /-- A nonempty walk whose head is `u` and whose last vertex is `v` is a walk from `u` to `v`. This
-is Isabelle's `nonempty_vwalk_vwalk_bet`. -/
+is Isabelle's `nonempty_vwalk_vwalk_bet`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`nonempty_vwalk_vwalk_bet`)][abdulaziz2025graphtraversalafp]. -/
 theorem vwalkBet_mk (hw : VWalk G p) (hp : p ≠ []) (h₁ : p.head? = some u)
     (h₂ : p.getLast? = some v) : VWalkBet G u p v :=
   ⟨hw, hp, h₁, h₂⟩
@@ -1094,14 +1340,20 @@ theorem vwalkBet_mk (hw : VWalk G p) (hp : p ≠ []) (h₁ : p.head? = some u)
 /-- The useful direction of Isabelle's `vwalk_bet_vwalk`: every nonempty
 walk runs between its own endpoints.  Isabelle assumes nonemptiness too,
 even though its `hd` and `last` are total; here the hypothesis is also what
-`List.head` and `List.getLast` consume. -/
+`List.head` and `List.getLast` consume.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.vwalkBet_head_getLast (h : VWalk G p) (hp : p ≠ []) :
     VWalkBet G (p.head hp) p (p.getLast hp) :=
   ⟨h, hp, List.head?_eq_some_head hp, List.getLast?_eq_some_getLast hp⟩
 
 /-- For a nonempty list, being a walk between its own endpoints and being a walk are the same
 thing. This is Isabelle's `vwalk_bet_vwalk` in full; most proofs use one direction or the other
-directly. -/
+directly.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 theorem vwalkBet_head_getLast_iff (hp : p ≠ []) :
     VWalkBet G (p.head hp) p (p.getLast hp) ↔ VWalk G p :=
   ⟨VWalkBet.walk, fun h => h.vwalkBet_head_getLast hp⟩
@@ -1111,7 +1363,10 @@ theorem vwalkBet_head_getLast_iff (hp : p ≠ []) :
 theorem not_vwalkBet_nil : ¬ VWalkBet G u ([] : List V) v := fun h => h.ne_nil rfl
 
 /-- A vertex of the graph is joined to itself by the singleton walk. This is Isabelle's
-`vwalk_bet_reflexive`. -/
+`vwalk_bet_reflexive`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_reflexive`)][abdulaziz2025graphtraversalafp]. -/
 theorem vwalkBet_singleton (h : v ∈ dVs G) : VWalkBet G v [v] v :=
   ⟨.single h, by simp, rfl, rfl⟩
 
@@ -1128,7 +1383,10 @@ theorem vwalkBet_singleton_iff {z : V} :
     exact vwalkBet_singleton h
 
 /-- `(u, v)` is an edge of `G` exactly when `[u, v]` is a walk from `u` to `v`. This is Isabelle's
-`edge_iff_vwalk_bet`. -/
+`edge_iff_vwalk_bet`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`edge_iff_vwalk_bet`)][abdulaziz2025graphtraversalafp]. -/
 theorem edge_iff_vwalkBet_pair : (u, v) ∈ G ↔ VWalkBet G u [u, v] v := by
   constructor
   · intro h
@@ -1137,12 +1395,18 @@ theorem edge_iff_vwalkBet_pair : (u, v) ∈ G ↔ VWalkBet G u [u, v] v := by
     exact vwalk_pair_iff.mp h.walk
 
 /-- An edge `(u, v)` gives the two-vertex walk from `u` to `v`. This is Isabelle's
-`edges_are_vwalk_bet`, the direction callers reach for. -/
+`edges_are_vwalk_bet`, the direction callers reach for.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`edges_are_vwalk_bet`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.of_edge (h : (u, v) ∈ G) : VWalkBet G u [u, v] v :=
   edge_iff_vwalkBet_pair.mp h
 
 /-- `u :: v :: p` is a walk from `u` to `w` exactly when `(u, v)` is an edge and `v :: p` is a walk
-from `v` to `w`. This is Isabelle's `vwalk_bet2`. -/
+from `v` to `w`. This is Isabelle's `vwalk_bet2`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet2`)][abdulaziz2025graphtraversalafp]. -/
 theorem vwalkBet_cons_cons_iff :
     VWalkBet G u (u :: v :: p) w ↔ (u, v) ∈ G ∧ VWalkBet G v (v :: p) w := by
   constructor
@@ -1156,12 +1420,18 @@ theorem vwalkBet_cons_cons_iff :
     exact h.getLast?_eq
 
 /-- A walk from `u` to `v` can be written as `u :: zs` for some `zs`. This is Isabelle's
-`hd_of_vwalk_bet`. -/
+`hd_of_vwalk_bet`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`hd_of_vwalk_bet`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.exists_cons (h : VWalkBet G u p v) : ∃ zs, p = u :: zs :=
   List.head?_eq_some_iff.mp h.head?_eq
 
 /-- A walk from `u` to `v` can be written as `zs ++ [v]` for some `zs`. This is Isabelle's
-`last_of_vwalk_bet'`. -/
+`last_of_vwalk_bet'`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`last_of_vwalk_bet'`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.exists_append_singleton (h : VWalkBet G u p v) :
     ∃ zs, p = zs ++ [v] :=
   List.getLast?_eq_some_iff.mp h.getLast?_eq
@@ -1175,16 +1445,25 @@ theorem VWalkBet.dst_mem (h : VWalkBet G u p v) : v ∈ p :=
   List.mem_of_getLast? h.getLast?_eq
 
 /-- Every vertex of a walk between endpoints is a vertex of the graph. This is Isabelle's
-`vwalk_bet_in_vertices`. -/
+`vwalk_bet_in_vertices`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_in_vertices`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.mem_dVs (h : VWalkBet G u p v) {z : V} (hz : z ∈ p) : z ∈ dVs G :=
   h.walk.mem_dVs hz
 
 /-- All the vertices of a walk between endpoints lie in `dVs G`, stated for the whole list at once.
-This is Isabelle's `vwalk_bet_in_dVs`. -/
+This is Isabelle's `vwalk_bet_in_dVs`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_in_dVs`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.subset_dVs (h : VWalkBet G u p v) : ∀ z ∈ p, z ∈ dVs G :=
   fun _ hz => h.mem_dVs hz
 
-/-- Both endpoints of a walk are vertices of the graph. This is Isabelle's `vwalk_bet_endpoints`. -/
+/-- Both endpoints of a walk are vertices of the graph. This is Isabelle's `vwalk_bet_endpoints`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_endpoints`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.endpoints_mem_dVs (h : VWalkBet G u p v) :
     u ∈ dVs G ∧ v ∈ dVs G :=
   ⟨h.mem_dVs h.src_mem, h.mem_dVs h.dst_mem⟩
@@ -1215,8 +1494,11 @@ theorem VWalkBet.cons_of_edge (he : (x, u) ∈ G) (h : VWalkBet G u p v) :
   obtain ⟨zs, rfl⟩ := h.exists_cons
   exact vwalkBet_cons_cons_iff.mpr ⟨he, h⟩
 
-/-- An edge out of the target extends a walk at the back, Isabelle's snoc
-constructions for `vwalk_bet`. -/
+/-- An edge out of the target extends a walk at the back. Isabelle's
+`vwalk_snoc_edge` is the plain-walk version.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_snoc_edge`)][abdulaziz2025graphtraversalafp]; the endpoint form is assembled here. -/
 theorem VWalkBet.snoc_edge (h : VWalkBet G u p v) (he : (v, w) ∈ G) :
     VWalkBet G u (p ++ [w]) w := by
   refine ⟨?_, by simp, ?_, by simp⟩
@@ -1228,14 +1510,20 @@ theorem VWalkBet.snoc_edge (h : VWalkBet G u p v) (he : (v, w) ∈ G) :
 
 /-- Dropping the head of a walk that has more than one vertex gives the first edge together with a
 walk from the new head to the same target. The new source is named through `List.head`, since
-there's no total `hd` to borrow. This is Isabelle's `vwalk_bet_cons`. -/
+there's no total `hd` to borrow. This is Isabelle's `vwalk_bet_cons`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_cons`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.tail_of_ne_nil {p : List V} (h : VWalkBet G u (u :: p) v)
     (hp : p ≠ []) : (u, p.head hp) ∈ G ∧ VWalkBet G (p.head hp) p v := by
   obtain ⟨a, zs, rfl⟩ := List.exists_cons_of_ne_nil hp
   simpa using vwalkBet_cons_cons_iff.mp h
 
 /-- Cases for a walk between endpoints, Isabelle's `vwalk_betE`: it's a
-singleton at a vertex, or it starts with an edge and a shorter such walk. -/
+singleton at a vertex, or it starts with an edge and a shorter such walk.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_betE`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.cases (h : VWalkBet G u p v) :
     (p = [u] ∧ u = v ∧ u ∈ dVs G) ∨
       ∃ z zs, p = u :: z :: zs ∧ (u, z) ∈ G ∧ VWalkBet G z (z :: zs) v := by
@@ -1270,7 +1558,10 @@ theorem VWalkBet.exists_eq_cons_append (h : VWalkBet G u p v)
       exact ⟨ws, by rw [hws]; simp⟩
 
 /-- Isabelle's `vwalk_then_edge`: a walk that goes somewhere else starts by
-leaving. -/
+leaving.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_then_edge`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.exists_edge_of_ne (h : VWalkBet G u p v) (hne : u ≠ v) :
     ∃ z, (u, z) ∈ G := by
   rcases h.cases with ⟨-, hEq, -⟩ | ⟨z, -, -, he, -⟩
@@ -1279,7 +1570,10 @@ theorem VWalkBet.exists_edge_of_ne (h : VWalkBet G u p v) (hne : u ≠ v) :
 
 /-- Isabelle's `induct_vwalk_bet`, the induction principle the search
 algorithms actually use: a singleton, or an edge in front of a walk already
-known to reach the target. -/
+known to reach the target.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`induct_vwalk_bet`)][abdulaziz2025graphtraversalafp]. -/
 theorem induct_vwalk_bet {P : List V → V → V → Prop} (h : VWalkBet G u p v)
     (single : ∀ z, z ∈ dVs G → P [z] z z)
     (cons : ∀ a b zs c, (a, b) ∈ G → VWalkBet G b (b :: zs) c →
@@ -1305,7 +1599,10 @@ theorem induct_vwalk_bet {P : List V → V → V → Prop} (h : VWalkBet G u p v
   exact key h.walk h
 
 /-- A nonempty prefix of a walk from `u` to `v` is a walk from `u` to the prefix's last vertex.
-This is Isabelle's `vwalk_bet_prefix_is_vwalk_bet`. -/
+This is Isabelle's `vwalk_bet_prefix_is_vwalk_bet`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_prefix_is_vwalk_bet`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.prefix (h : VWalkBet G u (p ++ q) v) (hp : p ≠ []) :
     VWalkBet G u p (p.getLast hp) := by
   refine ⟨h.walk.of_append_left, hp, ?_, List.getLast?_eq_some_getLast hp⟩
@@ -1313,7 +1610,10 @@ theorem VWalkBet.prefix (h : VWalkBet G u (p ++ q) v) (hp : p ≠ []) :
   rwa [List.head?_append_of_ne_nil p hp] at this
 
 /-- A nonempty suffix of a walk from `u` to `v` is a walk from the suffix's head to `v`. This is
-Isabelle's `vwalk_bet_suffix_is_vwalk_bet`. -/
+Isabelle's `vwalk_bet_suffix_is_vwalk_bet`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_suffix_is_vwalk_bet`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.suffix (h : VWalkBet G u (p ++ q) v) (hq : q ≠ []) :
     VWalkBet G (q.head hq) q v := by
   refine ⟨h.walk.of_append_right, hq, List.head?_eq_some_head hq, ?_⟩
@@ -1322,7 +1622,10 @@ theorem VWalkBet.suffix (h : VWalkBet G u (p ++ q) v) (hq : q ≠ []) :
 
 /-- Splitting a walk at a displayed interior vertex, the pair of Isabelle's
 `vwalk_bet_pref` and `vwalk_bet_suff`.  The vertex itself belongs to both
-halves, which is what makes the halves compose again. -/
+halves, which is what makes the halves compose again.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`, `vwalk_bet_pref`
+and `vwalk_bet_suff`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.split (h : VWalkBet G u (xs ++ x :: ys) v) :
     VWalkBet G u (xs ++ [x]) x ∧ VWalkBet G x (x :: ys) v := by
   constructor
@@ -1340,7 +1643,10 @@ theorem VWalkBet.split (h : VWalkBet G u (xs ++ x :: ys) v) :
     rwa [List.getLast?_append_of_ne_nil xs (by simp)] at this
 
 /-- The suffix half of a walk split at a displayed vertex is a walk from that vertex to the
-original target. This is Isabelle's `split_vwalk`. -/
+original target. This is Isabelle's `split_vwalk`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`split_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.split_right (h : VWalkBet G u (xs ++ x :: ys) v) :
     VWalkBet G x (x :: ys) v :=
   h.split.2
@@ -1349,7 +1655,11 @@ theorem VWalkBet.split_right (h : VWalkBet G u (xs ++ x :: ys) v) :
 list recovered by splicing the two as `q ++ r.tail`. This is what the searches need, but it
 isn't Isabelle's `vwalk_bet_vertex_decomp`: that function uses indefinite description to fix
 one decomposition for every input, and its specification lemmas talk about that chosen value.
-The existential here names no particular decomposition. -/
+The existential here names no particular decomposition.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_vertex_decomp`)][abdulaziz2025graphtraversalafp]; the existential form here names no
+chosen decomposition. -/
 theorem VWalkBet.split_of_mem (h : VWalkBet G u p v) {z : V} (hz : z ∈ p) :
     ∃ q r, p = q ++ r.tail ∧ VWalkBet G u q z ∧ VWalkBet G z r v := by
   obtain ⟨xs, ys, rfl⟩ := List.append_of_mem hz
@@ -1357,7 +1667,10 @@ theorem VWalkBet.split_of_mem (h : VWalkBet G u p v) {z : V} (hz : z ∈ p) :
 
 /-- A walk from `u` to `v` and one from `v` to `w` splice to a walk from `u` to `w` on the list `p
 ++ q.tail`. The shared vertex appears once, so lengths add the way distance arguments expect.
-This is Isabelle's `vwalk_bet_transitive`. -/
+This is Isabelle's `vwalk_bet_transitive`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_transitive`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.trans (h₁ : VWalkBet G u p v) (h₂ : VWalkBet G v q w) :
     VWalkBet G u (p ++ q.tail) w := by
   obtain ⟨zs, rfl⟩ := h₂.exists_cons
@@ -1382,7 +1695,10 @@ theorem VWalkBet.trans (h₁ : VWalkBet G u p v) (h₂ : VWalkBet G v q w) :
         rwa [List.getLast?_cons_cons] at this
 
 /-- Isabelle's `vwalk_bet_transitive_2`, splicing by dropping the shared vertex
-from the first walk instead of the second. -/
+from the first walk instead of the second.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_transitive_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.trans_dropLast (h₁ : VWalkBet G u p v) (h₂ : VWalkBet G v q w) :
     VWalkBet G u (p.dropLast ++ q) w := by
   obtain ⟨xs, rfl⟩ := h₁.exists_append_singleton
@@ -1394,7 +1710,10 @@ theorem VWalkBet.trans_dropLast (h₁ : VWalkBet G u p v) (h₂ : VWalkBet G v q
 `VWalkBet.trans_dropLast`: the second walk comes across whole and the shared
 vertex is dropped from the first.  An empty first walk is allowed, as it is
 in Isabelle, since the meeting hypothesis only speaks when there's a last
-vertex to meet at. -/
+vertex to meet at.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_concat_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.concat_dropLast (hp : VWalk G p) (hq : VWalk G q) (hq' : q ≠ [])
     (hm : ∀ h : p ≠ [], p.getLast h = q.head hq') : VWalk G (p.dropLast ++ q) := by
   by_cases hp' : p = []
@@ -1404,27 +1723,39 @@ theorem VWalk.concat_dropLast (hp : VWalk G p) (hq : VWalk G q) (hq' : q ≠ [])
         rw [hm hp']; exact hq.vwalkBet_head_getLast hq')
     exact hbet.walk
 
-/-- A walk from `u` to `v` and one from `v` to `w` splice to a walk from `u` to `w` on the list `p
-++ q.tail`. The shared vertex appears once, so lengths add the way distance arguments expect.
-This is Isabelle's `vwalk_bet_transitive`. -/
+/-- Three walks that meet at their endpoints splice to one walk, each shared
+vertex appearing once. This is Isabelle's
+`vwalk_bet_append_append_is_vwalk_bet`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_append_append_is_vwalk_bet`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.trans₃ (h₁ : VWalkBet G u p v) (h₂ : VWalkBet G v q w)
     (h₃ : VWalkBet G w r x) : VWalkBet G u (p ++ q.tail ++ r.tail) x := by
   have := (h₁.trans h₂).trans h₃
   exact this
 
 /-- A walk between endpoints in `G` is one in any graph that contains `G`, with the same list and
-endpoints. This is Isabelle's `vwalk_bet_subset`. -/
+endpoints. This is Isabelle's `vwalk_bet_subset`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_subset`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.mono (hGH : G ⊆ H) (h : VWalkBet G u p v) : VWalkBet H u p v :=
   ⟨h.walk.mono hGH, h.ne_nil, h.head?_eq, h.getLast?_eq⟩
 
 /-- The empty graph has no walk between any two endpoints, since it has no vertices. This is
-Isabelle's `not_vwalk_bet_empty`. -/
+Isabelle's `not_vwalk_bet_empty`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`not_vwalk_bet_empty`)][abdulaziz2025graphtraversalafp]. -/
 theorem not_vwalkBet_empty : ¬ VWalkBet (∅ : DGraph V) u p v := by
   intro h
   exact h.ne_nil (vwalk_empty_iff.mp h.walk)
 
 /-- A walk between distinct vertices shows the graph has an edge, Isabelle's
-`vwalk_bet_hd_neq_last_implies_edges_nonempty`. -/
+`vwalk_bet_hd_neq_last_implies_edges_nonempty`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_hd_neq_last_implies_edges_nonempty`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.graph_ne_empty_of_ne (h : VWalkBet G u p v) (hne : u ≠ v) :
     G ≠ ∅ := by
   obtain ⟨z, hz⟩ := h.exists_edge_of_ne hne
@@ -1453,7 +1784,10 @@ exclusivity into them. -/
 /-- Isabelle's `vwalk_insertE`.  The empty walk comes first, then the three
 ways a singleton can appear — its vertex is the target of `e`, the source of
 `e`, or already a vertex of `G` — and finally the two origins of a first
-edge. -/
+edge.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_insertE`)][abdulaziz2025graphtraversalafp]. -/
 theorem vwalk_insertE {P : Prop} {e : V × V} (h : VWalk (insert e G) p)
     (nil : p = [] → P)
     (sing1 : ∀ a z, p = [z] → e = (a, z) → P)
@@ -1489,7 +1823,10 @@ contradicts `h` outright — yet Isabelle asks for a handler that also assumes
 never needs it.  And the singleton cases appear in the opposite order from
 `vwalk_insertE`, source before target, with neither of those two handlers
 mentioning `u` or `v`; a caller that needs the endpoint equalities recovers
-them from `h`, as the third handler illustrates by stating them. -/
+them from `h`, as the third handler illustrates by stating them.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_insertE`)][abdulaziz2025graphtraversalafp]. -/
 theorem vwalk_bet_insertE {P : Prop} {e : V × V}
     (h : VWalkBet (insert e G) u p v)
     (nil : u ∈ dVs (insert e G) → u = v → p = [] → P)
@@ -1528,7 +1865,10 @@ theorem vwalk_bet_insertE {P : Prop} {e : V × V}
 
 /-- The consecutive pairs of a list, Isabelle's `edges_of_vwalk`.  The
 definition doesn't mention a graph, which lets it serve both as a walk
-characterization and as the distinctness condition for trails. -/
+characterization and as the distinctness condition for trails.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`edges_of_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 def edgesOfWalk {V : Type*} : List V → List (V × V)
   | [] => []
   | [_] => []
@@ -1548,7 +1888,10 @@ theorem edgesOfWalk_cons_cons :
     edgesOfWalk (u :: v :: p) = (u, v) :: edgesOfWalk (v :: p) := rfl
 
 /-- A list of `n` vertices has `n - 1` consecutive pairs, with truncated subtraction covering the
-empty list. This is Isabelle's `edges_of_vwalk_length`. -/
+empty list. This is Isabelle's `edges_of_vwalk_length`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`edges_of_vwalk_length`)][abdulaziz2025graphtraversalafp]. -/
 theorem edgesOfWalk_length : (edgesOfWalk p).length = p.length - 1 := by
   induction p using edgesOfWalk.induct with
   | case1 => rfl
@@ -1583,7 +1926,10 @@ theorem vwalk_iff_edgesOfWalk :
   rw [vwalk_iff_isChain, isChain_iff_edgesOfWalk]
 
 /-- Every consecutive pair of a walk is an edge of the graph. This is Isabelle's
-`vwalk_ball_edges`. -/
+`vwalk_ball_edges`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_ball_edges`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.mem_graph_of_mem_edges (h : VWalk G p) {e : V × V}
     (he : e ∈ edgesOfWalk p) : e ∈ G :=
   (vwalk_iff_edgesOfWalk.mp h).1 e he
@@ -1594,7 +1940,10 @@ theorem VWalkBet.edges_subset (h : VWalkBet G u p v) :
   fun _ he => h.walk.mem_graph_of_mem_edges he
 
 /-- Both components of a consecutive pair of a list occur in that list. This is Isabelle's
-`v_in_edge_in_vwalk`, and it mentions no graph. -/
+`v_in_edge_in_vwalk`, and it mentions no graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`v_in_edge_in_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 theorem mem_of_mem_edgesOfWalk {e : V × V} (h : e ∈ edgesOfWalk p) :
     e.1 ∈ p ∧ e.2 ∈ p := by
   have key : ∀ {p}, ∀ {e : V × V}, e ∈ edgesOfWalk p → e.1 ∈ p ∧ e.2 ∈ p := by
@@ -1611,7 +1960,10 @@ theorem mem_of_mem_edgesOfWalk {e : V × V} (h : e ∈ edgesOfWalk p) :
   exact key h
 
 /-- Isabelle's `edges_in_vwalk_split`: a consecutive pair can be displayed in
-place. -/
+place.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`edges_in_vwalk_split`)][abdulaziz2025graphtraversalafp]. -/
 theorem edgesOfWalk_split (h : (u, v) ∈ edgesOfWalk p) :
     ∃ xs ys, p = xs ++ [u, v] ++ ys := by
   have key : ∀ {p}, (u, v) ∈ edgesOfWalk p → ∃ xs ys, p = xs ++ [u, v] ++ ys := by
@@ -1629,7 +1981,10 @@ theorem edgesOfWalk_split (h : (u, v) ∈ edgesOfWalk p) :
   exact key h
 
 /-- Isabelle's `distinct_edges_of_vwalk`: distinct vertices give distinct
-edges, since an edge's source would otherwise repeat. -/
+edges, since an edge's source would otherwise repeat.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`distinct_edges_of_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 theorem nodup_edgesOfWalk (h : p.Nodup) : (edgesOfWalk p).Nodup := by
   have key : ∀ {p : List V}, p.Nodup → (edgesOfWalk p).Nodup := by
     intro p
@@ -1645,7 +2000,10 @@ theorem nodup_edgesOfWalk (h : p.Nodup) : (edgesOfWalk p).Nodup := by
 
 /-- The vertices of the graph formed by a list's consecutive pairs all occur in the list. The
 inclusion can be strict, since a singleton list has no pairs. This is Isabelle's
-`edges_of_vwalk_dVs`. -/
+`edges_of_vwalk_dVs`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`edges_of_vwalk_dVs`)][abdulaziz2025graphtraversalafp]. -/
 theorem dVs_edgesOfWalk_subset :
     dVs {e | e ∈ edgesOfWalk p} ⊆ {z | z ∈ p} := by
   rintro z ⟨a, h | h⟩
@@ -1655,7 +2013,10 @@ theorem dVs_edgesOfWalk_subset :
 /-- If a list walks in one graph but not another, either one of its edges or
 one of its vertices witnesses the difference.  This is Isabelle's
 `vwalk_not_vwalk`, and the edge characterization makes the proof a case split
-rather than an induction. -/
+rather than an induction.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_not_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.exists_mem_diff (h : VWalk G p) (h' : ¬ VWalk H p) :
     (∃ e ∈ edgesOfWalk p, e ∈ G \ H) ∨ (∃ z ∈ p, z ∈ dVs G \ dVs H) := by
   by_cases hv : ∀ z ∈ p, z ∈ dVs H
@@ -1672,7 +2033,10 @@ theorem VWalk.exists_mem_diff (h : VWalk G p) (h' : ¬ VWalk H p) :
     exact ⟨z, hz, h.mem_dVs hz, hzH⟩
 
 /-- A trail from `u` to `v` in `G`: a walk from `u` to `v` whose consecutive pairs are pairwise
-distinct. Vertices may still repeat. This is Isabelle's `vtrail`. -/
+distinct. Vertices may still repeat. This is Isabelle's `vtrail`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vtrail`)][abdulaziz2025graphtraversalafp]. -/
 def VTrail {V : Type*} (G : DGraph V) (u : V) (p : List V) (v : V) : Prop :=
   VWalkBet G u p v ∧ (edgesOfWalk p).Nodup
 
@@ -1693,14 +2057,19 @@ theorem VTrail.endpoints_mem_dVs (h : VTrail G u p v) : u ∈ dVs G ∧ v ∈ dV
 /-! ## Reachability is the existence of a walk -/
 
 /-- A walk from `u` to `v` makes `v` reachable from `u`. This is Isabelle's `reachable_vwalk_betD`.
--/
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`reachable_vwalk_betD`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.reachable (h : VWalkBet G u p v) : RepresentedGraph.reachable G u v :=
   induct_vwalk_bet (P := fun _ a b => RepresentedGraph.reachable G a b) h
     (fun _ hz => reachable_refl hz)
     (fun _ _ _ _ he _ ih => reachable_trans (reachable_edge he) ih)
 
 /-- A nonempty walk makes its last vertex reachable from its head. This is Isabelle's
-`vwalk_reachable`. -/
+`vwalk_reachable`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_reachable`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.reachable_head_getLast (h : VWalk G p) (hp : p ≠ []) :
     reachable G (p.head hp) (p.getLast hp) :=
   (h.vwalkBet_head_getLast hp).reachable
@@ -1713,7 +2082,10 @@ theorem VWalkBet.reachable_of_mem (h : VWalkBet G u p v) {z : V} (hz : z ∈ p) 
   exact ⟨hq.reachable, hr.reachable⟩
 
 /-- Reachability comes with an explicit walk between the endpoints. This is Isabelle's
-`reachable_vwalk`. -/
+`reachable_vwalk`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`reachable_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_exists_vwalkBet (h : reachable G u v) :
     ∃ p, VWalkBet G u p v := by
   refine converse_reachable_induct (P := fun z => ∃ p, VWalkBet G z p v) h ?_ ?_
@@ -1722,13 +2094,19 @@ theorem reachable_exists_vwalkBet (h : reachable G u v) :
     exact ⟨a :: p, hp.cons_of_edge he⟩
 
 /-- `u` reaches `v` in `G` exactly when some list is a walk from `u` to `v`. This is Isabelle's
-`reachable_vwalk_bet_iff`, the form in which arguments move between the closure and lists. -/
+`reachable_vwalk_bet_iff`, the form in which arguments move between the closure and lists.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`reachable_vwalk_bet_iff`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_iff_exists_vwalkBet :
     reachable G u v ↔ ∃ p, VWalkBet G u p v :=
   ⟨reachable_exists_vwalkBet, fun ⟨_, h⟩ => h.reachable⟩
 
 /-- Isabelle's `vwalk_reachable1`: a list with a displayed first and last
-vertex and anything at all between them still takes at least one edge. -/
+vertex and anything at all between them still takes at least one edge.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_reachable1`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable1_of_vwalk_cons_append (h : VWalk G (u :: p ++ [v])) :
     reachable1 G u v := by
   have key : ∀ p u, VWalk G (u :: p ++ [v]) → reachable1 G u v := by
@@ -1743,7 +2121,10 @@ theorem reachable1_of_vwalk_cons_append (h : VWalk G (u :: p ++ [v])) :
   exact key p u h
 
 /-- One-or-more-step reachability comes with a walk whose first and last vertices are displayed,
-whatever lies between them. This is Isabelle's `reachable1_vwalk`. -/
+whatever lies between them. This is Isabelle's `reachable1_vwalk`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`reachable1_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable1_exists_vwalk (h : reachable1 G u v) :
     ∃ p, VWalk G (u :: p ++ [v]) := by
   obtain ⟨b, he, hb⟩ := Relation.TransGen.head'_iff.mp h
@@ -1753,7 +2134,10 @@ theorem reachable1_exists_vwalk (h : reachable1 G u v) :
 
 /-- `u` reaches `v` by one or more edges exactly when some list `u :: p ++ [v]` is a walk. The
 displayed ends are what force at least one edge, since `p` may be empty. This is Isabelle's
-`reachable1_vwalk_iff`. -/
+`reachable1_vwalk_iff`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`reachable1_vwalk_iff`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable1_iff_exists_vwalk :
     reachable1 G u v ↔ ∃ p, VWalk G (u :: p ++ [v]) :=
   ⟨reachable1_exists_vwalk, fun ⟨_, h⟩ => reachable1_of_vwalk_cons_append h⟩
@@ -1800,17 +2184,26 @@ theorem reachable1_iff_exists_vwalkBet_edges :
     rfl
 
 /-- `u` reaches `v` exactly when `u = v` with `u ∈ dVs G`, or some list `u :: p ++ [v]` is a walk.
-This is Isabelle's `reachable_vwalk_iff2`. -/
+This is Isabelle's `reachable_vwalk_iff2`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`reachable_vwalk_iff2`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_iff_eq_or_exists_vwalk :
     reachable G u v ↔ (u = v ∧ u ∈ dVs G) ∨ ∃ p, VWalk G (u :: p ++ [v]) := by
   rw [reachable_iff_eq_or_reachable1, reachable1_iff_exists_vwalk]
 
 /-- Reachability in `G` gives reachability in `G ∪ H`. This and the next lemma are the two clauses
-of Isabelle's `reachable_Union_1`, and both are immediate from `reachable_mono`. -/
+of Isabelle's `reachable_Union_1`, and both are immediate from `reachable_mono`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`reachable_Union_1`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_union_left (h : reachable G u v) : reachable (G ∪ H) u v :=
   reachable_mono Set.subset_union_left h
 
-/-- Reachability in `G` gives reachability in `H ∪ G`. -/
+/-- Reachability in `G` gives reachability in `H ∪ G`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`reachable_Union_1`)][abdulaziz2025graphtraversalafp]. -/
 theorem reachable_union_right (h : reachable G u v) : reachable (H ∪ G) u v :=
   reachable_mono Set.subset_union_right h
 
@@ -1848,7 +2241,10 @@ private theorem exists_eq_append_cons_append_cons_of_not_nodup {p : List V}
 walk, `p'` free of repeats, neither endpoint occurring in `p'`, and `p'` no longer than `p`.
 The endpoints stay displayed, so at least one edge survives even when `u = v`. This is
 Isabelle's `vwalk_remove_cycleE`, with the subset and length information kept because callers
-usually need to know the cleaned walk didn't invent vertices or grow. -/
+usually need to know the cleaned walk didn't invent vertices or grow.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_remove_cycleE`)][abdulaziz2025graphtraversalafp]. -/
 theorem vwalk_remove_cycle (h : VWalk G (u :: p ++ [v])) :
     ∃ p', VWalk G (u :: p' ++ [v]) ∧ p'.Nodup ∧ u ∉ p' ∧ v ∉ p' ∧
       p' ⊆ p ∧ p'.length ≤ p.length := by
@@ -1901,7 +2297,10 @@ theorem vwalk_remove_cycle (h : VWalk G (u :: p ++ [v])) :
   exact key p.length p rfl h
 
 /-- A walk from `u` to `v` in `G` whose vertices are pairwise distinct. This is Isabelle's
-`distinct_vwalk_bet`. -/
+`distinct_vwalk_bet`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`distinct_vwalk_bet`)][abdulaziz2025graphtraversalafp]. -/
 def DistinctVWalkBet {V : Type*} (G : DGraph V) (u : V) (p : List V) (v : V) :
     Prop :=
   VWalkBet G u p v ∧ p.Nodup
@@ -1923,7 +2322,11 @@ vertices of the original and no longer than it. Isabelle's
 `vwalk_bet_to_distinct E p`, is a distinct walk; it doesn't state the subset or length facts,
 and this theorem in return names no particular walk and supports no rewriting with a defining
 equation. Equal endpoints collapse to the singleton walk, which is the only distinct closed
-walk there is; `vwalk_remove_cycle` is the one to use when an edge has to survive. -/
+walk there is; `vwalk_remove_cycle` is the one to use when an edge has to survive.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_to_distinct_is_distinct_vwalk_bet`)][abdulaziz2025graphtraversalafp]; the
+existential, subset and length form is proved here. -/
 theorem VWalkBet.exists_distinct (h : VWalkBet G u p v) :
     ∃ q, DistinctVWalkBet G u q v ∧ q ⊆ p ∧ q.length ≤ p.length := by
   by_cases hne : u = v
@@ -1967,7 +2370,10 @@ theorem reachable_exists_distinct_vwalkBet (h : reachable G u v) :
 /-- A distinct walk is no longer than the number of vertices, when the vertex set is finite.
 Mathlib's `Set.ncard` is the right cardinality here, since the vertex set is a `Set` that
 happens to be finite rather than a `Finset` from the start. This is Isabelle's
-`distinct_vwalk_bet_length_le_card_vertices`. -/
+`distinct_vwalk_bet_length_le_card_vertices`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`distinct_vwalk_bet_length_le_card_vertices`)][abdulaziz2025graphtraversalafp]. -/
 theorem DistinctVWalkBet.length_le_ncard_vertices (h : DistinctVWalkBet G u p v)
     (hfin : (dVs G).Finite) : p.length ≤ (dVs G).ncard := by
   classical
@@ -1980,7 +2386,10 @@ theorem DistinctVWalkBet.length_le_ncard_vertices (h : DistinctVWalkBet G u p v)
   rw [List.toFinset_card_of_nodup h.2] at hcard
   rwa [Set.ncard_eq_toFinset_card _ hfin]
 
-/-- The same bound from finitely many edges, which is the hypothesis Isabelle takes. -/
+/-- The same bound from finitely many edges, which is the hypothesis Isabelle takes.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`distinct_vwalk_bet_length_le_card_vertices`)][abdulaziz2025graphtraversalafp]. -/
 theorem DistinctVWalkBet.length_le_ncard_vertices_of_finite
     (h : DistinctVWalkBet G u p v) (hfin : G.Finite) :
     p.length ≤ (dVs G).ncard :=
@@ -1988,7 +2397,10 @@ theorem DistinctVWalkBet.length_le_ncard_vertices_of_finite
 
 /-- A list's tail is nonempty exactly when the list has more than one element. It's a list fact
 rather than a walk fact, and it's what turns the length condition on a closed trail into a
-nonempty tail. This is Isabelle's `tl_non_empty_conv`. -/
+nonempty tail. This is Isabelle's `tl_non_empty_conv`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`tl_non_empty_conv`)][abdulaziz2025graphtraversalafp]. -/
 theorem tail_ne_nil_iff_one_lt_length {α : Type*} {l : List α} :
     l.tail ≠ [] ↔ 1 < l.length := by
   cases l with
@@ -1997,7 +2409,10 @@ theorem tail_ne_nil_iff_one_lt_length {α : Type*} {l : List α} :
 
 /-- A closed walk at `v` in `G`: a walk from `v` to `v` with more than one vertex, hence with at
 least one edge. The length condition rules out the singleton. This is Isabelle's
-`closed_vwalk_bet`. -/
+`closed_vwalk_bet`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`closed_vwalk_bet`)][abdulaziz2025graphtraversalafp]. -/
 def ClosedVWalkBet {V : Type*} (G : DGraph V) (p : List V) (v : V) : Prop :=
   VWalkBet G v p v ∧ 1 < p.length
 
@@ -2007,7 +2422,10 @@ theorem ClosedVWalkBet.reachable1 (h : ClosedVWalkBet G p v) : reachable1 G v v 
 
 /-- A closed trail at `v` in `G`: a trail from `v` to `v` with more than one vertex, hence with at
 least one edge and no edge repeated. The length condition rules out the singleton trail, just
-as it does for `ClosedVWalkBet`. This is Isabelle's `closed_vtrail`. -/
+as it does for `ClosedVWalkBet`. This is Isabelle's `closed_vtrail`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`closed_vtrail`)][abdulaziz2025graphtraversalafp]. -/
 def ClosedVTrail {V : Type*} (G : DGraph V) (p : List V) (v : V) : Prop :=
   VTrail G v p v ∧ 1 < p.length
 
@@ -2058,20 +2476,29 @@ theorem ClosedVTrail.getLast?_eq (h : ClosedVTrail G p v) : p.getLast? = some v 
   h.vwalkBet.getLast?_eq
 
 /-- Isabelle's `closed_vtrail_implies_Cons`: a closed trail starts at its
-vertex, with the rest of the list untouched. -/
+vertex, with the rest of the list untouched.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`closed_vtrail_implies_Cons`)][abdulaziz2025graphtraversalafp]. -/
 theorem ClosedVTrail.eq_cons_tail (h : ClosedVTrail G p v) : p = v :: p.tail := by
   obtain ⟨zs, rfl⟩ := h.vwalkBet.exists_cons
   rfl
 
 /-- A closed trail's tail isn't empty. The length condition is doing real work here, because the
 singleton trail at `v` satisfies every other clause of the definition. This is Isabelle's
-`closed_vtrail_implies_tl_nonempty`. -/
+`closed_vtrail_implies_tl_nonempty`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`closed_vtrail_implies_tl_nonempty`)][abdulaziz2025graphtraversalafp]. -/
 theorem ClosedVTrail.tail_ne_nil (h : ClosedVTrail G p v) : p.tail ≠ [] :=
   tail_ne_nil_iff_one_lt_length.mpr h.2
 
 /-- Isabelle's `closed_vtrail_hd_tl_in_vertices`: the vertex after the start
 is a vertex of the graph.  Isabelle's total `hd` hides the nonemptiness
-proof, which `h.tail_ne_nil` supplies here. -/
+proof, which `h.tail_ne_nil` supplies here.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`closed_vtrail_hd_tl_in_vertices`)][abdulaziz2025graphtraversalafp]. -/
 theorem ClosedVTrail.head_tail_mem_dVs (h : ClosedVTrail G p v)
     (ht : p.tail ≠ []) : p.tail.head ht ∈ dVs G :=
   h.mem_dVs (List.tail_subset p (List.head_mem ht))
@@ -2120,7 +2547,10 @@ theorem mem_edgesOfWalk_append_pair : (u, v) ∈ edgesOfWalk (xs ++ [u, v] ++ ys
   exact key xs
 
 /-- Isabelle's `vwalk_vertex_has_edge`: every vertex of a list with at least
-two vertices touches a consecutive pair. -/
+two vertices touches a consecutive pair.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_vertex_has_edge`)][abdulaziz2025graphtraversalafp]. -/
 theorem exists_mem_edgesOfWalk_of_mem (hlen : 2 ≤ p.length) {z : V} (hz : z ∈ p) :
     ∃ e ∈ edgesOfWalk p, e.1 = z ∨ e.2 = z := by
   obtain ⟨xs, ys, rfl⟩ := List.append_of_mem hz
@@ -2145,7 +2575,10 @@ walks in `G` and not in `H` has an edge to blame, with no vertex alternative
 left over.  The disjunction in `VWalk.exists_mem_diff` only survives because
 of singletons, whose one vertex may belong to no edge of the list; here every
 vertex touches a consecutive pair, so a vertex missing from `dVs H` turns
-either of its pairs into an edge of `G` that `H` can't have. -/
+either of its pairs into an edge of `G` that `H` can't have.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_not_vwalk_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalk.exists_edge_mem_diff_of_length_ge_two (h : VWalk G p)
     (h' : ¬ VWalk H p) (hlen : 2 ≤ p.length) :
     ∃ e ∈ edgesOfWalk p, e ∈ G \ H := by
@@ -2160,7 +2593,10 @@ theorem VWalk.exists_edge_mem_diff_of_length_ge_two (h : VWalk G p)
 /-- A list that walks from `u` to `v` in `G` and not in `H` has either an edge of `G` that `H`
 lacks or a vertex that `H` doesn't have. Failing to walk between the same endpoints in `H` can
 only mean failing to walk at all there, since the endpoint conditions are about the list. This
-is Isabelle's `vwalk_bet_not_vwalk_bet`. -/
+is Isabelle's `vwalk_bet_not_vwalk_bet`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_not_vwalk_bet`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.exists_mem_diff (h : VWalkBet G u p v)
     (h' : ¬ VWalkBet H u p v) :
     (∃ e ∈ edgesOfWalk p, e ∈ G \ H) ∨ (∃ z ∈ p, z ∈ dVs G \ dVs H) :=
@@ -2169,7 +2605,10 @@ theorem VWalkBet.exists_mem_diff (h : VWalkBet G u p v)
 /-- With at least two vertices, the vertex alternative disappears: a list that walks from `u` to
 `v` in `G` and not in `H` has a consecutive pair that's an edge of `G` and not of `H`. This is
 the content of Isabelle's `vwalk_bet_not_vwalk_bet_elim_2`, and the form the breadth-first
-search actually applies. -/
+search actually applies.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_not_vwalk_bet_elim_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem VWalkBet.exists_edge_mem_diff_of_length_ge_two (h : VWalkBet G u p v)
     (h' : ¬ VWalkBet H u p v) (hlen : 2 ≤ p.length) :
     ∃ e ∈ edgesOfWalk p, e ∈ G \ H :=
@@ -2179,7 +2618,10 @@ theorem VWalkBet.exists_edge_mem_diff_of_length_ge_two (h : VWalkBet G u p v)
 /-- For a nonempty `q`, the consecutive pairs of `p ++ q` are the pairs of `p` with the head of `q`
 appended, followed by the pairs of `q`. The seam pair goes with the left half, which is why
 that half has to borrow the head of `q` first; `q`'s nonemptiness is a hypothesis rather than a
-default vertex, and Isabelle assumes it too. This is Isabelle's `edges_of_vwalk_append_2`. -/
+default vertex, and Isabelle assumes it too. This is Isabelle's `edges_of_vwalk_append_2`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`edges_of_vwalk_append_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem edgesOfWalk_append_2 (hq : q ≠ []) :
     edgesOfWalk (p ++ q) = edgesOfWalk (p ++ [q.head hq]) ++ edgesOfWalk q := by
   have key : ∀ p : List V, ∀ q : List V, ∀ hq : q ≠ [],
@@ -2205,7 +2647,10 @@ seam pair lands on the right. Isabelle also states an anonymous copy of this lat
 `Vwalk.thy`, with `[last p] @ q` in place of `last p # q`; those are the same list, so there's
 one theorem here. The two equations are worth having exactly, since a caller who needs the seam
 pair itself has no use for an unspecified remainder. This is Isabelle's
-`edges_of_vwalk_append_3`. -/
+`edges_of_vwalk_append_3`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`edges_of_vwalk_append_3`)][abdulaziz2025graphtraversalafp]. -/
 theorem edgesOfWalk_append_3 (hp : p ≠ []) :
     edgesOfWalk (p ++ q) = edgesOfWalk p ++ edgesOfWalk (p.getLast hp :: q) := by
   have key : ∀ p : List V, ∀ q : List V, ∀ hp : p ≠ [],
@@ -2242,7 +2687,10 @@ theorem edgesOfWalk_append_left :
   exact key q
 
 /-- Isabelle's `edges_of_vwalk_append`: edges of the right half form a suffix
-of the whole edge list. -/
+of the whole edge list.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`edges_of_vwalk_append`)][abdulaziz2025graphtraversalafp]. -/
 theorem edgesOfWalk_append_right :
     ∃ es, edgesOfWalk (p ++ q) = es ++ edgesOfWalk q := by
   have key : ∀ {p}, ∀ q : List V, ∃ es, edgesOfWalk (p ++ q) = es ++ edgesOfWalk q := by
@@ -2264,7 +2712,10 @@ theorem edgesOfWalk_append_right :
 
 /-- A nonempty prefix of a trail from `u` to `v` is a trail from `u` to the prefix's last vertex.
 Distinctness survives because the prefix's pairs are a prefix of the whole list of pairs. This
-is Isabelle's `vtrail_prefix_is_vtrail`. -/
+is Isabelle's `vtrail_prefix_is_vtrail`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vtrail_prefix_is_vtrail`)][abdulaziz2025graphtraversalafp]. -/
 theorem VTrail.prefix (h : VTrail G u (p ++ q) v) (hp : p ≠ []) :
     VTrail G u p (p.getLast hp) := by
   obtain ⟨es, hes⟩ := edgesOfWalk_append_left (p := p) (q := q)
@@ -2274,7 +2725,10 @@ theorem VTrail.prefix (h : VTrail G u (p ++ q) v) (hp : p ≠ []) :
   exact hnd.1
 
 /-- A nonempty suffix of a trail from `u` to `v` is a trail from the suffix's head to `v`. This is
-Isabelle's `vtrail_suffix_is_vtrail`. -/
+Isabelle's `vtrail_suffix_is_vtrail`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vtrail_suffix_is_vtrail`)][abdulaziz2025graphtraversalafp]. -/
 theorem VTrail.suffix (h : VTrail G u (p ++ q) v) (hq : q ≠ []) :
     VTrail G (q.head hq) q v := by
   obtain ⟨es, hes⟩ := edgesOfWalk_append_right (p := p) (q := q)
@@ -2286,7 +2740,11 @@ theorem VTrail.suffix (h : VTrail G u (p ++ q) v) (hq : q ≠ []) :
 /-- A trail split at a displayed vertex gives two trails that share it.
 Isabelle states the prefix and suffix lemmas separately and stops there; this
 is the pair of them in the shape `VWalkBet.split` has, and it's assembled
-here because the two halves need different groupings of the same append. -/
+here because the two halves need different groupings of the same append.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vtrail_prefix_is_vtrail` and `vtrail_suffix_is_vtrail`)][abdulaziz2025graphtraversalafp]; the
+pair is assembled here. -/
 theorem VTrail.split (h : VTrail G u (xs ++ x :: ys) v) :
     VTrail G u (xs ++ [x]) x ∧ VTrail G x (x :: ys) v := by
   constructor
@@ -2345,14 +2803,20 @@ theorem finite_lists_length_le {s : Set V} (hs : s.Finite) (n : ℕ) :
 
 /-- Isabelle's `distinct_vwalk_bets_finite`: a finite graph has finitely many
 distinct walks between given endpoints, since each is a list of vertices no
-longer than the vertex count. -/
+longer than the vertex count.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`distinct_vwalk_bets_finite`)][abdulaziz2025graphtraversalafp]. -/
 theorem finite_distinct_vwalkBet (hfin : G.Finite) :
     {p | DistinctVWalkBet G u p v}.Finite :=
   (finite_lists_length_le (finite_dVs_of_finite hfin) (dVs G).ncard).subset
     (fun _ hp => ⟨hp.1.subset_dVs, hp.length_le_ncard_vertices_of_finite hfin⟩)
 
 /-- A finite graph has finitely many distinct walks with their endpoints, the endpoints allowed to
-vary as well. This is Isabelle's `distinct_vwalk_bet_triples_finite`. -/
+vary as well. This is Isabelle's `distinct_vwalk_bet_triples_finite`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`distinct_vwalk_bet_triples_finite`)][abdulaziz2025graphtraversalafp]. -/
 theorem finite_distinct_vwalkBet_triples (hfin : G.Finite) :
     {t : List V × V × V | DistinctVWalkBet G t.2.1 t.1 t.2.2}.Finite := by
   refine Set.Finite.subset
@@ -2376,7 +2840,10 @@ proves it through a long auxiliary induction, but choosing last occurrences
 twice is shorter and says why it's true. -/
 
 /-- A list with an element satisfying `P` splits at the last such element.
-Isabelle draws this from its library as `split_list_last_prop`. -/
+Isabelle draws this from its library as `split_list_last_prop`.
+
+Source: Isabelle/HOL's library lemma `split_list_last_prop`, which Abdulaziz's `list_2_preds` in
+theory `More_Lists` uses. -/
 theorem split_list_last_prop {α : Type*} {P : α → Prop} {xs : List α}
     (h : ∃ x ∈ xs, P x) :
     ∃ xs₁ x xs₂, xs = xs₁ ++ x :: xs₂ ∧ P x ∧ ∀ y ∈ xs₂, ¬ P y := by
@@ -2395,7 +2862,10 @@ theorem split_list_last_prop {α : Type*} {P : α → Prop} {xs : List α}
 /-- Suppose some element of `xs` satisfies `P₁`, and every `P₁` element has a `P₂` element at or
 after it. Then `xs` splits at a `P₂` element with neither kind after it: split at the last
 `P₁`, which guarantees a `P₂` from there on, and then split the remainder at its last `P₂`.
-This is Isabelle's `list_2_preds`. -/
+This is Isabelle's `list_2_preds`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `More_Lists`,
+`list_2_preds`)][abdulaziz2025graphtraversalafp]. -/
 theorem list_2_preds {α : Type*} {P₁ P₂ : α → Prop} {xs : List α} {x₀ : α}
     (hx : x₀ ∈ xs) (hP₁ : P₁ x₀)
     (h : ∀ xs₁ x xs₂, xs = xs₁ ++ x :: xs₂ → P₁ x →
@@ -2424,7 +2894,10 @@ theorem list_2_preds {α : Type*} {P₁ P₂ : α → Prop} {xs : List α} {x₀
     fun y hy => ⟨hbs y (hdsbs y hy), hds y hy⟩⟩
 
 /-- The set of entries of a list meets `s` exactly when the list splits around an element of `s`.
-This is Isabelle's `list_inter_mem_iff`. -/
+This is Isabelle's `list_inter_mem_iff`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `More_Lists`,
+`list_inter_mem_iff`)][abdulaziz2025graphtraversalafp]. -/
 theorem list_inter_mem_iff {α : Type*} {xs : List α} {s : Set α} :
     {x | x ∈ xs} ∩ s ≠ ∅ ↔ ∃ xs₁ x xs₂, xs = xs₁ ++ x :: xs₂ ∧ x ∈ s := by
   constructor
@@ -2457,19 +2930,28 @@ variable {α S : Type*} {D : SetChooseData α S} {s : S}
 
 /-- The chosen element of a well-formed representation other than `empty` really is in the
 represented set. Both hypotheses are needed: `choose` speaks about the membership test, and the
-invariant is what turns that test into `tSet`. This is Isabelle's `choose'`. -/
+invariant is what turns that test into `tSet`. This is Isabelle's `choose'`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`choose'`)][abdulaziz2025graphtraversalafp]. -/
 theorem choose' (hne : s ≠ D.empty) (hi : D.invar s) : D.sel s ∈ D.tSet s :=
   (D.set_isin hi).mp (D.choose hne)
 
 /-- The chosen element of a well-formed representation other than `empty` lies in any set that
-contains the represented set. This is Isabelle's `choose''`. -/
+contains the represented set. This is Isabelle's `choose''`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`choose''`)][abdulaziz2025graphtraversalafp]. -/
 theorem choose'' (hi : D.invar s) (hne : s ≠ D.empty) {t : Set α}
     (hsub : D.tSet s ⊆ t) : D.sel s ∈ t :=
   hsub (D.choose' hne hi)
 
 /-- A well-formed representation that isn't the empty one represents a nonempty set. This is the
 useful half of Isabelle's `emptyD`; choice is what rules out a second representation of the
-empty set. -/
+empty set.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`emptyD`)][abdulaziz2025graphtraversalafp]. -/
 theorem emptyD (hne : s ≠ D.empty) (hi : D.invar s) : D.tSet s ≠ ∅ :=
   Set.nonempty_iff_ne_empty.mp ⟨D.sel s, D.choose' hne hi⟩
 
@@ -2479,7 +2961,10 @@ theorem tSet_eq_empty_of_eq_empty (h : s = D.empty) : D.tSet s = ∅ := by
 
 /-- For a well-formed representation, being the empty representation and
 representing the empty set are the same thing.  Isabelle spreads this across
-the four clauses of `emptyD`. -/
+the four clauses of `emptyD`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`emptyD`)][abdulaziz2025graphtraversalafp]. -/
 theorem eq_empty_iff_tSet_eq_empty (hi : D.invar s) :
     s = D.empty ↔ D.tSet s = ∅ := by
   constructor
@@ -2519,7 +3004,10 @@ theorem neighb_of_lookup_some (hlook : P.adjmap.lookup G v = some s) :
 
 /-- In a well-formed adjacency map, the neighbourhood function is well formed at every vertex,
 including vertices the map doesn't store, because it returns the empty set there. This is
-Isabelle's `neighbourhood_invars'`. -/
+Isabelle's `neighbourhood_invars'`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`neighbourhood_invars'`)][abdulaziz2025graphtraversalafp]. -/
 theorem neighb_invar (h : P.graphInv G) : P.vset.invar (P.neighb G v) := by
   cases hlook : P.adjmap.lookup G v with
   | none =>
@@ -2537,7 +3025,10 @@ definition was presumably there to have. One difference has to be flagged rather
 over: the Isabelle term pattern-matches on the lookup with no `None` branch at all, and HOL
 fills a missing pattern with an unspecified value, so membership at an unstored key isn't
 `False` there and the equality below isn't provable of the term as written. The explicit `none
-=> False` branch here is the intended reading. -/
+=> False` branch here is the intended reading.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`set_of_map`)][abdulaziz2025graphtraversalafp]. -/
 def setOfMap (m : AdjMap) : DGraph V :=
   {e | match P.adjmap.lookup m e.1 with
        | some vs => P.vset.isin vs e.2 = true
@@ -2641,32 +3132,47 @@ theorem graphInv_update (h : P.graphInv G) (hs : P.vset.invar s) :
 /-- Under the graph invariant, `v` lies in the abstraction of the represented neighbourhood of `u`
 exactly when `(u, v)` is an edge of the abstract graph. `Basic` defines `digraphAbs` through
 the represented membership test, as Isabelle does, so this lemma is where the graph invariant
-gets spent to trade that test for `tSet`. This is Isabelle's `are_connected_abs`. -/
+gets spent to trade that test for `tSet`. This is Isabelle's `are_connected_abs`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`are_connected_abs`)][abdulaziz2025graphtraversalafp]. -/
 theorem are_connected_abs (h : P.graphInv G) :
     v ∈ P.vset.tSet (P.neighb G u) ↔ (u, v) ∈ P.digraphAbs G :=
   (P.vset.set_isin (P.neighb_invar h)).symm
 
 /-- A member of a represented neighbourhood of a well-formed map is a neighbour in the abstract
-graph. -/
+graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`are_connected_absD`)][abdulaziz2025graphtraversalafp]. -/
 theorem are_connected_absD (h : P.graphInv G)
     (hv : v ∈ P.vset.tSet (P.neighb G u)) : (u, v) ∈ P.digraphAbs G :=
   (P.are_connected_abs h).mp hv
 
 /-- A neighbour in the abstract graph of a well-formed map lies in the abstraction of the
-represented neighbourhood. -/
+represented neighbourhood.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`are_connected_absI`)][abdulaziz2025graphtraversalafp]. -/
 theorem are_connected_absI (h : P.graphInv G) (he : (u, v) ∈ P.digraphAbs G) :
     v ∈ P.vset.tSet (P.neighb G u) :=
   (P.are_connected_abs h).mpr he
 
 /-- Under the graph invariant, the represented neighbourhood of `u` abstracts to the neighbourhood
 of `u` in the abstract graph. This is Isabelle's `neighbourhood_abs`, and it's the statement
-that lets later arguments stop mentioning the map. -/
+that lets later arguments stop mentioning the map.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`neighbourhood_abs`)][abdulaziz2025graphtraversalafp]. -/
 theorem neighbourhood_abs (h : P.graphInv G) :
     P.vset.tSet (P.neighb G u) = neighbourhood (P.digraphAbs G) u :=
   Set.ext fun _ => P.are_connected_abs h
 
 /-- In a well-formed adjacency map, a vertex whose represented neighbourhood abstracts to a
-nonempty set is a vertex of the abstract graph. This is Isabelle's `neighbourhood_absD`. -/
+nonempty set is a vertex of the abstract graph. This is Isabelle's `neighbourhood_absD`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`neighbourhood_absD`)][abdulaziz2025graphtraversalafp]. -/
 theorem neighbourhood_absD (h : P.graphInv G)
     (hne : P.vset.tSet (P.neighb G u) ≠ ∅) : u ∈ dVs (P.digraphAbs G) := by
   obtain ⟨v, hv⟩ := Set.nonempty_iff_ne_empty.mpr hne
@@ -2703,7 +3209,10 @@ theorem lookup_ne_none_of_mem_digraphAbs (h : P.graphInv G)
 /-- A well-formed adjacency map that stores finitely many neighbourhoods, over a vertex-set type
 whose values all abstract to finite sets, represents a graph with finitely many edges. All
 three hypotheses are needed, and the vertex type itself may still be infinite. This is
-Isabelle's `finite_graph`. -/
+Isabelle's `finite_graph`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+lemma `finite_graph`)][abdulaziz2025graphtraversalafp]. -/
 theorem digraphAbs_finite (h : P.graphInv G) (hfin : P.finiteGraph G)
     (hvs : P.finiteVSets) : (P.digraphAbs G).Finite := by
   have hfin' : {v | P.adjmap.lookup G v ≠ none}.Finite := hfin
@@ -2714,7 +3223,10 @@ theorem digraphAbs_finite (h : P.graphInv G) (hfin : P.finiteGraph G)
     ⟨rfl, P.are_connected_absI h hab⟩
 
 /-- The same three hypotheses give finitely many vertices in the abstract graph, which is the form
-termination arguments consume. This is Isabelle's `finite_vertices`. -/
+termination arguments consume. This is Isabelle's `finite_vertices`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`finite_vertices`)][abdulaziz2025graphtraversalafp]. -/
 theorem finite_vertices (h : P.graphInv G) (hfin : P.finiteGraph G)
     (hvs : P.finiteVSets) : (dVs (P.digraphAbs G)).Finite :=
   finite_dVs_of_finite (P.digraphAbs_finite h hfin hvs)
@@ -2722,7 +3234,10 @@ theorem finite_vertices (h : P.graphInv G) (hfin : P.finiteGraph G)
 /-- Adding an edge is one map update, whether or not the source was stored:
 the neighbourhood function already supplies the empty set in the second case.
 Isabelle's `add_edge` cases on the lookup and its automation redoes this
-observation in each lemma. -/
+observation in each lemma.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`add_edge`)][abdulaziz2025graphtraversalafp]; the one-update equation is observed here. -/
 theorem addEdge_eq_update :
     P.addEdge G u v = P.adjmap.update u (P.vset.insert v (P.neighb G u)) G := by
   unfold addEdge neighb
@@ -2743,13 +3258,19 @@ theorem deleteEdge_of_lookup_some (hlook : P.adjmap.lookup G u = some s) :
 
 /-- Adding an edge to a well-formed adjacency map keeps it well formed, whether or not the source
 was stored and whether or not the edge was already present. This is Isabelle's
-`adjmap_inv_insert`. -/
+`adjmap_inv_insert`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`adjmap_inv_insert`)][abdulaziz2025graphtraversalafp]. -/
 theorem graphInv_addEdge (h : P.graphInv G) : P.graphInv (P.addEdge G u v) := by
   rw [P.addEdge_eq_update]
   exact P.graphInv_update h (P.vset.invar_insert (P.neighb_invar h))
 
 /-- Deleting an edge from a well-formed adjacency map keeps it well formed, including when the
-source isn't stored at all. This is Isabelle's `adjmap_inv_delete`. -/
+source isn't stored at all. This is Isabelle's `adjmap_inv_delete`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`adjmap_inv_delete`)][abdulaziz2025graphtraversalafp]. -/
 theorem graphInv_deleteEdge (h : P.graphInv G) : P.graphInv (P.deleteEdge G u v) := by
   cases hlook : P.adjmap.lookup G u with
   | none =>
@@ -2761,7 +3282,10 @@ theorem graphInv_deleteEdge (h : P.graphInv G) : P.graphInv (P.deleteEdge G u v)
 
 /-- Adding an edge to a well-formed representation inserts exactly that edge into the abstract
 graph, with no side condition about the source being stored or the edge being new. This is
-Isabelle's `digraph_abs_insert`. -/
+Isabelle's `digraph_abs_insert`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`digraph_abs_insert`)][abdulaziz2025graphtraversalafp]. -/
 theorem digraph_abs_insert (h : P.graphInv G) :
     P.digraphAbs (P.addEdge G u v) = insert (u, v) (P.digraphAbs G) := by
   ext ⟨a, b⟩
@@ -2778,7 +3302,10 @@ theorem digraph_abs_insert (h : P.graphInv G) :
 /-- Deleting an edge from a well-formed representation removes exactly that edge from the abstract
 graph. When the source isn't stored there's nothing to delete, and the abstract graph already
 lacks the edge, so the equation holds without a side condition. This is Isabelle's
-`digraph_abs_delete`. -/
+`digraph_abs_delete`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`digraph_abs_delete`)][abdulaziz2025graphtraversalafp]. -/
 theorem digraph_abs_delete (h : P.graphInv G) :
     P.digraphAbs (P.deleteEdge G u v) = P.digraphAbs G \ {(u, v)} := by
   cases hlook : P.adjmap.lookup G u with

@@ -57,6 +57,17 @@ only because `treePairGraph`'s total choice operation needs a default.
 No running-time bound is proved for any of the three constructions.  In
 particular, the edge-set and represented versions carry no computational
 content at all.
+
+## References
+
+* [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph`, `dgraph`, `dVs`
+  and `reachable`; theory `Vwalk`, `vwalk` and `vwalk_bet`; theory `Pair_Graph_Specs`, locale
+  `Pair_Graph_Specs`)][abdulaziz2025graphtraversalafp], for the represented side of the bridge,
+  through `Basic` and `Graph`.
+
+The bridge is derived here. The subtype of touched vertices, the three constructions, and the
+edge, walk and reachability correspondences relate that model to this development's
+`DirectedAdjacency`; none of them is credited to the entry.
 -/
 
 @[expose] public section

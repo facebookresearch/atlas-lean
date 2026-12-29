@@ -31,6 +31,18 @@ of fuel, and the whole run; depth-first states transfer at stack level only
 under compatible choice, while the depth-first answer transfers without it.
 The final section instantiates these statements for `Finset` and `Std` tree
 graphs built from one edge list. No complexity bound is proved here.
+
+## References
+
+* [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`, locale
+  `Pair_Graph_Specs`; theory `DFS`, locale `DFS` and function `DFS`; theory `BFS_2`, locale
+  `BFS` and function `BFS`)][abdulaziz2025graphtraversalafp], for the abstract interfaces and
+  searches this module relates, through `Basic`, `DepthFirstSearch` and `BreadthFirstSearch`.
+
+The relations themselves are derived here. `SetRel`, `MapRel`, `AdjMapRel`, `GraphRel`, the
+search-state relations, compatible choice for depth-first stacks, every transfer theorem, and
+the edge-list instantiations for `Finset` and `Std` trees have no corresponding declaration
+credited to the entry.
 -/
 
 @[expose] public section
@@ -523,7 +535,11 @@ theorem bfs_rel_of_graph_eq (hG : C.graph = D.graph)
 /-- The visited set of a finished breadth-first run is exactly the set of
 vertices reachable from a source. This combines the unvisited correctness
 statement with the reachable-frontier invariant, and it is what lets the
-transitive-closure module identify its output with a breadth-first run. -/
+transitive-closure module identify its output with a breadth-first run.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_1`)][abdulaziz2025graphtraversalafp]; the exact visited-set characterization is
+assembled here. -/
 theorem BFSContext.mem_bfs_visited_iff {t : V} :
     t ∈ C.tSet (C.bfs C.initialState).visited ↔
       ∃ u ∈ C.sources, reachable C.graph u t := by
@@ -586,7 +602,11 @@ theorem DFSStateRel.symm (h : DFSStateRel C D σ τ) : DFSStateRel D C τ σ :=
 
 /-- The depth-first answer is reachability, in any context: the run reports
 `reachable` exactly when the target is reachable from the source in the
-abstract graph. -/
+abstract graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`, `DFS_correct_1`
+and `DFS_correct_2`)][abdulaziz2025graphtraversalafp]; the reachability equivalence is assembled
+here. -/
 theorem DFSContext.dfs_ret_reachable_iff :
     (C.dfs C.initialState).ret = .reachable ↔
       reachable (C.P.digraphAbs C.G) C.s C.t := by
@@ -869,23 +889,22 @@ theorem treeSetOfList_ne_empty {as : List V} (hne : as ≠ []) :
       simp at hmem
 
 /-- A `Std` breadth-first context on an edge list, with sources given as a
-list. The hypotheses are that the sources are vertices of the listed graph
-and that the source list is nonempty. -/
+list. The only hypothesis is that the sources are vertices of the listed
+graph, so the empty source list is allowed. -/
 def treeBFSContextOfEdges (l : List (V × V)) (as : List V)
-    (hsrc : {x | x ∈ as} ⊆ dVs {e | e ∈ l}) (hne : as ≠ []) :
+    (hsrc : {x | x ∈ as} ⊆ dVs {e | e ∈ l}) :
     BFSContext V (TreeAdjMap V) (TreeVertexSet V) :=
   treeBFSContext (treeGraphOfEdges l) (treeSetOfList as)
     (by
       rw [treeGraphOfEdges_digraphAbs]
       intro x hx
       exact hsrc (tree_mem_ofList.mp hx))
-    (treeSetOfList_ne_empty hne)
 
-/-- A `Finset` breadth-first context on the same edge list and sources.  Finite keys are no
-longer a hypothesis, because `finsetGraphOfEdges` only stores sources
-of listed edges. -/
+/-- A `Finset` breadth-first context on the same edge list and sources,
+empty source list included.  Finite keys are no longer a hypothesis,
+because `finsetGraphOfEdges` only stores sources of listed edges. -/
 noncomputable def finsetBFSContextOfEdges (l : List (V × V)) (as : List V)
-    (hsrc : {x | x ∈ as} ⊆ dVs {e | e ∈ l}) (hne : as ≠ []) :
+    (hsrc : {x | x ∈ as} ⊆ dVs {e | e ∈ l}) :
     BFSContext V (V → Option (Finset V)) (Finset V) :=
   finsetBFSContext (finsetGraphOfEdges l) as.toFinset
     (finsetGraphOfEdges_finite_keys l)
@@ -893,10 +912,6 @@ noncomputable def finsetBFSContextOfEdges (l : List (V × V)) (as : List V)
       rw [finsetGraphOfEdges_digraphAbs]
       intro x hx
       exact hsrc (by simpa using hx))
-    (by
-      cases as with
-      | nil => exact absurd rfl hne
-      | cons a as => exact ⟨a, by simp⟩)
 
 /-- A `Std` depth-first context on an edge list, given that the source is a
 vertex of the listed graph. -/
@@ -915,18 +930,19 @@ noncomputable def finsetDFSContextOfEdges (l : List (V × V)) (s t : V)
     (finsetGraphOfEdges_digraphAbs l ▸ hs)
 
 variable {l : List (V × V)} {as : List V}
-  {hsrc : {x | x ∈ as} ⊆ dVs {e | e ∈ l}} {hne : as ≠ []}
+  {hsrc : {x | x ∈ as} ⊆ dVs {e | e ∈ l}}
 
 /-- `Std` and `Finset` breadth-first runs on one edge list agree on the
-abstract frontier, visited set, and parents DAG. Breadth-first search never
-chooses an element, so classical `Finset` choice does not weaken this. -/
+abstract frontier, visited set, and parents DAG, empty sources included.
+Breadth-first search never chooses an element, so classical `Finset`
+choice does not weaken this. -/
 theorem bfs_tree_finset_rel :
-    BFSStateRel (treeBFSContextOfEdges l as hsrc hne)
-      (finsetBFSContextOfEdges l as hsrc hne)
-      ((treeBFSContextOfEdges l as hsrc hne).bfs
-        (treeBFSContextOfEdges l as hsrc hne).initialState)
-      ((finsetBFSContextOfEdges l as hsrc hne).bfs
-        (finsetBFSContextOfEdges l as hsrc hne).initialState) := by
+    BFSStateRel (treeBFSContextOfEdges l as hsrc)
+      (finsetBFSContextOfEdges l as hsrc)
+      ((treeBFSContextOfEdges l as hsrc).bfs
+        (treeBFSContextOfEdges l as hsrc).initialState)
+      ((finsetBFSContextOfEdges l as hsrc).bfs
+        (finsetBFSContextOfEdges l as hsrc).initialState) := by
   apply bfs_rel_of_graph_eq
   · change (treePairGraph V).digraphAbs (treeGraphOfEdges l) =
       (finsetPairGraph V).digraphAbs (finsetGraphOfEdges l)

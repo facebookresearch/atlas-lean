@@ -23,10 +23,10 @@ vertex types and sizes the kernel checks don't reach.
 doesn't reduce far enough in the kernel for a `decide` proof about a search,
 so the compiled run is the check that's actually available.
 
-The exhaustive compiled check over all 65536 directed graphs on four vertices
-is deliberately absent.  It passes, but it took about a minute on its own
-while this file was being written, which is more than the rest of these tests
-together.
+The compiled check enumerating all 65536 masks on four vertices, with the
+same absent-source skips as `ExhaustiveTests`, is deliberately absent.  It
+passes, but it took about a minute on its own while this file was being
+written, which is more than the rest of these tests together.
 -/
 
 public meta section

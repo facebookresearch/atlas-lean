@@ -51,7 +51,11 @@ Import a submodule directly when only part of this is wanted:
 * `Represented.BreadthFirstSearch` covers distances first, then multi-source
   breadth-first search building a DAG of parents rather than a tree.  The
   level characterization of each iterate is what the three correctness
-  theorems read off.
+  theorems read off.  At iterate `k`, the parent edges are exactly the graph
+  edges whose source has finite source distance, whose destination is one
+  farther away, and whose destination distance is at most `k`; an edge
+  between unreachable vertices has `⊤ = ⊤ + 1`, but the destination bound
+  keeps it out of the DAG.
 * `Represented.Concrete` instantiates both searches with an adjacency
   function whose neighbourhoods are `Finset`s, implementing the frontier
   operations the abstract interface takes as fields.  Choice is classical
@@ -72,6 +76,21 @@ Import a submodule directly when only part of this is wanted:
   the subtype of vertices that an edge touches, and it preserves edges,
   walks of every length, and reachability.  Only the `Std` version computes.
 
+The raw executable runs take no proofs, so they evaluate outside the
+source conditions their correctness theorems need.  `treeDFSRun` accepts
+arbitrary `s` and `t`; correctness requires
+`s ∈ dVs ((treePairGraph V).digraphAbs G)`, with no condition on `t`.
+Without it, an empty graph with `s = t` still returns `reachable`, because
+the initial stack head is the target, although abstract reachability
+requires `s` to be a vertex.  `treeBFSRun` accepts absent, mixed, and empty
+source sets; correctness requires
+`{x | x ∈ srcs} ⊆ dVs ((treePairGraph V).digraphAbs G)`, which empty
+sources satisfy.  An absent source starts in the frontier, moves into
+`visited` on the first step, and remains a parent-map key with an empty
+neighbourhood, but it discovers nothing and contributes no abstract parent
+edge.  The run docstrings give the exact fuel, frontier, and final-state
+behavior, and the tests pin representative cases down.
+
 No module here proves a running-time or complexity bound.  The abstract
 searches are noncomputable because their fuel comes from a measure built out
 of set cardinality, and the executable runs are the same fueled recursions
@@ -80,13 +99,21 @@ about speed.
 
 ## References
 
-M. Abdulaziz, *Elementary Graph Traversal Algorithms*, Archive of Formal
-Proofs (entry dated 2025-01-14, BSD)
-(https://www.isa-afp.org/entries/Graph_Algorithms.html), for the pair graph,
-the walk library, the adjacency-map specification, distances, and both
-searches.  Each submodule names the theories it draws on, including the
-ones that entry imports, and the transitive-closure module names the
-separate entry its work-list shape follows.
+* [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theories `Pair_Graph`, `Vwalk`,
+  `Dist`, `Pair_Graph_Specs`, `DFS` and `BFS_2`; theory `DFS`, `DFS_correct_1` and
+  `DFS_correct_2`; theory `BFS_2`, `BFS_correct_1`, `BFS_correct_2` and
+  `BFS_correct_3`)][abdulaziz2025graphtraversalafp], for the pair graph, the walk library, the
+  adjacency-map specification, distances, and both searches.
+
+* [L. Noschinski and R. Neumann, *Graph Theory* (theory `Rtrancl_On`, `rtrancl_on` and
+  `symcl`)][noschinskiNeumannGraphTheory], for the domain-restricted closure that theory
+  `Pair_Graph` imports.
+
+Each submodule names the theories it draws on, and adapted declarations give the theory and
+Isabelle declaration in their own `Source:` paragraphs. The instances, fuel a program can count,
+data refinement, and the `DirectedAdjacency` bridge are derived in the submodules that state
+them. The transitive-closure module also names the separate entry its work-list shape follows,
+marked as not read there.
 -/
 
 @[expose] public section

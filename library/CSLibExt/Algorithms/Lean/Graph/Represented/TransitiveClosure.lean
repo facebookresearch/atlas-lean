@@ -30,11 +30,21 @@ membership statements. No running-time or complexity bound is proved, and the
 `Std` successor function rebuilds its adjacency map from the edge list on
 each call.
 
-The work-list shape follows Sternagel and Thiemann's `Transitive-Closure`
-entry in the Archive of Formal Proofs (not read; unverified). The bounded
-specification here assumes that the seen set is closed up to its frontier,
-which is the situation the algorithm maintains, rather than describing paths
-in a relation with edges into an arbitrary seen set removed.
+## References
+
+* [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`, `vwalk_remove_cycleE`;
+  theory `DFS`, `DFS_correct_1` and `DFS_correct_2`; theory `BFS_2`,
+  `BFS_correct_1`)][abdulaziz2025graphtraversalafp], for the cycle removal behind the edge-count
+  bound and for the represented searches the `Std` closure is identified with, through `Graph`,
+  `DepthFirstSearch`, `BreadthFirstSearch` and `Refinement`.
+
+The work-list shape follows Sternagel and Thiemann's `Transitive-Closure` entry in the Archive
+of Formal Proofs (not read; unverified). That credit goes no further than the shape, and it
+isn't presented as a verified citation. The bounded specification here assumes that the seen set
+is closed up to its frontier, which is the situation the algorithm maintains, rather than
+describing paths in a relation with edges into an arbitrary seen set removed. The generic
+specification, the list and `Std` instances, the tables, and the identifications with the two
+searches are proved in this development.
 -/
 
 @[expose] public section
@@ -795,21 +805,26 @@ theorem rtrancl_impls_agree {rel : List (V × V)} {as : List V} {b : V} :
 /-! #### The closure is what the searches find -/
 
 variable {l : List (V × V)} {as : List V}
-  {hsrc : {x | x ∈ as} ⊆ dVs {e | e ∈ l}} {hne : as ≠ []}
+  {hsrc : {x | x ∈ as} ⊆ dVs {e | e ∈ l}}
 
 omit [DecidableEq V] in
 /-- **The computed closure is the set of vertices breadth-first search
-visits**, for sources that are vertices of the listed graph and at least one
-source. The agreement goes through reachability rather than a step-by-step
-simulation, so it says nothing about distance levels or the parents DAG. -/
+visits**, for sources that are vertices of the listed graph.  Both sides
+are empty for the empty source list.  The agreement goes through
+reachability rather than a step-by-step simulation, so it says nothing
+about distance levels or the parents DAG.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_1`)][abdulaziz2025graphtraversalafp]; the closure and its identification with the
+run are proved in this development. -/
 theorem rtranclTreeImpl_eq_bfs_visited :
     {x | x ∈ rtranclTreeImpl l as} =
-      (treeBFSContextOfEdges l as hsrc hne).tSet
-        ((treeBFSContextOfEdges l as hsrc hne).bfs
-          (treeBFSContextOfEdges l as hsrc hne).initialState).visited := by
+      (treeBFSContextOfEdges l as hsrc).tSet
+        ((treeBFSContextOfEdges l as hsrc).bfs
+          (treeBFSContextOfEdges l as hsrc).initialState).visited := by
   ext b
   simp only [Set.mem_ofPred_eq]
-  rw [(treeBFSContextOfEdges l as hsrc hne).mem_bfs_visited_iff,
+  rw [(treeBFSContextOfEdges l as hsrc).mem_bfs_visited_iff,
     mem_rtranclTreeImpl_reachable hsrc]
   constructor
   · rintro ⟨a, ha, h⟩
@@ -828,7 +843,11 @@ variable {s t : V} {hs : s ∈ dVs {e | e ∈ l}}
 
 /-- **The closure decides the depth-first target test.** A target is in the
 closure of the source exactly when the `Std` depth-first search on the same
-edge list reports success. -/
+edge list reports success.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `DFS`, `DFS_correct_1`
+and `DFS_correct_2`)][abdulaziz2025graphtraversalafp]; the closure and its identification with
+the run are proved in this development. -/
 theorem mem_rtranclTreeImpl_iff_dfs :
     t ∈ rtranclTreeImpl l [s] ↔
       ((treeDFSContextOfEdges l s t hs).dfs

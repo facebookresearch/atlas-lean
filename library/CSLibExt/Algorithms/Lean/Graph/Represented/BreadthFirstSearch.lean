@@ -48,7 +48,9 @@ breadth-first search over an adjacency-map graph, building a DAG of
 parents rather than a tree.  `BFSData` fixes the graph ADT, binary set
 operations, the graph, a set of sources, and the two frontier operations
 with their specifications; `BFSContext` adds the hypotheses on the graph
-and the sources.  This module imports only the represented-graph
+and the sources.  The sources have to be vertices of the abstract graph,
+but there needn't be any: the empty source set forms a context, and every
+distance from it is `⊤`.  This module imports only the represented-graph
 basics, so the walk lemmas the distance proofs need are proved locally
 and stay private.
 
@@ -87,10 +89,13 @@ the smaller bundles their preservation closes over.  For the run from
 the initial state the module also proves a level characterization of the
 `k`-th iterate (`iterate_initialState`): the frontier is distance level
 `k`, the visited set is the levels below it, and the DAG holds exactly
-the edges that raise source distance by one and land no higher than `k`.
-Correctness reads off that description — an unvisited vertex is
-unreachable from every source (`bfs_correct_unvisited`), a visited
-non-source keeps its graph distance in the final DAG
+the graph edges whose source has finite source distance, whose
+destination is one farther away, and whose destination distance is at
+most `k`.  The finiteness and the bound aren't decoration: an edge
+between unreachable vertices satisfies `⊤ = ⊤ + 1`, but it isn't a
+parent edge at any iterate.  Correctness reads off that description —
+an unvisited vertex is unreachable from every source
+(`bfs_correct_unvisited`), a visited non-source keeps its graph distance in the final DAG
 (`bfs_correct_distance`), and every DAG walk from a source is shortest
 (`bfs_correct_shortest`).  The three `BFS_correct_*_ret_1` lemmas keep
 the other route as well, with correctness at an arbitrary return state
@@ -98,12 +103,21 @@ separate from the runs that reach one.
 
 ## References
 
-M. Abdulaziz, *Elementary Graph Traversal Algorithms*, Archive of Formal
-Proofs (entry dated 2025-01-14, BSD), `thys/Graph_Algorithms/Dist.thy`
-and `thys/Graph_Algorithms/BFS_2.thy`, with walk lemmas from
-`thys/Graph_Algorithms/Vwalk.thy`
-(https://www.isa-afp.org/entries/Graph_Algorithms.html).  Names follow
-the terminology of the cited formalization where that aids traceability.
+* [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`, `vwalk_bet_dist`,
+  `triangle_ineq` and `distance_on_vwalk`; theory `BFS_2`, locale `BFS`, function `BFS`,
+  `BFS_correct_1_ret_1`, `BFS_correct_2_ret_1`, `BFS_correct_3_ret_1`, `BFS_correct_1`,
+  `BFS_correct_2` and `BFS_correct_3`; theory `Vwalk`, `split_vwalk` and
+  `reachable_vwalk_bet_iff`)][abdulaziz2025graphtraversalafp]. Names follow the terminology of
+  the cited formalization where that aids traceability, and adapted declarations name their own
+  Isabelle declaration.
+
+The two one-step theorems without individual docstrings correspond to
+`invar_well_formed_holds_upd1` and `invar_subsets_holds_upd1` in theory `BFS_2`, without the
+call condition their proofs don't need; each top-level `_bfs` companion follows from the fueled
+theorem above it. The short distance corollaries and iterate invariant companions without
+docstrings likewise follow the documented results around them. Explicit fuel, the measure, fuel
+stability, the individual whole-run forms the source doesn't state, and the distance-level
+characterization of the iterates are derived here.
 -/
 
 @[expose] public section
@@ -172,7 +186,10 @@ private theorem vwalkBet_mono (h : G ⊆ H) (hp : VWalkBet G u p v) :
     VWalkBet H u p v :=
   ⟨vwalk_mono h hp.1, hp.2.1, hp.2.2⟩
 
-/-- Splitting a walk at a displayed vertex (`split_vwalk`, `vwalk_bet_pref`). -/
+/-- Splitting a walk at a displayed vertex (`split_vwalk`, `vwalk_bet_pref`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`, `split_vwalk`
+and `vwalk_bet_pref`)][abdulaziz2025graphtraversalafp]. -/
 private theorem vwalk_append_split {p₁ p₂ : List V} (h : VWalk G (p₁ ++ x :: p₂)) :
     VWalk G (p₁ ++ [x]) ∧ VWalk G (x :: p₂) := by
   induction p₁ with
@@ -192,7 +209,10 @@ private theorem vwalk_append_split {p₁ p₂ : List V} (h : VWalk G (p₁ ++ x 
           exact ⟨VWalk.cons h.1 hpre, hsuf⟩
 
 /-- Joining two walks that share the displayed middle vertex
-(`vwalk_bet_transitive`, at the level of raw walks). -/
+(`vwalk_bet_transitive`, at the level of raw walks).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`vwalk_bet_transitive`)][abdulaziz2025graphtraversalafp]. -/
 private theorem vwalk_append {p₁ p₂ : List V} (h₁ : VWalk G (p₁ ++ [x]))
     (h₂ : VWalk G (x :: p₂)) : VWalk G (p₁ ++ x :: p₂) := by
   induction p₁ with
@@ -273,7 +293,10 @@ private theorem vwalkBet_trans (hp : VWalkBet G u p v) (hq : VWalkBet G v q w) :
   · rw [getLast?_append_cons]
     exact hq.2.2.2
 
-/-- A walk is reachability, and conversely (`reachable_vwalk_bet_iff`). -/
+/-- A walk is reachability, and conversely (`reachable_vwalk_bet_iff`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Vwalk`,
+`reachable_vwalk_bet_iff`)][abdulaziz2025graphtraversalafp]. -/
 private theorem reachable_iff_exists_vwalkBet :
     reachable G u v ↔ ∃ p, VWalkBet G u p v := by
   constructor
@@ -307,14 +330,20 @@ private theorem reachable_iff_exists_vwalkBet :
 /-! ### Distance from one vertex -/
 
 /-- The distance does not exceed the edge count of any walk
-(Isabelle `vwalk_bet_dist`). -/
+(Isabelle `vwalk_bet_dist`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`vwalk_bet_dist`)][abdulaziz2025graphtraversalafp]. -/
 theorem distance_le_length (h : VWalkBet G u p v) :
     distance G u v ≤ ((p.length - 1 : ℕ) : ℕ∞) := by
   unfold distance
   exact iInf_le (fun p : {p // VWalkBet G u p v} => ((p.1.length - 1 : ℕ) : ℕ∞)) ⟨p, h⟩
 
 /-- The distance is infinite exactly when no walk exists
-(`unreachable_dist`, `dist_reachable`). -/
+(`unreachable_dist`, `dist_reachable`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`unreachable_dist` and `dist_reachable`)][abdulaziz2025graphtraversalafp]. -/
 theorem distance_eq_top_iff :
     distance G u v = ⊤ ↔ ¬ ∃ p, VWalkBet G u p v := by
   constructor
@@ -331,7 +360,10 @@ theorem distance_ne_top_iff :
   rw [Ne, distance_eq_top_iff, not_not]
 
 /-- Finiteness of the distance is reachability (`reachable_dist`,
-`dist_reachable`). -/
+`dist_reachable`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`, `reachable_dist`
+and `dist_reachable`)][abdulaziz2025graphtraversalafp]. -/
 theorem distance_ne_top_iff_reachable :
     distance G u v ≠ ⊤ ↔ reachable G u v := by
   rw [distance_ne_top_iff, reachable_iff_exists_vwalkBet]
@@ -361,7 +393,10 @@ theorem distance_eq_top_of_not_mem_dVs_left (h : u ∉ dVs G) :
 /-- A finite distance is attained by a shortest walk
 (`reachable_dist_2`, `shortest_path_exists_2`).  This is where
 `ENat.exists_eq_iInf` does the work: a nonempty infimum of extended naturals
-is a minimum. -/
+is a minimum.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`reachable_dist_2` and `shortest_path_exists_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem exists_shortestPath_of_ne_top (h : distance G u v ≠ ⊤) :
     ∃ p, shortestPath G u p v := by
   obtain ⟨p₀, hp₀⟩ := distance_ne_top_iff.1 h
@@ -375,7 +410,10 @@ theorem exists_shortestPath_of_reachable (h : reachable G u v) :
   exists_shortestPath_of_ne_top (distance_ne_top_iff_reachable.2 h)
 
 /-- The triangle inequality for distance (`triangle_ineq`),
-with no finiteness or reachability hypotheses. -/
+with no finiteness or reachability hypotheses.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`triangle_ineq`)][abdulaziz2025graphtraversalafp]. -/
 theorem distance_triangle :
     distance G u w ≤ distance G u v + distance G v w := by
   by_cases h₁ : distance G u v = ⊤
@@ -390,7 +428,10 @@ theorem distance_triangle :
           rw [hrlen, hpdist, hqdist]
           norm_cast
 
-/-- More edges can't increase a distance (`distance_subset`). -/
+/-- More edges can't increase a distance (`distance_subset`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_subset`)][abdulaziz2025graphtraversalafp]. -/
 theorem distance_mono (h : G ⊆ H) : distance H u v ≤ distance G u v := by
   by_cases htop : distance G u v = ⊤
   · simp [htop]
@@ -403,7 +444,10 @@ theorem distance_mono (h : G ⊆ H) : distance H u v ≤ distance G u v := by
 Isabelle statement's last conjunct is the reflexive
 `distance G w' v = distance G w' v`; the statement here strengthens that
 conjunct to `distance G w' v = distance G w v`, with `w` itself as the
-witness, so it contains the source statement. -/
+witness, so it contains the source statement.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_split`)][abdulaziz2025graphtraversalafp]. -/
 theorem distance_split (hfin : distance G u v ≠ ⊤)
     (h : distance G u v = distance G u w + distance G w v) :
     ∃ w', reachable G u w' ∧ distance G u w' = distance G u w ∧
@@ -415,7 +459,10 @@ theorem distance_split (hfin : distance G u v ≠ ⊤)
 
 /-- Mapping every walk of one graph to a walk of another, with the same
 endpoints, can only decrease the distance (Isabelle `dist_eq`, whose
-conclusion is this inequality rather than an equality). -/
+conclusion is this inequality rather than an equality).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`dist_eq`)][abdulaziz2025graphtraversalafp]. -/
 theorem dist_eq {f : V → V}
     (h : ∀ p, VWalkBet H u p v → VWalkBet G u (p.map f) v) :
     distance G u v ≤ distance H u v := by
@@ -428,7 +475,10 @@ theorem dist_eq {f : V → V}
 
 /-- The shortest-walk version of `dist_eq` (Isabelle `diet_eq'`, with the
 source's spelling kept): mapping shortest walks to shortest walks can only
-decrease the distance. -/
+decrease the distance.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`diet_eq'`)][abdulaziz2025graphtraversalafp]. -/
 theorem diet_eq' {f : V → V}
     (h : ∀ p, shortestPath H u p v → shortestPath G u (p.map f) v) :
     distance G u v ≤ distance H u v := by
@@ -444,13 +494,19 @@ theorem distance_le_one_of_edge (h : (u, v) ∈ G) : distance G u v ≤ 1 := by
   simpa using this
 
 /-- Crossing one edge raises the distance from any fixed vertex by at most
-one (`distance_neighbourhood'`). -/
+one (`distance_neighbourhood'`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_neighbourhood'`)][abdulaziz2025graphtraversalafp]. -/
 theorem distance_edge_le (h : (u, v) ∈ G) :
     distance G x v ≤ distance G x u + 1 :=
   le_trans distance_triangle (by gcongr; exact distance_le_one_of_edge h)
 
 /-- The prefix of a shortest walk, up to a displayed vertex, is shortest
-(`shortest_path_split_2`). -/
+(`shortest_path_split_2`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`shortest_path_split_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem shortestPath_prefix {p₁ p₂ : List V}
     (h : shortestPath G u (p₁ ++ x :: p₂) v) :
     shortestPath G u (p₁ ++ [x]) x := by
@@ -470,7 +526,10 @@ theorem shortestPath_prefix {p₁ p₂ : List V}
   simpa using this
 
 /-- The suffix of a shortest walk, from a displayed vertex, is shortest
-(`shortest_path_split_1`). -/
+(`shortest_path_split_1`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`shortest_path_split_1`)][abdulaziz2025graphtraversalafp]. -/
 theorem shortestPath_suffix {p₁ p₂ : List V}
     (h : shortestPath G u (p₁ ++ x :: p₂) v) :
     shortestPath G x (x :: p₂) v := by
@@ -490,7 +549,10 @@ theorem shortestPath_suffix {p₁ p₂ : List V}
   simpa using this
 
 /-- A vertex displayed in a shortest walk is no farther from the start
-than the endpoint is (`shortest_path_split_distance`). -/
+than the endpoint is (`shortest_path_split_distance`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`shortest_path_split_distance`)][abdulaziz2025graphtraversalafp]. -/
 theorem shortest_path_split_distance {p₁ p₂ : List V}
     (h : shortestPath G u (p₁ ++ x :: p₂) v) :
     distance G u x ≤ distance G u v := by
@@ -504,7 +566,10 @@ theorem shortest_path_split_distance {p₁ p₂ : List V}
   simp
 
 /-- The membership form of `shortest_path_split_distance`
-(Isabelle `shortest_path_split_distance'`). -/
+(Isabelle `shortest_path_split_distance'`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`shortest_path_split_distance'`)][abdulaziz2025graphtraversalafp]. -/
 theorem shortest_path_split_distance' (hx : x ∈ p)
     (h : shortestPath G u p v) : distance G u x ≤ distance G u v := by
   obtain ⟨p₁, p₂, rfl⟩ := List.append_of_mem hx
@@ -523,7 +588,10 @@ private theorem exists_append_cons_append_cons_of_duplicate {x : V} {p : List V}
 
 /-- A shortest walk never repeats a vertex (`shortest_path_distinct`).
 Cutting out the loop between two occurrences of the same vertex would
-otherwise give a strictly shorter walk with the same endpoints. -/
+otherwise give a strictly shorter walk with the same endpoints.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`shortest_path_distinct`)][abdulaziz2025graphtraversalafp]. -/
 theorem shortest_path_distinct (h : shortestPath G u p v) : p.Nodup := by
   by_contra hd
   obtain ⟨x, hx⟩ := List.exists_duplicate_iff_not_nodup.2 hd
@@ -542,7 +610,10 @@ theorem shortest_path_distinct (h : shortestPath G u p v) : p.Nodup := by
   omega
 
 /-- Distance zero means the same vertex, present in the graph
-(`distance_0`). -/
+(`distance_0`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_0`)][abdulaziz2025graphtraversalafp]. -/
 theorem distance_eq_zero_iff :
     distance G u v = 0 ↔ u = v ∧ v ∈ dVs G := by
   constructor
@@ -569,7 +640,10 @@ theorem distance_eq_zero_iff :
     exact le_antisymm (by simpa using distance_le_length (vwalkBet_single hv)) zero_le
 
 /-- A vertex at finite, nonzero distance has a predecessor one step closer
-(`distance_parent`). -/
+(`distance_parent`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_parent`)][abdulaziz2025graphtraversalafp]. -/
 theorem distance_parent (h : distance G u v ≠ ⊤) (hne : u ≠ v) :
     ∃ w, distance G u w + 1 = distance G u v ∧ (w, v) ∈ G := by
   obtain ⟨p, hp⟩ := exists_shortestPath_of_ne_top h
@@ -602,7 +676,10 @@ theorem distance_parent (h : distance G u v ≠ ⊤) (hne : u ≠ v) :
 variable {U W : Set V}
 
 /-- Every member of the source set bounds the set distance
-(Isabelle `dist_set_mem`). -/
+(Isabelle `dist_set_mem`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`dist_set_mem`)][abdulaziz2025graphtraversalafp]. -/
 theorem distanceSet_le_distance (hu : u ∈ U) :
     distanceSet G U v ≤ distance G u v :=
   iInf₂_le u hu
@@ -637,7 +714,10 @@ theorem distanceSet_eq_top_of_not_mem_dVs (h : v ∉ dVs G) :
   distanceSet_eq_top_iff.2 fun _ _ => distance_eq_top_of_not_mem_dVs_right h
 
 /-- A nonempty source set has an attaining source, even at infinity
-(`distance_set_wit`). -/
+(`distance_set_wit`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_set_wit`)][abdulaziz2025graphtraversalafp]. -/
 theorem distanceSet_attained_of_nonempty (hU : U.Nonempty) :
     ∃ u ∈ U, distance G u v = distanceSet G U v := by
   have := hU.to_subtype
@@ -646,7 +726,10 @@ theorem distanceSet_attained_of_nonempty (hU : U.Nonempty) :
   rw [h]
   simp [distanceSet, iInf_subtype]
 
-/-- A finite set distance is attained by a source (`dist_set_not_inf`). -/
+/-- A finite set distance is attained by a source (`dist_set_not_inf`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`dist_set_not_inf`)][abdulaziz2025graphtraversalafp]. -/
 theorem distanceSet_attained (h : distanceSet G U v ≠ ⊤) :
     ∃ u ∈ U, distance G u v = distanceSet G U v := by
   apply distanceSet_attained_of_nonempty
@@ -665,7 +748,10 @@ theorem distanceSet_ne_top_iff :
     exact distance_ne_top_iff_reachable.2 hr (htop u hu)
 
 /-- More edges can't increase the distance from a set of sources
-(`distance_set_subset`). -/
+(`distance_set_subset`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_set_subset`)][abdulaziz2025graphtraversalafp]. -/
 theorem distanceSet_mono_graph (h : G ⊆ H) :
     distanceSet H U v ≤ distanceSet G U v := by
   apply le_distanceSet
@@ -673,20 +759,29 @@ theorem distanceSet_mono_graph (h : G ⊆ H) :
   exact le_trans (distanceSet_le_distance hu) (distance_mono h)
 
 /-- Pointwise comparison of the distances from every source compares the
-set distances (Isabelle `dist_set_leq`). -/
+set distances (Isabelle `dist_set_leq`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`dist_set_leq`)][abdulaziz2025graphtraversalafp]. -/
 theorem dist_set_leq (h : ∀ u ∈ U, distance G u v ≤ distance H u v) :
     distanceSet G U v ≤ distanceSet H U v :=
   le_distanceSet fun u hu => le_trans (distanceSet_le_distance hu) (h u hu)
 
 /-- Pointwise equality of the distances from every source gives equality
-of the set distances (Isabelle `dist_set_eq`). -/
+of the set distances (Isabelle `dist_set_eq`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`dist_set_eq`)][abdulaziz2025graphtraversalafp]. -/
 theorem dist_set_eq (h : ∀ u ∈ U, distance G u v = distance H u v) :
     distanceSet G U v = distanceSet H U v :=
   le_antisymm (dist_set_leq fun u hu => (h u hu).le)
     (dist_set_leq fun u hu => (h u hu).ge)
 
 /-- More sources can't increase the distance either; `distance_set_union`
-in Isabelle is the union case. -/
+in Isabelle is the union case.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_set_union`)][abdulaziz2025graphtraversalafp]. -/
 theorem distanceSet_mono_set (h : U ⊆ W) :
     distanceSet G W v ≤ distanceSet G U v := by
   apply le_distanceSet
@@ -711,13 +806,19 @@ theorem distanceSet_triangle :
 
 /-- Crossing one edge raises the set distance by at most one
 (`distance_set_neighbourhood`; the nonempty-source hypothesis there isn't
-needed, since both sides are `⊤` for the empty set). -/
+needed, since both sides are `⊤` for the empty set).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_set_neighbourhood`)][abdulaziz2025graphtraversalafp]. -/
 theorem distanceSet_edge_le (h : (u, v) ∈ G) :
     distanceSet G U v ≤ distanceSet G U u + 1 :=
   le_trans distanceSet_triangle (by gcongr; exact distance_le_one_of_edge h)
 
 /-- A vertex at finite, positive set distance has a predecessor one step
-closer (`distance_set_parent'`). -/
+closer (`distance_set_parent'`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_set_parent'`)][abdulaziz2025graphtraversalafp]. -/
 theorem distanceSet_parent (h0 : 0 < distanceSet G U v)
     (h : distanceSet G U v ≠ ⊤) :
     ∃ w, distanceSet G U w + 1 = distanceSet G U v ∧ (w, v) ∈ G := by
@@ -739,7 +840,10 @@ theorem distanceSet_parent (h0 : 0 < distanceSet G U v)
 
 /-- Set distance zero means a source that is present in the graph.  Isabelle's
 `distance_set_0` assumes presence in `dVs G`; the statement here doesn't need
-that hypothesis in advance. -/
+that hypothesis in advance.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_set_0`)][abdulaziz2025graphtraversalafp]. -/
 theorem distanceSet_eq_zero_iff :
     distanceSet G U v = 0 ↔ v ∈ U ∧ v ∈ dVs G := by
   constructor
@@ -755,7 +859,10 @@ theorem distanceSet_eq_zero_iff :
       zero_le
 
 /-- A shortest walk from an attaining source meets the source set only
-at its starting vertex (`dist_not_inf'''`). -/
+at its starting vertex (`dist_not_inf'''`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`dist_not_inf'''`)][abdulaziz2025graphtraversalafp]. -/
 theorem distanceSet_shortest_meets_only_at_source
     (h : distanceSet G U v ≠ ⊤) (hu : u ∈ U)
     (hatt : distance G u v = distanceSet G U v) :
@@ -783,7 +890,10 @@ theorem distanceSet_shortest_meets_only_at_source
   omega
 
 /-- An attaining source for the endpoint of a shortest walk also attains
-the set distance at every vertex of the walk (`distance_on_vwalk`). -/
+the set distance at every vertex of the walk (`distance_on_vwalk`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`distance_on_vwalk`)][abdulaziz2025graphtraversalafp]. -/
 theorem distance_on_vwalk (hatt : distanceSet G U v = distance G u v)
     (hu : u ∈ U) (hp : shortestPath G u p v) (hw : w ∈ p) :
     distanceSet G U w = distance G u w := by
@@ -809,7 +919,10 @@ every member of `W` is as far from `U` as `x` is, then adding `W` to the
 sources shortens the distance to the endpoint by exactly the prefix.
 
 The Lean proof computes both sides as natural numbers — the prefix and suffix
-lengths — rather than following Isabelle's proof by contradiction in `enat`. -/
+lengths — rather than following Isabelle's proof by contradiction in `enat`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Dist`,
+`shortest_path_dist_set_union`)][abdulaziz2025graphtraversalafp]. -/
 theorem shortest_path_dist_set_union {p₁ p₂ : List V}
     (hatt : distanceSet G U v = distance G u v) (hu : u ∈ U)
     (hp : shortestPath G u (p₁ ++ x :: p₂) v) (hx : x ∈ W)
@@ -850,7 +963,8 @@ operations `expand_tree` and `next_frontier`, with four specifications for
 those operations.  The proofs then run in a context carrying the BFS
 hypotheses on the graph and sources.  `BFSData` and `BFSContext` keep that
 split: the step, the fueled run, the invariants, the measure, and the initial
-state belong to the data, and the context adds the seven hypotheses.
+state belong to the data, and the context adds the five hypotheses
+this module needs.
 
 That split is also what makes the specification fields honest.  They keep
 their Isabelle hypotheses, including the graph invariant for `G`, and the
@@ -864,7 +978,10 @@ beyond the four specification fields, exactly as in Isabelle.
 Only `DecidableEq VSet` appears here, and only for the algorithm's own
 represented test: `bfsFuel` runs while `current ≠ empty`, and `bfsMeasure`
 asks the same question.  Nothing in BFS needs to compare vertices for
-equality, and the graph ADT needs neither instance. -/
+equality, and the graph ADT needs neither instance.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`, locale `BFS`,
+including the `expand_tree` and `next_frontier` assumptions)][abdulaziz2025graphtraversalafp]. -/
 structure BFSData (V AdjMap VSet : Type*) [DecidableEq VSet] where
   /-- The adjacency-map graph ADT (`Pair_Graph_Specs`). -/
   P : PairGraphData V AdjMap VSet
@@ -924,14 +1041,20 @@ abbrev discovered (β : BFSState AdjMap VSet) : Set V :=
 
 /-- One BFS iteration (`BFS_upd1`): the frontier joins the visited set, the
 DAG gains the frontier's edges to undiscovered neighbours, and those
-neighbours become the new frontier. -/
+neighbours become the new frontier.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_upd1`)][abdulaziz2025graphtraversalafp]. -/
 def step (β : BFSState AdjMap VSet) : BFSState AdjMap VSet where
   visited := D.set2.union β.visited β.current
   parents := D.expand_tree β.parents β.current (D.set2.union β.visited β.current)
   current := D.next_frontier β.current (D.set2.union β.visited β.current)
 
 /-- BFS with explicit fuel.  The test is on represented sets, as in Isabelle:
-the loop runs while `current ≠ empty`. -/
+the loop runs while `current ≠ empty`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`, function
+`BFS`)][abdulaziz2025graphtraversalafp]; the explicit fuel is this module's rendering. -/
 def bfsFuel : ℕ → BFSState AdjMap VSet → BFSState AdjMap VSet
   | 0, β => β
   | n + 1, β => if β.current ≠ D.P.vset.empty then bfsFuel n (D.step β) else β
@@ -948,12 +1071,18 @@ noncomputable def bfsMeasure (β : BFSState AdjMap VSet) : ℕ :=
 `bfsFuel` computes from the data.  The termination theorem below shows
 that this is always enough from a well-formed state whose sets sit inside
 the graph.  Outside that proved class the function still runs the fueled
-steps, truncating if they don't reach an empty frontier. -/
+steps, truncating if they don't reach an empty frontier.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`, function
+`BFS`)][abdulaziz2025graphtraversalafp]; the measure-sized fuel is this module's rendering. -/
 noncomputable def bfs (β : BFSState AdjMap VSet) : BFSState AdjMap VSet :=
   D.bfsFuel (D.bfsMeasure β + 1) β
 
 /-- The initial state: empty DAG, the sources as the frontier, nothing
-visited. -/
+visited.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`initial_state`)][abdulaziz2025graphtraversalafp]. -/
 def initialState : BFSState AdjMap VSet where
   parents := D.P.adjmap.empty
   current := D.srcs
@@ -969,56 +1098,89 @@ to define the last two inside its hypotheses context, although neither
 definition uses a hypothesis; here all eleven sit on `BFSData`, where their
 graph and sources abbreviations already live. -/
 
-/-- Representation invariants, and finiteness of the two represented sets. -/
+/-- Representation invariants, and finiteness of the two represented sets.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_well_formed`)][abdulaziz2025graphtraversalafp]. -/
 def invar_well_formed (β : BFSState AdjMap VSet) : Prop :=
   D.P.vset.invar β.visited ∧ D.P.vset.invar β.current ∧
     D.P.graphInv β.parents ∧ (D.tSet β.current).Finite ∧ (D.tSet β.visited).Finite
 
 /-- The DAG sits inside the graph, and every set in sight sits inside its
-vertices; the sources are always reached. -/
+vertices; the sources are always reached.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_subsets`)][abdulaziz2025graphtraversalafp]. -/
 def invar_subsets (β : BFSState AdjMap VSet) : Prop :=
   D.dag β ⊆ D.graph ∧ D.tSet β.visited ⊆ dVs D.graph ∧
     D.tSet β.current ⊆ dVs D.graph ∧ dVs (D.dag β) ⊆ D.discovered β ∧
     D.sources ⊆ D.discovered β
 
-/-- The frontier is exactly one distance level. -/
+/-- The frontier is exactly one distance level.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_3_1`)][abdulaziz2025graphtraversalafp]. -/
 def invar_3_1 (β : BFSState AdjMap VSet) : Prop :=
   ∀ v ∈ D.tSet β.current, ∀ u, u ∈ D.tSet β.current ↔ D.dist v = D.dist u
 
-/-- Reached vertices are no farther from the sources than the frontier. -/
+/-- Reached vertices are no farther from the sources than the frontier.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_3_2`)][abdulaziz2025graphtraversalafp]. -/
 def invar_3_2 (β : BFSState AdjMap VSet) : Prop :=
   ∀ v ∈ D.tSet β.current, ∀ u ∈ D.discovered β, D.dist u ≤ D.dist v
 
-/-- Visited vertices have no undiscovered neighbours. -/
+/-- Visited vertices have no undiscovered neighbours.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_3_3`)][abdulaziz2025graphtraversalafp]. -/
 def invar_3_3 (β : BFSState AdjMap VSet) : Prop :=
   ∀ v ∈ D.tSet β.visited, neighbourhood D.graph v ⊆ D.discovered β
 
-/-- Reached vertices are at finite distance. -/
+/-- Reached vertices are at finite distance.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_current_reachable`)][abdulaziz2025graphtraversalafp]. -/
 def invar_current_reachable (β : BFSState AdjMap VSet) : Prop :=
   ∀ v ∈ D.discovered β, D.dist v < ⊤
 
-/-- The DAG has no edges leaving the frontier. -/
+/-- The DAG has no edges leaving the frontier.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_current_no_out`)][abdulaziz2025graphtraversalafp]. -/
 def invar_current_no_out (β : BFSState AdjMap VSet) : Prop :=
   ∀ u ∈ D.tSet β.current, ∀ v, (u, v) ∉ D.dag β
 
-/-- Nothing closer than a reached vertex remains unreached. -/
+/-- Nothing closer than a reached vertex remains unreached.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_dist_bounded`)][abdulaziz2025graphtraversalafp]. -/
 def invar_dist_bounded (β : BFSState AdjMap VSet) : Prop :=
   ∀ v ∈ D.discovered β, ∀ u, D.dist u ≤ D.dist v → u ∈ D.discovered β
 
 /-- Any walk from a reached vertex to an unreached one crosses the current
-frontier. -/
+frontier.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_goes_through_current`)][abdulaziz2025graphtraversalafp]. -/
 def invar_goes_through_current (β : BFSState AdjMap VSet) : Prop :=
   ∀ u ∈ D.discovered β, ∀ v, v ∉ D.discovered β →
     ∀ p, VWalkBet D.graph u p v → {x | x ∈ p} ∩ D.tSet β.current ≠ ∅
 
 /-- Non-source vertices that have been reached have the same distance from
-the sources in the DAG as in the graph. -/
+the sources in the DAG as in the graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_dist`)][abdulaziz2025graphtraversalafp]. -/
 def invar_dist (β : BFSState AdjMap VSet) : Prop :=
   ∀ v ∈ dVs D.graph \ D.sources, v ∈ D.discovered β →
     D.dist v = distanceSet (D.dag β) D.sources v
 
 /-- Every DAG walk from a source is shortest in the graph: its edge count is
-the distance of its endpoint from the sources. -/
+the distance of its endpoint from the sources.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_parents_shortest_paths`)][abdulaziz2025graphtraversalafp]. -/
 def invar_parents_shortest_paths (β : BFSState AdjMap VSet) : Prop :=
   ∀ u ∈ D.sources, ∀ p v, VWalkBet (D.dag β) u p v →
     ((p.length - 1 : ℕ) : ℕ∞) = D.dist v
@@ -1033,7 +1195,10 @@ the graph invariant, so those lemmas wait for the context below. -/
 /-- Under the set invariant, "not the empty representation" and "nonempty
 abstraction" are the same thing.  This is what makes the represented-set
 test in `bfsFuel` mean what the algorithm intends; Isabelle gets the same
-fact from `Set_Choose.emptyD`. -/
+fact from `Set_Choose.emptyD`.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `Pair_Graph_Specs`,
+`emptyD`)][abdulaziz2025graphtraversalafp]. -/
 private theorem tSet_eq_empty_iff {s : VSet} (h : D.P.vset.invar s) :
     D.tSet s = ∅ ↔ s = D.P.vset.empty := by
   constructor
@@ -1110,22 +1275,31 @@ theorem bfsFuel_eq_iterate (n : ℕ) (β : BFSState AdjMap VSet) :
 
 /-! ### Call and return conditions, and fuel stability
 
-These lemmas sit on `BFSData`, before any of the seven context
+These lemmas sit on `BFSData`, before any of the five context
 hypotheses about the graph and sources are available, and the data's
 four conditional operation specifications aren't used either.  Fuel
 stability is what lets a run with one sufficient fuel bound be
 identified with a run with any other. -/
 
-/-- The recursive-call condition (`BFS_call_1_conds`). -/
+/-- The recursive-call condition (`BFS_call_1_conds`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_call_1_conds`)][abdulaziz2025graphtraversalafp]. -/
 abbrev BFS_call_1_conds (β : BFSState AdjMap VSet) : Prop :=
   β.current ≠ D.P.vset.empty
 
-/-- The return condition (`BFS_ret_1_conds`). -/
+/-- The return condition (`BFS_ret_1_conds`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_ret_1_conds`)][abdulaziz2025graphtraversalafp]. -/
 abbrev BFS_ret_1_conds (β : BFSState AdjMap VSet) : Prop :=
   β.current = D.P.vset.empty
 
 /-- Every state meets the call condition or the return condition
-(`BFS_cases`). -/
+(`BFS_cases`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_cases`)][abdulaziz2025graphtraversalafp]. -/
 theorem BFS_cases {P : Prop} {β : BFSState AdjMap VSet}
     (hcall : D.BFS_call_1_conds β → P) (hret : D.BFS_ret_1_conds β → P) : P := by
   by_cases h : β.current = D.P.vset.empty
@@ -1184,19 +1358,31 @@ theorem bfsFuel_preserves {Q : BFSState AdjMap VSet → Prop}
 
 end BFSData
 
-/-- Breadth-first search data together with the seven BFS hypotheses, in
-Isabelle's order (the `BFS_axiom` context of `BFS_2.thy`).  The step
-abstraction, the invariants, termination, and correctness run below;
-dot notation
-reaches the `BFSData` definitions above through this inheritance. -/
+/-- Breadth-first search data together with the five hypotheses this
+module needs, keeping the relative order of the corresponding
+hypotheses in Isabelle's `BFS_axiom` context (`BFS_2.thy`).
+
+`srcs_subset` is the source condition for correctness: every abstract
+source lies in `dVs (P.digraphAbs G)`.  It doesn't ask for a source to
+exist, so empty sources are covered by the level characterization and
+the correctness theorems below.  Neighbourhood finiteness isn't a field
+either, because `graph_inv` makes each abstract neighbourhood sit
+inside the abstraction of a represented vertex set, and `finite_vsets`
+makes that abstraction finite; `neighbourhood_graph_finite` records the
+local derivation, since this module doesn't import `Represented.Graph`.
+
+The step abstraction, the invariants, termination, and correctness run
+below; dot notation reaches the `BFSData` definitions above through
+this inheritance.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_axiom`)][abdulaziz2025graphtraversalafp]. -/
 structure BFSContext (V AdjMap VSet : Type*) [DecidableEq VSet]
     extends BFSData V AdjMap VSet where
   graph_inv : P.graphInv G
   finite_graph : P.finiteGraph G
   finite_vsets : P.finiteVSets
   srcs_subset : P.vset.tSet srcs ⊆ dVs (P.digraphAbs G)
-  finite_neighbourhoods : ∀ u, (neighbourhood (P.digraphAbs G) u).Finite
-  srcs_nonempty : P.vset.tSet srcs ≠ ∅
   srcs_invar : P.vset.invar srcs
 
 namespace BFSContext
@@ -1206,11 +1392,29 @@ variable {V AdjMap VSet : Type*} [DecidableEq VSet]
 
 /-! ### Abstraction facts about one step -/
 
+/-- Each abstract neighbourhood is finite.  Under `graph_inv`, the raw
+membership test that defines the abstract graph agrees with membership
+in the stored (or default empty) vertex set, and `finite_vsets` applies
+to that set.  This is the small piece of `PairGraphData.finite_vertices`
+that BFS needs, proved here rather than importing `Represented.Graph`. -/
+private theorem neighbourhood_graph_finite (u : V) :
+    (neighbourhood C.graph u).Finite := by
+  have hinvar : C.P.vset.invar (C.P.neighb C.G u) := by
+    unfold PairGraphData.neighb
+    cases h : C.P.adjmap.lookup C.G u with
+    | none => exact C.P.vset.invar_empty
+    | some s => exact C.graph_inv.2 u s h
+  apply Set.Finite.subset (C.finite_vsets (C.P.neighb C.G u))
+  intro v hv
+  exact (C.P.vset.set_isin hinvar).1 hv
+
 /-- The abstract graph has finitely many vertices: finitely many vertices
-have stored neighbourhoods, and each neighbourhood is finite. -/
+have stored neighbourhoods, and each neighbourhood is finite by
+`neighbourhood_graph_finite`. -/
 theorem finite_dVs_graph : (dVs C.graph).Finite := by
   have hdom : {u | C.P.adjmap.lookup C.G u ≠ none}.Finite := C.finite_graph
-  apply Set.Finite.subset (hdom.union (hdom.biUnion fun u _ => C.finite_neighbourhoods u))
+  apply Set.Finite.subset
+    (hdom.union (hdom.biUnion fun u _ => C.neighbourhood_graph_finite u))
   rintro x ⟨y, h | h⟩
   · exact Or.inl (C.lookup_ne_none_of_mem_graph h)
   · exact Or.inr (Set.mem_biUnion (C.lookup_ne_none_of_mem_graph h) h)
@@ -1306,7 +1510,10 @@ private theorem dist_current_plus_1_new' (h : C.invar_well_formed β)
 
 /-- The same equality in Isabelle's form (`dist_current_plus_1_new`),
 including the subset hypothesis that the
-direct argument doesn't need. -/
+direct argument doesn't need.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`dist_current_plus_1_new`)][abdulaziz2025graphtraversalafp]. -/
 theorem dist_current_plus_1_new (h : C.invar_well_formed β)
     (_hS : C.invar_subsets β) (hB : C.invar_dist_bounded β)
     {v' v : V} (hedge : (v', v) ∈ C.graph) (hv' : v' ∈ C.tSet β.current)
@@ -1361,7 +1568,10 @@ For a newly discovered vertex, its graph distance is its discoverer's
 plus one, the discoverer already had the right distance in the old DAG
 (or is a source, at distance zero in the new DAG thanks to the new
 edge), and enlarging the DAG can only help.  The reverse inequality is
-`distanceSet_mono_graph`, since the DAG sits inside the graph. -/
+`distanceSet_mono_graph`, since the DAG sits inside the graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_dist_holds_upd1_new`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_dist_step (_hcall : β.current ≠ C.P.vset.empty)
     (h : C.invar_well_formed β) (hS : C.invar_subsets β)
     (hB : C.invar_dist_bounded β) (hD : C.invar_dist β) :
@@ -1430,7 +1640,10 @@ private theorem invar_current_reachable_step' (h : C.invar_well_formed β)
     exact ⟨hR a (Or.inr ha), by simp⟩
 
 /-- One step preserves `invar_current_reachable`, in Isabelle's form
-(`invar_current_reachable_holds_upd1`, `BFS_2.thy:431`). -/
+(`invar_current_reachable_holds_upd1`, `BFS_2.thy:431`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_current_reachable_holds_upd1`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_current_reachable_step (_hcall : C.BFS_call_1_conds β)
     (h : C.invar_well_formed β) (_hS : C.invar_subsets β)
     (hR : C.invar_current_reachable β) :
@@ -1473,7 +1686,10 @@ private theorem invar_3_1_step' (h : C.invar_well_formed β)
 /-- One step preserves `invar_3_1`, in Isabelle's form
 (`invar_3_1_holds_upd1_new`, `BFS_2.thy:512`).  The call condition and
 the subset invariant are retained there; the distance argument above
-needs neither. -/
+needs neither.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_3_1_holds_upd1_new`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_3_1_step (_hcall : C.BFS_call_1_conds β)
     (h : C.invar_well_formed β) (_hS : C.invar_subsets β) (h31 : C.invar_3_1 β)
     (h32 : C.invar_3_2 β) (hB : C.invar_dist_bounded β)
@@ -1496,7 +1712,10 @@ private theorem invar_3_2_step' (h : C.invar_well_formed β)
     exact (C.dist_eq_of_mem_current h31' hv hu).ge
 
 /-- One step preserves `invar_3_2`, in Isabelle's form
-(`invar_3_2_holds_upd1_new`, `BFS_2.thy:593`). -/
+(`invar_3_2_holds_upd1_new`, `BFS_2.thy:593`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_3_2_holds_upd1_new`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_3_2_step (_hcall : C.BFS_call_1_conds β)
     (h : C.invar_well_formed β) (_hS : C.invar_subsets β) (h31 : C.invar_3_1 β)
     (h32 : C.invar_3_2 β) (hB : C.invar_dist_bounded β)
@@ -1519,7 +1738,10 @@ private theorem invar_3_3_step' (h : C.invar_well_formed β)
     · exact Or.inr (C.mem_step_current h hcur hedge hx)
 
 /-- One step preserves `invar_3_3`, in Isabelle's form
-(`invar_3_3_holds_upd1`, `BFS_2.thy:633`). -/
+(`invar_3_3_holds_upd1`, `BFS_2.thy:633`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_3_3_holds_upd1`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_3_3_step (_hcall : C.BFS_call_1_conds β)
     (h : C.invar_well_formed β) (_hS : C.invar_subsets β)
     (h33 : C.invar_3_3 β) :
@@ -1548,7 +1770,10 @@ private theorem invar_dist_bounded_step' (h : C.invar_well_formed β)
 
 /-- One step preserves `invar_dist_bounded`, in Isabelle's form
 (`invar_dist_bounded_holds_upd1`, `BFS_2.thy:641`), where `invar_3_3`
-keeps its place in the hypotheses. -/
+keeps its place in the hypotheses.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_dist_bounded_holds_upd1`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_dist_bounded_step (_hcall : C.BFS_call_1_conds β)
     (h : C.invar_well_formed β) (_hS : C.invar_subsets β) (h31 : C.invar_3_1 β)
     (h32 : C.invar_3_2 β) (_h33 : C.invar_3_3 β) (hB : C.invar_dist_bounded β)
@@ -1596,7 +1821,10 @@ Look at an edge of the walk that first leaves the new discovered set.  Its
 source can't be an old vertex: the old invariant applied to that single
 edge would put the source in the old frontier, and then the step would have
 discovered the target.  The source is therefore in the new frontier, and
-it lies on the walk. -/
+it lies on the walk.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_goes_through_active_holds_upd1`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_goes_through_current_step (_hcall : C.BFS_call_1_conds β)
     (h : C.invar_well_formed β) (_hS : C.invar_subsets β)
     (hG : C.invar_goes_through_current β) :
@@ -1623,7 +1851,10 @@ theorem invar_goes_through_current_step (_hcall : C.BFS_call_1_conds β)
 (`invar_current_no_out_holds_upd1`, `BFS_2.thy:997`).  In fact the old
 invariant isn't needed: the old DAG's vertices were all discovered, and a
 new edge starts in the old frontier, while a new frontier vertex wasn't
-discovered at all. -/
+discovered at all.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_current_no_out_holds_upd1`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_current_no_out_step (_hcall : C.BFS_call_1_conds β)
     (h : C.invar_well_formed β) (hS : C.invar_subsets β)
     (_hN : C.invar_current_no_out β) :
@@ -1681,7 +1912,10 @@ the new frontier, so the prefix was a singleton or an old walk and the
 whole walk is old either way; the old invariant then applies to it.  The
 singleton case matters because a source needn't be a vertex of the old DAG
 at all.  This route needs neither the call condition nor
-`invar_current_no_out`, which keep Isabelle's places in the hypotheses. -/
+`invar_current_no_out`, which keep Isabelle's places in the hypotheses.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_parents_shortest_paths_holds_upd1`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_parents_shortest_paths_step (_hcall : C.BFS_call_1_conds β)
     (h : C.invar_well_formed β) (hS : C.invar_subsets β)
     (_hN : C.invar_current_no_out β) (hB : C.invar_dist_bounded β)
@@ -1878,7 +2112,10 @@ theorem bfs_ret (hret : C.BFS_ret_1_conds β) : C.bfs β = β :=
 
 /-- Both top-level unfolding equations on the proved class
 (`BFS_simps`, with well-formedness and subsets in place of a domain
-hypothesis). -/
+hypothesis).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_simps`)][abdulaziz2025graphtraversalafp]. -/
 theorem bfs_simps (h : C.invar_well_formed β) (hS : C.invar_subsets β) :
     (C.BFS_call_1_conds β → C.bfs β = C.bfs (C.step β)) ∧
       (C.BFS_ret_1_conds β → C.bfs β = β) :=
@@ -1993,7 +2230,11 @@ private theorem invar_parents_shortest_paths_bundle_step
     C.invar_parents_shortest_paths_step hcall h.1.1 h.1.2.1 h.2.1
       h.1.2.2.2.2.2.1 h.2.2⟩
 
-/-- The seven invariants in Isabelle's core bundle survive any fueled run. -/
+/-- The seven invariants in Isabelle's core bundle survive any fueled run.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_dist_holds` and `invar_parents_shortest_paths_holds`)][abdulaziz2025graphtraversalafp];
+those theorems carry the bundle in their hypotheses; the fueled conjunction is stated here. -/
 theorem invar_core_bfsFuel (h : C.invar_well_formed β)
     (hS : C.invar_subsets β) (h31 : C.invar_3_1 β) (h32 : C.invar_3_2 β)
     (h33 : C.invar_3_3 β) (hB : C.invar_dist_bounded β)
@@ -2004,7 +2245,11 @@ theorem invar_core_bfsFuel (h : C.invar_well_formed β)
       C.invar_current_reachable (C.bfsFuel n β) :=
   C.bfsFuel_preserves (fun _ => C.invar_core_step) ⟨h, hS, h31, h32, h33, hB, hR⟩ n
 
-/-- The seven invariants in Isabelle's core bundle survive the top-level run. -/
+/-- The seven invariants in Isabelle's core bundle survive the top-level run.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_dist_holds` and `invar_parents_shortest_paths_holds`)][abdulaziz2025graphtraversalafp];
+those theorems carry the bundle in their hypotheses; the conjunction is stated here. -/
 theorem invar_core_bfs (h : C.invar_well_formed β) (hS : C.invar_subsets β)
     (h31 : C.invar_3_1 β) (h32 : C.invar_3_2 β) (h33 : C.invar_3_3 β)
     (hB : C.invar_dist_bounded β) (hR : C.invar_current_reachable β) :
@@ -2015,7 +2260,10 @@ theorem invar_core_bfs (h : C.invar_well_formed β) (hS : C.invar_subsets β)
   C.invar_core_bfsFuel h hS h31 h32 h33 hB hR _
 
 /-- Well-formedness survives any fueled run (`invar_well_formed_holds`,
-`BFS_2.thy:285`). -/
+`BFS_2.thy:285`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_well_formed_holds`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_well_formed_bfsFuel (h : C.invar_well_formed β) (n : ℕ) :
     C.invar_well_formed (C.bfsFuel n β) :=
   C.bfsFuel_preserves (fun _ _ h => C.invar_well_formed_step h) h n
@@ -2025,7 +2273,10 @@ theorem invar_well_formed_bfs (h : C.invar_well_formed β) :
   C.invar_well_formed_bfsFuel h _
 
 /-- The subset invariant survives any fueled run (`invar_subsets_holds`,
-`BFS_2.thy:326`). -/
+`BFS_2.thy:326`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_subsets_holds`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_subsets_bfsFuel (h : C.invar_well_formed β)
     (hS : C.invar_subsets β) (n : ℕ) : C.invar_subsets (C.bfsFuel n β) :=
   (C.bfsFuel_preserves (fun _ => C.invar_subsets_bundle_step) ⟨h, hS⟩ n).2
@@ -2037,7 +2288,11 @@ theorem invar_subsets_bfs (h : C.invar_well_formed β) (hS : C.invar_subsets β)
 whole-run lemma for it, so the hypotheses are the distance-level bundle
 that its step proof actually needs: well-formedness, `invar_3_1`,
 `invar_3_2`, `invar_dist_bounded`, and `invar_current_reachable`.  The
-subset invariant and `invar_3_3` from `invar_core` aren't assumed. -/
+subset invariant and `invar_3_3` from `invar_core` aren't assumed.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_3_1_holds_upd1_new`)][abdulaziz2025graphtraversalafp]; the individual whole-run form is
+derived here. -/
 theorem invar_3_1_bfsFuel (h : C.invar_well_formed β)
     (h31 : C.invar_3_1 β) (h32 : C.invar_3_2 β)
     (hB : C.invar_dist_bounded β) (hR : C.invar_current_reachable β) (n : ℕ) :
@@ -2051,7 +2306,11 @@ theorem invar_3_1_bfs (h : C.invar_well_formed β) (h31 : C.invar_3_1 β)
 
 /-- `invar_3_2` survives any fueled run, again under the distance-level
 bundle rather than the whole core.  Its step proof uses the new
-`invar_3_1`, which is why it can't travel alone. -/
+`invar_3_1`, which is why it can't travel alone.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_3_2_holds_upd1_new`)][abdulaziz2025graphtraversalafp]; the individual whole-run form is
+derived here. -/
 theorem invar_3_2_bfsFuel (h : C.invar_well_formed β)
     (h31 : C.invar_3_1 β) (h32 : C.invar_3_2 β)
     (hB : C.invar_dist_bounded β) (hR : C.invar_current_reachable β) (n : ℕ) :
@@ -2066,7 +2325,11 @@ theorem invar_3_2_bfs (h : C.invar_well_formed β) (h31 : C.invar_3_1 β)
 
 /-- `invar_3_3` survives any fueled run from well-formedness and itself.
 It doesn't need the distance levels, the subset invariant, or the rest
-of the core. -/
+of the core.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_3_3_holds_upd1`)][abdulaziz2025graphtraversalafp]; the individual whole-run form is
+derived here. -/
 theorem invar_3_3_bfsFuel (h : C.invar_well_formed β) (h33 : C.invar_3_3 β)
     (n : ℕ) : C.invar_3_3 (C.bfsFuel n β) :=
   (C.bfsFuel_preserves (fun _ => C.invar_3_3_bundle_step) ⟨h, h33⟩ n).2
@@ -2078,7 +2341,11 @@ theorem invar_3_3_bfs (h : C.invar_well_formed β) (h33 : C.invar_3_3 β) :
 /-- `invar_current_reachable` survives any fueled run from
 well-formedness and itself.  The distance-level theorems above carry it
 because they need finite frontier distances, but preserving finiteness
-doesn't need them back. -/
+doesn't need them back.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_current_reachable_holds_upd1`)][abdulaziz2025graphtraversalafp]; the individual whole-run
+form is derived here. -/
 theorem invar_current_reachable_bfsFuel (h : C.invar_well_formed β)
     (hR : C.invar_current_reachable β) (n : ℕ) :
     C.invar_current_reachable (C.bfsFuel n β) :=
@@ -2093,7 +2360,11 @@ theorem invar_current_reachable_bfs (h : C.invar_well_formed β)
 /-- `invar_dist_bounded` survives any fueled run under the
 distance-level bundle.  In particular it doesn't assume `invar_3_3`,
 even though Isabelle's one-step lemma carries that hypothesis, and it
-doesn't assume the subset invariant either. -/
+doesn't assume the subset invariant either.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_dist_bounded_holds_upd1`)][abdulaziz2025graphtraversalafp]; the individual whole-run form
+is derived here. -/
 theorem invar_dist_bounded_bfsFuel (h : C.invar_well_formed β)
     (h31 : C.invar_3_1 β) (h32 : C.invar_3_2 β)
     (hB : C.invar_dist_bounded β) (hR : C.invar_current_reachable β) (n : ℕ) :
@@ -2108,7 +2379,10 @@ theorem invar_dist_bounded_bfs (h : C.invar_well_formed β)
   C.invar_dist_bounded_bfsFuel h h31 h32 hB hR _
 
 /-- `invar_goes_through_current` survives any fueled run
-(`invar_goes_through_current_holds`, `BFS_2.thy:813`). -/
+(`invar_goes_through_current_holds`, `BFS_2.thy:813`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_goes_through_current_holds`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_goes_through_current_bfsFuel (h : C.invar_well_formed β)
     (hS : C.invar_subsets β) (hG : C.invar_goes_through_current β) (n : ℕ) :
     C.invar_goes_through_current (C.bfsFuel n β) :=
@@ -2121,7 +2395,10 @@ theorem invar_goes_through_current_bfs (h : C.invar_well_formed β)
   C.invar_goes_through_current_bfsFuel h hS hG _
 
 /-- `invar_dist` survives any fueled run (`invar_dist_holds`,
-`BFS_2.thy:969`), with the core invariants carried in Isabelle's order. -/
+`BFS_2.thy:969`), with the core invariants carried in Isabelle's order.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_dist_holds`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_dist_bfsFuel (h : C.invar_well_formed β)
     (hS : C.invar_subsets β) (h31 : C.invar_3_1 β) (h32 : C.invar_3_2 β)
     (h33 : C.invar_3_3 β) (hB : C.invar_dist_bounded β) (hD : C.invar_dist β)
@@ -2137,7 +2414,10 @@ theorem invar_dist_bfs (h : C.invar_well_formed β) (hS : C.invar_subsets β)
   C.invar_dist_bfsFuel h hS h31 h32 h33 hB hD hR _
 
 /-- `invar_current_no_out` survives any fueled run
-(`invar_current_no_out_holds`, `BFS_2.thy:1008`). -/
+(`invar_current_no_out_holds`, `BFS_2.thy:1008`).
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_current_no_out_holds`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_current_no_out_bfsFuel (h : C.invar_well_formed β)
     (hS : C.invar_subsets β) (hN : C.invar_current_no_out β) (n : ℕ) :
     C.invar_current_no_out (C.bfsFuel n β) :=
@@ -2151,7 +2431,10 @@ theorem invar_current_no_out_bfs (h : C.invar_well_formed β)
 
 /-- `invar_parents_shortest_paths` survives any fueled run
 (`invar_parents_shortest_paths_holds`, `BFS_2.thy:1219`), with the
-auxiliary invariants in Isabelle's order. -/
+auxiliary invariants in Isabelle's order.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`invar_parents_shortest_paths_holds`)][abdulaziz2025graphtraversalafp]. -/
 theorem invar_parents_shortest_paths_bfsFuel (h : C.invar_well_formed β)
     (hS : C.invar_subsets β) (hN : C.invar_current_no_out β)
     (h31 : C.invar_3_1 β) (h32 : C.invar_3_2 β) (h33 : C.invar_3_3 β)
@@ -2183,7 +2466,10 @@ the whole-run invariants get fed into. -/
 /-- At a return state, a vertex outside the visited set has no walk from
 a source (`BFS_correct_1_ret_1`, `BFS_2.thy:1249`).  Such a walk would
 have to cross the frontier by `invar_goes_through_current`, and the
-return condition says that frontier is empty. -/
+return condition says that frontier is empty.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_1_ret_1`)][abdulaziz2025graphtraversalafp]. -/
 theorem BFS_correct_1_ret_1 (hS : C.invar_subsets β)
     (hG : C.invar_goes_through_current β) (hret : C.BFS_ret_1_conds β)
     (hu : u ∈ C.sources) {t : V} (ht : t ∉ C.tSet β.visited) :
@@ -2205,7 +2491,10 @@ theorem BFS_correct_1_ret_1 (hS : C.invar_subsets β)
 the sources in the parents DAG as in the graph (`BFS_correct_2_ret_1`,
 `BFS_2.thy:1255`).  Well-formedness and the return condition keep
 Isabelle's places, although `invar_dist` already applies to every
-discovered non-source, visited ones included. -/
+discovered non-source, visited ones included.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_2_ret_1`)][abdulaziz2025graphtraversalafp]. -/
 theorem BFS_correct_2_ret_1 (_h : C.invar_well_formed β)
     (hS : C.invar_subsets β) (hD : C.invar_dist β)
     (_hret : C.BFS_ret_1_conds β) {t : V}
@@ -2217,7 +2506,10 @@ theorem BFS_correct_2_ret_1 (_h : C.invar_well_formed β)
 graph distance of its endpoint (`BFS_correct_3_ret_1`,
 `BFS_2.thy:1263`).  Here too the return condition is Isabelle's
 packaging rather than mathematical content, since the invariant itself
-says this at every state where it holds. -/
+says this at every state where it holds.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_3_ret_1`)][abdulaziz2025graphtraversalafp]. -/
 theorem BFS_correct_3_ret_1 (hP : C.invar_parents_shortest_paths β)
     (_hret : C.BFS_ret_1_conds β) (hu : u ∈ C.sources) {p : List V}
     (hp : VWalkBet (C.dag β) u p v) :
@@ -2230,12 +2522,17 @@ The invariant proofs above cover an arbitrary state.  For the initial run
 the file also keeps a sharper description: the next theorem says outright
 what the `k`-th iterate from the initial state is: the frontier is distance
 level `k`, the visited set is the levels below it, and the DAG holds exactly
-the graph edges that raise the source distance by one and land at level `k`
-or below.  One induction on `k` proves all three at once, with
-`distanceSet_parent` supplying the predecessor that discovers each vertex of
-the next level.  Note that plain iteration applies `step` even to an empty
-frontier; that's harmless, since an empty level means every higher level is
-empty too, and it's what lets the statement cover every `k`. -/
+the graph edges whose source has finite source distance, whose
+destination is one farther away, and whose destination distance is at
+most `k`.  In the formal set the last condition, `C.dist e.2 ≤ k`,
+already forces both distances to be finite; without it, an edge between
+unreachable vertices would slip in through `⊤ = ⊤ + 1`, even though the
+search never records it as a parent edge.  One induction on `k` proves
+all three at once, with `distanceSet_parent` supplying the predecessor
+that discovers each vertex of the next level.  Note that plain iteration
+applies `step` even to an empty frontier; that's harmless, since an
+empty level means every higher level is empty too, and it's what lets
+the statement cover every `k`. -/
 
 private theorem enat_nat_succ (k : ℕ) : (((k + 1 : ℕ)) : ℕ∞) = (k : ℕ∞) + 1 := by
   norm_cast
@@ -2255,9 +2552,14 @@ private theorem enat_cancel_add_one {a : ℕ∞} {k : ℕ} (h : a + 1 = (k : ℕ
     ((ENat.add_le_add_iff_right (by simp)).1 h.ge)
 
 /-- After `k` iterations from the initial state, the frontier is the set of
-vertices at source distance `k`, the visited set is those below `k`, and the
-DAG is exactly the graph edges that raise the source distance by one and
-land no higher than `k`.  The state is also well-formed. -/
+vertices at source distance `k`, the visited set is those below `k`, and
+the DAG is exactly the graph edges `e` with
+`C.dist e.2 = C.dist e.1 + 1` and `C.dist e.2 ≤ k`.  The bound on the
+destination is essential: together with the equation it makes the
+source distance (and the destination distance) finite, so an edge
+between unreachable vertices, where `⊤ = ⊤ + 1`, isn't a parent edge.
+The state is also well-formed.  Empty sources need no separate case;
+all three sets in the characterization are then empty. -/
 theorem iterate_initialState (k : ℕ) :
     C.invar_well_formed ((C.step)^[k] C.initialState) ∧
     C.tSet ((C.step)^[k] C.initialState).visited = {v | C.dist v < k} ∧
@@ -2569,7 +2871,10 @@ theorem bfs_initialState_current_empty :
 
 /-- Initialization (`initial_state_props`): all eleven invariants hold at the
 initial state, and the run from it terminates.  Each invariant is the
-`k = 0` case of the iterate theorems above. -/
+`k = 0` case of the iterate theorems above.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`initial_state_props`)][abdulaziz2025graphtraversalafp]. -/
 theorem initialState_props :
     C.invar_well_formed C.initialState ∧ C.invar_subsets C.initialState ∧
     C.invar_3_1 C.initialState ∧ C.invar_3_2 C.initialState ∧
@@ -2598,7 +2903,10 @@ private theorem exists_iterate_bfs_initialState :
 
 /-- A vertex that isn't visited by the end (`BFS_correct_1`)
 is unreachable from every source.  A walk to it would have to cross the final
-frontier, by `invar_goes_through_current`, and that frontier is empty. -/
+frontier, by `invar_goes_through_current`, and that frontier is empty.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_1`)][abdulaziz2025graphtraversalafp]. -/
 theorem bfs_correct_unvisited {t : V} (hu : u ∈ C.sources)
     (ht : t ∉ C.tSet (C.bfs C.initialState).visited) :
     ¬ ∃ p, VWalkBet C.graph u p t := by
@@ -2616,7 +2924,10 @@ theorem bfs_correct_unvisited {t : V} (hu : u ∈ C.sources)
   exact this rfl
 
 /-- A visited non-source keeps its distance (`BFS_correct_2`): it has the same
-distance from the sources in the final DAG as in the graph. -/
+distance from the sources in the final DAG as in the graph.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_2`)][abdulaziz2025graphtraversalafp]. -/
 theorem bfs_correct_distance {t : V}
     (ht : t ∈ C.tSet (C.bfs C.initialState).visited \ C.sources) :
     distanceSet C.graph C.sources t =
@@ -2629,7 +2940,10 @@ theorem bfs_correct_distance {t : V}
 /-- DAG walks are shortest (`BFS_correct_3`): every walk in the final DAG from a
 source is shortest in the graph — its edge count is the distance of its
 endpoint from the sources.  That's the point of building a DAG rather than a
-tree. -/
+tree.
+
+Source: [M. Abdulaziz, *Elementary Graph Traversal Algorithms* (theory `BFS_2`,
+`BFS_correct_3`)][abdulaziz2025graphtraversalafp]. -/
 theorem bfs_correct_shortest {p : List V} (hu : u ∈ C.sources)
     (hp : VWalkBet (C.dag (C.bfs C.initialState)) u p v) :
     ((p.length - 1 : ℕ) : ℕ∞) = distanceSet C.graph C.sources v := by
