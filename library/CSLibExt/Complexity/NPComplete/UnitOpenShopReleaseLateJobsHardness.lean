@@ -453,30 +453,38 @@ private theorem start_of_mem {g : Tag} (hg : g ∈ tags p B as) (hs : g.sort < 2
     simp only [start, Tag.sort]
     omega
 
+/-- Every slot has a day and an offset strictly below the length of the day. -/
+private theorem exists_day_offset (z : ℕ) : ∃ n δ, δ < mach p B as ∧ z = n * mach p B as + δ :=
+  ⟨z / mach p B as, z % mach p B as, Nat.mod_lt _ (by have := (mach_facts p B as).1; omega),
+    (Nat.div_add_mod' _ _).symm⟩
+
+/-- Compare a slot with an endpoint, allowing the endpoint to be at the end of its day. -/
+private theorem slot_lt_iff {m n d δ o : ℕ} (hδ : δ < m) (ho : o ≤ m) :
+    n * m + δ < d * m + o ↔ n < d ∨ n = d ∧ δ < o := by
+  have step : ∀ a b, a < b → a * m + m ≤ b * m := fun a b h => by
+    rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right _ h
+  rcases Nat.lt_trichotomy n d with h | rfl | h
+  · have := step _ _ h; omega
+  · omega
+  · have := step _ _ h; omega
+
+/-- A slot in a subinterval of one day has that day and an offset in the given interval. -/
+private theorem mem_day_Ico {m n d δ a b : ℕ} (hδ : δ < m) (ha : a ≤ m) (hb : b ≤ m) :
+    n * m + δ ∈ Ico (d * m + a) (d * m + b) ↔ n = d ∧ a ≤ δ ∧ δ < b := by
+  rw [mem_Ico, ← not_lt, slot_lt_iff hδ ha, slot_lt_iff hδ hb]
+  omega
+
 /-- The window of a job without slack contains the slot `δ` of day `day δ`, and of no other day. -/
-private theorem mem_window {g : Tag} (hs : g.sort < 2) (h1 : 1 ≤ (start p B as g).2)
+private theorem mem_window {g : Tag} (hs : g.sort < 2)
     (h2 : (start p B as g).2 ≤ mach p B as) (n : ℕ) {δ : ℕ} (hδ : δ < mach p B as) :
     n * mach p B as + δ ∈ Ico (window p B as g).1 (window p B as g).2 ↔ day p B as δ g = n := by
   have hw : window p B as g = ((start p B as g).1 * mach p B as + (start p B as g).2,
       (start p B as g).1 * mach p B as + (start p B as g).2 + mach p B as) := by
     cases g <;> first | rfl | simp [Tag.sort] at hs
-  rw [hw, mem_Ico, day]
-  generalize (start p B as g).1 = d
-  generalize (start p B as g).2 = o at *
-  generalize mach p B as = m at *
-  have key : ∀ a b, a < b → a * m + m ≤ b * m := fun a b h => by
-    rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right _ h
-  rcases Nat.lt_trichotomy n d with h | rfl | h
-  · have := key _ _ h
-    split_ifs <;> constructor <;> intro <;> omega
-  · split_ifs <;> constructor <;> intro <;> omega
-  · rcases Nat.lt_or_ge (d + 1) n with h' | h'
-    · have := key _ _ h'
-      rw [Nat.succ_mul] at this
-      split_ifs <;> constructor <;> intro <;> omega
-    · obtain rfl : n = d + 1 := by omega
-      rw [Nat.succ_mul]
-      split_ifs <;> constructor <;> intro <;> omega
+  simp only [hw, mem_Ico, day]
+  rw [Nat.add_right_comm _ _ (mach p B as), ← Nat.succ_mul, ← not_lt, slot_lt_iff hδ h2,
+    slot_lt_iff hδ h2]
+  split_ifs <;> omega
 
 /-- The slot `δ` of day `n` lies in a hole. -/
 private def InHole (n δ : ℕ) : Prop := ∃ k < p, (n = 2 * k + 1 ∧ 1 ≤ δ ∧ δ ≤ hole p B as 1) ∨
@@ -553,19 +561,10 @@ private theorem item_le (i z : ℕ) :
       (List.range (2 * p)).countP (fun t => onTime bin (.s i t) &&
         decide (z ∈ slots p B as bin (.s i t))) +
       (if z ∈ gap p B as bin i then 1 else 0) ≤ 1 := by
-  obtain ⟨hm, -⟩ := mach_facts p B as
-  have h0 := phase_anti as (Nat.zero_le i)
   have h1 := phase_anti as (Nat.le_add_right i 1)
-  have hz : z / mach p B as * mach p B as + z % mach p B as = z := by
-    rw [Nat.mul_comm]; exact Nat.div_add_mod _ _
-  have hδ : z % mach p B as < mach p B as := Nat.mod_lt _ (by omega)
-  generalize z / mach p B as = n at hz
-  generalize z % mach p B as = δ at hz hδ
-  subst hz
-  have hu := fun t => mem_window p B as (g := .u i t) (by simp [Tag.sort])
-    (by simp only [start]; omega) (by simp only [start]; omega) n hδ
-  have hs := fun t => mem_window p B as (g := .s i t) (by simp [Tag.sort])
-    (by simp only [start]; omega) (by simp only [start]; omega) n hδ
+  obtain ⟨n, δ, hδ, rfl⟩ := exists_day_offset p B as z
+  have hu := fun t => mem_window p B as (g := .u i t) (by simp [Tag.sort]) (Nat.sub_le ..) n hδ
+  have hs := fun t => mem_window p B as (g := .s i t) (by simp [Tag.sort]) (Nat.sub_le ..) n hδ
   have cu := countP_le_ite (Q := 2 * p) (P := fun t => onTime bin (.u i t) &&
       decide (n * mach p B as + δ ∈ slots p B as bin (.u i t)))
     (if mach p B as - phase as i ≤ δ then n else n - 1)
@@ -580,22 +579,7 @@ private theorem item_le (i z : ℕ) :
       simp only [onTime, slots, Bool.and_eq_true, decide_eq_true_eq, hs, day_s] at ht
       obtain ⟨h2, h3⟩ := ht
       split_ifs at h3 <;> split_ifs <;> omega
-  have hg : n * mach p B as + δ ∈ gap p B as bin i ↔ n = 2 * bin i + 1 ∧
-      mach p B as - phase as i ≤ δ ∧ δ < mach p B as - phase as (i + 1) := by
-    simp only [gap, mem_Ico]
-    generalize 2 * bin i + 1 = a
-    constructor
-    · intro h
-      rcases Nat.lt_trichotomy n a with h' | rfl | h'
-      · have := Nat.mul_le_mul_right (mach p B as) (Nat.succ_le_of_lt h')
-        rw [Nat.succ_mul] at this
-        omega
-      · omega
-      · have := Nat.mul_le_mul_right (mach p B as) (Nat.succ_le_of_lt h')
-        rw [Nat.succ_mul] at this
-        omega
-    · rintro ⟨rfl, h⟩; omega
-  simp only [hg]
+  simp only [gap, mem_day_Ico hδ (Nat.sub_le _ (phase as i)) (Nat.sub_le _ (phase as (i + 1)))]
   split_ifs at * <;> omega
 
 /-- A lane covers each slot at most once, and never its hole. -/
@@ -603,26 +587,13 @@ private theorem lane_le {K ℓ z : ℕ} (hℓ : ℓ ≤ hole p B as 1) :
     (lane p K ℓ).countP (fun g => onTime bin g && decide (z ∈ slots p B as bin g)) +
       (if z ∈ Ico (K * mach p B as + 1) (K * mach p B as + 1 + ℓ) then 1 else 0) ≤ 1 := by
   obtain ⟨hm, -⟩ := mach_facts p B as
-  have hz : z / mach p B as * mach p B as + z % mach p B as = z := by
-    rw [Nat.mul_comm]; exact Nat.div_add_mod _ _
-  have hδ : z % mach p B as < mach p B as := Nat.mod_lt _ (by omega)
-  generalize z / mach p B as = n at hz
-  generalize z % mach p B as = δ at hz hδ
-  subst hz
+  obtain ⟨n, δ, hδ, rfl⟩ := exists_day_offset p B as z
   have hb := fun t ρ (hρ : ρ ≤ ℓ) => mem_window p B as (g := .bg t ρ) (by simp [Tag.sort])
-    (by simp only [start]; omega) (by simp only [start]; omega) n hδ
-  have hh : n * mach p B as + δ ∈ Ico (K * mach p B as + 1) (K * mach p B as + 1 + ℓ) →
+    (by simp only [start]; omega) n hδ
+  have hh : n * mach p B as + δ ∈ Ico (K * mach p B as + 1) (K * mach p B as + 1 + ℓ) ↔
       n = K ∧ 1 ≤ δ ∧ δ ≤ ℓ := by
-    rw [mem_Ico]
-    intro h
-    rcases Nat.lt_trichotomy n K with h' | rfl | h'
-    · have := Nat.mul_le_mul_right (mach p B as) (Nat.succ_le_of_lt h')
-      rw [Nat.succ_mul] at this
-      omega
-    · omega
-    · have := Nat.mul_le_mul_right (mach p B as) (Nat.succ_le_of_lt h')
-      rw [Nat.succ_mul] at this
-      omega
+    rw [Nat.add_assoc, mem_day_Ico hδ (by omega) (by omega)]
+    omega
   rw [lane, List.countP_map]
   have := countP_le_ite (Q := 2 * p + 2) (P := (fun g => onTime bin g &&
       decide (n * mach p B as + δ ∈ slots p B as bin g)) ∘
@@ -633,12 +604,8 @@ private theorem lane_le {K ℓ z : ℕ} (hℓ : ℓ ≤ hole p B as 1) :
       have h := (hb _ _ (by split_ifs <;> omega)).mp ht.2
       rw [day_bg] at h
       split_ifs at h <;> split_ifs <;> omega
-  by_cases h : n * mach p B as + δ ∈ Ico (K * mach p B as + 1) (K * mach p B as + 1 + ℓ)
-  · rw [ite_eq_right (not_not.mpr (hh h))] at this
-    rw [ite_eq_left h]
-    omega
-  · rw [ite_eq_right h]
-    exact this.trans (by split_ifs <;> omega)
+  simp only [hh]
+  split_ifs at this ⊢ <;> omega
 
 private theorem ite_or_le (a b : Prop) [Decidable a] [Decidable b] :
     (if a ∨ b then 1 else 0) ≤ (if a then 1 else 0) + if b then 1 else 0 := by
@@ -779,7 +746,7 @@ private structure Plan : Prop where
 private theorem Plan.mem (h : Plan p B as S) {j : Fin (sched p B as).2.1.length} {n δ : ℕ}
     (hj : ¬Late S j) (hs : (tagAt p B as j).sort < 2) (hδ : δ < mach p B as)
     (hd : day p B as δ (tagAt p B as j) = n) : n * mach p B as + δ ∈ S j := by
-  obtain ⟨h1, h2, -⟩ := start_of_mem p B as (tagAt_mem p B as j) hs
+  obtain ⟨-, h2, -⟩ := start_of_mem p B as (tagAt_mem p B as j) hs
   have hw : (window p B as (tagAt p B as j)).2 =
       (window p B as (tagAt p B as j)).1 + mach p B as := by
     cases hg : tagAt p B as j <;> first | rfl | simp [hg, Tag.sort] at hs
@@ -788,7 +755,7 @@ private theorem Plan.mem (h : Plan p B as S) {j : Fin (sched p B as).2.1.length}
     · exact not_le.mp fun hc => hj ⟨z, hz, Nat.lt_succ_of_le hc⟩
     · rw [h.card, Nat.card_Ico, hw]; omega
   rw [hS]
-  exact (mem_window p B as hs h1 h2 n hδ).mpr hd
+  exact (mem_window p B as hs h2 n hδ).mpr hd
 
 private theorem countP_track (f : Tag → Bool) : (tags p B as).countP (fun g => g.sort == 0 && f g) =
     ∑ i ∈ range as.length, ((List.range (2 * p)).countP (fun t => f (.u i t)) +
@@ -1160,23 +1127,11 @@ private theorem Plan.exists_bins (h : Plan p B as S) (hp : 1 ≤ p) : ∃ z : �
     have hs : (tagAt p B as j).sort = 2 := by rw [hj]; rfl
     rw [hj] at h1 h2
     simp only [window] at h1 h2
-    have hxδ : x / mach p B as * mach p B as + x % mach p B as = x := by
-      rw [Nat.mul_comm]; exact Nat.div_add_mod _ _
-    have hδ : x % mach p B as < mach p B as := Nat.mod_lt _ (by omega)
-    generalize x / mach p B as = n at hxδ
-    generalize x % mach p B as = δ at hxδ hδ
-    subst hxδ
-    have e2 : (2 * k + 2) * mach p B as = (2 * k + 1) * mach p B as + mach p B as := by ring
-    have e3 : (2 * k + 3) * mach p B as = (2 * k + 1) * mach p B as + 2 * mach p B as := by ring
-    have hn1 : 2 * k + 1 ≤ n := by
-      by_contra hc
-      have := Nat.mul_le_mul_right (mach p B as) (show n + 1 ≤ 2 * k + 1 by omega)
-      rw [Nat.succ_mul] at this
-      omega
-    have hn2 : n ≤ 2 * k + 2 := by
-      by_contra hc
-      have := Nat.mul_le_mul_right (mach p B as) (show 2 * k + 3 ≤ n by omega)
-      omega
+    obtain ⟨n, δ, hδ, rfl⟩ := exists_day_offset p B as x
+    have hd (d : ℕ) : n * mach p B as + δ < d * mach p B as ↔ n < d := by
+      simpa using slot_lt_iff (n := n) (d := d) hδ (Nat.zero_le _)
+    have hn1 : 2 * k + 1 ≤ n := not_lt.mp ((hd _).not.mp (not_lt.mpr h1))
+    have hn2 := (hd _).mp (lt_of_lt_of_le h2 (Nat.sub_le _ _))
     simp only [slots, holes, mem_union, mem_Ico, mem_biUnion, mem_filter, mem_range]
     by_cases hf : δ + phase as 0 < mach p B as
     · left
@@ -1189,6 +1144,7 @@ private theorem Plan.exists_bins (h : Plan p B as S) (hp : 1 ≤ p) : ∃ z : �
       obtain rfl : n = 2 * k + 1 := by
         by_contra hc
         obtain rfl : n = 2 * k + 2 := by omega
+        rw [Nat.succ_mul (2 * k + 2)] at h2
         omega
       obtain ⟨i, hi, h3, h4⟩ := exists_block p B as (δ := δ) (by omega) hδ
       have hb : _ + passed S i (2 * k + 2) ≤ _ :=
@@ -1374,109 +1330,68 @@ private theorem sum_blocks_tail (F : ℕ → ℕ) (n m : ℕ) :
   simp only [Nat.add_assoc]
 
 /-- The coordinates of a block: `0, 1, 2` and the dummies. -/
-private theorem sum_block_split (F : ℕ → ℕ) {n : ℕ} (hn : 3 ≤ n) :
-    ∑ r ∈ range (n + 1), F r = F 0 + F 1 + F 2 + ∑ d ∈ range (n - 2), F (3 + d) := by
+private theorem sum_block_split (F : ℕ → ℕ) {n : ℕ} (hn : 3 ≤ n) (b : ℕ) :
+    ∑ r ∈ range (n + 1), F (b + r) = F b + F (b + 1) + F (b + 2) +
+      ∑ d ∈ range (n - 2), F (b + 3 + d) := by
   rw [show n + 1 = 3 + (n - 2) by omega, sum_range_add]
-  simp [sum_range_succ]
+  simp [sum_range_succ, Nat.add_assoc]
 
 variable {n : ℕ} {es : List (ℕ × ℕ)}
 
-/-- Summing over the first coordinates of the triples. -/
-private theorem sum_fst (hn : 3 ≤ n) (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) (F : ℕ → ℕ) :
-    ((colorTriples n es).map fun t => F t.1).sum =
-      2 * ∑ i ∈ range (3 * n * es.length), F i +
-        3 * ∑ j ∈ range (es.length * (n + 1)), F (3 * n * es.length + j) := by
-  have hport : ∀ c, ((portTriples n es c).map fun t => F t.1).sum =
-      ∑ e ∈ range es.length, (F (3 * n * es.length + e * (n + 1)) +
-        F (3 * n * es.length + e * (n + 1) + 1) +
-        ∑ d ∈ range (n - 2), F (3 * n * es.length + e * (n + 1) + 3 + d)) := by
-    intro c
-    simp only [portTriples, sum_map_flatMap_range, List.map_map, sum_map_range,
-      Function.comp_def]
-    rw [sum_comm]
-    refine sum_congr rfl fun e he => ?_
-    have hm : es.getD e (0, 0) ∈ es := by
-      rw [List.getD_eq_getElem _ _ (mem_range.mp he)]; exact List.getElem_mem _
-    obtain ⟨h1, h2, h3⟩ := hes _ hm
-    rw [← sum_ends h1 h2 h3 _ _ fun d => F (3 * n * es.length + e * (n + 1) + 3 + d)]
-    refine sum_congr rfl fun v _ => ?_
-    split_ifs <;> rfl
-  simp only [colorTriples, List.map_append, List.sum_append, hport, freeTriples, passTriples,
-    absorbTriples, sum_map_flatMap_range, List.map_map, sum_map_range, Function.comp_def]
-  have hg := sum_grid F n es.length
-  rw [sum_blocks_tail]
-  have hb : ∀ e, ∑ r ∈ range (n + 1), F (3 * n * es.length + e * (n + 1) + r) =
-      F (3 * n * es.length + e * (n + 1) + 2) + (F (3 * n * es.length + e * (n + 1)) +
-        F (3 * n * es.length + e * (n + 1) + 1) +
-        ∑ d ∈ range (n - 2), F (3 * n * es.length + e * (n + 1) + 3 + d)) := by
-    intro e
-    rw [sum_block_split (fun r => F (3 * n * es.length + e * (n + 1) + r)) hn]
-    simp only [Nat.add_zero, ← Nat.add_assoc]
-    omega
-  simp only [hb, sum_add_distrib]
-  omega
+/-- The first two port coordinates contribute two endpoint pairs and one pair per dummy. -/
+private theorem sum_port_coordinates (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
+    (G : ℕ → ℕ → ℕ) (c : ℕ) :
+    ((portTriples n es c).map fun t => G t.1 t.2.1).sum =
+      ∑ e ∈ range es.length,
+        let b := 3 * n * es.length + e * (n + 1)
+        G b (b + c) + G (b + 1) (b + c) + ∑ d ∈ range (n - 2), G (b + 3 + d) (b + 3 + d) := by
+  simp only [portTriples, sum_map_flatMap_range, List.map_map, sum_map_range, Function.comp_def]
+  rw [sum_comm]
+  refine sum_congr rfl fun e he => ?_
+  have hm : es.getD e (0, 0) ∈ es := by
+    rw [List.getD_eq_getElem _ _ (mem_range.mp he)]; exact List.getElem_mem _
+  obtain ⟨h1, h2, h3⟩ := hes _ hm
+  let b := 3 * n * es.length + e * (n + 1)
+  rw [← sum_ends h1 h2 h3 _ _ fun d => G (b + 3 + d) (b + 3 + d)]
+  refine sum_congr rfl fun v _ => ?_
+  split_ifs <;> rfl
 
-/-- Summing over the second coordinates of the triples. -/
-private theorem sum_snd (hn : 3 ≤ n) (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) (F : ℕ → ℕ) :
-    ((colorTriples n es).map fun t => F t.2.1).sum =
-      2 * ∑ i ∈ range (3 * n * es.length), F i +
-        3 * ∑ j ∈ range (es.length * (n + 1)), F (3 * n * es.length + j) := by
-  have hport : ∀ c, ((portTriples n es c).map fun t => F t.2.1).sum =
-      ∑ e ∈ range es.length, (F (3 * n * es.length + e * (n + 1) + c) +
-        F (3 * n * es.length + e * (n + 1) + c) +
-        ∑ d ∈ range (n - 2), F (3 * n * es.length + e * (n + 1) + 3 + d)) := by
-    intro c
-    simp only [portTriples, sum_map_flatMap_range, List.map_map, sum_map_range,
-      Function.comp_def]
-    rw [sum_comm]
-    refine sum_congr rfl fun e he => ?_
-    have hm : es.getD e (0, 0) ∈ es := by
-      rw [List.getD_eq_getElem _ _ (mem_range.mp he)]; exact List.getElem_mem _
-    obtain ⟨h1, h2, h3⟩ := hes _ hm
-    rw [← sum_ends h1 h2 h3 _ _ fun d => F (3 * n * es.length + e * (n + 1) + 3 + d)]
-    refine sum_congr rfl fun v _ => ?_
-    split_ifs <;> rfl
-  have hrot : ∀ c, ∑ v ∈ range n, ∑ e ∈ range es.length,
-      F (3 * ((e + 1) % es.length * n + v) + c) =
-      ∑ v ∈ range n, ∑ e ∈ range es.length, F (3 * (e * n + v) + c) :=
-    fun c => sum_congr rfl fun v _ => sum_rotate (fun e => F (3 * (e * n + v) + c)) _
-  simp only [colorTriples, List.map_append, List.sum_append, hport, freeTriples, passTriples,
-    absorbTriples, sum_map_flatMap_range, List.map_map, sum_map_range, Function.comp_def, hrot]
-  have hg := sum_grid F n es.length
-  rw [sum_blocks_tail]
-  have hb : ∀ e, ∑ r ∈ range (n + 1), F (3 * n * es.length + e * (n + 1) + r) =
-      F (3 * n * es.length + e * (n + 1) + 0) + F (3 * n * es.length + e * (n + 1) + 1) +
-        F (3 * n * es.length + e * (n + 1) + 2) +
-        ∑ d ∈ range (n - 2), F (3 * n * es.length + e * (n + 1) + 3 + d) := by
-    intro e
-    rw [sum_block_split (fun r => F (3 * n * es.length + e * (n + 1) + r)) hn]
-    simp only [← Nat.add_assoc]
-  simp only [hb, sum_add_distrib]
-  omega
-
-/-- Summing over the third coordinates of the triples. -/
-private theorem sum_thd (F : ℕ → ℕ) :
-    ((colorTriples n es).map fun t => F t.2.2).sum =
-      2 * ∑ i ∈ range (3 * n * es.length), F i +
-        3 * ∑ j ∈ range (es.length * (n + 1)), F (3 * n * es.length + j) := by
-  have hport : ∀ c, ((portTriples n es c).map fun t => F t.2.2).sum =
+/-- All three coordinates have the same weighted sum: twice the grid and three times the tail. -/
+private theorem sum_color_coordinates (hn : 3 ≤ n)
+    (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) (F : ℕ → ℕ) :
+    let total := 2 * ∑ i ∈ range (3 * n * es.length), F i +
+      3 * ∑ j ∈ range (es.length * (n + 1)), F (3 * n * es.length + j)
+    ((colorTriples n es).map fun t => F t.1).sum = total ∧
+      ((colorTriples n es).map fun t => F t.2.1).sum = total ∧
+      ((colorTriples n es).map fun t => F t.2.2).sum = total := by
+  have hfst := sum_port_coordinates hes (fun x _ => F x)
+  have hsnd := sum_port_coordinates hes (fun _ y => F y)
+  have hthd : ∀ c, ((portTriples n es c).map fun t => F t.2.2).sum =
       ∑ v ∈ range n, ∑ e ∈ range es.length, F (3 * (e * n + v) + c) := by
     intro c
     simp only [portTriples, sum_map_flatMap_range, List.map_map, sum_map_range,
       Function.comp_def]
     refine sum_congr rfl fun v _ => sum_congr rfl fun e _ => ?_
     split_ifs <;> rfl
-  simp only [colorTriples, List.map_append, List.sum_append, hport, freeTriples, passTriples,
-    absorbTriples, sum_map_flatMap_range, List.map_map, sum_map_range, Function.comp_def]
+  have hrot : ∀ c, ∑ v ∈ range n, ∑ e ∈ range es.length,
+      F (3 * ((e + 1) % es.length * n + v) + c) =
+      ∑ v ∈ range n, ∑ e ∈ range es.length, F (3 * (e * n + v) + c) :=
+    fun c => sum_congr rfl fun v _ => sum_rotate (fun e => F (3 * (e * n + v) + c)) _
   have hg := sum_grid F n es.length
-  rw [sum_blocks_tail]
-  have hb : ∀ e, ∑ r ∈ range (n + 1), F (3 * n * es.length + e * (n + 1) + r) =
-      ∑ v ∈ range n, F (3 * n * es.length + e * (n + 1) + v) +
-        F (3 * n * es.length + e * (n + 1) + n) := fun e => sum_range_succ _ _
-  have hs : ∑ v ∈ range n, ∑ e ∈ range es.length, F (3 * n * es.length + e * (n + 1) + v) =
-      ∑ e ∈ range es.length, ∑ v ∈ range n, F (3 * n * es.length + e * (n + 1) + v) := sum_comm
-  simp only [hb, sum_add_distrib, hs]
-  omega
+  simp only [colorTriples, List.map_append, List.sum_append, hfst, hsnd, hthd, freeTriples,
+    passTriples, absorbTriples, sum_map_flatMap_range, List.map_map, sum_map_range,
+    Function.comp_def, hrot, sum_blocks_tail]
+  rw [← and_assoc]
+  constructor
+  · simp only [sum_block_split F hn, sum_add_distrib, Nat.add_zero] at hg ⊢
+    constructor <;> omega
+  · have hb : ∀ e, ∑ r ∈ range (n + 1), F (3 * n * es.length + e * (n + 1) + r) =
+        ∑ v ∈ range n, F (3 * n * es.length + e * (n + 1) + v) +
+          F (3 * n * es.length + e * (n + 1) + n) := fun e => sum_range_succ _ _
+    have hs : ∑ v ∈ range n, ∑ e ∈ range es.length, F (3 * n * es.length + e * (n + 1) + v) =
+        ∑ e ∈ range es.length, ∑ v ∈ range n, F (3 * n * es.length + e * (n + 1) + v) := sum_comm
+    simp only [hb, sum_add_distrib, hs]
+    omega
 
 /-- Bounds and multiplicities of a coordinate, from its summation rule. -/
 private theorem coord_counts {l : List (ℕ × ℕ × ℕ)} {f : ℕ × ℕ × ℕ → ℕ} {a b : ℕ}
@@ -1524,9 +1439,10 @@ private theorem colorTriples_counts (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 �
       ∀ k < (4 * n + 1) * es.length, ((colorTriples n es).filter
         (fun t => decide (t.2.2 = k))).length = if k < 3 * n * es.length then 2 else 3 := by
   have hq : (4 * n + 1) * es.length = 3 * n * es.length + es.length * (n + 1) := by ring
-  obtain ⟨b1, c1⟩ := coord_counts (sum_fst hn hes)
-  obtain ⟨b2, c2⟩ := coord_counts (sum_snd hn hes)
-  obtain ⟨b3, c3⟩ := coord_counts (sum_thd (n := n) (es := es))
+  have hsum := sum_color_coordinates hn hes
+  obtain ⟨b1, c1⟩ := coord_counts fun F => (hsum F).1
+  obtain ⟨b2, c2⟩ := coord_counts fun F => (hsum F).2.1
+  obtain ⟨b3, c3⟩ := coord_counts fun F => (hsum F).2.2
   rw [hq]
   exact ⟨fun t ht => ⟨b1 t ht, b2 t ht, b3 t ht⟩, c1, c2, c3⟩
 
@@ -1857,32 +1773,26 @@ private theorem poly_grid {f : α → ℕ → ℕ → ℕ × ℕ × ℕ}
   rw [List.map_flatMap]
   exact List.flatMap_congr fun v _ => by rw [List.map_map]; rfl
 
-private theorem poly_pass (c : ℕ) :
-    PolyRaw fun a => (passTriples (n a) (m a) c).map (tripleOnes (q a)) := by
+/-- Pass and absorb triples use the same vertex-edge grid and first coordinate. -/
+private theorem poly_pass_absorb (c : ℕ) :
+    (PolyRaw fun a => (passTriples (n a) (m a) c).map (tripleOnes (q a))) ∧
+      PolyRaw fun a => (absorbTriples (n a) (m a) c).map (tripleOnes (q a)) := by
   have hf : PolyRaw fun p : (α × List Bool) × List Bool => p.1.1 :=
     PolyRaw.comp PolyRaw.fst PolyRaw.fst
   have hv : Unary fun p : (α × List Bool) × List Bool => p.1.2.length :=
     Unary.len (PolyRaw.comp PolyRaw.fst PolyRaw.snd)
   have he : Unary fun p : (α × List Bool) × List Bool => p.2.length := Unary.len PolyRaw.snd
   have hc := unary_cell (hn.comp hf) c he hv
-  exact poly_grid (q := q) hn hm (f := fun a v e => (3 * (e * n a + v) + c, 3 * (e * n a + v) + c,
-    3 * n a * m a + e * (n a + 1) + v))
-    (poly_triple (hq.comp hf) hc hc ((unary_block (hn.comp hf) (hm.comp hf) he).add hv))
-
-private theorem poly_absorb (c : ℕ) :
-    PolyRaw fun a => (absorbTriples (n a) (m a) c).map (tripleOnes (q a)) := by
-  have hf : PolyRaw fun p : (α × List Bool) × List Bool => p.1.1 :=
-    PolyRaw.comp PolyRaw.fst PolyRaw.fst
-  have hv : Unary fun p : (α × List Bool) × List Bool => p.1.2.length :=
-    Unary.len (PolyRaw.comp PolyRaw.fst PolyRaw.snd)
-  have he : Unary fun p : (α × List Bool) × List Bool => p.2.length := Unary.len PolyRaw.snd
-  have hc := unary_cell (hn.comp hf) c he hv
-  have hs : Unary fun p : (α × List Bool) × List Bool => (p.2.length + 1) % m p.1.1 :=
-    (he.add (.const 1)).of_le (PolyRaw.comp (PolyRaw.pair (he.add (.const 1)).raw
-      (hm.comp hf).raw) BinaryNatArith.natMod_raw) fun _ => Nat.mod_le _ _
-  exact poly_grid (q := q) hn hm (f := fun a v e => (3 * (e * n a + v) + c,
-    3 * ((e + 1) % m a * n a + v) + c, 3 * (e * n a + v) + c))
-    (poly_triple (hq.comp hf) hc (unary_cell (hn.comp hf) c hs hv) hc)
+  constructor
+  · exact poly_grid (q := q) hn hm (f := fun a v e => (3 * (e * n a + v) + c,
+      3 * (e * n a + v) + c, 3 * n a * m a + e * (n a + 1) + v))
+      (poly_triple (hq.comp hf) hc hc ((unary_block (hn.comp hf) (hm.comp hf) he).add hv))
+  · have hs : Unary fun p : (α × List Bool) × List Bool => (p.2.length + 1) % m p.1.1 :=
+      (he.add (.const 1)).of_le (PolyRaw.comp (PolyRaw.pair (he.add (.const 1)).raw
+        (hm.comp hf).raw) BinaryNatArith.natMod_raw) fun _ => Nat.mod_le _ _
+    exact poly_grid (q := q) hn hm (f := fun a v e => (3 * (e * n a + v) + c,
+      3 * ((e + 1) % m a * n a + v) + c, 3 * (e * n a + v) + c))
+      (poly_triple (hq.comp hf) hc (unary_cell (hn.comp hf) c hs hv) hc)
 
 /-- The place of the vertex `v` in the block of an edge with ends `uv`: `a` and `b` for the two
 ends, and one place each, from `3` on, for the other vertices. -/
@@ -1986,8 +1896,9 @@ private theorem poly_dataOf {n : α → ℕ} {es : α → List (ℕ × ℕ)} (hn
   have three {f : ℕ → α → List (List Bool)} (hf : ∀ c, PolyRaw (f c)) :
       PolyRaw fun a => (f 0 a ++ f 1 a) ++ f 2 a :=
     PolyRaw.append (PolyRaw.append (hf 0) (hf 1)) (hf 2)
+  obtain ⟨hpass, habsorb⟩ := forall_and.mp (poly_pass_absorb hn hm hq)
   have ht := PolyRaw.append (PolyRaw.append (PolyRaw.append (three (poly_free hn hm hq))
-    (three (poly_pass hn hm hq))) (three (poly_absorb hn hm hq))) (three (poly_port hn hq hes))
+    (three hpass)) (three habsorb)) (three (poly_port hn hq hes))
   have hp := (((Unary.const 9).mul hn).add (.const 3)).mul hm
   have hB := unary_binVal hq (.const 85) (hq.sub (PolyRaw.const 1)) (hq.sub (PolyRaw.const 1))
     (hq.sub (PolyRaw.const 1)) (.const 5)
