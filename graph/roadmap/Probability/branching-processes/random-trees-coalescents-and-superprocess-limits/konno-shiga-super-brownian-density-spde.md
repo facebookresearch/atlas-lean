@@ -25,7 +25,7 @@ with $\dot W$ a space-time white noise, meaning that for every $\phi\in C_c^\inf
 - [First Borel–Cantelli lemma for outer measures](../../foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 - [Lévy's characterization of multidimensional Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md)
 - [Itô's formula for continuous semimartingales with bounded derivatives](../../stochastic-calculus/it-s-formula/ito-formula-for-continuous-semimartingales-bound.md)
-- [Uniqueness for martingale problems by duality](../../markov-chains/martingale-problems/uniqueness-of-martingale-problems-by-duality.md)
+- [Uniqueness for martingale problems on a metric space by duality](../../markov-chains/martingale-problems/uniqueness-for-martingale-problems-on-a-metric-space-by-duality.md)
 
 ## Expansion
 

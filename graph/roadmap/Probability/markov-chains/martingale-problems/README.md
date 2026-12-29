@@ -13,5 +13,6 @@
 - [Product rule for martingale-problem martingales and continuous finite-variation factors](product-rule-for-mp-martingales-and-continuous-f.md)
 - [Regular conditional laws of a martingale-problem solution at a stopping time](regular-conditional-laws-of-a-martingale-problem.md)
 - [Solutions of a stochastic differential equation solve the martingale problem](strong-solutions-solve-the-martingale-problem.md)
-- [Uniqueness for martingale problems by duality](uniqueness-of-martingale-problems-by-duality.md)
+- [Uniqueness for martingale problems on a metric space by duality](uniqueness-for-martingale-problems-on-a-metric-space-by-duality.md)
+- [The duality identity for two martingale problems with dual generators](duality-identity-from-dual-generators.md)
 - [Well-posed martingale problems give strong Markov families](well-posed-martingale-problems-yield-strong-mark.md)

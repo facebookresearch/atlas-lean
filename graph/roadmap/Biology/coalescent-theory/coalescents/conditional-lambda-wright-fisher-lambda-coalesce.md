@@ -43,7 +43,7 @@ The statement assumes a solution; it does not assert that one exists. Existence 
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Global existence and uniqueness for homogeneous linear ODEs](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
 - [Uniqueness in Pitman's representation](eq-of-merger-rate-eq.md)
-- [Uniqueness for martingale problems by duality](../../../Probability/markov-chains/martingale-problems/uniqueness-of-martingale-problems-by-duality.md)
+- [Uniqueness for martingale problems on a metric space by duality](../../../Probability/markov-chains/martingale-problems/uniqueness-for-martingale-problems-on-a-metric-space-by-duality.md)
 
 ## Sources
 
