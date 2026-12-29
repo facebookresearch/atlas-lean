@@ -16,6 +16,7 @@ public import MathlibExt.AlgebraicGeometry.DerivedNativeComplexTruncation
 public import MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalCoefficientFamilyComposition
 public import MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalCoefficientFamilyUnit
 public import MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalIdentitySourceTransportEquivalence
+public import MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalOrdinaryCoefficientSource
 
 /-!
 # Wanted native classical comparison for the universally glueable DG moduli locus
@@ -29,6 +30,8 @@ The composition law `classical_coefficient_family_composition` is proved in the 
 `DerivedClassicalComplexComparisonClassicalCoefficientFamilyComposition`.
 The normalized scalar interval `classical_scalar_frame_interval` is constructed in
 `MathlibExt.AlgebraicGeometry.ClassicalScalarFrameInterval`.
+The ordinary coefficient source identifies degree zero by the Moore projection
+and gives vanishing in every other degree.
 No equivalence is asserted for unrestricted ordinary-coefficient M_k or
 for a general T-action after forgetting that action.
 
@@ -67,11 +70,6 @@ def_wanted classical_etale_pullback_system
 def_wanted classical_affine_etale_module_source
     (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (A : CommRingCat.{u}) :
   AffineEtaleModuleSource O A
-
-
-/-- Normalize N(const A) by its actual Moore coefficient projection in every degree. -/
-def_wanted classical_ordinary_coefficient_source (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (A : CommAlgCat.{u} k) : OrdinaryCoefficientSource N A
 
 
 /-- Choose an actual point of the scalar-category Reedy frame. -/
