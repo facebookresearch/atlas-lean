@@ -14,11 +14,11 @@ The input is a finite list of positive fractions in an effective coding; there i
 
 ## Proof depends on
 
-- [Every recognizable predicate many-one reduces to the halting set](../../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
+Dependencies not recorded.
 
 ## Expansion
 
-A good expansion links a page for the simulation of Turing machines or counter machines by Fractran programs started at $2$, such as an adaptation of [Fractran simulation with halting from arbitrary starting values](../../../computability/generalized-collatz-problem/fractran-simulation-from-arbitrary-inputs.md) to a fixed starting value, and a page for the computability, uniformly in the program and in $t$, of halting on $2$ within $t$ steps.
+A good expansion adds and links the pages that a proof of the theorem needs. Neither read source proves it: Endrullis and Hendriks credit it to Grabmayer et al., who credit it to Conway's Fractran paper (see Sources), and that paper was not read here.
 
 ## Sources
 
