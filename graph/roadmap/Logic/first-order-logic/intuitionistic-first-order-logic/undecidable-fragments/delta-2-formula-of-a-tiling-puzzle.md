@@ -45,7 +45,7 @@ $$
 \Phi_G = \zeta_1 \to \zeta_2 \to \dots \to \zeta_k \to \mathit{start}.
 $$
 
-The pages that use $\Phi_G$ hold for every such listing.
+The pages that use $\Phi_G$ hold for every such listing, except where a page fixes its own listing.
 
 ## Depends on
 

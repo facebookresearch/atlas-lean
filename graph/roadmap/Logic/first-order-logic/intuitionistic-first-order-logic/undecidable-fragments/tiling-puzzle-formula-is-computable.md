@@ -16,7 +16,11 @@ where $\overline{\Phi_G}$ is the [monadic translation](monadic-translation-of-ea
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
+
+## Expansion
+
+A good expansion adds and links the pages that a proof of the computability of $G \mapsto \Phi_G$ and $G \mapsto \overline{\Phi_G}$ needs. The read source calls the reduction effective (proof of Theorem 4.5, p. 13) and gives no proof of its computability.
 
 ## Sources
 
