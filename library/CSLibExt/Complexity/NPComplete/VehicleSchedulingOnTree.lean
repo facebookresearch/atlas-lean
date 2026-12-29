@@ -354,6 +354,18 @@ private theorem val_uVert (as : List ℕ) (j : Fin as.length) :
 private theorem val_vVert (as : List ℕ) (j : Fin as.length) :
     (vVert as j).val = 2 * j.val + 2 := rfl
 
+private theorem uVert_injective (as : List ℕ) : Function.Injective (uVert as) := by
+  intro a b
+  simp [Fin.ext_iff, val_uVert]
+
+private theorem vVert_injective (as : List ℕ) : Function.Injective (vVert as) := by
+  intro a b
+  simp [Fin.ext_iff, val_vVert]
+
+private theorem uVert_ne_vVert (as : List ℕ) (a b : Fin as.length) : uVert as a ≠ vVert as b := by
+  rw [Ne, Fin.ext_iff, val_uVert, val_vVert]
+  omega
+
 private theorem adj_zero_u (as : List ℕ) (j : Fin as.length) :
     (Graph (inst as)).Adj 0 (uVert as j) := by
   rw [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
@@ -364,7 +376,7 @@ private theorem adj_zero_u (as : List ℕ) (j : Fin as.length) :
 private theorem adj_u_v (as : List ℕ) (j : Fin as.length) :
     (Graph (inst as)).Adj (uVert as j) (vVert as j) := by
   rw [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
-  refine ⟨by intro h; have := congrArg Fin.val h; simp [uVert, vVert] at this, .inl ?_⟩
+  refine ⟨uVert_ne_vVert as j j, .inl ?_⟩
   rw [mem_edgePairs_iff]
   exact .inr ⟨j.val, j.isLt, rfl, rfl⟩
 
@@ -518,6 +530,15 @@ private theorem exists_path_crossCost (as : List ℕ) (x y : Fin ((inst as).1.le
 
 /-! #### Soundness: feasible tree schedule yields a partition -/
 
+private theorem sublist_sum_iff (as : List ℕ) (n : ℕ) :
+    (∃ s : List ℕ, s.Sublist as ∧ s.sum = n) ↔
+      ∃ E : Finset (Fin as.length), ∑ j ∈ E, as.getD j.val 0 = n := by
+  have h := List.exists_sublist_map_sum_eq_iff (List.finRange as.length)
+    (List.nodup_finRange _) as.get n
+  rw [List.map_get_finRange] at h
+  simpa only [List.mem_finRange, implies_true, true_and, List.get_eq_getElem,
+    List.getD_eq_getElem as 0 (Fin.isLt _)] using h
+
 private theorem sum_double_getD (as : List ℕ) :
     ∑ j : Fin as.length, 2 * as.getD j.val 0 = 2 * as.sum := by
   have htot : ∑ j : Fin as.length, as.getD j.val 0 = as.sum := by
@@ -525,7 +546,23 @@ private theorem sum_double_getD (as : List ℕ) :
     exact Finset.sum_congr rfl fun j _ => List.getD_eq_getElem _ _ j.isLt
   rw [← Finset.mul_sum, htot]
 
-private theorem after_crossCost_lower (as : List ℕ) (m q : ℕ) (hqm : q ≤ m)
+-- Charge one step to each branch, using the endpoint on that branch to distinguish the steps.
+private theorem branch_cost_lower (as : List ℕ) {s : Finset ℕ} {cost : ℕ → ℕ} (v : ℕ → ℕ)
+    (h : ∀ j : Fin as.length, ∃ k ∈ s, branch (v k) = some j.val ∧ cost k = arm as (v k)) :
+    2 * as.sum ≤ ∑ k ∈ s, cost k := by
+  choose f hmem hstep using h
+  rw [← sum_double_getD]
+  refine Finset.sum_le_sum_of_injOn f ?_ (Finset.image_subset_iff.mpr fun j _ => hmem j)
+    ?_ (fun _ _ _ => Nat.zero_le _)
+  · intro i _ j _ he
+    have hi := (hstep i).1
+    rw [he] at hi
+    exact Fin.ext (Option.some.inj (hi.symm.trans (hstep j).1))
+  · intro j _
+    have hb := (hstep j).1.trans (branch_u j.val).symm
+    rw [(hstep j).2, arm_eq_of_branch_eq as hb, arm_u]
+
+private theorem after_crossCost_lower (as : List ℕ) (m q : ℕ)
     (vert : ℕ → Fin ((inst as).1.length + 1)) (hq : vert q = 0) (hend : vert (m + 1) = 0)
     (hreach : ∀ j : Fin as.length, ∃ k ∈ Finset.Ico (q + 1) (m + 1),
       branch (vert k) = some j.val) :
@@ -538,97 +575,37 @@ private theorem after_crossCost_lower (as : List ℕ) (m q : ℕ) (hqm : q ≤ m
     exact ⟨k, Finset.mem_filter.mpr ⟨hk, hbr⟩⟩
   have henter : 2 * as.sum ≤
       ∑ k ∈ Finset.Ico q (m + 1), enterCost as (vert k) (vert (k + 1)) := by
-    let f (j : Fin as.length) : ℕ := (grp j).min' (hne j) - 1
-    have hmem (j : Fin as.length) : (grp j).min' (hne j) ∈ grp j := Finset.min'_mem _ _
-    have hge (j : Fin as.length) : q + 1 ≤ (grp j).min' (hne j) :=
-      (Finset.mem_Ico.mp (Finset.mem_filter.mp (hmem j)).1).1
-    have hlt (j : Fin as.length) : (grp j).min' (hne j) < m + 1 :=
-      (Finset.mem_Ico.mp (Finset.mem_filter.mp (hmem j)).1).2
-    have hbr (j : Fin as.length) : branch (vert (f j + 1)) = some j.val := by
-      have : f j + 1 = (grp j).min' (hne j) := Nat.sub_add_cancel (by have := hge j; omega)
-      rw [this]; exact (Finset.mem_filter.mp (hmem j)).2
-    have hsub : Finset.univ.image f ⊆ Finset.Ico q (m + 1) := by
-      intro k hk
-      obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hk
-      have := hge j; have := hlt j
-      exact Finset.mem_Ico.mpr ⟨by change q ≤ (grp j).min' (hne j) - 1; omega,
-        by change (grp j).min' (hne j) - 1 < m + 1; omega⟩
-    have hinj : Set.InjOn f ↑(Finset.univ : Finset (Fin as.length)) := by
-      intro j₁ _ j₂ _ he
-      have h1 := hbr j₁; have h2 := hbr j₂
-      rw [he] at h1
-      exact Fin.ext (Option.some.inj (h1.symm.trans h2))
-    have hval (j : Fin as.length) :
-        enterCost as (vert (f j)) (vert (f j + 1)) = 2 * as.getD j.val 0 := by
-      have hdiff : branch (vert (f j)) ≠ branch (vert (f j + 1)) := by
-        rw [hbr j]
-        by_cases h0 : f j = q
-        · rw [h0, hq]; simp [branch_zero]
-        · intro he
-          have h0' : (grp j).min' (hne j) - 1 ≠ q := h0
-          have hfge : q + 1 ≤ f j := by
-            have := hge j; change q + 1 ≤ (grp j).min' (hne j) - 1; omega
-          have hflt : f j < m + 1 := by
-            have := hlt j; change (grp j).min' (hne j) - 1 < m + 1; omega
-          have hfmem : f j ∈ grp j := Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨hfge, hflt⟩, he⟩
-          have hmin := Finset.min'_le (grp j) (f j) hfmem
-          have := hge j
-          change (grp j).min' (hne j) ≤ (grp j).min' (hne j) - 1 at hmin
-          omega
-      rw [enterCost, ite_eq_right hdiff]
-      have hbeq : branch (vert (f j + 1)) = branch (2 * j.val + 1) := by rw [hbr j, branch_u]
-      rw [arm_eq_of_branch_eq as hbeq, arm_u]
-    calc 2 * as.sum
-        = ∑ j : Fin as.length, 2 * as.getD j.val 0 := (sum_double_getD as).symm
-      _ = ∑ j : Fin as.length, enterCost as (vert (f j)) (vert (f j + 1)) :=
-          Finset.sum_congr rfl fun j _ => (hval j).symm
-      _ = ∑ k ∈ Finset.univ.image f, enterCost as (vert k) (vert (k + 1)) :=
-          (Finset.sum_image (f := fun k => enterCost as (vert k) (vert (k + 1))) hinj).symm
-      _ ≤ ∑ k ∈ Finset.Ico q (m + 1), enterCost as (vert k) (vert (k + 1)) :=
-          Finset.sum_le_sum_of_subset hsub
+    refine branch_cost_lower as (fun k => vert (k + 1)) fun j => ?_
+    let k := (grp j).min' (hne j)
+    have hk : k ∈ grp j := Finset.min'_mem _ _
+    obtain ⟨hkm, hbr⟩ := Finset.mem_filter.mp hk
+    obtain ⟨hge, hlt⟩ := Finset.mem_Ico.mp hkm
+    refine ⟨k - 1, Finset.mem_Ico.mpr ⟨by omega, by omega⟩, ?_⟩
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ k)]
+    refine ⟨hbr, ite_eq_right ?_⟩
+    rw [hbr]
+    by_cases h0 : k - 1 = q
+    · rw [h0, hq]; simp [branch_zero]
+    · intro he
+      have hmem : k - 1 ∈ grp j := Finset.mem_filter.mpr
+        ⟨Finset.mem_Ico.mpr ⟨by omega, by omega⟩, he⟩
+      have : k ≤ k - 1 := Finset.min'_le _ _ hmem
+      omega
   have hexit : 2 * as.sum ≤
       ∑ k ∈ Finset.Ico q (m + 1), exitCost as (vert k) (vert (k + 1)) := by
-    let g (j : Fin as.length) : ℕ := (grp j).max' (hne j)
-    have hmem (j : Fin as.length) : g j ∈ grp j := Finset.max'_mem _ _
-    have hge (j : Fin as.length) : q + 1 ≤ g j :=
-      (Finset.mem_Ico.mp (Finset.mem_filter.mp (hmem j)).1).1
-    have hlt (j : Fin as.length) : g j < m + 1 :=
-      (Finset.mem_Ico.mp (Finset.mem_filter.mp (hmem j)).1).2
-    have hbr (j : Fin as.length) : branch (vert (g j)) = some j.val :=
-      (Finset.mem_filter.mp (hmem j)).2
-    have hsub : Finset.univ.image g ⊆ Finset.Ico q (m + 1) := by
-      intro k hk
-      obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hk
-      have := hge j; have := hlt j
-      exact Finset.mem_Ico.mpr ⟨by omega, by omega⟩
-    have hinj : Set.InjOn g ↑(Finset.univ : Finset (Fin as.length)) := by
-      intro j₁ _ j₂ _ he
-      have h1 := hbr j₁; have h2 := hbr j₂
-      rw [he] at h1
-      exact Fin.ext (Option.some.inj (h1.symm.trans h2))
-    have hval (j : Fin as.length) :
-        exitCost as (vert (g j)) (vert (g j + 1)) = 2 * as.getD j.val 0 := by
-      have hdiff : branch (vert (g j)) ≠ branch (vert (g j + 1)) := by
-        rw [hbr j]
-        by_cases hlast : g j = m
-        · rw [hlast, hend]; simp [branch_zero]
-        · intro he
-          have hgmem : g j + 1 ∈ grp j := Finset.mem_filter.mpr
-            ⟨Finset.mem_Ico.mpr ⟨by have := hge j; omega, by have := hlt j; omega⟩, he.symm⟩
-          have hmax := Finset.le_max' (grp j) (g j + 1) hgmem
-          change g j + 1 ≤ g j at hmax
-          omega
-      rw [exitCost, ite_eq_right hdiff]
-      have hbeq : branch (vert (g j)) = branch (2 * j.val + 1) := by rw [hbr j, branch_u]
-      rw [arm_eq_of_branch_eq as hbeq, arm_u]
-    calc 2 * as.sum
-        = ∑ j : Fin as.length, 2 * as.getD j.val 0 := (sum_double_getD as).symm
-      _ = ∑ j : Fin as.length, exitCost as (vert (g j)) (vert (g j + 1)) :=
-          Finset.sum_congr rfl fun j _ => (hval j).symm
-      _ = ∑ k ∈ Finset.univ.image g, exitCost as (vert k) (vert (k + 1)) :=
-          (Finset.sum_image (f := fun k => exitCost as (vert k) (vert (k + 1))) hinj).symm
-      _ ≤ ∑ k ∈ Finset.Ico q (m + 1), exitCost as (vert k) (vert (k + 1)) :=
-          Finset.sum_le_sum_of_subset hsub
+    refine branch_cost_lower as (fun k => vert k) fun j => ?_
+    let k := (grp j).max' (hne j)
+    have hk : k ∈ grp j := Finset.max'_mem _ _
+    obtain ⟨hkm, hbr⟩ := Finset.mem_filter.mp hk
+    obtain ⟨hge, hlt⟩ := Finset.mem_Ico.mp hkm
+    refine ⟨k, Finset.mem_Ico.mpr ⟨by omega, hlt⟩, hbr, ite_eq_right ?_⟩
+    rw [hbr]
+    by_cases hlast : k = m
+    · rw [hlast, hend]; simp [branch_zero]
+    · intro he
+      have hmem : k + 1 ∈ grp j := Finset.mem_filter.mpr
+        ⟨Finset.mem_Ico.mpr ⟨by omega, by omega⟩, he.symm⟩
+      exact Nat.not_succ_le_self k (Finset.le_max' _ _ hmem)
   have hsum : ∑ k ∈ Finset.Ico q (m + 1), crossCost as (vert k) (vert (k + 1)) =
       (∑ k ∈ Finset.Ico q (m + 1), exitCost as (vert k) (vert (k + 1))) +
       (∑ k ∈ Finset.Ico q (m + 1), enterCost as (vert k) (vert (k + 1))) :=
@@ -759,8 +736,10 @@ private theorem sound (as : List ℕ) (hf : VehicleSchedulingOnTreeFeasible (ins
       have heq := congrArg Fin.val (π.injective hv_eq)
       change k = k + 1 at heq
       omega
+  let posU (j : Fin as.length) : ℕ := (π.symm (uVert as j)).val
+  have hposU_inj : Function.Injective posU :=
+    Fin.val_injective.comp (π.symm.injective.comp (uVert_injective as))
   have hpre_S0 : 3 * ∑ j ∈ E, w j ≤ S 0 := by
-    let posU (j : Fin as.length) : ℕ := (π.symm (uVert as j)).val
     have hposU_img : E.image posU = Finset.range q := by
       ext k
       simp only [Finset.mem_image, Finset.mem_range, E, Finset.mem_filter, Finset.mem_univ,
@@ -774,14 +753,8 @@ private theorem sound (as : List ℕ) (hf : VehicleSchedulingOnTreeFeasible (ins
         have : π.symm (uVert as j) = ⟨k, hkm⟩ := by
           rw [← hj, hvert_lt hkm, π.symm_apply_apply]
         simpa [posU] using congrArg Fin.val this
-    have hposU_inj : Set.InjOn posU ↑E := by
-      intro j₁ _ j₂ _ he
-      have := π.symm.injective (Fin.ext he)
-      have := congrArg Fin.val this
-      simp only [uVert] at this
-      exact Fin.ext (by omega)
     have hbij : ∑ k ∈ Finset.range q, arm as (vert k) = ∑ j ∈ E, w j := by
-      rw [← hposU_img, Finset.sum_image (f := fun k => arm as (vert k)) hposU_inj]
+      rw [← hposU_img, Finset.sum_image (f := fun k => arm as (vert k)) hposU_inj.injOn]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [hvert_lt (π.symm _).isLt, π.apply_symm_apply, uVert, arm_u]
     have hhand : ∑ k ∈ Finset.range q, handling (inst as) (vert k) = ∑ j ∈ E, w j := by
@@ -819,47 +792,23 @@ private theorem sound (as : List ℕ) (hf : VehicleSchedulingOnTreeFeasible (ins
         exitCost as 0 (vert 0) + enterCost as 0 (vert 0) := rfl
     omega
   have hhand_L : ∑ j ∈ L, w j ≤ ∑ k ∈ Finset.Ico (q + 1) (m + 1), handling (inst as) (vert k) := by
-    let f (j : Fin as.length) : ℕ := (π.symm (uVert as j)).val
-    have hsub : L.image f ⊆ Finset.Ico (q + 1) (m + 1) := by
-      intro k hk
-      obtain ⟨j, hjL, rfl⟩ := Finset.mem_image.mp hk
-      have hge : q ≤ (π.symm (uVert as j)).val := Nat.le_of_not_lt (Finset.mem_filter.mp hjL).2
-      have hne : (π.symm (uVert as j)).val ≠ q := by
-        intro he
-        have : uVert as j = 0 := π.symm.injective (Fin.ext he)
-        have := congrArg Fin.val this; simp [uVert] at this
-      exact Finset.mem_Ico.mpr ⟨by change q + 1 ≤ (π.symm (uVert as j)).val; omega,
-        (π.symm _).isLt⟩
-    have hinj : Set.InjOn f ↑L := by
-      intro j₁ _ j₂ _ he
-      have := π.symm.injective (Fin.ext he)
-      have := congrArg Fin.val this
-      simp only [uVert] at this
-      exact Fin.ext (by omega)
-    calc ∑ j ∈ L, w j
-        = ∑ j ∈ L, handling (inst as) (vert (f j)) := by
-          refine Finset.sum_congr rfl fun j _ => ?_
-          rw [hvert_lt (π.symm _).isLt, π.apply_symm_apply, uVert, handling_u as j.isLt]
-      _ = ∑ k ∈ L.image f, handling (inst as) (vert k) :=
-          (Finset.sum_image (f := fun k => handling (inst as) (vert k)) hinj).symm
-      _ ≤ ∑ k ∈ Finset.Ico (q + 1) (m + 1), handling (inst as) (vert k) :=
-          Finset.sum_le_sum_of_subset hsub
+    refine Finset.sum_le_sum_of_injOn posU hposU_inj.injOn ?_ ?_ (fun _ _ _ => Nat.zero_le _)
+    · refine Finset.image_subset_iff.mpr fun j hjL => ?_
+      have hge : q ≤ posU j := Nat.le_of_not_lt (Finset.mem_filter.mp hjL).2
+      have hne : posU j ≠ q := fun he =>
+        (adj_zero_u as j).ne (π.symm.injective (Fin.ext he.symm))
+      exact Finset.mem_Ico.mpr ⟨by omega, (π.symm _).isLt⟩
+    · intro j _
+      rw [hvert_lt (π.symm _).isLt, π.apply_symm_apply, uVert, handling_u as j.isLt]
   have hcross_after : 4 * as.sum ≤
       ∑ k ∈ Finset.Ico q (m + 1), crossCost as (vert k) (vert (k + 1)) := by
-    refine after_crossCost_lower as m q hqm vert hvert_q hvert_end fun j => ?_
+    refine after_crossCost_lower as m q vert hvert_q hvert_end fun j => ?_
     refine ⟨(π.symm (vVert as j)).val, Finset.mem_Ico.mpr ⟨hv_after j, (π.symm _).isLt⟩, ?_⟩
     rw [hvert_lt (π.symm _).isLt, π.apply_symm_apply, vVert, branch_v]
   have hr0 : 3 * as.sum ≤ S 0 := by simpa [release_zero] using hrel 0
   have hh0 : handling (inst as) 0 = 5 * as.sum + 1 := handling_zero as
   have hWE : ∑ j ∈ E, w j = as.sum := by omega
-  have hmap : (List.finRange as.length).map (fun j => as.getD j.val 0) = as := by
-    apply List.ext_getElem
-    · simp
-    · intro k _ hk; simp
-  obtain ⟨s, hs, hsum⟩ := (List.exists_sublist_map_sum_eq_iff (List.finRange as.length)
-    (List.nodup_finRange _) (fun j => as.getD j.val 0) _).mpr
-    ⟨E, fun j _ => List.mem_finRange j, rfl⟩
-  rw [hmap] at hs
+  obtain ⟨s, hs, hsum⟩ := (sublist_sum_iff as _).mpr ⟨E, rfl⟩
   refine ⟨s, hs, ?_⟩
   have hmul : ∑ j ∈ E, w j = 2 * ∑ j ∈ E, as.getD j.val 0 := by
     simp only [w, ← Finset.mul_sum]
@@ -885,35 +834,41 @@ private def startStep (as : List ℕ)
           crossCost as (π ⟨k, by omega⟩) (π ⟨k + 1, h⟩))
     else 0
 
+-- For released tasks on distinct branches, each visit costs a round trip plus handling.
+private theorem runEnd_map (as : List ℕ) (v : Fin as.length → Fin ((inst as).1.length + 1))
+    (hbr : ∀ j, branch (v j) = some j.val) (l : List (Fin as.length))
+    (t : ℕ) (prev : Fin ((inst as).1.length + 1)) (hrel : ∀ j, release (inst as) (v j) ≤ t)
+    (hprev : ∀ j ∈ l, branch prev ≠ branch (v j)) (hnd : l.Nodup) :
+    runEnd as (l.map v) t prev = t + arm as prev +
+      (l.map fun j => 2 * arm as (v j) + handling (inst as) (v j)).sum := by
+  induction l generalizing t prev with
+  | nil =>
+    by_cases h : branch prev = branch 0
+    · simp [runEnd, crossCost, exitCost, enterCost, h, arm_eq_of_branch_eq as h, arm_zero]
+    · simp [runEnd, crossCost, exitCost, enterCost, h, arm_zero]
+  | cons j l ih =>
+    obtain ⟨hj, hnd'⟩ := List.nodup_cons.mp hnd
+    have hnext : ∀ k ∈ l, branch (v j) ≠ branch (v k) := by
+      intro k hk he
+      rw [hbr, hbr] at he
+      exact hj (Fin.ext (Option.some.inj he) ▸ hk)
+    have hcross : crossCost as prev (v j) = arm as prev + arm as (v j) := by
+      simp [crossCost, exitCost, enterCost, hprev j (List.mem_cons_self ..)]
+    simp only [List.map_cons, runEnd, List.sum_cons, hcross]
+    rw [max_eq_right (by have := hrel j; omega), ih _ _ (fun k => by have := hrel k; omega)
+      hnext hnd']
+    omega
+
 private theorem runEnd_uList (as : List ℕ) (l : List (Fin as.length))
     (t : ℕ) (prev : Fin ((inst as).1.length + 1))
     (hprev : ∀ j ∈ l, branch prev ≠ branch (uVert as j)) (hnd : l.Nodup) :
     runEnd as (l.map (uVert as)) t prev =
       t + arm as prev + 3 * (l.map fun j => 2 * as.getD j.val 0).sum := by
-  induction l generalizing t prev with
-  | nil =>
-    simp only [List.map_nil, runEnd, List.sum_nil, mul_zero, add_zero]
-    by_cases h0 : prev = 0
-    · subst h0; simp [crossCost_self, arm_zero]
-    · have hne : branch prev ≠ branch 0 := by
-        rcases vertex_cases as prev with h | ⟨j, hj⟩ | ⟨j, hj⟩
-        · exact (h0 h).elim
-        · rw [hj, uVert, branch_u, branch_zero]; simp
-        · rw [hj, vVert, branch_v, branch_zero]; simp
-      simp [crossCost, exitCost, enterCost, hne, arm_zero]
-  | cons j l ih =>
-    obtain ⟨hjnot, hnd'⟩ := List.nodup_cons.mp hnd
-    have hne : branch prev ≠ branch (2 * j.val + 1) := hprev j (List.mem_cons_self ..)
-    have hcross : crossCost as prev (2 * j.val + 1) = arm as prev + 2 * as.getD j.val 0 := by
-      simp [crossCost, exitCost, enterCost, hne, arm_u]
-    have hnext : ∀ k ∈ l, branch (uVert as j) ≠ branch (uVert as k) := by
-      intro k hk he
-      have : j = k := Fin.ext (Option.some.inj (by simpa [uVert, branch_u] using he))
-      exact hjnot (this ▸ hk)
-    simp only [List.map_cons, runEnd, val_uVert, release_u as j.isLt, Nat.zero_max, hcross,
-      handling_u as j.isLt, ih _ _ hnext hnd', List.sum_cons]
-    rw [show arm as (2 * j.val + 1) = 2 * as.getD j.val 0 from arm_u as j.val]
-    omega
+  have hrel (j : Fin as.length) : release (inst as) (uVert as j) ≤ t := by
+    rw [val_uVert, release_u as j.isLt]; exact Nat.zero_le _
+  rw [runEnd_map as (uVert as) (fun j => branch_u j.val) l t prev hrel hprev hnd]
+  simp only [val_uVert, arm_u, handling_u as (Fin.isLt _), List.sum_map_add, List.sum_map_mul_left]
+  omega
 
 private theorem runEnd_append_zero (as : List ℕ) (pre post : List (Fin ((inst as).1.length + 1)))
     (t : ℕ) (prev : Fin ((inst as).1.length + 1)) :
@@ -930,31 +885,10 @@ private theorem runEnd_vList (as : List ℕ) (l : List (Fin as.length))
     (hprev : ∀ j ∈ l, branch prev ≠ branch (vVert as j)) (hnd : l.Nodup) :
     runEnd as (l.map (vVert as)) t prev =
       t + arm as prev + 2 * (l.map fun j => 2 * as.getD j.val 0).sum := by
-  induction l generalizing t prev with
-  | nil =>
-    simp only [List.map_nil, runEnd, List.sum_nil, mul_zero, add_zero]
-    by_cases h0 : prev = 0
-    · subst h0; simp [crossCost_self, arm_zero]
-    · have hne : branch prev ≠ branch 0 := by
-        rcases vertex_cases as prev with h | ⟨j, hj⟩ | ⟨j, hj⟩
-        · exact (h0 h).elim
-        · rw [hj, uVert, branch_u, branch_zero]; simp
-        · rw [hj, vVert, branch_v, branch_zero]; simp
-      simp [crossCost, exitCost, enterCost, hne, arm_zero]
-  | cons j l ih =>
-    obtain ⟨hjnot, hnd'⟩ := List.nodup_cons.mp hnd
-    have hne : branch prev ≠ branch (2 * j.val + 2) := hprev j (List.mem_cons_self ..)
-    have hcross : crossCost as prev (2 * j.val + 2) = arm as prev + 2 * as.getD j.val 0 := by
-      simp [crossCost, exitCost, enterCost, hne, arm_v]
-    have hnext : ∀ k ∈ l, branch (vVert as j) ≠ branch (vVert as k) := by
-      intro k hk he
-      have : j = k := Fin.ext (Option.some.inj (by simpa [vVert, branch_v] using he))
-      exact hjnot (this ▸ hk)
-    simp only [List.map_cons, runEnd, val_vVert, release_v as j.isLt, hcross,
-      handling_v as j.isLt, add_zero, List.sum_cons]
-    rw [max_eq_right (by omega : 8 * as.sum + 1 ≤ _), ih _ _ (by omega) hnext hnd']
-    rw [val_vVert, arm_v]
-    omega
+  have hrel (j : Fin as.length) : release (inst as) (vVert as j) ≤ t := by
+    rw [val_vVert, release_v as j.isLt]; exact ht
+  rw [runEnd_map as (vVert as) (fun j => branch_v j.val) l t prev hrel hprev hnd]
+  simp only [val_vVert, arm_v, handling_v as (Fin.isLt _), add_zero, List.sum_map_mul_left]
 
 private theorem runEnd_uv_append_v (as : List ℕ) (l e : List (Fin as.length))
     (t : ℕ) (ht : 8 * as.sum + 1 ≤ t) (hndl : l.Nodup) (hnde : e.Nodup)
@@ -1001,20 +935,31 @@ private theorem runEnd_uv_append_v (as : List ℕ) (l e : List (Fin as.length))
 
 private theorem nodup_uv_flatMap (as : List ℕ) (l : List (Fin as.length)) (hnd : l.Nodup) :
     (l.flatMap fun j => [uVert as j, vVert as j]).Nodup := by
-  have hu_inj : Function.Injective (uVert as) := fun a b h => by
-    have := congrArg Fin.val h; simp [uVert] at this; exact Fin.ext (by omega)
-  have hv_inj : Function.Injective (vVert as) := fun a b h => by
-    have := congrArg Fin.val h; simp [vVert] at this; exact Fin.ext (by omega)
-  have hu_ne_v (a b : Fin as.length) : uVert as a ≠ vVert as b := fun h => by
-    have := congrArg Fin.val h; simp [uVert, vVert] at this; omega
   induction l with
   | nil => simp
   | cons j l ih =>
     obtain ⟨hj, hnd'⟩ := List.nodup_cons.mp hnd
     simp only [List.flatMap_cons, List.cons_append, List.nil_append, List.nodup_cons,
       List.mem_cons, List.mem_flatMap, List.not_mem_nil, or_false, not_or, not_exists, not_and]
-    refine ⟨⟨hu_ne_v j j, fun k hk => ⟨fun h => hj (hu_inj h ▸ hk), hu_ne_v j k⟩⟩,
-      fun k hk => ⟨fun h => hu_ne_v k j h.symm, fun h => hj (hv_inj h ▸ hk)⟩, ih hnd'⟩
+    refine ⟨⟨uVert_ne_vVert as j j, fun k hk =>
+      ⟨fun h => hj (uVert_injective as h ▸ hk), uVert_ne_vVert as j k⟩⟩,
+      fun k hk => ⟨(uVert_ne_vVert as k j).symm, fun h => hj (vVert_injective as h ▸ hk)⟩, ih hnd'⟩
+
+-- Resuming after the task at position k gives the same completion time as the full run.
+private theorem runEnd_drop (as : List ℕ)
+    (π : Fin ((inst as).1.length + 1) ≃ Fin ((inst as).1.length + 1))
+    (k : ℕ) (hk : k < (inst as).1.length + 1) :
+    runEnd as (List.ofFn π) 0 0 = runEnd as ((List.ofFn π).drop (k + 1))
+      (startStep as π k + handling (inst as) (π ⟨k, hk⟩)) (π ⟨k, hk⟩) := by
+  induction k with
+  | zero =>
+    conv_lhs =>
+      rw [← List.drop_zero (l := List.ofFn π), List.drop_eq_getElem_cons (by simp),
+        List.getElem_ofFn, runEnd]
+    simp [startStep]
+  | succ k ih =>
+    rw [startStep, dite_eq_left hk, ih (by omega), List.drop_eq_getElem_cons (by simpa using hk),
+      List.getElem_ofFn, runEnd]
 
 private theorem feasible_of_runEnd (as : List ℕ) (ord : List (Fin ((inst as).1.length + 1)))
     (hlen : ord.length = (inst as).1.length + 1) (hnd : ord.Nodup)
@@ -1026,57 +971,12 @@ private theorem feasible_of_runEnd (as : List ℕ) (ord : List (Fin ((inst as).1
     exact Fin.ext (List.Nodup.getElem_inj_iff hnd |>.mp hab)
   let π : Fin n ≃ Fin n := Equiv.ofBijective (fun k => ord[k.val]'(by omega))
     (Finite.injective_iff_bijective.mp hinj)
-  have hrem : ∀ (r k : ℕ) (hk : k < n) (hr : n - k = r + 1) (t : ℕ) (prev : Fin n),
-      (k = 0 ∧ t = 0 ∧ prev = 0 ∨
-        ∃ hk' : k - 1 < n, k ≥ 1 ∧ prev = π ⟨k - 1, hk'⟩ ∧
-          t = startStep as π (k - 1) + handling (inst as) (π ⟨k - 1, hk'⟩)) →
-      runEnd as (ord.drop k) t prev =
-        startStep as π (n - 1) + handling (inst as) (π ⟨n - 1, by omega⟩) +
-          crossCost as (π ⟨n - 1, by omega⟩) 0 := by
-    intro r
-    induction r with
-    | zero =>
-      intro k hk hr t prev hcond
-      have hkn : k = n - 1 := by clear hcond; omega
-      have hdrop : ord.drop k = [π ⟨k, hk⟩] := by
-        rw [List.drop_eq_getElem_cons (by omega), List.drop_eq_nil_of_le (by omega)]
-        rfl
-      rw [hdrop, runEnd, runEnd]
-      have hs : max (release (inst as) (π ⟨k, hk⟩)) (t + crossCost as prev (π ⟨k, hk⟩)) =
-          startStep as π k := by
-        rcases hcond with ⟨rfl, rfl, rfl⟩ | ⟨hk', hk1, rfl, rfl⟩
-        · simp [startStep]
-        · cases k with
-          | zero => omega
-          | succ k' =>
-            rw [startStep, dite_eq_left hk]
-            rfl
-      rw [hs]
-      have hfin : (⟨k, hk⟩ : Fin n) = ⟨n - 1, by omega⟩ := Fin.ext hkn
-      rw [hfin]
-      congr 1; congr 1; exact congrArg (startStep as π) hkn
-    | succ r ih =>
-      intro k hk hr t prev hcond
-      have hdrop : ord.drop k = π ⟨k, hk⟩ :: ord.drop (k + 1) := by
-        rw [List.drop_eq_getElem_cons (by omega)]; rfl
-      rw [hdrop, runEnd]
-      have hs : max (release (inst as) (π ⟨k, hk⟩)) (t + crossCost as prev (π ⟨k, hk⟩)) =
-          startStep as π k := by
-        rcases hcond with ⟨rfl, rfl, rfl⟩ | ⟨hk', hk1, rfl, rfl⟩
-        · simp [startStep]
-        · cases k with
-          | zero => omega
-          | succ k' =>
-            rw [startStep, dite_eq_left hk]
-            rfl
-      rw [hs]
-      have hk1 : k + 1 < n := by clear hcond hs; omega
-      have hr1 : n - (k + 1) = r + 1 := by clear hcond hs; omega
-      exact ih (k + 1) hk1 hr1 _ _ (.inr ⟨hk, by omega, rfl, rfl⟩)
-  have hgo_end : startStep as π (n - 1) + handling (inst as) (π ⟨n - 1, by omega⟩) +
-      crossCost as (π ⟨n - 1, by omega⟩) 0 = runEnd as ord 0 0 := by
-    have := hrem (n - 1) 0 (by omega) (by omega) 0 0 (.inl ⟨rfl, rfl, rfl⟩)
-    simpa using this.symm
+  have hord : List.ofFn π = ord := by
+    apply List.ext_getElem
+    · simp [hlen, n]
+    · intro k _ _; rw [List.getElem_ofFn]; rfl
+  rw [← hord, runEnd_drop as π (inst as).1.length (Nat.lt_succ_self _),
+    List.drop_eq_nil_of_le (by simp), runEnd] at hK
   refine ⟨π, fun v => startStep as π (π.symm v).val, ?_, ?_, ?_, ?_⟩
   · intro v
     have hpi : π ⟨(π.symm v).val, (π.symm v).isLt⟩ = v := π.apply_symm_apply v
@@ -1106,23 +1006,13 @@ private theorem feasible_of_runEnd (as : List ℕ) (ord : List (Fin ((inst as).1
     refine ⟨p, hp, ?_⟩
     dsimp only
     rw [π.symm_apply_apply, hpt]
-    have hlast : (Fin.last (inst as).1.length : Fin n) = ⟨n - 1, by omega⟩ := by
-      ext; simp [n]
-    rw [hlast]
-    simp only [Fin.val_zero]
-    omega
+    exact hK
 
 private theorem complete (as : List ℕ) (hp : PartitionFeasible as) :
     VehicleSchedulingOnTreeFeasible (inst as) := by
   classical
   obtain ⟨s, hsub, hsum⟩ := hp
-  have hmap : (List.finRange as.length).map (fun j => as.getD j.val 0) = as := by
-    apply List.ext_getElem
-    · simp
-    · intro k _ hk; simp
-  rw [← hmap] at hsub
-  obtain ⟨E, -, hEsum⟩ := (List.exists_sublist_map_sum_eq_iff (List.finRange as.length)
-    (List.nodup_finRange _) (fun j => as.getD j.val 0) s.sum).mp ⟨s, hsub, rfl⟩
+  obtain ⟨E, hEsum⟩ := (sublist_sum_iff as s.sum).mp ⟨s, hsub, rfl⟩
   let eList := (List.finRange as.length).filter (· ∈ E)
   let lList := (List.finRange as.length).filter (· ∉ E)
   have hnde : eList.Nodup := (List.nodup_finRange _).filter _
@@ -1167,33 +1057,26 @@ private theorem complete (as : List ℕ) (hp : PartitionFeasible as) :
       simp [ord]; omega
     rw [h1, hlen_flat, inst, length_edgesOf]
     omega
-  have hu_inj : Function.Injective (uVert as) := fun a b h => by
-    have := congrArg Fin.val h; simp [uVert] at this; exact Fin.ext (by omega)
-  have hv_inj : Function.Injective (vVert as) := fun a b h => by
-    have := congrArg Fin.val h; simp [vVert] at this; exact Fin.ext (by omega)
-  have hu_ne_v (a b : Fin as.length) : uVert as a ≠ vVert as b := fun h => by
-    have := congrArg Fin.val h; simp [uVert, vVert] at this; omega
-  have hu_ne_0 (a : Fin as.length) : uVert as a ≠ 0 := fun h => by
-    have := congrArg Fin.val h; simp [uVert] at this
+  have hu_ne_0 (a : Fin as.length) : uVert as a ≠ 0 := (adj_zero_u as a).ne.symm
   have hv_ne_0 (a : Fin as.length) : vVert as a ≠ 0 := fun h => by
     have := congrArg Fin.val h; simp [vVert] at this
   have hnd_uv := nodup_uv_flatMap as lList hndl
   have hnd_ord : ord.Nodup := by
     simp only [ord, List.nodup_append, List.nodup_cons, List.mem_append, List.mem_flatMap,
       List.mem_map, List.mem_cons, List.not_mem_nil, or_false, not_or, not_exists, not_and]
-    refine ⟨hnde.map hu_inj, ⟨⟨fun j _ => ⟨(hu_ne_0 j).symm, (hv_ne_0 j).symm⟩,
-      fun j _ => hv_ne_0 j⟩, hnd_uv, hnde.map hv_inj, ?_⟩, ?_⟩
+    refine ⟨hnde.map (uVert_injective as), ⟨⟨fun j _ => ⟨(hu_ne_0 j).symm, (hv_ne_0 j).symm⟩,
+      fun j _ => hv_ne_0 j⟩, hnd_uv, hnde.map (vVert_injective as), ?_⟩, ?_⟩
     · rintro x ⟨j, hj, hmem⟩ y ⟨k, hk, rfl⟩ rfl
       rcases hmem with h | h
-      · exact hu_ne_v j k h.symm
-      · exact hdisj j hj (hv_inj h.symm ▸ hk)
+      · exact uVert_ne_vVert as j k h.symm
+      · exact hdisj j hj (vVert_injective as h.symm ▸ hk)
     · rintro x ⟨j, hj, rfl⟩ y hy rfl
       rcases hy with h0 | (⟨k, hk, hmem⟩ | ⟨k, -, he⟩)
       · exact hu_ne_0 j h0
       · rcases hmem with h | h
-        · exact hdisj k hk (hu_inj h ▸ hj)
-        · exact hu_ne_v j k h
-      · exact hu_ne_v j k he.symm
+        · exact hdisj k hk (uVert_injective as h ▸ hj)
+        · exact uVert_ne_vVert as j k h
+      · exact uVert_ne_vVert as j k he.symm
   have hrun : runEnd as ord 0 0 = 13 * as.sum + 1 := by
     rw [show ord = eList.map (uVert as) ++ 0 ::
         ((lList.flatMap fun j => [uVert as j, vVert as j]) ++ eList.map (vVert as)) from rfl]
@@ -1883,16 +1766,20 @@ private theorem seq_eq_range_tail {a n : ℕ} {seq : List ℕ}
       simp only [add_zero, List.cons.injEq, true_and]
       exact List.map_congr_left fun k _ => by dsimp; omega
 
+private theorem frameAt_past_end {α : Type} [enc : BitstringEncoding α] {xs j : Word} {l : List α}
+    (h : bitDecode xs = some l) (hge : l.length ≤ decodeNat j) : frameAt j xs = [] := by
+  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
+  have hl : bs.length = l.length := (length_eq_of_mapM_eq_some _ hm).symm
+  simp only [frameAt, hb, List.getD_eq_default _ _ (hl ▸ hge)]
+
 private theorem decodeNat_frameAt {xs : Word} {l : List ℕ}
     (h : bitDecode (α := List ℕ) xs = some l) (j : Word) :
     decodeNat (frameAt j xs) = l.getD (decodeNat j) 0 := by
   by_cases hlt : decodeNat j < l.length
   · rw [List.getD_eq_getElem _ _ hlt]
     exact Option.some.inj (frameAt_decode h hlt)
-  · obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-    have hl : bs.length = l.length := (length_eq_of_mapM_eq_some _ hm).symm
-    have hge : l.length ≤ decodeNat j := le_of_not_gt hlt
-    simp only [frameAt, hb, List.getD_eq_default _ _ hge, List.getD_eq_default _ _ (hl ▸ hge)]
+  · have hge := le_of_not_gt hlt
+    rw [frameAt_past_end h hge, List.getD_eq_default _ _ hge]
     rfl
 
 private theorem decodeNat_afterFrame_frameAt {xs : Word} {l : List (ℕ × ℕ)}
@@ -1901,10 +1788,8 @@ private theorem decodeNat_afterFrame_frameAt {xs : Word} {l : List (ℕ × ℕ)}
   by_cases hlt : decodeNat j < l.length
   · rw [List.getD_eq_getElem _ _ hlt]
     exact Option.some.inj (decode_pair_fields (frameAt_decode h hlt)).2
-  · obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-    have hl : bs.length = l.length := (length_eq_of_mapM_eq_some _ hm).symm
-    have hge : l.length ≤ decodeNat j := le_of_not_gt hlt
-    simp only [frameAt, hb, List.getD_eq_default _ _ hge, List.getD_eq_default _ _ (hl ▸ hge)]
+  · have hge := le_of_not_gt hlt
+    rw [frameAt_past_end h hge, List.getD_eq_default _ _ hge]
     rfl
 
 private theorem verify_iff {x w : Word} {i : VehicleSchedulingOnTreeInstance} {c : Cert}
