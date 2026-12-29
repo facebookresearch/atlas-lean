@@ -246,36 +246,28 @@ private lemma shbK4_support_lt_direct_classification (l : List (Fin 4))
   subst l
   fin_cases b <;> fin_cases c <;> fin_cases d <;> simp_all
 
+private lemma shbK4PathSupported_iff_subset {E A S : Finset shbK4Edge}
+    {x y : Fin 4} {p : (shbK4Graph E).Path x y} {l : List (Fin 4)} (hp : p.1.support = l)
+    (hedges : (List.zipWith (s(·, ·)) l l.tail).toFinset = S.image shbK4Edge.code) :
+    shbK4PathSupported A p ↔ S ⊆ A := by
+  rw [← hp, ← SimpleGraph.Walk.edges_eq_zipWith_support] at hedges
+  simp only [shbK4PathSupported, ← List.mem_toFinset, hedges, Finset.forall_mem_image,
+    shbK4Edge_code_mem_image_iff, Finset.subset_iff]
+
 private lemma shbK4PathSupported_0123_iff
     {E A : Finset shbK4Edge} (p : (shbK4Graph E).Path 0 3)
     (hp : p.1.support = [(0 : Fin 4), 1, 2, 3]) :
     shbK4PathSupported A p ↔
       ({shbK4Edge.e01, shbK4Edge.e12, shbK4Edge.e23} :
         Finset shbK4Edge) ⊆ A := by
-  have hedges : p.1.edges =
-      [shbK4Edge.e01.code, shbK4Edge.e12.code, shbK4Edge.e23.code] := by
-    rw [SimpleGraph.Walk.edges_eq_zipWith_support, hp]
-    decide
-  unfold shbK4PathSupported
-  rw [hedges]
-  simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-    shbK4Edge_code_mem_image_iff, shbK4Edge_forall_eq_code_mem_image_iff,
-    Finset.insert_subset_iff, Finset.singleton_subset_iff]
+  exact shbK4PathSupported_iff_subset hp (by decide)
 
 private lemma shbK4PathSupported_013_iff
     {E A : Finset shbK4Edge} (p : (shbK4Graph E).Path 0 3)
     (hp : p.1.support = [(0 : Fin 4), 1, 3]) :
     shbK4PathSupported A p ↔
       ({shbK4Edge.e01, shbK4Edge.e13} : Finset shbK4Edge) ⊆ A := by
-  have hedges : p.1.edges =
-      [shbK4Edge.e01.code, shbK4Edge.e13.code] := by
-    rw [SimpleGraph.Walk.edges_eq_zipWith_support, hp]
-    decide
-  unfold shbK4PathSupported
-  rw [hedges]
-  simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-    shbK4Edge_code_mem_image_iff, shbK4Edge_forall_eq_code_mem_image_iff,
-    Finset.insert_subset_iff, Finset.singleton_subset_iff]
+  exact shbK4PathSupported_iff_subset hp (by decide)
 
 private lemma shbK4PathSupported_0213_iff
     {E A : Finset shbK4Edge} (p : (shbK4Graph E).Path 0 3)
@@ -283,44 +275,21 @@ private lemma shbK4PathSupported_0213_iff
     shbK4PathSupported A p ↔
       ({shbK4Edge.e02, shbK4Edge.e12, shbK4Edge.e13} :
         Finset shbK4Edge) ⊆ A := by
-  have hedges : p.1.edges =
-      [shbK4Edge.e02.code, shbK4Edge.e12.code, shbK4Edge.e13.code] := by
-    rw [SimpleGraph.Walk.edges_eq_zipWith_support, hp]
-    decide
-  unfold shbK4PathSupported
-  rw [hedges]
-  simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-    shbK4Edge_code_mem_image_iff, shbK4Edge_forall_eq_code_mem_image_iff,
-    Finset.insert_subset_iff, Finset.singleton_subset_iff]
+  exact shbK4PathSupported_iff_subset hp (by decide)
 
 private lemma shbK4PathSupported_023_iff
     {E A : Finset shbK4Edge} (p : (shbK4Graph E).Path 0 3)
     (hp : p.1.support = [(0 : Fin 4), 2, 3]) :
     shbK4PathSupported A p ↔
       ({shbK4Edge.e02, shbK4Edge.e23} : Finset shbK4Edge) ⊆ A := by
-  have hedges : p.1.edges =
-      [shbK4Edge.e02.code, shbK4Edge.e23.code] := by
-    rw [SimpleGraph.Walk.edges_eq_zipWith_support, hp]
-    decide
-  unfold shbK4PathSupported
-  rw [hedges]
-  simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-    shbK4Edge_code_mem_image_iff, shbK4Edge_forall_eq_code_mem_image_iff,
-    Finset.insert_subset_iff, Finset.singleton_subset_iff]
+  exact shbK4PathSupported_iff_subset hp (by decide)
 
 private lemma shbK4DirectPath_supported_iff
     (E A : Finset shbK4Edge) (h03 : shbK4Edge.e03 ∈ E) :
     shbK4PathSupported A (shbK4DirectPath E h03) ↔
       shbK4Edge.e03 ∈ A := by
-  have hedges : (shbK4DirectPath E h03).1.edges =
-      [shbK4Edge.e03.code] := by
-    rw [SimpleGraph.Walk.edges_eq_zipWith_support,
-      shbK4DirectPath_support]
-    decide
-  unfold shbK4PathSupported
-  rw [hedges]
-  simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq,
-    shbK4Edge_code_mem_image_iff]
+  rw [← Finset.singleton_subset_iff]
+  exact shbK4PathSupported_iff_subset (shbK4DirectPath_support E h03) (by decide)
 
 private lemma shbK4Graph_adj_of_edge
     (E : Finset shbK4Edge) (k : shbK4Edge) (hk : k ∈ E)
@@ -437,6 +406,13 @@ lemma shbK4_isBackboneOf_iff_pathSupported
     rw [← hcode]
     exact (Finset.mem_filter.mp hkA).2
 
+private lemma shbK4_support_lt_direct_of_second_lt {E : Finset shbK4Edge}
+    {h03 : shbK4Edge.e03 ∈ E} {q : (shbK4Graph E).Path 0 3} {i : Fin 4} {l : List (Fin 4)}
+    (hq : q.1.support = 0 :: i :: l) (hi : i < 3) :
+    q.1.support < (shbK4DirectPath E h03).1.support := by
+  rw [hq, shbK4DirectPath_support]
+  exact List.Lex.cons (List.Lex.rel hi)
+
 lemma shbK4_selectsDirect03_iff_realized_minimal
     (E A : Finset shbK4Edge) (h03 : shbK4Edge.e03 ∈ E) (hAE : A ⊆ E) :
     shbK4SelectsDirect03 A ↔
@@ -471,41 +447,29 @@ lemma shbK4_selectsDirect03_iff_realized_minimal
     · intro hsubset
       have h01A : shbK4Edge.e01 ∈ A := hsubset (by simp)
       have h13A : shbK4Edge.e13 ∈ A := hsubset (by simp)
-      let q := shbK4Path013 E (hAE h01A) (hAE h13A)
-      apply hminimal q
-      · simp only [Fin.isValue, shbK4Path013_support, shbK4DirectPath_support,
-          List.cons_lt_cons_self, q]
-        decide
-      · exact (shbK4PathSupported_013_iff q (by simp [q])).2 hsubset
+      have hq := shbK4Path013_support E (hAE h01A) (hAE h13A)
+      exact hminimal _ (shbK4_support_lt_direct_of_second_lt hq (by decide))
+        ((shbK4PathSupported_013_iff _ hq).2 hsubset)
     · intro hsubset
       have h01A : shbK4Edge.e01 ∈ A := hsubset (by simp)
       have h12A : shbK4Edge.e12 ∈ A := hsubset (by simp)
       have h23A : shbK4Edge.e23 ∈ A := hsubset (by simp)
-      let q := shbK4Path0123 E (hAE h01A) (hAE h12A) (hAE h23A)
-      apply hminimal q
-      · simp only [Fin.isValue, shbK4Path0123_support, shbK4DirectPath_support,
-          List.cons_lt_cons_self, q]
-        decide
-      · exact (shbK4PathSupported_0123_iff q (by simp [q])).2 hsubset
+      have hq := shbK4Path0123_support E (hAE h01A) (hAE h12A) (hAE h23A)
+      exact hminimal _ (shbK4_support_lt_direct_of_second_lt hq (by decide))
+        ((shbK4PathSupported_0123_iff _ hq).2 hsubset)
     · intro hsubset
       have h02A : shbK4Edge.e02 ∈ A := hsubset (by simp)
       have h12A : shbK4Edge.e12 ∈ A := hsubset (by simp)
       have h13A : shbK4Edge.e13 ∈ A := hsubset (by simp)
-      let q := shbK4Path0213 E (hAE h02A) (hAE h12A) (hAE h13A)
-      apply hminimal q
-      · simp only [Fin.isValue, shbK4Path0213_support, shbK4DirectPath_support,
-          List.cons_lt_cons_self, q]
-        decide
-      · exact (shbK4PathSupported_0213_iff q (by simp [q])).2 hsubset
+      have hq := shbK4Path0213_support E (hAE h02A) (hAE h12A) (hAE h13A)
+      exact hminimal _ (shbK4_support_lt_direct_of_second_lt hq (by decide))
+        ((shbK4PathSupported_0213_iff _ hq).2 hsubset)
     · intro hsubset
       have h02A : shbK4Edge.e02 ∈ A := hsubset (by simp)
       have h23A : shbK4Edge.e23 ∈ A := hsubset (by simp)
-      let q := shbK4Path023 E (hAE h02A) (hAE h23A)
-      apply hminimal q
-      · simp only [Fin.isValue, shbK4Path023_support, shbK4DirectPath_support,
-          List.cons_lt_cons_self, q]
-        decide
-      · exact (shbK4PathSupported_023_iff q (by simp [q])).2 hsubset
+      have hq := shbK4Path023_support E (hAE h02A) (hAE h23A)
+      exact hminimal _ (shbK4_support_lt_direct_of_second_lt hq (by decide))
+        ((shbK4PathSupported_023_iff _ hq).2 hsubset)
 
 /-- The support-lex selector returns `p` exactly when `p` is a backbone and no backbone has a
 smaller vertex sequence. -/
