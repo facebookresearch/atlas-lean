@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.NumberTheory.Chebyshev
 public import MathlibExt.NumberTheory.CentralBinomProductEquationLeTen
 public import MathlibExt.NumberTheory.CentralBinomProductEquationOne
 public import MathlibExt.NumberTheory.CentralBinomProductEquationSmall
@@ -23,7 +24,6 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Data.Nat.Choose.Dvd
 import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.NumberTheory.Chebyshev
 import MathlibExt.NumberTheory.PrimeInterval.Breusch
 import MathlibExt.NumberTheory.PrimeInterval.Breusch.Theta
 import Mathlib.Tactic.IntervalCases
@@ -379,7 +379,9 @@ private theorem lcmUpto_dvd_half_mul_choose (n : ℕ) :
     omega
   omega
 
-private theorem lcmUpto_le_four_pow (n : ℕ) : n.lcmUpto ≤ 4 ^ n := by
+/-- For every natural number `n`, the least common multiple of the positive integers
+up to `n` is at most `4 ^ n`. -/
+public theorem lcmUpto_le_four_pow (n : ℕ) : n.lcmUpto ≤ 4 ^ n := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     by_cases hn : n ≤ 1
