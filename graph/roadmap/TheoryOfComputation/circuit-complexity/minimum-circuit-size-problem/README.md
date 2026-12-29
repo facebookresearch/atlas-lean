@@ -8,6 +8,7 @@
 - [Circuit Complexity Specification](circuit-complexity-specification.md)
 - [Minimum Circuit Size Problem and its gap version](minimum-circuit-size-problems.md)
 - [Circuit complexity of a Boolean function and truth tables](circuit-complexity-of-a-boolean-function.md)
+- [The circuit complexity of a substring of a truth table](circuit-complexity-of-a-substring.md)
 - [The Minimum Circuit Size Problem MCSP and Gap-MCSP](minimum-circuit-size-problem.md)
 - [Multi-output MCSP](multi-output-mcsp.md)
 - [Murray–Williams: NP-hardness of MCSP implies EXP ≠ NP ∩ P/poly and EXP ≠ ZPP](murray-williams-consequences-of-mcsp-np-hardness.md)
