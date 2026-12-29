@@ -174,8 +174,13 @@ theorem truncatedDiscountedValue_eq_sum (γ : ℝ) (T : ℕ) :
       ring
 
 omit [DecidableEq S] in
--- With finitely many states and actions, the rewards are bounded.
-private theorem abs_reward_le_sum (s : S) (a : A) :
+/-- **Every reward of a Markov decision process with finitely many states and actions is at most,
+in absolute value, the sum of the absolute values of all its rewards.** Let a Markov decision
+process have finitely many states and actions and real rewards $r(s, a)$. Then
+$|r(s, a)| \le \sum_{s'} \sum_{a'} |r(s', a')|$ for every state $s$ and every action $a$.
+
+Source: derived here. -/
+theorem abs_reward_le_sum (s : S) (a : A) :
     |M.reward s a| ≤ ∑ s', ∑ a', |M.reward s' a'| :=
   (Finset.single_le_sum (f := fun a' => |M.reward s a'|) (fun _ _ => abs_nonneg _)
       (Finset.mem_univ a)).trans

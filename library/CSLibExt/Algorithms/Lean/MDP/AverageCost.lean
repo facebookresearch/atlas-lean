@@ -72,7 +72,7 @@ variable {available : S → Set A} (M : MDP S A ℝ) (hM : M.Stochastic)
   (π : HistoryPolicy available) (s₀ : S)
 
 /-- The expectation of `f` at the state reached after `t` transitions. -/
-private noncomputable def stateMean (f : S → ℝ) (t : ℕ) : ℝ :=
+noncomputable def stateMean (f : S → ℝ) (t : ℕ) : ℝ :=
   ∑ x : History S A t, (law M hM π s₀ t x).toReal * f (History.last t x)
 
 /-- The expectation of `F` at the state and action of stage `t`. -/
@@ -80,7 +80,14 @@ private noncomputable def stepMean (F : S → A → ℝ) (t : ℕ) : ℝ :=
   ∑ x : History S A t, (law M hM π s₀ t x).toReal *
     ∑ a, (π.actionLaw t x a).toReal * F (History.last t x) a
 
-private theorem stateMean_zero (f : S → ℝ) : stateMean M hM π s₀ f 0 = f s₀ := by
+/-- **Before any transition, the mean of a function of the state is its value at the initial
+state.** Let a Markov decision process have finitely many states and actions, rewards and
+transition probabilities $P(s, a, s')$, nonnegative and summing to $1$ over $s'$, let a policy
+choose the law of each action from the history, and let $f$ be a real function of the states. The
+mean of $f$ at the state reached after $0$ transitions from the initial state $s_0$ is $f(s_0)$.
+
+Source: derived here. -/
+theorem stateMean_zero (f : S → ℝ) : stateMean M hM π s₀ f 0 = f s₀ := by
   have hlaw (s : S) : (law M hM π s₀ 0 s).toReal = if s = s₀ then 1 else 0 := by
     rw [law_toReal_apply]
     by_cases hs : s = s₀ <;> simp [weight, factors, History.origin, hs]

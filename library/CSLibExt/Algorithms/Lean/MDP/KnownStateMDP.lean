@@ -317,9 +317,16 @@ theorem ofStationary_agrees {S : Finset X} {σ : X → A} {σ' : Option S → A}
 
 variable [Fintype X] [Fintype A] [DecidableEq X] {available : X → Set A}
 
--- For a stochastic `M`, the expected reward at step `t` averages, over the histories of `t`
--- transitions, the reward of the action chosen after them.
-private theorem expectedReward_eq_sum (M : MDP X A ℝ) (hM : M.Stochastic)
+/-- **The expected reward of a policy at a step is the mean, over the histories before that step,
+of the mean reward of the action that the policy chooses.** Let a Markov decision process have
+finitely many states and actions, rewards $r(x, a)$ and transition probabilities $P(x, a, x')$,
+nonnegative and summing to $1$ over $x'$, let a policy choose the law $\pi_t(\cdot \mid h)$ of the
+action from the history $h$ of the first $t$ transitions, and let $\Pr_t(h)$ be the probability of
+that history from the initial state $x_0$. Then the expected reward at step $t$ is
+$\sum_h \Pr_t(h) \sum_a \pi_t(a \mid h)\, r(x_h, a)$, where $x_h$ is the last state of $h$.
+
+Source: derived here. -/
+theorem expectedReward_eq_sum (M : MDP X A ℝ) (hM : M.Stochastic)
     (π : HistoryPolicy available) (x₀ : X) (t : ℕ) :
     expectedReward M hM π x₀ t = ∑ h : History X A t, (law M hM π x₀ t h).toReal *
       ∑ a, (π.actionLaw t h a).toReal * M.reward (History.last t h) a := by
