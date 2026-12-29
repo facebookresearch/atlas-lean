@@ -195,16 +195,6 @@ private theorem harmonic_sub_upper_two (t w : ℕ) (ht : 0 < t) (hw : 0 < w)
         linarith
   linarith
 
-private theorem gamma_gt_fiftySeven :
-    (57 / 100 : ℝ) < Real.eulerMascheroniConstant := by
-  have h := Real.eulerMascheroniSeq_lt_eulerMascheroniConstant 127
-  rw [Real.eulerMascheroniSeq] at h
-  norm_num [harmonic] at h
-  rw [show (128 : ℝ) = 2 ^ 7 by norm_num, Real.log_pow] at h
-  have h2 := Real.log_two_lt_d9
-  norm_num at h ⊢
-  linarith
-
 open scoped BigOperators
 
 private noncomputable def invNatHom : ℕ →* ℝ where
