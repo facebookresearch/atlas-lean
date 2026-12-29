@@ -102,10 +102,6 @@ variable (L : RHPModel p P π h M F B R)
 public theorem_wanted localRHFullyFaithful (hP : IsStrictlyTotallyDisconnected p P) :
     IsFullyFaithful p P π h M F L
 
-/-- Perfect discrete local Fp modules have weakly almost perfect actual underlying phi modules. -/
-public theorem_wanted localRHPerfect (hP : IsStrictlyTotallyDisconnected p P) :
-    PreservesPerfect p P π h M F L
-
 /-- Every source-perfect phi object is in the actual perfect Fp comparison image. -/
 public theorem_wanted localRHEssentiallyPerfect (hP : IsStrictlyTotallyDisconnected p P) :
     IsEssentiallyPerfect p P π h M F L
