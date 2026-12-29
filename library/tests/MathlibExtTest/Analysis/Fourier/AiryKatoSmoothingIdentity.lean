@@ -13,6 +13,11 @@ open MeasureTheory
 open scoped SchwartzMap FourierTransform
 open MathlibExt.Analysis.Fourier.AiryKatoSmoothingIdentityWanted
 
+-- Plancherel applies directly to the integral transform, without a Schwartz hypothesis.
+example {f : ℝ → ℂ} (hf : Integrable f) (hf₂ : MemLp f 2) :
+    (∫ t, ‖𝓕 f t‖ ^ 2) = ∫ t, ‖f t‖ ^ 2 :=
+  (fourier_plancherel hf hf₂).2
+
 -- At time zero the normalization must recover the datum at the original spatial point.
 example (u : 𝓢(ℝ, ℂ)) (x : ℝ) : AirySolution u 0 x = u x := by
   let p := 2 * Real.pi

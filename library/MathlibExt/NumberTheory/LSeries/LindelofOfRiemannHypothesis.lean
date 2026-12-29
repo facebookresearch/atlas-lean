@@ -508,10 +508,9 @@ private theorem norm_Gamma_mul_cos_le_of_re_eq_three_half {z : ℂ} (hz : z.re =
         apply mul_le_mul hwn hK hK0 (by positivity)
     _ = 1 + 2 * |z.im| := by ring
 
-/-- `‖Γ(1/2 + η + it) cos (π (1/2 + η + it) / 2)‖ ≤ C |t| ^ η` for `0 ≤ η ≤ 1` and `|t| ≥ 1`,
-by the three-lines theorem on `1/2 ≤ re z ≤ 3/2` with a Gaussian factor localising at
-height `t`. -/
-private theorem norm_Gamma_mul_cos_le {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
+/-- For each real `0 ≤ η ≤ 1`, there is a real `C` such that for every real `t` with `|t| ≥ 1`,
+`‖Γ(1/2 + η + it) cos (π (1/2 + η + it) / 2)‖ ≤ C |t| ^ η`. -/
+public theorem _root_.MetaMathlibExt.norm_Gamma_mul_cos_le {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
     ∃ C : ℝ, ∀ t : ℝ, 1 ≤ |t| →
       ‖Complex.Gamma (((1 / 2 + η : ℝ) : ℂ) + t * Complex.I) *
         Complex.cos (Real.pi * (((1 / 2 + η : ℝ) : ℂ) + t * Complex.I) / 2)‖ ≤ C * |t| ^ η := by
@@ -764,10 +763,11 @@ private theorem pi_sq_div_six_sub_one_le : Real.pi ^ 2 / 6 - 1 ≤ 2 / 3 := by
   have := Real.pi_lt_d2
   nlinarith [Real.pi_pos]
 
-/-- Under RH: for `1/2 + δ ≤ σ ≤ 1` and `4 ≤ |t|`, `‖ζ(σ + it)‖ ≤ exp (K (log |t|)^a)` with
-`a < 1`. -/
-private theorem norm_riemannZeta_le_exp (hRH : RiemannHypothesis) {δ : ℝ} (hδ0 : 0 < δ)
-    (hδ1 : δ ≤ 1 / 4) :
+/-- Under RH, for `0 < δ ≤ 1/4`, there are real `K` and `a < 1` such that both
+`‖ζ(σ + it)‖` and `‖ζ(σ + it)⁻¹‖` are at most `exp (K (log |t|)^a)` throughout
+`1/2 + δ ≤ σ ≤ 1`, `4 ≤ |t|`. -/
+public theorem _root_.MetaMathlibExt.norm_riemannZeta_le_exp (hRH : RiemannHypothesis)
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 4) :
     ∃ K a : ℝ, a < 1 ∧ ∀ σ t : ℝ, 1 / 2 + δ ≤ σ → σ ≤ 1 → 4 ≤ |t| →
       ‖riemannZeta (σ + t * I)‖ ≤ Real.exp (K * Real.log |t| ^ a) ∧
         ‖(riemannZeta (σ + t * I))⁻¹‖ ≤ Real.exp (K * Real.log |t| ^ a) := by
