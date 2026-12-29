@@ -164,6 +164,30 @@ theorem sum_softmax_mul_log_sub_nonneg (θ θ' : S → A → ℝ) (s : S) :
     exact Finset.sum_congr rfl fun a _ => by ring
   linarith
 
+omit [Fintype S] [DecidableEq S] in
+/-- **The log-partition function of softmax logits rises by at most the step times the new
+average.** Let $S$ be any set and $A$ a nonempty finite set, and for real logits $\theta$ on $S
+\times A$ let $\operatorname{lse}_\theta(s) = \log \sum_b e^{\theta(s, b)}$ and $\pi_\theta(a \mid
+s) = e^{\theta(s, a)} / \sum_b e^{\theta(s, b)}$. Let $s$ be a state, $\eta$ a real number and $q :
+A \to \mathbb{R}$, and let $\theta'$ be logits with $\theta'(s, a) = \theta(s, a) + \eta\, q(a)$ for
+every action $a$. Then $\operatorname{lse}_{\theta'}(s) - \operatorname{lse}_\theta(s) \le \eta
+\sum_a \pi_{\theta'}(a \mid s)\, q(a)$.
+
+Source: derived here. -/
+theorem lse_sub_le_mul_sum_softmax_prob_mul {θ θ' : S → A → ℝ} {η : ℝ} {q : A → ℝ} {s : S}
+    (h : ∀ a, θ' s a = θ s a + η * q a) :
+    lse θ' s - lse θ s ≤ η * ∑ a, (softmax θ').prob s a * q a := by
+  have hkl := sum_softmax_mul_log_sub_nonneg θ θ' s
+  have hstep : ∀ a, η * q a =
+      (log ((softmax θ').prob s a) - log ((softmax θ).prob s a)) + (lse θ' s - lse θ s) := by
+    intro a
+    rw [log_softmax_prob, log_softmax_prob, h a]
+    ring
+  rw [Finset.mul_sum]
+  simp_rw [mul_left_comm η, hstep, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul]
+  rw [(softmax θ').sum_prob, one_mul]
+  linarith
+
 /-! ## The natural policy gradient iteration -/
 
 variable {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
@@ -210,21 +234,8 @@ entropy of `π_{t+1}` from `π_t` plus `log Z_t`, hence at least `log Z_t`. -/
 theorem lse_npgLogits_succ_sub_le (η : ℝ) (t : ℕ) (s : S) :
     lse (npgLogits hM hγ0 hγ1 η (t + 1)) s - lse (npgLogits hM hγ0 hγ1 η t) s ≤
       η / (1 - γ) * ∑ a, (npgPolicy hM hγ0 hγ1 η (t + 1)).prob s a *
-        advantage hM hγ0 hγ1 (npgPolicy hM hγ0 hγ1 η t) s a := by
-  set θ := npgLogits hM hγ0 hγ1 η t
-  set θ' := npgLogits hM hγ0 hγ1 η (t + 1)
-  have hkl := sum_softmax_mul_log_sub_nonneg θ θ' s
-  have hstep : ∀ a, η / (1 - γ) * advantage hM hγ0 hγ1 (npgPolicy hM hγ0 hγ1 η t) s a =
-      (log ((softmax θ').prob s a) - log ((softmax θ).prob s a)) + (lse θ' s - lse θ s) := by
-    intro a
-    rw [log_softmax_prob, log_softmax_prob]
-    have := npgLogits_succ hM hγ0 hγ1 η t s a
-    linarith
-  rw [Finset.mul_sum]
-  simp_rw [mul_left_comm (η / (1 - γ)), hstep, mul_add, Finset.sum_add_distrib,
-    ← Finset.sum_mul]
-  rw [npgPolicy, (softmax θ').sum_prob, one_mul]
-  linarith
+        advantage hM hγ0 hγ1 (npgPolicy hM hγ0 hγ1 η t) s a :=
+  lse_sub_le_mul_sum_softmax_prob_mul fun a => npgLogits_succ hM hγ0 hγ1 η t s a
 
 /-- **Improvement lower bound for NPG** (AKLM Lemma 5.2; AJKS Lemma 12.8, from a single start
 state): for `η > 0`, `V^{(t+1)}(s₀) - V^{(t)}(s₀) ≥ (1 - γ) / η * log Z_t(s₀)`, where
