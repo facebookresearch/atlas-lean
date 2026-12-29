@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import MathlibExt.CategoryTheory.Abelian.DiagramLemmas.CokernelCompShortExact
 public import MathlibExt.Algebra.Homology.ShortComplex.CokernelCompFunctor
 public import MathlibExt.Algebra.Homology.HomologySequenceFunctor
+import MathlibExt.CategoryTheory.Abelian.DiagramLemmas.CokernelCompNaturality
 
 /-!
 # Connecting maps for composite-cokernel sequences
@@ -100,123 +101,23 @@ private noncomputable def middleIso
   cokernelIsoOfEq
     (ComposableArrows.map'_comp S.obj 0 1 2 (by omega) (by omega) (by omega))
 
-private lemma seq_f_π_aux {X Y Z : HomologicalComplex C c}
-    (f : X ⟶ Y) (g : Y ⟶ Z) :
-    cokernel.π f ≫ (CategoryTheory.cokernelCompShortComplex f g).f =
-      g ≫ cokernel.π (f ≫ g) := by
-  change cokernel.π f ≫
-      cokernel.map f (f ≫ g) (𝟙 X) g (by simp) =
-    g ≫ cokernel.π (f ≫ g)
-  exact cokernel.π_desc _ _ _
-
-private lemma seq_g_π_aux {X Y Z : HomologicalComplex C c}
-    (f : X ⟶ Y) (g : Y ⟶ Z) :
-    cokernel.π (f ≫ g) ≫ (CategoryTheory.cokernelCompShortComplex f g).g = cokernel.π g := by
-  change cokernel.π (f ≫ g) ≫
-      cokernel.map (f ≫ g) g f (𝟙 Z) (by simp) = cokernel.π g
-  change cokernel.π (f ≫ g) ≫
-      cokernel.desc (f ≫ g) (𝟙 Z ≫ cokernel.π g) _ = cokernel.π g
-  rw [cokernel.π_desc]
-  simp
-
-private lemma pi02_comp_g
-    (S : (secondMapMonomorphisms (C := C) (c := c)).FullSubcategory) :
-    cokernel.π (map02 S) ≫
-        (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).g =
-      cokernel.π (map12 S) := by
-  have h := cokernelCompFunctor_obj_g (C := HomologicalComplex C c) S.obj
-  have hg :
-      (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).g =
-        (cokernelCompFunctor (C := HomologicalComplex C c) |>.obj S.obj).g :=
-    rfl
-  rw [hg]
-  exact h
-
 private lemma comm12
     (S : (secondMapMonomorphisms (C := C) (c := c)).FullSubcategory) :
     (CategoryTheory.cokernelCompShortComplex (map01 S) (map12 S)).f =
       (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).f ≫
         (middleIso S).hom := by
-  let f01 := map01 S
-  let f02 := map02 S
-  let g12 := map12 S
-  let hEq : f02 = f01 ≫ g12 :=
-    ComposableArrows.map'_comp S.obj 0 1 2 (by omega) (by omega) (by omega)
-  let e : cokernel f02 ≅ cokernel (f01 ≫ g12) := cokernelIsoOfEq hEq
-  change (CategoryTheory.cokernelCompShortComplex f01 g12).f =
-    (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).f ≫ e.hom
-  have hπ :
-      cokernel.π f01 ≫
-          (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).f =
-        g12 ≫ cokernel.π f02 := by
-    have h0 := cokernelCompFunctor_obj_f
-      (C := HomologicalComplex C c) S.obj
-    have hf :
-        (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).f =
-          (cokernelCompFunctor
-            (C := HomologicalComplex C c) |>.obj S.obj).f :=
-      rfl
-    rw [hf]
-    exact h0
-  apply (cancel_epi (cokernel.π f01)).mp
-  have h1 : cokernel.π f01 ≫ (CategoryTheory.cokernelCompShortComplex f01 g12).f =
-        g12 ≫ cokernel.π (f01 ≫ g12) := seq_f_π_aux f01 g12
-  have hIso : cokernel.π f02 ≫ e.hom = cokernel.π (f01 ≫ g12) :=
-    CategoryTheory.Limits.π_comp_cokernelIsoOfEq_hom hEq
-  have h2 : g12 ≫ cokernel.π (f01 ≫ g12) =
-        g12 ≫ (cokernel.π f02 ≫ e.hom) := by
-    rw [← hIso]
-  have h3 : g12 ≫ (cokernel.π f02 ≫ e.hom) =
-        (g12 ≫ cokernel.π f02) ≫ e.hom := by
-    rw [Category.assoc]
-  have h4 : (g12 ≫ cokernel.π f02) ≫ e.hom =
-        (cokernel.π f01 ≫
-          (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).f) ≫ e.hom :=
-    congrArg (· ≫ e.hom) hπ.symm
-  have h5 : (cokernel.π f01 ≫
-          (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).f) ≫ e.hom =
-        cokernel.π f01 ≫
-          ((cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).f ≫ e.hom) :=
-    Category.assoc _ _ _
-  exact (h1.trans (h2.trans (h3.trans (h4.trans h5))))
+  apply (cancel_epi (cokernel.π (map01 S))).mp
+  rw [cokernelCompShortComplex_f_π, middleIso]
+  erw [← Category.assoc, cokernelCompFunctor_obj_f S.obj, Category.assoc,
+    π_comp_cokernelIsoOfEq_hom]
 
 private lemma comm23
     (S : (secondMapMonomorphisms (C := C) (c := c)).FullSubcategory) :
     (middleIso S).hom ≫ (CategoryTheory.cokernelCompShortComplex (map01 S) (map12 S)).g =
       (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).g := by
-  let f01 := map01 S
-  let f02 := map02 S
-  let g12 := map12 S
-  let hEq : f02 = f01 ≫ g12 :=
-    ComposableArrows.map'_comp S.obj 0 1 2 (by omega) (by omega) (by omega)
-  let e : cokernel f02 ≅ cokernel (f01 ≫ g12) := cokernelIsoOfEq hEq
-  change e.hom ≫ (CategoryTheory.cokernelCompShortComplex f01 g12).g =
-    (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).g
-  apply (cancel_epi (cokernel.π f02)).mp
-  have hIso : cokernel.π f02 ≫ e.hom = cokernel.π (f01 ≫ g12) :=
-    CategoryTheory.Limits.π_comp_cokernelIsoOfEq_hom hEq
-  have hLeft_assoc :
-      cokernel.π f02 ≫ (e.hom ≫ (CategoryTheory.cokernelCompShortComplex f01 g12).g) =
-        (cokernel.π f02 ≫ e.hom) ≫ (CategoryTheory.cokernelCompShortComplex f01 g12).g :=
-    (Category.assoc _ _ _).symm
-  have hLeft_iso :
-      (cokernel.π f02 ≫ e.hom) ≫ (CategoryTheory.cokernelCompShortComplex f01 g12).g =
-        cokernel.π (f01 ≫ g12) ≫ (CategoryTheory.cokernelCompShortComplex f01 g12).g := by
-    rw [hIso]
-  have hLeft_seq :
-      cokernel.π (f01 ≫ g12) ≫ (CategoryTheory.cokernelCompShortComplex f01 g12).g =
-        cokernel.π g12 :=
-    seq_g_π_aux f01 g12
-  have hRight :
-      cokernel.π f02 ≫
-          (cokernelCompMonoFunctor (C := C) (c := c) |>.obj S).g =
-        cokernel.π g12 :=
-    pi02_comp_g (C := C) (c := c) S
-  have h123 :
-      cokernel.π f02 ≫ (e.hom ≫ (CategoryTheory.cokernelCompShortComplex f01 g12).g) =
-        cokernel.π g12 :=
-    (hLeft_assoc.trans (hLeft_iso.trans hLeft_seq))
-  exact h123.trans hRight.symm
+  apply (cancel_epi (cokernel.π (map02 S))).mp
+  rw [middleIso, π_comp_cokernelIsoOfEq_hom_assoc, cokernelCompShortComplex_g_π]
+  exact (cokernelCompFunctor_obj_g S.obj).symm
 
 private noncomputable def cokernelCompMonoFunctorIso
     (S : (secondMapMonomorphisms (C := C) (c := c)).FullSubcategory) :
