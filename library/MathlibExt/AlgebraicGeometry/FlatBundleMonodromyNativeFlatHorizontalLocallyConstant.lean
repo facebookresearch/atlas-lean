@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.HarmonicReconstructionInterfaces
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import Mathlib.Topology.Sheaves.LocalPredicate
 import MathlibExt.AlgebraicGeometry.SmoothBundleLocalCoordinates
 import MathlibExt.Analysis.ODE.FlatConnection
@@ -86,7 +86,7 @@ private noncomputable def matrixMul (r : ℕ) : Matrices r →L[ℝ] Matrices r 
   (LinearMap.mul ℝ (Matrices r)).toContinuousBilinearMap
 
 /-- Matrix-vector multiplication as a continuous real bilinear map. -/
-private noncomputable def matrixMulVec (r : ℕ) :
+@[expose] public noncomputable def matrixMulVec (r : ℕ) :
     Matrices r →L[ℝ] FiberCoordinates r →L[ℝ] FiberCoordinates r :=
   (Matrix.mulVecBilin ℝ ℝ).toContinuousBilinearMap
 
@@ -99,7 +99,9 @@ private noncomputable def formCurvature (α : Coordinates n → Coordinates n �
     (z u v : Coordinates n) : Matrices r :=
   fderiv ℝ α z u v - fderiv ℝ α z v u + (α z u * α z v - α z v * α z u)
 
-private theorem isOpen_frameChartDomain (i : Fin B.count) (a : M) :
+/-- The part of a real chart over a frame of a smooth complex bundle is open
+by `ContinuousOn.isOpen_inter_preimage` applied to the inverse chart. -/
+public theorem isOpen_frameChartDomain (i : Fin B.count) (a : M) :
     IsOpen (chartDomain ℝ (Coordinates n) M (frameOpen B i) a) :=
   (continuousOn_extChartAt_symm a).isOpen_inter_preimage (isOpen_extChartAt_target a)
     (frameOpen B i).isOpen
@@ -110,7 +112,9 @@ private theorem center_mem_frameChartDomain {i : Fin B.count} {x : M} (hx : x �
   rw [mem_preimage, extChartAt_to_inv]
   exact hx
 
-private theorem differentiableAt_chartConnectionMatrix (A : SmoothConnection B) (i : Fin B.count)
+/-- The matrix of a smooth connection in a chart is differentiable over the reals
+at every chart point lying over the chosen frame domain. -/
+public theorem differentiableAt_chartConnectionMatrix (A : SmoothConnection B) (i : Fin B.count)
     (a : M) {z : Coordinates n} (hz : z ∈ chartDomain ℝ (Coordinates n) M (frameOpen B i) a) :
     DifferentiableAt ℝ (chartConnectionMatrix B A.matrix i a) z :=
   ((A.smooth i a).contDiffAt ((isOpen_frameChartDomain B i a).mem_nhds hz)).differentiableAt
@@ -312,7 +316,9 @@ private theorem exists_parallelFrame [IsManifold 𝓘ℝ ∞ M] (A : SmoothConne
 
 /-! ### Changes of frame -/
 
-private theorem transitionMatrix_mulVec (i j : Fin B.count) (x : M) (v : FiberCoordinates r) :
+/-- Multiplying a fibre vector by the transition matrix from frame `j` to frame `i`
+gives the bundle's coordinate change from `j` to `i` at the same point. -/
+public theorem transitionMatrix_mulVec (i j : Fin B.count) (x : M) (v : FiberCoordinates r) :
     transitionMatrix B i j x *ᵥ v = B.core.coordChange j i x v := by
   rw [transitionMatrix, LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_mulVec]
   rfl
@@ -324,7 +330,9 @@ private theorem transitionMatrix_mul (i j : Fin B.count) {x : M} (hi : x ∈ B.c
     Matrix.one_mulVec]
   rw [B.core.coordChange_comp i j i x ⟨⟨hi, hj⟩, hi⟩, B.core.coordChange_self i x hi]
 
-private theorem contMDiffOn_transitionMatrix (i j : Fin B.count) :
+/-- The transition matrix from frame `j` to frame `i` of a smooth complex
+bundle is smooth over the reals on the intersection of their domains. -/
+public theorem contMDiffOn_transitionMatrix (i j : Fin B.count) :
     ContMDiffOn 𝓘ℝ 𝓘(ℝ, Matrices r) ∞ (transitionMatrix B i j)
       (B.core.baseSet i ∩ B.core.baseSet j) := by
   let b := Pi.basisFun ℂ (Fin r)

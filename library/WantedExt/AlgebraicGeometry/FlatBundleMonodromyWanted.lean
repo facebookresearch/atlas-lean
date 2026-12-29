@@ -32,10 +32,3 @@ variable {M : Type} [TopologicalSpace M]
 /-- The same actual locally constant sheaf has native path-groupoid transport fixed on every local path. -/
 def_wanted native_local_system_monodromy (G : CoefficientSheaf (M := M))
     (h : LocallyConstantFinite G) : StalkMonodromySource G
-
-/-- The actual horizontal germ is evaluated in the actual native bundle fibre. -/
-def_wanted native_flat_horizontal_stalk_realization (n : ℕ) [ChartedSpace (Coordinates n) M]
-    [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
-    (r : ℕ) (B : SmoothComplexBundle n M r) (A : SmoothConnection B)
-    [SectionCalculus B A.value] [HasSheafify (Opens.grothendieckTopology M) (ModuleCat.{0} ℂ)]
-    (hA : IsFlat B A) (x : M) : FlatStalkRealization B A x
