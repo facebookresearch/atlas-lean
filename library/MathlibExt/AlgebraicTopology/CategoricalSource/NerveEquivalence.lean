@@ -52,10 +52,6 @@ private noncomputable def middle {q : SimplexCategoryᵒᵖ}
   dsimp only
   split <;> split <;> simp_all
 
-private lemma middle_map {q q' : SimplexCategoryᵒᵖ} (θ : q ⟶ q')
-    (w : Arr (SimplicialThickening (ULift.{v} (Fin 3))) q) :
-    middle (w.map θ) = θ.unop ≫ middle w := rfl
-
 private lemma middle_of_mem {q : SimplexCategoryᵒᵖ}
     {w : Arr (SimplicialThickening (ULift.{v} (Fin 3))) q} (h : ∀ t, ⟨1⟩ ∈ paths w t) :
     middle w = SimplexCategory.const _ ⦋0⦌ 0 ≫ SimplexCategory.δ 0 := by
