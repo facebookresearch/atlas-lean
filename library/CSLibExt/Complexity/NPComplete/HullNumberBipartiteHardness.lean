@@ -129,9 +129,16 @@ private theorem vToNat_lt {N p : ℕ} (hp : 4 ≤ p) (v : V N p) : vToNat v < to
   have h4 : offY N p ≤ totalV N p := by unfold totalV; omega
   cases v <;> dsimp only at hb <;> omega
 
+private theorem blockOffset_inj {base d i j k l : ℕ} (hk : k < d) (hl : l < d)
+    (heq : base + i * d + k = base + j * d + l) : i = j ∧ k = l := by
+  rw [add_assoc base, add_assoc base (j * d)] at heq
+  have h := Nat.add_left_cancel heq
+  have := (Nat.mul_add_le_iff_of_lt hk hl).mp h.le
+  have := (Nat.mul_add_le_iff_of_lt hl hk).mp h.ge
+  omega
+
 private theorem vToNat_inj {N p : ℕ} (hp : 4 ≤ p) :
     Function.Injective (vToNat (N := N) (p := p)) := by
-  have h16 : 16 ≤ 2 ^ p := Nat.pow_le_pow_right (show 1 ≤ 2 by decide) hp
   intro a b hab
   have ha := vToNat_bounds hp a
   have hb := vToNat_bounds hp b
@@ -145,14 +152,7 @@ private theorem vToNat_inj {N p : ℕ} (hp : 4 ≤ p) :
   · rfl
   · rename_i h1' t1 h2' t2
     dsimp only [vToNat] at hab
-    have hq : h1'.val = h2'.val := by
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with hlt | hlt
-      · have := Nat.mul_le_mul_right (2 ^ p) (Nat.succ_le_of_lt hlt)
-        rw [Nat.succ_eq_add_one, Nat.add_mul, one_mul] at this; omega
-      · have := Nat.mul_le_mul_right (2 ^ p) (Nat.succ_le_of_lt hlt)
-        rw [Nat.succ_eq_add_one, Nat.add_mul, one_mul] at this; omega
-    have ht : t1.val = t2.val := by rw [hq] at hab; omega
+    obtain ⟨hq, ht⟩ := blockOffset_inj t1.isLt t2.isLt hab
     exact congrArg₂ V.tree (Fin.ext hq) (Fin.ext ht)
   · rename_i i1 p1 i2 p2
     dsimp only [vToNat] at hab
@@ -162,15 +162,8 @@ private theorem vToNat_inj {N p : ℕ} (hp : 4 ≤ p) :
     exact congrArg₂ V.var hi (by rw [← p1.fromNat_toNat, ← p2.fromNat_toNat, hp'])
   · rename_i i1 pos1 k1 i2 pos2 k2
     dsimp only [vToNat] at hab
-    have hd : 0 < 2 ^ p - 4 := by omega
-    have hq : 2 * i1.val + (if pos1 then 0 else 1) = 2 * i2.val + (if pos2 then 0 else 1) := by
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with hlt | hlt
-      · have := Nat.mul_le_mul_right (2 ^ p - 4) (Nat.succ_le_of_lt hlt)
-        rw [Nat.succ_eq_add_one, Nat.add_mul, one_mul] at this; omega
-      · have := Nat.mul_le_mul_right (2 ^ p - 4) (Nat.succ_le_of_lt hlt)
-        rw [Nat.succ_eq_add_one, Nat.add_mul, one_mul] at this; omega
-    have hk : k1 = k2 := Fin.ext (by rw [hq] at hab; omega)
+    obtain ⟨hq, hk'⟩ := blockOffset_inj k1.isLt k2.isLt hab
+    have hk : k1 = k2 := Fin.ext hk'
     have hi : i1 = i2 := Fin.ext (by cases pos1 <;> cases pos2 <;> dsimp at hq <;> omega)
     have hpos : pos1 = pos2 := by cases pos1 <;> cases pos2 <;> dsimp at hq <;> first | rfl | omega
     subst hi; subst hpos; subst hk; rfl
@@ -264,14 +257,15 @@ private def varEdges (N p : ℕ) : List (ℕ × ℕ) :=
     let base := offVar p + 13 * i
     (0, base + 12) :: varPartPairs.map fun e => (base + e.1, base + e.2)
 
-private def pathDEdges (N p : ℕ) : List (ℕ × ℕ) :=
+private def pathBlock (N p i b : ℕ) : List (ℕ × ℕ) :=
   let d := 2 ^ p - 4
-  (List.range N).flatMap fun i =>
-    ([0, 1] : List ℕ).flatMap fun b =>
-      let pole := offVar p + 13 * i + if b = 0 then 4 else 9
-      let base := offPath N p + (2 * i + b) * d
-      (pole, base) :: (2, base + (d - 1)) ::
-        (List.range (d - 1)).map fun k => (base + k, base + k + 1)
+  let pole := offVar p + 13 * i + if b = 0 then 4 else 9
+  let base := offPath N p + (2 * i + b) * d
+  (pole, base) :: (2, base + (d - 1)) ::
+    (List.range (d - 1)).map fun k => (base + k, base + k + 1)
+
+private def pathDEdges (N p : ℕ) : List (ℕ × ℕ) :=
+  (List.range N).flatMap fun i => ([0, 1] : List ℕ).flatMap (pathBlock N p i)
 
 private def litPairEdges (N p j s : ℕ) (l : ℕ × Bool) : List (ℕ × ℕ) :=
   let yv := offY N p + 3 * j + s
@@ -419,6 +413,27 @@ private theorem varPartPairs_lt {e : ℕ × ℕ} (h : e ∈ varPartPairs) : e.1 
     rfl <;>
     decide
 
+private theorem treeIndex_lt {p h q b s : ℕ} (hh : h < p) (hq : q < 2 ^ (p - 1 - h))
+    (hb : b ∈ ([0, 1] : List ℕ)) (hs : s < 2 ^ h) : (2 * q + b) * 2 ^ h + s < 2 ^ p := by
+  have hpow : 2 * 2 ^ (p - 1 - h) * 2 ^ h = 2 ^ p := by
+    rw [← pow_succ', ← pow_add, show p - 1 - h + 1 + h = p by omega]
+  have hle : 2 * q + b + 1 ≤ 2 * 2 ^ (p - 1 - h) := by simp at hb; omega
+  have hmul := Nat.mul_le_mul_right (2 ^ h) hle
+  rw [Nat.add_mul, one_mul, hpow] at hmul
+  omega
+
+-- Recover the parent index, side and position along the subdivided edge at level `h`.
+private theorem treeIndex_decomp {p : ℕ} (h : Fin p) (t : Fin (2 ^ p)) :
+    let q := t.val / 2 ^ (h.val + 1)
+    let b := t.val / 2 ^ h.val % 2
+    let s := t.val % 2 ^ h.val
+    q < 2 ^ (p - 1 - h.val) ∧ (b = 0 ∨ b = 1) ∧ s < 2 ^ h.val ∧
+      (2 * q + b) * 2 ^ h.val + s = t.val := by
+  refine ⟨Nat.div_lt_of_lt_mul ?_, by omega, Nat.mod_lt _ (Nat.two_pow_pos _), ?_⟩
+  · rw [← pow_add, show h.val + 1 + (p - 1 - h.val) = p by omega]
+    exact t.isLt
+  · rw [pow_succ, ← Nat.div_div_eq_div_mul, Nat.div_add_mod, Nat.div_add_mod']
+
 private theorem mem_treeEdges_iff {p : ℕ} {a b : ℕ} :
     (a, b) ∈ treeEdges p ↔
       ∃ (h : Fin p) (t : Fin (2 ^ p)),
@@ -431,16 +446,8 @@ private theorem mem_treeEdges_iff {p : ℕ} {a b : ℕ} :
     or_false, List.mem_map]
   constructor
   · rintro ⟨h, hh, q', hq', b0, hb0, s, hs, heq⟩
-    have hpow : 2 ^ (p - 1 - h) * 2 ^ (h + 1) = 2 ^ p := by
-      rw [← pow_add, show p - 1 - h + (h + 1) = p by omega]
-    have hpow2 : 2 ^ (h + 1) = 2 * 2 ^ h := by rw [pow_succ, mul_comm]
-    have ht_lt : (2 * q' + b0) * 2 ^ h + s < 2 ^ p := by
-      have hb1 : b0 ≤ 1 := by rcases hb0 with rfl | rfl <;> omega
-      have h1 : 2 * q' + b0 + 1 ≤ 2 * 2 ^ (p - 1 - h) := by omega
-      have h2 := Nat.mul_le_mul_right (2 ^ h) h1
-      have hmul2 : 2 * 2 ^ (p - 1 - h) * 2 ^ h = 2 ^ p := by rw [← hpow, hpow2]; ring
-      rw [Nat.add_mul, one_mul, hmul2] at h2
-      omega
+    have hpow2 : 2 ^ (h + 1) = 2 * 2 ^ h := pow_succ' 2 h
+    have ht_lt := treeIndex_lt hh hq' (b := b0) (by simpa using hb0) hs
     let hf : Fin p := ⟨h, hh⟩
     let tf : Fin (2 ^ p) := ⟨(2 * q' + b0) * 2 ^ h + s, ht_lt⟩
     have hmod : tf.val % 2 ^ h = s := by
@@ -467,69 +474,52 @@ private theorem mem_treeEdges_iff {p : ℕ} {a b : ℕ} :
       rw [← hb]; dsimp only [vToNat, hf]; rw [hdiv, hpow2]; ring
     · injection heq with ha hb
       right; exact ⟨ha.symm, by dsimp [hf, tf]; omega, by dsimp [hf]; rw [hmod]; exact hs1, hh1⟩
-  · rintro ⟨h, t, (⟨rfl, rfl, hh1⟩ | ⟨rfl, rfl, hs1⟩) | ⟨rfl, rfl, hs1, hh1⟩⟩
-    · have hpow : 2 ^ (p - 1 - h.val) * 2 ^ (h.val + 1) = 2 ^ p := by
-        rw [← pow_add, show p - 1 - h.val + (h.val + 1) = p by omega]
-      have hpow2 : 2 ^ (h.val + 1) = 2 * 2 ^ h.val := by rw [pow_succ, mul_comm]
-      let q' := t.val / 2 ^ (h.val + 1)
-      let b0 := (t.val / 2 ^ h.val) % 2
-      let s := t.val % 2 ^ h.val
-      have hq' : q' < 2 ^ (p - 1 - h.val) :=
-        Nat.div_lt_of_lt_mul (by rw [mul_comm, hpow]; exact t.isLt)
-      have hb0 : b0 = 0 ∨ b0 = 1 := by omega
-      have hs : s < 2 ^ h.val := Nat.mod_lt _ (Nat.two_pow_pos _)
-      have ht_eq : (2 * q' + b0) * 2 ^ h.val + s = t.val := by
-        have h1 : 2 * q' + b0 = t.val / 2 ^ h.val := by
-          dsimp only [q', b0]; rw [pow_succ, ← Nat.div_div_eq_div_mul]
-          exact Nat.div_add_mod _ 2
-        rw [h1, mul_comm]; exact Nat.div_add_mod _ _
-      have hv_eq :
-          3 + h.val * 2 ^ p + (2 * q' + b0) * 2 ^ h.val + s = 3 + h.val * 2 ^ p + t.val := by
-        rw [add_assoc (3 + h.val * 2 ^ p), ht_eq]
-      refine ⟨h.val, h.isLt, q', hq', b0, hb0, s, hs, ?_⟩
-      rw [hv_eq]
-      by_cases hsn : s + 1 < 2 ^ h.val
+  · rintro ⟨h, t, he⟩
+    obtain ⟨hq, hb, hs, ht⟩ := treeIndex_decomp h t
+    refine ⟨h.val, h.isLt, _, hq, _, hb, _, hs, ?_⟩
+    rw [add_assoc (3 + h.val * 2 ^ p), ht]
+    rcases he with (⟨rfl, rfl, hh1⟩ | ⟨rfl, rfl, hs1⟩) | ⟨rfl, rfl, hs1, hh1⟩
+    · by_cases hsn : t.val % 2 ^ h.val + 1 < 2 ^ h.val
       · rw [ite_eq_left hsn, treeParent_step h t hsn]; dsimp only [vToNat]; congr 1
       · rw [ite_eq_right hsn, ite_eq_left hh1, treeParent_up h t hsn hh1]
-        dsimp only [vToNat, q']; congr 1; rw [hpow2]; ring
-    · have hpow : 2 ^ (p - 1 - h.val) * 2 ^ (h.val + 1) = 2 ^ p := by
-        rw [← pow_add, show p - 1 - h.val + (h.val + 1) = p by omega]
-      let q' := t.val / 2 ^ (h.val + 1)
-      let b0 := (t.val / 2 ^ h.val) % 2
-      let s := t.val % 2 ^ h.val
-      have hq' : q' < 2 ^ (p - 1 - h.val) :=
-        Nat.div_lt_of_lt_mul (by rw [mul_comm, hpow]; exact t.isLt)
-      have hb0 : b0 = 0 ∨ b0 = 1 := by omega
-      have hs : s < 2 ^ h.val := Nat.mod_lt _ (Nat.two_pow_pos _)
-      have ht_eq : (2 * q' + b0) * 2 ^ h.val + s = t.val := by
-        have h1 : 2 * q' + b0 = t.val / 2 ^ h.val := by
-          dsimp only [q', b0]; rw [pow_succ, ← Nat.div_div_eq_div_mul]
-          exact Nat.div_add_mod _ 2
-        rw [h1, mul_comm]; exact Nat.div_add_mod _ _
-      have hv_eq :
-          3 + h.val * 2 ^ p + (2 * q' + b0) * 2 ^ h.val + s = 3 + h.val * 2 ^ p + t.val := by
-        rw [add_assoc (3 + h.val * 2 ^ p), ht_eq]
-      refine ⟨h.val, h.isLt, q', hq', b0, hb0, s, hs, ?_⟩
-      rw [hv_eq, ite_eq_left hs1, treeParent_step h t hs1]; dsimp only [vToNat]; congr 1
-    · have hpow : 2 ^ (p - 1 - h.val) * 2 ^ (h.val + 1) = 2 ^ p := by
-        rw [← pow_add, show p - 1 - h.val + (h.val + 1) = p by omega]
-      let q' := t.val / 2 ^ (h.val + 1)
-      let b0 := (t.val / 2 ^ h.val) % 2
-      let s := t.val % 2 ^ h.val
-      have hq' : q' < 2 ^ (p - 1 - h.val) :=
-        Nat.div_lt_of_lt_mul (by rw [mul_comm, hpow]; exact t.isLt)
-      have hb0 : b0 = 0 ∨ b0 = 1 := by omega
-      have hs : s < 2 ^ h.val := Nat.mod_lt _ (Nat.two_pow_pos _)
-      have ht_eq : (2 * q' + b0) * 2 ^ h.val + s = t.val := by
-        have h1 : 2 * q' + b0 = t.val / 2 ^ h.val := by
-          dsimp only [q', b0]; rw [pow_succ, ← Nat.div_div_eq_div_mul]
-          exact Nat.div_add_mod _ 2
-        rw [h1, mul_comm]; exact Nat.div_add_mod _ _
-      have hv_eq :
-          3 + h.val * 2 ^ p + (2 * q' + b0) * 2 ^ h.val + s = 3 + h.val * 2 ^ p + t.val := by
-        rw [add_assoc (3 + h.val * 2 ^ p), ht_eq]
-      refine ⟨h.val, h.isLt, q', hq', b0, hb0, s, hs, ?_⟩
-      rw [hv_eq, ite_eq_right hs1, ite_eq_right hh1]
+        dsimp only [vToNat]; congr 1; rw [pow_succ' 2 h.val]; ring
+    · rw [ite_eq_left hs1, treeParent_step h t hs1]; dsimp only [vToNat]; congr 1
+    · rw [ite_eq_right hs1, ite_eq_right hh1]
+
+private theorem treeEdges_bounds {p : ℕ} (hp : 4 ≤ p) {e : ℕ × ℕ} (he : e ∈ treeEdges p) :
+    2 ≤ e.1 ∧ e.1 < e.2 ∧ e.2 < offVar p := by
+  obtain ⟨a, b⟩ := e
+  obtain ⟨h, t, hedge⟩ := mem_treeEdges_iff.mp he
+  have hpar := vToNat_bounds (N := 0) hp (treeParent h t)
+  have hv := vToNat_bounds (N := 0) hp (.tree h t)
+  dsimp only [vToNat] at hv
+  rcases hedge with (⟨rfl, rfl, hh⟩ | ⟨rfl, rfl, hs⟩) | ⟨rfl, rfl, _, _⟩
+  · by_cases hs : t.val % 2 ^ h.val + 1 < 2 ^ h.val
+    · rw [treeParent_step h t hs] at hpar ⊢
+      dsimp only [vToNat] at hpar ⊢; omega
+    · rw [treeParent_up h t hs hh] at hpar ⊢
+      dsimp only [vToNat] at hpar ⊢
+      rw [Nat.add_mul h.val 1, one_mul] at hpar ⊢
+      omega
+  · rw [treeParent_step h t hs] at hpar ⊢
+    dsimp only [vToNat] at hpar ⊢; omega
+  · dsimp only; omega
+
+private theorem pathDEdges_bounds {N p : ℕ} (hp : 4 ≤ p) {e : ℕ × ℕ} (he : e ∈ pathDEdges N p) :
+    e.1 < e.2 ∧ offPath N p ≤ e.2 ∧ e.2 < offY N p := by
+  have h16 : 16 ≤ 2 ^ p := Nat.pow_le_pow_right (show 1 ≤ 2 by decide) hp
+  simp only [pathDEdges, List.mem_flatMap, List.mem_range, List.mem_cons, List.not_mem_nil,
+    or_false, pathBlock, List.mem_map] at he
+  obtain ⟨i, hi, b, hb, he⟩ := he
+  have hbi : 2 * i + b + 1 ≤ 2 * N := by omega
+  have hmul := Nat.mul_le_mul_right (2 ^ p - 4) hbi
+  rw [Nat.add_mul, one_mul] at hmul
+  unfold offY
+  unfold offPath offVar at he ⊢
+  rcases he with rfl | rfl | ⟨k, hk, rfl⟩
+  · dsimp; split_ifs <;> omega
+  · dsimp; omega
+  · dsimp; omega
 
 private theorem colorEdges_lt {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4 ≤ p) (hn : 3 ≤ n)
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n) (hm : n + 3 * es.length ≤ 2 ^ p)
@@ -548,40 +538,14 @@ private theorem colorEdges_lt {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4 ≤ p
   · dsimp; omega
   · simp only [spokeEdges, List.mem_map, List.mem_range] at h
     obtain ⟨j, hj, rfl⟩ := h; dsimp; omega
-  · rcases e with ⟨ea, eb⟩
-    rw [mem_treeEdges_iff] at h
-    obtain ⟨h', t', (⟨rfl, rfl, hh1⟩ | ⟨rfl, rfl, hs1⟩) | ⟨rfl, rfl, _, _⟩⟩ := h
-    · have h1 := vToNat_bounds (N := 0) hp (treeParent h' t')
-      have h2 := vToNat_bounds (N := 0) hp (.tree h' t')
-      dsimp only [vToNat] at h2 ⊢
-      by_cases hs : t'.val % 2 ^ h'.val + 1 < 2 ^ h'.val
-      · rw [treeParent_step h' t' hs] at h1 ⊢
-        dsimp only [vToNat] at h1 ⊢; omega
-      · rw [treeParent_up h' t' hs hh1] at h1 ⊢
-        dsimp only [vToNat] at h1 ⊢
-        have hmul : (h'.val + 1) * 2 ^ p = h'.val * 2 ^ p + 2 ^ p := by rw [Nat.add_mul, one_mul]
-        omega
-    · have h1 := vToNat_bounds (N := 0) hp (treeParent h' t')
-      have h2 := vToNat_bounds (N := 0) hp (.tree h' t')
-      rw [treeParent_step h' t' hs1] at h1 ⊢
-      dsimp only [vToNat] at h1 h2 ⊢; omega
-    · have h2 := vToNat_bounds (N := 0) hp (.tree h' t')
-      dsimp only [vToNat] at h2 ⊢; omega
+  · have := treeEdges_bounds hp h
+    omega
   · simp only [varEdges, List.mem_flatMap, List.mem_range, List.mem_cons, List.mem_map] at h
     obtain ⟨i, hi, rfl | ⟨q, hq, rfl⟩⟩ := h
     · dsimp; omega
     · have := varPartPairs_lt hq; dsimp; omega
-  · simp only [pathDEdges, List.mem_flatMap, List.mem_range, List.mem_cons, List.not_mem_nil,
-      or_false, List.mem_map] at h
-    obtain ⟨i, hi, b, hb0, rfl | rfl | ⟨k, hk, rfl⟩⟩ := h
-    all_goals
-      have hbi : 2 * i + b + 1 ≤ 2 * (3 * n) := by rcases hb0 with rfl | rfl <;> omega
-      have hmul : (2 * i + b + 1) * (2 ^ p - 4) ≤ 2 * (3 * n) * (2 ^ p - 4) :=
-        Nat.mul_le_mul_right _ hbi
-      rw [Nat.add_mul, one_mul] at hmul
-    · dsimp; split_ifs <;> omega
-    · dsimp; omega
-    · dsimp; omega
+  · have := pathDEdges_bounds hp h
+    omega
   · simp only [yVertEdges, List.mem_flatMap, List.mem_range, List.mem_append, litPairEdges,
       List.mem_cons, List.not_mem_nil, or_false] at h
     obtain ⟨j, hj, ((rfl | rfl) | (rfl | rfl)) | (rfl | rfl)⟩ := h <;> dsimp <;> omega
@@ -599,6 +563,21 @@ private theorem colorEdges_lt {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4 ≤ p
     · cases hmem
     · simp only [List.mem_append, litPairEdges, List.mem_cons, List.not_mem_nil, or_false] at hmem
       rcases hmem with ((rfl | rfl) | (rfl | rfl)) | (rfl | rfl) <;> dsimp <;> omega
+
+-- The second endpoint determines the path even for the two edges at its ends.
+private theorem pathBlock_index {N p i b : ℕ} (hd : 0 < 2 ^ p - 4) {e : ℕ × ℕ}
+    (he : e ∈ pathBlock N p i b) : (e.2 - offPath N p) / (2 ^ p - 4) = 2 * i + b := by
+  let base := offPath N p + (2 * i + b) * (2 ^ p - 4)
+  have h : base ≤ e.2 ∧ e.2 < base + (2 ^ p - 4) := by
+    simp only [pathBlock, List.mem_cons, List.mem_map, List.mem_range] at he
+    rcases he with rfl | rfl | ⟨k, hk, rfl⟩ <;> dsimp only [base] <;> omega
+  exact Nat.div_eq_of_lt_le (by omega) (by rw [Nat.add_mul, one_mul]; omega)
+
+private theorem clauseEdge_index {N p j : ℕ} {l₀ l₁ l₂ : ℕ × Bool} {e : ℕ × ℕ}
+    (he : e ∈ litPairEdges N p j 0 l₀ ++ litPairEdges N p j 1 l₁ ++ litPairEdges N p j 2 l₂) :
+    (e.2 - offY N p) / 3 = j := by
+  simp only [List.mem_append, litPairEdges, List.mem_cons, List.not_mem_nil, or_false] at he
+  rcases he with ((rfl | rfl) | (rfl | rfl)) | (rfl | rfl) <;> dsimp <;> omega
 
 private theorem colorEdges_nodup {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4 ≤ p) (hn : 3 ≤ n)
     (hm : n + 3 * es.length ≤ 2 ^ p) :
@@ -623,15 +602,7 @@ private theorem colorEdges_nodup {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4 �
         3 ≤ v ∧ v < offVar p ∧
           ((f h q' b s).1 = v ∧ (f h q' b s).2 > v ∨ (f h q' b s).1 = 2 ∧ (f h q' b s).2 = v) := by
       intro h hh q' hq' b hb0 s hs
-      have hpow : 2 ^ (p - 1 - h) * 2 ^ (h + 1) = 2 ^ p := by
-        rw [← pow_add, show p - 1 - h + (h + 1) = p by omega]
-      have hpow2 : 2 ^ (h + 1) = 2 * 2 ^ h := by rw [pow_succ, mul_comm]
-      have h1 : 2 * q' + b + 1 ≤ 2 * 2 ^ (p - 1 - h) := by
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hb0
-        rcases hb0 with rfl | rfl <;> omega
-      have h2 := Nat.mul_le_mul_right (2 ^ h) h1
-      have hmul2 : 2 * 2 ^ (p - 1 - h) * 2 ^ h = 2 ^ p := by rw [← hpow, hpow2]; ring
-      rw [Nat.add_mul, one_mul, hmul2] at h2
+      have ht := treeIndex_lt hh hq' hb0 hs
       have h3 : (h + 1) * 2 ^ p ≤ p * 2 ^ p := Nat.mul_le_mul_right _ hh
       rw [Nat.add_mul, one_mul] at h3
       dsimp only [f, offVar]
@@ -646,42 +617,14 @@ private theorem colorEdges_nodup {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4 �
         3 + h2 * 2 ^ p + (2 * q2 + b2) * 2 ^ h2 + s2 →
         h1 = h2 ∧ q1 = q2 ∧ b1 = b2 ∧ s1 = s2 := by
       intro h1 hh1 q1 hq1 b1 hb1 s1 hs1 h2 hh2 q2 hq2 b2 hb2 s2 hs2 heq
-      have ht_lt : ∀ h q b s, h < p → q < 2 ^ (p - 1 - h) → b ∈ ([0, 1] : List ℕ) → s < 2 ^ h →
-          (2 * q + b) * 2 ^ h + s < 2 ^ p := by
-        intro h q b s hh hq hb0 hs
-        have hpow : 2 ^ (p - 1 - h) * 2 ^ (h + 1) = 2 ^ p := by
-          rw [← pow_add, show p - 1 - h + (h + 1) = p by omega]
-        have hpow2 : 2 ^ (h + 1) = 2 * 2 ^ h := by rw [pow_succ, mul_comm]
-        have h1' : 2 * q + b + 1 ≤ 2 * 2 ^ (p - 1 - h) := by
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hb0
-          rcases hb0 with rfl | rfl <;> omega
-        have h2' := Nat.mul_le_mul_right (2 ^ h) h1'
-        have hmul2 : 2 * 2 ^ (p - 1 - h) * 2 ^ h = 2 ^ p := by rw [← hpow, hpow2]; ring
-        rw [Nat.add_mul, one_mul, hmul2] at h2'
-        omega
-      have ht1 := ht_lt h1 q1 b1 s1 hh1 hq1 hb1 hs1
-      have ht2 := ht_lt h2 q2 b2 s2 hh2 hq2 hb2 hs2
-      have hh : h1 = h2 := by
-        by_contra hne
-        rcases lt_or_gt_of_ne hne with hlt | hlt
-        · have := Nat.mul_le_mul_right (2 ^ p) (Nat.succ_le_of_lt hlt)
-          rw [Nat.succ_eq_add_one, Nat.add_mul, one_mul] at this; omega
-        · have := Nat.mul_le_mul_right (2 ^ p) (Nat.succ_le_of_lt hlt)
-          rw [Nat.succ_eq_add_one, Nat.add_mul, one_mul] at this; omega
-      subst hh
-      have hts : (2 * q1 + b1) * 2 ^ h1 + s1 = (2 * q2 + b2) * 2 ^ h1 + s2 := by omega
-      have hqb : 2 * q1 + b1 = 2 * q2 + b2 := by
-        by_contra hne
-        rcases lt_or_gt_of_ne hne with hlt | hlt
-        · have := Nat.mul_le_mul_right (2 ^ h1) (Nat.succ_le_of_lt hlt)
-          rw [Nat.succ_eq_add_one, Nat.add_mul, one_mul] at this; omega
-        · have := Nat.mul_le_mul_right (2 ^ h1) (Nat.succ_le_of_lt hlt)
-          rw [Nat.succ_eq_add_one, Nat.add_mul, one_mul] at this; omega
+      have ht1 := treeIndex_lt hh1 hq1 hb1 hs1
+      have ht2 := treeIndex_lt hh2 hq2 hb2 hs2
+      have hheight := heq
+      rw [add_assoc (3 + h1 * 2 ^ p), add_assoc (3 + h2 * 2 ^ p)] at hheight
+      obtain ⟨rfl, _⟩ := blockOffset_inj ht1 ht2 hheight
+      obtain ⟨hqb, hs⟩ := blockOffset_inj hs1 hs2 heq
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hb1 hb2
-      have hq : q1 = q2 := by rcases hb1 with rfl | rfl <;> rcases hb2 with rfl | rfl <;> omega
-      have hb' : b1 = b2 := by omega
-      have hs' : s1 = s2 := by rw [hq, hb'] at hts; omega
-      exact ⟨rfl, hq, hb', hs'⟩
+      exact ⟨rfl, by omega, by omega, hs⟩
     have hf_inj : ∀ h1 < p, ∀ q1 < 2 ^ (p - 1 - h1), ∀ b1 ∈ ([0, 1] : List ℕ), ∀ s1 < 2 ^ h1,
         ∀ h2 < p, ∀ q2 < 2 ^ (p - 1 - h2), ∀ b2 ∈ ([0, 1] : List ℕ), ∀ s2 < 2 ^ h2,
         f h1 q1 b1 s1 = f h2 q2 b2 s2 → h1 = h2 ∧ q1 = q2 ∧ b1 = b2 ∧ s1 = s2 := by
@@ -742,15 +685,15 @@ private theorem colorEdges_nodup {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4 �
       · injection h with h1 _; have := varPartPairs_lt he1; have := varPartPairs_lt he2; omega
   have hnd_pathD : (pathDEdges (3 * n) p).Nodup := by
     unfold pathDEdges
-    have hd : 12 ≤ 2 ^ p - 4 := by omega
+    have hd : 0 < 2 ^ p - 4 := by omega
     rw [List.nodup_flatMap]
     refine ⟨fun i hi => ?_,
-      List.Pairwise.imp_of_mem (fun {i1 i2} hm1 hm2 hne => ?_) List.nodup_range⟩
+      List.Pairwise.imp_of_mem (fun {i1 i2} _ _ hne => ?_) List.nodup_range⟩
     · have hi' : i < 3 * n := List.mem_range.mp hi
       rw [List.nodup_flatMap]
-      refine ⟨fun b _ => ?_, List.Pairwise.imp_of_mem (fun {b1 b2} hm1 hm2 hne => ?_)
+      refine ⟨fun b _ => ?_, List.Pairwise.imp_of_mem (fun {b1 b2} _ _ hne => ?_)
           (by decide : ([0, 1] : List ℕ).Nodup)⟩
-      · rw [List.nodup_cons, List.nodup_cons]
+      · rw [pathBlock, List.nodup_cons, List.nodup_cons]
         refine ⟨?_, ?_, List.nodup_range.map fun a b h => by injection h with h1 _; omega⟩
         · simp only [List.mem_cons, List.mem_map, List.mem_range, Prod.mk.injEq, not_or, not_exists,
             not_and]
@@ -759,55 +702,14 @@ private theorem colorEdges_nodup {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4 �
         · simp only [List.mem_map, List.mem_range, Prod.mk.injEq, not_exists, not_and]
           intro k _ h _; unfold offPath offVar at h; omega
       · intro x hx1 hx2
-        have hpos : 0 < 2 ^ p - 4 := by omega
-        simp only [List.mem_cons, List.mem_map, List.mem_range] at hx1 hx2
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hm1 hm2
-        have hmul_ne : ∀ k1 < 2 ^ p - 4, ∀ k2 < 2 ^ p - 4,
-            (2 * i + b1) * (2 ^ p - 4) + k1 ≠ (2 * i + b2) * (2 ^ p - 4) + k2 := by
-          intro k1 hk1 k2 hk2 heq
-          rcases lt_or_gt_of_ne (show 2 * i + b1 ≠ 2 * i + b2 by omega) with hlt | hlt
-          · have := Nat.mul_le_mul_right (2 ^ p - 4) (Nat.succ_le_of_lt hlt)
-            rw [Nat.succ_eq_add_one, Nat.add_mul, one_mul] at this; omega
-          · have := Nat.mul_le_mul_right (2 ^ p - 4) (Nat.succ_le_of_lt hlt)
-            rw [Nat.succ_eq_add_one, Nat.add_mul, one_mul] at this; omega
-        rcases hx1 with rfl | rfl | ⟨k1, hk1, rfl⟩ <;> rcases hx2 with h | h | ⟨k2, hk2, h⟩
-        · injection h with _ h2; exact hmul_ne 0 (by omega) 0 (by omega) (by omega)
-        · injection h with h1 _; unfold offVar at h1; split_ifs at h1 <;> omega
-        · injection h with h1 _; unfold offPath at h1; split_ifs at h1 <;> omega
-        · injection h with h1 _; unfold offVar at h1; split_ifs at h1 <;> omega
-        · injection h with _ h2
-          exact hmul_ne (2 ^ p - 4 - 1) (by omega) (2 ^ p - 4 - 1) (by omega) (by omega)
-        · injection h with h1 _; unfold offPath offVar at h1; omega
-        · injection h with h1 _; unfold offPath at h1; split_ifs at h1 <;> omega
-        · injection h with h1 _; unfold offPath offVar at h1; omega
-        · injection h with h1 _; exact hmul_ne k1 (by omega) k2 (by omega) (by omega)
-    · have hi1 : i1 < 3 * n := List.mem_range.mp hm1
-      have hi2 : i2 < 3 * n := List.mem_range.mp hm2
-      intro x hx1 hx2
-      simp only [List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false, List.mem_map,
-        List.mem_range] at hx1 hx2
-      obtain ⟨b1, hb1, hx1⟩ := hx1; obtain ⟨b2, hb2, hx2⟩ := hx2
-      have hmul_ne : ∀ k1 < 2 ^ p - 4, ∀ k2 < 2 ^ p - 4,
-          (2 * i1 + b1) * (2 ^ p - 4) + k1 ≠ (2 * i2 + b2) * (2 ^ p - 4) + k2 := by
-        intro k1 hk1 k2 hk2 heq
-        have hbne : 2 * i1 + b1 ≠ 2 * i2 + b2 := by
-          rcases hb1 with rfl | rfl <;> rcases hb2 with rfl | rfl <;> omega
-        rcases lt_or_gt_of_ne hbne with hlt | hlt
-        · have := Nat.mul_le_mul_right (2 ^ p - 4) (Nat.succ_le_of_lt hlt)
-          rw [Nat.succ_eq_add_one, Nat.add_mul, one_mul] at this; omega
-        · have := Nat.mul_le_mul_right (2 ^ p - 4) (Nat.succ_le_of_lt hlt)
-          rw [Nat.succ_eq_add_one, Nat.add_mul, one_mul] at this; omega
-      rcases hx1 with rfl | rfl | ⟨k1, hk1, rfl⟩ <;> rcases hx2 with h | h | ⟨k2, hk2, h⟩
-      · injection h with _ h2; exact hmul_ne 0 (by omega) 0 (by omega) (by omega)
-      · injection h with h1 _; unfold offVar at h1; split_ifs at h1 <;> omega
-      · injection h with h1 _; unfold offPath at h1; split_ifs at h1 <;> omega
-      · injection h with h1 _; unfold offVar at h1; split_ifs at h1 <;> omega
-      · injection h with _ h2
-        exact hmul_ne (2 ^ p - 4 - 1) (by omega) (2 ^ p - 4 - 1) (by omega) (by omega)
-      · injection h with h1 _; unfold offPath offVar at h1; omega
-      · injection h with h1 _; unfold offPath at h1; split_ifs at h1 <;> omega
-      · injection h with h1 _; unfold offPath offVar at h1; omega
-      · injection h with h1 _; exact hmul_ne k1 (by omega) k2 (by omega) (by omega)
+        have h := (pathBlock_index hd hx1).symm.trans (pathBlock_index hd hx2)
+        exact hne (Nat.add_left_cancel h)
+    · intro x hx1 hx2
+      obtain ⟨b1, hb1, hx1⟩ := List.mem_flatMap.mp hx1
+      obtain ⟨b2, hb2, hx2⟩ := List.mem_flatMap.mp hx2
+      have h := (pathBlock_index hd hx1).symm.trans (pathBlock_index hd hx2)
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hb1 hb2
+      omega
   have hnd_clause : ∀ j < 2 ^ p, ∀ l0 l1 l2 : ℕ × Bool,
       (litPairEdges (3 * n) p j 0 l0 ++ litPairEdges (3 * n) p j 1 l1 ++
         litPairEdges (3 * n) p j 2 l2).Nodup := by
@@ -831,10 +733,7 @@ private theorem colorEdges_nodup {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4 �
     rw [List.nodup_flatMap]
     refine ⟨fun j hj => hnd_clause j (by rw [List.mem_range] at hj; omega) _ _ _,
       List.Pairwise.imp_of_mem (fun {j1 j2} _ _ hne x hx1 hx2 => ?_) List.nodup_range⟩
-    simp only [List.mem_append, litPairEdges, List.mem_cons, List.not_mem_nil, or_false] at hx1 hx2
-    rcases hx1 with ((rfl | rfl) | (rfl | rfl)) | (rfl | rfl) <;>
-      rcases hx2 with ((h | h) | (h | h)) | (h | h) <;>
-      (injection h with _ h2; omega)
+    exact hne ((clauseEdge_index hx1).symm.trans (clauseEdge_index hx2))
   have hnd_yEdge : (yEdgeEdges n es p).Nodup := by
     unfold yEdgeEdges
     rw [List.nodup_flatMap]
@@ -845,20 +744,15 @@ private theorem colorEdges_nodup {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4 �
       refine ⟨fun c hc => hnd_clause (n + 3 * t + c) (by
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
           rcases hc with rfl | rfl | rfl <;> omega) _ _ _,
-        List.Pairwise.imp_of_mem (fun {c1 c2} hm1 hm2 hne x hx1 hx2 => ?_)
+        List.Pairwise.imp_of_mem (fun {c1 c2} _ _ hne x hx1 hx2 => ?_)
           (by decide : ([0, 1, 2] : List ℕ).Nodup)⟩
-      simp only [List.mem_append, litPairEdges, List.mem_cons, List.not_mem_nil,
-        or_false] at hx1 hx2
-      rcases hx1 with ((rfl | rfl) | (rfl | rfl)) | (rfl | rfl) <;>
-        rcases hx2 with ((h | h) | (h | h)) | (h | h) <;>
-        (injection h with _ h2; omega)
-    · simp only [List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false, List.mem_append,
-        litPairEdges] at hx1 hx2
-      obtain ⟨c1, hc1, hx1⟩ := hx1; obtain ⟨c2, hc2, hx2⟩ := hx2
-      rcases hx1 with ((rfl | rfl) | (rfl | rfl)) | (rfl | rfl) <;>
-        rcases hx2 with ((h | h) | (h | h)) | (h | h) <;>
-        (injection h with _ h2;
-         rcases hc1 with rfl | rfl | rfl <;> rcases hc2 with rfl | rfl | rfl <;> omega)
+      have h := (clauseEdge_index hx1).symm.trans (clauseEdge_index hx2)
+      exact hne (Nat.add_left_cancel h)
+    · obtain ⟨c1, hc1, hx1⟩ := List.mem_flatMap.mp hx1
+      obtain ⟨c2, hc2, hx2⟩ := List.mem_flatMap.mp hx2
+      have h := (clauseEdge_index hx1).symm.trans (clauseEdge_index hx2)
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hc1 hc2
+      omega
   have hnd_yPad : (yPadEdges n es p).Nodup := by
     unfold yPadEdges
     rw [List.nodup_flatMap]
@@ -872,48 +766,19 @@ private theorem colorEdges_nodup {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4 �
       · simp at hx1
       · simp at hx1
       · simp at hx2
-      · simp only [List.mem_append, litPairEdges, List.mem_cons, List.not_mem_nil,
-          or_false] at hx1 hx2
-        rcases hx1 with ((rfl | rfl) | (rfl | rfl)) | (rfl | rfl) <;>
-          rcases hx2 with ((h | h) | (h | h)) | (h | h) <;>
-          (injection h with _ h2; omega)
+      · exact hne ((clauseEdge_index hx1).symm.trans (clauseEdge_index hx2))
   -- Region bounds for pairwise disjointness of the 8 blocks!
   have hr_spoke : ∀ e ∈ spokeEdges p, e.1 = 0 ∧ 3 ≤ e.2 ∧ e.2 < offVar p := by
     intro e he; simp only [spokeEdges, List.mem_map, List.mem_range] at he
     obtain ⟨j, hj, rfl⟩ := he; dsimp; omega
-  have hr_tree : ∀ e ∈ treeEdges p,
-      (e.1 = 2 ∨ 3 ≤ e.1) ∧ e.1 < offVar p ∧ 3 ≤ e.2 ∧ e.2 < offVar p := by
-    rintro ⟨ea, eb⟩ he; rw [mem_treeEdges_iff] at he
-    obtain ⟨h', t', (⟨rfl, rfl, hh1⟩ | ⟨rfl, rfl, hs1⟩) | ⟨rfl, rfl, _, _⟩⟩ := he
-    · have h1 := vToNat_bounds (N := 0) hp (treeParent h' t')
-      have h2 := vToNat_bounds (N := 0) hp (.tree h' t')
-      dsimp only [vToNat] at h2 ⊢
-      by_cases hs : t'.val % 2 ^ h'.val + 1 < 2 ^ h'.val
-      · rw [treeParent_step h' t' hs] at h1 ⊢; dsimp only [vToNat] at h1 ⊢; omega
-      · rw [treeParent_up h' t' hs hh1] at h1 ⊢; dsimp only [vToNat] at h1 ⊢; omega
-    · have h1 := vToNat_bounds (N := 0) hp (treeParent h' t')
-      have h2 := vToNat_bounds (N := 0) hp (.tree h' t')
-      rw [treeParent_step h' t' hs1] at h1 ⊢
-      dsimp only [vToNat] at h1 h2 ⊢; omega
-    · have h2 := vToNat_bounds (N := 0) hp (.tree h' t')
-      dsimp only [vToNat] at h2 ⊢; omega
+  have hr_tree (e) (he : e ∈ treeEdges p) := treeEdges_bounds hp he
   have hr_var : ∀ e ∈ varEdges (3 * n) p, offVar p ≤ e.2 ∧ e.2 < offPath (3 * n) p := by
     intro e he
     simp only [varEdges, List.mem_flatMap, List.mem_range, List.mem_cons, List.mem_map] at he
     obtain ⟨i, hi, rfl | ⟨q, hq, rfl⟩⟩ := he
     · dsimp; unfold offPath; omega
     · have := varPartPairs_lt hq; dsimp; unfold offPath; omega
-  have hr_pathD : ∀ e ∈ pathDEdges (3 * n) p, offPath (3 * n) p ≤ e.2 ∧ e.2 < offY (3 * n) p := by
-    intro e he
-    simp only [pathDEdges, List.mem_flatMap, List.mem_range, List.mem_cons, List.not_mem_nil,
-      or_false, List.mem_map] at he
-    obtain ⟨i, hi, b, hb0, h⟩ := he
-    have hbi : 2 * i + b + 1 ≤ 2 * (3 * n) := by rcases hb0 with rfl | rfl <;> omega
-    have hmul : (2 * i + b + 1) * (2 ^ p - 4) ≤ 2 * (3 * n) * (2 ^ p - 4) :=
-      Nat.mul_le_mul_right _ hbi
-    rw [Nat.add_mul, one_mul] at hmul
-    unfold offY
-    rcases h with rfl | rfl | ⟨k, hk, rfl⟩ <;> dsimp <;> omega
+  have hr_pathD (e) (he : e ∈ pathDEdges (3 * n) p) := (pathDEdges_bounds hp he).2
   have hr_yV : ∀ e ∈ yVertEdges n p, offY (3 * n) p ≤ e.2 ∧ e.2 < offY (3 * n) p + 3 * n := by
     intro e he; simp only [yVertEdges, List.mem_flatMap, List.mem_range, List.mem_append,
       litPairEdges, List.mem_cons, List.not_mem_nil, or_false] at he
@@ -1154,8 +1019,8 @@ private theorem colorEdges_iff_hAdj {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4
         subst hx'; subst hy''
         exact Or.inl ((hAdj_iff hp lit _ _).mpr
           (Or.inr (Or.inr (Or.inr (Or.inl ⟨⟨i, hi⟩, p1, p2, rfl, rfl, hadj⟩)))))
-    · simp only [pathDEdges, List.mem_flatMap, List.mem_range, List.mem_cons, List.not_mem_nil,
-        or_false, List.mem_map, Prod.mk.injEq] at h
+    · simp only [pathDEdges, pathBlock, List.mem_flatMap, List.mem_range, List.mem_cons,
+        List.not_mem_nil, or_false, List.mem_map, Prod.mk.injEq] at h
       obtain ⟨i, hi, b, hb0, ⟨hx, hy'⟩ | ⟨hx, hy'⟩ | ⟨k, hk, hx, hy'⟩⟩ := h
       · let pos : Bool := decide (b = 0)
         have hx' : x = .var ⟨i, hi⟩ (VarPart.pole pos) := hinj (by
@@ -1222,20 +1087,20 @@ private theorem colorEdges_iff_hAdj {n p : ℕ} {es : List (ℕ × ℕ)} (hp : 4
       simp only [varEdges, List.mem_flatMap, List.mem_range, List.mem_cons]
       exact ⟨i.val, i.isLt, Or.inl (by simp [vToNat, VarPart.toNat_v3])⟩
     · left; left; left; left; right
-      simp only [pathDEdges, List.mem_flatMap, List.mem_range, List.mem_cons, List.not_mem_nil,
-        or_false]
+      simp only [pathDEdges, pathBlock, List.mem_flatMap, List.mem_range, List.mem_cons,
+        List.not_mem_nil, or_false]
       refine ⟨i.val, i.isLt, if pos then 0 else 1, by cases pos <;> simp, Or.inl ?_⟩
       cases pos <;>
         simp [vToNat, VarPart.pole_true, VarPart.pole_false, VarPart.toNat_a5, VarPart.toNat_b5]
     · left; left; left; left; right
-      simp only [pathDEdges, List.mem_flatMap, List.mem_range, List.mem_cons, List.not_mem_nil,
-        or_false, List.mem_map]
+      simp only [pathDEdges, pathBlock, List.mem_flatMap, List.mem_range, List.mem_cons,
+        List.not_mem_nil, or_false, List.mem_map]
       refine ⟨i.val, i.isLt, if pos then 0 else 1, by cases pos <;> simp,
         Or.inr (Or.inr ⟨k.val, by omega, ?_⟩)⟩
       cases pos <;> simp [vToNat, hk, add_assoc]
     · left; left; left; left; right
-      simp only [pathDEdges, List.mem_flatMap, List.mem_range, List.mem_cons, List.not_mem_nil,
-        or_false]
+      simp only [pathDEdges, pathBlock, List.mem_flatMap, List.mem_range, List.mem_cons,
+        List.not_mem_nil, or_false]
       refine ⟨i.val, i.isLt, if pos then 0 else 1, by cases pos <;> simp, Or.inr (Or.inl ?_)⟩
       have hkeq : k.val = 2 ^ p - 4 - 1 := by omega
       cases pos <;> simp [vToNat, hkeq]
@@ -1913,15 +1778,17 @@ private theorem polyEmitTree : IsPolyTime emitTree := by
   have hQ := polyLenOf polyFirstFrame
   exact polyAppend (polyEmitTreeInner 0 hC hH hQ) (polyEmitTreeInner 1 hC hH hQ)
 
+private theorem polyTripleWidth :
+    IsPolyTime fun c => List.replicate (3 * (width c).length) false := by
+  have h := (polyAppend (polyAppend polyWidth polyWidth) polyWidth).comp (polySize Polynomial.X)
+  convert h using 1
+  funext c
+  simp only [Function.comp_apply, Polynomial.eval_X, List.length_append]
+  congr 1; omega
+
 private theorem polyEmitVar : IsPolyTime emitVar := by
   unfold emitVar
-  have hn3 : IsPolyTime fun c => List.replicate (3 * (width c).length) false := by
-    have h := (polyAppend (polyAppend polyWidth polyWidth) polyWidth).comp (polySize Polynomial.X)
-    convert h using 1
-    funext c
-    simp only [Function.comp_apply, Polynomial.eval_X, List.length_append]
-    congr 1; omega
-  refine polyFlatMapRange hn3 ?_
+  refine polyFlatMapRange polyTripleWidth ?_
   have hbase := polyAdd (polyCompNat polyAfterFrame polyOffVarC)
     (polyMul (polyNatConst 13) (polyLenOf polyFirstFrame))
   have he (a b : ℕ) : IsPolyTime fun w =>
@@ -1983,13 +1850,7 @@ private theorem polyEmitPathDB (b : ℕ) :
 
 private theorem polyEmitPathD : IsPolyTime emitPathD := by
   unfold emitPathD
-  have hn3 : IsPolyTime fun c => List.replicate (3 * (width c).length) false := by
-    have h := (polyAppend (polyAppend polyWidth polyWidth) polyWidth).comp (polySize Polynomial.X)
-    convert h using 1
-    funext c
-    simp only [Function.comp_apply, Polynomial.eval_X, List.length_append]
-    congr 1; omega
-  exact polyFlatMapRange hn3 (polyAppend (polyEmitPathDB 0) (polyEmitPathDB 1))
+  exact polyFlatMapRange polyTripleWidth (polyAppend (polyEmitPathDB 0) (polyEmitPathDB 1))
 
 private theorem polyEmitLitPair {hc : Bits → Bits} {hj hv : Bits → ℕ} (s : ℕ) (pos : Bool)
     (h1 : IsPolyTime hc) (h2 : IsPolyTime fun w => Computability.encodeNat (hj w))
@@ -2149,14 +2010,8 @@ private theorem emitInstance_csp (n : ℕ) (es : List (ℕ × ℕ)) :
   have hpathD : emitPathD c = bitEncode (pathDEdges (3 * n) p) := by
     rw [emitPathD, hw, pathDEdges, bitEncode_list_flatMap]
     refine List.flatMap_congr fun i _ => ?_
-    have hb (b : ℕ) : emitPathDB c i b =
-        bitEncode ((offVar p + 13 * i + if b = 0 then 4 else 9,
-          offPath (3 * n) p + (2 * i + b) * (2 ^ p - 4)) ::
-          (2, offPath (3 * n) p + (2 * i + b) * (2 ^ p - 4) + (2 ^ p - 4 - 1)) ::
-          (List.range (2 ^ p - 4 - 1)).map fun k =>
-            (offPath (3 * n) p + (2 * i + b) * (2 ^ p - 4) + k,
-             offPath (3 * n) p + (2 * i + b) * (2 ^ p - 4) + k + 1)) := by
-      unfold emitPathDB
+    have hb (b : ℕ) : emitPathDB c i b = bitEncode (pathBlock (3 * n) p i b) := by
+      unfold emitPathDB pathBlock
       rw [hm, hov, hop]
       have hc2 (e1 e2 : ℕ × ℕ) (l : List (ℕ × ℕ)) :
           bitEncode (e1 :: e2 :: l) = bitEncode [e1] ++ bitEncode [e2] ++ bitEncode l := by
