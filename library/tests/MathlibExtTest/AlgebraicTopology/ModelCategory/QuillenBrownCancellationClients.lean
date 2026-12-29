@@ -45,7 +45,8 @@ example [adj.IsQuillenAdjunction] [adj'.IsQuillenAdjunction]
       (g : L'.obj U ⟶ V), weakEquivalences E g ↔ weakEquivalences D (adj'.homEquiv U V g))
     {X : C} {Y : D} [IsCofibrant X] [IsFibrant Y] (f : L.obj X ⟶ Y) :
     WeakEquivalence f ↔ WeakEquivalence (adj.homEquiv X Y f) := by
-  have : adj'.IsQuillenEquivalence := mkOfFibrantSourceCriterion adj' recognize
+  have : adj'.IsQuillenEquivalence :=
+    mkOfFibrantSourceCriterion adj' (fun U V _ _ _ _ g => recognize U V g)
   have : adj.IsQuillenEquivalence := cancel_right adj adj'
   exact weakEquivalence_homEquiv_iff (adj := adj) f
 

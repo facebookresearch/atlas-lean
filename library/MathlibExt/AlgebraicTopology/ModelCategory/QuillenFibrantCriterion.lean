@@ -37,17 +37,19 @@ open CategoryTheory Limits MorphismProperty
 
 namespace HomotopicalAlgebra
 
-variable {C : Type u₁} [Category.{v₁} C] [ModelCategory C]
-
 /-- Fibrations whose source and target are fibrant. -/
-def fibrationsBetweenFibrantObjects : MorphismProperty C :=
+def fibrationsBetweenFibrantObjects {C : Type u₁} [Category.{v₁} C]
+    [CategoryWithFibrations C] [HasTerminal C] : MorphismProperty C :=
   fun X Y p ↦ fibrations C p ∧ IsFibrant X ∧ IsFibrant Y
 
 /-- A functor takes every fibration between fibrant objects to a fibration.
 No condition is imposed on the fibrancy of the image objects. -/
-def PreservesFibrationsBetweenFibrantObjects
-    {D : Type u₂} [Category.{v₂} D] [ModelCategory D] (F : C ⥤ D) : Prop :=
+def PreservesFibrationsBetweenFibrantObjects {C : Type u₁} [Category.{v₁} C]
+    [CategoryWithFibrations C] [HasTerminal C]
+    {D : Type u₂} [Category.{v₂} D] [CategoryWithFibrations D] (F : C ⥤ D) : Prop :=
   fibrationsBetweenFibrantObjects ≤ (fibrations D).inverseImage F
+
+variable {C : Type u₁} [Category.{v₁} C] [ModelCategory C]
 
 /-- Joyal–Tierney Lemma 7.14: among cofibrations, lifting against all fibrations
 between fibrant objects detects the trivial cofibrations. -/
