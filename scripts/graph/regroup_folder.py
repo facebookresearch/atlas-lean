@@ -22,7 +22,10 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/graph/
 - it checks that each moved page's and folder page's row names its new path, keeping its id and its file, and rewrites
   a subject `autoform move` left (it rewrites them itself at the pinned Autoform, in place);
 - it writes the move ledger's rows, one per moved page and per moved folder, every page and folder inside a moved
-  folder included, as docs/graph/cards.md "Move ledger" asks (a folder row moves the folder alone), in a new fragment made
+  folder included, as docs/graph/cards.md "Move ledger" asks (a folder row moves the folder alone), but, for nest, none
+  for a page or folder page the branch added: one that neither main has (the newest commit of origin/main that the
+  branch holds; nest refuses without origin/main or a merge base with it) nor a fragment of the branch moved in, so
+  that it never had an old address; in a new fragment made
   as `card_moves.py new-moves SLUG` makes one, or, with --fragment NAME, added to that fragment of the branch, which
   BASE (origin/main by default, as `card_moves.py new-moves`) and every remote's main branch must lack: `<remote>/main`
   for every remote the checkout knows, whatever BASE says (a pull request's own pushed topic branch is no
@@ -2433,6 +2436,27 @@ def git(*arguments: str) -> str:
     return subprocess.run(["git", *arguments], cwd=wiki.ROOT, capture_output=True, text=True, check=True).stdout
 
 
+def on_base(ledger: list[dict], base: str, folder: str, fragment_rows: list[tuple[str, dict]]) -> list[dict]:
+    """The rows of *ledger* whose old address the commit *base* has, as a page or a folder page below the roadmap's
+    folder *folder* (read from Git's tree alone), or that a move of the branch's own fragments (of *fragment_rows*,
+    those of fragments *base* lacks) moved there: a page or folder page the branch added since *base* never had an old
+    address, so no row moves it (the ledger check finds nothing there to move). *fragment_rows* are fragment_rows()'s,
+    each a valid row; a card's or statement's retirement moves nothing. A commit or tree Git cannot read is its error
+    (graph_folder.FolderError, subprocess.CalledProcessError, Unreadable), never taken for an absence."""
+    roadmap = f"{graph_folder.at(base, wiki.ROOT)}/{graph_folder.ROADMAP}"
+    listed = set(git("ls-tree", "-r", "-z", "--name-only", base, "--", f"{roadmap}/{folder}/").split("\0"))
+    published = fragment_names(base, f"--base {base}")
+    moved_in = {(kind, row["to"]) for path, row in fragment_rows if PurePosixPath(path).name not in published
+                and (kind := card_moves.row_kind(row)) in ("page", "folder")}
+
+    def had(row: dict) -> bool:
+        kind = "folder" if "folder" in row else "page"
+        return (f"{roadmap}/{row[kind]}{'/README.md' if kind == 'folder' else '.md'}" in listed
+                or (kind, row[kind]) in moved_in)
+
+    return [row for row in ledger if had(row)]
+
+
 def stale_base(name: str, sha: str) -> str | None:
     """Why the commit *sha* (given as *name*) is no base for this branch: it is not in HEAD's history."""
     if subprocess.run(["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=wiki.ROOT,
@@ -2768,6 +2792,70 @@ def check_base(base: str, published: Sources) -> str:
     return base
 
 
+def main_base(published: Sources) -> str:
+    """The commit whose pages have an old address: the newest commit of origin/main this branch holds (their merge
+    base), as CI's page check compares a pull request with main, whether BASE is older or newer (a branch stacked on
+    another unmerged one, given that one as BASE). No origin/main, or no merge base Git can find (a shallow clone, say),
+    raises Unreadable: never BASE, HEAD or another remote's main in its place, whose pages may be the branch's own or
+    stale."""
+    if published.origin is None:
+        raise Unreadable("there is no origin/main here: fetch origin/main first")
+    try:
+        found = git("merge-base", "HEAD", published.origin).strip()
+    except subprocess.CalledProcessError:
+        found = ""
+    if not found:
+        raise Unreadable(f"origin/main ({published.origin[:12]}) and HEAD have no merge base Git can find here (a "
+                         "shallow clone?): fetch their history first")
+    return found
+
+
+def fragment_rows() -> tuple[list[tuple[str, dict]], list[str]]:
+    """Every row of the checkout's fragments (scripts/card-moves.d, not the frozen file), each with its file's path,
+    once each is a ledger row as card_moves.check reads a row alone; and, by file and line, what is not: not JSON, not
+    an object of non-empty strings, not one of the four kinds (card_moves.ROW_KEYS), or an id that is no article id or
+    an address that is no path below roadmap/; with what card_moves.read_ledger finds wrong with the files. Read before
+    anything is planned or written, so that such a row refuses the run with nothing written; the rows are the ones
+    on_base then reads, so that what it takes for a move is a valid row. A checkout without the frozen file has no
+    ledger to read here."""
+    try:
+        files, found = card_moves.read_ledger(wiki.ROOT / "scripts")
+    except FileNotFoundError:
+        return [], []
+    rows = []
+    for path, data in files:
+        if path == card_moves.FROZEN:
+            continue
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            found.append(f"{path}: not UTF-8")
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            if not line.strip():
+                continue
+            where = f"{path} line {number}"
+            try:
+                row = json.loads(line)
+            except ValueError:
+                found.append(f"{where}: not JSON")
+                continue
+            kind = card_moves.row_kind(row) if isinstance(row, dict) else None
+            if kind is None or not all(isinstance(value, str) and value for value in row.values()):
+                found.append(f"{where}: no row of the ledger (an object of non-empty strings, with the keys of a "
+                             "move or a retirement)")
+                continue
+            move = kind in ("page", "folder")
+            ids = ("article_id",) if move else (kind, "replaced_by")
+            addresses = (kind, "to") if move else ("folder" if kind == "card" else "page",)
+            if not (all(card_moves.ARTICLE_ID.fullmatch(row[key]) for key in ids)
+                    and all(card_moves.valid_address(row[key]) for key in addresses)):
+                found.append(f"{where}: an id that is no article id, or an address that is no path below roadmap/")
+                continue
+            rows.append((path, row))
+    return rows, found
+
+
 def run_checks(base: str, log) -> list[tuple[str, int, str]]:
     found = []
     scripts = wiki.ROOT / "scripts" / "graph"
@@ -2917,6 +3005,11 @@ def main(argv: list[str]) -> int:
     if problem := operation_in_progress():
         print(f"error: {problem} (nothing written)", file=sys.stderr)
         return 1
+    # The fragments' rows are read whole first: a malformed one refuses the run before anything is planned.
+    rows_read, problems = fragment_rows()
+    if problems:
+        print(f"error: the ledger cannot be read: {'; '.join(problems[:10])} (nothing written)", file=sys.stderr)
+        return 1
     folder = roadmap_id(options.folder)
     try:
         plan_ = plan(options.mode, folder, options)
@@ -2943,6 +3036,19 @@ def main(argv: list[str]) -> int:
     if problem := base_problem(slug, plan_.base, plan_.published, options.fragment, options.base):
         print(f"error: {problem} (nothing written)", file=sys.stderr)
         return 1
+    if plan_.mode == "nest":
+        # Only what main has, or the branch's own fragments moved, moves in the ledger: a page or folder page the
+        # branch added has no old address.
+        try:
+            kept = on_base(plan_.ledger, main_base(plan_.published), folder, rows_read)
+        except (graph_folder.FolderError, subprocess.CalledProcessError, Unreadable, OSError, ValueError) as error:
+            print(f"error: which moved pages main has, the only ones with an old address, cannot be told: {error} "
+                  "(nothing written)", file=sys.stderr)
+            return 1
+        if left_out := [row for row in plan_.ledger if row not in kept]:
+            log(f"ledger: {len(left_out)} of the rows left out, for what the branch added, which has no old address: "
+                + ", ".join(row.get("page") or row["folder"] for row in left_out))
+        plan_.ledger = kept
     target, _ = ledger_target(plan_.base, plan_.published, options.fragment, options.base)
     where = f"the fragment named by --fragment, {card_moves.FRAGMENTS}/{target}," if target else "a new fragment"
     log(f"ledger: the rows go to {where} (new beside {options.base})")
@@ -3040,8 +3146,10 @@ def main(argv: list[str]) -> int:
             journal.write(placement_file(module), fragments.placement_bytes(module, value), base=read)
         if plan_.placements:
             log(f"wrote {len(plan_.placements)} placements in graph/taxonomy/")
-        fragment = write_fragment(slug, plan_.base, plan_.ledger, journal, options.fragment, options.base)
-        log(f"wrote {fragment.relative_to(wiki.ROOT)} ({len(plan_.ledger)} rows)")
+        fragment = write_fragment(slug, plan_.base, plan_.ledger, journal, options.fragment, options.base) \
+            if plan_.ledger else None
+        log(f"wrote {fragment.relative_to(wiki.ROOT)} ({len(plan_.ledger)} rows)" if fragment else
+            "ledger: no rows, as every page and folder page moved is one the branch added; no fragment written")
         if options.skip_checks:
             writing = False
             return 0

@@ -33,12 +33,12 @@ prefixes (whole fields or any folder).
 
 Example, with atlas-lean checked out at the commit in snapshot.json:
 
-  python3 scripts/refresh-wiki.py --repo /tmp/atlas-lean
+  python3 web/scripts/refresh-wiki.py --repo /tmp/atlas-lean
 
 For the public build (README.md, Data), after refresh-graph-map.py --public, from the map's data folder
 that atlas-lean's site build writes (dependencies/map/data/):
 
-  python3 scripts/refresh-wiki.py --repo /tmp/atlas-lean --public --static STATIC --map-data DIR
+  python3 web/scripts/refresh-wiki.py --repo /tmp/atlas-lean --public --static STATIC --map-data DIR
 
 Uses only the Python standard library.
 """

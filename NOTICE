@@ -59,7 +59,7 @@ Additional source notices
   graph pages of its declarations restate that statement. The pages under
   `graph/roadmap/Analysis/operator-algebras/` that cite the dataset take
   only cross-references from it.
-- `openai/ten-proofs` (https://github.com/openai/ten-proofs, commit
+- `openai/ten-proofs` (openai/ten-proofs, commit
   94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6), the Lean companion to OpenAI's
   *Ten Advances in Mathematics and Theoretical Computer Science*, by OpenAI,
   released under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0); its
@@ -81,7 +81,7 @@ Additional source notices
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeMaximumAndRate.lean`
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeObjectives.lean`
   - `library/WantedExt/InformationTheory/SecondMRRWRateWanted.lean`
-- `openai/math` (https://github.com/openai/math, commit
+- `openai/math` (openai/math, commit
   3344da59991ed94f9ba711217b29c1d760badfa6), OpenAI's collection of
   mathematical manuscripts and supporting proof artifacts, released under
   Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0); its license names
@@ -91,6 +91,32 @@ Additional source notices
   `library/WantedExt/Probability/ComplementaryPermutationCosetCapsWanted.lean` does the
   same at commit fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb, under the same
   license.
+- `leanprover/lean-eval` (https://github.com/leanprover/lean-eval, commit
+  38361be884302c7edce1908c4aef8296eb2cb27e), released under Apache 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0). The modules that take
+  statements or definitions from it include these; each header names the source
+  module, and the headers that name a copyright holder for those parts give
+  "Copyright 2026 Lean FRO, LLC":
+  - `library/MathlibExt/Algebra/Lie/G2TensorSquare.lean`
+  - `library/MathlibExt/AlgebraicGeometry/Bezout.lean`
+  - `library/MathlibExt/Combinatorics/ConjectureOfMarton.lean`
+  - `library/MathlibExt/Dynamics/KAM.lean`
+  - `library/MathlibExt/Geometry/PicksTheorem.lean`
+  - `library/MathlibExt/GroupTheory/NovikovUnsolvable.lean`
+  - `library/MathlibExt/NumberTheory/AlgebraicIntegers.lean`
+  - `library/MathlibExt/NumberTheory/DirichletPolynomial/LargeValueEstimates.lean`
+  - `library/MathlibExt/NumberTheory/ZagierHoffmanPositiveCharTheoremB.lean`
+  - `library/MathlibExt/Topology/LightSolidification.lean`
+- `AxiomMath/Stacks` (https://github.com/AxiomMath/Stacks), released under
+  Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0). Project authors, as
+  some of the headers name them: Kenny Lau, Brian Nugent, Ashvin A. Swaminathan
+  and Yunzhou Xie. The modules that adapt parts of it include these, which do so
+  at commit ea58435651f8d008abd1b5ec5e534e75a56957bb; each header names the
+  source file, and none names a copyright holder for those parts:
+  - `library/MathlibExt/Algebra/Homology/DerivedCategory/KInjectiveRightDerived.lean`
+  - `library/MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean`
+  - `library/MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean`
+  - `library/MathlibExt/Algebra/Homology/Embedding/MapExtendHomotopy.lean`
 - `google-deepmind/formal-conjectures`
   (https://github.com/google-deepmind/formal-conjectures), copyright 2025 and
   2026 The Formal Conjectures Authors, released under Apache 2.0

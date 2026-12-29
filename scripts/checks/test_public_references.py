@@ -753,6 +753,7 @@ class CitationSlots(unittest.TestCase):
         for text in (
             "doi:10.1017/" + pii,
             "https://doi.org/10.1017/" + pii,
+            "doi:10.4153/" + pii,
             "https://www.sciencedirect.com/science/article/pii/" + pii,
         ):
             self.assertEqual(gate.scan(text, "text", citation_start=0), [])
@@ -763,6 +764,8 @@ class CitationSlots(unittest.TestCase):
             "DOI:10.1017/" + pii,
             "doi.org/10.1017/" + pii,
             "https://doi.org/10.9999/" + pii,
+            "doi:10.41530/" + pii,
+            "doi:10.4153x/" + pii,
             "/srv/cache/10.1017/" + pii,
             "http://www.sciencedirect.com/science/article/pii/" + pii,
             "https://sciencedirect.com/science/article/pii/" + pii,
