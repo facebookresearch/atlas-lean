@@ -25,9 +25,10 @@ The source states, for the linear escape graph and every partition `Δ` of the `
 lineages, `lim P(Π(0) = Δ) = P((∏_{i=0}^{e-2} Ξ_{A,i})(Π(T_sample)) = Δ) + O(1/A)` (Eq. (3.17)),
 with the limit taken in the SPL. The left side does not depend on the tuning parameter `A`, so the
 statement is read as: the limit exists and differs from the paintbox probability by at most a
-constant times `1 / A`, for every `A > 0`. The source supports the theorem by approximation
-arguments (Sections 5 and 6 and the appendix). Its analogous Theorem 3.2 for the full escape graph
-is not stated here.
+constant times `1 / A`, for every `A > 0`. The source states no lower bound on the infection rate
+`γ`. Its arguments need `γ > 1 + e Δk`, which is a hypothesis here. The source supports the
+theorem by approximation arguments (Sections 5 and 6 and the appendix). Its analogous Theorem 3.2
+for the full escape graph is not stated here.
 
 Source: S. Leviyang, "The coalescence of intrahost HIV lineages under symmetric CTL attack",
 Bull. Math. Biol. 74 (2012), 1818–1856, doi:10.1007/s11538-012-9737-x; numbering of the preprint
@@ -45,12 +46,18 @@ open Domains.Biology.PopulationGenetics.Coalescent.CTLEscapePaintbox
 
 /-- **Paintbox coalescence of HIV lineages under symmetric CTL attack** (Leviyang 2012,
 Theorem 3.1, linear escape graph). Let `P` be the parameters of the model: `P.e ≥ 1` attacked
-epitopes (`he`), killing rate `P.Δk > 0` at one epitope (`hΔk`), infection rate `P.γ > 1`
-(`hγ`, so that the attack-free (pre-attack) equilibrium has `γ - 1 > 0` infected cells per unit of
-`E`) and target-cell turnover rate `P.g > 0` (`hg`). Let `n` be the sample size. For a population
-scale `E` and a mutation probability `μ`, `genealogyProb P E μ n Δ` is the probability that `n`
-cells sampled at complete escape have the partition `Δ` of `Fin n` by common ancestry at time `0`,
-the start of CTL attack.
+epitopes (`he`), killing rate `P.Δk > 0` at one epitope (`hΔk`), infection rate
+`P.γ > 1 + P.e * P.Δk` (`hγ`) and target-cell turnover rate `P.g > 0` (`hg`). The bound on `P.γ`
+is the death rate under attack of a cell without escape mutations, the largest death rate of the
+model. The source does not state this condition, but its proof uses it: the class of cells with
+`i` escape mutations settles at an equilibrium with target-cell density `k_i / P.γ`, where `k_i`
+is its death rate (Section 5.1, where the case `i = 0` is asserted at the time `T_0`; Appendix A.1
+for `1 ≤ i ≤ e - 2`), and this equilibrium has infected cells only if `k_i < P.γ`. The strictest
+case is `i = 0`.
+
+Let `n` be the sample size. For a population scale `E` and a mutation probability `μ`,
+`genealogyProb P E μ n Δ` is the probability that `n` cells sampled at complete escape have the
+partition `Δ` of `Fin n` by common ancestry at time `0`, the start of CTL attack.
 
 Then there is a function `L` on the partitions of `Fin n` such that:
 
@@ -65,7 +72,7 @@ Then there is a function `L` on the partitions of `Fin n` such that:
 Source: Leviyang (2012), arXiv:1108.0686v1, Theorem 3.1 and Eq. (3.17), with the model of
 Section 2 and Definition 1. -/
 theorem_wanted tendsto_genealogyProb (P : Params) (he : 1 ≤ P.e) (hΔk : 0 < P.Δk)
-    (hγ : 1 < P.γ) (hg : 0 < P.g) (n : ℕ) :
+    (hγ : 1 + P.e * P.Δk < P.γ) (hg : 0 < P.g) (n : ℕ) :
     ∃ L : Finpartition (Finset.univ : Finset (Fin n)) → ℝ,
       (∀ (E : ℕ → ℕ) (μ : ℕ → ℝ), (∀ m, 0 ≤ μ m) →
         Tendsto (fun m => (E m : ℝ)) atTop atTop → Tendsto μ atTop (𝓝 0) →
