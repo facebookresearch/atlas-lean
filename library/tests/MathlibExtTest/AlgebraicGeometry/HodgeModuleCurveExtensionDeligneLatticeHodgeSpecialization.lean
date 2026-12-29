@@ -52,12 +52,10 @@ example {V : ModuleCat.{0} ℚ} (C : RationalComplexification V)
     let q : Fin 1 → PowerSeries ℂ := fun i ↦ PowerSeries.C (e v i)
     have hq : latticeEmbedding 1 q ∈ hodgeLattice C e H 1 E 1 := by
       apply latticeEmbedding_const_mem_hodgeLattice C e E 1 v (ε := 1) zero_lt_one
-      · intro t ht
-        simpa [Metric.mem_ball, dist_zero_right] using ht
-      · intro t ht
-        have ht' : ‖t‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using ht
-        rw [hF t ht' (-1)]
-        simp
+      intro t ht
+      have ht' : ‖t‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using ht
+      rw [hF t ht' (-1)]
+      simp
     refine Submodule.mem_map.mpr ⟨latticeEmbedding 1 q, hq, ?_⟩
     apply e.injective
     apply PiLp.ext

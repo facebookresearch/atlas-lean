@@ -101,8 +101,8 @@ private theorem homogeneousComponent_map (φ : A →+* B) (d : ℕ) (p : MvPolyn
   simp only [coeff_homogeneousComponent, coeff_map]
   split_ifs <;> simp
 
-private theorem degree_eq_of_mem_support {R : Type*} [CommRing R] {p : MvPolynomial (Fin (n + 1))
-  R} {d : ℕ}
+private theorem degree_eq_of_mem_support {R : Type*} [CommSemiring R]
+    {p : MvPolynomial (Fin (n + 1)) R} {d : ℕ}
     (hp : p.IsHomogeneous d) {s : Fin (n + 1) →₀ ℕ} (hs : s ∈ p.support) : s.degree = d := by
   have h := hp (mem_support_iff.mp hs)
   have : (Finsupp.degree s : ℕ) = Finsupp.weight (fun _ => 1) s := by
@@ -476,7 +476,7 @@ end Modules
 
 variable {n : ℕ}
 
-private theorem finite_homogeneousSubmodule (R : Type*) [CommRing R] (d : ℕ) :
+private theorem finite_homogeneousSubmodule (R : Type*) [CommSemiring R] (d : ℕ) :
     Module.Finite R ↥(homogeneousSubmodule (Fin (n + 1)) R d) := by
   rw [MvPolynomial.homogeneousSubmodule_eq_finsupp_supported]
   haveI : Finite {x : Fin (n + 1) →₀ ℕ | x.degree = d} :=
@@ -485,7 +485,7 @@ private theorem finite_homogeneousSubmodule (R : Type*) [CommRing R] (d : ℕ) :
   exact Module.Finite.of_basis (MvPolynomial.basisRestrictSupport R {x : Fin (n + 1) →₀ ℕ |
     x.degree = d})
 
-private theorem free_homogeneousSubmodule (R : Type*) [CommRing R] (d : ℕ) :
+private theorem free_homogeneousSubmodule (R : Type*) [CommSemiring R] (d : ℕ) :
     Module.Free R ↥(homogeneousSubmodule (Fin (n + 1)) R d) := by
   rw [MvPolynomial.homogeneousSubmodule_eq_finsupp_supported]
   exact Module.Free.of_basis (MvPolynomial.basisRestrictSupport R {x : Fin (n + 1) →₀ ℕ | x.degree
@@ -529,8 +529,8 @@ private theorem finrank_homogeneousSubmodule (A : Type*) [CommRing A] [Nontrivia
     (MvPolynomial.basisRestrictSupport A {x : Fin (n + 1) →₀ ℕ | x.degree = d})).trans
       (natCard_degree_eq d)
 
-private theorem span_homogeneous (A : Type*) [CommRing A] (s : Set (MvPolynomial (Fin (n + 1)) A))
-  (e : ℕ)
+private theorem span_homogeneous (A : Type*) [CommSemiring A]
+    (s : Set (MvPolynomial (Fin (n + 1)) A)) (e : ℕ)
     (hs : ∀ p ∈ s, p.IsHomogeneous e) :
     ∀ p ∈ Ideal.span s, ∀ d : ℕ, homogeneousComponent d p ∈ Ideal.span s := by
   intro p hp d
@@ -583,9 +583,12 @@ private theorem π_surjective : Function.Surjective (π h P e) := by
   obtain ⟨q, rfl⟩ := Submodule.Quotient.mk_surjective _ y
   exact ⟨Submodule.Quotient.mk q, rfl⟩
 
-variable (hm : ∀ (K : Type u) [Field K] (J : Ideal (MvPolynomial (Fin (n + 1)) K)),
-      (∃ s : Set (MvPolynomial (Fin (n + 1)) K), (∀ p ∈ s, p.IsHomogeneous e) ∧ J = Ideal.span s) →
-      Module.finrank K (piece J e) = h e → Module.finrank K (piece J (e + 1)) ≤ h (e + 1))
+variable (hm : ∀ (𝔭 : PrimeSpectrum A)
+      (J : Ideal (MvPolynomial (Fin (n + 1)) 𝔭.asIdeal.ResidueField)),
+      (∃ s : Set (MvPolynomial (Fin (n + 1)) 𝔭.asIdeal.ResidueField),
+        (∀ p ∈ s, p.IsHomogeneous e) ∧ J = Ideal.span s) →
+      Module.finrank 𝔭.asIdeal.ResidueField (piece J e) = h e →
+      Module.finrank 𝔭.asIdeal.ResidueField (piece J (e + 1)) ≤ h (e + 1))
 
 include hm in
 private theorem finrank_fiber_Q₁_le (p : PrimeSpectrum A) :
@@ -597,7 +600,7 @@ private theorem finrank_fiber_Q₁_le (p : PrimeSpectrum A) :
   obtain ⟨e₁, -⟩ := hpiece (e + 1)
   obtain ⟨e₀, -⟩ := hpiece e
   rw [e₁.finrank_eq]
-  refine hm κ _ ⟨MvPolynomial.map (algebraMap A κ) '' {p | p ∈ P.I ∧ p.IsHomogeneous e}, ?_,
+  refine hm p _ ⟨MvPolynomial.map (algebraMap A κ) '' {p | p ∈ P.I ∧ p.IsHomogeneous e}, ?_,
     Ideal.map_span _ _⟩ ?_
   · rintro _ ⟨q, hq, rfl⟩
     exact hq.2.map _
@@ -671,12 +674,14 @@ end Step
 
 section Low
 
-variable {A : Type*} [CommRing A] [Nontrivial A] (h : ℕ → ℕ) (P : Point A n h) (d : ℕ)
+variable {A : Type*} [CommRing A] (h : ℕ → ℕ) (P : Point A n h) (d : ℕ)
   (hd : h d = Nat.choose (n + d) n)
 
 include hd in
 private theorem eq_zero_of_mem_of_lt (q : MvPolynomial (Fin (n + 1)) A) (hqI : q ∈ P.I) (hq :
   q.IsHomogeneous d) : q = 0 := by
+  rcases subsingleton_or_nontrivial A with hA | hA
+  · exact Subsingleton.elim _ _
   haveI := P.projective_piece d
   haveI := P.finite_piece d
   haveI := finite_homogeneousSubmodule (n := n) A d
@@ -730,9 +735,6 @@ public theorem Point.I_eq_span_of_forall_finrank_piece_succ_le
       Module.finrank K (piece J e) = h e → Module.finrank K (piece J (e + 1)) ≤ h (e + 1))
     (A : Type u) [CommRing A] (P : Point A n h) :
     P.I = Ideal.span {p | p ∈ P.I ∧ p.IsHomogeneous m} := by
-  rcases subsingleton_or_nontrivial A with hA | hA
-  · haveI : Subsingleton (MvPolynomial (Fin (n + 1)) A) := inferInstance
-    exact Subsingleton.elim _ _
   refine le_antisymm ?_ (Ideal.span_le.mpr fun _ hp => hp.1)
   have hgood : ∀ d, ∀ q ∈ P.I, q.IsHomogeneous d →
       q ∈ Ideal.span {p | p ∈ P.I ∧ p.IsHomogeneous m} := by
@@ -746,7 +748,8 @@ public theorem Point.I_eq_span_of_forall_finrank_piece_succ_le
       | base => exact fun q hqI hq => Ideal.subset_span ⟨hqI, hq⟩
       | succ e hme ih =>
         intro q hqI hq
-        have hqJ := HilbGenH2c.mem_J'_of_mem h P e (h₂ e hme) q hqI hq
+        have hqJ := HilbGenH2c.mem_J'_of_mem h P e
+          (fun 𝔭 => h₂ e hme 𝔭.asIdeal.ResidueField) q hqI hq
         refine Ideal.span_le.mpr ?_ hqJ
         exact fun p hp => ih (by omega) p hp.1 hp.2
   intro p hp
