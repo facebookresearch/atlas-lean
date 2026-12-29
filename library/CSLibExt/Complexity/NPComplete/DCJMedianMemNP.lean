@@ -12,6 +12,7 @@ public import CSLibExt.Complexity.NPComplete.DCJMedianDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Bioinformatics.Rearrangement.DCJDistance
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
@@ -19,6 +20,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Tactic.Linarith
 
@@ -36,7 +38,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.DCJMedian
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
+open DecodedInputTests (Reads Checks mem_NP_of_checks)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 private abbrev Bits := List Bool
@@ -670,48 +673,12 @@ private theorem checkValid {c : σ → Cert} (hi : Field R i) (hc : Field R c) :
       (i a).2.2.2.2) fun _ => by simp [add_assoc]).and ((checkRoute hi hi.snd.fst hc.fst p).and
         ((checkRoute hi hi.snd.snd.fst hc.fst q).and (checkRoute hi hi.snd.snd.snd.fst hc.fst r)))))
 
+-- The raw acceptance predicate used by the decoding examples.
 open Classical in
 private noncomputable def verify (q : Bits × Bits) : Bool :=
   match bitDecode q.1, bitDecode q.2 with
   | some i, some c => decide (valid i c)
   | _, _ => false
-
-private theorem polyVerify : IsPolyTime verify := by
-  let X := unframeBits ∘ firstFrame
-  let W := unframeBits ∘ afterFrame
-  let R : Bits → DCJMedianInstance × Cert → Prop := fun s a =>
-    bitDecode (X s) = some a.1 ∧ bitDecode (W s) = some a.2
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx : IsPolyTime X := polyFirstFrame.comp hu
-  have hw : IsPolyTime W := polyAfterFrame.comp hu
-  have hi : Field R Prod.fst := ⟨X, hx, fun _ _ h => h.1⟩
-  have hc : Field R Prod.snd := ⟨W, hw, fun _ _ h => h.2⟩
-  obtain ⟨f, hf, ef⟩ := checkValid hi hc
-  have edges : PolyDecodable Edges := polyDecodable_list
-    (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have path := polyDecodable_list edges
-  have inst : PolyDecodable DCJMedianInstance := polyDecodable_prod
-    (polyDecodable_list polyDecodable_bool) (polyDecodable_prod edges
-      (polyDecodable_prod edges (polyDecodable_prod edges polyDecodable_nat)))
-  have cert : PolyDecodable Cert := polyDecodable_prod edges
-    (polyDecodable_prod path (polyDecodable_prod path path))
-  refine polyFromRaw (combine Bool.and (combine Bool.and (inst _ hx) (cert _ hw)) hf) ?_
-  rintro ⟨x, w⟩
-  have ex : X (bitEncode (x, w)) = x := by
-    change unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w)) = x
-    rw [firstFrame_delimit, unframeBits_encode]
-  have ew : W (bitEncode (x, w)) = w := by
-    change unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w)) = w
-    rw [afterFrame_delimit, unframeBits_encode]
-  rw [Bool.eq_iff_iff]
-  cases ei : bitDecode (α := DCJMedianInstance) x with
-  | none => simp [ex, ei, verify]
-  | some i =>
-    cases ec : bitDecode (α := Cert) w with
-    | none => simp [ew, ec, verify]
-    | some c =>
-      have er : R (bitEncode (x, w)) (i, c) := ⟨ex.symm ▸ ei, ew.symm ▸ ec⟩
-      simp [ex, ew, ei, ec, verify, ef _ _ er]
 
 /-! ### Soundness and small certificates -/
 
@@ -783,15 +750,11 @@ private theorem short_route {i : DCJMedianInstance} {e m : Edges} {k : ℕ}
   have hmap : (l.map enc).map (genome i) = l := by
     simp [List.map_map, Function.comp_def, henc]
   refine ⟨l.map enc, by simpa [route, hmap] using And.intro hc ht, by simpa using hlk, ?_⟩
-  apply le_trans _ (Nat.mul_le_mul_right _ hl)
-  clear hc ht hmap hl hlk
-  induction l with
-  | nil => exact Nat.zero_le _
-  | cons a l ih =>
-    change (delimit (bitEncode (enc a)) ++ bitEncode (l.map enc)).length ≤ _
-    rw [List.length_append, length_delimit, List.length_cons, Nat.add_mul, one_mul]
-    have := hb a
-    omega
+  apply (Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le (m := graphBound (numGenes i))
+    (l := l.map enc) ?_).trans (Nat.mul_le_mul_right _ (by simpa using hl))
+  intro e he
+  obtain ⟨g, -, rfl⟩ := List.mem_map.mp he
+  exact hb g
 
 private theorem complete {i : DCJMedianInstance} {x : Bits} (hx : bitDecode x = some i)
     (hw : WellFormed i) (hf : DCJMedianFeasible i) :
@@ -804,9 +767,7 @@ private theorem complete {i : DCJMedianInstance} {x : Bits} (hx : bitDecode x = 
   refine ⟨(m, p, q, r), ⟨hw, hM, ?_, hp, hq, hr⟩, ?_⟩
   · exact (Nat.add_le_add (Nat.add_le_add hpa hqb) hrc).trans hk
   · have hn : numGenes i ≤ x.length := decoded_fst_list_length_le hx
-    change (delimit (bitEncode m) ++ (delimit (bitEncode p) ++
-      (delimit (bitEncode q) ++ bitEncode r))).length ≤ _
-    simp only [List.length_append, length_delimit]
+    simp only [Cslib.Complexity.PolyTimeKit.length_bitEncode_prod]
     apply le_trans _ (Nat.mul_le_mul_left 1000 (Nat.pow_le_pow_left (Nat.add_le_add_right hn 1) 4))
     unfold graphBound at hm lp lq lr
     nlinarith [Nat.zero_le (numGenes i ^ 3), Nat.zero_le (numGenes i ^ 4)]
@@ -815,19 +776,23 @@ private theorem complete {i : DCJMedianInstance} {x : Bits} (hx : bitDecode x = 
 bounded certificate checkable in polynomial time. -/
 public theorem dcjMedian_mem_NP :
     dcjMedianDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 1000 * (Polynomial.X + 1) ^ 4, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := DCJMedianInstance) x with
-  | none => simp [dcjMedianDec, verify, hx]
-  | some i =>
-    simp only [dcjMedianDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hl⟩ := complete hx hw hf
-      exact ⟨bitEncode c, by simpa using hl, by simp [verify, hx, bitDecode_bitEncode, hc]⟩
-    · rintro ⟨w, _, h⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hx, hw] at h
-      | some c => exact sound (c := c) (by simpa [verify, hx, hw] using h)
+  let input (s : Bits) (z : DCJMedianInstance × Cert) := bitDecode s = some z
+  have hi : Field input Prod.fst := Reads.self.fst
+  have hc : Field input Prod.snd := Reads.self.snd
+  have test : Checks (fun z : DCJMedianInstance × Cert => valid z.1 z.2) := checkValid hi hc
+  have edges : PolyDecodable Edges := polyDecodable_list
+    (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  have path := polyDecodable_list edges
+  have inst : PolyDecodable DCJMedianInstance := polyDecodable_prod
+    (polyDecodable_list polyDecodable_bool) (polyDecodable_prod edges
+      (polyDecodable_prod edges (polyDecodable_prod edges polyDecodable_nat)))
+  have cert : PolyDecodable Cert := polyDecodable_prod edges
+    (polyDecodable_prod path (polyDecodable_prod path path))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ DCJMedianFeasible i)
+    (check := valid) inst cert (Polynomial.C 1000 * (Polynomial.X + 1) ^ 4) (fun x => ?_)
+    test (fun _ _ h => sound h) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := DCJMedianInstance) x <;> simp [dcjMedianDec, hx]
+  · obtain ⟨c, h, hl⟩ := complete hx hg.1 hg.2
+    exact ⟨c, h, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.DCJMedian
