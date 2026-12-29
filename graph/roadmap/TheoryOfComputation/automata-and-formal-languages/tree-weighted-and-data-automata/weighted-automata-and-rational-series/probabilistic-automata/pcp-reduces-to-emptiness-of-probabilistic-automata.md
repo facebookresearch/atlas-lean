@@ -32,9 +32,7 @@ transition probabilities are binary fractions (rational numbers whose denominato
 $2$), and takes the cut-point $1/4$. A word $a_1 a_2 \cdots a_m$ over $\{1, \dots, k\}$ is then
 accepted with probability above $1/4$ exactly when $m \ge 1$ and the dominoes
 $(v_{a_m}, w_{a_m}), \dots, (v_{a_1}, w_{a_1})$, taken in this order, form a solution
-(Proposition 2, p. 19, from the constructions of Sections 5.1 to 5.4, pp. 15–19). Rote credits
-the construction to Nasu and Honda, as Claus presented it, and states that the count of states
-is worked out in the report (Section 5.5, p. 19). The source is an unrefereed technical report.
+(Proposition 2, p. 19). The source is an unrefereed technical report.
 
 ## Depends on
 
@@ -46,21 +44,24 @@ is worked out in the report (Section 5.5, p. 19). The source is an unrefereed te
 
 None.
 
+## Expansion
+
+A good expansion adds a page stating the multiplicative law of the 6×6 matrices that encode pairs
+of words in Section 2.1 of Rote's MFCS paper (its Lemma 3), a page stating the test that tells
+equal pairs of words from unequal ones, and a page stating that the resulting rational-weighted
+automaton becomes a probabilistic automaton with positive doubly stochastic matrices and a positive
+starting distribution, with the test shifted to the cut-point $1/7$.
+
 ## Sources
 
 - G. Rote, "Probabilistic finite automaton emptiness is undecidable for a fixed automaton", in
   *50th International Symposium on Mathematical Foundations of Computer Science (MFCS 2025)*,
   LIPIcs 345, paper 86, 2025, doi:10.4230/LIPIcs.MFCS.2025.86; read in arXiv:2412.05198v1:
-  Sections 2.1 and 2.2, pp. 5–7 (the matrices for pairs of words, their multiplicative law in
-  Lemma 3, equation (5), and Lemma 4), Section 2.3, p. 7 (words over two letters, recoded, and the
-  test that singles out the sequences with equal concatenations), and Sections 2.4 to 2.7,
-  pp. 8–10 (Lemma 5, the added state, the positive doubly stochastic matrices
-  $D_i = (1 - \alpha) J + \alpha C_i$, and the starting distribution, ending with equation (10)
-  for every sequence, the empty one included); Section 1.2, pp. 2–3, for Rote's account of the
-  earlier reductions of the Post correspondence problem by Nasu and Honda and by Claus.
+  Sections 2.1 to 2.7, pp. 5–10, with Lemmas 3, 4 and 5 and equation (10), p. 10; Section 1.2,
+  pp. 2–3 (where the paper credits the first reductions of the Post correspondence problem to Nasu
+  and Honda and to Claus).
 - G. Rote, "Probabilistic finite automaton emptiness is undecidable", technical report
   (unrefereed), arXiv:2405.03035v2, 2024, <https://arxiv.org/abs/2405.03035v2>, for the remark:
-  Sections 5.1 to 5.3, pp. 15–18 (the two-state binary automata, the extra symbol after each
-  letter, the test for equal acceptance probabilities, the new start state, and Proposition 1),
-  Section 5.4, pp. 18–19 (the step to strict inequality and Proposition 2), and Section 5.5,
-  p. 19 (the history of the construction).
+  Propositions 1 and 2, pp. 18–19, with Sections 5.1 to 5.4, pp. 16–19; Section 5, p. 15, and
+  Section 5.5, p. 19 (where the report credits the construction to Nasu and Honda, as Claus
+  presented it, and says that the count of states is worked out in the report).

@@ -24,16 +24,19 @@ $2d + 3$ states, rational transition probabilities and a single accepting state,
 
 None.
 
+## Expansion
+
+A good expansion adds a page defining probabilistic automata whose states carry output values in
+$[0, 1]$ in place of accepting states, and a page stating that an affine change of the output
+values moves the threshold of such an automaton to any value strictly between $0$ and $1$.
+
 ## Sources
 
 - G. Rote, "Probabilistic finite automaton emptiness is undecidable for a fixed automaton", in
   *50th International Symposium on Mathematical Foundations of Computer Science (MFCS 2025)*,
   LIPIcs 345, paper 86, 2025, doi:10.4230/LIPIcs.MFCS.2025.86; read in arXiv:2412.05198v1:
-  Theorem 7 in Section 5.1, pp. 16–17 (stated there with a starting distribution and an output
-  vector in $[0, 1]^d$, which cover the initial state and accepting set used here, and with real
-  thresholds in the same ranges, of which this page takes the rational ones; Rote credits the case
-  $\lambda_A = \lambda_B = 1/2$ to Gimbert and Oualhadj), its
-  proof in Appendix A, pp. 19–22, with Table 2 (the transitions of $\mathcal{B}$, whose
-  probabilities are formed from $\lambda_B$, $1 - \lambda_B$, the starting distribution, the output
-  values and the transition probabilities of $\mathcal{A}$), and Section 4.1, p. 15 (changing the
-  threshold $\lambda_A$ to $1/2$ by rescaling the output values).
+  Theorem 7, Section 5.1, pp. 16–17 (stated there with a starting distribution, output values in
+  $[0, 1]^d$ and real thresholds, of which this page states the case of a single initial state,
+  accepting states and rational thresholds; Rote credits the case $\lambda_A = \lambda_B = 1/2$ to
+  Gimbert and Oualhadj); its proof in Appendix A, pp. 19–22, with Table 2, p. 22; Section 4.1,
+  p. 15.
