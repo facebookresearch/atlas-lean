@@ -77,9 +77,6 @@ private def workVal (n : ℕ) (wt : ℤ → Option Bool) (z : ℤ) : Option Bool
 private lemma blankOn_eq_workDef (n : ℕ) : blankOn (-(n : ℤ)) n = workDef n (fun _ => none) := by
   funext z; simp [blankOn, workDef]
 
-private lemma blankOn_eq_workVal (n : ℕ) : blankOn (-(n : ℤ)) n = workVal n (fun _ => none) := by
-  funext z; simp [blankOn, workVal]
-
 private lemma workDef_update (n : ℕ) (wt : ℤ → Option Bool) (p : ℤ)
     (hp1 : -(n : ℤ) ≤ p) (hp2 : p ≤ n) (ww : Option Bool) :
     Function.update (workDef n wt) p (some (encOptBool ww).1) =
