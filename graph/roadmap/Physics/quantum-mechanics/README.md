@@ -24,6 +24,7 @@ Nonrelativistic quantum mechanics: states, observables and the Born rule in fini
 - [Laughlin charge gap equals the added-particle ground energy](spherical-laughlin-charge-gap-equals-added-particle-energy.md)
 - [Strict positivity of the finite spherical Laughlin neutral gap](spherical-laughlin-neutral-gap-positive.md)
 - [Laughlin charge gap bounds the rescaled neutral gap](spherical-laughlin-charge-neutral-gap-comparison.md)
+- [Particle-removal bound for spherical Laughlin sector energies](spherical-laughlin-particle-removal-bound.md)
 - [Strict positivity of the finite spherical Laughlin charge gap](spherical-laughlin-charge-gap-positive.md)
 - [Eventual lower bound for the spherical Laughlin charge gap, as a statement](spherical-laughlin-eventual-charge-gap-lower-bound.md)
 - [Electronic models in solids](electronic-models-in-solids/README.md)
