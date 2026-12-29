@@ -210,6 +210,26 @@ lemma deltaSource_eq_four {o x y g : V}
   · intro hz
     rcases hz with rfl | rfl | rfl | rfl <;> simp_all [eq_comm]
 
+private lemma sources_add_of_sourceless {p q : ↥G.edgeFinset → ℕ} {A : Finset V}
+    (hp : sources G (ofEdgeFun G p) = A) (hq : sources G (ofEdgeFun G q) = ∅) :
+    sources G (ofEdgeFun G (fun e => p e + q e)) = A := by
+  rw [← ofEdgeFun_add G p q, sources_add, hp, hq]
+  exact symmDiff_bot _
+
+omit [DecidableEq V] [DecidableRel G.Adj] in
+private lemma middleEvent_notConnCompO_iff_of_connected {m : Current V} {o x y g : V}
+    (S : Finset V) (hox : CurrentConnected G m o x) :
+    (notConnComp G m o = S ∧ CurrentConnected G m y g ∧ ¬ CurrentConnected G m o g) ↔
+      (y ∈ S ∧ g ∈ S ∧ o ∉ S ∧ x ∉ S) ∧ notConnComp G m o = S ∧ CurrentConnected G m y g := by
+  constructor
+  · rintro ⟨rfl, hyg, hnog⟩
+    refine ⟨?_, rfl, hyg⟩
+    simp only [mem_notConnComp, not_not]
+    exact ⟨fun hoy => hnog (CurrentConnected.trans G hoy hyg), hnog,
+      CurrentConnected.refl G m o, hox⟩
+  · rintro ⟨⟨_, hg, _, _⟩, rfl, hyg⟩
+    exact ⟨rfl, hyg, (mem_notConnComp G).mp hg⟩
+
 lemma deltaEvent_notConnComp_iff
     {o x y g : V}
     (hox : o ≠ x) (hoy : o ≠ y) (hog : o ≠ g)
@@ -224,28 +244,12 @@ lemma deltaEvent_notConnComp_iff
       (y ∈ S ∧ g ∈ S ∧ o ∉ S ∧ x ∉ S) ∧
         notConnComp G (ofEdgeFun G (fun e => p e + q e)) o = S := by
   let m := ofEdgeFun G (fun e => p e + q e)
-  have hsrc : sources G m = {o, x, y, g} := by
-    dsimp [m]
-    rw [← ofEdgeFun_add G p q, sources_add, hp, hq]
-    rw [deltaSource_eq_four hox hoy hog hxy hxg hyg]
-    ext z
-    simp [Finset.mem_symmDiff]
+  have hsrc : sources G m = {o, x, y, g} :=
+    (sources_add_of_sourceless G hp hq).trans (deltaSource_eq_four hox hoy hog hxy hxg hyg)
   constructor
   · rintro ⟨hS, hoxc, hygC, hnog⟩
-    have hoS : o ∉ S := by
-      rw [← hS, mem_notConnComp]
-      exact not_not.mpr (CurrentConnected.refl G m o)
-    have hxS : x ∉ S := by
-      rw [← hS, mem_notConnComp]
-      exact not_not.mpr hoxc
-    have hgS : g ∈ S := by
-      rw [← hS, mem_notConnComp]
-      exact hnog
-    have hyS : y ∈ S := by
-      rw [← hS, mem_notConnComp]
-      intro hoyc
-      exact hnog (CurrentConnected.trans G hoyc hygC)
-    exact ⟨⟨hyS, hgS, hoS, hxS⟩, hS⟩
+    have h := (middleEvent_notConnCompO_iff_of_connected G S hoxc).mp ⟨hS, hygC, hnog⟩
+    exact ⟨h.1, hS⟩
   · rintro ⟨⟨hyS, hgS, hoS, hxS⟩, hS⟩
     have hny : ¬ CurrentConnected G m o y := by
       rw [← mem_notConnComp, hS]
@@ -258,6 +262,21 @@ lemma deltaEvent_notConnComp_iff
     · exact ⟨hS, hcase.1, hcase.2, hng⟩
     · exact absurd hcase.1 hny
 
+omit [DecidableEq V] [DecidableRel G.Adj] in
+private lemma middleEvent_notConnComp_iff_of_connected {m : Current V} {o x y g : V}
+    (S : Finset V) (hox : CurrentConnected G m o x) :
+    (notConnComp G m g = S ∧ CurrentConnected G m y g ∧ ¬ CurrentConnected G m o g) ↔
+      (o ∈ S ∧ x ∈ S ∧ y ∉ S ∧ g ∉ S) ∧ notConnComp G m g = S := by
+  constructor
+  · rintro ⟨rfl, hyg, hnog⟩
+    refine ⟨?_, rfl⟩
+    simp only [mem_notConnComp, not_not]
+    exact ⟨fun hgo => hnog hgo.symm, fun hgx => hnog (CurrentConnected.trans G hox hgx.symm),
+      hyg.symm, CurrentConnected.refl G m g⟩
+  · rintro ⟨⟨ho, _, hy, _⟩, rfl⟩
+    rw [mem_notConnComp] at ho hy
+    exact ⟨rfl, (not_not.mp hy).symm, fun hog => ho hog.symm⟩
+
 lemma middleEvent_notConnComp_iff {o x y g : V} (hox : o ≠ x)
     (S : Finset V) (p q : ↥G.edgeFinset → ℕ)
     (hp : sources G (ofEdgeFun G p) = {o, x})
@@ -267,40 +286,8 @@ lemma middleEvent_notConnComp_iff {o x y g : V} (hox : o ≠ x)
         ¬ CurrentConnected G (ofEdgeFun G (fun e => p e + q e)) o g) ↔
       (o ∈ S ∧ x ∈ S ∧ y ∉ S ∧ g ∉ S) ∧
         notConnComp G (ofEdgeFun G (fun e => p e + q e)) g = S := by
-  let m := ofEdgeFun G (fun e => p e + q e)
-  have hsrc : sources G m = {o, x} := by
-    dsimp [m]
-    rw [← ofEdgeFun_add G p q, sources_add, hp, hq]
-    ext z
-    simp [Finset.mem_symmDiff]
-  have hoxC : CurrentConnected G m o x :=
-    currentConnected_of_sources_pair G (fun e => p e + q e) hox hsrc
-  constructor
-  · rintro ⟨hS, hygC, hnog⟩
-    have hgS : g ∉ S := by
-      rw [← hS, mem_notConnComp]
-      exact not_not.mpr (CurrentConnected.refl G m g)
-    have hyS : y ∉ S := by
-      rw [← hS, mem_notConnComp]
-      exact not_not.mpr hygC.symm
-    have hoS : o ∈ S := by
-      rw [← hS, mem_notConnComp]
-      exact fun hgo => hnog hgo.symm
-    have hxS : x ∈ S := by
-      rw [← hS, mem_notConnComp]
-      intro hgx
-      exact hnog (CurrentConnected.trans G hoxC hgx.symm)
-    exact ⟨⟨hoS, hxS, hyS, hgS⟩, hS⟩
-  · rintro ⟨⟨hoS, hxS, hyS, hgS⟩, hS⟩
-    have hygC : CurrentConnected G m y g := by
-      have : ¬ y ∈ notConnComp G m g := by rw [hS]; exact hyS
-      rw [mem_notConnComp] at this
-      exact (not_not.mp this).symm
-    have hnog : ¬ CurrentConnected G m o g := by
-      have : o ∈ notConnComp G m g := by rw [hS]; exact hoS
-      rw [mem_notConnComp] at this
-      exact fun hogC => this hogC.symm
-    exact ⟨hS, hygC, hnog⟩
+  exact middleEvent_notConnComp_iff_of_connected G S
+    (currentConnected_of_sources_pair G _ hox (sources_add_of_sourceless G hp hq))
 
 lemma middleEvent_notConnCompO_iff {o x y g : V} (hox : o ≠ x)
     (S : Finset V) (p q : ↥G.edgeFinset → ℕ)
@@ -312,35 +299,8 @@ lemma middleEvent_notConnCompO_iff {o x y g : V} (hox : o ≠ x)
       (y ∈ S ∧ g ∈ S ∧ o ∉ S ∧ x ∉ S) ∧
         notConnComp G (ofEdgeFun G (fun e => p e + q e)) o = S ∧
         CurrentConnected G (ofEdgeFun G (fun e => p e + q e)) y g := by
-  let m := ofEdgeFun G (fun e => p e + q e)
-  have hsrc : sources G m = {o, x} := by
-    dsimp [m]
-    rw [← ofEdgeFun_add G p q, sources_add, hp, hq]
-    ext z
-    simp [Finset.mem_symmDiff]
-  have hoxC : CurrentConnected G m o x :=
-    currentConnected_of_sources_pair G (fun e => p e + q e) hox hsrc
-  constructor
-  · rintro ⟨hS, hygC, hnog⟩
-    have hoS : o ∉ S := by
-      rw [← hS, mem_notConnComp]
-      exact not_not.mpr (CurrentConnected.refl G m o)
-    have hxS : x ∉ S := by
-      rw [← hS, mem_notConnComp]
-      exact not_not.mpr hoxC
-    have hgS : g ∈ S := by
-      rw [← hS, mem_notConnComp]
-      exact hnog
-    have hyS : y ∈ S := by
-      rw [← hS, mem_notConnComp]
-      intro hoyC
-      exact hnog (CurrentConnected.trans G hoyC hygC)
-    exact ⟨⟨hyS, hgS, hoS, hxS⟩, hS, hygC⟩
-  · rintro ⟨⟨hyS, hgS, hoS, hxS⟩, hS, hygC⟩
-    have hnog : ¬ CurrentConnected G m o g := by
-      rw [← mem_notConnComp, hS]
-      exact hgS
-    exact ⟨hS, hygC, hnog⟩
+  exact middleEvent_notConnCompO_iff_of_connected G S
+    (currentConnected_of_sources_pair G _ hox (sources_add_of_sourceless G hp hq))
 
 /-! ## C. The pattern sums -/
 
@@ -399,11 +359,7 @@ lemma sourcePairDisconn_eq_deltaPair_add (β : ℝ) (J : Sym2 V → ℝ)
   let m := ofEdgeFun G (fun e => p e + q e)
   by_cases hp : sources G (ofEdgeFun G p) = {o, x, y, g}
   · by_cases hq : sources G (ofEdgeFun G q) = ∅
-    · have hsrc : sources G m = {o, x, y, g} := by
-        dsimp [m]
-        rw [← ofEdgeFun_add G p q, sources_add, hp, hq]
-        ext z
-        simp [Finset.mem_symmDiff]
+    · have hsrc : sources G m = {o, x, y, g} := sources_add_of_sourceless G hp hq
       have hiff : (¬ CurrentConnected G m o g) ↔ P₁ m ∨ P₂ m := by
         constructor
         · intro hng
@@ -442,6 +398,21 @@ lemma isingDeltaPairSum_nonneg (β : ℝ) (J : Sym2 V → ℝ)
 
 /-! ## D. Conditioning on the cluster of `g` -/
 
+private lemma gatedSourcePairSum_partition_of_iff (β : ℝ) (J : Sym2 V → ℝ) (v : V)
+    {A : Finset V} {P : Current V → Prop} [decP : DecidablePred P]
+    {good : Finset V → Prop} [decGood : DecidablePred good]
+    {Q : Finset V → Current V → Prop} [decQ : ∀ S, DecidablePred (Q S)]
+    (h : ∀ (S : Finset V) (p q : ↥G.edgeFinset → ℕ),
+      sources G (ofEdgeFun G p) = A → sources G (ofEdgeFun G q) = ∅ →
+        let m := ofEdgeFun G (fun e => p e + q e)
+        (notConnComp G m v = S ∧ P m) ↔ good S ∧ Q S m) :
+    gatedSourcePairSum G β J A ∅ P =
+      ∑ S : Finset V, if good S then gatedSourcePairSum G β J A ∅ (Q S) else 0 := by
+  rw [gatedSourcePairSum_partition G β J A ∅ P (fun m => notConnComp G m v)]
+  refine Finset.sum_congr rfl fun S _ => ?_
+  rw [gatedSourcePairSum_congr_sources G β J A ∅ _ (fun m => good S ∧ Q S m) (h S)]
+  by_cases hgood : good S <;> simp [gatedSourcePairSum, hgood]
+
 open Classical in
 lemma isingDeltaPairSum_partition_o (β : ℝ) (J : Sym2 V → ℝ)
     {o x y g : V}
@@ -454,29 +425,8 @@ lemma isingDeltaPairSum_partition_o (β : ℝ) (J : Sym2 V → ℝ)
             (fun m => notConnComp G m o = S)
         else 0 := by
   unfold isingDeltaPairSum
-  rw [gatedSourcePairSum_partition G β J (({o, g} : Finset V) ∆ {x, y}) ∅
-    (fun m => CurrentConnected G m o x ∧ CurrentConnected G m y g ∧
-      ¬ CurrentConnected G m o g) (fun m => notConnComp G m o)]
-  apply Finset.sum_congr rfl
-  intro S _
-  have hc := gatedSourcePairSum_congr_sources G β J
-    (({o, g} : Finset V) ∆ {x, y}) ∅
-    (fun m => notConnComp G m o = S ∧
-      (CurrentConnected G m o x ∧ CurrentConnected G m y g ∧
-        ¬ CurrentConnected G m o g))
-    (fun m => (y ∈ S ∧ g ∈ S ∧ o ∉ S ∧ x ∉ S) ∧
-      notConnComp G m o = S)
-    (fun p q hp hq => deltaEvent_notConnComp_iff G
-      hox hoy hog hxy hxg hyg S p q hp hq)
-  rw [hc]
-  by_cases hgood : y ∈ S ∧ g ∈ S ∧ o ∉ S ∧ x ∉ S
-  · rw [ite_eq_left hgood]
-    apply gatedSourcePairSum_congr_sources G β J
-    intro p q hp hq
-    simp [hgood]
-  · rw [ite_eq_right hgood]
-    unfold gatedSourcePairSum
-    simp [hgood]
+  exact gatedSourcePairSum_partition_of_iff G β J o
+    (deltaEvent_notConnComp_iff G hox hoy hog hxy hxg hyg)
 
 open Classical in
 lemma middlePairSum_partition_o (β : ℝ) (J : Sym2 V → ℝ)
@@ -488,26 +438,7 @@ lemma middlePairSum_partition_o (β : ℝ) (J : Sym2 V → ℝ)
           gatedSourcePairSum G β J {o, x} ∅
             (fun m => notConnComp G m o = S ∧ CurrentConnected G m y g)
         else 0 := by
-  rw [gatedSourcePairSum_partition G β J {o, x} ∅
-    (fun m => CurrentConnected G m y g ∧ ¬ CurrentConnected G m o g)
-    (fun m => notConnComp G m o)]
-  apply Finset.sum_congr rfl
-  intro S _
-  have hc := gatedSourcePairSum_congr_sources G β J {o, x} ∅
-    (fun m => notConnComp G m o = S ∧
-      (CurrentConnected G m y g ∧ ¬ CurrentConnected G m o g))
-    (fun m => (y ∈ S ∧ g ∈ S ∧ o ∉ S ∧ x ∉ S) ∧
-      notConnComp G m o = S ∧ CurrentConnected G m y g)
-    (fun p q hp hq => middleEvent_notConnCompO_iff G hox S p q hp hq)
-  rw [hc]
-  by_cases hgood : y ∈ S ∧ g ∈ S ∧ o ∉ S ∧ x ∉ S
-  · rw [ite_eq_left hgood]
-    apply gatedSourcePairSum_congr_sources G β J
-    intro p q hp hq
-    simp [hgood]
-  · rw [ite_eq_right hgood]
-    unfold gatedSourcePairSum
-    simp [hgood]
+  exact gatedSourcePairSum_partition_of_iff G β J o (middleEvent_notConnCompO_iff G hox)
 
 open Classical in
 lemma middlePairSum_partition_g (β : ℝ) (J : Sym2 V → ℝ)
@@ -519,26 +450,7 @@ lemma middlePairSum_partition_g (β : ℝ) (J : Sym2 V → ℝ)
           gatedSourcePairSum G β J {o, x} ∅
             (fun m => notConnComp G m g = S)
         else 0 := by
-  rw [gatedSourcePairSum_partition G β J {o, x} ∅
-    (fun m => CurrentConnected G m y g ∧ ¬ CurrentConnected G m o g)
-    (fun m => notConnComp G m g)]
-  apply Finset.sum_congr rfl
-  intro S _
-  have hc := gatedSourcePairSum_congr_sources G β J {o, x} ∅
-    (fun m => notConnComp G m g = S ∧
-      (CurrentConnected G m y g ∧ ¬ CurrentConnected G m o g))
-    (fun m => (o ∈ S ∧ x ∈ S ∧ y ∉ S ∧ g ∉ S) ∧
-      notConnComp G m g = S)
-    (fun p q hp hq => middleEvent_notConnComp_iff G hox S p q hp hq)
-  rw [hc]
-  by_cases hgood : o ∈ S ∧ x ∈ S ∧ y ∉ S ∧ g ∉ S
-  · rw [ite_eq_left hgood]
-    apply gatedSourcePairSum_congr_sources G β J
-    intro p q hp hq
-    simp [hgood]
-  · rw [ite_eq_right hgood]
-    unfold gatedSourcePairSum
-    simp [hgood]
+  exact gatedSourcePairSum_partition_of_iff G β J g (middleEvent_notConnComp_iff G hox)
 
 lemma claim2_ising_gated (β : ℝ) (J : Sym2 V → ℝ)
     (S : Finset V) (g o x : V) (hg : g ∉ S) (ho : o ∈ S) (hx : x ∈ S) :
@@ -564,47 +476,14 @@ lemma sourcePairDisconn_partition_o_self (β : ℝ) (J : Sym2 V → ℝ)
     apply tsum_congr
     rintro ⟨p, q⟩
     rfl
-  rw [htoGated, gatedSourcePairSum_partition G β J {y, g} ∅
-    (fun m => ¬ CurrentConnected G m o g) (fun m => notConnComp G m o)]
-  apply Finset.sum_congr rfl
-  intro S _
-  have hc := gatedSourcePairSum_congr_sources G β J {y, g} ∅
-    (fun m => notConnComp G m o = S ∧ ¬ CurrentConnected G m o g)
-    (fun m => (y ∈ S ∧ g ∈ S ∧ o ∉ S) ∧ notConnComp G m o = S)
-    (fun p q hp hq => by
-      let m := ofEdgeFun G (fun e => p e + q e)
-      have hsrc : sources G m = {y, g} := by
-        dsimp [m]
-        rw [← ofEdgeFun_add G p q, sources_add, hp, hq]
-        ext z
-        simp [Finset.mem_symmDiff]
-      have hygC : CurrentConnected G m y g :=
-        currentConnected_of_sources_pair G (fun e => p e + q e) hyg hsrc
-      constructor
-      · rintro ⟨hS, hnog⟩
-        have hoS : o ∉ S := by
-          rw [← hS, mem_notConnComp]
-          exact not_not.mpr (CurrentConnected.refl G m o)
-        have hgS : g ∈ S := by
-          rw [← hS, mem_notConnComp]
-          exact hnog
-        have hyS : y ∈ S := by
-          rw [← hS, mem_notConnComp]
-          exact fun hoyC => hnog (CurrentConnected.trans G hoyC hygC)
-        exact ⟨⟨hyS, hgS, hoS⟩, hS⟩
-      · rintro ⟨⟨_, hgS, _⟩, hS⟩
-        refine ⟨hS, ?_⟩
-        rw [← mem_notConnComp, hS]
-        exact hgS)
-  rw [hc]
-  by_cases hgood : y ∈ S ∧ g ∈ S ∧ o ∉ S
-  · rw [ite_eq_left hgood]
-    apply gatedSourcePairSum_congr_sources G β J
-    intro p q hp hq
-    simp [hgood]
-  · rw [ite_eq_right hgood]
-    unfold gatedSourcePairSum
-    simp [hgood]
+  rw [htoGated]
+  refine gatedSourcePairSum_partition_of_iff G β J o ?_
+  intro S p q hp hq
+  let m := ofEdgeFun G (fun e => p e + q e)
+  have hygC : CurrentConnected G m y g :=
+    currentConnected_of_sources_pair G _ hyg (sources_add_of_sourceless G hp hq)
+  simpa only [hygC, true_and, and_true, and_self] using
+    middleEvent_notConnCompO_iff_of_connected G (y := y) (g := g) S (CurrentConnected.refl G m o)
 
 open Classical in
 lemma middlePairSum_partition_g_self (β : ℝ) (J : Sym2 V → ℝ)
@@ -612,49 +491,12 @@ lemma middlePairSum_partition_g_self (β : ℝ) (J : Sym2 V → ℝ)
     gatedSourcePairSum G β J ∅ ∅
         (fun m => CurrentConnected G m y g ∧ ¬ CurrentConnected G m o g) =
       isingDeltaSelfLowerMass G β J o y g := by
-  rw [gatedSourcePairSum_partition G β J ∅ ∅
-    (fun m => CurrentConnected G m y g ∧ ¬ CurrentConnected G m o g)
-    (fun m => notConnComp G m g)]
   unfold isingDeltaSelfLowerMass
-  apply Finset.sum_congr rfl
-  intro S _
-  have hc := gatedSourcePairSum_congr_sources G β J ∅ ∅
-    (fun m => notConnComp G m g = S ∧
-      (CurrentConnected G m y g ∧ ¬ CurrentConnected G m o g))
-    (fun m => (o ∈ S ∧ y ∉ S ∧ g ∉ S) ∧ notConnComp G m g = S)
-    (fun p q _ _ => by
-      let m := ofEdgeFun G (fun e => p e + q e)
-      constructor
-      · rintro ⟨hS, hygC, hnog⟩
-        have hgS : g ∉ S := by
-          rw [← hS, mem_notConnComp]
-          exact not_not.mpr (CurrentConnected.refl G m g)
-        have hyS : y ∉ S := by
-          rw [← hS, mem_notConnComp]
-          exact not_not.mpr hygC.symm
-        have hoS : o ∈ S := by
-          rw [← hS, mem_notConnComp]
-          exact fun hgo => hnog hgo.symm
-        exact ⟨⟨hoS, hyS, hgS⟩, hS⟩
-      · rintro ⟨⟨hoS, hyS, _⟩, hS⟩
-        have hygC : CurrentConnected G m y g := by
-          have hnot : ¬ y ∈ notConnComp G m g := by rw [hS]; exact hyS
-          rw [mem_notConnComp] at hnot
-          exact (not_not.mp hnot).symm
-        have hnog : ¬ CurrentConnected G m o g := by
-          have hmem : o ∈ notConnComp G m g := by rw [hS]; exact hoS
-          rw [mem_notConnComp] at hmem
-          exact fun hogC => hmem hogC.symm
-        exact ⟨hS, hygC, hnog⟩)
-  rw [hc]
-  by_cases hgood : o ∈ S ∧ y ∉ S ∧ g ∉ S
-  · rw [ite_eq_left hgood]
-    apply gatedSourcePairSum_congr_sources G β J
-    intro p q hp hq
-    simp [hgood]
-  · rw [ite_eq_right hgood]
-    unfold gatedSourcePairSum
-    simp [hgood]
+  refine gatedSourcePairSum_partition_of_iff G β J g ?_
+  intro S p q _ _
+  let m := ofEdgeFun G (fun e => p e + q e)
+  simpa only [and_self_left] using
+    middleEvent_notConnComp_iff_of_connected G (y := y) (g := g) S (CurrentConnected.refl G m o)
 
 /-! ## E. The lower bounds -/
 
@@ -689,40 +531,12 @@ lemma ising_delta_bound_cleared_self (β : ℝ) (J : Sym2 V → ℝ)
   have hmiddle : gatedSourcePairSum G β J ∅ ∅
       (fun m => CurrentConnected G m y g ∧ ¬ CurrentConnected G m o g) =
       ∑ S : Finset V, if goodO S then target S else 0 := by
-    rw [gatedSourcePairSum_partition G β J ∅ ∅
-      (fun m => CurrentConnected G m y g ∧ ¬ CurrentConnected G m o g)
-      (fun m => notConnComp G m o)]
-    apply Finset.sum_congr rfl
-    intro S _
-    have hc := gatedSourcePairSum_congr_sources G β J ∅ ∅
-      (fun m => notConnComp G m o = S ∧
-        (CurrentConnected G m y g ∧ ¬ CurrentConnected G m o g))
-      (fun m => goodO S ∧ notConnComp G m o = S ∧ CurrentConnected G m y g)
-      (fun p q _ _ => by
-        let m := ofEdgeFun G (fun e => p e + q e)
-        constructor
-        · rintro ⟨hS, hygC, hnog⟩
-          have hoS : o ∉ S := by
-            rw [← hS, mem_notConnComp]
-            exact not_not.mpr (CurrentConnected.refl G m o)
-          have hgS : g ∈ S := by rw [← hS, mem_notConnComp]; exact hnog
-          have hyS : y ∈ S := by
-            rw [← hS, mem_notConnComp]
-            exact fun hoyC => hnog (CurrentConnected.trans G hoyC hygC)
-          exact ⟨⟨hyS, hgS, hoS⟩, hS, hygC⟩
-        · rintro ⟨⟨_, hgS, _⟩, hS, hygC⟩
-          refine ⟨hS, hygC, ?_⟩
-          rw [← mem_notConnComp, hS]
-          exact hgS)
-    rw [hc]
-    by_cases hgood : goodO S
-    · rw [ite_eq_left hgood]
-      apply gatedSourcePairSum_congr_sources G β J
-      intro p q hp hq
-      simp [hgood]
-    · rw [ite_eq_right hgood]
-      unfold gatedSourcePairSum
-      simp [hgood]
+    unfold target
+    refine gatedSourcePairSum_partition_of_iff G β J o ?_
+    intro S p q _ _
+    let m := ofEdgeFun G (fun e => p e + q e)
+    simpa only [goodO, and_self] using
+      middleEvent_notConnCompO_iff_of_connected G (y := y) (g := g) S (CurrentConnected.refl G m o)
   calc
     expectationJ G β J {y, g} * sourcePairDisconnSum G β J {y, g} ∅ o g =
         expectationJ G β J {y, g} *
