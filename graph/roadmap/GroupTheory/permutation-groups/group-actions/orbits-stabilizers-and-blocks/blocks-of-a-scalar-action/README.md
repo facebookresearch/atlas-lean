@@ -15,3 +15,4 @@ Sources:
 
 - [The block condition on translates of a subset](translate-test.md)
 - [Systems of blocks for a group action](block-system.md) — uses the single-block condition for every part of a partition.
+- [Primitivity on a minimal block](minimal-block-stabilizer-action.md) — characterizes minimal blocks with at least two points by the action of their setwise stabilizer.
