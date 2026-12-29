@@ -16,6 +16,7 @@ import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.LSeries.WeakPNT
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.ModularForms.RankinPrimeBound
 
 /-!
 # Unit sums in sets of positive upper density (Erdős Problem 298)
@@ -4722,15 +4723,6 @@ private lemma card_nonprime_primePow (N : ℕ) :
         rw [Finset.card_product, Nat.card_Icc, Nat.card_Icc, Nat.add_sub_cancel]
         exact Nat.mul_le_mul_left _ (by omega)
 
-/-- `-log(1 - x) ≤ 2x` for `0 ≤ x ≤ 1/2`. -/
-private lemma neg_log_one_sub_le {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 2) :
-    -Real.log (1 - x) ≤ 2 * x := by
-  have hpos : 0 < 1 - x := by linarith
-  have := Real.one_sub_inv_le_log_of_pos hpos
-  have h2 : 1 - (1 - x)⁻¹ ≥ -(2 * x) := by
-    rw [ge_iff_le, neg_le_sub_iff_le_add, inv_eq_one_div, div_le_iff₀ hpos]; nlinarith
-  linarith
-
 /-- Few integers up to `N` have an exact prime power factor above `N^(1 - 14/log log N)`. -/
 private lemma large_pp_count (ε : ℝ) (hε : 0 < ε) : ∀ᶠ N : ℕ in Filter.atTop,
     (((Finset.Icc 1 N).filter fun n => ∃ q ∈ ppf n, Xof N < q).card : ℝ) ≤ ε * N := by
@@ -4834,7 +4826,7 @@ private lemma large_pp_count (ε : ℝ) (hε : 0 < ε) : ∀ᶠ N : ℕ in Filte
       rw [hlogX, Real.log_mul (by linarith) hlogN.ne']
       ring
     have h3 : lln N - lln X ≤ 28 / L := by
-      rw [hdiff]; have := neg_log_one_sub_le hx0 hx1
+      rw [hdiff]; have := MetaMathlibExt.RankinPrimeBound.neg_log_one_sub_le hx0 hx1
       have e : 2 * (14 / L) = 28 / L := by ring
       linarith
     have h4 : 28 / L ≤ ε / 8 := by
