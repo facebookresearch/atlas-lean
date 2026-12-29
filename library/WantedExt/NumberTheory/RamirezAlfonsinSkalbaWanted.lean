@@ -55,30 +55,6 @@ public theorem_wanted vonMangoldt_sum_ellNumericalSemigroup_asymptotic (ℓ : �
           (fun n => ∃ x₀ ≤ d, ∃ y₀ ≤ c, n = ℓ * c * d + c * x₀ + d * y₀), Λ n) -
         ((c * d - c - d : ℕ) : ℝ) / 2| < ε * (((c * d - c - d : ℕ) : ℝ) / 2)
 
-/-- **Asymptotic count of primes with more than $\ell$ representations.** For every natural
-number $\ell$ and every $\varepsilon > 0$ there is a natural number $C$ such that the following
-holds for all coprime natural numbers $c$ and $d$ with $C \le c < d$. Put
-$g_\ell(c, d) = (\ell + 1)cd - c - d$, and let $\pi_{\ell,c,d}$ be the number of primes
-$n \le g_\ell(c, d)$ such that the equation $n = cx + dy$ has more than $\ell$ solutions
-$(x, y)$ in natural numbers. Then, with $\pi$ the prime-counting function,
-$$
-\left|\pi_{\ell,c,d} - \frac{\pi(g_\ell(c, d))}{2\ell + 2}\right| <
-\varepsilon \, \frac{\pi(g_\ell(c, d))}{2\ell + 2}.
-$$
-That is, $\pi_{\ell,c,d} \sim \pi(g_\ell(c, d))/(2\ell + 2)$ as $c \to \infty$, uniformly over
-coprime $d > c$.
-
-Source: Yuchen Ding and Takao Komatsu, *On a Conjecture of Ramírez Alfonsín and
-Skałba, III*, INTEGERS 25 (2025), Article A51, Theorem 1 (`integers-2025-A51-thm-1`),
-with `g_ℓ(c, d)` from equation (1). -/
-public theorem_wanted card_primes_ellNumericalSemigroup_asymptotic (ℓ : ℕ) (ε : ℝ)
-    (hε : 0 < ε) :
-    ∃ C : ℕ, ∀ c d : ℕ, C ≤ c → c < d → c.Coprime d →
-      |(((Finset.range ((ℓ + 1) * c * d - c - d + 1)).filter fun n =>
-            n.Prime ∧ ℓ < {p : ℕ × ℕ | c * p.1 + d * p.2 = n}.ncard).card : ℝ) -
-          (Nat.primeCounting ((ℓ + 1) * c * d - c - d) : ℝ) / (2 * ℓ + 2)| <
-        ε * ((Nat.primeCounting ((ℓ + 1) * c * d - c - d) : ℝ) / (2 * ℓ + 2))
-
 end
 
 end MetaMathlibExt
