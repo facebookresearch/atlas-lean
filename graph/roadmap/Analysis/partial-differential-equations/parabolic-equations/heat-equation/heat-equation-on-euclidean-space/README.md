@@ -19,5 +19,7 @@ The pages here give heat convolution for data of Gaussian growth, the Duhamel fo
 - [A parallelogram and diffusivity from retained heat](a-parallelogram-and-diffusivity-from-retained-heat.md)
 - [Uniqueness for the heat equation under a Gaussian growth bound](uniqueness-under-gaussian-growth.md)
 - [Recovering planar heat data from two sensor lines](recovering-planar-heat-data-from-two-sensor-lines.md)
-- [Tychonoff’s nonuniqueness example for the heat equation](tychonoff-nonuniqueness-for-the-heat-equation.md)
+- [Derivative bounds for the flat function exp(−t^(−α))](derivative-bounds-for-a-flat-function.md)
+- [Estimates for Tychonoff's series](estimates-for-tychonoffs-series.md)
+- [Tychonoff's nonuniqueness example for the heat equation, with its growth](tychonoffs-example-with-a-growth-bound.md)
 - [Finite-mass similarity profiles for forward and backward quadratic diffusion](forward-and-backward-quadratic-diffusion-profiles.md)
