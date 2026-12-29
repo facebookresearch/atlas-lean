@@ -24,6 +24,7 @@ module
 
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitJobShopChainsDefs
 public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitNoWaitJobShopChainsDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.Karp.BinaryCspEmit
@@ -31,16 +32,22 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 
 /-!
-# SAT reduces to two-processor unit-time no-wait job-shop scheduling with chains
+# SAT reduces to two-processor unit-time job-shop scheduling with chains, with or without waiting
 
 This module proves `satDec_polyManyOneRed_twoProcessorUnitNoWaitJobShopChains`: SAT reduces to
 two-processor unit-time no-wait job-shop scheduling with chains. The reduction, from 3-COLOR, is
 derived here.
+
+Every job of the instances it builds has a single task, so no job can wait and the job-shop
+schedules of these instances are their no-wait schedules. The same map therefore also proves
+`satDec_polyManyOneRed_twoProcessorUnitJobShopChains`, for `J2|chains; pᵢⱼ = 1|C_max`
+(`CSLibExt.Complexity.NPComplete.TwoProcessorUnitJobShopChainsDefs`).
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitNoWaitJobShopChains
 
 open JobShopScheduling (Task taskLength taskProcessor)
+open TwoProcessorUnitJobShopChains (TwoProcessorUnitJobShopChainsFeasible)
 
 /-! ### Jobs with a single task -/
 
@@ -124,6 +131,20 @@ private theorem unitShop_feasible_iff :
       exact hend _ (j.isLt.trans_eq hM)
     · rw [(unitShop_task _).1]
       exact harc _ (j.isLt.trans_eq hM) _ (j'.isLt.trans_eq hM) ha
+
+/-- The jobs have one task each, so a job-shop schedule of them never waits between two tasks of a
+job: it is a no-wait schedule. -/
+private theorem unitShop_feasible_iff_noWait :
+    TwoProcessorUnitJobShopChainsFeasible (unitShop M D proc arcs) ↔
+      TwoProcessorUnitNoWaitJobShopChainsFeasible (unitShop M D proc arcs) := by
+  constructor
+  · rintro ⟨σ, h1, h2, -, h4, h5⟩
+    refine ⟨σ, h1, h2, fun j k k' h => ?_, h4, h5⟩
+    have := (unitShop_task ⟨j, k'⟩).2.2
+    dsimp only at this
+    omega
+  · rintro ⟨σ, h1, h2, h3, h4, h5⟩
+    exact ⟨σ, h1, h2, fun j k k' h => (h3 j k k' h).ge, h4, h5⟩
 
 private theorem unitShop_wellFormed (hD : 0 < D) (hproc : ∀ p, 1 ≤ proc p ∧ proc p ≤ 2)
     (harcs : ∀ a ∈ arcs, a.2 = a.1 + 1 ∧ a.2 < M) : WellFormed (unitShop M D proc arcs) := by
@@ -580,6 +601,14 @@ private theorem shop_feasible_iff {n : ℕ} {es : List (ℕ × ℕ)}
   · exact fits_of_color (c := c) fun j hj _ => by
       simpa only [hget hj] using hc _ (es.getElem_mem hj)
 
+/-- The same holds for job-shop schedules, which may wait between the tasks of a job. -/
+private theorem shop_jobShopFeasible_iff {n : ℕ} {es : List (ℕ × ℕ)}
+    (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
+    TwoProcessorUnitJobShopChainsFeasible (shop n es) ↔
+      ∃ c : ℕ → Fin 3, ∀ e ∈ es, c e.1 ≠ c e.2 := by
+  rw [← shop_feasible_iff hb]
+  exact unitShop_feasible_iff_noWait
+
 /-! ### The reduction takes polynomial time -/
 
 section Polynomial
@@ -671,14 +700,12 @@ private theorem poly_shop {n : α → ℕ} {es : α → List (ℕ × ℕ)} (hn :
 end Polynomial
 
 open BitstringEncoding BinaryCsp Cslib.Complexity.Karp Cslib.Complexity.PolynomialEncoding in
-/-- **SAT reduces to TWO-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING WITH CHAINS.** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Timkovsky (1998); Brucker and Knust's classification
-(`J2|chains; pᵢⱼ = 1; no-wait|C_max`). -/
-public theorem satDec_polyManyOneRed_twoProcessorUnitNoWaitJobShopChains :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec twoProcessorUnitNoWaitJobShopChainsDec := by
+/-- Through 3-COLOR, SAT reduces to every problem `D` that accepts the instance of a loopless graph
+exactly when the graph has a 3-coloring. -/
+private theorem satReduction {D : MetaMathlibExt.ComplexityTheory.DecisionProblem}
+    (hD : ∀ {n : ℕ} {es : List (ℕ × ℕ)}, (∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) →
+      (D (bitEncode (shop n es)) = true ↔ ∃ c : ℕ → Fin 3, ∀ e ∈ es, c e.1 ≠ c e.2)) :
+    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec D := by
   -- `reduceCsp` writes a graph as a list with an entry for each vertex and one for each edge
   obtain ⟨F, hF, hFe⟩ := poly_shop (α := BinaryCspInstance) (n := fun i => i.1.length)
     (es := fun i => i.2.map fun e => (e.1, e.2.1)) (PolyRaw.fst.comp .length)
@@ -695,8 +722,38 @@ public theorem satDec_polyManyOneRed_twoProcessorUnitNoWaitJobShopChains :
   rw [satDec_eq_col3Dec_reduceCol, Function.comp_apply, Function.comp_apply, hx, hshop,
     Bool.eq_iff_iff, col3Dec_encodeE_eq_true, colorable_iff_exists_colProper hb,
     and_iff_right fun e he => ⟨(hb e he).1, (hb e he).2.1⟩]
-  simp only [twoProcessorUnitNoWaitJobShopChainsDec, bitDecode_bitEncode, decide_eq_true_eq,
-    shop_wellFormed, true_and, shop_feasible_iff hb]
-  rfl
+  exact (hD hb).symm
+
+open BitstringEncoding in
+/-- **SAT reduces to TWO-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING WITH CHAINS.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (1998); Brucker and Knust's classification
+(`J2|chains; pᵢⱼ = 1; no-wait|C_max`). -/
+public theorem satDec_polyManyOneRed_twoProcessorUnitNoWaitJobShopChains :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitNoWaitJobShopChainsDec :=
+  satReduction fun hb => by
+    simp only [twoProcessorUnitNoWaitJobShopChainsDec, bitDecode_bitEncode, decide_eq_true_eq,
+      shop_wellFormed, true_and, shop_feasible_iff hb]
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitNoWaitJobShopChains
+
+namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitJobShopChains
+
+open TwoProcessorUnitNoWaitJobShopChains (satReduction shop_wellFormed shop_jobShopFeasible_iff)
+
+open BitstringEncoding in
+/-- **SAT reduces to JOB SHOP J2|chains;p_ij=1|Cmax.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification (`J2|chains; pᵢⱼ =
+1|C_max`, strongly NP-hard), citing Timkovsky (1985). -/
+public theorem satDec_polyManyOneRed_twoProcessorUnitJobShopChains :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitJobShopChainsDec :=
+  satReduction fun hb => by
+    simp only [twoProcessorUnitJobShopChainsDec, bitDecode_bitEncode, decide_eq_true_eq,
+      shop_wellFormed, true_and, shop_jobShopFeasible_iff hb]
+
+end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitJobShopChains

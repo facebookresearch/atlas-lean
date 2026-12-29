@@ -46,4 +46,24 @@ example : ∃ f : List Bool → List Bool, Cslib.Complexity.IsPolyTime f ∧
     rintro ⟨φ, rfl, -⟩
     simp at hx
 
+open TwoProcessorUnitJobShopChains
+  (twoProcessorUnitJobShopChainsDec satDec_polyManyOneRed_twoProcessorUnitJobShopChains)
+
+-- The reduction to the job shop that allows waiting gives the same answers.
+example : ∃ f : List Bool → List Bool, Cslib.Complexity.IsPolyTime f ∧
+    twoProcessorUnitJobShopChainsDec
+      (f (encodeCNF [[(0, true), (1, true)], [(0, false)]])) = true ∧
+    twoProcessorUnitJobShopChainsDec (f (encodeCNF [[(0, true)], [(0, false)]])) = false ∧
+    ∀ x, decodeCNF x = none → twoProcessorUnitJobShopChainsDec (f x) = false := by
+  obtain ⟨f, hf, h⟩ := satDec_polyManyOneRed_twoProcessorUnitJobShopChains
+  refine ⟨f, hf, ?_, ?_, fun x hx => ?_⟩
+  · rw [← h, satDec_encode]
+    exact ⟨fun i => decide (i = 1), by simp⟩
+  · rw [← h, Bool.eq_false_iff, ne_eq, satDec_encode]
+    rintro ⟨v, hv⟩
+    simp_all
+  · rw [← h, satDec, ite_eq_right]
+    rintro ⟨φ, rfl, -⟩
+    simp at hx
+
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitNoWaitJobShopChains
