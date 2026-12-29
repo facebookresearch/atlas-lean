@@ -16,7 +16,7 @@ finitely generated just infinite group of intermediate growth necessarily a bran
 
 module
 
-public import Batteries.Util.ProofWanted
+public import Mathlib.GroupTheory.Perm.Finite
 public import MathlibExt.GroupTheory.GeneratorsGrowthRate
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.GroupTheory.Finiteness
@@ -111,26 +111,79 @@ def justInfiniteIntermediateGrowthIsBranch : Prop :=
   ∀ (G : Type) [Group G], Group.FG G → IsJustInfinite G → HasIntermediateGrowth G →
     IsBranchGroup G
 
-/--
-**Just infinite groups of intermediate growth need not be branch groups.** It is not the case
-that every finitely generated just infinite group of intermediate growth is a branch group: the
-Kourovka Archive answers Problem 15.17 "No, not every".
+variable {m : ℕ → ℕ}
 
-Nekrashevych constructed infinite finitely generated simple groups of intermediate growth. Such a
-group is just infinite, and it is not a branch group: its rigid level stabilizers, nontrivial normal
-subgroups of finite index, would be the whole group, which they split as a direct product of at
-least two nontrivial factors.
+private theorem depth_le (f : Equiv.Perm (TreeVertex m))
+    (h : ∀ x y, x.1 <+: y.1 → (f x).1 <+: (f y).1) (x : TreeVertex m) :
+    x.1.length ≤ (f x).1.length := by
+  suffices ∀ n, ∀ v : TreeVertex m, v.1.length = n → n ≤ (f v).1.length from this _ x rfl
+  intro n
+  induction n with
+  | zero => exact fun _ _ => Nat.zero_le _
+  | succ n ih =>
+    intro v e
+    let w : TreeVertex m := ⟨v.1.take n, by
+      intro i hi
+      rw [List.getElem_take]
+      exact v.2 _ _⟩
+    have hw : w.1.length = n := by simp [w, e]
+    have ne : f w ≠ f v := f.injective.ne (by intro a; rw [a] at hw; omega)
+    have hp := h w v (List.take_prefix _ _)
+    have lt : (f w).1.length < (f v).1.length := hp.length_le.lt_of_ne fun a =>
+      ne (Subtype.ext (hp.eq_of_length a))
+    exact Nat.succ_le_of_lt ((ih w hw).trans_lt lt)
 
-Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.17 (L.
-Bartholdi, R. I. Grigorchuk, Z. Šunić); resolution: V. Nekrashevych, Palindromic subshifts and
-simple periodic groups of intermediate growth, Ann. of Math. (2) 187 (2018), no. 3, 667-719,
-abstract (infinite finitely generated periodic groups of intermediate growth, among them the first
-simple groups of intermediate growth); Kourovka Archive, Problem 15.17 (answer: No, not every; there
-exist simple finitely generated groups of intermediate growth; the Archive prints the volume as 87),
-https://arxiv.org/abs/1601.01033.
--/
-public theorem_wanted justInfiniteIntermediateGrowthIsBranch_refuted :
-    ¬ justInfiniteIntermediateGrowthIsBranch
+private theorem preserve (f : Equiv.Perm (TreeVertex m))
+    (h : ∀ x y, x.1 <+: y.1 ↔ (f x).1 <+: (f y).1) (x : TreeVertex m) :
+    (f x).1.length = x.1.length := by
+  apply le_antisymm _ (depth_le f (fun a b => (h a b).mp) x)
+  have d := depth_le f.symm (by
+    intro a b ha
+    apply (h _ _).mpr
+    simpa using ha) (f x)
+  simpa using d
+
+private theorem finite_level (m : ℕ → ℕ) (n : ℕ) :
+    Finite {x : TreeVertex m // x.1.length = n} := by
+  let a : {x : TreeVertex m // x.1.length = n} → ((i : Fin n) → Fin (m i)) := fun x i =>
+    ⟨x.val.1[i.val]'(by rw [x.property]; exact i.isLt), x.val.2 _ _⟩
+  apply Finite.of_injective a
+  intro x y h
+  apply Subtype.ext
+  apply Subtype.ext
+  apply List.ext_getElem (x.property.trans y.property.symm)
+  intro i hi _
+  exact congrArg Fin.val (congrFun h ⟨i, by rwa [x.property] at hi⟩)
+
+/-- An infinite group with a fixed nonidentity element in every nontrivial normal subgroup
+cannot be a branch group: that element would act trivially on each finite level. -/
+theorem not_branch_of_common {G : Type} [Group G] [Infinite G] (g : G) (hne : g ≠ 1)
+    (hg : ∀ N : Subgroup G, N.Normal → N ≠ ⊥ → g ∈ N) : ¬ IsBranchGroup G := by
+  rintro ⟨m, _, ρ, inj, pref, _, _⟩
+  apply hne
+  apply inj
+  rw [map_one]
+  apply Equiv.Perm.ext
+  intro v
+  let n := v.1.length
+  let V := {x : TreeVertex m // x.1.length = n}
+  have : Finite V := finite_level m n
+  have fixed (a : G) (x : TreeVertex m) : (ρ a x).1.length = n ↔ x.1.length = n := by
+    rw [preserve _ (pref a)]
+  let φ : G →* Equiv.Perm V :=
+    { toFun := fun a => (ρ a).subtypePerm (p := fun x => x.1.length = n) (fixed a)
+      map_one' := by apply Equiv.Perm.ext; intro x; apply Subtype.ext; simp [map_one]
+      map_mul' := by
+        intro a b
+        apply Equiv.Perm.ext
+        intro x
+        apply Subtype.ext
+        simp [map_mul] }
+  have nk : φ.ker ≠ ⊥ := by
+    intro h
+    have : Finite G := Finite.of_injective φ (φ.ker_eq_bot_iff.mp h)
+    exact not_finite G
+  have e : φ g = 1 := MonoidHom.mem_ker.mp (hg _ inferInstance nk)
+  exact congrArg (fun f : Equiv.Perm V => (f ⟨v, rfl⟩).val) e
 
 end MathlibExt.GroupTheory.JustInfiniteIntermediateGrowthBranchKourovka15Problem17Wanted

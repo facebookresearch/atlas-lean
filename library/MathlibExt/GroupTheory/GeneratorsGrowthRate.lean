@@ -16,9 +16,8 @@ public import MathlibExt.GroupTheory.GroupGrowth
 
 For a finite generating family `P` of a group, `growthRate P` is the limit superior of
 `β_P(n) ^ (1 / n)`, where `β_P(n)` counts the elements of word length at most `n`. The definition
-keeps the name it had in
-`WantedExt.GroupTheory.JustInfiniteIntermediateGrowthBranchKourovka15Problem17Wanted`, which
-re-exports this module.
+keeps the name it had in the original statement of the branch question, now in
+`MathlibExt.GroupTheory.FragmentedRay.Levels`, which re-exports this module.
 -/
 
 @[expose] public section
