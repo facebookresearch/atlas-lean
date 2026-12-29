@@ -170,7 +170,8 @@ is Cohen–Macaulay exactly when $H^i_{\mathfrak m}(R)$ is nonzero only for $i =
    [finite étale algebras and the trace form](../../algebras-and-differentials/norms-traces-and-discriminants/tale-algebras-and-the-trace-form/README.md),
    and [localizations of smooth and étale algebras](../../algebras-and-differentials/localizations-of-smooth-and-tale-algebras/README.md).
 4. The [Jacobian criterion over a field](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/jacobian-criterion-over-a-field.md)
-   and the [local structure of smooth and étale algebras](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/local-structure-of-smooth-and-etale-algebras.md).
+   and the local structure of [smooth](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/smooth-algebras-are-locally-standard-smooth.md)
+   and [étale](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/etale-algebras-are-locally-standard-etale.md) algebras.
 5. Geometric versions: [smooth morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/README.md)
    and [étale morphisms](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md).
 

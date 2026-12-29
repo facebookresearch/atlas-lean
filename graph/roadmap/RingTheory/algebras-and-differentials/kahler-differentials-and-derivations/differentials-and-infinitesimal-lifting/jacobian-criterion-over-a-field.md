@@ -21,7 +21,7 @@ When these conditions hold, $S_{\mathfrak q}$ is a regular local ring. The prime
 
 ## Proof depends on
 
-- [Local structure of smooth and étale algebras](local-structure-of-smooth-and-etale-algebras.md)
+- [Smooth algebras are locally standard smooth](smooth-algebras-are-locally-standard-smooth.md)
 - [Kähler differentials of a standard smooth algebra](differentials-of-a-standard-smooth-algebra.md)
 - [Dimension of a relative global complete intersection over a field](relative-global-complete-intersection-dimension.md)
 - [Exactness at the middle of the conormal sequence](../k-hler-differentials/conormal-sequence-exact-at-the-middle.md) (for the matrix formulation)
