@@ -12,6 +12,7 @@
 - [Determinacy of a query by views](determinacy-of-a-query-by-views.md)
 - [Determinacy of finite regular path queries is undecidable](determinacy-of-finite-regular-path-queries.md)
 - [Determinacy of regular path queries is undecidable](determinacy-of-regular-path-queries-is-undecidable.md)
+- [Finite non-determinacy of regular path queries is recursively enumerable](finite-nondeterminacy-of-regular-path-queries-is-recognizable.md)
 - [Finite determinacy of conjunctive queries is undecidable](finite-determinacy-of-cqs-is-undecidable.md)
 - [Unrestricted determinacy of conjunctive queries is undecidable](unrestricted-cq-determinacy-is-undecidable.md)
 - [Disjunctive mappings and UCQ rewritings over the source](disjunctive-mappings-and-source-rewritings.md)
