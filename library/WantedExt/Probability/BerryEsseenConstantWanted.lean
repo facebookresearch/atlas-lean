@@ -61,19 +61,6 @@ standard normal distribution function. This is the proposition $C_0 \le 0.7056$.
 Source: catalogue C19a, upper row She2006; retained Shevtsova2011 introduction reports it. -/
 def shevtsova2006UpperBound : Prop := value ≤ (7056 / 10000 : ℝ)
 
-/-- **Statement of the Korolev–Shevtsova upper bound.** For a probability measure $\mu$ on
-$\mathbb{R}$ and an integer $n \ge 1$, let $F_n$ be the distribution function of
-$(X_1 + \dots + X_n)/\sqrt{n}$ for independent random variables $X_1, X_2, \dots$ each with law
-$\mu$, let $\Delta_n(\mu) = \sup_{x \in \mathbb{R}} |F_n(x) - \Phi(x)|$, where $\Phi$ is the
-standard normal distribution function, and let $\beta_3(\mu) = \int |x|^3 \, d\mu$. Let $C_0$ be
-the optimal i.i.d. Berry–Esseen constant, the infimum of all real $C$ such that
-$\Delta_n(\mu) \le C \beta_3(\mu) / \sqrt{n}$ for every integer $n \ge 1$ and every probability
-measure $\mu$ on $\mathbb{R}$ with mean $0$, variance $1$ and finite third absolute moment. This
-is the proposition that $C_0 \le 0.5129$.
-
-Source: catalogue C19a, upper row KS2009; retained Shevtsova2011 lines 141-148. -/
-def korolevShevtsova2009UpperBound : Prop := value ≤ (5129 / 10000 : ℝ)
-
 /-- **Statement of Tyurin's Berry–Esseen bound.** The proposition that the Berry–Esseen
 constant $C_0$ is at most $0.4785$. Here $C_0$ is the infimum of the real numbers $C$ such that
 for every probability measure $\mu$ on $\mathbb{R}$ with mean $0$, variance $1$ and finite third
@@ -204,19 +191,6 @@ standard normal distribution function. Then $C_0 \le 0.7056$.
 
 Source: catalogue C19a, She2006 upper row. -/
 theorem_wanted shevtsova2006UpperBound_holds : shevtsova2006UpperBound
-
-/-- **Korolev–Shevtsova upper bound for the Berry–Esseen constant.** For a probability measure
-$\mu$ on $\mathbb{R}$ and an integer $n \ge 1$, let $F_n$ be the distribution function of
-$(X_1 + \dots + X_n)/\sqrt{n}$ for independent random variables $X_1, X_2, \dots$ each with law
-$\mu$, let $\Delta_n(\mu) = \sup_{x \in \mathbb{R}} |F_n(x) - \Phi(x)|$, where $\Phi$ is the
-standard normal distribution function, and let $\beta_3(\mu) = \int |x|^3 \, d\mu$. Let $C_0$ be
-the optimal i.i.d. Berry–Esseen constant, the infimum of all real $C$ such that
-$\Delta_n(\mu) \le C \beta_3(\mu) / \sqrt{n}$ for every integer $n \ge 1$ and every probability
-measure $\mu$ on $\mathbb{R}$ with mean $0$, variance $1$ and finite third absolute moment. Then
-$C_0 \le 0.5129$.
-
-Source: catalogue C19a, KS2009 upper row; retained Shevtsova2011 quotation. -/
-theorem_wanted korolevShevtsova2009UpperBound_holds : korolevShevtsova2009UpperBound
 
 /-- **Tyurin's upper bound for the Berry–Esseen constant.** The Berry–Esseen constant $C_0$ is
 at most $0.4785$. Here $C_0$ is the infimum of the real numbers $C$ such that for every
