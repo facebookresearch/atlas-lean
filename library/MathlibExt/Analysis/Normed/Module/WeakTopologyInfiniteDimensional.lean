@@ -104,6 +104,19 @@ theorem exists_ne_zero_forall_dual_apply_eq_zero (hInf : ¬ FiniteDimensional �
   have h2 := congrFun (LinearMap.mem_ker.mp hvker) ⟨f, hf⟩
   simpa [T] using h2
 
+private theorem exists_line_subset_of_mem_nhds (hInf : ¬ FiniteDimensional 𝕜 E)
+    {U : Set (WeakSpace 𝕜 E)} {x : E} (hU : U ∈ 𝓝 (toWeakSpace 𝕜 E x)) :
+    ∃ v : E, v ≠ 0 ∧ ∀ t : 𝕜, toWeakSpace 𝕜 E (x + t • v) ∈ U := by
+  rw [isEmbedding_weakEval.isInducing.nhds_eq_comap, nhds_pi, Filter.mem_comap] at hU
+  obtain ⟨V, hV, hVU⟩ := hU
+  obtain ⟨I, t, ht, hpi⟩ := Filter.mem_pi'.mp hV
+  obtain ⟨v, hv0, hvker⟩ := exists_ne_zero_forall_dual_apply_eq_zero hInf I
+  refine ⟨v, hv0, fun c => hVU (hpi ?_)⟩
+  rw [Set.mem_pi]
+  intro f hf
+  rw [weakEval_toWeakSpace, map_add, map_smul, hvker f hf, smul_zero, add_zero]
+  exact mem_of_mem_nhds (ht f)
+
 /-- Every nonempty weakly open set contains a whole line through each of its
 points: if `U` is weakly open and `x ∈ U`, then `x + t • v ∈ U` for all scalars
 `t` and some nonzero `v` (a common kernel vector of the finitely many
@@ -112,38 +125,7 @@ theorem exists_line_subset_of_isOpen (hInf : ¬ FiniteDimensional 𝕜 E)
     {U : Set (WeakSpace 𝕜 E)} (hU : IsOpen U) {x : E}
     (hx : toWeakSpace 𝕜 E x ∈ U) :
     ∃ v : E, v ≠ 0 ∧ ∀ t : 𝕜, toWeakSpace 𝕜 E (x + t • v) ∈ U := by
-  classical
-  obtain ⟨V, hV, hUV⟩ := isEmbedding_weakEval.isInducing.isOpen_iff.mp hU
-  have hmemU {z : E} (hz : weakEval (toWeakSpace 𝕜 E z) ∈ V) :
-      toWeakSpace 𝕜 E z ∈ U := by
-    rw [← hUV]
-    exact hz
-  have hxV : weakEval (toWeakSpace 𝕜 E x) ∈ V := by
-    have h := hx
-    rw [← hUV] at h
-    exact h
-  have hVnhds : V ∈ 𝓝 (weakEval (toWeakSpace 𝕜 E x)) := hV.mem_nhds hxV
-  rw [nhds_pi] at hVnhds
-  rw [Filter.mem_pi'] at hVnhds
-  obtain ⟨I, t, ht, hpi⟩ := hVnhds
-  have hball : ∀ f ∈ I, ∃ ε > 0, Metric.ball (f x) ε ⊆ t f := by
-    intro f hf
-    have htf : t f ∈ 𝓝 (f x) := by
-      have h := ht f
-      rwa [weakEval_toWeakSpace] at h
-    exact Metric.mem_nhds_iff.mp htf
-  choose ε hεpos hεball using hball
-  obtain ⟨v, hv0, hvker⟩ := exists_ne_zero_forall_dual_apply_eq_zero hInf I
-  refine ⟨v, hv0, fun c => hmemU ?_⟩
-  have hmem : weakEval (toWeakSpace 𝕜 E (x + c • v)) ∈ Set.pi (↑I) t := by
-    rw [Set.mem_pi]
-    intro f hf
-    have hfx : weakEval (toWeakSpace 𝕜 E (x + c • v)) f = f x := by
-      rw [weakEval_toWeakSpace]
-      simp [hvker f hf]
-    rw [hfx]
-    exact hεball f hf (Metric.mem_ball_self (hεpos f hf))
-  exact hpi hmem
+  exact exists_line_subset_of_mem_nhds hInf (hU.mem_nhds hx)
 
 /-- Every nonempty weakly open set in an infinite-dimensional normed space is
 unbounded in norm. -/
@@ -223,27 +205,7 @@ theorem closure_image_sphere_eq_image_closedBall (hInf : ¬ FiniteDimensional �
     rw [Metric.mem_closedBall, dist_zero_right] at hx
     rw [_root_.mem_closure_iff]
     intro U hU hxU
-    obtain ⟨V, hV, hUV⟩ := isEmbedding_weakEval.isInducing.isOpen_iff.mp hU
-    have hmemU {z : E} (hz : weakEval (toWeakSpace 𝕜 E z) ∈ V) :
-        toWeakSpace 𝕜 E z ∈ U := by
-      rw [← hUV]
-      exact hz
-    have hxV : weakEval (toWeakSpace 𝕜 E x) ∈ V := by
-      have h := hxU
-      rw [← hUV] at h
-      exact h
-    have hVnhds : V ∈ 𝓝 (weakEval (toWeakSpace 𝕜 E x)) := hV.mem_nhds hxV
-    rw [nhds_pi] at hVnhds
-    rw [Filter.mem_pi'] at hVnhds
-    obtain ⟨I, t, ht, hpi⟩ := hVnhds
-    have hball : ∀ f ∈ I, ∃ ε > 0, Metric.ball (f x) ε ⊆ t f := by
-      intro f hf
-      have htf : t f ∈ 𝓝 (f x) := by
-        have h := ht f
-        rwa [weakEval_toWeakSpace] at h
-      exact Metric.mem_nhds_iff.mp htf
-    choose ε hεpos hεball using hball
-    obtain ⟨v, hv0, hvker⟩ := exists_ne_zero_forall_dual_apply_eq_zero hInf I
+    obtain ⟨v, hv0, hline⟩ := exists_line_subset_of_mem_nhds hInf (hU.mem_nhds hxU)
     by_cases hnorm : ‖x‖ = 1
     · refine ⟨toWeakSpace 𝕜 E x, hxU, ?_⟩
       exact ⟨x, by rw [Metric.mem_sphere, dist_zero_right]; exact hnorm, rfl⟩
@@ -269,19 +231,10 @@ theorem closure_image_sphere_eq_image_closedBall (hInf : ¬ FiniteDimensional �
       obtain ⟨s, _, hseq⟩ := intermediate_value_Icc hTpos.le hcont.continuousOn
         (show (1 : ℝ) ∈ Set.Icc ((fun s : ℝ => ‖x + (s : 𝕜) • v‖) 0)
           ((fun s : ℝ => ‖x + (s : 𝕜) • v‖) T) by simpa using h1mem)
-      refine ⟨toWeakSpace 𝕜 E (x + (s : 𝕜) • v), hmemU ?_, ?_⟩
-      · have hmem : weakEval (toWeakSpace 𝕜 E (x + (s : 𝕜) • v)) ∈ Set.pi (↑I) t := by
-          rw [Set.mem_pi]
-          intro f hf
-          have hfx : weakEval (toWeakSpace 𝕜 E (x + (s : 𝕜) • v)) f = f x := by
-            rw [weakEval_toWeakSpace]
-            simp [hvker f hf]
-          rw [hfx]
-          exact hεball f hf (Metric.mem_ball_self (hεpos f hf))
-        exact hpi hmem
-      · refine ⟨x + (s : 𝕜) • v, ?_, rfl⟩
-        rw [Metric.mem_sphere, dist_zero_right]
-        exact hseq
+      refine ⟨toWeakSpace 𝕜 E (x + (s : 𝕜) • v), hline (s : 𝕜), ?_⟩
+      refine ⟨x + (s : 𝕜) • v, ?_, rfl⟩
+      rw [Metric.mem_sphere, dist_zero_right]
+      exact hseq
 
 /-- The unit sphere is not weakly closed in infinite dimensions: its weak
 closure is the whole closed unit ball. -/
