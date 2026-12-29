@@ -16,10 +16,9 @@ into two cliques.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import Mathlib.Order.CompletePartialOrder
+import MathlibExt.Combinatorics.SimpleGraph.EvenHoleFree.Bisimplicial
 
 @[expose] public section
 
@@ -59,6 +58,10 @@ vertex (a vertex whose neighbourhood is the union of two cliques); the earlier p
 Addario-Berry, Chudnovsky, Havet, Reed and Seymour (J. Combin. Theory Ser. B 98 (2008)) has an error
 that this paper replaces, https://doi.org/10.1016/j.jctb.2023.02.009.
 -/
-public theorem_wanted evenHoleFreeHasBisimplicialVertex_holds : evenHoleFreeHasBisimplicialVertex
+public theorem evenHoleFreeHasBisimplicialVertex_holds : evenHoleFreeHasBisimplicialVertex := by
+  intro V _ _ G hG
+  obtain ⟨v, C₁, C₂, h₁, h₂, h⟩ := SimpleGraph.EvenHoleFree.exists_isBisimplicial (G := G) hG
+  refine ⟨v, C₁, C₂ \ C₁, h₁, h₂.subset Set.sdiff_subset, Set.disjoint_sdiff_right, ?_⟩
+  rw [h, Set.union_sdiff_self]
 
 end MathlibExt.GraphTheory.EvenHoleFreeBisimplicialAIMCombinatoricsProblem277Wanted
