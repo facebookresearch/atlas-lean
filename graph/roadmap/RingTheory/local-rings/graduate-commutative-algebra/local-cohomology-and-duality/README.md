@@ -13,6 +13,7 @@ $\operatorname{Ext}$ into the dualizing complex.
 - [Top local cohomology of a Noetherian local ring is nonzero](top-local-cohomology-nonvanishing.md)
 - [Injective hull of a module](injective-hull.md)
 - [Maps to the injective hull of the residue field separate elements](maps-to-the-injective-hull-of-the-residue-field-separate-elements.md)
+- [The power torsion of the injective hull of the residue field](the-power-torsion-of-the-injective-hull-of-the-residue-field.md)
 - [Endomorphisms of the injective hull of the residue field](matlis-endomorphism-ring.md)
 - [Artinian modules over a complete Noetherian local ring as submodules of powers of the injective hull of the residue field](artinian-modules-over-a-complete-noetherian-local-ring.md)
 - [Matlis duality](matlis-duality.md)
