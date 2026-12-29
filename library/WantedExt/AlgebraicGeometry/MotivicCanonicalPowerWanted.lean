@@ -114,13 +114,6 @@ variable {k : Type} [Field k]
     Function.Bijective (Rep.map X p q V₁))
   (hSmash : ∀ W : PointedSpaces (k := k), SmashLocalizationSource A W)
 
-/-- Smashing with a pointed space preserves motivic weak equivalences: over a perfect field $k$, for
-the given standard schemes `A` and every pointed motivic space $W$, the functor $X ↦ X ∧ W$ followed
-by localization to the motivic homotopy category inverts motivic weak equivalences
-(`SmashLocalizationSource A W`). -/
-theorem_wanted nativeSmashLocalization [PerfectField k] (W : PointedSpaces (k := k)) :
-    SmashLocalizationSource A W
-
 /-- The suspension isomorphisms of mod-$ℓ$ motivic cohomology (Voevodsky, Theorem 2.4): over a
 perfect field $k$, for a prime $ℓ$ invertible in $k$, the given motivic interface data and an
 orientation `Ls` of the simplicial circle, for every pointed space $X$ and all $p, q ∈ ℤ$, the

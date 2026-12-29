@@ -101,12 +101,17 @@ private def underlyingFiberIso : SSet.toTop.{u} ⋙ forget TopCat ≅
   have hP := Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits.{u} d
   exact Functor.leftKanExtensionUnique L e.inv P d.inv
 
+/-- Sending a simplicial set to the set of points of its realization preserves finite limits. -/
+theorem preservesFiniteLimits_toTop_comp_forget :
+    PreservesFiniteLimits (SSet.toTop.{u} ⋙ forget TopCat) :=
+  preservesFiniteLimits_of_natIso underlyingFiberIso.symm
+
 /-- The canonical map from the realization of the degreewise product of two simplicial sets
 is a bijection onto the product of their realizations as sets. -/
 theorem bijective_realizationProdComparison (X Y : SSet.{u}) :
     Function.Bijective (CartesianMonoidalCategory.prodComparison SSet.toTop X Y) := by
   let L := SSet.toTop.{u} ⋙ forget TopCat
-  have hL : PreservesFiniteLimits L := preservesFiniteLimits_of_natIso underlyingFiberIso.symm
+  have hL : PreservesFiniteLimits L := preservesFiniteLimits_toTop_comp_forget
   exact (isIso_iff_bijective (CartesianMonoidalCategory.prodComparison L X Y)).1 inferInstance
 
 end SSet
