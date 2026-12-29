@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.SequentialMutants
+public import Domains.Biology.CancerGenomics.SequentialMutantsIntegralExpNegApproxAmplitudeSucc
 
 /-!
 # Almost sure and small-mutation limits of sequential mutant populations
@@ -25,11 +26,9 @@ branching-process limit theory of the source and are not given here.
   `ν_n V_n / r_n` when `λ_{n+1} < δ_n` or `λ_{n+1} = δ_n`.
 * `ae_tendsto_seededClones` (Lemma 1): the large-time limits of clones seeded at the points of a
   Poisson process whose intensity `f` satisfies `f(t) / (t^r e^{δ t}) → x`.
-* `ae_tendsto_approxCount` (Proposition 2), `integral_exp_neg_approxAmplitude_succ`
-  (Corollary 2) and `hasOrderedSmallLimit_approxAmplitude` (Proposition 3): the approximate
-  model has positive almost sure amplitudes `V*_n`, their Laplace transforms satisfy
-  `E e^{-θ V*_{n+1}} = E e^{-h_n(θ) V*_n}`, and in the ordered limit `ν_1 → 0, …, ν_n → 0` the
-  Laplace transform of `F_n(ν) V*_{n+1}` tends to
+* `ae_tendsto_approxCount` (Proposition 2) and `hasOrderedSmallLimit_approxAmplitude`
+  (Proposition 3): the approximate model has positive almost sure amplitudes `V*_n`, and in the
+  ordered limit `ν_1 → 0, …, ν_n → 0` the Laplace transform of `F_n(ν) V*_{n+1}` tends to
   `(1 + (α_1/λ_1) θ^{δ_1/δ_{n+1}} ∏_{i=1}^n κ_i^{δ_1/δ_i})⁻¹`. By
   `Domains.Biology.CancerGenomics.SequentialMutants.mittagLefflerLaplace_cumulativeScale_mul_scale`
   this is the Mittag-Leffler Laplace transform with tail parameter `δ_1 / δ_{n+1}` and scale
@@ -44,6 +43,10 @@ branching-process limit theory of the source and are not given here.
   with the scale `ω = (α_1/λ_1)^{δ_{n+1}/λ_1} ∏_{i=1}^n κ_i^{δ_{n+1}/δ_i} > 0` (the scale
   displayed before Eq. (17)). Its body derives the statement from `exists_ae_tendsto_cellCount`
   and `hasOrderedSmallLimit_approxAmplitude`, referenced with `❰…❱`.
+
+Corollary 2, the Laplace recursion `E e^{-θ V*_{n+1}} = E e^{-h_n(θ) V*_n}` of the approximate
+amplitudes (`integral_exp_neg_approxAmplitude_succ`), is proved in
+`Domains.Biology.CancerGenomics.SequentialMutantsIntegralExpNegApproxAmplitudeSucc`.
 
 ## References
 
@@ -133,17 +136,6 @@ public theorem_wanted ae_tendsto_approxCount (p : Rates) (h1 : p.β 1 < p.α 1) 
     ∀ᵐ ω ∂approxMeasure p, 0 < approxAmplitude p n ω ∧
       Tendsto (fun t : ℝ => approxCount p n ω t / (t ^ (maxCount p n - 1) *
         exp (runMax p n * t))) atTop (𝓝 (approxAmplitude p n ω))
-
-/-- **Laplace recursion of the approximate amplitudes.** For rates with `β_1 < α_1`, `n ≥ 1`,
-`ν_i > 0` for `1 ≤ i ≤ n` and `θ ≥ 0`, `E e^{-θ V*_{n+1}} = E e^{-h_n(θ) V*_n}` under
-`approxMeasure p`, with `h_n = laplaceStep p n`.
-
-Source: M. D. Nicholson, D. Cheek, T. Antal, "Sequential mutations in exponentially growing
-populations", *PLOS Computational Biology* 19(7) (2023), e1011289, Methods, Corollary 2. -/
-public theorem_wanted integral_exp_neg_approxAmplitude_succ (p : Rates) (h1 : p.β 1 < p.α 1)
-    (n : ℕ) (hn : 1 ≤ n) (hν : ∀ i, 1 ≤ i → i ≤ n → 0 < p.ν i) {θ : ℝ} (hθ : 0 ≤ θ) :
-    ∫ ω, exp (-(θ * approxAmplitude p (n + 1) ω)) ∂approxMeasure p =
-      ∫ ω, exp (-(laplaceStep p n θ * approxAmplitude p n ω)) ∂approxMeasure p
 
 /-- **Small-mutation Mittag-Leffler limit of the approximate amplitudes.** For rates with
 `β_1 < α_1`, `n : ℕ` and `θ ≥ 0`, with the mutation rates of `p` replaced by `ν`, the Laplace
