@@ -692,10 +692,6 @@ private lemma twoCutCoeff_zero (C : (Fin 3 → Fin p) → ZMod p) (d a b : ℕ)
   · rfl
   · rfl
 
-private lemma oneCutCoeff_fin (C : (Fin 2 → Fin p) → ZMod p) (i j : Fin p) :
-    oneCutCoeff C (i.val + j.val) i.val = C ![i, j] := by
-  simp [oneCutCoeff, coeff₂, i.isLt, j.isLt]
-
 private lemma twoCutCoeff_fin (C : (Fin 3 → Fin p) → ZMod p) (i j k : Fin p) :
     twoCutCoeff C (i.val + j.val + k.val) i.val (i.val + j.val) = C ![i, j, k] := by
   simp [twoCutCoeff, coeff₃, i.isLt, j.isLt, k.isLt]
