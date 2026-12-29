@@ -13,9 +13,10 @@ public import MathlibExt.Computability.TuringMachine.BitOps
 public import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PairSplit
+public import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestValidityTools
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.PairSplit
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
-import CSLibExt.Computability.Complexity.PolynomialEncoding.NormalizeRun
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.NormalizeRun
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import Mathlib.Tactic.DeriveFintype
 import Mathlib.Tactic.IntervalCases
@@ -431,12 +432,13 @@ namespace Verifier
 
 open Turing Function TM2Program TM2Embedding
 open Cslib.Complexity.FramedCNF Computability
+open Cslib.Complexity.ClosestValidityTools (SplitKeys)
 
 private def boolEmb {A K : Type} (f : A → K) (hf : Injective f) :
     SEmb (fun _ : A => Bool) (fun _ : K => Bool) :=
   ⟨f, hf, fun _ => Equiv.refl _⟩
 
-private theorem eq_of_agrees {A K : Type} {E : SEmb (fun _ : A => Bool) (fun _ : K => Bool)}
+theorem eq_of_agrees {A K : Type} {E : SEmb (fun _ : A => Bool) (fun _ : K => Bool)}
     {S T U : K → List Bool} {Q : A → List Bool}
     (hT : Agree E Q T) (hU : Agree E Q U) (hFT : Frame E S T) (hFU : Frame E S U) :
     T = U := by
@@ -448,83 +450,58 @@ private theorem eq_of_agrees {A K : Type} {E : SEmb (fun _ : A => Bool) (fun _ :
   · have hne : ∀ a, E.e a ≠ k := fun a ha => hk ⟨a, ha⟩
     exact (hFT k hne).trans (hFU k hne).symm
 
-private structure ThreeStacks (K : Type) where
-  input : K
-  output : K
-  buffer : K
-  io : input ≠ output
-  ib : input ≠ buffer
-  ob : output ≠ buffer
+@[expose] def normKey {K : Type} (f : SplitKeys K) : NormalizeMachine.K → K
+  | .input => f.src
+  | .output => f.dst
+  | .buffer => f.tmp
 
-private def ThreeStacks.splitKey {K : Type} (f : ThreeStacks K) : PairSplit.K → K
-  | .input => f.input
-  | .left => f.output
-  | .scratch => f.buffer
-
-private def ThreeStacks.normKey {K : Type} (f : ThreeStacks K) : NormalizeMachine.K → K
-  | .input => f.input
-  | .output => f.output
-  | .buffer => f.buffer
-
-private def ThreeStacks.splitEmb {K : Type} (f : ThreeStacks K) :
-    SEmb (fun _ : PairSplit.K => Bool) (fun _ : K => Bool) :=
-  boolEmb f.splitKey (by
-    intro a b h
-    cases a <;> cases b <;>
-      simp_all [ThreeStacks.splitKey, f.io, f.ib, f.ob, Ne.symm f.io, Ne.symm f.ib, Ne.symm f.ob])
-
-private def ThreeStacks.normEmb {K : Type} (f : ThreeStacks K) :
+def normEmb {K : Type} (f : SplitKeys K) :
     SEmb (fun _ : NormalizeMachine.K => Bool) (fun _ : K => Bool) :=
-  boolEmb f.normKey (by
+  boolEmb (normKey f) (by
     intro a b h
     cases a <;> cases b <;>
-      simp_all [ThreeStacks.normKey, f.io, f.ib, f.ob, Ne.symm f.io, Ne.symm f.ib, Ne.symm f.ob])
+      simp_all [normKey, f.sd, f.st, f.dt, Ne.symm f.sd, Ne.symm f.st, Ne.symm f.dt])
 
-private theorem split_run {K L : Type} [DecidableEq K] {M : L → TM2.Stmt (fun _ : K => Bool) L Bool}
-    (f : ThreeStacks K) (φ : PairSplit.Lab → L) (he : Embeds f.splitEmb φ PairSplit.prog M)
-    (S : K → List Bool) (v : Bool) (hout : S f.output = []) (hbuf : S f.buffer = []) :
-    ∃ v' T, RunLe M ((S f.input).length + 1)
+theorem split_run {K L : Type} [DecidableEq K] {M : L → TM2.Stmt (fun _ : K => Bool) L Bool}
+    (f : SplitKeys K) (φ : PairSplit.Lab → L) (he : Embeds f.emb φ PairSplit.prog M)
+    (S : K → List Bool) (v : Bool) (hout : S f.dst = []) (hbuf : S f.tmp = []) :
+    ∃ v' T, RunLe M ((S f.src).length + 1)
       ⟨some (φ .read), v, S⟩
-      ⟨some (φ (if (undelimit (S f.input)).isSome then .good else .bad)), v', T⟩ ∧
-      ∀ p r, undelimit (S f.input) = some (p, r) →
-        T = update (update S f.input r) f.output p := by
-  obtain ⟨v', T, hr, hf, ha⟩ := PairSplit.run_embedded f.splitEmb φ he (S f.input) v S (by
+      ⟨some (φ (if (undelimit (S f.src)).isSome then .good else .bad)), v', T⟩ ∧
+      ∀ p r, undelimit (S f.src) = some (p, r) →
+        T = update (update S f.src r) f.dst p := by
+  obtain ⟨v', T, hr, hf, ha⟩ := PairSplit.run_embedded f.emb φ he (S f.src) v S (by
     intro k
-    cases k <;> simp [ThreeStacks.splitEmb, boolEmb, ThreeStacks.splitKey, PairSplit.st,
-      hout, hbuf])
+    cases k <;> simp [SplitKeys.emb, PairSplit.st, hout, hbuf])
   refine ⟨v', T, hr, fun p r hp => ?_⟩
   refine eq_of_agrees (ha p r hp) ?_ hf ?_
   · intro k
-    cases k <;> simp [ThreeStacks.splitEmb, boolEmb, ThreeStacks.splitKey, PairSplit.st,
-      hbuf, f.io, Ne.symm f.ib, Ne.symm f.ob]
+    cases k <;> simp [SplitKeys.emb, PairSplit.st, hbuf, f.sd, f.st.symm, f.dt.symm]
   · intro k hk
-    have h₁ := hk PairSplit.K.input
-    have h₂ := hk PairSplit.K.left
-    simp only [ThreeStacks.splitEmb, boolEmb, ThreeStacks.splitKey] at h₁ h₂
-    simp [update_of_ne h₁.symm, update_of_ne h₂.symm]
+    have h₁ : k ≠ f.src := (hk .input).symm
+    have h₂ : k ≠ f.dst := (hk .left).symm
+    simp [update_of_ne h₁, update_of_ne h₂]
 
-private theorem norm_run {K L : Type} [DecidableEq K] {M : L → TM2.Stmt (fun _ : K => Bool) L Bool}
-    (f : ThreeStacks K) (φ : NormalizeMachine.Lab → L)
-    (he : Embeds f.normEmb φ NormalizeMachine.prog M)
-    (S : K → List Bool) (v : Bool) (hout : S f.output = []) (hbuf : S f.buffer = []) :
-    ∃ v', RunLe M (2 * (S f.input).length + 3)
+theorem norm_run {K L : Type} [DecidableEq K] {M : L → TM2.Stmt (fun _ : K => Bool) L Bool}
+    (f : SplitKeys K) (φ : NormalizeMachine.Lab → L)
+    (he : Embeds (normEmb f) φ NormalizeMachine.prog M)
+    (S : K → List Bool) (v : Bool) (hout : S f.dst = []) (hbuf : S f.tmp = []) :
+    ∃ v', RunLe M (2 * (S f.src).length + 3)
       ⟨some (φ (.read none)), v, S⟩ ⟨some (φ .done), v',
-        update (update S f.input []) f.output (normalizeNat (S f.input))⟩ := by
-  obtain ⟨v', hr⟩ := normalizeNat_run_frame (S f.input) [] v
+        update (update S f.src []) f.dst (normalizeNat (S f.src))⟩ := by
+  obtain ⟨v', hr⟩ := normalizeNat_run_frame (S f.src) [] v
   obtain ⟨T, ht, ha, hf⟩ := runLe_embed φ he hr (S' := S) (by
     intro k
-    cases k <;> simp [ThreeStacks.normEmb, boolEmb, ThreeStacks.normKey,
-      NormalizeMachine.st, hout, hbuf])
-  have hs : T = update (update S f.input []) f.output (normalizeNat (S f.input)) := by
+    cases k <;> simp [normEmb, boolEmb, normKey, NormalizeMachine.st, hout, hbuf])
+  have hs : T = update (update S f.src []) f.dst (normalizeNat (S f.src)) := by
     refine eq_of_agrees ha ?_ hf ?_
     · intro k
-      cases k <;> simp [ThreeStacks.normEmb, boolEmb, ThreeStacks.normKey,
-        NormalizeMachine.st, hbuf, f.io, Ne.symm f.ib, Ne.symm f.ob]
+      cases k <;> simp [normEmb, boolEmb, normKey, NormalizeMachine.st,
+        hbuf, f.sd, f.st.symm, f.dt.symm]
     · intro k hk
-      have h₁ := hk NormalizeMachine.K.input
-      have h₂ := hk NormalizeMachine.K.output
-      simp only [ThreeStacks.normEmb, boolEmb, ThreeStacks.normKey] at h₁ h₂
-      simp [update_of_ne h₁.symm, update_of_ne h₂.symm]
+      have h₁ : k ≠ f.src := (hk .input).symm
+      have h₂ : k ≠ f.dst := (hk .output).symm
+      simp [update_of_ne h₁, update_of_ne h₂]
   exact ⟨v', hs ▸ ht⟩
 
 /-! ## Decoding job and schedule rows -/
@@ -666,12 +643,12 @@ private inductive Lab
   | atEnd | good | bad
   deriving DecidableEq, Fintype
 
-private def splitStacks (field : Option Column) : ThreeStacks K :=
+private def splitStacks (field : Option Column) : SplitKeys K :=
   match field with
   | none => ⟨.input, .row, .splitBuffer, by decide, by decide, by decide⟩
   | some _ => ⟨.row, .payload, .splitBuffer, by decide, by decide, by decide⟩
 
-private def normStacks (field : Column) : ThreeStacks K :=
+private def normStacks (field : Column) : SplitKeys K :=
   ⟨.payload, .number field, .normBuffer, by simp, by decide, by simp⟩
 
 private def afterField : Column → Lab
@@ -692,18 +669,18 @@ private def normLabel (field : Column) : NormalizeMachine.Lab → Lab
   | l => .norm field l
 
 private def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
-  | .split field l => mapS (splitStacks field).splitEmb (splitLabel field) (PairSplit.prog l)
-  | .norm field l => mapS (normStacks field).normEmb (normLabel field) (NormalizeMachine.prog l)
+  | .split field l => mapS (splitStacks field).emb (splitLabel field) (PairSplit.prog l)
+  | .norm field l => mapS (normEmb (normStacks field)) (normLabel field) (NormalizeMachine.prog l)
   | .atEnd => .peek .row (fun _ o => o.isNone) <| .goto fun empty => if empty then .good else .bad
   | .good | .bad => .halt
 
 private theorem split_embeds (field : Option Column) :
-    Embeds (splitStacks field).splitEmb (splitLabel field) PairSplit.prog prog := by
+    Embeds (splitStacks field).emb (splitLabel field) PairSplit.prog prog := by
   intro l
   cases l <;> simp [splitLabel, prog, PairSplit.prog]
 
 private theorem norm_embeds (field : Column) :
-    Embeds (normStacks field).normEmb (normLabel field) NormalizeMachine.prog prog := by
+    Embeds (normEmb (normStacks field)) (normLabel field) NormalizeMachine.prog prog := by
   intro l
   cases l <;> simp [normLabel, prog, NormalizeMachine.prog]
 
@@ -1136,10 +1113,10 @@ private abbrev checkEach (p : Pass) : Lab :=
   | .outer => .cmp .precedence₁ firstCompare
   | .inner => .cmp (.pair .first false) firstCompare
 
-private def topSplit : ThreeStacks K :=
+private def topSplit : SplitKeys K :=
   ⟨.raw, .tape .outer .jobs, .splitTemp, by decide, by decide, by decide⟩
 
-private def topNorm : ThreeStacks K :=
+private def topNorm : SplitKeys K :=
   ⟨.raw, .deadline, .normTemp, by decide, by decide, by decide⟩
 
 private def splitLabel : PairSplit.Lab → Lab
@@ -1227,8 +1204,8 @@ private def emptyEnd : Pass → Lab
   | .inner => .clear .outer
 
 private def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
-  | .split l => mapS topSplit.splitEmb splitLabel (PairSplit.prog l)
-  | .norm l => mapS topNorm.normEmb normLabel (NormalizeMachine.prog l)
+  | .split l => mapS topSplit.emb splitLabel (PairSplit.prog l)
+  | .norm l => mapS (normEmb topNorm) normLabel (NormalizeMachine.prog l)
   | .read p s l => mapS (readEmb p s) (readLabel p s) (ReadRow.prog l)
   | .cmp q l => mapS (cmpEmb q) (cmpLabel q) (Compare.prog l)
   | .head p =>
@@ -1243,11 +1220,11 @@ private def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
   | .clear p => cleanS (jobFields p) (.clear p) (.head p)
   | .yes | .no => .halt
 
-private theorem split_embeds : Embeds topSplit.splitEmb splitLabel PairSplit.prog prog := by
+private theorem split_embeds : Embeds topSplit.emb splitLabel PairSplit.prog prog := by
   intro l
   cases l <;> simp [splitLabel, prog, PairSplit.prog]
 
-private theorem norm_embeds : Embeds topNorm.normEmb normLabel NormalizeMachine.prog prog := by
+private theorem norm_embeds : Embeds (normEmb topNorm) normLabel NormalizeMachine.prog prog := by
   intro l
   cases l <;> simp [normLabel, prog, NormalizeMachine.prog]
 
@@ -1920,7 +1897,7 @@ private theorem run (x w : List Bool) :
       simpa [h, splitLabel, hU'] using hh
     obtain ⟨v₂, hnorm⟩ := norm_run topNorm normLabel norm_embeds S₁ v₁ rfl rfl
     let S₂ := st (passes (p, w) ([], [])) jobs (encodeNat (decodeNat r))
-    have hS₂ : update (update S₁ topNorm.input []) topNorm.output (normalizeNat r) = S₂ := by
+    have hS₂ : update (update S₁ topNorm.src []) topNorm.dst (normalizeNat r) = S₂ := by
       rw [normalizeNat_eq_encode_decode]
       funext k
       cases k with
