@@ -22,6 +22,7 @@ public import MathlibExt.LinearAlgebra.Matrix.NonnegativeMinors
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialGamma
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialMinusculePolynomialAIsRealRooted
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialMultiplierSequenceIff
+public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialPolyaFrequencyIffHasSumEdreiProduct
 
 /-!
 # Minuscule polynomials of type A
@@ -29,6 +30,9 @@ public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialMultiplier
 Statements from Ming-Jian Ding and Jiang Zeng, *Some New Results on the Minuscule Polynomials
 of Type A*, Journal of Integer Sequences 28 (2025), Article 25.1.2
 (arXiv:2308.16782v3, which carries the same definition (1.1) and results).
+
+Proved targets (`polyaFrequency_iff_hasSum_edrei_product`) are re-exported via the module
+header above.
 -/
 
 namespace MetaMathlibExt
@@ -108,25 +112,6 @@ public theorem_wanted multiplier_n_sequence_iff (n : ℕ) (t : ℕ → ℝ) :
     ((∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k).Splits ∧
       ((∀ x ∈ (∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k).roots, 0 ≤ x) ∨
         ∀ x ∈ (∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k).roots, x ≤ 0))
-
-/-- **Aissen–Schoenberg–Whitney–Edrei theorem.** Let $a_0, a_1, \dots$ be non-negative real
-numbers with $a_0 \ne 0$. All minors of the infinite lower-triangular Toeplitz matrix
-$(a_{n-k})_{n,k \ge 0}$, with zeros above the diagonal, are non-negative (that is, the sequence is
-a Pólya frequency sequence) if and only if there are a real $\gamma \ge 0$, non-negative reals
-$\alpha_0, \alpha_1, \dots$ and $\beta_0, \beta_1, \dots$ with
-$\sum_i (\alpha_i + \beta_i) < \infty$, and a real $\varepsilon > 0$ such that for every real $x$
-with $|x| < \varepsilon$ the series $\sum_{n \ge 0} a_n x^n$ converges to
-$a_0 e^{\gamma x} \prod_{i \ge 0} (1 + \alpha_i x) / \prod_{i \ge 0} (1 - \beta_i x)$.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Lemma 16 (Schoenberg–Edrei Theorem, Karlin p. 154). -/
-public theorem_wanted polyaFrequency_iff_hasSum_edrei_product (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n)
-    (ha0 : a 0 ≠ 0) :
-    Matrix.HasNonnegativeMinors (Matrix.of fun n k : ℕ => if k ≤ n then a (n - k) else 0) ↔
-      ∃ (γ : ℝ) (α β : ℕ → ℝ), 0 ≤ γ ∧ (∀ i, 0 ≤ α i) ∧ (∀ i, 0 ≤ β i) ∧
-        Summable (fun i => α i + β i) ∧ ∃ ε > 0, ∀ x : ℝ, |x| < ε →
-          HasSum (fun n => a n * x ^ n)
-            (a 0 * Real.exp (γ * x) * (∏' i, (1 + α i * x)) / ∏' i, (1 - β i * x))
 
 end
 
