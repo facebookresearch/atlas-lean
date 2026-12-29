@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.ODE.Basic
+public import MathlibExt.Analysis.ODE.StabilityInSet
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Block
@@ -94,14 +94,12 @@ noncomputable def spectralAbscissa {J : Type*} [Fintype J] [DecidableEq J]
   sSup (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ)))
 
 /-- Forward solutions are integral curves on the closed nonnegative time half-line. -/
-def Solution {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (f : E → E) (z : ℝ → E) : Prop := IsIntegralCurveOn z (fun _ => f) (Set.Ici 0)
+abbrev Solution {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : E → E) (z : ℝ → E) : Prop := MathlibExt.Analysis.ODE.IsForwardIntegralCurve f z
 
 /-- Lyapunov stability relative to the admissible domain of initial states. -/
-def Stable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (f : E → E) (D : Set E) (e : E) : Prop :=
-  ∀ ε > 0, ∃ η > 0, ∀ z : ℝ → E, Solution f z → z 0 ∈ D → dist (z 0) e < η →
-    ∀ t, 0 ≤ t → dist (z t) e < ε
+abbrev Stable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : E → E) (D : Set E) (e : E) : Prop := MathlibExt.Analysis.ODE.IsLyapunovStableIn f D e
 
 /-- The region of attraction within `D`, quantified over all forward solutions. -/
 def basin {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
