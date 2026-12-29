@@ -8,35 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import MathlibExt.Probability.BranchingProcess.LogisticTwoType
+public import MathlibExt.Probability.BranchingProcess.LogisticTwoType.FiniteLaws
 
 /-!
 # Gillespie–Wright–Fisher limit of the two-type logistic branching process
 
-For each carrying capacity `K`, individuals of types `+` and `-` are replaced by `i` children at
-rates `μp K {i}` and `μm K {i}`, die from competition at rate `m / K` times the population size,
-and change type at rates `θp / K` (from `+` to `-`) and `θm / K` (from `-` to `+`)
-(`MathlibExt.Probability.LogisticBranching.rateMeasure`). Dai Pra and Kern (2026, Theorem 2) show
-that, started at carrying capacity, the numbers `(n₊, n₋)` of individuals of the two types at time
-`K t`, divided by `K`, converge in law to `(1 - W, W)`, where `W` solves the Gillespie–Wright–Fisher
-equation. The statement below is for the fraction of type `-` in the Skorokhod space `D([0, T])`
-for every `T > 0`, with the limit identified by its martingale problem
-(`IsGillespieWrightFisherSolution`).
-
-The squared noise coefficient of the limit is `(m + vp w + vm (1 - w)) w (1 - w)`, as in Kern
-(2025, Eq. (7.7)) and in the generator computed at the end of the proof of Theorem 2 of Dai Pra
-and Kern (2026); the statement of their Theorem 2 prints a minus sign before
-`(vp - vm) w² (1 - w)` (see
-`MathlibExt.Probability.LogisticBranching.slowGenerator_comp_frequency`).
-
-## References
-
-* M. Dai Pra and J. Kern, *Multi-type logistic branching processes with selection: frequency
-  process and genealogy for large carrying capacities*, Electron. J. Probab. 31 (2026),
-  doi:10.1214/26-EJP1592; theorems and equations numbered as in arXiv:2507.12601v1.
-* J. Kern, *Scaling limits in interacting particle systems*, PhD thesis, Technische Universität
-  Berlin (2025), doi:10.14279/depositonce-23341, Chapter 7.
+Under the offspring scaling, positivity, and initial law assumptions below, the
+localized observations admit subsequential limits solving the martingale problem.
+Uniqueness of finite-dimensional distributions and the grid approximation then
+give convergence of the original frequency paths on every positive finite horizon.
 -/
 
 @[expose] public section
@@ -75,7 +55,7 @@ measures (Dai Pra and Kern 2026, Eq. (3); Kern 2025, (7.3)–(7.4)), which is no
 here: Dai Pra and Kern use that assumption only in the proof of their Theorem 1, and Kern (2025,
 Lemma 7.7) only to bound the total masses of `μp K` and `μm K`, which the hypotheses above bound,
 since `μ {0} ≤ ∑ᵢ (i - 1)² μ {i}` and `μ {i ≥ 1} ≤ ∑ᵢ i ^ (2 + η) μ {i}`. -/
-theorem_wanted tendstoInDistribution_frequencyPath
+theorem tendstoInDistribution_frequencyPath
     (μp μm : ℕ → Measure ℕ) [∀ K, IsFiniteMeasure (μp K)] [∀ K, IsFiniteMeasure (μm K)]
     (m θp θm : ℝ≥0) (sp sm vp vm η : ℝ) (hm : 0 < m) (hvp : 0 < vp) (hvm : 0 < vm)
     (hη : 0 < η)
@@ -99,6 +79,20 @@ theorem_wanted tendstoInDistribution_frequencyPath
           TendstoInDistribution
             (fun K => frequencyPath (rateMeasure (μp K) (μm K) m θp θm K) K T) atTop
             (fun ω => restrictPath T W ω) (fun K => law (rateMeasure (μp K) (μm K) m θp θm K) (ν K))
-            P
+            P := by
+  obtain ⟨C, hC⟩ := hmom
+  let R : Regime :=
+    { μp := μp, μm := μm, m := m, θp := θp, θm := θm, sp := sp, sm := sm, vp := vp, vm := vm
+      ν := ν, ρ := ρ, hm := hm, hvp := hvp, hvm := hvm
+      hp := ⟨hmeanp, hvarp, η, hη, C, fun K => (hC K).1⟩
+      hn := ⟨hmeanm, hvarm, η, hη, C, fun K => (hC K).2⟩
+      initial := hinit }
+  constructor
+  · obtain ⟨_, Ω, mΩ, P, hP, ℱ, W, _, hs, hρ, _⟩ := R.subsequence_solution tendsto_id
+    exact ⟨Ω, mΩ, P, ℱ, W, hP, hs, hρ⟩
+  intro Ω mΩ P hP ℱ W hs hρ T hT
+  let Y : Realization.{u} R := { Ω := Ω, P := P, ℱ := ℱ, W := W, solution := hs, initial := hρ }
+  exact Regime.FiniteConvergence.paths (R := R) (W := W) (k := id) Y.finiteConvergence
+    tendsto_id Y.measurable Y.continuous hT
 
 end WantedExt.Probability.BranchingProcess.LogisticTwoTypeWanted
