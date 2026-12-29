@@ -10,9 +10,9 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPostedPrice
 public import MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
-import MathlibExt.GameTheory.MechanismDesign.RevenueCurveTransform
 import MathlibExt.GameTheory.MechanismDesign.SellQuantileLimit
 import Mathlib.Topology.MetricSpace.Sequences
+import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.FamilyStep
 import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.Lemma8
 import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.OneStep
 
@@ -183,19 +183,6 @@ theorem eventually_integral_anonymousReceipt_le_one {N : ℕ} {rr : Fin N → �
   rw [integral_eq_apCurve _ (hRr Δ) (hRc Δ) (hR0 Δ)]
   exact hΔ p hp
 
-/-- Anonymous revenue is monotone in the curves. -/
-private theorem apCurve_mono {N : ℕ} {rr ss : Fin N → ℝ → ℝ} (h0 : ∀ i, 0 ≤ rr i 0)
-    (hle : ∀ i, ∀ q ∈ Icc (0 : ℝ) 1, rr i q ≤ ss i q) {p : ℝ} (hp : 0 ≤ p) :
-    apCurve rr p ≤ apCurve ss p := by
-  have hs0 : ∀ i, 0 ≤ ss i 0 := fun i => (h0 i).trans (hle i 0 ⟨le_rfl, zero_le_one⟩)
-  have hle1 : ∀ i, sellQuantile (ss i) p ≤ 1 := fun i =>
-    csSup_le ⟨0, zero_mem_sellSet (hs0 i) p⟩ fun q hq => hq.1.2
-  have hmono : ∀ i, sellQuantile (rr i) p ≤ sellQuantile (ss i) p := fun i =>
-    sellQuantile_mono (h0 i) (hle i) p
-  unfold apCurve
-  refine mul_le_mul_of_nonneg_left (sub_le_sub_left ?_ 1) hp
-  exact Finset.prod_le_prod₀ (fun i _ => by linarith [hle1 i]) fun i _ => by linarith [hmono i]
-
 /-- **Monotonicity of the expected receipt in the curves.** For curves `rᵢ ≤ sᵢ` on `[0, 1]`,
 all continuous and concave there with `rᵢ(0) ≥ 0`, and a price `p ≥ 0`, the expected receipt of
 `p` for the laws `valueLaw rᵢ` is at most that for the laws `valueLaw sᵢ`.
@@ -212,6 +199,6 @@ theorem integral_anonymousReceipt_mono {N : ℕ} {rr ss : Fin N → ℝ → ℝ}
       ∫ v, anonymousReceipt p v ∂Measure.pi (fun i => valueLaw (ss i)) := by
   have hs0 : ∀ i, 0 ≤ ss i 0 := fun i => (h0 i).trans (hle i 0 ⟨le_rfl, zero_le_one⟩)
   rw [integral_eq_apCurve _ hr hc h0, integral_eq_apCurve _ hs hsc hs0]
-  exact apCurve_mono h0 hle hp
+  exact SharpAnonymousPricing.apCurve_mono h0 hle hp
 
 end MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
