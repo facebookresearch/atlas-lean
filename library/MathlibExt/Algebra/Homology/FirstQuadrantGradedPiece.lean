@@ -157,40 +157,9 @@ theorem horizontalFilteredTotal_hom_ext (p n : ℕ) {Y : C}
     (h : ∀ x : DownNatHorizontalFilteredFiber n p,
       horizontalFilteredTotalι K p n x ≫ f = horizontalFilteredTotalι K p n x ≫ g) :
     f = g := by
-  let hPT : (K.firstStupidTrunc p).total (ComplexShape.down ℕ) = K.partialTotal p := rfl
-  let toPartial : ((K.firstStupidTrunc p).total (ComplexShape.down ℕ)).X n ⟶
-      (K.partialTotal p).X n := eqToHom (congrArg (fun L => L.X n) hPT)
-  let _ : Epi toPartial :=
-    inferInstanceAs (Epi (eqToHom (congrArg (fun L => L.X n) hPT)))
-  apply (cancel_epi toPartial).1
-  apply HomologicalComplex₂.total.hom_ext
+  apply partialTotal_degree_hom_ext K p n
   intro i j hij
-  by_cases hi : i < p + 1
-  · let i' : Fin (p + 1) := ⟨i, hi⟩
-    let e := ComplexShape.embeddingDownNatInitialSegment p
-    have he : e.f i' = i := rfl
-    let hST : K.stupidTrunc e = K.firstStupidTrunc p := rfl
-    let toStage : ((K.stupidTrunc e).X i).X j ⟶ ((K.firstStupidTrunc p).X i).X j :=
-      eqToHom (congrArg (fun L => (L.X i).X j) hST)
-    let _ : Epi toStage :=
-      inferInstanceAs (Epi (eqToHom (congrArg (fun L => (L.X i).X j) hST)))
-    have hcoord : K.partialTotalComponent p i' j n hij =
-        (K.stupidTruncXIso e he).inv.f j ≫ toStage ≫
-          (K.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i j n hij ≫ toPartial := by
-      rfl
-    apply (cancel_epi ((K.stupidTruncXIso e he).inv.f j ≫ toStage)).1
-    have hc := h ⟨⟨(i, j), hij⟩, Nat.le_of_lt_succ hi⟩
-    change K.partialTotalComponent p i' j n hij ≫ f =
-      K.partialTotalComponent p i' j n hij ≫ g at hc
-    rw [hcoord] at hc
-    simpa only [Category.assoc] using hc
-  · have hz : IsZero (((K.firstStupidTrunc p).X i).X j) := by
-      apply (HomologicalComplex.eval C (ComplexShape.down ℕ) j).map_isZero
-      apply K.isZero_stupidTrunc_X (ComplexShape.embeddingDownNatInitialSegment p)
-      intro a ha
-      change a.1 = i at ha
-      omega
-    exact hz.eq_of_src _ _
+  exact h ⟨⟨(i.1, j), hij⟩, Nat.le_of_lt_succ i.2⟩
 
 /-- The completed subobject is the actual canonical EInt-filtration subobject. -/
 noncomputable abbrev horizontalCompleteFilteredTotalMonoOver (i : EInt) :

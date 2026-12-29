@@ -160,28 +160,19 @@ theorem partialTotalComponent_partialTotalMap
   simp only [Category.assoc, B.partialTotalComponent_comp_partialTotalι]
   rw [hmap, B.partialTotalComponent_comp_partialTotalι]
 
-
-
-/-- Morphisms out of a partial total are determined by their composites with
-all retained-cell coordinates. -/
-theorem partialTotal_hom_ext (p : ℕ) {L : ChainComplex C ℕ}
-    {f g : B.partialTotal p ⟶ L}
-    (h : ∀ (i : Fin (p + 1)) (j n : ℕ) (hn : i.1 + j = n),
-      B.partialTotalComponent p i j n hn ≫ f.f n =
-        B.partialTotalComponent p i j n hn ≫ g.f n) :
+theorem partialTotal_degree_hom_ext (p n : ℕ) {Y : C}
+    {f g : (B.partialTotal p).X n ⟶ Y}
+    (h : ∀ (i : Fin (p + 1)) (j : ℕ) (hij : i.1 + j = n),
+      B.partialTotalComponent p i j n hij ≫ f = B.partialTotalComponent p i j n hij ≫ g) :
     f = g := by
-  apply HomologicalComplex.hom_ext
-  intro n
   apply HomologicalComplex₂.total.hom_ext
   intro i j hij
   by_cases hi : i < p + 1
   · let i' : Fin (p + 1) := ⟨i, hi⟩
     let e := ComplexShape.embeddingDownNatInitialSegment p
-    have hi' : e.f i' = i := by
-      change (i : ℕ) = i
-      rfl
+    have hi' : e.f i' = i := rfl
     apply (cancel_epi ((B.stupidTruncXIso e hi').inv.f j)).1
-    have hc := h i' j n hij
+    have hc := h i' j hij
     unfold partialTotalComponent at hc
     dsimp only at hc
     simpa only [eqToHom_refl, Category.id_comp, Category.comp_id,
@@ -194,6 +185,18 @@ theorem partialTotal_hom_ext (p : ℕ) {L : ChainComplex C ℕ}
       change a.1 = i at ha
       omega
     exact hz.eq_of_src _ _
+
+/-- Morphisms out of a partial total are determined by their composites with
+all retained-cell coordinates. -/
+theorem partialTotal_hom_ext (p : ℕ) {L : ChainComplex C ℕ}
+    {f g : B.partialTotal p ⟶ L}
+    (h : ∀ (i : Fin (p + 1)) (j n : ℕ) (hn : i.1 + j = n),
+      B.partialTotalComponent p i j n hn ≫ f.f n =
+        B.partialTotalComponent p i j n hn ≫ g.f n) :
+    f = g := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  exact B.partialTotal_degree_hom_ext p n (fun i j hn => h i j n hn)
 
 /-- The stagewise partial-total map induced by an identity bicomplex map is
 the identity. -/
