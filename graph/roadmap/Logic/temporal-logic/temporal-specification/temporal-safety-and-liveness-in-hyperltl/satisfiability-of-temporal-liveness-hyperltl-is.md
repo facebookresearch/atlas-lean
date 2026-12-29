@@ -18,7 +18,7 @@ Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithm
 
 ## Proof depends on
 
-- [Temporally safe HyperLTL with LTL specifications is Σ¹₁-complete](temporally-safe-hyperltl-with-ltl-specifications.md)
+- [Temporally safe HyperLTL with LTL specifications is Σ¹₁-complete](ltl-specifications-make-temporal-safety-sigma-1-1-complete.md)
 - [Folding an LTL requirement into a universal trace block](fold-ltl-into-universal-trace-block.md)
 - [Satisfiability, validity and model checking of LTL are PSPACE-complete](../../../../TheoryOfComputation/completeness-other-classes/satisfiability-and-model-checking-for-linear-tem/ltl-pspace-complete.md)
 - [Effective reduction of HyperLTL specifications to liveness](hyperltl-specification-liveness-reduction.md)
