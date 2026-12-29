@@ -57,8 +57,8 @@ set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 private theorem mapHomologicalComplex_mapCyclesIso_hom_iCycles
-    (F : C ⥤ D) [F.PreservesZeroMorphisms] [F.PreservesHomology]
-    (K : HomologicalComplex C c) (i : ι) :
+    (F : C ⥤ D) [F.PreservesZeroMorphisms]
+    (K : HomologicalComplex C c) (i : ι) [F.PreservesLeftHomologyOf (K.sc i)] :
     ((K.sc i).mapCyclesIso F).hom ≫ F.map (K.iCycles i) =
       ((F.mapHomologicalComplex c).obj K).iCycles i := by
   exact ShortComplex.mapCyclesIso_hom_iCycles (S := K.sc i) F
@@ -78,9 +78,11 @@ set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 private theorem mapHomologicalComplexExtendIso_cycles
-    (F : C ⥤ D) [F.PreservesZeroMorphisms] [F.PreservesHomology]
+    (F : C ⥤ D) [F.PreservesZeroMorphisms]
     (e : c.Embedding c') (K : HomologicalComplex C c)
-    (j : ι) (j' : ι') (hj : e.f j = j') :
+    (j : ι) (j' : ι') (hj : e.f j = j')
+    [F.PreservesLeftHomologyOf (K.sc j)]
+    [F.PreservesLeftHomologyOf (((e.extendFunctor C).obj K).sc j')] :
     HomologicalComplex.cyclesMap
           ((mapHomologicalComplexExtendIso F e).hom.app K) j' ≫
         ((((e.extendFunctor C).obj K).sc j').mapCyclesIso F).hom ≫
