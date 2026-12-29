@@ -193,11 +193,6 @@ private lemma one_le_card_of_mem_parts_three {P : NoncrossingPartition 3}
   have h_nonempty : B.Nonempty := P.val.nonempty_of_mem_parts hB
   exact one_le_card.mpr h_nonempty
 
-private lemma parts_nonempty_three (P : NoncrossingPartition 3) :
-    P.val.parts.Nonempty := by
-  rw [Finpartition.parts_nonempty_iff]
-  exact univ_ne_bot_fin_three
-
 private lemma card_erase_fin_three (a : Fin 3) :
     (Finset.univ.erase a).card = 2 := by
   rw [Finset.card_erase_of_mem (mem_univ a), Finset.card_fin]
