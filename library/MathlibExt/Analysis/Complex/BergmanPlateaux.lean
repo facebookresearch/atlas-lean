@@ -6,20 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-AMR-022-8010: if f and 1/f are in the Bergman space A^2,
-does it follow that Pf = {polynomial multiples of f} is dense in A^2?
-
-Gap: the record also asks a generalization (to other spaces);
-only the first part (A^2 cyclicity) is formalized here.
--/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import MathlibExt.Analysis.Complex.BergmanPlateaux.Area
+import MathlibExt.Analysis.Complex.BergmanPlateaux.Propagation
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+
+/-!
+# An invertible non-cyclic function in the Bergman space
+
+A lacunary series produces a holomorphic exponential whose modulus is large on parts of
+successive circles. Both signs of the exponent give square-integrable functions. Stopping
+Poisson averages on the large values rules out approximating the constant one in area norm.
+-/
 
 @[expose] public section
 
@@ -27,7 +31,7 @@ namespace MathlibExt.Analysis.BergmanCyclicityWanted
 
 /-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
 `AMR-022-8010`), CC BY 4.0. -/
-open MeasureTheory
+open MeasureTheory Metric BergmanPlateaux
 
 /-- **The open unit disc.** The set $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$. -/
 def Disc : Set ℂ := {z | ‖z‖ < 1}
@@ -83,6 +87,34 @@ and Alexander Volberg, Large Bergman spaces: invertibility, cyclicity, and subsp
 arbitrary index, arXiv:math/0304318 (2003), https://arxiv.org/abs/math/0304318. Moved from
 `OpenConjectures/Analysis/BergmanCyclicity`.
 -/
-public theorem_wanted conjecture_refuted : ¬ conjecture
+public theorem conjecture_refuted : ¬ conjecture := by
+  intro h
+  obtain ⟨u, f, hu, hw, hu₁, hf₀, hne, ⟨hf, hf'⟩, ⟨hi, hi'⟩, hp⟩ := invertible_plateaux
+  have hr (n : ℕ) := (radius_bounds (n + 1)).2.2
+  have hpos (n : ℕ) := (radius_bounds (n + 1)).1.trans_lt (radius_bounds (n + 1)).2.1
+  have hinc (n : ℕ) := (radius_lt_shell (n + 1)).trans (radius_bounds (n + 2)).2.1
+  obtain ⟨c, m, hc, hc', hm, hm', he⟩ := power_exits (r := fun n => radius (n + 1))
+    (N := fun n => 2 * low (n + 1)) (L := fun n => level (n + 1)) hr hf.continuousOn
+    hpos hinc (fun n => Nat.mul_pos (by decide) (low_pos _)) (fun n => ratio (n + 1)) hu hw hu₁ hp
+  obtain ⟨ε, hε, hsep⟩ := exit_obstruction hc (sub_nonneg.mpr hc') (sub_lt_self 1 hc) hr
+    level_lower hm hm' exit_scale he (by
+      intro p hsmall
+      obtain ⟨h₀, hmean⟩ := error_bounds hf hf₀ p hsmall
+      exact ⟨h₀, fun n => hmean _ (hpos n).le (hr n)⟩)
+  have hdisc : Disc = ball (0 : ℂ) 1 := Set.ext fun _ => mem_ball_zero_iff.symm
+  have hberg : Bergman f := by
+    rw [Bergman, hdisc]
+    exact ⟨hf.analyticOn isOpen_ball, hf'⟩
+  have hinv : Bergman (Inv f) := by
+    rw [Bergman, hdisc]
+    exact ⟨hi.analyticOn isOpen_ball, hi'⟩
+  have hone : Bergman (fun _ => 1) := by
+    rw [Bergman, hdisc]
+    have : IsFiniteMeasure (volume.restrict (ball (0 : ℂ) 1)) :=
+      isFiniteMeasure_restrict.mpr measure_ball_lt_top.ne
+    exact ⟨analyticOn_const, memLp_const _⟩
+  obtain ⟨p, hlt⟩ := h f hberg hinv (fun z _ => hne z) _ hone ε hε
+  rw [hdisc] at hlt
+  exact (hsep p).not_gt hlt
 
 end MathlibExt.Analysis.BergmanCyclicityWanted
