@@ -17,6 +17,7 @@ public import MathlibExt.NumberTheory.CentralBinomialBetaPartialFractions
 public import MathlibExt.NumberTheory.HyperharmonicEulerCentralBinomial
 public import MathlibExt.NumberTheory.HyperharmonicEulerSums
 public import MathlibExt.NumberTheory.HyperharmonicEulerSumsCentralBinomOddHarmonicSubDivChooseHalfSqTsum
+public import MathlibExt.NumberTheory.WeightedOddHarmonicPeriods
 
 namespace MetaMathlibExt
 
@@ -70,23 +71,6 @@ public theorem_wanted hyperharmonicEulerSum_half_mem_eulerSumPeriodAlgebra (k p 
     Summable (fun n : ℕ =>
         generalizedHyperharmonic (n + k) k r / (((n + k : ℕ) : ℂ) + (c + 1 / 2)) ^ (p : ℤ)) ∧
       hyperharmonicEulerSum k r p (c + 1 / 2) ∈ eulerSumPeriodAlgebra
-
-/-- **Odd harmonic central binomial sums with weight $\binom{n}{m}$ at integer shifts.** Let
-$k, m \ge 0$ and $p > m$ be integers, let $a$ be an integer with $a > -k$, and let $O_n(k)$
-denote the depth-$k$ odd harmonic number. Then the series of real numbers
-$$\sum_{n \ge 0} \binom{n}{m} \frac{\binom{2n}{n} O_n(k)}{4^n (n + a)^p}$$
-converges, and its sum lies in the algebra $\mathbb{Q}[\log 2, \pi^2, \zeta(3), \zeta(5), \dots]$
-viewed inside $\mathbb{C}$. The terms with $n < k$ are $0$, since $O_n(k) = 0$ for $n < k$, so
-this is also the sum over $n \ge k$.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Corollary 4, first part (`integers-2026-A81-cor-4`). -/
-public theorem_wanted choose_centralBinom_oddMultipleHarmonic_sum_mem_eulerSumPeriodAlgebra
-    (k p m : ℕ) (hmp : m < p) (a : ℤ) (ha : -(k : ℤ) < a) :
-    Summable (fun n : ℕ => (n.choose m : ℝ) * ((2 * n).choose n : ℝ) *
-        oddMultipleHarmonic k n / (4 ^ n * ((n : ℝ) + a) ^ p)) ∧
-      ((∑' n : ℕ, (n.choose m : ℝ) * ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
-          (4 ^ n * ((n : ℝ) + a) ^ p) : ℝ) : ℂ) ∈ eulerSumPeriodAlgebra
 
 /-- **Quarter-shift hyperharmonic Euler sums.** Let $k \ge 0$ and $0 \le r < p$ be integers, and
 let $a$ be a complex number with $a \in \tfrac14 + \mathbb{Z}$ or $a \in \tfrac34 + \mathbb{Z}$.
@@ -146,31 +130,6 @@ public theorem_wanted hyperharmonicEulerSum_quarter_mul_mem_pi_mul (k₁ k₂ : 
       ∃ x ∈ eulerSumBetaPeriodAlgebra,
         hyperharmonicEulerSum k₁ (c₁ + 1 / 2) p₁ (d + 1 / 4) *
           hyperharmonicEulerSum k₂ (c₂ + 1 / 2) p₂ (e + 3 / 4) = π * x
-
-/-- **Products of quarter-shift central binomial odd harmonic sums.** Let $O_n(k)$ denote the
-depth-$k$ odd harmonic number, let $\beta(s) = \sum_{n \ge 0} (-1)^n / (2n+1)^s$ be the Dirichlet
-beta function, and let
-$B = \mathbb{Q}[\log 2, \pi, \zeta(3), \zeta(5), \ldots, \beta(2), \beta(4), \ldots] \subseteq
-\mathbb{C}$. For integers $k_1, k_2 \ge 0$ and $p_1, p_2 \ge 1$, the series
-$$S_1 = \sum_{n \ge 0} \frac{\binom{2n}{n} O_n(k_1)}{4^n (n + 1/4)^{p_1}}, \qquad
-S_2 = \sum_{n \ge 0} \frac{\binom{2n}{n} O_n(k_2)}{4^n (n + 3/4)^{p_2}}$$
-both converge, and $S_1 S_2 = \pi x$ for some $x \in B$.
-
-The terms with $n < k_i$ vanish, since $O_n(k_i) = 0$ for $n < k_i$.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Corollary 11, second part (`integers-2026-A81-cor-11`). -/
-public theorem_wanted centralBinom_oddMultipleHarmonic_quarter_mul_mem_pi_mul
-    (k₁ k₂ p₁ p₂ : ℕ) (hp₁ : 0 < p₁) (hp₂ : 0 < p₂) :
-    Summable (fun n : ℕ => ((2 * n).choose n : ℝ) * oddMultipleHarmonic k₁ n /
-        (4 ^ n * ((n : ℝ) + 1 / 4) ^ p₁)) ∧
-      Summable (fun n : ℕ => ((2 * n).choose n : ℝ) * oddMultipleHarmonic k₂ n /
-        (4 ^ n * ((n : ℝ) + 3 / 4) ^ p₂)) ∧
-      ∃ x ∈ eulerSumBetaPeriodAlgebra,
-        ((∑' n : ℕ, ((2 * n).choose n : ℝ) * oddMultipleHarmonic k₁ n /
-            (4 ^ n * ((n : ℝ) + 1 / 4) ^ p₁) : ℝ) : ℂ) *
-          ((∑' n : ℕ, ((2 * n).choose n : ℝ) * oddMultipleHarmonic k₂ n /
-            (4 ^ n * ((n : ℝ) + 3 / 4) ^ p₂) : ℝ) : ℂ) = π * x
 
 /-- **Odd harmonic central binomial sums with weight $\binom{n}{m}$ at shift $1/4$.** Let
 $k, m \ge 0$ and $p > m$ be integers, let $O_n(k)$ denote the depth-$k$ odd harmonic number, let

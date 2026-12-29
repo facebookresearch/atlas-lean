@@ -284,8 +284,7 @@ lemma matchedSNR_le_matchedSNR_matchedWeight {ι : Type} [Fintype ι] [Decidable
     matchedSNR R (ofLp (s1 - s0)) w ≤
       matchedSNR R (ofLp (s1 - s0)) (R⁻¹ *ᵥ ofLp (s1 - s0)) := by
   rw [matchedSNR_matchedWeight s1 s0 R hR hs]
-  exact matchedSNR_le_dotProduct_inv_mulVec R hR (ofLp (s1 - s0)) w
-    (ofLp_sub_ne_zero s1 s0 hs) hw
+  exact matchedSNR_le_dotProduct_inv_mulVec R hR (ofLp (s1 - s0)) w hw
 
 /-- **The matched-SNR direction.** For positive definite `R` and `s1 ≠ s0`, a nonzero weight
 attains the SNR of the statistic's weight `R⁻¹ (s1 - s0)` exactly when it is a nonzero multiple

@@ -353,8 +353,8 @@ theorem exists_isWardrop_iff
 
 /-- **Wardrop equilibria minimize the Beckmann potential.**
 
-In a finite nonatomic routing instance without edge capacities and with
-nonnegative demands, continuous nondecreasing latencies on `[0, ∞)` characterize
+In a finite nonatomic routing instance without edge capacities and with real demands `r`,
+continuous nondecreasing latencies on `[0, ∞)` characterize
 Wardrop equilibria as global minimizers of the Beckmann potential over feasible
 flows. On feasible flows, `beckmannPotential_eq_sum_integral` identifies the
 existing potential with `∑ e, ∫ x in 0..N.edgeFlow f e, N.latency e x`.
@@ -364,11 +364,12 @@ the same demand have identical edge flows.
 
 Source: N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
 Cambridge University Press, 2007, chapter 18 (T. Roughgarden), Theorem 18.8 and Proposition 18.11.
-Roughgarden assumes nonnegative edge costs. Proposition 18.11 gives the minimizer characterization,
+Roughgarden assumes nonnegative demands and nonnegative edge costs (for any feasible flow,
+nonnegativity of `r` follows automatically from feasibility); the statement without a separate
+demand-sign premise is derived here. Proposition 18.11 gives the minimizer characterization,
 and Theorem 18.8(b) gives equality of equilibrium edge costs; strict increase then gives equality of
 edge loads. -/
 theorem isWardrop_iff_isMinOn_beckmannPotential_and_edgeFlow_unique [Finite ι] (r : ι → ℝ)
-    (_hr : ∀ i, 0 ≤ r i)
     (hcont : ∀ e, ContinuousOn (N.latency e) (Set.Ici 0))
     (hmono : ∀ e, MonotoneOn (N.latency e) (Set.Ici 0)) :
     (∀ f : P → ℝ, N.IsFeasible r f →

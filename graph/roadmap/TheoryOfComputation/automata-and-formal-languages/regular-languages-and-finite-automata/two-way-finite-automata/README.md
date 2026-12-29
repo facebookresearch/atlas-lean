@@ -68,3 +68,11 @@
 - [Sign Magnitude](sign-magnitude.md)
 - [Encode](encode.md)
 - [Encode Pair](encode-pair.md)
+
+## Two-way automata on words with end-markers
+
+- [Restrictions for two-way automata with end-markers](is-end-marked.md)
+- [Language with acceptance on the right marker](marked-language.md)
+- [Header of a finite automaton table](table-header.md)
+- [Input table of a two-way automaton](marked-code.md)
+- [Output table of a one-way automaton](one-way-code.md)

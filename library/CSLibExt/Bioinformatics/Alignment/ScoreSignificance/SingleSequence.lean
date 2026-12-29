@@ -202,9 +202,6 @@ theorem walkMax_le_maxSegScore (l : List ℝ) : walkMax l ≤ maxSegScore l := b
   | nil => rfl
   | cons a l => rw [maxSegScore_cons]; exact le_max_right _ _
 
-theorem maxSegScore_nonneg (l : List ℝ) : 0 ≤ maxSegScore l :=
-  (walkMax_nonneg l).trans (walkMax_le_maxSegScore l)
-
 /-- Every contiguous run sums to at most the maximal segment score. -/
 theorem sum_le_maxSegScore_of_infix {s l : List ℝ} (h : s <:+: l) : s.sum ≤ maxSegScore l := by
   induction l generalizing s with

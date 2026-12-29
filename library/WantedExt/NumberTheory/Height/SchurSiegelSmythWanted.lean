@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.NumberTheory.Height.SchurSiegelSmyth.AbsoluteTrace
 public import MathlibExt.NumberTheory.Height.SchurSiegelSmyth.ClassicalUpperBound
+public import MathlibExt.NumberTheory.Height.SchurSiegelSmyth.OrloskiSardariSmith2025LowerBound
 public import MathlibExt.NumberTheory.Height.SchurSiegelSmyth.SchurLowerBound
 
 @[expose] public section
@@ -26,26 +27,10 @@ The frozen catalogue bounds for constant C86a as proof requests against
 finite-exception lower bounds on absolute traces of totally positive
 algebraic integers.
 
-The provider proves the elementary framework (positivity of absolute
-traces, admissibility of `0`, downward closure, and that admissible
-bounds lie below the constant). The classical upper bound `2` follows from the integers
-`4 cos^2 (π / n)`. The requests below include the milestone and best known lower bounds
-from Smyth's auxiliary-function method and its refinements, Smith's upper bound
-disproving `C₈₆ = 2`, and the best known upper bound from explicit limiting measures.
-Intermediate historical lower
-bounds between Smyth (1984) and Orloski--Sardari--Smith (2025) are
-omitted as superseded by the best row. Decimal bounds are exact rationals
-at the catalogue's displayed digits.
+The proved modules give the lower bound `1.80203` and the classical upper bound `2`.
+The remaining requests concern Smith's strict upper bound and the upper bound from
+explicit limiting measures. The decimal bounds denote exact rationals.
 -/
-
-/-- **Orloski–Sardari–Smith lower bound for the Schur–Siegel–Smyth constant.** The
-Schur–Siegel–Smyth trace constant $C_{86}$, an extended real number, satisfies
-$1.80203 \le C_{86}$.
-
-Source: Orloski--Sardari--Smith (2025), best known lower bound
-`1.80203 ≤ C₈₆`. -/
-theorem_wanted orloskiSardariSmith2025LowerBound_wanted :
-    ((180203 / 100000 : ℝ) : EReal) ≤ schurSiegelSmythConstant
 
 /-- **Smith's upper bound for the Schur–Siegel–Smyth trace constant.** The
 Schur–Siegel–Smyth trace constant $C_{86}$, an extended real number, satisfies

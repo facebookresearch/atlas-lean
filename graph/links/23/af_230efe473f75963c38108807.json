@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/large-cardinals/weak-compactness/is-weakly-compact-iff-partition-relation.md"}], "id": "af_230efe473f75963c38108807", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isWeaklyCompact_iff_partitionRelation"}}]}

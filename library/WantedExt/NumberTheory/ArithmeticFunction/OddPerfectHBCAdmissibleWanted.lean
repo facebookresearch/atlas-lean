@@ -34,16 +34,6 @@ Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*,
 public theorem_wanted oddPerfect_five_le_card_primeFactors (N : ℕ) (hodd : Odd N)
     (hperf : N.Perfect) : 5 ≤ N.primeFactors.card
 
-/-- **McDaniel's exponent bound for odd perfect numbers below $10^{9118}$.** If $N$ is an odd
-perfect number with $N < 10^{9118}$, then $N$ has a prime divisor whose exponent in the prime
-factorization of $N$ is at least $6$.
-
-Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
-(2024), Article A114, Lemma 1 (v) (`integers-2024-A114-lem-1`). -/
-public theorem_wanted oddPerfect_exists_six_le_factorization_of_lt (N : ℕ) (hodd : Odd N)
-    (hperf : N.Perfect) (hN : N < 10 ^ 9118) :
-    ∃ p ∈ N.primeFactors, 6 ≤ N.factorization p
-
 /-- **Odd perfect numbers not divisible by three have at least eleven prime divisors.** Every odd
 perfect number that is not divisible by $3$ has at least $11$ distinct prime divisors. This is due
 to Kishore (1981) and Hagis (1983).

@@ -4,7 +4,7 @@ In the generic group model for a cyclic group of order $q$, the oracle holds a u
 
 ## Depends on
 
-- [Shoup's generic lower bound for discrete logarithms](../../hardness-assumptions/shoup-s-generic-lower-bound-for-discrete.md)
+- [Shoup Generic Dlog Lower Bound](../../hardness-assumptions/shoup-generic-dlog-lower-bound.md)
 - [Adaptive oracle algorithms](../../../security-games/oracle-algorithms/oracle-comp.md)
 
 ## Sources

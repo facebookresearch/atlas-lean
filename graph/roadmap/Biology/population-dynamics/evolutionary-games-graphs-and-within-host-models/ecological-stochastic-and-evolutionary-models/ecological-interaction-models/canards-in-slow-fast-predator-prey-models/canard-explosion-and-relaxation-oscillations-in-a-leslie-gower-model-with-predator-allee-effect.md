@@ -25,6 +25,29 @@ $$R_1:\ D > 0,\ \beta < 1,\ \alpha > \tfrac{1}{1-\beta},\ \delta > \gamma + \tfr
 
 **Theorem (relaxation oscillation).** In region $R_3$ with the interior equilibrium to the left of the fold ($x_{2*} < x_m$), for each small $\epsilon > 0$ there is a unique relaxation oscillation $\Gamma_\epsilon$ in a tubular neighborhood of the singular slow–fast cycle (slow drift down the predator axis, fast jump to $S^a_0$, slow drift to $Q$, fast jump back to $x = 0$); it is strictly attracting, with characteristic multiplier bounded by $-K/\epsilon$ for some $K > 0$, and converges to the singular cycle as $\epsilon \to 0$.
 
+## Depends on
+
+- [Leslie–Gower vector field with a predator Allee effect](../../field-2-4.md)
+- [Prey nullcline function](../../prey-nullcline.md)
+- [Fold abscissa](../../fold-x.md)
+- [Fold parameter](../../fold-delta.md)
+- [Parameter region $R_1$](../../in-region-one.md)
+
+## Proof depends on
+
+- [Prey nullcline characterization](../../prey-rate-eq-zero-iff.md)
+- [Interior equilibrium criterion](../../field-eq-zero-iff.md)
+- [Fold coordinates](../../fold-coordinates.md)
+- [Strict maximum of the prey nullcline](../../prey-nullcline-lt-fold.md)
+- [Equilibrium at the fold](../../field-fold-eq-zero.md)
+- [Failure of coexistence for some parameters in $R_1$](../../region-one-counterexample.md)
+- [Fenichel persistence away from the fold](../../../../../systems-biology/enzyme-kinetics/total-and-reverse-qssa/persistence-of-normally-hyperbolic-critical-manifolds.md)
+- Normal hyperbolicity of the two branches and the transcritical crossing on the prey-free axis.
+- Singular Hopf and maximal canard curves at a nondegenerate planar fold.
+- Exponential parameter estimates and Hausdorff convergence for families of canard cycles.
+- Entry–exit relation at the transcritical point.
+- Return map contraction and stability estimates for the relaxation cycle.
+
 ## Expansion
 
 Away from the fold, Fenichel theory gives slow manifolds near $S^a_0$ and $S^r_0$. At the fold, blow-up (Krupa–Szmolyan) shows that a canard point arises when the slow nullcline crosses the fold, producing the Hopf and maximal canard curves; along the predator axis, the Entry–Exit (way-in/way-out) function determines where trajectories leave $x = 0$ after a slow passage past the transcritical point. A return map on a transverse section near $Q$ contracts at rate $e^{-c/\epsilon}$, so it has a unique fixed point: the relaxation cycle. Ecologically: when predators are slow, prey crash and recover in bursts, with the switching thresholds set by the hump of the prey nullcline.

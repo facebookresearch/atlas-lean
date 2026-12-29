@@ -86,15 +86,15 @@ $$\int (f + g) \, d\mu = \int f \, d\mu + \int g \, d\mu \qquad\text{and}\qquad
 \int c f \, d\mu = c \int f \, d\mu,$$
 
 with arithmetic in $[0, \infty]$, where $a + \infty = \infty$, $0 \cdot \infty = 0$ and
-$a \cdot \infty = \infty$ for $a > 0$. The measurability of $g$ is an assumption of the
-statement but is not needed: the measurability of $f$ suffices.
+$a \cdot \infty = \infty$ for $a > 0$. Only measurability of $f$ is required;
+measurability of $g$ is not needed.
 
 Source: proved here; the identities allow infinite integrals. See also R. F. Bass, *Real Analysis
 for Graduate Students*, v5.0, Theorem 7.4, p. 58, and Proposition 6.3(3), p. 54
 (not read; unverified).
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_add_and_const_mul (μ : Measure X) {f g : X → ℝ≥0∞} (hf : Measurable f)
-    (_hg : Measurable g) (c : ℝ≥0) :
+    (c : ℝ≥0) :
     ∫⁻ x, (f x + g x) ∂μ = ∫⁻ x, f x ∂μ + ∫⁻ x, g x ∂μ ∧
       ∫⁻ x, (c : ℝ≥0∞) * f x ∂μ = (c : ℝ≥0∞) * ∫⁻ x, f x ∂μ :=
   ⟨lintegral_add_left hf g, lintegral_const_mul (c : ℝ≥0∞) hf⟩

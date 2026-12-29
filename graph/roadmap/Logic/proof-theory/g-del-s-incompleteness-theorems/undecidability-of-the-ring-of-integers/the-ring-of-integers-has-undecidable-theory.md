@@ -17,7 +17,7 @@ The source states the theorem as Corollary 1.3, for the theory of $\langle \math
 
 ## Proof depends on
 
-- [The first-order theory of the natural numbers in the language of rings is undecidable](natural-numbers-have-undecidable-theory.md)
+- [The first-order theory of the natural numbers in the language of rings is undecidable](theory-of-the-natural-numbers-is-undecidable.md)
 - [If the theory of the integers is decidable, so is the theory of the natural numbers](decidable-integers-give-decidable-naturals.md)
 
 ## Sources

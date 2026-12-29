@@ -6,7 +6,7 @@
 - [Hegarty: no seven-element MSTD set of integers](not-is-mstdset-int-of-card-eq-seven.md)
 - [Hegarty's classification of MSTD sets of size eight](is-mstdset-int-of-card-eq-eight-iff.md)
 - [Chu's bound for MPTQ sets of positive reals](eight-le-card-of-is-mptqset-of-pos.md)
-- [Chu's bound for MPTQ sets with a negative element](five-le-card-of-is-mptqset-of-neg.md)
+- [Chu's bound for MPTQ sets](five-le-card-of-is-mptqset-of-neg.md)
 - [Adjoining an element that adds no more products than quotients](not-is-mptqset-insert-of-le.md)
 - [One equal pairing of products excludes the other two](mul-ne-of-mul-eq-of-distinct.md)
 - [At most one square is the product of the other two](at-most-one-sq-eq-mul-of-distinct.md)

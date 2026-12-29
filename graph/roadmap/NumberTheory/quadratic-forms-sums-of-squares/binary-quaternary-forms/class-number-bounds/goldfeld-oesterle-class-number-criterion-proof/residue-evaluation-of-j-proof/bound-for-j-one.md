@@ -1,7 +1,6 @@
 # The bound for $J_1(U)$
 
-Let $-d$ be the discriminant of an imaginary quadratic field, with $d > 4$
-([fundamental imaginary quadratic discriminant](../../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)), and let $M$, $\gamma(s) = M^s \Gamma(s)^2$, $\Psi$ and, for real $U$, $G(U, s)$ be as in
+Let $d > 4$ be an integer (dropping the fundamental-discriminant hypothesis on $-d$ is derived here), and let $M$, $\gamma(s) = M^s \Gamma(s)^2$, $\Psi$ and, for real $U$, $G(U, s)$ be as in
 [Oesterlé's fundamental identity](../../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md). Let $0 < \eta \le 1/4$ and $\eta' > 0$, and let $\Delta$ be the path,
 oriented upwards, made of the half-lines $\{1 + it : t \le -\eta'\}$ and $\{1 + it : t \ge \eta'\}$ and the segments
 $[1 - i\eta', 1 - \eta - i\eta']$, $[1 - \eta - i\eta', 1 - \eta + i\eta']$ and $[1 - \eta + i\eta', 1 + i\eta']$, and suppose

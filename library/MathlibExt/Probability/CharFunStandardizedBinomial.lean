@@ -227,27 +227,16 @@ theorem tendsto_charFun_standardizedBinomial (p : I) (hp₀ : (0 : ℝ) < p) (hp
   intro ε hε
   set K := 2 * |t| ^ 3 / (pp * qq) ^ (3/2 : ℝ)
   have hN_bound : ∀ᶠ (n : ℕ) in atTop, |t| / Real.sqrt (↑n * (pp * qq)) ≤ 1 := by
-    filter_upwards [Filter.eventually_ge_atTop (⌈t ^ 2 / (pp * qq)⌉.toNat + 1)] with n hn
+    filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop (t ^ 2 / (pp * qq)),
+      Filter.eventually_ge_atTop 1] with n hn hn_pos
     rw [div_le_one (Real.sqrt_pos.mpr (mul_pos (Nat.cast_pos.mpr (by omega)) hpq_pos))]
     rw [← Real.sqrt_sq_eq_abs]
     apply Real.sqrt_le_sqrt
-    calc t ^ 2 ≤ ⌈t ^ 2 / (pp * qq)⌉ * (pp * qq) := by
-          rw [← div_le_iff₀ hpq_pos]; exact Int.le_ceil _
-        _ ≤ ↑n * (pp * qq) := by
-          gcongr
-          have : ⌈t ^ 2 / (pp * qq)⌉.toNat ≤ n := by omega
-          calc (⌈t ^ 2 / (pp * qq)⌉ : ℝ)
-              ≤ ↑(⌈t ^ 2 / (pp * qq)⌉.toNat : ℤ) := by exact_mod_cast Int.self_le_toNat _
-            _ ≤ ↑n := by exact_mod_cast this
+    rwa [← div_le_iff₀ hpq_pos]
   have hK_bound : ∀ᶠ (n : ℕ) in atTop, K / Real.sqrt n ≤ ε := by
-    filter_upwards [Filter.eventually_ge_atTop (⌈(K / ε) ^ 2⌉.toNat + 1)] with n hn
-    have hn_pos : 0 < n := by omega
-    rw [div_le_iff₀ (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hn_pos))]
-    have h1 : (K / ε) ^ 2 ≤ ↑n := by
-      have : ⌈(K / ε) ^ 2⌉.toNat ≤ n := by omega
-      calc (K / ε) ^ 2 ≤ ↑⌈(K / ε) ^ 2⌉ := Int.le_ceil _
-        _ ≤ ↑(⌈(K / ε) ^ 2⌉.toNat) := by exact_mod_cast Int.self_le_toNat _
-        _ ≤ ↑n := by exact_mod_cast this
+    filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop ((K / ε) ^ 2),
+      Filter.eventually_ge_atTop 1] with n h1 hn_pos
+    rw [div_le_iff₀ (Real.sqrt_pos.mpr (Nat.cast_pos.mpr (by omega)))]
     calc K ≤ K / ε * ε := by rw [div_mul_cancel₀]; exact ne_of_gt hε
       _ ≤ Real.sqrt ↑n * ε := by
           gcongr; exact Real.le_sqrt_of_sq_le h1
@@ -295,36 +284,18 @@ theorem tendsto_charFun_standardizedBinomial (p : I) (hp₀ : (0 : ℝ) < p) (hp
     rwa [show sig = Real.sqrt (↑n * (pp * qq)) from by rw [hsig_def]; ring_nf]
   have hu_abs : |u| = |t| / sig := by
     rw [hu_def, abs_mul, abs_inv, abs_of_pos hsig_pos, div_eq_mul_inv]
-  have ha_norm : ‖a‖ ≤ 1 := by
-    simp only [a, Complex.norm_mul, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs]
-    calc |-(pp * u)| = pp * |u| := by rw [abs_neg, abs_mul, abs_of_pos hpp_pos]
-      _ = pp * (|t| / sig) := by rw [hu_abs]
-      _ ≤ 1 * 1 := by
-          apply mul_le_mul (le_of_lt hp₁) hsmall_sig (div_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)) (by linarith)
-      _ = 1 := one_mul 1
-  have hb_norm : ‖b‖ ≤ 1 := by
-    simp only [b, Complex.norm_mul, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs]
-    calc |qq * u| = qq * |u| := by rw [abs_mul, abs_of_pos hqq_pos]
-      _ = qq * (|t| / sig) := by rw [hu_abs]
-      _ ≤ 1 * 1 := by
-          apply mul_le_mul (by linarith) hsmall_sig (div_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)) (by linarith)
-      _ = 1 := one_mul 1
-  have hRa_bound := exp_taylor2_err a ha_norm
-  have hRb_bound := exp_taylor2_err b hb_norm
+  -- For `0 ≤ c ≤ 1`, the norm of `(↑(c * u) : ℂ) * Complex.I` is at most `|t| / sig`.
+  have hnorm_scaled_I_le : ∀ c : ℝ, 0 ≤ c → c ≤ 1 → ‖(↑(c * u) : ℂ) * Complex.I‖ ≤ |t| / sig := by
+    intro c hc0 hc1
+    simp only [Complex.norm_mul, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs]
+    rw [abs_mul, abs_of_nonneg hc0, hu_abs]
+    exact mul_le_of_le_one_left (div_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)) hc1
   have ha_le : ‖a‖ ≤ |t| / sig := by
-    simp only [a, Complex.norm_mul, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs]
-    calc |-(pp * u)| = pp * |u| := by rw [abs_neg, abs_mul, abs_of_pos hpp_pos]
-      _ = pp * (|t| / sig) := by rw [hu_abs]
-      _ ≤ 1 * (|t| / sig) := by
-          apply mul_le_mul_of_nonneg_right (le_of_lt hp₁) (div_nonneg (abs_nonneg _) (Real.sqrt_nonneg _))
-      _ = |t| / sig := one_mul _
-  have hb_le : ‖b‖ ≤ |t| / sig := by
-    simp only [b, Complex.norm_mul, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs]
-    calc |qq * u| = qq * |u| := by rw [abs_mul, abs_of_pos hqq_pos]
-      _ = qq * (|t| / sig) := by rw [hu_abs]
-      _ ≤ 1 * (|t| / sig) := by
-          apply mul_le_mul_of_nonneg_right (by linarith) (div_nonneg (abs_nonneg _) (Real.sqrt_nonneg _))
-      _ = |t| / sig := one_mul _
+    rw [ha_def, Complex.ofReal_neg, neg_mul, norm_neg]
+    exact hnorm_scaled_I_le pp hpp_pos.le hp₁.le
+  have hb_le : ‖b‖ ≤ |t| / sig := hnorm_scaled_I_le qq hqq_pos.le (by linarith)
+  have hRa_bound := exp_taylor2_err a (ha_le.trans hsmall_sig)
+  have hRb_bound := exp_taylor2_err b (hb_le.trans hsmall_sig)
   have hn_norm : ‖(1 : ℂ) / ↑↑n‖ = 1 / ↑n := by
     rw [one_div, norm_inv, Complex.norm_natCast]
     simp

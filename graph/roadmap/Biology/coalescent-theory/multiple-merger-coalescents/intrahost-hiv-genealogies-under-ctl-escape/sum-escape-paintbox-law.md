@@ -1,8 +1,3 @@
-# Sum escape Paintbox Law
+# Row sums of a row-stochastic matrix equal one
 
-For every `A ≥ 0`, `e` and `n`, and for `Δk ≥ 0` (`hΔk`), the paintbox probabilities of the
-partitions of the sample sum to `1`.
-
-## Sources
-
-- Leviyang (2012), arXiv:1108.0686v1, Theorem 3.1.
+Let $R$ be an ordered semiring, let $n$ be a finite index type, and let $M$ be a row-stochastic $n \times n$ matrix over $R$. Then $\sum_{j \in n} M_{ij} = 1$ for every $i \in n$.

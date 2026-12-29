@@ -1,10 +1,10 @@
 # Conway's bounds for 4-pairs
 
 Let $q$ and $x$ be odd natural numbers with $7 < q < x$ such
-that $\{4, x\}$ is an N-position and $\{4, x, q\}$ is a P-position of Sylver Coinage. Then
+that $\{4, x, q\}$ is a P-position of Sylver Coinage. Then
 $2q < x < 3q$.
 
-By the characterization of Proposition 7, such pairs $(q, x)$ are the 4-pairs of the source.
+Every odd $x > 3$ makes $\{4, x\}$ an N-position ([unique odd partner after 4](sylver-four-pair-exists-unique.md)), so by the characterization of Proposition 7, such pairs $(q, x)$ are the 4-pairs of the source.
 
 ## Sources
 

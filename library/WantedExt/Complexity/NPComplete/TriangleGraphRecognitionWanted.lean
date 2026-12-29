@@ -23,7 +23,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DominatingSetCoTrapezoidGraphsWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetCoTrapezoidGraphs
 
 @[expose] public section
 

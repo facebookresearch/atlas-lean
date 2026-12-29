@@ -305,10 +305,6 @@ omit [Fintype R] in
     (S.grant p req).alloc p = S.alloc p + req := by simp [grant]
 
 omit [Fintype R] in
-theorem grant_alloc_of_ne (S : System P R) {p q : P} (h : q ≠ p) (req : R → ℕ) :
-    (S.grant p req).alloc q = S.alloc q := by simp [grant, h]
-
-omit [Fintype R] in
 /-- **Remaining need after a grant.** For a system $S$ of processes with maximum claims and
 current allocations, a process $p$ and a resource vector $r$ (a natural number for each resource
 type), the remaining need of $p$ in the system obtained by granting $r$ to $p$ equals

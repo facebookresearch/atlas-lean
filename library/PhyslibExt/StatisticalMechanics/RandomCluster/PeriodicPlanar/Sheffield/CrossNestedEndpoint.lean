@@ -4403,7 +4403,7 @@ lemma AlignedExactExtentPairedMixedBoundaryScores.shifted_matched_pair
         (D.dualEmbedding.edgeArc hxy t -
           D.dualEmbedding.vertex x) i| <= B)
     (hpadding : 4 * B <= (padding : Real))
-    (hlowerX : 10 * B < lowerX) (_hlowerY : 10 * B < lowerY)
+    (hlowerX : 10 * B < lowerX)
     (hupperX : 10 * B < upperX) (hupperY : 10 * B < upperY) :
     mu.real (D.primalEmbedding.horizontalCrossingEvent
         0 upperX 0 upperY) +
@@ -4619,7 +4619,7 @@ lemma PairedAdjacentCrossNestedOutwardArrayData.false_of_endpoints
       D mu ((data.chain n).level j) ((data.chain n).level (j + 1))
       ((data.chain n).nextX_eq j hj) ((data.chain n).nextY_eq j hj)
       hTIDual B hBpos hBp hBd hpadding
-      (hextentX n j) (hextentY n j)
+      (hextentX n j)
       (hextentX n (j + 1)) (hextentY n (j + 1))
     simpa only [horizontal, dualVertical] using hpair.1
   · intro n j hj
@@ -4628,7 +4628,7 @@ lemma PairedAdjacentCrossNestedOutwardArrayData.false_of_endpoints
       D mu ((data.chain n).level j) ((data.chain n).level (j + 1))
       ((data.chain n).nextX_eq j hj) ((data.chain n).nextY_eq j hj)
       hTIDual B hBpos hBp hBd hpadding
-      (hextentX n j) (hextentY n j)
+      (hextentX n j)
       (hextentX n (j + 1)) (hextentY n (j + 1))
     simpa only [vertical, dualHorizontal] using hpair.2
   · intro k hk

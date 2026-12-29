@@ -32,7 +32,7 @@ private def oddProduct (a k : ℕ) : ℕ :=
 -- `(c * 2 + 1).ascFactorial 1` is the single odd factor `c * 2 + 1`.
 private theorem choose_mul_oddProduct (a k : ℕ) (hk : 0 < k) :
     (2 * (a + k)).choose (2 * k) * oddProduct 0 k = (a + k).choose k * oddProduct a k := by
-  have h := choose_mul_prod_ascFactorial 2 a k Nat.prime_two hk
+  have h := choose_mul_prod_ascFactorial 2 a k Nat.prime_two
   simp only [Nat.reduceSub, Nat.ascFactorial_succ, Nat.ascFactorial_zero, add_zero, mul_one] at h
   rw [Nat.mul_comm 2 (a + k), Nat.mul_comm 2 k]
   convert h using 2 <;> exact Finset.prod_congr rfl fun i _ => by ring

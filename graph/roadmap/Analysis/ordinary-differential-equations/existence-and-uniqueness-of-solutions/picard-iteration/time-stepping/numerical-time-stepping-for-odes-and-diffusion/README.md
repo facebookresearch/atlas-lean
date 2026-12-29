@@ -14,6 +14,7 @@
 
 ## D. Certified analytic-vs-numerical comparison
 
+- [Sharp backward Euler error for heat semigroups](sharp-backward-euler-error-for-heat-semigroups.md)
 - [Numeric error bound for explicit Euler on exponential decay](decay-euler-numeric-bound.md)
 - [A finite Euler iterate at the blowup time of a quadratic ODE](euler-approximations-before-and-at-quadratic-blowup.md)
 

@@ -57,29 +57,27 @@ theorem step_eq_average_event {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n
     step r k x = ∫ n, (μ n).real {ω | k ≤ {i | ω ∈ E n i}.ncard} ∂poissonMeasure r := by
   simp only [step, fun n => (hi n).measureReal_le_ncard (hm n) (hp n) k]
 
+/-- For `x ∈ [0,1]`, every binomial upper tail `binomTail n k x` lies in `[0,1]`. -/
+private theorem binomTail_mem_Icc (n k : ℕ) (x : I) : binomTail n k x ∈ Icc (0 : ℝ) 1 := by
+  rw [← MathlibExt.Probability.Statistics.ExactTests.upperTail_binomial]
+  exact ⟨measureReal_nonneg, measureReal_le_one⟩
+
 private theorem conditional_integrable (r : ℝ≥0) (a k : ℕ) (x : I) :
     Integrable (fun n => binomTail (n + a) k x) (poissonMeasure r) := by
   refine Integrable.of_bound (by fun_prop) 1 (Filter.Eventually.of_forall fun n => ?_)
-  rw [← MathlibExt.Probability.Statistics.ExactTests.upperTail_binomial]
-  change ‖(binomial (n + a) x).real _‖ ≤ 1
-  rw [Real.norm_eq_abs, abs_of_nonneg measureReal_nonneg]
-  exact measureReal_le_one
+  obtain ⟨h0, h1⟩ := binomTail_mem_Icc (n + a) k x
+  rwa [Real.norm_of_nonneg h0]
 
 /-- For any nonnegative intensity and activity probability in `[0,1]`, the annealed update
 again belongs to `[0,1]`, at every natural threshold. -/
 theorem step_mem (r : ℝ≥0) (k : ℕ) (x : I) : step r k x ∈ Icc (0 : ℝ) 1 := by
   unfold step
   constructor
-  · apply integral_nonneg
-    intro n
-    change 0 ≤ binomTail (n + 5) k x
-    rw [← MathlibExt.Probability.Statistics.ExactTests.upperTail_binomial]
-    exact measureReal_nonneg
+  · exact integral_nonneg fun n => (binomTail_mem_Icc (n + 5) k x).1
   · calc
       _ ≤ ∫ _ : ℕ, (1 : ℝ) ∂poissonMeasure r :=
-        integral_mono (conditional_integrable r 5 k x) (integrable_const _) fun n => by
-          rw [← MathlibExt.Probability.Statistics.ExactTests.upperTail_binomial]
-          exact measureReal_le_one
+        integral_mono (conditional_integrable r 5 k x) (integrable_const _) fun n =>
+          (binomTail_mem_Icc (n + 5) k x).2
       _ = 1 := by simp
 
 private theorem local_trial (n k : ℕ) (p : ℝ) :
@@ -226,6 +224,14 @@ private theorem continuous_factor (r : ℝ) : Continuous (factor r) := by
   unfold factor remainder
   fun_prop
 
+/-- For `ε > 0`, some `δ ∈ (0,1]` keeps `factor r e` within `ε` of `factor r 0` for `e ∈ [0,δ]`. -/
+private theorem exists_factor_close (r : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ ∈ Ioc (0 : ℝ) 1, ∀ e ∈ Icc (0 : ℝ) δ, dist (factor r e) (factor r 0) < ε := by
+  obtain ⟨η, hη, h⟩ := Metric.continuous_iff.mp (continuous_factor r) 0 ε hε
+  refine ⟨min 1 (η / 2), ⟨lt_min zero_lt_one (by positivity), min_le_left _ _⟩, fun e he => h e ?_⟩
+  rw [Real.dist_0_eq_abs, abs_of_nonneg he.1]
+  linarith [he.2.trans (min_le_right 1 (η / 2))]
+
 /-- At threshold five with nonnegative Poisson intensity, the activity derivative at one, taken
 from inside `[0,1]`, is five times the probability of sampling no extra neighbors. -/
 theorem hasDerivWithinAt_step_five (r : ℝ≥0) :
@@ -317,20 +323,14 @@ theorem attracts_above (r : ℝ≥0) (hr : Real.log 5 < r) :
   let q := (1 + factor r 0) / 2
   have hq : 0 ≤ q := by dsimp [q]; rw [factor_zero]; positivity
   have hq' : q < 1 := by dsimp [q]; linarith
-  have hnear := (continuous_factor r).continuousAt.eventually_lt
-    (g := fun _ => q) continuousAt_const (show factor r 0 < q by dsimp [q]; linarith)
-  obtain ⟨η, hη, h⟩ := Metric.eventually_nhds_iff.mp hnear
-  let δ := min 1 (η / 2)
-  have hδ : δ ∈ Ioc (0 : ℝ) 1 := ⟨lt_min zero_lt_one (by positivity), min_le_left _ _⟩
+  obtain ⟨δ, hδ, h⟩ := exists_factor_close r (ε := q - factor r 0) (by dsimp [q]; linarith)
   refine ⟨δ, hδ, fun x hx => ?_⟩
   let d := fun n : ℕ => 1 - (step r 5)^[n] x
   have h0 : d 0 ∈ Icc 0 δ := ⟨by simpa [d] using sub_nonneg.mpr hx.2, by
     simp only [d, Function.iterate_zero_apply]; linarith [hx.1]⟩
   have hs (n : ℕ) (hn : d n ∈ Icc 0 δ) : 0 ≤ d (n + 1) ∧ d (n + 1) ≤ q * d n := by
     have he : d n ∈ Icc (0 : ℝ) 1 := ⟨hn.1, hn.2.trans hδ.2⟩
-    have hf := h (y := d n) (by
-      rw [Real.dist_eq, sub_zero, abs_of_nonneg hn.1]
-      linarith [hn.2.trans (min_le_right 1 (η / 2))])
+    have hf : factor r (d n) < q := by linarith [(abs_lt.mp (h (d n) hn)).2]
     have hd : d (n + 1) = 1 - step r 5 (1 - d n) := by simp [d, Function.iterate_succ_apply']
     rw [hd]
     refine ⟨sub_nonneg.mpr (step_mem r 5 ⟨1 - d n, by constructor <;> linarith [he.1, he.2]⟩).2,
@@ -359,15 +359,10 @@ private theorem quadratic_growth (r : ℝ≥0) (hr : (r : ℝ) ≤ Real.log 5) :
       simpa only [Real.exp_log (by norm_num : (0 : ℝ) < 5)] using Real.exp_lt_exp.mpr hlt
     let c := (factor r 0 - 1) / 2
     have hc : 0 < c := by dsimp [c]; linarith
-    have hnear := continuousAt_const.eventually_lt (continuous_factor r).continuousAt
-      (show 1 + c < factor r 0 by dsimp [c]; linarith)
-    obtain ⟨η, hη, h⟩ := Metric.eventually_nhds_iff.mp hnear
-    refine ⟨min 1 (η / 2), ⟨lt_min zero_lt_one (by positivity), min_le_left _ _⟩, c, hc,
-      fun e he => ?_⟩
-    have hu := he.2.trans (min_le_left _ _)
-    have hl := h (y := e) (by
-      rw [Real.dist_eq, sub_zero, abs_of_pos he.1]
-      linarith [he.2.trans (min_le_right 1 (η / 2))])
+    obtain ⟨δ, hδ, h⟩ := exists_factor_close r (ε := factor r 0 - (1 + c)) (by dsimp [c]; linarith)
+    refine ⟨δ, hδ, c, hc, fun e he => ?_⟩
+    have hu := he.2.trans hδ.2
+    have hl : 1 + c < factor r e := by linarith [(abs_lt.mp (h e (Ioc_subset_Icc_self he))).1]
     rw [defect r ⟨he.1.le, hu⟩]
     nlinarith [mul_nonneg he.1.le (sub_nonneg.mpr hl.le),
       mul_nonneg (mul_nonneg hc.le he.1.le) (sub_nonneg.mpr hu)]

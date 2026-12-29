@@ -38,16 +38,14 @@ example : 1 / 6 < |(3 + Real.sqrt 2)⁻¹| ∧ 1 / 12 < |2 * (3 + Real.sqrt 2)�
   have hs : (GenContFract.of γ).s.get? 0 = some ⟨1, 4⟩ := by
     simpa [IntFractPair.of, hfloor'] using
       get?_of_eq_some_of_succ_get?_intFractPair_stream hstep
-  have hq₀ : (GenContFract.of γ).dens 0 ≤ (3 : ℝ) := by norm_num [zeroth_den_eq_one]
   have hq₁ : (3 : ℝ) < (GenContFract.of γ).dens (0 + 1) := by norm_num [first_den_eq hs]
-  have ha₀ : (⌊γ⌋ : ℝ) ≤ 4 := by norm_num [hfloor]
   have ha (j : ℕ) (hj : j ≤ 0) (b : ℝ)
       (hb : (GenContFract.of γ).partDens.get? j = some b) : b ≤ 4 := by
     have hj₀ : j = 0 := Nat.le_zero.mp hj
     have h : (4 : ℝ) = b := by simpa [hj₀, partDen_eq_s_b hs] using hb
     exact h.ge
   have lower (x : ℤ) := one_div_partialQuotient_bound_mul_lt_abs_mul_sub hγ
-    (M := 3) (N := 0) hq₀ hq₁ ha₀ ha (x := x) (y := 0)
+    (M := 3) (N := 0) hq₁ ha (x := x) (y := 0)
   constructor
   · have h := lower 1 (by decide) (by decide)
     norm_num at h ⊢

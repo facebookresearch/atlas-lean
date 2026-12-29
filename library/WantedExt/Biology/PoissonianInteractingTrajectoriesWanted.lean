@@ -8,66 +8,27 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.PopulationGenetics.InteractingTrajectories.Poisson
 public import Domains.Biology.PopulationGenetics.InteractingTrajectories.Slopes
-public import Mathlib.Probability.Distributions.Exponential
-public import Mathlib.Probability.HasLaw
-public import Mathlib.Probability.IdentDistrib
-public import Mathlib.Probability.Independence.Basic
 
 /-!
-# Wanted: Poissonian interacting trajectories, and slopes at declared cost `O(kn)`
+# Wanted: slope functions of interacting trajectories at declared cost `O(kn)`
 
-This module states two targets: almost sure convergence of the number of kinks per unit time
-for Poissonian interacting trajectories, and the correctness and declared cost `O(kn)` of the
-slope walk for initial slopes in `{1, …, k}`. The expected kink bound `pit_lintegral_kinks_le`
-is proved in `Domains.Biology.PopulationGenetics.InteractingTrajectories.ExpectedKinks`.
+The remaining target is the correctness and declared cost of the slope walk for initial slopes in
+`{1, …, k}`. The Poissonian kink rate is proved in
+`Domains.Biology.PopulationGenetics.InteractingTrajectories.RenewalKinks`.
 
 ## References
 
-* K. Friedl, V. Nemkin and A. Tóbiás, *Resident fitness computation in linear time and other
-  algorithmic aspects of interacting trajectories*, Random Structures & Algorithms 69 (2026),
-  e70087, https://doi.org/10.1002/rsa.70087; numbering of arXiv:2502.11561v4 (the version read).
+* [K. Friedl, V. Nemkin and A. Tóbiás, *Resident fitness computation in linear time and other
+  algorithmic aspects of interacting trajectories*
+  (Corollary 3.4 and §4.3)][friedlNemkinTobias2026TrajectoriesV4]
 -/
 
 @[expose] public section
 
 namespace WantedExt.Biology.PoissonianInteractingTrajectoriesWanted
 
-open MeasureTheory ProbabilityTheory Filter Topology
 open Domains.Biology.PopulationGenetics.InteractingTrajectories
-open scoped NNReal ENNReal
-
-/-- **Kinks of Poissonian interacting trajectories per unit time.** Let $G_0, G_1, \ldots$ be
-independent exponential random variables of rate $r > 0$, let $A_0, A_1, \ldots$ be independent
-random variables with the law $\gamma$, a probability measure on $\mathbb{R}$ with
-$\gamma((-\infty, 0]) = 0$, and let $G$ and $A$ be independent. For the system with the birth times
-$T_i = G_0 + \cdots + G_{i-1}$ and the initial slopes $A_i$, let $K_T$ be the number of kinks up to
-the time $T$ and $E_0 = 0, E_1, E_2, \ldots$ the renewal extinction times. Then the renewal cycles,
-the pairs $(E_{i+1} - E_i, K_{E_{i+1}} - K_{E_i})$, are independent and identically distributed;
-$E_1$ and $K_{E_1}$ are integrable with positive means; and
-$K_T / T \to \mathbb{E}\, K_{E_1} / \mathbb{E}\, E_1$ almost surely as $T \to \infty$.
-
-Source's version: Corollary 3.7 states the limit, in $(0, \infty)$ for every $\gamma$. Its proof
-states that the kink counts form a renewal reward process with the renewal times $E_i$, with i.i.d.
-increments at the $E_i$ that are independent of the $E_i$; here the cycles are stated in the
-pairwise form, the pairs of cycle lengths and cycle kink counts being i.i.d.
-
-Source: Friedl, Nemkin and Tóbiás, Random Structures & Algorithms 69 (2026) e70087,
-https://doi.org/10.1002/rsa.70087, Corollary 3.7, Equation (11), and the proofs of Proposition 3.5
-and Corollary 3.7 (Section 4.4); numbering of arXiv:2502.11561v4 (the version read). -/
-public theorem_wanted pit_kinks_div_tendsto {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] {r : ℝ≥0} (hr : 0 < r) (γ : Measure ℝ) [IsProbabilityMeasure γ]
-    (hγ : γ (Set.Iic 0) = 0) (G A : ℕ → Ω → ℝ) (hG : ∀ i, HasLaw (G i) (expMeasure r) P)
-    (hGind : iIndepFun G P) (hA : ∀ i, HasLaw (A i) γ P) (hAind : iIndepFun A P)
-    (hGA : IndepFun (fun ω i => G i ω) (fun ω i => A i ω) P) :
-    iIndepFun (pitCycle G A) P ∧ (∀ i, IdentDistrib (pitCycle G A i) (pitCycle G A 0) P P) ∧
-      Integrable (pitRenewalTime G A 1) P ∧ 0 < ∫ ω, pitRenewalTime G A 1 ω ∂P ∧
-      Integrable (fun ω => (pitKinks G A (pitRenewalTime G A 1 ω) ω : ℝ)) P ∧
-      0 < ∫ ω, (pitKinks G A (pitRenewalTime G A 1 ω) ω : ℝ) ∂P ∧
-      ∀ᵐ ω ∂P, Tendsto (fun T => (pitKinks G A T ω : ℝ) / T) atTop
-        (𝓝 ((∫ ω, (pitKinks G A (pitRenewalTime G A 1 ω) ω : ℝ) ∂P) /
-          ∫ ω, pitRenewalTime G A 1 ω ∂P))
 
 /-- **Slope functions of interacting trajectories at declared cost at most $C (k + 1)(n + 1)$.**
 There is a constant $C$ such that, for every $k$ and every ordered non-degenerate list $\beta$ of

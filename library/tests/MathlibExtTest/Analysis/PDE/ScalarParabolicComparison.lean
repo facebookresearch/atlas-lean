@@ -30,10 +30,10 @@ namespace MathlibExt.Analysis.PDE.ScalarParabolicComparison
 /-- Constant profile: `c = a ≥ 0`, `k = K ≥ 0` and `s = K * a` satisfy
 `c_t - D * c_xx + k * c = s`, so the conclusion is `0 ≤ a` at every point
 of the cylinder. -/
-example {D L T K a : ℝ} (hD : 0 < D) (hL : 0 < L) (hT : 0 < T)
+example {D L T K a : ℝ} (hD : 0 < D)
     (hK : 0 ≤ K) (ha : 0 ≤ a) {t x : ℝ}
     (ht : t ∈ Set.Icc 0 T) (hx : x ∈ Set.Icc 0 L) : 0 ≤ a := by
-  exact parabolic_solution_nonneg hD hL hT
+  exact parabolic_solution_nonneg hD
     (c := fun _ _ => a) (ct := fun _ _ => 0) (cx := fun _ _ => 0)
     (cxx := fun _ _ => 0) (k := fun _ _ => K) (s := fun _ _ => K * a)
     (fun _ _ _ _ => hasDerivAt_const _ _)
@@ -48,9 +48,9 @@ example {D L T K a : ℝ} (hD : 0 < D) (hL : 0 < L) (hT : 0 < T)
 /-- Steady linear profile: `c t x = x` solves `c_t - D * c_xx = 0`, with
 nonnegative initial data `x` on `[0, L]` and boundary values `0` and `L`;
 the conclusion recovers `0 ≤ x` on the cylinder. -/
-example {D L T : ℝ} (hD : 0 < D) (hL : 0 < L) (hT : 0 < T)
+example {D L T : ℝ} (hD : 0 < D) (hL : 0 < L)
     {t x : ℝ} (ht : t ∈ Set.Icc 0 T) (hx : x ∈ Set.Icc 0 L) : 0 ≤ x := by
-  exact parabolic_solution_nonneg hD hL hT
+  exact parabolic_solution_nonneg hD
     (c := fun _ y => y) (ct := fun _ _ => 0) (cx := fun _ _ => 1)
     (cxx := fun _ _ => 0) (k := fun _ _ => 0) (s := fun _ _ => 0)
     (fun _ _ _ _ => hasDerivAt_const _ _)

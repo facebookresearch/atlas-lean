@@ -85,39 +85,39 @@ example : lucasUPeriod pFour 2 = 2 := by
   · decide
 
 example : Even (lucasUPeriod pTwo 2) :=
-  (lucasAverageSet_of_p_eq_neg_q_sub_one pTwo two_nondegenerate (by decide)).1
+  (lucasAverageSet_of_p_eq_neg_q_sub_one pTwo (by decide)).1
     2 (by decide) two_mem_period.2.1
 
 example : Even (lucasUPeriod pFour 2) :=
-  (lucasAverageSet_of_p_eq_neg_q_sub_one pFour four_nondegenerate (by decide)).1
+  (lucasAverageSet_of_p_eq_neg_q_sub_one pFour (by decide)).1
     2 (by decide) four_mem_period.2.1
 
 example : Even (lucasUPeriod pOne 3) :=
-  (lucasAverageSet_of_p_eq_neg_q_sub_one pOne one_nondegenerate (by decide)).1
+  (lucasAverageSet_of_p_eq_neg_q_sub_one pOne (by decide)).1
     3 (by decide) ⟨1, 1, by norm_num [pOne]⟩
 
 example : ¬ (2 : ℤ) ∣ ∑ i ∈ Finset.Icc 1 2, lucasU pTwo i :=
-  (lucasAverageSet_of_p_eq_neg_q_sub_one pTwo two_nondegenerate (by decide)).2.2.1
+  (lucasAverageSet_of_p_eq_neg_q_sub_one pTwo (by decide)).2.2.1
     (by decide) 2 (by decide) two_mem_period
 
 example : ¬ (2 : ℤ) ∣ ∑ i ∈ Finset.Icc 1 2, lucasU pFour i :=
-  (lucasAverageSet_of_p_eq_neg_q_sub_one pFour four_nondegenerate (by decide)).2.2.1
+  (lucasAverageSet_of_p_eq_neg_q_sub_one pFour (by decide)).2.2.1
     (by decide) 2 (by decide) four_mem_period
 
 example : lucasAverageSet pTwo = {1} :=
-  (lucasAverageSet_of_p_eq_neg_q_sub_one pTwo two_nondegenerate (by decide)).2.2.2.1
+  (lucasAverageSet_of_p_eq_neg_q_sub_one pTwo (by decide)).2.2.2.1
     (by decide)
 
 example : lucasAverageSet pFour = {1} :=
-  (lucasAverageSet_of_p_eq_neg_q_sub_one pFour four_nondegenerate (by decide)).2.2.2.1
+  (lucasAverageSet_of_p_eq_neg_q_sub_one pFour (by decide)).2.2.2.1
     (by decide)
 
 example : lucasAllAveragesIntegral pOne 2 :=
-  (lucasAverageSet_of_p_eq_neg_q_sub_one pOne one_nondegenerate (by decide)).2.1
+  (lucasAverageSet_of_p_eq_neg_q_sub_one pOne (by decide)).2.1
     (by decide) 2 (by decide) (by decide)
 
 example : lucasPeriodSet pOne = {1} :=
-  (lucasAverageSet_of_p_eq_neg_q_sub_one pOne one_nondegenerate (by decide)).2.2.2.2.1
+  (lucasAverageSet_of_p_eq_neg_q_sub_one pOne (by decide)).2.2.2.2.1
     (by decide)
 
 private theorem three_mem_index : 3 ∈ lucasIndexDivisibleSet pOne := by
@@ -125,7 +125,7 @@ private theorem three_mem_index : 3 ∈ lucasIndexDivisibleSet pOne := by
 
 example : Even pOne.q ∧ Odd 3 ∧ lucasAllAveragesIntegral pOne 6 := by
   obtain ⟨hq, hproduct⟩ :=
-    (lucasAverageSet_of_p_eq_neg_q_sub_one pOne one_nondegenerate (by decide)).2.2.2.2.2
+    (lucasAverageSet_of_p_eq_neg_q_sub_one pOne (by decide)).2.2.2.2.2
       (by decide)
   exact ⟨hq, hproduct 2 3 (by decide) (by decide) three_mem_index⟩
 

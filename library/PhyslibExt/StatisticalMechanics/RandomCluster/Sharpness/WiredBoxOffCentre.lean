@@ -1168,7 +1168,7 @@ lemma wired_outer_inner_differential_uniform
 
 open Classical in
 lemma wired_outer_inner_differential_inequality
-    (d n : Nat) (_hd : 1 <= d) (hn : 1 <= n)
+    (d n : Nat) (hn : 1 <= n)
     (q beta beta0 : Real) (hq : 1 <= q) (hbeta : 0 < beta)
     (hbeta0 : beta <= beta0) :
     exists c : Real, 0 < c ∧

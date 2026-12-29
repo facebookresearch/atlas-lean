@@ -64,6 +64,13 @@ example : IsSNN
       subst c
       norm_num [Nat.odd_iff]
 
+-- The binomial polynomial `binom(X+2, 3)` has h-star polynomial `t`.
+example : hStarCoeff (complexBinomialPolynomial ((3 : ℤ) - (1 : ℕ)) 3) 1 = 1 := by
+  simpa using hStarCoeff_complexBinomialPolynomial 3 1 1 (by norm_num)
+
+example : hStarCoeff (complexBinomialPolynomial ((3 : ℤ) - (1 : ℕ)) 3) 2 = 0 := by
+  simpa using hStarCoeff_complexBinomialPolynomial 3 1 2 (by norm_num)
+
 end
 
 end MathlibExtTest.Combinatorics.CanonicalLineEhrhartSortedClParametersAreSnn

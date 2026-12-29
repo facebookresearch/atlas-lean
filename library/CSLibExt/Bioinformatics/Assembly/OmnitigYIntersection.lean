@@ -25,7 +25,8 @@ keeps both end arcs: when `W` is a join-free path, no other arc `g'` with the ta
 
 ## Main results
 
-* `isOmnitig_yIntersection`: the Y-intersection Property, with the source's hypotheses.
+* `isOmnitig_yIntersection`: the Y-intersection Property (without assuming `G` is not a single
+  closed path).
 
 ## Implementation notes
 
@@ -42,8 +43,8 @@ keeps both end arcs: when `W` is a join-free path, no other arc `g'` with the ta
   - `not_exists_isPath_isCircularCovering`: no path traverses two arcs with the same head, so a
     multigraph with a join arc is not a single closed path.
 
-  `isOmnitig_yIntersection` keeps the source's conditions on `W` and its standing assumption that
-  `G` is not a single closed path, which the proof does not use.
+  `isOmnitig_yIntersection` keeps the source's conditions on `W` and drops its standing assumption
+  that `G` is not a single closed path.
 * The source's graphs are finite, and its Section 4, where Corollary 17 is stated, also assumes
   them compressed: no node or arc is biunivocal, that is, both join-free and split-free. Nothing
   here needs either assumption.
@@ -211,9 +212,9 @@ $fWg$ be an omnitig in which $f$ is a join arc and $g$ is a split arc.
 2. If $W$ is empty or a path, and none of its arcs is a split arc, then $f'Wg$ is not an omnitig
    for any arc $f' \ne f$ with the same head as $f$.
 
-The conditions on $W$ and the assumption that $G$ is not a single closed path are the source's,
-and the proof does not use them: both items hold for every walk $W$, and a multigraph with a
-join arc is never a single closed path.
+The source assumes that $G$ is not a single closed path; that assumption is dropped here (a
+multigraph with a join arc is never a single closed path). The conditions on $W$ are kept in the
+statement.
 
 Source: derived here, for Corollary 17 (the Y-intersection Property, Section 4) of M. Cairo,
 R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice to theory: safe,
@@ -221,7 +222,7 @@ complete and linear-time*, arXiv:2002.10498v3 (the version read; published in IC
 LIPIcs 198, 43:1–43:18), which is stated there for finite strongly connected graphs that are not
 a closed path (Section 3) and have no biunivocal nodes or arcs (Section 4). -/
 theorem isOmnitig_yIntersection (hG : ∀ u v : V, ∃ p, WalkFrom G u v p)
-    (_hcycle : ¬ ∃ C, IsPath G C ∧ IsCircularCovering G C) {f g : E} {W : List E}
+    {f g : E} {W : List E}
     (hf : ∃ f', f' ≠ f ∧ G.tgt f' = G.tgt f) (hg : ∃ g', g' ≠ g ∧ G.src g' = G.src g)
     (hw : IsOmnitig G (f :: W ++ [g])) :
     ((W = [] ∨ IsPath G W) → (∀ e ∈ W, ∀ e', G.tgt e' = G.tgt e → e' = e) →

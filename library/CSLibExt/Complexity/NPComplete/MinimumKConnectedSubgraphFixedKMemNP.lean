@@ -50,7 +50,7 @@ open MinimumKConnectedSubgraph (WellFormed MinimumKConnectedSubgraphFeasible)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
-private abbrev Pairs := List (ℕ × ℕ)
+public abbrev Pairs := List (ℕ × ℕ)
 private abbrev Table := ℕ × Pairs
 private abbrev Cert := Pairs × Pairs × List ℕ × List Table
 
@@ -360,31 +360,31 @@ of the input value. In particular, the variable bound by a list quantifier is th
 read, not a re-encoding. The final verifier separately checks that its inputs decode.
 -/
 
-private abbrev Bits := List Bool
+public abbrev Bits := List Bool
 
 section
 
 variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
 
-private def Field (f : A → B) : Prop :=
+public def Field (f : A → B) : Prop :=
   ∃ F : Bits → Bits, IsPolyTime F ∧ ∀ s a, bitDecode s = some a → bitDecode (F s) = some (f a)
 
-private def Test (p : A → Prop) : Prop :=
+public def Test (p : A → Prop) : Prop :=
   ∃ P : Bits → Bool, IsPolyTime P ∧ ∀ s a, bitDecode s = some a → (P s = true ↔ p a)
 
 private theorem rawId : IsPolyTime (fun s : Bits => s) :=
   ⟨Turing.idComputableInPolyTime bitEncode⟩
 
-private theorem fieldId : Field (fun a : A => a) := ⟨_, rawId, fun _ _ h => h⟩
+public theorem fieldId : Field (fun a : A => a) := ⟨_, rawId, fun _ _ h => h⟩
 
-private theorem fieldConst (b : B) : Field (fun _ : A => b) :=
+public theorem fieldConst (b : B) : Field (fun _ : A => b) :=
   ⟨_, polyConst (bitEncode b), fun _ _ _ => bitDecode_bitEncode b⟩
 
-private theorem Field.fst {f : A → B × C} (h : Field f) : Field fun a => (f a).1 := by
+public theorem Field.fst {f : A → B × C} (h : Field f) : Field fun a => (f a).1 := by
   obtain ⟨F, hF, hf⟩ := h
   exact ⟨_, hF.comp polyFirstFrame, fun s a ha => (decode_pair_fields (hf s a ha)).1⟩
 
-private theorem Field.snd {f : A → B × C} (h : Field f) : Field fun a => (f a).2 := by
+public theorem Field.snd {f : A → B × C} (h : Field f) : Field fun a => (f a).2 := by
   obtain ⟨F, hF, hf⟩ := h
   exact ⟨_, hF.comp polyAfterFrame, fun s a ha => (decode_pair_fields (hf s a ha)).2⟩
 
@@ -392,11 +392,11 @@ private theorem Field.lift {f : A → B} (h : Field f) : Field fun a : A × C =>
   obtain ⟨F, hF, hf⟩ := h
   exact ⟨_, polyFirstFrame.comp hF, fun _ _ ha => hf _ _ (decode_pair_fields ha).1⟩
 
-private theorem rawPair {s t : Bits} {a : A} {b : B} (ha : bitDecode s = some a)
+public theorem rawPair {s t : Bits} {a : A} {b : B} (ha : bitDecode s = some a)
     (hb : bitDecode t = some b) : bitDecode (delimit s ++ t) = some (a, b) := by
   simp [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit, ha, hb]
 
-private theorem Field.pair {f : A → B} {g : A → C} (h : Field f) (k : Field g) :
+public theorem Field.pair {f : A → B} {g : A → C} (h : Field f) (k : Field g) :
     Field fun a => (f a, g a) := by
   obtain ⟨F, hF, hf⟩ := h
   obtain ⟨G, hG, hg⟩ := k
@@ -411,21 +411,21 @@ private theorem Field.cons {f : A → B} {g : A → List B} (h : Field f) (k : F
 
 variable {p q : A → Prop}
 
-private theorem Test.and (h : Test p) (k : Test q) : Test fun a => p a ∧ q a := by
+public theorem Test.and (h : Test p) (k : Test q) : Test fun a => p a ∧ q a := by
   obtain ⟨P, hP, hp⟩ := h
   obtain ⟨Q, hQ, hq⟩ := k
   exact ⟨_, combine Bool.and hP hQ, fun s a ha => by simp [hp s a ha, hq s a ha]⟩
 
-private theorem Test.or (h : Test p) (k : Test q) : Test fun a => p a ∨ q a := by
+public theorem Test.or (h : Test p) (k : Test q) : Test fun a => p a ∨ q a := by
   obtain ⟨P, hP, hp⟩ := h
   obtain ⟨Q, hQ, hq⟩ := k
   exact ⟨_, combine Bool.or hP hQ, fun s a ha => by simp [hp s a ha, hq s a ha]⟩
 
-private theorem Test.not (h : Test p) : Test fun a => ¬p a := by
+public theorem Test.not (h : Test p) : Test fun a => ¬p a := by
   obtain ⟨P, hP, hp⟩ := h
   exact ⟨_, polyNotB hP, fun s a ha => by simp [← hp s a ha]⟩
 
-private theorem Field.all {f : A → List B} (h : Field f) {r : A × B → Prop} (k : Test r) :
+public theorem Field.all {f : A → List B} (h : Field f) {r : A × B → Prop} (k : Test r) :
     Test fun a => ∀ b ∈ f a, r (a, b) := by
   classical
   obtain ⟨F, hF, hf⟩ := h
@@ -436,7 +436,7 @@ private theorem Field.all {f : A → List B} (h : Field f) {r : A × B → Prop}
     Bool.eq_iff_iff.mpr ((hp _ _ (rawPair ha hb)).trans (by simp)))]
   simp
 
-private theorem Field.any {f : A → List B} (h : Field f) {r : A × B → Prop} (k : Test r) :
+public theorem Field.any {f : A → List B} (h : Field f) {r : A × B → Prop} (k : Test r) :
     Test fun a => ∃ b ∈ f a, r (a, b) := by
   classical
   obtain ⟨F, hF, hf⟩ := h
@@ -449,33 +449,33 @@ private theorem Field.any {f : A → List B} (h : Field f) {r : A × B → Prop}
 
 variable {m n : A → ℕ}
 
-private theorem Field.eq (h : Field m) (k : Field n) : Test fun a => m a = n a := by
+public theorem Field.eq (h : Field m) (k : Field n) : Test fun a => m a = n a := by
   obtain ⟨F, hF, hf⟩ := h
   obtain ⟨G, hG, hg⟩ := k
   exact ⟨_, polyNatEq hF hG, fun s a ha => by
     simp [Option.some.inj (hf s a ha), Option.some.inj (hg s a ha)]⟩
 
-private theorem Field.lt (h : Field m) (k : Field n) : Test fun a => m a < n a := by
+public theorem Field.lt (h : Field m) (k : Field n) : Test fun a => m a < n a := by
   obtain ⟨F, hF, hf⟩ := h
   obtain ⟨G, hG, hg⟩ := k
   exact ⟨_, polyNatLt hF hG, fun s a ha => by
     simp [Option.some.inj (hf s a ha), Option.some.inj (hg s a ha)]⟩
 
-private theorem Field.le (h : Field m) (k : Field n) : Test fun a => m a ≤ n a := by
+public theorem Field.le (h : Field m) (k : Field n) : Test fun a => m a ≤ n a := by
   simpa only [not_lt] using (k.lt h).not
 
 private theorem Field.mem {l : A → List ℕ} (h : Field m) (k : Field l) :
     Test fun a => m a ∈ l a := by
   simpa only [exists_eq_right] using k.any (fieldId.snd.eq h.lift)
 
-private theorem Field.edge {l : A → Pairs} (h : Field m) (k : Field n) (hl : Field l) :
+public theorem Field.edge {l : A → Pairs} (h : Field m) (k : Field n) (hl : Field l) :
     Test fun a => (m a, n a) ∈ l a := by
   have hh := hl.any ((fieldId.snd.fst.eq h.lift).and (fieldId.snd.snd.eq k.lift))
   have he (e : ℕ × ℕ) (x y : ℕ) : (e.1 = x ∧ e.2 = y) ↔ e = (x, y) := by
     rw [Prod.ext_iff]
   simpa only [he, exists_eq_right] using hh
 
-private theorem Field.count {l : A → List B} (h : Field l) (k : Field n) :
+public theorem Field.count {l : A → List B} (h : Field l) (k : Field n) :
     Test fun a => (l a).length = n a := by
   obtain ⟨F, hF, hf⟩ := h
   obtain ⟨G, hG, hg⟩ := k

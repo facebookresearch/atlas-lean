@@ -23,9 +23,8 @@ public import CSLibExt.Logics.Propositional.CNF.Semantics
 /-!
 # 3-SAT WITH BOUNDED OCCURRENCES: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.BoundedOccurrenceThreeSatWanted` uses, moved here from that module
-so that its proof can import them from `CSLibExt`.
+These are the definitions of 3-SAT WITH BOUNDED OCCURRENCES: its instances, well-formedness,
+feasibility and the decision problem.
 
 A 3-CNF formula in which every variable occurs at most four times in total (counting positive
 and negative occurrences). The question is whether the formula is satisfiable. The bound is

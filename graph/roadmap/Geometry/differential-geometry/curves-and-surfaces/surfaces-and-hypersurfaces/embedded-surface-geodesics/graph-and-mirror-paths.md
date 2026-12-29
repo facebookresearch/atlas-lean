@@ -22,6 +22,9 @@ On a surface given by a height function, the horizontal projection of a freely m
 - [Integral Grönwall estimate](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md) (local uniqueness for the graph system in position and velocity)
 - [Picard solutions for a Lipschitz right-hand side](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-converge.md) (cut off the smooth graph system outside a smaller coordinate neighbourhood and restrict to short times)
 - [The geodesic equation on a height graph](height-graph-geodesic-equation.md)
+- [The affine isometry reflecting in a subspace](../../../../euclidean-geometry/distances-and-projections/reflections-in-affine-subspaces/the-affine-isometry-reflecting-in-a-subspace.md), for the linear part of the mirror reflection.
+- [Fixed points of an affine reflection](../../../../euclidean-geometry/distances-and-projections/reflections-in-affine-subspaces/fixed-points-of-an-affine-reflection.md), for the initial point in the mirror plane.
+- [Fixed vectors of an orthogonal reflection](../../../../../Analysis/hilbert-spaces/orthogonal-reflections/fixed-vectors-of-an-orthogonal-reflection.md), for the initial velocity parallel to the plane.
 
 ## Sources
 

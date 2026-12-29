@@ -72,7 +72,7 @@ theorem nhb_var_le_damped_add {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
         simpa only [one_mul] using mul_le_mul_of_nonneg_right hinv (hc S)
       nlinarith [mul_nonneg (sub_nonneg.mpr hA1) (hc S)]
     · have hcard2 : 2 ≤ S.card := by omega
-      have hdamp := klo_one_sub_pow_le A hA0.le hA1 (S.card - 2)
+      have hdamp := klo_one_sub_pow_le A hA0.le (S.card - 2)
       have hpow : A ^ (S.card - 1) / A = A ^ (S.card - 2) := by
         rw [show S.card - 1 = (S.card - 2) + 1 by omega, pow_succ, mul_div_cancel_right₀]
         exact hA0.ne'

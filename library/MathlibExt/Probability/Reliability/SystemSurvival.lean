@@ -57,11 +57,12 @@ component set: one minus the product of component failure
 probabilities. This is the finite-set form of
 `parallel_survival_eq`. -/
 theorem parallel_survival_eq_finset {Ω ι : Type*} [MeasurableSpace Ω]
-    {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P]
-    {T : ι → Ω → ℝ} (hT : ProbabilityTheory.iIndepFun T P)
+    {P : MeasureTheory.Measure Ω} {T : ι → Ω → ℝ} (hT : ProbabilityTheory.iIndepFun T P)
     (hmeas : ∀ i, Measurable (T i)) (s : Finset ι) (x : ℝ) :
     P.real {ω | ∃ i ∈ s, x < T i ω}
       = 1 - ∏ i ∈ s, (1 - P.real {ω | x < T i ω}) := by
+  -- Independence makes `P` a probability measure.
+  have : MeasureTheory.IsProbabilityMeasure P := hT.isProbabilityMeasure
   have hcompl : {ω | ∃ i ∈ s, x < T i ω} = {ω | ∀ i ∈ s, T i ω ≤ x}ᶜ := by
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_compl_iff, not_forall, not_le,
@@ -106,8 +107,7 @@ theorem parallel_survival_le_sum_finset {Ω ι : Type*} [MeasurableSpace Ω]
 /-- Parallel survival under mutual independence: one minus the
 product of component failure probabilities. -/
 theorem parallel_survival_eq {Ω : Type*} [MeasurableSpace Ω]
-    {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P]
-    {T : ℕ → Ω → ℝ} (hT : ProbabilityTheory.iIndepFun T P)
+    {P : MeasureTheory.Measure Ω} {T : ℕ → Ω → ℝ} (hT : ProbabilityTheory.iIndepFun T P)
     (hmeas : ∀ i, Measurable (T i)) (n : ℕ) (x : ℝ) :
     P.real {ω | ∃ i < n, x < T i ω}
       = 1 - ∏ i ∈ Finset.range n, (1 - P.real {ω | x < T i ω}) := by

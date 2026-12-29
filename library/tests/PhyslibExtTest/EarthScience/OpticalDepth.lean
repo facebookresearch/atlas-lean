@@ -73,7 +73,7 @@ example : Real.exp (-EarthScience.opticalDepth (fun _ => (2 : ℝ)) 0 3) =
 /-- Nonnegativity for constant absorption: depth over `[0, 3]` is `>= 0`. -/
 example : 0 ≤ EarthScience.opticalDepth (fun _ => (2 : ℝ)) 0 3 :=
   (EarthScience.optical_depth_nonneg (fun _ => (2 : ℝ)) 0 3 (by norm_num)
-    (fun x _ => by norm_num) intervalIntegrable_const).1
+    (fun x _ => by norm_num)).1
 
 /-- Transmission multiplies across finitely many layers: a consumer of
 the finite-layer theorem with per-layer depths `tau_i = 2 * i`. -/

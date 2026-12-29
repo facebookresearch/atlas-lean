@@ -169,11 +169,6 @@ theorem exists_optWelfare_eq : ∃ S, (∀ t ∈ S, t ∈ order) ∧ IsFeasible 
   obtain ⟨S, hS, h⟩ := exists_mem_eq_sup' (feasibleSets_nonempty req order) (welfare bid)
   exact ⟨S, ((mem_feasibleSets req order).mp hS).1, ((mem_feasibleSets req order).mp hS).2, h⟩
 
-omit [IsStrictOrderedRing K] [Fintype G] in
-theorem greedyWelfare_le_optWelfare : greedyWelfare req bid order ≤ optWelfare req bid order :=
-  welfare_le_optWelfare req bid order (fun _ ht => mem_of_mem_winners req bid order
-    (List.mem_toFinset.mp ht)) (isFeasible_winners req bid order)
-
 /-- With `m` goods, nonempty requests and nonnegative bids in `order`, the squared optimal
 welfare over that list is at most `m` times the squared greedy welfare. -/
 theorem sq_optWelfare_le (hne : ∀ i ∈ order, (req i).Nonempty) (hbid : ∀ i ∈ order, 0 ≤ bid i) :

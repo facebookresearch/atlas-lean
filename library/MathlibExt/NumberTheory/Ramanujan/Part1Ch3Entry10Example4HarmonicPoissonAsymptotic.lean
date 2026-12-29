@@ -285,15 +285,8 @@ private lemma exp_eq_tsum (x : ℝ) :
 private lemma S'shift_term (x : ℝ) (m : ℕ) :
     (↑(m + 1) * x ^ (m + 1 - 1)) * (Harm (m + 1) / ((((m + 1 : ℕ)).factorial : ℕ) : ℝ))
       = Harm (m + 1) * x ^ m / (m.factorial : ℝ) := by
-  have hfact : ((m.factorial : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
-  have hm1 : ((m : ℝ) + 1) ≠ 0 := by positivity
-  have e1 : ((((m + 1 : ℕ)).factorial : ℕ) : ℝ) = ((m : ℝ) + 1) * (m.factorial : ℝ) := by
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
-  have e2 : ((m + 1 : ℕ) : ℝ) = (m : ℝ) + 1 := by push_cast; ring
-  have e3 : m + 1 - 1 = m := Nat.add_sub_cancel m 1
-  rw [e3, e1, e2]
+  rw [Nat.add_sub_cancel, Nat.factorial_succ]
+  push_cast
   field_simp
 
 private lemma S'_shift (x : ℝ) :
@@ -378,15 +371,8 @@ private lemma closed_form (x : ℝ) (hx : x ≠ 0) :
   have heq : (∑' m : ℕ, (Harm (m + 1) - Harm m) * x ^ m / (m.factorial : ℝ))
       = (∑' m : ℕ, x ^ m / ((((m + 1 : ℕ)).factorial) : ℝ)) :=
     tsum_congr fun m => by
-      rw [Harm_succ m]
-      have e1 : ((((m + 1 : ℕ)).factorial : ℕ) : ℝ) = ((m : ℝ) + 1) * (m.factorial : ℝ) := by
-        rw [Nat.factorial_succ]
-        push_cast
-        ring
-      rw [e1]
-      have hfact : ((m.factorial : ℕ) : ℝ) ≠ 0 :=
-        Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
-      have hm1 : ((m : ℝ) + 1) ≠ 0 := by positivity
+      rw [Harm_succ m, Nat.factorial_succ]
+      push_cast
       field_simp
   rw [heq]
   exact geom_tail x hx
@@ -579,14 +565,7 @@ private lemma E_sub_log_gamma (x : ℝ) (hx : 1 ≤ x) :
         simp only [one_div]
         exact continuousOn_id.inv₀ (fun x hx => hne x hx)
       exact hc.intervalIntegrable
-    · have hc : ContinuousOn Finf (Set.uIcc 1 x) := by
-        unfold Finf
-        apply ContinuousOn.div
-        · exact (Real.continuous_exp.comp continuous_neg).continuousOn
-        · exact continuousOn_id
-        · intro s hs
-          exact hne s hs
-      exact hc.intervalIntegrable
+    · exact Finf_integrable 1 x one_pos hx
   have hlog : (∫ s in (1:ℝ)..x, 1/s) = Real.log x := by
     have h := integral_one_div_of_pos one_pos hx0
     rwa [div_one] at h

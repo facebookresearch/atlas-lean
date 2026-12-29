@@ -46,22 +46,12 @@ Upstream mathematical credits:
 OEIS entry credits: _Zhi-Wei Sun_, Jul 18 2010
 -/
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Finset.Range
-public import Mathlib.Data.Int.ModEq
-public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Data.Nat.Prime.Defs
-public import Mathlib.NumberTheory.LegendreSymbol.Basic
+public import MathlibExt.NumberTheory.OeisA179537
 public import Batteries.Util.ProofWanted
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.OeisA179537Wanted
-
-/-- a(n) = ∑_{k=0}^{n} C(n,k)² C(n−k,k)² (−16)^k, the sequence OEIS A179537. -/
-def a (n : ℕ) : ℤ :=
-  ∑ k ∈ Finset.range (n + 1),
-    (n.choose k : ℤ) ^ 2 * ((n - k).choose k : ℤ) ^ 2 * (-16 : ℤ) ^ k
 
 /-- Zhi-Wei Sun, July 17, 2010. Source clause 1: for every prime p with (p/7) = 1 and all integers
 x, y with p = x² + 7y², ∑_{k<p} (−1)^k a(k) ≡ 4x² − 2p (mod p²). -/
@@ -78,20 +68,6 @@ x, y with p = x² + 7y², ∑_{k<p} (−1)^k a(k) ≡ 4x² − 2p (mod p²).
 
 Moved from `OpenConjectures/NumberTheory/OeisA179537`. -/
 public theorem_wanted splitPrimeCongruence_holds : splitPrimeCongruence
-
-/-- Zhi-Wei Sun, July 17, 2010. Source clause 2: for every prime p with (p/7) = −1, ∑_{k<p} (−1)^k
-a(k) ≡ 0 (mod p²). -/
-def inertPrimeCongruence : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime],
-    letI : Fact (Nat.Prime 7) := ⟨by decide⟩
-    ∀ (_h_leg : legendreSym 7 p = -1),
-    (∑ k ∈ Finset.range p, (-1 : ℤ) ^ k * a k) ≡ 0 [ZMOD (p : ℤ) ^ 2]
-
-/-- Zhi-Wei Sun, July 17, 2010. Source clause 2: for every prime p with (p/7) = −1, ∑_{k<p} (−1)^k
-a(k) ≡ 0 (mod p²).
-
-Moved from `OpenConjectures/NumberTheory/OeisA179537`. -/
-public theorem_wanted inertPrimeCongruence_holds : inertPrimeCongruence
 
 /-- Zhi-Wei Sun, July 17, 2010. Source clause 3: for every n ≥ 1, n divides ∑_{k<n} (42k + 37)(−1)^k
 a(k). -/

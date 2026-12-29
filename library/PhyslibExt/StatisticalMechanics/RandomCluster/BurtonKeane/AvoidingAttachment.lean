@@ -125,10 +125,6 @@ lemma ava_avoidingAttachment (ω : ConfigSpace (Sym2 (Site d))) (x : Site d)
   obtain ⟨hx, hri, a, hadj, hmemR⟩ := h
   exact ava_avoidingAttachment_of_removeSiteCluster ω hx hadj hmemR hri
 
-lemma ava_clusterAttachment (ω : ConfigSpace (Sym2 (Site d))) (x : Site d)
-    (h : ava_AvoidingRoutingResidue ω x) : bma_ClusterAttachment ω x :=
-  cla_clusterAttachment_of_avoidingAttachment ω x (ava_avoidingAttachment ω x h)
-
 lemma ava_avoidingAttachment_of_notMemCluster (ω : ConfigSpace (Sym2 (Site d)))
     {a x : Site d} (hadj : (hypercubicLattice d).Adj 0 a) (hmem : a ∈ cluster d ω x)
     (h0 : (0 : Site d) ∉ cluster d ω x)

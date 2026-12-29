@@ -15,7 +15,7 @@ The source normalizes payoffs to $[0, R_{\max}]$ for a constant $R_{\max}$, so t
 ## Depends on
 
 - [Fixed-sum stochastic game](fixed-sum-stochastic-game.md)
-- [R-max algorithm](r-max-algorithm.md)
+- [R-max algorithm](r-max-optimistic-model-algorithm.md)
 
 ## Proof depends on
 

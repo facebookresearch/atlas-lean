@@ -18,7 +18,7 @@ A left Quillen functor preserves weak equivalences between cofibrant objects,
 and a right Quillen functor preserves weak equivalences between fibrant objects.
 The second assertion is the first in the opposite model categories.
 
-The original Formal-Math development is by Tsutomu Okano and Avocado.
+The original Formal-Math development is by Tsutomu Okano.
 -/
 
 @[expose] public section

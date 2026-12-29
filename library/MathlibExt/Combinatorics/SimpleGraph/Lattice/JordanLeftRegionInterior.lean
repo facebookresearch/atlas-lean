@@ -112,12 +112,6 @@ theorem jlri_two_components_of_offSupport_connected {a : Site 2}
     (jlri_inside_reachable_of_offSupport Vc hInOff)
     (jlri_outside_reachable_of_offSupport Vc hOutOff)
 
-theorem jlri_minimalLoop_sameRegion (K : Set (Site 2)) (a : {e : Dart // IsBoundaryDart K e})
-    {x y : Site 2} (p : (hypercubicLattice 2).Walk x y)
-    (hp : ∀ z ∈ p.support, z ∉ (mpl_orbitLoop K a).support) :
-    (x ∈ jec_leftRegion (mpl_orbitLoop K a) ↔ y ∈ jec_leftRegion (mpl_orbitLoop K a)) :=
-  jlri_sameRegion_along_offSupport_walk (mpl_orbitLoop K a) p hp
-
 theorem jlri_minimalLoop_no_bdEdge_off_support (K : Set (Site 2))
     (a : {e : Dart // IsBoundaryDart K e}) {u v : Site 2} (hadj : (hypercubicLattice 2).Adj u v)
     (hu : u ∉ (mpl_orbitLoop K a).support) (hv : v ∉ (mpl_orbitLoop K a).support) :

@@ -251,12 +251,6 @@ theorem T_merge_leaf_right (t : Tree α) : T_merge t .leaf = 1 := by
   | leaf => simp [T_merge]
   | node l a r => simp [T_merge]
 
-theorem T_merge_node_node (l1 r1 l2 r2 : Tree α) (v1 v2 : α) :
-    T_merge (.node l1 v1 r1) (.node l2 v2 r2) =
-      (if v1 ≤ v2 then T_merge (.node l2 v2 r2) r1
-       else T_merge (.node l1 v1 r1) r2) + 1 := by
-  simp [T_merge]
-
 /-- The skew-heap potential, as an integer: `Phi .leaf = 0` and
 `Phi (.node l a r) = Phi l + Phi r + (rh l r : ℤ)`, the number of
 nodes whose left subtree has fewer labelled nodes than their right

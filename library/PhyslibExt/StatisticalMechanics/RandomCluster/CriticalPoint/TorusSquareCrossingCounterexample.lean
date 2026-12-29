@@ -176,7 +176,7 @@ lemma torus_squareCrossing_ge_one_div_one_add_q_of_cover
   nlinarith
 
 lemma torus_concreteSquareCrossing_ge_one_div_one_add_q_of_cover
-    (L : ℕ) [Fact (2 < L)] (n : ℕ) (_hn : 1 ≤ n) (_hnL : n < L)
+    (L : ℕ) [Fact (2 < L)] (n : ℕ)
     {q : ℝ} (hq1 : 1 ≤ q)
     (hdualCrossing : ∀ omega : TorusAmbientConfig L,
       ¬ torusSquareHorizontalCrossing L n omega →

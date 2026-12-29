@@ -148,14 +148,6 @@ lemma ghc_ursell_nonpos_degenerate (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
 
 /-! ## D. Consequence for the Aizenman–Barsky inequality -/
 
-lemma ghc_aizenman_barsky_of_ursell (β h : ℝ) (o : V) (J : ℝ)
-    (h0 : ∀ x y : V, eg_ursell3 G β h o x y ≤ 0)
-    (hfactor : ∑ e ∈ G.edgeFinset, ghsBoundSym G β h o e
-        = J * (isingExpectation G β h (fun s => spin s o)) * susceptibility G β h o) :
-    bondEnergySusceptibility G β h o
-      ≤ J * (isingExpectation G β h (fun s => spin s o)) * susceptibility G β h o :=
-  aizenman_barsky_inequality G β h o J (ghc_ghs_of_ursell_nonpos G β h o h0) hfactor
-
 end GhcEqGap
 end Walls
 

@@ -273,41 +273,13 @@ Section 3 (model, pp. 692–694), Section 4.1 (Observation 1 with IR/IC/UR/VR
 and `t = ⊤` off `{a^u_θ, a^v_θ}`, pp. 694–695; Definition 1 and Proposition 1,
 p. 695), proof of Proposition 1 in the Appendix (pp. 708–709). -/
 public theorem diverselyNaive_exploitation_cutoff
-    (u v c F : ℝ → ℝ) (T : ℝ → Contract) (Au Av : ℝ → ℝ)
-    (μ : MeasureTheory.Measure ℝ)
-    (hu : ContinuousOn u (Set.Icc (0 : ℝ) 1)) (hu0 : u 0 = 0)
-    (hv : ContinuousOn v (Set.Icc (0 : ℝ) 1))
-    (hc : MonotoneOn c (Set.Icc (0 : ℝ) 1))
-    (hμ : MeasureTheory.IsProbabilityMeasure μ)
-    (hsupp : μ (Set.Icc (0 : ℝ) 1) = 1)
-    (hF : ∀ x : ℝ, F x = (μ (Set.Iic x)).toReal)
-    (hFcont : Continuous F)
-    (hFsupp : StrictMonoOn F (Set.Icc (0 : ℝ) 1))
-    (hfeas : IsMenuFeasible u v T Au Av)
-    (hInt : MeasureTheory.Integrable
-      (fun θ => principalProfit (T θ) c (Av θ)) μ)
-    (hOpt : ∀ T' : ℝ → Contract, ∀ Au' Av' : ℝ → ℝ,
-      IsMenuFeasible u v T' Au' Av' →
-      MeasureTheory.Integrable (fun θ => principalProfit (T' θ) c (Av' θ)) μ →
-      expectedProfit μ T' c Av' ≤ expectedProfit μ T c Av) :
+    (u v : ℝ → ℝ) (T : ℝ → Contract) (Au Av : ℝ → ℝ)
+    (hfeas : IsMenuFeasible u v T Au Av) :
     ∃ θhat ∈ Set.Icc (0 : ℝ) 1,
       (∀ θ ∈ Set.Icc (0 : ℝ) 1, θhat < θ →
         Exploitative u (T θ) (Av θ)) ∧
       (∀ θ ∈ Set.Icc (0 : ℝ) 1, θ < θhat →
         ¬Exploitative u (T θ) (Av θ)) := by
-  -- The cutoff follows from self-selection alone; the other hypotheses are
-  -- required by the statement but play no role in this proof.
-  have _ := hu
-  have _ := hu0
-  have _ := hv
-  have _ := hc
-  have _ := hμ
-  have _ := hsupp
-  have _ := hF
-  have _ := hFcont
-  have _ := hFsupp
-  have _ := hInt
-  have _ := hOpt
   exact exists_cutoff_of_mono (fun θ => Exploitative u (T θ) (Av θ))
     (fun θ₁ h₁ θ₂ h₂ hlt hexp => noInversion u v T Au Av hfeas h₁ h₂ hlt hexp)
 

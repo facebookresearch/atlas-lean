@@ -4,6 +4,9 @@ Here the Laguerre parameter varies with the degree as $-1-n-r$. The two articles
 
 - [Irreducibility of the negative-parameter Laguerre family over the rationals](irreducibility-over-the-rationals.md)
 - [Galois groups of the negative-parameter Laguerre family](galois-groups-and-the-exceptional-pairs.md)
+- [Finite degree ranges for the Laguerre Galois computation](finite-galois-degree-ranges.md)
+- [A Laguerre Newton polygon edge of slope one over a prime](laguerre-newton-slope-one-over-p.md)
+- [Nonsquare products in a short progression of odd integers](odd-progression-nonsquare-products.md)
 
 ## Related results
 

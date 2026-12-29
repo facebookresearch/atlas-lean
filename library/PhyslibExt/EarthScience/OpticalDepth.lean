@@ -102,13 +102,11 @@ theorem transmission_mul_two_layers (κ : ℝ → ℝ) (a b c : ℝ)
   have h := optical_depth_add κ a b c hint1 hint2
   rw [h, neg_add, Real.exp_add]
 
-set_option linter.unusedVariables false in
 /-- Boundary cases: zero thickness gives zero optical depth, and for `a ≤ b`,
-absorption that is nonnegative and integrable on `[a, b]` gives nonnegative
-optical depth. -/
+nonnegative absorption on `[a, b]` gives nonnegative optical depth (dropping
+integrability of `κ` is derived here). -/
 theorem optical_depth_nonneg (κ : ℝ → ℝ) (a b : ℝ) (hab : a ≤ b)
-    (hκ : ∀ x ∈ Set.Icc a b, 0 ≤ κ x)
-    (hint : IntervalIntegrable κ volume a b) :
+    (hκ : ∀ x ∈ Set.Icc a b, 0 ≤ κ x) :
     0 ≤ opticalDepth κ a b ∧ opticalDepth κ a a = 0 := by
   constructor
   · unfold opticalDepth

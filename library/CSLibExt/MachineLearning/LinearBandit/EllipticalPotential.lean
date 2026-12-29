@@ -240,8 +240,9 @@ theorem sum_ellipticalPotential_le_two_log_det_ratio
   exact sum_ellipticalPotential_le_of_gain hV0 a n hgain
 
 /-- **Determinant ratio of the Gram matrix.** Let $d \ge 1$, let $V_0 \in \mathbb{R}^{d \times d}$
-be symmetric positive definite, let $L \ge 0$, let $a_0, a_1, \ldots \in \mathbb{R}^d$ be numbered
-from $0$ with $\lVert a_k \rVert_2 \le L$ for $k < n$, and let
+be symmetric positive definite, let $L \in \mathbb{R}$ (Lattimore and Szepesvári assume $L \ge 0$;
+dropping $L \ge 0$ is derived here), let $a_0, a_1, \ldots \in \mathbb{R}^d$ be numbered from $0$
+with $\lVert a_k \rVert_2^2 \le L^2$ for $k < n$, and let
 $V_t = V_0 + \sum_{k < t} a_k a_k^{\mathsf T}$. Then
 
 $$\log \frac{\det V_n}{\det V_0}
@@ -253,7 +254,7 @@ Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge Univers
 theorem log_det_ellipticalGram_ratio_le
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     {V0 : Matrix ι ι ℝ} (hV0 : V0.PosDef) (a : ℕ → ι → ℝ)
-    {L : ℝ} (_hL : 0 ≤ L) (n : ℕ)
+    {L : ℝ} (n : ℕ)
     (ha : ∀ k < n, a k ⬝ᵥ a k ≤ L ^ 2) (hd : 0 < Fintype.card ι) :
     Real.log ((ellipticalGram V0 a n).det / V0.det) ≤
       (Fintype.card ι : ℝ) *
@@ -315,8 +316,9 @@ theorem log_det_ellipticalGram_ratio_le
         Real.log_pow _ _
 
 /-- **Elliptical potential lemma.** Let $d \ge 1$, let $V_0 \in \mathbb{R}^{d \times d}$ be
-symmetric positive definite, let $L \ge 0$ and let $a_1, \dots, a_n \in \mathbb{R}^d$ satisfy
-$\lVert a_t \rVert_2 \le L$, and let $V_t = V_0 + \sum_{s \le t} a_s a_s^{\mathsf T}$. Then
+symmetric positive definite, let $L \in \mathbb{R}$ (Lattimore and Szepesvári assume $L \ge 0$;
+dropping $L \ge 0$ is derived here), let $a_1, \dots, a_n \in \mathbb{R}^d$ satisfy
+$\lVert a_t \rVert_2^2 \le L^2$, and let $V_t = V_0 + \sum_{s \le t} a_s a_s^{\mathsf T}$. Then
 
 $$\sum_{t=1}^n \min\big(1, \lVert a_t \rVert_{V_{t-1}^{-1}}^2\big)
   \le 2 \log \frac{\det V_n}{\det V_0}
@@ -331,7 +333,7 @@ Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge Univers
 theorem elliptical_potential_lemma
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     {V0 : Matrix ι ι ℝ} (hV0 : V0.PosDef) (a : ℕ → ι → ℝ)
-    {L : ℝ} (hL : 0 ≤ L) (n : ℕ)
+    {L : ℝ} (n : ℕ)
     (ha : ∀ k < n, a k ⬝ᵥ a k ≤ L ^ 2) (hd : 0 < Fintype.card ι) :
     ∑ k ∈ Finset.range n, ellipticalPotential V0 a k ≤
         2 * Real.log ((ellipticalGram V0 a n).det / V0.det) ∧
@@ -340,7 +342,7 @@ theorem elliptical_potential_lemma
           Real.log ((V0.trace + (n : ℝ) * L ^ 2) /
             ((Fintype.card ι : ℝ) * V0.det ^ ((Fintype.card ι : ℝ)⁻¹))) := by
   refine ⟨sum_ellipticalPotential_le_two_log_det_ratio hV0 a n, ?_⟩
-  have h := log_det_ellipticalGram_ratio_le hV0 a hL n ha hd
+  have h := log_det_ellipticalGram_ratio_le hV0 a n ha hd
   have h2 := mul_le_mul_of_nonneg_left h (show (0 : ℝ) ≤ 2 by norm_num)
   rwa [mul_assoc]
 

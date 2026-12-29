@@ -27,6 +27,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.StrongInequivalenceOfIanovSchemesDefs
 public import CSLibExt.Computability.Complexity.Karp.ThreeSat
+public import CSLibExt.Complexity.NPComplete.StrongInequivalenceOfIanovSchemesStrongInequivalenceOfIanovSchemesMemNP
 
 @[expose] public section
 
@@ -66,13 +67,6 @@ reduction `Cslib.Complexity.PolyManyOneRed` from 3SAT (`Cslib.Complexity.Karp.sa
 turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
 membership.
 -/
-
-/-- **STRONG INEQUIVALENCE OF IANOV SCHEMES belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time.
-
-For membership: Rutledge (1964), per Garey and Johnson (1979), [PO16]. -/
-public theorem_wanted strongInequivalenceOfIanovSchemes_mem_NP :
-    strongInequivalenceOfIanovSchemesDec ∈ Cslib.Complexity.NP
 
 /-- **3SAT reduces to STRONG INEQUIVALENCE OF IANOV SCHEMES.** The reduction is polynomial-time
 and preserves the decision on every bit string.

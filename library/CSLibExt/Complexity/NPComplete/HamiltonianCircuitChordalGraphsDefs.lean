@@ -17,9 +17,9 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT on chordal graphs: definitions
 
-These are the definitions that the statements of
-`WantedExt.Complexity.NPComplete.HamiltonianCircuitChordalGraphsWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+In `CSLibExt.Complexity.NPComplete`, these definitions are used by
+`HamiltonianCircuitChordalGraphsMemNP` and
+`HamiltonianCircuitChordalGraphsSatDecPolyManyOneRedHamiltonianCircuitChordalGraphs`.
 
 INSTANCE: a chordal graph `G = (V, E)`, that is, a graph in which every cycle of length at least
 `4` has a chord.

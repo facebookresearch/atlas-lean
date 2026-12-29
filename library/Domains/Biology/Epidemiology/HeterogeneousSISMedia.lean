@@ -444,7 +444,7 @@ private theorem physical_invariant (hn : 0 < n) (hp : ∀ k, 0 ≤ P.p k)
   intro t ht
   have hgr := TubeBootstrap.tube_bootstrap (f := z) (g := x)
     (v := fun _ => P.field) (g' := fun s => P.field (x s)) (K := K)
-    (ε := 0) (δ := 0) (margin := r) ht le_rfl hr
+    (ε := 0) (δ := 0) (margin := r) (T := t) le_rfl hr
     (by simpa [gronwallBound_ε0] using hr)
     (fun s hs => hK.mono (hball s hs.1))
     (fun s hs => (hz s hs.1).continuousAt.continuousWithinAt)

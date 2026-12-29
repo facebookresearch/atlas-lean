@@ -1,6 +1,6 @@
 # Prime- and squarefree-weighted power sums of type II alternating hyperharmonic numbers
 
-Let $\alpha, m, q, k, r \ge 1$ be integers. Let $p_\ell$ be the $\ell$-th prime ($p_1 = 2$) and
+Let $\alpha, m \ge 0$ and $q, k, r \ge 1$ be integers (Li assumes $\alpha, m \ge 1$; extending to $\alpha, m \in \mathbb{N}$ is derived here). Let $p_\ell$ be the $\ell$-th prime ($p_1 = 2$) and
 $p_{\ell,k}$ the $\ell$-th squarefree number with exactly $k$ prime factors. Let
 $H_n^{(q,r,2)}$ be the signed iterated partial sum of order $r$, with constant signs, of the
 alternating generalized harmonic numbers $\bar H_n^{(q)} = \sum_{j=1}^{n} (-1)^{j-1} j^{-q}$, and

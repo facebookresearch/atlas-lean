@@ -28,6 +28,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.UniformMachinesReleaseMakespanDefs
+public import CSLibExt.Complexity.NPComplete.UniformMachinesReleaseMakespanSatDecPolyManyOneRedUniformMachinesReleaseMakespan
 
 @[expose] public section
 
@@ -77,16 +78,5 @@ every fixed number `m ≥ 2` of machines.** A yes-instance has a polynomially bo
 checkable in polynomial time. -/
 public theorem_wanted uniformMachinesReleaseMakespan_mem_NP (m : ℕ) (hm : 2 ≤ m) :
     uniformMachinesReleaseMakespanDec m ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to UNIFORM PARALLEL MACHINE SCHEDULING with release dates (`Qm|r_i|C_max`) for
-every fixed number `m ≥ 2` of machines.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Brucker and Knust, class "Parallel machine problems without
-preemption"; Lenstra, Rinnooy Kan and Brucker (1977), Theorem 3(a); Garey and Johnson (1979),
-[SS8]. -/
-public theorem_wanted satDec_polyManyOneRed_uniformMachinesReleaseMakespan (m : ℕ) (hm : 2 ≤ m) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (uniformMachinesReleaseMakespanDec m)
 
 end MetaMathlibExt.Complexity.NPComplete.UniformMachinesReleaseMakespan

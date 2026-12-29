@@ -363,7 +363,6 @@ for cumulative input `R` and cumulative output `R'` linked via an arbitrary inte
 at most `T₁ + T₂ + b / min R₁ R₂` at every time. -/
 theorem delay_concat_rateLatency {R Rmid R' : ℝ≥0 → ℝ≥0} {r b : ℝ≥0}
     {R₁ R₂ T₁ T₂ : ℝ≥0} (hR : IsCumulativeFlow R)
-    (hR' : IsCumulativeFlow R')
     (hα : IsArrivalCurve R (tokenBucket r b))
     (hβ₁ : IsServiceCurve R Rmid (rateLatency R₁ T₁))
     (hβ₂ : IsServiceCurve Rmid R' (rateLatency R₂ T₂))
@@ -374,7 +373,7 @@ theorem delay_concat_rateLatency {R Rmid R' : ℝ≥0 → ℝ≥0} {r b : ℝ≥
   · have hβ : IsServiceCurve R R' (convCurve (rateLatency R₁ T₁) (rateLatency R₂ T₂)) :=
       serviceCurve_concat hβ₁ hβ₂
     rw [convCurve_rateLatency] at hβ
-    have h := delay_le_hdev hR hR' hα hβ t
+    have h := delay_le_hdev hR hα hβ t
     rw [hdev_tokenBucket_rateLatency hr hRpos hpos] at h
     exact h
   · push Not at hpos
@@ -392,7 +391,6 @@ output `R'` (with an arbitrary intermediate function `Rmid`) when the two rate-l
 swapped, with `r ≤ min R₁ R₂` and `0 < min R₁ R₂`. -/
 theorem delay_concat_rateLatency_swap {R Rmid R' : ℝ≥0 → ℝ≥0} {r b : ℝ≥0}
     {R₁ R₂ T₁ T₂ : ℝ≥0} (hR : IsCumulativeFlow R)
-    (hR' : IsCumulativeFlow R')
     (hα : IsArrivalCurve R (tokenBucket r b))
     (hβ₁ : IsServiceCurve R Rmid (rateLatency R₂ T₂))
     (hβ₂ : IsServiceCurve Rmid R' (rateLatency R₁ T₁))
@@ -400,7 +398,7 @@ theorem delay_concat_rateLatency_swap {R Rmid R' : ℝ≥0 → ℝ≥0} {r b : �
     (t : ℝ≥0) :
     delay R R' t ≤ ((T₁ + T₂ + b / min R₁ R₂ : ℝ≥0) : ℝ≥0∞) := by
   have h := delay_concat_rateLatency (R₁ := R₂) (R₂ := R₁) (T₁ := T₂) (T₂ := T₁)
-    hR hR' hα hβ₁ hβ₂ (min_comm R₁ R₂ ▸ hr) (min_comm R₁ R₂ ▸ hRpos) t
+    hR hα hβ₁ hβ₂ (min_comm R₁ R₂ ▸ hr) (min_comm R₁ R₂ ▸ hRpos) t
   rw [min_comm R₂ R₁, add_comm T₂ T₁] at h
   exact h
 

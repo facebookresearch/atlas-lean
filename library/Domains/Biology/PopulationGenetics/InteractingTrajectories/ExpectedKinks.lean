@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.PopulationGenetics.InteractingTrajectories.ContinuedLines
 public import Domains.Biology.PopulationGenetics.InteractingTrajectories.Poisson
 import Domains.Biology.PopulationGenetics.InteractingTrajectories.Resident
 import MathlibExt.Probability.Distributions.PoissonKernel
@@ -173,9 +174,14 @@ private lemma meas_slope (h : ∀ i ≤ n, MeasLine fun x => L x i) (hu : Measur
   simp only [Function.comp_apply, id_eq, f, dite_eq_left (tops_nonempty _ _ _), envSlope]
   exact Finset.sup'_congr _ rfl fun i hi => (ite_eq_left (mem_tops.mp hi).1).symm
 
-private lemma meas_line {b c : X → ℕ → ℝ} (hb : ∀ i, Measurable fun x => b x i)
+/-- **Measurability of continued lines.** For coordinatewise measurable birth times and initial
+slopes, each continued line has measurable slope and measurable value at any measurable time. -/
+public lemma _root_.Domains.Biology.PopulationGenetics.InteractingTrajectories.measurable_line
+    {b c : X → ℕ → ℝ} (hb : ∀ i, Measurable fun x => b x i)
     (hc : ∀ i, Measurable fun x => c x i) (i : ℕ) :
-    MeasLine fun x => line (b x) (c x) i := by
+    Measurable (fun x => (line (b x) (c x) i).b) ∧ ∀ v : X → ℝ, Measurable v →
+      Measurable fun x => (line (b x) (c x) i).eval (v x) := by
+  change MeasLine fun x => line (b x) (c x) i
   induction i using Nat.strong_induction_on with
   | _ i ih =>
     cases i with
@@ -215,7 +221,7 @@ private lemma meas_charges {b c : X → ℕ → ℝ} (hb : ∀ i, Measurable fun
     Measurable fun x => charges k (b x) (c x) T := by
   classical
   let L x := line (b x) (c x)
-  have h : ∀ i, MeasLine fun x => L x i := meas_line hb hc
+  have h : ∀ i, MeasLine fun x => L x i := measurable_line hb hc
   apply measurable_finset_iff.mpr
   rintro ⟨i, j⟩
   simp only [charges, mem_filter]
@@ -544,7 +550,10 @@ private lemma run_measure (hg : ∀ i, HasLaw (G i) (expMeasure r) P)
 /-! ### Measurability and mean of the stopped count -/
 
 omit [MeasurableSpace Ω] in
-private lemma ordered {ω : Ω} (hg : ∀ i, 0 < G i ω) (ha : ∀ i, 0 < A i ω) (n : ℕ) :
+/-- **Ordered Poissonian input.** On a path with positive gaps and initial slopes, the first `n`
+arrival times and their slopes form an ordered input for every `n`. -/
+public lemma _root_.Domains.Biology.PopulationGenetics.InteractingTrajectories.pitBirth_isOrdered
+    {ω : Ω} (hg : ∀ i, 0 < G i ω) (ha : ∀ i, 0 < A i ω) (n : ℕ) :
     IsOrderedInput n (pitBirth G ω) (fun i => A i ω) := by
   have hm : StrictMono (pitBirth G ω) := PoissonProcess.arrivalTime_strictMono hg
   have hz : pitBirth G ω 0 = 0 := PoissonProcess.arrivalTime_zero _ _
@@ -570,7 +579,7 @@ private lemma measurable_kinks (hr : 0 < r) (hg : ∀ i, HasLaw (G i) (expMeasur
   refine ((Measurable.of_discrete (f := fun n : ℕ => (n : ℝ≥0∞))).comp_aemeasurable
     (hF.comp_aemeasurable ((hb.prodMk hm).prodMk hn))).congr ?_
   filter_upwards [PoissonProcess.ae_interarrival_pos hr hg, hpos] with ω hω haω
-  simp only [Function.comp_apply, F, pitKinks, kinks_eq (ordered hω haω _)]
+  simp only [Function.comp_apply, F, pitKinks, kinks_eq (pitBirth_isOrdered hω haω _)]
 
 omit [IsProbabilityMeasure P] in
 private lemma sum_probabilities {ι : Type*} [Countable ι] (E : ι → Set Ω)
@@ -626,7 +635,7 @@ private lemma bound_by_runs (hr : 0 < r) (hg : ∀ i, HasLaw (G i) (expMeasure r
   apply lintegral_mono_ae
   filter_upwards [PoissonProcess.ae_interarrival_pos hr hg, hpos] with ω hω haω
   let C := charges (pitCount G T ω) (pitBirth G ω) (fun i => A i ω) T
-  have ht := ordered hω haω (pitCount G T ω)
+  have ht := pitBirth_isOrdered hω haω (pitCount G T ω)
   rw [pitKinks, kinks_eq ht, ← card_image_of_injective C code_inj]
   apply le_trans _ (sum_le_tsum (C.image code))
   have hx (z : Label) (hz : z ∈ C.image code) : (E z).indicator (1 : Ω → ℝ≥0∞) ω = 1 := by

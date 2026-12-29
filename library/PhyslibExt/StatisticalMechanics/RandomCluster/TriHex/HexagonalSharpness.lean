@@ -594,7 +594,7 @@ lemma hexagonalBox_differential_inequality
     (hexagonalBoxGraph n) (hexagonalBoxBoundaryGraph n) (fun _ => 1)
     (fun _ => by norm_num) q beta beta0 hq hbeta hbeta0
     (hexagonalBoxEndU n) (hexagonalBoxEndV n)
-    (hexagonalBox_end_coherent n) (hexagonalBoxRoot n)
+    (hexagonalBoxRoot n)
     (Finset.univ : Finset (hexagonalBoxGraph n).edgeSet).toList
     (by simp) (hexagonalBoxShell n) (hexagonalBoxShell n)
     (by simp) (by simp) (by

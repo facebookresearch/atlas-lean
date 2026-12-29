@@ -37,6 +37,22 @@ The empirical measures agree pathwise in this coupling. The unordered dynamics a
 
 For the mixture assertion, start the consistent family with the conditionally iid initial laws. At each fixed time, restriction consistency and exchangeability give consistent exchangeable finite-dimensional laws. Their infinite extension satisfies the finite-alphabet de Finetti theorem, yielding $\nu_t$. De Finetti's theorem for binary sequences alone does not give the finite-alphabet case.
 
+## Depends on
+
+- [Poisson processes for the reproduction clocks](../../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
+- [Poisson random measures for the marked mutation events](../../../../Probability/infinite-divisibility-regular-variation/levy-processes-and-functional-limits/poisson-random-measure-with-sigma-finite-intensity.md)
+- [Rate matrix of a finite chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
+- [Finite-chain path law with a random start](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/ctmc-path-measure.md)
+- [Empirical measure of a sample](../../../../Probability/large-deviations/sanov-s-theorem/sample-empirical-measure.md)
+
+## Proof depends on
+
+- [Finite sums of independent Poisson counts](../../../../Probability/distributions/discrete/poisson-laws-and-binomial-thinning/poisson-distribution/has-law-sum-poisson-measure.md)
+- [Poisson construction of finite Markov chains by random maps](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/poisson-maps-for-finite-markov-chains.md)
+- [Kolmogorov extension for the fixed-time laws](../../../../Probability/foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
+- [Dynkin's π–λ theorem for cylinder events](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
+- [de Finetti's theorem for standard Borel spaces, applied to the finite alphabet](../../../../Probability/foundations/exchangeable-sequences/de-finetti-theorem-for-exchangeable-sequences-in.md)
+
 ## Related topics
 
 - [Moran model](../../moran-model/README.md)
@@ -49,3 +65,5 @@ This is the finite-type, shifting/inserting construction. Etheridge's non-shifti
 
 - M. Birkner, *Stochastic population models*, lecture notes, Johannes Gutenberg-Universität Mainz, 2025/26, <https://www.staff.uni-mainz.de/birkner/SPM2526/StochPopModels_25-26.pdf>, Sec. 1.5, (1.25)–(1.29), Lemma 1.5.1 and its permutation proof (1.30)–(1.34); Remark 1.5.4 for the fixed-time de Finetti step.
 - A. Etheridge, *Diffusion process models in mathematical genetics*, lecture notes, Definition 2.1 and Remark 2.2, for comparison with the non-shifting convention only.
+- M. Birkner, J. Blath, M. Möhle, M. Steinrücken and J. Tams, [*A modified lookdown construction for the Xi-Fleming-Viot process with mutation and populations with recurrent bottlenecks*](https://arxiv.org/abs/0808.0412v2), arXiv:0808.0412v2 (2008), §2.2, (2.5), and §2.3, pp. 14–15, for the permutation convention, mutation marks and binary insertion events in (2.22). The finite-type result with the stated clock rates is derived here, including the path-law identification and the two-level covariance example with $\theta=0$.
+- N. Berestycki, [*Recent Progress in Coalescent Theory*](https://arxiv.org/abs/0909.3985v1), lecture notes, arXiv:0909.3985v1 (2009), §1.1, p. 10, opening of the proof sketch of Theorem 1.1, for the conditional iid formulation of de Finetti's theorem for real-valued sequences.

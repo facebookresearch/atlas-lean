@@ -246,13 +246,6 @@ def checkBoundedUntilG (P : S → S → ℚ) (A B : Finset S) (k : ℕ) (s : S)
     (c : Cmp) (q : ℚ) : Bool :=
   if stochastic P then checkBoundedUntil P A B k s c q else false
 
-omit [DecidableEq S] in
-/-- The guarded next-step checker rejects every invalid matrix. -/
-theorem checkNextG_invalid (P : S → S → ℚ) (h : stochastic P = false)
-    (A : Finset S) (s : S) (c : Cmp) (q : ℚ) :
-    checkNextG P A s c q = false := by
-  simp only [checkNextG, h, Bool.false_eq_true, ite_false]
-
 /-- The guarded bounded-until checker rejects every invalid matrix. -/
 theorem checkBoundedUntilG_invalid (P : S → S → ℚ)
     (h : stochastic P = false) (k : ℕ) (s : S) (c : Cmp) (q : ℚ) :

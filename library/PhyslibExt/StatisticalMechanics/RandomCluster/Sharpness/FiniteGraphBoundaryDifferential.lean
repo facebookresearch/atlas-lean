@@ -520,7 +520,7 @@ lemma activeBC_openCross_differential_inequality
     (J : Sym2 V → Real) (hJ : ∀ e, 0 < J e)
     (q beta beta0 : Real) (hq : 1 ≤ q) (hbeta : 0 < beta)
     (hbeta0 : beta ≤ beta0)
-    (endU endV : G.edgeSet → V) (_hcoh : ∀ e, e.1 = s(endU e, endV e))
+    (endU endV : G.edgeSet → V)
     (o : V) (l : List G.edgeSet) (hl : ∀ e, e ∈ l)
     (shell disc : Nat → Finset V)
     (hdiscSub : ∀ k, ∀ x ∈ disc k, x ∈ shell k)

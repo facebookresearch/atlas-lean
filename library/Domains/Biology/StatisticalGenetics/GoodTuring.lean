@@ -13,17 +13,21 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Data.Fintype.Pi
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# The Good–Turing identity for the missing mass
+# The Good–Turing identities
 
 Draw an independent sample `ω : Fin N → α` of size `N` from a distribution `p` on a finite set
 `α` of species. This file defines the probability `sampleProb p ω` of the ordered sample, the
 number `count ω a` of occurrences of the species `a`, the number `freqOfFreq ω r` of species seen
 exactly `r` times, their total population frequency `massSeen p ω r`, and the expectation
 `expect N p f` over samples of size `N`. It proves Good's exact identity for the missing mass,
-`E[M₀(N)] = E[n₁(N + 1)] / (N + 1)` (`expect_missingMass`).
+`E[M₀(N)] = E[n₁(N + 1)] / (N + 1)` (`expect_missingMass`), and, for every `r`, the identity
+`E[M_r(N)] = (r + 1) E[n_{r+1}(N + 1)] / (N + 1)` for the total population frequency `M_r` of the
+species seen exactly `r` times (`expect_massSeen`). The second identity holds for every
+real-valued `p`, with the same definitions (`expect_massSeen_eq_expect_freqOfFreq`).
 
 ## References
 
@@ -200,5 +204,80 @@ public theorem expect_missingMass {α : Type*} [Fintype α] [DecidableEq α] (p 
   rw [expect_massSeen_zero, expect_freqOfFreq_one]
   have hN : (N + 1 : ℝ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero N
   exact (mul_div_cancel_left₀ _ hN).symm
+
+-- `r + 1` times the weight of the size-`(N + 1)` samples with exactly `r + 1` occurrences of `a`
+-- is `N + 1` times `p a` times the weight of the size-`N` samples with exactly `r` occurrences.
+private theorem succ_mul_countWeight_succ {α : Type*} [Fintype α] [DecidableEq α]
+    (N : ℕ) (p : α → ℝ) (a : α) (r : ℕ) :
+    (r + 1 : ℝ) * countWeight (N + 1) p a (r + 1) = (N + 1) * (p a * countWeight N p a r) := by
+  induction N generalizing r with
+  | zero =>
+    have h0 (k : ℕ) : countWeight 0 p a (k + 1) = 0 := by simp [countWeight, count]
+    rw [countWeight_succ, h0]
+    cases r with
+    | zero => simp
+    | succ r => simp [h0]
+  | succ N ih =>
+    cases r with
+    | zero =>
+      simp only [Nat.cast_zero, zero_add, one_mul]
+      rw [countWeight_one, countWeight_zero]
+      ring
+    | succ r =>
+      have hX := countWeight_succ N p a r
+      have h1 := ih r
+      have h2 := ih (r + 1)
+      rw [countWeight_succ (N + 1) p a (r + 1)]
+      push_cast at h2 ⊢
+      linear_combination p a * h1 + (∑ b with b ≠ a, p b) * h2 - ((N : ℝ) + 1) * p a * hX
+
+/-- **Good–Turing identity for species seen $r$ times, with arbitrary real weights.** Let
+$\alpha$ be a finite set of species, $p : \alpha \to \mathbb{R}$ any function (its values need
+not be nonnegative or sum to $1$), and $N$ and $r$ natural numbers. Write $\alpha^n$ for the set
+of sequences $\omega = (\omega_1, \dots, \omega_n)$ of $n$ species. Give such a sequence the
+weight $w(\omega) = p(\omega_1) \cdots p(\omega_n)$, which is $1$ when $n = 0$, and for each
+species $a$ let $c_a(\omega)$ be the number of indices $j$ with $\omega_j = a$. Then
+
+$$
+\sum_{\omega \in \alpha^N} w(\omega) \sum_{a :\, c_a(\omega) = r} p(a)
+= \frac{r + 1}{N + 1} \sum_{\omega \in \alpha^{N + 1}} w(\omega) \, \#\{a : c_a(\omega) = r + 1\}.
+$$
+
+Source: derived here. -/
+public theorem expect_massSeen_eq_expect_freqOfFreq {α : Type*} [Fintype α] [DecidableEq α]
+    (p : α → ℝ) (N r : ℕ) :
+    expect N p (fun ω => massSeen p ω r) =
+      (r + 1) * expect (N + 1) p (fun ω => (freqOfFreq ω (r + 1) : ℝ)) / (N + 1) := by
+  have hL : expect N p (fun ω => massSeen p ω r) = ∑ a, p a * countWeight N p a r := by
+    simp [massSeen, sum_filter, expect_sum_count_eq]
+  have hR : expect (N + 1) p (fun ω => (freqOfFreq ω (r + 1) : ℝ)) =
+      ∑ a, countWeight (N + 1) p a (r + 1) := by
+    simp_rw [freqOfFreq, card_filter]
+    push_cast
+    rw [expect_sum_count_eq]
+    simp_rw [one_mul]
+  have hN : (N + 1 : ℝ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero N
+  rw [hL, hR, mul_sum, eq_div_iff hN, sum_mul]
+  refine sum_congr rfl fun a _ => ?_
+  rw [succ_mul_countWeight_succ]
+  ring
+
+-- The hypotheses `hp` and `hp₁` belong to the statement and are kept, but the proof does not use
+-- them: the identity holds for every real-valued `p` (`expect_massSeen_eq_expect_freqOfFreq`).
+-- The unused-variables linter is off for this reason.
+set_option linter.unusedVariables false in
+/-- **The Good–Turing identity for species seen `r` times** (Good 1953, eq. 15 multiplied by
+eq. 11, in total-mass form; its approximation is eq. 6): let `p` be a probability distribution
+on a finite set of species (every `p(a) ≥ 0`, `∑ p(a) = 1`), `N` a sample size and `r` a natural
+number. Then the expected total probability of the species seen exactly `r` times in a sample of
+size `N` equals `(r + 1) E[n_{r+1}(N + 1)] / (N + 1)`.
+
+Source: Good (1953), eqs. 15, 11 and 6. -/
+@[nolint unusedArguments]
+public theorem expect_massSeen {α : Type*} [Fintype α] [DecidableEq α] (p : α → ℝ)
+    (hp : ∀ a, 0 ≤ p a) (hp₁ : ∑ a, p a = 1) (N r : ℕ) :
+    expect N p (fun ω => massSeen p ω r) =
+      (r + 1) * expect (N + 1) p (fun ω => (freqOfFreq ω (r + 1) : ℝ)) / (N + 1) :=
+  expect_massSeen_eq_expect_freqOfFreq p N r
 
 end WantedExt.Biology.StatisticalGenetics.GoodTuringWanted

@@ -8,17 +8,6 @@ $$
 
 The suprema are taken in $\{-\infty, 0, 1, 2, \dots\} \cup \{\infty\}$, where the Krull dimension also lives, so that the supremum of the empty set is $-\infty$; the zero ring has no prime ideals and dimension $-\infty$.
 
-## Depends on
-
-- [Krull dimension of a commutative semiring](krull-dimension.md)
-- [Height of a prime ideal](height-of-prime-ideal.md)
-
-## Proof depends on
-
-- [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
-- [The height of a prime ideal of a commutative ring equals the Krull dimension of the localization at it](../height-equals-dimension-localization.md)
-
 ## Remarks
 
 - For nonzero $R$, Gathmann, Remark 11.5 (c), gives the supremum over maximal ideals both as $\sup_{\mathfrak m} \dim R_{\mathfrak m}$ and as $\sup_{\mathfrak m} \operatorname{codim} \mathfrak m$. The convention for the empty spectrum is not given there.

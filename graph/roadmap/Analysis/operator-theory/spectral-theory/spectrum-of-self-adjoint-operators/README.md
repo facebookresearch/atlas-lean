@@ -34,3 +34,4 @@
 ## Half-line differential operators
 
 - [Boundary angle on the free half-line](boundary-angle-on-the-free-half-line/README.md)
+- [Periodic interval band edges](periodic-interval-band-edges-and-zeros/README.md)

@@ -18,6 +18,14 @@ public import MathlibExt.NumberTheory.ReciprocalRootDistanceSum
 public import MathlibExt.NumberTheory.ModularInverseProductMeanWeightedRootDistance
 public import MathlibExt.NumberTheory.DivisorGCDSum
 public import MathlibExt.NumberTheory.ModularProductEstimate
+public import MathlibExt.NumberTheory.ModularInverseProductMeanModularProductSumOddEstimate
+
+/-!
+# Remaining estimates for modular product sums
+
+The targets concern the two-factor sum, the twisted fourth moment of weighted odd characters,
+and a weighted Kloosterman sum.
+-/
 
 namespace MetaMathlibExt
 
@@ -66,22 +74,6 @@ public theorem xuZhangConstant_prime {p : ℕ} (hp : p.Prime) :
       1 + (2 * (p : ℝ) ^ 3 + (p : ℝ) ^ 2 - 1) / (((p : ℝ) ^ 2 + 1) * ((p : ℝ) ^ 2 + p + 1)) -
         1 / ((p : ℝ) ^ 2 + p + 1) := by
   simp [xuZhangConstant, hp.primeFactors, hp.factorization_self]
-
-/-- **Estimate for the modular product sum $S_k(n, m)$ at odd moduli.** Let $\varphi$ be Euler's
-totient function and $S_k(n, m)$ the modular product sum. For every natural number $k \ge 4$
-there is a real constant $C_k$ such that for every odd natural number $n \ge 3$ and every natural
-number $m$ with $\gcd(m, n) = 1$,
-
-$$\left| S_k(n, m) - \frac{n^k \varphi(n)^{k-1}}{2^k} \right| \le
-C_k \, n^{3(k-2)/2} \varphi(n)^3 (\log n)^{k-4} (\log \log n)^2.$$
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, Theorem 2. -/
-public theorem_wanted modularProductSum_odd_estimate {k : ℕ} (hk : 4 ≤ k) :
-    ∃ C : ℝ, ∀ n m : ℕ, 3 ≤ n → Odd n → Nat.Coprime m n →
-      |(modularProductSum k n m : ℝ) - (n : ℝ) ^ k * (n.totient : ℝ) ^ (k - 1) / 2 ^ k| ≤
-        C * (n : ℝ) ^ ((3 * ((k : ℝ) - 2)) / 2) * (n.totient : ℝ) ^ 3 *
-          Real.log n ^ (k - 4) * Real.log (Real.log n) ^ 2
 
 /-- **Explicit estimate for the modular product sum $S_2(n, m)$.** Let $\varphi$ be Euler's
 totient function, $\tau(n)$ the number of divisors of $n$,

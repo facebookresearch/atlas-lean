@@ -45,7 +45,13 @@ bimatrix game is the two-player case of Nash's theorem, proved from Brouwer's th
   pure row or pure column payoffs, respectively.
 * `bilinPayoff_add_const`, `isBimatrixNash_add_const_iff`: a constant shift adds that constant to
   the expected payoff; shifting each player's matrix separately preserves the equilibria.
+* `bilinPayoff_swap`, `bilinPayoff_eq_sub_of_add_eq`: transposing the matrix and swapping the
+  strategies keeps the expected payoff; if `A + B` is a constant matrix, the expected payoff of `B`
+  is that constant minus the expected payoff of `A`.
 * `isBimatrixNash_iff_forall_pure_deviation_le`: pure deviations suffice to check equilibrium.
+* `IsBimatrixNash.row_payoff_eq_bilinPayoff`, `IsBimatrixNash.col_payoff_eq_bilinPayoff`: at an
+  equilibrium, every pure strategy in the support of a player's mixed strategy earns that player's
+  expected payoff.
 * `bestResponses₁`, `bestResponses₂`, `IsNondegenerate`: pure best responses and
   nondegenerate games.
 * `isCompletelyLabelled_correspondence`: with positive payoffs, the completely labelled pairs of
@@ -998,6 +1004,54 @@ theorem isBimatrixNash_iff (A B : M → N → ℝ) (x : StdSimplex ℝ M) (y : S
   refine (Iff.and (optimal_iff _ x) (optimal_iff _ y)).trans ?_
   simp [bestResponses₁, bestResponses₂]
 
+/-- **Rows in the support of an equilibrium earn the equilibrium payoff.** Let $M$ and $N$ be
+finite sets, let $A$ and $B$ be real matrices with rows indexed by $M$ and columns indexed by $N$,
+and let $x$ and $y$ be mixed strategies, that is probability vectors, on $M$ and on $N$. Suppose
+that $(x, y)$ is a Nash equilibrium of the bimatrix game in which the row player receives $A$ and
+the column player receives $B$: neither player can raise their expected payoff by changing their
+own mixed strategy alone. Then every row $i$ with $x_i \neq 0$ earns, against $y$, the row
+player's expected payoff: $\sum_j A_{ij} y_j = \sum_k \sum_j x_k A_{kj} y_j$, with $j$ ranging
+over $N$ and $k$ over $M$.
+
+Source: derived here. -/
+theorem IsBimatrixNash.row_payoff_eq_bilinPayoff {A B : M → N → ℝ} {x : StdSimplex ℝ M}
+    {y : StdSimplex ℝ N} (h : IsBimatrixNash A B x y) {i : M} (hi : x.weights i ≠ 0) :
+    ∑ j, A i j * y.weights j = bilinPayoff A x y := by
+  have hbest : ∀ k, x.weights k ≠ 0 →
+      ∀ k', ∑ j, A k' j * y.weights j ≤ ∑ j, A k j * y.weights j := fun k hk => by
+    simpa [bestResponses₁] using ((isBimatrixNash_iff A B x y).1 h).1 k hk
+  rw [bilinPayoff_eq_left]
+  calc ∑ j, A i j * y.weights j = ∑ k, x.weights k * ∑ j, A i j * y.weights j := by
+        rw [← sum_mul, x.total_of_fintype, one_mul]
+    _ = ∑ k, x.weights k * ∑ j, A k j * y.weights j := sum_congr rfl fun k _ => by
+        by_cases hk : x.weights k = 0
+        · rw [hk, zero_mul, zero_mul]
+        · rw [le_antisymm (hbest k hk i) (hbest i hi k)]
+
+/-- **Columns in the support of an equilibrium earn the equilibrium payoff.** Let $M$ and $N$ be
+finite sets, let $A$ and $B$ be real matrices with rows indexed by $M$ and columns indexed by $N$,
+and let $x$ and $y$ be mixed strategies, that is probability vectors, on $M$ and on $N$. Suppose
+that $(x, y)$ is a Nash equilibrium of the bimatrix game in which the row player receives $A$ and
+the column player receives $B$: neither player can raise their expected payoff by changing their
+own mixed strategy alone. Then every column $j$ with $y_j \neq 0$ earns, against $x$, the column
+player's expected payoff: $\sum_i x_i B_{ij} = \sum_i \sum_l x_i B_{il} y_l$, with $i$ ranging
+over $M$ and $l$ over $N$.
+
+Source: derived here. -/
+theorem IsBimatrixNash.col_payoff_eq_bilinPayoff {A B : M → N → ℝ} {x : StdSimplex ℝ M}
+    {y : StdSimplex ℝ N} (h : IsBimatrixNash A B x y) {j : N} (hj : y.weights j ≠ 0) :
+    ∑ i, x.weights i * B i j = bilinPayoff B x y := by
+  have hbest : ∀ l, y.weights l ≠ 0 →
+      ∀ l', ∑ i, x.weights i * B i l' ≤ ∑ i, x.weights i * B i l := fun l hl => by
+    simpa [bestResponses₂] using ((isBimatrixNash_iff A B x y).1 h).2 l hl
+  rw [bilinPayoff_eq_right]
+  calc ∑ i, x.weights i * B i j = ∑ l, y.weights l * ∑ i, x.weights i * B i j := by
+        rw [← sum_mul, y.total_of_fintype, one_mul]
+    _ = ∑ l, y.weights l * ∑ i, x.weights i * B i l := sum_congr rfl fun l _ => by
+        by_cases hl : y.weights l = 0
+        · rw [hl, zero_mul, zero_mul]
+        · rw [le_antisymm (hbest l hl j) (hbest j hj l)]
+
 private lemma bestResponses₂_swap (A : M → N → ℝ) (y : StdSimplex ℝ N) :
     bestResponses₂ (Function.swap A) y = bestResponses₁ A y := by
   ext i
@@ -1449,6 +1503,19 @@ private theorem odd_ncard_of_pos (A B : M → N → ℝ) (hA : ∀ i j, 0 < A i 
 
 end Nash
 
+/-- **Expected payoff of the transposed matrix.** Let $M$ and $N$ be finite sets, let $C$ be a
+real matrix with rows indexed by $M$ and columns indexed by $N$, and let $x$ and $y$ be mixed
+strategies, that is probability vectors, on $M$ and on $N$. Then the expected payoff of the
+transpose $C^\top$, whose rows are indexed by $N$, at the pair $(y, x)$ equals the expected
+payoff of $C$ at $(x, y)$: $\sum_j \sum_i y_j C_{ij} x_i = \sum_i \sum_j x_i C_{ij} y_j$, with $i$
+ranging over $M$ and $j$ over $N$.
+
+Source: derived here. -/
+theorem bilinPayoff_swap (C : M → N → ℝ) (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) :
+    bilinPayoff (fun j i => C i j) y x = bilinPayoff C x y := by
+  rw [bilinPayoff_eq_left, bilinPayoff_eq_right]
+  exact sum_congr rfl fun j _ => congrArg _ (sum_congr rfl fun i _ => mul_comm _ _)
+
 section Shift
 
 /-- **Expected payoffs under a constant shift.** Adding `c` to every entry of a payoff matrix
@@ -1456,6 +1523,20 @@ adds `c` to the expected payoff at every pair of mixed strategies. -/
 lemma bilinPayoff_add_const (C : M → N → ℝ) (c : ℝ) (x : StdSimplex ℝ M)
     (y : StdSimplex ℝ N) : bilinPayoff (fun i j => C i j + c) x y = bilinPayoff C x y + c := by
   simp only [bilinPayoff, mul_add, add_mul, sum_add_distrib, ← mul_sum, ← sum_mul,
+    StdSimplex.total_of_fintype, mul_one, one_mul]
+
+/-- **Expected payoffs in a constant-sum game.** Let $M$ and $N$ be finite sets, let $c$ be a
+real number, and let $A$ and $B$ be real matrices with rows indexed by $M$ and columns indexed by
+$N$ such that $A_{ij} + B_{ij} = c$ for every row $i$ and every column $j$. Then for every mixed
+strategy $x$ on $M$ and every mixed strategy $y$ on $N$ (probability vectors on these sets), the
+expected payoff of $B$ at $(x, y)$ is $c$ minus that of $A$:
+$\sum_i \sum_j x_i B_{ij} y_j = c - \sum_i \sum_j x_i A_{ij} y_j$.
+
+Source: derived here. -/
+theorem bilinPayoff_eq_sub_of_add_eq {A B : M → N → ℝ} {c : ℝ} (hAB : ∀ i j, A i j + B i j = c)
+    (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) : bilinPayoff B x y = c - bilinPayoff A x y := by
+  obtain rfl : B = fun i j => c - A i j := funext₂ fun i j => eq_sub_of_add_eq' (hAB i j)
+  simp only [bilinPayoff, mul_sub, sub_mul, sum_sub_distrib, ← mul_sum, ← sum_mul,
     StdSimplex.total_of_fintype, mul_one, one_mul]
 
 /-- **Constant shifts preserve Nash equilibria.** For real payoff matrices `A`, `B` and reals

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/reaction-diffusion-on-concentration-dependent-growing-domains/density-eq-exp-integral.md"}], "id": "af_4888e0004cfb80b1792de792", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.GrowingDomain.density_eq_exp_integral"}}]}

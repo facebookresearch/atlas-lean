@@ -19,7 +19,7 @@ Scores that predict the effect of sequence changes or rank genes, guides and dru
 - [Class Pair Count swap](class-pair-count-swap.md)
 - [Class Pair Count mono](class-pair-count-mono.md)
 - [Sum class Pair Count](sum-class-pair-count.md)
-- [Class Pair Count le saturated](class-pair-count-le-saturated.md)
+- [Cardinality of finite sets is monotone under inclusion](class-pair-count-le-saturated.md)
 - [Class Pair Count eq saturated](class-pair-count-eq-saturated.md)
 - [Environment saturated](environment-saturated.md)
 - [Class Pair Count isometry](class-pair-count-isometry.md)

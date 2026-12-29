@@ -17,6 +17,9 @@ Every irreducible lattice in a connected center-free semisimple real Lie group o
 - [Margulis superrigidity over p-adic fields](p-adic-superrigidity.md)
 - [Borel density theorem](borel-density-theorem.md)
 - [Primewise denominator bounds give a common denominator](common-denominator-for-matrix-groups.md)
+- [Finite index on both sides of an intersection](../../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/commensurable-subgroups/finite-index-on-both-sides-of-an-intersection.md)
+- [Images of commensurable subgroups](../../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/commensurable-subgroups/images-of-commensurable-subgroups.md)
+- [Subgroup commensurability is transitive](../../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/commensurable-subgroups/subgroup-commensurability-is-transitive.md)
 
 ## Expansion
 

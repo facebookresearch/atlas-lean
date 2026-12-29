@@ -15,6 +15,7 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -62,6 +63,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.SchedulingWithIndividualDeadlines
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop Cslib.Complexity.PolynomialEncoding.StreamScan
+open Cslib.Complexity.PolynomialEncoding.FrameHelpers (posRaw notEmpty_eq)
 open Cslib.Complexity.PolynomialEncoding.FrameMap
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
@@ -301,9 +303,6 @@ private def transStepRaw (c q : List Bool) : Bool :=
 private def transRaw (P p : List Bool) : Bool :=
   allF transStepRaw (delimit p ++ P) P
 
-/-- A positive deadline `e`. -/
-private def posRaw (_ e : List Bool) : Bool := !e.isEmpty
-
 /-- A start time `s` before the deadline `e`. -/
 private def dueRaw (_ s e : List Bool) : Bool := decide (decodeNat s < decodeNat e)
 
@@ -327,13 +326,6 @@ private def checkRaw (x w : List Bool) : Bool :=
           (delimit [] ++ frameMarks (afterFrame w))))
 
 /-! ### The raw check reads the decoded instance -/
-
-private theorem not_isEmpty_eq (p : List Bool) : (!p.isEmpty) = decide (0 < decodeNat p) := by
-  cases p with
-  | nil => rfl
-  | cons b p =>
-    have h : decodeNat (b :: p) ≠ 0 := fun h => by simpa using (decodeNat_eq_zero_iff _).mp h
-    simp [Nat.pos_of_ne_zero h]
 
 private theorem pairOkRaw_eq {D b : List Bool} {l : List ℕ} {p : ℕ × ℕ}
     (hD : bitDecode D = some l) (hb : bitDecode b = some p) :
@@ -363,7 +355,7 @@ private theorem transRaw_eq {Pw b : List Bool} {P : List (ℕ × ℕ)} {p : ℕ 
 
 private theorem posRaw_eq (c : List Bool) {e : List Bool} {d : ℕ}
     (he : bitDecode (α := ℕ) e = some d) : posRaw c e = decide (0 < d) := by
-  rw [posRaw, not_isEmpty_eq, Option.some.inj he]
+  rw [posRaw, notEmpty_eq, Option.some.inj he]
 
 -- The start time at a binary index, on a decoded list of start times.
 private theorem decodeNat_frameAt {Sw : List Bool} {S : List ℕ} (h : bitDecode Sw = some S)
@@ -407,7 +399,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : SchedulingWithIndividualDeadl
   obtain ⟨hS, hL⟩ := decode_pair_fields hw
   have em : decodeNat (firstFrame x) = m := Option.some.inj hM
   simp only [checkRaw, check]
-  rw [not_isEmpty_eq, em, allF_decode hP fun b p hb => pairOkRaw_eq hD hb,
+  rw [notEmpty_eq, em, allF_decode hP fun b p hb => pairOkRaw_eq hD hb,
     allF_decode hP fun b p hb => irreflRaw_eq [] hb, allF_decode hP fun b p hb => transRaw_eq hP hb,
     allF_decode hD fun e d he => posRaw_eq [] he,
     all2_decode hS hD fun s e a d hs he => by

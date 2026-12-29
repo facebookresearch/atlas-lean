@@ -734,7 +734,7 @@ private lemma limit_char {μ : Measure ℝ} [IsProbabilityMeasure μ] {α p : �
   obtain ⟨hp, hpc⟩ := one_side (ν := μ) hα hα' hTB.1 hRV (fun x _ => rightTail_le_combinedTail μ x)
     (fun x hx => (signed_tails hRV hTB hx).1)
   obtain ⟨hm, hmc⟩ := one_side (ν := ρ) hα hα' (sub_nonneg.mpr hTB.2.1) hRV
-    (fun x _ => (hr x).trans_le (leftTail_le_combinedTail μ x))
+    (fun x _ => (hr x).trans_le (le_add_of_nonneg_left (rightTail_nonneg μ x)))
     (fun x hx => by simpa only [hr] using (signed_tails hRV hTB hx).2)
   have hmap {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
       [BorelSpace E] [SecondCountableTopology E] (g : ℝ → E) (hg : Measurable g) (n : ℕ) :

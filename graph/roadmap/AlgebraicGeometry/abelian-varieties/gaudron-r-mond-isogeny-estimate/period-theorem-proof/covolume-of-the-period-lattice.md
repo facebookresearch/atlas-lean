@@ -12,15 +12,7 @@ $$\operatorname{covol}(\Omega_A) = h^0(A, L).$$
 Gaudron and Rémond use this, after Bertrand and Philippon, in the proof of the [upper bound for an
 avoidance minimum](avoidance-minimum-upper-bound.md), for $A$ and for its abelian subvarieties.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the identification of the covolume of $\Omega_A$ for the norm of the Riemann form $H$ with the
-  Pfaffian of the alternating form $\operatorname{Im} H$ on $\Omega_A$, whose square is the order
-  of $K(L)$;
-- $\# K(L) = \deg \varphi_L = h^0(A, L)^2$ ([line bundles on abelian
-  varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), items 2 and 3).
+## Remarks
 
 Gaudron and Rémond cite D. Bertrand and P. Philippon, *Sous-groupes algébriques de groupes
 algébriques commutatifs*, Illinois J. Math. 32 (1988), 263–280, for the equality. Their list prints
@@ -37,9 +29,15 @@ paper.
   for $\Omega_A$
 - [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
   for the Riemann form
+- [The Riemann form is positive definite exactly for ample sheaves](../autissier-matrix-lemma-proof/riemann-form-positive-definite-iff-ample.md),
+  for the Euclidean structure on $t_A$
 
 ## Proof depends on
 
+- [Covolume and the Pfaffian of the Riemann form](covolume-and-riemann-pfaffian.md), for the
+  covolume as the absolute value of the Pfaffian
+- [The kernel of a polarization as a quotient of period lattices](polarization-kernel-and-period-lattice.md),
+  for the square of the Pfaffian as $\# K(L)(\mathbb{C}) = \deg \varphi_L$
 - [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for $\deg
   \varphi_L = h^0(A, L)^2$
 

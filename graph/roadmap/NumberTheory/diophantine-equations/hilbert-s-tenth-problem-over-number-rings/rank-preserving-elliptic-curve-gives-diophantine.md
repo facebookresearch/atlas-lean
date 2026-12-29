@@ -28,6 +28,9 @@ Conventions: the common rank may be any positive integer, not only $1$; the rank
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Normal subgroup](../../../GroupTheory/group-basics/normal-subgroup.md)
+- [Index of a subgroup](../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
+- [Multiplying by the index lands in a normal additive subgroup](../../../GroupTheory/orders-and-spectra/orders-of-group-elements/nsmul-index-mem.md)
 
 ## Expansion
 

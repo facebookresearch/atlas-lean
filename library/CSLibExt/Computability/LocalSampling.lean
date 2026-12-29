@@ -138,10 +138,6 @@ theorem run_oracle_congr {r r' : ℕ → Bool} {fuel : ℕ} {c : Configuration M
       rw [run_succ_of_code_eq_some hc, hstep, ih h1 fun j hj => hr j (by simp [hj])]
       rfl
 
-theorem length_le_of_eval_eq_some {m : ℕ} {r : Fin m → Bool} {N i t : ℕ} {b : Bool}
-    {qs : List ℕ} (h : eval M m r N i t = some (b, qs)) : qs.length ≤ t :=
-  length_le_of_run_eq_some h
-
 theorem eval_seed_congr {m : ℕ} {r r' : Fin m → Bool} {N i t : ℕ} {b : Bool} {qs : List ℕ}
     (h : eval M m r N i t = some (b, qs))
     (hr : ∀ j ∈ qs, seedOracle m r j = seedOracle m r' j) :
@@ -348,7 +344,7 @@ def locallySamplableDistributions : LocalSamplingTheory where
         D N = (Cslib.Probability.PMF.uniformOfFintype (Fin (m N) → Bool)).map (S N)
   sampler_iff _ _ _ := Iff.rfl
   distribution_iff _ _ := Iff.rfl
-  read_bound _ _ _ _ _ _ _ _ h := length_le_of_eval_eq_some h
+  read_bound _ _ _ _ _ _ _ _ h := length_le_of_run_eq_some h
   read_locality _ _ _ _ _ _ _ _ _ h hr := eval_seed_congr h hr
   uniform :=
     have ⟨M, hM⟩ := exists_eval_identity

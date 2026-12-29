@@ -10,16 +10,6 @@ $$
 
 The empty word represents the identity, an empty conjunction is true, and an empty quantifier prefix adds no quantifiers.
 
-## Depends on
-
-- [Group](../../group-basics/group.md)
-- [The first-order language of groups](../../../Logic/model-theory/first-order-language-of-groups/group-language.md)
-- [Complete theory of a first-order structure](../../../Logic/first-order-logic/theory-of-structure.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. Osin, "On the universal theory of torsion and lacunary hyperbolic groups", Groups – Complexity – Cryptology 1 (2009), no. 2, doi:10.1515/GCC.2009.311; arXiv:0903.3978v2, proof of Theorem 2.4, construction of the sentence and proof of both directions, p. 4.

@@ -91,7 +91,7 @@ Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rain
 Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Proposition 1
 (`integers-2024-A105-prop-1`). -/
 public theorem card_powMap_components_eq_two_iff_of_even
-    (p k : ℕ) [Fact p.Prime] (hk : Even k) (hk0 : 0 < k) :
+    (p k : ℕ) [Fact p.Prime] (hk0 : 0 < k) :
     Nat.card (Quot fun a b : ZMod p => ∃ m n : ℕ, a ^ k ^ m = b ^ k ^ n) = 2 ↔
       ∀ q : ℕ, q.Prime → q ∣ p - 1 → q ∣ k := by
   classical

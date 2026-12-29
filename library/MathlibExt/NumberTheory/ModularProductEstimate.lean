@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
 public import MathlibExt.NumberTheory.ModularInverseProductMeanModularProductSumTwoErrorLarge
 import Mathlib.Analysis.Fourier.ZMod
 import Mathlib.NumberTheory.DirichletCharacter.Bounds
@@ -19,10 +20,8 @@ import MathlibExt.NumberTheory.ReciprocalRootDistanceSum
 /-!
 # An explicit error bound for modular product sums
 
-Character orthogonality expresses the product sum in terms of powers of first moments.
-For primitive characters, Fourier transformation bounds the moment by a sum of reciprocal
-chord lengths. Lifting through a prime factor `p` costs at most `2` after normalising by
-the level. Only `2` and `3` can cost more than `√p`, and each can do so only once.
+For `k ≥ 3`, `n ≥ 2`, and `m` coprime to `n`, the error in the modular product sum is bounded
+in terms of the first moments of nonprincipal Dirichlet characters modulo `n`.
 -/
 
 namespace MetaMathlibExt
@@ -264,13 +263,16 @@ private lemma principal_moment (hn : 2 ≤ n) :
   rw [hm]
   linear_combination hs / 2
 
+-- The endpoint terms vanish when the modulus exceeds one.
+private lemma moment_eq_sum_Icc (hn : 2 ≤ n) (χ : DirichletCharacter ℂ n) :
+    moment χ = ∑ a ∈ Icc 1 n, (a : ℂ) * χ a := by
+  rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sub _ (by omega : 1 ≤ n + 1), sum_range_succ]
+  simp [moment, χ.map_zero' (by omega : n ≠ 1)]
+
 private lemma moment_pow (hn : 2 ≤ n) (χ : DirichletCharacter ℂ n) (k : ℕ) :
     moment χ ^ k = ∑ a ∈ Fintype.piFinset (fun _ : Fin k => Icc 1 n),
       ((∏ j, a j : ℕ) : ℂ) * χ (∏ j, a j : ℕ) := by
-  have h : moment χ = ∑ a ∈ Icc 1 n, (a : ℂ) * χ a := by
-    rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sub _ (by omega : 1 ≤ n + 1), sum_range_succ]
-    simp [moment, χ.map_zero' (by omega : n ≠ 1)]
-  rw [h, ← Fin.prod_const]
+  rw [moment_eq_sum_Icc hn, ← Fin.prod_const]
   rw [prod_univ_sum (fun _ : Fin k => Icc 1 n) (fun _ a => (a : ℂ) * χ a)]
   simp only [prod_mul_distrib, Nat.cast_prod, map_prod]
 
@@ -340,6 +342,22 @@ end ModularProductEstimate
 
 open ModularProductEstimate
 
+/-- **Weighted nonprincipal character sum.** For a nonprincipal Dirichlet character modulo
+`n ≥ 2`, the norm of its first moment on `[1, n]` is at most `2 √3 n^(3/2) log n`. -/
+public theorem norm_sum_mul_dirichletCharacter_le {n : ℕ} (hn : 2 ≤ n)
+    {χ : DirichletCharacter ℂ n} (hχ : χ ≠ 1) :
+    ‖∑ a ∈ Icc 1 n, (a : ℂ) * χ a‖ ≤ 2 * Real.sqrt 3 * (n : ℝ) ^ (3 / 2 : ℝ) * Real.log n := by
+  rw [← moment_eq_sum_Icc hn, show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num,
+    Real.rpow_add (by positivity), Real.rpow_one, ← Real.sqrt_eq_rpow,
+    mul_comm (2 * Real.sqrt 3) ((n : ℝ) * Real.sqrt n)]
+  refine (moment_bound hn hχ).trans ?_
+  have hd : (n.gcd 6 : ℝ) ≤ 6 := by exact_mod_cast Nat.gcd_le_right n (by decide : 0 < 6)
+  have hg : Real.sqrt (n.gcd 6) ≤ 2 * Real.sqrt 3 := by
+    apply (Real.sqrt_le_iff).mpr
+    refine ⟨by positivity, hd.trans ?_⟩
+    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+  gcongr
+
 /-- **Explicit estimate for the modular product sum $S_k(n, m)$.** Let $\varphi$ be Euler's
 totient function and $S_k(n, m)$ the modular product sum. For all natural numbers $k \ge 3$,
 $n \ge 2$ and $m$ with $\gcd(m, n) = 1$,
@@ -357,19 +375,11 @@ public theorem modularProductSum_explicit_estimate {k n m : ℕ} (hk : 3 ≤ k) 
       (2 * Real.sqrt 3) ^ k * (n : ℝ) ^ ((3 * k : ℝ) / 2) * Real.log n ^ k := by
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
   have hl := Real.log_nonneg hn'
-  have hpow : (n : ℝ) ^ ((3 * k : ℝ) / 2) = ((n : ℝ) * Real.sqrt n) ^ k := by
-    rw [show (3 * k : ℝ) / 2 = (1 + 1 / 2) * k by ring,
-      Real.rpow_mul_natCast (by positivity), Real.rpow_add (by positivity), Real.rpow_one,
-      Real.sqrt_eq_rpow]
+  have hpow : (n : ℝ) ^ ((3 * k : ℝ) / 2) = ((n : ℝ) ^ (3 / 2 : ℝ)) ^ k := by
+    rw [show (3 * k : ℝ) / 2 = (3 / 2 : ℝ) * k by ring, Real.rpow_mul_natCast (by positivity)]
   rw [hpow, ← mul_pow, ← mul_pow]
   refine error_bound (by omega) hn hmn (by positivity) fun χ hχ => ?_
-  have hg : Real.sqrt (n.gcd 6) ≤ 2 * Real.sqrt 3 := by
-    have hd := Nat.le_of_dvd (by decide : 0 < 6) (Nat.gcd_dvd_right n 6)
-    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2), ← Real.sqrt_mul (by positivity)]
-    apply Real.sqrt_le_sqrt
-    linarith [show (n.gcd 6 : ℝ) ≤ 6 by exact_mod_cast hd]
-  refine (moment_bound hn hχ).trans ?_
-  rw [mul_comm (2 * Real.sqrt 3)]
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hg (by positivity)) hl
+  rw [moment_eq_sum_Icc hn]
+  exact norm_sum_mul_dirichletCharacter_le hn hχ
 
 end MetaMathlibExt

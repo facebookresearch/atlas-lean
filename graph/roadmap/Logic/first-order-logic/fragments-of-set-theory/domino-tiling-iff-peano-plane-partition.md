@@ -18,11 +18,7 @@ The source's claims beyond the statement above. The source observes that a tilin
 
 ## Proof depends on
 
-The proof uses that every Peano system is isomorphic to the natural numbers with $0$ and the successor map (see the Expansion).
-
-## Expansion
-
-The source justifies the lemma only by an appeal to the properties of Peano systems (p. 233) and refers to [14], Y. Moschovakis, *Notes on Set Theory*, second edition, Springer, 2005, for Peano systems. A complete expansion adds a page, resting on a source that proves it, stating that for every Peano system $(\mathcal N, \mathcal Z, \mathcal S, \pi)$ there is a bijection $h : \mathbb N \to \mathcal N$ with $h(0) = \mathcal Z$ and $h(n + 1) = \mathcal S h(n)$ for all $n$, and lists it above. The lead is [14], which was not read for this page.
+- [Every Peano system is isomorphic to the natural numbers with zero and successor](peano-system-isomorphism.md)
 
 ## Sources
 

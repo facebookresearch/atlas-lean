@@ -86,15 +86,14 @@ private theorem mixedBronze_even_weights (m : ℕ) :
   | one => decide
   | more m h₀ h₁ =>
       let params : LucasSequenceParams := ⟨3, -1, by decide⟩
-      have ht : 0 < (2 : ℕ) := by decide
       have hB := subsequence_secondOrderRecurrence params B
         (by simpa [params] using lucasU_bronzeLucasParams_add_two) 2
-      have hp := (hB 0 ht).1 m
-      have hb := (hB 1 ht).1 m
+      have hp := (hB 0).1 m
+      have hb := (hB 1).1 m
       have hD := (subsequence_secondOrderRecurrence params D
-        (by simpa [params] using bronzeCompanionSecond_add_two) 2 0 ht).1 m
+        (by simpa [params] using bronzeCompanionSecond_add_two) 2 0).1 m
       have hC := (subsequence_secondOrderRecurrence params C
-        (by simpa [params] using bronzeCompanionFirst_add_two) 2 2 ht).1 m
+        (by simpa [params] using bronzeCompanionFirst_add_two) 2 2).1 m
       have hV : lucasV params 2 = 11 := by decide
       have hQ : params.q ^ 2 = 1 := by decide
       simp only [hV, hQ, Nat.add_zero, one_mul] at hp hb hD hC

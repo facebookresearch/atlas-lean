@@ -30,3 +30,18 @@ example : inclusionMinimalIntersectionJoin A ⊤ ⊤ = A := by
     intro D hD
     exact ((family D).mp hD.1).le
   · exact le_sSup ⟨(family A).mpr rfl, fun E hE _ => (family E).mp hE⟩
+
+-- In a finite group a least-order intersection is also inclusion-minimal.
+example [Finite G] :
+    minimalOrderIntersectionJoin A B C ≤ inclusionMinimalIntersectionJoin A B C := by
+  refine sSup_le fun D hD => le_sSup ⟨hD.1, fun E hE hle => ?_⟩
+  exact Subgroup.eq_of_le_of_card_ge hle (hD.2 E hE)
+
+-- When the trivial subgroup occurs, the least order is one.
+example [Finite G] (h : ⊥ ∈ tripleIntersections A B C) :
+    minimalOrderIntersectionJoin A B C = ⊥ := by
+  apply le_bot_iff.mp
+  refine sSup_le fun D hD => (D.eq_bot_of_card_le ?_).le
+  simpa only [Subgroup.card_bot] using hD.2 ⊥ h
+
+example : ¬ minimalOrderIntersectionsInFitting := minimalOrderIntersectionsInFitting_refuted

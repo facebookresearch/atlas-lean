@@ -90,9 +90,6 @@ theorem mem_leaves_iff {T : PrefixTree} {w : List Bool} : w ∈ T.leaves ↔ ∃
   · rintro ⟨i, rfl⟩
     exact ⟨i, _, rfl⟩
 
-theorem addr_mem (T : PrefixTree) (i : Fin T.size) : T.addr i ∈ T.leaves :=
-  mem_leaves_iff.2 ⟨i, rfl⟩
-
 /- Every sequence begins with a leaf address of `T`. -/
 theorem exists_mem_leaves (T : PrefixTree) (p : Cantor) : ∃ w ∈ T.leaves, ∃ q, p = pre w q := by
   induction T generalizing p with

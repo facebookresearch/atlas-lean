@@ -1,6 +1,6 @@
 # Local truncation of two-party additive shares
 
-Let $\ell,\ell_x,\ell_D$ be nonnegative integers with $\ell>\ell_x+1$ and $\ell_D\le\ell_x$. Let $x\in\mathbb{Z}_{2^\ell}$ represent an integer of absolute value at most $2^{\ell_x}$. For a uniform additive sharing of $x$, the sum of the two shares truncated locally by $\ell_D$ bits equals the truncation of $x$ up to $\pm1$ modulo $2^\ell$, except with probability at most $2^{\ell_x+1-\ell}$.
+Let $\ell,\ell_x,\ell_D$ be nonnegative integers (Mohassel and Zhang assume $\ell > \ell_x + 1$ and $\ell_D \le \ell_x$; dropping both bounds is derived here). Let $x\in\mathbb{Z}_{2^\ell}$ represent an integer of absolute value at most $2^{\ell_x}$. For a uniform additive sharing of $x$, the sum of the two shares truncated locally by $\ell_D$ bits equals the truncation of $x$ up to $\pm1$ modulo $2^\ell$, except with probability at most $2^{\ell_x+1-\ell}$.
 
 Identify residues modulo $2^\ell$ with their representatives in $[0,2^\ell)$, so $x\in[0,2^{\ell_x}]\cup[2^\ell-2^{\ell_x},2^\ell)$. Take [additive shares](../../signatures-and-protocols/secure-multiparty-computation/secret-sharing-schemes/additive-secret-sharing.md) $x_0=\sigma$ and $x_1=x-\sigma$ with $\sigma$ uniform in $\mathbb{Z}_{2^\ell}$. Equivalently, $x_0=x+r$ and $x_1=-r$ for the uniform residue $r=\sigma-x$.
 

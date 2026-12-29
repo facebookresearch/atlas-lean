@@ -36,7 +36,9 @@ local notation "φ" x:max => ramanujanThetaRaw x x
 local notation "𝐏" x:max =>
   (1 - 24 * tsum fun m : ℕ => ((m + 1 : ℕ) : ℂ) * x ^ (m + 1) / (1 - x ^ (m + 1)))
 
-private lemma eisenstein_neg (q : ℂ) (hq : ‖q‖ < 1) :
+/-- **The Eisenstein series $P$ at $-q$.** For complex $q$ with $|q| < 1$, write
+$P(x) = 1 - 24 \sum_{m \ge 1} m x^m / (1 - x^m)$. Then $P(-q) = -P(q) + 6 P(q^2) - 4 P(q^4)$. -/
+public lemma eisenstein_neg (q : ℂ) (hq : ‖q‖ < 1) :
     𝐏 (-q) = -𝐏 q + 6 * 𝐏 (q ^ 2) - 4 * 𝐏 (q ^ 4) := by
   let f (x : ℂ) (n : ℕ) := (n : ℂ) * x ^ n / (1 - x ^ n)
   have hs (x : ℂ) (hx : ‖x‖ < 1) : Summable (f x) := by

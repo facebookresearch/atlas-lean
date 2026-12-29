@@ -161,7 +161,7 @@ theorem witness_eq_false_imp {n a : ℕ} (hn : 1 < n) (h : (witness a n).ret = f
   obtain ⟨_, hodd⟩ := twoAdicSplit_spec (n - 1) (by omega)
   have hu : 0 < (twoAdicSplit (n - 1)).2 := by omega
   simp only [witness, ret_bind] at h
-  rw [ModularExponentiation.modularExponentiation_correct a _ n hu (by omega)] at h
+  rw [ModularExponentiation.modularExponentiation_correct a _ n hu] at h
   rcases witnessLoop_eq_false_imp _ _ (Nat.mod_lt _ (by omega)) h with h1 | ⟨i, hi, h1⟩
   · exact Or.inl h1
   · refine Or.inr ⟨i, hi, ?_⟩

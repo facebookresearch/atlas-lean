@@ -28,9 +28,8 @@ example :
     (a 16 + a 17 ≡ a 1 * a 2 * (a 1 + a 2) [ZMOD 3]) ∧
       (a 16 + a 17 ≡ a 5 * (a 1 + a 2) [ZMOD 3]) := by
   simpa [Finset.sum_range_succ, AddMonoidAlgebra.one_def, -single_eq_C_mul_T] using
-    constantTermLinearCombination_small_last_digit 1 2 2 (by decide) (fun _ => 1)
+    constantTermLinearCombination_small_last_digit 1 2 2 (fun _ => 1)
       1 3 0 1 1 1 16 (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) (by decide)
 
 -- Zero has no digits, even when the Laurent polynomial itself is zero.
 example (p : ℕ) (hp : p.Prime) :

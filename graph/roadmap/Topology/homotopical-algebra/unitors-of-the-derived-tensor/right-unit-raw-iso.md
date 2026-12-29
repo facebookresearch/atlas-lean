@@ -1,4 +1,4 @@
 # Right Unit Raw Iso
 
-The projections of the original weak right-unit composites form a natural isomorphism in
-`Ho`; their inverses are taken after localization.
+Under `TensorCriteria C`, localizing the right unit maps for the cofibrant replacement
+`d` gives a natural isomorphism `(raw d).flip.obj (𝟙_ C) ≅ π`.

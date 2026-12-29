@@ -159,9 +159,11 @@ the supremum over the ordered pairs of distinct states and the infimum over the 
 deterministic policies, both over finite sets and taken in $[0, \infty]$, with the conventions that
 a supremum over no pairs is $0$ and an infimum over no policies is $\infty$.
 
-Source: T. Jaksch, R. Ortner and P. Auer, *Near-optimal Regret Bounds for Reinforcement
-Learning*, J. Mach. Learn. Res. 11 (2010), 1563–1600, Definition 1, which writes the supremum and
-the infimum as a maximum and a minimum. -/
+Source: [T. Jaksch, R. Ortner and P. Auer, *Near-optimal Regret Bounds for Reinforcement
+Learning* (Definition 1)][jaksch2010nearoptimal] (not read; unverified), which writes the
+supremum and the infimum as a maximum and a minimum, for a Markov decision process with at least
+two states (not read; unverified). The conventions for fewer than two states and for no actions
+are added here. -/
 noncomputable def diameter (M : MDP S A ℝ) (hM : M.Stochastic) : ℝ≥0∞ :=
   ⨆ (s : S) (s' : S) (_ : s ≠ s'), ⨅ π : S → A, expectedHittingTime M hM π s s'
 

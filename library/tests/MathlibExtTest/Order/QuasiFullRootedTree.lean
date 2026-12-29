@@ -24,8 +24,7 @@ namespace MetaMathlibExt
 -- The three-element chain is quasi-full 1-ary, so it is quasi-full `t'`-ary for no `t' ≥ 3`.
 example (t' : ℕ) (ht' : 3 ≤ t') :
     ¬ ∀ x : Fin 3, Nat.card {y : Fin 3 // x ⋖ y} = min (Nat.card (Set.Ici x) - 1) t' :=
-  (quasiFullTree_arity (by decide) ⟨0, Fin.zero_le⟩
-    (fun _ _ _ _ _ _ => le_total _ _)).2 1 (by decide)
+  (quasiFullTree_arity (by decide) ⟨0, Fin.zero_le⟩).2 1 (by decide)
     (by simp only [Nat.card_eq_fintype_card]; decide) t' (by simpa using ht')
 
 -- The chain is not quasi-full 2-ary: its root is covered by one element only.
@@ -40,9 +39,6 @@ example (t : ℕ) (ht : 3 ≤ t) : ∀ x : {p : Fin 2 × Fin 2 // p ≠ (1, 1)},
     Nat.card {y : {p : Fin 2 × Fin 2 // p ≠ (1, 1)} // x ⋖ y} =
       min (Nat.card (Set.Ici x) - 1) t := by
   have hcard : Fintype.card {p : Fin 2 × Fin 2 // p ≠ (1, 1)} = 3 := by decide
-  have hchain : ∀ x : {p : Fin 2 × Fin 2 // p ≠ (1, 1)}, IsChain (· ≤ ·) (Set.Iic x) := by
-    simp only [IsChain, Set.Pairwise, Set.mem_Iic]
-    decide
   have htwo : ∀ x : {p : Fin 2 × Fin 2 // p ≠ (1, 1)},
       Nat.card {y : {p : Fin 2 × Fin 2 // p ≠ (1, 1)} // x ⋖ y} =
         min (Nat.card (Set.Ici x) - 1) 2 := by
@@ -51,7 +47,7 @@ example (t : ℕ) (ht : 3 ≤ t) : ∀ x : {p : Fin 2 × Fin 2 // p ≠ (1, 1)},
     decide
   have hroot : ∃ ρ : {p : Fin 2 × Fin 2 // p ≠ (1, 1)}, ∀ x, ρ ≤ x :=
     ⟨⟨(0, 0), of_decide_eq_true rfl⟩, by decide⟩
-  exact (quasiFullTree_arity (by rw [hcard]) hroot hchain).1 (by rw [hcard]; exact htwo) t
+  exact (quasiFullTree_arity (by rw [hcard]) hroot).1 (by rw [hcard]; exact htwo) t
     (by rw [hcard]; exact ht)
 
 end MetaMathlibExt

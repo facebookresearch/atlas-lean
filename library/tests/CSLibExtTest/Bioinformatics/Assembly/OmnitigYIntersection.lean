@@ -92,13 +92,13 @@ theorem splitFree_e₂ : ∀ e ∈ [(2 : Fin 3)], ∀ e', yG.src e' = yG.src e �
 
 /-- The first item: `e₀` replaces the split arc `e₁` in no omnitig `[e₀, e₂, ·]`. -/
 theorem not_isOmnitig_e₀_e₂_e₀ : ¬ IsOmnitig yG [0, 2, 0] :=
-  (isOmnitig_yIntersection yG strongly_connected_yG not_closedPath_yG (f := 0) (W := [2])
+  (isOmnitig_yIntersection yG strongly_connected_yG (f := 0) (W := [2])
     (g := 1) join_e₀ split_e₁ isOmnitig_e₀_e₂_e₁).1 (Or.inr isPath_e₂) joinFree_e₂ 0
     (by simp [yG]) (by decide)
 
 /-- The second item: `e₁` replaces the join arc `e₀` in no omnitig `[·, e₂, e₁]`. -/
 theorem not_isOmnitig_e₁_e₂_e₁ : ¬ IsOmnitig yG [1, 2, 1] :=
-  (isOmnitig_yIntersection yG strongly_connected_yG not_closedPath_yG (f := 0) (W := [2])
+  (isOmnitig_yIntersection yG strongly_connected_yG (f := 0) (W := [2])
     (g := 1) join_e₀ split_e₁ isOmnitig_e₀_e₂_e₁).2 (Or.inr isPath_e₂) splitFree_e₂ 1
     (by simp [yG]) (by decide)
 

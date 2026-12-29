@@ -93,7 +93,7 @@ example (q : ℝ → ℝ) (lam x : ℝ) :
 
 -- No wave vanishes.
 example (q : ℝ → ℝ) (lam x : ℝ) (σ : ℤˣ) : comparisonWave q lam σ x ≠ 0 :=
-  comparisonWave_ne_zero q lam σ x
+  Complex.exp_ne_zero _
 
 -- For the potential `-1/y²` at `λ = 0`, the integrand `1/|y|` is not integrable on `(0, 1]`: the
 -- integral is read as `0`, and the waves are `1` at `x = 1`.

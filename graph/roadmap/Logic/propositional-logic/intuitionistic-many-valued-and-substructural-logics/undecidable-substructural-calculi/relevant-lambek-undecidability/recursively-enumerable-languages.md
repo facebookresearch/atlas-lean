@@ -15,10 +15,17 @@ $$
 ## Proof depends on
 
 - [Cut is admissible for Buszkowski rule extensions](cut-admissibility.md)
+- [Unrestricted grammars generate exactly the recursively enumerable languages](../../../../../TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/chomsky-hierarchy/unrestricted-grammars-generate-exactly-the.md): existence of an unrestricted grammar for $M$.
+- [A binary normal form for unrestricted grammar reachability](binary-grammar-normal-form.md): binary productions preserving the nonempty part of the language.
 
 ## Expansion
 
-The proof starts with binary grammar generation for recursively enumerable languages without the empty word, then proves a correspondence between rewriting from a single symbol and derivability in the extension built from the grammar. A complete expansion needs prerequisites for binary grammars in the source's form (productions of the forms $w\Rightarrow v_1v_2$ and $v_1v_2\Rightarrow w$), their generation theorem and the rewrite-to-sequent correspondence in §3, pp. 7–10. The [generation theorem for unrestricted grammars](../../../../../TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/chomsky-hierarchy/unrestricted-grammars-generate-exactly-the.md) covers the broader class of grammars.
+The remaining prerequisite is the rewrite-to-sequent correspondence for a grammar $G$ in this binary normal form. Suppose its symbols form a finite subset of $\mathrm{Var}$ with infinite complement. Writing $\Rightarrow_G^*$ for zero or more rewriting steps, the required result is that one finite set $\mathcal R_G$ of Buszkowski rules satisfies the following equivalence for every grammar symbol $X$ and every word $a_1\cdots a_n$ of grammar symbols, including the empty word:
+
+$$
+X\Rightarrow_G^* a_1\cdots a_n \quad\Longleftrightarrow\quad
+\mathbf{L}^*+\mathcal R_G\vdash a_1,\ldots,a_n\to X.
+$$
 
 ## Sources
 

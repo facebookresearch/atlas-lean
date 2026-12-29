@@ -16,13 +16,6 @@ $$\widehat{D^2}=\sum_{\alpha}c_{\alpha}\frac{\prod_{i,j}(N_{ij})_{\alpha_{ij}}}{
 
 To see why, fix four ordered genotype categories with multiplicities $\alpha$. Given the counts, the fraction in the sum is the probability of seeing that ordered configuration when drawing four distinct sampled individuals without replacement. Before conditioning on the counts, those individuals have independent genotypes of law $g$, so the probability is $\prod_{i,j}g_{ij}^{\alpha_{ij}}$. Linearity gives the result. Substituting sample proportions into the polynomial instead would not make this correction for repeated use of the same individual. The [phased estimator](haplotype-count-estimator-of-squared-linkage-disequilibrium.md) uses four **haplotype** categories rather than nine diploid genotype categories. Neither result asserts an unbiased estimate of the normalized ratio $r^2$.
 
-## Depends on
-
-- [Linkage disequilibrium of a two-locus gamete law](../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
-- [Multinomial mass function](../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial-real.md)
-
-## Proof depends on
-
 ## Sources
 
 - A. P. Ragsdale and S. Gravel, [Unbiased Estimation of Linkage Disequilibrium from Unphased Data](<https://doi.org/10.1093/molbev/msz265>), *Molecular Biology and Evolution* 37 (2020), 923–932. In [the published text](<https://pmc.ncbi.nlm.nih.gov/articles/PMC7038669/>), Table 2 specifies the random-mating genotype table. Materials and Methods, “Estimating Statistics from Unphased Data,” gives the four split-phase weights, the composite covariance identity (4), the displayed polynomial for $D^2$, and the unbiased monomial substitution (5). “Tradeoffs and Limitations” explains why random mating matters.

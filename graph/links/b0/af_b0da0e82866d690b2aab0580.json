@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/symmetric-and-closed-unbounded-operators/resolvent-of-the-adjoint-at-the-conjugate-point.md"}], "id": "af_b0da0e82866d690b2aab0580", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "spectrum.star_mem_resolventSet_iff", "relation": "variant"}]}}}

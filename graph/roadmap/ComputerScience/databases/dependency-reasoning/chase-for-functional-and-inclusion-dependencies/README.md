@@ -1,6 +1,10 @@
 # The chase for functional and inclusion dependencies
 
 - [The chase for functional dependencies on sets of atoms](the-chase-for-functional-dependencies-on-sets-of-atoms.md)
+- [Infinite run of the functional-dependency chase](infinite-run-of-the-fd-chase.md)
+- [Chase homomorphism of a successful functional-dependency chase sequence](chase-homomorphism-of-a-successful-fd-chase-sequence.md)
+- [Unique outcome of the functional-dependency chase](unique-outcome-of-the-fd-chase.md)
+- [Chase homomorphism of the functional-dependency chase](chase-homomorphism-of-the-fd-chase.md)
 - [The chase for functional dependencies terminates with a unique result](the-fd-chase-terminates-with-a-unique-result.md)
 - [The result of the chase for functional dependencies satisfies them](the-result-of-the-fd-chase-satisfies-the-dependencies.md)
 - [The chase for functional dependencies runs in polynomial time](the-fd-chase-runs-in-polynomial-time.md)

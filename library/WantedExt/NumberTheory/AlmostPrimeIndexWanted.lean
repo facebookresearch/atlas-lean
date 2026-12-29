@@ -292,23 +292,6 @@ public theorem_wanted nth_almostPrimeIndexSet_pair_asymptotic {j k : ℕ} (hj : 
       =O[atTop] fun n : ℕ => n * Real.log n ^ 2 * ((j - 1).factorial * (k - 1).factorial) /
           Real.log (Real.log n) ^ (j + k - 2) / Real.log (Real.log n)
 
-/-- **Size of the nth element of an iterated almost prime index set.** Let $m \ge 1$, let
-$k_1, \dots, k_m$ be positive integers, and for $n \ge 1$ let $p_{k_1, \dots, k_m, n}$ be the
-$n$th element, in increasing order, of the almost prime index set $N_{k_1 \cdots k_m}$. Writing
-$P(n) = n (\log n)^m \prod_{i=1}^m \frac{(k_i - 1)!}{(\log \log n)^{k_i - 1}}$, we have
-$p_{k_1, \dots, k_m, n} - P(n) = O(P(n) / \log \log n)$ as $n \to \infty$ through the integers.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Corollary 3 (`integers-2024-A99-cor-3`). -/
-public theorem_wanted nth_almostPrimeIndexSet_asymptotic {k : ℕ} {ks : List ℕ}
-    (hpos : ∀ i ∈ k :: ks, 1 ≤ i) :
-    (fun n : ℕ => (Nat.nth (· ∈ almostPrimeIndexSet k ks) (n - 1) : ℝ) -
-        n * Real.log n ^ (ks.length + 1) *
-          ((k :: ks).map fun i => ((i - 1).factorial : ℝ) / Real.log (Real.log n) ^ (i - 1)).prod)
-      =O[atTop] fun n : ℕ => n * Real.log n ^ (ks.length + 1) *
-          ((k :: ks).map fun i => ((i - 1).factorial : ℝ) / Real.log (Real.log n) ^ (i - 1)).prod /
-          Real.log (Real.log n)
-
 /-- **Reciprocal sum of the primes of $k$-almost prime index.** For $k \ge 0$ let $N_{1k}$ be
 the set of primes $p_i$ (indexed from $p_1 = 2$) whose index $i$ is a $k$-almost prime, that is,
 has exactly $k$ prime factors counted with multiplicity. Then

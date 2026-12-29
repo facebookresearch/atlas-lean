@@ -7,3 +7,4 @@
 - [Interior of a subset](interior-of-subset.md)
 - [A finite union of closed sets is closed](closed-sets-finite-union-closed.md)
 - [Open map](open-map.md)
+- [An arbitrary intersection of closed sets is closed](closed-intersection-of-an-indexed-family.md)

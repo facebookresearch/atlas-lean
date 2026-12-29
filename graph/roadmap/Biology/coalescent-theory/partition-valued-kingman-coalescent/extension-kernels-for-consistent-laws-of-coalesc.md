@@ -18,15 +18,34 @@ Kingman's coalescent the laws $\mu_n$ of $(X^n_{t_1}, \dots, X^n_{t_k})$ are con
 [restriction consistency of the path laws](strong-path-level-restriction-consistency-of-the.md), and the kernels build the joint law of all
 restrictions sample size by sample size.
 
+## Depends on
+
+- [Set partitions of a labeled sample](sample-partition.md)
+- [Pull-back of a finite partition along a map](../../../Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/comap.md)
+- [Probability measures](../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Markov kernels](../../../Probability/kernels/markov-kernels/a-probability-law-at-every-input.md)
+- [Point masses along a measurable map](../../../Probability/kernels/kernels-of-deterministic-maps/point-masses-along-a-measurable-map.md)
+
 ## Proof depends on
 
+- [Blocks of a pulled-back partition](../../../Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/mem-comap-parts.md)
+- [Probability measures from nonnegative point masses summing to one](../../../Probability/distributions/discrete/finite-laws-from-real-point-masses/is-probability-measure-weight-law.md)
+- [Change of variables to the cell masses](../../../Probability/moments/finite-conditioning-cells-tower-property-and-tot/sum-mul-comp-eq-sum-cell-mass-mul.md)
+- [Tower property for every version of the conditional mean](../../../Probability/moments/finite-conditioning-cells-tower-property-and-tot/sum-mul-comp-eq-sum-mul-of-eq-cell-mean.md)
 - [Path laws of Kingman's coalescent on a finite sample are consistent under restriction](strong-path-level-restriction-consistency-of-the.md)
+- [Finite marginals of the Ionescu–Tulcea trajectory kernel](../../../Probability/kernels/finite-marginals-of-the-ionescu-tulcea-extension/trajectory-kernels-recover-finite-path-laws.md)
+- [Holding times and jump chain of Kingman's $n$-coalescent](holding-times-and-jump-chain-of-kingman-s-n-coal.md)
 
 For an explicit $n=1$ to $n=2$ example at one time $t\ge0$, the one-lineage space has only one state $\rho$. Writing $S$ for two singletons and $C$ for their merger,
 
 $$\kappa_1(\rho,S)=e^{-t},\qquad \kappa_1(\rho,C)=1-e^{-t}.$$
 
 At a grid containing time $0$, a nonsingleton initial state has zero probability; a path that splits blocks also has zero probability. Both still receive the specified compatible point-mass row, so the kernel is defined on all inputs.
+
+## Expansion
+
+- Adjoining $n+1$ as a singleton at every grid time defines a right inverse to restriction of partition paths.
+- Disintegration of a probability law along a surjection of finite sets, with a prescribed point mass in each zero-mass fiber.
 
 ## Sources
 

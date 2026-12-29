@@ -31,7 +31,7 @@ example (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 2) :
     ‖(5 + ∫ u in (0 : ℝ)..t, pwmSignal 1 (fun u => u / 4) u) -
       (2 + ∫ u in (0 : ℝ)..t, u / 4)‖ ≤ 17 / 4 := by
   have h := switched_averaged_error_le (0 : ℝ →L[ℝ] ℝ) 1 (fun _ => 0) continuous_const 2 1
-    (1 / 4) (fun u => u / 4) (by norm_num) one_pos
+    (1 / 4) (fun u => u / 4) one_pos
     (fun u hu => ⟨by linarith [hu.1], by linarith [hu.2]⟩) lipschitzOnWith_ramp
     (fun t => 5 + ∫ u in (0 : ℝ)..t, pwmSignal 1 (fun u => u / 4) u)
     (fun t => 2 + ∫ u in (0 : ℝ)..t, u / 4) 5 2 (fun _ _ => by simp) (fun _ _ => by simp) t ht
@@ -44,7 +44,7 @@ stays within `|5 - 2| + 1 = 4`. -/
 example (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 2) :
     ‖(5 + ∫ u in (0 : ℝ)..t, pwmSignal 1 (fun _ => 1 / 2) u) - (2 + t / 2)‖ ≤ 4 := by
   have h := switched_averaged_error_le_of_constDuty (0 : ℝ →L[ℝ] ℝ) 1 (fun _ => 0)
-    continuous_const 2 1 (1 / 2) (by norm_num) one_pos ⟨by norm_num, by norm_num⟩
+    continuous_const 2 1 (1 / 2) one_pos ⟨by norm_num, by norm_num⟩
     (fun t => 5 + ∫ u in (0 : ℝ)..t, pwmSignal 1 (fun _ => 1 / 2) u)
     (fun t => 2 + t / 2) 5 2 (fun _ _ => by simp)
     (fun _ _ => by simp; ring) t ht
@@ -56,7 +56,7 @@ example (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 2) :
 example (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 2) :
     ‖(5 + ∫ u in (0 : ℝ)..t, pwmSignal 1 (fun _ => 1 / 2) u) - (2 + t / 2)‖ ≤ 13 / 4 := by
   have h := switched_averaged_error_le_of_constDuty_sharp (0 : ℝ →L[ℝ] ℝ) 1 (fun _ => 0)
-    continuous_const 2 1 (1 / 2) (by norm_num) one_pos ⟨by norm_num, by norm_num⟩
+    continuous_const 2 1 (1 / 2) one_pos ⟨by norm_num, by norm_num⟩
     (fun t => 5 + ∫ u in (0 : ℝ)..t, pwmSignal 1 (fun _ => 1 / 2) u)
     (fun t => 2 + t / 2) 5 2 (fun _ _ => by simp)
     (fun _ _ => by simp; ring) t ht
@@ -85,7 +85,7 @@ example (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 2) :
       ((fun t => z₀ + ∫ u in (0 : ℝ)..t, step u) u) + (0 : ℝ) • (1 : ℝ) + step u)
       MeasureTheory.volume 0 2 := fun _ => by simpa using intervalIntegrable_step
   have h := norm_sub_le_exp_mul_of_primitive_le (0 : ℝ →L[ℝ] ℝ) (1 : ℝ) step 2 0
-    (by norm_num) le_rfl (fun _ => 0) (fun _ => 0)
+    (fun _ => 0) (fun _ => 0)
     (fun t => 5 + ∫ u in (0 : ℝ)..t, step u) (fun t => 2 + ∫ u in (0 : ℝ)..t, step u) 5 2
     (fun _ _ => by simp) (fun _ _ => by simp) (hi 5) (hi 2) (fun _ _ => by simp) t ht
   refine h.trans_eq ?_

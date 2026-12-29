@@ -21,8 +21,9 @@ public import Mathlib.MeasureTheory.Measure.Prod
 # Rock physics, poroelasticity and homogenization
 
 Formal target statements for Backus long-wavelength homogenization of finely
-layered media, Gassmann fluid substitution, Biot's two compressional waves and
-the slow P-wave, and Eshelby's ellipsoidal inclusion theorem.
+layered media, Biot's two compressional waves and the slow P-wave, and Eshelby's
+ellipsoidal inclusion theorem. For Gassmann fluid substitution, see
+`Domains.EarthScience.GassmannFluidSubstitution`.
 -/
 
 set_option autoImplicit false
@@ -218,61 +219,7 @@ public theorem_wanted backus_long_wavelength_elastic_homogenization
     k 4 ≤ k 5 ∧
     (k 4 = k 5 ↔ ∃ μ₀ : ℝ, ∀ᵐ ζ ∂(volume.restrict (Icc (0 : ℝ) 1)), μ ζ = μ₀)
 
-/-! ## Gassmann and Biot -/
-
--- Biot–Willis coefficient. $\alpha = 1 - K_{\mathrm{dry}}/K_0$.
-private def biotWillis (Kdry K0 : ℝ) : ℝ := 1 - Kdry / K0
-
--- Biot modulus. The modulus $M$ with
--- $1/M = \phi/K_{\mathrm{fl}} + (\alpha - \phi)/K_0$.
-private def biotModulus (Kdry K0 Kfl φ : ℝ) : ℝ :=
-  1 / (φ / Kfl + (biotWillis Kdry K0 - φ) / K0)
-
--- Gassmann saturated bulk modulus.
--- $K_{\mathrm{sat}} = K_{\mathrm{dry}} + \alpha^2 M$.
-private def gassmannKsat (Kdry K0 Kfl φ : ℝ) : ℝ :=
-  Kdry + biotWillis Kdry K0 ^ 2 * biotModulus Kdry K0 Kfl φ
-
-/-- **Gassmann's poroelastic fluid-substitution theorem.**
-For $0 < K_{\mathrm{dry}} < K_0$, $0 < K_{\mathrm{fl}} \le K_0$, $\phi \in (0, 1)$,
-$\mu_{\mathrm{dry}} > 0$ and densities $\rho_0, \rho_{\mathrm{fl}} > 0$, let $\alpha = 1 -
-K_{\mathrm{dry}}/K_0$, $1/M = \phi/K_{\mathrm{fl}} + (\alpha - \phi)/K_0$ and $\rho_{\mathrm{sat}} =
-(1 - \phi)\rho_0 + \phi\rho_{\mathrm{fl}}$: in the linear poroelastic (Biot–Willis) constitutive law
-$\sigma = K_{\mathrm{dry}} \varepsilon - \alpha p$, $\zeta = \alpha \varepsilon + p/M$, undrained
-loading ($\zeta = 0$) gives the bulk modulus $K_{\mathrm{sat}} = K_{\mathrm{dry}} + \alpha^2 M =
-K_{\mathrm{dry}} + (1 - K_{\mathrm{dry}}/K_0)^2/\Delta$ with $\Delta = \phi/K_{\mathrm{fl}} + (1 -
-\phi)/K_0 - K_{\mathrm{dry}}/K_0^2$; the equivalent form $K_{\mathrm{sat}}/(K_0 - K_{\mathrm{sat}})
-= K_{\mathrm{dry}}/(K_0 - K_{\mathrm{dry}}) + K_{\mathrm{fl}}/(\phi(K_0 - K_{\mathrm{fl}}))$ holds
-when $K_{\mathrm{fl}} \ne K_0$; $K_{\mathrm{dry}} \le K_{\mathrm{sat}} \le K_0$ and $M > 0$; and the
-low-frequency speeds $V_P = \sqrt{(K_{\mathrm{sat}} + 4\mu_{\mathrm{dry}}/3)/\rho_{\mathrm{sat}}}$
-and $V_S = \sqrt{\mu_{\mathrm{dry}}/\rho_{\mathrm{sat}}}$ are positive, with $\rho_{\mathrm{sat}}
-V_P^2 = K_{\mathrm{sat}} + 4\mu_{\mathrm{dry}}/3$.
-
-Sources:
-- F. Gassmann, Über die Elastizität poröser Medien, *Vierteljahrsschrift der Naturforschenden
-  Gesellschaft in Zürich* 96 (1951), pp. 1–23, credited for the formula for $K_{\mathrm{sat}}$, as
-  presented in G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge
-  University Press (2009),
-  [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753), §6.3, pp. 273–282
-  (not read; unverified).
-- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University
-  Press (2009), [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753),
-  §6.3, pp. 273–282, for the formula for $K_{\mathrm{sat}}$, the bounds on
-  $K_{\mathrm{sat}}$ and the wave speeds (not read; unverified). -/
-public theorem_wanted gassmann_poroelastic_fluid_substitution
-    (Kdry K0 Kfl φ μdry ρ0 ρfl : ℝ) (hKdry : 0 < Kdry) (hK0 : Kdry < K0)
-    (hKfl : 0 < Kfl) (hKflK0 : Kfl ≤ K0) (hφ : 0 < φ) (hφ1 : φ < 1) (hμ : 0 < μdry)
-    (hρ0 : 0 < ρ0) (hρfl : 0 < ρfl) :
-    let α := biotWillis Kdry K0
-    let M := biotModulus Kdry K0 Kfl φ
-    let Ksat := gassmannKsat Kdry K0 Kfl φ
-    let ρsat := (1 - φ) * ρ0 + φ * ρfl
-    (∀ ε p σ : ℝ, α * ε + p / M = 0 → σ = Kdry * ε - α * p → σ = Ksat * ε) ∧
-    Ksat = Kdry + (1 - Kdry / K0) ^ 2 / (φ / Kfl + (1 - φ) / K0 - Kdry / K0 ^ 2) ∧
-    (Kfl ≠ K0 → Ksat / (K0 - Ksat) = Kdry / (K0 - Kdry) + Kfl / (φ * (K0 - Kfl))) ∧
-    Kdry ≤ Ksat ∧ Ksat ≤ K0 ∧ 0 < M ∧
-    0 < Real.sqrt ((Ksat + 4 / 3 * μdry) / ρsat) ∧ 0 < Real.sqrt (μdry / ρsat) ∧
-    Real.sqrt ((Ksat + 4 / 3 * μdry) / ρsat) ^ 2 * ρsat = Ksat + 4 / 3 * μdry
+/-! ## Biot -/
 
 -- Biot dispersion determinant. For a compressional plane wave
 -- $e^{i(kx - \omega t)}$ with $b = \eta/\kappa$, the determinant

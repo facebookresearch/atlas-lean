@@ -217,7 +217,9 @@ private theorem orbit_residual_lower_bound {n : ℕ} (A : E n →L[ℝ] E n)
 set_option linter.dupNamespace false in
 /-- **Local stable and unstable sets at a hyperbolic fixed point.** Let $f : \mathbb{R}^n \to
 \mathbb{R}^n$ be continuously differentiable on a neighbourhood of a point $x_0$ with
-$f(x_0) = x_0$, and suppose that the derivative $Df(x_0)$ is invertible and hyperbolic. Then
+$f(x_0) = x_0$, and suppose that the derivative $Df(x_0)$ is hyperbolic (Hadamard–Perron and
+Knill also state invertibility of $Df(x_0)$; dropping invertibility for the set-level intersection
+is derived here). Then
 there is an open set $U$ containing $x_0$ such that the local stable set
 $W^s = \{x : f^k(x) \in U \text{ for all } k \ge 0 \text{ and } f^k(x) \to x_0 \text{ as }
 k \to \infty\}$ and the local unstable set $W^u$, consisting of the points $x$ for which there
@@ -236,8 +238,7 @@ leanprover/lean-eval@38361be, problem `stable_unstable_manifolds`. -/
 public theorem stable_unstable_manifolds_exist (n : ℕ) (f : E n → E n) (x₀ : E n)
     (_hf : ContDiffAt ℝ 1 f x₀)
     (_hfix : f x₀ = x₀)
-    (_hhyp : IsHyperbolicLinear (fderiv ℝ f x₀))
-    (_hf_inv : (fderiv ℝ f x₀).IsInvertible) :
+    (_hhyp : IsHyperbolicLinear (fderiv ℝ f x₀)) :
     ∃ U : Set (E n), IsOpen U ∧ x₀ ∈ U ∧
       ∃ Ws Wu : Set (E n),
         Ws = {x | (∀ k : ℕ, f^[k] x ∈ U) ∧

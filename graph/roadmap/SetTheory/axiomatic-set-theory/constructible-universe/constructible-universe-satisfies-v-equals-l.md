@@ -9,6 +9,7 @@ ZF + $V = L$ inside ZF.
 
 ## Depends on
 
+- [The constructible hierarchy and the constructible universe L](constructible-hierarchy.md)
 - [Axiom of constructibility V = L](axiom-of-constructibility.md)
 - [Relativization and transitive models of set theory](../transitive-models-and-absoluteness/relativization-and-transitive-models.md)
 
@@ -16,6 +17,7 @@ ZF + $V = L$ inside ZF.
 
 - [The constructible universe is a model of ZF](constructible-universe-models-zf.md)
 - [Absoluteness of the constructible hierarchy](absoluteness-of-constructible-hierarchy.md)
+- [Every ordinal is constructible](every-ordinal-is-constructible.md)
 
 ## Sources
 

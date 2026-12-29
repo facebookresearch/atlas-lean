@@ -55,14 +55,14 @@ private theorem choose_blocks_eq_quotient (d m p : ℕ) :
     intro j _
     exact_mod_cast Nat.choose_ne_zero (show p ≤ (j + 1) * p by simp [Nat.succ_mul])
 
-set_option linter.unusedVariables false in
-/-- For prime `p` and `1 ≤ m ≤ n`, the binomial coefficient at `(n * p, m * p)` is a
-quotient of products of binomial coefficients with lower index `p - 1` or `p`.
+/-- For prime `p` and `m ≤ n` (Kehila assumes `1 ≤ m`; allowing `m = 0` is derived here), the
+binomial coefficient at `(n * p, m * p)` is a quotient of products of binomial coefficients with
+lower index `p - 1` or `p`.
 
 Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
 Coefficients*, INTEGERS 26 (2026), Article A32, Lemma 6
 (`integers-2026-A32-lem-6`). -/
-public theorem choose_mul_prime_eq_prod_div_prod (p m n : ℕ) (hp : p.Prime) (hm : 1 ≤ m)
+public theorem choose_mul_prime_eq_prod_div_prod (p m n : ℕ) (hp : p.Prime)
     (hmn : m ≤ n) :
     ((n * p).choose (m * p) : ℚ) =
         (n.choose m : ℚ) * (∏ j ∈ Finset.range m, (((n - m + j + 1) * p - 1).choose (p - 1) : ℚ)) /
@@ -93,10 +93,10 @@ first formula's denominator and multiplying both sides by $((p - 1)!)^k$.
 
 Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial Coefficients*,
 INTEGERS 26 (2026), Article A32, Lemma 6 and its proof. -/
-public theorem choose_mul_prod_ascFactorial (p a k : ℕ) (hp : p.Prime) (hk : 0 < k) :
+public theorem choose_mul_prod_ascFactorial (p a k : ℕ) (hp : p.Prime) :
     ((a + k) * p).choose (k * p) * ∏ j ∈ Finset.range k, (j * p + 1).ascFactorial (p - 1) =
       (a + k).choose k * ∏ j ∈ Finset.range k, ((a + j) * p + 1).ascFactorial (p - 1) := by
-  have h := (choose_mul_prime_eq_prod_div_prod p k (a + k) hp hk (Nat.le_add_left k a)).1
+  have h := (choose_mul_prime_eq_prod_div_prod p k (a + k) hp (Nat.le_add_left k a)).1
   simp only [Nat.add_sub_cancel] at h
   have hd : (∏ j ∈ Finset.range k, (((j + 1) * p - 1).choose (p - 1) : ℚ)) ≠ 0 :=
     Finset.prod_ne_zero_iff.mpr fun j _ => by

@@ -75,11 +75,6 @@ def fci_faceWalk_to_dualWalk (S : Set (Site 2)) {u v : Site 2}
     (c : (faceBoundaryGraph S).Walk u v) : dualLattice.Walk u v :=
   c.mapLe (show faceBoundaryGraph S ≤ dualLattice from faceBoundaryGraph_le S)
 
-theorem fci_faceWalk_to_dualWalk_support (S : Set (Site 2)) {u v : Site 2}
-    (c : (faceBoundaryGraph S).Walk u v) :
-    (fci_faceWalk_to_dualWalk S c).support = c.support := by
-  rw [fci_faceWalk_to_dualWalk, SimpleGraph.Walk.support_mapLe_eq_support]
-
 /-- The face-open dual graph of `ω`: adjacent faces `f, g` (indexed by lower-left corners) are
 joined when the primal edge `sharedPrimalEdge f g` separating them is closed. -/
 def fci_faceOpenDual (ω : ConfigSpace (Sym2 (Site 2))) : SimpleGraph (Site 2) where

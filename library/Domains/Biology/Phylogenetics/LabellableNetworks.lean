@@ -30,8 +30,7 @@ cover so that its $i$-th set is the set of children of the vertex labelled $n + 
 This file sets up these objects, together with the classes of networks that Francis, Marchei and
 Steel characterize through covers: tree-based networks and their support trees, binary networks
 with the fences and crowns of a reduced cover, tree-child, tree-sibling, normal and spinal
-networks. The characterizations themselves are stated in
-`WantedExt.Biology.Phylogenetics.LabellableNetworkCoversWanted`.
+networks.
 
 ## Main definitions
 

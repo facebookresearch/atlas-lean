@@ -40,18 +40,22 @@ private theorem isMeasurablePartition_compl {X : Type*} [MeasurableSpace X] (μ 
 
 -- The rotation by the irrational number `√2` has entropy zero.
 example : ksEntropy (AddCircle.haarAddCircle : Measure 𝕋) (fun x => x + ((√2 : ℝ) : 𝕋)) = 0 :=
-  ksEntropy_addCircle_rotation_eq_zero irrational_sqrt_two
+  ksEntropy_addCircle_rotation_eq_zero (α := √2)
 
 -- So does the inverse rotation, by `-√2`.
 example : ksEntropy (AddCircle.haarAddCircle : Measure 𝕋) (fun x => x + ((-√2 : ℝ) : 𝕋)) = 0 :=
-  ksEntropy_addCircle_rotation_eq_zero irrational_sqrt_two.neg
+  ksEntropy_addCircle_rotation_eq_zero (α := -√2)
+
+-- A rational rotation, by `1 / 2`, has entropy zero as well.
+example : ksEntropy (AddCircle.haarAddCircle : Measure 𝕋) (fun x => x + ((1 / 2 : ℝ) : 𝕋)) = 0 :=
+  ksEntropy_addCircle_rotation_eq_zero (α := 1 / 2)
 
 -- Corollary: under the rotation by `√2`, the partition of the circle into any measurable set
 -- `A` and its complement has relative entropy zero.
 example (A : Set 𝕋) (hA : MeasurableSet A) :
     entropyRel AddCircle.haarAddCircle (fun x => x + ((√2 : ℝ) : 𝕋)) ![A, Aᶜ] = 0 :=
   le_antisymm ((entropyRel_le_ksEntropy _ (isMeasurablePartition_compl _ hA)).trans
-    (ksEntropy_addCircle_rotation_eq_zero irrational_sqrt_two).le) bot_le
+    (ksEntropy_addCircle_rotation_eq_zero (α := √2)).le) bot_le
 
 -- Corollary: every measure-preserving system isomorphic modulo null sets to the rotation by `√2`
 -- has entropy zero.
@@ -60,6 +64,6 @@ example {X : Type*} [MeasurableSpace X] {ν : Measure X} [IsProbabilityMeasure �
     (h : IsIsomorphicMod0 ν S AddCircle.haarAddCircle (fun x => x + ((√2 : ℝ) : 𝕋))) :
     ksEntropy ν S = 0 := by
   rw [ksEntropy_eq_of_isIsomorphicMod0 hS (measurePreserving_add_right _ _) h]
-  exact ksEntropy_addCircle_rotation_eq_zero irrational_sqrt_two
+  exact ksEntropy_addCircle_rotation_eq_zero (α := √2)
 
 end MathlibExtTest.Dynamics.KolmogorovSinaiKsEntropyAddCircleRotationEqZero

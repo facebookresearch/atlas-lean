@@ -19,6 +19,7 @@ The identity is excluded in the second problem because it always has zero off-di
 
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
 - [The membership problem for finitely generated subgroups of F₂ × F₂ is unsolvable](../../presentations-and-decision-problems/membership-and-equation-problems/subgroup-membership-problem/membership-problem-in-f2-times-f2-unsolvable.md)
+- [A coordinate vector selects a matrix column](../../../LinearAlgebra/matrix-algebra/the-matrix-action-on-module-valued-columns/a-coordinate-vector-selects-a-matrix-column.md)
 
 ## Expansion
 

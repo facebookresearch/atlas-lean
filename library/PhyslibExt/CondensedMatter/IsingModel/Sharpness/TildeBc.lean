@@ -71,10 +71,6 @@ lemma bondParam_le_one (β : ℝ) : bondParam β ≤ 1 := by
 noncomputable def phiBeta (d : ℕ) (β : ℝ) (S : Finset (Site d)) : ℝ :=
   Percolation.phi d (bondParam β) (bondParam_le_one β) S
 
-lemma phiBeta_nonneg (d : ℕ) (β : ℝ) (S : Finset (Site d)) :
-    0 ≤ phiBeta d β S :=
-  Percolation.phi_nonneg d (bondParam β) (bondParam_le_one β) S
-
 /-- Inverse temperatures `β ≥ 0` with a finite `S ∋ 0` such that `φ_{1-e^{-β}}(S) < 1`. -/
 def tildeBetaCPercoSet (d : ℕ) : Set ℝ :=
   {β : ℝ | 0 ≤ β ∧ ∃ S : Finset (Site d), origin d ∈ S ∧ phiBeta d β S < 1}

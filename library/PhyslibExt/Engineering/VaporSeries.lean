@@ -88,11 +88,10 @@ theorem vaporInterfacePressure_last {n : ℕ} (R : ℕ → ℝ)
   rw [div_mul_cancel₀ _ hR]
   exact sub_sub_self _ _
 
-/-- Adjacent interface pressures within the modeled layers
-(`m < n`) differ by the common flux times the intervening layer
-resistance. -/
+/-- Adjacent interface pressures differ by the common flux times the
+intervening layer resistance, for every natural number `m`. -/
 theorem vaporInterfacePressure_succ_sub {n m : ℕ} (R : ℕ → ℝ)
-    (pin pout : ℝ) (_hm : m < n) :
+    (pin pout : ℝ) :
     vaporInterfacePressure (n := n) R pin pout m
         - vaporInterfacePressure (n := n) R pin pout (m + 1)
       = vaporSeriesFlux (n := n) R pin pout * R m := by

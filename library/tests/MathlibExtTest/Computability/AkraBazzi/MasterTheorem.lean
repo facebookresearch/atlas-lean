@@ -118,7 +118,7 @@ private theorem floor_recursive :
     floorCost 2 2 (fun _ => 1) two_gt_one =Θ[atTop] (fun n : ℕ => (n : ℝ)) := by
   have R := floorRecurrence (a := 2) (by norm_num) two_gt_one (fun _ _ => by norm_num) theta_one
   simpa only [logb_two_two, rpow_one] using
-    R.master_lt two_gt_one (by norm_num) theta_one (by rw [logb_two_two]; norm_num)
+    R.master_lt two_gt_one theta_one (by rw [logb_two_two]; norm_num)
 
 private theorem ceil_recursive :
     ceilCost 2 2 (fun _ => 1) 2 two_gt_one (by decide) (by norm_num) =Θ[atTop]
@@ -126,26 +126,26 @@ private theorem ceil_recursive :
   have R := ceilRecurrence (a := 2) 2 (by norm_num) two_gt_one (by decide) (by norm_num)
     (fun _ _ => by norm_num) theta_one
   simpa only [logb_two_two, rpow_one] using
-    R.master_lt two_gt_one (by norm_num) theta_one (by rw [logb_two_two]; norm_num)
+    R.master_lt two_gt_one theta_one (by rw [logb_two_two]; norm_num)
 
 private theorem floor_critical :
     floorCost 2 2 (fun x => x) two_gt_one =Θ[atTop] (fun n : ℕ => (n : ℝ) * log n) := by
   have R := floorRecurrence (a := 2) (by norm_num) two_gt_one (fun _ hx => hx) theta_id
   simpa only [rpow_one] using
-    R.master_eq two_gt_one (by norm_num) theta_id logb_two_two.symm
+    R.master_eq two_gt_one theta_id logb_two_two.symm
 
 private theorem ceil_critical :
     ceilCost 2 2 (fun x => x) 2 two_gt_one (by decide) (by norm_num) =Θ[atTop]
       (fun n : ℕ => (n : ℝ) * log n) := by
   have R := ceilRecurrence (a := 2) 2 (by norm_num) two_gt_one (by decide) (by norm_num)
     (fun _ hx => hx) theta_id
-  simpa only [rpow_one] using R.master_eq two_gt_one (by norm_num) theta_id logb_two_two.symm
+  simpa only [rpow_one] using R.master_eq two_gt_one theta_id logb_two_two.symm
 
 private theorem floor_toll_dominant :
     floorCost 2 2 (fun x => x ^ 2) two_gt_one =Θ[atTop] (fun n : ℕ => (n : ℝ) ^ 2) := by
   have R := floorRecurrence (a := 2) (by norm_num) two_gt_one (fun x _ => sq_nonneg x) theta_square
   simpa only [rpow_two] using
-    R.master_gt two_gt_one (by norm_num) theta_square (by rw [logb_two_two]; norm_num)
+    R.master_gt two_gt_one theta_square (by rw [logb_two_two]; norm_num)
 
 private theorem ceil_toll_dominant :
     ceilCost 2 2 (fun x => x ^ 2) 2 two_gt_one (by decide) (by norm_num) =Θ[atTop]
@@ -153,33 +153,33 @@ private theorem ceil_toll_dominant :
   have R := ceilRecurrence (a := 2) 2 (by norm_num) two_gt_one (by decide) (by norm_num)
     (fun x _ => sq_nonneg x) theta_square
   simpa only [rpow_two] using
-    R.master_gt two_gt_one (by norm_num) theta_square (by rw [logb_two_two]; norm_num)
+    R.master_gt two_gt_one theta_square (by rw [logb_two_two]; norm_num)
 
 private theorem critical_zero_exponent :
     floorCost 1 2 (fun _ => 1) two_gt_one =Θ[atTop] (fun n : ℕ => log n) := by
   have R := floorRecurrence (a := 1) (by norm_num) two_gt_one (fun _ _ => by norm_num) theta_one
-  simpa only [rpow_zero, one_mul] using R.master_eq two_gt_one (by norm_num) theta_one (by simp)
+  simpa only [rpow_zero, one_mul] using R.master_eq two_gt_one theta_one (by simp)
 
 private theorem critical_square :
     ceilCost 4 2 (fun x => x ^ 2) 2 two_gt_one (by decide) (by norm_num) =Θ[atTop]
       (fun n : ℕ => (n : ℝ) ^ 2 * log n) := by
   have R := ceilRecurrence (a := 4) 2 (by norm_num) two_gt_one (by decide) (by norm_num)
     (fun x _ => sq_nonneg x) theta_square
-  simpa only [rpow_two] using R.master_eq two_gt_one (by norm_num) theta_square logb_two_four.symm
+  simpa only [rpow_two] using R.master_eq two_gt_one theta_square logb_two_four.symm
 
 private theorem noninteger_exponent :
     ceilCost 3 2 (fun x => x) 2 two_gt_one (by decide) (by norm_num) =Θ[atTop]
       (fun n : ℕ => (n : ℝ) ^ logb 2 3) := by
   have R := ceilRecurrence (a := 3) 2 (by norm_num) two_gt_one (by decide) (by norm_num)
     (fun _ hx => hx) theta_id
-  apply R.master_lt two_gt_one (by norm_num) theta_id
+  apply R.master_lt two_gt_one theta_id
   rw [lt_logb_iff_rpow_lt two_gt_one (by norm_num : (0 : ℝ) < 3), rpow_one]
   norm_num
 
 private theorem weighted_coefficient :
     floorCost (1 / 2) 2 (fun _ => 1) two_gt_one =Θ[atTop] (fun _ : ℕ => (1 : ℝ)) := by
   have R := floorRecurrence (a := 1 / 2) (by norm_num) two_gt_one (fun _ _ => by norm_num) theta_one
-  simpa only [rpow_zero] using R.master_gt two_gt_one (by norm_num) theta_one
+  simpa only [rpow_zero] using R.master_gt two_gt_one theta_one
     (logb_neg two_gt_one (by norm_num) (by norm_num))
 
 private theorem sharp_ceiling_cutoff :
@@ -187,7 +187,7 @@ private theorem sharp_ceiling_cutoff :
       (fun n : ℕ => (n : ℝ) ^ logb (11 / 10) 2) := by
   have R := ceilRecurrence (a := 2) (b := 11 / 10) 11 (by norm_num) (by norm_num)
     (by decide) (by norm_num) (fun _ _ => by norm_num) theta_one
-  exact R.master_lt (by norm_num) (by norm_num) theta_one (logb_pos (by norm_num) (by norm_num))
+  exact R.master_lt (by norm_num) theta_one (logb_pos (by norm_num) (by norm_num))
 
 private lemma ceil_ten_div_eleven_tenths : ⌈(10 : ℝ) / (11 / 10)⌉₊ = 10 := by
   apply le_antisymm
@@ -216,7 +216,7 @@ private lemma prefixToll_theta : prefixToll =Θ[atTop] (fun x : ℝ => x ^ (1 : 
 private theorem finite_prefix_toll :
     floorCost 2 2 prefixToll two_gt_one =Θ[atTop] (fun n : ℕ => (n : ℝ) * log n) := by
   have R := floorRecurrence (a := 2) (by norm_num) two_gt_one prefixToll_nonneg prefixToll_theta
-  simpa only [rpow_one] using R.master_eq two_gt_one (by norm_num) prefixToll_theta logb_two_two.symm
+  simpa only [rpow_one] using R.master_eq two_gt_one prefixToll_theta logb_two_two.symm
 
 private noncomputable def oscillatingToll (x : ℝ) : ℝ :=
   if x < 1 then 0 else if Even ⌊logb 2 x⌋₊ then x ^ 2 else 16 * x ^ 2
@@ -248,7 +248,7 @@ private theorem nonmonotone_toll :
       (fun n : ℕ => (n : ℝ) ^ 2) := by
   have R := ceilRecurrence (a := 2) 2 (by norm_num) two_gt_one (by decide) (by norm_num)
     oscillatingToll_nonneg oscillatingToll_theta
-  simpa only [rpow_two] using R.master_gt two_gt_one (by norm_num) oscillatingToll_theta
+  simpa only [rpow_two] using R.master_gt two_gt_one oscillatingToll_theta
     (by rw [logb_two_two]; norm_num)
 
 private lemma oscillatingToll_eight : oscillatingToll 8 = 1024 := by
@@ -284,7 +284,7 @@ private theorem fractional_power_sum_regime :
   have hg : (fun x : ℝ => x ^ (3 / 2 : ℝ)) =Θ[atTop] (fun x : ℝ => x ^ (3 / 2 : ℝ)) := isTheta_rfl
   have R := floorRecurrence (a := 2) (by norm_num) two_gt_one
     (fun x hx => rpow_nonneg hx _) hg
-  exact R.master_gt two_gt_one (by norm_num) hg (by rw [logb_two_two]; norm_num)
+  exact R.master_gt two_gt_one hg (by rw [logb_two_two]; norm_num)
 
 private theorem positive_power_sum_regime :
     floorCost 2 2 (fun x => x ^ (4 : ℝ)) two_gt_one =Θ[atTop]
@@ -292,7 +292,7 @@ private theorem positive_power_sum_regime :
   have hg : (fun x : ℝ => x ^ (4 : ℝ)) =Θ[atTop] (fun x : ℝ => x ^ (4 : ℝ)) := isTheta_rfl
   have R := floorRecurrence (a := 2) (by norm_num) two_gt_one
     (fun x hx => rpow_nonneg hx _) hg
-  exact R.master_gt two_gt_one (by norm_num) hg (by rw [logb_two_two]; norm_num)
+  exact R.master_gt two_gt_one hg (by rw [logb_two_two]; norm_num)
 
 private lemma power_sum_zero (q : ℝ) : 1 + ∑ i ∈ range 0, (i : ℝ) ^ q = 1 := by simp
 private lemma power_sum_one_neg_two : 1 + ∑ i ∈ range 1, (i : ℝ) ^ (-2 : ℝ) = 1 := by norm_num

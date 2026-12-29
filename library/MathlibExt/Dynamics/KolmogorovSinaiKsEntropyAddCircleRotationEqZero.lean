@@ -9,21 +9,21 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Fourier.AddCircle
-public import Mathlib.NumberTheory.Real.Irrational
 public import MathlibExt.Dynamics.Ergodic.KolmogorovSinaiEntropy
 import Mathlib.MeasureTheory.Measure.MeasuredSets
 
 /-!
 # Rotations of the circle have Kolmogorov–Sinai entropy zero
 
-This file proves `ksEntropy_addCircle_rotation_eq_zero`: for irrational `α`, the rotation
+This file proves `ksEntropy_addCircle_rotation_eq_zero`: for any real `α`, the rotation
 `x ↦ x + α` of the circle `ℝ / ℤ` (`AddCircle (1 : ℝ)`) with its Haar probability measure
 `AddCircle.haarAddCircle` has Kolmogorov–Sinai entropy `0` (O. Sarig, *Lecture Notes on Ergodic
-Theory*, Proposition 4.7).
+Theory*, Proposition 4.7, for irrational `α`; the irrationality hypothesis is dropped here because
+the proof does not use it).
 
-Sarig derives this from the generator theorem. The proof here is direct and does not use the
-irrationality of `α`: it shows `h(T, ξ) = 0` for the rotation `T` and every finite measurable
-partition `ξ`, writing `H` for `partitionEntropy` and `ξⁿ` for `iterateJoin T ξ n`.
+Sarig derives the irrational case from the generator theorem. The proof here is direct and does not
+use the irrationality of `α`: it shows `h(T, ξ) = 0` for the rotation `T` and every finite
+measurable partition `ξ`, writing `H` for `partitionEntropy` and `ξⁿ` for `iterateJoin T ξ n`.
 
 * Entropy inequalities for finite partitions: `H(ξ ∨ η ∨ ζ) + H(η) ≤ H(ξ ∨ η) + H(η ∨ ζ)` (from
   the concavity of `Real.negMulLog`), hence `H(ξⁿ) ≤ H(ηⁿ) + n (H(ξ ∨ η) - H(η))` for a
@@ -956,13 +956,12 @@ private lemma exists_cutDet_partition {r : ℕ} {ξ : Fin r → Set 𝕋}
 
 end Approximation
 
--- The argument applies to every rotation: the irrationality of `α` is not needed.
-set_option linter.unusedVariables false in
-/-- **The irrational rotation has entropy zero.** For irrational `α`, the rotation
-`x ↦ x + α` of the circle `ℝ / ℤ` has Kolmogorov–Sinai entropy `0` with respect to the Haar
-probability measure `AddCircle.haarAddCircle`, which on `ℝ / ℤ` is the Lebesgue measure `volume`
-(O. Sarig, *Lecture Notes on Ergodic Theory*, Proposition 4.7). -/
-public theorem ksEntropy_addCircle_rotation_eq_zero {α : ℝ} (hα : Irrational α) :
+/-- **Circle rotations have entropy zero.** For every real `α`, the rotation `x ↦ x + α` of the
+circle `ℝ / ℤ` has Kolmogorov–Sinai entropy `0` with respect to the Haar probability measure
+`AddCircle.haarAddCircle`, which on `ℝ / ℤ` is the Lebesgue measure `volume` (O. Sarig,
+*Lecture Notes on Ergodic Theory*, Proposition 4.7, for irrational `α`; the irrationality
+hypothesis is dropped here because the proof does not use it). -/
+public theorem ksEntropy_addCircle_rotation_eq_zero {α : ℝ} :
     ksEntropy (AddCircle.haarAddCircle : Measure (AddCircle (1 : ℝ)))
       (fun x => x + (α : AddCircle (1 : ℝ))) = 0 := by
   have hT : MeasurePreserving (fun x => x + (α : AddCircle (1 : ℝ))) AddCircle.haarAddCircle
