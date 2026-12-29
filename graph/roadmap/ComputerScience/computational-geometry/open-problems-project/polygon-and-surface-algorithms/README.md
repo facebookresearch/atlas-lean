@@ -6,7 +6,10 @@
 - TOPP 17: [Recognizing visibility graphs with a given boundary](recognizing-visibility-graphs-with-a-given-boundary.md)
 - TOPP 21: [Shortest paths among polygonal obstacles](shortest-paths-among-polygonal-obstacles.md)
 - TOPP 22: [Paths with the fewest links](paths-with-the-fewest-links.md)
-- TOPP 23: [Inward-facing half-plane lights at polygon vertices](inward-facing-half-plane-lights-at-polygon-vertices.md)
+- [Inward-facing half-plane lights at polygon vertices](worst-case-number-of-inward-facing-vertex-pi-floodlights.md) (TOPP 23)
+- [Inward-facing vertex π-floodlights](inward-facing-vertex-pi-floodlights.md) — defines the lights used in TOPP 23 and their edge-aligned special case.
+- [Edge-aligned inward-facing π-floodlights at two thirds of the vertices suffice](edge-aligned-pi-floodlights-at-two-thirds-of-the-vertices.md) — gives the upper bound for TOPP 23.
+- [Polygons that need nine fourteenths of their vertices as inward-facing π-floodlights](polygons-needing-nine-fourteenths-of-their-vertices-as-floodlights.md) — gives the lower bound for TOPP 23.
 - TOPP 24: [Minimum-vertex curve simplification](minimum-vertex-curve-simplification.md)
 - TOPP 25: [Approximating a triangulated surface with few facets](approximating-a-triangulated-surface-with-few-facets.md)
 - TOPP 26: [Reconstructing a surface from samples](reconstructing-a-surface-from-samples.md)
