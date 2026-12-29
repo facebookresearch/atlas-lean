@@ -72,12 +72,6 @@ private lemma mem_hood {G : SimpleGraph V} {A B : Finset V} {y : V} :
 private lemma hood_subset (G : SimpleGraph V) (B A : Finset V) : hood G B A ⊆ B :=
   fun _ h => (mem_hood.mp h).1
 
-private lemma hood_mono {G : SimpleGraph V} {B A A' : Finset V} (h : A ⊆ A') :
-    hood G B A ⊆ hood G B A' := by
-  intro y hy
-  obtain ⟨hy, x, hx, he⟩ := mem_hood.mp hy
-  exact mem_hood.mpr ⟨hy, x, h hx, he⟩
-
 private lemma hood_union (G : SimpleGraph V) (B A A' : Finset V) :
     hood G B (A ∪ A') = hood G B A ∪ hood G B A' := by
   ext y

@@ -769,12 +769,6 @@ private theorem emr_b_succ {k : Type*} [Field k] {n : ℕ} {M : Type*}
     (G : Grading (k := k) (n := n) (M := M)) (t : ℕ) :
     emr_b G (t + 1) = emr_rank (emr_Sk G t) := rfl
 
-private theorem emr_Sk_zero {k : Type*} [Field k] {n : ℕ} {M : Type*}
-    [AddCommGroup M] [Module (PolynomialRing k n) M] [Module k M]
-    [IsScalarTower k (PolynomialRing k n) M] [Module.Finite (PolynomialRing k n) M]
-    (G : Grading (k := k) (n := n) (M := M)) :
-    emr_Sk G 0 = emr_nextStageData (emr_stageZero G) := rfl
-
 private theorem emr_Sk_succ {k : Type*} [Field k] {n : ℕ} {M : Type*}
     [AddCommGroup M] [Module (PolynomialRing k n) M] [Module k M]
     [IsScalarTower k (PolynomialRing k n) M] [Module.Finite (PolynomialRing k n) M]
