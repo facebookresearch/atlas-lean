@@ -14,7 +14,11 @@ A player *ensures* a bound if some strategy of theirs guarantees it against ever
 
 ## Undecidability
 
-- [The value of matrix multiplication games is not computable](values-of-matrix-multiplication-games.md)
+- [The matrix multiplication game of a two-counter machine](two-counter-machine-matrix-game.md)
+- [Two-counter machines that run forever give matrix games of value 1](non-halting-machine-games-have-value-one.md)
+- [Halting two-counter machines without self-loops give matrix games of value 0](halting-machine-games-have-value-zero.md)
+- [Halting of two-counter machines reduces to values of integer matrix games](two-counter-machines-reduce-to-matrix-game-values.md)
+- [The value of matrix multiplication games is not computable](matrix-game-values-are-not-computable.md)
 - [Whether the payoff Eve can ensure is below 2 in non-negative matrix multiplication games is undecidable](eve-ensuring-payoff-2-in-matrix-games-is.md)
 
 ## Remarks
