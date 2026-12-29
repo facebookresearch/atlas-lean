@@ -322,210 +322,115 @@ local macro "window_match " m:num : tactic => `(tactic| (
   interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
     Finset.mem_singleton, Int.reduceEq, false_or, or_false]))
 
-private theorem window_reduction_of_three_mem (N : ℕ) (S : Finset ℤ)
-    (hS : IsBasePhiExpansion N S) (h3 : (3 : ℤ) ∈ S) :
-    ∃ m ≤ 17, ∀ i : ℤ, -4 ≤ i → i ≤ 3 → (i ∈ S ↔ i ∈ smallSupport m) := by
-  classical
-  obtain ⟨z, hlo, hhi⟩ := window_bounds N S hS
-  have hφlo : (8 / 5 : ℝ) < φ := by
-    nlinarith [Real.goldenRatio_sq, Real.one_lt_goldenRatio]
-  have hφhi : φ < (13 / 8 : ℝ) := by
-    nlinarith [Real.goldenRatio_sq, Real.one_lt_goldenRatio]
-  by_cases h2 : (2 : ℤ) ∈ S
-  · exact False.elim (hS.1 2 h2 (by simpa using h3))
-  · by_cases h1 : (1 : ℤ) ∈ S
-    · by_cases h0 : (0 : ℤ) ∈ S
-      · exact False.elim (hS.1 0 h0 (by simpa using h1))
-      · by_cases hm1 : (-1 : ℤ) ∈ S
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · exact False.elim (hS.1 (-2) hm2 (by simpa using hm1))
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_gap 1 2
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap 1 2
-              · window_gap 1 2
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap 1 2
-              · window_gap 1 2
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_gap 1 2
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_match 6
-              · window_match 17
-    · by_cases h0 : (0 : ℤ) ∈ S
-      · by_cases hm1 : (-1 : ℤ) ∈ S
-        · exact False.elim (hS.1 (-1) hm1 (by simpa using h0))
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap (-1) 0
-              · window_gap (-1) 0
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_gap (-1) 0
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap (-1) 0
-              · window_gap (-1) 0
-      · by_cases hm1 : (-1 : ℤ) ∈ S
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · exact False.elim (hS.1 (-2) hm2 (by simpa using hm1))
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_gap 1 2
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_match 5
-              · window_match 16
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap 0 1
-              · window_gap 0 1
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_gap 0 1
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap 0 1
-              · window_gap 0 1
+-- A one at position -3 forces both neighbors to be zero. Otherwise defer the split on -4.
+private theorem window_lower_cases {S : Finset ℤ} (hS : IsBergmanExpansion S) :
+    (-2 ∈ S ∧ -3 ∉ S) ∨ (-2 ∉ S ∧ -3 ∈ S ∧ -4 ∉ S) ∨ (-2 ∉ S ∧ -3 ∉ S) := by
+  by_cases hm2 : -2 ∈ S
+  · exact .inl ⟨hm2, fun h => hS (-3) h (by simpa using hm2)⟩
+  by_cases hm3 : -3 ∈ S
+  · exact .inr (.inl ⟨hm2, hm3, fun h => hS (-4) h (by simpa using hm3)⟩)
+  exact .inr (.inr ⟨hm2, hm3⟩)
 
-private theorem window_reduction_of_three_not_mem (N : ℕ) (S : Finset ℤ)
-    (hS : IsBasePhiExpansion N S) (h3 : (3 : ℤ) ∉ S) :
+private theorem window_lower_cases_of_neg_one_mem {S : Finset ℤ} (hS : IsBergmanExpansion S)
+    (hm1 : -1 ∈ S) : (-2 ∉ S ∧ -3 ∈ S ∧ -4 ∉ S) ∨ (-2 ∉ S ∧ -3 ∉ S) :=
+  (window_lower_cases hS).resolve_left fun h => hS (-2) h.1 (by simpa using hm1)
+
+private theorem window_reduction_of_two_mem (N : ℕ) (S : Finset ℤ)
+    (hS : IsBasePhiExpansion N S) (h2 : (2 : ℤ) ∈ S) :
     ∃ m ≤ 17, ∀ i : ℤ, -4 ≤ i → i ≤ 3 → (i ∈ S ↔ i ∈ smallSupport m) := by
-  classical
   obtain ⟨z, hlo, hhi⟩ := window_bounds N S hS
   have hφlo : (8 / 5 : ℝ) < φ := by
     nlinarith [Real.goldenRatio_sq, Real.one_lt_goldenRatio]
   have hφhi : φ < (13 / 8 : ℝ) := by
     nlinarith [Real.goldenRatio_sq, Real.one_lt_goldenRatio]
-  by_cases h2 : (2 : ℤ) ∈ S
-  · by_cases h1 : (1 : ℤ) ∈ S
-    · exact False.elim (hS.1 1 h1 (by simpa using h2))
-    · by_cases h0 : (0 : ℤ) ∈ S
-      · by_cases hm1 : (-1 : ℤ) ∈ S
-        · exact False.elim (hS.1 (-1) hm1 (by simpa using h0))
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_match 11
-              · window_match 4
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_match 15
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap (-2) (-1)
-              · window_gap (-2) (-1)
-      · by_cases hm1 : (-1 : ℤ) ∈ S
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · exact False.elim (hS.1 (-2) hm2 (by simpa using hm1))
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_gap 0 1
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap 0 1
-              · window_gap 0 1
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_match 10
-              · window_match 3
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_match 14
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap (-1) 0
-              · window_gap (-1) 0
-  · by_cases h1 : (1 : ℤ) ∈ S
-    · by_cases h0 : (0 : ℤ) ∈ S
-      · exact False.elim (hS.1 0 h0 (by simpa using h1))
-      · by_cases hm1 : (-1 : ℤ) ∈ S
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · exact False.elim (hS.1 (-2) hm2 (by simpa using hm1))
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_gap 1 2
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap 1 2
-              · window_gap 1 2
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_match 9
-              · window_match 2
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_match 13
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap 0 1
-              · window_gap 0 1
-    · by_cases h0 : (0 : ℤ) ∈ S
-      · by_cases hm1 : (-1 : ℤ) ∈ S
-        · exact False.elim (hS.1 (-1) hm1 (by simpa using h0))
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap (-1) 0
-              · window_gap (-1) 0
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_gap (-1) 0
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_match 8
-              · refine ⟨1, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;>
-                  simp_all only [smallSupport, Finset.mem_singleton, Int.reduceEq]
-      · by_cases hm1 : (-1 : ℤ) ∈ S
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · exact False.elim (hS.1 (-2) hm2 (by simpa using hm1))
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_match 12
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap 0 1
-              · window_gap 0 1
-        · by_cases hm2 : (-2 : ℤ) ∈ S
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_gap 0 1
-              · window_gap 0 1
-          · by_cases hm3 : (-3 : ℤ) ∈ S
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · window_gap 0 1
-            · by_cases hm4 : (-4 : ℤ) ∈ S
-              · window_match 7
-              · refine ⟨0, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.notMem_empty]
+  have h3 : (3 : ℤ) ∉ S := by simpa using hS.1 2 h2
+  have h1 : (1 : ℤ) ∉ S := fun h => hS.1 1 h (by simpa using h2)
+  by_cases h0 : (0 : ℤ) ∈ S
+  · have hm1 : (-1 : ℤ) ∉ S := fun h => hS.1 (-1) h (by simpa using h0)
+    rcases window_lower_cases hS.1 with ⟨hm2, hm3⟩ | ⟨hm2, hm3, hm4⟩ | ⟨hm2, hm3⟩
+    · by_cases hm4 : (-4 : ℤ) ∈ S
+      · window_match 11
+      · window_match 4
+    · window_match 15
+    · by_cases hm4 : (-4 : ℤ) ∈ S <;> window_gap (-2) (-1)
+  · by_cases hm1 : (-1 : ℤ) ∈ S
+    · rcases window_lower_cases_of_neg_one_mem hS.1 hm1 with ⟨hm2, hm3, hm4⟩ | ⟨hm2, hm3⟩
+      · window_gap 0 1
+      · by_cases hm4 : (-4 : ℤ) ∈ S <;> window_gap 0 1
+    · rcases window_lower_cases hS.1 with ⟨hm2, hm3⟩ | ⟨hm2, hm3, hm4⟩ | ⟨hm2, hm3⟩
+      · by_cases hm4 : (-4 : ℤ) ∈ S
+        · window_match 10
+        · window_match 3
+      · window_match 14
+      · by_cases hm4 : (-4 : ℤ) ∈ S <;> window_gap (-1) 0
+
+-- When position 2 is empty, decide the central digits before splitting on position 3.
+private theorem window_reduction_of_two_not_mem (N : ℕ) (S : Finset ℤ)
+    (hS : IsBasePhiExpansion N S) (h2 : (2 : ℤ) ∉ S) :
+    ∃ m ≤ 17, ∀ i : ℤ, -4 ≤ i → i ≤ 3 → (i ∈ S ↔ i ∈ smallSupport m) := by
+  obtain ⟨z, hlo, hhi⟩ := window_bounds N S hS
+  have hφlo : (8 / 5 : ℝ) < φ := by
+    nlinarith [Real.goldenRatio_sq, Real.one_lt_goldenRatio]
+  have hφhi : φ < (13 / 8 : ℝ) := by
+    nlinarith [Real.goldenRatio_sq, Real.one_lt_goldenRatio]
+  by_cases h1 : (1 : ℤ) ∈ S
+  · have h0 : (0 : ℤ) ∉ S := fun h => hS.1 0 h (by simpa using h1)
+    by_cases hm1 : (-1 : ℤ) ∈ S
+    · rcases window_lower_cases_of_neg_one_mem hS.1 hm1 with ⟨hm2, hm3, hm4⟩ | ⟨hm2, hm3⟩
+      · by_cases h3 : (3 : ℤ) ∈ S <;> window_gap 1 2
+      · by_cases h3 : (3 : ℤ) ∈ S <;> by_cases hm4 : (-4 : ℤ) ∈ S <;> window_gap 1 2
+    · rcases window_lower_cases hS.1 with ⟨hm2, hm3⟩ | ⟨hm2, hm3, hm4⟩ | ⟨hm2, hm3⟩
+      · by_cases h3 : (3 : ℤ) ∈ S
+        · by_cases hm4 : (-4 : ℤ) ∈ S <;> window_gap 1 2
+        · by_cases hm4 : (-4 : ℤ) ∈ S
+          · window_match 9
+          · window_match 2
+      · by_cases h3 : (3 : ℤ) ∈ S
+        · window_gap 1 2
+        · window_match 13
+      · by_cases h3 : (3 : ℤ) ∈ S
+        · by_cases hm4 : (-4 : ℤ) ∈ S
+          · window_match 6
+          · window_match 17
+        · by_cases hm4 : (-4 : ℤ) ∈ S <;> window_gap 0 1
+  · by_cases h0 : (0 : ℤ) ∈ S
+    · have hm1 : (-1 : ℤ) ∉ S := fun h => hS.1 (-1) h (by simpa using h0)
+      rcases window_lower_cases hS.1 with ⟨hm2, hm3⟩ | ⟨hm2, hm3, hm4⟩ | ⟨hm2, hm3⟩
+      · by_cases h3 : (3 : ℤ) ∈ S <;> by_cases hm4 : (-4 : ℤ) ∈ S <;> window_gap (-1) 0
+      · by_cases h3 : (3 : ℤ) ∈ S <;> window_gap (-1) 0
+      · by_cases h3 : (3 : ℤ) ∈ S
+        · by_cases hm4 : (-4 : ℤ) ∈ S <;> window_gap (-1) 0
+        · by_cases hm4 : (-4 : ℤ) ∈ S
+          · window_match 8
+          · refine ⟨1, by decide, ?_⟩
+            intro i hi hi'
+            interval_cases i <;> simp_all only [smallSupport, Finset.mem_singleton, Int.reduceEq]
+    · by_cases hm1 : (-1 : ℤ) ∈ S
+      · rcases window_lower_cases_of_neg_one_mem hS.1 hm1 with ⟨hm2, hm3, hm4⟩ | ⟨hm2, hm3⟩
+        · by_cases h3 : (3 : ℤ) ∈ S
+          · window_gap 1 2
+          · window_match 12
+        · by_cases h3 : (3 : ℤ) ∈ S
+          · by_cases hm4 : (-4 : ℤ) ∈ S
+            · window_match 5
+            · window_match 16
+          · by_cases hm4 : (-4 : ℤ) ∈ S <;> window_gap 0 1
+      · rcases window_lower_cases hS.1 with ⟨hm2, hm3⟩ | ⟨hm2, hm3, hm4⟩ | ⟨hm2, hm3⟩
+        · by_cases h3 : (3 : ℤ) ∈ S <;> by_cases hm4 : (-4 : ℤ) ∈ S <;> window_gap 0 1
+        · by_cases h3 : (3 : ℤ) ∈ S <;> window_gap 0 1
+        · by_cases h3 : (3 : ℤ) ∈ S
+          · by_cases hm4 : (-4 : ℤ) ∈ S <;> window_gap 0 1
+          · by_cases hm4 : (-4 : ℤ) ∈ S
+            · window_match 7
+            · refine ⟨0, by decide, ?_⟩
+              intro i hi hi'
+              interval_cases i <;> simp_all only [smallSupport, Finset.notMem_empty]
 
 private theorem window_reduction (N : ℕ) (S : Finset ℤ) (hS : IsBasePhiExpansion N S) :
     ∃ m ≤ 17, ∀ i : ℤ, -4 ≤ i → i ≤ 3 → (i ∈ S ↔ i ∈ smallSupport m) := by
-  by_cases h3 : (3 : ℤ) ∈ S
-  · exact window_reduction_of_three_mem N S hS h3
-  · exact window_reduction_of_three_not_mem N S hS h3
+  by_cases h2 : (2 : ℤ) ∈ S
+  · exact window_reduction_of_two_mem N S hS h2
+  · exact window_reduction_of_two_not_mem N S hS h2
 
 /-- **Propagation principle for base phi expansions.** Let $w = w_1 \cdots w_8$ be a word of
 length $8$ over the natural numbers. Say that a base phi expansion $S$ (the set of positions of its
