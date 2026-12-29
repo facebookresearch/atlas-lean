@@ -11,6 +11,8 @@ module
 public import CSLibExt.Complexity.NPComplete.OneByNEdgeMatchingPuzzleDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzle
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PairEncodingConverter
@@ -56,12 +58,7 @@ The layout of the proof (a decoded check with `check_sound` and `check_complete`
 `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`, `length_certificateOf_le` follows
 its `length_certificateOf_le_of_decode`, and the proof of `oneByNEdgeMatchingPuzzle_mem_NP`, its
 polynomial-time part included, follows those of its `polyVerify` and
-`conjunctiveBooleanQuery_mem_NP`. The helpers adapted from other modules are gathered in the first
-section, each with a comment naming its source: the scan helpers of
-`CSLibExt.Complexity.NPComplete.KAnonymityMemNP`, the private `blocks_of_decode` of
-`CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop` (with the proof of the private
-`list_frames` of `CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP` and other
-modules). Outside that section, the count argument of `countCheck_idx` adapts the second half of
+`conjunctiveBooleanQuery_mem_NP`. The count argument of `countCheck_idx` adapts the second half of
 the private `canon_iff` of `KAnonymityMemNP`, and the scan `fieldStep` has the transition table of
 the scan that defines `firstFrame`, with its states renumbered.
 -/
@@ -78,53 +75,9 @@ open Cslib.Complexity.PolynomialEncoding.FrameMap (frameMap frameMap_frames poly
 open Cslib.Complexity.PolynomialEncoding.FrameCount (countCheck isPolyTime_countCheck)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
+open Cslib.Complexity.FramedCNF (normalizeNat_eq_encode_decode)
 open MetaMathlibExt.Complexity.NPComplete.EdgeMatchingPuzzle (rotate placed
   EdgeMatchingPuzzleFeasible)
-
-/-! ### Helpers adapted from other modules
-
-Each declaration of this section copies or adapts a declaration of another module, named in the
-comment above it. The four scan helpers copied from `KAnonymityMemNP.lean` also occur, under these
-or other names, among the private helpers of `DirectedTwoDisjointConnectingPathsMemNP.lean`,
-`MatchingWithConflictPairsMemNP.lean` and `TwoDimensionalConsecutiveSetsMemNP.lean`. -/
-
--- Copy of the private `natStep` of `KAnonymityMemNP.lean`: with `natFinish`, the scan that writes
--- a payload in canonical binary.
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
--- Copy of the private `natFinish` of `KAnonymityMemNP.lean`.
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
--- Copy of the private `scan_nat_aux` of `KAnonymityMemNP.lean`.
-private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
--- Copy of the private `scan_nat` of `KAnonymityMemNP.lean`.
-private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
-  rw [scan_nat_aux, normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some b => cases b <;> simp [natFinish]
-
--- The private `blocks_of_decode` of `FrameLoop.lean`, followed by the public `blocks_decode_sound`;
--- the same proof as the private `list_frames` of `MinimumEquivalentDigraphMemNP.lean` and
--- `NoWaitFlowShopSchedulingMemNP.lean`, `list_parts` of `EdgeMatchingPuzzle.lean` and
--- `BoundedOccurrenceThreeSat.lean`, `blocks_of_decode` of `ResourceConstrainedSchedulingMemNP.lean`
--- and `frames_of_decode` of `MaximumWeightConnectedSubgraphMemNP.lean`.
-private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
-    (h : bitDecode (α := List α) r = some as) :
-    ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
-      List.Forall₂ (fun p a => bitDecode (α := α) p = some a) ps as := by
-  change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨ps, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hps,
-    List.mapM_eq_some_iff_forall₂.mp hm⟩
 
 /-! ### Colors of a turned tile -/
 
@@ -294,6 +247,7 @@ marker bit, state `1` reads a payload bit of `j` and writes it, and state `2` ha
 private def fieldStep (q : Fin 3) (b : Bool) : Fin 3 × List Bool :=
   if q = 1 then (0, [b]) else if q = 0 ∧ b then (1, []) else (2, [])
 
+open KAnonymity (natStep natFinish) in
 /-- The frames of the canonical codes of the tile numbers of the records of a raw certificate. -/
 private def idxCodes (w : List Bool) : List Bool :=
   frameMap natStep natFinish none (frameMap fieldStep (fun _ => []) 0 w)
@@ -395,7 +349,7 @@ private theorem chainRaw_eq {X w : List Bool} {i : OneByNEdgeMatchingPuzzleInsta
     {T : List (ℕ × ℕ)} (hX : bitDecode X = some i) (hw : bitDecode w = some T) :
     all2 matchesRaw X w (afterFrame w ++ delimit []) =
       (!T.isEmpty && decide (T.IsChain (Matches i))) := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts hw
+  obtain ⟨ps, rfl, hf⟩ := EdgeMatchingPuzzle.list_parts hw
   clear hw
   cases hf with
   | nil =>
@@ -433,11 +387,11 @@ private theorem scan_fieldStep (j k : List Bool) :
 -- On a decoded certificate, the codes are the canonical codes of the tile numbers.
 private theorem idxCodes_eq {w : List Bool} {T : List (ℕ × ℕ)} (h : bitDecode w = some T) :
     idxCodes w = (T.map fun r => delimit (encodeNat r.1)).flatten := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts h
+  obtain ⟨ps, rfl, hf⟩ := EdgeMatchingPuzzle.list_parts h
   have hmap : (ps.map fun p => delimit (scan fieldStep (fun _ => []) 0 p)) =
       (ps.map (scan fieldStep (fun _ => []) 0)).map delimit := by simp
   rw [idxCodes, frameMap_frames, hmap, frameMap_frames]
-  simp only [List.map_map, Function.comp_def, scan_nat, normalizeNat_eq_encode_decode]
+  simp only [List.map_map, Function.comp_def, KAnonymity.scan_nat, normalizeNat_eq_encode_decode]
   congr 1
   clear h hmap
   induction hf with
@@ -508,6 +462,7 @@ private theorem polyLeftColorRaw {K Q : List Bool → List Bool} (hK : IsPolyTim
     (polyIte h1 (hQ.comp ((hA.comp hA).comp hF))
       (polyIte h2 (hQ.comp (hA.comp hF)) (hQ.comp hF)))
 
+open KAnonymity (natStep natFinish) in
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame
