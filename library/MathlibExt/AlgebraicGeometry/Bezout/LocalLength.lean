@@ -97,27 +97,6 @@ private instance isScalarTower_quotient (x : Fin m → K) :
     (A := localRingAt x ⧸ J.map (algebraMap (MvPolynomial (Fin m) K) (localRingAt x)))
     fun _ => rfl
 
-/-- If the prime `𝔪` of `S ⧸ J` pulls back to the ideal of the point `x`, then `O_x ⧸ J O_x` is
-the localization of `S ⧸ J` at `𝔪`. -/
-private theorem isLocalization_quotient (x : Fin m → K) (𝔪 : Ideal (MvPolynomial (Fin m) K ⧸ J))
-    [𝔪.IsPrime] (h : 𝔪.comap (Ideal.Quotient.mk J) = pointIdeal x) :
-    IsLocalization 𝔪.primeCompl
-      (localRingAt x ⧸ J.map (algebraMap (MvPolynomial (Fin m) K) (localRingAt x))) := by
-  have e : Algebra.algebraMapSubmonoid (MvPolynomial (Fin m) K ⧸ J)
-      (pointIdeal x).primeCompl = 𝔪.primeCompl := by
-    ext a
-    obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective a
-    constructor
-    · rintro ⟨t, ht, hts⟩
-      change Ideal.Quotient.mk J s ∉ 𝔪
-      rw [← hts]
-      intro hmem
-      exact ht (h ▸ hmem)
-    · intro hs
-      exact ⟨s, fun hs' => hs (by rw [← h] at hs'; exact hs'), rfl⟩
-  rw [← e]
-  infer_instance
-
 /-- If the prime `𝔪` of the Artinian ring `S ⧸ J` pulls back to the ideal of the point `x`, then
 `O_x ⧸ J O_x` is finite-dimensional and has the same dimension as `(S ⧸ J)_𝔪`. -/
 private theorem finrank_localization_eq [Module.Finite K (MvPolynomial (Fin m) K ⧸ J)]
@@ -128,7 +107,12 @@ private theorem finrank_localization_eq [Module.Finite K (MvPolynomial (Fin m) K
       (localRingAt x ⧸ J.map (algebraMap (MvPolynomial (Fin m) K) (localRingAt x))) ∧
     Module.finrank K (Localization.AtPrime 𝔪) = Module.finrank K
       (localRingAt x ⧸ J.map (algebraMap (MvPolynomial (Fin m) K) (localRingAt x))) := by
-  have := isLocalization_quotient J x 𝔪 h
+  have : IsLocalization 𝔪.primeCompl
+      (localRingAt x ⧸ J.map (algebraMap (MvPolynomial (Fin m) K) (localRingAt x))) := by
+    have : 𝔪.LiesOver (pointIdeal x) := ⟨h.symm⟩
+    rw [← 𝔪.algebraMapSubmonoid_primeCompl_of_liesOver_surjective (pointIdeal x)
+      Ideal.Quotient.mk_surjective]
+    infer_instance
   have : Module.Finite (MvPolynomial (Fin m) K ⧸ J)
       (localRingAt x ⧸ J.map (algebraMap (MvPolynomial (Fin m) K) (localRingAt x))) :=
     Module.Finite.of_surjective (Algebra.linearMap _ _)

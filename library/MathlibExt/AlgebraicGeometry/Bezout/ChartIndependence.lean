@@ -86,21 +86,13 @@ private lemma rescale₀_X (j : Fin m) :
       factor q α β hβ * algebraMap (MvPolynomial (Fin m) K) (localRingAt q) (X j) := by
   simp [rescale₀]
 
-/-- Substituting the variables themselves gives the canonical map to the local ring. -/
-private lemma aeval_algebraMap_X (g : MvPolynomial (Fin m) K) :
-    aeval (fun j => algebraMap (MvPolynomial (Fin m) K) (localRingAt q) (X j)) g =
-      algebraMap _ _ g := by
-  have := DFunLike.congr_fun
-    (aeval_unique (IsScalarTower.toAlgHom K (MvPolynomial (Fin m) K) (localRingAt q))) g
-  simp only [IsScalarTower.coe_toAlgHom'] at this
-  exact this.symm
-
 /-- The substitution multiplies a homogeneous polynomial of degree `d` by `(α / β) ^ d`. -/
 private lemma rescale₀_of_isHomogeneous {F : MvPolynomial (Fin m) K} {d : ℕ}
     (hF : F.IsHomogeneous d) :
     rescale₀ q α β hβ F = factor q α β hβ ^ d * algebraMap _ _ F := by
-  rw [rescale₀, aeval_def, ← eval_map, (hF.map _).eval_smul, eval_map, ← aeval_def,
-    aeval_algebraMap_X]
+  rw [rescale₀, aeval_def, ← eval_map, (hF.map _).eval_smul, eval_map, ← aeval_def]
+  exact congrArg (_ * ·) (DFunLike.congr_fun
+    (aeval_unique (IsScalarTower.toAlgHom K (MvPolynomial (Fin m) K) (localRingAt q))).symm F)
 
 /-- If `β` is a linear form, the substitution sends `β` to `α`. -/
 private lemma rescale₀_self (hβ1 : β.IsHomogeneous 1) :
@@ -175,23 +167,6 @@ private lemma rescale_comp_rescale (hα : eval p α ≠ 0) (hq : q = (eval p β 
   rw [rescale_algebraMap, rescale₀_X, map_mul, hfac, rescale_algebraMap, rescale₀_X]
   linear_combination (algebraMap (MvPolynomial (Fin m) K) (localRingAt q) (X j)) * h1
 
-/-- A ring isomorphism carrying an ideal `I` onto an ideal `J` preserves the length of the
-quotient ring, each quotient being regarded as a module over its own ring. -/
-private lemma length_quotient_eq_of_ringEquiv {R S : Type*} [CommRing R] [CommRing S] (e : R ≃+* S)
-    (I : Ideal R) (J : Ideal S) (h : I.map (e : R →+* S) = J) :
-    Module.length R (R ⧸ I) = Module.length S (S ⧸ J) := by
-  have : RingHomSurjective (e : R →+* S) := ⟨e.surjective⟩
-  let qe : R ⧸ I ≃+* S ⧸ J := Ideal.quotientEquiv I J e h.symm
-  let g : (R ⧸ I) →ₛₗ[(e : R →+* S)] (S ⧸ J) :=
-    { toFun := qe
-      map_add' := map_add qe
-      map_smul' := by
-        intro r x
-        obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-        simp [qe, Ideal.quotientEquiv_apply, Algebra.smul_def] }
-  rw [Module.length, Module.length, WithBot.unbot_inj,
-    Order.krullDim_eq_of_orderIso (Submodule.orderIsoMapComapOfBijective g qe.bijective)]
-
 end ChartIndependence
 
 open ChartIndependence in
@@ -236,14 +211,11 @@ theorem length_eq_of_smul {K : Type*} [Field K] {m n : ℕ}
       (congrArg AlgHom.toRingHom hΦΨ) (congrArg AlgHom.toRingHom hΨΦ)
   have h1 := map_span_le (hβ := hμw0) (hp := hp1) f d hd (linearForm_isHomogeneous b)
   have h2 := map_span_le (hβ := hlv0) (hp := hp2) f d hd (linearForm_isHomogeneous a)
-  refine (length_quotient_eq_of_ringEquiv e _ _ (le_antisymm h1 ?_)).symm
-  have hid : (e : localRingAt (c • w) →+* localRingAt w).comp
-      (rescale w (c • w) (linearForm b) (linearForm a) hlv0 hp2).toRingHom = RingHom.id _ :=
-    congrArg AlgHom.toRingHom hΦΨ
-  calc _ = Ideal.map ((e : localRingAt (c • w) →+* localRingAt w).comp
-          (rescale w (c • w) (linearForm b) (linearForm a) hlv0 hp2).toRingHom) _ := by
-        rw [hid, Ideal.map_id]
-    _ = _ := (Ideal.map_map _ _).symm
-    _ ≤ _ := Ideal.map_mono h2
+  rw [Module.length_quotient, Module.length_quotient,
+    ← Ideal.coheight_comap_of_surjective e e.surjective]
+  apply congrArg Order.coheight
+  refine le_antisymm ?_ (Ideal.map_le_iff_le_comap.mp h1)
+  rw [← Ideal.map_symm]
+  exact h2
 
 end MathlibExt.AlgebraicGeometry.Bezout
