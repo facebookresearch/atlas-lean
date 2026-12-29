@@ -102,14 +102,6 @@ end OracleComp
 
 open OracleComp
 
-private theorem map_uniform_toReal {Ω : Type*} [Fintype Ω] [Nonempty Ω] (g : Ω → Bool) :
-    ((Cslib.Probability.PMF.uniformOfFintype Ω).map g true).toReal =
-      (∑ ω, if g ω = true then (1 : ℝ) else 0) / Fintype.card Ω := by
-  rw [PMF.map_apply, tsum_fintype, ENNReal.toReal_sum (fun ω _ => by split_ifs <;> simp)]
-  rw [div_eq_mul_inv, sum_mul]
-  refine sum_congr rfl fun ω _ => ?_
-  by_cases hg : g ω = true <;> simp [hg, eq_comm (a := true)]
-
 /-! ### The PRF experiment -/
 
 section PRFGame
@@ -281,7 +273,8 @@ probability at most $1/|T|$. -/
 theorem prfRand_macReduction_le (A : R → OracleComp M T (M × T)) :
     (prfRand (fun r => macReduction [] (A r)) true).toReal ≤ 1 / Fintype.card T := by
   classical
-  rw [prfRand, map_uniform_toReal, Fintype.sum_prod_type, sum_comm]
+  rw [← Framework.winProb, prfRand, Framework.winProb_map_uniform, natCast_card_filter,
+    Fintype.sum_prod_type, sum_comm]
   have hT : (0 : ℝ) < Fintype.card T := by exact_mod_cast Fintype.card_pos
   have hF : (0 : ℝ) < Fintype.card (M → T) := by exact_mod_cast Fintype.card_pos
   have hR : (0 : ℝ) < Fintype.card R := by exact_mod_cast Fintype.card_pos
@@ -631,7 +624,7 @@ theorem prfRand_cpaReduction (A : CPAAdversary X Y R) :
   -- the success probability as an average of `W`
   have hsum : (prfRand (cpaReduction q A) true).toReal =
       (∑ ρ : Fin q → X, ∑ rs : X, ∑ r : R, W ρ rs r) / N := by
-    rw [prfRand, map_uniform_toReal]
+    rw [← Framework.winProb, prfRand, Framework.winProb_map_uniform, natCast_card_filter]
     congr 1
     simp only [W, run_cpaReduction]
     rw [Fintype.sum_prod_type]

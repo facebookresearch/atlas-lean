@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Cslib.Probability.PMF
+import CSLibExt.Crypto.Framework.Advantage
 
 /-!
 # Lamport one-time signatures: a forgery inverts the one-way function
@@ -153,15 +154,6 @@ def invert (A : Forger X Y R ℓ) (y : Y) (ω : (Fin ℓ × Bool) × (Fin ℓ ×
       ω.2.2).2 ω.1.1)
   else none
 
-omit [Fintype X] [Nonempty X] [DecidableEq Y] in
-private theorem map_uniform_toReal {Ω : Type*} [Fintype Ω] [Nonempty Ω] (g : Ω → Bool) :
-    ((Cslib.Probability.PMF.uniformOfFintype Ω).map g true).toReal =
-      (∑ ω, if g ω = true then (1 : ℝ) else 0) / Fintype.card Ω := by
-  rw [PMF.map_apply, tsum_fintype, ENNReal.toReal_sum (fun ω _ => by split_ifs <;> simp)]
-  rw [div_eq_mul_inv, sum_mul]
-  refine sum_congr rfl fun ω _ => ?_
-  by_cases hg : g ω = true <;> simp [hg, eq_comm (a := true)]
-
 /-- The inverter's success indicator. -/
 private def invWin (A : Forger X Y R ℓ) (x : X) (ω : (Fin ℓ × Bool) × (Fin ℓ × Bool → X) × R) :
     ℝ :=
@@ -250,7 +242,8 @@ scheme is one-time secure. -/
 theorem forgeGame_le [NeZero ℓ] (A : Forger X Y R ℓ) :
     (forgeGame f A true).toReal ≤ 2 * ℓ * (invertGame f (invert f A) true).toReal := by
   classical
-  rw [forgeGame, invertGame, map_uniform_toReal, map_uniform_toReal]
+  rw [← Framework.winProb, ← Framework.winProb]
+  simp only [forgeGame, invertGame, Framework.winProb_map_uniform, natCast_card_filter]
   have hcard : Fintype.card (X × (Fin ℓ × Bool) × (Fin ℓ × Bool → X) × R) =
       Fintype.card X * (2 * ℓ) * Fintype.card ((Fin ℓ × Bool → X) × R) := by
     simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
