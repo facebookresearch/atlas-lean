@@ -10,13 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.NurikabeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
+import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -37,7 +36,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.Nurikabe
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory SimpleGraph
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
+open Cslib.Complexity.PolyTimeKit
+open Cslib.Complexity.PolynomialEncoding.Decoded
 
 private structure Mark where
   tag : ℕ
@@ -489,124 +489,35 @@ private theorem Marked.complete {m : Cell i → Mark} (h : Marked i p m) (hw : W
     exact h.square _ _ (black f).1 (black f).2.1
       ⟨(h.colour x).mp a, (black d).2.2, (black e).2.2, (black f).2.2⟩
 
-/-! ### Reading a certificate
+/-! ### Decoded certificates
 
-Certificate fields are read by total functions. A broken outer list gives no records, and a
-broken record can only supply six numbers subject to the very same tests. The board, unlike
-the witness, must decode under the specified encoding.
+The board supplies the dimensions and the labels. Each row of the certificate supplies the
+coordinates of one cell and its four marks. Repeated records do not change the set checked.
 -/
 
-private abbrev Word := List Bool
+private abbrev Row := ℕ × ℕ × ℕ × ℕ × ℕ × ℕ
 
-private def readEntry (q : Word) : Entry :=
-  let u := afterFrame q
-  let v := afterFrame u
-  let w := afterFrame v
-  let z := afterFrame w
-  ⟨decodeNat (firstFrame q), decodeNat (firstFrame u), decodeNat (firstFrame v),
-    decodeNat (firstFrame w), decodeNat (firstFrame z), decodeNat (afterFrame z)⟩
+private def readEntry (q : Row) : Entry :=
+  ⟨q.1, q.2.1, q.2.2.1, q.2.2.2.1, q.2.2.2.2.1, q.2.2.2.2.2⟩
 
-private def table (w : Word) : Set Entry :=
-  {e | ∃ q ∈ (undelimitBlocks w).getD [], readEntry q = e}
-
-private def lookup (x : Word) (r c : ℕ) : ℕ :=
-  decodeNat (frameAt (encodeNat c) (frameAt (encodeNat r) x))
-
-private theorem lookup_eq {x : Word} (hx : bitDecode x = some i) (hw : WellFormed i)
-    (u : Cell i) : lookup x u.1 u.2 = label i u := by
-  have er : decodeNat (encodeNat u.1) = u.1.val := Option.some.inj (bitDecode_bitEncode u.1.val)
-  have ec : decodeNat (encodeNat u.2) = u.2.val := Option.some.inj (bitDecode_bitEncode u.2.val)
-  have hr : u.1.val < i.length := u.1.isLt
-  have hc : u.2.val < i[u.1.val].length := by
-    rw [hw.2.2 _ (List.getElem_mem hr)]
-    exact u.2.isLt
-  have row := frameAt_decode hx (j := encodeNat u.1) (er.symm ▸ hr)
-  simp only [er] at row
-  have col := frameAt_decode row (j := encodeNat u.2) (ec.symm ▸ hc)
-  simp only [ec] at col
-  rw [label, List.getD_eq_getElem _ _ hr, List.getD_eq_getElem _ _ hc]
-  exact Option.some.inj col
-
-open Classical in
-private noncomputable def flag (P : Prop) : Bool := decide P
-
-private theorem flag_iff (P : Prop) : flag P = true ↔ P := by simp [flag]
-
-private def shape (x a b : Word) : Bool :=
-  frameCountEq a x && !a.isEmpty && !b.isEmpty && allF frameCountEq b x
-
-private theorem shape_iff {x : Word} (hx : bitDecode x = some i) (a b : Word) :
-    shape x a b = true ↔ WellFormed i ∧ rows i = decodeNat a ∧ cols i = decodeNat b := by
-  have all : allF frameCountEq b x = i.all (fun l => decide (l.length = decodeNat b)) :=
-    allF_decode hx fun _ _ h => frameCountEq_decode h _
-  have pos (q : Word) : (!q.isEmpty) = true ↔ 0 < decodeNat q := by
-    rw [Nat.pos_iff_ne_zero, Ne, decodeNat_eq_zero_iff]
-    cases q <;> simp
-  unfold shape
-  rw [all, frameCountEq_decode hx]
-  simp only [Bool.and_eq_true, pos, decide_eq_true_eq, List.all_eq_true]
-  constructor
-  · rintro ⟨⟨⟨hr, ha⟩, hb⟩, hs⟩
-    have hc : cols i = decodeNat b := by
-      cases i with
-      | nil => simp at hr; omega
-      | cons l ls => exact hs l (by simp)
-    have hr' : rows i = decodeNat a := hr
-    exact ⟨⟨hr'.symm ▸ ha, hc.symm ▸ hb, fun l hl => (hs l hl).trans hc.symm⟩, hr, hc⟩
-  · rintro ⟨⟨hr, hc, hs⟩, r, c⟩
-    exact ⟨⟨⟨r, r ▸ hr⟩, c ▸ hc⟩, fun l hl => (hs l hl).trans c⟩
-
-private def accepts (x a b w : Word) : Prop :=
-  Check (decodeNat a) (decodeNat b) (lookup x) (table w)
-
-private noncomputable def verify (q : Word × Word) : Bool :=
-  let a := firstFrame q.2
-  let b := firstFrame (afterFrame q.2)
-  let w := afterFrame (afterFrame q.2)
-  (bitDecode (α := NurikabeInstance) q.1).isSome && shape q.1 a b && flag (accepts q.1 a b w)
-
-private theorem verify_iff {x : Word} (hx : bitDecode x = some i) (w : Word) :
-    verify (x, w) = true ↔ WellFormed i ∧ rows i = decodeNat (firstFrame w) ∧
-      cols i = decodeNat (firstFrame (afterFrame w)) ∧
-      Check (rows i) (cols i) (lookup x) (table (afterFrame (afterFrame w))) := by
-  simp only [verify, hx, Option.isSome_some, Bool.true_and, Bool.and_eq_true, shape_iff hx,
-    flag_iff, accepts]
-  exact ⟨fun ⟨⟨hw, a, b⟩, h⟩ => ⟨hw, a, b, a.symm ▸ b.symm ▸ h⟩,
-    fun ⟨hw, a, b, h⟩ => ⟨⟨hw, a, b⟩, a ▸ b ▸ h⟩⟩
-
-/-! ### A polynomial bound on honest certificates -/
-
-private def writeEntry (e : Entry) : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ :=
+private def writeEntry (e : Entry) : Row :=
   (e.r, e.c, e.a.tag, e.a.depth, e.a.slot, e.a.total)
 
-private theorem read_write (e : Entry) : readEntry (bitEncode (writeEntry e)) = e := by
-  have dn (n : ℕ) : decodeNat (bitEncode n) = n := Option.some.inj (bitDecode_bitEncode n)
-  have enc {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (a : α) (b : β) :
-      bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-  simp only [readEntry, writeEntry, enc, firstFrame_delimit, afterFrame_delimit, dn]
+private def table (w : List Row) : Set Entry := readEntry '' {q | q ∈ w}
 
-private noncomputable def certificate (m : Cell i → Mark) :=
-  (rows i, cols i, (Finset.univ : Finset (Cell i)).toList.map (writeEntry ∘ record m))
+private def accepts (i : NurikabeInstance) (w : List Row) : Prop :=
+  WellFormed i ∧ Check (rows i) (cols i) (fun r c => (i.getD r []).getD c 0) (table w)
 
-private theorem certificate_ok {x : Word} (hx : bitDecode x = some i) (hw : WellFormed i)
-    {m : Cell i → Mark} (hm : Marked i p m) : verify (x, bitEncode (certificate m)) = true := by
-  let l := (Finset.univ : Finset (Cell i)).toList.map (writeEntry ∘ record m)
-  have eq : table (bitEncode l) = Set.range (record m) := by
-    change table (((l.map bitEncode).map delimit).flatten) = _
-    unfold table
-    rw [undelimitBlocks_flatten_delimit]
-    ext e
-    simp [l, read_write, Set.mem_range]
-  rw [verify_iff hx]
-  have enc : bitEncode (certificate m) = delimit (bitEncode (rows i)) ++
-      (delimit (bitEncode (cols i)) ++ bitEncode l) := rfl
-  simp only [enc, firstFrame_delimit, afterFrame_delimit, eq]
-  exact ⟨hw, (Option.some.inj (bitDecode_bitEncode (rows i))).symm,
-    (Option.some.inj (bitDecode_bitEncode (cols i))).symm, hm.complete hw (lookup_eq hx hw)⟩
-
-private theorem certificate_length {x : Word} (hx : bitDecode x = some i) (hw : WellFormed i)
-    {m : Cell i → Mark} (hm : ∀ v, (m v).Small (Nat.card (Cell i))) :
-    (bitEncode (certificate m)).length ≤ 40 * (x.length + 1) ^ 2 := by
+private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellFormed i)
+    (h : Solves i p) : ∃ w, accepts i w ∧ (bitEncode w).length ≤ 40 * (x.length + 1) ^ 2 := by
+  obtain ⟨m, hm, small⟩ := marked_of_solves h
+  let w := (Finset.univ : Finset (Cell i)).toList.map (writeEntry ∘ record m)
+  refine ⟨w, ⟨hw, ?_⟩, ?_⟩
+  · have eq : table w = Set.range (record m) := by
+      ext e
+      simp [table, w, Set.mem_range, readEntry, writeEntry]
+    rw [eq]
+    exact hm.complete hw (fun _ => rfl)
   have cells : rows i * cols i ≤ x.length := by
     have H := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hx
     have e : i.map List.length = i.map (fun _ => cols i) :=
@@ -616,269 +527,145 @@ private theorem certificate_length {x : Word} (hx : bitDecode x = some i) (hw : 
   have hc := (Nat.le_mul_of_pos_left _ hw.1).trans cells
   have cap : Nat.card (Cell i) ≤ x.length := by
     simpa [Cell, Nat.card_prod] using cells
-  have sz {n : ℕ} (hn : n ≤ x.length) : (bitEncode n).length ≤ x.length := by
-    change (encodeNat n).length ≤ _
-    rw [BinaryNatEncoding.length_encodeNat]
-    exact Nat.size_le.mpr (hn.trans_lt Nat.lt_two_pow_self)
-  have enc {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (a : α) (b : β) :
-      (bitEncode (a, b)).length = 2 * (bitEncode a).length + 1 + (bitEncode b).length := by
-    change (delimit (bitEncode a) ++ bitEncode b).length = _
-    rw [List.length_append, length_delimit]
-  let l := (Finset.univ : Finset (Cell i)).toList.map (writeEntry ∘ record m)
-  have len : l.length ≤ x.length := by simpa [l, Nat.card_eq_fintype_card] using cap
-  have env := MaximumWeightConnectedSubgraph.length_encode_list_le (11 * x.length + 5) l (by
+  have len : w.length ≤ x.length := by simpa [w, Nat.card_eq_fintype_card] using cap
+  have bound := length_bitEncode_list_le (l := w) (m := 11 * x.length + 5) (by
     intro e he
     obtain ⟨v, _, rfl⟩ := List.mem_map.mp he
-    obtain ⟨t, d, s, n⟩ := hm v
+    obtain ⟨t, d, s, n⟩ := small v
+    have sz {k : ℕ} (hk : k ≤ x.length) := (size_le_self k).trans hk
     have ht := sz (t.trans cap)
     have hd := sz (d.trans cap)
     have hs := sz (s.trans cap)
     have hn := sz (n.trans cap)
     have hu := sz (v.1.isLt.le.trans hr)
     have hv := sz (v.2.isLt.le.trans hc)
-    simp only [Function.comp_apply, writeEntry, record, enc]
+    simp only [Function.comp_apply, writeEntry, record, length_bitEncode_prod,
+      BinaryNatEncoding.length_bitEncode]
     omega)
-  have le := env.trans (Nat.mul_le_mul_right _ len)
-  have r := sz hr
-  have c := sz hc
-  change (bitEncode (rows i, cols i, l)).length ≤ _
-  rw [enc, enc]
+  refine (bound.trans (Nat.mul_le_mul_right _ len)).trans ?_
   nlinarith
 
-/-! ### Compiling the local predicates to polynomial-time tests
-
-`Scalar` keeps the raw payload of a number existential: comparisons, successor tests and
-lookups do not require a canonical representation. `Test` only concerns Boolean answers.
--/
-
-private def Test (P : Word → Prop) : Prop := IsPolyTime (fun s => flag (P s))
-
-private def Scalar (n : Word → ℕ) : Prop :=
-  ∃ f : Word → Word, IsPolyTime f ∧ ∀ s, decodeNat (f s) = n s
+/-! ### Polynomial-time checks on records -/
 
 section Tests
 
-variable {P Q : Word → Prop} {a b : Word → ℕ} {X Y : Word → Word}
+variable {Γ : Type} [BitstringEncoding Γ] {e f : Γ → Entry}
 
-private theorem Test.of_bool {f : Word → Bool} (h : IsPolyTime f) (e : ∀ s, f s = true ↔ P s) :
-    Test P := by
-  have hf : f = fun s => flag (P s) := funext fun s =>
-    Bool.eq_iff_iff.mpr ((e s).trans (flag_iff _).symm)
-  rw [hf] at h
-  exact h
+private structure Fields (e : Γ → Entry) : Prop where
+  r : Readable fun s => (e s).r
+  c : Readable fun s => (e s).c
+  tag : Readable fun s => (e s).a.tag
+  depth : Readable fun s => (e s).a.depth
+  slot : Readable fun s => (e s).a.slot
+  total : Readable fun s => (e s).a.total
 
-private theorem Test.and (hp : Test P) (hq : Test Q) : Test (fun s => P s ∧ Q s) :=
-  .of_bool (IsPolyTime.combine Bool.and hp hq) fun s => by simp only [Bool.and_eq_true, flag_iff]
-
-private theorem Test.or (hp : Test P) (hq : Test Q) : Test (fun s => P s ∨ Q s) :=
-  .of_bool (IsPolyTime.combine Bool.or hp hq) fun s => by simp only [Bool.or_eq_true, flag_iff]
-
-private theorem Test.neg (hp : Test P) : Test (fun s => ¬ P s) :=
-  .of_bool (polyNotB hp) fun s => by simp [← Bool.not_eq_true, flag_iff]
-
-private theorem Test.imp (hp : Test P) (hq : Test Q) : Test (fun s => P s → Q s) := by
-  simpa only [imp_iff_not_or] using hp.neg.or hq
-
-private theorem Scalar.raw (hx : IsPolyTime X) : Scalar (fun s => decodeNat (X s)) :=
-  ⟨X, hx, fun _ => rfl⟩
-
-private theorem Scalar.zero : Scalar (fun _ => 0) :=
-  ⟨_, polyConst [], fun _ => (decodeNat_eq_zero_iff []).mpr rfl⟩
-
-private theorem Scalar.eq (ha : Scalar a) (hb : Scalar b) : Test (fun s => a s = b s) := by
-  obtain ⟨f, hf, ef⟩ := ha
-  obtain ⟨g, hg, eg⟩ := hb
-  exact .of_bool (polyNatEq hf hg) fun s => by simp [ef, eg]
-
-private theorem Scalar.lt (ha : Scalar a) (hb : Scalar b) : Test (fun s => a s < b s) := by
-  obtain ⟨f, hf, ef⟩ := ha
-  obtain ⟨g, hg, eg⟩ := hb
-  exact .of_bool (polyNatLt hf hg) fun s => by simp [ef, eg]
-
-private theorem Scalar.step (ha : Scalar a) (hb : Scalar b) : Test (fun s => a s + 1 = b s) := by
-  obtain ⟨f, hf, ef⟩ := ha
-  obtain ⟨g, hg, eg⟩ := hb
-  exact .of_bool (MaximumWeightConnectedSubgraph.polyNatAdd hf (polyConst (bitEncode 1)) hg)
-    fun s => by simp [ef, eg]
-
-private theorem Scalar.lookup (hx : IsPolyTime X) (ha : Scalar a) (hb : Scalar b) :
-    Scalar (fun s => Nurikabe.lookup (X s) (a s) (b s)) := by
-  obtain ⟨f, hf, ef⟩ := ha
-  obtain ⟨g, hg, eg⟩ := hb
-  have dn (n : ℕ) : decodeNat (encodeNat n) = n := Option.some.inj (bitDecode_bitEncode n)
-  refine ⟨_, polyFrameAt hg (polyFrameAt hf hx), fun s => ?_⟩
-  simp only [Nurikabe.lookup, frameAt, dn, ef, eg]
-
--- The context and the searched list may both depend on the input. The inner test receives
--- the context followed by the raw record, so no enumeration of binary indices is involved.
-private theorem searchTable (R : Word → Entry → Prop)
-    (hr : Test fun s => R (firstFrame s) (readEntry (afterFrame s)))
-    (hx : IsPolyTime X) (hy : IsPolyTime Y) :
-    Test fun s => ∃ e ∈ table (Y s), R (X s) e := by
-  refine Test.of_bool (polyAnyF (P := fun c q => flag (R c (readEntry q))) hr hx hy) ?_
-  intro s
-  cases h : undelimitBlocks (Y s) <;> simp [anyF, table, h, flag_iff]
-
-private theorem scanTable (R : Word → Entry → Prop)
-    (hr : Test fun s => R (firstFrame s) (readEntry (afterFrame s)))
-    (hx : IsPolyTime X) (hy : IsPolyTime Y) :
-    Test fun s => ∀ e ∈ table (Y s), R (X s) e := by
-  simpa only [not_exists, not_and, not_not] using
-    (searchTable (fun c e => ¬ R c e) hr.neg hx hy).neg
-
-private structure Fields (e : Word → Entry) : Prop where
-  r : Scalar fun s => (e s).r
-  c : Scalar fun s => (e s).c
-  tag : Scalar fun s => (e s).a.tag
-  depth : Scalar fun s => (e s).a.depth
-  slot : Scalar fun s => (e s).a.slot
-  total : Scalar fun s => (e s).a.total
-
-private theorem fields (hx : IsPolyTime X) : Fields (fun s => readEntry (X s)) := by
-  have hu := hx.comp polyAfterFrame
-  have hv := hu.comp polyAfterFrame
-  have hw := hv.comp polyAfterFrame
-  have hz := hw.comp polyAfterFrame
-  exact ⟨.raw (hx.comp polyFirstFrame), .raw (hu.comp polyFirstFrame),
-    .raw (hv.comp polyFirstFrame), .raw (hw.comp polyFirstFrame),
-    .raw (hz.comp polyFirstFrame), .raw (hz.comp polyAfterFrame)⟩
-
-variable {e f : Word → Entry}
+private theorem fields {q : Γ → Row} (h : Readable q) : Fields (fun s => readEntry (q s)) :=
+  ⟨h.fst, h.snd.fst, h.snd.snd.fst, h.snd.snd.snd.fst, h.snd.snd.snd.snd.fst,
+    h.snd.snd.snd.snd.snd⟩
 
 private theorem Fields.near (u : Fields e) (v : Fields f) : Test fun s => (e s).Near (f s) :=
-  (((u.r.step v.r).or (v.r.step u.r)).and (u.c.eq v.c)).or
-    (((u.c.step v.c).or (v.c.step u.c)).and (u.r.eq v.r))
+  (((Test.eq (u.r.add (.const 1)) v.r).or (Test.eq (v.r.add (.const 1)) u.r)).and
+    (Test.eq u.c v.c)).or (((Test.eq (u.c.add (.const 1)) v.c).or
+      (Test.eq (v.c.add (.const 1)) u.c)).and (Test.eq u.r v.r))
 
-private theorem Fields.clue (u : Fields e) (hl : Scalar a) : Test fun s => (e s).a.Clue (a s) :=
-  (((u.tag.eq .zero).or (u.depth.eq .zero).neg).imp (hl.eq .zero)).and
-    ((u.tag.eq .zero).neg.imp ((u.depth.eq .zero).imp (hl.eq u.total)))
+private theorem Fields.clue {a : Γ → ℕ} (u : Fields e) (hl : Readable a) :
+    Test fun s => (e s).a.Clue (a s) :=
+  (((Test.eq u.tag (.const 0)).or (Test.eq u.depth (.const 0)).not).imp
+    (Test.eq hl (.const 0))).and ((Test.eq u.tag (.const 0)).not.imp
+      ((Test.eq u.depth (.const 0)).imp (Test.eq hl u.total)))
 
 private theorem Fields.pair (u : Fields e) (v : Fields f) : Test fun s => (e s).Pair (f s) := by
   have eq : Test fun s => (e s).a = (f s).a := by
     have ext (x y : Mark) : x = y ↔ x.tag = y.tag ∧ x.depth = y.depth ∧
         x.slot = y.slot ∧ x.total = y.total := by cases x; cases y; simp
     simp only [ext]
-    exact (u.tag.eq v.tag).and ((u.depth.eq v.depth).and ((u.slot.eq v.slot).and
-      (u.total.eq v.total)))
-  have same := (u.r.eq v.r).and (u.c.eq v.c)
-  exact ((u.r.eq v.r).imp ((u.c.eq v.c).imp eq)).and
-    (((u.near v).imp ((u.tag.eq .zero).neg.imp ((v.tag.eq .zero).neg.imp (u.tag.eq v.tag)))).and
-      ((u.tag.eq v.tag).imp ((u.total.eq v.total).and (((u.slot.eq v.slot).imp same).and
-        ((u.depth.eq .zero).imp ((v.depth.eq .zero).imp same))))))
+    exact (Test.eq u.tag v.tag).and ((Test.eq u.depth v.depth).and ((Test.eq u.slot v.slot).and
+      (Test.eq u.total v.total)))
+  have same := (Test.eq u.r v.r).and (Test.eq u.c v.c)
+  have tags := Test.eq u.tag v.tag
+  exact ((Test.eq u.r v.r).imp ((Test.eq u.c v.c).imp eq)).and
+    (((u.near v).imp ((Test.eq u.tag (.const 0)).not.imp
+      ((Test.eq v.tag (.const 0)).not.imp tags))).and
+      (tags.imp ((Test.eq u.total v.total).and (((Test.eq u.slot v.slot).imp same).and
+        ((Test.eq u.depth (.const 0)).imp ((Test.eq v.depth (.const 0)).imp same))))))
+
+private theorem testRow {b : Γ → NurikabeInstance} {w : Γ → List Row} {q : Γ → Row}
+    (hb : Readable b) (hc : Readable fun s => cols (b s)) (hw : Readable w) (hq : Readable q) :
+    Test fun s => entryOk (rows (b s)) (cols (b s)) (fun r c => ((b s).getD r []).getD c 0)
+      (table (w s)) (readEntry (q s)) := by
+  have u := fields hq
+  have a := fields (hq.lift (β := Row))
+  have d := fields (Readable.input (Γ := Γ × Row)).snd
+  have down := Test.eq (a.r.add (.const 1)) d.r
+  have right := Test.eq (a.c.add (.const 1)) d.c
+  have row := Test.eq a.r d.r
+  have col := Test.eq a.c d.c
+  have tag := Test.eq a.tag d.tag
+  have black := Test.eq d.tag (.const 0)
+  unfold entryOk Steps NoPool BlackAt
+  simp only [table, Set.exists_mem_image, Set.forall_mem_image, Set.mem_ofPred_eq]
+  apply Test.and (Test.lt u.r hb.len)
+  apply Test.and (Test.lt u.c hc)
+  apply Test.and
+  · apply Test.or (Test.eq (u.r.add (.const 1)) hb.len)
+    exact Test.ex hw (down.and col)
+  apply Test.and
+  · apply Test.or (Test.eq (u.c.add (.const 1)) hc)
+    exact Test.ex hw (row.and right)
+  apply Test.and (u.clue ((hb.get u.r []).get u.c 0))
+  apply Test.and (Test.all hw (a.pair d))
+  apply Test.and
+  · apply Test.and
+    · apply Test.or (Test.eq u.depth (.const 0))
+      exact Test.ex hw (tag.and ((a.near d).and (Test.lt d.depth a.depth)))
+    apply Test.and (Test.lt u.slot u.total)
+    apply Test.and
+    · apply Test.or (Test.eq u.slot (.const 0))
+      exact Test.ex hw (tag.and (Test.eq (d.slot.add (.const 1)) a.slot))
+    · apply Test.or (Test.eq (u.slot.add (.const 1)) u.total)
+      exact Test.ex hw (tag.and (Test.eq (a.slot.add (.const 1)) d.slot))
+  · apply Test.not
+    apply Test.and (Test.eq u.tag (.const 0))
+    apply Test.and (Test.ex hw (black.and (row.and right)))
+    apply Test.and (Test.ex hw (black.and (down.and col)))
+    exact Test.ex hw (black.and (down.and right))
 
 end Tests
 
-section Compile
-
-variable {X A B W U : Word → Word}
-
-private theorem testSteps (hu : IsPolyTime U) (hw : IsPolyTime W) :
-    Test fun s => Steps (table (W s)) (readEntry (U s)) := by
-  have u := fields hu
-  have a := fields polyFirstFrame
-  have d := fields polyAfterFrame
-  have par := searchTable (fun q f => (readEntry q).a.tag = f.a.tag ∧
-      (readEntry q).Near f ∧ f.a.depth < (readEntry q).a.depth)
-    ((a.tag.eq d.tag).and ((a.near d).and (d.depth.lt a.depth))) hu hw
-  have prev := searchTable (fun q f => (readEntry q).a.tag = f.a.tag ∧
-      f.a.slot + 1 = (readEntry q).a.slot)
-    ((a.tag.eq d.tag).and (d.slot.step a.slot)) hu hw
-  have next := searchTable (fun q f => (readEntry q).a.tag = f.a.tag ∧
-      (readEntry q).a.slot + 1 = f.a.slot)
-    ((a.tag.eq d.tag).and (a.slot.step d.slot)) hu hw
-  exact ((u.depth.eq .zero).or par).and ((u.slot.lt u.total).and
-    (((u.slot.eq .zero).or prev).and ((u.slot.step u.total).or next)))
-
-private theorem testPool (hu : IsPolyTime U) (hw : IsPolyTime W) :
-    Test fun s => NoPool (table (W s)) (readEntry (U s)) := by
-  have a := fields polyFirstFrame
-  have d := fields polyAfterFrame
-  have black := d.tag.eq .zero
-  have right := searchTable (fun q f => f.a.tag = 0 ∧
-      (readEntry q).r = f.r ∧ (readEntry q).c + 1 = f.c)
-    (black.and ((a.r.eq d.r).and (a.c.step d.c))) hu hw
-  have down := searchTable (fun q f => f.a.tag = 0 ∧
-      (readEntry q).r + 1 = f.r ∧ (readEntry q).c = f.c)
-    (black.and ((a.r.step d.r).and (a.c.eq d.c))) hu hw
-  have diag := searchTable (fun q f => f.a.tag = 0 ∧
-      (readEntry q).r + 1 = f.r ∧ (readEntry q).c + 1 = f.c)
-    (black.and ((a.r.step d.r).and (a.c.step d.c))) hu hw
-  exact (((fields hu).tag.eq .zero).and (right.and (down.and diag))).neg
-
--- Pack the four parameters needed in the outer scan. Every inner search needs just the
--- current record and the record list, not the whole board.
-private def rowTest (ctx : Word) (e : Entry) : Prop :=
-  let R := decodeNat (firstFrame ctx)
-  let S := decodeNat (firstFrame (afterFrame ctx))
-  let x := firstFrame (afterFrame (afterFrame ctx))
-  let E := table (afterFrame (afterFrame (afterFrame ctx)))
-  entryOk R S (lookup x) E e
-
-private theorem testRow : Test fun s => rowTest (firstFrame s) (readEntry (afterFrame s)) := by
-  have a := fields polyFirstFrame
-  have d := fields polyAfterFrame
-  have hR := Scalar.raw (polyFirstFrame.comp polyFirstFrame)
-  have tail := polyFirstFrame.comp polyAfterFrame
-  have hS := Scalar.raw (tail.comp polyFirstFrame)
-  have hx := (tail.comp polyAfterFrame).comp polyFirstFrame
-  have hw := (tail.comp polyAfterFrame).comp polyAfterFrame
-  have down := searchTable (fun q f => (readEntry q).r + 1 = f.r ∧ (readEntry q).c = f.c)
-    ((a.r.step d.r).and (a.c.eq d.c)) polyAfterFrame hw
-  have right := searchTable (fun q f => (readEntry q).r = f.r ∧ (readEntry q).c + 1 = f.c)
-    ((a.r.eq d.r).and (a.c.step d.c)) polyAfterFrame hw
-  have clue := d.clue (Scalar.lookup hx d.r d.c)
-  have pair := scanTable (fun q f => (readEntry q).Pair f) (a.pair d) polyAfterFrame hw
-  have rest := clue.and (pair.and ((testSteps polyAfterFrame hw).and (testPool polyAfterFrame hw)))
-  exact (d.r.lt hR).and ((d.c.lt hS).and (((d.r.step hR).or down).and
-    (((d.c.step hS).or right).and rest)))
-
-private theorem testAccepts (hx : IsPolyTime X) (ha : IsPolyTime A) (hb : IsPolyTime B)
-    (hw : IsPolyTime W) : Test fun s => accepts (X s) (A s) (B s) (W s) := by
-  have d := fields polyAfterFrame
-  have origin := searchTable (fun _ e => e.r = 0 ∧ e.c = 0)
-    ((d.r.eq .zero).and (d.c.eq .zero)) (polyConst []) hw
-  have rowsOk := scanTable rowTest testRow (polyPack ha (polyPack hb (polyPack hx hw))) hw
-  simpa only [rowTest, firstFrame_delimit, afterFrame_delimit, accepts, Check] using
-    origin.and rowsOk
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hy := polyAfterFrame.comp hu
-  have ha := hy.comp polyFirstFrame
-  have hb := (hy.comp polyAfterFrame).comp polyFirstFrame
-  have hw := (hy.comp polyAfterFrame).comp polyAfterFrame
-  have hd := polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  have hs := IsPolyTime.combine Bool.and (IsPolyTime.combine Bool.and
-    (IsPolyTime.combine Bool.and (polyFrameCountEq ha hx) (polyNotB (ha.comp polyIsEmpty)))
-    (polyNotB (hb.comp polyIsEmpty)))
-    (polyAllF (P := frameCountEq) (polyFrameCountEq polyFirstFrame polyAfterFrame) hb hx)
-  have h := IsPolyTime.combine Bool.and (IsPolyTime.combine Bool.and (hd _ hx) hs)
-    (testAccepts hx ha hb hw)
-  refine polyFromRaw h ?_
-  rintro ⟨x, w⟩
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify, shape]
-
-end Compile
+private theorem testAccepts : Test fun s : NurikabeInstance × List Row => accepts s.1 s.2 := by
+  have h := Readable.input (Γ := NurikabeInstance × List Row)
+  have hc : Readable fun s : NurikabeInstance × List Row => cols s.1 := by
+    have eq (i : NurikabeInstance) : cols i = (i.getD 0 []).length := by cases i <;> rfl
+    simp only [eq]
+    exact (h.fst.get (.const 0) []).len
+  unfold accepts WellFormed Check
+  simp only [table, Set.exists_mem_image, Set.forall_mem_image, Set.mem_ofPred_eq]
+  apply Test.and
+  · apply Test.and (Test.lt (.const 0) h.fst.len)
+    apply Test.and (Test.lt (.const 0) hc)
+    apply Test.all h.fst
+    exact Test.eq Readable.input.snd.len hc.lift
+  apply Test.and
+  · apply Test.ex h.snd
+    exact (Test.eq Readable.input.snd.fst (.const 0)).and
+      (Test.eq Readable.input.snd.snd.fst (.const 0))
+  · apply Test.all h.snd
+    exact testRow h.fst.lift hc.lift h.snd.lift Readable.input.snd
 
 /-- **NURIKABE belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
 polynomial time. -/
 public theorem nurikabe_mem_NP :
     nurikabeDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 40 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := NurikabeInstance) x with
-  | none => simp [nurikabeDec, hx, verify]
-  | some i =>
-    simp only [nurikabeDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, p, h⟩
-      obtain ⟨m, hm, small⟩ := marked_of_solves h
-      exact ⟨bitEncode (certificate m), by simpa using certificate_length hx hw small,
-        certificate_ok hx hw hm⟩
-    · rintro ⟨w, _, ok⟩
-      obtain ⟨hw, _, _, hc⟩ := (verify_iff hx w).mp ok
-      exact ⟨hw, hc.sound (lookup_eq hx hw)⟩
+  have hn := polyDecodable_nat
+  have hp := polyDecodable_prod hn hn
+  have hr : PolyDecodable Row := polyDecodable_prod hn (polyDecodable_prod hn
+    (polyDecodable_prod hn (polyDecodable_prod hn hp)))
+  refine DecodedInputTests.mem_NP_of_checks (good := fun i => WellFormed i ∧ NurikabeFeasible i)
+    (check := accepts) (polyDecodable_list (polyDecodable_list hn)) (polyDecodable_list hr)
+    (Polynomial.C 40 * (Polynomial.X + 1) ^ 2) (fun x => ?_) testAccepts
+    (fun _ _ h => ⟨h.1, h.2.sound (fun _ => rfl)⟩) (fun _ _ hx h => ?_)
+  · cases hx : bitDecode (α := NurikabeInstance) x <;> simp [nurikabeDec, hx]
+  · obtain ⟨hw, p, hs⟩ := h
+    simpa using complete hx hw hs
 
 end MetaMathlibExt.Complexity.NPComplete.Nurikabe

@@ -11,16 +11,17 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitPlanarBipartiteSubcubicDefs
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import MathlibExt.Combinatorics.Graph.FiveColorDrawing
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
-import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # Hamiltonian circuits in planar bipartite graphs of maximum degree three
@@ -1291,7 +1292,8 @@ section Verifier
 open BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
+open Cslib.Complexity.PolyTimeKit
+open DecodedInputTests
 
 private abbrev Record := ℕ × Bool × Bool
 private abbrev Certificate := List Record
@@ -1330,260 +1332,110 @@ private def validCircuit (n : ℕ) (es : List (ℕ × ℕ)) (l : Certificate) : 
 private def Accepts (i : HamiltonianCycleUndirectedInstance) (l : Certificate) : Prop :=
   ¬ i.1 < 3 ∧ l.length = i.1 ∧ validEdges i.1 i.2 ∧ validCircuit i.1 i.2 l
 
-private abbrev PolyTest {A : Type} [BitstringEncoding A] (p : A → Prop) :=
-  PolyRaw (fun a => @decide (p a) (Classical.propDecidable _))
-
-private theorem polyTest_and {A : Type} [BitstringEncoding A] {p q : A → Prop}
-    (hp : PolyTest p) (hq : PolyTest q) : PolyTest (fun a => p a ∧ q a) :=
-  (PolyRaw.boolOp Bool.and hp hq).congr fun a => by
-    rw [Bool.eq_iff_iff]; simp
-
-private theorem polyTest_or {A : Type} [BitstringEncoding A] {p q : A → Prop}
-    (hp : PolyTest p) (hq : PolyTest q) : PolyTest (fun a => p a ∨ q a) :=
-  (PolyRaw.boolOp Bool.or hp hq).congr fun a => by
-    rw [Bool.eq_iff_iff]; simp
-
-private theorem polyTest_not {A : Type} [BitstringEncoding A] {p : A → Prop}
-    (hp : PolyTest p) : PolyTest (fun a => ¬p a) :=
-  (PolyRaw.boolOp (fun x _ => !x) hp (PolyRaw.const false)).congr fun a => by
-    rw [Bool.eq_iff_iff]; simp
-
-private theorem polyTest_imp {A : Type} [BitstringEncoding A] {p q : A → Prop}
-    (hp : PolyTest p) (hq : PolyTest q) : PolyTest (fun a => p a → q a) := by
-  apply (polyTest_or (polyTest_not hp) hq).congr
-  intro a
-  rw [Bool.eq_iff_iff]
-  simp [imp_iff_not_or]
-
-private theorem polyTest_eq {A : Type} [BitstringEncoding A] {f g : A → ℕ}
-    (hf : PolyRaw f) (hg : PolyRaw g) : PolyTest (fun a => f a = g a) :=
-  ((hf.pair hg).comp PolyRaw.natEq).congr fun a => by rw [Bool.eq_iff_iff]; simp
-
-private theorem polyTest_lt {A : Type} [BitstringEncoding A] {f g : A → ℕ}
-    (hf : PolyRaw f) (hg : PolyRaw g) : PolyTest (fun a => f a < g a) :=
-  ((hf.pair hg).comp PolyRaw.natLt).congr fun a => by rw [Bool.eq_iff_iff]; simp
-
-private theorem polyTest_bool {A : Type} [BitstringEncoding A] {f g : A → Bool}
-    (hf : PolyRaw f) (hg : PolyRaw g) : PolyTest (fun a => f a = g a) :=
-  (PolyRaw.boolOp (· == ·) hf hg).congr fun a => by rw [Bool.eq_iff_iff]; simp
-
-private theorem polyAllBools : PolyRaw (fun l : List Bool => l.all id) := by
-  have step : PolyRaw (fun p : Bool × Bool => p.1 && p.2) :=
-    PolyRaw.boolOp Bool.and PolyRaw.fst PolyRaw.snd
-  have fold := PolyRaw.foldl step (Polynomial.C 1) (by
-    intro c l
-    simp [PolyRaw.encode_bool])
-  apply ((PolyRaw.pair (PolyRaw.const true) PolyRaw.id).comp fold).congr
-  intro l
-  suffices h : ∀ b, l.foldl Bool.and b = (b && l.all id) by simpa using h true
-  induction l with
-  | nil => simp
-  | cons x l ih => simp [ih, Bool.and_assoc]
-
-private theorem polyTest_all {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    {l : A → List B} {q : A → B → Prop} (hl : PolyRaw l)
-    (hq : PolyTest (fun p : A × B => q p.1 p.2)) :
-    PolyTest (fun a => ∀ b ∈ l a, q a b) := by
-  apply ((PolyRaw.listMap (f := fun a b => @decide (q a b) (Classical.propDecidable _))
-    hl hq).comp polyAllBools).congr
-  intro a
-  rw [Bool.eq_iff_iff]
-  simp [List.all_eq_true]
-
-private theorem polyTest_exists {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    {l : A → List B} {q : A → B → Prop} (hl : PolyRaw l)
-    (hq : PolyTest (fun p : A × B => q p.1 p.2)) :
-    PolyTest (fun a => ∃ b ∈ l a, q a b) := by
-  apply (polyTest_not (polyTest_all (q := fun a b => ¬q a b) hl (polyTest_not hq))).congr
-  intro a
-  rw [Bool.eq_iff_iff]; simp
-
-private theorem rawFirst {A B C : Type} [BitstringEncoding A] [BitstringEncoding B]
-    [BitstringEncoding C] {f : A → B × C} (h : PolyRaw f) : PolyRaw (fun a => (f a).1) :=
-  h.comp PolyRaw.fst
-
-private theorem rawSecond {A B C : Type} [BitstringEncoding A] [BitstringEncoding B]
-    [BitstringEncoding C] {f : A → B × C} (h : PolyRaw f) : PolyRaw (fun a => (f a).2) :=
-  h.comp PolyRaw.snd
-
-private theorem rawLength {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    {f : A → List B} (h : PolyRaw f) : PolyRaw (fun a => (f a).length) :=
-  h.comp PolyRaw.length
-
-private theorem rawIndex {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    {f : A → List B} (h : PolyRaw f) : PolyRaw (fun a => (f a).zipIdx) :=
-  h.comp PolyRaw.zipIdx
-
-private theorem rawSucc {A : Type} [BitstringEncoding A] {f : A → ℕ} (h : PolyRaw f) :
-    PolyRaw (fun a => f a + 1) := h.comp PolyRaw.succ
-
--- A bounded quantifier extends the input by a new row. Earlier fields remain accessible.
-private theorem underRow {A B C : Type} [BitstringEncoding A] [BitstringEncoding B]
-    [BitstringEncoding C] {f : A → B} (hf : PolyRaw f) :
-    PolyRaw (fun p : A × C => f p.1) :=
-  PolyRaw.fst.comp hf
-
 section
 variable {A : Type} [BitstringEncoding A] {n : A → ℕ} {es : A → List (ℕ × ℕ)}
 
-private theorem polyForward {u v : A → ℕ} (hn : PolyRaw n) (hu : PolyRaw u) (hv : PolyRaw v) :
-    PolyTest (fun p => forward (n p) (u p) (v p)) :=
-  polyTest_or (polyTest_eq (rawSucc hu) hv)
-    (polyTest_and (polyTest_eq (rawSucc hu) hn) (polyTest_eq hv (PolyRaw.const 0)))
+-- Canonicalize just the field passed to a raw operation (successor or indexing).
+private theorem readRaw {B C : Type} [BitstringEncoding B] [BitstringEncoding C]
+    {f : A → B} {g : B → C} (hf : Reads f) (hc : PolyCanonical B) (hg : PolyRaw g) :
+    Reads (fun p => g (f p)) := by
+  obtain ⟨F, hF, ef⟩ := hf
+  obtain ⟨K, hK, ek⟩ := hc
+  obtain ⟨G, hG, eg⟩ := hg
+  refine ⟨_, (hF.comp hK).comp hG, fun h => ?_⟩
+  simp only [Function.comp_apply, ek _ _ (ef h), eg, bitDecode_bitEncode]
 
-private theorem polyEdge {u v : A → ℕ} (he : PolyRaw es) (hu : PolyRaw u) (hv : PolyRaw v) :
-    PolyTest (fun p => edgeListed (es p) (u p) (v p)) := by
-  unfold edgeListed
-  refine polyTest_and (polyTest_not (polyTest_eq hu hv)) ?_
-  refine polyTest_exists he ?_
-  have hx : PolyRaw (fun p : A × (ℕ × ℕ) => p.2.1) := rawFirst PolyRaw.snd
-  have hy : PolyRaw (fun p : A × (ℕ × ℕ) => p.2.2) := rawSecond PolyRaw.snd
-  exact polyTest_or
-    (polyTest_and (polyTest_eq hx (underRow hu)) (polyTest_eq hy (underRow hv)))
-    (polyTest_and (polyTest_eq hx (underRow hv)) (polyTest_eq hy (underRow hu)))
+private theorem checkBoolEq {f g : A → Bool} (hf : Reads f) (hg : Reads g) :
+    Checks (fun p => f p = g p) := by
+  obtain ⟨F, hF, ef⟩ := hf
+  obtain ⟨G, hG, eg⟩ := hg
+  refine ⟨_, IsPolyTime.combine (· == ·) (polyHead hF) (polyHead hG), fun h => ?_⟩
+  simp [bool_eq_of_decode (ef h), bool_eq_of_decode (eg h)]
 
-private theorem polyChord {a b : A → Entry} (hn : PolyRaw n) (he : PolyRaw es)
-    (ha : PolyRaw a) (hb : PolyRaw b) :
-    PolyTest (fun p => chordListed (n p) (es p) (a p) (b p)) :=
-  polyTest_and (polyEdge he (rawFirst (rawFirst ha)) (rawFirst (rawFirst hb)))
-    (polyTest_and (polyTest_not (polyForward hn (rawSecond ha) (rawSecond hb)))
-      (polyTest_not (polyForward hn (rawSecond hb) (rawSecond ha))))
+private theorem polyForward {u v : A → ℕ} (hn : Reads n) (hu : Reads u) (hv : Reads v) :
+    Checks (fun p => forward (n p) (u p) (v p)) := by
+  have hs := readRaw hu polyCanonical_nat PolyRaw.succ
+  exact (Checks.eq hs hv).or ((Checks.eq hs hn).and (Checks.eq hv (.const 0)))
 
-private theorem polyEdges (hn : PolyRaw n) (he : PolyRaw es) :
-    PolyTest (fun p => validEdges (n p) (es p)) := by
+private theorem polyEdge {u v : A → ℕ} (he : Reads es) (hu : Reads u) (hv : Reads v) :
+    Checks (fun p => edgeListed (es p) (u p) (v p)) := by
+  simpa only [edgeListed, and_or_left, exists_or, ← Prod.mk.injEq, Prod.mk.eta,
+    exists_eq_right, joins] using Checks.joins he hu hv
+
+private theorem polyChord {a b : A → Entry} (hn : Reads n) (he : Reads es)
+    (ha : Reads a) (hb : Reads b) :
+    Checks (fun p => chordListed (n p) (es p) (a p) (b p)) :=
+  (polyEdge he ha.fst.fst hb.fst.fst).and ((polyForward hn ha.snd hb.snd).not.and
+    (polyForward hn hb.snd ha.snd).not)
+
+private theorem polyEdges (hn : Reads n) (he : Reads es) :
+    Checks (fun p => validEdges (n p) (es p)) := by
   unfold validEdges
-  refine polyTest_and ?_ ?_
-  · refine polyTest_all he ?_
-    have hx : PolyRaw (fun p : A × (ℕ × ℕ) => p.2.1) := rawFirst PolyRaw.snd
-    have hy : PolyRaw (fun p : A × (ℕ × ℕ) => p.2.2) := rawSecond PolyRaw.snd
-    exact polyTest_and (polyTest_lt hx (underRow hn))
-      (polyTest_and (polyTest_lt hy (underRow hn)) (polyTest_not (polyTest_eq hx hy)))
-  · refine polyTest_all (rawIndex he) ?_
-    refine polyTest_all (underRow (rawIndex he)) ?_
+  apply Checks.and
+  · apply Checks.all he
+    exact (Checks.lt Reads.self.snd.fst hn.lift).and ((Checks.lt Reads.self.snd.snd hn.lift).and
+      (Checks.eq Reads.self.snd.fst Reads.self.snd.snd).not)
+  · have rows := readRaw he (polyCanonical_list (polyCanonical_prod polyCanonical_nat
+      polyCanonical_nat)) PolyRaw.zipIdx
+    apply Checks.all rows
+    apply Checks.all rows.lift
     let E := (ℕ × ℕ) × ℕ
-    have ha : PolyRaw (fun p : (A × E) × E => p.1.2) := underRow PolyRaw.snd
-    have hb : PolyRaw (fun p : (A × E) × E => p.2) := PolyRaw.snd
-    have ax := rawFirst (rawFirst ha)
-    have ay := rawSecond (rawFirst ha)
-    have bx := rawFirst (rawFirst hb)
-    have by' := rawSecond (rawFirst hb)
-    exact polyTest_imp (polyTest_not (polyTest_eq (rawSecond ha) (rawSecond hb)))
-      (polyTest_and (polyTest_not (polyTest_and (polyTest_eq ax bx) (polyTest_eq ay by')))
-        (polyTest_not (polyTest_and (polyTest_eq ax by') (polyTest_eq ay bx))))
+    have a : Reads (fun p : (A × E) × E => p.1.2) := Reads.self.fst.snd
+    have b : Reads (fun p : (A × E) × E => p.2) := Reads.self.snd
+    exact (Checks.eq a.snd b.snd).not.imp
+      (((Checks.eq a.fst.fst b.fst.fst).and (Checks.eq a.fst.snd b.fst.snd)).not.and
+        ((Checks.eq a.fst.fst b.fst.snd).and (Checks.eq a.fst.snd b.fst.fst)).not)
 
-private theorem rawSide {a : A → Entry} (ha : PolyRaw a) :
-    PolyRaw (fun p => (a p).1.2.2) :=
-  rawSecond (rawSecond (rawFirst ha))
-
-set_option maxHeartbeats 1000000 in
--- The crossing test composes four bounded quantifiers with the two chord checks.
-private theorem polyCircuit {l : A → Certificate} (hn : PolyRaw n) (he : PolyRaw es)
-    (hl : PolyRaw l) : PolyTest (fun p => validCircuit (n p) (es p) (l p)) := by
-  have rows := rawIndex hl
-  have row : PolyRaw (fun p : A × Entry => p.2) := PolyRaw.snd
-  have ha : PolyRaw (fun p : (A × Entry) × Entry => p.1.2) := underRow row
-  have hb : PolyRaw (fun p : (A × Entry) × Entry => p.2) := PolyRaw.snd
-  have hc : PolyRaw (fun p : ((A × Entry) × Entry) × Entry => p.2) := PolyRaw.snd
-  have hd : PolyRaw (fun p : (((A × Entry) × Entry) × Entry) × Entry => p.2) := PolyRaw.snd
-  have vertexA := rawFirst (rawFirst ha)
-  have vertexB := rawFirst (rawFirst hb)
-  have n₂ := underRow (C := Entry) (underRow (C := Entry) hn)
-  have e₂ := underRow (C := Entry) (underRow (C := Entry) he)
-  have n₃ := underRow (C := Entry) n₂
-  have e₃ := underRow (C := Entry) e₂
-  have adj := polyEdge e₂ vertexA vertexB
-  have chord := polyChord n₂ e₂ ha hb
+private theorem polyCircuit {l : A → Certificate} (hn : Reads n) (he : Reads es)
+    (hl : Reads l) : Checks (fun p => validCircuit (n p) (es p) (l p)) := by
+  have rows := readRaw hl (polyCanonical_list (polyCanonical_prod polyCanonical_nat
+    (polyCanonical_prod polyCanonical_bool polyCanonical_bool))) PolyRaw.zipIdx
+  have row : Reads (fun p : A × Entry => p.2) := Reads.self.snd
+  have ha : Reads (fun p : (A × Entry) × Entry => p.1.2) := row.lift
+  have hb : Reads (fun p : (A × Entry) × Entry => p.2) := Reads.self.snd
+  have hc : Reads (fun p : ((A × Entry) × Entry) × Entry => p.2) := Reads.self.snd
+  have hd : Reads (fun p : (((A × Entry) × Entry) × Entry) × Entry => p.2) := Reads.self.snd
+  have adj := polyEdge he.lift.lift ha.fst.fst hb.fst.fst
   unfold validCircuit
   dsimp only
-  refine polyTest_and ?_ (polyTest_and ?_ (polyTest_and ?_ (polyTest_and ?_
-    (polyTest_and ?_ (polyTest_and ?_ (polyTest_and ?_ ?_))))))
-  all_goals refine polyTest_all rows ?_
-  · exact polyTest_lt (rawFirst (rawFirst row)) (underRow hn)
-  · refine polyTest_all (underRow rows) ?_
-    exact polyTest_imp (polyTest_eq vertexA vertexB) (polyTest_eq (rawSecond ha) (rawSecond hb))
-  · refine polyTest_all (underRow rows) ?_
-    exact polyTest_imp (polyForward n₂ (rawSecond ha) (rawSecond hb)) adj
-  · refine polyTest_all (underRow rows) ?_
-    exact polyTest_imp adj (polyTest_not (polyTest_bool
-      (rawFirst (rawSecond (rawFirst ha))) (rawFirst (rawSecond (rawFirst hb)))))
-  · refine polyTest_all (underRow rows) ?_
-    refine polyTest_all (underRow (underRow rows)) ?_
-    exact polyTest_imp (polyChord n₃ e₃ (underRow ha) (underRow hb))
-      (polyTest_imp (polyChord n₃ e₃ (underRow ha) hc)
-        (polyTest_eq (underRow (rawSecond hb)) (rawSecond hc)))
-  · refine polyTest_all (underRow rows) ?_
-    exact polyTest_imp chord (polyTest_bool (rawSide ha) (rawSide hb))
-  · refine polyTest_all (underRow rows) ?_
-    refine polyTest_all (underRow (underRow rows)) ?_
-    refine polyTest_all (underRow (underRow (underRow rows))) ?_
-    have a := underRow (C := Entry) (underRow (C := Entry) ha)
-    have b := underRow (C := Entry) (underRow (C := Entry) hb)
-    have c := underRow (C := Entry) hc
-    refine polyTest_imp (polyTest_lt (rawSecond a) (rawSecond b)) ?_
-    refine polyTest_imp (polyTest_lt (rawSecond b) (rawSecond c)) ?_
-    refine polyTest_imp (polyTest_lt (rawSecond c) (rawSecond hd)) ?_
-    have n₄ := underRow (C := Entry) n₃
-    have e₄ := underRow (C := Entry) e₃
-    exact polyTest_imp (polyChord n₄ e₄ a c) (polyTest_imp (polyChord n₄ e₄ b hd)
-      (polyTest_not (polyTest_bool (rawSide a) (rawSide b))))
-  · exact polyTest_imp (polyTest_or (polyTest_eq (rawSecond row) (PolyRaw.const 0))
-      (polyTest_eq (rawSucc (rawSecond row)) (underRow hn)))
-      (polyTest_bool (rawSide row) (PolyRaw.const true))
+  refine Checks.and ?_ (Checks.and ?_ (Checks.and ?_ (Checks.and ?_
+    (Checks.and ?_ (Checks.and ?_ (Checks.and ?_ ?_))))))
+  all_goals apply Checks.all rows
+  · exact Checks.lt row.fst.fst hn.lift
+  · apply Checks.all rows.lift
+    exact (Checks.eq ha.fst.fst hb.fst.fst).imp (Checks.eq ha.snd hb.snd)
+  · apply Checks.all rows.lift
+    exact (polyForward hn.lift.lift ha.snd hb.snd).imp adj
+  · apply Checks.all rows.lift
+    exact adj.imp (checkBoolEq ha.fst.snd.fst hb.fst.snd.fst).not
+  · apply Checks.all rows.lift
+    apply Checks.all rows.lift.lift
+    apply Checks.imp (polyChord hn.lift.lift.lift he.lift.lift.lift ha.lift hb.lift)
+    exact (polyChord hn.lift.lift.lift he.lift.lift.lift ha.lift hc).imp
+      (Checks.eq hb.snd.lift hc.snd)
+  · apply Checks.all rows.lift
+    exact (polyChord hn.lift.lift he.lift.lift ha hb).imp
+      (checkBoolEq ha.fst.snd.snd hb.fst.snd.snd)
+  · apply Checks.all rows.lift
+    apply Checks.all rows.lift.lift
+    apply Checks.all rows.lift.lift.lift
+    apply Checks.imp (Checks.lt ha.snd.lift.lift hb.snd.lift.lift)
+    apply Checks.imp (Checks.lt hb.snd.lift.lift hc.snd.lift)
+    apply Checks.imp (Checks.lt hc.snd.lift hd.snd)
+    apply Checks.imp (polyChord hn.lift.lift.lift.lift he.lift.lift.lift.lift ha.lift.lift hc.lift)
+    apply Checks.imp (polyChord hn.lift.lift.lift.lift he.lift.lift.lift.lift hb.lift.lift hd)
+    exact (checkBoolEq ha.fst.snd.snd.lift.lift hb.fst.snd.snd.lift.lift).not
+  · exact ((Checks.eq row.snd (.const 0)).or
+      (Checks.eq (readRaw row.snd polyCanonical_nat PolyRaw.succ) hn.lift)).imp
+        (checkBoolEq row.fst.snd.snd (.const true))
 
 end
 
-private theorem polyAccepts : PolyTest (fun p : HamiltonianCycleUndirectedInstance × Certificate =>
+private theorem polyAccepts : Checks (fun p : HamiltonianCycleUndirectedInstance × Certificate =>
     Accepts p.1 p.2) := by
-  have hi : PolyRaw (fun p : HamiltonianCycleUndirectedInstance × Certificate => p.1) :=
-    PolyRaw.fst
-  have hn := rawFirst hi
-  have he := rawSecond hi
-  exact polyTest_and (polyTest_not (polyTest_lt hn (PolyRaw.const 3)))
-    (polyTest_and (polyTest_eq (rawLength PolyRaw.snd) hn)
-      (polyTest_and (polyEdges hn he) (polyCircuit hn he PolyRaw.snd)))
-
-open Classical in
-private noncomputable def verifier (q : List Bool × List Bool) : Bool :=
-  match bitDecode (α := HamiltonianCycleUndirectedInstance × Certificate) (delimit q.1 ++ q.2) with
-  | none => false
-  | some (i, l) => decide (Accepts i l)
-
-private theorem polyVerifier : IsPolyTime verifier := by
-  classical
-  have nC := polyCanonical_nat
-  have bC := polyCanonical_bool
-  have eC := polyCanonical_prod nC nC
-  have iC := polyCanonical_prod nC (polyCanonical_list eC)
-  have cC := polyCanonical_list (polyCanonical_prod nC (polyCanonical_prod bC bC))
-  have nD := polyDecodable_nat
-  have bD := polyDecodable_bool
-  have eD := polyDecodable_prod nD nD
-  have iD := polyDecodable_prod nD (polyDecodable_list eD)
-  have cD := polyDecodable_list (polyDecodable_prod nD (polyDecodable_prod bD bD))
-  have run := PolyRaw.decodeElim (polyCanonical_prod iC cC) (polyDecodable_prod iD cD)
-    polyAccepts false
-  have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have pack := polyPack (polyFirstFrame.comp unframe) (polyAfterFrame.comp unframe)
-  refine polyEncoded (polyBit (pack.comp run)) ?_
-  rintro ⟨x, w⟩
-  change ((bitDecode (α := HamiltonianCycleUndirectedInstance × Certificate)
-    (delimit (unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w))) ++
-      unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w)))).elim
-        false fun q => @decide (Accepts q.1 q.2) (Classical.propDecidable _)) :: [] =
-    [verifier (x, w)]
-  simp only [firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  cases hd : bitDecode (α := HamiltonianCycleUndirectedInstance × Certificate) (delimit x ++ w) with
-  | none => simp [verifier, hd]
-  | some q => obtain ⟨i, l⟩ := q; simp [verifier, hd]
-
-private theorem verifier_iff (x w : List Bool) :
-    verifier (x, w) = true ↔
-      ∃ i l, bitDecode x = some i ∧ bitDecode w = some l ∧ Accepts i l := by
-  unfold verifier
-  rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq (delimit x ++ w),
-    undelimit_delimit, Option.bind_some]
-  cases hi : bitDecode (α := HamiltonianCycleUndirectedInstance) x <;>
-    cases hl : bitDecode (α := Certificate) w <;> simp
+  have hi := (Reads.self (α := HamiltonianCycleUndirectedInstance × Certificate)).fst
+  exact (Checks.lt hi.fst (.const 3)).not.and ((Checks.lengthEq Reads.self.snd hi.fst).and
+    ((polyEdges hi.fst hi.snd).and (polyCircuit hi.fst hi.snd Reads.self.snd)))
 
 private theorem indexed_all {A : Type} {l : List A} {n : ℕ} (hn : l.length = n)
     {P : A × ℕ → Prop} :
@@ -1727,19 +1579,6 @@ private theorem cycle_order_bound {n : ℕ} [NeZero n] {es : List (ℕ × ℕ)}
       exact ⟨(⟨k, hk⟩, false), Fin.ext h.2⟩
   simpa [mul_comm] using Fintype.card_le_of_surjective endpoint onto
 
-private theorem list_bound (l : Certificate) (m : ℕ)
-    (h : ∀ p ∈ l, p.1.size ≤ m) : (bitEncode l).length ≤ l.length * (4 * m + 11) := by
-  induction l with
-  | nil => simp [PolyRaw.encode_nil]
-  | cons p l ih =>
-    obtain ⟨k, c, s⟩ := p
-    have h₁ : k.size ≤ m := h (k, c, s) (by simp)
-    have h₂ := ih (fun a ha => h a (List.mem_cons_of_mem _ ha))
-    simp only [PolyRaw.encode_cons, PolyRaw.encode_pair, PolyRaw.encode_bool, length_delimit,
-      List.length_append, List.length_cons, List.length_nil, BinaryNatEncoding.length_bitEncode,
-      Nat.add_mul, Nat.one_mul]
-    omega
-
 private theorem accepts_complete {x : List Bool} {i : HamiltonianCycleUndirectedInstance}
     (hx : bitDecode x = some i) (hi : WellFormed i) (hc : HamiltonianCycleUndirectedFeasible i) :
     ∃ l : Certificate, Accepts i l ∧
@@ -1770,39 +1609,40 @@ private theorem accepts_complete {x : List Bool} {i : HamiltonianCycleUndirected
       ⟨ht, fun _ _ h => proper h, hm, hs⟩⟩, ?_⟩
   have count := cycle_order_bound (fun e he => ⟨(hw.2.2 e he).1, (hw.2.2 e he).2.1⟩) ht
   have nbound := count.trans (Nat.mul_le_mul_left 2 (decoded_snd_list_length_le hx))
-  have hbnd := list_bound l n (by
+  have hbnd := length_bitEncode_list_le (l := l) (m := 2 * n + 5) (by
     intro p hp
     obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hp
-    apply Nat.size_le.mpr
-    exact (g k).isLt.trans Nat.lt_two_pow_self)
+    have hs := (size_le_self (g k).val).trans (g k).isLt.le
+    simp only [length_bitEncode_prod, length_bitEncode_bool, BinaryNatEncoding.length_bitEncode]
+    omega)
   rw [packed_len] at hbnd
-  have bound := hbnd.trans (Nat.mul_le_mul nbound (by omega : 4 * n + 11 ≤ 8 * x.length + 11))
+  have bound := hbnd.trans (Nat.mul_le_mul nbound
+    (by omega : 2 * (2 * n + 5) + 1 ≤ 8 * x.length + 11))
   simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
     Polynomial.eval_X, Polynomial.eval_one]
   nlinarith
 
 end Verifier
 
-open BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding
+open BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding.FrameLoop
 
 /-- **HAMILTONIAN CIRCUIT ON PLANAR BIPARTITE GRAPHS OF MAXIMUM DEGREE 3 belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem hamiltonianCircuitPlanarBipartiteSubcubic_mem_NP :
     hamiltonianCircuitPlanarBipartiteSubcubicDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 44 * (Polynomial.X + 1) ^ 2, verifier, polyVerifier, fun x => ?_⟩
-  cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x with
-  | none => simp [hamiltonianCircuitPlanarBipartiteSubcubicDec, hx, verifier_iff]
-  | some i =>
-    simp only [hamiltonianCircuitPlanarBipartiteSubcubicDec, hx, decide_eq_true_eq]
-    refine ⟨?_, ?_⟩
-    · rintro ⟨hw, hc⟩
-      obtain ⟨l, hl, hb⟩ := accepts_complete hx hw hc
-      exact ⟨bitEncode l, hb, (verifier_iff _ _).mpr ⟨i, l, hx, bitDecode_bitEncode _, hl⟩⟩
-    · rintro ⟨w, _, hv⟩
-      obtain ⟨i', l, hi', _, hl⟩ := (verifier_iff x w).mp hv
-      obtain rfl := Option.some.inj (hx.symm.trans hi')
-      exact accepts_sound hl
+  have hn := polyDecodable_nat
+  have hb := polyDecodable_bool
+  have hi : PolyDecodable HamiltonianCycleUndirectedInstance :=
+    polyDecodable_prod hn (polyDecodable_list (polyDecodable_prod hn hn))
+  have hc : PolyDecodable Certificate :=
+    polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hb hb))
+  refine DecodedInputTests.mem_NP_of_checks
+    (good := fun i => WellFormed i ∧ HamiltonianCycleUndirectedFeasible i) (check := Accepts)
+    hi hc (Polynomial.C 44 * (Polynomial.X + 1) ^ 2) (fun x => ?_) polyAccepts
+    (fun _ _ h => accepts_sound h) (fun _ _ hx h => accepts_complete hx h.1 h.2)
+  cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x <;>
+    simp [hamiltonianCircuitPlanarBipartiteSubcubicDec, hx]
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitPlanarBipartiteSubcubic
