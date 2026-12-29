@@ -8,14 +8,21 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Geometry.Manifold.Algebra.LieGroup
-public import Mathlib.Geometry.Manifold.GroupLieAlgebra
-public import Mathlib.Geometry.Manifold.Instances.Real
-public import Mathlib.Algebra.Lie.Semisimple.Defs
-public import Mathlib.Topology.Connected.Basic
+public import MathlibExt.GroupTheory.ScottishBook90.Scales
 
-@[expose] public section
+/-!
+# Two dense generators for a connected semisimple Lie group
+
+Choose tangent vectors whose iterated brackets span the real Lie algebra.
+Scale their chart coordinates by a common sufficiently small positive number.
+
+S. Ulam and H. Auerbach, Problem 90, in R. D. Mauldin (ed.), *The Scottish Book*, 2nd ed.
+(Birkhäuser, 2015) (not read; unverified).
+-/
+
+public section
+
+open scoped Manifold
 
 namespace MathlibExt.GroupTheory.ScottishBook90Wanted
 
@@ -32,7 +39,7 @@ can the number 4 be lowered?); Mauldin commentary: every connected
 semi-simple Lie group has a free subgroup with two generators, and such a
 free subgroup can be chosen dense.
 -/
-theorem_wanted semisimpleLieGroup_twoGeneratorsDense :
+theorem semisimpleLieGroup_twoGeneratorsDense :
     ∀ (n : ℕ) (G : Type*) [Group G] [TopologicalSpace G]
       [ChartedSpace (EuclideanSpace ℝ (Fin n)) G]
       [LieGroup (modelWithCornersSelf ℝ (EuclideanSpace ℝ (Fin n))) ⊤ G]
@@ -40,6 +47,11 @@ theorem_wanted semisimpleLieGroup_twoGeneratorsDense :
       [LieAlgebra.IsSemisimple ℝ
         (GroupLieAlgebra (modelWithCornersSelf ℝ (EuclideanSpace ℝ (Fin n))) G)],
       ∃ a b : G,
-        Dense (Subgroup.closure {a, b} : Set G)
+        Dense (Subgroup.closure {a, b} : Set G) := by
+  intro n G _ _ _ _ _ _
+  obtain ⟨u, v, h⟩ := LieAlgebra.exists_span_adBracketFamily_real
+    (GroupLieAlgebra 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) G)
+  obtain ⟨t, ht⟩ := (LieGroup.IdentityChart.eventually_dense_of_span h).exists
+  exact ⟨_, _, ht⟩
 
 end MathlibExt.GroupTheory.ScottishBook90Wanted
