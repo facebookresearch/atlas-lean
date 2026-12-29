@@ -16,6 +16,8 @@ Linear independence, spanning families and bases of modules and vector spaces, r
 - [Boolean Function Product Independent](linear-independent-bool-fun-mul.md)
 - [Hermitian Flags](standard-matrices.md)
 - [Sections of a vector space and direct sums from disjoint coverings](subspace-sections/README.md)
+- [Standard basis vectors in an affine flat](card-single-sub-mem-le.md)
+- [Pairs of standard basis vectors whose difference lies in a subspace](card-pairs-sub-mem-le.md)
 
 - [Finite generation and finite dimension of subspaces](finite-generation-and-finite-dimension-of-subspa/README.md)
 - [Freeness via a subset-indexed basis](freeness-via-a-subset-indexed-basis/README.md)

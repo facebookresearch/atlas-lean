@@ -16,3 +16,5 @@
 - [Ld le 2ld](ld-le-2ld.md)
 - [Ld ld less2](ld-ld-less2.md)
 - [Plus log le 2log plus](plus-log-le-2log-plus.md)
+- [Products over subsets of at least two elements and the exponential](sum-prod-le-exp-sub.md)
+- [Scaled products over subsets of at least two elements and the exponential](sum-prod-div-pow-le.md)
