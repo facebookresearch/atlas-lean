@@ -11,9 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.DominatingSetGridGraphsDefs
 public import CSLibExt.Computability.CookLevin
 import CSLibExt.Complexity.NPComplete.DominatingSetGridGraphsMemNP
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.Correctness
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.PadDense
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.EmitGrid
+import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.EmitSplit
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
@@ -37,8 +35,7 @@ open MetaMathlibExt BitstringEncoding ComplexityTheory
 open Cslib.Complexity PolynomialEncoding DenseSAT
 open DominatingSet (DominatingSetInstance DominatingSetFeasible)
 open DominatingSetPartialGrid.Gadgets DominatingSetPartialGrid.Construction
-open DominatingSetPartialGrid.Correctness DominatingSetPartialGrid.PadDense
-open DominatingSetPartialGrid.EmitGrid
+open DominatingSetPartialGrid.PortSplit (source source_poly source_range source_spec source_layout)
 open GridGraphHamiltonianCircuit (site)
 open PlanarInterconnectionGrid (EncodedPoint)
 open StatMech.Lattice (Site hypercubicLattice)
@@ -427,21 +424,8 @@ private theorem subdivide_spec {n : ℕ} {g : DominatingSetInstance}
 
 /-! ### Composing with the dense SAT emitter -/
 
-private def partialGrid (w : List Bool) : DominatingSetInstance :=
-  if (decodeCNF w).isEmpty then trivialYesInstance
-  else gridInstance (decodeCNF w).length (w.length / 2) (paddedBits (w.length / 2) (decodeCNF w))
-
-private theorem emit_partialGrid (w : List Bool) :
-    emitGrid (padDense w) = bitEncode (partialGrid w) := by
-  cases h : (decodeCNF w).isEmpty with
-  | true => simp [partialGrid, padDense, h, emitGrid, parseHeader_nil]
-  | false =>
-    obtain ⟨hm, hn⟩ := decodeCNF_nonempty_length h
-    simp only [partialGrid, padDense, h, Bool.false_eq_true, ↓reduceIte, emitGrid,
-      parseHeader_padded hn hm]
-
 private def transform (w : List Bool) : DominatingSetGridGraphsInstance :=
-  subdivide (w.length / 2) (partialGrid w)
+  subdivide (w.length / 2) (source w)
 
 private theorem transform_correct (w : List Bool) :
     denseSatDec w = dominatingSetGridGraphsDec (bitEncode (transform w)) := by
@@ -449,53 +433,9 @@ private theorem transform_correct (w : List Bool) :
   rw [Bool.eq_iff_iff]
   simp only [denseSatDec, dominatingSetGridGraphsDec, bitDecode_bitEncode, decide_eq_true_eq]
   change (∃ a, cnfSat (decodeCNF w) a) ↔ _
-  unfold transform partialGrid
-  split
-  next h =>
-    obtain ⟨hw, hf⟩ := subdivide_spec (n := w.length / 2) trivialYes_wellFormed
-      (by simp [trivialYesInstance])
-    have hempty : decodeCNF w = [] := List.isEmpty_iff.mp h
-    exact ⟨fun _ => ⟨hw, hf.mpr trivialYes_feasible⟩,
-      fun _ => ⟨[], fun c hc => by simp [hempty] at hc⟩⟩
-  next h =>
-    obtain ⟨hm, hn⟩ := decodeCNF_nonempty_length (w := w) (by simpa using h)
-    obtain ⟨hw, hf⟩ := subdivide_spec (n := w.length / 2)
-      (gridInstance_wellFormed hm hn (paddedBits (w.length / 2) (decodeCNF w)))
-      (fun _ he => gridCoord_isGridEdge he)
-    rw [hf, gridInstance_feasible_iff hm hn (decodeCNF_clause_length_le w), and_iff_right hw]
-
-private theorem poly_partialGrid : PolyRaw partialGrid := by
-  open FrameLoop in
-    have hd : PolyDecodable DominatingSetInstance :=
-      polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-        (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-        polyDecodable_nat)
-  have hc : PolyCanonical DominatingSetInstance :=
-    polyCanonical_prod polyCanonical_nat (polyCanonical_prod
-      (polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat))
-      polyCanonical_nat)
-  refine (PolyRaw.of_bits ((isPolyTime_padDense.comp isPolyTime_emitGrid).comp
-    (PolyRaw.decodeElim hc hd PolyRaw.id trivialYesInstance))).congr fun w => ?_
-  simp [emit_partialGrid, bitDecode_bitEncode]
-
--- Bound the vertex enumeration on the original word, not on an arbitrary binary order.
-private theorem poly_vertices : PolyRaw fun w => List.range (partialGrid w).1 := by
-  have count (w : List Bool) (c : Clause) : (decodeAux w c).length ≤ w.length := by
-    induction w, c using decodeAux.induct with
-    | case1 r c ih | case2 r c ih | case3 _ r c ih => simp [decodeAux]; omega
-    | case4 w c h₁ h₂ h₃ => simp [decodeAux.eq_4 w c h₁ h₂ h₃]
-  open Polynomial in
-    refine PolyRaw.range (poly_partialGrid.comp PolyRaw.fst)
-      (X * C varV + X * (C 2 * X) * C tileV + 1) fun w => ?_
-  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-    Polynomial.eval_one, partialGrid]
-  split
-  · exact Nat.le_add_left _ _
-  · have hlen := PolyRaw.length_le_encode_list w
-    have hm : (decodeCNF w).length ≤ (bitEncode w).length := (count w []).trans hlen
-    have hn : w.length / 2 ≤ (bitEncode w).length := by omega
-    exact Nat.le_add_right_of_le (Nat.add_le_add (Nat.mul_le_mul_right varV hn)
-      (Nat.mul_le_mul_right tileV (Nat.mul_le_mul hm (Nat.mul_le_mul_left 2 hn))))
+  obtain ⟨hw, _, hs⟩ := source_spec w
+  obtain ⟨ht, hf⟩ := subdivide_spec hw (source_layout w)
+  rw [transform, and_iff_right ht, hf, hs]
 
 section
 
@@ -545,8 +485,9 @@ end
 
 private theorem poly_transform : PolyRaw transform := by
   have hn : PolyRaw (fun w : List Bool => w.length / 2) := PolyRaw.length.natDiv (.const 2)
-  have he := poly_partialGrid.comp PolyRaw.snd_fst
-  have hk := poly_partialGrid.comp PolyRaw.snd_snd
+  have he := source_poly.comp PolyRaw.snd_fst
+  have hk := source_poly.comp PolyRaw.snd_snd
+  have hr : PolyRaw fun w => List.range (source w).1 := by simpa using source_range 1
   have old : PolyRaw (fun p : List Bool × ℕ => point (p.1.length / 2) p.2 p.2 0) :=
     poly_point (PolyRaw.fst.comp hn) .snd .snd (.const 0)
   have base := PolyRaw.fst (α := List Bool × ℕ × ℕ) (β := ℕ)
@@ -555,7 +496,7 @@ private theorem poly_transform : PolyRaw transform := by
   have path := PolyRaw.listMap (α := List Bool × ℕ × ℕ)
     (f := fun p k => point (p.1.length / 2) p.2.1 p.2.2 k) (.const [1, 2, 3]) inner
   have vertices := PolyRaw.listMap (α := List Bool) (δ := ℕ)
-    (f := fun w u => point (w.length / 2) u u 0) poly_vertices old
+    (f := fun w u => point (w.length / 2) u u 0) hr old
   have paths := PolyRaw.listFlatMap (α := List Bool) (δ := ℕ × ℕ)
     (f := fun w e => [1, 2, 3].map (point (w.length / 2) e.1 e.2)) he path
   unfold transform subdivide points

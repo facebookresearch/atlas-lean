@@ -10,14 +10,11 @@ module
 
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Complexity.NPComplete.MinSumMulticenterUnitPlanarMaxDegreeThreeDefs
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.Correctness
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.PadDense
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.EmitGrid
+import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.EmitSplit
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.CookLevin.Hardness
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import Mathlib.Basic.Real.Basic
@@ -41,8 +38,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.MinSumMulticenterUnitPlanarMaxDeg
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.DenseSAT Cslib.Complexity.PolynomialEncoding
 open MinSumMulticenter DominatingSetPartialGrid DominatingSetPartialGrid.Gadgets
-open DominatingSetPartialGrid.Construction DominatingSetPartialGrid.Correctness
-open DominatingSetPartialGrid.PadDense DominatingSetPartialGrid.EmitGrid
+open DominatingSetPartialGrid.Construction
+open DominatingSetPartialGrid.PortSplit (source source_poly source_range source_spec source_layout)
 open DominatingSet (DominatingSetInstance DominatingSetFeasible)
 
 /-! ### The unit distance budget -/
@@ -191,69 +188,6 @@ private theorem weighted_iff (i : DominatingSetInstance) (hk : i.2.2 ≤ i.1) :
     (by intro e he; obtain ⟨_, _, rfl⟩ := List.mem_map.mp he; rfl) rfl rfl
   rw [weighted_graph] at h
   exact h
-
-/-! ### The particular drawing used by the emitter
-
-Containment alone would not identify the coordinates used to choose the two ports.
-Evaluate the two kinds of blocks in `Construction.gridInstance_isContained` explicitly.
--/
-
-private theorem site_variable {n j r : ℕ} (hj : j < n) (hr : r < varV) :
-    gridCoord n (varBase j + r) = (2 * (tileW : ℤ) * j + (varCoord r).1, (varCoord r).2) := by
-  have h : varBase j + r < n * varV := by unfold varBase varV at *; omega
-  rw [gridCoord, ite_eq_left h, varBase, Nat.mul_comm j varV]
-  simp only [Nat.mul_add_div (show 0 < varV by decide), Nat.div_eq_of_lt hr, Nat.add_zero,
-    Nat.mul_add_mod, Nat.mod_eq_of_lt hr]
-
-private theorem site_tile {n c r : ℕ} (i : ℕ) (hc : c < 2 * n) (hr : r < tileV) :
-    gridCoord n (tileBase n i c + r) =
-      ((tileW : ℤ) * c + (tileCoord r).1, (tileH : ℤ) * i + (tileCoord r).2) := by
-  rw [gridCoord, ite_eq_right (by unfold tileBase; omega)]
-  have h : tileBase n i c + r - n * varV = tileV * (2 * n * i + c) + r := by
-    rw [tileBase, Nat.add_assoc, Nat.add_sub_cancel_left, Nat.mul_comm i, Nat.mul_comm _ tileV]
-  simp only [h, Nat.mul_add_div (show 0 < tileV by decide), Nat.div_eq_of_lt hr, Nat.add_zero,
-    Nat.mul_add_mod, Nat.mod_eq_of_lt hr, Nat.mul_add_div (show 0 < 2 * n by omega),
-    Nat.div_eq_of_lt hc, Nat.mod_eq_of_lt hc]
-
-private theorem sites_adjacent {m n : ℕ} {bits : List Bool} {u v : ℕ}
-    (h : (u, v) ∈ gridEdges m n bits) : isGridEdge (gridCoord n u) (gridCoord n v) = true := by
-  rcases (mem_gridEdges_iff m n bits _).mp h with ⟨j, hj, h⟩ | ⟨i, _, c, hc, h⟩
-  · simp only [varBlockEdges, List.mem_cons, List.mem_reverse, shiftEdges, List.mem_map,
-      Prod.mk.injEq] at h
-    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨e, he, rfl, rfl⟩
-    · rw [show n * varV + 2 * j * tileV + tileV = tileBase n 0 (2 * j + 1) by
-          simp [tileBase, Nat.add_mul, Nat.add_assoc],
-        site_variable hj (by decide), site_tile 0 (by omega) (by decide)]
-      simp only [varCoord_ports.2, tileCoord_ports.2.2.1, isGridEdge, decide_eq_true_eq,
-        tileW, tileH]
-      push_cast
-      omega
-    · rw [show n * varV + 2 * j * tileV = tileBase n 0 (2 * j) by simp [tileBase],
-        site_variable hj (by decide), site_tile 0 (by omega) (by decide)]
-      simp only [varCoord_ports.1, tileCoord_ports.2.2.1, isGridEdge, decide_eq_true_eq,
-        tileW, tileH]
-      push_cast
-      omega
-    · obtain ⟨hlt, hb, ha⟩ := varEdges_valid e he
-      rw [site_variable hj (hlt.trans hb), site_variable hj hb]
-      simpa only [isGridEdge, add_sub_add_left_eq_sub] using ha
-  · rcases (mem_tileBlockEdges_iff m n i c _ _).mp h with ⟨e, he, h⟩ | ⟨hr, h⟩ | ⟨_, h⟩
-    · obtain ⟨hlt, hb, ha⟩ := tileAllEdges_valid e (mem_tileAllEdges_of_config he)
-      obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-      rw [site_tile i hc (hlt.trans hb), site_tile i hc hb]
-      simpa only [isGridEdge, add_sub_add_left_eq_sub] using ha
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-      rw [show tileBase n i c + tileV = tileBase n i (c + 1) by unfold tileBase; ring,
-        site_tile i hc (by decide), site_tile i hr (by decide)]
-      simp only [tileCoord_ports.1, tileCoord_ports.2.1, isGridEdge, decide_eq_true_eq, tileW]
-      push_cast
-      omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-      rw [site_tile i hc (by decide), site_tile (i + 1) hc (by decide)]
-      simp only [tileCoord_ports.2.2.1, tileCoord_ports.2.2.2, isGridEdge, decide_eq_true_eq,
-        tileH]
-      push_cast
-      omega
 
 /-! ### Splitting each grid site into a path -/
 
@@ -704,59 +638,8 @@ private theorem port_poly (hn : PolyRaw n) (hu : PolyRaw u) (hv : PolyRaw v) :
 
 end
 
-private def source (w : List Bool) : DominatingSetInstance :=
-  if (decodeCNF w).isEmpty then trivialYesInstance
-  else gridInstance (decodeCNF w).length (w.length / 2) (paddedBits (w.length / 2) (decodeCNF w))
-
-private theorem source_poly : PolyRaw source := by
-  have hc : PolyCanonical DominatingSetInstance :=
-    polyCanonical_prod polyCanonical_nat (polyCanonical_prod
-      (polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat))
-      polyCanonical_nat)
-  have hd : FrameLoop.PolyDecodable DominatingSetInstance := by
-    exact FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat (FrameLoop.polyDecodable_prod
-      (FrameLoop.polyDecodable_list (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat
-        FrameLoop.polyDecodable_nat)) FrameLoop.polyDecodable_nat)
-  refine (PolyRaw.of_bits ((isPolyTime_padDense.comp isPolyTime_emitGrid).comp
-    (PolyRaw.decodeElim hc hd PolyRaw.id trivialYesInstance))).congr ?_
-  intro w
-  have he : emitGrid (padDense w) = bitEncode (source w) := by
-    by_cases h : (decodeCNF w).isEmpty = true
-    · simp only [source, padDense, h, ↓reduceIte]; rfl
-    · obtain ⟨hm, hn⟩ := decodeCNF_nonempty_length (w := w) (by simpa using h)
-      simp only [source, padDense, h, Bool.false_eq_true, ↓reduceIte, emitGrid,
-        parseHeader_padded hn hm]
-  simp [he, bitDecode_bitEncode]
-
-private theorem clause_count (w : List Bool) (cur : Clause) :
-    (decodeAux w cur).length ≤ w.length := by
-  induction w, cur using decodeAux.induct <;> simp only [decodeAux, List.length_cons,
-    List.length_nil] <;> omega
-
-private theorem size_bound (w : List Bool) :
-    (source w).1 ≤ 1 + (w.length * varV + w.length * (2 * w.length) * tileV) := by
-  unfold source
-  split
-  · simp [trivialYesInstance]
-  · refine le_trans ?_ (Nat.le_add_left _ _)
-    exact Nat.add_le_add (Nat.mul_le_mul_right _ (Nat.div_le_self _ _))
-      (Nat.mul_le_mul_right _ (Nat.mul_le_mul (clause_count w [])
-        (Nat.mul_le_mul_left _ (Nat.div_le_self _ _))))
-
 private def output (w : List Bool) : MinSumMulticenterInstance :=
   weighted (splitGrid (w.length / 2) (source w))
-
-open Polynomial in
-private theorem ranges_poly (c : ℕ) :
-    PolyRaw (fun w : List Bool => List.range (c * (source w).1)) := by
-  refine PolyRaw.range ((PolyRaw.const c).natMul (source_poly.comp .fst))
-    (C c * (1 + (X * C varV + X * (C 2 * X) * C tileV))) ?_
-  intro w
-  simp only [eval_mul, eval_C, eval_add, eval_one, eval_X]
-  have h := PolyRaw.length_le_encode_list w
-  exact Nat.mul_le_mul_left _ ((size_bound w).trans (Nat.add_le_add_left
-    (Nat.add_le_add (Nat.mul_le_mul_right _ h)
-      (Nat.mul_le_mul_right _ (Nat.mul_le_mul h (Nat.mul_le_mul_left _ h)))) _))
 
 private theorem chain_poly : PolyRaw chain := by
   have h : PolyRaw (fun v : ℕ => 4 * v) := (PolyRaw.const 4).natMul .id
@@ -768,9 +651,11 @@ private theorem output_poly : PolyRaw output := by
   have hK : PolyRaw (fun w => (source w).1 + (source w).2.2) :=
     (source_poly.comp .fst).natAdd (source_poly.comp .snd_snd)
   have hweights : PolyRaw (fun w => List.replicate (4 * (source w).1) (1 : ℕ)) := by
-    refine (PolyRaw.listMap (f := fun _ _ => (1 : ℕ)) (ranges_poly 4) (.const 1)).congr ?_
+    have hr : PolyRaw (fun w => List.range (4 * (source w).1)) := by
+      simpa only [Nat.mul_comm 4] using source_range 4
+    refine (PolyRaw.listMap (f := fun _ _ => (1 : ℕ)) hr (.const 1)).congr ?_
     intro w; simp [List.map_const']
-  have hr : PolyRaw (fun w => List.range (source w).1) := by simpa using ranges_poly 1
+  have hr : PolyRaw (fun w => List.range (source w).1) := by simpa using source_range 1
   have hc := PolyRaw.listFlatMap (f := fun _ => chain) hr (PolyRaw.snd.comp chain_poly)
   have he : PolyRaw (fun w => (source w).2.1) := source_poly.comp .snd_fst
   have hw : PolyRaw (fun w => (source w).2.1.map (wire (w.length / 2))) := by
@@ -785,26 +670,12 @@ private theorem output_poly : PolyRaw output := by
     (PolyRaw.snd_fst.pair (PolyRaw.snd_snd.pair (.const 1)))
   exact hN.pair (hlen.pair (hweights.pair (hK.pair ((hN.natSub hK).pair (.const 1)))))
 
-private theorem source_spec (w : List Bool) :
-    DominatingSetPartialGrid.WellFormed (source w) ∧
-    (∀ e ∈ (source w).2.1,
-      isGridEdge (gridCoord (w.length / 2) e.1) (gridCoord (w.length / 2) e.2) = true) ∧
-    (DominatingSetFeasible (source w) ↔ ∃ a, cnfSat (decodeCNF w) a) := by
-  by_cases h : decodeCNF w = []
-  · simp only [source, h, List.isEmpty_nil, ↓reduceIte]
-    exact ⟨trivialYes_wellFormed, by simp [trivialYesInstance],
-      fun _ => ⟨[], fun _ hc => by simp at hc⟩, fun _ => trivialYes_feasible⟩
-  · have he : (decodeCNF w).isEmpty = false := by simp [h]
-    obtain ⟨hm, hn⟩ := decodeCNF_nonempty_length he
-    simp only [source, he, Bool.false_eq_true, ↓reduceIte]
-    exact ⟨gridInstance_wellFormed hm hn _, fun _ ha => sites_adjacent ha,
-      gridInstance_feasible_iff hm hn (decodeCNF_clause_length_le w)⟩
-
 private theorem dense_reduction : PolyManyOneRed denseSatDec
     minSumMulticenterUnitPlanarMaxDegreeThreeDec := by
   refine ⟨fun w => bitEncode (output w), output_poly.isPolyTime.comp
     MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode, fun w => ?_⟩
-  obtain ⟨hw, hg, hs⟩ := source_spec w
+  obtain ⟨hw, _, hs⟩ := source_spec w
+  have hg := source_layout w
   have hk : (splitGrid (w.length / 2) (source w)).2.2 ≤
       (splitGrid (w.length / 2) (source w)).1 := by
     have := hw.2.2.1

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.PortDrawing
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.Correctness
 import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.EmitGrid
 import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.PadDense
@@ -100,21 +101,17 @@ private def limit (l : ℕ) := 2 + totalVerts l l
 private def bounded (p : Input) : DominatingSetInstance :=
   (if p.2.1 < limit p.1.length then p.2.1 else 0, p.2.2)
 
-private theorem range_bound (p : Input) : (bounded p).1 ≤
-    (Polynomial.C 2 + Polynomial.X * Polynomial.C varV +
-      Polynomial.X * (Polynomial.C 2 * Polynomial.X) * Polynomial.C tileV).eval
-      (bitEncode p).length := by
-  have hb : p.1.length ≤ (bitEncode p).length := by
-    rw [PolyRaw.encode_prod, List.length_append, length_delimit]
-    have := PolyRaw.length_le_encode_list p.1
-    omega
-  have hc : (bounded p).1 ≤ limit p.1.length := by
-    simp only [bounded]
-    split_ifs <;> omega
-  refine le_trans ?_ (TM2Composition.eval_mono _ hb)
-  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-    add_assoc]
-  exact hc
+open Polynomial in
+private noncomputable def limitPoly : Polynomial ℕ := C 2 + (X * C varV + X * (C 2 * X) * C tileV)
+
+private theorem range_bound (p : Input) {l : ℕ} (hl : p.1.length ≤ l) :
+    (bounded p).1 ≤ limitPoly.eval l := by
+  refine le_trans ?_ (TM2Composition.eval_mono _ hl)
+  simp only [limitPoly, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+    Polynomial.eval_X]
+  change (bounded p).1 ≤ limit p.1.length
+  simp only [bounded]
+  split_ifs <;> omega
 
 private theorem polyBoundedSplit : PolyRaw (fun p : Input =>
     split (bounded p) (height (p.1.length / 2))) := by
@@ -126,7 +123,10 @@ private theorem polyBoundedSplit : PolyRaw (fun p : Input =>
   have hv : PolyRaw (fun p : Input => (bounded p).1) := by
     refine (PolyRaw.ite ((size.pair cap).comp .natLt) size (.const 0)).congr fun p => ?_
     simp only [bounded, decide_eq_true_eq]
-  have hr := hv.range _ range_bound
+  have hr := hv.range limitPoly fun p => range_bound p (by
+    rw [PolyRaw.encode_prod, List.length_append, length_delimit]
+    have := PolyRaw.length_le_encode_list p.1
+    omega)
   have he : PolyRaw (fun p : Input => p.2.2.1) := PolyRaw.snd_snd.comp .fst
   have hk : PolyRaw (fun p : Input => p.2.2.2) := PolyRaw.snd_snd.comp .snd
   have paths := PolyRaw.listFlatMap (f := fun _ => path) hr (PolyRaw.snd.comp polyPath)
@@ -168,6 +168,26 @@ private theorem bounded_source (w : List Bool) : bounded (w, source w) = source 
       exact lt_of_le_of_lt hle (by unfold limit; omega)
   simp only [bounded, h, ↓reduceIte]
 
+/-- A polynomial-time map on bit strings sends the canonical encoding of any bit list $w$
+to the canonical encoding of its partial-grid dominating set instance: the grid for the padded
+dense CNF decoded from $w$, or one isolated vertex with budget $1$ if there are no clauses. -/
+theorem source_poly : PolyRaw source := by
+  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
+  refine ⟨_, hu.comp (isPolyTime_padDense.comp isPolyTime_emitGrid), fun w => ?_⟩
+  simp only [Function.comp_apply, StreamScan.unframeBits_encode, encode_source]
+
+/-- For each fixed $k \in \mathbb{N}$, a polynomial-time map on bit strings sends the canonical
+encoding of any bit list $w$ to that of the increasing list of natural numbers below $nk$,
+where $n$ counts the vertices of the partial grid for the padded dense CNF decoded from $w$
+(and $n = 1$ if there are no clauses). -/
+theorem source_range (k : ℕ) : PolyRaw fun w => List.range ((source w).1 * k) := by
+  refine PolyRaw.range ((source_poly.comp PolyRaw.fst).natMul (.const k))
+    (limitPoly * Polynomial.C k) fun w => ?_
+  rw [Polynomial.eval_mul, Polynomial.eval_C]
+  have h := range_bound (w, source w) (PolyRaw.length_le_encode_list w)
+  rw [bounded_source] at h
+  exact Nat.mul_le_mul_right _ h
+
 theorem poly_output : IsPolyTime (fun w => bitEncode (output w)) := by
   have pair : IsPolyTime (fun w => bitEncode (w, source w)) := by
     simp only [PolyRaw.encode_pair, ← encode_source]
@@ -179,70 +199,9 @@ theorem poly_output : IsPolyTime (fun w => bitEncode (output w)) := by
   rw [eq]
   exact pair.comp hF
 
-/- The containment theorem supplies an existential embedding. The emitter needs the
-particular coordinates used by `height`, including at the boundaries between blocks. -/
-private theorem portVarAnchor {n j r : ℕ} (hj : j < n) (hr : r < varV) :
-    gridCoord n (varBase j + r) = (32 * (j : ℤ) + (varCoord r).1, (varCoord r).2) := by
-  have h : varBase j + r < n * varV := by dsimp only [varBase, varV] at hr ⊢; omega
-  have hd : (varBase j + r) / varV = j := by dsimp only [varBase, varV] at hr ⊢; omega
-  have hm : (varBase j + r) % varV = r := by dsimp only [varBase, varV] at hr ⊢; omega
-  rw [gridCoord, ite_eq_left h]
-  simp only [hd, hm]
-  rfl
-
-private theorem portTileAnchor {n i c r : ℕ} (hc : c < 2 * n) (hr : r < tileV) :
-    gridCoord n (tileBase n i c + r) =
-      (16 * (c : ℤ) + (tileCoord r).1, 12 * (i : ℤ) + (tileCoord r).2) := by
-  have h : ¬tileBase n i c + r < n * varV := by unfold tileBase; omega
-  have hd : (tileBase n i c + r - n * varV) / tileV = i * (2 * n) + c := by
-    dsimp only [tileBase, tileV] at hr ⊢
-    omega
-  have hm : (tileBase n i c + r - n * varV) % tileV = r := by
-    dsimp only [tileBase, tileV] at hr ⊢
-    omega
-  rw [gridCoord, ite_eq_right h]
-  simp only [hd, hm, Nat.mul_comm i (2 * n), Nat.mul_add_mod, Nat.mod_eq_of_lt hc,
-    Nat.mul_add_div (show 0 < 2 * n by omega), Nat.div_eq_of_lt hc, Nat.add_zero]
-  rfl
-
 private theorem portSourceStep {m n : ℕ} {bits : List Bool} {u v : ℕ}
-    (hmem : (u, v) ∈ gridEdges m n bits) : isGridEdge (gridCoord n u) (gridCoord n v) := by
-  rcases (mem_gridEdges_iff m n bits (u, v)).mp hmem with ⟨j, hj, hv⟩ | ⟨i, hi, c, hc, ht⟩
-  · simp only [varBlockEdges, List.mem_cons, List.mem_reverse, shiftEdges, List.mem_map,
-      Prod.mk.injEq] at hv
-    rcases hv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨e, he, rfl, rfl⟩
-    · have h : n * varV + 2 * j * tileV + tileV = tileBase n 0 (2 * j + 1) := by
-        simp [tileBase, Nat.add_mul, Nat.add_assoc]
-      rw [h, portVarAnchor hj (by decide), portTileAnchor (by omega) (by decide),
-        varCoord_ports.2, tileCoord_ports.2.2.1]
-      simp only [isGridEdge, decide_eq_true_eq]
-      omega
-    · have h : n * varV + 2 * j * tileV = tileBase n 0 (2 * j) := by simp [tileBase]
-      rw [h, portVarAnchor hj (by decide), portTileAnchor (by omega) (by decide),
-        varCoord_ports.1, tileCoord_ports.2.2.1]
-      simp only [isGridEdge, decide_eq_true_eq]
-      omega
-    · obtain ⟨h₁, h₂, hstep⟩ := varEdges_valid e he
-      rw [portVarAnchor hj (h₁.trans h₂), portVarAnchor hj h₂]
-      simpa [isGridEdge] using hstep
-  · rcases (mem_tileBlockEdges_iff m n i c _ (u, v)).mp ht with
-      ⟨e, he, eq⟩ | ⟨hr, eq⟩ | ⟨_, eq⟩
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq
-      obtain ⟨h₁, h₂, hstep⟩ := tileAllEdges_valid e (mem_tileAllEdges_of_config he)
-      rw [portTileAnchor hc (h₁.trans h₂), portTileAnchor hc h₂]
-      simpa [isGridEdge] using hstep
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq
-      have h : tileBase n i c + tileV = tileBase n i (c + 1) := by
-        simp [tileBase, ← Nat.add_assoc, Nat.add_mul]
-      rw [h, portTileAnchor hc (by decide), portTileAnchor hr (by decide),
-        tileCoord_ports.1, tileCoord_ports.2.1]
-      simp only [isGridEdge, decide_eq_true_eq]
-      omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq
-      rw [portTileAnchor hc (by decide), portTileAnchor hc (by decide),
-        tileCoord_ports.2.2.1, tileCoord_ports.2.2.2]
-      simp only [isGridEdge, decide_eq_true_eq]
-      omega
+    (hmem : (u, v) ∈ gridEdges m n bits) : isGridEdge (gridCoord n u) (gridCoord n v) :=
+  gridCoord_isGridEdge hmem
 
 theorem source_layout (w : List Bool) : Layout (source w) (w.length / 2) := by
   unfold source
@@ -250,7 +209,13 @@ theorem source_layout (w : List Bool) : Layout (source w) (w.length / 2) := by
   · exact fun _ he => by simp [trivialYesInstance] at he
   · exact fun e he => portSourceStep (u := e.1) (v := e.2) he
 
-private theorem source_spec (w : List Bool) :
+/-- For any bit string $w$, let $n$, $E$ and $K$ be the vertex count, edge list and budget of
+the dominating set instance constructed from the padded dense CNF decoded from $w$, using one
+isolated vertex with budget $1$ if there are no clauses. The graph embeds as a subgraph of the
+square grid $\mathbb{Z}^2$, $0 < K \le n$, and $E$ has no repeats and satisfies $u < v < n$
+for every entry $(u,v)$. The graph has a dominating set of size at most $K$ if and only if
+some finite Boolean assignment satisfies the CNF decoded from $w$. -/
+theorem source_spec (w : List Bool) :
     DominatingSetPartialGrid.WellFormed (source w) ∧
     (∀ e ∈ (source w).2.1, e.1 < e.2 ∧ e.2 < (source w).1) ∧
     (DominatingSetFeasible (source w) ↔ ∃ a, cnfSat (decodeCNF w) a) := by

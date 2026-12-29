@@ -11,15 +11,10 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DominatingSetPlanarCubicDefs
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.Gadgets
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.Construction
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.Correctness
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.PadDense
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.EmitGrid
+import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.EmitSplit
 import CSLibExt.Computability.Complexity.CookLevin.Hardness
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.SatVerifierTM
-import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
@@ -45,8 +40,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.DominatingSetPlanarCubic
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding Cslib.Complexity.DenseSAT
 open DominatingSet DominatingSetPartialGrid.Gadgets DominatingSetPartialGrid.Construction
-open DominatingSetPartialGrid.Correctness DominatingSetPartialGrid.PadDense
-open DominatingSetPartialGrid.EmitGrid
+open DominatingSetPartialGrid.PortSplit (source source_poly source_range source_spec source_layout)
 
 /-! ### A uniform cubic replacement for a grid site
 
@@ -1056,160 +1050,34 @@ private theorem polyExpand (hi : PolyRaw I) (hn : PolyRaw N) (hpos : ∀ a, 0 < 
 
 end
 
-/- `gridInstance_isContained` hides the witness. We need the particular map `gridCoord`,
-since it also computes the directions used by the reduction. The coordinate calculations
-below follow `DominatingSetPartialGrid.Construction`. -/
-private theorem cubic_var_pos (n j r : ℕ) (hj : j < n) (hr : r < varV) :
-    gridCoord n (varBase j + r) =
-      (2 * (tileW : ℤ) * j + (varCoord r).1, (varCoord r).2) := by
-  have hlt : varBase j + r < n * varV := by
-    unfold varBase varV at *
-    omega
-  rw [gridCoord, ite_eq_left hlt]
-  simp only [varBase, Nat.mul_comm j varV, Nat.mul_add_div (by decide : 0 < varV),
-    Nat.div_eq_of_lt hr, Nat.add_zero, Nat.mul_add_mod, Nat.mod_eq_of_lt hr]
-
-private theorem cubic_tile_pos (n i c r : ℕ) (hc : c < 2 * n) (hr : r < tileV) :
-    gridCoord n (tileBase n i c + r) =
-      ((tileW : ℤ) * c + (tileCoord r).1, (tileH : ℤ) * i + (tileCoord r).2) := by
-  have hge : ¬tileBase n i c + r < n * varV := by unfold tileBase; omega
-  have hs : tileBase n i c + r - n * varV = tileV * (2 * n * i + c) + r := by
-    rw [tileBase, Nat.mul_comm i (2 * n), Nat.mul_comm _ tileV, Nat.add_assoc,
-      Nat.add_sub_cancel_left]
-  rw [gridCoord, ite_eq_right hge]
-  simp only [hs, Nat.mul_add_div (by decide : 0 < tileV), Nat.div_eq_of_lt hr, Nat.add_zero,
-    Nat.mul_add_mod, Nat.mod_eq_of_lt hr, Nat.mul_add_div (by omega : 0 < 2 * n),
-    Nat.div_eq_of_lt hc, Nat.mod_eq_of_lt hc]
-
-private theorem cubic_step {m n : ℕ} {bits : List Bool} {u v : ℕ}
-    (huv : (u, v) ∈ gridEdges m n bits) :
-    isGridEdge (gridCoord n u) (gridCoord n v) := by
-  rcases (mem_gridEdges_iff m n bits (u, v)).mp huv with ⟨j, hj, h⟩ | ⟨i, _, c, hc, h⟩
-  · simp only [varBlockEdges, List.mem_cons, List.mem_reverse, shiftEdges, List.mem_map] at h
-    rcases h with h | h | ⟨e, he, h⟩ <;> obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-    · have ht : n * varV + 2 * j * tileV + tileV = tileBase n 0 (2 * j + 1) := by
-        unfold tileBase; ring
-      rw [ht, cubic_var_pos n j _ hj (by decide),
-        cubic_tile_pos n 0 (2 * j + 1) _ (by omega) (by decide)]
-      simp only [varCoord_ports.2, tileCoord_ports.2.2.1, isGridEdge, decide_eq_true_eq,
-        tileW, tileH]
-      push_cast
-      omega
-    · have ht : n * varV + 2 * j * tileV = tileBase n 0 (2 * j) := by simp [tileBase]
-      rw [ht, cubic_var_pos n j _ hj (by decide),
-        cubic_tile_pos n 0 (2 * j) _ (by omega) (by decide)]
-      simp only [varCoord_ports.1, tileCoord_ports.2.2.1, isGridEdge, decide_eq_true_eq,
-        tileW, tileH]
-      push_cast
-      omega
-    · obtain ⟨h1, h2, hgrid⟩ := varEdges_valid e he
-      rw [cubic_var_pos n j _ hj (h1.trans h2), cubic_var_pos n j _ hj h2]
-      simpa [isGridEdge] using hgrid
-  · rcases (mem_tileBlockEdges_iff m n i c _ (u, v)).mp h with
-      ⟨e, he, h⟩ | ⟨hcn, h⟩ | ⟨_, h⟩ <;> obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-    · obtain ⟨h1, h2, hgrid⟩ := tileAllEdges_valid e (mem_tileAllEdges_of_config he)
-      rw [cubic_tile_pos n i c _ hc (h1.trans h2), cubic_tile_pos n i c _ hc h2]
-      simpa [isGridEdge] using hgrid
-    · have ht : tileBase n i c + tileV = tileBase n i (c + 1) := by unfold tileBase; ring
-      rw [ht, cubic_tile_pos n i c _ hc (by decide),
-        cubic_tile_pos n i (c + 1) _ hcn (by decide)]
-      simp only [tileCoord_ports.1, tileCoord_ports.2.1, isGridEdge, decide_eq_true_eq, tileW]
-      push_cast
-      omega
-    · rw [cubic_tile_pos n i c _ hc (by decide), cubic_tile_pos n (i + 1) c _ hc (by decide)]
-      simp only [tileCoord_ports.2.2.1, tileCoord_ports.2.2.2, isGridEdge, decide_eq_true_eq, tileH]
-      push_cast
-      omega
-
-private theorem cubic_grid (m n : ℕ) (bits : List Bool) : OnGrid n (gridInstance m n bits) := by
-  intro u v h
-  rcases h.2 with h | h
-  · exact cubic_step (m := m) (bits := bits) h
-  · have hr := cubic_step (m := m) (n := n) (bits := bits) (u := v.val) (v := u.val) h
-    simp only [isGridEdge, decide_eq_true_eq] at hr ⊢
-    omega
-
 /-! ### Feeding the cubic construction with dense CNF instances -/
 
-private def sourceGrid (w : List Bool) : DominatingSetInstance :=
-  if (decodeCNF w).isEmpty then trivialYesInstance else
-    gridInstance (decodeCNF w).length (w.length / 2) (paddedBits (w.length / 2) (decodeCNF w))
-
-private theorem source_data (w : List Bool) :
-    DominatingSetPartialGrid.WellFormed (sourceGrid w) ∧
-    (DominatingSetFeasible (sourceGrid w) ↔ ∃ a, cnfSat (decodeCNF w) a) ∧
-    emitGrid (padDense w) = bitEncode (sourceGrid w) := by
-  by_cases h : decodeCNF w = []
-  · simp only [sourceGrid, h, List.isEmpty_nil, ↓reduceIte]
-    exact ⟨trivialYes_wellFormed,
-      ⟨fun _ => ⟨[], fun _ hc => by simp at hc⟩, fun _ => trivialYes_feasible⟩,
-      by simp [padDense, h, emitGrid, parseHeader_nil]⟩
-  · have he : (decodeCNF w).isEmpty = false := by simp [h]
-    obtain ⟨hm, hn⟩ := decodeCNF_nonempty_length he
-    simp only [sourceGrid, he, Bool.false_eq_true, ↓reduceIte]
-    exact ⟨gridInstance_wellFormed hm hn _,
-      gridInstance_feasible_iff hm hn (decodeCNF_clause_length_le w),
-      by simp [padDense, h, emitGrid, parseHeader_padded hn hm]⟩
-
-private theorem padded_poly : IsPolyTime (padDense ∘ StreamScan.unframeBits) :=
-  (StreamScan.polyBlocks [] (fun b => [b]) (fun _ => [])).comp isPolyTime_padDense
-
-private theorem source_poly : PolyRaw sourceGrid := by
-  refine ⟨_, padded_poly.comp isPolyTime_emitGrid, fun w => ?_⟩
-  simpa only [Function.comp_apply, StreamScan.unframeBits_encode] using (source_data w).2.2
-
--- The padded word contains one bit per tile and a unary variable count. The bound is
--- on the generated grids, not on the value of a binary vertex count in arbitrary input.
-private theorem source_range (k : ℕ) : PolyRaw fun w => List.range ((sourceGrid w).1 * k) := by
-  obtain ⟨q, hq⟩ := padded_poly.length_bound
-  refine PolyRaw.range ((source_poly.comp PolyRaw.fst).natMul (PolyRaw.const k))
-    ((1 + q * Polynomial.C 87) * Polynomial.C k) fun w => ?_
-  simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_one, Polynomial.eval_C]
-  apply Nat.mul_le_mul_right
-  have h := hq (bitEncode w)
-  rw [Function.comp_apply, StreamScan.unframeBits_encode] at h
-  have hlen (φ : CNF) (n : ℕ) (hb : ∀ c ∈ φ, c.length ≤ n) :
-      (paddedBits n φ).length = φ.length * (2 * n) := by
-    unfold paddedBits
-    induction φ with
-    | nil => simp
-    | cons c cs ih =>
-      rw [List.flatMap_cons, List.length_append, length_padClause (hb _ (by simp)),
-        ih (fun _ hc => hb _ (List.mem_cons_of_mem _ hc)), List.length_cons, Nat.succ_mul cs.length,
-        add_comm]
-  by_cases he : decodeCNF w = []
-  · simp [sourceGrid, he, trivialYesInstance]
-  · simp [padDense, he, hlen _ _ (decodeCNF_clause_length_le w)] at h
-    simp [sourceGrid, he, gridInstance, totalVerts, varV, tileV]
-    omega
-
-private theorem source_onGrid (w : List Bool) : OnGrid (w.length / 2) (sourceGrid w) := by
-  unfold sourceGrid
-  split
-  · intro u v h
-    exact (h.ne (Subsingleton.elim (α := Fin 1) u v)).elim
-  · exact cubic_grid _ _ _
-
 private noncomputable def reduce (w : List Bool) : List Bool :=
-  bitEncode (expand (w.length / 2) (sourceGrid w))
+  bitEncode (expand (w.length / 2) (source w))
 
 private theorem reduce_poly : IsPolyTime reduce := by
-  have hr : PolyRaw fun w => List.range (sourceGrid w).1 := by simpa using source_range 1
+  have hr : PolyRaw fun w => List.range (source w).1 := by simpa using source_range 1
   have h := polyExpand source_poly (PolyRaw.length.natDiv (PolyRaw.const 2))
-    (fun w => (source_data w).1.2.1.trans_le (source_data w).1.2.2.1) hr (source_range 56)
+    (fun w => (source_spec w).1.2.1.trans_le (source_spec w).1.2.2.1) hr (source_range 56)
   exact h.isPolyTime.comp MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode
 
 private theorem reduce_correct (w : List Bool) :
     denseSatDec w = dominatingSetPlanarCubicDec (reduce w) := by
   classical
-  obtain ⟨hw, hf, _⟩ := source_data w
-  have hg := source_onGrid w
+  obtain ⟨hw, _, hf⟩ := source_spec w
+  have hg : OnGrid (w.length / 2) (source w) := by
+    intro u v h
+    rcases h.2 with h | h
+    · exact source_layout w _ h
+    · have hr := source_layout w _ h
+      simp only [isGridEdge, decide_eq_true_eq] at hr ⊢
+      omega
   have hreg := cubic hg
-  have hok : WellFormed (expand (w.length / 2) (sourceGrid w)) := by
+  have hok : WellFormed (expand (w.length / 2) (source w)) := by
     have h₁ := hw.2.1
     have h₂ := hw.2.2.1
     exact ⟨⟨expand_simple _ _, Nat.add_pos_right _ h₁,
-      show 16 * (sourceGrid w).1 + (sourceGrid w).2.2 ≤ (sourceGrid w).1 * 56 by omega,
+      show 16 * (source w).1 + (source w).2.2 ≤ (source w).1 * 56 by omega,
       planar hg, fun v => (hreg v).le⟩, hreg⟩
   rw [Bool.eq_iff_iff]
   simp only [denseSatDec, dominatingSetPlanarCubicDec, reduce, bitDecode_bitEncode,
