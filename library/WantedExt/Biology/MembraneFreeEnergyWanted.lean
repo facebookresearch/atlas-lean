@@ -29,7 +29,7 @@ or pressure across the membrane is imposed.
 namespace WantedExt.Biology.MembraneFreeEnergyWanted
 
 open MeasureTheory Set
-open scoped BigOperators
+open scoped BigOperators ContDiff
 
 /-- Three-dimensional Euclidean physical space. -/
 abbrev Space := EuclideanSpace ℝ (Fin 3)
@@ -197,20 +197,28 @@ noncomputable def Model.activePower {g : Geometry} {N : ℕ}
     (m : Model g N) (t : ℝ) : ℝ :=
   ∫ x, m.activePowerDensity t x ∂g.surfaceMeasure t
 
-/-- Smooth bounded geometry on a closed time interval. Regular level sets specify the
-smooth boundaries; the material parametrization transports both regions and their membrane. -/
+/-- Smooth bounded geometry on the closed time interval `[a, b]`, which contains the reference
+time. The outer domain is nonempty with compact closure, and its level function is smooth, with
+nonzero gradient on the boundary. As functions of time and space, the membrane level function, the
+material parametrization and its inverse are smooth at every time in `[a, b]` and every point of
+space. The parametrization is the identity at the reference time and maps both regions and the
+membrane at that time onto those at each time in `[a, b]`. At each such time the membrane is
+compact, nonempty and of finite area, and the gradient of its level function does not vanish on it;
+the closure of the intracellular region lies in the outer domain, the boundary of that region is
+the membrane, and the boundary of the extracellular region is the membrane together with the
+boundary of the outer domain. -/
 structure SmoothGeometry (g : Geometry) (a b : ℝ) : Prop where
   referenceTime_mem : g.referenceTime ∈ Icc a b
   domain_nonempty : g.domain.Nonempty
   bounded : IsCompact (closure g.domain)
-  outer_smooth : ContDiff ℝ ⊤ g.outerLevel
+  outer_smooth : ContDiff ℝ ∞ g.outerLevel
   outer_regular : ∀ x ∈ frontier g.domain, gradient g.outerLevel x ≠ 0
   level_smooth : ∀ t ∈ Icc a b, ∀ x : Space,
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => g.membraneLevel z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => g.membraneLevel z.1 z.2) (t, x)
   position_smooth : ∀ t ∈ Icc a b, ∀ x : Space,
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => g.position z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => g.position z.1 z.2) (t, x)
   inverse_smooth : ∀ t ∈ Icc a b, ∀ x : Space,
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => (g.position z.1).symm z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => (g.position z.1).symm z.2) (t, x)
   reference_position : g.position g.referenceTime = Homeomorph.refl Space
   transport_regions : ∀ t ∈ Icc a b, ∀ s : Fin 2,
     g.position t '' g.region s g.referenceTime = g.region s t
@@ -226,30 +234,43 @@ structure SmoothGeometry (g : Geometry) (a b : ℝ) : Prop where
     frontier (g.region 1 t) = g.membrane t ∪ frontier g.domain
   surface_finite : ∀ t ∈ Icc a b, g.surfaceMeasure t univ < ⊤
 
-/-- Smooth admissible fields, with finite integrals and endpoint continuity. These make
-explicit the smooth-solution regularity in the source, including one-sided smooth extensions. -/
+/-- Smooth admissible fields on `[a, b]`. The entropy density is smooth on the open concentration
+domain, the thermal energy and the viscosity are positive, and the diffusion coefficients are
+nonnegative. At every time in `[a, b]`, the concentrations on the closure of each region are
+nonnegative and lie in the concentration domain; concentrations, velocity and pressure are smooth
+in time and space at every point of that closure, so that each side has a smooth extension across
+the membrane; the passive and active solute fluxes, the water flux and the elastic force are smooth
+in time and space at every point of the membrane; the entropy density and the bulk dissipation
+density are integrable over each region; and the passive dissipation density, the active power
+density and the power density of the elastic force are integrable over the membrane. The total free
+energy is continuous on `[a, b]`. These conditions make explicit the smooth-solution regularity in
+the source.
+
+Source: Y. Mori, C. Liu and R. S. Eisenberg, "A Model of Electrodiffusion and Osmotic
+Water Flow and its Energetic Structure" (2011), Section 2.1 and Theorem 2.1,
+https://doi.org/10.48550/arXiv.1101.5193. -/
 structure SmoothFields {g : Geometry} {N : ℕ} (m : Model g N) (a b : ℝ) : Prop where
   concentrationDomain_open : IsOpen m.concentrationDomain
-  entropy_smooth : ContDiffOn ℝ ⊤ m.entropy m.concentrationDomain
+  entropy_smooth : ContDiffOn ℝ ∞ m.entropy m.concentrationDomain
   thermalEnergy_pos : 0 < m.thermalEnergy
   viscosity_pos : 0 < m.viscosity
   diffusion_nonneg : ∀ s k, 0 ≤ m.diffusion s k
   concentration_admissible : ∀ s t, t ∈ Icc a b → ∀ x ∈ closure (g.region s t),
     m.concentration s t x ∈ m.concentrationDomain ∧ ∀ k, 0 ≤ m.concentration s t x k
   concentration_smooth : ∀ s t, t ∈ Icc a b → ∀ x ∈ closure (g.region s t),
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.concentration s z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.concentration s z.1 z.2) (t, x)
   velocity_smooth : ∀ s t, t ∈ Icc a b → ∀ x ∈ closure (g.region s t),
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.velocity s z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.velocity s z.1 z.2) (t, x)
   pressure_smooth : ∀ s t, t ∈ Icc a b → ∀ x ∈ closure (g.region s t),
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.pressure s z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.pressure s z.1 z.2) (t, x)
   passiveFlux_smooth : ∀ t ∈ Icc a b, ∀ x ∈ g.membrane t,
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.passiveSoluteFlux z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.passiveSoluteFlux z.1 z.2) (t, x)
   activeFlux_smooth : ∀ t ∈ Icc a b, ∀ x ∈ g.membrane t,
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.activeSoluteFlux z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.activeSoluteFlux z.1 z.2) (t, x)
   waterFlux_smooth : ∀ t ∈ Icc a b, ∀ x ∈ g.membrane t,
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.waterFlux z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.waterFlux z.1 z.2) (t, x)
   elasticForce_smooth : ∀ t ∈ Icc a b, ∀ x ∈ g.membrane t,
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.elasticForce z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.elasticForce z.1 z.2) (t, x)
   entropy_integrable : ∀ s t, t ∈ Icc a b →
     IntegrableOn (fun x => m.entropy (m.concentration s t x)) (g.region s t)
   bulk_integrable : ∀ s t, t ∈ Icc a b →
@@ -315,7 +336,7 @@ energy is nonincreasing on the entire closed time interval, including its endpoi
 The source's smooth-solution assumptions are expressed by regular level sets, a smooth
 material parametrization, smooth one-sided field extensions, an open entropy domain,
 nonnegative concentrations and diffusion coefficients, positive viscosity and thermal
-energy, integrable densities, and continuity of total energy at the time endpoints.
+energy, integrable densities, and continuity of the total energy on `[a, b]`.
 The energy functional depends on the membrane configuration; its prescribed elastic
 variation is a hypothesis, while the total-energy identity is a conclusion.
 

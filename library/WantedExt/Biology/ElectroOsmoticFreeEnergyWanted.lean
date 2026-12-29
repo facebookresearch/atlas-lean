@@ -33,6 +33,7 @@ namespace WantedExt.Biology.ElectroOsmoticFreeEnergyWanted
 
 open MeasureTheory Set
 open WantedExt.Biology.MembraneFreeEnergyWanted
+open scoped ContDiff
 
 /-- The divergence `∇ · n` at `x` of the normalized gradient `n = ∇L / |∇L|` (`g.normal t`) of
 the membrane level function `L = g.membraneLevel t`; `n` points from where `L < 0` (intracellular)
@@ -229,8 +230,8 @@ noncomputable def ElectroModel.totalFreeEnergy (m : ElectroModel g N) (t : ℝ) 
 /-- Smooth admissible charged fields on `[a, b]`: the regularity of the uncharged framework's
 `SmoothFields` for the shared fields, a smooth capacitance law on positive stretches, a positive
 smooth stretch on the membrane, smooth one-sided extensions of the potential, finite integrals of
-the charged dissipation and energy densities, and continuity of the total free energy at the time
-endpoints. The stretch relates the surface measures at time `t` and at the reference time `t₀` of
+the charged dissipation, active power and energy densities, and continuity of the total free energy
+on `[a, b]`. The stretch relates the surface measures at time `t` and at the reference time `t₀` of
 the material parametrization by `dm_Γ(t) = (Q(t) / Q(t₀)) dm_Γ(t₀)`, transported by that
 parametrization, so that `Q` is measured against a fixed rest configuration (`dm_Γ = Q dm_Γref`),
 which the membrane need not take on `[a, b]`.
@@ -240,31 +241,31 @@ its Energetic Structure" (2011), Theorem 3.1 ("smooth functions"), the sentence 
 and Eq. (3.4) for the stretch, https://doi.org/10.48550/arXiv.1101.5193. -/
 structure ElectroSmoothFields (m : ElectroModel g N) (a b : ℝ) : Prop where
   concentrationDomain_open : IsOpen m.concentrationDomain
-  entropy_smooth : ContDiffOn ℝ ⊤ m.entropy m.concentrationDomain
+  entropy_smooth : ContDiffOn ℝ ∞ m.entropy m.concentrationDomain
   thermalEnergy_pos : 0 < m.thermalEnergy
   viscosity_pos : 0 < m.viscosity
   diffusion_nonneg : ∀ s k, 0 ≤ m.diffusion s k
-  capacitance_smooth : ContDiffOn ℝ ⊤ m.capacitance (Ioi 0)
+  capacitance_smooth : ContDiffOn ℝ ∞ m.capacitance (Ioi 0)
   concentration_admissible : ∀ s t, t ∈ Icc a b → ∀ x ∈ closure (g.region s t),
     m.concentration s t x ∈ m.concentrationDomain ∧ ∀ k, 0 ≤ m.concentration s t x k
   concentration_smooth : ∀ s t, t ∈ Icc a b → ∀ x ∈ closure (g.region s t),
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.concentration s z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.concentration s z.1 z.2) (t, x)
   velocity_smooth : ∀ s t, t ∈ Icc a b → ∀ x ∈ closure (g.region s t),
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.velocity s z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.velocity s z.1 z.2) (t, x)
   pressure_smooth : ∀ s t, t ∈ Icc a b → ∀ x ∈ closure (g.region s t),
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.pressure s z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.pressure s z.1 z.2) (t, x)
   potential_smooth : ∀ s t, t ∈ Icc a b → ∀ x ∈ closure (g.region s t),
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.potential s z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.potential s z.1 z.2) (t, x)
   passiveFlux_smooth : ∀ t ∈ Icc a b, ∀ x ∈ g.membrane t,
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.passiveSoluteFlux z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.passiveSoluteFlux z.1 z.2) (t, x)
   activeFlux_smooth : ∀ t ∈ Icc a b, ∀ x ∈ g.membrane t,
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.activeSoluteFlux z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.activeSoluteFlux z.1 z.2) (t, x)
   waterFlux_smooth : ∀ t ∈ Icc a b, ∀ x ∈ g.membrane t,
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.waterFlux z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.waterFlux z.1 z.2) (t, x)
   elasticForce_smooth : ∀ t ∈ Icc a b, ∀ x ∈ g.membrane t,
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.elasticForce z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.elasticForce z.1 z.2) (t, x)
   stretch_smooth : ∀ t ∈ Icc a b, ∀ x ∈ g.membrane t,
-    ContDiffAt ℝ ⊤ (fun z : ℝ × Space => m.stretch z.1 z.2) (t, x)
+    ContDiffAt ℝ ∞ (fun z : ℝ × Space => m.stretch z.1 z.2) (t, x)
   stretch_pos : ∀ t ∈ Icc a b, ∀ x ∈ g.membrane t, 0 < m.stretch t x
   stretch_measure : ∀ t ∈ Icc a b, g.surfaceMeasure t =
     Measure.map (g.position t) ((g.surfaceMeasure g.referenceTime).withDensity
@@ -379,7 +380,7 @@ by regular level sets, a smooth material parametrization, smooth one-sided field
 open entropy domain, nonnegative concentrations and diffusion coefficients, positive viscosity and
 thermal energy, a smooth capacitance law, a positive smooth stretch measured against a fixed rest
 configuration through the surface measures, integrable densities, and continuity of the total free
-energy at the time endpoints.
+energy on `[a, b]`.
 
 Source: Y. Mori, C. Liu and R. S. Eisenberg, "A Model of Electrodiffusion and Osmotic Water Flow and
 its Energetic Structure" (2011), Section 3, Theorem 3.1, Eqs. (3.9)–(3.12) and (3.15),
@@ -396,7 +397,7 @@ theorem_wanted electro_osmotic_free_energy_identity (g : Geometry) (N : ℕ) (m 
     ((∀ t ∈ Icc a b, ∀ x ∈ g.membrane t, m.stretch t x = 1) →
       ∀ lam : ℝ → Space → ℝ,
         (∀ t ∈ Icc a b, ∀ x ∈ g.membrane t,
-          ContDiffAt ℝ ⊤ (fun z : ℝ × Space => lam z.1 z.2) (t, x)) →
+          ContDiffAt ℝ ∞ (fun z : ℝ × Space => lam z.1 z.2) (t, x)) →
         (∀ t ∈ Ioo a b, ∀ x ∈ g.membrane t,
           jump (fun s => (m.stress s t x + m.maxwellStress s t x) (g.normal t x)) =
             m.elasticForce t x + (lam t x * curvature g t x) • g.normal t x -
