@@ -10,6 +10,7 @@ Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic
 - [Cartan's criterion for solvability](cartan-criterion-for-solvability.md)
 - [The trace form of a faithful representation of a semisimple Lie algebra is nondegenerate](faithful-trace-form-nondegenerate.md)
 - [The Killing form of an ideal is the restriction of the Killing form](killing-form-of-an-ideal.md)
+- [Real Lie algebras with an invariant inner product](real-lie-algebras-with-an-invariant-inner-product.md)
 - [Decomposition of a semisimple Lie algebra into its minimal ideals](minimal-ideals-of-a-semisimple-lie-algebra.md)
 - [Characterization of semisimplicity by finite products of simple factors](semisimple-iff-product-of-simple.md)
 - [A semisimple Lie algebra equals its derived algebra](semisimple-lie-algebra-is-perfect.md)
