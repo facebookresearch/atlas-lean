@@ -12,6 +12,7 @@ public import CSLibExt.Complexity.NPComplete.CliqueDuallyChordalDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.CliqueHamiltonianMemNP
+import CSLibExt.Complexity.NPComplete.DuallyChordalDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Complexity.NPComplete.InducedPathMemNP
 import CSLibExt.Complexity.NPComplete.IntervalGraphCompletionLineGraphsMemNP
@@ -21,8 +22,6 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.Fin.Tuple.Sort
 
--- Unfold the graph predicates only in the proof.
-import all CSLibExt.Complexity.NPComplete.DuallyChordalDefs
 
 /-!
 # CLIQUE on dually chordal graphs belongs to NP

@@ -19,8 +19,6 @@ import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.List.NodupEquivFin
--- `DuallyChordal` and `IsMaximumNeighbourhoodOrdering` are unfolded below.
-import all CSLibExt.Complexity.NPComplete.DuallyChordalDefs
 
 /-!
 # Checking maximum neighbourhood orderings on raw bit strings
