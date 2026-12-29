@@ -14,14 +14,13 @@ public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
-import Mathlib.LinearAlgebra.Eigenspace.Semisimple
-import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 import Mathlib.LinearAlgebra.JordanChevalley
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.RingTheory.Nilpotent.Exp
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import MathlibExt.LinearAlgebra.Diagonalization
 
 /-!
 # Determinant and finite-series formulas for the matrix exponential
@@ -59,80 +58,6 @@ private theorem matrixExp_det_exp_diagonal (v : n → ℂ) :
   rw [Matrix.exp_diagonal, Matrix.det_diagonal, Matrix.trace_diagonal, Complex.exp_sum]
   simp_rw [matrixExp_exp_pi_apply]
 
-omit [Fintype n] [DecidableEq n] in
-private theorem matrixExp_dfinsupp_basis_apply
-    {R ι : Type*} [Semiring R] [DecidableEq ι] {M : ι → Type*}
-    [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] {η : ι → Type*}
-    (b : ∀ i, Module.Basis (η i) R (M i)) (i : Σ x, η x) :
-    DFinsupp.basis b i = DFinsupp.single i.1 (b i.1 i.2) := by
-  rcases i with ⟨x, i⟩
-  apply Module.Basis.apply_eq_iff.mpr
-  ext ⟨y, j⟩
-  by_cases hxy : x = y
-  · subst y
-    simp [DFinsupp.basis]
-    by_cases hij : i = j
-    · subst j
-      simp
-    · simp [hij]
-  · simp [DFinsupp.basis, hxy]
-
-omit [Fintype n] [DecidableEq n] in
-private noncomputable def matrixExp_eigenbasis {V : Type*} [AddCommGroup V] [Module ℂ V]
-    (f : Module.End ℂ V) (h : ⨆ z, f.eigenspace z = ⊤) :
-    Module.Basis (Σ z, Module.Basis.ofVectorSpaceIndex ℂ (f.eigenspace z)) ℂ V := by
-  classical
-  let b (z : ℂ) := Module.Basis.ofVectorSpace ℂ (f.eigenspace z)
-  exact (DFinsupp.basis b).map (f.eigenspaces_iSupIndep.linearEquiv h)
-
-omit [Fintype n] [DecidableEq n] in
-private theorem matrixExp_eigenbasis_apply_mem {V : Type*} [AddCommGroup V] [Module ℂ V]
-    (f : Module.End ℂ V) (h : ⨆ z, f.eigenspace z = ⊤)
-    (i : Σ z, Module.Basis.ofVectorSpaceIndex ℂ (f.eigenspace z)) :
-    matrixExp_eigenbasis f h i ∈ f.eigenspace i.1 := by
-  classical
-  rw [matrixExp_eigenbasis, Module.Basis.map_apply, matrixExp_dfinsupp_basis_apply,
-    iSupIndep.linearEquiv_apply, DFinsupp.sumAddHom_single]
-  exact (Module.Basis.ofVectorSpace ℂ (f.eigenspace i.1) i.2).property
-
-omit [Fintype n] [DecidableEq n] in
-private noncomputable def matrixExp_diagonalizingBasis
-    {V ι : Type*} [AddCommGroup V] [Module ℂ V] (b₀ : Module.Basis ι ℂ V)
-    (f : Module.End ℂ V) (h : ⨆ z, f.eigenspace z = ⊤) : Module.Basis ι ℂ V :=
-  (matrixExp_eigenbasis f h).reindex (b₀.indexEquiv (matrixExp_eigenbasis f h)).symm
-
-omit [Fintype n] [DecidableEq n] in
-private noncomputable def matrixExp_diagonalizingEigenvalue
-    {V ι : Type*} [AddCommGroup V] [Module ℂ V] (b₀ : Module.Basis ι ℂ V)
-  (f : Module.End ℂ V) (h : ⨆ z, f.eigenspace z = ⊤) (i : ι) : ℂ :=
-  (b₀.indexEquiv (matrixExp_eigenbasis f h) i).1
-
-omit [Fintype n] [DecidableEq n] in
-private theorem matrixExp_diagonalizingBasis_apply_mem
-    {V ι : Type*} [AddCommGroup V] [Module ℂ V] (b₀ : Module.Basis ι ℂ V)
-    (f : Module.End ℂ V) (h : ⨆ z, f.eigenspace z = ⊤) (i : ι) :
-    matrixExp_diagonalizingBasis b₀ f h i ∈
-      f.eigenspace (matrixExp_diagonalizingEigenvalue b₀ f h i) := by
-  rw [matrixExp_diagonalizingBasis, Module.Basis.reindex_apply]
-  exact matrixExp_eigenbasis_apply_mem f h (b₀.indexEquiv (matrixExp_eigenbasis f h) i)
-
-omit [Fintype n] [DecidableEq n] in
-private theorem matrixExp_toMatrix_diagonalizingBasis
-    {V ι : Type*} [AddCommGroup V] [Module ℂ V] [Fintype ι] [DecidableEq ι]
-    (b₀ : Module.Basis ι ℂ V) (f : Module.End ℂ V) (h : ⨆ z, f.eigenspace z = ⊤) :
-    LinearMap.toMatrix (matrixExp_diagonalizingBasis b₀ f h)
-        (matrixExp_diagonalizingBasis b₀ f h) f =
-      Matrix.diagonal (matrixExp_diagonalizingEigenvalue b₀ f h) := by
-  classical
-  ext i j
-  rw [LinearMap.toMatrix_apply,
-    Module.End.mem_eigenspace_iff.mp (matrixExp_diagonalizingBasis_apply_mem b₀ f h j),
-    map_smul, Module.Basis.repr_self]
-  by_cases hij : i = j
-  · subst j
-    simp
-  · simp [hij]
-
 private noncomputable def matrixExp_changeBasisAlgEquiv
     (b : Module.Basis n ℂ (n → ℂ)) : Matrix n n ℂ ≃ₐ[ℂ] Matrix n n ℂ :=
   (Matrix.toLinAlgEquiv' : Matrix n n ℂ ≃ₐ[ℂ] Module.End ℂ (n → ℂ)).trans
@@ -169,12 +94,14 @@ private theorem matrixExp_det_exp_of_isSemisimple (A : Matrix n n ℂ)
     (hA : Module.End.IsSemisimple (Matrix.toLin' A)) :
     Matrix.det (NormedSpace.exp A) = Complex.exp (Matrix.trace A) := by
   let f : Module.End ℂ (n → ℂ) := Matrix.toLin' A
-  have htop : ⨆ z, f.eigenspace z = ⊤ := hA.iSup_eigenspace_eq_top
-  let b₀ := Pi.basisFun ℂ n
-  let b := matrixExp_diagonalizingBasis b₀ f htop
-  let v := matrixExp_diagonalizingEigenvalue b₀ f htop
+  obtain ⟨b, v, hb⟩ :=
+    DiagonalizationWanted.exists_eigenbasis_of_isSemisimple_of_splits (ι := n) f hA
+      (IsAlgClosed.splits _) (Module.finrank_pi (R := ℂ))
   have hdiag : matrixExp_changeBasisAlgEquiv b A = Matrix.diagonal v := by
-    exact matrixExp_toMatrix_diagonalizingBasis b₀ f htop
+    change LinearMap.toMatrix b b f = Matrix.diagonal v
+    ext i j
+    rw [LinearMap.toMatrix_apply, (hb j).apply_eq_smul, map_smul, Module.Basis.repr_self]
+    by_cases hij : i = j <;> simp [hij]
   calc
     Matrix.det (NormedSpace.exp A) =
         Matrix.det (matrixExp_changeBasisAlgEquiv b (NormedSpace.exp A)) :=
