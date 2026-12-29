@@ -20,7 +20,7 @@ In particular, let $F$ be a distribution function on $(0,\infty)$ with $F(0)=0$ 
 
 ## Proof depends on
 
-- [Renyi's theorem: void probabilities determine simple point processes](renyi-void-probability-theorem.md)
+- [Rényi’s characterization of a Poisson process by void probabilities](renyi-poisson-characterization.md)
 - [Kallenberg's convergence criterion for point processes](kallenberg-point-process-convergence-criterion.md)
 - [Elementary renewal theorem](../renewal-processes/elementary-renewal-theorem.md)
 - [Two-sided bound for $\log(1 - x)$](../../../Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/log-one-sub-bounds.md)
