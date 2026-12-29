@@ -25,7 +25,7 @@ minimum condition on subgroups. We prove part (b) of Problem 2.69: the divisible
 (b) does not use it.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.69 (N. F.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.69 (N. F.
 Sesekin) (not read; unverified). UnsolvedMath record UM-00700139 (`KOU-2.69`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -1235,7 +1235,7 @@ The Kourovka Archive records that both parts of Problem 2.69 were proved by Cher
 read; unverified). Part (a), that `G` is soluble, is not proved here.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.69 (N. F.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.69 (N. F.
 Sesekin) (not read; unverified); resolution: N. S. Chernikov, Soviet Math. Dokl. 21 (1980), 701-703
 (not read; unverified).
 -/

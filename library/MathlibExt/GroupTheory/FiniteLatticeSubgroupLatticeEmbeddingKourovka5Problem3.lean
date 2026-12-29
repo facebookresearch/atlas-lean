@@ -23,7 +23,7 @@ isomorphic to a sublattice of the subgroup lattice of a finite group, which sett
 the Kourovka Notebook (G. M. Bergman) positively.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.3 (G. M.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 5.3 (G. M.
 Bergman) (not read; unverified).
 UnsolvedMath record UM-00700287 (`KOU-5.3`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
@@ -43,7 +43,7 @@ group `G` and an injective map from `L` to the subgroups of `G` that preserves b
 meets. The bottom and the top of `L` need not go to the trivial subgroup and to `G`.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.3 (G. M.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 5.3 (G. M.
 Bergman) (not read; unverified). -/
 def finiteLatticeEmbedsInSubgroupLattice : Prop :=
   ∀ (L : Type) [Lattice L] [Finite L], ∃ (G : Type) (_ : Group G) (_ : Finite G)
@@ -56,7 +56,7 @@ positively. It follows from the theorem of Pudlák and Tůma that every finite l
 partition lattice of a finite set.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.3 (G. M.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 5.3 (G. M.
 Bergman) (not read; unverified); resolution: P. Pudlák and J. Tůma, Every finite lattice can be
 embedded in a finite partition lattice, Algebra Universalis 10 (1980), 74-95; the paper's title and
 main theorem: every finite lattice embeds in the partition lattice of a finite set,

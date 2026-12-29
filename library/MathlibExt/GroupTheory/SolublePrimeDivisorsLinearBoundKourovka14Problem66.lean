@@ -1043,8 +1043,8 @@ distinct prime divisors. That is, Kourovka Problem 14.66 has a positive answer.
 Resolved true: the Kourovka Archive records a positive answer to 14.66 and credits it to Keller.
 
 Source: E. I. Khukhro and V. D.
-Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue,
-arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.66 (A. Moretó) (not read;
+Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue
+(2026), Archive of Solved Problems, Problem 14.66 (A. Moretó) (not read;
 unverified); resolution: T. M. Keller, J. Algebra 178 (1995), no. 2, 643-652 (not read; unverified).
 -/
 public theorem solublePrimeCountLinearInElementPrimeCount_holds :
