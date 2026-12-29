@@ -7,6 +7,7 @@ Finite-dimensional phase retrieval injectivity ($2n - 1$ real complement propert
 - [Generic $4n - 4$ injectivity bound for complex phase retrieval](complex-phase-retrieval-generic-injectivity-4n-4.md)
 - [Bi-Lipschitz stability of injective finite-dimensional phase retrieval](finite-dimensional-phase-retrieval-bi-lipschitz-stability.md)
 - [Universal instability of infinite-dimensional frame phase retrieval](infinite-dimensional-phase-retrieval-instability.md)
+- [Overlap bound for phase retrieval of a signal with two components](overlap-bound-for-two-component-phase-retrieval.md)
 - [Disconnected-component overlap bound and Cheeger instability](disconnected-spectrogram-cheeger-instability.md)
 - [Global uniqueness of continuous Gaussian Gabor phase retrieval](gabor-phase-retrieval-uniqueness-on-phase-space.md)
 - [Two-pulse Gaussian STFT and its constant quotient separation](two-pulse-gaussian-stft-explicit-formula.md)
