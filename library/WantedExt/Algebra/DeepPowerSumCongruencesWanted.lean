@@ -126,18 +126,6 @@ theorem polyPowerSum_one {A : Type*} [CommRing A] (P : A[X]) :
   rw [polyPowerSum_succ]
   simp
 
-/-- **The Artin–Hasse exponential has $p$-integral coefficients.** Let $p$ be a prime and let
-$F(z) = \exp\big(\sum_{j \ge 0} z^{p^j} / p^j\big) \in \mathbb{Q}[[z]]$ be the Artin–Hasse
-exponential. For every $n \ge 0$, the coefficient of $z^n$ in $F$, written in lowest terms, has a
-denominator not divisible by $p$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Corollary 29 (`integers-2024-A46-cor-29`). -/
-public theorem_wanted artinHasse_coeff_den_not_dvd (p : ℕ) [Fact p.Prime] (n : ℕ) :
-    ¬ p ∣ (PowerSeries.coeff n (PowerSeries.subst
-      (PowerSeries.mk fun m : ℕ => if p ^ Nat.log p m = m then (m : ℚ)⁻¹ else 0)
-      (PowerSeries.exp ℚ) : PowerSeries ℚ)).den
-
 end
 
 end MetaMathlibExt
