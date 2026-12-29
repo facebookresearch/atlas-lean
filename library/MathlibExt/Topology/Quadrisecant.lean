@@ -39,9 +39,11 @@ Kuperberg, *Quadrisecants of knots and links*, J. Knot Theory Ramif. 3 (1994). K
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Topology.ConwayKnotShared
 public import Mathlib
+import MathlibExt.Topology.ConwayKnotEuclideanBridge
+import MathlibExt.Topology.Knot.CappedArc.Comparison
+import MathlibExt.Topology.Knot.CappedArc.Frames
 
 @[expose] public section
 
@@ -95,9 +97,58 @@ not unknotted has a quadrisecant.
 Source: E. Pannwitz (1933); G. Kuperberg, *Quadrisecants of knots and links*, J. Knot Theory
 Ramif. 3 (1994). Knill, §161. Via leanprover/lean-eval@38361be, problem
 `smooth_knot_has_quadrisecant`. -/
-public theorem_wanted smooth_knot_has_quadrisecant
+public theorem smooth_knot_has_quadrisecant
     (K : Knot) (_hnontrivial : ¬ IsUnknotted K) :
-    HasQuadrisecant K
+    HasQuadrisecant K := by
+  let f := fun t => K.curve (period * t)
+  let g := fun t => standardCircle (period * t)
+  have hp : 0 < period := Real.two_pi_pos
+  have hK : Function.Periodic K.curve period := K.periodic
+  have hf : MathlibExt.Topology.Knot.CappedArc.SmoothLoop f :=
+    (MathlibExt.Topology.Knot.CappedArc.rescale_iff hp).mpr
+      ⟨K.smooth, hK, K.injOn, K.immersion⟩
+  by_contra hq
+  have hu : MathlibExt.Topology.Knot.CappedArc.UniqueMiddle f := by
+    intro a b hab x hx y hy px py
+    by_contra hxy
+    have ne : f x ≠ f y := by
+      rcases lt_or_gt_of_ne hxy with h | h
+      · exact hf.simple _ _ h (by linarith [hy.2, hx.1])
+      · exact (hf.simple _ _ h (by linarith [hx.2, hy.1])).symm
+    have ab := hf.simple _ _ (hx.1.trans hx.2) hab
+    have ax := hf.simple _ _ hx.1 (hx.2.trans hab)
+    have ay := hf.simple _ _ hy.1 (hy.2.trans hab)
+    have xb := hf.simple _ _ hx.2 (by linarith [hx.1])
+    have yb := hf.simple _ _ hy.2 (by linarith [hy.1])
+    rw [segment_eq_image'] at px py
+    obtain ⟨s, _, es⟩ := px
+    obtain ⟨t, _, et⟩ := py
+    obtain ⟨A, ha, ea⟩ := hK.exists_mem_Ico₀ hp (period * a)
+    obtain ⟨B, hb, eb⟩ := hK.exists_mem_Ico₀ hp (period * b)
+    obtain ⟨X, hx', ex⟩ := hK.exists_mem_Ico₀ hp (period * x)
+    obtain ⟨Y, hy', ey⟩ := hK.exists_mem_Ico₀ hp (period * y)
+    change f a = _ at ea
+    change f b = _ at eb
+    change f x = _ at ex
+    change f y = _ at ey
+    apply hq
+    refine ⟨A, X, Y, B, f a, f b - f a, 0, s, t, 1, ha, hx', hy', hb, ?_,
+      sub_ne_zero.mpr ab.symm, by simpa using ea.symm, ex.symm.trans es.symm,
+      ey.symm.trans et.symm, by simpa using eb.symm⟩
+    apply List.Nodup.of_map K.curve
+    simp [← ea, ← eb, ← ex, ← ey, ax, ay, ab, ne, xb, yb]
+  obtain ⟨Φ, hΦ⟩ := hf.compare_ellipses hu g MathlibExt.Topology.Knot.CappedArc.ellipse_rounded
+  have hc : MathlibExt.Topology.Knot.CappedArc.SmoothLoop g :=
+    MathlibExt.Topology.Knot.CappedArc.circle_smooth
+  obtain ⟨hs, hp', hi, hd⟩ :=
+    (MathlibExt.Topology.Knot.CappedArc.rescale_iff (f := standardCircle) hp).mp hc
+  apply _hnontrivial
+  refine ⟨⟨standardCircle, hs, hp', hi, hd⟩, rfl,
+    MathlibExt.Topology.ConwayKnotEuclideanBridge.knot_isotopic_iff.mpr
+      ⟨Φ, MathlibExt.Topology.Knot.Euclidean.CircleReparam.id, fun t => ?_⟩⟩
+  have e := hΦ (t / period)
+  simp only [f, g, mul_div_cancel₀ _ hp.ne'] at e
+  exact e
 
 end KnotTheory.Quadrisecant
 
