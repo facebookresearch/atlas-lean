@@ -60,38 +60,32 @@ private theorem sched_wellFormed_mk3 {jobs : List (List ℕ)} {D : ℕ} (hD : 0 
     change (0 : ℕ) < 3
     decide
 
+/-- The three per-job inequalities bound each task's finish by the deadline and, when
+there is a next task, by its start time. -/
+private theorem task_bounds {start job : List ℕ} {D : ℕ}
+    (h : start.getD 0 0 + job.getD 0 0 ≤ start.getD 1 0 ∧
+      start.getD 1 0 + job.getD 1 0 ≤ start.getD 2 0 ∧
+      start.getD 2 0 + job.getD 2 0 ≤ D) (p : Fin 3) :
+    start.getD p 0 + job.getD p 0 ≤ D ∧
+      (p.val + 1 < 3 → start.getD p 0 + job.getD p 0 ≤ start.getD (p.val + 1) 0) := by
+  fin_cases p <;> simp only [Nat.reduceAdd] <;> omega
+
 /-- Feasibility transfers from 3-machine flow shop to `m = 3` scheduling. -/
 private theorem feasible_of_flowShop {jobs : List (List ℕ)} {D : ℕ}
     (h : MetaMathlibExt.Complexity.NPComplete.FlowShop.FlowShopFeasible (jobs, D)) :
     MetaMathlibExt.Complexity.NPComplete.FlowShopScheduling.FlowShopSchedulingFeasible
       (3, jobs, D) := by
-  obtain ⟨start, hlen, hrows, hjob, hmach⟩ := h
+  obtain ⟨start, -, -, hjob, hmach⟩ := h
   refine ⟨fun p j => (start.getD j.val []).getD p.val 0, ?_, ?_, ?_⟩
   · intro p j
-    dsimp only
-    unfold MetaMathlibExt.Complexity.NPComplete.FlowShopScheduling.len
-    dsimp only
-    have hj := hjob j.val j.isLt
-    dsimp only at hj
-    fin_cases p <;> dsimp only at hj ⊢ <;> omega
+    exact (task_bounds (hjob j.val j.isLt) p).1
   · intro p j k hne
-    dsimp only
-    unfold MetaMathlibExt.Complexity.NPComplete.FlowShopScheduling.len
-    dsimp only
     have hne' : j.val ≠ k.val := fun he => hne (Fin.ext he)
     rcases lt_or_gt_of_ne hne' with hlt | hgt
     · exact hmach p.val p.isLt j.val j.isLt k.val k.isLt hlt
     · exact (hmach p.val p.isLt k.val k.isLt j.val j.isLt hgt).symm
   · intro p hp j
-    dsimp only
-    unfold MetaMathlibExt.Complexity.NPComplete.FlowShopScheduling.len
-    dsimp only
-    have hj := hjob j.val j.isLt
-    dsimp only at hj
-    fin_cases p
-    · simpa using hj.1
-    · simpa using hj.2.1
-    · dsimp only at hp; omega
+    exact (task_bounds (hjob j.val j.isLt) p).2 hp
 
 /-- Feasibility transfers from `m = 3` scheduling to 3-machine flow shop. -/
 private theorem feasible_of_sched {jobs : List (List ℕ)} {D : ℕ}
@@ -147,69 +141,17 @@ private theorem feasible_of_sched {jobs : List (List ℕ)} {D : ℕ}
 private theorem flowShop_D0_allZero {jobs : List (List ℕ)}
     (h : MetaMathlibExt.Complexity.NPComplete.FlowShop.FlowShopFeasible (jobs, 0)) :
     ∀ j < jobs.length, ∀ k < 3, (jobs.getD j []).getD k 0 = 0 := by
-  obtain ⟨start, hlen, hrows, hjob, hmach⟩ := h
+  obtain ⟨_, hdead, -, -⟩ := feasible_of_flowShop h
   intro j hj k hk
-  have hj3 := hjob j hj
-  dsimp only at hj3
-  interval_cases k
-  · omega
-  · omega
-  · omega
+  exact Nat.eq_zero_of_le_zero (le_trans (Nat.le_add_left _ _) (hdead ⟨k, hk⟩ ⟨j, hj⟩))
 
-/-- An all-zero 3-machine flow-shop instance with deadline `0` is feasible. -/
-private theorem flowShop_feasible_D0_of_allZero {jobs : List (List ℕ)}
+/-- Starting every task at zero meets any deadline when all three task lengths are zero. -/
+private theorem sched_feasible_mk3_of_allZero {jobs : List (List ℕ)} {D : ℕ}
     (hall : ∀ j < jobs.length, ∀ k < 3, (jobs.getD j []).getD k 0 = 0) :
-    MetaMathlibExt.Complexity.NPComplete.FlowShop.FlowShopFeasible (jobs, 0) := by
-  have hs : ∀ (j : ℕ) (hj : j < jobs.length) (k : ℕ) (hk : k < 3),
-      List.getD (List.getD (List.ofFn (fun _ : Fin jobs.length => [0, 0, 0])) j [])
-        k 0 = 0 := by
-    intro j hj k hk
-    have hj' : j < (List.ofFn (fun _ : Fin jobs.length => [0, 0, 0])).length := by
-      simpa using hj
-    rw [List.getD_eq_getElem _ _ hj', List.getElem_ofFn hj']
-    interval_cases k <;> rfl
-  refine ⟨List.ofFn (fun _ : Fin jobs.length => [0, 0, 0]), ?_, ?_, ?_, ?_⟩
-  · simp
-  · intro row hr
-    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hr
-    rw [List.getElem_ofFn hi]
-    rfl
-  · intro j hj
-    dsimp only
-    rw [hs j hj 0 (by decide), hs j hj 1 (by decide), hs j hj 2 (by decide),
-      hall j hj 0 (by decide), hall j hj 1 (by decide), hall j hj 2 (by decide)]
-    exact ⟨le_rfl, le_rfl, le_rfl⟩
-  · intro k hk a ha b hb hab
-    dsimp only
-    rw [hs a ha k hk, hs b hb k hk, hall a ha k hk, hall b hb k hk]
-    exact Or.inl le_rfl
-
-/-- An all-zero `m = 3` scheduling instance with deadline `1` is feasible. -/
-private theorem sched_feasible_mk3_D1_of_allZero {jobs : List (List ℕ)}
-    (hall : ∀ j < jobs.length, ∀ k < 3, (jobs.getD j []).getD k 0 = 0) :
-    MetaMathlibExt.Complexity.NPComplete.FlowShopScheduling.FlowShopSchedulingFeasible
-      (3, jobs, 1) := by
-  refine ⟨fun _ _ => 0, ?_, ?_, ?_⟩
-  · intro p j
-    have hl : MetaMathlibExt.Complexity.NPComplete.FlowShopScheduling.len (3, jobs, 1) p j = 0 :=
-      hall j.val j.isLt p.val p.isLt
-    dsimp only
-    rw [hl]
-    change (0 : ℕ) + 0 ≤ 1
-    decide
-  · intro p j k hne
-    have hlj : MetaMathlibExt.Complexity.NPComplete.FlowShopScheduling.len (3, jobs, 1) p j = 0 :=
-      hall j.val j.isLt p.val p.isLt
-    have hlk : MetaMathlibExt.Complexity.NPComplete.FlowShopScheduling.len (3, jobs, 1) p k = 0 :=
-      hall k.val k.isLt p.val p.isLt
-    dsimp only
-    rw [hlj, hlk]
-    exact Or.inl le_rfl
-  · intro p hp j
-    have hl : MetaMathlibExt.Complexity.NPComplete.FlowShopScheduling.len (3, jobs, 1) p j = 0 :=
-      hall j.val j.isLt p.val p.isLt
-    dsimp only
-    rw [hl]
+    FlowShopSchedulingFeasible (3, jobs, D) := by
+  have hlen (p : Fin 3) (j : Fin jobs.length) : len (3, jobs, D) p j = 0 :=
+    hall j.val j.isLt p.val p.isLt
+  refine ⟨fun _ _ => 0, ?_, ?_, ?_⟩ <;> simp [hlen]
 
 private theorem bitDecode_nat_eq (e : List Bool) :
     bitDecode (α := ℕ) e = some (Computability.decodeNat e) := rfl
@@ -223,10 +165,6 @@ private theorem bitDecode_pair_eq {β γ : Type} [MetaMathlibExt.BitstringEncodi
         match bitDecode block, bitDecode rest with
         | some a, some b => some (a, b)
         | _, _ => none := rfl
-
-private theorem bitDecode_list_eq {β : Type} [MetaMathlibExt.BitstringEncoding β]
-    (x : List Bool) :
-    bitDecode (α := List β) x = (undelimitBlocks x).bind (·.mapM bitDecode) := rfl
 
 private theorem decodeNat_nil : Computability.decodeNat ([] : List Bool) = 0 := rfl
 
@@ -251,52 +189,22 @@ private theorem decodeNat_eq_zero_iff (E : List Bool) :
     rw [h]
     rfl
 
-private theorem mapM_some_length {α β : Type} {f : α → Option β} {xs : List α}
-    {ys : List β} (h : xs.mapM f = some ys) : ys.length = xs.length := by
-  induction xs generalizing ys with
-  | nil => simpa using h.symm
-  | cons a xs ih =>
-    simp only [List.mapM_cons, Bind.bind, Option.bind] at h
-    cases ha : f a with
-    | none => simp [ha] at h
-    | some b =>
-      cases hb : xs.mapM f with
-      | none => simp [ha, hb] at h
-      | some bs =>
-        have he : b :: bs = ys := by simpa [ha, hb] using h
-        subst ys
-        simp [ih hb]
-
-private theorem mapM_some_getD {α β : Type} {f : α → Option β} {xs : List α}
-    {ys : List β} {d : α} {d' : β} (h : xs.mapM f = some ys) (j : ℕ)
-    (hj : j < xs.length) :
-    f (xs.getD j d) = some (ys.getD j d') := by
-  induction xs generalizing ys j with
-  | nil => simp at hj
-  | cons a xs ih =>
-    cases j with
-    | zero =>
-      simp only [List.mapM_cons, Bind.bind, Option.bind] at h
-      cases ha : f a with
-      | none => simp [ha] at h
-      | some b =>
-        cases hb : xs.mapM f with
-        | none => simp [ha, hb] at h
-        | some bs =>
-          have he : b :: bs = ys := by simpa [ha, hb] using h
-          subst ys
-          simp [ha]
-    | succ j =>
-      simp only [List.mapM_cons, Bind.bind, Option.bind] at h
-      cases ha : f a with
-      | none => simp [ha] at h
-      | some b =>
-        cases hb : xs.mapM f with
-        | none => simp [ha, hb] at h
-        | some bs =>
-          have he : b :: bs = ys := by simpa [ha, hb] using h
-          subst ys
-          exact ih hb j (Nat.lt_of_succ_lt_succ hj)
+/-- Decoding the jobs gives one block per job, whose number blocks decode to its task lengths. -/
+private theorem decoded_job_blocks {Jp : List Bool} {jobs : List (List ℕ)}
+    (hdec : bitDecode Jp = some jobs) :
+    ∃ blocks, undelimitBlocks Jp = some blocks ∧ jobs.length = blocks.length ∧
+      ∀ j (hj : j < blocks.length), ∃ nums, undelimitBlocks blocks[j] = some nums ∧
+        nums.map Computability.decodeNat = jobs.getD j [] := by
+  change (undelimitBlocks Jp).bind (List.mapM bitDecode) = some jobs at hdec
+  obtain ⟨blocks, hb, hm⟩ := Option.bind_eq_some_iff.mp hdec
+  have hrows := List.mapM_eq_some_iff_forall₂.mp hm
+  refine ⟨blocks, hb, hrows.length_eq.symm, ?_⟩
+  intro j hj
+  have hj' : j < jobs.length := hrows.length_eq ▸ hj
+  have hjob : bitDecode blocks[j] = some jobs[j] := hrows.get hj hj'
+  rw [Cslib.Complexity.PolynomialEncoding.decode_list_nat] at hjob
+  rw [List.getD_eq_getElem _ _ hj']
+  exact Option.map_eq_some_iff.mp hjob
 
 /-- Bit-level all-zero test on a jobs payload: every job block parses and its first three
 number blocks are empty. -/
@@ -342,93 +250,21 @@ private theorem flowShopDec_eq (x : List Bool) :
     | none => simp [hj, bitDecode_nat_eq]
     | some jobsL => simp [hj, bitDecode_nat_eq]
 
-private theorem allZeroBits_imp_allZero {Jp : List Bool} {jobsL : List (List ℕ)}
-    (hdec : bitDecode (α := List (List ℕ)) Jp = some jobsL)
-    (haz : allZeroBits Jp = true) :
-    ∀ j < jobsL.length, ∀ k < 3, (jobsL.getD j []).getD k 0 = 0 := by
-  unfold allZeroBits at haz
-  rw [bitDecode_list_eq] at hdec
-  obtain ⟨jobss, hblocks, hmap⟩ := Option.bind_eq_some_iff.mp hdec
-  rw [hblocks] at haz
-  simp only at haz
-  rw [List.all_eq_true] at haz
-  intro j hj k hk
-  have hlen : jobsL.length = jobss.length := mapM_some_length hmap
-  have hj' : j < jobss.length := hlen ▸ hj
-  have hjob := mapM_some_getD (d := ([] : List Bool)) (d' := ([] : List ℕ)) hmap j hj'
-  have hmem : jobss.getD j [] ∈ jobss := by
-    rw [List.getD_eq_getElem _ _ hj']
-    exact List.getElem_mem hj'
-  have hcheck := haz _ hmem
-  rw [bitDecode_list_eq] at hjob
-  obtain ⟨nums, hnums, hmapN⟩ := Option.bind_eq_some_iff.mp hjob
-  rw [hnums] at hcheck
-  simp only at hcheck
-  simp only [Bool.and_eq_true, beq_iff_eq] at hcheck
-  obtain ⟨⟨h0, h1⟩, h2⟩ := hcheck
-  have hjobEq : jobsL.getD j [] = nums.map Computability.decodeNat := by
-    have hmm := Cslib.Complexity.PolynomialEncoding.mapM_decode_nat nums
-    rw [hmapN] at hmm
-    simpa using hmm
-  rw [hjobEq, List.getD_eq_getElem?_getD, List.getElem?_map]
-  by_cases hkq : nums[k]? = none
-  · simp [hkq]
-  · obtain ⟨e, he⟩ := Option.ne_none_iff_exists.mp hkq
-    rw [← he]
-    simp only [Option.map_some, Option.getD_some]
-    have hge : nums.getD k [] = e := by
-      rw [List.getD_eq_getElem?_getD, ← he, Option.getD_some]
-    rw [← hge]
-    interval_cases k
-    · rw [h0]; exact decodeNat_nil
-    · rw [h1]; exact decodeNat_nil
-    · rw [h2]; exact decodeNat_nil
-
-private theorem allZeroBits_of_allZero {Jp : List Bool} {jobsL : List (List ℕ)}
-    (hdec : bitDecode (α := List (List ℕ)) Jp = some jobsL)
-    (hall : ∀ j < jobsL.length, ∀ k < 3, (jobsL.getD j []).getD k 0 = 0) :
-    allZeroBits Jp = true := by
-  unfold allZeroBits
-  rw [bitDecode_list_eq] at hdec
-  obtain ⟨jobss, hblocks, hmap⟩ := Option.bind_eq_some_iff.mp hdec
-  rw [hblocks]
-  simp only
-  rw [List.all_eq_true]
-  intro job hjobmem
-  obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hjobmem
-  rw [List.getElem_eq_getD ([] : List Bool)]
-  have hlen : jobsL.length = jobss.length := mapM_some_length hmap
-  have hjL : j < jobsL.length := hlen ▸ hj
-  have hjob := mapM_some_getD (d := ([] : List Bool)) (d' := ([] : List ℕ)) hmap j hj
-  rw [bitDecode_list_eq] at hjob
-  obtain ⟨nums, hnums, hmapN⟩ := Option.bind_eq_some_iff.mp hjob
-  rw [hnums]
-  simp only
-  have hjobEq : jobsL.getD j [] = nums.map Computability.decodeNat := by
-    have hmm := Cslib.Complexity.PolynomialEncoding.mapM_decode_nat nums
-    rw [hmapN] at hmm
-    simpa using hmm
-  have hentry : ∀ k < 3, nums.getD k [] = [] := by
-    intro k hk
-    have hallk := hall j hjL k hk
-    rw [hjobEq] at hallk
-    by_cases hkq : nums[k]? = none
-    · simp [List.getD_eq_getElem?_getD, hkq]
-    · obtain ⟨e, he⟩ := Option.ne_none_iff_exists.mp hkq
-      have hge : nums.getD k [] = e := by
-        rw [List.getD_eq_getElem?_getD, ← he, Option.getD_some]
-      rw [hge]
-      have hmapk : (nums.map Computability.decodeNat).getD k 0 =
-          Computability.decodeNat e := by
-        rw [List.getD_eq_getElem?_getD, List.getElem?_map, ← he,
-          Option.map_some, Option.getD_some]
-      rw [hmapk] at hallk
-      exact (decodeNat_eq_zero_iff e).mp hallk
-  have h0 := hentry 0 (by decide)
-  have h1 := hentry 1 (by decide)
-  have h2 := hentry 2 (by decide)
-  rw [h0, h1, h2]
-  decide
+/-- On a decoded payload, the bit test succeeds exactly when the first three lengths of
+each job are zero, with missing lengths read as zero. -/
+private theorem allZeroBits_iff {Jp : List Bool} {jobs : List (List ℕ)}
+    (hdec : bitDecode Jp = some jobs) :
+    allZeroBits Jp = true ↔ ∀ j < jobs.length, ∀ k < 3, (jobs.getD j []).getD k 0 = 0 := by
+  obtain ⟨blocks, hb, hlen, hjob⟩ := decoded_job_blocks hdec
+  simp only [allZeroBits, hb, List.all_eq_true, List.forall_mem_iff_getElem, hlen]
+  refine forall_congr' fun j => forall_congr' fun hj => ?_
+  obtain ⟨nums, hn, hm⟩ := hjob j hj
+  have hzero (k : ℕ) : (nums.map Computability.decodeNat).getD k 0 = 0 ↔ nums.getD k [] = [] := by
+    change (nums.map Computability.decodeNat).getD k (Computability.decodeNat []) = 0 ↔ _
+    rw [List.getD_map, decodeNat_eq_zero_iff]
+  simp only [hn, ← hm, Bool.and_eq_true, beq_iff_eq, hzero]
+  rw [Nat.forall_lt_succ_right, Nat.forall_lt_succ_right, Nat.forall_lt_succ_right]
+  simp
 
 open Classical in
 private theorem schedDec_eq (y : List Bool) : flowShopSchedulingDec y =
@@ -492,19 +328,13 @@ private theorem redFun_correct (x : List Bool) :
         | true =>
           apply Bool.decide_congr
           simp only [Computability.decode_encodeNat, BEq.rfl, Bool.and_self, ↓reduceIte]
+          have hall := (allZeroBits_iff hj).mp haz
+          have hw := sched_wellFormed_mk3 (jobs := jobsL) (D := 1) (by decide)
           constructor
-          · intro ⟨hwf, hfeas⟩
-            have hall := flowShop_D0_allZero hfeas
-            refine ⟨?_, sched_feasible_mk3_D1_of_allZero hall⟩
-            refine ⟨?_, ?_, ?_⟩
-            · change (0 : ℕ) < 3; decide
-            · intro job hmem
-              exact hwf job hmem
-            · change (0 : ℕ) < 1; decide
-          · intro ⟨hwf, hfeas⟩
-            have hwf3 : ∀ job ∈ jobsL, job.length = 3 := hwf.2.1
-            have hall := allZeroBits_imp_allZero hj haz
-            exact ⟨hwf3, flowShop_feasible_D0_of_allZero hall⟩
+          · rintro ⟨hwf, -⟩
+            exact ⟨hw.mpr hwf, sched_feasible_mk3_of_allZero hall⟩
+          · rintro ⟨hwf, -⟩
+            exact ⟨hw.mp hwf, feasible_of_sched (sched_feasible_mk3_of_allZero hall)⟩
         | false =>
           apply Bool.decide_congr
           simp only [Computability.decode_encodeNat, BEq.rfl, Bool.and_false, Bool.false_eq_true,
@@ -512,7 +342,7 @@ private theorem redFun_correct (x : List Bool) :
           constructor
           · intro ⟨hwf, hfeas⟩
             have hall := flowShop_D0_allZero hfeas
-            have haz' := allZeroBits_of_allZero hj hall
+            have haz' := (allZeroBits_iff hj).mpr hall
             rw [haz] at haz'
             simp at haz'
           · intro ⟨hwf, hfeas⟩
@@ -686,43 +516,21 @@ private theorem nums_zero {nums : List (List Bool)}
     rw [(decodeNat_eq_zero_iff a).1 h.1, (decodeNat_eq_zero_iff b).1 h.2.1,
       (decodeNat_eq_zero_iff c).1 h.2.2]
 
-private theorem job_bits_zero {b : List Bool}
-    (h : bitDecode (α := List ℕ) b = some [0, 0, 0]) : b = [false, false, false] := by
-  rw [Cslib.Complexity.PolynomialEncoding.decode_list_nat] at h
-  obtain ⟨nums, hn, hm⟩ := Option.map_eq_some_iff.1 h
-  have hb := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hn
-  rw [hb, nums_zero hm]
-  rfl
-
-private theorem jobs_bits_zero : ∀ (jobss : List (List Bool)) (jobsL : List (List ℕ)),
-    jobss.mapM (bitDecode (α := List ℕ)) = some jobsL → (∀ job ∈ jobsL, job = [0, 0, 0]) →
-      jobss = List.replicate jobss.length [false, false, false]
-  | [], _, _, _ => rfl
-  | b :: bs, jobsL, h, hall => by
-    simp only [List.mapM_cons, Bind.bind, Option.bind] at h
-    cases hb : bitDecode (α := List ℕ) b with
-    | none => simp [hb] at h
-    | some j =>
-      cases hbs : bs.mapM (bitDecode (α := List ℕ)) with
-      | none => simp [hb, hbs] at h
-      | some js =>
-        have he : j :: js = jobsL := by simpa [hb, hbs] using h
-        subst he
-        have hj : j = [0, 0, 0] := hall j (by simp)
-        rw [hj] at hb
-        rw [job_bits_zero hb, jobs_bits_zero bs js hbs (fun k hk => hall k (by simp [hk]))]
-        simp [List.replicate_succ]
-
 private theorem jp_zero {Jp : List Bool} {jobsL : List (List ℕ)}
     (hdec : bitDecode (α := List (List ℕ)) Jp = some jobsL)
     (hall : ∀ job ∈ jobsL, job = [0, 0, 0]) :
     ∃ n, Jp = (List.replicate n zjob).flatten := by
-  rw [bitDecode_list_eq] at hdec
-  obtain ⟨jobss, hblocks, hmap⟩ := Option.bind_eq_some_iff.mp hdec
-  have hJp := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hblocks
-  refine ⟨jobss.length, ?_⟩
-  rw [hJp, jobs_bits_zero jobss jobsL hmap hall, List.map_replicate]
-  simp
+  obtain ⟨blocks, hb, hlen, hjob⟩ := decoded_job_blocks hdec
+  refine ⟨blocks.length, ?_⟩
+  rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb]
+  apply congrArg List.flatten
+  rw [List.map_eq_replicate_iff, List.forall_mem_iff_getElem]
+  intro j hj
+  obtain ⟨nums, hn, hm⟩ := hjob j hj
+  have hj' : j < jobsL.length := hlen.symm ▸ hj
+  rw [List.getD_eq_getElem _ _ hj', hall _ (List.getElem_mem hj')] at hm
+  rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hn, nums_zero hm]
+  rfl
 
 open Classical in
 private theorem redFun'_correct (x : List Bool) :
