@@ -96,16 +96,11 @@ private lemma norm_uniformizer : ‖(π : F)‖ = (q : ℝ)⁻¹ := by
     WithZeroMulInt.toNNReal_neg_apply _ WithZero.exp_ne_zero, WithZero.log_exp, zpow_neg_one]
   rfl
 
-private lemma norm_eq_one_iff_valued_eq_one (x : F) : ‖x‖ = 1 ↔ Valued.v x = 1 := by
-  rw [FinitePlace.norm_def, ← NNReal.coe_one, NNReal.coe_inj,
-    WithZeroMulInt.toNNReal_eq_one_iff]
-  exact ne_of_gt (NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal v)
-
 private lemma exists_unit_mul_uniformizer (u : Fˣ) :
     ∃ (w : Fˣ) (n : ℤ), ‖(w : F)‖ = 1 ∧ u = w * π ^ n := by
   have hu := (Valuation.ne_zero_iff (Valued.v : Valuation F ℤᵐ⁰)).mpr u.ne_zero
   let n := WithZero.log (Valued.v (u : F))
-  refine ⟨u * π ^ n, -n, (norm_eq_one_iff_valued_eq_one v _).2 ?_, ?_⟩
+  refine ⟨u * π ^ n, -n, Valued.toNormedField.norm_eq_one_iff.2 ?_, ?_⟩
   · simp only [Units.val_mul, Units.val_zpow_eq_zpow_val, map_mul, map_zpow₀,
       NumberField.AdelicLevel.valued_uniformizerUnit]
     conv_lhs => arg 1; rw [← WithZero.exp_log hu]
@@ -141,14 +136,6 @@ private lemma L_regular (χ : Fˣ →* ℂˣ) {σ : ℝ}
 
 local notation "O" => v.adicCompletionIntegers K
 
-private lemma integers_eq_closedBall :
-    (O : Set F) = Metric.closedBall 0 1 := by
-  ext x
-  rw [SetLike.mem_coe, HeightOneSpectrum.mem_adicCompletionIntegers,
-    Metric.mem_closedBall, dist_zero_right, FinitePlace.norm_def, ← NNReal.coe_one,
-    NNReal.coe_le_coe, WithZeroMulInt.toNNReal_le_one_iff
-      (NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal v)]
-
 private lemma integers_isOpen : IsOpen (O : Set F) :=
   Valued.isOpen_valuationSubring F
 
@@ -164,7 +151,8 @@ private lemma modulus_of_norm_one [LocallyCompactSpace F] (u : Fˣ) (hu : ‖(u 
     (s := (O : Set F)) ((integers_isOpen v).measure_ne_zero _ ⟨0, zero_mem _⟩)
     (integers_isCompact v).measure_lt_top.ne ?_
   have hset : u • (O : Set F) = (O : Set F) := by
-    rw [integers_eq_closedBall]
+    rw [show (O : Set F) = Metric.closedBall 0 1 from
+      Valued.toNormedField.setOfPred_mem_integer_eq_closedBall (L := F)]
     ext x
     rw [Set.mem_smul_set_iff_inv_smul_mem, Metric.mem_closedBall, Metric.mem_closedBall]
     simp [Units.smul_def, dist_zero_right, norm_mul, hu]
@@ -248,13 +236,6 @@ private lemma modulus_eq_norm [LocallyCompactSpace F] (x : F) :
   push_cast
   rfl
 
-private lemma isCompact_norm_one : IsCompact {x : F | ‖x‖ = 1} := by
-  apply (integers_isCompact v).of_isClosed_subset (isClosed_eq continuous_norm continuous_const)
-  rw [integers_eq_closedBall]
-  intro x hx
-  change ‖x‖ = 1 at hx
-  rw [Metric.mem_closedBall, dist_zero_right, hx]
-
 private lemma norm_char_of_norm_one {χ : Fˣ →* ℂˣ} (hχ : Continuous χ) (u : Fˣ)
     (hu : ‖(u : F)‖ = 1) : ‖(χ u : ℂ)‖ = 1 := by
   let S := {x : F | ‖x‖ = 1}
@@ -263,8 +244,9 @@ private lemma norm_char_of_norm_one {χ : Fˣ →* ℂˣ} (hχ : Continuous χ) 
     change ‖x‖ = 1 at hx
     simp [h0] at hx
   have hc : IsCompact ((fun w : Fˣ => (w : F)) ⁻¹' S) := by
-    apply Units.isEmbedding_val₀.isInducing.isCompact_preimage' (isCompact_norm_one v)
-    exact fun x hx => ⟨Units.mk0 x (hS hx), rfl⟩
+    refine Units.isEmbedding_val₀.isInducing.isCompact_preimage' ?_ ?_
+    · simpa only [S, Metric.sphere, dist_zero_right] using isCompact_sphere (0 : F) 1
+    · exact fun x hx => ⟨Units.mk0 x (hS hx), rfl⟩
   obtain ⟨M, hM⟩ := (hc.image (Units.continuous_val.comp hχ).norm).bddAbove
   have hle (w : Fˣ) (hw : ‖(w : F)‖ = 1) : ‖(χ w : ℂ)‖ ≤ 1 := by
     by_contra! hgt
@@ -320,26 +302,6 @@ private lemma L_eventually_ne_zero [LocallyCompactSpace F] (χ : Fˣ →* ℂˣ)
   · exact congrFun (hD.eq_of_eventuallyEq analyticOnNhd_const he) _
   · intro z hz
     exact fun hzero => hz (by simp [D, hzero])
-
-private lemma compact_closedBall (r : ℝ) : IsCompact (Metric.closedBall (0 : F) r) := by
-  have hq := residueCard_gt_one v
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt r hq
-  let a : F := ((π : F)⁻¹) ^ n
-  have ha : a ≠ 0 := pow_ne_zero _ (inv_ne_zero (π).ne_zero)
-  have han : ‖a‖ = (q : ℝ) ^ n := by
-    rw [norm_pow, norm_inv, norm_uniformizer, inv_inv]
-  apply ((integers_isCompact v).image (continuous_const.mul continuous_id :
-    Continuous fun x : F => a * x)).of_isClosed_subset Metric.isClosed_closedBall
-  intro x hx
-  refine ⟨a⁻¹ * x, ?_, mul_inv_cancel_left₀ ha x⟩
-  rw [integers_eq_closedBall, Metric.mem_closedBall, dist_zero_right, norm_mul, norm_inv]
-  apply (inv_mul_le_iff₀ (norm_pos_iff.mpr ha)).2
-  rw [mul_one, han]
-  exact (by simpa [Metric.mem_closedBall, dist_zero_right] using hx : ‖x‖ ≤ r).trans hn.le
-
-private instance instCompletionProperSpace : ProperSpace F where
-  isCompact_closedBall x r := by
-    simpa only [Metric.vadd_closedBall, vadd_eq_add, add_zero] using (compact_closedBall v r).vadd x
 
 end FinitePlace
 
@@ -408,7 +370,7 @@ variable {K : Type} [Field K] [NumberField K] (v : HeightOneSpectrum (𝓞 K))
 
 local notation "F" => v.adicCompletion K
 
-private lemma tateFourier_mem [MeasurableSpace F] [BorelSpace F] [LocallyCompactSpace F]
+private lemma tateFourier_mem [MeasurableSpace F] [BorelSpace F]
     {ψ : AddChar F ℂ} (hψ : Continuous ψ) (hψ₀ : ψ ≠ 1)
     (μ : Measure F) [μ.IsAddHaarMeasure] {f : F → ℂ} (hf : f ∈ testSpace F) :
     tateFourier ψ μ f ∈ testSpace F := by
@@ -439,8 +401,8 @@ private lemma tateFourier_mem [MeasurableSpace F] [BorelSpace F] [LocallyCompact
       exact h b
     obtain ⟨b, hb⟩ := hex
     obtain ⟨r, hr, hrball⟩ := Metric.eventually_nhds_iff_ball.mp (test_eventually_translation hf)
-    refine HasCompactSupport.intro' (compact_closedBall v (‖b‖ / r)) Metric.isClosed_closedBall
-      fun y hy => ?_
+    refine HasCompactSupport.intro' (isCompact_closedBall (0 : F) (‖b‖ / r))
+      Metric.isClosed_closedBall fun y hy => ?_
     have hy' : ‖b‖ / r < ‖y‖ := by
       simpa [Metric.mem_closedBall, dist_zero_right, not_le] using hy
     have hypos : 0 < ‖y‖ := (div_nonneg (norm_nonneg _) hr.le).trans_lt hy'
@@ -554,45 +516,10 @@ private lemma shell_contains_no_zero (n : ℤ) : shell v n ⊆ ({0}ᶜ : Set F) 
   change ‖(0 : F)‖ = ((q : ℝ)⁻¹) ^ n at hx
   exact (zpow_pos (show 0 < ((q : ℝ)⁻¹) by positivity) n).ne' (by simpa using hx.symm)
 
-omit [MeasurableSpace F] [BorelSpace F] [LocallyCompactSpace F] in
-private lemma shell_isCompact (n : ℤ) : IsCompact (shell v n) := by
-  apply (compact_closedBall v (((q : ℝ)⁻¹) ^ n)).of_isClosed_subset
-    (isClosed_eq continuous_norm continuous_const)
-  intro x hx
-  rw [Metric.mem_closedBall, dist_zero_right]
-  exact hx.le
-
-omit [MeasurableSpace F] [BorelSpace F] [LocallyCompactSpace F] in
-private lemma shell_isClopen (n : ℤ) : IsClopen (shell v n) := by
-  refine ⟨isClosed_eq continuous_norm continuous_const, ?_⟩
-  have hc : shell v n = {x : F | Valued.v x = WithZero.exp (-n)} := by
-    ext x
-    change ‖x‖ = ((q : ℝ)⁻¹) ^ n ↔ Valued.v x = WithZero.exp (-n)
-    have hnorm : (((q : ℝ)⁻¹) ^ n) =
-        (WithZeroMulInt.toNNReal (NumberField.HeightOneSpectrum.absNorm_ne_zero v)
-          (WithZero.exp (-n)) : ℝ) := by
-      rw [WithZeroMulInt.toNNReal_neg_apply _ WithZero.exp_ne_zero, WithZero.log_exp]
-      push_cast
-      rw [zpow_neg, inv_zpow]
-    rw [FinitePlace.norm_def, hnorm, NNReal.coe_inj]
-    exact (WithZeroMulInt.toNNReal_strictMono
-      (NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal v)).injective.eq_iff
-  rw [hc]
-  have h := NumberField.AdelicLevel.valued_uniformizerUnit (𝓞 K) K v
-  have h₁ : Valued.v ((π ^ n : Fˣ) : F) = WithZero.exp (-n) := by
-    simp only [Units.val_zpow_eq_zpow_val, map_zpow₀, h, ← WithZero.exp_zsmul]
-    simp
-  rw [← h₁]
-  simp_rw [← (Valued.v : Valuation F ℤᵐ⁰).restrict_inj]
-  refine Valued.isOpen_sphere F ?_
-  rw [ne_eq, ← map_zero (Valued.v : Valuation F ℤᵐ⁰).restrict, Valuation.restrict_inj]
-  rw [map_zero]
-  exact (Valuation.ne_zero_iff (Valued.v : Valuation F ℤᵐ⁰)).mpr (π ^ n).ne_zero
-
 private lemma mulMeasure_restrict_shell (μ : Measure F) [μ.IsAddHaarMeasure] (n : ℤ) :
     (mulMeasure μ).restrict (shell v n) =
       ((ENNReal.ofReal (((q : ℝ)⁻¹) ^ n))⁻¹) • μ.restrict (shell v n) := by
-  have hs := (shell_isClopen v n).isOpen.measurableSet
+  have hs : MeasurableSet (shell v n) := measurableSet_eq_fun measurable_norm measurable_const
   rw [mulMeasure, restrict_withDensity hs,
     Measure.restrict_restrict hs, Set.inter_eq_left.mpr (shell_contains_no_zero v n)]
   rw [← withDensity_const]
@@ -688,16 +615,17 @@ private lemma integral_shell_map (μ : Measure F) [μ.IsAddHaarMeasure] (n : ℤ
 private lemma shell_measure (μ : Measure F) [μ.IsAddHaarMeasure] (n : ℤ) :
     (mulMeasure μ) (shell v n) = (mulMeasure μ) (shell v 0) := by
   rw [← map_mul_mulMeasure v μ (π ^ n), Measure.map_apply (measurable_const_mul _)
-    (shell_isClopen v n).isOpen.measurableSet, shell_map v n, map_mul_mulMeasure v μ]
+    (s := shell v n) (measurableSet_eq_fun measurable_norm measurable_const),
+    shell_map v n, map_mul_mulMeasure v μ]
 
 private lemma shell_mass (μ : Measure F) [μ.IsAddHaarMeasure] :
     0 < (mulMeasure μ) (shell v 0) ∧ (mulMeasure μ) (shell v 0) < ∞ := by
   have h : (mulMeasure μ) (shell v 0) = μ (shell v 0) := by
     rw [← Measure.restrict_apply_univ, mulMeasure_restrict_shell v μ, zpow_zero,
       ENNReal.ofReal_one, inv_one, one_smul, Measure.restrict_apply_univ]
-  rw [h]
-  exact ⟨(shell_isClopen v 0).isOpen.measure_pos _ ⟨1, by simp [shell]⟩,
-    (shell_isCompact v 0).measure_lt_top⟩
+  rw [h, show shell v 0 = Metric.sphere (0 : F) 1 by simp [shell, Metric.sphere]]
+  exact ⟨(IsUltrametricDist.isOpen_sphere (0 : F) one_ne_zero).measure_pos _ ⟨1, by simp⟩,
+    (isCompact_sphere (0 : F) 1).measure_lt_top⟩
 
 private lemma zetaOnShell_integrable (μ : Measure F) [μ.IsAddHaarMeasure]
     {χ : Fˣ →* ℂˣ} (hχ : Continuous χ) {f : F → ℂ} (hf : f ∈ testSpace F)
@@ -707,8 +635,10 @@ private lemma zetaOnShell_integrable (μ : Measure F) [μ.IsAddHaarMeasure]
   have hpos : 0 < ((q : ℝ)⁻¹) ^ n := by positivity
   rw [IntegrableOn, mulMeasure_restrict_shell v μ]
   apply Integrable.smul_measure _ (ENNReal.inv_ne_top.mpr (ENNReal.ofReal_ne_zero_iff.mpr hpos))
-  exact (hf.1.continuous.continuousOn.mul ((zetaWeight_continuousOn v hχ s).mono
-    (shell_contains_no_zero v n))).integrableOn_compact (shell_isCompact v n)
+  refine (hf.1.continuous.continuousOn.mul ((zetaWeight_continuousOn v hχ s).mono
+    (shell_contains_no_zero v n))).integrableOn_compact ?_
+  simpa only [shell, Metric.sphere, dist_zero_right] using
+    isCompact_sphere (0 : F) (((q : ℝ)⁻¹) ^ n)
 
 private def shellCoefficient (μ : Measure F) [μ.IsAddHaarMeasure]
     (χ : Fˣ →* ℂˣ) (f : F → ℂ) (n : ℤ) : ℂ :=
@@ -719,7 +649,8 @@ private lemma integral_zetaOnShell (μ : Measure F) [μ.IsAddHaarMeasure]
     (∫ x in shell v n, f x * zetaWeight χ s x ∂mulMeasure μ) =
       shellCoefficient v μ χ f n * ((q : ℂ) ^ (-s)) ^ n := by
   rw [shellCoefficient, ← integral_mul_const]
-  apply setIntegral_congr_fun (shell_isClopen v n).isOpen.measurableSet
+  apply setIntegral_congr_fun (s := shell v n)
+    (measurableSet_eq_fun measurable_norm measurable_const)
   intro x hx
   simp only [zetaWeight_on_shell v χ s hx, mul_assoc]
 
@@ -729,8 +660,8 @@ private lemma shellCoefficient_of_constant (μ : Measure F) [μ.IsAddHaarMeasure
     shellCoefficient v μ χ f n =
       (a * (∫ x in shell v 0, MulChar.ofUnitHom χ x ∂mulMeasure μ)) * ((χ π : ℂ) ^ n) := by
   unfold shellCoefficient
-  have h := setIntegral_congr_fun (μ := mulMeasure μ)
-    (shell_isClopen v n).isOpen.measurableSet
+  have h := setIntegral_congr_fun (μ := mulMeasure μ) (s := shell v n)
+    (measurableSet_eq_fun measurable_norm measurable_const)
     (f := fun x => f x * MulChar.ofUnitHom χ x)
     (g := fun x => a * MulChar.ofUnitHom χ x) (fun x hx => by simp only [hf x hx])
   rw [h, integral_shell_map v μ n]
@@ -746,7 +677,7 @@ private lemma integral_char_shell_zero (μ : Measure F) [μ.IsAddHaarMeasure]
   rw [hasConductorExponentAt_zero_iff] at hχ
   push Not at hχ
   obtain ⟨w, hw, hwχ⟩ := hχ
-  have hwn := (norm_eq_one_iff_valued_eq_one v _).mpr hw
+  have hwn := Valued.toNormedField.norm_eq_one_iff.mpr hw
   let e := MeasurableEquiv.mulLeft₀ (w : F) w.ne_zero
   have he : e ⁻¹' shell v 0 = shell v 0 := by
     ext x
@@ -823,7 +754,8 @@ private lemma shell_integral_norm_tail (μ : Measure F) [μ.IsAddHaarMeasure]
     (f : F → ℂ) (s : ℂ) {n : ℤ} (hf : ∀ x ∈ shell v n, f x = f 0) :
     (∫ x in shell v n, ‖f x * zetaWeight χ s x‖ ∂mulMeasure μ) =
       (mulMeasure μ).real (shell v 0) * ‖f 0‖ * ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ ^ n := by
-  rw [setIntegral_congr_fun (shell_isClopen v n).isOpen.measurableSet
+  rw [setIntegral_congr_fun (s := shell v n)
+     (measurableSet_eq_fun measurable_norm measurable_const)
      (g := fun _ => ‖f 0‖ * ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ ^ n)
      (fun x hx => by rw [norm_mul, hf x hx, norm_zetaWeight_on_shell v χ hσ s hx]),
     integral_const, Measure.real, Measure.restrict_apply_univ, shell_measure v μ]
@@ -850,7 +782,8 @@ private lemma zeta_on_shell_union (μ : Measure F) [μ.IsAddHaarMeasure]
     (fun h => (residueCard_ne_zero v) ((Complex.cpow_eq_zero_iff _ _).mp h).1)
   let S := fun k : ℕ => shell v (m + k)
   let g := fun x => f x * zetaWeight χ s x
-  have hS (k : ℕ) : MeasurableSet (S k) := (shell_isClopen v _).isOpen.measurableSet
+  have hS (k : ℕ) : MeasurableSet (S k) :=
+    measurableSet_eq_fun measurable_norm measurable_const
   have hdisj : Pairwise (Function.onFun Disjoint S) := by
     intro i j hij
     exact shell_disjoint v (show m + (i : ℤ) ≠ m + (j : ℤ) by omega)
@@ -1108,11 +1041,12 @@ private lemma integral_char_unramified (χ : Fˣ →* ℂˣ) (hχ : HasConductor
     rw [show x = (u : F) from rfl, MulChar.ofUnitHom_coe,
       (hasConductorExponentAt_zero_iff K v).mp hχ u]
     · rfl
-    apply (norm_eq_one_iff_valued_eq_one v _).mp
+    apply Valued.toNormedField.norm_eq_one_iff.mp
     have h : ‖x‖ = ((q : ℝ)⁻¹) ^ (0 : ℤ) := hx
     change ‖x‖ = 1
     simpa using h
-  rw [setIntegral_congr_fun (shell_isClopen v 0).isOpen.measurableSet (g := fun _ => 1) heq,
+  rw [setIntegral_congr_fun (s := shell v 0) (g := fun _ => 1)
+    (measurableSet_eq_fun measurable_norm measurable_const) heq,
     integral_const, Measure.real, Measure.restrict_apply_univ]
   simp [Complex.real_smul, Measure.real]
 
@@ -1120,7 +1054,8 @@ private lemma exists_ramified_test {χ : Fˣ →* ℂˣ} (hχ : Continuous χ) :
     ∃ f ∈ testSpace F, ∀ s, localZeta μ f χ s = 1 := by
   classical
   let C := shell v 0
-  have hC : IsClopen C := shell_isClopen v 0
+  have hC : IsClopen C := by
+    simpa [C, shell, Metric.sphere] using IsUltrametricDist.isClopen_sphere (0 : F) one_ne_zero
   let g : F → ℂ := MulChar.ofUnitHom χ
   have hg : ContinuousOn g C := by
     have h := (zetaWeight_continuousOn v hχ 0).mono (shell_contains_no_zero v 0)
@@ -1144,7 +1079,8 @@ private lemma exists_ramified_test {χ : Fˣ →* ℂˣ} (hχ : Continuous χ) :
     (Homeomorph.addLeft (1 : F)).isOpenMap _ U.isOpen⟩
   have hSc : S ⊆ C := by rintro _ ⟨a, ha, rfl⟩; exact (hU ha).1
   have hSr : ∀ x ∈ S, 1 / 2 ≤ (g x).re := by rintro _ ⟨a, ha, rfl⟩; exact (hU ha).2.le
-  have hSk := (shell_isCompact v 0).of_isClosed_subset hS.isClosed hSc
+  have hCc : IsCompact C := by simpa [C, shell, Metric.sphere] using isCompact_sphere (0 : F) 1
+  have hSk := hCc.of_isClosed_subset hS.isClosed hSc
   have hmeasure : (mulMeasure μ).restrict S = μ.restrict S := by
     rw [← Measure.restrict_restrict_of_subset hSc, mulMeasure_restrict_shell v μ,
       zpow_zero, ENNReal.ofReal_one, inv_one, one_smul, Measure.restrict_restrict_of_subset hSc]
@@ -1186,6 +1122,8 @@ private lemma exists_L_test {χ : Fˣ →* ℂˣ} (hχ : Continuous χ) {σ : �
   classical
   by_cases hχ₀ : HasConductorExponentAt K v χ 0
   · let O : Set F := v.adicCompletionIntegers K
+    have hO : O = Metric.closedBall 0 1 :=
+      Valued.toNormedField.setOfPred_mem_integer_eq_closedBall («L» := F)
     let f := O.indicator (fun _ => (1 : ℂ))
     have hf : f ∈ testSpace F := indicator_mem_testSpace
       ⟨(integers_isCompact v).isClosed, integers_isOpen v⟩ (integers_isCompact v) 1
@@ -1201,14 +1139,12 @@ private lemma exists_L_test {χ : Fˣ →* ℂˣ} (hχ : Continuous χ) {σ : �
       change ((q : ℝ)⁻¹) ^ (0 : ℤ) < ((q : ℝ)⁻¹) ^ n at hn'
       rw [zpow_zero] at hn'
       apply Set.indicator_of_notMem
-      simpa [O, integers_eq_closedBall v, Metric.mem_closedBall, dist_zero_right,
-        show ‖x‖ = _ from hx] using hn'
+      simpa [hO, Metric.mem_closedBall, dist_zero_right, show ‖x‖ = _ from hx] using hn'
     have hN (k : ℕ) (_ : 0 ≤ k) (x : F) (hx : x ∈ shell v ((0 : ℤ) + k)) : f x = f 0 := by
       dsimp only [f]
       rw [Set.indicator_of_mem (show (0 : F) ∈ O from zero_mem _)]
       apply Set.indicator_of_mem
-      rw [show O = Metric.closedBall 0 1 from integers_eq_closedBall v,
-        Metric.mem_closedBall, dist_zero_right, show ‖x‖ = _ from hx, zero_add, zpow_natCast]
+      rw [hO, Metric.mem_closedBall, dist_zero_right, show ‖x‖ = _ from hx, zero_add, zpow_natCast]
       exact pow_le_one₀ hrpos.le hr.le
     have hZ := (zeta_on_shell_union v μ hχ hσ hf hs (m := 0) (N := 0) hm hN).2
     rw [localZeta_smul v μ, hZ, integral_char_unramified v μ χ hχ₀,
