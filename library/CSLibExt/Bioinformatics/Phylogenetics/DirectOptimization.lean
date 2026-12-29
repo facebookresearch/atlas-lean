@@ -221,17 +221,6 @@ theorem nwCost_cons_cons_le (a b : β) (xs ys : List β) :
   rw [nwCost_cons_cons]
   exact min_le_of_left_le (min_le_left _ _)
 
-private theorem nwCost_cons_cons_cases (a b : β) (xs ys : List β) :
-    nwCost c g (a :: xs) (b :: ys) = nwCost c g xs ys + c a b ∨
-      nwCost c g (a :: xs) (b :: ys) = nwCost c g xs (b :: ys) + g a ∨
-      nwCost c g (a :: xs) (b :: ys) = nwCost c g (a :: xs) ys + g b := by
-  rw [nwCost_cons_cons]
-  rcases min_choice (min (nwCost c g xs ys + c a b) (nwCost c g xs (b :: ys) + g a))
-      (nwCost c g (a :: xs) ys + g b) with h | h <;> rw [h]
-  · rcases min_choice (nwCost c g xs ys + c a b) (nwCost c g xs (b :: ys) + g a) with h' | h' <;>
-      simp [h']
-  · simp
-
 /-- **Costs are nonnegative.** If all substitution costs $c(x, y)$ and all indel costs $g(x)$ are
 nonnegative integers, then so is the Needleman–Wunsch cost $E(x, y)$ of any two sequences.
 
@@ -283,87 +272,54 @@ private theorem nwCost_triangle_aux (hc : ∀ x y, 0 ≤ c x y) (hg : ∀ x, 0 �
   have IH : ∀ xs' ys' zs' : List β, xs'.length + ys'.length + zs'.length < n →
       nwCost c g ys' zs' ≤ nwCost c g ys' xs' + nwCost c g xs' zs' :=
     fun xs' ys' zs' h => ih _ h xs' ys' zs' rfl
-  have N0 := nwCost_nonneg c g hc hg
   match ys, xs, zs with
+  | [], [], zs => simp [nwCost_nil_left]
   | y :: ys, [], zs =>
-    have h1 := nwCost_cons_left_le c g y ys zs
-    have h2 := IH [] ys zs (by simp at hn ⊢; omega)
-    have h3 : nwCost c g (y :: ys) [] = nwCost c g ys [] + g y := by
-      simp only [nwCost_nil_right, List.map_cons, List.sum_cons]; ring
-    omega
-  | y :: ys, x :: xs, zs =>
-    rcases nwCost_cons_cons_cases c g y x ys xs with h | h | h
-    · -- `y` is aligned with `x`
-      match zs with
-      | [] =>
-        have h1 : nwCost c g (y :: ys) [] = nwCost c g ys [] + g y := by
-          simp only [nwCost_nil_right, List.map_cons, List.sum_cons]; ring
-        have h2 : nwCost c g (x :: xs) [] = nwCost c g xs [] + g x := by
-          simp only [nwCost_nil_right, List.map_cons, List.sum_cons]; ring
-        have h3 := IH xs ys [] (by simp at hn ⊢; omega)
-        have h4 := hgap y x
-        omega
-      | z :: zs =>
-        rcases nwCost_cons_cons_cases c g x z xs zs with h' | h' | h'
-        · have h1 := nwCost_cons_cons_le c g y z ys zs
-          have h2 := IH xs ys zs (by simp at hn ⊢; omega)
-          have h3 := htri y x z
-          omega
-        · have h1 := nwCost_cons_left_le c g y ys (z :: zs)
-          have h2 := IH xs ys (z :: zs) (by simp at hn ⊢; omega)
-          have h3 := hgap y x
-          omega
-        · have h1 := nwCost_cons_right_le c g z (y :: ys) zs
-          have h2 := IH (x :: xs) (y :: ys) zs (by simp at hn ⊢; omega)
-          omega
-    · -- `y` is deleted
-      have h1 := nwCost_cons_left_le c g y ys zs
-      have h2 := IH (x :: xs) ys zs (by simp at hn ⊢; omega)
-      omega
-    · -- `x` is inserted
-      match zs with
-      | [] =>
-        have h1 := IH xs (y :: ys) [] (by simp at hn ⊢; omega)
-        have h2 : nwCost c g (x :: xs) [] = nwCost c g xs [] + g x := by
-          simp only [nwCost_nil_right, List.map_cons, List.sum_cons]; ring
-        have := hg x
-        omega
-      | z :: zs =>
-        rcases nwCost_cons_cons_cases c g x z xs zs with h' | h' | h'
-        · have h1 := nwCost_cons_right_le c g z (y :: ys) zs
-          have h2 := IH xs (y :: ys) zs (by simp at hn ⊢; omega)
-          have h3 := hgap z x
-          have h4 := hsymm z x
-          omega
-        · have h1 := IH xs (y :: ys) (z :: zs) (by simp at hn ⊢; omega)
-          have := hg x
-          omega
-        · have h1 := nwCost_cons_right_le c g z (y :: ys) zs
-          have h2 := IH (x :: xs) (y :: ys) zs (by simp at hn ⊢; omega)
-          omega
-  | [], [], zs =>
-    have h1 : nwCost c g [] ([] : List β) = 0 := by simp [nwCost_nil_left]
+    have := nwCost_cons_left_le c g y ys zs
+    have h := IH [] ys zs (by simp at hn ⊢; omega)
+    simp only [nwCost_nil_right, List.map_cons, List.sum_cons] at h ⊢
     omega
   | [], x :: xs, [] =>
-    have h1 : nwCost c g [] ([] : List β) = 0 := by simp [nwCost_nil_left]
-    have := N0 [] (x :: xs)
-    have := N0 (x :: xs) []
+    rw [nwCost_nil_left, List.map_nil, List.sum_nil]
+    exact add_nonneg (nwCost_nonneg c g hc hg _ _) (nwCost_nonneg c g hc hg _ _)
+  | y :: ys, x :: xs, [] =>
+    rw [nwCost_cons_cons]
+    have h₁ := IH xs ys [] (by simp at hn ⊢; omega)
+    have h₂ := IH (x :: xs) ys [] (by simp at hn ⊢; omega)
+    have h₃ := IH xs (y :: ys) [] (by simp at hn ⊢; omega)
+    have := hgap y x
+    have := hg x
+    simp only [nwCost_nil_right, List.map_cons, List.sum_cons] at h₁ h₂ h₃ ⊢
     omega
   | [], x :: xs, z :: zs =>
-    have hx : nwCost c g [] (x :: xs) = nwCost c g [] xs + g x := by
-      simp only [nwCost_nil_left, List.map_cons, List.sum_cons]; ring
-    have hz : nwCost c g [] (z :: zs) = nwCost c g [] zs + g z := by
-      simp only [nwCost_nil_left, List.map_cons, List.sum_cons]; ring
-    rcases nwCost_cons_cons_cases c g x z xs zs with h' | h' | h'
-    · have h2 := IH xs [] zs (by simp at hn ⊢; omega)
-      have h3 := hgap z x
-      have h4 := hsymm z x
-      omega
-    · have h2 := IH xs [] (z :: zs) (by simp at hn ⊢; omega)
-      have := hg x
-      omega
-    · have h2 := IH (x :: xs) [] zs (by simp at hn ⊢; omega)
-      omega
+    rw [nwCost_cons_cons]
+    have h₁ := IH xs [] zs (by simp at hn ⊢; omega)
+    have h₂ := IH xs [] (z :: zs) (by simp at hn ⊢; omega)
+    have h₃ := IH (x :: xs) [] zs (by simp at hn ⊢; omega)
+    have := hgap z x
+    have := hsymm z x
+    have := hg x
+    simp only [nwCost_nil_left, List.map_cons, List.sum_cons] at h₁ h₂ h₃ ⊢
+    omega
+  | y :: ys, x :: xs, z :: zs =>
+    have := IH xs ys zs (by simp at hn ⊢; omega)
+    have := IH xs ys (z :: zs) (by simp at hn ⊢; omega)
+    have := IH xs (y :: ys) zs (by simp at hn ⊢; omega)
+    have := IH xs (y :: ys) (z :: zs) (by simp at hn ⊢; omega)
+    have := IH (x :: xs) ys (z :: zs) (by simp at hn ⊢; omega)
+    have := IH (x :: xs) (y :: ys) zs (by simp at hn ⊢; omega)
+    -- Keep both costs as well as their minima: a gap can leave one alignment unchanged.
+    have := nwCost_cons_cons c g y x ys xs
+    have := nwCost_cons_cons c g x z xs zs
+    have := nwCost_cons_cons_le c g y z ys zs
+    have := nwCost_cons_left_le c g y ys (z :: zs)
+    have := nwCost_cons_right_le c g z (y :: ys) zs
+    have := htri y x z
+    have := hgap y x
+    have := hgap z x
+    have := hsymm z x
+    have := hg x
+    omega
 
 /-- **The triangle inequality for costs.** Given integer substitution costs $c$ and integer indel
 costs $g$, with Needleman–Wunsch cost $E$, suppose that $c$ and $g$ are nonnegative, that $c$ is
