@@ -13,6 +13,8 @@ Groups given by presentations: the presented group and its universal property, s
 - [Finite normal generation of kernels over finitely presented groups](finite-normal-generation-of-kernels.md)
 - [Successive truncations of the shift commutator presentation](successive-truncations-of-the-shift-commutator-presentation.md)
 - [A finitely generated group that is not finitely presented](a-finitely-generated-group-that-is-not-finitely-presented.md)
+- [A two-generated group with a central free abelian subgroup of infinite rank](two-generated-group-with-a-central-subgroup-of-infinite-rank.md)
+- [Counting the normal subgroups and the quotients of a finitely generated group](normal-subgroups-and-quotients-of-a-finitely-generated-group.md)
 - [There are uncountably many two-generated groups](uncountably-many-two-generated-groups.md)
 - [Uncountably many finitely generated groups are not finitely presented](uncountably-many-finitely-generated-groups-are-not-finitely-presented.md)
 - [Coxeter matrix, Coxeter group and Coxeter system](coxeter-system.md)
