@@ -13,3 +13,5 @@
 - [Continuity of the floor plus the squared fractional part](continuous-floor-add-fract-sq.md)
 - [Greedy bound on a finite sum of squares](sum-sq-le-sq-mul-floor-add-fract-sq.md)
 - [Greedy bound on a convergent sum of squares](tsum-sq-le-sq-mul-floor-add-fract-sq.md)
+- [Top-filling bound for sums of a convex function of capped loads](sum-le-sum-top-fill.md)
+- [Top-filling bound for products of $p/(p - m)$ over capped loads](prod-div-sub-le-prod-div-sub-top-fill.md)
