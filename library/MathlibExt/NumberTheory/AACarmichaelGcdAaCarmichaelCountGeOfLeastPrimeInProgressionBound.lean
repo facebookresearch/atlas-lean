@@ -751,17 +751,10 @@ private theorem prime_mem_of_dvd_prod {Q : Finset ℕ} (hQ : ∀ q ∈ Q, q.Prim
   obtain ⟨q, hq, hpq⟩ := (Prime.dvd_finsetProd_iff hp.prime _).mp hd
   exact (Nat.prime_dvd_prime_iff_eq hp (hQ q hq)).mp hpq ▸ hq
 
-private theorem coprime_of_prime_divisors {a b : ℕ}
-    (h : ∀ p : ℕ, p.Prime → p ∣ a → ¬ p ∣ b) : Nat.Coprime a b := by
-  change a.gcd b = 1
-  by_contra hn
-  obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hn
-  exact h p hp (hpd.trans (Nat.gcd_dvd_left ..)) (hpd.trans (Nat.gcd_dvd_right ..))
-
 private theorem coprime_prime_products {U V : Finset ℕ} (hUV : Disjoint U V)
     (hU : ∀ q ∈ U, q.Prime) (hV : ∀ q ∈ V, q.Prime) :
     Nat.Coprime (∏ q ∈ U, q) (∏ q ∈ V, q) :=
-  coprime_of_prime_divisors fun _ hp hpU hpV =>
+  Nat.coprime_of_dvd fun _ hp hpU hpV =>
     disjoint_left.mp hUV (prime_mem_of_dvd_prod hU hp hpU) (prime_mem_of_dvd_prod hV hp hpV)
 
 private theorem odd_prod_prime_of_lt {U : Finset ℕ} (hU : ∀ q ∈ U, q.Prime ∧ 2 < q) :
@@ -1063,7 +1056,7 @@ private theorem carmichael_mul_prod_le {Q : Finset ℕ} (hQ : ∀ q ∈ Q, q.Pri
     apply prod_primes_dvd _ (fun q hq => (hQ q (mem_filter.mp hq).1).prime)
     exact fun q hq => (mem_filter.mp hq).2
   have hcop : Nat.Coprime v (u * K) := by
-    apply coprime_of_prime_divisors
+    apply Nat.coprime_of_dvd
     intro q hq hqv hqd
     have hqV := prime_mem_of_dvd_prod (fun p hp => (hQ p (mem_filter.mp hp).1)) hq hqv
     exact (mem_filter.mp hqV).2 (hq.dvd_mul.mp hqd |>.elim (fun hd => hd.trans hUK) id)
@@ -1173,13 +1166,13 @@ private theorem eventually_log_sq_mul_le (c : ℝ) (hc : 0 < c) :
 
 private theorem coprime_prod_of_lt {Q : Finset ℕ} {k : ℕ} (hk : 0 < k)
     (hQ : ∀ q ∈ Q, q.Prime ∧ k < q) : Nat.Coprime (∏ q ∈ Q, q) k :=
-  coprime_of_prime_divisors fun r hr hd =>
+  Nat.coprime_of_dvd fun r hr hd =>
     Nat.not_dvd_of_pos_of_lt hk (hQ r (prime_mem_of_dvd_prod (fun q hq => (hQ q hq).1) hr hd)).2
 
 private theorem coprime_shift_multiplier {a : ℤ} {d k ν p : ℕ}
     (hp : p.Prime) (ha₀ : a ≠ 0) (ha : a.natAbs < p) (he : (p : ℤ) = d * k * ν + a) :
     Nat.Coprime a.natAbs k := by
-  apply coprime_of_prime_divisors
+  apply Nat.coprime_of_dvd
   intro r hr hra hrk
   have hrk' : (r : ℤ) ∣ (k : ℤ) := Int.natCast_dvd.mpr hrk
   have hrdvd : (r : ℤ) ∣ (p : ℤ) := by
