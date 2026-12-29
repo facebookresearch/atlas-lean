@@ -57,18 +57,5 @@ public def_wanted analytic_deRham_comparison (S : Finset ℂ) (r : ℕ)
               (solutionSheaf S A hA)).inv ≫ η.f 0).hom.app (.op U)
                 ((solutionUnit S A hA).app (.op U) v))).1 z i = v.1 z i}
 
-/-- Every rank-r complex local system on the actual punctured line comes
-from a rational matrix connection regular singular at all boundary points,
-including infinity. The open coordinate ring is a localization of ℂ[t],
-so its finite projective bundles are free and a matrix presentation exists. -/
-public theorem_wanted regular_singular_essentially_surjective
-    (δ : RationalDerivative) (S : Finset ℂ) (r : ℕ)
-    (L : TopCat.Sheaf (ModuleCat.{0} ℂ) (puncturedLine S))
-    (hL : IsFiniteRankLocalSystem ℂ (puncturedLine S) L)
-    (hrank : ∀ z : puncturedLine S,
-      Module.finrank ℂ (L.presheaf.stalk z) = r) :
-    ∃ A : Matrix (Fin r) (Fin r) RationalFunctions, ∃ hA : PolesWithin S A,
-      (∀ a, RegularSingularAt δ A a) ∧
-        RegularSingularAtInfinity δ A ∧ Nonempty (solutionSheaf S A hA ≅ L)
 
 end WantedExt.AlgebraicGeometry.RegularSingularRiemannHilbertWanted
