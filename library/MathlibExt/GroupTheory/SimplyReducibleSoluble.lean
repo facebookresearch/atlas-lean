@@ -9,19 +9,19 @@ LICENSE file in the root directory of this source tree.
 /-
 # Solubility of finite simply reducible groups (Kourovka Notebook Problem 11.94)
 
-Kourovka Notebook, Archive of Solved Problems, Problem 11.94 (S. P. Strunkov): a group is simply
-reducible if all its characters are real and the tensor product of any two irreducible
-representations contains no multiple components. Is every finite simply reducible group soluble?
+S. P. Strunkov's Problem 11.94 asks whether two conditions force a finite group to be soluble.
+Every irreducible complex character must be real-valued, and in each tensor product of two
+irreducible complex representations, each irreducible constituent must occur at most once.
 -/
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Category.ModuleCat.Algebra
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.RepresentationTheory.Character
+public import MathlibExt.GroupTheory.SimplyReducible.MultiplicityBound
 
 @[expose] public section
 
@@ -33,11 +33,11 @@ Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Pro
 Strunkov). UnsolvedMath record UM-00700786 (`KOU-11.94`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 
-Representations are finite-dimensional complex representations (`FDRep ℂ G`), irreducible ones are
-the simple objects. All characters are real iff all irreducible characters are. The multiplicity of
-an irreducible `U` in `V ⊗ W` is `dim Hom_G(U, V ⊗ W)` (Maschke and Schur), so "no multiple
-components" is that dimension being at most 1. The first request of the problem, to describe all
-simply reducible groups, is not a proposition and is not stated.
+We work with finite-dimensional complex representations (`FDRep ℂ G`). The simple objects are
+the irreducible representations. For finite `G`, Maschke's and Schur's theorems identify the
+multiplicity of a simple `U` in `V ⊗ W` with `dim Hom_G(U, V ⊗ W)`. Thus the second condition
+bounds this dimension by one for all simple `U`, `V`, and `W`. The classification of simply
+reducible groups lies outside the solubility question formalized here.
 -/
 
 open CategoryTheory MonoidalCategory
@@ -64,14 +64,17 @@ def simplyReducibleSoluble : Prop :=
 **Finite simply reducible groups are soluble.** Every finite simply reducible group is soluble;
 that is, the statement of Kourovka Problem 11.94 holds.
 
-This was proved by Kazarin and Chankov; the Kourovka Archive answers 11.94 "Yes, it is".
+This was proved by Kazarin and Chankov.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.),
 Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026),
 Archive of Solved Problems, Problem 11.94 (S. P. Strunkov); resolution: L. S. Kazarin and E. I.
-Chankov, Sb. Math. 201, no. 5 (2010), 655-668, Kourovka Archive, Problem 11.94: "Yes, it is",
-https://arxiv.org/abs/1401.0300v49.
+Chankov, Sb. Math. 201, no. 5 (2010), 655-668, Kourovka Archive, Problem 11.94.
 -/
-public theorem_wanted simplyReducibleSoluble_holds : simplyReducibleSoluble
+public theorem simplyReducibleSoluble_holds : simplyReducibleSoluble := by
+  intro G _ _ h
+  by_contra hn
+  obtain ⟨N, hN, hp, ht⟩ := SimplyReducible.exists_perfect hn
+  exact (N.nontrivial_iff_ne_bot.mp ht) (SimplyReducible.no_perfect_normal h.2)
 
 end MathlibExt.GroupTheory.SimplyReducibleSolubleKourovka11Problem94Wanted
