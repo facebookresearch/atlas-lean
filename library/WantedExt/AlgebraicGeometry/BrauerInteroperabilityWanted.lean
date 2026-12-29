@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.BrauerFieldCoefficientPair
 public import MathlibExt.AlgebraicGeometry.BrauerFiniteFieldPair
+public import MathlibExt.AlgebraicGeometry.BrauerResidueTransfer
 public import MathlibExt.AlgebraicGeometry.BrauerZeroCycles
 public import MathlibExt.RepresentationTheory.Continuous.EnoughInjectives
 public import Mathlib.Basic.Complex.Basic
@@ -141,14 +142,6 @@ public theorem_wanted invariant_corestriction_cocycle
     (❰source_local_invariant❱ K).val (cor.val (cocycleClass L c)) =
       (❰source_local_invariant❱ L).val (cocycleClass L c)
 
-/-- For a perfect field $k$ and a scheme $X$ of finite type over $k$: residue-field data
-(`ResidueFieldData`) at every dimension-zero point $x$ of $X$, that is, a $k$-embedding of
-$\kappa(x)$ into the separable closure of $k$ with its identifications of separable closures and
-Galois groups, and a corestriction $\mathrm{Br}(\kappa(x)) \to \mathrm{Br}(k)$ given on cocycle
-classes by the transfer formula. -/
-public def_wanted source_residue_field_data (k : Type) [Field k] [PerfectField k]
-    (X : FieldScheme k) : ∀ x : ZeroPoint X, ResidueFieldData X x
-
 /-- Let $k$ be a perfect field, $X$ a smooth proper $k$-scheme and $a \in \mathrm{Br}(X)$. Then the
 evaluation of $a$ on zero-cycles (`cycleEvaluation`, for the field comparisons
 `source_field_gm_comparison` and the residue-field data `source_residue_field_data`), the sum over
@@ -158,7 +151,7 @@ $\mathrm{CH}_0(X) \to \mathrm{Br}(k)$ that agrees with it on the class of every 
 public def_wanted zero_cycle_descent (k : Type) [Field k] [PerfectField k]
     (X : FieldScheme k) [Smooth X.scheme.hom] [IsProper X.scheme.hom]
     (a : Brauer X.scheme.left) :
-    ChowEvaluation X ❰source_field_gm_comparison❱ (❰source_residue_field_data❱ k X) a
+    ChowEvaluation X ❰source_field_gm_comparison❱ (source_residue_field_data k X) a
 
 /-- Integrate the ordinary completed Chow pushforward at the fixed finite field norm. -/
 public def_wanted source_chow_norm (k l : Type) [Field k] [Field l] [Algebra k l]
@@ -262,7 +255,7 @@ public theorem_wanted completed_evaluation_on_cycles
     (c : CycleGroup X.scheme.left 0) :
     ❰completed_zero_cycle_evaluation❱ k X a n ha
       (BrauerArithmeticCompletion.unit (ChowGroup X 0) (cycleClass X 0 c)) =
-        cycleEvaluation X ❰source_field_gm_comparison❱ (❰source_residue_field_data❱ k X) a c := by
+        cycleEvaluation X ❰source_field_gm_comparison❱ (source_residue_field_data k X) a c := by
   rw [BrauerArithmeticCompletion.completedEvaluation_unit]
   exact (❰zero_cycle_descent❱ k X a).property c
 
@@ -297,7 +290,7 @@ private def check_real_invariant_comparison :
 
 
 private def check_source_residue_field_data (k : Type) [Field k] [PerfectField k]
-    (X : FieldScheme k) : DefWanted (∀ x : ZeroPoint X, ResidueFieldData X x) :=
+    (X : FieldScheme k) : ∀ x : ZeroPoint X, ResidueFieldData X x :=
   source_residue_field_data k X
 
 private def check_source_chow_norm (k l : Type) [Field k] [Field l] [Algebra k l]
@@ -311,24 +304,20 @@ private abbrev LocalInvariantSource :=
   ∀ (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K]
     [IsNonarchimedeanLocalField K], NormalizedLocalInvariant K
 
-private abbrev ResidueDataSource :=
-  ∀ (k : Type) [Field k] [PerfectField k] (X : FieldScheme k),
-    ∀ x : ZeroPoint X, ResidueFieldData X x
-
-private abbrev ChowDescentSource (B : FieldComparisonSource) (D : ResidueDataSource) :=
+private abbrev ChowDescentSource (B : FieldComparisonSource) :=
   ∀ (k : Type) [Field k] [PerfectField k] (X : FieldScheme k)
     [Smooth X.scheme.hom] [IsProper X.scheme.hom] (a : Brauer X.scheme.left),
-    ChowEvaluation X B (D k X) a
+    ChowEvaluation X B (source_residue_field_data k X) a
 
 private abbrev KilledEvaluationSource (B : FieldComparisonSource)
-    (D : ResidueDataSource) (Z : ChowDescentSource B D) :=
+    (Z : ChowDescentSource B) :=
   ∀ (k : Type) [Field k] [PerfectField k] (X : FieldScheme k)
     [Smooth X.scheme.hom] [IsProper X.scheme.hom] (a : Brauer X.scheme.left)
     (n : BrauerArithmeticCompletion.Modulus) (_ha : n.val • a = 0),
     ∀ z : ChowGroup X 0, n.val • (Z k X a).val z = 0
 
 private abbrev ArchimedeanDescentSource (B : FieldComparisonSource)
-    (D : ResidueDataSource) (Z : ChowDescentSource B D) :=
+    (Z : ChowDescentSource B) :=
   ∀ (X : FieldScheme ℝ) [Smooth X.scheme.hom] [IsProper X.scheme.hom]
     (Y : FieldScheme ℂ) (E : CartesianFieldExtension X Y Complex.ofRealHom)
     (N : NormalizedNorm X Y Complex.ofRealHom E) (a : Brauer X.scheme.left),
@@ -366,14 +355,14 @@ private def check_invariant_corestriction_cocycle (I : LocalInvariantSource)
     ProofWanted ((I K).val (cor.val (cocycleClass L c)) = (I L).val (cocycleClass L c)) :=
   @invariant_corestriction_cocycle K L _ _ _ _ _ _ _ _ _ _ _ σ P cor c I
 
-private def check_zero_cycle_descent (B : FieldComparisonSource) (D : ResidueDataSource)
+private def check_zero_cycle_descent (B : FieldComparisonSource)
     (k : Type) [Field k] [PerfectField k] (X : FieldScheme k)
     [Smooth X.scheme.hom] [IsProper X.scheme.hom] (a : Brauer X.scheme.left) :
-    DefWanted (ChowEvaluation X B (D k X) a) :=
-  @zero_cycle_descent k _ _ X _ _ a B D
+    DefWanted (ChowEvaluation X B (source_residue_field_data k X) a) :=
+  @zero_cycle_descent k _ _ X _ _ a B
 
 private def check_field_norm_evaluation (B : FieldComparisonSource)
-    (D : ResidueDataSource) (Z : ChowDescentSource B D)
+    (Z : ChowDescentSource B)
     (k l : Type) [Field k] [Field l] [PerfectField k] [PerfectField l]
     [Algebra k l] [FiniteDimensional k l]
     (X : FieldScheme k) (Y : FieldScheme l)
@@ -386,47 +375,48 @@ private def check_field_norm_evaluation (B : FieldComparisonSource)
     (a : Brauer X.scheme.left) (b : Brauer Y.scheme.left)
     (hb : b.val = BrauerEvaluation.pullback E.map a.val) (z : ChowGroup Y 0) :
     ProofWanted ((Z k X a).val (N.val z) = cor.val ((Z l Y b).val z)) :=
-  @field_norm_evaluation k l _ _ _ _ _ _ X Y _ _ _ _ E N σ P cor a b hb z B D Z
+  @field_norm_evaluation k l _ _ _ _ _ _ X Y _ _ _ _ E N σ P cor a b hb z B Z
 
 private def check_archimedean_norm_descent (B : FieldComparisonSource)
-    (D : ResidueDataSource) (Z : ChowDescentSource B D)
+    (Z : ChowDescentSource B)
     (X : FieldScheme ℝ) [Smooth X.scheme.hom] [IsProper X.scheme.hom]
     (Y : FieldScheme ℂ) (E : CartesianFieldExtension X Y Complex.ofRealHom)
     (N : NormalizedNorm X Y Complex.ofRealHom E) (a : Brauer X.scheme.left) :
     DefWanted {f : NormQuotient X Y Complex.ofRealHom E N →+ Br ℝ //
       f.comp (normQuotientMap X Y Complex.ofRealHom E N) = (Z ℝ X a).val} :=
-  @archimedean_norm_descent X _ _ Y E N a B D Z
+  @archimedean_norm_descent X _ _ Y E N a B Z
 
 private def check_zero_cycle_evaluation_killed
-    (B : FieldComparisonSource) (D : ResidueDataSource) (Z : ChowDescentSource B D)
+    (B : FieldComparisonSource) (Z : ChowDescentSource B)
     (k : Type) [Field k] [PerfectField k] (X : FieldScheme k)
     [Smooth X.scheme.hom] [IsProper X.scheme.hom] (a : Brauer X.scheme.left)
     (n : BrauerArithmeticCompletion.Modulus) (ha : n.val • a = 0) :
     ProofWanted (∀ z : ChowGroup X 0, n.val • (Z k X a).val z = 0) :=
-  @zero_cycle_evaluation_killed k _ _ X _ _ a n ha B D Z
+  @zero_cycle_evaluation_killed k _ _ X _ _ a n ha B Z
 
 private def check_completed_zero_cycle_evaluation
-    (B : FieldComparisonSource) (D : ResidueDataSource) (Z : ChowDescentSource B D)
-    (H : KilledEvaluationSource B D Z)
+    (B : FieldComparisonSource) (Z : ChowDescentSource B)
+    (H : KilledEvaluationSource B Z)
     (k : Type) [Field k] [PerfectField k] (X : FieldScheme k)
     [Smooth X.scheme.hom] [IsProper X.scheme.hom] (a : Brauer X.scheme.left)
     (n : BrauerArithmeticCompletion.Modulus) (ha : n.val • a = 0) :
     DerivedWanted (CompletedChow X →+ Br k) :=
-  @completed_zero_cycle_evaluation k _ _ X _ _ a n ha B D Z H
+  @completed_zero_cycle_evaluation k _ _ X _ _ a n ha B Z H
 
 private def check_completed_archimedean_evaluation
-    (B : FieldComparisonSource) (D : ResidueDataSource) (Z : ChowDescentSource B D)
-    (A : ArchimedeanDescentSource B D Z) (H : KilledEvaluationSource B D Z)
+    (B : FieldComparisonSource) (Z : ChowDescentSource B)
+    (A : ArchimedeanDescentSource B Z)
+    (H : KilledEvaluationSource B Z)
     (X : FieldScheme ℝ) [Smooth X.scheme.hom] [IsProper X.scheme.hom]
     (Y : FieldScheme ℂ) (E : CartesianFieldExtension X Y Complex.ofRealHom)
     (N : NormalizedNorm X Y Complex.ofRealHom E) (a : Brauer X.scheme.left)
     (n : BrauerArithmeticCompletion.Modulus) (ha : n.val • a = 0) :
     DerivedWanted (CompletedNormQuotient X Y Complex.ofRealHom E N →+ Br ℝ) :=
-  @completed_archimedean_evaluation X _ _ Y E N a n ha B D Z A H
+  @completed_archimedean_evaluation X _ _ Y E N a n ha B Z A H
 
 private def check_completed_evaluation_on_cycles
-    (B : FieldComparisonSource) (D : ResidueDataSource) (Z : ChowDescentSource B D)
-    (H : KilledEvaluationSource B D Z)
+    (B : FieldComparisonSource) (Z : ChowDescentSource B)
+    (H : KilledEvaluationSource B Z)
     (k : Type) [Field k] [PerfectField k] (X : FieldScheme k)
     [Smooth X.scheme.hom] [IsProper X.scheme.hom] (a : Brauer X.scheme.left)
     (n : BrauerArithmeticCompletion.Modulus) (ha : n.val • a = 0)
@@ -434,7 +424,7 @@ private def check_completed_evaluation_on_cycles
     ProofWanted (BrauerArithmeticCompletion.completedEvaluation (ChowGroup X 0)
       (Z k X a).val n (H k X a n ha)
         (BrauerArithmeticCompletion.unit (ChowGroup X 0) (cycleClass X 0 c)) =
-          cycleEvaluation X B (D k X) a c) :=
-  @completed_evaluation_on_cycles k _ _ X _ _ a n ha c B D Z H
+          cycleEvaluation X B (source_residue_field_data k X) a c) :=
+  @completed_evaluation_on_cycles k _ _ X _ _ a n ha c B Z H
 
 end WantedExt.AlgebraicGeometry.BrauerInteroperabilityWanted
