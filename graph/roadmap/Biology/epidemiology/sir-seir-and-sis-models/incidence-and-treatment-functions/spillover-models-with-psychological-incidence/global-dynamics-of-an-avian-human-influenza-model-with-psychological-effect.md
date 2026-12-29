@@ -22,7 +22,7 @@ with $b, c \ge 0$ and all other parameters positive.
 ## Depends on
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-- [Semidefinite LaSalle principle and global convergence of the SAIR model](../../asymptomatic-and-hospitalized-classes/sair-model-with-asymptomatic-transmission/semidefinite-lasalle-principle-and-global-convergence-of-the-sair-model.md)
+- [Semidefinite LaSalle invariance principle](../../asymptomatic-and-hospitalized-classes/sair-model-with-asymptomatic-transmission/semidefinite-lasalle-invariance-principle.md)
 
 ## Proof depends on
 
