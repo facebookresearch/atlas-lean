@@ -58,12 +58,4 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **SAT reduces to RECOGNITION OF INTERVAL FILAMENT GRAPHS.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Pergel (2007). -/
-public theorem_wanted satDec_polyManyOneRed_intervalFilamentGraphRecognition :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec intervalFilamentGraphRecognitionDec
-
 end MetaMathlibExt.Complexity.NPComplete.IntervalFilamentGraphRecognition
