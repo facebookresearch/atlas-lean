@@ -140,12 +140,18 @@ theorem summable_norm_sq_hsRow (a : ℕ → ℕ → 𝕜) (ha : IsHilbertSchmidt
   refine h.congr (fun i => ?_)
   rw [norm_sq_hsRow]
 
-/-- The coordinate series defining the Hilbert–Schmidt operator is summable. -/
-theorem summable_hsCoord {a : ℕ → ℕ → 𝕜} (ha : IsHilbertSchmidt a) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
-    Summable fun j => a i j * x j := by
-  have h := lp.summable_inner (𝕜 := 𝕜) (hsRow a ha i) x
+/-- The coordinate series `∑' j, a i j * x j` is summable for every `x : ℓ²(ℕ, 𝕜)` as soon as
+row `i` of `a` is square-summable. A Hilbert–Schmidt matrix is the special case: each of its rows
+is square-summable (`summable_row_of_isHilbertSchmidt`). -/
+theorem summable_hsCoord {a : ℕ → ℕ → 𝕜} {i : ℕ} (ha : Summable fun j => ‖a i j‖ ^ 2)
+    (x : ℓ²(ℕ, 𝕜)) : Summable fun j => a i j * x j := by
+  let r : ℓ²(ℕ, 𝕜) := ⟨fun j => star (a i j), by
+    apply memℓp_of_summable_norm_sq
+    simpa [norm_star] using ha⟩
+  have h := lp.summable_inner (𝕜 := 𝕜) r x
   refine h.congr (fun j => ?_)
-  rw [hsRow_apply, RCLike.inner_apply', starRingEnd_apply, star_star]
+  change ⟪star (a i j), x j⟫_𝕜 = a i j * x j
+  rw [RCLike.inner_apply', starRingEnd_apply, star_star]
 
 /-- The coordinate series is the inner product with the row vector. -/
 theorem hsCoord_eq_inner {a : ℕ → ℕ → 𝕜} (ha : IsHilbertSchmidt a) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
@@ -174,7 +180,8 @@ noncomputable def hsLinMap (a : ℕ → ℕ → 𝕜) (ha : IsHilbertSchmidt a) 
     apply lp.ext
     funext i
     show (∑' j, a i j * (x + y) j) = (∑' j, a i j * x j) + (∑' j, a i j * y j)
-    rw [← (summable_hsCoord ha x i).tsum_add (summable_hsCoord ha y i)]
+    rw [← (summable_hsCoord (summable_row_of_isHilbertSchmidt ha i) x).tsum_add
+      (summable_hsCoord (summable_row_of_isHilbertSchmidt ha i) y)]
     refine tsum_congr (fun j => ?_)
     simp only [lp.coeFn_add, Pi.add_apply, mul_add]
   map_smul' c x := by
@@ -292,7 +299,8 @@ theorem hsOperator_add {a b : ℕ → ℕ → 𝕜} (ha : IsHilbertSchmidt a) (h
     hsOperator (a + b) (isHilbertSchmidt_add ha hb) = hsOperator a ha + hsOperator b hb := by
   ext x i
   simp only [hsOperator_apply, add_apply, lp.coeFn_add, Pi.add_apply]
-  rw [← (summable_hsCoord ha x i).tsum_add (summable_hsCoord hb x i)]
+  rw [← (summable_hsCoord (summable_row_of_isHilbertSchmidt ha i) x).tsum_add
+    (summable_hsCoord (summable_row_of_isHilbertSchmidt hb i) x)]
   refine tsum_congr (fun j => ?_)
   rw [add_mul]
 
@@ -301,7 +309,8 @@ theorem hsOperator_sub {a b : ℕ → ℕ → 𝕜} (ha : IsHilbertSchmidt a) (h
     hsOperator (a - b) (isHilbertSchmidt_sub ha hb) = hsOperator a ha - hsOperator b hb := by
   ext x i
   simp only [hsOperator_apply, sub_apply, lp.coeFn_sub, Pi.sub_apply]
-  rw [← (summable_hsCoord ha x i).tsum_sub (summable_hsCoord hb x i)]
+  rw [← (summable_hsCoord (summable_row_of_isHilbertSchmidt ha i) x).tsum_sub
+    (summable_hsCoord (summable_row_of_isHilbertSchmidt hb i) x)]
   refine tsum_congr (fun j => ?_)
   rw [sub_mul]
 
