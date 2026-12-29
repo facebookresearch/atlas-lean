@@ -90,48 +90,39 @@ def chapter9ZetaThreeTerm (j : ℕ) : ℝ :=
 def chapter9ZetaThree : ℝ :=
   ∑' j : ℕ, chapter9ZetaThreeTerm j
 
-private theorem aux_zetaThree_summable : Summable chapter9ZetaThreeTerm := by
-  have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 3)) :=
-    (Real.summable_one_div_nat_pow).mpr (by norm_num)
-  have h2 : Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 3)) :=
-    (summable_nat_add_iff 1).mpr h
-  unfold chapter9ZetaThreeTerm
-  exact h2
-
-private theorem aux_sineTwo_summable (x : ℝ) : Summable (chapter9SineFourierTwoTerm x) := by
+private theorem aux_one_div_sq_summable :
+    Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by
   have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
     (Real.summable_one_div_nat_pow).mpr (by norm_num)
-  have h2 : Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)) :=
-    (summable_nat_add_iff 1).mpr h
-  apply Summable.of_norm_bounded h2
-  intro j
-  change ‖chapter9SineFourierTwoTerm x j‖ ≤ (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)
-  change ‖Real.sin (2 * ((((j + 1 : ℕ)) : ℝ)) * x) / ((((j + 1 : ℕ)) : ℝ) ^ 2)‖ ≤ _
-  rw [Real.norm_eq_abs, abs_div]
-  have hsin : |Real.sin (2 * (((j + 1 : ℕ)) : ℝ) * x)| ≤ 1 := Real.abs_sin_le_one _
-  have hpos : (0 : ℝ) < ((((j + 1 : ℕ)) : ℝ) ^ 2) := by
-    apply pow_pos
-    exact Nat.cast_pos.mpr (Nat.succ_pos j)
-  rw [abs_of_pos hpos]
-  gcongr
+  exact (summable_nat_add_iff 1).mpr h
 
-private theorem aux_cosineThree_summable (x : ℝ) :
-    Summable (chapter9CosineFourierThreeTerm x) := by
+private theorem aux_one_div_cube_summable :
+    Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 3)) := by
   have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 3)) :=
     (Real.summable_one_div_nat_pow).mpr (by norm_num)
-  have h2 : Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 3)) :=
-    (summable_nat_add_iff 1).mpr h
-  apply Summable.of_norm_bounded h2
-  intro j
-  change ‖chapter9CosineFourierThreeTerm x j‖ ≤ (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 3)
-  change ‖Real.cos (2 * ((((j + 1 : ℕ)) : ℝ)) * x) / ((((j + 1 : ℕ)) : ℝ) ^ 3)‖ ≤ _
-  rw [Real.norm_eq_abs, abs_div]
-  have hcos : |Real.cos (2 * (((j + 1 : ℕ)) : ℝ) * x)| ≤ 1 := Real.abs_cos_le_one _
-  have hpos : (0 : ℝ) < ((((j + 1 : ℕ)) : ℝ) ^ 3) := by
-    apply pow_pos
-    exact Nat.cast_pos.mpr (Nat.succ_pos j)
-  rw [abs_of_pos hpos]
-  gcongr
+  exact (summable_nat_add_iff 1).mpr h
+
+private theorem aux_zetaThree_summable : Summable chapter9ZetaThreeTerm :=
+  aux_one_div_cube_summable
+
+private theorem aux_sine_term_norm_le (x : ℝ) (j : ℕ) :
+    ‖chapter9SineFourierTwoTerm x j‖ ≤ 1 / ((↑(j + 1 : ℕ) : ℝ) ^ 2) := by
+  unfold chapter9SineFourierTwoTerm
+  rw [norm_div, norm_pow, Real.norm_natCast, Real.norm_eq_abs]
+  exact div_le_div_of_nonneg_right (Real.abs_sin_le_one _) (by positivity)
+
+private theorem aux_cosine_term_norm_le (x : ℝ) (j : ℕ) :
+    ‖chapter9CosineFourierThreeTerm x j‖ ≤ 1 / ((↑(j + 1 : ℕ) : ℝ) ^ 3) := by
+  unfold chapter9CosineFourierThreeTerm
+  rw [norm_div, norm_pow, Real.norm_natCast, Real.norm_eq_abs]
+  exact div_le_div_of_nonneg_right (Real.abs_cos_le_one _) (by positivity)
+
+private theorem aux_sineTwo_summable (x : ℝ) : Summable (chapter9SineFourierTwoTerm x) :=
+  Summable.of_norm_bounded aux_one_div_sq_summable (aux_sine_term_norm_le x)
+
+private theorem aux_cosineThree_summable (x : ℝ) :
+    Summable (chapter9CosineFourierThreeTerm x) :=
+  Summable.of_norm_bounded aux_one_div_cube_summable (aux_cosine_term_norm_le x)
 
 /-- `2 ^ (2 * k) * (k !) ^ 2 / (2 * k + 1)! ≤ 1` for every natural number `k`. -/
 theorem two_pow_mul_factorial_sq_div_factorial_le_one (k : ℕ) :
@@ -172,62 +163,47 @@ theorem two_pow_mul_factorial_sq_div_factorial_le_one (k : ℕ) :
   rw [div_le_one hpos]
   exact hcast
 
-private theorem aux_factorial_summable (u : ℝ) : Summable (chapter9Entry23FactorialTerm u) := by
-  have hbase : Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by
-    have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
-      (Real.summable_one_div_nat_pow).mpr (by norm_num)
-    exact (summable_nat_add_iff 1).mpr h
-  apply Summable.of_norm_bounded hbase
-  intro k
-  have hsin_le : |Real.sin u ^ (2 * k + 2)| ≤ 1 := by
-    have h1 : |Real.sin u| ≤ 1 := Real.abs_sin_le_one _
-    have h0 : 0 ≤ |Real.sin u| := abs_nonneg _
-    calc |Real.sin u ^ (2 * k + 2)| = |Real.sin u| ^ (2 * k + 2) := by rw [abs_pow]
-      _ ≤ 1 := pow_le_one₀ h0 h1
-  have hden_pos : (0 : ℝ) < ((((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
-    apply pow_pos
-    exact Nat.cast_pos.mpr (by omega)
-  have hfact_pos : (0 : ℝ) < ((((2 * k + 1).factorial : ℕ)) : ℝ) :=
-    Nat.cast_pos.mpr (Nat.factorial_pos _)
-  change ‖chapter9Entry23FactorialTerm u k‖ ≤ (1 : ℝ) / ((((k + 1 : ℕ)) : ℝ) ^ 2)
-  unfold chapter9Entry23FactorialTerm
-  rw [Real.norm_eq_abs]
-  have h2pos : (0 : ℝ) ≤ (2 : ℝ) ^ (2 * k) := by positivity
-  have hkpos : (0 : ℝ) ≤ ((k.factorial : ℝ) ^ 2) := by positivity
-  have hnum_abs : |(2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) * Real.sin u ^ (2 * k + 2) /
-      ((((2 * k + 1).factorial : ℝ)) * (((2 * k + 2 : ℕ)) : ℝ) ^ 2)|
-      = ((2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) / (((2 * k + 1).factorial : ℝ)))
-        * (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
-    rw [abs_div, abs_mul, abs_mul, abs_mul,
-      abs_of_nonneg h2pos, abs_of_nonneg hkpos,
-      abs_of_pos hfact_pos, abs_of_nonneg (le_of_lt hden_pos)]
-    ring
-  rw [hnum_abs]
-  have hstep1 : |Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2
-      ≤ 1 / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 := by
-    gcongr
-  have hnn_sin_div : (0 : ℝ) ≤ |Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 :=
-    div_nonneg (abs_nonneg _) (le_of_lt hden_pos)
-  have hcoeff := two_pow_mul_factorial_sq_div_factorial_le_one k
-  have hmid : ((2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) / (((2 * k + 1).factorial : ℝ)))
-        * (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2)
-      ≤ 1 * (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
-    exact mul_le_mul_of_nonneg_right hcoeff hnn_sin_div
-  have hstep2 : ((2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) / (((2 * k + 1).factorial : ℝ)))
-        * (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2)
-      ≤ 1 / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 := by
-    calc _ ≤ 1 * (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2) := hmid
-      _ = |Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 := by ring
-      _ ≤ 1 / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 := hstep1
-  have hstep3 : (1 : ℝ) / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 ≤ 1 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-    apply one_div_le_one_div_of_le
-    · positivity
-    · have hle : ((((k + 1 : ℕ)) : ℝ)) ≤ ((((2 * k + 2 : ℕ)) : ℝ)) := by
-        apply Nat.cast_le.mpr
-        omega
-      gcongr
-  calc _ ≤ 1 / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 := hstep2
-    _ ≤ 1 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := hstep3
+private def auxA (k : ℕ) : ℝ :=
+  (2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) / (((2 * k + 1).factorial : ℝ))
+
+private theorem auxA_nonneg (k : ℕ) : 0 ≤ auxA k := by
+  unfold auxA
+  apply div_nonneg _ (Nat.cast_nonneg _)
+  apply mul_nonneg _ (sq_nonneg _)
+  positivity
+
+private theorem auxA_le_one (k : ℕ) : auxA k ≤ 1 := by
+  unfold auxA
+  exact two_pow_mul_factorial_sq_div_factorial_le_one k
+
+private theorem aux_factorial_eq (u : ℝ) (k : ℕ) :
+    chapter9Entry23FactorialTerm u k =
+      auxA k * Real.sin u ^ (2 * k + 2) / ((((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
+  unfold chapter9Entry23FactorialTerm auxA
+  have hfact_ne : ((((2 * k + 1).factorial : ℕ)) : ℝ) ≠ 0 := by
+    exact Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+  have h2k2_ne : ((((2 * k + 2 : ℕ)) : ℝ)) ≠ 0 := by
+    apply Nat.cast_ne_zero.mpr
+    omega
+  field_simp
+
+private theorem auxA_mul_pow_norm_le {s ρ : ℝ} (hs : |s| ≤ ρ) (k n : ℕ) :
+    ‖auxA k * s ^ n‖ ≤ ρ ^ n := by
+  rw [norm_mul, Real.norm_of_nonneg (auxA_nonneg k), norm_pow, Real.norm_eq_abs]
+  exact (mul_le_of_le_one_left (by positivity) (auxA_le_one k)).trans
+    (pow_le_pow_left₀ (abs_nonneg _) hs n)
+
+private theorem aux_factorial_term_norm_le (u : ℝ) (k : ℕ) :
+    ‖chapter9Entry23FactorialTerm u k‖ ≤ 1 / ((↑(k + 1 : ℕ) : ℝ) ^ 2) := by
+  rw [aux_factorial_eq, norm_div, norm_pow, Real.norm_natCast]
+  have hnum := auxA_mul_pow_norm_le (Real.abs_sin_le_one u) k (2 * k + 2)
+  rw [one_pow] at hnum
+  refine (div_le_div_of_nonneg_right hnum (by positivity)).trans ?_
+  apply one_div_le_one_div_of_le (by positivity)
+  exact pow_le_pow_left₀ (by positivity) (Nat.cast_le.mpr (by omega)) 2
+
+private theorem aux_factorial_summable (u : ℝ) : Summable (chapter9Entry23FactorialTerm u) :=
+  Summable.of_norm_bounded aux_one_div_sq_summable (aux_factorial_term_norm_le u)
 
 private theorem aux_factorial_term_zero (k : ℕ) :
     chapter9Entry23FactorialTerm 0 k = 0 := by
@@ -332,12 +308,8 @@ private theorem aux_rhs_even (y : ℝ) :
 private theorem aux_cosine_hasDerivAt (x : ℝ) :
     HasDerivAt (fun y => ∑' j : ℕ, chapter9CosineFourierThreeTerm y j)
       (-2 * ∑' j : ℕ, chapter9SineFourierTwoTerm x j) x := by
-  have hbase : Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by
-    have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
-      (Real.summable_one_div_nat_pow).mpr (by norm_num)
-    exact (summable_nat_add_iff 1).mpr h
   have hu : Summable (fun j : ℕ => 2 / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by
-    have h2 := hbase.mul_left 2
+    have h2 := aux_one_div_sq_summable.mul_left 2
     simp only [mul_one_div] at h2
     exact h2
   have hterm : ∀ j : ℕ, ∀ y : ℝ,
@@ -402,18 +374,6 @@ private theorem aux_cosine_hasDerivAt (x : ℝ) :
   rw [hderiv] at hmain
   exact hmain
 
-private theorem aux_one_div_sq_summable :
-    Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by
-  have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
-    (Real.summable_one_div_nat_pow).mpr (by norm_num)
-  exact (summable_nat_add_iff 1).mpr h
-
-private theorem aux_one_div_cube_summable :
-    Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 3)) := by
-  have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 3)) :=
-    (Real.summable_one_div_nat_pow).mpr (by norm_num)
-  exact (summable_nat_add_iff 1).mpr h
-
 private theorem aux_factorial_continuous :
     Continuous (fun u => ∑' k : ℕ, chapter9Entry23FactorialTerm u k) := by
   refine continuous_tsum ?_ aux_one_div_sq_summable ?_
@@ -425,62 +385,7 @@ private theorem aux_factorial_continuous :
     apply Continuous.mul
     · exact continuous_const
     · exact Real.continuous_sin.pow _
-  · intro k u
-    have hsin_le : |Real.sin u ^ (2 * k + 2)| ≤ 1 := by
-      have h1 : |Real.sin u| ≤ 1 := Real.abs_sin_le_one _
-      have h0 : 0 ≤ |Real.sin u| := abs_nonneg _
-      calc |Real.sin u ^ (2 * k + 2)| = |Real.sin u| ^ (2 * k + 2) := by rw [abs_pow]
-        _ ≤ 1 := pow_le_one₀ h0 h1
-    have hden_pos : (0 : ℝ) < ((((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
-      apply pow_pos
-      exact Nat.cast_pos.mpr (by omega)
-    have hfact_pos : (0 : ℝ) < ((((2 * k + 1).factorial : ℕ)) : ℝ) :=
-      Nat.cast_pos.mpr (Nat.factorial_pos _)
-    change ‖chapter9Entry23FactorialTerm u k‖ ≤ (1 : ℝ) / ((((k + 1 : ℕ)) : ℝ) ^ 2)
-    have hpoint : ‖chapter9Entry23FactorialTerm u k‖ ≤
-        1 / ((((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
-      change ‖(2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) * Real.sin u ^ (2 * k + 2) /
-        ((((2 * k + 1).factorial : ℝ)) * ((((2 * k + 2 : ℕ)) : ℝ) ^ 2))‖ ≤ _
-      have h2pos : (0 : ℝ) ≤ (2 : ℝ) ^ (2 * k) := by positivity
-      have hkpos : (0 : ℝ) ≤ ((k.factorial : ℝ) ^ 2) := by positivity
-      have hnum_abs : |(2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) *
-          Real.sin u ^ (2 * k + 2) /
-          ((((2 * k + 1).factorial : ℝ)) * (((2 * k + 2 : ℕ)) : ℝ) ^ 2)|
-          = ((2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) /
-            (((2 * k + 1).factorial : ℝ))) *
-            (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
-        rw [abs_div, abs_mul, abs_mul, abs_mul,
-          abs_of_nonneg h2pos, abs_of_nonneg hkpos,
-          abs_of_pos hfact_pos, abs_of_nonneg (le_of_lt hden_pos)]
-        ring
-      rw [Real.norm_eq_abs, hnum_abs]
-      have hstep1 : |Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2
-          ≤ 1 / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 := by
-        gcongr
-      have hnn_sin_div : (0 : ℝ) ≤
-          |Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 :=
-        div_nonneg (abs_nonneg _) (le_of_lt hden_pos)
-      have hcoeff := two_pow_mul_factorial_sq_div_factorial_le_one k
-      have hmid : ((2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) /
-          (((2 * k + 1).factorial : ℝ))) *
-            (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2)
-          ≤ 1 * (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
-        exact mul_le_mul_of_nonneg_right hcoeff hnn_sin_div
-      calc ((2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) /
-          (((2 * k + 1).factorial : ℝ))) *
-            (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2)
-          ≤ 1 * (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2) := hmid
-        _ = |Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 := by ring
-        _ ≤ 1 / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 := hstep1
-    have hstep3 : (1 : ℝ) / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 ≤
-        1 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-      apply one_div_le_one_div_of_le
-      · positivity
-      · have hle : ((((k + 1 : ℕ)) : ℝ)) ≤ ((((2 * k + 2 : ℕ)) : ℝ)) := by
-          apply Nat.cast_le.mpr
-          omega
-        gcongr
-    exact le_trans hpoint hstep3
+  · exact fun k u => aux_factorial_term_norm_le u k
 
 private theorem aux_sine_continuous :
     Continuous (fun y => ∑' j : ℕ, chapter9SineFourierTwoTerm y j) := by
@@ -490,17 +395,7 @@ private theorem aux_sine_continuous :
       Real.sin (2 * ((((j + 1 : ℕ)) : ℝ)) * y) / ((((j + 1 : ℕ)) : ℝ) ^ 2))
     apply Continuous.div_const
     exact Real.continuous_sin.comp (continuous_const.mul continuous_id')
-  · intro j y
-    change ‖chapter9SineFourierTwoTerm y j‖ ≤ (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)
-    change ‖Real.sin (2 * ((((j + 1 : ℕ)) : ℝ)) * y) / ((((j + 1 : ℕ)) : ℝ) ^ 2)‖ ≤ _
-    rw [Real.norm_eq_abs, abs_div]
-    have hsin : |Real.sin (2 * (((j + 1 : ℕ)) : ℝ) * y)| ≤ 1 :=
-      Real.abs_sin_le_one _
-    have hpos : (0 : ℝ) < ((((j + 1 : ℕ)) : ℝ) ^ 2) := by
-      apply pow_pos
-      exact Nat.cast_pos.mpr (Nat.succ_pos j)
-    rw [abs_of_pos hpos]
-    gcongr
+  · exact fun j y => aux_sine_term_norm_le y j
 
 private theorem aux_cosine_continuous :
     Continuous (fun y => ∑' j : ℕ, chapter9CosineFourierThreeTerm y j) := by
@@ -510,31 +405,7 @@ private theorem aux_cosine_continuous :
       Real.cos (2 * ((((j + 1 : ℕ)) : ℝ)) * y) / ((((j + 1 : ℕ)) : ℝ) ^ 3))
     apply Continuous.div_const
     exact Real.continuous_cos.comp (continuous_const.mul continuous_id')
-  · intro j y
-    change ‖chapter9CosineFourierThreeTerm y j‖ ≤
-      (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 3)
-    change ‖Real.cos (2 * ((((j + 1 : ℕ)) : ℝ)) * y) / ((((j + 1 : ℕ)) : ℝ) ^ 3)‖ ≤ _
-    rw [Real.norm_eq_abs, abs_div]
-    have hcos : |Real.cos (2 * (((j + 1 : ℕ)) : ℝ) * y)| ≤ 1 :=
-      Real.abs_cos_le_one _
-    have hpos : (0 : ℝ) < ((((j + 1 : ℕ)) : ℝ) ^ 3) := by
-      apply pow_pos
-      exact Nat.cast_pos.mpr (Nat.succ_pos j)
-    rw [abs_of_pos hpos]
-    gcongr
-
-private def auxA (k : ℕ) : ℝ :=
-  (2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) / (((2 * k + 1).factorial : ℝ))
-
-private theorem auxA_nonneg (k : ℕ) : 0 ≤ auxA k := by
-  unfold auxA
-  apply div_nonneg _ (Nat.cast_nonneg _)
-  apply mul_nonneg _ (sq_nonneg _)
-  positivity
-
-private theorem auxA_le_one (k : ℕ) : auxA k ≤ 1 := by
-  unfold auxA
-  exact two_pow_mul_factorial_sq_div_factorial_le_one k
+  · exact fun j y => aux_cosine_term_norm_le y j
 
 private theorem auxA_zero : auxA 0 = 1 := by
   unfold auxA
@@ -583,17 +454,6 @@ private theorem auxA_rec (k : ℕ) :
   rw [auxA_succ]
   field_simp
 
-private theorem aux_factorial_eq (u : ℝ) (k : ℕ) :
-    chapter9Entry23FactorialTerm u k =
-      auxA k * Real.sin u ^ (2 * k + 2) / ((((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
-  unfold chapter9Entry23FactorialTerm auxA
-  have hfact_ne : ((((2 * k + 1).factorial : ℕ)) : ℝ) ≠ 0 := by
-    exact Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have h2k2_ne : ((((2 * k + 2 : ℕ)) : ℝ)) ≠ 0 := by
-    apply Nat.cast_ne_zero.mpr
-    omega
-  field_simp
-
 private def auxP_term (s : ℝ) (k : ℕ) : ℝ := auxA k * s ^ (2 * k + 1)
 
 private def auxP (s : ℝ) : ℝ := ∑' k : ℕ, auxP_term s k
@@ -601,32 +461,15 @@ private def auxP (s : ℝ) : ℝ := ∑' k : ℕ, auxP_term s k
 private def auxPderiv_term (s : ℝ) (k : ℕ) : ℝ :=
   auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * s ^ (2 * k)
 
+private theorem aux_pow_two_mul_add_summable {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ < 1) (n : ℕ) :
+    Summable (fun k : ℕ => ρ ^ (2 * k + n)) :=
+  (summable_geometric_of_lt_one h0 h1).comp_injective (i := fun k : ℕ => 2 * k + n)
+    (by intro a b hab; dsimp at hab; omega)
+
 private theorem auxP_summable {s : ℝ} (hs : |s| < 1) :
-    Summable (auxP_term s) := by
-  have hr : |(|s| ^ 2)| < 1 := by
-    have hsq : |s| ^ 2 < 1 := by nlinarith [hs, abs_nonneg s]
-    have hnn : (0 : ℝ) ≤ |s| ^ 2 := by positivity
-    rwa [abs_of_nonneg hnn]
-  have hgeo : Summable (fun k : ℕ => (|s| ^ 2) ^ k) :=
-    summable_geometric_of_abs_lt_one hr
-  have hbound : Summable (fun k : ℕ => |s| * (|s| ^ 2) ^ k) := hgeo.mul_left |s|
-  apply Summable.of_norm_bounded hbound
-  intro k
-  have hA : ‖auxA k‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (auxA_nonneg k)]
-    exact auxA_le_one k
-  have hpow : (‖s ^ (2 * k + 1)‖) = |s| * (|s| ^ 2) ^ k := by
-    rw [norm_pow, Real.norm_eq_abs]
-    have e : |s| ^ (2 * k + 1) = |s| * (|s| ^ 2) ^ k := by
-      rw [pow_succ, ← pow_mul, mul_comm]
-    exact e
-  calc ‖auxP_term s k‖ = ‖auxA k‖ * ‖s ^ (2 * k + 1)‖ := by
-        unfold auxP_term
-        rw [norm_mul]
-    _ ≤ 1 * (|s| * (|s| ^ 2) ^ k) := by
-        rw [hpow]
-        exact mul_le_mul hA le_rfl (by positivity) (by positivity)
-    _ = |s| * (|s| ^ 2) ^ k := one_mul _
+    Summable (auxP_term s) :=
+  Summable.of_norm_bounded (aux_pow_two_mul_add_summable (abs_nonneg _) hs 1)
+    (fun k => auxA_mul_pow_norm_le le_rfl k (2 * k + 1))
 
 private theorem auxPderiv_bound_summable {rho : ℝ} (h0 : 0 ≤ rho) (h1 : rho < 1) :
     Summable (fun k : ℕ => ((((2 * k + 1 : ℕ)) : ℝ)) * rho ^ (2 * k)) := by
@@ -661,6 +504,11 @@ private theorem auxPderiv_bound_summable {rho : ℝ} (h0 : 0 ≤ rho) (h1 : rho 
     ring
   rw [heq]
   exact hsum
+
+private theorem auxPderiv_term_norm_le {s ρ : ℝ} (hs : |s| ≤ ρ) (k : ℕ) :
+    ‖auxPderiv_term s k‖ ≤ (↑(2 * k + 1 : ℕ) : ℝ) * ρ ^ (2 * k) := by
+  rw [auxPderiv_term, mul_comm (auxA k), mul_assoc, norm_mul, Real.norm_natCast]
+  exact mul_le_mul_of_nonneg_left (auxA_mul_pow_norm_le hs k _) (Nat.cast_nonneg _)
 
 private theorem auxP_hasDerivAt {s : ℝ} (hs : |s| < 1) :
     HasDerivAt auxP (∑' k : ℕ, auxPderiv_term s k) s := by
@@ -698,24 +546,7 @@ private theorem auxP_hasDerivAt {s : ℝ} (hs : |s| < 1) :
   have hbound : ∀ k : ℕ, ∀ y ∈ Set.Ioo (-rho) rho,
       ‖auxPderiv_term y k‖ ≤ ((((2 * k + 1 : ℕ)) : ℝ)) * rho ^ (2 * k) := by
     intro k y hy
-    have hyabs : |y| < rho := abs_lt.mpr (Set.mem_Ioo.mp hy)
-    have hyle : |y| ≤ rho := le_of_lt hyabs
-    have hA : ‖auxA k‖ ≤ 1 := by
-      rw [Real.norm_eq_abs, abs_of_nonneg (auxA_nonneg k)]
-      exact auxA_le_one k
-    have hnn1 : (0 : ℝ) ≤ ((((2 * k + 1 : ℕ)) : ℝ)) := Nat.cast_nonneg _
-    have hpow_le : |y| ^ (2 * k) ≤ rho ^ (2 * k) :=
-      pow_le_pow_left₀ (abs_nonneg _) hyle _
-    unfold auxPderiv_term
-    rw [norm_mul, norm_mul, norm_pow, Real.norm_eq_abs]
-    have h2 : ‖((((2 * k + 1 : ℕ)) : ℝ))‖ = ((((2 * k + 1 : ℕ)) : ℝ)) := by
-      rw [Real.norm_eq_abs, abs_of_nonneg hnn1]
-    rw [h2]
-    calc ‖auxA k‖ * ((((2 * k + 1 : ℕ)) : ℝ)) * |y| ^ (2 * k)
-        ≤ 1 * ((((2 * k + 1 : ℕ)) : ℝ)) * rho ^ (2 * k) := by
-          apply mul_le_mul _ hpow_le (by positivity) (by positivity)
-          exact mul_le_mul_of_nonneg_right hA hnn1
-      _ = ((((2 * k + 1 : ℕ)) : ℝ)) * rho ^ (2 * k) := by ring
+    exact auxPderiv_term_norm_le (abs_lt.mpr hy).le k
   have hmain := hasDerivAt_tsum_of_isPreconnected hu isOpen_Ioo
     (convex_Ioo (-rho) rho).isPreconnected hterm hbound hsmem
     (auxP_summable hs) hsmem
@@ -729,147 +560,27 @@ private theorem auxPderiv_summable {s : ℝ} (hs : |s| < 1) :
     Summable (auxPderiv_term s) := by
   have hbound : Summable (fun k : ℕ => ((((2 * k + 1 : ℕ)) : ℝ)) * |s| ^ (2 * k)) :=
     auxPderiv_bound_summable (abs_nonneg _) hs
-  apply Summable.of_norm_bounded hbound
-  intro k
-  have hA : ‖auxA k‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (auxA_nonneg k)]
-    exact auxA_le_one k
-  have hnn1 : (0 : ℝ) ≤ ((((2 * k + 1 : ℕ)) : ℝ)) := Nat.cast_nonneg _
-  have h2 : ‖((((2 * k + 1 : ℕ)) : ℝ))‖ = ((((2 * k + 1 : ℕ)) : ℝ)) := by
-    rw [Real.norm_eq_abs, abs_of_nonneg hnn1]
-  have hpow : (‖s ^ (2 * k)‖) = |s| ^ (2 * k) := by
-    rw [norm_pow, Real.norm_eq_abs]
-  unfold auxPderiv_term
-  rw [norm_mul, norm_mul, h2, hpow]
-  calc ‖auxA k‖ * ((((2 * k + 1 : ℕ)) : ℝ)) * |s| ^ (2 * k)
-      ≤ 1 * ((((2 * k + 1 : ℕ)) : ℝ)) * |s| ^ (2 * k) := by
-        apply mul_le_mul_of_nonneg_right _ (by positivity)
-        exact mul_le_mul_of_nonneg_right hA hnn1
-    _ = ((((2 * k + 1 : ℕ)) : ℝ)) * |s| ^ (2 * k) := by ring
+  exact Summable.of_norm_bounded hbound (fun k => auxPderiv_term_norm_le le_rfl k)
+
+private theorem auxPderiv_term_succ (s : ℝ) (k : ℕ) :
+    auxPderiv_term s (k + 1) = s ^ 2 * auxPderiv_term s k + s * auxP_term s k := by
+  unfold auxPderiv_term auxP_term
+  rw [show 2 * (k + 1) = 2 * k + 2 by omega, mul_comm (auxA (k + 1)), auxA_rec]
+  push_cast
+  ring
 
 private theorem auxP_ode {s : ℝ} (hs : |s| < 1) :
     (1 - s ^ 2) * (∑' k : ℕ, auxPderiv_term s k) - s * (∑' k : ℕ, auxP_term s k) = 1 := by
   have hf : Summable (auxPderiv_term s) := auxPderiv_summable hs
   have hp : Summable (auxP_term s) := auxP_summable hs
-  have hg : Summable (fun k : ℕ => auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * s ^ (2 * k + 2)) := by
-    have h := hf.mul_right (s ^ 2)
-    have heq : (fun k : ℕ => auxPderiv_term s k * s ^ 2) =
-        (fun k : ℕ => auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * s ^ (2 * k + 2)) := by
-      funext k
-      unfold auxPderiv_term
-      have e : s ^ (2 * k) * s ^ 2 = s ^ (2 * k + 2) := by
-        rw [← pow_add]
-      calc auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * s ^ (2 * k) * s ^ 2
-          = auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * (s ^ (2 * k) * s ^ 2) := by ring
-        _ = auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * s ^ (2 * k + 2) := by rw [e]
-    rwa [heq] at h
-  have hh : Summable (fun k : ℕ => auxA k * s ^ (2 * k + 2)) := by
-    have h := hp.mul_right s
-    have heq : (fun k : ℕ => auxP_term s k * s) =
-        (fun k : ℕ => auxA k * s ^ (2 * k + 2)) := by
-      funext k
-      unfold auxP_term
-      have e : s ^ (2 * k + 1) * s = s ^ (2 * k + 2) := by
-        have h2 : 2 * k + 2 = (2 * k + 1) + 1 := by omega
-        rw [h2]
-        exact (pow_succ s _).symm
-      calc auxA k * s ^ (2 * k + 1) * s
-          = auxA k * (s ^ (2 * k + 1) * s) := by ring
-        _ = auxA k * s ^ (2 * k + 2) := by rw [e]
-    rwa [heq] at h
-  have hj : Summable (fun k : ℕ => auxA k * ((((2 * k + 2 : ℕ)) : ℝ)) * s ^ (2 * k + 2)) := by
-    have h := hg.add hh
-    have heq : (fun k : ℕ => auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * s ^ (2 * k + 2) +
-        auxA k * s ^ (2 * k + 2)) =
-        (fun k : ℕ => auxA k * ((((2 * k + 2 : ℕ)) : ℝ)) * s ^ (2 * k + 2)) := by
-      funext k
-      have hcast : ((((2 * k + 2 : ℕ)) : ℝ)) = ((((2 * k + 1 : ℕ)) : ℝ)) + 1 := by
-        have h2 : (2 * k + 2 : ℕ) = (2 * k + 1) + 1 := by omega
-        rw [h2]
-        push_cast
-        ring
-      rw [hcast]
-      ring
-    rwa [heq] at h
-  have hs2 : s ^ 2 * (∑' k : ℕ, auxPderiv_term s k) =
-      ∑' k : ℕ, (auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * s ^ (2 * k + 2)) := by
-    rw [← tsum_mul_left]
-    apply tsum_congr
-    intro k
-    unfold auxPderiv_term
-    have e : s ^ 2 * s ^ (2 * k) = s ^ (2 * k + 2) := by
-      have h2 : 2 + 2 * k = 2 * k + 2 := by ring
-      calc s ^ 2 * s ^ (2 * k) = s ^ (2 + 2 * k) := by rw [← pow_add]
-        _ = s ^ (2 * k + 2) := by rw [h2]
-    calc s ^ 2 * (auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * s ^ (2 * k))
-        = auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * (s ^ 2 * s ^ (2 * k)) := by ring
-      _ = auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * s ^ (2 * k + 2) := by rw [e]
-  have hsp : s * (∑' k : ℕ, auxP_term s k) =
-      ∑' k : ℕ, (auxA k * s ^ (2 * k + 2)) := by
-    rw [← tsum_mul_left]
-    apply tsum_congr
-    intro k
-    unfold auxP_term
-    have e : s * s ^ (2 * k + 1) = s ^ (2 * k + 2) := by
-      have h2 : 2 * k + 2 = (2 * k + 1) + 1 := by omega
-      calc s * s ^ (2 * k + 1) = s ^ (2 * k + 1) * s := by ring
-        _ = s ^ ((2 * k + 1) + 1) := (pow_succ s _).symm
-        _ = s ^ (2 * k + 2) := by rw [← h2]
-    calc s * (auxA k * s ^ (2 * k + 1))
-        = auxA k * (s * s ^ (2 * k + 1)) := by ring
-      _ = auxA k * s ^ (2 * k + 2) := by rw [e]
-  have hgh : (∑' k : ℕ, (auxA k * ((((2 * k + 2 : ℕ)) : ℝ)) * s ^ (2 * k + 2))) =
-      (∑' k : ℕ, (auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * s ^ (2 * k + 2))) +
-        ∑' k : ℕ, (auxA k * s ^ (2 * k + 2)) := by
-    have h := hg.tsum_add hh
-    have heq : (fun k : ℕ => auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * s ^ (2 * k + 2) +
-        auxA k * s ^ (2 * k + 2)) =
-        (fun k : ℕ => auxA k * ((((2 * k + 2 : ℕ)) : ℝ)) * s ^ (2 * k + 2)) := by
-      funext k
-      have hcast : ((((2 * k + 2 : ℕ)) : ℝ)) = ((((2 * k + 1 : ℕ)) : ℝ)) + 1 := by
-        have h2 : (2 * k + 2 : ℕ) = (2 * k + 1) + 1 := by omega
-        rw [h2]
-        push_cast
-        ring
-      rw [hcast]
-      ring
-    rw [← heq, h]
   have hf0 : auxPderiv_term s 0 = 1 := by
     unfold auxPderiv_term
     rw [auxA_zero]
     norm_num
   have hshift := hf.tsum_eq_zero_add
-  rw [hf0] at hshift
-  have htail : (∑' k : ℕ, auxPderiv_term s (k + 1)) =
-      ∑' k : ℕ, (auxA k * ((((2 * k + 2 : ℕ)) : ℝ)) * s ^ (2 * k + 2)) := by
-    apply tsum_congr
-    intro k
-    unfold auxPderiv_term
-    have hn : 2 * (k + 1) + 1 = 2 * k + 3 := by omega
-    have hcast : ((((2 * (k + 1) + 1 : ℕ)) : ℝ)) = ((((2 * k + 3 : ℕ)) : ℝ)) := by
-      rw [hn]
-    have hexp : 2 * (k + 1) = 2 * k + 2 := by ring
-    rw [hcast, hexp]
-    have hrec := auxA_rec k
-    calc auxA (k + 1) * ((((2 * k + 3 : ℕ)) : ℝ)) * s ^ (2 * k + 2)
-        = ((((2 * k + 3 : ℕ)) : ℝ)) * auxA (k + 1) * s ^ (2 * k + 2) := by ring
-      _ = ((((2 * k + 2 : ℕ)) : ℝ)) * auxA k * s ^ (2 * k + 2) := by rw [hrec]
-      _ = auxA k * ((((2 * k + 2 : ℕ)) : ℝ)) * s ^ (2 * k + 2) := by ring
-  rw [htail] at hshift
-  calc (1 - s ^ 2) * (∑' k : ℕ, auxPderiv_term s k) - s * (∑' k : ℕ, auxP_term s k)
-      = (∑' k : ℕ, auxPderiv_term s k) - s ^ 2 * (∑' k : ℕ, auxPderiv_term s k) -
-        s * (∑' k : ℕ, auxP_term s k) := by ring
-    _ = (∑' k : ℕ, auxPderiv_term s k) -
-        (∑' k : ℕ, (auxA k * ((((2 * k + 1 : ℕ)) : ℝ)) * s ^ (2 * k + 2)) +
-          ∑' k : ℕ, (auxA k * s ^ (2 * k + 2))) := by
-        rw [hs2, hsp]
-        ring
-    _ = (∑' k : ℕ, auxPderiv_term s k) -
-        ∑' k : ℕ, (auxA k * ((((2 * k + 2 : ℕ)) : ℝ)) * s ^ (2 * k + 2)) := by
-        rw [← hgh]
-    _ = 1 := by
-        rw [hshift]
-        ring
+  rw [hf0, tsum_congr (auxPderiv_term_succ s),
+    (hf.mul_left (s ^ 2)).tsum_add (hp.mul_left s), tsum_mul_left, tsum_mul_left] at hshift
+  linear_combination hshift
 
 private theorem aux_sin_abs_lt_one {x : ℝ} (hx : x ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2)) :
     |Real.sin x| < 1 := by
@@ -938,6 +649,15 @@ private theorem auxK_hasDerivAt {x : ℝ}
   rw [hval] at hmul
   exact hmul
 
+private theorem aux_eq_zero_of_deriv_eq_zero {f : ℝ → ℝ} (h0 : f 0 = 0)
+    (hd : ∀ y ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2), HasDerivAt f 0 y)
+    {x : ℝ} (hx : x ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2)) : f x = 0 := by
+  have hmem : (0 : ℝ) ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) :=
+    ⟨neg_lt_zero.mpr Real.pi_div_two_pos, Real.pi_div_two_pos⟩
+  exact (isOpen_Ioo.is_const_of_deriv_eq_zero (convex_Ioo _ _).isPreconnected
+    (fun y hy => (hd y hy).differentiableAt.differentiableWithinAt)
+    (fun y hy => (hd y hy).deriv) hx hmem).trans h0
+
 private theorem auxK_eq {x : ℝ} (hx : x ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2)) :
     auxK x = x := by
   have hDderiv : ∀ y ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2),
@@ -946,59 +666,7 @@ private theorem auxK_eq {x : ℝ} (hx : x ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi 
     have h := (auxK_hasDerivAt hy).sub (hasDerivAt_id y)
     simp only [sub_self] at h
     exact h
-  have hDcont : ∀ y ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2),
-      ContinuousAt (fun y => auxK y - y) y := fun y hy => (hDderiv y hy).continuousAt
-  by_cases hx0 : x = 0
-  · subst hx0
-    exact auxK_zero
-  · rcases lt_or_gt_of_ne hx0 with hneg | hpos
-    · have hIcc_sub : Set.Icc x 0 ⊆ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-        intro y hy
-        have hy1 : x ≤ y := (Set.mem_Icc.mp hy).1
-        have hy2 : y ≤ 0 := (Set.mem_Icc.mp hy).2
-        have hx1 : -(Real.pi / 2) < x := (Set.mem_Ioo.mp hx).1
-        have hx2 : x < Real.pi / 2 := (Set.mem_Ioo.mp hx).2
-        constructor <;> linarith [Real.pi_pos]
-      have hcont : ContinuousOn (fun y => auxK y - y) (Set.Icc x 0) := by
-        intro y hy
-        exact (hDcont y (hIcc_sub hy)).continuousWithinAt
-      have hderiv : ∀ y ∈ Set.Ioo x 0, HasDerivAt (fun y => auxK y - y) 0 y := by
-        intro y hy
-        have hyIcc : y ∈ Set.Icc x 0 :=
-          ⟨le_of_lt (Set.mem_Ioo.mp hy).1, le_of_lt (Set.mem_Ioo.mp hy).2⟩
-        exact hDderiv y (hIcc_sub hyIcc)
-      obtain ⟨c, _, hc⟩ :=
-        exists_hasDerivAt_eq_slope (fun y => auxK y - y) (fun _ => 0) hneg hcont hderiv
-      rw [auxK_zero, sub_self (0 : ℝ), zero_sub (auxK x - x)] at hc
-      have hne : (0 : ℝ) - x ≠ 0 := ne_of_gt (by linarith)
-      have h0 : (-(auxK x - x)) / (0 - x) = 0 := hc.symm
-      rw [div_eq_zero_iff] at h0
-      have hnum : -(auxK x - x) = 0 := h0.resolve_right hne
-      have hDx : auxK x - x = 0 := neg_eq_zero.mp hnum
-      exact sub_eq_zero.mp hDx
-    · have hIcc_sub : Set.Icc 0 x ⊆ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-        intro y hy
-        have hy1 : 0 ≤ y := (Set.mem_Icc.mp hy).1
-        have hy2 : y ≤ x := (Set.mem_Icc.mp hy).2
-        have hx1 : -(Real.pi / 2) < x := (Set.mem_Ioo.mp hx).1
-        have hx2 : x < Real.pi / 2 := (Set.mem_Ioo.mp hx).2
-        constructor <;> linarith [Real.pi_pos]
-      have hcont : ContinuousOn (fun y => auxK y - y) (Set.Icc 0 x) := by
-        intro y hy
-        exact (hDcont y (hIcc_sub hy)).continuousWithinAt
-      have hderiv : ∀ y ∈ Set.Ioo 0 x, HasDerivAt (fun y => auxK y - y) 0 y := by
-        intro y hy
-        have hyIcc : y ∈ Set.Icc 0 x :=
-          ⟨le_of_lt (Set.mem_Ioo.mp hy).1, le_of_lt (Set.mem_Ioo.mp hy).2⟩
-        exact hDderiv y (hIcc_sub hyIcc)
-      obtain ⟨c, _, hc⟩ :=
-        exists_hasDerivAt_eq_slope (fun y => auxK y - y) (fun _ => 0) hpos hcont hderiv
-      rw [auxK_zero, sub_self (0 : ℝ), sub_zero (auxK x - x)] at hc
-      have hne : (x : ℝ) - 0 ≠ 0 := ne_of_gt (by linarith)
-      have h0 : (auxK x - x) / (x - 0) = 0 := hc.symm
-      rw [div_eq_zero_iff] at h0
-      have hnum : auxK x - x = 0 := h0.resolve_right hne
-      exact sub_eq_zero.mp hnum
+  exact sub_eq_zero.mp (aux_eq_zero_of_deriv_eq_zero (by simp [auxK_zero]) hDderiv hx)
 
 private theorem aux_sin_abs_le_sin_c {c : ℝ} (hc0 : 0 < c) (hc1 : c < Real.pi / 2)
     {y : ℝ} (hy : y ∈ Set.Ioo (-c) c) : |Real.sin y| ≤ Real.sin c := by
@@ -1031,75 +699,36 @@ private def auxH_term (x : ℝ) (k : ℕ) : ℝ :=
 
 private def auxH (x : ℝ) : ℝ := ∑' k : ℕ, auxH_term x k
 
+private theorem auxA_mul_pow_div_norm_le {s ρ : ℝ} (hs : |s| ≤ ρ) (k n : ℕ) :
+    ‖auxA k * s ^ n / (↑(2 * k + 2 : ℕ) : ℝ)‖ ≤ ρ ^ n := by
+  rw [norm_div, Real.norm_natCast]
+  exact (div_le_self (norm_nonneg _) (Nat.one_le_cast.mpr (by omega))).trans
+    (auxA_mul_pow_norm_le hs k n)
+
 private theorem auxH_summable {x : ℝ}
     (hx : x ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2)) :
     Summable (auxH_term x) := by
   have hsin : |Real.sin x| < 1 := aux_sin_abs_lt_one hx
-  have hr : |(|Real.sin x| ^ 2)| < 1 := by
-    have hsq : |Real.sin x| ^ 2 < 1 := by nlinarith [hsin, abs_nonneg (Real.sin x)]
-    have hnn : (0 : ℝ) ≤ |Real.sin x| ^ 2 := by positivity
-    rwa [abs_of_nonneg hnn]
-  have hgeo : Summable (fun k : ℕ => (|Real.sin x| ^ 2) ^ k) :=
-    summable_geometric_of_abs_lt_one hr
-  have hbound : Summable (fun k : ℕ => |Real.sin x| ^ (2 * k + 2)) := by
-    have h := hgeo.mul_left (|Real.sin x| ^ 2)
-    have heq : (fun k : ℕ => |Real.sin x| ^ 2 * (|Real.sin x| ^ 2) ^ k) =
-        (fun k : ℕ => |Real.sin x| ^ (2 * k + 2)) := by
-      funext k
-      have e1 : (|Real.sin x| ^ 2) ^ k = |Real.sin x| ^ (2 * k) := by
-        rw [← pow_mul]
-      rw [e1]
-      have e2 : (2 : ℕ) + 2 * k = 2 * k + 2 := by ring
-      calc |Real.sin x| ^ 2 * |Real.sin x| ^ (2 * k)
-          = |Real.sin x| ^ (2 + 2 * k) := by rw [← pow_add]
-        _ = |Real.sin x| ^ (2 * k + 2) := by rw [e2]
-    rwa [heq] at h
-  apply Summable.of_norm_bounded hbound
-  intro k
-  have hA : ‖auxA k‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (auxA_nonneg k)]
-    exact auxA_le_one k
-  have hpos : (0 : ℝ) < ((((2 * k + 2 : ℕ)) : ℝ)) := by
-    apply Nat.cast_pos.mpr
-    omega
-  have hle1 : (1 : ℝ) ≤ ((((2 * k + 2 : ℕ)) : ℝ)) := by
-    have h : (1 : ℕ) ≤ 2 * k + 2 := by omega
-    exact_mod_cast h
-  have hdiv : (1 : ℝ) / ((((2 * k + 2 : ℕ)) : ℝ)) ≤ 1 := (div_le_one hpos).mpr hle1
-  have hnn1 : (0 : ℝ) ≤ ((((2 * k + 2 : ℕ)) : ℝ)) := le_of_lt hpos
-  have hnormb : ‖((((2 * k + 2 : ℕ)) : ℝ))‖ = ((((2 * k + 2 : ℕ)) : ℝ)) := by
-    rw [Real.norm_eq_abs, abs_of_nonneg hnn1]
-  have hpow : (‖Real.sin x ^ (2 * k + 2)‖) = |Real.sin x| ^ (2 * k + 2) := by
-    rw [norm_pow, Real.norm_eq_abs]
-  unfold auxH_term
-  rw [norm_div, norm_mul, hnormb, hpow]
-  have hnn_pow : (0 : ℝ) ≤ |Real.sin x| ^ (2 * k + 2) := by positivity
-  calc ‖auxA k‖ * |Real.sin x| ^ (2 * k + 2) / ((((2 * k + 2 : ℕ)) : ℝ))
-      = (‖auxA k‖ * |Real.sin x| ^ (2 * k + 2)) * (1 / ((((2 * k + 2 : ℕ)) : ℝ))) := by
-        ring
-    _ ≤ (1 * |Real.sin x| ^ (2 * k + 2)) * 1 := by
-        apply mul_le_mul _ hdiv (by positivity) (by positivity)
-        exact mul_le_mul_of_nonneg_right hA hnn_pow
-    _ = |Real.sin x| ^ (2 * k + 2) := by ring
+  exact Summable.of_norm_bounded (aux_pow_two_mul_add_summable (abs_nonneg _) hsin 2)
+    (fun k => auxA_mul_pow_div_norm_le le_rfl k (2 * k + 2))
 
-private theorem aux_pow_odd_summable {rho : ℝ} (h0 : 0 ≤ rho) (h1 : rho < 1) :
-    Summable (fun k : ℕ => rho ^ (2 * k + 1)) := by
-  have hr : |(rho ^ 2)| < 1 := by
-    have hsq : rho ^ 2 < 1 := by nlinarith [h0, h1, sq_nonneg rho]
-    have hnn : (0 : ℝ) ≤ rho ^ 2 := by positivity
-    rwa [abs_of_nonneg hnn]
-  have hgeo : Summable (fun k : ℕ => (rho ^ 2) ^ k) :=
-    summable_geometric_of_abs_lt_one hr
-  have h := hgeo.mul_left rho
-  have heq : (fun k : ℕ => rho * (rho ^ 2) ^ k) =
-      (fun k : ℕ => rho ^ (2 * k + 1)) := by
-    funext k
-    have e1 : (rho ^ 2) ^ k = rho ^ (2 * k) := by
-      rw [← pow_mul]
-    rw [e1]
-    calc rho * rho ^ (2 * k) = rho ^ (2 * k) * rho := by ring
-      _ = rho ^ (2 * k + 1) := (pow_succ rho _).symm
-  rwa [heq] at h
+private theorem auxH_term_hasDerivAt (k : ℕ) (y : ℝ) :
+    HasDerivAt (fun y => auxH_term y k) (Real.cos y * auxP_term (Real.sin y) k) y := by
+  unfold auxH_term auxP_term
+  have hDne : ((((2 * k + 2 : ℕ)) : ℝ)) ≠ 0 := by
+    apply Nat.cast_ne_zero.mpr
+    omega
+  have hsub : 2 * k + 2 - 1 = 2 * k + 1 := by omega
+  have hpow0 := (Real.hasDerivAt_sin y).pow (2 * k + 2)
+  rw [hsub] at hpow0
+  have hmul := hpow0.const_mul (auxA k)
+  have hdiv := hmul.div_const ((((2 * k + 2 : ℕ)) : ℝ))
+  have heq : (auxA k * ((((2 * k + 2 : ℕ)) : ℝ) * Real.sin y ^ (2 * k + 1) *
+      Real.cos y)) / ((((2 * k + 2 : ℕ)) : ℝ)) =
+      Real.cos y * (auxA k * Real.sin y ^ (2 * k + 1)) := by
+    field_simp
+  rw [heq] at hdiv
+  exact hdiv
 
 private theorem auxH_hasDerivAt {x₀ : ℝ}
     (hx₀ : x₀ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2)) :
@@ -1122,45 +751,17 @@ private theorem auxH_hasDerivAt {x₀ : ℝ}
   have hrho0 : 0 ≤ rho := hsin_b.1
   have hrho1 : rho < 1 := hsin_b.2
   have hu : Summable (fun k : ℕ => rho ^ (2 * k + 1)) :=
-    aux_pow_odd_summable hrho0 hrho1
+    aux_pow_two_mul_add_summable hrho0 hrho1 1
   have hterm : ∀ k : ℕ, ∀ y ∈ Set.Ioo (-c) c,
       HasDerivAt (fun y => auxH_term y k)
-        (Real.cos y * auxP_term (Real.sin y) k) y := by
-    intro k y _
-    unfold auxH_term auxP_term
-    have hDne : ((((2 * k + 2 : ℕ)) : ℝ)) ≠ 0 := by
-      apply Nat.cast_ne_zero.mpr
-      omega
-    have hsub : 2 * k + 2 - 1 = 2 * k + 1 := by omega
-    have hpow0 := (Real.hasDerivAt_sin y).pow (2 * k + 2)
-    rw [hsub] at hpow0
-    have hmul := hpow0.const_mul (auxA k)
-    have hdiv := hmul.div_const ((((2 * k + 2 : ℕ)) : ℝ))
-    have heq : (auxA k * ((((2 * k + 2 : ℕ)) : ℝ) * Real.sin y ^ (2 * k + 1) *
-        Real.cos y)) / ((((2 * k + 2 : ℕ)) : ℝ)) =
-        Real.cos y * (auxA k * Real.sin y ^ (2 * k + 1)) := by
-      field_simp
-    rw [heq] at hdiv
-    exact hdiv
+        (Real.cos y * auxP_term (Real.sin y) k) y := fun k y _ => auxH_term_hasDerivAt k y
   have hbound : ∀ k : ℕ, ∀ y ∈ Set.Ioo (-c) c,
       ‖Real.cos y * auxP_term (Real.sin y) k‖ ≤ rho ^ (2 * k + 1) := by
     intro k y hy
     have hsin_le : |Real.sin y| ≤ rho := aux_sin_abs_le_sin_c hc0 hc1 hy
-    have hA : ‖auxA k‖ ≤ 1 := by
-      rw [Real.norm_eq_abs, abs_of_nonneg (auxA_nonneg k)]
-      exact auxA_le_one k
-    have hcos : ‖Real.cos y‖ ≤ 1 := by
-      rw [Real.norm_eq_abs]
-      exact Real.abs_cos_le_one _
-    have hpow_le : |Real.sin y| ^ (2 * k + 1) ≤ rho ^ (2 * k + 1) :=
-      pow_le_pow_left₀ (abs_nonneg _) hsin_le _
-    unfold auxP_term
-    rw [norm_mul, norm_mul, norm_pow, Real.norm_eq_abs]
-    calc ‖Real.cos y‖ * (‖auxA k‖ * |Real.sin y| ^ (2 * k + 1))
-        ≤ 1 * (1 * rho ^ (2 * k + 1)) := by
-          apply mul_le_mul hcos _ (by positivity) (by positivity)
-          apply mul_le_mul hA hpow_le (by positivity) (by positivity)
-      _ = rho ^ (2 * k + 1) := by ring
+    rw [norm_mul, Real.norm_eq_abs]
+    exact (mul_le_of_le_one_left (norm_nonneg _) (Real.abs_cos_le_one _)).trans
+      (auxA_mul_pow_norm_le hsin_le k (2 * k + 1))
   have hmain := hasDerivAt_tsum_of_isPreconnected hu isOpen_Ioo
     (convex_Ioo (-c) c).isPreconnected hterm hbound hxmem
     (auxH_summable (by
@@ -1210,68 +811,7 @@ private theorem auxH_eq {x : ℝ} (hx : x ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi 
     have h := (auxH_hasDerivAt hy).sub (hsq y)
     simp only [sub_self] at h
     exact h
-  have hDcont : ∀ y ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2),
-      ContinuousAt (fun y => auxH y - y ^ 2 / 2) y :=
-    fun y hy => (hDderiv y hy).continuousAt
-  have hD0 : (fun y => auxH y - y ^ 2 / 2) 0 = 0 := by
-    simp [auxH_zero]
-  by_cases hx0 : x = 0
-  · subst hx0
-    simp [auxH_zero]
-  · rcases lt_or_gt_of_ne hx0 with hneg | hpos
-    · have hIcc_sub : Set.Icc x 0 ⊆ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-        intro y hy
-        have hy1 : x ≤ y := (Set.mem_Icc.mp hy).1
-        have hy2 : y ≤ 0 := (Set.mem_Icc.mp hy).2
-        have hx1 : -(Real.pi / 2) < x := (Set.mem_Ioo.mp hx).1
-        have hx2 : x < Real.pi / 2 := (Set.mem_Ioo.mp hx).2
-        constructor <;> linarith [Real.pi_pos]
-      have hcont : ContinuousOn (fun y => auxH y - y ^ 2 / 2) (Set.Icc x 0) := by
-        intro y hy
-        exact (hDcont y (hIcc_sub hy)).continuousWithinAt
-      have hderiv : ∀ y ∈ Set.Ioo x 0,
-          HasDerivAt (fun y => auxH y - y ^ 2 / 2) 0 y := by
-        intro y hy
-        have hyIcc : y ∈ Set.Icc x 0 :=
-          ⟨le_of_lt (Set.mem_Ioo.mp hy).1, le_of_lt (Set.mem_Ioo.mp hy).2⟩
-        exact hDderiv y (hIcc_sub hyIcc)
-      obtain ⟨c, _, hc⟩ :=
-        exists_hasDerivAt_eq_slope (fun y => auxH y - y ^ 2 / 2) (fun _ => 0)
-          hneg hcont hderiv
-      have hD0' : auxH 0 - (0 : ℝ) ^ 2 / 2 = 0 := by simp [auxH_zero]
-      rw [hD0', zero_sub (auxH x - x ^ 2 / 2)] at hc
-      have hne : (0 : ℝ) - x ≠ 0 := ne_of_gt (by linarith)
-      have h0 : (-(auxH x - x ^ 2 / 2)) / (0 - x) = 0 := hc.symm
-      rw [div_eq_zero_iff] at h0
-      have hnum : -(auxH x - x ^ 2 / 2) = 0 := h0.resolve_right hne
-      have hDx : auxH x - x ^ 2 / 2 = 0 := neg_eq_zero.mp hnum
-      exact sub_eq_zero.mp hDx
-    · have hIcc_sub : Set.Icc 0 x ⊆ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-        intro y hy
-        have hy1 : 0 ≤ y := (Set.mem_Icc.mp hy).1
-        have hy2 : y ≤ x := (Set.mem_Icc.mp hy).2
-        have hx1 : -(Real.pi / 2) < x := (Set.mem_Ioo.mp hx).1
-        have hx2 : x < Real.pi / 2 := (Set.mem_Ioo.mp hx).2
-        constructor <;> linarith [Real.pi_pos]
-      have hcont : ContinuousOn (fun y => auxH y - y ^ 2 / 2) (Set.Icc 0 x) := by
-        intro y hy
-        exact (hDcont y (hIcc_sub hy)).continuousWithinAt
-      have hderiv : ∀ y ∈ Set.Ioo 0 x,
-          HasDerivAt (fun y => auxH y - y ^ 2 / 2) 0 y := by
-        intro y hy
-        have hyIcc : y ∈ Set.Icc 0 x :=
-          ⟨le_of_lt (Set.mem_Ioo.mp hy).1, le_of_lt (Set.mem_Ioo.mp hy).2⟩
-        exact hDderiv y (hIcc_sub hyIcc)
-      obtain ⟨c, _, hc⟩ :=
-        exists_hasDerivAt_eq_slope (fun y => auxH y - y ^ 2 / 2) (fun _ => 0)
-          hpos hcont hderiv
-      have hD0' : auxH 0 - (0 : ℝ) ^ 2 / 2 = 0 := by simp [auxH_zero]
-      rw [hD0', sub_zero (auxH x - x ^ 2 / 2)] at hc
-      have hne : (x : ℝ) - 0 ≠ 0 := ne_of_gt (by linarith)
-      have h0 : (auxH x - x ^ 2 / 2) / (x - 0) = 0 := hc.symm
-      rw [div_eq_zero_iff] at h0
-      have hnum : auxH x - x ^ 2 / 2 = 0 := h0.resolve_right hne
-      exact sub_eq_zero.mp hnum
+  exact sub_eq_zero.mp (aux_eq_zero_of_deriv_eq_zero (by simp [auxH_zero]) hDderiv hx)
 
 private def auxF (x : ℝ) : ℝ := ∑' k : ℕ, chapter9Entry23FactorialTerm x k
 
@@ -1301,72 +841,23 @@ private theorem auxF_hasDerivAt {x₀ : ℝ} (hx₀ : x₀ ∈ Set.Ioo 0 (Real.p
   have hrho0 : 0 ≤ rho := hsin_b.1
   have hrho1 : rho < 1 := hsin_b.2
   have hu : Summable (fun k : ℕ => rho ^ (2 * k + 1)) :=
-    aux_pow_odd_summable hrho0 hrho1
+    aux_pow_two_mul_add_summable hrho0 hrho1 1
   have hterm : ∀ k : ℕ, ∀ y ∈ Set.Ioo 0 c,
       HasDerivAt (fun y => chapter9Entry23FactorialTerm y k)
         (Real.cos y * (auxA k * Real.sin y ^ (2 * k + 1) / ((((2 * k + 2 : ℕ)) : ℝ))))
         y := by
     intro k y _
-    have efun : (fun y => chapter9Entry23FactorialTerm y k) =
-        (fun y => auxA k * Real.sin y ^ (2 * k + 2) / ((((2 * k + 2 : ℕ)) : ℝ) ^ 2)) :=
-      funext (fun y => aux_factorial_eq y k)
-    rw [efun]
-    have hDne : ((((2 * k + 2 : ℕ)) : ℝ)) ≠ 0 := by
-      apply Nat.cast_ne_zero.mpr
-      omega
-    have hsub2 : 2 * k + 2 - 1 = 2 * k + 1 := by omega
-    have hpow0 := (Real.hasDerivAt_sin y).pow (2 * k + 2)
-    rw [hsub2] at hpow0
-    have hmul := hpow0.const_mul (auxA k)
-    have hdiv := hmul.div_const ((((2 * k + 2 : ℕ)) : ℝ) ^ 2)
-    have heq : (auxA k * ((((2 * k + 2 : ℕ)) : ℝ) * Real.sin y ^ (2 * k + 1) *
-        Real.cos y)) / ((((2 * k + 2 : ℕ)) : ℝ) ^ 2) =
-        Real.cos y * (auxA k * Real.sin y ^ (2 * k + 1) / ((((2 * k + 2 : ℕ)) : ℝ))) := by
-      field_simp
-    rw [heq] at hdiv
-    exact hdiv
+    simpa only [aux_factorial_eq, auxH_term, auxP_term, div_div, sq, mul_div_assoc'] using
+      (auxH_term_hasDerivAt k y).div_const (↑(2 * k + 2 : ℕ) : ℝ)
   have hbound : ∀ k : ℕ, ∀ y ∈ Set.Ioo 0 c,
       ‖Real.cos y * (auxA k * Real.sin y ^ (2 * k + 1) / ((((2 * k + 2 : ℕ)) : ℝ)))‖ ≤
         rho ^ (2 * k + 1) := by
     intro k y hy
     have hymem : y ∈ Set.Ioo (-c) c := hsub hy
     have hsin_le : |Real.sin y| ≤ rho := aux_sin_abs_le_sin_c hc0 hc1 hymem
-    have hA : ‖auxA k‖ ≤ 1 := by
-      rw [Real.norm_eq_abs, abs_of_nonneg (auxA_nonneg k)]
-      exact auxA_le_one k
-    have hcos : ‖Real.cos y‖ ≤ 1 := by
-      rw [Real.norm_eq_abs]
-      exact Real.abs_cos_le_one _
-    have hpow_le : |Real.sin y| ^ (2 * k + 1) ≤ rho ^ (2 * k + 1) :=
-      pow_le_pow_left₀ (abs_nonneg _) hsin_le _
-    have hpos : (0 : ℝ) < ((((2 * k + 2 : ℕ)) : ℝ)) := by
-      apply Nat.cast_pos.mpr
-      omega
-    have hle1 : (1 : ℝ) ≤ ((((2 * k + 2 : ℕ)) : ℝ)) := by
-      have h : (1 : ℕ) ≤ 2 * k + 2 := by omega
-      exact_mod_cast h
-    have hdiv : (1 : ℝ) / ((((2 * k + 2 : ℕ)) : ℝ)) ≤ 1 := (div_le_one hpos).mpr hle1
-    have hnn1 : (0 : ℝ) ≤ ((((2 * k + 2 : ℕ)) : ℝ)) := le_of_lt hpos
-    have hnormb : ‖((((2 * k + 2 : ℕ)) : ℝ))‖ = ((((2 * k + 2 : ℕ)) : ℝ)) := by
-      rw [Real.norm_eq_abs, abs_of_nonneg hnn1]
-    have hpow : (‖Real.sin y ^ (2 * k + 1)‖) = |Real.sin y| ^ (2 * k + 1) := by
-      rw [norm_pow, Real.norm_eq_abs]
-    rw [norm_mul, norm_div, norm_mul, hnormb, hpow]
-    have hnn_pow : (0 : ℝ) ≤ |Real.sin y| ^ (2 * k + 1) := by positivity
-    have hmid : ‖auxA k‖ * |Real.sin y| ^ (2 * k + 1) / ((((2 * k + 2 : ℕ)) : ℝ))
-        ≤ rho ^ (2 * k + 1) := by
-      have e : ‖auxA k‖ * |Real.sin y| ^ (2 * k + 1) / ((((2 * k + 2 : ℕ)) : ℝ))
-          = (‖auxA k‖ * |Real.sin y| ^ (2 * k + 1)) *
-            (1 / ((((2 * k + 2 : ℕ)) : ℝ))) := by ring
-      rw [e]
-      calc (‖auxA k‖ * |Real.sin y| ^ (2 * k + 1)) * (1 / ((((2 * k + 2 : ℕ)) : ℝ)))
-          ≤ (1 * rho ^ (2 * k + 1)) * 1 := by
-            apply mul_le_mul _ hdiv (by positivity) (by positivity)
-            exact mul_le_mul hA hpow_le (by positivity) (by positivity)
-        _ = rho ^ (2 * k + 1) := by ring
-    calc ‖Real.cos y‖ * (‖auxA k‖ * |Real.sin y| ^ (2 * k + 1) / ((((2 * k + 2 : ℕ)) : ℝ)))
-        ≤ 1 * rho ^ (2 * k + 1) := mul_le_mul hcos hmid (by positivity) (by positivity)
-      _ = rho ^ (2 * k + 1) := one_mul _
+    rw [norm_mul, Real.norm_eq_abs]
+    exact (mul_le_of_le_one_left (norm_nonneg _) (Real.abs_cos_le_one _)).trans
+      (auxA_mul_pow_div_norm_le hsin_le k (2 * k + 1))
   have hmain := hasDerivAt_tsum_of_isPreconnected hu isOpen_Ioo
     (convex_Ioo 0 c).isPreconnected hterm hbound hxmem
     (aux_factorial_summable x₀) hxmem
@@ -1376,50 +867,8 @@ private theorem auxF_hasDerivAt {x₀ : ℝ} (hx₀ : x₀ ∈ Set.Ioo 0 (Real.p
   rw [efun] at hmain
   have hS_summ : Summable
       (fun k : ℕ => auxA k * Real.sin x₀ ^ (2 * k + 1) / ((((2 * k + 2 : ℕ)) : ℝ))) := by
-    have hboundS : Summable (fun k : ℕ => |Real.sin x₀| ^ (2 * k + 1)) := by
-      have hr : |(|Real.sin x₀| ^ 2)| < 1 := by
-        have hsq : |Real.sin x₀| ^ 2 < 1 := by nlinarith [hsin_abs, abs_nonneg (Real.sin x₀)]
-        have hnn : (0 : ℝ) ≤ |Real.sin x₀| ^ 2 := by positivity
-        rwa [abs_of_nonneg hnn]
-      have hgeo : Summable (fun k : ℕ => (|Real.sin x₀| ^ 2) ^ k) :=
-        summable_geometric_of_abs_lt_one hr
-      have h := hgeo.mul_left |Real.sin x₀|
-      have heq : (fun k : ℕ => |Real.sin x₀| * (|Real.sin x₀| ^ 2) ^ k) =
-          (fun k : ℕ => |Real.sin x₀| ^ (2 * k + 1)) := by
-        funext k
-        have e1 : (|Real.sin x₀| ^ 2) ^ k = |Real.sin x₀| ^ (2 * k) := by
-          rw [← pow_mul]
-        rw [e1]
-        calc |Real.sin x₀| * |Real.sin x₀| ^ (2 * k)
-            = |Real.sin x₀| ^ (2 * k) * |Real.sin x₀| := by ring
-          _ = |Real.sin x₀| ^ (2 * k + 1) := (pow_succ _ _).symm
-      rwa [heq] at h
-    apply Summable.of_norm_bounded hboundS
-    intro k
-    have hA : ‖auxA k‖ ≤ 1 := by
-      rw [Real.norm_eq_abs, abs_of_nonneg (auxA_nonneg k)]
-      exact auxA_le_one k
-    have hpos : (0 : ℝ) < ((((2 * k + 2 : ℕ)) : ℝ)) := by
-      apply Nat.cast_pos.mpr
-      omega
-    have hle1 : (1 : ℝ) ≤ ((((2 * k + 2 : ℕ)) : ℝ)) := by
-      have h : (1 : ℕ) ≤ 2 * k + 2 := by omega
-      exact_mod_cast h
-    have hdiv : (1 : ℝ) / ((((2 * k + 2 : ℕ)) : ℝ)) ≤ 1 := (div_le_one hpos).mpr hle1
-    have hnn1 : (0 : ℝ) ≤ ((((2 * k + 2 : ℕ)) : ℝ)) := le_of_lt hpos
-    have hnormb : ‖((((2 * k + 2 : ℕ)) : ℝ))‖ = ((((2 * k + 2 : ℕ)) : ℝ)) := by
-      rw [Real.norm_eq_abs, abs_of_nonneg hnn1]
-    have hpow : (‖Real.sin x₀ ^ (2 * k + 1)‖) = |Real.sin x₀| ^ (2 * k + 1) := by
-      rw [norm_pow, Real.norm_eq_abs]
-    rw [norm_div, norm_mul, hnormb, hpow]
-    have hnn_pow : (0 : ℝ) ≤ |Real.sin x₀| ^ (2 * k + 1) := by positivity
-    calc ‖auxA k‖ * |Real.sin x₀| ^ (2 * k + 1) / ((((2 * k + 2 : ℕ)) : ℝ))
-        = (‖auxA k‖ * |Real.sin x₀| ^ (2 * k + 1)) * (1 / ((((2 * k + 2 : ℕ)) : ℝ))) := by
-          ring
-      _ ≤ (1 * |Real.sin x₀| ^ (2 * k + 1)) * 1 := by
-          apply mul_le_mul _ hdiv (by positivity) (by positivity)
-          exact mul_le_mul_of_nonneg_right hA hnn_pow
-      _ = |Real.sin x₀| ^ (2 * k + 1) := by ring
+    exact Summable.of_norm_bounded (aux_pow_two_mul_add_summable (abs_nonneg _) hsin_abs 1)
+      (fun k => auxA_mul_pow_div_norm_le le_rfl k (2 * k + 1))
   have hH_eq : auxH x₀ = Real.sin x₀ *
       (∑' k : ℕ, auxA k * Real.sin x₀ ^ (2 * k + 1) / ((((2 * k + 2 : ℕ)) : ℝ))) := by
     have hcongr : (fun k : ℕ => auxH_term x₀ k) =
@@ -1439,11 +888,7 @@ private theorem auxF_hasDerivAt {x₀ : ℝ} (hx₀ : x₀ ∈ Set.Ioo 0 (Real.p
         ∑' k : ℕ, Real.sin x₀ *
           (auxA k * Real.sin x₀ ^ (2 * k + 1) / ((((2 * k + 2 : ℕ)) : ℝ))) := by
       rw [hcongr]
-    have hmul : (∑' k : ℕ, Real.sin x₀ *
-        (auxA k * Real.sin x₀ ^ (2 * k + 1) / ((((2 * k + 2 : ℕ)) : ℝ)))) =
-        Real.sin x₀ * (∑' k : ℕ,
-          auxA k * Real.sin x₀ ^ (2 * k + 1) / ((((2 * k + 2 : ℕ)) : ℝ))) := by
-      rw [tsum_mul_left]
+    have hmul := hS_summ.tsum_mul_left (Real.sin x₀)
     have hPeq : (∑' k : ℕ, auxH_term x₀ k) = auxH x₀ := rfl
     rw [hPeq] at htsum
     rw [htsum, hmul]
@@ -1469,49 +914,24 @@ private def auxAr (r x : ℝ) : ℝ := ∑' j : ℕ, auxAr_term r x j
 private def auxAr_deriv_term (r x : ℝ) (j : ℕ) : ℝ :=
   2 * r ^ (j + 1) * Real.cos (2 * ((((j + 1 : ℕ)) : ℝ)) * x) / ((((j + 1 : ℕ)) : ℝ))
 
+private theorem aux_norm_mul_div_le {a b d : ℝ} (ha : 0 ≤ a) (hb : |b| ≤ 1) (hd : 1 ≤ d) :
+    ‖a * b / d‖ ≤ a := by
+  rw [norm_div, Real.norm_of_nonneg (zero_le_one.trans hd), norm_mul,
+    Real.norm_of_nonneg ha, Real.norm_eq_abs]
+  exact (div_le_self (by positivity) hd).trans (mul_le_of_le_one_right ha hb)
+
 private theorem auxAr_summable {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (x : ℝ) :
     Summable (auxAr_term r x) := by
-  have habs : |r| < 1 := by rwa [abs_of_nonneg hr0]
-  have hgeo : Summable (fun n : ℕ => r ^ n) := summable_geometric_of_abs_lt_one habs
-  have hshift : Summable (fun j : ℕ => r ^ (j + 1)) :=
-    (summable_nat_add_iff 1).mpr hgeo
-  apply Summable.of_norm_bounded hshift
+  apply Summable.of_norm_bounded ((summable_nat_add_iff 1).mpr
+    (summable_geometric_of_lt_one hr0 hr1))
   intro j
-  have hsin : |Real.sin (2 * ((((j + 1 : ℕ)) : ℝ)) * x)| ≤ 1 :=
-    Real.abs_sin_le_one _
-  have hpos : (0 : ℝ) < ((((j + 1 : ℕ)) : ℝ) ^ 2) := by
-    apply pow_pos
-    exact Nat.cast_pos.mpr (Nat.succ_pos j)
-  have hle1 : (1 : ℝ) ≤ ((((j + 1 : ℕ)) : ℝ) ^ 2) := by
-    have h1 : (1 : ℝ) ≤ ((((j + 1 : ℕ)) : ℝ)) := by
-      have h : (1 : ℕ) ≤ j + 1 := Nat.succ_le_succ (Nat.zero_le j)
-      exact_mod_cast h
-    calc (1 : ℝ) = 1 ^ 2 := (one_pow 2).symm
-      _ ≤ ((((j + 1 : ℕ)) : ℝ) ^ 2) := pow_le_pow_left₀ zero_le_one h1 2
-  have hdiv : (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2) ≤ 1 := (div_le_one hpos).mpr hle1
-  have hnn_pow : (0 : ℝ) ≤ r ^ (j + 1) := pow_nonneg hr0 _
-  unfold auxAr_term
-  rw [Real.norm_eq_abs, abs_div, abs_mul]
-  have habs2 : |((((j + 1 : ℕ)) : ℝ) ^ 2)| = ((((j + 1 : ℕ)) : ℝ) ^ 2) :=
-    abs_of_pos hpos
-  rw [habs2]
-  have hr_abs : |r ^ (j + 1)| = r ^ (j + 1) := abs_of_nonneg hnn_pow
-  rw [hr_abs]
-  calc r ^ (j + 1) * |Real.sin (2 * ((((j + 1 : ℕ)) : ℝ)) * x)| /
-        ((((j + 1 : ℕ)) : ℝ) ^ 2)
-      = (r ^ (j + 1) * |Real.sin (2 * ((((j + 1 : ℕ)) : ℝ)) * x)|) *
-        (1 / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by ring
-    _ ≤ (r ^ (j + 1) * 1) * 1 := by
-        apply mul_le_mul _ hdiv (by positivity) (by positivity)
-        exact mul_le_mul_of_nonneg_left hsin hnn_pow
-    _ = r ^ (j + 1) := by ring
+  exact aux_norm_mul_div_le (pow_nonneg hr0 _) (Real.abs_sin_le_one _)
+    (one_le_pow₀ (Nat.one_le_cast.mpr (Nat.succ_pos j)))
 
 private theorem auxAr_hasDerivAt {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (x : ℝ) :
     HasDerivAt (auxAr r) (∑' j : ℕ, auxAr_deriv_term r x j) x := by
-  have habs : |r| < 1 := by rwa [abs_of_nonneg hr0]
-  have hgeo : Summable (fun n : ℕ => r ^ n) := summable_geometric_of_abs_lt_one habs
   have hshift : Summable (fun j : ℕ => r ^ (j + 1)) :=
-    (summable_nat_add_iff 1).mpr hgeo
+    (summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one hr0 hr1)
   have hu : Summable (fun j : ℕ => 2 * r ^ (j + 1)) := hshift.mul_left 2
   have hterm : ∀ j : ℕ, ∀ y : ℝ,
       HasDerivAt (fun y => auxAr_term r y j) (auxAr_deriv_term r y j) y := by
@@ -1543,29 +963,8 @@ private theorem auxAr_hasDerivAt {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (x : �
   have hbound : ∀ j : ℕ, ∀ y : ℝ,
       ‖auxAr_deriv_term r y j‖ ≤ 2 * r ^ (j + 1) := by
     intro j y
-    have hcos : |Real.cos (2 * ((((j + 1 : ℕ)) : ℝ)) * y)| ≤ 1 :=
-      Real.abs_cos_le_one _
-    have hpos : (0 : ℝ) < ((((j + 1 : ℕ)) : ℝ)) :=
-      Nat.cast_pos.mpr (Nat.succ_pos j)
-    have hle1 : (1 : ℝ) ≤ ((((j + 1 : ℕ)) : ℝ)) := by
-      have h : (1 : ℕ) ≤ j + 1 := Nat.succ_le_succ (Nat.zero_le j)
-      exact_mod_cast h
-    have hdiv : (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ)) ≤ 1 := (div_le_one hpos).mpr hle1
-    have hnn : (0 : ℝ) ≤ 2 * r ^ (j + 1) := by positivity
-    unfold auxAr_deriv_term
-    rw [Real.norm_eq_abs, abs_div, abs_mul, abs_mul]
-    have habs2 : |((((j + 1 : ℕ)) : ℝ))| = ((((j + 1 : ℕ)) : ℝ)) := abs_of_pos hpos
-    rw [habs2]
-    have hr_abs : |r ^ (j + 1)| = r ^ (j + 1) := abs_of_nonneg (pow_nonneg hr0 _)
-    rw [hr_abs, show |(2 : ℝ)| = 2 from abs_of_pos (by norm_num)]
-    calc 2 * r ^ (j + 1) * |Real.cos (2 * ((((j + 1 : ℕ)) : ℝ)) * y)| /
-          ((((j + 1 : ℕ)) : ℝ))
-        = (2 * r ^ (j + 1) * |Real.cos (2 * ((((j + 1 : ℕ)) : ℝ)) * y)|) *
-          (1 / ((((j + 1 : ℕ)) : ℝ))) := by ring
-      _ ≤ (2 * r ^ (j + 1) * 1) * 1 := by
-          apply mul_le_mul _ hdiv (by positivity) (by positivity)
-          exact mul_le_mul_of_nonneg_left hcos (by positivity)
-      _ = 2 * r ^ (j + 1) := by ring
+    exact aux_norm_mul_div_le (by positivity) (Real.abs_cos_le_one _)
+      (Nat.one_le_cast.mpr (Nat.succ_pos j))
   have hmain := hasDerivAt_tsum hu hterm hbound (auxAr_summable hr0 hr1 x) x
   have efun : (fun z => ∑' j : ℕ, auxAr_term r z j) = auxAr r := by
     funext z
@@ -1723,24 +1122,8 @@ private theorem auxAr_tendsto (x : ℝ) :
     have hr1 : r ≤ 1 := le_of_lt hrIio
     have hpow_le : r ^ (j + 1) ≤ 1 := pow_le_one₀ hr0 hr1
     have hpow_nn : (0 : ℝ) ≤ r ^ (j + 1) := pow_nonneg hr0 _
-    have hsin : |Real.sin (2 * ((((j + 1 : ℕ)) : ℝ)) * x)| ≤ 1 :=
-      Real.abs_sin_le_one _
-    have hpos : (0 : ℝ) < ((((j + 1 : ℕ)) : ℝ) ^ 2) := by
-      apply pow_pos
-      exact Nat.cast_pos.mpr (Nat.succ_pos j)
-    unfold auxAr_term
-    rw [Real.norm_eq_abs, abs_div, abs_mul]
-    have habs2 : |((((j + 1 : ℕ)) : ℝ) ^ 2)| = ((((j + 1 : ℕ)) : ℝ) ^ 2) :=
-      abs_of_pos hpos
-    rw [habs2, abs_of_nonneg hpow_nn]
-    calc r ^ (j + 1) * |Real.sin (2 * ((((j + 1 : ℕ)) : ℝ)) * x)| /
-          ((((j + 1 : ℕ)) : ℝ) ^ 2)
-        = (r ^ (j + 1) * |Real.sin (2 * ((((j + 1 : ℕ)) : ℝ)) * x)|) *
-          (1 / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by ring
-      _ ≤ (1 * 1) * (1 / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by
-          apply mul_le_mul _ le_rfl (by positivity) (by positivity)
-          exact mul_le_mul hpow_le hsin (by positivity) (by positivity)
-      _ = 1 / ((((j + 1 : ℕ)) : ℝ) ^ 2) := by ring
+    rw [auxAr_term, mul_div_assoc, norm_mul, Real.norm_of_nonneg hpow_nn]
+    exact (mul_le_of_le_one_left (norm_nonneg _) hpow_le).trans (aux_sine_term_norm_le x j)
   have hmain := tendsto_tsum_of_dominated_convergence hbound hab h_bound
   have efun1 : (fun r => ∑' j : ℕ, auxAr_term r x j) = (fun r => auxAr r x) := by
     funext r
