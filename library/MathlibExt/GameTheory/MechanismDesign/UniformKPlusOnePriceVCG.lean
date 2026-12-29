@@ -24,7 +24,8 @@ claims:
 * `wins_maximize_welfare`: with nonnegative bids, the winners achieve the maximum total reported
   bid among all subsets of at most `k` bidders.
 * `price_eq_vcgPayment`: with nonnegative bids and `k > 0`, every bidder's uniform `(k+1)`-st
-  price payment equals its VCG (Clarke pivot) payment.
+  price payment `price` (its critical bid if it wins, `0` if it loses) equals its VCG
+  (Clarke pivot) payment.
 
 ## References
 
@@ -206,8 +207,9 @@ theorem wins_maximize_welfare {n : ℕ} (k : ℕ) (b : Fin n → ℝ) (hb : ∀ 
     ∑ j ∈ S, b j ≤ ∑ j ∈ univ.filter (fun j => Wins k b j), b j :=
   sum_le_sum_winsOn univ k b hb (subset_univ S) hS
 
-/-- **The critical bids are the VCG payments.** With nonnegative bids and `k > 0`, every bidder's
-payment in the uniform `(k+1)`-st price auction equals its VCG (Clarke pivot) payment.
+/-- **The uniform `(k+1)`-st price payments are the VCG payments.** With nonnegative bids and
+`k > 0`, every bidder's payment `price` (its critical bid if it wins, `0` if it loses) equals
+its VCG (Clarke pivot) payment.
 
 Source: [Nisan, *Introduction to mechanism design (for computer scientists)* (Section 9.3,
 p. 216)][nisan2007mechanism] (not read; unverified) (background on VCG payments); the
