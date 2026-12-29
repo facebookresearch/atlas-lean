@@ -6,6 +6,7 @@
 - [Female choice, parental contributions and mating fertility](female-choice-with-a-normalized-preference-kerne.md)
 - [Fisherian runaway](fisherian-runaway.md)
 - [Stability and runaway in a linear preference–trait model](runaway-criterion-in-a-linear-model-of-female-pr.md)
+- [Runaway with a saturating preference tends to an equilibrium](runaway-with-a-saturating-preference.md)
 - [Sexual antagonism and intragenomic conflict](sexual-antagonism-and-intragenomic-conflict.md)
 - [Boundary stability with parent-of-origin effects on viability](parent-of-origin-boundary-stability.md)
 
