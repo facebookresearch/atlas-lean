@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Crypto.Framework.Presampling
+import CSLibExt.Crypto.SymmetricKey.PRFExperiments
 
 /-!
 # Forking an oracle algorithm at a fresh query of the lazy random oracle
@@ -547,50 +548,14 @@ private theorem bind_map_comm {α β γ : Type*} (p : PMF α) (q : PMF β) (f : 
     _ = (q.bind fun b => p.bind fun a => PMF.pure (f a b)) := PMF.bind_comm p q _
     _ = (q.bind fun b => p.map fun a => f a b) := rfl
 
-private theorem bind_map_update_table {Q : ℕ} {α : Type*} [Fintype α] [Nonempty α]
-    [DecidableEq α] (v : α) (F : (α → Fin Q → α) → Bool) :
-    ((uniformOfFintype (Fin Q → α)).bind fun τ =>
-        (uniformOfFintype (α → Fin Q → α)).map fun σ => F (Function.update σ v τ)) =
-      (uniformOfFintype (α → Fin Q → α)).map F := by
-  let e : (Fin Q → α) × (α → Fin Q → α) ≃ (α → Fin Q → α) × (Fin Q → α) :=
-    { toFun := fun q => (Function.update q.2 v q.1, q.2 v)
-      invFun := fun q => (q.1 v, Function.update q.1 v q.2)
-      left_inv := fun q => by
-        obtain ⟨τ, σ⟩ := q
-        change (_, _) = (τ, σ)
-        congr 1
-        · exact Function.update_self _ _ _
-        · rw [Function.update_idem, Function.update_eq_self]
-      right_inv := fun q => by
-        obtain ⟨σ, τ⟩ := q
-        change (_, _) = (σ, τ)
-        congr 1
-        · rw [Function.update_idem, Function.update_eq_self]
-        · exact Function.update_self _ _ _ }
-  rw [← uniformOfFintype_map_fst (β := (Fin Q → α)) F, ← uniformOfFintype_map_equiv e,
-    PMF.map_comp, uniformOfFintype_map_prod]
-  rfl
-
 private theorem map_eval_uniform {Q : ℕ} {α : Type*} [Fintype α] [Nonempty α] [DecidableEq α]
     (v : α) (G : (Fin Q → α) → Bool) :
     (uniformOfFintype (α → Fin Q → α)).map (fun σ => G (σ v)) =
       (uniformOfFintype (Fin Q → α)).map G := by
-  have h := bind_map_update_table (Q := Q) (α := α) v (fun σ => G (σ v))
-  have e : ∀ τ : Fin Q → α, (uniformOfFintype (α → Fin Q → α)).map
-      (fun σ => G ((Function.update σ v τ) v)) = PMF.pure (G τ) := by
-    intro τ
-    have hτ : (fun σ : α → Fin Q → α => G ((Function.update σ v τ) v)) = fun _ => G τ := by
-      funext σ
-      rw [Function.update_self]
-    rw [hτ]
-    exact PMF.map_const _ _
-  calc (uniformOfFintype (α → Fin Q → α)).map (fun σ => G (σ v))
-      = (uniformOfFintype (Fin Q → α)).bind fun τ =>
-          (uniformOfFintype (α → Fin Q → α)).map fun σ => G ((Function.update σ v τ) v) :=
-        h.symm
-    _ = (uniformOfFintype (Fin Q → α)).map G := by
-        simp only [e]
-        exact PMF.bind_pure_comp _ _
+  rw [← uniformOfFintype_map_equiv (Equiv.funUnique Unit (Fin Q → α)),
+    ← uniformOfFintype_map_restrict (A := Fin Q → α) (Function.Embedding.punit v),
+    PMF.map_comp, PMF.map_comp]
+  rfl
 
 private theorem map_eval_pair_uniform {Q : ℕ} {α : Type*} [Fintype α] [Nonempty α]
     [DecidableEq α] (a a' : α) (hne : a ≠ a')
@@ -598,22 +563,11 @@ private theorem map_eval_pair_uniform {Q : ℕ} {α : Type*} [Fintype α] [Nonem
     (uniformOfFintype (α → Fin Q → α)).map (fun σ => L (σ a) (σ a')) =
       (uniformOfFintype (Fin Q → α)).bind fun τ =>
         (uniformOfFintype (Fin Q → α)).map fun τ' => L τ τ' := by
-  have h := bind_map_update_table (Q := Q) (α := α) a (fun σ => L (σ a) (σ a'))
-  have e1 : ∀ τ : Fin Q → α, (fun σ : α → Fin Q → α => L ((Function.update σ a τ) a)
-      ((Function.update σ a τ) a')) = (fun σ => L τ (σ a')) := by
-    intro τ
-    funext σ
-    rw [Function.update_self, Function.update_of_ne (Ne.symm hne)]
-  calc (uniformOfFintype (α → Fin Q → α)).map (fun σ => L (σ a) (σ a'))
-      = (uniformOfFintype (Fin Q → α)).bind fun τ =>
-          (uniformOfFintype (α → Fin Q → α)).map fun σ => L ((Function.update σ a τ) a)
-            ((Function.update σ a τ) a') := h.symm
-    _ = (uniformOfFintype (Fin Q → α)).bind fun τ =>
-          (uniformOfFintype (Fin Q → α)).map fun τ' => L τ τ' := by
-        congr 1
-        funext τ
-        rw [e1]
-        exact map_eval_uniform a' _
+  let e : Bool ↪ α := ⟨fun b => if b then a' else a, Bool.injective_iff.mpr hne⟩
+  rw [← uniformOfFintype_map_prod (fun p : (Fin Q → α) × (Fin Q → α) => L p.1 p.2),
+    ← uniformOfFintype_map_equiv (Equiv.boolArrowEquivProd (Fin Q → α)),
+    ← uniformOfFintype_map_restrict (A := Fin Q → α) e, PMF.map_comp, PMF.map_comp]
+  rfl
 
 private theorem forkWith_bit_eq {S P α β : Type*} [DecidableEq P] [DecidableEq α] {Q : ℕ}
     (A : S → OracleComp P α (Option (Fin Q × β))) (s : S) (t t' : Fin Q → α) (p : Fin Q) :
