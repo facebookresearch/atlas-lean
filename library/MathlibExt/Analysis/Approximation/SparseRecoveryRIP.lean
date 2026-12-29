@@ -56,30 +56,6 @@ private lemma sum_restr_sq {ι : Type*} [Fintype ι] [DecidableEq ι] (h : ι �
     ∑ j, restr h W j ^ 2 = ∑ j ∈ W, h j ^ 2 := by
   simp [restr, ite_pow, sum_ite_mem]
 
-/-- Among the indices of `R`, a set `T` of `min s #R` indices carrying the largest entries of
-`|h|`. -/
-private lemma exists_top {ι : Type*} [DecidableEq ι] (h : ι → ℝ) (R : Finset ι) (s : ℕ) :
-    ∃ T ⊆ R, #T = min s #R ∧ ∀ j ∈ T, ∀ k ∈ R \ T, |h k| ≤ |h j| := by
-  obtain ⟨T, hT, hmax⟩ := (R.powersetCard (min s #R)).exists_max_image
-    (fun T => ∑ j ∈ T, |h j|) (powersetCard_nonempty.mpr (min_le_right _ _))
-  rw [mem_powersetCard] at hT
-  refine ⟨T, hT.1, hT.2, fun j hj k hk => ?_⟩
-  by_contra hlt
-  rw [not_le] at hlt
-  rw [mem_sdiff] at hk
-  have hkT : k ∉ T.erase j := fun h => hk.2 (mem_of_mem_erase h)
-  have hT' : insert k (T.erase j) ∈ R.powersetCard (min s #R) := by
-    rw [mem_powersetCard]
-    refine ⟨insert_subset hk.1 ((erase_subset _ _).trans hT.1), ?_⟩
-    rw [card_insert_of_notMem hkT, card_erase_of_mem hj, hT.2]
-    have := card_pos.mpr ⟨j, hj⟩
-    omega
-  have hle := hmax _ hT'
-  have hsum : ∑ i ∈ insert k (T.erase j), |h i| = ∑ i ∈ T, |h i| - |h j| + |h k| := by
-    rw [sum_insert hkT, ← add_sum_erase T _ hj]
-    ring
-  linarith
-
 /-- The `ℓ₂` norm of `h_W` is at most `M / √s` when `#W ≤ s` and `s |h j| ≤ s t ≤ M` on `W`. -/
 private lemma sqrt_sum_restr_sq_le {ι : Type*} [Fintype ι] [DecidableEq ι] {h : ι → ℝ}
     {W : Finset ι} {s : ℕ}

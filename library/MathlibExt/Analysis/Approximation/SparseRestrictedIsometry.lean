@@ -223,9 +223,7 @@ private lemma sum_restr_sq (h : ι → ℝ) (W : Finset ι) :
   simp [restr, ite_pow, sum_ite_mem]
 
 omit [Fintype ι] in
-/-- Among the indices of `R`, a set `T` of `min s #R` indices carrying the largest entries of
-`|h|`. -/
-private lemma exists_top (h : ι → ℝ) (R : Finset ι) (s : ℕ) :
+theorem exists_top (h : ι → ℝ) (R : Finset ι) (s : ℕ) :
     ∃ T ⊆ R, #T = min s #R ∧ ∀ j ∈ T, ∀ k ∈ R \ T, |h k| ≤ |h j| := by
   obtain ⟨T, hT, hmax⟩ := (R.powersetCard (min s #R)).exists_max_image
     (fun T => ∑ j ∈ T, |h j|) (powersetCard_nonempty.mpr (min_le_right _ _))
