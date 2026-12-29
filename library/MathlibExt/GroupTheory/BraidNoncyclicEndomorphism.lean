@@ -20,7 +20,7 @@ control precomposition on characters of the pure subgroup, and finite congruence
 quotients then detect injectivity.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 14.102 (V. Lin; V. Shpilrain); part (c) in
+Notebook, 21st issue (2026), Problem 14.102 (V. Lin; V. Shpilrain); part (c) in
 the Archive of Solved Problems. UnsolvedMath record UM-00701086 (`KOU-14.102`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/

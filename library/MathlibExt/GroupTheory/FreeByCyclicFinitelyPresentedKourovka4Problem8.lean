@@ -26,7 +26,7 @@ imposing the conjugation relations on `A` accounts for all relations between tra
 One power relation handles finite quotients, and becomes trivial for infinite quotients.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.8
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 4.8
 (G. Baumslag) (not read; unverified). UnsolvedMath record UM-00700219 (`KOU-4.8`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/

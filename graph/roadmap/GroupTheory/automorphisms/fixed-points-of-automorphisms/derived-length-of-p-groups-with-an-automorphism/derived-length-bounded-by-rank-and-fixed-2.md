@@ -12,4 +12,4 @@ among those already solved and credits the solution to A. Jaikin-Zapirain (not r
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.56 (A. Shalev; E. I. Khukhro) (not read; unverified); resolution: A. Jaikin-Zapirain, Israel J. Math. 129 (2002), 209-220 (not read; unverified).
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem 13.56 (A. Shalev; E. I. Khukhro) (not read; unverified); resolution: A. Jaikin-Zapirain, Israel J. Math. 129 (2002), 209-220 (not read; unverified).

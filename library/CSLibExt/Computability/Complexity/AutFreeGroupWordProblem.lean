@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.AutFreeGroupWordProblemPolyTimeKourovka16Proble
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,
+Notebook, 21st issue (2026), Archive of Solved Problems,
 Problem 16.109 (not read; unverified) (V. E.
 Shpilrain). UnsolvedMath record UM-00701300 (`KOU-16.109`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
@@ -347,7 +347,7 @@ by at most a multiplicative constant. Thus Problem 16.109 has a polynomial-time 
 every finite generating family.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,
+Notebook, 21st issue (2026), Archive of Solved Problems,
 Problem 16.109 (V. E. Shpilrain) (not read; unverified); resolution:
 S. Schleimer, Polynomial-time word problems, Comment. Math. Helv. 83 (2008),
 741-765, Theorem 5.2 (the word problem for Aut(F_m) is polynomial time) and Remark 5.1 (choosing a

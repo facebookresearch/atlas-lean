@@ -59,7 +59,7 @@ namespace MathlibExt.GroupTheory.EndomorphismPartialIsomorphismCountKourovka19Pr
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.20 (P. J. Cameron)
+Notebook, 21st issue (2026), Problem 19.20 (P. J. Cameron)
 (not read; unverified). UnsolvedMath record UM-00701568 (`KOU-19.20`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -2645,7 +2645,7 @@ equal $129 \cdot 2^{24}$; the Kourovka Notebook (21st issue, Problem 19.20) (not
 records that the problem has a negative answer.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
-Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.20 (P. J. Cameron)
+Kourovka Notebook, 21st issue (2026), Problem 19.20 (P. J. Cameron)
 (not read; unverified); resolution: K. Muliarchyk, A nonabelian group with equally many
 endomorphisms and partial isomorphisms: a computer-assisted counterexample to Kourovka Problem
 19.20, preprint, 2026, Theorem 1.1: a nonabelian group of order 512, nilpotency class two and
