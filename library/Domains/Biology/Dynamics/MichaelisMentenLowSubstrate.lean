@@ -12,6 +12,7 @@ public import Domains.Biology.Dynamics.MichaelisMenten
 public import Mathlib.Analysis.Real.Sqrt
 import Domains.Biology.Dynamics.MichaelisMenten.UniformBound
 import MathlibExt.Analysis.ODE.CooperativeComparison
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Topology.Order.Compact
@@ -396,21 +397,18 @@ private lemma IsLinearSolution.eq_of_initial {k₁ kb k₂ e₀ : ℝ} {s c s' c
     (h : IsLinearSolution k₁ kb k₂ e₀ s c) (h' : IsLinearSolution k₁ kb k₂ e₀ s' c')
     (hk₁ : 0 ≤ k₁) (hkb : 0 ≤ kb) (he₀ : 0 ≤ e₀) (hs : s 0 = s' 0) (hc : c 0 = c' 0) {t : ℝ}
     (ht : 0 ≤ t) : s t = s' t ∧ c t = c' t := by
-  have hb := mul_nonneg hk₁ he₀
-  have h₁ := coop_nonneg (x := fun t => s t - s' t) (y := fun t => c t - c' t)
-    (a := -(k₁ * e₀)) (b := kb) (c := k₁ * e₀) (d := -(kb + k₂)) hkb hb
-    (fun t ht => (h.hasDerivAt_substrate t ht).fun_sub (h'.hasDerivAt_substrate t ht))
-    (fun t ht => (h.hasDerivAt_complex t ht).fun_sub (h'.hasDerivAt_complex t ht))
-    (fun t _ => by simp only [substrateRate]; nlinarith)
-    (fun t _ => by simp only [complexRate]; nlinarith)
-    (by simp [hs]) (by simp [hc]) ht
-  have h₂ := coop_nonneg (x := fun t => s' t - s t) (y := fun t => c' t - c t)
-    (a := -(k₁ * e₀)) (b := kb) (c := k₁ * e₀) (d := -(kb + k₂)) hkb hb
-    (fun t ht => (h'.hasDerivAt_substrate t ht).fun_sub (h.hasDerivAt_substrate t ht))
-    (fun t ht => (h'.hasDerivAt_complex t ht).fun_sub (h.hasDerivAt_complex t ht))
-    (fun t _ => by simp only [substrateRate]; nlinarith)
-    (fun t _ => by simp only [complexRate]; nlinarith)
-    (by simp [hs]) (by simp [hc]) ht
+  have compare {u v u' v' : ℝ → ℝ} (hu : IsLinearSolution k₁ kb k₂ e₀ u v)
+      (hu' : IsLinearSolution k₁ kb k₂ e₀ u' v') (hu0 : u 0 = u' 0) (hv0 : v 0 = v' 0) :
+      0 ≤ u t - u' t ∧ 0 ≤ v t - v' t :=
+    coop_nonneg (x := fun t => u t - u' t) (y := fun t => v t - v' t)
+      (a := -(k₁ * e₀)) (d := -(kb + k₂)) hkb (mul_nonneg hk₁ he₀)
+      (fun t ht => (hu.hasDerivAt_substrate t ht).fun_sub (hu'.hasDerivAt_substrate t ht))
+      (fun t ht => (hu.hasDerivAt_complex t ht).fun_sub (hu'.hasDerivAt_complex t ht))
+      (fun t _ => by simp only [substrateRate]; linarith)
+      (fun t _ => by simp only [complexRate]; linarith)
+      (by simp [hu0]) (by simp [hv0]) ht
+  have h₁ := compare h h' hs hc
+  have h₂ := compare h' h hs.symm hc.symm
   exact ⟨by linarith [h₁.1, h₂.1], by linarith [h₁.2, h₂.2]⟩
 
 /-- **The solution of the pseudo-first-order system from $(s_0, 0)$ is the explicit one.** Let
@@ -454,131 +452,68 @@ private lemma mm_region {k₁ kb k₂ e₀ s₀ : ℝ} {s c e p : ℝ → ℝ}
     rw [he, hc] at this
     linarith
 
-/-- For `0 < k₁`, `0 < kb`, `0 < e₀`, `0 ≤ s₀` and any `k₂`, with `KS = kb / k₁` and
-`KM = michaelisConstant k₁ kb k₂`, the pairs `(s*, c*)`, `(s_low, c_low)` and `(s_up, c_up)` given
-by `linearSubstrate` and `linearComplex` at `(KS, KM)`, `(KS, KM + s₀)` and `(KS + s₀, KM)` satisfy
-`s_low ≤ s* ≤ s_up` and `c_low ≤ c* ≤ c_up` at every `t ≥ 0`. -/
-private lemma explicit_between {k₁ kb k₂ e₀ s₀ : ℝ} (hk₁ : 0 < k₁) (hkb : 0 < kb) (he₀ : 0 < e₀)
-    (hs₀ : 0 ≤ s₀) {t : ℝ} (ht : 0 ≤ t) :
-    linearSubstrate k₁ (kb / k₁) (michaelisConstant k₁ kb k₂ + s₀) e₀ s₀ t ≤
-        linearSubstrate k₁ (kb / k₁) (michaelisConstant k₁ kb k₂) e₀ s₀ t ∧
-      linearSubstrate k₁ (kb / k₁) (michaelisConstant k₁ kb k₂) e₀ s₀ t ≤
-        linearSubstrate k₁ (kb / k₁ + s₀) (michaelisConstant k₁ kb k₂) e₀ s₀ t ∧
-      linearComplex k₁ (kb / k₁) (michaelisConstant k₁ kb k₂ + s₀) e₀ s₀ t ≤
-        linearComplex k₁ (kb / k₁) (michaelisConstant k₁ kb k₂) e₀ s₀ t ∧
-      linearComplex k₁ (kb / k₁) (michaelisConstant k₁ kb k₂) e₀ s₀ t ≤
-        linearComplex k₁ (kb / k₁ + s₀) (michaelisConstant k₁ kb k₂) e₀ s₀ t := by
+/-- Both systems lie between the comparison pairs: the correction to the frozen substrate
+rate is between `0` and `k₁ * s₀ * c t`, and the complex rate has the opposite correction. -/
+private lemma between_of_flux {k₁ kb k₂ e₀ s₀ : ℝ} {s c e : ℝ → ℝ}
+    (hk₁ : 0 < k₁) (hkb : 0 < kb) (he₀ : 0 < e₀) (hs₀ : 0 ≤ s₀)
+    (hinit : s 0 = s₀ ∧ c 0 = 0)
+    (hflow : ∀ t, 0 ≤ t → HasDerivAt s (substrateRate k₁ kb (s t) (c t) (e t)) t ∧
+      HasDerivAt c (complexRate k₁ kb k₂ (s t) (c t) (e t)) t ∧
+      k₁ * (e₀ - e t) * s t ∈ Icc 0 (k₁ * s₀ * c t)) {t : ℝ} (ht : 0 ≤ t) :
+    s t ∈ Icc (linearSubstrate k₁ (kb / k₁) (michaelisConstant k₁ kb k₂ + s₀) e₀ s₀ t)
+        (linearSubstrate k₁ (kb / k₁ + s₀) (michaelisConstant k₁ kb k₂) e₀ s₀ t) ∧
+      c t ∈ Icc (linearComplex k₁ (kb / k₁) (michaelisConstant k₁ kb k₂ + s₀) e₀ s₀ t)
+        (linearComplex k₁ (kb / k₁ + s₀) (michaelisConstant k₁ kb k₂) e₀ s₀ t) := by
   obtain ⟨⟨hL, hL0, hL0'⟩, ⟨hU, hU0, hU0'⟩⟩ := isLinearSolution_low_up (k₂ := k₂) hk₁ hkb he₀ hs₀
-  obtain ⟨hS, hS0, hS0'⟩ := isLinearSolution_explicit (k₂ := k₂) hk₁ hkb he₀ s₀
   set KS := kb / k₁
   set KM := michaelisConstant k₁ kb k₂
-  have hcS : ∀ t, 0 ≤ t → 0 ≤ linearComplex k₁ KS KM e₀ s₀ t :=
-    fun t ht => linearComplex_nonneg hk₁.le he₀.le hs₀ ht
-  have hb := mul_nonneg hk₁.le he₀.le
-  have h₁ := coop_nonneg
-    (x := fun t => linearSubstrate k₁ KS KM e₀ s₀ t - linearSubstrate k₁ KS (KM + s₀) e₀ s₀ t)
-    (y := fun t => linearComplex k₁ KS KM e₀ s₀ t - linearComplex k₁ KS (KM + s₀) e₀ s₀ t)
-    (a := -(k₁ * e₀)) (b := kb) (c := k₁ * e₀) (d := -(kb + k₂ + k₁ * s₀)) hkb.le hb
-    (fun t ht => (hS.hasDerivAt_substrate t ht).fun_sub (hL.hasDerivAt_substrate t ht))
-    (fun t ht => (hS.hasDerivAt_complex t ht).fun_sub (hL.hasDerivAt_complex t ht))
-    (fun t _ => by simp only [substrateRate]; nlinarith)
-    (fun t ht => by
-      simp only [complexRate]
-      nlinarith [mul_nonneg (mul_nonneg hk₁.le hs₀) (hcS t ht)])
-    (by simp [hS0, hL0]) (by simp [hS0', hL0']) ht
-  have h₂ := coop_nonneg
-    (x := fun t => linearSubstrate k₁ (KS + s₀) KM e₀ s₀ t - linearSubstrate k₁ KS KM e₀ s₀ t)
-    (y := fun t => linearComplex k₁ (KS + s₀) KM e₀ s₀ t - linearComplex k₁ KS KM e₀ s₀ t)
-    (a := -(k₁ * e₀)) (b := kb + k₁ * s₀) (c := k₁ * e₀) (d := -(kb + k₂)) (by positivity) hb
-    (fun t ht => (hU.hasDerivAt_substrate t ht).fun_sub (hS.hasDerivAt_substrate t ht))
-    (fun t ht => (hU.hasDerivAt_complex t ht).fun_sub (hS.hasDerivAt_complex t ht))
-    (fun t ht => by
-      simp only [substrateRate]
-      nlinarith [mul_nonneg (mul_nonneg hk₁.le hs₀) (hcS t ht)])
-    (fun t _ => by simp only [complexRate]; nlinarith)
-    (by simp [hS0, hU0]) (by simp [hS0', hU0']) ht
-  exact ⟨by linarith [h₁.1], by linarith [h₂.1], by linarith [h₁.2], by linarith [h₂.2]⟩
-
-/-- For `k₁, kb, k₂, e₀, s₀ > 0`, a Michaelis–Menten solution with `s 0 = s₀`, `c 0 = 0` and
-`e 0 = e₀` satisfies `s_low ≤ s ≤ s_up` and `c_low ≤ c ≤ c_up` at every `t ≥ 0`, with the lower and
-upper pairs of `explicit_between`. -/
-private lemma mm_between {k₁ kb k₂ e₀ s₀ : ℝ} (hk₁ : 0 < k₁) (hkb : 0 < kb) (hk₂ : 0 < k₂)
-    (he₀ : 0 < e₀) (hs₀ : 0 < s₀) {s c e p : ℝ → ℝ} (h : IsSolution k₁ kb k₂ s c e p)
-    (hs : s 0 = s₀) (hc : c 0 = 0) (he : e 0 = e₀) {t : ℝ} (ht : 0 ≤ t) :
-    linearSubstrate k₁ (kb / k₁) (michaelisConstant k₁ kb k₂ + s₀) e₀ s₀ t ≤ s t ∧
-      s t ≤ linearSubstrate k₁ (kb / k₁ + s₀) (michaelisConstant k₁ kb k₂) e₀ s₀ t ∧
-      linearComplex k₁ (kb / k₁) (michaelisConstant k₁ kb k₂ + s₀) e₀ s₀ t ≤ c t ∧
-      c t ≤ linearComplex k₁ (kb / k₁ + s₀) (michaelisConstant k₁ kb k₂) e₀ s₀ t := by
-  obtain ⟨⟨hL, hL0, hL0'⟩, ⟨hU, hU0, hU0'⟩⟩ := isLinearSolution_low_up (k₂ := k₂) hk₁ hkb he₀
-    hs₀.le
-  set KS := kb / k₁
-  set KM := michaelisConstant k₁ kb k₂
-  have hR := fun t (ht : 0 ≤ t) => mm_region h hk₁ hkb.le hk₂ he₀.le hs₀ hs hc he ht
-  have hds : ∀ t, 0 ≤ t → HasDerivAt s (substrateRate k₁ kb (s t) (c t) (e₀ - c t)) t :=
-    fun t ht => (hR t ht).2.2.2 ▸ h.hasDerivAt_substrate t ht
-  have hdc : ∀ t, 0 ≤ t → HasDerivAt c (complexRate k₁ kb k₂ (s t) (c t) (e₀ - c t)) t :=
-    fun t ht => (hR t ht).2.2.2 ▸ h.hasDerivAt_complex t ht
   have hb := mul_nonneg hk₁.le he₀.le
   have h₁ := coop_nonneg
     (x := fun t => s t - linearSubstrate k₁ KS (KM + s₀) e₀ s₀ t)
     (y := fun t => c t - linearComplex k₁ KS (KM + s₀) e₀ s₀ t)
-    (a := -(k₁ * e₀)) (b := kb) (c := k₁ * e₀) (d := -(kb + k₂ + k₁ * s₀)) hkb.le hb
-    (fun t ht => (hds t ht).fun_sub (hL.hasDerivAt_substrate t ht))
-    (fun t ht => (hdc t ht).fun_sub (hL.hasDerivAt_complex t ht))
-    (fun t ht => by
-      obtain ⟨hs1, hc1, -, -⟩ := hR t ht
-      simp only [substrateRate]
-      nlinarith [mul_nonneg (mul_nonneg hk₁.le hc1) hs1])
-    (fun t ht => by
-      obtain ⟨-, hc1, hs2, -⟩ := hR t ht
-      simp only [complexRate]
-      nlinarith [mul_nonneg (mul_nonneg hk₁.le hc1) (sub_nonneg.2 hs2)])
-    (by simp [hs, hL0]) (by simp [hc, hL0']) ht
+    (a := -(k₁ * e₀)) (d := -(kb + k₂ + k₁ * s₀)) hkb.le hb
+    (fun t ht => (hflow t ht).1.fun_sub (hL.hasDerivAt_substrate t ht))
+    (fun t ht => (hflow t ht).2.1.fun_sub (hL.hasDerivAt_complex t ht))
+    (fun t ht => by simp only [substrateRate]; linarith only [(hflow t ht).2.2.1])
+    (fun t ht => by simp only [complexRate]; linarith only [(hflow t ht).2.2.2])
+    (by simp [hinit.1, hL0]) (by simp [hinit.2, hL0']) ht
   have h₂ := coop_nonneg
     (x := fun t => linearSubstrate k₁ (KS + s₀) KM e₀ s₀ t - s t)
     (y := fun t => linearComplex k₁ (KS + s₀) KM e₀ s₀ t - c t)
-    (a := -(k₁ * e₀)) (b := kb + k₁ * s₀) (c := k₁ * e₀) (d := -(kb + k₂)) (by positivity) hb
-    (fun t ht => (hU.hasDerivAt_substrate t ht).fun_sub (hds t ht))
-    (fun t ht => (hU.hasDerivAt_complex t ht).fun_sub (hdc t ht))
-    (fun t ht => by
-      obtain ⟨-, hc1, hs2, -⟩ := hR t ht
-      simp only [substrateRate]
-      nlinarith [mul_nonneg (mul_nonneg hk₁.le hc1) (sub_nonneg.2 hs2)])
-    (fun t ht => by
-      obtain ⟨hs1, hc1, -, -⟩ := hR t ht
-      simp only [complexRate]
-      nlinarith [mul_nonneg (mul_nonneg hk₁.le hc1) hs1])
-    (by simp [hs, hU0]) (by simp [hc, hU0']) ht
-  exact ⟨by linarith [h₁.1], by linarith [h₂.1], by linarith [h₁.2], by linarith [h₂.2]⟩
+    (a := -(k₁ * e₀)) (b := kb + k₁ * s₀) (d := -(kb + k₂)) (by positivity) hb
+    (fun t ht => (hU.hasDerivAt_substrate t ht).fun_sub (hflow t ht).1)
+    (fun t ht => (hU.hasDerivAt_complex t ht).fun_sub (hflow t ht).2.1)
+    (fun t ht => by simp only [substrateRate]; linarith only [(hflow t ht).2.2.2])
+    (fun t ht => by simp only [complexRate]; linarith only [(hflow t ht).2.2.1])
+    (by simp [hinit.1, hU0]) (by simp [hinit.2, hU0']) ht
+  exact ⟨⟨sub_nonneg.mp h₁.1, sub_nonneg.mp h₂.1⟩, ⟨sub_nonneg.mp h₁.2, sub_nonneg.mp h₂.2⟩⟩
 
-/-- For `0 < k₁`, `0 < kb`, `0 < e₀`, `0 ≤ s₀` and `k₁ s₀ ≤ k₂`, the upper pair of
-`explicit_between` satisfies `s_up t + c_up t ≤ s₀` at every `t ≥ 0`. -/
-private lemma up_sum_le {k₁ kb k₂ e₀ s₀ : ℝ} (hk₁ : 0 < k₁) (hkb : 0 < kb) (he₀ : 0 < e₀)
-    (hs₀ : 0 ≤ s₀) (hsK : k₁ * s₀ ≤ k₂) {t : ℝ} (ht : 0 ≤ t) :
-    linearSubstrate k₁ (kb / k₁ + s₀) (michaelisConstant k₁ kb k₂) e₀ s₀ t +
-      linearComplex k₁ (kb / k₁ + s₀) (michaelisConstant k₁ kb k₂) e₀ s₀ t ≤ s₀ := by
-  obtain ⟨-, ⟨hU, hU0, hU0'⟩⟩ := isLinearSolution_low_up (k₂ := k₂) hk₁ hkb he₀ hs₀
-  set KS := kb / k₁
-  set KM := michaelisConstant k₁ kb k₂
-  have hsU : ∀ t, 0 ≤ linearSubstrate k₁ (KS + s₀) KM e₀ s₀ t := fun t =>
-    linearSubstrate_nonneg (mul_nonneg (by positivity) he₀.le) hs₀
-  have h := coop_nonneg
-    (x := fun t => s₀ - linearSubstrate k₁ (KS + s₀) KM e₀ s₀ t -
-      linearComplex k₁ (KS + s₀) KM e₀ s₀ t)
-    (y := fun t => linearComplex k₁ (KS + s₀) KM e₀ s₀ t)
-    (a := 0) (b := k₂ - k₁ * s₀) (c := 0) (d := -(kb + k₂)) (by linarith) le_rfl
-    (fun t ht => ((hasDerivAt_const t s₀).fun_sub (hU.hasDerivAt_substrate t ht)).fun_sub
-      (hU.hasDerivAt_complex t ht))
-    (fun t ht => hU.hasDerivAt_complex t ht)
-    (fun t _ => by simp only [substrateRate, complexRate]; nlinarith)
-    (fun t _ => by
-      simp only [complexRate]
-      nlinarith [mul_nonneg (mul_nonneg hk₁.le he₀.le) (hsU t)])
-    (by simp [hU0, hU0']) (by simp [hU0']) ht
-  linarith [h.1]
+/-- For either comparison pair with nonnegative product rate, `s + c` is nonincreasing,
+so its complex alone is at most the initial substrate. -/
+private lemma linearComplex_le {k₁ kb k₂ KS KM e₀ s₀ : ℝ} (hk₁ : 0 ≤ k₁) (he₀ : 0 ≤ e₀)
+    (hs₀ : 0 ≤ s₀) (hKS : 0 ≤ KS) (hk₂ : 0 ≤ k₂)
+    (h : IsLinearSolution k₁ kb k₂ e₀ (linearSubstrate k₁ KS KM e₀ s₀)
+        (linearComplex k₁ KS KM e₀ s₀) ∧
+      linearSubstrate k₁ KS KM e₀ s₀ 0 = s₀ ∧ linearComplex k₁ KS KM e₀ s₀ 0 = 0)
+    {t : ℝ} (ht : 0 ≤ t) : linearComplex k₁ KS KM e₀ s₀ t ≤ s₀ := by
+  let s := linearSubstrate k₁ KS KM e₀ s₀
+  let c := linearComplex k₁ KS KM e₀ s₀
+  have hd (u : ℝ) (hu : 0 ≤ u) : HasDerivAt (fun v => s v + c v) (-(k₂ * c u)) u := by
+    refine ((h.1.hasDerivAt_substrate u hu).fun_add (h.1.hasDerivAt_complex u hu)).congr_deriv ?_
+    unfold substrateRate complexRate c
+    ring
+  have ha : AntitoneOn (fun u => s u + c u) (Ici 0) :=
+    antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0) (f' := fun u => -(k₂ * c u))
+      (fun u hu => (hd u hu).continuousAt.continuousWithinAt)
+      (fun u hu => (hd u (interior_subset hu)).hasDerivWithinAt)
+      (fun u hu => neg_nonpos.mpr (mul_nonneg hk₂
+        (linearComplex_nonneg hk₁ he₀ hs₀ (interior_subset hu))))
+  have hsum : s t + c t ≤ s 0 + c 0 := ha le_rfl ht ht
+  rw [show s 0 = s₀ from h.2.1, show c 0 = 0 from h.2.2, add_zero] at hsum
+  exact le_trans (le_add_of_nonneg_left (linearSubstrate_nonneg (mul_nonneg hKS he₀) hs₀)) hsum
 
 /-- For `k₁, kb, k₂, e₀ > 0`, `0 ≤ s₀` and `k₁ s₀ ≤ k₂`, the lower and upper pairs of
-`explicit_between` satisfy `s_up t - s_low t ≤ (2 kb + k₂) / (e₀ k₂) · s₀²` and
+`isLinearSolution_low_up` satisfy `s_up t - s_low t ≤ (2 kb + k₂) / (e₀ k₂) · s₀²` and
 `c_up t - c_low t ≤ 2 k₁ / k₂ · s₀²` at every `t ≥ 0`. -/
 private lemma gap_le {k₁ kb k₂ e₀ s₀ : ℝ} (hk₁ : 0 < k₁) (hkb : 0 < kb) (hk₂ : 0 < k₂)
     (he₀ : 0 < e₀) (hs₀ : 0 ≤ s₀) (hsK : k₁ * s₀ ≤ k₂) {t : ℝ} (ht : 0 ≤ t) :
@@ -588,17 +523,15 @@ private lemma gap_le {k₁ kb k₂ e₀ s₀ : ℝ} (hk₁ : 0 < k₁) (hkb : 0 
       linearComplex k₁ (kb / k₁ + s₀) (michaelisConstant k₁ kb k₂) e₀ s₀ t -
         linearComplex k₁ (kb / k₁) (michaelisConstant k₁ kb k₂ + s₀) e₀ s₀ t ≤
           2 * k₁ / k₂ * s₀ ^ 2 := by
-  obtain ⟨⟨hL, hL0, hL0'⟩, ⟨hU, hU0, hU0'⟩⟩ := isLinearSolution_low_up (k₂ := k₂) hk₁ hkb he₀ hs₀
-  have hbetw := fun t (ht : 0 ≤ t) => explicit_between (k₂ := k₂) hk₁ hkb he₀ hs₀ ht
-  have hsum := fun t (ht : 0 ≤ t) => up_sum_le hk₁ hkb he₀ hs₀ hsK ht
+  obtain ⟨low, up⟩ := isLinearSolution_low_up (k₂ := k₂) hk₁ hkb he₀ hs₀
+  have hcL := fun t (ht : 0 ≤ t) =>
+    linearComplex_le hk₁.le he₀.le hs₀ (by positivity) (by positivity) low ht
+  have hcU := fun t (ht : 0 ≤ t) =>
+    linearComplex_le hk₁.le he₀.le hs₀ (by positivity) (sub_nonneg.mpr hsK) up ht
+  obtain ⟨hL, hL0, hL0'⟩ := low
+  obtain ⟨hU, hU0, hU0'⟩ := up
   set KS := kb / k₁
   set KM := michaelisConstant k₁ kb k₂
-  have hsU : ∀ t, 0 ≤ linearSubstrate k₁ (KS + s₀) KM e₀ s₀ t := fun t =>
-    linearSubstrate_nonneg (mul_nonneg (by positivity) he₀.le) hs₀
-  have hcU : ∀ t, 0 ≤ t → linearComplex k₁ (KS + s₀) KM e₀ s₀ t ≤ s₀ := fun t ht => by
-    linarith [hsum t ht, hsU t]
-  have hcL : ∀ t, 0 ≤ t → linearComplex k₁ KS (KM + s₀) e₀ s₀ t ≤ s₀ := fun t ht => by
-    linarith [hcU t ht, (hbetw t ht).2.2.1, (hbetw t ht).2.2.2]
   set A := (2 * kb + k₂) / (e₀ * k₂) * s₀ ^ 2 with hA
   set B := 2 * k₁ / k₂ * s₀ ^ 2 with hB
   have hA1 : k₁ * e₀ * A - kb * B = k₁ * s₀ ^ 2 := by
@@ -662,9 +595,17 @@ theorem sandwich {k₁ kb k₂ e₀ s₀ : ℝ} (hk₁ : 0 < k₁) (hkb : 0 < kb
         linearComplex k₁ (kb / k₁) (michaelisConstant k₁ kb k₂) e₀ s₀ t ∧
       linearComplex k₁ (kb / k₁) (michaelisConstant k₁ kb k₂) e₀ s₀ t ≤
         linearComplex k₁ (kb / k₁ + s₀) (michaelisConstant k₁ kb k₂) e₀ s₀ t) := by
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := mm_between hk₁ hkb hk₂ he₀ hs₀ h hs hc he ht
-  obtain ⟨h₅, h₆, h₇, h₈⟩ := explicit_between (k₂ := k₂) hk₁ hkb he₀ hs₀.le ht
-  exact ⟨⟨h₁, h₂⟩, ⟨h₅, h₆⟩, ⟨h₃, h₄⟩, ⟨h₇, h₈⟩⟩
+  have bounds := between_of_flux (k₂ := k₂) (s := s) (c := c) (e := e) hk₁ hkb he₀ hs₀.le
+    ⟨hs, hc⟩ (fun u hu => ⟨h.hasDerivAt_substrate u hu, h.hasDerivAt_complex u hu, by
+      obtain ⟨hsu, hcu, hle, heu⟩ := mm_region h hk₁ hkb.le hk₂ he₀.le hs₀ hs hc he hu
+      rw [heu, sub_sub_cancel]
+      exact ⟨by positivity, by rw [mul_right_comm]; gcongr⟩⟩) ht
+  obtain ⟨hlin, hinit⟩ := isLinearSolution_explicit (k₂ := k₂) hk₁ hkb he₀ s₀
+  have linear := between_of_flux (k₂ := k₂) (e := fun _ => e₀) hk₁ hkb he₀ hs₀.le hinit
+    (fun u hu => ⟨hlin.hasDerivAt_substrate u hu, hlin.hasDerivAt_complex u hu, by
+      simp only [sub_self, mul_zero, zero_mul, mem_Icc, le_refl, true_and]
+      exact mul_nonneg (by positivity) (linearComplex_nonneg hk₁.le he₀.le hs₀.le hu)⟩) ht
+  exact ⟨bounds.1, linear.1, bounds.2, linear.2⟩
 
 /-- **Explicit second-order error of the pseudo-first-order approximation.** Let
 $k_1, k_{-1}, k_2, e_0, s_0 > 0$ with $s_0 \le K = k_2/k_1$, put $K_S = k_{-1}/k_1$ and
