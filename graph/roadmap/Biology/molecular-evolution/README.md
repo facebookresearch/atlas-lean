@@ -6,6 +6,7 @@
 - [Mutational target size and fixation in a specified diffusion approximation](fixation-of-a-feature-that-enlarges-the-target-f.md)
 - [Constructive neutral evolution](constructive-neutral-evolution.md)
 - [A three-state dependency model of constructive neutral evolution](a-three-state-model-of-constructive-neutral-evol.md)
+- [A dependency model with several components: growth from the independent state](dependency-model-with-several-components.md)
 
 - [Expected origin flux of eventual neutral fixers](neutral-substitution-expected-eventual-fixer-ori.md)
 - [Long-run expected calendar-time rate of neutral substitution](long-run-neutral-substitution-rate-law-of-large.md)

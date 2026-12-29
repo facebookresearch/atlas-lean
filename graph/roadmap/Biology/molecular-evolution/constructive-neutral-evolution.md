@@ -15,11 +15,11 @@ separation of mutation introduction from fixation.
 
 ## Expansion
 
-Extend the explicit model to several components, such as gene duplication
-or splicing dependencies, and state its transition rates and accessibility
-or absorption theorem. Increasing the number of components alone does not
-prove a complexity trend without those rates. The three-state calculation
-does not establish every multicomponent mechanism discussed by Stoltzfus.
+First find the places in the cited article for the claims of the first paragraph.
+
+## Related topics
+
+- [A dependency model with several components: growth from the independent state](dependency-model-with-several-components.md)
 
 ## Sources
 
