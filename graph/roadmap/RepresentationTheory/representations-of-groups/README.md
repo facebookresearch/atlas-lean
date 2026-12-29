@@ -10,6 +10,7 @@ Linear representations of monoids and groups over commutative rings: subrepresen
 - [Twists of representations by a character](twists-of-representations-by-a-character/README.md)
 - [Dimension of a coinduced representation](finite-dimensional-coind-and-finrank-coi.md)
 - [Lifting a representation through a square-zero extension](exists-lift-of-sq-eq-bot.md)
+- [Modulus of the multiplier of a semi-invariant form](norm-eq-one-of-irreducible.md)
 - [Semisimplification with the same characteristic polynomials](exists-semisimple-charpoly-eq.md)
 - [Coinvariants detecting zero in exact sequences of representations](coinvariants-reflection/README.md)
 - [PGroup Fixed Vector](exists-ne-zero-forall-apply-eq-of-is-pgr.md)
