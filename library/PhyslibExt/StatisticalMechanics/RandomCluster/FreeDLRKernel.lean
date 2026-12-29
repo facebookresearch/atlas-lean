@@ -105,25 +105,30 @@ lemma freeNestedWiringWeight_nonneg
     split
     · exact Finset.sum_nonneg fun σ _ => fkProb_nonneg Gout hp hp1 hq σ
     · exact le_rfl
+
+private lemma sum_freeNestedWiringWeight_mul
+    (Gout : SimpleGraph Vout) [decAdj : DecidableRel Gout.Adj]
+    (ιV : Vin → Vout) (p q : ℝ) (f : SimpleGraph Vin → ℝ) :
+    ∑ C, freeNestedWiringWeight Gout ιV p q C * f C =
+      ∑ ψ ∈ Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ),
+        (∑ σ ∈ condFibre (ocd_innerEdgeFinset ιV) ψ, fkProb Gout p q σ) *
+          f (ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)) ψ) := by
+  classical
+  conv_lhs => simp only [freeNestedWiringWeight, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  simp [ite_mul]
+
 /-- The wiring weights sum to one. -/
 lemma freeNestedWiringWeight_sum_eq_one
     (Gout : SimpleGraph Vout) [DecidableRel Gout.Adj]
     (ιV : Vin → Vout) (hι : Function.Injective ιV) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     ∑ C : SimpleGraph Vin, freeNestedWiringWeight Gout ιV p q C = 1 := by
-  classical
-  rw [show (∑ C : SimpleGraph Vin, freeNestedWiringWeight Gout ιV p q C) =
-      ∑ ψ ∈ Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ),
-        ∑ σ ∈ condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ,
-          fkProb Gout p q σ by
-    unfold freeNestedWiringWeight
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro ψ _
-    simp]
-  have hsum := ocd_sum_fibreMass_eq_one
-    (Gout := Gout) (bdryOut := bdp_noBdry (Vout := Vout)) hι hp hp1 hq
-  simpa only [bdp_bcProb_noBdry_eq_fkProb] using hsum
+  have hsum := sum_freeNestedWiringWeight_mul Gout ιV p q (fun _ => 1)
+  simp only [mul_one] at hsum
+  rw [hsum]
+  simpa only [bdp_bcProb_noBdry_eq_fkProb] using
+    ocd_sum_fibreMass_eq_one (Gout := Gout) (bdryOut := bdp_noBdry (Vout := Vout)) hι hp hp1 hq
 /-- The wiring distribution as a probability mass function on inner graphs. -/
 noncomputable def freeNestedWiringPMF
     (Gout : SimpleGraph Vout) [DecidableRel Gout.Adj]
@@ -177,42 +182,7 @@ lemma freeNestedMarginal_eq_wiringMixture
     (Gout := Gout) (bdryOut := bdp_noBdry (Vout := Vout)) hι hp hp1 hq
     (ocd_innerRestrict ιV ⁻¹' A)
   simp only [bdp_bcProb_noBdry_eq_fkProb] at hdecomp
-  rw [hdecomp]
-  rw [show (∑ C : SimpleGraph Vin,
-        freeNestedWiringWeight Gout ιV p q C * dlrBcEventMass Gin C p q A) =
-      ∑ ψ ∈ Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ),
-        (∑ σ ∈ condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ,
-          fkProb Gout p q σ) *
-        dlrBcEventMass Gin
-          (ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)) ψ) p q A by
-    unfold freeNestedWiringWeight
-    calc
-      ∑ C : SimpleGraph Vin,
-          (∑ ψ ∈ Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ),
-              if ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)) ψ = C then
-                ∑ σ ∈ condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ,
-                  fkProb Gout p q σ
-              else 0) * dlrBcEventMass Gin C p q A =
-        ∑ C : SimpleGraph Vin,
-          ∑ ψ ∈ Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ),
-            (if ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)) ψ = C then
-              ∑ σ ∈ condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ,
-                fkProb Gout p q σ
-            else 0) * dlrBcEventMass Gin C p q A := by
-              apply Finset.sum_congr rfl
-              intro C _
-              rw [Finset.sum_mul]
-      _ = ∑ ψ ∈ Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ),
-          ∑ C : SimpleGraph Vin,
-            (if ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)) ψ = C then
-              ∑ σ ∈ condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ,
-                fkProb Gout p q σ
-            else 0) * dlrBcEventMass Gin C p q A := by
-              rw [Finset.sum_comm]
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro ψ _
-        simp]
+  rw [hdecomp, sum_freeNestedWiringWeight_mul Gout ιV p q (fun C => dlrBcEventMass Gin C p q A)]
   apply Finset.sum_congr rfl
   intro ψ _
   congr 1
@@ -257,6 +227,17 @@ lemma freeNestedInducedWiring_le_boundary_all {N m : ℕ}
       exact (hxy.1 heq).elim
   | succ N =>
       exact freeNestedInducedWiring_le_boundary (Nat.succ_le_succ (Nat.zero_le N)) hNm ψ
+
+omit [DecidableEq Vin] in
+private lemma exists_inducedWiring_of_weight_ne_zero
+    {Gout : SimpleGraph Vout} [decAdj : DecidableRel Gout.Adj] {ιV : Vin → Vout}
+    {p q : ℝ} {C : SimpleGraph Vin} (hC : freeNestedWiringWeight Gout ιV p q C ≠ 0) :
+    ∃ ψ, ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)) ψ = C := by
+  classical
+  unfold freeNestedWiringWeight at hC
+  obtain ⟨ψ, _, hψ⟩ := Finset.exists_ne_zero_of_sum_ne_zero hC
+  exact ⟨ψ, of_not_not fun h => hψ (ite_eq_right h)⟩
+
 /-- For `1 ≤ N`, a wiring of positive weight lies below the boundary clique. -/
 lemma freeNestedWiringWeight_support {N m : ℕ}
     (hN : 1 ≤ N) (hNm : N < m) {p q : ℝ}
@@ -264,16 +245,7 @@ lemma freeNestedWiringWeight_support {N m : ℕ}
     (hC : freeNestedWiringWeight (boxGraph d m)
       (boxVertInclLE d (le_of_lt hNm)) p q C ≠ 0) :
     C ≤ StatMech.Lattice.boundaryCliqueGraph (boxBoundary d N) := by
-  classical
-  by_contra hle
-  apply hC
-  unfold freeNestedWiringWeight
-  apply Finset.sum_eq_zero
-  intro ψ _
-  rw [ite_eq_right]
-  intro heq
-  apply hle
-  rw [← heq]
+  obtain ⟨ψ, rfl⟩ := exists_inducedWiring_of_weight_ne_zero hC
   exact freeNestedInducedWiring_le_boundary hN hNm ψ
 /-- A wiring of positive weight lies below the boundary clique, for every `N`. -/
 lemma freeNestedWiringWeight_support_all {N m : ℕ}
@@ -281,17 +253,22 @@ lemma freeNestedWiringWeight_support_all {N m : ℕ}
     (hC : freeNestedWiringWeight (boxGraph d m)
       (boxVertInclLE d (le_of_lt hNm)) p q C ≠ 0) :
     C ≤ StatMech.Lattice.boundaryCliqueGraph (boxBoundary d N) := by
-  classical
-  by_contra hle
-  apply hC
-  unfold freeNestedWiringWeight
-  apply Finset.sum_eq_zero
-  intro ψ _
-  rw [ite_eq_right]
-  intro heq
-  apply hle
-  rw [← heq]
+  obtain ⟨ψ, rfl⟩ := exists_inducedWiring_of_weight_ne_zero hC
   exact freeNestedInducedWiring_le_boundary_all hNm ψ
+
+private lemma freeFiniteMeasure_real_innerRestrictEvent {N m : ℕ} (hNm : N ≤ m)
+    {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
+    (A : Set (ConfigSpace (Sym2 (boxVerts d N)))) :
+    (freeFiniteMeasure d m hp hp1 hq : Measure _).real (boxRestrict d N ⁻¹' A) =
+      ∑ ρ, (ocd_innerRestrict (boxVertInclLE d hNm) ⁻¹' A).indicator (fun _ => (1 : ℝ)) ρ *
+        fkProb (boxGraph d m) p q ρ := by
+  have hevent : boxRestrict d N ⁻¹' A = boxRestrict d m ⁻¹' (boxRestrictLE d hNm ⁻¹' A) := by
+    ext ω
+    simp only [Set.mem_preimage, boxRestrictLE_boxRestrict]
+  rw [hevent]
+  exact freeFiniteMeasure_real_boxRestrictEvent m hp hp1 hq (boxRestrictLE d hNm ⁻¹' A)
+    ((continuous_boxRestrict d m).measurable MeasurableSet.of_discrete)
+
 /-- The marginal on the box of radius `N` of the free measure on a larger box is a wiring
 mixture of boundary-condition measures. -/
 lemma freeFiniteBox_marginal_eq_wiringMixture {N m : ℕ}
@@ -306,23 +283,7 @@ lemma freeFiniteBox_marginal_eq_wiringMixture {N m : ℕ}
           freeNestedWiringWeight (boxGraph d m)
             (boxVertInclLE d (le_of_lt hNm)) p q C *
             dlrBcEventMass (boxGraph d N) C p q A := by
-  classical
-  let T : Set (ConfigSpace (Sym2 (boxVerts d m))) :=
-    boxRestrictLE d (le_of_lt hNm) ⁻¹' A
-  have hevent : boxRestrict d N ⁻¹' A = boxRestrict d m ⁻¹' T := by
-    ext ω
-    simp only [T, Set.mem_preimage, boxRestrictLE_boxRestrict]
-  have hmeas : MeasurableSet (boxRestrict d m ⁻¹' T) :=
-    (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-  rw [hevent, freeFiniteMeasure_real_boxRestrictEvent m hp hp1
-    (zero_lt_one.trans_le hq) T hmeas]
-  have hrestrict :
-      ocd_innerRestrict (boxVertInclLE d (le_of_lt hNm)) =
-        boxRestrictLE d (le_of_lt hNm) := rfl
-  have hT : T = ocd_innerRestrict (boxVertInclLE d (le_of_lt hNm)) ⁻¹' A := by
-    change boxRestrictLE d (le_of_lt hNm) ⁻¹' A = _
-    rw [← hrestrict]
-  rw [hT]
+  rw [freeFiniteMeasure_real_innerRestrictEvent hNm.le hp hp1 (zero_lt_one.trans_le hq) A]
   exact freeNestedMarginal_eq_wiringMixture (boxGraph d N) (boxGraph d m)
     (boxVertInclLE d (le_of_lt hNm)) (dfi_boxVertInclLE_injective d _)
     (cbk_adjMatch _) hp hp1 (zero_lt_one.trans_le hq) A
@@ -354,28 +315,7 @@ lemma freeFiniteBox_marginal_specification {N m : ℕ}
       hp hp1 (zero_lt_one.trans_le hq)
   · intro C hC
     exact freeNestedWiringWeight_support_all hNm C hC
-  · intro A
-    let T : Set (ConfigSpace (Sym2 (boxVerts d m))) :=
-      boxRestrictLE d (le_of_lt hNm) ⁻¹' A
-    have hevent : boxRestrict d N ⁻¹' A = boxRestrict d m ⁻¹' T := by
-      ext ω
-      simp only [T, Set.mem_preimage, boxRestrictLE_boxRestrict]
-    have hmeas : MeasurableSet (boxRestrict d m ⁻¹' T) :=
-      (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-    rw [hevent, freeFiniteMeasure_real_boxRestrictEvent m hp hp1
-      (zero_lt_one.trans_le hq) T hmeas]
-    have hrestrict :
-        ocd_innerRestrict (boxVertInclLE d (le_of_lt hNm)) =
-          boxRestrictLE d (le_of_lt hNm) := rfl
-    have hT : T =
-        ocd_innerRestrict (boxVertInclLE d (le_of_lt hNm)) ⁻¹' A := by
-      change boxRestrictLE d (le_of_lt hNm) ⁻¹' A = _
-      rw [← hrestrict]
-    rw [hT]
-    simpa only [weight] using
-      freeNestedMarginal_eq_wiringMixture (boxGraph d N) (boxGraph d m)
-      (boxVertInclLE d (le_of_lt hNm)) (dfi_boxVertInclLE_injective d _)
-      (cbk_adjMatch _) hp hp1 (zero_lt_one.trans_le hq) A
+  · exact freeFiniteBox_marginal_eq_wiringMixture hNm hp hp1 hq
 
 /-! ## D. The centred-box mixture property in infinite volume -/
 
