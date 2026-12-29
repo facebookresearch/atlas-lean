@@ -17,7 +17,7 @@ contrast, whether an ω-rational function is continuous (on its whole domain) is
 
 ## Proof depends on
 
-- [The infinite PCP in a regular ω-language is Σ¹₁-complete](../../../../undecidable-problems/post-correspondence-problem/infinite-pcp-in-a-regular-omega-language-is.md)
+- [The infinite PCP in a regular ω-language is Σ¹₁-complete](../../../../undecidable-problems/post-correspondence-problem/omega-pcp-reg-is-sigma11-complete.md)
 - [An ω-rational function whose continuity points code the solutions of an infinite correspondence problem](continuity-points-coding-infinite-correspondence-solutions.md): hardness
 - [Continuity points of an ω-rational function by decidable prefix tests](continuity-points-by-decidable-prefix-tests.md): membership in $\Sigma^1_1$
 

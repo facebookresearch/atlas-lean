@@ -1,6 +1,6 @@
 # An ω-rational function whose continuity points code the solutions of an infinite correspondence problem
 
-Let $n\ge1$, let $x_1,\dots,x_n$ and $y_1,\dots,y_n$ be nonempty words over a finite alphabet $\Gamma$, and let $\mathcal A$ be a Büchi automaton over the alphabet $\{1,\dots,n\}$. As in [the infinite PCP in a regular ω-language](../../../../undecidable-problems/post-correspondence-problem/infinite-pcp-in-a-regular-omega-language-is.md), a *solution* of this instance is a sequence $i_1i_2\cdots\in L(\mathcal A)$ with $x_{i_1}x_{i_2}\cdots=y_{i_1}y_{i_2}\cdots$.
+Let $n\ge1$, let $x_1,\dots,x_n$ and $y_1,\dots,y_n$ be nonempty words over a finite alphabet $\Gamma$, and let $\mathcal A$ be a Büchi automaton over the alphabet $\{1,\dots,n\}$. As in [the infinite PCP in a regular ω-language](../../../../undecidable-problems/post-correspondence-problem/omega-pcp-in-a-regular-omega-language.md), a *solution* of this instance is a sequence $i_1i_2\cdots\in L(\mathcal A)$ with $x_{i_1}x_{i_2}\cdots=y_{i_1}y_{i_2}\cdots$.
 
 Let $a,b$ be two further letters and let $D$ be the set of infinite words $z=i_1c_1i_2c_2i_3c_3\cdots$ with $i_1i_2\cdots\in L(\mathcal A)$ and all $c_j\in\{a,b\}$. Define $F\colon D\to\Gamma^\omega$ by
 
@@ -19,7 +19,7 @@ In particular $F$ has a point of continuity if and only if the instance has a so
 ## Depends on
 
 - [Infinitary rational relations and ω-rational functions](infinitary-rational-relations-and-omega-rational.md)
-- [The infinite PCP in a regular ω-language is Σ¹₁-complete](../../../../undecidable-problems/post-correspondence-problem/infinite-pcp-in-a-regular-omega-language-is.md)
+- [The infinite Post correspondence problem in a regular ω-language](../../../../undecidable-problems/post-correspondence-problem/omega-pcp-in-a-regular-omega-language.md)
 
 ## Expansion
 

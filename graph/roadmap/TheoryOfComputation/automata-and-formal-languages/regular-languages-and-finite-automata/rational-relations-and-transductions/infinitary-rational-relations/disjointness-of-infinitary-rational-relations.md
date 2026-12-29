@@ -17,7 +17,7 @@ recalls that universality, equivalence and inclusion of infinitary rational rela
 
 ## Proof depends on
 
-- [The infinite PCP in a regular ω-language is Σ¹₁-complete](../../../../undecidable-problems/post-correspondence-problem/infinite-pcp-in-a-regular-omega-language-is.md)
+- [The infinite PCP in a regular ω-language is Σ¹₁-complete](../../../../undecidable-problems/post-correspondence-problem/omega-pcp-reg-is-sigma11-complete.md)
 
 ## Sources
 
