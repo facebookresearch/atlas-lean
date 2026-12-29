@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/chebyshev-function-bounds/psi-sub-theta-dyadic-bounds.md"}], "id": "af_36b5d6781554d9cc20ec89cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ChebyshevFiniteRange.psi_sub_theta_dyadic_bounds"}}]}

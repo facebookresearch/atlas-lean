@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/chebyshev-function-bounds/theta-two-pow-24-bounds.md"}], "id": "af_3d3287bf3f8d0f7db55475b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ChebyshevFiniteRange.theta_two_pow_24_bounds"}}]}

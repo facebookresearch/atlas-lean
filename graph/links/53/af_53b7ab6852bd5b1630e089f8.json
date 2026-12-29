@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/chebyshev-function-bounds/theta-linear-bounds.md"}], "id": "af_53b7ab6852bd5b1630e089f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ChebyshevFiniteRange.theta_linear_bounds"}}]}

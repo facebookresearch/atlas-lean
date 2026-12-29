@@ -1,5 +1,11 @@
 # Chebyshev function bounds
 
+- [Square-root error bound for Chebyshev's psi function on a finite range](abs-psi-sub-floor-le-mul-sqrt.md)
+- [Bounds for Chebyshev's theta function at 1024](theta-1024-bounds.md)
+- [Bounds for the difference of Chebyshev's psi and theta functions on seven dyadic intervals](psi-sub-theta-dyadic-bounds.md)
+- [Linear error bound for Chebyshev's psi function on a finite range](abs-psi-sub-floor-le-mul-self.md)
+- [Linear bounds for Chebyshev's theta function on a finite range](theta-linear-bounds.md)
+- [Bounds for Chebyshev's theta function at $2^{24}$](theta-two-pow-24-bounds.md)
 - [Chebyshev's explicit bounds for the theta function](chebyshev-theta-explicit-bounds.md)
 - [Chebyshev's lower bound for the theta function](chebyshev-theta-gt-one-third.md)
 - [Dusart's inverse-square logarithmic bounds for Chebyshev's theta function](dusart-theta-log-squared.md)
