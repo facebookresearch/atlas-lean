@@ -31,9 +31,13 @@ noncomputable def policyObjective (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : 
     (μ : S → ℝ) (π : StochasticPolicy S A) : ℝ :=
   ∑ s₀, μ s₀ * stochValue M γ hM hγ0 hγ1 π s₀
 
--- A continuous factor need not be differentiable if it multiplies a function that vanishes
--- at the base point: holding that factor fixed changes the product by o(‖y - x‖).
-private theorem hasFDerivAt_mul_of_eq_zero {g r : E → ℝ} {r' : E →L[ℝ] ℝ} {x : E}
+/-- **Derivative of a product with a factor that vanishes at the point.** Let $E$ be a real normed
+space, $x \in E$, $g : E \to \mathbb{R}$ continuous at $x$, and $r : E \to \mathbb{R}$ with Fréchet
+derivative $r'$ at $x$ and $r(x) = 0$. Then $y \mapsto g(y)\, r(y)$ has the Fréchet derivative
+$g(x)\, r'$ at $x$; $g$ need not be differentiable.
+
+Source: derived here. -/
+theorem hasFDerivAt_mul_of_eq_zero {g r : E → ℝ} {r' : E →L[ℝ] ℝ} {x : E}
     (hg : ContinuousAt g x) (hr : HasFDerivAt r r' x) (hr0 : r x = 0) :
     HasFDerivAt (fun y => g y * r y) (g x • r') x := by
   have hg0 : (fun y => g y - g x) =o[𝓝 x] (fun _ => (1 : ℝ)) :=
