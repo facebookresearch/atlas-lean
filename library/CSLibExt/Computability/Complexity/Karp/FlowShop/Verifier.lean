@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.Karp.FlowShop.Basic
+public import MathlibExt.Computability.TuringMachine.BitOps
+public import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PairSplit
@@ -18,7 +20,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import Mathlib.Tactic.DeriveFintype
 import Mathlib.Tactic.IntervalCases
 import CSLibExt.Computability.CookLevin
-import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
+import MathlibExt.Computability.TuringMachine.Recursive.BitsVal
 
 /-!
 # A polynomial-time verifier for three-machine flow-shop scheduling
@@ -258,23 +260,13 @@ in its finite control. At the end it restores all three operand stacks.
 namespace Compare
 
 open Turing Function TM2Program Computability
-
-private def value : List Bool → ℕ
-  | [] => 0
-  | b :: bs => b.toNat + 2 * value bs
+open TM2Recursive renaming bitsVal → value
 
 private theorem value_step (xs : List Bool) :
     value xs = (xs.headD false).toNat + 2 * value xs.tail := by
-  cases xs <;> rfl
-
-private theorem value_encodeNat (n : ℕ) : value (encodeNat n) = n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    by_cases hn : n = 0
-    · subst n
-      rfl
-    · rw [TM2Recursive.encodeNat_eq_cons hn, value, ih (n / 2) (by omega)]
-      by_cases hp : n % 2 = 1 <;> simp [hp] <;> omega
+  cases xs with
+  | nil => rfl
+  | cons b bs => exact TM2Recursive.bitsVal_cons b bs
 
 private def borrow (q : Fin 3) (a b c : Bool) : Fin 3 :=
   ⟨(a.toNat + b.toNat + q.val + 1 - c.toNat) / 2, by
@@ -292,24 +284,24 @@ private theorem borrow_step (q : Fin 3) (a b c : List Bool) :
   change _ ↔ _ + (_ + _ + q.val + 1 - _) / 2 ≤ _
   omega
 
-private inductive K | a | b | c | ar | br | cr
+inductive K | a | b | c | ar | br | cr
   deriving DecidableEq
 
-private inductive Lab | compare (q : Fin 3) | restoreA (res : Bool)
+inductive Lab | compare (q : Fin 3) | restoreA (res : Bool)
   | restoreB (res : Bool) | restoreC (res : Bool) | done (res : Bool)
   deriving DecidableEq, Fintype
 
-private abbrev Stmt := TM2.Stmt (fun _ : K => Bool) Lab Bool
+abbrev Stmt := TM2.Stmt (fun _ : K => Bool) Lab Bool
 
 private def readBit (k t : K) (f : Bool → Stmt) : Stmt :=
   .peek k (fun _ o => o.isNone) <| .branch id (f false)
     (.pop k (fun _ o => o.getD false) <| .push t id <| .branch id (f true) (f false))
 
-private def stepBits (q : Fin 3) : Stmt :=
+def stepBits (q : Fin 3) : Stmt :=
   readBit .a .ar fun a => readBit .b .br fun b => readBit .c .cr fun c =>
     .goto fun _ => .compare (borrow q a b c)
 
-private def prog : Lab → Stmt
+@[expose] def prog : Lab → Stmt
   | .compare q =>
     .peek .a (fun _ o => o.isNone) <| .branch id
       (.peek .b (fun _ o => o.isNone) <| .branch id
@@ -322,7 +314,7 @@ private def prog : Lab → Stmt
   | .restoreC res => moveB .cr .c some id (.restoreC res) (.done res)
   | .done _ => .halt
 
-private def st (a b c ar br cr : List Bool) : K → List Bool
+@[expose] def st (a b c ar br cr : List Bool) : K → List Bool
   | .a => a
   | .b => b
   | .c => c
@@ -359,7 +351,7 @@ private theorem reverse_append_pushHead (xs ys : List Bool) :
     xs.tail.reverse ++ pushHead xs ys = xs.reverse ++ ys := by
   cases xs <;> simp [pushHead, List.reverse_cons, List.append_assoc]
 
-private theorem comparison_run (q : Fin 3) (a b c ar br cr : List Bool) (v : Bool) :
+theorem comparison_run (q : Fin 3) (a b c ar br cr : List Bool) (v : Bool) :
     ∃ v', RunLe prog (a.length + b.length + c.length + 1)
       ⟨some (.compare q), v, st a b c ar br cr⟩
       ⟨some (.restoreA (decide (value a + value b + q.val ≤ value c))), v',
@@ -402,7 +394,7 @@ private theorem restore_one {self next : Lab} {src dst : K}
     · simpa [hks] using hs₃ k hks hkd
   exact ⟨v', by simpa only [he, List.length_reverse] using h⟩
 
-private theorem restore_run (a b c : List Bool) (v : Bool) (res : Bool) :
+theorem restore_run (a b c : List Bool) (v : Bool) (res : Bool) :
     ∃ v', Run prog (a.length + b.length + c.length + 3)
       ⟨some (.restoreA res), v, st [] [] [] a.reverse b.reverse c.reverse⟩
       ⟨some (.done res), v', st a b c [] [] []⟩ := by
@@ -429,7 +421,7 @@ private theorem run (a b c : ℕ) (v : Bool) :
   have h₁' : RunLe prog (x.length + y.length + z.length + 1)
       ⟨some (.compare 0), v, st x y z [] [] []⟩
       ⟨some (.restoreA (decide (a + b ≤ c))), v₁, st [] [] [] x.reverse y.reverse z.reverse⟩ := by
-    simpa [x, y, z, value_encodeNat] using h₁
+    simpa [x, y, z, TM2Recursive.bitsVal_encodeNat] using h₁
   obtain ⟨v₂, h₂⟩ := restore_run x y z v₁ (decide (a + b ≤ c))
   exact ⟨v₂, (h₁'.trans (h₂.le le_rfl)).mono (by omega)⟩
 
