@@ -36,11 +36,6 @@ def twoAssocStirlingSecond (n k : ℕ) : ℤ :=
   ∑ j ∈ Finset.range (k + 1), ((-1 : ℤ) ^ j) * (Nat.choose n j : ℤ) *
       (Nat.stirlingSecond (n - j) (k - j) : ℤ)
 
-private lemma twoAssoc_succ_zero (n : ℕ) :
-    twoAssocStirlingSecond (n + 1) 0 = 0 := by
-  simp only [twoAssocStirlingSecond]
-  simp
-
 private lemma twoAssoc_eq_zero_of_lt (n k : ℕ) (h : n < k) :
     twoAssocStirlingSecond n k = 0 := by
   simp only [twoAssocStirlingSecond]

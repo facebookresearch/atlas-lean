@@ -306,10 +306,6 @@ theorem read_eq_cell_zero (t : Tape) : t.read = t.cell 0 := by
   rcases t with ⟨l, r⟩
   cases r <;> rfl
 
-private theorem getD_tail (l : List (Option Bool)) (n : ℕ) :
-    l.tail.getD n none = l.getD (n + 1) none := by
-  cases l <;> simp
-
 theorem cell_write (w : Option (Option Bool)) (t : Tape) (j : ℤ) :
     (write w t).cell j = match w with
       | none => t.cell j
