@@ -6,35 +6,28 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Endomorphisms and quotients of braid groups (Kourovka Notebook Problem 14.102)
-
-Kourovka Notebook, Problem 14.102 (V. Lin; V. Shpilrain), for the braid group `Bₙ`, `n > 4`: (a)
-does `Bₙ` have non-trivial non-injective endomorphisms with non-cyclic images? (b) is every
-non-trivial endomorphism of `[Bₙ, Bₙ]` an automorphism? (c) (Archive of Solved Problems) does `Bₙ`
-have proper non-abelian torsion-free quotients?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
-public import MathlibExt.GroupTheory.BraidTorsionFreeQuotient
+public import MathlibExt.GroupTheory.BraidGroupShared
+public import Mathlib.GroupTheory.Commutator.Basic
+import MathlibExt.GroupTheory.BraidGroup.Classification
+
+/-!
+# Endomorphisms of the commutator subgroup of the braid group
+
+For every $n \ge 5$, every nontrivial endomorphism of the commutator subgroup of the braid group
+$B_n$ is bijective. This is part (b) of Kourovka Notebook, Problem 14.102 (not read; unverified).
+
+The modules in `MathlibExt/GroupTheory/BraidGroup` show more: such an endomorphism is the
+restriction of an automorphism of $B_n$ (`MathlibExt.GroupTheory.BraidGroup.GHom.exists_aut`).
+
+UnsolvedMath record UM-00701086 (`KOU-14.102`), dataset
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+-/
 
 @[expose] public section
 
 namespace MathlibExt.GroupTheory.BraidGroupEndomorphismsKourovka14Problem102Wanted
-
-/-!
-Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 14.102 (V. Lin; V. Shpilrain); part (c) in
-the Archive of Solved Problems. UnsolvedMath record UM-00701086 (`KOU-14.102`), dataset
-ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
-
-`Bₙ` is `BraidGroup n` of `BraidGroupShared` (Artin's presentation, as the Artin group of type
-`A_{n-1}`). (a) is stated for some `n > 4` and refuted, so the refutation covers every `n > 4`; a
-non-cyclic image is automatically non-trivial. (b) and (c) are stated for every `n > 4`. A proper
-quotient is `Bₙ / N` with `N ≠ 1`; torsion-free means no nontrivial element of finite order.
--/
 
 open MathlibExt.GroupTheory.BraidGroupShared (BraidGroup)
 
@@ -66,7 +59,10 @@ K. Kordek and D. Margalit, Homomorphisms between braid groups, arXiv:1910.00712 
 S. Orevkov, Ann. Fac. Sci. Toulouse Math. 33 (2024), no. 1, 105-121, extending K. Kordek and
 D. Margalit, Bull. London Math. Soc. 54 (2022), 95-111 (n ≥ 7).
 -/
-public theorem_wanted braidCommutatorEndomorphismAutomorphism_holds :
-    braidCommutatorEndomorphismAutomorphism
+theorem braidCommutatorEndomorphismAutomorphism_holds :
+    braidCommutatorEndomorphismAutomorphism := by
+  intro n hn φ hφ
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  exact BraidGroup.commutator_endomorphism_bijective (by omega) φ hφ
 
 end MathlibExt.GroupTheory.BraidGroupEndomorphismsKourovka14Problem102Wanted
