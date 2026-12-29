@@ -17,8 +17,7 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.LimitTranslationInva
 In `ℤ²` at `p = 1/2` (`q = 2`):
 * the centred-shift identities hold reflexively for an edge set and itself;
 * `plc_wiredPlacement_of_decay` and `plc_freePlacement_of_decay` for the identity translation,
-  from `plc_wiredCentredShiftDecay_one` / `plc_freeCentredShiftDecay_one`;
-* `plc_wiredIV_isTranslationInvariant_of_decay` in conditional form.
+  from `plc_wiredCentredShiftDecay_one` / `plc_freeCentredShiftDecay_one`.
 -/
 
 @[expose] public section
@@ -38,9 +37,5 @@ example : med_wiredPlacement (d := 2) (p := 1 / 2) (by norm_num) (by norm_num) 1
     med_freePlacement (d := 2) (p := 1 / 2) (by norm_num) (by norm_num) 1 :=
   ⟨plc_wiredPlacement_of_decay _ _ 1 (plc_wiredCentredShiftDecay_one _ _),
    plc_freePlacement_of_decay _ _ 1 (plc_freeCentredShiftDecay_one _ _)⟩
-
--- Given all centred-shift identities, the wired limit is translation invariant.
-example := fun hdecay => plc_wiredIV_isTranslationInvariant_of_decay (d := 2) (p := 1 / 2)
-  (by norm_num) (by norm_num) hdecay
 
 end PhyslibExtTest.StatisticalMechanics.RandomCluster.LimitTranslationInvariance

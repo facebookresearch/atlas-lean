@@ -10,28 +10,26 @@ module
 public import PhyslibExt.StatisticalMechanics.RandomCluster.MultiEdgeDecay
 
 /-!
-# Translation invariance of the infinite-volume limits from centred-box shift identities
+# Centred-box shift identities for `q = 2` FK measures
 
-The `q = 2` free and wired infinite-volume random-cluster measures on `ℤᵈ` are translation
-invariant, provided the multi-edge open probabilities of every edge set and its translate agree in
-all large centred boxes.
+A translation of `ℤᵈ` has a free (wired) placement, provided the free (wired) `q = 2` multi-edge
+open probabilities of every edge set and its translate agree in all large centred boxes.
 
 ## i. Overview
 
 A finite edge set and its translate by `g` both fit in a common box `Λ_N`. The finite-volume measure
-on a translated box is the push-forward of the centred-box measure, so the placement identity for
-the infinite-volume limit reduces to an equality of multi-edge open probabilities in large centred
-boxes, the "centred shift decay" premise. Both headlines are conditional: they take as hypothesis
-`hdecay`, which asks that `WiredCentredShiftIdentity` (resp. `FreeCentredShiftIdentity`) hold for
-every translation `g` and every finite edge set. This premise is an exact equality in finite boxes
-and is not proved here. The trivial translation `g = 1` is handled unconditionally.
+on a translated box is the push-forward of the centred-box measure, so the placement condition for
+`g` (`med_wiredPlacement`, `med_freePlacement`) reduces to an equality of multi-edge open
+probabilities in large centred boxes, the "centred shift decay" premise `WiredCentredShiftIdentity`
+(resp. `FreeCentredShiftIdentity`). This premise is an exact equality in finite boxes. It holds for
+the trivial translation `g = 1`; for `d ≥ 2` it fails for the edge `{0, e₂}` and its translate by
+`2e₁`. The infinite-volume limits are translation invariant without it:
+`wiredInfiniteVolume_isTranslationInvariant` and `freeInfiniteVolume_isTranslationInvariant`.
 
 ## ii. Key results
 
-- `plc_wiredIV_isTranslationInvariant_of_decay` : the wired `q = 2` limit is translation invariant,
-  assuming the wired centred-shift identities `hdecay`.
-- `plc_freeIV_isTranslationInvariant_of_decay` : the free `q = 2` limit is translation invariant,
-  assuming the free centred-shift identities `hdecay`.
+- `plc_wiredPlacement_of_decay`, `plc_freePlacement_of_decay` : a translation has a wired (free)
+  placement, assuming the wired (free) centred-shift identities for every finite edge set.
 - The placement identity for the identity translation is `med_wiredPlacement_one` /
   `med_freePlacement_one` (`MultiEdgeDecay`).
 
@@ -39,7 +37,6 @@ and is not proved here. The trivial translation `g = 1` is handled unconditional
 
 - A. Common boxes and translated boxes
 - B. Centred-shift identities
-- C. Translation invariance of the limits
 
 ## iv. References
 
@@ -175,36 +172,6 @@ lemma plc_freeCentredShiftDecay_one {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
         ∧ FreeCentredShiftIdentity hp hp1 N t t' := by
   obtain ⟨N, t, hst⟩ := cdc_finset_in_box s
   exact ⟨N, t, t, hst, by simpa using hst, Filter.Eventually.of_forall fun _ _ => rfl⟩
-
-/-! ## C. Translation invariance of the limits -/
-
-/-- The wired `q = 2` infinite-volume measure is translation invariant, assuming that for every
-translation and every finite edge set the wired centred-shift identity `hdecay` holds. -/
-lemma plc_wiredIV_isTranslationInvariant_of_decay {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
-    (hdecay : ∀ (g : Multiplicative (Site d)) (s : Finset (Sym2 (Site d))),
-      ∃ (N : ℕ) (t t' : Finset (Sym2 (boxVerts d N))),
-        s = t.image (edgeIncl d N)
-          ∧ s.image (fun e => g⁻¹ • e) = t'.image (edgeIncl d N)
-          ∧ WiredCentredShiftIdentity hp hp1 N t t') :
-    ConfigSpace.IsTranslationInvariant (G := Multiplicative (Site d))
-      (wiredInfiniteVolume d hp hp1 (by norm_num : (0:ℝ) < 2)
-        : Measure (ConfigSpace (Sym2 (Site d)))) :=
-  med_wiredIV_isTranslationInvariant_of_placement hp hp1
-    (fun g => plc_wiredPlacement_of_decay hp hp1 g (hdecay g))
-
-/-- The free `q = 2` infinite-volume measure is translation invariant, assuming that for every
-translation and every finite edge set the free centred-shift identity `hdecay` holds. -/
-lemma plc_freeIV_isTranslationInvariant_of_decay {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
-    (hdecay : ∀ (g : Multiplicative (Site d)) (s : Finset (Sym2 (Site d))),
-      ∃ (N : ℕ) (t t' : Finset (Sym2 (boxVerts d N))),
-        s = t.image (edgeIncl d N)
-          ∧ s.image (fun e => g⁻¹ • e) = t'.image (edgeIncl d N)
-          ∧ FreeCentredShiftIdentity hp hp1 N t t') :
-    ConfigSpace.IsTranslationInvariant (G := Multiplicative (Site d))
-      (freeInfiniteVolume d hp hp1 (by norm_num : (0:ℝ) < 2)
-        : Measure (ConfigSpace (Sym2 (Site d)))) :=
-  med_freeIV_isTranslationInvariant_of_placement hp hp1
-    (fun g => plc_freePlacement_of_decay hp hp1 g (hdecay g))
 
 end FK
 
