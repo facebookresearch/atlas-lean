@@ -12,6 +12,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoMachineFlowShopTwoDelayValuesDefs
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.Karp.FlowShop.Hardness
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.SatVerifierTM
@@ -193,61 +194,11 @@ private theorem instanceOf_backward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2
   rw [← List.sum_toFinset a (List.nodup_range.filter _), hset]
   omega
 
-private theorem place {s as : List ℕ} (hs : s.Sublist as) {l r b d : ℕ}
-    (hr : b ≤ r) (hl : l + s.sum ≤ b) (hd : r + (as.sum - s.sum) ≤ d) :
-    ∃ t : List ℕ, t.length = as.length ∧
-      (∀ j < as.length, (l ≤ t.getD j 0 ∧ t.getD j 0 + as.getD j 0 ≤ b) ∨
-        (r ≤ t.getD j 0 ∧ t.getD j 0 + as.getD j 0 ≤ d)) ∧
-      ∀ j < as.length, ∀ k < as.length, j < k →
-        t.getD j 0 + as.getD j 0 ≤ t.getD k 0 ∨
-          t.getD k 0 + as.getD k 0 ≤ t.getD j 0 := by
-  induction hs generalizing l r with
-  | slnil => exact ⟨[], rfl, by simp, by simp⟩
-  | @cons s as a hs ih =>
-    have hsmall := hs.sum_le_sum (fun _ _ => Nat.zero_le _)
-    simp only [List.sum_cons] at hd
-    obtain ⟨t, ht, hwin, hpair⟩ := ih (l := l) (r := r + a) (by omega) hl (by omega)
-    refine ⟨r :: t, by simp [ht], ?_, ?_⟩
-    · rintro (_ | j) hj
-      · exact Or.inr ⟨le_rfl, by simpa using (show r + a ≤ d by omega)⟩
-      · simp only [List.getD_cons_succ]
-        rcases hwin j (by simpa using hj) with h | h
-        · exact Or.inl h
-        · exact Or.inr ⟨by omega, h.2⟩
-    · rintro (_ | j) hj (_ | k) hk hjk
-      · omega
-      · simp only [List.getD_cons_zero, List.getD_cons_succ]
-        rcases hwin k (by simpa using hk) with h | h
-        · exact Or.inr (h.2.trans hr)
-        · exact Or.inl h.1
-      · omega
-      · simpa only [List.getD_cons_succ] using
-          hpair j (by simpa using hj) k (by simpa using hk) (by omega)
-  | @cons_cons s as a hs ih =>
-    simp only [List.sum_cons] at hl hd
-    obtain ⟨t, ht, hwin, hpair⟩ := ih (l := l + a) (r := r) hr (by omega) (by omega)
-    refine ⟨l :: t, by simp [ht], ?_, ?_⟩
-    · rintro (_ | j) hj
-      · exact Or.inl ⟨le_rfl, by simpa using (show l + a ≤ b by omega)⟩
-      · simp only [List.getD_cons_succ]
-        rcases hwin j (by simpa using hj) with h | h
-        · exact Or.inl ⟨by omega, h.2⟩
-        · exact Or.inr h
-    · rintro (_ | j) hj (_ | k) hk hjk
-      · omega
-      · simp only [List.getD_cons_zero, List.getD_cons_succ]
-        rcases hwin k (by simpa using hk) with h | h
-        · exact Or.inl h.1
-        · exact Or.inl (by omega)
-      · omega
-      · simpa only [List.getD_cons_succ] using
-          hpair j (by simpa using hj) k (by simpa using hk) (by omega)
-
 private theorem instanceOf_forward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b)
     (h : ∃ s : List ℕ, s.Sublist as ∧ s.sum = b) :
     TwoMachineFlowShopTwoDelayValuesFeasible (instanceOf as b) := by
   obtain ⟨s, hs, hb⟩ := h
-  obtain ⟨t, _, hwin, hpair⟩ := place hs (l := 0) (r := b + block b)
+  obtain ⟨t, _, hwin, hpair⟩ := FlowShop.placeSublist hs (l := 0) (r := b + block b)
     (b := b) (d := 2 * b + block b) (by omega) (by omega) (by omega)
   let σ₁ : ℕ → ℕ
     | 0 => 0
