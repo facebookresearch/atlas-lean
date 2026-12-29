@@ -108,136 +108,19 @@ def chapter7Entry19Right (p q : ℕ) (r : ℂ) : ℂ :=
               have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hjq
               exact neg_neg_of_pos (div_pos hj0r hq0)⟩)
 
+private theorem phiDiff_eq_odd (s : ℂ) (x : ℝ)
+    (h₁ : x - 1 ∈ Chapter7PhiArgument) (h₂ : -x ∈ Chapter7PhiArgument) :
+    chapter7Phi s ⟨x - 1, h₁⟩ - chapter7Phi s ⟨-x, h₂⟩ =
+      -2 * HurwitzZeta.hurwitzZetaOdd (x : UnitAddCircle) (-s) := by
+  simp only [chapter7Phi, sub_add_cancel, AddCircle.coe_add_period, AddCircle.coe_neg,
+    HurwitzZeta.hurwitzZetaOdd_eq]
+  ring
+
 private theorem left_eq_odd (p q : ℕ) (hp : 0 < p) (hpq : p < q) (r : ℂ) :
     chapter7Entry19Left p q hp hpq r =
       Complex.cpow ((2 * Real.pi * q : ℝ) : ℂ) r / (4 * Complex.Gamma r) *
         (-2 * HurwitzZeta.hurwitzZetaOdd ((↑((p : ℝ) / q) : ℝ) : UnitAddCircle) (1 - r)) := by
-  have hs : (-(r - 1) : ℂ) = 1 - r := by ring
-  have hcirc1 : ((((⟨(p : ℝ) / q - 1, by
-        constructor
-        · have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
-          have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hpq
-          have := div_pos hp0 hq0
-          linarith
-        · have hpqr : (p : ℝ) < q := by exact_mod_cast hpq
-          have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hpq
-          exact sub_neg.mpr ((div_lt_one hq0).2 hpqr)⟩ : Chapter7PhiArgument) : ℝ) + 1 : ℝ) :
-              UnitAddCircle)
-      = ((↑((p : ℝ) / q) : ℝ) : UnitAddCircle) := by
-    congr 1
-    push_cast
-    ring
-  have hcirc2 : ((((-((p : ℝ) / q) + 1) : ℝ)) : UnitAddCircle)
-      = -(((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle) := by
-    rw [AddCircle.coe_add]
-    simp [AddCircle.coe_period]
-  unfold chapter7Entry19Left
-  congr 1
-  have hPhi1 : chapter7Phi (r - 1) ⟨(p : ℝ) / q - 1, by
-        constructor
-        · have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
-          have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hpq
-          have := div_pos hp0 hq0
-          linarith
-        · have hpqr : (p : ℝ) < q := by exact_mod_cast hpq
-          have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hpq
-          exact sub_neg.mpr ((div_lt_one hq0).2 hpqr)⟩
-      = riemannZeta (1 - r) -
-        HurwitzZeta.hurwitzZeta ((↑((p : ℝ) / q) : ℝ) : UnitAddCircle) (1 - r) := by
-    unfold chapter7Phi
-    rw [hs, hcirc1]
-  have hPhi2 : chapter7Phi (r - 1) ⟨-((p : ℝ) / q), by
-        constructor
-        · have hpqr : (p : ℝ) < q := by exact_mod_cast hpq
-          have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hpq
-          linarith [((div_lt_one hq0).2 hpqr)]
-        · have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
-          have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hpq
-          exact neg_neg_of_pos (div_pos hp0 hq0)⟩
-      = riemannZeta (1 - r) -
-        HurwitzZeta.hurwitzZeta (-(((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle)) (1 - r) := by
-    unfold chapter7Phi
-    have hcirc2' : (((((⟨-((p : ℝ) / q), by
-        constructor
-        · have hpqr : (p : ℝ) < q := by exact_mod_cast hpq
-          have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hpq
-          linarith [((div_lt_one hq0).2 hpqr)]
-        · have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
-          have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hpq
-          exact neg_neg_of_pos (div_pos hp0 hq0)⟩ : Chapter7PhiArgument) : ℝ) + 1 : ℝ)) :
-              UnitAddCircle)
-        = -(((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle) := by
-      have hval : (((⟨-((p : ℝ) / q), by
-        constructor
-        · have hpqr : (p : ℝ) < q := by exact_mod_cast hpq
-          have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hpq
-          linarith [((div_lt_one hq0).2 hpqr)]
-        · have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
-          have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hpq
-          exact neg_neg_of_pos (div_pos hp0 hq0)⟩ : Chapter7PhiArgument) : ℝ) + 1 : ℝ)
-        = -((p : ℝ) / q) + 1 := rfl
-      rw [hval, hcirc2]
-    rw [hs, hcirc2']
-  rw [hPhi1, hPhi2]
-  have hZ : HurwitzZeta.hurwitzZeta (((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle) (1 - r) =
-      HurwitzZeta.hurwitzZetaEven (((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle) (1 - r) +
-        HurwitzZeta.hurwitzZetaOdd (((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle) (1 - r) := rfl
-  have hZn : HurwitzZeta.hurwitzZeta (-(((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle)) (1 - r) =
-      HurwitzZeta.hurwitzZetaEven (((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle) (1 - r) -
-        HurwitzZeta.hurwitzZetaOdd (((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle) (1 - r) := by
-    calc HurwitzZeta.hurwitzZeta (-(((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle)) (1 - r)
-        = HurwitzZeta.hurwitzZetaEven (-(((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle)) (1 - r) +
-          HurwitzZeta.hurwitzZetaOdd (-(((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle)) (1 - r) := rfl
-      _ = HurwitzZeta.hurwitzZetaEven (((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle) (1 - r) +
-          (-HurwitzZeta.hurwitzZetaOdd (((↑((p : ℝ) / q) : ℝ)) : UnitAddCircle) (1 - r)) := by
-          rw [HurwitzZeta.hurwitzZetaEven_neg, HurwitzZeta.hurwitzZetaOdd_neg]
-      _ = _ := by ring
-  rw [hZ, hZn]
-  ring
-
-private theorem phiDiff_right (j q : ℕ) (r : ℂ)
-    (h1 : Chapter7PhiArgument) (h1val : (h1 : ℝ) = (j : ℝ) / q - 1)
-    (h2 : Chapter7PhiArgument) (h2val : (h2 : ℝ) = -((j : ℝ) / q)) :
-    chapter7Phi (-r) h1 - chapter7Phi (-r) h2 =
-      -2 * HurwitzZeta.hurwitzZetaOdd ((↑((j : ℝ) / q) : ℝ) : UnitAddCircle) r := by
-  have hsr : (-(-r) : ℂ) = r := by ring
-  have hcirc1 : ((((h1 : ℝ) + 1 : ℝ)) : UnitAddCircle)
-      = ((↑((j : ℝ) / q) : ℝ) : UnitAddCircle) := by
-    rw [h1val]
-    congr 1
-    ring
-  have hcirc2 : ((((h2 : ℝ) + 1 : ℝ)) : UnitAddCircle)
-      = -(((↑((j : ℝ) / q) : ℝ)) : UnitAddCircle) := by
-    rw [h2val]
-    have : ((-((j : ℝ) / q) + 1 : ℝ)) = -((j : ℝ) / q) + 1 := rfl
-    rw [this]
-    rw [AddCircle.coe_add]
-    simp [AddCircle.coe_period]
-  have hPhi1 : chapter7Phi (-r) h1
-      = riemannZeta r -
-        HurwitzZeta.hurwitzZeta ((↑((j : ℝ) / q) : ℝ) : UnitAddCircle) r := by
-    unfold chapter7Phi
-    rw [hsr, hcirc1]
-  have hPhi2 : chapter7Phi (-r) h2
-      = riemannZeta r -
-        HurwitzZeta.hurwitzZeta (-(((↑((j : ℝ) / q) : ℝ)) : UnitAddCircle)) r := by
-    unfold chapter7Phi
-    rw [hsr, hcirc2]
-  rw [hPhi1, hPhi2]
-  have hZ : HurwitzZeta.hurwitzZeta (((↑((j : ℝ) / q) : ℝ)) : UnitAddCircle) r =
-      HurwitzZeta.hurwitzZetaEven (((↑((j : ℝ) / q) : ℝ)) : UnitAddCircle) r +
-        HurwitzZeta.hurwitzZetaOdd (((↑((j : ℝ) / q) : ℝ)) : UnitAddCircle) r := rfl
-  have hZn : HurwitzZeta.hurwitzZeta (-(((↑((j : ℝ) / q) : ℝ)) : UnitAddCircle)) r =
-      HurwitzZeta.hurwitzZetaEven (((↑((j : ℝ) / q) : ℝ)) : UnitAddCircle) r -
-        HurwitzZeta.hurwitzZetaOdd (((↑((j : ℝ) / q) : ℝ)) : UnitAddCircle) r := by
-    calc HurwitzZeta.hurwitzZeta (-(((↑((j : ℝ) / q) : ℝ)) : UnitAddCircle)) r
-        = HurwitzZeta.hurwitzZetaEven (-(((↑((j : ℝ) / q) : ℝ)) : UnitAddCircle)) r +
-          HurwitzZeta.hurwitzZetaOdd (-(((↑((j : ℝ) / q) : ℝ)) : UnitAddCircle)) r := rfl
-      _ = _ := by
-          rw [HurwitzZeta.hurwitzZetaEven_neg, HurwitzZeta.hurwitzZetaOdd_neg]
-          ring
-  rw [hZ, hZn]
-  ring
+  erw [chapter7Entry19Left, phiDiff_eq_odd, neg_sub]
 
 private theorem left_differentiable (p q : ℕ) (hp : 0 < p) (hpq : p < q) :
     Differentiable ℂ (chapter7Entry19Left p q hp hpq) := by
@@ -283,40 +166,6 @@ private theorem left_meromorphic (p q : ℕ) (hp : 0 < p) (hpq : p < q) :
   intro z _hz
   exact (Differentiable.analyticAt (left_differentiable p q hp hpq) z).meromorphicAt
 
-private theorem perTerm_simple (q : ℕ) (r : ℂ) (a : ↥(Icc 1 ((q - 1) / 2))) :
-    chapter7Phi (-r) ⟨(a : ℕ) / (q : ℝ) - 1, by
-            have hjmem : (a : ℕ) ∈ Icc 1 ((q - 1) / 2) := a.property
-            have hj0 : 0 < (a : ℕ) := by
-              have := (Finset.mem_Icc.mp hjmem).1
-              omega
-            have hjq : (a : ℕ) < q := by
-              have := (Finset.mem_Icc.mp hjmem).2
-              omega
-            constructor
-            · have hj0r : (0 : ℝ) < (a : ℕ) := by exact_mod_cast hj0
-              have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hjq
-              linarith [div_pos hj0r hq0]
-            · have hjqr : ((a : ℕ) : ℝ) < q := by exact_mod_cast hjq
-              have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hjq
-              exact sub_neg.mpr ((div_lt_one hq0).2 hjqr)⟩ -
-      chapter7Phi (-r) ⟨-((a : ℕ) / (q : ℝ)), by
-            have hjmem : (a : ℕ) ∈ Icc 1 ((q - 1) / 2) := a.property
-            have hj0 : 0 < (a : ℕ) := by
-              have := (Finset.mem_Icc.mp hjmem).1
-              omega
-            have hjq : (a : ℕ) < q := by
-              have := (Finset.mem_Icc.mp hjmem).2
-              omega
-            constructor
-            · have hjqr : ((a : ℕ) : ℝ) < q := by exact_mod_cast hjq
-              have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hjq
-              linarith [((div_lt_one hq0).2 hjqr)]
-            · have hj0r : (0 : ℝ) < (a : ℕ) := by exact_mod_cast hj0
-              have hq0 : (0 : ℝ) < q := by exact_mod_cast Nat.zero_lt_of_lt hjq
-              exact neg_neg_of_pos (div_pos hj0r hq0)⟩
-    = -2 * HurwitzZeta.hurwitzZetaOdd ((↑(((a : ℕ) : ℝ) / q) : ℝ) : UnitAddCircle) r := by
-  exact phiDiff_right _ _ _ _ rfl _ rfl
-
 private theorem right_eq_odd (p q : ℕ) (r : ℂ) :
     chapter7Entry19Right p q r =
       Complex.sin (Real.pi * r / 2) *
@@ -329,11 +178,8 @@ private theorem right_eq_odd (p q : ℕ) (r : ℂ) :
     (fun j => (Real.sin (2 * Real.pi * j * p / q) : ℂ) *
       (-2 * HurwitzZeta.hurwitzZetaOdd ((↑((j : ℝ) / q) : ℝ) : UnitAddCircle) r))]
   apply Finset.sum_congr rfl
-  intro a ha
-  change (Real.sin (2 * Real.pi * (a : ℕ) * p / q) : ℂ) * (_ - _) = _
-  congr 1
-  have h := perTerm_simple q r a
-  exact h
+  intro a _
+  erw [phiDiff_eq_odd, neg_neg]
 
 private theorem right_differentiable (p q : ℕ) : Differentiable ℂ (chapter7Entry19Right p q) := by
   have heq : chapter7Entry19Right p q = (fun r : ℂ =>
