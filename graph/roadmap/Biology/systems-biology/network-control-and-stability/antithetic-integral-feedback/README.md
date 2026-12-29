@@ -14,6 +14,7 @@ Antithetic integral feedback in stochastic reaction networks (Briat, Gupta and K
 - [Shift](shift.md)
 - [Closed Loop Rate](closed-loop-rate.md)
 - [Has Bounded Moments](has-bounded-moments.md)
+- [Moment identity of the antithetic integral controller](moment-identity-of-the-antithetic-integral-controller.md)
 - [Set-point tracking under ergodicity](tendsto-expectation-of-is-ergodic.md)
 - [Step](step.md)
 - [Stoich Matrix](stoich-matrix.md)
