@@ -30,7 +30,6 @@ vector by the sum of the two. All comparisons in the certificate are on ordinary
 namespace MathlibExt.NumberTheory
 
 private abbrev X₀ : ℤ := 13231974717803657215
-private abbrev Y₀ : ℤ := 443786188413453504
 private def q (x y : ℤ) := x*x-889*y*y
 private def cert : ℕ → ℤ → ℤ → ℤ → ℤ → Bool
   | 0, _, _, _, _ => false
