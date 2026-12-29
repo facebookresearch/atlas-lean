@@ -186,26 +186,31 @@ public structure IsTateTrace (Km : ℕ → IntermediateField ℚ_[p] (PadicAlgCl
 
 end PadicComplex
 
-namespace CycTowerFinrank
+namespace CycTowerRoots
 
-
-open Polynomial
-
-variable (p : ℕ) [Fact p.Prime]
+variable (p : ℕ) [hp : Fact p.Prime]
 
 local notation "Ω" => PadicAlgCl p
 local notation "Γ" => (PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p)
 
 private lemma exists_isPrimitiveRoot (n : ℕ) : ∃ ζ : Ω, IsPrimitiveRoot ζ (p ^ n) := by
-  have hne : p ^ n ≠ 0 := pow_ne_zero n (Fact.out : p.Prime).ne_zero
-  haveI : NeZero ((p ^ n : ℕ) : Ω) := ⟨by exact_mod_cast hne⟩
-  haveI : IsCyclotomicExtension {p ^ n} Ω Ω := IsSepClosedOfCharZero.isCyclotomicExtension _ _
+  have hne : p ^ n ≠ 0 := pow_ne_zero n hp.out.ne_zero
+  have : NeZero ((p ^ n : ℕ) : Ω) := ⟨by exact_mod_cast hne⟩
+  have : IsCyclotomicExtension {p ^ n} Ω Ω := IsSepClosedOfCharZero.isCyclotomicExtension _ _
   exact IsCyclotomicExtension.exists_isPrimitiveRoot Ω Ω (S := {p ^ n}) rfl hne
 
+private lemma exists_apply_eq_pos_pow {n : ℕ} {ζ : Ω} (hζ : IsPrimitiveRoot ζ (p ^ n)) (σ : Γ) :
+    ∃ a : ℕ, 1 ≤ a ∧ σ ζ = ζ ^ a := by
+  have hpos := pow_pos hp.out.pos n
+  have : NeZero (p ^ n) := ⟨hpos.ne'⟩
+  obtain ⟨a, -, ha⟩ := hζ.eq_pow_of_pow_eq_one (ξ := σ ζ)
+    (by rw [← map_pow, hζ.pow_eq_one, map_one])
+  refine ⟨a + p ^ n, by omega, ?_⟩
+  rw [pow_add, hζ.pow_eq_one, mul_one, ha]
 
-lemma cyclotomicTower_eq_adjoin (n : ℕ) {ζ : Ω} (hζ : IsPrimitiveRoot ζ (p ^ n)) :
+private lemma cyclotomicTower_eq_adjoin (n : ℕ) {ζ : Ω} (hζ : IsPrimitiveRoot ζ (p ^ n)) :
     PadicAlgCl.cyclotomicTower p n = IntermediateField.adjoin ℚ_[p] {ζ} := by
-  haveI : NeZero (p ^ n) := ⟨pow_ne_zero n (Fact.out : p.Prime).ne_zero⟩
+  have : NeZero (p ^ n) := ⟨pow_ne_zero n hp.out.ne_zero⟩
   apply le_antisymm
   · unfold PadicAlgCl.cyclotomicTower
     rw [IntermediateField.adjoin_le_iff]
@@ -221,57 +226,40 @@ private lemma mem_fixingSubgroup_iff (n : ℕ) {ζ : Ω} (hζ : IsPrimitiveRoot 
   · intro h
     exact h ζ (PadicAlgCl.mem_cyclotomicTower_of_pow_eq_one p hζ.pow_eq_one)
   · intro h x hx
-    rw [cyclotomicTower_eq_adjoin p n hζ] at hx
+    have heq : σ.toAlgHom.comp (PadicAlgCl.cyclotomicTower p n).val =
+        (PadicAlgCl.cyclotomicTower p n).val := by
+      apply IntermediateField.algHom_ext_of_eq_adjoin ℚ_[p] (cyclotomicTower_eq_adjoin p n hζ)
+      rintro _ rfl
+      exact h
+    exact DFunLike.congr_fun heq ⟨x, hx⟩
 
-    have hle : IntermediateField.adjoin ℚ_[p] {ζ} ≤
-        IntermediateField.fixedField (Subgroup.zpowers σ) := by
-      rw [IntermediateField.adjoin_le_iff, Set.singleton_subset_iff, SetLike.mem_coe,
-        IntermediateField.mem_fixedField_iff]
-      intro f hf
-      obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.mp hf
-
-      have hnat : ∀ k : ℕ, (σ ^ k) ζ = ζ := by
-        intro k
-        induction k with
-        | zero => simp
-        | succ k ih => rw [pow_succ, AlgEquiv.mul_apply, h, ih]
-      rcases Int.eq_nat_or_neg z with ⟨k, rfl | rfl⟩
-      · rw [zpow_natCast]; exact hnat k
-      · rw [zpow_neg, zpow_natCast]
-        have h1 := hnat k
-        calc (σ ^ k)⁻¹ ζ = (σ ^ k)⁻¹ ((σ ^ k) ζ) := by rw [h1]
-          _ = ζ := by rw [← AlgEquiv.mul_apply, inv_mul_cancel, AlgEquiv.one_apply]
-    have hx' := hle hx
-    rw [IntermediateField.mem_fixedField_iff] at hx'
-    exact hx' σ (Subgroup.mem_zpowers σ)
-
-
-lemma pow_apply_eq_pow_pow (σ : Γ) {ζ : Ω} {a : ℕ} (h : σ ζ = ζ ^ a) (j : ℕ) :
+private lemma pow_apply_eq_pow_pow (σ : Γ) {ζ : Ω} {a : ℕ} (h : σ ζ = ζ ^ a) (j : ℕ) :
     (σ ^ j) ζ = ζ ^ (a ^ j) := by
   induction j with
   | zero => simp
   | succ j ih => rw [pow_succ, AlgEquiv.mul_apply, h, map_pow, ih, ← pow_mul, ← pow_succ]
 
-lemma mem_fixingSubgroup_iff_dvd {N n : ℕ} (hn : n ≤ N) {ζ : Ω} (hζ : IsPrimitiveRoot ζ (p ^ N))
-    (τ : Γ) {b : ℕ} (hb : 1 ≤ b) (hτ : τ ζ = ζ ^ b) :
+private lemma mem_fixingSubgroup_iff_dvd {N n : ℕ} (hn : n ≤ N) {ζ : Ω}
+    (hζ : IsPrimitiveRoot ζ (p ^ N)) (τ : Γ) {b : ℕ} (hb : 1 ≤ b) (hτ : τ ζ = ζ ^ b) :
     τ ∈ (PadicAlgCl.cyclotomicTower p n).fixingSubgroup ↔ p ^ n ∣ b - 1 := by
-  have hpos : 0 < p ^ N := pow_pos (Fact.out : p.Prime).pos N
-
   have hζn : IsPrimitiveRoot (ζ ^ (p ^ (N - n))) (p ^ n) :=
-    hζ.pow hpos (by rw [← pow_add, Nat.sub_add_cancel hn])
+    hζ.pow (pow_pos hp.out.pos N) (by rw [← pow_add, Nat.sub_add_cancel hn])
   rw [mem_fixingSubgroup_iff p n hζn, map_pow, hτ, ← pow_mul, mul_comm, pow_mul]
-  set η : Ω := ζ ^ p ^ (N - n) with hη
-  have hη0 : η ≠ 0 := hζn.ne_zero (pow_ne_zero n (Fact.out : p.Prime).ne_zero)
+  set η : Ω := ζ ^ p ^ (N - n)
+  have hη0 : η ≠ 0 := hζn.ne_zero (pow_ne_zero n hp.out.ne_zero)
   have hsplit : η ^ b = η ^ (b - 1) * η := by rw [← pow_succ, Nat.sub_add_cancel hb]
-  rw [hsplit]
-  constructor
-  · intro h
-    have h1 : η ^ (b - 1) = 1 := by
-      have h2 : η ^ (b - 1) * η = 1 * η := by rw [one_mul]; exact h
-      exact mul_right_cancel₀ hη0 h2
-    exact (hζn.pow_eq_one_iff_dvd _).mp h1
-  · intro h
-    rw [(hζn.pow_eq_one_iff_dvd _).mpr h, one_mul]
+  rw [hsplit, mul_eq_right₀ hη0, hζn.pow_eq_one_iff_dvd]
+
+end CycTowerRoots
+
+namespace CycTowerFinrank
+
+open Polynomial CycTowerRoots
+
+variable (p : ℕ) [Fact p.Prime]
+
+local notation "Ω" => PadicAlgCl p
+local notation "Γ" => (PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p)
 
 lemma pow_p_sub_one_of_dvd {a k : ℕ} (hk : 2 ≤ k) (ha : 1 ≤ a) (h1 : p ^ k ∣ a - 1)
     (h2 : ¬ p ^ (k + 1) ∣ a - 1) : p ^ (k + 1) ∣ a ^ p - 1 ∧ ¬ p ^ (k + 2) ∣ a ^ p - 1 := by
@@ -326,30 +314,9 @@ theorem pow_mem_and_not_mem (m : ℕ) (σ : Γ)
     (hσ' : σ ∉ (PadicAlgCl.cyclotomicTower p (m + 3)).fixingSubgroup) :
     σ ^ p ∈ (PadicAlgCl.cyclotomicTower p (m + 3)).fixingSubgroup ∧
       σ ^ p ∉ (PadicAlgCl.cyclotomicTower p (m + 4)).fixingSubgroup := by
-  have hp : p.Prime := Fact.out
   set N := m + 4 with hN
   obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot p N
-  haveI : NeZero (p ^ N) := ⟨pow_ne_zero N hp.ne_zero⟩
-
-  obtain ⟨a, -, ha⟩ := hζ.eq_pow_of_pow_eq_one (ξ := σ ζ) (by rw [← map_pow, hζ.pow_eq_one,
-    map_one])
-  have ha' : σ ζ = ζ ^ a := ha.symm
-
-  have ha1 : 1 ≤ a := by
-    by_contra h0
-    have : a = 0 := by omega
-    subst this
-    rw [pow_zero] at ha'
-
-    have h1 : ζ = 1 := by
-      have := congrArg σ.symm ha'
-      simpa using this
-    have hone : (p ^ N : ℕ) = 1 := by
-      have := hζ.eq_orderOf
-      rw [h1, orderOf_one] at this
-      exact this
-    have : 1 < p ^ N := Nat.one_lt_pow (by omega) hp.one_lt
-    omega
+  obtain ⟨a, ha1, ha'⟩ := exists_apply_eq_pos_pow p hζ σ
   have hσp : (σ ^ p) ζ = ζ ^ (a ^ p) := pow_apply_eq_pow_pow p σ ha' p
   have hap1 : 1 ≤ a ^ p := Nat.one_le_pow _ _ ha1
   rw [mem_fixingSubgroup_iff_dvd p (by omega) hζ σ ha1 ha'] at hσ hσ'
@@ -469,80 +436,10 @@ lemma natCast_p_ne_zero : (p : Ω) ≠ 0 := by exact_mod_cast (Fact.out : p.Prim
 lemma rpow_p_injective : Function.Injective fun x : ℝ => (p : ℝ) ^ x :=
   (Real.strictMono_rpow_of_base_gt_one (one_lt_p p)).injective
 
-private lemma exists_isPrimitiveRoot (n : ℕ) : ∃ ζ : Ω, IsPrimitiveRoot ζ (p ^ n) := by
-  have hne : p ^ n ≠ 0 := pow_ne_zero n (Fact.out : p.Prime).ne_zero
-  haveI : NeZero ((p ^ n : ℕ) : Ω) := ⟨by exact_mod_cast hne⟩
-  haveI : IsCyclotomicExtension {p ^ n} Ω Ω := IsSepClosedOfCharZero.isCyclotomicExtension _ _
-  exact IsCyclotomicExtension.exists_isPrimitiveRoot Ω Ω (S := {p ^ n}) rfl hne
-
-lemma cyclotomicTower_eq_adjoin (n : ℕ) {ζ : Ω} (hζ : IsPrimitiveRoot ζ (p ^ n)) :
-    L n = IntermediateField.adjoin ℚ_[p] {ζ} := by
-  haveI : NeZero (p ^ n) := ⟨pow_ne_zero n (Fact.out : p.Prime).ne_zero⟩
-  apply le_antisymm
-  · unfold PadicAlgCl.cyclotomicTower
-    rw [IntermediateField.adjoin_le_iff]
-    intro ξ (hξ : ξ ^ (p ^ n) = 1)
-    obtain ⟨i, -, rfl⟩ := hζ.eq_pow_of_pow_eq_one hξ
-    exact pow_mem (IntermediateField.mem_adjoin_simple_self ℚ_[p] ζ) i
-  · exact IntermediateField.adjoin.mono ℚ_[p] _ _ (Set.singleton_subset_iff.mpr hζ.pow_eq_one)
+open CycTowerRoots
 
 lemma mem_of_isPrimitiveRoot (n : ℕ) {ζ : Ω} (hζ : IsPrimitiveRoot ζ (p ^ n)) : ζ ∈ L n :=
   PadicAlgCl.mem_cyclotomicTower_of_pow_eq_one p hζ.pow_eq_one
-
-private lemma mem_fixingSubgroup_iff (n : ℕ) {ζ : Ω} (hζ : IsPrimitiveRoot ζ (p ^ n)) (σ : Γ) :
-    σ ∈ (L n).fixingSubgroup ↔ σ ζ = ζ := by
-  rw [IntermediateField.mem_fixingSubgroup_iff]
-  constructor
-  · intro h
-    exact h ζ (mem_of_isPrimitiveRoot p n hζ)
-  · intro h x hx
-    rw [cyclotomicTower_eq_adjoin p n hζ] at hx
-    have hle : IntermediateField.adjoin ℚ_[p] {ζ} ≤
-        IntermediateField.fixedField (Subgroup.zpowers σ) := by
-      rw [IntermediateField.adjoin_le_iff, Set.singleton_subset_iff, SetLike.mem_coe,
-        IntermediateField.mem_fixedField_iff]
-      intro f hf
-      obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.mp hf
-      have hnat : ∀ k : ℕ, (σ ^ k) ζ = ζ := by
-        intro k
-        induction k with
-        | zero => simp
-        | succ k ih => rw [pow_succ, AlgEquiv.mul_apply, h, ih]
-      rcases Int.eq_nat_or_neg z with ⟨k, rfl | rfl⟩
-      · rw [zpow_natCast]; exact hnat k
-      · rw [zpow_neg, zpow_natCast]
-        have h1 := hnat k
-        calc (σ ^ k)⁻¹ ζ = (σ ^ k)⁻¹ ((σ ^ k) ζ) := by rw [h1]
-          _ = ζ := by rw [← AlgEquiv.mul_apply, inv_mul_cancel, AlgEquiv.one_apply]
-    have hx' := hle hx
-    rw [IntermediateField.mem_fixedField_iff] at hx'
-    exact hx' σ (Subgroup.mem_zpowers σ)
-
-lemma pow_apply_eq_pow_pow (σ : Γ) {ζ : Ω} {a : ℕ} (h : σ ζ = ζ ^ a) (j : ℕ) :
-    (σ ^ j) ζ = ζ ^ (a ^ j) := by
-  induction j with
-  | zero => simp
-  | succ j ih => rw [pow_succ, AlgEquiv.mul_apply, h, map_pow, ih, ← pow_mul, ← pow_succ]
-
-lemma mem_fixingSubgroup_iff_dvd {N n : ℕ} (hn : n ≤ N) {ζ : Ω} (hζ : IsPrimitiveRoot ζ (p ^ N))
-    (τ : Γ) {b : ℕ} (hb : 1 ≤ b) (hτ : τ ζ = ζ ^ b) :
-    τ ∈ (L n).fixingSubgroup ↔ p ^ n ∣ b - 1 := by
-  have hpos : 0 < p ^ N := pow_pos (Fact.out : p.Prime).pos N
-  have hζn : IsPrimitiveRoot (ζ ^ (p ^ (N - n))) (p ^ n) :=
-    hζ.pow hpos (by rw [← pow_add, Nat.sub_add_cancel hn])
-  rw [mem_fixingSubgroup_iff p n hζn, map_pow, hτ, ← pow_mul, mul_comm, pow_mul]
-  set η : Ω := ζ ^ p ^ (N - n) with hη
-  have hη0 : η ≠ 0 := hζn.ne_zero (pow_ne_zero n (Fact.out : p.Prime).ne_zero)
-  have hsplit : η ^ b = η ^ (b - 1) * η := by rw [← pow_succ, Nat.sub_add_cancel hb]
-  rw [hsplit]
-  constructor
-  · intro h
-    have h1 : η ^ (b - 1) = 1 := by
-      have h2 : η ^ (b - 1) * η = 1 * η := by rw [one_mul]; exact h
-      exact mul_right_cancel₀ hη0 h2
-    exact (hζn.pow_eq_one_iff_dvd _).mp h1
-  · intro h
-    rw [(hζn.pow_eq_one_iff_dvd _).mpr h, one_mul]
 
 lemma norm_eq_one_of_pow_eq_one {ζ : Ω} {k : ℕ} (h : ζ ^ k = 1) (hk : k ≠ 0) : ‖ζ‖ = 1 := by
   have h1 : ‖ζ‖ ^ k = 1 := by rw [← norm_pow, h, norm_one]
@@ -915,24 +812,7 @@ theorem main (m : ℕ) (σ : Γ)
   have hp : p.Prime := Fact.out
 
   obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot p (m + 3)
-  haveI : NeZero (p ^ (m + 3)) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  obtain ⟨a, -, ha⟩ := hζ.eq_pow_of_pow_eq_one (ξ := σ ζ)
-    (by rw [← map_pow, hζ.pow_eq_one, map_one])
-  have ha' : σ ζ = ζ ^ a := ha.symm
-  have ha1 : 1 ≤ a := by
-    by_contra h0
-    have : a = 0 := by omega
-    subst this
-    rw [pow_zero] at ha'
-    have h1 : ζ = 1 := by
-      have := congrArg σ.symm ha'
-      simpa using this
-    have hone : (p ^ (m + 3) : ℕ) = 1 := by
-      have := hζ.eq_orderOf
-      rw [h1, orderOf_one] at this
-      exact this
-    have : 1 < p ^ (m + 3) := Nat.one_lt_pow (by omega) hp.one_lt
-    omega
+  obtain ⟨a, ha1, ha'⟩ := exists_apply_eq_pos_pow p hζ σ
   have hdvd : p ^ (m + 2) ∣ a - 1 :=
     (mem_fixingSubgroup_iff_dvd p (by omega) hζ σ ha1 ha').mp hσ
   have hndvd : ¬ p ^ (m + 3) ∣ a - 1 := fun h =>
