@@ -24,6 +24,8 @@
 - TOPP 44: [Three-coloring great-circle arrangements](three-coloring-great-circle-arrangements.md)
 - TOPP 45: [Minimum size of a universal planar point set](minimum-size-of-a-universal-planar-point-set.md)
 - TOPP 46: [Two-bend drawings on the cubic lattice](two-bend-drawings-on-the-cubic-lattice.md)
+- [TOPP 46: Orthogonal point-drawings on the cubic lattice](orthogonal-point-drawings-on-the-cubic-lattice.md)
+- [TOPP 46: One bend per edge is not enough, and regular graphs decide the two-bend question](one-bend-is-not-enough-on-the-cubic-lattice.md)
 - [TOPP 51](https://topp.openproblem.net/p51): [Planar graphs have 3D grid drawings of linear volume](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-linear-volume-grid-dr-2.md).
 - [TOPP 52](https://topp.openproblem.net/p52): [Planar graphs have bounded queue-number](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-bounded-queue-number-2.md).
 - TOPP 57: [Chromatic number of the unit-distance plane](chromatic-number-of-the-unit-distance-plane/README.md)

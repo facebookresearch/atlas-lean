@@ -4,7 +4,7 @@
 
 ## Depends on
 
-The integer cubic lattice, coordinate-axis segments and incidence at graph vertices.
+- [Orthogonal point-drawings on the cubic lattice](orthogonal-point-drawings-on-the-cubic-lattice.md)
 
 ## Proof depends on
 
@@ -12,7 +12,9 @@ The question does not assume an answer.
 
 ## Expansion
 
-Count changes of axis as bends. A grid path assigned to one edge may not touch a path for another except at an endpoint shared by those edges.
+The [definition of a drawing](orthogonal-point-drawings-on-the-cubic-lattice.md) counts changes of the direction as bends. [One bend per edge is not enough](one-bend-is-not-enough-on-the-cubic-lattice.md), and connected graphs in which all vertices have degree $6$ decide the question.
+
+A further expansion adds pages for a number of bends that is enough for all graphs of maximum degree at most $6$, and for classes of graphs for which two bends are enough.
 
 ## Sources
 
