@@ -81,23 +81,25 @@ private theorem mertensAcoeff_nonneg (n : ℕ) : 0 ≤ mertensAcoeff n := by
       exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
     exact mul_nonneg (Nat.cast_nonneg n) (Real.log_nonneg h1)
 
+/-- The reciprocal of a prime lies below one. -/
+private theorem inv_prime_lt_one {p : ℕ} (hp : p.Prime) : (p : ℝ)⁻¹ < 1 :=
+  inv_lt_one_of_one_lt₀ (Nat.one_lt_cast.mpr hp.one_lt)
+
+/-- Each Mertens factor is at least 1 for prime `p`. -/
+private theorem one_le_inv_one_sub_inv_prime (p : ℕ) (hp : p.Prime) :
+    (1 : ℝ) ≤ (1 - (p : ℝ)⁻¹)⁻¹ := by
+  have hpos := sub_pos.mpr (inv_prime_lt_one hp)
+  have hle : 1 - (p : ℝ)⁻¹ ≤ 1 := sub_le_self _ (by positivity)
+  simpa using (inv_le_inv₀ zero_lt_one hpos).mpr hle
+
+/-- P(x) ≥ 1: each factor (1 - 1/p)⁻¹ ≥ 1 for prime p ≥ 2 . -/
+private theorem mertensP_ge_one (x : ℝ) : 1 ≤ mertensP x := by
+  exact Finset.one_le_prod₀ fun p hp =>
+    one_le_inv_one_sub_inv_prime p (Nat.prime_of_mem_primesLE hp)
+
 /-- P(x) is positive: each factor (1 - 1/p)⁻¹ > 0 for prime p ≥ 2. -/
 private theorem mertensP_pos (x : ℝ) : 0 < mertensP x := by
-  unfold mertensP
-  apply Finset.prod_pos
-  intro p hp
-  rw [Nat.mem_primesLE] at hp
-  have hp2 : 2 ≤ p := hp.2.two_le
-  have hpr : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp2
-  have h1 : (p : ℝ)⁻¹ < 1 := by
-    apply inv_lt_one_of_one_lt₀
-    linarith
-  have h0 : (0:ℝ) < 1 - (p:ℝ)⁻¹ := by
-    have : (p:ℝ)⁻¹ ≤ 1/2 := by
-      calc (p:ℝ)⁻¹ ≤ (2:ℝ)⁻¹ := by gcongr
-        _ = 1/2 := by norm_num
-    linarith
-  exact inv_pos.mpr h0
+  exact zero_lt_one.trans_le (mertensP_ge_one x)
 
 /-- S(x) is nonnegative: each term Λ(n)/n ≥ 0. -/
 private theorem mertensS_nonneg (x : ℝ) : 0 ≤ mertensS x := by
@@ -106,67 +108,20 @@ private theorem mertensS_nonneg (x : ℝ) : 0 ≤ mertensS x := by
   intro n _
   exact div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Nat.cast_nonneg n)
 
+/-- Partial sums of nonnegative weights increase with the real cutoff. -/
+private theorem monotone_sum_Icc_floor {f : ℕ → ℝ} (hf : ∀ n, 0 ≤ f n) :
+    Monotone fun x : ℝ => ∑ n ∈ Finset.Icc 0 ⌊x⌋₊, f n := by
+  intro x y hxy
+  exact Finset.sum_le_sum_of_subset_of_nonneg
+    (Finset.Icc_subset_Icc le_rfl (Nat.floor_mono hxy)) (fun i _ _ => hf i)
+
 /-- A(x) is monotone: terms are nonnegative and the index set grows with x. -/
 private theorem mertensA_mono : Monotone mertensA := by
-  intro x y hxy
-  unfold mertensA
-  apply Finset.sum_le_sum_of_subset_of_nonneg
-  · exact Finset.Icc_subset_Icc (le_refl 0) (Nat.floor_mono hxy)
-  · intro i _ _
-    exact mertensAcoeff_nonneg i
+  exact monotone_sum_Icc_floor mertensAcoeff_nonneg
 
 /-- A(x) is measurable, for free from monotonicity. -/
 private theorem mertensA_measurable : Measurable mertensA :=
   mertensA_mono.measurable
-
-/-- P(x) ≥ 1: each factor (1 - 1/p)⁻¹ ≥ 1 for prime p ≥ 2 . -/
-private theorem mertensP_ge_one (x : ℝ) : 1 ≤ mertensP x := by
-  have hfactor : ∀ p ∈ Nat.primesLE ⌊x⌋₊, (1 : ℝ) ≤ (1 - (p : ℝ)⁻¹)⁻¹ := by
-    intro p hp
-    rw [Nat.mem_primesLE] at hp
-    have hp2 : 2 ≤ p := hp.2.two_le
-    have hpr : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp2
-    have hq1 : (p : ℝ)⁻¹ < 1 := by
-      apply inv_lt_one_of_one_lt₀
-      linarith
-    have hq0 : (0 : ℝ) ≤ (p : ℝ)⁻¹ :=
-      inv_nonneg.mpr (Nat.cast_nonneg p)
-    have h0 : (0 : ℝ) < 1 - (p : ℝ)⁻¹ := by linarith
-    have hle : 1 - (p : ℝ)⁻¹ ≤ 1 := by linarith
-    calc (1 : ℝ) = (1 : ℝ)⁻¹ := by norm_num
-      _ ≤ (1 - (p : ℝ)⁻¹)⁻¹ := (inv_le_inv₀ zero_lt_one h0).mpr hle
-  unfold mertensP
-  suffices h : ∀ s : Finset ℕ, s ⊆ Nat.primesLE ⌊x⌋₊ →
-      1 ≤ ∏ p ∈ s, (1 - (p : ℝ)⁻¹)⁻¹ by
-    exact h _ (Finset.Subset.refl _)
-  intro s
-  refine Finset.induction_on s ?_ ?_
-  · intro _
-    simp
-  · intro a t hat ih hsub
-    have ha : (1 : ℝ) ≤ (1 - (a : ℝ)⁻¹)⁻¹ :=
-      hfactor a (hsub (Finset.mem_insert_self a t))
-    have ht : (1 : ℝ) ≤ ∏ p ∈ t, (1 - (p : ℝ)⁻¹)⁻¹ :=
-      ih (fun y hy => hsub (Finset.mem_insert_of_mem hy))
-    rw [Finset.prod_insert hat]
-    calc (1 : ℝ) ≤ ∏ p ∈ t, (1 - (p : ℝ)⁻¹)⁻¹ := ht
-      _ ≤ (1 - (a : ℝ)⁻¹)⁻¹ * ∏ p ∈ t, (1 - (p : ℝ)⁻¹)⁻¹ :=
-        le_mul_of_one_le_left (by linarith [ht]) ha
-
--- Shared helpers.
-/-- Each Mertens factor is at least 1 for prime `p`. -/
-private theorem one_le_inv_one_sub_inv_prime (p : ℕ) (hp : p.Prime) :
-    (1 : ℝ) ≤ (1 - (p : ℝ)⁻¹)⁻¹ := by
-  have hp2 : 2 ≤ p := hp.two_le
-  have hpr : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp2
-  have hq1 : (p : ℝ)⁻¹ < 1 := by
-    apply inv_lt_one_of_one_lt₀
-    linarith
-  have hq0 : (0 : ℝ) ≤ (p : ℝ)⁻¹ := inv_nonneg.mpr (Nat.cast_nonneg p)
-  have h0 : (0 : ℝ) < 1 - (p : ℝ)⁻¹ := by linarith
-  have hle : 1 - (p : ℝ)⁻¹ ≤ 1 := by linarith
-  calc (1 : ℝ) = (1 : ℝ)⁻¹ := by norm_num
-    _ ≤ (1 - (p : ℝ)⁻¹)⁻¹ := (inv_le_inv₀ zero_lt_one h0).mpr hle
 
 -- Mertens' first theorem, weak form.
 /-- Factorial as a product over `Ioc 0 N`. -/
@@ -472,12 +427,8 @@ private theorem mertensA_eq_abel (x : ℝ) (hx : 2 ≤ x) :
 
 /-- `S(x)` is monotone: terms are nonnegative and the index set grows. -/
 private theorem mertensS_mono : Monotone mertensS := by
-  intro x y hxy
-  unfold mertensS
-  apply Finset.sum_le_sum_of_subset_of_nonneg
-  · exact Finset.Icc_subset_Icc (le_refl 0) (Nat.floor_mono hxy)
-  · intro i _ _
-    exact div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Nat.cast_nonneg i)
+  exact monotone_sum_Icc_floor fun n =>
+    div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Nat.cast_nonneg n)
 
 /-- `S(x)` is measurable, for free from monotonicity. -/
 private theorem mertensS_measurable : Measurable mertensS :=
@@ -534,6 +485,15 @@ private theorem hasDerivAt_log_log (t : ℝ) (ht : 2 ≤ t) :
   rwa [show t⁻¹ / Real.log t = (t * Real.log t)⁻¹ by
     rw [div_eq_mul_inv, mul_inv]] at h
 
+/-- The logarithmic kernels used in both integrals are continuous on `[2, x]`. -/
+private theorem continuousOn_inv_mul_log_pow (x : ℝ) (k : ℕ) :
+    ContinuousOn (fun t : ℝ => (t * Real.log t ^ k)⁻¹) (Set.Icc 2 x) := by
+  intro t ht
+  have ht0 : t ≠ 0 := by linarith [ht.1]
+  have hlog := Real.log_pos (show 1 < t by linarith [ht.1])
+  exact ((continuousAt_id.mul ((Real.continuousAt_log ht0).pow k)).inv₀
+    (mul_ne_zero ht0 (pow_ne_zero k hlog.ne'))).continuousWithinAt
+
 /-- `∫₂ˣ 1/(t log t) = log log x − log log 2`. -/
 private theorem integral_inv_mul_log (x : ℝ) (hx : 2 ≤ x) :
     (∫ t in (2 : ℝ)..x, (t * Real.log t)⁻¹) =
@@ -545,17 +505,8 @@ private theorem integral_inv_mul_log (x : ℝ) (hx : 2 ≤ x) :
     exact hasDerivAt_log_log t ht.1
   have hint : IntervalIntegrable (fun t => (t * Real.log t)⁻¹)
       MeasureTheory.volume (2 : ℝ) x := by
-    refine ContinuousOn.intervalIntegrable fun t ht ↦
-      ContinuousAt.continuousWithinAt ?_
-    rw [Set.mem_uIcc] at ht
-    have ht0 : (0 : ℝ) < t := by
-      rcases ht with ⟨h1, _⟩ | ⟨h1, _⟩ <;> linarith [hx]
-    have ht1 : t ≠ 0 := ne_of_gt ht0
-    have hlog : Real.log t ≠ 0 := by
-      apply Real.log_ne_zero_of_pos_of_ne_one ht0
-      rcases ht with ⟨h1, _⟩ | ⟨h1, _⟩ <;> linarith [hx]
-    have htm : t * Real.log t ≠ 0 := mul_ne_zero ht1 hlog
-    fun_prop
+    rw [intervalIntegrable_iff_integrableOn_Icc_of_le hx]
+    simpa only [pow_one] using (continuousOn_inv_mul_log_pow x 1).integrableOn_Icc
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
 
 /-- Fold the explicit von Mangoldt sum into `mertensS`. -/
@@ -568,17 +519,7 @@ private theorem mertensS_div_integrable (x : ℝ) :
     MeasureTheory.IntegrableOn (fun t => mertensS t / (t * (Real.log t) ^ 2))
       (Set.Icc 2 x) := by
   have hg : MeasureTheory.IntegrableOn (fun t : ℝ => (t * (Real.log t) ^ 2)⁻¹)
-      (Set.Icc 2 x) := by
-    refine ContinuousOn.integrableOn_Icc fun t ht ↦
-      ContinuousAt.continuousWithinAt ?_
-    have ht2 : (2 : ℝ) ≤ t := ht.1
-    have ht1 : t ≠ 0 := by linarith
-    have hlog : Real.log t ≠ 0 := by
-      apply Real.log_ne_zero_of_pos_of_ne_one (by linarith)
-      linarith
-    have hlog2 : Real.log t ^ 2 ≠ 0 := pow_ne_zero 2 hlog
-    have htm : t * Real.log t ^ 2 ≠ 0 := mul_ne_zero ht1 hlog2
-    fun_prop
+      (Set.Icc 2 x) := (continuousOn_inv_mul_log_pow x 2).integrableOn_Icc
   have hmul := integrableOn_mul_sum_Icc
     (fun k : ℕ => ArithmeticFunction.vonMangoldt k / (k : ℝ)) (m := 0)
     (show (0 : ℝ) ≤ 2 by norm_num) hg
@@ -604,18 +545,11 @@ private theorem mertensS_div_intervalIntegrable (x : ℝ) (hx : 2 ≤ x) :
 private theorem log_div_intervalIntegrable (x : ℝ) (hx : 2 ≤ x) :
     IntervalIntegrable (fun t => Real.log t / (t * (Real.log t) ^ 2))
       MeasureTheory.volume (2 : ℝ) x := by
-  refine ContinuousOn.intervalIntegrable fun t ht ↦
-    ContinuousAt.continuousWithinAt ?_
-  rw [Set.mem_uIcc] at ht
-  have ht0 : (0 : ℝ) < t := by
-    rcases ht with ⟨h1, _⟩ | ⟨h1, _⟩ <;> linarith [hx]
-  have ht1 : t ≠ 0 := ne_of_gt ht0
-  have hlog : Real.log t ≠ 0 := by
-    apply Real.log_ne_zero_of_pos_of_ne_one ht0
-    rcases ht with ⟨h1, _⟩ | ⟨h1, _⟩ <;> linarith [hx]
-  have hlog2 : Real.log t ^ 2 ≠ 0 := pow_ne_zero 2 hlog
-  have htm : t * Real.log t ^ 2 ≠ 0 := mul_ne_zero ht1 hlog2
-  fun_prop
+  rw [intervalIntegrable_iff_integrableOn_Icc_of_le hx]
+  have hlog : ContinuousOn Real.log (Set.Icc 2 x) :=
+    Real.continuousOn_log.mono fun t ht => show t ≠ 0 by linarith [ht.1]
+  simp only [div_eq_mul_inv]
+  exact (hlog.mul (continuousOn_inv_mul_log_pow x 2)).integrableOn_Icc
 
 /-- Interval integrability of `R(t) / (t (log t)²)` on `[2, x]`. -/
 private theorem mertensR_div_intervalIntegrable (x : ℝ) (hx : 2 ≤ x) :
@@ -714,35 +648,23 @@ private theorem integrableOn_inv_mul_log_sq :
     simpa using h1.neg
   exact MeasureTheory.integrableOn_Ioi_deriv_of_nonneg' hderiv hpos hlim
 
-/-- `R(x)/log x → 0` by squeeze against `±C/log x`. -/
+/-- Dividing the Mertens remainder by a positive weight preserves its norm bound. -/
+private theorem mertensR_div_bound {C t d : ℝ}
+    (hC : ∀ x : ℝ, 1 ≤ x → |mertensS x - Real.log x| ≤ C) (ht : 1 ≤ t) (hd : 0 < d) :
+    ‖(mertensS t - Real.log t) / d‖ ≤ C / d := by
+  rw [norm_div, Real.norm_eq_abs, Real.norm_of_nonneg hd.le]
+  exact div_le_div_of_nonneg_right (hC t ht) hd.le
+
+/-- `R(x)/log x → 0` by bounding its norm by `C/log x`. -/
 private theorem mertensR_div_log_tendsto_zero (C : ℝ)
     (hC : ∀ t : ℝ, 1 ≤ t → |mertensS t - Real.log t| ≤ C) :
     Filter.Tendsto (fun x => (mertensS x - Real.log x) / Real.log x)
       Filter.atTop (nhds 0) := by
-  have hlog : Filter.Tendsto (fun x : ℝ => Real.log x)
-      Filter.atTop Filter.atTop :=
-    Real.tendsto_log_atTop
-  have hpos : Filter.Tendsto (fun x : ℝ => C / Real.log x)
-      Filter.atTop (nhds 0) :=
-    Filter.Tendsto.const_div_atTop hlog C
-  have hneg : Filter.Tendsto (fun x : ℝ => -C / Real.log x)
-      Filter.atTop (nhds 0) :=
-    Filter.Tendsto.const_div_atTop hlog (-C)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hneg hpos ?_ ?_
-  · filter_upwards [Filter.eventually_ge_atTop 2] with x hx
-    have hR := hC x (by linarith : (1 : ℝ) ≤ x)
-    rw [abs_le] at hR
-    obtain ⟨hlo, hhi⟩ := hR
-    have hlogx : (0 : ℝ) < Real.log x := Real.log_pos (by linarith)
-    rw [div_le_div_iff_of_pos_right hlogx]
-    linarith
-  · filter_upwards [Filter.eventually_ge_atTop 2] with x hx
-    have hR := hC x (by linarith : (1 : ℝ) ≤ x)
-    rw [abs_le] at hR
-    obtain ⟨hlo, hhi⟩ := hR
-    have hlogx : (0 : ℝ) < Real.log x := Real.log_pos (by linarith)
-    rw [div_le_div_iff_of_pos_right hlogx]
-    linarith
+  apply tendsto_zero_iff_norm_tendsto_zero.mpr
+  refine squeeze_zero' (Filter.Eventually.of_forall fun _ => norm_nonneg _) ?_
+    (Real.tendsto_log_atTop.const_div_atTop C)
+  filter_upwards [Filter.eventually_gt_atTop 1] with x hx
+  exact mertensR_div_bound hC hx.le (Real.log_pos hx)
 
 /-- `R(t)/(t (log t)²)` is integrable on `Ioi 2` by domination. -/
 private theorem mertensR_div_integrable_Ioi (C : ℝ)
@@ -750,9 +672,6 @@ private theorem mertensR_div_integrable_Ioi (C : ℝ)
     MeasureTheory.IntegrableOn
       (fun t => (mertensS t - Real.log t) / (t * (Real.log t) ^ 2))
       (Set.Ioi 2) := by
-  have hC0 : 0 ≤ C := by
-    have h1 := hC 1 le_rfl
-    exact le_trans (abs_nonneg _) h1
   have hmeas : MeasureTheory.AEStronglyMeasurable
       (fun t : ℝ => (mertensS t - Real.log t) / (t * (Real.log t) ^ 2))
       (MeasureTheory.volume.restrict (Set.Ioi 2)) := by
@@ -772,15 +691,8 @@ private theorem mertensR_div_integrable_Ioi (C : ℝ)
   rw [MeasureTheory.ae_restrict_iff' measurableSet_Ioi]
   filter_upwards with t ht
   rw [Set.mem_Ioi] at ht
-  have habs : |mertensS t - Real.log t| ≤ C :=
-    abs_le.mpr ⟨(abs_le.mp (hC t (by linarith : (1 : ℝ) ≤ t))).1,
-      (abs_le.mp (hC t (by linarith : (1 : ℝ) ≤ t))).2⟩
-  have hlog : (0 : ℝ) < Real.log t := Real.log_pos (by linarith)
-  have hpos : (0 : ℝ) < t * (Real.log t) ^ 2 :=
-    mul_pos (by linarith) (pow_pos hlog 2)
-  rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hpos,
-    div_le_div_iff_of_pos_right hpos]
-  exact habs
+  have hlog : 0 < Real.log t := Real.log_pos (by linarith)
+  exact mertensR_div_bound hC (by linarith) (mul_pos (by linarith) (pow_pos hlog 2))
 
 -- Mertens second theorem, prime-power form (limit exists).
 private theorem exists_tendsto_mertensA_sub_loglog :
@@ -950,18 +862,13 @@ private theorem gronwall_integrand_integrable (C : ℝ)
     intro t ht
     have h := hT t (le_trans (le_max_left T 1) ht)
     exact ⟨h.1, h.2.1⟩
+  have gcont : ContinuousOn (fun t : ℝ => t ^ (-σ - 1)) (Set.Ici 1) :=
+    continuousOn_id.rpow_const fun t ht => Or.inl (ne_of_gt (zero_lt_one.trans_le ht))
   have hIcc : MeasureTheory.IntegrableOn (fun t => mertensA t * t ^ (-σ - 1))
       (Set.Ioc 1 (max T 1)) := by
-    have gcont : ContinuousOn (fun t : ℝ => t ^ (-σ - 1))
-        (Set.Icc 1 (max T 1)) := by
-      intro t ht
-      rw [Set.mem_Icc] at ht
-      have ht0 : t ≠ 0 := ne_of_gt (by linarith [ht.1] : (0 : ℝ) < t)
-      exact (Real.continuousAt_rpow_const t (-σ - 1)
-        (Or.inl ht0)).continuousWithinAt
     have hg : MeasureTheory.IntegrableOn (fun t : ℝ => t ^ (-σ - 1))
         (Set.Icc 1 (max T 1)) :=
-      gcont.integrableOn_Icc
+      (gcont.mono Set.Icc_subset_Ici_self).integrableOn_Icc
     have hmul := integrableOn_mul_sum_Icc (fun k : ℕ => mertensAcoeff k)
       (m := 1) (show (0 : ℝ) ≤ 1 by norm_num) hg
     have hcongr : MeasureTheory.IntegrableOn
@@ -981,13 +888,8 @@ private theorem gronwall_integrand_integrable (C : ℝ)
       MeasureTheory.Integrable.const_mul
         (integrableOn_Ioi_rpow_of_lt (show -1 - σ / 2 < -1 by linarith)
           (by linarith [hT01] : (0 : ℝ) < max T 1)) (2 / Real.log 2)
-    have gcont' : ContinuousOn (fun t : ℝ => t ^ (-σ - 1))
-        (Set.Ioi (max T 1)) := by
-      intro t ht
-      rw [Set.mem_Ioi] at ht
-      have ht0 : t ≠ 0 := ne_of_gt (by linarith [hT01, ht] : (0 : ℝ) < t)
-      exact (Real.continuousAt_rpow_const t (-σ - 1)
-        (Or.inl ht0)).continuousWithinAt
+    have gcont' := gcont.mono (show Set.Ioi (max T 1) ⊆ Set.Ici 1 from
+      fun _ ht => hT01.trans (Set.mem_Ioi.mp ht).le)
     refine MeasureTheory.Integrable.mono' hdom
       (mertensA_measurable.aestronglyMeasurable.mul
         (gcont'.aestronglyMeasurable measurableSet_Ioi)) ?_
@@ -1026,17 +928,7 @@ private theorem gronwall_integrand_integrable (C : ℝ)
     calc mertensA t * t ^ (-σ - 1)
         ≤ ((2 * t ^ (σ / 2)) / Real.log 2) * t ^ (-σ - 1) := h1
       _ = (2 / Real.log 2) * t ^ (-1 - σ / 2) := h2
-  have hunion : Set.Ioc (1 : ℝ) (max T 1) ∪ Set.Ioi (max T 1) = Set.Ioi 1 := by
-    ext v
-    simp only [Set.mem_union, Set.mem_Ioc, Set.mem_Ioi]
-    constructor
-    · rintro (⟨h0, -⟩ | hT'')
-      · exact h0
-      · exact lt_of_le_of_lt hT01 hT''
-    · intro h0
-      by_cases hle : v ≤ max T 1
-      · exact Or.inl ⟨h0, hle⟩
-      · exact Or.inr (lt_of_not_ge hle)
+  have hunion := Set.Ioc_union_Ioi_eq_Ioi hT01
   rw [← hunion]
   exact hIcc.union hIoi
 
@@ -1150,15 +1042,18 @@ private theorem log_zeta_eq_laplace_mertensA (σ : ℝ) (hσ : 0 < σ) :
   refine ⟨?_, gronwall_pullback_integrable σ hInt1⟩
   rw [hReal, hexp_change]
 
-/-- The exponential `exp (-σ * ·)` is `≤ 1` on `[0, ∞)` for `σ > 0`. -/
-private theorem gronwall_exp_le_one (σ v : ℝ) (hσ : 0 < σ) (hv : 0 ≤ v) :
-    Real.exp (-σ * v) ≤ 1 := by
-  rw [Real.exp_le_one_iff]
-  exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hσ.le) hv
+/-- A pointwise bound on the input gives the same bound times the Laplace weight. -/
+private theorem norm_mul_exp_le {u B : ℝ} (hu : ‖u‖ ≤ B) (x : ℝ) :
+    ‖u * Real.exp x‖ ≤ B * Real.exp x := by
+  rw [norm_mul, Real.norm_of_nonneg (Real.exp_pos x).le]
+  exact mul_le_mul_of_nonneg_right hu (Real.exp_pos x).le
 
-/-- `‖exp x‖ = exp x`. -/
-private theorem gronwall_norm_exp (x : ℝ) : ‖Real.exp x‖ = Real.exp x := by
-  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+/-- On the positive half-line the Laplace weight can only decrease the norm. -/
+private theorem norm_mul_exp_neg_le (u : ℝ) {σ v : ℝ} (hσ : 0 < σ) (hv : 0 ≤ v) :
+    ‖u * Real.exp (-σ * v)‖ ≤ ‖u‖ := by
+  have he : Real.exp (-σ * v) ≤ 1 := Real.exp_le_one_iff.mpr
+    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hσ.le) hv)
+  exact (norm_mul_exp_le (le_refl ‖u‖) _).trans (mul_le_of_le_one_right (norm_nonneg _) he)
 
 /-- Measurability of the Laplace integrand. -/
 private theorem gronwall_laplace_measurable (h : ℝ → ℝ) (σ : ℝ)
@@ -1166,20 +1061,6 @@ private theorem gronwall_laplace_measurable (h : ℝ → ℝ) (σ : ℝ)
     Measurable (fun v => h v * Real.exp (-σ * v)) :=
   Measurable.mul hmeas
     (Real.measurable_exp.comp (Measurable.mul measurable_const measurable_id'))
-
-/-- The split `Ioc 0 T' ∪ Ioi T' = Ioi 0` for `0 ≤ T'`. -/
-private theorem gronwall_Ioc_union_Ioi (T' : ℝ) (hT' : 0 ≤ T') :
-    Set.Ioc (0 : ℝ) T' ∪ Set.Ioi T' = Set.Ioi 0 := by
-  ext v
-  simp only [Set.mem_union, Set.mem_Ioc, Set.mem_Ioi]
-  constructor
-  · rintro (⟨h0, -⟩ | hT'')
-    · exact h0
-    · exact lt_of_le_of_lt hT' hT''
-  · intro h0
-    by_cases hle : v ≤ T'
-    · exact Or.inl ⟨h0, hle⟩
-    · exact Or.inr (lt_of_not_ge hle)
 
 /-- `‖h v - c‖ → 0`. -/
 private theorem gronwall_tendsto_norm_sub (h : ℝ → ℝ) (c : ℝ)
@@ -1213,13 +1094,7 @@ private theorem gronwall_laplace_integrable_Ioc (h : ℝ → ℝ) (σ T' : ℝ)
     (gronwall_laplace_measurable h σ hmeas).aestronglyMeasurable ?_
   rw [MeasureTheory.ae_restrict_iff' measurableSet_Ioc]
   filter_upwards with v hv
-  rw [Set.mem_Ioc] at hv
-  have hexp : Real.exp (-σ * v) ≤ 1 := gronwall_exp_le_one σ v hσ hv.1.le
-  have e1 : ‖h v * Real.exp (-σ * v)‖ = ‖h v‖ * Real.exp (-σ * v) := by
-    rw [norm_mul, gronwall_norm_exp]
-  calc ‖h v * Real.exp (-σ * v)‖ = ‖h v‖ * Real.exp (-σ * v) := e1
-    _ ≤ ‖h v‖ * 1 := mul_le_mul_of_nonneg_left hexp (norm_nonneg _)
-    _ = ‖h v‖ := mul_one _
+  exact norm_mul_exp_neg_le (h v) hσ hv.1.le
 
 /-- Integrability of the Laplace integrand on `Ioi T'`, given a bound there. -/
 private theorem gronwall_laplace_integrable_Ioi (h : ℝ → ℝ) (c σ T' : ℝ)
@@ -1238,12 +1113,7 @@ private theorem gronwall_laplace_integrable_Ioi (h : ℝ → ℝ) (c σ T' : ℝ
     (gronwall_laplace_measurable h σ hmeas).aestronglyMeasurable ?_
   rw [MeasureTheory.ae_restrict_iff' measurableSet_Ioi]
   filter_upwards with v hv
-  rw [Set.mem_Ioi] at hv
-  have e1 : ‖h v * Real.exp (-σ * v)‖ = ‖h v‖ * Real.exp (-σ * v) := by
-    rw [norm_mul, gronwall_norm_exp]
-  calc ‖h v * Real.exp (-σ * v)‖ = ‖h v‖ * Real.exp (-σ * v) := e1
-    _ ≤ (|c| + 1) * Real.exp (-σ * v) :=
-        mul_le_mul_of_nonneg_right (hB v hv.le) (Real.exp_pos _).le
+  exact norm_mul_exp_le (hB v (Set.mem_Ioi.mp hv).le) _
 
 /-- Part (i) of the Abelian lemma: integrability on `Ioi 0`. -/
 private theorem gronwall_laplace_integrable (h : ℝ → ℝ) (c : ℝ)
@@ -1263,7 +1133,7 @@ private theorem gronwall_laplace_integrable (h : ℝ → ℝ) (c : ℝ)
       have h3 := norm_sub_norm_le (h v) c
       have h4 : ‖c‖ = |c| := Real.norm_eq_abs c
       linarith)
-  rw [← gronwall_Ioc_union_Ioi (max T 0) hT']
+  rw [← Set.Ioc_union_Ioi_eq_Ioi hT']
   exact hIoc.union hIoi
 
 /-- `σ * ∫₀^∞ e^{-σv} dv = 1` for `σ > 0`. -/
@@ -1319,12 +1189,6 @@ private theorem tendsto_mul_laplace_of_tendsto (h : ℝ → ℝ) (c : ℝ)
   have hdomK : MeasureTheory.IntegrableOn (fun v => ‖h v‖ + |c|)
       (Set.Ioc (0 : ℝ) (max Tε 0)) :=
     (hint (max Tε 0)).norm.add hconst
-  have hdisj : Disjoint (Set.Ioc (0 : ℝ) (max Tε 0)) (Set.Ioi (max Tε 0)) := by
-    rw [Set.disjoint_left]
-    intro v hv1 hv2
-    rw [Set.mem_Ioc] at hv1
-    rw [Set.mem_Ioi] at hv2
-    linarith
   refine ⟨(ε / 2) / (K + 1), div_pos (half_pos hε) (by linarith [hK0]),
     fun σ hmem hdist => ?_⟩
   have hσ0 : (0 : ℝ) < σ := Set.mem_Ioi.mp hmem
@@ -1362,98 +1226,29 @@ private theorem tendsto_mul_laplace_of_tendsto (h : ℝ → ℝ) (c : ℝ)
       (∫ v in Set.Ioi (max Tε 0), (h v - c) * Real.exp (-σ * v)) := by
     have h := MeasureTheory.setIntegral_union
       (s := Set.Ioc (0 : ℝ) (max Tε 0)) (t := Set.Ioi (max Tε 0))
-      hdisj measurableSet_Ioi h_Ioc_hce h_Ioi_hce
-    rwa [gronwall_Ioc_union_Ioi (max Tε 0) hT'0] at h
+      Set.Ioc_disjoint_Ioi_same measurableSet_Ioi h_Ioc_hce h_Ioi_hce
+    rwa [Set.Ioc_union_Ioi_eq_Ioi hT'0] at h
   have hIoc_est : ‖∫ v in Set.Ioc (0 : ℝ) (max Tε 0),
       (h v - c) * Real.exp (-σ * v)‖ ≤ K := by
-    have h1 : ‖∫ v in Set.Ioc (0 : ℝ) (max Tε 0),
-        (h v - c) * Real.exp (-σ * v)‖ ≤
-        ∫ v in Set.Ioc (0 : ℝ) (max Tε 0), ‖(h v - c) * Real.exp (-σ * v)‖ :=
-      MeasureTheory.norm_integral_le_integral_norm _
-    have h2 : (∫ v in Set.Ioc (0 : ℝ) (max Tε 0),
-        ‖(h v - c) * Real.exp (-σ * v)‖) ≤
-        ∫ v in Set.Ioc (0 : ℝ) (max Tε 0), (‖h v‖ + |c|) := by
-      apply MeasureTheory.setIntegral_mono_on h_Ioc_hce.norm hdomK
-        measurableSet_Ioc
-      intro v hv
-      have e1 : ‖(h v - c) * Real.exp (-σ * v)‖
-          = ‖h v - c‖ * Real.exp (-σ * v) := by
-        rw [norm_mul, gronwall_norm_exp]
-      rw [Set.mem_Ioc] at hv
-      rw [e1]
-      calc ‖h v - c‖ * Real.exp (-σ * v)
-          ≤ (‖h v‖ + |c|) * Real.exp (-σ * v) := by
-            apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
-            calc ‖h v - c‖ ≤ ‖h v‖ + ‖c‖ := norm_sub_le _ _
-              _ = ‖h v‖ + |c| := by rw [Real.norm_eq_abs c]
-        _ ≤ ‖h v‖ + |c| := by
-            have hexp : Real.exp (-σ * v) ≤ 1 :=
-              gronwall_exp_le_one σ v hσ0 hv.1.le
-            have hnn : (0 : ℝ) ≤ ‖h v‖ + |c| :=
-              add_nonneg (norm_nonneg _) (abs_nonneg _)
-            calc (‖h v‖ + |c|) * Real.exp (-σ * v)
-                ≤ (‖h v‖ + |c|) * 1 :=
-                mul_le_mul_of_nonneg_left hexp hnn
-              _ = ‖h v‖ + |c| := mul_one _
-    have h2' : (∫ v in Set.Ioc (0 : ℝ) (max Tε 0),
-        ‖(h v - c) * Real.exp (-σ * v)‖) ≤ K := by
-      rw [hKdef]
-      exact h2
-    exact h1.trans h2'
+    refine MeasureTheory.norm_integral_le_of_norm_le hdomK
+      (MeasureTheory.ae_restrict_of_forall_mem measurableSet_Ioc fun v hv => ?_)
+    exact (norm_mul_exp_neg_le (h v - c) hσ0 hv.1.le).trans
+      (by simpa only [Real.norm_eq_abs c] using norm_sub_le (h v) c)
   have hIoi_est : ‖∫ v in Set.Ioi (max Tε 0),
       (h v - c) * Real.exp (-σ * v)‖ ≤
       (ε / 2) * (∫ v in Set.Ioi (0 : ℝ), Real.exp (-σ * v)) := by
-    have h1 : ‖∫ v in Set.Ioi (max Tε 0),
-        (h v - c) * Real.exp (-σ * v)‖ ≤
-        ∫ v in Set.Ioi (max Tε 0), ‖(h v - c) * Real.exp (-σ * v)‖ :=
-      MeasureTheory.norm_integral_le_integral_norm _
-    have hce_Ioi : MeasureTheory.IntegrableOn
-        (fun v => (ε / 2) * Real.exp (-σ * v)) (Set.Ioi (max Tε 0)) :=
-      MeasureTheory.Integrable.const_mul
-        (integrableOn_exp_mul_Ioi (show -σ < 0 by linarith) (max Tε 0)) (ε / 2)
-    have h2 : (∫ v in Set.Ioi (max Tε 0),
-        ‖(h v - c) * Real.exp (-σ * v)‖) ≤
-        ∫ v in Set.Ioi (max Tε 0), (ε / 2) * Real.exp (-σ * v) := by
-      apply MeasureTheory.setIntegral_mono_on h_Ioi_hce.norm hce_Ioi
-        measurableSet_Ioi
-      intro v hv
-      have e1 : ‖(h v - c) * Real.exp (-σ * v)‖
-          = ‖h v - c‖ * Real.exp (-σ * v) := by
-        rw [norm_mul, gronwall_norm_exp]
-      rw [Set.mem_Ioi] at hv
-      rw [e1]
-      exact mul_le_mul_of_nonneg_right
-        (hTε v (le_trans (le_max_left Tε 0) hv.le)) (Real.exp_pos _).le
-    have h3 : (∫ v in Set.Ioi (max Tε 0), (ε / 2) * Real.exp (-σ * v))
-        = (ε / 2) * (∫ v in Set.Ioi (max Tε 0), Real.exp (-σ * v)) := by
-      rw [MeasureTheory.integral_const_mul]
-    have he_Ioc : MeasureTheory.IntegrableOn (fun v => Real.exp (-σ * v))
-        (Set.Ioc (0 : ℝ) (max Tε 0)) :=
-      (integrableOn_exp_mul_Ioi (show -σ < 0 by linarith) 0).mono_set
-        (fun v hv => (Set.mem_Ioc.mp hv).1)
-    have he_Ioi : MeasureTheory.IntegrableOn (fun v => Real.exp (-σ * v))
-        (Set.Ioi (max Tε 0)) :=
-      integrableOn_exp_mul_Ioi (show -σ < 0 by linarith) (max Tε 0)
-    have hsplit_e : (∫ v in Set.Ioi (0 : ℝ), Real.exp (-σ * v)) =
-        (∫ v in Set.Ioc (0 : ℝ) (max Tε 0), Real.exp (-σ * v)) +
-        (∫ v in Set.Ioi (max Tε 0), Real.exp (-σ * v)) := by
-      have h := MeasureTheory.setIntegral_union
-        (s := Set.Ioc (0 : ℝ) (max Tε 0)) (t := Set.Ioi (max Tε 0))
-        hdisj measurableSet_Ioi he_Ioc he_Ioi
-      rwa [gronwall_Ioc_union_Ioi (max Tε 0) hT'0] at h
-    have hnn_e : (0 : ℝ) ≤
-        ∫ v in Set.Ioc (0 : ℝ) (max Tε 0), Real.exp (-σ * v) :=
-      MeasureTheory.setIntegral_nonneg measurableSet_Ioc
-        (fun v _ => (Real.exp_pos _).le)
+    have he_tail := integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hσ0) (max Tε 0)
+    have he_all := integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hσ0) 0
     have hleE : (∫ v in Set.Ioi (max Tε 0), Real.exp (-σ * v)) ≤
-        (∫ v in Set.Ioi (0 : ℝ), Real.exp (-σ * v)) := by
-      linarith [hsplit_e, hnn_e]
-    calc ‖∫ v in Set.Ioi (max Tε 0), (h v - c) * Real.exp (-σ * v)‖
-        ≤ ∫ v in Set.Ioi (max Tε 0), ‖(h v - c) * Real.exp (-σ * v)‖ := h1
-      _ ≤ ∫ v in Set.Ioi (max Tε 0), (ε / 2) * Real.exp (-σ * v) := h2
-      _ = (ε / 2) * (∫ v in Set.Ioi (max Tε 0), Real.exp (-σ * v)) := h3
-      _ ≤ (ε / 2) * (∫ v in Set.Ioi (0 : ℝ), Real.exp (-σ * v)) :=
-          mul_le_mul_of_nonneg_left hleE (le_of_lt (half_pos hε))
+        ∫ v in Set.Ioi (0 : ℝ), Real.exp (-σ * v) :=
+      MeasureTheory.setIntegral_mono_set he_all
+        (Filter.Eventually.of_forall fun _ => (Real.exp_pos _).le)
+        (Filter.Eventually.of_forall (Set.Ioi_subset_Ioi hT'0))
+    refine le_trans (MeasureTheory.norm_integral_le_of_norm_le (he_tail.const_mul (ε / 2))
+      (MeasureTheory.ae_restrict_of_forall_mem measurableSet_Ioi fun v hv => ?_)) ?_
+    · exact norm_mul_exp_le (hTε v ((le_max_left Tε 0).trans (Set.mem_Ioi.mp hv).le)) _
+    · rw [MeasureTheory.integral_const_mul]
+      exact mul_le_mul_of_nonneg_left hleE (half_pos hε).le
   have hKlt : σ * K < ε / 2 := by
     have h1 : σ * K ≤ σ * (K + 1) :=
       mul_le_mul_of_nonneg_left (by linarith [hK0]) hσ0.le
@@ -1467,29 +1262,12 @@ private theorem tendsto_mul_laplace_of_tendsto (h : ℝ → ℝ) (c : ℝ)
     rw [← mul_assoc, mul_comm σ (ε / 2), mul_assoc, hexp, mul_one]
   have hIoc_σ : ‖σ * (∫ v in Set.Ioc (0 : ℝ) (max Tε 0),
       (h v - c) * Real.exp (-σ * v))‖ < ε / 2 := by
-    have eσ : ‖σ * (∫ v in Set.Ioc (0 : ℝ) (max Tε 0),
-        (h v - c) * Real.exp (-σ * v))‖
-        = σ * ‖∫ v in Set.Ioc (0 : ℝ) (max Tε 0),
-          (h v - c) * Real.exp (-σ * v)‖ := by
-      rw [norm_mul, Real.norm_eq_abs, abs_of_pos hσ0]
-    rw [eσ]
-    calc σ * ‖∫ v in Set.Ioc (0 : ℝ) (max Tε 0),
-        (h v - c) * Real.exp (-σ * v)‖ ≤ σ * K :=
-          mul_le_mul_of_nonneg_left hIoc_est hσ0.le
-      _ < ε / 2 := hKlt
+    rw [norm_mul, Real.norm_of_nonneg hσ0.le]
+    exact (mul_le_mul_of_nonneg_left hIoc_est hσ0.le).trans_lt hKlt
   have hIoi_σ : ‖σ * (∫ v in Set.Ioi (max Tε 0),
       (h v - c) * Real.exp (-σ * v))‖ ≤ ε / 2 := by
-    have eσ : ‖σ * (∫ v in Set.Ioi (max Tε 0),
-        (h v - c) * Real.exp (-σ * v))‖
-        = σ * ‖∫ v in Set.Ioi (max Tε 0),
-          (h v - c) * Real.exp (-σ * v)‖ := by
-      rw [norm_mul, Real.norm_eq_abs, abs_of_pos hσ0]
-    rw [eσ]
-    calc σ * ‖∫ v in Set.Ioi (max Tε 0),
-        (h v - c) * Real.exp (-σ * v)‖
-        ≤ σ * ((ε / 2) * (∫ v in Set.Ioi (0 : ℝ), Real.exp (-σ * v))) :=
-          mul_le_mul_of_nonneg_left hIoi_est hσ0.le
-      _ = ε / 2 := hE2
+    rw [norm_mul, Real.norm_of_nonneg hσ0.le]
+    exact (mul_le_mul_of_nonneg_left hIoi_est hσ0.le).trans_eq hE2
   rw [dist_eq_norm, hFeq, hsplit, mul_add]
   calc ‖σ * (∫ v in Set.Ioc (0 : ℝ) (max Tε 0),
       (h v - c) * Real.exp (-σ * v)) +
@@ -1829,9 +1607,7 @@ private theorem neg_log_one_sub_inv_sub_primeTail {p N : ℕ} (hp : p.Prime) (h 
   have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.two_le
   have hN2 : 2 ≤ N := le_trans hp.two_le h
   have h0p : (0 : ℝ) ≤ (p : ℝ)⁻¹ := inv_nonneg.mpr (Nat.cast_nonneg p)
-  have h1p : (p : ℝ)⁻¹ < 1 := by
-    apply inv_lt_one_of_one_lt₀
-    linarith
+  have h1p := inv_prime_lt_one hp
   have habs : |(p : ℝ)⁻¹| < 1 := by
     rw [abs_of_nonneg h0p]
     exact h1p
@@ -2054,23 +1830,22 @@ private theorem mertensA_floor (x : ℝ) : mertensA x = mertensA (⌊x⌋₊ : �
   unfold mertensA
   rw [Nat.floor_natCast]
 
+/-- At a natural cutoff the Mertens product needs no floor. -/
+private theorem mertensP_natCast (N : ℕ) :
+    mertensP (N : ℝ) = ∏ p ∈ Nat.primesLE N, (1 - (p : ℝ)⁻¹)⁻¹ := by
+  unfold mertensP
+  rw [Nat.floor_natCast]
+
 /-- `log P(N) = ∑ −log(1 − 1/p)` over `p ∈ primesLE N`. -/
 private theorem log_mertensP_eq (N : ℕ) :
     Real.log (mertensP (N : ℝ)) =
       ∑ p ∈ Nat.primesLE N, -Real.log (1 - (p : ℝ)⁻¹) := by
-  have hP : mertensP (N : ℝ) = ∏ p ∈ Nat.primesLE N, (1 - (p : ℝ)⁻¹)⁻¹ := by
-    unfold mertensP
-    rw [Nat.floor_natCast]
-  rw [hP, Real.log_prod]
+  rw [mertensP_natCast, Real.log_prod]
   · refine Finset.sum_congr rfl fun p _ => ?_
     exact Real.log_inv _
   · intro p hp
-    have hpp := Nat.prime_of_mem_primesLE hp
-    have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hpp.two_le
-    have h1p : (p : ℝ)⁻¹ < 1 := by
-      apply inv_lt_one_of_one_lt₀
-      linarith
-    exact inv_ne_zero (ne_of_gt (by linarith : (0 : ℝ) < 1 - (p : ℝ)⁻¹))
+    exact (zero_lt_one.trans_le
+      (one_le_inv_one_sub_inv_prime p (Nat.prime_of_mem_primesLE hp))).ne'
 
 /-- `0 ≤ log P(N) − A(N) ≤ 2 * #(primesLE N)/(N+1)`. -/
 private theorem log_mertensP_sub_mertensA_bound (N : ℕ) :
@@ -2193,111 +1968,52 @@ private theorem inv_one_sub_inv_eq (p : ℕ) (hp : 2 ≤ p) :
   field_simp
   ring
 
-/-- Lower bound `r^#s ≤ ∏ f` over `ℝ` by induction. -/
-private theorem pow_card_le_prod_of_le {ι : Type*} {s : Finset ι} {f : ι → ℝ}
-    {r : ℝ} (hr : 0 ≤ r) (h : ∀ i ∈ s, r ≤ f i) : r ^ s.card ≤ ∏ i ∈ s, f i := by
-  classical
-  revert h
-  refine Finset.induction_on s ?_ ?_
-  · intro h
-    simp
-  · intro a t hat ih h
-    rw [Finset.prod_insert hat, Finset.card_insert_of_notMem hat, pow_succ,
-      mul_comm (f a)]
-    have ht : ∀ i ∈ t, r ≤ f i := fun i hi => h i (Finset.mem_insert_of_mem hi)
-    have ha : r ≤ f a := h a (Finset.mem_insert_self a t)
-    have h0t : ∀ i ∈ t, 0 ≤ f i := fun i hi => le_trans hr (ht i hi)
-    exact mul_le_mul (ih ht) ha hr (Finset.prod_nonneg h0t)
+/-- Dividing the divisor sum by the prime power reverses the geometric sum. -/
+private theorem sigma_prime_pow_div_eq_sum (p a : ℕ) (hp : p.Prime) :
+    ((ArithmeticFunction.sigma 1 (p ^ a) : ℕ) : ℝ) / ((p ^ a : ℕ) : ℝ) =
+      ∑ j ∈ Finset.range (a + 1), ((p : ℝ)⁻¹) ^ j := by
+  rw [ArithmeticFunction.sigma_one_apply_prime_pow hp]
+  push_cast
+  rw [div_eq_mul_inv, Finset.sum_mul, ← Finset.sum_range_reflect (fun j => ((p : ℝ)⁻¹) ^ j)]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have hp0 : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  rw [Nat.add_sub_cancel, pow_sub₀ _ (inv_ne_zero hp0) (Nat.le_of_lt_succ (Finset.mem_range.mp hk)),
+    inv_pow, inv_pow, inv_inv, mul_comm]
 
 /-- `σ₁(p^a)/p^a` is bounded by the Mertens factor (partial geometric sum). -/
 private theorem sigma_prime_pow_div_le (p a : ℕ) (hp : p.Prime) :
     ((ArithmeticFunction.sigma 1 (p ^ a) : ℕ) : ℝ) / ((p ^ a : ℕ) : ℝ) ≤
       (1 - (p : ℝ)⁻¹)⁻¹ := by
-  rw [ArithmeticFunction.sigma_one_apply_prime_pow hp]
-  push_cast
-  rw [div_eq_mul_inv, Finset.sum_mul]
-  have hre : ∀ k ∈ Finset.range (a + 1),
-      (p : ℝ) ^ k * ((p : ℝ) ^ a)⁻¹ = ((p : ℝ)⁻¹) ^ (a - k) := by
-    intro k hk
-    have hka : k ≤ a := by
-      have hmem := Finset.mem_range.mp hk
-      omega
-    have hp0 : (p : ℝ) ≠ 0 := by
-      have hne : p ≠ 0 := ne_of_gt hp.pos
-      exact_mod_cast hne
-    have hxk : (p : ℝ) ^ k ≠ 0 := pow_ne_zero _ hp0
-    have hpa : (p : ℝ) ^ a = (p : ℝ) ^ k * (p : ℝ) ^ (a - k) := by
-      rw [← pow_add, Nat.add_sub_cancel' hka]
-    rw [hpa, mul_inv, ← mul_assoc, mul_inv_cancel₀ hxk, one_mul, inv_pow]
-  rw [Finset.sum_congr rfl hre]
-  have hreflect := Finset.sum_range_reflect (fun j => ((p : ℝ)⁻¹) ^ j) (a + 1)
-  simp only [Nat.add_sub_cancel] at hreflect
-  rw [hreflect]
-  have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.two_le
-  have h1p : (p : ℝ)⁻¹ < 1 := by
-    apply inv_lt_one_of_one_lt₀
-    linarith
+  rw [sigma_prime_pow_div_eq_sum p a hp]
+  have h1p := inv_prime_lt_one hp
   have h0p : (0 : ℝ) ≤ (p : ℝ)⁻¹ := inv_nonneg.mpr (Nat.cast_nonneg p)
   have hgeom : HasSum (fun j : ℕ => ((p : ℝ)⁻¹) ^ j) (1 - (p : ℝ)⁻¹)⁻¹ :=
     hasSum_geometric_of_lt_one h0p h1p
   exact sum_le_hasSum (Finset.range (a + 1))
     (fun j _ => pow_nonneg h0p j) hgeom
 
-/-- Upper bound `∏ f ≤ r^#s` over `ℝ` by induction. -/
-private theorem prod_le_pow_card_of_le {ι : Type*} {s : Finset ι}
-    {f : ι → ℝ} {r : ℝ} (h0 : ∀ i ∈ s, 0 ≤ f i) (hr : 0 ≤ r)
-    (h : ∀ i ∈ s, f i ≤ r) : ∏ i ∈ s, f i ≤ r ^ s.card := by
-  classical
-  revert h0 h
-  refine Finset.induction_on s ?_ ?_
-  · intro h0 h
-    simp
-  · intro a t hat ih h0 h
-    rw [Finset.prod_insert hat, Finset.card_insert_of_notMem hat, pow_succ']
-    have h0t : ∀ i ∈ t, 0 ≤ f i := fun i hi => h0 i (Finset.mem_insert_of_mem hi)
-    have ht : ∀ i ∈ t, f i ≤ r := fun i hi => h i (Finset.mem_insert_of_mem hi)
-    have ha : f a ≤ r := h a (Finset.mem_insert_self a t)
-    exact mul_le_mul ha (ih h0t ht) (Finset.prod_nonneg h0t) hr
+/-- The normalized divisor sum factors over distinct primes with arbitrary exponents. -/
+private theorem sigma_div_prod_prime_powers (s : Finset ℕ) (a : ℕ → ℕ)
+    (hs : ∀ p ∈ s, p.Prime) :
+    ((ArithmeticFunction.sigma 1 (∏ p ∈ s, p ^ a p) : ℕ) : ℝ) /
+        ((∏ p ∈ s, p ^ a p : ℕ) : ℝ) =
+      ∏ p ∈ s, ((ArithmeticFunction.sigma 1 (p ^ a p) : ℕ) : ℝ) / ((p ^ a p : ℕ) : ℝ) := by
+  have hpair : (s : Set ℕ).Pairwise (Function.onFun Nat.Coprime fun p => p ^ a p) := by
+    intro p hp q hq hpq
+    exact ((Nat.coprime_primes (hs p hp) (hs q hq)).mpr hpq).pow _ _
+  rw [ArithmeticFunction.isMultiplicative_sigma.map_prod _ _ hpair,
+    Nat.cast_prod, Nat.cast_prod, Finset.prod_div_distrib]
 
 private theorem sigma_div_self_le_mertensP_mul_exp (n : ℕ) (hn : 1 ≤ n) (y : ℝ) (hy : 2 ≤ y) :
     ((ArithmeticFunction.sigma 1 n : ℕ) : ℝ) / (n : ℝ) ≤
       mertensP y * Real.exp (Real.log n / ((y - 1) * Real.log y)) := by
   have hn0 : n ≠ 0 := by omega
-  have hsigma :=
-    ArithmeticFunction.sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul
-      (k := 1) (n := n) hn0
-  have hn_eq : (∏ p ∈ n.primeFactors, p ^ n.factorization p) = n := by
-    have h := Nat.prod_factorization_pow_eq_self hn0
-    rwa [Nat.prod_factorization_eq_prod_primeFactors] at h
-  have hfac : ∀ p ∈ n.primeFactors,
-      ((∑ i ∈ Finset.range (n.factorization p + 1), p ^ (i * 1) : ℕ) : ℝ) /
-        ((p ^ n.factorization p : ℕ) : ℝ) ≤ (1 - (p : ℝ)⁻¹)⁻¹ := by
-    intro p hpmem
-    have hpp : p.Prime := Nat.prime_of_mem_primeFactors hpmem
-    have hS : (∑ i ∈ Finset.range (n.factorization p + 1), p ^ (i * 1)) =
-        ArithmeticFunction.sigma 1 (p ^ n.factorization p) := by
-      rw [ArithmeticFunction.sigma_one_apply_prime_pow hpp]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [mul_one]
-    rw [hS]
-    exact sigma_prime_pow_div_le p _ hpp
-  have hσ_cast : ((ArithmeticFunction.sigma 1 n : ℕ) : ℝ) =
-      ∏ p ∈ n.primeFactors,
-        ((∑ i ∈ Finset.range (n.factorization p + 1), p ^ (i * 1) : ℕ) : ℝ) := by
-    conv_lhs => rw [hsigma]
-    rw [Nat.cast_prod]
-  have hn_cast : (n : ℝ) =
-      ∏ p ∈ n.primeFactors, ((p ^ n.factorization p : ℕ) : ℝ) := by
-    conv_lhs => rw [← hn_eq]
-    rw [Nat.cast_prod]
-  conv_lhs => rw [hσ_cast, hn_cast, ← Finset.prod_div_distrib]
-  have hstep1 : ∏ p ∈ n.primeFactors,
-        (((∑ i ∈ Finset.range (n.factorization p + 1), p ^ (i * 1) : ℕ) : ℝ) /
-          ((p ^ n.factorization p : ℕ) : ℝ)) ≤
-      ∏ p ∈ n.primeFactors, (1 - (p : ℝ)⁻¹)⁻¹ :=
-    Finset.prod_le_prod₀
-      (fun p _ => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) hfac
+  have hstep1 : ((ArithmeticFunction.sigma 1 n : ℕ) : ℝ) / (n : ℝ) ≤
+      ∏ p ∈ n.primeFactors, (1 - (p : ℝ)⁻¹)⁻¹ := by
+    conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hn0]
+    rw [sigma_div_prod_prime_powers _ _ (fun _ hp => Nat.prime_of_mem_primeFactors hp)]
+    exact Finset.prod_le_prod₀ (fun _ _ => by positivity)
+      fun p hp => sigma_prime_pow_div_le p _ (Nat.prime_of_mem_primeFactors hp)
   refine le_trans hstep1 ?_
   have hsplit := Finset.prod_filter_mul_prod_filter_not n.primeFactors
     (fun p => p ≤ ⌊y⌋₊) (fun p => (1 - (p : ℝ)⁻¹)⁻¹)
@@ -2310,38 +2026,14 @@ private theorem sigma_div_self_le_mertensP_mul_exp (n : ℕ) (hn : 1 ≤ n) (y :
       rw [Finset.mem_filter] at hp
       rw [Nat.mem_primesLE]
       exact ⟨hp.2, Nat.prime_of_mem_primeFactors hp.1⟩
-    have h1 : ∀ p ∈ Nat.primesLE ⌊y⌋₊,
-        p ∉ n.primeFactors.filter (fun p => p ≤ ⌊y⌋₊) →
-        1 ≤ (1 - (p : ℝ)⁻¹)⁻¹ := by
-      intro p hp _
-      exact one_le_inv_one_sub_inv_prime p (Nat.prime_of_mem_primesLE hp)
-    have hdecomp : (∏ p ∈ Nat.primesLE ⌊y⌋₊ \
-        n.primeFactors.filter (fun p => p ≤ ⌊y⌋₊), (1 - (p : ℝ)⁻¹)⁻¹) *
-        (∏ p ∈ n.primeFactors.filter (fun p => p ≤ ⌊y⌋₊),
-          (1 - (p : ℝ)⁻¹)⁻¹) =
-        ∏ p ∈ Nat.primesLE ⌊y⌋₊, (1 - (p : ℝ)⁻¹)⁻¹ :=
-      Finset.prod_sdiff hsub
-    have hdiff1 : 1 ≤ ∏ p ∈ Nat.primesLE ⌊y⌋₊ \
-        n.primeFactors.filter (fun p => p ≤ ⌊y⌋₊), (1 - (p : ℝ)⁻¹)⁻¹ := by
-      apply Finset.one_le_prod₀
-      intro p hp
-      rw [Finset.mem_sdiff] at hp
-      exact h1 p hp.1 hp.2
-    have hfilter1 : ∀ p ∈ n.primeFactors.filter (fun p => p ≤ ⌊y⌋₊),
-        (1 : ℝ) ≤ (1 - (p : ℝ)⁻¹)⁻¹ := by
-      intro p hp
-      rw [Finset.mem_filter] at hp
-      exact one_le_inv_one_sub_inv_prime p
-        (Nat.prime_of_mem_primeFactors hp.1)
-    have hnonneg : 0 ≤ ∏ p ∈ n.primeFactors.filter (fun p => p ≤ ⌊y⌋₊),
-        (1 - (p : ℝ)⁻¹)⁻¹ :=
-      Finset.prod_nonneg (fun p hp => le_trans zero_le_one (hfilter1 p hp))
-    have hle : ∏ p ∈ n.primeFactors.filter (fun p => p ≤ ⌊y⌋₊),
-        (1 - (p : ℝ)⁻¹)⁻¹ ≤ ∏ p ∈ Nat.primesLE ⌊y⌋₊, (1 - (p : ℝ)⁻¹)⁻¹ := by
-      rw [← hdecomp]
-      exact le_mul_of_one_le_left hnonneg hdiff1
-    have hP : mertensP y = ∏ p ∈ Nat.primesLE ⌊y⌋₊, (1 - (p : ℝ)⁻¹)⁻¹ := rfl
-    rwa [hP]
+    have hfactor : ∀ p ∈ Nat.primesLE ⌊y⌋₊, 1 ≤ (1 - (p : ℝ)⁻¹)⁻¹ :=
+      fun p hp => one_le_inv_one_sub_inv_prime p (Nat.prime_of_mem_primesLE hp)
+    exact Finset.prod_le_prod_of_subset_of_one_le₀ hsub
+      (fun p hp => zero_le_one.trans (hfactor p (hsub hp))) (fun p hp _ => hfactor p hp)
+  have h0fac : ∀ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊),
+      0 ≤ (1 - (p : ℝ)⁻¹)⁻¹ := fun p hp =>
+    zero_le_one.trans (one_le_inv_one_sub_inv_prime p
+      (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1))
   have hlarge : ∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊),
       (1 - (p : ℝ)⁻¹)⁻¹ ≤
       Real.exp (Real.log n / ((y - 1) * Real.log y)) := by
@@ -2375,51 +2067,22 @@ private theorem sigma_div_self_le_mertensP_mul_exp (n : ℕ) (hn : 1 ≤ n) (y :
         · linarith
       calc (1 : ℝ) + 1 / ((p : ℝ) - 1) ≤ Real.exp (1 / ((p : ℝ) - 1)) := h1
         _ ≤ Real.exp (1 / (y - 1)) := Real.exp_le_exp.mpr h2
-    have h0fac : ∀ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊),
-        0 ≤ (1 - (p : ℝ)⁻¹)⁻¹ := by
-      intro p hp
-      rw [Finset.mem_filter] at hp
-      have h1 := one_le_inv_one_sub_inv_prime p
-        (Nat.prime_of_mem_primeFactors hp.1)
-      linarith
-    have hexp0 : (0 : ℝ) ≤ Real.exp (1 / (y - 1)) := (Real.exp_pos _).le
     have hprod_pow : ∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊),
         (1 - (p : ℝ)⁻¹)⁻¹ ≤
         Real.exp (1 / (y - 1)) ^
-          (n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊)).card :=
-      prod_le_pow_card_of_le h0fac hexp0 hfac_le
+          (n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊)).card := by
+      rw [← Finset.prod_const]
+      exact Finset.prod_le_prod₀ h0fac hfac_le
     have hy0 : (0 : ℝ) < y := by linarith
     have hpow_le : y ^ (n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊)).card ≤
-        ∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊), (p : ℝ) :=
-      pow_card_le_prod_of_le hy0.le (fun p hp => le_of_lt (hplt p hp))
+        ∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊), (p : ℝ) := by
+      rw [← Finset.prod_const]
+      exact Finset.prod_le_prod₀ (fun _ _ => hy0.le) (fun p hp => (hplt p hp).le)
     have hle1 : ∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊), (p : ℝ) ≤
         ∏ p ∈ n.primeFactors, (p : ℝ) := by
-      have hsubf : n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊) ⊆
-          n.primeFactors :=
-        Finset.filter_subset _ _
-      have h1 : ∀ p ∈ n.primeFactors,
-          p ∉ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊) →
-          (1 : ℝ) ≤ (p : ℝ) := by
-        intro p hpmem _
-        have h2 : 2 ≤ p := (Nat.prime_of_mem_primeFactors hpmem).two_le
-        have h2r : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast h2
-        linarith
-      have hdecompf : (∏ p ∈ n.primeFactors \
-          n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊), (p : ℝ)) *
-          (∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊), (p : ℝ)) =
-          ∏ p ∈ n.primeFactors, (p : ℝ) :=
-        Finset.prod_sdiff hsubf
-      have hdiff1 : 1 ≤ ∏ p ∈ n.primeFactors \
-          n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊), (p : ℝ) := by
-        apply Finset.one_le_prod₀
-        intro p hp
-        rw [Finset.mem_sdiff] at hp
-        exact h1 p hp.1 hp.2
-      have hnonneg : 0 ≤ ∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊),
-          (p : ℝ) :=
-        Finset.prod_nonneg (fun p _ => Nat.cast_nonneg p)
-      rw [← hdecompf]
-      exact le_mul_of_one_le_left hnonneg hdiff1
+      exact Finset.prod_le_prod_of_subset_of_one_le₀ (Finset.filter_subset _ _)
+        (fun p _ => Nat.cast_nonneg p) (fun _ hp _ =>
+          Nat.one_le_cast.mpr (Nat.prime_of_mem_primeFactors hp).one_lt.le)
     have hle2 : ∏ p ∈ n.primeFactors, (p : ℝ) ≤ (n : ℝ) := by
       have hdvd := Nat.prod_primeFactors_dvd n
       have hle_nat : ∏ p ∈ n.primeFactors, p ≤ n :=
@@ -2429,30 +2092,8 @@ private theorem sigma_div_self_le_mertensP_mul_exp (n : ℕ) (hn : 1 ≤ n) (y :
       rwa [Nat.cast_prod] at hcast
     have hlog : ((n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊)).card : ℝ) *
         Real.log y ≤ Real.log n := by
-      have hpos1 : (0 : ℝ) <
-          y ^ (n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊)).card :=
-        pow_pos hy0 _
-      have hpos2 : (0 : ℝ) <
-          ∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊), (p : ℝ) := by
-        apply Finset.prod_pos
-        intro p hp
-        rw [Finset.mem_filter] at hp
-        have hpos : 0 < p := (Nat.prime_of_mem_primeFactors hp.1).pos
-        exact_mod_cast hpos
-      have hpos3 : (0 : ℝ) < ∏ p ∈ n.primeFactors, (p : ℝ) := by
-        apply Finset.prod_pos
-        intro p hpmem
-        have hpos : 0 < p := (Nat.prime_of_mem_primeFactors hpmem).pos
-        exact_mod_cast hpos
-      calc ((n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊)).card : ℝ) *
-            Real.log y
-          = Real.log (y ^ (n.primeFactors.filter
-            (fun p => ¬ p ≤ ⌊y⌋₊)).card) := by rw [Real.log_pow]
-        _ ≤ Real.log (∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊),
-            (p : ℝ)) := Real.log_le_log hpos1 hpow_le
-        _ ≤ Real.log (∏ p ∈ n.primeFactors, (p : ℝ)) :=
-            Real.log_le_log hpos2 hle1
-        _ ≤ Real.log n := Real.log_le_log hpos3 hle2
+      rw [← Real.log_pow]
+      exact Real.log_le_log (pow_pos hy0 _) (hpow_le.trans (hle1.trans hle2))
     have hy1 : (0 : ℝ) < y - 1 := by linarith
     have hlogy : (0 : ℝ) < Real.log y := Real.log_pos (by linarith : (1 : ℝ) < y)
     have hexp_eq : Real.exp (1 / (y - 1)) ^
@@ -2480,16 +2121,7 @@ private theorem sigma_div_self_le_mertensP_mul_exp (n : ℕ) (hn : 1 ≤ n) (y :
           (y - 1)) := hexp_eq
       _ ≤ Real.exp (Real.log n / ((y - 1) * Real.log y)) :=
           Real.exp_le_exp.mpr hfrac
-  have hlarge0 : 0 ≤ ∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ ⌊y⌋₊),
-      (1 - (p : ℝ)⁻¹)⁻¹ := by
-    apply Finset.prod_nonneg
-    intro p hp
-    rw [Finset.mem_filter] at hp
-    have h1 := one_le_inv_one_sub_inv_prime p
-      (Nat.prime_of_mem_primeFactors hp.1)
-    linarith
-  have hP0 : 0 ≤ mertensP y := le_trans zero_le_one (mertensP_ge_one y)
-  exact mul_le_mul hsmall hlarge hlarge0 hP0
+  exact mul_le_mul hsmall hlarge (Finset.prod_nonneg h0fac) (mertensP_pos y).le
 
 -- Witness family lower bound.
 /-- The witness `n(m,a)` is `≥ 1` and `log n(m,a) = a * θ(m)`. -/
@@ -2532,72 +2164,17 @@ private theorem inv_pow_eq_rpow_neg (a : ℕ) :
 private theorem sigma_prime_pow_div_eq (p a : ℕ) (hp : p.Prime) :
     ((ArithmeticFunction.sigma 1 (p ^ a) : ℕ) : ℝ) / ((p ^ a : ℕ) : ℝ) =
       (1 - ((p : ℝ)⁻¹) ^ (a + 1)) * (1 - (p : ℝ)⁻¹)⁻¹ := by
-  rw [ArithmeticFunction.sigma_one_apply_prime_pow hp]
-  push_cast
-  rw [div_eq_mul_inv, Finset.sum_mul]
-  have hre : ∀ k ∈ Finset.range (a + 1),
-      (p : ℝ) ^ k * ((p : ℝ) ^ a)⁻¹ = ((p : ℝ)⁻¹) ^ (a - k) := by
-    intro k hk
-    have hka : k ≤ a := by
-      have hmem := Finset.mem_range.mp hk
-      omega
-    have hp0 : (p : ℝ) ≠ 0 := by
-      have hne : p ≠ 0 := ne_of_gt hp.pos
-      exact_mod_cast hne
-    have hxk : (p : ℝ) ^ k ≠ 0 := pow_ne_zero _ hp0
-    have hpa : (p : ℝ) ^ a = (p : ℝ) ^ k * (p : ℝ) ^ (a - k) := by
-      rw [← pow_add, Nat.add_sub_cancel' hka]
-    rw [hpa, mul_inv, ← mul_assoc, mul_inv_cancel₀ hxk, one_mul, inv_pow]
-  rw [Finset.sum_congr rfl hre]
-  have hreflect := Finset.sum_range_reflect (fun j => ((p : ℝ)⁻¹) ^ j) (a + 1)
-  simp only [Nat.add_sub_cancel] at hreflect
-  rw [hreflect]
-  have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.two_le
-  have hr1 : (p : ℝ)⁻¹ < 1 := by
-    apply inv_lt_one_of_one_lt₀
-    linarith
-  have hne1 : (p : ℝ)⁻¹ - 1 ≠ 0 := ne_of_lt (by linarith : (p : ℝ)⁻¹ - 1 < 0)
-  have hne2 : (1 : ℝ) - (p : ℝ)⁻¹ ≠ 0 := ne_of_gt (by linarith : (0 : ℝ) < 1 - (p : ℝ)⁻¹)
-  have hgeom := geom_sum_mul ((p : ℝ)⁻¹) (a + 1)
-  have hdiv : ∑ j ∈ Finset.range (a + 1), ((p : ℝ)⁻¹) ^ j =
-      (((p : ℝ)⁻¹) ^ (a + 1) - 1) / ((p : ℝ)⁻¹ - 1) := by
-    rw [eq_div_iff hne1]
-    exact hgeom
-  rw [hdiv]
-  have h3 : (1 - (p : ℝ)⁻¹)⁻¹ = -(((p : ℝ)⁻¹ - 1)⁻¹) := by
-    rw [show (1 : ℝ) - (p : ℝ)⁻¹ = -((p : ℝ)⁻¹ - 1) by ring, inv_neg]
-  rw [h3, div_eq_mul_inv]
-  ring
+  rw [sigma_prime_pow_div_eq_sum p a hp, ← div_eq_mul_inv,
+    eq_div_iff (sub_pos.mpr (inv_prime_lt_one hp)).ne']
+  exact geom_sum_mul_neg _ _
 
 /-- Abundancy lower bound for the witness family. -/
 private theorem sigma_div_prod_primesLE_pow_ge (m a : ℕ) :
     mertensP (m : ℝ) * (1 - (m : ℝ) * (2 : ℝ) ^ (-((a : ℝ) + 1))) ≤
       ((ArithmeticFunction.sigma 1 (∏ p ∈ Nat.primesLE m, p ^ a) : ℕ) : ℝ) /
         ((∏ p ∈ Nat.primesLE m, p ^ a : ℕ) : ℝ) := by
-  have hpair : ((Nat.primesLE m : Finset ℕ) : Set ℕ).Pairwise
-      (Function.onFun Nat.Coprime fun p => p ^ a) := by
-    intro x hx y hy hxy
-    have hxp : x.Prime := Nat.prime_of_mem_primesLE (Finset.mem_coe.mp hx)
-    have hyp : y.Prime := Nat.prime_of_mem_primesLE (Finset.mem_coe.mp hy)
-    have hcop : Nat.Coprime x y := (Nat.coprime_primes hxp hyp).mpr hxy
-    change Nat.Coprime (x ^ a) (y ^ a)
-    rcases eq_or_ne a 0 with rfl | ha
-    · simp only [pow_zero]
-      exact Nat.coprime_one_left 1
-    · have ha0 : 0 < a := Nat.pos_of_ne_zero ha
-      rw [Nat.coprime_pow_left_iff ha0, Nat.coprime_pow_right_iff ha0]
-      exact hcop
-  have hσ_prod : ArithmeticFunction.sigma 1 (∏ p ∈ Nat.primesLE m, p ^ a) =
-      ∏ p ∈ Nat.primesLE m, ArithmeticFunction.sigma 1 (p ^ a) :=
-    ArithmeticFunction.isMultiplicative_sigma.map_prod _ _ hpair
-  have hdiv2 : ((ArithmeticFunction.sigma 1 (∏ p ∈ Nat.primesLE m, p ^ a) : ℕ) : ℝ) /
-        ((∏ p ∈ Nat.primesLE m, p ^ a : ℕ) : ℝ) =
-        ∏ p ∈ Nat.primesLE m,
-          (((ArithmeticFunction.sigma 1 (p ^ a) : ℕ) : ℝ) /
-            ((p ^ a : ℕ) : ℝ)) := by
-    rw [hσ_prod]
-    simp only [Nat.cast_prod]
-    rw [← Finset.prod_div_distrib]
+  have hdiv2 := sigma_div_prod_prime_powers (Nat.primesLE m) (fun _ => a)
+    (fun _ hp => Nat.prime_of_mem_primesLE hp)
   have hδ0 : (0 : ℝ) ≤ (2 : ℝ) ^ (-((a : ℝ) + 1)) := by
     rw [← inv_pow_eq_rpow_neg]
     positivity
@@ -2637,14 +2214,11 @@ private theorem sigma_div_prod_primesLE_pow_ge (m a : ℕ) :
       have h10 : (0 : ℝ) ≤ 1 - (2 : ℝ) ^ (-((a : ℝ) + 1)) := by
         linarith [hδ10]
       exact mul_nonneg h10 (by linarith)) hfac_ge
-  have hPm : mertensP (m : ℝ) = ∏ p ∈ Nat.primesLE m, (1 - (p : ℝ)⁻¹)⁻¹ := by
-    unfold mertensP
-    rw [Nat.floor_natCast]
   have hprod_split : ∏ p ∈ Nat.primesLE m,
         ((1 - (2 : ℝ) ^ (-((a : ℝ) + 1))) * (1 - (p : ℝ)⁻¹)⁻¹) =
         ((1 - (2 : ℝ) ^ (-((a : ℝ) + 1))) ^ (Nat.primesLE m).card) *
           mertensP (m : ℝ) := by
-    rw [Finset.prod_mul_distrib, Finset.prod_const, hPm]
+    rw [Finset.prod_mul_distrib, Finset.prod_const, mertensP_natCast]
   have hbern : ∀ n : ℕ, 1 - (n : ℝ) * (2 : ℝ) ^ (-((a : ℝ) + 1)) ≤
       (1 - (2 : ℝ) ^ (-((a : ℝ) + 1))) ^ n := by
     intro n
@@ -2708,6 +2282,12 @@ private theorem two_le_log_sixteen : (2 : ℝ) ≤ Real.log 16 := by
     norm_num
   linarith
 
+/-- Eventually `log n ≥ 2` and the normalizing factor `log log n` is positive. -/
+private theorem eventually_log_bounds :
+    ∀ᶠ n : ℕ in Filter.atTop, 2 ≤ Real.log n ∧ 0 < Real.log (Real.log n) := by
+  filter_upwards [tendsto_log_natCast_atTop.eventually_ge_atTop 2] with n hn
+  exact ⟨hn, Real.log_pos (one_lt_two.trans_le hn)⟩
+
 /-- The error exponent `log n / ((log n - 1) * log log n) -> 0`. -/
 private theorem tendsto_gronwall_err : Filter.Tendsto
     (fun n : ℕ => Real.log (n : ℝ) /
@@ -2717,33 +2297,13 @@ private theorem tendsto_gronwall_err : Filter.Tendsto
       Filter.atTop (nhds 0) :=
     Filter.Tendsto.const_div_atTop
       (Real.tendsto_log_atTop.comp tendsto_log_natCast_atTop) 2
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds htop ?_ ?_
-  · filter_upwards [Filter.eventually_ge_atTop 16] with n hn
-    have hn16 : (16 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    have hy2 : (2 : ℝ) ≤ Real.log (n : ℝ) :=
-      le_trans two_le_log_sixteen (Real.log_le_log (by norm_num) hn16)
-    have hlogy : (0 : ℝ) < Real.log (Real.log (n : ℝ)) :=
-      Real.log_pos (by linarith)
-    have hden : (0 : ℝ) ≤
-        (Real.log (n : ℝ) - 1) * Real.log (Real.log (n : ℝ)) :=
-      mul_nonneg (by linarith) hlogy.le
-    exact div_nonneg (Real.log_nonneg (by linarith)) hden
-  · filter_upwards [Filter.eventually_ge_atTop 16] with n hn
-    have hn16 : (16 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    have hy2 : (2 : ℝ) ≤ Real.log (n : ℝ) :=
-      le_trans two_le_log_sixteen (Real.log_le_log (by norm_num) hn16)
-    have hlogy : (0 : ℝ) < Real.log (Real.log (n : ℝ)) :=
-      Real.log_pos (by linarith)
-    have h1 : Real.log (n : ℝ) / (Real.log (n : ℝ) - 1) ≤ 2 := by
-      rw [div_le_iff₀ (show (0 : ℝ) < Real.log (n : ℝ) - 1 by linarith)]
-      linarith
-    have h2 : Real.log (n : ℝ) /
-        ((Real.log (n : ℝ) - 1) * Real.log (Real.log (n : ℝ))) =
-        (Real.log (n : ℝ) / (Real.log (n : ℝ) - 1)) /
-          Real.log (Real.log (n : ℝ)) := by
-      rw [div_div]
-    rw [h2, div_le_div_iff_of_pos_right hlogy]
-    exact h1
+  refine squeeze_zero' ?_ ?_ htop
+  · filter_upwards [eventually_log_bounds] with n ⟨hy2, hlogy⟩
+    exact div_nonneg (by linarith) (mul_nonneg (by linarith) hlogy.le)
+  · filter_upwards [eventually_log_bounds] with n ⟨hy2, hlogy⟩
+    rw [← div_div, div_le_div_iff_of_pos_right hlogy,
+      div_le_iff₀ (sub_pos.mpr (one_lt_two.trans_le hy2))]
+    linarith
 
 -- Eventual upper bound for Gronwall's f.
 private theorem gronwall_eventually_le (ε : ℝ) (hε : 0 < ε) :
@@ -2766,13 +2326,8 @@ private theorem gronwall_eventually_le (ε : ℝ) (hε : 0 < ε) :
   have hev := hprod.eventually_le_const
     (show Real.exp Real.eulerMascheroniConstant <
       Real.exp Real.eulerMascheroniConstant + ε by linarith)
-  filter_upwards [hev, Filter.eventually_ge_atTop 16] with n hle hn16
-  have hn16r : (16 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn16
-  have hn1 : 1 ≤ n := by omega
-  have hy2 : (2 : ℝ) ≤ Real.log (n : ℝ) :=
-    le_trans two_le_log_sixteen (Real.log_le_log (by norm_num) hn16r)
-  have hlogy : (0 : ℝ) < Real.log (Real.log (n : ℝ)) :=
-    Real.log_pos (by linarith)
+  filter_upwards [hev, Filter.eventually_ge_atTop 1, eventually_log_bounds]
+    with n hle hn1 ⟨hy2, hlogy⟩
   have hN11 := sigma_div_self_le_mertensP_mul_exp n hn1 (Real.log n) hy2
   have hdiv : ((ArithmeticFunction.sigma 1 n : ℕ) : ℝ) /
       ((n : ℝ) * Real.log (Real.log n)) =
