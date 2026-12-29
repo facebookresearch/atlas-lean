@@ -33,5 +33,5 @@ Find the corresponding normalization in Ford's work on the distribution of totie
 
 ## Sources
 
-- OpenAI, TotientAsymptotic comparator, revision 3344da59991e, lines 15–47 (renewal root, normalization and phase) and lines 118–127, name totient_asymptotic_formula (not read; unverified), for the normalization $U(x)$.
+- OpenAI, TotientAsymptotic comparator (not read; unverified), for the normalization $U(x)$.
 - The form given here is defined here.

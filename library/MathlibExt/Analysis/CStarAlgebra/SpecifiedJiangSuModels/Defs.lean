@@ -10,7 +10,7 @@ Portions of this file are adapted from:
 
 `lean/OAI/Analysis/JiangSu/Model.lean` and
 `lean/OAI/Analysis/TracialSplitting/FaithfulRepresentations.lean`
-(openai/math, commit 3344da59991ed94f9ba711217b29c1d760badfa6):
+(openai/math):
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 -/
 module

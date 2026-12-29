@@ -23,4 +23,4 @@ A good expansion checks, for admissible data, that the numbers $L_h(\eta)$ and $
 ## Sources
 
 - ATLAS, [Arithmetic approximants for the totient-counting coefficient](finite-coefficients.md), for the definitions only. The statement and its proof are derived here.
-- OpenAI, math repository at revision 3344da59991e, file ComparatorChallenges/TotientAsymptotic, lines 147–150, declaration coefficient_nonnegative (not read; unverified), for item 3.
+- OpenAI, math repository (not read; unverified), for item 3.

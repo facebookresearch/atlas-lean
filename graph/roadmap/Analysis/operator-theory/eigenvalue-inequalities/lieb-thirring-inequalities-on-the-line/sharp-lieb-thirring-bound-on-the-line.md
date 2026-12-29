@@ -27,5 +27,5 @@ A good expansion first finds a published proof of the bound, or gives one, and c
 ## Sources
 
 - R. L. Frank, D. Gontier and M. Lewin, *The nonlinear Schrödinger equation for orthonormal functions II: application to Lieb–Thirring inequalities*, Comm. Math. Phys. 384 (2021), 1783–1828, <https://doi.org/10.1007/s00220-021-04039-5>, Section 1.1.3 (not read; unverified), for the conjecture and its status in 2021.
-- OpenAI, LiebThirring comparator, revision 3344da59991e, lines 81–95, name OAI.SharpLiebThirring.sharp_lieb_thirring (not read; unverified), for the formal statement.
+- OpenAI, LiebThirring comparator (not read; unverified), for the formal statement.
 - OpenAI, *Sharp one-dimensional Lieb–Thirring constants*, manuscript dated 23 September 2026, unrefereed (not read; unverified), for a claimed proof.

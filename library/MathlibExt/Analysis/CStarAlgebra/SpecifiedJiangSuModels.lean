@@ -10,7 +10,7 @@ Portions of this file are adapted from:
 
 `lean/OAI/Analysis/JiangSu/Model.lean` and
 `lean/OAI/Analysis/TracialSplitting/FaithfulRepresentations.lean`
-(openai/math, commit 3344da59991ed94f9ba711217b29c1d760badfa6):
+(openai/math):
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 -/
 module
@@ -47,12 +47,8 @@ bounds `k ≥ 4q` and `l ≥ 4p`, and the explicit reindexings specify the forma
 this statement does not identify those particular choices with choices in the paper.
 The state-GNS spatial tensor models are credited separately to the formalization references.
 
-Formalization references: `OAI.OriginalJiangSu` and `OAI.ActualSpatial` in
-openai/math at commit 3344da59991ed94f9ba711217b29c1d760badfa6,
-`lean/OAI/Analysis/JiangSu/Model.lean`,
-lines 2628–2726, 2788–3005, 3270–3316, 3409–3756 and 3768–4057;
-the state-GNS index and representation are in `TracialSplitting/FaithfulRepresentations.lean`
-at the same revision. The assembly parameters record missing construction data, rather than an
+Formalization references: openai/math.
+The assembly parameters record missing construction data, rather than an
 alternative presentation; every algebra, norm, embedding and tensor carrier is prescribed. -/
 public def specifiedJiangSuModels : SpecifiedModels.{u, v} where
   choices := sourceChoices
