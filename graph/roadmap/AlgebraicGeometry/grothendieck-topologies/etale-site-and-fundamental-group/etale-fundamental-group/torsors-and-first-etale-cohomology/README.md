@@ -18,7 +18,6 @@ site come subcanonicity, the constant sheaf as the sheaf of locally constant fun
 of a Galois covering and, conversely, the Galois covering representing a torsor. The last pages
 concern inverse images and change of group.
 
-- [Morphisms of torsors and trivial torsors](morphisms-of-torsors-and-trivial-torsors.md)
 - [The extension attached to a torsor](extension-attached-to-a-torsor.md)
 - [The class of a torsor](class-of-a-torsor.md)
 - [Torsors and first cohomology](torsors-and-first-cohomology.md)
