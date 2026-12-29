@@ -653,15 +653,18 @@ noncomputable def adjF1 (x : E d) (φ φq : ℝ) (W : Tensor2 d) : ℝ :=
 /-- **Coupling term `𝒢` of the adjoint phase equation** for doses `w₂`, `w₃`, state values `φ`,
 `σ`, stress `𝒲`, adjoint values `p`, `q`, `r` and adjoint strain `ℰ(s)`:
 `𝒢 = Ψ''(φ) q + (λ_a + w₂) k'(φ) p + q 𝒞ℰ* : ℰ* -`
-`λ_p σ p (f'(φ) g(𝒲) + f(φ) g'(𝒲) : 𝒞ℰ*) + h'(φ)(λ_c σ - w₃) r + 𝒞ℰ* : ℰ(s)`, with
+`λ_p σ p (f'(φ) g(𝒲) - f(φ) g'(𝒲) : 𝒞ℰ*) + h'(φ)(λ_c σ - w₃) r + 𝒞ℰ* : ℰ(s)`, with
 `Ψ'' = iteratedDeriv 2 Ψ` and `g'` the tensor derivative (`tensorDeriv`).
+
+The source prints a plus sign before `f(φ) g'(𝒲) : 𝒞ℰ*`. The minus sign is the one of its
+linearised system (4.3b): the stress `𝒲` contains `-φ 𝒞ℰ*`, so its derivative in `φ` is `-𝒞ℰ*`.
 
 Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
 mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (4.15). -/
 noncomputable def adjG (w₂ w₃ φ σ : ℝ) (W : Tensor2 d) (p q r : ℝ) (Es : Tensor2 d) : ℝ :=
   iteratedDeriv 2 P.Ψ φ * q + (P.lamA + w₂) * deriv P.k φ * p +
     q * contract (apply4 P.C P.Estar) P.Estar -
-    P.lamP * σ * p * (deriv P.f φ * P.gStress W +
+    P.lamP * σ * p * (deriv P.f φ * P.gStress W -
       P.f φ * contract (tensorDeriv P.gStress W) (apply4 P.C P.Estar)) +
     deriv P.h φ * (P.lamC * σ - w₃) * r + contract (apply4 P.C P.Estar) Es
 
@@ -682,7 +685,8 @@ noncomputable def adjH (φ σ : ℝ) (W : Tensor2 d) (p q : ℝ) : Tensor2 d :=
   fun i j => q * P.Estar i j + P.lamP * p * σ * P.f φ * tensorDeriv P.gStress W i j
 
 /-- **Weak solution of the adjoint system** for the control `w` with state `X`, following (4.15)
-and its weak form (4.16) with the time derivative moved onto the test function.
+and its weak form (4.16), except for two signs, one in the last equation and one in the coupling
+term `𝒢` (`adjG`), with the time derivative moved onto the test function.
 Regularity: `p ∈ L²(0, T; H²_n)`, continuous into
 `L²(Ω)` with `p(T) = α_Ω (φ(T) - φ_Ω)`; `q ∈ L²(Q)`; `r ∈ L²(0, T; H¹)` with lateral trace `rΓ`,
 and, if `β > 0`, continuous into `L²(Ω)` with `r(T) = 0`; `s ∈ L²(0, T; X(Ω))`. Equations, for
@@ -692,10 +696,12 @@ every `θ ∈ C_c^∞((0, T))`, every `ζ ∈ H²_n(Ω)` (resp. `ζ ∈ H¹(Ω)`
 * `∫_Q θ' p ζ - θ q Δζ + θ (𝒢 - f₁) ζ = 0`;
 * `∫_Q θ (-q ζ + ∇p · ∇ζ) = 0`;
 * `∫_Q β θ' r ζ + θ (∇r · ∇ζ + B r ζ + 𝒦 ζ) + ∫_Σ θ κ rΓ ζΓ = 0`;
-* `∫_Q θ (𝒞(ℰ(s) + ℋ) : ∇η - α_ℰ n(x, φ) 𝒞𝒲 : ∇η) = 0`,
+* `∫_Q θ (𝒞(ℰ(s) + ℋ) : ∇η + α_ℰ n(x, φ) 𝒞𝒲 : ∇η) = 0`.
 
-The term `α_ℰ n(x, φ) 𝒞𝒲 : ∇η` stands for the pairing `(f₂, η)` of (4.16) with
-`f₂ = -div(α_ℰ n(·, φ) 𝒞𝒲)`.
+The last equation is the weak form of `f₂ = div(𝒞(ℰ(s) + ℋ))` in (4.15), with
+`f₂ = -div(α_ℰ n(·, φ) 𝒞𝒲)`. The source prints `(𝒞(ℰ(s) + ℋ), ∇η) - (f₂, η)` in (4.16), which has
+the opposite sign in the second term. The plus sign is the one that the derivative of the cost
+needs: the variation `v` of the displacement enters it through `α_ℰ n(x, φ) 𝒲 : 𝒞ℰ(v)`.
 
 Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
 mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (4.15) and
@@ -726,7 +732,7 @@ def IsAdjoint (w : Control d) (X : State d) (Y : Adjoint d) : Prop :=
   (∀ θ, IsTimeTest P.T θ → ∀ η Dη ηΓ, IsX P.Ω P.ΓD η Dη ηΓ →
     ∫ z, θ z.1 * (contract (apply4 P.C (fun i j => strain Y.Ds z.1 z.2 i j +
         P.adjH (X.φ z.1 z.2) (X.σ z.1 z.2) (P.stressAt X z.1 z.2) (Y.p z.1 z.2)
-          (Y.q z.1 z.2) i j)) (fun i j => Dη i j z.2) -
+          (Y.q z.1 z.2) i j)) (fun i j => Dη i j z.2) +
       P.αE * P.n z.2 (X.φ z.1 z.2) *
         contract (apply4 P.C (P.stressAt X z.1 z.2)) (fun i j => Dη i j z.2))
       ∂cylMeasure P.T P.Ω = 0)
