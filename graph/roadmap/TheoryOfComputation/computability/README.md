@@ -19,7 +19,6 @@ Recursive and recursively enumerable predicates and their closure properties, th
 - [Nested recurrence relations](nested-recurrence-relations/README.md)
 - [Recursive upper bounds of partial recursive functions](recursive-upper-bounds-of-partial-functions/README.md)
 - [Computation with atoms](computation-with-atoms/README.md)
-- [Eventual dominance of the Busy Beaver score and shift functions](busy-beaver-dominates-computable.md)
 - [Enumerating the integral roots of integer polynomials](integral-root-enumeration/README.md)
 - [Decidability of bounded suffix search](suffix-witness/README.md)
 
