@@ -511,20 +511,8 @@ def univTM : MultiTapeTM 6 Bool UState :=
 -- 3. Static space invariant (independent of the simulation correctness proof)
 -- ---------------------------------------------------------------------------
 
-private structure InBounds {x : List Bool} (c : Cfg 6 Bool UState x) : Prop where
-  supp0 : ∀ z, z < -(x.length : ℤ) ∨ (x.length : ℤ) < z →
-    c.workTapes 0 z = none ∧ c.workTapes 1 z = none
-  supp2 : ∀ z, z < 0 ∨ (x.length : ℤ) ≤ z → c.workTapes 2 z = none
-  supp3 : ∀ z, z < 0 ∨ (x.length : ℤ) ≤ z → c.workTapes 3 z = none
-  supp4 : ∀ z, z < 0 ∨ (x.length : ℤ) ≤ z → c.workTapes 4 z = none
-  supp5 : ∀ z, z < 0 ∨ (x.length : ℤ) ≤ z → c.workTapes 5 z = none
-  pos01 : -(x.length : ℤ) - 1 ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ (x.length : ℤ) + 1 ∧
-    c.workTapePos 1 = c.workTapePos 0
-  pos2 : -1 ≤ c.workTapePos 2 ∧ c.workTapePos 2 ≤ x.length
-  pos3 : -1 ≤ c.workTapePos 3 ∧ c.workTapePos 3 ≤ x.length
-  pos4 : -1 ≤ c.workTapePos 4 ∧ c.workTapePos 4 ≤ x.length
-  pos5 : -1 ≤ c.workTapePos 5 ∧ c.workTapePos 5 ≤ x.length
-  phase : match c.state with
+private def PhaseBounds {x : List Bool} (c : Cfg 6 Bool UState x) : Prop :=
+  match c.state with
     | some .initStart => c.inputPos.val = 1 ∧ c.workTapePos 0 = 0 ∧ c.workTapePos 2 = 0 ∧
         c.workTapePos 3 = 0 ∧ c.workTapePos 4 = 0 ∧ c.workTapePos 5 = 0
     | some .initR => 1 ≤ c.inputPos.val ∧ 1 ≤ x.length ∧
@@ -547,44 +535,41 @@ private structure InBounds {x : List Bool} (c : Cfg 6 Bool UState x) : Prop wher
         0 ≤ c.workTapePos 5
     | some .parseRew => c.workTapePos 3 < x.length ∧ c.workTapePos 2 = c.workTapePos 3 ∧
         c.workTapePos 4 = c.workTapePos 3 ∧ 0 ≤ c.workTapePos 5
-    | some (.simStart _) => 0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧ 0 ≤ c.workTapePos 4 ∧
-        0 ≤ c.workTapePos 5
-    | some (.copyState _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
+    | some (.simStart _) | some (.tickClk _) =>
+        0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧ 0 ≤ c.workTapePos 4 ∧ 0 ≤ c.workTapePos 5
+    | some (.copyState ..) | some (.skipHdr ..) | some (.decIdx ..) | some (.skipEntries ..)
+    | some (.skipFixed ..) | some (.skipB ..) | some (.readEntry ..) | some (.loadState ..) =>
+        -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
         0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧ 0 ≤ c.workTapePos 4 ∧ 0 ≤ c.workTapePos 5
     | some (.copyRew _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
         0 ≤ c.workTapePos 2 ∧ c.workTapePos 3 < x.length ∧ c.workTapePos 4 < x.length ∧
         0 ≤ c.workTapePos 5
-    | some (.skipHdr _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
-        0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧ 0 ≤ c.workTapePos 4 ∧ 0 ≤ c.workTapePos 5
-    | some (.decIdx _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
-        0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧ 0 ≤ c.workTapePos 4 ∧ 0 ≤ c.workTapePos 5
-    | some (.decRewHit _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
+    | some (.decRewHit ..) | some (.decRewZero ..) =>
+        -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
         0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧ c.workTapePos 4 < x.length ∧ 0 ≤ c.workTapePos 5
-    | some (.decRewZero _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
-        0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧ c.workTapePos 4 < x.length ∧ 0 ≤ c.workTapePos 5
-    | some (.skipEntries _ _ _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧
-        c.workTapePos 0 ≤ x.length ∧ 0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧
-        0 ≤ c.workTapePos 4 ∧ 0 ≤ c.workTapePos 5
-    | some (.skipFixed _ _ _ _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧
-        c.workTapePos 0 ≤ x.length ∧ 0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧
-        0 ≤ c.workTapePos 4 ∧ 0 ≤ c.workTapePos 5
-    | some (.skipB _ _ _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
-        0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧ 0 ≤ c.workTapePos 4 ∧ 0 ≤ c.workTapePos 5
-    | some (.skipBRew _ _ _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
-        0 ≤ c.workTapePos 2 ∧ c.workTapePos 3 < x.length ∧ 0 ≤ c.workTapePos 4 ∧ 0 ≤ c.workTapePos 5
-    | some (.readEntry _ _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
-        0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧ 0 ≤ c.workTapePos 4 ∧ 0 ≤ c.workTapePos 5
-    | some (.loadState _ _ _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
-        0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧ 0 ≤ c.workTapePos 4 ∧ 0 ≤ c.workTapePos 5
-    | some (.loadRew _ _ _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
+    | some (.skipBRew ..) | some (.loadRew ..) =>
+        -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
         0 ≤ c.workTapePos 2 ∧ c.workTapePos 3 < x.length ∧ 0 ≤ c.workTapePos 4 ∧ 0 ≤ c.workTapePos 5
     | some (.rewCode _ _ _ _) => -(x.length : ℤ) ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ x.length ∧
         c.workTapePos 2 < x.length ∧ 0 ≤ c.workTapePos 3 ∧ 0 ≤ c.workTapePos 4 ∧ 0 ≤ c.workTapePos 5
-    | some (.tickClk _) => 0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧ 0 ≤ c.workTapePos 4 ∧
-        0 ≤ c.workTapePos 5
     | some (.tickRew _) => 0 ≤ c.workTapePos 2 ∧ 0 ≤ c.workTapePos 3 ∧ 0 ≤ c.workTapePos 4 ∧
         c.workTapePos 5 < x.length
     | none => True
+
+private structure InBounds {x : List Bool} (c : Cfg 6 Bool UState x) : Prop where
+  supp0 : ∀ z, z < -(x.length : ℤ) ∨ (x.length : ℤ) < z →
+    c.workTapes 0 z = none ∧ c.workTapes 1 z = none
+  supp2 : ∀ z, z < 0 ∨ (x.length : ℤ) ≤ z → c.workTapes 2 z = none
+  supp3 : ∀ z, z < 0 ∨ (x.length : ℤ) ≤ z → c.workTapes 3 z = none
+  supp4 : ∀ z, z < 0 ∨ (x.length : ℤ) ≤ z → c.workTapes 4 z = none
+  supp5 : ∀ z, z < 0 ∨ (x.length : ℤ) ≤ z → c.workTapes 5 z = none
+  pos01 : -(x.length : ℤ) - 1 ≤ c.workTapePos 0 ∧ c.workTapePos 0 ≤ (x.length : ℤ) + 1 ∧
+    c.workTapePos 1 = c.workTapePos 0
+  pos2 : -1 ≤ c.workTapePos 2 ∧ c.workTapePos 2 ≤ x.length
+  pos3 : -1 ≤ c.workTapePos 3 ∧ c.workTapePos 3 ≤ x.length
+  pos4 : -1 ≤ c.workTapePos 4 ∧ c.workTapePos 4 ≤ x.length
+  pos5 : -1 ≤ c.workTapePos 5 ∧ c.workTapePos 5 ≤ x.length
+  phase : PhaseBounds c
 
 private lemma inBounds_init (x : List Bool) : InBounds (univTM.initCfg x) := by
   refine ⟨fun _ _ => ⟨rfl, rfl⟩, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl,
@@ -613,23 +598,6 @@ private lemma pos0_of_some {n : ℕ} {t0 t1 : ℤ → Option Bool} {p : ℤ} {b 
   have h1 : p < -(n : ℤ) ∨ (n : ℤ) < p := by omega
   rw [(hs p h1).1] at hb; cases hb
 
-private lemma update_supp {a b p : ℤ} {t : ℤ → Option Bool} {s : Option Bool}
-    (hs : ∀ z, z < a ∨ b ≤ z → t z = none) (hp1 : a ≤ p) (hp2 : p < b) :
-    ∀ z, z < a ∨ b ≤ z → Function.update t p s z = none := by
-  intro z hz
-  rw [Function.update_of_ne (by rcases hz with h | h <;> omega)]
-  exact hs z hz
-
-private lemma update_supp0 {n : ℕ} {t0 t1 : ℤ → Option Bool} {p : ℤ} {s0 s1 : Option Bool}
-    (hs : ∀ z, z < -(n : ℤ) ∨ (n : ℤ) < z → t0 z = none ∧ t1 z = none)
-    (hp1 : -(n : ℤ) ≤ p) (hp2 : p ≤ n) :
-    ∀ z, z < -(n : ℤ) ∨ (n : ℤ) < z →
-      Function.update t0 p s0 z = none ∧ Function.update t1 p s1 z = none := by
-  intro z hz
-  have hne : z ≠ p := by rcases hz with h | h <;> omega
-  simp only [Function.update_of_ne hne]
-  exact hs z hz
-
 private lemma inputPos_of_some {k : ℕ} {S : Type} {x : List Bool} {c : Cfg k Bool S x} {b : Bool}
     (hb : c.inputSymbol = some b) : 1 ≤ c.inputPos.val ∧ c.inputPos.val ≤ x.length := by
   have hlt := c.inputPos.isLt
@@ -647,14 +615,55 @@ private lemma inputPos_of_none {k : ℕ} {S : Type} {x : List Bool} {c : Cfg k B
 private lemma sign_bounds (s : SignType) : -1 ≤ (s.cast : ℤ) ∧ (s.cast : ℤ) ≤ 1 := by
   cases s <;> decide
 
-private lemma inBounds_abort {x : List Bool} {c : Cfg 6 Bool UState x} (hc : InBounds c) :
-    InBounds (abortAct.apply c) :=
-  ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5,
-    by simpa [abortAct, uAct, Action.apply] using hc.pos01,
-    by simpa [abortAct, uAct, Action.apply] using hc.pos2,
-    by simpa [abortAct, uAct, Action.apply] using hc.pos3,
-    by simpa [abortAct, uAct, Action.apply] using hc.pos4,
-    by simpa [abortAct, uAct, Action.apply] using hc.pos5, trivial⟩
+-- Writes stay in [lo, hi). A read-only move only needs room on the side it moves toward:
+-- the head, unlike the tape contents, may be one cell outside the interval.
+private def SafeMove (lo hi p : ℤ) : WM → Prop
+  | (some _, _) => lo ≤ p ∧ p < hi
+  | (none, .neg) => lo ≤ p
+  | (none, .pos) => p < hi
+  | (none, .zero) => True
+
+private lemma SafeMove.pos {lo hi p : ℤ} {m : WM} (hm : SafeMove lo hi p m)
+    (hp : lo - 1 ≤ p ∧ p ≤ hi) : lo - 1 ≤ p + m.2.cast ∧ p + m.2.cast ≤ hi := by
+  rcases m with ⟨_ | w, d⟩
+  · cases d <;> simp [SafeMove, SignType.cast] at hm ⊢ <;> omega
+  · have := sign_bounds d
+    change lo ≤ p ∧ p < hi at hm
+    dsimp only; omega
+
+private lemma SafeMove.blank {x : List Bool} {c : Cfg 6 Bool UState x} {a : Action 6 Bool UState}
+    {i : Fin 6} {lo hi z : ℤ} (hm : SafeMove lo hi (c.workTapePos i) (a.workTapes i))
+    (hz : z < lo ∨ hi ≤ z) (hb : c.workTapes i z = none) : (a.apply c).workTapes i z = none := by
+  dsimp only [Action.apply]
+  generalize a.workTapes i = m at hm ⊢
+  rcases m with ⟨_ | w, d⟩
+  · exact hb
+  · change lo ≤ c.workTapePos i ∧ c.workTapePos i < hi at hm
+    simpa only [Function.update_of_ne (show z ≠ c.workTapePos i by omega)] using hb
+
+-- Tapes 0 and 1 move together. The remaining tapes each have the input length as their limit.
+private lemma InBounds.apply {x : List Bool} {c : Cfg 6 Bool UState x} (hc : InBounds c)
+    {a : Action 6 Bool UState}
+    (h : (a.workTapes 1).2 = (a.workTapes 0).2 ∧
+      SafeMove (-(x.length : ℤ)) (x.length + 1) (c.workTapePos 0) (a.workTapes 0) ∧
+      SafeMove (-(x.length : ℤ)) (x.length + 1) (c.workTapePos 1) (a.workTapes 1) ∧
+      SafeMove 0 x.length (c.workTapePos 2) (a.workTapes 2) ∧
+      SafeMove 0 x.length (c.workTapePos 3) (a.workTapes 3) ∧
+      SafeMove 0 x.length (c.workTapePos 4) (a.workTapes 4) ∧
+      SafeMove 0 x.length (c.workTapePos 5) (a.workTapes 5) ∧ PhaseBounds (a.apply c)) :
+    InBounds (a.apply c) := by
+  obtain ⟨hsync, h0, h1, h2, h3, h4, h5, hph⟩ := h
+  have hp := h0.pos ⟨hc.pos01.1, hc.pos01.2.1⟩
+  refine ⟨?_, fun z hz => h2.blank hz (hc.supp2 z hz), fun z hz => h3.blank hz (hc.supp3 z hz),
+    fun z hz => h4.blank hz (hc.supp4 z hz), fun z hz => h5.blank hz (hc.supp5 z hz),
+    ⟨hp.1, hp.2, ?_⟩, h2.pos hc.pos2, h3.pos hc.pos3, h4.pos hc.pos4, h5.pos hc.pos5, hph⟩
+  · intro z hz
+    exact ⟨h0.blank (by omega) (hc.supp0 z hz).1, h1.blank (by omega) (hc.supp0 z hz).2⟩
+  · simp only [Action.apply, hc.pos01.2.2, hsync]
+
+section
+
+attribute [local simp] uTr uAct abortAct SafeMove PhaseBounds
 
 private lemma inBounds_step {x : List Bool} {c : Cfg 6 Bool UState x} (hc : InBounds c) :
     InBounds (univTM.step c) := by
@@ -662,450 +671,97 @@ private lemma inBounds_step {x : List Bool} {c : Cfg 6 Bool UState x} (hc : InBo
   | none => rwa [MultiTapeTM.step_of_halt hq]
   | some s =>
     rw [univTM, MultiTapeTM.step_of_state hq, MultiTapeTM.tr_ofTr]
-    have hph := hc.phase; rw [hq] at hph
-    have hlt := c.inputPos.isLt
-    have hp01 := hc.pos01; have hp2 := hc.pos2; have hp3 := hc.pos3
-    have hp4 := hc.pos4; have hp5 := hc.pos5
+    apply hc.apply
+    have hph := hc.phase
+    unfold PhaseBounds at hph
+    rw [hq] at hph
+    have hp01 := hc.pos01
+    have hp2 := hc.pos2
+    have hp3 := hc.pos3
+    have hp4 := hc.pos4
+    have hp5 := hc.pos5
     cases s with
     | initStart =>
       cases hin : c.inputSymbol with
-      | none => simp only [uTr]; exact inBounds_abort hc
-      | some b =>
-        have hinp := inputPos_of_some hin
-        simp only [uTr, uAct, Action.apply]
-        refine ⟨?_, hc.supp2, hc.supp3, hc.supp4, hc.supp5, ?_, ?_, ?_, ?_, ?_, ?_⟩
-        · dsimp only; rw [hp01.2.2]; exact update_supp0 hc.supp0 (by omega) (by omega)
-        · simp [hp01.1, hp01.2.1, hp01.2.2]
-        · simpa using hp2
-        · simpa using hp3
-        · simpa using hp4
-        · simpa using hp5
-        · simp [hph, show 1 ≤ x.length by omega]
-    | initR =>
+      | none => simp
+      | some b => have := inputPos_of_some hin; simp; omega
+    | initR | initBack1 | initL | initBack2 =>
+      have hr := val_moveInputPos_eq c.inputPos 1
+      have hl := val_moveInputPos_eq c.inputPos (-1)
+      simp only [SignType.coe_one, SignType.coe_neg_one] at hr hl
       cases hin : c.inputSymbol with
-      | some b =>
-        have hinp := inputPos_of_some hin
-        have hmv : (moveInputPos c.inputPos 1).val = c.inputPos.val + 1 := by
-          have := val_moveInputPos_eq c.inputPos 1; simp [SignType.cast] at this; omega
-        simp only [uTr, uAct, Action.apply]
-        refine ⟨?_, ?_, hc.supp3, hc.supp4, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-        · dsimp only; rw [hp01.2.2]; exact update_supp0 hc.supp0 (by omega) (by omega)
-        · exact update_supp hc.supp2 (by omega) (by omega)
-        · exact update_supp hc.supp5 (by omega) (by omega)
-        · simp only [SignType.coe_one]; omega
-        · simp only [SignType.coe_one]; omega
-        · simpa using hp3
-        · simpa using hp4
-        · simp only [SignType.coe_one]; omega
-        · simp only [SignType.coe_one, SignType.coe_zero, add_zero, hmv]; omega
-      | none =>
-        have hbd := inputPos_of_none hin
-        have hip : c.inputPos.val = x.length + 1 := by omega
-        have hmv : (moveInputPos c.inputPos (-1)).val = x.length := by
-          have := val_moveInputPos_eq c.inputPos (-1); simp [SignType.cast] at this; omega
-        simp only [uTr, uAct, Action.apply]
-        refine ⟨?_, hc.supp2, hc.supp3, hc.supp4, hc.supp5, ?_, ?_, ?_, ?_, ?_, ?_⟩
-        · dsimp only; rw [hp01.2.2]; exact update_supp0 hc.supp0 (by omega) (by omega)
-        · simp only [SignType.coe_neg_one]; omega
-        · simp only [SignType.coe_neg_one]; omega
-        · simpa using hp3
-        · simpa using hp4
-        · simp only [SignType.coe_neg_one]; omega
-        · simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero, hmv]; omega
-    | initBack1 =>
-      cases hin : c.inputSymbol with
-      | some b =>
-        have hinp := inputPos_of_some hin
-        have hmv : (moveInputPos c.inputPos (-1)).val = c.inputPos.val - 1 := by
-          have := val_moveInputPos_eq c.inputPos (-1); simp [SignType.cast] at this; omega
-        simp only [uTr, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5,
-          by simp only [SignType.coe_neg_one]; omega,
-          by simp only [SignType.coe_neg_one]; omega, by simpa using hp3, by simpa using hp4,
-          by simp only [SignType.coe_neg_one]; omega,
-          by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero, hmv]; omega⟩
-      | none =>
-        have hbd := inputPos_of_none hin
-        have hip : c.inputPos.val = 0 := by omega
-        have hmv : (moveInputPos c.inputPos 1).val = 1 := by
-          have := val_moveInputPos_eq c.inputPos 1; simp [SignType.cast] at this; omega
-        simp only [uTr, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5,
-          by simp only [SignType.coe_one]; omega,
-          by simp only [SignType.coe_one]; omega, by simpa using hp3, by simpa using hp4,
-          by simp only [SignType.coe_one]; omega,
-          by simp only [SignType.coe_one, SignType.coe_zero, add_zero, hmv]; omega⟩
-    | initL =>
-      cases hin : c.inputSymbol with
-      | some b =>
-        have hinp := inputPos_of_some hin
-        have hmv : (moveInputPos c.inputPos 1).val = c.inputPos.val + 1 := by
-          have := val_moveInputPos_eq c.inputPos 1; simp [SignType.cast] at this; omega
-        simp only [uTr, uAct, Action.apply]
-        refine ⟨?_, hc.supp2, hc.supp3, hc.supp4, hc.supp5, ?_, ?_, ?_, ?_, ?_, ?_⟩
-        · dsimp only; rw [hp01.2.2]; exact update_supp0 hc.supp0 (by omega) (by omega)
-        · simp only [SignType.coe_neg_one]; omega
-        · simpa using hp2
-        · simpa using hp3
-        · simpa using hp4
-        · simpa using hp5
-        · simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero, hmv]; omega
-      | none =>
-        have hbd := inputPos_of_none hin
-        have hip : c.inputPos.val = x.length + 1 := by omega
-        have hmv : (moveInputPos c.inputPos (-1)).val = x.length := by
-          have := val_moveInputPos_eq c.inputPos (-1); simp [SignType.cast] at this; omega
-        simp only [uTr, uAct, Action.apply]
-        refine ⟨?_, hc.supp2, hc.supp3, hc.supp4, hc.supp5, ?_, ?_, ?_, ?_, ?_, ?_⟩
-        · dsimp only; rw [hp01.2.2]; exact update_supp0 hc.supp0 (by omega) (by omega)
-        · simp only [SignType.coe_one]; omega
-        · simpa using hp2
-        · simpa using hp3
-        · simpa using hp4
-        · simpa using hp5
-        · simp only [SignType.coe_one, SignType.coe_zero, add_zero, hmv]; omega
-    | initBack2 =>
-      cases hin : c.inputSymbol with
-      | some b =>
-        have hinp := inputPos_of_some hin
-        have hmv : (moveInputPos c.inputPos (-1)).val = c.inputPos.val - 1 := by
-          have := val_moveInputPos_eq c.inputPos (-1); simp [SignType.cast] at this; omega
-        simp only [uTr, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5,
-          by simp only [SignType.coe_one]; omega,
-          by simpa using hp2, by simpa using hp3, by simpa using hp4, by simpa using hp5,
-          by simp only [SignType.coe_one, SignType.coe_zero, add_zero, hmv]; omega⟩
-      | none =>
-        have hbd := inputPos_of_none hin
-        have hip : c.inputPos.val = 0 := by omega
-        simp only [uTr, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5,
-          by simp only [SignType.coe_neg_one]; omega,
-          by simpa using hp2, by simpa using hp3, by simpa using hp4, by simpa using hp5,
-          by simp only [SignType.coe_zero, add_zero]; omega⟩
+      | some b => have := inputPos_of_some hin; simp; omega
+      | none => have := inputPos_of_none hin; simp; omega
     | parseB seen =>
       cases hw2 : c.workTapeSymbols 2 with
-      | none => simp only [uTr, hw2]; exact inBounds_abort hc
+      | none => simp [hw2]
       | some b =>
-        have hb := pos_of_some hc.supp2 hw2
-        cases b with
-        | true =>
-          simp only [uTr, hw2, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, update_supp hc.supp3 (by omega) (by omega),
-            update_supp hc.supp4 (by omega) (by omega), hc.supp5,
-            by simpa using hp01, by simp only [SignType.coe_one]; omega,
-            by simp only [SignType.coe_one]; omega, by simp only [SignType.coe_one]; omega,
-            by simpa using hp5, by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
-        | false =>
-          cases seen with
-          | false => simp only [uTr, hw2, Bool.false_eq_true, ↓reduceIte]; exact inBounds_abort hc
-          | true =>
-            simp only [uTr, hw2, ↓reduceIte, uAct, Action.apply]
-            exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-              by simp only [SignType.coe_neg_one]; omega,
-              by simp only [SignType.coe_neg_one]; omega,
-              by simp only [SignType.coe_neg_one]; omega, by simpa using hp5,
-              by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-    | parseRew =>
+        have := pos_of_some hc.supp2 hw2
+        cases b <;> cases seen <;> simp [hw2] <;> omega
+    | parseRew | skipBRew | loadRew =>
       cases hw3 : c.workTapeSymbols 3 with
-      | some b =>
-        have hb := pos_of_some hc.supp3 hw3
-        simp only [uTr, hw3, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simp only [SignType.coe_neg_one]; omega, by simp only [SignType.coe_neg_one]; omega,
-          by simp only [SignType.coe_neg_one]; omega, by simpa using hp5,
-          by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-      | none =>
-        simp only [uTr, hw3, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simp only [SignType.coe_one]; omega, by simp only [SignType.coe_one]; omega,
-          by simp only [SignType.coe_one]; omega, by simpa using hp5,
-          by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
+      | some b => have := pos_of_some hc.supp3 hw3; simp [hw3]; omega
+      | none => simp [hw3]; omega
     | simStart o =>
       cases hw0 : c.workTapeSymbols 0 with
-      | none => simp only [uTr, hw0]; exact inBounds_abort hc
-      | some d =>
-        have hb0 := pos0_of_some hc.supp0 hw0
-        simp only [uTr, hw0, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simpa using hp3, by simpa using hp4, by simpa using hp5,
-          by simp only [SignType.coe_zero, add_zero]; omega⟩
-    | copyState o off =>
+      | none => simp [hw0]
+      | some d => have := pos0_of_some hc.supp0 hw0; simp [hw0]; omega
+    | copyState | copyRew =>
       cases hw3 : c.workTapeSymbols 3 with
+      | none => simp [hw3]; omega
       | some b =>
         have hb3 := pos_of_some hc.supp3 hw3
         cases hw4 : c.workTapeSymbols 4 with
-        | some b4 =>
-          have hb4 := pos_of_some hc.supp4 hw4
-          simp only [uTr, hw3, hw4, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, update_supp hc.supp4 (by omega) (by omega), hc.supp5,
-            by simpa using hp01, by simpa using hp2, by simp only [SignType.coe_one]; omega,
-            by simp only [SignType.coe_one]; omega, by simpa using hp5,
-            by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
-        | none =>
-          simp only [uTr, hw3, hw4, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-            by simpa using hp2, by simp only [SignType.coe_neg_one]; omega,
-            by simp only [SignType.coe_neg_one]; omega, by simpa using hp5,
-            by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-      | none =>
-        simp only [uTr, hw3, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simp only [SignType.coe_neg_one]; omega,
-          by simp only [SignType.coe_neg_one]; omega, by simpa using hp5,
-          by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-    | copyRew o off =>
-      cases hw3 : c.workTapeSymbols 3 with
-      | some b =>
-        have hb3 := pos_of_some hc.supp3 hw3
-        cases hw4 : c.workTapeSymbols 4 with
-        | some b4 =>
-          have hb4 := pos_of_some hc.supp4 hw4
-          simp only [uTr, hw3, hw4, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-            by simpa using hp2, by simp only [SignType.coe_neg_one]; omega,
-            by simp only [SignType.coe_neg_one]; omega, by simpa using hp5,
-            by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-        | none =>
-          simp only [uTr, hw3, hw4, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-            by simpa using hp2, by simp only [SignType.coe_one]; omega,
-            by simp only [SignType.coe_one]; omega, by simpa using hp5,
-            by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
-      | none =>
-        simp only [uTr, hw3, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simp only [SignType.coe_one]; omega,
-          by simp only [SignType.coe_one]; omega, by simpa using hp5,
-          by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
-    | skipHdr o off =>
+        | none => simp [hw3, hw4]; omega
+        | some d => have := pos_of_some hc.supp4 hw4; simp [hw3, hw4]; omega
+    | skipHdr =>
       cases hw2 : c.workTapeSymbols 2 with
-      | none => simp only [uTr, hw2]; exact inBounds_abort hc
-      | some b =>
-        have hb := pos_of_some hc.supp2 hw2
-        cases b <;> (
-          simp only [uTr, hw2, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-            by simp only [SignType.coe_one]; omega, by simpa using hp3, by simpa using hp4,
-            by simpa using hp5,
-            by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩)
-    | decIdx o off =>
+      | none => simp [hw2]
+      | some b => have := pos_of_some hc.supp2 hw2; cases b <;> simp [hw2] <;> omega
+    | decIdx | decRewHit | decRewZero =>
       cases hw4 : c.workTapeSymbols 4 with
-      | some b =>
-        have hb := pos_of_some hc.supp4 hw4
-        cases b with
-        | false =>
-          simp only [uTr, hw4, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, update_supp hc.supp4 (by omega) (by omega), hc.supp5,
-            by simpa using hp01, by simpa using hp2, by simpa using hp3,
-            by simp only [SignType.coe_one]; omega, by simpa using hp5,
-            by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
-        | true =>
-          simp only [uTr, hw4, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, update_supp hc.supp4 (by omega) (by omega), hc.supp5,
-            by simpa using hp01, by simpa using hp2, by simpa using hp3,
-            by simp only [SignType.coe_neg_one]; omega, by simpa using hp5,
-            by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-      | none =>
-        simp only [uTr, hw4, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simpa using hp3, by simp only [SignType.coe_neg_one]; omega,
-          by simpa using hp5,
-          by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-    | decRewHit o off =>
-      cases hw4 : c.workTapeSymbols 4 with
-      | some b =>
-        have hb := pos_of_some hc.supp4 hw4
-        simp only [uTr, hw4, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simpa using hp3, by simp only [SignType.coe_neg_one]; omega,
-          by simpa using hp5,
-          by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-      | none =>
-        simp only [uTr, hw4, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simpa using hp3, by simp only [SignType.coe_one]; omega,
-          by simpa using hp5, by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
-    | decRewZero o off =>
-      cases hw4 : c.workTapeSymbols 4 with
-      | some b =>
-        have hb := pos_of_some hc.supp4 hw4
-        simp only [uTr, hw4, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, update_supp hc.supp4 (by omega) (by omega), hc.supp5,
-          by simpa using hp01, by simpa using hp2, by simpa using hp3,
-          by simp only [SignType.coe_neg_one]; omega, by simpa using hp5,
-          by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-      | none =>
-        simp only [uTr, hw4, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simpa using hp3, by simp only [SignType.coe_one]; omega,
-          by simpa using hp5, by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
+      | none => simp [hw4]; omega
+      | some b => have := pos_of_some hc.supp4 hw4; cases b <;> simp [hw4] <;> omega
     | skipEntries o off mode rem =>
       by_cases hr : 0 < rem.val
-      · simp only [uTr, hr, ↓reduceDIte, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simpa using hp3, by simpa using hp4, by simpa using hp5,
-          by simp only [SignType.coe_zero, add_zero]; omega⟩
-      · cases mode <;> (
-          simp only [uTr, hr, ↓reduceDIte, Bool.false_eq_true, ↓reduceIte, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-            by simpa using hp2, by simpa using hp3, by simpa using hp4, by simpa using hp5,
-            by simp only [SignType.coe_zero, add_zero]; omega⟩)
+      · simp [hr]; omega
+      · cases mode <;> simp [hr] <;> omega
     | skipFixed o off mode rem f =>
       by_cases hf : 0 < f.val
       · cases hw2 : c.workTapeSymbols 2 with
-        | none =>
-          simp only [uTr, hf, ↓reduceDIte, hw2]; exact inBounds_abort hc
-        | some b =>
-          have hb := pos_of_some hc.supp2 hw2
-          simp only [uTr, hf, ↓reduceDIte, hw2, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-            by simp only [SignType.coe_one]; omega, by simpa using hp3, by simpa using hp4,
-            by simpa using hp5, by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
-      · simp only [uTr, hf, ↓reduceDIte, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simpa using hp3, by simpa using hp4, by simpa using hp5,
-          by simp only [SignType.coe_zero, add_zero]; omega⟩
-    | skipB o off mode rem =>
+        | none => simp [hf, hw2]
+        | some b => have := pos_of_some hc.supp2 hw2; simp [hf, hw2]; omega
+      · simp [hf]; omega
+    | skipB | loadState =>
       cases hw3 : c.workTapeSymbols 3 with
-      | none =>
-        simp only [uTr, hw3, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simp only [SignType.coe_neg_one]; omega, by simpa using hp4,
-          by simpa using hp5,
-          by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
+      | none => simp [hw3]; omega
       | some b3 =>
         have hb3 := pos_of_some hc.supp3 hw3
         cases hw2 : c.workTapeSymbols 2 with
-        | none => simp only [uTr, hw3, hw2]; exact inBounds_abort hc
-        | some b2 =>
-          have hb2 := pos_of_some hc.supp2 hw2
-          simp only [uTr, hw3, hw2, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-            by simp only [SignType.coe_one]; omega, by simp only [SignType.coe_one]; omega,
-            by simpa using hp4, by simpa using hp5,
-            by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
-    | skipBRew o off mode rem =>
-      cases hw3 : c.workTapeSymbols 3 with
-      | some b =>
-        have hb := pos_of_some hc.supp3 hw3
-        simp only [uTr, hw3, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simp only [SignType.coe_neg_one]; omega, by simpa using hp4,
-          by simpa using hp5,
-          by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-      | none =>
-        simp only [uTr, hw3, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simp only [SignType.coe_one]; omega, by simpa using hp4,
-          by simpa using hp5, by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
+        | none => simp [hw3, hw2]
+        | some b2 => have := pos_of_some hc.supp2 hw2; simp [hw3, hw2]; omega
     | readEntry o j bits =>
       by_cases hj : j.val < 9
       · cases hw2 : c.workTapeSymbols 2 with
-        | none => simp only [uTr, hj, ↓reduceDIte, hw2]; exact inBounds_abort hc
-        | some b =>
-          have hb := pos_of_some hc.supp2 hw2
-          simp only [uTr, hj, ↓reduceDIte, hw2, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-            by simp only [SignType.coe_one]; omega, by simpa using hp3, by simpa using hp4,
-            by simpa using hp5, by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
+        | none => simp [hj, hw2]
+        | some b => have := pos_of_some hc.supp2 hw2; simp [hj, hw2]; omega
       · cases hb8 : bits 8 with
-        | false =>
-          simp only [uTr, hj, ↓reduceDIte, hb8, Bool.false_eq_true, ↓reduceIte, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-            by simpa using hp2, by simpa using hp3, by simpa using hp4, by simpa using hp5, trivial⟩
-        | true =>
-          simp only [uTr, hj, ↓reduceDIte, hb8, ↓reduceIte, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-            by simpa using hp2, by simpa using hp3, by simpa using hp4, by simpa using hp5,
-            by simp only [SignType.coe_zero, add_zero]; omega⟩
-    | loadState o im ww wm =>
-      cases hw3 : c.workTapeSymbols 3 with
-      | none =>
-        simp only [uTr, hw3, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simp only [SignType.coe_neg_one]; omega, by simpa using hp4,
-          by simpa using hp5,
-          by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-      | some b3 =>
-        have hb3 := pos_of_some hc.supp3 hw3
-        cases hw2 : c.workTapeSymbols 2 with
-        | none => simp only [uTr, hw3, hw2]; exact inBounds_abort hc
-        | some b2 =>
-          have hb2 := pos_of_some hc.supp2 hw2
-          simp only [uTr, hw3, hw2, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, update_supp hc.supp3 (by omega) (by omega), hc.supp4, hc.supp5,
-            by simpa using hp01, by simp only [SignType.coe_one]; omega,
-            by simp only [SignType.coe_one]; omega, by simpa using hp4, by simpa using hp5,
-            by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
-    | loadRew o im ww wm =>
-      cases hw3 : c.workTapeSymbols 3 with
-      | some b =>
-        have hb := pos_of_some hc.supp3 hw3
-        simp only [uTr, hw3, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simp only [SignType.coe_neg_one]; omega, by simpa using hp4,
-          by simpa using hp5,
-          by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-      | none =>
-        simp only [uTr, hw3, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simp only [SignType.coe_neg_one]; omega, by simp only [SignType.coe_one]; omega,
-          by simpa using hp4, by simpa using hp5,
-          by simp only [SignType.coe_neg_one, SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
+        | false => simp [hj, hb8]
+        | true => simp [hj, hb8]; omega
     | rewCode o im ww wm =>
       cases hw2 : c.workTapeSymbols 2 with
-      | some b =>
-        have hb := pos_of_some hc.supp2 hw2
-        simp only [uTr, hw2, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simp only [SignType.coe_neg_one]; omega, by simpa using hp3, by simpa using hp4,
-          by simpa using hp5,
-          by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-      | none =>
-        have hwm := sign_bounds wm
-        simp only [uTr, hw2, uAct, Action.apply]
-        refine ⟨?_, hc.supp2, hc.supp3, hc.supp4, hc.supp5, ?_, ?_, ?_, ?_, ?_, ?_⟩
-        · dsimp only; rw [hp01.2.2]; exact update_supp0 hc.supp0 (by omega) (by omega)
-        · dsimp only; omega
-        · simp only [SignType.coe_one]; omega
-        · simpa using hp3
-        · simpa using hp4
-        · simpa using hp5
-        · simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega
-    | tickClk o =>
+      | some b => have := pos_of_some hc.supp2 hw2; simp [hw2]; omega
+      | none => simp [hw2]; omega
+    | tickClk =>
       cases hw5 : c.workTapeSymbols 5 with
-      | none => simp only [uTr, hw5]; exact inBounds_abort hc
-      | some b =>
-        have hb := pos_of_some hc.supp5 hw5
-        cases b with
-        | true =>
-          simp only [uTr, hw5, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, update_supp hc.supp5 (by omega) (by omega),
-            by simpa using hp01, by simpa using hp2, by simpa using hp3, by simpa using hp4,
-            by simp only [SignType.coe_one]; omega,
-            by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
-        | false =>
-          simp only [uTr, hw5, uAct, Action.apply]
-          exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, update_supp hc.supp5 (by omega) (by omega),
-            by simpa using hp01, by simpa using hp2, by simpa using hp3, by simpa using hp4,
-            by simp only [SignType.coe_neg_one]; omega,
-            by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-    | tickRew o =>
+      | none => simp [hw5]
+      | some b => have := pos_of_some hc.supp5 hw5; cases b <;> simp [hw5] <;> omega
+    | tickRew =>
       cases hw5 : c.workTapeSymbols 5 with
-      | some b =>
-        have hb := pos_of_some hc.supp5 hw5
-        simp only [uTr, hw5, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simpa using hp3, by simpa using hp4,
-          by simp only [SignType.coe_neg_one]; omega,
-          by simp only [SignType.coe_neg_one, SignType.coe_zero, add_zero]; omega⟩
-      | none =>
-        simp only [uTr, hw5, uAct, Action.apply]
-        exact ⟨hc.supp0, hc.supp2, hc.supp3, hc.supp4, hc.supp5, by simpa using hp01,
-          by simpa using hp2, by simpa using hp3, by simpa using hp4,
-          by simp only [SignType.coe_one]; omega,
-          by simp only [SignType.coe_one, SignType.coe_zero, add_zero]; omega⟩
+      | some b => have := pos_of_some hc.supp5 hw5; simp [hw5]; omega
+      | none => simp [hw5]; omega
+
+end
 
 private lemma inBounds_runFrom (x : List Bool) (t : ℕ) :
     InBounds (univTM.runFrom (univTM.initCfg x) t) := by
