@@ -255,78 +255,6 @@ private theorem mergeLoCopyBIncr_total
     exact hnext
   exact ⟨next, hraw, hnextInvariant⟩
 
-private theorem mergeLoCopyABlock_safety_of_eq_some
-    {lt : BoolComparator alpha}
-    {call : MergeAtCall (Occurrence alpha) nu}
-    {machine : MergeLoMachine (Occurrence alpha) nu}
-    (h : MergeLoSemanticMachineInvariant lt call machine)
-    (count : Nat) (hcount : count ≤ machine.na)
-    (copied : MergeState (Occurrence alpha) nu)
-    (hcopy : mergeLoMemcpyTempToData? .gallopTempToData rfl count
-      machine.state machine.dest machine.aPos = some copied) :
-    MergeLoMachineInvariant (mergeLoAllocated call).state call.na
-      (call.ssb + Int.ofNat call.nb)
-      { machine with
-        state := copied
-        dest := machine.dest + Int.ofNat count
-        aPos := machine.aPos + count
-        na := machine.na - count } := by
-  rcases tempToMainMemcpyTraced_post (.lo .gallopTempToData)
-      mergeLoGallopTempToDataPermit count machine.state machine.dest
-      (Int.ofNat machine.aPos) (h.safety.destRange count hcount)
-      (h.safety.tempPrefixInBounds count hcount)
-      (h.safety.tempPrefixValuesMode count hcount)
-      h.safety.tempInvariant h.safety.tempLive h.safety.valuesMode with
-    ⟨tracedCopied, hpost⟩
-  have hcore : tempToMainMemcpy? count machine.state machine.dest
-      (Int.ofNat machine.aPos) = some copied := by
-    rw [tempToMainMemcpy_eq_mergeLo .gallopTempToData rfl]
-    exact hcopy
-  have htraceCore : tempToMainMemcpy? count machine.state machine.dest
-      (Int.ofNat machine.aPos) = some tracedCopied := by
-    rw [← hpost.exactErasure]
-    exact hpost.success
-  have heq : tracedCopied = copied :=
-    Option.some.inj (htraceCore.symm.trans hcore)
-  subst tracedCopied
-  exact h.safety.copyABlock count hcount copied hpost.frame
-    (tempToMainMemcpy_temp_eq_of_eq_some count machine.state copied
-      machine.dest (Int.ofNat machine.aPos) hcore)
-    hpost.valuesMode
-
-private theorem mergeLoCopyBBlock_safety_of_eq_some
-    {lt : BoolComparator alpha}
-    {call : MergeAtCall (Occurrence alpha) nu}
-    {machine : MergeLoMachine (Occurrence alpha) nu}
-    (h : MergeLoSemanticMachineInvariant lt call machine)
-    (count : Nat) (hcount : count ≤ machine.nb)
-    (copiedData : SortSlice (Occurrence alpha) nu)
-    (hcopy : mergeDataMemmove? .loGallopB machine.state.data
-      machine.dest machine.bPos count = some copiedData) :
-    MergeLoMachineInvariant (mergeLoAllocated call).state call.na
-      (call.ssb + Int.ofNat call.nb)
-      { machine with
-        state := { machine.state with data := copiedData }
-        dest := machine.dest + Int.ofNat count
-        bPos := machine.bPos + Int.ofNat count
-        nb := machine.nb - count } := by
-  rcases mainDataMemmoveTraced_safe machine.state machine.dest machine.bPos count
-      h.safety.tempInvariant h.safety.tempLive h.safety.valuesMode
-      (h.safety.destTotalRange count (by omega))
-      (h.safety.rightRange count hcount) with ⟨moved, hpost⟩
-  have hcoreData : machine.state.data.memmove? machine.dest machine.bPos count =
-      some copiedData := by
-    simpa [mergeDataMemmove_eq] using hcopy
-  have hcoreState : mainDataMemmove? machine.state machine.dest machine.bPos
-      count = some moved := by
-    rw [← hpost.exactErasure]
-    exact hpost.success
-  unfold mainDataMemmove? at hcoreState
-  rw [hcoreData] at hcoreState
-  injection hcoreState with hcoreState
-  subst moved
-  exact h.safety.copyBBlock count hcount _ hpost.frame rfl hpost.valuesMode
-
 private theorem mergeLoCopyABlock_total
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -367,8 +295,10 @@ private theorem mergeLoCopyABlock_total
       machine.state machine.dest machine.aPos = some copied := by
     rw [← tempToMainMemcpy_eq_mergeLo .gallopTempToData rfl]
     exact hcore
-  have hsafety := mergeLoCopyABlock_safety_of_eq_some h count hcountLe copied
-    hcopy
+  have hsafety := h.safety.copyABlock count hcountLe copied hpost.frame
+    (tempToMainMemcpy_temp_eq_of_eq_some count machine.state copied
+      machine.dest (Int.ofNat machine.aPos) hcore)
+    hpost.valuesMode
   exact ⟨copied, hcopy,
     h.copyABlock hgeometry count hcount hnb firstB hfirstB
       (h.gallopRight_beforeBlock firstB activeA hactiveA count hpartition)
@@ -413,8 +343,7 @@ private theorem mergeLoCopyBBlock_total
       have hcopy : mergeDataMemmove? .loGallopB machine.state.data machine.dest
           machine.bPos count = some copiedData := by
         simpa [mergeDataMemmove_eq] using hdata
-      have hsafety := mergeLoCopyBBlock_safety_of_eq_some h count hcount
-        copiedData hcopy
+      have hsafety := h.safety.copyBBlock count hcount _ hpost.frame rfl hpost.valuesMode
       exact ⟨copiedData, hcopy,
         h.copyBBlock hgeometry count hcount firstA hfirstA
           (h.gallopLeft_beforeBlock firstA count hpartition)
@@ -429,6 +358,45 @@ private structure MergeLoLoopCorrectPost
   returnCode : result.returnCode = 0
   resultFuel : result.fuelExhausted = false
   semantic : MergeLoSemanticOutput lt call result.state
+
+private theorem mergeLoSucceed_or_continue
+    {lt : BoolComparator alpha}
+    {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
+    {call : MergeAtCall (Occurrence alpha) nu}
+    {machine : MergeLoMachine (Occurrence alpha) nu}
+    {rest : Option (MergeLoResult (Occurrence alpha) nu)}
+    (hgeometry : MergeAtSafetyGeometry pre scanned i call)
+    (h : MergeLoSemanticMachineInvariant lt call machine)
+    (hcontinue : 0 < machine.nb → ∃ result, MergeLoLoopCorrectPost lt call rest result) :
+    ∃ result, MergeLoLoopCorrectPost lt call
+      (if machine.nb = 0 then mergeLoSucceed? machine else rest) result := by
+  split
+  next hnb =>
+    rcases mergeLoSucceed_correct_total hgeometry h hnb with ⟨result, heq, hrc, hfuel, hout⟩
+    exact ⟨result, heq, hrc, hfuel, hout⟩
+  next hnb => exact hcontinue (Nat.pos_of_ne_zero hnb)
+
+private theorem mergeLoCopyBTail_or_continue
+    {lt : BoolComparator alpha}
+    {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
+    {call : MergeAtCall (Occurrence alpha) nu}
+    {machine : MergeLoMachine (Occurrence alpha) nu}
+    {rest : Option (MergeLoResult (Occurrence alpha) nu)}
+    (hgeometry : MergeAtSafetyGeometry pre scanned i call)
+    (horder : BoolStrictWeakOrder lt)
+    (hsemantic : MergeLoSemanticPre lt call)
+    (h : MergeLoSemanticMachineInvariant lt call machine) (hnb : 0 < machine.nb)
+    (hcontinue : 1 < machine.na → ∃ result, MergeLoLoopCorrectPost lt call rest result) :
+    ∃ result, MergeLoLoopCorrectPost lt call
+      (if machine.na = 1 then mergeLoCopyB? machine else rest) result := by
+  split
+  next hna =>
+    rcases mergeLoCopyBTail_correct_total hgeometry horder hsemantic h hna hnb with
+      ⟨result, heq, hrc, hfuel, hout⟩
+    exact ⟨result, heq, hrc, hfuel, hout⟩
+  next =>
+    have := h.leftPositive
+    exact hcontinue (by omega)
 
 /-- One ordinary-mode continuation step is correct.  Assume `next` satisfies
 the semantic invariant and the fuel invariant for `fuel`, with `1 < next.na`
@@ -506,26 +474,17 @@ private theorem mergeLoOrdinary_correct_step
       rcases mergeLoCopyAIncr_spec_of_eq_some machine next hcopy with
         ⟨_hdest, _haPos, _hbPos, hnextNa, hnextNb, _hcmp, _htemp,
           _hread, _hframe⟩
-      by_cases hterminal : next.na = 1
-      · rcases mergeLoCopyBTail_correct_total hgeometry horder hsemantic hnext
-          hterminal (by omega) with ⟨result, hresult, hrc, hrfuel, hout⟩
-        refine ⟨result, ?_⟩
-        refine
-          { resultEq := ?_
-            returnCode := hrc
-            resultFuel := hrfuel
-            semantic := hout }
-        rw [mergeLoLoop_ordinary_copyA_equation fuel machine aCount bCount
-          firstA firstB hactive hfirstA hfirstB hcompareMachine]
-        simp [hcopy, hterminal, hresult]
-      · have hnextFuel : MergeLoFuelInvariant fuel next := by
-          unfold MergeLoFuelInvariant at hfuel ⊢
-          omega
-        rw [mergeLoLoop_ordinary_copyA_equation fuel machine aCount bCount
-          firstA firstB hactive hfirstA hfirstB hcompareMachine]
-        simp only [hcopy, bind, Option.bind, hterminal, ↓reduceIte]
-        exact mergeLoOrdinary_continue_correct fuel next (aCount + 1)
-          (.ordinary (aCount + 1) 0) hnext hnextFuel (by omega) (by omega) ih
+      rw [mergeLoLoop_ordinary_copyA_equation fuel machine aCount bCount
+        firstA firstB hactive hfirstA hfirstB hcompareMachine]
+      simp only [hcopy, bind, Option.bind]
+      have hnb' : 0 < next.nb := hnextNb.symm ▸ hnb
+      apply mergeLoCopyBTail_or_continue hgeometry horder hsemantic hnext hnb'
+      intro hmore
+      have hnextFuel : MergeLoFuelInvariant fuel next := by
+        unfold MergeLoFuelInvariant at hfuel ⊢
+        omega
+      exact mergeLoOrdinary_continue_correct fuel next (aCount + 1)
+        (.ordinary (aCount + 1) 0) hnext hnextFuel hmore hnb' ih
   | true =>
       have hcompareMachine :
           machine.state.key_compare firstB.key firstA.key = true := by
@@ -538,26 +497,16 @@ private theorem mergeLoOrdinary_correct_step
       rcases mergeLoCopyBIncr_spec_of_eq_some machine next hcopy with
         ⟨_hdest, _haPos, _hbPos, hnextNa, hnextNb, _hcmp, _htemp,
           _hread, _hframe⟩
-      by_cases hterminal : next.nb = 0
-      · rcases mergeLoSucceed_correct_total hgeometry hnext hterminal with
-          ⟨result, hresult, hrc, hrfuel, hout⟩
-        refine ⟨result, ?_⟩
-        refine
-          { resultEq := ?_
-            returnCode := hrc
-            resultFuel := hrfuel
-            semantic := hout }
-        rw [mergeLoLoop_ordinary_copyB_equation fuel machine aCount bCount
-          firstA firstB hactive hfirstA hfirstB hcompareMachine]
-        simp [hcopy, hterminal, hresult]
-      · have hnextFuel : MergeLoFuelInvariant fuel next := by
-          unfold MergeLoFuelInvariant at hfuel ⊢
-          omega
-        rw [mergeLoLoop_ordinary_copyB_equation fuel machine aCount bCount
-          firstA firstB hactive hfirstA hfirstB hcompareMachine]
-        simp only [hcopy, bind, Option.bind, hterminal, ↓reduceIte]
-        exact mergeLoOrdinary_continue_correct fuel next (bCount + 1)
-          (.ordinary 0 (bCount + 1)) hnext hnextFuel (by omega) (by omega) ih
+      rw [mergeLoLoop_ordinary_copyB_equation fuel machine aCount bCount
+        firstA firstB hactive hfirstA hfirstB hcompareMachine]
+      simp only [hcopy, bind, Option.bind]
+      apply mergeLoSucceed_or_continue hgeometry hnext
+      intro hmore
+      have hnextFuel : MergeLoFuelInvariant fuel next := by
+        unfold MergeLoFuelInvariant at hfuel ⊢
+        omega
+      exact mergeLoOrdinary_continue_correct fuel next (bCount + 1)
+        (.ordinary 0 (bCount + 1)) hnext hnextFuel (by omega) hmore ih
 
 private theorem mergeLoGalloping_correct_step
     {lt : BoolComparator alpha}
@@ -699,46 +648,29 @@ private theorem mergeLoGalloping_correct_step
     rw [hcopyAExecution]
     change afterACall aCount afterA = afterACall aCount afterA
     rfl
-  by_cases hafterAZero : afterA.na = 0
-  · have : 0 < afterA.na := hafterA'.leftPositive
-    omega
-  by_cases hafterAOne : afterA.na = 1
-  · rcases mergeLoCopyBTail_correct_total hgeometry horder hsemantic hafterA'
-      hafterAOne (by simpa only [afterA, adjusted] using hnb) with
-      ⟨result, hresult, hrc, hrfuel, hout⟩
-    refine ⟨result, ?_⟩
-    refine
-      { resultEq := ?_
-        returnCode := hrc
-        resultFuel := hrfuel
-        semantic := hout }
-    rw [hexecutionAfterA]
-    simp [afterACall, hafterAOne, hresult]
-  have hafterAMore : 1 < afterA.na := by
-    have := hafterA'.leftPositive
-    omega
-  have hafterANb : 0 < afterA.nb := by
-    simpa only [afterA, adjusted] using hnb
+  rw [hexecutionAfterA]
+  simp only [afterACall, ne_of_gt hafterA'.leftPositive, ↓reduceIte]
+  have hafterANb : 0 < afterA.nb := hnb
+  apply mergeLoCopyBTail_or_continue hgeometry horder hsemantic hafterA' hafterANb
+  intro hafterAMore
   rcases hafterA'.safety.tempReadable (by omega) with
     ⟨firstA, hfirstASigned⟩
   have hfirstA : mergeLoTempRead? afterA.state.a afterA.aPos = some firstA := by
     simpa only [mergeTempRead_ofNat] using hfirstASigned
-  rcases SortSlice.read_eq_some_of_indexInBounds afterA.state.data afterA.bPos
-      (hafterA'.safety.bPosInBounds hafterANb) with ⟨currentB, hcurrentB⟩
-  have hcurrentBEq : currentB = firstB := by
-    have hnew := hafterA'.mainActive.2 0 hafterANb
-    have hold := hadjusted.mainActive.2 0 (by omega)
-    have hnewPos : adjusted.bPos + Int.ofNat 0 = afterA.bPos := by
-      dsimp only [afterA]
-      norm_num
-    have holdPos : adjusted.bPos + Int.ofNat 0 = adjusted.bPos := by norm_num
-    rw [hnewPos] at hnew
-    rw [holdPos] at hold
-    have hpositions : afterA.bPos = adjusted.bPos := rfl
-    have hcounts : call.nb - afterA.nb = call.nb - adjusted.nb := rfl
-    rw [hpositions, hcounts, hcurrentB] at hnew
-    rw [hfirstB] at hold
-    exact Option.some.inj (hnew.trans hold.symm)
+  have mainHead_after {src dst : MergeLoMachine (Occurrence alpha) nu}
+      (hs : MergeLoSemanticMachineInvariant lt call src)
+      (hd : MergeLoSemanticMachineInvariant lt call dst)
+      (count : Nat) (hlt : count < src.nb) (hcount : dst.nb = src.nb - count) :
+      dst.state.data.read? dst.bPos = src.state.data.read? (src.bPos + Int.ofNat count) := by
+    have hhead := hd.mainActive.2 0 (by omega)
+    have hconsumed : call.nb - dst.nb = call.nb - src.nb + count := by
+      have := hs.rightCount
+      omega
+    simp only [Int.ofNat_eq_natCast, Nat.cast_zero, add_zero, hconsumed] at hhead
+    exact hhead.trans (hs.mainActive.2 count hlt).symm
+  have hcurrentB : afterA.state.data.read? afterA.bPos = some firstB := by
+    rw [mainHead_after hadjusted hafterA' 0 hnb rfl]
+    simpa using hfirstB
   have hboundaryA := hpartitionA.2.2 aCount (by rfl) haCountLt
   rcases hboundaryA with ⟨boundaryA, hboundaryARead, hboundaryACompare⟩
   have hagreesA := tempRun_agreesWithSlice_of_eq_some adjusted.state.a
@@ -768,40 +700,18 @@ private theorem mergeLoGalloping_correct_step
     Option.some.inj (hboundaryARead.symm.trans hsliceA)
   subst boundaryA
   rw [hadjusted.comparator] at hboundaryACompare
-  subst currentB
   rcases mergeLoCopyBIncr_total hafterA' (by omega) hafterANb with
     ⟨afterB, hcopyB, hafterBSafety⟩
   have hafterB := hafterA'.copyB hgeometry (by omega) hafterANb firstA firstB
     hfirstA hcurrentB hboundaryACompare hcopyB hafterBSafety
   rcases mergeLoCopyBIncr_spec_of_eq_some afterA afterB hcopyB with
-    ⟨_hdestB, _haPosB, _hbPosB, hafterBNa, hafterBNb, _hcmpB, _htempB,
+    ⟨_hdestB, haPosB, _hbPosB, hafterBNa, hafterBNb, _hcmpB, htempB,
       _hreadB, _hframeB⟩
-  by_cases hafterBZero : afterB.nb = 0
-  · rcases mergeLoSucceed_correct_total hgeometry hafterB hafterBZero with
-      ⟨result, hresult, hrc, hrfuel, hout⟩
-    refine ⟨result, ?_⟩
-    refine
-      { resultEq := ?_
-        returnCode := hrc
-        resultFuel := hrfuel
-        semantic := hout }
-    rw [hexecutionAfterA]
-    simp [afterACall, hafterAZero, hafterAOne, hcopyB, hafterBZero, hresult]
-  have hafterBNbPositive : 0 < afterB.nb := by omega
-  rcases hafterB.safety.tempReadable (by omega) with
-    ⟨gallopFirstA, hgallopFirstASigned⟩
-  have hgallopFirstA : mergeLoTempRead? afterB.state.a afterB.aPos =
-      some gallopFirstA := by
-    simpa only [mergeTempRead_ofNat] using hgallopFirstASigned
-  have hgallopFirstAEq : gallopFirstA = firstA := by
-    have hold := hafterA'.tempActive.2 0 (by omega)
-    have hnew := hafterB.tempActive.2 0 (by omega)
-    simp only [Nat.add_zero] at hold hnew
-    rw [hfirstA] at hold
-    rw [hgallopFirstA] at hnew
-    rw [_haPosB] at hnew
-    exact Option.some.inj (hnew.trans hold.symm)
-  subst gallopFirstA
+  simp only [hcopyB, Option.bind_eq_bind, Option.bind_some]
+  apply mergeLoSucceed_or_continue hgeometry hafterB
+  intro hafterBNbPositive
+  have hgallopFirstA : mergeLoTempRead? afterB.state.a afterB.aPos = some firstA := by
+    rw [htempB, haPosB, hfirstA]
   rcases hafterB.gallopLeft_exists horder hsemantic hafterBNbPositive firstA with
     ⟨gallopB, hgallopB, hgallopBFuel, hpartitionB⟩
   let bCount := gallopB.index
@@ -809,9 +719,6 @@ private theorem mergeLoGalloping_correct_step
   have hbNotGreater : ¬ afterB.nb < bCount := by omega
   rcases mergeLoCopyBBlock_total hgeometry hafterB bCount hbCount firstA
       hgallopFirstA hpartitionB with ⟨copiedB, hcopyBlockB, hafterC⟩
-  have hcopyBlockBCore : afterB.state.data.memmove? afterB.dest afterB.bPos
-      bCount = some copiedB := by
-    simpa [mergeDataMemmove_eq] using hcopyBlockB
   let afterC : MergeLoMachine (Occurrence alpha) nu :=
     { afterB with
       state := { afterB.state with data := copiedB }
@@ -819,53 +726,18 @@ private theorem mergeLoGalloping_correct_step
       bPos := afterB.bPos + Int.ofNat bCount
       nb := afterB.nb - bCount }
   have hafterC' : MergeLoSemanticMachineInvariant lt call afterC := hafterC
-  by_cases hafterCZero : afterC.nb = 0
-  · rcases mergeLoSucceed_correct_total hgeometry hafterC' hafterCZero with
-      ⟨result, hresult, hrc, hrfuel, hout⟩
-    have hsubZero : afterB.nb - bCount = 0 := by
-      simpa only [afterC] using hafterCZero
-    refine ⟨result, ?_⟩
-    refine
-      { resultEq := ?_
-        returnCode := hrc
-        resultFuel := hrfuel
-        semantic := hout }
-    rw [hexecutionAfterA]
-    simp only [mergeLoBindOptionAcross, gt_iff_lt, mergeDataMemmove_eq,
-      Int.ofNat_eq_natCast, BitVec.ofNat_eq_ofNat, Option.bind_eq_bind,
-      hafterAZero, ↓reduceIte, hafterAOne, hcopyB, Option.bind_some,
-      hafterBZero, hgallopFirstA, hgallopB, hgallopBFuel,
-      Bool.false_eq_true, hbNotGreater, hcopyBlockBCore, hsubZero,
-      afterACall, bCount]
-    have hsubZeroG : afterB.nb - gallopB.index = 0 := by
-      simpa only [bCount] using hsubZero
-    rw [← hsubZeroG]
-    change mergeLoSucceed? afterC = some result
-    exact hresult
-  have hafterCNb : 0 < afterC.nb := by omega
-  rcases SortSlice.read_eq_some_of_indexInBounds afterC.state.data afterC.bPos
-      (hafterC'.safety.bPosInBounds hafterCNb) with ⟨nextB, hnextB⟩
+  dsimp only [bCount] at hbNotGreater hcopyBlockB
+  simp only [hgallopFirstA, Option.bind_some, hgallopB, mergeLoBindOptionAcross,
+    hgallopBFuel, Bool.false_eq_true, ↓reduceIte, gt_iff_lt, hbNotGreater, hcopyBlockB]
+  apply mergeLoSucceed_or_continue hgeometry hafterC'
+  intro hafterCNb
   have hbCountLt : bCount < afterB.nb := by
-    dsimp only [afterC] at hafterCZero
+    dsimp only [afterC] at hafterCNb
     omega
   rcases hpartitionB.2.2 bCount (by rfl) hbCountLt with
     ⟨boundaryB, hboundaryBRead, hboundaryBCompare⟩
-  have hbeforeB := hafterB.mainActive.2 bCount hbCountLt
-  have hafterCHead := hafterC'.mainActive.2 0 hafterCNb
-  have hconsumedC : call.nb - afterC.nb =
-      (call.nb - afterB.nb) + bCount := by
-    dsimp only [afterC]
-    have := hafterB.rightCount
-    omega
-  have hheadPos : afterC.bPos + Int.ofNat 0 = afterC.bPos := by norm_num
-  rw [hheadPos] at hafterCHead
-  rw [hconsumedC] at hafterCHead
-  simp only [Nat.add_zero] at hafterCHead
-  rw [hboundaryBRead] at hbeforeB
-  rw [hnextB] at hafterCHead
-  have hnextBEq : nextB = boundaryB :=
-    Option.some.inj (hafterCHead.trans hbeforeB.symm)
-  subst nextB
+  have hnextB : afterC.state.data.read? afterC.bPos = some boundaryB :=
+    (mainHead_after hafterB hafterC' bCount hbCountLt rfl).trans hboundaryBRead
   rw [hafterB.comparator] at hboundaryBCompare
   have hfirstAC : mergeLoTempRead? afterC.state.a afterC.aPos = some firstA := by
     simpa only [afterC] using hgallopFirstA
@@ -881,102 +753,19 @@ private theorem mergeLoGalloping_correct_step
   rcases mergeLoCopyAIncr_spec_of_eq_some afterC afterD hcopyD with
     ⟨_hdestD, _haPosD, _hbPosD, hafterDNa, hafterDNb, _hcmpD, _htempD,
       _hreadD, _hframeD⟩
-  have hcopyDExpanded :
-      mergeLoCopyAIncr?
-          { afterB with
-            state := { afterB.state with data := copiedB }
-            dest := afterB.dest + Int.ofNat gallopB.index
-            bPos := afterB.bPos + Int.ofNat gallopB.index
-            nb := afterB.nb - gallopB.index } = some afterD := by
-    simpa only [afterC, bCount] using hcopyD
-  dsimp only at hcopyDExpanded
-  simp only [Int.ofNat_eq_natCast] at hcopyDExpanded
-  have hafterDNbPositive : 0 < afterD.nb := by
-    rw [hafterDNb]
-    exact hafterCNb
-  by_cases hafterDOne : afterD.na = 1
-  · rcases mergeLoCopyBTail_correct_total hgeometry horder hsemantic hafterD
-      hafterDOne hafterDNbPositive with ⟨result, hresult, hrc, hrfuel, hout⟩
-    refine ⟨result, ?_⟩
-    refine
-      { resultEq := ?_
-        returnCode := hrc
-        resultFuel := hrfuel
-        semantic := hout }
-    rw [hexecutionAfterA]
-    simp only [mergeLoBindOptionAcross, gt_iff_lt, mergeDataMemmove_eq,
-      Int.ofNat_eq_natCast, BitVec.ofNat_eq_ofNat, Option.bind_eq_bind,
-      hafterAZero, ↓reduceIte, hafterAOne, hcopyB, Option.bind_some,
-      hafterBZero, hgallopFirstA, hgallopB, hgallopBFuel,
-      Bool.false_eq_true, hbNotGreater, hcopyBlockBCore, hafterCZero,
-      afterACall, afterC, bCount]
-    rw [hcopyDExpanded]
-    simp [hafterDOne, hresult]
-  have hafterDMore : 1 < afterD.na := by
-    have := hafterD.leftPositive
-    omega
+  have hafterDNbPositive : 0 < afterD.nb := hafterDNb.symm ▸ hafterCNb
+  rw [hcopyD]
+  simp only [Option.bind_some]
+  apply mergeLoCopyBTail_or_continue hgeometry horder hsemantic hafterD hafterDNbPositive
+  intro hafterDMore
   have hafterDFuel : MergeLoFuelInvariant fuel afterD := by
     unfold MergeLoFuelInvariant at hfuel ⊢
-    dsimp only [afterC, afterA, adjusted] at *
+    dsimp only [afterC, afterA, adjusted] at hafterDNa hafterDNb hafterBNa hafterBNb
     omega
-  by_cases hstay : MIN_GALLOP.toNat ≤ aCount ∨ MIN_GALLOP.toNat ≤ bCount
-  · rcases ih afterD .galloping hafterD hafterDFuel hafterDMore
-      hafterDNbPositive with
-      ⟨result, hresult⟩
-    refine ⟨result, ?_⟩
-    refine
-      { resultEq := ?_
-        returnCode := hresult.returnCode
-        resultFuel := hresult.resultFuel
-        semantic := hresult.semantic }
-    rw [hexecutionAfterA]
-    simp only [mergeLoBindOptionAcross, gt_iff_lt, mergeDataMemmove_eq,
-      Int.ofNat_eq_natCast, BitVec.ofNat_eq_ofNat, Option.bind_eq_bind,
-      hafterAZero, ↓reduceIte, hafterAOne, hcopyB, Option.bind_some,
-      hafterBZero, hgallopFirstA, hgallopB, hgallopBFuel,
-      Bool.false_eq_true, hbNotGreater, hcopyBlockBCore, hafterCZero,
-      afterACall, afterC, bCount]
-    rw [hcopyDExpanded]
-    simp only [Option.bind_some, hafterDOne, if_false]
-    have hstayExpanded : MIN_GALLOP.toNat ≤ aCount ∨
-        MIN_GALLOP.toNat ≤ gallopB.index := by
-      simpa only [bCount] using hstay
-    rw [if_pos hstayExpanded]
-    exact hresult.resultEq
-  · let threshold := afterD.minGallop + 1
-    let adjustedD : MergeLoMachine (Occurrence alpha) nu :=
-      { afterD with
-        state := { afterD.state with min_gallop := threshold }
-        minGallop := threshold }
-    have hadjustedD := hafterD.setMinGallop threshold
-    have hadjustedDFuel : MergeLoFuelInvariant fuel adjustedD := by
-      unfold MergeLoFuelInvariant at hafterDFuel ⊢
-      simpa only [adjustedD] using hafterDFuel
-    rcases ih adjustedD (.ordinary 0 0) hadjustedD hadjustedDFuel (by
-        simpa only [adjustedD] using hafterDMore) (by
-        simpa only [adjustedD, hafterDNb] using hafterCNb) with
-      ⟨result, hresult⟩
-    refine ⟨result, ?_⟩
-    refine
-      { resultEq := ?_
-        returnCode := hresult.returnCode
-        resultFuel := hresult.resultFuel
-        semantic := hresult.semantic }
-    rw [hexecutionAfterA]
-    simp only [mergeLoBindOptionAcross, gt_iff_lt, mergeDataMemmove_eq,
-      Int.ofNat_eq_natCast, BitVec.ofNat_eq_ofNat, Option.bind_eq_bind,
-      hafterAZero, ↓reduceIte, hafterAOne, hcopyB, Option.bind_some,
-      hafterBZero, hgallopFirstA, hgallopB, hgallopBFuel,
-      Bool.false_eq_true, hbNotGreater, hcopyBlockBCore, hafterCZero,
-      afterACall, afterC, bCount]
-    rw [hcopyDExpanded]
-    simp only [Option.bind_some, hafterDOne, if_false]
-    have hstayExpanded : ¬(MIN_GALLOP.toNat ≤ aCount ∨
-        MIN_GALLOP.toNat ≤ gallopB.index) := by
-      simpa only [bCount] using hstay
-    rw [if_neg hstayExpanded]
-    change mergeLoLoop? fuel adjustedD (.ordinary 0 0) = some result
-    exact hresult.resultEq
+  split
+  · exact ih afterD .galloping hafterD hafterDFuel hafterDMore hafterDNbPositive
+  · exact ih _ (.ordinary 0 0) (hafterD.setMinGallop (afterD.minGallop + 1))
+      hafterDFuel hafterDMore hafterDNbPositive
 
 /-- The raw forward driver terminates successfully with exact stable-merge
 semantics whenever its arithmetic/storage and semantic invariants hold. -/
