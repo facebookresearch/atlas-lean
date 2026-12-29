@@ -14,8 +14,8 @@ public import MathlibExt.Algebra.Homology.SpectralObject.Functor
 # Ordinary-import clients of exact spectral-object transport
 
 The source and target coefficient universes are independent. The only
-functor assumptions are the standard exact additive-functor assumptions;
-neither faithfulness nor a target support or comparison is supplied.
+functor assumptions are preservation of finite limits and finite colimits;
+no additivity, faithfulness, target support or comparison is supplied.
 -/
 
 @[expose] public section
@@ -33,7 +33,7 @@ namespace SpectralObjectFunctorTests
 
 variable {C : Type uC} [Category.{vC} C] [Abelian C]
   {D : Type uD} [Category.{vD} D] [Abelian D]
-  (F : C ⥤ D) [F.Additive]
+  (F : C ⥤ D)
   [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
 section Intervals
