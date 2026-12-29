@@ -42,11 +42,6 @@ open MathlibExt.AlgebraicGeometry.DeterminantScalarTensorModels
 open MathlibExt.AlgebraicGeometry.GlobalBoundedDeterminantModels
 open MathlibExt.AlgebraicGeometry.RelativeDeterminantPairings
 
-/-- The full scalar determinant comparison has the exact native adjunction-unit equation. -/
-public def_wanted scalarComparison {R S : CommRingCat.{0}} (g : R ⟶ S)
-    (C : MathlibExt.AlgebraicGeometry.BoundedProjectiveDeterminants.Complex R)
-    (D : ScalarPresentation g C) (T : TermSources g C D) : ScalarComparison g C D T
-
 /-- Transport determinant modules on actual arbitrary-amplitude derived isomorphisms. -/
 public def_wanted boundedTransport (R : Type) [CommRing R] : TransportSystem R
 

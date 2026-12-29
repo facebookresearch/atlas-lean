@@ -11,6 +11,16 @@ module
 public import MathlibExt.AlgebraicGeometry.DeterminantScalarHomMaps
 public import MathlibExt.AlgebraicGeometry.AffineCoefficientModules
 
+/-!
+# Tests for projective determinants and affine scalar extension
+
+In rank zero the determinant is the whole exterior algebra. For every commutative ring `R`, the
+rank-one determinant of `R` contains the degree-one element `ι 1`. The test excluding the
+degree-zero exterior unit `1` assumes `[Nontrivial R]`. The other tests check determinant maps of
+identity and composite equivalences, the Hom map over the identity ring map, and uniqueness of
+the affine comparison from its unit equation.
+-/
+
 @[expose] public section
 
 namespace MathlibExt.AlgebraicGeometry.ProjectiveDeterminantModules
@@ -34,9 +44,10 @@ example : determinantSubmodule R PUnit.{u + 1} = ⊤ := by
   intro m
   rw [Subsingleton.elim m 0, map_zero, zero_mul]
 
--- Rank one: the generator `ι 1` of the top exterior power of `R` lies in the determinant,
--- since `ι m * ι 1 = m • (ι 1 * ι 1) = 0`.
-example : ExteriorAlgebra.ι R (1 : R) ∈ determinantSubmodule R R := by
+/-- For `R` as a rank-one module over itself, the exterior image of `1` lies in the determinant
+submodule: wedging it with any vector gives zero. -/
+theorem ι_one_mem_determinantSubmodule :
+    ExteriorAlgebra.ι R (1 : R) ∈ determinantSubmodule R R := by
   simp only [determinantSubmodule, Submodule.mem_iInf, LinearMap.mem_ker,
     LinearMap.mulLeft_apply]
   intro m
