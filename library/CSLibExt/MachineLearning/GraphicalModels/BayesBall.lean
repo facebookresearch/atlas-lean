@@ -963,185 +963,51 @@ private theorem bb_b_reach_of_path {α : Type*} {n : ℕ}
     (hunblock : ∀ (t : ℕ) (_ : t + 2 < p.length),
       ¬ b.BlockedAt (K : Set (Fin n)) p[t] p[t + 1] p[t + 2]) :
     ∃ d : BallDir, b.BallReach J K (y, d) := by
-  have hne : p ≠ [] := by
-    intro hemp
-    rw [hemp] at hhead
-    simp at hhead
-  have hlen0 : 0 < p.length := by
-    rcases p with (_ | ⟨hd, tl⟩)
-    · exact absurd rfl hne
-    · simp
-  have hp0 : p[0]'hlen0 = x := by
-    obtain ⟨ys, rfl⟩ := List.head?_eq_some_iff.mp hhead
-    exact List.getElem_cons_zero x ys _
-  have hlenm1 : p.length - 1 < p.length := by omega
-  have hplast : p[p.length - 1]'hlenm1 = y := by
-    have h1 : y = p.getLast hne := by
-      have hget := List.getLast?_eq_some_getLast hne
-      rw [hlast] at hget
-      simpa using hget
-    have h2 := List.getLast_eq_getElem hne
-    exact h2.symm.trans h1.symm
-  have hclose : ∀ {u v : Fin n × BallDir}, b.BallReach J K u →
-      Relation.ReflTransGen (fun a c => c ∈ b.ballNext K a) u v →
-      b.BallReach J K v := by
-    intro u v hreach hstep
-    simp only [BallReach] at hreach ⊢
-    obtain ⟨j0, hj0, hrtc⟩ := hreach
-    exact ⟨j0, hj0, hrtc.trans hstep⟩
-  have main : ∀ (i : ℕ) (hi : i < p.length),
-      ∃ d : BallDir, b.BallReach J K (p[i]'hi, d) ∧
-        (i = 0 → d = BallDir.fromChild) ∧
-        (∀ (jj : ℕ) (hj : jj < p.length), i = jj + 1 →
-          (b.Edge (p[jj]'hj) (p[i]'hi) → d = BallDir.fromParent) ∧
-          (b.Edge (p[i]'hi) (p[jj]'hj) → d = BallDir.fromChild)) := by
+  rw [List.head?_eq_getElem?] at hhead
+  obtain ⟨h0, hp0⟩ := List.getElem?_eq_some_iff.mp hhead
+  have start : b.BallReach J K (p[0], .fromChild) := by
+    rw [hp0]
+    exact ⟨x, hxJ, .refl⟩
+  -- For a step from u to v, the edge orientation determines the arrival state at v.
+  let arrived (u v : Fin n) : Prop :=
+    (b.Edge u v ∧ b.BallReach J K (v, .fromParent)) ∨
+    (b.Edge v u ∧ b.BallReach J K (v, .fromChild))
+  have passFromChild {u v : Fin n} (hr : b.BallReach J K (u, .fromChild)) (hu : u ∉ K)
+      (hadj : b.Adj u v) : arrived u v := by
+    obtain ⟨j, hj, h⟩ := hr
+    rcases hadj with e | e
+    · exact .inl ⟨e, j, hj, h.tail ((bb_b_next_fc_out b K u hu v _).mpr (.inr ⟨rfl, e⟩))⟩
+    · exact .inr ⟨e, j, hj, h.tail ((bb_b_next_fc_out b K u hu v _).mpr (.inl ⟨rfl, e⟩))⟩
+  have alongPath : ∀ (i : ℕ) (hi : i + 1 < p.length), arrived p[i] p[i + 1] := by
     intro i
     induction i with
     | zero =>
       intro hi
-      refine ⟨BallDir.fromChild, ?_, fun _ => rfl, ?_⟩
-      · have hp0' : p[0]'hi = x := hp0
-        rw [hp0']
-        exact ⟨x, hxJ, Relation.ReflTransGen.refl⟩
-      · intro jj hj heq
-        omega
-    | succ n ih =>
+      refine passFromChild start ?_ (hchain.getElem 0 hi)
+      rw [hp0]
+      exact Finset.disjoint_left.mp hJK hxJ
+    | succ i ih =>
       intro hi
-      have hn : n < p.length := by omega
-      obtain ⟨d, hreach, hz, hdir⟩ := ih hn
-      have hedge : b.Adj (p[n]'hn) (p[n + 1]'hi) := hchain.getElem n hi
-      simp only [Adj] at hedge
-      cases hedge with
-      | inl he1 =>
-        refine ⟨BallDir.fromParent, ?_, ?_, ?_⟩
-        · by_cases hn0 : n = 0
-          · subst hn0
-            have hd : d = BallDir.fromChild := hz rfl
-            subst hd
-            have hx0 : p[0]'hn = x := hp0
-            have huK : p[0]'hn ∉ K := by
-              rw [hx0]
-              exact Finset.disjoint_left.mp hJK hxJ
-            have hstep : ((p[0 + 1]'hi, BallDir.fromParent)) ∈
-                b.ballNext K ((p[0]'hn, BallDir.fromChild)) :=
-              (bb_b_next_fc_out b K _ huK _ _).mpr (Or.inr ⟨rfl, he1⟩)
-            exact hclose hreach (Relation.ReflTransGen.single hstep)
-          · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-            have hjm : m < p.length := by omega
-            have hdir' := hdir m hjm rfl
-            have hedge_pre : b.Adj (p[m]'hjm) (p[m + 1]'hn) :=
-              hchain.getElem m hn
-            simp only [Adj] at hedge_pre
-            cases hedge_pre with
-            | inl ewu =>
-              have hd : d = BallDir.fromParent := hdir'.1 ewu
-              subst hd
-              by_cases hmu : p[m + 1]'hn ∈ K
-              · have hunb := hunblock m hi
-                simp only [BlockedAt] at hunb
-                have hnc : ¬ (b.Edge (p[m]'hjm) (p[m + 1]'hn) ∧
-                    b.Edge (p[m + 1 + 1]'hi) (p[m + 1]'hn)) :=
-                  fun h => (Edge.not_edge _ he1) h.2
-                exact (hunb (Or.inr ⟨hnc, Finset.mem_coe.mpr hmu⟩)).elim
-              · have hstep : ((p[m + 1 + 1]'hi, BallDir.fromParent)) ∈
-                    b.ballNext K ((p[m + 1]'hn, BallDir.fromParent)) :=
-                  (bb_b_next_fp_out b K _ hmu _ _).mpr ⟨rfl, he1⟩
-                exact hclose hreach (Relation.ReflTransGen.single hstep)
-            | inr euw =>
-              have hd : d = BallDir.fromChild := hdir'.2 euw
-              subst hd
-              have hne_wu : ¬ b.Edge (p[m]'hjm) (p[m + 1]'hn) :=
-                Edge.not_edge _ euw
-              have hunb := hunblock m hi
-              simp only [BlockedAt] at hunb
-              have huK : p[m + 1]'hn ∉ K := fun hk =>
-                hunb (Or.inr ⟨fun h => hne_wu h.1, Finset.mem_coe.mpr hk⟩)
-              have hstep : ((p[m + 1 + 1]'hi, BallDir.fromParent)) ∈
-                  b.ballNext K ((p[m + 1]'hn, BallDir.fromChild)) :=
-                (bb_b_next_fc_out b K _ huK _ _).mpr (Or.inr ⟨rfl, he1⟩)
-              exact hclose hreach (Relation.ReflTransGen.single hstep)
-        · intro hcon
-          omega
-        · intro jj hj heq
-          have hjn : jj = n := by omega
-          subst hjn
-          constructor
-          · intro _
-            rfl
-          · intro he2
-            exact absurd he2 (Edge.not_edge _ he1)
-      | inr he2 =>
-        refine ⟨BallDir.fromChild, ?_, ?_, ?_⟩
-        · by_cases hn0 : n = 0
-          · subst hn0
-            have hd : d = BallDir.fromChild := hz rfl
-            subst hd
-            have hx0 : p[0]'hn = x := hp0
-            have huK : p[0]'hn ∉ K := by
-              rw [hx0]
-              exact Finset.disjoint_left.mp hJK hxJ
-            have hstep : ((p[0 + 1]'hi, BallDir.fromChild)) ∈
-                b.ballNext K ((p[0]'hn, BallDir.fromChild)) :=
-              (bb_b_next_fc_out b K _ huK _ _).mpr (Or.inl ⟨rfl, he2⟩)
-            exact hclose hreach (Relation.ReflTransGen.single hstep)
-          · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-            have hjm : m < p.length := by omega
-            have hdir' := hdir m hjm rfl
-            have hedge_pre : b.Adj (p[m]'hjm) (p[m + 1]'hn) :=
-              hchain.getElem m hn
-            simp only [Adj] at hedge_pre
-            cases hedge_pre with
-            | inl ewu =>
-              have hd : d = BallDir.fromParent := hdir'.1 ewu
-              subst hd
-              by_cases hmu : p[m + 1]'hn ∈ K
-              · have hstep : ((p[m + 1 + 1]'hi, BallDir.fromChild)) ∈
-                    b.ballNext K ((p[m + 1]'hn, BallDir.fromParent)) :=
-                  (bb_b_next_fp_in b K _ hmu _ _).mpr ⟨rfl, he2⟩
-                exact hclose hreach (Relation.ReflTransGen.single hstep)
-              · have hunb := hunblock m hi
-                simp only [BlockedAt] at hunb
-                have hA : ¬ (b.Edge (p[m]'hjm) (p[m + 1]'hn) ∧
-                    b.Edge (p[m + 1 + 1]'hi) (p[m + 1]'hn) ∧
-                    ∀ dd, b.IsDescendant (p[m + 1]'hn) dd →
-                      dd ∉ (K : Set (Fin n))) := fun h => hunb (Or.inl h)
-                have hopen : ¬ ∀ dd, b.IsDescendant (p[m + 1]'hn) dd →
-                    dd ∉ (K : Set (Fin n)) :=
-                  fun hall => hA ⟨ewu, he2, hall⟩
-                push Not at hopen
-                obtain ⟨dsc, hdesc, hmemK⟩ := hopen
-                have hex : ∃ dsc : Fin n,
-                    b.IsDescendant (p[m + 1]'hn) dsc ∧ dsc ∈ K :=
-                  ⟨dsc, hdesc, Finset.mem_coe.mp hmemK⟩
-                have hdet := bb_b_detour b K _ _ he2 hmu hex
-                exact hclose hreach hdet
-            | inr euw =>
-              have hd : d = BallDir.fromChild := hdir'.2 euw
-              subst hd
-              have hne_wu : ¬ b.Edge (p[m]'hjm) (p[m + 1]'hn) :=
-                Edge.not_edge _ euw
-              have hunb := hunblock m hi
-              simp only [BlockedAt] at hunb
-              have huK : p[m + 1]'hn ∉ K := fun hk =>
-                hunb (Or.inr ⟨fun h => hne_wu h.1, Finset.mem_coe.mpr hk⟩)
-              have hstep : ((p[m + 1 + 1]'hi, BallDir.fromChild)) ∈
-                  b.ballNext K ((p[m + 1]'hn, BallDir.fromChild)) :=
-                (bb_b_next_fc_out b K _ huK _ _).mpr (Or.inl ⟨rfl, he2⟩)
-              exact hclose hreach (Relation.ReflTransGen.single hstep)
-        · intro hcon
-          omega
-        · intro jj hj heq
-          have hjn : jj = n := by omega
-          subst hjn
-          constructor
-          · intro he1'
-            exact absurd he1' (Edge.not_edge _ he2)
-          · intro _
-            rfl
-  have hmain := main (p.length - 1) hlenm1
-  obtain ⟨d, hreach, -, -⟩ := hmain
-  rw [hplast] at hreach
-  exact ⟨d, hreach⟩
+      have hunb := hunblock i hi
+      have hadj := hchain.getElem (i + 1) hi
+      rcases ih (Nat.lt_of_succ_lt hi) with ⟨hin, j, hj, hr⟩ | ⟨hout, hr⟩
+      · rcases hadj with e | e
+        · have hk : p[i + 1] ∉ K := fun h =>
+            hunb (.inr ⟨fun hc => Edge.not_edge _ e hc.2, h⟩)
+          exact .inl ⟨e, j, hj, hr.tail ((bb_b_next_fp_out b K _ hk _ _).mpr ⟨rfl, e⟩)⟩
+        · -- At a collider the ball bounces back here or via an observed descendant.
+          refine .inr ⟨e, j, hj, ?_⟩
+          by_cases hk : p[i + 1] ∈ K
+          · exact hr.tail ((bb_b_next_fp_in b K _ hk _ _).mpr ⟨rfl, e⟩)
+          · refine hr.trans (bb_b_detour b K _ _ e hk ?_)
+            by_contra! hclosed
+            exact hunb (.inl ⟨hin, e, hclosed⟩)
+      · refine passFromChild hr ?_ hadj
+        exact fun h => hunb (.inr ⟨fun hc => Edge.not_edge _ hout hc.1, h⟩)
+  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp (List.mem_of_getLast? hlast)
+  cases i with
+  | zero => exact ⟨_, start⟩
+  | succ i => rcases alongPath i hi with ⟨_, hr⟩ | ⟨_, hr⟩ <;> exact ⟨_, hr⟩
 
 /-- **Completeness of Bayes-ball.** If $J$ is disjoint from $K$, $y \notin K$, and $K$ does not
 d-separate $J$ from $\{y\}$, then the ball visits $y$. -/
