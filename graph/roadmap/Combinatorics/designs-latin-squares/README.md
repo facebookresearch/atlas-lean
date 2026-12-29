@@ -10,6 +10,7 @@ Block designs, Steiner systems, pairwise balanced designs and linear spaces, Lat
 - [High-girth Steiner triple systems](high-girth-steiner-triple-systems/README.md)
 - [Line counts of linear spaces](line-counts-of-linear-spaces/README.md)
 - [Magic squares](magic-squares/README.md)
+- [Mutually orthogonal Latin squares](mutually-orthogonal-latin-squares/README.md)
 - [Partial Hadamard matrices](partial-hadamard-matrices/README.md)
 - [Snevily's conjecture on Latin transversals](snevily-s-conjecture-on-latin-transversals/README.md)
 - [Counting binary matrices up to cyclic rotations](binary-matrix-rotation-orbit-count.md)
