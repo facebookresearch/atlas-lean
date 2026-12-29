@@ -15,8 +15,8 @@ extraction of roots in braid groups is unique up to conjugation?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.GroupTheory.BraidGroupShared
+import MathlibExt.GroupTheory.BraidRoots.Internal.Periodic
 
 @[expose] public section
 
@@ -54,6 +54,7 @@ Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Prob
 Algebr. Geom. Topol. 3 (2003), 1103-1118, main theorem; Kourovka Archive, Problem 10.23 ("Yes, it is
 true"), https://doi.org/10.2140/agt.2003.3.1103.
 -/
-public theorem_wanted braidRootsUniqueUpToConjugacy_holds : braidRootsUniqueUpToConjugacy
+public theorem braidRootsUniqueUpToConjugacy_holds : braidRootsUniqueUpToConjugacy :=
+  BraidRoots.Internal.roots_of_periodic BraidRoots.Internal.Periodic.periodicCase
 
 end MathlibExt.GroupTheory.BraidRootsConjugateKourovka10Problem23Wanted
