@@ -12,6 +12,7 @@ public import PhyslibExt.CondensedMatter.Crystallography.MillerIndices
 public import Mathlib.Algebra.GCDMonoid.Finset
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
+import Mathlib.Geometry.Euclidean.Triangle
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -118,86 +119,28 @@ private lemma reflection_eq_of_sub_smul {k k' G : EuclideanSpace ℝ (Fin 3)} {c
     rw [hsub', Submodule.span_singleton_smul_eq
       (isUnit_iff_ne_zero.mpr (neg_ne_zero.mpr hc.ne'))]
   simpa only [hspan] using (Submodule.reflection_sub hkk)
-open scoped RealInnerProductSpace in
+
 private lemma angle_sub_right_eq {θ : ℝ} {k k' : EuclideanSpace ℝ (Fin 3)}
     (hk : ‖k‖ = ‖k'‖) (hkpos : 0 < ‖k‖) (hθ : 2 * θ ∈ Set.Ioc 0 π)
     (hangle : angle k k' = 2 * θ) :
     angle (k' - k) k' = π / 2 - θ := by
-  have hnorm_sub : ‖k' - k‖ = 2 * ‖k‖ * sin θ :=
-    norm_sub_eq_of_angle hk hθ hangle
-  obtain ⟨hlo, hhi⟩ := hθ
-  have hθpos : 0 < θ := by linarith
-  have hpi : 0 < π := pi_pos
-  have hθlt : θ < π := by linarith
-  have hsin : 0 < sin θ := sin_pos_of_pos_of_lt_pi hθpos hθlt
-  have hk0 : ‖k‖ ≠ 0 := ne_of_gt hkpos
-  have hcos : cos (angle k k') * (‖k‖ * ‖k'‖) = ⟪k, k'⟫ :=
-    cos_angle_mul_norm_mul_norm k k'
-  rw [hangle, ← hk] at hcos
-  have hinner : ⟪k, k'⟫ = cos (2 * θ) * (‖k‖ * ‖k‖) := hcos.symm
-  have hcos2 : cos (2 * θ) = 1 - 2 * sin θ ^ 2 := cos_two_mul_eq_one_sub θ
-  have hnum : ⟪k' - k, k'⟫ = 2 * ‖k‖ ^ 2 * sin θ ^ 2 := by
-    have hexpand : ⟪k' - k, k'⟫ = ⟪k', k'⟫ - ⟪k, k'⟫ := by
-      rw [inner_sub_left]
-    rw [hexpand, real_inner_self_eq_norm_sq, hinner, hcos2]
-    rw [← hk]
-    ring
-  have hden : ‖k' - k‖ * ‖k'‖ = 2 * ‖k‖ ^ 2 * sin θ := by
-    rw [hnorm_sub, ← hk]
-    ring
-  have hcos_eq : cos (angle (k' - k) k') = sin θ := by
-    rw [cos_angle, hnum, hden]
-    field_simp
-  have hcos_target : cos (π / 2 - θ) = sin θ := cos_pi_div_two_sub θ
-  have hmem1 : angle (k' - k) k' ∈ Set.Icc 0 π := ⟨angle_nonneg _ _, angle_le_pi _ _⟩
-  have hmem2 : π / 2 - θ ∈ Set.Icc 0 π := by
-    constructor
-    · have hθle : θ ≤ π / 2 := by linarith
-      linarith
-    · have hθge : 0 < θ := hθpos
-      linarith [hpi]
-  have heq := (Real.injOn_cos.eq_iff hmem1 hmem2).mp (by rw [hcos_eq, hcos_target])
-  exact heq
-open scoped RealInnerProductSpace in
+  have hne : k ≠ k' := by
+    rintro rfl
+    rw [angle_self (norm_pos_iff.mp hkpos)] at hangle
+    exact hθ.1.ne hangle
+  -- The two base angles of the isosceles triangle with vertices 0, k, k' are equal.
+  have hsum := angle_add_angle_sub_add_angle_sub_eq_pi k (sub_ne_zero.mpr hne)
+  rw [sub_sub_cancel, sub_sub_cancel_left, hangle, angle_sub_eq_angle_sub_rev_of_norm_eq hk,
+    ← neg_sub k' k, angle_neg_neg, angle_comm k' (k' - k)] at hsum
+  linarith only [hsum]
+
 private lemma angle_neg_left_eq {θ : ℝ} {k k' : EuclideanSpace ℝ (Fin 3)}
     (hk : ‖k‖ = ‖k'‖) (hkpos : 0 < ‖k‖) (hθ : 2 * θ ∈ Set.Ioc 0 π)
     (hangle : angle k k' = 2 * θ) :
     angle (-k) (k' - k) = π / 2 - θ := by
-  have hnorm_sub : ‖k' - k‖ = 2 * ‖k‖ * sin θ :=
-    norm_sub_eq_of_angle hk hθ hangle
-  obtain ⟨hlo, hhi⟩ := hθ
-  have hθpos : 0 < θ := by linarith
-  have hpi : 0 < π := pi_pos
-  have hθlt : θ < π := by linarith
-  have hsin : 0 < sin θ := sin_pos_of_pos_of_lt_pi hθpos hθlt
-  have hk0 : ‖k‖ ≠ 0 := ne_of_gt hkpos
-  have hcos : cos (angle k k') * (‖k‖ * ‖k'‖) = ⟪k, k'⟫ :=
-    cos_angle_mul_norm_mul_norm k k'
-  rw [hangle, ← hk] at hcos
-  have hinner : ⟪k, k'⟫ = cos (2 * θ) * (‖k‖ * ‖k‖) := hcos.symm
-  have hcos2 : cos (2 * θ) = 1 - 2 * sin θ ^ 2 := cos_two_mul_eq_one_sub θ
-  have hnum : ⟪-k, k' - k⟫ = 2 * ‖k‖ ^ 2 * sin θ ^ 2 := by
-    have hexpand : ⟪-k, k' - k⟫ = -⟪k, k'⟫ + ⟪k, k⟫ := by
-      rw [inner_sub_right, inner_neg_left, inner_neg_left]
-      ring
-    rw [hexpand, hinner, real_inner_self_eq_norm_sq, hcos2]
-    ring
-  have hden : ‖-k‖ * ‖k' - k‖ = 2 * ‖k‖ ^ 2 * sin θ := by
-    rw [norm_neg, hnorm_sub]
-    ring
-  have hcos_eq : cos (angle (-k) (k' - k)) = sin θ := by
-    rw [cos_angle, hnum, hden]
-    field_simp
-  have hcos_target : cos (π / 2 - θ) = sin θ := cos_pi_div_two_sub θ
-  have hmem1 : angle (-k) (k' - k) ∈ Set.Icc 0 π := ⟨angle_nonneg _ _, angle_le_pi _ _⟩
-  have hmem2 : π / 2 - θ ∈ Set.Icc 0 π := by
-    constructor
-    · have hθle : θ ≤ π / 2 := by linarith
-      linarith
-    · have hθge : 0 < θ := hθpos
-      linarith [hpi]
-  have heq := (Real.injOn_cos.eq_iff hmem1 hmem2).mp (by rw [hcos_eq, hcos_target])
-  exact heq
+  rw [← neg_sub k k', angle_neg_neg, angle_sub_eq_angle_sub_rev_of_norm_eq hk, angle_comm]
+  exact angle_sub_right_eq hk hkpos hθ hangle
+
 private lemma norm_mul_spacing_eq_one (Λ : Crystallography.BravaisLattice) (h : Fin 3 → ℤ)
     (h0 : h ≠ 0) : ‖Λ.reciprocalVector h‖ * Λ.interplanarSpacing h = 1 := by
   have hG0 : Λ.reciprocalVector h ≠ 0 := reciprocalVector_ne_zero_of_ne_zero Λ h h0
