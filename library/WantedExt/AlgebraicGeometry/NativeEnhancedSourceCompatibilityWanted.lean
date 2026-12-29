@@ -325,19 +325,13 @@ open EnhancedConstructibleIndModels EnhancedStableCoefficientModels OrdinaryIndD
 open IndSheafCoefficientModels EnhancedSheafHomModels SubanalyticIndDistributionModels
 open BorderedRealSpaceModels BorderedRealTimeModels BorderedGraphKernelModels
 
-variable [CompactSheafSource ℂ (RealInterior X)]
-  [CompactSheafSource ℂ (doubleTimeSpace (TopCat.of X)).ambient]
+variable [CompactSheafSource ℂ (doubleTimeSpace (TopCat.of X)).ambient]
   [CompactSheafSource ℂ (sumProduct (TopCat.of X))]
 
 local instance wantedRCOrdinaryPreadditive : Preadditive (OrdinarySheaf ℂ (RealInterior X)) :=
   Abelian.toPreadditive
 
-variable (IotaRC : OrdinaryIndSource ℂ (RealInterior X))
-  [(ordinaryToInd ℂ (RealInterior X) IotaRC).Additive]
-  (IotaExactRC : ExactImageSource (ordinaryToInd ℂ (RealInterior X) IotaRC))
-  (IotaBoundedRC : BoundedIotaSource ℂ (RealInterior X) IotaRC IotaExactRC)
-  (JRC : ProperSource ℂ (finiteRealInclusion X))
-  [(BorderedRealConstructibleModels.ordinaryCompactifiedExtension X).Additive]
+variable [(BorderedRealConstructibleModels.ordinaryCompactifiedExtension X).Additive]
   (OrdinaryExtensionExactRC : ExactImageSource
     (BorderedRealConstructibleModels.ordinaryCompactifiedExtension X))
   (RepresentativesRC : EnhancedRepresentativeSource ℂ (TopCat.of X) Boundary Projection)
@@ -384,21 +378,13 @@ variable (OrdinaryExtensionBoundedRC :
   (IotaAmbientBoundedRC : BoundedIotaSource ℂ (enhancedSpace (TopCat.of X)).ambient
     IotaAmbientRC IotaAmbientExactRC)
 
-/-- Ordinary and Ind realizations use the same finite-real j! and all original maps. -/
-def_wanted actual_ordinary_ind_compactified_extension_iso :
-  BorderedRealConstructibleModels.boundedOrdinaryCompactifiedExtension
-    X OrdinaryExtensionExactRC OrdinaryExtensionBoundedRC ⋙
-      boundedIota ℂ (enhancedSpace (TopCat.of X)).ambient
-        IotaAmbientRC IotaAmbientExactRC IotaAmbientBoundedRC ≅
-    ordinaryBorderedRealization X IotaRC IotaExactRC IotaBoundedRC JRC
-
 theorem_wanted actual_holonomic_enhanced_DR_real_constructible
     (cX : CanonicalOppositeRings.CanonicalOppositeCarrier X (analyticCoefficients n X))
     (hRBack : CanonicalOppositeRings.IsInverseImageBack (realGraphInclusion (TopCat.of X) Real)
       Graph ((originalInverse (xProjection X) IX).map cX.betaMap) RBack)
     (hHolonomic : HolonomicCharacteristicSupportModels.IsBoundedHolonomic n X M) :
-  IsEnhancedRConstructible n X IotaRC IotaExactRC IotaBoundedRC JRC OrdinaryExtensionExactRC
-    Boundary Projection
+  IsEnhancedRConstructible n X OrdinaryExtensionExactRC OrdinaryExtensionBoundedRC
+    IotaAmbientRC IotaAmbientExactRC IotaAmbientBoundedRC Boundary Projection
     RepresentativesRC TensorRC ClosedRC StableIotaRC ColimitRC CompactRC SingleRC GRC
       SumTensorRC SumInverseRC SumProperRC TimeTensorRC FirstRC SecondRC
       ((actualEnhancedDR n X IX IP NX NP PX PP Structure Operators MX MP V Ot HE Exp Plus
@@ -408,8 +394,8 @@ theorem_wanted actual_holonomic_enhanced_DR_real_constructible
 
 theorem_wanted actual_holonomic_enhanced_Sol_real_constructible
     (hHolonomic : HolonomicCharacteristicSupportModels.IsBoundedHolonomic n X M) :
-  IsEnhancedRConstructible n X IotaRC IotaExactRC IotaBoundedRC JRC OrdinaryExtensionExactRC
-    Boundary Projection
+  IsEnhancedRConstructible n X OrdinaryExtensionExactRC OrdinaryExtensionBoundedRC
+    IotaAmbientRC IotaAmbientExactRC IotaAmbientBoundedRC Boundary Projection
     RepresentativesRC TensorRC ClosedRC StableIotaRC ColimitRC CompactRC SingleRC GRC
       SumTensorRC SumInverseRC SumProperRC TimeTensorRC FirstRC SecondRC
       ((actualEnhancedSol n X IX IP NX NP PX PP Structure Operators MX MP V Ot HE Exp Plus
