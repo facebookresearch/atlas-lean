@@ -15,8 +15,11 @@ Consequently, for integers $l,r$ with $1\le l\le r\le n$, the numbers of the lea
 
 ## Proof depends on
 
-- [Postorder numbering turns clades into intervals](postorder-leaf-numbering-turns-clades-into-intervals.md) — the numbers written are those of the postorder numbering, and $\ell(v),\rho(v)$ bound the clade of $v$
-- [Vertex and clade counts of a rooted tree on labelled leaves](vertex-and-clade-counts-of-a-rooted-tree-on-labelled-leaves.md) — the number of vertices is at most $2n-1$
+Dependencies not recorded.
+
+## Expansion
+
+A good expansion adds and links the pages that a proof of items 1 and 2 and of the test needs. The read source states without proof that the table answers the test in constant time (Algorithm, p. 1397) and credits the table to W. H. E. Day's 1985 paper, which was not read here.
 
 ## Sources
 

@@ -13,7 +13,11 @@ Consequently, for two such trees $T,T'$ with the same labels, the number of nont
 
 ## Proof depends on
 
-- [Vertex and clade counts of a rooted tree on labelled leaves](vertex-and-clade-counts-of-a-rooted-tree-on-labelled-leaves.md) — distinct vertices have distinct clades
+Dependencies not recorded.
+
+## Expansion
+
+A good expansion adds and links the pages that a proof of the lemma needs. The read source states the reduction to rooted trees and the correspondence between splits and clades without proof (pp. 1392–1393 and 1396) and credits the reduction to W. H. E. Day's 1985 paper, which was not read here.
 
 ## Sources
 
