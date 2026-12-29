@@ -47,7 +47,8 @@ def unitElem : Elem (𝟙_ (CochainComplex (ModuleCat.{u} k) ℤ)) :=
 /-- Multiply by `(-1)^i` without changing the degree of the element. -/
 def sign (i : ℤ) (x : Elem X) : Elem X := ⟨x.1, i.negOnePow • x.2⟩
 
-private lemma pair_at (x : Elem X) (y : Elem Y) {i : ℤ} (h : x.1 + y.1 = i) :
+/-- If the degrees of `x` and `y` sum to `i`, their pair is the pure tensor in degree `i`. -/
+lemma pair_at (x : Elem X) (y : Elem Y) {i : ℤ} (h : x.1 + y.1 = i) :
     pair x y = ⟨i, (ιTensorObj X Y x.1 y.1 i h).hom (x.2 ⊗ₜ[k] y.2)⟩ := by subst i; rfl
 
 /-- The tensor product of two cochain maps acts separately on the factors of a pure tensor. -/

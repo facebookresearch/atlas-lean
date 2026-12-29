@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.DGCategoryCyclicBarModels
+public import MathlibExt.Algebra.Homology.HomogeneousTensor
 import MathlibExt.AlgebraicTopology.SimplicialObject.ToSimplicial
-import MathlibExt.Algebra.Homology.HomogeneousTensor
 import Mathlib.Combinatorics.Quiver.Path.Vertices
 
 /-!
@@ -40,7 +40,8 @@ variable {k : Type u} [CommRing k] {X Y Z W : Cochains k}
 -- Reverse the quiver so that `Path.cons` adds the first tensor factor.
 variable {C : DGCat k} {a b c d : C}
 
-private abbrev Edge (a b : C) := Elem (dgHomComplex k a b)
+/-- A homogeneous morphism from `a` to `b` together with its integer degree. -/
+public abbrev Edge (a b : C) := Elem (dgHomComplex k a b)
 
 local instance instReverseArrows (C : DGCat k) : Quiver C where
   Hom b a := Edge a b
@@ -50,18 +51,25 @@ private abbrev Chain (a b : C) := Quiver.Path b a
 private def cat (p : Chain a b) (q : Chain b c) : Chain a c := q.comp p
 private def push (f : Edge a b) (p : Chain b c) : Chain a c := p.cons f
 private def single (f : Edge a b) : Chain a b := push f .nil
-private def unit (a : C) : Edge a a := ⟨0, dgId k a⟩
-private def mul (f : Edge a b) (g : Edge b c) : Edge a c :=
+
+/-- The identity morphism of `a`, packaged in degree zero. -/
+@[expose] public def unit (a : C) : Edge a a := ⟨0, dgId k a⟩
+
+/-- Compose two consecutive homogeneous morphisms in path order, adding their degrees. -/
+@[expose] public def mul (f : Edge a b) (g : Edge b c) : Edge a c :=
   ⟨f.1 + g.1, dgComp k f.2 g.2 rfl⟩
 
 local infixr:66 " ⋈ₚ " => cat
 local infixr:67 " ::ₚ " => push
 local infixr:70 " •ₚ " => mul
 
-private lemma mul_eq (f : Edge a b) (g : Edge b c) {i : ℤ} (h : f.1 + g.1 = i) :
+/-- If the degrees of consecutive edges `f` and `g` sum to `i`, their composite is the
+DG composite in degree `i`. -/
+public lemma mul_eq (f : Edge a b) (g : Edge b c) {i : ℤ} (h : f.1 + g.1 = i) :
     f •ₚ g = ⟨i, dgComp k f.2 g.2 h⟩ := by subst i; rfl
 
-private lemma mul_assoc (f : Edge a b) (g : Edge b c) (l : Edge c d) :
+/-- Composition of homogeneous edges is associative, including their packaged degrees. -/
+public lemma mul_assoc (f : Edge a b) (g : Edge b c) (l : Edge c d) :
     (f •ₚ g) •ₚ l = f •ₚ g •ₚ l := by
   rw [mul_eq (f •ₚ g) l (add_assoc f.1 g.1 l.1)]
   exact congrArg (Sigma.mk (β := fun i => DGHom k i a d) _)
@@ -71,7 +79,8 @@ private lemma mul_unit (f : Edge a b) : f •ₚ unit b = f := by
   rw [mul_eq f (unit b) (add_zero f.1)]
   exact congrArg (Sigma.mk (β := fun i => DGHom k i a b) _) (dgComp_dgId k f.2)
 
-private lemma unit_mul (f : Edge a b) : unit a •ₚ f = f := by
+/-- Precomposing a homogeneous edge with the identity at its source leaves it unchanged. -/
+public lemma unit_mul (f : Edge a b) : unit a •ₚ f = f := by
   rw [mul_eq (unit a) f (zero_add f.1)]
   exact congrArg (Sigma.mk (β := fun i => DGHom k i a b) _) (dgId_dgComp k f.2)
 
@@ -197,7 +206,9 @@ private lemma extra_gen (n : ℕ) (p : Chain a a) (hp : p.length = n + 1) :
     eqToHom_trans]
   rfl
 
-private lemma contract_pair (f : Edge a b) (g : Edge b c) (xs : List (Cochains k))
+/-- Contracting two consecutive homogeneous edges at the head of a tensor word replaces
+these edges by their composite and leaves the remaining homogeneous tensor unchanged. -/
+public lemma contract_pair (f : Edge a b) (g : Edge b c) (xs : List (Cochains k))
     (x : Elem (word xs)) :
     act (contractHead (eComp (Cochains k) a b c) xs) (pair f (pair g x)) =
       pair (f •ₚ g) x := by

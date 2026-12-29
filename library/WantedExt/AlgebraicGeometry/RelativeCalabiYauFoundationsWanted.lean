@@ -59,10 +59,6 @@ def_wanted dg_category_negative_trace_system (k : Type u) [Field k] : NegativeTr
 /-- Every actual path word is a scalar free module on its enveloping representable. -/
 def_wanted dg_free_diagonal_system (k : Type u) [Field k] (C : DGCat k) : FreeDiagonalSystem C
 
-/-- Construct the projective diagonal from the fixed path differential, augmentation and all actions. -/
-def_wanted dg_bar_diagonal (k : Type u) [Field k] (C : DGCat k)
-    (D : EnvelopingModuleModel (diagonal C)) (F : FreeDiagonalSystem C) : BarDiagonalModel D F
-
 /-- The inverse dualizing module is the actual bar-to-representable Hom with its fixed action. -/
 def_wanted dg_inverse_dualizing_module (k : Type u) [Field k] (C : DGCat k)
     (D : EnvelopingModuleModel (diagonal C)) (F : FreeDiagonalSystem C) (P : BarDiagonalModel D F) :
