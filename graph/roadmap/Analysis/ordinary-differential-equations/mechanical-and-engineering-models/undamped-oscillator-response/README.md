@@ -3,6 +3,7 @@
 The transfer function describes the oscillator in the Laplace variable; the step and pulse responses give its displacement in time.
 
 - [Transfer function of a scalar constant-coefficient ODE](transfer-function-of-a-scalar-ode.md)
+- [The transformed equation of an undamped oscillator driven from rest](transformed-equation-of-an-undamped-oscillator.md)
 - [Transfer function of an undamped oscillator](transfer-function-of-an-undamped-oscillator.md)
 - [Unit-step response of an undamped oscillator](unit-step-response.md)
 - [Response of the unit-frequency oscillator to a rectangular pulse](rectangular-pulse-response.md)
