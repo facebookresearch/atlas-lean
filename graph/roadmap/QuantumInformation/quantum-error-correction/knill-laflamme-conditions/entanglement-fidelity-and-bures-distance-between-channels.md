@@ -2,7 +2,7 @@
 
 **Definition.** Let $\mathcal N$ and $\mathcal M$ be [quantum channels](../../quantum-operations/quantum-channel.md) from operators on a finite-dimensional complex Hilbert space $A$ to operators on a finite-dimensional complex Hilbert space $B$, and let $f(\sigma,\tau) = \operatorname{Tr}\sqrt{\sqrt\sigma\,\tau\,\sqrt\sigma}$ be the [fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md) of positive semidefinite operators. For a density operator $\rho$ on $A$ and a [purification](../../quantum-foundations/purification-and-unitary-equivalence-of-purifications.md) $|\psi\rangle \in A \otimes A$ of $\rho$:
 
-- the *entanglement fidelity* of $\mathcal N$ and $\mathcal M$ at $\rho$ is $F_\rho(\mathcal N,\mathcal M) = f\big((\mathcal N\otimes\mathrm{id})(|\psi\rangle\langle\psi|),\ (\mathcal M\otimes\mathrm{id})(|\psi\rangle\langle\psi|)\big)$, whose value does not depend on the purification chosen;
+- the *entanglement fidelity* of $\mathcal N$ and $\mathcal M$ at $\rho$ is $F_\rho(\mathcal N,\mathcal M) = f\big((\mathcal N\otimes\mathrm{id})(|\psi\rangle\langle\psi|),\ (\mathcal M\otimes\mathrm{id})(|\psi\rangle\langle\psi|)\big)$;
 - the *worst-case entanglement fidelity* is $F(\mathcal N,\mathcal M) = \min_\rho F_\rho(\mathcal N,\mathcal M)$, the minimum over all density operators $\rho$ on $A$;
 - the *Bures distance* at $\rho$ is $d_\rho(\mathcal N,\mathcal M) = \sqrt{1 - F_\rho(\mathcal N,\mathcal M)}$, and the *worst-case Bures distance* is $d(\mathcal N,\mathcal M) = \max_\rho d_\rho(\mathcal N,\mathcal M) = \sqrt{1 - F(\mathcal N,\mathcal M)}$.
 

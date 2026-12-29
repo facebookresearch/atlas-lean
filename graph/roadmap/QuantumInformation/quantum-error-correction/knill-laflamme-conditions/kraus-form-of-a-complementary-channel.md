@@ -21,10 +21,16 @@ for every operator $\rho$ on $A$.
 
 None.
 
+## Expansion
+
+A good expansion adds and links a page for the block form $V\rho V^{*}=\sum_{i,j}E_i\rho E_j^{*}\otimes|i\rangle\langle j|$ of $V\rho V^{*}$ for an isometry $V$ written in this way.
+
 ## Remarks
 
 The source's claims beyond the statement above. Up to the choice of orthonormal vectors $|i\rangle$ in the environment, every channel complementary to $\mathcal N$ arises in this way (p. 2).
 
 ## Sources
 
-- Cédric Bény and Ognyan Oreshkov, "General conditions for approximate quantum error correction and near-optimal recovery channels", *Physical Review Letters* 104, 120501 (2010), doi:[10.1103/PhysRevLett.104.120501](https://doi.org/10.1103/PhysRevLett.104.120501) (not read; unverified); read in arXiv:0907.5391v4, <https://arxiv.org/abs/0907.5391v4>, whose equation numbers and page numbers are used: p. 2, the paragraph on dilations before Theorem 1 and Eq. (1).
+- Cédric Bény and Ognyan Oreshkov, "General conditions for approximate quantum error correction and near-optimal recovery channels", *Physical Review Letters* 104, 120501 (2010), doi:[10.1103/PhysRevLett.104.120501](https://doi.org/10.1103/PhysRevLett.104.120501) (not read; unverified); read in arXiv:0907.5391v4, <https://arxiv.org/abs/0907.5391v4>, whose equation numbers and page numbers are used: p. 2, the paragraph on dilations before Theorem 1 and Eq. (1), which the source states without proof.
+
+The proof is derived here.
