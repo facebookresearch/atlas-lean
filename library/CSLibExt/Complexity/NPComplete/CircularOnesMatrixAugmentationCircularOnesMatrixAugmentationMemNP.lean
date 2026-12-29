@@ -16,13 +16,12 @@ public import MathlibExt.Computability.Complexity
 
 public import CSLibExt.Complexity.NPComplete.CircularOnesSubmatrixMemNP
 public import CSLibExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentationDefs
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
+import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.List.OfFn
 import Mathlib.Tactic.Linarith
 
@@ -71,14 +70,10 @@ noncomputable def circularOnesMatrixAugmentationDec :
       CircularOnesMatrixAugmentationFeasible i)
   | none => false
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.Complexity.NPComplete.MaximumLeafSpanningTree
-  (ascending ascending_iff mem_of_pairwise length_encode_list_le decode_shift pairEqRaw
-    pairEqRaw_eq)
+open MetaMathlibExt BitstringEncoding Computability
+open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
+open Cslib.Complexity.PolyTimeKit (Decodable size_le_self)
+open MaximumLeafSpanningTree (ascending ascending_iff mem_of_pairwise)
 
 private abbrev Certificate := ℕ × List ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)
 
@@ -176,304 +171,93 @@ private theorem abstract_sound {i : ConsecutiveOnesMatrixAugmentationInstance} {
       exact h ha ht
     exact (hi r hmem).imp transfer transfer
 
--- Each record carries its rank and column, so comparing records never iterates over a
--- binary integer. The row indices likewise come from a bounded certificate list.
-private def ordered (key : List Bool → List Bool) (s xs : List Bool) : Bool :=
-  frameCountEq [] xs ||
-    all2 (fun _ a b => decide (decodeNat (key a) < decodeNat (key b))) [] xs
-      (afterFrame xs ++ delimit s)
+section Tests
 
-private theorem ordered_decode {α : Type} [BitstringEncoding α] {key : List Bool → List Bool}
-    {k : α → ℕ} {s xs : List Bool} {a : α} {l : List α}
-    (hx : bitDecode xs = some l) (hs : bitDecode s = some a)
-    (hk : ∀ p v, bitDecode p = some v → decodeNat (key p) = k v) :
-    ordered key s xs = (decide (l = []) || ascending k l a) := by
-  rw [ordered, frameCountEq_decode hx,
-    all2_decode (Q := fun v w => decide (k v < k w)) hx (decode_shift hx hs)
-      (fun p q v w hp hq => by rw [hk p v hp, hk q w hq])]
-  simp only [show decodeNat [] = 0 from rfl, List.length_eq_zero_iff, ascending]
+variable {α : Type} [enc : BitstringEncoding α]
 
-private def tripleCheck (b : Bool) (s t : List Bool) : Bool :=
-  let q := firstFrame s
-  let p := firstFrame (afterFrame s)
-  let row := afterFrame (afterFrame s)
-  let cell := fun v =>
-    (frameAt (afterFrame v) (firstFrame row)).headD false ||
-      anyF pairEqRaw (delimit (firstFrame (afterFrame row)) ++ afterFrame v)
-        (afterFrame (afterFrame row))
-  decide (decodeNat (firstFrame q) < decodeNat (firstFrame p)) ||
-    decide (decodeNat (firstFrame t) < decodeNat (firstFrame q)) ||
-    !(cell p == b) || !(cell t == b) || (cell q == b)
+-- The row indices must increase up to the sentinel m. Each comparison is on two
+-- consecutive frames, so a large binary value of m need not be enumerated.
+private theorem testRowOrder {rs : α → List ℕ} {m : α → ℕ} (hr : Readable rs) (hm : Readable m) :
+    Test fun z => ascending id (rs z) (m z) = true := by
+  obtain ⟨_, hR, eR⟩ := hr
+  obtain ⟨_, hM, eM⟩ := hm
+  refine ⟨_, ListChecks.polyChainToRaw (P := fun _ a b => decide (decodeNat a < decodeNat b))
+    (polyNatLt (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame))
+    (Cslib.Complexity.isPolyTime_const []) hR hM, fun s z h => ?_⟩
+  rw [ListChecks.chainToRaw_eq (Q := fun a b => decide (a < b)) (eR s z h) (eM s z h)
+    (fun _ _ _ _ ha hb => by rw [Option.some.inj ha, Option.some.inj hb]), ListChecks.chainTo_def]
+  rfl
 
-private def loopMiddle (b : Bool) (s q : List Bool) : Bool :=
-  allF (tripleCheck b) (delimit q ++ afterFrame s) (firstFrame s)
+private theorem testCell {i : α → ConsecutiveOnesMatrixAugmentationInstance}
+    {d : α → List (ℕ × ℕ)} {r c : α → ℕ} (hi : Readable i) (hd : Readable d)
+    (hr : Readable r) (hc : Readable c) (b : Bool) :
+    Test fun z => augmented (i z) (d z) (r z) (c z) = b := by
+  have ht : Test fun z => augmented (i z) (d z) (r z) (c z) = true := by
+    simp only [augmented, Bool.or_eq_true, decide_eq_true_eq]
+    apply Test.or
+    · obtain ⟨_, hp, he⟩ := (hi.snd.fst.get hr []).get hc false
+      exact ⟨_, polyHead hp, fun s z h => by rw [bool_eq_of_decode (he s z h)]; rfl⟩
+    · exact DecodedInputTests.Checks.edge hd hr hc
+  cases b
+  · simpa only [Bool.not_eq_true] using ht.not
+  · exact ht
 
-private def loopOuter (b : Bool) (s p : List Bool) : Bool :=
-  allF (loopMiddle b) (delimit (firstFrame s) ++ (delimit p ++ afterFrame s)) (firstFrame s)
+private theorem testInterval {i : α → ConsecutiveOnesMatrixAugmentationInstance}
+    {d u : α → List (ℕ × ℕ)} {r : α → ℕ} (hi : Readable i) (hd : Readable d)
+    (hu : Readable u) (hr : Readable r) (b : Bool) :
+    Test fun z => interval (i z) (d z) (u z) (r z) b = true := by
+  simp only [interval_iff]
+  apply Test.all hu
+  apply Test.all hu.lift
+  apply Test.all hu.lift.lift
+  have z := Readable.input (Γ := ((α × (ℕ × ℕ)) × (ℕ × ℕ)) × (ℕ × ℕ))
+  have p := z.fst.fst.snd
+  have q := z.fst.snd
+  have t := z.snd
+  apply Test.imp (Test.le p.fst q.fst)
+  apply Test.imp (Test.le q.fst t.fst)
+  apply Test.imp (testCell hi.lift.lift.lift hd.lift.lift.lift hr.lift.lift.lift p.snd b)
+  apply Test.imp (testCell hi.lift.lift.lift hd.lift.lift.lift hr.lift.lift.lift t.snd b)
+  exact testCell hi.lift.lift.lift hd.lift.lift.lift hr.lift.lift.lift q.snd b
 
-private def rowLoop (s r : List Bool) : Bool :=
-  let a := firstFrame s
-  let u := firstFrame (afterFrame s)
-  let d := afterFrame (afterFrame s)
-  let row := delimit (frameAt r a) ++ (delimit r ++ d)
-  allF (loopOuter true) (delimit u ++ row) u ||
-    allF (loopOuter false) (delimit u ++ row) u
+end Tests
 
-private def checkFields (n a k m rs u d : List Bool) : Bool :=
-  (allF frameCountEq n a && decide (decodeNat [] < decodeNat k)) &&
-    (frameCountEq [] a ||
-      (frameCountEq m a && frameCountEq m rs && ordered id m rs &&
-        frameCountEq n u && ordered firstFrame (delimit n ++ []) u &&
-        allF (fun s p =>
-          decide (decodeNat (afterFrame p) < decodeNat (firstFrame s)) &&
-            allF (fun p q => !decide (decodeNat (afterFrame p) = decodeNat (afterFrame q)) ||
-              decide (decodeNat (firstFrame p) = decodeNat (firstFrame q))) p (afterFrame s))
-          (delimit n ++ u) u && !frameLt k d &&
-        allF rowLoop (delimit a ++ (delimit u ++ d)) rs))
-
-private def rawCheck (x w : List Bool) : Bool :=
-  checkFields (firstFrame x) (firstFrame (afterFrame x)) (afterFrame (afterFrame x))
-    (firstFrame w) (firstFrame (afterFrame w)) (firstFrame (afterFrame (afterFrame w)))
-    (afterFrame (afterFrame (afterFrame w)))
-
-private def verifier (z : List Bool × List Bool) : Bool :=
-  match bitDecode (α := ConsecutiveOnesMatrixAugmentationInstance) z.1 with
-  | none => false
-  | some _ =>
-    match bitDecode (α := Certificate) z.2 with
-    | none => false
-    | some _ => rawCheck z.1 z.2
-
-private theorem head_frame {a c : List Bool} {row : List Bool}
-    (ha : bitDecode a = some row) :
-    (frameAt c a).headD false = row.getD (decodeNat c) false := by
-  by_cases hc : decodeNat c < row.length
-  · rw [bool_eq_of_decode (frameAt_decode ha hc), List.headD_cons,
-      List.getD_eq_getElem _ _ hc]
-  · obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp ha
-    have he := length_eq_of_mapM_eq_some _ hm
-    simp only [frameAt, hb]
-    rw [List.getD_eq_default bs _ (by omega), List.headD_nil,
-      List.getD_eq_default row _ (by omega)]
-
-private theorem readCell_decode {row : List Bool} {d : List (ℕ × ℕ)} {p : ℕ × ℕ}
-    {a rb rd pp : List Bool} (ha : bitDecode a = some row) (hd : bitDecode rd = some d)
-    (hp : bitDecode pp = some p) :
-    ((frameAt (afterFrame pp) a).headD false ||
-      anyF pairEqRaw (delimit rb ++ afterFrame pp) rd) =
-      (row.getD p.2 false || decide ((decodeNat rb, p.2) ∈ d)) := by
-  have hpc := (decode_pair_fields hp).2
-  have he : bitDecode (α := ℕ × ℕ) (delimit rb ++ afterFrame pp) =
-      some (decodeNat rb, p.2) := by
-    rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-    simp only [Option.bind_some, hpc, Option.map_some]
-    rfl
-  rw [head_frame ha, Option.some.inj hpc]
-  congr 1
-  rw [anyF_decode hd (fun q v hq => pairEqRaw_eq he hq)]
-  apply Bool.eq_iff_iff.mpr
-  simp
-
-private theorem row_frame {a rb : List Bool} {rows : List (List Bool)}
-    (ha : bitDecode a = some rows) :
-    bitDecode (frameAt rb a) = some (rows.getD (decodeNat rb) []) := by
-  by_cases hr : decodeNat rb < rows.length
-  · simpa only [List.getD_eq_getElem _ _ hr] using frameAt_decode ha hr
-  · obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp ha
-    have he := length_eq_of_mapM_eq_some _ hm
-    simp only [frameAt, hb]
-    rw [List.getD_eq_default bs _ (by omega), List.getD_eq_default rows _ (by omega)]
-    rfl
-
-private theorem rowLoop_decode {i : ConsecutiveOnesMatrixAugmentationInstance} {u : List (ℕ × ℕ)}
-    {d : List (ℕ × ℕ)}
-    {a ub rd rb : List Bool} (ha : bitDecode a = some i.2.1)
-    (hu : bitDecode ub = some u) (hd : bitDecode rd = some d) :
-    rowLoop (delimit a ++ (delimit ub ++ rd)) rb =
-      (interval i d u (decodeNat rb) true || interval i d u (decodeNat rb) false) := by
-  have hrow := row_frame (rb := rb) ha
-  have hb (b : Bool) :
-      allF (loopOuter b)
-        (delimit ub ++ (delimit (frameAt rb a) ++ (delimit rb ++ rd))) ub =
-        interval i d u (decodeNat rb) b := by
-    rw [interval]
-    refine allF_decode hu fun pp p hp => ?_
-    simp only [loopOuter, firstFrame_delimit, afterFrame_delimit]
-    refine allF_decode hu fun qq q hq => ?_
-    simp only [loopMiddle, firstFrame_delimit, afterFrame_delimit]
-    refine allF_decode hu fun tt t ht => ?_
-    simp only [tripleCheck, firstFrame_delimit, afterFrame_delimit,
-      Option.some.inj (decode_pair_fields hp).1, Option.some.inj (decode_pair_fields hq).1,
-      Option.some.inj (decode_pair_fields ht).1, readCell_decode hrow hd hp,
-      readCell_decode hrow hd hq, readCell_decode hrow hd ht, augmented]
-  simp only [rowLoop, firstFrame_delimit, afterFrame_delimit, hb]
-
-private theorem rawCheck_decode {i : ConsecutiveOnesMatrixAugmentationInstance} {v : Certificate}
-    {x w : List Bool}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some v) :
-    rawCheck x w = abstractCheck i v := by
-  obtain ⟨n, rows, k⟩ := i
-  obtain ⟨m, rs, u, d⟩ := v
-  obtain ⟨hn, hrest⟩ := decode_pair_fields hx
-  obtain ⟨ha, hk⟩ := decode_pair_fields hrest
-  obtain ⟨hm, htail⟩ := decode_pair_fields hw
-  obtain ⟨hrs, hlast⟩ := decode_pair_fields htail
-  obtain ⟨hu, hd⟩ := decode_pair_fields hlast
-  have hwidth : allF frameCountEq (firstFrame x) (firstFrame (afterFrame x)) =
-      rows.all (fun a => decide (a.length = n)) :=
-    allF_decode ha fun a row h => by rw [frameCountEq_decode h, Option.some.inj hn]
-  have hs : bitDecode (α := ℕ × ℕ) (delimit (firstFrame x) ++ []) = some (n, 0) := by
-    rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-    simp only [Option.bind_some, hn]
-    rfl
-  have hcol : allF (fun s p =>
-      decide (decodeNat (afterFrame p) < decodeNat (firstFrame s)) &&
-        allF (fun p q => !decide (decodeNat (afterFrame p) = decodeNat (afterFrame q)) ||
-          decide (decodeNat (firstFrame p) = decodeNat (firstFrame q))) p (afterFrame s))
-      (delimit (firstFrame x) ++ firstFrame (afterFrame (afterFrame w)))
-      (firstFrame (afterFrame (afterFrame w))) =
-      u.all (fun p => decide (p.2 < n) && u.all fun q =>
-        !decide (p.2 = q.2) || decide (p.1 = q.1)) := by
-    refine allF_decode hu fun pp p hp => ?_
-    simp only [firstFrame_delimit, afterFrame_delimit, Option.some.inj hn,
-      Option.some.inj (decode_pair_fields hp).2]
-    congr 1
-    refine allF_decode hu fun qq q hq => ?_
-    simp only [Option.some.inj (decode_pair_fields hp).1,
-      Option.some.inj (decode_pair_fields hp).2, Option.some.inj (decode_pair_fields hq).1,
-      Option.some.inj (decode_pair_fields hq).2]
-  have hrows : allF rowLoop
-      (delimit (firstFrame (afterFrame x)) ++
-        (delimit (firstFrame (afterFrame (afterFrame w))) ++
-          afterFrame (afterFrame (afterFrame w)))) (firstFrame (afterFrame w)) =
-      rs.all (fun r => interval (n, rows, k) d u r true || interval (n, rows, k) d u r false) := by
-    refine allF_decode hrs fun rb r h => ?_
-    simpa only [Option.some.inj h] using rowLoop_decode (i := (n, rows, k)) (rb := rb) ha hu hd
-  have hro := ordered_decode (key := id) (k := id) hrs hm (fun p v h => Option.some.inj h)
-  have huo := ordered_decode hu hs (fun p v h => Option.some.inj (decode_pair_fields h).1)
-  apply Bool.eq_iff_iff.mpr
-  simp only [rawCheck, checkFields, abstractCheck, hwidth, hcol, hrows, hro, huo,
-    frameCountEq_decode ha,
-    frameCountEq_decode hrs, frameCountEq_decode hu, frameLt_decode hd,
-    Option.some.inj hn, Option.some.inj hk, Option.some.inj hm,
-    show decodeNat [] = 0 from rfl, Bool.and_eq_true, Bool.or_eq_true,
-    Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq, not_lt]
-  simp only [eq_comm]
-
-private theorem polyOrdered {key : List Bool → List Bool} (hk : IsPolyTime key)
-    {s xs : List Bool → List Bool} (hs : IsPolyTime s) (hxs : IsPolyTime xs) :
-    IsPolyTime fun z => ordered key (s z) (xs z) := by
-  have hp := (polyAfterFrame.comp polyFirstFrame).comp hk
-  have hq := (polyAfterFrame.comp polyAfterFrame).comp hk
-  exact combine Bool.or (polyFrameCountEq (polyConst []) hxs)
-    (polyAll2 (polyNatLt hp hq) (polyConst []) hxs
-      (polyAppend (hxs.comp polyAfterFrame) (hs.comp polyDelimit)))
-
-private theorem polyReadCell {s p : List Bool → List Bool} (hs : IsPolyTime s) (hp : IsPolyTime p) :
-    IsPolyTime fun z =>
-      (frameAt (afterFrame (p z)) (firstFrame (s z))).headD false ||
-        anyF pairEqRaw (delimit (firstFrame (afterFrame (s z))) ++ afterFrame (p z))
-          (afterFrame (afterFrame (s z))) := by
-  have hc := hp.comp polyAfterFrame
-  have he : IsPolyTime fun z => pairEqRaw (firstFrame z) (afterFrame z) :=
-    combine Bool.and
-      (polyNatEq (polyFirstFrame.comp polyFirstFrame) (polyAfterFrame.comp polyFirstFrame))
-      (polyNatEq (polyFirstFrame.comp polyAfterFrame) (polyAfterFrame.comp polyAfterFrame))
-  exact combine Bool.or (polyHead (polyFrameAt hc (hs.comp polyFirstFrame)))
-    (polyAnyF he (polyPack ((hs.comp polyAfterFrame).comp polyFirstFrame) hc)
-      ((hs.comp polyAfterFrame).comp polyAfterFrame))
-
-private theorem polyLoopOuter (b : Bool) :
-    IsPolyTime fun z => loopOuter b (firstFrame z) (afterFrame z) := by
-  have F := polyFirstFrame
-  have T := polyAfterFrame
-  have q := F.comp F
-  have p := (F.comp T).comp F
-  have row := (F.comp T).comp T
-  have eqb {g : List Bool → Bool} (hg : IsPolyTime g) :
-      IsPolyTime fun z => g z == b := combine (fun a _ => a == b) hg hg
-  have ht : IsPolyTime fun z => tripleCheck b (firstFrame z) (afterFrame z) :=
-    combine Bool.or (combine Bool.or (combine Bool.or (combine Bool.or
-      (polyNatLt (q.comp F) (p.comp F)) (polyNatLt (T.comp F) (q.comp F)))
-      (polyNotB (eqb (polyReadCell row p)))) (polyNotB (eqb (polyReadCell row T))))
-      (eqb (polyReadCell row q))
-  have hm : IsPolyTime fun z => loopMiddle b (firstFrame z) (afterFrame z) :=
-    polyAllF ht (polyPack T (F.comp T)) (F.comp F)
-  exact polyAllF hm (polyPack (F.comp F) (polyPack T (F.comp T))) (F.comp F)
-
-private theorem polyRowLoop :
-    IsPolyTime fun z => rowLoop (firstFrame z) (afterFrame z) := by
-  have F := polyFirstFrame
-  have T := polyAfterFrame
-  have a := F.comp F
-  have u := (F.comp T).comp F
-  have d := (F.comp T).comp T
-  have ctx := polyPack u (polyPack (polyFrameAt T a) (polyPack T d))
-  exact combine Bool.or (polyAllF (polyLoopOuter true) ctx u)
-    (polyAllF (polyLoopOuter false) ctx u)
-
-private theorem polyColumnValid :
-    IsPolyTime fun z => (fun s p =>
-      decide (decodeNat (afterFrame p) < decodeNat (firstFrame s)) &&
-        allF (fun p q => !decide (decodeNat (afterFrame p) = decodeNat (afterFrame q)) ||
-          decide (decodeNat (firstFrame p) = decodeNat (firstFrame q))) p (afterFrame s))
-        (firstFrame z) (afterFrame z) := by
-  have F := polyFirstFrame
-  have T := polyAfterFrame
-  have hp : IsPolyTime fun z =>
-      !decide (decodeNat (afterFrame (firstFrame z)) = decodeNat (afterFrame (afterFrame z))) ||
-        decide (decodeNat (firstFrame (firstFrame z)) = decodeNat (firstFrame (afterFrame z))) :=
-    combine Bool.or (polyNotB (polyNatEq (F.comp T) (T.comp T)))
-      (polyNatEq (F.comp F) (T.comp F))
-  exact combine Bool.and (polyNatLt (T.comp T) (F.comp F)) (polyAllF hp T (F.comp T))
-
-private theorem polyRawCheck {x w : List Bool → List Bool} (hx : IsPolyTime x) (hw : IsPolyTime w) :
-    IsPolyTime fun z => rawCheck (x z) (w z) := by
-  have F := polyFirstFrame
-  have T := polyAfterFrame
-  have n := hx.comp F
-  have a := (hx.comp T).comp F
-  have k := (hx.comp T).comp T
-  have m := hw.comp F
-  have rs := (hw.comp T).comp F
-  have u := ((hw.comp T).comp T).comp F
-  have d := ((hw.comp T).comp T).comp T
-  have hshape := combine Bool.and (polyAllF (P := frameCountEq) (polyFrameCountEq F T) n a)
-    (polyNatLt (polyConst []) k)
-  have h₁ := combine Bool.and (polyFrameCountEq m a) (polyFrameCountEq m rs)
-  have h₂ := combine Bool.and h₁ (polyOrdered polyId m rs)
-  have h₃ := combine Bool.and h₂ (polyFrameCountEq n u)
-  have h₄ := combine Bool.and h₃ (polyOrdered F (polyPack n (polyConst [])) u)
-  have h₅ := combine Bool.and h₄ (polyAllF (P := fun s p =>
-    decide (decodeNat (afterFrame p) < decodeNat (firstFrame s)) &&
-      allF (fun p q => !decide (decodeNat (afterFrame p) = decodeNat (afterFrame q)) ||
-        decide (decodeNat (firstFrame p) = decodeNat (firstFrame q))) p (afterFrame s))
-      polyColumnValid (polyPack n u) u)
-  have h₆ := combine Bool.and h₅ (polyNotB (polyFrameLt k d))
-  have h₇ := combine Bool.and h₆ (polyAllF polyRowLoop (polyPack a (polyPack u d)) rs)
-  exact combine Bool.and hshape (combine Bool.or (polyFrameCountEq (polyConst []) a) h₇)
-
-private theorem polyVerifier : IsPolyTime verifier := by
-  have hb : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp hb
-  have w := polyAfterFrame.comp hb
-  have hpair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hlist := polyDecodable_list hpair
-  have hi : PolyDecodable ConsecutiveOnesMatrixAugmentationInstance :=
-    polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list (polyDecodable_list polyDecodable_bool))
-      polyDecodable_nat)
-  have hc : PolyDecodable Certificate := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_prod hlist hlist))
-  refine polyFromRaw
-    (combine Bool.and (combine Bool.and (hi _ x) (hc _ w)) (polyRawCheck x w)) ?_
-  rintro ⟨a, b⟩
-  have he : bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode]
-  cases ha : bitDecode (α := ConsecutiveOnesMatrixAugmentationInstance) a <;>
-    cases hw : bitDecode (α := Certificate) b <;> simp [verifier, ha, hw]
+private theorem testAbstractCheck : Test fun z : ConsecutiveOnesMatrixAugmentationInstance ×
+    Certificate => abstractCheck z.1 z.2 = true := by
+  have h := Readable.input (Γ := ConsecutiveOnesMatrixAugmentationInstance × Certificate)
+  have n := h.fst.fst
+  have rows := h.fst.snd.fst
+  have k := h.fst.snd.snd
+  have m := h.snd.fst
+  have rs := h.snd.snd.fst
+  have u := h.snd.snd.snd.fst
+  have d := h.snd.snd.snd.snd
+  simp only [abstractCheck, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true,
+    Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq, ← List.length_eq_zero_iff,
+    and_assoc]
+  apply Test.and
+  · apply Test.all rows
+    exact DecodedInputTests.Checks.lengthEq Readable.input.snd n.lift
+  apply Test.and (Test.lt (Readable.const 0) k)
+  apply Test.or (Test.eq rows.len (Readable.const 0))
+  apply Test.and (Test.eq m rows.len)
+  apply Test.and (Test.eq rs.len m)
+  apply Test.and ((Test.eq rs.len (Readable.const 0)).or (testRowOrder rs m))
+  apply Test.and (Test.eq u.len n)
+  apply Test.and
+  · apply Test.or (Test.eq u.len (Readable.const 0))
+    exact DecodedInputTests.Checks.ordered (d := 0) u n
+  apply Test.and
+  · apply Test.all u
+    apply Test.and (Test.lt Readable.input.snd.snd n.lift)
+    apply Test.all u.lift
+    exact (Test.eq Readable.input.fst.snd.snd Readable.input.snd.snd).not.or
+      (Test.eq Readable.input.fst.snd.fst Readable.input.snd.fst)
+  apply Test.and
+  · exact DecodedInputTests.Checks.lengthLe d k
+  apply Test.all rs
+  exact (testInterval h.fst.lift d.lift u.lift Readable.input.snd true).or
+    (testInterval h.fst.lift d.lift u.lift Readable.input.snd false)
 
 private def columnRecords {n : ℕ} (σ : Equiv.Perm (Fin n)) : List (ℕ × ℕ) :=
   List.ofFn fun j => (j.val, (σ j).val)
@@ -568,82 +352,50 @@ private theorem witness_length {i : ConsecutiveOnesMatrixAugmentationInstance} {
     (bitEncode (i.2.1.length, List.range i.2.1.length, columnRecords σ,
       s.toList.map fun p => (p.1.val, p.2.val))).length ≤ 100 * (x.length + 1) ^ 3 := by
   obtain ⟨hr, hn⟩ := dimensions_le hx hw hm
-  have hsize {a : ℕ} (ha : a ≤ x.length) : a.size ≤ x.length :=
-    Nat.size_le.mpr (ha.trans_lt Nat.lt_two_pow_self)
-  have hb {a b : ℕ} (ha : a ≤ x.length) (hc : b ≤ x.length) :
-      (bitEncode (a, b)).length ≤ 3 * x.length + 1 := by
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    dsimp only
-    have := hsize ha
-    have := hsize hc
-    omega
-  have hR := list_nat_encode_length_le (List.range i.2.1.length) x.length
-    (fun a ha => hsize ((List.mem_range.mp ha).le.trans hr))
-  have hU := length_encode_list_le (columnRecords σ) (B := 3 * x.length + 1) (by
-    intro p hp
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hp
-    exact hb (j.isLt.le.trans hn) ((σ j).isLt.le.trans hn))
-  have hD := length_encode_list_le (s.toList.map fun p => (p.1.val, p.2.val))
-    (B := 3 * x.length + 1) (by
+  have size {a : ℕ} (ha : a ≤ x.length) : (bitEncode a).length ≤ x.length := by
+    rw [BinaryNatEncoding.length_bitEncode]
+    exact (size_le_self a).trans ha
+  have hR := list_bound (l := List.range i.2.1.length) (m := x.length) (a := x.length)
+    (by simpa using hr) (fun a ha => size ((List.mem_range.mp ha).le.trans hr))
+  have hU := list_bound (l := columnRecords σ) (m := x.length) (a := pairSize x.length x.length)
+    (by simpa [columnRecords] using hn) (by
       intro p hp
-      obtain ⟨⟨r, c⟩, _, rfl⟩ := List.mem_map.mp hp
-      exact hb (r.isLt.le.trans hr) (c.isLt.le.trans hn))
+      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hp
+      exact pair_bound (size (j.isLt.le.trans hn)) (size ((σ j).isLt.le.trans hn)))
   have hs : s.card ≤ x.length * x.length :=
     (show s.card ≤ i.2.1.length * i.1 by simpa using s.card_le_univ).trans
       (Nat.mul_le_mul hr hn)
-  simp only [List.length_range] at hR
-  simp only [columnRecords, List.length_ofFn] at hU
-  simp only [List.length_map, Finset.length_toList] at hD
-  have hR' := hR.trans (Nat.mul_le_mul_right _ hr)
-  have hU' := hU.trans (Nat.mul_le_mul_right _ hn)
-  have hD' := hD.trans (Nat.mul_le_mul_right _ hs)
-  have hm' := hsize hr
-  change (delimit (bitEncode i.2.1.length) ++
-    (delimit (bitEncode (List.range i.2.1.length)) ++
-      (delimit (bitEncode (columnRecords σ)) ++
-        bitEncode (s.toList.map fun p => (p.1.val, p.2.val))))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-    columnRecords]
+  have hD := list_bound (l := s.toList.map fun p => (p.1.val, p.2.val))
+    (m := x.length * x.length) (a := pairSize x.length x.length) (by simpa using hs) (by
+      intro p hp
+      obtain ⟨⟨r, c⟩, _, rfl⟩ := List.mem_map.mp hp
+      exact pair_bound (size (r.isLt.le.trans hr)) (size (c.isLt.le.trans hn)))
+  apply (pair_bound (size hr) (pair_bound hR (pair_bound hU hD))).trans
+  unfold pairSize listSize
   nlinarith
-
-private theorem bounded_complete {i : ConsecutiveOnesMatrixAugmentationInstance} {x : List Bool}
-    (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : CircularOnesMatrixAugmentationFeasible i) :
-    ∃ w : List Bool, w.length ≤ 100 * (x.length + 1) ^ 3 ∧ verifier (x, w) = true := by
-  classical
-  by_cases hm : i.2.1.length = 0
-  · let v : Certificate := (0, [], [], [])
-    refine ⟨bitEncode v, ?_, ?_⟩
-    · change 3 ≤ 100 * (x.length + 1) ^ 3
-      have hp : 0 < (x.length + 1) ^ 3 := pow_pos (by omega) _
-      omega
-    · rw [verifier, hx, bitDecode_bitEncode, rawCheck_decode hx (bitDecode_bitEncode v)]
-      simpa [abstractCheck, hm, WellFormed] using hw
-  obtain ⟨σ, s, hs⟩ := abstract_complete hw hf
-  let v : Certificate := (i.2.1.length, List.range i.2.1.length, columnRecords σ,
-    s.toList.map fun p => (p.1.val, p.2.val))
-  refine ⟨bitEncode v, witness_length hx hw hm σ s, ?_⟩
-  rw [verifier, hx, bitDecode_bitEncode, rawCheck_decode hx (bitDecode_bitEncode v)]
-  simpa only [Option.isSome_some, Bool.true_and] using hs
 
 /-- **CIRCULAR ONES MATRIX AUGMENTATION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem circularOnesMatrixAugmentation_mem_NP :
     circularOnesMatrixAugmentationDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 100 * (Polynomial.X + 1) ^ 3, verifier, polyVerifier, fun x => ?_⟩
-  cases hx : bitDecode (α := ConsecutiveOnesMatrixAugmentationInstance) x with
-  | none => simp [circularOnesMatrixAugmentationDec, hx, verifier]
-  | some i =>
-    simp only [circularOnesMatrixAugmentationDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      simpa using bounded_complete hx hw hf
-    · rintro ⟨w, _, h⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verifier, hx, hw] at h
-      | some v =>
-        apply abstract_sound (v := v)
-        simpa only [verifier, hx, hw, Option.isSome_some, Bool.true_and,
-          rawCheck_decode hx hw] using h
+  classical
+  refine DecodedInputTests.mem_NP_of_checks (check := fun i v => abstractCheck i v = true)
+    (good := fun i => WellFormed i ∧ CircularOnesMatrixAugmentationFeasible i)
+    (fun _ hf => hf.comp (Decodable.isSome (α := ConsecutiveOnesMatrixAugmentationInstance)))
+    (fun _ hf => hf.comp (Decodable.isSome (α := Certificate)))
+    (Polynomial.C 100 * (Polynomial.X + 1) ^ 3) (fun x => ?_) testAbstractCheck
+    (fun _ _ h => abstract_sound h) (fun x i hx h => ?_)
+  · cases hx : bitDecode (α := ConsecutiveOnesMatrixAugmentationInstance) x <;>
+      simp [circularOnesMatrixAugmentationDec, hx]
+  · simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
+      Polynomial.eval_X, Polynomial.eval_one]
+    by_cases hm : i.2.1.length = 0
+    · refine ⟨(0, [], [], []), ?_, ?_⟩
+      · simpa [abstractCheck, hm, WellFormed] using h.1
+      · change 3 ≤ 100 * (x.length + 1) ^ 3
+        have hp : 0 < (x.length + 1) ^ 3 := pow_pos (by omega) _
+        omega
+    obtain ⟨σ, s, hs⟩ := abstract_complete h.1 h.2
+    exact ⟨_, hs, witness_length hx h.1 hm σ s⟩
 
 end MetaMathlibExt.Complexity.NPComplete.CircularOnesMatrixAugmentation

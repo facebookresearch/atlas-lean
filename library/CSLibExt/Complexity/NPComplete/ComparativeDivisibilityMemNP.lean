@@ -10,10 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ComparativeDivisibilityDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # COMPARATIVE DIVISIBILITY belongs to NP
@@ -21,24 +22,21 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 A certificate gives a divisor `c`, a number `n`, and for every entry `a` of each sequence its
 quotient `q` and remainder `r` by `c` together with a flag: `a = c q + r`, `r < c`, and the flag
 is set exactly when `r = 0`, that is, when `c` divides `a`. The verifier checks that every entry
-is positive and checks its certificate with one multiplication and one addition
-(`Cslib.Complexity.PolynomialEncoding.FrameLoop.polyEncodeMul`,
-`Cslib.Complexity.PolynomialEncoding.FrameLoop.polyEncodeAdd`). It then emits one empty frame
-for every flagged entry and compares the numbers of frames with `n`: the second sequence has
-exactly `n` flagged entries and the first more than `n`. A positive divisor that divides more
+is positive and checks its certificate with one multiplication and one addition. It compares
+the counts of flagged entries with `n`: the second sequence has exactly `n` flagged entries
+and the first more than `n`. A positive divisor that divides more
 entries of the first sequence than of the second divides some entry of the first sequence, so it
 is at most that entry, and the certificate has polynomial length.
 
-The verifier's layout and the final proof follow
+The original verifier followed
 `MetaMathlibExt.Complexity.NPComplete.CoveringPointsByLines.coveringPointsByLines_mem_NP`.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ComparativeDivisibility
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding Computability
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 
 -- The certificate of one entry: its quotient and remainder by the divisor, and a flag.
 private abbrev Entry := (ℕ × ℕ) × Bool
@@ -131,170 +129,58 @@ private theorem check_of_feasible {i : ComparativeDivisibilityInstance} (hw : We
   · rw [listOk_countP (listOk_map hc _ hw.1)]
     exact hlt
 
-/-! ### The check on raw bit strings -/
+/-! ### Polynomial time on decoded certificates -/
 
--- The entry certificate `e` for the entry `a` and the divisor `c`, read on raw bit strings.
-private def entryOk (c a e : List Bool) : Bool :=
-  !a.isEmpty && decide (decodeNat a = decodeNat c * decodeNat (firstFrame (firstFrame e)) +
-      decodeNat (afterFrame (firstFrame e))) &&
-    decide (decodeNat (afterFrame (firstFrame e)) < decodeNat c) &&
-    ((afterFrame e).headD false == (afterFrame (firstFrame e)).isEmpty)
-
--- One empty frame for every entry certificate whose flag, the last bit of its frame, is set.
--- Adapted from the private `trueMarks` of `MaxTwoSatMemNP.lean`.
-private def flagFrames : List Bool → List Bool :=
-  blocks [] (fun _ => []) (fun o => if o = some true then delimit [] else [])
-
--- The check on a raw instance `x` and a raw certificate `w`: the divisor `c` and the number `n`
--- form the first frame of `w`, and the entry certificates of the two sequences follow it.
+-- On a pair of raw strings this is the same test as on their framed concatenation.
 private def verify (q : List Bool × List Bool) : Bool :=
-  let c := firstFrame (firstFrame q.2)
-  let n := afterFrame (firstFrame q.2)
-  let ra := firstFrame (afterFrame q.2)
-  let rb := afterFrame (afterFrame q.2)
-  (bitDecode (α := ComparativeDivisibilityInstance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && all2 entryOk c (firstFrame q.1) ra &&
-    all2 entryOk c (afterFrame q.1) rb && frameCountEq n (flagFrames rb) &&
-    frameLt n (flagFrames ra)
-
-private theorem entryOk_decode {c a e : List Bool} {cv av : ℕ} {ev : Entry}
-    (hc : bitDecode (α := ℕ) c = some cv) (ha : bitDecode (α := ℕ) a = some av)
-    (he : bitDecode e = some ev) : entryOk c a e = decide (EntryOk cv av ev) := by
-  obtain ⟨hqr, hf⟩ := decode_pair_fields he
-  obtain ⟨hq, hr⟩ := decode_pair_fields hqr
-  change some (decodeNat _) = some ev.1.1 at hq
-  change some (decodeNat _) = some ev.1.2 at hr
-  change some (decodeNat c) = some cv at hc
-  change some (decodeNat a) = some av at ha
-  have hz : (afterFrame (firstFrame e)).isEmpty = decide (ev.1.2 = 0) := by
-    rw [← Option.some.inj hr]
-    cases h : afterFrame (firstFrame e) <;> simp [decodeNat_eq_zero_iff]
-  have hy : a.isEmpty = decide (av = 0) := by
-    rw [← Option.some.inj ha]
-    cases h : a <;> simp [decodeNat_eq_zero_iff]
-  rw [entryOk, hy, Option.some.inj hq, Option.some.inj hr, Option.some.inj hc, Option.some.inj ha,
-    bool_eq_of_decode hf, hz]
-  obtain ⟨⟨q, r⟩, f⟩ := ev
-  cases f <;> by_cases h0 : r = 0 <;> by_cases h1 : av = 0 <;> simp [h0, h1, Nat.pos_iff_ne_zero]
-
-private theorem flagFrames_decode {r : List Bool} {es : List Entry} (h : bitDecode r = some es) :
-    flagFrames r = bitEncode (List.replicate (es.countP fun e => e.2) (0 : ℕ)) := by
-  change (undelimitBlocks r).bind (List.mapM bitDecode) = some es at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  rw [blocks_decode_sound hb]
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  clear h hb hm
-  induction hf with
-  | nil => simp [flagFrames]; rfl
-  | @cons b e bs es hbe _ ih =>
-    obtain ⟨p, f, rfl, -, hf⟩ := decoded_pair_parts (a := e.1) (b := e.2) hbe
-    rw [bool_eq_of_decode hf]
-    simp only [List.map_cons, List.flatten_cons]
-    rw [flagFrames, blocks_frame, ← flagFrames, ih]
-    have h0 : (delimit p).flatMap (fun _ => ([] : List Bool)) = [] :=
-      List.flatMap_eq_nil_iff.mpr fun _ _ => rfl
-    obtain ⟨u, _ | _⟩ := e
-    · simp
-    · simp only [List.getLast?_append, List.getLast?_singleton, List.flatMap_append, h0]
-      simp [List.replicate_succ]
-      rfl
+  (bitDecode (α := ComparativeDivisibilityInstance × Cert) (delimit q.1 ++ q.2)).elim false
+    fun z => decide (Check z.1 z.2)
 
 private theorem verify_decode {x w : List Bool} {i : ComparativeDivisibilityInstance} {v : Cert}
     (hx : bitDecode x = some i) (hw : bitDecode w = some v) :
     verify (x, w) = true ↔ Check i v := by
-  obtain ⟨hA, hB⟩ := decode_pair_fields hx
-  obtain ⟨hcn, hR⟩ := decode_pair_fields hw
-  obtain ⟨hc, hn⟩ := decode_pair_fields hcn
-  obtain ⟨hRA, hRB⟩ := decode_pair_fields hR
-  have hall {xs ys : List Bool} {as : List ℕ} {es : List Entry} (ha : bitDecode xs = some as)
-      (he : bitDecode ys = some es) :
-      all2 entryOk (firstFrame (firstFrame w)) xs ys = true ↔ ListOk v.1.1 as es := by
-    rw [all2_decode ha he fun _ _ _ _ hav hev => entryOk_decode hc hav hev]
-    simp [List.all_eq_true, EntryOk]
-  have hcount {ys : List Bool} {es : List Entry} (he : bitDecode ys = some es) :
-      bitDecode (α := List ℕ) (flagFrames ys) =
-        some (List.replicate (es.countP fun e => e.2) 0) := by
-    rw [flagFrames_decode he, bitDecode_bitEncode]
-  change some (decodeNat _) = some v.1.2 at hn
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true, hall hA hRA,
-    hall hB hRB, frameCountEq_decode (hcount hRB), frameLt_decode (hcount hRA),
-    Option.some.inj hn, List.length_replicate, decide_eq_true_eq, Check, and_assoc]
+  have h : bitDecode (delimit x ++ w) = some (i, v) := by
+    simp [GraphColoring.Verification.Top.decode_delimit_append, hx, hw]
+  simp only [verify, h, Option.elim_some, decide_eq_true_eq]
 
-/-! ### The verifier is polynomial-time -/
+private theorem polyListOk {α : Type} [enc : BitstringEncoding α]
+    {c : α → ℕ} {as : α → List ℕ} {es : α → List Entry}
+    (hc : PolyRaw c) (ha : PolyRaw as) (he : PolyRaw es) :
+    PolyRaw fun z => decide (ListOk (c z) (as z) (es z)) := by
+  have pairs := (ha.pair he).comp PolyRaw.zip
+  have entries := PolyRaw.all_comp (p := fun z p =>
+    decide (0 < p.1 ∧ p.1 = c z * p.2.1.1 + p.2.1.2 ∧ p.2.1.2 < c z ∧
+      p.2.2 = decide (p.2.1.2 = 0))) pairs (by fun_prop)
+  refine ((PolyRaw.decide_eq ha.length_comp he.length_comp).and_comp entries).congr fun z => ?_
+  have flag (b : Bool) (r : ℕ) : b = decide (r = 0) ↔ (b = true ↔ r = 0) := by
+    rw [Bool.eq_iff_iff, decide_eq_true_eq]
+  rw [Bool.eq_iff_iff]
+  simp only [ListOk, EntryOk, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, flag]
 
-private theorem polyEntryOk : IsPolyTime fun s =>
-    entryOk (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-  have hc := polyFirstFrame
-  have ha := polyAfterFrame.comp polyFirstFrame
-  have he := polyAfterFrame.comp polyAfterFrame
-  have hq := (he.comp polyFirstFrame).comp polyFirstFrame
-  have hr := (he.comp polyFirstFrame).comp polyAfterFrame
-  have h := combine Bool.and (combine Bool.and (combine Bool.and
-    (polyNotB (ha.comp polyIsEmpty)) (polyNatEq ha (polyEncodeAdd (polyEncodeMul hc hq) hr)))
-    (polyNatLt hr hc)) (combine (fun x y => x == y) (polyHead (he.comp polyAfterFrame))
-      (hr.comp polyIsEmpty))
-  simpa [entryOk, Function.comp_def, decode_encodeNat] using h
-
-private theorem polyVerify : IsPolyTime verify := by
-  have pairs := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have entries := polyDecodable_list (polyDecodable_prod pairs polyDecodable_bool)
-  have numbers := polyDecodable_list polyDecodable_nat
-  have hu : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  -- The instance and the certificate, read back from the encoded pair.
-  have inst := polyFirstFrame.comp hu
-  have cert := polyAfterFrame.comp hu
-  have head := cert.comp polyFirstFrame
-  have tail := cert.comp polyAfterFrame
-  have divisor := head.comp polyFirstFrame
-  have count := head.comp polyAfterFrame
-  have ra := tail.comp polyFirstFrame
-  have rb := tail.comp polyAfterFrame
-  have flags : IsPolyTime flagFrames := polyBlocks _ _ _
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (polyDecodable_prod numbers numbers _ inst)
-      (polyDecodable_prod pairs (polyDecodable_prod entries entries) _ cert))
-      (polyAll2 polyEntryOk divisor (inst.comp polyFirstFrame) ra))
-      (polyAll2 polyEntryOk divisor (inst.comp polyAfterFrame) rb))
-    (polyFrameCountEq count (rb.comp flags))) (polyFrameLt count (ra.comp flags))
-  refine polyFromRaw h fun p => ?_
-  rw [show bitEncode p = delimit (bitEncode p.1) ++ bitEncode p.2 from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  rfl
+private theorem polyCheck : PolyRaw fun z : ComparativeDivisibilityInstance × Cert =>
+    decide (Check z.1 z.2) := by
+  have h := PolyRaw.id (α := ComparativeDivisibilityInstance × Cert)
+  have c := h.snd_comp.fst_comp.fst_comp
+  have es := h.snd_comp.snd_comp
+  simp only [Check, Bool.decide_and, List.countP_eq_length_filter]
+  apply PolyRaw.and_comp (polyListOk c h.fst_comp.fst_comp es.fst_comp)
+  apply PolyRaw.and_comp (polyListOk c h.fst_comp.snd_comp es.snd_comp)
+  fun_prop
 
 /-! ### Bounding the certificate -/
 
-private theorem sum_size_le {s : List Bool} {as : List ℕ} (h : bitDecode s = some as) :
-    (as.map fun a => 12 * a.size + 9).sum ≤ 33 * s.length := by
-  -- Normalizing a decoded number adds at most one bit.
-  have hsize (b : List Bool) (a : ℕ) (hb : bitDecode b = some a) : a.size - 1 ≤ b.length := by
-    obtain rfl : decodeNat b = a := Option.some.inj hb
-    have := Cslib.Complexity.FramedCNF.length_normalizeNat_le b
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat] at this
-    omega
-  have h₁ := sum_le_of_decode (fun a => a.size - 1) hsize h
-  have h₂ := decoded_list_length_le h
-  have key (l : List ℕ) : (l.map fun a => 12 * a.size + 9).sum ≤
-      12 * (l.map fun a => a.size - 1).sum + 21 * l.length := by
-    induction l with
-    | nil => simp
-    | cons a l ih =>
-      simp only [List.map_cons, List.sum_cons, List.length_cons]
-      omega
-  have := key as
-  omega
-
+-- A quotient and a remainder use no more bits than their dividend. Charge the framing
+-- and the flag to the input entry's own frame, including when the dividend is zero.
 private theorem length_entries_le (c : ℕ) (as : List ℕ) :
-    (bitEncode (as.map (entryOf c))).length ≤ (as.map fun a => 12 * a.size + 9).sum := by
+    (bitEncode (as.map (entryOf c))).length ≤ 9 * (bitEncode as).length := by
   induction as with
   | nil => exact Nat.zero_le _
   | cons a as ih =>
-    have hq : (a / c).size ≤ a.size := Nat.size_le_size (Nat.div_le_self a c)
-    have hr : (a % c).size ≤ a.size := Nat.size_le_size (Nat.mod_le a c)
-    change (delimit (delimit (delimit (bitEncode (a / c)) ++ bitEncode (a % c)) ++
-      [decide (a % c = 0)]) ++ bitEncode (as.map (entryOf c))).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      List.length_singleton, List.map_cons, List.sum_cons]
+    have hq := Nat.size_le_size (Nat.div_le_self a c)
+    have hr := Nat.size_le_size (Nat.mod_le a c)
+    rw [List.map_cons, length_bitEncode_cons, length_bitEncode_cons]
+    simp only [entryOf, length_bitEncode_prod, length_bitEncode_bool,
+      BinaryNatEncoding.length_bitEncode] at ih ⊢
     omega
 
 private theorem certificate_length {x : List Bool} {i : ComparativeDivisibilityInstance} {c : ℕ}
@@ -303,20 +189,18 @@ private theorem certificate_length {x : List Bool} {i : ComparativeDivisibilityI
       Cert)).length ≤ 100 * x.length + 4 := by
   obtain ⟨hA, hB⟩ := decode_pair_fields hx
   obtain ⟨a, ha, hca⟩ := hc
-  have sA := sum_size_le hA
-  have sB := sum_size_le hB
-  have eA := length_entries_le c i.1
-  have eB := length_entries_le c i.2
-  have hsa : 12 * a.size + 9 ≤ (i.1.map fun a => 12 * a.size + 9).sum :=
-    List.le_sum_of_mem (List.mem_map_of_mem ha)
-  have hcs : c.size ≤ a.size := Nat.size_le_size hca
+  have aLen := length_bitEncode_le_of_mem ha
+  rw [BinaryNatEncoding.length_bitEncode] at aLen
+  have hcs := Nat.size_le_size hca
   have hn : (i.2.countP fun b => c ∣ b).size ≤ i.2.length :=
-    (Nat.size_le.mpr Nat.lt_two_pow_self).trans List.countP_le_length
-  have hl := decoded_list_length_le hB
-  have hf := length_frames x
-  change (delimit (bitEncode (c, i.2.countP (fun b => c ∣ b))) ++
-    (delimit (bitEncode (i.1.map (entryOf c))) ++ bitEncode (i.2.map (entryOf c)))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length]
+    (size_le_self _).trans List.countP_le_length
+  have := decoded_list_length_le hB
+  have := length_frames x
+  have := decoded_list_nat_encode_length_le hA
+  have := decoded_list_nat_encode_length_le hB
+  have := length_entries_le c i.1
+  have := length_entries_le c i.2
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   omega
 
 /-- **COMPARATIVE DIVISIBILITY belongs to NP.** A yes-instance has a polynomially bounded
@@ -324,19 +208,19 @@ certificate checkable in polynomial time. -/
 public theorem comparativeDivisibility_mem_NP :
     comparativeDivisibilityDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 100 * Polynomial.X + Polynomial.C 4, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := ComparativeDivisibilityInstance) x with
-  | none => simp [comparativeDivisibilityDec, hx, verify]
-  | some i =>
-    simp only [comparativeDivisibilityDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, -, ha, hch⟩ := check_of_feasible hw hf
-      exact ⟨bitEncode _, by simpa using certificate_length hx ha,
-        (verify_decode hx (bitDecode_bitEncode _)).mpr hch⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some v => exact check_sound ((verify_decode hx hw).mp hv)
+  refine DecodedInputTests.mem_NP_of_checks (check := Check)
+    (good := fun i => WellFormed i ∧ ComparativeDivisibilityFeasible i)
+    (fun _ hf => hf.comp (Decodable.isSome (α := ComparativeDivisibilityInstance)))
+    (fun _ hf => hf.comp (Decodable.isSome (α := Cert)))
+    (Polynomial.C 100 * Polynomial.X + Polynomial.C 4) (fun x => ?_) ?_
+    (fun _ _ h => check_sound h) (fun _ _ hx h => ?_)
+  · cases hx : bitDecode (α := ComparativeDivisibilityInstance) x <;>
+      simp [comparativeDivisibilityDec, hx]
+  · refine ⟨_, polyDecodeThen polyCheck.isPolyTime false, ?_⟩
+    rintro s ⟨i, v⟩ h
+    obtain ⟨x, w, rfl, hx, hw⟩ := decoded_pair_parts h
+    exact verify_decode hx hw
+  · obtain ⟨c, -, ha, hch⟩ := check_of_feasible h.1 h.2
+    exact ⟨_, hch, by simpa using certificate_length hx ha⟩
 
 end MetaMathlibExt.Complexity.NPComplete.ComparativeDivisibility
