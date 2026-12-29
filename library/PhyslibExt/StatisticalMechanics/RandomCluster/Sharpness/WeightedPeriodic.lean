@@ -16,34 +16,39 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WiredBoxOf
 # Periodic couplings and phases
 
 Translates of edges, phase-covariant couplings, box couplings for each phase, the phase envelope,
-and the periodic differential inequality.
+and a differential inequality in terms of the phase envelope.
 
 ## i. Overview
 
 `PhaseCovariant J phase phaseJ` says that the coupling seen from `x` is `phaseJ (phase x)`. The
 translated box couplings then match the phase box couplings
-(`transBoxCoupling_map_eq_phaseBoxCoupling`), and the off-centre denominator is bounded by the phase
-envelope. `weighted_periodic_box_differential_inequality` is conditional on `WeightedPhaseOffCentre`
-/ `PeriodicWeightedNestedDomination`; `WeightedPeriodicRepair` proves the strict versions. Also
-included: elementary facts on `Finset.sup'` limits and zero sets of phase suprema. The `Weighted*`
-files extend the OSSS sharpness argument to random-cluster models with inhomogeneous, periodic
-couplings `J` on `ℤ^d`. A phase map `phase : Site d → P` to a finite set of phases, with
-`PhaseCovariant J phase phaseJ`, describes how translates of the box see the couplings. The final
-results are `WeightedPhaseCommonCritical.covariant_weighted_phase_common_critical` (all phases share
-one critical point) and
+(`transBoxCoupling_map_eq_phaseBoxCoupling`). Under the off-centre bound `WeightedPhaseOffCentre`
+the denominator `weightedWiredActiveDenom` is at most `weightedPhaseDenom`, four times the average
+over `k < n` of the phase envelope, which gives `weighted_wired_box_phase_differential_inequality`.
+For positive phase-covariant couplings, a surjective phase map, `q ≥ 1` and `β > 0`,
+`WeightedLocalized` proves a similar inequality without this condition, for the crossing of the box
+of radius `n` inside the wired box of radius `2n`: `weighted_outer_inner_differential_phaseEnvelope`
+and, for couplings bounded below by a constant `Jmin > 0`, its uniform version
+`weighted_outer_inner_differential_phaseEnvelope_uniform`. Also included: elementary facts on
+`Finset.sup'` limits and zero sets of phase suprema. The `Weighted*` files extend the OSSS sharpness
+argument to random-cluster models with inhomogeneous, periodic couplings `J` on `ℤ^d`. A phase map
+`phase : Site d → P` to a finite set of phases, with `PhaseCovariant J phase phaseJ`, describes how
+translates of the box see the couplings. The final results are
+`WeightedPhaseCommonCritical.covariant_weighted_phase_common_critical` (all phases share one
+critical point) and
 `WeightedThreshold.weightedThreshold_eq_selectedPhaseCritical_of_highBetaWitness` (sharp threshold),
 together with subcritical exponential decay.
 
 ## ii. Key results
 
-- `weighted_periodic_box_differential_inequality`: periodic differential inequality, conditional on
-  the off-centre domination hypotheses.
+- `weighted_wired_box_phase_differential_inequality`: differential inequality in terms of the phase
+  envelope, conditional on the off-centre bound `WeightedPhaseOffCentre`.
 - `phaseSup_critical_eq`: the supremum over phases has the common critical point.
 
 ## iii. Table of contents
 
 - A. Translated edges and phase covariance
-- B. Phase envelopes and the periodic inequality
+- B. Phase envelopes and the differential inequality
 - C. Phase suprema
 
 ## iv. References
@@ -158,7 +163,7 @@ lemma betaParams_transBox_map_eq_phaseBox
   unfold FK.betaParams
   rw [transBoxCoupling_map_eq_phaseBoxCoupling J phase phaseJ hcov R x e]
 
-/-! ## B. Phase envelopes and the periodic inequality -/
+/-! ## B. Phase envelopes and the differential inequality -/
 
 /-- The maximum over phases of `theta a n`. -/
 noncomputable def phaseEnvelope {P : Type*} [Fintype P] [Nonempty P]
@@ -224,20 +229,6 @@ def WeightedPhaseOffCentre (d n : Nat) {P : Type*}
           (liftCfg (boxActiveEdge d n) omega) x (centeredBoundary x k)
           then (1 : Real) else 0) <=
       theta (phase x) k
-
-/-- The proposition that `J` is phase covariant (`PhaseCovariant J phase phaseJ`) and that the
-  off-centre bound `WeightedPhaseOffCentre` holds in the box of radius `n` for the restriction of
-  `J`, with `theta a k = weightedPhaseWiredTheta d phaseJ a q β k`: the wired probability that a
-  site `x` of the box is connected to the sites at distance `k < n` from `x` is at most the
-  probability that the origin crosses the box of radius `k` inside the wired box of radius `2 k`
-  with the couplings of phase `phase x`. -/
-def PeriodicWeightedNestedDomination
-    (d n : Nat) {P : Type*}
-    (J : Sym2 (Site d) -> Real) (phase : Site d -> P)
-    (phaseJ : P -> Sym2 (Site d) -> Real) (q beta : Real) : Prop :=
-  PhaseCovariant J phase phaseJ ∧
-    WeightedPhaseOffCentre d n (boxCoupling J n) phase
-      (fun a => weightedPhaseWiredTheta d phaseJ a q beta) q beta
 
 /-- The OSSS denominator built from the phase envelope: four times the average over `k < n` of
   `phaseEnvelope theta k` (the value is `0` when `n = 0`). -/
@@ -472,81 +463,6 @@ lemma weighted_wired_box_differential_uniform_bounds
     htheta0 hD hkappa hJmin hgap hlog
   simpa [G, C, edge, D, theta, kappa, weightedWiredActiveTheta,
     weightedWiredActiveDenom] using hmain
-
-lemma weighted_periodic_box_differential_inequality
-    (d n : Nat) (hd : 1 <= d) (hn : 1 <= n)
-    {P : Type*} [Fintype P] [Nonempty P]
-    (J : Sym2 (Site d) -> Real) (hJ : forall e, 0 < J e)
-    (phase : Site d -> P) (phaseJ : P -> Sym2 (Site d) -> Real)
-    (q beta beta0 : Real) (hq : 1 <= q) (hbeta : 0 < beta)
-    (hbeta0 : beta <= beta0)
-    (hnested : PeriodicWeightedNestedDomination
-      d n J phase phaseJ q beta) :
-    exists c : Real, 0 < c ∧
-      c * (weightedWiredActiveTheta d n (boxCoupling J n) q beta /
-        weightedPhaseDenom
-          (fun a => weightedPhaseWiredTheta d phaseJ a q beta) n) <=
-      deriv (fun b => FK.activeBCProbOf (boxGraph d n)
-        (wiredBoxBoundaryGraph d n) (FK.betaParams (boxCoupling J n) b) q
-        (crossEvent (boxActiveEdge d n) 0 (vertexBoundary d n))) beta := by
-  apply weighted_wired_box_phase_differential_inequality
-    d n hd hn (boxCoupling J n) (fun e => hJ (Sym2.map Subtype.val e))
-    phase (fun a => weightedPhaseWiredTheta d phaseJ a q beta)
-    q beta beta0 hq hbeta hbeta0
-  exact hnested.2
-
-open Classical in
-lemma weighted_periodic_box_differential_uniform_bounds
-    (d n : Nat) (hd : 1 <= d) (hn : 1 <= n)
-    {P : Type*} [Fintype P] [Nonempty P]
-    (J : Sym2 (Site d) -> Real)
-    (Jmin Jmax : Real) (hJmin : 0 < Jmin)
-    (hJlo : forall e, Jmin <= J e) (hJhi : forall e, J e <= Jmax)
-    (phase : Site d -> P) (phaseJ : P -> Sym2 (Site d) -> Real)
-    (q beta beta0 : Real) (hq : 1 <= q) (hbeta : 0 < beta)
-    (hbeta0 : beta <= beta0)
-    (hnested : PeriodicWeightedNestedDomination
-      d n J phase phaseJ q beta) :
-    Jmin * Real.exp (-(beta0 * Jmax)) ^ (2 * d) *
-        (weightedWiredActiveTheta d n (boxCoupling J n) q beta /
-          weightedPhaseDenom
-            (fun a => weightedPhaseWiredTheta d phaseJ a q beta) n) <=
-      deriv (fun b => FK.activeBCProbOf (boxGraph d n)
-        (wiredBoxBoundaryGraph d n) (FK.betaParams (boxCoupling J n) b) q
-        (crossEvent (boxActiveEdge d n) 0 (vertexBoundary d n))) beta := by
-  let Jbox := boxCoupling J n
-  let theta := fun a => weightedPhaseWiredTheta d phaseJ a q beta
-  have hJbox : forall e, 0 < Jbox e := fun e =>
-    hJmin.trans_le (hJlo (Sym2.map Subtype.val e))
-  have hden0 := weightedWiredActiveDenom_pos
-    d n hn Jbox hJbox q beta hq hbeta
-  have hdenle := weightedWiredActiveDenom_le_phaseDenom
-    d n Jbox phase theta q beta hnested.2
-  have htheta0 :
-      0 <= weightedWiredActiveTheta d n Jbox q beta := by
-    unfold weightedWiredActiveTheta Lindeberg.mean
-    apply Finset.sum_nonneg
-    intro omega homega
-    apply mul_nonneg
-    · unfold crossIndG
-      rw [Set.indicator_apply]
-      split_ifs <;> norm_num
-    · exact (FK.activeBCProb_pos _ _ (FK.betaParams_pos hJbox hbeta)
-        (FK.betaParams_lt_one Jbox beta) (zero_lt_one.trans_le hq) omega).le
-  have hratio :
-      weightedWiredActiveTheta d n Jbox q beta /
-          weightedPhaseDenom theta n <=
-        weightedWiredActiveTheta d n Jbox q beta /
-          weightedWiredActiveDenom d n Jbox q beta :=
-    div_le_div_of_nonneg_left htheta0 hden0 hdenle
-  have hconst : 0 <= Jmin * Real.exp (-(beta0 * Jmax)) ^ (2 * d) := by
-    positivity
-  have hbase := weighted_wired_box_differential_uniform_bounds
-    d n hd hn Jbox Jmin Jmax q beta beta0 hJmin
-    (fun e => hJlo (Sym2.map Subtype.val e))
-    (fun e => hJhi (Sym2.map Subtype.val e)) hq hbeta hbeta0
-  exact (mul_le_mul_of_nonneg_left hratio hconst).trans (by
-    simpa [Jbox, theta] using hbase)
 
 /-! ## C. Phase suprema -/
 

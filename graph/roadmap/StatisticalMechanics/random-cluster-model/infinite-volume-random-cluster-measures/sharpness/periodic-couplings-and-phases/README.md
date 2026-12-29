@@ -8,10 +8,9 @@
 - [Trans Box Coupling](trans-box-coupling.md)
 - [Phase Box Coupling](phase-box-coupling.md)
 
-## B. Phase envelopes and the periodic inequality
+## B. Phase envelopes and the differential inequality
 
 - [Phase Envelope](phase-envelope.md)
 - [Weighted Phase Wired Theta](weighted-phase-wired-theta.md)
 - [Weighted Phase Off Centre](weighted-phase-off-centre.md)
-- [Periodic Weighted Nested Domination](periodic-weighted-nested-domination.md)
 - [Weighted Phase Denom](weighted-phase-denom.md)
