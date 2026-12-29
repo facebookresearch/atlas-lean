@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Privacy.DifferentialPrivacyKFold
-import CSLibExt.Crypto.Privacy.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
@@ -74,70 +73,6 @@ theorem toOuterMeasure_sum_le_one {Ω I : Type*} [Fintype I] (p : PMF Ω) (G : I
           rw [hzero]
           positivity
     _ = 1 := p.tsum_coe
-
-private theorem relatesInSteps_to_chainFunc {D : Type*} (adj : D → D → Prop) :
-    ∀ {k : ℕ} {d d' : D}, Relation.RelatesInSteps adj d d' k →
-      ∃ z : ℕ → D, z 0 = d ∧ z k = d' ∧ ∀ i < k, adj (z i) (z (i + 1)) := by
-  intro k
-  induction k with
-  | zero =>
-    intro d d' h
-    have heq : d = d' := h.zero
-    subst heq
-    exact ⟨fun _ => d, rfl, rfl, fun i hi => (Nat.not_lt_zero i hi).elim⟩
-  | succ j ih =>
-    intro d d' h
-    obtain ⟨mid, hmid, hstep⟩ := h.succ
-    obtain ⟨z, hz0, hzj, hz⟩ := ih hmid
-    refine ⟨fun i => if i ≤ j then z i else d', ?_, ?_, ?_⟩
-    · show (if (0 : ℕ) ≤ j then z 0 else d') = d
-      rw [ite_eq_left (Nat.zero_le j), hz0]
-    · show (if j + 1 ≤ j then z (j + 1) else d') = d'
-      rw [ite_eq_right (by omega)]
-    · intro i hi
-      have h1 : i ≤ j := by omega
-      show adj (if i ≤ j then z i else d') (if i + 1 ≤ j then z (i + 1) else d')
-      rw [ite_eq_left h1]
-      by_cases h2 : i + 1 ≤ j
-      · rw [ite_eq_left h2]
-        exact hz i (by omega)
-      · have hij : i = j := by omega
-        subst hij
-        rw [ite_eq_right h2, hzj]
-        exact hstep
-
-private theorem approxDP_toDiffPrivate {D Ω : Type*} [MeasurableSpace Ω]
-    {M : D → PMF Ω} {adj : D → D → Prop} {ε δ : ℝ}
-    (hM : IsApproxDP M adj ε δ) :
-    Cslib.Crypto.Privacy.DifferentiallyPrivate adj (fun d => (M d).toMeasure)
-      ε (ENNReal.ofReal δ) := by
-  intro x y hxy S hS
-  show (M x).toMeasure S ≤ ENNReal.ofReal (Real.exp ε) * (M y).toMeasure S +
-    ENNReal.ofReal δ
-  rw [PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hS,
-    PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hS]
-  exact hM.2.2 x y hxy S
-
-theorem isApproxDP_chain {D Ω : Type*} {M : D → PMF Ω} {adj : D → D → Prop} {ε δ : ℝ} (hM : IsApproxDP M adj ε δ) {k : ℕ} {d d' : D} (hchain : Relation.RelatesInSteps adj d d' k) (s : Set Ω) : (M d).toOuterMeasure s ≤ ENNReal.ofReal (Real.exp ((k : ℝ) * ε)) * (M d').toOuterMeasure s + ENNReal.ofReal (δ * ∑ j ∈ Finset.range k, Real.exp ((j : ℝ) * ε)) := by
-  let : MeasurableSpace Ω := ⊤
-  obtain ⟨z, hz0, hzk, hz⟩ := relatesInSteps_to_chainFunc adj hchain
-  have hDP := approxDP_toDiffPrivate hM
-  have hS : MeasurableSet s := MeasurableSpace.measurableSet_top
-  have h := hDP.group_sum hz hS
-  rw [hz0, hzk] at h
-  rw [PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hS,
-    PMF.toMeasure_apply_eq_toOuterMeasure_apply _ hS] at h
-  have herr : Finset.sum (Finset.range k)
-        (fun i => ENNReal.ofReal (Real.exp ((i : ℝ) * ε))) * ENNReal.ofReal δ =
-      ENNReal.ofReal (δ * Finset.sum (Finset.range k)
-        (fun j => Real.exp ((j : ℝ) * ε))) := by
-    rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => (Real.exp_pos _).le)]
-    rw [← ENNReal.ofReal_mul
-      (Finset.sum_nonneg fun i _ => (Real.exp_pos _).le)]
-    congr 1
-    ring
-  rw [herr] at h
-  exact h
 
 theorem isDP_chain_event {D Ω : Type*} {M : D → PMF Ω} {adj : D → D → Prop} {ε : ℝ} (hM : IsDP M adj ε) {k : ℕ} {d d' : D} (hchain : Relation.RelatesInSteps adj d d' k) (s : Set Ω) : (M d).toOuterMeasure s ≤ ENNReal.ofReal (Real.exp ((k : ℝ) * ε)) * (M d').toOuterMeasure s := by
   have h := isApproxDP_chain (isApproxDP_zero_iff.mpr hM) hchain s
