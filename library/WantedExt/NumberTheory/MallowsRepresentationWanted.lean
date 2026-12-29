@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.MallowsRepresentationIsEventuallyPeriodicMallowsRepIffSternBrocotRep
 public import Mathlib.Data.Nat.Nth
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.NumberTheory.Real.Irrational
@@ -511,17 +512,6 @@ public theorem_wanted mallowsT_eq_M_iff_runEnd (α : ℝ) (hα : α ∈ Set.Ioo 
     (i : ℕ) :
     mallowsT (mallowsQ (sternBrocotRep α)) i = .M ↔
       ∃ k, 1 ≤ k ∧ i + 1 = ∑ t ∈ Finset.range k, e t
-
-/-- **Mallows and Stern–Brocot representations are eventually periodic together.** For every
-irrational $\alpha \in (0, 1)$, the Mallows representation $M(\alpha)$ is eventually periodic if
-and only if the Stern–Brocot representation $\mathrm{SB}(\alpha)$ is eventually periodic.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Theorem 3 (`integers-2025-A78-thm-3`). -/
-public theorem_wanted isEventuallyPeriodic_mallowsRep_iff_sternBrocotRep (α : ℝ)
-    (hα : α ∈ Set.Ioo 0 1)
-    (hirr : Irrational α) :
-    IsEventuallyPeriodic (mallowsRep α) ↔ IsEventuallyPeriodic (sternBrocotRep α)
 
 /-- **Lagrange's theorem for Mallows representations.** For every irrational $\alpha \in (0, 1)$,
 the Mallows representation $M(\alpha)$ is eventually periodic if and only if $\alpha$ is a real
