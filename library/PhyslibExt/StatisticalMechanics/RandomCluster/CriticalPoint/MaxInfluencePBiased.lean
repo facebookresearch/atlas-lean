@@ -59,6 +59,40 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## A. Log-gain to maximal influence -/
 
+private lemma maxInfl_or_log_reciprocal_lower_bound [hE : Nonempty E]
+    {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (φ : ConfigSpace E → Bool) :
+    let f : ConfigSpace E → ℝ := fun ω => if φ ω then 1 else 0
+    let n : ℝ := Fintype.card E
+    let δ := Probability.maxInfl (OSSS.bernoulliWeight p) f
+    OSSS.var (OSSS.bernoulliWeight p) f * Real.log n / n ≤ δ ∨
+      Real.log n / 2 ≤ Real.log (1 / δ) := by
+  intro f n δ
+  have hn : 0 < n := Nat.cast_pos.mpr Fintype.card_pos
+  have hs := Real.sqrt_pos.2 hn
+  have hprob := OSSS.bernoulliWeight_isProbWeight (E := E) hp0.le hp1.le
+  have hδ0 : 0 ≤ δ := Probability.kkl_maxInfl_nonneg hprob f
+  rcases hδ0.eq_or_lt with hz | hδ
+  · have hV : OSSS.var (OSSS.bernoulliWeight p) f = 0 :=
+      (Probability.kkl_var_indicator_eq _ φ).trans
+        (Probability.vgc_var_zero_of_maxInfl_zero hp0 hp1 φ hz.symm)
+    exact Or.inl (by simpa only [hV, zero_mul, zero_div] using hδ0)
+  rcases le_total (1 / Real.sqrt n) δ with hlarge | hsmall
+  · left
+    have hV4 : OSSS.var (OSSS.bernoulliWeight p) f ≤ 1 / 4 :=
+      Probability.kkl_var_le_quarter _ φ
+    have hlog0 : 0 ≤ Real.log n := Real.log_natCast_nonneg _
+    have hVL : OSSS.var (OSSS.bernoulliWeight p) f * Real.log n ≤ Real.sqrt n := by
+      calc
+        _ ≤ (1 / 4 : ℝ) * Real.log n := mul_le_mul_of_nonneg_right hV4 hlog0
+        _ ≤ Real.log n / 2 := by linarith
+        _ = Real.log (Real.sqrt n) := (Real.log_sqrt hn.le).symm
+        _ ≤ Real.sqrt n := Real.log_le_self hs.le
+    rw [← Real.sqrt_div_self'] at hlarge
+    exact (div_le_div_of_nonneg_right hVL hn.le).trans hlarge
+  · right
+    rw [← Real.log_sqrt hn.le]
+    exact Real.log_le_log hs ((le_one_div hs hδ).2 hsmall)
+
 lemma maxInfl_ge_scaled_var_mul_log_card_of_logGain [Nonempty E]
     {p c : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hc0 : 0 ≤ c) (hc2 : c ≤ 2)
     (φ : ConfigSpace E → Bool)
@@ -78,95 +112,21 @@ lemma maxInfl_ge_scaled_var_mul_log_card_of_logGain [Nonempty E]
   let V : ℝ := OSSS.var (OSSS.bernoulliWeight p) f
   let δ : ℝ := Probability.maxInfl (OSSS.bernoulliWeight p) f
   change (c / 2) * V * Real.log n / n ≤ δ
-  have hcard : 0 < Fintype.card E := Fintype.card_pos
-  have hn : 0 < n := by
-    dsimp [n]
-    exact_mod_cast hcard
-  have hn0 : 0 ≤ n := hn.le
-  have hs : 0 < Real.sqrt n := Real.sqrt_pos.2 hn
-  have hs0 : 0 ≤ Real.sqrt n := hs.le
-  have hs_sq : (Real.sqrt n) ^ 2 = n := Real.sq_sqrt hn0
+  have hn : 0 < n := Nat.cast_pos.mpr Fintype.card_pos
   have hprob := OSSS.bernoulliWeight_isProbWeight (E := E) hp0.le hp1.le
-  have hV0 : 0 ≤ V := by
-    dsimp [V]
-    exact Probability.kkl_var_nonneg hprob f
-  have hV4 : V ≤ 1 / 4 := by
-    dsimp [V, f]
-    exact Probability.kkl_var_le_quarter _ φ
-  have hδ0 : 0 ≤ δ := by
-    dsimp [δ]
-    exact Probability.kkl_maxInfl_nonneg hprob f
-  have hlog0 : 0 ≤ Real.log n := by
-    apply Real.log_nonneg
-    dsimp [n]
-    exact_mod_cast (Nat.one_le_iff_ne_zero.2 hcard.ne')
-  have hlog_upper : Real.log n ≤ 2 * Real.sqrt n := by
-    have h := Real.log_natCast_le_rpow_div (Fintype.card E)
-      (show (0 : ℝ) < 1 / 2 by norm_num)
-    rw [← Real.sqrt_eq_rpow] at h
-    norm_num at h ⊢
-    simpa [n, mul_comm] using h
-  have hKKL : c * V * Real.log (1 / δ) ≤ n * δ := by
-    have havg : Probability.totalInfl (OSSS.bernoulliWeight p) f ≤ n * δ := by
-      simpa [n, δ] using Probability.kkl_maxInfl_ge_avg
-        (OSSS.bernoulliWeight p) f
-    have hg : c * V * Real.log (1 / δ) ≤
-        Probability.totalInfl (OSSS.bernoulliWeight p) f := by
-      simpa [V, δ, f] using hgain
-    exact hg.trans havg
-  by_cases hlarge : 1 / Real.sqrt n ≤ δ
-  · have hcdiv : c / 2 ≤ 1 := by linarith
+  have hV0 : 0 ≤ V := Probability.kkl_var_nonneg hprob f
+  rcases maxInfl_or_log_reciprocal_lower_bound hp0 hp1 φ with hlarge | hlog_lower
+  · have hlog0 : 0 ≤ Real.log n := Real.log_natCast_nonneg _
     have hscaled : (c / 2) * V * Real.log n ≤ V * Real.log n := by
-      have hVL0 : 0 ≤ V * Real.log n := mul_nonneg hV0 hlog0
-      calc
-        (c / 2) * V * Real.log n = (c / 2) * (V * Real.log n) := by ring
-        _ ≤ 1 * (V * Real.log n) :=
-          mul_le_mul_of_nonneg_right hcdiv hVL0
-        _ = V * Real.log n := one_mul _
-    have hVL : V * Real.log n ≤ (1 / 4 : ℝ) * (2 * Real.sqrt n) :=
-      mul_le_mul hV4 hlog_upper hlog0 (by norm_num)
-    have hscale_eq : ((1 / 4 : ℝ) * (2 * Real.sqrt n)) / n
-        = 1 / (2 * Real.sqrt n) := by
-      field_simp [hn.ne', hs.ne']
-      nlinarith [hs_sq]
-    have hscale : ((1 / 4 : ℝ) * (2 * Real.sqrt n)) / n
-        ≤ 1 / Real.sqrt n := by
-      rw [hscale_eq]
-      field_simp [hs.ne']
-      nlinarith [hs]
-    calc
-      (c / 2) * V * Real.log n / n ≤ (V * Real.log n) / n :=
-        div_le_div_of_nonneg_right hscaled hn0
-      _ ≤ ((1 / 4 : ℝ) * (2 * Real.sqrt n)) / n :=
-        div_le_div_of_nonneg_right hVL hn0
-      _ ≤ 1 / Real.sqrt n := hscale
-      _ ≤ δ := hlarge
-  · have hsmall : δ < 1 / Real.sqrt n := lt_of_not_ge hlarge
-    rcases hδ0.eq_or_lt with hδ | hδ
-    · have hδz : δ = 0 := hδ.symm
-      have htotal : Probability.totalInfl (OSSS.bernoulliWeight p) f ≤ n * δ := by
-        simpa [n, δ] using Probability.kkl_maxInfl_ge_avg
-          (OSSS.bernoulliWeight p) f
-      have hpoincare : V ≤ Probability.totalInfl (OSSS.bernoulliWeight p) f := by
-        dsimp [V]
-        exact OSSS.Poincare.poincare hprob φ
-      have hV : V = 0 := by
-        have : V ≤ 0 := by simpa [hδz] using hpoincare.trans htotal
-        exact le_antisymm this hV0
-      simp [hV, hδz]
-    · have hs_le_inv : Real.sqrt n ≤ 1 / δ := by
-        rw [le_div_iff₀ hδ]
-        have hmul := (lt_div_iff₀ hs).mp hsmall
-        simpa [mul_comm] using hmul.le
-      have hlog_lower : Real.log n / 2 ≤ Real.log (1 / δ) := by
-        rw [← Real.log_sqrt hn0]
-        exact Real.log_le_log hs hs_le_inv
-      have hVlog : (c / 2) * V * Real.log n
-          ≤ c * V * Real.log (1 / δ) := by
-        have hmul := mul_le_mul_of_nonneg_left hlog_lower (mul_nonneg hc0 hV0)
-        nlinarith
-      have hmain : (c / 2) * V * Real.log n ≤ n * δ := hVlog.trans hKKL
-      exact (div_le_iff₀ hn).2 (by simpa [mul_comm] using hmain)
+      rw [mul_assoc]
+      exact mul_le_of_le_one_left (mul_nonneg hV0 hlog0) (by linarith)
+    exact (div_le_div_of_nonneg_right hscaled hn.le).trans hlarge
+  · have hKKL : c * V * Real.log (1 / δ) ≤ n * δ :=
+      hgain.trans (Probability.kkl_maxInfl_ge_avg _ f)
+    have hVlog : (c / 2) * V * Real.log n ≤ c * V * Real.log (1 / δ) := by
+      rw [div_mul_eq_mul_div, div_mul_eq_mul_div, mul_div_assoc]
+      exact mul_le_mul_of_nonneg_left hlog_lower (mul_nonneg hc0 hV0)
+    exact (div_le_iff₀ hn).2 (by simpa [mul_comm] using hVlog.trans hKKL)
 
 /-! ## B. Corrected bound -/
 
@@ -200,128 +160,35 @@ lemma maxInfl_pbiased_corrected [Nonempty E]
   let L : ℝ := Real.log (1 / δ)
   let a : ℝ := pBiasedCorrection p
   change V * Real.log n / n / (1 + a * Real.log n) ≤ δ
-  have hcard : 0 < Fintype.card E := Fintype.card_pos
-  have hn : 0 < n := by
-    dsimp [n]
-    exact_mod_cast hcard
-  have hn0 : 0 ≤ n := hn.le
-  have hs : 0 < Real.sqrt n := Real.sqrt_pos.2 hn
-  have hs0 : 0 ≤ Real.sqrt n := hs.le
-  have hs_sq : (Real.sqrt n) ^ 2 = n := Real.sq_sqrt hn0
+  have hn : 0 < n := Nat.cast_pos.mpr Fintype.card_pos
   have hprob := OSSS.bernoulliWeight_isProbWeight (E := E) hp0.le hp1.le
-  have hV0 : 0 ≤ V := by
-    dsimp [V]
-    exact Probability.kkl_var_nonneg hprob f
-  have hV4 : V ≤ 1 / 4 := by
-    dsimp [V, f]
-    exact Probability.kkl_var_le_quarter _ φ
-  have hδ0 : 0 ≤ δ := by
-    dsimp [δ]
-    exact Probability.kkl_maxInfl_nonneg hprob f
-  have hδ1 : δ ≤ 1 := by
-    dsimp [δ, f]
-    exact Probability.cvg_maxInfl_le_one hp0.le hp1.le φ
-  have ha0 : 0 ≤ a := by
-    dsimp [a]
-    exact pBiasedCorrection_nonneg hp0 hp1
-  have hlog0 : 0 ≤ Real.log n := by
-    apply Real.log_nonneg
-    dsimp [n]
-    exact_mod_cast (Nat.one_le_iff_ne_zero.2 hcard.ne')
+  have hV0 : 0 ≤ V := Probability.kkl_var_nonneg hprob f
+  have ha0 : 0 ≤ a := pBiasedCorrection_nonneg hp0 hp1
+  have hlog0 : 0 ≤ Real.log n := Real.log_natCast_nonneg _
   have hden1 : 1 ≤ 1 + a * Real.log n :=
     le_add_of_nonneg_right (mul_nonneg ha0 hlog0)
+  rcases maxInfl_or_log_reciprocal_lower_bound hp0 hp1 φ with hlarge | hlog_lower
+  · have hnum0 : 0 ≤ V * Real.log n / n := div_nonneg (mul_nonneg hV0 hlog0) hn.le
+    exact (div_le_self hnum0 hden1).trans hlarge
   have hdenpos : 0 < 1 + a * Real.log n := lt_of_lt_of_le zero_lt_one hden1
-  have hL0 : 0 ≤ L := by
-    by_cases hz : δ = 0
-    · simp [L, hz]
-    · have hpos : 0 < δ := lt_of_le_of_ne hδ0 (Ne.symm hz)
-      dsimp [L]
-      exact Real.log_nonneg ((one_le_div hpos).2 hδ1)
-  have hfactor0 : 0 ≤ 1 + 2 * a * L := by
-    nlinarith [mul_nonneg ha0 hL0]
+  have hL0 : 0 ≤ L := (div_nonneg hlog0 zero_le_two).trans hlog_lower
+  have hCpos : 0 < 1 + 2 * a * L := by positivity
+  have hratio : Real.log n / (1 + a * Real.log n) ≤ (2 * L) / (1 + 2 * a * L) := by
+    apply (div_le_div_iff₀ hdenpos hCpos).2
+    linarith only [show Real.log n / 2 ≤ L from hlog_lower]
   have hnear : 2 * V * L ≤
       (1 + 2 * a * L) * Probability.totalInfl (OSSS.bernoulliWeight p) f := by
     have h := Probability.nhb_nearHalf_kkl hp0 hp1 φ
     simpa only [V, δ, L, a, pBiasedCorrection, f, mul_assoc] using h
-  have havg : Probability.totalInfl (OSSS.bernoulliWeight p) f ≤ n * δ := by
-    simpa [n, δ] using Probability.kkl_maxInfl_ge_avg
-      (OSSS.bernoulliWeight p) f
-  have hnear' : 2 * V * L ≤ (1 + 2 * a * L) * (n * δ) :=
-    hnear.trans (mul_le_mul_of_nonneg_left havg hfactor0)
-  have hlog_upper : Real.log n ≤ 2 * Real.sqrt n := by
-    have h := Real.log_natCast_le_rpow_div (Fintype.card E)
-      (show (0 : ℝ) < 1 / 2 by norm_num)
-    rw [← Real.sqrt_eq_rpow] at h
-    norm_num at h ⊢
-    simpa [n, mul_comm] using h
-  by_cases hlarge : 1 / Real.sqrt n ≤ δ
-  · have hnum0 : 0 ≤ V * Real.log n / n :=
-      div_nonneg (mul_nonneg hV0 hlog0) hn0
-    have hdivide : V * Real.log n / n / (1 + a * Real.log n)
-        ≤ V * Real.log n / n := by
-      exact (div_le_iff₀ hdenpos).2 (by
-        have := mul_le_mul_of_nonneg_left hden1 hnum0
-        nlinarith)
-    have hVL : V * Real.log n ≤ (1 / 4 : ℝ) * (2 * Real.sqrt n) :=
-      mul_le_mul hV4 hlog_upper hlog0 (by norm_num)
-    have hscale_eq : ((1 / 4 : ℝ) * (2 * Real.sqrt n)) / n
-        = 1 / (2 * Real.sqrt n) := by
-      field_simp [hn.ne', hs.ne']
-      nlinarith [hs_sq]
-    have hscale : ((1 / 4 : ℝ) * (2 * Real.sqrt n)) / n
-        ≤ 1 / Real.sqrt n := by
-      rw [hscale_eq]
-      field_simp [hs.ne']
-      nlinarith [hs]
-    calc
-      V * Real.log n / n / (1 + a * Real.log n) ≤ V * Real.log n / n := hdivide
-      _ ≤ ((1 / 4 : ℝ) * (2 * Real.sqrt n)) / n :=
-        div_le_div_of_nonneg_right hVL hn0
-      _ ≤ 1 / Real.sqrt n := hscale
-      _ ≤ δ := hlarge
-  · have hsmall : δ < 1 / Real.sqrt n := lt_of_not_ge hlarge
-    rcases hδ0.eq_or_lt with hδ | hδ
-    · have hδz : δ = 0 := hδ.symm
-      have htotal : Probability.totalInfl (OSSS.bernoulliWeight p) f ≤ n * δ := havg
-      have hpoincare : V ≤ Probability.totalInfl (OSSS.bernoulliWeight p) f := by
-        dsimp [V]
-        exact OSSS.Poincare.poincare hprob φ
-      have hV : V = 0 := by
-        have : V ≤ 0 := by simpa [hδz] using hpoincare.trans htotal
-        exact le_antisymm this hV0
-      simp [hV, hδz]
-    · have hs_le_inv : Real.sqrt n ≤ 1 / δ := by
-        rw [le_div_iff₀ hδ]
-        have hmul := (lt_div_iff₀ hs).mp hsmall
-        simpa [mul_comm] using hmul.le
-      have hlog_lower : Real.log n / 2 ≤ L := by
-        dsimp [L]
-        rw [← Real.log_sqrt hn0]
-        exact Real.log_le_log hs hs_le_inv
-      have hCpos : 0 < 1 + 2 * a * L := by positivity
-      have hratio : Real.log n / (1 + a * Real.log n)
-          ≤ (2 * L) / (1 + 2 * a * L) := by
-        apply (div_le_div_iff₀ hdenpos hCpos).2
-        have hg : Real.log n ≤ 2 * L := by linarith
-        nlinarith [hg]
-      have hratioV : V * (Real.log n / (1 + a * Real.log n))
-          ≤ V * ((2 * L) / (1 + 2 * a * L)) :=
-        mul_le_mul_of_nonneg_left hratio hV0
-      have hnearDiv : 2 * V * L / (1 + 2 * a * L) ≤ n * δ := by
-        apply (div_le_iff₀ hCpos).2
-        simpa [mul_assoc, mul_left_comm, mul_comm] using hnear'
-      have hmain : V * Real.log n / (1 + a * Real.log n) ≤ n * δ := by
-        calc
-          V * Real.log n / (1 + a * Real.log n)
-              = V * (Real.log n / (1 + a * Real.log n)) := by ring
-          _ ≤ V * ((2 * L) / (1 + 2 * a * L)) := hratioV
-          _ = 2 * V * L / (1 + 2 * a * L) := by ring
-          _ ≤ n * δ := hnearDiv
-      calc
-        V * Real.log n / n / (1 + a * Real.log n)
-            = (V * Real.log n / (1 + a * Real.log n)) / n := by ring
-        _ ≤ (n * δ) / n := div_le_div_of_nonneg_right hmain hn0
-        _ = δ := by field_simp [hn.ne']
+  rw [div_right_comm, div_le_iff₀ hn, mul_comm δ, mul_div_assoc]
+  calc
+    V * (Real.log n / (1 + a * Real.log n))
+        ≤ V * ((2 * L) / (1 + 2 * a * L)) := mul_le_mul_of_nonneg_left hratio hV0
+    _ = 2 * V * L / (1 + 2 * a * L) := by ring
+    _ ≤ Probability.totalInfl (OSSS.bernoulliWeight p) f := by
+      rw [div_le_iff₀ hCpos, mul_comm _ (1 + 2 * a * L)]
+      exact hnear
+    _ ≤ n * δ := Probability.kkl_maxInfl_ge_avg _ f
 
 /-- Corrected Kahn–Kalai–Linial bound: for a nonempty finite set `E`, `0 < p < 1` and every event
   `A ⊆ {0, 1}^E`, some coordinate `e` has influence (pivotal probability) at least
