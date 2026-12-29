@@ -11,13 +11,13 @@ The page assumes that unary predicates and variables are drawn from fixed counta
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
 
 ## Expansion
 
-The source states the result without proof, citing Theorem 1 of Janiczak's paper. A good expansion reads a proof that this problem is undecidable, adds its steps as pages and links them under Proof depends on.
+No text read proves the result. The source states it without proof as its Theorem 2.2, citing Theorem 1 of Janiczak's paper, which shows that the first-order theory of two equivalence relations meeting in the identity is undecidable; that is a statement about the theory, not about finite structures. A good expansion adds a page stating that finite satisfiability of first-order logic over two equivalence relations is undecidable, taken from a text that proves it, and links it under Proof depends on.
 
 ## Sources
 
 - B. Bollig, A. Sangnier and O. Stietel, "On the Satisfiability of Local First-Order Logics with Data", *Logical Methods in Computer Science* 20(3), 2024, paper 1, pp. 1:1–1:42, <https://doi.org/10.46298/lmcs-20(3:1)2024>; read as arXiv:2307.00831v4, <https://arxiv.org/abs/2307.00831v4>, which is the journal's typeset version with its page numbers: Section 2.2, the problem DataSat (p. 1:4), and Theorem 2.2 (p. 1:5).
-- A. Janiczak, "Undecidability of some simple formalized theories", *Fundamenta Mathematicae* 40:131–139, 1953, <https://doi.org/10.4064/fm-40-1-131-139>: Theorem 1, which the first source cites for its Theorem 2.2 (not read; unverified).
+- A. Janiczak, "Undecidability of some simple formalized theories", *Fundamenta Mathematicae* 40:131–139, 1953, <https://doi.org/10.4064/fm-40-1-131-139>, read in the publisher's scan, distributed under CC BY: Theorem 1 (p. 132), the undecidability of the first-order theory $\mathrm{T}_1$ of two equivalence relations whose intersection is the identity relation (Section 1, axioms (1)–(7)). The first source cites it for its Theorem 2.2; it concerns the theory, not satisfiability in finite structures.
