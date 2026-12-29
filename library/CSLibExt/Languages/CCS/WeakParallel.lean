@@ -33,15 +33,16 @@ Prentice Hall, 1989, Chapter 5 (ISBN 978-0-13-115007-2).
 
 @[expose] public section
 
-namespace Cslib.CCS.Process
+namespace CSLibExt.CCS.FiniteProcess
 
+open Cslib.CCS (Label)
 open Cslib.LTS
 
 variable {Name : Type*} [DecidableEq Name]
 
 /-- Silent reductions of the left component lift through a fixed parallel
 context. -/
-theorem τSTr.parallelLeft {left left' right : Process (Label Name)}
+theorem τSTr.parallelLeft {left left' right : FiniteProcess (Label Name)}
     (hclosure : (communicationLTS (Name := Name)).τSTr left left') :
     (communicationLTS (Name := Name)).τSTr
       (.parallel left right) (.parallel left' right) := by
@@ -51,7 +52,7 @@ theorem τSTr.parallelLeft {left left' right : Process (Label Name)}
 
 /-- Silent reductions of the right component lift through a fixed parallel
 context. -/
-theorem τSTr.parallelRight {left right right' : Process (Label Name)}
+theorem τSTr.parallelRight {left right right' : FiniteProcess (Label Name)}
     (hclosure : (communicationLTS (Name := Name)).τSTr right right') :
     (communicationLTS (Name := Name)).τSTr
       (.parallel left right) (.parallel left right') := by
@@ -61,7 +62,7 @@ theorem τSTr.parallelRight {left right right' : Process (Label Name)}
 
 /-- A weak transition of the left component lifts through parallel
 composition. -/
-theorem STr.parallelLeft {left left' right : Process (Label Name)}
+theorem STr.parallelLeft {left left' right : FiniteProcess (Label Name)}
     {label : Label Name}
     (hstep : (communicationLTS (Name := Name)).STr left label left') :
     (communicationLTS (Name := Name)).STr
@@ -74,7 +75,7 @@ theorem STr.parallelLeft {left left' right : Process (Label Name)}
 
 /-- A weak transition of the right component lifts through parallel
 composition. -/
-theorem STr.parallelRight {left right right' : Process (Label Name)}
+theorem STr.parallelRight {left right right' : FiniteProcess (Label Name)}
     {label : Label Name}
     (hstep : (communicationLTS (Name := Name)).STr right label right') :
     (communicationLTS (Name := Name)).STr
@@ -87,7 +88,7 @@ theorem STr.parallelRight {left right right' : Process (Label Name)}
 
 /-- A rooted weak transition of the left component lifts through a fixed
 parallel context. -/
-theorem RootedWeakStep.parallelLeft {left left' right : Process (Label Name)}
+theorem RootedWeakStep.parallelLeft {left left' right : FiniteProcess (Label Name)}
     {label : Label Name}
     (hstep : Cslib.LTS.RootedWeakStep
       (lts := communicationLTS (Name := Name)) left label left') :
@@ -100,7 +101,7 @@ theorem RootedWeakStep.parallelLeft {left left' right : Process (Label Name)}
 
 /-- A rooted weak transition of the right component lifts through a fixed
 parallel context. -/
-theorem RootedWeakStep.parallelRight {left right right' : Process (Label Name)}
+theorem RootedWeakStep.parallelRight {left right right' : FiniteProcess (Label Name)}
     {label : Label Name}
     (hstep : Cslib.LTS.RootedWeakStep
       (lts := communicationLTS (Name := Name)) right label right') :
@@ -127,7 +128,7 @@ private theorem complementary_ne_tau_right {left right : Label Name}
 closure of their parallel composition.  Silent preparation and cleanup on
 both sides are interleaved around the single communication step. -/
 theorem weakComplementary_parallel
-    {left left' right right' : Process (Label Name)}
+    {left left' right right' : FiniteProcess (Label Name)}
     {leftLabel rightLabel : Label Name}
     (hleft : (communicationLTS (Name := Name)).STr left leftLabel left')
     (hright : (communicationLTS (Name := Name)).STr right rightLabel right')
@@ -152,7 +153,7 @@ transition of their parallel composition.  Unlike the weak version, the
 result records the actual communication step and cannot collapse to an empty
 silent closure. -/
 theorem rootedComplementary_parallel
-    {left left' right right' : Process (Label Name)}
+    {left left' right right' : FiniteProcess (Label Name)}
     {leftLabel rightLabel : Label Name}
     (hleft : Cslib.LTS.RootedWeakStep (lts := (communicationLTS (Name := Name)))
       left leftLabel left')
@@ -173,10 +174,10 @@ theorem rootedComplementary_parallel
 
 /-- Match one strong transition while preserving the parallel lifting. -/
 private theorem parallelLift_matchStep
-    {leftRel rightRel : Process (Label Name) → Process (Label Name) → Prop}
+    {leftRel rightRel : FiniteProcess (Label Name) → FiniteProcess (Label Name) → Prop}
     (hleft : (communicationLTS (Name := Name)).saturate.IsHomSimulation leftRel)
     (hright : (communicationLTS (Name := Name)).saturate.IsHomSimulation rightRel)
-    {source target next : Process (Label Name)} {label : Label Name}
+    {source target next : FiniteProcess (Label Name)} {label : Label Name}
     (hrel : ParallelLift leftRel rightRel source target)
     (hstep : (communicationLTS (Name := Name)).Tr source label next) :
     ∃ next', (communicationLTS (Name := Name)).STr target label next' ∧
@@ -210,10 +211,10 @@ private theorem parallelLift_matchStep
 
 /-- Match a silent closure while preserving the parallel lifting. -/
 private theorem parallelLift_matchSilent
-    {leftRel rightRel : Process (Label Name) → Process (Label Name) → Prop}
+    {leftRel rightRel : FiniteProcess (Label Name) → FiniteProcess (Label Name) → Prop}
     (hleft : (communicationLTS (Name := Name)).saturate.IsHomSimulation leftRel)
     (hright : (communicationLTS (Name := Name)).saturate.IsHomSimulation rightRel)
-    {source target next : Process (Label Name)}
+    {source target next : FiniteProcess (Label Name)}
     (hrel : ParallelLift leftRel rightRel source target)
     (hclosure : (communicationLTS (Name := Name)).τSTr source next) :
     ∃ next', (communicationLTS (Name := Name)).τSTr target next' ∧
@@ -228,7 +229,7 @@ private theorem parallelLift_matchSilent
 
 /-- Weak simulation is preserved by the parallel relation lifting. -/
 theorem parallelLift_isWeakSimulation
-    {leftRel rightRel : Process (Label Name) → Process (Label Name) → Prop}
+    {leftRel rightRel : FiniteProcess (Label Name) → FiniteProcess (Label Name) → Prop}
     (hleft : (communicationLTS (Name := Name)).saturate.IsHomSimulation leftRel)
     (hright : (communicationLTS (Name := Name)).saturate.IsHomSimulation rightRel) :
     (communicationLTS (Name := Name)).saturate.IsHomSimulation
@@ -248,8 +249,8 @@ theorem parallelLift_isWeakSimulation
 omit [DecidableEq Name] in
 /-- Reverse a parallel lift whose component relations have been flipped. -/
 private theorem parallelLift_of_flip
-    {leftRel rightRel : Process (Label Name) → Process (Label Name) → Prop}
-    {source target : Process (Label Name)}
+    {leftRel rightRel : FiniteProcess (Label Name) → FiniteProcess (Label Name) → Prop}
+    {source target : FiniteProcess (Label Name)}
     (hrel : ParallelLift (Function.swap leftRel) (Function.swap rightRel) source target) :
     ParallelLift leftRel rightRel target source := by
   cases hrel with
@@ -259,7 +260,7 @@ private theorem parallelLift_of_flip
 
 /-- Weak bisimulation is preserved by the parallel relation lifting. -/
 theorem parallelLift_isWeakBisimulation
-    {leftRel rightRel : Process (Label Name) → Process (Label Name) → Prop}
+    {leftRel rightRel : FiniteProcess (Label Name) → FiniteProcess (Label Name) → Prop}
     (hleft : (communicationLTS (Name := Name)).IsHomWeakBisimulation leftRel)
     (hright : (communicationLTS (Name := Name)).IsHomWeakBisimulation rightRel) :
     (communicationLTS (Name := Name)).IsHomWeakBisimulation
@@ -280,7 +281,7 @@ theorem parallelLift_isWeakBisimulation
 
 /-- Parallel composition preserves weak bisimilarity componentwise. -/
 theorem parallel_weaklyBisimilar_congr
-    {left₁ left₂ right₁ right₂ : Process (Label Name)}
+    {left₁ left₂ right₁ right₂ : FiniteProcess (Label Name)}
     (hleft : (communicationLTS (Name := Name)).HomWeakBisimilarity left₁ left₂)
     (hright : (communicationLTS (Name := Name)).HomWeakBisimilarity right₁ right₂) :
     (communicationLTS (Name := Name)).HomWeakBisimilarity
@@ -295,7 +296,7 @@ parallel composition.  The communication cases use rooted matches from both
 components, so the synchronizing silent action remains observable at the
 root. -/
 theorem parallel_rootedWeaklyBisimilar_congr
-    {left₁ left₂ right₁ right₂ : Process (Label Name)}
+    {left₁ left₂ right₁ right₂ : FiniteProcess (Label Name)}
     (hleft : Cslib.LTS.RootedWeaklyBisimilar
       (lts := communicationLTS (Name := Name)) left₁ left₂)
     (hright : Cslib.LTS.RootedWeaklyBisimilar
@@ -339,7 +340,7 @@ theorem parallel_rootedWeaklyBisimilar_congr
           parallel_weaklyBisimilar_congr hleftNext hrightNext⟩
 
 /-- Commutativity of parallel composition at the weak-equivalence level. -/
-theorem parallel_comm_weaklyBisimilar (left right : Process (Label Name)) :
+theorem parallel_comm_weaklyBisimilar (left right : FiniteProcess (Label Name)) :
     (communicationLTS (Name := Name)).HomWeakBisimilarity
       (.parallel left right) (.parallel right left) :=
   HomBisimilarity.to_homWeakBisimilarity
@@ -347,7 +348,7 @@ theorem parallel_comm_weaklyBisimilar (left right : Process (Label Name)) :
 
 /-- The terminated process is a left identity for parallel composition under
 weak bisimilarity. -/
-theorem parallel_nil_left_weaklyBisimilar (process : Process (Label Name)) :
+theorem parallel_nil_left_weaklyBisimilar (process : FiniteProcess (Label Name)) :
     (communicationLTS (Name := Name)).HomWeakBisimilarity
       (.parallel .nil process) process :=
   HomBisimilarity.to_homWeakBisimilarity
@@ -355,10 +356,10 @@ theorem parallel_nil_left_weaklyBisimilar (process : Process (Label Name)) :
 
 /-- The terminated process is a right identity for parallel composition under
 weak bisimilarity. -/
-theorem parallel_nil_right_weaklyBisimilar (process : Process (Label Name)) :
+theorem parallel_nil_right_weaklyBisimilar (process : FiniteProcess (Label Name)) :
     (communicationLTS (Name := Name)).HomWeakBisimilarity
       (.parallel process .nil) process :=
   HomBisimilarity.to_homWeakBisimilarity
     (parallel_nil_right process)
 
-end Cslib.CCS.Process
+end CSLibExt.CCS.FiniteProcess

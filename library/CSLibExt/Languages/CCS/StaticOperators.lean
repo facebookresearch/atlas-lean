@@ -136,7 +136,7 @@ labels is sent to the process with static operators of the same shape: the inact
 to the inactive process, the prefix of an action $\alpha$ to a process $P$ goes to the prefix of
 $\alpha$ to the image of $P$, and a choice or a parallel composition of $P$ and $Q$ goes to the
 choice or the parallel composition of the images of $P$ and $Q$. -/
-def ofProcess : Process (Label Name) → StaticProcess Name
+def ofProcess : CSLibExt.CCS.FiniteProcess (Label Name) → StaticProcess Name
   | .nil => .nil
   | .prefix action continuation => .prefix action (ofProcess continuation)
   | .choice left right => .choice (ofProcess left) (ofProcess right)

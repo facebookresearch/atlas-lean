@@ -24,7 +24,7 @@ and exercise the congruence laws for prefix and choice.
 namespace CslibTest.CCS.WeakChoice
 
 open Cslib.LTS
-open Cslib.CCS Cslib.CCS.Process
+open CSLibExt.CCS CSLibExt.CCS.FiniteProcess
 
 inductive Action where
   | tau
@@ -36,7 +36,7 @@ open Action
 
 local instance : Cslib.HasTau Action := ⟨tau⟩
 
-abbrev Proc := Process Action
+abbrev Proc := FiniteProcess Action
 abbrev system := lts (Action := Action)
 
 def stopped : Proc := .nil

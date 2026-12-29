@@ -24,14 +24,14 @@ inversion, constructor congruence, and the parallel monoid laws.
 namespace CslibTest.Languages.CCS.Parallel
 
 open Cslib.CCS
-open Cslib.CCS.Process
+open CSLibExt.CCS.FiniteProcess
 
 inductive Channel where
   | request
   | response
   deriving DecidableEq
 
-abbrev Process := Cslib.CCS.Process (Cslib.CCS.Label Channel)
+abbrev Process := CSLibExt.CCS.FiniteProcess (Cslib.CCS.Label Channel)
 abbrev Action := Cslib.CCS.Label Channel
 
 def sender : Process :=
@@ -125,8 +125,8 @@ example (process : Process) :
     (communicationLTS (Name := Channel)).HomBisimilarity (.parallel process .nil) process :=
   parallel_nil_right process
 
-#print axioms Cslib.CCS.Process.parallel_congr
-#print axioms Cslib.CCS.Process.parallel_comm
-#print axioms Cslib.CCS.Process.parallel_nil_left
+#print axioms CSLibExt.CCS.FiniteProcess.parallel_congr
+#print axioms CSLibExt.CCS.FiniteProcess.parallel_comm
+#print axioms CSLibExt.CCS.FiniteProcess.parallel_nil_left
 
 end CslibTest.Languages.CCS.Parallel

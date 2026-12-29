@@ -29,7 +29,7 @@ syntactic normalization of processes.
 
 @[expose] public section
 
-namespace Cslib.CCS
+namespace CSLibExt.CCS
 
 variable (Action : Type*)
 
@@ -37,14 +37,14 @@ variable (Action : Type*)
 built from the inactive process $\mathbf{0}$ by action prefix $a.P$ (an action $a \in A$
 followed by a process $P$), nondeterministic choice $P + Q$, and parallel composition
 $P \mid Q$. -/
-inductive Process where
+inductive FiniteProcess where
   | nil
-  | prefix (action : Action) (continuation : Process)
-  | choice (left right : Process)
-  | parallel (left right : Process)
+  | prefix (action : Action) (continuation : FiniteProcess)
+  | choice (left right : FiniteProcess)
+  | parallel (left right : FiniteProcess)
   deriving DecidableEq
 
-namespace Process
+namespace FiniteProcess
 
 variable {Action}
 
@@ -57,22 +57,22 @@ $Q + P \xrightarrow{a} P'$, $P \mid Q \xrightarrow{a} P' \mid Q$ and
 $Q \mid P \xrightarrow{a} Q \mid P'$; and if $P \xrightarrow{a} P'$, $Q \xrightarrow{b} Q'$ and
 $\sigma(a, b) = c$, then $P \mid Q \xrightarrow{c} P' \mid Q'$. -/
 inductive RawStep (synchronize : Action → Action → Option Action) :
-    Process Action → Action → Process Action → Prop
-  | prefix (action : Action) (continuation : Process Action) :
+    FiniteProcess Action → Action → FiniteProcess Action → Prop
+  | prefix (action : Action) (continuation : FiniteProcess Action) :
       RawStep synchronize (.prefix action continuation) action continuation
-  | choiceLeft {left right next : Process Action} {action : Action}
+  | choiceLeft {left right next : FiniteProcess Action} {action : Action}
       (step : RawStep synchronize left action next) :
       RawStep synchronize (.choice left right) action next
-  | choiceRight {left right next : Process Action} {action : Action}
+  | choiceRight {left right next : FiniteProcess Action} {action : Action}
       (step : RawStep synchronize right action next) :
       RawStep synchronize (.choice left right) action next
-  | parallelLeft {left right next : Process Action} {action : Action}
+  | parallelLeft {left right next : FiniteProcess Action} {action : Action}
       (step : RawStep synchronize left action next) :
       RawStep synchronize (.parallel left right) action (.parallel next right)
-  | parallelRight {left right next : Process Action} {action : Action}
+  | parallelRight {left right next : FiniteProcess Action} {action : Action}
       (step : RawStep synchronize right action next) :
       RawStep synchronize (.parallel left right) action (.parallel left next)
-  | communicate {left right left' right' : Process Action}
+  | communicate {left right left' right' : FiniteProcess Action}
       {leftAction rightAction result : Action}
       (leftStep : RawStep synchronize left leftAction left')
       (rightStep : RawStep synchronize right rightAction right')
@@ -84,22 +84,22 @@ $P \xrightarrow{a} P'$ on finite CCS processes is the operational semantics of f
 synchronization function is undefined on every pair of actions. Thus prefix and choice move as
 usual, and a parallel composition $P \mid Q$ moves only by letting one of $P$ and $Q$ move;
 there are no communication steps. -/
-abbrev Step : Process Action → Action → Process Action → Prop :=
+abbrev Step : FiniteProcess Action → Action → FiniteProcess Action → Prop :=
   RawStep (fun _ _ => none)
 
 /-- **Labelled transition system of finite CCS.** The labelled transition system whose states are
 the finite CCS processes, whose labels are the actions, and whose transitions $P \xrightarrow{a} P'$
 are those of the communication-free operational semantics of finite CCS. -/
-def lts : Cslib.LTS (Process Action) Action := ⟨Step⟩
+def lts : Cslib.LTS (FiniteProcess Action) Action := ⟨Step⟩
 
 open Cslib.LTS
 
-theorem nil_no_step {action : Action} {next : Process Action} :
+theorem nil_no_step {action : Action} {next : FiniteProcess Action} :
     ¬Step .nil action next := by
   intro h
   cases h
 
-theorem prefix_step_iff {head action : Action} {continuation next : Process Action} :
+theorem prefix_step_iff {head action : Action} {continuation next : FiniteProcess Action} :
     Step (.prefix head continuation) action next ↔
       action = head ∧ next = continuation := by
   constructor
@@ -109,7 +109,7 @@ theorem prefix_step_iff {head action : Action} {continuation next : Process Acti
   · rintro ⟨rfl, rfl⟩
     exact .prefix _ _
 
-theorem choice_step_iff {left right next : Process Action} {action : Action} :
+theorem choice_step_iff {left right next : FiniteProcess Action} {action : Action} :
     Step (.choice left right) action next ↔
       Step left action next ∨ Step right action next := by
   constructor
@@ -125,8 +125,8 @@ theorem choice_step_iff {left right next : Process Action} {action : Action} :
 write $P_1 + P_2$ for the nondeterministic choice of $P_1$ and $P_2$. The choice lift of $R$
 and $S$ relates $P$ to $Q$ exactly when $R(P, Q)$ holds, or $S(P, Q)$ holds, or $P = P_1 + P_2$
 and $Q = Q_1 + Q_2$ with $R(P_1, Q_1)$ and $S(P_2, Q_2)$. -/
-inductive ChoiceLift (leftRel rightRel : Process Action → Process Action → Prop) :
-    Process Action → Process Action → Prop
+inductive ChoiceLift (leftRel rightRel : FiniteProcess Action → FiniteProcess Action → Prop) :
+    FiniteProcess Action → FiniteProcess Action → Prop
   | left {left₁ left₂} (relation : leftRel left₁ left₂) :
       ChoiceLift leftRel rightRel left₁ left₂
   | right {right₁ right₂} (relation : rightRel right₁ right₂) :
@@ -135,7 +135,8 @@ inductive ChoiceLift (leftRel rightRel : Process Action → Process Action → P
       (left : leftRel left₁ left₂) (right : rightRel right₁ right₂) :
       ChoiceLift leftRel rightRel (.choice left₁ right₁) (.choice left₂ right₂)
 
-theorem choiceLift_isSimulation {leftRel rightRel : Process Action → Process Action → Prop}
+theorem choiceLift_isSimulation
+    {leftRel rightRel : FiniteProcess Action → FiniteProcess Action → Prop}
     (hleft : (lts (Action := Action)).IsHomSimulation leftRel)
     (hright : (lts (Action := Action)).IsHomSimulation rightRel) :
     (lts (Action := Action)).IsHomSimulation (ChoiceLift leftRel rightRel) := by
@@ -156,7 +157,8 @@ theorem choiceLift_isSimulation {leftRel rightRel : Process Action → Process A
       · obtain ⟨next', hnext', hrel'⟩ := hright.follow hrightRel hstep
         exact ⟨next', .choiceRight hnext', .right hrel'⟩
 
-theorem choiceLift_isBisimulation {leftRel rightRel : Process Action → Process Action → Prop}
+theorem choiceLift_isBisimulation
+    {leftRel rightRel : FiniteProcess Action → FiniteProcess Action → Prop}
     (hleft : (lts (Action := Action)).IsHomBisimulation leftRel)
     (hright : (lts (Action := Action)).IsHomBisimulation rightRel) :
     (lts (Action := Action)).IsHomBisimulation (ChoiceLift leftRel rightRel) := by
@@ -195,7 +197,7 @@ theorem choiceLift_isBisimulation {leftRel rightRel : Process Action → Process
       · obtain ⟨next', hnext', hrel'⟩ := (hright hrightRel action).2 next hstep
         exact ⟨next', .choiceRight hnext', .right hrel'⟩
 
-theorem choice_congr {left₁ left₂ right₁ right₂ : Process Action}
+theorem choice_congr {left₁ left₂ right₁ right₂ : FiniteProcess Action}
     (hleft : (lts (Action := Action)).HomBisimilarity left₁ left₂)
     (hright : (lts (Action := Action)).HomBisimilarity right₁ right₂) :
     (lts (Action := Action)).HomBisimilarity (.choice left₁ right₁) (.choice left₂ right₂) := by
@@ -207,11 +209,11 @@ theorem choice_congr {left₁ left₂ right₁ right₂ : Process Action}
 /-- **Prefix preserves strong bisimilarity.** For every action $a$ and all finite CCS processes
 $P$ and $Q$, if $P$ and $Q$ are strongly bisimilar in the labelled transition system of finite
 CCS, then the prefixed processes $a.P$ and $a.Q$ are strongly bisimilar there as well. -/
-theorem prefix_congr (action : Action) {left right : Process Action}
+theorem prefix_congr (action : Action) {left right : FiniteProcess Action}
     (hcontinuation : (lts (Action := Action)).HomBisimilarity left right) :
     (lts (Action := Action)).HomBisimilarity (.prefix action left) (.prefix action right) := by
   obtain ⟨relation, hrel, hbisim⟩ := hcontinuation
-  let prefixed : Process Action → Process Action → Prop := fun p q =>
+  let prefixed : FiniteProcess Action → FiniteProcess Action → Prop := fun p q =>
     (p = .prefix action left ∧ q = .prefix action right) ∨ relation p q
   have hbisim' : (lts (Action := Action)).IsHomBisimulation prefixed := by
     intro p q hpq label
@@ -235,12 +237,12 @@ its equation closure relates $P$ to $Q$ exactly when $P = Q$ or $E(P, Q)$; that 
 reflexive closure of $E$.
 
 It is used to prove the algebraic laws of nondeterministic choice up to strong bisimilarity. -/
-def EquationClosure (equation : Process Action → Process Action → Prop) :
-    Process Action → Process Action → Prop :=
+def EquationClosure (equation : FiniteProcess Action → FiniteProcess Action → Prop) :
+    FiniteProcess Action → FiniteProcess Action → Prop :=
   fun left right => left = right ∨ equation left right
 
 theorem equationClosure_isBisimulation
-    {equation : Process Action → Process Action → Prop}
+    {equation : FiniteProcess Action → FiniteProcess Action → Prop}
     (hforward : ∀ ⦃left right action next⦄,
       equation left right → Step left action next → Step right action next)
     (hbackward : ∀ ⦃left right action next⦄,
@@ -257,9 +259,9 @@ theorem equationClosure_isBisimulation
     · exact ⟨next, hstep, Or.inl rfl⟩
     · exact ⟨next, hbackward hrel hstep, Or.inl rfl⟩
 
-theorem choice_comm (left right : Process Action) :
+theorem choice_comm (left right : FiniteProcess Action) :
     (lts (Action := Action)).HomBisimilarity (.choice left right) (.choice right left) := by
-  let equation : Process Action → Process Action → Prop := fun p q =>
+  let equation : FiniteProcess Action → FiniteProcess Action → Prop := fun p q =>
     p = .choice left right ∧ q = .choice right left
   refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩, equationClosure_isBisimulation ?_ ?_⟩
   · rintro p q action next ⟨rfl, rfl⟩ hstep
@@ -269,9 +271,9 @@ theorem choice_comm (left right : Process Action) :
     rw [choice_step_iff] at hstep ⊢
     exact hstep.symm
 
-theorem choice_nil_left (process : Process Action) :
+theorem choice_nil_left (process : FiniteProcess Action) :
     (lts (Action := Action)).HomBisimilarity (.choice .nil process) process := by
-  let equation : Process Action → Process Action → Prop := fun p q =>
+  let equation : FiniteProcess Action → FiniteProcess Action → Prop := fun p q =>
     p = .choice .nil process ∧ q = process
   refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩, equationClosure_isBisimulation ?_ ?_⟩
   · rintro p q action next ⟨rfl, rfl⟩ hstep
@@ -282,13 +284,13 @@ theorem choice_nil_left (process : Process Action) :
   · rintro p q action next ⟨rfl, rfl⟩ hstep
     exact .choiceRight hstep
 
-theorem choice_nil_right (process : Process Action) :
+theorem choice_nil_right (process : FiniteProcess Action) :
     (lts (Action := Action)).HomBisimilarity (.choice process .nil) process := by
   exact (choice_comm process .nil).trans (choice_nil_left process)
 
-theorem choice_idem (process : Process Action) :
+theorem choice_idem (process : FiniteProcess Action) :
     (lts (Action := Action)).HomBisimilarity (.choice process process) process := by
-  let equation : Process Action → Process Action → Prop := fun p q =>
+  let equation : FiniteProcess Action → FiniteProcess Action → Prop := fun p q =>
     p = .choice process process ∧ q = process
   refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩, equationClosure_isBisimulation ?_ ?_⟩
   · rintro p q action next ⟨rfl, rfl⟩ hstep
@@ -297,11 +299,11 @@ theorem choice_idem (process : Process Action) :
   · rintro p q action next ⟨rfl, rfl⟩ hstep
     exact .choiceLeft hstep
 
-theorem choice_assoc (first second third : Process Action) :
+theorem choice_assoc (first second third : FiniteProcess Action) :
     (lts (Action := Action)).HomBisimilarity
       (.choice (.choice first second) third)
       (.choice first (.choice second third)) := by
-  let equation : Process Action → Process Action → Prop := fun p q =>
+  let equation : FiniteProcess Action → FiniteProcess Action → Prop := fun p q =>
     p = .choice (.choice first second) third ∧
       q = .choice first (.choice second third)
   refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩, equationClosure_isBisimulation ?_ ?_⟩
@@ -314,6 +316,6 @@ theorem choice_assoc (first second third : Process Action) :
     exact hstep.elim (fun hf => Or.inl (Or.inl hf))
       (fun h => h.elim (fun hs => Or.inl (Or.inr hs)) Or.inr)
 
-end Process
+end FiniteProcess
 
-end Cslib.CCS
+end CSLibExt.CCS
