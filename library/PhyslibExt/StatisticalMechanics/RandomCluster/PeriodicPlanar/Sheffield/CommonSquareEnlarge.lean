@@ -94,188 +94,50 @@ lemma PeriodicPlaneEmbedding.ConnectorReadyCommonSquareData.exists_enlarge
     if i = 1 then -(delta n : Int) else 0
   let zTop : Nat -> Site 2 := fun n i =>
     if i = 1 then (delta n : Int) else 0
-  let baseLeft : Nat -> Site 2 := fun n => data.baseLeft n + zLeft n
-  let baseRight : Nat -> Site 2 := fun n => data.baseRight n + zRight n
-  let baseBottom : Nat -> Site 2 := fun n => data.baseBottom n + zBottom n
-  let baseTop : Nat -> Site 2 := fun n => data.baseTop n + zTop n
   have hdelta (n : Nat) : (delta n : Real) = M' n - data.M n := Nat.cast_sub (hM n)
   have hcast (n : Nat) : (data.M n : Real) <= M' n := by
     exact_mod_cast hM n
-  have hconnectorLeft (n : Nat) :
-      P.shift (baseLeft n) ''
-          (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
-        E.rectVertices (-(M' n : Real)) (M' n : Real)
-          (-(M' n : Real)) (M' n : Real) :=
-    E.shift_add_image_subset_rectVertices (data.connectorLeft n) fun i => by
-      fin_cases i <;> simp [zLeft, hcast n]
-      linarith [hdelta n]
-  have hconnectorRight (n : Nat) :
-      P.shift (baseRight n) ''
-          (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
-        E.rectVertices (-(M' n : Real)) (M' n : Real)
-          (-(M' n : Real)) (M' n : Real) :=
-    E.shift_add_image_subset_rectVertices (data.connectorRight n) fun i => by
-      fin_cases i <;> simp [zRight, hcast n]
-      linarith [hdelta n]
-  have hconnectorBottom (n : Nat) :
-      P.shift (baseBottom n) ''
-          (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
-        E.rectVertices (-(M' n : Real)) (M' n : Real)
-          (-(M' n : Real)) (M' n : Real) :=
-    E.shift_add_image_subset_rectVertices (data.connectorBottom n) fun i => by
-      fin_cases i <;> simp [zBottom, hcast n]
-      linarith [hdelta n]
-  have hconnectorTop (n : Nat) :
-      P.shift (baseTop n) ''
-          (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
-        E.rectVertices (-(M' n : Real)) (M' n : Real)
-          (-(M' n : Real)) (M' n : Real) :=
-    E.shift_add_image_subset_rectVertices (data.connectorTop n) fun i => by
-      fin_cases i <;> simp [zTop, hcast n]
-      linarith [hdelta n]
-  let left : Nat -> Real := fun n => mu.real
-    (E.rectSideConnectionEvent (-(M' n : Real)) (M' n : Real)
-      (-(M' n : Real)) (M' n : Real)
-      (P.shift (baseLeft n) '' (P.orbitBox n : Set V))
-      (E.rectLeftBoundaryVertices (-(M' n : Real)) (M' n : Real)
-        (-(M' n : Real)) (M' n : Real)))
-  have hleftLower (n : Nat) :
-      mu.real (E.rectSideConnectionEvent
-        (-(data.M n : Real)) (data.M n : Real)
-        (-(data.M n : Real)) (data.M n : Real)
-        (P.shift (data.baseLeft n) '' (P.orbitBox n : Set V))
-        (E.rectLeftBoundaryVertices
-          (-(data.M n : Real)) (data.M n : Real)
-          (-(data.M n : Real)) (data.M n : Real))) <= left n := by
-    have ht := E.rectLeftConnection_translate_measureReal_eq mu hTI
-      (zLeft n) (-(data.M n : Real)) (data.M n : Real)
-      (-(data.M n : Real)) (data.M n : Real)
-      (P.shift (data.baseLeft n) '' (P.orbitBox n : Set V))
-    have hactive : -(data.M n : Real) + (zLeft n 0 : Int) =
-        -(M' n : Real) := by
-      simp [zLeft]
-      linarith [hdelta n]
-    rw [P.shift_image_shift] at ht
-    rw [← ht, hactive]
-    exact measureReal_mono
-      (E.rectLeftConnectionEvent_mono_otherBounds _
-        (by simp [zLeft]; linarith [hcast n])
-        (by simpa [zLeft] using hcast n)
-        (by simpa [zLeft] using hcast n))
-  have hleftLimit : Tendsto left atTop (nhds 1) :=
-    data.leftLimit.squeeze tendsto_const_nhds hleftLower
-      (fun n => measureReal_le_one)
-
-  let right : Nat -> Real := fun n => mu.real
-    (E.rectSideConnectionEvent (-(M' n : Real)) (M' n : Real)
-      (-(M' n : Real)) (M' n : Real)
-      (P.shift (baseRight n) '' (P.orbitBox n : Set V))
-      (E.rectRightBoundaryVertices (-(M' n : Real)) (M' n : Real)
-        (-(M' n : Real)) (M' n : Real)))
-  let bottom : Nat -> Real := fun n => mu.real
-    (E.rectSideConnectionEvent (-(M' n : Real)) (M' n : Real)
-      (-(M' n : Real)) (M' n : Real)
-      (P.shift (baseBottom n) '' (P.orbitBox n : Set V))
-      (E.rectBottomBoundaryVertices (-(M' n : Real)) (M' n : Real)
-        (-(M' n : Real)) (M' n : Real)))
-  let top : Nat -> Real := fun n => mu.real
-    (E.rectSideConnectionEvent (-(M' n : Real)) (M' n : Real)
-      (-(M' n : Real)) (M' n : Real)
-      (P.shift (baseTop n) '' (P.orbitBox n : Set V))
-      (E.rectTopBoundaryVertices (-(M' n : Real)) (M' n : Real)
-        (-(M' n : Real)) (M' n : Real)))
-  have hrightLower (n : Nat) :
-      mu.real (E.rectSideConnectionEvent
-        (-(data.M n : Real)) (data.M n : Real)
-        (-(data.M n : Real)) (data.M n : Real)
-        (P.shift (data.baseRight n) '' (P.orbitBox n : Set V))
-        (E.rectRightBoundaryVertices
-          (-(data.M n : Real)) (data.M n : Real)
-          (-(data.M n : Real)) (data.M n : Real))) <= right n := by
-    have ht := E.rectRightConnection_translate_measureReal_eq mu hTI
-      (zRight n) (-(data.M n : Real)) (data.M n : Real)
-      (-(data.M n : Real)) (data.M n : Real)
-      (P.shift (data.baseRight n) '' (P.orbitBox n : Set V))
-    have hactive : (data.M n : Real) + (zRight n 0 : Int) =
-        (M' n : Real) := by
-      simp [zRight]
-      linarith [hdelta n]
-    rw [P.shift_image_shift] at ht
-    rw [← ht, hactive]
-    exact measureReal_mono
-      (E.rectRightConnectionEvent_mono_otherBounds _
-        (by simp [zRight]; linarith [hcast n])
-        (by simpa [zRight] using hcast n)
-        (by simpa [zRight] using hcast n))
-  have hbottomLower (n : Nat) :
-      mu.real (E.rectSideConnectionEvent
-        (-(data.M n : Real)) (data.M n : Real)
-        (-(data.M n : Real)) (data.M n : Real)
-        (P.shift (data.baseBottom n) '' (P.orbitBox n : Set V))
-        (E.rectBottomBoundaryVertices
-          (-(data.M n : Real)) (data.M n : Real)
-          (-(data.M n : Real)) (data.M n : Real))) <= bottom n := by
-    have ht := E.rectBottomConnection_translate_measureReal_eq mu hTI
-      (zBottom n) (-(data.M n : Real)) (data.M n : Real)
-      (-(data.M n : Real)) (data.M n : Real)
-      (P.shift (data.baseBottom n) '' (P.orbitBox n : Set V))
-    have hactive : -(data.M n : Real) + (zBottom n 1 : Int) =
-        -(M' n : Real) := by
-      simp [zBottom]
-      linarith [hdelta n]
-    rw [P.shift_image_shift] at ht
-    rw [← ht, hactive]
-    exact measureReal_mono
-      (E.rectBottomConnectionEvent_mono_otherBounds _
-        (by simpa [zBottom] using hcast n)
-        (by simpa [zBottom] using hcast n)
-        (by simp [zBottom]; linarith [hcast n]))
-  have htopLower (n : Nat) :
-      mu.real (E.rectSideConnectionEvent
-        (-(data.M n : Real)) (data.M n : Real)
-        (-(data.M n : Real)) (data.M n : Real)
-        (P.shift (data.baseTop n) '' (P.orbitBox n : Set V))
-        (E.rectTopBoundaryVertices
-          (-(data.M n : Real)) (data.M n : Real)
-          (-(data.M n : Real)) (data.M n : Real))) <= top n := by
-    have ht := E.rectTopConnection_translate_measureReal_eq mu hTI
-      (zTop n) (-(data.M n : Real)) (data.M n : Real)
-      (-(data.M n : Real)) (data.M n : Real)
-      (P.shift (data.baseTop n) '' (P.orbitBox n : Set V))
-    have hactive : (data.M n : Real) + (zTop n 1 : Int) =
-        (M' n : Real) := by
-      simp [zTop]
-      linarith [hdelta n]
-    rw [P.shift_image_shift] at ht
-    rw [← ht, hactive]
-    exact measureReal_mono
-      (E.rectTopConnectionEvent_mono_otherBounds _
-        (by simpa [zTop] using hcast n)
-        (by simpa [zTop] using hcast n)
-        (by simp [zTop]; linarith [hcast n]))
-  have hrightLimit : Tendsto right atTop (nhds 1) :=
-    data.rightLimit.squeeze tendsto_const_nhds hrightLower
-      (fun n => measureReal_le_one)
-  have hbottomLimit : Tendsto bottom atTop (nhds 1) :=
-    data.bottomLimit.squeeze tendsto_const_nhds hbottomLower
-      (fun n => measureReal_le_one)
-  have htopLimit : Tendsto top atTop (nhds 1) :=
-    data.topLimit.squeeze tendsto_const_nhds htopLower
-      (fun n => measureReal_le_one)
+  have hadd (n : Nat) : (data.M n : Real) + delta n = M' n := by
+    rw [hdelta, add_sub_cancel]
   refine ⟨{
     M := M'
-    baseLeft := baseLeft
-    baseRight := baseRight
-    baseBottom := baseBottom
-    baseTop := baseTop
-    connectorLeft := hconnectorLeft
-    connectorRight := hconnectorRight
-    connectorBottom := hconnectorBottom
-    connectorTop := hconnectorTop
-    leftLimit := hleftLimit
-    rightLimit := hrightLimit
-    bottomLimit := hbottomLimit
-    topLimit := htopLimit }, rfl⟩
+    baseLeft := fun n => data.baseLeft n + zLeft n
+    baseRight := fun n => data.baseRight n + zRight n
+    baseBottom := fun n => data.baseBottom n + zBottom n
+    baseTop := fun n => data.baseTop n + zTop n
+    connectorLeft := fun n => E.shift_add_image_subset_rectVertices (data.connectorLeft n)
+      fun i => by fin_cases i <;> simp [zLeft, ← hdelta n]
+    connectorRight := fun n => E.shift_add_image_subset_rectVertices (data.connectorRight n)
+      fun i => by fin_cases i <;> simp [zRight, ← hdelta n]
+    connectorBottom := fun n => E.shift_add_image_subset_rectVertices (data.connectorBottom n)
+      fun i => by fin_cases i <;> simp [zBottom, ← hdelta n]
+    connectorTop := fun n => E.shift_add_image_subset_rectVertices (data.connectorTop n)
+      fun i => by fin_cases i <;> simp [zTop, ← hdelta n]
+    leftLimit := data.leftLimit.squeeze tendsto_const_nhds ?_ (fun _ => measureReal_le_one)
+    rightLimit := data.rightLimit.squeeze tendsto_const_nhds ?_ (fun _ => measureReal_le_one)
+    bottomLimit := data.bottomLimit.squeeze tendsto_const_nhds ?_ (fun _ => measureReal_le_one)
+    topLimit := data.topLimit.squeeze tendsto_const_nhds ?_ (fun _ => measureReal_le_one) }, rfl⟩
+  all_goals
+    intro n
+    dsimp only
+  · rw [← E.rectLeftConnection_translate_measureReal_eq mu hTI (zLeft n), P.shift_image_shift]
+    simp only [zLeft, one_ne_zero, ↓reduceIte, Int.cast_zero, add_zero, Int.cast_neg,
+      Int.cast_natCast, ← neg_add, hadd]
+    exact measureReal_mono (E.rectLeftConnectionEvent_mono_otherBounds _
+      (by linarith [hcast n, hadd n]) (neg_le_neg (hcast n)) (hcast n))
+  · rw [← E.rectRightConnection_translate_measureReal_eq mu hTI (zRight n), P.shift_image_shift]
+    simp only [zRight, one_ne_zero, ↓reduceIte, Int.cast_zero, add_zero, Int.cast_natCast, hadd]
+    exact measureReal_mono (E.rectRightConnectionEvent_mono_otherBounds _
+      (by linarith [hcast n, hadd n]) (neg_le_neg (hcast n)) (hcast n))
+  · rw [← E.rectBottomConnection_translate_measureReal_eq mu hTI (zBottom n), P.shift_image_shift]
+    simp only [zBottom, zero_ne_one, ↓reduceIte, Int.cast_zero, add_zero, Int.cast_neg,
+      Int.cast_natCast, ← neg_add, hadd]
+    exact measureReal_mono (E.rectBottomConnectionEvent_mono_otherBounds _
+      (neg_le_neg (hcast n)) (hcast n) (by linarith [hcast n, hadd n]))
+  · rw [← E.rectTopConnection_translate_measureReal_eq mu hTI (zTop n), P.shift_image_shift]
+    simp only [zTop, zero_ne_one, ↓reduceIte, Int.cast_zero, add_zero, Int.cast_natCast, hadd]
+    exact measureReal_mono (E.rectTopConnectionEvent_mono_otherBounds _
+      (neg_le_neg (hcast n)) (hcast n) (by linarith [hcast n, hadd n]))
 
 /-! ## B. A common size for primal and dual families -/
 
