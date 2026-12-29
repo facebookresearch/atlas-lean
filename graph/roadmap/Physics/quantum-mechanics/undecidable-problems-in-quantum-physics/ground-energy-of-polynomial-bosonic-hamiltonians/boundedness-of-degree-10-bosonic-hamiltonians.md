@@ -16,7 +16,7 @@ By contrast, boundedness is decidable in polynomial time for Gaussian Hamiltonia
 
 ## Proof depends on
 
-- [The ground energy of degree-8 bosonic Hamiltonians is undecidable](ground-energy-of-degree-8-bosonic-hamiltonians.md)
+- [The ground energy of degree-8 bosonic Hamiltonians is undecidable](degree-8-bosonic-ground-energy-is-undecidable.md)
 - [Eigenvalues $m=0,1,\ldots$ of the one-mode number operator on Hermite functions (oscillator energies $2m+1$ at unit frequency)](../../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/cartesian-hermite-eigenbases/energy-of-each-hermite-factor.md)
 - [Orthonormality of the Cartesian oscillator eigenstates](../../harmonic-oscillator-eigenstates/eigenstates-orthonormal-of-one-dim.md)
 - [The finite span of the unit-width Hermite functions](../../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/cartesian-hermite-eigenbases/finite-span-of-hermite-gaussian-factors.md)
