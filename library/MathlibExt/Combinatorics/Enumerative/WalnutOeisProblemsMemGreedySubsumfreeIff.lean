@@ -110,40 +110,6 @@ private theorem mem_below_iff_cond (x y z m k : ℕ) (hkm : k < m) :
       · intro h
         exact Or.inl ((ih k hkm2).mpr h)
 
-private theorem add_add_mod (a b c p : ℕ) : (a + b + c) % p = (a % p + b % p + c % p) % p := by
-  rw [Nat.add_mod (a + b) c p, Nat.add_mod a b p, Nat.mod_add_mod]
-
-private theorem sub_mod_eq (m s p : ℕ) (hp : 0 < p) (hs : s < p) (hle : s ≤ m) :
-    (m - s) % p = (m % p + p - s) % p := by
-  have hm : m - s + s = m := Nat.sub_add_cancel hle
-  have hs_mod : s % p = s := Nat.mod_eq_of_lt hs
-  have ht_lt : (m - s) % p < p := Nat.mod_lt _ hp
-  have hmod : ((m - s) % p + s) % p = m % p := by
-    have h1 : (m - s + s) % p = m % p := by rw [hm]
-    have h2 : (m - s + s) % p = ((m - s) % p + s % p) % p := Nat.add_mod (m - s) s p
-    rw [hs_mod] at h2
-    rw [h1] at h2
-    exact h2.symm
-  by_cases hle2 : (m - s) % p + s < p
-  · have h3 : ((m - s) % p + s) % p = (m - s) % p + s := Nat.mod_eq_of_lt hle2
-    rw [h3] at hmod
-    have h4 : m % p + p - s = (m - s) % p + p := by omega
-    rw [h4]
-    have h7 : (m - s) % p + p = (m - s) % p + p * 1 := by omega
-    rw [h7, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt ht_lt]
-  · have hge : p ≤ (m - s) % p + s := by omega
-    have hsub_lt : (m - s) % p + s - p < p := by omega
-    have h11 : ((m - s) % p + s) % p = (((m - s) % p + s - p) + p) % p := by
-      congr 1
-      omega
-    have hmod2 : ((m - s) % p + s) % p = (m - s) % p + s - p := by
-      rw [h11]
-      have h12 : (m - s) % p + s - p + p = ((m - s) % p + s - p) + p * 1 := by omega
-      rw [h12, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hsub_lt]
-    rw [hmod2] at hmod
-    have h9 : m % p + p - s = (m - s) % p := by omega
-    rw [h9, Nat.mod_eq_of_lt ht_lt]
-
 private theorem all_mem_of_checks (x y z : ℕ) (E R : Finset ℕ) (p B : ℕ)
     (base : Finset ℕ) (pairs : Finset (ℕ × ℕ)) (hp : 0 < p)
     (hxB : x < B) (hyB : y < B) (hzB : z < B)
@@ -163,191 +129,60 @@ private theorem all_mem_of_checks (x y z : ℕ) (E R : Finset ℕ) (p B : ℕ)
       (a ∈ E ∨ a % p ∈ R) → (b ∈ E ∨ b % p ∈ R) → (c ∈ E ∨ c % p ∈ R) →
       a < b → b < c → a + b + c = m → False := by
     intro m hmB hmR a b c ha hb hc hlt1 hlt2 hsum
-    have hmod : (a + b + c) % p = (a % p + b % p + c % p) % p := add_add_mod a b c p
-    have hsum_mod : (a % p + b % p + c % p) % p = m % p := by
-      rw [← hmod, hsum]
-    rcases ha with haE | haR
-    · rcases hb with hbE | hbR
-      · rcases hc with hcE | hcR
-        · have hsum_lt := hE_sum a haE b hbE c hcE hlt1 hlt2
-          omega
-        · have hab : a ≠ b := ne_of_lt hlt1
-          have ha_lt : a < p := hE_lt_p a haE
-          have hb_lt : b < p := hE_lt_p b hbE
-          have ha_mod : a % p = a := Nat.mod_eq_of_lt ha_lt
-          have hb_mod : b % p = b := Nat.mod_eq_of_lt hb_lt
-          rw [ha_mod, hb_mod] at hsum_mod
-          have hmem : (a + b + c % p) % p ∈ R := by
-            rw [hsum_mod]; exact hmR
-          exact (hn2 a haE b hbE hab _ hcR) hmem
-      · rcases hc with hcE | hcR
-        · have hac : a ≠ c := by omega
-          have ha_lt : a < p := hE_lt_p a haE
-          have hc_lt : c < p := hE_lt_p c hcE
-          have ha_mod : a % p = a := Nat.mod_eq_of_lt ha_lt
-          have hc_mod : c % p = c := Nat.mod_eq_of_lt hc_lt
-          rw [ha_mod, hc_mod] at hsum_mod
-          have hcomm : a + b % p + c = a + c + b % p := by omega
-          rw [hcomm] at hsum_mod
-          have hmem : (a + c + b % p) % p ∈ R := by
-            rw [hsum_mod]; exact hmR
-          exact (hn2 a haE c hcE hac _ hbR) hmem
-        · have ha_lt : a < p := hE_lt_p a haE
-          have ha_mod : a % p = a := Nat.mod_eq_of_lt ha_lt
-          rw [ha_mod] at hsum_mod
-          have hmem : (a + b % p + c % p) % p ∈ R := by
-            rw [hsum_mod]; exact hmR
-          exact (hn1 a haE _ hbR _ hcR) hmem
-    · rcases hb with hbE | hbR
-      · rcases hc with hcE | hcR
-        · have hbc : b ≠ c := ne_of_lt hlt2
-          have hb_lt : b < p := hE_lt_p b hbE
-          have hc_lt : c < p := hE_lt_p c hcE
-          have hb_mod : b % p = b := Nat.mod_eq_of_lt hb_lt
-          have hc_mod : c % p = c := Nat.mod_eq_of_lt hc_lt
-          rw [hb_mod, hc_mod] at hsum_mod
-          have hcomm : a % p + b + c = b + c + a % p := by omega
-          rw [hcomm] at hsum_mod
-          have hmem : (b + c + a % p) % p ∈ R := by
-            rw [hsum_mod]; exact hmR
-          exact (hn2 b hbE c hcE hbc _ haR) hmem
-        · have hb_lt : b < p := hE_lt_p b hbE
-          have hb_mod : b % p = b := Nat.mod_eq_of_lt hb_lt
-          rw [hb_mod] at hsum_mod
-          have hcomm : a % p + b + c % p = b + a % p + c % p := by omega
-          rw [hcomm] at hsum_mod
-          have hmem : (b + a % p + c % p) % p ∈ R := by
-            rw [hsum_mod]; exact hmR
-          exact (hn1 b hbE _ haR _ hcR) hmem
-      · rcases hc with hcE | hcR
-        · have hc_lt : c < p := hE_lt_p c hcE
-          have hc_mod : c % p = c := Nat.mod_eq_of_lt hc_lt
-          rw [hc_mod] at hsum_mod
-          have hcomm : a % p + b % p + c = c + a % p + b % p := by omega
-          rw [hcomm] at hsum_mod
-          have hmem : (c + a % p + b % p) % p ∈ R := by
-            rw [hsum_mod]; exact hmR
-          exact (hn1 c hcE _ haR _ hbR) hmem
-        · have hmem : (a % p + b % p + c % p) % p ∈ R := by
-            rw [hsum_mod]; exact hmR
-          exact (hn0 _ haR _ hbR _ hcR) hmem
+    rw [← hsum, Nat.add_mod (a + b) c, Nat.add_mod a b, Nat.mod_add_mod] at hmR
+    have modE (s : ℕ) (hs : s ∈ E) : s % p = s := Nat.mod_eq_of_lt (hE_lt_p s hs)
+    rcases ha, hb, hc with ⟨haE | haR, hbE | hbR, hcE | hcR⟩
+    · exact (Nat.not_lt_of_ge hmB) (hsum ▸ hE_sum a haE b hbE c hcE hlt1 hlt2)
+    · rw [modE a haE, modE b hbE] at hmR
+      exact hn2 a haE b hbE hlt1.ne _ hcR hmR
+    · rw [modE a haE, modE c hcE, Nat.add_right_comm] at hmR
+      exact hn2 a haE c hcE (hlt1.trans hlt2).ne _ hbR hmR
+    · rw [modE a haE] at hmR
+      exact hn1 a haE _ hbR _ hcR hmR
+    · rw [modE b hbE, modE c hcE, Nat.add_assoc, Nat.add_comm (a % p)] at hmR
+      exact hn2 b hbE c hcE hlt2.ne _ haR hmR
+    · rw [modE b hbE, Nat.add_comm (a % p)] at hmR
+      exact hn1 b hbE _ haR _ hcR hmR
+    · rw [modE c hcE, Nat.add_comm _ c, ← Nat.add_assoc] at hmR
+      exact hn1 c hcE _ haR _ hbR hmR
+    · exact hn0 _ haR _ hbR _ hcR hmR
   have exists_triple : ∀ (m : ℕ), B ≤ m → m % p ∉ R →
       ∃ a b c, (a ∈ E ∨ a % p ∈ R) ∧ (b ∈ E ∨ b % p ∈ R) ∧ (c ∈ E ∨ c % p ∈ R) ∧
         a < b ∧ b < c ∧ a + b + c = m := by
     intro m hmB hmR
-    have hmod_lt : m % p < p := Nat.mod_lt _ hp
-    obtain ⟨q, hq_mem, hq_cover⟩ := hcover (m % p) hmod_lt hmR
+    obtain ⟨q, hq_mem, hq_cover⟩ := hcover (m % p) (Nat.mod_lt _ hp) hmR
     obtain ⟨hlt_ab, _, hs_lt, hsb_lt, hPa, hPb⟩ := hpairs q hq_mem
     have hle : q.1 + q.2 ≤ m := by omega
-    have hsub_mod : (m - (q.1 + q.2)) % p = (m % p + p - (q.1 + q.2)) % p :=
-      sub_mod_eq m (q.1 + q.2) p hp hs_lt hle
-    have hPc_mod : (m - (q.1 + q.2)) % p ∈ R := by
-      rw [hsub_mod]; exact hq_cover
-    have hPc : (m - (q.1 + q.2)) ∈ E ∨ (m - (q.1 + q.2)) % p ∈ R := Or.inr hPc_mod
-    have hlt_bc : q.2 < m - (q.1 + q.2) := by omega
-    have hsum : q.1 + q.2 + (m - (q.1 + q.2)) = m := by omega
-    exact ⟨q.1, q.2, m - (q.1 + q.2), hPa, hPb, hPc, hlt_ab, hlt_bc, hsum⟩
-  have pos : ∀ (k : ℕ), (k ∈ E ∨ k % p ∈ R) → 0 < k := by
-    intro k hk
-    by_contra hneg
-    have hk0 : k = 0 := by omega
-    rw [hk0] at hk
-    exact h0 hk
+    rw [Nat.add_sub_assoc hs_lt.le, Nat.mod_add_mod, ← Nat.add_sub_assoc hs_lt.le,
+      Nat.sub_add_comm hle, Nat.add_mod_right] at hq_cover
+    exact ⟨q.1, q.2, m - (q.1 + q.2), hPa, hPb, Or.inr hq_cover, hlt_ab,
+      Nat.lt_sub_iff_add_lt'.mpr (hsb_lt.trans_le hmB), Nat.add_sub_of_le hle⟩
   induction m using Nat.strong_induction_on with
   | _ m ih =>
     by_cases hmB : m < B
-    · have h_self := mem_self_succ_iff x y z m
-      have h_below := mem_below_iff_cond x y z B m hmB
-      have h_eq : m ∈ greedySubsumfreeBelow x y z (m + 1) ↔
-          m ∈ greedySubsumfreeBelow x y z B := h_self.trans h_below.symm
-      have h_comp : m ∈ greedySubsumfreeBelow x y z B ↔ m ∈ base := by
-        rw [hcomp]
-      have h_base := hbase m hmB
-      exact h_eq.trans (h_comp.trans h_base)
-    · have hmB_ge : B ≤ m := by omega
-      have h_periodic : (m ∈ E ∨ m % p ∈ R) ↔
-          ¬ ∃ a b c, (a ∈ E ∨ a % p ∈ R) ∧ (b ∈ E ∨ b % p ∈ R) ∧
-            (c ∈ E ∨ c % p ∈ R) ∧ a < b ∧ b < c ∧ a + b + c = m := by
-        constructor
-        · intro hP hTriple
-          have hmR : m % p ∈ R := by
-            rcases hP with hE | hR
-            · have hlt := hE_lt m hE
-              have hfalse : False := by omega
-              exact hfalse.elim
-            · exact hR
-          obtain ⟨a, b, c, ha, hb, hc, hlt1, hlt2, hsum⟩ := hTriple
-          exact no_triple m hmB_ge hmR a b c ha hb hc hlt1 hlt2 hsum
-        · intro hno
-          by_contra hneg
-          have hnotR : m % p ∉ R := (not_or.mp hneg).2
-          have hTriple := exists_triple m hmB_ge hnotR
-          exact hno hTriple
-      have h_triple : (∃ a ∈ greedySubsumfreeBelow x y z m, ∃ b ∈ greedySubsumfreeBelow x y z m,
-            ∃ c ∈ greedySubsumfreeBelow x y z m, a < b ∧ b < c ∧ a + b + c = m) ↔
-          (∃ a b c, (a ∈ E ∨ a % p ∈ R) ∧ (b ∈ E ∨ b % p ∈ R) ∧
-            (c ∈ E ∨ c % p ∈ R) ∧ a < b ∧ b < c ∧ a + b + c = m) := by
-        constructor
-        · intro hG
-          obtain ⟨a, ha_mem, b, hb_mem, c, hc_mem, hlt1, hlt2, hsum⟩ := hG
-          have ham : a < m := mem_lt x y z m a ha_mem
-          have hbm : b < m := mem_lt x y z m b hb_mem
-          have hcm : c < m := mem_lt x y z m c hc_mem
-          have ha_self : a ∈ greedySubsumfreeBelow x y z (a + 1) := by
-            have h1 := (mem_below_iff_cond x y z m a ham).mp ha_mem
-            exact (mem_below_iff_cond x y z (a + 1) a (Nat.lt_succ_self a)).mpr h1
-          have hb_self : b ∈ greedySubsumfreeBelow x y z (b + 1) := by
-            have h1 := (mem_below_iff_cond x y z m b hbm).mp hb_mem
-            exact (mem_below_iff_cond x y z (b + 1) b (Nat.lt_succ_self b)).mpr h1
-          have hc_self : c ∈ greedySubsumfreeBelow x y z (c + 1) := by
-            have h1 := (mem_below_iff_cond x y z m c hcm).mp hc_mem
-            exact (mem_below_iff_cond x y z (c + 1) c (Nat.lt_succ_self c)).mpr h1
-          have haP := (ih a ham).mp ha_self
-          have hbP := (ih b hbm).mp hb_self
-          have hcP := (ih c hcm).mp hc_self
-          exact ⟨a, b, c, haP, hbP, hcP, hlt1, hlt2, hsum⟩
-        · intro hP
-          obtain ⟨a, b, c, haP, hbP, hcP, hlt1, hlt2, hsum⟩ := hP
-          have ha_pos := pos a haP
-          have hb_pos := pos b hbP
-          have hc_pos := pos c hcP
-          have ham : a < m := by omega
-          have hbm : b < m := by omega
-          have hcm : c < m := by omega
-          have ha_self : a ∈ greedySubsumfreeBelow x y z (a + 1) := (ih a ham).mpr haP
-          have hb_self : b ∈ greedySubsumfreeBelow x y z (b + 1) := (ih b hbm).mpr hbP
-          have hc_self : c ∈ greedySubsumfreeBelow x y z (c + 1) := (ih c hcm).mpr hcP
-          have ha_mem : a ∈ greedySubsumfreeBelow x y z m := by
-            have h1 := (mem_below_iff_cond x y z (a + 1) a (Nat.lt_succ_self a)).mp ha_self
-            exact (mem_below_iff_cond x y z m a ham).mpr h1
-          have hb_mem : b ∈ greedySubsumfreeBelow x y z m := by
-            have h1 := (mem_below_iff_cond x y z (b + 1) b (Nat.lt_succ_self b)).mp hb_self
-            exact (mem_below_iff_cond x y z m b hbm).mpr h1
-          have hc_mem : c ∈ greedySubsumfreeBelow x y z m := by
-            have h1 := (mem_below_iff_cond x y z (c + 1) c (Nat.lt_succ_self c)).mp hc_self
-            exact (mem_below_iff_cond x y z m c hcm).mpr h1
-          exact ⟨a, ha_mem, b, hb_mem, c, hc_mem, hlt1, hlt2, hsum⟩
-      have h_self := mem_self_succ_iff x y z m
-      have hm1 : m ≠ x := by omega
-      have hm2 : m ≠ y := by omega
-      have hm3' : m ≠ z := by omega
-      have hm3 : z < m := by omega
-      have h_cond : (m = x ∨ m = y ∨ m = z ∨
-          (z < m ∧ ¬ ∃ a ∈ greedySubsumfreeBelow x y z m, ∃ b ∈ greedySubsumfreeBelow x y z m,
-            ∃ c ∈ greedySubsumfreeBelow x y z m, a < b ∧ b < c ∧ a + b + c = m)) ↔
-          ¬ ∃ a ∈ greedySubsumfreeBelow x y z m, ∃ b ∈ greedySubsumfreeBelow x y z m,
-            ∃ c ∈ greedySubsumfreeBelow x y z m, a < b ∧ b < c ∧ a + b + c = m := by
-        simp [hm1, hm2, hm3', hm3]
-      have h1 : m ∈ greedySubsumfreeBelow x y z (m + 1) ↔
-          ¬ ∃ a ∈ greedySubsumfreeBelow x y z m, ∃ b ∈ greedySubsumfreeBelow x y z m,
-            ∃ c ∈ greedySubsumfreeBelow x y z m, a < b ∧ b < c ∧ a + b + c = m :=
-        h_self.trans h_cond
-      have h2 : (¬ ∃ a ∈ greedySubsumfreeBelow x y z m, ∃ b ∈ greedySubsumfreeBelow x y z m,
-            ∃ c ∈ greedySubsumfreeBelow x y z m, a < b ∧ b < c ∧ a + b + c = m) ↔
-          ¬ ∃ a b c, (a ∈ E ∨ a % p ∈ R) ∧ (b ∈ E ∨ b % p ∈ R) ∧
-            (c ∈ E ∨ c % p ∈ R) ∧ a < b ∧ b < c ∧ a + b + c = m :=
-        not_congr h_triple
-      exact h1.trans (h2.trans h_periodic.symm)
+    · rw [mem_self_succ_iff, ← mem_below_iff_cond x y z B m hmB, hcomp, hbase m hmB]
+    have hmB_ge := Nat.le_of_not_lt hmB
+    have mem_iff (k : ℕ) (hk : k < m) :
+        k ∈ greedySubsumfreeBelow x y z m ↔ k ∈ E ∨ k % p ∈ R := by
+      rw [mem_below_iff_cond x y z m k hk, ← mem_self_succ_iff]
+      exact ih k hk
+    have hmE : m ∉ E := fun h => hmB (hE_lt m h)
+    have hzm := hzB.trans_le hmB_ge
+    simp only [mem_self_succ_iff, (hxB.trans_le hmB_ge).ne', (hyB.trans_le hmB_ge).ne',
+      hzm.ne', hzm, hmE, false_or, true_and]
+    constructor
+    · intro hno
+      by_contra hmR
+      obtain ⟨a, b, c, ha, hb, hc, hab, hbc, hsum⟩ := exists_triple m hmB_ge hmR
+      have ha_pos : 0 < a := Nat.pos_of_ne_zero fun h => h0 (h ▸ ha)
+      have hcm : c < m := hsum ▸ Nat.lt_add_of_pos_left (Nat.add_pos_left ha_pos b)
+      have hbm := hbc.trans hcm
+      exact hno ⟨a, (mem_iff a (hab.trans hbm)).mpr ha, b, (mem_iff b hbm).mpr hb,
+        c, (mem_iff c hcm).mpr hc, hab, hbc, hsum⟩
+    · rintro hmR ⟨a, ha, b, hb, c, hc, hab, hbc, hsum⟩
+      have of_mem {k : ℕ} (hk : k ∈ greedySubsumfreeBelow x y z m) :=
+        (mem_iff k (mem_lt x y z m k hk)).mp hk
+      exact no_triple m hmB_ge hmR a b c (of_mem ha) (of_mem hb) (of_mem hc) hab hbc hsum
 
 /-- **Membership in three greedy 3-subsumfree sequences.** For $x < y < z$, the greedy
 $3$-subsumfree sequence $S_{x,y,z}$ consists of $x$, $y$, $z$ and every $m > z$ that is not the
