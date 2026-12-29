@@ -526,6 +526,76 @@ private theorem liftStk_update_tail {T : FinTM2} (S : ∀ k, List (T.Γ k)) (hS 
     exact htail (S k') _ _ _
   · simp [liftStk, Function.update_of_ne hk]
 
+private theorem liftStk_inWindow {T : FinTM2} (D : ℕ) (x kBits wBits cntBits : List Bool)
+    {S : ∀ k, List (T.Γ k)} (hS : Relevant T S) {H W : ℕ}
+    (hH : ∀ k, (S k).length ≤ H) (hW : H ≤ W) :
+    HeadsInWindow W (runWS T D x kBits wBits cntBits (liftStk S hS)) := by
+  apply runWS_inWindow
+  intro k
+  simpa only [liftStk, List.length_attachWith] using (hH k).trans hW
+
+private theorem liftStk_head? {T : FinTM2} (S : ∀ k, List (T.Γ k)) (hS : Relevant T S)
+    (k : T.K) : (liftStk S hS k).head?.map Subtype.val = (S k).head? := by
+  rw [← List.head?_map, liftStk, List.attachWith_map_subtype_val]
+
+-- Peek, pop and halt all move one stack head left before reading it.
+private def readWS {T : FinTM2} (D : ℕ) (x kBits wBits cntBits : List Bool)
+    (stks : ∀ k : T.K, List (Sym T k)) (k : T.K) : WorkState T D :=
+  { runWS T D x kBits wBits cntBits stks with
+    stkPos := Function.update (fun j => ((stks j).length : ℤ)) k (((stks k).length : ℤ) - 1) }
+
+private theorem readWS_head? {T : FinTM2} (D : ℕ) (x kBits wBits cntBits : List Bool)
+    (stks : ∀ k : T.K, List (Sym T k)) (k : T.K) :
+    let ws := readWS D x kBits wBits cntBits stks k
+    readSym k (fun a => ws.stkTape k a (ws.stkPos k)) = (stks k).head? := by
+  simp only [readWS, runWS, Function.update_self]
+  cases stks k with
+  | nil => exact readSym_stkTape_empty k
+  | cons b t => simpa using readSym_stkTape_cons b t
+
+private theorem seekStk_step {R : List Bool × List Bool → Bool}
+    (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
+    {y x kBits wBits cntBits : List Bool} {W : ℕ} (ip : Fin (y.length + 2))
+    {stks : ∀ j : M.tm.K, List (Sym M.tm j)} (k : M.tm.K) (q q' : Control M.tm p)
+    (hw : HeadsInWindow W (runWS M.tm p.natDegree x kBits wBits cntBits stks)) (hW : 0 < W)
+    (htr : ∀ inp r, transition M p q inp r = command (some q') (stk := moveStk k (-1))) :
+    HeadsInWindow W (readWS p.natDegree x kBits wBits cntBits stks k) ∧
+      ReachesInWindow M p W
+        (view (some q) ip (runWS M.tm p.natDegree x kBits wBits cntBits stks) [])
+        (view (some q') ip (readWS p.natDegree x kBits wBits cntBits stks k) []) := by
+  have hw' : HeadsInWindow W (readWS p.natDegree x kBits wBits cntBits stks k) := by
+    obtain ⟨hx, hk, hw, hc, hctr, hs⟩ := hw
+    refine ⟨hx, hk, hw, hc, hctr, fun j => ?_⟩
+    by_cases hj : j = k
+    · subst j
+      have := hs k
+      simp only [readWS, runWS, Function.update_self, window, Finset.mem_Icc] at this ⊢
+      omega
+    · simpa only [readWS, runWS, Function.update_of_ne hj] using hs j
+  refine ⟨hw', ReachesInWindow.single ?_ hw hw'⟩
+  rw [step_view, htr]
+  refine command_apply_view (moveInputPos_zero _)
+    rfl (by simp [readWS, runWS]) rfl (by simp [readWS, runWS])
+    rfl (by simp [readWS, runWS]) rfl (by simp [readWS, runWS])
+    (fun _ => rfl) (fun _ => by simp [readWS, runWS])
+    (fun j a => by by_cases hj : j = k <;> simp [moveStk, hj, writeCell, readWS, runWS])
+    (fun j a => by
+      by_cases hj : j = k
+      · subst j; simp [moveStk, readWS, runWS]; omega
+      · simp [moveStk, hj, readWS, runWS])
+
+private theorem control_step {R : List Bool × List Bool → Bool}
+    (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
+    {y : List Bool} {W : ℕ} (ip : Fin (y.length + 2)) {ws : WorkState M.tm p.natDegree}
+    (q q' : Control M.tm p) (hw : HeadsInWindow W ws)
+    (htr : ∀ inp r, transition M p q inp r = command (some q')) :
+    ReachesInWindow M p W (view (some q) ip ws []) (view (some q') ip ws []) := by
+  apply ReachesInWindow.single _ hw hw
+  rw [step_view, htr]
+  exact command_apply_view (moveInputPos_zero _)
+    rfl (by simp) rfl (by simp) rfl (by simp) rfl (by simp)
+    (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
+
 private theorem sim_stepAux {R : List Bool × List Bool → Bool}
     (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
     {y x kBits wBits cntBits : List Bool} {S_win : ℕ} (ip : Fin (y.length + 2))
@@ -534,24 +604,20 @@ private theorem sim_stepAux {R : List Bool × List Bool → Bool}
       (∀ k, (S k).length ≤ H) → H + pushCount q + 1 ≤ S_win →
       let c' := TM2.stepAux q v S
       ∃ (hS' : Relevant M.tm c'.stk), (∀ k, (c'.stk k).length ≤ H + pushCount q) ∧
-        match c'.l with
-        | some l' =>
-          ReachesInWindow M p S_win
-            (view (some (.sim ⟨q, hq⟩ v false)) ip
-              (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS)) [])
-            (view (some (.sim ⟨M.tm.m l', mem_allStmts_m M.tm l'⟩ c'.var false)) ip
-              (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk c'.stk hS')) [])
-        | none =>
-          ReachesInWindow M p S_win
-            (view (some (.sim ⟨q, hq⟩ v false)) ip
-              (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS)) [])
-            (view (some .readOut) ip
-              { runWS M.tm p.natDegree x kBits wBits cntBits (liftStk c'.stk hS') with
-                stkPos := Function.update (fun k => ((c'.stk k).length : ℤ)) M.tm.k₁
-                  (((c'.stk M.tm.k₁).length : ℤ) - 1) } []) := by
-  induction q with
+        ReachesInWindow M p S_win
+          (view (some (.sim ⟨q, hq⟩ v false)) ip
+            (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS)) [])
+          (match c'.l with
+          | some l' =>
+            view (some (.sim ⟨M.tm.m l', mem_allStmts_m M.tm l'⟩ c'.var false)) ip
+              (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk c'.stk hS')) []
+          | none =>
+            view (some .readOut) ip
+              (readWS p.natDegree x kBits wBits cntBits (liftStk c'.stk hS') M.tm.k₁) []) := by
+  intro v S hS H hH hWin
+  have hw0 := liftStk_inWindow p.natDegree x kBits wBits cntBits hS hH (W := S_win) (by omega)
+  induction q generalizing v S H with
   | push k f q' ih =>
-    intro v S hS H hH hWin
     have hq' : q' ∈ allStmts M.tm :=
       mem_allStmts_of_mem_stmts₁ hq (by classical exact Finset.mem_insert_of_mem TM2.stmts₁_self)
     have hfv : f v ∈ (relevant_finite M.tm k).toFinset :=
@@ -570,24 +636,16 @@ private theorem sim_stepAux {R : List Bool × List Bool → Bool}
       by_cases hk : k' = k
       · subst hk; simp; have := hH k'; omega
       · rw [Function.update_of_ne hk]; have := hH k'; omega
-    have hw0 := runWS_inWindow (D := p.natDegree) (S := S_win) (x := x) (kBits := kBits)
-      (wBits := wBits) (cntBits := cntBits) (stks := liftStk S hS)
-      (fun k' => by simp only [liftStk, List.length_attachWith]; have := hH k'; omega)
-    have hw1 := runWS_inWindow (D := p.natDegree) (S := S_win) (x := x) (kBits := kBits)
-      (wBits := wBits) (cntBits := cntBits)
-      (stks := Function.update (liftStk S hS) k (⟨f v, hfv⟩ :: liftStk S hS k))
-      (fun k' => by
-        rw [← liftStk_update_cons S hS hfv hS1]; simp only [liftStk, List.length_attachWith]
-        have := hH1 k'; simp [pushCount] at hWin; omega)
+    have hw1 := liftStk_inWindow p.natDegree x kBits wBits cntBits hS1 hH1 (W := S_win)
+      (by simp [pushCount] at hWin; omega)
     have s0 : ReachesInWindow M p S_win
         (view (some (.sim ⟨.push k f q', hq⟩ v false)) ip
           (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS)) [])
         (view (some (.sim ⟨q', hq'⟩ v false)) ip
           (runWS M.tm p.natDegree x kBits wBits cntBits
             (liftStk (Function.update S k (f v :: S k)) hS1)) []) := by
-      rw [liftStk_update_cons S hS hfv hS1]
       apply ReachesInWindow.single _ hw0 hw1
-      rw [step_view]
+      rw [liftStk_update_cons S hS hfv hS1, step_view]
       simp only [transition]
       exact command_apply_view (moveInputPos_zero _)
         rfl (by simp [runWS]) rfl (by simp [runWS]) rfl (by simp [runWS]) rfl (by simp [runWS])
@@ -595,77 +653,14 @@ private theorem sim_stepAux {R : List Bool × List Bool → Bool}
         (stkTape_pushStk (liftStk S hS) k ⟨f v, hfv⟩)
         (stkPos_pushStk (liftStk S hS) k ⟨f v, hfv⟩)
     obtain ⟨hS', hH', hrest⟩ := ih hq' v (Function.update S k (f v :: S k)) hS1 (H + 1) hH1
-      (by simp [pushCount] at hWin ⊢; omega)
-    refine ⟨hS', fun k' => by have := hH' k'; simp [pushCount]; omega, ?_⟩
-    cases hl : (TM2.stepAux (.push k f q') v S).l with
-    | some l' =>
-      simp only [TM2.stepAux] at hl hrest ⊢
-      rw [hl] at hrest
-      exact s0.join hrest
-    | none =>
-      simp only [TM2.stepAux] at hl hrest ⊢
-      rw [hl] at hrest
-      exact s0.join hrest
+      (by simp [pushCount] at hWin ⊢; omega) hw1
+    exact ⟨hS', fun k' => by have := hH' k'; simp [pushCount]; omega, s0.join hrest⟩
   | peek k f q' ih =>
-    intro v S hS H hH hWin
     have hq' : q' ∈ allStmts M.tm :=
       mem_allStmts_of_mem_stmts₁ hq (by classical exact Finset.mem_insert_of_mem TM2.stmts₁_self)
-    have hw0 := runWS_inWindow (D := p.natDegree) (S := S_win) (x := x) (kBits := kBits)
-      (wBits := wBits) (cntBits := cntBits) (stks := liftStk S hS)
-      (fun k' => by simp only [liftStk, List.length_attachWith]; have := hH k'; omega)
-    let wsMid : WorkState M.tm p.natDegree :=
-      { runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS) with
-        stkPos := Function.update (fun k' => ((liftStk S hS k').length : ℤ)) k
-          (((liftStk S hS k).length : ℤ) - 1) }
-    have hwMid : HeadsInWindow S_win wsMid := by
-      simp only [HeadsInWindow, window, Finset.mem_Icc, wsMid, runWS]
-      refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩,
-        ⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩, fun k' => ?_⟩
-      by_cases hk : k' = k
-      · subst hk
-        simp only [Function.update_self, Order.le_sub_one_iff, tsub_le_iff_right]
-        simp only [liftStk, List.length_attachWith]; have := hH k'; omega
-      · rw [Function.update_of_ne hk]
-        simp only [liftStk, List.length_attachWith]; have := hH k'; omega
-    have s0 : ReachesInWindow M p S_win
-        (view (some (.sim ⟨.peek k f q', hq⟩ v false)) ip
-          (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS)) [])
-        (view (some (.sim ⟨.peek k f q', hq⟩ v true)) ip wsMid []) := by
-      apply ReachesInWindow.single _ hw0 hwMid
-      rw [step_view]
-      simp only [transition, Bool.false_eq_true, ↓reduceIte]
-      refine command_apply_view (moveInputPos_zero _)
-        rfl (by simp [wsMid, runWS]) rfl (by simp [wsMid, runWS])
-        rfl (by simp [wsMid, runWS]) rfl (by simp [wsMid, runWS])
-        (fun _ => rfl) (fun _ => by simp [wsMid, runWS])
-        (fun k' a => by by_cases hk : k' = k <;> simp [moveStk, hk, writeCell, wsMid, runWS])
-        (fun k' a => by
-          by_cases hk : k' = k
-          · subst hk; simp [moveStk, wsMid, runWS]; omega
-          · simp [moveStk, hk, wsMid, runWS])
-    have hread : (readSym k fun a => stkTape (liftStk S hS k) a (wsMid.stkPos k)).map Subtype.val =
-        (S k).head? := by
-      cases hsk : S k with
-      | nil =>
-        have hlk : liftStk S hS k = [] := by simp [liftStk, hsk]
-        have hpos : wsMid.stkPos k = -1 := by simp [wsMid, hlk]
-        rw [hlk, hpos, readSym_stkTape_empty]; rfl
-      | cons b t =>
-        have hbt : b ∈ (relevant_finite M.tm k).toFinset :=
-          (mem_relevant_finset_iff M.tm k b).mpr (hS k b (by simp [hsk]))
-        have hlk : liftStk S hS k = ⟨b, hbt⟩ ::
-            t.attachWith (· ∈ (relevant_finite M.tm k).toFinset)
-              (fun a ha => (mem_relevant_finset_iff M.tm k a).mpr
-                (hS k a (by simp [hsk, ha]))) := by
-          simp [liftStk, hsk]
-        have hpos : wsMid.stkPos k = (t.length : ℤ) := by
-          simp [wsMid, hlk]
-        rw [hlk, hpos]
-        have hr := readSym_stkTape_cons ⟨b, hbt⟩
-          (t.attachWith (· ∈ (relevant_finite M.tm k).toFinset)
-            (fun a ha => (mem_relevant_finset_iff M.tm k a).mpr (hS k a (by simp [hsk, ha]))))
-        simp only [List.length_attachWith] at hr
-        rw [hr]; rfl
+    let wsMid := readWS p.natDegree x kBits wBits cntBits (liftStk S hS) k
+    obtain ⟨hwMid, s0⟩ := seekStk_step M p ip k (.sim ⟨.peek k f q', hq⟩ v false)
+      (.sim ⟨.peek k f q', hq⟩ v true) hw0 (by omega) (fun _ _ => rfl)
     have s1 : ReachesInWindow M p S_win
         (view (some (.sim ⟨.peek k f q', hq⟩ v true)) ip wsMid [])
         (view (some (.sim ⟨q', hq'⟩ (f v (S k).head?) false)) ip
@@ -673,31 +668,20 @@ private theorem sim_stepAux {R : List Bool × List Bool → Bool}
       apply ReachesInWindow.single _ hwMid hw0
       rw [step_view]
       simp only [transition, ↓reduceIte, tapeFn_apply_tStk]
-      have hread' : (readSym k fun a => wsMid.stkTape k a (wsMid.stkPos k)).map Subtype.val =
-          (S k).head? := hread
-      rw [hread']
+      rw [readWS_head?, liftStk_head?]
       refine command_apply_view (moveInputPos_zero _)
-        rfl (by simp [wsMid, runWS]) rfl (by simp [wsMid, runWS])
-        rfl (by simp [wsMid, runWS]) rfl (by simp [wsMid, runWS])
-        (fun _ => rfl) (fun _ => by simp [wsMid, runWS])
-        (fun k' a => by by_cases hk : k' = k <;> simp [moveStk, hk, writeCell, wsMid, runWS])
+        rfl (by simp [readWS, runWS]) rfl (by simp [readWS, runWS])
+        rfl (by simp [readWS, runWS]) rfl (by simp [readWS, runWS])
+        (fun _ => rfl) (fun _ => by simp [readWS, runWS])
+        (fun k' a => by by_cases hk : k' = k <;> simp [moveStk, hk, writeCell, readWS, runWS])
         (fun k' a => by
           by_cases hk : k' = k
-          · subst hk; simp [moveStk, wsMid, runWS]
-          · simp [moveStk, hk, wsMid, runWS])
-    obtain ⟨hS', hH', hrest⟩ := ih hq' (f v (S k).head?) S hS H hH (by simpa [pushCount] using hWin)
-    refine ⟨hS', hH', ?_⟩
-    cases hl : (TM2.stepAux (.peek k f q') v S).l with
-    | some l' =>
-      simp only [TM2.stepAux] at hl hrest ⊢
-      rw [hl] at hrest
-      exact s0.join (s1.join hrest)
-    | none =>
-      simp only [TM2.stepAux] at hl hrest ⊢
-      rw [hl] at hrest
-      exact s0.join (s1.join hrest)
+          · subst hk; simp [moveStk, readWS, runWS]
+          · simp [moveStk, hk, readWS, runWS])
+    obtain ⟨hS', hH', hrest⟩ := ih hq' (f v (S k).head?) S hS H hH
+      (by simpa [pushCount] using hWin) hw0
+    exact ⟨hS', hH', s0.join (s1.join hrest)⟩
   | pop k f q' ih =>
-    intro v S hS H hH hWin
     have hq' : q' ∈ allStmts M.tm :=
       mem_allStmts_of_mem_stmts₁ hq (by classical exact Finset.mem_insert_of_mem TM2.stmts₁_self)
     have hS1 : Relevant M.tm (Function.update S k (S k).tail) := by
@@ -711,43 +695,10 @@ private theorem sim_stepAux {R : List Bool × List Bool → Bool}
       by_cases hk : k' = k
       · subst hk; simp; have := hH k'; omega
       · rw [Function.update_of_ne hk]; exact hH k'
-    have hw0 := runWS_inWindow (D := p.natDegree) (S := S_win) (x := x) (kBits := kBits)
-      (wBits := wBits) (cntBits := cntBits) (stks := liftStk S hS)
-      (fun k' => by simp only [liftStk, List.length_attachWith]; have := hH k'; omega)
-    have hw1 := runWS_inWindow (D := p.natDegree) (S := S_win) (x := x) (kBits := kBits)
-      (wBits := wBits) (cntBits := cntBits)
-      (stks := liftStk (Function.update S k (S k).tail) hS1)
-      (fun k' => by simp only [liftStk, List.length_attachWith]; have := hH1 k'; omega)
-    let wsMid : WorkState M.tm p.natDegree :=
-      { runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS) with
-        stkPos := Function.update (fun k' => ((liftStk S hS k').length : ℤ)) k
-          (((liftStk S hS k).length : ℤ) - 1) }
-    have hwMid : HeadsInWindow S_win wsMid := by
-      simp only [HeadsInWindow, window, Finset.mem_Icc, wsMid, runWS]
-      refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩,
-        ⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩, fun k' => ?_⟩
-      by_cases hk : k' = k
-      · subst hk
-        simp only [Function.update_self, Order.le_sub_one_iff, tsub_le_iff_right]
-        simp only [liftStk, List.length_attachWith]; have := hH k'; omega
-      · rw [Function.update_of_ne hk]
-        simp only [liftStk, List.length_attachWith]; have := hH k'; omega
-    have s0 : ReachesInWindow M p S_win
-        (view (some (.sim ⟨.pop k f q', hq⟩ v false)) ip
-          (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS)) [])
-        (view (some (.sim ⟨.pop k f q', hq⟩ v true)) ip wsMid []) := by
-      apply ReachesInWindow.single _ hw0 hwMid
-      rw [step_view]
-      simp only [transition, Bool.false_eq_true, ↓reduceIte]
-      refine command_apply_view (moveInputPos_zero _)
-        rfl (by simp [wsMid, runWS]) rfl (by simp [wsMid, runWS])
-        rfl (by simp [wsMid, runWS]) rfl (by simp [wsMid, runWS])
-        (fun _ => rfl) (fun _ => by simp [wsMid, runWS])
-        (fun k' a => by by_cases hk : k' = k <;> simp [moveStk, hk, writeCell, wsMid, runWS])
-        (fun k' a => by
-          by_cases hk : k' = k
-          · subst hk; simp [moveStk, wsMid, runWS]; omega
-          · simp [moveStk, hk, wsMid, runWS])
+    have hw1 := liftStk_inWindow p.natDegree x kBits wBits cntBits hS1 hH1 (W := S_win) (by omega)
+    let wsMid := readWS p.natDegree x kBits wBits cntBits (liftStk S hS) k
+    obtain ⟨hwMid, s0⟩ := seekStk_step M p ip k (.sim ⟨.pop k f q', hq⟩ v false)
+      (.sim ⟨.pop k f q', hq⟩ v true) hw0 (by omega) (fun _ _ => rfl)
     have s1 : ReachesInWindow M p S_win
         (view (some (.sim ⟨.pop k f q', hq⟩ v true)) ip wsMid [])
         (view (some (.sim ⟨q', hq'⟩ (f v (S k).head?) false)) ip
@@ -756,182 +707,70 @@ private theorem sim_stepAux {R : List Bool × List Bool → Bool}
       apply ReachesInWindow.single _ hwMid hw1
       rw [step_view]
       simp only [transition, ↓reduceIte, tapeFn_apply_tStk]
-      by_cases hnil : S k = []
-      · have hlk : liftStk S hS k = [] := by simp [liftStk, hnil]
-        have hr : readSym k (fun a => wsMid.stkTape k a (wsMid.stkPos k)) = none := by
-          simp only [wsMid, runWS, Function.update_self, hlk, List.length_nil, Nat.cast_zero,
-            zero_sub]
-          exact readSym_stkTape_empty k
-        rw [hr, liftStk_update_tail S hS hS1]
-        have hhd : (S k).head? = none := by simp [hnil]
-        rw [hhd]
+      rw [readWS_head?, ← liftStk_head? S hS k, liftStk_update_tail S hS hS1]
+      cases hlk : liftStk S hS k <;>
         refine command_apply_view (moveInputPos_zero _)
-          rfl (by simp [wsMid, runWS]) rfl (by simp [wsMid, runWS])
-          rfl (by simp [wsMid, runWS]) rfl (by simp [wsMid, runWS])
-          (fun _ => rfl) (fun _ => by simp [wsMid, runWS])
-          (fun k' a => by
-            by_cases hk : k' = k
-            · subst hk; simp [moveStk, writeCell, wsMid, runWS, hlk]
-            · simp [moveStk, hk, writeCell, wsMid, runWS])
-          (fun k' a => by
-            by_cases hk : k' = k
-            · subst hk; simp [moveStk, wsMid, runWS, hlk]
-            · simp [moveStk, hk, wsMid, runWS])
-      · obtain ⟨b, t, hsk⟩ := List.exists_cons_of_ne_nil hnil
-        have hbt : b ∈ (relevant_finite M.tm k).toFinset :=
-          (mem_relevant_finset_iff M.tm k b).mpr (hS k b (by simp [hsk]))
-        let lt : List (Sym M.tm k) :=
-          t.attachWith (· ∈ (relevant_finite M.tm k).toFinset)
-            (fun a ha => (mem_relevant_finset_iff M.tm k a).mpr (hS k a (by simp [hsk, ha])))
-        have hlk : liftStk S hS k = ⟨b, hbt⟩ :: lt := by simp [liftStk, hsk, lt]
-        have hr : readSym k (fun a => wsMid.stkTape k a (wsMid.stkPos k)) = some ⟨b, hbt⟩ := by
-          simp only [wsMid, runWS, Function.update_self, hlk, List.length_cons, Nat.cast_add,
+          rfl (by simp [readWS, runWS]) rfl (by simp [readWS, runWS])
+          rfl (by simp [readWS, runWS]) rfl (by simp [readWS, runWS])
+          (fun _ => rfl) (fun _ => by simp [readWS, runWS])
+          (fun k' a => ?_) (fun k' a => ?_)
+      · by_cases hk : k' = k
+        · subst k'; simp [moveStk, writeCell, readWS, runWS, hlk]
+        · simp [moveStk, hk, writeCell, readWS, runWS]
+      · by_cases hk : k' = k <;> simp [moveStk, hk, readWS, runWS, hlk]
+      · by_cases hk : k' = k
+        · subst k'
+          simp only [eraseStk, ↓reduceIte, writeCell, readWS, runWS, hlk,
+            Function.update_self, List.tail_cons, List.length_cons, Nat.cast_add,
             Nat.cast_one, add_sub_cancel_right]
-          exact readSym_stkTape_cons ⟨b, hbt⟩ lt
-        rw [hr, liftStk_update_tail S hS hS1]
-        have hhd : (S k).head? = some b := by simp [hsk]
-        rw [hhd]
-        refine command_apply_view (moveInputPos_zero _)
-          rfl (by simp [wsMid, runWS]) rfl (by simp [wsMid, runWS])
-          rfl (by simp [wsMid, runWS]) rfl (by simp [wsMid, runWS])
-          (fun _ => rfl) (fun _ => by simp [wsMid, runWS])
-          (fun k' a => by
-            by_cases hk : k' = k
-            · subst hk
-              simp only [eraseStk, ↓reduceIte, writeCell, wsMid, runWS, hlk,
-                Function.update_self, List.tail_cons, List.length_cons, Nat.cast_add,
-                Nat.cast_one, add_sub_cancel_right]
-              exact stkTape_erase ⟨b, hbt⟩ lt a
-            · simp [eraseStk, hk, writeCell, wsMid, runWS])
-          (fun k' a => by
-            by_cases hk : k' = k
-            · subst hk; simp [eraseStk, wsMid, runWS, hlk]
-            · simp [eraseStk, hk, wsMid, runWS])
+          exact stkTape_erase _ _ a
+        · simp [eraseStk, hk, writeCell, readWS, runWS]
+      · by_cases hk : k' = k <;> simp [eraseStk, hk, readWS, runWS, hlk]
     obtain ⟨hS', hH', hrest⟩ := ih hq' (f v (S k).head?) (Function.update S k (S k).tail) hS1 H hH1
-      (by simpa [pushCount] using hWin)
-    refine ⟨hS', hH', ?_⟩
-    cases hl : (TM2.stepAux (.pop k f q') v S).l with
-    | some l' =>
-      simp only [TM2.stepAux] at hl hrest ⊢
-      rw [hl] at hrest
-      exact s0.join (s1.join hrest)
-    | none =>
-      simp only [TM2.stepAux] at hl hrest ⊢
-      rw [hl] at hrest
-      exact s0.join (s1.join hrest)
+      (by simpa [pushCount] using hWin) hw1
+    exact ⟨hS', hH', s0.join (s1.join hrest)⟩
   | load a q' ih =>
-    intro v S hS H hH hWin
     have hq' : q' ∈ allStmts M.tm :=
       mem_allStmts_of_mem_stmts₁ hq (by classical exact Finset.mem_insert_of_mem TM2.stmts₁_self)
-    have hw0 := runWS_inWindow (D := p.natDegree) (S := S_win) (x := x) (kBits := kBits)
-      (wBits := wBits) (cntBits := cntBits) (stks := liftStk S hS)
-      (fun k' => by simp only [liftStk, List.length_attachWith]; have := hH k'; omega)
-    have s0 : ReachesInWindow M p S_win
-        (view (some (.sim ⟨.load a q', hq⟩ v false)) ip
-          (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS)) [])
-        (view (some (.sim ⟨q', hq'⟩ (a v) false)) ip
-          (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS)) []) := by
-      apply ReachesInWindow.single _ hw0 hw0
-      rw [step_view]; simp only [transition]
-      exact command_apply_view (moveInputPos_zero _)
-        rfl (by simp) rfl (by simp) rfl (by simp) rfl (by simp)
-        (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
-    obtain ⟨hS', hH', hrest⟩ := ih hq' (a v) S hS H hH (by simpa [pushCount] using hWin)
-    refine ⟨hS', hH', ?_⟩
-    cases hl : (TM2.stepAux (.load a q') v S).l with
-    | some l' =>
-      simp only [TM2.stepAux] at hl hrest ⊢; rw [hl] at hrest; exact s0.join hrest
-    | none =>
-      simp only [TM2.stepAux] at hl hrest ⊢; rw [hl] at hrest; exact s0.join hrest
+    have s0 := control_step M p ip (.sim ⟨.load a q', hq⟩ v false)
+      (.sim ⟨q', hq'⟩ (a v) false) hw0 (fun _ _ => rfl)
+    obtain ⟨hS', hH', hrest⟩ := ih hq' (a v) S hS H hH (by simpa [pushCount] using hWin) hw0
+    exact ⟨hS', hH', s0.join hrest⟩
   | branch f q₁ q₂ ih₁ ih₂ =>
-    intro v S hS H hH hWin
     have hq₁ : q₁ ∈ allStmts M.tm :=
       mem_allStmts_of_mem_stmts₁ hq (by
         classical exact Finset.mem_insert_of_mem (Finset.mem_union_left _ TM2.stmts₁_self))
     have hq₂ : q₂ ∈ allStmts M.tm :=
       mem_allStmts_of_mem_stmts₁ hq (by
         classical exact Finset.mem_insert_of_mem (Finset.mem_union_right _ TM2.stmts₁_self))
-    have hw0 := runWS_inWindow (D := p.natDegree) (S := S_win) (x := x) (kBits := kBits)
-      (wBits := wBits) (cntBits := cntBits) (stks := liftStk S hS)
-      (fun k' => by simp only [liftStk, List.length_attachWith]; have := hH k'; omega)
     cases hfv : f v with
     | true =>
-      have s0 : ReachesInWindow M p S_win
-          (view (some (.sim ⟨.branch f q₁ q₂, hq⟩ v false)) ip
-            (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS)) [])
-          (view (some (.sim ⟨q₁, hq₁⟩ v false)) ip
-            (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS)) []) := by
-        apply ReachesInWindow.single _ hw0 hw0
-        rw [step_view]; simp only [transition, hfv, ↓reduceIte]
-        exact command_apply_view (moveInputPos_zero _)
-          rfl (by simp) rfl (by simp) rfl (by simp) rfl (by simp)
-          (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
-      obtain ⟨hS', hH', hrest⟩ := ih₁ hq₁ v S hS H hH (by simp [pushCount] at hWin; omega)
+      have s0 := control_step M p ip (.sim ⟨.branch f q₁ q₂, hq⟩ v false)
+        (.sim ⟨q₁, hq₁⟩ v false) hw0 (by intros; simp only [transition, hfv, ↓reduceIte])
+      obtain ⟨hS', hH', hrest⟩ := ih₁ hq₁ v S hS H hH (by simp [pushCount] at hWin; omega) hw0
       dsimp only [TM2.stepAux]
       rw [hfv]
       dsimp only [cond]
       refine ⟨hS', (fun k' => by simp only [pushCount]; have := hH' k'; omega), ?_⟩
-      cases hl : (TM2.stepAux q₁ v S).l with
-      | some l' => rw [hl] at hrest; exact s0.join hrest
-      | none => rw [hl] at hrest; exact s0.join hrest
+      exact s0.join hrest
     | false =>
-      have s0 : ReachesInWindow M p S_win
-          (view (some (.sim ⟨.branch f q₁ q₂, hq⟩ v false)) ip
-            (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS)) [])
-          (view (some (.sim ⟨q₂, hq₂⟩ v false)) ip
-            (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS)) []) := by
-        apply ReachesInWindow.single _ hw0 hw0
-        rw [step_view]; simp only [transition, hfv, Bool.false_eq_true, ↓reduceIte]
-        exact command_apply_view (moveInputPos_zero _)
-          rfl (by simp) rfl (by simp) rfl (by simp) rfl (by simp)
-          (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
-      obtain ⟨hS', hH', hrest⟩ := ih₂ hq₂ v S hS H hH (by simp [pushCount] at hWin; omega)
+      have s0 := control_step M p ip (.sim ⟨.branch f q₁ q₂, hq⟩ v false)
+        (.sim ⟨q₂, hq₂⟩ v false) hw0 (by
+          intros; simp only [transition, hfv, Bool.false_eq_true, ↓reduceIte])
+      obtain ⟨hS', hH', hrest⟩ := ih₂ hq₂ v S hS H hH (by simp [pushCount] at hWin; omega) hw0
       dsimp only [TM2.stepAux]
       rw [hfv]
       dsimp only [cond]
       refine ⟨hS', (fun k' => by simp only [pushCount]; have := hH' k'; omega), ?_⟩
-      cases hl : (TM2.stepAux q₂ v S).l with
-      | some l' => rw [hl] at hrest; exact s0.join hrest
-      | none => rw [hl] at hrest; exact s0.join hrest
+      exact s0.join hrest
   | goto f =>
-    intro v S hS H hH hWin
-    have hw0 := runWS_inWindow (D := p.natDegree) (S := S_win) (x := x) (kBits := kBits)
-      (wBits := wBits) (cntBits := cntBits) (stks := liftStk S hS)
-      (fun k' => by simp only [liftStk, List.length_attachWith]; have := hH k'; omega)
     refine ⟨hS, fun k' => by simp only [TM2.stepAux, pushCount, add_zero]; exact hH k', ?_⟩
-    simp only [TM2.stepAux]
-    apply ReachesInWindow.single _ hw0 hw0
-    rw [step_view]; simp only [transition]
-    exact command_apply_view (moveInputPos_zero _)
-      rfl (by simp) rfl (by simp) rfl (by simp) rfl (by simp)
-      (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
+    exact control_step M p ip (.sim ⟨.goto f, hq⟩ v false)
+      (.sim ⟨M.tm.m (f v), mem_allStmts_m M.tm (f v)⟩ v false) hw0 (fun _ _ => rfl)
   | halt =>
-    intro v S hS H hH hWin
-    have hw0 := runWS_inWindow (D := p.natDegree) (S := S_win) (x := x) (kBits := kBits)
-      (wBits := wBits) (cntBits := cntBits) (stks := liftStk S hS)
-      (fun k' => by simp only [liftStk, List.length_attachWith]; have := hH k'; omega)
-    have hw1 : HeadsInWindow S_win
-        { runWS M.tm p.natDegree x kBits wBits cntBits (liftStk S hS) with
-          stkPos := Function.update (fun k => ((S k).length : ℤ)) M.tm.k₁
-            (((S M.tm.k₁).length : ℤ) - 1) } := by
-      simp only [HeadsInWindow, window, Finset.mem_Icc, runWS]
-      refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩,
-        ⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩, fun k' => ?_⟩
-      by_cases hk : k' = M.tm.k₁
-      · subst hk; simp; have := hH M.tm.k₁; omega
-      · rw [Function.update_of_ne hk]; have := hH k'; omega
     refine ⟨hS, fun k' => by simp only [TM2.stepAux, pushCount, add_zero]; exact hH k', ?_⟩
-    simp only [TM2.stepAux]
-    apply ReachesInWindow.single _ hw0 hw1
-    rw [step_view]; simp only [transition]
-    refine command_apply_view (moveInputPos_zero _)
-      rfl (by simp [runWS]) rfl (by simp [runWS]) rfl (by simp [runWS]) rfl (by simp [runWS])
-      (fun _ => rfl) (fun _ => by simp [runWS])
-      (fun k' a => by by_cases hk : k' = M.tm.k₁ <;> simp [moveStk, hk, writeCell, runWS])
-      (fun k' a => by
-        by_cases hk : k' = M.tm.k₁
-        · subst hk; simp [moveStk, runWS, liftStk]; omega
-        · simp [moveStk, hk, runWS, liftStk])
+    exact (seekStk_step M p ip M.tm.k₁ (.sim ⟨.halt, hq⟩ v false) .readOut hw0
+      (by omega) (fun _ _ => rfl)).2
 
 private theorem sim_verifier_run {R : List Bool × List Bool → Bool}
     (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
@@ -954,9 +793,7 @@ private theorem sim_verifier_run {R : List Bool × List Bool → Bool}
           (view (some (.sim ⟨M.tm.m l₀, mem_allStmts_m M.tm l₀⟩ c₀.var false)) ip
             (runWS M.tm p.natDegree x kBits wBits cntBits (liftStk c₀.stk hS₀)) [])
           (view (some .readOut) ip
-            { runWS M.tm p.natDegree x kBits wBits cntBits (liftStk c₁.stk hS₁) with
-              stkPos := Function.update (fun k => ((c₁.stk k).length : ℤ)) M.tm.k₁
-                (((c₁.stk M.tm.k₁).length : ℤ) - 1) } []) := by
+            (readWS p.natDegree x kBits wBits cntBits (liftStk c₁.stk hS₁) M.tm.k₁) []) := by
     intro t
     induction t with
     | zero =>
@@ -1000,11 +837,9 @@ private theorem sim_verifier_run {R : List Bool × List Bool → Bool}
         subst ht0
         have heq : c' = c₁ := Option.some.inj hev
         subst heq
-        change match c'.l with | some _ => _ | none => _ at haux
         rw [hl'] at haux
         exact ⟨hS', haux⟩
       | some l' =>
-        change match c'.l with | some _ => _ | none => _ at haux
         rw [hl'] at haux
         obtain ⟨hS₁, hrest⟩ := ih c' c₁ l' hS'
           (H + maxPush M.tm) hl' hl₁ hev
@@ -1052,53 +887,43 @@ private theorem sim_verifier_run {R : List Bool × List Bool → Bool}
     by_cases hk : k = M.tm.k₁
     · subst hk; simp [liftStk, haltList]
     · simp [liftStk, haltList, hk]
-  have hposZero : Function.update (fun k => (((haltList M.tm [outSym]).stk k).length : ℤ)) M.tm.k₁
-      ((((haltList M.tm [outSym]).stk M.tm.k₁).length : ℤ) - 1) = fun _ => 0 := by
+  let ws := readWS p.natDegree x kBits wBits cntBits (liftStk (haltList M.tm [outSym]).stk hS₁)
+    M.tm.k₁
+  have hposZero : ws.stkPos = fun _ => 0 := by
     funext k
     by_cases hk : k = M.tm.k₁
-    · subst hk; simp [haltList]
-    · simp [haltList, hk]
-  have hwRead : HeadsInWindow S_win
-      { runWS M.tm p.natDegree x kBits wBits cntBits (liftStk (haltList M.tm [outSym]).stk hS₁) with
-        stkPos := Function.update (fun k => (((haltList M.tm [outSym]).stk k).length : ℤ))
-          M.tm.k₁ ((((haltList M.tm [outSym]).stk M.tm.k₁).length : ℤ) - 1) } := by
-    rw [hposZero]
-    simp only [HeadsInWindow, window, Finset.mem_Icc, runWS]
-    exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩,
-      ⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩⟩
+    · subst k; simp [ws, readWS, hliftHalt]
+    · simp [ws, readWS, hliftHalt, hk]
   have hwDone := runWS_inWindow (T := M.tm) (D := p.natDegree) (S := S_win) (x := x)
     (kBits := kBits) (wBits := wBits) (cntBits := cntBits) (stks := fun _ => []) (fun _ => by simp)
+  have hwRead : HeadsInWindow S_win ws := by
+    rw [HeadsInWindow, hposZero]
+    exact hwDone
   have sRead : ReachesInWindow M p S_win
-      (view (some .readOut) ip
-        { runWS M.tm p.natDegree x kBits wBits cntBits
-            (liftStk (haltList M.tm [outSym]).stk hS₁) with
-          stkPos := Function.update (fun k => (((haltList M.tm [outSym]).stk k).length : ℤ))
-            M.tm.k₁ ((((haltList M.tm [outSym]).stk M.tm.k₁).length : ℤ) - 1) } [])
+      (view (some .readOut) ip ws [])
       (view (some (if R (x, wBits) then Control.incCount else Control.incW)) ip
         (runWS M.tm p.natDegree x kBits wBits cntBits (fun _ => [])) []) := by
     apply ReachesInWindow.single _ hwRead hwDone
     rw [step_view]
-    have hread : readSym M.tm.k₁ (fun a =>
-        stkTape (liftStk (haltList M.tm [outSym]).stk hS₁ M.tm.k₁)
-        a (Function.update (fun k => (((haltList M.tm [outSym]).stk k).length : ℤ)) M.tm.k₁
-          ((((haltList M.tm [outSym]).stk M.tm.k₁).length : ℤ) - 1) M.tm.k₁)) =
+    have hread : readSym M.tm.k₁ (fun a => ws.stkTape M.tm.k₁ a (ws.stkPos M.tm.k₁)) =
         some ⟨outSym, hOutRel⟩ := by
-      rw [hliftHalt, hposZero]
-      simpa using readSym_stkTape_cons ⟨outSym, hOutRel⟩ []
-    simp only [transition, tapeFn_apply_tStk, runWS, hread]
+      rw [readWS_head?, hliftHalt, Function.update_self]; rfl
+    simp only [transition, tapeFn_apply_tStk, hread]
     have hmo : M.outputAlphabet outSym = R (x, wBits) := M.outputAlphabet.apply_symm_apply _
     rw [hmo]
     refine command_apply_view (moveInputPos_zero _)
-      rfl (by simp) rfl (by simp) rfl (by simp) rfl (by simp)
-      (fun _ => rfl) (fun _ => by simp) (fun k' a => ?_) (fun k' a => ?_)
-    · rw [hliftHalt, hposZero]
+      rfl (by simp [ws, readWS, runWS]) rfl (by simp [ws, readWS, runWS])
+      rfl (by simp [ws, readWS, runWS]) rfl (by simp [ws, readWS, runWS])
+      (fun _ => rfl) (fun _ => by simp [ws, readWS, runWS]) (fun k' a => ?_) (fun k' a => ?_)
+    · rw [hposZero]
+      simp only [ws, readWS, runWS, hliftHalt]
       by_cases hk : k' = M.tm.k₁
       · subst hk
         simp only [eraseStk, ↓reduceIte, writeCell, Function.update_self]
         simpa using stkTape_erase ⟨outSym, hOutRel⟩ [] a
       · simp [eraseStk, hk, writeCell]
     · rw [hposZero]
-      by_cases hk : k' = M.tm.k₁ <;> simp [eraseStk, hk]
+      by_cases hk : k' = M.tm.k₁ <;> simp [eraseStk, hk, runWS]
   exact hrun.join sRead
 
 /-! ### Section 9: Phase 3c (Binary counter, witness loop) and Phase 4 (Comparison) -/
@@ -1246,6 +1071,64 @@ private theorem incCount_run {R : List Bool × List Bool → Bool}
   simp only [List.nil_append, ClosestBinarySucc.incBits_encodeNat] at hpos h1
   exact h1.join (hrew pos hpos)
 
+-- During witness increment the comparison heads are parked at zero; during
+-- comparison they move in lockstep while the witness head stays put.
+private theorem scan_inWindow (T : FinTM2) (D : ℕ) (x kBits cntBits : List Bool)
+    {S : ℕ} (i : ℕ) (hi : i ≤ S) (wBits : List Bool) (wp : ℤ) (h₁ : -(S : ℤ) ≤ wp) (h₂ : wp ≤ S) :
+    HeadsInWindow S { runWS T D x kBits wBits cntBits (fun _ => []) with
+      kPos := i, cntPos := i, wPos := wp } := by
+  simp only [HeadsInWindow, window, Finset.mem_Icc, runWS, List.length_nil]
+  exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨h₁, h₂⟩, ⟨by omega, by omega⟩,
+    fun _ => ⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩⟩
+
+-- A one propagates the carry; a zero starts the rewind.
+private theorem incW_flip {R : List Bool × List Bool → Bool}
+    (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
+    {y : List Bool} (ip : Fin (y.length + 2)) (x kBits cntBits : List Bool)
+    {S : ℕ} (k : ℕ) (b : Bool) (suf : List Bool) (hk : k + 1 ≤ S) :
+    ReachesInWindow M p S
+      (view (some .incW) ip
+        { runWS M.tm p.natDegree x kBits (List.replicate k false ++ b :: suf) cntBits
+          (fun _ => []) with wPos := k } [])
+      (view (some (if b then Control.incW else Control.rewindW)) ip
+        { runWS M.tm p.natDegree x kBits (List.replicate k false ++ (!b) :: suf) cntBits
+          (fun _ => []) with wPos := if b then ((k + 1 : ℕ) : ℤ) else (k : ℤ) - 1 } []) := by
+  have hwW := scan_inWindow M.tm p.natDegree x kBits cntBits 0 (Nat.zero_le S)
+  have hw0 := hwW (List.replicate k false ++ b :: suf) k (by omega) (by omega)
+  have hw1 := hwW (List.replicate k false ++ (!b) :: suf)
+    (if b then ((k + 1 : ℕ) : ℤ) else (k : ℤ) - 1) (by split <;> omega) (by split <;> omega)
+  apply ReachesInWindow.single _ hw0 hw1
+  rw [step_view]
+  have hrw : listTape (List.replicate k false ++ b :: suf) (k : ℤ) = some b := by
+    rw [listTape_at_nat, List.getElem?_append_right (by simp), List.length_replicate,
+      Nat.sub_self]; rfl
+  simp only [transition, tapeFn_apply_tW, runWS, hrw]
+  have hwrite := listTape_update_mid (List.replicate k false) suf b (!b)
+  cases b <;>
+    refine command_apply_view (moveInputPos_zero _)
+      rfl (by simp) rfl (by simp) (by simpa [writeCell] using hwrite) (by simp [sub_eq_add_neg])
+      rfl (by simp) (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
+
+-- Carry through the low ones without inspecting the next cell, which may be blank.
+private theorem incW_carry {R : List Bool × List Bool → Bool}
+    (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
+    {y : List Bool} (ip : Fin (y.length + 2)) (x kBits cntBits : List Bool)
+    {S : ℕ} (k : ℕ) (suf : List Bool) (hk : k ≤ S) :
+    ReachesInWindow M p S
+      (view (some .incW) ip
+        (runWS M.tm p.natDegree x kBits (List.replicate k true ++ suf) cntBits (fun _ => [])) [])
+      (view (some .incW) ip
+        { runWS M.tm p.natDegree x kBits (List.replicate k false ++ suf) cntBits (fun _ => []) with
+          wPos := k } []) := by
+  induction k generalizing suf with
+  | zero =>
+    simp only [List.replicate_zero, List.nil_append, Nat.cast_zero]
+    exact ReachesInWindow.refl (runWS_inWindow (fun _ => by simp))
+  | succ k ih =>
+    simp only [List.replicate_succ', List.append_assoc, List.cons_append, List.nil_append]
+    refine (ih (true :: suf) (by omega)).join ?_
+    exact incW_flip M p ip x kBits cntBits k true suf hk
+
 private theorem incW_next_run {R : List Bool × List Bool → Bool}
     (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
     {y x kBits cntBits : List Bool} {S m n : ℕ} (ip : Fin (y.length + 2))
@@ -1257,78 +1140,12 @@ private theorem incW_next_run {R : List Bool × List Bool → Bool}
         (runWS M.tm p.natDegree x kBits (natToBits m (n + 1)) cntBits (fun _ => [])) []) := by
   obtain ⟨k, hkm, hcur, hnxt⟩ := natToBits_succ_split hn
   let suf := (natToBits m n).drop (k + 1)
-  have hwW : ∀ (wl : List Bool) (wp : ℤ), -(S : ℤ) ≤ wp → wp ≤ S →
-      HeadsInWindow S
-        { runWS M.tm p.natDegree x kBits wl cntBits (fun _ => []) with wPos := wp } := by
-    intro wl wp h1 h2
-    simp only [HeadsInWindow, window, Finset.mem_Icc, runWS, List.length_nil]
-    exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨h1, h2⟩, ⟨by omega, by omega⟩,
-      fun _ => ⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩⟩
-  have hflip : ∀ (j i : ℕ), i + j = k →
-      ReachesInWindow M p S
-        (view (some .incW) ip
-          { runWS M.tm p.natDegree x kBits
-            (List.replicate i false ++ List.replicate j true ++ false :: suf) cntBits (fun _ => [])
-            with wPos := i } [])
-        (view (some .rewindW) ip
-          { runWS M.tm p.natDegree x kBits
-            (List.replicate k false ++ true :: suf) cntBits (fun _ => [])
-            with wPos := (k : ℤ) - 1 } []) := by
-    intro j
-    induction j with
-    | zero =>
-      intro i hij
-      have hik : i = k := by omega
-      subst hik
-      have hw0 := hwW (List.replicate i false ++ false :: suf) i (by omega) (by omega)
-      have hw1 := hwW (List.replicate i false ++ true :: suf) ((i : ℤ) - 1) (by omega) (by omega)
-      simp only [List.replicate_zero, List.append_nil]
-      apply ReachesInWindow.single _ hw0 hw1
-      rw [step_view]
-      have hrw : listTape (List.replicate i false ++ false :: suf) (i : ℤ) = some false := by
-        rw [listTape_at_nat, List.getElem?_append_right (by simp), List.length_replicate,
-          Nat.sub_self]; rfl
-      simp only [transition, tapeFn_apply_tW, runWS, hrw]
-      refine command_apply_view (moveInputPos_zero _)
-        rfl (by simp) rfl (by simp) ?_ (by simp; omega) rfl (by simp)
-        (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
-      have := listTape_update_mid (List.replicate i false) suf false true
-      simpa [writeCell] using this
-    | succ j ih =>
-      intro i hij
-      have hsplit : List.replicate i false ++ List.replicate (j + 1) true ++ false :: suf =
-          List.replicate i false ++ true :: (List.replicate j true ++ false :: suf) := by
-        rw [List.replicate_succ, List.append_assoc]; rfl
-      have hsplit2 : List.replicate (i + 1) false ++ List.replicate j true ++ false :: suf =
-          List.replicate i false ++ false :: (List.replicate j true ++ false :: suf) := by
-        rw [List.replicate_succ', List.append_assoc, List.append_assoc]; rfl
-      have hw0 := hwW (List.replicate i false ++ List.replicate (j + 1) true ++ false :: suf) i
-        (by omega) (by omega)
-      have hw1 := hwW (List.replicate (i + 1) false ++ List.replicate j true ++ false :: suf)
-        ((i + 1 : ℕ) : ℤ) (by omega) (by omega)
-      have s0 : ReachesInWindow M p S
-          (view (some .incW) ip
-            { runWS M.tm p.natDegree x kBits
-              (List.replicate i false ++ List.replicate (j + 1) true ++ false :: suf) cntBits
-              (fun _ => []) with wPos := i } [])
-          (view (some .incW) ip
-            { runWS M.tm p.natDegree x kBits
-              (List.replicate (i + 1) false ++ List.replicate j true ++ false :: suf) cntBits
-              (fun _ => []) with wPos := (i + 1 : ℕ) } []) := by
-        apply ReachesInWindow.single _ hw0 hw1
-        rw [step_view]
-        have hrw : listTape (List.replicate i false ++ List.replicate (j + 1) true ++ false :: suf)
-            (i : ℤ) = some true := by
-          rw [hsplit, listTape_at_nat, List.getElem?_append_right (by simp), List.length_replicate,
-            Nat.sub_self]; rfl
-        simp only [transition, tapeFn_apply_tW, runWS, hrw]
-        refine command_apply_view (moveInputPos_zero _)
-          rfl (by simp) rfl (by simp) ?_ (by simp) rfl (by simp)
-          (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
-        rw [hsplit, hsplit2]
-        simpa [writeCell] using listTape_update_mid (List.replicate i false)
-          (List.replicate j true ++ false :: suf) true false
-      exact s0.join (ih (i + 1) (by omega))
+  have hwW := scan_inWindow M.tm p.natDegree x kBits cntBits 0 (Nat.zero_le S)
+  have hcarry := incW_carry M p ip x kBits cntBits k (false :: suf) (S := S) (by omega)
+  rw [← hcur] at hcarry
+  have hflip := incW_flip M p ip x kBits cntBits k false suf (S := S) (by omega)
+  simp only [Bool.false_eq_true, ↓reduceIte, Bool.not_false] at hflip
+  rw [← hnxt] at hflip
   have hrew : ∀ (pos : ℕ), pos ≤ k →
       ReachesInWindow M p S
         (view (some .rewindW) ip
@@ -1373,10 +1190,7 @@ private theorem incW_next_run {R : List Bool × List Bool → Bool}
           rfl (by simp) rfl (by simp) rfl (by simp; omega) rfl (by simp)
           (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
       exact s0.join (ih (by omega))
-  have h1 := hflip k 0 (Nat.zero_add k)
-  simp only [List.replicate_zero, List.nil_append] at h1
-  rw [← hcur, ← hnxt] at h1
-  exact h1.join (hrew k le_rfl)
+  exact hcarry.join (hflip.join (hrew k le_rfl))
 
 private theorem incW_done_run {R : List Bool × List Bool → Bool}
     (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
@@ -1389,76 +1203,19 @@ private theorem incW_done_run {R : List Bool × List Bool → Bool}
         { runWS M.tm p.natDegree x kBits (List.replicate m false) cntBits (fun _ => []) with
           wPos := m } []) := by
   rw [natToBits_two_pow_sub_one]
-  have hwW : ∀ (wl : List Bool) (wp : ℤ), -(S : ℤ) ≤ wp → wp ≤ S →
-      HeadsInWindow S
-        { runWS M.tm p.natDegree x kBits wl cntBits (fun _ => []) with wPos := wp } := by
-    intro wl wp h1 h2
-    simp only [HeadsInWindow, window, Finset.mem_Icc, runWS, List.length_nil]
-    exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨h1, h2⟩, ⟨by omega, by omega⟩,
-      fun _ => ⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩⟩
-  have hwalk : ∀ (j i : ℕ), i + j = m →
-      ReachesInWindow M p S
-        (view (some .incW) ip
-          { runWS M.tm p.natDegree x kBits
-            (List.replicate i false ++ List.replicate j true) cntBits (fun _ => []) with
-            wPos := i } [])
-        (view (some (.cmp true)) ip
-          { runWS M.tm p.natDegree x kBits (List.replicate m false) cntBits (fun _ => []) with
-            wPos := m } []) := by
-    intro j
-    induction j with
-    | zero =>
-      intro i him
-      have hi : i = m := by omega
-      subst hi
-      have hw0 := hwW (List.replicate i false) i (by omega) (by omega)
-      simp only [List.replicate_zero, List.append_nil]
-      apply ReachesInWindow.single _ hw0 hw0
-      rw [step_view]
-      have hrw : listTape (List.replicate i false) (i : ℤ) = none := by
-        simpa using listTape_at_len (List.replicate i false)
-      simp only [transition, tapeFn_apply_tW, runWS, hrw]
-      exact command_apply_view (moveInputPos_zero _)
-        rfl (by simp) rfl (by simp) rfl (by simp) rfl (by simp)
-        (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
-    | succ j ih =>
-      intro i him
-      have hsplit : List.replicate i false ++ List.replicate (j + 1) true =
-          List.replicate i false ++ true :: List.replicate j true := by
-        rw [List.replicate_succ]
-      have hsplit2 : List.replicate (i + 1) false ++ List.replicate j true =
-          List.replicate i false ++ false :: List.replicate j true := by
-        rw [List.replicate_succ', List.append_assoc]; rfl
-      have hw0 := hwW (List.replicate i false ++ List.replicate (j + 1) true) i
-        (by omega) (by omega)
-      have hw1 := hwW (List.replicate (i + 1) false ++ List.replicate j true)
-        ((i + 1 : ℕ) : ℤ) (by omega) (by omega)
-      have s0 : ReachesInWindow M p S
-          (view (some .incW) ip
-            { runWS M.tm p.natDegree x kBits
-              (List.replicate i false ++ List.replicate (j + 1) true) cntBits (fun _ => []) with
-              wPos := i } [])
-          (view (some .incW) ip
-            { runWS M.tm p.natDegree x kBits
-              (List.replicate (i + 1) false ++ List.replicate j true) cntBits (fun _ => []) with
-              wPos := (i + 1 : ℕ) } []) := by
-        apply ReachesInWindow.single _ hw0 hw1
-        rw [step_view]
-        have hrw : listTape (List.replicate i false ++ List.replicate (j + 1) true) (i : ℤ) =
-            some true := by
-          rw [hsplit, listTape_at_nat, List.getElem?_append_right (by simp), List.length_replicate,
-            Nat.sub_self]; rfl
-        simp only [transition, tapeFn_apply_tW, runWS, hrw]
-        refine command_apply_view (moveInputPos_zero _)
-          rfl (by simp) rfl (by simp) ?_ (by simp) rfl (by simp)
-          (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
-        rw [hsplit, hsplit2]
-        simpa [writeCell] using listTape_update_mid (List.replicate i false)
-          (List.replicate j true) true false
-      exact s0.join (ih (i + 1) (by omega))
-  have h0 := hwalk m 0 (Nat.zero_add m)
-  simp only [List.replicate_zero, List.nil_append, Nat.cast_zero] at h0
-  exact h0
+  have hcarry := incW_carry M p ip x kBits cntBits m [] (S := S) (by omega)
+  simp only [List.append_nil] at hcarry
+  refine hcarry.join ?_
+  have hw := scan_inWindow M.tm p.natDegree x kBits cntBits 0 (Nat.zero_le S)
+    (List.replicate m false) m (by omega) (by omega)
+  apply ReachesInWindow.single _ hw hw
+  rw [step_view]
+  have hrw : listTape (List.replicate m false) (m : ℤ) = none := by
+    simpa using listTape_at_len (List.replicate m false)
+  simp only [transition, tapeFn_apply_tW, runWS, hrw]
+  exact command_apply_view (moveInputPos_zero _)
+    rfl (by simp) rfl (by simp) rfl (by simp) rfl (by simp)
+    (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
 
 private theorem witness_loop_run {R : List Bool × List Bool → Bool}
     (M : TM2ComputableInPolyTime bitEncode bitEncode R) (p : Polynomial ℕ)
@@ -1568,6 +1325,8 @@ private theorem cmp_run {R : List Bool × List Bool → Bool}
         { runWS M.tm p.natDegree x kBits wBits cntBits (fun _ => []) with wPos := wp } [])
       (view none ip ws' [decide (bitsVal kBits ≤ bitsVal cntBits)]) := by
   let N := max kBits.length cntBits.length
+  have hwCmp (i : ℕ) (hi : i ≤ S) :=
+    scan_inWindow M.tm p.natDegree x kBits cntBits i hi wBits wp hwp1 hwp2
   have hloop : ∀ (rem i : ℕ) (le : Bool), N - i = rem → i ≤ N →
       ∃ ws', ReachesInWindow M p S
         (view (some (.cmp le)) ip
@@ -1582,12 +1341,7 @@ private theorem cmp_run {R : List Bool × List Bool → Bool}
       have hiN : i = N := by omega
       have hkd : kBits.drop i = [] := List.drop_eq_nil_of_le (by omega)
       have hcd : cntBits.drop i = [] := List.drop_eq_nil_of_le (by omega)
-      have hw0 : HeadsInWindow S
-          { runWS M.tm p.natDegree x kBits wBits cntBits (fun _ => []) with
-            kPos := i, cntPos := i, wPos := wp } := by
-        simp only [HeadsInWindow, window, Finset.mem_Icc, runWS, List.length_nil]
-        exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨hwp1, hwp2⟩, ⟨by omega, by omega⟩,
-          fun _ => ⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩⟩
+      have hw0 := hwCmp i (by omega)
       refine ⟨_, ReachesInWindow.single ?_ hw0 hw0⟩
       rw [step_view]
       have hrk : listTape kBits (i : ℤ) = none := by
@@ -1614,18 +1368,8 @@ private theorem cmp_run {R : List Bool × List Bool → Bool}
       let bk := ok.getD false
       let bc := oc.getD false
       let le' := if bk == bc then le else bc
-      have hw0 : HeadsInWindow S
-          { runWS M.tm p.natDegree x kBits wBits cntBits (fun _ => []) with
-            kPos := i, cntPos := i, wPos := wp } := by
-        simp only [HeadsInWindow, window, Finset.mem_Icc, runWS, List.length_nil]
-        exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨hwp1, hwp2⟩, ⟨by omega, by omega⟩,
-          fun _ => ⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩⟩
-      have hw1 : HeadsInWindow S
-          { runWS M.tm p.natDegree x kBits wBits cntBits (fun _ => []) with
-            kPos := (i + 1 : ℕ), cntPos := (i + 1 : ℕ), wPos := wp } := by
-        simp only [HeadsInWindow, window, Finset.mem_Icc, runWS, List.length_nil]
-        exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨hwp1, hwp2⟩, ⟨by omega, by omega⟩,
-          fun _ => ⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩⟩
+      have hw0 := hwCmp i (by omega)
+      have hw1 := hwCmp (i + 1) (by omega)
       have s0 : ReachesInWindow M p S
           (view (some (.cmp le)) ip
             { runWS M.tm p.natDegree x kBits wBits cntBits (fun _ => []) with
@@ -1647,37 +1391,15 @@ private theorem cmp_run {R : List Bool × List Bool → Bool}
             (fun _ => rfl) (fun _ => by simp) (fun _ _ => rfl) (fun _ _ => by simp)
       obtain ⟨ws', s1⟩ := ih (i + 1) le' (by omega) (by omega)
       have hhdK : (kBits.drop i).headD false = bk := by
-        simp only [bk, ok]; cases h : kBits[i]? with
-        | none =>
-          have hge : kBits.length ≤ i := List.getElem?_eq_none_iff.mp h
-          rw [List.drop_eq_nil_of_le hge]; rfl
-        | some b =>
-          have hlt : i < kBits.length := by
-            by_contra hge; rw [List.getElem?_eq_none (by omega)] at h; cases h
-          rw [List.drop_eq_getElem_cons hlt]
-          rw [List.getElem?_eq_getElem hlt] at h
-          simp [Option.some.inj h]
+        rw [List.headD_eq_head?_getD, List.head?_drop]
       have hhdC : (cntBits.drop i).headD false = bc := by
-        simp only [bc, oc]; cases h : cntBits[i]? with
-        | none =>
-          have hge : cntBits.length ≤ i := List.getElem?_eq_none_iff.mp h
-          rw [List.drop_eq_nil_of_le hge]; rfl
-        | some b =>
-          have hlt : i < cntBits.length := by
-            by_contra hge; rw [List.getElem?_eq_none (by omega)] at h; cases h
-          rw [List.drop_eq_getElem_cons hlt]
-          rw [List.getElem?_eq_getElem hlt] at h
-          simp [Option.some.inj h]
-      have htlK : (kBits.drop i).tail = kBits.drop (i + 1) := by
-        rw [← List.drop_one, List.drop_drop, Nat.add_comm]
-      have htlC : (cntBits.drop i).tail = cntBits.drop (i + 1) := by
-        rw [← List.drop_one, List.drop_drop, Nat.add_comm]
+        rw [List.headD_eq_head?_getD, List.head?_drop]
       have hstepIff : (bitsVal (kBits.drop (i + 1)) < bitsVal (cntBits.drop (i + 1)) ∨
             (bitsVal (kBits.drop (i + 1)) = bitsVal (cntBits.drop (i + 1)) ∧ le' = true)) ↔
           (bitsVal (kBits.drop i) < bitsVal (cntBits.drop i) ∨
             (bitsVal (kBits.drop i) = bitsVal (cntBits.drop i) ∧ le = true)) := by
         rw [bitsVal_headD_tail (kBits.drop i), bitsVal_headD_tail (cntBits.drop i),
-          hhdK, hhdC, htlK, htlC]
+          hhdK, hhdC, List.tail_drop, List.tail_drop]
         dsimp only [le']
         cases bk <;> cases bc <;> cases le <;> simp <;> omega
       have hdecEq : decide (bitsVal (kBits.drop (i + 1)) < bitsVal (cntBits.drop (i + 1)) ∨
