@@ -4,5 +4,9 @@ Consistency and sequence-length guarantees for reconstructing trees from sequenc
 
 - [Consistency of maximum likelihood for the general Markov model on trees](identifiability-of-the-general-markov-model-on-trees.md)
 - [The duplication-optimal reconciliations form an interval above the LCA reconciliation](lca-reconciliation-minimizes-duplication-and-loss-costs-over-all-recon.md)
-- [Short quartet methods reconstruct almost all trees from polylogarithmically many sites](short-quartet-methods-reconstruct-trees-from-polynomially-many-sites.md)
+- [Depth and short quartets of a binary tree](depth-and-short-quartets-of-a-binary-tree.md)
+- [The short quartets determine a binary tree](short-quartets-determine-a-binary-tree.md)
+- [A number of sites that suffices to reconstruct a tree from its short quartets](reconstruction-from-short-quartets-in-the-two-state-model.md)
+- [The depth of uniform random trees and of Yule–Harding trees](depth-of-uniform-and-yule-harding-trees.md)
+- [Almost all binary trees are reconstructed from polylogarithmically many sites](almost-all-binary-trees-from-polylogarithmically-many-sites.md)
 - [Steel's conjecture: logarithmic sequence length below the Kesten–Stigum threshold](steels-conjecture-o-log-n-sequence-length-suffices-below-the-kesten-st.md)
