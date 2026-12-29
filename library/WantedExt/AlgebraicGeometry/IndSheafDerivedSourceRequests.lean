@@ -63,10 +63,4 @@ theorem_wanted actual_exact_ind_inverse_image_source (k : Type) [Field k] (X Y :
     (f : X ⟶ Y) (S : OrdinaryIndSource k X) (D : IndInverseImageSource k f S)
     [(indInverseImage k f S D).Additive] : ExactIndInverseImageSource k f S D
 
-/-- Total right derivation refers to the prescribed compact-generator proper image. -/
-theorem_wanted actual_derived_ind_proper_image_source (k : Type) [Field k] (X Y : TopCat.{0})
-    [CompactSheafSource k X] [CompactSheafSource k Y]
-    (f : X ⟶ Y) (P : CompactPushforwardSource k f) (D : IndPushforwardSource k f P)
-    [(indProperImage k f P D).Additive] : DerivedIndPushforwardSource k f P D
-
 end WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
