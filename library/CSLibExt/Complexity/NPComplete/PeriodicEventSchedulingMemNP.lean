@@ -10,12 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.PeriodicEventSchedulingDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PairEncodingConverter
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-!
@@ -32,9 +32,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.PeriodicEventScheduling
 
 open BitstringEncoding ComplexityTheory Computability
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.FramedCNF
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolyTimeKit Cslib.Complexity.FramedCNF
 
 private abbrev Arc := ℕ × ℕ × (ℕ × ℕ) × (ℕ × ℕ)
 private abbrev Row := ℕ × ℕ × ℕ × ℕ
@@ -99,41 +97,37 @@ private theorem input_bounds {x : Bits} {n T : ℕ} {as : List Arc}
     (hx : bitDecode x = some (n, T, as)) :
     as.length ≤ x.length ∧ n < 2 ^ (x.length + 1) ∧ T < 2 ^ (x.length + 1) ∧
       ∀ a ∈ as, a.2.2.1.2 < 2 ^ (x.length + 1) ∧ a.2.2.2.1 < 2 ^ (x.length + 1) := by
-  have fieldSize (b : Bits) (v : ℕ) (h : bitDecode b = some v) : v.size ≤ b.length + 1 := by
-    change some (decodeNat b) = some v at h
-    rw [← Option.some.inj h, ← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
-    exact length_normalizeNat_le b
   obtain ⟨bn, rest, rfl, hn, hrest⟩ := decoded_pair_parts hx
   obtain ⟨bt, ba, rfl, ht, ha⟩ := decoded_pair_parts hrest
-  have hs := sum_le_of_decode (fun a : Arc => max a.2.2.1.2.size a.2.2.2.1.size - 1) (by
-    rintro b ⟨i, j, ⟨u, v⟩, p, q⟩ h
-    obtain ⟨_, _, rfl, _, h⟩ := decoded_pair_parts h
-    obtain ⟨_, _, rfl, _, h⟩ := decoded_pair_parts h
-    obtain ⟨_, _, rfl, hl, hu⟩ := decoded_pair_parts h
-    obtain ⟨_, _, rfl, _, hl⟩ := decoded_pair_parts hl
-    obtain ⟨_, _, rfl, hu, _⟩ := decoded_pair_parts hu
-    have := fieldSize _ _ hl
-    have := fieldSize _ _ hu
-    simp only [List.length_append, length_delimit]
-    omega) ha
-  have := fieldSize _ _ hn
-  have := fieldSize _ _ ht
+  have sn := length_normalizeNat_le bn
+  have st := length_normalizeNat_le bt
+  simp only [normalizeNat_eq_encode_decode, BinaryNatEncoding.length_encodeNat,
+    Option.some.inj hn, Option.some.inj ht] at sn st
   have := decoded_list_length_le ha
   simp only [List.length_append, length_delimit, ← Nat.size_le]
   refine ⟨by omega, by omega, by omega, fun a h => ?_⟩
-  have he := List.le_sum_of_mem (List.mem_map_of_mem
-    (f := fun a : Arc => max a.2.2.1.2.size a.2.2.2.1.size - 1) h)
-  have he' := he.trans hs
-  constructor <;> omega
+  -- Only these two parts of the endpoints can increase the magnitude of a shift.
+  let width (a : Arc) := max a.2.2.1.2.size a.2.2.2.1.size
+  have hs := sum_le_of_decode width (by
+    intro b arc h
+    obtain ⟨_, _, rfl, _, h⟩ := decoded_pair_parts h
+    obtain ⟨_, _, rfl, _, h⟩ := decoded_pair_parts h
+    obtain ⟨_, _, rfl, hl, hu⟩ := decoded_pair_parts h
+    obtain ⟨_, l, rfl, _, hl⟩ := decoded_pair_parts hl
+    obtain ⟨u, _, rfl, hu, _⟩ := decoded_pair_parts hu
+    have sl := length_normalizeNat_le l
+    have su := length_normalizeNat_le u
+    simp only [normalizeNat_eq_encode_decode, BinaryNatEncoding.length_encodeNat,
+      Option.some.inj hl, Option.some.inj hu] at sl su
+    simp only [List.length_append, length_delimit]
+    exact max_le (sl.trans (by omega)) (su.trans (by omega))) ha
+  have he := (List.le_sum_of_mem (List.mem_map_of_mem (f := width) h)).trans hs
+  exact max_le_iff.mp (he.trans (by omega))
 
 private theorem row_length {b : ℕ} {r : Row} (hi : r.1 < 2 ^ b) (ht : r.2.1 < 2 ^ b)
     (hp : r.2.2.1 < 2 ^ (b + 1)) (hm : r.2.2.2 < 2 ^ (b + 1)) :
     (bitEncode r).length ≤ 7 * b + 6 := by
-  change (delimit (bitEncode r.1) ++ (delimit (bitEncode r.2.1) ++
-    bitEncode r.2.2)).length ≤ _
-  rw [List.length_append, List.length_append, length_delimit, length_delimit,
-    BinaryNatEncoding.length_bitEncode, BinaryNatEncoding.length_bitEncode,
-    BinaryNatEncoding.bitEncode_pair_nat_length]
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   simp only [← Nat.size_le] at hi ht hp hm
   omega
 
@@ -179,8 +173,7 @@ private theorem certificate {n T b : ℕ} (hn : n < 2 ^ b) (ht : T < 2 ^ b)
         row_length (hi.trans hn) (hti.trans ht) (by dsimp [r]; omega) (by dsimp [r]; omega)
       have ls : (bitEncode s).length ≤ 7 * b + 6 :=
         row_length (hj.trans hn) (htj.trans ht) (by dsimp [s]; omega) (by dsimp [s]; omega)
-      simp only [Cslib.Complexity.DenseSAT.Converter.bitEncode_cons, List.length_append,
-        length_delimit, List.length_cons]
+      simp only [length_bitEncode_cons, List.length_cons]
       rw [Nat.succ_mul as.length]
       omega
     · rw [List.forall_mem_cons, List.forall_mem_cons]
@@ -195,192 +188,83 @@ private theorem certificate {n T b : ℕ} (hn : n < 2 ^ b) (ht : T < 2 ^ b)
       · obtain ⟨u, hu, v, hv, huv⟩ := ha d hd
         exact ⟨u, by simp [hu], v, by simp [hv], huv⟩
 
-/-! ### Checking the actual bit strings
-
-The frame loops pass the input and certificate through their context, adding one frame for
-an activity or source row when descending into a nested loop. The outer decoding guards
-validate every product and list before the projections are used for correctness.
--/
-
-private def readRow (r : Bits) : Row :=
-  (decodeNat (firstFrame r), decodeNat (firstFrame (afterFrame r)),
-    decodeNat (firstFrame (afterFrame (afterFrame r))),
-    decodeNat (afterFrame (afterFrame (afterFrame r))))
-
-private def readArc (a : Bits) : Arc :=
-  let lo := firstFrame (afterFrame (afterFrame a))
-  let hi := afterFrame (afterFrame (afterFrame a))
-  (decodeNat (firstFrame a), decodeNat (firstFrame (afterFrame a)),
-    (decodeNat (firstFrame lo), decodeNat (afterFrame lo)),
-    (decodeNat (firstFrame hi), decodeNat (afterFrame hi)))
-
-private def agrees (r s : Bits) : Bool :=
-  !decide ((readRow r).1 = (readRow s).1) || decide ((readRow r).2.1 = (readRow s).2.1)
-
-private def rowTest (c r : Bits) : Bool :=
-  decide ((readRow r).2.1 < decodeNat (firstFrame (afterFrame (firstFrame c)))) &&
-    allF agrees r (afterFrame c)
-
-private def destTest (c s : Bits) : Bool :=
-  fits (decodeNat (afterFrame (afterFrame c))) (readArc (firstFrame (afterFrame c)))
-    (readRow (firstFrame c)) (readRow s)
-
-private def sourceTest (c r : Bits) : Bool :=
-  anyF destTest (delimit r ++ firstFrame c) (afterFrame c)
-
-private def arcTest (c a : Bits) : Bool :=
-  let n := decodeNat (firstFrame (firstFrame c))
-  let t := firstFrame (afterFrame (firstFrame c))
-  let w := afterFrame c
-  decide ((readArc a).1 < n) && decide ((readArc a).2.1 < n) &&
-    !decide ((readArc a).1 = (readArc a).2.1) &&
-    anyF sourceTest (delimit (delimit a ++ t) ++ w) w
-
+-- Executable form of the decoded check for the bit-string examples.
 private def verify (x w : Bits) : Bool :=
-  (bitDecode (α := PeriodicEventSchedulingInstance) x).isSome &&
-    (bitDecode (α := List Row) w).isSome &&
-    (decide (0 < decodeNat (firstFrame (afterFrame x))) &&
-      allF rowTest (delimit x ++ w) w && allF arcTest (delimit x ++ w) (afterFrame (afterFrame x)))
-
-private theorem readRow_eq {b : Bits} {r : Row} (h : bitDecode b = some r) : readRow b = r := by
-  obtain ⟨hi, h⟩ := decode_pair_fields h
-  obtain ⟨ht, h⟩ := decode_pair_fields h
-  obtain ⟨hp, hm⟩ := decode_pair_fields h
-  exact Prod.ext (Option.some.inj hi) (Prod.ext (Option.some.inj ht)
-    (Prod.ext (Option.some.inj hp) (Option.some.inj hm)))
-
-private theorem readArc_eq {b : Bits} {a : Arc} (h : bitDecode b = some a) : readArc b = a := by
-  obtain ⟨hi, h⟩ := decode_pair_fields h
-  obtain ⟨hj, h⟩ := decode_pair_fields h
-  obtain ⟨hl, hu⟩ := decode_pair_fields h
-  obtain ⟨hlp, hlm⟩ := decode_pair_fields hl
-  obtain ⟨hup, hum⟩ := decode_pair_fields hu
-  exact Prod.ext (Option.some.inj hi) (Prod.ext (Option.some.inj hj)
-    (Prod.ext (Prod.ext (Option.some.inj hlp) (Option.some.inj hlm))
-      (Prod.ext (Option.some.inj hup) (Option.some.inj hum))))
+  match bitDecode (α := PeriodicEventSchedulingInstance) x, bitDecode (α := List Row) w with
+  | some (n, T, as), some rs => check n T as rs
+  | _, _ => false
 
 private theorem verify_eq {x w : Bits} {n T : ℕ} {as : List Arc} {rs : List Row}
     (hx : bitDecode x = some (n, T, as)) (hw : bitDecode w = some rs) :
     verify x w = check n T as rs := by
-  obtain ⟨hn, h⟩ := decode_pair_fields hx
-  obtain ⟨ht, ha⟩ := decode_pair_fields h
-  change some (decodeNat _) = some n at hn
-  change some (decodeNat _) = some T at ht
-  replace hn := Option.some.inj hn
-  replace ht := Option.some.inj ht
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, ht, check]
-  congr 1
-  · congr 1
-    apply allF_decode hw
-    intro b r hr
-    simp only [rowTest, firstFrame_delimit, afterFrame_delimit, readRow_eq hr, ht]
-    congr 1
-    apply allF_decode hw
-    intro d s hs
-    rw [agrees, readRow_eq hr, readRow_eq hs]
-  · apply allF_decode ha
-    intro b a hb
-    simp only [arcTest, firstFrame_delimit, afterFrame_delimit, hn, readArc_eq hb]
-    congr 1
-    apply anyF_decode hw
-    intro d r hr
-    simp only [sourceTest, firstFrame_delimit, afterFrame_delimit]
-    apply anyF_decode hw
-    intro e s hs
-    simp only [destTest, firstFrame_delimit, afterFrame_delimit, ht, readArc_eq hb,
-      readRow_eq hr, readRow_eq hs]
+  simp [verify, hx, hw]
 
-private theorem polyDest : IsPolyTime fun b => destTest (firstFrame b) (afterFrame b) := by
-  have r := polyFirstFrame.comp polyFirstFrame
-  have s := polyAfterFrame
-  have a := (polyFirstFrame.comp polyAfterFrame).comp polyFirstFrame
-  have t := (polyFirstFrame.comp polyAfterFrame).comp polyAfterFrame
-  have lo := ((a.comp polyAfterFrame).comp polyAfterFrame).comp polyFirstFrame
-  have hi := ((a.comp polyAfterFrame).comp polyAfterFrame).comp polyAfterFrame
-  have shifts := (r.comp polyAfterFrame).comp polyAfterFrame
-  have p := polyEncodeAdd ((s.comp polyAfterFrame).comp polyFirstFrame)
-    (polyEncodeMul t (shifts.comp polyFirstFrame))
-  have m := polyEncodeAdd ((r.comp polyAfterFrame).comp polyFirstFrame)
-    (polyEncodeMul t (shifts.comp polyAfterFrame))
-  have lower := polyNotB (polyNatLt (polyEncodeAdd p (lo.comp polyAfterFrame))
-    (polyEncodeAdd m (lo.comp polyFirstFrame)))
-  have upper := polyNotB (polyNatLt (polyEncodeAdd m (hi.comp polyFirstFrame))
-    (polyEncodeAdd p (hi.comp polyAfterFrame)))
-  have src := polyNatEq (r.comp polyFirstFrame) (a.comp polyFirstFrame)
-  have dst := polyNatEq (s.comp polyFirstFrame) ((a.comp polyAfterFrame).comp polyFirstFrame)
-  convert combine Bool.and (combine Bool.and (combine Bool.and src dst) lower) upper using 2 with b
-  simp only [Function.comp_apply, decode_encodeNat]
-  rfl
-
-private theorem polyArc : IsPolyTime fun b => arcTest (firstFrame b) (afterFrame b) := by
-  have source : IsPolyTime fun b => sourceTest (firstFrame b) (afterFrame b) :=
-    polyAnyF (P := destTest) polyDest (polyPack polyAfterFrame
-      (polyFirstFrame.comp polyFirstFrame)) (polyFirstFrame.comp polyAfterFrame)
-  have x := polyFirstFrame.comp polyFirstFrame
-  have w := polyFirstFrame.comp polyAfterFrame
-  have n := x.comp polyFirstFrame
-  have t := (x.comp polyAfterFrame).comp polyFirstFrame
-  have i := polyAfterFrame.comp polyFirstFrame
-  have j := (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
-  exact combine Bool.and (combine Bool.and (combine Bool.and (polyNatLt i n) (polyNatLt j n))
-    (polyNotB (polyNatEq i j))) (polyAnyF (P := sourceTest) source
-      (polyPack (polyPack polyAfterFrame t) w) w)
-
-private theorem polyRow : IsPolyTime fun b => rowTest (firstFrame b) (afterFrame b) := by
-  have x := polyFirstFrame.comp polyFirstFrame
-  have w := polyFirstFrame.comp polyAfterFrame
-  have t := (x.comp polyAfterFrame).comp polyFirstFrame
-  have time := (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
-  have agree : IsPolyTime fun b => agrees (firstFrame b) (afterFrame b) :=
-    combine Bool.or (polyNotB (polyNatEq x (polyAfterFrame.comp polyFirstFrame)))
-      (polyNatEq (w.comp polyFirstFrame) time)
-  exact combine Bool.and (polyNatLt time t) (polyAllF (P := agrees) agree polyAfterFrame w)
-
-private theorem polyVerify : IsPolyTime fun q : Bits × Bits => verify q.1 q.2 := by
-  have unframe : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  have x := polyFirstFrame.comp unframe
-  have w := polyAfterFrame.comp unframe
-  have t := (x.comp polyAfterFrame).comp polyFirstFrame
-  have as := (x.comp polyAfterFrame).comp polyAfterFrame
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have arc := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod pair pair))
-  have row := polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat pair)
-  have dx := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_list arc)) _ x
-  have dw := polyDecodable_list row _ w
-  have rows := polyAllF (P := rowTest) polyRow (polyPack x w) w
-  have arcs := polyAllF (P := arcTest) polyArc (polyPack x w) as
-  refine polyFromRaw (combine Bool.and (combine Bool.and dx dw)
-    (combine Bool.and (combine Bool.and (polyNatLt (polyConst []) t) rows) arcs)) ?_
-  rintro ⟨u, v⟩
-  have he : bitEncode (u, v) = delimit (bitEncode u) ++ bitEncode v := rfl
-  simp only [Function.comp_apply, he, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  rfl
+open Decoded in
+private theorem checkPoly : Test (fun z : PeriodicEventSchedulingInstance × List Row =>
+    check z.1.1 z.1.2.1 z.1.2.2 z.2 = true) := by
+  have h := Readable.input (Γ := PeriodicEventSchedulingInstance × List Row)
+  have n := h.fst.fst
+  have t := h.fst.snd.fst
+  have arcs := h.fst.snd.snd
+  have rs := h.snd
+  simp only [check_iff, WellFormed, ne_eq, fits, Bool.and_eq_true, decide_eq_true_eq,
+    Bool.not_eq_true', decide_eq_false_iff_not]
+  apply Test.and
+  · apply Test.and (Test.lt (.const 0) t)
+    apply Test.all arcs
+    exact (Test.lt Readable.input.snd.fst n.lift).and
+      ((Test.lt Readable.input.snd.snd.fst n.lift).and
+        (Test.eq Readable.input.snd.fst Readable.input.snd.snd.fst).not)
+  apply Test.and
+  · apply Test.all rs
+    apply Test.and (Test.lt Readable.input.snd.snd.fst t.lift)
+    apply Test.all rs.lift
+    exact (Test.eq Readable.input.fst.snd.fst Readable.input.snd.fst).imp
+      (Test.eq Readable.input.fst.snd.snd.fst Readable.input.snd.snd.fst)
+  apply Test.all arcs
+  apply Test.ex rs.lift
+  apply Test.ex rs.lift.lift
+  -- Multiply the period by each of the two shift counts on the source row.
+  let Context := (((PeriodicEventSchedulingInstance × List Row) × Arc) × Row) × Row
+  have z := Readable.input (Γ := Context)
+  have a := z.fst.fst.snd
+  have r := z.fst.snd
+  have s := z.snd
+  have shift {f : Context → ℕ} (hf : Readable f) :
+      Readable (fun x => x.1.1.1.1.2.1 * f x) := by
+    obtain ⟨_, hT, ht⟩ := z.fst.fst.fst.fst.snd.fst
+    obtain ⟨_, hF, hf⟩ := hf
+    refine ⟨_, polyEncodeMul hT hF, fun b x hx => ?_⟩
+    rw [Option.some.inj (ht b x hx), Option.some.inj (hf b x hx)]
+    exact bitDecode_bitEncode _
+  have p := s.snd.fst.add (shift r.snd.snd.fst)
+  have m := r.snd.fst.add (shift r.snd.snd.snd)
+  have lo := a.snd.snd.fst
+  have hi := a.snd.snd.snd
+  exact (((Test.eq r.fst a.fst).and (Test.eq s.fst a.snd.fst)).and
+    (Test.lt (p.add lo.snd) (m.add lo.fst)).not).and (Test.lt (m.add hi.fst) (p.add hi.snd)).not
 
 /-- **PERIODIC EVENT SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem periodicEventScheduling_mem_NP :
     periodicEventSchedulingDec ∈ Cslib.Complexity.NP := by
   classical
+  have hn := polyDecodable_nat
+  have pair := polyDecodable_prod hn hn
+  have arc := polyDecodable_prod hn (polyDecodable_prod hn (polyDecodable_prod pair pair))
+  have row := polyDecodable_prod hn (polyDecodable_prod hn pair)
+  have inst := polyDecodable_prod hn (polyDecodable_prod hn (polyDecodable_list arc))
   open Polynomial in
-    refine ⟨X * (C 28 * (X + 1) + C 26), fun q => verify q.1 q.2, polyVerify, fun x => ?_⟩
-  unfold periodicEventSchedulingDec
-  cases hx : bitDecode (α := PeriodicEventSchedulingInstance) x with
-  | none => simp [verify, hx]
-  | some i =>
-    obtain ⟨n, T, as⟩ := i
-    simp only [decide_eq_true_eq, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_add,
-      Polynomial.eval_C, Polynomial.eval_one]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨hl, hn, ht, hb⟩ := input_bounds hx
-      obtain ⟨rs, hr, hc⟩ := certificate hn ht hb hw hf
-      exact ⟨bitEncode rs, hr.trans (Nat.mul_le_mul_right _ hl),
-        (verify_eq hx (bitDecode_bitEncode rs)).trans hc⟩
-    · rintro ⟨w, _, hv⟩
-      cases hd : bitDecode (α := List Row) w with
-      | none => simp [verify, hd] at hv
-      | some rs => exact sound ((verify_eq hx hd).symm.trans hv)
+    refine DecodedInputTests.mem_NP_of_checks
+      (good := fun i => WellFormed i ∧ PeriodicEventSchedulingFeasible i)
+      (check := fun i rs => check i.1 i.2.1 i.2.2 rs = true) inst (polyDecodable_list row)
+      (X * (C 28 * (X + 1) + C 26)) (fun x => ?_) checkPoly (fun _ _ h => sound h)
+      (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := PeriodicEventSchedulingInstance) x <;>
+      simp [periodicEventSchedulingDec, hx]
+  · obtain ⟨n, T, as⟩ := i
+    obtain ⟨hl, hn, ht, hb⟩ := input_bounds hx
+    obtain ⟨rs, hr, hc⟩ := certificate hn ht hb hg.1 hg.2
+    exact ⟨rs, hc, by simpa using hr.trans (Nat.mul_le_mul_right _ hl)⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PeriodicEventScheduling
