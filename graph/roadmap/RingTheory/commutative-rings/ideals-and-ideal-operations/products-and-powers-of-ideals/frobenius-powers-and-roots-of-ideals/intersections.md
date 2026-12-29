@@ -14,14 +14,8 @@ The index set is not required to be finite.
 
 ## Proof depends on
 
-- [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Module over a semiring](../../../../../Algebra/modules/module.md)
-- [Finitely generated module](../../../../modules/finitely-generated-module.md)
-- [Free module](../../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-
-## Expansion
-
-Lemma 2.3 reduces the intersection identity for a finite projective module to the finite free case by taking a direct summand. Its application here needs $R$, with scalars acting through the Frobenius iterate, to be finite projective; flatness alone is not the arbitrary-intersection argument.
+- [The Frobenius map of a regular $F$-finite ring is finite projective](frobenius-is-finite-projective-on-a-regular-f-finite-ring.md)
+- [Multiplication of a projective module by ideals commutes with intersections](../../../../modules/projective-modules-and-intersections-of-ideals.md)
 
 ## Related results
 
