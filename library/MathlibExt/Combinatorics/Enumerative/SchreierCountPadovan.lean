@@ -309,73 +309,31 @@ private theorem mem_family_of_base {p q t n : ℕ} (hp : 0 < p)
   mem_family.trans
     (mem_iff_of_base (R := fun c a => p * c ≤ q * a) (fun _ _ h => h) hp hK hlt hn)
 
-private theorem card_family_base {p q t n : ℕ} (hp : 0 < p) (hq : 0 < q)
-    (hK : t * p + q ≤ n * q) (hlt : n * q - t * p - q < p + q) (hn : 1 ≤ n) :
-    (family p q t n).card = schreierPadovan p q (n * q - t * p - q) := by
-  have hmul1 : p * (1 + t) = t * p + p := by ring
-  have hmul2 : p * (2 + t) = t * p + 2 * p := by ring
-  have hS1iff : (p * (1 + t) ≤ q * n) ↔ ¬(n * q - t * p - q + q < p) := by
-    have hcomm : q * n = n * q := Nat.mul_comm q n
-    rw [hmul1]
-    constructor
-    · intro hS1 hcon
-      omega
-    · intro hcon
-      omega
-  have hS2iff : (p * (2 + t) ≤ q * (n - 1)) ↔ ¬(n * q - t * p - q < 2 * p) := by
-    have hcomm : q * (n - 1) = n * q - q := by
-      rw [Nat.mul_sub, Nat.mul_one, Nat.mul_comm q n]
-    rw [hmul2, hcomm]
-    constructor
-    · intro hS2 hcon
-      omega
-    · intro hcon
-      omega
-  have hPad : schreierPadovan p q (n * q - t * p - q) =
-      (if q ≤ p then (if (n * q - t * p - q) + q < p then 0 else 1)
-        else (if n * q - t * p - q < 2 * p then 1 else 2)) := by
-    rw [schreierPadovan]
-    simp only [show ¬(p + q ≤ n * q - t * p - q ∧ 0 < q) by
-      rintro ⟨h1, -⟩
-      omega, ↓reduceDIte]
-  have hneAB : ({n} : Finset ℕ) ≠ insert (n - 1) {n} := by
-    intro hcon
-    have : n - 1 ∈ ({n} : Finset ℕ) := hcon ▸ mem_insert_self _ _
+/-- Count the two distinct candidates in the initial range, each subject to its own condition. -/
+private theorem card_of_mem_singleton_or_pair {n : ℕ} (hn : 1 ≤ n) {S : Finset (Finset ℕ)}
+    {P Q : Prop} [decP : Decidable P] [decQ : Decidable Q]
+    (h : ∀ F, F ∈ S ↔ (F = {n} ∧ P) ∨ (F = insert (n - 1) {n} ∧ Q)) :
+    S.card = (if P then 1 else 0) + (if Q then 1 else 0) := by
+  have hne : ({n} : Finset ℕ) ≠ insert (n - 1) {n} := by
+    intro he
+    have : n - 1 ∈ ({n} : Finset ℕ) := he ▸ mem_insert_self _ _
     simp only [mem_singleton] at this
     omega
-  have hfamily_eq : family p q t n =
-      (if p * (1 + t) ≤ q * n then {{n}} else ∅) ∪
-        (if p * (2 + t) ≤ q * (n - 1) then {insert (n - 1) {n}} else ∅) := by
+  have hS : S = (if P then {{n}} else ∅) ∪ (if Q then {insert (n - 1) {n}} else ∅) := by
     ext F
-    rw [mem_family_of_base hp hK hlt hn]
-    by_cases h1 : p * (1 + t) ≤ q * n <;> by_cases h2 : p * (2 + t) ≤ q * (n - 1) <;>
-      simp [h1, h2]
-  have hcard : (family p q t n).card =
-      (if p * (1 + t) ≤ q * n then 1 else 0) +
-        (if p * (2 + t) ≤ q * (n - 1) then 1 else 0) := by
-    rw [hfamily_eq]
-    by_cases h1 : p * (1 + t) ≤ q * n <;> by_cases h2 : p * (2 + t) ≤ q * (n - 1) <;>
-      simp [h1, h2, hneAB]
-  have hcond1 : (n * q - t * p - q + q < p) ↔ ¬(p * (1 + t) ≤ q * n) := by
-    have hcomm : q * n = n * q := Nat.mul_comm q n
-    rw [hmul1]
-    omega
-  have hcond2 : (n * q - t * p - q < 2 * p) ↔ ¬(p * (2 + t) ≤ q * (n - 1)) := by
-    have hcomm : q * (n - 1) = n * q - q := by
-      rw [Nat.mul_sub, Nat.mul_one, Nat.mul_comm q n]
-    rw [hmul2, hcomm]
-    omega
-  rw [hcard, hPad]
-  by_cases hqp : q ≤ p
-  · have hS2false : ¬(p * (2 + t) ≤ q * (n - 1)) := by
-      rw [hS2iff]
-      omega
-    by_cases h1 : p * (1 + t) ≤ q * n <;> simp [h1, hcond1, hS2false, hqp]
-  · have hS1true : p * (1 + t) ≤ q * n := by
-      rw [hmul1]
-      have hcomm : q * n = n * q := Nat.mul_comm q n
-      omega
-    by_cases h2 : p * (2 + t) ≤ q * (n - 1) <;> simp [h2, hS1true, hcond2, hqp]
+    rw [h]
+    by_cases hp : P <;> by_cases hq : Q <;> simp [hp, hq]
+  rw [hS]
+  by_cases hp : P <;> by_cases hq : Q <;> simp [hp, hq, hne]
+
+private theorem card_family_base {p q t n : ℕ} (hp : 0 < p)
+    (hK : t * p + q ≤ n * q) (hlt : n * q - t * p - q < p + q) (hn : 1 ≤ n) :
+    (family p q t n).card = schreierPadovan p q (n * q - t * p - q) := by
+  have hcard := card_of_mem_singleton_or_pair hn (fun _ => mem_family_of_base hp hK hlt hn)
+  rw [hcard, schreierPadovan, dite_eq_right (fun h => hlt.not_ge h.1),
+    Nat.mul_sub, Nat.mul_one, Nat.mul_comm q n,
+    show p * (1 + t) = t * p + p by ring, show p * (2 + t) = t * p + 2 * p by ring]
+  split_ifs <;> omega
 
 /-- Translating every element by `p` adds `p * q` to the minimum constraint. -/
 private theorem translate {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (m : ℕ) :
@@ -446,69 +404,56 @@ private theorem translate {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (m : ℕ) :
       grind
     exact ⟨F, (hlift F).mp (hFG ▸ hG), hFG⟩
 
-private theorem card_family_eq_padovan {p q : ℕ} (hp : 0 < p) (hq : 0 < q) :
-    ∀ m t : ℕ, t ≤ q → t * p + q ≤ (m + 1) * q →
-      (family p q t (m + 1)).card = schreierPadovan p q ((m + 1) * q - t * p - q) := by
+/-- Extend the initial values to `C t (m + 1) = a (m * q - t * p)` for `t ≤ q` and `t * p ≤ m * q`.
+Translation reduces offset `q` to zero; smaller offsets follow the Padovan recurrence. -/
+private theorem card_eq_padovan_of_rec {p q : ℕ} (hp : 0 < p) (hq : 0 < q)
+    (C : ℕ → ℕ → ℕ) (a : ℕ → ℕ)
+    (hbase : ∀ {t n}, t * p + q ≤ n * q → n * q - t * p - q < p + q → 1 ≤ n →
+      C t n = a (n * q - t * p - q))
+    (htranslate : ∀ n, C 0 n = C q (n + p))
+    (hstep : ∀ {t m}, p * (t + 1) < q * m → C t (m + 1) = C t m + C (t + 1) m)
+    (hrec : ∀ {k}, p + q ≤ k → a k = a (k - q) + a (k - p - q)) :
+    ∀ m t : ℕ, t ≤ q → t * p + q ≤ (m + 1) * q → C t (m + 1) = a ((m + 1) * q - t * p - q) := by
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
     intro t ht hK
     by_cases hlt : (m + 1) * q - t * p - q < p + q
-    · exact card_family_base hp hq hK hlt (by omega)
-    · have hge : p + q ≤ (m + 1) * q - t * p - q := by omega
-      rcases eq_or_lt_of_le ht with htq | hltq
-      · obtain rfl : q = t := htq.symm
-        -- The offset `q` is handled by translation.
-        have hmp : p < m + 1 := by
-          by_contra hcon
-          have hcon' : m + 1 ≤ p := Nat.not_lt.mp hcon
-          have hle : (m + 1) * q ≤ q * p := by
-            rw [Nat.mul_comm q p]
-            exact Nat.mul_le_mul_right q hcon'
-          omega
-        have htr := translate hp hq (m + 1 - p)
-        rw [show m + 1 - p + p = m + 1 by omega] at htr
-        have hs : m + 1 - p = (m - p) + 1 := by omega
-        rw [← htr, hs]
-        have hih := ih (m - p) (by omega) 0 (Nat.zero_le q) (by
-          have hle : q ≤ ((m - p) + 1) * q := by
-            calc q = q * 1 := by ring
-            _ ≤ q * ((m - p) + 1) := Nat.mul_le_mul_left q (by omega)
-            _ = ((m - p) + 1) * q := Nat.mul_comm q ((m - p) + 1)
-          omega)
-        have hdist : ((m - p) + 1) * q = (m + 1) * q - p * q := by
-          rw [← hs, Nat.sub_mul]
-        have hidx : ((m - p) + 1) * q - 0 * p - q = (m + 1) * q - q * p - q := by
-          rw [hdist]
-          simp only [Nat.zero_mul, Nat.sub_zero, Nat.mul_comm p q]
-        rw [hih, hidx]
-      · have hm0 : m ≠ 0 := by
-          rintro rfl
-          have hzero : (0 + 1) * q - t * p - q = 0 := by omega
-          rw [hzero] at hge
-          omega
-        have hm1 : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr hm0
-        obtain ⟨s, rfl⟩ : ∃ s, m = s + 1 := ⟨m - 1, (Nat.sub_add_cancel hm1).symm⟩
-        have hmul : (s + 1 + 1) * q = (s + 1) * q + q := by ring
-        have hdiff : p * (t + 1) ≤ q * (s + 1) := by
-          have hcomm : q * (s + 1) = (s + 1) * q := Nat.mul_comm q (s + 1)
-          have hmul2 : p * (t + 1) = t * p + p := by ring
-          omega
-        rw [difference_step hp hdiff, schreierPadovan_rec hq hge]
-        have hK1 : t * p + q ≤ (s + 1) * q := by omega
-        have hK2 : (t + 1) * p + q ≤ (s + 1) * q := by
-          have hmul2 : (t + 1) * p = t * p + p := by ring
-          omega
-        have hidx1 : (s + 1) * q - t * p - q = (s + 1 + 1) * q - t * p - q - q := by omega
-        have hidx2 : (s + 1) * q - (t + 1) * p - q =
-            (s + 1 + 1) * q - t * p - q - p - q := by
-          have hmul2 : (t + 1) * p = t * p + p := by ring
-          omega
-        congr 1
-        · rw [← hidx1]
-          exact ih s (by omega) t ht hK1
-        · rw [← hidx2]
-          exact ih s (by omega) (t + 1) (by omega) hK2
+    · exact hbase hK hlt (Nat.succ_pos m)
+    have hge := Nat.le_of_not_lt hlt
+    rcases eq_or_lt_of_le ht with htq | hltq
+    · subst t
+      have hmp : p ≤ m := by
+        rw [Nat.mul_comm q p, Nat.succ_mul] at hK
+        exact Nat.le_of_mul_le_mul_right (Nat.le_of_add_le_add_right hK) hq
+      have htr := htranslate (m - p + 1)
+      rw [show m - p + 1 + p = m + 1 by omega] at htr
+      have hzero : 0 * p + q ≤ (m - p + 1) * q := by
+        rw [Nat.zero_mul, Nat.succ_mul]
+        omega
+      rw [← htr, ih (m - p) (by omega) 0 (Nat.zero_le q) hzero,
+        show m - p + 1 = m + 1 - p by omega, Nat.sub_mul, Nat.mul_comm p q,
+        Nat.zero_mul, Nat.sub_zero]
+    · have hm : m ≠ 0 := by
+        rintro rfl
+        rw [Nat.zero_add, Nat.one_mul] at hge
+        omega
+      obtain ⟨s, rfl⟩ : ∃ s, m = s + 1 := Nat.exists_eq_succ_of_ne_zero hm
+      have hmul : (s + 1 + 1) * q = (s + 1) * q + q := Nat.succ_mul _ _
+      have hmul' : (t + 1) * p = t * p + p := Nat.succ_mul _ _
+      have hdiff : p * (t + 1) < q * (s + 1) := by
+        rw [Nat.mul_comm p, Nat.mul_comm q]
+        omega
+      rw [hstep hdiff, hrec hge, ih s (by omega) t ht (by omega),
+        ih s (by omega) (t + 1) hltq (by omega)]
+      congr 2 <;> omega
+
+private theorem card_family_eq_padovan {p q : ℕ} (hp : 0 < p) (hq : 0 < q) :
+    ∀ m t : ℕ, t ≤ q → t * p + q ≤ (m + 1) * q →
+      (family p q t (m + 1)).card = schreierPadovan p q ((m + 1) * q - t * p - q) :=
+  card_eq_padovan_of_rec hp hq (fun t n => (family p q t n).card) (schreierPadovan p q)
+    (fun {_ _} => card_family_base hp) (translate hp hq)
+    (fun {_ _} h => difference_step hp h.le) (fun {_} => schreierPadovan_rec hq)
 
 /-- Moving the maximum past no other element preserves the maximality constraint. -/
 private theorem maxReplace_max {p q t n m : ℕ} {F : Finset ℕ}
@@ -554,128 +499,26 @@ private theorem mem_maxFamily_of_base {p q t n : ℕ} (hp : 0 < p)
   mem_maximalSchreierFamily.trans
     (mem_iff_of_base (R := fun c a => q * a = p * c) (fun _ _ h => h.ge) hp hK hlt hn)
 
-private theorem card_maxFamily_base {p q t n : ℕ} (hp : 0 < p) (hq : 0 < q)
+private theorem card_maxFamily_base {p q t n : ℕ} (hp : 0 < p)
     (hK : t * p + q ≤ n * q) (hlt : n * q - t * p - q < p + q) (hn : 1 ≤ n) :
     (maximalSchreierFamily p q t n).card = maximalSchreierPadovan p q (n * q - t * p - q) := by
-  have hmul1 : p * (1 + t) = t * p + p := by ring
-  have hmul2 : p * (2 + t) = t * p + 2 * p := by ring
-  have hS1iff : (q * n = p * (1 + t)) ↔ (n * q - t * p - q + q = p) := by
-    have hcomm : q * n = n * q := Nat.mul_comm q n
-    rw [hmul1]
-    omega
-  have hS2iff : (q * (n - 1) = p * (2 + t)) ↔ (n * q - t * p - q = 2 * p) := by
-    have hcomm : q * (n - 1) = n * q - q := by
-      rw [Nat.mul_sub, Nat.mul_one, Nat.mul_comm q n]
-    rw [hmul2, hcomm]
-    omega
-  have hPad : maximalSchreierPadovan p q (n * q - t * p - q) =
-      (if q ≤ p then (if (n * q - t * p - q) + q = p then 1 else 0)
-        else (if n * q - t * p - q = 2 * p then 1 else 0)) := by
-    rw [maximalSchreierPadovan]
-    simp only [show ¬(p + q ≤ n * q - t * p - q ∧ 0 < q) by
-      rintro ⟨h1, -⟩
-      omega, ↓reduceDIte]
-  have hneAB : ({n} : Finset ℕ) ≠ insert (n - 1) {n} := by
-    intro hcon
-    have : n - 1 ∈ ({n} : Finset ℕ) := hcon ▸ mem_insert_self _ _
-    simp only [mem_singleton] at this
-    omega
-  have hfamily_eq : maximalSchreierFamily p q t n =
-      (if q * n = p * (1 + t) then {{n}} else ∅) ∪
-        (if q * (n - 1) = p * (2 + t) then {insert (n - 1) {n}} else ∅) := by
-    ext F
-    rw [mem_maxFamily_of_base hp hK hlt hn]
-    by_cases h1 : q * n = p * (1 + t) <;> by_cases h2 : q * (n - 1) = p * (2 + t) <;>
-      simp [h1, h2]
-  have hcard : (maximalSchreierFamily p q t n).card =
-      (if q * n = p * (1 + t) then 1 else 0) +
-        (if q * (n - 1) = p * (2 + t) then 1 else 0) := by
-    rw [hfamily_eq]
-    by_cases h1 : q * n = p * (1 + t) <;> by_cases h2 : q * (n - 1) = p * (2 + t) <;>
-      simp [h1, h2, hneAB]
-  rw [hcard, hPad]
-  have hcond1 : (n * q - t * p - q + q = p) ↔ (q * n = p * (1 + t)) := hS1iff.symm
-  have hcond2 : (n * q - t * p - q = 2 * p) ↔ (q * (n - 1) = p * (2 + t)) := hS2iff.symm
-  by_cases hqp : q ≤ p
-  · have hS2false : ¬(q * (n - 1) = p * (2 + t)) := by
-      rw [hS2iff]
-      omega
-    by_cases h1 : q * n = p * (1 + t) <;> simp [h1, hcond1, hS2false, hqp]
-  · have hS1false : ¬(q * n = p * (1 + t)) := by
-      rw [hS1iff]
-      omega
-    by_cases h2 : q * (n - 1) = p * (2 + t) <;> simp [h2, hS1false, hcond2, hqp]
+  have hcard := card_of_mem_singleton_or_pair hn (fun _ => mem_maxFamily_of_base hp hK hlt hn)
+  rw [hcard, maximalSchreierPadovan, dite_eq_right (fun h => hlt.not_ge h.1),
+    Nat.mul_sub, Nat.mul_one, Nat.mul_comm q n,
+    show p * (1 + t) = t * p + p by ring, show p * (2 + t) = t * p + 2 * p by ring]
+  split_ifs <;> omega
 
 private theorem card_maxFamily_eq_padovan {p q : ℕ} (hp : 0 < p) (hq : 0 < q) :
     ∀ m t : ℕ, t ≤ q → t * p + q ≤ (m + 1) * q →
       (maximalSchreierFamily p q t (m + 1)).card =
         maximalSchreierPadovan p q ((m + 1) * q - t * p - q) := by
-  intro m
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    intro t ht hK
-    by_cases hlt : (m + 1) * q - t * p - q < p + q
-    · exact card_maxFamily_base hp hq hK hlt (by omega)
-    · have hge : p + q ≤ (m + 1) * q - t * p - q := by omega
-      rcases eq_or_lt_of_le ht with htq | hltq
-      · obtain rfl : q = t := htq.symm
-        -- The offset `q` is handled by translation.
-        have hmp : p < m + 1 := by
-          by_contra hcon
-          have hcon' : m + 1 ≤ p := Nat.not_lt.mp hcon
-          have hle : (m + 1) * q ≤ q * p := by
-            rw [Nat.mul_comm q p]
-            exact Nat.mul_le_mul_right q hcon'
-          omega
-        have htr := card_maximalSchreierFamily_zero_eq_card_add (q := q) hp (m + 1 - p)
-        rw [show m + 1 - p + p = m + 1 by omega] at htr
-        have hs : m + 1 - p = (m - p) + 1 := by omega
-        rw [← htr, hs]
-        have hih := ih (m - p) (by omega) 0 (Nat.zero_le q) (by
-          have hle : q ≤ ((m - p) + 1) * q := by
-            calc q = q * 1 := by ring
-            _ ≤ q * ((m - p) + 1) := Nat.mul_le_mul_left q (by omega)
-            _ = ((m - p) + 1) * q := Nat.mul_comm q ((m - p) + 1)
-          omega)
-        have hdist : ((m - p) + 1) * q = (m + 1) * q - p * q := by
-          rw [← hs, Nat.sub_mul]
-        have hidx : ((m - p) + 1) * q - 0 * p - q = (m + 1) * q - q * p - q := by
-          rw [hdist]
-          simp only [Nat.zero_mul, Nat.sub_zero, Nat.mul_comm p q]
-        rw [hih, hidx]
-      · have hm0 : m ≠ 0 := by
-          rintro rfl
-          have hzero : (0 + 1) * q - t * p - q = 0 := by omega
-          rw [hzero] at hge
-          omega
-        have hm1 : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr hm0
-        obtain ⟨s, rfl⟩ : ∃ s, m = s + 1 := ⟨m - 1, (Nat.sub_add_cancel hm1).symm⟩
-        have hmul : (s + 1 + 1) * q = (s + 1) * q + q := by ring
-        have hne1 : q * (s + 1 + 1) ≠ p * (1 + t) := by
-          intro hEq
-          have hmul1 : p * (1 + t) = t * p + p := by ring
-          have hcomm : q * (s + 1 + 1) = (s + 1 + 1) * q := Nat.mul_comm q (s + 1 + 1)
-          omega
-        have hne2 : q * (s + 1) ≠ p * (1 + t) := by
-          intro hEq
-          have hmul1 : p * (1 + t) = t * p + p := by ring
-          have hcomm : q * (s + 1) = (s + 1) * q := Nat.mul_comm q (s + 1)
-          omega
-        rw [maxDifference_step hne1 hne2, maximalSchreierPadovan_rec hq hge]
-        have hK1 : t * p + q ≤ (s + 1) * q := by omega
-        have hK2 : (t + 1) * p + q ≤ (s + 1) * q := by
-          have hmul2 : (t + 1) * p = t * p + p := by ring
-          omega
-        have hidx1 : (s + 1) * q - t * p - q = (s + 1 + 1) * q - t * p - q - q := by omega
-        have hidx2 : (s + 1) * q - (t + 1) * p - q =
-            (s + 1 + 1) * q - t * p - q - p - q := by
-          have hmul2 : (t + 1) * p = t * p + p := by ring
-          omega
-        congr 1
-        · rw [← hidx1]
-          exact ih s (by omega) t ht hK1
-        · rw [← hidx2]
-          exact ih s (by omega) (t + 1) (by omega) hK2
+  refine card_eq_padovan_of_rec hp hq (fun t n => (maximalSchreierFamily p q t n).card)
+    (maximalSchreierPadovan p q) (fun {_ _} => card_maxFamily_base hp)
+    (card_maximalSchreierFamily_zero_eq_card_add hp) ?_ (fun {_} => maximalSchreierPadovan_rec hq)
+  intro t m h
+  rw [Nat.add_comm t 1] at h
+  exact maxDifference_step (ne_of_gt (h.trans_le (Nat.mul_le_mul_left q (Nat.le_succ m))))
+    (ne_of_gt h)
 
 end MetaMathlibExt.schreierCount_eq_schreierPadovan
 
