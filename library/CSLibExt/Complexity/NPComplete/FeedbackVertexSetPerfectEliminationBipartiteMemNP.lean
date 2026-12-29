@@ -9,14 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartiteDefs
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartite
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # FEEDBACK VERTEX SET on perfect elimination bipartite graphs belongs to NP
@@ -40,12 +39,10 @@ namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminati
 
 open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSet (FeedbackVertexSetInstance Graph)
 
-section Helpers
-
 open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw polySize polyLengthLe)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolyTimeKit
+open DecodedInputTests
 
 private abbrev Bits := List Bool
 private abbrev Edge := ℕ × ℕ
@@ -247,19 +244,6 @@ private theorem order_length {es : List (Fin n × Fin n)}
     · exact List.mem_append_right _ (List.mem_map.mpr ⟨_, hm, rfl⟩)
   simpa [two_mul] using nd.length_le_of_subset sub
 
-private theorem rows_length (m : ℕ) (rs : List Row)
-    (h : ∀ r ∈ rs, r.1.size ≤ 2 * m ∧ r.2.1.size ≤ m ∧ r.2.2.size ≤ m) :
-    (bitEncode rs).length ≤ rs.length * (14 * m + 5) := by
-  induction rs with
-  | nil => simp only [List.length_nil, Nat.zero_mul]; rfl
-  | cons r rs ih =>
-    obtain ⟨ha, hb, hc⟩ := h r (by simp)
-    have ht := ih fun s hs => h s (List.mem_cons_of_mem _ hs)
-    change (delimit (delimit (bitEncode r.1) ++ bitEncode r.2) ++ bitEncode rs).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      BinaryNatEncoding.bitEncode_pair_nat_length, List.length_cons, Nat.add_mul]
-    omega
-
 private theorem complete {x : Bits} (hx : bitDecode x = some (n, E, K))
     (hw : FeedbackVertexSet.WellFormed (n, E, K)) {es : List (Fin n × Fin n)}
     (ho : IsPerfectEdgeEliminationOrdering (Graph (n, E, K)) es) :
@@ -276,188 +260,51 @@ private theorem complete {x : Bits} (hx : bitDecode x = some (n, E, K))
       BinaryNatEncoding.length_encodeNat] at hb
     rw [List.length_append, length_delimit]
     omega
-  refine le_trans (rows_length x.length rs ?_) (Nat.mul_le_mul_right _ ?_)
-  · intro r hm
+  have hb : ∀ r ∈ rs, (bitEncode r).length ≤ 7 * x.length + 2 := by
+    intro r hm
     obtain ⟨i, rfl⟩ := (hr _).mp hm
-    exact ⟨Nat.size_le.mpr ((i.isLt.trans_le hl).trans Nat.lt_two_pow_self),
-      (Nat.size_le_size (es.get i).1.isLt.le).trans hn,
-      (Nat.size_le_size (es.get i).2.isLt.le).trans hn⟩
-  · simpa [rs] using hl
+    have h₁ := Nat.size_le.mpr ((i.isLt.trans_le hl).trans Nat.lt_two_pow_self)
+    have h₂ := (Nat.size_le_size (es.get i).1.isLt.le).trans hn
+    have h₃ := (Nat.size_le_size (es.get i).2.isLt.le).trans hn
+    rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode,
+      BinaryNatEncoding.bitEncode_pair_nat_length]
+    dsimp only [row]
+    omega
+  refine (length_bitEncode_list_le hb).trans ?_
+  rw [show 2 * (7 * x.length + 2) + 1 = 14 * x.length + 5 by omega]
+  exact Nat.mul_le_mul_right _ (by simpa [rs] using hl)
 
-/-! ### Polynomial tests on decoded data
+/-! ### Polynomial tests on decoded data -/
 
-A projection keeps the original bits of the field, including any noncanonical encoding.
-A bounded quantifier extends the context with one more field for its body.
--/
-
-variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
-
-private def reads (f : A → B) : Prop :=
-  ∃ g : Bits → Bits, IsPolyTime g ∧
-    ∀ x a, bitDecode x = some a → bitDecode (g x) = some (f a)
-
-private def tests (P : A → Prop) : Prop :=
-  ∃ g : Bits → Bool, IsPolyTime g ∧
-    ∀ x a, bitDecode x = some a → (g x = true ↔ P a)
-
-private theorem identityBits : IsPolyTime (fun x : Bits => x) :=
-  ⟨Turing.idComputableInPolyTime bitEncode⟩
-
-private theorem selfRead : reads (fun a : A => a) :=
-  ⟨_, identityBits, fun _ _ h => h⟩
-
-private theorem leftRead {f : A → B × C} (h : reads f) : reads (fun a => (f a).1) := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨_, hg.comp polyFirstFrame, fun x a ha => (decode_pair_fields (he x a ha)).1⟩
-
-private theorem rightRead {f : A → B × C} (h : reads f) : reads (fun a => (f a).2) := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨_, hg.comp polyAfterFrame, fun x a ha => (decode_pair_fields (he x a ha)).2⟩
-
-private theorem decodePack {x y : Bits} {a : A} {b : B}
-    (hx : bitDecode x = some a) (hy : bitDecode y = some b) :
-    bitDecode (delimit x ++ y) = some (a, b) := by
-  simp only [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-    Option.bind_some, hx, hy, Option.map_some]
-
-private theorem testEq {f g : A → ℕ} (hf : reads f) (hg : reads g) :
-    tests (fun a => f a = g a) := by
-  obtain ⟨u, hu, eu⟩ := hf
-  obtain ⟨v, hv, ev⟩ := hg
-  refine ⟨_, polyNatEq hu hv, fun x a ha => ?_⟩
-  have h₁ : decodeNat (u x) = f a := Option.some.inj (eu x a ha)
-  have h₂ : decodeNat (v x) = g a := Option.some.inj (ev x a ha)
-  simp only [decide_eq_true_eq, h₁, h₂]
-
-private theorem testLt {f g : A → ℕ} (hf : reads f) (hg : reads g) :
-    tests (fun a => f a < g a) := by
-  obtain ⟨u, hu, eu⟩ := hf
-  obtain ⟨v, hv, ev⟩ := hg
-  refine ⟨_, polyNatLt hu hv, fun x a ha => ?_⟩
-  have h₁ : decodeNat (u x) = f a := Option.some.inj (eu x a ha)
-  have h₂ : decodeNat (v x) = g a := Option.some.inj (ev x a ha)
-  simp only [decide_eq_true_eq, h₁, h₂]
-
-private theorem testNot {P : A → Prop} (h : tests P) : tests (fun a => ¬P a) := by
-  obtain ⟨g, hg, he⟩ := h
-  refine ⟨_, polyNotB hg, fun x a ha => ?_⟩
-  simp [← he x a ha]
-
-private theorem testAnd {P Q : A → Prop} (h : tests P) (k : tests Q) :
-    tests (fun a => P a ∧ Q a) := by
-  obtain ⟨u, hu, eu⟩ := h
-  obtain ⟨v, hv, ev⟩ := k
-  exact ⟨_, combine Bool.and hu hv, fun x a ha => by
-    rw [Bool.and_eq_true, eu x a ha, ev x a ha]⟩
-
-private theorem testOr {P Q : A → Prop} (h : tests P) (k : tests Q) :
-    tests (fun a => P a ∨ Q a) := by
-  obtain ⟨u, hu, eu⟩ := h
-  obtain ⟨v, hv, ev⟩ := k
-  exact ⟨_, combine Bool.or hu hv, fun x a ha => by
-    rw [Bool.or_eq_true, eu x a ha, ev x a ha]⟩
-
-private theorem testImp {P Q : A → Prop} (h : tests P) (k : tests Q) :
-    tests (fun a => P a → Q a) := by
-  simpa only [Classical.not_not, or_iff_not_imp_left] using testOr (testNot h) k
-
-private theorem testAll {f : A → List B} {P : A → B → Prop}
-    (h : reads f) (k : tests (fun z : A × B => P z.1 z.2)) :
-    tests (fun a => ∀ b ∈ f a, P a b) := by
-  classical
-  obtain ⟨u, hu, eu⟩ := h
-  obtain ⟨v, hv, ev⟩ := k
-  let body := fun x y => v (delimit x ++ y)
-  have hb : IsPolyTime (fun s => body (firstFrame s) (afterFrame s)) :=
-    (polyPack polyFirstFrame polyAfterFrame).comp hv
-  refine ⟨_, polyAllF (P := body) hb identityBits hu, fun x a ha => ?_⟩
-  rw [allF_decode (Q := fun b => decide (P a b)) (eu x a ha)]
-  · simp
-  · intro y b hy
-    exact Bool.eq_iff_iff.mpr ((ev _ _ (decodePack ha hy)).trans decide_eq_true_iff.symm)
-
-private theorem testSome {f : A → List B} {P : A → B → Prop}
-    (h : reads f) (k : tests (fun z : A × B => P z.1 z.2)) :
-    tests (fun a => ∃ b ∈ f a, P a b) := by
-  simpa only [not_forall, not_imp, not_not, exists_prop] using
-    testNot (testAll (P := fun a b => ¬P a b) h (testNot k))
-
-private theorem testEnds {f : A → List Edge} {P : A → ℕ → Prop}
-    (h : reads f) (k : tests (fun z : A × ℕ => P z.1 z.2)) :
-    tests (fun a => bothEnds (f a) (P a)) := by
-  have proj (g : Edge → ℕ) (hg : reads g) :
-      tests (fun z : A × Edge => P z.1 (g z.2)) := by
-    obtain ⟨u, hu, eu⟩ := hg
+private theorem testEnds {A : Type} [BitstringEncoding A] {f : A → List Edge} {P : A → ℕ → Prop}
+    (h : Reads f) (k : Checks (fun z : A × ℕ => P z.1 z.2)) :
+    Checks (fun a => bothEnds (f a) (P a)) := by
+  have proj {g : A × Edge → ℕ} (hg : Reads g) : Checks (fun z : A × Edge => P z.1 (g z)) := by
+    obtain ⟨u, hu, eu⟩ := Reads.self.fst.pair hg
     obtain ⟨v, hv, ev⟩ := k
-    refine ⟨_, (polyPack polyFirstFrame (polyAfterFrame.comp hu)).comp hv, ?_⟩
-    rintro x ⟨a, e⟩ hx
-    obtain ⟨ha, he⟩ := decode_pair_fields hx
-    exact ev _ _ (decodePack ha (eu _ _ he))
-  exact testAll (P := fun a e => P a e.1 ∧ P a e.2) h
-    (testAnd (proj Prod.fst (leftRead selfRead)) (proj Prod.snd (rightRead selfRead)))
+    exact ⟨_, hu.comp hv, fun hx => ev (eu hx)⟩
+  exact Checks.all (p := fun a e => P a e.1 ∧ P a e.2) h
+    ((proj Reads.self.snd.fst).and (proj Reads.self.snd.snd))
 
-private theorem testLink {f : A → List Edge} {u v : A → ℕ}
-    (hf : reads f) (hu : reads u) (hv : reads v) :
-    tests (fun a => link (f a) (u a) (v a)) := by
-  have lift {D : Type} [BitstringEncoding D] {g : A → D} (h : reads g) :
-      reads (fun z : A × Edge => g z.1) := by
-    obtain ⟨w, hw, ew⟩ := h
-    exact ⟨_, polyFirstFrame.comp hw, fun _ _ hx => ew _ _ (decode_pair_fields hx).1⟩
-  have e := rightRead (selfRead (A := A × Edge))
-  exact testSome (P := fun a e => (e.1 = u a ∧ e.2 = v a) ∨ (e.1 = v a ∧ e.2 = u a)) hf
-    (testOr (testAnd (testEq (leftRead e) (lift hu)) (testEq (rightRead e) (lift hv)))
-      (testAnd (testEq (leftRead e) (lift hv)) (testEq (rightRead e) (lift hu))))
+private abbrev Cert := Bits × List Row
 
-private theorem testValid : tests (fun z : List Edge × List Row => valid z.1 z.2) := by
-  unfold valid gone hit
+private theorem testValid : Checks (fun z : FeedbackVertexSetInstance × Cert =>
+    valid z.1.2.1 z.2.2) := by
+  unfold valid gone hit link
   repeat' first
     | apply testEnds
-    | apply testLink
-    | apply testAnd
-    | apply testOr
-    | apply testAll
-    | apply testSome
-    | apply testNot
-    | apply testImp
-    | apply testEq
-    | apply testLt
-    | exact selfRead
-    | apply leftRead
-    | apply rightRead
+    | apply Checks.and
+    | apply Checks.or
+    | apply Checks.all
+    | apply Checks.any
+    | apply Checks.not
+    | apply Checks.imp
+    | apply Checks.eq
+    | apply Checks.lt
+    | exact Reads.self
+    | apply Reads.fst
+    | apply Reads.snd
 
-private abbrev Verifier := Bits × Bits → Bool
-
-private def verify (p : Polynomial ℕ) (V : Verifier) (g : Bits → Bool) (q : Bits × Bits) :
-    Bool :=
-  let w := firstFrame q.2
-  let rs := afterFrame q.2
-  V (q.1, w) && decide (w.length ≤ p.eval q.1.length) &&
-    (bitDecode (α := List Row) rs).isSome &&
-    g (delimit (firstFrame (afterFrame q.1)) ++ rs)
-
-private theorem polyVerify (p : Polynomial ℕ) {V : Verifier} {g : Bits → Bool}
-    (hv : IsPolyTime V) (hg : IsPolyTime g) : IsPolyTime (verify p V g) := by
-  have un : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have x := polyFirstFrame.comp un
-  have cert := polyAfterFrame.comp un
-  have w := cert.comp polyFirstFrame
-  have rs := cert.comp polyAfterFrame
-  have hV := (StreamScan.polyPair x w).comp hv
-  have hlen := (StreamScan.polyPair (x.comp (polySize p)) w).comp polyLengthLe
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hr : PolyDecodable (List Row) :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat pair)
-  have ht := (polyPack ((x.comp polyAfterFrame).comp polyFirstFrame) rs).comp hg
-  have h := combine Bool.and (combine Bool.and (combine Bool.and hV hlen) (hr _ rs)) ht
-  refine polyFromRaw h fun ⟨a, b⟩ => ?_
-  rw [show bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, List.length_replicate, verify]
-
-end Helpers
-
-open MetaMathlibExt.BitstringEncoding
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open FeedbackVertexSetBipartite (feedbackVertexSetBipartite_mem_NP feedbackVertexSetBipartiteDec)
 
 /-- **FEEDBACK VERTEX SET IN PERFECT ELIMINATION BIPARTITE GRAPHS belongs to NP.** A yes-instance
@@ -466,38 +313,57 @@ public theorem feedbackVertexSetPerfectEliminationBipartite_mem_NP :
     feedbackVertexSetPerfectEliminationBipartiteDec ∈ Cslib.Complexity.NP := by
   classical
   obtain ⟨p, V, hv, hV⟩ := feedbackVertexSetBipartite_mem_NP
-  obtain ⟨g, hg, hg'⟩ := testValid
-  refine ⟨2 * p + 1 + 2 * Polynomial.X * (14 * Polynomial.X + 5), verify p V g,
-    polyVerify p hv hg, fun x => ?_⟩
-  specialize hV x
-  cases hx : bitDecode (α := FeedbackVertexSetInstance) x with
-  | none =>
-    simp only [feedbackVertexSetBipartiteDec, hx, Bool.false_eq_true] at hV
-    simp only [feedbackVertexSetPerfectEliminationBipartiteDec, hx, Bool.false_eq_true]
-    refine ⟨False.elim, ?_⟩
-    rintro ⟨w, -, hw⟩
-    simp only [verify, Bool.and_eq_true, decide_eq_true_eq] at hw
-    exact hV.mpr ⟨_, hw.1.1.2, hw.1.1.1⟩
-  | some i =>
-    obtain ⟨n, E, K⟩ := i
-    simp only [feedbackVertexSetBipartiteDec, hx, decide_eq_true_eq] at hV
-    simp only [feedbackVertexSetPerfectEliminationBipartiteDec, hx, decide_eq_true_eq]
-    have he := (decode_pair_fields (decode_pair_fields hx).2).1
-    constructor
-    · rintro ⟨⟨hw, _, es, ho⟩, hf⟩
-      obtain ⟨w, hl, ha⟩ := hV.mp ⟨hw, hf⟩
-      obtain ⟨rs, hr, hb⟩ := complete hx hw.1 ho
-      refine ⟨delimit w ++ bitEncode rs, ?_, ?_⟩
-      · simp only [List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-          Polynomial.eval_ofNat, Polynomial.eval_X, Polynomial.eval_one]
-        omega
-      · have ht := (hg' _ _ (decodePack he (bitDecode_bitEncode rs))).mpr hr
-        simp only [verify, firstFrame_delimit, afterFrame_delimit, ha, hl, decide_true,
-          bitDecode_bitEncode, Option.isSome_some, ht, Bool.and_self]
-    · rintro ⟨w, -, ha⟩
-      simp only [verify, Bool.and_eq_true, decide_eq_true_eq, Option.isSome_iff_exists] at ha
-      obtain ⟨⟨⟨hv', hl⟩, rs, hr⟩, ht⟩ := ha
-      obtain ⟨hw, hf⟩ := hV.mpr ⟨_, hl, hv'⟩
-      exact ⟨⟨hw, hw.2, sound hw.1 ((hg' _ _ (decodePack he hr)).mp ht)⟩, hf⟩
+  -- Run the bipartite verifier on the canonical instance, so that its answer and its
+  -- witness budget depend only on the decoded input, not on the choice of raw bits.
+  obtain ⟨c, hc, ec⟩ := Decodable.canon (α := FeedbackVertexSetInstance)
+  -- Encoding the unary budget costs three bits per witness bit. Bound that encoding
+  -- directly in terms of the encoded raw input, whose length is three times the raw length.
+  obtain ⟨q, hq⟩ := polyLengthBound (hc.comp (polyReplicate p))
+  have i := (Reads.self (α := FeedbackVertexSetInstance × Cert)).fst
+  have w := (Reads.self (α := FeedbackVertexSetInstance × Cert)).snd.fst
+  obtain ⟨f, hf, ef⟩ := i
+  have budget : Reads (fun z : FeedbackVertexSetInstance × Cert =>
+      p.eval (bitEncode z.1).length) := by
+    refine ⟨_, ((hf.comp hc).comp (polyReplicate p)).comp polyLengthBinary, fun h => ?_⟩
+    simp only [Function.comp_apply, ec _ _ (ef h), List.length_replicate]
+    exact bitDecode_bitEncode _
+  have base : Checks (fun z : FeedbackVertexSetInstance × Cert =>
+      V (bitEncode z.1, z.2.1) = true) := by
+    obtain ⟨g, hg, eg⟩ := w
+    have hw := hg.comp (polyDecodeThen polyId [])
+    refine ⟨_, (polyProd (hf.comp hc) hw).comp hv, fun h => ?_⟩
+    simp only [Function.comp_apply, ec _ _ (ef h), eg h, Option.elim_some]
+  have a := polyDecodable_nat
+  have e := polyDecodable_prod a a
+  have hi : PolyDecodable FeedbackVertexSetInstance :=
+    polyDecodable_prod a (polyDecodable_prod (polyDecodable_list e) a)
+  have hw : PolyDecodable Cert := polyDecodable_prod (polyDecodable_list polyDecodable_bool)
+    (polyDecodable_list (polyDecodable_prod a e))
+  refine mem_NP_of_checks
+    (good := fun i => WellFormed i ∧ FeedbackVertexSet.FeedbackVertexSetFeasible i)
+    (check := fun i t => t.1.length ≤ p.eval (bitEncode i).length ∧
+      V (bitEncode i, t.1) = true ∧ valid i.2.1 t.2) hi hw
+    (2 * q.comp (3 * Polynomial.X) + 1 + 2 * Polynomial.X * (14 * Polynomial.X + 5))
+    (fun x => ?_) ((Checks.lengthLe w budget).and (base.and testValid))
+    (fun i t ht => ?_) (fun x i hx hg => ?_)
+  · cases h : bitDecode (α := FeedbackVertexSetInstance) x <;>
+      simp [feedbackVertexSetPerfectEliminationBipartiteDec, h]
+  · obtain ⟨n, E, K⟩ := i
+    have h := (hV (bitEncode (n, E, K))).mpr ⟨t.1, ht.1, ht.2.1⟩
+    simp only [feedbackVertexSetBipartiteDec, bitDecode_bitEncode, decide_eq_true_eq] at h
+    exact ⟨⟨h.1, h.1.2, sound h.1.1 ht.2.2⟩, h.2⟩
+  · obtain ⟨n, E, K⟩ := i
+    obtain ⟨⟨hwf, _, es, ho⟩, hfeas⟩ := hg
+    obtain ⟨b, hl, ha⟩ := (hV (bitEncode (n, E, K))).mp (by
+      simpa only [feedbackVertexSetBipartiteDec, bitDecode_bitEncode, decide_eq_true_eq]
+        using And.intro hwf hfeas)
+    obtain ⟨rs, hr, hb⟩ := complete hx hwf.1 ho
+    refine ⟨(b, rs), ⟨hl, ha, hr⟩, ?_⟩
+    specialize hq x
+    simp only [Function.comp_apply, ec _ _ hx, length_bitEncode_bits, List.length_replicate] at hq
+    rw [length_bitEncode_prod, length_bitEncode_bits]
+    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X,
+      Polynomial.eval_one, Polynomial.eval_comp]
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartite
