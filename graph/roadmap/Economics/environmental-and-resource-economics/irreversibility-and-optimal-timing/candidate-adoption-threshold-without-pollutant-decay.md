@@ -26,16 +26,6 @@ The published equation (39) displays the term $2\beta^2E_0^2\theta$ over $(r - \
 
 The source then fixes $M$, chooses $\gamma$, $\eta$ and $a$ to solve the characteristic equation, and imposes value matching and smooth pasting to obtain a candidate threshold $\theta^\ast(M)$ for adopting the policy. That construction is not restated here.
 
-## Depends on
-
-- [Model of the optimal timing of an irreversible emission reduction](emission-reduction-timing-model.md)
-- [Bellman equation before adoption](bellman-equation-before-adoption.md)
-- [Bellman equation after adoption](bellman-equation-after-adoption.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. S. Pindyck, "Optimal timing problems in environmental economics", *Journal of Economic Dynamics and Control* 26(9–10):1677–1697, 2002, <https://doi.org/10.1016/S0165-1889(01)00090-2>; published version on the author's website: Section 3.1, equations (38)–(47) and footnotes 10–11, read from page images.
