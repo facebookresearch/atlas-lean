@@ -13,5 +13,6 @@ states; through graph-directed iterated function systems these give undecidable 
 - [Universal prefixes](is-universal-prefix.md)
 - [The automaton of Example 2.4](separating-automaton.md)
 - [A universal prefix without a universal state](universal-prefix-and-not-is-universal-se.md)
+- [Universality of a two-tape automaton built from a prefix Post correspondence instance](universality-of-a-two-tape-automaton-built-from-a-prefix-pcp.md)
 - [Universality of a state of a multi-tape automaton is undecidable](universality-of-a-state-of-a-multi-tape-automato.md)
 - [Existence of a universal prefix for a multi-tape automaton is undecidable](existence-of-a-universal-prefix-for-a-multi-tape.md)
