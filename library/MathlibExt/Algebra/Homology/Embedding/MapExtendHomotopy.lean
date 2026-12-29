@@ -44,13 +44,6 @@ variable {I : Type w₁} {I' : Type w₂} {c : ComplexShape I} {c' : ComplexShap
   {D : Type u₂} [Category.{v₂} D] [Preadditive D] [HasZeroObject D]
   (F : C ⥤ D) [F.Additive] (e : c.Embedding c') [e.IsRelIff]
 
-private def mapHomotopyCategoryExtendIsoAux :
-    HomotopyCategory.quotient C c ⋙
-        (F.mapHomotopyCategory c ⋙ e.extendHomotopyFunctor D) ≅
-      HomotopyCategory.quotient C c ⋙
-        (e.extendHomotopyFunctor C ⋙ F.mapHomotopyCategory c') :=
-  Functor.isoWhiskerRight (F.mapHomologicalComplexExtendIso e) (HomotopyCategory.quotient D c')
-
 /-- Applying an additive functor commutes with extension by zero on homotopy categories. -/
 def mapHomotopyCategoryExtendIso :
     F.mapHomotopyCategory c ⋙ e.extendHomotopyFunctor D ≅

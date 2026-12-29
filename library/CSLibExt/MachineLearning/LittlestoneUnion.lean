@@ -42,12 +42,6 @@ private theorem isLittlestoneTree_mono {H H' : ConceptClass X Bool} (hHH' : H �
   obtain ⟨h, hh, hval⟩ := hx y hy
   exact ⟨h, hHH' hh, hval⟩
 
--- A class with a tree has one for every larger class.
-private theorem hasLittlestoneTree_mono {H H' : ConceptClass X Bool} (hHH' : H ⊆ H') {d : ℕ∞}
-    (h : HasLittlestoneTree H d) : HasLittlestoneTree H' d :=
-  let ⟨x, hx⟩ := h
-  ⟨x, isLittlestoneTree_mono hHH' hx⟩
-
 -- A tree of depth `n` gives trees of every smaller depth.
 private theorem hasLittlestoneTree_of_le {H : ConceptClass X Bool} {m n : ℕ} (hmn : m ≤ n)
     (h : HasLittlestoneTree H n) : HasLittlestoneTree H m := by
