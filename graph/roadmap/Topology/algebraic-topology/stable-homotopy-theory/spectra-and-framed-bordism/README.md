@@ -6,6 +6,7 @@ This chapter complements the foundational spectrum definitions in Stable homotop
 
 - [Orthogonal spectra](orthogonal-spectra.md)
 - [Quillen equivalence of sequential, symmetric, and orthogonal spectra](orthogonal-and-symmetric-spectrum-equivalence.md)
+- [The unit of prolongation from sequential to orthogonal spectra](unit-of-prolongation-from-sequential-to-orthogonal-spectra.md)
 - [Stability of the infinity-category of spectra](stable-infinity-category-sp.md)
 - [Triangulated structure on the stable homotopy category](triangulated-structure-stable-homotopy-category.md)
 - [Comparison of suspension-colimit and spectrum homotopy groups](stabilization-colimit-spectrum-homotopy.md)
