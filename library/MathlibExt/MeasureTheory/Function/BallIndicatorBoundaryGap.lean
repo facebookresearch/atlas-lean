@@ -18,9 +18,11 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Boundary gap for centered maximal averages of a ball indicator
 
-For `R > 0` on Euclidean `ℝⁿ`, let `centeredMaximalBallIndicator n R x` denote the centered
-Hardy-Littlewood maximal function `Mf(x) = sup_{r > 0} |B(x, r) ∩ B(0, R)| / |B(x, r)|` of the
-open-ball indicator `1_{B(0, R)}`.
+For any `n : ℕ` and `R : ℝ`, `centeredMaximalBallIndicator n R x` is defined on `ℝⁿ` as
+`sup_{r > 0} |B(x, r) ∩ B(0, R)| / |B(x, r)|`, the centered Hardy-Littlewood maximal function of
+the open-ball indicator `1_{B(0, R)}` (when `R ≤ 0`, `B(0, R)` is empty and every average is `0`).
+Positive dimension `n ≥ 1` and positive radius `R > 0` are the setting of the theorem
+`ballIndicator_boundaryGap`.
 
 ## Main results
 
@@ -47,11 +49,14 @@ open MathlibExt.Analysis.FunctionalAnalysis.RadialSobolevExteriorBallWanted
 
 namespace WantedExt.MeasureTheory.BallIndicatorBoundaryGapWanted
 
-/-- **Centered maximal function of a ball indicator.** For $n \ge 1$ and $R > 0$, the centered
-Hardy-Littlewood maximal function of the indicator $f = \mathbf{1}_{B(0, R)}$ of the open ball
-of radius $R$ about the origin in Euclidean $\mathbb{R}^n$ is
+/-- **Centered maximal function of a ball indicator.** For any $n \in \mathbb{N}$ and
+$R \in \mathbb{R}$, the centered Hardy-Littlewood maximal function of the indicator
+$f = \mathbf{1}_{B(0, R)}$ of the open ball of radius $R$ about the origin in Euclidean
+$\mathbb{R}^n$ is
 $$Mf(x) = \sup_{r > 0} \frac{|B(x, r) \cap B(0, R)|}{|B(x, r)|},$$
-where $B(x, r)$ is the open ball and $|A|$ is Lebesgue volume. -/
+where $B(x, r)$ is the open ball and $|A|$ is real Lebesgue volume. When $R \le 0$, the ball
+$B(0, R)$ is empty, so every average and hence the supremum is $0$. Positive dimension ($n \ge 1$)
+and positive radius ($R > 0$) are the setting of `ballIndicator_boundaryGap`. -/
 noncomputable def centeredMaximalBallIndicator (n : ℕ) (R : ℝ) (x : Rn n) : ℝ :=
   sSup {a : ℝ | ∃ r : ℝ, 0 < r ∧
     volume.real (Metric.ball x r ∩ Metric.ball (0 : Rn n) R) /
