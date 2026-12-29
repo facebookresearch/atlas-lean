@@ -31,6 +31,8 @@ affine-gap, linear-space and wavefront alignment and profile hidden Markov model
 reversible mass-action network of deficiency zero exactly one equilibrium in each positive stoichiometric
 compatibility class.
 
+- [Unsorted yet](not-yet-classified/README.md)
+
 ## Computational foundations
 
 - [Bioinformatics](bioinformatics/README.md)
@@ -107,5 +109,3 @@ These articles explain what is being estimated, computed or proved. Their depend
 - [Muscle and tissue biomechanics](physiology/muscle/muscle-and-tissue-biomechanics-reading-guide.md): Microstructural transport and macroscopic stress.
 - [Renal and epithelial transport](physiology/renal-and-epithelial-transport/renal-and-epithelial-transport-reading-guide.md): Renal transport: forward balances and inverse spectral estimation.
 - [Respiratory physiology](physiology/respiration/respiratory-physiology-reading-guide.md): Bulk ventilation versus flow heterogeneity.
-
-- [Unsorted yet](not-yet-classified/README.md)
