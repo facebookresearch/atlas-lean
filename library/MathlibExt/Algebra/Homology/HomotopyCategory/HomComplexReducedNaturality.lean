@@ -421,65 +421,15 @@ public theorem cokernelKernelHomComplexIso_hom_naturality
   let i := kernel.map ε ε' b vmap hpost
   have hq : cokernel.π η' ≫ q = c ≫ cokernel.π η := cokernel.π_desc _ _ _
   have hi : i ≫ kernel.ι ε' = kernel.ι ε ≫ b := kernel.lift_ι _ _ _
+  have h : mapOfHom q i ≫ mapOfHom (cokernel.π η') (kernel.ι ε') =
+      mapOfHom (cokernel.π η) (kernel.ι ε) ≫ mapOfHom c b := by
+    rw [mapOfHom_comp, mapOfHom_comp, hq, hi]
   apply HomologicalComplex.hom_ext
   intro n
   apply AddCommGrpCat.ext
   intro θ
   apply Subtype.ext
-  change (((cokernelKernelHomComplexIso η' ε').hom.f n)
-      (((CochainComplex.HomComplex.mapOfHom q i).f n) θ) :
-      annihilator η' ε' n).val =
-    (((annihilatorComplexMap η ε η' ε' a c b vmap hpre hpost).f n)
-      (((cokernelKernelHomComplexIso η ε).hom.f n) θ : annihilator η ε n) :
-      annihilator η' ε' n).val
-  let θAnn : annihilator η ε n :=
-    ((cokernelKernelHomComplexIso η ε).hom.f n) θ
-  let θMapped : Cochain (cokernel η') (kernel ε') n :=
-    ((CochainComplex.HomComplex.mapOfHom q i).f n) θ
-  let θRaw : Cochain C A n :=
-    ((ofHom (cokernel.π η)).comp θ (zero_add n)).comp
-      (ofHom (kernel.ι ε)) (add_zero n)
-  have hθAnn : θAnn.val = θRaw :=
-    cokernelKernelHomComplexIso_hom_f_apply η ε n θ
-  have hθMapped : θMapped =
-      ((ofHom q).comp θ (zero_add n)).comp (ofHom i) (add_zero n) :=
-    CochainComplex.HomComplex.mapOfHom_f_apply q i n θ
-  have hLeft :
-      (((cokernelKernelHomComplexIso η' ε').hom.f n) θMapped :
-        annihilator η' ε' n).val =
-      ((ofHom (cokernel.π η')).comp
-        (((ofHom q).comp θ (zero_add n)).comp (ofHom i) (add_zero n))
-        (zero_add n)).comp (ofHom (kernel.ι ε')) (add_zero n) :=
-    (cokernelKernelHomComplexIso_hom_f_apply η' ε' n θMapped).trans
-      (congrArg (fun z : Cochain (cokernel η') (kernel ε') n =>
-        ((ofHom (cokernel.π η')).comp z (zero_add n)).comp
-          (ofHom (kernel.ι ε')) (add_zero n)) hθMapped)
-  have hRight :
-      (((annihilatorComplexMap η ε η' ε' a c b vmap hpre hpost).f n) θAnn :
-        annihilator η' ε' n).val =
-      ((ofHom c).comp θRaw (zero_add n)).comp (ofHom b) (add_zero n) :=
-    (annihilatorComplexMap_f_apply η ε η' ε' a c b vmap hpre hpost n θAnn).trans
-      (congrArg (fun z : Cochain C A n =>
-        ((ofHom c).comp z (zero_add n)).comp (ofHom b) (add_zero n)) hθAnn)
-  have hRaw :
-      ((ofHom (cokernel.π η')).comp
-        (((ofHom q).comp θ (zero_add n)).comp (ofHom i) (add_zero n))
-        (zero_add n)).comp (ofHom (kernel.ι ε')) (add_zero n) =
-      ((ofHom c).comp θRaw (zero_add n)).comp (ofHom b) (add_zero n) := by
-    apply Cochain.ext
-    intro p r hpr
-    have hqp : (cokernel.π η').f p ≫ q.f p = c.f p ≫ (cokernel.π η).f p :=
-      congrArg (fun f : C' ⟶ cokernel η => f.f p) hq
-    have hir : i.f r ≫ (kernel.ι ε').f r = (kernel.ι ε).f r ≫ b.f r :=
-      congrArg (fun f : kernel ε ⟶ A' => f.f r) hi
-    simp only [θRaw, comp_zero_cochain_v, zero_cochain_comp_v, ofHom_v]
-    calc
-      _ = ((cokernel.π η').f p ≫ q.f p) ≫ θ.v p r hpr ≫
-          (i.f r ≫ (kernel.ι ε').f r) := by simp only [Category.assoc]
-      _ = (c.f p ≫ (cokernel.π η).f p) ≫ θ.v p r hpr ≫
-          ((kernel.ι ε).f r ≫ b.f r) := by rw [hqp, hir]
-      _ = _ := by simp only [Category.assoc]
-  exact hLeft.trans (hRaw.trans hRight.symm)
+  exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom h n) θ
 
 /-- Let D be preadditive, η : U → C, ε : A → V, η′ : U′ → C′ and ε′ : A′ → V′ maps of integer
 cochain complexes. Suppose a : U′ → U, c : C′ → C, b : A → A′ and v : V → V′ satisfy c ∘ η′=η ∘
