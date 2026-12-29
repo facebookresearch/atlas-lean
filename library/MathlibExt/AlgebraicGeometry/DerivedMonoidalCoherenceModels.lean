@@ -161,7 +161,9 @@ structure TripleTensorModel where
     pullback.fst (pairProjection M) M.projection ≫ pullback.fst M.projection M.projection
   right_snd : right ≫ pullback.snd M.projection M.projection = lastPair ≫ F.map
 
-/-- The whole module-fibration coherence is fixed by the actual affine cochain maps. -/
+/-- Coherence paths on the whole module fibration, with prescribed endpoints, whose restrictions
+along the affine realizations are the nerves of the actual affine cochain maps. Everywhere else, in
+particular over non-identity algebra maps, the paths are additional data. -/
 structure FibrationCoherenceModel where
   affine : ∀ A : SAlg k,
     CoherenceModel (coefficientCategory N A) PUnit.unit (F.affine A) (affineUnit M U A) rfl

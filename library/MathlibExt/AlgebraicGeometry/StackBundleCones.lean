@@ -54,8 +54,9 @@ open scoped TensorProduct
 
 variable {S : Scheme.{0}} {scope : Stack S → Prop}
 
-/-- A scheme-valued point is represented by its literal slice in the
-native fibred category, retaining the map to the stack. -/
+/-- A stack over `X` with a compatible map to a scheme-valued point, hence a functor `graph` to the
+literal slice over that point. That this functor is an equivalence is the separate predicate
+`IsNormalized`. -/
 structure PointSchemeModel (X : Stack S) (T : Over S) (x : X.Fibre T) where
   stack : Stack S
   map : StackHom stack X
@@ -657,8 +658,9 @@ def specOver (B : CommRingCat.{0}) : (CommAlgCat.{0} B)ᵒᵖ ⥤ Over (Spec B) 
     rw [Spec.map_comp]
     rfl
 
-/-- The total cone is fixed by the full affine fibre category of the
-relative Rees/tangent quotient on a genuine étale chart. -/
+/-- A stack over `F` whose restriction to one genuine étale chart is compared with the full affine
+fibre category of the relative Rees/tangent quotient. This treats one chart only;
+`IntrinsicConeModel` adds the views on every chart and their transitions. -/
 structure LocalIntrinsicConeView {F G : Stack S} (f : StackHom F G) where
   total : Stack S
   projection : StackHom total F

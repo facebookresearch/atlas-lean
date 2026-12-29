@@ -226,7 +226,7 @@ theorem globalClosedPullback_eq_globalClosedPullbackOf {Q : AlgebraReplacementFu
     globalClosedPullback f MY MX =
       globalClosedPullbackOf f MY MX (closedPullbackLift f MY MX) := rfl
 
-/-- The literal space weak-equivalence localization for affine normalization. -/
+/-- The class of weak equivalences of spaces, at which affine normalization localizes. -/
 def spaceWeakEquivalences : MorphismProperty SSet.{u + 1} :=
   fun _ _ f => WeakEquivalence f
 
@@ -234,8 +234,9 @@ def spaceWeakEquivalences : MorphismProperty SSet.{u + 1} :=
 abbrev spaceQ : SSet.{u + 1} ⥤ (spaceWeakEquivalences.{u}).Localization :=
   (spaceWeakEquivalences.{u}).Q
 
-/-- A closed-form affine comparison is the actual restriction at its canonical
-affine family, normalized after inverting only space weak equivalences. -/
+/-- A closed-form affine comparison is the actual restriction at the affine family of a supplied
+vertex `x` of `X(A)` (neither is `X` required to be the derived affine of `A`, nor `x` to be
+universal), normalized after inverting only space weak equivalences. -/
 structure AffineClosedFormNormalization {Q : AlgebraReplacementFunctor k}
     (D : AffineDRSystem Q) (p : ℕ) (n : ℤ)
     (NC : NegativeCyclicDiagram D.functor (p : ℤ))

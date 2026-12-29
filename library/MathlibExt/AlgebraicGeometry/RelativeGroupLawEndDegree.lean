@@ -145,8 +145,8 @@ theorem homMk_comp_nsmul (G : RelativeGroupLaw R f) {T T' : Scheme.{u}}
   | zero => exact G.one_natural t t' ψ hψ
   | succ n ih => rw [nsmul_succ, nsmul_succ, G.mul_natural, ih]
 
-/-- The identity endomorphism of `A` over the base, as a point of the
-relative group law over the base itself. -/
+/-- The identity endomorphism of `A` over the base, as a point of the relative group law over the
+test scheme `A` itself (the universal point). -/
 noncomputable def idPoint : SchemeHomOver f f :=
   Over.homMk (𝟙 A) (Category.id_comp f)
 

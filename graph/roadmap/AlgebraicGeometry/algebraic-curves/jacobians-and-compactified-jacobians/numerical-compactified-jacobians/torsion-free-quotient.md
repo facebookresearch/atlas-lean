@@ -1,3 +1,4 @@
 # Torsion Free Quotient
 
-The canonical torsion-free quotient is characterized by its universal property.
+A torsion-free quotient of `F`, of finite type and quasi-coherent, with the universal property
+among finite-type quasi-coherent torsion-free sheaves.

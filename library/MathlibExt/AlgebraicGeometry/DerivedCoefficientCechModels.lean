@@ -115,7 +115,7 @@ structure InjectiveDiagramReplacement {J : Type v} [Category.{w} J]
   weak : ∀ j, QuasiIso (augmentation.app j)
   fibrant : IsInjectivelyFibrant diagram
 
-/-- The actual localization of whole cochain diagrams at objectwise quasi-isomorphisms. -/
+/-- The class of maps of whole cochain diagrams that are quasi-isomorphisms at every object. -/
 def diagramWeakEquivalences (R : Type u) [CommRing R] (J : Type v) [Category.{w} J] :
     MorphismProperty (J ⥤ Cochains R) := fun _ _ a => ∀ j, QuasiIso (a.app j)
 

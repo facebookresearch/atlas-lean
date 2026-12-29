@@ -17,7 +17,8 @@ public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 Formal log smoothness is the actual local lifting condition for strict
 square-zero log thickenings. All maps are normalized small-etale log arrows,
 all reductions are literal scheme fibre products, and local charts cover
-the underlying test scheme. Log smoothness adds finite presentation.
+the underlying test scheme. Log smoothness adds local finite presentation
+of the underlying scheme map.
 This definition does not use a chart criterion as its own proof request.
 Reference: Kato, Logarithmic structures of Fontaine--Illusie, §3.
 -/

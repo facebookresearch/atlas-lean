@@ -172,7 +172,8 @@ Source-linear coefficient adapters are separately normalized constructions. -/
 def homSpace (L K : G.category) : SSet.{u + 1} :=
   (cochainToSSet (LargeScalar k)).obj (dgHomComplex (LargeScalar k) L K)
 
-/-- Closed coefficient maps induce native postcomposition on every Hom degree. -/
+/-- Closed coefficient maps induce native postcomposition on the mapping spaces `homSpace`, in every
+simplicial degree (cochain degrees above 0 are truncated away). -/
 def homPostcompose (L : G.category) {K K' : G.category}
     (f : DGHom (LargeScalar k) 0 K K') (h : f ∈ dgCycles (LargeScalar k) K K') :
     homSpace G L K ⟶ homSpace G L K' :=

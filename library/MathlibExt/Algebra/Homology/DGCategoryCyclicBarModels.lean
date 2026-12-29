@@ -164,7 +164,8 @@ def mapPathTensor {C D : DGCat k} (F : C ⟶ D) (a : C) : (xs : List C) → (b :
 def mappedObjects {C D : DGCat k} (F : C ⟶ D) {n : ℕ} (s : CyclicObjects C n) :
     CyclicObjects D n := ⟨F.obj s.root, fun i => F.obj (s.tail i)⟩
 
-/-- The cochain map on one cycle fixes every actual tensor factor. -/
+/-- The cochain map on one cycle applies the DG functor's Hom map to every tensor factor, keeping
+their order. -/
 def mapCycleTensor {C D : DGCat k} (F : C ⟶ D) {n : ℕ} (s : CyclicObjects C n) :
     cycleTensor C s ⟶ cycleTensor D (mappedObjects F s) :=
   mapPathTensor F s.root (List.ofFn s.tail) s.root ≫

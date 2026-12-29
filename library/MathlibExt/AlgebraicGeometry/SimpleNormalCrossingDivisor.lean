@@ -453,9 +453,10 @@ def IsPullbackDeletingEmpty : {X Y : Scheme.{u}} → (Y ⟶ X) → BlowUpSequenc
 /-! ### Blow-up sequence functors -/
 
 /-- **Triples for blow-up sequence functors** (Kollár, Definition 31 (1)). A triple $(X, I, E)$
-of a scheme $X$, an ideal sheaf $I \subset \mathcal{O}_X$, and a divisor $E = \sum_j E^j$ on $X$
-with ordered index set, recorded as the list $(E^1, \dots, E^m)$ of its members in order; a
-member may be reducible or empty. -/
+of a scheme $X$, an ideal sheaf $I \subset \mathcal{O}_X$, and a finite list $E = (E^1, \dots, E^m)$
+of closed subschemes of $X$, given by their ideal sheaves, meant as the members of a divisor
+$\sum_j E^j$ with ordered index set (that each $E^j$ is an effective Cartier divisor is not required
+here but in the domain of a `BlowUpSequenceFunctor`); a member may be reducible or empty. -/
 structure BlowUpTriple where
   /-- The scheme $X$. -/
   X : Scheme.{u}

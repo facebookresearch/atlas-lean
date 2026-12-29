@@ -103,7 +103,8 @@ def wedgePower [WedgeTheory n M] (α : Forms n M 2) : (p : ℕ) → Forms n M (2
   | p + 1 => castForm n M (Nat.mul_succ 2 p).symm
       (WedgeTheory.wedge (2 * p) 2 (wedgePower α p) α)
 
-/-- Actual smooth partition data with supports inside the selected charts. -/
+/-- A finite smooth nonnegative partition of unity whose weights have compact supports inside the
+selected charts. -/
 structure IntegrationAtlas where
   count : ℕ
   centre : Fin count → M

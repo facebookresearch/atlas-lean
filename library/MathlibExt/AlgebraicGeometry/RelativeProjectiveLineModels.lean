@@ -59,7 +59,8 @@ abbrev SublineClasses (T : Over D) := Quotient (sublineSetoid D N T)
 
 def sublineClass {T : Over D} (P : Subline D N T) : SublineClasses D N T := Quotient.mk _ P
 
-/-- Reindexing keeps the literal pulled module and the full native inclusion square. -/
+/-- Reindexing keeps the pulled module up to a specified isomorphism, which makes the full native
+inclusion square commute. -/
 structure SublineReindex {T U : Over D} (f : T ⟶ U) (P : Subline D N U) where
   subline : Subline D N T
   module : (Scheme.Modules.pullback f.left).obj P.module ≅ subline.module

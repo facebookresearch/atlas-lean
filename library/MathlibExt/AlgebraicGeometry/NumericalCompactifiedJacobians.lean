@@ -100,7 +100,8 @@ instance Subcurve.isProperCurve {k : Type u} [Field k] (C : Over (Spec (.of k)))
   haveI := Y.closed
   { toIsProper := inferInstance, topologicalKrullDim_eq_one := Y.dimension }
 
-/-- The canonical torsion-free quotient is characterized by its universal property. -/
+/-- A torsion-free quotient of `F`, of finite type and quasi-coherent, with the universal property
+among finite-type quasi-coherent torsion-free sheaves. -/
 structure TorsionFreeQuotient {Z : Scheme.{u}} (F : Z.Modules) where
   Q : Z.Modules
   q : F ⟶ Q
@@ -168,8 +169,8 @@ structure SmoothMarking {k : Type u} [Field k] (C : Over (Spec (.of k))) where
   factors : lift ≫ Over.homMk U.ι = p
 
 /-- The fine moduli problem restricted to parameter schemes locally of finite type over an
-algebraically closed field `k` (the test schemes of `FineCompactifiedJacobian.universal`;
-the predicate is only stated for them): a flat coherent family whose closed fibers, that
+algebraically closed field `k` (the test schemes of `FineCompactifiedJacobian.universal` are those
+that are also quasi-compact): a flat coherent family whose closed fibers, that
 is its fibers at the `k`-points, are stable. By openness of stability this is stability
 of every geometric fiber (see the module documentation). -/
 def IsStableFamily {k : Type u} [Field k] [IsAlgClosed k] (C T : Over (Spec (.of k)))

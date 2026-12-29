@@ -124,7 +124,8 @@ def totalFlipDownNatNatIso :
     flipFunctor C cN cN ⋙ totalFunctor C cN cN cN ≅ totalFunctor C cN cN cN :=
   NatIso.ofComponents (fun K => K.totalFlipIso cN) totalFlipDownNat_naturality
 
-/-- Flipping the complex supported at outer degree zero moves its support to the inner axis. -/
+/-- Flipping the complex supported at outer degree zero moves its support to inner degree zero (that
+is, to the outer axis). -/
 def outerSingleFlipDownNatIso (L : ChainComplex C ℕ) :
     HomologicalComplex₂.flip (c₁ := cN) (c₂ := cN)
         ((ChainComplex.single₀ (ChainComplex C ℕ)).obj L) ≅

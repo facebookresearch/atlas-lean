@@ -2046,7 +2046,8 @@ variable {k : Type*} [Field k]
 def Carries (M : PeriodicMask k) (w : List (Triple k)) : Prop :=
   w.length ≤ M.period ∧ ∀ i : Fin w.length, M.lookup i.val = some (w.get i)
 
-/-- A mask contains a periodically recurring mortal word for this pencil. -/
+/-- The mask carries, from the beginning of its period and within one period, a mortal word for this
+pencil. -/
 def Kills {d : ℕ} (M : PeriodicMask k) (P : Pencil k d) : Prop :=
   ∃ w : List (Triple k), Carries M w ∧ P.wordProd w = 0
 

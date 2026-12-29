@@ -103,7 +103,9 @@ theorem multiplication_projection :
     ((α_ G G X).inv ≫ μ[G] ▷ X) ≫ snd G X = snd G (G ⊗ X) ≫ snd G X := by
   simp
 
-/-- The normalized cocycle on the actual G×G×X action diagram. -/
+/-- The cocycle condition on the actual G×G×X action diagram, for a morphism `α` that need not be an
+isomorphism. The normalization along the unit section is the separate condition
+`identityComparison G X α = 𝟙 L`. -/
 def IsActionCocycle {L : X.left.Modules}
     (α : (Scheme.Modules.pullback (action G X)).obj L ⟶
       (Scheme.Modules.pullback (projection G X)).obj L) : Prop :=

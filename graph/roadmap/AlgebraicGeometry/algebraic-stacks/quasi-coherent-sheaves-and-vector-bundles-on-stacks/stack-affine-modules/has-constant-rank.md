@@ -1,4 +1,4 @@
 # Has Constant Rank
 
-The rank is witnessed on every principal affine neighborhood by an
-actual finite basis of the localized module.
+Every point of every affine scheme over `X` has a principal affine neighborhood on which the
+localized module has an actual basis of `r` elements.
