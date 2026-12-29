@@ -326,34 +326,27 @@ private theorem dec_eq_cons_delimit {α : Type} [BitstringEncoding α] {x : List
   obtain ⟨p, r, hu, hp, hr⟩ := dec_eq_cons h
   exact ⟨p, r, (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu, hp, hr⟩
 
+private theorem payload_of_decodeNat {p : List Bool} {n : ℕ} (h : decodeNat p = n)
+    (q : List Bool) (hq : encodeNat n = q ++ [true]) :
+    p = q ++ [true] ∨ (p = q ∧ q.getLast? = some false) := by
+  have hn := normalizeNat_eq_encode_decode p
+  rw [h, hq] at hn
+  unfold normalizeNat at hn
+  split_ifs at hn with hl
+  · obtain rfl := List.append_cancel_right hn
+    exact Or.inr ⟨rfl, hl⟩
+  · exact Or.inl hn
+
 private theorem decodeNat_eq_one_iff (p : List Bool) :
     decodeNat p = 1 ↔ p = [true] := by
   constructor
-  · intro h
-    have hn : normalizeNat p = [true] := by
-      rw [normalizeNat_eq_encode_decode, h]; rfl
-    unfold normalizeNat at hn
-    split_ifs at hn with hl
-    · rcases p with _ | ⟨b, _ | ⟨c, r⟩⟩
-      · simp at hl
-      · cases b <;> simp at hl hn
-      · simp at hn
-    · exact hn
+  · intro h; simpa using payload_of_decodeNat h [] rfl
   · rintro rfl; rfl
 
 private theorem decodeNat_eq_two_iff (p : List Bool) :
     decodeNat p = 2 ↔ p = [false] ∨ p = [false, true] := by
   constructor
-  · intro h
-    have hn : normalizeNat p = [false, true] := by
-      rw [normalizeNat_eq_encode_decode, h]; rfl
-    unfold normalizeNat at hn
-    split_ifs at hn with hl
-    · rcases p with _ | ⟨b, _ | ⟨c, r⟩⟩
-      · simp at hl
-      · cases b <;> simp_all
-      · simp at hn
-    · exact Or.inr hn
+  · intro h; simpa using (payload_of_decodeNat h [false] rfl).symm
   · rintro (rfl | rfl) <;> rfl
 
 /-- Check `decodeNat x = 2` via a 4-state scan. -/
@@ -688,27 +681,28 @@ private theorem opRun_delimit (emitP : Bool) (p r : List Bool) :
         simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq, List.flatMap_append,
           List.append_assoc]
 
+-- A truncated frame consists of complete marker/bit pairs and possibly a final marker.
+@[elab_as_elim]
+private theorem truncatedFrame_induction {P : List Bool → Prop} (xs : List Bool)
+    (hu : undelimit xs = none) (nil : P []) (marker : P [true])
+    (pair : ∀ b r, P r → P (true :: b :: r)) : P xs := by
+  match xs with
+  | [] => exact nil
+  | [true] => exact marker
+  | false :: _ => simp [undelimit] at hu
+  | true :: b :: r =>
+    have hr : undelimit r = none := by simpa [undelimit] using hu
+    exact pair b r (truncatedFrame_induction r hr nil marker pair)
+
 private theorem opRun_undelimit_none (emitP : Bool) (xs : List Bool)
     (hu : undelimit xs = none) (lf : Bool) :
     ∀ s h1 h2, (opRun emitP (.pMarker lf) xs).1 ≠ .mu s h1 h2 := by
-  induction xs using undelimit.induct generalizing lf with
-  | case1 r => simp [undelimit] at hu
-  | case2 b r ih =>
-    have hr : undelimit r = none := by simpa [undelimit] using hu
-    intro s h1 h2
-    simp only [opRun, opStep]
-    exact ih hr (!b) s h1 h2
-  | case3 xs h1' h2' =>
-    have hxs : xs = [] ∨ xs = [true] := by
-      cases xs with
-      | nil => exact Or.inl rfl
-      | cons b xs =>
-        cases b
-        · exact (h1' xs rfl).elim
-        · cases xs with
-          | nil => exact Or.inr rfl
-          | cons c xs => exact (h2' c xs rfl).elim
-    rcases hxs with rfl | rfl <;> intro s h1 h2 <;> simp [opRun, opStep]
+  revert lf
+  refine truncatedFrame_induction xs hu ?_ ?_ ?_
+  · simp [opRun]
+  · simp [opRun, opStep]
+  · intro b r ih lf s h1 h2
+    exact ih (!b) s h1 h2
 
 private theorem opRun_spec (emitP : Bool) (xs : List Bool) (h1 h2 : Bool) :
     (opRun emitP (.pMarker false) xs).1 = .mu .start h1 h2 ↔
@@ -864,24 +858,12 @@ private theorem jobRun_append (emitP : Bool) (q : JobState) (xs ys : List Bool) 
 private theorem jobRun_undelimit_none (emitP : Bool) (xs : List Bool)
     (hu : undelimit xs = none) (o : OpState) :
     ∀ h1 h2, (jobRun emitP (.jMarker o) xs).1 ≠ .jDone h1 h2 := by
-  induction xs using undelimit.induct generalizing o with
-  | case1 r => simp [undelimit] at hu
-  | case2 b r ih =>
-    have hr : undelimit r = none := by simpa [undelimit] using hu
-    intro h1 h2
-    simp only [jobRun, jobStep]
-    exact ih hr (opStep emitP o b).1 h1 h2
-  | case3 xs h1' h2' =>
-    have hxs : xs = [] ∨ xs = [true] := by
-      cases xs with
-      | nil => exact Or.inl rfl
-      | cons b xs =>
-        cases b
-        · exact (h1' xs rfl).elim
-        · cases xs with
-          | nil => exact Or.inr rfl
-          | cons c xs => exact (h2' c xs rfl).elim
-    rcases hxs with rfl | rfl <;> intro h1 h2 <;> simp [jobRun, jobStep]
+  revert o
+  refine truncatedFrame_induction xs hu ?_ ?_ ?_
+  · simp [jobRun]
+  · simp [jobRun, jobStep]
+  · intro b r ih o h1 h2
+    exact ih (opStep emitP o b).1 h1 h2
 
 private theorem jobRun_spec (emitP : Bool) (xs : List Bool) (h1 h2 : Bool) :
     (jobRun emitP .jStart xs).1 = .jDone h1 h2 ↔
@@ -1049,40 +1031,47 @@ private theorem jScan_marker_delimit (mode : JMode) (j : JobState) (job r : List
     simp only [delimit, List.cons_append, scan, jStep, jobRun, List.nil_append, List.append_assoc]
     rw [ih (jobStep mode.isEmitP j b).1]
 
-private theorem jScan_delimit (mode : JMode) (job r : List Bool) :
+private theorem jScan_boundary (mode : JMode) (job r : List Bool) :
     scan (jStep mode) (jFinish mode) .boundary (delimit job ++ r) =
-      let jr := jobRun mode.isEmitP .jStart job
-      jr.2 ++ match jr.1 with
-        | .jDone h1 h2 =>
-          (if mode.isEmitElig then [h1, h2] else []) ++
-            scan (jStep mode) (jFinish mode) .boundary r
-        | _ => jFinish mode .dead := by
-  cases job with
-  | nil => simp [delimit, scan, jStep, jobRun, jScan_dead]
-  | cons b job =>
-    simp only [delimit, List.cons_append, scan, jStep, List.nil_append]
-    rw [jScan_marker_delimit]
-    simp [jobRun]
+      scan (jStep mode) (jFinish mode) (.marker .jStart) (delimit job ++ r) := by
+  cases job <;> rfl
 
 private theorem jScan_valid_undelimit_none (xs : List Bool) (hu : undelimit xs = none)
     (j : JobState) :
     scan (jStep .valid) (jFinish .valid) (.marker j) xs = [false] := by
-  induction xs using undelimit.induct generalizing j with
-  | case1 r => simp [undelimit] at hu
-  | case2 b r ih =>
-    have hr : undelimit r = none := by simpa [undelimit] using hu
-    simpa [scan, jStep, JMode.isEmitP, jobStep_snd_false] using ih hr (jobStep false j b).1
-  | case3 xs h1' h2' =>
-    have hxs : xs = [] ∨ xs = [true] := by
-      cases xs with
-      | nil => exact Or.inl rfl
-      | cons b xs =>
-        cases b
-        · exact (h1' xs rfl).elim
-        · cases xs with
-          | nil => exact Or.inr rfl
-          | cons c xs => exact (h2' c xs rfl).elim
-    rcases hxs with rfl | rfl <;> rfl
+  revert j
+  refine truncatedFrame_induction xs hu (fun _ => rfl) (fun _ => rfl) ?_
+  intro b r ih j
+  simpa [scan, jStep, JMode.isEmitP, jobStep_snd_false] using ih (jobStep false j b).1
+
+private theorem jScan_of_valid {x : List Bool} {jobs : List (List (ℕ × List ℕ))}
+    (hdec : bitDecode x = some jobs)
+    (hlen1 : ∀ job ∈ jobs, job.length = 1)
+    (hms : ∀ job ∈ jobs, ∀ o ∈ job, o.2 ≠ [] ∧ ∀ M ∈ o.2, 1 ≤ M ∧ M ≤ 2) :
+    jScan .valid x = [true] ∧
+    extractP x = (jobs.map fun job => (job.headD (0, [])).1).flatMap
+      (fun p => delimit (encodeNat p)) ∧
+    extractElig x = (jobs.map fun job =>
+      [(job.headD (0, [])).2.any (· == 1), (job.headD (0, [])).2.any (· == 2)]).flatten := by
+  induction jobs generalizing x with
+  | nil => rw [dec_eq_nil hdec]; exact ⟨rfl, rfl, rfl⟩
+  | cons job jobs ih =>
+    obtain ⟨job_raw, rest, rfl, hjob, hrest⟩ := dec_eq_cons_delimit hdec
+    have hlen := hlen1 job (by simp)
+    rcases job with _ | ⟨⟨p, ms⟩, _ | _⟩
+    · simp at hlen
+    · obtain ⟨hne, hbound⟩ := hms [(p, ms)] (by simp) (p, ms) (by simp)
+      have hmem : ∀ M ∈ ms, M = 1 ∨ M = 2 := fun M hM => by have := hbound M hM; omega
+      have hjs (emitP : Bool) := (jobRun_spec emitP job_raw (ms.any (· == 1))
+        (ms.any (· == 2))).mpr ⟨p, ms, hjob, hne, hmem, rfl, rfl⟩
+      obtain ⟨hv, hp, he⟩ := ih hrest (fun j hj => hlen1 j (by simp [hj]))
+        (fun j hj => hms j (by simp [hj]))
+      unfold extractP at hp ⊢
+      unfold extractElig at he ⊢
+      unfold jScan at hv hp he ⊢
+      simp [jScan_boundary, jScan_marker_delimit, JMode.isEmitP, JMode.isEmitElig, hjs,
+        jobRun_snd_false, jobRun_emitP_of_valid hjob, hv, hp, he]
+    · simp at hlen
 
 private theorem checkJobs_iff (x : List Bool) :
     checkJobs x = true ↔
@@ -1124,7 +1113,7 @@ private theorem checkJobs_iff (x : List Bool) :
               rw [he, List.length_append, length_delimit]; omega
             rw [he] at h ⊢
             unfold jScan at h
-            rw [jScan_delimit] at h
+            rw [jScan_boundary, jScan_marker_delimit] at h
             simp only [JMode.isEmitP, JMode.isEmitElig, jobRun_snd_false, List.nil_append,
               Bool.false_eq_true, ↓reduceIte] at h
             cases hjs : (jobRun false .jStart job_raw).1 with
@@ -1146,25 +1135,7 @@ private theorem checkJobs_iff (x : List Bool) :
                   exact ⟨hne, fun M hM => by rcases hmem M hM with rfl | rfl <;> omega⟩
                 · exact hms job hjm o ho
     · rintro ⟨jobs, hdec, hlen1, hms⟩
-      induction jobs generalizing xs with
-      | nil => rw [dec_eq_nil hdec]; rfl
-      | cons job jobs ih =>
-        obtain ⟨job_raw, rest, rfl, hjob, hrest⟩ := dec_eq_cons_delimit hdec
-        have hlen := hlen1 job (by simp)
-        rcases job with _ | ⟨⟨p, ms⟩, _ | _⟩
-        · simp at hlen
-        · obtain ⟨hne, hbound⟩ := hms [(p, ms)] (by simp) (p, ms) (by simp)
-          have hmem : ∀ M ∈ ms, M = 1 ∨ M = 2 := fun M hM => by
-            have := hbound M hM; omega
-          have hjs := (jobRun_spec false job_raw (ms.any (· == 1)) (ms.any (· == 2))).mpr
-            ⟨p, ms, hjob, hne, hmem, rfl, rfl⟩
-          unfold jScan
-          rw [jScan_delimit]
-          simp only [JMode.isEmitP, JMode.isEmitElig, jobRun_snd_false, hjs, Bool.false_eq_true,
-            ↓reduceIte, List.nil_append]
-          exact ih rest hrest (fun j hj => hlen1 j (by simp [hj]))
-            (fun j hj => hms j (by simp [hj]))
-        · simp at hlen
+      exact (jScan_of_valid hdec hlen1 hms).1
   have hsingle : ∀ xs, jScan .valid xs = [true] ∨ jScan .valid xs = [false] := by
     intro xs
     have aux : ∀ q s, scan (jStep .valid) (jFinish .valid) q s = [true] ∨
@@ -1183,56 +1154,6 @@ private theorem checkJobs_iff (x : List Bool) :
     exact aux .boundary xs
   rw [← hvalid x]
   rcases hsingle x with h | h <;> simp [checkJobs, h]
-
-private theorem extractP_of_valid {x : List Bool} {jobs : List (List (ℕ × List ℕ))}
-    (hdec : bitDecode x = some jobs)
-    (hlen1 : ∀ job ∈ jobs, job.length = 1)
-    (hms : ∀ job ∈ jobs, ∀ o ∈ job, o.2 ≠ [] ∧ ∀ M ∈ o.2, 1 ≤ M ∧ M ≤ 2) :
-    extractP x = (jobs.map fun job => delimit (encodeNat (job.headD (0, [])).1)).flatten := by
-  induction jobs generalizing x with
-  | nil => rw [dec_eq_nil hdec]; rfl
-  | cons job jobs ih =>
-    obtain ⟨job_raw, rest, rfl, hjob, hrest⟩ := dec_eq_cons_delimit hdec
-    have hlen := hlen1 job (by simp)
-    rcases job with _ | ⟨⟨p, ms⟩, _ | _⟩
-    · simp at hlen
-    · obtain ⟨hne, hbound⟩ := hms [(p, ms)] (by simp) (p, ms) (by simp)
-      have hmem : ∀ M ∈ ms, M = 1 ∨ M = 2 := fun M hM => by have := hbound M hM; omega
-      have hjs := (jobRun_spec true job_raw (ms.any (· == 1)) (ms.any (· == 2))).mpr
-        ⟨p, ms, hjob, hne, hmem, rfl, rfl⟩
-      have hep := jobRun_emitP_of_valid hjob
-      unfold extractP jScan
-      rw [jScan_delimit]
-      simp only [JMode.isEmitP, JMode.isEmitElig, hjs, hep, Bool.false_eq_true, ↓reduceIte,
-        List.nil_append, List.map_cons, List.flatten_cons, List.headD_cons]
-      exact congrArg (delimit (encodeNat p) ++ ·)
-        (ih hrest (fun j hj => hlen1 j (by simp [hj])) (fun j hj => hms j (by simp [hj])))
-    · simp at hlen
-
-private theorem extractElig_of_valid {x : List Bool} {jobs : List (List (ℕ × List ℕ))}
-    (hdec : bitDecode x = some jobs)
-    (hlen1 : ∀ job ∈ jobs, job.length = 1)
-    (hms : ∀ job ∈ jobs, ∀ o ∈ job, o.2 ≠ [] ∧ ∀ M ∈ o.2, 1 ≤ M ∧ M ≤ 2) :
-    extractElig x = (jobs.map fun job =>
-      [(job.headD (0, [])).2.any (· == 1), (job.headD (0, [])).2.any (· == 2)]).flatten := by
-  induction jobs generalizing x with
-  | nil => rw [dec_eq_nil hdec]; rfl
-  | cons job jobs ih =>
-    obtain ⟨job_raw, rest, rfl, hjob, hrest⟩ := dec_eq_cons_delimit hdec
-    have hlen := hlen1 job (by simp)
-    rcases job with _ | ⟨⟨p, ms⟩, _ | _⟩
-    · simp at hlen
-    · obtain ⟨hne, hbound⟩ := hms [(p, ms)] (by simp) (p, ms) (by simp)
-      have hmem : ∀ M ∈ ms, M = 1 ∨ M = 2 := fun M hM => by have := hbound M hM; omega
-      have hjs := (jobRun_spec false job_raw (ms.any (· == 1)) (ms.any (· == 2))).mpr
-        ⟨p, ms, hjob, hne, hmem, rfl, rfl⟩
-      unfold extractElig jScan
-      rw [jScan_delimit]
-      simp only [JMode.isEmitP, JMode.isEmitElig, jobRun_snd_false, hjs, ↓reduceIte,
-        List.nil_append, List.map_cons, List.flatten_cons, List.headD_cons]
-      exact congrArg ([ms.any (· == 1), ms.any (· == 2)] ++ ·)
-        (ih hrest (fun j hj => hlen1 j (by simp [hj])) (fun j hj => hms j (by simp [hj])))
-    · simp at hlen
 
 end Streams
 
@@ -1662,38 +1583,24 @@ private theorem polyMaskRowsRaw (mach : Bool) : IsPolyTime (maskRowsRaw mach) :=
   rw [hinit]
   cases hu : undelimit raw with
   | none =>
-    have hclean : ∀ (inp : List Bool) (v : Bool) (b : List Bool), undelimit inp = none →
-        ∃ v' S', RunLe (maskProg mach) (inp.length + 1)
-          ⟨some 0, v, st5 inp b [] [] []⟩ ⟨some 5, v', S'⟩ ∧ S' 3 = [] ∧ S' 4 = [] := by
-      intro inp
-      induction inp using undelimit.induct with
-      | case1 r => intro _ _ h; simp [undelimit] at h
-      | case2 c r ih =>
-        intro v b h
-        have hr : undelimit r = none := by simpa [undelimit] using h
+    have hclean : ∀ (v : Bool) (b : List Bool),
+        ∃ v' S', RunLe (maskProg mach) (raw.length + 1)
+          ⟨some 0, v, st5 raw b [] [] []⟩ ⟨some 5, v', S'⟩ ∧ S' 3 = [] ∧ S' 4 = [] := by
+      refine truncatedFrame_induction raw hu ?_ ?_ ?_
+      · intro v b
+        refine ⟨false, st5 [] b [] [] [], (Run.single ?_).le (by simp), rfl, rfl⟩
+        simp [maskProg, Block.read, TM2.stepAux, isBit, bitOf, st5]
+      · intro v b
+        refine ⟨false, st5 [] b [] [] [], (Run.single ?_).le (by simp), rfl, rfl⟩
+        simp [maskProg, Block.read, TM2.stepAux, isBit, bitOf, st5, up5]
+      · intro c r ih v b
         have hs : Run (maskProg mach) 1 ⟨some 0, v, st5 (true :: c :: r) b [] [] []⟩
             ⟨some 0, c, st5 r (c :: b) [] [] []⟩ := by
           apply Run.single
           simp [maskProg, Block.read, TM2.stepAux, isBit, bitOf, st5, up5]
-        obtain ⟨v', S', hr', h3, h4⟩ := ih c (c :: b) hr
+        obtain ⟨v', S', hr', h3, h4⟩ := ih c (c :: b)
         exact ⟨v', S', ((hs.le le_rfl).trans hr').mono (by simp; omega), h3, h4⟩
-      | case3 inp h1' h2' =>
-        intro v b _
-        have hinp : inp = [] ∨ inp = [true] := by
-          cases inp with
-          | nil => exact Or.inl rfl
-          | cons c inp =>
-            cases c
-            · exact (h1' inp rfl).elim
-            · cases inp with
-              | nil => exact Or.inr rfl
-              | cons d inp => exact (h2' d inp rfl).elim
-        rcases hinp with rfl | rfl
-        · refine ⟨false, st5 [] b [] [] [], (Run.single ?_).le (by simp), rfl, rfl⟩
-          simp [maskProg, Block.read, TM2.stepAux, isBit, bitOf, st5]
-        · refine ⟨false, st5 [] b [] [] [], (Run.single ?_).le (by simp), rfl, rfl⟩
-          simp [maskProg, Block.read, TM2.stepAux, isBit, bitOf, st5, up5]
-    obtain ⟨v', S', h1', h3, h4⟩ := hclean raw false [] hu
+    obtain ⟨v', S', h1', h3, h4⟩ := hclean false []
     obtain ⟨v₂, S₂, h2, _, h24, _⟩ := moveB_run (M := maskProg mach) (self := 5) (next := 6)
       (a := (3 : Fin 5)) (b := 4) (d := some) (g := id) rfl (by decide) [] [] [] v' S'
       (by simp [h3]) rfl rfl
@@ -1918,25 +1825,33 @@ private theorem emitV_run (V W : List Bool) :
       simpa only [delimit, List.reverse_cons, List.append_assoc, List.cons_append,
         List.nil_append, List.length_cons] using (hs.trans hr).of_eq (by omega)
 
+private theorem expMove_run (self next : Fin 12) (src dst : Fin 6)
+    (hp : expProg self = moveB src dst some id self next) (hne : src ≠ dst)
+    (xs : List Bool) (v : Bool) (S : Fin 6 → List Bool)
+    (hs : S src = xs.reverse) (hd : S dst = []) :
+    ∃ v', Run expProg (xs.length + 1) ⟨some self, v, S⟩
+      ⟨some next, v', update (update S src []) dst xs⟩ := by
+  obtain ⟨v', S', hr, ha, hb, hk⟩ := moveB_run hp hne xs.reverse xs.reverse [] v S
+    (by simp [hs]) rfl rfl
+  have hS : S' = update (update S src []) dst xs := by
+    funext k
+    by_cases hkd : k = dst
+    · subst k; simpa [hd] using hb
+    rw [update_of_ne hkd]
+    by_cases hks : k = src
+    · subst k; rwa [update_self]
+    rw [update_of_ne hks, hk k hks hkd]
+  exact ⟨v', by simpa only [hS, List.length_reverse] using hr⟩
+
 private theorem emitRestoreShift_run (V W curV outR : List Bool) (v : Bool) :
     ∃ v', Run expProg (2 * curV.length + 3)
       ⟨some 6, v, st6 V W curV [] outR []⟩
       ⟨some 5, v', st6 V W (false :: curV) [] ((delimit curV).reverse ++ outR) []⟩ := by
   obtain ⟨v₁, h1⟩ := emitV_run V W curV [] outR v
   simp only [List.append_nil] at h1
-  obtain ⟨v₂, S₂, h2, h23, h22, h2k⟩ := moveB_run (M := expProg) (self := 7) (next := 10)
-    (a := (3 : Fin 6)) (b := 2) (d := some) (g := id) rfl (by decide)
-    curV.reverse curV.reverse [] v₁
-    (st6 V W [] curV.reverse ((delimit curV).reverse ++ outR) []) (by simp [st6]) rfl rfl
-  have eS₂ : S₂ = st6 V W curV [] ((delimit curV).reverse ++ outR) [] := by
-    funext k; fin_cases k
-    · exact h2k 0 (by decide) (by decide)
-    · exact h2k 1 (by decide) (by decide)
-    · simpa [st6] using h22
-    · exact h23
-    · exact h2k 4 (by decide) (by decide)
-    · exact h2k 5 (by decide) (by decide)
-  rw [eS₂, List.length_reverse] at h2
+  obtain ⟨v₂, h2⟩ := expMove_run 7 10 3 2 rfl (by decide) curV v₁
+    (st6 V W [] curV.reverse ((delimit curV).reverse ++ outR) []) rfl rfl
+  rw [up6, up6] at h2
   have h3 : Run expProg 1
       ⟨some 10, v₂, st6 V W curV [] ((delimit curV).reverse ++ outR) []⟩
       ⟨some 5, v₂, st6 V W (false :: curV) [] ((delimit curV).reverse ++ outR) []⟩ := by
@@ -2037,73 +1952,44 @@ private theorem expandW_run (M : ℕ) (V : List Bool) :
               List.length_cons] at hM hlen ⊢
             nlinarith
 
-private theorem expBlock_run_none (W outR : List Bool) :
-    ∀ (inp tmp : List Bool) (v : Bool), undelimit inp = none →
-      ∃ v' S', RunLe expProg (inp.length + 1)
-        ⟨some 3, v, st6 inp W [] tmp outR []⟩ ⟨some 9, v', S'⟩ ∧
-        S' 4 = outR ∧ S' 5 = [] := by
-  intro inp
-  induction inp using undelimit.induct with
-  | case1 r => intro _ _ h; simp [undelimit] at h
-  | case2 c r ih =>
-    intro tmp v h
-    have hr : undelimit r = none := by simpa [undelimit] using h
-    have hs : Run expProg 1 ⟨some 3, v, st6 (true :: c :: r) W [] tmp outR []⟩
-        ⟨some 3, c, st6 r W [] (c :: tmp) outR []⟩ := by
+private theorem expRead_run_none (self good : Fin 12)
+    (hp : expProg self = Block.read 0 3 some id self good 9)
+    (W outR : List Bool) {inp : List Bool} (hu : undelimit inp = none) :
+    ∀ (tmp : List Bool) (v : Bool), ∃ v' S', RunLe expProg (inp.length + 1)
+      ⟨some self, v, st6 inp W [] tmp outR []⟩ ⟨some 9, v', S'⟩ ∧
+      S' 4 = outR ∧ S' 5 = [] := by
+  refine truncatedFrame_induction inp hu ?_ ?_ ?_
+  · intro tmp v
+    refine ⟨false, st6 [] W [] tmp outR [], (Run.single ?_).le (by simp), rfl, rfl⟩
+    simp [hp, Block.read, TM2.stepAux, isBit, bitOf, st6]
+  · intro tmp v
+    refine ⟨false, st6 [] W [] tmp outR [], (Run.single ?_).le (by simp), rfl, rfl⟩
+    simp [hp, Block.read, TM2.stepAux, isBit, bitOf, st6, up6]
+  · intro c r ih tmp v
+    have hs : Run expProg 1 ⟨some self, v, st6 (true :: c :: r) W [] tmp outR []⟩
+        ⟨some self, c, st6 r W [] (c :: tmp) outR []⟩ := by
       apply Run.single
-      simp [expProg, Block.read, TM2.stepAux, isBit, bitOf, st6, up6]
-    obtain ⟨v', S', hr', h4, h5⟩ := ih (c :: tmp) c hr
-    exact ⟨v', S', ((hs.le le_rfl).trans hr').mono (by simp; omega), h4, h5⟩
-  | case3 inp h1' h2' =>
-    intro tmp v _
-    have hinp : inp = [] ∨ inp = [true] := by
-      cases inp with
-      | nil => exact Or.inl rfl
-      | cons c inp =>
-        cases c
-        · exact (h1' inp rfl).elim
-        · cases inp with
-          | nil => exact Or.inr rfl
-          | cons d inp => exact (h2' d inp rfl).elim
-    rcases hinp with rfl | rfl
-    · refine ⟨false, st6 [] W [] tmp outR [], (Run.single ?_).le (by simp), rfl, rfl⟩
-      simp [expProg, Block.read, TM2.stepAux, isBit, bitOf, st6]
-    · refine ⟨false, st6 [] W [] tmp outR [], (Run.single ?_).le (by simp), rfl, rfl⟩
-      simp [expProg, Block.read, TM2.stepAux, isBit, bitOf, st6, up6]
+      simp [hp, Block.read, TM2.stepAux, isBit, bitOf, st6, up6]
+    obtain ⟨v', S', hr, h4, h5⟩ := ih (c :: tmp) c
+    exact ⟨v', S', ((hs.le le_rfl).trans hr).mono (by simp; omega), h4, h5⟩
 
-private theorem expSplit_run_none :
-    ∀ (inp tmp : List Bool) (v : Bool), undelimit inp = none →
-      ∃ v' S', RunLe expProg (inp.length + 1)
-        ⟨some 0, v, st6 inp [] [] tmp [] []⟩ ⟨some 9, v', S'⟩ ∧
-        S' 4 = [] ∧ S' 5 = [] := by
-  intro inp
-  induction inp using undelimit.induct with
-  | case1 r => intro _ _ h; simp [undelimit] at h
-  | case2 c r ih =>
-    intro tmp v h
-    have hr : undelimit r = none := by simpa [undelimit] using h
-    have hs : Run expProg 1 ⟨some 0, v, st6 (true :: c :: r) [] [] tmp [] []⟩
-        ⟨some 0, c, st6 r [] [] (c :: tmp) [] []⟩ := by
-      apply Run.single
-      simp [expProg, Block.read, TM2.stepAux, isBit, bitOf, st6, up6]
-    obtain ⟨v', S', hr', h4, h5⟩ := ih (c :: tmp) c hr
-    exact ⟨v', S', ((hs.le le_rfl).trans hr').mono (by simp; omega), h4, h5⟩
-  | case3 inp h1' h2' =>
-    intro tmp v _
-    have hinp : inp = [] ∨ inp = [true] := by
-      cases inp with
-      | nil => exact Or.inl rfl
-      | cons c inp =>
-        cases c
-        · exact (h1' inp rfl).elim
-        · cases inp with
-          | nil => exact Or.inr rfl
-          | cons d inp => exact (h2' d inp rfl).elim
-    rcases hinp with rfl | rfl
-    · refine ⟨false, st6 [] [] [] tmp [] [], (Run.single ?_).le (by simp), rfl, rfl⟩
-      simp [expProg, Block.read, TM2.stepAux, isBit, bitOf, st6]
-    · refine ⟨false, st6 [] [] [] tmp [] [], (Run.single ?_).le (by simp), rfl, rfl⟩
-      simp [expProg, Block.read, TM2.stepAux, isBit, bitOf, st6, up6]
+private theorem expRead_delimit (self good : Fin 12)
+    (hp : expProg self = Block.read 0 3 some id self good 9)
+    (payload V W outR : List Bool) (v : Bool) :
+    Run expProg (payload.length + 1)
+      ⟨some self, v, st6 (delimit payload ++ V) W [] [] outR []⟩
+      ⟨some good, false, st6 V W [] payload.reverse outR []⟩ := by
+  obtain ⟨S, hr, h0, h3, hk⟩ := Block.run_delimit hp (by decide) id (fun _ => rfl)
+    payload V v (st6 (delimit payload ++ V) W [] [] outR []) (by simp [st6])
+  have hS : S = st6 V W [] payload.reverse outR [] := by
+    funext k; fin_cases k
+    · exact h0
+    · exact hk 1 (by decide) (by decide)
+    · exact hk 2 (by decide) (by decide)
+    · simpa [st6] using h3
+    · exact hk 4 (by decide) (by decide)
+    · exact hk 5 (by decide) (by decide)
+  rwa [hS] at hr
 
 private theorem expandJobs_run (M : ℕ) (W V outR : List Bool) (v : Bool)
     (hM : W.length + V.length ≤ M) :
@@ -2127,7 +2013,7 @@ private theorem expandJobs_run (M : ℕ) (W V outR : List Bool) (v : Bool)
         simp [expProg, TM2.stepAux, st6]
       cases hu : undelimit V with
       | none =>
-        obtain ⟨v', S', hr, h4, h5⟩ := expBlock_run_none (b :: w') outR V [] true hu
+        obtain ⟨v', S', hr, h4, h5⟩ := expRead_run_none 3 4 rfl (b :: w') outR hu [] true
         refine ⟨v', S', ((hs.le le_rfl).trans hr).mono (by simp; omega), ?_, h5, ?_⟩
         · rw [expandJobs_cons_none b w' V hu]; simp [h4]
         · rw [expandJobs_cons_none b w' V hu]; simp
@@ -2136,32 +2022,10 @@ private theorem expandJobs_run (M : ℕ) (W V outR : List Bool) (v : Bool)
         have he := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu
         have hlt : V'.length < V.length := undelimit_lt hu
         rw [he] at hs hM
-        obtain ⟨S₁, h1, h10, h13, h1k⟩ := Block.run_delimit (M := expProg) (a := (0 : Fin 6))
-          (b := 3) (self := 3) (good := 4) (bad := 9) (d := some) (g := id) rfl (by decide) id
-          (fun _ => rfl) v_raw V' true (st6 (delimit v_raw ++ V') (b :: w') [] [] outR [])
-          (by simp [st6])
-        have eS₁ : S₁ = st6 V' (b :: w') [] v_raw.reverse outR [] := by
-          funext k; fin_cases k
-          · exact h10
-          · exact h1k 1 (by decide) (by decide)
-          · exact h1k 2 (by decide) (by decide)
-          · simpa [st6] using h13
-          · exact h1k 4 (by decide) (by decide)
-          · exact h1k 5 (by decide) (by decide)
-        rw [eS₁] at h1
-        obtain ⟨v₂, S₂, h2, h23, h22, h2k⟩ := moveB_run (M := expProg) (self := 4) (next := 5)
-          (a := (3 : Fin 6)) (b := 2) (d := some) (g := id) rfl (by decide)
-          v_raw.reverse v_raw.reverse [] false
-          (st6 V' (b :: w') [] v_raw.reverse outR []) (by simp [st6]) rfl rfl
-        have eS₂ : S₂ = st6 V' (b :: w') v_raw [] outR [] := by
-          funext k; fin_cases k
-          · exact h2k 0 (by decide) (by decide)
-          · exact h2k 1 (by decide) (by decide)
-          · simpa [st6] using h22
-          · exact h23
-          · exact h2k 4 (by decide) (by decide)
-          · exact h2k 5 (by decide) (by decide)
-        rw [eS₂, List.length_reverse] at h2
+        have h1 := expRead_delimit 3 4 rfl v_raw V' (b :: w') outR true
+        obtain ⟨v₂, h2⟩ := expMove_run 4 5 3 2 rfl (by decide) v_raw false
+          (st6 V' (b :: w') [] v_raw.reverse outR []) rfl rfl
+        rw [up6, up6] at h2
         have hvM : v_raw.length + (b :: w').length ≤ M := by
           simp only [List.length_append, length_delimit] at hM; omega
         obtain ⟨v₃, S₃, h3, h34, h35, hsome, hwl⟩ :=
@@ -2217,56 +2081,30 @@ private theorem polyExpandProductsRaw : IsPolyTime expandProductsRaw := by
   rw [hinit]
   cases hu : undelimit raw with
   | none =>
-    obtain ⟨v₁, S₁, h1, h14, h15⟩ := expSplit_run_none raw [] false hu
-    obtain ⟨v₂, S₂, h2, _, h25, _⟩ := moveB_run (M := expProg) (self := 9) (next := 11)
-      (a := (4 : Fin 6)) (b := 5) (d := some) (g := id) rfl (by decide) [] [] [] v₁ S₁
-      (by simp [h14]) rfl rfl
-    refine ⟨v₂, S₂, (h1.trans (h2.le le_rfl)).mono (by
+    obtain ⟨v₁, S₁, h1, h14, h15⟩ := expRead_run_none 0 1 rfl [] [] hu [] false
+    obtain ⟨v₂, h2⟩ := expMove_run 9 11 4 5 rfl (by decide) [] v₁ S₁ h14 h15
+    refine ⟨v₂, _, (h1.trans (h2.le le_rfl)).mono (by
       simp only [List.length_nil, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
         Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
       nlinarith), ?_⟩
-    simp [expandProductsRaw, hu, h25, h15]
+    simp [expandProductsRaw, hu]
   | some pr =>
     obtain ⟨W, V⟩ := pr
     have he := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu
     rw [he]
-    obtain ⟨S₁, h1, h10, h13, h1k⟩ := Block.run_delimit (M := expProg) (a := (0 : Fin 6))
-      (b := 3) (self := 0) (good := 1) (bad := 9) (d := some) (g := id) rfl (by decide) id
-      (fun _ => rfl) W V false (st6 (delimit W ++ V) [] [] [] [] []) (by simp [st6])
-    have eS₁ : S₁ = st6 V [] [] W.reverse [] [] := by
-      funext k; fin_cases k
-      · exact h10
-      · exact h1k 1 (by decide) (by decide)
-      · exact h1k 2 (by decide) (by decide)
-      · simpa [st6] using h13
-      · exact h1k 4 (by decide) (by decide)
-      · exact h1k 5 (by decide) (by decide)
-    rw [eS₁] at h1
-    obtain ⟨v₂, S₂, h2, h23, h21, h2k⟩ := moveB_run (M := expProg) (self := 1) (next := 2)
-      (a := (3 : Fin 6)) (b := 1) (d := some) (g := id) rfl (by decide)
-      W.reverse W.reverse [] false (st6 V [] [] W.reverse [] []) (by simp [st6]) rfl rfl
-    have eS₂ : S₂ = st6 V W [] [] [] [] := by
-      funext k; fin_cases k
-      · exact h2k 0 (by decide) (by decide)
-      · simpa [st6] using h21
-      · exact h2k 2 (by decide) (by decide)
-      · exact h23
-      · exact h2k 4 (by decide) (by decide)
-      · exact h2k 5 (by decide) (by decide)
-    rw [eS₂, List.length_reverse] at h2
+    have h1 := expRead_delimit 0 1 rfl W V [] [] false
+    obtain ⟨v₂, h2⟩ := expMove_run 1 2 3 1 rfl (by decide) W false
+      (st6 V [] [] W.reverse [] []) rfl rfl
+    rw [up6, up6] at h2
     obtain ⟨v₃, S₃, h3, h34, h35, hlen⟩ :=
       expandJobs_run (W.length + V.length) W V [] v₂ le_rfl
     simp only [List.append_nil] at h34
-    let out := expandJobs W V
-    obtain ⟨v₄, S₄, h4, _, h45, _⟩ := moveB_run (M := expProg) (self := 9) (next := 11)
-      (a := (4 : Fin 6)) (b := 5) (d := some) (g := id) rfl (by decide)
-      out.reverse out.reverse [] v₃ S₃ (by simp [h34, out]) rfl rfl
-    refine ⟨v₄, S₄, (((h1.trans h2).le le_rfl).trans h3 |>.trans (h4.le le_rfl)).mono ?_, ?_⟩
-    · simp only [List.length_append, length_delimit, List.length_reverse, Polynomial.eval_mul,
-        Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X,
-        Polynomial.eval_one, out]
+    obtain ⟨v₄, h4⟩ := expMove_run 9 11 4 5 rfl (by decide) (expandJobs W V) v₃ S₃ h34 h35
+    refine ⟨v₄, _, (((h1.trans h2).le le_rfl).trans h3 |>.trans (h4.le le_rfl)).mono ?_, ?_⟩
+    · simp only [List.length_append, length_delimit, Polynomial.eval_mul, Polynomial.eval_C,
+        Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
       nlinarith
-    · simp [expandProductsRaw, undelimit_delimit, h45, h35, out]
+    · simp [expandProductsRaw, undelimit_delimit]
 
 private def mulTermsBits : List Bool → ℕ → List ℕ
   | [], _ => []
@@ -2531,12 +2369,6 @@ private theorem get_zero_eq_headD {α : Type} (l : List α) (d : α) (h : 0 < l.
   | nil => simp at h
   | cons a l => rfl
 
-private theorem flatten_map_eq_flatMap {α β : Type} (f : α → ℕ) (g : ℕ → List β) (l : List α) :
-    (l.map fun a => g (f a)).flatten = (l.map f).flatMap g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => simp [ih]
-
 private theorem zipWith_mul_eq_sum_fin (ws vs : List ℕ) (n : ℕ)
     (hw : ws.length = n) (hv : vs.length = n) :
     (List.zipWith (· * ·) ws vs).sum =
@@ -2629,7 +2461,8 @@ private theorem verify_sound {x w : List Bool} (hv : verify (x, w) = true) :
     rw [decode_list_nat, hsb]; rfl
   let slack : ℕ := decodeNat slack_raw
   -- Lengths and eligibility
-  rw [hjraw_eq, ha_eq, extractElig_of_valid hjobs_dec hjobs_len1 hjobs_ms] at helig
+  obtain ⟨-, hps_eq, hElig⟩ := jScan_of_valid hjobs_dec hjobs_len1 hjobs_ms
+  rw [hjraw_eq, ha_eq, hElig] at helig
   obtain ⟨hAlen, hAelig⟩ := (eligOk_jobs jobs A_bits).mp helig
   rw [hwraw_eq, ha_eq, marks_true_decoded hweights_dec, List.length_replicate] at hlenW
   rw [hsraw_eq, ha_eq, marks_true_decoded hstarts_dec, List.length_replicate] at hlenS
@@ -2641,10 +2474,6 @@ private theorem verify_sound {x w : List Bool} (hv : verify (x, w) = true) :
   -- Unpack processing times
   let ps : List ℕ := jobs.map fun job => (job.headD (0, [])).1
   have hps_len : ps.length = jobs.length := List.length_map _
-  have hps_eq : extractP J_raw = ps.flatMap fun a => delimit (encodeNat a) := by
-    rw [extractP_of_valid hjobs_dec hjobs_len1 hjobs_ms]
-    exact flatten_map_eq_flatMap (fun job => (job.headD (0, [])).1)
-      (fun a => delimit (encodeNat a)) jobs
   -- Non-overlap from FlowShop checks
   have hfs_pair (mach : Bool)
       (hfs : FlowShopScheduling.Verification.check (fsInst mach (bitEncode (x, w)))
@@ -2910,10 +2739,7 @@ private theorem verify_complete {x : List Bool}
       rw [List.getD_eq_getElem _ _ (by omega)]
       simp only [ps, List.getElem_map, opLength, singleOp]
       exact congrArg Prod.fst (hop_head j).symm
-    have hps_eq : extractP J_raw = ps.flatMap fun a => delimit (encodeNat a) := by
-      rw [extractP_of_valid hjobs_dec hjobs_len1 hjobs_ms]
-      exact flatten_map_eq_flatMap (fun job => (job.headD (0, [])).1)
-        (fun a => delimit (encodeNat a)) jobs
+    obtain ⟨hvalid, hps_eq, hElig⟩ := jScan_of_valid hjobs_dec hjobs_len1 hjobs_ms
     have hA_len : A_bits.length = jobs.length := List.length_ofFn
     have hA_get (j : Fin jobs.length) : A_bits.getD j false = decide (a j = 2) := by
       simp [A_bits, j.isLt]
@@ -3062,14 +2888,14 @@ private theorem verify_complete {x : List Bool}
     · rw [hinst_f, hinst_eq, undelimit_delimit]; rfl
     · rw [hjkraw_f, hjk_eq, undelimit_delimit]; rfl
     · rw [hmraw_f]; exact (isTwo_iff M_raw).mpr hM2
-    · rw [hjraw_f]; exact (checkJobs_iff J_raw).mpr ⟨jobs, hjobs_dec, hjobs_len1, hjobs_ms⟩
+    · simp [hjraw_f, checkJobs, hvalid]
     · rw [hwraw_f]; exact hweights_ub
     · rw [wOf_pair]; simp [w, List.append_assoc, undelimit_delimit]
     · rw [hss_f, undelimit_delimit]; rfl
     · rw [hsraw_f]; exact hS_ub
     · rw [hwraw_f, ha_f, marks_true_decoded hweights_dec, List.length_replicate, hwf.2, hA_len]
     · rw [hsraw_f, ha_f, marks_true_decoded hS_dec, List.length_replicate, hA_len]; simp [starts]
-    · rw [hjraw_f, ha_f, extractElig_of_valid hjobs_dec hjobs_len1 hjobs_ms]
+    · rw [hjraw_f, ha_f, hElig]
       refine (eligOk_jobs jobs A_bits).mpr ⟨hA_len, fun j => ?_⟩
       rw [hA_get j]
       have hbound := (hjobs_ms _ (List.get_mem _ j) _ (List.get_mem _ _)).2 _ (ha_elig j)
