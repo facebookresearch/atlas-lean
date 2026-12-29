@@ -48,10 +48,6 @@ variable (K : Type) [NormedField K] (X : Over (Spec (.of K)))
 public def_wanted lineTensorMetric (F : TensorFibre K X L M)
     (N : MetrizedLine K X L) (P : MetrizedLine K X M) : TensorMetric K X L M F N P
 
-/-- Native operator norms give the metric on the same actual dual line. -/
-public def_wanted lineDualMetric (D : DualLine K X L) (F : DualFibre K X L D)
-    (N : MetrizedLine K X L) : DualMetric K X L D F N
-
 /-- Scalar-extended native fibres retain every original residue-field unit. -/
 public def_wanted linePullbackFibre {Y : Over (Spec (.of K))} (f : Y ⟶ X) :
     PullbackFibre K X L f
