@@ -42,7 +42,7 @@ def IsSDiophantineTuple (S s : Finset ℕ) : Prop :=
 
 end
 
-private theorem eq_pow_padicValNat_mul_pow_padicValNat {p q n : ℕ} (hp : p.Prime)
+public theorem eq_pow_padicValNat_mul_pow_padicValNat {p q n : ℕ} (hp : p.Prime)
     (hq : q.Prime) (hpq : p ≠ q) (hn : n ≠ 0) (hs : n.primeFactors ⊆ {p, q}) :
     n = p ^ padicValNat p n * q ^ padicValNat q n := by
   let : Fact p.Prime := ⟨hp⟩
@@ -55,7 +55,7 @@ private theorem eq_pow_padicValNat_mul_pow_padicValNat {p q n : ℕ} (hp : p.Pri
       n.factorization.prod_of_support_subset hs (· ^ ·) (fun _ _ ↦ pow_zero _)
     _ = _ := Finset.prod_pair hpq
 
-private theorem lt_upper_product_quotient {a b c m u v : ℕ} (hab : a < b) (hc : 0 < c)
+public theorem lt_quotient_of_mul_add_one_eq_mul {a b c m u v : ℕ} (hab : a < b) (hc : 0 < c)
     (hu : a * c + 1 = m * u) (hv : b * c + 1 = m * v) : c < v := by
   have huv : u < v := by
     have h := Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_right hab hc) 1
@@ -74,7 +74,7 @@ private theorem lt_upper_product_quotient {a b c m u v : ℕ} (hab : a < b) (hc 
 
 -- The quotient bound is sharp: (1 * 4 + 1) / 5 = 1 and (6 * 4 + 1) / 5 = 5.
 example : 4 < 5 :=
-  lt_upper_product_quotient (a := 1) (b := 6) (c := 4) (m := 5) (u := 1) (v := 5)
+  lt_quotient_of_mul_add_one_eq_mul (a := 1) (b := 6) (c := 4) (m := 5) (u := 1) (v := 5)
     (by decide) (by decide) rfl rfl
 
 -- Only the five products that occur in the ratio and divisibility estimates are needed.
@@ -83,7 +83,7 @@ private theorem caseIV_bound_of_products {a b c d G T U : ℕ} (ha : 0 < a) (hbc
     (hs₃ : 125 ≤ a * d + 1) (hs₅ : b * d + 1 = G * T) (hs₆ : c * d + 1 = G * U) :
     (b : ℝ) < 1042 / 1000 * T := by
   -- Cancel the common divisor G from cd + 1 and bd + 1: it is coprime to their shared d.
-  have hdU : d < U := lt_upper_product_quotient hbc (by omega) hs₅ hs₆
+  have hdU : d < U := lt_quotient_of_mul_add_one_eq_mul hbc (by omega) hs₅ hs₆
   -- Cross-multiply both estimates for c / b, without introducing division.
   have har : 0 < (a : ℝ) := by exact_mod_cast ha
   have hTr : 0 < (T : ℝ) := by exact_mod_cast hT
@@ -203,7 +203,7 @@ public theorem sDiophantine_quadruple_caseIV_bound {p q a b c d : ℕ} (hp : p.P
   have hT : 0 < T := pow_pos hq.pos _
   simpa only [T, Nat.cast_pow] using caseIV_bound_of_products ha hbc hcd hT hs₁ hs₂ hs₃ hs₅ hs₆
 
-private theorem caseIII_impossible_of_products {a b c d P B K M L : ℕ}
+public theorem sDiophantine_caseIII_impossible_of_products {a b c d P B K M L : ℕ}
     (ha : 0 < a) (hab : a < b) (hbc : b < c) (hcd : c < d) (hP : 0 < P) (hB : 2 ≤ B)
     (h₁ : a * b + 1 = P * B) (h₂ : a * c + 1 = B * K * L)
     (h₃ : a * d + 1 = P * B * K) (h₄ : b * c + 1 = B * K * (P * M))
@@ -211,7 +211,7 @@ private theorem caseIII_impossible_of_products {a b c d P B K M L : ℕ}
   have hc : 0 < c := ha.trans (hab.trans hbc)
   have hpb : 0 < P * B := Nat.mul_pos hP (by omega)
   -- Since c is coprime to B * K, it divides the positive difference of the two quotients.
-  have hcD : c < P * M := lt_upper_product_quotient hab hc h₂ h₄
+  have hcD : c < P * M := lt_quotient_of_mul_add_one_eq_mul hab hc h₂ h₄
   have hBK : B * K ≤ b := by
     by_contra! h
     have hle := Nat.mul_le_mul (show b + 1 ≤ B * K by omega)
@@ -361,6 +361,6 @@ public theorem sDiophantine_quadruple_caseIII_bounds {p q a b c d : ℕ} (hp : p
     rw [factor (by simp) (by simp) hcd, ← hβ₁₆, ← hpsplit]
     exact Nat.mul_dvd_mul_right (pow_dvd_pow p hα₄₆.le) B
   -- The factorizations and the ordering are themselves inconsistent.
-  exact (caseIII_impossible_of_products ha hab hbc hcd hP hB h₁ h₂ h₃ h₄ h₆).elim
+  exact (sDiophantine_caseIII_impossible_of_products ha hab hbc hcd hP hB h₁ h₂ h₃ h₄ h₆).elim
 
 end MetaMathlibExt
