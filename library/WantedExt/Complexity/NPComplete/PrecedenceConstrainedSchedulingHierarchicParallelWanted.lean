@@ -77,11 +77,6 @@ from SAT (`Cslib.CookLevin.satDec`).
 
 open PrecedenceConstrainedScheduling
 
-/-- **PRECEDENCE CONSTRAINED SCHEDULING for hierarchic parallel graphs belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted precedenceConstrainedSchedulingHierarchicParallel_mem_NP :
-    precedenceConstrainedSchedulingHierarchicParallelDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING for hierarchic parallel graphs.** The
 reduction is polynomial-time and preserves the decision on every bit string.
 

@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -245,61 +246,35 @@ lemma clampedFreeMode_tip {L : ℝ} (hL : L ≠ 0) :
   rw [hphase, Real.cos_pi_div_two]
   ring
 
+/-- Derivative of the linear phase `πx / (2L)` of the clamped-free mode. -/
+private lemma hasDerivAt_freePhase {L : ℝ} (x : ℝ) :
+    HasDerivAt (fun x : ℝ => Real.pi * x / (2 * L)) (Real.pi / (2 * L)) x :=
+  (hasDerivAt_const_mul (x := x) Real.pi).div_const (2 * L)
+
 /-- First derivative of the clamped-free mode. -/
 lemma deriv_clampedFreeMode {L : ℝ} (hL : L ≠ 0) :
     deriv (clampedFreeMode L) =
       fun x => (Real.pi / (2 * L)) * Real.sin (Real.pi * x / (2 * L)) := by
   have _ : L ≠ 0 := hL
   funext x
-  have hinner : HasDerivAt (fun x : ℝ => Real.pi * x / (2 * L)) (Real.pi / (2 * L)) x := by
-    have hfun : (fun x : ℝ => Real.pi * x / (2 * L)) = fun x => (Real.pi / (2 * L)) * x := by
-      funext y
-      ring
-    rw [hfun]
-    exact hasDerivAt_const_mul _
-  have hcos : HasDerivAt (fun x : ℝ => Real.cos (Real.pi * x / (2 * L)))
-      (-Real.sin (Real.pi * x / (2 * L)) * (Real.pi / (2 * L))) x :=
-    hinner.cos
-  have hw : HasDerivAt (clampedFreeMode L)
-      ((Real.pi / (2 * L)) * Real.sin (Real.pi * x / (2 * L))) x := by
-    have h := hcos.const_sub (1 : ℝ)
-    unfold clampedFreeMode
-    convert h using 2
-    ring
-  exact hw.deriv
+  have h := ((hasDerivAt_freePhase (L := L) x).cos.const_sub 1).deriv
+  show deriv (fun x : ℝ => 1 - Real.cos (Real.pi * x / (2 * L))) x = _
+  rw [h]
+  ring
 
 /-- Second derivative of the clamped-free mode. -/
 lemma iteratedDeriv_two_clampedFreeMode {L : ℝ} (hL : L ≠ 0) (x : ℝ) :
     iteratedDeriv 2 (clampedFreeMode L) x =
       (Real.pi / (2 * L)) ^ 2 * Real.cos (Real.pi * x / (2 * L)) := by
-  have hderiv := deriv_clampedFreeMode hL
-  have hinner : HasDerivAt (fun x : ℝ => Real.pi * x / (2 * L)) (Real.pi / (2 * L)) x := by
-    have hfun : (fun x : ℝ => Real.pi * x / (2 * L)) = fun x => (Real.pi / (2 * L)) * x := by
-      funext y
-      ring
-    rw [hfun]
-    exact hasDerivAt_const_mul _
-  have hsin : HasDerivAt (fun x : ℝ => Real.sin (Real.pi * x / (2 * L)))
-      (Real.cos (Real.pi * x / (2 * L)) * (Real.pi / (2 * L))) x :=
-    hinner.sin
-  have hsmul : HasDerivAt (fun x : ℝ => (Real.pi / (2 * L)) * Real.sin (Real.pi * x / (2 * L)))
-      ((Real.pi / (2 * L)) * (Real.cos (Real.pi * x / (2 * L)) * (Real.pi / (2 * L)))) x :=
-    hsin.const_mul _
-  have hHas : HasDerivAt (deriv (clampedFreeMode L))
-      ((Real.pi / (2 * L)) ^ 2 * Real.cos (Real.pi * x / (2 * L))) x := by
-    rw [hderiv]
-    convert hsmul using 1
-    ring
-  have hderiv2 := hHas.deriv
-  have hiter : iteratedDeriv 2 (clampedFreeMode L) x = deriv (deriv (clampedFreeMode L)) x := by
-    have hsucc : iteratedDeriv (1 + 1) (clampedFreeMode L) = deriv (iteratedDeriv 1 (clampedFreeMode L)) :=
-      iteratedDeriv_succ
-    rw [iteratedDeriv_one] at hsucc
-    have h21 : (2 : ℕ) = 1 + 1 := rfl
-    rw [h21]
-    exact congrFun hsucc x
-  rw [hiter]
-  exact hderiv2
+  have hstep : iteratedDeriv 2 (clampedFreeMode L) x
+      = deriv (deriv (clampedFreeMode L)) x := by
+    have h := congrFun (iteratedDeriv_succ (n := 1) (f := clampedFreeMode L)) x
+    rwa [iteratedDeriv_one] at h
+  rw [hstep, deriv_clampedFreeMode hL]
+  have h :=
+    ((hasDerivAt_freePhase (L := L) x).sin.const_mul (Real.pi / (2 * L))).deriv
+  rw [h]
+  ring
 
 /-- Third derivative of the clamped-free mode. -/
 lemma iteratedDeriv_three_clampedFreeMode {L : ℝ} (hL : L ≠ 0) (x : ℝ) :
@@ -308,35 +283,14 @@ lemma iteratedDeriv_three_clampedFreeMode {L : ℝ} (hL : L ≠ 0) (x : ℝ) :
   have h2fun : iteratedDeriv 2 (clampedFreeMode L) =
       fun x => (Real.pi / (2 * L)) ^ 2 * Real.cos (Real.pi * x / (2 * L)) :=
     funext (fun y => iteratedDeriv_two_clampedFreeMode hL y)
-  have hinner : HasDerivAt (fun x : ℝ => Real.pi * x / (2 * L)) (Real.pi / (2 * L)) x := by
-    have hfun : (fun x : ℝ => Real.pi * x / (2 * L)) = fun x => (Real.pi / (2 * L)) * x := by
-      funext y
-      ring
-    rw [hfun]
-    exact hasDerivAt_const_mul _
-  have hcos : HasDerivAt (fun x : ℝ => Real.cos (Real.pi * x / (2 * L)))
-      (-Real.sin (Real.pi * x / (2 * L)) * (Real.pi / (2 * L))) x :=
-    hinner.cos
-  have hsmul : HasDerivAt
-      (fun x : ℝ => (Real.pi / (2 * L)) ^ 2 * Real.cos (Real.pi * x / (2 * L)))
-      ((Real.pi / (2 * L)) ^ 2 * (-Real.sin (Real.pi * x / (2 * L)) * (Real.pi / (2 * L)))) x :=
-    hcos.const_mul _
-  have hHas : HasDerivAt (iteratedDeriv 2 (clampedFreeMode L))
-      (-((Real.pi / (2 * L)) ^ 3) * Real.sin (Real.pi * x / (2 * L))) x := by
-    rw [h2fun]
-    convert hsmul using 1
-    ring
-  have hderiv3 := hHas.deriv
-  have hiter : iteratedDeriv 3 (clampedFreeMode L) x =
-      deriv (iteratedDeriv 2 (clampedFreeMode L)) x := by
-    have hsucc : iteratedDeriv (2 + 1) (clampedFreeMode L) =
-        deriv (iteratedDeriv 2 (clampedFreeMode L)) :=
-      iteratedDeriv_succ
-    have h32 : (3 : ℕ) = 2 + 1 := rfl
-    rw [h32]
-    exact congrFun hsucc x
-  rw [hiter]
-  exact hderiv3
+  have hstep : iteratedDeriv 3 (clampedFreeMode L) x
+      = deriv (iteratedDeriv 2 (clampedFreeMode L)) x :=
+    congrFun (iteratedDeriv_succ (n := 2) (f := clampedFreeMode L)) x
+  rw [hstep, h2fun]
+  have h :=
+    ((hasDerivAt_freePhase (L := L) x).cos.const_mul ((Real.pi / (2 * L)) ^ 2)).deriv
+  rw [h]
+  ring
 
 /-- Fourth derivative of the clamped-free mode. -/
 lemma iteratedDeriv_four_clampedFreeMode {L : ℝ} (hL : L ≠ 0) (x : ℝ) :
@@ -345,35 +299,14 @@ lemma iteratedDeriv_four_clampedFreeMode {L : ℝ} (hL : L ≠ 0) (x : ℝ) :
   have h3fun : iteratedDeriv 3 (clampedFreeMode L) =
       fun x => -((Real.pi / (2 * L)) ^ 3) * Real.sin (Real.pi * x / (2 * L)) :=
     funext (fun y => iteratedDeriv_three_clampedFreeMode hL y)
-  have hinner : HasDerivAt (fun x : ℝ => Real.pi * x / (2 * L)) (Real.pi / (2 * L)) x := by
-    have hfun : (fun x : ℝ => Real.pi * x / (2 * L)) = fun x => (Real.pi / (2 * L)) * x := by
-      funext y
-      ring
-    rw [hfun]
-    exact hasDerivAt_const_mul _
-  have hsin : HasDerivAt (fun x : ℝ => Real.sin (Real.pi * x / (2 * L)))
-      (Real.cos (Real.pi * x / (2 * L)) * (Real.pi / (2 * L))) x :=
-    hinner.sin
-  have hsmul : HasDerivAt
-      (fun x : ℝ => -((Real.pi / (2 * L)) ^ 3) * Real.sin (Real.pi * x / (2 * L)))
-      (-((Real.pi / (2 * L)) ^ 3) * (Real.cos (Real.pi * x / (2 * L)) * (Real.pi / (2 * L)))) x :=
-    hsin.const_mul _
-  have hHas : HasDerivAt (iteratedDeriv 3 (clampedFreeMode L))
-      (-((Real.pi / (2 * L)) ^ 4) * Real.cos (Real.pi * x / (2 * L))) x := by
-    rw [h3fun]
-    convert hsmul using 1
-    ring
-  have hderiv4 := hHas.deriv
-  have hiter : iteratedDeriv 4 (clampedFreeMode L) x =
-      deriv (iteratedDeriv 3 (clampedFreeMode L)) x := by
-    have hsucc : iteratedDeriv (3 + 1) (clampedFreeMode L) =
-        deriv (iteratedDeriv 3 (clampedFreeMode L)) :=
-      iteratedDeriv_succ
-    have h43 : (4 : ℕ) = 3 + 1 := rfl
-    rw [h43]
-    exact congrFun hsucc x
-  rw [hiter]
-  exact hderiv4
+  have hstep : iteratedDeriv 4 (clampedFreeMode L) x
+      = deriv (iteratedDeriv 3 (clampedFreeMode L)) x :=
+    congrFun (iteratedDeriv_succ (n := 3) (f := clampedFreeMode L)) x
+  rw [hstep, h3fun]
+  have h :=
+    ((hasDerivAt_freePhase (L := L) x).sin.const_mul (-((Real.pi / (2 * L)) ^ 3))).deriv
+  rw [h]
+  ring
 
 /-- Unrestricted algebraic form of the clamped-free column identity,
 for every real `EI` (linear in `EI`; the degenerate `EI = 0` case
@@ -467,74 +400,28 @@ private theorem aux_cos_double {L : ℝ} (hL : 0 < L) :
     exact hFTC
   exact (mul_eq_zero.mp hzero).resolve_right hkne
 
+/-- For `L > 0`, substituting `y = πx / L` turns an integral over `[0, L]` into
+`L / π` times an integral over `[0, π]`. -/
+private theorem aux_integral_comp_pi_div {L : ℝ} (hL : 0 < L) (f : ℝ → ℝ) :
+    (∫ x in (0 : ℝ)..L, f (Real.pi * x / L))
+      = L / Real.pi * ∫ y in (0 : ℝ)..Real.pi, f y := by
+  have hk0 : Real.pi / L ≠ 0 := div_ne_zero Real.pi_ne_zero hL.ne'
+  have hphase : ∀ x : ℝ, Real.pi * x / L = Real.pi / L * x := fun x => by ring
+  have hkL : Real.pi / L * L = Real.pi := by field_simp
+  simp_rw [hphase]
+  rw [intervalIntegral.integral_comp_mul_left f hk0, mul_zero, hkL, inv_div, smul_eq_mul]
+
 private theorem aux_sin_sq {L : ℝ} (hL : 0 < L) :
     (∫ x in (0 : ℝ)..L, (Real.sin (Real.pi * x / L)) ^ 2) = L / 2 := by
-  have hcos0 := aux_cos_double hL
-  have hid : ∀ x : ℝ, (Real.sin (Real.pi * x / L)) ^ 2
-      = 1 / 2 - Real.cos (2 * (Real.pi * x / L)) / 2 := by
-    intro x
-    have h2 := Real.cos_two_mul (Real.pi * x / L)
-    have hsc := Real.sin_sq_add_cos_sq (Real.pi * x / L)
-    linear_combination (1 / 2) * h2 + hsc
-  have econg : (fun x => (Real.sin (Real.pi * x / L)) ^ 2)
-      = (fun x => 1 / 2 - Real.cos (2 * (Real.pi * x / L)) / 2) := funext hid
-  rw [econg]
-  have hlin : ContinuousOn (fun x : ℝ => Real.pi * x / L) (Set.uIcc 0 L) :=
-    (continuousOn_const.mul continuousOn_id).div_const L
-  have h2phi : ContinuousOn (fun x : ℝ => 2 * (Real.pi * x / L)) (Set.uIcc 0 L) :=
-    hlin.const_mul 2
-  have hcosc : ContinuousOn (fun x => Real.cos (2 * (Real.pi * x / L))) (Set.uIcc 0 L) :=
-    Real.continuous_cos.comp_continuousOn h2phi
-  have hint1 : IntervalIntegrable (fun _ : ℝ => (1 / 2 : ℝ)) MeasureTheory.volume 0 L :=
-    continuousOn_const.intervalIntegrable
-  have hint2 : IntervalIntegrable (fun x => Real.cos (2 * (Real.pi * x / L)) / 2)
-      MeasureTheory.volume 0 L :=
-    (hcosc.div_const 2).intervalIntegrable
-  rw [intervalIntegral.integral_sub hint1 hint2]
-  have hc1 : (∫ _ in (0 : ℝ)..L, (1 / 2 : ℝ)) = L / 2 := by
-    rw [intervalIntegral.integral_const]
-    simp only [smul_eq_mul]
-    ring
-  have hc2 : (∫ x in (0 : ℝ)..L, Real.cos (2 * (Real.pi * x / L)) / 2) = 0 := by
-    have hdiv : (∫ x in (0 : ℝ)..L, Real.cos (2 * (Real.pi * x / L)) / 2)
-        = (∫ x in (0 : ℝ)..L, Real.cos (2 * (Real.pi * x / L))) / 2 :=
-      intervalIntegral.integral_div 2 _
-    rw [hdiv, hcos0, zero_div]
-  rw [hc1, hc2, sub_zero]
+  rw [aux_integral_comp_pi_div hL (fun y => Real.sin y ^ 2), integral_sin_sq]
+  simp
+  field_simp
 
 private theorem aux_cos_sq {L : ℝ} (hL : 0 < L) :
     (∫ x in (0 : ℝ)..L, (Real.cos (Real.pi * x / L)) ^ 2) = L / 2 := by
-  have hcos0 := aux_cos_double hL
-  have hid : ∀ x : ℝ, (Real.cos (Real.pi * x / L)) ^ 2
-      = 1 / 2 + Real.cos (2 * (Real.pi * x / L)) / 2 := by
-    intro x
-    have h2 := Real.cos_two_mul (Real.pi * x / L)
-    linear_combination (-1 / 2) * h2
-  have econg : (fun x => (Real.cos (Real.pi * x / L)) ^ 2)
-      = (fun x => 1 / 2 + Real.cos (2 * (Real.pi * x / L)) / 2) := funext hid
-  rw [econg]
-  have hlin : ContinuousOn (fun x : ℝ => Real.pi * x / L) (Set.uIcc 0 L) :=
-    (continuousOn_const.mul continuousOn_id).div_const L
-  have h2phi : ContinuousOn (fun x : ℝ => 2 * (Real.pi * x / L)) (Set.uIcc 0 L) :=
-    hlin.const_mul 2
-  have hcosc : ContinuousOn (fun x => Real.cos (2 * (Real.pi * x / L))) (Set.uIcc 0 L) :=
-    Real.continuous_cos.comp_continuousOn h2phi
-  have hint1 : IntervalIntegrable (fun _ : ℝ => (1 / 2 : ℝ)) MeasureTheory.volume 0 L :=
-    continuousOn_const.intervalIntegrable
-  have hint2 : IntervalIntegrable (fun x => Real.cos (2 * (Real.pi * x / L)) / 2)
-      MeasureTheory.volume 0 L :=
-    (hcosc.div_const 2).intervalIntegrable
-  rw [intervalIntegral.integral_add hint1 hint2]
-  have hc1 : (∫ _ in (0 : ℝ)..L, (1 / 2 : ℝ)) = L / 2 := by
-    rw [intervalIntegral.integral_const]
-    simp only [smul_eq_mul]
-    ring
-  have hc2 : (∫ x in (0 : ℝ)..L, Real.cos (2 * (Real.pi * x / L)) / 2) = 0 := by
-    have hdiv : (∫ x in (0 : ℝ)..L, Real.cos (2 * (Real.pi * x / L)) / 2)
-        = (∫ x in (0 : ℝ)..L, Real.cos (2 * (Real.pi * x / L))) / 2 :=
-      intervalIntegral.integral_div 2 _
-    rw [hdiv, hcos0, zero_div]
-  rw [hc1, hc2, add_zero]
+  rw [aux_integral_comp_pi_div hL (fun y => Real.cos y ^ 2), integral_cos_sq]
+  simp
+  field_simp
 
 /-- Integration by parts for a `C^2` deflection vanishing at both
 ends: `∫ (w')^2 = -∫ w * w''` on `[0, L]`. -/

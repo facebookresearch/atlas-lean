@@ -42,7 +42,7 @@ example : (5 : ℝ) = railLimitedMap 9 1 (-5) 5 100 5 := by
   norm_num [railLimitedMap, railClamp]
 
 example (vo : ℝ) (h : vo = railLimitedMap 9 1 (-5) 5 100 vo) : vo = 5 :=
-  fixedPoint_unique 9 1 (-5) 5 100 (by norm_num) (by norm_num) (by norm_num)
+  fixedPoint_unique 9 1 (-5) 5 100 (by norm_num) (by norm_num)
     vo 5 h (by norm_num [railLimitedMap, railClamp])
 
 /-- The clamp itself at and beyond the closed endpoints. -/

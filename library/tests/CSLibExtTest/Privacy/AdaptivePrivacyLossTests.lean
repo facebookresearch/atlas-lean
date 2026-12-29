@@ -996,7 +996,7 @@ theorem test_domination_one_refl :
     (1 : ℝ) ^ 2 * (transcript testCoin testK 2 false testOmega).toReal
       ≤ (transcript testCoin testK 2 false testOmega).toReal := by
   have h := transcript_domination testCoin testK testK false false 2 1
-    zero_le_one le_rfl (fun n _ h y => le_of_eq (one_mul _))
+    zero_le_one (fun n _ h y => le_of_eq (one_mul _))
   exact h testOmega
 
 /-- Constant dominated kernel for the `m = 1 / 2` test. -/
@@ -1046,7 +1046,7 @@ theorem test_domination_half_via :
     (1 / 2 : ℝ) ^ 2 * (transcript testCoin domL 2 false testOmega).toReal
       ≤ (transcript testCoin domK 2 false testOmega).toReal := by
   have h := transcript_domination testCoin domK domL false false 2 (1 / 2)
-    (by norm_num) (by norm_num) (fun n _ h y => by
+    (by norm_num) (fun n _ h y => by
       show (1 / 2 : ℝ) * (rrPMF false y).toReal ≤ (testCoin y).toReal
       rw [rrPMF_toReal, testCoin_toReal]
       split_ifs <;> norm_num)

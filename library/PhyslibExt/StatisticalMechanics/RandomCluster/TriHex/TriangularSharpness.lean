@@ -572,7 +572,7 @@ lemma triangularBox_differential_inequality
     (triangularBoxGraph n) (triangularBoxBoundaryGraph n) (fun _ => 1)
     (fun _ => by norm_num) q beta beta0 hq hbeta hbeta0
     (triangularBoxEndU n) (triangularBoxEndV n)
-    (triangularBox_end_coherent n) (triangularBoxRoot n)
+    (triangularBoxRoot n)
     (Finset.univ : Finset (triangularBoxGraph n).edgeSet).toList
     (by simp) (triangularBoxShell n) (triangularBoxShell n)
     (by simp) (by simp) (by

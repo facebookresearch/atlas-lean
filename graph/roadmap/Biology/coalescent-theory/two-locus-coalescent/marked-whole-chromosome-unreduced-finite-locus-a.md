@@ -9,13 +9,26 @@ Let the loci carry breakpoint rates $\rho_i \ge 0$ with $\rho = \sum_i \rho_i$. 
 
 - [Coalescent with recombination: ancestral-material state space and generator](coalescent-with-recombination-ancestral-material.md)
 - [Minimal CTMC on a countable state space](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/jump-and-holding-time-construction-for-minimal-ctmcs.md)
+- [Input law of a minimal CTMC](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/has-minimal-ctmcinput-law.md)
+- [Path of a minimal CTMC](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/minimal-ctmcpath.md)
+- [Explosion time of a minimal CTMC](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/minimal-ctmcexplosion-time.md)
 - [The ancestral line count with recombination is positive recurrent](lineage-count-birth-death-chain-rho-0-positive-r.md)
+
+## Proof depends on
+
+- [Grouped event rates](../../../Probability/markov-chains/jump-hold-chains/hold-rate-mul-jump-pmf-to-real-of-total.md)
+- [Non-explosion criteria for countable-state chains](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/non-explosion-criteria-and-kolmogorov-equations.md)
+- [Finite-dimensional distributions of a finite-state CTMC](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md)
+- [Testing equality of process laws on finite time sets](../../../Probability/stochastic-processes/finite-dimensional-marginals-determine-the-proce/testing-equality-on-finite-time-sets.md)
+- [Two-locus ancestral process for $n$ sequences](two-locus-ancestral-process-for-n-sequences.md)
+- [States of the two-locus ancestral process](two-locus-state.md)
+- [Rate matrix of the two-locus coalescent](two-locus-rate.md)
 
 ## Expansion
 
-1. The construction and nonexplosion, and the projection to the line count.
-2. The pathwise reduction and the equality in law with the reduced process.
-3. Checks: for $n = 2$ and $L = 2$ there are two marked histories with the same path of the line count but different reduced states, so the count alone does not determine the reduction. For $\rho = 0$ the time of the grand most recent common ancestor equals that of the most recent common ancestor, and the chain is absorbed at one lineage. For $n = 2$ the reduction of the marked path reproduces [the two-locus rate matrix](two-locus-rate.md).
+1. Construction and non-explosion of the marked chain and identification of its line count with the ancestral birth–death chain.
+2. The pathwise reduction map and equality in law between the resulting path and the reduced ancestral-material process.
+3. For two sequences at two loci, equality in law between the six-state projection of the reduced marked chain and the two-locus coalescent.
 
 ## Sources
 

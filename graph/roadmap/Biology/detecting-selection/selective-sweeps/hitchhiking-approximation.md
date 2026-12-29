@@ -6,6 +6,7 @@ When a favoured allele sweeps through a population, a neutral allele linked to i
 
 - [Maynard Smith–Haigh hitchhiking recursion and the final neutral frequency](maynard-smith-haigh-exact-hitchhiking-recursion.md)
 - [Probability that a neutral lineage stays linked during a deterministic sweep](hitchhiking-deterministic-escape-probability.md)
+- [Logarithmic approximation of hitchhiking at a tightly linked neutral locus](maynard-smith-haigh-log-approximation.md)
 
 ## Proof depends on
 

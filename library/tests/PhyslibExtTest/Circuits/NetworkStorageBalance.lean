@@ -71,8 +71,6 @@ example (t : ℝ) :
         - resistiveLoss 3 {1} ![0, 2, 0] ![0, 2, 1] :=
   network_storage_deriv_eq_supplied_minus_losses 1 3 !![1, 1, 1]
     {1} ∅ {0} {2} threeBranch_partition ![0, 2, 0] ![0, 0, 0] ![2, 0, 0]
-    (by intro e he; fin_cases e <;> simp_all) (by intro e h; simp at h)
-    (by intro e he; fin_cases e <;> simp_all)
     (fun _ => ![4]) (fun _ => ![3]) (fun _ => ![4, 4, 4]) (fun _ => ![0, 2, 1]) t
     (by ext i; fin_cases i <;>
       norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_three])
@@ -90,7 +88,6 @@ example : storedEnergy 3 {0} ∅ ![2, 0, 0] ![0, 0, 0] ![4, 4, 4] ![0, 2, 1]
       - sourceAbsorbedPower 3 {2} ![4, 4, 4] ![0, 2, 1]) :=
   network_energy_sub_le_integral_supplied 1 3 !![1, 1, 1]
     {1} ∅ {0} {2} threeBranch_partition ![0, 2, 0] ![0, 0, 0] ![2, 0, 0]
-    (by intro e he; fin_cases e <;> simp_all) (by intro e h; simp at h)
     (by intro e he; fin_cases e <;> simp_all)
     (fun _ => ![4]) (fun _ => ![3]) (fun _ => ![4, 4, 4]) (fun _ => ![0, 2, 1])
     0 1 (by norm_num)

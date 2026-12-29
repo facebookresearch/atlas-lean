@@ -558,7 +558,7 @@ public theorem zeckAdicVariation_ergodic_average (μ : Measure (ℕ → Bool))
       (tendsto_density μ hX hT r d)).mul_const (f d)
   · filter_upwards [Filter.eventually_ge_atTop 1] with N hN d
     rw [norm_mul, Complex.norm_of_nonneg (by positivity)]
-    have hc := (zeckAdicVariation_count_le μ hX hT (N := N) (k := 2) hr hN le_rfl d 0).2
+    have hc := (zeckAdicVariation_count_le μ hX hT (N := N) (k := 2) hr hN d 0).2
     calc _ ≤ (r : ℝ) * Real.goldenRatio ^ 3 * (μ {x | zeckAdicVariation r x = d}).toReal *
           ‖f d‖ := mul_le_mul_of_nonneg_right hc (norm_nonneg _)
       _ = _ := by

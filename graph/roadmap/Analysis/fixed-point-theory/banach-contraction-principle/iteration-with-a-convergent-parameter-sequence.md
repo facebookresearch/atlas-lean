@@ -1,12 +1,12 @@
 # Iteration with a convergent parameter sequence
 
-Let $C$ be a nonempty closed subset of a Banach space, $\Lambda$ a subset of a Banach space and $K_\lambda:C\to C$ a family indexed by $\lambda\in\Lambda$.
+Let $C$ be a nonempty closed subset of a Banach space and $\Lambda$ a subset of another Banach space. Suppose the maps $K_\mu:C\to C$, $\mu\in\Lambda$, have a [uniform one-step contraction bound](one-step-and-mixed-composition-bounds.md) $0\le\theta<1$. For every fixed $y\in C$, assume that $\mu\mapsto K_\mu(y)$ is continuous on $\Lambda$.
 
-Suppose the family $K_\lambda$ has a uniform one-step contraction bound $\theta$ and depends continuously on the parameter at each fixed state. If $\lambda_n\to\lambda$ in $\Lambda$, then from every $x_0\in C$ the iteration
+Let $(\lambda_n)_{n\ge0}$ be a sequence in $\Lambda$ converging to $\lambda\in\Lambda$. For any $x_0\in C$, define
 
-$$x_{n+1}=K_{\lambda_n}(x_n)$$
+$$x_{n+1}=K_{\lambda_n}(x_n)\qquad(n\ge0).$$
 
-converges to the fixed point $x(\lambda)$ of the limiting map. No summability or rate of convergence of $\lambda_n-\lambda$ is required. In the proof, with $d_n=\|x_n-x(\lambda)\|$ and $e_n=\|x(\lambda_n)-x(\lambda)\|$, the error bound is $d_{n+1}\le\theta d_n+(1+\theta)e_n$.
+Then $x_n\to x(\lambda)$, the unique fixed point of $K_\lambda$. No summability or rate of convergence of $\lambda_n-\lambda$ is required.
 
 ## Depends on
 
@@ -17,11 +17,11 @@ converges to the fixed point $x(\lambda)$ of the limiting map. No summability or
 ## Proof depends on
 
 - [Continuity from comparison at one fixed point](continuity-from-comparison-at-one-fixed-point.md)
-- [Partial sums of the discounted geometric sum converge](../../sequences-and-series/convergence/discounted-geometric-sums/tendsto-sum-range-discounted-geometric-s.md)
-
-## Expansion
-
-Attach the finite-prefix/tail proof that the weighted geometric error sum tends to zero. This last limit is posed as an exercise in the proof of Theorem 9.11, §9.4, p. 269 (the instruction following the displayed sum); the moving-iteration conclusion itself is stated in (9.41), p. 268.
+- [Error bounds for iteration with varying parameters](error-bounds-for-iteration-with-varying-parameters.md)
+- [Partial sums of the discounted geometric sum converge](../../sequences-and-series/convergence/discounted-geometric-sums/tendsto-sum-range-discounted-geometric-s.md): the initial error term.
+- [Boundedness of a convergent sequence](../../sequences-and-series/limits-of-real-sequences/convergent-bounded.md): the fixed-point errors.
+- [Tannery's theorem for sums of growing length, with a geometric bound](../../sequences-and-series/convergence/tannery-s-theorem/tendsto-sum-range-of-le-geometric.md): the sum of the weighted fixed-point errors.
+- [Squeeze theorem for limits in an order topology](../../sequences-and-series/limits-of-real-sequences/squeeze.md): the distance to the limiting fixed point.
 
 ## Sources
 

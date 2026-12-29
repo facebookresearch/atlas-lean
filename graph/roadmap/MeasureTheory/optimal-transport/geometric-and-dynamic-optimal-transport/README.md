@@ -24,6 +24,10 @@ Foundations of optimal transport geometry and fluid dynamics: Monge problem, $c$
 ## Dynamic fluid formulation and Wasserstein differential geometry
 
 - [Weak solutions of the continuity equation in probability spaces](continuity-equation-weak-solutions.md)
+- [Gaussian smoothing of the continuity equation](gaussian-smoothing-of-the-continuity-equation.md)
+- [Flow laws for Gaussian regularizations](flow-laws-for-gaussian-regularizations.md)
+- [Tightness and marginals of regularized flow laws](tightness-of-regularized-flow-laws.md)
+- [Characteristics of a narrow limit of regularized flow laws](characteristics-of-limit-flow-laws.md)
 - [Ambrosio's superposition principle for the continuity equation](superposition-principle-continuity-equation.md)
 - [Benamou–Brenier kinetic action functional](benamou-brenier-action-functional.md)
 - [Benamou–Brenier dynamic fluid formulation of $W_2^2$](benamou-brenier-dynamic-formulation.md)

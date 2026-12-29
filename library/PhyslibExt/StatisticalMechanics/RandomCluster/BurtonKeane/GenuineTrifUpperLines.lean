@@ -163,11 +163,6 @@ lemma bc83_upperLines_genuineTrif_at_zero {L : ℕ} (hL : 3 ≤ L) :
     bc83_genuineTrif bc60_upperLines L (0 : Site 2) :=
   bc67_upperLines_is_G_n_trifurcation hL
 
-lemma bc83_upperLines_overcount_note {L : ℕ} (hL : 3 ≤ L) :
-    bc61_IsCoarseTrifurcation bc60_upperLines L (0 : Site 2) ∧
-      bc83_genuineTrif bc60_upperLines L (0 : Site 2) :=
-  ⟨bc61_wholeBox_severs_upperLines hL, bc83_upperLines_genuineTrif_at_zero hL⟩
-
 /-! ## C. Summary -/
 
 lemma bc83_status :

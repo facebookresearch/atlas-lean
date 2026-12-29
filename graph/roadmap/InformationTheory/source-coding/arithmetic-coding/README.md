@@ -10,6 +10,9 @@ Arithmetic coding of the blocks of a fixed length $n$ over a finite ordered alph
 - [Largest dyadic subinterval of a block](largest-dyadic-subinterval.md)
 - [Arithmetic code](arithmetic-code.md)
 - [The arithmetic code is prefix-free](arithmetic-code-is-prefix-free.md)
+- [Containment of half-open intervals](containment-of-half-open-intervals.md)
+- [An upper bound on a logarithm as a power inequality](logarithm-upper-bound.md)
+- [Restricting a finite sum to a set containing the support](restricting-a-finite-sum.md)
 - [Length of an arithmetic codeword](length-of-an-arithmetic-codeword.md)
 
 ## Sources

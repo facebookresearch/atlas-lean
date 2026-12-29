@@ -20,7 +20,7 @@ open MathlibExt.Probability.KLS
 -- log-concave measure, called with the named hypothesis of the statement.
 example : smoothPoincareConstant (uniformInterval (Real.sqrt 3)) ≤
     4 * inverseCheegerConstant (uniformInterval (Real.sqrt 3)) ^ 2 :=
-  poincare_cheeger_upper_bound (hn := by decide) uniformInterval_sqrt_three_isIsotropicLogConcave
+  poincare_cheeger_upper_bound uniformInterval_sqrt_three_isIsotropicLogConcave
 
 -- Cheeger's inequality needs no isotropy: the uniform law on `[-1, 1]` has variance `1/3`.
 example : smoothPoincareConstant (uniformInterval 1) ≤
@@ -42,7 +42,7 @@ example {n : ℕ} (x y : EuclideanSpace ℝ (Fin n)) :
 -- conjecture holds.
 example {n : ℕ} (hn : 0 < n) {μ : Measure (EuclideanSpace ℝ (Fin n))}
     (hμ : IsIsotropicLogConcave μ) : smoothPoincareConstant μ ≤ 4 * klsConstant ^ 2 := by
-  refine (poincare_cheeger_upper_bound hn hμ).trans ?_
+  refine (poincare_cheeger_upper_bound hμ).trans ?_
   gcongr
   exact inverseCheegerConstant_le_constant hn hμ
 
@@ -52,6 +52,6 @@ example (h : klsConstant < ⊤) : ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ n : ℕ, 0
     ∀ μ : Measure (EuclideanSpace ℝ (Fin n)), IsIsotropicLogConcave μ →
       smoothPoincareConstant μ ≤ C := by
   refine ⟨4 * klsConstant ^ 2, ENNReal.mul_lt_top (by norm_num) (ENNReal.pow_lt_top h),
-    fun n hn μ hμ => (poincare_cheeger_upper_bound hn hμ).trans ?_⟩
+    fun n hn μ hμ => (poincare_cheeger_upper_bound hμ).trans ?_⟩
   gcongr
   exact inverseCheegerConstant_le_constant hn hμ

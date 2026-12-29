@@ -184,10 +184,10 @@ lemma motor_inductor_law_iff (u R L i di ke ω : ℝ) :
   constructor <;> intro h <;> linarith
 
 /-- **Electrical network storage balance of the embedding.** Under the armature equation at `t`,
-with `L > 0`, `R ≥ 0` and `i` differentiable at `t`, the network stored energy of the motor loop
-changes at rate `u i - R i² - ke ω i`: supplied power minus resistive loss minus the power
-absorbed by the back-EMF source. -/
-theorem deriv_motorNetwork_storedEnergy {R L ke : ℝ} (hR : 0 ≤ R) (hL : 0 < L)
+for arbitrary real `R`, `L`, `ke` and `i` differentiable at `t`, the network stored energy of the
+motor loop changes at rate `u i - R i² - ke ω i`: supplied power minus resistive loss minus the
+power absorbed by the back-EMF source. -/
+theorem deriv_motorNetwork_storedEnergy {R L ke : ℝ}
     (Cval : Fin 4 → ℝ) {u i ω : ℝ → ℝ} {t : ℝ} (hi : DifferentiableAt ℝ i t)
     (helec : u t = R * i t + L * deriv i t + ke * ω t) :
     deriv (fun s => storedEnergy 4 ∅ {2} Cval (fun _ => L)
@@ -216,8 +216,6 @@ theorem deriv_motorNetwork_storedEnergy {R L ke : ℝ} (hR : 0 ≤ R) (hL : 0 < 
     linarith
   have hbal := network_storage_deriv_eq_supplied_minus_losses 3 4 motorIncidence
     {1} {2} ∅ {0, 3} motor_isBranchPartition (fun _ => R) (fun _ => L) Cval
-    (by intro e _; exact hR) (by intro e _; exact hL)
-    (by intro e he; simp at he)
     (fun s => motorPotentials (u s) R (i s) ke (ω s)) (fun _ => 0)
     (fun s => motorIncidenceᵀ *ᵥ motorPotentials (u s) R (i s) ke (ω s))
     (fun s _ => i s) t rfl (motorIncidence_mulVec_const (i t)) hRlaw

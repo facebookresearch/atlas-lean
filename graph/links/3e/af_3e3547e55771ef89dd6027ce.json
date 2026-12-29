@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/first-integral-eq-2.md"}], "id": "af_3e3547e55771ef89dd6027ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationDynamics.BazykinBerezovskaya.IsSolution.firstIntegral_eq"}}]}

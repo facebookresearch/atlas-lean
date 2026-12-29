@@ -14,20 +14,30 @@ import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 /-!
-# Inclusion-minimal triple intersections and the Fitting subgroup
+# Minimal triple intersections and the Fitting subgroup
 
-`inclusionMinimalIntersectionsInFitting_refuted` answers Kourovka Notebook Problem 20.122(b)
-for finite soluble groups. The counterexample uses two copies of the permutation module
-of the symmetric group on three letters over the field of two elements. The soluble group of
-Kinyon and Urban described in the theorem's docstring has order `36864`; the proof here uses
-instead this group of order `384`.
+`inclusionMinimalIntersectionsInFitting_refuted` and `minimalOrderIntersectionsInFitting_refuted`
+refute this library's formalizations of parts (b), (c) and (a), (c) of Kourovka Notebook Problem
+20.122 for finite soluble groups. This agrees with the negative answer of Kinyon and Urban
+(Section 3.38) (not read; unverified). Both counterexamples use two copies of the permutation
+module of the symmetric group on three letters over the field of two elements. The resulting group
+has order `384`, unlike the order-`36864` example in the docstrings.
 
-Take `A` to be the preimage of the stabilizer of letter 0. Its subgroups `B` and `C`
-fix the bit at 0 in the first and second copies respectively. Conjugating either subgroup
-permutes the letter at which its bit is constrained. The intersection at the original pair
+For inclusion-minimality take `A` to be the preimage of the stabilizer of letter 0. Its
+subgroups `B` and `C` fix the bit at 0 in the first and second copies respectively. Conjugating
+either subgroup permutes the letter at which its bit is constrained. The original intersection
 is inclusion-minimal and contains the transposition of the other two letters. The image of
 the Fitting subgroup in the symmetric group centralizes a three-cycle, excluding this
 transposition.
+
+For least order, shrink `A` by allowing bits to vary only at 0. The original intersection now
+consists of the identity and the transposition. Moving either constraint off 0 frees the
+corresponding bit there, so every intersection still has at least two elements.
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.122 (V. I. Zenkov)
+(not read; unverified). UnsolvedMath record UM-00701780 (`KOU-20.122`), dataset ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section
@@ -146,24 +156,21 @@ private theorem mem_intersection (g : G) (i j : Fin 3) :
 private def flip (c : Bool) : G :=
   SemidirectProduct.inl fun i d => if i = 0 ∧ d = c then Multiplicative.ofAdd 1 else 1
 
+private theorem separating_flip (i j : Fin 3) (h : ¬ (i = 0 ∧ j = 0)) :
+    ∃ c : Bool, flip c ∈ intersection i j ∧ flip c ∉ intersection 0 0 := by
+  have bit_ne : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
+  simp only [mem_intersection]
+  by_cases hi : i = 0
+  · have hj : j ≠ 0 := fun hj => h ⟨hi, hj⟩
+    exact ⟨true, by simp [flip, hj, bit_ne]⟩
+  · exact ⟨false, by simp [flip, hi, bit_ne]⟩
+
 private theorem intersection_minimal (i j : Fin 3) (h : intersection i j ≤ intersection 0 0) :
     intersection i j = intersection 0 0 := by
-  have bit_ne : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
-  have hi : i = 0 := by
-    by_contra hne
-    have hg : flip false ∈ intersection i j := by
-      rw [mem_intersection]
-      simp [flip, hne]
-    have := ((mem_intersection _ _ _).mp (h hg)).2.1.2
-    simp [flip, bit_ne] at this
-  have hj : j = 0 := by
-    by_contra hne
-    have hg : flip true ∈ intersection i j := by
-      rw [mem_intersection]
-      simp [flip, hne]
-    have := ((mem_intersection _ _ _).mp (h hg)).2.2.2
-    simp [flip, bit_ne] at this
-  rw [hi, hj]
+  by_cases h0 : i = 0 ∧ j = 0
+  · rw [h0.1, h0.2]
+  obtain ⟨c, hc, hne⟩ := separating_flip i j h0
+  exact (hne (h hc)).elim
 
 private theorem intersection_le_join :
     intersection 0 0 ≤ inclusionMinimalIntersectionJoin letterStab
@@ -207,6 +214,16 @@ private theorem fitting_le : fittingSubgroup G ≤ (Subgroup.centralizer {cycle}
     Group.nilpotent_of_surjective (proj.subgroupMap N) (proj.subgroupMap_surjective N)
   exact Subgroup.map_le_iff_le_comap.mp (normal_nilpotent_le_centralizer _)
 
+private theorem transposition_witness :
+    SemidirectProduct.inr transposition ∈ intersection 0 0 ∧
+    SemidirectProduct.inr transposition ∉ fittingSubgroup G := by
+  constructor
+  · rw [mem_intersection]
+    decide
+  · intro hf
+    exact (by decide : transposition * cycle ≠ cycle * transposition)
+      (Subgroup.mem_centralizer_singleton_iff.mp (fitting_le hf))
+
 /--
 **Negation of Kourovka 20.122(b), (c) on inclusion-minimal triple intersections, as a statement.**
 It is not true that for every finite soluble group $G$ and all nilpotent subgroups $A$, $B$, $C$ of
@@ -233,13 +250,127 @@ https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-ma
 theorem inclusionMinimalIntersectionsInFitting_refuted :
     ¬ inclusionMinimalIntersectionsInFitting := by
   intro h
-  have hm : SemidirectProduct.inr transposition ∈ intersection 0 0 := by
-    rw [mem_intersection]
-    decide
   have hf := h G isSolvable_group letterStab (fiberStab 0 false) (fiberStab 0 true)
     letterStab_isPGroup.isNilpotent (fiberStab_nilpotent _) (fiberStab_nilpotent _)
-  have hc := fitting_le (hf (intersection_le_join hm))
-  exact (by decide : transposition * cycle ≠ cycle * transposition)
-    (Subgroup.mem_centralizer_singleton_iff.mp hc)
+  exact transposition_witness.2 (hf (intersection_le_join transposition_witness.1))
+
+/-- **Subgroup generated by the triple intersections of least order.** For subgroups $A$, $B$, $C$
+of a group $G$, the subgroup $\min_G(A, B, C)$ is the subgroup of $G$ generated by those
+intersections $A \cap xBx^{-1} \cap yCy^{-1}$ ($x, y \in G$) whose order is at most the order of
+every such intersection.
+
+Orders are taken as natural numbers, so an infinite subgroup counts as having order $0$; the
+notion is intended for finite $G$. -/
+def minimalOrderIntersectionJoin {G : Type} [Group G] (A B C : Subgroup G) : Subgroup G :=
+  sSup {D | D ∈ tripleIntersections A B C ∧
+    ∀ E ∈ tripleIntersections A B C, Nat.card D ≤ Nat.card E}
+
+/-- **Minimal-order triple intersections and the Fitting subgroup (Kourovka 20.122(a), (c)).** The
+statement that for every finite soluble group $G$ and all nilpotent subgroups $A$, $B$, $C$ of $G$,
+the subgroup $\min_G(A, B, C)$ generated by the intersections $A \cap xBx^{-1} \cap yCy^{-1}$
+($x, y \in G$) of least order is contained in the Fitting subgroup $F(G)$, the join of all
+nilpotent normal subgroups of $G$.
+
+The question is due to V. I. Zenkov. -/
+def minimalOrderIntersectionsInFitting : Prop :=
+  ∀ (G : Type) [Group G] [Finite G], Group.IsSolvable G → ∀ A B C : Subgroup G,
+    Group.IsNilpotent A → Group.IsNilpotent B → Group.IsNilpotent C →
+      minimalOrderIntersectionJoin A B C ≤ fittingSubgroup G
+
+-- The permutations fix 0, so they preserve the condition that the bits are supported at 0.
+private def supportedStab : Subgroup G where
+  carrier := {g | g ∈ letterStab ∧ ∀ i ≠ 0, g.left i = 1}
+  one_mem' := ⟨letterStab.one_mem, fun _ _ => rfl⟩
+  mul_mem' {g h} hg hh := by
+    refine ⟨letterStab.mul_mem hg.1 hh.1, fun i hi => ?_⟩
+    have hg0 : g.right 0 = 0 := hg.1
+    have hi' : g.right.symm i ≠ 0 := fun e => hi ((g.right.symm_apply_eq.mp e).trans hg0)
+    change g.left i * h.left (g.right.symm i) = 1
+    rw [hg.2 i hi, hh.2 _ hi', one_mul]
+  inv_mem' {g} hg := by
+    refine ⟨letterStab.inv_mem hg.1, fun i hi => ?_⟩
+    have hg0 : g.right 0 = 0 := hg.1
+    have hi' : g.right i ≠ 0 := fun e => hi (g.right.injective (e.trans hg0.symm))
+    change (g.left (g.right i))⁻¹ = 1
+    rw [hg.2 _ hi', inv_one]
+
+-- With both bits at 0 constrained, projection embeds the intersection in the two-element
+-- stabilizer of 0 in the permutation group.
+private theorem supported_card_le_two : Nat.card ↥(supportedStab ⊓ intersection 0 0) ≤ 2 := by
+  have hleft (g : ↥(supportedStab ⊓ intersection 0 0)) : g.val.left = 1 := by
+    funext i c
+    by_cases hi : i = 0
+    · subst i
+      have hg := (mem_intersection g.val 0 0).mp g.property.2
+      cases c
+      · exact hg.2.1.2
+      · exact hg.2.2.2
+    · rw [g.property.1.2 i hi]
+      rfl
+  have hcard : Nat.card {p : Perm // p 0 = 0} = 2 := by
+    rw [Nat.card_eq_fintype_card]
+    decide
+  refine le_trans (Nat.card_le_card_of_injective
+    (fun g : ↥(supportedStab ⊓ intersection 0 0) =>
+      (⟨g.val.right, g.property.1.1⟩ : {p : Perm // p 0 = 0})) ?_) hcard.le
+  exact fun g h e => Subtype.ext (SemidirectProduct.ext ((hleft g).trans (hleft h).symm)
+    (congrArg Subtype.val e))
+
+private theorem supported_card_minimal (i j : Fin 3) :
+    Nat.card ↥(supportedStab ⊓ intersection 0 0) ≤
+      Nat.card ↥(supportedStab ⊓ intersection i j) := by
+  by_cases h : i = 0 ∧ j = 0
+  · rw [h.1, h.2]
+  -- A moved constraint leaves its corresponding flip at 0 in the intersection.
+  obtain ⟨c, hc, hne⟩ := separating_flip i j h
+  have hm : flip c ∈ supportedStab := by
+    refine ⟨show (flip c).right 0 = 0 from rfl, fun k hk => ?_⟩
+    funext d
+    simp [flip, hk]
+  refine supported_card_le_two.trans ((Subgroup.one_lt_card_iff_ne_bot _).mpr ?_)
+  intro hbot
+  have hle : supportedStab ⊓ intersection i j ≤ intersection 0 0 := hbot.le.trans bot_le
+  exact hne (hle ⟨hm, hc⟩)
+
+/--
+**Minimal-order triple intersections need not lie in the Fitting subgroup.** It is not true that
+for every finite soluble group $G$ and all nilpotent subgroups $A$, $B$, $C$ of $G$, the subgroup
+$\min_G(A, B, C)$ generated by the intersections $A \cap xBx^{-1} \cap yCy^{-1}$ ($x, y \in G$)
+of least order is contained in the Fitting subgroup $F(G)$, the join of all nilpotent normal
+subgroups of $G$.
+
+Kinyon and Urban (Section 3.38) give a soluble group $G$ of order $36864$ with nilpotent subgroups
+$A$ of order $16$ and $B = C$ of order $2048$ such that $\min_G(A, B, B) = A$ while $F(G)$ does not
+contain $A$. Since this group is soluble, it answers part (c), and hence part (a), in the negative.
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.122 (V. I. Zenkov)
+(not read; unverified); resolution: M. Kinyon and J. Urban, Results on problems from the Kourovka
+Notebook, preprint, version 4, 19 September 2026, Kinyon-Urban, Section 3.38 (Problem
+20.122(a)-(c)) (not read; unverified): G = E ⋊ Q soluble of order 512 · 72 = 36864, A = Z × H of
+order 16 and B = C the stabilizer of order 2048 are nilpotent, min_G(A, B, B) = Min_G(A, B, B) = A
+and F(G) = E does not contain A; the Kourovka Notebook (21st issue) marks 20.122 solved, "No, it is
+not always true in all three cases" (AI solution confirmed by V. I. Zenkov).
+-/
+theorem minimalOrderIntersectionsInFitting_refuted :
+    ¬ minimalOrderIntersectionsInFitting := by
+  intro h
+  have hle : supportedStab ≤ letterStab := fun _ hg => hg.1
+  have restrict (i j : Fin 3) : supportedStab ⊓ fiberStab i false ⊓ fiberStab j true =
+      supportedStab ⊓ intersection i j := by
+    rw [intersection, ← inf_assoc, ← inf_assoc, inf_eq_left.mpr hle]
+  have hj : supportedStab ⊓ intersection 0 0 ≤ minimalOrderIntersectionJoin supportedStab
+      (fiberStab 0 false) (fiberStab 0 true) := by
+    apply le_sSup
+    constructor
+    · exact ⟨1, 1, by rw [fiberStab_conj, fiberStab_conj, restrict]; rfl⟩
+    · rintro _ ⟨x, y, rfl⟩
+      rw [fiberStab_conj, fiberStab_conj, restrict]
+      exact supported_card_minimal _ _
+  have hm : SemidirectProduct.inr transposition ∈ supportedStab :=
+    ⟨show transposition 0 = 0 by decide, fun _ _ => rfl⟩
+  have hf := h G isSolvable_group supportedStab (fiberStab 0 false) (fiberStab 0 true)
+    (letterStab_isPGroup.to_le hle).isNilpotent (fiberStab_nilpotent _) (fiberStab_nilpotent _)
+  exact transposition_witness.2 (hf (hj ⟨hm, transposition_witness.1⟩))
 
 end MathlibExt.GroupTheory.MinimalIntersectionsFittingKourovka20Problem122Wanted

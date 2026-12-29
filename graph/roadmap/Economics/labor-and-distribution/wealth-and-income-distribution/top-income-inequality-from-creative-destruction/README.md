@@ -13,7 +13,7 @@ Log utility makes the value linear in log human capital, so optimal effort does 
 - [Optimal entrepreneurial effort](optimal-entrepreneurial-effort.md)
 - [Comparative statics of power-law inequality](comparative-statics-of-power-law-inequality.md)
 - [Growth and creative destruction on the balanced growth path](growth-and-creative-destruction-on-the-balanced-growth-path.md)
-- [Entrepreneurs with geometric Brownian productivity](entrepreneurs-with-geometric-brownian-productivity.md): the definitions
+- [Entrepreneurs with geometric Brownian productivity](entrepreneurs-with-geometric-brownian-productivity.md): the model
 
 ## Sources
 - C. I. Jones and J. Kim, "A Schumpeterian model of top income inequality", *Journal of Political Economy* 126(5):1785–1826, 2018, <https://doi.org/10.1086/699190>

@@ -111,10 +111,10 @@ example : ∑ j ∈ Finset.range 3, (1 : ℝ) ^ j * 2 ^ (3 - 1 - j) = 7 ∧
   ⟨by norm_num [Finset.sum_range_succ], geom_sum_le zero_le_one one_lt_two 3⟩
 
 /-- `exists_escape_radius` with the constant `c = 1/4` (the choice made in the general
-instability proof), for arbitrary `K ≥ 0`, `r > 0`, `ρ > 0`, `p > 1`. -/
-example {K r ρ p : ℝ} (hK : 0 ≤ K) (hr : 0 < r) (hρ : 0 < ρ) (hp : 1 < p) :
+instability proof), for arbitrary real `K`, `r` and `ρ > 0`, `p > 1`. -/
+example {K r ρ p : ℝ} (hρ : 0 < ρ) (hp : 1 < p) :
     ∃ η, 0 < η ∧ η ≤ 2 * ρ / 3 ∧ K * (r * η) ^ (p - 1) ≤ 1 / 4 :=
-  exists_escape_radius hK hr hρ hp (by norm_num)
+  exists_escape_radius hρ hp (by norm_num)
 
 /-- The hypothesis `0 < c` of `exists_escape_radius` cannot be dropped: with `c = 0`, `K = 1`
 no radius exists. -/

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/meromorphic-continuation-of-the-gamma-function/series-and-integral-representation-of-the-gamma-function.md"}], "id": "af_79698dea70f118a9d686f1ce", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Meromorphic.Gamma", "relation": "weaker"}]}}}

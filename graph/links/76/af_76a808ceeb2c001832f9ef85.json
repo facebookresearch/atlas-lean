@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/scale-dependence-of-gene-environment-interactions/gaussian-switch.md"}], "id": "af_76a808ceeb2c001832f9ef85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.PoolAllele.gaussian_switch"}}]}

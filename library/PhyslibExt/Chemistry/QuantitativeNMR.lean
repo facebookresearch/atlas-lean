@@ -143,24 +143,21 @@ namespace Chemistry.QuantitativeNMR
 Model assumption (spin-1/2 Zeeman model): the two levels are `m = ±1/2`. -/
 def zeemanEnergy (γ hbar B0 m : ℝ) : ℝ := -γ * hbar * B0 * m
 
-/-- Energy splitting between `m = -1/2` and `m = +1/2`, for `γ`, `hbar`, `B0 > 0`:
+/-- Energy splitting between `m = -1/2` and `m = +1/2`, for arbitrary real `γ`, `hbar`, `B0`:
 `ΔE = γ * hbar * B0`.
-`γ > 0` fixes the sign convention (for nuclei with negative `γ` the level
-ordering flips; the formula with signed `γ` gives a signed frequency, and the
-observed frequency is its absolute value — the positive formula is not claimed
-for signed `γ`). -/
-lemma zeeman_energy_split (γ hbar B0 : ℝ) (hγ : 0 < γ) (hhbar : 0 < hbar)
-    (hB0 : 0 < B0) :
+When `γ > 0` this is positive (for nuclei with negative `γ` the level
+ordering flips and the signed difference carries the opposite sign). -/
+lemma zeeman_energy_split (γ hbar B0 : ℝ) :
     zeemanEnergy γ hbar B0 (-1 / 2) - zeemanEnergy γ hbar B0 (1 / 2) =
       γ * hbar * B0 := by
   simp only [zeemanEnergy]
   ring
 
-/-- Transition frequency from the splitting: for `γ`, `hbar`, `B0 > 0`, with
+/-- Transition frequency from the splitting: for `hbar > 0` and arbitrary real `γ`, `B0`, with
 `ΔE = γ * hbar * B0`, `h = 2 * Real.pi * hbar` and `ν = ΔE / h`, one has
 `ν = γ * B0 / (2 * Real.pi)`. `ΔE` and `ν` are stated as explicit equations; `ν` is in Hz. -/
-lemma zeeman_transition_freq (γ hbar B0 ΔE h ν : ℝ) (hγ : 0 < γ)
-    (hhbar : 0 < hbar) (hB0 : 0 < B0) (hΔE : ΔE = γ * hbar * B0)
+lemma zeeman_transition_freq (γ hbar B0 ΔE h ν : ℝ)
+    (hhbar : 0 < hbar) (hΔE : ΔE = γ * hbar * B0)
     (hh : h = 2 * Real.pi * hbar) (hν : ν = ΔE / h) :
     ν = γ * B0 / (2 * Real.pi) := by
   have hpi : (2 : ℝ) * Real.pi ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero

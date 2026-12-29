@@ -156,10 +156,6 @@ def cell (P Q : Composition n) (i : Fin (refinement P Q).length) : Fin Q.length 
   let t := start (refinement P Q) i
   (Q.index t, P.index t)
 
-theorem cell_index (P Q : Composition n) (t : Fin n) :
-    cell P Q ((refinement P Q).index t) = (Q.index t, P.index t) := by
-  exact Prod.ext_iff.mpr ((refinement_index_eq_iff P Q _ _).mp (index_start _ _))
-
 theorem cell_injective (P Q : Composition n) : Function.Injective (cell P Q) := by
   intro i k h
   have := (refinement_index_eq_iff P Q _ _).mpr (Prod.ext_iff.mp h)
@@ -168,7 +164,8 @@ theorem cell_injective (P Q : Composition n) : Function.Injective (cell P Q) := 
 theorem map_cell_segmentLaw_refinement [NeZero n] (P Q : Composition n) :
     (segmentLaw (refinement P Q)).map (cell P Q) = jointLaw P Q := by
   rw [segmentLaw, PMF.map_comp, jointLaw]
-  exact congrArg (fun f ↦ (PMF.uniformFintype (Fin n)).map f) (funext (cell_index P Q))
+  exact congrArg (fun f ↦ (PMF.uniformFintype (Fin n)).map f)
+    (funext fun t ↦ Prod.ext_iff.mpr ((refinement_index_eq_iff P Q _ _).mp (index_start _ _)))
 
 /-- For two segmentations of the same nonempty sequence, the block-label pairs obtained from
 union intervals are exactly the support of the joint law of one uniform position. -/

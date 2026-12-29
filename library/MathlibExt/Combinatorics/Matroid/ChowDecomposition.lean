@@ -1505,7 +1505,7 @@ is the Chow ring `ChowRing N` of a matroid $N$ and $A^p(N)_{\mathbb{R}}$ its deg
 `gradedPiece N p`.
 
 Source: BHMPW, proof of Theorem 1.1, coloop case. -/
-theorem chowDegree_deletionSummand_mul_deletionSummand_of_isColoop (_hic : M.IsColoop i)
+theorem chowDegree_deletionSummand_mul_deletionSummand_of_isColoop
     {r' : ℕ} (hr : M.eRank = ((r' + 1 : ℕ) : ℕ∞) + 1) (hr' : (M ＼ {i}).eRank = r' + 1)
     {p q : ℕ} {u v : ChowRing M} (hu : u ∈ deletionSummand M i p)
     (hv : v ∈ deletionSummand M i q) : chowDegree M hr (u * v) = 0 := by
@@ -1580,7 +1580,7 @@ theorem eq_zero_of_mem_deletionSummand_sup_coloopSummand (hic : M.IsColoop i) {r
         deletionSummand M i (r' + 1 - (q + 1)) ⊔ coloopSummand M i (r' + 1 - (q + 1)) :=
       Submodule.mem_sup_left ⟨b', by rwa [show r' + 1 - (q + 1) = r' - q by omega], rfl⟩
     have h1 := h _ hz
-    have h2 := chowDegree_deletionSummand_mul_deletionSummand_of_isColoop hic hr hr'
+    have h2 := chowDegree_deletionSummand_mul_deletionSummand_of_isColoop hr hr'
       (⟨a, ha, rfl⟩ : deletionPullback M i a ∈ deletionSummand M i (q + 1))
       (⟨b', hb', rfl⟩ : deletionPullback M i b' ∈ deletionSummand M i (r' - q))
     rw [add_mul, map_add, h2, zero_add, mul_assoc, ← map_mul, hdeg] at h1

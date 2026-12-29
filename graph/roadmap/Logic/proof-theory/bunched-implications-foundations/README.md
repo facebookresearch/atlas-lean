@@ -7,7 +7,7 @@ Propositional BI, the logic of bunched implications of O'Hearn and Pym: formulas
 - [Cut is admissible in NBI](cut-is-admissible-in-nbi.md)
 - [The sequent calculus LBI](sequent-calculus-lbi.md)
 - [Cut elimination for LBI](cut-elimination-for-lbi.md)
-- [BI is conservative over intuitionistic propositional logic](bi-is-conservative-over-intuitionistic-logic.md)
+- [Conservativity over intuitionistic logic](conservativity-over-intuitionistic-logic/README.md)
 - [BI-algebras](bi-algebras.md)
 - [Soundness and completeness of BI for BI-algebras](soundness-and-completeness-for-bi-algebras.md)
 - [Downward-closed sets of a preordered commutative monoid form a BI-algebra](downsets-of-a-preordered-monoid-form-a-bi-algebra.md)
@@ -16,7 +16,10 @@ Propositional BI, the logic of bunched implications of O'Hearn and Pym: formulas
 - [Completeness of the elementary resource semantics without bottom](completeness-of-elementary-resource-semantics-without-bottom.md)
 - [Incompleteness of the elementary resource semantics with bottom](elementary-resource-semantics-is-incomplete-with-bottom.md)
 - [Grothendieck resource models](grothendieck-resource-models.md)
-- [Soundness and completeness of BI for Grothendieck resource models](soundness-and-completeness-for-grothendieck-resource-models.md)
+- [Persistence and the sheaf condition for BI forcing](locality-of-bi-forcing.md)
+- [Replacing a bunch by its formula in LBI](lbi-bunch-as-formula.md)
+- [Forcing on equivalence classes of BI formulas](grothendieck-bi-term-forcing.md)
+- [Soundness and completeness of LBI for Grothendieck resources](lbi-validity-on-grothendieck-resources.md)
 - [Kripke resource models with an inconsistent world](kripke-resource-models-with-inconsistency.md)
 - [Soundness of LBI for Kripke resource models with an inconsistent world](soundness-of-lbi-for-kripke-resource-models-with-inconsistency.md)
 - [Categorical semantics of BI](categorical-semantics-of-bi.md)
@@ -26,6 +29,9 @@ Propositional BI, the logic of bunched implications of O'Hearn and Pym: formulas
 BI combines intuitionistic propositional logic with multiplicative intuitionistic linear logic: an additive conjunction and implication and a multiplicative conjunction and implication sit side by side, so that contexts ("bunches") are built with two different combining operations. BI is closely connected with the propositional fragment of separation logic. LBI is complete for BI-algebras and for Grothendieck resource models; for the elementary semantics completeness holds without $\bot$ and fails with it; for resource models with an inconsistent world this topic states soundness for LBI, while the completeness results of Galmiche, Méry and Pym for them concern the tableau calculus TBI.
 
 The literature on BI contains several algebraic and relational semantics, some of which capture only fragments of the logic or use more complex clauses for some connectives, such as Beth's clause for disjunction in the Grothendieck semantics. Galatos, Jipsen, Knudstorp and Ramanayake prove that provability in BI is undecidable, by encoding Wang tilings into the ternary relational semantics, and identify gaps in earlier publications claiming decidability; that result belongs with the other undecidable substructural calculi. Boolean BI, Classical BI and the non-commutative variant are separate logics and are not part of this topic.
+- [The BI term resource monoid without bottom or disjunction](bi-disjunction-free-term-monoid.md)
+- [Forcing in the BI term model without bottom or disjunction](bi-disjunction-free-term-forcing.md)
+- [Elementary resource completeness without bottom or disjunction](bi-disjunction-free-completeness.md)
 
 ## Sources
 

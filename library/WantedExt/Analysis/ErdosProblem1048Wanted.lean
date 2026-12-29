@@ -53,7 +53,9 @@ that "the answer is yes, as also shown by Pommerenke [Po61]". The historical
 positive large-diameter claim is preserved as `conjecture`; its negation is
 the unregistered companion `disprovedConjecture`. The examples and bounds that
 source attributes to Pommerenke are the targets below. `smallDiameter_holds` is
-proved in `MathlibExt.Analysis.ErdosProblem1048.SmallDiameter`, which this module imports. -/
+proved in `MathlibExt.Analysis.ErdosProblem1048.SmallDiameter`, which this module imports.
+`componentCount_holds` is proved in `MathlibExt.Analysis.ErdosProblem1048`, which this module
+imports. -/
 
 /-- The strict sublevel set `{z : |f(z)| < 1}`. -/
 def openLevelSet (f : Polynomial ℂ) : Set ℂ :=
@@ -68,19 +70,6 @@ def conjecture : Prop :=
 
 /-- Its disproof (companion). -/
 def disprovedConjecture : Prop := ¬ conjecture
-
-/-- **Sublevel sets of zⁿ - rⁿ have n components.**
-The statement that, for every real $r > 1$ and every natural number $n \ge 1$, the closed sublevel
-set $\{ z \in \mathbb{C} : |z^n - r^n| \le 1 \}$ has exactly $n$ connected components.
-
-Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
-read 28 November 2026), Ch. Pommerenke [Po61] proved that, for $r > 1$ and $f(z) = z^n - r^n$,
-the set $\{ z : |f(z)| \le 1 \}$ has $n$ connected components, all with diameter tending to $0$
-as $n \to \infty$. -/
-def componentCount : Prop :=
-  ∀ (r : ℝ) (_hr : 1 < r) (n : ℕ) (_hn : 1 ≤ n)
-    (f : ℂ[X]) (_hf : f = (X : ℂ[X]) ^ n - C ((r : ℂ) ^ n)),
-    {C : Set ℂ | ∃ z ∈ levelSet f, C = connectedComponentIn (levelSet f) z}.ncard = n
 
 /-- **Large sublevel component when all roots lie in a disc of radius at most 1.**
 The statement that, for every real $r$ with $0 < r \le 1$ and every monic polynomial
@@ -132,16 +121,6 @@ per erdosproblems.com/1048, https://www.erdosproblems.com/1048. Moved from
 `OpenConjectures/Analysis/ErdosProblem1048`.
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
-
-/-- **Sublevel sets of zⁿ - rⁿ with r > 1 have n components.**
-For every real $r > 1$ and every natural number $n \ge 1$, the closed sublevel set
-$\{ z \in \mathbb{C} : |z^n - r^n| \le 1 \}$ has exactly $n$ connected components.
-
-Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
-read 28 November 2026), Ch. Pommerenke [Po61] proved that, for $r > 1$ and $f(z) = z^n - r^n$,
-the set $\{ z : |f(z)| \le 1 \}$ has $n$ connected components, all with diameter tending to $0$
-as $n \to \infty$. -/
-public theorem_wanted componentCount_holds : componentCount
 
 /-- **Some sublevel component has diameter above 2 - r when r ≤ 1.**
 For every real $r$ with $0 < r \le 1$ and every monic polynomial $f \in \mathbb{C}[X]$ of degree at

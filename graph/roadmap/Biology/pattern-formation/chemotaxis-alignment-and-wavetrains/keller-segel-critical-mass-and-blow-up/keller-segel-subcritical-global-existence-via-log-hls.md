@@ -14,25 +14,29 @@ The strict factor $(1 - \chi M / (8\pi)) > 0$ in front of the entropy integral $
 
 ## Depends on
 
+
 - [Mass conservation and free-energy dissipation in Keller–Segel](keller-segel-mass-conservation-and-free-energy.md)
 - [Two-dimensional Keller–Segel virial identity](keller-segel-two-dimensional-virial-identity.md)
+- [Plane](plane.md)
+- [Mass](mass.md)
+- [Two-dimensional parabolic–elliptic Patlak–Keller–Segel system](two-dimensional-parabolic-elliptic-keller-segel-system.md)
+- [Free Energy](free-energy.md)
 
 ## Proof depends on
 
+
 - [Mass conservation and free-energy dissipation in Keller–Segel](keller-segel-mass-conservation-and-free-energy.md)
 - [Two-dimensional Keller–Segel virial identity](keller-segel-two-dimensional-virial-identity.md)
+- [Subcritical signed-entropy bound assuming log-HLS](subcritical-signed-entropy-upper-bound.md)
+- [Absolute entropy from signed entropy and the second moment](absolute-entropy-from-second-moment.md)
+- [An entropy bound controls high-density tails uniformly in time](entropy-controls-density-tails.md)
 
 ## Expansion
 
-Decompose into four self-contained sub-results:
-
-1. Sharp Carlen–Loss two-dimensional logarithmic Hardy–Littlewood–Sobolev inequality for $f \in L^1_+(\mathbb{R}^2)$ with $\int f = M$:
-
-$$\int_{\mathbb{R}^2} f \ln f\, dx + \frac{2}{M} \iint_{\mathbb{R}^2 \times \mathbb{R}^2} f(x)\, f(y)\, \ln|x - y|\, dx\, dy \ge M(\ln M - 1 - \ln\pi).$$
-
-2. A priori lower bound on the Keller–Segel free energy $\mathcal{F}[u]$ controlling $(1 - \chi M / (8\pi)) \int u \ln_+ u\, dx$ in terms of $\mathcal{F}[u_0]$ and the linear-in-time second moment $I(t)$.
-3. Uniform $L^p$ hypercontractivity / equi-integrability estimate via the Dunford–Pettis criterion for regularized approximations.
-4. Passage to the limit in the weak distributional formulation on $[0, T]$ for every $T > 0$.
+1. Establish the sharp planar Carlen–Loss logarithmic HLS inequality for nonnegative integrable densities of mass $M>0$ with $f\log f$ and $f\log(1+|x|^2)$ integrable. The interaction coefficient is $2/M$ and the lower bound is $M(\log M-1-\log\pi)$. Blanchet–Dolbeault–Perthame recall this inequality in Lemma 2.4. Use it to discharge the explicit hypothesis of the [conditional signed-entropy bound](subcritical-signed-entropy-upper-bound.md).
+2. Combine the resulting signed-entropy upper bound, the [absolute-entropy estimate](absolute-entropy-from-second-moment.md), and the [virial identity](keller-segel-two-dimensional-virial-identity.md) to state the free-energy bound controlling $(1-\chi M/(8\pi))\int_{\mathbb R^2}u\log_+u\,dx$ in terms of $\mathcal F[u_0]$ and the linear-in-time second moment $I(t)=\int_{\mathbb R^2}|x|^2u(t,x)\,dx$, where $\log_+r=\max\{\log r,0\}$ for $r>0$ and the product is zero at $r=0$.
+3. Establish bounds uniform in the regularization parameter: apply the [high-density tail estimate](entropy-controls-density-tails.md) with a common entropy bound and combine it with spatial tightness for Dunford–Pettis weak $L^1$ compactness. Separately establish positive-time $L^p$ hypercontractive estimates for $1<p<\infty$.
+4. For every $T>0$, justify passage from the regularized equations to the weak distributional formulation on $[0,T]$, including convergence of the nonlinear drift, the initial trace, and the free-energy inequality for the limit.
 
 ## Sources
 

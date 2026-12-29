@@ -229,9 +229,6 @@ lemma bka_distinct_clusters_of_clusterRespecting (ω : ConfigSpace (Sym2 (Site d
 def bka_CorridorConfinement (ω : ConfigSpace (Sym2 (Site d))) : Prop :=
   DisjointCorridorRouting ω
 
-lemma bka_disjointRouting_of_corridorConfinement (ω : ConfigSpace (Sym2 (Site d)))
-    (h : bka_CorridorConfinement ω) : DisjointCorridorRouting ω := h
-
 lemma bka_distinct_clusters_of_corridorConfinement (ω : ConfigSpace (Sym2 (Site d)))
     (h : bka_CorridorConfinement ω) : bcc_distinct_clusters_residue ω := by
   obtain ⟨a₁, a₂, a₃, G, w₁, w₂, w₃, S₁, S₂, S₃, hne, hadj, ⟨hc1, hc2, hc3⟩,

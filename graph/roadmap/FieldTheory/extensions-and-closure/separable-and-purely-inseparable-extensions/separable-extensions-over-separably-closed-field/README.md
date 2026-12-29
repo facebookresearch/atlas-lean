@@ -2,6 +2,7 @@
 
 - [Roots and extensions of a separably closed field](root-tests-for-separably-closed-fields/README.md)
 - [Number of embeddings into a separably closed field](alg-hom-card-eq-finrank-of-is-sep-closed.md)
+- [Counting embeddings at infinite separable degree](counting-embeddings-at-infinite-separable-degree/README.md)
 - [Evaluation of embeddings at an element](sep-closed-eval-alg-hom.md)
 - [Evaluation map on the base change to a separably closed field](sep-closed-tensor-hom.md)
 - [Dedekind independence of embeddings](alg-hom-linear-independent.md)

@@ -21,7 +21,7 @@ Authors: Yuma Mizuno, Junyan Xu
 -/
 
 /-
-Author : @toskua, Avocado
+Author : @toskua
 -/
 module
 

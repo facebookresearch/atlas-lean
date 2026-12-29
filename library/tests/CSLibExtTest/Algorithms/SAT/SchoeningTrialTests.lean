@@ -16,7 +16,9 @@ import Mathlib.Tactic.FinCases
 # Tests for Schöning’s random-walk trial
 
 These checks cover list order, empty inputs and empty clauses, the acceptance check at the
-fuel boundary, and the exact masses for a clause with repeated literal occurrences.
+fuel boundary, the exact masses for a clause with repeated literal occurrences, and the success
+probability over no variables, which is one for a satisfiable formula and zero for the formula
+made of one empty clause.
 -/
 
 open Cslib.Logic.LegacyPL Cslib.Logic.LegacyPL.CNF.Schoening
@@ -128,3 +130,17 @@ example : walk duplicated duplicated_bounded 1 allFalse (some yOnly) =
   rw [duplicated_walk, PMF.bind_apply, tsum_fintype, Fin.sum_univ_succ, Fin.sum_univ_succ,
     Fin.sum_univ_one]
   simp [PMF.pure_apply, hyx]
+
+-- The empty formula over no variables: the trial returns an assignment with probability one.
+example : (trial (n := 0) ([] : CNF) (by simp)).toOuterMeasure {o | o.isSome} = 1 :=
+  trial_success_eq_one_of_zero ⟨fun _ ↦ false, by simp⟩ _
+
+-- The formula with one empty clause is unsatisfiable, and over no variables its trial never
+-- returns an assignment: the satisfiability hypothesis above cannot be dropped.
+example : (trial (n := 0) ([[]] : CNF) (by simp)).toOuterMeasure {o | o.isSome} = 0 := by
+  rw [PMF.toOuterMeasure_apply_eq_zero_iff, Set.disjoint_left]
+  intro o ho hsome
+  obtain ⟨a, rfl⟩ := Option.isSome_iff_exists.mp hsome
+  obtain ⟨v, hv⟩ := cnfSat_of_mem_trial_support _ ho
+  obtain ⟨x, b, hx, -⟩ := hv [] (by simp)
+  simp at hx

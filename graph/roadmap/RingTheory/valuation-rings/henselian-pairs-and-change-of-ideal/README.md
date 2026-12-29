@@ -7,6 +7,14 @@ The ideal in a Henselian pair need not be maximal. The distinction matters alrea
 - [A ring Henselian at an ideal](henselian-at-an-ideal.md)
 - [Testing a Henselian pair on idempotents in integral algebras](integral-algebra-idempotent-test.md)
 
+## Quotient maps in the two-stage test
+
+- [Surjective ring homomorphisms are integral](integrality-of-surjections.md)
+- [The square of a ring map and its induced map on quotients commutes](quotient-square.md)
+- [Integral elements map to integral elements in a commutative square](integrality-in-a-square.md)
+- [Extending a left ideal along a composite](ideal-extension-along-a-composite.md)
+- [The iterated quotient isomorphism carries two reductions to one](iterated-reduction.md)
+
 ## Changing the ideal or the ring
 
 - [The Henselian pair condition depends only on the radical of the ideal](changing-the-radical.md)

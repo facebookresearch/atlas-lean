@@ -11,9 +11,9 @@ module
 public import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.GraphonCounting
 public import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.GraphonSampling
 public import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.LimitTheorem
+import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.IntervalGrid
 import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.WeakRegularity
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
-import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Topology.UniformSpace.HeineCantor
@@ -57,21 +57,12 @@ open Filter Topology
 section Helpers
 
 open MeasureTheory Set
+open IntervalGrid
 
 section Grid
 
-/-- The index of the cell of `x` among the `N + 1` cells of `[0, 1]` of equal length. -/
-private noncomputable def gridIdx (N : ℕ) (x : ℝ) : Fin (N + 1) :=
-  ⟨min ⌊((N : ℝ) + 1) * x⌋₊ N, Nat.lt_succ_of_le (min_le_right _ _)⟩
-
 private lemma gridIdx_val (N : ℕ) (x : ℝ) :
     (gridIdx N x : ℕ) = min ⌊((N : ℝ) + 1) * x⌋₊ N := rfl
-
-private lemma measurable_gridIdx (N : ℕ) : Measurable (gridIdx N) := by
-  have h : Measurable fun x : ℝ => ⌊((N : ℝ) + 1) * x⌋₊ :=
-    Nat.measurable_floor.comp (measurable_const.mul measurable_id)
-  exact (measurable_from_nat (f := fun k : ℕ =>
-    (⟨min k N, Nat.lt_succ_of_le (min_le_right _ _)⟩ : Fin (N + 1)))).comp h
 
 private lemma gridIdx_bounds (N : ℕ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     ((gridIdx N x : ℕ) : ℝ) ≤ ((N : ℝ) + 1) * x ∧
@@ -87,14 +78,6 @@ private lemma gridIdx_bounds (N : ℕ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
       le_trans (by exact_mod_cast h) (Nat.floor_le hy)
     have h2 : ((N : ℝ) + 1) * x ≤ (N : ℝ) + 1 := by nlinarith [hx.2]
     exact ⟨h1, h2⟩
-
-private lemma gridIdx_of_mem_Ico (N : ℕ) {x : ℝ} (hx : x ∈ Ico (0 : ℝ) 1) :
-    (gridIdx N x : ℕ) = ⌊((N : ℝ) + 1) * x⌋₊ := by
-  have hN : (0 : ℝ) < (N : ℝ) + 1 := by positivity
-  have hy : 0 ≤ ((N : ℝ) + 1) * x := mul_nonneg hN.le hx.1
-  have hlt : ((N : ℝ) + 1) * x < (N : ℝ) + 1 := mul_lt_of_lt_one_right hN hx.2
-  have h := (Nat.floor_lt hy).2 (show ((N : ℝ) + 1) * x < ((N + 1 : ℕ) : ℝ) by push_cast; exact hlt)
-  rw [gridIdx_val, min_eq_left (by omega)]
 
 private lemma volume_gridIdx_le (N : ℕ) (i : Fin (N + 1)) :
     volume (gridIdx N ⁻¹' {i} ∩ Icc (0 : ℝ) 1) ≤ ENNReal.ofReal (1 / ((N : ℝ) + 1)) := by
@@ -183,10 +166,6 @@ private lemma abs_sub_clamp_le {x t : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     · rw [min_eq_left h', max_eq_right zero_le_one, abs_of_nonpos (by linarith [hx.2]),
         abs_of_nonpos (by linarith [hx.2])]
       linarith
-
-private lemma unitI_prod_eq :
-    unitMeasure.prod unitMeasure = volume.restrict (Icc (0 : ℝ) 1 ×ˢ Icc 0 1) := by
-  rw [unitMeasure, Measure.prod_restrict, ← Measure.volume_eq_prod]
 
 private lemma integrable_of_abs_le {f : ℝ × ℝ → ℝ} (hf : Measurable f) {C : ℝ}
     (hb : ∀ p, |f p| ≤ C) : Integrable f (unitMeasure.prod unitMeasure) :=
@@ -462,113 +441,6 @@ private noncomputable def rkE {N : ℕ} (β : Fin (N + 1) → ℕ → Bool) : Fi
     (Finite.injective_iff_bijective.1 fun u v h =>
       rk_injective β (by simpa using congrArg Fin.val h))
 
-/-- The piecewise translation of `[0, 1]` moving the `p`-th grid cell to the `e p`-th one. -/
-private noncomputable def shuffle (N : ℕ) (e : Fin (N + 1) ≃ Fin (N + 1)) (x : ℝ) : ℝ :=
-  (((e (gridIdx N x) : ℕ) : ℝ) + Int.fract (((N : ℝ) + 1) * x)) / ((N : ℝ) + 1)
-
-private lemma measurable_shuffle (N : ℕ) (e : Fin (N + 1) ≃ Fin (N + 1)) :
-    Measurable (shuffle N e) :=
-  (((measurable_of_finite fun i : Fin (N + 1) => ((e i : ℕ) : ℝ)).comp
-    (measurable_gridIdx N)).add
-      (measurable_fract.comp (measurable_const.mul measurable_id))).div_const _
-
-/-- **The rearrangement is measure preserving.** -/
-private lemma measurePreserving_shuffle (N : ℕ) (e : Fin (N + 1) ≃ Fin (N + 1)) :
-    MeasurePreserving (shuffle N e) unitMeasure unitMeasure := by
-  have hN : (0 : ℝ) < (N : ℝ) + 1 := by positivity
-  set I : Fin (N + 1) → Set ℝ := fun p =>
-    Ico (((p : ℕ) : ℝ) / ((N : ℝ) + 1)) ((((p : ℕ) : ℝ) + 1) / ((N : ℝ) + 1)) with hI
-  have hfloor : ∀ p x, x ∈ I p → ⌊((N : ℝ) + 1) * x⌋₊ = (p : ℕ) := by
-    intro p x hx
-    obtain ⟨h1, h2⟩ := hx
-    rw [div_le_iff₀ hN] at h1
-    rw [lt_div_iff₀ hN] at h2
-    have h0 : 0 ≤ ((N : ℝ) + 1) * x := by
-      have : (0 : ℝ) ≤ ((p : ℕ) : ℝ) := Nat.cast_nonneg _
-      nlinarith
-    rw [Nat.floor_eq_iff h0]
-    constructor <;> linarith
-  have hunion : (⋃ p, I p) = Ico (0 : ℝ) 1 := by
-    ext x
-    simp only [mem_iUnion]
-    constructor
-    · rintro ⟨p, h1, h2⟩
-      refine ⟨le_trans (by positivity) h1, lt_of_lt_of_le h2 ?_⟩
-      rw [div_le_one hN]
-      have : ((p : ℕ) : ℝ) + 1 ≤ (N : ℝ) + 1 := by
-        have := p.2
-        have : (p : ℕ) ≤ N := by omega
-        exact_mod_cast Nat.add_le_add_right this 1
-      exact this
-    · rintro ⟨h0, h1⟩
-      have hy0 : 0 ≤ ((N : ℝ) + 1) * x := by positivity
-      have hlt : ⌊((N : ℝ) + 1) * x⌋₊ < N + 1 :=
-        (Nat.floor_lt hy0).2 (by push_cast; exact mul_lt_of_lt_one_right hN h1)
-      refine ⟨⟨_, hlt⟩, ?_, ?_⟩
-      · rw [div_le_iff₀ hN]
-        have := Nat.floor_le hy0
-        dsimp only
-        linarith
-      · rw [lt_div_iff₀ hN]
-        have := Nat.lt_floor_add_one (((N : ℝ) + 1) * x)
-        dsimp only
-        linarith
-  have hdisj : Pairwise (Function.onFun Disjoint I) := by
-    intro p q hpq
-    refine Set.disjoint_left.2 fun x hp hq => hpq (Fin.ext ?_)
-    rw [← hfloor p x hp, ← hfloor q x hq]
-  have hmeas : ∀ p, MeasurableSet (I p) := fun p => measurableSet_Ico
-  have hU : unitMeasure = volume.restrict (⋃ p, I p) := by
-    rw [hunion]
-    exact (Measure.restrict_congr_set Ico_ae_eq_Icc).symm
-  refine ⟨measurable_shuffle N e, ?_⟩
-  rw [hU, Measure.restrict_iUnion hdisj hmeas,
-    Measure.map_sum (measurable_shuffle N e).aemeasurable]
-  have hpiece : ∀ p, Measure.map (shuffle N e) (volume.restrict (I p)) =
-      volume.restrict (I (e p)) := by
-    intro p
-    set c : ℝ := (((e p : ℕ) : ℝ) - (p : ℕ)) / ((N : ℝ) + 1) with hc
-    have hae : shuffle N e =ᵐ[volume.restrict (I p)] fun x => x + c := by
-      filter_upwards [ae_restrict_mem (hmeas p)] with x hx
-      have hx01 : x ∈ Ico (0 : ℝ) 1 := hunion ▸ mem_iUnion.2 ⟨p, hx⟩
-      have hg : gridIdx N x = p := Fin.ext (by rw [gridIdx_of_mem_Ico N hx01, hfloor p x hx])
-      have hfl : ⌊((N : ℝ) + 1) * x⌋ = (((p : ℕ) : ℤ)) := by
-        have h0 : 0 ≤ ((N : ℝ) + 1) * x := mul_nonneg hN.le hx01.1
-        rw [← Int.natCast_floor_eq_floor h0, hfloor p x hx]
-      have hfr : Int.fract (((N : ℝ) + 1) * x) = ((N : ℝ) + 1) * x - ((p : ℕ) : ℝ) := by
-        rw [← Int.self_sub_floor, hfl]
-        push_cast
-        ring
-      simp only [shuffle, hg, hfr, hc]
-      field_simp
-      ring
-    rw [Measure.map_congr hae]
-    have hpre : (fun x => x + c) ⁻¹' I (e p) = I p := by
-      ext x
-      simp only [mem_preimage, hI, mem_Ico, hc]
-      constructor
-      · rintro ⟨h1, h2⟩
-        constructor
-        · rw [div_le_iff₀ hN] at h1 ⊢
-          rw [add_mul, div_mul_cancel₀ _ hN.ne'] at h1
-          linarith
-        · rw [lt_div_iff₀ hN] at h2 ⊢
-          rw [add_mul, div_mul_cancel₀ _ hN.ne'] at h2
-          linarith
-      · rintro ⟨h1, h2⟩
-        constructor
-        · rw [div_le_iff₀ hN] at h1 ⊢
-          rw [add_mul, div_mul_cancel₀ _ hN.ne']
-          linarith
-        · rw [lt_div_iff₀ hN] at h2 ⊢
-          rw [add_mul, div_mul_cancel₀ _ hN.ne']
-          linarith
-    have := (measurePreserving_add_right volume c).restrict_preimage (hmeas (e p))
-    rw [hpre] at this
-    exact this.map_eq
-  simp_rw [hpiece]
-  exact Measure.sum_comp_equiv e (fun q => volume.restrict (I q))
-
 /-- **Cells of the rearranged grid.** After the rearrangement by the sorted order, the binary
 search cell of level `j` for the masses of the labelling is the label of the grid cell. -/
 private lemma cellOf_shuffle (N : ℕ) (β : Fin (N + 1) → ℕ → Bool) (x : ℝ) (j : ℕ) :
@@ -723,16 +595,6 @@ private lemma tendsto_integral_abs_stepK_sub {A : ℕ → ∀ j, (Fin j → Bool
 end Continuity
 
 section Estimate
-
-private lemma abs_setIntegral_le_integral_abs {f : ℝ × ℝ → ℝ}
-    (hf : Integrable f (unitMeasure.prod unitMeasure)) (q : CutPair) :
-    |∫ z in q.1.1 ×ˢ q.1.2, f z| ≤ ∫ p, |f p| ∂(unitMeasure.prod unitMeasure) := by
-  rw [unitI_prod_eq] at hf ⊢
-  calc |∫ z in q.1.1 ×ˢ q.1.2, f z| ≤ ∫ z in q.1.1 ×ˢ q.1.2, |f z| :=
-        abs_integral_le_integral_abs
-    _ ≤ ∫ z in Icc (0 : ℝ) 1 ×ˢ Icc 0 1, |f z| :=
-        setIntegral_mono_set hf.abs (ae_of_all _ fun _ => abs_nonneg _)
-          (Eventually.of_forall fun z hz => prod_mono q.2.2.2.1 q.2.2.2.2 hz)
 
 private lemma integrableOn_cutPair {f : ℝ × ℝ → ℝ}
     (hf : Integrable f (unitMeasure.prod unitMeasure))

@@ -20,17 +20,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.AchromaticNumberWanted
+public import CSLibExt.Complexity.NPComplete.AchromaticNumberTreesDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.AchromaticNumberTrees
-
-open MetaMathlibExt.Complexity.NPComplete.AchromaticNumber (AchromaticNumberInstance)
 
 /-!
 # ACHROMATIC NUMBER OF TREES is NP-complete
@@ -56,29 +50,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in NP, `achromaticNumberTrees_mem_NP`, is proved in
+`CSLibExt.Complexity.NPComplete.AchromaticNumberTreesMemNP`. The definitions are in
+`CSLibExt.Complexity.NPComplete.AchromaticNumberTreesDefs`.
 -/
-
-/-- Well-formedness of an instance: a well-formed ACHROMATIC NUMBER instance whose graph is
-a tree, with `0 < K`. -/
-def WellFormed (i : AchromaticNumberInstance) : Prop :=
-  AchromaticNumber.WellFormed i ∧
-    (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1).IsTree ∧ 0 < i.2.2
-
-open Classical in
-/-- ACHROMATIC NUMBER OF TREES as a decision problem over bitstrings. -/
-noncomputable def achromaticNumberTreesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := AchromaticNumberInstance) x with
-  | some i => decide (WellFormed i ∧ AchromaticNumber.AchromaticNumberFeasible i)
-  | none => false
-
-/-- **ACHROMATIC NUMBER OF TREES belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted achromaticNumberTrees_mem_NP :
-    achromaticNumberTreesDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to ACHROMATIC NUMBER OF TREES.** The reduction is polynomial-time and preserves
 the decision on every bit string.

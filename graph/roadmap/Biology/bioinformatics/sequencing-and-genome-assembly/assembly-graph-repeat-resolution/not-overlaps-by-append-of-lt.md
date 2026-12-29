@@ -1,6 +1,6 @@
 # No overlaps through a fresh separator
 
-Let `|T| = |T'| = L`, `|A₀| = L` and `|B| = L + 1`, and let `c` not occur in `T'`. Then
+Let `|T| = |T'| = L` and `|A₀| = L` (dropping `|B| = L + 1` is derived here), and let `c` not occur in `T'`. Then
 `A₀ ++ [c] ++ T` overlaps `T' ++ B` by no length `i` with `L < i < 2 L + 1`.
 
 ## Sources

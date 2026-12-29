@@ -9,6 +9,7 @@ solved in time linear in their number of edges by an attractor computation.
 ## Depends on
 
 - [Separating automata for parity games](separating-automata-for-parity-games.md)
+- [Safety automaton acceptance](accepts-iff.md)
 - [Winning region of a parity game](../parity-games/winning-region.md)
 
 ## Proof depends on

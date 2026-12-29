@@ -368,3 +368,121 @@ example : ¬ ∃ (s : P[2]) (g : Fin 1 → P[2]) (h : Fin 2 → P[2]),
   have := key ![-γ / 2, 1 - γ / 2]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, h₀, h₁] at this
   nlinarith [this]
+
+/-! ### Exactness at the hierarchy threshold
+
+Test `sosValue_eq_feasibleMax` and `sosValue_eq_feasibleMax_of_unconstrained` across constrained,
+unconstrained, zero-variable, and infeasible systems. -/
+
+-- For $p = x_1 x_2 x_3$ with $n = 3$ and no constraints, exactness holds at $d = 6$ (in contrast
+-- to $d = 3$ above, where the relaxation is $+\infty$), giving $\mathrm{SoS}_6 = 1$.
+example :
+    ∃ hd : Admissible (X 0 * X 1 * X 2 : P[3]) noConstraint 6,
+      sosValue (X 0 * X 1 * X 2 : P[3]) noConstraint 6 hd = 1 := by
+  have hd : Admissible (X 0 * X 1 * X 2 : P[3]) noConstraint 6 :=
+    { two_le := by norm_num
+      totalDegree_objective_le := by
+        rw [multilinearize_triple, triple_eq, totalDegree_monomial _ one_ne_zero]
+        exact sum_top.le.trans (by norm_num)
+      totalDegree_constraint_le := fun j => j.elim0 }
+  refine ⟨hd, (sosValue_eq_feasibleMax_of_unconstrained _ _ 6 hd (by norm_num)).trans ?_⟩
+  refine le_antisymm (iSup₂_le fun x _ => ?_) ?_
+  · have h : ∀ b : Bool, 0 ≤ bit ℝ b ∧ bit ℝ b ≤ 1 := by
+      intro b
+      cases b <;> norm_num [bit]
+    simp only [map_mul, eval_X]
+    obtain ⟨h0, h0'⟩ := h (x 0)
+    obtain ⟨h1, h1'⟩ := h (x 1)
+    obtain ⟨h2, h2'⟩ := h (x 2)
+    have : bit ℝ (x 0) * bit ℝ (x 1) * bit ℝ (x 2) ≤ 1 := by
+      calc bit ℝ (x 0) * bit ℝ (x 1) * bit ℝ (x 2) ≤ 1 * 1 * 1 := by gcongr
+        _ = 1 := by norm_num
+    exact_mod_cast this
+  · refine le_iSup₂_of_le (fun _ => true) (fun j => j.elim0) (le_of_eq ?_)
+    simp [bit]
+
+-- Degenerate case $n = 0, m = 0$: the feasible set is a singleton and exactness gives the constant.
+example :
+    ∃ hd : Admissible (C 5 : P[0]) (Fin.elim0 : Fin 0 → P[0]) 2,
+      sosValue (C 5 : P[0]) (Fin.elim0 : Fin 0 → P[0]) 2 hd = (5 : ℝ) := by
+  have hd : Admissible (C 5 : P[0]) (Fin.elim0 : Fin 0 → P[0]) 2 :=
+    { two_le := le_rfl
+      totalDegree_objective_le :=
+        (totalDegree_multilinearize_le _).trans (by simp)
+      totalDegree_constraint_le := fun j => j.elim0 }
+  refine ⟨hd, (sosValue_eq_feasibleMax_of_unconstrained _ _ 2 hd (by norm_num)).trans ?_⟩
+  refine le_antisymm (iSup₂_le fun x _ => by simp) ?_
+  refine le_iSup₂_of_le (Fin.elim0 : Fin 0 → Bool) (fun j => j.elim0) (le_of_eq ?_)
+  simp
+
+-- Constrained exactness on $x_1^3 = 0$ at $d = 2 \cdot 1 + \deg \tilde q_1 = 3$ gives $0$.
+example :
+    ∃ hd : Admissible (X 0 : P[1]) cube 3,
+      sosValue (X 0 : P[1]) cube 3 hd = 0 := by
+  have hd : Admissible (X 0 : P[1]) cube 3 :=
+    { two_le := by norm_num
+      totalDegree_objective_le := by simp
+      totalDegree_constraint_le := fun j => by simp [multilinearize_cube] }
+  have hdeg : 2 * 1 + Finset.univ.sup (fun j => (multilinearize (cube j)).totalDegree) ≤ 3 := by
+    simp [multilinearize_cube]
+  refine ⟨hd, (sosValue_eq_feasibleMax _ _ 3 hd hdeg).trans ?_⟩
+  refine le_antisymm (iSup₂_le fun x hx => ?_) ?_
+  · have h := hx 0
+    cases hx0 : x 0 <;> simp_all [cube, bit]
+  · refine le_iSup₂_of_le (fun _ => false) (fun j => by simp [cube, bit]) (le_of_eq ?_)
+    simp [bit]
+
+-- Constrained exactness on $x_1 + x_2 - 2 x_1 x_2 = 0$ ($n = 2$, $\deg \tilde q_1 = 2$) at $d = 6$.
+example :
+    ∃ hd : Admissible slope sameBits 6,
+      sosValue slope sameBits 6 hd = 0 := by
+  have hd : Admissible slope sameBits 6 :=
+    { two_le := by norm_num
+      totalDegree_objective_le := by
+        rw [multilinearize_slope]
+        exact (totalDegree_sub _ _).trans (max_le (by simp) (by simp))
+      totalDegree_constraint_le := fun j => by
+        rw [multilinearize_sameBits, totalDegree_sameBits]
+        norm_num }
+  have hdeg : 2 * 2 +
+      Finset.univ.sup (fun j => (multilinearize (sameBits j)).totalDegree) ≤ 6 := by
+    simp [multilinearize_sameBits, totalDegree_sameBits]
+  refine ⟨hd, (sosValue_eq_feasibleMax _ _ 6 hd hdeg).trans ?_⟩
+  refine le_antisymm (iSup₂_le fun x hx => ?_) ?_
+  · have h := hx 0
+    cases hx0 : x 0 <;> cases hx1 : x 1 <;> simp_all [slope, sameBits, bit]
+  · refine le_iSup₂_of_le (fun _ => false) (fun j => by simp [sameBits, bit]) (le_of_eq ?_)
+    simp [slope, bit]
+
+-- Empty feasible set ($q_1 = 1$, $n = 1$): exactness gives $\mathrm{SoS}_2 = -\infty$.
+example :
+    ∃ hd : Admissible (0 : P[1]) (fun _ : Fin 1 => (1 : P[1])) 2,
+      sosValue (0 : P[1]) (fun _ : Fin 1 => (1 : P[1])) 2 hd = ⊥ := by
+  have hd : Admissible (0 : P[1]) (fun _ : Fin 1 => (1 : P[1])) 2 :=
+    { two_le := le_rfl
+      totalDegree_objective_le := by simp
+      totalDegree_constraint_le := fun _ => by simp }
+  have hdeg : 2 * 1 +
+      Finset.univ.sup (fun _ : Fin 1 => (multilinearize (1 : P[1])).totalDegree) ≤ 2 := by
+    simp
+  refine ⟨hd, (sosValue_eq_feasibleMax _ _ 2 hd hdeg).trans ?_⟩
+  refine le_antisymm (iSup₂_le fun x hx => ?_) bot_le
+  have h := hx 0
+  simp at h
+
+-- Empty feasible set with zero variables ($q_1 = 1$, $n = 0$): exactness gives
+-- $\mathrm{SoS}_2 = -\infty$.
+example :
+    ∃ hd : Admissible (0 : P[0]) (fun _ : Fin 1 => (1 : P[0])) 2,
+      sosValue (0 : P[0]) (fun _ : Fin 1 => (1 : P[0])) 2 hd = ⊥ := by
+  have hd : Admissible (0 : P[0]) (fun _ : Fin 1 => (1 : P[0])) 2 :=
+    { two_le := le_rfl
+      totalDegree_objective_le := by simp
+      totalDegree_constraint_le := fun _ => by simp }
+  have hdeg : 2 * 0 +
+      Finset.univ.sup (fun _ : Fin 1 => (multilinearize (1 : P[0])).totalDegree) ≤ 2 := by
+    simp
+  refine ⟨hd, (sosValue_eq_feasibleMax _ _ 2 hd hdeg).trans ?_⟩
+  refine le_antisymm (iSup₂_le fun x hx => ?_) bot_le
+  have h := hx 0
+  simp at h

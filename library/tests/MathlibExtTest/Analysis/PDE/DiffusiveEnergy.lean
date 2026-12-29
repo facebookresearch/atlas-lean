@@ -37,8 +37,7 @@ namespace MathlibExt.Analysis.PDE.DiffusiveEnergy
 
 /-- `D = 0`: the energy derivative is `0` for every profile that is periodic at `t`, with the
 derivative and PDE hypotheses indexed by `x ∈ [0, L]` at `t`. -/
-example {L : ℝ} (hL : 0 < L) (c ct cx cxx : ℝ → ℝ → ℝ) (t : ℝ)
-    (hct : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun s => c s x) (ct t x) t)
+example {L : ℝ} (c ct cx cxx : ℝ → ℝ → ℝ) (t : ℝ)
     (hcx : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun y => c t y) (cx t x) x)
     (hcxx : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun y => cx t y) (cxx t x) x)
     (hPDE : ∀ x ∈ Set.uIcc 0 L, ct t x + (0 : ℝ) * cx t x = 0 * cxx t x)
@@ -49,16 +48,16 @@ example {L : ℝ} (hL : 0 < L) (c ct cx cxx : ℝ → ℝ → ℝ) (t : ℝ)
     (hInt_cx2 : IntervalIntegrable (fun x => (cx t x) ^ 2) volume 0 L)
     (hInt_ccx : IntervalIntegrable (fun x => c t x * cx t x) volume 0 L) :
     HasDerivAt (fun t => ∫ x in (0 : ℝ)..L, (c t x) ^ 2 / 2) 0 t := by
-  have h := energy_deriv (L := L) (D := 0) (U := 0) hL (by norm_num) c ct cx cxx t
-    hct hcx hcxx hPDE hper_c hper_cx hInter hInt_cxx hInt_cx2 hInt_ccx
+  have h := energy_deriv (L := L) (D := 0) (U := 0) c ct cx cxx t
+    hcx hcxx hPDE hper_c hper_cx hInter hInt_cxx hInt_cx2 hInt_ccx
   simpa using h
 
 /-- Constant-in-space profile `c t x = a`, any `D ≥ 0` and `U`: every hypothesis is discharged
 by a constant derivative or `simp`, and the energy derivative is `0`. -/
-example {L D U a : ℝ} (hL : 0 < L) (hD : 0 ≤ D) (t : ℝ) :
+example {L D U a : ℝ} (t : ℝ) :
     HasDerivAt (fun _ : ℝ => ∫ _ in (0 : ℝ)..L, a ^ 2 / 2) 0 t := by
-  have h := energy_deriv (U := U) hL hD (fun _ _ => a) (fun _ _ => 0) (fun _ _ => 0)
-    (fun _ _ => 0) t (fun _ _ => hasDerivAt_const _ _) (fun _ _ => hasDerivAt_const _ _)
+  have h := energy_deriv (L := L) (D := D) (U := U) (fun _ _ => a) (fun _ _ => 0) (fun _ _ => 0)
+    (fun _ _ => 0) t (fun _ _ => hasDerivAt_const _ _)
     (fun _ _ => hasDerivAt_const _ _) (fun _ _ => by simp) rfl rfl
     (by simp only [mul_zero, intervalIntegral.integral_zero]; exact hasDerivAt_const _ _)
     (by simp) (by simp) (by simp)
@@ -70,14 +69,14 @@ open scoped Classical in
 and fails outside it; `energy_deriv` needs it only on `[0, L]`, and the energy derivative is
 `0`. The profile itself is constant everywhere, so this exercises only the scoping of the PDE.
 -/
-example {L D U a : ℝ} (hL : 0 < L) (hD : 0 ≤ D) (t : ℝ) :
+example {L D U a : ℝ} (t : ℝ) :
     HasDerivAt (fun _ : ℝ => ∫ _ in (0 : ℝ)..L, a ^ 2 / 2) 0 t := by
   have hzero : ∫ x in (0 : ℝ)..L, a * (if x ∈ Set.uIcc 0 L then (0 : ℝ) else 1) = 0 := by
     rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) fun x hx => by simp [hx]]
     simp
-  have h := energy_deriv (U := U) hL hD (fun _ _ => a)
+  have h := energy_deriv (L := L) (D := D) (U := U) (fun _ _ => a)
     (fun _ x => if x ∈ Set.uIcc 0 L then 0 else 1) (fun _ _ => 0) (fun _ _ => 0) t
-    (fun x hx => by simpa [hx] using hasDerivAt_const t a) (fun _ _ => hasDerivAt_const _ _)
+    (fun _ _ => hasDerivAt_const _ _)
     (fun _ _ => hasDerivAt_const _ _) (fun x hx => by simp [hx]) rfl rfl
     (by rw [hzero]; exact hasDerivAt_const _ _) (by simp) (by simp) (by simp)
   simpa using h
@@ -109,10 +108,9 @@ example (t : ℝ) :
     convert ((hexp t).pow 2).const_mul (π / 2) using 1
     simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
     ring
-  have h := energy_deriv (L := 2 * π) (D := 1) (U := 0) (by positivity) zero_le_one
+  have h := energy_deriv (L := 2 * π) (D := 1) (U := 0)
     (fun t x => exp (-t) * sin x) (fun t x => -(exp (-t) * sin x))
     (fun t x => exp (-t) * cos x) (fun t x => -(exp (-t) * sin x)) t
-    (fun x _ => by simpa using (hexp t).mul_const (sin x))
     (fun x _ => (hasDerivAt_sin x).const_mul (exp (-t)))
     (fun x _ => by simpa using (hasDerivAt_cos x).const_mul (exp (-t)))
     (fun x _ => by simp) (by simp) (by simp) hInter

@@ -17,7 +17,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
 public import Mathlib.LinearAlgebra.TensorProduct.Map
 
 /-
-Contributors: @toskua and Avocado.
+Contributors: @toskua.
 -/
 
 /-!

@@ -116,7 +116,7 @@ public theorem lcm_mem_lucasPeriodSet (params : LucasSequenceParams) :
     have hl : Nat.lcm m n ∈ lucasPeriodSet params := by
       refine ⟨Nat.lcm_pos hm.1 hn.1, hcop.of_isCoprime_of_dvd_left
         (Int.natCast_dvd_natCast.mpr (Nat.lcm_dvd_mul m n)), ?_⟩
-      rw [(lucasUPeriod_lcm params m n hm.1 hn.1 hcop).1]
+      rw [(lucasUPeriod_lcm params m n hm.1 hn.1).1]
       exact Nat.lcm_dvd (hm.2.2.trans (Nat.dvd_lcm_left m n))
         (hn.2.2.trans (Nat.dvd_lcm_right m n))
     -- The gcd introduces no prime factors beyond those already in the lcm.

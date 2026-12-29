@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.ThreePrimeDCarmichaelDivisibility
 import Mathlib.Tactic.NormNum.LegendreSymbol
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryCarmichaelOfPrimeKTuples
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesIsSignatureCarmichaelIff
+public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesIsDCarmichaelIffKorselt
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryFiveCarmichaelOfPrimeKTuples
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesPrimaryFiveCarmichaelPairsOfPrimeKTuples
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesPrimaryThirteenCarmichaelPairsOfPrimeKTuples
@@ -119,22 +120,6 @@ theorem not_isUniversalLinearDForm_mul_succ (D : ℤ) (σ : List ℤ) :
   simpa [mul_comm] using (Int.even_mul_succ_self x).two_dvd
 
 /-! ## Results -/
-
-/-- **Williams' Korselt criterion for $D$-Carmichael numbers.** Let $D$ be an integer with
-$D \equiv 0$ or $1 \pmod 4$, and let $n > 1$ be an odd composite natural number coprime to $D$.
-Then $n$ is a $D$-Carmichael number if and only if $n$ is squarefree and
-$p - \left(\frac{D}{p}\right)$ divides $n - \left(\frac{D}{n}\right)$ for every prime $p \mid n$,
-where $\left(\frac{D}{m}\right)$ is the Jacobi symbol.
-
-Primes and $1$ satisfy the condition on the right but are not $D$-Carmichael, which is why $n$ is
-assumed composite; it is assumed coprime to $D$ as in the definition.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 1 (`integers-2026-A102-thm-1`). -/
-public theorem_wanted isDCarmichael_iff_korselt {D : ℤ} (hD : D % 4 = 0 ∨ D % 4 = 1) {n : ℕ}
-    (hodd : Odd n) (hn : 1 < n) (hnp : ¬ n.Prime) (hDn : IsCoprime D n) :
-    IsDCarmichael D n ↔
-      Squarefree n ∧ ∀ p ∈ n.primeFactors, ((p : ℤ) - jacobiSym D p) ∣ ((n : ℤ) - jacobiSym D n)
 
 /-- **Two-prime-factor $D$-Carmichael numbers.** Let $D$ be an integer and assume the prime
 $k$-tuples conjecture (the paper's Conjecture 1) in the following form: for every finite list

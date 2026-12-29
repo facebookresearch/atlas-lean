@@ -17,6 +17,7 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import MathlibExt.NumberTheory.ArithmeticFunction.GcdSumMeanPow
 public import MathlibExt.NumberTheory.ArithmeticFunction.GcdSumMeanSquare
 public import MathlibExt.NumberTheory.ArithmeticFunction.GcdSumMoments
+public import MathlibExt.NumberTheory.GcdSumMomentsExistsRiemannZetaNormLeExpLoglogSq
 
 /-!
 # Moments of the mean gcd-sum function
@@ -32,6 +33,9 @@ The paper's main term `M_k(x)` is the residue of `F_k(s) x^s / s` at the pole of
 at `s = 1`, so it has the form `x P(log x)` for a real polynomial `P`; the asymptotic theorems
 below assert the existence of such a `P`. Since every stated error term is `o(x)`, the
 polynomial is unique, so the existential form loses nothing.
+
+Proved and moved to `MathlibExt.NumberTheory.GcdSumMomentsExistsRiemannZetaNormLeExpLoglogSq`:
+`exists_riemannZeta_norm_le_exp_loglog_sq`.
 -/
 
 namespace MetaMathlibExt
@@ -130,24 +134,6 @@ public theorem_wanted riemannZeta_fourth_moment_div_le :
     ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
       ∫ t in (10 : ℝ)..T, ‖riemannZeta (1 / 2 + t * I)‖ ^ 4 / ‖riemannZeta (1 + 2 * t * I)‖ ≤
         C * T * Real.log T ^ 5
-
-/-- **Ramachandra–Sankaranarayanan bound for $\zeta$ at a well-chosen height.** Let $\zeta$ be the
-Riemann zeta function. There are real constants $C$ and $U_0$ such that for every real
-$U \ge U_0$ there is a real number $T$ with $U < T < 2U$ such that for every real $\sigma \ge 1/2$,
-$$
-|\zeta(\sigma + iT)| \le \exp\bigl(C (\log \log U)^2\bigr) \quad \text{and} \quad
-|\zeta(\sigma - iT)| \le \exp\bigl(C (\log \log U)^2\bigr).
-$$
-
-The source adds that this bound is $\ll U^{\varepsilon}$ for every $\varepsilon > 0$; that
-consequence is not part of this statement.
-
-Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
-Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Lemma 7 (`integers-2026-A70-lem-7`). -/
-public theorem_wanted exists_riemannZeta_norm_le_exp_loglog_sq :
-    ∃ C U₀ : ℝ, ∀ U : ℝ, U₀ ≤ U → ∃ T ∈ Set.Ioo U (2 * U), ∀ σ : ℝ, 1 / 2 ≤ σ →
-      ‖riemannZeta (σ + T * I)‖ ≤ Real.exp (C * Real.log (Real.log U) ^ 2) ∧
-        ‖riemannZeta (σ - T * I)‖ ≤ Real.exp (C * Real.log (Real.log U) ^ 2)
 
 end
 

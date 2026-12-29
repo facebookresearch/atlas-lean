@@ -15,6 +15,7 @@ well-ordering principle is equivalent to the axiom of choice.
 ## Proof depends on
 
 - [The constructible levels carry definable well-orderings](well-ordering-of-constructible-levels.md)
+- [Every ordinal is constructible](every-ordinal-is-constructible.md)
 
 ## Sources
 

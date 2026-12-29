@@ -1,0 +1,1040 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.NumberTheory.QuadraticForms.ThreeSquares
+import Mathlib.Algebra.Ring.GeomSum
+import Mathlib.Data.Int.GCD
+import Mathlib.Data.Nat.Factorization.Induction
+import Mathlib.Data.Nat.Squarefree
+import Mathlib.RingTheory.Ideal.Span
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Qify
+import Mathlib.Tactic.Ring
+import MathlibExt.Algebra.Quaternion.Centralizer
+import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeCardHurwitzNormEq
+import MathlibExt.NumberTheory.QuadraticForms.HurwitzDivision
+import MathlibExt.NumberTheory.QuadraticForms.KroneckerFormSums
+import MathlibExt.NumberTheory.QuadraticForms.ReducedFormsFundamentalCard
+import MathlibExt.NumberTheory.QuadraticForms.ThreeSquaresLegendreRecursion
+import MathlibExt.NumberTheory.SumSquares.PrimitiveFour
+
+/-!
+# Gauss's three-square formula for discriminant `-4n`
+
+For positive `n` congruent to `1`, `2`, `5` or `6` modulo `8`, the number of ordered signed
+three-square representations is twelve times the Hurwitz class number of `4n`.
+
+## References
+
+* [M. Dospolova, E. Kochetkova and E. T. Mortenson, *A new Andrews–Crandall-type identity and the
+  number of integer solutions to x² + 2y² + 2z² = n* (Theorem 1.4)][dospolova2023andrews]
+* [J. Voight, *Quaternion Algebras* (§30.2, proof of Theorem 30.1.3)][voight2021quaternion]
+-/
+
+namespace Nat
+
+open Quaternion
+
+private abbrev H := Quaternion.hurwitzOrder
+private abbrev Hq := Quaternion ℚ
+
+private theorem star_closed {x : Hq} (hx : x ∈ H) : star x ∈ H := by
+  apply (mem_hurwitzOrder_iff _).mpr
+  rcases (mem_hurwitzOrder_iff _).mp hx with ⟨a, b, c, d, rfl⟩ | ⟨a, b, c, d, rfl⟩
+  · left; exact ⟨a, -b, -c, -d, by ext <;> simp⟩
+  · right; exact ⟨a, -b - 1, -c - 1, -d - 1, by ext <;> simp <;> ring⟩
+
+private theorem norm_integer (x : H) : ∃ n : ℤ, normSq (x : Hq) = n := by
+  rcases (mem_hurwitzOrder_iff _).mp x.2 with ⟨a, b, c, d, e⟩ | ⟨a, b, c, d, e⟩
+  · exact ⟨a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2, by rw [e]; simp [normSq_def', pow_two]⟩
+  · refine ⟨a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 + a + b + c + d + 1, ?_⟩
+    rw [e]; simp [normSq_def']; ring
+
+private noncomputable def zNorm (x : H) : ℤ := (norm_integer x).choose
+private theorem zNorm_cast (x : H) : (zNorm x : ℚ) = normSq (x : Hq) :=
+  (norm_integer x).choose_spec.symm
+private theorem norm_nonneg (x : H) : 0 ≤ zNorm x := by
+  exact_mod_cast (zNorm_cast x ▸ (Quaternion.normSq_nonneg (a := (x : Hq))))
+
+private theorem leftDivision (a b : H) (h : b ≠ 0) :
+    ∃ q r : H, a = q * b + r ∧ zNorm r < zNorm b := by
+  have hb : (b : Hq) ≠ 0 := fun e ↦ h (Subtype.ext e)
+  obtain ⟨q, hq, r, hr, he, hl⟩ := exists_hurwitz_division (star_closed a.2) (star_closed b.2)
+    (star_ne_zero.mpr hb)
+  refine ⟨⟨star q, star_closed hq⟩, ⟨star r, star_closed hr⟩, Subtype.ext ?_, ?_⟩
+  · simpa using congrArg star he
+  · apply (Int.cast_lt (R := ℚ)).mp
+    change ((zNorm _ : ℤ) : ℚ) < ((zNorm b : ℤ) : ℚ)
+    rw [zNorm_cast, zNorm_cast]
+    simpa only [Quaternion.normSq_star] using hl
+
+-- A nonzero element of least norm generates a left ideal by Euclidean division.
+private theorem leftPrincipal (I : Ideal H) (hi : ∃ x ∈ I, x ≠ 0) :
+    ∃ q ∈ I, q ≠ 0 ∧ ∀ x ∈ I, ∃ t : H, x = t * q := by
+  classical
+  let P (n : ℕ) := ∃ x ∈ I, x ≠ 0 ∧ (zNorm x).toNat = n
+  have ex : ∃ n, P n := by obtain ⟨x, hx, h⟩ := hi; exact ⟨_, x, hx, h, rfl⟩
+  obtain ⟨q, hq, h0, hn⟩ := Nat.find_spec ex
+  refine ⟨q, hq, h0, fun x hx ↦ ?_⟩
+  obtain ⟨t, r, e, hl⟩ := leftDivision x q h0
+  have hr : r ∈ I := by
+    rw [show r = x - t * q by rw [e]; abel]
+    exact I.sub_mem hx (I.mul_mem_left _ hq)
+  have hz : r = 0 := by
+    by_contra hne
+    have hmin := Nat.find_min' ex (show P (zNorm r).toNat from ⟨r, hr, hne, rfl⟩)
+    have := norm_nonneg r
+    omega
+  exact ⟨t, by simpa [hz] using e⟩
+
+private theorem trace_integer (q : Hq) (hq : q ∈ H) : ∃ t : ℤ, 2 * q.re = t := by
+  obtain ⟨a, b, c, d, rfl⟩ | ⟨a, b, c, d, rfl⟩ := (mem_hurwitzOrder_iff _).mp hq
+  · exact ⟨2 * a, by simp⟩
+  · exact ⟨2 * a + 1, by push_cast; ring⟩
+
+private theorem zNorm_mul (x y : H) : zNorm (x * y) = zNorm x * zNorm y := by
+  apply (Int.cast_inj (α := ℚ)).mp
+  simp only [Int.cast_mul, zNorm_cast, Subring.coe_mul, map_mul]
+
+private theorem zNorm_castInt (a : ℤ) : zNorm (a : H) = a ^ 2 := by
+  apply (Int.cast_inj (α := ℚ)).mp
+  simp [zNorm_cast, normSq_def', pow_two]
+
+private theorem zNorm_sum (a : ℤ) (s t : H) :
+    ∃ u : ℤ, zNorm (s * a + t) = zNorm s * a ^ 2 + zNorm t + a * u := by
+  obtain ⟨u, hu⟩ := trace_integer ((s : Hq) * star (t : Hq)) (H.mul_mem s.2 (star_closed t.2))
+  refine ⟨u, (Int.cast_inj (α := ℚ)).mp ?_⟩
+  push_cast [zNorm_cast, normSq_add]
+  rw [← hu]
+  simp [Quaternion.normSq_def']
+  ring
+
+-- For the ideal generated by a and b + √(-m), its generator norm both divides
+-- gcd(a², 2ab, ac) and is divisible by a. Primitivity makes these bounds coincide.
+private theorem primitive_generator {a b c : ℤ} (ha : 0 < a) (w : H) (hw : zNorm w = a * c)
+    (hre : (w : Hq).re = b) (hg : Int.gcd (Int.gcd a (2 * b) : ℤ) c = 1) :
+    ∃ q ∈ Ideal.span {(a : H), w}, zNorm q = a ∧
+      ∀ z ∈ Ideal.span {(a : H), w}, ∃ s : H, z = s * q := by
+  let I := Ideal.span {(a : H), w}
+  have hin : (a : H) ∈ I := Ideal.subset_span (by simp)
+  have hwin : w ∈ I := Ideal.subset_span (by simp)
+  have ha0 : (a : H) ≠ 0 := by
+    intro e
+    have h := congrArg (fun z : H ↦ (z : Hq).re) e
+    have ha' : (a : ℚ) = 0 := by simpa using h
+    exact ha.ne' (by exact_mod_cast ha')
+  obtain ⟨q, hq, _, hgen⟩ := leftPrincipal I ⟨_, hin, ha0⟩
+  refine ⟨q, hq, ?_, hgen⟩
+  have h₁ : a ∣ zNorm q := by
+    obtain ⟨s, t, e⟩ := Ideal.mem_span_pair.mp hq
+    obtain ⟨u, hu⟩ := zNorm_sum a s (t * w)
+    rw [← e, hu, zNorm_mul, hw]
+    exact ⟨zNorm s * a + zNorm t * c + u, by ring⟩
+  have dvdN (x : H) (h : x ∈ I) : zNorm q ∣ zNorm x := by
+    obtain ⟨s, rfl⟩ := hgen x h
+    exact zNorm_mul s q ▸ dvd_mul_left _ _
+  have hAA := dvdN a hin
+  rw [zNorm_castInt] at hAA
+  have hAC := dvdN w hwin
+  rw [hw] at hAC
+  have hAB := dvdN _ (I.add_mem hin hwin)
+  have hsum : zNorm ((a : H) + w) = a ^ 2 + a * c + a * (2 * b) := by
+    apply (Int.cast_inj (α := ℚ)).mp
+    push_cast [zNorm_cast, normSq_add]
+    rw [← zNorm_cast w, hw]; push_cast
+    simp [hre]; ring
+  rw [hsum] at hAB
+  have hab := (dvd_add_right (dvd_add hAA hAC)).mp hAB
+  have h₂ : zNorm q ∣ a := by
+    have e := Int.gcd_eq_gcd_ab (Int.gcd a (2 * b) : ℤ) c
+    rw [hg] at e
+    have e' := Int.gcd_eq_gcd_ab a (2 * b)
+    have key : a = (a ^ 2 * Int.gcdA a (2 * b) + (a * (2 * b)) * Int.gcdB a (2 * b)) *
+        Int.gcdA (Int.gcd a (2 * b) : ℤ) c + (a * c) * Int.gcdB (Int.gcd a (2 * b) : ℤ) c := by
+      push_cast at e; linear_combination a * e + a * (Int.gcdA (Int.gcd a (2 * b) : ℤ) c) * e'
+    exact key ▸ dvd_add (dvd_mul_of_dvd_left (dvd_add (dvd_mul_of_dvd_left hAA _)
+      (dvd_mul_of_dvd_left hab _)) _) (dvd_mul_of_dvd_left hAC _)
+  exact Int.dvd_antisymm (norm_nonneg q) ha.le h₂ h₁
+
+private def pureVec (x y z : ℤ) : Hq := ⟨0, x, y, z⟩
+
+private theorem pure_mem (x y z : ℤ) : pureVec x y z ∈ H :=
+  (mem_hurwitzOrder_iff _).mpr (.inl ⟨0, x, y, z, by simp [pureVec]⟩)
+
+private theorem pure_coords {v : Hq} (hv : v ∈ H) (h : v.re = 0) :
+    ∃ x y z : ℤ, v = pureVec x y z := by
+  rcases (mem_hurwitzOrder_iff _).mp hv with ⟨a, b, c, d, rfl⟩ | ⟨a, b, c, d, rfl⟩
+  · change (a : ℚ) = 0 at h
+    exact ⟨b, c, d, by unfold pureVec; rw [h]⟩
+  · change (a : ℚ) + 1 / 2 = 0 at h
+    have e : (2 * a + 1 : ℤ) = 0 := by exact_mod_cast (show 2 * (a : ℚ) + 1 = 0 by linarith)
+    omega
+
+private theorem sphere_nonempty {m : ℕ} (hr : m % 4 = 1 ∨ m % 4 = 2) :
+    ∃ x y z : ℤ, x ^ 2 + y ^ 2 + z ^ 2 = (m : ℤ) := by
+  obtain ⟨x, y, z, he⟩ := three_sq_of_residue (m := m) (by omega) (by omega)
+  exact ⟨x, y, z, by exact_mod_cast he⟩
+
+private theorem primitive_coords {m : ℕ} (hs : Squarefree m) {x y z : ℤ}
+    (h : x ^ 2 + y ^ 2 + z ^ 2 = (m : ℤ)) : ∃ A B C : ℤ, A * x + B * y + C * z = 1 := by
+  let d := Int.gcd (Int.gcd x y : ℤ) z
+  have h1 : d = 1 := by
+    have hxy : (d : ℤ) ∣ (Int.gcd x y : ℤ) := Int.gcd_dvd_left ..
+    obtain ⟨a, ha⟩ := hxy.trans (Int.gcd_dvd_left x y)
+    obtain ⟨b, hb⟩ := hxy.trans (Int.gcd_dvd_right x y)
+    obtain ⟨c, hc⟩ := (Int.gcd_dvd_right (Int.gcd x y : ℤ) z : (d : ℤ) ∣ z)
+    have hd : (d * d : ℕ) ∣ m := by
+      apply Int.natCast_dvd_natCast.mp
+      use a ^ 2 + b ^ 2 + c ^ 2; push_cast; rw [← h, ha, hb, hc]; ring
+    exact Nat.isUnit_iff.mp (hs d hd)
+  have he := Int.gcd_eq_gcd_ab (Int.gcd x y : ℤ) z
+  change (d : ℤ) = _ at he
+  rw [h1, Int.gcd_eq_gcd_ab x y] at he
+  exact ⟨_, _, _, show (Int.gcdA x y * Int.gcdA (x * Int.gcdA x y + y * Int.gcdB x y) z) * x +
+    (Int.gcdB x y * Int.gcdA (x * Int.gcdA x y + y * Int.gcdB x y) z) * y +
+    Int.gcdB (x * Int.gcdA x y + y * Int.gcdB x y) z * z = 1 by linear_combination -he⟩
+
+private theorem primitive_scalar {x y z : ℤ} (h : ∃ A B C : ℤ, A * x + B * y + C * z = 1)
+    {t : ℚ} {a b c : ℤ} (ha : t * x = a) (hb : t * y = b) (hc : t * z = c) : ∃ k : ℤ, t = k := by
+  obtain ⟨A, B, C, e⟩ := h
+  have e' : (A : ℚ) * x + B * y + C * z = 1 := by exact_mod_cast e
+  refine ⟨A * a + B * b + C * c, ?_⟩; push_cast
+  linear_combination (A : ℚ) * ha + (B : ℚ) * hb + (C : ℚ) * hc - t * e'
+
+-- The rational plane spanned by 1 and the base vector meets the order in their integer span.
+private theorem plane_integral {m : ℕ} (hr : m % 4 = 1 ∨ m % 4 = 2) (hs : Squarefree m)
+    {x y z : ℤ} (he : x ^ 2 + y ^ 2 + z ^ 2 = (m : ℤ)) {a b : ℚ}
+    (hp : (⟨a, b * x, b * y, b * z⟩ : Hq) ∈ H) : (∃ A : ℤ, a = A) ∧ (∃ B : ℤ, b = B) := by
+  have hbz := primitive_coords hs he
+  rcases (mem_hurwitzOrder_iff _).mp hp with ⟨A, B, C, D, h⟩ | ⟨A, B, C, D, h⟩
+  · rcases QuaternionAlgebra.mk.inj h with ⟨h1, h2, h3, h4⟩
+    exact ⟨⟨A, h1⟩, primitive_scalar hbz h2 h3 h4⟩
+  · rcases QuaternionAlgebra.mk.inj h with ⟨_, h2, h3, h4⟩
+    obtain ⟨k, hk⟩ := primitive_scalar (t := 2 * b) hbz (a := 2 * B + 1) (b := 2 * C + 1)
+      (c := 2 * D + 1) (by push_cast; linarith) (by push_cast; linarith) (by push_cast; linarith)
+    have oddCoord (t n : ℤ) (hn : b * t = n + 1 / 2) : Odd t := by
+      have h' : k * t = 2 * n + 1 := by
+        exact_mod_cast (show (k : ℚ) * t = 2 * (n : ℚ) + 1 by rw [← hk]; linear_combination 2 * hn)
+      have := (Int.odd_mul.mp (show Odd (k * t) from ⟨n, h'⟩)).2
+      exact this
+    obtain ⟨i, hi⟩ := oddCoord x B h2
+    obtain ⟨j, hj⟩ := oddCoord y C h3
+    obtain ⟨k', hk'⟩ := oddCoord z D h4
+    have hm : (m : ℤ) = 4 * (i ^ 2 + i + j ^ 2 + j + k' ^ 2 + k') + 3 := by
+      rw [← he, hi, hj, hk']; ring
+    omega
+
+private theorem represent_form {m : ℕ} {x y z a b c : ℤ} (he : x ^ 2 + y ^ 2 + z ^ 2 = (m : ℤ))
+    (hD : a * c - b ^ 2 = (m : ℤ)) (ha : 0 < a) (hg : Int.gcd (Int.gcd a (2 * b) : ℤ) c = 1) :
+    ∃ u v : H, zNorm u = a ∧ zNorm v = c ∧ star (u : Hq) * (v : Hq) =
+      (b : Hq) + pureVec x y z := by
+  let P : H := ⟨pureVec x y z, pure_mem x y z⟩
+  let w : H := (b : H) - P
+  have wp : (w : Hq) = (b : Hq) - pureVec x y z := rfl
+  have hw : zNorm w = a * c := by
+    apply (Int.cast_inj (α := ℚ)).mp
+    suffices (b : ℚ) ^ 2 + (x : ℚ) ^ 2 + (y : ℚ) ^ 2 + (z : ℚ) ^ 2 = (a : ℚ) * c by
+      simpa [zNorm_cast, wp, pureVec, normSq_def', pow_two] using this
+    have e : (x : ℚ) ^ 2 + y ^ 2 + z ^ 2 = (m : ℚ) := by exact_mod_cast he
+    have d : (a : ℚ) * c - b ^ 2 = (m : ℚ) := by exact_mod_cast hD
+    linarith
+  obtain ⟨q, _, hq, hall⟩ := primitive_generator ha w hw (by simp [wp, pureVec]) hg
+  obtain ⟨r, rwq⟩ := hall w (Ideal.subset_span (by simp))
+  have hr : zNorm r = c := by
+    have e := zNorm_mul r q
+    rw [← rwq, hw, hq] at e
+    exact (mul_right_cancel₀ ha.ne' (e.symm.trans (mul_comm a c)))
+  refine ⟨q, ⟨star (r : Hq), star_closed r.2⟩, hq, ?_, ?_⟩
+  · apply (Int.cast_inj (α := ℚ)).mp
+    rw [zNorm_cast, ← hr, zNorm_cast]; exact normSq_star _
+  · have e := congrArg (fun s : H ↦ star (s : Hq)) rwq
+    rw [wp] at e
+    have ep : star (pureVec x y z) = -pureVec x y z := Quaternion.star_eq_neg.mpr rfl
+    simpa [ep] using e.symm
+
+-- The six minors of a pair of vectors in the integral Hurwitz basis.
+private abbrev WedgeData (a b c d e f : ℤ) :=
+  ∃ (i j k l u v w t : ℤ), i * v - j * u = a ∧ i * w - k * u = b ∧ i * t - l * u = c ∧
+    j * w - k * v = d ∧ j * t - l * v = e ∧ k * t - l * w = f
+
+-- Divide the first row by its content and use a Bézout relation for the resulting primitive row.
+private theorem wedge_nonzero {a b c d e f : ℤ} (hp : a * f - b * e + c * d = 0)
+    (hne : ¬(a = 0 ∧ b = 0 ∧ c = 0)) : WedgeData a b c d e f := by
+  let g : ℤ := Int.gcd (Int.gcd a b : ℤ) c
+  have hab : g ∣ (Int.gcd a b : ℤ) := Int.gcd_dvd_left ..
+  obtain ⟨A, ha⟩ := hab.trans (Int.gcd_dvd_left a b)
+  obtain ⟨B, hb⟩ := hab.trans (Int.gcd_dvd_right a b)
+  obtain ⟨C, hc⟩ := (Int.gcd_dvd_right (Int.gcd a b : ℤ) c : g ∣ c)
+  change c = g * C at hc
+  have hg : g ≠ 0 := by
+    rintro h
+    exact hne ⟨by simpa [h] using ha, by simpa [h] using hb, by simpa [h] using hc⟩
+  obtain ⟨U, V, W, h⟩ : ∃ U V W : ℤ, A * U + B * V + C * W = 1 := by
+    have h1 := Int.gcd_eq_gcd_ab (Int.gcd a b : ℤ) c
+    let z := Int.gcdA (Int.gcd a b : ℤ) c
+    let t := Int.gcdB (Int.gcd a b : ℤ) c
+    change g = (Int.gcd a b : ℤ) * z + c * t at h1
+    have h2 := Int.gcd_eq_gcd_ab a b
+    refine ⟨Int.gcdA a b * z, Int.gcdB a b * z, t, mul_left_cancel₀ hg ?_⟩
+    linear_combination -h1 - z * h2 - Int.gcdA a b * z * ha - Int.gcdB a b * z * hb - t * hc
+  have hpf : A * f - B * e + C * d = 0 := by
+    have hprod : g * (A * f - B * e + C * d) = 0 := by
+      linear_combination hp - f * ha + e * hb - d * hc
+    exact (_root_.mul_eq_zero.mp hprod).resolve_left hg
+  refine ⟨g, d * V + e * W, -d * U + f * W, -e * U - f * V, 0, A, B, C, by simpa using ha.symm,
+    by simpa using hb.symm, by simpa using hc.symm, ?_, ?_, ?_⟩
+  · linear_combination d * h - W * hpf
+  · linear_combination e * h + V * hpf
+  · linear_combination f * h - U * hpf
+
+private theorem wedge_exists {a b c d e f : ℤ} (hp : a * f - b * e + c * d = 0) :
+    WedgeData a b c d e f := by
+  by_cases h : a = 0 ∧ b = 0 ∧ c = 0
+  · rcases h with ⟨rfl, rfl, rfl⟩
+    by_cases h : d = 0 ∧ e = 0
+    · rcases h with ⟨rfl, rfl⟩
+      exact ⟨0, 0, f, 0, 0, 0, 0, 1, by simp⟩
+    · obtain ⟨j, i, k, l, v, u, w, t, h1, h2, h3, h4, h5, h6⟩ := wedge_nonzero
+        (a:=0) (b:=d) (c:=e) (d:=0) (e:=0) (f:=f) (by simp) (by simpa using h)
+      exact ⟨i, j, k, l, u, v, w, t, by linarith, h4, h5, h2, h3, h6⟩
+  · exact wedge_nonzero hp h
+
+private def framePoint (i j k l : ℤ) : Hq :=
+  ⟨i + (l : ℚ) / 2, j + (l : ℚ) / 2, k + (l : ℚ) / 2, (l : ℚ) / 2⟩
+
+private theorem frame_mem (i j k l : ℤ) : framePoint i j k l ∈ H := ⟨i, j, k, l, rfl⟩
+
+private theorem integral_real {p : Hq} (hp : p ∈ H) {x : ℤ} (hx : p.imI = x) :
+    ∃ b : ℤ, p.re = b := by
+  rcases (mem_hurwitzOrder_iff _).mp hp with ⟨a, b, c, d, rfl⟩ | ⟨a, b, c, d, rfl⟩
+  · exact ⟨_, rfl⟩
+  · change (b : ℚ) + 1 / 2 = x at hx
+    have he : 2 * b + 1 = 2 * x := by exact_mod_cast (show 2 * (b : ℚ) + 1 = 2 * x by linarith)
+    omega
+
+-- For two vectors of equal norm, their sums and differences prescribe six minors.
+-- Parity makes the minors integral, and equality of norms is their Plücker relation.
+private theorem common_frame (x y z X Y Z : ℤ)
+    (he : X ^ 2 + Y ^ 2 + Z ^ 2 = x ^ 2 + y ^ 2 + z ^ 2) :
+    ∃ (p q : H) (b : ℤ), star (p : Hq) * (q : Hq) = (b : Hq) + pureVec x y z ∧
+      (q : Hq) * star (p : Hq) = (b : Hq) + pureVec X Y Z := by
+  let C := Z + z
+  let E := y - Y
+  let F := X - x
+  have hev : (C + E + F) % 2 = 0 := by
+    dsimp [C, E, F]; have := Int.sq_emod_two x; have := Int.sq_emod_two y
+    have := Int.sq_emod_two z; have := Int.sq_emod_two X; have := Int.sq_emod_two Y
+    have := Int.sq_emod_two Z; omega
+  obtain ⟨T, hT⟩ : ∃ t, 2 * t = C + E + F := ⟨(C + E + F) / 2, by omega⟩
+  let A := x - T + E + F
+  let B := y - T + F
+  let D := -z + T - E
+  have hpf : A * F - B * E + C * D = 0 := by
+    have h' : 2 * (A * F - B * E + C * D) = 0 := by
+      dsimp [A, B, C, D, E, F] at *
+      linear_combination he + (-(X - x) + (y - Y) + (Z + z)) * hT
+    omega
+  obtain ⟨i, j, k, l, u, v, w, t, h1, h2, h3, h4, h5, h6⟩ := wedge_exists hpf
+  let p := framePoint i j k l
+  let q := framePoint u v w t
+  have hp : p ∈ H := frame_mem ..
+  have hq : q ∈ H := frame_mem ..
+  dsimp [A, B, C, D, E, F] at h1 h2 h3 h4 h5 h6 hT
+  qify at h1 h2 h3 h4 h5 h6 hT
+  have hR : (star p * q).imI = x ∧ (star p * q).imJ = y ∧ (star p * q).imK = z := by
+    dsimp [p, q, framePoint, Quaternion.imI_mul, Quaternion.imJ_mul, Quaternion.imK_mul]
+    refine ⟨?_, ?_, ?_⟩
+    · linear_combination h1 + (h3 - h5 - h6 - hT) / 2
+    · linear_combination h2 + (h3 + h5 - h6 - hT) / 2
+    · linear_combination -h4 + (h3 - h5 + h6 - hT) / 2
+  have hL : (q * star p).imI = X ∧ (q * star p).imJ = Y ∧ (q * star p).imK = Z := by
+    dsimp [p, q, framePoint, Quaternion.imI_mul, Quaternion.imJ_mul, Quaternion.imK_mul]
+    refine ⟨?_, ?_, ?_⟩
+    · linear_combination h1 + (h3 - h5 + h6 - hT) / 2
+    · linear_combination h2 + (h3 - h5 - h6 - hT) / 2
+    · linear_combination h4 + (h3 + h5 - h6 + hT) / 2
+  obtain ⟨b, hb⟩ := integral_real (H.mul_mem (star_closed hp) hq) hR.1
+  refine ⟨⟨p, hp⟩, ⟨q, hq⟩, b, ?_, ?_⟩
+  · exact Quaternion.ext _ _ (by simpa [pureVec] using hb) (by simpa [pureVec] using hR.1)
+      (by simpa [pureVec] using hR.2.1) (by simpa [pureVec] using hR.2.2)
+  · exact Quaternion.ext _ _ (by simpa [pureVec, Quaternion.re_mul, mul_comm] using hb)
+      (by simpa [pureVec] using hL.1) (by simpa [pureVec] using hL.2.1)
+      (by simpa [pureVec] using hL.2.2)
+
+private theorem int_centralizer {m : ℕ} (hs : Squarefree m) (hm : 0 < m)
+    (hr : m % 4 = 1 ∨ m % 4 = 2) {x y z : ℤ} (he : x ^ 2 + y ^ 2 + z ^ 2 = (m : ℤ))
+    {u : Hq} (hu : u ∈ H) (h : u * pureVec x y z = pureVec x y z * u) :
+    ∃ a b : ℤ, u = (a : Hq) + (b : ℚ) • pureVec x y z := by
+  have hnc : ¬ ((pureVec x y z).imI = 0 ∧ (pureVec x y z).imJ = 0 ∧ (pureVec x y z).imK = 0) := by
+    simp only [pureVec, Int.cast_eq_zero]; rintro ⟨rfl, rfl, rfl⟩; simp at he; omega
+  obtain ⟨a, b, e⟩ := (QuaternionAlgebra.commute_iff_exists_eq_smul_one_add_smul
+    (by norm_num) (by norm_num) (pureVec x y z) hnc u).mp h
+  have eu : u = (⟨a, b * x, b * y, b * z⟩ : Hq) := by rw [e]; ext <;> simp [pureVec]
+  obtain ⟨⟨A, rfl⟩, ⟨B, rfl⟩⟩ := plane_integral hr hs he (eu ▸ hu)
+  exact ⟨A, B, by rw [eu]; ext <;> simp [pureVec]⟩
+
+private theorem norm_one_commutant {m : ℕ} (hs : Squarefree m) (hm : 1 < m)
+    (hr : m % 4 = 1 ∨ m % 4 = 2) {x y z : ℤ} (h : x ^ 2 + y ^ 2 + z ^ 2 = (m : ℤ))
+    {u : Hq} (hu : u ∈ H) (hN : normSq u = 1)
+    (hC : u * pureVec x y z = pureVec x y z * u) : u = 1 ∨ u = -1 := by
+  obtain ⟨A, B, e⟩ := int_centralizer hs (by omega) hr h hu hC
+  have eu : u = (⟨A, B * (x : ℚ), B * (y : ℚ), B * (z : ℚ)⟩ : Hq) := by
+    rw [e]; ext <;> simp [pureVec]
+  have hn : A ^ 2 + m * B ^ 2 = (1 : ℤ) := by
+    rw [eu] at hN
+    simp only [normSq_def'] at hN
+    rw [← h]
+    exact_mod_cast (by linear_combination hN : (A : ℚ)^2 + (x^2+y^2+z^2)*(B : ℚ)^2 = 1)
+  have hB : B = 0 := by
+    by_contra hb; have hb' : 1 ≤ B ^ 2 := by have := sq_pos_of_ne_zero hb; omega
+    nlinarith [mul_nonneg (by omega : 0 ≤ (m : ℤ) - 2) (by omega : 0 ≤ B ^ 2 - 1), sq_nonneg A]
+  subst B
+  rw [eu]
+  simp only [Int.cast_zero, zero_mul]
+  have hA : (A - 1) * (A + 1) = 0 := by nlinarith
+  rcases _root_.mul_eq_zero.mp hA with ha | ha
+  · left
+    obtain rfl : A = 1 := by omega
+    ext <;> norm_num
+  · right
+    obtain rfl : A = -1 := by omega
+    ext <;> norm_num
+
+private def mix (p q : Hq) (a b : ℤ) : Hq := (a : ℚ) • p + (b : ℚ) • q
+
+private theorem mix_mem {p q : Hq} (hp : p ∈ H) (hq : q ∈ H) (a b : ℤ) : mix p q a b ∈ H := by
+  rw [mix, ← coe_mul_eq_smul, ← coe_mul_eq_smul, coe_intCast, coe_intCast]
+  exact H.add_mem (H.mul_mem (a : H).property hp) (H.mul_mem (b : H).property hq)
+
+private theorem intertwines {p q α β : Hq} {b : ℤ} (h1 : star p * q = b + α)
+    (h2 : q * star p = b + β) : p * α = β * p ∧ q * α = β * q := by
+  have hp : p * (b + α) = (b + β) * p := by
+    rw [← h1, ← h2, ← mul_assoc p, mul_assoc q, self_mul_star, star_mul_self, coe_commutes]
+  have hq : q * (b + α) = (b + β) * q := by rw [← h1, ← h2, mul_assoc]
+  simp only [mul_add, add_mul, Int.cast_comm, add_right_inj] at hp hq
+  exact ⟨hp, hq⟩
+
+-- A frame spans not just the rational intertwiner plane, but its full integral lattice.
+private theorem frame_spans {m : ℕ} (hs : Squarefree m) (hm : 0 < m)
+    (hr : m % 4 = 1 ∨ m % 4 = 2) {x y z : ℤ} (he : x ^ 2 + y ^ 2 + z ^ 2 = (m : ℤ))
+    {p q t β : Hq} (hp : p ∈ H) (hq : q ∈ H) (ht : t ∈ H) (hβ : star β = -β)
+    {b : ℤ} (h1 : star p * q = b + pureVec x y z) (h2 : q * star p = b + β)
+    (hT : t * pureVec x y z = β * t) : ∃ i j : ℤ, t = mix p q i j := by
+  have hp0 : p ≠ 0 := by
+    rintro rfl; simp only [star_zero, zero_mul] at h1
+    have hI := congrArg QuaternionAlgebra.imI h1; have hJ := congrArg QuaternionAlgebra.imJ h1
+    have hK := congrArg QuaternionAlgebra.imK h1
+    have hx : x = 0 := by simpa [pureVec] using hI.symm
+    have hy : y = 0 := by simpa [pureVec] using hJ.symm
+    have hz : z = 0 := by simpa [pureVec] using hK.symm
+    simp [hx, hy, hz] at he; omega
+  have hαstar : star (pureVec x y z) = -pureVec x y z := Quaternion.star_eq_neg.mpr rfl
+  have hP := (intertwines h1 h2).1
+  have hP' : star p * β = pureVec x y z * star p := by
+    simpa [hαstar, hβ, neg_mul, mul_neg] using (congrArg star hP).symm
+  have hc : (star p * t) * pureVec x y z = pureVec x y z * (star p * t) := by
+    rw [mul_assoc, hT, ← mul_assoc, hP', mul_assoc]
+  obtain ⟨A, J, hj⟩ := int_centralizer hs hm hr he (H.mul_mem (star_closed hp) ht) hc
+  let r := t - (J : ℚ) • q
+  have rH : r ∈ H := by
+    apply H.sub_mem ht
+    rw [← coe_mul_eq_smul, coe_intCast]
+    exact H.mul_mem (J : H).property hq
+  have hsc : star p * r = ((A - (J : ℚ) * b : ℚ) : Hq) := by
+    dsimp [r]; rw [mul_sub, Algebra.mul_smul_comm, h1, hj, smul_add]
+    ext <;> simp [pureVec]
+  let coeff : ℚ := (A - (J : ℚ) * b) / normSq p
+  have hn : normSq p ≠ 0 := normSq_ne_zero.mpr hp0
+  have er : r = coeff • p := by
+    apply mul_left_cancel₀ (star_ne_zero.mpr hp0)
+    rw [hsc, Algebra.mul_smul_comm, star_mul_self, smul_coe]
+    exact congrArg (fun s : ℚ => (s : Hq)) (div_mul_cancel₀ _ hn).symm
+  have qpr : star q * p = (b : Hq) - pureVec x y z := by
+    simpa [hαstar, sub_eq_add_neg] using congrArg star h1
+  have er' : star q * r = (⟨coeff * b, (-coeff) * x, (-coeff) * y, (-coeff) * z⟩ : Hq) := by
+    rw [er, Algebra.mul_smul_comm, qpr]; ext <;> simp [pureVec]
+  obtain ⟨_, K, hK⟩ := plane_integral hr hs he (er' ▸ H.mul_mem (star_closed hq) rH)
+  refine ⟨-K, J, ?_⟩
+  have hcoeff : coeff = (-K : ℤ) := by push_cast; linarith
+  rw [mix, ← hcoeff, ← er]; dsimp [r]; abel
+
+open MetaMathlibExt BinaryQuadraticForm
+
+private def midVal (a b c i j k l : ℤ) : ℤ := a * i * k + b * (i * l + j * k) + c * j * l
+private def quadVal (a b c i j : ℤ) : ℤ := a * i ^ 2 + 2 * b * i * j + c * j ^ 2
+
+private theorem mix_norm (p q : Hq) (i j : ℤ) :
+    normSq (mix p q i j) = normSq p * i ^ 2 + 2 * (star p * q).re * i * j + normSq q * j ^ 2 := by
+  simp [mix, normSq_def']; ring
+
+private theorem mixed_products (p q : Hq) (i j k l : ℤ) :
+    let dot := (star p * q).re
+    let b' := normSq p * i * k + dot * (i * l + j * k) + normSq q * j * l
+    let det : ℚ := i * l - j * k
+    star (mix p q i j) * mix p q k l = (b' : Hq) + det • (star p * q).im ∧
+      mix p q k l * star (mix p q i j) = (b' : Hq) + det • (q * star p).im := by
+  constructor <;> ext <;> simp [mix, normSq_def'] <;> ring
+
+-- The products in the two orders record the base vector and its partner; the norms and their
+-- common real part give the three coefficients of the binary form.
+private def CoordFrame (α β : Hq) (a b c : ℤ) (p q : Hq) : Prop :=
+  normSq p = a ∧ normSq q = c ∧ star p * q = b + α ∧ q * star p = b + β
+
+private theorem im_scalar_add {p : Hq} (h : p.re = 0) (b : ℤ) : ((b : Hq) + p).im = p := by
+  ext <;> simp [h]
+
+private theorem change_frame {α β p q : Hq} (hα : α.re = 0) (hβ : β.re = 0) {a b c : ℤ}
+    (h : CoordFrame α β a b c p q) (i j k l : ℤ) :
+    let D : ℚ := (i * l - j * k : ℤ)
+    CoordFrame (D • α) (D • β) (quadVal a b c i j) (midVal a b c i j k l)
+      (quadVal a b c k l) (mix p q i j) (mix p q k l) := by
+  obtain ⟨hp, hq, hR, hL⟩ := h
+  have hd : (star p * q).re = b := by rw [hR]; simp [hα]
+  have hP := mixed_products p q i j k l
+  simp only [hp, hq, hR, hL, im_scalar_add hα, im_scalar_add hβ, Quaternion.re_add,
+    Quaternion.re_intCast, hα, add_zero] at hP
+  have hm' : (midVal a b c i j k l : ℚ) =
+      (a : ℚ) * i * k + b * ((i : ℚ) * l + (j : ℚ) * k) + c * j * l := by
+    simp [midVal]
+  have hd' : ((i * l - j * k : ℤ) : ℚ) = (i : ℚ) * l - (j : ℚ) * k := by push_cast; rfl
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [mix_norm, hp, hq, hd]; push_cast [quadVal]; ring
+  · rw [mix_norm, hp, hq, hd]; push_cast [quadVal]; ring
+  · rw [← Quaternion.coe_intCast (R := ℚ), hm', hd']; exact hP.1
+  · rw [← Quaternion.coe_intCast (R := ℚ), hm', hd']; exact hP.2
+
+private def admitsFrame (α β : Hq) (F : ℤ × ℤ × ℤ) : Prop :=
+  ∃ (p q : H) (b : ℤ), F.2.1 = 2 * b ∧ CoordFrame α β F.1 b F.2.2 p q
+
+private theorem transform_admits {α β : Hq} (hα : α.re = 0) (hβ : β.re = 0) {F G : ℤ × ℤ × ℤ}
+    (hFG : ProperlyEquivalent F G) (hr : admitsFrame α β F) : admitsFrame α β G := by
+  obtain ⟨a, b₂, c⟩ := F
+  obtain ⟨p, q, b, rfl, h⟩ := hr
+  obtain ⟨i, k, j, l, hdet, rfl⟩ := properlyEquivalent_iff_exists.mp hFG
+  have h' := change_frame hα hβ h i j k l
+  dsimp only at h'; rw [show i * l - j * k = 1 by linarith, Int.cast_one, one_smul, one_smul] at h'
+  refine ⟨⟨_, mix_mem p.2 q.2 i j⟩, ⟨_, mix_mem p.2 q.2 k l⟩, midVal a b c i j k l, ?_, ?_⟩
+  · dsimp [midVal]; ring
+  · simpa only [quadVal, mul_comm j k] using h'
+
+-- Two frames for the same pair of vectors differ by an integral change of basis.
+-- The common nonzero imaginary part forces the determinant to be +1.
+private theorem admitting_equiv {m : ℕ} (hs : Squarefree m) (hm : 0 < m)
+    (hr : m % 4 = 1 ∨ m % 4 = 2) {x y z : ℤ} (he : x ^ 2 + y ^ 2 + z ^ 2 = (m : ℤ))
+    {β : Hq} (hβ : β.re = 0) (hst : star β = -β) {F G : ℤ × ℤ × ℤ}
+    (hF : admitsFrame (pureVec x y z) β F) (hG : admitsFrame (pureVec x y z) β G) :
+    ProperlyEquivalent F G := by
+  obtain ⟨a, bb, c⟩ := F
+  obtain ⟨a', bb', c'⟩ := G
+  obtain ⟨p, q, b, rfl, h⟩ := hF
+  obtain ⟨p', q', b', rfl, k⟩ := hG
+  have hh := intertwines k.2.2.1 k.2.2.2
+  obtain ⟨i, j, ep⟩ := frame_spans hs hm hr he p.2 q.2 p'.2 hst h.2.2.1 h.2.2.2 hh.1
+  obtain ⟨u, v, eq⟩ := frame_spans hs hm hr he p.2 q.2 q'.2 hst h.2.2.1 h.2.2.2 hh.2
+  have g := change_frame (show (pureVec x y z).re = 0 from rfl) hβ h i j u v
+  dsimp only at g
+  rw [← ep, ← eq] at g
+  have aEq : quadVal a b c i j = a' := by exact_mod_cast g.1.symm.trans k.1
+  have cEq : quadVal a b c u v = c' := by exact_mod_cast g.2.1.symm.trans k.2.1
+  have e := g.2.2.1.symm.trans k.2.2.1
+  have bEq : midVal a b c i j u v = b' := by
+    have := congrArg QuaternionAlgebra.re e
+    simpa [pureVec] using this
+  have hd : i * v - j * u = 1 := by
+    rw [bEq, add_right_inj] at e
+    have ei := congrArg QuaternionAlgebra.imI e; have ej := congrArg QuaternionAlgebra.imJ e
+    have ek := congrArg QuaternionAlgebra.imK e
+    change ((i * v - j * u : ℤ) : ℚ) * x = x at ei
+    change ((i * v - j * u : ℤ) : ℚ) * y = y at ej
+    change ((i * v - j * u : ℤ) : ℚ) * z = z at ek
+    have eI : (i * v - j * u) * x = x := by exact_mod_cast ei
+    have eJ : (i * v - j * u) * y = y := by exact_mod_cast ej
+    have eK : (i * v - j * u) * z = z := by exact_mod_cast ek
+    obtain ⟨A, B, C, eb⟩ := primitive_coords hs he
+    linear_combination A * eI + B * eJ + C * eK - (i * v - j * u - 1) * eb
+  refine properlyEquivalent_iff_exists.mpr ⟨i, u, j, v, by linarith, ?_⟩
+  dsimp [quadVal, midVal] at aEq bEq cEq ⊢
+  exact Prod.ext aEq.symm (Prod.ext (by linear_combination -2 * bEq) cEq.symm)
+
+private abbrev Sphere (m : ℕ) := {v : Hq // v ∈ H ∧ v.re = 0 ∧ normSq v = m}
+private abbrev Forms (m : ℕ) := ↑(reducedFormsOfDiscriminant (-4 * m))
+private abbrev Rot := {u : Hq // u ∈ H ∧ normSq u = 1}
+
+private theorem pure_norm (x y z : ℤ) :
+    normSq (pureVec x y z) = ((x ^ 2 + y ^ 2 + z ^ 2 : ℤ) : ℚ) := by
+  simp [pureVec, normSq_def', pow_two]
+
+private theorem pure_add_norm {v : Hq} (hv : v.re = 0) (b : ℤ) :
+    normSq ((b : Hq) + v) = (b : ℚ) ^ 2 + normSq v := by simp [normSq_add, hv, normSq_intCast]
+
+private theorem re_same (p q : Hq) : (q * star p).re = (star p * q).re := by
+  simp [mul_comm]
+
+private theorem disc_frame {m : ℕ} {α : Hq} (hα : α.re = 0) (hn : normSq α = m)
+    (p q : H) (b : ℤ) (h : star (p : Hq) * q = b + α) : zNorm p * zNorm q - b ^ 2 = (m : ℤ) := by
+  have e := congrArg normSq h
+  simp only [map_mul, normSq_star, pure_add_norm hα, hn] at e
+  exact_mod_cast (show (zNorm p : ℚ) * (zNorm q : ℚ) - (b : ℚ) ^ 2 = m by
+    rw [zNorm_cast, zNorm_cast]; linarith)
+
+private theorem point_for_form {m : ℕ} (hr : m % 4 = 1 ∨ m % 4 = 2) (hs : Squarefree m)
+    {x y z : ℤ} (he : x ^ 2 + y ^ 2 + z ^ 2 = (m : ℤ)) (F : Forms m) : ∃ v : Sphere m,
+      admitsFrame (pureVec x y z) v.val F.val := by
+  rcases F with ⟨⟨a, B, c⟩, hf⟩
+  obtain ⟨hred, hD⟩ := GaussClassNumberTotient.mem_reducedForms.mp hf
+  change discrim a B c = -4 * (m : ℤ) at hD
+  have hd : IsFundamentalDiscriminant (discrim a B c) := by
+    rw [hD]; exact .inr ⟨-(m : ℤ), by ring, by simpa [← Int.squarefree_natAbs] using hs, by omega⟩
+  have hg := gcd_eq_one_of_isFundamentalDiscriminant hd
+  obtain ⟨b, rfl⟩ : ∃ b, B = 2 * b := by
+    have heven : Even (B ^ 2) := ⟨2 * (a * c - m), by unfold discrim at hD; linarith⟩
+    have hB : Even B := (Int.even_pow.mp heven).1
+    exact ⟨B / 2, by obtain ⟨k, hk⟩ := hB; omega⟩
+  have hdet : a * c - b ^ 2 = (m : ℤ) := by unfold discrim at hD; nlinarith
+  obtain ⟨p, q, hp, hq, e⟩ := represent_form he hdet hred.pos hg
+  let v := (q : Hq) * star (p : Hq) - b
+  have ev : (q : Hq) * star (p : Hq) = (b : Hq) + v := by dsimp [v]; abel
+  have v0 : v.re = 0 := by
+    change ((q : Hq) * star (p : Hq)).re - (b : ℚ) = 0
+    rw [re_same, e]; simp [pureVec]
+  have vm : v ∈ H := H.sub_mem (H.mul_mem q.2 (star_closed p.2)) (b : H).property
+  have hN := congrArg normSq ev
+  simp only [map_mul, normSq_star, pure_add_norm v0, ← zNorm_cast, hp, hq] at hN
+  have eD : (a : ℚ) * c - (b : ℚ) ^ 2 = m := by exact_mod_cast hdet
+  exact ⟨⟨v, vm, v0, by linarith⟩, p, q, b, rfl, by simpa [← zNorm_cast] using hp,
+    by simpa [← zNorm_cast] using hq, e, ev⟩
+
+private theorem form_for_point {m : ℕ} (hm : 0 < m) {x y z : ℤ}
+    (he : x ^ 2 + y ^ 2 + z ^ 2 = (m : ℤ))
+    (v : Sphere m) : ∃ F : Forms m, admitsFrame (pureVec x y z) v.val F.val := by
+  obtain ⟨X, Y, Z, e⟩ := pure_coords v.2.1 v.2.2.1
+  have hN := v.2.2.2; rw [e, pure_norm] at hN
+  obtain ⟨p, q, b, hR, hL⟩ := common_frame x y z X Y Z (he ▸ (by exact_mod_cast hN))
+  have hN0 : normSq (pureVec x y z) = (m : ℚ) := by rw [pure_norm, he]; norm_cast
+  have d := disc_frame rfl hN0 p q b hR
+  let F := (zNorm p, 2 * b, zNorm q)
+  have hd : discrim F.1 F.2.1 F.2.2 = -4 * (m : ℤ) := by
+    dsimp [F, discrim]; linear_combination -4 * d
+  have ha : 0 < zNorm p := by
+    have := norm_nonneg p
+    by_contra! hn; have e0 : zNorm p = 0 := by omega
+    rw [e0, zero_mul] at d; nlinarith [sq_nonneg b]
+  obtain ⟨G, hFG, hred⟩ := GaussClassNumberTotient.exists_reduced F ha (by rw [hd]; omega)
+  have hmem := GaussClassNumberTotient.mem_reducedForms.mpr ⟨hred, hFG.discrim_eq.trans hd⟩
+  refine ⟨⟨G, hmem⟩, transform_admits (show (pureVec x y z).re = 0 from rfl) v.2.2.1 hFG ?_⟩
+  exact ⟨p, q, b, rfl, (zNorm_cast p).symm, (zNorm_cast q).symm, hR, e ▸ hL⟩
+
+private def hstar (p : H) : H := ⟨star (p : Hq), star_closed p.2⟩
+
+private theorem pair_contains {α : Hq} (hα : α ∈ H) (hstarα : star α = -α)
+    {a b : ℤ} (p q : H) (ha : normSq (p : Hq) = a) (hR : star (p : Hq) * q = b + α) :
+    ∀ t ∈ Ideal.span {(a : H), ⟨(b : Hq) - α, H.sub_mem (b : H).2 hα⟩},
+      ∃ s : H, t = s * p := by
+  have e1 : (a : H) = hstar p * p := Subtype.ext (by
+    change (a : Hq) = star (p : Hq) * p
+    rw [star_mul_self, ha]; rfl)
+  have e2 : (⟨(b : Hq) - α, H.sub_mem (b : H).2 hα⟩ : H) = hstar q * p := Subtype.ext (by
+    simpa [hstar, hstarα, sub_eq_add_neg] using (congrArg star hR).symm)
+  intro t ht
+  obtain ⟨s, u, rfl⟩ := Ideal.mem_span_pair.mp ht
+  exact ⟨s * hstar p + u * hstar q, by rw [e1, e2, add_mul, mul_assoc, mul_assoc]⟩
+
+private theorem tag_norm {a : ℤ} (ha : 0 < a) {p t : H} (h : zNorm p = a) (he : zNorm (t * p) = a) :
+    normSq (t : Hq) = 1 := by
+  rw [zNorm_mul, h] at he
+  have ht : zNorm t = 1 := mul_right_cancel₀ ha.ne' (he.trans (one_mul a).symm)
+  rw [← zNorm_cast, ht]; norm_num
+
+private theorem rotation_exists {m : ℕ} {α β γ : Hq} (hα : α ∈ H) (hα₀ : α.re = 0)
+    (hstarα : star α = -α) (F : Forms m)
+    (hprim : Int.gcd (Int.gcd F.val.1 F.val.2.1 : ℤ) F.val.2.2 = 1)
+    (hf : admitsFrame α β F.val) (hg : admitsFrame α γ F.val) :
+    ∃ u : Rot, (u : Hq) * β * star (u : Hq) = γ := by
+  rcases F with ⟨⟨a, bb, c⟩, hform⟩
+  have hpos := (GaussClassNumberTotient.mem_reducedForms.mp hform).1.pos
+  obtain ⟨p, q, b, rfl, hp, hq, hR, hL⟩ := hf
+  obtain ⟨p', q', b', eb, hp', hq', hR', hL'⟩ := hg
+  dsimp only at *
+  have eB : b' = b := by omega
+  subst b'
+  let w : H := ⟨(b : Hq) - α, H.sub_mem (b : H).2 hα⟩
+  have eW : (w : Hq) = star ((b : Hq) + α) := by simp [w, hstarα, sub_eq_add_neg]
+  have hN : zNorm w = a * c := by
+    apply (Int.cast_inj (α := ℚ)).mp
+    rw [zNorm_cast, eW, normSq_star, ← hR, map_mul, normSq_star, hp, hq, Int.cast_mul]
+  obtain ⟨g, hg0, gn, _⟩ := primitive_generator hpos w hN (by simp [w, hα₀]) hprim
+  obtain ⟨s, es⟩ := pair_contains hα hstarα p q hp hR g hg0
+  obtain ⟨t, et⟩ := pair_contains hα hstarα p' q' hp' hR' g hg0
+  have hs := tag_norm hpos ((Int.cast_inj (α:=ℚ)).mp ((zNorm_cast p).trans hp)) (es ▸ gn)
+  have ht := tag_norm hpos ((Int.cast_inj (α:=ℚ)).mp ((zNorm_cast p').trans hp')) (et ▸ gn)
+  let u : Hq := star (t : Hq) * (s : Hq)
+  have hu : normSq u = 1 := by simp [u, ht, hs]
+  have ep : (p':Hq) = u * (p : Hq) := by
+    have e : (s : Hq) * (p : Hq) = (t : Hq) * (p':Hq) := congrArg Subtype.val (es.symm.trans et)
+    simp [u, mul_assoc, e, ← mul_assoc (star (t : Hq)), star_mul_self, ht]
+  have eq : (q':Hq) = u * (q : Hq) := by
+    have hp₀ : (p' : Hq) ≠ 0 := by
+      intro h
+      rw [h, map_zero] at hp'
+      exact hpos.ne' (by exact_mod_cast hp'.symm)
+    apply mul_left_cancel₀ (star_ne_zero.mpr hp₀)
+    rw [hR', ← hR, ep, star_mul, mul_assoc, ← mul_assoc (star u), star_mul_self, hu]; simp
+  refine ⟨⟨u, H.mul_mem (star_closed t.2) s.2, hu⟩, ?_⟩
+  have h' : (b : Hq) + γ = u * ((b : Hq) + β) * star u := by
+    rw [← hL', ← hL, ep, eq, star_mul]; simp [mul_assoc]
+  have hb : u * (b : Hq) * star u = (b : Hq) := by
+    rw [← Int.cast_comm, mul_assoc, self_mul_star, hu]; simp
+  rw [mul_add, add_mul, hb, add_right_inj] at h'; exact h'.symm
+
+private theorem rot_card : Nat.card Rot = 24 := by
+  let T := {q : Hq | q ∈ H ∧ normSq q = 1}
+  change T.ncard = 24
+  have h := card_hurwitz_norm_eq 1 (by decide)
+  simp only [Nat.cast_one, Nat.divisors_one, Finset.filter_singleton, show Odd (1 : ℕ) by decide,
+    ite_true, Finset.sum_singleton, mul_one] at h
+  convert h using 2
+  ext q
+  change (q ∈ H ∧ normSq q = 1) ↔ _
+  rw [mem_hurwitzOrder_iff]
+  simp only [Set.mem_ofPred_eq, and_congr_left_iff]
+  intro _
+  constructor
+  · rintro (⟨a, b, c, d, rfl⟩ | ⟨a, b, c, d, rfl⟩)
+    · left; exact ⟨_, _, _, _, rfl, rfl, rfl, rfl⟩
+    · right; exact ⟨_, _, _, _, rfl, rfl, rfl, rfl⟩
+  · rintro (⟨a, b, c, d, ha, hb, hc, hd⟩ | ⟨a, b, c, d, ha, hb, hc, hd⟩)
+    · left; exact ⟨_, _, _, _, Quaternion.ext _ _ ha hb hc hd⟩
+    · right; exact ⟨_, _, _, _, Quaternion.ext _ _ ha hb hc hd⟩
+
+private abbrev reps (m : ℕ) :=
+  ((((Finset.Icc (-(m : ℤ)) (m : ℤ)) ×ˢ Finset.Icc (-(m : ℤ)) (m : ℤ)) ×ˢ
+    Finset.Icc (-(m : ℤ)) (m : ℤ)).filter (fun p ↦ p.1.1 ^ 2 + p.1.2 ^ 2 + p.2 ^ 2 = (m : ℤ)))
+
+private noncomputable def sphereEquiv (m : ℕ) : ↑(reps m) ≃ Sphere m := by
+  let f (r : ↑(reps m)) : Sphere m := ⟨pureVec r.1.1.1 r.1.1.2 r.1.2, pure_mem .., rfl, by
+    rw [pure_norm, (Finset.mem_filter.mp r.2).2]; norm_cast⟩
+  apply Equiv.ofBijective f
+  constructor
+  · rintro ⟨⟨⟨x, y⟩, z⟩, _⟩ ⟨⟨⟨X, Y⟩, Z⟩, _⟩ e
+    have hI := congrArg (fun v : Sphere m ↦ v.1.imI) e
+    have hJ := congrArg (fun v : Sphere m ↦ v.1.imJ) e
+    have hK := congrArg (fun v : Sphere m ↦ v.1.imK) e
+    apply Subtype.ext; simpa [f, pureVec] using And.intro (And.intro hI hJ) hK
+  · intro v
+    obtain ⟨x, y, z, h⟩ := pure_coords v.2.1 v.2.2.1
+    have hn := v.2.2.2; rw [h, pure_norm] at hn
+    have he : x ^ 2 + y ^ 2 + z ^ 2 = (m : ℤ) := by exact_mod_cast hn
+    have bound (t : ℤ) (ht : t ^ 2 ≤ (m : ℤ)) : t ∈ Finset.Icc (-(m : ℤ)) (m : ℤ) := by
+      rw [Finset.mem_Icc]
+      exact ⟨by nlinarith [Int.le_self_sq (-t)], (Int.le_self_sq t).trans ht⟩
+    refine ⟨⟨((x, y), z), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_product.mpr
+      ⟨bound _ (by nlinarith [sq_nonneg y, sq_nonneg z]),
+        bound _ (by nlinarith [sq_nonneg x, sq_nonneg z])⟩,
+      bound _ (by nlinarith [sq_nonneg x, sq_nonneg y])⟩, he⟩⟩, Subtype.ext h.symm⟩
+
+private theorem re_swap (p q : Hq) : (p * q).re = (q * p).re := by simp [mul_comm]
+
+private def rotate {m : ℕ} (u : Rot) (w : Sphere m) : Sphere m :=
+  ⟨u.val * w.val * star u.val, H.mul_mem (H.mul_mem u.2.1 w.2.1) (star_closed u.2.1), by
+    rw [re_swap, ← mul_assoc, star_mul_self, u.2.2, coe_one, one_mul, w.2.2.1], by
+    simp only [map_mul, normSq_star, u.2.2, w.2.2.2, one_mul, mul_one]⟩
+
+private def flip (u : Rot) : Rot := ⟨-u.val, H.neg_mem u.2.1, by simp [u.2.2]⟩
+
+private theorem flip_ne (u : Rot) : u ≠ flip u := by
+  intro h
+  have e : u.val = -u.val := congrArg Subtype.val h
+  have hn := u.2.2
+  have h0 (f : Hq → ℚ) (hf : f (-u.val) = -f u.val) : f u.val = 0 :=
+    CharZero.eq_neg_self_iff.mp ((congrArg f e).trans hf)
+  have uz : u.val = 0 := Quaternion.ext _ _ (h0 _ (by simp))
+    (h0 _ (by simp)) (h0 _ (by simp)) (h0 _ (by simp))
+  rw [uz, map_zero] at hn; norm_num at hn
+
+private theorem rotate_flip {m : ℕ} (u : Rot) (v : Sphere m) : rotate (flip u) v = rotate u v :=
+  Subtype.ext (by simp [rotate, flip])
+
+private theorem rotate_admits {m : ℕ} {α : Hq} (v : Sphere m) (F : Forms m)
+    (h : admitsFrame α v.val F.val) (u : Rot) : admitsFrame α (rotate u v).val F.val := by
+  let U : H := ⟨u.val, u.2.1⟩
+  obtain ⟨p, q, b, e, hp, hq, hR, hL⟩ := h
+  refine ⟨U * p, U * q, b, e, ?_, ?_, ?_, ?_⟩
+  · simpa [U, u.2.2] using hp
+  · simpa [U, u.2.2] using hq
+  · change star (u.val * (p : Hq)) * (u.val * (q : Hq)) = _
+    rw [star_mul, mul_assoc, ← mul_assoc (star u.val), star_mul_self, u.2.2, coe_one, one_mul, hR]
+  · change u.val * (q : Hq) * star (u.val * (p : Hq)) = (b : Hq) + u.val * v.val * star u.val
+    rw [star_mul, ← mul_assoc (u.val * (q : Hq)), mul_assoc u.val, hL, mul_add, add_mul,
+      ← Int.cast_comm, mul_assoc (b : Hq), self_mul_star, u.2.2, coe_one, mul_one]
+
+private theorem rotation_fiber {m : ℕ} (hs : Squarefree m) (hm : 1 < m) (hr : m % 4 = 1 ∨ m % 4 = 2)
+    {u t : Rot} {v : Sphere m} (he : rotate u v = rotate t v) : u = t ∨ u = flip t := by
+  let w := star t.val * u.val
+  have hw : w ∈ H := H.mul_mem (star_closed t.2.1) u.2.1
+  have hn : normSq w = 1 := by simp [w, u.2.2, t.2.2]
+  have comm : w * v.val = v.val * w := by
+    have e := congrArg (fun x : Sphere m ↦ star t.val * x.val * u.val) he
+    change star t.val * (u.val * v.val * star u.val) * u.val =
+      star t.val * (t.val * v.val * star t.val) * u.val at e
+    simpa only [w, mul_assoc, star_mul_self, ← mul_assoc (star t.val) t.val,
+      u.2.2, t.2.2, coe_one, one_mul, mul_one] using e
+  obtain ⟨x, y, z, ev⟩ := pure_coords v.2.1 v.2.2.1
+  have e := v.2.2.2; rw [ev, pure_norm] at e
+  have eqw := norm_one_commutant hs hm hr (by exact_mod_cast e) hw hn (ev ▸ comm)
+  have hmul : t.val * w = u.val := by
+    rw [show t.val * w = (t.val * star t.val) * u.val by dsimp [w]; rw [mul_assoc],
+      self_mul_star, t.2.2, coe_one, one_mul]
+  rcases eqw with h | h
+  · left; apply Subtype.ext; simpa [h] using hmul.symm
+  · right; apply Subtype.ext; simpa [h, flip] using hmul.symm
+
+-- Count pairs consisting of a reduced form and a norm-one Hurwitz quaternion. Every sphere
+-- point occurs twice: changing the sign of the quaternion does not change conjugation.
+private theorem squarefree_class_count (m : ℕ) (hs : Squarefree m) (hm : 1 < m)
+    (hr : m % 4 = 1 ∨ m % 4 = 2) :
+    threeSquareRepresentationCount m = 12 * gaussClassNumber (-4 * m) := by
+  classical
+  have hfund : IsFundamentalDiscriminant (-4 * (m : ℤ)) := .inr ⟨-(m : ℤ), by ring,
+    by simpa [← Int.squarefree_natAbs] using hs, by omega⟩
+  obtain ⟨x, y, z, hxyz⟩ := sphere_nonempty hr
+  let α := pureVec x y z
+  choose V had using point_for_form hr hs hxyz
+  let send (s : Forms m × Rot) : Sphere m := rotate s.2 (V s.1)
+  have had' (s : Forms m × Rot) : admitsFrame α (send s).val s.1.val :=
+    rotate_admits (V s.1) s.1 (had s.1) s.2
+  have tag {s t : Forms m × Rot} (e : send s = send t) : s.1 = t.1 := by
+    obtain ⟨_, h0, _⟩ := (send t).2
+    have hst : star (send t).val = -(send t).val := by ext <;> simp [h0]
+    have eqv := admitting_equiv hs (by omega) hr hxyz h0 hst (e ▸ had' s) (had' t)
+    exact Subtype.ext (GaussClassNumberTotient.eq_of_equiv_of_reduced
+      (GaussClassNumberTotient.mem_reducedForms.mp s.1.2).1
+      (GaussClassNumberTotient.mem_reducedForms.mp t.1.2).1 eqv)
+  have surj (v : Sphere m) : ∃ s, send s = v := by
+    obtain ⟨F, hf⟩ := form_for_point (by omega) hxyz v
+    have hh := GaussClassNumberTotient.mem_reducedForms.mp F.2
+    have hα₀ : α.re = 0 := rfl
+    obtain ⟨u, hu⟩ := rotation_exists (pure_mem x y z) hα₀ (Quaternion.star_eq_neg.mpr hα₀) F
+      (gcd_eq_one_of_isFundamentalDiscriminant (hh.2 ▸ hfund)) (had F) hf
+    exact ⟨(F, u), Subtype.ext hu⟩
+  let sphereFintype : Fintype (Sphere m) := Fintype.ofEquiv _ (sphereEquiv m)
+  have rotFinite : Finite Rot := Nat.finite_of_card_ne_zero (by rw [rot_card]; decide)
+  let rotFintype : Fintype Rot := Fintype.ofFinite _
+  have hfib (v : Sphere m) : (Finset.univ.filter fun s ↦ send s = v).card = 2 := by
+    obtain ⟨⟨F, u⟩, e⟩ := surj v
+    refine Finset.card_eq_two.mpr ⟨(F, u), (F, flip u), by simp [flip_ne], ?_⟩
+    ext ⟨G, t⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+      Finset.mem_singleton]
+    constructor
+    · intro et
+      have htag : G = F := tag (et.trans e.symm)
+      subst G
+      rcases rotation_fiber hs hm hr (et.trans e.symm) with h | h
+      · exact .inl (Prod.ext rfl h)
+      · exact .inr (Prod.ext rfl h)
+    · rintro (he | he)
+      · rw [he, e]
+      · rw [he]; exact (rotate_flip u (V F)).trans e
+  have hc := Finset.card_eq_sum_card_fiberwise (f := send) (s := Finset.univ) (t := Finset.univ)
+    (fun _ _ ↦ Finset.mem_univ _)
+  simp only [hfib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_prod] at hc
+  have hRot : Fintype.card Rot = 24 := by rw [← Nat.card_eq_fintype_card]; exact rot_card
+  have hV : Fintype.card (Sphere m) = threeSquareRepresentationCount m :=
+    (Fintype.card_congr (sphereEquiv m)).symm.trans (Fintype.card_coe _)
+  have hF : Fintype.card (Forms m) = gaussClassNumber (-4 * m) := (Fintype.card_coe _).trans
+    (card_reducedFormsOfDiscriminant_of_isFundamental ⟨by omega, hfund⟩)
+  have hcount : gaussClassNumber (-4 * (m : ℤ)) * 24 = threeSquareRepresentationCount m * 2 := by
+    simpa only [hRot, hF, hV, Nat.cast_id] using hc
+  omega
+
+private theorem reducedData {n : ℕ} {a b c : ℤ}
+    (hd : discrim a b c = -(4 * (n : ℤ))) (hr : BinaryQuadraticForm.IsGaussReduced a b c) :
+    ((4 * (n : ℤ) + b ^ 2) / (4 * a) = c) ∧
+      (1 ≤ a ∧ a ≤ 4 * (n : ℤ)) ∧ -(4 * (n : ℤ)) ≤ b ∧ b ≤ 4 * (n : ℤ) := by
+  have ha := hr.pos
+  have hh := hr.le
+  have hb := abs_le.mp hr.abs_le
+  have hbb := sq_le_sq' hb.1 hb.2
+  have hac := mul_le_mul_of_nonneg_left hh ha.le
+  have hc := mul_le_mul_of_nonneg_right (show (1 : ℤ) ≤ a by omega) (show 0 ≤ c by omega)
+  simp only [one_mul] at hc
+  unfold discrim at hd
+  have hc' : c ≤ 4 * (n : ℤ) := by nlinarith
+  refine ⟨?_, ⟨by omega, by omega⟩, by omega, by omega⟩
+  rw [show 4 * (n : ℤ) + b ^ 2 = 4 * a * c by linarith, Int.mul_ediv_cancel_left _ (by omega)]
+
+private theorem hurwitz_eq_split {n : ℕ} (hn : 0 < n) :
+    hurwitzClassNumber (4 * n) = kroneckerFOdd n + kroneckerFEven n := by
+  classical
+  rw [kroneckerFOdd, kroneckerFEven]
+  simp_rw [← Int.not_odd_iff_even, ← not_or]
+  rw [Finset.sum_filter_add_sum_filter_not]
+  simp only [hurwitzClassNumber, show 4 * n ≠ 0 by omega, mul_mod_right, reduceCtorEq,
+    or_self, ite_false, Nat.cast_mul, Nat.cast_ofNat]
+  refine Finset.sum_bij (fun (a, b) _ ↦ (a, b, (4 * (n : ℤ) + b ^ 2) / (4 * a))) ?_ ?_ ?_ ?_
+  · rintro ⟨a, b⟩ h
+    obtain ⟨_, hd, hr⟩ := Finset.mem_filter.mp h
+    exact GaussClassNumberTotient.mem_reducedForms.mpr ⟨hr, by simpa using hd⟩
+  · rintro ⟨a, b⟩ _ ⟨a', b'⟩ _ he
+    simpa using congrArg (fun q : ℤ × ℤ × ℤ ↦ (q.1, q.2.1)) he
+  · rintro ⟨a, b, c⟩ h
+    obtain ⟨hr, hd⟩ := GaussClassNumberTotient.mem_reducedForms.mp h
+    change discrim a b c = -4 * (n : ℤ) at hd
+    rw [neg_mul] at hd
+    obtain ⟨hc, ha, hb⟩ := reducedData hd hr
+    refine ⟨(a, b), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
+      ⟨Finset.mem_Icc.mpr ha, Finset.mem_Icc.mpr hb⟩, ?_⟩, ?_⟩ <;> simp [hc, hd, hr]
+  · rintro ⟨a, b⟩ _
+    by_cases hab : a = b
+    · subst b; simp [reducedFormWeight, and_comm]
+    · simp [reducedFormWeight, hab, Ne.symm hab, and_comm]
+
+private theorem eval_odd_core {g f : ℕ} (hg : Odd g) (hs : Squarefree g)
+    (hg4 : g % 4 = 1) (hf : Odd f) :
+    hurwitzClassNumber (4 * (g * f ^ 2)) = (if g = 1 then 1 / 2 else 1 : ℚ) *
+      (kroneckerClassMultiplier (-4 * g) f * (gaussClassNumber (-4 * g) : ℚ)) := by
+  have h := kroneckerFOdd_kroneckerFEven_eq_classNumber (g * f ^ 2) 0 g f (by simp) hg hs hf
+  dsimp only at h
+  have hD : kroneckerDiscriminant 0 g = -4 * g := by simp [kroneckerDiscriminant, hg4]
+  have hpos := Nat.pos_of_ne_zero hs.ne_zero
+  have hfpos : 0 < f := by have := Nat.odd_iff.mp hf; omega
+  rw [hurwitz_eq_split (by positivity)]
+  by_cases h1 : g = 1
+  · obtain ⟨ho, he⟩ := h.1 (by decide) h1
+    rw [ho, he, hD, ite_eq_left h1]; norm_num
+  · obtain ⟨ho, he⟩ := h.2.2.1 (by decide) hg4 h1
+    rw [ho, he, hD, ite_eq_right h1]; norm_num
+
+private theorem eval_even_core {g f : ℕ} (hg : Odd g) (hs : Squarefree g) (hf : Odd f) :
+    hurwitzClassNumber (4 * (2 * g * f ^ 2)) =
+      kroneckerClassMultiplier (-4 * (2 * g)) f * (gaussClassNumber (-4 * (2 * g)) : ℚ) := by
+  have h := kroneckerFOdd_kroneckerFEven_eq_classNumber (2 * g * f ^ 2) 1 g f (by simp) hg hs hf
+  obtain ⟨ho, he⟩ := h.2.2.2.2.2 (by decide)
+  have hgpos := Nat.pos_of_ne_zero hs.ne_zero
+  have hfpos : 0 < f := by have := Nat.odd_iff.mp hf; omega
+  rw [hurwitz_eq_split (by positivity), ho, he]
+  simp [kroneckerDiscriminant, show ¬Even (1 : ℕ) by decide, ← mul_assoc]
+
+private theorem conductor_one (D : ℤ) : kroneckerClassMultiplier D 1 = 1 := by
+  simp [kroneckerClassMultiplier]
+
+private theorem eval_core {m f : ℕ} (hs : Squarefree m) (hm : m % 4 = 1 ∨ m % 4 = 2)
+    (hf : Odd f) : hurwitzClassNumber (4 * (m * f ^ 2)) = kroneckerClassMultiplier (-4 * m) f *
+      ((if m = 1 then 1 / 2 else 1 : ℚ) * gaussClassNumber (-4 * m)) := by
+  rcases hm with ho | ht
+  · rw [eval_odd_core (Nat.odd_iff.mpr (by omega)) hs ho hf]; ring
+  · have heq : m = 2 * (m / 2) := by omega
+    generalize m / 2 = g at heq
+    obtain rfl := heq
+    rw [eval_even_core (Nat.odd_iff.mpr (by omega)) (Nat.squarefree_mul_iff.mp hs).2.2 hf,
+      ite_eq_right (by omega), one_mul, Nat.cast_mul, Nat.cast_ofNat]
+
+private def factorAt (D : ℤ) (p k : ℕ) : ℤ :=
+  (∑ i ∈ Finset.range (k + 1), (p : ℤ) ^ i) - jacobiSym D p * ∑ i ∈ Finset.range k, (p : ℤ) ^ i
+
+private theorem multiplier_step {D : ℤ} {p a k : ℕ} (hp : Prime p) (hpa : ¬ p ∣ a) (hk : 0 < k) :
+    kroneckerClassMultiplier D (p ^ k * a) = factorAt D p k * kroneckerClassMultiplier D a := by
+  have hc : (p ^ k).Coprime a := (hp.coprime_iff_not_dvd.mpr hpa).pow_left k
+  have hnot : p ∉ a.primeFactors := fun h ↦ hpa (dvd_of_mem_primeFactors h)
+  change (∏ q ∈ (p ^ k * a).primeFactors, factorAt D q ((p ^ k * a).factorization q)) =
+    factorAt D p k * ∏ q ∈ a.primeFactors, factorAt D q (a.factorization q)
+  rw [hc.primeFactors_mul, primeFactors_prime_pow hk.ne' hp, Finset.singleton_union,
+    Finset.prod_insert hnot, factorization_mul_of_coprime hc, hp.factorization_pow]
+  simp only [Finsupp.add_apply, Finsupp.single_eq_same, factorization_eq_zero_of_not_dvd hpa,
+    add_zero]
+  congr 1
+  refine Finset.prod_congr rfl fun q hq ↦ ?_
+  have hne : p ≠ q := fun he ↦ hnot (he ▸ hq)
+  simp [hne]
+
+-- The prime-power recursion on the three-square side has the same Euler factors as the
+-- conductor multiplier on the class-number side.
+private theorem r3_scale {m : ℕ} (hs : Squarefree m) (k : ℕ) (hk : Odd k) :
+    (threeSquareRepresentationCount (m * k ^ 2) : ℤ) =
+      kroneckerClassMultiplier (-4 * m) k * threeSquareRepresentationCount m := by
+  induction k using Nat.recOnPrimePow with
+  | zero => simp at hk
+  | one => simp [kroneckerClassMultiplier]
+  | prime_pow_mul a p k hp hpa hkpos ih =>
+    have ha := (Nat.odd_mul.mp hk).2
+    have hop : Odd p := Odd.of_dvd_nat (Nat.odd_mul.mp hk).1 (dvd_pow_self p hkpos.ne')
+    have hp3 : 3 ≤ p := by have := hp.two_le; have := Nat.odd_iff.mp hop; omega
+    have primeFact : Fact (Nat.Prime p) := ⟨hp⟩
+    have hc := hp.coprime_iff_not_dvd.mpr hpa
+    have hz : (Int.gcd (a : ℤ) (p : ℤ)) = 1 := by exact hc.symm
+    have hn : 1 ≤ m * a ^ 2 := Nat.mul_pos (Nat.pos_of_ne_zero hs.ne_zero)
+      (pow_pos (by have := Nat.odd_iff.mp ha; omega) _)
+    have hsq : ¬p ^ 2 ∣ m * a ^ 2 := fun h ↦
+      Nat.squarefree_iff_prime_squarefree.mp hs p hp (by
+        simpa only [← sq] using ((hc.pow_left 2).pow_right 2).dvd_of_dvd_mul_right h)
+    have hchar : legendreSym p (-(m * a ^ 2 : ℕ) : ℤ) = jacobiSym (-4 * m) p := by
+      rw [jacobiSym.legendreSym.to_jacobiSym, Nat.cast_mul, Nat.cast_pow, ← neg_mul,
+        jacobiSym.mul_left, jacobiSym.sq_one' hz, mul_one,
+        show -4 * (m : ℤ) = 4 * -m by ring, jacobiSym.mul_left, jacobiSym.at_four hop, one_mul]
+    have hg (j : ℕ) : ((p : ℤ) ^ j - 1) / ((p : ℤ) - 1) = ∑ i ∈ Finset.range j, (p : ℤ) ^ i :=
+      Int.ediv_eq_of_eq_mul_left (by omega) (geom_sum_mul (p : ℤ) j).symm
+    rw [show m * (p ^ k * a) ^ 2 = p ^ (2 * k) * (m * a ^ 2) by rw [mul_comm 2 k, pow_mul]; ring,
+      r3_legendre_recursion hp3 hn, ite_eq_right hsq, Nat.cast_zero, mul_zero, sub_zero,
+      hchar, hg, hg, multiplier_step hp hpa hkpos, ih ha]
+    change _ * (_ * _) = (_ * _) * _
+    rw [← mul_assoc]; rfl
+
+private theorem lift_one_core {m k : ℕ} (hs : Squarefree m) (hk : Odd k)
+    (h : m % 4 = 1 ∨ m % 4 = 2)
+    (hS : (threeSquareRepresentationCount m : ℚ) = 12 * hurwitzClassNumber (4 * m)) :
+    (threeSquareRepresentationCount (m * k ^ 2) : ℚ) =
+      12 * hurwitzClassNumber (4 * (m * k ^ 2)) := by
+  have hR : (threeSquareRepresentationCount (m * k ^ 2) : ℚ) =
+      kroneckerClassMultiplier (-4 * m) k * (threeSquareRepresentationCount m : ℚ) := by
+    exact_mod_cast r3_scale hs k hk
+  have hH : hurwitzClassNumber (4 * (m * k ^ 2)) =
+      kroneckerClassMultiplier (-4 * m) k * hurwitzClassNumber (4 * m) := by
+    have h1 := eval_core hs h (show Odd (1 : ℕ) by decide)
+    simp only [one_pow, mul_one, conductor_one, Int.cast_one, one_mul] at h1
+    rw [eval_core hs h hk, h1]
+  rw [hR, hH, hS]; ring
+
+/-- **Gauss's three-square formula, residues 1, 2, 5, 6 modulo 8.** For every positive natural
+number $n$ with $n \equiv 1$, $2$, $5$ or $6 \pmod 8$, the number $r_3(n)$ of ordered triples
+$(x, y, z)$ of integers with $x^2 + y^2 + z^2 = n$ equals $12 H(4n)$, where $H$ is the Hurwitz
+class number.
+
+Source: arXiv:2307.05244 `main.tex` lines 191-199 (span SHA-256
+    `39c31ed010dd887f8865ff9c7c36f814bf598c58f691b2954a6d0f62ad1fc1e2`). -/
+public theorem threeSquareRepresentationCount_eq_twelve_mul_hurwitzClassNumber_four_n
+    (n : ℕ) (hn : 0 < n)
+    (h : n % 8 = 1 ∨ n % 8 = 2 ∨ n % 8 = 5 ∨ n % 8 = 6) :
+    (threeSquareRepresentationCount n : ℚ) = 12 * hurwitzClassNumber (4 * n) := by
+  obtain ⟨m, k, hm, _, he, hs⟩ := Nat.sq_mul_squarefree_of_pos hn
+  have hk : Odd k := by
+    rcases Nat.even_or_odd k with ⟨t, ht⟩ | ho
+    · have : 4 ∣ n := ⟨t ^ 2 * m, by rw [← he, ht]; ring⟩
+      omega
+    · exact ho
+  have hk8 : k ^ 2 % 8 = 1 := by
+    have := Nat.odd_iff.mp hk
+    have h8 : k % 8 = 1 ∨ k % 8 = 3 ∨ k % 8 = 5 ∨ k % 8 = 7 := by omega
+    rcases h8 with e | e | e | e <;> rw [Nat.pow_mod, e]
+  have hmn : n % 8 = m % 8 := by rw [← he, Nat.mul_mod, hk8, one_mul, Nat.mod_mod]
+  rw [hmn] at h
+  rw [← he, mul_comm (k ^ 2) m]
+  have hm4 : m % 4 = 1 ∨ m % 4 = 2 := by omega
+  apply lift_one_core hs hk hm4
+  by_cases h1 : m = 1
+  · subst m; decide +kernel
+  have ev := eval_core hs hm4 (show Odd (1 : ℕ) by decide)
+  simp only [one_pow, mul_one, conductor_one, Int.cast_one, one_mul, ite_eq_right h1] at ev
+  rw [ev]
+  exact_mod_cast squarefree_class_count m hs (by omega) hm4
+
+end Nat

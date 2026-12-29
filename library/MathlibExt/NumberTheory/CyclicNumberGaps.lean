@@ -31,23 +31,23 @@ import MathlibExt.NumberTheory.ArithmeticFunction.GronwallSigmaLimsup
 /-!
 # Gaps between cyclic numbers
 
-We prove the little-o bound for consecutive cyclic-number gaps using inclusion–exclusion and
-Gronwall's bound on the sum of divisors. For a squarefree integer, failure to be cyclic gives
-a factorization of the form $p(pk+1)r$. Counting separately by small $k$ and small $r$ bounds
-these exceptions in a short interval. This argument gives the estimate unconditionally.
+The stated gap bound for consecutive cyclic numbers follows unconditionally from a short-interval
+sieve.
 -/
 
 open Asymptotics Filter Finset Topology
 
 namespace MetaMathlibExt.cyclicNumber_gap_isLittleO_of_riemannHypothesis
 
-private lemma prime_cyclic {p : ℕ} (hp : p.Prime) : IsCyclicNumber p := by
+/-- Every prime is a cyclic number. -/
+public lemma prime_cyclic {p : ℕ} (hp : p.Prime) : IsCyclicNumber p := by
   refine ⟨hp.pos, hp.coprime_iff_not_dvd.mpr ?_⟩
   rw [Nat.totient_prime hp]
   have := hp.two_le
   exact Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
 
-private lemma cyclic_of_squarefree {n : ℕ} (hn : 0 < n) (hs : Squarefree n)
+/-- A positive squarefree number is cyclic if no prime factor divides another minus one. -/
+public lemma cyclic_of_squarefree {n : ℕ} (hn : 0 < n) (hs : Squarefree n)
     (h : ∀ p q : ℕ, p.Prime → q.Prime → p ∣ n → q ∣ n → ¬p ∣ q - 1) :
     IsCyclicNumber n := by
   refine ⟨hn, Nat.coprime_of_dvd fun p hp hpn hpt ↦ ?_⟩
@@ -761,7 +761,8 @@ private lemma eventually_cyclic_mem_Ioc {ε : ℝ} (hε : 0 < ε) :
   nlinarith only [hlo.trans hhi, hsecond, hmain, hlower',
     div_pos hHpos (show 0 < 8 * C * L by positivity)]
 
-private lemma infinite_cyclic : (Set.ofPred IsCyclicNumber).Infinite :=
+/-- There are infinitely many cyclic numbers. -/
+public lemma infinite_cyclic : (Set.ofPred IsCyclicNumber).Infinite :=
   Nat.infinite_setOfPred_prime.mono fun _ hp ↦ prime_cyclic hp
 
 private lemma nth_cyclic_le_nth_prime (n : ℕ) : Nat.nth IsCyclicNumber n ≤ Nat.nth Nat.Prime n := by

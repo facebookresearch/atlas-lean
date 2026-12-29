@@ -20,13 +20,15 @@ whose total space is contractible: when $n - 1$ is odd, the exterior generator $
 
 - [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
 - [Cohomological Serre spectral sequence](../../spectral-sequences/cohomological-serre-spectral-sequence.md)
-- [Multiplicative Serre spectral sequence](../../spectral-sequences/multiplicative-serre-spectral-sequence.md)
+- [Products on the Serre pages and the sign on the second page](../../spectral-sequences/signed-product-on-the-serre-second-page.md)
 
 ## Proof depends on
 
 - [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
 - [Cohomological Serre spectral sequence](../../spectral-sequences/cohomological-serre-spectral-sequence.md)
-- [Multiplicative Serre spectral sequence](../../spectral-sequences/multiplicative-serre-spectral-sequence.md)
+- [Products on the Serre pages and the sign on the second page](../../spectral-sequences/signed-product-on-the-serre-second-page.md)
+- [The total-degree Leibniz rule for Serre differentials](../../spectral-sequences/serre-differentials-as-derivations.md)
+- [The Serre filtration and the associated graded cup product](../../spectral-sequences/serre-filtration-and-the-associated-graded-cup-product.md)
 - [The integral cohomology ring of infinite complex projective space](../../homology-cohomology/infinite-projective-space-cohomology.md)
 
 ## Sources

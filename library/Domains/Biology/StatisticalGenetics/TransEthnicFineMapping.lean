@@ -361,7 +361,7 @@ private theorem mixtureJoint_posterior (m p : ℕ) (t : Fin m → ℝ)
   exact Finset.sum_congr rfl (fun c _ => hsingle c)
 
 /-- Trans-ethnic fine-mapping with a shared causal configuration and a logistic annotation
-prior. For finitely many loci, populations and SNPs, positive-definite LD correlation matrices,
+prior. For finitely many loci, populations and SNPs, positive-definite covariance matrices `S`
 population-specific effects and a positive residual standard deviation, the model admits
 normalized configuration priors and joint probability laws with NCPs
 `β * sqrt (Var(G) * N) / σe`. Conditional on the shared configuration, populations are independent
@@ -377,12 +377,15 @@ observation law, as required for conditioning on continuously distributed Z-scor
 vary by locus; no restriction on the number of causal SNPs or equality of population effects is
 imposed.
 
+Kichaev and Pasaniuc (2015) take unit-diagonal LD correlation matrices (`S l p j j = 1`); the
+general statement for arbitrary positive-definite matrices `S` is derived here.
+
 Source: G. Kichaev and B. Pasaniuc, "Leveraging Functional-Annotation Data in Trans-ethnic
 Fine-Mapping Studies", American Journal of Human Genetics 97 (2015), 260–271, Material and
 Methods, Equations 1–11, https://doi.org/10.1016/j.ajhg.2015.06.007. -/
 public theorem transEthnicFineMapping (L P D : ℕ) (M : Fin L → ℕ)
     (S : (l : Fin L) → Fin P → Matrix (Fin (M l)) (Fin (M l)) ℝ)
-    (hS : ∀ l p, (S l p).PosDef) (hCorrelation : ∀ l p j, S l p j j = 1)
+    (hS : ∀ l p, (S l p).PosDef)
     (β : (l : Fin L) → Fin P → Fin (M l) → ℝ)
     (genotypeVariance : (l : Fin L) → Fin P → Fin (M l) → ℝ≥0)
     (N : Fin P → ℕ) (σe : ℝ) (hσe : 0 < σe)
@@ -417,7 +420,6 @@ public theorem transEthnicFineMapping (L P D : ℕ) (M : Fin L → ℕ)
             pip (w l) (transEthnicEvidence (M l) P (S l) (ncp l) z) c))
     := by
   classical
-  have _ := hCorrelation
   have _ := hσe
   dsimp only
   let t : (l : Fin L) → Fin (M l) → ℝ := fun l j => γ ⬝ᵥ A l j

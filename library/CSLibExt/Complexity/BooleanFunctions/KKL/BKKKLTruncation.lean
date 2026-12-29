@@ -287,9 +287,9 @@ theorem bkt_budget_nonneg {u : ℝ} {δ : ℝ} (hu0 : 0 < u)
   exact ⟨k, by linarith [hk]⟩
 
 theorem bkt_degree1_witness (p : ℝ) :
-    ∀ S : Finset ι, 2 ≤ S.card →
+    ∀ S : Finset ι,
       ptn_coeff p (fun ω => if (fun _ => false : ConfigSpace ι → Bool) ω then (1 : ℝ) else 0) S = 0 := by
-  intro S _
+  intro S
   have hf0 : (fun ω : ConfigSpace ι => if (fun _ => false : ConfigSpace ι → Bool) ω then (1 : ℝ) else 0)
       = (fun _ => (0 : ℝ)) := by funext ω; simp
   rw [hf0]

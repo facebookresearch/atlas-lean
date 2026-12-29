@@ -67,6 +67,17 @@ example (σ : ℝ) :
   rw [gaussianExpectedCost_eq_ofReal_integral lipschitzWith_one_norm (fun _ ↦ norm_nonneg _)]
   simp only [zero_add, norm_smul, Real.norm_eq_abs, integral_const_mul]
 
+/-- One polynomial works across all dimensions, including dimension zero. -/
+example : HasPolynomialSmoothedComplexity (I := Fin) (fun n _ ↦ (n : ℝ≥0∞) ^ 2) := by
+  refine ⟨fun _ ↦ measurable_const, MvPolynomial.X 0 ^ 2, ?_⟩
+  intro n σ _
+  simp
+
+/-- A divergent smoothed expectation cannot be bounded by a finite polynomial. -/
+example : ¬ HasPolynomialSmoothedComplexity (I := Fin) (fun _ _ ↦ ∞) := by
+  rintro ⟨_, p, hp⟩
+  simpa using hp 1 1 zero_lt_one
+
 /-- At negative scale, the uniform bound uses the magnitude of the scale. The center is
 arbitrary, so this pointwise result does not require membership in the unit ball. -/
 example (x : EuclideanSpace ℝ (Fin 2)) :

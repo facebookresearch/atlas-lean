@@ -12,3 +12,7 @@
 - [One-step semantics](one-step-semantics.md)
 - [One-step soundness](one-step-soundness.md)
 - [Strong one-step completeness over finite sets](strong-one-step-completeness-finite.md)
+- [Completed traces in the powerset Kleisli category](completed-traces-in-kleisli-powerset.md)
+- [Pre-De Simone law](pre-de-simone-law.md)
+- [De Simone law in the powerset Kleisli category](powerset-de-simone-law.md)
+- [Lax bialgebra on preorders](lax-bialgebra-on-preorders.md)

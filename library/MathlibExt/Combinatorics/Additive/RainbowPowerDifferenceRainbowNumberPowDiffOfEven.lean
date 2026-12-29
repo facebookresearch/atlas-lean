@@ -339,7 +339,7 @@ public theorem rainbowNumber_powDiff_of_even (p k : ℕ) [Fact p.Prime] (hk : Ev
           classical
           let r := fun a b : ZMod p => ∃ m n : ℕ, a ^ k ^ m = b ^ k ^ n
           have hcard : Nat.card (Quot r) = 2 :=
-            (card_powMap_components_eq_two_iff_of_even p k hk hkpos).mpr hcond
+            (card_powMap_components_eq_two_iff_of_even p k hkpos).mpr hcond
           by_contra hno
           have h01 : Quot.mk r 0 ≠ Quot.mk r 1 := fun h =>
             one_ne_zero (eq_zero_of_orbit p k hkpos (heqv.eqvGen_iff.mp (Quot.eqvGen_exact h)) rfl)
@@ -404,7 +404,7 @@ public theorem rainbowNumber_powDiff_of_even (p k : ℕ) [Fact p.Prime] (hk : Ev
           have hall : ∀ a : ZMod p, a ≠ 0 → ∃ m n : ℕ, a ^ k ^ m = (1 : ZMod p) ^ k ^ n :=
             fun a ha => by_contra fun h => hno ⟨a, ha, h⟩
           apply hncond
-          apply (card_powMap_components_eq_two_iff_of_even p k hk hkpos).mp
+          apply (card_powMap_components_eq_two_iff_of_even p k hkpos).mp
           let r := fun a b : ZMod p => ∃ m n : ℕ, a ^ k ^ m = b ^ k ^ n
           have h01 : Quot.mk r 0 ≠ Quot.mk r 1 := fun h =>
             one_ne_zero (eq_zero_of_orbit p k hkpos (heqv.eqvGen_iff.mp (Quot.eqvGen_exact h)) rfl)

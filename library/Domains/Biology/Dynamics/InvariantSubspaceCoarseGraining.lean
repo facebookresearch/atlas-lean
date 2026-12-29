@@ -13,15 +13,14 @@ import Mathlib.LinearAlgebra.Eigenspace.Matrix
 /-!
 # Invariant-subspace coarse-graining of a transition matrix
 
-For a row-stochastic transition matrix `P` on `N` cells, positive definite diagonal weights
-`D`, and a full-column-rank membership matrix `χ` with `P * χ = χ * Λ`, the weighted
+For a row-stochastic transition matrix `P` on `N` cells, positive definite weights `D`,
+and a full-column-rank membership matrix `χ` with `P * χ = χ * Λ`, the weighted
 compression `P_c = (χᵀ * D * χ)⁻¹ * (χᵀ * D * P * χ)` equals `Λ`, independently of `D`;
 projection commutes with propagation at every time; the complex spectrum of `P_c` is the
 spectrum of `P` restricted to the complexified column space of `χ`; and a partition of unity
 `χ` gives unit row sums, hence a Markov chain when entries are nonnegative.
 
-Positivity of `N` and `n` and diagonality of `D` are standing modeling hypotheses of the
-statement, not used by the proof. Row-stochasticity of `P` supplies the unit row sums used
+Row-stochasticity of `P` supplies the unit row sums used
 for the compression. Positive definiteness of `D` gives the compression identity. Full
 column rank of `χ` (over `ℝ`, hence over `ℂ`) and the invariance `P * χ = χ * Λ` give the
 identification with `Λ` and the invariant subspace.
@@ -171,13 +170,11 @@ private theorem exists_invariantRestrict_spectrum (N n : ℕ)
   rw [hf_conj, AlgEquiv.spectrum_eq, ← Matrix.toLin'_apply']
   exact (Matrix.spectrum_toLin' _).symm
 
--- `hN`, `hn` and `hDdiag` are modeling hypotheses of the frozen statement, unused by the proof.
-set_option linter.unusedVariables false in
-/-- For positive finite numbers of cells and macrostates, let `P` be real and row-stochastic,
-let `D` be positive definite and diagonal, and let `χ` have full column rank, expressed by
+/-- For finite numbers of cells `N` and macrostates `n`, let `P` be real and row-stochastic,
+let `D` be positive definite, and let `χ` have full column rank, expressed by
 injectivity of `χ.mulVec`. If `P * χ = χ * Λ`, the projected matrix
 `P_c = (χᵀ * D * χ)⁻¹ * (χᵀ * D * P * χ)` equals `Λ` independently of the positive definite
-diagonal weights. Projection commutes with every natural-number propagation time and every
+weights. Projection commutes with every natural-number propagation time and every
 real row vector. The complex spectrum of `P_c` is exactly the spectrum of `P` restricted to
 the complexified column space of `χ`, including nonreal eigenvalues. The restricted operator
 is specified by its action on every vector in that subspace. If `χ` is a partition of unity,
@@ -190,11 +187,11 @@ https://doi.org/10.1038/s41592-021-01346-6; B. Reuter, K. Fackeldey and M. Weber
 "Generalized Markov modeling of nonreversible molecular kinetics", Journal of Chemical
 Physics 150 (2019), 174103, https://doi.org/10.1063/1.5064530. -/
 public theorem invariantSubspaceCoarseGraining
-    (N n : ℕ) (hN : 0 < N) (hn : 0 < n)
+    (N n : ℕ)
     (P D : Matrix (Fin N) (Fin N) ℝ) (χ : Matrix (Fin N) (Fin n) ℝ)
     (Λ : Matrix (Fin n) (Fin n) ℝ)
     (hP : P ∈ rowStochastic ℝ (Fin N))
-    (hD : D.PosDef) (hDdiag : D = diagonal (diag D))
+    (hD : D.PosDef)
     (hχ : Function.Injective χ.mulVec) (hInv : P * χ = χ * Λ) :
     let P_c := invariantCompression P D χ
     let S := LinearMap.range (χ.map (algebraMap ℝ ℂ)).mulVecLin

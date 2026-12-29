@@ -421,6 +421,6 @@ theorem finalReversePhase_safe (hasValues : Bool) (slice : SortSlice κ ν)
       ReverseSlicePhaseSafetyPost (finalReversePhase hasValues) slice lo hi
         hasValues result := by
   exact reverseSlicePhaseTraced_safe (finalReversePhase hasValues) slice lo hi
-    hasValues hlo hhi hordered (finalReversePhase_sourceValid hasValues) hMode
+    hasValues hlo hhi hordered hMode
 
 end CPythonListsort

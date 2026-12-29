@@ -361,11 +361,6 @@ lemma bc38_armCutGeometry_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
   · intro x hxbox htri; exact absurd htri (hno x hxbox)
   · intro t s htbox htri _; exact absurd htri (hno t htbox)
 
-lemma bc38_armRealisation_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (hno : ∀ x, x ∈ box d n → ¬ IsTrifurcation d ω x) :
-    bc38_ArmRealisation ω n :=
-  bc38_armRealisation_of_cutGeometry ω n (bc38_armCutGeometry_of_noTrif ω n hno)
-
 lemma bc38_cutGeometry_shadow_consistent (parNode bpar bself : ℕ)
     (hnode : parNode ≠ bself) (hbpar : bpar ≠ bself) :
     ∃ up : ℕ → Prop,

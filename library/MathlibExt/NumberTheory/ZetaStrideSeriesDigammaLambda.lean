@@ -830,12 +830,11 @@ Source: Anthony Sofo and Junesang Choi, *New Series Representations for the Riem
 Function and Its Associated Functions*, INTEGERS 24 (2024), Article A45, Theorem 5,
 equation (40). -/
 public theorem tendsto_strideSignedSum_dirichletEta_add (q t p : ℕ) (hq : 0 < q)
-    (ht : 0 < t) (hp : Even p) :
+    (ht : 0 < t) :
     Tendsto (fun N : ℕ => ∑ n ∈ Finset.range N,
         (-1 : ℝ) ^ n * (((n : ℝ) + 1) ^ (p + 1) + ((n : ℝ) + 1 + q) ^ (p + 1)) /
           (((n : ℝ) + 1) * ((n : ℝ) + 1 + q)) ^ (p + 1) * strideSignedSum q t (n + 1))
       atTop (𝓝 (∑' n : ℕ, (-1 : ℝ) ^ n / ((n : ℝ) + 1) ^ (p + t + 1))) := by
-  let _ := hp
   let s (n : ℕ) := (-1 : ℝ) ^ n * strideSignedSum q t (n + 1)
   let f (n : ℕ) := s n / ((n : ℝ) + 1) ^ (p + 1)
   let g (n : ℕ) := (-1 : ℝ) ^ n / ((n : ℝ) + 1) ^ (p + t + 1)

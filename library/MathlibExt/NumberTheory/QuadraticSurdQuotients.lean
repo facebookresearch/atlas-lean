@@ -43,9 +43,10 @@ $D-P^2$. The updated pair $(P',Q')$ has $Q'\ne0$ and $QQ'=D-P'^2$. Subtracting t
 digit $a$ and inverting carries $(P+s)/Q$ to $(P'+s)/Q'$ for either square root $s$ of $D$.
 
 Source: MIT 18.781, [Lecture 20](https://ocw.mit.edu/courses/18-781-theory-of-numbers-spring-2012/8ff6ae31a851874a11c508ddfa4b754c_MIT18_781S12_lec20.pdf#page=1),
-Spring 2012, Steps 1–3, pp. 1–2, and Step 4 for conjugation. Positivity follows the source;
-the algebraic update only needs the nonsquare hypothesis once $r^2=D$ is given. -/
-public theorem surdCFStep_spec {D : ℤ} (_hD : 0 < D) (hsq : ¬IsSquare D) (s : ℤ × ℤ)
+Spring 2012, Steps 1–3, pp. 1–2, and Step 4 for conjugation.
+The MIT 18.781 notes assume $D > 0$; dropping $D > 0$ here is derived here, since the algebraic
+update only needs the nonsquare hypothesis once $r^2 = D$ is given. -/
+public theorem surdCFStep_spec {D : ℤ} (hsq : ¬IsSquare D) (s : ℤ × ℤ)
     (hQ : s.2 ≠ 0) (hdiv : s.2 ∣ D - s.1 ^ 2) :
     let t := surdCFStep D s
     let a := ⌊((s.1 : ℝ) + √(D : ℝ)) / s.2⌋
@@ -87,7 +88,7 @@ public theorem surdCFStep_iterate {D : ℤ} (hD : 0 < D) (hsq : ¬IsSquare D) (s
   | zero => exact ⟨hQ, hdiv, rfl⟩
   | succ n ih =>
     obtain ⟨hq, hd, he⟩ := ih
-    obtain ⟨hq', hd', he'⟩ := surdCFStep_spec hD hsq _ hq hd
+    obtain ⟨hq', hd', he'⟩ := surdCFStep_spec hsq _ hq hd
     simp only [Function.iterate_succ_apply', he]
     exact ⟨hq', ⟨_, hd'.symm⟩, he' _ (Real.sq_sqrt (by exact_mod_cast hD.le))⟩
 
@@ -111,7 +112,7 @@ private theorem irr (s : ℤ × ℤ) (v : Valid D s) : Irrational (X D s) :=
 private theorem step_spec (s : ℤ × ℤ) (v : Valid D s) :
     Valid D (surdCFStep D s) ∧ X D (surdCFStep D s) = T (X D s) ∧
     Y D (surdCFStep D s) = (Y D s - ⌊X D s⌋)⁻¹ := by
-  obtain ⟨h₀, he, h⟩ := surdCFStep_spec hd hn s v.1 v.2
+  obtain ⟨h₀, he, h⟩ := surdCFStep_spec hn s v.1 v.2
   have hsq := Real.sq_sqrt (show 0 ≤ (D : ℝ) by exact_mod_cast hd.le)
   exact ⟨⟨h₀, ⟨_, he.symm⟩⟩, (h _ hsq).symm, by simpa [X, Y, sub_eq_add_neg] using
     (h (-√(D : ℝ)) (by simpa using hsq)).symm⟩

@@ -118,7 +118,7 @@ theorem ergodic_birthDeath {k₁ k₂ : ℝ} (hk₁ : 0 < k₁) (hk₂ : 0 < k�
     fin_cases r
     · exact hk₁.le
     · exact hk₂.le
-  obtain ⟨hpr, hlim⟩ := ergodic_of_isComplexBalanced hκ (isComplexBalanced_birthDeath hk₂) hc
+  obtain ⟨hpr, hlim⟩ := ergodic_of_isComplexBalanced (isComplexBalanced_birthDeath hk₂) hc
     hX hnonexp htransfer hinit hreg
   refine ⟨hpr, ?_⟩
   have hB : ∀ x, |Set.indicator {st 0} (1 : (Unit → ℕ) → ℝ) x| ≤ 1 := fun x => by
@@ -202,7 +202,7 @@ theorem ergodic_emptyNet (c : Empty → ℝ) :
     isProbabilityMeasure_countLaw (poissonWeight_nonneg fun s => s.elim)
       (hasSum_poissonWeight fun s => s.elim)
   refine ergodic_of_isComplexBalanced (X := emptyChain) (P := Measure.dirac ())
-    (fun r => r.elim) hcb (fun s => s.elim) measurable_const
+    hcb (fun s => s.elim) measurable_const
     (ae_of_all _ fun _ t => ⟨0, by rintro _ ⟨s, -, rfl⟩; simp⟩)
     (fun _ p _ _ _ h0 _ _ => h0) measure_eq_of_subsingleton isRegenerative_emptyChain
 

@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriples
-import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
-import MathlibExt.NumberTheory.QuadraticForms.SqrtNeg2Count
+public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
+public import MathlibExt.NumberTheory.QuadraticForms.SqrtNeg2Count
 import MathlibExt.NumberTheory.DivisorCountParity
 import MathlibExt.NumberTheory.SquareModEight
 import Mathlib.Tactic.LinearCombination
@@ -40,7 +40,9 @@ private lemma sixteen_zero : (16 : S) = 0 := by
 private lemma inverse_cube (a : S) :
     (1 + 2 * a) ^ 3 * (1 + 10 * a + 8 * a ^ 2) = 1 := by
   linear_combination (a + 5 * a ^ 2 + 11 * a ^ 3 + 11 * a ^ 4 + 4 * a ^ 5) * sixteen_zero
-private noncomputable def halfTheta : ℤ⟦X⟧ :=
+/-- **Positive half of the square theta series.** The power series whose coefficient of $q^n$ is
+$1$ when $n>0$ is a perfect square and $0$ otherwise. -/
+noncomputable def halfTheta : ℤ⟦X⟧ :=
   mk fun n => if n = 0 then 0 else if IsSquare n then 1 else 0
 private lemma theta_eq : squareThetaSeries = 1 + 2 * halfTheta := by
   ext n
@@ -201,7 +203,10 @@ private lemma series_mod_sixteen_pre :
 private lemma collect_eights (s a b c : S) :
     s + 8 * a + 8 * b + 8 * b + 8 * c = s + 8 * a + 8 * c := by
   linear_combination b * sixteen_zero
-private lemma series_mod_sixteen :
+/-- **The overcubic triple series modulo sixteen.** Modulo $16$, the generating series of
+overcubic partition triples equals $\theta(-q)\theta(-q^2)+8h(-q)+8h(-q^4)$, where $\theta$ is
+`squareThetaSeries` and $h$ is `halfTheta`. -/
+lemma series_mod_sixteen :
     map (Int.castRingHom (ZMod 16)) overcubicTripleSeries =
       map (Int.castRingHom (ZMod 16))
         (rescale (-1 : ℤ) squareThetaSeries *
@@ -234,7 +239,10 @@ private lemma theta_two_coeff_card (n : ℕ) :
       have hd : (2 : ℤ) ∣ (n : ℤ) := ⟨x.1 ^ 2, x.2.symm⟩
       exact_mod_cast hd)⟩
     simp
-private lemma norm_coeff (n : ℕ) (hn : 0 < n) :
+/-- **Coefficients of $\theta(q)\theta(q^2)$.** For $n>0$, the coefficient of $q^n$ in
+$\theta(q)\theta(q^2)$, with $\theta$ the square theta series, is twice the sum of
+$\chi_{-2}(d)$ over the divisors $d$ of $n$ (`SumSquares.divChiNeg2Sum`). -/
+lemma norm_coeff (n : ℕ) (hn : 0 < n) :
     coeff n (squareThetaSeries * expand 2 two_ne_zero squareThetaSeries) =
       2 * SumSquares.divChiNeg2Sum n := by
   let e : (Σ ij : ↥(Finset.antidiagonal n), roots 1 ij.1.1 × roots 2 ij.1.2) ≃
@@ -275,7 +283,9 @@ private lemma norm_coeff (n : ℕ) (hn : 0 < n) :
   simp_rw [← Fintype.card_prod]
   rw [← Fintype.card_sigma, Fintype.card_congr e, SumSquares.x2_add_two_sq_count n hn]
   rfl
-private lemma theta_support (n : ℕ) (h : coeff n squareThetaSeries ≠ 0) : IsSquare n := by
+/-- **Support of the square theta series.** A nonzero coefficient of $q^n$ in
+`squareThetaSeries` occurs only when $n$ is a perfect square. -/
+lemma theta_support (n : ℕ) (h : coeff n squareThetaSeries ≠ 0) : IsSquare n := by
   rw [coeff_squareThetaSeries] at h
   by_cases hn : n = 0
   · subst n
@@ -329,7 +339,10 @@ private lemma count_mod_sixteen (n : ℕ) :
   rw [signed_norm_coeff _ (by omega), ho.neg_one_pow, neg_one_mul, norm_coeff _ (by omega)] at h
   apply (ZMod.intCast_eq_intCast_iff _ _ 16).mp
   simpa [overcubicTripleCount] using h
-private lemma count_arg (N : ℕ) (hN : N % 4 = 2) :
+/-- **Overcubic triples at arguments $2\pmod4$.** If $N\equiv2\pmod4$, then the number of
+overcubic partition triples of $N$ is congruent modulo $16$ to $-2$ times the sum of
+$\chi_{-2}(d)$ over the divisors $d$ of $N$. -/
+lemma count_arg (N : ℕ) (hN : N % 4 = 2) :
     overcubicTripleCount N ≡ -2 * SumSquares.divChiNeg2Sum N [ZMOD 16] := by
   have he : 4 * (N / 4) + 2 = N := by omega
   simpa only [he] using count_mod_sixteen (N / 4)

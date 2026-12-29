@@ -20,7 +20,7 @@ This file packages the outer simplicial mapping object
 The construction uses the chosen functorial replacements. It is not the pointwise enriched end for
 a functor category, and no replacement-independence or homotopical-invariance claim is made here.
 
-Adapted from the Formal-Math development by Tsutomu Okano and Avocado.
+Adapted from the Formal-Math development by Tsutomu Okano.
 -/
 
 @[expose] public section

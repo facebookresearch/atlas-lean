@@ -10,10 +10,8 @@ Every [analytic](analytic-set.md) subset of a Polish space $X$ is [universally m
 ## Proof depends on
 
 - [Universal σ-algebra and universally measurable maps](universal-sigma-algebra.md)
-
-## Expansion
-
-The proof establishes the stronger Lusin theorem that the nucleus of a Suslin scheme of universally measurable sets is universally measurable (Proposition 7.42), from which the corollary follows because closed sets are universally measurable and analytic sets are nuclei of Suslin schemes of closed sets. It approximates the nucleus from inside by universally measurable sets $K(\zeta_1, \dots, \zeta_k)$ using outer measure $p^*$ and its continuity along increasing sequences. A good expansion links pages for Suslin schemes and their nuclei (Definitions 7.15 and 7.16), the outer measure induced by a probability measure and its continuity along increasing sequences, and the description of the completion through outer measure.
+- [Analytic sets as nuclei of Suslin schemes of closed sets](analytic-sets-as-nuclei-of-suslin-schemes.md)
+- [Lusin's theorem for Suslin schemes of universally measurable sets](lusin-theorem-suslin-nucleus-universally-measurable.md)
 
 ## Sources
 

@@ -11,7 +11,7 @@ For each $i\in N$, the dominant share $\max_{r\in R} A_{ir}$ is at least $1/n$, 
 ## Depends on
 
 - [Task demands of the Leontief multi-resource allocation model](leontief-multi-resource-allocation-model.md)
-- [Dominant resource fairness mechanism](dominant-resource-fairness-mechanism.md)
+- [Dominant resource fairness mechanism](dominant-resource-fairness-allocation-rule.md)
 
 ## Proof depends on
 

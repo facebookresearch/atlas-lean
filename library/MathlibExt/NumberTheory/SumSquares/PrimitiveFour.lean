@@ -32,7 +32,9 @@ private lemma two_dvd_abs_of_four_mul {a : ℤ} (h : 4 * (a : ZMod 8) = 0) : 2 �
   have h₂ : (2 : ℤ) ∣ a := by omega
   exact Int.natAbs_dvd_natAbs.mpr h₂
 
-private lemma three_sq_of_residue {m : ℕ} (h₄ : m % 4 ≠ 0) (h₈ : m % 8 ≠ 7) :
+/-- A natural number that is nonzero modulo four and not seven modulo eight is a sum of three
+squares. -/
+public lemma three_sq_of_residue {m : ℕ} (h₄ : m % 4 ≠ 0) (h₈ : m % 8 ≠ 7) :
     ∃ a b c : ℕ, a ^ 2 + b ^ 2 + c ^ 2 = m := by
   apply exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven
   rintro ⟨k, t, rfl⟩

@@ -14,3 +14,7 @@
 ## Regularity of boundary data
 
 - [Smooth CR data on a flat real hypersurface need not extend holomorphically](smooth-cr-data-on-a-flat-hypersurface-need-not-extend.md)
+
+## Holomorphic complexification
+
+- [A mixed power series complexifies on the product of its polydiscs](a-mixed-power-series-complexifies-on-the-product-of-its-polydiscs.md)

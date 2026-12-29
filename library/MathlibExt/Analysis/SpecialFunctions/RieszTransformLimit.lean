@@ -144,8 +144,7 @@ theorem exists_tendsto_integral_riesz {f : E → ℝ} (hf : ContDiff ℝ 1 f)
   have hodd : ∀ ε, 0 < ε → ∫ y in {y : E | ε < ‖y‖ ∧ ‖y‖ < 1}, K y ∂μ = 0 := by
     intro ε hε
     set S := {y : E | ε < ‖y‖ ∧ ‖y‖ < 1}
-    have hS : MeasurableSet S := (measurableSet_lt measurable_const measurable_norm).inter
-      (measurableSet_lt measurable_norm measurable_const)
+    have hS : MeasurableSet S := measurableSet_Ioo.preimage measurable_norm
     rw [← integral_indicator hS]
     have h := integral_neg_eq_self (S.indicator K) μ
     have hneg : (fun y ↦ S.indicator K (-y)) = fun y ↦ -S.indicator K y := by
@@ -163,8 +162,7 @@ theorem exists_tendsto_integral_riesz {f : E → ℝ} (hf : ContDiff ℝ 1 f)
   have hA : Tendsto A (𝓝[>] 0) (𝓝 A₀) := by
     let S (i : (Ioi (0 : ℝ))ᵒᵈ) :=
       {y : E | ((OrderDual.ofDual i : Ioi (0 : ℝ)) : ℝ) < ‖y‖ ∧ ‖y‖ < 1}
-    have hS (i) : MeasurableSet (S i) := (measurableSet_lt measurable_const measurable_norm).inter
-      (measurableSet_lt measurable_norm measurable_const)
+    have hS (i) : MeasurableSet (S i) := measurableSet_Ioo.preimage measurable_norm
     have hmono : Monotone S := fun i j hij y hy ↦ ⟨lt_of_le_of_lt hij hy.1, hy.2⟩
     have hU : (⋃ i, S i) = {y : E | 0 < ‖y‖ ∧ ‖y‖ < 1} := by
       ext y; rw [mem_iUnion]; constructor
@@ -188,10 +186,8 @@ theorem exists_tendsto_integral_riesz {f : E → ℝ} (hf : ContDiff ℝ 1 f)
   have hN : max 1 R₁ < p.2 := hp.2
   set S := {y : E | p.1 < ‖y‖ ∧ ‖y‖ < p.2}
   set S₁ := {y : E | p.1 < ‖y‖ ∧ ‖y‖ < 1}
-  have hSm : MeasurableSet S := (measurableSet_lt measurable_const measurable_norm).inter
-    (measurableSet_lt measurable_norm measurable_const)
-  have hS₁m : MeasurableSet S₁ := (measurableSet_lt measurable_const measurable_norm).inter
-    (measurableSet_lt measurable_norm measurable_const)
+  have hSm : MeasurableSet S := measurableSet_Ioo.preimage measurable_norm
+  have hS₁m : MeasurableSet S₁ := measurableSet_Ioo.preimage measurable_norm
   have hgS₁ : IntegrableOn g S₁ μ := hgint.mono_set fun y hy ↦ by simpa using hy.2
   have hKS₁ : IntegrableOn K S₁ μ := by
     refine Integrable.mono' (integrableOn_const (C := ‖v‖ * p.1 ^ (-(d : ℝ)))

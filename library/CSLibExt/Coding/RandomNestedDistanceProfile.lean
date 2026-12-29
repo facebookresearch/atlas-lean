@@ -231,8 +231,8 @@ $0\le\rho_i\le1-1/q$ and $\gamma>0$. If $k_i/n+H_q(\rho_i)+\gamma\le1$ for every
 fraction of matrices that fail any suffix at radius $\lfloor\rho_i n\rfloor$ is at most $m
 q^{-\gamma n}$. Here $H_q$ uses base $q$; the rate hypothesis multiplies through by $n\ln q$ and
 uses entropy in nats. In particular there is a single good generator whenever the bound is less
-than one. The conditions $n>0$ and $\gamma>0$ make the bound meaningful; the proof does not use
-them.
+than one. Guruswami, Rudra and Sudan take $n > 0$ and $\gamma > 0$; the bound for arbitrary
+$n \in \mathbb{N}$ and $\gamma \in \mathbb{R}$ is proved here.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §10.5, Exercise 10.12(2), p. 198; The exercise asks about distances H_q^{-1}(1−r_i)−ε. Here
@@ -240,8 +240,8 @@ nondecreasing ρ_i with k_i/n+H_q(ρ_i)+γ≤1 yield failure fraction at most m 
 floored radii, using q-ary entropy normalized to base q; the constants and strict-gap
 formulation are proved here. -/
 theorem entropy_failure_le (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (level : Fin k → Fin m) (n : ℕ) (_hn : 0 < n) (ρ : Fin m → ℝ) (hm : Monotone ρ)
-    (hρ : ∀ i, ρ i ∈ Set.Icc 0 (1 - 1 / (Fintype.card F : ℝ))) {γ : ℝ} (_hγ : 0 < γ)
+    (level : Fin k → Fin m) (n : ℕ) (ρ : Fin m → ℝ) (hm : Monotone ρ)
+    (hρ : ∀ i, ρ i ∈ Set.Icc 0 (1 - 1 / (Fintype.card F : ℝ))) {γ : ℝ}
     (hg : ∀ i : Fin m, (live level i).card * log (Fintype.card F) +
       n * qaryEntropy (Fintype.card F) (ρ i) + γ * n * log (Fintype.card F) ≤
         n * log (Fintype.card F)) :

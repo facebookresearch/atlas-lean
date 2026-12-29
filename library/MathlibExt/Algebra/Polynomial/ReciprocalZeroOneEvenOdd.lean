@@ -145,12 +145,10 @@ theorem existsUnique_evenOdd_zeroOne (f : ℤ[X]) (m : ℕ)
   have hf0 : f.coeff 0 = 1 := by
     rw [← (isReciprocalPoly_iff f).mp hrec, coeff_zero_reverse]
     exact hmonic.leadingCoeff
-  have hrat : Irreducible (f.map (Int.castRingHom ℚ)) :=
-    (IsPrimitive.Int.irreducible_iff_irreducible_map_cast hmonic.isPrimitive).mp hirr
   have hnsq := not_exists_comp_sq h01 hirr hf0
     (hmonic.natDegree_pos_of_not_isUnit hirr.not_isUnit) hred
   obtain ⟨fe, ⟨fo, ⟨l, hp, -⟩, -⟩, -⟩ :=
-    existsUnique_evenOdd_reciprocal f m hrat hrec hdeg hnsq
+    existsUnique_evenOdd_reciprocal f m hrec hdeg hnsq
   obtain ⟨herec, horec, hl, hlpos, hedeg, hodeg, hdecomp, hconst⟩ := hp
   obtain ⟨hfe, hbelow, hfo⟩ := evenOdd_coefficients hl hdecomp
   let P (a b : ℤ[X]) (j : ℕ) : Prop :=

@@ -1,8 +1,6 @@
 # Hyperbolicity of Jensen polynomials from a log-ratio expansion
 
-Let $\alpha$, $A$ and
-$\delta$ be sequences of positive real numbers indexed by $n \in \mathbb{N}$ with
-$\delta(n) \to 0$, let $d \ge 1$ be an integer, and for $3 \le j \le d$ let $g_j$ be a real
+Let $\alpha$ and $\delta$ be sequences of positive real numbers with $\delta(n) \to 0$, let $A$ be any real sequence, and let $d \in \mathbb{N}$ (the source assumes $A > 0$ and $d \ge 1$; the general case without those two assumptions is derived here), and for $3 \le j \le d$ let $g_j$ be a real
 sequence with $g_j(n) = o(\delta(n)^j)$ as $n \to \infty$. Suppose that for every natural number
 $k \le d$,
 

@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/reliability-of-series-parallel-and-k-out-of-n-systems.md"}], "id": "af_fbc24f8624ba4450191df722", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/reliability-of-series-parallel-and-k-out-of-n-systems.md"}], "id": "af_fbc24f8624ba4450191df722", "object": [{"location": {"declaration": "Reliability.series_parallel_system_reliability"}}]}

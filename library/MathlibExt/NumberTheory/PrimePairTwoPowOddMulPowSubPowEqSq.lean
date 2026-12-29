@@ -61,18 +61,18 @@ end prime_pair_two_pow_odd_mul_pow_sub_pow_eq_sq_iff
 
 open prime_pair_two_pow_odd_mul_pow_sub_pow_eq_sq_iff
 
-set_option linter.unusedVariables false in
-/-- **Squares of the form $(2^{2k+1}(2p - 1))^x - p^y$ for prime pairs.** Let $p$ be a prime with
-$p \equiv 5 \pmod 8$ such that $2p - 1$ is prime, and let $k$ be a non-negative integer. Then
+/-- **Squares of the form $(2^{2k+1}(2p - 1))^x - p^y$ for $p \equiv 5 \pmod 8$.** Let $p$ be a
+natural number with $p \equiv 5 \pmod 8$, and let $k$ be a non-negative integer. Then
 non-negative integers $x$, $y$ and $z$ satisfy $(2^{2k+1}(2p - 1))^x - p^y = z^2$ if and only if
 $(x, y, z) = (0, 0, 0)$, or $k = 0$, $x = 1$, $y = 0$ and $4p = z^2 + 3$.
 
-In the last case the two primes are $p = (z^2 + 3)/4$ and $2p - 1 = (z^2 + 1)/2$.
+In the last case $p = (z^2 + 3)/4$ and $2p - 1 = (z^2 + 1)/2$.
 
 Source: Jing Zhang and Yuan Li, *On the Equation (-1)^α p^x + (-1)^β (2^k(2p - 1))^y = z^2 for
-Prime Pairs (p, 2p - 1)*, INTEGERS 24 (2024), Article A64, Theorem 7. -/
-public theorem prime_pair_two_pow_odd_mul_pow_sub_pow_eq_sq_iff {p : ℕ} (hp : p.Prime)
-    (hq : (2 * p - 1).Prime) (hp8 : p % 8 = 5) (k x y z : ℕ) :
+Prime Pairs (p, 2p - 1)*, INTEGERS 24 (2024), Article A64, Theorem 7,
+stated there for primes $p$ such that $2p - 1$ is prime; the general case is derived here. -/
+public theorem prime_pair_two_pow_odd_mul_pow_sub_pow_eq_sq_iff {p : ℕ}
+    (hp8 : p % 8 = 5) (k x y z : ℕ) :
     ((2 : ℤ) ^ (2 * k + 1) * (2 * p - 1)) ^ x - (p : ℤ) ^ y = (z : ℤ) ^ 2 ↔
       (x, y, z) = (0, 0, 0) ∨ (4 * p = z ^ 2 + 3 ∧ k = 0 ∧ x = 1 ∧ y = 0) := by
   have hp5 : (5 : ℤ) ≤ p := by exact_mod_cast (show 5 ≤ p by omega)

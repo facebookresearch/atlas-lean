@@ -22,7 +22,6 @@ general-filtration form. -/
 theorem integrable_stopped_partialSum_sq_test {Ω : Type*} {m0 : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {X : ℕ → Ω → ℝ}
     (hX_iid : ∀ i j, IdentDistrib (X i) (X j) μ μ)
-    (hX_int : Integrable (X 0) μ)
     (hX_sq_int : Integrable (fun ω => (X 0 ω) ^ 2) μ)
     (hmean : ∫ ω, X 0 ω ∂μ = 0)
     {ℱ : Filtration ℕ m0}
@@ -31,16 +30,15 @@ theorem integrable_stopped_partialSum_sq_test {Ω : Type*} {m0 : MeasurableSpace
     {τ : Ω → ℕ} (hT : IsStoppingTime ℱ (fun ω => (τ ω : WithTop ℕ)))
     (hτ_int : Integrable (fun ω => (τ ω : ℝ)) μ) :
     Integrable (fun ω => (∑ i ∈ Finset.range (τ ω), X i ω) ^ 2) μ :=
-  integrable_stopped_partialSum_sq hX_iid hX_int hX_sq_int hmean hIndep hadapt hT hτ_int
+  integrable_stopped_partialSum_sq hX_iid hX_sq_int hmean hIndep hadapt hT hτ_int
 
 /-- Signature restatement: square-integrability of the maximal stopped partial
 sum, in v1's form. -/
 theorem integrable_maximal_stopped_partial_sum_sq_test {Ω : Type*} {m0 : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {X : ℕ → Ω → ℝ}
+    {μ : Measure Ω} {X : ℕ → Ω → ℝ}
     (hX_iid : ∀ i j, IdentDistrib (X i) (X j) μ μ)
     (hX_ind : iIndepFun (β := fun _ => ℝ) X μ)
     (hX_meas : ∀ i, Measurable (X i))
-    (hX_int : Integrable (X 0) μ)
     (hmean : ∫ ω, X 0 ω ∂μ = 0)
     (hX_sq_int : Integrable (fun ω => (X 0 ω) ^ 2) μ)
     {T : Ω → ℕ}
@@ -49,8 +47,7 @@ theorem integrable_maximal_stopped_partial_sum_sq_test {Ω : Type*} {m0 : Measur
     Integrable (fun ω => (Finset.range (T ω + 1)).sup'
       ⟨0, Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.zero_le _))⟩
       (fun k => (∑ i ∈ Finset.range k, X i ω) ^ 2)) μ :=
-  integrable_maximal_stopped_partial_sum_sq hX_iid hX_ind hX_meas hX_int hmean hX_sq_int hT
-    hT_int
+  integrable_maximal_stopped_partial_sum_sq hX_iid hX_ind hX_meas hmean hX_sq_int hT hT_int
 
 /-- Degenerate example: the zero sequence, stopped at the constant time `5`,
 has a square-integrable stopped partial sum (it is `0`). This exercises the
@@ -63,7 +60,6 @@ theorem integrable_stopped_partialSum_sq_zero {Ω : Type*} {m0 : MeasurableSpace
     (ℱ := ⊥) (τ := fun _ => 5)
   · intro i j
     exact IdentDistrib.refl measurable_const.aemeasurable
-  · exact integrable_const _
   · simp
   · simp
   · intro k
@@ -92,7 +88,7 @@ theorem integrable_maximal_stopped_partial_sum_sq_zero :
   exact integrable_maximal_stopped_partial_sum_sq
     (X := fun _ _ => (0 : ℝ)) (T := fun _ => 0)
     (fun _ _ => IdentDistrib.refl measurable_const.aemeasurable) zero_sequence_iIndep
-    (fun _ => measurable_const) (integrable_const _) (by simp) (by simp)
+    (fun _ => measurable_const) (by simp) (by simp)
     (isStoppingTime_const _ _) (integrable_const _)
 
 /-- The predictable filtration starts with the trivial measurable space. -/
@@ -122,7 +118,7 @@ theorem integrable_stopped_partialSum_sq_canonical_zero :
   exact integrable_stopped_partialSum_sq
     (X := fun _ _ => (0 : ℝ)) (ℱ := ⊥) (τ := fun _ => 5)
     (fun _ _ => IdentDistrib.refl measurable_const.aemeasurable)
-    (integrable_const _) (by simp) (by simp)
+    (by simp) (by simp)
     (fun _ => indep_bot_right _) (fun _ => measurable_const)
     (isStoppingTime_const ⊥ _) (integrable_const _)
 
@@ -141,7 +137,7 @@ theorem integrable_maximal_stopped_partial_sum_sq_zero_at_five :
   exact integrable_maximal_stopped_partial_sum_sq
     (X := fun _ _ => (0 : ℝ)) (T := fun _ => 5)
     (fun _ _ => IdentDistrib.refl measurable_const.aemeasurable) zero_sequence_iIndep
-    (fun _ => measurable_const) (integrable_const _) (by simp) (by simp)
+    (fun _ => measurable_const) (by simp) (by simp)
     (isStoppingTime_const _ _) (integrable_const _)
 
 /-- The maximum squares before taking the supremum and includes the final index. -/

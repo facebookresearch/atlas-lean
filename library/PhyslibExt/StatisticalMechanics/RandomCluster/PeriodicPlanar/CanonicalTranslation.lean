@@ -276,7 +276,7 @@ private lemma free_multiMass_le_of_subset {s s' : Finset V} [Fintype s] [Fintype
   have hinj := Set.inclusion_injective h
   have hdom := bdp_free_inner_dominated_fkProb hinj hadj hp hp1 hq
     (A := med_genericMultiOpenEvent t) (med_genericMultiOpenEvent_increasing t)
-  rw [ocd_innerRestrict_preimage_multiOpenEvent hinj t] at hdom
+  rw [ocd_innerRestrict_preimage_multiOpenEvent t] at hdom
   exact hdom
 
 omit [Countable V] in

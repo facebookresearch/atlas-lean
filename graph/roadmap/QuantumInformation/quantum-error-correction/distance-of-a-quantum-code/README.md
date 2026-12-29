@@ -12,7 +12,10 @@ Here "distance at least $d$" is defined with the Pauli operators of [CSS codes](
 - [$[[n, k, d]]$ quantum code](n-k-d-quantum-code.md)
 - [Degenerate quantum code](degenerate-quantum-code.md)
 - [A code of distance $2t + 1$ corrects $t$ errors](is-correctable-of-has-distance-at-least.md)
-- [A code of distance $d$ corrects $d - 1$ erasures](distance-d-code-corrects-d-minus-1-erasures.md)
+- [Correction of the Pauli span on known positions](located-pauli-span.md)
+- [A code of distance $d$ corrects $d - 1$ erasures](erasure-correction-from-distance.md)
+- [Correcting $t$ errors at unknown positions forces distance at least $2t+1$](distance-from-unknown-errors.md)
+- [From $t$ errors at unknown positions to $2t$ erasures](twice-as-many-located-errors.md)
 - [The quantum Singleton bound](quantum-singleton-bound.md)
 
 ## Related topics

@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Moments.Variance
+import Mathlib.MeasureTheory.Function.Floor
 import MathlibExt.Probability.CompoundSum
 import MathlibExt.Probability.Distributions.PoissonKernel
 
@@ -47,7 +48,7 @@ open scoped NNReal
 
 namespace MathlibExt.Probability
 
-variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 /-- The real cast of a `Po(m)` count is square integrable. -/
 private lemma memLp_natCast_poissonMeasure (m : ℝ≥0) :
@@ -59,15 +60,24 @@ real cast is square integrable, and let `X 0, X 1, …` be mutually independent 
 random variables, each with the Poisson law `Po(m)` of mean `m ≥ 0`, such that `N` is
 independent of the whole sequence `(X i)`. Then the sum `S = X 0 + ⋯ + X (N - 1)` of the first
 `N` of them (`S = 0` when `N = 0`), cast to `ℝ`, is square integrable, with mean
-`E[S] = m E[N]` and variance `Var[S] = m E[N] + m² Var[N]`. The count `N` need not be bounded. -/
+`E[S] = m E[N]` and variance `Var[S] = m E[N] + m² Var[N]`. The count `N` need not be bounded.
+`N` is not assumed to be measurable, and `P` is not assumed to be a probability measure. -/
 theorem compoundPoisson_moments {N : Ω → ℕ} {X : ℕ → Ω → ℕ} {m : ℝ≥0}
-    (hN : AEMeasurable N P) (hN₂ : MemLp (fun ω ↦ (N ω : ℝ)) 2 P)
+    (hN₂ : MemLp (fun ω ↦ (N ω : ℝ)) 2 P)
     (hX : ∀ i, HasLaw (X i) (poissonMeasure m) P) (hiid : iIndepFun X P)
     (hNX : IndepFun N (fun ω i ↦ X i ω) P) :
     let S := fun ω ↦ ((∑ i ∈ Finset.range (N ω), X i ω : ℕ) : ℝ)
     MemLp S 2 P ∧ P[S] = (m : ℝ) * P[fun ω ↦ (N ω : ℝ)] ∧
       Var[S; P] = (m : ℝ) * P[fun ω ↦ (N ω : ℝ)] + (m : ℝ) ^ 2 * Var[fun ω ↦ (N ω : ℝ); P] := by
   intro S
+  have : IsProbabilityMeasure P := by
+    constructor
+    rw [← Set.preimage_univ (f := X 0), ← Measure.map_apply_of_aemeasurable (hX 0).aemeasurable
+      MeasurableSet.univ, (hX 0).map_eq, measure_univ]
+  have hN : AEMeasurable N P := by
+    exact ((Nat.measurable_floor (R := ℝ)).comp_aemeasurable
+      hN₂.aestronglyMeasurable.aemeasurable).congr
+        (Filter.Eventually.of_forall fun ω => Nat.floor_natCast (N ω))
   -- The real-valued summands.
   let Y (i : ℕ) (ω : Ω) : ℝ := X i ω
   have hcast : Measurable (fun n : ℕ ↦ (n : ℝ)) := measurable_from_nat
@@ -96,15 +106,16 @@ theorem compoundPoisson_moments {N : Ω → ℕ} {X : ℕ → Ω → ℕ} {m : �
 
 /-- **A compound Poisson sum is overdispersed.** Under the hypotheses of
 `compoundPoisson_moments`, the sum `S = X 0 + ⋯ + X (N - 1)` satisfies `E[S] ≤ Var[S]`, and
-`E[S] < Var[S]` when moreover `m > 0` and `Var[N] > 0`. -/
+`E[S] < Var[S]` when moreover `m > 0` and `Var[N] > 0`. `N` is not assumed to be measurable, and `P`
+is not assumed to be a probability measure. -/
 theorem compoundPoisson_overdispersion {N : Ω → ℕ} {X : ℕ → Ω → ℕ} {m : ℝ≥0}
-    (hN : AEMeasurable N P) (hN₂ : MemLp (fun ω ↦ (N ω : ℝ)) 2 P)
+    (hN₂ : MemLp (fun ω ↦ (N ω : ℝ)) 2 P)
     (hX : ∀ i, HasLaw (X i) (poissonMeasure m) P) (hiid : iIndepFun X P)
     (hNX : IndepFun N (fun ω i ↦ X i ω) P) :
     let S := fun ω ↦ ((∑ i ∈ Finset.range (N ω), X i ω : ℕ) : ℝ)
     P[S] ≤ Var[S; P] ∧ (0 < m → 0 < Var[fun ω ↦ (N ω : ℝ); P] → P[S] < Var[S; P]) := by
   intro S
-  obtain ⟨-, hmean, hvar⟩ := compoundPoisson_moments hN hN₂ hX hiid hNX
+  obtain ⟨-, hmean, hvar⟩ := compoundPoisson_moments hN₂ hX hiid hNX
   have hv : 0 ≤ Var[fun ω ↦ (N ω : ℝ); P] := variance_nonneg _ _
   refine ⟨?_, fun hm hpos ↦ ?_⟩
   · rw [hmean, hvar]

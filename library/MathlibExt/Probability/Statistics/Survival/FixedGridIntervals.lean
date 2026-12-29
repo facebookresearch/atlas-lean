@@ -102,10 +102,6 @@ noncomputable def asymVar (μ : Measure ((Fin k × Fin r) × Fin k)) (m : Fin k)
     (a : Coord k r m) : ℝ :=
   Var[fun w => influence μ m w a; μ]
 
-theorem asymVar_nonneg (μ : Measure ((Fin k × Fin r) × Fin k)) (m : Fin k) (a : Coord k r m) :
-    0 ≤ asymVar μ m a :=
-  variance_nonneg _ _
-
 /-- The **nominal level** of the two-sided Wald interval with critical value `z`: the
 standard-normal mass of `[-z, z]`. -/
 noncomputable def nominalLevel (z : ℝ) : ℝ :=

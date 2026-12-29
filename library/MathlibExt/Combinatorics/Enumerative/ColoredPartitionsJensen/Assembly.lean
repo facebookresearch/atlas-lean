@@ -559,10 +559,11 @@ theorem scale_le {C L e F t : ℝ} (j p : ℕ) (hL : 0 < L) (hE : C / L * t ^ (j
   calc C * t ^ j * e * t ^ p = L * (C / L * t ^ (j + p) * e) := by rw [pow_add]; field_simp
     _ ≤ _ := this
 
-theorem main_lower' (r : ℕ) (hr : 1 ≤ r) {a t : ℝ} (ha : 0 < a) (_ht : 0 < t) (hz : 1 ≤ 2 * a * t) :
+theorem main_lower' (r : ℕ) (hr : 1 ≤ r) {a t : ℝ} (ha : 0 < a) (hz : 1 ≤ 2 * a * t) :
     cPrime r / (Real.exp 1 * (((r : ℝ) + 1) / 2 + 1) * (2 * a) ^ (r + 2)) * Real.exp (2 * a * t) ≤
       cPrime r * besselInt (((r : ℝ) + 1) / 2) (2 * a * t) * t ^ (r + 2) := by
   have hlow := main_lower r hr hz
+  have ht : 0 < t := by nlinarith
   have htp : 0 < t ^ (r + 2) := by positivity
   have := mul_le_mul_of_nonneg_right hlow htp.le
   refine le_trans (le_of_eq ?_) this
@@ -711,7 +712,7 @@ private theorem coef_asymp_abs (r : ℕ) (hr : 1 ≤ r) : ∃ c > 0, ∀ᶠ n : 
       (2 * Real.pi)⁻¹ * (2 * Real.pi) ^ (-((r : ℝ) / 2)) * (r * 2 ^ r * 4) * Real.exp (-(2 *
           Real.pi ^ 2 / a * t)) +
       Real.exp r * Real.exp (-((r : ℝ) / (8 * a) * t))
-  have hlow' := main_lower' r hr (by positivity : 0 < a) ht0 hz
+  have hlow' := main_lower' r hr (by positivity : 0 < a) hz
   have hsmall : S * t ^ (r + 2) ≤ L * F := by
     simp only [S]
     rw [add_mul, add_mul, add_mul]

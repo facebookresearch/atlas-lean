@@ -13,10 +13,17 @@ In the over-the-counter market model, with [investor-type mass dynamics](investo
 - [Steady-state reservation values and prices in the over-the-counter market](steady-state-reservation-values-and-prices.md)
 - [Convergence of the investor-type masses to the steady state](convergence-of-investor-type-masses-to-the-steady-state.md)
 - [Exact law of large numbers](../../../../../Probability/laws-of-large-numbers/exact-law-of-large-numbers-on-fubini-extensions/ae-integral-mul-eq.md)
+- [A continuum of agents with deterministic type masses and meeting flows](continuous-time-random-matching.md) (the population construction, subject to identifying the meeting rates)
+- [Bellman inequalities for a single bilateral trade](trade-at-bargained-prices.md) (the comparison at an individual meeting)
 
 ## Expansion
 
 A proof must establish: the Hamilton–Jacobi–Bellman equations, derived from the recursive value equations (A.4) at the next type change or meeting (in the equation for $V_{hn}$ the meeting term with investors is $2\lambda\mu_{lo}(V_{ho} - V_{hn} - P)$, as in (A.5), where (10) as printed has $\mu_{ho}$); individual optimality, through the Bellman inequalities at the prices $P$, $A$, $B$ and a verification theorem for the stochastic control problem; the steady-state case outside the steady-state equilibrium page (that is, $s \ge \lambda_u/(\lambda_u + \lambda_d)$, the market without marketmakers $\rho = 0$, $\lambda = 0$ or $s = 0$) through the reduced linear system (A.7) with general $\tilde q$, together with the determination of the four values from the two reservation values; and, for a non-stationary initial distribution, a bounded solution of the time-dependent Hamilton–Jacobi–Bellman system with $V_{lo} - V_{ln} \le V_{ho} - V_{hn}$ and prices satisfying the source's transversality condition (footnote 14), which the source's proof of Theorem 2 does not carry out (it treats the steady state). It must also construct the probability space carrying the agents' type processes, on which the exact law of large numbers makes the cross-sectional type distribution equal to $\mu$ (the source cites Theorem C of Sun's working paper for it). Until these are in place, this page is not ready. The hypothesis $\lambda_u, \lambda_d > 0$ in the steady-state claim is this page's: the source states no sign condition on the intensities, and $\lambda_u/(\lambda_u + \lambda_d)$ needs $\lambda_u + \lambda_d > 0$.
+
+In particular, the following links between the prerequisites and the equilibrium remain to be established:
+
+- **Meetings and execution.** For direct search, specify the [finite-type matching rates](finite-type-matching-rates.md) and the type changes on trade. Check balance, continuity of individual rates and Lipschitz continuity of aggregate rates on the entire simplex, and recover the four investor flows and both conservation constraints. For marketmaker trades, specify rationing, including when a trading side has zero mass. Verify the matching hypotheses for that mechanism or give a separate construction.
+- **Values and equilibrium.** Specify feasible strategies and the discounted trading objective. Justify the price and execution rules, including ties, before applying the single-trade comparison to $P$, $A$ and $B$. Formulate the recursion at the next event, obtain both the stationary and time-dependent Bellman systems, and settle what is required when the long side changes. Verify optimality over the full horizon and the equilibrium conditions, not just optimality at one meeting.
 
 ## Sources
 

@@ -23,10 +23,10 @@ namespace MathlibExtTest.NumberTheory.ArithmeticFunction.NonagonalAdditiveUnique
 
 example : (ArithmeticFunction.id : ArithmeticFunction ℂ) (5 ^ 3) = ((5 ^ 3 : ℕ) : ℂ) :=
   multiplicative_nonagonal_additive_five_pow _ isMultiplicative_id.natCast
-    (fun a b _ _ _ _ ↦ Nat.cast_add a b) (by decide) (fun _ _ ↦ rfl)
+    (fun a b _ _ _ _ ↦ Nat.cast_add a b)
 
 example : (ArithmeticFunction.id : ArithmeticFunction ℂ) (5 ^ 4) = ((5 ^ 4 : ℕ) : ℂ) :=
   multiplicative_nonagonal_additive_five_pow _ isMultiplicative_id.natCast
-    (fun a b _ _ _ _ ↦ Nat.cast_add a b) (by decide) (fun _ _ ↦ rfl)
+    (fun a b _ _ _ _ ↦ Nat.cast_add a b)
 
 end MathlibExtTest.NumberTheory.ArithmeticFunction.NonagonalAdditiveUniquenessMultiplicativeNonagonalAdditiveFivePow

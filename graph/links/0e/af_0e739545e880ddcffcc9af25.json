@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/stochastic-cell-biology-transport-and-inference/is-steady-on.md"}], "id": "af_0e739545e880ddcffcc9af25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MFALK.MotorDensity.IsSteadyOn"}}]}

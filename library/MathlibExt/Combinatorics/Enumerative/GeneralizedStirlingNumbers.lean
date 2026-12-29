@@ -46,8 +46,10 @@ noncomputable def generalizedStirlingSecond (n m : ℕ) (x : ℝ) : ℝ :=
   Finset.sum (Finset.range (n - m + 1)) (fun i =>
     (Nat.choose n i : ℝ) * (Nat.stirlingSecond (n - i) m : ℝ) * x ^ i)
 
-/-- **Sum formula for generalized Stirling numbers of the first kind.** For natural numbers
-$m \le n$ and every real number $x$, the generalized Stirling number of the first kind satisfies
+/-- **Sum formula for generalized Stirling numbers of the first kind.** For all natural numbers
+$n, m$ and every real number $x$ (Cereceda states $m \le n$; extending to $m > n$ with truncated
+natural subtraction $n - m = 0$ is derived here), the generalized Stirling number of the first kind
+satisfies
 
 $${n \brack m}_x = \sum_{i=0}^{n-m} \binom{i+m}{m} {n \brack i+m} x^i,$$
 
@@ -55,13 +57,15 @@ where ${n \brack k}$ is the unsigned Stirling number of the first kind; the sum 
 endpoints $i = 0$ and $i = n - m$.
 
 Source: Cereceda, arXiv:2401.13696v4, lines 132-142. -/
-theorem generalizedStirlingFirst_eq_sum (n m : ℕ) (x : ℝ) (_h : m ≤ n) :
+theorem generalizedStirlingFirst_eq_sum (n m : ℕ) (x : ℝ) :
     generalizedStirlingFirst n m x =
       Finset.sum (Finset.range (n - m + 1)) (fun i =>
         (Nat.choose (i + m) m : ℝ) * (Nat.stirlingFirst n (i + m) : ℝ) * x ^ i) := rfl
 
-/-- **Sum formula for generalized Stirling numbers of the second kind.** For natural numbers
-$m \le n$ and every real number $x$, the generalized Stirling number of the second kind satisfies
+/-- **Sum formula for generalized Stirling numbers of the second kind.** For all natural numbers
+$n, m$ and every real number $x$ (Cereceda states $m \le n$; extending to $m > n$ with truncated
+natural subtraction $n - m = 0$ is derived here), the generalized Stirling number of the second kind
+satisfies
 
 $${n \brace m}_x = \sum_{i=0}^{n-m} \binom{n}{i} {n-i \brace m} x^i,$$
 
@@ -69,7 +73,7 @@ where ${n \brace k}$ is the Stirling number of the second kind; the sum includes
 $i = 0$ and $i = n - m$.
 
 Source: Cereceda, arXiv:2401.13696v4, lines 132-142. -/
-theorem generalizedStirlingSecond_eq_sum (n m : ℕ) (x : ℝ) (_h : m ≤ n) :
+theorem generalizedStirlingSecond_eq_sum (n m : ℕ) (x : ℝ) :
     generalizedStirlingSecond n m x =
       Finset.sum (Finset.range (n - m + 1)) (fun i =>
         (Nat.choose n i : ℝ) * (Nat.stirlingSecond (n - i) m : ℝ) * x ^ i) := rfl

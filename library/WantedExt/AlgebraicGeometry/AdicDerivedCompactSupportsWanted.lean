@@ -29,6 +29,7 @@ For sheaves of modules over the continuous coefficient ring `E_X` on small pro-�
   derived direct image are the derived functor of the composite (Stacks 0D6E);
 * open base change: for a refinement of compactifications (a Cartesian square of open immersions
   over a proper map), the exchange map `j_{d!} K ⟶ r^* j_{c!} K` is an isomorphism.
+  `refinementExchange` is proved in `MathlibExt.AlgebraicGeometry.AdicRefinementExchange`.
 
 References: Stacks Project, Tags 07A6, 0D6E and 09AH; Bhatt--Scholze, *The pro-étale topology for
 schemes*, §6.1.
@@ -63,17 +64,5 @@ public def_wanted imageDerivedAdjunction (E : Type) [CommRing E] [TopologicalSpa
 public def_wanted sectionsDerivedNormalization (E : Type) [CommRing E] [TopologicalSpace E]
     [IsTopologicalRing E] {X Y : Scheme} (p : X ⟶ Y) [ModuleInjectives E]
     [SectionsPushforwardNormalization E p] : SectionsDerivedNormalization E p
-
-/-- Open base change along a refinement of compactifications. -/
-public theorem_wanted refinementExchange (E : Type) [CommRing E] [TopologicalSpace E]
-    [IsTopologicalRing E] {X S : Scheme} {f : X ⟶ S} {c d : Compactification f}
-    (r : Refinement c d) [(pushforward E c.openMap).IsRightAdjoint]
-    [(pushforward E d.openMap).IsRightAdjoint] [(pushforward E r.map).IsRightAdjoint]
-    [RingedRefinementPasting E r] [ModuleInjectives E]
-    [PreservesFiniteLimits (pullback E c.openMap)] [PreservesFiniteLimits (pullback E d.openMap)]
-    [PreservesFiniteLimits (pullback E r.map)] [(pullback E c.openMap).IsRightAdjoint]
-    [(pullback E d.openMap).IsRightAdjoint] [PreservesFiniteLimits (extensionByZero E c.openMap)]
-    [PreservesFiniteLimits (extensionByZero E d.openMap)] [OpenDerivedAdjunction E c.openMap]
-    [OpenDerivedAdjunction E d.openMap] : RefinementExchange E r
 
 end WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted

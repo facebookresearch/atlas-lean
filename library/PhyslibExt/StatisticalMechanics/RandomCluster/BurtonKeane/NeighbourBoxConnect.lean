@@ -80,14 +80,6 @@ lemma bc99_texBoxAttach_of_reachesNbr {n : ℕ}
     (h : bc56_BoxClusterReachesNbr d n) : tex_BoxAttachData d n :=
   bc99_texBoxAttach_of_bmm (bc56_boxMengerAttachment_of_reachesNbr h)
 
-lemma bc99_hroute_of_reachesNbr
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
-    (hfe : HasFiniteEnergyMerge μ) (h : ∀ n : ℕ, bc56_BoxClusterReachesNbr d n) :
-    0 < μ {ω | numInfiniteClusters d ω = ⊤} →
-      ∃ a₁ a₂ a₃ x₁ x₂ x₃ : Site d,
-        0 < μ (bc97_SingleSitePrecursor d a₁ a₂ a₃ x₁ x₂ x₃) :=
-  bc98_hroute_of_boxAttach μ hfe (fun n => bc99_texBoxAttach_of_reachesNbr (h n))
-
 lemma bc99_close_a_of_reachesNbr
     (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
     (hfe : HasFiniteEnergyMerge μ) (h : ∀ n : ℕ, bc56_BoxClusterReachesNbr d n) :

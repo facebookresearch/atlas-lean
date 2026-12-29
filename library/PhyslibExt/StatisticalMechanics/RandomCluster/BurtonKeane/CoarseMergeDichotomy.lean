@@ -138,11 +138,6 @@ lemma bc78_upperLines_coarseTrif {L : ℕ} (hL : 3 ≤ L) :
       numInfiniteClusters 2 bc60_upperLines = ⊤ :=
   ⟨bc61_wholeBox_severs_upperLines hL, bc60_numInfiniteClusters_top⟩
 
-lemma bc78_coarseTrif_not_forces_two_note :
-    bc61_IsCoarseTrifurcation bc60_upperLines 3 (0 : Site 2) ∧
-      numInfiniteClusters 2 bc60_upperLines = ⊤ :=
-  bc78_upperLines_coarseTrif (le_refl 3)
-
 lemma bc78_circularity_verdict (μ : Measure (ConfigSpace (Sym2 (Site d))))
     [IsProbabilityMeasure μ] (hd : 1 ≤ d) (L : ℕ)
     (hinv : IsTranslationInvariant (G := Multiplicative (Site d)) μ) :

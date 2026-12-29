@@ -865,7 +865,6 @@ omit [Countable V] in
 line `x = r`, staying near the rays. -/
 lemma PeriodicPlaneEmbedding.exists_boundary_line_attachments
     (E : PeriodicPlaneEmbedding P) {B r c d : Real}
-    (_hB0 : 0 ≤ B)
     (hB : ∀ {v w : V} (hvw : P.graph.Adj v w) (t) (i : Fin 2),
       |E.coordinates (E.edgeArc hvw t - E.vertex v) i| ≤ B)
     {b u : V} (hb : b ∈ E.lowerBoundaryRayVertices r c)

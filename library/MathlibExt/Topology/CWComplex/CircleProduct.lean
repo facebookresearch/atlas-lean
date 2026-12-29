@@ -87,9 +87,6 @@ theorem continuous_circleChar : Continuous circleChar.{u} := by
   exact Continuous.subtype_mk
     (continuous_pi fun _ => continuous_subtype_val.comp continuous_projIcc) _
 
-theorem continuousOn_circleChar : ContinuousOn circleChar.{u} (Icc (-1 : ℝ) 1) :=
-  continuous_circleChar.continuousOn
-
 theorem eq_iff_down_eq {a b : TopCat.sphere.{u} 1} : a = b ↔ ULift.down a = ULift.down b :=
   ⟨congrArg _, fun h => ULift.down_injective h⟩
 

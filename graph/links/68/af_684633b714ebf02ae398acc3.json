@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/quantified-modal-logics/quantified-modal-logic-ql.md"}], "id": "af_684633b714ebf02ae398acc3", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/quantified-modal-logics/quantified-modal-logic-ql.md"}], "id": "af_684633b714ebf02ae398acc3", "object": [{"location": {"declaration": "Cslib.Modal.Quantified.Derivable"}}]}

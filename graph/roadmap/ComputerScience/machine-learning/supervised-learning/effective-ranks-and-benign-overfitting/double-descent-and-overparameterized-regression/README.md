@@ -17,6 +17,10 @@ Generalization theory in the interpolating and overparameterized regimes: the mi
 - [Precise high-dimensional asymptotics of random-features ridge regression](random-features-double-descent.md)
 - [High-dimensional generalization of minimum-norm kernel interpolation](benign-overfitting-in-kernel-ridge-regression.md)
 - [Equivalence of SVM and minimum-norm interpolation in overparameterized classification](double-descent-in-linear-classification.md)
+- [A positive dual certificate for hard-margin SVM interpolation](hard-margin-svm-interpolation-kkt.md)
+- [A uniform sign bound for a perturbed scalar Gram matrix](inverse-gram-uniform-sign-bound.md)
+- [Squared prediction error for a one-sparse Gaussian signal](one-sparse-gaussian-regression-risk.md)
+- [Sign disagreement probability for a one-sparse Gaussian signal](one-sparse-gaussian-classification-risk.md)
 
 ## Related topics
 

@@ -813,8 +813,6 @@ theorem mem_ablk {k m x : ℕ} : x ∈ ablk k m ↔ k * m ≤ x ∧ x < k * m + 
 
 @[simp] theorem length_ablk (k m : ℕ) : (ablk k m).length = m := by simp [ablk]
 
-theorem nodup_ablk (k m : ℕ) : (ablk k m).Nodup := List.nodup_range'
-
 theorem lt_of_mem_ablk {k K m x : ℕ} (hk : k < K) (hx : x ∈ ablk k m) : x < K * m := by
   rw [mem_ablk] at hx
   have := Nat.mul_le_mul_right m (hk : k + 1 ≤ K)
@@ -822,7 +820,7 @@ theorem lt_of_mem_ablk {k K m x : ℕ} (hk : k < K) (hx : x ∈ ablk k m) : x < 
 
 theorem map_upds_ablk {α : Type*} (ρ : ℕ → α) (k m : ℕ) {v : List α} (hv : v.length = m) :
     (ablk k m).map (upds ρ (ablk k m) v) = v :=
-  map_upds ρ (nodup_ablk k m) (by simp [hv])
+  map_upds ρ List.nodup_range' (by simp [hv])
 
 theorem map_upds_blk_ne {α : Type*} (ρ : ℕ → α) {k k' m : ℕ} (h : k ≠ k') (v : List α) :
     (ablk k m).map (upds ρ (ablk k' m) v) = (ablk k m).map ρ :=

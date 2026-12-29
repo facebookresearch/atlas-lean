@@ -22,6 +22,10 @@ Purity is a condition on the quotient by an ideal. The intersection tests below 
 - [Recovering a pure ideal from prime localization maps](recovery-from-prime-localizations.md)
 - [Pure ideals and closed subsets closed under generalization](bij-on-zero-locus-pure.md)
 
+## Trace ideals
+
+- [Trace ideal of a tensor product with a projective factor](trace-ideal-of-a-tensor-product-with-a-projective-factor.md)
+
 ## Sources
 
 - The Stacks Project, *Commutative Algebra*, [Tag 04PQ](https://stacks.math.columbia.edu/tag/04PQ), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, §10.108, Definition 10.108.1 and Lemmas 10.108.2–5.

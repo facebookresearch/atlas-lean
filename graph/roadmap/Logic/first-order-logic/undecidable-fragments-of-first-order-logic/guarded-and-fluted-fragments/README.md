@@ -7,7 +7,7 @@ The guarded, two-variable guarded and fluted fragments of first-order logic and 
 - [Two-variable guarded fragment](two-variable-guarded-fragment.md)
 - [Two-variable fluted logic with equality and two transitive relations is undecidable](two-variable-fluted-logic-with-equality-and-two.md)
 - [Two-variable fluted logic with three transitive relations is undecidable](two-variable-fluted-logic-with-three-transitive.md)
-- [Query entailment for fluted two-variable guarded logic with a transitive guard is undecidable](cq-entailment-fluted-gf2-transitive-guard.md)
+- [Query entailment with a transitive guard](query-entailment-with-a-transitive-guard/README.md)
 - [The two-variable guarded fragment with three linear orders is undecidable](gf2-with-three-linear-orders-is-undecidable.md)
 - [The two-variable guarded fragment with two transitive relations is undecidable](gf2-with-two-transitive-relations-is.md)
 - [The three-variable guarded fragment with one functional relation is undecidable](three-variable-guarded-fragment-with-one.md)

@@ -490,14 +490,6 @@ theorem quotientOfSurjective_mk {A S : GradedPDData.{u}} (hA : A.IsPD) (hS : S.I
   quotientAnnihilatorEquivOfSurjective_mk φ hφ
     (ker_eq_annihilator_of_surjective hA hS hy φ hφ hφA ψ hψφ hdeg) a
 
-/-- The isomorphism `quotientTmulOne` sends the class of `a ⊗ b` to `[a] ⊗ b`. -/
-theorem quotientTmulOne_mk_tmul (A B : GradedPDData.{u}) (y : A.carrier) {d : ℕ}
-    (hd : d ≤ A.dim) (a : A.carrier) (b : B.carrier) :
-    quotientTmulOne A B y hd (Ideal.Quotient.mk _ (a ⊗ₜ[ℝ] b : A.carrier ⊗[ℝ] B.carrier)) =
-      (Ideal.Quotient.mk _ a ⊗ₜ[ℝ] b :
-        (A.carrier ⧸ (Ideal.span {y}).annihilator) ⊗[ℝ] B.carrier) :=
-  quotientAnnihilatorTmulOneEquiv_mk_tmul y a b
-
 end Equiv
 
 /-- **Local Hodge–Riemann implies hard Lefschetz, for bundled graded algebras.** Let `A` be a

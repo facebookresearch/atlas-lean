@@ -20,6 +20,7 @@ $$
 ## Proof depends on
 
 - [Surface quasi-geostrophic and alpha-SQG active scalar equations](surface-quasi-geostrophic-active-scalar-equation.md)
+- [Nonintegrability by local comparison with the reciprocal](../../../../MeasureTheory/integration/bochner-integration-and-integrability/nonintegrability-of-the-reciprocal-on-a-ray/nonintegrability-by-local-reciprocal-comparison.md)
 
 ## Expansion
 

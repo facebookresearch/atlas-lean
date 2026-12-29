@@ -514,7 +514,7 @@ private lemma count_bound (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure μ
   have hA (q : ℤ × ℤ) : MeasurableSet (P ⁻¹' {q}) := hPm (measurableSet_singleton q)
   have hcount (q : ℤ × ℤ) : ((Finset.range N).filter (fun n => P (zeckAdicOfNat n) = q)).card
       ≤ (N : ℝ) * (r * Real.goldenRatio ^ 3 * μ.real (P ⁻¹' {q})) := by
-    have h := (zeckAdicVariation_count_le μ hX hT hr hN hk q.1 q.2).1
+    have h := (zeckAdicVariation_count_le μ hX hT (k := k) hr hN q.1 q.2).1
     have hset : (Finset.range N).filter (fun n => P (zeckAdicOfNat n) = q) =
         {n ∈ Finset.range N |
           ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = q.1 ∧

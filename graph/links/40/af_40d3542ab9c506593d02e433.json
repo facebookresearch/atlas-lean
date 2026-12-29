@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/scale-dependence-of-gene-environment-interactions/fraction-moments.md"}], "id": "af_40d3542ab9c506593d02e433", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.PoolAllele.fractionMoments"}}]}

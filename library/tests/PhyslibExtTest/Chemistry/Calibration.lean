@@ -172,11 +172,11 @@ lemma gm_A_ne_ols : gmA ≠ olsMatrix gmDesign := by
 
 example (j : Fin 2) :
     expectation gmP (fun ω => olsEstimator gmDesign (gmY ω) j) = gmBeta j :=
-  expectation_olsEstimator_calibration gmDesign gm_hX gmP gmErr gmY gmBeta gm_hp0 gm_hp1
+  expectation_olsEstimator_calibration gmDesign gm_hX gmP gmErr gmY gmBeta gm_hp1
     gm_hmean gm_hmodel j
 
 example (j : Fin 2) : expectation gmP (fun ω => (gmA *ᵥ gmY ω) j) = gmBeta j :=
-  expectation_linearUnbiased_calibration gmDesign gmP gmErr gmY gmBeta gm_hp0 gm_hp1
+  expectation_linearUnbiased_calibration gmDesign gmP gmErr gmY gmBeta gm_hp1
     gm_hmean gm_hmodel gmA gm_hA j
 
 example : (covMatrix gmP (fun ω => gmA *ᵥ gmY ω) -
@@ -188,7 +188,7 @@ example : (∀ j, expectation gmP (fun ω => olsEstimator gmDesign (gmY ω) j) =
     (∀ j, expectation gmP (fun ω => (gmA *ᵥ gmY ω) j) = gmBeta j) ∧
     (covMatrix gmP (fun ω => gmA *ᵥ gmY ω) -
       covMatrix gmP (fun ω => olsEstimator gmDesign (gmY ω))).PosSemidef :=
-  calibration_blue gmDesign gm_hX gmP gmErr 1 gm_hp0 gm_hp1 gm_hmean gm_hcov gmY gmBeta
+  calibration_blue gmDesign gm_hX gmP gmErr 1 gm_hp1 gm_hmean gm_hcov gmY gmBeta
     gm_hmodel gmA gm_hA
 
 /-!

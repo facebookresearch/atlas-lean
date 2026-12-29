@@ -23,14 +23,14 @@ import Mathlib.Tactic.LinearCombination
 
 namespace MetaMathlibExt
 
-set_option linter.unusedVariables false in
-/-- **Square roots modulo powers of two.** For all natural numbers $m > 0$ and $n > 0$ there is
+/-- **Square roots modulo powers of two.** For all natural numbers $m > 0$ and $n$ there is
 a natural number $x$ with $1 \le x \le 2^m - 1$ and $x^2 \equiv 8n + 1 \pmod{2^{m+2}}$.
 
 Source: Sai Teja Somu and Duc Van Khanh Tran, *On Sums of Practical Numbers and Polygonal
 Numbers*, Journal of Integer Sequences 27 (2024), Article 24.5.1, Lemma 3
-(arXiv Lemma 3.1; `jis-2024-24.5.1-lem-3`). -/
-public theorem exists_sq_modEq_eight_mul_add_one (m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
+(arXiv Lemma 3.1; `jis-2024-24.5.1-lem-3`).
+The source states the lemma for $n \ge 1$; the case $n = 0$ is derived here. -/
+public theorem exists_sq_modEq_eight_mul_add_one (m n : ℕ) (hm : 0 < m) :
     ∃ x : ℕ, 1 ≤ x ∧ x ≤ 2 ^ m - 1 ∧ x ^ 2 ≡ 8 * n + 1 [MOD 2 ^ (m + 2)] := by
   -- Write the odd root as 2a + 1 and keep the signed quotient of the square error.
   have liftRoot (k : ℕ) : ∃ a q : ℤ, 0 ≤ a ∧ a < 2 ^ k ∧

@@ -1,5 +1,6 @@
 # Closed and open immersions
 
+- [Closed immersion of schemes](closed-immersion-of-schemes.md)
 - [Closed immersions preserving the rank over the base are isomorphisms](is-iso-of-is-closed-immersion-of-finrank.md)
 - [Reduced closed subschemes with the same support are isomorphic](exists-iso-hom-comp-eq-of-range-eq.md)
 - [Closed immersions flat over the base of an étale map are open](of-is-closed-immersion-of-flat-comp-of-e.md)

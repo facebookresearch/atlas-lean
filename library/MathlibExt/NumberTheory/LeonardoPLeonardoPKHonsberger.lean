@@ -63,7 +63,7 @@ private theorem fibPZ_of_sub (p a b : ℕ) :
     have hab : a - b = 0 := by omega
     simp only [hnn, ↓reduceIte, hab, fibonacciP_zero, Nat.cast_zero]
 
-private theorem leonardoZ_eq (p k : ℕ) (hp : 1 ≤ p) (hk : 1 ≤ k) (z : ℤ) :
+private theorem leonardoZ_eq (p k : ℕ) (hp : 1 ≤ p) (z : ℤ) :
     leonardoPKZ p k z = ((k : ℤ) + 1) * fibPZ p (z + 1) - k := by
   unfold leonardoPKZ fibPZ
   by_cases hz : 0 ≤ z
@@ -72,7 +72,7 @@ private theorem leonardoZ_eq (p k : ℕ) (hp : 1 ≤ p) (hk : 1 ≤ k) (z : ℤ)
     simp only [hz1, ↓reduceIte]
     have hto : (z + 1).toNat = z.toNat + 1 := by omega
     rw [hto]
-    exact leonardoPK_eq p k z.toNat hp hk
+    exact leonardoPK_eq p k z.toNat hp
   · simp only [hz, ↓reduceIte]
     by_cases hz1 : 0 ≤ z + 1
     · simp only [hz1, ↓reduceIte]
@@ -254,30 +254,29 @@ private theorem sum_right_int (p n : ℕ) :
   have h := sum_right_aux p n
   simpa only [Nat.cast_add, Nat.cast_sum] using congrArg (Nat.cast : ℕ → ℤ) h
 
-private theorem leonardoZ_left (p k m i : ℕ) (hp : 1 ≤ p) (hk : 1 ≤ k) :
+private theorem leonardoZ_left (p k m i : ℕ) (hp : 1 ≤ p) :
     leonardoPKZ p k ((m : ℤ) - i) =
       ((k : ℤ) + 1) * (fibonacciP p (m + 1 - i) : ℤ) - k := by
-  have hZ := leonardoZ_eq p k hp hk ((m : ℤ) - i)
+  have hZ := leonardoZ_eq p k hp ((m : ℤ) - i)
   have heq : (m : ℤ) - (i : ℤ) + 1 = ((m + 1 : ℕ) : ℤ) - (i : ℤ) := by
     rw [Nat.cast_add, Nat.cast_one]
     ring
   rw [heq, fibPZ_of_sub] at hZ
   exact hZ
 
-private theorem leonardoZ_right (p k n i : ℕ) (hp : 1 ≤ p) (hk : 1 ≤ k) :
+private theorem leonardoZ_right (p k n i : ℕ) (hp : 1 ≤ p) :
     leonardoPKZ p k ((n : ℤ) - p + i) =
       ((k : ℤ) + 1) * (fibonacciP p (n + i + 1 - p) : ℤ) - k := by
-  have hZ := leonardoZ_eq p k hp hk ((n : ℤ) - p + i)
+  have hZ := leonardoZ_eq p k hp ((n : ℤ) - p + i)
   have heq : (n : ℤ) - (p : ℤ) + (i : ℤ) + 1 = ((n + i + 1 : ℕ) : ℤ) - (p : ℤ) := by
     simp only [Nat.cast_add, Nat.cast_one]
     ring
   rw [heq, fibPZ_of_sub] at hZ
   exact hZ
 
--- The statement retains the source's hypotheses `1 ≤ m` and `1 ≤ n`, which the proof does not use.
-set_option linter.unusedVariables false in
 /-- **Honsberger-type identity for generalized Leonardo $p$-numbers.** Let $p$, $k$, $m$ and $n$
-be natural numbers with $p, k, m, n \ge 1$. Write $\mathcal{L}$ for the generalized Leonardo
+be natural numbers with $p \ge 1$ (Kuhapatanakul and Ruankong state $k, m, n \ge 1$; extending to
+$k, m, n \in \mathbb{N}$ is derived here). Write $\mathcal{L}$ for the generalized Leonardo
 $p$-numbers $\mathcal{L}_{p,k}$, extended to negative integers by $\mathcal{L}(t) = -k$ for
 $t < 0$. Then
 $$
@@ -293,7 +292,7 @@ Source: "On Generalized Leonardo `p`-Numbers", Journal
 of Integer Sequences 27 (2024), Article 24.4.6,
 Theorem 13. -/
 public theorem leonardoPK_honsberger (p k m n : ℕ)
-    (hp : 1 ≤ p) (hk : 1 ≤ k) (hm : 1 ≤ m) (hn : 1 ≤ n) :
+    (hp : 1 ≤ p) :
     leonardoPK p k m * leonardoPK p k (n + 1) +
         ∑ i ∈ Finset.Icc 1 p, leonardoPKZ p k ((m : ℤ) - i) *
           leonardoPKZ p k ((n : ℤ) - p + i) =
@@ -304,23 +303,23 @@ public theorem leonardoPK_honsberger (p k m n : ℕ)
   have hH := honsberger_int p m n hp
   have hS1 := sum_left_int p m hp
   have hS2 := sum_right_int p n
-  have hLm := leonardoPK_eq p k m hp hk
+  have hLm := leonardoPK_eq p k m hp
   have hLn1 : leonardoPK p k (n + 1) =
       ((k : ℤ) + 1) * (fibonacciP p (n + 2) : ℤ) - k := by
-    have h := leonardoPK_eq p k (n + 1) hp hk
+    have h := leonardoPK_eq p k (n + 1) hp
     have e : n + 1 + 1 = n + 2 := by omega
     rw [e] at h
     exact h
   have hLmn : leonardoPK p k (m + n + 1) =
       ((k : ℤ) + 1) * (fibonacciP p (m + n + 2) : ℤ) - k := by
-    have h := leonardoPK_eq p k (m + n + 1) hp hk
+    have h := leonardoPK_eq p k (m + n + 1) hp
     have e : m + n + 1 + 1 = m + n + 2 := by omega
     rw [e] at h
     exact h
-  have hLmp := leonardoPK_eq p k (m + p) hp hk
+  have hLmp := leonardoPK_eq p k (m + p) hp
   have hLnp : leonardoPK p k (n + p + 1) =
       ((k : ℤ) + 1) * (fibonacciP p (n + p + 2) : ℤ) - k := by
-    have h := leonardoPK_eq p k (n + p + 1) hp hk
+    have h := leonardoPK_eq p k (n + p + 1) hp
     have e : n + p + 1 + 1 = n + p + 2 := by omega
     rw [e] at h
     exact h
@@ -330,7 +329,7 @@ public theorem leonardoPK_honsberger (p k m n : ℕ)
         (((k : ℤ) + 1) * (fibonacciP p (n + i + 1 - p) : ℤ) - k) := by
     apply Finset.sum_congr rfl
     intro i _hi
-    rw [leonardoZ_left p k m i hp hk, leonardoZ_right p k n i hp hk]
+    rw [leonardoZ_left p k m i hp, leonardoZ_right p k n i hp]
   rw [hLm, hLn1, hLmn, hLmp, hLnp, hsum_rw]
   have hexpand : (∑ i ∈ Finset.Icc 1 p, (((k : ℤ) + 1) *
       (fibonacciP p (m + 1 - i) : ℤ) - k) *

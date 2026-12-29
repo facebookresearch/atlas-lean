@@ -99,8 +99,7 @@ private theorem evenParams_q (L : LucasSequenceParams) : (evenParams L).q = 1 :=
 /-- `U_{2n} = P W_n` when `Q² = 1`. -/
 private theorem lucasU_two_mul_eq_mul_evenParams (L : LucasSequenceParams) (hq : L.q ^ 2 = 1)
     (n : ℕ) : lucasU L (2 * n) = L.p * lucasU (evenParams L) n := by
-  have hrec := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L) 2 0
-    (by norm_num)).1
+  have hrec := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L) 2 0).1
   have hV2 : lucasV L 2 = L.p ^ 2 - 2 * L.q := by simp only [lucasV]; ring
   induction n using Nat.twoStepInduction with
   | zero => simp [lucasU]

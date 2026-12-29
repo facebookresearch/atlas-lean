@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/floating-point-expansions/nonoverlapping-expansion.md"}], "id": "af_9efe85d027d22716b6de6430", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.IsNonoverlappingExpansion"}}]}

@@ -99,8 +99,6 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 
 - [Neighbors](neighbors.md)
 
-- [Proportional stochastic rounding](law.md)
-
 - [Law eq bernoulli](law-eq-bernoulli.md)
 
 - [Law eq dirac of mem](law-eq-dirac-of-mem.md)
