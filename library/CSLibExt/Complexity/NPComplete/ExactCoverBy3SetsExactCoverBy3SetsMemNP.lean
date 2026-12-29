@@ -264,7 +264,9 @@ private theorem verify_frames (q n : Bits) (cs ss : List Bits) (i : ExactCoverBy
       fun s hs => ⟨s, hm hs, rfl⟩⟩, hd⟩,
       fun s hs t ht => (compatible_spec (hcs s (hm hs)) (hcs t (hm ht))).mpr (hp s hs t ht)⟩
 
-private theorem length_flatten_triples {ts : List (List ℕ)} (h : ∀ s ∈ ts, s.length = 3) :
+/-- If each list in `ts` has length three, flattening `ts` gives a list of length
+`3 * ts.length`. -/
+theorem length_flatten_triples {ts : List (List ℕ)} (h : ∀ s ∈ ts, s.length = 3) :
     ts.flatten.length = 3 * ts.length := by
   induction ts with
   | nil => rfl
