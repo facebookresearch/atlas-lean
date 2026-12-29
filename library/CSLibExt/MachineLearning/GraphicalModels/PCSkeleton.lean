@@ -1015,75 +1015,6 @@ theorem xorNet_joint_apply (x : Fin 3 → Bool) :
       hx0, hx1, -Finset.sum_boole] <;>
     norm_num
 
-/-- Under the XOR law the root `0` is independent of its child `2`. -/
-theorem xorNet_condIndep_zero_two : CondIndep xorNet.joint {0} {2} ∅ := by
-  intro x
-  have agree_on_pair : ∀ (y : Fin 3 → Bool),
-      (∀ v ∈ (({0} ∪ {2} : Set (Fin 3))), y v = x v) ↔ (y 0 = x 0 ∧ y 2 = x 2) := by
-    intro y
-    constructor
-    · intro h
-      exact ⟨h 0 (by simp), h 2 (by simp)⟩
-    · rintro ⟨h0, h2⟩ v hv
-      simp only [Set.mem_union, Set.mem_singleton_iff] at hv
-      rcases hv with rfl | rfl
-      · exact h0
-      · exact h2
-  have agree_on_zero : ∀ (y : Fin 3 → Bool),
-      (∀ v ∈ (({0} : Set (Fin 3))), y v = x v) ↔ (y 0 = x 0) := by
-    intro y
-    constructor
-    · intro h
-      exact h 0 (by simp)
-    · rintro h0 v hv
-      simp only [Set.mem_singleton_iff] at hv
-      rcases hv with rfl
-      exact h0
-  have agree_on_two : ∀ (y : Fin 3 → Bool),
-      (∀ v ∈ (({2} : Set (Fin 3))), y v = x v) ↔ (y 2 = x 2) := by
-    intro y
-    constructor
-    · intro h
-      exact h 2 (by simp)
-    · rintro h2 v hv
-      simp only [Set.mem_singleton_iff] at hv
-      rcases hv with rfl
-      exact h2
-  have agree_on_empty : ∀ (y : Fin 3 → Bool),
-      (∀ v ∈ ((∅ : Set (Fin 3))), y v = x v) ↔ True := by
-    intro y
-    exact ⟨fun _ => trivial, fun _ _ hv => absurd hv (Set.notMem_empty _)⟩
-  let e : (Fin 3 → Bool) ≃ Bool × Bool × Bool :=
-    { toFun := fun y => (y 0, y 1, y 2)
-      invFun := fun p => ![p.1, p.2.1, p.2.2]
-      left_inv := fun y => by
-        show ![y 0, y 1, y 2] = y
-        funext i
-        fin_cases i
-        · simp [Matrix.cons_val_zero]
-        · simp [Matrix.cons_val_zero, Matrix.cons_val_one]
-        · simp [Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-      right_inv := fun p => by
-        obtain ⟨a, b, c⟩ := p
-        show ((![a, b, c] : Fin 3 → Bool) 0, (![a, b, c]) 1, (![a, b, c]) 2) = (a, b, c)
-        simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons] }
-  have e_symm : ∀ (p : Bool × Bool × Bool), e.symm p = ![p.1, p.2.1, p.2.2] :=
-    fun p => rfl
-  have sum_trans : ∀ (g : (Fin 3 → Bool) → ℝ),
-      (∑ y, g y) = ∑ z : Bool × Bool × Bool, g (e.symm z) :=
-    fun g => Fintype.sum_equiv e g _ fun y => by
-      show g y = g (e.symm (e y))
-      rw [Equiv.symm_apply_apply]
-  cases hx0 : x 0 <;> cases hx1 : x 1 <;> cases hx2 : x 2 <;> clear hx1 <;>
-    simp only [Set.union_empty, marginal, xorNet_joint_apply, Finset.sum_filter,
-      sum_trans, agree_on_pair, agree_on_zero, agree_on_two,
-      agree_on_empty, Fintype.sum_prod_type, Fintype.sum_bool, e_symm,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons, hx0, hx2] <;>
-    simp <;>
-    norm_num
-
 set_option hygiene false in
 /-- `xor_singleton_case k` proves a case of `lawOracle_xorNet_iff` in which `k` is the only node
 that the nonempty set `S` can contain: it shows `S = {k}` and evaluates the independence at the
@@ -1210,6 +1141,11 @@ theorem lawOracle_xorNet_iff {i j : Fin 3} {S : Finset (Fin 3)} (hij : i ≠ j) 
     · xor_singleton_case 0
     · exact (hij rfl).elim
 
+/-- Under the XOR law the root `0` is independent of its child `2`. -/
+theorem xorNet_condIndep_zero_two : CondIndep xorNet.joint {0} {2} ∅ := by
+  simpa only [lawOracle, Finset.coe_empty] using
+    (lawOracle_xorNet_iff (i := 0) (j := 2) (S := ∅) (by decide) (by simp) (by simp)).mpr rfl
+
 /-- The XOR law is a Markov oracle for its graph. -/
 theorem xorNet_markovOracle : xorNet.MarkovOracle (lawOracle xorNet.joint) :=
   BayesNet.markovOracle_lawOracle_joint xorNet
@@ -1217,13 +1153,8 @@ theorem xorNet_markovOracle : xorNet.MarkovOracle (lawOracle xorNet.joint) :=
 /-- The XOR law is not adjacency-faithful to its graph. -/
 theorem xorNet_not_adjacencyFaithful : ¬ xorNet.AdjacencyFaithful (lawOracle xorNet.joint) := by
   intro hFaith
-  have h02 : (0 : Fin 3) ≠ 2 := by decide
-  have h0mem : (0 : Fin 3) ∉ (∅ : Finset (Fin 3)) := by simp
-  have h2mem : (2 : Fin 3) ∉ (∅ : Finset (Fin 3)) := by simp
-  have hNot := hFaith 0 2 ∅ xorNet_adj_zero_two h0mem h2mem
-  have hIndep : (lawOracle xorNet.joint).Indep 0 2 ∅ :=
-    (lawOracle_xorNet_iff h02 h0mem h2mem).mpr rfl
-  exact hNot hIndep
+  apply hFaith 0 2 ∅ xorNet_adj_zero_two (by simp) (by simp)
+  simpa only [lawOracle, Finset.coe_empty] using xorNet_condIndep_zero_two
 
 /-- The XOR law is not faithful to its graph. -/
 theorem xorNet_not_faithful : ¬ xorNet.Faithful xorNet.joint := by
