@@ -6,7 +6,7 @@ Undecidability of the first-order theory, or of a fragment of it, of the rationa
 - [The first-order theories of a number field and of its ring of integers are undecidable](theories-of-number-fields-are-undecidable.md)
 - [The universal-existential theory of the field of rational numbers is undecidable](forall-exists-theory-of-rationals-is-undecidable.md)
 - [The first-order theory of the ring of totally real algebraic integers is undecidable](totally-real-algebraic-integers-are-undecidable.md)
-- [The ring of integers of the totally real numbers adjoined i has undecidable theory](integers-of-totally-real-numbers-adjoined-i.md)
+- [The ring of integers of the totally real numbers adjoined i](totally-real-numbers-adjoined-i/README.md)
 - [The JR-number of a set of totally real algebraic numbers](jr-number-of-a-set-of-totally-real-numbers.md)
 - [Totally nonnegative elements of a totally real field are sums of four squares](totally-nonnegative-elements-are-sums-of-four-squares.md)
 - [Totally real algebraic integers with all conjugates in (0, 4)](totally-real-algebraic-integers-with-conjugates-in-zero-four.md)
