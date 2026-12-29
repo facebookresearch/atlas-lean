@@ -1059,10 +1059,6 @@ private lemma hasDerivAt_gmG {N : ℕ} (hN : 0 < N) (a : ℝ) (x : Fin N → ℝ
   field_simp
   ring
 
-private lemma gm_sum_sq_dev {N : ℕ} (hN : 0 < N) (x : Fin N → ℝ) :
-    ∑ i, (x i - (∑ l, x l) / N) ^ 2 = ∑ l, x l ^ 2 - (∑ l, x l) ^ 2 / N :=
-  grandMeanS_eq hN x
-
 private lemma sq_dev_le {N : ℕ} (hN : 0 < N) (x : Fin N → ℝ) (i : Fin N) :
     (x i - (∑ l, x l) / N) ^ 2 ≤ ∑ l, x l ^ 2 - (∑ l, x l) ^ 2 / N := by
   rw [← grandMeanS_eq hN]
@@ -1124,7 +1120,7 @@ private lemma sum_gm_correction {N : ℕ} (hN : 0 < N) (x : Fin N → ℝ)
     field_simp
     ring
   rw [Finset.sum_congr rfl fun i _ => hpt i, ← Finset.sum_div, Finset.sum_sub_distrib,
-    ← Finset.mul_sum, gm_sum_sq_dev hN, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    ← Finset.mul_sum, grandMeanS_eq hN, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul]
   change ((a ^ 2 + 4 * a) * D - N * (2 * a * (1 - 1 / N) * D)) / D ^ 2 = -a ^ 2 * D⁻¹
   field_simp
