@@ -19,9 +19,10 @@ import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 # Distributional differentiation of currents
 
 The exterior derivative satisfies a bound for the chart derivative seminorms.
-This bound gives `currentDifferentialTheory`: on a compact complex manifold
-modelled on `Coordinates n` and carrying an `ExteriorTheory`, the differential
-of a current is again a current.
+This bound gives `currentDifferentialTheory`: on a compact manifold modelled on
+`Coordinates n`, smooth as a real manifold and carrying an `ExteriorTheory`, the
+differential of a current is again a current. No complex structure is needed;
+compact complex manifolds are a special case.
 
 Reference: J.-P. Demailly and M. Păun, *Numerical characterization of the
 Kähler cone of a compact Kähler manifold*, Ann. of Math. 159 (2004),
@@ -38,12 +39,12 @@ open scoped Manifold ContDiff Topology
 
 private theorem local_estimate (n q j : ℕ)
     (f : Coordinates n → Coordinates n [⋀^Fin q]→L[ℝ] ℝ) (z : Coordinates n)
-    (hf : ContDiffAt ℝ ∞ f z) :
+    (hf : ContDiffAt ℝ (j + 1) f z) :
     ‖iteratedFDeriv ℝ j (extDeriv f) z‖ ≤
       (q + 1 : ℝ) * ‖iteratedFDeriv ℝ (j + 1) f z‖ := by
   let L := ContinuousAlternatingMap.alternatizeUncurryFinCLM (n := q) ℝ (Coordinates n) ℝ
   change ‖iteratedFDeriv ℝ j (L ∘ fderiv ℝ f) z‖ ≤ _
-  have hdf : ContDiffAt ℝ ∞ (fderiv ℝ f) z := hf.fderiv_right (by simp)
+  have hdf : ContDiffAt ℝ j (fderiv ℝ f) z := hf.fderiv_right le_rfl
   apply (L.norm_iteratedFDeriv_comp_left hdf (by simp)).trans
   rw [norm_iteratedFDeriv_fderiv]
   exact mul_le_mul_of_nonneg_right
@@ -248,7 +249,7 @@ private theorem seminorm_derivative (n q : ℕ) (M : Type) [TopologicalSpace M]
         (fun w hw ↦ chart_derivative n q M alpha a w hw)
     rw [(heq.iteratedFDeriv ℝ j).self_of_nhds]
     have hf := (alpha.property a).contDiffAt (hdom.mem_nhds (hsub hz))
-    apply (local_estimate n q j _ z hf).trans
+    apply (local_estimate n q j _ z (hf.of_le (by exact_mod_cast le_top))).trans
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     exact le_csSup (seminorm_bddAbove n q M alpha a K hK hsub (m + 1))
       ⟨j + 1, Nat.add_le_add_right hj 1, z, hz, rfl⟩
@@ -264,10 +265,11 @@ private theorem seminorm_cast (n p q : ℕ) (M : Type) [TopologicalSpace M]
   rfl
 
 /-- The distributional differential of a current is again a current: the
-exterior derivative is continuous for the chart seminorms. -/
+exterior derivative is continuous for the chart seminorms. Only the real smooth
+structure is used, so no complex structure on the manifold is assumed. -/
 public theorem currentDifferentialTheory (n : ℕ) (M : Type) [TopologicalSpace M]
     [CompactSpace M] [ChartedSpace (Coordinates n) M]
-    [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
+    [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
     [ExteriorTheory ℝ (Coordinates n) M] :
     CurrentDifferentialTheory n M := by
   classical

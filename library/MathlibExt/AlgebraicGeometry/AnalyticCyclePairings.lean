@@ -15,9 +15,10 @@ public import Mathlib.Topology.Connected.Clopen
 
 Analytic sets are locally the common zero set of finitely many actual
 holomorphic chart functions. A resolved irreducible cycle uses a proper
-holomorphic map from a compact complex manifold, with generic degree one
-and injective differential. Its pairing is the literal integral of the
-pulled-back form power. It is not a numerical pairing selected as data.
+map, holomorphic in the given charts, with generic degree one and injective
+differential; `numericallyPositive` tests it on compact complex manifolds.
+Its pairing is the literal integral of the pulled-back form power. It is not
+a numerical pairing selected as data.
 
 Ordinary resolution, smooth pullback, wedge and Stokes adapters are source
 support. The Demailly--Paun cone comparison is a separate proof request.
@@ -77,11 +78,11 @@ def pullbackForms (f : Y → M) [PullbackTheory n M d Y f] (p : ℕ) :
     ext y v
     rfl
 
-/-- A genuine resolution of a closed analytic cycle. The exceptional image
-is a proper analytic subset; the generic map has degree one. -/
-structure ResolvedCycle
-    [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
-    [IsManifold 𝓘(ℂ, Coordinates d) ∞ Y] where
+/-- A resolution of a closed analytic cycle. The exceptional image is a proper
+analytic subset; the generic map has degree one. Holomorphy of the map is read
+in the given charts, as for `IsAnalyticSet`, so no complex manifold structure
+on `M` or `Y` is assumed. -/
+structure ResolvedCycle where
   support : Set M
   analytic : IsAnalyticSet n M support
   closed : IsClosed support
