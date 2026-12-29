@@ -10,12 +10,15 @@ module
 
 public import CSLibExt.Complexity.NPComplete.EuclideanPCenterDefs
 public import CSLibExt.Computability.Complexity.Defs
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolynomialEncoding.NatPair
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import Mathlib.Analysis.Convex.Caratheodory
 import Mathlib.Analysis.Convex.Hull
 import Mathlib.Analysis.Convex.Topology
@@ -75,8 +78,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EuclideanPCenter
 
 open GeometricTravelingSalesman (point toInt)
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 private abbrev Bits := List Bool
@@ -734,7 +736,7 @@ private theorem check_complete {i : EuclideanPCenterInstance}
       obtain ⟨k, hk, rfl⟩ := List.mem_map.mp ht
       exact hpick_mem k (Finset.mem_toList.mp hk)
 
-/-! ### The raw bit-string verifier -/
+/-! ### Testing the order and disk coverage on decoded inputs -/
 
 private def rawPoint (w : Bits) : ℤ × ℤ :=
   (rawInt (firstFrame w), rawInt (afterFrame w))
@@ -814,31 +816,101 @@ private theorem polyHitRaw : IsPolyTime fun s => hitRaw (firstFrame s) (afterFra
   convert h using 2 with s
   simp only [Function.comp_apply, hitRaw, inDisk, rawPoint, two_mul, sq, decide_eq_true_eq]
 
-private def verify (pr : Bits × Bits) : Bool :=
-  let x := pr.1
-  let w := pr.2
-  let P := firstFrame x
-  let p := firstFrame (afterFrame x)
-  let rad := afterFrame (afterFrame x)
-  let num := firstFrame rad
-  let den := afterFrame rad
-  let ord := firstFrame w
-  let init := firstFrame ord
-  let last := afterFrame ord
-  let S := init ++ delimit last
-  let disks := afterFrame w
-  (bitDecode (α := EuclideanPCenterInstance) x).isSome &&
-    (bitDecode (α := Cert) w).isSome &&
-    !p.isEmpty && !num.isEmpty && !den.isEmpty &&
-    (P.isEmpty ||
-      (all2 (fun _ _ _ => true) [] S P &&
-        allF (fun ps s => anyF rawPtEq s ps) P S &&
-        all2 (fun _ u v => rawLexLt u v) [] init (afterFrame S))) &&
-    !frameLt p disks &&
-    allF (fun ctx q => anyF hitRaw (delimit (firstFrame ctx) ++ q) (afterFrame ctx))
-      (delimit rad ++ disks) P
+open Decoded
 
-private theorem polyVerify : IsPolyTime verify := by
+private theorem checkPoly : Test (fun z : EuclideanPCenterInstance × Cert =>
+    check z.1 z.2 = true) := by
+  let Z := EuclideanPCenterInstance × Cert
+  have h := Readable.input (Γ := Z)
+  have points := h.fst.fst
+  have p := h.fst.snd.fst
+  have rad := h.fst.snd.snd
+  have init := h.snd.fst.fst
+  have disks := h.snd.snd
+  have sorted : Readable (fun z : Z => z.2.1.1 ++ [z.2.1.2]) :=
+    BusRouting.Reads.snoc init h.snd.fst.snd
+  have tail : Readable (fun z : Z => (z.2.1.1 ++ [z.2.1.2]).tail) := by
+    obtain ⟨S, hS, he⟩ := sorted
+    refine ⟨_, hS.comp polyAfterFrame, fun s z hz => ?_⟩
+    obtain ⟨bs, hb, hm⟩ := (KAnonymity.bitDecode_list_iff _ _).mp (he s z hz)
+    refine (KAnonymity.bitDecode_list_iff _ _).mpr ⟨bs.tail, ?_, ?_⟩
+    · rw [Function.comp_apply, hb]
+      cases bs with
+      | nil => rfl
+      | cons => simp
+    · simpa using List.forall₂_drop 1 hm
+  have sub : Test (fun z : Z => ∀ s ∈ z.2.1.1 ++ [z.2.1.2], ∃ q ∈ z.1.1, point s = point q) := by
+    apply Test.all sorted
+    apply Test.ex points.lift
+    have pair := Readable.input (Γ := (Z × Pt) × Pt)
+    obtain ⟨_, hp, he⟩ := pair.fst.snd.pair pair.snd
+    refine ⟨_, hp.comp polyRawPtEq, fun s z hz => ?_⟩
+    obtain ⟨hu, hv⟩ := decode_pair_fields (he s z hz)
+    simp only [Function.comp_apply, rawPtEq, rawPoint_decode hu, rawPoint_decode hv,
+      decide_eq_true_eq]
+  have chain : Test (fun z : Z => List.Forall₂ (fun u v => lexLt (point u) (point v) = true)
+      z.2.1.1 (z.2.1.1 ++ [z.2.1.2]).tail) := by
+    apply BusRouting.Reads.zip init tail
+    obtain ⟨_, hp, he⟩ := (Readable.input (Γ := Z × Pt × Pt)).snd
+    refine ⟨_, hp.comp polyRawLexLt, fun s z hz => ?_⟩
+    obtain ⟨hu, hv⟩ := decode_pair_fields (he s z hz)
+    simp only [Function.comp_apply, rawLexLt, rawPoint_decode hu, rawPoint_decode hv]
+  have order : Test (fun z : Z => orderOk z.1.1 z.2.1.1 z.2.1.2 = true) := by
+    have empty := Test.eq points.len (.const 0)
+    simpa only [orderOk, Bool.or_eq_true, Bool.and_eq_true, List.isEmpty_iff,
+      List.length_eq_zero_iff, decide_eq_true_eq, List.all_eq_true, List.any_eq_true,
+      List.forall₂_iff_zip, Prod.forall, List.length_tail, List.length_append,
+      List.length_singleton, Nat.add_sub_cancel, true_and] using
+      empty.or (((Test.eq sorted.len points.len).and sub).and chain)
+  have cover : Test (fun z : Z => ∀ q ∈ z.1.1, ∃ t ∈ z.2.2,
+      inDisk z.1.2.2.1 z.1.2.2.2 (point q) (point t.1) (point t.2.1) (point t.2.2) = true) := by
+    apply Test.all points
+    apply Test.ex disks.lift
+    have pair := Readable.input (Γ := (Z × Pt) × Triple)
+    obtain ⟨_, hp, he⟩ := (rad.lift.lift.pair pair.fst.snd).pair pair.snd
+    refine ⟨_, hp.comp polyHitRaw, fun s z hz => ?_⟩
+    obtain ⟨hrq, ht⟩ := decode_pair_fields (he s z hz)
+    obtain ⟨hr, hq⟩ := decode_pair_fields hrq
+    obtain ⟨hn, hd⟩ := decode_pair_fields hr
+    obtain ⟨ha, hbc⟩ := decode_pair_fields ht
+    obtain ⟨hb, hc⟩ := decode_pair_fields hbc
+    simp only [Function.comp_apply, hitRaw, Option.some.inj hn, Option.some.inj hd,
+      rawPoint_decode hq, rawPoint_decode ha, rawPoint_decode hb, rawPoint_decode hc]
+  have pos := ((Test.lt (.const 0) p).and (Test.lt (.const 0) rad.fst)).and
+    (Test.lt (.const 0) rad.snd)
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.any_eq_true]
+  exact ((pos.and order).and (DecodedInputTests.Checks.lengthLe disks p)).and cover
+
+/-! ### Bounding the certificate length -/
+
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod)
+
+-- Bound each coordinate by the lengths of its received payloads, not their canonical encodings.
+private theorem point_bound {x : Bits} {i : EuclideanPCenterInstance} (hx : bitDecode x = some i)
+    (a : Pt) (ha : a ∈ i.1) : (bitEncode a).length ≤ 2 * x.length + 9 := by
+  obtain ⟨bs, hb, hm⟩ := (KAnonymity.bitDecode_list_iff _ _).mp (decode_pair_fields hx).1
+  obtain ⟨j, he⟩ := List.mem_iff_get.mp ha
+  have hj : j.val < bs.length := hm.length_eq.symm ▸ j.isLt
+  have hlen : (delimit (bs.get ⟨j.val, hj⟩)).length ≤ (firstFrame x).length := by
+    rw [hb, List.length_flatten]
+    exact List.le_sum_of_mem (List.mem_map_of_mem (List.mem_map_of_mem (bs.get_mem _)))
+  have hd : bitDecode (bs.get ⟨j.val, hj⟩) = some a := (hm.get hj j.isLt).trans (congrArg some he)
+  rcases a with ⟨⟨a, b⟩, ⟨c, d⟩⟩
+  obtain ⟨hp, hq⟩ := decode_pair_fields hd
+  have h₁ := NatPair.decoded_payload_length_le hp
+  have h₂ := NatPair.decoded_payload_length_le hq
+  have hpoint := length_frames (bs.get ⟨j.val, hj⟩)
+  have hinput := length_frames x
+  rw [length_delimit] at hlen
+  simp only [BinaryNatEncoding.length_encodeNat] at h₁ h₂
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+  omega
+
+/-- **EUCLIDEAN p-CENTER belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem euclideanPCenter_mem_NP :
+    euclideanPCenterDec ∈ Cslib.Complexity.NP := by
+  classical
   have hc := polyDecodable_prod polyDecodable_nat polyDecodable_nat
   have hp := polyDecodable_prod hc hc
   have ht := polyDecodable_prod hp (polyDecodable_prod hp hp)
@@ -847,275 +919,30 @@ private theorem polyVerify : IsPolyTime verify := by
       (polyDecodable_prod polyDecodable_nat hc)
   have hw : PolyDecodable Cert :=
     polyDecodable_prod (polyDecodable_prod (polyDecodable_list hp) hp) (polyDecodable_list ht)
-  have hu : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  have x := polyFirstFrame.comp hu
-  have w := polyAfterFrame.comp hu
-  have P := x.comp polyFirstFrame
-  have p := (x.comp polyAfterFrame).comp polyFirstFrame
-  have rad := (x.comp polyAfterFrame).comp polyAfterFrame
-  have num := rad.comp polyFirstFrame
-  have den := rad.comp polyAfterFrame
-  have ord := w.comp polyFirstFrame
-  have init := ord.comp polyFirstFrame
-  have last := ord.comp polyAfterFrame
-  have S := polyAppend init (last.comp polyDelimit)
-  have disks := w.comp polyAfterFrame
-  have hlen := polyAll2 (P := fun _ _ _ => true) (polyHead (polyConst [true])) (polyConst []) S P
-  have hsub := polyAllF (P := fun ps u => anyF rawPtEq u ps)
-    (polyAnyF polyRawPtEq polyAfterFrame polyFirstFrame) P S
-  have hchain := polyAll2 (P := fun _ u v => rawLexLt u v)
-      (by
-        have h := (polyPack (polyAfterFrame.comp polyFirstFrame)
-          (polyAfterFrame.comp polyAfterFrame)).comp polyRawLexLt
-        simpa only [Function.comp_def, firstFrame_delimit, afterFrame_delimit] using h)
-      (polyConst []) init (S.comp polyAfterFrame)
-  have hord := combine Bool.or (P.comp polyIsEmpty)
-    (combine Bool.and (combine Bool.and hlen hsub) hchain)
-  have hcov := polyAllF
-    (P := fun ctx q => anyF hitRaw (delimit (firstFrame ctx) ++ q) (afterFrame ctx))
-    (polyAnyF polyHitRaw (polyPack (polyFirstFrame.comp polyFirstFrame) polyAfterFrame)
-      (polyFirstFrame.comp polyAfterFrame))
-    (polyPack rad disks) P
-  have h := combine Bool.and
-    (combine Bool.and
-      (combine Bool.and
-        (combine Bool.and
-          (combine Bool.and
-            (combine Bool.and
-              (combine Bool.and (hi _ x) (hw _ w))
-              (polyNotB (p.comp polyIsEmpty)))
-            (polyNotB (num.comp polyIsEmpty)))
-          (polyNotB (den.comp polyIsEmpty)))
-        hord)
-      (polyNotB (polyFrameLt p disks)))
-    hcov
-  apply polyFromRaw h
-  intro pr
-  rw [show bitEncode pr = delimit (bitEncode pr.1) ++ bitEncode pr.2 from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  rfl
-
-private theorem decode_append_singleton {α : Type} [BitstringEncoding α]
-    {xs a : Bits} {as : List α} {x : α}
-    (hxs : bitDecode (α := List α) xs = some as) (ha : bitDecode (α := α) a = some x) :
-    bitDecode (α := List α) (xs ++ delimit a) = some (as ++ [x]) ∧
-      bitDecode (α := List α) (afterFrame (xs ++ delimit a)) = some (as ++ [x]).tail := by
-  change (undelimitBlocks xs).bind (List.mapM bitDecode) = some as at hxs
-  obtain ⟨bs, hbs, hmap⟩ := Option.bind_eq_some_iff.mp hxs
-  have heq : xs = (bs.map delimit).flatten := blocks_decode_sound hbs
-  have hcat : xs ++ delimit a = ((bs ++ [a]).map delimit).flatten := by
-    simp [heq]
-  have h1 : bitDecode (α := List α) (xs ++ delimit a) = some (as ++ [x]) := by
-    change (undelimitBlocks (xs ++ delimit a)).bind (List.mapM bitDecode) = some (as ++ [x])
-    rw [hcat, undelimitBlocks_flatten_delimit, Option.bind_some, List.mapM_append, hmap]
-    simp [ha]
-  refine ⟨h1, ?_⟩
-  cases bs with
-  | nil =>
-    have has : as = [] := by simpa using hmap.symm
-    subst has
-    have he : xs = [] := by simpa using heq
-    subst he
-    rw [List.nil_append, ← List.append_nil (delimit a), afterFrame_delimit]
-    rfl
-  | cons b bs' =>
-    rw [List.mapM_cons] at hmap
-    cases hb : bitDecode (α := α) b with
-    | none => simp [hb] at hmap
-    | some y =>
-      cases hbs' : bs'.mapM (bitDecode (α := α)) with
-      | none => simp [hb, hbs'] at hmap
-      | some ys =>
-        have has : y :: ys = as := by simpa [hb, hbs'] using hmap
-        subst has
-        have haf : afterFrame (xs ++ delimit a) = ((bs' ++ [a]).map delimit).flatten := by
-          rw [hcat]
-          simp [List.cons_append]
-        change (undelimitBlocks (afterFrame (xs ++ delimit a))).bind (List.mapM bitDecode) =
-          some (ys ++ [x])
-        rw [haf, undelimitBlocks_flatten_delimit, Option.bind_some, List.mapM_append, hbs']
-        simp [ha]
-
-private theorem isEmpty_of_decode_list {α : Type} [BitstringEncoding α]
-    {xs : Bits} {as : List α} (h : bitDecode (α := List α) xs = some as) :
-    xs.isEmpty = as.isEmpty := by
-  change (undelimitBlocks xs).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hbs, hmap⟩ := Option.bind_eq_some_iff.mp h
-  have heq : xs = (bs.map delimit).flatten := blocks_decode_sound hbs
-  have hlen : as.length = bs.length := length_eq_of_mapM_eq_some bitDecode hmap
-  cases bs with
-  | nil =>
-    have : as = [] := List.eq_nil_of_length_eq_zero hlen
-    subst this
-    simp [heq]
-  | cons b bs' =>
-    have hne : as ≠ [] := by intro h0; simp [h0] at hlen
-    have hxne : xs ≠ [] := by
-      rw [heq]
-      simp only [List.map_cons, List.flatten_cons]
-      intro h0
-      have := congrArg List.length h0
-      simp [length_delimit] at this
-    simp [List.isEmpty_eq_false_iff.mpr hne, List.isEmpty_eq_false_iff.mpr hxne]
-
-private theorem verify_decode {x w : Bits} {i : EuclideanPCenterInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    verify (x, w) = check i c := by
-  obtain ⟨hP, hrest⟩ := decode_pair_fields hx
-  obtain ⟨hp, hrad⟩ := decode_pair_fields hrest
-  obtain ⟨hnum, hden⟩ := decode_pair_fields hrad
-  obtain ⟨hord, hdisks⟩ := decode_pair_fields hw
-  obtain ⟨hinit, hlast⟩ := decode_pair_fields hord
-  have hp_eq : decodeNat (firstFrame (afterFrame x)) = i.2.1 := Option.some.inj hp
-  have hnum_eq : decodeNat (firstFrame (afterFrame (afterFrame x))) = i.2.2.1 :=
-    Option.some.inj hnum
-  have hden_eq : decodeNat (afterFrame (afterFrame (afterFrame x))) = i.2.2.2 :=
-    Option.some.inj hden
-  have hpos_iff {s : Bits} {n : ℕ} (hs : decodeNat s = n) :
-      (!s.isEmpty) = decide (0 < n) := by
-    rw [Bool.eq_iff_iff, Bool.not_eq_true', List.isEmpty_eq_false_iff, decide_eq_true_eq,
-      Nat.pos_iff_ne_zero, ← hs]
-    exact not_congr (decodeNat_eq_zero_iff s).symm
-  obtain ⟨hS, hStail⟩ := decode_append_singleton hinit hlast
-  let Sbits := firstFrame (firstFrame w) ++ delimit (afterFrame (firstFrame w))
-  have hord_eq :
-      ((firstFrame x).isEmpty ||
-        (all2 (fun _ _ _ => true) [] Sbits (firstFrame x) &&
-          allF (fun ps s => anyF rawPtEq s ps) (firstFrame x) Sbits &&
-          all2 (fun _ u v => rawLexLt u v) [] (firstFrame (firstFrame w)) (afterFrame Sbits))) =
-      orderOk i.1 c.1.1 c.1.2 := by
-    rw [isEmpty_of_decode_list hP,
-      all2_decode (Q := fun (_ _ : Pt) => true) hS hP (fun _ _ _ _ _ _ => rfl),
-      allF_decode (Q := fun s => i.1.any fun q => decide (point s = point q)) hS (fun b s hb => by
-        refine anyF_decode hP fun b' q hb' => ?_
-        rw [rawPtEq, rawPoint_decode hb, rawPoint_decode hb']),
-      all2_decode (Q := fun u v => lexLt (point u) (point v)) hinit hStail
-        (fun _ _ _ _ hu hv => by rw [rawLexLt, rawPoint_decode hu, rawPoint_decode hv])]
-    have hall : ((c.1.1 ++ [c.1.2]).zip i.1).all (fun _ => true) = true := by simp
-    have hlen_tail : c.1.1.length = (c.1.1 ++ [c.1.2]).tail.length := by
-      cases c.1.1 <;> simp
-    simp only [orderOk, hall, hlen_tail, Bool.and_true, decide_true, Bool.true_and]
-  have hcov_eq :
-      allF (fun ctx q => anyF hitRaw (delimit (firstFrame ctx) ++ q) (afterFrame ctx))
-        (delimit (afterFrame (afterFrame x)) ++ afterFrame w) (firstFrame x) =
-      i.1.all fun q => c.2.any fun t =>
-        inDisk i.2.2.1 i.2.2.2 (point q) (point t.1) (point t.2.1) (point t.2.2) := by
-    refine allF_decode hP fun b q hb => ?_
-    simp only [firstFrame_delimit, afterFrame_delimit]
-    refine anyF_decode hdisks fun bt t hbt => ?_
-    obtain ⟨ha, hbd⟩ := decode_pair_fields hbt
-    obtain ⟨hbb, hd⟩ := decode_pair_fields hbd
-    simp only [hitRaw, firstFrame_delimit, afterFrame_delimit, hnum_eq, hden_eq,
-      rawPoint_decode hb, rawPoint_decode ha, rawPoint_decode hbb, rawPoint_decode hd]
-  have hflt : (!frameLt (firstFrame (afterFrame x)) (afterFrame w)) =
-      decide (c.2.length ≤ i.2.1) := by
-    rw [frameLt_decode hdisks, hp_eq, Bool.eq_iff_iff]
-    simp
-  dsimp only [Sbits] at hord_eq
-  simp only [verify, check, hx, hw, Option.isSome_some, Bool.true_and,
-    hpos_iff hp_eq, hpos_iff hnum_eq, hpos_iff hden_eq, hord_eq, hflt, hcov_eq]
-
-/-! ### Bounding the certificate length -/
-
-private theorem pt_encode_length_le {w : Bits} {a : Pt} (h : bitDecode w = some a) :
-    (bitEncode a).length ≤ 2 * w.length + 8 := by
-  rcases a with ⟨⟨a1, a2⟩, ⟨b1, b2⟩⟩
-  obtain ⟨p, r, rfl, hp, hr⟩ := decoded_pair_parts h
-  have h1 := NatPair.decoded_payload_length_le hp
-  have h2 := NatPair.decoded_payload_length_le hr
-  change (delimit (delimit (encodeNat a1) ++ encodeNat a2) ++
-    (delimit (encodeNat b1) ++ encodeNat b2)).length ≤ _
-  simp only [List.length_append, length_delimit]
-  omega
-
-private theorem pt_list_encode_length_le (L : List Pt) (B : ℕ)
-    (hB : ∀ a ∈ L, (bitEncode a).length ≤ B) :
-    (bitEncode L).length ≤ L.length * (2 * B + 1) := by
-  induction L with
-  | nil => simp; rfl
-  | cons a L ih =>
-    have ha := hB a List.mem_cons_self
-    have ht := ih fun b hb => hB b (List.mem_cons_of_mem _ hb)
-    change (delimit (bitEncode a) ++ bitEncode L).length ≤ _
-    rw [List.length_cons, Nat.succ_mul]
-    simp only [List.length_append, length_delimit]
-    omega
-
-private theorem triple_list_encode_length_le (L : List Triple) (B : ℕ)
-    (hB : ∀ t ∈ L, (bitEncode t.1).length ≤ B ∧ (bitEncode t.2.1).length ≤ B ∧
-      (bitEncode t.2.2).length ≤ B) :
-    (bitEncode L).length ≤ L.length * (10 * B + 5) := by
-  induction L with
-  | nil => simp; rfl
-  | cons t L ih =>
-    obtain ⟨h1, h2, h3⟩ := hB t List.mem_cons_self
-    have ht := ih fun u hu => hB u (List.mem_cons_of_mem _ hu)
-    change (delimit (delimit (bitEncode t.1) ++
-      (delimit (bitEncode t.2.1) ++ bitEncode t.2.2)) ++ bitEncode L).length ≤ _
-    rw [List.length_cons, Nat.succ_mul]
-    simp only [List.length_append, length_delimit]
-    omega
-
-private theorem cert_length_le {x : Bits} {i : EuclideanPCenterInstance} {c : Cert}
-    (hx : bitDecode x = some i)
-    (hinit_len : c.1.1.length ≤ i.1.length) (hdisks_len : c.2.length ≤ i.1.length)
-    (hinit_mem : ∀ a ∈ c.1.1, a ∈ i.1)
-    (hlast_mem : i.1 ≠ [] → c.1.2 ∈ i.1)
-    (hlast_nil : i.1 = [] → c.1.2 = ((0, 0), (0, 0)))
-    (hdisks_mem : ∀ t ∈ c.2, t.1 ∈ i.1 ∧ t.2.1 ∈ i.1 ∧ t.2.2 ∈ i.1) :
-    (bitEncode c).length ≤ 36 * x.length ^ 2 + 175 * x.length + 21 := by
-  have hpt : ∀ a ∈ i.1, (bitEncode a).length ≤ 2 * x.length + 9 := by
-    intro a ha
-    let f (b : Pt) := ((bitEncode b).length - 8) / 2
-    have hsum := sum_le_of_decode f
-      (fun _ _ h => by have := pt_encode_length_le h; unfold f; omega)
-      (decode_pair_fields hx).1
-    have hmem := (List.le_sum_of_mem (List.mem_map_of_mem (f := f) ha)).trans hsum
-    have hfr := length_frames x
-    unfold f at hmem
-    omega
-  have hlast_le : (bitEncode c.1.2).length ≤ 2 * x.length + 9 := by
-    by_cases hemp : i.1 = []
-    · rw [hlast_nil hemp]
-      have : (bitEncode (((0, 0), (0, 0)) : Pt)).length = 4 := by decide
-      omega
-    · exact hpt c.1.2 (hlast_mem hemp)
-  have hP_len : i.1.length ≤ x.length := decoded_fst_list_length_le hx
-  have hinit_enc := (pt_list_encode_length_le c.1.1 (2 * x.length + 9)
-    (fun a ha => hpt a (hinit_mem a ha))).trans
-    (Nat.mul_le_mul_right _ (hinit_len.trans hP_len))
-  have hdisks_enc := (triple_list_encode_length_le c.2 (2 * x.length + 9)
-    (fun t ht => by
-      obtain ⟨h1, h2, h3⟩ := hdisks_mem t ht
-      exact ⟨hpt _ h1, hpt _ h2, hpt _ h3⟩)).trans
-    (Nat.mul_le_mul_right _ (hdisks_len.trans hP_len))
-  change (delimit (delimit (bitEncode c.1.1) ++ bitEncode c.1.2) ++ bitEncode c.2).length ≤ _
-  simp only [List.length_append, length_delimit]
-  nlinarith
-
-/-- **EUCLIDEAN p-CENTER belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem euclideanPCenter_mem_NP :
-    euclideanPCenterDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 36 * Polynomial.X ^ 2 + Polynomial.C 175 * Polynomial.X + Polynomial.C 21,
-    verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := EuclideanPCenterInstance) x with
-  | none => simp [euclideanPCenterDec, hx, verify]
-  | some i =>
-    simp only [euclideanPCenterDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, h1, h2, h3, h4, h5, h6⟩ := check_complete hw hf
-      refine ⟨bitEncode c, ?_, ?_⟩
-      · simpa using cert_length_le hx h1 h2 h3 h4 h5 h6
-      · rw [verify_decode hx (bitDecode_bitEncode _)]
-        exact hc
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        rw [verify_decode hx hw] at hv
-        exact check_sound hv
+  refine DecodedInputTests.mem_NP_of_checks
+    (good := fun i => WellFormed i ∧ EuclideanPCenterFeasible i)
+    (check := fun i c => check i c = true) hi hw
+    (Polynomial.C 36 * Polynomial.X ^ 2 + Polynomial.C 175 * Polynomial.X + Polynomial.C 21)
+    (fun x => ?_) checkPoly (fun _ _ => check_sound) ?_
+  · cases hx : bitDecode (α := EuclideanPCenterInstance) x <;> simp [euclideanPCenterDec, hx]
+  · rintro x i hx ⟨hw, hf⟩
+    obtain ⟨c, hc, h1, h2, h3, h4, h5, h6⟩ := check_complete hw hf
+    refine ⟨c, hc, ?_⟩
+    have hP := decoded_fst_list_length_le hx
+    have hpt := point_bound hx
+    have last : (bitEncode c.1.2).length ≤ 2 * x.length + 9 := by
+      by_cases hemp : i.1 = []
+      · rw [h5 hemp]
+        exact le_trans (by decide : (bitEncode (((0, 0), (0, 0)) : Pt)).length ≤ 9)
+          (Nat.le_add_left _ _)
+      · exact hpt _ (h4 hemp)
+    have init := list_bound (h1.trans hP) (fun a ha => hpt a (h3 a ha))
+    have disks := list_bound (h2.trans hP) fun t ht => by
+      obtain ⟨ha, hb, hd⟩ := h6 t ht
+      exact pair_bound (hpt _ ha) (pair_bound (hpt _ hb) (hpt _ hd))
+    refine (pair_bound (pair_bound init last) disks).trans ?_
+    simp only [listSize, pairSize, Polynomial.eval_add, Polynomial.eval_mul,
+      Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C]
+    nlinarith
 
 end MetaMathlibExt.Complexity.NPComplete.EuclideanPCenter
