@@ -1118,157 +1118,45 @@ private lemma ntEqvGen_ins {m : ℕ} (p v : Fin (m + 1)) {ρ ρ' : Equiv.Perm (F
   | symm _ _ _ ih => exact Relation.EqvGen.symm _ _ ih
   | trans _ _ _ _ _ ih1 ih2 => exact Relation.EqvGen.trans _ _ _ ih1 ih2
 
+/-- A move between permutations with the same point inserted descends past that point. -/
+private lemma ntMove_descent_ins {m : ℕ} {p v : Fin (m + 1)} {ρ ρ' : Equiv.Perm (Fin m)}
+    (h : ntMove (m + 1) (ntIns p v ρ) (ntIns p v ρ')) : ntMove m ρ ρ' := by
+  obtain ⟨i1, i2, i3, i4, h12, h23, h34, s12, s23, s34, t1, t2, t3, t4, hrest⟩ := h
+  -- Each moved position takes another position's value, whereas both insertions send p to v.
+  have hne {i k : Fin (m + 1)} (ht : ntIns p v ρ' i = ntIns p v ρ k) (hik : i ≠ k) :
+      i ≠ p := by
+    intro hip
+    subst i
+    apply hik
+    apply (ntIns p v ρ).injective
+    rw [ntIns_apply_same] at ht ⊢
+    exact ht
+  obtain ⟨j1, rfl⟩ := Fin.exists_succAbove_eq (hne t1 (by omega))
+  obtain ⟨j2, rfl⟩ := Fin.exists_succAbove_eq (hne t2 (by omega))
+  obtain ⟨j3, rfl⟩ := Fin.exists_succAbove_eq (hne t3 (by omega))
+  obtain ⟨j4, rfl⟩ := Fin.exists_succAbove_eq (hne t4 (by omega))
+  simp only [ntIns_apply_succAbove, Fin.succAbove_lt_succAbove_iff, Fin.succAbove_right_inj]
+    at s12 s23 s34 t1 t2 t3 t4
+  refine ⟨j1, j2, j3, j4, Fin.succAbove_lt_succAbove_iff.mp h12,
+    Fin.succAbove_lt_succAbove_iff.mp h23, Fin.succAbove_lt_succAbove_iff.mp h34,
+    s12, s23, s34, t1, t2, t3, t4, ?_⟩
+  intro j f1 f2 f3 f4
+  have e := hrest (p.succAbove j) (Fin.succAbove_right_injective.ne f1)
+    (Fin.succAbove_right_injective.ne f2) (Fin.succAbove_right_injective.ne f3)
+    (Fin.succAbove_right_injective.ne f4)
+  simpa only [ntIns_apply_succAbove, Fin.succAbove_right_inj] using e
+
 /-- A move between `0`/`last` insertions descends to the inner permutations. -/
 private lemma ntMove_descent_zero_last {m : ℕ} {ρ ρ' : Equiv.Perm (Fin m)}
     (h : ntMove (m + 1) (ntIns 0 (Fin.last m) ρ) (ntIns 0 (Fin.last m) ρ')) :
     ntMove m ρ ρ' := by
-  obtain ⟨i1, i2, i3, i4, h12, h23, h34, s12, s23, s34, t1, t2, t3, t4, hrest⟩ := h
-  have q1 : i1 ≠ 0 := by
-    intro hcon
-    have e : (ntIns 0 (Fin.last m) ρ) i1 = Fin.last m := by
-      rw [hcon]
-      exact ntIns_apply_same _ _ _
-    rw [e, Fin.lt_def, Fin.val_last] at s12
-    have hb := ((ntIns 0 (Fin.last m) ρ) i2).is_lt
-    omega
-  have q2 : i2 ≠ 0 := by
-    intro hcon
-    rw [hcon, Fin.val_zero] at h12
-    exact Nat.not_lt_zero _ h12
-  have q3 : i3 ≠ 0 := by
-    intro hcon
-    rw [hcon, Fin.val_zero] at h23
-    exact Nat.not_lt_zero _ h23
-  have q4 : i4 ≠ 0 := by
-    intro hcon
-    rw [hcon, Fin.val_zero] at h34
-    exact Nat.not_lt_zero _ h34
-  obtain ⟨j1, hj1⟩ := Fin.exists_succAbove_eq q1
-  obtain ⟨j2, hj2⟩ := Fin.exists_succAbove_eq q2
-  obtain ⟨j3, hj3⟩ := Fin.exists_succAbove_eq q3
-  obtain ⟨j4, hj4⟩ := Fin.exists_succAbove_eq q4
-  refine ⟨j1, j2, j3, j4, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← hj1, ← hj2] at h12
-    exact Fin.lt_def.mp (Fin.succAbove_lt_succAbove_iff.mp (Fin.lt_def.mp h12))
-  · rw [← hj2, ← hj3] at h23
-    exact Fin.lt_def.mp (Fin.succAbove_lt_succAbove_iff.mp (Fin.lt_def.mp h23))
-  · rw [← hj3, ← hj4] at h34
-    exact Fin.lt_def.mp (Fin.succAbove_lt_succAbove_iff.mp (Fin.lt_def.mp h34))
-  · rw [← hj1, ← hj2, ntIns_apply_succAbove, ntIns_apply_succAbove] at s12
-    exact Fin.succAbove_lt_succAbove_iff.mp s12
-  · rw [← hj2, ← hj3, ntIns_apply_succAbove, ntIns_apply_succAbove] at s23
-    exact Fin.succAbove_lt_succAbove_iff.mp s23
-  · rw [← hj3, ← hj4, ntIns_apply_succAbove, ntIns_apply_succAbove] at s34
-    exact Fin.succAbove_lt_succAbove_iff.mp s34
-  · rw [← hj1, ← hj3, ntIns_apply_succAbove, ntIns_apply_succAbove] at t1
-    exact Fin.succAbove_right_injective t1
-  · rw [← hj2, ← hj4, ntIns_apply_succAbove, ntIns_apply_succAbove] at t2
-    exact Fin.succAbove_right_injective t2
-  · rw [← hj3, ← hj1, ntIns_apply_succAbove, ntIns_apply_succAbove] at t3
-    exact Fin.succAbove_right_injective t3
-  · rw [← hj4, ← hj2, ntIns_apply_succAbove, ntIns_apply_succAbove] at t4
-    exact Fin.succAbove_right_injective t4
-  · intro j f1 f2 f3 f4
-    have g1 : (0 : Fin (m + 1)).succAbove j ≠ i1 := by
-      intro hcon
-      apply f1
-      apply Fin.succAbove_right_injective
-      rw [hcon, hj1]
-    have g2 : (0 : Fin (m + 1)).succAbove j ≠ i2 := by
-      intro hcon
-      apply f2
-      apply Fin.succAbove_right_injective
-      rw [hcon, hj2]
-    have g3 : (0 : Fin (m + 1)).succAbove j ≠ i3 := by
-      intro hcon
-      apply f3
-      apply Fin.succAbove_right_injective
-      rw [hcon, hj3]
-    have g4 : (0 : Fin (m + 1)).succAbove j ≠ i4 := by
-      intro hcon
-      apply f4
-      apply Fin.succAbove_right_injective
-      rw [hcon, hj4]
-    have e := hrest _ g1 g2 g3 g4
-    rw [ntIns_apply_succAbove, ntIns_apply_succAbove] at e
-    exact Fin.succAbove_right_injective e
+  exact ntMove_descent_ins h
 
 /-- A move between `last`/`0` insertions descends to the inner permutations. -/
 private lemma ntMove_descent_last_zero {m : ℕ} {ρ ρ' : Equiv.Perm (Fin m)}
     (h : ntMove (m + 1) (ntIns (Fin.last m) 0 ρ) (ntIns (Fin.last m) 0 ρ')) :
     ntMove m ρ ρ' := by
-  obtain ⟨i1, i2, i3, i4, h12, h23, h34, s12, s23, s34, t1, t2, t3, t4, hrest⟩ := h
-  have q4 : i4 ≠ Fin.last m := by
-    intro hcon
-    have e : (ntIns (Fin.last m) 0 ρ) i4 = 0 := by
-      rw [hcon]
-      exact ntIns_apply_same _ _ _
-    rw [e, Fin.lt_def, Fin.val_zero] at s34
-    exact Nat.not_lt_zero _ s34
-  have q1 : i1 ≠ Fin.last m := by
-    intro hcon
-    rw [hcon, Fin.val_last] at h12
-    have hb := i2.is_lt
-    omega
-  have q2 : i2 ≠ Fin.last m := by
-    intro hcon
-    rw [hcon, Fin.val_last] at h23
-    have hb := i3.is_lt
-    omega
-  have q3 : i3 ≠ Fin.last m := by
-    intro hcon
-    rw [hcon, Fin.val_last] at h34
-    have hb := i4.is_lt
-    omega
-  obtain ⟨j1, hj1⟩ := Fin.exists_succAbove_eq q1
-  obtain ⟨j2, hj2⟩ := Fin.exists_succAbove_eq q2
-  obtain ⟨j3, hj3⟩ := Fin.exists_succAbove_eq q3
-  obtain ⟨j4, hj4⟩ := Fin.exists_succAbove_eq q4
-  refine ⟨j1, j2, j3, j4, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← hj1, ← hj2] at h12
-    exact Fin.lt_def.mp (Fin.succAbove_lt_succAbove_iff.mp (Fin.lt_def.mp h12))
-  · rw [← hj2, ← hj3] at h23
-    exact Fin.lt_def.mp (Fin.succAbove_lt_succAbove_iff.mp (Fin.lt_def.mp h23))
-  · rw [← hj3, ← hj4] at h34
-    exact Fin.lt_def.mp (Fin.succAbove_lt_succAbove_iff.mp (Fin.lt_def.mp h34))
-  · rw [← hj1, ← hj2, ntIns_apply_succAbove, ntIns_apply_succAbove] at s12
-    exact Fin.succAbove_lt_succAbove_iff.mp s12
-  · rw [← hj2, ← hj3, ntIns_apply_succAbove, ntIns_apply_succAbove] at s23
-    exact Fin.succAbove_lt_succAbove_iff.mp s23
-  · rw [← hj3, ← hj4, ntIns_apply_succAbove, ntIns_apply_succAbove] at s34
-    exact Fin.succAbove_lt_succAbove_iff.mp s34
-  · rw [← hj1, ← hj3, ntIns_apply_succAbove, ntIns_apply_succAbove] at t1
-    exact Fin.succAbove_right_injective t1
-  · rw [← hj2, ← hj4, ntIns_apply_succAbove, ntIns_apply_succAbove] at t2
-    exact Fin.succAbove_right_injective t2
-  · rw [← hj3, ← hj1, ntIns_apply_succAbove, ntIns_apply_succAbove] at t3
-    exact Fin.succAbove_right_injective t3
-  · rw [← hj4, ← hj2, ntIns_apply_succAbove, ntIns_apply_succAbove] at t4
-    exact Fin.succAbove_right_injective t4
-  · intro j f1 f2 f3 f4
-    have g1 : (Fin.last m).succAbove j ≠ i1 := by
-      intro hcon
-      apply f1
-      apply Fin.succAbove_right_injective
-      rw [hcon, hj1]
-    have g2 : (Fin.last m).succAbove j ≠ i2 := by
-      intro hcon
-      apply f2
-      apply Fin.succAbove_right_injective
-      rw [hcon, hj2]
-    have g3 : (Fin.last m).succAbove j ≠ i3 := by
-      intro hcon
-      apply f3
-      apply Fin.succAbove_right_injective
-      rw [hcon, hj3]
-    have g4 : (Fin.last m).succAbove j ≠ i4 := by
-      intro hcon
-      apply f4
-      apply Fin.succAbove_right_injective
-      rw [hcon, hj4]
-    have e := hrest _ g1 g2 g3 g4
-    rw [ntIns_apply_succAbove, ntIns_apply_succAbove] at e
-    exact Fin.succAbove_right_injective e
+  exact ntMove_descent_ins h
 
 /-- A move (either direction) preserves the value `last` at position `0`. -/
 private lemma ntMove_inert_zero {m : ℕ} {σ τ : Equiv.Perm (Fin (m + 1))}
@@ -2728,109 +2616,74 @@ private lemma ntK_hubBridge {n j : ℕ} (hjn : j + 1 ≤ n) (hj3lo : 3 ≤ j)
   exact Relation.EqvGen.trans _ _ _ hLowMid
     (Relation.EqvGen.symm _ _ hHighMid)
 
+/-- A swap representing an element of `ntK` can be ordered with a gap of at least two. -/
+private lemma ntK_ordered_swap {n j : ℕ} {hjn : j + 1 ≤ n} {κ : Equiv.Perm (Fin n)}
+    (hκ : κ ∈ ntK n j hjn) :
+    ∃ P Q : Fin n, P.val + 2 ≤ Q.val ∧ κ = ntBeta n j hjn * Equiv.swap P Q := by
+  obtain ⟨⟨P, Q, hPQ, hκT⟩, hpat⟩ := hκ
+  have hne : P.val ≠ Q.val := fun h => hPQ (Fin.ext h)
+  have hna : ¬ (Q.val = P.val + 1 ∨ P.val = Q.val + 1) :=
+    fun hadj => ntK_noPat_adjacent hjn hPQ hadj hκT hpat
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · exact ⟨P, Q, by omega, hκT⟩
+  · exact ⟨Q, P, by omega, by rw [hκT, Equiv.swap_comm]⟩
+
+/-- A patterned, nonadjacent swap across blocks has a position interior to its block. -/
+private lemma ntK_mixed_interior {n j : ℕ} (hjn : j + 1 ≤ n) {P Q : Fin n}
+    (hP : P.val < j) (hQ : j ≤ Q.val) (hgap : P.val + 2 ≤ Q.val)
+    (hpat : ntPat n (ntBeta n j hjn * Equiv.swap P Q)) :
+    (0 < P.val ∧ P.val < j - 1) ∨ (j < Q.val ∧ Q.val < n - 1) := by
+  have hPQ : P ≠ Q := Fin.ne_of_val_ne (by omega)
+  by_contra h
+  have hPend : P.val = 0 ∨ P.val = j - 1 := by omega
+  have hQend : Q.val = j ∨ Q.val = n - 1 := by omega
+  rcases hPend with hP0 | hPj <;> rcases hQend with hQj | hQn
+  · exact ntK_noPat_C1 hjn hPQ hP0 hQj rfl hpat
+  · exact ntK_noPat_C2 (by omega) hjn hPQ hP0 hQn rfl hpat
+  · omega
+  · exact ntK_noPat_C4 (by omega) hjn hPQ hPj hQn rfl hpat
+
+/-- A nonadjacent pair in the low block reaches the low hub via `(P+1, j)`. -/
+private lemma ntK_lowPair_to_lowHub {n j : ℕ} (hjn : j + 1 ≤ n)
+    {Z J1 : Fin n} (hZ : Z.val = 0) (hJ1 : J1.val = j - 1)
+    {P Q : Fin n} (hgap : P.val + 2 ≤ Q.val) (hQ : Q.val < j) :
+    Relation.EqvGen (ntMove n) (ntBeta n j hjn * Equiv.swap P Q)
+      (ntBeta n j hjn * Equiv.swap Z J1) := by
+  let P1 : Fin n := ⟨P.val + 1, by omega⟩
+  let J : Fin n := ⟨j, hjn⟩
+  have hmove := ntK_lowMove hjn (by omega) hQ hgap (P1 := P1) (J := J) rfl rfl rfl
+  have hhub := ntK_lowHubMove (by omega) hjn hZ hJ1 (U := P1) (W := J)
+    (Nat.succ_pos _) (by change P.val + 1 < j - 1; omega) le_rfl rfl
+  exact Relation.EqvGen.trans _ _ _ hmove (Relation.EqvGen.symm _ _ hhub)
+
+/-- A nonadjacent pair in the high block reaches the high hub via `(j-1, P+1)`. -/
+private lemma ntK_highPair_to_highHub {n j : ℕ} (hj1 : 1 ≤ j) (hjn : j + 1 ≤ n)
+    {J N1 : Fin n} (hJ : J.val = j) (hN1 : N1.val = n - 1)
+    {P Q : Fin n} (hgap : P.val + 2 ≤ Q.val) (hP : j ≤ P.val) :
+    Relation.EqvGen (ntMove n) (ntBeta n j hjn * Equiv.swap P Q)
+      (ntBeta n j hjn * Equiv.swap J N1) := by
+  let J1 : Fin n := ⟨j - 1, by omega⟩
+  let P1 : Fin n := ⟨P.val + 1, by omega⟩
+  have hmove := ntK_highMove hj1 hjn hP (by omega) hgap (J1 := J1) (P1 := P1) rfl rfl rfl
+  have hhub := ntK_highHubMove hj1 hjn hJ hN1 (U := J1) (W := P1)
+    (by change j - 1 < j; omega) (by change j < P.val + 1; omega)
+    (by change P.val + 1 < n - 1; omega) rfl
+  exact Relation.EqvGen.trans _ _ _ hmove (Relation.EqvGen.symm _ _ hhub)
+
 /-- Hub reachability when `j ≤ 2`: every element routes via high moves. -/
 private lemma ntK_hub_high_narrow {n j : ℕ} (hj1 : 1 ≤ j)
     (hjn : j + 1 ≤ n) (hj2 : j ≤ 2)
     {J N1 : Fin n} (hJ : J.val = j) (hN1 : N1.val = n - 1) :
     ∀ κ ∈ ntK n j hjn, Relation.EqvGen (ntMove n) κ
       (ntBeta n j hjn * Equiv.swap J N1) := by
-  have hmix : ∀ {A B : Fin n}, A.val < j → j ≤ B.val →
-      ∀ {μ : Equiv.Perm (Fin n)}, μ = ntBeta n j hjn * Equiv.swap A B →
-        A ≠ B → ntPat n μ →
-        Relation.EqvGen (ntMove n) μ (ntBeta n j hjn * Equiv.swap J N1) := by
-    intro A B hAlow hBhigh μ hμT hAB hpat'
-    by_cases hBj : B.val = j
-    · by_cases hA0 : A.val = 0
-      · exact absurd hpat' (ntK_noPat_C1 hjn hAB hA0 hBj hμT)
-      · by_cases hAj : A.val = j - 1
-        · have hadj : B.val = A.val + 1 := by omega
-          exact absurd hpat' (ntK_noPat_adjacent hjn hAB (Or.inl hadj) hμT)
-        · omega
-    · by_cases hBn : B.val = n - 1
-      · by_cases hA0 : A.val = 0
-        · exact absurd hpat' (ntK_noPat_C2 hj1 hjn hAB hA0 hBn hμT)
-        · by_cases hAj : A.val = j - 1
-          · exact absurd hpat' (ntK_noPat_C4 hj1 hjn hAB hAj hBn hμT)
-          · omega
-      · have hBlt := B.is_lt
-        have hBint : j < B.val ∧ B.val < n - 1 := by
-          constructor <;> omega
-        have hM4 := ntK_highHubMove hj1 hjn hJ hN1 (U := A) (W := B)
-          hAlow hBint.1 hBint.2 (rfl)
-        have hsym := Relation.EqvGen.symm _ _ hM4
-        rw [hμT]
-        exact hsym
   intro κ hκ
-  obtain ⟨⟨P, Q, hPQ, hκT⟩, hpat⟩ := hκ
-  by_cases hPlow : P.val < j <;> by_cases hQlow : Q.val < j
-  · by_cases hPQlt : P.val < Q.val
-    · by_cases hadj : Q.val = P.val + 1
-      · exact absurd hpat (ntK_noPat_adjacent hjn hPQ (Or.inl hadj) hκT)
-      · have hgap : P.val + 2 ≤ Q.val := by omega
-        omega
-    · by_cases hQP : Q.val < P.val
-      · by_cases hadj : P.val = Q.val + 1
-        · exact absurd hpat (ntK_noPat_adjacent hjn hPQ (Or.inr hadj) hκT)
-        · have hgap : Q.val + 2 ≤ P.val := by omega
-          omega
-      · have heq : P.val = Q.val := by omega
-        exact absurd (Fin.ext heq) hPQ
-  · exact hmix hPlow (by omega) hκT hPQ hpat
-  · have hκT' : κ = ntBeta n j hjn * Equiv.swap Q P := by
-      rw [hκT, Equiv.swap_comm]
-    exact hmix hQlow (by omega) hκT' (Ne.symm hPQ) hpat
-  · by_cases hPQlt : P.val < Q.val
-    · by_cases hadj : Q.val = P.val + 1
-      · exact absurd hpat (ntK_noPat_adjacent hjn hPQ (Or.inl hadj) hκT)
-      · have hgap : P.val + 2 ≤ Q.val := by omega
-        have hPhigh : j ≤ P.val := by omega
-        have hQhigh : j ≤ Q.val := by omega
-        have hJ1lt : j - 1 < n := by omega
-        have hP1lt : P.val + 1 < n := by have hQlt := Q.is_lt; omega
-        have hM2 := ntK_highMove hj1 hjn hPhigh hQhigh hgap
-          (J1 := ⟨j - 1, hJ1lt⟩) (P1 := ⟨P.val + 1, hP1lt⟩) rfl rfl hκT
-        have hA : (⟨j - 1, hJ1lt⟩ : Fin n).val < j := by
-          have hv : ((⟨j - 1, hJ1lt⟩ : Fin n)).val = j - 1 := rfl
-          omega
-        have hB1 : j < (⟨P.val + 1, hP1lt⟩ : Fin n).val := by
-          have hv : ((⟨P.val + 1, hP1lt⟩ : Fin n)).val = P.val + 1 := rfl
-          omega
-        have hB2 : (⟨P.val + 1, hP1lt⟩ : Fin n).val < n - 1 := by
-          have hv : ((⟨P.val + 1, hP1lt⟩ : Fin n)).val = P.val + 1 := rfl
-          have hQlt := Q.is_lt
-          omega
-        have hM4 := ntK_highHubMove hj1 hjn hJ hN1
-          (U := ⟨j - 1, hJ1lt⟩) (W := ⟨P.val + 1, hP1lt⟩) hA hB1 hB2 (rfl)
-        exact Relation.EqvGen.trans _ _ _ hM2
-          (Relation.EqvGen.symm _ _ hM4)
-    · by_cases hQP : Q.val < P.val
-      · by_cases hadj : P.val = Q.val + 1
-        · exact absurd hpat (ntK_noPat_adjacent hjn hPQ (Or.inr hadj) hκT)
-        · have hgap : Q.val + 2 ≤ P.val := by omega
-          have hQhigh : j ≤ Q.val := by omega
-          have hPhigh : j ≤ P.val := by omega
-          have hJ1lt : j - 1 < n := by omega
-          have hP1lt : Q.val + 1 < n := by have hPlt := P.is_lt; omega
-          have hκT' : κ = ntBeta n j hjn * Equiv.swap Q P := by
-            rw [hκT, Equiv.swap_comm]
-          have hM2 := ntK_highMove hj1 hjn hQhigh hPhigh hgap
-            (J1 := ⟨j - 1, hJ1lt⟩) (P1 := ⟨Q.val + 1, hP1lt⟩) rfl rfl hκT'
-          have hA : (⟨j - 1, hJ1lt⟩ : Fin n).val < j := by
-            have hv : ((⟨j - 1, hJ1lt⟩ : Fin n)).val = j - 1 := rfl
-            omega
-          have hB1 : j < (⟨Q.val + 1, hP1lt⟩ : Fin n).val := by
-            have hv : ((⟨Q.val + 1, hP1lt⟩ : Fin n)).val = Q.val + 1 := rfl
-            omega
-          have hB2 : (⟨Q.val + 1, hP1lt⟩ : Fin n).val < n - 1 := by
-            have hv : ((⟨Q.val + 1, hP1lt⟩ : Fin n)).val = Q.val + 1 := rfl
-            have hPlt := P.is_lt
-            omega
-          have hM4 := ntK_highHubMove hj1 hjn hJ hN1
-            (U := ⟨j - 1, hJ1lt⟩) (W := ⟨Q.val + 1, hP1lt⟩) hA hB1 hB2 (rfl)
-          exact Relation.EqvGen.trans _ _ _ hM2
-            (Relation.EqvGen.symm _ _ hM4)
-      · have heq : P.val = Q.val := by omega
-        exact absurd (Fin.ext heq) hPQ
+  obtain ⟨P, Q, hgap, rfl⟩ := ntK_ordered_swap hκ
+  rcases lt_or_ge P.val j with hP | hP
+  · have hQ : j ≤ Q.val := by omega
+    rcases ntK_mixed_interior hjn hP hQ hgap hκ.2 with hlow | ⟨hQj, hQn⟩
+    · omega
+    · exact Relation.EqvGen.symm _ _ (ntK_highHubMove hj1 hjn hJ hN1 hP hQj hQn rfl)
+  · exact ntK_highPair_to_highHub hj1 hjn hJ hN1 hgap hP
 
 /-- Hub reachability when `n - 2 ≤ j`: every element routes via low moves. -/
 private lemma ntK_hub_low {n j : ℕ} (hj1 : 1 ≤ j)
@@ -2838,107 +2691,14 @@ private lemma ntK_hub_low {n j : ℕ} (hj1 : 1 ≤ j)
     {Z J1 : Fin n} (hZ : Z.val = 0) (hJ1 : J1.val = j - 1) :
     ∀ κ ∈ ntK n j hjn, Relation.EqvGen (ntMove n) κ
       (ntBeta n j hjn * Equiv.swap Z J1) := by
-  have hmix : ∀ {A B : Fin n}, A.val < j → j ≤ B.val →
-      ∀ {μ : Equiv.Perm (Fin n)}, μ = ntBeta n j hjn * Equiv.swap A B →
-        A ≠ B → ntPat n μ →
-        Relation.EqvGen (ntMove n) μ (ntBeta n j hjn * Equiv.swap Z J1) := by
-    intro A B hAlow hBhigh μ hμT hAB hpat'
-    by_cases hBj : B.val = j
-    · by_cases hA0 : A.val = 0
-      · exact absurd hpat' (ntK_noPat_C1 hjn hAB hA0 hBj hμT)
-      · by_cases hAj : A.val = j - 1
-        · have hadj : B.val = A.val + 1 := by omega
-          exact absurd hpat' (ntK_noPat_adjacent hjn hAB (Or.inl hadj) hμT)
-        · have hA0' : 0 < A.val := by omega
-          have hAj' : A.val < j - 1 := by omega
-          have hBhigh' : j ≤ B.val := by omega
-          have hM3 := ntK_lowHubMove hj1 hjn hZ hJ1 (U := A) (W := B)
-            hA0' hAj' hBhigh' (rfl)
-          have hsym := Relation.EqvGen.symm _ _ hM3
-          rw [hμT]
-          exact hsym
-    · by_cases hBn : B.val = n - 1
-      · by_cases hA0 : A.val = 0
-        · exact absurd hpat' (ntK_noPat_C2 hj1 hjn hAB hA0 hBn hμT)
-        · by_cases hAj : A.val = j - 1
-          · exact absurd hpat' (ntK_noPat_C4 hj1 hjn hAB hAj hBn hμT)
-          · have hA0' : 0 < A.val := by omega
-            have hAj' : A.val < j - 1 := by omega
-            have hBhigh' : j ≤ B.val := by omega
-            have hM3 := ntK_lowHubMove hj1 hjn hZ hJ1 (U := A) (W := B)
-              hA0' hAj' hBhigh' (rfl)
-            have hsym := Relation.EqvGen.symm _ _ hM3
-            rw [hμT]
-            exact hsym
-      · have hBlt := B.is_lt
-        omega
   intro κ hκ
-  obtain ⟨⟨P, Q, hPQ, hκT⟩, hpat⟩ := hκ
-  by_cases hPlow : P.val < j <;> by_cases hQlow : Q.val < j
-  · by_cases hPQlt : P.val < Q.val
-    · by_cases hadj : Q.val = P.val + 1
-      · exact absurd hpat (ntK_noPat_adjacent hjn hPQ (Or.inl hadj) hκT)
-      · have hgap : P.val + 2 ≤ Q.val := by omega
-        have hP1lt : P.val + 1 < n := by have hQlt := Q.is_lt; omega
-        have hJlt : j < n := by omega
-        have hM1 := ntK_lowMove hjn hPlow hQlow hgap
-          (P1 := ⟨P.val + 1, hP1lt⟩) (J := ⟨j, hJlt⟩) rfl rfl hκT
-        have hA : 0 < (⟨P.val + 1, hP1lt⟩ : Fin n).val := by
-          have hv : ((⟨P.val + 1, hP1lt⟩ : Fin n)).val = P.val + 1 := rfl
-          omega
-        have hAj : (⟨P.val + 1, hP1lt⟩ : Fin n).val < j - 1 := by
-          have hv : ((⟨P.val + 1, hP1lt⟩ : Fin n)).val = P.val + 1 := rfl
-          omega
-        have hBj : j ≤ (⟨j, hJlt⟩ : Fin n).val := by
-          have hv : ((⟨j, hJlt⟩ : Fin n)).val = j := rfl
-          omega
-        have hM3 := ntK_lowHubMove hj1 hjn hZ hJ1
-          (U := ⟨P.val + 1, hP1lt⟩) (W := ⟨j, hJlt⟩) hA hAj hBj (rfl)
-        exact Relation.EqvGen.trans _ _ _ hM1
-          (Relation.EqvGen.symm _ _ hM3)
-    · by_cases hQP : Q.val < P.val
-      · by_cases hadj : P.val = Q.val + 1
-        · exact absurd hpat (ntK_noPat_adjacent hjn hPQ (Or.inr hadj) hκT)
-        · have hgap : Q.val + 2 ≤ P.val := by omega
-          have hP1lt : Q.val + 1 < n := by have hPlt := P.is_lt; omega
-          have hJlt : j < n := by omega
-          have hκT' : κ = ntBeta n j hjn * Equiv.swap Q P := by
-            rw [hκT, Equiv.swap_comm]
-          have hM1 := ntK_lowMove hjn hQlow hPlow hgap
-            (P1 := ⟨Q.val + 1, hP1lt⟩) (J := ⟨j, hJlt⟩) rfl rfl hκT'
-          have hA : 0 < (⟨Q.val + 1, hP1lt⟩ : Fin n).val := by
-            have hv : ((⟨Q.val + 1, hP1lt⟩ : Fin n)).val = Q.val + 1 := rfl
-            omega
-          have hAj : (⟨Q.val + 1, hP1lt⟩ : Fin n).val < j - 1 := by
-            have hv : ((⟨Q.val + 1, hP1lt⟩ : Fin n)).val = Q.val + 1 := rfl
-            omega
-          have hBj : j ≤ (⟨j, hJlt⟩ : Fin n).val := by
-            have hv : ((⟨j, hJlt⟩ : Fin n)).val = j := rfl
-            omega
-          have hM3 := ntK_lowHubMove hj1 hjn hZ hJ1
-            (U := ⟨Q.val + 1, hP1lt⟩) (W := ⟨j, hJlt⟩) hA hAj hBj (rfl)
-          exact Relation.EqvGen.trans _ _ _ hM1
-            (Relation.EqvGen.symm _ _ hM3)
-      · have heq : P.val = Q.val := by omega
-        exact absurd (Fin.ext heq) hPQ
-  · exact hmix hPlow (by omega) hκT hPQ hpat
-  · have hκT' : κ = ntBeta n j hjn * Equiv.swap Q P := by
-      rw [hκT, Equiv.swap_comm]
-    exact hmix hQlow (by omega) hκT' (Ne.symm hPQ) hpat
-  · by_cases hPQlt : P.val < Q.val
-    · by_cases hadj : Q.val = P.val + 1
-      · exact absurd hpat (ntK_noPat_adjacent hjn hPQ (Or.inl hadj) hκT)
-      · have hgap : P.val + 2 ≤ Q.val := by omega
-        have hQlt := Q.is_lt
-        omega
-    · by_cases hQP : Q.val < P.val
-      · by_cases hadj : P.val = Q.val + 1
-        · exact absurd hpat (ntK_noPat_adjacent hjn hPQ (Or.inr hadj) hκT)
-        · have hgap : Q.val + 2 ≤ P.val := by omega
-          have hPlt := P.is_lt
-          omega
-      · have heq : P.val = Q.val := by omega
-        exact absurd (Fin.ext heq) hPQ
+  obtain ⟨P, Q, hgap, rfl⟩ := ntK_ordered_swap hκ
+  rcases lt_or_ge Q.val j with hQ | hQ
+  · exact ntK_lowPair_to_lowHub hjn hZ hJ1 hgap hQ
+  · have hP : P.val < j := by omega
+    rcases ntK_mixed_interior hjn hP hQ hgap hκ.2 with ⟨hP0, hPj⟩ | hhigh
+    · exact Relation.EqvGen.symm _ _ (ntK_lowHubMove hj1 hjn hZ hJ1 hP0 hPj hQ rfl)
+    · omega
 
 /-- Hub reachability when `3 ≤ j` and `j + 3 ≤ n`: full scheme with bridge. -/
 private lemma ntK_hub_high_wide {n j : ℕ} (hj1 : 1 ≤ j)
@@ -2949,153 +2709,16 @@ private lemma ntK_hub_high_wide {n j : ℕ} (hj1 : 1 ≤ j)
     ∀ κ ∈ ntK n j hjn, Relation.EqvGen (ntMove n) κ
       (ntBeta n j hjn * Equiv.swap J N1) := by
   have hBridge := ntK_hubBridge hjn hj3lo hj3hi hZ hJ1 hJ hN1 hO hN2
-  have hmix : ∀ {A B : Fin n}, A.val < j → j ≤ B.val →
-      ∀ {μ : Equiv.Perm (Fin n)}, μ = ntBeta n j hjn * Equiv.swap A B →
-        A ≠ B → ntPat n μ →
-        Relation.EqvGen (ntMove n) μ (ntBeta n j hjn * Equiv.swap J N1) := by
-    intro A B hAlow hBhigh μ hμT hAB hpat'
-    by_cases hBj : B.val = j
-    · by_cases hA0 : A.val = 0
-      · exact absurd hpat' (ntK_noPat_C1 hjn hAB hA0 hBj hμT)
-      · by_cases hAj : A.val = j - 1
-        · have hadj : B.val = A.val + 1 := by omega
-          exact absurd hpat' (ntK_noPat_adjacent hjn hAB (Or.inl hadj) hμT)
-        · have hA0' : 0 < A.val := by omega
-          have hAj' : A.val < j - 1 := by omega
-          have hBhigh' : j ≤ B.val := by omega
-          have hM3 := ntK_lowHubMove hj1 hjn hZ hJ1 (U := A) (W := B)
-            hA0' hAj' hBhigh' (rfl)
-          have h1 := Relation.EqvGen.symm _ _ hM3
-          rw [hμT]
-          exact Relation.EqvGen.trans _ _ _ h1 hBridge
-    · by_cases hBn : B.val = n - 1
-      · by_cases hA0 : A.val = 0
-        · exact absurd hpat' (ntK_noPat_C2 hj1 hjn hAB hA0 hBn hμT)
-        · by_cases hAj : A.val = j - 1
-          · exact absurd hpat' (ntK_noPat_C4 hj1 hjn hAB hAj hBn hμT)
-          · have hA0' : 0 < A.val := by omega
-            have hAj' : A.val < j - 1 := by omega
-            have hBhigh' : j ≤ B.val := by omega
-            have hM3 := ntK_lowHubMove hj1 hjn hZ hJ1 (U := A) (W := B)
-              hA0' hAj' hBhigh' (rfl)
-            have h1 := Relation.EqvGen.symm _ _ hM3
-            rw [hμT]
-            exact Relation.EqvGen.trans _ _ _ h1 hBridge
-      · have hBlt := B.is_lt
-        have hBint : j < B.val ∧ B.val < n - 1 := by
-          constructor <;> omega
-        have hM4 := ntK_highHubMove hj1 hjn hJ hN1 (U := A) (W := B)
-          hAlow hBint.1 hBint.2 (rfl)
-        have hsym := Relation.EqvGen.symm _ _ hM4
-        rw [hμT]
-        exact hsym
   intro κ hκ
-  obtain ⟨⟨P, Q, hPQ, hκT⟩, hpat⟩ := hκ
-  by_cases hPlow : P.val < j <;> by_cases hQlow : Q.val < j
-  · by_cases hPQlt : P.val < Q.val
-    · by_cases hadj : Q.val = P.val + 1
-      · exact absurd hpat (ntK_noPat_adjacent hjn hPQ (Or.inl hadj) hκT)
-      · have hgap : P.val + 2 ≤ Q.val := by omega
-        have hP1lt : P.val + 1 < n := by have hQlt := Q.is_lt; omega
-        have hJlt : j < n := by omega
-        have hM1 := ntK_lowMove hjn hPlow hQlow hgap
-          (P1 := ⟨P.val + 1, hP1lt⟩) (J := ⟨j, hJlt⟩) rfl rfl hκT
-        have hA : 0 < (⟨P.val + 1, hP1lt⟩ : Fin n).val := by
-          have hv : ((⟨P.val + 1, hP1lt⟩ : Fin n)).val = P.val + 1 := rfl
-          omega
-        have hAj : (⟨P.val + 1, hP1lt⟩ : Fin n).val < j - 1 := by
-          have hv : ((⟨P.val + 1, hP1lt⟩ : Fin n)).val = P.val + 1 := rfl
-          omega
-        have hBj : j ≤ (⟨j, hJlt⟩ : Fin n).val := by
-          have hv : ((⟨j, hJlt⟩ : Fin n)).val = j := rfl
-          omega
-        have hM3 := ntK_lowHubMove hj1 hjn hZ hJ1
-          (U := ⟨P.val + 1, hP1lt⟩) (W := ⟨j, hJlt⟩) hA hAj hBj (rfl)
-        exact Relation.EqvGen.trans _ _ _ hM1
-          (Relation.EqvGen.trans _ _ _
-            (Relation.EqvGen.symm _ _ hM3) hBridge)
-    · by_cases hQP : Q.val < P.val
-      · by_cases hadj : P.val = Q.val + 1
-        · exact absurd hpat (ntK_noPat_adjacent hjn hPQ (Or.inr hadj) hκT)
-        · have hgap : Q.val + 2 ≤ P.val := by omega
-          have hP1lt : Q.val + 1 < n := by have hPlt := P.is_lt; omega
-          have hJlt : j < n := by omega
-          have hκT' : κ = ntBeta n j hjn * Equiv.swap Q P := by
-            rw [hκT, Equiv.swap_comm]
-          have hM1 := ntK_lowMove hjn hQlow hPlow hgap
-            (P1 := ⟨Q.val + 1, hP1lt⟩) (J := ⟨j, hJlt⟩) rfl rfl hκT'
-          have hA : 0 < (⟨Q.val + 1, hP1lt⟩ : Fin n).val := by
-            have hv : ((⟨Q.val + 1, hP1lt⟩ : Fin n)).val = Q.val + 1 := rfl
-            omega
-          have hAj : (⟨Q.val + 1, hP1lt⟩ : Fin n).val < j - 1 := by
-            have hv : ((⟨Q.val + 1, hP1lt⟩ : Fin n)).val = Q.val + 1 := rfl
-            omega
-          have hBj : j ≤ (⟨j, hJlt⟩ : Fin n).val := by
-            have hv : ((⟨j, hJlt⟩ : Fin n)).val = j := rfl
-            omega
-          have hM3 := ntK_lowHubMove hj1 hjn hZ hJ1
-            (U := ⟨Q.val + 1, hP1lt⟩) (W := ⟨j, hJlt⟩) hA hAj hBj (rfl)
-          exact Relation.EqvGen.trans _ _ _ hM1
-            (Relation.EqvGen.trans _ _ _
-              (Relation.EqvGen.symm _ _ hM3) hBridge)
-      · have heq : P.val = Q.val := by omega
-        exact absurd (Fin.ext heq) hPQ
-  · exact hmix hPlow (by omega) hκT hPQ hpat
-  · have hκT' : κ = ntBeta n j hjn * Equiv.swap Q P := by
-      rw [hκT, Equiv.swap_comm]
-    exact hmix hQlow (by omega) hκT' (Ne.symm hPQ) hpat
-  · by_cases hPQlt : P.val < Q.val
-    · by_cases hadj : Q.val = P.val + 1
-      · exact absurd hpat (ntK_noPat_adjacent hjn hPQ (Or.inl hadj) hκT)
-      · have hgap : P.val + 2 ≤ Q.val := by omega
-        have hPhigh : j ≤ P.val := by omega
-        have hQhigh : j ≤ Q.val := by omega
-        have hJ1lt : j - 1 < n := by omega
-        have hP1lt : P.val + 1 < n := by have hQlt := Q.is_lt; omega
-        have hM2 := ntK_highMove hj1 hjn hPhigh hQhigh hgap
-          (J1 := ⟨j - 1, hJ1lt⟩) (P1 := ⟨P.val + 1, hP1lt⟩) rfl rfl hκT
-        have hA : (⟨j - 1, hJ1lt⟩ : Fin n).val < j := by
-          have hv : ((⟨j - 1, hJ1lt⟩ : Fin n)).val = j - 1 := rfl
-          omega
-        have hB1 : j < (⟨P.val + 1, hP1lt⟩ : Fin n).val := by
-          have hv : ((⟨P.val + 1, hP1lt⟩ : Fin n)).val = P.val + 1 := rfl
-          omega
-        have hB2 : (⟨P.val + 1, hP1lt⟩ : Fin n).val < n - 1 := by
-          have hv : ((⟨P.val + 1, hP1lt⟩ : Fin n)).val = P.val + 1 := rfl
-          have hQlt := Q.is_lt
-          omega
-        have hM4 := ntK_highHubMove hj1 hjn hJ hN1
-          (U := ⟨j - 1, hJ1lt⟩) (W := ⟨P.val + 1, hP1lt⟩) hA hB1 hB2 (rfl)
-        exact Relation.EqvGen.trans _ _ _ hM2
-          (Relation.EqvGen.symm _ _ hM4)
-    · by_cases hQP : Q.val < P.val
-      · by_cases hadj : P.val = Q.val + 1
-        · exact absurd hpat (ntK_noPat_adjacent hjn hPQ (Or.inr hadj) hκT)
-        · have hgap : Q.val + 2 ≤ P.val := by omega
-          have hQhigh : j ≤ Q.val := by omega
-          have hPhigh : j ≤ P.val := by omega
-          have hJ1lt : j - 1 < n := by omega
-          have hP1lt : Q.val + 1 < n := by have hPlt := P.is_lt; omega
-          have hκT' : κ = ntBeta n j hjn * Equiv.swap Q P := by
-            rw [hκT, Equiv.swap_comm]
-          have hM2 := ntK_highMove hj1 hjn hQhigh hPhigh hgap
-            (J1 := ⟨j - 1, hJ1lt⟩) (P1 := ⟨Q.val + 1, hP1lt⟩) rfl rfl hκT'
-          have hA : (⟨j - 1, hJ1lt⟩ : Fin n).val < j := by
-            have hv : ((⟨j - 1, hJ1lt⟩ : Fin n)).val = j - 1 := rfl
-            omega
-          have hB1 : j < (⟨Q.val + 1, hP1lt⟩ : Fin n).val := by
-            have hv : ((⟨Q.val + 1, hP1lt⟩ : Fin n)).val = Q.val + 1 := rfl
-            omega
-          have hB2 : (⟨Q.val + 1, hP1lt⟩ : Fin n).val < n - 1 := by
-            have hv : ((⟨Q.val + 1, hP1lt⟩ : Fin n)).val = Q.val + 1 := rfl
-            have hPlt := P.is_lt
-            omega
-          have hM4 := ntK_highHubMove hj1 hjn hJ hN1
-            (U := ⟨j - 1, hJ1lt⟩) (W := ⟨Q.val + 1, hP1lt⟩) hA hB1 hB2 (rfl)
-          exact Relation.EqvGen.trans _ _ _ hM2
-            (Relation.EqvGen.symm _ _ hM4)
-      · have heq : P.val = Q.val := by omega
-        exact absurd (Fin.ext heq) hPQ
+  obtain ⟨P, Q, hgap, rfl⟩ := ntK_ordered_swap hκ
+  rcases lt_or_ge Q.val j with hQ | hQ
+  · exact Relation.EqvGen.trans _ _ _ (ntK_lowPair_to_lowHub hjn hZ hJ1 hgap hQ) hBridge
+  rcases lt_or_ge P.val j with hP | hP
+  · rcases ntK_mixed_interior hjn hP hQ hgap hκ.2 with ⟨hP0, hPj⟩ | ⟨hQj, hQn⟩
+    · have hlow := ntK_lowHubMove hj1 hjn hZ hJ1 hP0 hPj hQ rfl
+      exact Relation.EqvGen.trans _ _ _ (Relation.EqvGen.symm _ _ hlow) hBridge
+    · exact Relation.EqvGen.symm _ _ (ntK_highHubMove hj1 hjn hJ hN1 hP hQj hQn rfl)
+  · exact ntK_highPair_to_highHub hj1 hjn hJ hN1 hgap hP
 
 /-- Each `K` has a hub reaching every element. -/
 private lemma ntK_hub {n j : ℕ} (hn : 5 ≤ n) (hj1 : 1 ≤ j) (hjn : j + 1 ≤ n) :
