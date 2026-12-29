@@ -15,14 +15,16 @@ problem for metabelian groups.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.RE
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.GroupTheory.Solvable
+public import MathlibExt.GroupTheory.MetabelianConjugacy.ConjugacyOrbits
 
 @[expose] public section
 
 namespace MathlibExt.GroupTheory.MetabelianConjugacyProblemKourovka4Problem32Wanted
+
+open MathlibExt.GroupTheory.MetabelianConjugacy.Internal (quotient_conjugacy)
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
@@ -64,7 +66,12 @@ decidability of the conjugacy problem for finitely generated metabelian groups, 
 presented in the variety of metabelian groups; Kourovka Archive of Solved Problems, Problem 4.32:
 This is algorithmically soluble, https://doi.org/10.1007/BF01138933.
 -/
-public theorem_wanted metabelianConjugacyProblemDecidable_holds :
-    metabelianConjugacyProblemDecidable
+public theorem metabelianConjugacyProblemDecidable_holds :
+    metabelianConjugacyProblemDecidable := by
+  intro n R
+  unfold metabelianPresentationKernel
+  apply quotient_conjugacy
+  intro x hx
+  exact Subgroup.subset_normalClosure (Or.inr hx)
 
 end MathlibExt.GroupTheory.MetabelianConjugacyProblemKourovka4Problem32Wanted
