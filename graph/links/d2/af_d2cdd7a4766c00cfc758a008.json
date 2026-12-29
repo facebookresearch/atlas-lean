@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/group-rings/augmentation-ideals-of-group-rings/fox-presentation-of-augmentation-ideal.md"}], "id": "af_d2cdd7a4766c00cfc758a008", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.FoxCalculus.presentation_exact"}}]}
