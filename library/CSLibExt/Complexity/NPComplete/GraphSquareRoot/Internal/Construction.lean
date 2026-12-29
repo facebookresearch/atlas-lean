@@ -233,6 +233,19 @@ private theorem mem_esEdgeList {useSnd : Bool} {mul addN off1 off2 n : ℕ}
   · rintro ⟨r, hr, rfl⟩
     exact ⟨(es[r], r), by simp [List.getElem?_eq_getElem hr], rfl⟩
 
+private theorem mem_esPair {mul addN off1 off2 n : ℕ} {es : List (ℕ × ℕ)} {e : ℕ × ℕ} :
+    e ∈ esEdgeList false mul addN off1 off2 n es ++ esEdgeList true mul addN off1 off2 n es ↔
+      ∃ (r : ℕ) (hr : r < es.length) (v : ℕ), (v = es[r].1 ∨ v = es[r].2) ∧
+        e = (addN * n + off1 + mul * v, 7 * n + 8 + 12 * r + off2) := by
+  rw [List.mem_append, mem_esEdgeList, mem_esEdgeList]
+  constructor
+  · rintro (⟨r, hr, rfl⟩ | ⟨r, hr, rfl⟩)
+    · exact ⟨r, hr, _, Or.inl rfl, rfl⟩
+    · exact ⟨r, hr, _, Or.inr rfl, rfl⟩
+  · rintro ⟨r, hr, v, rfl | rfl, rfl⟩
+    · exact Or.inl ⟨r, hr, rfl⟩
+    · exact Or.inr ⟨r, hr, rfl⟩
+
 private theorem nodup_rectList {s₁ s₂ A B C D : ℕ} (hs₁ : 0 < s₁) (hs₂ : 0 < s₂) :
     (rectList s₁ s₂ A B C D).Nodup := by
   unfold rectList
@@ -377,17 +390,22 @@ private theorem targetEdges_lt {n : ℕ} {es : List (ℕ × ℕ)}
   rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals
-    simp only [List.mem_append, mem_rectList, mem_triList, mem_diagList, mem_esEdgeList,
-      Bool.false_eq_true, ↓reduceIte] at hel
+    simp only [mem_rectList, mem_triList, mem_diagList, mem_esPair] at hel
     unfold numVerts
-  all_goals first
-    | (rcases hel with ⟨i, hi, j, hj, rfl⟩; dsimp only; omega)
-    | (rcases hel with ⟨i, j, hij, hj, rfl⟩; dsimp only; omega)
-    | (rcases hel with ⟨i, hi, rfl⟩; dsimp only; omega)
-    | (rcases hel with ⟨r, hr, rfl⟩ | ⟨r, hr, rfl⟩ <;>
-        · have hbr := hb es[r] (List.getElem_mem hr)
-          dsimp only
-          omega)
+    first
+      | (rcases hel with ⟨r, hr, v, hv, rfl⟩
+         have hbr := hb es[r] (List.getElem_mem hr))
+      | (rcases hel with ⟨i, hi, rfl⟩)
+      | (rcases hel with ⟨_, _, _, _, rfl⟩)
+    dsimp only
+    omega
+
+private theorem bucket_vertexColor {n v : ℕ} (k : Fin 3) (hv : v < n) :
+    bucket n (4 + k.1 + 3 * v, 3 * n + 4 + 5 + 4 * v) = 10 + k.1 := by
+  unfold bucket; dsimp only
+  rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
+  omega
 
 private theorem targetBuckets_tag_lt {n : ℕ} {es : List (ℕ × ℕ)}
     (i : ℕ) (hi : i < (targetBuckets n es).length) (hi13 : i < 13)
@@ -431,21 +449,52 @@ private theorem targetBuckets_tag_lt {n : ℕ} {es : List (ℕ × ℕ)}
     unfold bucket; dsimp only
     rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
       ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_left (by omega)]
-  · rcases he with ⟨a, ha, rfl⟩
-    unfold bucket; dsimp only
-    rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-      ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
-    omega
-  · rcases he with ⟨a, ha, rfl⟩
-    unfold bucket; dsimp only
-    rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-      ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
-    omega
-  · rcases he with ⟨a, ha, rfl⟩
-    unfold bucket; dsimp only
-    rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-      ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
-    omega
+  · rcases he with ⟨v, hv, rfl⟩; exact bucket_vertexColor 0 hv
+  · rcases he with ⟨v, hv, rfl⟩; exact bucket_vertexColor 1 hv
+  · rcases he with ⟨v, hv, rfl⟩; exact bucket_vertexColor 2 hv
+
+/- Each input edge contributes one incidence per endpoint and color, both for the
+color elements (buckets 14–16) and for the intersecting subsets (buckets 20–22). -/
+private theorem mem_edgeColorBucket {n : ℕ} {es : List (ℕ × ℕ)} (k : Fin 3) {e : ℕ × ℕ} :
+    e ∈ (targetBuckets n es)[14 + k.1]'(by change 14 + k.1 < 23; omega) ↔
+      ∃ (r : ℕ) (hr : r < es.length) (v : ℕ), (v = es[r].1 ∨ v = es[r].2) ∧
+        e = (4 + k.1 + 3 * v, 7 * n + 8 + 12 * r + (1 + 4 * k.1)) := by
+  have h := mem_esPair (mul := 3) (addN := 0) (off1 := 4 + k.1) (off2 := 1 + 4 * k.1)
+    (n := n) (es := es) (e := e)
+  rw [Nat.zero_mul, Nat.zero_add] at h
+  obtain ⟨k, hk⟩ := k
+  interval_cases k <;> exact h
+
+private theorem mem_intersectionBucket {n : ℕ} {es : List (ℕ × ℕ)} (k : Fin 3) {e : ℕ × ℕ} :
+    e ∈ (targetBuckets n es)[20 + k.1]'(by change 20 + k.1 < 23; omega) ↔
+      ∃ (r : ℕ) (hr : r < es.length) (v : ℕ), (v = es[r].1 ∨ v = es[r].2) ∧
+        e = (3 * n + 8 + 4 * v, 7 * n + 8 + 12 * r + 4 * k.1) := by
+  obtain ⟨k, hk⟩ := k
+  interval_cases k <;> exact mem_esPair
+
+private theorem bucket_edgeColor {n : ℕ} {es : List (ℕ × ℕ)}
+    (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) (k : Fin 3) {e : ℕ × ℕ}
+    (he : e ∈ (targetBuckets n es)[14 + k.1]'(by change 14 + k.1 < 23; omega)) :
+    bucket n e = 14 + k.1 := by
+  obtain ⟨r, hr, v, hv, rfl⟩ := (mem_edgeColorBucket k).1 he
+  have hbr := hb es[r] (List.getElem_mem hr)
+  unfold bucket; dsimp only
+  rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  omega
+
+private theorem bucket_intersection {n : ℕ} {es : List (ℕ × ℕ)}
+    (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) (k : Fin 3) {e : ℕ × ℕ}
+    (he : e ∈ (targetBuckets n es)[20 + k.1]'(by change 20 + k.1 < 23; omega)) :
+    bucket n e = 20 + k.1 := by
+  obtain ⟨r, hr, v, hv, rfl⟩ := (mem_intersectionBucket k).1 he
+  have hbr := hb es[r] (List.getElem_mem hr)
+  unfold bucket; dsimp only
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega)]
+  omega
 
 private theorem targetBuckets_tag_ge {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
@@ -454,30 +503,15 @@ private theorem targetBuckets_tag_ge {n : ℕ} {es : List (ℕ × ℕ)}
   have hi' : i < 23 := by simpa [targetBuckets] using hi
   interval_cases i
   all_goals
-    simp only [targetBuckets, List.getElem_cons_zero, List.getElem_cons_succ, List.mem_append,
-      mem_rectList, mem_triList, mem_esEdgeList, Bool.false_eq_true, ↓reduceIte] at he
+    simp only [targetBuckets, List.getElem_cons_zero, List.getElem_cons_succ,
+      mem_rectList, mem_triList] at he
   · rcases he with ⟨a, ha, b, hb', rfl⟩
     unfold bucket; dsimp only
     rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
       ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
-  · rcases he with ⟨r, hr, rfl⟩ | ⟨r, hr, rfl⟩ <;>
-    · have hbr := hb es[r] (List.getElem_mem hr)
-      unfold bucket; dsimp only
-      rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-      omega
-  · rcases he with ⟨r, hr, rfl⟩ | ⟨r, hr, rfl⟩ <;>
-    · have hbr := hb es[r] (List.getElem_mem hr)
-      unfold bucket; dsimp only
-      rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-      omega
-  · rcases he with ⟨r, hr, rfl⟩ | ⟨r, hr, rfl⟩ <;>
-    · have hbr := hb es[r] (List.getElem_mem hr)
-      unfold bucket; dsimp only
-      rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-      omega
+  · exact bucket_edgeColor hb 0 he
+  · exact bucket_edgeColor hb 1 he
+  · exact bucket_edgeColor hb 2 he
   · rcases he with ⟨a, ha, b, hb', rfl⟩
     unfold bucket; dsimp only
     rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
@@ -494,30 +528,9 @@ private theorem targetBuckets_tag_ge {n : ℕ} {es : List (ℕ × ℕ)}
       ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
       ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
       ite_eq_left (by omega)]
-  · rcases he with ⟨r, hr, rfl⟩ | ⟨r, hr, rfl⟩ <;>
-    · have hbr := hb es[r] (List.getElem_mem hr)
-      unfold bucket; dsimp only
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega)]
-      omega
-  · rcases he with ⟨r, hr, rfl⟩ | ⟨r, hr, rfl⟩ <;>
-    · have hbr := hb es[r] (List.getElem_mem hr)
-      unfold bucket; dsimp only
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega)]
-      omega
-  · rcases he with ⟨r, hr, rfl⟩ | ⟨r, hr, rfl⟩ <;>
-    · have hbr := hb es[r] (List.getElem_mem hr)
-      unfold bucket; dsimp only
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-        ite_eq_right (by omega)]
-      omega
+  · exact bucket_intersection hb 0 he
+  · exact bucket_intersection hb 1 he
+  · exact bucket_intersection hb 2 he
 
 private theorem targetEdges_nodup {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
@@ -641,6 +654,15 @@ private theorem mem_targetEdges_of_bucket {n : ℕ} {es : List (ℕ × ℕ)} (i 
     e ∈ targetEdges n es :=
   List.mem_flatten.2 ⟨(targetBuckets n es)[i], List.getElem_mem hi, he⟩
 
+private theorem edgeSpec_vertexColor {n v : ℕ} {es : List (ℕ × ℕ)} (k : Fin 3) (hv : v < n) :
+    edgeSpec n es (4 + k.1 + 3 * v) (3 * n + 4 + 5 + 4 * v) := by
+  unfold edgeSpec; dsimp only
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+  right; refine ⟨by omega, by omega, ?_⟩
+  unfold inSubset
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+  exact Or.inr ⟨k.1, k.2, by omega⟩
+
 private theorem mem_targetEdges_imp_lt {n : ℕ} {es : List (ℕ × ℕ)}
     {p q : ℕ} (hqV : q < numVerts n es) (i : ℕ) (hi : i < (targetBuckets n es).length)
     (hi13 : i < 13) (hel : (p, q) ∈ (targetBuckets n es)[i]) : edgeSpec n es p q := by
@@ -672,27 +694,43 @@ private theorem mem_targetEdges_imp_lt {n : ℕ} {es : List (ℕ × ℕ)}
     simp only [inSubset, show 1 + j ≠ 0 by omega, show 1 + j < 1 + n by omega, ↓reduceIte,
       Nat.add_sub_cancel_left]
     left; omega
-  · rcases hel with ⟨i, hi, rfl, rfl⟩; unfold edgeSpec; dsimp only
-    split_ifs <;> try omega
-    right; refine ⟨by omega, by omega, ?_⟩
-    have hdiv : (3 * n + 4 + 5 + 4 * i - (3 * n + 4)) / 4 = 1 + i := by omega
-    rw [hdiv]; simp only [inSubset, show 1 + i ≠ 0 by omega, ↓reduceIte, show 1 + i < 1 +
-      n by omega]
-    exact Or.inr ⟨0, by omega, by omega⟩
-  · rcases hel with ⟨i, hi, rfl, rfl⟩; unfold edgeSpec; dsimp only
-    split_ifs <;> try omega
-    right; refine ⟨by omega, by omega, ?_⟩
-    have hdiv : (3 * n + 4 + 5 + 4 * i - (3 * n + 4)) / 4 = 1 + i := by omega
-    rw [hdiv]; simp only [inSubset, show 1 + i ≠ 0 by omega, ↓reduceIte, show 1 + i < 1 +
-      n by omega]
-    exact Or.inr ⟨1, by omega, by omega⟩
-  · rcases hel with ⟨i, hi, rfl, rfl⟩; unfold edgeSpec; dsimp only
-    split_ifs <;> try omega
-    right; refine ⟨by omega, by omega, ?_⟩
-    have hdiv : (3 * n + 4 + 5 + 4 * i - (3 * n + 4)) / 4 = 1 + i := by omega
-    rw [hdiv]; simp only [inSubset, show 1 + i ≠ 0 by omega, ↓reduceIte, show 1 + i < 1 +
-      n by omega]
-    exact Or.inr ⟨2, by omega, by omega⟩
+  · rcases hel with ⟨v, hv, rfl, rfl⟩; exact edgeSpec_vertexColor 0 hv
+  · rcases hel with ⟨v, hv, rfl, rfl⟩; exact edgeSpec_vertexColor 1 hv
+  · rcases hel with ⟨v, hv, rfl, rfl⟩; exact edgeSpec_vertexColor 2 hv
+
+private theorem edgeSpec_edgeColor {n p q : ℕ} {es : List (ℕ × ℕ)}
+    (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) (k : Fin 3)
+    (he : (p, q) ∈ (targetBuckets n es)[14 + k.1]'(by change 14 + k.1 < 23; omega)) :
+    edgeSpec n es p q := by
+  obtain ⟨r, hr, v, hv, heq⟩ := (mem_edgeColorBucket k).1 he
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq
+  have hbr := hb es[r] (List.getElem_mem hr)
+  unfold edgeSpec; dsimp only
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+  right; refine ⟨by omega, by omega, ?_⟩
+  unfold inSubset
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+  set j := (7 * n + 8 + 12 * r + (1 + 4 * k.1) - (3 * n + 4)) / 4 - (1 + n)
+  have hdiv : j / 3 = r := by omega
+  have hmod : j % 3 = k.1 := by omega
+  refine ⟨by omega, ?_⟩
+  simp only [hdiv, hmod]; omega
+
+private theorem edgeSpec_intersection {n p q : ℕ} {es : List (ℕ × ℕ)}
+    (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) (k : Fin 3)
+    (he : (p, q) ∈ (targetBuckets n es)[20 + k.1]'(by change 20 + k.1 < 23; omega)) :
+    edgeSpec n es p q := by
+  obtain ⟨r, hr, v, hv, heq⟩ := (mem_intersectionBucket k).1 he
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq
+  have hbr := hb es[r] (List.getElem_mem hr)
+  unfold edgeSpec; dsimp only
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  refine ⟨by omega, by omega, ?_⟩
+  rw [inSubset_inter_iff hb (by omega) (by omega)]
+  right; right; right
+  refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+  have hdiv : ((7 * n + 8 + 12 * r + 4 * k.1 - (3 * n + 4)) / 4 - (1 + n)) / 3 = r := by omega
+  simp only [hdiv]; omega
 
 private theorem mem_targetEdges_imp_ge {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
@@ -701,45 +739,17 @@ private theorem mem_targetEdges_imp_ge {n : ℕ} {es : List (ℕ × ℕ)}
   have hi' : i < 23 := by simpa [targetBuckets] using hi
   interval_cases i
   all_goals
-    simp only [targetBuckets, List.getElem_cons_zero, List.getElem_cons_succ, List.mem_append,
-      mem_rectList, mem_triList, mem_esEdgeList, Bool.false_eq_true, ↓reduceIte,
-        Prod.mk.injEq] at hel
+    simp only [targetBuckets, List.getElem_cons_zero, List.getElem_cons_succ,
+      mem_rectList, mem_triList, Prod.mk.injEq] at hel
   · rcases hel with ⟨i, hi, j, hj, rfl, rfl⟩; unfold edgeSpec; dsimp only
     split_ifs <;> try omega
     right; refine ⟨by omega, by omega, ?_⟩
     have hdiv : (7 * n + 9 + 4 * j - (3 * n + 4)) / 4 = 1 + n + j := by omega
     rw [hdiv]; unfold inSubset; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     exact ⟨by omega, Or.inl (by omega)⟩
-  · rcases hel with ⟨r, hr, rfl, rfl⟩ | ⟨r, hr, rfl, rfl⟩ <;>
-    · have hbr := hb es[r] (List.getElem_mem hr)
-      unfold edgeSpec; dsimp only; split_ifs <;> try omega
-      right; refine ⟨by omega, by omega, ?_⟩
-      have hdiv : (7 * n + 8 + 12 * r + 1 - (3 * n + 4)) / 4 = 1 + n + 3 * r := by omega
-      rw [hdiv]; unfold inSubset; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-      refine ⟨by omega, ?_⟩
-      have hq1 : (1 + n + 3 * r - (1 + n)) / 3 = r := by omega
-      have hq2 : (1 + n + 3 * r - (1 + n)) % 3 = 0 := by omega
-      simp only [hq1, hq2]; omega
-  · rcases hel with ⟨r, hr, rfl, rfl⟩ | ⟨r, hr, rfl, rfl⟩ <;>
-    · have hbr := hb es[r] (List.getElem_mem hr)
-      unfold edgeSpec; dsimp only; split_ifs <;> try omega
-      right; refine ⟨by omega, by omega, ?_⟩
-      have hdiv : (7 * n + 8 + 12 * r + 5 - (3 * n + 4)) / 4 = 1 + n + 3 * r + 1 := by omega
-      rw [hdiv]; unfold inSubset; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-      refine ⟨by omega, ?_⟩
-      have hq1 : (1 + n + 3 * r + 1 - (1 + n)) / 3 = r := by omega
-      have hq2 : (1 + n + 3 * r + 1 - (1 + n)) % 3 = 1 := by omega
-      simp only [hq1, hq2]; omega
-  · rcases hel with ⟨r, hr, rfl, rfl⟩ | ⟨r, hr, rfl, rfl⟩ <;>
-    · have hbr := hb es[r] (List.getElem_mem hr)
-      unfold edgeSpec; dsimp only; split_ifs <;> try omega
-      right; refine ⟨by omega, by omega, ?_⟩
-      have hdiv : (7 * n + 8 + 12 * r + 9 - (3 * n + 4)) / 4 = 1 + n + 3 * r + 2 := by omega
-      rw [hdiv]; unfold inSubset; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-      refine ⟨by omega, ?_⟩
-      have hq1 : (1 + n + 3 * r + 2 - (1 + n)) / 3 = r := by omega
-      have hq2 : (1 + n + 3 * r + 2 - (1 + n)) % 3 = 2 := by omega
-      simp only [hq1, hq2]; omega
+  · exact edgeSpec_edgeColor hb 0 hel
+  · exact edgeSpec_edgeColor hb 1 hel
+  · exact edgeSpec_edgeColor hb 2 hel
   · rcases hel with ⟨i, hi, j, hj, rfl, rfl⟩; unfold edgeSpec; dsimp only
     split_ifs <;> try omega
     refine ⟨by omega, by omega, ?_⟩
@@ -755,33 +765,9 @@ private theorem mem_targetEdges_imp_ge {n : ℕ} {es : List (ℕ × ℕ)}
     refine ⟨by omega, by omega, ?_⟩
     rw [inSubset_inter_iff hb (by omega) (by omega)]
     right; right; left; omega
-  · rcases hel with ⟨r, hr, rfl, rfl⟩ | ⟨r, hr, rfl, rfl⟩ <;>
-    · have hbr := hb es[r] (List.getElem_mem hr)
-      unfold edgeSpec; dsimp only; split_ifs <;> try omega
-      refine ⟨by omega, by omega, ?_⟩
-      rw [inSubset_inter_iff hb (by omega) (by omega)]
-      right; right; right
-      refine ⟨by omega, by omega, by omega, by omega, ?_⟩
-      have hq1 : ((7 * n + 8 + 12 * r + 0 - (3 * n + 4)) / 4 - (1 + n)) / 3 = r := by omega
-      simp only [hq1]; omega
-  · rcases hel with ⟨r, hr, rfl, rfl⟩ | ⟨r, hr, rfl, rfl⟩ <;>
-    · have hbr := hb es[r] (List.getElem_mem hr)
-      unfold edgeSpec; dsimp only; split_ifs <;> try omega
-      refine ⟨by omega, by omega, ?_⟩
-      rw [inSubset_inter_iff hb (by omega) (by omega)]
-      right; right; right
-      refine ⟨by omega, by omega, by omega, by omega, ?_⟩
-      have hq1 : ((7 * n + 8 + 12 * r + 4 - (3 * n + 4)) / 4 - (1 + n)) / 3 = r := by omega
-      simp only [hq1]; omega
-  · rcases hel with ⟨r, hr, rfl, rfl⟩ | ⟨r, hr, rfl, rfl⟩ <;>
-    · have hbr := hb es[r] (List.getElem_mem hr)
-      unfold edgeSpec; dsimp only; split_ifs <;> try omega
-      refine ⟨by omega, by omega, ?_⟩
-      rw [inSubset_inter_iff hb (by omega) (by omega)]
-      right; right; right
-      refine ⟨by omega, by omega, by omega, by omega, ?_⟩
-      have hq1 : ((7 * n + 8 + 12 * r + 8 - (3 * n + 4)) / 4 - (1 + n)) / 3 = r := by omega
-      simp only [hq1]; omega
+  · exact edgeSpec_intersection hb 0 hel
+  · exact edgeSpec_intersection hb 1 hel
+  · exact edgeSpec_intersection hb 2 hel
 
 private theorem mem_targetEdges_of_spec {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
@@ -816,33 +802,13 @@ private theorem mem_targetEdges_of_spec {n : ℕ} {es : List (ℕ × ℕ)}
           · exact mem_targetEdges_of_bucket 12 (by omega)
               (mem_diagList.2 ⟨j - 1, by omega, by ext <;> (dsimp only; omega)⟩)
       · obtain ⟨hr, hp'⟩ := hins
-        rcases hp' with rfl | h1 | h2
+        rcases hp' with rfl | hv
         · exact mem_targetEdges_of_bucket 13 (by omega)
             (mem_rectList.2 ⟨0, by omega, j - (1 + n), by omega, Prod.ext rfl (by omega)⟩)
-        · have hk3 : (j - (1 + n)) % 3 < 3 := Nat.mod_lt _ (by omega)
-          generalize hkdef : (j - (1 + n)) % 3 = k at hk3 h1
-          interval_cases k
-          · exact mem_targetEdges_of_bucket 14 (by omega)
-              (List.mem_append_left _ (mem_esEdgeList.2 ⟨(j - (1 + n)) / 3, hr, by
-                ext <;> (simp only [Bool.false_eq_true, ↓reduceIte]; omega)⟩))
-          · exact mem_targetEdges_of_bucket 15 (by omega)
-              (List.mem_append_left _ (mem_esEdgeList.2 ⟨(j - (1 + n)) / 3, hr, by
-                ext <;> (simp only [Bool.false_eq_true, ↓reduceIte]; omega)⟩))
-          · exact mem_targetEdges_of_bucket 16 (by omega)
-              (List.mem_append_left _ (mem_esEdgeList.2 ⟨(j - (1 + n)) / 3, hr, by
-                ext <;> (simp only [Bool.false_eq_true, ↓reduceIte]; omega)⟩))
-        · have hk3 : (j - (1 + n)) % 3 < 3 := Nat.mod_lt _ (by omega)
-          generalize hkdef : (j - (1 + n)) % 3 = k at hk3 h2
-          interval_cases k
-          · exact mem_targetEdges_of_bucket 14 (by omega)
-              (List.mem_append_right _ (mem_esEdgeList.2 ⟨(j - (1 + n)) / 3, hr, by
-                ext <;> (simp only [↓reduceIte]; omega)⟩))
-          · exact mem_targetEdges_of_bucket 15 (by omega)
-              (List.mem_append_right _ (mem_esEdgeList.2 ⟨(j - (1 + n)) / 3, hr, by
-                ext <;> (simp only [↓reduceIte]; omega)⟩))
-          · exact mem_targetEdges_of_bucket 16 (by omega)
-              (List.mem_append_right _ (mem_esEdgeList.2 ⟨(j - (1 + n)) / 3, hr, by
-                ext <;> (simp only [↓reduceIte]; omega)⟩))
+        · let k : Fin 3 := ⟨(j - (1 + n)) % 3, Nat.mod_lt _ (by omega)⟩
+          apply mem_targetEdges_of_bucket (14 + k.1) (by omega)
+          refine (mem_edgeColorBucket k).2 ⟨_, hr, (p - 4) / 3, by omega, ?_⟩
+          ext <;> dsimp only [k] <;> omega
   · set j := (q - (3 * n + 4)) / 4
     rcases hspec with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact mem_targetEdges_of_bucket 3 (by omega)
@@ -872,33 +838,10 @@ private theorem mem_targetEdges_of_spec {n : ℕ} {es : List (ℕ × ℕ)}
     · exact mem_targetEdges_of_bucket 19 (by omega)
         (mem_triList.2 ⟨(p - (3 * n + 4)) / 4 - (1 + n), (q - (3 * n + 4)) / 4 - (1 + n),
           by omega, by omega, by ext <;> (dsimp only; omega)⟩)
-    · have hk3 : ((q - (3 * n + 4)) / 4 - (1 + n)) % 3 < 3 := Nat.mod_lt _ (by omega)
-      rcases heq with h1 | h2
-      · generalize hkdef : ((q - (3 * n + 4)) / 4 - (1 + n)) % 3 = k at hk3
-        interval_cases k
-        · exact mem_targetEdges_of_bucket 20 (by omega)
-            (List.mem_append_left _ (mem_esEdgeList.2 ⟨((q - (3 * n + 4)) / 4 - (1 + n)) / 3, hr, by
-              ext <;> (simp only [Bool.false_eq_true, ↓reduceIte]; omega)⟩))
-        · exact mem_targetEdges_of_bucket 21 (by omega)
-            (List.mem_append_left _ (mem_esEdgeList.2 ⟨((q - (3 * n + 4)) / 4 - (1 + n)) / 3, hr, by
-              ext <;> (simp only [Bool.false_eq_true, ↓reduceIte]; omega)⟩))
-        · exact mem_targetEdges_of_bucket 22 (by omega)
-            (List.mem_append_left _ (mem_esEdgeList.2 ⟨((q - (3 * n + 4)) / 4 - (1 + n)) / 3, hr, by
-              ext <;> (simp only [Bool.false_eq_true, ↓reduceIte]; omega)⟩))
-      · generalize hkdef : ((q - (3 * n + 4)) / 4 - (1 + n)) % 3 = k at hk3
-        interval_cases k
-        · exact mem_targetEdges_of_bucket 20 (by omega)
-            (List.mem_append_right _ (mem_esEdgeList.2 ⟨((q - (3 * n + 4)) / 4 - (1 +
-              n)) / 3, hr, by
-              ext <;> simp only [↓reduceIte] <;> omega⟩))
-        · exact mem_targetEdges_of_bucket 21 (by omega)
-            (List.mem_append_right _ (mem_esEdgeList.2 ⟨((q - (3 * n + 4)) / 4 - (1 +
-              n)) / 3, hr, by
-              ext <;> simp only [↓reduceIte] <;> omega⟩))
-        · exact mem_targetEdges_of_bucket 22 (by omega)
-            (List.mem_append_right _ (mem_esEdgeList.2 ⟨((q - (3 * n + 4)) / 4 - (1 +
-              n)) / 3, hr, by
-              ext <;> simp only [↓reduceIte] <;> omega⟩))
+    · let k : Fin 3 := ⟨((q - (3 * n + 4)) / 4 - (1 + n)) % 3, Nat.mod_lt _ (by omega)⟩
+      apply mem_targetEdges_of_bucket (20 + k.1) (by omega)
+      refine (mem_intersectionBucket k).2 ⟨_, hr, _, heq, ?_⟩
+      ext <;> dsimp only [k] <;> omega
 
 private theorem mem_targetEdges_iff {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
@@ -930,6 +873,44 @@ private theorem graph_target_adj_iff {n : ℕ} {es : List (ℕ × ℕ)}
 
 /- ### Forward direction: 3-colorability implies graph square root feasibility -/
 
+private def rootEdge (n : ℕ) (es : List (ℕ × ℕ)) (inS1 : ℕ → Prop) (p q : ℕ) : Prop :=
+  p < q ∧
+    ((p = 0 ∧ 2 ≤ q ∧ q < 3 * n + 4 ∧ inS1 q) ∨
+     (p = 1 ∧ 2 ≤ q ∧ q < 3 * n + 4 ∧ ¬ inS1 q) ∨
+     (2 ≤ p ∧ q < 3 * n + 4) ∨
+     (2 ≤ p ∧ p < 3 * n + 4 ∧ 3 * n + 4 ≤ q ∧ (q - (3 * n + 4)) % 4 = 0 ∧
+        inSubset n es ((q - (3 * n + 4)) / 4) p) ∨
+     (3 * n + 4 ≤ p ∧ (p - (3 * n + 4)) / 4 = (q - (3 * n + 4)) / 4 ∧ q = p + 1))
+
+private theorem partition_neighbor {n x w : ℕ} {es : List (ℕ × ℕ)} {inS1 : ℕ → Prop}
+    (hx : x < 2) (h : rootEdge n es inS1 x w ∨ rootEdge n es inS1 w x) :
+    inS1 w ↔ x = 0 := by
+  rcases h with ⟨_, h⟩ | ⟨_, h⟩
+  · rcases h with ⟨h0, _, _, hin⟩ | ⟨h1, _, _, hout⟩ | h | h | h
+    · exact iff_of_true hin h0
+    · exact iff_of_false hout (by omega)
+    all_goals omega
+  · omega
+
+private theorem tail_neighbor {n x w : ℕ} {es : List (ℕ × ℕ)} {inS1 : ℕ → Prop}
+    (hx : 3 * n + 4 ≤ x) (h : rootEdge n es inS1 x w ∨ rootEdge n es inS1 w x) :
+    (2 ≤ w ∧ w < 3 * n + 4 ∧ (x - (3 * n + 4)) % 4 = 0 ∧ inSubset n es ((x - (3 * n + 4)) / 4) w) ∨
+    (3 * n + 4 ≤ w ∧ (x - (3 * n + 4)) / 4 = (w - (3 * n + 4)) / 4 ∧
+      (w = x + 1 ∨ x = w + 1)) := by
+  rcases h with ⟨_, h⟩ | ⟨_, h⟩
+  · right; omega
+  · rcases h with h | h | h | ⟨hw2, hwE, _, hx0, hin⟩ | h
+    · omega
+    · omega
+    · omega
+    · exact Or.inl ⟨hw2, hwE, hx0, hin⟩
+    · right; omega
+
+private theorem rootEdge_tail {n p q : ℕ} {es : List (ℕ × ℕ)} {inS1 : ℕ → Prop}
+    (hp : 3 * n + 4 ≤ p) (hblk : (p - (3 * n + 4)) / 4 = (q - (3 * n + 4)) / 4)
+    (hsucc : q = p + 1) : rootEdge n es inS1 p q :=
+  ⟨by omega, Or.inr (Or.inr (Or.inr (Or.inr ⟨hp, hblk, hsucc⟩)))⟩
+
 private theorem feasible_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
     (hcol : (edgeGraph n es).Colorable 3) :
@@ -940,14 +921,7 @@ private theorem feasible_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
   let V := numVerts n es
   have hV : V = 8 + 7 * n + 12 * es.length := rfl
   let inS1 (u : ℕ) : Prop := u = 2 ∨ ∃ v < n, u = 4 + 3 * v + (c v).1
-  let rawH (p q : ℕ) : Prop :=
-    p < q ∧
-      ((p = 0 ∧ 2 ≤ q ∧ q < 3 * n + 4 ∧ inS1 q) ∨
-       (p = 1 ∧ 2 ≤ q ∧ q < 3 * n + 4 ∧ ¬ inS1 q) ∨
-       (2 ≤ p ∧ q < 3 * n + 4) ∨
-       (2 ≤ p ∧ p < 3 * n + 4 ∧ 3 * n + 4 ≤ q ∧ (q - (3 * n + 4)) % 4 = 0 ∧
-          inSubset n es ((q - (3 * n + 4)) / 4) p) ∨
-       (3 * n + 4 ≤ p ∧ (p - (3 * n + 4)) / 4 = (q - (3 * n + 4)) / 4 ∧ q = p + 1))
+  let rawH := rootEdge n es inS1
   let H : SimpleGraph (Fin V) := SimpleGraph.fromRel fun x y => rawH x.1 y.1
   have hH_adj : ∀ x y : Fin V, H.Adj x y ↔ rawH x.1 y.1 ∨ rawH y.1 x.1 := by
     intro x y
@@ -1023,43 +997,27 @@ private theorem feasible_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
         by_cases hyE : y.1 < 3 * n + 4
         · simp only [hyE, ↓reduceIte]
           rintro ⟨hx2, hy2⟩
-          rcases hxw with ⟨_, h1⟩ | ⟨_, h1⟩ <;> rcases hwy with ⟨_, h2⟩ | ⟨_, h2⟩
-          all_goals
-            rcases h1 with ⟨_, _, _, hs1⟩ | ⟨_, _, _, _⟩ | ⟨_, _⟩ | ⟨_, _, _, _, _⟩ | ⟨_, _, _⟩ <;>
-            rcases h2 with ⟨_, _, _, _⟩ | ⟨_, _, _, hns1⟩ | ⟨_, _⟩ | ⟨_, _, _, _, _⟩ | ⟨_, _, _⟩ <;>
-            first | omega | exact hns1 hs1
-        · by_cases hxE : x.1 < 3 * n + 4
+          have hin := (partition_neighbor hx2 hxw).2 (by omega)
+          have := (partition_neighbor hy2 hwy.symm).1 hin
+          omega
+        · have hyw := tail_neighbor (Nat.le_of_not_lt hyE) hwy.symm
+          by_cases hxE : x.1 < 3 * n + 4
           · simp only [hyE, hxE, ↓reduceIte]
-            by_cases hy0 : (y.1 - (3 * n + 4)) % 4 = 0
+            rcases hyw with ⟨_, _, hy0, _⟩ | ⟨hwE, hblk, hstep⟩
             · exact Or.inl hy0
-            · right
-              rcases hxw with ⟨hwx, h1⟩ | ⟨hwx, h1⟩ <;> rcases hwy with ⟨hwy', h2⟩ | ⟨hwy', h2⟩
-              all_goals
-                rcases h1 with ⟨_, _, _, _⟩ | ⟨_, _, _, _⟩ | ⟨_, _⟩ | ⟨_, _, _, _, _⟩ | ⟨_, _,
-                  _⟩ <;>
-                rcases h2 with ⟨_, _, _, _⟩ | ⟨_, _, _, _⟩ | ⟨_, _⟩ | ⟨_, _, _, _, _⟩ | ⟨_, _,
-                  _⟩ <;>
-                first | contradiction | omega
-                      | (refine ⟨by omega, by omega, ?_⟩;
-                         have hdiv : (y.1 - (3 * n + 4)) / 4 = (w.1 - (3 * n + 4)) / 4 := by omega
-                         rwa [hdiv])
+            rcases tail_neighbor hwE hxw.symm with ⟨hx2, _, hw0, hin⟩ | h
+            · rw [hblk]
+              exact Or.inr ⟨by omega, hx2, hin⟩
+            · omega
           · simp only [hyE, hxE, ↓reduceIte]
+            have hxw' := tail_neighbor (Nat.le_of_not_lt hxE) hxw
             split_ifs with hblk
-            · rcases hxw with ⟨hwx, h1⟩ | ⟨hwx, h1⟩ <;> rcases hwy with ⟨hwy', h2⟩ | ⟨hwy', h2⟩
-              all_goals
-                rcases h1 with ⟨_, _, _, _⟩ | ⟨_, _, _, _⟩ | ⟨_, _⟩ | ⟨_, _, _, _, _⟩ | ⟨_, _,
-                  _⟩ <;>
-                rcases h2 with ⟨_, _, _, _⟩ | ⟨_, _, _, _⟩ | ⟨_, _⟩ | ⟨_, _, _, _, _⟩ | ⟨_, _,
-                  _⟩ <;>
-                omega
-            · rcases hxw with ⟨hwx, h1⟩ | ⟨hwx, h1⟩ <;> rcases hwy with ⟨hwy', h2⟩ | ⟨hwy', h2⟩
-              all_goals
-                rcases h1 with ⟨_, _, _, _⟩ | ⟨_, _, _, _⟩ | ⟨_, _⟩ | ⟨_, _, _, _, _⟩ | ⟨_, _,
-                  _⟩ <;>
-                rcases h2 with ⟨_, _, _, _⟩ | ⟨_, _, _, _⟩ | ⟨_, _⟩ | ⟨_, _, _, _, _⟩ | ⟨_, _,
-                  _⟩ <;>
-                first | omega | exact ⟨by assumption, by assumption, w.1, by omega, by omega,
-                  by assumption, by assumption⟩
+            · omega
+            · rcases hxw' with ⟨hw2, hwE, hx0, hxin⟩ | h
+              · rcases hyw with ⟨_, _, hy0, hyin⟩ | h
+                · exact ⟨hx0, hy0, w.1, hw2, hwE, hxin, hyin⟩
+                · omega
+              · omega
     · intro hspec
       refine ⟨hne, ?_⟩
       unfold edgeSpec at hspec; dsimp only at hspec
@@ -1118,26 +1076,14 @@ private theorem feasible_of_colorable {n : ℕ} {es : List (ℕ × ℕ)}
             dsimp only
             have hdiv : (y.1 - 1 - E₁) / 4 = (y.1 - (3 * n + 4)) / 4 := by omega
             rw [hdiv]; exact hins
-          · exact ⟨by dsimp; omega,
-              Or.inr (Or.inr (Or.inr (Or.inr ⟨by dsimp; omega, by dsimp; omega, by dsimp; omega⟩)))⟩
+          · exact rootEdge_tail (by dsimp; omega) (by dsimp; omega) (by dsimp; omega)
       · -- E₁ ≤ x < y, same block
-        rcases hspec with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · exact Or.inl (hH_of_lt x y ⟨hxy, Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, hblk,
-          by omega⟩)))⟩)
-        · refine Or.inr ⟨⟨x.1 + 1, by omega⟩, hH_of_lt _ _ ?_, hH_of_lt _ _ ?_⟩
-          · exact ⟨by dsimp; omega,
-              Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, by dsimp; omega, rfl⟩)))⟩
-          · exact ⟨by dsimp; omega,
-              Or.inr (Or.inr (Or.inr (Or.inr ⟨by dsimp; omega, by dsimp; omega, by dsimp; omega⟩)))⟩
-        · exact Or.inl (hH_of_lt x y ⟨hxy, Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, hblk,
-          by omega⟩)))⟩)
-        · refine Or.inr ⟨⟨x.1 + 1, by omega⟩, hH_of_lt _ _ ?_, hH_of_lt _ _ ?_⟩
-          · exact ⟨by dsimp; omega,
-              Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, by dsimp; omega, rfl⟩)))⟩
-          · exact ⟨by dsimp; omega,
-              Or.inr (Or.inr (Or.inr (Or.inr ⟨by dsimp; omega, by dsimp; omega, by dsimp; omega⟩)))⟩
-        · exact Or.inl (hH_of_lt x y ⟨hxy, Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, hblk,
-          by omega⟩)))⟩)
+        by_cases hstep : y.1 = x.1 + 1
+        · exact Or.inl (hH_of_lt x y (rootEdge_tail (by omega) hblk hstep))
+        · have htwo : y.1 = x.1 + 2 := by omega
+          let w : Fin V := ⟨x.1 + 1, by omega⟩
+          exact Or.inr ⟨w, hH_of_lt x w (rootEdge_tail (by omega) (by dsimp [w]; omega) rfl),
+            hH_of_lt w y (rootEdge_tail (by dsimp [w]; omega) (by dsimp [w]; omega) htwo)⟩
       · -- E₁ ≤ x < y, different blocks
         obtain ⟨hrx, hry, u, hu2, huE, hux, huy⟩ := hspec
         refine Or.inr ⟨⟨u, by omega⟩, hH_of_gt _ _ ?_, hH_of_lt _ _ ?_⟩
