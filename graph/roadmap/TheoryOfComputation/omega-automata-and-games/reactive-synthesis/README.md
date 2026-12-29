@@ -4,7 +4,7 @@
 - [The GR(1) winning region as a nested fixpoint](the-gr-1-winning-region-as-a-nested-fixpoint.md)
 - [Realizability of specifications over infinite words](realizability-of-specifications-over-infinite.md)
 - [Careful cooperative rational synthesis with common resources](careful-cooperative-rational-synthesis-with-comm.md)
-- [Careful cooperative rational synthesis with two resources is undecidable](careful-cooperative-rational-synthesis-with-two.md)
+- [Undecidability of careful cooperative rational synthesis with two resources](careful-synthesis-with-two-resources/README.md)
 - [Church games with register-automaton specifications over the naturals are undecidable](church-games-with-register-automaton.md)
 - [Distributed control of asynchronous automata with causal memory is undecidable](distributed-control-with-causal-memory-is-undec.md)
 - [Isomorphic realizability in token rings is undecidable](isomorphic-realizability-in-token-rings-is-undec.md)

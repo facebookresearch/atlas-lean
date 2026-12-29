@@ -16,6 +16,8 @@
 - [Boundedness of deterministic two-counter machines is Σ⁰₁-complete](boundedness-of-deterministic-two-counter-machines.md)
 - [Two-register Minsky programs and finite-run reachability](two-register-minsky-programs-and-reachability.md)
 - [Reachability from a fixed configuration of a fixed Minsky program is undecidable](fixed-minsky-configuration-reachability-is-undecidable.md)
+- [Counter automata with guards and their reachability problem](counter-automata-with-guards.md)
+- [Reachability in two-counter automata with guards is undecidable](reachability-in-two-counter-automata-with-guards-is-undecidable.md)
 - [Recurring computations of two-counter machines are Σ¹₁-hard](recurring-computations-of-two-counter-machines.md)
 - [Two-counter machines with increment, decrement and zero-test transitions](two-counter-machines-with-zero-test-transitions.md)
 - [Evaluation results are halted outputs](mem-counter-eval-iff.md)
