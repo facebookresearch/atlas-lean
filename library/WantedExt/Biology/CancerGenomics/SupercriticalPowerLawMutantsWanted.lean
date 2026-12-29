@@ -22,14 +22,15 @@ process `Z₀` with the wild type's rates, and the almost-sure limit `W` of `e^{
 which has law `wLaw (λ(wt) / α(wt))`; the convergences hold in probability on that space.
 
 * `stochasticExponents_of_growth_le`: on a finite graph satisfying `IsPowerLawModel` with
-  `λ(v) ≤ λ(wt)` for every trait `v`, and for `0 < T₁ < T₂`, the stochastic exponents
-  `X^{(n)}_v(t)` converge to `1_{W > 0} λ(wt) (t - t(v))_+`, uniformly over traits `v` and
-  times `t ∈ [T₁, T₂]`.
+  `α(v) > 0` for every trait `v` with an outgoing edge and `λ(v) ≤ λ(wt)` for every trait `v`,
+  and for `0 < T₁ < T₂`, the stochastic exponents `X^{(n)}_v(t)` converge to
+  `1_{W > 0} λ(wt) (t - t(v))_+`, uniformly over traits `v` and times `t ∈ [T₁, T₂]`.
 * `stochasticExponents_path`: on the path `0 → 1 → 2 → ⋯` with all labels at least some
-  constant `c > 0`, nonnegative rates, `λ(0) > 0` and mutation probabilities in `[0, 1]` in the
-  power-law regime with positive coefficients, for every `N` and `0 < T₁ < T₂`, the exponents
-  of the traits `i ≤ N` converge to `1_{W > 0} λ_max(i) (t - t̃(i))_+`, uniformly over those
-  traits and `t ∈ [T₁, T₂]`; the path is truncated at `N + 1`.
+  constant `c > 0`, positive division rates, nonnegative death rates, `λ(0) > 0` and mutation
+  probabilities in `[0, 1]` in the power-law regime with positive coefficients, for every `N` and
+  `0 < T₁ < T₂`, the exponents of the traits `i ≤ N` converge to
+  `1_{W > 0} λ_max(i) (t - t̃(i))_+`, uniformly over those traits and `t ∈ [T₁, T₂]`; the path is
+  truncated at `N + 1`.
 * `firstOrderSizes`: on a finite graph satisfying `IsPowerLawModel` with `λ(v) ≤ λ(wt)` for
   every trait `v`, for every trait `v ≠ wt`, `Z^{(n)}_v(𝔱^{(n)}_t + s)` divided by
   `n^{t - t(v)} log^{θ(v)} n e^{λ(wt) s}` converges to `W ∑_{γ ∈ A(v)} w_γ(t)`, and the same at
@@ -56,19 +57,23 @@ traits with decidable equality, and let the landscape `L` and the mutation proba
 satisfy `L.IsPowerLawModel p`: no edge from a trait to itself, every trait is the end of a walk
 from `wt`, edge labels are positive, `α ≥ 0`, `β ≥ 0`, `λ(wt) > 0`, `p n v u ≥ 0` on edges,
 `∑_{u : adj v u} p n v u ≤ 1`, `μ(v, u) > 0` on edges and `n^{ℓ(v, u)} p n v u → μ(v, u)` for
-every edge. Assume `λ(v) ≤ λ(wt)` for every trait `v`, and let `0 < T₁ < T₂`. Then there are a
-probability space `(Ω, P)`, processes `Z n` with law `L.processLaw (p n)` for every `n`, a
-process `Z₀` with the law of the one-type landscape `L.wildTypeOnly` with mutation
-probabilities `0`, and a random variable `W` with `e^{-λ(wt) t} Z₀(t) → W` almost surely and
-law `wLaw (λ(wt) / α(wt))`, such that for every `ε > 0` the probability that
-`|X^{(n)}_v(t) - 1_{W > 0} λ(wt) (t - t(v))_+| ≥ ε` for some trait `v` and some
-`t ∈ [T₁, T₂]` tends to `0`.
+every edge. Assume `α(v) > 0` for every trait `v` with an outgoing edge and `λ(v) ≤ λ(wt)` for
+every trait `v`, and let `0 < T₁ < T₂`. Then there are a probability space `(Ω, P)`, processes
+`Z n` with law `L.processLaw (p n)` for every `n`, a process `Z₀` with the law of the one-type
+landscape `L.wildTypeOnly` with mutation probabilities `0`, and a random variable `W` with
+`e^{-λ(wt) t} Z₀(t) → W` almost surely and law `wLaw (λ(wt) / α(wt))`, such that for every
+`ε > 0` the probability that `|X^{(n)}_v(t) - 1_{W > 0} λ(wt) (t - t(v))_+| ≥ ε` for some trait
+`v` and some `t ∈ [T₁, T₂]` tends to `0`.
+
+The source allows `α(v) = 0` and `μ(v, u) = 0`. The condition on the traits with an outgoing edge
+and the condition `μ(v, u) > 0` are added here.
 
 Source: V. Brouard, "Genetic composition of supercritical branching populations under power
 law mutation rates", Ann. Appl. Probab. 35 (2025), 3717–3772; arXiv:2309.12055v3, Theorem 2.9
 and Corollary 2.12, with `W` from Definition 4.2 and equation (4.6). -/
 public theorem_wanted stochasticExponents_of_growth_le {V : Type*} [Fintype V] [DecidableEq V]
     (L : Landscape V) (p : ℕ → V → V → ℝ) (hL : L.IsPowerLawModel p)
+    (hbirth : ∀ v u, L.adj v u → 0 < L.birth v)
     (hgrowth : ∀ v, L.growth v ≤ L.growth L.wt) {T₁ T₂ : ℝ} (hT₁ : 0 < T₁) (hT : T₁ < T₂) :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (Z : ℕ → Ω → ℝ → V → ℕ)
       (Z₀ : Ω → ℝ → Unit → ℕ) (W : Ω → ℝ),
@@ -85,7 +90,7 @@ public theorem_wanted stochasticExponents_of_growth_le {V : Type*} [Fintype V] [
 labels of the edges `(i, i + 1)`, the division rates, the death rates and the limiting
 coefficients of the traits of the path `0 → 1 → 2 → ⋯`, and `p n i ∈ [0, 1]` the probability
 that a daughter of a trait-`i` cell mutates to `i + 1`. Assume some `c > 0` has `c ≤ ℓ i` for
-every `i` (`inf_i ℓ(i, i + 1) > 0`), `α i ≥ 0`, `β i ≥ 0`, `λ(0) = α 0 - β 0 > 0`, `μ i > 0`
+every `i` (`inf_i ℓ(i, i + 1) > 0`), `α i > 0`, `β i ≥ 0`, `λ(0) = α 0 - β 0 > 0`, `μ i > 0`
 and `n^{ℓ i} p n i → μ i` for every `i`. Let `N` be a natural number and `0 < T₁ < T₂`. Then for
 the truncated path landscape on `Fin (N + 2)` there are a probability space `(Ω, P)`,
 processes `Z n` with law `processLaw` of that landscape and mutation probabilities `p n` for
@@ -96,11 +101,13 @@ law `wLaw (λ(0) / α(0))`, such that for every `ε > 0` the probability that
 `t ∈ [T₁, T₂]` tends to `0`, where `λ_max(i) = max_{j ≤ i} λ(j)` and
 `t̃(i) = ∑_{j < i} ℓ(j) λ(0) / λ_max(j)`.
 
+The source allows `α i = 0` and `μ i = 0`. The conditions `α i > 0` and `μ i > 0` are added here.
+
 Source: V. Brouard, "Genetic composition of supercritical branching populations under power
 law mutation rates", Ann. Appl. Probab. 35 (2025), 3717–3772; arXiv:2309.12055v3, Theorem 2.9
 and Corollary 2.10, with `W` from Definition 4.2 and equation (4.6). -/
 public theorem_wanted stochasticExponents_path (ℓ α β μ : ℕ → ℝ) (p : ℕ → ℕ → ℝ)
-    (hℓ : ∃ c > 0, ∀ i, c ≤ ℓ i) (hα : ∀ i, 0 ≤ α i) (hβ : ∀ i, 0 ≤ β i)
+    (hℓ : ∃ c > 0, ∀ i, c ≤ ℓ i) (hα : ∀ i, 0 < α i) (hβ : ∀ i, 0 ≤ β i)
     (hgrowth : 0 < α 0 - β 0) (hp : ∀ n i, 0 ≤ p n i ∧ p n i ≤ 1) (hμ : ∀ i, 0 < μ i)
     (hscale : ∀ i, Tendsto (fun n : ℕ => (n : ℝ) ^ ℓ i * p n i) atTop (𝓝 (μ i)))
     (N : ℕ) {T₁ T₂ : ℝ} (hT₁ : 0 < T₁) (hT : T₁ < T₂) :
