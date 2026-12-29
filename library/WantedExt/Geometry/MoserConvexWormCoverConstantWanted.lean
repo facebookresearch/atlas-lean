@@ -14,6 +14,7 @@ public import MathlibExt.Geometry.MoserWormCover.HalfDisk
 public import MathlibExt.Geometry.MoserWormCover.HalfSemidisk
 public import MathlibExt.Geometry.MoserWormCover.MinimalConvexCover
 public import MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverFour
+public import MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverTwelve
 public import MathlibExt.Geometry.MoserWormCover.WetzelSector
 public import MathlibExt.Geometry.MoserConvexWormCoverConstantUpperBoundWetzel1973Holds
 public import MathlibExt.Geometry.MoserConvexWormCoverConstantLowerBoundKhandhawitSriswasdi2009Holds
@@ -88,17 +89,6 @@ Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific i
 adaptation.
 -/
 def upperBoundWang2006 : Prop := convexWormCoverConstant ≤ (270911861 : ℝ) / 1000000000
-
-/-- **Proposition: the convex worm cover constant is at most π/12.** A unit arc is a
-continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover
-constant is the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$
-that contain, for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by
-a translation. This proposition states that the convex worm cover constant is at most $\pi/12$.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-def upperBoundPiOverTwelve : Prop := convexWormCoverConstant ≤ Real.pi / 12
 
 /-- **Wetzel's 1973 lower bound for the convex worm cover constant (claim).** This proposition
 asserts that $0.2194 \le \mu$, where $\mu$ is the convex worm cover constant: the infimum of the
@@ -240,16 +230,6 @@ is at most $0.270911861$.
 Source: Optimization Problems, constant 13a, closed claim `upperBoundWang2006`.
 -/
 theorem_wanted upperBoundWang2006_holds : upperBoundWang2006
-
-/-- **The convex worm cover constant is at most π/12.** A unit arc is a continuous
-curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover constant,
-the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$ that contain,
-for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by a translation,
-is at most $\pi/12$.
-
-Source: Optimization Problems, constant 13a, closed claim `upperBoundPiOverTwelve`.
--/
-theorem_wanted upperBoundPiOverTwelve_holds : upperBoundPiOverTwelve
 
 /-- **Wetzel's 1973 lower bound for the convex worm cover constant.** Let $\mu$ be the convex
 worm cover constant, the infimum of the areas of the nonempty convex sets
