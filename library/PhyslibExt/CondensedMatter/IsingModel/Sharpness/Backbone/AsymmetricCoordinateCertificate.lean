@@ -580,6 +580,43 @@ noncomputable def CompleteBondwiseSelectorSpec.toAsymmetricCertificate
   right_normal_form := right_normal_form
   bondwise_toggle := bondwise_toggle
 
+private lemma CompleteBondwiseSelectorSpec.exists_canonical_pair_split
+    {P : BondwiseSegmentProgram V} (R : CompleteBondwiseSelectorSpec P)
+    {beta : Real} {J : Sym2 V -> Real}
+    {d : shb_ExplorationDomain V} {s : shb_ExplorationSegment V}
+    {ss : List (shb_ExplorationSegment V)} {hs : s ∈ d.active}
+    {m : d.graph.edgeFinset -> Nat}
+    (hm : CoordinatePairContributes R.toPartialSelector beta J d s ss hs m)
+    (path : Finset (Copy d.graph m))
+    (htoggle : ∀ T,
+      BondwisePairEvent (P.runSpec d (s :: ss)) (residualVacuumRunSpec d s) d.graph m T <->
+        BondwisePairEvent (activeSegmentRunSpec d s hs)
+          (P.liftedResidualRunSpec d s ss) d.graph m (T ∆ path)) :
+    ∃ T, BondwisePairEvent (P.runSpec d (s :: ss)) (residualVacuumRunSpec d s) d.graph m T /\
+      BondwisePairEvent (activeSegmentRunSpec d s hs)
+        (P.liftedResidualRunSpec d s ss) d.graph m (T ∆ path) := by
+  rcases hm with hleft | hright
+  · obtain ⟨T, _, hfull, hvacuum⟩ :=
+      exists_labeled_split_of_rawSourcePairFiberMass_ne_zero d.graph beta J m _ _ _ hleft
+    have hpair := (R.leftPairNormalForm (residualVacuumRunSpec d s) d s ss m T
+      (residualVacuumRunSpec_event d s _).symm).mp ⟨hfull, hvacuum⟩
+    exact ⟨T, hpair, (htoggle T).mp hpair⟩
+  · obtain ⟨T, _, hhead, hresidual⟩ :=
+      exists_labeled_split_of_rawSourcePairFiberMass_ne_zero d.graph beta J m _ _ _ hright
+    refine ⟨T ∆ path, ?_⟩
+    rw [htoggle, and_self, symmDiff_symmDiff_cancel_right]
+    exact (R.rightPairNormalForm (activeSegmentRunSpec d s hs)
+      (P.liftedResidualRunSpec d s ss) d s ss hs m T
+      (activeSegmentRunSpec_event d s hs _).symm
+      (P.liftedResidualRunSpec_event d s ss _).symm).mp ⟨hhead, hresidual⟩
+
+private lemma sources_of_activeHead
+    {d : shb_ExplorationDomain V} {s : shb_ExplorationSegment V} {hs : s ∈ d.active}
+    {m : d.graph.edgeFinset -> Nat} {T : Finset (Copy d.graph m)}
+    (h : (activeSegmentRunSpec d s hs).Event d.graph (profileFlux d.graph m T)) :
+    RandomCurrent.sources (endsM d.graph m) T = {s.1, s.2.1} :=
+  (FluxEdgeCopy.sources_eq d.graph m T).trans ((activeSegmentRunSpec_event d s hs _).mp h).1
+
 /-- For the canonical run specifications, a pair toggle forces the path to have sources
 `stepToggleSource`. -/
 lemma CompleteBondwiseSelectorSpec.path_sources_of_canonical_toggle
@@ -604,98 +641,13 @@ lemma CompleteBondwiseSelectorSpec.path_sources_of_canonical_toggle
       RandomCurrent.sources (endsM d.graph m) (path m hm) =
         stepToggleSource R.toPartialSelector d s ss := by
   intro m hm
-  change PairContributes d.graph beta J m
-    (R.toPartialSelector.sourceClass d (s :: ss))
-    (stepToggleSource R.toPartialSelector d s ss)
-    (R.toPartialSelector.Fiber d (s :: ss)) (liftedResidualVacuum d s)
-    (shb_ActiveSegmentFiber d s hs)
-    (liftedResidualFiber R.toPartialSelector d s ss) at hm
-  rcases hm with hleft | hright
-  · obtain ⟨T, hTsrc, hfull, hvacuum⟩ :=
-      exists_labeled_split_of_rawSourcePairFiberMass_ne_zero
-        d.graph beta J m
-          (R.toPartialSelector.sourceClass d (s :: ss))
-          (R.toPartialSelector.Fiber d (s :: ss))
-          (liftedResidualVacuum d s) hleft
-    have hleftPair : BondwisePairEvent (P.runSpec d (s :: ss))
-        (residualVacuumRunSpec d s) d.graph m T :=
-      ⟨(R.fiber_iff_runSpec_event d (s :: ss)
-          (profileFlux d.graph m T)).mp hfull,
-        (residualVacuumRunSpec_event d s
-          (profileFlux d.graph m (univ \ T))).mpr hvacuum⟩
-    have hrightPair := (bondwise_toggle m (Or.inl hleft) T).mp hleftPair
-    have hhead : shb_ActiveSegmentFiber d s hs
-        (profileFlux d.graph m (T ∆ path m (Or.inl hleft))) :=
-      (activeSegmentRunSpec_event d s hs _).mp hrightPair.1
-    have htoggleSrc :
-        RandomCurrent.sources (endsM d.graph m)
-            (T ∆ path m (Or.inl hleft)) = {s.1, s.2.1} :=
-      (FluxEdgeCopy.sources_eq d.graph m _).trans hhead.1
-    rw [RandomCurrent.sources_symmDiff, hTsrc] at htoggleSrc
-    change RandomCurrent.sources (endsM d.graph m)
-        (path m (Or.inl hleft)) =
-      R.toPartialSelector.sourceClass d (s :: ss) ∆ {s.1, s.2.1}
-    calc
-      RandomCurrent.sources (endsM d.graph m) (path m (Or.inl hleft)) =
-          R.toPartialSelector.sourceClass d (s :: ss) ∆
-            (R.toPartialSelector.sourceClass d (s :: ss) ∆
-              RandomCurrent.sources (endsM d.graph m)
-                (path m (Or.inl hleft))) := by simp
-      _ = R.toPartialSelector.sourceClass d (s :: ss) ∆ {s.1, s.2.1} :=
-        congrArg (fun U =>
-          R.toPartialSelector.sourceClass d (s :: ss) ∆ U) htoggleSrc
-  · obtain ⟨T, hTsrc, hhead, hresidual⟩ :=
-      exists_labeled_split_of_rawSourcePairFiberMass_ne_zero
-        d.graph beta J m
-          (R.toPartialSelector.sourceClass d (s :: ss) ∆
-            stepToggleSource R.toPartialSelector d s ss)
-          (shb_ActiveSegmentFiber d s hs)
-          (liftedResidualFiber R.toPartialSelector d s ss) hright
-    let hmRight : CoordinatePairContributes R.toPartialSelector
-        beta J d s ss hs m := Or.inr hright
-    let togglePath : Finset (Copy d.graph m) := path m hmRight
-    have hrightPair : BondwisePairEvent (activeSegmentRunSpec d s hs)
-        (P.liftedResidualRunSpec d s ss) d.graph m T :=
-      ⟨(activeSegmentRunSpec_event d s hs
-          (profileFlux d.graph m T)).mpr hhead,
-        (P.liftedResidualRunSpec_event d s ss
-          (profileFlux d.graph m (univ \ T))).mpr
-            ((R.liftedResidualFiber_iff_liftedRunEvent d s ss _).mp
-              hresidual)⟩
-    have hleftPair : BondwisePairEvent (P.runSpec d (s :: ss))
-        (residualVacuumRunSpec d s) d.graph m
-          (T ∆ togglePath) := by
-      have htoggle :=
-        (bondwise_toggle m hmRight (T ∆ togglePath)).mpr
-      have hcancel : T ∆ togglePath ∆ path m hmRight = T := by
-        simp only [togglePath, symmDiff_symmDiff_cancel_right]
-      rw [hcancel] at htoggle
-      exact htoggle hrightPair
-    have hfull : R.toPartialSelector.Fiber d (s :: ss)
-        (profileFlux d.graph m (T ∆ togglePath)) :=
-      (R.fiber_iff_runSpec_event d (s :: ss) _).mpr hleftPair.1
-    have htoggleSrc :
-        RandomCurrent.sources (endsM d.graph m)
-            (T ∆ togglePath) =
-          R.toPartialSelector.sourceClass d (s :: ss) :=
-      (FluxEdgeCopy.sources_eq d.graph m _).trans
-        (R.toPartialSelector.sources_eq_sourceClass_of_select d _ _ hfull)
-    have hTsrc' : RandomCurrent.sources (endsM d.graph m) T =
-        {s.1, s.2.1} := by
-      simpa [stepToggleSource, symmDiff_assoc] using hTsrc
-    rw [RandomCurrent.sources_symmDiff, hTsrc'] at htoggleSrc
-    change RandomCurrent.sources (endsM d.graph m) togglePath =
-      R.toPartialSelector.sourceClass d (s :: ss) ∆ {s.1, s.2.1}
-    calc
-      RandomCurrent.sources (endsM d.graph m) togglePath =
-          {s.1, s.2.1} ∆
-            ({s.1, s.2.1} ∆ RandomCurrent.sources (endsM d.graph m)
-              togglePath) := by simp
-      _ = {s.1, s.2.1} ∆
-          R.toPartialSelector.sourceClass d (s :: ss) :=
-        congrArg (fun U => ({s.1, s.2.1} : Finset V) ∆ U) htoggleSrc
-      _ = R.toPartialSelector.sourceClass d (s :: ss) ∆ {s.1, s.2.1} :=
-        symmDiff_comm _ _
+  obtain ⟨T, hleft, hright⟩ := R.exists_canonical_pair_split hm (path m hm) (bondwise_toggle m hm)
+  have hfull := (R.fiber_iff_runSpec_event d (s :: ss) _).mpr hleft.1
+  have hTsrc := (FluxEdgeCopy.sources_eq d.graph m T).trans
+    (R.toPartialSelector.sources_eq_sourceClass_of_select d _ _ hfull)
+  have htoggleSrc := sources_of_activeHead hright.1
+  rw [RandomCurrent.sources_symmDiff, hTsrc] at htoggleSrc
+  rw [stepToggleSource, ← htoggleSrc, symmDiff_symmDiff_cancel_left]
 
 /-! ## F. Obstructions to canonical toggles -/
 
@@ -723,41 +675,18 @@ lemma CompleteBondwiseSelectorSpec.exists_canonical_rightPair_of_contributes
       beta J d s ss hs m) :
     ∃ T, BondwisePairEvent (activeSegmentRunSpec d s hs)
       (P.liftedResidualRunSpec d s ss) d.graph m T := by
-  change PairContributes d.graph beta J m
-    (R.toPartialSelector.sourceClass d (s :: ss))
-    (stepToggleSource R.toPartialSelector d s ss)
-    (R.toPartialSelector.Fiber d (s :: ss)) (liftedResidualVacuum d s)
-    (shb_ActiveSegmentFiber d s hs)
-    (liftedResidualFiber R.toPartialSelector d s ss) at hm
-  rcases hm with hleft | hright
-  · obtain ⟨T, _, hfull, hvacuum⟩ :=
-      exists_labeled_split_of_rawSourcePairFiberMass_ne_zero
-        d.graph beta J m
-          (R.toPartialSelector.sourceClass d (s :: ss))
-          (R.toPartialSelector.Fiber d (s :: ss))
-          (liftedResidualVacuum d s) hleft
-    have hleftPair : BondwisePairEvent (P.runSpec d (s :: ss))
-        (residualVacuumRunSpec d s) d.graph m T :=
-      ⟨(R.fiber_iff_runSpec_event d (s :: ss)
-          (profileFlux d.graph m T)).mp hfull,
-        (residualVacuumRunSpec_event d s
-          (profileFlux d.graph m (univ \ T))).mpr hvacuum⟩
-    exact ⟨T ∆ path m (Or.inl hleft),
-      (bondwise_toggle m (Or.inl hleft) T).mp hleftPair⟩
-  · obtain ⟨T, _, hhead, hresidual⟩ :=
-      exists_labeled_split_of_rawSourcePairFiberMass_ne_zero
-        d.graph beta J m
-          (R.toPartialSelector.sourceClass d (s :: ss) ∆
-            stepToggleSource R.toPartialSelector d s ss)
-          (shb_ActiveSegmentFiber d s hs)
-          (liftedResidualFiber R.toPartialSelector d s ss) hright
-    refine ⟨T, ?_⟩
-    exact ⟨(activeSegmentRunSpec_event d s hs
-        (profileFlux d.graph m T)).mpr hhead,
-      (P.liftedResidualRunSpec_event d s ss
-        (profileFlux d.graph m (univ \ T))).mpr
-          ((R.liftedResidualFiber_iff_liftedRunEvent d s ss _).mp
-            hresidual)⟩
+  obtain ⟨T, _, hright⟩ := R.exists_canonical_pair_split hm (path m hm) (bondwise_toggle m hm)
+  exact ⟨T ∆ path m hm, hright⟩
+
+private lemma sources_eq_empty_of_activeHead_toggle
+    {d : shb_ExplorationDomain V} {s : shb_ExplorationSegment V} {hs : s ∈ d.active}
+    {m : d.graph.edgeFinset -> Nat} {T path : Finset (Copy d.graph m)}
+    (hhead : (activeSegmentRunSpec d s hs).Event d.graph (profileFlux d.graph m T))
+    (htoggle : (activeSegmentRunSpec d s hs).Event d.graph (profileFlux d.graph m (T ∆ path))) :
+    RandomCurrent.sources (endsM d.graph m) path = ∅ := by
+  have hsrc := sources_of_activeHead htoggle
+  rw [RandomCurrent.sources_symmDiff, sources_of_activeHead hhead] at hsrc
+  exact symmDiff_eq_left.mp hsrc
 
 /-- If the canonical right pair event is invariant under the toggle, the toggle source is empty. -/
 lemma CompleteBondwiseSelectorSpec.stepToggleSource_eq_empty_of_right_invariant
@@ -790,26 +719,8 @@ lemma CompleteBondwiseSelectorSpec.stepToggleSource_eq_empty_of_right_invariant
   obtain ⟨T, hright⟩ := R.exists_canonical_rightPair_of_contributes
     beta J d s ss hs path bondwise_toggle m hm
   have hrightToggle := (right_invariant T).mp hright
-  have hsrc : RandomCurrent.sources (endsM d.graph m) T = {s.1, s.2.1} :=
-    (FluxEdgeCopy.sources_eq d.graph m T).trans
-      ((activeSegmentRunSpec_event d s hs _).mp hright.1).1
-  have hsrcToggle : RandomCurrent.sources (endsM d.graph m)
-      (T ∆ path m hm) = {s.1, s.2.1} :=
-    (FluxEdgeCopy.sources_eq d.graph m _).trans
-      ((activeSegmentRunSpec_event d s hs _).mp hrightToggle.1).1
-  rw [RandomCurrent.sources_symmDiff, hsrc] at hsrcToggle
-  have hpathEmpty :
-      RandomCurrent.sources (endsM d.graph m) (path m hm) = ∅ := by
-    calc
-      RandomCurrent.sources (endsM d.graph m) (path m hm) =
-          {s.1, s.2.1} ∆
-            ({s.1, s.2.1} ∆
-              RandomCurrent.sources (endsM d.graph m) (path m hm)) := by simp
-      _ = {s.1, s.2.1} ∆ {s.1, s.2.1} :=
-        congrArg (fun U => ({s.1, s.2.1} : Finset V) ∆ U) hsrcToggle
-      _ = ∅ := symmDiff_self _
-  exact (R.path_sources_of_canonical_toggle
-    beta J d s ss hs path bondwise_toggle m hm).symm.trans hpathEmpty
+  rw [← R.path_sources_of_canonical_toggle beta J d s ss hs path bondwise_toggle m hm]
+  exact sources_eq_empty_of_activeHead_toggle hright.1 hrightToggle.1
 
 /-- If the active head event is outside a cut containing the path, the toggle source is empty. -/
 lemma CompleteBondwiseSelectorSpec.stepToggleSource_eq_empty_of_activeHead_outsideCut
@@ -843,26 +754,8 @@ lemma CompleteBondwiseSelectorSpec.stepToggleSource_eq_empty_of_activeHead_outsi
   have hheadToggle := (fluxEvent_toggle_iff d.graph m cut
     ((activeSegmentRunSpec d s hs).Event d.graph) hhead
       T (path m hm) hpath).mp hright.1
-  have hsrc : RandomCurrent.sources (endsM d.graph m) T = {s.1, s.2.1} :=
-    (FluxEdgeCopy.sources_eq d.graph m T).trans
-      ((activeSegmentRunSpec_event d s hs _).mp hright.1).1
-  have hsrcToggle : RandomCurrent.sources (endsM d.graph m)
-      (T ∆ path m hm) = {s.1, s.2.1} :=
-    (FluxEdgeCopy.sources_eq d.graph m _).trans
-      ((activeSegmentRunSpec_event d s hs _).mp hheadToggle).1
-  rw [RandomCurrent.sources_symmDiff, hsrc] at hsrcToggle
-  have hpathEmpty :
-      RandomCurrent.sources (endsM d.graph m) (path m hm) = ∅ := by
-    calc
-      RandomCurrent.sources (endsM d.graph m) (path m hm) =
-          {s.1, s.2.1} ∆
-            ({s.1, s.2.1} ∆
-              RandomCurrent.sources (endsM d.graph m) (path m hm)) := by simp
-      _ = {s.1, s.2.1} ∆ {s.1, s.2.1} :=
-        congrArg (fun U => ({s.1, s.2.1} : Finset V) ∆ U) hsrcToggle
-      _ = ∅ := symmDiff_self _
-  exact (R.path_sources_of_canonical_toggle
-    beta J d s ss hs path bondwise_toggle m hm).symm.trans hpathEmpty
+  rw [← R.path_sources_of_canonical_toggle beta J d s ss hs path bondwise_toggle m hm]
+  exact sources_eq_empty_of_activeHead_toggle hright.1 hheadToggle
 
 /-- For a nonempty toggle source, the active head event is not outside any cut containing the path.
 -/
