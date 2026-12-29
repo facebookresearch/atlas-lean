@@ -20,8 +20,8 @@ the even-to-cut half of an edge crossing.
 On a connected graph, an edge set `δ` that every closed walk crosses an even number of times is the
 cut of the configuration given by the parity of crossings along walks from a base point. Hence the
 pullback of an even subgraph of `Gd` is a cut of `Gp` when every cycle of `Gd`, or every closed
-walk, pulls back to such a set. These criteria build an `EdgeCrossing` from parity conditions on
-dual cycles.
+walk without repeated edges, pulls back to such a set. These criteria build an `EdgeCrossing` from
+parity conditions on dual cycles.
 
 ## ii. Key results
 
@@ -359,15 +359,18 @@ section ClosedWalk
 variable {V : Type*} [Fintype V] [DecidableEq V]
   {Gp Gd : SimpleGraph V} [DecidableRel Gp.Adj] [DecidableRel Gd.Adj]
 
-/-- Every closed walk of `Gd` has edge set whose pullback is cycle-parity compatible. -/
+/-- Every closed walk of `Gd` without repeated edges has an edge set whose pullback is cycle-parity
+compatible. -/
 def ClosedDualWalkParity (Gp Gd : SimpleGraph V) [DecidableRel Gp.Adj]
     (ψ : Sym2 V ≃ Sym2 V) : Prop :=
-  ∀ {w : V} (W : Gd.Walk w w), EvenOnCycles Gp ((W.edges.toFinset).image ψ.symm)
+  ∀ {w : V} (W : Gd.Walk w w), W.IsTrail → EvenOnCycles Gp ((W.edges.toFinset).image ψ.symm)
 
-/-- Every even subgraph of `Gd` is a symmetric difference of edge sets of closed walks. -/
+/-- Every even subgraph of `Gd` is the union of the edge sets of finitely many closed walks without
+repeated edges, and these edge sets are pairwise disjoint. -/
 def EvenSubgraphWalkDecomp (Gd : SimpleGraph V) [DecidableRel Gd.Adj] : Prop :=
   ∀ F ∈ evenSubgraphs Gd, ∃ (ι : Type) (_ : DecidableEq ι) (s : Finset ι)
       (w : ι → V) (W : (i : ι) → Gd.Walk (w i) (w i)),
+    (∀ i ∈ s, (W i).IsTrail) ∧
     F = s.biUnion (fun i => (W i).edges.toFinset) ∧
     (s : Set ι).PairwiseDisjoint (fun i => (W i).edges.toFinset)
 
@@ -379,16 +382,16 @@ lemma even_to_cut_of_closedWalkParity [Nonempty V] (hG : Gp.Preconnected)
     ∀ F ∈ evenSubgraphs Gd, (F.image ψ.symm) ∈ cutSpace Gp := by
   refine even_to_cut_of_cycleParity hG ψ hsymm ?_
   intro F hF
-  obtain ⟨ι, _hιdec, s, w, W, hcov, hdisj⟩ := hdecomp F hF
+  obtain ⟨ι, _hιdec, s, w, W, htrail, hcov, hdisj⟩ := hdecomp F hF
   have hsingle : SingleDualCycleParity Gp ψ
-      (fun C => ∃ (z : V) (Wz : Gd.Walk z z), C = Wz.edges.toFinset) := by
-    rintro C ⟨z, Wz, rfl⟩
-    exact hlink Wz
+      (fun C => ∃ (z : V) (Wz : Gd.Walk z z), Wz.IsTrail ∧ C = Wz.edges.toFinset) := by
+    rintro C ⟨z, Wz, hWz, rfl⟩
+    exact hlink Wz hWz
   exact cycleParityCompatible_of_decomposition ψ hsingle s
-    (fun i => (W i).edges.toFinset) hcov hdisj (fun i _ => ⟨w i, W i, rfl⟩)
+    (fun i => (W i).edges.toFinset) hcov hdisj (fun i hi => ⟨w i, W i, htrail i hi, rfl⟩)
 
 /-- An edge crossing built from closed-walk parities and the decomposition of even subgraphs into
-closed walks. -/
+closed walks, both for walks without repeated edges. -/
 noncomputable def edgeCrossing_of_closedWalkParity [Nonempty V] (hG : Gp.Preconnected)
     (ψ : Sym2 V ≃ Sym2 V)
     (hedge : ∀ e ∈ Gp.edgeFinset, ψ e ∈ Gd.edgeFinset)
@@ -413,7 +416,7 @@ lemma edges_eq_nil_of_isEmpty_edgeSet {w : V} (hGd : Gd.edgeSet = ∅)
 omit [Fintype V] [DecidableRel Gd.Adj] in
 lemma closedDualWalkParity_of_edgeless (ψ : Sym2 V ≃ Sym2 V) (hGd : Gd.edgeSet = ∅) :
     ClosedDualWalkParity Gp Gd ψ := by
-  intro w W
+  intro w W _
   have hnil : W.edges = [] := edges_eq_nil_of_isEmpty_edgeSet hGd W
   have hempty : (W.edges.toFinset).image ψ.symm = (∅ : Finset (Sym2 V)) := by
     rw [hnil]; simp

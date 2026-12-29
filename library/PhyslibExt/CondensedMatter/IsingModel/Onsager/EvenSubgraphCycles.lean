@@ -71,8 +71,9 @@ lemma evenSubgraph_walk_decomp (F : Finset (Sym2 V)) (hF : F ∈ evenSubgraphs G
     ∃ (ι : Type) (_ : DecidableEq ι) (s : Finset ι) (w : ι → V)
       (W : (i : ι) → G.Walk (w i) (w i)),
       F = s.biUnion (fun i => (W i).edges.toFinset) ∧
-      (s : Set ι).PairwiseDisjoint (fun i => (W i).edges.toFinset) :=
-  evenSubgraphWalkDecomp_general G F hF
+      (s : Set ι).PairwiseDisjoint (fun i => (W i).edges.toFinset) := by
+  obtain ⟨ι, hdec, s, w, W, _, hcov, hdisj⟩ := evenSubgraphWalkDecomp_general G F hF
+  exact ⟨ι, hdec, s, w, W, hcov, hdisj⟩
 
 lemma evenSubgraph_weight_factor (x : ℝ) (F : Finset (Sym2 V))
     (hF : F ∈ evenSubgraphs G) :
@@ -81,7 +82,7 @@ lemma evenSubgraph_weight_factor (x : ℝ) (F : Finset (Sym2 V))
       F = s.biUnion (fun i => (W i).edges.toFinset) ∧
       (s : Set ι).PairwiseDisjoint (fun i => (W i).edges.toFinset) ∧
       x ^ F.card = ∏ i ∈ s, x ^ (W i).edges.toFinset.card := by
-  obtain ⟨ι, hdec, s, w, W, hcov, hdisj⟩ := evenSubgraphWalkDecomp_general G F hF
+  obtain ⟨ι, hdec, s, w, W, hcov, hdisj⟩ := evenSubgraph_walk_decomp G F hF
   refine ⟨ι, hdec, s, w, W, hcov, hdisj, ?_⟩
   have hcard : F.card = ∑ i ∈ s, (W i).edges.toFinset.card := by
     rw [hcov]

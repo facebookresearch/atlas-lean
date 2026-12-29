@@ -21,10 +21,12 @@ give edge crossings, including on `ℤ²`.
 
 An edge set is a cut of a connected graph exactly when it is a coboundary, i.e. when every closed
 walk crosses it an even number of times. Every even subgraph decomposes into closed Eulerian walks
-of its components (`evenSubgraphWalkDecomp_general`). If every closed walk of `Gd` pulls back to the
-boundary of a region of `Gp` (`DualWalkBoundsRegion`), the pullback of every even subgraph is a cut,
-which gives an `EdgeCrossing` and the Kramers–Wannier duality. On `ℤ²`, a closed walk crosses the
-boundary of any region an even number of times.
+of its components (`evenSubgraphWalkDecomp_general`). If every closed walk of `Gd` without repeated
+edges pulls back to the boundary of a region of `Gp` (`DualWalkBoundsRegion`), the pullback of every
+even subgraph is a cut, which gives an `EdgeCrossing` and the Kramers–Wannier duality. For all
+closed walks this would be too much to ask: the edge set of a walk along one edge and back is that
+single edge, and a single edge is the boundary of a region only if it is a bridge. On `ℤ²`, a closed
+walk crosses the boundary of any region an even number of times.
 
 ## ii. Key results
 
@@ -32,6 +34,7 @@ boundary of any region an even number of times.
 - `StatMech.Ising.evenOnCycles_iff_mem_cutSpace` : cuts are the edge sets even on cycles
 - `StatMech.Ising.subgraphF_even` : the graph spanned by an even edge set has even degrees
 - `StatMech.Ising.evenSubgraphWalkDecomp_general` : even subgraphs decompose into closed walks
+  without repeated edges
 - `StatMech.Ising.isingZ_self_dual_of_boundsRegion` : duality when dual walks bound regions
 
 ## iii. Table of contents
@@ -143,11 +146,11 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-! ## B. Side colourings of dual walks -/
 
-/-- Every closed walk of `Gd` has a two-colouring of the vertices of `Gp` whose boundary is the
-pullback of its edges. -/
+/-- Every closed walk of `Gd` without repeated edges has a two-colouring of the vertices of `Gp`
+whose boundary is the pullback of its edges. -/
 def DualWalkHasSideColouring (Gp Gd : SimpleGraph V) [DecidableRel Gp.Adj]
     (ψ : Sym2 V ≃ Sym2 V) : Prop :=
-  ∀ {w : V} (W : Gd.Walk w w), ∃ c : V → Bool,
+  ∀ {w : V} (W : Gd.Walk w w), W.IsTrail → ∃ c : V → Bool,
     ∀ {u v : V}, Gp.Adj u v →
       (s(u, v) ∈ (W.edges.toFinset).image ψ.symm ↔ c u ≠ c v)
 
@@ -155,8 +158,8 @@ omit [Fintype V] [DecidableRel Gd.Adj] in
 lemma closedDualWalkParity_of_sideColouring
     (ψ : Sym2 V ≃ Sym2 V) (hside : DualWalkHasSideColouring Gp Gd ψ) :
     ClosedDualWalkParity Gp Gd ψ := by
-  intro w W
-  obtain ⟨c, hc⟩ := hside W
+  intro w W hW
+  obtain ⟨c, hc⟩ := hside W hW
   exact evenOnCycles_of_isCoboundary c (fun h => hc h)
 
 lemma even_to_cut_of_sideColouring [Nonempty V] (hG : Gp.Preconnected)
@@ -185,7 +188,7 @@ noncomputable def edgeCrossing_of_sideColouring [Nonempty V] (hG : Gp.Preconnect
 omit [Fintype V] [DecidableRel Gd.Adj] in
 lemma dualWalkHasSideColouring_of_edgeless (ψ : Sym2 V ≃ Sym2 V) (hGd : Gd.edgeSet = ∅) :
     DualWalkHasSideColouring Gp Gd ψ := by
-  intro w W
+  intro w W _
   refine ⟨fun _ => false, ?_⟩
   intro u v _
   have hnil : W.edges = [] := edges_eq_nil_of_isEmpty_edgeSet hGd W
@@ -379,13 +382,11 @@ lemma compF_induce_connected (F : Finset (Sym2 V)) (f : V) :
 
 lemma compF_eulerCircuit (F : Finset (Sym2 V)) (hF : ∀ e ∈ F, ¬ e.IsDiag)
     (hev : IsEvenSubgraph F) (f : V) :
-    ∃ c : (compF F f).Walk f f, ∀ e ∈ (compF F f).edgeSet, e ∈ c.edges := by
-  obtain ⟨c, _htrail, hcov⟩ :=
-      StatMech.Lattice.EulerianExistence.exists_closed_eulerian_of_finite_support
+    ∃ c : (compF F f).Walk f f, c.IsTrail ∧ ∀ e ∈ (compF F f).edgeSet, e ∈ c.edges :=
+  StatMech.Lattice.EulerianExistence.exists_closed_eulerian_of_finite_support
     (compF F f) (compSuppF F f) (compF_support_subset F f)
     (compF_induce_connected F f) (compF_degree_even F hF hev f)
     (Finset.mem_coe.mpr (self_mem_compSuppF F f))
-  exact ⟨c, hcov⟩
 
 omit [Fintype V] [DecidableEq V] in
 lemma mem_compF_edgeSet (F : Finset (Sym2 V)) (hF : ∀ e ∈ F, ¬ e.IsDiag) (f : V) (e : Sym2 V) :
@@ -415,10 +416,14 @@ noncomputable def compEulerWalk (F : Finset (Sym2 V)) (hF : ∀ e ∈ F, ¬ e.Is
     (hev : IsEvenSubgraph F) (f : V) : (compF F f).Walk f f :=
   (compF_eulerCircuit F hF hev f).choose
 
+lemma compEulerWalk_isTrail (F : Finset (Sym2 V)) (hF : ∀ e ∈ F, ¬ e.IsDiag)
+    (hev : IsEvenSubgraph F) (f : V) : (compEulerWalk F hF hev f).IsTrail :=
+  (compF_eulerCircuit F hF hev f).choose_spec.1
+
 lemma compEulerWalk_cov (F : Finset (Sym2 V)) (hF : ∀ e ∈ F, ¬ e.IsDiag)
     (hev : IsEvenSubgraph F) (f : V) :
     ∀ e ∈ (compF F f).edgeSet, e ∈ (compEulerWalk F hF hev f).edges :=
-  (compF_eulerCircuit F hF hev f).choose_spec
+  (compF_eulerCircuit F hF hev f).choose_spec.2
 
 lemma compEulerWalk_edges_toFinset (F : Finset (Sym2 V)) (hF : ∀ e ∈ F, ¬ e.IsDiag)
     (hev : IsEvenSubgraph F) (f : V) :
@@ -464,12 +469,14 @@ lemma evenSubgraph_decomp (F : Finset (Sym2 V)) (hF : ∀ e ∈ F, ¬ e.IsDiag)
     (hev : IsEvenSubgraph F) :
     ∃ (ι : Type) (_ : DecidableEq ι) (s : Finset ι) (w : ι → V)
       (W : (i : ι) → (subgraphF F).Walk (w i) (w i)),
+      (∀ i ∈ s, (W i).IsTrail) ∧
       F = s.biUnion (fun i => (W i).edges.toFinset) ∧
       (s : Set ι).PairwiseDisjoint (fun i => (W i).edges.toFinset) := by
   classical
   refine ⟨(subgraphF F).ConnectedComponent, inferInstance, Finset.univ,
     fun c => c.out,
-    fun c => (compEulerWalk F hF hev c.out).mapLe (compF_le F c.out), ?_, ?_⟩
+    fun c => (compEulerWalk F hF hev c.out).mapLe (compF_le F c.out),
+    fun c _ => (compEulerWalk_isTrail F hF hev c.out).mapLe (compF_le F c.out), ?_, ?_⟩
   all_goals simp only [SimpleGraph.Walk.edges_mapLe_eq_edges, compEulerWalk_edges_toFinset]
   · ext e
     rw [Finset.mem_biUnion]
@@ -504,7 +511,8 @@ lemma subgraphF_le_of_subset {Gd : SimpleGraph V} [DecidableRel Gd.Adj]
   rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at this
   exact this
 
-/-- Every even subgraph decomposes into closed walks. -/
+/-- Every even subgraph decomposes into closed walks without repeated edges, with pairwise disjoint
+edge sets. -/
 lemma evenSubgraphWalkDecomp_general (Gd : SimpleGraph V) [DecidableRel Gd.Adj] :
     EvenSubgraphWalkDecomp Gd := by
   classical
@@ -512,9 +520,9 @@ lemma evenSubgraphWalkDecomp_general (Gd : SimpleGraph V) [DecidableRel Gd.Adj] 
   rw [evenSubgraphs, Finset.mem_filter, Finset.mem_powerset] at hF
   obtain ⟨hFsub, hFev⟩ := hF
   have hF_no_diag : ∀ e ∈ F, ¬ e.IsDiag := fun e he => not_isDiag_of_mem_edgeFinset (hFsub he)
-  obtain ⟨ι, hιdec, s, w, W, hcov, hdisj⟩ := evenSubgraph_decomp F hF_no_diag hFev
+  obtain ⟨ι, hιdec, s, w, W, htrail, hcov, hdisj⟩ := evenSubgraph_decomp F hF_no_diag hFev
   have hle : subgraphF F ≤ Gd := subgraphF_le_of_subset hFsub
-  refine ⟨ι, hιdec, s, w, fun i => (W i).mapLe hle, ?_⟩
+  refine ⟨ι, hιdec, s, w, fun i => (W i).mapLe hle, fun i hi => (htrail i hi).mapLe hle, ?_⟩
   simp only [SimpleGraph.Walk.edges_mapLe_eq_edges]
   exact ⟨hcov, hdisj⟩
 
@@ -543,10 +551,11 @@ lemma evenOnCycles_regionBoundary (S : V → Bool) :
     EvenOnCycles Gp (regionBoundary Gp S) :=
   evenOnCycles_of_isCoboundary S (fun h => mem_regionBoundary_iff S h)
 
-/-- Every closed walk of `Gd` pulls back to the boundary of a region of `Gp`. -/
+/-- Every closed walk of `Gd` without repeated edges pulls back to the boundary of a region of
+`Gp`. -/
 def DualWalkBoundsRegion (Gp Gd : SimpleGraph V) [DecidableRel Gp.Adj]
     (ψ : Sym2 V ≃ Sym2 V) : Prop :=
-  ∀ {w : V} (W : Gd.Walk w w), ∃ S : V → Bool,
+  ∀ {w : V} (W : Gd.Walk w w), W.IsTrail → ∃ S : V → Bool,
     ∀ {u v : V}, Gp.Adj u v →
       (s(u, v) ∈ (W.edges.toFinset).image ψ.symm ↔ S u ≠ S v)
 
@@ -554,16 +563,16 @@ omit [Fintype V] [DecidableRel Gd.Adj] in
 lemma dualWalkBoundsRegion_isSideColouring
     (ψ : Sym2 V ≃ Sym2 V) (hreg : DualWalkBoundsRegion Gp Gd ψ) :
     DualWalkHasSideColouring Gp Gd ψ := by
-  intro w W
-  obtain ⟨S, hS⟩ := hreg W
+  intro w W hW
+  obtain ⟨S, hS⟩ := hreg W hW
   exact ⟨S, fun h => hS h⟩
 
 omit [Fintype V] [DecidableRel Gd.Adj] in
 lemma closedDualWalkParity_of_boundsRegion
     (ψ : Sym2 V ≃ Sym2 V) (hreg : DualWalkBoundsRegion Gp Gd ψ) :
     ClosedDualWalkParity Gp Gd ψ := by
-  intro w W
-  obtain ⟨S, hS⟩ := hreg W
+  intro w W hW
+  obtain ⟨S, hS⟩ := hreg W hW
   intro x p
   rw [walkParity_eq_xor_of_isCoboundary S (fun h => hS h) p]
   cases S x <;> rfl
@@ -688,8 +697,11 @@ noncomputable def edgeCrossing_of_boundsRegion' [Nonempty V] (hG : Gp.Preconnect
     EdgeCrossing Gp Gd :=
   edgeCrossing_of_boundsRegion hG ψ hedge hsymm hfwd (evenSubgraphWalkDecomp_general Gd) hreg
 
-/-- **Kramers–Wannier duality** for a preconnected graph `Gp` and a graph `Gd` whose closed walks
-pull back to region boundaries, for `tanh β* = e^{-2β}`.
+/-- **Kramers–Wannier duality** for a nonempty preconnected graph `Gp` and a graph `Gd` on the same
+vertices, for `tanh β* = e^{-2β}`. A bijection `ψ` of the unordered pairs of vertices takes edges of
+`Gp` to edges of `Gd` (`hedge`), `ψ⁻¹` takes edges of `Gd` to edges of `Gp` (`hsymm`), `ψ` takes
+every cut of `Gp` to an even subgraph (`hfwd`), and the closed walks of `Gd` without repeated edges
+pull back to region boundaries (`hreg`).
 
 H. A. Kramers and G. H. Wannier, *Statistics of the two-dimensional ferromagnet. Part I*,
 Phys. Rev. 60 (1941). -/

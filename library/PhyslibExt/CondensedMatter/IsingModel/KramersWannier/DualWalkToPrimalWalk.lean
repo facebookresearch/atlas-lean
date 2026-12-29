@@ -10,14 +10,15 @@ module
 
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
+public import MathlibExt.Combinatorics.SimpleGraph.Lattice.JordanExteriorClosure
 public import PhyslibExt.CondensedMatter.IsingModel.KramersWannier.DualWalkLeftRegion
 
 /-!
 # Reducing the dual-walk region property on `ℤ²` to primal walks
 
 The quarter-turn correspondence `crossEdge` maps closed walks of `ℤ²` to closed walks of `ℤ²`, so
-the region-boundary property for closed dual walks reduces to the same property for closed primal
-walks.
+the region-boundary property for closed dual walks without repeated edges reduces to a property of
+closed primal walks.
 
 ## i. Overview
 
