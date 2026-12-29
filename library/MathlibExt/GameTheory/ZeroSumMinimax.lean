@@ -25,7 +25,8 @@ The expected payoff is `p.weights ⬝ᵥ (A *ᵥ q.weights)`; the row player max
 and the column player minimizes. `matrixGame_minimax` states that the value of
 the game exists:
 maximizing first or minimizing first gives the same value, attained at a
-saddle point (`matrixGame_exists_isSaddlePointOn`).
+saddle point (`matrixGame_exists_isSaddlePointOn`). The saddle point exists for finite nonempty
+sets of pure strategies of any type (`matrixGame_exists_isSaddlePointOn_of_fintype`).
 
 Both results specialize Mathlib's `Sion.exists_isSaddlePointOn`, whose
 module docstring leaves this finite matrix-game case as a TODO. This file
@@ -36,35 +37,69 @@ Math. Annalen 100 (1928), 295--320; M. Sion, "On general minimax theorems",
 Pacific J. Math. 8 (1958), 171--176.
 -/
 
-private theorem stdSimplex_nonempty_of_pos {k : ℕ} (hk : 0 < k) :
-    (stdSimplex ℝ (Fin k)).Nonempty := by
-  refine ⟨Pi.single ⟨0, hk⟩ 1, fun i => ?_, ?_⟩
-  · by_cases h : i = ⟨0, hk⟩
-    · subst h; simp
-    · simp [h]
-  · simp
+-- The mixed strategies on a finite type, as a set of vectors, are convex.
+private theorem convex_range_weights {ι : Type*} [Finite ι] :
+    Convex ℝ (Set.range fun t : StdSimplex ℝ ι => ⇑t.weights) := by
+  have := Fintype.ofFinite ι
+  rw [StdSimplex.range_toFun_comp_weights]
+  refine (convex_iInter fun i => convex_halfSpace_ge (LinearMap.proj i).isLinear 0).inter ?_
+  exact convex_hyperplane (f := fun s : ι → ℝ => ∑ i, s i)
+    ⟨fun s t => Finset.sum_add_distrib, fun c s => (Finset.mul_sum _ _ _).symm⟩ 1
+
+-- The mixed strategies on a finite type, as a set of vectors, are compact.
+private theorem isCompact_range_weights {ι : Type*} [Finite ι] :
+    IsCompact (Set.range fun t : StdSimplex ℝ ι => ⇑t.weights) :=
+  isCompact_range (StdSimplex.isEmbedding_toFun_comp_weights ℝ ι).continuous
 
 /-- The payoff as a linear function of the column strategy. -/
-private noncomputable def matrixGameRight {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
-    (p : Fin m → ℝ) : (Fin n → ℝ) →ₗ[ℝ] ℝ where
+private noncomputable def matrixGameRight {M N : Type*} [Fintype M] [Fintype N]
+    (A : Matrix M N ℝ) (p : M → ℝ) : (N → ℝ) →ₗ[ℝ] ℝ where
   toFun q := p ⬝ᵥ (A *ᵥ q)
   map_add' x y := by simp [mulVec_add, dotProduct_add]
   map_smul' c x := by simp [mulVec_smul, dotProduct_smul]
 
 /-- The payoff as a linear function of the row strategy. -/
-private noncomputable def matrixGameLeft {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
-    (q : Fin n → ℝ) : (Fin m → ℝ) →ₗ[ℝ] ℝ where
+private noncomputable def matrixGameLeft {M N : Type*} [Fintype M] [Fintype N]
+    (A : Matrix M N ℝ) (q : N → ℝ) : (M → ℝ) →ₗ[ℝ] ℝ where
   toFun p := p ⬝ᵥ (A *ᵥ q)
   map_add' x y := by simp [add_dotProduct]
   map_smul' c x := by simp [smul_dotProduct]
 
-private theorem matrixGame_continuous_left {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
-    (q : Fin n → ℝ) : Continuous fun p : Fin m → ℝ => p ⬝ᵥ (A *ᵥ q) := by
+private theorem matrixGame_continuous_left {M N : Type*} [Fintype M] [Fintype N]
+    (A : Matrix M N ℝ) (q : N → ℝ) : Continuous fun p : M → ℝ => p ⬝ᵥ (A *ᵥ q) := by
   unfold dotProduct; fun_prop
 
-private theorem matrixGame_continuous_right {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
-    (p : Fin m → ℝ) : Continuous fun q : Fin n → ℝ => p ⬝ᵥ (A *ᵥ q) := by
+private theorem matrixGame_continuous_right {M N : Type*} [Fintype M] [Fintype N]
+    (A : Matrix M N ℝ) (p : M → ℝ) : Continuous fun q : N → ℝ => p ⬝ᵥ (A *ᵥ q) := by
   simp only [dotProduct, mulVec]; fun_prop
+
+/-- **Every matrix game with finite nonempty sets of pure strategies has a saddle point in mixed
+strategies.** Let $M$ and $N$ be finite nonempty sets and $A$ a real $M \times N$ matrix. There are
+probability vectors $p$ indexed by $M$ and $q$ indexed by $N$ such that $p'^{\top} A q \le p^{\top}
+A q \le p^{\top} A q'$ for all probability vectors $p'$ indexed by $M$ and $q'$ indexed by $N$.
+
+Source: the minimax theorem for matrix games, J. von Neumann, *Zur Theorie der Gesellschaftsspiele*,
+Mathematische Annalen 100, 1928 (not read; unverified). -/
+theorem matrixGame_exists_isSaddlePointOn_of_fintype {M N : Type*} [Fintype M] [Fintype N]
+    [Nonempty M] [Nonempty N] (A : Matrix M N ℝ) :
+    ∃ (p : StdSimplex ℝ M) (q : StdSimplex ℝ N),
+      (∀ p' : StdSimplex ℝ M,
+        p'.weights ⬝ᵥ (A *ᵥ q.weights) ≤ p.weights ⬝ᵥ (A *ᵥ q.weights)) ∧
+      ∀ q' : StdSimplex ℝ N,
+        p.weights ⬝ᵥ (A *ᵥ q.weights) ≤ p.weights ⬝ᵥ (A *ᵥ q'.weights) := by
+  obtain ⟨i₀⟩ := ‹Nonempty M›
+  obtain ⟨j₀⟩ := ‹Nonempty N›
+  obtain ⟨_, ⟨q, rfl⟩, _, ⟨p, rfl⟩, h⟩ :=
+    Sion.exists_isSaddlePointOn (f := fun q p => p ⬝ᵥ (A *ᵥ q))
+      (Set.range_nonempty_iff_nonempty.2 ⟨StdSimplex.single j₀⟩) convex_range_weights
+      isCompact_range_weights
+      (fun p _ => (matrixGame_continuous_right A p).continuousOn.lowerSemicontinuousOn)
+      (fun p _ => ((matrixGameRight A p).convexOn convex_range_weights).quasiconvexOn)
+      convex_range_weights (Set.range_nonempty_iff_nonempty.2 ⟨StdSimplex.single i₀⟩)
+      isCompact_range_weights
+      (fun q _ => (matrixGame_continuous_left A q).continuousOn.upperSemicontinuousOn)
+      (fun q _ => ((matrixGameLeft A q).concaveOn convex_range_weights).quasiconcaveOn)
+  exact ⟨p, q, fun p' => h _ ⟨q, rfl⟩ _ ⟨p', rfl⟩, fun q' => h _ ⟨q', rfl⟩ _ ⟨p, rfl⟩⟩
 
 /-- A finite matrix game has a saddle point: mixed strategies `p` and `q`
 such that `p` is a best response to `q` and `q` is a best response to `p`. -/
@@ -75,20 +110,9 @@ theorem matrixGame_exists_isSaddlePointOn {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
         p'.weights ⬝ᵥ (A *ᵥ q.weights) ≤ p.weights ⬝ᵥ (A *ᵥ q.weights)) ∧
       ∀ q' : StdSimplex ℝ (Fin n),
         p.weights ⬝ᵥ (A *ᵥ q.weights) ≤ p.weights ⬝ᵥ (A *ᵥ q'.weights) := by
-  obtain ⟨q, hq, p, hp, h⟩ := Sion.exists_isSaddlePointOn (f := fun q p => p ⬝ᵥ (A *ᵥ q))
-    (stdSimplex_nonempty_of_pos hn) (convex_stdSimplex ℝ _) (isCompact_stdSimplex _ _)
-    (fun p _ => (matrixGame_continuous_right A p).continuousOn.lowerSemicontinuousOn)
-    (fun p _ => ((matrixGameRight A p).convexOn (convex_stdSimplex ℝ _)).quasiconvexOn)
-    (convex_stdSimplex ℝ _) (stdSimplex_nonempty_of_pos hm) (isCompact_stdSimplex _ _)
-    (fun q _ => (matrixGame_continuous_left A q).continuousOn.upperSemicontinuousOn)
-    (fun q _ => ((matrixGameLeft A q).concaveOn (convex_stdSimplex ℝ _)).quasiconcaveOn)
-  simp only [stdSimplex, Set.ofPred_and, Set.ofPred_forall,
-    ← StdSimplex.range_toFun_comp_weights] at hp hq h
-  obtain ⟨p, rfl⟩ := hp
-  obtain ⟨q, rfl⟩ := hq
-  exact ⟨p, q,
-    fun p' => h q.weights (Set.mem_range_self q) p'.weights (Set.mem_range_self p'),
-    fun q' => h q'.weights (Set.mem_range_self q') p.weights (Set.mem_range_self p)⟩
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  exact matrixGame_exists_isSaddlePointOn_of_fintype A
 
 /-- For finite `ι` and continuous `f`, `t ↦ f t.weights` has compact range on `StdSimplex ℝ ι`. -/
 private theorem isCompact_range_comp_weights {ι : Type*} [Finite ι] {f : (ι → ℝ) → ℝ}
