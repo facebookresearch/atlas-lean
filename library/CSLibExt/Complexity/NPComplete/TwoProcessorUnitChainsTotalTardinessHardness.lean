@@ -844,10 +844,6 @@ section Graph
 
 variable {E : List (ℕ × ℕ)}
 
-private theorem length_labels : (labels E).length = 5 * E.length := by
-  simp [labels, List.length_flatMap]
-  ring
-
 private theorem mem_labels {t : ℕ × ℕ × ℕ} (h : t ∈ labels E) :
     t.2.2 < 3 ∧ ∃ e ∈ E, (t.1 = e.1 ∧ t.2.1 = e.2) ∨ (t.1 = t.2.1 ∧ (t.1 = e.1 ∨ t.1 = e.2)) := by
   simp only [labels, List.mem_append, List.mem_flatMap, List.mem_cons, List.not_mem_nil,

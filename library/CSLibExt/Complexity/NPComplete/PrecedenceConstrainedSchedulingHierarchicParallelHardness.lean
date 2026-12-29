@@ -1435,11 +1435,6 @@ private theorem load_even {i : Inst} {A : Finset ℕ} {x : ℕ} (hx : x < 3 * qq
   have hT : T i = 6 * qq i + 4 := rfl
   split_ifs <;> first | omega | (exfalso; assumption)
 
-private theorem label_eq {l : Lab} {a b c : ℕ} (h1 : l.1 = a) (h2 : l.2.1 = b) (h3 : l.2.2 = c) :
-    l = (a, b, c) := by
-  obtain ⟨x, y, z⟩ := l
-  simp_all
-
 private theorem cover_of_feasible {i : Inst}
     (h : PrecedenceConstrainedSchedulingFeasible (target i)) : ∃ A, Cover i A := by
   classical
