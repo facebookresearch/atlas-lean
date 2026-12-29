@@ -23,7 +23,9 @@ Let `L, m, q : SimplexCategory`, with ordinal maps `τ : L ⟶ m` and `ρ : L �
 finite ordinals `Fin (L.len + 1) × Fin (q.len + 1)`, compare the monotone maps
 `(x, k) ↦ (τ(x), k)`, `(x, k) ↦ (τ(x), ρ(x))`, and `(x, k) ↦ (τ(x), min (ρ(x), k))`.
 The third map is pointwise below the first two and hence gives natural transformations between their
-preorder functors. If `κ : q ⟶ L` satisfies `κ ≫ ρ = 𝟙 q`, all three maps agree on `(κ(k), k)`.
+preorder functors. For `κ : q ⟶ L` and `k` with `ρ(κ(k)) = k`, all three maps agree on
+`(κ(k), k)`; the minimum and pullback maps already agree there when `k ≤ ρ(κ(k))`. The case
+`κ ≫ ρ = 𝟙 q` is the special case in which this holds for every `k`.
 
 These coordinate maps respect commuting diagrams of ordinal maps, including maps of the
 parameter ordinal `q`. Via nerves of product ordinals, every monotone coordinate map gives a
@@ -162,30 +164,29 @@ theorem minimumToPullback_app (τ : L ⟶ m) (ρ : L ⟶ q)
     (p : Fin (L.len + 1) × Fin (q.len + 1)) :
     (minimumToPullback τ ρ).app p = homOfLE (minimum_le_pullback τ ρ p) := rfl
 
-/-- Let `L, m, q : SimplexCategory`, `τ : L ⟶ m`, `ρ : L ⟶ q`, and `κ : q ⟶ L` satisfy `κ ≫ ρ = 𝟙
-q`. For every `k : Fin (q.len + 1)`,
-`minimumCoordinates τ ρ (κ.toOrderHom k, k) = pullbackCoordinates τ (κ.toOrderHom k, k)`.
-On this graph, `ρ(κ(k)) = k`, so the minimum parameter equals `k`. -/
+/-- Let `L, m, q : SimplexCategory`, `τ : L ⟶ m`, `ρ : L ⟶ q`, `κ : q ⟶ L`, and
+`k : Fin (q.len + 1)` satisfy `k ≤ ρ.toOrderHom (κ.toOrderHom k)`. Then
+`minimumCoordinates τ ρ (κ.toOrderHom k, k) = pullbackCoordinates τ (κ.toOrderHom k, k)`,
+since the minimum parameter `min (ρ(κ(k))) k` equals `k`. The graph case `κ ≫ ρ = 𝟙 q`, where
+`ρ(κ(k)) = k` for every `k`, is a special case. -/
 theorem minimumCoordinates_graph (τ : L ⟶ m) (ρ : L ⟶ q)
-    (κ : q ⟶ L) (hκ : κ ≫ ρ = 𝟙 q) (k : Fin (q.len + 1)) :
+    (κ : q ⟶ L) (k : Fin (q.len + 1)) (hκ : k ≤ ρ.toOrderHom (κ.toOrderHom k)) :
     minimumCoordinates τ ρ (κ.toOrderHom k, k) =
       pullbackCoordinates τ (κ.toOrderHom k, k) := by
-  have hk : ρ.toOrderHom (κ.toOrderHom k) = k :=
-    congr_toOrderHom_apply hκ k
   change (τ.toOrderHom (κ.toOrderHom k), min (ρ.toOrderHom (κ.toOrderHom k)) k) = _
-  rw [hk, min_self]
+  rw [min_eq_right hκ]
   rfl
 
-/-- Let `L, m, q : SimplexCategory`, `τ : L ⟶ m`, `ρ : L ⟶ q`, and `κ : q ⟶ L` satisfy `κ ≫ ρ = 𝟙
-q`. For every `k : Fin (q.len + 1)`,
-`domainCoordinates τ ρ (κ.toOrderHom k, k) = pullbackCoordinates τ (κ.toOrderHom k, k)`.
-The two parameter coordinates agree because `ρ(κ(k)) = k`. -/
+/-- Let `L, m, q : SimplexCategory`, `τ : L ⟶ m`, `ρ : L ⟶ q`, `κ : q ⟶ L`, and
+`k : Fin (q.len + 1)` satisfy `ρ.toOrderHom (κ.toOrderHom k) = k`. Then
+`domainCoordinates τ ρ (κ.toOrderHom k, k) = pullbackCoordinates τ (κ.toOrderHom k, k)`,
+since the two parameter coordinates agree. The graph case `κ ≫ ρ = 𝟙 q`, where `ρ(κ(k)) = k` for
+every `k`, is a special case. -/
 theorem domainCoordinates_graph (τ : L ⟶ m) (ρ : L ⟶ q)
-    (κ : q ⟶ L) (hκ : κ ≫ ρ = 𝟙 q) (k : Fin (q.len + 1)) :
+    (κ : q ⟶ L) (k : Fin (q.len + 1)) (hκ : ρ.toOrderHom (κ.toOrderHom k) = k) :
     domainCoordinates τ ρ (κ.toOrderHom k, k) =
-      pullbackCoordinates τ (κ.toOrderHom k, k) := by
-  exact congrArg (fun r => (τ.toOrderHom (κ.toOrderHom k), r))
-    (congr_toOrderHom_apply hκ k)
+      pullbackCoordinates τ (κ.toOrderHom k, k) :=
+  congrArg (fun r => (τ.toOrderHom (κ.toOrderHom k), r)) hκ
 
 variable {L' m' q' : SimplexCategory}
 

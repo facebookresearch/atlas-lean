@@ -204,7 +204,8 @@ theorem upperPass_faces {n : ℕ} (i : Fin (n + 3)) (h : Fin (n + 3) → (underl
   induction r using Fin.reverseInduction with
   | last =>
     rw [upperPass_last]
-    exact ⟨fun k hk => lowerPass_below G i h hc k hk,
+    exact ⟨fun k hk => lowerPass_below G i h
+        (fun k j hkj hj => hc k j hkj (ne_of_lt (lt_trans hkj hj)) (ne_of_lt hj)) k hk,
       fun k hk => (not_lt_of_ge (Fin.le_last k) hk).elim⟩
   | cast j ih =>
     have hji : i < j.succ := lt_of_le_of_lt hr (show Fin.castSucc j < j.succ from Nat.lt_succ_self
