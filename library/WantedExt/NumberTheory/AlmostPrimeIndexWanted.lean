@@ -168,31 +168,6 @@ public theorem_wanted inv_log_semiprime_count_asymptotic :
           meisselMertensConstant / (Real.log x * Real.log (Real.log x))))
       =O[atTop] fun x => 1 / (Real.log x ^ 2 * Real.log (Real.log x) ^ 2)
 
-/-- **Counting primes of semiprime index.** A semiprime is a product of exactly two primes counted
-with multiplicity. Let $p_i$ denote the $i$th prime ($p_1 = 2$), and for real $x$ let $N_{1,2}(x)$
-be the number of primes $p_i \le x$ whose index $i$ is a semiprime. Let $\beta$ be the
-Meissel–Mertens constant, $\gamma$ the Euler–Mascheroni constant, $\log$ the natural logarithm, and
-$$
-c_1 = \beta - 1 - \gamma - \sum_{p} \frac{\log p}{p (p - 1)},
-$$
-the sum running over all primes $p$. Then, as $x \to \infty$,
-$$
-N_{1,2}(x) = \frac{x}{\log^2 x} \left( \log \log x + \beta +
-\frac{(\log \log x + \beta)(\log \log x + 1) + c_1}{\log x} \right) +
-O\left( \frac{x (\log \log x)^3}{\log^4 x} \right).
-$$
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Theorem 1 (`integers-2024-A99-thm-1`). -/
-public theorem_wanted primes_of_semiprime_index_count_asymptotic :
-    (fun x : ℝ => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet 1 [2] ∧ (n : ℝ) ≤ x} : ℝ) -
-        x / Real.log x ^ 2 * (Real.log (Real.log x) + meisselMertensConstant +
-          ((Real.log (Real.log x) + meisselMertensConstant) * (Real.log (Real.log x) + 1) +
-            (meisselMertensConstant - 1 - Real.eulerMascheroniConstant -
-              ∑' p : Nat.Primes, Real.log (p : ℕ) / (((p : ℕ) : ℝ) * (((p : ℕ) : ℝ) - 1)))) /
-            Real.log x))
-      =O[atTop] fun x => x * Real.log (Real.log x) ^ 3 / Real.log x ^ 4
-
 /-- **Counting semiprimes of prime index.** A semiprime is a product of exactly two primes counted
 with multiplicity. Let $s_i$ denote the $i$th semiprime ($s_1 = 4$), and for real $x$ let
 $N_{2,1}(x)$ be the number of semiprimes $s_i \le x$ whose index $i$ is prime. Let $\beta$ be the

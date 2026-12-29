@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.NumberTheory.Chebyshev
+public import MathlibExt.NumberTheory.PrimeCounting.NormalizedThetaError
 import MathlibExt.Analysis.LaplaceTransform.NewmanTauberian
 import MathlibExt.NumberTheory.LSeries.InvRiemannZetaGrowth
-import MathlibExt.NumberTheory.PrimeCounting.NormalizedThetaError
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -27,7 +27,9 @@ open Filter MeasureTheory Asymptotics Set Chebyshev Nat.Primes
 namespace MetaMathlibExt
 namespace ThetaEstimate
 
-private lemma zeta₁_bound {R : ℝ} (hR : 2 ≤ R) {z : ℂ} (hz : 1 / 2 ≤ z.re)
+/-- For real `R ≥ 2` and complex `z` with `Re z ≥ 1/2` and `‖z - 1‖ ≤ 2 * R`, the zeta
+function with its pole removed satisfies `‖riemannZeta₁ z‖ ≤ 20 * R²`. -/
+public lemma zeta₁_bound {R : ℝ} (hR : 2 ≤ R) {z : ℂ} (hz : 1 / 2 ≤ z.re)
     (hz' : ‖z - 1‖ ≤ 2 * R) : ‖riemannZeta₁ z‖ ≤ 20 * R ^ 2 := by
   by_cases h : z = 1
   · rw [h, riemannZeta₁_one, norm_one]; nlinarith
@@ -64,7 +66,10 @@ private lemma derivative_bound {R : ℝ} (hR : 2 ≤ R) {s : ℂ}
       abs_of_nonpos (sub_nonpos.mpr hs')] at h
     linarith [norm_sub_le_norm_sub_add_norm_sub z s (1 : ℂ)]
 
-private lemma line_bound : ∃ a : ℝ, 1 ≤ a ∧ ∀ᶠ R : ℝ in atTop, ∀ s : ℂ,
+/-- There exists a real exponent `a ≥ 1` such that for all sufficiently large real `R`
+and all complex `s` with `Re s = 1` and `|Im s| ≤ R`, the reciprocal of the zeta function
+with its pole removed satisfies `‖(riemannZeta₁ s)⁻¹‖ ≤ R ^ a`. -/
+public lemma line_bound : ∃ a : ℝ, 1 ≤ a ∧ ∀ᶠ R : ℝ in atTop, ∀ s : ℂ,
     s.re = 1 → |s.im| ≤ R → ‖(riemannZeta₁ s)⁻¹‖ ≤ R ^ a := by
   obtain ⟨C, A, hC, hA, h⟩ := exists_norm_inv_riemannZeta_le_rpow 1
   have hK : IsCompact (Icc (1 : ℝ) 1 ×ℂ Icc (-2 : ℝ) 2) :=
@@ -271,13 +276,17 @@ private lemma integral_bound : ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, �
     (show 1 ≤ 2 * Real.pi by linarith [Real.two_le_pi])).trans (h.trans
       ((add_le_add_right (remainder_bound hr hP hu) _).trans_eq (by rw [add_div]))))
 
-private lemma integrableH (a b : ℝ) : IntervalIntegrable normalizedThetaError volume a b := by
+/-- For all real endpoints `a` and `b`, the normalized Chebyshev error
+`θ(exp t) exp(−t) − 1` is Lebesgue integrable on the interval from `a` to `b`. -/
+public lemma integrableH (a b : ℝ) : IntervalIntegrable normalizedThetaError volume a b := by
   rw [intervalIntegrable_iff]
   exact (integrableOn_const (C := Real.log 4 + 1) measure_Ioc_lt_top.ne).mono'
     measurable_normalizedThetaError.aestronglyMeasurable
     (ae_of_all _ fun x => by simpa using abs_normalizedThetaError_le x)
 
-private lemma slow_decrease {s t : ℝ} (hst : s ≤ t) :
+/-- For real `s ≤ t`, the normalized Chebyshev error satisfies
+`normalizedThetaError s ≤ normalizedThetaError t + log 4 * (t - s)`. -/
+public lemma slow_decrease {s t : ℝ} (hst : s ≤ t) :
     normalizedThetaError s ≤ normalizedThetaError t + Real.log 4 * (t - s) := by
   have he : theta (Real.exp s) * Real.exp (-s) ≤ Real.log 4 := by
     rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)]
