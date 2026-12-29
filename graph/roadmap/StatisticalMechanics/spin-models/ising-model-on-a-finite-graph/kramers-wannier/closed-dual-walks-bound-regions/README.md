@@ -9,8 +9,3 @@
 
 - [Cross Edge pullback iff](cross-edge-pullback-iff.md)
 - [Lattice Side bounds Region of pullback eq bd Edge](lattice-side-bounds-region-of-pullback-e.md)
-- [Lattice Dual Walk Has Bd Edge Region](lattice-dual-walk-has-bd-edge-region.md)
-- [Dual Walk Bounds Region lattice of bd Edge Match](dual-walk-bounds-region-lattice-of-bd-ed.md)
-- [Lattice Dual Walk Has Bd Edge Region of edgeless](lattice-dual-walk-has-bd-edge-region-of.md)
-- [Dual Walk Left Region Match](dual-walk-left-region-match.md)
-- [Lattice Dual Walk Has Bd Edge Region of left Region Match](lattice-dual-walk-has-bd-edge-region-of-2.md)
