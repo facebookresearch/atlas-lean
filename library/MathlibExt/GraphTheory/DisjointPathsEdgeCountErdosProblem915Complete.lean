@@ -1359,106 +1359,33 @@ private lemma card_inc (c : Fin 7) : (Finset.univ.filter (inc c)).card = 6 := by
 private lemma card_V0 : Fintype.card V0 = 1 + 6 * (16 - 1) := by
   rw [Fintype.card_sum, card_K7Edge, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
 
-private lemma card_ceGraph_edges : ceGraph.edgeFinset.card = 735 := by
-  have hdeg : ∀ u : V0, (Finset.univ.filter (ceGraph.Adj u)).card =
-      match u with | Sum.inl _ => 20 | Sum.inr _ => 15 := by
-    rintro (p | ⟨c, j⟩)
-    · have h1 : Finset.univ.filter (ceGraph.Adj (Sum.inl p)) =
-          Finset.image Sum.inr (Finset.univ.filter fun q : Fin 7 × Fin 10 => inc q.1 p) := by
-        ext (q | ⟨c, j⟩)
-        · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
-            reduceCtorEq, and_false, exists_false]
-          change False ↔ False
-          exact Iff.rfl
-        · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
-            Sum.inr.injEq, exists_eq_right]
-          rfl
-      rw [h1, Finset.card_image_of_injective _ Sum.inr_injective]
-      have h2 : (Finset.univ.filter fun q : Fin 7 × Fin 10 => inc q.1 p) =
-          ({p.1.1, p.1.2} : Finset (Fin 7)) ×ˢ (Finset.univ : Finset (Fin 10)) := by
-        ext ⟨c, j⟩; simp [inc, eq_comm]
-      rw [h2, Finset.card_product, Finset.card_pair p.2.ne, Finset.card_univ, Fintype.card_fin]
-    · have h1 : Finset.univ.filter (ceGraph.Adj (Sum.inr (c, j))) =
-          Finset.image Sum.inl (Finset.univ.filter (inc c)) ∪
-          Finset.image Sum.inr
-            (Finset.univ.filter fun q : Fin 7 × Fin 10 => q.1 = c ∧ q.2 ≠ j) := by
-        ext (q | ⟨c', j'⟩)
-        · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union,
-            Finset.mem_image, Sum.inl.injEq, exists_eq_right, reduceCtorEq, and_false,
-            exists_false, or_false]
-          rfl
-        · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union,
-            Finset.mem_image, reduceCtorEq, and_false, exists_false, false_or, Sum.inr.injEq,
-            exists_eq_right]
-          change (c = c' ∧ j ≠ j') ↔ (c' = c ∧ j' ≠ j)
-          exact ⟨fun ⟨h1, h2⟩ => ⟨h1.symm, h2.symm⟩, fun ⟨h1, h2⟩ => ⟨h1.symm, h2.symm⟩⟩
-      have hdisj : Disjoint
-          (Finset.image Sum.inl (Finset.univ.filter (inc c)))
-          (Finset.image Sum.inr
-            (Finset.univ.filter fun q : Fin 7 × Fin 10 => q.1 = c ∧ q.2 ≠ j)) := by
-        rw [Finset.disjoint_left]; intro x hx1 hx2
-        obtain ⟨_, _, rfl⟩ := Finset.mem_image.mp hx1
-        obtain ⟨_, _, h⟩ := Finset.mem_image.mp hx2
-        exact Sum.inl_ne_inr h.symm
-      rw [h1, Finset.card_union_of_disjoint hdisj,
-        Finset.card_image_of_injective _ Sum.inl_injective,
-        Finset.card_image_of_injective _ Sum.inr_injective]
-      have hcl : (Finset.univ.filter fun q : Fin 7 × Fin 10 => q.1 = c ∧ q.2 ≠ j).card = 9 := by
-        have : (Finset.univ.filter fun q : Fin 7 × Fin 10 => q.1 = c ∧ q.2 ≠ j) =
-            ({c} : Finset (Fin 7)) ×ˢ (Finset.univ.erase j) := by
-          ext ⟨c', j'⟩
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_product,
-            Finset.mem_singleton, Finset.mem_erase, and_true]
-        rw [this, Finset.card_product, Finset.card_singleton,
-          Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin]
-      rw [card_inc c, hcl]
-  have hhs := ceGraph.sum_degrees_eq_twice_card_edges
-  have hsum : ∑ u : V0, ceGraph.degree u = 21 * 20 + 70 * 15 := by
-    have hdeg_eq : ∀ u : V0, ceGraph.degree u =
-        match u with | Sum.inl _ => 20 | Sum.inr _ => 15 := fun u => by
-      rw [SimpleGraph.degree, ← hdeg u]
-      congr 1; ext v; simp [SimpleGraph.mem_neighborFinset]
-    simp only [hdeg_eq, Fintype.sum_sum_type, Finset.sum_const, Finset.card_univ,
-      card_K7Edge, Fintype.card_prod, Fintype.card_fin, smul_eq_mul]
-  omega
-
 private lemma ceGraph_degree_inr (c : Fin 7) (j : Fin 10) :
     ceGraph.degree (Sum.inr (c, j)) = 15 := by
-  rw [SimpleGraph.degree]
-  have h1 : ceGraph.neighborFinset (Sum.inr (c, j)) =
-      Finset.image Sum.inl (Finset.univ.filter (inc c)) ∪
-      Finset.image Sum.inr
-        (Finset.univ.filter fun q : Fin 7 × Fin 10 => q.1 = c ∧ q.2 ≠ j) := by
-    ext (q | ⟨c', j'⟩)
-    · simp only [SimpleGraph.mem_neighborFinset, Finset.mem_union, Finset.mem_image,
-        Finset.mem_filter, Finset.mem_univ, true_and, Sum.inl.injEq, exists_eq_right,
-        reduceCtorEq, and_false, exists_false, or_false]
-      rfl
-    · simp only [SimpleGraph.mem_neighborFinset, Finset.mem_union, Finset.mem_image,
-        Finset.mem_filter, Finset.mem_univ, true_and, reduceCtorEq, and_false, exists_false,
-        false_or, Sum.inr.injEq, exists_eq_right]
-      change (c = c' ∧ j ≠ j') ↔ (c' = c ∧ j' ≠ j)
-      exact ⟨fun ⟨h1, h2⟩ => ⟨h1.symm, h2.symm⟩, fun ⟨h1, h2⟩ => ⟨h1.symm, h2.symm⟩⟩
-  have hdisj : Disjoint
-      (Finset.image Sum.inl (Finset.univ.filter (inc c)))
-      (Finset.image Sum.inr
-        (Finset.univ.filter fun q : Fin 7 × Fin 10 => q.1 = c ∧ q.2 ≠ j)) := by
-    rw [Finset.disjoint_left]; intro x hx1 hx2
-    obtain ⟨_, _, rfl⟩ := Finset.mem_image.mp hx1
-    obtain ⟨_, _, h⟩ := Finset.mem_image.mp hx2
-    exact Sum.inl_ne_inr h.symm
-  rw [h1, Finset.card_union_of_disjoint hdisj,
-    Finset.card_image_of_injective _ Sum.inl_injective,
-    Finset.card_image_of_injective _ Sum.inr_injective]
-  have hcl : (Finset.univ.filter fun q : Fin 7 × Fin 10 => q.1 = c ∧ q.2 ≠ j).card = 9 := by
-    have : (Finset.univ.filter fun q : Fin 7 × Fin 10 => q.1 = c ∧ q.2 ≠ j) =
-        ({c} : Finset (Fin 7)) ×ˢ (Finset.univ.erase j) := by
-      ext ⟨c', j'⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_product,
-        Finset.mem_singleton, Finset.mem_erase, and_true]
-    rw [this, Finset.card_product, Finset.card_singleton,
-      Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin]
-  rw [card_inc c, hcl]
+  have hneighbors : ceGraph.neighborFinset (Sum.inr (c, j)) =
+      (Finset.univ.filter (inc c)).disjSum ({c} ×ˢ Finset.univ.erase j) := by
+    ext (p | ⟨c', j'⟩) <;> rw [SimpleGraph.mem_neighborFinset]
+    · simp [ceGraph, ceAdj]
+    · simp only [ceGraph, ceAdj, Finset.inr_mem_disjSum, Finset.mem_product,
+        Finset.mem_singleton, Finset.mem_erase, Finset.mem_univ, and_true]
+      exact and_congr eq_comm ne_comm
+  rw [SimpleGraph.degree, hneighbors, Finset.card_disjSum, card_inc, Finset.card_product,
+    Finset.card_singleton, Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ,
+    Fintype.card_fin]
+
+private lemma card_ceGraph_edges : ceGraph.edgeFinset.card = 735 := by
+  have hleft (p : K7Edge) : ceGraph.degree (Sum.inl p) = 20 := by
+    have hneighbors : ceGraph.neighborFinset (Sum.inl p) =
+        (∅ : Finset K7Edge).disjSum ({p.1.1, p.1.2} ×ˢ Finset.univ) := by
+      ext (q | ⟨c, j⟩) <;> rw [SimpleGraph.mem_neighborFinset]
+      · simp [ceGraph, ceAdj]
+      · simp [ceGraph, ceAdj, inc, eq_comm]
+    rw [SimpleGraph.degree, hneighbors, Finset.card_disjSum, Finset.card_empty,
+      Finset.card_product, Finset.card_pair p.2.ne, Finset.card_univ, Fintype.card_fin]
+  have hhs := ceGraph.sum_degrees_eq_twice_card_edges
+  have hsum : ∑ u : V0, ceGraph.degree u = 21 * 20 + 70 * 15 := by
+    simp only [Fintype.sum_sum_type, Fintype.sum_prod_type, hleft, ceGraph_degree_inr,
+      Finset.sum_const, Finset.card_univ, card_K7Edge, Fintype.card_fin, smul_eq_mul]
+  omega
 
 private lemma walk_exit_clique_aux {u v : V0} (w : ceGraph.Walk u v) :
     ∀ {c : Fin 7} {j : Fin 10} {q : K7Edge},
