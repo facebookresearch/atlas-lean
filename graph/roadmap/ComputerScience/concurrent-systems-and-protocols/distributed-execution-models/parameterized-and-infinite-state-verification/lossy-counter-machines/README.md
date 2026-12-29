@@ -4,6 +4,7 @@ Minsky counter machines whose counters may decrease nondeterministically, and th
 
 - [Büchi acceptance for lossy counter machines is Σ⁰₁-complete](buchi-acceptance-for-lossy-counter-machines-sigma01-complete.md)
 - [Finiteness of reachability sets of lossy counter machines is Σ⁰₁-complete](finiteness-for-lossy-counter-machines-sigma01-complete.md)
+- [Finiteness of reachability from a zero configuration of a lossy counter machine is undecidable](finiteness-from-a-zero-configuration-is-undecidable.md)
 - [Lossy counter machines](lossy-counter-machines.md)
 - [Uniform termination and repeated inevitability of lossy counter machines are Π⁰₁-complete](uniform-termination-and-repeated-inevitability-pi01-complete.md)
 - [The budgeted counter machine](budgeted-counter-machine.md)
