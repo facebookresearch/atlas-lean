@@ -310,10 +310,12 @@ def pullbackUnitIso (A : AnalyticSpace X) :
     (F := Opens.map (projection K X)) A.ringMap)
     (SheafOfModules.instIsIsoPullbackObjUnitToUnitOfFinal A.ringMap)
 
-variable (A : AnalyticSpace X) [PreservesFiniteLimits A.pullback]
+instance pullbackAdditive (A : AnalyticSpace X) : A.pullback.Additive := by
+  have : PreservesBinaryBiproducts A.pullback :=
+    preservesBinaryBiproducts_of_preservesBinaryCoproducts _
+  exact Functor.additive_of_preservesBinaryBiproducts _
 
-instance pullbackAdditive : A.pullback.Additive :=
-  Functor.additive_of_preserves_binary_products _
+variable (A : AnalyticSpace X) [PreservesFiniteLimits A.pullback]
 
 instance pullbackFiniteColimits : PreservesFiniteColimits A.pullback :=
   by infer_instance
