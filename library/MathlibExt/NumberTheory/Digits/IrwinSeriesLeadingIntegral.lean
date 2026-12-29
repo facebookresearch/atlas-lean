@@ -306,12 +306,6 @@ private theorem stringValue_ofDigits (b : ℕ) (X : List (Fin b)) :
     simp [List.length_map]
     ring
 
-private theorem count_map_val (b d : ℕ) (hd : d < b) (X : List (Fin b)) :
-    (X.reverse.map Fin.val).count d = X.count ⟨d, hd⟩ := by
-  calc (X.reverse.map Fin.val).count d = X.reverse.count ⟨d, hd⟩ :=
-        List.count_map_of_injective X.reverse Fin.val Fin.val_injective ⟨d, hd⟩
-    _ = X.count ⟨d, hd⟩ := List.count_reverse
-
 private theorem ofDigits_eq_of_length_eq (b : ℕ) (hb : 1 < b) :
     ∀ (S R : List ℕ), (∀ x ∈ S, x < b) → (∀ x ∈ R, x < b) →
       S.length = R.length → Nat.ofDigits b S = Nat.ofDigits b R → S = R := by

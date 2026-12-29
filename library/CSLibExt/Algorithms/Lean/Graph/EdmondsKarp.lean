@@ -925,17 +925,6 @@ def edmondsKarp {n : Nat} (capacity : Fin n → Fin n → Nat)
   if source = sink then zeroFlow n
   else run capacity source sink (sourceCapacity capacity source + 1) (zeroFlow n)
 
-private theorem step_feasible {n : Nat}
-    (capacity : Fin n → Fin n → Nat) (source sink : Fin n)
-    (flow : Flow n) (feasible : IsFeasible capacity source sink flow) :
-    IsFeasible capacity source sink (step capacity source sink flow) := by
-  unfold step
-  split
-  · exact feasible
-  · rename_i path pathResult
-    exact augment_pathBottleneck_feasible capacity source sink flow feasible path
-      (shortestPath_sound pathResult).1
-
 private theorem run_feasible {n : Nat}
     (capacity : Fin n → Fin n → Nat) (source sink : Fin n)
     (fuel : Nat) (flow : Flow n) (feasible : IsFeasible capacity source sink flow) :

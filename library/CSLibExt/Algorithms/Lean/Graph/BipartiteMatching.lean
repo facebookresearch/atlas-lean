@@ -330,12 +330,6 @@ private theorem AltPath.mono {k : ℕ} {j : Fin b} {P : List (Fin a × Fin b)}
   ⟨h.head, h.edge, fun p hp => ⟨layers_fst_mono (Nat.le_succ k) (h.layer p hp).1,
     layers_snd_mono (Nat.le_succ _) (h.layer p hp).2⟩, h.nodup_fst, h.nodup_snd, h.chain, h.last⟩
 
-private theorem mem_layers_fst_of_mate {k : ℕ} {i : Fin a} {j : Fin b}
-    (hj : j ∈ (layers adj mate k).2) (hm : mate j = some i) : i ∈ (layers adj mate k).1 := by
-  cases k with
-  | zero => simp [layers_zero_snd] at hj
-  | succ k => exact mem_layers_succ_fst.2 (Or.inr ⟨j, hj, hm⟩)
-
 private theorem find?_some_of_exists {α : Type*} {l : List α} {q : α → Bool}
     (h : ∃ x ∈ l, q x = true) : ∃ x, l.find? q = some x := by
   cases hf : l.find? q with

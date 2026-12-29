@@ -171,14 +171,6 @@ private theorem add_even (a k : ℕ) (hk : Even k) :
   rw [hp, one_mul] at h
   exact h
 
-private theorem lucas_pos (n : ℕ) : 1 ≤ lucasNumber n := by
-  induction n using Nat.twoStepInduction with
-  | zero => decide
-  | one => decide
-  | more n ih1 ih2 =>
-      have r := lucas_rec n
-      omega
-
 private theorem period_one (n : ℕ) : lucasNumber (n + 6) % 4 = lucasNumber n % 4 := by
   induction n using Nat.twoStepInduction with
   | zero => decide
