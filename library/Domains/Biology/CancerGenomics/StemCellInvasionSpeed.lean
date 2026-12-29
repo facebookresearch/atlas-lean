@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.StemCellSlowManifold
+import Domains.Biology.CancerGenomics.StemCellInvasionSpeed.Sandwich
 
 /-!
 # Convergence of cancer stem cell invasion to the minimal front
@@ -35,6 +35,7 @@ parabolic theory: `invasion_converges_to_minimal_front`.
 
 open Set Filter Topology
 open Domains.Biology.CancerGenomics.StemCellSlowManifold
+open Domains.Biology.CancerGenomics.StemCellInvasionSpeed
 
 @[expose] public section
 
@@ -67,12 +68,19 @@ differentiability with `F' < 0`. The nonexistence of fronts with `σ² < 4 d f'(
 
 Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
 Definition 2 and Theorem 1. -/
-public theorem_wanted invasion_converges_to_minimal_front (F : VolumeLimitation)
+public theorem invasion_converges_to_minimal_front (F : VolumeLimitation)
     (hF : ContDiffOn ℝ 1 F (Icc 0 1)) {α d : ℝ} (hα : 0 < α) (hd : 0 < d) :
     (∀ σ : ℝ, (∃ φ : ℝ → ℝ, IsTravellingFront F α d σ φ) ↔ invasionSpeed d α ≤ σ) ∧
       ∀ (u₀ : ℝ → ℝ) (u : ℝ → ℝ → ℝ), IsInvasionData u₀ → IsReducedSolution F α d u₀ u →
         ∃ φ : ℝ → ℝ, IsTravellingFront F α d (invasionSpeed d α) φ ∧ ∃ m : ℝ → ℝ,
           Tendsto (fun τ ↦ m τ / τ) atTop (𝓝 (invasionSpeed d α)) ∧
-          ∀ ε > 0, ∀ᶠ τ in atTop, ∀ x, |u (x + m τ) τ - φ x| < ε
+          ∀ ε > 0, ∀ᶠ τ in atTop, ∀ x, |u (x + m τ) τ - φ x| < ε := by
+  -- Only continuity of `F` from the given regularity is used for the slope limit.
+  refine ⟨front_speeds F hα hd, ?_⟩
+  intro u₀ u h₀ hu
+  obtain ⟨P, rfl, _, hs, he⟩ := exists_law F hF.continuousOn hα hd
+  obtain ⟨U, hU, m, _, hm, hlim⟩ := (Evolution.of_reduced he h₀ hu).converges
+  rw [← hs]
+  exact ⟨U.u, hU.travelling he, m, hm, hlim⟩
 
 end WantedExt.Biology.CancerGenomics.StemCellInvasionSpeedWanted
