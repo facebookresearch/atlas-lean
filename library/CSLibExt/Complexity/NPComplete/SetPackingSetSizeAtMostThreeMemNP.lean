@@ -11,9 +11,9 @@ module
 public import CSLibExt.Complexity.NPComplete.SetPackingSetSizeAtMostThreeDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Input.ClosestNormalize
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
@@ -48,11 +48,9 @@ as the input (`length_certificate_le`).
 
 ## Implementation notes
 
-The section "Copied helpers" holds what is taken from the private code of
-`CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`: copies of its canonicalizing scan
-`natStep`, `natFinish`, `scan_nat_aux` and `scan_nat`; `canon1` and `canon2`, the one-level and
-two-level forms of its `canonRows` (`map2 natStep natFinish none`); and `polyCount`, adapted from
-its `polyCount`. `polyCheckRaw`, `polyVerify` and the proof of
+The section "Copied helpers" adapts `canonRows` and `polyCount` from
+`CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`. The one-level and two-level variants
+`canon1` and `canon2` use its canonicalizing scan. `polyCheckRaw`, `polyVerify` and the proof of
 `setPackingSetSizeAtMostThree_mem_NP` follow `polyCheckRaw`, `polyVerify` and
 `conjunctiveBooleanQuery_mem_NP` of
 `CSLibExt/Complexity/NPComplete/ConjunctiveBooleanQueryMemNP.lean`.
@@ -67,42 +65,20 @@ open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.FrameMap
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.FramedCNF (normalizeNat)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open SetPacking (SetPackingInstance SetPackingFeasible)
 
 /-! ### Copied helpers -/
 
--- Copy of the private `natStep` of `KAnonymityMemNP.lean`: the scan copies a payload and
--- remembers its last bit.
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
--- Copy of the private `natFinish` of `KAnonymityMemNP.lean`: `true` after a final `false`.
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
--- Copy of the private `scan_nat_aux` of `KAnonymityMemNP.lean`.
-private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
--- Copy of the private `scan_nat` of `KAnonymityMemNP.lean`.
-private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
-  rw [scan_nat_aux, normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some b => cases b <;> simp [natFinish]
-
--- The one-level form of the private `canonRows` of `KAnonymityMemNP.lean`: write every natural
+-- The one-level form of `canonRows` of `KAnonymityMemNP.lean`: write every natural
 -- number of a list in canonical form.
+open KAnonymity (natStep natFinish) in
 private def canon1 : List Bool → List Bool := frameMap natStep natFinish none
 
--- The private `canonRows` (`map2 natStep natFinish none`) of `KAnonymityMemNP.lean`, unfolded:
+-- `canonRows` (`map2 natStep natFinish none`) of `KAnonymityMemNP.lean`, unfolded:
 -- write every natural number of a list of lists in canonical form.
+open KAnonymity (natStep natFinish) in
 private def canon2 : List Bool → List Bool :=
   frameMap (frameStep natStep natFinish none) (fun _ => []) (false, none)
 
@@ -119,7 +95,7 @@ private theorem canon1_eq {x : List Bool} {l : List ℕ} (h : bitDecode x = some
   rw [decode_list_nat] at h
   obtain ⟨bs, hb, rfl⟩ := Option.map_eq_some_iff.mp h
   rw [blocks_decode_sound hb, canon1, frameMap_frames, encode_decoded_nat_blocks]
-  simp [scan_nat]
+  simp [KAnonymity.scan_nat]
 
 private theorem canon2_eq {x : List Bool} {S : List (List ℕ)} (h : bitDecode x = some S) :
     canon2 x = bitEncode S := by
@@ -303,7 +279,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hSet : IsPolyTime fun s => setOkRaw (firstFrame s) (afterFrame s) :=
     combine Bool.and (combine Bool.and (polyNotB (polyFrameLt (polyConst (encodeNat 3)) hA))
       (polyAllF (P := fun N e => decide (decodeNat e < decodeNat N)) (polyNatLt hA hF) hF hA))
-      (polyCount (hA.comp (polyFrameMap natStep natFinish none)))
+      (polyCount (hA.comp (polyFrameMap KAnonymity.natStep KAnonymity.natFinish none)))
   have hEq : IsPolyTime fun s => setEqRaw (firstFrame s) (afterFrame s) :=
     polyAll2 (P := fun _ a b => decide (decodeNat a = decodeNat b))
       (polyNatEq (hA.comp hF) (hA.comp hA)) (polyConst []) hF hA

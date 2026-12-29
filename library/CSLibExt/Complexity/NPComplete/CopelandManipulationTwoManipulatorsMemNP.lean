@@ -11,6 +11,8 @@ module
 public import CSLibExt.Complexity.NPComplete.CopelandManipulationTwoManipulatorsDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzle
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
@@ -63,17 +65,13 @@ candidate.
 
 Credits:
 
-* `natStep`, `natFinish`, `scan_natStep_aux` and `scan_natStep` are copies of the private
-  `natStep`, `natFinish`, `scan_nat_aux` and `scan_nat` of
-  `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`, and `unframeBits_frames` of its private
-  lemma of that name; `cntRaw` follows its `guard`, `polyCnt` its `polyGuard`, and the counting
-  argument of `countCheck_nats` its `canon_iff`.
+* `unframeBits_frames` is a copy of the lemma of that name in
+  `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`; `cntRaw` follows its `guard`,
+  `polyCnt` its `polyGuard`, and the counting argument of `countCheck_nats` its `canon_iff`.
 * `verify` (with its docstring), `verify_of_decode`, `verify_of_decode_none_left`,
   `verify_of_decode_none_right`, `decodeNat_eq_of_decode`, `polyVerify` and the proof of
   `copelandManipulationDec_mem_NP` are adapted from
   `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
-* `list_parts` is adapted from the private `blocks_of_decode` of
-  `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`.
 -/
 
 @[expose] public section
@@ -641,16 +639,6 @@ private theorem fullCheck_complete (α : ℚ) {i : BordaManipulationInstance} (h
 
 /-! ### Raw frames -/
 
--- A decoded list is the concatenation of the frames of raw payloads, one per element, each
--- decoding to its element (adapted from the private `blocks_of_decode` of `FrameLoop`).
-private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
-    (h : bitDecode r = some as) :
-    ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
-      List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
-  change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨ps, blocks_decode_sound hps, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
 private theorem decode_frames {α : Type} [BitstringEncoding α] {ps : List (List Bool)} {as : List α}
     (h : List.Forall₂ (fun p a => bitDecode p = some a) ps as) :
     bitDecode (α := List α) (ps.map delimit).flatten = some as := by
@@ -662,8 +650,8 @@ private theorem decode_frames {α : Type} [BitstringEncoding α] {ps : List (Lis
 private theorem decode_append {α : Type} [BitstringEncoding α] {r s : List Bool} {as bs : List α}
     (hr : bitDecode r = some as) (hs : bitDecode s = some bs) :
     bitDecode (α := List α) (r ++ s) = some (as ++ bs) := by
-  obtain ⟨ps, rfl, hp⟩ := list_parts hr
-  obtain ⟨qs, rfl, hq⟩ := list_parts hs
+  obtain ⟨ps, rfl, hp⟩ := EdgeMatchingPuzzle.list_parts hr
+  obtain ⟨qs, rfl, hq⟩ := EdgeMatchingPuzzle.list_parts hs
   rw [← List.flatten_append, ← List.map_append]
   exact decode_frames (List.rel_append hp hq)
 
@@ -671,7 +659,7 @@ private theorem decode_append {α : Type} [BitstringEncoding α] {r s : List Boo
 private theorem frameAt_eq_nil {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
     (h : bitDecode x = some as) {j : List Bool} (hj : as.length ≤ decodeNat j) :
     frameAt j x = [] := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts h
+  obtain ⟨ps, rfl, hf⟩ := EdgeMatchingPuzzle.list_parts h
   simp only [frameAt, undelimitBlocks_flatten_delimit]
   exact List.getD_eq_default _ _ (hf.length_eq ▸ hj)
 
@@ -701,34 +689,13 @@ private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ} (h : bitDecode 
 
 /-! ### Canonical codes and distinctness -/
 
--- `natStep`, `natFinish`, `scan_natStep_aux` and `scan_natStep` are copies of the private
--- `natStep`, `natFinish`, `scan_nat_aux` and `scan_nat` of `KAnonymityMemNP`: the scan copies a
--- payload and appends `true` when its last bit is `false`, which is `normalizeNat`.
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
-private theorem scan_natStep_aux (p : List Bool) (q : Option Bool) :
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
-private theorem scan_natStep (p : List Bool) :
-    scan natStep natFinish none p = FramedCNF.normalizeNat p := by
-  rw [scan_natStep_aux, FramedCNF.normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some b => cases b <;> simp [natFinish]
-
+open KAnonymity (natStep natFinish) in
 /-- The frames of the canonical codes of a list of natural numbers, read on its raw code. -/
 private def normNats : List Bool → List Bool := frameMap natStep natFinish none
 
 private theorem normNats_eq {r : List Bool} {ns : List ℕ} (h : bitDecode r = some ns) :
     normNats r = bitEncode ns := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts h
+  obtain ⟨ps, rfl, hf⟩ := EdgeMatchingPuzzle.list_parts h
   clear h
   rw [normNats, frameMap_frames]
   change _ = ((ns.map bitEncode).map delimit).flatten
@@ -736,7 +703,7 @@ private theorem normNats_eq {r : List Bool} {ns : List ℕ} (h : bitDecode r = s
   induction hf with
   | nil => rfl
   | cons hp _ ih =>
-    rw [List.map_cons, List.map_cons, List.map_cons, ih, scan_natStep,
+    rw [List.map_cons, List.map_cons, List.map_cons, ih, KAnonymity.scan_nat,
       FramedCNF.normalizeNat_eq_encode_decode, decodeNat_eq_of_decode hp]
     rfl
 
@@ -793,7 +760,7 @@ private theorem sum_pick_ones : ∀ (w : List Bool),
 private theorem cntRaw_eq {N maskR : List Bool} {mask : List Bool}
     (h : bitDecode maskR = some mask) :
     cntRaw N maskR = decide (mask.count true = decodeNat N) := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts h
+  obtain ⟨ps, rfl, hf⟩ := EdgeMatchingPuzzle.list_parts h
   have hps : ps = mask.map fun b => [b] := by
     clear h
     induction hf with
@@ -863,7 +830,7 @@ private theorem sumRaw_eq (k k₁ k₂ : ℕ) (t W T T' : List Bool) :
 
 private theorem isEmpty_of_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
     (h : bitDecode x = some as) : x.isEmpty = as.isEmpty := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts h
+  obtain ⟨ps, rfl, hf⟩ := EdgeMatchingPuzzle.list_parts h
   cases hf with
   | nil => rfl
   | cons _ _ =>
