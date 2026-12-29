@@ -159,7 +159,8 @@ def dagTopologies {X : Type u} [LinearOrder X] (L : Finset X) (D : Finset (Subsp
   (topologies L).filter fun τ => usesOnly D τ = true
 
 -- Root-subsplits and child subsplits carry probability distributions supported on the DAG.
--- For an ordinary parent, there is one normalized child distribution for each of its two clades.
+-- For an ordinary parent, there is one normalized child distribution for each of its two clades,
+-- and a subsplit that is not a node of `D` or that resolves neither clade has weight zero.
 def IsSubsplitDAGPrior {X : Type u} [LinearOrder X]
     (L : Finset X) (D : Finset (Subsplit X))
     (rootProbability : Subsplit X → ℝ) (P : Subsplit X → Subsplit X → ℝ) : Prop :=
@@ -167,9 +168,11 @@ def IsSubsplitDAGPrior {X : Type u} [LinearOrder X]
   (∀ q, q ∉ D ∨ q.1 ∪ q.2 ≠ L → rootProbability q = 0) ∧
   (∑ q ∈ D with q.1 ∪ q.2 = L, rootProbability q) = 1 ∧
   (∀ child parent, 0 ≤ P child parent) ∧
-  ∀ parent ∈ D, parent.2 ≠ ∅ → ∀ C, C = parent.1 ∨ C = parent.2 →
-    (∀ child, child ∉ D ∨ child.1 ∪ child.2 ≠ C → P child parent = 0) ∧
-    (∑ child ∈ D with child.1 ∪ child.2 = C, P child parent) = 1
+  ∀ parent ∈ D, parent.2 ≠ ∅ →
+    (∀ child, child ∉ D ∨ (child.1 ∪ child.2 ≠ parent.1 ∧ child.1 ∪ child.2 ≠ parent.2) →
+      P child parent = 0) ∧
+    ∀ C, C = parent.1 ∨ C = parent.2 →
+      (∑ child ∈ D with child.1 ∪ child.2 = C, P child parent) = 1
 
 -- The contexts of occurrences of the edge `t → s` in a topology.
 def edgeContexts {X : Type u} [LinearOrder X] (t s : Subsplit X) :
@@ -258,12 +261,18 @@ noncomputable def factorizedEdgeLikelihood
 /-- **Per-edge marginal likelihood.**
 Let `L` be a finite taxon set and `D` any finite set of valid subsplits. A leaf in `D` has a
 singleton left clade and empty right clade; an ordinary node has nonempty disjoint clades in the
-canonical order `q.1.min < q.2.min`. The taxa of a node in `D` need not lie in `L`. The root and
-child weights form a nonnegative normalized prior supported on `D`.
+canonical order `q.1.min < q.2.min`. The taxa of a node in `D` need not lie in `L`.
+
+The root weights are nonnegative, vanish at every subsplit that is not a node of `D` with taxa `L`,
+and sum to one. The child weights `P s t` are nonnegative. For an ordinary node `t` of `D`, the
+weight `P s t` is zero unless `s` is a node of `D` whose taxa are one of the two clades of `t`, and
+for each of the two clades the weights `P s t` of the nodes `s` of `D` with those taxa sum to one.
+Nothing more is asked of `P s t` when `t` is a leaf or is not in `D`.
 
 Let `M t s` be an arbitrary real matrix for every ordered pair of subsplits, `π` an arbitrary root
 vector and `obs` arbitrary tip vectors. In the source's notation, `M t s` stands for the transition
-matrix `P(θ(t → s))`. Then
+matrix `P(θ(t → s))`. Let `t` and `s` be nodes of `D` such that the taxa of `s` are one of the two
+clades of `t`, and suppose that `P(t) ≠ 0` and `P s t ≠ 0`. Then
 
 `ℓ(t → s) = r(t)ᵀ M(t → s) p(s) / P(t)`.
 
