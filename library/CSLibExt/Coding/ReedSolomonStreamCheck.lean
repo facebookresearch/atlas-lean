@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Coding.ReedSolomon
 public import Mathlib.FieldTheory.Finite.Extension
+import CSLibExt.Coding.FullLengthReedSolomonDual
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Algebra.BigOperators.Fin
 
@@ -37,64 +38,20 @@ variable {F K : Type*} [Field F] [Field K] [Algebra F K] [DecidableEq K] {n k : 
 
 private def moment (a y : Fin n → F) (j : ℕ) := ∑ i, y i * a i ^ j
 
-private lemma moment_eval [Fintype F] (a : Fin n ≃ F) (p : F[X]) (j : ℕ) :
-    moment a (encode a p) j =
-      ∑ l ∈ range (p.natDegree + 1), p.coeff l * ∑ x : F, x ^ (l + j) := by
-  classical
-  unfold moment
-  simp only [encode, eval_eq_sum_range, sum_mul, mul_assoc, ← pow_add]
-  rw [sum_comm]
-  apply sum_congr rfl
-  intro l _
-  rw [← mul_sum, a.sum_comp (fun x : F ↦ x ^ (l + j))]
-
 private lemma checks_iff (a : Fin n ≃ F) (hk : k ≤ n) (y : Fin n → F) :
     (∀ j : Fin (n - k), moment a y j = 0) ↔ y ∈ code a k := by
-  classical
-  let : Fintype F := Fintype.ofEquiv (Fin n) a
-  have hn : Fintype.card F = n := (Fintype.card_congr a.symm).trans (Fintype.card_fin n)
-  have small (l : ℕ) (hl : l < n - 1) : ∑ x : F, x ^ l = 0 :=
-    FiniteField.sum_pow_lt_card_sub_one F l (hn ▸ hl)
+  rw [← LinearCode.dual_dual (code a k), dual_code_fullLength a hk, LinearCode.mem_dual]
   constructor
-  · intro h
-    -- Interpolate without a degree restriction other than < n.
-    have htop : code a n = ⊤ := Submodule.eq_top_of_finrank_eq (by
-      rw [finrank_code a.injective le_rfl, finrank_fintype_fun_eq_card, Fintype.card_fin])
-    obtain ⟨p, hp, rfl⟩ := mem_code.mp (show y ∈ code a n by rw [htop]; trivial)
-    apply encode_mem_code
-    by_cases hz : p = 0
-    · simp [hz]
-    have hd := (natDegree_lt_iff_degree_lt hz).mpr hp
-    apply (natDegree_lt_iff_degree_lt hz).mp
-    by_contra! hlarge
-    -- The first potentially nonzero high-degree moment detects the leading coefficient.
-    let j : Fin (n - k) := ⟨n - 1 - p.natDegree, by omega⟩
-    have hj : p.natDegree + j.val = n - 1 := by dsimp [j]; omega
-    have he := h j
-    rw [moment_eval, sum_range_succ] at he
-    have hl : (∑ l ∈ range p.natDegree, p.coeff l * ∑ x : F, x ^ (l + j.val)) = 0 := by
-      apply sum_eq_zero
-      intro l hl
-      rw [small _ (by have := mem_range.mp hl; omega), mul_zero]
-    have hn₁ : 1 < n := hn ▸ Fintype.one_lt_card
-    have hlast : (∑ x : F, x ^ (n - 1)) = -1 := by
-      have hunit (x : F) (hx : x ∈ univ.erase (0 : F)) : x ^ (n - 1) = 1 := by
-        rw [← hn]; exact FiniteField.pow_card_sub_one_eq_one _ (mem_erase.mp hx).1
-      rw [← sum_erase_add univ _ (mem_univ (0 : F)), sum_congr rfl hunit,
-        zero_pow (by omega : n - 1 ≠ 0), add_zero, sum_const, card_erase_of_mem (mem_univ _),
-        card_univ, nsmul_one, Nat.cast_sub Fintype.card_pos, FiniteField.cast_card_eq_zero]
-      simp
-    rw [hl, zero_add, hj, hlast, mul_neg_one, neg_eq_zero, coeff_natDegree] at he
-    exact (leadingCoeff_ne_zero.mpr hz) he
-  · rintro hy j
-    obtain ⟨p, hp, rfl⟩ := mem_code.mp hy
-    by_cases hz : p = 0
-    · simp [moment, hz, encode]
-    have hd := (natDegree_lt_iff_degree_lt hz).mpr hp
-    rw [moment_eval]
-    apply sum_eq_zero
-    intro l hl
-    rw [small _ (by have := j.isLt; have := mem_range.mp hl; omega), mul_zero]
+  · intro h c hc
+    obtain ⟨p, hp, rfl⟩ := mem_code.mp hc
+    simp only [dotProduct, encode, eval_eq_sum_degreeLTEquiv (mem_degreeLT.mpr hp), mul_sum,
+      mul_left_comm (y _)]
+    rw [sum_comm]
+    refine sum_eq_zero fun j _ ↦ ?_
+    rw [← mul_sum, show ∑ i, y i * a i ^ j.val = 0 from h j, mul_zero]
+  · intro h j
+    have hc : encode a (X ^ j.val) ∈ code a (n - k) := encode_mem_code a (by simp)
+    simpa only [dotProduct, encode, eval_X_pow, moment] using h _ hc
 
 /-- **Geometric weight in a field.** For an element $z$ of a field with decidable equality and
 a natural exponent $m$, compute $1+z+\cdots+z^{m-1}$, taking the empty sum at $m=0$. At $z=1$
