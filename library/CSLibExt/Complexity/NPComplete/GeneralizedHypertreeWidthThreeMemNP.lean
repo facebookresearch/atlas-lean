@@ -12,11 +12,9 @@ public import CSLibExt.Complexity.NPComplete.GeneralizedHypertreeWidthThreeDefs
 public import CSLibExt.Computability.Complexity.Defs
 import Mathlib.Combinatorics.SimpleGraph.Operations
 import Mathlib.Data.Finset.Max
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # Generalized hypertree width at most three belongs to NP
@@ -33,7 +31,7 @@ input and certificate lists, including a search over triples of edges for each b
 namespace MetaMathlibExt.Complexity.NPComplete.GeneralizedHypertreeWidthThree
 
 open SimpleGraph
-open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
+open MetaMathlibExt BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 
 private abbrev Row := ℕ × List ℕ
@@ -376,206 +374,37 @@ private theorem complete {i : GeneralizedHypertreeWidthThreeInstance} (wf : Well
 
 /-! ### Compiling the bounded checks to frame loops
 
-`Reads` and `Tests` require correctness on every successful decode, not just on canonical
+`Reads` and `Checks` require correctness on every successful decode, not just on canonical
 encodings. Each quantifier pairs its current environment with one more frame.
 -/
 
-private abbrev Bits := List Bool
+open DecodedInputTests
 
-section
-
-variable {X A B : Type} [BitstringEncoding X] [BitstringEncoding A] [BitstringEncoding B]
-
-private def Reads (f : X → A) : Prop :=
-  ∃ r : Bits → Bits, IsPolyTime r ∧ ∀ s x, bitDecode s = some x → bitDecode (r s) = some (f x)
-
-private def Tests (P : X → Prop) : Prop :=
-  ∃ t : Bits → Bool, IsPolyTime t ∧ ∀ s x, bitDecode s = some x → (t s = true ↔ P x)
-
-private theorem decode_join {s t : Bits} {a : A} {b : B}
-    (h : bitDecode s = some a) (k : bitDecode t = some b) :
-    bitDecode (delimit s ++ t) = some (a, b) := by
-  change (match undelimit (delimit s ++ t) with
-    | none => none
-    | some (p, r) => match bitDecode (α := A) p, bitDecode (α := B) r with
-      | some x, some y => some (x, y)
-      | _, _ => none) = _
-  simp [h, k]
-
-private theorem Reads.self : Reads (fun x : X => x) :=
-  ⟨id, ⟨Turing.idComputableInPolyTime bitEncode⟩, fun _ _ h => h⟩
-
-private theorem Reads.left {f : X → A × B} (h : Reads f) : Reads fun x => (f x).1 := by
-  obtain ⟨r, hr, ok⟩ := h
-  exact ⟨_, hr.comp polyFirstFrame, fun s x hx => (decode_pair_fields (ok s x hx)).1⟩
-
-private theorem Reads.right {f : X → A × B} (h : Reads f) : Reads fun x => (f x).2 := by
-  obtain ⟨r, hr, ok⟩ := h
-  exact ⟨_, hr.comp polyAfterFrame, fun s x hx => (decode_pair_fields (ok s x hx)).2⟩
-
-private theorem Tests.and {P Q : X → Prop} (h : Tests P) (k : Tests Q) :
-    Tests fun x => P x ∧ Q x := by
-  obtain ⟨p, hp, ep⟩ := h
-  obtain ⟨q, hq, eq⟩ := k
-  exact ⟨_, IsPolyTime.combine Bool.and hp hq, fun s x hx => by simp [ep s x hx, eq s x hx]⟩
-
-private theorem Tests.or {P Q : X → Prop} (h : Tests P) (k : Tests Q) :
-    Tests fun x => P x ∨ Q x := by
-  obtain ⟨p, hp, ep⟩ := h
-  obtain ⟨q, hq, eq⟩ := k
-  exact ⟨_, IsPolyTime.combine Bool.or hp hq, fun s x hx => by simp [ep s x hx, eq s x hx]⟩
-
-private theorem Tests.neg {P : X → Prop} (h : Tests P) : Tests fun x => ¬P x := by
-  obtain ⟨p, hp, ep⟩ := h
-  exact ⟨_, polyNotB hp, fun s x hx => by simp [← ep s x hx]⟩
-
-private theorem Tests.imp {P Q : X → Prop} (h : Tests P) (k : Tests Q) :
-    Tests fun x => P x → Q x := by
-  simp only [imp_iff_not_or]
-  exact h.neg.or k
-
-private theorem Tests.lt {a b : X → ℕ} (h : Reads a) (k : Reads b) :
-    Tests fun x => a x < b x := by
-  obtain ⟨p, hp, ep⟩ := h
-  obtain ⟨q, hq, eq⟩ := k
-  refine ⟨_, polyNatLt hp hq, fun s x hx => ?_⟩
-  have e : decodeNat (p s) = a x := Option.some.inj (ep s x hx)
-  have f : decodeNat (q s) = b x := Option.some.inj (eq s x hx)
-  simp [e, f]
-
-private theorem Tests.eq {a b : X → ℕ} (h : Reads a) (k : Reads b) :
-    Tests fun x => a x = b x := by
-  obtain ⟨p, hp, ep⟩ := h
-  obtain ⟨q, hq, eq⟩ := k
-  refine ⟨_, polyNatEq hp hq, fun s x hx => ?_⟩
-  have e : decodeNat (p s) = a x := Option.some.inj (ep s x hx)
-  have f : decodeNat (q s) = b x := Option.some.inj (eq s x hx)
-  simp [e, f]
-
-private theorem Tests.all {l : X → List A} {P : X → A → Prop} (h : Reads l)
-    (k : Tests fun q : X × A => P q.1 q.2) : Tests fun x => ∀ a ∈ l x, P x a := by
-  classical
-  obtain ⟨r, hr, er⟩ := h
-  obtain ⟨t, ht, et⟩ := k
-  let f (s b : Bits) := t (delimit s ++ b)
-  have hid : IsPolyTime (fun s : Bits => s) := ⟨Turing.idComputableInPolyTime bitEncode⟩
-  refine ⟨_, polyAllF (P := f) ((polyPack polyFirstFrame polyAfterFrame).comp ht) hid hr,
-    fun s x hx => ?_⟩
-  rw [allF_decode (Q := fun a => decide (P x a)) (er s x hx) (fun b a hb =>
-    Bool.eq_iff_iff.mpr (by simpa using et _ (x, a) (decode_join hx hb)))]
-  simp
-
-private theorem Tests.any {l : X → List A} {P : X → A → Prop} (h : Reads l)
-    (k : Tests fun q : X × A => P q.1 q.2) : Tests fun x => ∃ a ∈ l x, P x a := by
-  classical
-  obtain ⟨r, hr, er⟩ := h
-  obtain ⟨t, ht, et⟩ := k
-  let f (s b : Bits) := t (delimit s ++ b)
-  have hid : IsPolyTime (fun s : Bits => s) := ⟨Turing.idComputableInPolyTime bitEncode⟩
-  refine ⟨_, polyAnyF (P := f) ((polyPack polyFirstFrame polyAfterFrame).comp ht) hid hr,
-    fun s x hx => ?_⟩
-  rw [anyF_decode (Q := fun a => decide (P x a)) (er s x hx) (fun b a hb =>
-    Bool.eq_iff_iff.mpr (by simpa using et _ (x, a) (decode_join hx hb)))]
-  simp
-
-private theorem Tests.mem {v : X → ℕ} {l : X → List ℕ} (h : Reads v) (k : Reads l) :
-    Tests fun x => v x ∈ l x := by
-  obtain ⟨r, hr, er⟩ := h
-  have hv : Reads (fun q : X × ℕ => v q.1) :=
-    ⟨_, polyFirstFrame.comp hr, fun s x hx => er _ _ (decode_pair_fields hx).1⟩
-  simpa using Tests.any (P := fun x a => a = v x) k (Tests.eq Reads.self.right hv)
-
-private theorem Tests.empty {l : X → List ℕ} (h : Reads l) : Tests fun x => l x = [] := by
-  simpa [List.eq_nil_iff_forall_not_mem] using Tests.all (P := fun _ a => ¬a = a) h
-    (Tests.eq Reads.self.right Reads.self.right).neg
-
-end
-
-private theorem tests_accept : Tests (fun q : GeneralizedHypertreeWidthThreeInstance × Cert =>
+private theorem tests_accept : Checks (fun q : GeneralizedHypertreeWidthThreeInstance × Cert =>
     Accept q.1 q.2) := by
   unfold Accept WellFormed Guarded OrderedBags
-  apply Tests.and
-  · apply Tests.all Reads.self.left.right
-    apply Tests.all Reads.self.right
-    exact Tests.lt Reads.self.right Reads.self.left.left.left.left
-  apply Tests.and
-  · apply Tests.all Reads.self.left.right
-    apply Tests.any Reads.self.left.right
-    apply Tests.all Reads.self.left.right
-    exact Tests.mem Reads.self.right Reads.self.left.right.right
-  apply Tests.and
-  · apply Tests.all Reads.self.right
-    apply Tests.or (Tests.empty Reads.self.right.right)
-    apply Tests.any Reads.self.left.left.right
-    apply Tests.any Reads.self.left.left.left.right
-    apply Tests.any Reads.self.left.left.left.left.right
-    apply Tests.all Reads.self.left.left.left.right.right
-    exact Tests.or (Tests.mem Reads.self.right Reads.self.left.left.left.right)
-      (Tests.or (Tests.mem Reads.self.right Reads.self.left.left.right)
-        (Tests.mem Reads.self.right Reads.self.left.right))
-  apply Tests.all Reads.self.right
-  apply Tests.and
-  · apply Tests.all Reads.self.left.right
-    apply Tests.imp (Tests.eq Reads.self.left.right.left Reads.self.right.left)
-    apply Tests.all Reads.self.right.right
-    exact Tests.mem Reads.self.right Reads.self.left.left.right.right
-  apply Tests.or
-  · apply Tests.all Reads.self.left.right
-    exact (Tests.lt Reads.self.right.left Reads.self.left.right.left).neg
-  apply Tests.any Reads.self.left.right
-  apply Tests.and (Tests.lt Reads.self.right.left Reads.self.left.right.left)
-  apply Tests.all Reads.self.left.left.right
-  apply Tests.imp (Tests.lt Reads.self.right.left Reads.self.left.left.right.left)
-  apply Tests.all Reads.self.left.left.right.right
-  exact Tests.imp (Tests.mem Reads.self.right Reads.self.left.right.right)
-    (Tests.mem Reads.self.right Reads.self.left.left.right.right)
-
-private theorem verifier : ∃ V : Bits × Bits → Bool, IsPolyTime V ∧ ∀ x w, V (x, w) = true ↔
-    ∃ i C, bitDecode x = some i ∧ bitDecode w = some C ∧ Accept i C := by
-  obtain ⟨t, ht, ok⟩ := tests_accept
-  let V (q : Bits × Bits) :=
-    (bitDecode (α := GeneralizedHypertreeWidthThreeInstance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && t (delimit q.1 ++ q.2)
-  refine ⟨V, ?_, ?_⟩
-  · have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-    have hx := polyFirstFrame.comp hu
-    have hw := polyAfterFrame.comp hu
-    have hl := polyDecodable_list polyDecodable_nat
-    have hi := polyDecodable_prod polyDecodable_nat (polyDecodable_list hl)
-    have hc := polyDecodable_list (polyDecodable_prod polyDecodable_nat hl)
-    have hv := IsPolyTime.combine Bool.and (IsPolyTime.combine Bool.and (hi _ hx) (hc _ hw))
-      ((polyPack hx hw).comp ht)
-    apply MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw hv
-    rintro ⟨x, w⟩
-    have pair : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [V, pair, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      StreamScan.unframeBits_encode]
-  · intro x w
-    cases hx : bitDecode (α := GeneralizedHypertreeWidthThreeInstance) x with
-    | none => simp [V, hx]
-    | some i =>
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [V, hx, hw]
-      | some C => simp [V, hx, hw, ok _ (i, C) (decode_join hx hw)]
+  simp only [← List.length_eq_zero_iff]
+  repeat' first
+    | apply Checks.and
+    | apply Checks.or
+    | apply Checks.all
+    | apply Checks.any
+    | apply Checks.not
+    | apply Checks.imp
+    | apply Checks.mem
+    | apply Checks.lengthEq
+    | apply Checks.eq
+    | apply Checks.lt
+    | exact Reads.self
+    | exact Reads.const 0
+    | apply Reads.fst
+    | apply Reads.snd
 
 /-! ### Bounding the encoded certificate -/
 
-private theorem cert_length (C : Cert) (m : ℕ)
-    (bounds : ∀ x ∈ C, x.1 < m ∧ x.2.length ≤ m ∧ ∀ v ∈ x.2, v.size ≤ m) :
-    (bitEncode C).length ≤ C.length * (2 * (2 * m + 1 + m * (2 * m + 1)) + 1) := by
-  induction C with
-  | nil => exact Nat.zero_le _
-  | cons x C ih =>
-    obtain ⟨lt, len, size⟩ := bounds x List.mem_cons_self
-    have hs : x.1.size ≤ m := Nat.size_le.mpr (lt.trans Nat.lt_two_pow_self)
-    have hb := (list_nat_encode_length_le x.2 m size).trans (Nat.mul_le_mul_right _ len)
-    have tail := ih fun y hy => bounds y (List.mem_cons_of_mem _ hy)
-    change (delimit (delimit (bitEncode x.1) ++ bitEncode x.2) ++ bitEncode C).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      List.length_cons, Nat.add_mul, Nat.one_mul]
-    omega
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod size_le_self)
 
-private theorem short {x : Bits} {i : GeneralizedHypertreeWidthThreeInstance}
+private theorem short {x : List Bool} {i : GeneralizedHypertreeWidthThreeInstance}
     (hx : bitDecode x = some i) (wf : WellFormed i)
     (yes : GeneralizedHypertreeWidthThreeFeasible i) :
     ∃ C, Accept i C ∧ (bitEncode C).length ≤ 13 * (x.length + 1) ^ 3 := by
@@ -593,11 +422,14 @@ private theorem short {x : Bits} {i : GeneralizedHypertreeWidthThreeInstance}
   rw [List.length_append, length_delimit]
   set m := 2 * p.length + 1 + r.length + 1
   have count : C.length ≤ m := by omega
-  have bound : ∀ y ∈ C, y.1 < m ∧ y.2.length ≤ m ∧ ∀ v ∈ y.2, v.size ≤ m := by
-    intro y hy
+  have bound (y) (hy : y ∈ C) : (bitEncode y).length ≤ 2 * m + 1 + m * (2 * m + 1) := by
     obtain ⟨lt, ly, range⟩ := bounds y hy
-    exact ⟨by omega, by omega, fun v hv => (Nat.size_le_size (range v hv).le).trans (by omega)⟩
-  apply (cert_length C m bound).trans
+    have hs : y.1.size ≤ m := (size_le_self _).trans (lt.le.trans count)
+    have hb := list_nat_encode_length_le y.2 m fun v hv =>
+      (Nat.size_le_size (range v hv).le).trans (by omega)
+    rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    exact Nat.add_le_add (by omega) (hb.trans (Nat.mul_le_mul_right _ (by omega)))
+  apply (length_bitEncode_list_le bound).trans
   have hm : 1 ≤ m := by omega
   have per : 2 * (2 * m + 1 + m * (2 * m + 1)) + 1 ≤ 13 * m ^ 2 := by nlinarith
   exact (Nat.mul_le_mul count per).trans (by apply le_of_eq; ring)
@@ -606,20 +438,15 @@ private theorem short {x : Bits} {i : GeneralizedHypertreeWidthThreeInstance}
 bounded certificate checkable in polynomial time. -/
 public theorem generalizedHypertreeWidthThree_mem_NP :
     generalizedHypertreeWidthThreeDec ∈ Cslib.Complexity.NP := by
-  classical
-  obtain ⟨V, poly, spec⟩ := verifier
-  refine ⟨Polynomial.C 13 * (Polynomial.X + 1) ^ 3, V, poly, fun x => ?_⟩
-  cases hx : bitDecode (α := GeneralizedHypertreeWidthThreeInstance) x with
-  | none => simp [generalizedHypertreeWidthThreeDec, hx, spec]
-  | some i =>
-    simp only [generalizedHypertreeWidthThreeDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨wf, yes⟩
-      obtain ⟨C, ok, len⟩ := short hx wf yes
-      exact ⟨bitEncode C, by simpa using len, (spec _ _).mpr ⟨i, C, hx, bitDecode_bitEncode _, ok⟩⟩
-    · rintro ⟨w, -, hv⟩
-      obtain ⟨j, C, hj, -, ok⟩ := (spec _ _).mp hv
-      obtain rfl := Option.some.inj (hx.symm.trans hj)
-      exact sound ok
+  have hl := polyDecodable_list polyDecodable_nat
+  have hi := polyDecodable_prod polyDecodable_nat (polyDecodable_list hl)
+  have hc := polyDecodable_list (polyDecodable_prod polyDecodable_nat hl)
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ GeneralizedHypertreeWidthThreeFeasible i)
+    (check := Accept) hi hc (Polynomial.C 13 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
+    tests_accept (fun _ _ h => sound h) (fun x i hx h => ?_)
+  · cases hx : bitDecode (α := GeneralizedHypertreeWidthThreeInstance) x <;>
+      simp [generalizedHypertreeWidthThreeDec, hx]
+  · obtain ⟨C, ok, len⟩ := short hx h.1 h.2
+    exact ⟨C, ok, by simpa using len⟩
 
 end MetaMathlibExt.Complexity.NPComplete.GeneralizedHypertreeWidthThree
