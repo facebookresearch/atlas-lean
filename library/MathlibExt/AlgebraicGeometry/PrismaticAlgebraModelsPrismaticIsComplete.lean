@@ -19,6 +19,7 @@ import Mathlib.RingTheory.AdicCompletion.Completeness
 import MathlibExt.Algebra.Category.ModuleCat.FlatTensorAcyclic
 import MathlibExt.Algebra.Homology.KInjective.FunctorialResolution
 import MathlibExt.AlgebraicGeometry.GeneralPrismaticComparisonIdealBaseChange
+import MathlibExt.AlgebraicGeometry.PrismaticNygaardTwistsClassicalBreuilKisinSeed
 import MathlibExt.CategoryTheory.Abelian.LeftDerived.Exactness
 import MathlibExt.CategoryTheory.Abelian.LeftDerived.Isomorphism
 
@@ -59,142 +60,6 @@ private def milnor {R : Type} [CommRing R] (f : R) (M : Type*) [AddCommGroup M] 
 
 private theorem milnor_apply {R : Type} [CommRing R] (f : R) {M : Type*} [AddCommGroup M]
     [Module R M] (x : ℕ → M) (k : ℕ) : milnor f M x k = x k - f • x (k + 1) := rfl
-
-section Telescope
-
-open Polynomial
-
-variable (B : Type) [CommRing B] (f : B)
-
-/-- Multiplication by `1 - f X` on polynomials. -/
-private def telescopeMap : B[X] →ₗ[B] B[X] := LinearMap.mulLeft B (1 - C f * X)
-
-/-- Evaluation of polynomials at the inverse of `f`. It is the cokernel of `telescopeMap`. -/
-private def telescopeEval : B[X] →ₗ[B] Localization.Away f :=
-  (Localization.awayEquivAdjoin f).symm.toLinearMap ∘ₗ
-    (AdjoinRoot.mkₐ (C f * X - 1)).toLinearMap.restrictScalars B
-
-private theorem telescopeMap_injective : Function.Injective (telescopeMap B f) := by
-  rw [injective_iff_map_eq_zero]
-  intro q hq
-  have hq' : (1 - C f * X) * q = 0 := hq
-  rw [sub_mul, one_mul, sub_eq_zero, mul_assoc] at hq'
-  ext n
-  induction n with
-  | zero => rw [hq', coeff_C_mul, coeff_X_mul_zero, mul_zero, coeff_zero]
-  | succ n ih => rw [hq', coeff_C_mul, coeff_X_mul, ih, coeff_zero, mul_zero, coeff_zero]
-
-private theorem telescope_exact :
-    Function.Exact (telescopeMap B f) (telescopeEval B f) := by
-  intro q
-  have h1 : telescopeEval B f q = 0 ↔ AdjoinRoot.mk (C f * X - 1) q = 0 :=
-    (Localization.awayEquivAdjoin f).symm.map_eq_zero_iff
-  rw [h1, AdjoinRoot.mk_eq_zero]
-  constructor
-  · rintro ⟨r, rfl⟩
-    exact ⟨-r, by change (1 - C f * X) * -r = _; ring⟩
-  · rintro ⟨r, rfl⟩
-    exact ⟨-r, by change (1 - C f * X) * r = _; ring⟩
-
-private theorem telescopeEval_surjective : Function.Surjective (telescopeEval B f) :=
-  (Localization.awayEquivAdjoin f).symm.surjective.comp AdjoinRoot.mk_surjective
-
-/-- A linear map from the lift of `M` to the lift of `N`. -/
-private def uliftHom {M N : Type} [AddCommGroup M] [Module B M] [AddCommGroup N] [Module B N]
-    (g : M →ₗ[B] N) :
-    ModuleCat.of B (ULift.{1} M) ⟶ ModuleCat.of B (ULift.{1} N) :=
-  ModuleCat.ofHom (ULift.moduleEquiv.symm.toLinearMap ∘ₗ g ∘ₗ ULift.moduleEquiv.toLinearMap)
-
-/-- For a derived `f`-complete ring, `milnor f` is bijective on sequences in the ring. -/
-private theorem milnor_bijective_of_isCompleteAt
-    (h : IsCompleteAt B (ringObject B) f) : Function.Bijective (milnor f B) := by
-  let S := DerivedCategory.singleFunctor (ModuleCat.{1} B) 0
-  let E : ShortComplex (ModuleCat.{1} B) :=
-    ShortComplex.mk (uliftHom B (telescopeMap B f)) (uliftHom B (telescopeEval B f)) (by
-      ext q
-      exact (telescope_exact B f).apply_apply_eq_zero q.down)
-  have hE : E.ShortExact := by
-    refine ShortComplex.ShortExact.mk' ?_ ?_ ?_
-    · rw [ShortComplex.moduleCat_exact_iff]
-      intro q hq
-      obtain ⟨r, hr⟩ := (telescope_exact B f q.down).1 (congrArg ULift.down hq)
-      exact ⟨ULift.up r, ULift.ext hr⟩
-    · rw [ModuleCat.mono_iff_injective]
-      intro q r hqr
-      exact ULift.ext (telescopeMap_injective B f (congrArg ULift.down hqr))
-    · rw [ModuleCat.epi_iff_surjective]
-      intro x
-      obtain ⟨q, hq⟩ := telescopeEval_surjective B f x.down
-      exact ⟨ULift.up q, ULift.ext hq⟩
-  let T := hE.singleTriangle
-  have hT : T ∈ distTriang (DerivedCategory (ModuleCat.{1} B)) := hE.singleTriangle_distinguished
-  let N : ModuleCat.{1} B := ModuleCat.of B (ULift.{1} B)
-  let ofSeq (x : ℕ → B) : B[X] →ₗ[B] B :=
-    Polynomial.lsum fun k => LinearMap.toSpanSingleton B B (x k)
-  have ofSeq_monomial (x : ℕ → B) (k : ℕ) : ofSeq x (X ^ k) = x k := by
-    rw [X_pow_eq_monomial]
-    change (monomial k (1 : B)).sum (fun k a => a • x k) = x k
-    exact (sum_monomial_index 1 (fun k a => a • x k) (zero_smul _ _)).trans (one_smul _ _)
-  have toSeq (g : B[X] →ₗ[B] B) (k : ℕ) :
-      (g ∘ₗ telescopeMap B f) (X ^ k) = milnor f B (fun k => g (X ^ k)) k := by
-    rw [milnor_apply, ← map_smul, ← map_sub]
-    refine congrArg g ?_
-    change (1 - C f * X) * X ^ k = X ^ k - f • X ^ (k + 1)
-    rw [smul_eq_C_mul, pow_succ]
-    ring
-  have hext {g g' : B[X] →ₗ[B] B} (hg : ∀ k, g (X ^ k) = g' (X ^ k)) : g = g' := by
-    refine Polynomial.lhom_ext' fun k => LinearMap.ext_ring ?_
-    simpa [X_pow_eq_monomial] using hg k
-  have hS {g : B[X] →ₗ[B] B} (hg : S.map (uliftHom B g) = 0) : g = 0 := by
-    have h0 : uliftHom B g = 0 := S.map_injective (by rw [hg, Functor.map_zero])
-    ext k
-    exact congrArg ULift.down (ConcreteCategory.congr_hom h0 (ULift.up (monomial k (1 : B))))
-  have hcomp (g : B[X] →ₗ[B] B) :
-      uliftHom B (g ∘ₗ telescopeMap B f) = uliftHom B (telescopeMap B f) ≫ uliftHom B g := rfl
-  constructor
-  · rw [injective_iff_map_eq_zero]
-    intro x hx
-    have h0 : ofSeq x ∘ₗ telescopeMap B f = 0 := by
-      apply hext
-      intro k
-      rw [toSeq]
-      simp only [ofSeq_monomial]
-      rw [hx]
-      rfl
-    have h1 : T.mor₁ ≫ S.map (uliftHom B (ofSeq x)) = 0 := by
-      change S.map (uliftHom B (telescopeMap B f)) ≫ S.map (uliftHom B (ofSeq x)) = 0
-      rw [← S.map_comp, ← hcomp, h0]
-      exact S.map_zero _ _
-    obtain ⟨g, hg⟩ := Pretriangulated.Triangle.yoneda_exact₂ T hT _ h1
-    have hg0 : g = 0 := by
-      have := h 0 ((shiftFunctorZero _ ℤ).hom.app (localizationObject B f) ≫ g)
-      rwa [← cancel_epi ((shiftFunctorZero _ ℤ).hom.app (localizationObject B f)), Limits.comp_zero]
-    have h2 : ofSeq x = 0 := hS (by rw [hg, hg0, Limits.comp_zero])
-    funext k
-    rw [← ofSeq_monomial x k, h2]
-    rfl
-  · intro y
-    have h1 : T.invRotate.mor₁ ≫ S.map (uliftHom B (ofSeq y)) = 0 :=
-      h (-1) _
-    obtain ⟨g, hg⟩ := Pretriangulated.Triangle.yoneda_exact₂ T.invRotate
-      (Pretriangulated.inv_rot_of_distTriang T hT) _ h1
-    obtain ⟨g', rfl⟩ := S.map_surjective g
-    let x : B[X] →ₗ[B] B := ULift.moduleEquiv.toLinearMap ∘ₗ g'.hom ∘ₗ
-      ULift.moduleEquiv.symm.toLinearMap
-    have hx : uliftHom B x = g' := rfl
-    have h2 : ofSeq y = x ∘ₗ telescopeMap B f := by
-      rw [← sub_eq_zero]
-      apply hS
-      have h3 : S.map (uliftHom B (ofSeq y)) = S.map (uliftHom B (x ∘ₗ telescopeMap B f)) := by
-        rw [hcomp, S.map_comp, hx]
-        exact hg
-      have h4 : uliftHom B (ofSeq y - x ∘ₗ telescopeMap B f) =
-          uliftHom B (ofSeq y) - uliftHom B (x ∘ₗ telescopeMap B f) := rfl
-      rw [h4, S.map_sub, h3, sub_self]
-    refine ⟨fun k => x (X ^ k), funext fun k => ?_⟩
-    rw [← toSeq, ← h2, ofSeq_monomial]
-
-end Telescope
 
 /-- For an adically complete ring, `milnor f` is bijective for every `f` in the ideal. -/
 private theorem milnor_bijective_of_isAdicComplete (B : Type) [CommRing B] (K : Ideal B)
@@ -3338,7 +3203,8 @@ private theorem isComplete_prismatic [HasDerivedSections p P X] :
     have h := Ideal.mem_map_of_mem U.base.hom hf
     rw [map_completionIdeal] at h
     exact sup_le_sup le_rfl U.base.ideal h
-  exact milnor_bijective_of_isCompleteAt U.prism.ring (U.base.hom f) (U.prism.complete _ hmem)
+  exact MathlibExt.AlgebraicGeometry.PrismaticBreuilKisinSeeds.telescope
+    (U.base.hom f) (U.prism.complete _ hmem)
 
 end PrismaticSite
 

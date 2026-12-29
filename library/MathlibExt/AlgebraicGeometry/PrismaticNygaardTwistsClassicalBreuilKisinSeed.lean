@@ -146,7 +146,7 @@ private lemma telescope_injective (x : A) : IsLeftRegular (C x * X - 1) := by
       (congrArg (fun r : A[X] ↦ r.coeff (n + 1)) he).symm
 
 -- The difference operator dual to multiplication by xX - 1 on A[X], up to sign.
-private lemma telescope (x : A) (h : IsCompleteAt A (ringObject A) x) :
+public theorem telescope (x : A) (h : IsCompleteAt A (ringObject A) x) :
     Function.Bijective (fun z : ℕ → A ↦ fun n ↦ z n - x * z (n + 1)) := by
   let M := ModuleCat.of A (ULift.{1} A[X])
   let N := ModuleCat.of A (ULift.{1} A)
