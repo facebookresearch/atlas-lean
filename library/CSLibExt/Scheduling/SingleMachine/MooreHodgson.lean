@@ -455,6 +455,16 @@ private theorem _mh_step_D_append {J R : Type*} [DecidableEq J]
     Finset.insert_subset (by simp) (hSsub.trans hdone)
   exact ⟨hjS, hsub1.trans hinsert, hD1⟩
 
+private theorem _mh_eddOrder_next {J R : Type*} [DecidableEq J] [Fintype J]
+    [AddCommGroup R] [LinearOrder R] {d : J → R} {done rest : List J} {j : J}
+    (heq : eddOrder d = done ++ j :: rest) :
+    j ∉ done ∧ (∀ x ∈ done.toFinset, d x ≤ d j) ∧ eddOrder d = (done ++ [j]) ++ rest := by
+  obtain ⟨⟨hnod, -⟩, hpair⟩ := eddOrder_spec d
+  rw [heq, List.nodup_append] at hnod
+  rw [heq, List.pairwise_append] at hpair
+  exact ⟨fun hj => hnod.2.2 j hj j List.mem_cons_self rfl,
+    fun x hx => hpair.2.2 x (List.mem_toFinset.mp hx) j List.mem_cons_self, by simp [heq]⟩
+
 private theorem _mh_fold_D {J R : Type*} [DecidableEq J]
     [Fintype J] [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] (p d : J → R)
@@ -480,26 +490,9 @@ private theorem _mh_fold_D {J R : Type*} [DecidableEq J]
     · exact hD
   | cons j rest ih =>
     simp only [List.foldl_cons]
-    have hnod : (eddOrder d).Nodup := (eddOrder_spec d).1.1
-    have hpair : (eddOrder d).Pairwise fun i j => d i ≤ d j :=
-      (eddOrder_spec d).2
-    rw [heq] at hnod hpair
-    rw [List.nodup_append] at hnod
-    obtain ⟨_, _, hdisj⟩ := hnod
-    rw [List.pairwise_append] at hpair
-    obtain ⟨_, _, hall⟩ := hpair
-    have hjrest : j ∈ j :: rest := List.mem_cons_self
-    have hjdone : j ∉ done := by
-      intro hmem
-      exact (hdisj j hmem j hjrest) rfl
-    have hle : ∀ x ∈ done.toFinset, d x ≤ d j := by
-      intro x hx
-      have hx3 : x ∈ done := List.mem_toFinset.mp hx
-      exact hall x hx3 j hjrest
+    obtain ⟨hjdone, hle, hdone1⟩ := _mh_eddOrder_next heq
     obtain ⟨-, hsub2, hD1⟩ :=
       _mh_step_D_append p d hp done S j hjdone hle hSsub hD
-    have hdone1 : eddOrder d = (done ++ [j]) ++ rest := by
-      simp [heq, List.append_assoc]
     exact ih (done ++ [j]) _ hdone1 hsub2 hD1
 
 private theorem _mh_D_implies_Feasible {J R : Type*}
@@ -654,6 +647,17 @@ private theorem _mh_sum_le_of_max {J R : Type*}
   rw [hfil] at h
   exact h
 
+private theorem _mh_feasible_erase_last {J R : Type*} [DecidableEq J] [Fintype J]
+    [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R] {p d : J → R}
+    (hp : ∀ j, 0 ≤ p j) {done : List J} {F : Finset J} {j : J}
+    (hF : FeasibleSet p d F) (hFsub : F ⊆ (done ++ [j]).toFinset) (hjF : j ∈ F) :
+    FeasibleSet p d (F.erase j) ∧ F.erase j ⊆ done.toFinset ∧
+    F.card = (F.erase j).card + 1 ∧ (∑ i ∈ F, p i) = p j + ∑ i ∈ F.erase j, p i := by
+  refine ⟨_mh_Feasible_subset p d hp (Finset.erase_subset j F) hF, ?_,
+    (Finset.card_erase_add_one hjF).symm, (Finset.add_sum_erase F p hjF).symm⟩
+  apply Finset.subset_insert_iff.mp
+  simpa using hFsub
+
 private theorem _mh_step_opt {J R : Type*}
     [DecidableEq J] [Fintype J] [AddCommGroup R]
     [LinearOrder R] [IsOrderedAddMonoid R] (p d : J → R)
@@ -701,38 +705,9 @@ private theorem _mh_step_opt {J R : Type*}
         p j + ∑ i ∈ S, p i :=
       Finset.sum_insert hjS
     by_cases hjF : j ∈ F
-    · set F0 := F.erase j with hF0def
-      have hjF0 : j ∉ F0 := Finset.notMem_erase j F
-      have hFeq : insert j F0 = F := Finset.insert_erase hjF
-      have hFcard : F.card = F0.card + 1 := by
-        have h1 : (insert j F0).card = F0.card + 1 :=
-          Finset.card_insert_of_notMem hjF0
-        rw [hFeq] at h1
-        omega
-      have hF0sub : F0 ⊆ done.toFinset := by
-        intro x hx
-        have hxne : x ≠ j := (Finset.mem_erase.mp hx).1
-        have hxF : x ∈ F := (Finset.mem_erase.mp hx).2
-        have hx2 : x ∈ (done ++ [j]).toFinset :=
-          hFsub hxF
-        have hx3 : x ∈ done ++ [j] :=
-          List.mem_toFinset.mp hx2
-        rw [List.mem_append] at hx3
-        cases hx3 with
-        | inl hxdone => exact List.mem_toFinset.mpr hxdone
-        | inr hxj =>
-          have heq : x = j := by simpa using hxj
-          exact False.elim (hxne heq)
-      have hF0feas : FeasibleSet p d F0 :=
-        _mh_Feasible_subset p d hp
-          (Finset.erase_subset j F) hF
-      obtain ⟨hle0, S', hsub', hcard', hleS'⟩ :=
-        hopt F0 hF0feas hF0sub
+    · obtain ⟨hF0feas, hF0sub, hFcard, hsumF⟩ := _mh_feasible_erase_last hp hF hFsub hjF
+      obtain ⟨hle0, S', hsub', hcard', hleS'⟩ := hopt _ hF0feas hF0sub
       have hjS' : j ∉ S' := fun h => hjS (hsub' h)
-      have hsumF : ∑ i ∈ F, p i =
-          p j + ∑ i ∈ F0, p i := by
-        rw [←hFeq]
-        exact Finset.sum_insert hjF0
       constructor
       · omega
       · refine ⟨insert j S', ?_, ?_, ?_⟩
@@ -781,37 +756,9 @@ private theorem _mh_step_opt {J R : Type*}
     have hlt : d j < ∑ i ∈ insert j S, p i :=
       not_le.mp h
     by_cases hjF : j ∈ F
-    · set F0 := F.erase j with hF0def
-      have hjF0 : j ∉ F0 := Finset.notMem_erase j F
-      have hFeq : insert j F0 = F := Finset.insert_erase hjF
-      have hFcard : F.card = F0.card + 1 := by
-        have h1 : (insert j F0).card = F0.card + 1 :=
-          Finset.card_insert_of_notMem hjF0
-        rw [hFeq] at h1
-        omega
-      have hF0sub : F0 ⊆ done.toFinset := by
-        intro x hx
-        have hxne : x ≠ j := (Finset.mem_erase.mp hx).1
-        have hxF : x ∈ F := (Finset.mem_erase.mp hx).2
-        have hx2 : x ∈ (done ++ [j]).toFinset :=
-          hFsub hxF
-        have hx3 : x ∈ done ++ [j] :=
-          List.mem_toFinset.mp hx2
-        rw [List.mem_append] at hx3
-        cases hx3 with
-        | inl hxdone => exact List.mem_toFinset.mpr hxdone
-        | inr hxj =>
-          have heq : x = j := by simpa using hxj
-          exact False.elim (hxne heq)
-      have hF0feas : FeasibleSet p d F0 :=
-        _mh_Feasible_subset p d hp
-          (Finset.erase_subset j F) hF
-      obtain ⟨hle0, S', hsub', hcard', hleS'⟩ :=
-        hopt F0 hF0feas hF0sub
-      have hsumF : ∑ i ∈ F, p i =
-          p j + ∑ i ∈ F0, p i := by
-        rw [←hFeq]
-        exact Finset.sum_insert hjF0
+    · obtain ⟨hF0feas, hF0sub, hFcard, hsumF⟩ := _mh_feasible_erase_last hp hF hFsub hjF
+      set F0 := F.erase j
+      obtain ⟨hle0, S', hsub', hcard', hleS'⟩ := hopt F0 hF0feas hF0sub
       have hall : ∀ x ∈ F, d x ≤ d j := by
         intro x hx
         have hx2 : x ∈ (done ++ [j]).toFinset :=
@@ -1052,26 +999,9 @@ private theorem _mh_fold_opt {J R : Type*}
       exact hopt F hF hFsub
   | cons j rest ih =>
     simp only [List.foldl_cons]
-    have hnod : (eddOrder d).Nodup := (eddOrder_spec d).1.1
-    have hpair : (eddOrder d).Pairwise fun i j => d i ≤ d j :=
-      (eddOrder_spec d).2
-    rw [heq] at hnod hpair
-    rw [List.nodup_append] at hnod
-    obtain ⟨_, _, hdisj⟩ := hnod
-    rw [List.pairwise_append] at hpair
-    obtain ⟨_, _, hall⟩ := hpair
-    have hjrest : j ∈ j :: rest := List.mem_cons_self
-    have hjdone : j ∉ done := by
-      intro hmem
-      exact (hdisj j hmem j hjrest) rfl
-    have hle : ∀ x ∈ done.toFinset, d x ≤ d j := by
-      intro x hx
-      have hx3 : x ∈ done := List.mem_toFinset.mp hx
-      exact hall x hx3 j hjrest
+    obtain ⟨hjdone, hle, hdone1⟩ := _mh_eddOrder_next heq
     obtain ⟨hS1sub, hD1, hopt1⟩ :=
       _mh_step_opt p d hp done S j hjdone hle hSsub hD hopt
-    have hdone1 : eddOrder d = (done ++ [j]) ++ rest := by
-      simp [heq, List.append_assoc]
     exact ih (done ++ [j]) _ hdone1 hS1sub hD1 hopt1
 
 private theorem _mh_onTimeSet_feasible {J R : Type*}
