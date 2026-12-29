@@ -15,6 +15,8 @@ For pinned formal power series foundations in Mathlib, see [`PowerSeries`](https
 - [Kontsevich's combinatorial ribbon-graph formula for $\psi$-class intersections](kontsevich-combinatorial-psi-class-formula.md)
 - [Kontsevich's cubic Hermitian matrix integral](kontsevich-cubic-matrix-integral.md)
 - [Kontsevich's matrix Airy identity and identification with Witten's free energy](matrix-airy-identity-and-kontsevich-expansion.md)
+- [The τ-function of a point of the big cell of the Sato Grassmannian](tau-function-of-a-point-of-the-big-cell.md)
+- [The τ-function in Miwa variables is a quotient of determinants](tau-function-in-miwa-variables.md)
 - [Gel'fand–Dikii polynomials and the formal KdV hierarchy](gelfand-dikii-polynomials-and-kdv-hierarchy.md)
 - [Virasoro differential operators $L_m$ ($m \ge -1$) for the Witten–Kontsevich series](virasoro-operators-for-witten-kontsevich.md)
 - [Equivalence of $L_{-1} Z = 0$ and $L_0 Z = 0$ with the string and dilaton equations](string-and-dilaton-as-low-virasoro-constraints.md)
