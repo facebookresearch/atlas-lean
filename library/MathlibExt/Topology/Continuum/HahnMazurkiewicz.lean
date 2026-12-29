@@ -83,66 +83,26 @@ private theorem hm_chain {X : Type*} [MetricSpace X]
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ n : ℕ, ∃ p : ℕ → X, p 0 = x ∧ p n = y ∧ (∀ i, i ≤ n → p i ∈ A) ∧
       ∀ i, i < n → dist (p i) (p (i + 1)) < δ := by
-  refine hA.induction₂' (fun a b => ∃ n : ℕ, ∃ p : ℕ → X, p 0 = a ∧ p n = b ∧
-    (∀ i, i ≤ n → p i ∈ A) ∧ ∀ i, i < n → dist (p i) (p (i + 1)) < δ) ?_ ?_ hx hy
-  · intro a ha
-    have hmem : A ∩ Metric.ball a δ ∈ nhdsWithin a A :=
-      inter_mem_nhdsWithin A (Metric.ball_mem_nhds a hδ)
-    filter_upwards [hmem, self_mem_nhdsWithin (a := a) (s := A)] with b hb _
-    obtain ⟨hbA, hbball⟩ := hb
-    rw [Metric.mem_ball] at hbball
-    have hdist : dist a b < δ := by rw [dist_comm]; exact hbball
-    constructor
-    · refine ⟨1, fun i => if i = 0 then a else b, by simp, by simp, ?_, ?_⟩
-      · intro i hi
-        by_cases hi0 : i = 0
-        · simp [hi0, ha]
-        · have hi1 : i = 1 := by omega
-          simp [hi1, hbA]
-      · intro i hi
-        have hi0 : i = 0 := by omega
-        simp [hi0, hdist]
-    · refine ⟨1, fun i => if i = 0 then b else a, by simp, by simp, ?_, ?_⟩
-      · intro i hi
-        by_cases hi0 : i = 0
-        · simp [hi0, hbA]
-        · have hi1 : i = 1 := by omega
-          simp [hi1, ha]
-      · intro i hi
-        have hi0 : i = 0 := by omega
-        simp [hi0, hbball]
-  · intro a b c _ _ _ hab hbc
-    obtain ⟨n, p, hp0, hpn, hpmem, hpstep⟩ := hab
-    obtain ⟨m, q, hq0, hqm, hqmem, hqstep⟩ := hbc
-    refine ⟨n + m, fun i => if i ≤ n then p i else q (i - n), by simp [hp0], ?_, ?_, ?_⟩
-    · by_cases hm : m = 0
-      · subst hm
-        simp only [Nat.add_zero, le_rfl, ↓reduceIte, hpn, ← hq0, hqm]
-      · have h : ¬ (n + m ≤ n) := by omega
-        simp only [h, ↓reduceIte, Nat.add_sub_cancel_left, hqm]
+  let Reach (b : X) := ∃ n : ℕ, ∃ p : ℕ → X, p 0 = x ∧ p n = b ∧
+    (∀ i, i ≤ n → p i ∈ A) ∧ ∀ i, i < n → dist (p i) (p (i + 1)) < δ
+  have step {a b : X} (hb : b ∈ A) (hab : dist a b < δ) : Reach a → Reach b := by
+    rintro ⟨n, p, hp0, hpn, hmem, hstep⟩
+    refine ⟨n + 1, fun i => if i ≤ n then p i else b, by simp [hp0], by simp, ?_, ?_⟩
+    · intro i _
+      by_cases hi : i ≤ n
+      · simpa only [ite_eq_left hi] using hmem i hi
+      · simpa only [ite_eq_right hi] using hb
     · intro i hi
-      by_cases h : i ≤ n
-      · simp only [h, ↓reduceIte]
-        exact hpmem i h
-      · simp only [h, ↓reduceIte]
-        exact hqmem (i - n) (by omega)
-    · intro i hi
-      by_cases h1 : i + 1 ≤ n
-      · have h2 : i ≤ n := by omega
-        simp only [h2, h1, ↓reduceIte]
-        exact hpstep i (by omega)
-      · by_cases h2 : i ≤ n
-        · have hin : i = n := by omega
-          have hmpos : 0 < m := by omega
-          have hneg : ¬ (n + 1 ≤ n) := by omega
-          have hadj : n + 1 - n = 1 := by omega
-          rw [hin]
-          simp only [le_rfl, ↓reduceIte, hpn, hneg, hadj, ← hq0]
-          exact hqstep 0 hmpos
-        · have hlt : i - n < m := by omega
-          have hadj : i + 1 - n = (i - n) + 1 := by omega
-          simp only [h2, h1, ↓reduceIte, hadj]
-          exact hqstep _ hlt
+      have hin := Nat.le_of_lt_succ hi
+      rcases hin.eq_or_lt with rfl | h
+      · simpa [hpn] using hab
+      · simpa only [ite_eq_left hin, ite_eq_left (Nat.succ_le_of_lt h)] using hstep i h
+  have start : Reach x := ⟨0, fun _ => x, rfl, rfl, fun _ _ => hx, by simp⟩
+  refine hA.induction₂' (fun a b => Reach a → Reach b) ?_
+    (fun _ _ _ _ _ _ hab hbc => hbc ∘ hab) hx hy start
+  intro a ha
+  filter_upwards [inter_mem_nhdsWithin A (Metric.ball_mem_nhds a hδ)] with b hb
+  exact ⟨step hb.1 (Metric.mem_ball'.mp hb.2), step ha (Metric.mem_ball.mp hb.2)⟩
 
 /-- Refinement of a coarse chain into a fine chain on a dyadic grid. -/
 private theorem hm_refine {X : Type*} [MetricSpace X]
@@ -681,6 +641,17 @@ private theorem hm_path_choice {X : Type*} [MetricSpace X]
   have h2 := hΓ x y t
   linarith [h2, hle, hε]
 
+/-- Moving within an interval disjoint from `C` changes neither cut of `C`. -/
+private lemma hm_gap_cuts {C : Set ℝ} {l u s t : ℝ} (hgap : Set.Ioo l u ⊆ Cᶜ)
+    (hs : s ∈ Set.Ioo l u) (ht : t ∈ Set.Ioo l u) :
+    C ∩ Set.Iic s = C ∩ Set.Iic t ∧ C ∩ Set.Ici s = C ∩ Set.Ici t := by
+  have lower {x y : ℝ} (hx : l < x) (hy : y < u) : C ∩ Set.Iic y ⊆ Set.Iic x :=
+    fun c hc => le_of_not_gt fun h => hgap ⟨hx.trans h, lt_of_le_of_lt hc.2 hy⟩ hc.1
+  have upper {x y : ℝ} (hx : l < x) (hy : y < u) : C ∩ Set.Ici x ⊆ Set.Ici y :=
+    fun c hc => le_of_not_gt fun h => hgap ⟨lt_of_lt_of_le hx hc.2, h.trans hy⟩ hc.1
+  exact ⟨Set.inter_congr_left (lower hs.1 ht.2) (lower ht.1 hs.2),
+    Set.inter_congr_left (upper ht.1 hs.2) (upper hs.1 ht.2)⟩
+
 /-- Filling the gaps of a closed subset of `[0, 1]` with paths. -/
 private theorem hm_gap_fill {X : Type*} [MetricSpace X]
     (Γ : ∀ x y : X, Path x y)
@@ -717,11 +688,6 @@ private theorem hm_gap_fill {X : Type*} [MetricSpace X]
     simp only [hadef]
     exact csSup_le ⟨0, h0C, ht⟩
       (fun c hc => Set.mem_Iic.mp hc.2)
-  have ha_ge : ∀ t : ℝ, t ∈ C → t ≤ a t := by
-    intro t ht
-    simp only [hadef]
-    exact le_csSup ⟨t, fun c hc => Set.mem_Iic.mp hc.2⟩
-      ⟨ht, le_refl t⟩
   have hb_le : ∀ t : ℝ, (C ∩ Set.Ici t).Nonempty → t ≤ b t := by
     intro t hne
     simp only [hbdef]
@@ -741,141 +707,6 @@ private theorem hm_gap_fill {X : Type*} [MetricSpace X]
     exact hmem.1
   have hno_lo : ∀ t c : ℝ, c ∈ C → c ≤ t → c ≤ a t := fun t c hc hct =>
     le_csSup ⟨t, fun d hd => Set.mem_Iic.mp hd.2⟩ ⟨hc, hct⟩
-  have hno : ∀ t c : ℝ, c ∈ C → a t < c → c < b t → False := by
-    intro t c hc hac hcb
-    rcases le_total c t with h | h
-    · have hle := hno_lo t c hc h
-      linarith
-    · have hle := hb_mem_le t c hc h
-      linarith
-  -- constancy of the gap data on an open gap interval
-  have hconstA : ∀ t₀ : ℝ, t₀ ∈ Set.Icc 0 1 → t₀ ∉ C → (C ∩ Set.Ici t₀).Nonempty →
-      a t₀ < t₀ ∧ t₀ < b t₀ ∧
-      ∀ s : ℝ, s ∈ Set.Ioo (a t₀) (b t₀) →
-        s ∉ C ∧ a s = a t₀ ∧ b s = b t₀ ∧ (C ∩ Set.Ici s).Nonempty := by
-    intro t₀ ht0 htc hne
-    have ht0_lo : (0 : ℝ) ≤ t₀ := (Set.mem_Icc.mp ht0).1
-    have hat : a t₀ < t₀ := by
-      have h1 := ha_le t₀ ht0_lo
-      have h2 : a t₀ ≠ t₀ := by
-        intro h
-        apply htc
-        rw [← h]
-        exact haC t₀ ht0_lo
-      exact lt_of_le_of_ne h1 h2
-    have hbt : t₀ < b t₀ := by
-      have h1 := hb_le t₀ hne
-      have h2 : t₀ ≠ b t₀ := by
-        intro h
-        apply htc
-        rw [h]
-        exact hbC t₀ hne
-      exact lt_of_le_of_ne h1 h2
-    have hsetA : ∀ s : ℝ, a t₀ < s → s < b t₀ →
-        C ∩ Set.Iic s = C ∩ Set.Iic (a t₀) := by
-      intro s hs1 hs2
-      ext c
-      constructor
-      · intro hc
-        obtain ⟨hcC, hcs⟩ := hc
-        have hcs' : c ≤ s := Set.mem_Iic.mp hcs
-        by_cases hle : c ≤ a t₀
-        · exact ⟨hcC, Set.mem_Iic.mpr hle⟩
-        · exfalso
-          have hlt : a t₀ < c := not_le.mp hle
-          have hcb : c < b t₀ := lt_of_le_of_lt hcs' hs2
-          exact hno t₀ c hcC hlt hcb
-      · intro hc
-        obtain ⟨hcC, hca⟩ := hc
-        have hca' : c ≤ a t₀ := Set.mem_Iic.mp hca
-        exact ⟨hcC, Set.mem_Iic.mpr (le_trans hca' (le_of_lt hs1))⟩
-    have hsetB : ∀ s : ℝ, a t₀ < s → s < b t₀ →
-        C ∩ Set.Ici s = C ∩ Set.Ici (b t₀) := by
-      intro s hs1 hs2
-      ext c
-      constructor
-      · intro hc
-        obtain ⟨hcC, hcs⟩ := hc
-        have hcs' : s ≤ c := Set.mem_Ici.mp hcs
-        by_cases hle : b t₀ ≤ c
-        · exact ⟨hcC, Set.mem_Ici.mpr hle⟩
-        · exfalso
-          have hlt : c < b t₀ := not_le.mp hle
-          have hac : a t₀ < c := lt_of_lt_of_le hs1 hcs'
-          exact hno t₀ c hcC hac hlt
-      · intro hc
-        obtain ⟨hcC, hcb⟩ := hc
-        have hcb' : b t₀ ≤ c := Set.mem_Ici.mp hcb
-        exact ⟨hcC, Set.mem_Ici.mpr (le_trans (le_of_lt hs2) hcb')⟩
-    have hsetA0 : C ∩ Set.Iic t₀ = C ∩ Set.Iic (a t₀) := hsetA t₀ hat hbt
-    have hsetB0 : C ∩ Set.Ici t₀ = C ∩ Set.Ici (b t₀) := hsetB t₀ hat hbt
-    refine ⟨hat, hbt, fun s hs => ?_⟩
-    obtain ⟨hs1, hs2⟩ := Set.mem_Ioo.mp hs
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · intro hsc
-      exact hno t₀ s hsc hs1 hs2
-    · simp only [hadef]
-      rw [hsetA s hs1 hs2, hsetA0]
-    · simp only [hbdef]
-      rw [hsetB s hs1 hs2, hsetB0]
-    · exact ⟨b t₀, hbC t₀ hne, Set.mem_Ici.mpr (le_of_lt hs2)⟩
-  -- constancy when there is no point of C above
-  have hconstB : ∀ t₀ : ℝ, t₀ ∈ Set.Icc 0 1 → t₀ ∉ C → ¬(C ∩ Set.Ici t₀).Nonempty →
-      ∀ s : ℝ, a t₀ < s → s ∉ C ∧ a s = a t₀ ∧ ¬(C ∩ Set.Ici s).Nonempty := by
-    intro t₀ ht0 htc he s hs
-    have ht0_lo : (0 : ℝ) ≤ t₀ := (Set.mem_Icc.mp ht0).1
-    have hat : a t₀ < t₀ := by
-      have h1 := ha_le t₀ ht0_lo
-      have h2 : a t₀ ≠ t₀ := by
-        intro h
-        apply htc
-        rw [← h]
-        exact haC t₀ ht0_lo
-      exact lt_of_le_of_ne h1 h2
-    have hsC : s ∉ C := by
-      intro hsc
-      by_cases hle : s ≤ t₀
-      · have hle2 := hno_lo t₀ s hsc hle
-        linarith
-      · have hlt : t₀ < s := not_le.mp hle
-        exact he ⟨s, hsc, Set.mem_Ici.mpr hlt.le⟩
-    have hset0 : C ∩ Set.Iic t₀ = C ∩ Set.Iic (a t₀) := by
-      ext c
-      constructor
-      · intro hc
-        obtain ⟨hcC, hct⟩ := hc
-        exact ⟨hcC, Set.mem_Iic.mpr (hno_lo t₀ c hcC (Set.mem_Iic.mp hct))⟩
-      · intro hc
-        obtain ⟨hcC, hca⟩ := hc
-        exact ⟨hcC, Set.mem_Iic.mpr (le_trans (Set.mem_Iic.mp hca) (le_of_lt hat))⟩
-    have hset : C ∩ Set.Iic s = C ∩ Set.Iic (a t₀) := by
-      ext c
-      constructor
-      · intro hc
-        obtain ⟨hcC, hcs⟩ := hc
-        have hcs' : c ≤ s := Set.mem_Iic.mp hcs
-        by_cases hle : c ≤ a t₀
-        · exact ⟨hcC, Set.mem_Iic.mpr hle⟩
-        · exfalso
-          have hlt : a t₀ < c := not_le.mp hle
-          by_cases hle2 : c ≤ t₀
-          · have hle3 := hno_lo t₀ c hcC hle2
-            linarith
-          · have htc2 : t₀ < c := not_le.mp hle2
-            exact he ⟨c, hcC, Set.mem_Ici.mpr htc2.le⟩
-      · intro hc
-        obtain ⟨hcC, hca⟩ := hc
-        exact ⟨hcC, Set.mem_Iic.mpr (le_trans (Set.mem_Iic.mp hca) (le_of_lt hs))⟩
-    refine ⟨hsC, ?_, ?_⟩
-    · simp only [hadef]
-      rw [hset, hset0]
-    · intro hne'
-      obtain ⟨c, hcC, hcs⟩ := hne'
-      have hcs' : s ≤ c := Set.mem_Ici.mp hcs
-      by_cases hle : c ≤ t₀
-      · have hle2 := hno_lo t₀ c hcC hle
-        linarith
-      · exact he ⟨c, hcC, Set.mem_Ici.mpr (not_le.mp hle).le⟩
   set F : ℝ → X := fun t => if t ∈ C then G t
     else if _h : (C ∩ Set.Ici t).Nonempty then
       (Γ (G (a t)) (G (b t))).extend ((t - a t) / (b t - a t))
@@ -897,39 +728,27 @@ private theorem hm_gap_fill {X : Type*} [MetricSpace X]
     refine ⟨⟨(t - a t) / (b t - a t), hp⟩, ?_⟩
     rw [hFpath t hnt hne]
     exact Path.extend_apply _ hp
-  -- continuity of F at points of `[0, 1]` outside C
-  have hcont_out : ∀ t₀ : ℝ, t₀ ∈ Set.Icc 0 1 → t₀ ∉ C → ContinuousAt F t₀ := by
-    intro t₀ ht0 htc
+  -- A small interval in the complement works even when the gap has no right endpoint.
+  have hcont_out : ∀ t₀ : ℝ, t₀ ∉ C → ContinuousAt F t₀ := by
+    intro t₀ htc
+    obtain ⟨l, u, ht, hgap⟩ := mem_nhds_iff_exists_Ioo_subset.mp
+      (hCclosed.isOpen_compl.mem_nhds htc)
+    have hstable : ∀ᶠ s in 𝓝 t₀, s ∉ C ∧ a s = a t₀ ∧ C ∩ Set.Ici s = C ∩ Set.Ici t₀ := by
+      filter_upwards [Ioo_mem_nhds ht.1 ht.2] with s hs
+      obtain ⟨hlo, hhi⟩ := hm_gap_cuts hgap hs ht
+      exact ⟨hgap hs, congrArg sSup hlo, hhi⟩
     by_cases hne : (C ∩ Set.Ici t₀).Nonempty
-    · obtain ⟨hat, hbt, hstab⟩ := hconstA t₀ ht0 htc hne
-      have hHcont : Continuous (fun s : ℝ =>
+    · have hHcont : Continuous (fun s : ℝ =>
           (Γ (G (a t₀)) (G (b t₀))).extend ((s - a t₀) / (b t₀ - a t₀))) :=
         (Γ (G (a t₀)) (G (b t₀))).continuous_extend.comp
           ((continuous_id.sub continuous_const).div_const _)
-      have heq : (fun s : ℝ =>
-          (Γ (G (a t₀)) (G (b t₀))).extend ((s - a t₀) / (b t₀ - a t₀))) =ᶠ[nhds t₀] F := by
-        filter_upwards [Ioo_mem_nhds hat hbt] with s hs
-        obtain ⟨hs1, hs2⟩ := Set.mem_Ioo.mp hs
-        obtain ⟨hsC, has, hbs, hnes⟩ := hstab s (Set.mem_Ioo.mpr ⟨hs1, hs2⟩)
-        show (Γ (G (a t₀)) (G (b t₀))).extend ((s - a t₀) / (b t₀ - a t₀)) = F s
-        rw [hFpath s hsC hnes, has, hbs]
-      exact hHcont.continuousAt.congr heq
-    · have hlt : a t₀ < t₀ := by
-        have ht0_lo : (0 : ℝ) ≤ t₀ := (Set.mem_Icc.mp ht0).1
-        have h1 := ha_le t₀ ht0_lo
-        have h2 : a t₀ ≠ t₀ := by
-          intro h
-          apply htc
-          rw [← h]
-          exact haC t₀ ht0_lo
-        exact lt_of_le_of_ne h1 h2
-      have heq : F =ᶠ[nhds t₀] fun _ => G (a t₀) := by
-        filter_upwards [Ioi_mem_nhds hlt] with s hs
-        have hs' : a t₀ < s := Set.mem_Ioi.mp hs
-        obtain ⟨hsC, has, hnes⟩ := hconstB t₀ ht0 htc hne s hs'
-        change F s = G (a t₀)
-        rw [hFempty s hsC hnes, has]
-      exact Filter.EventuallyEq.continuousAt heq
+      apply hHcont.continuousAt.congr
+      filter_upwards [hstable] with s ⟨hsC, has, hhi⟩
+      have hbs : b s = b t₀ := congrArg sInf hhi
+      rw [hFpath s hsC (hhi.symm ▸ hne), has, hbs]
+    · apply Filter.EventuallyEq.continuousAt (y := G (a t₀))
+      filter_upwards [hstable] with s ⟨hsC, has, hhi⟩
+      rw [hFempty s hsC (hhi.symm ▸ hne), has]
   -- continuity of F within `[0, 1]` at points of C
   have hcont_in : ∀ t₀ : ℝ, t₀ ∈ Set.Icc 0 1 → t₀ ∈ C →
       ContinuousWithinAt F (Set.Icc 0 1) t₀ := by
@@ -999,22 +818,16 @@ private theorem hm_gap_fill {X : Type*} [MetricSpace X]
           apply hclose' s hsC
           rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hts)]
           linarith
-        · by_cases hnes : (C ∩ Set.Ici s).Nonempty
-          · refine hgap_small s hs0 hsC hnes ?_ ?_
-            · apply hclose _ (haC s hs0)
-              have h1 : t₀ ≤ a s := hno_lo s t₀ hmem hts
-              have h2 : a s < t₀ + ρG := lt_of_le_of_lt (ha_le s hs0) (by linarith)
-              rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr h1)]
-              linarith
-            · apply hclose _ (hbC s hnes)
-              have h1 : t₀ ≤ b s := le_trans hts (hb_le s hnes)
-              have h2 : b s ≤ c := hb_mem_le s c hcC hs_lt_c.le
-              rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr h1)]
-              linarith
-          · rw [hFempty s hsC hnes]
-            apply hclose' _ (haC s hs0)
+        · have hnes : (C ∩ Set.Ici s).Nonempty := ⟨c, hcC, hs_lt_c.le⟩
+          refine hgap_small s hs0 hsC hnes ?_ ?_
+          · apply hclose _ (haC s hs0)
             have h1 : t₀ ≤ a s := hno_lo s t₀ hmem hts
             have h2 : a s < t₀ + ρG := lt_of_le_of_lt (ha_le s hs0) (by linarith)
+            rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr h1)]
+            linarith
+          · apply hclose _ (hbC s hnes)
+            have h1 : t₀ ≤ b s := le_trans hts (hb_le s hnes)
+            have h2 : b s ≤ c := hb_mem_le s c hcC hs_lt_c.le
             rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr h1)]
             linarith
       · by_cases ht1 : t₀ = 1
@@ -1033,47 +846,16 @@ private theorem hm_gap_fill {X : Type*} [MetricSpace X]
             linarith [hρGpos]
           have hstar : t₀ + m ∈ Set.Ioo t₀ (t₀ + ρG) :=
             Set.mem_Ioo.mpr ⟨lt_add_of_pos_right _ hmpos, by linarith⟩
+          have hgap : Set.Ioo t₀ (t₀ + ρG) ⊆ Cᶜ := fun c hc hcC => hex ⟨c, hcC, hc⟩
           have hset_gap : ∀ s : ℝ, s ∈ Set.Ioo t₀ (t₀ + ρG) →
-              C ∩ Set.Ici s = C ∩ Set.Ici (t₀ + m) := by
-            intro s hs
-            obtain ⟨hs1, hs2⟩ := Set.mem_Ioo.mp hs
-            obtain ⟨hm1, hm2⟩ := Set.mem_Ioo.mp hstar
-            ext c
-            constructor
-            · intro hc
-              obtain ⟨hcC, hcs⟩ := hc
-              have hcs' : s ≤ c := Set.mem_Ici.mp hcs
-              by_cases hle : t₀ + m ≤ c
-              · exact ⟨hcC, Set.mem_Ici.mpr hle⟩
-              · exfalso
-                have hlt : c < t₀ + m := not_le.mp hle
-                have hgt : t₀ < c := lt_of_lt_of_le hs1 hcs'
-                have hlt2 : c < t₀ + ρG := lt_trans hlt hm2
-                exact hex ⟨c, hcC, hgt, hlt2⟩
-            · intro hc
-              obtain ⟨hcC, hcm⟩ := hc
-              have hcm' : t₀ + m ≤ c := Set.mem_Ici.mp hcm
-              by_cases hle : s ≤ c
-              · exact ⟨hcC, Set.mem_Ici.mpr hle⟩
-              · exfalso
-                have hlt : c < s := not_le.mp hle
-                have hgt : t₀ < c := lt_of_lt_of_le hm1 hcm'
-                have hlt2 : c < t₀ + ρG := lt_trans hlt hs2
-                exact hex ⟨c, hcC, hgt, hlt2⟩
+              C ∩ Set.Ici s = C ∩ Set.Ici (t₀ + m) := fun _ hs => (hm_gap_cuts hgap hs hstar).2
           have ha_gap : ∀ s : ℝ, s ∈ Set.Ioo t₀ (t₀ + ρG) → a s = t₀ := by
             intro s hs
-            obtain ⟨hs1, hs2⟩ := Set.mem_Ioo.mp hs
-            have hs0 : (0 : ℝ) ≤ s := le_trans ht0_lo hs1.le
-            have h1 : t₀ ≤ a s := hno_lo s t₀ hmem hs1.le
-            have h2 : a s ≤ t₀ := by
-              by_contra hcon
-              have hlt : t₀ < a s := not_le.mp hcon
-              have hlt' : a s < t₀ + ρG := lt_of_le_of_lt (ha_le s hs0) hs2
-              exact hex ⟨a s, haC s hs0, hlt, hlt'⟩
-            exact le_antisymm h2 h1
-          have hb_gap : ∀ s : ℝ, s ∈ Set.Ioo t₀ (t₀ + ρG) → b s = b (t₀ + m) := by
-            intro s hs
-            simp only [hbdef, hset_gap s hs]
+            have hs0 := ht0_lo.trans hs.1.le
+            refine le_antisymm (le_of_not_gt fun hlt => ?_) (hno_lo s t₀ hmem hs.1.le)
+            exact hgap ⟨hlt, (ha_le s hs0).trans_lt hs.2⟩ (haC s hs0)
+          have hb_gap : ∀ s : ℝ, s ∈ Set.Ioo t₀ (t₀ + ρG) → b s = b (t₀ + m) :=
+            fun s hs => congrArg sInf (hset_gap s hs)
           by_cases hne_star : (C ∩ Set.Ici (t₀ + m)).Nonempty
           · have hHcont : Continuous (fun s : ℝ =>
                 (Γ (G t₀) (G (b (t₀ + m)))).extend ((s - t₀) / (b (t₀ + m) - t₀))) :=
@@ -1092,14 +874,10 @@ private theorem hm_gap_fill {X : Type*} [MetricSpace X]
             · have hlt : t₀ < s := lt_of_le_of_ne' hts heq
               have hsIoo : s ∈ Set.Ioo t₀ (t₀ + ρG) :=
                 Set.mem_Ioo.mpr ⟨hlt, by linarith [min_le_left ρG η]⟩
-              have hnes : (C ∩ Set.Ici s).Nonempty := by
-                rw [hset_gap s hsIoo]
-                exact hne_star
-              have hsC : s ∉ C := fun hscC =>
-                hex ⟨s, hscC, hlt, (Set.mem_Ioo.mp hsIoo).2⟩
+              have hnes : (C ∩ Set.Ici s).Nonempty := (hset_gap s hsIoo).symm ▸ hne_star
               have hFs : F s = (Γ (G t₀) (G (b (t₀ + m)))).extend
                   ((s - t₀) / (b (t₀ + m) - t₀)) := by
-                rw [hFpath s hsC hnes, ha_gap s hsIoo, hb_gap s hsIoo]
+                rw [hFpath s (hgap hsIoo) hnes, ha_gap s hsIoo, hb_gap s hsIoo]
               have hdist : dist s t₀ < η := by
                 rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hts)]
                 linarith [min_le_right ρG η]
@@ -1113,12 +891,8 @@ private theorem hm_gap_fill {X : Type*} [MetricSpace X]
               exact hε
             · have hlt : t₀ < s := lt_of_le_of_ne' hts heq
               have hsIoo : s ∈ Set.Ioo t₀ (t₀ + ρG) := Set.mem_Ioo.mpr ⟨hlt, hsc⟩
-              have hnes : ¬(C ∩ Set.Ici s).Nonempty := by
-                rw [hset_gap s hsIoo]
-                exact hne_star
-              have hsC : s ∉ C := fun hscC =>
-                hex ⟨s, hscC, hlt, (Set.mem_Ioo.mp hsIoo).2⟩
-              rw [hFempty s hsC hnes, ha_gap s hsIoo, dist_self]
+              have hnes : ¬(C ∩ Set.Ici s).Nonempty := (hset_gap s hsIoo).symm ▸ hne_star
+              rw [hFempty s (hgap hsIoo) hnes, ha_gap s hsIoo, dist_self]
               exact hε
     -- left-side estimate
     have hleft : ∃ ρL > 0, ∀ s : ℝ, s ∈ Set.Icc 0 1 → s ≤ t₀ → t₀ - ρL < s →
@@ -1137,8 +911,7 @@ private theorem hm_gap_fill {X : Type*} [MetricSpace X]
         · refine hgap_small s hs0 hsC hnes ?_ ?_
           · apply hclose _ (haC s hs0)
             have h1 : a s ≤ t₀ := le_trans (ha_le s hs0) hst
-            have h2 : c ≤ a s := le_csSup ⟨s, fun d hd => Set.mem_Iic.mp hd.2⟩
-              ⟨hcC, Set.mem_Iic.mpr hc_lt_s.le⟩
+            have h2 : c ≤ a s := hno_lo s c hcC hc_lt_s.le
             rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr h1)]
             linarith
           · apply hclose _ (hbC s hnes)
@@ -1167,50 +940,14 @@ private theorem hm_gap_fill {X : Type*} [MetricSpace X]
           have hstar : t₀ - m ∈ Set.Ioo (t₀ - ρG) t₀ :=
             Set.mem_Ioo.mpr ⟨by linarith, by linarith [hmpos]⟩
           have hstar0 : (0 : ℝ) ≤ t₀ - m := by linarith
-          have hset_gapL : ∀ s : ℝ, s ∈ Set.Ioo (t₀ - ρG) t₀ →
-              C ∩ Set.Iic s = C ∩ Set.Iic (t₀ - m) := by
-            intro s hs
-            obtain ⟨hs1, hs2⟩ := Set.mem_Ioo.mp hs
-            obtain ⟨hm1, hm2⟩ := Set.mem_Ioo.mp hstar
-            ext c
-            constructor
-            · intro hc
-              obtain ⟨hcC, hcs⟩ := hc
-              have hcs' : c ≤ s := Set.mem_Iic.mp hcs
-              by_cases hle : c ≤ t₀ - m
-              · exact ⟨hcC, Set.mem_Iic.mpr hle⟩
-              · exfalso
-                have hgt : t₀ - m < c := not_le.mp hle
-                have hgt2 : t₀ - ρG < c := lt_trans hm1 hgt
-                have hlt2 : c < t₀ := lt_of_le_of_lt hcs' hs2
-                exact hex ⟨c, hcC, hgt2, hlt2⟩
-            · intro hc
-              obtain ⟨hcC, hcm⟩ := hc
-              have hcm' : c ≤ t₀ - m := Set.mem_Iic.mp hcm
-              by_cases hle : c ≤ s
-              · exact ⟨hcC, Set.mem_Iic.mpr hle⟩
-              · exfalso
-                have hgt : s < c := not_le.mp hle
-                have hgt2 : t₀ - ρG < c := lt_trans hs1 hgt
-                have hlt2 : c < t₀ := lt_of_le_of_lt hcm' (by linarith [hmpos])
-                exact hex ⟨c, hcC, hgt2, hlt2⟩
-          have ha_gapL : ∀ s : ℝ, s ∈ Set.Ioo (t₀ - ρG) t₀ →
-              a s = a (t₀ - m) := by
-            intro s hs
-            simp only [hadef, hset_gapL s hs]
+          have hgap : Set.Ioo (t₀ - ρG) t₀ ⊆ Cᶜ := fun c hc hcC => hex ⟨c, hcC, hc⟩
+          have ha_gapL : ∀ s : ℝ, s ∈ Set.Ioo (t₀ - ρG) t₀ → a s = a (t₀ - m) :=
+            fun _ hs => congrArg sSup (hm_gap_cuts hgap hs hstar).1
           have hb_gapL : ∀ s : ℝ, s ∈ Set.Ioo (t₀ - ρG) t₀ → b s = t₀ := by
             intro s hs
-            obtain ⟨hs1, hs2⟩ := Set.mem_Ioo.mp hs
-            have hnes : (C ∩ Set.Ici s).Nonempty :=
-              ⟨t₀, hmem, Set.mem_Ici.mpr hs2.le⟩
-            have h1 : b s ≤ t₀ := hb_mem_le s t₀ hmem hs2.le
-            have h2 : t₀ ≤ b s := by
-              by_contra hcon
-              have hlt : b s < t₀ := not_le.mp hcon
-              have hmem' : b s ∈ C := hbC s hnes
-              have hgt : t₀ - ρG < b s := lt_of_lt_of_le hs1 (hb_le s hnes)
-              exact hex ⟨b s, hmem', hgt, hlt⟩
-            exact le_antisymm h1 h2
+            have hnes : (C ∩ Set.Ici s).Nonempty := ⟨t₀, hmem, hs.2.le⟩
+            refine le_antisymm (hb_mem_le s t₀ hmem hs.2.le) (le_of_not_gt fun hlt => ?_)
+            exact hgap ⟨hs.1.trans_le (hb_le s hnes), hlt⟩ (hbC s hnes)
           have hastar_lt : a (t₀ - m) < t₀ :=
             lt_of_le_of_lt (ha_le _ hstar0) (by linarith [hmpos])
           have hHcont : Continuous (fun s : ℝ =>
@@ -1233,11 +970,9 @@ private theorem hm_gap_fill {X : Type*} [MetricSpace X]
               Set.mem_Ioo.mpr ⟨by linarith [min_le_left ρG η], hlt⟩
             have hnes : (C ∩ Set.Ici s).Nonempty :=
               ⟨t₀, hmem, Set.mem_Ici.mpr hst⟩
-            have hsC : s ∉ C := fun hscC =>
-              hex ⟨s, hscC, (Set.mem_Ioo.mp hsIoo).1, hlt⟩
             have hFs : F s = (Γ (G (a (t₀ - m))) (G t₀)).extend
                 ((s - a (t₀ - m)) / (t₀ - a (t₀ - m))) := by
-              rw [hFpath s hsC hnes, ha_gapL s hsIoo, hb_gapL s hsIoo]
+              rw [hFpath s (hgap hsIoo) hnes, ha_gapL s hsIoo, hb_gapL s hsIoo]
             have hdist : dist s t₀ < η := by
               rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr hst)]
               linarith [min_le_right ρG η]
@@ -1263,7 +998,7 @@ private theorem hm_gap_fill {X : Type*} [MetricSpace X]
     intro t₀ ht0
     by_cases hmem : t₀ ∈ C
     · exact hcont_in t₀ ht0 hmem
-    · exact (hcont_out t₀ ht0 hmem).continuousWithinAt
+    · exact (hcont_out t₀ hmem).continuousWithinAt
   refine ⟨fun t => F t.val, continuousOn_iff_continuous_domRestrict.mp hFcont, ?_⟩
   intro t
   exact (hFC t.val t.prop).trans (hGeq t)
