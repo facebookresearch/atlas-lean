@@ -9,6 +9,7 @@
 - [Martingale-problem limits on a locally compact state space](martingale-problem-limits-on-a-locally-compact-s.md)
 - [Martingale problem under an exponential tilt](martingale-problem-under-exponential-tilt-generi.md)
 - [Martingale problems](martingale-problems-generic-definition.md)
+- [First properties of solutions of a martingale problem](first-properties-of-solutions-of-a-martingale-problem.md)
 - [Moment closure for polynomial-preserving generators](polynomial-preserving-generators-and-moment-clos.md)
 - [Product rule for martingale-problem martingales and continuous finite-variation factors](product-rule-for-mp-martingales-and-continuous-f.md)
 - [Regular conditional laws of a martingale-problem solution at a stopping time](regular-conditional-laws-of-a-martingale-problem.md)
