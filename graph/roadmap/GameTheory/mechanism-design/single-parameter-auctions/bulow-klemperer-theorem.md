@@ -8,7 +8,7 @@ The expected virtual value of a single bidder is zero. The second-price auction 
 
 ## Depends on
 
-- [Optimal auctions for regular distributions](../optimal-auctions-and-virtual-valuations/remaining-clauses-of-optimal-auctions-for-regular-distributi.md)
+- [Second price with the monopoly reserve is optimal](../optimal-auctions-and-virtual-valuations/second-price-with-monopoly-reserve.md)
 - [Virtual valuation](../optimal-auctions-and-virtual-valuations/virtual-value.md)
 - [Vickrey's theorem](../vickrey-clarke-groves-mechanisms/second-price-truthful.md)
 
