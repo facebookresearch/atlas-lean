@@ -1,6 +1,3 @@
-# Owr rev Match of winding
+# Boundary edges of a winding region
 
-`OrbitWindingRevMatch` from the exterior hypothesis `hExt`, a site `z0 ∈ K` with odd ray count,
-and lattice paths from every site of `K` to `z0` avoiding the orbit loop. The exterior hypothesis
-`hExt` fails whenever the orbit of `e` contains the leftward dart out of a leftmost site of `K`
-(`owr_exists_not_exteriorHyp`); no boundary dart is shown here to satisfy it.
+Let $K \subseteq \mathbb{Z}^2$ be finite, let $e$ be a [boundary dart](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/is-boundary-dart.md) of $K$, a directed edge of the square lattice from a site of $K$ to a site outside $K$, and let $W$ be the [orbit loop](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/olb-orbit-loop.md) of $e$: the closed walk through the lower left corners of the unit faces to the left of the successive boundary darts, over the minimal period of $e$ under the [successor map](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/dart-next.md). Every edge of the square lattice with exactly one endpoint [inside](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/discrete-jordan-curve-theorem-for-the-square-lat/jec-left-region.md) $W$ by the even–odd rule has exactly one endpoint in $K$.

@@ -18,6 +18,12 @@ paths that avoid `B`. When the inside or the outside of a closed walk is such a 
 the vertices of the walk), it is connected off the walk, which gives the two-component conclusions
 of `InsideConnected` and `EulerGeometricFaces`.
 
+The results with these conclusions never apply: the outside of a closed walk always contains a
+vertex of the walk (`StatMech.Lattice.oc_exists_support_not_leftRegion` in
+`MathlibExt.Combinatorics.SimpleGraph.Lattice.OffWalkExteriorEscape`), so it is not the flood fill
+of a site off the walk. `StatMech.Lattice.egf_loop_two_components` asks instead that each side be
+connected in the cut lattice.
+
 ## Main definitions
 
 * `StatMech.Lattice.ffc_offSupportLattice B`: the square lattice with the sites of `B` removed.

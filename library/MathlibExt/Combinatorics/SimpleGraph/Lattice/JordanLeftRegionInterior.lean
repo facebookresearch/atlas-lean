@@ -19,6 +19,12 @@ inside or outside `jec_leftRegion Vc`; such paths survive the removal of the bou
 inside. If the inside and the outside are each connected by paths avoiding `Vc`, the cut lattice has
 exactly two components. The same statements are specialized to the face loop of a boundary orbit.
 
+The two results on two components never apply: the outside of a closed walk always contains a vertex
+of the walk, so paths avoiding the walk do not connect it (`StatMech.Lattice.oc_not_hOutOff` in
+`MathlibExt.Combinatorics.SimpleGraph.Lattice.OffWalkExteriorEscape`).
+`StatMech.Lattice.ccs_closedLoop_two_components` asks instead that each side be connected in the cut
+lattice.
+
 ## Main results
 
 * `StatMech.Lattice.jlri_sameRegion_along_offSupport_walk`: paths off `Vc` stay on one side.

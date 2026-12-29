@@ -17,6 +17,13 @@ inside or entirely outside `jec_leftRegion Vc`. If the inside is covered by one 
 so is the outside, the lattice with the boundary edges of the inside removed has exactly two
 components.
 
+The results with this conclusion never apply: they ask that no vertex of `Vc` be outside, but the
+outside of a closed walk always contains one
+(`StatMech.Lattice.oc_not_forall_outside_offSupport` in
+`MathlibExt.Combinatorics.SimpleGraph.Lattice.OffWalkExteriorEscape`).
+`StatMech.Lattice.ccs_closedLoop_two_components` asks instead that each side be connected in the cut
+lattice.
+
 ## Main definitions
 
 * `StatMech.Lattice.offSupport Vc`: the square lattice with the vertices of `Vc` removed; the same

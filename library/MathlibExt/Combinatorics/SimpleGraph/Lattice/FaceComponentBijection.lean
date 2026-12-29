@@ -18,6 +18,14 @@ components lie on one side of `Vc`. If each side is connected off `Vc` (`fcb_Off
 it has exactly two components, which equals the face count of a cycle; this matches the components
 of the complement with the faces of the cycle.
 
+`fcb_offComplComponentCount_eq_two_of_covers` and `fcb_offComplJordanRegion_of_covers` never apply:
+they ask that no vertex of `Vc` be outside, but the outside of a closed walk always contains one
+(`StatMech.Lattice.oc_not_forall_outside_offSupport` in
+`MathlibExt.Combinatorics.SimpleGraph.Lattice.OffWalkExteriorEscape`). `fcb_outside_conn_of_covers`
+never applies either, since such a vertex is joined off `Vc` to no other site, and
+`fcb_inside_conn_of_covers` applies only when nothing is inside. The remaining results only concern
+the sites off `Vc`.
+
 ## Main definitions
 
 * `StatMech.Lattice.fcb_offComplGraph Vc`: the lattice induced on the sites off `Vc`.

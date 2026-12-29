@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.SimpleGraph.Lattice.ExitOrbitAnchoredCycle
 public import MathlibExt.Combinatorics.SimpleGraph.Lattice.WindingWitness
 public import Mathlib.Tactic
 
@@ -16,9 +17,8 @@ public import Mathlib.Tactic
 
 * `wwit_unitSquareLoop_inside_odd`: `(1, 1)` has odd ray count for the unit square loop.
 * `wwit_localTurn_mem` as an instance.
-* `wwit_winding_witness_of_tailOdd` and `wwit_starHull_bdEdgeMatch_of_tailOdd` are not
-  instantiated: `wwit_TailOdd` needs an explicit computation of an orbit loop (see the Stage B
-  report).
+* `wwit_TailOdd` holds for the base dart of the unit cell, and `wwit_winding_witness_of_tailOdd`
+  applies to it.
 -/
 
 @[expose] public section
@@ -34,5 +34,9 @@ example (K : Set (Site 2)) (a : {e : Dart // IsBoundaryDart K e})
     (hmult : usc_FaceMultiplicityOne K a) (f : Site 2) :
     usc_localTurn K a f = 1 ∨ usc_localTurn K a f = 0 ∨ usc_localTurn K a f = -1 :=
   wwit_localTurn_mem K a hmult f
+
+example : ∃ z₀ : Site 2, z₀ ∈ unitCell ∧
+    ¬ Even (jec_rayCount z₀ (olb_orbitLoop unitCell unitCell_finite ucBase.1 ucBase.2)) :=
+  wwit_winding_witness_of_tailOdd unitCell unitCell_finite ucBase ⟨0, acc_unitCell_winds.2⟩
 
 end MathlibExtTest.StatMech.Combinatorics.SimpleGraph.Lattice.WindingWitness

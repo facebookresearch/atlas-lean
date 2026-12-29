@@ -1,7 +1,3 @@
 # Owr left Region subset of exterior
 
-If every site outside `K` is joined, by a lattice path avoiding the orbit loop of `e`, to a site
-weakly left of the loop, then sites outside `K` have even ray count, so the winding region lies in
-`K`. The exterior hypothesis `hExt` fails whenever the orbit of `e` contains the leftward dart out
-of a leftmost site of `K` (`owr_exists_not_exteriorHyp`); no boundary dart is shown here to satisfy
-it.
+Let $K \subseteq \mathbb{Z}^2$ be finite, let $e$ be a [boundary dart](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/is-boundary-dart.md) of $K$, a directed edge of the square lattice from a site of $K$ to a site outside $K$, and let $W$ be the [orbit loop](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/olb-orbit-loop.md) of $e$: the closed walk through the lower left corners of the unit faces to the left of the successive boundary darts, over the minimal period of $e$ under the [successor map](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/dart-next.md). Suppose that every site outside $K$ is joined, by a path of nearest-neighbour steps outside $K$, to a site whose first coordinate is at most that of every vertex of $W$. Then every site that lies [inside](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/discrete-jordan-curve-theorem-for-the-square-lat/jec-left-region.md) $W$ by the even–odd rule belongs to $K$.

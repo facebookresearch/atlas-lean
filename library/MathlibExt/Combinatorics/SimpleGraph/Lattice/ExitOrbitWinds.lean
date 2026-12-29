@@ -20,12 +20,13 @@ loop is a cycle and so encloses a site. If moreover the origin lies inside the l
 (`wwc2_OriginInside`), the loop winds around the origin (`acc_ExitDartWinds`), which gives an
 anchored cycle and, assumed for every configuration, `p_c(ℤ²) < 1`.
 
-The file also derives `wwc2_OriginInside` from `wwc2_OriginReachesEnclosed`: the origin is joined,
-avoiding the loop, to every site inside the loop. That hypothesis is very strong. Faces are
-labelled by their lower left corners, so it asks the path to avoid every site whose upper right face
-is on the loop; an inside site whose upper right face is on the loop (for instance the origin of the
-unit cell) can never be reached. The results under `wwc2_OriginReachesEnclosed` are conditional on
-a hypothesis that fails in the basic examples.
+The origin lies inside the loop as soon as some site of the cluster does
+(`wwc2_originInside_of_mem_cluster`). A path from the origin to such a site may meet the vertices of
+the loop: faces are labelled by their lower left corners, so an inside site whose upper right face
+is on the loop (for instance the origin of the unit cell) is itself a vertex of the loop, and every
+loop with a nonempty inside has such a site (`oc_leftRegion_meets_support`). Hence the condition
+`wwc2_OriginReachesEnclosed`, which asks for paths avoiding the vertices of the loop, fails whenever
+the loop encloses a site, and nothing is derived from it.
 
 ## Main definitions
 
@@ -38,6 +39,8 @@ a hypothesis that fails in the basic examples.
 * `StatMech.Lattice.wwc2_leftRegion_nonempty`: a closed walk that is a cycle has a nonempty inside.
 * `StatMech.Lattice.wwc2_even_of_connected_to_far`: sites joined off a closed walk to a site right
   of the walk have even ray count.
+* `StatMech.Lattice.wwc2_originInside_of_mem_cluster`: if the exit loop encloses a site of the
+  cluster, it encloses the origin.
 * `StatMech.Lattice.wwc2_exitDartWinds_of_turning_originInside`: full turn, no pinched face and the
   origin inside give `acc_ExitDartWinds`.
 * `StatMech.Lattice.wwc2_pc_lt_one_of_turning_originInside`: `p_c(ℤ²) < 1` under these three
@@ -184,30 +187,21 @@ theorem wwc2_turning_enclosesCell (hfin : (cluster 2 ω (origin 2)).Finite)
       z₀ ∈ jec_leftRegion (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)) :=
   wwc2_leftRegion_nonempty _ (wwc2_exitLoop_isCycle_of_turning (ω := ω) hfin hturn hnp)
 
-/-- If the exit loop is a cycle and the origin is joined off the loop to every site inside it, the
-origin lies inside the loop. -/
-theorem wwc2_originInside_of_reaches_enclosed (hfin : (cluster 2 ω (origin 2)).Finite)
-    (hturn : TurningIsFullRevolution (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hnp : OrbitFaceNoPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hreach : ∀ z₀ : Site 2,
-      z₀ ∈ jec_leftRegion (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)) →
-      ∃ p : (hypercubicLattice 2).Walk (origin 2) z₀,
-        (∀ w ∈ p.support,
-          w ∉ (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)).support)) :
-    wwc2_OriginInside ω hfin := by
-  obtain ⟨z₀, hz₀⟩ := wwc2_turning_enclosesCell (ω := ω) hfin hturn hnp
-  obtain ⟨p, hp⟩ := hreach z₀ hz₀
-  have hodd0 : ¬ Even (jec_rayCount z₀
-      (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))) :=
-    (jec_mem_leftRegion _ z₀).mp hz₀
-  have hoddO : ¬ Even (jec_rayCount (origin 2)
-      (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))) :=
-    ooi_odd_of_connected_to_odd _ p hp hodd0
-  exact (jec_mem_leftRegion _ (origin 2)).mpr hoddO
+/-- If the exit face loop encloses a site of the origin cluster, it encloses the origin: the cluster
+is connected, and the loop crosses no edge between two of its sites. -/
+theorem wwc2_originInside_of_mem_cluster (hfin : (cluster 2 ω (origin 2)).Finite) {z₀ : Site 2}
+    (hz₀ : z₀ ∈ cluster 2 ω (origin 2))
+    (hinside : z₀ ∈
+      jec_leftRegion (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))) :
+    wwc2_OriginInside ω hfin :=
+  wei_insideHalf_of_windingWitness _ _ ((jec_mem_leftRegion _ _).mp hinside)
+    (fun _ hz => cluster_reachable_in_barrier (origin 2) hz hz₀) (origin 2)
+    (self_mem_cluster ω (origin 2))
 
-/-- The origin is joined, by a lattice path avoiding the exit face loop, to every site inside the
-loop. Since faces are labelled by their lower left corners, this fails whenever some site inside
-the loop has its upper right face on the loop (for the unit cell, the origin itself). -/
+/-- The origin is joined, by a lattice path avoiding the vertices of the exit face loop, to every
+site inside the loop. Since faces are labelled by their lower left corners, this fails whenever some
+site inside the loop has its upper right face on the loop (for the unit cell, the origin itself),
+and every loop with a nonempty inside has such a site (`oc_leftRegion_meets_support`). -/
 def wwc2_OriginReachesEnclosed (ω : ConfigSpace (Sym2 (Site 2)))
     (hfin : (cluster 2 ω (origin 2)).Finite) : Prop :=
   ∀ z₀ : Site 2,
@@ -215,24 +209,6 @@ def wwc2_OriginReachesEnclosed (ω : ConfigSpace (Sym2 (Site 2)))
     ∃ p : (hypercubicLattice 2).Walk (origin 2) z₀,
       (∀ w ∈ p.support,
         w ∉ (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)).support)
-
-/-- Full turn, no pinched face and `wwc2_OriginReachesEnclosed` give `acc_ExitDartWinds`. -/
-theorem wwc2_exitDartWinds_of_originReachesEnclosed (hfin : (cluster 2 ω (origin 2)).Finite)
-    (hturn : TurningIsFullRevolution (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hnp : OrbitFaceNoPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hreach : wwc2_OriginReachesEnclosed ω hfin) :
-    acc_ExitDartWinds ω hfin :=
-  wwc2_exitDartWinds_of_turning_originInside (ω := ω) hfin hturn hnp
-    (wwc2_originInside_of_reaches_enclosed (ω := ω) hfin hturn hnp hreach)
-
-/-- Full turn, no pinched face and `wwc2_OriginReachesEnclosed` give an anchored cycle. -/
-theorem wwc2_anchoredCycleExists_of_originReachesEnclosed (hfin : (cluster 2 ω (origin 2)).Finite)
-    (hturn : TurningIsFullRevolution (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hnp : OrbitFaceNoPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hreach : wwc2_OriginReachesEnclosed ω hfin) :
-    AnchoredCycleExists ω hfin :=
-  acc_anchoredCycleExists_of_exitDartWinds (ω := ω) hfin
-    (wwc2_exitDartWinds_of_originReachesEnclosed (ω := ω) hfin hturn hnp hreach)
 
 /-- The reaches-enclosed property fails for the unit-cell loop: the origin is enclosed by it
 (`wwc2_unitCell_originInside`) and lies on it (it is the loop's starting face), so no walk from

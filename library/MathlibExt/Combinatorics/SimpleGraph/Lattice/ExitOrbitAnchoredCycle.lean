@@ -20,9 +20,8 @@ That is the anchored-cycle property used in the Peierls bound, and assuming it f
 `p_c(ℤ²) < 1`.
 
 The input `acc_ExitDartWinds` is not proved here for general `ω`; it holds for the unit cell
-(`acc_unitCell_winds`). It follows from a full turn of the orbit, no pinched faces, the inclusion
-of the inside of the loop in the cluster, and connectivity of the cluster off the loop
-(`acc_exitDartWinds_of_turning_interior`).
+(`acc_unitCell_winds`). It follows from a full turn of the orbit, no pinched faces, and the
+inclusion of the inside of the loop in the cluster (`acc_exitDartWinds_of_turning_interior`).
 
 ## Main definitions
 
@@ -40,7 +39,7 @@ of the inside of the loop in the cluster, and connectivity of the cluster off th
 * `StatMech.Lattice.acc_pc_lt_one_of_exitDartWinds`: `p_c(ℤ²) < 1`, assuming `acc_ExitDartWinds`
   for every configuration with finite origin cluster.
 * `StatMech.Lattice.acc_exitDartWinds_of_turning_interior`: `acc_ExitDartWinds` from turning,
-  no-pinch, interior and connectivity hypotheses.
+  no-pinch and interior hypotheses.
 
 ## References
 
@@ -184,19 +183,12 @@ theorem acc_pc_lt_one_of_exitDartWinds
   StatMech.Percolation.pc_lt_one_of_enclosure (acc_pcAnchoredEnclosure_of_exitDartWinds h)
 
 /-- If the orbit loop is a cycle (period at least three, no pinched face), its inside lies in the
-cluster, and every site of the cluster is joined off the loop to every cluster site of odd ray
-count, then the origin has odd ray count. -/
+cluster, and the cluster is finite, then the origin has odd ray count: the loop encloses some site
+of the cluster, and it crosses no edge between two sites of the cluster, which is connected. -/
 theorem acc_oddOrigin_of_cycle_interior_intConn (hfin : (cluster 2 ω (origin 2)).Finite)
     (hp : 3 ≤ dartOrbitPeriod (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
     (hnp : OrbitFaceNoPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hint : eaw_InteriorSubset (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hIntConn : ∀ z, z ∈ cluster 2 ω (origin 2) →
-      ∀ z0 : Site 2, z0 ∈ cluster 2 ω (origin 2) →
-        ¬ Even (jec_rayCount z0
-          (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))) →
-        ∃ p : (hypercubicLattice 2).Walk z z0,
-          (∀ w ∈ p.support,
-            w ∉ (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)).support)) :
+    (hint : eaw_InteriorSubset (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)) :
     ¬ Even (jec_rayCount (origin 2)
       (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))) := by
   have hcyc : (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)).IsCycle :=
@@ -204,27 +196,18 @@ theorem acc_oddOrigin_of_cycle_interior_intConn (hfin : (cluster 2 ω (origin 2)
       (orbitFace_injOn_of_noPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin) hnp)
   obtain ⟨z0, hz0odd⟩ :=
     eaw_cycle_oddCell' (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)) hcyc
-  have hz0K : z0 ∈ cluster 2 ω (origin 2) := hint z0 hz0odd
-  obtain ⟨p, hp_supp⟩ :=
-    hIntConn (origin 2) (self_mem_cluster ω (origin 2)) z0 hz0K hz0odd
-  exact (ooi_odd_of_connected_to_odd
-    (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)) p hp_supp hz0odd)
+  exact wei_insideHalf_of_windingWitness _ _ hz0odd
+    (fun _ hz => cluster_reachable_in_barrier (origin 2) hz (hint z0 hz0odd)) (origin 2)
+    (self_mem_cluster ω (origin 2))
 
-/-- `acc_ExitDartWinds` from period at least three, no pinched face, the inclusion of the inside of
-the loop in the cluster, and connectivity of the cluster off the loop. -/
+/-- `acc_ExitDartWinds` from period at least three, no pinched face, and the inclusion of the inside
+of the loop in the cluster. -/
 theorem acc_exitDartWinds_of_cycle_interior (hfin : (cluster 2 ω (origin 2)).Finite)
     (hp : 3 ≤ dartOrbitPeriod (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
     (hnp : OrbitFaceNoPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hint : eaw_InteriorSubset (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hIntConn : ∀ z, z ∈ cluster 2 ω (origin 2) →
-      ∀ z0 : Site 2, z0 ∈ cluster 2 ω (origin 2) →
-        ¬ Even (jec_rayCount z0
-          (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))) →
-        ∃ p : (hypercubicLattice 2).Walk z z0,
-          (∀ w ∈ p.support,
-            w ∉ (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)).support)) :
+    (hint : eaw_InteriorSubset (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)) :
     acc_ExitDartWinds ω hfin := by
-  refine ⟨?_, acc_oddOrigin_of_cycle_interior_intConn (ω := ω) hfin hp hnp hint hIntConn⟩
+  refine ⟨?_, acc_oddOrigin_of_cycle_interior_intConn (ω := ω) hfin hp hnp hint⟩
   exact mpl_orbitFaceLoop_isCycle (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin) hp
     (orbitFace_injOn_of_noPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin) hnp)
 
@@ -236,22 +219,15 @@ theorem acc_period_ge_three_of_fullRevolution (hfin : (cluster 2 ω (origin 2)).
     (exitBaseSub (ω := ω) hfin) hturn
   omega
 
-/-- `acc_ExitDartWinds` from a full turn of the exit orbit, no pinched face, the inclusion of the
-inside of the loop in the cluster, and connectivity of the cluster off the loop. -/
+/-- `acc_ExitDartWinds` from a full turn of the exit orbit, no pinched face, and the inclusion of
+the inside of the loop in the cluster. -/
 theorem acc_exitDartWinds_of_turning_interior (hfin : (cluster 2 ω (origin 2)).Finite)
     (hturn : TurningIsFullRevolution (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
     (hnp : OrbitFaceNoPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hint : eaw_InteriorSubset (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hIntConn : ∀ z, z ∈ cluster 2 ω (origin 2) →
-      ∀ z0 : Site 2, z0 ∈ cluster 2 ω (origin 2) →
-        ¬ Even (jec_rayCount z0
-          (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))) →
-        ∃ p : (hypercubicLattice 2).Walk z z0,
-          (∀ w ∈ p.support,
-            w ∉ (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)).support)) :
+    (hint : eaw_InteriorSubset (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)) :
     acc_ExitDartWinds ω hfin :=
   acc_exitDartWinds_of_cycle_interior (ω := ω) hfin
-    (acc_period_ge_three_of_fullRevolution (ω := ω) hfin hturn) hnp hint hIntConn
+    (acc_period_ge_three_of_fullRevolution (ω := ω) hfin hturn) hnp hint
 
 /-- The four faces of the unit cell orbit are distinct. -/
 theorem acc_unitCell_faceInj :

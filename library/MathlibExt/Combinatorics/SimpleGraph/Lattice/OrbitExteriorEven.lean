@@ -14,8 +14,13 @@ public import MathlibExt.Combinatorics.SimpleGraph.Lattice.OrbitLoopBridge
 
 The parity of the ray count of a closed walk is constant along lattice paths avoiding it, and it is
 even at sites left of the whole walk. Hence a site joined to such a far site by a path avoiding the
-face loop of a boundary orbit is outside the loop. If every site outside `K` is joined this way, the
-complement of `K` lies outside the loop.
+face loop of a boundary orbit is outside the loop.
+
+The face loop of a boundary orbit of `K` crosses only boundary edges of `K`, so the parity is also
+constant along lattice paths that cross no boundary edge of `K`. If every site outside `K` is joined
+to a far site by such a path, the complement of `K` lies outside the loop. Here the path may meet
+the vertices of the loop: a vertex stands for the unit face whose lower left corner it is, and some
+sites outside `K` are such corners.
 
 ## Main results
 
@@ -24,8 +29,9 @@ complement of `K` lies outside the loop.
 * `StatMech.Lattice.oee_farLeft_even`: sites left of the loop have even ray count.
 * `StatMech.Lattice.oee_exterior_even`: sites joined to a far-left site avoiding the loop have even
   ray count.
-* `StatMech.Lattice.oee_outsideHalf_of_exteriorEq`: under that connectivity, all sites outside `K`
-  have even ray count.
+* `StatMech.Lattice.oee_outsideHalf_of_exteriorEq`: if every site outside `K` is joined to a site
+  left of the loop by a path crossing no boundary edge of `K`, all sites outside `K` have even ray
+  count.
 -/
 
 @[expose] public section
@@ -76,13 +82,13 @@ theorem oee_exterior_even (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
 
 theorem oee_outsideHalf_of_exteriorEq (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (he : IsBoundaryDart K e)
-    (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support) ∧
-      (∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0)) :
+    (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, (latticeMinusBarrier K).Reachable z z0 ∧
+      ∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0) :
     ∀ z, z ∉ K → Even (jec_rayCount z (olb_orbitLoop K hK e he)) := by
   intro z hz
-  obtain ⟨z0, p, hp, hfar⟩ := hExt z hz
-  exact oee_exterior_even K hK e he p hp hfar
+  obtain ⟨z0, hreach, hfar⟩ := hExt z hz
+  exact (jec_even_rayCount_iff_of_reachable K (dartOrbitFaceLoop K hK e he) hreach).mpr
+    (oee_farLeft_even K hK e he z0 hfar)
 
 end Lattice
 

@@ -18,11 +18,14 @@ public import MathlibExt.Combinatorics.SimpleGraph.Lattice.WindingEarInduction
   `not_wei_WindingSaturatingWitness` is restated.
 * Ray counts of face loops are translation invariant (`wei_rayCount_trans`), instantiated at the
   unit cell.
+* `wei_insideHalf_of_windingWitness` for an origin cluster: a face loop that encloses one site of
+  the cluster encloses all of them.
 -/
 
 @[expose] public section
 
-open StatMech.Lattice
+open StatMech StatMech.Lattice
+open StatMech.Percolation (origin)
 
 namespace MathlibExtTest.StatMech.Combinatorics.SimpleGraph.Lattice.WindingEarInduction
 
@@ -40,5 +43,14 @@ example (w z : Site 2) :
     jec_rayCount (z + w) (mpl_orbitLoop (transSet w unitCell) (transSub unitCell w ucBase))
       = jec_rayCount z (mpl_orbitLoop unitCell ucBase) :=
   wei_rayCount_trans unitCell w ucBase z
+
+example (ω : ConfigSpace (Sym2 (Site 2)))
+    (a : {e : Dart // IsBoundaryDart (cluster 2 ω (origin 2)) e})
+    (h : wei_WindingWitness (cluster 2 ω (origin 2)) a) (z : Site 2)
+    (hz : z ∈ cluster 2 ω (origin 2)) :
+    ¬ Even (jec_rayCount z (mpl_orbitLoop (cluster 2 ω (origin 2)) a)) := by
+  obtain ⟨z0, hz0, hodd⟩ := h
+  exact wei_insideHalf_of_windingWitness _ a hodd
+    (fun _ hx => cluster_reachable_in_barrier (origin 2) hx hz0) z hz
 
 end MathlibExtTest.StatMech.Combinatorics.SimpleGraph.Lattice.WindingEarInduction

@@ -1,4 +1,3 @@
 # Wei inside Half of winding Witness
 
-If one site `z0` of `K` is enclosed by the face loop and every site of `K` is joined to `z0` by
-a walk avoiding the loop, every site of `K` is enclosed.
+Let $K \subseteq \mathbb{Z}^2$, let $a$ be a [boundary dart](../../boundary-contours-in-the-square-lattice/is-boundary-dart.md) of $K$, a directed edge of the square lattice from a site of $K$ to a site outside $K$, and let $W$ be its [face loop](../../boundary-contours-in-the-square-lattice/mpl-orbit-loop.md): the closed walk through the lower left corners of the unit faces to the left of the successive boundary darts, over the minimal period of $a$ ($W$ is the walk of length $0$ if $a$ is not periodic). Suppose that some site $z_0$ lies [inside](../../discrete-jordan-curve-theorem-for-the-square-lat/jec-left-region.md) $W$ by the even–odd rule and that every site of $K$ is joined to $z_0$ by a path of nearest-neighbour steps in $K$. Then every site of $K$ lies inside $W$.

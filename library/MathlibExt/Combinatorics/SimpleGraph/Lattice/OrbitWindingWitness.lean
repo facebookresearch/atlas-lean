@@ -28,8 +28,8 @@ count.
 * `StatMech.Lattice.pww_crossCount_eq_of_bdEdge_match`: sets with the same boundary edges have the
   same crossing counts.
 * `StatMech.Lattice.pww_origin_rayCount_odd`: under `pww_BdEdgeMatch`, the origin has odd ray count.
-* `StatMech.Lattice.pww_orbitIsLoop_of_bdEdge_match`: under `pww_BdEdgeMatch` and exterior
-  connectivity, the origin cluster is the inside of its face loop.
+* `StatMech.Lattice.pww_orbitIsLoop_of_bdEdge_match`: under `pww_BdEdgeMatch`, the origin cluster is
+  the inside of its face loop.
 -/
 
 @[expose] public section
@@ -102,21 +102,24 @@ theorem pww_origin_rayCount_odd (hfin : (cluster 2 ω (origin 2)).Finite) (e : D
 
 theorem pww_orbitIsLoop_of_bdEdge_match (hfin : (cluster 2 ω (origin 2)).Finite) (e : Dart)
     (he : IsBoundaryDart (cluster 2 ω (origin 2)) e)
-    (hExt : ∀ z, z ∉ cluster 2 ω (origin 2) → ∃ z0 : Site 2,
-      ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he).support) ∧
-      (∀ qq ∈ (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he).support, z0 0 ≤ qq 0))
-    (hInt : ∀ z, z ∈ cluster 2 ω (origin 2) →
-      ∃ p : (hypercubicLattice 2).Walk z (origin 2),
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he).support))
     (hmatch : pww_BdEdgeMatch (cluster 2 ω (origin 2))
       (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he))
     {q : Site 2} (hqK : q ∉ cluster 2 ω (origin 2))
     (hqfar : ∀ p ∈ (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he).support, q 0 ≤ p 0)
     (γ : (hypercubicLattice 2).Walk (origin 2) q) :
-    ccs_OrbitIsLoop (cluster 2 ω (origin 2)) :=
-  ooi_orbitIsLoop_of_witness (cluster 2 ω (origin 2)) hfin e he hExt
-    (pww_origin_rayCount_odd (ω := ω) hfin e he hmatch hqK hqfar γ) hInt
+    ccs_OrbitIsLoop (cluster 2 ω (origin 2)) := by
+  set Vc := olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he
+  have hodd : ¬ Even (jec_rayCount (origin 2) Vc) :=
+    pww_origin_rayCount_odd (ω := ω) hfin e he hmatch hqK hqfar γ
+  have hiff : ∀ z, z ∈ cluster 2 ω (origin 2) ↔ ¬ Even (jec_rayCount z Vc) := by
+    intro z
+    obtain ⟨w⟩ := hypercubicLattice_two_reachable (origin 2) z
+    have hK := crossCount_parity (cluster 2 ω (origin 2)) w
+    rw [pww_crossCount_eq_of_bdEdge_match _ _ hmatch w, crossCount_parity,
+      jec_mem_leftRegion, jec_mem_leftRegion] at hK
+    have hO : origin 2 ∈ cluster 2 ω (origin 2) := self_mem_cluster ω (origin 2)
+    tauto
+  exact ⟨_, Vc, fun z hz => (hiff z).mp hz, fun z hz => not_not.mp fun h => hz ((hiff z).mpr h)⟩
 
 end Lattice
 
