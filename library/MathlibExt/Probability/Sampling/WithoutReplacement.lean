@@ -186,8 +186,16 @@ private theorem esymm_le (s : Finset ι) (x : ι → ℝ) (hx : ∀ i ∈ s, 0 �
         mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
 omit [DecidableEq ι] in
-/-- The exponential average bound used by the Chernoff argument. -/
-private theorem avg_exp_le (s : Finset ι) (c : ι → ℝ) {R : ℝ} (hR : 0 < R)
+/-- **The mean of $e^{\theta c_i}$ over a nonempty finite set of numbers in $[0, R]$, $R > 0$, is
+at most $e^{\theta\mu + \theta^2 R^2/8}$, with $\mu$ their mean.** Let $s$ be a nonempty finite set,
+$R > 0$, and $c_i \in [0, R]$ for $i \in s$, with mean $\mu = \frac{1}{|s|}\sum_{i \in s} c_i$.
+Then for every real $\theta$,
+$$\frac{1}{|s|} \sum_{i \in s} e^{\theta c_i} \le e^{\theta \mu + \theta^2 R^2 / 8}.$$
+
+Source: Hoeffding's lemma for the uniform law on the set, from W. Hoeffding, *Probability
+Inequalities for Sums of Bounded Random Variables*, Journal of the American Statistical
+Association 58 (1963). -/
+theorem avg_exp_le (s : Finset ι) (c : ι → ℝ) {R : ℝ} (hR : 0 < R)
     (hc : ∀ i ∈ s, 0 ≤ c i ∧ c i ≤ R) (hs : s.Nonempty) (θ : ℝ) :
     (∑ i ∈ s, Real.exp (θ * c i)) / #s ≤
       Real.exp (θ * ((∑ i ∈ s, c i) / #s) + (θ * R) ^ 2 / 8) := by
