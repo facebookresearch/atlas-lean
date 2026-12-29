@@ -35,6 +35,8 @@ Möbius inversion and the product theorem in algebra form.
 - [Weisner's theorem](sum-mu-top-of-inf-eq-bot.md)
 - [Crosscut theorem](mu-bot-top-eq-sum-crosscut.md)
 - [Crosscut theorem, summed over subsets](mu-bot-top-eq-sum-powerset.md)
+- [Vanishing of the Möbius function when the atoms do not join to the top](mu-bot-top-eq-zero-of-not-join-atoms.md)
+- [Möbius function of a finite distributive lattice](mu-of-finite-distributive-lattice.md)
 
 ## Related topics
 
