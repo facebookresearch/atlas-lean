@@ -35,13 +35,6 @@ open MathlibExt.AlgebraicGeometry.AffinePerfectoidVSite
 open MathlibExt.AlgebraicGeometry.PerfectoidDiamondModels
 open MathlibExt.AlgebraicGeometry.PerfectoidSiteComparison
 
-/-- Let $p$ be a prime and $P$ an affinoid perfectoid of characteristic $p$ (`Affine p`). Then the
-presheaf represented by $P$ on affinoid perfectoids of characteristic $p$ is a sheaf for the
-v-topology. -/
-public theorem_wanted affineRepresentableIsVSheaf
-    (p : ℕ) [Fact p.Prime] (P : Affine p) :
-    Presheaf.IsSheaf (topology p) (yoneda.obj P ⋙ liftTypes)
-
 /-- For a prime $p$, the structure presheaf $(R, R^+) \mapsto R$ on affinoid perfectoids of
 characteristic $p$ is a sheaf for the v-topology. -/
 public theorem_wanted structurePresheafIsVSheaf
