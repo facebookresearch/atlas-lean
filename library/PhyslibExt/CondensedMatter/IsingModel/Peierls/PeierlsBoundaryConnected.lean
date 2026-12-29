@@ -84,6 +84,16 @@ lemma faceBoundaryConnected_of_walks {K : Set (Site 2)} {T : Finset (Site 2)}
   obtain ⟨p, hp⟩ := hwalk f hf g hg
   exact ⟨p.induce (T : Set (Site 2)) hp⟩
 
+private lemma faceBoundaryConnected_of_walks_from {K : Set (Site 2)} {T : Finset (Site 2)}
+    {f : Site 2} (hf : f ∈ T)
+    (hwalk : ∀ {g}, g ∈ T → ∃ p : (faceBoundaryGraph K).Walk f g, ∀ w ∈ p.support, w ∈ T) :
+    FaceBoundaryConnected K T := by
+  rw [FaceBoundaryConnected, SimpleGraph.connected_iff_exists_forall_reachable]
+  refine ⟨⟨f, hf⟩, ?_⟩
+  rintro ⟨g, hg⟩
+  obtain ⟨p, hp⟩ := hwalk hg
+  exact ⟨p.induce (T : Set (Site 2)) hp⟩
+
 /-! ## B. The singleton cluster -/
 
 lemma mem_singletonOrigin (p q : ℤ) :
@@ -212,17 +222,7 @@ lemma singleton_walk_from_00 {v : Site 2} (hv : v ∈ singletonBoundarySupport) 
 lemma singletonOrigin_faceBoundaryConnected :
     FaceBoundaryConnected (↑({origin 2} : Finset (Site 2)) : Set (Site 2))
       singletonBoundarySupport := by
-  apply faceBoundaryConnected_of_walks ⟨_, mem_singletonBoundarySupport_00⟩
-  intro f hf g hg
-  obtain ⟨pf, hpf⟩ := singleton_walk_from_00 hf
-  obtain ⟨pg, hpg⟩ := singleton_walk_from_00 hg
-  refine ⟨pf.reverse.append pg, ?_⟩
-  intro w hw
-  rw [SimpleGraph.Walk.support_append] at hw
-  rcases List.mem_append.mp hw with hwf | hwg
-  · rw [SimpleGraph.Walk.support_reverse, List.mem_reverse] at hwf
-    exact hpf w hwf
-  · exact hpg w (List.mem_of_mem_tail hwg)
+  exact faceBoundaryConnected_of_walks_from mem_singletonBoundarySupport_00 singleton_walk_from_00
 
 lemma support_singletonOrigin_subset :
     (faceBoundaryGraph (↑({origin 2} : Finset (Site 2)) : Set (Site 2))).support
@@ -409,113 +409,52 @@ lemma boxFrame_left_adj (m n : ℕ) (b : ℤ) (h1 : 0 ≤ b + 1) (h2 : b + 1 ≤
   exact ⟨fun ⟨hp, _, _, _⟩ => by omega,
     fun h => absurd ⟨le_refl 0, Nat.cast_nonneg m, h1, h2⟩ h⟩
 
+private lemma boxFrame_side_walk {m n d : ℕ} (side : ℤ → Site 2)
+    (hmem : ∀ a : ℤ, -1 ≤ a → a ≤ d → side a ∈ boxFrame m n)
+    (hadj : ∀ a : ℤ, 0 ≤ a + 1 → a + 1 ≤ d →
+      (faceBoundaryGraph (↑(boxCluster m n) : Set (Site 2))).Adj (side a) (side (a + 1)))
+    {k : ℕ} (hk : k ≤ d + 1) :
+    ∃ p : (faceBoundaryGraph (↑(boxCluster m n) : Set (Site 2))).Walk
+        (side (-1)) (side ((k : ℤ) - 1)), ∀ w ∈ p.support, w ∈ boxFrame m n := by
+  induction k with
+  | zero =>
+    refine ⟨.nil, ?_⟩
+    intro w hw
+    rw [SimpleGraph.Walk.mem_support_nil_iff.mp hw]
+    exact hmem (-1) le_rfl (by omega)
+  | succ j ih =>
+    obtain ⟨p, hp⟩ := ih (by omega)
+    rw [Nat.cast_succ, add_sub_right_comm]
+    refine ⟨p.concat (hadj _ (by omega) (by omega)), ?_⟩
+    intro w hw
+    rw [SimpleGraph.Walk.support_concat, List.mem_append, List.mem_singleton] at hw
+    rcases hw with hw | rfl
+    · exact hp w hw
+    · exact hmem _ (by omega) (by omega)
+
 lemma boxFrame_bottom_walk (m n : ℕ) (k : ℕ) (hk : k ≤ m + 1) :
     ∃ p : (faceBoundaryGraph (↑(boxCluster m n) : Set (Site 2))).Walk
         ![(-1:ℤ), -1] ![(k:ℤ) - 1, -1], ∀ w ∈ p.support, w ∈ boxFrame m n := by
-  induction k with
-  | zero =>
-    refine ⟨SimpleGraph.Walk.nil, ?_⟩
-    intro w hw
-    have hw := SimpleGraph.Walk.mem_support_nil_iff.mp hw
-    rw [hw]
-    exact mem_boxFrame_bottom m n (-1) (le_refl _) (by omega)
-  | succ j ih =>
-    have hj : j ≤ m := by omega
-    obtain ⟨p, hp⟩ := ih (by omega)
-    have hjm : (j:ℤ) ≤ (m:ℤ) := by exact_mod_cast hj
-    have hadj : (faceBoundaryGraph (↑(boxCluster m n) : Set (Site 2))).Adj
-        ![(j:ℤ) - 1, -1] ![(j:ℤ), -1] := by
-      have h := boxFrame_bottom_adj m n ((j:ℤ) - 1) (by omega) (by omega)
-      rwa [show ((j:ℤ) - 1 + 1) = (j:ℤ) from by ring] at h
-    refine ⟨(p.concat hadj).copy rfl (by rw [show (((j + 1 : ℕ):ℤ) - 1) = (j:ℤ) from by
-      push_cast; ring]), ?_⟩
-    intro w hw
-    rw [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_concat, List.mem_append] at hw
-    rcases hw with hw | hw
-    · exact hp w hw
-    · rw [List.mem_singleton] at hw; rw [hw]
-      exact mem_boxFrame_bottom m n (j:ℤ) (by omega) hjm
+  exact boxFrame_side_walk (fun a => ![a, -1]) (mem_boxFrame_bottom m n)
+    (boxFrame_bottom_adj m n) hk
 
 lemma boxFrame_left_walk (m n : ℕ) (k : ℕ) (hk : k ≤ n + 1) :
     ∃ p : (faceBoundaryGraph (↑(boxCluster m n) : Set (Site 2))).Walk
         ![(-1:ℤ), -1] ![(-1:ℤ), (k:ℤ) - 1], ∀ w ∈ p.support, w ∈ boxFrame m n := by
-  induction k with
-  | zero =>
-    refine ⟨SimpleGraph.Walk.nil, ?_⟩
-    intro w hw
-    have hw := SimpleGraph.Walk.mem_support_nil_iff.mp hw
-    rw [hw]
-    exact mem_boxFrame_left m n (-1) (le_refl _) (by omega)
-  | succ j ih =>
-    have hj : j ≤ n := by omega
-    obtain ⟨p, hp⟩ := ih (by omega)
-    have hjn : (j:ℤ) ≤ (n:ℤ) := by exact_mod_cast hj
-    have hadj : (faceBoundaryGraph (↑(boxCluster m n) : Set (Site 2))).Adj
-        ![(-1:ℤ), (j:ℤ) - 1] ![(-1:ℤ), (j:ℤ)] := by
-      have h := boxFrame_left_adj m n ((j:ℤ) - 1) (by omega) (by omega)
-      rwa [show ((j:ℤ) - 1 + 1) = (j:ℤ) from by ring] at h
-    refine ⟨(p.concat hadj).copy rfl (by rw [show (((j + 1 : ℕ):ℤ) - 1) = (j:ℤ) from by
-      push_cast; ring]), ?_⟩
-    intro w hw
-    rw [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_concat, List.mem_append] at hw
-    rcases hw with hw | hw
-    · exact hp w hw
-    · rw [List.mem_singleton] at hw; rw [hw]
-      exact mem_boxFrame_left m n (j:ℤ) (by omega) hjn
+  exact boxFrame_side_walk (fun b => ![-1, b]) (mem_boxFrame_left m n)
+    (boxFrame_left_adj m n) hk
 
 lemma boxFrame_right_walk (m n : ℕ) (k : ℕ) (hk : k ≤ n + 1) :
     ∃ p : (faceBoundaryGraph (↑(boxCluster m n) : Set (Site 2))).Walk
         ![(m:ℤ), -1] ![(m:ℤ), (k:ℤ) - 1], ∀ w ∈ p.support, w ∈ boxFrame m n := by
-  induction k with
-  | zero =>
-    refine ⟨SimpleGraph.Walk.nil, ?_⟩
-    intro w hw
-    have hw := SimpleGraph.Walk.mem_support_nil_iff.mp hw
-    rw [hw]
-    exact mem_boxFrame_right m n (-1) (le_refl _) (by omega)
-  | succ j ih =>
-    have hj : j ≤ n := by omega
-    obtain ⟨p, hp⟩ := ih (by omega)
-    have hjn : (j:ℤ) ≤ (n:ℤ) := by exact_mod_cast hj
-    have hadj : (faceBoundaryGraph (↑(boxCluster m n) : Set (Site 2))).Adj
-        ![(m:ℤ), (j:ℤ) - 1] ![(m:ℤ), (j:ℤ)] := by
-      have h := boxFrame_right_adj m n ((j:ℤ) - 1) (by omega) (by omega)
-      rwa [show ((j:ℤ) - 1 + 1) = (j:ℤ) from by ring] at h
-    refine ⟨(p.concat hadj).copy rfl (by rw [show (((j + 1 : ℕ):ℤ) - 1) = (j:ℤ) from by
-      push_cast; ring]), ?_⟩
-    intro w hw
-    rw [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_concat, List.mem_append] at hw
-    rcases hw with hw | hw
-    · exact hp w hw
-    · rw [List.mem_singleton] at hw; rw [hw]
-      exact mem_boxFrame_right m n (j:ℤ) (by omega) hjn
+  exact boxFrame_side_walk (fun b => ![(m : ℤ), b]) (mem_boxFrame_right m n)
+    (boxFrame_right_adj m n) hk
 
 lemma boxFrame_top_walk (m n : ℕ) (k : ℕ) (hk : k ≤ m + 1) :
     ∃ p : (faceBoundaryGraph (↑(boxCluster m n) : Set (Site 2))).Walk
         ![(-1:ℤ), (n:ℤ)] ![(k:ℤ) - 1, (n:ℤ)], ∀ w ∈ p.support, w ∈ boxFrame m n := by
-  induction k with
-  | zero =>
-    refine ⟨SimpleGraph.Walk.nil, ?_⟩
-    intro w hw
-    have hw := SimpleGraph.Walk.mem_support_nil_iff.mp hw
-    rw [hw]
-    exact mem_boxFrame_top m n (-1) (le_refl _) (by omega)
-  | succ j ih =>
-    have hj : j ≤ m := by omega
-    obtain ⟨p, hp⟩ := ih (by omega)
-    have hjm : (j:ℤ) ≤ (m:ℤ) := by exact_mod_cast hj
-    have hadj : (faceBoundaryGraph (↑(boxCluster m n) : Set (Site 2))).Adj
-        ![(j:ℤ) - 1, (n:ℤ)] ![(j:ℤ), (n:ℤ)] := by
-      have h := boxFrame_top_adj m n ((j:ℤ) - 1) (by omega) (by omega)
-      rwa [show ((j:ℤ) - 1 + 1) = (j:ℤ) from by ring] at h
-    refine ⟨(p.concat hadj).copy rfl (by rw [show (((j + 1 : ℕ):ℤ) - 1) = (j:ℤ) from by
-      push_cast; ring]), ?_⟩
-    intro w hw
-    rw [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_concat, List.mem_append] at hw
-    rcases hw with hw | hw
-    · exact hp w hw
-    · rw [List.mem_singleton] at hw; rw [hw]
-      exact mem_boxFrame_top m n (j:ℤ) (by omega) hjm
+  exact boxFrame_side_walk (fun a => ![a, (n : ℤ)]) (mem_boxFrame_top m n)
+    (boxFrame_top_adj m n) hk
 
 lemma mem_boxFrame_cases (m n : ℕ) (v : Site 2) (hv : v ∈ boxFrame m n) :
     (∃ a : ℤ, -1 ≤ a ∧ a ≤ m ∧ v = ![a, -1]) ∨
@@ -585,17 +524,8 @@ lemma boxFrame_walk_from_corner (m n : ℕ) {v : Site 2} (hv : v ∈ boxFrame m 
 
 lemma boxCluster_faceBoundaryConnected (m n : ℕ) :
     FaceBoundaryConnected (↑(boxCluster m n) : Set (Site 2)) (boxFrame m n) := by
-  apply faceBoundaryConnected_of_walks ⟨_, mem_boxFrame_corner m n⟩
-  intro f hf g hg
-  obtain ⟨pf, hpf⟩ := boxFrame_walk_from_corner m n hf
-  obtain ⟨pg, hpg⟩ := boxFrame_walk_from_corner m n hg
-  refine ⟨pf.reverse.append pg, ?_⟩
-  intro w hw
-  rw [SimpleGraph.Walk.support_append] at hw
-  rcases List.mem_append.mp hw with hwf | hwg
-  · rw [SimpleGraph.Walk.support_reverse, List.mem_reverse] at hwf
-    exact hpf w hwf
-  · exact hpg w (List.mem_of_mem_tail hwg)
+  exact faceBoundaryConnected_of_walks_from (mem_boxFrame_corner m n)
+    (boxFrame_walk_from_corner m n)
 
 lemma straddle_implies_frame (m n : ℕ) (a b : ℤ)
     (hin : (0 ≤ a ∧ a ≤ m ∧ 0 ≤ b ∧ b ≤ n) ∨ (0 ≤ a + 1 ∧ a + 1 ≤ m ∧ 0 ≤ b ∧ b ≤ n) ∨
