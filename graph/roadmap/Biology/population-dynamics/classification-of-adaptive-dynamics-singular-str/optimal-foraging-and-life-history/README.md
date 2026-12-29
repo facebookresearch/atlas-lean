@@ -1,6 +1,7 @@
 # Optimal foraging and life history
 
-- [Charnov's marginal value theorem](charnovs-marginal-value-theorem.md)
+Charnov's marginal value theorem, on the time at which a forager should leave a patch, is in the folder [Marginal Value](../../evolutionary-games-graphs-and-within-host-models/ecological-stochastic-and-evolutionary-models/marginal-value/README.md).
+
 - [Smith–Fretwell optimal offspring size](smith-fretwell-optimal-offspring-size-f-s-f-s-s.md)
 - [Cohen's bet-hedging germination fraction](cohens-bet-hedging-germination-dormancy-favored-iff-s-e-1-y-1.md)
 
