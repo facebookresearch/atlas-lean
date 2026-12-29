@@ -15,6 +15,8 @@ public import MathlibExt.Probability.Distributions.PoissonRace
 public import MathlibExt.Probability.Independence.ProductBlocks
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import Mathlib.Algebra.Order.Floor.Semifield
+import Mathlib.Data.Bool.Count
 
 /-!
 # Converse of the information limit on grids
@@ -190,14 +192,6 @@ private theorem tsum_iidList_count (θ : unitInterval) (b : Bool) (n a : ℕ) :
         rw [e1, e2, e3]
         ring
 
-private theorem count_add_count_not (b : Bool) (l : List Bool) :
-    l.count b + l.count (!b) = l.length := by
-  induction l with
-  | nil => simp
-  | cons c t ih =>
-    rw [List.count_cons, List.count_cons, List.length_cons]
-    cases b <;> cases c <;> simp at ih ⊢ <;> omega
-
 /-- **Counts on one edge.** For the parity `b` of an edge, the numbers of samples equal to `b`
 (agreeing) and to `!b` (disagreeing). -/
 private def edgeCounts (b : Bool) (s : SampleList Bool) : ℕ × ℕ :=
@@ -240,7 +234,7 @@ private theorem edgeLaw_map_edgeCounts (lam : ℝ≥0) (θ : unitInterval) (b : 
     refine tsum_congr fun l => ?_
     rw [iidList_apply]
     by_cases hl : l.length = a + d
-    · have := count_add_count_not b l
+    · have := List.count_add_count_not l b
       by_cases hc : l.count b = a
       · simp [hl, hc]; omega
       · have hc' : ¬ (a, d) = (l.count b, l.count (!b)) := fun h =>
@@ -251,7 +245,7 @@ private theorem edgeLaw_map_edgeCounts (lam : ℝ≥0) (θ : unitInterval) (b : 
     refine tsum_eq_zero_iff.mpr fun l => ?_
     rw [iidList_apply]
     by_cases hl : l.length = n
-    · have := count_add_count_not b l
+    · have := List.count_add_count_not l b
       by_cases hc : (a, d) = (l.count b, l.count (!b))
       · simp only [Prod.mk.injEq] at hc
         exact absurd (by omega) hn
@@ -1547,22 +1541,6 @@ private theorem natCast_pow_two_rpow (k : ℕ) (β : ℝ) :
     (((k ^ 2 : ℕ) : ℝ)) ^ β = (k : ℝ) ^ (2 * β) := by
   rw [Real.rpow_mul (Nat.cast_nonneg k), Real.rpow_two, Nat.cast_pow]
 
-private theorem natCast_div_ge (x s : ℕ) (hs : 0 < s) : (x : ℝ) / s - 1 ≤ ((x / s : ℕ) : ℝ) := by
-  have h := Nat.div_add_mod x s
-  have hlt := Nat.mod_lt x hs
-  have hs' : (0 : ℝ) < s := by exact_mod_cast hs
-  rw [sub_le_iff_le_add, div_le_iff₀ hs']
-  have : (x : ℝ) = s * ((x / s : ℕ) : ℝ) + ((x % s : ℕ) : ℝ) := by exact_mod_cast h.symm
-  have hlt' : ((x % s : ℕ) : ℝ) < s := by exact_mod_cast hlt
-  nlinarith
-
-private theorem natCast_sub_ge (x y : ℕ) : (x : ℝ) - y ≤ ((x - y : ℕ) : ℝ) := by
-  rcases le_total y x with h | h
-  · rw [Nat.cast_sub h]
-  · rw [Nat.sub_eq_zero_of_le h, Nat.cast_zero]
-    have : (x : ℝ) ≤ y := by exact_mod_cast h
-    linarith
-
 private theorem one_sub_two_sqrt_pos {θ : ℝ} (hθ₁ : θ < 1 / 2) :
     0 < 1 - 2 * Real.sqrt (θ * (1 - θ)) := by
   have h : Real.sqrt (θ * (1 - θ)) < 1 / 2 := by
@@ -1596,6 +1574,125 @@ private theorem half_sq_le_card_sub_one {ρ N : ℝ} (hρ : 4 ≤ ρ) (hN : (ρ 
   have h2 : 2 * ρ ≤ ρ ^ 2 / 2 := by nlinarith
   linarith
 
+private theorem grid_log_bounds {k : ℕ} (h3 : 3 ≤ k) : (3 : ℝ) ≤ k ∧ 1 ≤ Real.log k := by
+  have hk : (3 : ℝ) ≤ k := by exact_mod_cast h3
+  exact ⟨hk, le_trans (by linarith [Real.log_three_gt_d9] : 1 ≤ Real.log 3)
+    (Real.log_le_log (by norm_num) hk)⟩
+
+private theorem grid_radius_le {k β ε : ℝ} (hk : 0 < k) (hε : 0 < ε)
+    (h : 64 / ε ≤ k ^ (1 - 2 * β)) : k ^ (2 * β) ≤ ε / 64 * k := by
+  rw [Real.rpow_sub hk, Real.rpow_one, div_le_div_iff₀ hε (by positivity)] at h
+  linarith
+
+private theorem grid_degree_rate_lt {k : ℕ} {ρ θ ε β : ℝ} {lam : ℝ≥0}
+    (hθ₀ : 0 < θ) (hθ₁ : θ < 1 / 2) (hε2 : ε ≤ 1 / 2) (hρ0 : 0 ≤ ρ)
+    (hρle : ρ ≤ ε / 64 * k)
+    (hk : sampleSize (gridGraph k ρ) lam < (1 - ε) * gridThreshold (k ^ 2) β θ) :
+    lam * (((discOffsets ρ).card : ℝ) - 1) * (1 - 2 * Real.sqrt (θ * (1 - θ))) *
+      (1 - ε / 32) ^ 2 < (1 - ε) * (4 * max (1 / 2) (4 * β) * Real.log k) := by
+  set c := 1 - 2 * Real.sqrt (θ * (1 - θ))
+  have hc : 0 < c := one_sub_two_sqrt_pos hθ₁
+  have hR := Nat.floor_le hρ0
+  have hkR : (1 - ε / 32) * k ≤ (k : ℝ) - 2 * ⌊ρ⌋₊ := by linarith
+  have hpos : 0 ≤ (1 - ε / 32) * (k : ℝ) := mul_nonneg (by linarith) (Nat.cast_nonneg _)
+  have h2R : 2 * ⌊ρ⌋₊ ≤ k := by exact_mod_cast (show (2 : ℝ) * ⌊ρ⌋₊ ≤ k by linarith)
+  have hbound := sampleSize_gridGraph_bound hρ0 lam hk h2R
+  rw [gridThreshold_eq hθ₀ (by linarith)] at hbound
+  have hN : 1 ≤ (discOffsets ρ).card := Finset.card_pos.mpr ⟨_, zero_mem_discOffsets hρ0⟩
+  have hNpos : 0 ≤ ((discOffsets ρ).card : ℝ) - 1 := sub_nonneg.mpr (by exact_mod_cast hN)
+  apply lt_of_mul_lt_mul_right _ (sq_nonneg (k : ℝ))
+  calc
+    _ = lam * ((1 - ε / 32) * (k : ℝ)) ^ 2 * (((discOffsets ρ).card : ℝ) - 1) * c := by ring
+    _ ≤ lam * ((k : ℝ) - 2 * ⌊ρ⌋₊) ^ 2 * (((discOffsets ρ).card : ℝ) - 1) * c := by gcongr
+    _ < 2 * ((1 - ε) * (max (1 / 2) (4 * β) * (k : ℝ) ^ 2 * (2 * Real.log k) / c)) * c :=
+      mul_lt_mul_of_pos_right hbound hc
+    _ = _ := by field_simp; ring
+
+private theorem grid_scaled_rate {k a c ρ B lam : ℝ} (hc : 0 < c) (hB : 0 ≤ B)
+    (hlog : Real.log k ≤ k ^ a) (h : lam * (c * ρ ^ 2) ≤ B * Real.log k) :
+    lam * ρ ^ 2 ≤ B / c * k ^ a := by
+  rw [div_mul_eq_mul_div, le_div_iff₀ hc]
+  calc _ = lam * (c * ρ ^ 2) := by ring
+       _ ≤ _ := h.trans (mul_le_mul_of_nonneg_left hlog hB)
+
+private theorem grid_rate_le {k β a t B lam : ℝ} (hk : 0 < k) (ht : 0 < t)
+    (hlam : lam * (k ^ (2 * β)) ^ 2 ≤ B * k ^ a)
+    (hsmall : B * (1 + 32 / t) ≤ k ^ (4 * β - a)) : lam ≤ 1 / (1 + 32 / t) := by
+  rw [Real.rpow_sub hk, le_div_iff₀ (by positivity)] at hsmall
+  rw [sq, ← Real.rpow_add hk, show 2 * β + 2 * β = 4 * β by ring] at hlam
+  apply le_of_mul_le_mul_right _ (show 0 < k ^ (4 * β) by positivity)
+  refine hlam.trans ?_
+  rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+  linarith
+
+private theorem lattice_spacing_bounds {k γ : ℝ} (hk : 1 ≤ k) (hγ : 0 ≤ γ) :
+    0 < ⌈k ^ γ⌉₊ ∧ (⌈k ^ γ⌉₊ : ℝ) ≤ 2 * k ^ γ := by
+  have h := Real.one_le_rpow hk hγ
+  exact ⟨Nat.ceil_pos.mpr (by linarith),
+    (Nat.ceil_lt_add_one (by linarith : 0 ≤ k ^ γ)).le.trans (by linarith)⟩
+
+private theorem lattice_internal_rate_le {k γ ρ a B : ℝ} {lam : ℝ≥0} (hk : 0 < k)
+    (hρ : 2 * k ^ γ ≤ ρ) (hlam : lam * ρ ^ 2 ≤ B * k ^ a) (hB : 9 * B ≤ k ^ (2 * γ - a)) :
+    (lam : ℝ) * (((2 * (⌊ρ⌋₊ / ⌈k ^ γ⌉₊) + 1) ^ 2 : ℕ) : ℝ) ≤ 1 := by
+  have hkγ : 0 < k ^ γ := by positivity
+  have hρ0 : 0 ≤ ρ := by linarith
+  have hRs : ((⌊ρ⌋₊ / ⌈k ^ γ⌉₊ : ℕ) : ℝ) ≤ ρ / k ^ γ :=
+    Nat.cast_div_le.trans (div_le_div₀ hρ0 (Nat.floor_le hρ0) hkγ (Nat.le_ceil _))
+  have hργ : 2 ≤ ρ / k ^ γ := (le_div_iff₀ hkγ).mpr hρ
+  have hside : 2 * ((⌊ρ⌋₊ / ⌈k ^ γ⌉₊ : ℕ) : ℝ) + 1 ≤ 3 * (ρ / k ^ γ) := by linarith
+  rw [Real.rpow_sub hk, le_div_iff₀ (by positivity)] at hB
+  push_cast
+  calc
+    _ ≤ (lam : ℝ) * (3 * (ρ / k ^ γ)) ^ 2 := by gcongr
+    _ = 9 * (lam * ρ ^ 2) / k ^ (2 * γ) := by
+      rw [show 2 * γ = γ + γ by ring, Real.rpow_add hk]; field_simp; ring
+    _ ≤ 1 := by rw [div_le_one (by positivity)]; linarith
+
+private theorem genie_denominator_le {x c k a : ℝ} (hc : 0 < c) (hc1 : c ≤ 1)
+    (hlog1 : 1 ≤ Real.log k) (hlog : Real.log k ≤ k ^ a) (hx : 0 ≤ x)
+    (h : x ≤ 2 * Real.log k / c) : (x + 1) ^ 2 ≤ (3 * k ^ a / c) ^ 2 := by
+  apply pow_le_pow_left₀ (by positivity)
+  rw [le_div_iff₀ hc] at h ⊢
+  linarith
+
+private theorem genie_sum_lower_bound {k δ c a b d e : ℝ} {lam : ℝ≥0} {D J S : ℕ}
+    (hk : 1 ≤ k) (hS : (δ * k ^ b / 8) ^ 2 ≤ (S : ℝ)) (hD : lam * D * c ≤ d * Real.log k)
+    (hden : ((lam : ℝ) * D + 1) ^ 2 ≤ (3 * k ^ a / c) ^ 2) (hJ : (lam : ℝ) * J ≤ 1)
+    (he : e ≤ 2 * b - d - 2 * a) :
+    δ ^ 2 * c ^ 2 * Real.exp (-5) / 576 * k ^ e ≤ (S : ℝ) *
+      (Real.exp (-(lam * D * c) - 4) / ((lam : ℝ) * D + 1) ^ 2 * Real.exp (-(lam : ℝ) * J)) := by
+  have hk0 : 0 < k := by linarith
+  have hpow : k ^ (2 * b - d - 2 * a) = (k ^ b) ^ 2 * k ^ (-d) / (k ^ a) ^ 2 := by
+    rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hk0.le,
+      ← Real.rpow_mul hk0.le, ← Real.rpow_add hk0, ← Real.rpow_sub hk0]
+    ring_nf
+  have hexp : Real.exp (-(d * Real.log k) - 4) = k ^ (-d) * Real.exp (-4) := by
+    rw [Real.rpow_def_of_pos hk0, ← Real.exp_add]; ring_nf
+  have hmono := Real.rpow_le_rpow_of_exponent_le hk he
+  calc
+    _ ≤ δ ^ 2 * c ^ 2 * Real.exp (-5) / 576 * k ^ (2 * b - d - 2 * a) := by gcongr
+    _ = (δ * k ^ b / 8) ^ 2 *
+        (Real.exp (-(d * Real.log k) - 4) / (3 * k ^ a / c) ^ 2 * Real.exp (-1)) := by
+      rw [hpow, hexp, show Real.exp (-5) = Real.exp (-4) * Real.exp (-1) by
+        rw [← Real.exp_add]; norm_num, div_pow (3 * k ^ a) c, div_div_eq_mul_div]
+      ring
+    _ ≤ _ := by gcongr; linarith
+
+private theorem genie_error_le {μ t : ℝ} {lam : ℝ≥0} (ht : 0 < t) (hμ : 16 / t ≤ μ)
+    (hlam : (lam : ℝ) ≤ 1 / (1 + 32 / t)) :
+    2 * (4 / μ + 4 * (Real.exp lam - 1)) ≤ t := by
+  have hμpos : 0 < μ := lt_of_lt_of_le (by positivity) hμ
+  have h1 : 4 / μ ≤ t / 4 := by
+    rw [div_le_iff₀ hμpos]
+    rw [div_le_iff₀ ht] at hμ
+    linarith
+  have hl1 : (lam : ℝ) ≤ 1 := hlam.trans (by
+    rw [div_le_one (by positivity)]; linarith [div_pos (by norm_num : (0 : ℝ) < 32) ht])
+  have hlt : (lam : ℝ) ≤ t / 32 := hlam.trans (by
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    field_simp; linarith)
+  linarith [exp_sub_one_le_two_mul lam.coe_nonneg hl1]
+
 set_option maxHeartbeats 1000000 in
 -- The asymptotic estimates combine many real inequalities in one proof.
 open Classical in
@@ -1612,8 +1709,7 @@ private theorem grid_eventually_ge_interior {θ : unitInterval} (hθ₀ : 0 < (�
       worstCaseError (pairwiseLaw (gridGraph k (((k ^ 2 : ℕ) : ℝ) ^ β)) (lam k) θ) (ψ k) := by
   set c := 1 - 2 * Real.sqrt (θ * (1 - θ)) with hcdef
   have hc : 0 < c := one_sub_two_sqrt_pos hθ₁
-  have hc1 : c ≤ 1 := by
-    have := Real.sqrt_nonneg ((θ : ℝ) * (1 - θ)); linarith
+  have hc1 : c ≤ 1 := sub_le_self _ (by positivity)
   have hmax : max (1 / 2 : ℝ) (4 * β) = 1 / 2 := max_eq_left hβ8
   set γ := β * ε / 4 with hγ
   set a := β * ε / 8 with ha
@@ -1629,7 +1725,7 @@ private theorem grid_eventually_ge_interior {θ : unitInterval} (hθ₀ : 0 < (�
   have e4 : ∀ᶠ k : ℕ in atTop, Real.log k ≤ (k : ℝ) ^ a := eventually_log_le_rpow ha0
   have e5 : ∀ᶠ k : ℕ in atTop, (2 : ℝ) ≤ (k : ℝ) ^ (2 * β - γ) :=
     (tendsto_natCast_rpow_atTop (by nlinarith)).eventually_ge_atTop 2
-  have e6 : ∀ᶠ k : ℕ in atTop, 36 / c ≤ (k : ℝ) ^ (2 * γ - a) :=
+  have e6 : ∀ᶠ k : ℕ in atTop, 9 * (4 / c) ≤ (k : ℝ) ^ (2 * γ - a) :=
     (tendsto_natCast_rpow_atTop (by nlinarith)).eventually_ge_atTop _
   have e7 : ∀ᶠ k : ℕ in atTop, (8 : ℝ) ≤ (k : ℝ) ^ (1 - γ) :=
     (tendsto_natCast_rpow_atTop (by nlinarith)).eventually_ge_atTop 8
@@ -1644,63 +1740,22 @@ private theorem grid_eventually_ge_interior {θ : unitInterval} (hθ₀ : 0 < (�
   set R := ⌊ρ⌋₊ with hR
   set N := (discOffsets ρ).card with hN
   set s := ⌈(k : ℝ) ^ γ⌉₊ with hs
+  obtain ⟨hkr, hlog1⟩ := grid_log_bounds h3
   have hk0 : 0 < k := by omega
-  have hkr : (3 : ℝ) ≤ k := by exact_mod_cast h3
   have hk1 : (1 : ℝ) ≤ k := by linarith
   have hkpos : (0 : ℝ) < k := by linarith
-  have hlog1 : 1 ≤ Real.log k := by
-    rw [← Real.log_exp 1]
-    exact Real.log_le_log (Real.exp_pos 1) (by linarith [Real.exp_one_lt_three])
   rw [← hρ] at hρ10
   have hρ0 : 0 ≤ ρ := by linarith
   have hRle : (R : ℝ) ≤ ρ := Nat.floor_le hρ0
-  have hkγ1 : (1 : ℝ) ≤ (k : ℝ) ^ γ := Real.one_le_rpow hk1 hγ0.le
-  have hsplit : (k : ℝ) ^ (2 * β) * (k : ℝ) ^ (1 - 2 * β) = k := by
-    rw [← Real.rpow_add hkpos]; norm_num
-  have hρle : ρ ≤ ε / 64 * k := by
-    have h1 : ρ * (k : ℝ) ^ (1 - 2 * β) = k := by rw [hρ]; exact hsplit
-    have h2 : ρ * (64 / ε) ≤ k :=
-      calc ρ * (64 / ε) ≤ ρ * (k : ℝ) ^ (1 - 2 * β) := mul_le_mul_of_nonneg_left hk12 hρ0
-        _ = k := h1
-    have h3 : ρ * (64 / ε) * (ε / 64) = ρ := by field_simp
-    have h4 : ρ * (64 / ε) * (ε / 64) ≤ k * (ε / 64) :=
-      mul_le_mul_of_nonneg_right h2 (by positivity)
-    linarith
+  have hρle : ρ ≤ ε / 64 * k := by rw [hρ]; exact grid_radius_le hkpos hε hk12
   have hεk : ε * k ≤ 1 / 2 * k := mul_le_mul_of_nonneg_right hε2 hkpos.le
-  have h2R : 2 * R ≤ k := by
-    have : (2 * R : ℝ) ≤ k := by linarith
-    exact_mod_cast this
   have hN1 : ρ ^ 2 / 2 ≤ (N : ℝ) - 1 :=
     half_sq_le_card_sub_one (by linarith) (sq_sub_one_le_card_discOffsets (by linarith))
   have hNge1 : 1 ≤ N := Finset.card_pos.mpr ⟨_, zero_mem_discOffsets hρ0⟩
   -- the hypothesis
-  have hbound := sampleSize_gridGraph_bound hρ0 (lam k) hk h2R
-  rw [gridThreshold_eq hθ₀ (by linarith) k β, hmax] at hbound
-  have hl0 : (0 : ℝ) ≤ lam k := (lam k).coe_nonneg
-  have hkR : (1 - ε / 32) * k ≤ (k : ℝ) - 2 * R := by linarith
   have hX : ((lam k : ℝ) * ((N : ℝ) - 1)) * c < (2 - ε) * Real.log k := by
-    have hpos1 : 0 < (1 - ε / 32) * (k : ℝ) := mul_pos (by linarith) hkpos
-    have hsq : ((1 - ε / 32) * (k : ℝ)) ^ 2 ≤ ((k : ℝ) - 2 * R) ^ 2 :=
-      pow_le_pow_left₀ hpos1.le hkR 2
-    have hNpos : 0 ≤ (N : ℝ) - 1 := le_trans (by positivity) hN1
-    have h1 : (lam k : ℝ) * ((1 - ε / 32) * k) ^ 2 * ((N : ℝ) - 1) ≤
-        lam k * ((k : ℝ) - 2 * R) ^ 2 * ((N : ℝ) - 1) := by gcongr
-    have h2 := lt_of_le_of_lt h1 hbound
-    have h3 : (lam k : ℝ) * ((1 - ε / 32) * k) ^ 2 * ((N : ℝ) - 1) * c <
-        (1 - ε) * (2 * Real.log k) * (k : ℝ) ^ 2 := by
-      have hr : 2 * ((1 - ε) * (1 / 2 * (k : ℝ) ^ 2 * (2 * Real.log k) / c)) * c =
-          (1 - ε) * (2 * Real.log k) * (k : ℝ) ^ 2 := by field_simp
-      rw [← hr]
-      exact mul_lt_mul_of_pos_right h2 hc
-    have hk2 : (0 : ℝ) < (k : ℝ) ^ 2 := by positivity
-    have h4 : ((lam k : ℝ) * ((N : ℝ) - 1) * c) * (1 - ε / 32) ^ 2 <
-        (1 - ε) * (2 * Real.log k) := by
-      have : ((lam k : ℝ) * ((N : ℝ) - 1) * c) * (1 - ε / 32) ^ 2 * (k : ℝ) ^ 2 <
-          (1 - ε) * (2 * Real.log k) * (k : ℝ) ^ 2 := by
-        calc ((lam k : ℝ) * ((N : ℝ) - 1) * c) * (1 - ε / 32) ^ 2 * (k : ℝ) ^ 2
-            = (lam k : ℝ) * ((1 - ε / 32) * k) ^ 2 * ((N : ℝ) - 1) * c := by ring
-          _ < _ := h3
-      exact lt_of_mul_lt_mul_right this hk2.le
+    have h4 := grid_degree_rate_lt hθ₀ hθ₁ hε2 hρ0 hρle hk
+    rw [hmax, show (4 : ℝ) * (1 / 2) = 2 by norm_num] at h4
     have hfac : (1 - ε) ≤ (1 - ε / 2) * (1 - ε / 32) ^ 2 := one_sub_le_factor hε hε2
     have hpos2 : 0 < (1 - ε / 32) ^ 2 := pow_pos (by linarith) 2
     have h5 : ((lam k : ℝ) * ((N : ℝ) - 1) * c) * (1 - ε / 32) ^ 2 <
@@ -1719,65 +1774,21 @@ private theorem grid_eventually_ge_interior {θ : unitInterval} (hθ₀ : 0 < (�
     have : ε * Real.log k ≥ 0 := mul_nonneg hε.le hlogpos
     linarith
   -- rate bound
-  have hρsq : ρ ^ 2 = (k : ℝ) ^ (4 * β) := by
-    rw [hρ, sq, ← Real.rpow_add hkpos]; ring_nf
-  have hρpos : 0 < ρ := by linarith
   have hlam1 : (lam k : ℝ) * (c * ρ ^ 2) ≤ 4 * Real.log k := by
     have h1 : (lam k : ℝ) * (ρ ^ 2 / 2) * c ≤ (lam k : ℝ) * ((N : ℝ) - 1) * c := by gcongr
     have : ε * Real.log k ≥ 0 := mul_nonneg hε.le hlogpos
     linarith [h1, hX]
-  have hlam : (lam k : ℝ) ≤ 4 * Real.log k / (c * ρ ^ 2) := by
-    rw [le_div_iff₀ (by positivity)]; linarith
-  have hk4 : (k : ℝ) ^ (4 * β) = (k : ℝ) ^ (4 * β - a) * (k : ℝ) ^ a := by
-    rw [← Real.rpow_add hkpos]; ring_nf
-  have hkpow : 0 < (k : ℝ) ^ (4 * β - a) := Real.rpow_pos_of_pos hkpos _
-  have hkapos : 0 < (k : ℝ) ^ a := Real.rpow_pos_of_pos hkpos _
-  have hlamsmall : (lam k : ℝ) ≤ 1 / (1 + 32 / t) := by
-    calc (lam k : ℝ) ≤ 4 * Real.log k / (c * ρ ^ 2) := hlam
-      _ ≤ 4 * (k : ℝ) ^ a / (c * ρ ^ 2) := by gcongr
-      _ = 4 / c / (k : ℝ) ^ (4 * β - a) := by
-          rw [hρsq, hk4]; field_simp
-      _ ≤ 4 / c / (4 / c * (1 + 32 / t)) := by gcongr
-      _ = 1 / (1 + 32 / t) := by field_simp
-  have hlam_one : (lam k : ℝ) ≤ 1 := hlamsmall.trans (by
-    rw [div_le_one (by positivity)]; linarith [div_pos (by norm_num : (0:ℝ) < 32) ht])
-  have hlam_t : (lam k : ℝ) ≤ t / 32 := hlamsmall.trans (by
-    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-    field_simp; linarith)
+  have hlam := grid_scaled_rate hc (by norm_num) hlog hlam1
+  have hlamsmall := grid_rate_le hkpos ht (hρ ▸ hlam) hlamk
   -- lattice spacing
   have hkγpos : 0 < (k : ℝ) ^ γ := Real.rpow_pos_of_pos hkpos _
-  have hs_ge : (k : ℝ) ^ γ ≤ s := Nat.le_ceil _
-  have hs_pos : 0 < s := Nat.ceil_pos.mpr hkγpos
-  have hs_le : (s : ℝ) ≤ 2 * (k : ℝ) ^ γ :=
-    (Nat.ceil_lt_add_one hkγpos.le).le.trans (by linarith)
+  obtain ⟨hs_pos, hs_le⟩ := lattice_spacing_bounds hk1 hγ0.le
   have hkγρ : 2 * (k : ℝ) ^ γ ≤ ρ := by
     have h1 : (k : ℝ) ^ (2 * β - γ) * (k : ℝ) ^ γ = ρ := by
       rw [hρ, ← Real.rpow_add hkpos]; ring_nf
     rw [← h1]; exact mul_le_mul_of_nonneg_right hkγ hkγpos.le
   -- internal edges
-  have hRs : ((R / s : ℕ) : ℝ) ≤ ρ / (k : ℝ) ^ γ :=
-    Nat.cast_div_le.trans (div_le_div₀ hρ0 hRle hkγpos hs_ge)
-  have hργ : 2 ≤ ρ / (k : ℝ) ^ γ := by rw [le_div_iff₀ hkγpos]; linarith
-  have hJ : (((2 * (R / s) + 1) ^ 2 : ℕ) : ℝ) ≤ 9 * ρ ^ 2 / (k : ℝ) ^ (2 * γ) := by
-    have hk2γ : (k : ℝ) ^ (2 * γ) = ((k : ℝ) ^ γ) ^ 2 := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul hkpos.le]; ring_nf
-    rw [hk2γ]
-    push_cast
-    have h1 : 2 * ((R / s : ℕ) : ℝ) + 1 ≤ 3 * (ρ / (k : ℝ) ^ γ) := by linarith
-    calc (2 * ((R / s : ℕ) : ℝ) + 1) ^ 2 ≤ (3 * (ρ / (k : ℝ) ^ γ)) ^ 2 :=
-          pow_le_pow_left₀ (by positivity) h1 2
-      _ = 9 * ρ ^ 2 / ((k : ℝ) ^ γ) ^ 2 := by field_simp; ring
-  have hlamJ : (lam k : ℝ) * (((2 * (R / s) + 1) ^ 2 : ℕ) : ℝ) ≤ 1 := by
-    have hk2γ' : (k : ℝ) ^ (2 * γ) = (k : ℝ) ^ (2 * γ - a) * (k : ℝ) ^ a := by
-      rw [← Real.rpow_add hkpos]; ring_nf
-    have hkp : 0 < (k : ℝ) ^ (2 * γ - a) := Real.rpow_pos_of_pos hkpos _
-    calc (lam k : ℝ) * (((2 * (R / s) + 1) ^ 2 : ℕ) : ℝ)
-        ≤ (4 * Real.log k / (c * ρ ^ 2)) * (9 * ρ ^ 2 / (k : ℝ) ^ (2 * γ)) := by
-          gcongr
-      _ = 36 * Real.log k / (c * (k : ℝ) ^ (2 * γ)) := by field_simp; ring
-      _ ≤ 36 * (k : ℝ) ^ a / (c * (k : ℝ) ^ (2 * γ)) := by gcongr
-      _ = 36 / c / (k : ℝ) ^ (2 * γ - a) := by rw [hk2γ']; field_simp
-      _ ≤ 1 := by rw [div_le_one hkp]; exact hlamJk
+  have hlamJ := lattice_internal_rate_le hkpos hkγρ hlam hlamJk
   -- size of the sublattice
   set A := latticeCoords k s R (k - 1 - R) with hA
   have hR1 : R + 1 ≤ k := by
@@ -1786,10 +1797,11 @@ private theorem grid_eventually_ge_interior {θ : unitInterval} (hθ₀ : 0 < (�
   have hAcard := le_card_latticeCoords (a := R) hs_pos (show k - 1 - R < k by omega)
   have hAcard' : (k : ℝ) ^ (1 - γ) / 8 ≤ A.card := by
     have h1 : ((k - 1 - R) / s - R / s : ℕ) ≤ A.card := hAcard
-    have h2 : (((k - 1 - R) / s : ℕ) : ℝ) - ((R / s : ℕ) : ℝ) ≤ A.card :=
-      (natCast_sub_ge _ _).trans (by exact_mod_cast h1)
-    have h3 : (((k - 1 - R : ℕ) : ℝ)) / s - 1 ≤ (((k - 1 - R) / s : ℕ) : ℝ) :=
-      natCast_div_ge _ _ hs_pos
+    have h2 : (((k - 1 - R) / s : ℕ) : ℝ) - ((R / s : ℕ) : ℝ) ≤ A.card := by
+      rw [sub_le_iff_le_add]
+      exact_mod_cast (show (k - 1 - R) / s ≤ A.card + R / s by omega)
+    have h3 := (Nat.sub_one_lt_floor (((k - 1 - R : ℕ) : ℝ) / s)).le
+    rw [Nat.floor_div_eq_div] at h3
     have h4 : (((k - 1 - R : ℕ) : ℝ)) = (k : ℝ) - 1 - R := by
       rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; push_cast; ring
     have h5 : ((R / s : ℕ) : ℝ) ≤ R / s := Nat.cast_div_le
@@ -1818,58 +1830,18 @@ private theorem grid_eventually_ge_interior {θ : unitInterval} (hθ₀ : 0 < (�
   have hμle : μ₀ ≤ ((A ×ˢ A).card : ℝ) *
       (Real.exp (-((lam k : ℝ) * D * c) - 4) / ((lam k : ℝ) * D + 1) ^ 2 *
         Real.exp (-(lam k : ℝ) * (((2 * (R / s) + 1) ^ 2 : ℕ) : ℝ))) := by
-    have hE1 : Real.exp (-((2 - ε) * Real.log k) - 4) ≤ Real.exp (-((lam k : ℝ) * D * c) - 4) :=
-      Real.exp_le_exp.mpr (by linarith)
-    have hE2 : ((lam k : ℝ) * D + 1) ^ 2 ≤ (3 * (k : ℝ) ^ a / c) ^ 2 := by
-      apply pow_le_pow_left₀ (by positivity)
-      have h1 : 1 ≤ Real.log k / c := by rw [le_div_iff₀ hc]; linarith
-      have h2 : Real.log k / c ≤ (k : ℝ) ^ a / c := by gcongr
-      calc (lam k : ℝ) * D + 1 ≤ 2 * Real.log k / c + 1 := by linarith
-        _ ≤ 3 * (Real.log k / c) := by rw [mul_div_assoc]; linarith
-        _ ≤ 3 * ((k : ℝ) ^ a / c) := by linarith
-        _ = 3 * (k : ℝ) ^ a / c := by ring
-    have hE3 : Real.exp (-1) ≤ Real.exp (-(lam k : ℝ) * (((2 * (R / s) + 1) ^ 2 : ℕ) : ℝ)) :=
-      Real.exp_le_exp.mpr (by linarith)
-    have hexp : Real.exp (-((2 - ε) * Real.log k) - 4) =
-        (k : ℝ) ^ (-(2 - ε)) * Real.exp (-4) := by
-      rw [Real.rpow_def_of_pos hkpos, ← Real.exp_add]; ring_nf
-    have hpow : ((k : ℝ) ^ (1 - γ)) ^ 2 * (k : ℝ) ^ (-(2 - ε)) / ((k : ℝ) ^ a) ^ 2 =
-        (k : ℝ) ^ (ε - 2 * γ - 2 * a) := by
-      rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hkpos.le,
-        ← Real.rpow_mul hkpos.le, ← Real.rpow_add hkpos, ← Real.rpow_sub hkpos]
-      ring_nf
-    have hexpo : ε / 2 ≤ ε - 2 * γ - 2 * a := by
+    have hden := genie_denominator_le hc hc1 hlog1 hlog (by positivity) hlamD'
+    have hexpo : ε / 2 ≤ 2 * (1 - γ) - (2 - ε) - 2 * a := by
       have : β * ε ≤ 1 / 8 * ε := mul_le_mul_of_nonneg_right (by linarith) hε.le
       rw [hγ, ha]; linarith
-    have hmono : (k : ℝ) ^ (ε / 2) ≤ (k : ℝ) ^ (ε - 2 * γ - 2 * a) :=
-      Real.rpow_le_rpow_of_exponent_le hk1 hexpo
-    calc μ₀ = C * (k : ℝ) ^ (ε / 2) := rfl
-      _ ≤ C * (k : ℝ) ^ (ε - 2 * γ - 2 * a) := by gcongr
-      _ = ((k : ℝ) ^ (1 - γ) / 8) ^ 2 *
-          ((k : ℝ) ^ (-(2 - ε)) * Real.exp (-4) / (3 * (k : ℝ) ^ a / c) ^ 2 * Real.exp (-1)) := by
-          rw [← hpow, hC]
-          have : Real.exp (-5) = Real.exp (-4) * Real.exp (-1) := by
-            rw [← Real.exp_add]; norm_num
-          rw [this]
-          field_simp
-          ring
-      _ ≤ ((A ×ˢ A).card : ℝ) *
-          (Real.exp (-((lam k : ℝ) * D * c) - 4) / ((lam k : ℝ) * D + 1) ^ 2 *
-            Real.exp (-(lam k : ℝ) * (((2 * (R / s) + 1) ^ 2 : ℕ) : ℝ))) := by
-          rw [← hexp]
-          gcongr
+    have hS : (1 * (k : ℝ) ^ (1 - γ) / 8) ^ 2 ≤ ((A ×ˢ A).card : ℝ) := by
+      rwa [one_mul]
+    simpa only [one_pow, one_mul] using genie_sum_lower_bound hk1 hS hlamD hden hlamJ hexpo
   have hK : 2 * (K₀ : ℝ) ≤ μ₀ := (le_max_left _ _).trans hμk
   have hwce := wce_ge_of_lattice hk0 hρ0 (lam k) (by linarith) s R (k - 1 - R) D hs_pos hD K₀
     hμ₀pos hK hμle (ψ k)
-  have hfin : 2 * (4 / μ₀ + 4 * (Real.exp (lam k) - 1)) ≤ t := by
-    have h1 : 16 / t ≤ μ₀ := (le_max_right _ _).trans hμk
-    have h2 : 4 / μ₀ ≤ t / 4 := by
-      rw [div_le_iff₀ hμ₀pos]
-      rw [div_le_iff₀ ht] at h1
-      linarith
-    have h3 : Real.exp (lam k) - 1 ≤ 2 * (lam k : ℝ) := exp_sub_one_le_two_mul hl0 hlam_one
-    linarith
-  linarith
+  have hfin := genie_error_le ht ((le_max_right _ _).trans hμk) hlamsmall
+  exact le_trans (sub_le_sub_left hfin _) hwce
 
 private theorem one_sub_mul_le_factor {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) :
     (1 - ε) * (1 + ε / 2) ≤ (1 - ε / 4) * (1 - ε / 32) ^ 2 := by
@@ -1901,7 +1873,7 @@ private theorem corner_bound_at {θ : unitInterval} (hθ₀ : 0 < (θ : ℝ))
     (h3 : 3 ≤ k) (hρ10 : 10 / (4 * (ε / 40)) + 10 ≤ (k : ℝ) ^ (2 * β))
     (hk12 : 64 / ε ≤ (k : ℝ) ^ (1 - 2 * β)) (hlog : Real.log k ≤ (k : ℝ) ^ (β * ε / 16))
     (hkγ : 8 / (ε / 40) ≤ (k : ℝ) ^ (2 * β - β * ε / 4))
-    (hlamJk : 144 / (1 - 2 * Real.sqrt (θ * (1 - θ))) ≤
+    (hlamJk : 9 * (16 / (1 - 2 * Real.sqrt (θ * (1 - θ)))) ≤
       (k : ℝ) ^ (2 * (β * ε / 4) - β * ε / 16))
     (hμk : max (2 * (K₀ : ℝ)) (16 / t) ≤ (ε / 40) ^ 2 * (1 - 2 * Real.sqrt (θ * (1 - θ))) ^ 2 *
       Real.exp (-5) / 576 * (k : ℝ) ^ (β * ε / 4))
@@ -1911,8 +1883,7 @@ private theorem corner_bound_at {θ : unitInterval} (hθ₀ : 0 < (θ : ℝ))
     1 - 2 / ((K₀ : ℝ) + 1) - t ≤ worstCaseError (pairwiseLaw (gridGraph k ρ) lamk θ) ψk := by
   set c := 1 - 2 * Real.sqrt (θ * (1 - θ)) with hcdef
   have hc : 0 < c := one_sub_two_sqrt_pos hθ₁
-  have hc1 : c ≤ 1 := by
-    have := Real.sqrt_nonneg ((θ : ℝ) * (1 - θ)); linarith
+  have hc1 : c ≤ 1 := sub_le_self _ (by positivity)
   have hmax : max (1 / 2 : ℝ) (4 * β) = 4 * β := max_eq_right hβ8.le
   set δ := ε / 40 with hδ
   have hδ0 : 0 < δ := by positivity
@@ -1920,75 +1891,33 @@ private theorem corner_bound_at {θ : unitInterval} (hθ₀ : 0 < (θ : ℝ))
   set γ := β * ε / 4 with hγ
   set a := β * ε / 16 with ha
   have hγ0 : 0 < γ := by positivity
-  have ha0 : 0 < a := by positivity
   set C := δ ^ 2 * c ^ 2 * Real.exp (-5) / 576 with hC
   have hC0 : 0 < C := by positivity
   set R := ⌊ρ⌋₊ with hR
   set N := (discOffsets ρ).card with hN
   set s := ⌈(k : ℝ) ^ γ⌉₊ with hs
   set T := ⌊δ * ρ⌋₊ with hT
+  obtain ⟨hkr, hlog1⟩ := grid_log_bounds h3
   have hk0 : 0 < k := by omega
-  have hkr : (3 : ℝ) ≤ k := by exact_mod_cast h3
   have hk1 : (1 : ℝ) ≤ k := by linarith
   have hkpos : (0 : ℝ) < k := by linarith
-  have hlog1 : 1 ≤ Real.log k := by
-    rw [← Real.log_exp 1]
-    exact Real.log_le_log (Real.exp_pos 1) (by linarith [Real.exp_one_lt_three])
   rw [← hρ] at hρ10
   have h4δ : 0 ≤ 10 / (4 * δ) := by positivity
   have hρ0 : 0 ≤ ρ := by linarith
   have hρ1 : 10 ≤ ρ := by linarith
   have hRle : (R : ℝ) ≤ ρ := Nat.floor_le hρ0
   have hTle : (T : ℝ) ≤ δ * ρ := Nat.floor_le (by positivity)
-  have hTge : δ * ρ - 1 ≤ (T : ℝ) := by
-    have := Nat.lt_floor_add_one (δ * ρ); linarith
-  have hkγ1 : (1 : ℝ) ≤ (k : ℝ) ^ γ := Real.one_le_rpow hk1 hγ0.le
-  have hsplit : (k : ℝ) ^ (2 * β) * (k : ℝ) ^ (1 - 2 * β) = k := by
-    rw [← Real.rpow_add hkpos]; norm_num
-  have hρle : ρ ≤ ε / 64 * k := by
-    have h1 : ρ * (k : ℝ) ^ (1 - 2 * β) = k := by rw [hρ]; exact hsplit
-    have h2 : ρ * (64 / ε) ≤ k :=
-      calc ρ * (64 / ε) ≤ ρ * (k : ℝ) ^ (1 - 2 * β) := mul_le_mul_of_nonneg_left hk12 hρ0
-        _ = k := h1
-    have h3 : ρ * (64 / ε) * (ε / 64) = ρ := by field_simp
-    have h4 : ρ * (64 / ε) * (ε / 64) ≤ k * (ε / 64) :=
-      mul_le_mul_of_nonneg_right h2 (by positivity)
-    linarith
+  have hTge : δ * ρ - 1 ≤ (T : ℝ) := (Nat.sub_one_lt_floor _).le
+  have hρle : ρ ≤ ε / 64 * k := by rw [hρ]; exact grid_radius_le hkpos hε hk12
   have hεk : ε * k ≤ 1 / 2 * k := mul_le_mul_of_nonneg_right hε2 hkpos.le
-  have h2R : 2 * R ≤ k := by
-    have : (2 * R : ℝ) ≤ k := by linarith
-    exact_mod_cast this
   have hNsq := sq_sub_one_le_card_discOffsets (ρ := ρ) (by linarith)
   have hN2 : ρ ^ 2 - 2 * ρ ≤ (N : ℝ) - 1 := by nlinarith [hNsq]
   have hN1 : ρ ^ 2 / 2 ≤ (N : ℝ) - 1 := half_sq_le_card_sub_one (by linarith) hNsq
-  have hNge1 : 1 ≤ N := Finset.card_pos.mpr ⟨_, zero_mem_discOffsets hρ0⟩
-  -- the hypothesis
-  have hbound := sampleSize_gridGraph_bound hρ0 lamk hk h2R
-  rw [gridThreshold_eq hθ₀ (by linarith) k β, hmax] at hbound
-  have hl0 : (0 : ℝ) ≤ lamk := lamk.coe_nonneg
-  have hkR : (1 - ε / 32) * k ≤ (k : ℝ) - 2 * R := by linarith
   have hX : ((lamk : ℝ) * ((N : ℝ) - 1)) * c * (1 - ε / 32) ^ 2 <
       (1 - ε) * (16 * β * Real.log k) := by
-    have hpos1 : 0 < (1 - ε / 32) * (k : ℝ) := mul_pos (by linarith) hkpos
-    have hsq : ((1 - ε / 32) * (k : ℝ)) ^ 2 ≤ ((k : ℝ) - 2 * R) ^ 2 :=
-      pow_le_pow_left₀ hpos1.le hkR 2
-    have hNpos : 0 ≤ (N : ℝ) - 1 := le_trans (by positivity) hN1
-    have h1 : (lamk : ℝ) * ((1 - ε / 32) * k) ^ 2 * ((N : ℝ) - 1) ≤
-        lamk * ((k : ℝ) - 2 * R) ^ 2 * ((N : ℝ) - 1) := by gcongr
-    have h2 := lt_of_le_of_lt h1 hbound
-    have h3 : (lamk : ℝ) * ((1 - ε / 32) * k) ^ 2 * ((N : ℝ) - 1) * c <
-        (1 - ε) * (16 * β * Real.log k) * (k : ℝ) ^ 2 := by
-      have hr : 2 * ((1 - ε) * (4 * β * (k : ℝ) ^ 2 * (2 * Real.log k) / c)) * c =
-          (1 - ε) * (16 * β * Real.log k) * (k : ℝ) ^ 2 := by field_simp; ring
-      rw [← hr]
-      exact mul_lt_mul_of_pos_right h2 hc
-    have hk2 : (0 : ℝ) < (k : ℝ) ^ 2 := by positivity
-    have : ((lamk : ℝ) * ((N : ℝ) - 1) * c) * (1 - ε / 32) ^ 2 * (k : ℝ) ^ 2 <
-        (1 - ε) * (16 * β * Real.log k) * (k : ℝ) ^ 2 := by
-      calc ((lamk : ℝ) * ((N : ℝ) - 1) * c) * (1 - ε / 32) ^ 2 * (k : ℝ) ^ 2
-          = (lamk : ℝ) * ((1 - ε / 32) * k) ^ 2 * ((N : ℝ) - 1) * c := by ring
-        _ < _ := h3
-    exact lt_of_mul_lt_mul_right this hk2.le
+    have h := grid_degree_rate_lt hθ₀ hθ₁ hε2 hρ0 hρle hk
+    rw [hmax, show 4 * (4 * β) = 16 * β by ring] at h
+    exact h
   have hpos2 : 0 < (1 - ε / 32) ^ 2 := pow_pos (by linarith) 2
   have hlogpos : 0 ≤ Real.log k := by linarith
   -- degree parameter
@@ -2040,9 +1969,6 @@ private theorem corner_bound_at {θ : unitInterval} (hθ₀ : 0 < (θ : ℝ))
         _ ≤ 2 * Real.log k := mul_le_mul_of_nonneg_right (by linarith) hlogpos
     exact hlamD.trans h1
   -- rate bound
-  have hρsq : ρ ^ 2 = (k : ℝ) ^ (4 * β) := by
-    rw [hρ, sq, ← Real.rpow_add hkpos]; ring_nf
-  have hρpos : 0 < ρ := by linarith
   have hlam1 : (lamk : ℝ) * (c * ρ ^ 2) ≤ 16 * Real.log k := by
     have h1 : (lamk : ℝ) * (ρ ^ 2 / 2) * c ≤ (lamk : ℝ) * ((N : ℝ) - 1) * c := by gcongr
     have hfac := one_sub_le_factor hε hε2
@@ -2059,30 +1985,11 @@ private theorem corner_bound_at {θ : unitInterval} (hθ₀ : 0 < (θ : ℝ))
         _ = _ := by ring
     have h3 := le_of_mul_le_mul_right h2 hpos2
     linarith
-  have hlam : (lamk : ℝ) ≤ 16 * Real.log k / (c * ρ ^ 2) := by
-    rw [le_div_iff₀ (by positivity)]; linarith
-  have hk4 : (k : ℝ) ^ (4 * β) = (k : ℝ) ^ (4 * β - a) * (k : ℝ) ^ a := by
-    rw [← Real.rpow_add hkpos]; ring_nf
-  have hkpow : 0 < (k : ℝ) ^ (4 * β - a) := Real.rpow_pos_of_pos hkpos _
-  have hkapos : 0 < (k : ℝ) ^ a := Real.rpow_pos_of_pos hkpos _
-  have hlamsmall : (lamk : ℝ) ≤ 1 / (1 + 32 / t) := by
-    calc (lamk : ℝ) ≤ 16 * Real.log k / (c * ρ ^ 2) := hlam
-      _ ≤ 16 * (k : ℝ) ^ a / (c * ρ ^ 2) := by gcongr
-      _ = 16 / c / (k : ℝ) ^ (4 * β - a) := by
-          rw [hρsq, hk4]; field_simp
-      _ ≤ 16 / c / (16 / c * (1 + 32 / t)) := by gcongr
-      _ = 1 / (1 + 32 / t) := by field_simp
-  have hlam_one : (lamk : ℝ) ≤ 1 := hlamsmall.trans (by
-    rw [div_le_one (by positivity)]; linarith [div_pos (by norm_num : (0:ℝ) < 32) ht])
-  have hlam_t : (lamk : ℝ) ≤ t / 32 := hlamsmall.trans (by
-    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-    field_simp; linarith)
+  have hlam := grid_scaled_rate hc (by norm_num) hlog hlam1
+  have hlamsmall := grid_rate_le hkpos ht (hρ ▸ hlam) hlamk
   -- lattice spacing
   have hkγpos : 0 < (k : ℝ) ^ γ := Real.rpow_pos_of_pos hkpos _
-  have hs_ge : (k : ℝ) ^ γ ≤ s := Nat.le_ceil _
-  have hs_pos : 0 < s := Nat.ceil_pos.mpr hkγpos
-  have hs_le : (s : ℝ) ≤ 2 * (k : ℝ) ^ γ :=
-    (Nat.ceil_lt_add_one hkγpos.le).le.trans (by linarith)
+  obtain ⟨hs_pos, hs_le⟩ := lattice_spacing_bounds hk1 hγ0.le
   have hργk : ρ = (k : ℝ) ^ (2 * β - γ) * (k : ℝ) ^ γ := by
     rw [hρ, ← Real.rpow_add hkpos]; ring_nf
   have hkγρ : 2 * (k : ℝ) ^ γ ≤ ρ := by
@@ -2091,29 +1998,7 @@ private theorem corner_bound_at {θ : unitInterval} (hθ₀ : 0 < (θ : ℝ))
       linarith
     rw [hργk]; exact mul_le_mul_of_nonneg_right h8 hkγpos.le
   -- internal edges
-  have hRs : ((R / s : ℕ) : ℝ) ≤ ρ / (k : ℝ) ^ γ :=
-    Nat.cast_div_le.trans (div_le_div₀ hρ0 hRle hkγpos hs_ge)
-  have hργ : 2 ≤ ρ / (k : ℝ) ^ γ := by rw [le_div_iff₀ hkγpos]; linarith
-  have hJ : (((2 * (R / s) + 1) ^ 2 : ℕ) : ℝ) ≤ 9 * ρ ^ 2 / (k : ℝ) ^ (2 * γ) := by
-    have hk2γ : (k : ℝ) ^ (2 * γ) = ((k : ℝ) ^ γ) ^ 2 := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul hkpos.le]; ring_nf
-    rw [hk2γ]
-    push_cast
-    have h1 : 2 * ((R / s : ℕ) : ℝ) + 1 ≤ 3 * (ρ / (k : ℝ) ^ γ) := by linarith
-    calc (2 * ((R / s : ℕ) : ℝ) + 1) ^ 2 ≤ (3 * (ρ / (k : ℝ) ^ γ)) ^ 2 :=
-          pow_le_pow_left₀ (by positivity) h1 2
-      _ = 9 * ρ ^ 2 / ((k : ℝ) ^ γ) ^ 2 := by field_simp; ring
-  have hlamJ : (lamk : ℝ) * (((2 * (R / s) + 1) ^ 2 : ℕ) : ℝ) ≤ 1 := by
-    have hk2γ' : (k : ℝ) ^ (2 * γ) = (k : ℝ) ^ (2 * γ - a) * (k : ℝ) ^ a := by
-      rw [← Real.rpow_add hkpos]; ring_nf
-    have hkp : 0 < (k : ℝ) ^ (2 * γ - a) := Real.rpow_pos_of_pos hkpos _
-    calc (lamk : ℝ) * (((2 * (R / s) + 1) ^ 2 : ℕ) : ℝ)
-        ≤ (16 * Real.log k / (c * ρ ^ 2)) * (9 * ρ ^ 2 / (k : ℝ) ^ (2 * γ)) := by
-          gcongr
-      _ = 144 * Real.log k / (c * (k : ℝ) ^ (2 * γ)) := by field_simp; ring
-      _ ≤ 144 * (k : ℝ) ^ a / (c * (k : ℝ) ^ (2 * γ)) := by gcongr
-      _ = 144 / c / (k : ℝ) ^ (2 * γ - a) := by rw [hk2γ']; field_simp
-      _ ≤ 1 := by rw [div_le_one hkp]; exact hlamJk
+  have hlamJ := lattice_internal_rate_le hkpos hkγρ hlam hlamJk
   -- size of the sublattice
   set A := latticeCoords k s 0 T with hA
   have hTk : T < k := by
@@ -2125,7 +2010,8 @@ private theorem corner_bound_at {θ : unitInterval} (hθ₀ : 0 < (θ : ℝ))
   have hAcard' : δ * (k : ℝ) ^ (2 * β - γ) / 8 ≤ A.card := by
     have h1 : (T / s - 0 / s : ℕ) ≤ A.card := hAcard
     rw [Nat.zero_div, Nat.sub_zero] at h1
-    have h3 : (T : ℝ) / s - 1 ≤ ((T / s : ℕ) : ℝ) := natCast_div_ge _ _ hs_pos
+    have h3 := (Nat.sub_one_lt_floor ((T : ℝ) / s)).le
+    rw [Nat.floor_div_eq_div] at h3
     have hspos : (0 : ℝ) < s := by exact_mod_cast hs_pos
     have hT2 : δ * ρ / 2 ≤ (T : ℝ) := by
       have : 2 ≤ δ * ρ := by
@@ -2157,60 +2043,16 @@ private theorem corner_bound_at {θ : unitInterval} (hθ₀ : 0 < (θ : ℝ))
   have hμle : μ₀ ≤ ((A ×ˢ A).card : ℝ) *
       (Real.exp (-((lamk : ℝ) * D * c) - 4) / ((lamk : ℝ) * D + 1) ^ 2 *
         Real.exp (-(lamk : ℝ) * (((2 * (R / s) + 1) ^ 2 : ℕ) : ℝ))) := by
-    have hE1 : Real.exp (-((1 - ε / 4) * (4 * β * Real.log k)) - 4) ≤
-        Real.exp (-((lamk : ℝ) * D * c) - 4) :=
-      Real.exp_le_exp.mpr (by linarith)
-    have hE2 : ((lamk : ℝ) * D + 1) ^ 2 ≤ (3 * (k : ℝ) ^ a / c) ^ 2 := by
-      apply pow_le_pow_left₀ (by positivity)
-      have h1 : 1 ≤ Real.log k / c := by rw [le_div_iff₀ hc]; linarith
-      have h2 : Real.log k / c ≤ (k : ℝ) ^ a / c := by gcongr
-      calc (lamk : ℝ) * D + 1 ≤ 2 * Real.log k / c + 1 := by linarith
-        _ ≤ 3 * (Real.log k / c) := by rw [mul_div_assoc]; linarith
-        _ ≤ 3 * ((k : ℝ) ^ a / c) := by linarith
-        _ = 3 * (k : ℝ) ^ a / c := by ring
-    have hE3 : Real.exp (-1) ≤ Real.exp (-(lamk : ℝ) * (((2 * (R / s) + 1) ^ 2 : ℕ) : ℝ)) :=
-      Real.exp_le_exp.mpr (by linarith)
-    have hexp : Real.exp (-((1 - ε / 4) * (4 * β * Real.log k)) - 4) =
-        (k : ℝ) ^ (-((1 - ε / 4) * (4 * β))) * Real.exp (-4) := by
-      rw [Real.rpow_def_of_pos hkpos, ← Real.exp_add]; ring_nf
-    have hpow : ((k : ℝ) ^ (2 * β - γ)) ^ 2 * (k : ℝ) ^ (-((1 - ε / 4) * (4 * β))) /
-        ((k : ℝ) ^ a) ^ 2 = (k : ℝ) ^ (β * ε - 2 * γ - 2 * a) := by
-      rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hkpos.le,
-        ← Real.rpow_mul hkpos.le, ← Real.rpow_add hkpos, ← Real.rpow_sub hkpos]
-      ring_nf
-    have hexpo : β * ε / 4 ≤ β * ε - 2 * γ - 2 * a := by
-      have : 0 ≤ β * ε := by positivity
-      rw [hγ, ha]; linarith
-    have hmono : (k : ℝ) ^ (β * ε / 4) ≤ (k : ℝ) ^ (β * ε - 2 * γ - 2 * a) :=
-      Real.rpow_le_rpow_of_exponent_le hk1 hexpo
-    calc μ₀ = C * (k : ℝ) ^ (β * ε / 4) := rfl
-      _ ≤ C * (k : ℝ) ^ (β * ε - 2 * γ - 2 * a) := by gcongr
-      _ = (δ * (k : ℝ) ^ (2 * β - γ) / 8) ^ 2 *
-          ((k : ℝ) ^ (-((1 - ε / 4) * (4 * β))) * Real.exp (-4) / (3 * (k : ℝ) ^ a / c) ^ 2 *
-            Real.exp (-1)) := by
-          rw [← hpow, hC]
-          have : Real.exp (-5) = Real.exp (-4) * Real.exp (-1) := by
-            rw [← Real.exp_add]; norm_num
-          rw [this]
-          field_simp
-          ring
-      _ ≤ ((A ×ˢ A).card : ℝ) *
-          (Real.exp (-((lamk : ℝ) * D * c) - 4) / ((lamk : ℝ) * D + 1) ^ 2 *
-            Real.exp (-(lamk : ℝ) * (((2 * (R / s) + 1) ^ 2 : ℕ) : ℝ))) := by
-          rw [← hexp]
-          gcongr
+    have hden := genie_denominator_le hc hc1 hlog1 hlog (by positivity) hlamD'
+    rw [← mul_assoc] at hlamD
+    apply genie_sum_lower_bound hk1 hScard hlamD hden hlamJ
+    have : 0 ≤ β * ε := by positivity
+    rw [hγ, ha]; linarith
   have hK : 2 * (K₀ : ℝ) ≤ μ₀ := (le_max_left _ _).trans hμk
   have hwce := wce_ge_of_lattice hk0 hρ0 lamk (by linarith) s 0 T D hs_pos hD K₀
     hμ₀pos hK hμle ψk
-  have hfin : 2 * (4 / μ₀ + 4 * (Real.exp lamk - 1)) ≤ t := by
-    have h1 : 16 / t ≤ μ₀ := (le_max_right _ _).trans hμk
-    have h2 : 4 / μ₀ ≤ t / 4 := by
-      rw [div_le_iff₀ hμ₀pos]
-      rw [div_le_iff₀ ht] at h1
-      linarith
-    have h3 : Real.exp lamk - 1 ≤ 2 * (lamk : ℝ) := exp_sub_one_le_two_mul hl0 hlam_one
-    linarith
-  linarith
+  have hfin := genie_error_le ht ((le_max_right _ _).trans hμk) hlamsmall
+  exact le_trans (sub_le_sub_left hfin _) hwce
 
 open Classical in
 /-- **The corner case** `4 β > 1/2`. -/
@@ -2226,15 +2068,10 @@ private theorem grid_eventually_ge_corner {θ : unitInterval} (hθ₀ : 0 < (θ 
       worstCaseError (pairwiseLaw (gridGraph k (((k ^ 2 : ℕ) : ℝ) ^ β)) (lam k) θ) (ψ k) := by
   set c := 1 - 2 * Real.sqrt (θ * (1 - θ)) with hcdef
   have hc : 0 < c := one_sub_two_sqrt_pos hθ₁
-  have hc1 : c ≤ 1 := by
-    have := Real.sqrt_nonneg ((θ : ℝ) * (1 - θ)); linarith
-  have hmax : max (1 / 2 : ℝ) (4 * β) = 4 * β := max_eq_right hβ8.le
   set δ := ε / 40 with hδ
   have hδ0 : 0 < δ := by positivity
-  have hδ80 : δ ≤ 1 / 80 := by rw [hδ]; linarith
   set γ := β * ε / 4 with hγ
   set a := β * ε / 16 with ha
-  have hγ0 : 0 < γ := by positivity
   have ha0 : 0 < a := by positivity
   set C := δ ^ 2 * c ^ 2 * Real.exp (-5) / 576 with hC
   have hC0 : 0 < C := by positivity
@@ -2246,7 +2083,7 @@ private theorem grid_eventually_ge_corner {θ : unitInterval} (hθ₀ : 0 < (θ 
   have e4 : ∀ᶠ k : ℕ in atTop, Real.log k ≤ (k : ℝ) ^ a := eventually_log_le_rpow ha0
   have e5 : ∀ᶠ k : ℕ in atTop, 8 / δ ≤ (k : ℝ) ^ (2 * β - γ) :=
     (tendsto_natCast_rpow_atTop (by nlinarith)).eventually_ge_atTop _
-  have e6 : ∀ᶠ k : ℕ in atTop, 144 / c ≤ (k : ℝ) ^ (2 * γ - a) :=
+  have e6 : ∀ᶠ k : ℕ in atTop, 9 * (16 / c) ≤ (k : ℝ) ^ (2 * γ - a) :=
     (tendsto_natCast_rpow_atTop (by nlinarith)).eventually_ge_atTop _
   have e8 : ∀ᶠ k : ℕ in atTop, max (2 * (K₀ : ℝ)) (16 / t) ≤ C * (k : ℝ) ^ (β * ε / 4) :=
     ((tendsto_natCast_rpow_atTop (by positivity)).const_mul_atTop hC0).eventually_ge_atTop _
