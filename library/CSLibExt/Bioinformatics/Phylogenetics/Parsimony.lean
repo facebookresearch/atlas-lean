@@ -211,34 +211,20 @@ private lemma unit_edge {S : Type v} [DecidableEq S] [Fintype S]
       ((m + if s ∈ F then 0 else 1 : ℕ) : WithTop ℕ) := by
   apply le_antisymm
   · by_cases hs : s ∈ F
-    · calc
-        Finset.univ.inf (fun a => (if s = a then 0 else 1) + c a) ≤
-            (if s = s then 0 else 1) + c s := Finset.inf_le (Finset.mem_univ s)
-        _ = ((m + if s ∈ F then 0 else 1 : ℕ) : WithTop ℕ) := by
-          simp [hs, hmem s hs]
+    · refine Finset.inf_le_of_le (Finset.mem_univ s) ?_
+      simp [hs, hmem s hs]
     · obtain ⟨a, ha⟩ := hne
-      have hsa : s ≠ a := by
-        intro h
-        exact hs (h ▸ ha)
-      calc
-        Finset.univ.inf (fun a => (if s = a then 0 else 1) + c a) ≤
-            (if s = a then 0 else 1) + c a := Finset.inf_le (Finset.mem_univ a)
-        _ = ((m + if s ∈ F then 0 else 1 : ℕ) : WithTop ℕ) := by
-          simp [hs, hsa, hmem a ha, add_comm]
-  · apply Finset.le_inf
-    intro a _
+      have hsa : s ≠ a := fun h => hs (h ▸ ha)
+      refine Finset.inf_le_of_le (Finset.mem_univ a) ?_
+      simp [hs, hsa, hmem a ha, add_comm]
+  · refine Finset.le_inf fun a _ => ?_
     by_cases hsa : s = a
     · subst a
       by_cases hs : s ∈ F
-      · simpa [hs] using cost_lower F m c hmem hgap s
+      · simp [hs, hmem s hs]
       · simpa [hs] using hgap s hs
-    · have hl := add_le_add_left (cost_lower F m c hmem hgap a) (1 : WithTop ℕ)
-      by_cases hs : s ∈ F
-      · have hc : (m : WithTop ℕ) ≤ 1 + c a :=
-          (cost_lower F m c hmem hgap a).trans
-            (le_add_of_nonneg_left (show (0 : WithTop ℕ) ≤ 1 by simp))
-        simpa [hs, hsa] using hc
-      · simpa [hs, hsa, WithTop.coe_add, add_comm] using hl
+    · rw [ite_eq_right hsa, add_comm (1 : WithTop ℕ), Nat.cast_add]
+      exact add_le_add (cost_lower F m c hmem hgap a) (by split <;> simp)
 
 private lemma fitch_invariant {L : Type u} {S : Type v}
     [DecidableEq S] [Fintype S] (σ : L → S) (t : Tree L S Cost)
@@ -248,15 +234,7 @@ private lemma fitch_invariant {L : Type u} {S : Type v}
       (∀ s ∉ (fitch σ t).1,
         (((fitch σ t).2 + 1 : ℕ) : WithTop ℕ) ≤ sankoff σ t s) := by
   induction t with
-  | leaf l =>
-    refine ⟨by simp [fitch], ?_, ?_⟩
-    · intro s hs
-      have h : s = σ l := by simpa [fitch] using hs
-      subst s
-      simp [sankoff, prune, leafObs, fitch]
-    · intro s hs
-      have h : s ≠ σ l := by simpa [fitch] using hs
-      simp [sankoff, prune, leafObs, fitch, h]
+  | leaf l => simp +contextual [fitch, sankoff_leaf]
   | node P l Q r ihl ihr =>
     obtain ⟨rfl, rfl, hl, hr⟩ := ht
     obtain ⟨hln, hlm, hlg⟩ := ihl hl
@@ -266,47 +244,21 @@ private lemma fitch_invariant {L : Type u} {S : Type v}
           (((fitch σ l).2 + (fitch σ r).2 +
             (if s ∈ (fitch σ l).1 then 0 else 1) +
             (if s ∈ (fitch σ r).1 then 0 else 1) : ℕ) : WithTop ℕ) := by
-      simp only [sankoff, prune, untrop_mul, MinTropical.Finset.untrop_sum', unitCost]
-      change
-        Finset.univ.inf (fun a => (if s = a then 0 else 1) + sankoff σ l a) +
-          Finset.univ.inf (fun a => (if s = a then 0 else 1) + sankoff σ r a) = _
-      rw [unit_edge _ _ _ hln hlm hlg, unit_edge _ _ _ hrn hrm hrg]
-      rw [← Nat.cast_add]
-      congr 1
-      omega
-    by_cases hi : ((fitch σ l).1 ∩ (fitch σ r).1).Nonempty
-    · simp only [fitch, ite_eq_left hi]
-      refine ⟨hi, ?_, ?_⟩
-      · intro s hs
-        obtain ⟨ha, hb⟩ := Finset.mem_inter.mp hs
-        simp [hc s, ha, hb]
-      · intro s hs
-        rw [hc]
-        apply WithTop.coe_le_coe.mpr
-        by_cases ha : s ∈ (fitch σ l).1 <;>
-          by_cases hb : s ∈ (fitch σ r).1
-        · exact False.elim (hs (Finset.mem_inter.mpr ⟨ha, hb⟩))
-        all_goals simp [ha, hb]
-    · simp only [fitch, ite_eq_right hi]
-      refine ⟨?_, ?_, ?_⟩
-      · obtain ⟨s, hs⟩ := hln
-        exact ⟨s, Finset.mem_union_left _ hs⟩
-      · intro s hs
-        have hab : ¬(s ∈ (fitch σ l).1 ∧ s ∈ (fitch σ r).1) := by
-          intro h
-          exact hi ⟨s, Finset.mem_inter.mpr h⟩
-        rw [hc]
-        apply congrArg (fun n : ℕ => (n : WithTop ℕ))
-        by_cases ha : s ∈ (fitch σ l).1 <;>
-          by_cases hb : s ∈ (fitch σ r).1
-        · exact False.elim (hab ⟨ha, hb⟩)
-        · simp [ha, hb]
-        · simp [ha, hb]
-        · simp [ha, hb] at hs
-      · intro s hs
-        have ha : s ∉ (fitch σ l).1 := fun h => hs (Finset.mem_union_left _ h)
-        have hb : s ∉ (fitch σ r).1 := fun h => hs (Finset.mem_union_right _ h)
-        simp [hc s, ha, hb]
+      simp only [sankoff_node, unitCost, untrop_trop]
+      rw [unit_edge _ _ _ hln hlm hlg, unit_edge _ _ _ hrn hrm hrg, ← Nat.cast_add,
+        ← Nat.add_assoc, Nat.add_right_comm (fitch σ l).2]
+    simp only [fitch, hc, ← WithTop.coe_natCast, Nat.cast_id, WithTop.coe_inj, WithTop.coe_le_coe]
+    split
+    · rename_i hi
+      refine ⟨hi, ?_, ?_⟩ <;> intro s hs <;>
+        by_cases ha : s ∈ (fitch σ l).1 <;> by_cases hb : s ∈ (fitch σ r).1 <;>
+          simp [ha, hb] at hs ⊢
+    · rename_i hi
+      refine ⟨hln.inl, ?_, ?_⟩ <;> intro s hs
+      all_goals
+        have h : s ∉ (fitch σ l).1 ∩ (fitch σ r).1 := fun h => hi ⟨s, h⟩
+        by_cases ha : s ∈ (fitch σ l).1 <;> by_cases hb : s ∈ (fitch σ r).1 <;>
+          simp [ha, hb] at h hs ⊢
 
 /-- **Fitch's algorithm computes the small-parsimony score.** On a binary tree with unit costs,
 Fitch's count equals the minimum, over root states, of Sankoff's cost.
