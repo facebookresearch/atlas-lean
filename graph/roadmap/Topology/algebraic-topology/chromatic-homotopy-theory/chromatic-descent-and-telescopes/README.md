@@ -16,4 +16,5 @@ This chapter extends Chromatic homotopy theory with Nishida nilpotence, Morava s
 - [Independence of the telescopic Bousfield class](telescopic-bousfield-class-independence.md)
 - [Finite chromatic localization](finite-chromatic-localization.md)
 - [Height-one telescope theorem](height-one-telescope-theorem.md)
+- [Equivalent forms of the telescope statement at one height](telescope-statement-at-one-height.md)
 - [Ravenel telescope conjecture](ravenel-telescope-conjecture.md)
