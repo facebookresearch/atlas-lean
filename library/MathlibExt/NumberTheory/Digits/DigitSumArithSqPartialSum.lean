@@ -1109,6 +1109,105 @@ private theorem sum_inv_succ_le_harmonic (N : ℕ) :
     (Finset.Icc_subset_Icc (by norm_num) (le_refl N))
     (fun e he _ => by positivity)
 
+/-- Split the digit sums into their main term and a remainder bounded by a linear term
+plus a logarithmic correction. -/
+private theorem partialSumIcc_decomposition (q : ℕ) (hq : 2 ≤ q) :
+    ∃ (A K C : ℝ) (e : ℕ → ℝ), A = ((q : ℝ) - 1) / (2 * Real.log q) ∧
+      0 ≤ A ∧ 0 ≤ K ∧ 0 ≤ C ∧
+      (∀ d : ℕ, partialSumIcc q d = A * d * Real.log d + e d) ∧
+      ∀ d : ℕ, 1 ≤ d → |e d| ≤ K * d + C * (1 + Real.log d) := by
+  let A := ((q : ℝ) - 1) / (2 * Real.log q)
+  let K := 4 * (q : ℝ) ^ 2
+  have hqR : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have hA : 0 ≤ A := div_nonneg (by linarith) (mul_nonneg (by norm_num)
+    (Real.log_nonneg (by linarith)))
+  have hK : 0 ≤ K := by unfold K; positivity
+  refine ⟨A, K, K + 2 * A, fun d => partialSumIcc q d - A * d * Real.log d,
+    rfl, hA, hK, by positivity, ?_, partialSumIcc_bound q hq⟩
+  intro d
+  ring
+
+/-- Dropping the last term costs at most `D`; shifting the denominator from `d` to
+`d + 1` costs at most another `f N` by telescoping. -/
+private theorem sum_div_succ_bounds (N : ℕ) (hN : 1 ≤ N) (f : ℕ → ℝ) {M B D : ℝ}
+    (hf : ∀ d ∈ Finset.Icc 1 N, 0 ≤ f d ∧ f d ≤ f N) (htop : f N / N ≤ D)
+    (hsum : |∑ d ∈ Finset.Icc 1 N, f d / d - M| ≤ B) :
+    |∑ d ∈ Finset.Icc 1 (N - 1), f d / d - M| ≤ B + D ∧
+    |∑ d ∈ Finset.Icc 1 (N - 1), f d / ((d : ℝ) + 1) - M| ≤ B + D + f N := by
+  have hfN := (hf N (Finset.mem_Icc.mpr ⟨hN, le_rfl⟩)).1
+  have hsplit : ∑ d ∈ Finset.Icc 1 N, f d / d =
+      ∑ d ∈ Finset.Icc 1 (N - 1), f d / d + f N / N := by
+    conv_lhs => rw [show N = N - 1 + 1 from (Nat.sub_add_cancel hN).symm]
+    rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ N - 1 + 1) _, Nat.sub_add_cancel hN]
+  have hpred : |∑ d ∈ Finset.Icc 1 (N - 1), f d / d - M| ≤ B + D := by
+    rw [hsplit, abs_le] at hsum
+    have hnn : 0 ≤ f N / N := by positivity
+    rw [abs_le]
+    constructor <;> linarith
+  refine ⟨hpred, ?_⟩
+  have hshift : ∑ d ∈ Finset.Icc 1 (N - 1), f d / ((d : ℝ) + 1) =
+      ∑ d ∈ Finset.Icc 1 (N - 1), f d / d -
+        ∑ d ∈ Finset.Icc 1 (N - 1), f d / ((d : ℝ) * (d + 1)) := by
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro d hd
+    have hdpos : (0 : ℝ) < d := by exact_mod_cast (Finset.mem_Icc.mp hd).1
+    field_simp
+    ring
+  have hdiff : |∑ d ∈ Finset.Icc 1 (N - 1), f d / ((d : ℝ) * (d + 1))| ≤ f N := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    apply le_trans _ (mul_le_of_le_one_right hfN (sum_inv_mul_succ_le_one (N - 1)))
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro d hd
+    obtain ⟨hd1, hdN⟩ := Finset.mem_Icc.mp hd
+    obtain ⟨h0, hle⟩ := hf d (Finset.mem_Icc.mpr ⟨hd1, by omega⟩)
+    rw [abs_of_nonneg (by positivity), ← div_eq_mul_one_div]
+    exact div_le_div_of_nonneg_right hle (by positivity)
+  rw [hshift, sub_right_comm]
+  exact (abs_sub _ _).trans (add_le_add hpred hdiff)
+
+/-- Estimates for both logarithmic sums ending at `N - 1` used in Abel summation. -/
+private theorem logDiv_sum_pred_bounds (N : ℕ) (hN : 1 ≤ N) :
+    |∑ d ∈ Finset.Icc 1 (N - 1), Real.log d / (d : ℝ) - (Real.log N) ^ 2 / 2| ≤
+      23 + |(Real.log 8) ^ 2 / 2| + 2 * Real.log N ∧
+    |∑ d ∈ Finset.Icc 1 (N - 1), Real.log d / ((d : ℝ) + 1) - (Real.log N) ^ 2 / 2| ≤
+      23 + |(Real.log 8) ^ 2 / 2| + 2 * Real.log N := by
+  have hlog : 0 ≤ Real.log N := Real.log_nonneg (by exact_mod_cast hN)
+  have htop : Real.log N / (N : ℝ) ≤ 1 :=
+    (div_le_one (by exact_mod_cast hN : (0 : ℝ) < N)).mpr (Real.log_le_self (Nat.cast_nonneg N))
+  have hf : ∀ d ∈ Finset.Icc 1 N, 0 ≤ Real.log d ∧ Real.log d ≤ Real.log N := by
+    intro d hd
+    obtain ⟨hd1, hdN⟩ := Finset.mem_Icc.mp hd
+    exact ⟨Real.log_nonneg (by exact_mod_cast hd1),
+      Real.log_le_log (by exact_mod_cast hd1) (by exact_mod_cast hdN)⟩
+  obtain ⟨h₁, h₂⟩ := sum_div_succ_bounds N hN (fun d => Real.log d) hf htop (logDiv_sum_bound N hN)
+  exact ⟨h₁.trans (by linarith), h₂.trans (by linarith)⟩
+
+/-- The absolute errors with the reciprocal Abel weight have a harmonic bound. -/
+private theorem sum_abs_error_bound {e : ℕ → ℝ} {K C : ℝ} (hK : 0 ≤ K) (hC : 0 ≤ C)
+    (herr : ∀ d : ℕ, 1 ≤ d → |e d| ≤ K * d + C * (1 + Real.log d)) (N : ℕ) (hN : 1 ≤ N) :
+    ∑ d ∈ Finset.Icc 1 (N - 1), |e d| / ((d : ℝ) * (d + 1)) ≤
+      K * (20 + 2 * Real.log N) + C * (1 + Real.log N) := by
+  have hlog : 0 ≤ Real.log N := Real.log_nonneg (by exact_mod_cast hN)
+  have hharm : ∑ d ∈ Finset.Icc 1 (N - 1), (1 : ℝ) / (d + 1) ≤ 20 + 2 * Real.log N := by
+    apply (sum_inv_succ_le_harmonic N).trans
+    linarith [(abs_le.mp (harmonic_sum_bound N hN)).2]
+  refine le_trans ?_ (add_le_add (mul_le_mul_of_nonneg_left hharm hK)
+    (mul_le_of_le_one_right (by positivity : 0 ≤ C * (1 + Real.log N))
+      (sum_inv_mul_succ_le_one (N - 1))))
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro d hd
+  obtain ⟨hd1, hdN⟩ := Finset.mem_Icc.mp hd
+  have hdpos : (0 : ℝ) < d := by exact_mod_cast hd1
+  have hlogle : Real.log d ≤ Real.log N := Real.log_le_log hdpos
+    (by exact_mod_cast (show d ≤ N by omega))
+  have h := (herr d hd1).trans (add_le_add le_rfl
+    (mul_le_mul_of_nonneg_left (add_le_add le_rfl hlogle) hC))
+  apply (div_le_div_of_nonneg_right h (by positivity : 0 ≤ (d : ℝ) * (d + 1))).trans_eq
+  field_simp
+
 /-- The reciprocal digit sums satisfy
 $\sum_{d=1}^N s_q(d)/d = \frac{(q-1)\log^2 N}{4 \log q} + O(\log N)$. -/
 private theorem reciprocal_sum_bound (q : ℕ) (hq : 2 ≤ q) :
@@ -1118,22 +1217,8 @@ private theorem reciprocal_sum_bound (q : ℕ) (hq : 2 ≤ q) :
   have hqR : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hlogqpos : 0 < Real.log q := Real.log_pos (by linarith)
   have hlogqne : Real.log q ≠ 0 := ne_of_gt hlogqpos
-  set A : ℝ := ((q : ℝ) - 1) / (2 * Real.log q) with hAdef
-  set K : ℝ := 4 * (q : ℝ) ^ 2 with hKdef
-  set C1 : ℝ := K + 2 * A with hC1def
-  have hA_nonneg : 0 ≤ A := by
-    rw [hAdef]
-    exact div_nonneg (by linarith) (by linarith [hlogqpos])
-  have hK_nonneg : 0 ≤ K := by rw [hKdef]; positivity
-  have hC1_nonneg : 0 ≤ C1 := by rw [hC1def]; linarith
-  set e : ℕ → ℝ := fun d => partialSumIcc q d - A * (d : ℝ) * Real.log d with hedef
-  have herr : ∀ d : ℕ, 1 ≤ d → |e d| ≤ K * (d : ℝ) + C1 * (1 + Real.log d) := by
-    intro d hd
-    have h := partialSumIcc_bound q hq d hd
-    rw [← hAdef, ← hKdef, ← hC1def] at h
-    have he : e d = partialSumIcc q d - A * (d : ℝ) * Real.log d := by simp [hedef]
-    rw [he]
-    exact h
+  obtain ⟨A, K, C1, e, hAdef, hA_nonneg, hK_nonneg, hC1_nonneg, hSd, herr⟩ :=
+    partialSumIcc_decomposition q hq
   set H8 : ℝ := |(Real.log 8) ^ 2 / 2| with hH8def
   have hH8_nonneg : 0 ≤ H8 := abs_nonneg _
   refine ⟨(K + C1) + A * (25 + H8) + 22 * K + C1 + A, fun N hN => ?_⟩
@@ -1152,133 +1237,21 @@ private theorem reciprocal_sum_bound (q : ℕ) (hq : 2 ≤ q) :
     have hd1 : 1 ≤ d := (Finset.mem_Icc.mp hd).1
     have hdpos : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     have hd1pos : ((d : ℝ) + 1) ≠ 0 := by positivity
-    have hSd : partialSumIcc q d = A * (d : ℝ) * Real.log d + e d := by
-      simp only [hedef]
-      ring
     rw [hSd]
     field_simp
   -- The main logarithmic sum.
-  have hMbound : |∑ d ∈ Finset.Icc 1 (N - 1), Real.log d / ((d : ℝ) + 1) -
-      (Real.log N) ^ 2 / 2| ≤ 23 + H8 + 2 * Real.log N := by
-    have hM1 : ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d / ((d : ℝ) + 1) =
-        ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d / (d : ℝ) -
-          ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d / ((d : ℝ) * ((d : ℝ) + 1)) := by
-      rw [← Finset.sum_sub_distrib]
-      apply Finset.sum_congr rfl
-      intro d hd
-      have hd1 : 1 ≤ d := (Finset.mem_Icc.mp hd).1
-      have hdpos : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      have hd1pos : ((d : ℝ) + 1) ≠ 0 := by positivity
-      field_simp
-      ring
-    have hH1split : ∑ d ∈ Finset.Icc 1 N, Real.log d / (d : ℝ) =
-        ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d / (d : ℝ) + Real.log N / (N : ℝ) := by
-      conv_lhs => rw [show N = N - 1 + 1 from (Nat.sub_add_cancel hN).symm]
-      rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ N - 1 + 1) _, Nat.sub_add_cancel hN]
-    have hlogNN : Real.log (N : ℝ) / (N : ℝ) ≤ 1 := by
-      rw [div_le_one (by exact_mod_cast (Nat.pos_of_ne_zero (by omega : N ≠ 0)))]
-      exact Real.log_le_self (Nat.cast_nonneg N)
-    have hTbound : ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d / ((d : ℝ) * ((d : ℝ) + 1)) ≤
-        Real.log N := by
-      have hterm : ∀ d ∈ Finset.Icc 1 (N - 1),
-          Real.log d / ((d : ℝ) * ((d : ℝ) + 1)) ≤
-            Real.log N * ((1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1))) := by
-        intro d hd
-        have hd1 : 1 ≤ d := (Finset.mem_Icc.mp hd).1
-        have hdle : d ≤ N := le_trans (Finset.mem_Icc.mp hd).2 (by omega)
-        have hlogle : Real.log (d : ℝ) ≤ Real.log (N : ℝ) :=
-          Real.log_le_log (by exact_mod_cast (Nat.pos_of_ne_zero (by omega : d ≠ 0)))
-            (by exact_mod_cast hdle)
-        rw [one_div, div_eq_mul_inv]
-        exact mul_le_mul_of_nonneg_right hlogle (inv_nonneg.mpr (by positivity))
-      calc ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d / ((d : ℝ) * ((d : ℝ) + 1))
-          ≤ ∑ d ∈ Finset.Icc 1 (N - 1), Real.log N * ((1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1))) :=
-            Finset.sum_le_sum hterm
-        _ = Real.log N * ∑ d ∈ Finset.Icc 1 (N - 1), (1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1)) := by
-            rw [Finset.mul_sum]
-        _ ≤ Real.log N * 1 := mul_le_mul_of_nonneg_left (sum_inv_mul_succ_le_one (N - 1))
-            hlognonneg
-        _ = Real.log N := mul_one _
-    have hTnonneg : 0 ≤ ∑ d ∈ Finset.Icc 1 (N - 1),
-        Real.log d / ((d : ℝ) * ((d : ℝ) + 1)) :=
-      Finset.sum_nonneg (fun d hd => by
-        have hd1 : 1 ≤ d := (Finset.mem_Icc.mp hd).1
-        exact div_nonneg (Real.log_nonneg (by exact_mod_cast hd1)) (by positivity))
-    have hH1 := logDiv_sum_bound N hN
-    rw [← hH8def] at hH1
-    rw [abs_le] at hH1 ⊢
-    have hWnonneg : 0 ≤ Real.log (N : ℝ) / (N : ℝ) :=
-      div_nonneg hlognonneg (Nat.cast_nonneg N)
-    constructor
-    · have h1 := hH1.1
-      linarith [hM1, hTbound, hTnonneg, hlogNN, hH1split]
-    · have h2 := hH1.2
-      linarith [hM1, hTbound, hTnonneg, hlogNN, hH1split, hWnonneg]
+  have hMbound := (logDiv_sum_pred_bounds N hN).2
+  rw [← hH8def] at hMbound
   -- The error sum.
   have hEbound : |∑ d ∈ Finset.Icc 1 (N - 1), e d / ((d : ℝ) * ((d : ℝ) + 1))| ≤
       K * (20 + 2 * Real.log N) + C1 * (1 + Real.log N) := by
-    have hsumabs : |∑ d ∈ Finset.Icc 1 (N - 1), e d / ((d : ℝ) * ((d : ℝ) + 1))| ≤
-        ∑ d ∈ Finset.Icc 1 (N - 1), |e d| / ((d : ℝ) * ((d : ℝ) + 1)) := by
-      calc |∑ d ∈ Finset.Icc 1 (N - 1), e d / ((d : ℝ) * ((d : ℝ) + 1))|
-          ≤ ∑ d ∈ Finset.Icc 1 (N - 1), |e d / ((d : ℝ) * ((d : ℝ) + 1))| :=
-            Finset.abs_sum_le_sum_abs _ _
-        _ = ∑ d ∈ Finset.Icc 1 (N - 1), |e d| / ((d : ℝ) * ((d : ℝ) + 1)) := by
-            apply Finset.sum_congr rfl
-            intro d hd
-            have hD : (0 : ℝ) ≤ (d : ℝ) * ((d : ℝ) + 1) :=
-              mul_nonneg (Nat.cast_nonneg d) (add_nonneg (Nat.cast_nonneg d) zero_le_one)
-            rw [abs_div, abs_of_nonneg hD]
-    have hterm : ∀ d ∈ Finset.Icc 1 (N - 1),
-        |e d| / ((d : ℝ) * ((d : ℝ) + 1)) ≤
-          K / ((d : ℝ) + 1) + C1 * (1 + Real.log N) * ((1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1))) := by
-      intro d hd
-      have hd1 : 1 ≤ d := (Finset.mem_Icc.mp hd).1
-      have hdpos : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      have hd1pos : ((d : ℝ) + 1) ≠ 0 := by positivity
-      have hlogle : Real.log (d : ℝ) ≤ Real.log (N : ℝ) :=
-        Real.log_le_log (by exact_mod_cast (Nat.pos_of_ne_zero (by omega : d ≠ 0)))
-          (by exact_mod_cast (le_trans (Finset.mem_Icc.mp hd).2 (by omega)))
-      have h1 := herr d hd1
-      have h2 : |e d| / ((d : ℝ) * ((d : ℝ) + 1)) ≤
-          (K * (d : ℝ) + C1 * (1 + Real.log d)) / ((d : ℝ) * ((d : ℝ) + 1)) :=
-        div_le_div_of_nonneg_right h1 (by positivity)
-      have h3 : (K * (d : ℝ) + C1 * (1 + Real.log d)) / ((d : ℝ) * ((d : ℝ) + 1)) =
-          K / ((d : ℝ) + 1) + C1 * (1 + Real.log d) * ((1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1))) := by
-        field_simp
-      have h4 : C1 * (1 + Real.log d) * ((1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1))) ≤
-          C1 * (1 + Real.log N) * ((1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1))) :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith) hC1_nonneg)
-          (by positivity)
-      linarith [h2, h3, h4]
-    have hreidx := sum_inv_succ_le_harmonic N
-    have hHarm := harmonic_sum_bound N hN
-    have hHarmle : ∑ e ∈ Finset.Icc 1 N, (1 : ℝ) / (e : ℝ) ≤ 20 + 2 * Real.log N := by
-      have h := (abs_le.mp hHarm).2
-      linarith
-    calc |∑ d ∈ Finset.Icc 1 (N - 1), e d / ((d : ℝ) * ((d : ℝ) + 1))|
-        ≤ ∑ d ∈ Finset.Icc 1 (N - 1),
-            (K / ((d : ℝ) + 1) + C1 * (1 + Real.log N) * ((1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1)))) :=
-          le_trans hsumabs (Finset.sum_le_sum hterm)
-      _ = K * (∑ d ∈ Finset.Icc 1 (N - 1), (1 : ℝ) / ((d : ℝ) + 1)) +
-          C1 * (1 + Real.log N) * (∑ d ∈ Finset.Icc 1 (N - 1),
-            (1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1))) := by
-          rw [Finset.sum_add_distrib]
-          congr 1
-          · rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro d _
-            rw [div_eq_mul_one_div, one_div]
-          · rw [Finset.mul_sum]
-      _ ≤ K * (20 + 2 * Real.log N) + C1 * (1 + Real.log N) * 1 :=
-          add_le_add (mul_le_mul_of_nonneg_left (hreidx.trans hHarmle) hK_nonneg)
-            (mul_le_mul_of_nonneg_left (sum_inv_mul_succ_le_one (N - 1))
-              (mul_nonneg hC1_nonneg (by linarith)))
-      _ = K * (20 + 2 * Real.log N) + C1 * (1 + Real.log N) := by ring
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    apply le_trans _ (sum_abs_error_bound hK_nonneg hC1_nonneg herr N hN)
+    apply Finset.sum_le_sum
+    intro d _
+    rw [abs_div, abs_of_nonneg (by positivity : 0 ≤ (d : ℝ) * (d + 1))]
   -- The boundary term.
   have hSbound : |partialSumIcc q N / (N : ℝ) - A * Real.log N| ≤ K + C1 * (1 + Real.log N) := by
-    have hSd : partialSumIcc q N = A * (N : ℝ) * Real.log N + e N := by
-      simp only [hedef]
-      ring
     have hEq : partialSumIcc q N / (N : ℝ) - A * Real.log N = e N / (N : ℝ) := by
       rw [hSd]
       field_simp
@@ -1403,6 +1376,11 @@ private theorem log_succ_sub_log_bounds (d : ℕ) (hd : 1 ≤ d) :
   · have h := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < 1 + 1 / (d : ℝ))
     linarith
 
+/-- The logarithm increases by at most `1 / m` within the unit interval above `m`. -/
+private theorem log_sub_log_le_one_div {m : ℕ} {y : ℝ} (hm : 1 ≤ m) (hy : 0 < y)
+    (hlt : y < (m : ℝ) + 1) : Real.log y - Real.log m ≤ 1 / (m : ℝ) :=
+  (sub_le_sub (Real.log_le_log hy hlt.le) le_rfl).trans (log_succ_sub_log_bounds m hm).2
+
 /-- Triangle inequality for four summands. -/
 private theorem abs_le_add_four (a b c d : ℝ) : |a + b + c + d| ≤ |a| + |b| + |c| + |d| := by
   calc |a + b + c + d| ≤ |a + b + c| + |d| := abs_add_le _ _
@@ -1483,22 +1461,8 @@ private theorem logWeighted_sum_bound (q : ℕ) (hq : 2 ≤ q) :
         ((q : ℝ) - 1) / (6 * Real.log q) * (Real.log N) ^ 3| ≤ C * (1 + (Real.log N) ^ 2) := by
   have hqR : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hlogqpos : 0 < Real.log q := Real.log_pos (by linarith)
-  set A : ℝ := ((q : ℝ) - 1) / (2 * Real.log q) with hAdef
-  set K : ℝ := 4 * (q : ℝ) ^ 2 with hKdef
-  set C1 : ℝ := K + 2 * A with hC1def
-  have hA_nonneg : 0 ≤ A := by
-    rw [hAdef]
-    exact div_nonneg (by linarith) (by linarith [hlogqpos])
-  have hK_nonneg : 0 ≤ K := by rw [hKdef]; positivity
-  have hC1_nonneg : 0 ≤ C1 := by rw [hC1def]; linarith
-  set e : ℕ → ℝ := fun d => partialSumIcc q d - A * (d : ℝ) * Real.log d with hedef
-  have herr : ∀ d : ℕ, 1 ≤ d → |e d| ≤ K * (d : ℝ) + C1 * (1 + Real.log d) := by
-    intro d hd
-    have h := partialSumIcc_bound q hq d hd
-    rw [← hAdef, ← hKdef, ← hC1def] at h
-    have he : e d = partialSumIcc q d - A * (d : ℝ) * Real.log d := by simp [hedef]
-    rw [he]
-    exact h
+  obtain ⟨A, K, C1, e, hAdef, hA_nonneg, hK_nonneg, hC1_nonneg, hSd, herr⟩ :=
+    partialSumIcc_decomposition q hq
   set H8 : ℝ := |(Real.log 8) ^ 2 / 2| with hH8def
   set H8b : ℝ := |(Real.log 8) ^ 3 / 3| with hH8bdef
   have hH8_nonneg : 0 ≤ H8 := abs_nonneg _
@@ -1526,9 +1490,6 @@ private theorem logWeighted_sum_bound (q : ℕ) (hq : 2 ≤ q) :
       have hd1 : 1 ≤ d := (Finset.mem_Icc.mp hd).1
       have hdpos : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
       have hd1pos : ((d : ℝ) + 1) ≠ 0 := by positivity
-      have hSd : partialSumIcc q d = A * (d : ℝ) * Real.log d + e d := by
-        simp only [hedef]
-        ring
       rw [hSd]
       field_simp
       ring
@@ -1537,107 +1498,23 @@ private theorem logWeighted_sum_bound (q : ℕ) (hq : 2 ≤ q) :
   -- The first main sum.
   have hP1bound : |∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / ((d : ℝ) + 1) -
       (Real.log N) ^ 3 / 3| ≤ 22 + H8b + 2 * Real.log N + (Real.log N) ^ 2 := by
-    have hP1eq : ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / ((d : ℝ) + 1) =
-        ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / (d : ℝ) -
-          ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / ((d : ℝ) * ((d : ℝ) + 1)) := by
-      rw [← Finset.sum_sub_distrib]
-      apply Finset.sum_congr rfl
+    have hf : ∀ d ∈ Finset.Icc 1 N, 0 ≤ Real.log d ^ 2 ∧ Real.log d ^ 2 ≤ Real.log N ^ 2 := by
       intro d hd
-      have hd1 : 1 ≤ d := (Finset.mem_Icc.mp hd).1
-      have hdpos : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      have hd1pos : ((d : ℝ) + 1) ≠ 0 := by positivity
-      field_simp
-      ring
-    have hH2split : ∑ d ∈ Finset.Icc 1 N, Real.log d ^ 2 / (d : ℝ) =
-        ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / (d : ℝ) +
-          Real.log N ^ 2 / (N : ℝ) := by
-      conv_lhs => rw [show N = N - 1 + 1 from (Nat.sub_add_cancel hN).symm]
-      rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ N - 1 + 1) _, Nat.sub_add_cancel hN]
+      obtain ⟨hd1, hdN⟩ := Finset.mem_Icc.mp hd
+      exact ⟨sq_nonneg _, pow_le_pow_left₀ (Real.log_nonneg (by exact_mod_cast hd1))
+        (Real.log_le_log (by exact_mod_cast hd1) (by exact_mod_cast hdN)) 2⟩
     have hlog2NN : Real.log N ^ 2 / (N : ℝ) ≤ Real.log N := by
       rw [div_le_iff₀ (by exact_mod_cast (Nat.pos_of_ne_zero (by omega : N ≠ 0)))]
       have hle : Real.log (N : ℝ) ≤ (N : ℝ) := Real.log_le_self (Nat.cast_nonneg N)
       calc Real.log N ^ 2 = Real.log N * Real.log N := by ring
         _ ≤ Real.log N * (N : ℝ) := mul_le_mul_of_nonneg_left hle hlognonneg
-    have hRbound : ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / ((d : ℝ) * ((d : ℝ) + 1)) ≤
-        (Real.log N) ^ 2 := by
-      have hterm : ∀ d ∈ Finset.Icc 1 (N - 1),
-          Real.log d ^ 2 / ((d : ℝ) * ((d : ℝ) + 1)) ≤
-            (Real.log N) ^ 2 * ((1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1))) := by
-        intro d hd
-        have hd1 : 1 ≤ d := (Finset.mem_Icc.mp hd).1
-        have hsq : Real.log (d : ℝ) ^ 2 ≤ (Real.log N) ^ 2 :=
-          pow_le_pow_left₀ (Real.log_nonneg (by exact_mod_cast hd1))
-            (Real.log_le_log (by exact_mod_cast (Nat.pos_of_ne_zero (by omega : d ≠ 0)))
-              (by exact_mod_cast (le_trans (Finset.mem_Icc.mp hd).2 (by omega)))) 2
-        rw [div_eq_mul_one_div, div_eq_mul_one_div]
-        exact mul_le_mul_of_nonneg_right hsq (by positivity)
-      calc ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / ((d : ℝ) * ((d : ℝ) + 1))
-          ≤ ∑ d ∈ Finset.Icc 1 (N - 1), (Real.log N) ^ 2 *
-              ((1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1))) := Finset.sum_le_sum hterm
-        _ = (Real.log N) ^ 2 * ∑ d ∈ Finset.Icc 1 (N - 1),
-              (1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1)) := by rw [Finset.mul_sum]
-        _ ≤ (Real.log N) ^ 2 * 1 :=
-            mul_le_mul_of_nonneg_left (sum_inv_mul_succ_le_one (N - 1)) (by positivity)
-        _ = (Real.log N) ^ 2 := mul_one _
-    have hRnonneg : 0 ≤ ∑ d ∈ Finset.Icc 1 (N - 1),
-        Real.log d ^ 2 / ((d : ℝ) * ((d : ℝ) + 1)) :=
-      Finset.sum_nonneg (fun d hd => by positivity)
-    have hH2 := logSqDiv_sum_bound N hN
-    rw [← hH8bdef] at hH2
-    have hH2sum : |∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / (d : ℝ) -
-        (Real.log N) ^ 3 / 3| ≤ (22 + H8b + Real.log N) + Real.log N := by
-      have hEq : ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / (d : ℝ) - (Real.log N) ^ 3 / 3 =
-          (∑ d ∈ Finset.Icc 1 N, Real.log d ^ 2 / (d : ℝ) - (Real.log N) ^ 3 / 3) -
-            Real.log N ^ 2 / (N : ℝ) := by rw [hH2split]; ring
-      rw [hEq]
-      calc |(∑ d ∈ Finset.Icc 1 N, Real.log d ^ 2 / (d : ℝ) - (Real.log N) ^ 3 / 3) -
-            Real.log N ^ 2 / (N : ℝ)|
-          ≤ |∑ d ∈ Finset.Icc 1 N, Real.log d ^ 2 / (d : ℝ) - (Real.log N) ^ 3 / 3| +
-            |Real.log N ^ 2 / (N : ℝ)| := abs_sub _ _
-        _ ≤ (22 + H8b + Real.log N) + Real.log N := by
-            have hnn : |Real.log N ^ 2 / (N : ℝ)| = Real.log N ^ 2 / (N : ℝ) :=
-              abs_of_nonneg (by positivity)
-            rw [hnn]
-            exact add_le_add hH2 hlog2NN
-    calc |∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / ((d : ℝ) + 1) - (Real.log N) ^ 3 / 3|
-        = |(∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / (d : ℝ) - (Real.log N) ^ 3 / 3) -
-          ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / ((d : ℝ) * ((d : ℝ) + 1))| := by
-          rw [hP1eq]
-          congr 1
-          ring
-      _ ≤ |∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / (d : ℝ) - (Real.log N) ^ 3 / 3| +
-          |∑ d ∈ Finset.Icc 1 (N - 1), Real.log d ^ 2 / ((d : ℝ) * ((d : ℝ) + 1))| :=
-          abs_sub _ _
-      _ ≤ ((22 + H8b + Real.log N) + Real.log N) + (Real.log N) ^ 2 :=
-          add_le_add hH2sum (by rw [abs_of_nonneg hRnonneg]; exact hRbound)
-      _ = 22 + H8b + 2 * Real.log N + (Real.log N) ^ 2 := by ring
+    have h := (sum_div_succ_bounds N hN (fun d => Real.log d ^ 2) hf hlog2NN
+      (logSqDiv_sum_bound N hN)).2
+    rw [← hH8bdef] at h
+    exact h.trans (by linarith)
   -- The second main sum.
-  have hH1sumbound : |∑ d ∈ Finset.Icc 1 (N - 1), Real.log d / (d : ℝ) -
-      (Real.log N) ^ 2 / 2| ≤ 23 + H8 + 2 * Real.log N := by
-    have hH1split : ∑ d ∈ Finset.Icc 1 N, Real.log d / (d : ℝ) =
-        ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d / (d : ℝ) + Real.log N / (N : ℝ) := by
-      conv_lhs => rw [show N = N - 1 + 1 from (Nat.sub_add_cancel hN).symm]
-      rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ N - 1 + 1) _, Nat.sub_add_cancel hN]
-    have hlogNN : Real.log (N : ℝ) / (N : ℝ) ≤ 1 := by
-      rw [div_le_one (by exact_mod_cast (Nat.pos_of_ne_zero (by omega : N ≠ 0)))]
-      exact Real.log_le_self (Nat.cast_nonneg N)
-    have hWnonneg : 0 ≤ Real.log (N : ℝ) / (N : ℝ) :=
-      div_nonneg hlognonneg (Nat.cast_nonneg N)
-    have hH1 := logDiv_sum_bound N hN
-    rw [← hH8def] at hH1
-    have hEq : ∑ d ∈ Finset.Icc 1 (N - 1), Real.log d / (d : ℝ) - (Real.log N) ^ 2 / 2 =
-        (∑ d ∈ Finset.Icc 1 N, Real.log d / (d : ℝ) - (Real.log N) ^ 2 / 2) -
-          Real.log N / (N : ℝ) := by linear_combination -hH1split
-    rw [hEq]
-    calc |(∑ d ∈ Finset.Icc 1 N, Real.log d / (d : ℝ) - (Real.log N) ^ 2 / 2) -
-          Real.log N / (N : ℝ)|
-        ≤ |∑ d ∈ Finset.Icc 1 N, Real.log d / (d : ℝ) - (Real.log N) ^ 2 / 2| +
-          |Real.log N / (N : ℝ)| := abs_sub _ _
-      _ ≤ (22 + H8 + Real.log N) + 1 := by
-          have hnn : |Real.log N / (N : ℝ)| = Real.log N / (N : ℝ) := abs_of_nonneg hWnonneg
-          rw [hnn]
-          exact add_le_add hH1 hlogNN
-      _ ≤ 23 + H8 + 2 * Real.log N := by linarith
+  have hH1sumbound := (logDiv_sum_pred_bounds N hN).1
+  rw [← hH8def] at hH1sumbound
   have hP2bound : |∑ d ∈ Finset.Icc 1 (N - 1), (d : ℝ) * Real.log d *
         (Real.log ((d : ℝ) + 1) - Real.log d) / ((d : ℝ) + 1) - (Real.log N) ^ 2 / 2| ≤
       23 + H8 + 5 * Real.log N := by
@@ -1691,9 +1568,6 @@ private theorem logWeighted_sum_bound (q : ℕ) (hq : 2 ≤ q) :
   -- The boundary term.
   have hBoundary : |partialSumIcc q N * Real.log N / (N : ℝ) - A * (Real.log N) ^ 2| ≤
       K * Real.log N + C1 * (1 + Real.log N) * Real.log N := by
-    have hSd : partialSumIcc q N = A * (N : ℝ) * Real.log N + e N := by
-      simp only [hedef]
-      ring
     have hEq : partialSumIcc q N * Real.log N / (N : ℝ) - A * (Real.log N) ^ 2 =
         (e N * Real.log N) / (N : ℝ) := by
       rw [hSd]
@@ -1764,12 +1638,6 @@ private theorem logWeighted_sum_bound (q : ℕ) (hq : 2 ≤ q) :
             rwa [heq] at h
       rw [hident]
       exact h1
-  -- The error sum, continued.
-    have hreidx := sum_inv_succ_le_harmonic N
-    have hHarm := harmonic_sum_bound N hN
-    have hHarmle : ∑ e ∈ Finset.Icc 1 N, (1 : ℝ) / (e : ℝ) ≤ 20 + 2 * Real.log N := by
-      have h := (abs_le.mp hHarm).2
-      linarith
     have hsumabs : |∑ d ∈ Finset.Icc 1 (N - 1), e d *
           (Real.log d / (d : ℝ) - Real.log ((d : ℝ) + 1) / ((d : ℝ) + 1))| ≤
         ∑ d ∈ Finset.Icc 1 (N - 1), |e d| * ((Real.log d + 1) / ((d : ℝ) * ((d : ℝ) + 1))) := by
@@ -1782,62 +1650,18 @@ private theorem logWeighted_sum_bound (q : ℕ) (hq : 2 ≤ q) :
             Finset.sum_le_sum (fun d hd => by
               rw [abs_mul]
               exact mul_le_mul_of_nonneg_left (hdiffbound d hd) (abs_nonneg _))
-    have hterm : ∀ d ∈ Finset.Icc 1 (N - 1),
-        |e d| * ((Real.log d + 1) / ((d : ℝ) * ((d : ℝ) + 1))) ≤
-          K * (1 + Real.log N) / ((d : ℝ) + 1) +
-            C1 * (1 + Real.log N) ^ 2 * ((1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1))) := by
-      intro d hd
-      have hd1 : 1 ≤ d := (Finset.mem_Icc.mp hd).1
-      have hdpos : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      have hd1pos : ((d : ℝ) + 1) ≠ 0 := by positivity
-      have hlogle : Real.log (d : ℝ) ≤ Real.log (N : ℝ) :=
-        Real.log_le_log (by exact_mod_cast (Nat.pos_of_ne_zero (by omega : d ≠ 0)))
-          (by exact_mod_cast (le_trans (Finset.mem_Icc.mp hd).2 (by omega)))
-      have hlogdnonneg : 0 ≤ Real.log (d : ℝ) :=
-        Real.log_nonneg (by exact_mod_cast hd1)
-      have h1 : |e d| * ((Real.log d + 1) / ((d : ℝ) * ((d : ℝ) + 1))) ≤
-          (K * (d : ℝ) + C1 * (1 + Real.log d)) * ((Real.log d + 1) / ((d : ℝ) * ((d : ℝ) + 1))) :=
-        mul_le_mul_of_nonneg_right (herr d hd1)
-          (div_nonneg (by linarith) (by positivity))
-      have h2 : (K * (d : ℝ) + C1 * (1 + Real.log d)) *
-            ((Real.log d + 1) / ((d : ℝ) * ((d : ℝ) + 1))) =
-          K * (Real.log d + 1) / ((d : ℝ) + 1) +
-            C1 * (1 + Real.log d) ^ 2 / ((d : ℝ) * ((d : ℝ) + 1)) := by
-        field_simp
-        ring
-      have h3 : K * (Real.log d + 1) / ((d : ℝ) + 1) ≤ K * (1 + Real.log N) / ((d : ℝ) + 1) :=
-        div_le_div_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (by linarith) hK_nonneg) (by positivity)
-      have h4 : C1 * (1 + Real.log d) ^ 2 / ((d : ℝ) * ((d : ℝ) + 1)) ≤
-          C1 * (1 + Real.log N) ^ 2 * ((1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1))) := by
-        have hpow : (1 + Real.log d) ^ 2 ≤ (1 + Real.log N) ^ 2 :=
-          pow_le_pow_left₀ (by linarith) (by linarith) 2
-        rw [div_eq_mul_one_div, div_eq_mul_one_div]
-        exact mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_left hpow hC1_nonneg) (by positivity)
-      linarith [h1, h2, h3, h4]
-    calc |∑ d ∈ Finset.Icc 1 (N - 1), e d *
-          (Real.log d / (d : ℝ) - Real.log ((d : ℝ) + 1) / ((d : ℝ) + 1))|
-        ≤ ∑ d ∈ Finset.Icc 1 (N - 1),
-            (K * (1 + Real.log N) / ((d : ℝ) + 1) +
-              C1 * (1 + Real.log N) ^ 2 * ((1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1)))) :=
-          le_trans hsumabs (Finset.sum_le_sum hterm)
-      _ = K * (1 + Real.log N) * (∑ d ∈ Finset.Icc 1 (N - 1), (1 : ℝ) / ((d : ℝ) + 1)) +
-          C1 * (1 + Real.log N) ^ 2 * (∑ d ∈ Finset.Icc 1 (N - 1),
-            (1 : ℝ) / ((d : ℝ) * ((d : ℝ) + 1))) := by
-          rw [Finset.sum_add_distrib]
-          congr 1
-          · rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro d _
-            rw [div_eq_mul_one_div]
-          · rw [Finset.mul_sum]
-      _ ≤ K * (1 + Real.log N) * (20 + 2 * Real.log N) + C1 * (1 + Real.log N) ^ 2 * 1 :=
-          add_le_add (mul_le_mul_of_nonneg_left (hreidx.trans hHarmle)
-            (by positivity : (0 : ℝ) ≤ K * (1 + Real.log N)))
-            (mul_le_mul_of_nonneg_left (sum_inv_mul_succ_le_one (N - 1))
-              (by positivity : (0 : ℝ) ≤ C1 * (1 + Real.log N) ^ 2))
-      _ = K * (1 + Real.log N) * (20 + 2 * Real.log N) + C1 * (1 + Real.log N) ^ 2 := by ring
+    have herrsum := sum_abs_error_bound hK_nonneg hC1_nonneg herr N hN
+    refine hsumabs.trans (le_trans ?_ ((mul_le_mul_of_nonneg_right herrsum
+      (by positivity : 0 ≤ 1 + Real.log N)).trans_eq (by ring)))
+    rw [Finset.sum_mul]
+    apply Finset.sum_le_sum
+    intro d hd
+    obtain ⟨hd1, hdN⟩ := Finset.mem_Icc.mp hd
+    have hlogle : Real.log d ≤ Real.log N := Real.log_le_log (by exact_mod_cast hd1)
+      (by exact_mod_cast (show d ≤ N by omega))
+    rw [← mul_div_assoc, div_mul_eq_mul_div]
+    exact div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)) (by positivity)
   -- Assembly.
   have hlogqne : Real.log q ≠ 0 := ne_of_gt hlogqpos
   have hC3 : ((q : ℝ) - 1) / (6 * Real.log q) * (Real.log N) ^ 3 =
@@ -2086,19 +1910,13 @@ private theorem convolution_bound (q : ℕ) (hq : 2 ≤ q) :
   have hlogqne : Real.log q ≠ 0 := ne_of_gt hlogqpos
   obtain ⟨CU, hU⟩ := reciprocal_sum_bound q hq
   obtain ⟨CV, hV⟩ := logWeighted_sum_bound q hq
-  set A : ℝ := ((q : ℝ) - 1) / (2 * Real.log q) with hAdef
-  set K : ℝ := 4 * (q : ℝ) ^ 2 with hKdef
-  set C1 : ℝ := K + 2 * A with hC1def
+  obtain ⟨A, K, C1, e, hAdef, hA_nonneg, hK_nonneg, hC1_nonneg, hSd, herr⟩ :=
+    partialSumIcc_decomposition q hq
   set B : ℝ := ((q : ℝ) - 1) / (4 * Real.log q) with hBdef
   set C3 : ℝ := ((q : ℝ) - 1) / (6 * Real.log q) with hC3def
-  have hA_nonneg : 0 ≤ A := by
-    rw [hAdef]
-    exact div_nonneg (by linarith) (by linarith [hlogqpos])
   have hB_nonneg : 0 ≤ B := by
     rw [hBdef]
     exact div_nonneg (by linarith) (by linarith [hlogqpos])
-  have hK_nonneg : 0 ≤ K := by rw [hKdef]; positivity
-  have hC1_nonneg : 0 ≤ C1 := by rw [hC1def]; linarith
   have hCU0 : 0 ≤ CU := by
     have h := hU 8 (by norm_num)
     have hpos : (0 : ℝ) < 1 + Real.log 8 := by
@@ -2112,14 +1930,6 @@ private theorem convolution_bound (q : ℕ) (hq : 2 ≤ q) :
       linarith [digitSumArith_sq_partialSum_isBigO.log_eight_gt]
     have h0 : (0 : ℝ) ≤ CV * (1 + (Real.log 8) ^ 2) := le_trans (abs_nonneg _) h
     exact (mul_nonneg_iff_of_pos_right hpos).mp h0
-  set e : ℕ → ℝ := fun d => partialSumIcc q d - A * (d : ℝ) * Real.log d with hedef
-  have herr : ∀ d : ℕ, 1 ≤ d → |e d| ≤ K * (d : ℝ) + C1 * (1 + Real.log d) := by
-    intro d hd
-    have h := partialSumIcc_bound q hq d hd
-    rw [← hAdef, ← hKdef, ← hC1def] at h
-    have he : e d = partialSumIcc q d - A * (d : ℝ) * Real.log d := by simp [hedef]
-    rw [he]
-    exact h
   refine ⟨(K * B + K * CU) + (C1 + 2 * A) * (A + K + C1) + A * (CU + CV),
     fun N hN => ?_⟩
   have hN1 : 1 ≤ N := by omega
@@ -2166,45 +1976,7 @@ private theorem convolution_bound (q : ℕ) (hq : 2 ≤ q) :
       have h3 : ((m + 1 : ℕ) : ℝ) = (m : ℝ) + 1 := by push_cast; ring
       rw [h3] at h2
       linarith
-    have hlogdiff : 0 ≤ Real.log y - Real.log m ∧ Real.log y - Real.log m ≤ 1 := by
-      have hlogeq : Real.log y - Real.log m = Real.log (y / (m : ℝ)) := by
-        rw [Real.log_div (ne_of_gt (by positivity : (0 : ℝ) < y)) (ne_of_gt hmpos)]
-      have hge : (1 : ℝ) ≤ y / (m : ℝ) := by
-        rw [le_div_iff₀ hmpos]
-        simpa using hm_le
-      have hnonneg : 0 ≤ Real.log (y / (m : ℝ)) := Real.log_nonneg hge
-      have hle : Real.log (y / (m : ℝ)) ≤ 1 := by
-        have h1 : Real.log (y / (m : ℝ)) ≤ y / (m : ℝ) - 1 :=
-          Real.log_le_sub_one_of_pos (by positivity)
-        have h2 : y / (m : ℝ) - 1 ≤ 1 / (m : ℝ) := by
-          have h3 : y - (m : ℝ) ≤ 1 := by linarith [hy_lt]
-          have h4 : (y - (m : ℝ)) / (m : ℝ) ≤ 1 / (m : ℝ) :=
-            div_le_div_of_nonneg_right h3 (le_of_lt hmpos)
-          have h5 : y / (m : ℝ) - 1 = (y - (m : ℝ)) / (m : ℝ) := by
-            field_simp
-          rw [h5]
-          exact h4
-        have h3 : (1 : ℝ) / (m : ℝ) ≤ 1 := by
-          rw [div_le_one hmpos]
-          exact_mod_cast hm1
-        linarith
-      rw [hlogeq]
-      exact ⟨hnonneg, hle⟩
-    have hlogdiff2 : Real.log y - Real.log m ≤ 1 / (m : ℝ) := by
-      have hlogeq2 : Real.log y - Real.log m = Real.log (y / (m : ℝ)) := by
-        rw [Real.log_div (ne_of_gt (by positivity : (0 : ℝ) < y)) (ne_of_gt hmpos)]
-      rw [hlogeq2]
-      have h1 : Real.log (y / (m : ℝ)) ≤ y / (m : ℝ) - 1 :=
-        Real.log_le_sub_one_of_pos (by positivity)
-      have h2 : y / (m : ℝ) - 1 ≤ 1 / (m : ℝ) := by
-        have h3 : y - (m : ℝ) ≤ 1 := by linarith [hy_lt]
-        have h4 : (y - (m : ℝ)) / (m : ℝ) ≤ 1 / (m : ℝ) :=
-          div_le_div_of_nonneg_right h3 (le_of_lt hmpos)
-        have h5 : y / (m : ℝ) - 1 = (y - (m : ℝ)) / (m : ℝ) := by
-          field_simp
-        rw [h5]
-        exact h4
-      exact le_trans h1 h2
+    have hlogdiff := log_sub_log_le_one_div hm1 (hmpos.trans_le hm_le) hy_lt
     have hlogm : Real.log (m : ℝ) ≤ L := by
       rw [hLdef]
       apply Real.log_le_log hmpos
@@ -2222,7 +1994,7 @@ private theorem convolution_bound (q : ℕ) (hq : 2 ≤ q) :
         rw [h1]
         have h2 : y * (Real.log y - Real.log m) ≤ 2 := by
           have h3 : y * (Real.log y - Real.log m) ≤ y * (1 / (m : ℝ)) :=
-            mul_le_mul_of_nonneg_left hlogdiff2 (le_of_lt (by positivity : (0 : ℝ) < y))
+            mul_le_mul_of_nonneg_left hlogdiff (le_of_lt (by positivity : (0 : ℝ) < y))
           have h4 : y * (1 / (m : ℝ)) = y / (m : ℝ) := mul_one_div _ _
           have h5 : y / (m : ℝ) ≤ 2 := by
             have h6 : y < (m : ℝ) + 1 := hy_lt
@@ -2250,10 +2022,8 @@ private theorem convolution_bound (q : ℕ) (hq : 2 ≤ q) :
       exact mul_le_mul_of_nonneg_left hle hA_nonneg
     have hmain : |partialSumIcc q m - A * (m : ℝ) * Real.log m| ≤
         K * (m : ℝ) + C1 * (1 + Real.log m) := by
-      have h := herr m hm1
-      have he : e m = partialSumIcc q m - A * (m : ℝ) * Real.log m := by simp [hedef]
-      rw [he] at h
-      exact h
+      rw [hSd, add_sub_cancel_left]
+      exact herr m hm1
     have hsum : |partialSumIcc q m - A * y * Real.log y| ≤
         K * y + (C1 * (1 + L) + A * (2 + L)) := by
       have hEq : partialSumIcc q m - A * y * Real.log y =
@@ -2293,8 +2063,7 @@ private theorem convolution_bound (q : ℕ) (hq : 2 ≤ q) :
   have hSle : SS ≤ A * (N : ℝ) * L + K * (N : ℝ) + C1 * (1 + L) := by
     have h := herr N hN1
     rw [← hLdef] at h
-    have he : e N = SS - A * (N : ℝ) * L := by simp only [hedef, hSSdef, ← hLdef]
-    rw [he] at h
+    rw [hSSdef, hSd, ← hLdef]
     have h2 := (abs_le.mp h).2
     linarith
   have hSSnonneg : 0 ≤ SS := Finset.sum_nonneg (fun d _ => Nat.cast_nonneg _)
@@ -2552,22 +2321,9 @@ theorem digitSumArith_sq_partialSum_isBigO (q : ℕ) (hq : 2 ≤ q) :
               (Real.log x - Real.log N) *
                 ((Real.log x) ^ 2 + Real.log x * Real.log N + (Real.log N) ^ 2) := by ring
           rw [hdiff3]
-          have hlogdiff : Real.log x - Real.log N = Real.log (x / (N : ℝ)) := by
-            rw [Real.log_div (by positivity : x ≠ 0) (ne_of_gt hNpos)]
-          have hle1 : Real.log (x / (N : ℝ)) ≤ 1 / (N : ℝ) := by
-            have h1' : Real.log (x / (N : ℝ)) ≤ x / (N : ℝ) - 1 :=
-              Real.log_le_sub_one_of_pos (by positivity)
-            have h2' : x / (N : ℝ) - 1 ≤ 1 / (N : ℝ) := by
-              have h3' : x - (N : ℝ) ≤ 1 := by linarith
-              have h4' : (x - (N : ℝ)) / (N : ℝ) ≤ 1 / (N : ℝ) :=
-                div_le_div_of_nonneg_right h3' (le_of_lt hNpos)
-              have h5' : x / (N : ℝ) - 1 = (x - (N : ℝ)) / (N : ℝ) := by
-                field_simp
-              rw [h5']
-              exact h4'
-            linarith
+          have hle1 := digitSumArith_sq_partialSum_isBigO.log_sub_log_le_one_div
+            (by omega : 1 ≤ N) (hNpos.trans_le hNle) hlt
           have hprod : (N : ℝ) * (Real.log x - Real.log N) ≤ 1 := by
-            rw [hlogdiff]
             have h1' := mul_le_mul_of_nonneg_left hle1 (le_of_lt hNpos)
             rwa [mul_div_cancel₀ _ (ne_of_gt hNpos)] at h1'
           have hfac : (Real.log x) ^ 2 + Real.log x * Real.log N + (Real.log N) ^ 2 ≤
