@@ -652,52 +652,37 @@ theorem fields_step {ct : ClassTable} (h : WellFormed ct) {C : CName}
     simp only [List.append_nil]
     exact hdistS
 
--- In a list of named entries with pairwise distinct names, searching for the name of an entry
--- returns that entry.
-private theorem find?_fst_eq_some_of_mem :
-    ∀ (α : Type) (l : List (MName × α)) (m : MName) (md : α),
-    (l.map Prod.fst).Nodup → (m, md) ∈ l →
-    (l.find? fun p => p.1 == m) = some (m, md) := by
-  intro α l
-  induction l with
-  | nil =>
-    intro m md _ hmem
-    exact absurd hmem List.not_mem_nil
-  | cons hd tl ih =>
-    intro m md hnodup hmem
-    simp only [List.map_cons, List.nodup_cons] at hnodup
-    have hne : hd.1 ∉ tl.map Prod.fst := hnodup.1
-    have htl : (tl.map Prod.fst).Nodup := hnodup.2
-    have hmem2 := List.mem_cons.mp hmem
-    cases hmem2 with
-    | inl heq =>
-      subst heq
-      have h1 : List.find? (fun p : MName × α => p.1 == m)
-          ((m, md) :: tl) = match m == m with
-          | true => some (m, md)
-          | false => List.find? (fun p : MName × α => p.1 == m) tl :=
-        List.find?_cons
-      rw [h1, beq_self_eq_true]
-    | inr hmem3 =>
-      have hmtail : m ∈ tl.map Prod.fst :=
-        List.mem_map_of_mem (f := Prod.fst) hmem3
-      have hne2 : hd.1 ≠ m := by
-        intro hcon
-        rw [← hcon] at hmtail
-        exact hne hmtail
-      have hcond : (hd.1 == m) = false := by
-        cases h2 : hd.1 == m
-        case true =>
-          exact absurd (beq_iff_eq.mp h2) hne2
-        case false =>
-          rfl
-      have h1 : List.find? (fun p : MName × α => p.1 == m) (hd :: tl) =
-          match hd.1 == m with
-          | true => some hd
-          | false => List.find? (fun p : MName × α => p.1 == m) tl :=
-        List.find?_cons
-      rw [h1, hcond]
-      exact ih m md htl hmem3
+-- Search the declared class first, then its superclass, before projecting a type or body.
+private theorem lookupMethod_step {ct : ClassTable} (h : WellFormed ct) {C : CName}
+    {cd : ClassDecl} (hlk : lookupClass ct C = some cd) (m : MName) :
+    lookupMethod ct m C =
+      ((cd.methods.find? fun p => p.1 == m).map Prod.snd).or (lookupMethod ct m cd.super) := by
+  have hname : cd.name = C :=
+    beq_iff_eq.mp (List.find?_some (p := fun d : ClassDecl => d.name == C) hlk)
+  have hCne : C ≠ Object := hname ▸ h.objectUndeclared cd (List.mem_of_find?_eq_some hlk)
+  unfold lookupMethod
+  rw [supers_eq_cons_supers h hCne hlk, ← List.singleton_append, List.findSome?_append,
+    List.findSome?_singleton, ite_eq_right hCne, hlk, Option.bind_some]
+
+private theorem lookupMethod_of_mem {ct : ClassTable} (h : WellFormed ct) {C : CName}
+    {cd : ClassDecl} {m : MName} {md : MethodDecl} (hlk : lookupClass ct C = some cd)
+    (hmem : (m, md) ∈ cd.methods) : lookupMethod ct m C = some md := by
+  have hfind : (cd.methods.find? fun p => p.1 == m) = some (m, md) := by
+    obtain ⟨xs, ys, heq⟩ := List.mem_iff_append.mp hmem
+    refine List.find?_eq_some_iff_append.mpr ⟨by simp, xs, ys, heq, ?_⟩
+    have hnodup := h.methodNamesNodup cd (List.mem_of_find?_eq_some hlk)
+    rw [heq, List.map_append, List.map_cons, List.nodup_append] at hnodup
+    intro p hp
+    have hne : p.1 ≠ m := hnodup.2.2 _ (List.mem_map_of_mem hp) _ List.mem_cons_self
+    simpa using hne
+  rw [lookupMethod_step h hlk, hfind, Option.map_some, Option.some_or]
+
+private theorem lookupMethod_eq_super {ct : ClassTable} (h : WellFormed ct) {C : CName}
+    {cd : ClassDecl} {m : MName} (hlk : lookupClass ct C = some cd)
+    (hnone : ∀ p ∈ cd.methods, p.1 ≠ m) : lookupMethod ct m C = lookupMethod ct m cd.super := by
+  have hfind : (cd.methods.find? fun p => p.1 == m) = none :=
+    List.find?_eq_none.mpr fun p hp heq => hnone p hp (beq_iff_eq.mp heq)
+  rw [lookupMethod_step h hlk, hfind, Option.map_none, Option.none_or]
 
 /-- In a well-formed class table, method type finds a locally defined method of a declared class
 (MT-CLASS). -/
@@ -705,30 +690,8 @@ theorem mtype_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {m : MName} {md : MethodDecl} :
     lookupClass ct C = some cd → (m, md) ∈ cd.methods →
     mtype ct m C = some (md.params.map Prod.fst, md.ret) := by
-  intro hlk hmem0
-  have hmem : cd ∈ ct := List.mem_of_find?_eq_some hlk
-  have hpred : (cd.name == C) = true :=
-    List.find?_some (p := fun (cd : ClassDecl) => cd.name == C) hlk
-  have hname : cd.name = C := beq_iff_eq.mp hpred
-  have hObj : cd.name ≠ Object := h.objectUndeclared cd hmem
-  have hCne : C ≠ Object := by
-    intro hCO
-    exact hObj (hname.trans hCO)
-  have hU : supers ct C = C :: supersAux ct ct.length cd.super := by
-    simp only [supers, supersAux]
-    rw [ite_eq_right hCne, hlk]
-  have hnodup : (cd.methods.map Prod.fst).Nodup :=
-    h.methodNamesNodup cd hmem
-  have hfind : (cd.methods.find? fun p => p.1 == m) = some (m, md) :=
-    find?_fst_eq_some_of_mem MethodDecl cd.methods m md hnodup hmem0
-  have hhead : (if C = Object then (none : Option MethodDecl) else
-      (lookupClass ct C).bind fun cd =>
-        (cd.methods.find? fun p => p.1 == m).map Prod.snd) = some md := by
-    simp only [ite_eq_right hCne, hlk, Option.bind_some, hfind,
-      Option.map_some]
-  have hLM : lookupMethod ct m C = some md := by
-    simp only [lookupMethod, hU, List.findSome?_cons, hhead]
-  simp only [mtype, hLM, Option.map_some]
+  intro hlk hmem
+  rw [mtype, lookupMethod_of_mem h hlk hmem, Option.map_some]
 
 /-- In a well-formed class table, method type recurses to superclass when the declared class
 lacks the method (MT-SUPER). -/
@@ -736,29 +699,7 @@ theorem mtype_step_none {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {m : MName} : lookupClass ct C = some cd →
     (∀ p ∈ cd.methods, p.1 ≠ m) → mtype ct m C = mtype ct m cd.super := by
   intro hlk hnone
-  have hmem : cd ∈ ct := List.mem_of_find?_eq_some hlk
-  have hpred : (cd.name == C) = true :=
-    List.find?_some (p := fun (cd : ClassDecl) => cd.name == C) hlk
-  have hname : cd.name = C := beq_iff_eq.mp hpred
-  have hObj : cd.name ≠ Object := h.objectUndeclared cd hmem
-  have hCne : C ≠ Object := by
-    intro hCO
-    exact hObj (hname.trans hCO)
-  have hShape := supers_eq_cons_supers h hCne hlk
-  have hfindnone : cd.methods.find? (fun p => p.1 == m) = none := by
-    rw [List.find?_eq_none]
-    intro x hx htrue
-    have hne : x.1 ≠ m := hnone x hx
-    have heq : x.1 = m := beq_iff_eq.mp htrue
-    exact hne heq
-  have hhead : (if C = Object then (none : Option MethodDecl) else
-      (lookupClass ct C).bind fun cd =>
-        (cd.methods.find? fun p => p.1 == m).map Prod.snd) = none := by
-    simp only [ite_eq_right hCne, hlk, Option.bind_some, hfindnone,
-      Option.map_none]
-  have hLM : lookupMethod ct m C = lookupMethod ct m cd.super := by
-    simp only [lookupMethod, hShape, List.findSome?_cons, hhead]
-  simp only [mtype, hLM]
+  simp only [mtype, lookupMethod_eq_super h hlk hnone]
 
 /-- In a well-formed class table, method body finds a locally defined method of a declared class
 (MB-CLASS). -/
@@ -766,30 +707,8 @@ theorem mbody_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {m : MName} {md : MethodDecl} :
     lookupClass ct C = some cd → (m, md) ∈ cd.methods →
     mbody ct m C = some (md.params.map Prod.snd, md.body) := by
-  intro hlk hmem0
-  have hmem : cd ∈ ct := List.mem_of_find?_eq_some hlk
-  have hpred : (cd.name == C) = true :=
-    List.find?_some (p := fun (cd : ClassDecl) => cd.name == C) hlk
-  have hname : cd.name = C := beq_iff_eq.mp hpred
-  have hObj : cd.name ≠ Object := h.objectUndeclared cd hmem
-  have hCne : C ≠ Object := by
-    intro hCO
-    exact hObj (hname.trans hCO)
-  have hU : supers ct C = C :: supersAux ct ct.length cd.super := by
-    simp only [supers, supersAux]
-    rw [ite_eq_right hCne, hlk]
-  have hnodup : (cd.methods.map Prod.fst).Nodup :=
-    h.methodNamesNodup cd hmem
-  have hfind : (cd.methods.find? fun p => p.1 == m) = some (m, md) :=
-    find?_fst_eq_some_of_mem MethodDecl cd.methods m md hnodup hmem0
-  have hhead : (if C = Object then (none : Option MethodDecl) else
-      (lookupClass ct C).bind fun cd =>
-        (cd.methods.find? fun p => p.1 == m).map Prod.snd) = some md := by
-    simp only [ite_eq_right hCne, hlk, Option.bind_some, hfind,
-      Option.map_some]
-  have hLM : lookupMethod ct m C = some md := by
-    simp only [lookupMethod, hU, List.findSome?_cons, hhead]
-  simp only [mbody, hLM, Option.map_some]
+  intro hlk hmem
+  rw [mbody, lookupMethod_of_mem h hlk hmem, Option.map_some]
 
 /-- In a well-formed class table, method body recurses to superclass when the declared class
 lacks the method (MB-SUPER). -/
@@ -797,29 +716,7 @@ theorem mbody_step_none {ct : ClassTable} (h : WellFormed ct) {C : CName}
     {cd : ClassDecl} {m : MName} : lookupClass ct C = some cd →
     (∀ p ∈ cd.methods, p.1 ≠ m) → mbody ct m C = mbody ct m cd.super := by
   intro hlk hnone
-  have hmem : cd ∈ ct := List.mem_of_find?_eq_some hlk
-  have hpred : (cd.name == C) = true :=
-    List.find?_some (p := fun (cd : ClassDecl) => cd.name == C) hlk
-  have hname : cd.name = C := beq_iff_eq.mp hpred
-  have hObj : cd.name ≠ Object := h.objectUndeclared cd hmem
-  have hCne : C ≠ Object := by
-    intro hCO
-    exact hObj (hname.trans hCO)
-  have hShape := supers_eq_cons_supers h hCne hlk
-  have hfindnone : cd.methods.find? (fun p => p.1 == m) = none := by
-    rw [List.find?_eq_none]
-    intro x hx htrue
-    have hne : x.1 ≠ m := hnone x hx
-    have heq : x.1 = m := beq_iff_eq.mp htrue
-    exact hne heq
-  have hhead : (if C = Object then (none : Option MethodDecl) else
-      (lookupClass ct C).bind fun cd =>
-        (cd.methods.find? fun p => p.1 == m).map Prod.snd) = none := by
-    simp only [ite_eq_right hCne, hlk, Option.bind_some, hfindnone,
-      Option.map_none]
-  have hLM : lookupMethod ct m C = lookupMethod ct m cd.super := by
-    simp only [lookupMethod, hShape, List.findSome?_cons, hhead]
-  simp only [mbody, hLM]
+  simp only [mbody, lookupMethod_eq_super h hlk hnone]
 
 /-- Single-step reduction is deterministic (helper). -/
 theorem Step.deterministic {ct : ClassTable}
