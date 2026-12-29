@@ -86,6 +86,24 @@ private theorem extract_excursion {α : Type*} {G : SimpleGraph α} (U : Set α)
       obtain ⟨x, y, q, hsub, hx, hy, hz, hall⟩ := ih ha hv ⟨w, hwp, hwU⟩
       exact ⟨x, y, q, hsub.cons h, hx, hy, hz, hall⟩
 
+-- A path visiting a vertex other than its end has distinct endpoints. Apply this also
+-- to the tail of an excursion: its first step must reach an internal vertex.
+private theorem path_ne_end_of_visit {α : Type*} {G : SimpleGraph α} {x y : α}
+    {q : G.Walk x y} {P : α → Prop} (hq : q.IsPath) (hz : ∃ z ∈ q.support, P z)
+    (hy : ¬ P y) : x ≠ y := by
+  intro hxy
+  obtain ⟨z, hz, hP⟩ := hz
+  rw [Walk.nil_iff_support_eq.mp (hq.nil_iff_eq.mpr hxy), List.mem_singleton] at hz
+  exact hy ((hz.trans hxy) ▸ hP)
+
+private theorem path_snd_ne_end_of_visit {α : Type*} {G : SimpleGraph α} {x a y : α}
+    {h : G.Adj x a} {q : G.Walk a y} {P : α → Prop} (hq : (Walk.cons h q).IsPath)
+    (hz : ∃ z ∈ (Walk.cons h q).support, P z) (hx : ¬ P x) (hy : ¬ P y) : a ≠ y := by
+  refine path_ne_end_of_visit hq.of_cons ?_ hy
+  obtain ⟨z, hz, hP⟩ := hz
+  rw [Walk.support_cons, List.mem_cons] at hz
+  exact ⟨z, hz.resolve_left (fun he => hx (he ▸ hP)), hP⟩
+
 private theorem convex_compl_of_excursion {α : Type*} {G : SimpleGraph α} {U : Set α}
     (hex : ∀ ⦃x y : α⦄ (q : G.Walk x y), x ∉ U → y ∉ U → q.IsPath →
       (∃ z ∈ q.support, z ∈ U) → (∀ z ∈ q.support, z ≠ x → z ≠ y → z ∈ U) →
@@ -381,6 +399,37 @@ private theorem hGraph_adj_symm_of_hAdj {N p : ℕ} (hp : 4 ≤ p)
     (lit : Fin (2 ^ p) → Fin 3 → Fin N × Bool) {a b : V N p}
     (h : HAdj hp lit a b) : (HGraph hp lit).Adj b a :=
   (hGraph_adj_of_hAdj hp lit h).symm
+
+section
+
+variable {N p : ℕ} (hp : 4 ≤ p) (lit : Fin (2 ^ p) → Fin 3 → Fin N × Bool)
+
+private theorem adj_uu' : (HGraph hp lit).Adj .u .u' :=
+  hGraph_adj_of_hAdj hp lit (Or.inl ⟨rfl, rfl⟩)
+
+private theorem adj_u_v3 (i : Fin N) : (HGraph hp lit).Adj .u (.var i .v3) :=
+  hGraph_adj_of_hAdj hp lit (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, rfl, rfl⟩)))))
+
+private theorem adj_of_varPart (i : Fin N) (p1 p2 : VarPart) (h : p1.adj p2) :
+    (HGraph hp lit).Adj (.var i p1) (.var i p2) :=
+  hGraph_adj_of_hAdj hp lit (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, p1, p2, rfl, rfl, h⟩))))
+
+private theorem varPart_adj_of_adj {i : Fin N} {p1 p2 : VarPart}
+    (h : (HGraph hp lit).Adj (.var i p1) (.var i p2)) : p1.adj p2 := by
+  rcases h.2 with h | h
+  · simpa [HAdj] using h
+  · exact VarPart.adj_symm (by simpa [HAdj] using h)
+
+private theorem adj_u_leaf (j : Fin (2 ^ p)) : (HGraph hp lit).Adj .u (leaf hp j) :=
+  hGraph_adj_of_hAdj hp lit (Or.inr (Or.inl ⟨j, rfl, rfl⟩))
+
+private theorem adj_leaf_y (j : Fin (2 ^ p)) (s : Fin 3) :
+    (HGraph hp lit).Adj (leaf hp j) (.y j s) :=
+  hGraph_adj_of_hAdj hp lit
+    (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      (Or.inl ⟨j, s, rfl, rfl⟩)))))))))
+
+end
 
 -- ### Uniform 3-CNF satisfiability
 
@@ -703,6 +752,90 @@ private theorem pathDWalk {N p : ℕ} (hp : 4 ≤ p) (lit : Fin (2 ^ p) → Fin 
     · left; exact congrArg (V.pathD i pos) (Fin.ext hjk)
     · right; exact hmem j (by dsimp [k']; omega)
 
+-- The potential at either seed certifies both routes to `u'`: through the gadget's
+-- central vertices or through a satisfied leaf.
+private theorem mem_of_seed_walk {N p : ℕ} {hp : 4 ≤ p}
+    {lit : Fin (2 ^ p) → Fin 3 → Fin N × Bool} {C : Set (V N p)}
+    (hC : IsGeodeticallyConvex (HGraph hp lit) C) {i : Fin N} (pos : Bool)
+    (hseed : V.var i (if pos then .a1 else .b1) ∈ C) (hu' : V.u' ∈ C)
+    (w : (HGraph hp lit).Walk (.var i (if pos then .a1 else .b1)) .u') (hlen : w.length = 6) :
+    ∀ v ∈ w.support, v ∈ C := by
+  refine mem_hull_of_walk hC hseed hu' w ?_
+  have h := dist_ge_of_lip potU' (potU'_lip hp lit) w.reachable
+  rw [hlen]
+  cases pos <;> simpa [potU'] using h
+
+-- Both branches of a variable gadget give shortest walks from `v2` to the root.
+private theorem mem_between_v2_root {N p : ℕ} {hp : 4 ≤ p}
+    {lit : Fin (2 ^ p) → Fin 3 → Fin N × Bool} {C : Set (V N p)}
+    (hC : IsGeodeticallyConvex (HGraph hp lit) C) {i : Fin N}
+    (hv2 : V.var i .v2 ∈ C) (hr : V.r ∈ C) (pos : Bool) :
+    (∀ k : Fin (2 ^ p - 4), V.pathD i pos k ∈ C) ∧
+    V.var i (VarPart.pole pos) ∈ C ∧ V.var i (if pos then .a3 else .b3) ∈ C ∧
+    V.var i (if pos then .a4 else .b4) ∈ C := by
+  have h16 : 16 ≤ 2 ^ p := Nat.pow_le_pow_right (show 1 ≤ 2 by decide) hp
+  let p3 : VarPart := if pos then .a3 else .b3
+  let p4 : VarPart := if pos then .a4 else .b4
+  have adj_pD : (HGraph hp lit).Adj (.var i (VarPart.pole pos)) (.pathD i pos ⟨0, by omega⟩) :=
+    hGraph_adj_of_hAdj hp lit
+      (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, pos, rfl, rfl⟩))))))
+  obtain ⟨wD, hlenD, hmemD⟩ := pathDWalk hp lit i pos ⟨0, by omega⟩
+  let w : (HGraph hp lit).Walk (.var i .v2) .r :=
+    Walk.cons (adj_of_varPart hp lit i .v2 p4 (by cases pos <;> trivial))
+      (Walk.cons (adj_of_varPart hp lit i p4 p3 (by cases pos <;> trivial))
+        (Walk.cons (adj_of_varPart hp lit i p3 (VarPart.pole pos) (by cases pos <;> trivial))
+          (Walk.cons adj_pD wD)))
+  have hge : w.length ≤ (HGraph hp lit).dist (.var i .v2) .r := by
+    have := dist_ge_of_lip potR (potR_lip hp lit) w.reachable
+    simp only [potR] at this
+    rw [show w.length = wD.length + 4 from rfl, hlenD]
+    dsimp only; omega
+  have hm := mem_hull_of_walk hC hv2 hr w hge
+  exact ⟨fun k => hm _ (by simp [w, hmemD k (Nat.zero_le _)]),
+    hm _ (by simp [w]), hm _ (by simp [w, p3]), hm _ (by simp [w, p4])⟩
+
+private theorem three_le_length_of_not_adj {N p : ℕ} {hp : 4 ≤ p}
+    {lit : Fin (2 ^ p) → Fin 3 → Fin N × Bool} {x y : V N p}
+    (hcol : vColor x ≠ vColor y) (hnadj : ¬ (HGraph hp lit).Adj x y)
+    (w : (HGraph hp lit).Walk x y) : 3 ≤ w.length := by
+  cases w with
+  | nil => exact (hcol rfl).elim
+  | @cons _ b _ h1 w1 =>
+    cases w1 with
+    | nil => exact (hnadj h1).elim
+    | cons h2 w2 =>
+      cases w2 with
+      | nil =>
+        have c1 := Bool.eq_not_of_ne (hGraph_color hp lit h1)
+        have c2 := Bool.eq_not_of_ne (hGraph_color hp lit h2.symm)
+        exact (hcol (c1.trans c2.symm)).elim
+      | cons _ _ => simp [Walk.length_cons]
+
+-- Each length-three walk from the third vertex of a branch to `v1` is shortest:
+-- the endpoints have opposite colors and are not adjacent.
+private theorem mem_between_branch_v1 {N p : ℕ} {hp : 4 ≤ p}
+    {lit : Fin (2 ^ p) → Fin 3 → Fin N × Bool} {C : Set (V N p)}
+    (hC : IsGeodeticallyConvex (HGraph hp lit) C) {i : Fin N} (pos : Bool)
+    (h3 : V.var i (if pos then .a3 else .b3) ∈ C) (hv1 : V.var i .v1 ∈ C) :
+    V.var i (if pos then .a1 else .b1) ∈ C ∧ V.var i (if pos then .a2 else .b2) ∈ C := by
+  let p1 : VarPart := if pos then .a1 else .b1
+  let p2 : VarPart := if pos then .a2 else .b2
+  let p3 : VarPart := if pos then .a3 else .b3
+  let w : (HGraph hp lit).Walk (.var i p3) (.var i .v1) :=
+    Walk.cons (adj_of_varPart hp lit i p3 p1 (by cases pos <;> trivial))
+      (Walk.cons (adj_of_varPart hp lit i p1 p2 (by cases pos <;> trivial))
+        (Walk.cons (adj_of_varPart hp lit i p2 .v1 (by cases pos <;> trivial)) Walk.nil))
+  have hge : w.length ≤ (HGraph hp lit).dist (.var i p3) (.var i .v1) := by
+    obtain ⟨q, hq⟩ := w.reachable.exists_walk_length_eq_dist
+    rw [← hq]
+    refine three_le_length_of_not_adj ?_ ?_ q
+    · cases pos <;> simp [vColor, p3]
+    · intro h
+      have hadj := varPart_adj_of_adj hp lit h
+      cases pos <;> simp [p3, VarPart.adj] at hadj
+  have hm := mem_hull_of_walk hC h3 hv1 w hge
+  exact ⟨hm _ (by simp [w, p1]), hm _ (by simp [w, p2])⟩
+
 private theorem forward_hull {N p : ℕ} (hp : 4 ≤ p)
     (lit : Fin (2 ^ p) → Fin 3 → Fin N × Bool) (hsat : FormulaSat N p lit) :
     ∃ S : Finset (V N p), S.card ≤ N + 1 ∧
@@ -718,103 +851,41 @@ private theorem forward_hull {N p : ℕ} (hp : 4 ≤ p)
       _ = N + 1 := by simp
   have hu' : V.u' ∈ C := hSC (by simp [S])
   have hseed (i : Fin N) : seed i ∈ C := hSC (by simp [S])
-  have adj_uu' : (HGraph hp lit).Adj .u .u' := hGraph_adj_of_hAdj hp lit (Or.inl ⟨rfl, rfl⟩)
-  have adj_uv3 (i : Fin N) : (HGraph hp lit).Adj .u (.var i .v3) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, rfl, rfl⟩)))))
-  have adj_var (i : Fin N) (p1 p2 : VarPart) (h : p1.adj p2) :
-      (HGraph hp lit).Adj (.var i p1) (.var i p2) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, p1, p2, rfl, rfl, h⟩))))
-  have adj_uc (j : Fin (2 ^ p)) : (HGraph hp lit).Adj .u (leaf hp j) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inl ⟨j, rfl, rfl⟩))
-  have adj_cy (j : Fin (2 ^ p)) (s : Fin 3) : (HGraph hp lit).Adj (leaf hp j) (.y j s) :=
-    hGraph_adj_of_hAdj hp lit
-      (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-        (Or.inl ⟨j, s, rfl, rfl⟩)))))))))
+  have adj_var := adj_of_varPart hp lit
   have adj_py (j : Fin (2 ^ p)) (s : Fin 3) :
       (HGraph hp lit).Adj (.var (lit j s).1 (VarPart.pole (lit j s).2)) (.y j s) :=
     hGraph_adj_of_hAdj hp lit
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
         (Or.inr ⟨j, s, rfl, rfl⟩)))))))))
-  have adj_pD (i : Fin N) (pos : Bool) :
-      (HGraph hp lit).Adj (.var i (VarPart.pole pos))
-        (.pathD i pos ⟨0, by omega⟩) :=
-    hGraph_adj_of_hAdj hp lit
-      (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, pos, rfl, rfl⟩))))))
   -- Step 1: from `seed i` to `u'` (length 6) get `u, v1, v2, v3`, and satisfied leaves.
   have hstep1 (i : Fin N) :
       V.u ∈ C ∧ V.var i .v1 ∈ C ∧ V.var i .v2 ∈ C ∧ V.var i .v3 ∈ C := by
-    cases hAi : A i with
-    | true =>
-      have ha1 : V.var i .a1 ∈ C := by simpa [seed, hAi] using hseed i
-      let w : (HGraph hp lit).Walk (.var i .a1) .u' :=
-        Walk.cons (adj_var i .a1 .a2 trivial)
-          (Walk.cons (adj_var i .a2 .v1 trivial)
-            (Walk.cons (adj_var i .v1 .v2 trivial)
-              (Walk.cons (adj_var i .v2 .v3 trivial)
-                (Walk.cons (adj_uv3 i).symm
-                  (Walk.cons adj_uu' Walk.nil)))))
-      have hge : w.length ≤ (HGraph hp lit).dist (.var i .a1) .u' := by
-        have := dist_ge_of_lip potU' (potU'_lip hp lit) w.reachable
-        simp only [potU', w, Walk.length_cons, Walk.length_nil] at this ⊢
-        omega
-      have hm := mem_hull_of_walk hC ha1 hu' w hge
-      exact ⟨hm .u (by simp [w]), hm (.var i .v1) (by simp [w]),
-        hm (.var i .v2) (by simp [w]), hm (.var i .v3) (by simp [w])⟩
-    | false =>
-      have hb1 : V.var i .b1 ∈ C := by simpa [seed, hAi] using hseed i
-      let w : (HGraph hp lit).Walk (.var i .b1) .u' :=
-        Walk.cons (adj_var i .b1 .b2 trivial)
-          (Walk.cons (adj_var i .b2 .v1 trivial)
-            (Walk.cons (adj_var i .v1 .v2 trivial)
-              (Walk.cons (adj_var i .v2 .v3 trivial)
-                (Walk.cons (adj_uv3 i).symm
-                  (Walk.cons adj_uu' Walk.nil)))))
-      have hge : w.length ≤ (HGraph hp lit).dist (.var i .b1) .u' := by
-        have := dist_ge_of_lip potU' (potU'_lip hp lit) w.reachable
-        simp only [potU', w, Walk.length_cons, Walk.length_nil] at this ⊢
-        omega
-      have hm := mem_hull_of_walk hC hb1 hu' w hge
-      exact ⟨hm .u (by simp [w]), hm (.var i .v1) (by simp [w]),
-        hm (.var i .v2) (by simp [w]), hm (.var i .v3) (by simp [w])⟩
+    let p1 : VarPart := if A i then .a1 else .b1
+    let p2 : VarPart := if A i then .a2 else .b2
+    let w : (HGraph hp lit).Walk (seed i) .u' :=
+      Walk.cons (adj_var i p1 p2 (by unfold p1 p2; split <;> trivial))
+        (Walk.cons (adj_var i p2 .v1 (by unfold p2; split <;> trivial))
+          (Walk.cons (adj_var i .v1 .v2 trivial)
+            (Walk.cons (adj_var i .v2 .v3 trivial)
+              (Walk.cons (adj_u_v3 hp lit i).symm (Walk.cons (adj_uu' hp lit) Walk.nil)))))
+    have hm := mem_of_seed_walk hC (A i) (hseed i) hu' w rfl
+    exact ⟨hm .u (by simp [w]), hm (.var i .v1) (by simp [w]),
+      hm (.var i .v2) (by simp [w]), hm (.var i .v3) (by simp [w])⟩
   -- Step 2: every leaf `c_j` is in `C`.
   have hleaf (j : Fin (2 ^ p)) : leaf hp j ∈ C := by
     obtain ⟨s, hs⟩ := hA j
     let i := (lit j s).1
-    cases hpol : (lit j s).2 with
-    | true =>
-      have hAi : A i = true := hs.trans hpol
-      have ha1 : V.var i .a1 ∈ C := by simpa [seed, i, hAi] using hseed i
-      have hpy : (HGraph hp lit).Adj (.var i .a5) (.y j s) := by
-        have := adj_py j s; rwa [hpol, VarPart.pole] at this
-      let w : (HGraph hp lit).Walk (.var i .a1) .u' :=
-        Walk.cons (adj_var i .a1 .a3 trivial)
-          (Walk.cons (adj_var i .a3 .a5 trivial)
-            (Walk.cons hpy
-              (Walk.cons (adj_cy j s).symm
-                (Walk.cons (adj_uc j).symm
-                  (Walk.cons adj_uu' Walk.nil)))))
-      have hge : w.length ≤ (HGraph hp lit).dist (.var i .a1) .u' := by
-        have := dist_ge_of_lip potU' (potU'_lip hp lit) w.reachable
-        simp only [potU', w, Walk.length_cons, Walk.length_nil] at this ⊢
-        omega
-      exact mem_hull_of_walk hC ha1 hu' w hge (leaf hp j) (by simp [w])
-    | false =>
-      have hAi : A i = false := hs.trans hpol
-      have hb1 : V.var i .b1 ∈ C := by simpa [seed, i, hAi] using hseed i
-      have hpy : (HGraph hp lit).Adj (.var i .b5) (.y j s) := by
-        have := adj_py j s; rwa [hpol, VarPart.pole] at this
-      let w : (HGraph hp lit).Walk (.var i .b1) .u' :=
-        Walk.cons (adj_var i .b1 .b3 trivial)
-          (Walk.cons (adj_var i .b3 .b5 trivial)
-            (Walk.cons hpy
-              (Walk.cons (adj_cy j s).symm
-                (Walk.cons (adj_uc j).symm
-                  (Walk.cons adj_uu' Walk.nil)))))
-      have hge : w.length ≤ (HGraph hp lit).dist (.var i .b1) .u' := by
-        have := dist_ge_of_lip potU' (potU'_lip hp lit) w.reachable
-        simp only [potU', w, Walk.length_cons, Walk.length_nil] at this ⊢
-        omega
-      exact mem_hull_of_walk hC hb1 hu' w hge (leaf hp j) (by simp [w])
+    let pos := (lit j s).2
+    let p1 : VarPart := if pos then .a1 else .b1
+    let p3 : VarPart := if pos then .a3 else .b3
+    have h1 : V.var i p1 ∈ C := by simpa only [seed, i, hs, p1, pos] using hseed i
+    let w : (HGraph hp lit).Walk (.var i p1) .u' :=
+      Walk.cons (adj_var i p1 p3 (by unfold p1 p3; split <;> trivial))
+        (Walk.cons (adj_var i p3 (VarPart.pole pos) (by unfold p3 VarPart.pole; split <;> trivial))
+          (Walk.cons (adj_py j s)
+            (Walk.cons (adj_leaf_y hp lit j s).symm
+              (Walk.cons (adj_u_leaf hp lit j).symm (Walk.cons (adj_uu' hp lit) Walk.nil)))))
+    exact mem_of_seed_walk hC pos h1 hu' w rfl (leaf hp j) (by simp [w])
   -- Step 3: climb the subdivided binary tree to get all tree vertices and `r`.
   have hclimb : ∀ (h : ℕ) (hh : h ≤ p),
       (∀ (h' : Fin p), h'.val < h → ∀ t : Fin (2 ^ p), V.tree h' t ∈ C) ∧
@@ -996,127 +1067,14 @@ private theorem forward_hull {N p : ℕ} (hp : 4 ≤ p)
     rw [dite_eq_right (by omega)] at this
     exact this
   -- Step 4: from `r` to `v2` (length `2^p`), pull in `pathD`, `a5/b5`, `a3/b3`, `a4/b4`.
-  have hstep4 (i : Fin N) (pos : Bool) :
-      (∀ k : Fin (2 ^ p - 4), V.pathD i pos k ∈ C) ∧
-      V.var i (VarPart.pole pos) ∈ C ∧
-      V.var i (if pos then .a3 else .b3) ∈ C ∧
-      V.var i (if pos then .a4 else .b4) ∈ C := by
-    have hv2 : V.var i .v2 ∈ C := (hstep1 i).2.2.1
-    cases pos with
-    | true =>
-      obtain ⟨wD, hlenD, hmemD⟩ := pathDWalk hp lit i true ⟨0, by omega⟩
-      let w : (HGraph hp lit).Walk (.var i .v2) .r :=
-        Walk.cons (adj_var i .v2 .a4 trivial)
-          (Walk.cons (adj_var i .a4 .a3 trivial)
-            (Walk.cons (adj_var i .a3 .a5 trivial)
-              (Walk.cons (adj_pD i true) wD)))
-      have hlen : w.length = 2 ^ p := by
-        have h4 : w.length = wD.length + 4 := rfl
-        rw [h4, hlenD]; dsimp only; omega
-      have hge : w.length ≤ (HGraph hp lit).dist (.var i .v2) .r := by
-        have := dist_ge_of_lip potR (potR_lip hp lit) w.reachable
-        simp only [potR] at this
-        omega
-      have hm := mem_hull_of_walk hC hv2 hr w hge
-      refine ⟨fun k => hm _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
-          (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (hmemD k (Nat.zero_le _)))))),
-        hm _ (by simp [w, VarPart.pole]), hm _ (by simp [w]), hm _ (by simp [w])⟩
-    | false =>
-      obtain ⟨wD, hlenD, hmemD⟩ := pathDWalk hp lit i false ⟨0, by omega⟩
-      let w : (HGraph hp lit).Walk (.var i .v2) .r :=
-        Walk.cons (adj_var i .v2 .b4 trivial)
-          (Walk.cons (adj_var i .b4 .b3 trivial)
-            (Walk.cons (adj_var i .b3 .b5 trivial)
-              (Walk.cons (adj_pD i false) wD)))
-      have hlen : w.length = 2 ^ p := by
-        have h4 : w.length = wD.length + 4 := rfl
-        rw [h4, hlenD]; dsimp only; omega
-      have hge : w.length ≤ (HGraph hp lit).dist (.var i .v2) .r := by
-        have := dist_ge_of_lip potR (potR_lip hp lit) w.reachable
-        simp only [potR] at this
-        omega
-      have hm := mem_hull_of_walk hC hv2 hr w hge
-      refine ⟨fun k => hm _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
-          (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (hmemD k (Nat.zero_le _)))))),
-        hm _ (by simp [w, VarPart.pole]), hm _ (by simp [w]), hm _ (by simp [w])⟩
+  have hstep4 (i : Fin N) := mem_between_v2_root hC (hstep1 i).2.2.1 hr
   -- Step 5: `a1, a2, b1, b2` via length-3 shortest paths between `a3/b3` and `v1`.
-  have hdist3_bip {x y : V N p} (hcol : vColor x ≠ vColor y)
-      (hnadj : ¬ (HGraph hp lit).Adj x y) (w : (HGraph hp lit).Walk x y) :
-      3 ≤ w.length := by
-    cases w with
-    | nil => exact (hcol rfl).elim
-    | @cons _ b _ h1 w1 =>
-      cases w1 with
-      | nil => exact (hnadj h1).elim
-      | @cons _ c _ h2 w2 =>
-        cases w2 with
-        | nil =>
-          have c1 := hGraph_color hp lit h1
-          have c2 := hGraph_color hp lit h2
-          cases hx : vColor x <;> cases hb : vColor b <;> cases hy : vColor y <;> simp_all
-        | cons _ _ => simp [Walk.length_cons]
-  have hstep5 (i : Fin N) :
-      V.var i .a1 ∈ C ∧ V.var i .a2 ∈ C ∧ V.var i .b1 ∈ C ∧ V.var i .b2 ∈ C := by
-    have hv1 : V.var i .v1 ∈ C := (hstep1 i).2.1
-    have ha3 : V.var i .a3 ∈ C := (hstep4 i true).2.2.1
-    have hb3 : V.var i .b3 ∈ C := (hstep4 i false).2.2.1
-    have hna : ¬ (HGraph hp lit).Adj (.var i .a3) (.var i .v1) := by
-      intro h
-      rcases h.2 with h | h
-      · rcases h with ⟨h1, _⟩ | ⟨_, h1, _⟩ | ⟨_, _, h1, _⟩ |
-          ⟨_, _, _, h1, h2, hadj⟩ | ⟨_, h1, _⟩ | ⟨_, _, h1, _⟩ |
-          ⟨_, _, _, _, h1, _, _⟩ | ⟨_, _, _, h1, _, _⟩ | ⟨_, _, h1, _⟩ | ⟨j, s, h1, _⟩
-        all_goals try cases h1
-        all_goals try cases h2
-        · simp [VarPart.adj] at hadj
-        · cases ‹Bool› <;> simp [VarPart.pole] at h1
-        · cases hpol : (lit j s).2 <;> simp [VarPart.pole, hpol] at h1
-      · rcases h with ⟨_, h2⟩ | ⟨_, _, h2⟩ | ⟨_, _, _, h2⟩ |
-          ⟨_, _, _, h1, h2, hadj⟩ | ⟨_, _, h2⟩ | ⟨_, _, _, h2⟩ |
-          ⟨_, _, _, _, _, h2, _⟩ | ⟨_, _, _, _, h2, _⟩ | ⟨_, _, _, h2⟩ | ⟨_, _, _, h2⟩
-        all_goals try cases h2
-        · unfold treeParent at h2; split_ifs at h2
-        · cases h1; simp [VarPart.adj] at hadj
-    have hnb : ¬ (HGraph hp lit).Adj (.var i .b3) (.var i .v1) := by
-      intro h
-      rcases h.2 with h | h
-      · rcases h with ⟨h1, _⟩ | ⟨_, h1, _⟩ | ⟨_, _, h1, _⟩ |
-          ⟨_, _, _, h1, h2, hadj⟩ | ⟨_, h1, _⟩ | ⟨_, _, h1, _⟩ |
-          ⟨_, _, _, _, h1, _, _⟩ | ⟨_, _, _, h1, _, _⟩ | ⟨_, _, h1, _⟩ | ⟨j, s, h1, _⟩
-        all_goals try cases h1
-        all_goals try cases h2
-        · simp [VarPart.adj] at hadj
-        · cases ‹Bool› <;> simp [VarPart.pole] at h1
-        · cases hpol : (lit j s).2 <;> simp [VarPart.pole, hpol] at h1
-      · rcases h with ⟨_, h2⟩ | ⟨_, _, h2⟩ | ⟨_, _, _, h2⟩ |
-          ⟨_, _, _, h1, h2, hadj⟩ | ⟨_, _, h2⟩ | ⟨_, _, _, h2⟩ |
-          ⟨_, _, _, _, _, h2, _⟩ | ⟨_, _, _, _, h2, _⟩ | ⟨_, _, _, h2⟩ | ⟨_, _, _, h2⟩
-        all_goals try cases h2
-        · unfold treeParent at h2; split_ifs at h2
-        · cases h1; simp [VarPart.adj] at hadj
-    let wa : (HGraph hp lit).Walk (.var i .a3) (.var i .v1) :=
-      Walk.cons (adj_var i .a3 .a1 trivial)
-        (Walk.cons (adj_var i .a1 .a2 trivial)
-          (Walk.cons (adj_var i .a2 .v1 trivial) Walk.nil))
-    let wb : (HGraph hp lit).Walk (.var i .b3) (.var i .v1) :=
-      Walk.cons (adj_var i .b3 .b1 trivial)
-        (Walk.cons (adj_var i .b1 .b2 trivial)
-          (Walk.cons (adj_var i .b2 .v1 trivial) Walk.nil))
-    have hga : wa.length ≤ (HGraph hp lit).dist (.var i .a3) (.var i .v1) := by
-      obtain ⟨q, hq⟩ := wa.reachable.exists_walk_length_eq_dist
-      have := hdist3_bip (by simp [vColor]) hna q
-      simp [wa] at hq ⊢; omega
-    have hgb : wb.length ≤ (HGraph hp lit).dist (.var i .b3) (.var i .v1) := by
-      obtain ⟨q, hq⟩ := wb.reachable.exists_walk_length_eq_dist
-      have := hdist3_bip (by simp [vColor]) hnb q
-      simp [wb] at hq ⊢; omega
-    have hma := mem_hull_of_walk hC ha3 hv1 wa hga
-    have hmb := mem_hull_of_walk hC hb3 hv1 wb hgb
-    exact ⟨hma _ (by simp [wa]), hma _ (by simp [wa]), hmb _ (by simp [wb]), hmb _ (by simp [wb])⟩
+  have hstep5 (i : Fin N) (pos : Bool) :=
+    mem_between_branch_v1 hC pos (hstep4 i pos).2.2.1 (hstep1 i).2.1
   -- Step 6: every `y j s` is on a length-2 shortest path between `leaf j` and its pole.
   have hy_mem (j : Fin (2 ^ p)) (s : Fin 3) : V.y j s ∈ C := by
     let w : (HGraph hp lit).Walk (leaf hp j) (.var (lit j s).1 (VarPart.pole (lit j s).2)) :=
-      Walk.cons (adj_cy j s) (Walk.cons (adj_py j s).symm Walk.nil)
+      Walk.cons (adj_leaf_y hp lit j s) (Walk.cons (adj_py j s).symm Walk.nil)
     have hge : w.length ≤
         (HGraph hp lit).dist (leaf hp j) (.var (lit j s).1 (VarPart.pole (lit j s).2)) := by
       obtain ⟨q, hq⟩ := w.reachable.exists_walk_length_eq_dist
@@ -1147,13 +1105,13 @@ private theorem forward_hull {N p : ℕ} (hp : 4 ≤ p)
   | tree h t => exact htree h t
   | var i part =>
     cases part
-    · exact (hstep5 i).1
-    · exact (hstep5 i).2.1
+    · exact (hstep5 i true).1
+    · exact (hstep5 i true).2
     · exact (hstep4 i true).2.2.1
     · exact (hstep4 i true).2.2.2
     · exact (hstep4 i true).2.1
-    · exact (hstep5 i).2.2.1
-    · exact (hstep5 i).2.2.2
+    · exact (hstep5 i false).1
+    · exact (hstep5 i false).2
     · exact (hstep4 i false).2.2.1
     · exact (hstep4 i false).2.2.2
     · exact (hstep4 i false).2.1
@@ -1380,9 +1338,7 @@ private theorem wSet_excursion_len {N p : ℕ} (hp : 4 ≤ p)
     (hqp : q.IsPath) (hz : ∃ z ∈ q.support, z ∈ WSet i)
     (hall : ∀ z ∈ q.support, z ≠ x → z ≠ y → z ∈ WSet i) :
     (HGraph hp lit).dist x y < q.length := by
-  have adj_var (p1 p2 : VarPart) (h : p1.adj p2) :
-      (HGraph hp lit).Adj (.var i p1) (.var i p2) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, p1, p2, rfl, rfl, h⟩))))
+  have adj_var := adj_of_varPart hp lit i
   cases q with
   | nil =>
     obtain ⟨z, hz, hzW⟩ := hz
@@ -1390,28 +1346,9 @@ private theorem wSet_excursion_len {N p : ℕ} (hp : 4 ≤ p)
     exact (hx (hz ▸ hzW)).elim
   | @cons x a y hxa q1 =>
     have hnd := hqp.support_nodup
-    have hxy : x ≠ y := by
-      intro he; subst he
-      cases q1 with
-      | nil => exact hxa.ne rfl
-      | cons _ _ =>
-        simp only [Walk.support_cons, List.nodup_cons] at hnd
-        exact hnd.1 (List.mem_cons_of_mem _ (Walk.end_mem_support _))
-    have haW : a ∈ WSet i := by
-      by_cases hay : a = y
-      · subst hay
-        obtain ⟨z, hz, hzW⟩ := hz
-        cases q1 with
-        | nil =>
-          simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil,
-            or_false] at hz
-          rcases hz with rfl | rfl
-          · exact (hx hzW).elim
-          · exact (hy hzW).elim
-        | cons _ _ =>
-          simp only [Walk.support_cons, List.nodup_cons] at hnd
-          exact (hnd.2.1 (Walk.end_mem_support _)).elim
-      · exact hall a (by simp) hxa.ne.symm hay
+    have hxy := path_ne_end_of_visit hqp hz hy
+    have hay := path_snd_ne_end_of_visit hqp hz hx hy
+    have haW := hall a (by simp) hxa.ne.symm hay
     have hq1_path : q1.IsPath := hqp.of_cons
     have hq1_in : ∀ z ∈ q1.support, z ≠ y → z ∈ WSet i := fun z hz hzy =>
       hall z (by simp [hz]) (fun hzx => by
@@ -1592,7 +1529,7 @@ private theorem walk_tree_u {N p : ℕ} (hp : 4 ≤ p)
     have heq : V.tree h t = leaf (N := N) hp t := by
       unfold leaf; congr 1; exact Fin.ext h0
     rw [heq]
-    exact ⟨Walk.cons (hGraph_adj_symm_of_hAdj hp lit (Or.inr (Or.inl ⟨t, rfl, rfl⟩))) Walk.nil,
+    exact ⟨Walk.cons (adj_u_leaf hp lit t).symm Walk.nil,
       le_rfl⟩
   | succ d ih =>
     intro h t hd
@@ -1763,13 +1700,9 @@ private theorem boundary_step_info {N p : ℕ} (hp : 4 ≤ p)
     (z ≠ .r → (∀ i pos k, z ≠ .pathD i pos k) →
       (HGraph hp lit).dist x .u < 1 + potLeaf (N := N) unsat z) := by
   have h16 : 16 ≤ 2 ^ p := Nat.pow_le_pow_right (show 1 ≤ 2 by decide) hp
-  have adj_uv3 (i : Fin N) : (HGraph hp lit).Adj .u (.var i .v3) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, rfl, rfl⟩)))))
-  have adj_var (i : Fin N) (p1 p2 : VarPart) (h : p1.adj p2) :
-      (HGraph hp lit).Adj (.var i p1) (.var i p2) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, p1, p2, rfl, rfl, h⟩))))
-  have adj_uc (j : Fin (2 ^ p)) : (HGraph hp lit).Adj .u (leaf hp j) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inl ⟨j, rfl, rfl⟩))
+  have adj_var := adj_of_varPart hp lit
+  have adj_uv3 := adj_u_v3 hp lit
+  have adj_uc := adj_u_leaf hp lit
   have hdv2 (i : Fin N) : (HGraph hp lit).dist (.var i .v2) .u ≤ 2 :=
     (HGraph hp lit).dist_le (Walk.cons (adj_var i .v2 .v3 trivial)
       (Walk.cons (adj_uv3 i).symm Walk.nil))
@@ -2062,18 +1995,7 @@ private theorem lip_on_walk {α : Type*} {G : SimpleGraph α} (f : α → ℕ) (
 private theorem reach_u {N p : ℕ} (hp : 4 ≤ p)
     (lit : Fin (2 ^ p) → Fin 3 → Fin N × Bool) (x : V N p) :
     (HGraph hp lit).Reachable x .u := by
-  have adj_uu' : (HGraph hp lit).Adj .u .u' := hGraph_adj_of_hAdj hp lit (Or.inl ⟨rfl, rfl⟩)
-  have adj_uv3 (i : Fin N) : (HGraph hp lit).Adj .u (.var i .v3) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, rfl, rfl⟩)))))
-  have adj_var (i : Fin N) (p1 p2 : VarPart) (h : p1.adj p2) :
-      (HGraph hp lit).Adj (.var i p1) (.var i p2) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, p1, p2, rfl, rfl, h⟩))))
-  have adj_uc (j : Fin (2 ^ p)) : (HGraph hp lit).Adj .u (leaf hp j) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inl ⟨j, rfl, rfl⟩))
-  have adj_cy (j : Fin (2 ^ p)) (s : Fin 3) : (HGraph hp lit).Adj (leaf hp j) (.y j s) :=
-    hGraph_adj_of_hAdj hp lit
-      (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-        (Or.inl ⟨j, s, rfl, rfl⟩)))))))))
+  have adj_var := adj_of_varPart hp lit
   have htree (h : Fin p) (t : Fin (2 ^ p)) : (HGraph hp lit).Reachable (.tree h t) .u :=
     (walk_tree_u hp lit h t).choose.reachable
   have hr_u : (HGraph hp lit).Reachable .r .u := by
@@ -2099,11 +2021,11 @@ private theorem reach_u {N p : ℕ} (hp : 4 ≤ p)
     exact hadj.reachable.trans (htree top_h top_t)
   cases x with
   | u => exact Reachable.refl _
-  | u' => exact adj_uu'.symm.reachable
+  | u' => exact (adj_uu' hp lit).symm.reachable
   | r => exact hr_u
   | tree h t => exact htree h t
   | var i part =>
-    have hv3 : (HGraph hp lit).Reachable (.var i .v3) .u := (adj_uv3 i).symm.reachable
+    have hv3 : (HGraph hp lit).Reachable (.var i .v3) .u := (adj_u_v3 hp lit i).symm.reachable
     have hv2 : (HGraph hp lit).Reachable (.var i .v2) .u :=
       (adj_var i .v2 .v3 trivial).reachable.trans hv3
     have hv1 : (HGraph hp lit).Reachable (.var i .v1) .u :=
@@ -2133,7 +2055,7 @@ private theorem reach_u {N p : ℕ} (hp : 4 ≤ p)
   | pathD i pos k =>
     obtain ⟨w, _, _⟩ := pathDWalk hp lit i pos k
     exact w.reachable.trans hr_u
-  | y j s => exact (adj_cy j s).symm.reachable.trans (adj_uc j).symm.reachable
+  | y j s => exact (adj_leaf_y hp lit j s).symm.reachable.trans (adj_u_leaf hp lit j).symm.reachable
 
 private theorem hGraph_connected {N p : ℕ} (hp : 4 ≤ p)
     (lit : Fin (2 ^ p) → Fin 3 → Fin N × Bool) :
@@ -2143,6 +2065,44 @@ private theorem hGraph_connected {N p : ℕ} (hp : 4 ≤ p)
 
 
 
+-- Only four kinds of edges can meet a blocking gadget. Check a potential on those
+-- edges in both directions before passing to the undirected graph.
+private theorem zSet_lip {N p : ℕ} (hp : 4 ≤ p)
+    (lit : Fin (2 ^ p) → Fin 3 → Fin N × Bool) (A : Fin N → Bool) (i : Fin N) (f : V N p → ℕ) :
+    let step := fun a b => f a ≤ f b + 1 ∧ f b ≤ f a + 1
+    (∀ k (x y : VarPart), x.adj y → (inZ lit A i (.var k x) ∨ inZ lit A i (.var k y)) →
+      step (.var k x) (.var k y)) →
+    (∀ k pos, step (.var k (VarPart.pole pos))
+      (.pathD k pos ⟨0, by have := Nat.pow_le_pow_right (show 1 ≤ 2 by decide) hp; omega⟩)) →
+    (∀ j s, step (leaf hp j) (.y j s)) →
+    (∀ j s, step (.var (lit j s).1 (VarPart.pole (lit j s).2)) (.y j s)) →
+    ∀ a b, (inZ lit A i a ∨ inZ lit A i b) → (HGraph hp lit).Adj a b → f a ≤ f b + 1 := by
+  intro step hvar hpath hleaf hpole
+  suffices ∀ a b, HAdj hp lit a b → (inZ lit A i a ∨ inZ lit A i b) → step a b by
+    intro a b hab h
+    rcases h.2 with h | h
+    · exact (this a b h hab).1
+    · exact (this b a h hab.symm).2
+  intro a b hab hZ
+  rcases hab with ⟨rfl, rfl⟩ | ⟨j, rfl, rfl⟩ | ⟨h, t, rfl, rfl⟩ |
+      ⟨k, x, y, rfl, rfl, hxy⟩ | ⟨k, rfl, rfl⟩ | ⟨k, pos, rfl, rfl⟩ |
+      ⟨k, pos, t, t', rfl, rfl, _⟩ | ⟨k, pos, t, rfl, rfl, _⟩ |
+      ⟨j, s, rfl, rfl⟩ | ⟨j, s, rfl, rfl⟩
+  · rcases hZ with h | h <;> cases h
+  · rcases hZ with h | h <;> cases h
+  · rcases hZ with h | h
+    · cases h
+    · unfold treeParent at h; split_ifs at h <;> cases h
+  · exact hvar k x y hxy hZ
+  · rcases hZ with h | ⟨_, hpart⟩
+    · cases h
+    · cases A i <;> simp at hpart
+  · exact hpath k pos
+  · rcases hZ with h | h <;> cases h
+  · rcases hZ with h | h <;> cases h
+  · exact hleaf j s
+  · exact hpole j s
+
 -- Subcase 3a: excursion staying strictly inside `inZ lit A i`.
 private theorem zSet_excursion_len {N p : ℕ} (hp : 4 ≤ p)
     (lit : Fin (2 ^ p) → Fin 3 → Fin N × Bool) (A : Fin N → Bool) (i : Fin N)
@@ -2151,24 +2111,12 @@ private theorem zSet_excursion_len {N p : ℕ} (hp : 4 ≤ p)
     (hall : ∀ z ∈ q.support, z ≠ x → z ≠ y → inZ lit A i z)
     (hz : ∃ z ∈ q.support, inZ lit A i z) :
     (HGraph hp lit).dist x y < q.length := by
-  have adj_uv3 : (HGraph hp lit).Adj .u (.var i .v3) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, rfl, rfl⟩)))))
-  have adj_var (p1 p2 : VarPart) (h : p1.adj p2) :
-      (HGraph hp lit).Adj (.var i p1) (.var i p2) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, p1, p2, rfl, rfl, h⟩))))
-  have adj_uc (j : Fin (2 ^ p)) : (HGraph hp lit).Adj .u (leaf hp j) :=
-    hGraph_adj_of_hAdj hp lit (Or.inr (Or.inl ⟨j, rfl, rfl⟩))
-  have hxy : x ≠ y := by
-    intro he; subst he
-    cases q with
-    | nil =>
-      obtain ⟨z, hz1, hz2⟩ := hz
-      simp only [Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at hz1
-      exact hx (hz1 ▸ Or.inr (Or.inr ⟨i, hz2⟩))
-    | cons _ q1 =>
-      have hnd := hqp.support_nodup
-      simp only [Walk.support_cons, List.nodup_cons] at hnd
-      exact hnd.1 q1.end_mem_support
+  have adj_uv3 := adj_u_v3 hp lit i
+  have adj_var := adj_of_varPart hp lit i
+  have adj_uc := adj_u_leaf hp lit
+  have hnotZ {v : V N p} (hv : ¬ inU lit A v) : ¬ inZ lit A i v :=
+    fun h => hv (Or.inr (Or.inr ⟨i, h⟩))
+  have hxy := path_ne_end_of_visit hqp hz (hnotZ hy)
   have hbd : ∀ {v z : V N p}, ¬ inU lit A v → inZ lit A i z → (HGraph hp lit).Adj v z →
       v = .var i .v1 ∨ v = .var i .v2 ∨ ∃ j : Fin (2 ^ p), v = leaf hp j := by
     intro v z hv hz' hadj
@@ -2212,20 +2160,7 @@ private theorem zSet_excursion_len {N p : ℕ} (hp : 4 ≤ p)
       simp only [Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at hz1
       exact (hu1 (hz1 ▸ Or.inr (Or.inr ⟨i, hz2⟩))).elim
     | @cons _ a _ hua r1 =>
-      have hay : a ≠ u2 := by
-        intro he; subst he
-        cases r1 with
-        | nil =>
-          obtain ⟨z, hz1, hz2⟩ := hrz
-          simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil,
-            or_false] at hz1
-          rcases hz1 with rfl | rfl
-          · exact hu1 (Or.inr (Or.inr ⟨i, hz2⟩))
-          · exact hu2 (Or.inr (Or.inr ⟨i, hz2⟩))
-        | cons _ _ =>
-          have hnd := hrp.support_nodup
-          simp only [Walk.support_cons, List.nodup_cons] at hnd
-          exact hnd.2.1 (Walk.end_mem_support _)
+      have hay := path_snd_ne_end_of_visit hrp hrz (hnotZ hu1) (hnotZ hu2)
       exact hbd hu1 (hrall a (by simp) hua.ne.symm hay) hua
   have hx_bd := hend_bd q hx hy hqp hz hall
   have hy_bd := hend_bd q.reverse hy hx hqp.reverse
@@ -2241,20 +2176,7 @@ private theorem zSet_excursion_len {N p : ℕ} (hp : 4 ≤ p)
     cases r with
     | nil => simp
     | @cons u1 a u2 hua r1 =>
-      have hay : a ≠ u2 := by
-        intro he; subst he
-        cases r1 with
-        | nil =>
-          obtain ⟨z, hz1, hz2⟩ := hrz
-          simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil,
-            or_false] at hz1
-          rcases hz1 with rfl | rfl
-          · exact hu1 (Or.inr (Or.inr ⟨i, hz2⟩))
-          · exact hu2 (Or.inr (Or.inr ⟨i, hz2⟩))
-        | cons _ _ =>
-          have hnd := hrp.support_nodup
-          simp only [Walk.support_cons, List.nodup_cons] at hnd
-          exact hnd.2.1 (Walk.end_mem_support _)
+      have hay := path_snd_ne_end_of_visit hrp hrz (hnotZ hu1) (hnotZ hu2)
       have haZ : inZ lit A i a := hrall a (by simp) hua.ne.symm hay
       have h1 : f u1 ≤ f a + 1 := hlip u1 a (Or.inr haZ) hua
       have hgen : ∀ {v0 : V N p} (s : (HGraph hp lit).Walk v0 u2),
@@ -2297,84 +2219,33 @@ private theorem zSet_excursion_len {N p : ℕ} (hp : 4 ≤ p)
     | _ => 3
   have hlip_v2 : ∀ a b, (inZ lit A i a ∨ inZ lit A i b) → (HGraph hp lit).Adj a b →
       fv2 a ≤ fv2 b + 1 := by
-    suffices ∀ a b, HAdj hp lit a b → (inZ lit A i a ∨ inZ lit A i b) →
-        fv2 a ≤ fv2 b + 1 ∧ fv2 b ≤ fv2 a + 1 by
-      intro a b hab h; rcases h.2 with h | h
-      · exact (this a b h hab).1
-      · exact (this b a h hab.symm).2
-    intro a b hab hZ
-    rcases hab with ⟨rfl, rfl⟩ | ⟨j, rfl, rfl⟩ | ⟨h, t, rfl, rfl⟩ |
-        ⟨i', p1, p2, rfl, rfl, hp12⟩ | ⟨i', rfl, rfl⟩ | ⟨i', pos, rfl, rfl⟩ |
-        ⟨i', pos, k, k', rfl, rfl, _⟩ | ⟨i', pos, k, rfl, rfl, _⟩ |
-        ⟨j, s, rfl, rfl⟩ | ⟨j, s, rfl, rfl⟩
-    · rcases hZ with h | h <;> cases h
-    · rcases hZ with h | h <;> cases h
-    · rcases hZ with h | h
-      · cases h
-      · unfold treeParent at h; split_ifs at h <;> cases h
-    · cases p1 <;> cases p2 <;> simp only [VarPart.adj] at hp12 <;>
+    refine zSet_lip hp lit A i fv2 ?_ ?_ ?_ ?_
+    · intro k x y hxy hZ
+      cases x <;> cases y <;> simp only [VarPart.adj] at hxy <;>
         first | (simp [fv2]; done) |
           (rcases hZ with ⟨_, hZ⟩ | ⟨_, hZ⟩ <;> cases A i <;> simp at hZ)
-    · rcases hZ with h | h
-      · cases h
-      · obtain ⟨rfl, hpart⟩ := h; cases A i' <;> simp at hpart
-    · cases pos <;> simp [VarPart.pole, fv2]
-    · simp [fv2]
-    · simp [fv2]
-    · simp [fv2, leaf]
-    · cases (lit j s).2 <;> simp [VarPart.pole, fv2]
+    · intro k pos; cases pos <;> simp [VarPart.pole, fv2]
+    · intro j s; simp [fv2, leaf]
+    · intro j s; cases (lit j s).2 <;> simp [VarPart.pole, fv2]
   have hlip_v1 : ∀ a b, (inZ lit A i a ∨ inZ lit A i b) → (HGraph hp lit).Adj a b →
       fv1 a ≤ fv1 b + 1 := by
-    suffices ∀ a b, HAdj hp lit a b → (inZ lit A i a ∨ inZ lit A i b) →
-        fv1 a ≤ fv1 b + 1 ∧ fv1 b ≤ fv1 a + 1 by
-      intro a b hab h; rcases h.2 with h | h
-      · exact (this a b h hab).1
-      · exact (this b a h hab.symm).2
-    intro a b hab hZ
-    rcases hab with ⟨rfl, rfl⟩ | ⟨j, rfl, rfl⟩ | ⟨h, t, rfl, rfl⟩ |
-        ⟨i', p1, p2, rfl, rfl, hp12⟩ | ⟨i', rfl, rfl⟩ | ⟨i', pos, rfl, rfl⟩ |
-        ⟨i', pos, k, k', rfl, rfl, _⟩ | ⟨i', pos, k, rfl, rfl, _⟩ |
-        ⟨j, s, rfl, rfl⟩ | ⟨j, s, rfl, rfl⟩
-    · rcases hZ with h | h <;> cases h
-    · rcases hZ with h | h <;> cases h
-    · rcases hZ with h | h
-      · cases h
-      · unfold treeParent at h; split_ifs at h <;> cases h
-    · cases p1 <;> cases p2 <;> simp only [VarPart.adj] at hp12 <;>
+    refine zSet_lip hp lit A i fv1 ?_ ?_ ?_ ?_
+    · intro k x y hxy hZ
+      cases x <;> cases y <;> simp only [VarPart.adj] at hxy <;>
         first | (simp [fv1]; done) |
           (rcases hZ with ⟨_, hZ⟩ | ⟨_, hZ⟩ <;> cases A i <;> simp at hZ)
-    · rcases hZ with h | h
-      · cases h
-      · obtain ⟨rfl, hpart⟩ := h; cases A i' <;> simp at hpart
-    · cases pos <;> simp [VarPart.pole, fv1]
-    · simp [fv1]
-    · simp [fv1]
-    · simp [fv1, leaf]
-    · cases (lit j s).2 <;> simp [VarPart.pole, fv1]
+    · intro k pos; cases pos <;> simp [VarPart.pole, fv1]
+    · intro j s; simp [fv1, leaf]
+    · intro j s; cases (lit j s).2 <;> simp [VarPart.pole, fv1]
   have hlip_leaf (j₀ : Fin (2 ^ p)) : ∀ a b, (inZ lit A i a ∨ inZ lit A i b) →
       (HGraph hp lit).Adj a b → fleaf j₀ a ≤ fleaf j₀ b + 1 := by
-    suffices ∀ a b, HAdj hp lit a b → (inZ lit A i a ∨ inZ lit A i b) →
-        fleaf j₀ a ≤ fleaf j₀ b + 1 ∧ fleaf j₀ b ≤ fleaf j₀ a + 1 by
-      intro a b hab h; rcases h.2 with h | h
-      · exact (this a b h hab).1
-      · exact (this b a h hab.symm).2
-    intro a b hab hZ
-    rcases hab with ⟨rfl, rfl⟩ | ⟨j, rfl, rfl⟩ | ⟨h, t, rfl, rfl⟩ |
-        ⟨i', p1, p2, rfl, rfl, hp12⟩ | ⟨i', rfl, rfl⟩ | ⟨i', pos, rfl, rfl⟩ |
-        ⟨i', pos, k, k', rfl, rfl, _⟩ | ⟨i', pos, k, rfl, rfl, _⟩ |
-        ⟨j, s, rfl, rfl⟩ | ⟨j, s, rfl, rfl⟩
-    · rcases hZ with h | h <;> cases h
-    · rcases hZ with h | h <;> cases h
-    · rcases hZ with h | h
-      · cases h
-      · unfold treeParent at h; split_ifs at h <;> cases h
-    · cases p1 <;> cases p2 <;> simp [VarPart.adj, fleaf] at hp12 ⊢
-    · simp [fleaf]
-    · cases pos <;> simp [VarPart.pole, fleaf]
-    · simp [fleaf]
-    · simp [fleaf]
-    · simp only [fleaf, leaf, true_and]; split_ifs <;> omega
-    · have hpole : fleaf j₀ (.var (lit j s).1 (VarPart.pole (lit j s).2)) = 2 := by
+    refine zSet_lip hp lit A i (fleaf j₀) ?_ ?_ ?_ ?_
+    · intro k x y hxy _
+      cases x <;> cases y <;> simp [VarPart.adj, fleaf] at hxy ⊢
+    · intro k pos; cases pos <;> simp [VarPart.pole, fleaf]
+    · intro j s; simp only [fleaf, leaf, true_and]; split_ifs <;> omega
+    · intro j s
+      have hpole : fleaf j₀ (.var (lit j s).1 (VarPart.pole (lit j s).2)) = 2 := by
         cases (lit j s).2 <;> rfl
       rw [hpole]; dsimp only [fleaf]; split_ifs <;> omega
   have hd_v1v2 : (HGraph hp lit).dist (.var i .v1) (.var i .v2) ≤ 1 :=
@@ -2431,17 +2302,7 @@ private theorem tree_excursion_len {N p : ℕ} (hp : 4 ≤ p)
     (HGraph hp lit).dist x y < q.length := by
   classical
   let unsat : Fin (2 ^ p) → Prop := fun j => ∀ s : Fin 3, A (lit j s).1 ≠ (lit j s).2
-  have hxy : x ≠ y := by
-    intro he; subst he
-    cases q with
-    | nil =>
-      obtain ⟨z, hz1, hzx, _⟩ := hz
-      simp only [Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at hz1
-      exact hzx hz1
-    | cons _ q1 =>
-      have hnd := hqp.support_nodup
-      simp only [Walk.support_cons, List.nodup_cons] at hnd
-      exact hnd.1 q1.end_mem_support
+  have hxy := path_ne_end_of_visit hqp hz (fun h => h.2 rfl)
   have hq_no_r : V.r ∉ q.support := by
     intro hr
     have hrx : V.r ≠ x := fun h => hx (h ▸ hrU)
@@ -2490,20 +2351,7 @@ private theorem tree_excursion_len {N p : ℕ} (hp : 4 ≤ p)
       simp only [Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at hz1
       exact (hzu1 hz1).elim
     | @cons u1 a u2 hua r1 =>
-      have hay : a ≠ u2 := by
-        intro he; subst he
-        cases r1 with
-        | nil =>
-          obtain ⟨z, hz1, hzu1, hzu2⟩ := hrz
-          simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil,
-            or_false] at hz1
-          rcases hz1 with rfl | rfl
-          · exact hzu1 rfl
-          · exact hzu2 rfl
-        | cons _ _ =>
-          have hnd := hrp.support_nodup
-          simp only [Walk.support_cons, List.nodup_cons] at hnd
-          exact hnd.2.1 (Walk.end_mem_support _)
+      have hay := path_snd_ne_end_of_visit hrp hrz (fun h => h.1 rfl) (fun h => h.2 rfl)
       have ha_in := hrall a (by simp) hua.ne.symm hay
       have hu1r : u1 ≠ .r := fun h => hnr (h ▸ by simp)
       obtain ⟨ha, h1, ta, t1, rfl, rfl, hpar | hpar⟩ := htree_adj ha_in hu1r hua.symm
@@ -2807,17 +2655,7 @@ private theorem converse_unsat_convex {N p : ℕ} (hp : 4 ≤ p)
   change IsGeodeticallyConvex (HGraph hp lit) ({v | inU lit A v} : Set (V N p))ᶜ
   apply convex_compl_of_excursion
   intro x y q hx hy hqp hz hall
-  have hxy : x ≠ y := by
-    intro he; subst he
-    cases q with
-    | nil =>
-      obtain ⟨z, hz1, hz2⟩ := hz
-      simp only [Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at hz1
-      exact hx (hz1 ▸ hz2)
-    | cons _ q1 =>
-      have hnd := hqp.support_nodup
-      simp only [Walk.support_cons, List.nodup_cons] at hnd
-      exact hnd.1 q1.end_mem_support
+  have hxy := path_ne_end_of_visit hqp hz hy
   have hfirst : ∀ {u1 u2 : V N p} (r : (HGraph hp lit).Walk u1 u2),
       ¬ inU lit A u1 → ¬ inU lit A u2 → r.IsPath →
       (∃ z ∈ r.support, inU lit A z) → (∀ z ∈ r.support, z ≠ u1 → z ≠ u2 → inU lit A z) →
@@ -2829,20 +2667,7 @@ private theorem converse_unsat_convex {N p : ℕ} (hp : 4 ≤ p)
       simp only [Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at hz1
       exact (hu1 (hz1 ▸ hz2)).elim
     | @cons u1 a u2 hua r1 =>
-      have hay : a ≠ u2 := by
-        intro he; subst he
-        cases r1 with
-        | nil =>
-          obtain ⟨z, hz1, hz2⟩ := hrz
-          simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil,
-            or_false] at hz1
-          rcases hz1 with rfl | rfl
-          · exact hu1 hz2
-          · exact hu2 hz2
-        | cons _ _ =>
-          have hnd := hrp.support_nodup
-          simp only [Walk.support_cons, List.nodup_cons] at hnd
-          exact hnd.2.1 (Walk.end_mem_support _)
+      have hay := path_snd_ne_end_of_visit hrp hrz hu1 hu2
       exact ⟨a, by simp, hrall a (by simp) hua.ne.symm hay, hua⟩
   -- Case 1: `V.r ∈ q.support`.
   by_cases hrmem : V.r ∈ q.support
@@ -3063,20 +2888,7 @@ private theorem converse_unsat_convex {N p : ℕ} (hp : 4 ≤ p)
     simp only [Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at hz1
     exact (hx (hz1 ▸ hz2)).elim
   | @cons x a y hxa q1 =>
-    have hay : a ≠ y := by
-      intro he; subst he
-      cases q1 with
-      | nil =>
-        obtain ⟨z, hz1, hz2⟩ := hz
-        simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil,
-          or_false] at hz1
-        rcases hz1 with rfl | rfl
-        · exact hx hz2
-        · exact hy hz2
-      | cons _ _ =>
-        have hnd := hqp.support_nodup
-        simp only [Walk.support_cons, List.nodup_cons] at hnd
-        exact hnd.2.1 (Walk.end_mem_support _)
+    have hay := path_snd_ne_end_of_visit hqp hz hx hy
     have haU : inU lit A a := hall a (by simp) hxa.ne.symm hay
     have hprop : ∀ (P : V N p → Prop),
         (∀ v1 v2, v1 ∈ (Walk.cons hxa q1).support → v2 ∈ (Walk.cons hxa q1).support →
@@ -3099,20 +2911,11 @@ private theorem converse_unsat_convex {N p : ℕ} (hp : 4 ≤ p)
           simp only [Walk.support_cons, List.mem_cons] at hz'
           rcases hz' with rfl | hz'
           · exact hPu
-          · by_cases hby : b = uend
-            · subst hby
-              cases r' with
-              | nil =>
-                simp only [Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at hz'
-                exact (hzy hz').elim
-              | cons _ _ =>
-                have hnd := hrp.support_nodup
-                simp only [Walk.support_cons, List.nodup_cons] at hnd
-                exact (hnd.2.1 (Walk.end_mem_support _)).elim
-            · have hPb : P b := hst u0 b (hrsub u0 (by simp)) (hrsub b (by simp))
-                (hrx u0 (by simp)) hu0y (hrx b (by simp)) hby hub hPu
-              exact ih Sq hst hrp.of_cons (fun w hw => hrsub w (by simp [hw]))
-                (fun w hw => hrx w (by simp [hw])) hPb hby z hz' hzy
+          · have hby := path_ne_end_of_visit hrp.of_cons (P := (z = ·)) ⟨z, hz', rfl⟩ hzy
+            have hPb : P b := hst u0 b (hrsub u0 (by simp)) (hrsub b (by simp))
+              (hrx u0 (by simp)) hu0y (hrx b (by simp)) hby hub hPu
+            exact ih Sq hst hrp.of_cons (fun w hw => hrsub w (by simp [hw]))
+              (fun w hw => hrx w (by simp [hw])) hPb hby z hz' hzy
       intro z hz' hzx hzy
       simp only [Walk.support_cons, List.mem_cons] at hz'
       exact hgen' q1 (Walk.cons hxa q1).support hstep hqp.of_cons
