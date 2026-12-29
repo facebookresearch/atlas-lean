@@ -32,4 +32,3 @@ cohomology of profinite groups.
 - [Level-compact modules](level-compact-modules.md)
 - [The long exact Tate cohomology sequence of level-compact modules](long-exact-tate-cohomology-sequence-of-level-compact-modules.md)
 - [Tate cohomology of finite modules over groups of order divisible by ℓ^∞](tate-cohomology-of-finite-modules.md)
-- [Hilbert's Theorem 90 for Galois extensions](hilbert-s-theorem-90-for-galois-extensions.md)
