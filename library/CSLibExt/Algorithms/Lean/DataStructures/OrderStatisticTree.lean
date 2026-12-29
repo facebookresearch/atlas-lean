@@ -290,30 +290,6 @@ public theorem contains_eq_true_iff {α : Type u} [LinearOrder α] {query : α}
   rw [contains_eq_bstContains]
   exact BinarySearchTree.contains_eq_true_iff hTree
 
-private theorem filter_lt_eq_nil_of_forall_ge {α : Type u} [LinearOrder α]
-    {bound : α} {xs : List α} (h : ∀ x ∈ xs, bound ≤ x) :
-    xs.filter (· < bound) = [] := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    have hx : bound ≤ x := h x (by simp)
-    have hxs : ∀ y ∈ xs, bound ≤ y := by
-      intro y hy
-      exact h y (by simp [hy])
-    simp [not_lt_of_ge hx, ih hxs]
-
-private theorem filter_lt_eq_self_of_forall_lt {α : Type u} [LinearOrder α]
-    {bound : α} {xs : List α} (h : ∀ x ∈ xs, x < bound) :
-    xs.filter (· < bound) = xs := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    have hx : x < bound := h x (by simp)
-    have hxs : ∀ y ∈ xs, y < bound := by
-      intro y hy
-      exact h y (by simp [hy])
-    simp [hx, ih hxs]
-
 /-- **In an ordered tree with correct cached sizes, cached rank agrees with traversal rank.** Let
 $T$ be an order-statistic tree over a linearly ordered key type whose cached subtree sizes are
 correct at every node and which is ordered. Then for every query $q$, the rank of $q$ computed by
@@ -330,55 +306,24 @@ public theorem rank_eq_bstRank {α : Type u} [LinearOrder α] {query : α}
     have hLeftLength : cachedSize left = (BinarySearchTree.inorder (erase left)).length := by
       rw [cachedSize_eq_numNodes hCacheLeft, ← erase_numNodes]
       exact BinarySearchTree.numNodes_eq_length_inorder
-    by_cases hQueryLeft : query < entry.key
-    · have hRightNone :
-          (BinarySearchTree.inorder (erase right)).filter (· < query) = [] := by
-        apply filter_lt_eq_nil_of_forall_ge
-        intro x hx
-        have hKeyX : entry.key < x :=
-          (BinarySearchTree.all_iff_forall_mem.mp hAllRight) x
-            (BinarySearchTree.mem_inorder.mp hx)
-        exact le_of_lt (lt_trans hQueryLeft hKeyX)
-      have hKeyNotQuery : ¬entry.key < query := not_lt_of_ge (le_of_lt hQueryLeft)
-      rw [show rank query (.node entry left right) = rank query left by
-        simp [rank, hQueryLeft]]
-      rw [ihLeft hCacheLeft hOrderedLeft]
-      simp only [BinarySearchTree.rank, erase, BinarySearchTree.inorder_node,
-        List.filter_append, List.filter_cons]
-      simp [hKeyNotQuery, hRightNone]
-    · by_cases hKeyQuery : entry.key < query
-      · have hLeftAll :
-            (BinarySearchTree.inorder (erase left)).filter (· < query) =
-              BinarySearchTree.inorder (erase left) := by
-          apply filter_lt_eq_self_of_forall_lt
-          intro x hx
-          have hXKey : x < entry.key :=
-            (BinarySearchTree.all_iff_forall_mem.mp hAllLeft) x
-              (BinarySearchTree.mem_inorder.mp hx)
-          exact lt_trans hXKey hKeyQuery
-        simp [rank, hQueryLeft, hKeyQuery, BinarySearchTree.rank, erase,
-          BinarySearchTree.inorder_node, hLeftAll, hLeftLength,
-          ihRight hCacheRight hOrderedRight, Nat.add_assoc, Nat.add_comm]
-        omega
-      · have hQueryEq : query = entry.key :=
-          le_antisymm (le_of_not_gt hKeyQuery) (le_of_not_gt hQueryLeft)
-        subst query
-        have hLeftAll :
-            (BinarySearchTree.inorder (erase left)).filter (· < entry.key) =
-              BinarySearchTree.inorder (erase left) := by
-          apply filter_lt_eq_self_of_forall_lt
-          intro x hx
-          exact (BinarySearchTree.all_iff_forall_mem.mp hAllLeft) x
-            (BinarySearchTree.mem_inorder.mp hx)
-        have hRightNone :
-            (BinarySearchTree.inorder (erase right)).filter (· < entry.key) = [] := by
-          apply filter_lt_eq_nil_of_forall_ge
-          intro x hx
-          exact le_of_lt <|
-            (BinarySearchTree.all_iff_forall_mem.mp hAllRight) x
-              (BinarySearchTree.mem_inorder.mp hx)
-        simp [rank, hQueryLeft, BinarySearchTree.rank,
-          BinarySearchTree.inorder_node, erase, hLeftAll, hRightNone, hLeftLength]
+    have hLeftAll (h : entry.key ≤ query) :
+        (BinarySearchTree.inorder (erase left)).filter (· < query) =
+          BinarySearchTree.inorder (erase left) := by
+      simp only [List.filter_eq_self, decide_eq_true_eq, BinarySearchTree.mem_inorder]
+      intro x hx
+      exact lt_of_lt_of_le (BinarySearchTree.all_iff_forall_mem.mp hAllLeft x hx) h
+    have hRightNone (h : query ≤ entry.key) :
+        (BinarySearchTree.inorder (erase right)).filter (· < query) = [] := by
+      simp only [List.filter_eq_nil_iff, decide_eq_true_eq, BinarySearchTree.mem_inorder]
+      intro x hx
+      exact not_lt_of_gt (lt_of_le_of_lt h (BinarySearchTree.all_iff_forall_mem.mp hAllRight x hx))
+    rw [rank, BinarySearchTree.rank, erase, BinarySearchTree.inorder_node, List.filter_append]
+    rcases lt_trichotomy query entry.key with h | rfl | h
+    · simp [h, not_lt_of_gt h, hRightNone (le_of_lt h), ihLeft hCacheLeft hOrderedLeft,
+        BinarySearchTree.rank]
+    · simp [lt_irrefl, hLeftAll le_rfl, hRightNone le_rfl, hLeftLength]
+    · simp [h, not_lt_of_gt h, hLeftAll (le_of_lt h), hLeftLength,
+        ihRight hCacheRight hOrderedRight, BinarySearchTree.rank, Nat.add_assoc, Nat.add_comm 1]
 
 /-- **Cached select agrees with inorder select.** For every order-statistic tree $T$ whose
 cached subtree sizes are correct and every natural number $i$, select at index $i$ in $T$
