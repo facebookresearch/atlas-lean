@@ -10,17 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.IndependentDominatingSetTwoP3FreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
+import CSLibExt.Computability.Complexity.PolyTime.Combinators
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.Finset.Sort
 
 /-!
@@ -39,135 +34,12 @@ The certificate also gives both set sizes and a GRAPH COLORING witness for the e
 namespace MetaMathlibExt.Complexity.NPComplete.IndependentDominatingSetTwoP3Free
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-  (Bits polyConst polyDecode polyEncode polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
+open Cslib.Complexity.PolynomialEncoding FrameLoop ListChecks
+open DecodedInputTests
 open IndependentDominatingSet
   (IndependentDominatingSetInstance Graph IndependentDominatingSetFeasible)
 
 private abbrev Edges := List (ℕ × ℕ)
-
-/-! ### Polynomial-time tests on decoded fields
-
-`Reads` and `Tests` keep the original payloads, including noncanonical ones. They require the
-machine to be polynomial-time even on malformed strings, but only specify its answer on a
-successful decode. The outer verifier checks decoding separately.
--/
-
-section
-
-variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
-
-private def Reads (f : A → B) : Prop :=
-  ∃ r : Bits → Bits, IsPolyTime r ∧ ∀ {s a}, bitDecode s = some a → bitDecode (r s) = some (f a)
-
-private def Tests (P : A → Prop) : Prop :=
-  ∃ t : Bits → Bool, IsPolyTime t ∧ ∀ {s a}, bitDecode s = some a → (t s = true ↔ P a)
-
-private theorem readSelf : Reads (fun x : A => x) :=
-  ⟨id, polyDecode polyEncode, fun h => h⟩
-
-private theorem Reads.left {f : A → B × C} (h : Reads f) : Reads fun x => (f x).1 := by
-  obtain ⟨r, hr, he⟩ := h
-  exact ⟨_, hr.comp polyFirstFrame, fun h => (decode_pair_fields (he h)).1⟩
-
-private theorem Reads.right {f : A → B × C} (h : Reads f) : Reads fun x => (f x).2 := by
-  obtain ⟨r, hr, he⟩ := h
-  exact ⟨_, hr.comp polyAfterFrame, fun h => (decode_pair_fields (he h)).2⟩
-
-private theorem Reads.lift {f : A → B} (h : Reads f) : Reads fun x : A × C => f x.1 := by
-  obtain ⟨r, hr, he⟩ := h
-  exact ⟨_, polyFirstFrame.comp hr, fun h => he (decode_pair_fields h).1⟩
-
-private theorem Reads.pair {f : A → B} {g : A → C} (hf : Reads f) (hg : Reads g) :
-    Reads fun x => (f x, g x) := by
-  obtain ⟨r, hr, er⟩ := hf
-  obtain ⟨s, hs, es⟩ := hg
-  refine ⟨_, polyPack hr hs, fun h => ?_⟩
-  simp [bitDecode_prod_eq, undelimit_delimit, er h, es h]
-
-variable {P Q : A → Prop}
-
-private theorem Tests.congr (h : Tests P) (e : ∀ x, P x ↔ Q x) : Tests Q :=
-  (funext fun x => propext (e x)) ▸ h
-
-private theorem Tests.and (hp : Tests P) (hq : Tests Q) : Tests fun x => P x ∧ Q x := by
-  obtain ⟨_, ht, et⟩ := hp
-  obtain ⟨_, hu, eu⟩ := hq
-  exact ⟨_, combine Bool.and ht hu, fun h => by rw [Bool.and_eq_true, et h, eu h]⟩
-
-private theorem Tests.or (hp : Tests P) (hq : Tests Q) : Tests fun x => P x ∨ Q x := by
-  obtain ⟨_, ht, et⟩ := hp
-  obtain ⟨_, hu, eu⟩ := hq
-  exact ⟨_, combine Bool.or ht hu, fun h => by rw [Bool.or_eq_true, et h, eu h]⟩
-
-private theorem Tests.neg (hp : Tests P) : Tests fun x => ¬ P x := by
-  obtain ⟨_, ht, et⟩ := hp
-  exact ⟨_, polyNotB ht, fun h => by simp [← et h]⟩
-
-private theorem Tests.const (p : Prop) : Tests fun _ : A => p := by
-  classical
-  exact ⟨_, polyHead (polyConst [decide p]), fun _ => decide_eq_true_iff⟩
-
-private theorem Tests.finite {ι : Type} [Finite ι] {R : A → ι → Prop}
-    (h : ∀ i, Tests fun x => R x i) : Tests fun x => ∀ i, R x i := by
-  classical
-  let _ := Fintype.ofFinite ι
-  suffices ∀ s : Finset ι, Tests fun x => ∀ i ∈ s, R x i by simpa using this Finset.univ
-  intro s
-  induction s using Finset.induction_on with
-  | empty => simpa using (Tests.const (A := A) True)
-  | insert i s _ ih => simpa using (h i).and ih
-
-private theorem Tests.any {l : A → List B} (hl : Reads l) {R : A → B → Prop}
-    (h : Tests fun x : A × B => R x.1 x.2) : Tests fun a => ∃ b ∈ l a, R a b := by
-  classical
-  obtain ⟨r, hr, er⟩ := hl
-  obtain ⟨t, ht, et⟩ := h
-  let body := fun c b => t (delimit c ++ b)
-  have hb : IsPolyTime fun s => body (firstFrame s) (afterFrame s) :=
-    (polyPack polyFirstFrame polyAfterFrame).comp ht
-  refine ⟨_, polyAnyF hb (polyDecode polyEncode) hr, ?_⟩
-  intro s a ha
-  have e : ∀ b v, bitDecode b = some v → body s b = decide (R a v) := by
-    intro b v hv
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    exact et (a := (a, v)) (by simp [bitDecode_prod_eq, undelimit_delimit, ha, hv])
-  rw [anyF_decode (er ha) (Q := fun v => decide (R a v)) e]
-  simp
-
-private theorem Tests.all {l : A → List B} (hl : Reads l) {R : A → B → Prop}
-    (h : Tests fun x : A × B => R x.1 x.2) : Tests fun a => ∀ b ∈ l a, R a b := by
-  simpa using (Tests.any hl (R := fun a b => ¬ R a b) h.neg).neg
-
-variable {f g : A → ℕ}
-
-private theorem Reads.eq (hf : Reads f) (hg : Reads g) : Tests fun a => f a = g a := by
-  obtain ⟨_, hr, er⟩ := hf
-  obtain ⟨_, hs, es⟩ := hg
-  exact ⟨_, polyNatEq hr hs, fun h => by rw [decide_eq_true_eq, Option.some.inj (er h),
-    Option.some.inj (es h)]⟩
-
-private theorem Reads.lt (hf : Reads f) (hg : Reads g) : Tests fun a => f a < g a := by
-  obtain ⟨_, hr, er⟩ := hf
-  obtain ⟨_, hs, es⟩ := hg
-  exact ⟨_, polyNatLt hr hs, fun h => by rw [decide_eq_true_eq, Option.some.inj (er h),
-    Option.some.inj (es h)]⟩
-
-private theorem Reads.mem {l : A → List ℕ} (hf : Reads f) (hl : Reads l) :
-    Tests fun a => f a ∈ l a := by
-  simpa using Tests.any hl (R := fun a v => f a = v) (hf.lift.eq readSelf.right)
-
-private theorem Reads.edge {l : A → Edges} (hl : Reads l) (hf : Reads f) (hg : Reads g) :
-    Tests fun a => (f a, g a) ∈ l a := by
-  refine (Tests.any hl (R := fun a e => f a = e.1 ∧ g a = e.2)
-    ((hf.lift.eq readSelf.right.left).and (hg.lift.eq readSelf.right.right))).congr ?_
-  intro a
-  simp
-
-end
 
 /-! ### Induced copies: a fixed number of endpoint choices -/
 
@@ -266,123 +138,80 @@ section
 
 variable {A : Type} [BitstringEncoding A] {E : A → Edges} {f : A → Vertex → ℕ}
 
+private theorem checkConst (p : Prop) : Checks fun _ : A => p := by
+  classical
+  exact ⟨_, PolyTime.const (decide p), fun _ => decide_eq_true_iff⟩
+
+private theorem checkFinite {ι : Type} [Finite ι] {R : A → ι → Prop}
+    (h : ∀ i, Checks fun x => R x i) : Checks fun x => ∀ i, R x i := by
+  classical
+  let _ := Fintype.ofFinite ι
+  suffices ∀ s : Finset ι, Checks fun x => ∀ i ∈ s, R x i by simpa using this Finset.univ
+  intro s
+  induction s using Finset.induction_on with
+  | empty => simpa using (checkConst (A := A) True)
+  | insert i s _ ih => simpa using (h i).and ih
+
 private theorem testPattern (he : Reads E) (hf : ∀ i, Reads fun a => f a i) :
-    Tests fun a => matchesPattern (E a) (f a) := by
+    Checks fun a => matchesPattern (E a) (f a) := by
   unfold matchesPattern
-  refine Tests.finite fun i => Tests.finite fun j => ?_
-  have eq := (hf i).eq (hf j)
-  have hl := eq.neg.and ((he.edge (hf i) (hf j)).or (he.edge (hf j) (hf i)))
-  have inj := eq.neg.or (Tests.const (i = j))
+  refine checkFinite fun i => checkFinite fun j => ?_
+  refine ((Checks.eq (hf i) (hf j)).imp (checkConst (i = j))).and ?_
+  have hl := Checks.joins he (hf i) (hf j)
   by_cases h : patternGraph.Adj i j
-  · exact (inj.and hl).congr fun a => by
-      simp only [linked, h, imp_iff_not_or, iff_true, ne_eq]
-  · exact (inj.and hl.neg).congr fun a => by
-      simp only [linked, h, imp_iff_not_or, iff_false, ne_eq]
+  · simp only [h, iff_true]
+    exact hl
+  · simp only [h, iff_false]
+    exact hl.not
 
 private theorem testExtend (s : Finset Vertex) (he : Reads E) (hf : ∀ i, Reads fun a => f a i) :
-    Tests fun a => extend s (E a) (f a) := by
+    Checks fun a => extend s (E a) (f a) := by
   induction s using Finset.induction_on generalizing A with
   | empty =>
-    refine (testPattern he hf).congr fun a => ?_
-    simp [extend, ← funext_iff]
+    simpa [extend, ← funext_iff] using testPattern he hf
   | insert i s hi ih =>
     have step (v : A × (ℕ × ℕ) → ℕ) (hv : Reads v) :
-        Tests fun x => extend s (E x.1) (Function.update (f x.1) i (v x)) := by
+        Checks fun x => extend s (E x.1) (Function.update (f x.1) i (v x)) := by
       refine ih he.lift fun j => ?_
       by_cases h : j = i
       · simpa [h] using hv
-      · simpa [h] using (hf j).lift (C := ℕ × ℕ)
+      · simpa [h] using (hf j).lift (γ := ℕ × ℕ)
     simp only [extend_insert hi]
-    exact Tests.any he ((step _ readSelf.right.left).or (step _ readSelf.right.right))
+    exact Checks.any he ((step _ Reads.self.snd.fst).or (step _ Reads.self.snd.snd))
 
 end
 
-/-! ### Checking the binary sizes and the sorted complement -/
+/-! ### Checking the sorted complement -/
 
-open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode length_normalizeNat_le)
-open Cslib.Complexity.Karp (encodeSS isPolyTime_ssCheck)
-
-section
-
-variable {A : Type} [BitstringEncoding A] {n d m : A → ℕ} {L : A → List ℕ}
-
-private theorem Reads.canonical (h : Reads n) :
-    ∃ r : Bits → Bits, IsPolyTime r ∧ ∀ {s a}, bitDecode s = some a → r s = encodeNat (n a) := by
-  obtain ⟨r, hr, er⟩ := h
-  refine ⟨_, hr.comp Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat, ?_⟩
-  intro s a ha
-  rw [Function.comp_apply, normalizeNat_eq_encode_decode, Option.some.inj (er ha)]
-
--- Check the two cardinalities against `n` by selecting both summands in SUBSET SUM.
-private theorem testSizes (hd : Reads d) (hm : Reads m) (hn : Reads n) :
-    Tests fun a => d a + m a = n a := by
-  obtain ⟨_, pd, ed⟩ := hd.canonical
-  obtain ⟨_, pm, em⟩ := hm.canonical
-  obtain ⟨_, pn, en⟩ := hn.canonical
-  have input := polyPack pn (polyPack pd (pm.comp polyDelimit))
-  refine ⟨_, (polyPair input (polyConst [true, true])).comp isPolyTime_ssCheck, ?_⟩
-  intro s a ha
-  simp only [Function.comp_apply, ed ha, em ha, en ha]
-  rw [show delimit (encodeNat (n a)) ++ (delimit (encodeNat (d a)) ++ delimit (encodeNat (m a))) =
-      encodeSS [d a, m a] (n a) by simp [encodeSS], Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
-  simp [Cslib.Complexity.Karp.SSVerify.pick]
-
-private theorem testCount (hl : Reads L) (hd : Reads d) : Tests fun a => (L a).length = d a := by
-  obtain ⟨_, pl, el⟩ := hl
-  obtain ⟨_, pd, ed⟩ := hd
-  refine ⟨_, polyFrameCountEq pd pl, fun ha => ?_⟩
-  rw [frameCountEq_decode (el ha), decide_eq_true_eq, Option.some.inj (ed ha)]
-
--- Compare each entry with its successor, using `n` after the last entry. For the empty list
--- the two lists have unequal lengths; handle that case with a separate zero-count test.
-private theorem testSorted (hl : Reads L) (hn : Reads n) :
-    Tests fun a => (L a).Pairwise (· < ·) ∧ ∀ v ∈ L a, v < n a := by
+-- Use `n` as the sentinel after the last entry. The empty list has no last entry.
+private theorem testSorted {A : Type} [BitstringEncoding A] {L : A → List ℕ} {n : A → ℕ}
+    (hl : Reads L) (hn : Reads n) :
+    Checks fun a => (L a).Pairwise (· < ·) ∧ ∀ v ∈ L a, v < n a := by
+  have empty := Checks.lengthEq hl (Reads.const 0)
   obtain ⟨r, pl, el⟩ := hl
   obtain ⟨u, pn, en⟩ := hn
-  let cmp := fun (_ p q : Bits) => decide (decodeNat p < decodeNat q)
+  let cmp := fun (_ p q : List Bool) => decide (decodeNat p < decodeNat q)
   have pc : IsPolyTime fun x => cmp (firstFrame x) (firstFrame (afterFrame x))
       (afterFrame (afterFrame x)) :=
     polyNatLt (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame)
-  have ps := polyAppend (pl.comp polyAfterFrame) (pn.comp polyDelimit)
-  refine ⟨_, combine Bool.or (polyFrameCountEq (polyConst []) pl)
-    (polyAll2 pc (polyConst []) pl ps), ?_⟩
-  intro x a ha
-  have hx := el ha
-  have hs : bitDecode (α := List ℕ) (afterFrame (r x) ++ delimit (u x)) =
-      some ((L a).tail ++ [n a]) := by
-    rw [decode_list_nat] at hx ⊢
-    obtain ⟨bs, hb, he⟩ := Option.map_eq_some_iff.mp hx
-    rw [blocks_decode_sound hb, ← he, ← Option.some.inj (en ha)]
-    have shift : afterFrame (bs.map delimit).flatten ++ delimit (u x) =
-        ((bs.tail ++ [u x]).map delimit).flatten := by
-      cases bs <;> simp [afterFrame_delimit]
-    rw [shift, undelimitBlocks_flatten_delimit]
-    simp
-  simp only [Function.comp_apply]
-  rw [Bool.or_eq_true, frameCountEq_decode hx,
-    all2_decode (P := cmp) (Q := fun i j => decide (i < j)) hx hs (by
+  have chain : Checks fun a => chainTo (fun i j => decide (i < j)) (L a) (n a) = true := by
+    refine ⟨_, polyChainToRaw (P := cmp) pc (PolyTime.const []) pl pn, fun ha => ?_⟩
+    rw [chainToRaw_eq (Q := fun i j => decide (i < j)) (el ha) (en ha) (by
       intro p q i j hp hq
       simp only [cmp, Option.some.inj hp, Option.some.inj hq])]
-  change (decide ((L a).length = 0) = true ∨ _) ↔ _
-  cases L a with
+  suffices ∀ l : List ℕ, ∀ z : ℕ, (l.length = 0 ∨ chainTo (fun i j => decide (i < j)) l z = true) ↔
+      l.Pairwise (· < ·) ∧ ∀ v ∈ l, v < z by
+    simpa only [this] using empty.or chain
+  intro l z
+  cases l with
   | nil => simp
   | cons v vs =>
-    rw [← show (v :: vs ++ [n a]).IsChain (· < ·) ↔
-        (v :: vs).Pairwise (· < ·) ∧ ∀ w ∈ v :: vs, w < n a by
+    rw [← show (v :: vs ++ [z]).IsChain (· < ·) ↔
+        (v :: vs).Pairwise (· < ·) ∧ ∀ w ∈ v :: vs, w < z by
       rw [List.isChain_iff_pairwise, List.pairwise_append]
       simp]
     rw [List.isChain_cons_append_singleton_iff_forall₂, List.forall₂_iff_zip]
-    simp
-
-private theorem testGraph {E C : A → Edges} (hn : Reads n) (he : Reads E) (hc : Reads C) :
-    Tests fun a => GraphColoring.Verification.ok (n a) (n a) (E a) (C a) = true := by
-  obtain ⟨_, pi, ei⟩ := hn.pair (he.pair hn)
-  obtain ⟨_, pc, ec⟩ := hc
-  refine ⟨_, (polyPair pi pc).comp GraphColoring.Verification.isPolyTime_gcCheck, ?_⟩
-  intro s a ha
-  simp only [Function.comp_apply, GraphColoring.Verification.gcCheck, ei ha, ec ha]
-
-end
+    simp [chainTo_def]
 
 /-! ### The certificate -/
 
@@ -400,29 +229,35 @@ private def check (i : IndependentDominatingSetInstance) (c : Cert) : Prop :=
     (∀ e ∈ E, e.1 ∈ L ∨ e.2 ∈ L) ∧
     ∀ v ∈ L, ∃ e ∈ E, (e.1 = v ∧ e.2 ∉ L) ∨ (e.2 = v ∧ e.1 ∉ L)
 
-private theorem testCheck : Tests fun x : IndependentDominatingSetInstance × Cert =>
+private theorem testCheck : Checks fun x : IndependentDominatingSetInstance × Cert =>
     check x.1 x.2 := by
-  have hi := (readSelf (A := IndependentDominatingSetInstance × Cert)).left
-  have hc := (readSelf (A := IndependentDominatingSetInstance × Cert)).right
-  have hn := hi.left
-  have he := hi.right.left
-  have hk := hi.right.right
-  have hl := hc.left
-  have hd := hc.right.left
-  have hm := hc.right.right.left
-  have hz : Reads fun _ : IndependentDominatingSetInstance × Cert => (0 : ℕ) :=
-    ⟨_, polyConst [], fun _ => rfl⟩
+  have hi := (Reads.self (α := IndependentDominatingSetInstance × Cert)).fst
+  have hc := (Reads.self (α := IndependentDominatingSetInstance × Cert)).snd
+  have hn := hi.fst
+  have he := hi.snd.fst
+  have hk := hi.snd.snd
+  have hl := hc.fst
+  have hd := hc.snd.fst
+  have hm := hc.snd.snd.fst
   unfold check
-  refine (testGraph hn he hc.right.right.right).and ?_
-  refine (testExtend Finset.univ he (f := fun x _ => x.1.1) (fun _ => hn)).neg.and ?_
-  refine (hz.lt hk).and ((hn.lt hk).neg.and ?_)
-  refine (testCount hl hd).and ((testSizes hd hm hn).and ((hk.lt hm).neg.and ?_))
-  refine (testSorted hl hn).and (Tests.and (Tests.all he ?_) (Tests.all hl ?_))
-  · exact (readSelf.right.left.mem hl.lift).or (readSelf.right.right.mem hl.lift)
-  · refine Tests.any he.lift ?_
-    exact ((readSelf.right.left.eq readSelf.left.right).and
-      (readSelf.right.right.mem hl.lift.lift).neg).or
-      ((readSelf.right.right.eq readSelf.left.right).and (readSelf.right.left.mem hl.lift.lift).neg)
+  refine (Checks.colour hn he hc.snd.snd.snd).and ?_
+  refine (testExtend Finset.univ he (f := fun x _ => x.1.1) (fun _ => hn)).not.and ?_
+  refine (Checks.lt (Reads.const 0) hk).and ((Checks.lt hn hk).not.and ?_)
+  refine (Checks.lengthEq hl hd).and ((Checks.eq (Decoded.Readable.add hd hm) hn).and ?_)
+  refine (Checks.lt hk hm).not.and ((testSorted hl hn).and ?_)
+  repeat' first
+    | apply Checks.and
+    | apply Checks.or
+    | apply Checks.all
+    | apply Checks.any
+    | apply Checks.not
+    | apply Checks.eq
+    | apply Checks.mem
+    | apply Reads.self
+    | apply Reads.fst
+    | apply Reads.snd
+
+open Cslib.Complexity.FramedCNF (normalizeNat_eq_encode_decode length_normalizeNat_le)
 
 private theorem sound {i : IndependentDominatingSetInstance} {c : Cert} (h : check i c) :
     WellFormed i ∧ IndependentDominatingSetFeasible i := by
@@ -465,7 +300,7 @@ private theorem sound {i : IndependentDominatingSetInstance} {c : Cert} (h : che
     · exact (hit _ he).elim h₁ h₂
     · exact (hit _ he).elim h₂ h₁
 
-private theorem complete {x : Bits} {n k : ℕ} {E : Edges}
+private theorem complete {x : List Bool} {n k : ℕ} {E : Edges}
     (hx : bitDecode x = some (n, E, k)) (hw : WellFormed (n, E, k))
     (hf : IndependentDominatingSetFeasible (n, E, k)) :
     ∃ c : Cert, check (n, E, k) c ∧ (bitEncode c).length ≤ 40 * (x.length + 1) ^ 2 := by
@@ -530,68 +365,41 @@ private theorem complete {x : Bits} {n k : ℕ} {E : Edges}
       omega
     have hL := list_nat_encode_length_le L x.length fun a ha =>
       (Nat.size_le_size (hb a ha).le).trans hn
-    have hC := GraphColoring.Verification.witness_length_le C (2 * E.length) hbd
-    rw [hlen] at hC
+    have hC : (bitEncode C).length ≤ x.length * (2 * (6 * x.length + 1) + 1) := by
+      refine (Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le ?_).trans
+        (Nat.mul_le_mul_right _ (hlen.le.trans hE))
+      intro c hc
+      obtain ⟨hu, hv⟩ := hbd c hc
+      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+      have := Cslib.Complexity.PolyTimeKit.size_le_self c.1
+      have := Cslib.Complexity.PolyTimeKit.size_le_self c.2
+      omega
     have hd := (Nat.size_le_size (show L.length ≤ n by omega)).trans hn
     have hm := (Nat.size_le_size (show S.card ≤ n by omega)).trans hn
     change (delimit (bitEncode L) ++ (delimit (bitEncode L.length) ++
       (delimit (bitEncode S.card) ++ bitEncode C))).length ≤ _
     simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
     have hl' := hL.trans (Nat.mul_le_mul_right _ (hl.trans (Nat.mul_le_mul_left 2 hE)))
-    have hc' := hC.trans (Nat.mul_le_mul hE (show 6 * (2 * E.length) + 3 ≤
-      6 * (2 * x.length) + 3 by omega))
     nlinarith
-
-/-! ### Verification on arbitrary bitstrings -/
-
-private theorem verifier : ∃ V : Bits × Bits → Bool, IsPolyTime V ∧ ∀ x w,
-    V (x, w) = true ↔ ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ check i c := by
-  obtain ⟨t, ht, et⟩ := testCheck
-  let accept := fun s => (bitDecode (α := IndependentDominatingSetInstance × Cert) s).isSome && t s
-  have nat := polyDecodable_nat
-  have es := polyDecodable_list (polyDecodable_prod nat nat)
-  have dec : PolyDecodable (IndependentDominatingSetInstance × Cert) :=
-    polyDecodable_prod (polyDecodable_prod nat (polyDecodable_prod es nat))
-      (polyDecodable_prod (polyDecodable_list nat)
-        (polyDecodable_prod nat (polyDecodable_prod nat es)))
-  refine ⟨fun q => accept (delimit q.1 ++ q.2), ?_, ?_⟩
-  · have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-    have pack := polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)
-    refine polyFromRaw (combine Bool.and (dec _ pack) (pack.comp ht)) ?_
-    rintro ⟨x, w⟩
-    have eq : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [eq, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      unframeBits_encode, accept]
-  · intro x w
-    have split := bitDecode_prod_eq (α := IndependentDominatingSetInstance) (β := Cert)
-      (delimit x ++ w)
-    rw [undelimit_delimit, Option.bind_some] at split
-    cases hx : bitDecode (α := IndependentDominatingSetInstance) x with
-    | none => simp [accept, split, hx]
-    | some i =>
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [accept, split, hx, hw]
-      | some c =>
-        have h : bitDecode (delimit x ++ w) = some (i, c) := by simp [split, hx, hw]
-        simp [accept, h, et h]
 
 /-- **INDEPENDENT DOMINATING SET for 2P₃-free graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem independentDominatingSetTwoP3Free_mem_NP :
     independentDominatingSetTwoP3FreeDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨V, hV, ev⟩ := verifier
-  refine ⟨Polynomial.C 40 * (Polynomial.X + 1) ^ 2, V, hV, fun x => ?_⟩
-  cases hx : bitDecode (α := IndependentDominatingSetInstance) x with
-  | none => simp [independentDominatingSetTwoP3FreeDec, hx, ev]
-  | some i =>
-    obtain ⟨n, E, k⟩ := i
-    simp only [independentDominatingSetTwoP3FreeDec, hx, decide_eq_true_eq, ev]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hb⟩ := complete hx hw hf
-      exact ⟨bitEncode c, by simpa using hb, _, c, rfl, bitDecode_bitEncode _, hc⟩
-    · rintro ⟨w, -, j, c, hj, -, hc⟩
-      exact (Option.some.inj hj).symm ▸ sound hc
+  have hn := polyDecodable_nat
+  have he := polyDecodable_list (polyDecodable_prod hn hn)
+  have hi : PolyDecodable IndependentDominatingSetInstance :=
+    polyDecodable_prod hn (polyDecodable_prod he hn)
+  have hc : PolyDecodable Cert := polyDecodable_prod (polyDecodable_list hn)
+    (polyDecodable_prod hn (polyDecodable_prod hn he))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ IndependentDominatingSetFeasible i)
+    hi hc (Polynomial.C 40 * (Polynomial.X + 1) ^ 2) (fun x => ?_)
+    testCheck (fun _ _ h => sound h) (fun x i hx h => ?_)
+  · cases hx : bitDecode (α := IndependentDominatingSetInstance) x <;>
+      simp [independentDominatingSetTwoP3FreeDec, hx]
+  · obtain ⟨n, E, k⟩ := i
+    obtain ⟨c, hc, hb⟩ := complete hx h.1 h.2
+    exact ⟨c, hc, by simpa using hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentDominatingSetTwoP3Free
