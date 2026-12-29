@@ -170,7 +170,7 @@ example : scoreMass law (matrix ∘ Equiv.swap 0 1) (1 / 2) = 3 / 16 ∧
   · rw [scoreMass_perm, scoreMass, sum_filter, sum_two]
     norm_num [score, bgLik, Fin.sum_univ_two, Fin.prod_univ_two, matrix, law]
   · simp only [totalRangeWidth_eq, Fin.sum_univ_two]
-    norm_num [spread, Function.comp_apply, matrix,
+    norm_num [spread, Fintype.oscillation, Function.comp_apply, matrix,
       show (univ : Finset Bool) = {false, true} by decide, sup'_insert, inf'_insert,
       inf'_singleton, sup'_singleton]
 

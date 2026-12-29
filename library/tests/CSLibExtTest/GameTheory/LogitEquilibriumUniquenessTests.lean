@@ -59,7 +59,7 @@ theorem two_actions_equality {t : ℝ} (ht : 0 ≤ t) :
   have hw : (![t / 2, -t / 2] - ![-t / 2, t / 2] : Fin 2 → ℝ) = ![t, -t] := by
     funext i; fin_cases i <;> simp <;> ring
   have hs : spread (![t, -t] : Fin 2 → ℝ) = 2 * t := by
-    rw [spread]
+    rw [spread, Fintype.oscillation]
     have h1 : univ.sup' univ_nonempty (![t, -t] : Fin 2 → ℝ) = t := by
       apply le_antisymm
       · refine sup'_le _ _ fun i _ => ?_

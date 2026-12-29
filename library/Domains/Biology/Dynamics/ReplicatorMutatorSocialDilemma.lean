@@ -11,7 +11,7 @@ module
 public import Domains.Biology.Dynamics.Replicator
 public import MathlibExt.Probability.Distributions.GaussianErfIntervals
 public import Mathlib.Data.Set.Card
-public import Mathlib.LinearAlgebra.Matrix.Notation
+public import MathlibExt.LinearAlgebra.Matrix.SymmetricSwitch
 import MathlibExt.Algebra.QuadraticPositiveRoots
 
 /-!
@@ -127,7 +127,7 @@ Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibri
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
 114565 (preprint arXiv:2303.16558), Section 2.2 (`q₁₁ = q₂₂ = 1 - q` and `q₁₂ = q₂₁ = q`, with
 `0 ≤ q ≤ 1/2` in the published version) and Section 3.1. -/
-def mutation (q : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![1 - q, q; q, 1 - q]
+abbrev mutation (q : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.symmetricSwitch q
 
 /-- **Equilibria of a replicator–mutator social dilemma.** For a temptation `T`, a sucker's payoff
 `S` and a real `q`, the cooperator frequencies `x ∈ [0, 1]` at which both components of the
@@ -195,16 +195,16 @@ theorem replicatorMutatorField_zero (T S q x : ℝ) :
     replicatorMutatorField (payoff T S).mulVec (mutation q) ![x, 1 - x] 0 =
       (T + S - 1) * x ^ 3 + (1 - T - 2 * S + q * (S - 1 - T)) * x ^ 2 +
         (S + q * (T - S)) * x := by
-  simp [replicatorMutatorField, meanFitness, payoff, mutation, Matrix.mulVec, dotProduct,
-    Fin.sum_univ_two]
+  simp [replicatorMutatorField, meanFitness, payoff, mutation, Matrix.symmetricSwitch,
+    Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   ring
 
 theorem replicatorMutatorField_one (T S q x : ℝ) :
     replicatorMutatorField (payoff T S).mulVec (mutation q) ![x, 1 - x] 1 =
       -((T + S - 1) * x ^ 3 + (1 - T - 2 * S + q * (S - 1 - T)) * x ^ 2 +
         (S + q * (T - S)) * x) := by
-  simp [replicatorMutatorField, meanFitness, payoff, mutation, Matrix.mulVec, dotProduct,
-    Fin.sum_univ_two]
+  simp [replicatorMutatorField, meanFitness, payoff, mutation, Matrix.symmetricSwitch,
+    Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   ring
 
 theorem mem_equilibria_iff {T S q x : ℝ} :

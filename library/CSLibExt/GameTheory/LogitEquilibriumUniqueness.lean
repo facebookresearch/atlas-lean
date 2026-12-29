@@ -148,7 +148,7 @@ private lemma le_spread [Fintype X] [Nonempty X] (w : X → ℝ) (x x' : X) :
     w x - w x' ≤ spread w := by
   have h1 := le_sup' w (mem_univ x)
   have h2 := inf'_le w (mem_univ x')
-  rw [spread]
+  rw [spread, Fintype.oscillation]
   linarith
 
 -- The spread is nonnegative.
@@ -305,7 +305,7 @@ private lemma spread_logit_le [Fintype X] [Nonempty X] [Fintype Y] (A : X → Y 
   set w : X → ℝ := (fun x => (∑ y, A x y * q y) / β) - fun x => (∑ y, A x y * q' y) / β with hw
   obtain ⟨x₁, -, h₁⟩ := exists_mem_eq_sup' univ_nonempty w
   obtain ⟨x₀, -, h₀⟩ := exists_mem_eq_inf' univ_nonempty w
-  rw [spread, h₁, h₀]
+  rw [spread, Fintype.oscillation, h₁, h₀]
   set g : Y → ℝ := fun y => A x₁ y - A x₀ y with hg
   have hrw : w x₁ - w x₀ = (∑ y, q y * g y - ∑ y, q' y * g y) / β := by
     simp only [hw, hg, mul_sub, sum_sub_distrib]
