@@ -397,134 +397,87 @@ private lemma self_mem_autocorrSet {V : Type*} [DecidableEq V] {m : ℕ}
   ext
   simp only [Nat.sub_self, zero_add]
 
+-- On the overlap, take the letter from the first window.
+private def pairConstraint {V : Type*} {n m : ℕ} (H : Fin m → V) (i j : ℕ) (t : Fin n) : Option V :=
+  if h₁ : i ≤ t.1 ∧ t.1 < i + m then some (H ⟨t.1 - i, by omega⟩)
+  else if h₂ : j ≤ t.1 ∧ t.1 < j + m then some (H ⟨t.1 - j, by omega⟩)
+  else none
+
+private lemma matchesAt_pair_iff {V : Type*} [dec : DecidableEq V] {n m i j : ℕ}
+    (H : Fin m → V) (hij : i ≤ j) (hcompat : 0 < m - (j - i) → m - (j - i) ∈ autocorrSet H)
+    (w : Fin n → V) :
+    (matchesAt H w i ∧ matchesAt H w j) ↔
+      ∀ t : Fin n, ∀ v, pairConstraint H i j t = some v → w t = v := by
+  constructor
+  · rintro ⟨hwi, hwj⟩ t v hct
+    unfold pairConstraint at hct
+    split_ifs at hct with h₁ h₂
+    · cases hct
+      have h := hwi ⟨t.1 - i, by omega⟩ (by dsimp; omega)
+      simpa [Nat.add_sub_of_le h₁.1] using h
+    · cases hct
+      have h := hwj ⟨t.1 - j, by omega⟩ (by dsimp; omega)
+      simpa [Nat.add_sub_of_le h₂.1] using h
+  · intro h
+    refine ⟨fun r hr => h ⟨i + r.1, hr⟩ (H r) ?_, fun r hr => h ⟨j + r.1, hr⟩ (H r) ?_⟩
+    · have hi : i ≤ i + r.1 ∧ i + r.1 < i + m := by omega
+      simp [pairConstraint, hi]
+    · by_cases hi : i ≤ j + r.1 ∧ j + r.1 < i + m
+      · have hmem := hcompat (by omega)
+        have heq := (Finset.mem_filter.mp hmem).2 r (by omega) (by omega)
+        dsimp only [pairConstraint]
+        rw [dite_eq_left_of_eq_true (eq_true hi), Option.some.injEq, heq]
+        congr 1; ext; dsimp; omega
+      · have hj : j ≤ j + r.1 ∧ j + r.1 < j + m := by omega
+        simp [pairConstraint, hi, hj]
+
+-- The first window contributes all its letters; only the uncovered tail of the second contributes.
+private lemma prod_pairConstraint {V : Type*} (q : V → ℝ) {n m i j : ℕ}
+    (H : Fin m → V) (hij : i ≤ j) (hj : j + m ≤ n) :
+    (∏ t : Fin n, match pairConstraint H i j t with | some v => q v | none => 1) =
+      bernoulliProb q H * tailProb q H (m - (j - i)) := by
+  rw [← tailProb_zero, ← prod_window_tail (n := n) q H i 0 (by omega),
+    ← prod_window_tail q H j _ hj, Finset.prod_filter, Finset.prod_filter,
+    ← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun t _ => ?_
+  by_cases hi : i ≤ t.1 ∧ t.1 < i + m
+  · have htail : ¬(j + (m - (j - i)) ≤ t.1 ∧ t.1 < j + m) := by omega
+    have hlt : t.1 - i < m := by omega
+    simp [pairConstraint, hi, htail, hlt]
+  · have htail : (j + (m - (j - i)) ≤ t.1 ∧ t.1 < j + m) ↔ j ≤ t.1 ∧ t.1 < j + m := by omega
+    by_cases ht : j ≤ t.1 ∧ t.1 < j + m
+    · have hlt : t.1 - j < m := by omega
+      simp [pairConstraint, hi, htail.mpr ht, ht, hlt]
+    · simp [pairConstraint, hi, htail, ht]
+
+private lemma sum_bernoulliProb_matchesAt_compatible {V : Type*} [fin : Fintype V]
+    [dec : DecidableEq V] (q : V → ℝ) (hq₁ : ∑ a, q a = 1)
+    {n m i j : ℕ} (H : Fin m → V) (hij : i ≤ j)
+    (hj : j + m ≤ n) (hcompat : 0 < m - (j - i) → m - (j - i) ∈ autocorrSet H) :
+    (∑ w : Fin n → V, if matchesAt H w i ∧ matchesAt H w j then bernoulliProb q w else 0) =
+      bernoulliProb q H * tailProb q H (m - (j - i)) := by
+  simp_rw [matchesAt_pair_iff H hij hcompat]
+  rw [sum_bernoulliProb_option q hq₁, prod_pairConstraint q H hij hj]
+
 private lemma sum_bernoulliProb_matchesAt {V : Type*} [Fintype V] [DecidableEq V]
     (q : V → ℝ) (hq₁ : ∑ a, q a = 1)
     {n m i : ℕ} (H : Fin m → V) (hi : i + m ≤ n) :
     (∑ w : Fin n → V, if matchesAt H w i then bernoulliProb q w else 0) =
       bernoulliProb q H := by
-  let c : Fin n → Option V := fun t =>
-    if h : i ≤ t.1 ∧ t.1 < i + m then some (H ⟨t.1 - i, by omega⟩) else none
-  have hcond : ∀ w : Fin n → V,
-      matchesAt H w i ↔ ∀ t : Fin n, ∀ v, c t = some v → w t = v := by
-    intro w
-    constructor
-    · intro h t v hct
-      dsimp [c] at hct
-      split_ifs at hct with ht
-      · cases hct
-        have h1 := h ⟨t.1 - i, by omega⟩ (by omega)
-        have hidx : (⟨i + (t.1 - i), by omega⟩ : Fin n) = t := by
-          ext; dsimp; omega
-        rw [hidx] at h1
-        exact h1
-    · intro h j hj
-      have hct : c ⟨i + j.1, hj⟩ = some (H j) := by
-        have ht : i ≤ i + j.1 ∧ i + j.1 < i + m := ⟨by omega, by omega⟩
-        dsimp only [c]
-        rw [dite_eq_left_of_eq_true (eq_true ht)]
-        congr 2
-        ext
-        dsimp
-        omega
-      exact h ⟨i + j.1, hj⟩ (H j) hct
-  simp_rw [hcond]
-  rw [sum_bernoulliProb_option q hq₁ c]
-  have hsub :
-      (∏ t : Fin n, match c t with | some v => q v | none => 1) =
-        ∏ t ∈ Finset.univ.filter (fun t : Fin n => i + 0 ≤ t.1 ∧ t.1 < i + m),
-          if h : t.1 - i < m then q (H ⟨t.1 - i, h⟩) else 1 := by
-    rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ
-      (fun t : Fin n => i + 0 ≤ t.1 ∧ t.1 < i + m)]
-    have hrest :
-        (∏ t ∈ Finset.univ.filter (fun t : Fin n => ¬(i + 0 ≤ t.1 ∧ t.1 < i + m)),
-            match c t with | some v => q v | none => 1) = 1 := by
-      refine Finset.prod_eq_one fun t ht => ?_
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, add_zero] at ht
-      simp [c, ht]
-    rw [hrest, mul_one]
-    refine Finset.prod_congr rfl fun t ht => ?_
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, add_zero] at ht
-    have hlt : t.1 - i < m := by omega
-    simp [c, ht, hlt]
-  rw [hsub, prod_window_tail q H i 0 hi, tailProb_zero]
+  have hcompat : 0 < m - (i - i) → m - (i - i) ∈ autocorrSet H := by
+    simp only [Nat.sub_self, Nat.sub_zero]
+    exact fun hm => self_mem_autocorrSet hm H
+  simpa only [and_self, Nat.sub_self, Nat.sub_zero, tailProb_self, mul_one] using
+    sum_bernoulliProb_matchesAt_compatible q hq₁ H (le_refl i) hi hcompat
 
 private lemma sum_bernoulliProb_matchesAt_disjoint {V : Type*} [Fintype V] [DecidableEq V]
     (q : V → ℝ) (hq₁ : ∑ a, q a = 1)
     {n m i j : ℕ} (H : Fin m → V) (hi : i + m ≤ j) (hj : j + m ≤ n) :
     (∑ w : Fin n → V, if matchesAt H w i ∧ matchesAt H w j then bernoulliProb q w else 0) =
       bernoulliProb q H ^ 2 := by
-  let c : Fin n → Option V := fun t =>
-    if h1 : i ≤ t.1 ∧ t.1 < i + m then some (H ⟨t.1 - i, by omega⟩)
-    else if h2 : j ≤ t.1 ∧ t.1 < j + m then some (H ⟨t.1 - j, by omega⟩)
-    else none
-  have hcond : ∀ w : Fin n → V,
-      (matchesAt H w i ∧ matchesAt H w j) ↔ ∀ t : Fin n, ∀ v, c t = some v → w t = v := by
-    intro w
-    constructor
-    · rintro ⟨hwi, hwj⟩ t v hct
-      dsimp [c] at hct
-      split_ifs at hct with h1 h2
-      · cases hct
-        have h := hwi ⟨t.1 - i, by omega⟩ (by omega)
-        have hidx : (⟨i + (t.1 - i), by omega⟩ : Fin n) = t := by ext; dsimp; omega
-        rw [hidx] at h
-        exact h
-      · cases hct
-        have h := hwj ⟨t.1 - j, by omega⟩ (by omega)
-        have hidx : (⟨j + (t.1 - j), by omega⟩ : Fin n) = t := by ext; dsimp; omega
-        rw [hidx] at h
-        exact h
-    · intro h
-      refine ⟨fun r hr => ?_, fun r hr => ?_⟩
-      · have hct : c ⟨i + r.1, hr⟩ = some (H r) := by
-          have h1 : i ≤ i + r.1 ∧ i + r.1 < i + m := ⟨by omega, by omega⟩
-          dsimp only [c]
-          rw [dite_eq_left_of_eq_true (eq_true h1)]
-          congr 2; ext; dsimp; omega
-        exact h ⟨i + r.1, hr⟩ (H r) hct
-      · have hct : c ⟨j + r.1, hr⟩ = some (H r) := by
-          have h1 : ¬(i ≤ j + r.1 ∧ j + r.1 < i + m) := by omega
-          have h2 : j ≤ j + r.1 ∧ j + r.1 < j + m := ⟨by omega, by omega⟩
-          dsimp only [c]
-          rw [dite_eq_right_of_eq_false (eq_false h1), dite_eq_left_of_eq_true (eq_true h2)]
-          congr 2; ext; dsimp; omega
-        exact h ⟨j + r.1, hr⟩ (H r) hct
-  simp_rw [hcond]
-  rw [sum_bernoulliProb_option q hq₁ c]
-  let S₁ : Finset (Fin n) := Finset.univ.filter (fun t : Fin n => i + 0 ≤ t.1 ∧ t.1 < i + m)
-  let S₂ : Finset (Fin n) := Finset.univ.filter (fun t : Fin n => j + 0 ≤ t.1 ∧ t.1 < j + m)
-  have hdisj : Disjoint S₁ S₂ := by
-    rw [Finset.disjoint_left]
-    intro t ht1 ht2
-    simp only [S₁, S₂, Finset.mem_filter, Finset.mem_univ, true_and, add_zero] at ht1 ht2
-    omega
-  have hsub :
-      (∏ t : Fin n, match c t with | some v => q v | none => 1) =
-        ∏ t ∈ S₁ ∪ S₂, match c t with | some v => q v | none => 1 := by
-    refine (Finset.prod_subset (Finset.subset_univ _) ?_).symm
-    intro t _ ht
-    simp only [S₁, S₂, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
-      add_zero, not_or] at ht
-    simp [c, ht.1, ht.2]
-  rw [hsub, Finset.prod_union hdisj]
-  have hp1 :
-      (∏ t ∈ S₁, match c t with | some v => q v | none => 1) = bernoulliProb q H := by
-    dsimp only [S₁]
-    rw [← tailProb_zero, ← prod_window_tail (n := n) q H i 0 (by omega)]
-    refine Finset.prod_congr rfl fun t ht => ?_
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, add_zero] at ht
-    have hlt : t.1 - i < m := by omega
-    simp [c, ht, hlt]
-  have hp2 :
-      (∏ t ∈ S₂, match c t with | some v => q v | none => 1) = bernoulliProb q H := by
-    dsimp only [S₂]
-    rw [← tailProb_zero, ← prod_window_tail q H j 0 hj]
-    refine Finset.prod_congr rfl fun t ht => ?_
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, add_zero] at ht
-    have h1 : ¬(i ≤ t.1 ∧ t.1 < i + m) := by omega
-    have hlt : t.1 - j < m := by omega
-    simp [c, h1, ht, hlt]
-  rw [hp1, hp2, sq]
+  have hk : m - (j - i) = 0 := by omega
+  simpa only [hk, tailProb_zero, sq] using
+    sum_bernoulliProb_matchesAt_compatible q hq₁ H (show i ≤ j by omega) hj (by omega)
 
 private lemma sum_bernoulliProb_matchesAt_overlap {V : Type*} [Fintype V] [DecidableEq V]
     (q : V → ℝ) (hq₁ : ∑ a, q a = 1)
@@ -535,100 +488,12 @@ private lemma sum_bernoulliProb_matchesAt_overlap {V : Type*} [Fintype V] [Decid
       else 0 := by
   set d := j - i with hd_def
   set k := m - d with hk_def
-  have him : i + m ≤ n := by omega
   have hk_icc : k ∈ Finset.Icc 1 m := by
     rw [Finset.mem_Icc]
     omega
   by_cases hmem : k ∈ autocorrSet H
   · simp only [hmem, ↓reduceIte]
-    have hmatch_ov : ∀ r : Fin m, r.1 < k → ∀ hr : m - k + r.1 < m,
-        H r = H ⟨m - k + r.1, hr⟩ := by
-      simp only [autocorrSet, Finset.mem_filter] at hmem
-      exact hmem.2
-    let c : Fin n → Option V := fun t =>
-      if h1 : i ≤ t.1 ∧ t.1 < i + m then some (H ⟨t.1 - i, by omega⟩)
-      else if h2 : i + m ≤ t.1 ∧ t.1 < j + m then some (H ⟨t.1 - j, by omega⟩)
-      else none
-    have hcond : ∀ w : Fin n → V,
-        (matchesAt H w i ∧ matchesAt H w j) ↔ ∀ t : Fin n, ∀ v, c t = some v → w t = v := by
-      intro w
-      constructor
-      · rintro ⟨hwi, hwj⟩ t v hct
-        dsimp [c] at hct
-        split_ifs at hct with h1 h2
-        · cases hct
-          have h := hwi ⟨t.1 - i, by omega⟩ (by omega)
-          have hidx : (⟨i + (t.1 - i), by omega⟩ : Fin n) = t := by ext; dsimp; omega
-          rw [hidx] at h
-          exact h
-        · cases hct
-          have h := hwj ⟨t.1 - j, by omega⟩ (by omega)
-          have hidx : (⟨j + (t.1 - j), by omega⟩ : Fin n) = t := by ext; dsimp; omega
-          rw [hidx] at h
-          exact h
-      · intro h
-        refine ⟨fun r hr => ?_, fun r hr => ?_⟩
-        · have hct : c ⟨i + r.1, hr⟩ = some (H r) := by
-            have h1 : i ≤ i + r.1 ∧ i + r.1 < i + m := ⟨by omega, by omega⟩
-            dsimp only [c]
-            rw [dite_eq_left_of_eq_true (eq_true h1)]
-            congr 2; ext; dsimp; omega
-          exact h ⟨i + r.1, hr⟩ (H r) hct
-        · by_cases hrk : r.1 < k
-          · have hct : c ⟨j + r.1, hr⟩ = some (H r) := by
-              have h1 : i ≤ j + r.1 ∧ j + r.1 < i + m := ⟨by omega, by omega⟩
-              dsimp only [c]
-              rw [dite_eq_left_of_eq_true (eq_true h1)]
-              congr 1
-              have hsub_eq : (⟨j + r.1 - i, by omega⟩ : Fin m) = ⟨m - k + r.1, by omega⟩ := by
-                ext; dsimp; omega
-              rw [hsub_eq]
-              exact (hmatch_ov r hrk (by omega)).symm
-            exact h ⟨j + r.1, hr⟩ (H r) hct
-          · have hct : c ⟨j + r.1, hr⟩ = some (H r) := by
-              have h1 : ¬(i ≤ j + r.1 ∧ j + r.1 < i + m) := by omega
-              have h2 : i + m ≤ j + r.1 ∧ j + r.1 < j + m := ⟨by omega, by omega⟩
-              dsimp only [c]
-              rw [dite_eq_right_of_eq_false (eq_false h1), dite_eq_left_of_eq_true (eq_true h2)]
-              congr 2; ext; dsimp; omega
-            exact h ⟨j + r.1, hr⟩ (H r) hct
-    simp_rw [hcond]
-    rw [sum_bernoulliProb_option q hq₁ c]
-    let S₁ : Finset (Fin n) := Finset.univ.filter (fun t : Fin n => i + 0 ≤ t.1 ∧ t.1 < i + m)
-    let S₂ : Finset (Fin n) := Finset.univ.filter (fun t : Fin n => j + k ≤ t.1 ∧ t.1 < j + m)
-    have hjk : j + k = i + m := by omega
-    have hdisj : Disjoint S₁ S₂ := by
-      rw [Finset.disjoint_left]
-      intro t ht1 ht2
-      simp only [S₁, S₂, Finset.mem_filter, Finset.mem_univ, true_and, add_zero] at ht1 ht2
-      omega
-    have hsub :
-        (∏ t : Fin n, match c t with | some v => q v | none => 1) =
-          ∏ t ∈ S₁ ∪ S₂, match c t with | some v => q v | none => 1 := by
-      refine (Finset.prod_subset (Finset.subset_univ _) ?_).symm
-      intro t _ ht
-      simp only [S₁, S₂, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
-        add_zero, hjk, not_or] at ht
-      simp [c, ht.1, ht.2]
-    rw [hsub, Finset.prod_union hdisj]
-    have hp1 :
-        (∏ t ∈ S₁, match c t with | some v => q v | none => 1) = bernoulliProb q H := by
-      dsimp only [S₁]
-      rw [← tailProb_zero, ← prod_window_tail q H i 0 him]
-      refine Finset.prod_congr rfl fun t ht => ?_
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, add_zero] at ht
-      have hlt : t.1 - i < m := by omega
-      simp [c, ht, hlt]
-    have hp2 :
-        (∏ t ∈ S₂, match c t with | some v => q v | none => 1) = tailProb q H k := by
-      dsimp only [S₂]
-      rw [← prod_window_tail q H j k hj]
-      refine Finset.prod_congr rfl fun t ht => ?_
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, hjk] at ht
-      have h1 : ¬(i ≤ t.1 ∧ t.1 < i + m) := by omega
-      have hlt : t.1 - j < m := by omega
-      simp [c, h1, ht, hlt]
-    rw [hp1, hp2]
+    exact sum_bernoulliProb_matchesAt_compatible q hq₁ H hij.le hj (fun _ => hmem)
   · simp only [hmem, ↓reduceIte]
     refine Finset.sum_eq_zero fun w _ => ?_
     have hnot : ¬ (matchesAt H w i ∧ matchesAt H w j) := by
@@ -643,6 +508,17 @@ private lemma sum_bernoulliProb_matchesAt_overlap {V : Type*} [Fintype V] [Decid
       rw [hidx] at h2
       exact h1.symm.trans h2
     simp [hnot]
+
+private lemma sum_Ico_autocorrSet {V : Type*} [dec : DecidableEq V] {m : ℕ}
+    (hm : 1 ≤ m) (H : Fin m → V) (f : ℕ → ℝ) :
+    (∑ k ∈ Finset.Ico 1 m, if k ∈ autocorrSet H then f k else 0) =
+      (∑ k ∈ autocorrSet H, f k) - f m := by
+  have hsub : autocorrSet H ⊆ Finset.Icc 1 m := Finset.filter_subset _ _
+  have hfull : (∑ k ∈ Finset.Icc 1 m, if k ∈ autocorrSet H then f k else 0) =
+      ∑ k ∈ autocorrSet H, f k := by
+    rw [← Finset.sum_filter, Finset.filter_mem_eq_of_subset hsub]
+  rw [eq_sub_iff_add_eq, ← hfull, ← Finset.Ico_add_one_right_eq_Icc,
+    Finset.sum_Ico_succ_top hm, ite_eq_left (self_mem_autocorrSet hm H)]
 
 private lemma two_mul_sum_Ico_id (m : ℕ) (hm : 1 ≤ m) :
     2 * (∑ d ∈ Finset.Ico 1 m, (d : ℝ)) = ((m : ℝ) - 1) * (m : ℝ) := by
@@ -917,47 +793,9 @@ public theorem variance_occurrences_bernoulli {V : Type*} [Fintype V] [Decidable
           split_ifs <;> ring
         rw [Finset.sum_congr rfl hsub, Finset.sum_sub_distrib, ← Finset.mul_sum]
       rw [hlin]
-      have hIcc : Finset.Icc 1 m = insert m (Finset.Ico 1 m) := by
-        ext k
-        simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_Ico]
-        omega
-      have hm_notin : m ∉ Finset.Ico 1 m := by
-        simp [Finset.mem_Ico]
-      have hm_mem : m ∈ autocorrSet H := self_mem_autocorrSet hm H
-      have hA1 :
-          (∑ k ∈ Finset.Ico 1 m, if k ∈ autocorrSet H then tailProb q H k else 0) =
-            autocorrAt1 q H - 1 := by
-        have hfull :
-            autocorrAt1 q H =
-              ∑ k ∈ Finset.Icc 1 m, if k ∈ autocorrSet H then tailProb q H k else 0 := by
-          unfold autocorrAt1
-          rw [← Finset.sum_filter]
-          have hfilt : (Finset.Icc 1 m).filter (· ∈ autocorrSet H) = autocorrSet H := by
-            ext k
-            simp only [Finset.mem_filter, autocorrSet]
-            tauto
-          rw [hfilt]
-        rw [hfull, hIcc, Finset.sum_insert hm_notin]
-        simp only [hm_mem, ↓reduceIte, tailProb_self]
-        ring
-      have hA1' :
-          (∑ k ∈ Finset.Ico 1 m,
-              if k ∈ autocorrSet H then ((m - k : ℕ) : ℝ) * tailProb q H k else 0) =
-            autocorrDerivAt1 q H := by
-        have hfull :
-            autocorrDerivAt1 q H =
-              ∑ k ∈ Finset.Icc 1 m,
-                if k ∈ autocorrSet H then ((m - k : ℕ) : ℝ) * tailProb q H k else 0 := by
-          unfold autocorrDerivAt1
-          rw [← Finset.sum_filter]
-          have hfilt : (Finset.Icc 1 m).filter (· ∈ autocorrSet H) = autocorrSet H := by
-            ext k
-            simp only [Finset.mem_filter, autocorrSet]
-            tauto
-          rw [hfilt]
-        rw [hfull, hIcc, Finset.sum_insert hm_notin]
-        simp [hm_mem]
-      rw [hA1, hA1']
+      rw [sum_Ico_autocorrSet hm H (tailProb q H),
+        sum_Ico_autocorrSet hm H (fun k => ((m - k : ℕ) : ℝ) * tailProb q H k)]
+      simp [tailProb_self, autocorrAt1, autocorrDerivAt1]
     have hsum_Nd :
         2 * (∑ d ∈ Finset.Ico 1 m, ((N : ℝ) - (d : ℝ))) =
           2 * ((m : ℝ) - 1) * (N : ℝ) - ((m : ℝ) - 1) * (m : ℝ) := by
