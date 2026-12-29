@@ -323,14 +323,6 @@ private theorem transition_succ (A : CompactMetric) {i j : ℕ} (h : i + 1 ≤ j
     (motive := fun i _ => (level A j).carrier → (level A i).carrier)
     (fun k _ f => (step A k).proj ∘ f) id h _
 
-private theorem transition_comp (A : CompactMetric) {i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k) :
-    transition A hij ∘ transition A hjk = transition A (hij.trans hjk) := by
-  induction hij using Nat.decreasingInduction with
-  | self => simp [transition_refl]
-  | of_succ i hi ih =>
-    rw [transition_succ A hi, transition_succ A (hi.trans_le hjk)]
-    exact congrArg ((step A i).proj ∘ ·) ih
-
 private theorem transition_properties (A : CompactMetric) {i j : ℕ} (h : i ≤ j) :
     Continuous (transition A h) ∧ IsOpenMap (transition A h) ∧
     ∀ x y, dist (transition A h x) (transition A h y) ≤ dist x y := by
