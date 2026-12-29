@@ -70,7 +70,13 @@ private lemma two_mul_three_pow_le_factorial (k : ℕ) :
           push_cast
           ring
 
-private lemma exp_sub_one_sub_le {u : ℝ} (hu0 : 0 ≤ u) (hu3 : u < 3) :
+/-- **For $0 \le u < 3$, $e^u - 1 - u$ is at most $u^2/(2(1 - u/3))$.** For every real $u$ with
+$0 \le u < 3$, $$e^u - 1 - u \le \frac{u^2/2}{1 - u/3}.$$
+
+Source: the bound of the exponential series by a geometric series in Bernstein's inequality:
+S. Bernstein (1924); see Boucheron, Lugosi and Massart, *Concentration Inequalities* (2013),
+Section 2.7 (not read; unverified). -/
+lemma exp_sub_one_sub_le {u : ℝ} (hu0 : 0 ≤ u) (hu3 : u < 3) :
     Real.exp u - 1 - u ≤ u ^ 2 / 2 / (1 - u / 3) := by
   have hS := Real.summable_pow_div_factorial u
   have hS2 : Summable (fun k : ℕ => u ^ (k + 2) / ((k + 2).factorial : ℝ)) :=
