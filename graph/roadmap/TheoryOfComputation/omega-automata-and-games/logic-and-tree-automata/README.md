@@ -17,7 +17,7 @@
 - [WS$k$S syntax and semantics](wsks-syntax-and-semantics/README.md)
 - [The WS$k$S-definable tree languages are the recognizable ones](wsks-definable-tree-languages-are-the-recognizable-ones.md)
 - [Decidability of WS$k$S](decidability-of-wsks.md)
-- [Separability of regular tree languages by deterministic tree-walking automata is undecidable](separability-of-regular-tree-languages-by-determ.md)
+- [Separation by tree-walking automata](separation-by-tree-walking-automata/README.md)
 - [Finiteness of a bounded ranked alphabet](finite-ranked-symbols-of-arity-lt.md)
 - [Root states of runs](exists-run-func-iff.md)
 - [Acceptance through an accepting root state](mem-language-iff.md)
