@@ -187,6 +187,16 @@ considered as a programming language*, Section 4, the remark after the rules for
 states this for terms in general; here the terms are closed.) -/
 theorem Step.diamond {A : Ty} {t t₁ t₂ : Tm [] A} (h₁ : Step t t₁) (h₂ : Step t t₂) :
     ∃ u, ReflGen Step t₁ u ∧ ReflGen Step t₂ u := by
+  -- When both reductions occur in the same subterm, lift their common reduct.
+  have liftJoin {X Y : Ty} (C : Tm [] X → Tm [] Y)
+      (hc : ∀ {x y}, Step x y → Step (C x) (C y)) {x y : Tm [] X}
+      (h : Join (ReflGen Step) x y) : Join (ReflGen Step) (C x) (C y) := by
+    have liftStep {v w : Tm [] X} (hv : ReflGen Step v w) : ReflGen Step (C v) (C w) := by
+      cases hv with
+      | refl => exact .refl
+      | single hs => exact .single (hc hs)
+    obtain ⟨u, hx, hy⟩ := h
+    exact ⟨C u, liftStep hx, liftStep hy⟩
   induction h₁ with
   | condTT =>
     cases h₂ with
@@ -206,14 +216,7 @@ theorem Step.diamond {A : Ty} {t t₁ t₂ : Tm [] A} (h₁ : Step t t₁) (h₂
     | appL h => exact absurd h not_step_lam
   | condTest h ih =>
     obtain ⟨L₂, hL₂, rfl⟩ := step_cond_inv h₂
-    obtain ⟨u, hu₁, hu₂⟩ := ih hL₂
-    refine ⟨app (cond _) u, ?_, ?_⟩
-    · cases hu₁ with
-      | refl => exact .refl
-      | single h => exact .single (.condTest h)
-    · cases hu₂ with
-      | refl => exact .refl
-      | single h => exact .single (.condTest h)
+    exact liftJoin (app (cond _)) Step.condTest (ih hL₂)
   | succNum m =>
     cases h₂ with
     | succNum => exact ⟨_, .refl, .refl⟩
@@ -238,42 +241,18 @@ theorem Step.diamond {A : Ty} {t t₁ t₂ : Tm [] A} (h₁ : Step t t₁) (h₂
     cases h₂ with
     | succNum => exact absurd h not_step_num
     | appL h' => exact absurd h' not_step_succ
-    | succArg h' =>
-      obtain ⟨u, hu₁, hu₂⟩ := ih h'
-      refine ⟨app succ u, ?_, ?_⟩
-      · cases hu₁ with
-        | refl => exact .refl
-        | single h => exact .single (.succArg h)
-      · cases hu₂ with
-        | refl => exact .refl
-        | single h => exact .single (.succArg h)
+    | succArg h' => exact liftJoin (app succ) Step.succArg (ih h')
   | predArg h ih =>
     cases h₂ with
     | predNum => exact absurd h not_step_num
     | appL h' => exact absurd h' not_step_pred
-    | predArg h' =>
-      obtain ⟨u, hu₁, hu₂⟩ := ih h'
-      refine ⟨app pred u, ?_, ?_⟩
-      · cases hu₁ with
-        | refl => exact .refl
-        | single h => exact .single (.predArg h)
-      · cases hu₂ with
-        | refl => exact .refl
-        | single h => exact .single (.predArg h)
+    | predArg h' => exact liftJoin (app pred) Step.predArg (ih h')
   | isZeroArg h ih =>
     cases h₂ with
     | isZeroZero => exact absurd h not_step_num
     | isZeroSucc => exact absurd h not_step_num
     | appL h' => exact absurd h' not_step_isZero
-    | isZeroArg h' =>
-      obtain ⟨u, hu₁, hu₂⟩ := ih h'
-      refine ⟨app isZero u, ?_, ?_⟩
-      · cases hu₁ with
-        | refl => exact .refl
-        | single h => exact .single (.isZeroArg h)
-      · cases hu₂ with
-        | refl => exact .refl
-        | single h => exact .single (.isZeroArg h)
+    | isZeroArg h' => exact liftJoin (app isZero) Step.isZeroArg (ih h')
   | pcondConst hc =>
     cases h₂ with
     | pcondConst => exact ⟨_, .refl, .refl⟩
@@ -304,53 +283,23 @@ theorem Step.diamond {A : Ty} {t t₁ t₂ : Tm [] A} (h₁ : Step t t₁) (h₂
       · exact ⟨_, .refl, .single .pcondFF⟩
   | pcondTest h ih =>
     obtain ⟨L₂, hL₂, rfl⟩ := step_pcond_inv h₂
-    obtain ⟨u, hu₁, hu₂⟩ := ih hL₂
-    refine ⟨app (pcond _) u, ?_, ?_⟩
-    · cases hu₁ with
-      | refl => exact .refl
-      | single h => exact .single (.pcondTest h)
-    · cases hu₂ with
-      | refl => exact .refl
-      | single h => exact .single (.pcondTest h)
+    exact liftJoin (app (pcond _)) Step.pcondTest (ih hL₂)
   | @pcondLeft σ L M M₁ h ih =>
     rcases step_pcond₂_inv h₂ with ⟨L', hL, rfl⟩ | ⟨M', hM, rfl⟩
     · exact ⟨_, .single (.appL (.pcondTest hL)), .single (.pcondLeft h)⟩
-    · obtain ⟨u, hu₁, hu₂⟩ := ih hM
-      refine ⟨app (app (pcond σ) L) u, ?_, ?_⟩
-      · cases hu₁ with
-        | refl => exact .refl
-        | single h => exact .single (.pcondLeft h)
-      · cases hu₂ with
-        | refl => exact .refl
-        | single h => exact .single (.pcondLeft h)
+    · exact liftJoin (app (app (pcond σ) L)) Step.pcondLeft (ih hM)
   | @pcondRight σ L M N N₁ h ih =>
     cases h₂ with
     | pcondConst hc => exact absurd h hc.not_step
     | pcondTT => exact ⟨_, .single .pcondTT, .refl⟩
     | pcondFF => exact ⟨_, .single .pcondFF, .single h⟩
-    | pcondRight h' =>
-      obtain ⟨u, hu₁, hu₂⟩ := ih h'
-      refine ⟨app (app (app (pcond σ) L) M) u, ?_, ?_⟩
-      · cases hu₁ with
-        | refl => exact .refl
-        | single h => exact .single (.pcondRight h)
-      · cases hu₂ with
-        | refl => exact .refl
-        | single h => exact .single (.pcondRight h)
+    | pcondRight h' => exact liftJoin (app (app (app (pcond σ) L) M)) Step.pcondRight (ih h')
     | appL h' =>
       rcases step_pcond₂_inv h' with ⟨L', -, rfl⟩ | ⟨M', -, rfl⟩ <;>
         exact ⟨_, .single (.appL h'), .single (.pcondRight h)⟩
   | @appL A B f f₁ a h ih =>
     cases h₂ with
-    | appL h' =>
-      obtain ⟨u, hu₁, hu₂⟩ := ih h'
-      refine ⟨app u a, ?_, ?_⟩
-      · cases hu₁ with
-        | refl => exact .refl
-        | single h => exact .single (.appL h)
-      · cases hu₂ with
-        | refl => exact .refl
-        | single h => exact .single (.appL h)
+    | appL h' => exact liftJoin (fun u => app u a) (fun hs => .appL hs) (ih h')
     | condTT => exact absurd h not_step_cond_tt_app
     | condFF => exact absurd h not_step_cond_ff_app
     | fix => exact absurd h not_step_fix
