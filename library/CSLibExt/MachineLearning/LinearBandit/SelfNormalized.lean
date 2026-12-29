@@ -185,10 +185,22 @@ private theorem lintegral_mul_exp_le_of_simpleFunc (hG : G ≤ m0) (hη : Measur
   exact Finset.sum_le_sum fun q _ ↦
     lintegral_mul_exp_le_of_const hG hη hint hsub q (hfib q)
 
-/- The noise condition for a `G`-measurable multiplier `Λ` against a `G`-measurable weight `Z`:
-`∫⁻ Z e^{Λη - Λ²/2} ≤ ∫⁻ Z`. The multiplier is approximated by `G`-simple functions, and Fatou's
-lemma passes to the limit. -/
-private theorem lintegral_mul_exp_le_of_setIntegral (hG : G ≤ m0) (hη : Measurable η)
+/-- **A noise that is conditionally $1$-sub-Gaussian on a σ-algebra $\mathcal G$ satisfies
+$\int Z e^{\Lambda \eta - \Lambda^2/2} \, d\mu \le \int Z \, d\mu$ for every $\mathcal G$-measurable
+multiplier $\Lambda$ and every $\mathcal G$-measurable weight $Z \ge 0$.** Let $\mu$ be a finite
+measure on a measurable space $\Omega$, $\mathcal G$ a σ-algebra on $\Omega$ contained in the
+σ-algebra of $\Omega$, and $\eta$ a measurable real function on $\Omega$ such that, for every real
+$\alpha$, the function $e^{\alpha \eta}$ is integrable and
+$\int_B e^{\alpha \eta} \, d\mu \le e^{\alpha^2/2} \mu(B)$ for every event $B$ of $\mathcal G$.
+Then for every $\mathcal G$-measurable real function $\Lambda$ and every $\mathcal G$-measurable
+function $Z$ with values in $[0, \infty]$,
+$$\int Z \, e^{\Lambda \eta - \Lambda^2/2} \, d\mu \le \int Z \, d\mu.$$
+
+The proof treats constant multipliers, then multipliers with finitely many values, and passes to
+the limit by Fatou's lemma.
+
+Source: derived here. -/
+theorem lintegral_mul_exp_le_of_setIntegral (hG : G ≤ m0) (hη : Measurable η)
     (hint : ∀ α : ℝ, Integrable (fun ω ↦ Real.exp (α * η ω)) μ)
     (hsub : ∀ α : ℝ, ∀ B, MeasurableSet[G] B →
       ∫ ω in B, Real.exp (α * η ω) ∂μ ≤ Real.exp (α ^ 2 / 2) * μ.real B)
