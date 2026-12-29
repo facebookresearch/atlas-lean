@@ -63,7 +63,7 @@ The delete-one-block jackknife covariance of $B \ge 2$ block values is [a scaled
 - [Averages with summable autocovariances converge in mean square](consistency-of-mean-genetic-summaries-under-summ.md)
 - [Consistency, delta variance and weak-denominator behavior of the f4 ratio](statistical-behavior-of-the-f4-ratio-estimate.md)
 
-- [Genome-wide f-statistic estimation with dependent loci](genome-wide-f-statistic-estimation-with-dependen.md)
+- [Genome-wide f-statistics at linked loci and their standard errors](genome-wide-f-statistics-and-their-standard-errors.md)
 - [Goodness of fit of a qpGraph model and its limits](qp-graph-goodness-of-fit-and-model-ambiguity.md)
 - [Asymptotic rank test for qpWave and qpAdm](rank-test-for-qp-wave-qp-adm.md)
 - [The f-branch statistic](f-branch-statistic.md)
