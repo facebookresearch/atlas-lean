@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Probability.MarkovChain.InvariantCompression
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
+import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
 
 /-!
 # Invariant-subspace coarse-graining of a transition matrix
@@ -45,51 +46,6 @@ namespace Domains.Biology.InvariantSubspaceCoarseGraining
 
 open Matrix
 
-/-- Complexified membership matrices keep full column rank: if `χ.mulVec` is injective over
-`ℝ`, then `(χ.map (algebraMap ℝ ℂ)).mulVec` is injective over `ℂ`. A complex relation splits
-into real and imaginary relations because `χ` has real entries. -/
-private theorem mulVec_injective_complexified (N n : ℕ)
-    (χ : Matrix (Fin N) (Fin n) ℝ)
-    (hχ : Function.Injective χ.mulVec) :
-    Function.Injective (χ.map (algebraMap ℝ ℂ)).mulVec := by
-  intro w₁ w₂ h
-  have h0 : (χ.map (algebraMap ℝ ℂ)) *ᵥ (w₁ - w₂) = 0 := by
-    rw [Matrix.mulVec_sub, h, sub_self]
-  have key : ∀ u : Fin n → ℂ,
-      (χ.mulVec (fun j => (u j).re) = fun i => (((χ.map (algebraMap ℝ ℂ)) *ᵥ u) i).re) ∧
-      (χ.mulVec (fun j => (u j).im) = fun i => (((χ.map (algebraMap ℝ ℂ)) *ᵥ u) i).im) := by
-    intro u
-    constructor <;> funext i <;> simp only [Matrix.mulVec, dotProduct, Matrix.map_apply]
-    · rw [Complex.re_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [show algebraMap ℝ ℂ (χ i j) = ((χ i j : ℝ) : ℂ) from rfl]
-      exact (Complex.re_ofReal_mul _ _).symm
-    · rw [Complex.im_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [show algebraMap ℝ ℂ (χ i j) = ((χ i j : ℝ) : ℂ) from rfl]
-      exact (Complex.im_ofReal_mul _ _).symm
-  obtain ⟨hre, him⟩ := key (w₁ - w₂)
-  have hz : χ.mulVec (0 : Fin n → ℝ) = 0 := χ.mulVecLin.map_zero
-  have hure : χ.mulVec (fun j => ((w₁ - w₂) j).re) = 0 := by
-    rw [hre]
-    ext i
-    simp only [h0, Pi.zero_apply, Complex.zero_re]
-  have huim : χ.mulVec (fun j => ((w₁ - w₂) j).im) = 0 := by
-    rw [him]
-    ext i
-    simp only [h0, Pi.zero_apply, Complex.zero_im]
-  have hure0 : (fun j => ((w₁ - w₂) j).re) = 0 := hχ (hure.trans hz.symm)
-  have huim0 : (fun j => ((w₁ - w₂) j).im) = 0 := hχ (huim.trans hz.symm)
-  have hsub : w₁ - w₂ = 0 := by
-    funext j
-    have hr := congrFun hure0 j
-    have hi := congrFun huim0 j
-    simp only [Pi.zero_apply] at hr hi ⊢
-    exact Complex.ext hr hi
-  exact sub_eq_zero.mp hsub
-
 /-- The invariance `P * χ = χ * Λ` survives entrywise complexification. -/
 private theorem map_invariance (N n : ℕ) (P : Matrix (Fin N) (Fin N) ℝ)
     (χ : Matrix (Fin N) (Fin n) ℝ) (Λ : Matrix (Fin n) (Fin n) ℝ)
@@ -113,7 +69,8 @@ private theorem exists_invariantRestrict_spectrum (N n : ℕ)
         (f v : Fin N → ℂ) = (P.map (algebraMap ℝ ℂ)) *ᵥ (v : Fin N → ℂ)) ∧
       spectrum ℂ (Λ.map (algebraMap ℝ ℂ)) = spectrum ℂ f := by
   have hA : Function.Injective (χ.map (algebraMap ℝ ℂ)).mulVec :=
-    mulVec_injective_complexified N n χ hχ
+    Matrix.mulVec_injective_iff.mpr ((linearIndependent_algebraMap_comp_iff (S := ℂ)
+      (v := χ.col)).mpr (Matrix.mulVec_injective_iff.mp hχ))
   have hInvC : P.map (algebraMap ℝ ℂ) * χ.map (algebraMap ℝ ℂ) =
       χ.map (algebraMap ℝ ℂ) * Λ.map (algebraMap ℝ ℂ) :=
     map_invariance N n P χ Λ hInv
