@@ -42,17 +42,6 @@ public theorem_wanted infinite_prime_pairs_smooth_47_gap :
     {pq : ℕ × ℕ | pq.1.Prime ∧ pq.2.Prime ∧ pq.2 < pq.1 ∧
       pq.1 - pq.2 ∈ Nat.smoothNumbers 48}.Infinite
 
-/-- **Maynard–Tao theorem.** For every natural number $m \ge 2$ there is a natural number $k$
-such that for every admissible finite set $H$ of at least $k$ integers there are infinitely many
-integers $n$ for which $n + h$ is a (positive) prime for at least $m$ elements $h \in H$.
-
-Source: Carol Wu, *On Smooth Gaps between Primes Using the Maynard-Tao Sieve*,
-INTEGERS 25 (2025), Article A44, Theorem 2 (`integers-2025-A44-thm-2`), citing
-J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015). -/
-public theorem_wanted maynard_tao_admissible_tuples (m : ℕ) (hm : 2 ≤ m) :
-    ∃ k : ℕ, ∀ H : Finset ℤ, IsAdmissibleFinset H → k ≤ H.card →
-      {n : ℤ | m ≤ (H.filter (fun h => (n + h).toNat.Prime)).card}.Infinite
-
 end
 
 end MetaMathlibExt

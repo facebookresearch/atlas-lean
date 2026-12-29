@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Nat.Nth
 public import MathlibExt.NumberTheory.OppermannCyclicNumbers
+public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -19,7 +20,6 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.NumberTheory.AbelSummation
-import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.NumberTheory.LSeries.WeakPNT
@@ -566,10 +566,15 @@ private lemma real_value {q : ℕ} {f : DirichletCharacter ℂ q} (hf : f.IsQuad
   · exact ⟨1, by simpa using h, Or.inr (Or.inl rfl)⟩
   · exact ⟨-1, by simpa using h, Or.inr (Or.inr rfl)⟩
 
-/-- Nonnegative Euler factors give a product lower bound for a pair of quadratic characters. -/
-private lemma pair_prod {p q : ℕ} (f : DirichletCharacter ℂ p) (g : DirichletCharacter ℂ q)
+/-- At a real argument greater than one, the product of the norms of zeta and the three
+Dirichlet series for two quadratic characters and their product is at least one. -/
+public lemma pair_prod {p q : ℕ} (f : DirichletCharacter ℂ p) (g : DirichletCharacter ℂ q)
     (hf : f.IsQuadratic) (hg : g.IsQuadratic) {s : ℝ} (hs : 1 < s) :
-    1 ≤ ‖riemannZeta (s : ℂ)‖ * V f s * V g s * V (prodChar f g) s := by
+    1 ≤ ‖riemannZeta (s : ℂ)‖ * ‖LSeries (fun n : ℕ ↦ f n) (s : ℂ)‖ *
+      ‖LSeries (fun n : ℕ ↦ g n) (s : ℂ)‖ *
+      ‖LSeries (fun n : ℕ ↦ (changeLevel (p.dvd_mul_right q) f *
+        changeLevel (q.dvd_mul_left p) g) n) (s : ℂ)‖ := by
+  change 1 ≤ ‖riemannZeta (s : ℂ)‖ * V f s * V g s * V (prodChar f g) s
   have hs' : 1 < (s : ℂ).re := by simpa
   have H := (((riemannZeta_eulerProduct_hasProd hs').mul (f.LSeries_eulerProduct_hasProd hs')).mul
     (g.LSeries_eulerProduct_hasProd hs')).mul ((prodChar f g).LSeries_eulerProduct_hasProd hs')
