@@ -33,198 +33,58 @@ import Mathlib.Order.Lattice.Nat
 
 open scoped symmDiff
 
-private theorem zipWith_get {α β γ : Type*} (f : α → β → γ) (l₁ : List α) (l₂ : List β)
-    (i : ℕ) (hi : i < (List.zipWith f l₁ l₂).length)
-    (h1 : i < l₁.length) (h2 : i < l₂.length) :
-    (List.zipWith f l₁ l₂).get ⟨i, hi⟩ = f (l₁.get ⟨i, h1⟩) (l₂.get ⟨i, h2⟩) := by
-  induction l₁ generalizing l₂ i with
-  | nil => simp at hi
-  | cons a t ih =>
-    cases l₂ with
-    | nil => simp at hi
-    | cons b s =>
-      cases i with
-      | zero => rfl
-      | succ n =>
-        simp only [List.zipWith_cons_cons] at hi ⊢
-        simp only [List.get_cons_succ]
-        exact ih s n (by simpa using hi) (by simpa using h1) (by simpa using h2)
-
-private theorem walk_edge_get {V : Type*} (G : SimpleGraph V) {u v : V} (p : G.Walk u v)
-    (i : ℕ) (hi : i < p.edges.length)
-    (e1 : i < p.support.length) (e2 : i + 1 < p.support.length) :
-    p.edges.get ⟨i, hi⟩ =
-      s(p.support.get ⟨i, e1⟩, p.support.get ⟨i + 1, e2⟩) := by
-  have hsup_len : p.support.length = p.edges.length + 1 := by
-    rw [SimpleGraph.Walk.length_support, SimpleGraph.Walk.length_edges]
-  have htail_len : p.support.tail.length + 1 = p.support.length := by
-    cases h : p.support with
-    | nil => exact absurd h (SimpleGraph.Walk.support_ne_nil p)
-    | cons a t => simp
-  have e1' : i < p.support.length := e1
-  have e2' : i < p.support.tail.length := by omega
-  revert hi
-  rw [SimpleGraph.Walk.edges_eq_zipWith_support]
-  intro hi
-  rw [zipWith_get _ _ _ _ _ e1' e2']
-  congr 1
-  exact List.get_tail _ _ _ (by omega)
-
-private theorem walk_support_zero_get {V : Type*} (G : SimpleGraph V) {u v : V}
-    (p : G.Walk u v) (h : 0 < p.support.length) :
-    p.support.get ⟨0, h⟩ = u := by
-  cases p with
-  | nil => rfl
-  | cons hadj q => rfl
-
-private theorem walk_support_last_get {V : Type*} (G : SimpleGraph V) {u v : V}
-    (p : G.Walk u v) (h : p.edges.length < p.support.length) :
-    p.support.get ⟨p.edges.length, h⟩ = v := by
-  induction p with
-  | nil =>
-    simp [SimpleGraph.Walk.edges_nil, SimpleGraph.Walk.support_nil]
-  | cons hadj q ih =>
-    have hq : q.edges.length < q.support.length := by
-      have e1 := SimpleGraph.Walk.length_edges q
-      have e2 := SimpleGraph.Walk.length_support q
-      omega
-    have hred :
-        (SimpleGraph.Walk.cons hadj q).support.get
-          ⟨(SimpleGraph.Walk.cons hadj q).edges.length, h⟩ =
-        q.support.get ⟨q.edges.length, hq⟩ := by
-      simp [SimpleGraph.Walk.edges_cons, SimpleGraph.Walk.support_cons]
-    exact hred.trans (ih hq)
-
-private theorem chain_consecutive_ne {V : Type*} (G : SimpleGraph V) (M : Finset (Sym2 V))
-    {u v : V} (p : G.Walk u v)
-    (hchain : List.IsChain (fun e₁ e₂ => (e₁ ∈ M) ≠ (e₂ ∈ M)) p.edges)
-    (i : ℕ) (hi : i + 1 < p.edges.length) (h1 : i < p.edges.length) :
-    (p.edges.get ⟨i, h1⟩ ∈ M) ≠ (p.edges.get ⟨i + 1, hi⟩ ∈ M) := by
-  have h0 := hchain.getElem i hi
-  simpa [List.get_eq_getElem] using h0
-
 -- Partner lemma: a non-M path edge cannot share a vertex with an off-path M-edge.
 private theorem aug_partner {V : Type*} [DecidableEq (Sym2 V)] (G : SimpleGraph V)
     (M : Finset (Sym2 V))
     (hMmatch : ∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁ ≠ e₂ → ∀ w : V, w ∈ e₁ → w ∉ e₂)
     {u v : V} (p : G.Walk u v)
-    (hsup : p.support.Nodup)
     (hexpu : ∀ e ∈ M, u ∉ e) (hexpv : ∀ e ∈ M, v ∉ e)
     (hchain : List.IsChain (fun e₁ e₂ => (e₁ ∈ M) ≠ (e₂ ∈ M)) p.edges)
     (j : ℕ) (hj : j < p.edges.length) (w : V)
-    (hwpath : w ∈ p.edges.get ⟨j, hj⟩) (hjnm : p.edges.get ⟨j, hj⟩ ∉ M)
+    (hwpath : w ∈ p.edges[j]) (hjnm : p.edges[j] ∉ M)
     (m : Sym2 V) (hmM : m ∈ M) (hmE : m ∉ p.edges.toFinset) (hwm : w ∈ m) :
     False := by
-  have hsup_len : p.support.length = p.edges.length + 1 := by
-    rw [SimpleGraph.Walk.length_support, SimpleGraph.Walk.length_edges]
-  have hinj : Function.Injective p.support.get :=
-    List.nodup_iff_injective_get.mp hsup
-  have hmem : p.edges.get ⟨j, hj⟩ ∈ p.edges := List.get_mem _ _
-  have hwsup : w ∈ p.support :=
-    p.mem_support_of_mem_edges hmem hwpath
-  obtain ⟨⟨k, hk⟩, hwk⟩ := List.mem_iff_get.mp hwsup
-  have ej1 : j < p.support.length := by omega
-  have ej2 : j + 1 < p.support.length := by omega
-  have heq := walk_edge_get G p j hj ej1 ej2
-  rw [heq, Sym2.mem_iff] at hwpath
-  rcases hwpath with hleft | hright
-  · -- w = support[j]: partner is edge j-1, or endpoint u if j = 0
-    have hfin : (⟨k, hk⟩ : Fin p.support.length) = ⟨j, ej1⟩ :=
-      hinj (hwk.trans hleft)
-    have hkj : j = k := (congrArg Fin.val hfin).symm
-    subst hkj
-    by_cases hj0 : j = 0
-    · subst hj0
-      have hwu : w = u := hwk.symm.trans (walk_support_zero_get G p _)
-      rw [hwu] at hwm
-      exact (hexpu m hmM) hwm
-    · have hjm1 : j - 1 < p.edges.length := by omega
-      have hjm1s : j - 1 < p.support.length := by omega
-      have hjm1p1 : j - 1 + 1 < p.edges.length := by omega
-      have hjm2 : j - 1 + 1 < p.support.length := by omega
-      have hstar := walk_edge_get G p (j - 1) hjm1 hjm1s hjm2
-      have hfin2 : (⟨j - 1 + 1, hjm2⟩ : Fin p.support.length) = ⟨j, ej1⟩ :=
-        Fin.ext (show j - 1 + 1 = j by omega)
-      rw [hfin2] at hstar
-      have hwstar : w ∈ p.edges.get ⟨j - 1, hjm1⟩ := by
-        rw [hstar, ← hwk]
-        exact Sym2.mem_mk_right _ _
-      have hstep := chain_consecutive_ne G M p hchain (j - 1) hjm1p1 hjm1
-      have hfin3 : (⟨j - 1 + 1, hjm1p1⟩ : Fin p.edges.length) = ⟨j, hj⟩ :=
-        Fin.ext (show j - 1 + 1 = j by omega)
-      have hjnm' : p.edges.get ⟨j - 1 + 1, hjm1p1⟩ ∉ M := by
-        rwa [← hfin3] at hjnm
-      have hstarM : p.edges.get ⟨j - 1, hjm1⟩ ∈ M := by
-        by_contra hcon
-        exact hstep (propext (iff_of_false hcon hjnm'))
-      have hstarE : p.edges.get ⟨j - 1, hjm1⟩ ∈ p.edges.toFinset :=
-        List.mem_toFinset.mpr (List.get_mem _ _)
-      have hnee : p.edges.get ⟨j - 1, hjm1⟩ ≠ m := fun hcon => hmE (hcon ▸ hstarE)
-      exact (hMmatch _ hstarM _ hmM hnee _ hwstar) hwm
-  · -- w = support[j+1]: partner is edge j+1, or endpoint v if j+1 = length
-    have hfin : (⟨k, hk⟩ : Fin p.support.length) = ⟨j + 1, ej2⟩ :=
-      hinj (hwk.trans hright)
-    have hkj : k = j + 1 := congrArg Fin.val hfin
-    subst hkj
-    by_cases hj1 : j + 1 < p.edges.length
-    · have hj1s : j + 1 < p.support.length := by omega
-      have hj2s : j + 1 + 1 < p.support.length := by omega
-      have hestar := walk_edge_get G p (j + 1) hj1 hj1s hj2s
-      have hwstar : w ∈ p.edges.get ⟨j + 1, hj1⟩ := by
-        rw [hestar, ← hwk]
-        exact Sym2.mem_mk_left _ _
-      have hstep := chain_consecutive_ne G M p hchain j hj1 hj
-      have hstarM : p.edges.get ⟨j + 1, hj1⟩ ∈ M := by
-        by_contra hcon
-        exact hstep (propext (iff_of_false hjnm hcon))
-      have hstarE : p.edges.get ⟨j + 1, hj1⟩ ∈ p.edges.toFinset :=
-        List.mem_toFinset.mpr (List.get_mem _ _)
-      have hnee : p.edges.get ⟨j + 1, hj1⟩ ≠ m := fun hcon => hmE (hcon ▸ hstarE)
-      exact (hMmatch _ hstarM _ hmM hnee _ hwstar) hwm
-    · have hlast : p.edges.length < p.support.length := by omega
-      have hjeq : j + 1 = p.edges.length := by omega
-      have hfin4 : (⟨j + 1, hk⟩ : Fin p.support.length) =
-          ⟨p.edges.length, hlast⟩ := Fin.ext hjeq
-      rw [hfin4, walk_support_last_get G p hlast] at hwk
-      rw [← hwk] at hwm
-      exact (hexpv m hmM) hwm
+  -- Since m covers w, every path edge incident to w must lie outside M.
+  have outside (i : ℕ) (hi : i < p.edges.length) (hw : w ∈ p.edges[i]) : p.edges[i] ∉ M := by
+    intro hiM
+    have hne : p.edges[i] ≠ m := by
+      rintro rfl
+      exact hmE (List.mem_toFinset.mpr (List.getElem_mem hi))
+    exact hMmatch _ hiM _ hmM hne w hw hwm
+  rw [p.getElem_edges, Sym2.mem_iff] at hwpath
+  rcases hwpath with rfl | rfl
+  · cases j with
+    | zero =>
+      rw [p.getVert_zero] at hwm
+      exact hexpu m hmM hwm
+    | succ i =>
+      have hprev := outside i (by omega) (by
+        rw [p.getElem_edges]
+        exact Sym2.mem_mk_right _ _)
+      exact hchain.getElem i hj (propext (iff_of_false hprev hjnm))
+  · by_cases hnext : j + 1 < p.edges.length
+    · have hn := outside (j + 1) hnext (by
+        rw [p.getElem_edges]
+        exact Sym2.mem_mk_left _ _)
+      exact hchain.getElem j hnext (propext (iff_of_false hjnm hn))
+    · rw [p.length_edges] at hnext
+      rw [p.getVert_of_length_le (le_of_not_gt hnext)] at hwm
+      exact hexpv m hmM hwm
 
 -- Edges at distance ≥ 2 in a Nodup-support walk are disjoint.
 private theorem walk_far_edges_disjoint {V : Type*} (G : SimpleGraph V) {u v : V}
     (p : G.Walk u v)
     (hsup : p.support.Nodup) (i j : ℕ)
     (hi : i < p.edges.length) (hj : j < p.edges.length) (hfar : i + 1 < j) :
-    ∀ (w : V), w ∈ p.edges.get ⟨i, hi⟩ → w ∉ p.edges.get ⟨j, hj⟩ := by
-  have hsup_len : p.support.length = p.edges.length + 1 := by
-    rw [SimpleGraph.Walk.length_support, SimpleGraph.Walk.length_edges]
-  have ei1 : i < p.support.length := by omega
-  have ei2 : i + 1 < p.support.length := by omega
-  have ej1 : j < p.support.length := by omega
-  have ej2 : j + 1 < p.support.length := by omega
-  rw [walk_edge_get G p i hi ei1 ei2, walk_edge_get G p j hj ej1 ej2]
+    ∀ (w : V), w ∈ p.edges[i] → w ∉ p.edges[j] := by
+  have hp := SimpleGraph.Walk.IsPath.mk' hsup
+  have hne {a b : ℕ} (hab : a < b) (hb : b ≤ p.length) : p.getVert a ≠ p.getVert b :=
+    fun h => hab.ne (hp.getVert_injOn (hab.le.trans hb) hb h)
+  rw [p.getElem_edges hi, p.getElem_edges hj]
+  rw [p.length_edges] at hj
   intro w hw1 hw2
   rw [Sym2.mem_iff] at hw1 hw2
-  have hinj : Function.Injective p.support.get :=
-    List.nodup_iff_injective_get.mp hsup
-  rcases hw1 with rfl | rfl
-  · rcases hw2 with h2 | h2
-    · have hEq := hinj h2
-      have hv := congrArg Fin.val hEq
-      simp at hv
-      omega
-    · have hEq := hinj h2
-      have hv := congrArg Fin.val hEq
-      simp at hv
-      omega
-  · rcases hw2 with h2 | h2
-    · have hEq := hinj h2
-      have hv := congrArg Fin.val hEq
-      simp at hv
-      omega
-    · have hEq := hinj h2
-      have hv := congrArg Fin.val hEq
-      simp at hv
-      omega
+  rcases hw1 with rfl | rfl <;> rcases hw2 with h | h <;> exact hne (by omega) (by omega) h
 
 -- The augmented edge set is a matching.
 private theorem aug_matching {V : Type*} [DecidableEq (Sym2 V)] (G : SimpleGraph V)
@@ -245,31 +105,27 @@ private theorem aug_matching {V : Type*} [DecidableEq (Sym2 V)] (G : SimpleGraph
     rcases he₂ with ⟨he₂M, he₂E⟩ | ⟨he₂E, he₂nM⟩
   · exact hMmatch e₁ he₁M e₂ he₂M hne w hw₁
   · rw [List.mem_toFinset] at he₂E
-    obtain ⟨⟨j, hj⟩, rfl⟩ := List.mem_iff_get.mp he₂E
+    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp he₂E
     intro hcon
-    exact aug_partner G M hMmatch p hsup hexpu hexpv hchain j hj w hcon he₂nM
+    exact aug_partner G M hMmatch p hexpu hexpv hchain j hj w hcon he₂nM
       e₁ he₁M he₁E hw₁
   · rw [List.mem_toFinset] at he₁E
-    obtain ⟨⟨i, hi⟩, rfl⟩ := List.mem_iff_get.mp he₁E
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp he₁E
     intro hcon₂
-    exact aug_partner G M hMmatch p hsup hexpu hexpv hchain i hi w hw₁ he₁nM
+    exact aug_partner G M hMmatch p hexpu hexpv hchain i hi w hw₁ he₁nM
       e₂ he₂M he₂E hcon₂
   · rw [List.mem_toFinset] at he₁E he₂E
-    obtain ⟨⟨i, hi⟩, rfl⟩ := List.mem_iff_get.mp he₁E
-    obtain ⟨⟨j, hj⟩, rfl⟩ := List.mem_iff_get.mp he₂E
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp he₁E
+    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp he₂E
     have hij : i ≠ j := fun h => hne (by subst h; rfl)
     rcases lt_or_gt_of_ne hij with hlt | hgt
     · have hcon : j = i + 1 ∨ i + 1 < j := by omega
       rcases hcon with rfl | hfar
-      · have hstep := chain_consecutive_ne G M p hchain i
-          (by omega : i + 1 < p.edges.length) hi
-        exact False.elim (hstep (propext (iff_of_false he₁nM he₂nM)))
+      · exact False.elim (hchain.getElem i hj (propext (iff_of_false he₁nM he₂nM)))
       · exact walk_far_edges_disjoint G p hsup i j hi hj hfar w hw₁
     · have hcon : i = j + 1 ∨ j + 1 < i := by omega
       rcases hcon with rfl | hfar
-      · have hstep := chain_consecutive_ne G M p hchain j
-          (by omega : j + 1 < p.edges.length) hj
-        exact False.elim (hstep (propext (iff_of_false he₂nM he₁nM)))
+      · exact False.elim (hchain.getElem j hi (propext (iff_of_false he₂nM he₁nM)))
       · intro hcon₂
         exact (walk_far_edges_disjoint G p hsup j i hj hi hfar w hcon₂) hw₁
 
@@ -352,40 +208,6 @@ private theorem alternating_last {α : Type*} (f : α → Bool) :
         have ho' : ¬ ((t2.length + 1) % 2 = 1) := ho
         have hf' : (t2.length + 1 + 1) % 2 = 1 := hf
         simp [ho', hf']
-
--- First edge (head?) of a walk contains the start vertex.
-private theorem walk_first_edge_mem {V : Type*} (G : SimpleGraph V) {u v : V}
-    (p : G.Walk u v) (e : Sym2 V) (h : p.edges.head? = some e) : u ∈ e := by
-  cases p with
-  | nil => simp [SimpleGraph.Walk.edges_nil] at h
-  | cons hadj q =>
-    rw [SimpleGraph.Walk.edges_cons] at h
-    have h2 := Option.some_inj.mp h
-    subst h2
-    exact Sym2.mem_mk_left _ _
-
--- Last edge of a walk (as Option) contains the endpoint.
-private theorem walk_end_mem_last_edge {V : Type*} (G : SimpleGraph V) {u v : V}
-    (p : G.Walk u v) (e : Sym2 V)
-    (h : p.edges.getLast? = some e) : v ∈ e := by
-  induction p generalizing e with
-  | nil => simp [SimpleGraph.Walk.edges_nil] at h
-  | cons hadj q ih =>
-    rw [SimpleGraph.Walk.edges_cons] at h
-    cases hq : q.edges with
-    | nil =>
-      rw [hq] at h
-      have h2 := Option.some_inj.mp h
-      subst h2
-      have hlen : q.length = 0 := by
-        rw [← SimpleGraph.Walk.length_edges, hq]; rfl
-      have heq := q.eq_of_length_eq_zero hlen
-      subst heq
-      exact Sym2.mem_mk_right _ _
-    | cons e2 es =>
-      have hqq : (e2 :: es).getLast? = q.edges.getLast? := by rw [hq]
-      rw [hq, List.getLast?_cons_cons] at h
-      exact ih e (hqq ▸ h)
 
 -- The augmented edge set has one more edge than M.
 private theorem aug_card {V : Type*} [DecidableEq (Sym2 V)] (G : SimpleGraph V)
@@ -486,23 +308,14 @@ private theorem aug_isMatching_card {V : Type*} [DecidableEq (Sym2 V)] (G : Simp
     · exact hG e (Finset.mem_sdiff.mp he).1
     · exact p.edges_subset_edgeSet (List.mem_toFinset.mp (Finset.mem_filter.mp he).1)
   · have hEnodup : p.edges.Nodup := SimpleGraph.Walk.edges_nodup_of_support_nodup hnodup
-    have hne_list : p.edges ≠ [] := by
-      intro h
-      have : p.length = 0 := by rw [← SimpleGraph.Walk.length_edges, h]; rfl
-      exact hne (p.eq_of_length_eq_zero this)
-    obtain ⟨e₀, he₀⟩ := Option.ne_none_iff_exists'.mp (by
-      intro hcon; rw [List.head?_eq_none_iff] at hcon; exact hne_list hcon)
-    obtain ⟨e₁, he₁⟩ := Option.ne_none_iff_exists'.mp (by
-      intro hcon; rw [List.getLast?_eq_none_iff] at hcon; exact hne_list hcon)
-    have he₀nm : e₀ ∉ M := fun hcon =>
-      absurd (walk_first_edge_mem G p e₀ he₀) (hexpu e₀ hcon)
-    have he₁nm : e₁ ∉ M := fun hcon =>
-      absurd (walk_end_mem_last_edge G p e₁ he₁) (hexpv e₁ hcon)
-    have hfirst : p.edges.head?.map (fun e => decide (e ∈ M)) = some false := by
-      simp only [he₀, Option.map_some, decide_eq_false he₀nm]
-    have hlast : p.edges.getLast?.map (fun e => decide (e ∈ M)) = some false := by
-      simp only [he₁, Option.map_some, decide_eq_false he₁nm]
-    exact aug_card G M p hEnodup hchain hfirst hlast
+    have hne_list : p.edges ≠ [] := SimpleGraph.Walk.edges_eq_nil.not.mpr (p.not_nil_of_ne hne)
+    have hfirst : s(u, p.snd) ∉ M := fun h => hexpu _ h (Sym2.mem_mk_left _ _)
+    have hlast : s(p.penultimate, v) ∉ M := fun h => hexpv _ h (Sym2.mem_mk_right _ _)
+    apply aug_card G M p hEnodup hchain
+    · simp only [List.head?_eq_some_head hne_list, p.head_edges_eq_mk_start_snd,
+        Option.map_some, decide_eq_false hfirst]
+    · simp only [List.getLast?_eq_some_getLast hne_list, p.getLast_edges_eq_mk_penultimate_end,
+        Option.map_some, decide_eq_false hlast]
 
 -- Forward direction: a maximum matching has no augmenting path.
 private theorem berge_forward {V : Type*} (G : SimpleGraph V)
@@ -780,10 +593,12 @@ private theorem isChain_of_mem_symmDiff {V : Type*} [DecidableEq (Sym2 V)]
       exact List.isChain_singleton _
     | cons e2 rest =>
       rw [he] at hih
-      have hhead : q'.edges.head? = some e2 := by
-        rw [he]
-        rfl
-      have hve2 : v ∈ e2 := walk_first_edge_mem H q' e2 hhead
+      have hve2 : v ∈ e2 := by
+        have hne : q'.edges ≠ [] := by simp [he]
+        have h := q'.head_edges_eq_mk_start_snd hne
+        simp only [he, List.head_cons] at h
+        rw [h]
+        exact Sym2.mem_mk_left _ _
       have hvs : v ∈ s(u, v) := Sym2.mem_mk_right u v
       have hnodup := hpath.isTrail.edges_nodup
       rw [SimpleGraph.Walk.edges_cons, he] at hnodup
