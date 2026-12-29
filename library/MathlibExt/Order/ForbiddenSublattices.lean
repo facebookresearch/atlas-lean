@@ -135,12 +135,6 @@ variable {L : Type*} [Lattice L]
 
 /-! ### Embeddings preserve and reflect the laws -/
 
--- A lattice homomorphism is monotone.
-private lemma hom_mono {A : Type*} [Lattice A] (f : LatticeHom A L) {x y : A} (h : x ≤ y) :
-    f x ≤ f y :=
-  calc f x ≤ f x ⊔ f y := le_sup_left
-    _ = f y := by rw [← map_sup, sup_eq_right.2 h]
-
 -- An injective lattice homomorphism reflects the order.
 private lemma le_of_hom_le {A : Type*} [Lattice A] (f : LatticeHom A L)
     (hf : Function.Injective f) {x y : A} (h : f x ≤ f y) : x ≤ y :=
@@ -157,7 +151,7 @@ private lemma isModularLattice_of_injective {A : Type*} [Lattice A] (f : Lattice
     (hf : Function.Injective f) [IsModularLattice L] : IsModularLattice A :=
   ⟨fun {_} y {_} hxz => le_of_hom_le f hf (by
     simp only [map_sup, map_inf]
-    exact IsModularLattice.sup_inf_le_assoc_of_le (f y) (hom_mono f hxz))⟩
+    exact IsModularLattice.sup_inf_le_assoc_of_le (f y) (OrderHomClass.mono f hxz))⟩
 
 -- `M₃` fails the first distributive law.
 private lemma m₃_not_distrib₁ : ¬ ∀ x y z : M₃, x ⊓ (y ⊔ z) = x ⊓ y ⊔ x ⊓ z := fun h => by
