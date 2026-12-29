@@ -165,11 +165,11 @@ private theorem expFinsupp_injective (d m : ℕ) : Function.Injective (expFinsup
   simpa using h2
 
 /-- The polynomial with the given coefficients on low-degree monomials. -/
-private noncomputable def mkPoly (d m : ℕ) (F : Type) [Field F] (c : Exp d m →₀ F) :
+private noncomputable def mkPoly (d m : ℕ) (F : Type) [CommSemiring F] (c : Exp d m →₀ F) :
     MvPolynomial (Fin d) F :=
   ∑ e, MvPolynomial.monomial (expFinsupp d m e) (c e)
 
-private theorem coeff_mkPoly (d m : ℕ) (F : Type) [Field F] (c : Exp d m →₀ F)
+private theorem coeff_mkPoly (d m : ℕ) (F : Type) [CommSemiring F] (c : Exp d m →₀ F)
     (e : Exp d m) : (mkPoly d m F c).coeff (expFinsupp d m e) = c e := by
   rw [mkPoly, MvPolynomial.coeff_sum]
   trans (MvPolynomial.monomial (expFinsupp d m e) (c e)).coeff (expFinsupp d m e)
@@ -186,7 +186,7 @@ private theorem coeff_mkPoly (d m : ℕ) (F : Type) [Field F] (c : Exp d m →�
     · rfl
     · exact absurd rfl h
 
-private theorem totalDegree_mkPoly_le (d m : ℕ) (F : Type) [Field F] (c : Exp d m →₀ F) :
+private theorem totalDegree_mkPoly_le (d m : ℕ) (F : Type) [CommSemiring F] (c : Exp d m →₀ F) :
     (mkPoly d m F c).totalDegree ≤ m := by
   unfold MvPolynomial.totalDegree
   apply Finset.sup_le
@@ -202,11 +202,11 @@ private theorem totalDegree_mkPoly_le (d m : ℕ) (F : Type) [Field F] (c : Exp 
   simpa using e.property
 
 /-- Evaluation of low-degree monomials at the points of `K`, as a linear map. -/
-private noncomputable def evalLin (d m : ℕ) (F : Type) [Field F]
+private noncomputable def evalLin (d m : ℕ) (F : Type) [CommSemiring F]
     (K : Finset (Space F d)) : (Exp d m →₀ F) →ₗ[F] (↥K → F) :=
   Finsupp.linearCombination F (fun e (x : ↥K) => ∏ i, (x.val i) ^ (e.val i))
 
-private theorem evalLin_apply (d m : ℕ) (F : Type) [Field F]
+private theorem evalLin_apply (d m : ℕ) (F : Type) [CommSemiring F]
     (K : Finset (Space F d)) (c : Exp d m →₀ F) (x : ↥K) :
     evalLin d m F K c x = ∑ e, c e * ∏ i, (x.val i) ^ (e.val i) := by
   have h0 : ∀ e : Exp d m, (0 : F) • (fun x : ↥K => ∏ i, (x.val i) ^ (e.val i)) = 0 := by
@@ -217,7 +217,7 @@ private theorem evalLin_apply (d m : ℕ) (F : Type) [Field F]
   intro e _
   rw [Pi.smul_apply, smul_eq_mul]
 
-private theorem eval_mkPoly (d m : ℕ) (F : Type) [Field F]
+private theorem eval_mkPoly (d m : ℕ) (F : Type) [CommSemiring F]
     (c : Exp d m →₀ F) (x : Space F d) :
     MvPolynomial.eval x (mkPoly d m F c) = ∑ e, c e * ∏ i, (x i) ^ (e.val i) := by
   rw [mkPoly, map_sum]
@@ -262,12 +262,12 @@ private theorem exists_poly_vanishing (d m : ℕ) (F : Type) [Field F]
 
 /-- Restriction of a multivariate polynomial to the line through `a` in direction `v`,
 as a univariate polynomial. -/
-private noncomputable def linePoly (d : ℕ) (F : Type) [Field F] (a v : Space F d) :
+private noncomputable def linePoly (d : ℕ) (F : Type) [CommSemiring F] (a v : Space F d) :
     MvPolynomial (Fin d) F →+* Polynomial F :=
   MvPolynomial.eval₂Hom Polynomial.C
     (fun i => Polynomial.C (a i) + Polynomial.X * Polynomial.C (v i))
 
-private theorem eval_linePoly (d : ℕ) (F : Type) [Field F] (a v : Space F d)
+private theorem eval_linePoly (d : ℕ) (F : Type) [CommSemiring F] (a v : Space F d)
     (P : MvPolynomial (Fin d) F) (t : F) :
     Polynomial.eval t (linePoly d F a v P)
       = MvPolynomial.eval (fun i => a i + t * v i) P := by
@@ -284,15 +284,16 @@ private theorem eval_linePoly (d : ℕ) (F : Type) [Field F] (a v : Space F d)
   rw [hg]
   rfl
 
-private theorem natDegree_line_le (F : Type) [Field F] (a b : F) :
+private theorem natDegree_line_le (F : Type) [Semiring F] (a b : F) :
     (Polynomial.C a + Polynomial.X * Polynomial.C b).natDegree ≤ 1 := by
   refine (Polynomial.natDegree_add_le _ _).trans ?_
   rw [Polynomial.natDegree_C]
   refine max_le_iff.mpr ⟨Nat.zero_le _, ?_⟩
   refine Polynomial.natDegree_mul_le.trans ?_
-  rw [Polynomial.natDegree_X, Polynomial.natDegree_C, Nat.add_zero]
+  rw [Polynomial.natDegree_C, Nat.add_zero]
+  exact Polynomial.natDegree_X_le
 
-private theorem natDegree_linePoly_le (d : ℕ) (F : Type) [Field F] (a v : Space F d)
+private theorem natDegree_linePoly_le (d : ℕ) (F : Type) [CommSemiring F] (a v : Space F d)
     (P : MvPolynomial (Fin d) F) : (linePoly d F a v P).natDegree ≤ P.totalDegree := by
   rw [linePoly]
   conv_lhs => rw [MvPolynomial.as_sum P, map_sum]
@@ -344,10 +345,11 @@ private theorem linePoly_eq_zero (d : ℕ) (F : Type) [Field F] [Fintype F]
 
 /-- The top coefficient of a product is the product of the top coefficients, when the
 claimed degrees bound the true degrees. -/
-private theorem coeff_prod_of_natDegree_le (F : Type) [Field F] {ι : Type} [DecidableEq ι]
+private theorem coeff_prod_of_natDegree_le (F : Type) [CommSemiring F] {ι : Type}
     (s : Finset ι) (f : ι → Polynomial F) (n : ι → ℕ)
     (h : ∀ i ∈ s, (f i).natDegree ≤ n i) :
     (∏ i ∈ s, f i).coeff (∑ i ∈ s, n i) = ∏ i ∈ s, (f i).coeff (n i) := by
+  classical
   revert h
   refine Finset.induction_on s ?_ ?_
   · intro h
@@ -362,7 +364,7 @@ private theorem coeff_prod_of_natDegree_le (F : Type) [Field F] {ι : Type} [Dec
       ih ha']
 
 /-- The top coefficient of a powered linear factor is the power of the slope. -/
-private theorem coeff_linePow (F : Type) [Field F] (a b : F) (n : ℕ) :
+private theorem coeff_linePow (F : Type) [Semiring F] (a b : F) (n : ℕ) :
     ((Polynomial.C a + Polynomial.X * Polynomial.C b) ^ n).coeff n = b ^ n := by
   have h : ((Polynomial.C a + Polynomial.X * Polynomial.C b) ^ n).coeff (n * 1)
       = (Polynomial.C a + Polynomial.X * Polynomial.C b).coeff 1 ^ n :=
@@ -375,7 +377,7 @@ private theorem coeff_linePow (F : Type) [Field F] (a b : F) (n : ℕ) :
     Polynomial.coeff_C_zero, zero_add]
 
 /-- The top coefficient of the restricted monomial is the monomial in the direction. -/
-private theorem coeff_prod_linePow (d : ℕ) (F : Type) [Field F] (a v : Space F d)
+private theorem coeff_prod_linePow (d : ℕ) (F : Type) [CommSemiring F] (a v : Space F d)
     (e : Fin d →₀ ℕ) :
     (∏ i, ((Polynomial.C (a i) + Polynomial.X * Polynomial.C (v i)) ^ (e i))).coeff (∑ i, e i)
       = ∏ i, (v i) ^ (e i) := by
@@ -392,7 +394,7 @@ private theorem coeff_prod_linePow (d : ℕ) (F : Type) [Field F] (a v : Space F
   exact coeff_linePow F (a i) (v i) (e i)
 
 /-- The degree of a restricted monomial is at most the monomial degree. -/
-private theorem natDegree_prod_linePow_le (d : ℕ) (F : Type) [Field F] (a v : Space F d)
+private theorem natDegree_prod_linePow_le (d : ℕ) (F : Type) [CommSemiring F] (a v : Space F d)
     (e : Fin d →₀ ℕ) :
     (∏ i, ((Polynomial.C (a i) + Polynomial.X * Polynomial.C (v i)) ^ (e i))).natDegree
       ≤ ∑ i, e i := by
@@ -406,8 +408,8 @@ private theorem natDegree_prod_linePow_le (d : ℕ) (F : Type) [Field F] (a v : 
 
 /-- The top coefficient of the line restriction is the top homogeneous component
 evaluated in the line direction. -/
-private theorem coeff_top_linePoly (d : ℕ) (F : Type) [Field F] (a v : Space F d)
-    (P : MvPolynomial (Fin d) F) (k : ℕ) (hk : P.totalDegree = k) :
+private theorem coeff_top_linePoly (d : ℕ) (F : Type) [CommSemiring F] (a v : Space F d)
+    (P : MvPolynomial (Fin d) F) (k : ℕ) (hk : P.totalDegree ≤ k) :
     (linePoly d F a v P).coeff k
       = MvPolynomial.eval v (MvPolynomial.homogeneousComponent k P) := by
   rw [linePoly]
@@ -504,7 +506,7 @@ private theorem kakeya_card_ge_choose (d : ℕ) (F : Type) [Field F] [Fintype F]
     have hlt_deg : P.totalDegree < Fintype.card F := by omega
     have hQ0 : linePoly d F a v P = 0 :=
       linePoly_eq_zero d F K P hPvan a v ha hlt_deg
-    have htop := coeff_top_linePoly d F a v P P.totalDegree rfl
+    have htop := coeff_top_linePoly d F a v P P.totalDegree le_rfl
     rw [hQ0, ← Polynomial.lcoeff_apply, map_zero] at htop
     exact htop.symm
   have hH0 : MvPolynomial.homogeneousComponent P.totalDegree P = 0 := by
@@ -540,22 +542,27 @@ private theorem card_pow_le_choose (d q : ℕ) (h2 : 2 ≤ q) :
         mul_le_mul_right (by rw [hdesc]; exact hprod) _
     _ = (2 ^ d * d !) * Nat.choose (q + d - 2) d := by ring
 
-/-- **Dvir's polynomial-method bound for finite-field Kakeya sets.** Let $d \ge 1$ and let $F_q$ be
+/-- **Dvir's polynomial-method bound for finite-field Kakeya sets.** Let $d \ge 0$ and let $F_q$ be
 a finite field with $q$ elements. Every Kakeya set $K \subseteq F_q^d$, that is, a set containing a
-full affine line $\{a + t v : t \in F_q\}$ in every nonzero direction $v$, satisfies
+full affine line $\{a + t v : t \in F_q\}$ in every direction $v$, satisfies
 $|K| \ge C_d q^d$ for a constant $C_d > 0$ depending only on $d$. Moreover, the proof of Theorem 3
 of arXiv:0803.2336v3, an argument of N. Alon and T. Tao written out in Section 1.1 of that version,
 gives the explicit bound $|K| \ge \binom{q+d-2}{d}$.
 
+Dvir's Theorem 3 is the special case $d \ge 1$. For $d = 0$ the bound
+holds trivially: $F_q^0$ is a single point and $K$ is nonempty, so $|K| = 1$, which is
+$\binom{q-2}{0}$, and $C_0 = 1$ works.
+
 The hypothesis is stated with `IsKakeya`, which quantifies over all directions including zero;
-for $d \ge 1$ this is equivalent to the nonzero-direction condition above, since a set
-containing a line is nonempty.
+for $d \ge 1$ this is equivalent to asking only for nonzero directions, since a set
+containing a line is nonempty. For $d = 0$, zero is the only direction, and the condition
+says that $K$ is nonempty.
 
 Source: Z. Dvir, 'On the size of Kakeya sets in finite fields', J. Amer. Math. Soc. 22(4)
 (2009), 1093–1097, https://doi.org/10.1090/s0894-0347-08-00607-3; theorem and section numbers
 are those of the author's version arXiv:0803.2336v3 (2008), Theorem 1 and Theorem 3,
 https://arxiv.org/abs/0803.2336v3. -/
-public theorem dvir_kakeya_bound {d : ℕ} (hd : 1 ≤ d) :
+public theorem dvir_kakeya_bound {d : ℕ} :
     ∃ C : ℝ, 0 < C ∧ ∀ (F : Type) [Field F] [Fintype F] (K : Finset (Space F d)),
       IsKakeya (K : Set (Space F d)) →
         C * (Fintype.card F : ℝ) ^ d ≤ K.card ∧
