@@ -223,89 +223,38 @@ private lemma coprime_den {c : ℚ} {N : ℕ} (hd : N ∣ c.num.natAbs) (z : ℤ
   apply Nat.Coprime.of_dvd_left (Int.natCast_dvd.mp (Rat.den_dvd _ _))
   exact c.reduced.symm.of_dvd_right hd
 
--- Subtract the integral form E₄³ F with the same constant term as Eₖ.
--- Division by Δ identifies the difference with a multiple of F.
-private lemma compare_forms {k w : ℕ} (hkw : k = 12 + w) (he : Even k)
-    (hr : Module.rank ℂ (ModularForm 𝒮ℒ (w : ℤ)) = 1)
-    (F : ModularForm 𝒮ℒ w) (Z : ℤ⟦X⟧) (hZ : coeff 0 Z = 1)
-    (hF : qExpansion 1 F = Z.map (Int.castRingHom ℂ)) (n : ℕ) :
-    ∃ z : ℤ, sigma k n - coeff n (deltaZ * Z) = sigma k 0 * z := by
-  have h3 : 3 ≤ k := by omega
-  obtain ⟨F₄, Z₄, hZ₄, hF₄, -⟩ := integral_eisenstein (w := 4) (by decide)
-  let H : ModularForm 𝒮ℒ k := ModularForm.mcast (by exact_mod_cast (show 3 * 4 + w = k by omega))
-    ((F₄.pow 3).mul F)
-  let L := Z₄ ^ 3 * Z
-  let D := deltaZ * Z
-  have hH : qExpansion 1 H = L.map (Int.castRingHom ℂ) := by
-    simp only [H, ModularForm.qExpansion_mcast, ModularForm.qExpansion_mul one_pos
-      one_mem_strictPeriods_SL, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL,
-      hF₄, hF, L, map_mul, map_pow]
-  have hL : coeff 0 L = 1 := by
-    simp_all only [L, coeff_zero_eq_constantCoeff, map_mul, map_pow, one_pow, one_mul]
-  let U := E h3 - H
-  have hU : qExpansion 1 U = qExpansion 1 (E h3) - L.map (Int.castRingHom ℂ) :=
-    (ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL (E h3) H).trans (by rw [hH])
-  have hc : coeff 0 (qExpansion 1 U) = 0 := by
-    rw [hU, map_sub, E_qExpansion_coeff_zero h3 he, coeff_map, hL, map_one, sub_self]
-  have hwt : (w : ℤ) = (k : ℤ) - 12 := by omega
-  have hF0 : F ≠ 0 := by
-    intro h
-    have hh := congrArg (coeff 0) hF
-    simp [h, coeff_map, hZ, qExpansion_zero] at hh
-  obtain ⟨a, ha⟩ := (finrank_eq_one_iff_of_ne_zero' F hF0).mp
-    (Module.rank_eq_one_iff_finrank_eq_one.mp hr)
-    ((CuspForm.discriminantEquiv (U.toCuspForm hc)).mcast hwt.symm)
-  have hquot := congrArg (fun f : ModularForm 𝒮ℒ w => qExpansion 1 f) ha
-  change qExpansion 1 (a • ⇑F) = qExpansion 1 ⇑(CuspForm.discriminantEquiv _) at hquot
-  rw [ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL, hF] at hquot
-  have heq := qExpansion_eq_qExpansion_discriminant_mul U hc
-  rw [hU, qExpansion_discriminant, ← hquot, mul_smul_comm, ← map_mul] at heq
-  have hcoeff (i : ℕ) :
-      ((sigma k i / sigma k 0 : ℚ) : ℂ) - coeff i L = a * coeff i D := by
-    simpa only [map_sub, coeff_eisenstein h3 he, coeff_map, Int.coe_castRingHom,
-      coeff_smul, smul_eq_mul, D] using congrArg (coeff i) heq
-  have hD : coeff 1 D = 1 := by
-    change coeff (0 + 1) ((X * pentagonalSeries ℤ ^ 24) * Z) = 1
-    rw [mul_assoc, coeff_succ_X_mul, coeff_zero_eq_constantCoeff, map_mul, map_pow,
-      constantCoeff_pentagonalSeries_int]
-    simpa [coeff_zero_eq_constantCoeff] using hZ
-  have ha' := hcoeff 1
-  rw [hD, Int.cast_one, mul_one, show sigma k 1 = 1 by simp [sigma, show k ≠ 0 by omega]] at ha'
-  have hn := hcoeff n
-  rw [← ha'] at hn
-  have hrat : sigma k n / sigma k 0 - coeff n L =
-      (1 / sigma k 0 - coeff 1 L) * coeff n D := by exact_mod_cast hn
-  refine ⟨coeff n L - coeff 1 L * coeff n D, ?_⟩
-  push_cast
-  field_simp [sigma_zero_ne h3 he] at hrat
-  linear_combination hrat
+private lemma rank_one_of_small_weight {w : ℕ} (hw : w ∈ ({0, 4, 6, 8, 10, 14} : Finset ℕ)) :
+    Module.rank ℂ (ModularForm 𝒮ℒ (w : ℤ)) = 1 := by
+  have he : Even w := by fin_cases hw <;> decide
+  rw [dimension_level_one w he]
+  fin_cases hw <;> norm_num [Nat.modEq_iff_dvd]
 
-private lemma coefficient_congruence (k : ℕ) (hk : k ∈ ({12, 16, 18, 20, 22, 26} : Finset ℕ))
-    (N : ℕ) (hd : N ∣ (sigma k 0).num.natAbs) (n : ℕ) :
-    ((sigma k n - coeff n (deltaZ.map (Int.castRingHom ℚ) * PowerSeries.mk (sigma (k - 12))) /
-      sigma (k - 12) 0) / N).den.Coprime N := by
-  let w := k - 12
-  have hw : w ∈ ({0, 4, 6, 8, 10, 14} : Finset ℕ) := by fin_cases hk <;> decide
-  have hkw : k = 12 + w := by fin_cases hk <;> decide
-  have he : Even k := by fin_cases hk <;> decide
-  have hew : Even w := by fin_cases hk <;> decide
-  have hr : Module.rank ℂ (ModularForm 𝒮ℒ (w : ℤ)) = 1 := by
-    rw [dimension_level_one w hew]
-    fin_cases hk <;> norm_num [w, Nat.ModEq]
-  obtain ⟨F, Z, hZ, hF, hσ⟩ := integral_eisenstein hw
-  have hc : sigma w 0 ≠ 0 := by
-    rcases Finset.mem_insert.mp hw with h | h
-    · simp [h, sigma]
-    · simp only [Finset.mem_insert, Finset.mem_singleton] at h
-      exact sigma_zero_ne (by omega) hew
+-- Multiplication by E₄^(3m) raises the weight by 12m and preserves integrality and normalization.
+private lemma integral_weight_raise {k w : ℕ} (m : ℕ) (hkw : k = 12 * m + w)
+    (F : ModularForm 𝒮ℒ w) (Z : ℤ⟦X⟧) (hZ : coeff 0 Z = 1)
+    (hF : qExpansion 1 F = Z.map (Int.castRingHom ℂ)) :
+    ∃ (H : ModularForm 𝒮ℒ k) (L : ℤ⟦X⟧), coeff 0 L = 1 ∧
+      qExpansion 1 H = L.map (Int.castRingHom ℂ) := by
+  obtain ⟨F₄, Z₄, hZ₄, hF₄, -⟩ := integral_eisenstein (w := 4) (by decide)
+  refine ⟨ModularForm.mcast (by push_cast; omega) ((F₄.pow (3 * m)).mul F), Z₄ ^ (3 * m) * Z,
+    ?_, ?_⟩
+  · rw [coeff_zero_eq_constantCoeff_apply, map_mul, map_pow,
+      ← coeff_zero_eq_constantCoeff_apply Z, ← coeff_zero_eq_constantCoeff_apply Z₄, hZ, hZ₄]
+    simp
+  · simp only [ModularForm.qExpansion_mcast, ModularForm.qExpansion_mul one_pos
+      one_mem_strictPeriods_SL, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL,
+      hF₄, hF, map_mul, map_pow]
+
+private lemma coeff_mul_sigma_div {w : ℕ} {Z : ℤ⟦X⟧} (hc : sigma w 0 ≠ 0)
+    (hσ : ∀ i, sigma w i = sigma w 0 * coeff i Z) (A : ℤ⟦X⟧) (n : ℕ) :
+    coeff n (A.map (Int.castRingHom ℚ) * PowerSeries.mk (sigma w)) / sigma w 0 =
+      coeff n (A * Z) := by
   have hm : PowerSeries.mk (sigma w) = sigma w 0 • Z.map (Int.castRingHom ℚ) := by
     ext i
     simpa [coeff_smul, coeff_map] using hσ i
-  obtain ⟨z, hz⟩ := compare_forms hkw he hr F Z hZ hF n
-  change ((_ - coeff n (_ * PowerSeries.mk (sigma w)) / sigma w 0) / N).den.Coprime N
   rw [hm, mul_smul_comm, ← map_mul, coeff_smul, smul_eq_mul, mul_div_cancel_left₀ _ hc,
     coeff_map]
-  exact hz ▸ coprime_den hd z
+  rfl
 
 -- Remove the coefficient of degree j using a series with leading term q^j.
 private def cancelCoeff (j : ℕ) (B : ℚ⟦X⟧) : ℚ⟦X⟧ →ₗ[ℚ] ℚ⟦X⟧ where
@@ -348,14 +297,20 @@ private lemma coeff_basisRat (k i n : ℕ) :
       coeff (n - i) (deltaUnit ^ i * eisensteinRat (k - 12 * i)) else 0 := by
   rw [basisRat, deltaRat_eq_X_mul, mul_pow, mul_assoc, coeff_X_pow_mul']
 
+private lemma coeff_delta_pow_mul_le {R : Type*} [inst : CommRing R] {Z : R⟦X⟧}
+    (i n : ℕ) (hn : n ≤ i) (hZ : coeff 0 Z = 1) :
+    coeff n ((X * pentagonalSeries R ^ 24) ^ i * Z) = if n = i then 1 else 0 := by
+  rw [mul_pow, mul_assoc, coeff_X_pow_mul']
+  rcases hn.eq_or_lt with rfl | hn
+  · rw [ite_eq_left le_rfl, Nat.sub_self, coeff_zero_eq_constantCoeff_apply, map_mul,
+      map_pow, constantCoeff_pentagonalSeries_pow, ← coeff_zero_eq_constantCoeff_apply Z, hZ]
+    simp
+  · simp [hn.ne, not_le.mpr hn]
+
 private lemma coeff_basisRat_le (k i n : ℕ) (hn : n ≤ i)
     (hc : sigma (k - 12 * i) 0 ≠ 0) : coeff n (basisRat k i) = if n = i then 1 else 0 := by
-  rcases hn.eq_or_lt with rfl | hn
-  · rw [coeff_basisRat, ite_eq_left le_rfl, Nat.sub_self, coeff_zero_eq_constantCoeff_apply,
-      map_mul, map_pow, constantCoeff_pentagonalSeries_pow,
-      ← coeff_zero_eq_constantCoeff_apply (eisensteinRat _), coeff_eisensteinRat, div_self hc]
-    simp
-  · simp [coeff_basisRat, hn.ne, not_le.mpr hn]
+  rw [basisRat, deltaRat_eq_X_mul]
+  exact coeff_delta_pow_mul_le i n hn (by rw [coeff_eisensteinRat, div_self hc])
 
 private lemma basisRat_first_coeffs {k : ℕ} (hk : 36 ≤ k)
     (hs₁ : sigma (k - 12) 0 ≠ 0) (hs₂ : sigma (k - 24) 0 ≠ 0) :
@@ -444,6 +399,23 @@ private lemma qExpansion_eq_zero_of_order {w : ℤ} (H : ModularForm 𝒮ℒ w)
 -- for the order argument without requiring any descent of complex scalars.
 private def IsRatExpansion (k : ℕ) (A : ℚ⟦X⟧) : Prop :=
   ∃ F : ModularForm 𝒮ℒ k, qExpansion 1 F = A.map ratToComplex
+
+private lemma IsRatExpansion.eq_zero_of_coeff {k w : ℕ} {A : ℚ⟦X⟧} (hA : IsRatExpansion k A)
+    (m : ℕ) (hkw : k = 12 * m + w) (hw : w ∈ ({0, 4, 6, 8, 10, 14} : Finset ℕ))
+    (hv : ∀ j < m + 1, coeff j A = 0) : A = 0 := by
+  obtain ⟨H, Z, hZ, hH, -⟩ := integral_eisenstein hw
+  have hH₀ : coeff 0 (qExpansion 1 H) = 1 := by rw [hH, coeff_map, hZ, map_one]
+  obtain ⟨F, hF⟩ := hA
+  let F' := F.mcast (by omega : (k : ℤ) = (w : ℤ) + 12 * (m : ℤ))
+  have hF' : qExpansion 1 F' = A.map ratToComplex := by
+    simpa only [F', ModularForm.qExpansion_mcast] using hF
+  have hOrder : (m : ℕ∞) < (qExpansion 1 F').order := by
+    refine (ENat.natCast_lt_natCast.mpr (Nat.lt_succ_self m)).trans_le
+      (PowerSeries.nat_le_order _ _ ?_)
+    intro j hj
+    rw [hF', coeff_map, hv j hj, map_zero]
+  exact (PowerSeries.map_eq_zero _ ratToComplex).mp (hF'.symm.trans
+    (qExpansion_eq_zero_of_order H hH₀ (rank_one_of_small_weight hw) m F' hOrder))
 
 private lemma IsRatExpansion.sub_smul {k : ℕ} {A B : ℚ⟦X⟧}
     (hA : IsRatExpansion k A) (hB : IsRatExpansion k B) (a : ℚ) :
@@ -563,6 +535,14 @@ private lemma coeff_cancelThree_sigma {k : ℕ} (hk : 36 ≤ k)
   field_simp [hs₁, hs₂]
   ring
 
+private lemma coeff_smul_div_mem {k N n : ℕ} {A B : ℚ⟦X⟧} (hd : N ∣ (sigma k 0).num.natAbs)
+    (h : A = sigma k 0 • B) (hB : coeff n B ∈ coprimeDenRing N) :
+    coeff n A / N ∈ coprimeDenRing N := by
+  rw [h, coeff_smul, smul_eq_mul, mul_comm, mul_div_assoc]
+  refine (coprimeDenRing N).mul_mem hB ?_
+  change (sigma k 0 / N).den.Coprime N
+  simpa using coprime_den hd 1
+
 set_option maxHeartbeats 800000 in
 -- The six weight cases and the comparison of the three modular q-expansions need extra reduction.
 private lemma coefficient_congruence_three (k : ℕ)
@@ -576,36 +556,24 @@ private lemma coefficient_congruence_three (k : ℕ)
   have he : Even k := by fin_cases hk <;> decide
   have he₁ : Even (k - 12) := by fin_cases hk <;> decide
   have he₂ : Even (k - 24) := by fin_cases hk <;> decide
-  have hew : Even w := by fin_cases hk <;> decide
   have hs (i : ℕ) (hi₁ : 1 ≤ i) (hi₃ : i ≤ 3) : sigma (k - 12 * i) 0 ≠ 0 := by
     have hwt : k - 12 * i = 0 ∨ (3 ≤ k - 12 * i ∧ Even (k - 12 * i)) := by
       interval_cases i <;> fin_cases hk <;> decide
     rcases hwt with h | ⟨h, hev⟩
     · simp [h, sigma]
     · exact sigma_zero_ne h hev
-  have hr : Module.rank ℂ (ModularForm 𝒮ℒ (w : ℤ)) = 1 := by
-    rw [dimension_level_one w hew]
-    fin_cases hk <;> norm_num [w, Nat.ModEq]
   obtain ⟨H, Z, hZ, hH, hσ⟩ := integral_eisenstein hw
-  have hH₀ : coeff 0 (qExpansion 1 H) = 1 := by simp [hH, hZ]
   have hE₃ : qExpansion 1 H = (eisensteinRat w).map ratToComplex := by
     have hs₃ : sigma w 0 ≠ 0 := hs 3 (by decide) (by decide)
     ext j
     rw [hH, coeff_map, coeff_map, coeff_eisensteinRat, hσ j,
       mul_div_cancel_left₀ _ hs₃]
     simp
-  obtain ⟨F₄, Z₄, hZ₄, hF₄, -⟩ := integral_eisenstein (w := 4) (by decide)
-  let L := (Z₄ ^ 9 * Z).map (Int.castRingHom ℚ)
-  have hL : IsRatExpansion k L := by
-    refine ⟨ModularForm.mcast (by dsimp [w]; omega) ((F₄.pow 9).mul H), ?_⟩
-    simp only [ModularForm.qExpansion_mcast, ModularForm.qExpansion_mul one_pos
-      one_mem_strictPeriods_SL, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL,
-      hF₄, hH, L, map_int_rat_complex, map_mul, map_pow]
-  have hL₀ : coeff 0 L = 1 := by
-    change coeff 0 ((Z₄ ^ 9 * Z).map (Int.castRingHom ℚ)) = 1
-    rw [coeff_map, coeff_zero_eq_constantCoeff_apply, map_mul, map_pow,
-      ← coeff_zero_eq_constantCoeff_apply Z, ← coeff_zero_eq_constantCoeff_apply Z₄, hZ, hZ₄]
-    simp
+  have hkw : k = 12 * 3 + w := by dsimp [w]; omega
+  obtain ⟨P, Y, hY, hP⟩ := integral_weight_raise 3 hkw H Z hZ hH
+  let L := Y.map (Int.castRingHom ℚ)
+  have hL : IsRatExpansion k L := ⟨P, hP.trans (map_int_rat_complex Y).symm⟩
+  have hL₀ : coeff 0 L = 1 := by simp [L, hY]
   have hB₁ : IsRatExpansion k (basisRat k 1) :=
     isRatExpansion_basis k 1 (by omega) (E (by omega)) (qExpansion_eisensteinRat (by omega) he₁)
   have hB₂ : IsRatExpansion k (basisRat k 2) :=
@@ -623,24 +591,13 @@ private lemma coefficient_congruence_three (k : ℕ)
     coeff_basisRat_le k i j hji (hs i hi hi')
   have hvanish (j : ℕ) (hj : j < 4) : coeff j (cancelThree k A) = 0 := by
     interval_cases j <;> simp [cancelThree, coeff_cancelCoeff, hA₀, htri]
-  obtain ⟨F, hF⟩ : IsRatExpansion k (cancelThree k A) :=
+  have hCancel : IsRatExpansion k (cancelThree k A) :=
     ((hA.cancel (j := 1) hB₁).cancel (j := 2) hB₂).cancel (j := 3) hB₃
-  have hwt : (k : ℤ) = (w : ℤ) + 12 * ((3 : ℕ) : ℤ) := by dsimp [w]; omega
-  let F' := F.mcast hwt
-  have hF' : qExpansion 1 F' = (cancelThree k A).map ratToComplex := by
-    simpa only [F', ModularForm.qExpansion_mcast] using hF
-  have hOrder : (3 : ℕ∞) < (qExpansion 1 F').order := by
-    apply lt_of_lt_of_le (show (3 : ℕ∞) < (4 : ℕ∞) by decide)
-    apply PowerSeries.nat_le_order
-    intro j hj
-    simp only [hF', coeff_map, hvanish j hj, map_zero]
-  have hZero : cancelThree k A = 0 := by
-    apply (PowerSeries.map_eq_zero _ ratToComplex).mp
-    exact hF'.symm.trans (qExpansion_eq_zero_of_order H hH₀ hr 3 F' hOrder)
+  have hZero := hCancel.eq_zero_of_coeff 3 hkw hw hvanish
   have hEq : cancelThree k G = sigma k 0 • cancelThree k L := by
     apply sub_eq_zero.mp
     simpa only [A, map_sub, LinearMap.map_smul] using hZero
-  have hLmem := coeff_map_int_mem_coprimeDenRing N (Z₄ ^ 9 * Z)
+  have hLmem := coeff_map_int_mem_coprimeDenRing N Y
   have hBmem (i : ℕ) (hi₁ : 1 ≤ i) (hi₃ : i ≤ 3) (j : ℕ) :
       coeff j (basisRat k i) ∈ coprimeDenRing N :=
     coeff_basisRat_mem_coprimeDenRing (hs i hi₁ hi₃) (hcop i hi₁ hi₃) j
@@ -649,24 +606,18 @@ private lemma coefficient_congruence_three (k : ℕ)
       (coeff_cancelCoeff_mem_coprimeDenRing
         (coeff_cancelCoeff_mem_coprimeDenRing hLmem (hBmem 1 (by decide) (by decide)) 1)
         (hBmem 2 (by decide) (by decide)) 2) (hBmem 3 (by decide) (by decide)) 3 n
-  have hcN : sigma k 0 / N ∈ coprimeDenRing N := by
-    change (sigma k 0 / N).den.Coprime N
-    simpa using coprime_den hd 1
-  change coeff n (cancelThree k G) / N ∈ coprimeDenRing N
-  rw [hEq, coeff_smul, smul_eq_mul, mul_comm, mul_div_assoc]
-  exact (coprimeDenRing N).mul_mem hT hcN
-
-private lemma deltaZ_sq_mul (Z : ℤ⟦X⟧) :
-    deltaZ ^ 2 * Z = X * (X * (pentagonalSeries ℤ ^ 48 * Z)) := by
-  change (X * pentagonalSeries ℤ ^ 24) ^ 2 * Z = _
-  ring
+  exact coeff_smul_div_mem hd hEq hT
 
 private lemma cusp_quotient {K W : ℕ} (G : ModularForm 𝒮ℒ K)
     (hc : coeff 0 (qExpansion 1 G) = 0) (hKW : (W : ℤ) = K - 12)
     (hr : Module.rank ℂ (ModularForm 𝒮ℒ (W : ℤ)) = 1)
     (F : ModularForm 𝒮ℒ W) (Z : ℤ⟦X⟧)
-    (hF : qExpansion 1 F = Z.map (Int.castRingHom ℂ)) (hF0 : F ≠ 0) :
+    (hF : qExpansion 1 F = Z.map (Int.castRingHom ℂ)) (hZ : coeff 0 Z = 1) :
     ∃ c : ℂ, qExpansion 1 G = c • (deltaZ * Z).map (Int.castRingHom ℂ) := by
+  have hF0 : F ≠ 0 := by
+    intro h
+    have hh := congrArg (coeff 0) hF
+    simp [h, coeff_map, hZ, qExpansion_zero] at hh
   obtain ⟨c, ha⟩ := (finrank_eq_one_iff_of_ne_zero' F hF0).mp
     (Module.rank_eq_one_iff_finrank_eq_one.mp hr)
     ((CuspForm.discriminantEquiv (G.toCuspForm hc)).mcast hKW.symm)
@@ -688,26 +639,19 @@ private lemma eisenstein_sub_integral {w₁ w₂ : ℕ} (hw : w₁ = 12 + w₂)
       ∀ n, sigma w₁ n / sigma w₁ 0 =
         coeff n L_A + v * coeff n (deltaZ * Z₂) := by
   have hwt : (w₂ : ℤ) = w₁ - 12 := by omega
-  have hF0 : F₂ ≠ 0 := by
-    intro h
-    have hh := congrArg (coeff 0) hF₂
-    simp [h, coeff_map, hZ₂, qExpansion_zero] at hh
   let G := E h3 - A
   have hG : qExpansion 1 G = qExpansion 1 (E h3) - L_A.map (Int.castRingHom ℂ) :=
     (ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL (E h3) A).trans (by rw [hA])
   have hc : coeff 0 (qExpansion 1 G) = 0 := by
     rw [hG, map_sub, E_qExpansion_coeff_zero h3 he, coeff_map, hA0, map_one, sub_self]
-  obtain ⟨vc, hvc⟩ := cusp_quotient G hc hwt hr F₂ Z₂ hF₂ hF0
+  obtain ⟨vc, hvc⟩ := cusp_quotient G hc hwt hr F₂ Z₂ hF₂ hZ₂
   have hcoeff (n : ℕ) :
       ((sigma w₁ n / sigma w₁ 0 : ℚ) : ℂ) - coeff n L_A =
         vc * coeff n (deltaZ * Z₂) := by
     simpa only [hG, map_sub, coeff_eisenstein h3 he, coeff_map, Int.coe_castRingHom,
       coeff_smul, smul_eq_mul] using congrArg (coeff n) hvc
   have hD1 : coeff 1 (deltaZ * Z₂) = 1 := by
-    change coeff (0 + 1) ((X * pentagonalSeries ℤ ^ 24) * Z₂) = 1
-    rw [mul_assoc, coeff_succ_X_mul, coeff_zero_eq_constantCoeff_apply, map_mul, map_pow,
-      constantCoeff_pentagonalSeries_int]
-    simpa [coeff_zero_eq_constantCoeff_apply] using hZ₂
+    simpa [deltaZ] using coeff_delta_pow_mul_le 1 1 le_rfl hZ₂
   have hs1 : sigma w₁ 1 = 1 := sigma_one (by omega : w₁ ≠ 0)
   have hvc1 := hcoeff 1
   rw [hD1, Int.cast_one, mul_one, hs1] at hvc1
@@ -720,6 +664,36 @@ private lemma eisenstein_sub_integral {w₁ w₂ : ℕ} (hw : w₁ = 12 + w₂)
       (1 / sigma w₁ 0 - coeff 1 L_A) * coeff n (deltaZ * Z₂) := by
     exact_mod_cast hn
   linear_combination hQ
+
+private lemma coefficient_congruence (k : ℕ) (hk : k ∈ ({12, 16, 18, 20, 22, 26} : Finset ℕ))
+    (N : ℕ) (hd : N ∣ (sigma k 0).num.natAbs) (n : ℕ) :
+    ((sigma k n - coeff n (deltaZ.map (Int.castRingHom ℚ) * PowerSeries.mk (sigma (k - 12))) /
+      sigma (k - 12) 0) / N).den.Coprime N := by
+  let w := k - 12
+  have hw : w ∈ ({0, 4, 6, 8, 10, 14} : Finset ℕ) := by fin_cases hk <;> decide
+  have hkw : k = 12 + w := by fin_cases hk <;> decide
+  have he : Even k := by fin_cases hk <;> decide
+  have hew : Even w := by fin_cases hk <;> decide
+  have hr := rank_one_of_small_weight hw
+  obtain ⟨F, Z, hZ, hF, hσ⟩ := integral_eisenstein hw
+  have hc : sigma w 0 ≠ 0 := by
+    rcases Finset.mem_insert.mp hw with h | h
+    · simp [h, sigma]
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      exact sigma_zero_ne (by omega) hew
+  obtain ⟨H, L, hL, hH⟩ := integral_weight_raise 1 hkw F Z hZ hF
+  have h3 : 3 ≤ k := by omega
+  obtain ⟨v, hv, hE⟩ := eisenstein_sub_integral hkw h3 he hr F Z hZ hF H L hL hH
+  have hrat := hE n
+  rw [hv] at hrat
+  field_simp [sigma_zero_ne h3 he] at hrat
+  rw [coeff_mul_sigma_div hc hσ deltaZ n]
+  have hz : sigma k n - coeff n (deltaZ * Z) =
+      sigma k 0 * ((coeff n L - coeff 1 L * coeff n (deltaZ * Z) : ℤ) : ℚ) := by
+    push_cast
+    linear_combination hrat
+  rw [hz]
+  exact coprime_den hd _
 
 private lemma eisenstein_two_step {k w₁ w₂ : ℕ} (hkw : k = 12 + w₁) (hw : w₁ = 12 + w₂)
     (h3 : 3 ≤ k) (he : Even k)
@@ -736,10 +710,6 @@ private lemma eisenstein_two_step {k w₁ w₂ : ℕ} (hkw : k = 12 + w₁) (hw 
         b * coeff n ((deltaZ ^ 2 * Z₂ : ℤ⟦X⟧)) := by
   have hwt : (w₁ : ℤ) = k - 12 := by omega
   have hwt2 : (w₂ : ℤ) = w₁ - 12 := by omega
-  have hF0 : F₂ ≠ 0 := by
-    intro h
-    have hh := congrArg (coeff 0) hF₂
-    simp [h, coeff_map, hZ₂, qExpansion_zero] at hh
   have hk0 : k ≠ 0 := by omega
   have hAc0 : constantCoeff L_A = 1 := by
     rw [← coeff_zero_eq_constantCoeff_apply]
@@ -766,7 +736,7 @@ private lemma eisenstein_two_step {k w₁ w₂ : ℕ} (hkw : k = 12 + w₁) (hw 
   have hc' : coeff 0 (qExpansion 1 V') = 0 := by
     rw [hV', map_sub, coeff_smul, smul_eq_mul, coeff_map, hA0, map_one, mul_one]
     exact sub_self _
-  obtain ⟨bc, hW⟩ := cusp_quotient V' hc' hwt2 hr F₂ Z₂ hF₂ hF0
+  obtain ⟨bc, hW⟩ := cusp_quotient V' hc' hwt2 hr F₂ Z₂ hF₂ hZ₂
   have hqV : qExpansion 1 V =
       ac • L_A.map (Int.castRingHom ℂ) + bc • (deltaZ * Z₂).map (Int.castRingHom ℂ) := by
     have h1 : qExpansion 1 V =
@@ -785,20 +755,9 @@ private lemma eisenstein_two_step {k w₁ w₂ : ℕ} (hkw : k = 12 + w₁) (hw 
     simpa only [hU, map_sub, coeff_eisenstein h3 he, coeff_map, Int.coe_castRingHom,
       map_add, coeff_smul, smul_eq_mul] using congrArg (coeff n) hqU
   have hA1 : coeff 1 (deltaZ * L_A) = 1 := by
-    change coeff (0 + 1) ((X * pentagonalSeries ℤ ^ 24) * L_A) = 1
-    rw [mul_assoc, coeff_succ_X_mul, coeff_zero_eq_constantCoeff_apply, map_mul, map_pow,
-      constantCoeff_pentagonalSeries_int]
-    simpa [coeff_zero_eq_constantCoeff_apply] using hA0
-  have hB1 : coeff 1 (deltaZ ^ 2 * Z₂) = 0 := by
-    have h : (1 : ℕ) = 0 + 1 := rfl
-    rw [deltaZ_sq_mul, h, coeff_succ_X_mul, coeff_zero_eq_constantCoeff_apply, map_mul]
-    simp
-  have hB2 : coeff 2 (deltaZ ^ 2 * Z₂) = 1 := by
-    have h : (2 : ℕ) = 1 + 1 := rfl
-    have h1 : (1 : ℕ) = 0 + 1 := rfl
-    rw [deltaZ_sq_mul, h, coeff_succ_X_mul, h1, coeff_succ_X_mul,
-      coeff_zero_eq_constantCoeff_apply, map_mul, map_pow, constantCoeff_pentagonalSeries_int]
-    simpa [coeff_zero_eq_constantCoeff_apply] using hZ₂
+    simpa [deltaZ] using coeff_delta_pow_mul_le 1 1 le_rfl hA0
+  have hB1 : coeff 1 (deltaZ ^ 2 * Z₂) = 0 := coeff_delta_pow_mul_le 2 1 (by decide) hZ₂
+  have hB2 : coeff 2 (deltaZ ^ 2 * Z₂) = 1 := coeff_delta_pow_mul_le 2 2 le_rfl hZ₂
   have hA2 : coeff 2 (deltaZ * L_A) = coeff 1 L_A - 24 := by
     change coeff (1 + 1) ((X * pentagonalSeries ℤ ^ 24) * L_A) = _
     rw [mul_assoc, coeff_succ_X_mul, coeff_one_mul, constantCoeff_pentagonalSeries_pow,
@@ -845,66 +804,25 @@ private lemma coefficient_congruence_two (k : ℕ)
   have h3 : 3 ≤ k := by omega
   have he : Even k := by fin_cases hk <;> decide
   have he1 : Even (k - 12) := by fin_cases hk <;> decide
-  have he2 : Even (k - 24) := by fin_cases hk <;> decide
   have h31 : 3 ≤ k - 12 := by omega
   have hkw : k = 12 + (k - 12) := by omega
   have hw : k - 12 = 12 + (k - 24) := by omega
   have hw2mem : k - 24 ∈ ({0, 4, 6, 8, 10, 14} : Finset ℕ) := by fin_cases hk <;> decide
-  have hr : Module.rank ℂ (ModularForm 𝒮ℒ (k - 24 : ℕ)) = 1 := by
-    rw [dimension_level_one (k - 24) he2]
-    fin_cases hk <;> norm_num [Nat.ModEq]
+  have hr := rank_one_of_small_weight hw2mem
   obtain ⟨F₂, Z₂, hZ₂, hF₂, hσ₂⟩ := integral_eisenstein hw2mem
-  obtain ⟨F₄, Z₄, hZ₄, hF₄, -⟩ := integral_eisenstein (w := 4) (by decide)
   have h0k := sigma_zero_ne h3 he
   have h01 := sigma_zero_ne h31 he1
   have hc2 : sigma (k - 24) 0 ≠ 0 := by fin_cases hk <;> decide +kernel
-  let A : ModularForm 𝒮ℒ (k - 12 : ℕ) :=
-    ModularForm.mcast (by exact_mod_cast (show 3 * 4 + (k - 24) = k - 12 by omega))
-      ((F₄.pow 3).mul F₂)
-  let L_A : ℤ⟦X⟧ := Z₄ ^ 3 * Z₂
-  have hA : qExpansion 1 A = L_A.map (Int.castRingHom ℂ) := by
-    simp only [A, L_A, ModularForm.qExpansion_mcast,
-      ModularForm.qExpansion_mul one_pos one_mem_strictPeriods_SL,
-      ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL, hF₄, hF₂, map_mul, map_pow]
-  have hA0 : coeff 0 L_A = 1 := by
-    have e4 : constantCoeff Z₄ = 1 := by
-      rw [← coeff_zero_eq_constantCoeff_apply]
-      exact hZ₄
-    have e2 : constantCoeff Z₂ = 1 := by
-      rw [← coeff_zero_eq_constantCoeff_apply]
-      exact hZ₂
-    simp only [L_A, coeff_zero_eq_constantCoeff_apply, map_mul, map_pow, e4, e2, one_pow,
-      one_mul]
-  let H : ModularForm 𝒮ℒ k :=
-    ModularForm.mcast (by exact_mod_cast (show 3 * 4 + (k - 12) = k by omega))
-      ((F₄.pow 3).mul A)
-  let L : ℤ⟦X⟧ := Z₄ ^ 3 * L_A
-  have hH : qExpansion 1 H = L.map (Int.castRingHom ℂ) := by
-    simp only [H, L, ModularForm.qExpansion_mcast,
-      ModularForm.qExpansion_mul one_pos one_mem_strictPeriods_SL,
-      ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL, hF₄, hA, map_mul, map_pow]
-  have hL0 : coeff 0 L = 1 := by
-    have e4 : constantCoeff Z₄ = 1 := by
-      rw [← coeff_zero_eq_constantCoeff_apply]
-      exact hZ₄
-    have eA : constantCoeff L_A = 1 := by
-      rw [← coeff_zero_eq_constantCoeff_apply]
-      exact hA0
-    simp only [L, coeff_zero_eq_constantCoeff_apply, map_mul, map_pow, e4, eA, one_pow,
-      one_mul]
+  obtain ⟨A, L_A, hA0, hA⟩ := integral_weight_raise 1 hw F₂ Z₂ hZ₂ hF₂
+  obtain ⟨H, L, hL0, hH⟩ := integral_weight_raise 1 hkw A L_A hA0 hA
   obtain ⟨v, hv, hEv⟩ := eisenstein_sub_integral hw h31 he1 hr F₂ Z₂ hZ₂ hF₂ A L_A hA0 hA
   obtain ⟨a, b, ha, hb, hEk⟩ := eisenstein_two_step hkw hw h3 he hr F₂ Z₂ hZ₂ hF₂
     A L_A hA0 hA H L hL0 hH
-  have hm2 : PowerSeries.mk (sigma (k - 24)) =
-      sigma (k - 24) 0 • Z₂.map (Int.castRingHom ℚ) := by
-    ext i
-    simpa [coeff_smul, coeff_map] using hσ₂ i
   have hb2 : coeff n ((deltaZ.map (Int.castRingHom ℚ)) ^ 2 *
       PowerSeries.mk (sigma (k - 24))) / sigma (k - 24) 0 =
       coeff n ((deltaZ ^ 2 * Z₂ : ℤ⟦X⟧)) := by
-    rw [hm2, mul_smul_comm, ← map_pow, ← map_mul, coeff_smul, smul_eq_mul,
-      mul_div_cancel_left₀ _ hc2]
-    simp only [coeff_map, Int.coe_castRingHom]
+    rw [← map_pow]
+    exact coeff_mul_sigma_div hc2 hσ₂ _ n
   have hm1 : PowerSeries.mk (sigma (k - 12)) = sigma (k - 12) 0 •
       PowerSeries.mk (fun i => sigma (k - 12) i / sigma (k - 12) 0) := by
     ext i
@@ -941,6 +859,39 @@ private lemma coefficient_congruence_two (k : ℕ)
     ring
   rw [hz]
   exact coprime_den hd z
+
+-- The largest admissible divisor divides the numerator and avoids the lower-weight numerators.
+private lemma modulus_spec {k : ℕ} (hk : 3 ≤ k) (he : Even k) :
+    let Nw : ℕ → ℕ := fun w => if w ≤ 2 then 1 else (sigma w 0).num.natAbs
+    let N' := ((Nat.divisors (Nw k)).filter fun d =>
+      ∀ i ∈ Finset.Icc 1 (k / 12), Nat.Coprime d (Nw (k - 12 * i))).sup id
+    N' ∣ (sigma k 0).num.natAbs ∧ ∀ i, 1 ≤ i → i ≤ k / 12 →
+      (k - 12 * i = 0 ∨ 3 ≤ k - 12 * i) → (sigma (k - 12 * i) 0).num.natAbs.Coprime N' := by
+  intro Nw N'
+  have hNk : Nw k = (sigma k 0).num.natAbs := ite_eq_right (by omega)
+  have hpos : Nw k ≠ 0 := by simpa [hNk] using sigma_zero_ne hk he
+  let s := (Nat.divisors (Nw k)).filter fun d =>
+    ∀ i ∈ Finset.Icc 1 (k / 12), Nat.Coprime d (Nw (k - 12 * i))
+  have hs : s.Nonempty := ⟨1, by simp [s, hpos]⟩
+  obtain ⟨d, hd, heq⟩ := Finset.sup_mem_of_nonempty (f := id) hs
+  change d = N' at heq
+  rw [← heq]
+  obtain ⟨hdvd, hcop⟩ := Finset.mem_filter.mp hd
+  refine ⟨hNk ▸ Nat.dvd_of_mem_divisors hdvd, ?_⟩
+  intro i hi hi' hw
+  rcases hw with hw | hw
+  · simp [hw, sigma]
+  have hwi : Nw (k - 12 * i) = (sigma (k - 12 * i) 0).num.natAbs := ite_eq_right (by omega)
+  rw [← hwi]
+  exact (hcop i (Finset.mem_Icc.mpr ⟨hi, hi'⟩)).symm
+
+private lemma coeff_basisRat_eq_div (k i n : ℕ) :
+    coeff n (basisRat k i) =
+      coeff n ((X * ∏' j : ℕ, (1 - X ^ (j + 1)) ^ 24) ^ i * PowerSeries.mk (sigma (k - 12 * i))) /
+        sigma (k - 12 * i) 0 := by
+  rw [← deltaZ_rat, basisRat, eisensteinRat, mul_smul_comm, coeff_smul, smul_eq_mul,
+    div_eq_mul_inv]
+  exact mul_comm _ _
 
 end
 end eisenstein_congr_delta_mul_eisenstein_dim_one
@@ -979,16 +930,7 @@ public theorem eisenstein_congr_delta_mul_eisenstein_dim_one (k : ℕ)
   intro σ₀ Δ b Nw N'
   have h3 : 3 ≤ k := by fin_cases hk <;> decide
   have he : Even k := by fin_cases hk <;> decide
-  have hNk : Nw k = (sigma k 0).num.natAbs := ite_eq_right (by omega)
-  have hpos : Nw k ≠ 0 := by simpa [hNk] using sigma_zero_ne h3 he
-  let s := (Nat.divisors (Nw k)).filter fun d =>
-    ∀ i ∈ Finset.Icc 1 (k / 12), Nat.Coprime d (Nw (k - 12 * i))
-  have hs : s.Nonempty := ⟨1, by simp [s, hpos]⟩
-  obtain ⟨d, hd, heq⟩ := Finset.sup_mem_of_nonempty (f := id) hs
-  have hdiv : N' ∣ (sigma k 0).num.natAbs := by
-    change s.sup id ∣ _
-    rw [← heq, ← hNk]
-    exact Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1
+  have hdiv := (modulus_spec h3 he).1
   have hall (n : ℕ) := coefficient_congruence k hk N' hdiv n
   have H (n : ℕ) : ((σ₀ k n - b 1 n) / N').den.Coprime N' := by
     change ((sigma k n - coeff n (Δ ^ 1 * PowerSeries.mk (sigma (k - 12 * 1))) /
@@ -1031,16 +973,7 @@ public theorem eisenstein_congr_delta_mul_eisenstein_dim_two (k : ℕ)
   intro σ₀ Δ b Nw N' γ₂
   have h3 : 3 ≤ k := by fin_cases hk <;> decide
   have he : Even k := by fin_cases hk <;> decide
-  have hNk : Nw k = (sigma k 0).num.natAbs := ite_eq_right (by omega)
-  have hpos : Nw k ≠ 0 := by simpa [hNk] using sigma_zero_ne h3 he
-  let s := (Nat.divisors (Nw k)).filter fun d =>
-    ∀ i ∈ Finset.Icc 1 (k / 12), Nat.Coprime d (Nw (k - 12 * i))
-  have hs : s.Nonempty := ⟨1, by simp [s, hpos]⟩
-  obtain ⟨d, hd, heq⟩ := Finset.sup_mem_of_nonempty (f := id) hs
-  have hdiv : N' ∣ (sigma k 0).num.natAbs := by
-    change s.sup id ∣ _
-    rw [← heq, ← hNk]
-    exact Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1
+  have hdiv := (modulus_spec h3 he).1
   have hall (n : ℕ) := coefficient_congruence_two k hk N' hdiv n
   have e1 : k - 12 * 1 = k - 12 := by omega
   have e2 : k - 12 * 2 = k - 24 := by omega
@@ -1091,36 +1024,16 @@ public theorem eisenstein_congr_delta_mul_eisenstein_dim_three (k : ℕ)
   intro σ₀ Δ b Nw N' γ₂ γ₃
   have hk₃₆ : 36 ≤ k := by fin_cases hk <;> decide
   have he : Even k := by fin_cases hk <;> decide
-  have hNk : Nw k = (sigma k 0).num.natAbs := ite_eq_right (by omega)
-  have hpos : Nw k ≠ 0 := by simpa [hNk] using sigma_zero_ne (by omega : 3 ≤ k) he
-  let s := (Nat.divisors (Nw k)).filter fun d =>
-    ∀ i ∈ Finset.Icc 1 (k / 12), Nat.Coprime d (Nw (k - 12 * i))
-  have hs : s.Nonempty := ⟨1, by simp [s, hpos]⟩
-  obtain ⟨d, hd, heq⟩ := Finset.sup_mem_of_nonempty (f := id) hs
-  obtain ⟨hdvd, hcop⟩ := Finset.mem_filter.mp hd
-  have hN' : d = N' := heq
-  have hdiv : N' ∣ (sigma k 0).num.natAbs := by
-    rw [← hN', ← hNk]
-    exact Nat.dvd_of_mem_divisors hdvd
+  obtain ⟨hdiv, hcop⟩ := modulus_spec (by omega : 3 ≤ k) he
   have hC (i : ℕ) (hi₁ : 1 ≤ i) (hi₃ : i ≤ 3) :
       (sigma (k - 12 * i) 0).num.natAbs.Coprime N' := by
-    have hi : i ∈ Finset.Icc 1 (k / 12) := Finset.mem_Icc.mpr ⟨hi₁, by omega⟩
-    have hwi : k - 12 * i = 0 ∨ 3 ≤ k - 12 * i := by
-      interval_cases i <;> fin_cases hk <;> decide
-    rcases hwi with hwi | hwi
-    · simp [hwi, sigma]
-    have hi' : Nw (k - 12 * i) = (sigma (k - 12 * i) 0).num.natAbs := ite_eq_right (by omega)
-    rw [← hN', ← hi']
-    exact (hcop i hi).symm
+    apply hcop i hi₁ (by omega)
+    interval_cases i <;> fin_cases hk <;> decide
   have hs₁ : sigma (k - 12) 0 ≠ 0 :=
     sigma_zero_ne (by omega) (by fin_cases hk <;> decide)
   have hs₂ : sigma (k - 24) 0 ≠ 0 :=
     sigma_zero_ne (by omega) (by fin_cases hk <;> decide)
-  have hb (i n : ℕ) : b i n = coeff n (basisRat k i) := by
-    change coeff n (Δ ^ i * PowerSeries.mk (sigma (k - 12 * i))) / sigma (k - 12 * i) 0 = _
-    simp only [Δ, ← deltaZ_rat, basisRat, eisensteinRat, mul_smul_comm, coeff_smul, smul_eq_mul,
-      div_eq_mul_inv]
-    ring
+  have hb (i n : ℕ) : b i n = coeff n (basisRat k i) := (coeff_basisRat_eq_div k i n).symm
   have H (n : ℕ) : ((σ₀ k n - (b 1 n + γ₂ * b 2 n + γ₃ * b 3 n)) / N').den.Coprime N' := by
     have hcoef : coeff n (cancelThree k (PowerSeries.mk (sigma k))) =
         σ₀ k n - (b 1 n + γ₂ * b 2 n + γ₃ * b 3 n) := by
@@ -1171,20 +1084,12 @@ private lemma coefficient_congruence_general (k m N : ℕ) (hk : 12 ≤ k) (he :
     ((sigma k n - ∑ i : Fin m, γ i * coeff n (B i)) / N).den.Coprime N := by
   intro B C γ
   let w := k - 12 * m
-  have hwt : (k : ℤ) = (w : ℤ) + 12 * (m : ℤ) := by dsimp [w]; omega
+  have hkw : k = 12 * m + w := by dsimp [w]; omega
   obtain ⟨H, Z, hZ, hH, -⟩ := integral_eisenstein hw
-  obtain ⟨F₄, Z₄, hZ₄, hF₄, -⟩ := integral_eisenstein (w := 4) (by decide)
-  let L := (Z₄ ^ (3 * m) * Z).map (Int.castRingHom ℚ)
-  have hL : IsRatExpansion k L := by
-    refine ⟨ModularForm.mcast (by push_cast; omega) ((F₄.pow (3 * m)).mul H), ?_⟩
-    simp only [ModularForm.qExpansion_mcast, ModularForm.qExpansion_mul one_pos
-      one_mem_strictPeriods_SL, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL,
-      hF₄, hH, L, map_int_rat_complex, map_mul, map_pow]
-  have hL₀ : coeff 0 L = 1 := by
-    dsimp only [L]
-    rw [coeff_map, coeff_zero_eq_constantCoeff_apply, map_mul, map_pow,
-      ← coeff_zero_eq_constantCoeff_apply Z, ← coeff_zero_eq_constantCoeff_apply Z₄, hZ, hZ₄]
-    simp
+  obtain ⟨P, Y, hY, hP⟩ := integral_weight_raise m hkw H Z hZ hH
+  let L := Y.map (Int.castRingHom ℚ)
+  have hL : IsRatExpansion k L := ⟨P, hP.trans (map_int_rat_complex Y).symm⟩
+  have hL₀ : coeff 0 L = 1 := by simp [L, hY]
   have heven (i : Fin m) : Even (k - 12 * (i.val + 1)) := by
     obtain ⟨t, ht⟩ := he
     exact even_iff_two_dvd.mpr (by omega)
@@ -1222,7 +1127,7 @@ private lemma coefficient_congruence_general (k m N : ℕ) (hk : 12 ≤ k) (he :
   let v (P : ℚ⟦X⟧) := Matrix.vecMul (fun j : Fin m => coeff (j.val + 1) P) C⁻¹
   let T (P : ℚ⟦X⟧) := ∑ i : Fin m, v P i • B i
   have hA : IsRatExpansion k A := (isRatExpansion_sigma (by omega) he).sub_smul hL _
-  obtain ⟨F, hF⟩ : IsRatExpansion k (A - T A) := by
+  have hResidual : IsRatExpansion k (A - T A) := by
     simpa only [one_smul] using hA.sub_smul (isRatExpansion_sum_smul Finset.univ (v A) B hB) 1
   have hunit : IsUnit C.det := by rw [hdet]; exact isUnit_one
   have hrow : Matrix.vecMul (v A) C = fun j : Fin m => coeff (j.val + 1) A := by
@@ -1240,24 +1145,7 @@ private lemma coefficient_congruence_general (k m N : ℕ) (hk : 12 ≤ k) (he :
       rw [Matrix.vecMul_apply_eq_sum] at h
       simp only [C, hi] at h
       simpa only [T, map_sub, map_sum, coeff_smul, smul_eq_mul] using sub_eq_zero.mpr h.symm
-  let F' := F.mcast hwt
-  have hF' : qExpansion 1 F' = (A - T A).map ratToComplex := by
-    simpa only [F', ModularForm.qExpansion_mcast] using hF
-  have hOrder : (m : ℕ∞) < (qExpansion 1 F').order := by
-    refine (ENat.natCast_lt_natCast.mpr (Nat.lt_succ_self m)).trans_le
-      (PowerSeries.nat_le_order _ _ ?_)
-    intro j hj
-    rw [hF', coeff_map, hvanish j hj, map_zero]
-  have hH₀ : coeff 0 (qExpansion 1 H) = 1 := by rw [hH, coeff_map, hZ, map_one]
-  have hr : Module.rank ℂ (ModularForm 𝒮ℒ (w : ℤ)) = 1 := by
-    suffices ∀ u : ℕ, u ∈ ({0, 4, 6, 8, 10, 14} : Finset ℕ) →
-        Module.rank ℂ (ModularForm 𝒮ℒ (u : ℤ)) = 1 from this w hw
-    intro u hu
-    have heu : Even u := by fin_cases hu <;> decide
-    rw [dimension_level_one u heu]
-    fin_cases hu <;> norm_num [Nat.modEq_iff_dvd]
-  have hEq : A = T A := sub_eq_zero.mp ((PowerSeries.map_eq_zero _ ratToComplex).mp
-    (hF'.symm.trans (qExpansion_eq_zero_of_order H hH₀ hr m F' hOrder)))
+  have hEq : A = T A := sub_eq_zero.mp (hResidual.eq_zero_of_coeff m hkw hw hvanish)
   have hvA : v A = v G - sigma k 0 • v L := by
     have h : (fun j : Fin m => coeff (j.val + 1) A) =
         (fun j : Fin m => coeff (j.val + 1) G) - sigma k 0 • (fun j => coeff (j.val + 1) L) := by
@@ -1287,12 +1175,7 @@ private lemma coefficient_congruence_general (k m N : ℕ) (hk : 12 ≤ k) (he :
     simp only [T, map_sub, map_sum, coeff_smul, smul_eq_mul]
     exact S.sub_mem (coeff_map_int_mem_coprimeDenRing N _ _)
       (S.sum_mem fun i _ => S.mul_mem (hvmem i) (hBmem i n))
-  have hcN : sigma k 0 / N ∈ S := by
-    change (sigma k 0 / N).den.Coprime N
-    simpa using coprime_den hd 1
-  have hcoeff : coeff n (G - T G) / N ∈ S := by
-    rw [hGL, coeff_smul, smul_eq_mul, mul_comm, mul_div_assoc]
-    exact S.mul_mem hTmem hcN
+  have hcoeff := coeff_smul_div_mem hd hGL hTmem
   change (sigma k n - ∑ i : Fin m, γ i * coeff n (B i)) / N ∈ S
   simpa only [G, T, v, γ, map_sub, map_sum, coeff_smul, smul_eq_mul, coeff_mk] using hcoeff
 
@@ -1333,17 +1216,7 @@ public theorem eisenstein_congr_sum_delta_pow_mul_eisenstein (k : ℕ) (hk : 12 
     let γ : Fin m → ℚ := Matrix.vecMul (fun j => σ₀ k (j.val + 1)) C⁻¹
     ∀ n : ℕ, ((σ₀ k n - ∑ i : Fin m, γ i * b (i.val + 1) n) / N').den.Coprime N' := by
   intro σ₀ Δ b Nw N' m C γ n
-  have hNk : Nw k = (sigma k 0).num.natAbs := ite_eq_right (by omega)
-  have hpos : Nw k ≠ 0 := by simpa [hNk] using sigma_zero_ne (by omega : 3 ≤ k) hke
-  let s := (Nat.divisors (Nw k)).filter fun d =>
-    ∀ i ∈ Finset.Icc 1 (k / 12), Nat.Coprime d (Nw (k - 12 * i))
-  have hs : s.Nonempty := ⟨1, by simp [s, hpos]⟩
-  have hN : N' ∈ s := by
-    obtain ⟨d, hd, heq⟩ := Finset.sup_mem_of_nonempty (f := id) hs
-    change d = N' at heq
-    exact heq ▸ hd
-  obtain ⟨hd, hcop⟩ := Finset.mem_filter.mp hN
-  have hdiv : N' ∣ (sigma k 0).num.natAbs := hNk ▸ Nat.dvd_of_mem_divisors hd
+  obtain ⟨hdiv, hcop⟩ := modulus_spec (by omega : 3 ≤ k) hke
   obtain ⟨t, ht⟩ := hke
   have hm : m ≤ k / 12 := by dsimp [m]; split_ifs <;> omega
   have hm₂ (h : k % 12 = 2) : m + 1 = k / 12 := by
@@ -1365,19 +1238,10 @@ public theorem eisenstein_congr_sum_delta_pow_mul_eisenstein (k : ℕ) (hk : 12 
     have hi := i.isLt
     dsimp [m] at hi
     split_ifs at hi <;> omega
-  have hlocal (i : Fin m) : (sigma (k - 12 * (i.val + 1)) 0).num.natAbs.Coprime N' := by
-    rcases hinner i with h | h
-    · simp [h, sigma]
-    · have hNw : Nw (k - 12 * (i.val + 1)) = (sigma (k - 12 * (i.val + 1)) 0).num.natAbs :=
-        ite_eq_right (by omega)
-      rw [← hNw]
-      exact (hcop (i.val + 1) (Finset.mem_Icc.mpr ⟨by omega, by have := i.isLt; omega⟩)).symm
+  have hlocal (i : Fin m) : (sigma (k - 12 * (i.val + 1)) 0).num.natAbs.Coprime N' :=
+    hcop _ (by omega) (by have := i.isLt; omega) (hinner i)
   have hσ (w j : ℕ) : σ₀ w j = sigma w j := rfl
-  have hb (i j : ℕ) : b i j = coeff j (basisRat k i) := by
-    change coeff j (Δ ^ i * PowerSeries.mk (sigma (k - 12 * i))) / sigma (k - 12 * i) 0 = _
-    rw [show Δ = deltaRat from deltaZ_rat.symm, basisRat, eisensteinRat, mul_smul_comm,
-      coeff_smul, smul_eq_mul, div_eq_mul_inv]
-    exact mul_comm _ _
+  have hb (i j : ℕ) : b i j = coeff j (basisRat k i) := (coeff_basisRat_eq_div k i j).symm
   let D : Matrix (Fin m) (Fin m) ℚ := fun i j => coeff (j.val + 1) (basisRat k (i.val + 1))
   have hC : C = D := funext fun i => funext fun j => hb _ _
   have hγ : γ = Matrix.vecMul (fun j : Fin m => sigma k (j.val + 1)) D⁻¹ := by
