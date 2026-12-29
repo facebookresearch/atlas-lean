@@ -9,3 +9,8 @@ The list $[a,b,b,a]$ is obtained by wrapping the empty list first with $b$ and t
 ## Statements
 
 - [Palindromes](palindromes.md) (`List.Palindrome`)
+- [Palindromic rotations of a primitive palindrome](primitive-palindromic-rotations.md)
+- [Shortest right palindromic closure](shortest-right-closure.md)
+- [Distinct palindromes and richness](distinct-palindromes-and-richness.md)
+- [Complete returns characterise richness](rich-iff-complete-returns.md)
+- [Right palindromic closure preserves richness](rich-right-closure.md)
