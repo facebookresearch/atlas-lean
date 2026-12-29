@@ -816,101 +816,56 @@ lemma fkgq_transBox_subset_box_add (m : ℕ) (a : Site d) :
     fvs_transBox d m a ⊆ box d (m + Finset.univ.sup (fun i => (a i).natAbs)) :=
   flc_transBox_subset_box a m
 
+private lemma fkgq_edgeIncl_translate {N M : ℕ} (eb : Sym2 (boxVerts d N)) (a : Site d)
+    (hsub : fvs_transBox d N a ⊆ box d M) :
+    edgeIncl d M (ocd_innerEdge (flc_incl hsub) (Sym2.map (fvs_transEquiv d N a) eb))
+      = Sym2.map (fun x => x + a) (edgeIncl d N eb) := by
+  unfold edgeIncl
+  rw [flc_valMap_ocd_innerEdge, Sym2.map_map, Sym2.map_map]
+  rfl
+
+private lemma fkgq_translate_mem_range {N : ℕ} (eb : Sym2 (boxVerts d N)) (a : Site d) :
+    Sym2.map (fun x => x + a) (edgeIncl d N eb) ∈ Set.range (edgeIncl d (N + flc_vrad a + 1)) :=
+  ⟨_, fkgq_edgeIncl_translate eb a ((flc_transBox_subset_box a N).trans
+    (box_mono d (Nat.le_succ _)))⟩
+
 lemma fkgq_density_translate_order (N : ℕ) (eb : Sym2 (boxVerts d N)) (a : Site d)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
     freeEdgeDensity d q (edgeIncl d N eb) p
         ≤ freeEdgeDensity d q (Sym2.map (fun x => x + a) (edgeIncl d N eb)) p
       ∧ wiredEdgeDensity d q (Sym2.map (fun x => x + a) (edgeIncl d N eb)) p
         ≤ wiredEdgeDensity d q (edgeIncl d N eb) p := by
-  induction eb with
-  | h u v =>
-    set C := Finset.univ.sup (fun i => (a i).natAbs)
-    have hua : (u : Site d) + a ∈ box d (N + C + 1) :=
-      box_mono d (Nat.le_succ _) (fkgq_transBox_subset_box_add N a
-        (show (u : Site d) + a - a ∈ box d N by rw [add_sub_cancel_right]; exact u.2))
-    have hva : (v : Site d) + a ∈ box d (N + C + 1) :=
-      box_mono d (Nat.le_succ _) (fkgq_transBox_subset_box_add N a
-        (show (v : Site d) + a - a ∈ box d N by rw [add_sub_cancel_right]; exact v.2))
-    set ebA : Sym2 (boxVerts d (N + C + 1)) :=
-      s((⟨(u : Site d) + a, hua⟩ : boxVerts d (N + C + 1)),
-        (⟨(v : Site d) + a, hva⟩ : boxVerts d (N + C + 1))) with hebA
-    have hInclA : edgeIncl d (N + C + 1) ebA
-        = Sym2.map (fun x => x + a) (edgeIncl d N (s(u, v))) := by
-      rw [hebA]
-      simp only [edgeIncl, Sym2.map_mk]
-    have hfreeL := fkgq_free_density_eq_limit N (s(u, v)) hp hp1 hq
-    have hfreeR := fkgq_free_density_eq_limit (N + C + 1) ebA hp hp1 hq
-    have hwiredL := fkgq_wired_density_eq_limit N (s(u, v)) hp hp1 hq
-    have hwiredR := fkgq_wired_density_eq_limit (N + C + 1) ebA hp hp1 hq
-    have hfreeSeq : ∀ k,
-        edgeMargProb (fkProb (boxGraph d (N + k)) p q)
-            (innerEdgeLE d (Nat.le_add_right N k) (s(u, v)))
-          ≤ edgeMargProb (fkProb (boxGraph d ((N + C + 1) + k)) p q)
-            (innerEdgeLE d (Nat.le_add_right (N + C + 1) k) ebA) := by
-      intro k
-      set m := N + k with hm
-      set n := (N + C + 1) + k with hn
-      have hsub : fvs_transBox d m a ⊆ box d n := by
-        intro x hx i
-        exact le_trans (fkgq_transBox_subset_box_add (d := d) m a hx i) (by simp [n, m, C]; omega)
-      set em : Sym2 (boxVerts d m) := innerEdgeLE d (Nat.le_add_right N k) (s(u, v)) with hem
-      set eS : Sym2 (fvs_transBoxVerts d m a) := Sym2.map (fvs_transEquiv d m a) em with heS
-      have htrans := (fvs_box_translation_edgeMarg d m a em (p := p) (q := q)).2
-      have hdom := bdp_latticeFree_multiMass_dominated (Sin := fvs_transBox d m a)
-        (Sout := box d n) (flc_incl hsub) (flc_incl_val hsub) (flc_incl_injective hsub)
-        hp hp1 hq ({eS} : Finset (Sym2 (fvs_transBoxVerts d m a)))
-      rw [Finset.image_singleton, ← bdp_edgeMargProb_eq_med_singleton,
-        ← bdp_edgeMargProb_eq_med_singleton] at hdom
-      have hedge : ocd_innerEdge (flc_incl hsub) eS
-          = innerEdgeLE d (Nat.le_add_right (N + C + 1) k) ebA := by
-        apply Sym2.map.injective (Subtype.val_injective (p := fun y => y ∈ box d n))
-        simp only [eS, em, innerEdgeLE, ocd_innerEdge, Sym2.map_map, Sym2.map_mk, ebA, n, m]
-        congr
-      rw [← hedge]
-      exact htrans.symm.trans_le hdom
-    have hwiredSeq : ∀ k, 1 ≤ N + k →
-        edgeMargProb (wiredFkProb (boxGraph d ((N + C + 1) + k))
-            (boxBoundary d ((N + C + 1) + k)) p q)
-            (innerEdgeLE d (Nat.le_add_right (N + C + 1) k) ebA)
-          ≤ edgeMargProb (wiredFkProb (boxGraph d (N + k)) (boxBoundary d (N + k)) p q)
-            (innerEdgeLE d (Nat.le_add_right N k) (s(u, v))) := by
-      intro k hm1
-      set m := N + k with hm
-      set n := (N + C + 1) + k with hn
-      have hsub : fvs_transBox d m a ⊆ box d n := by
-        intro x hx i
-        exact le_trans (fkgq_transBox_subset_box_add (d := d) m a hx i) (by simp [n, m, C]; omega)
-      set em : Sym2 (boxVerts d m) := innerEdgeLE d (Nat.le_add_right N k) (s(u, v)) with hem
-      set eS : Sym2 (fvs_transBoxVerts d m a) := Sym2.map (fvs_transEquiv d m a) em with heS
-      have htrans := (fvs_box_translation_edgeMarg d m a em (p := p) (q := q)).1
-      have hmargin : ∀ x : fvs_transBoxVerts d m a, ¬ boxBoundary d n (flc_incl hsub x) := by
-        intro x hbd
-        have hx : (x : Site d) ∈ box d (n - 1) := by
-          intro i
-          exact le_trans (fkgq_transBox_subset_box_add (d := d) m a x.2 i)
-            (by simp [n, m, C]; omega)
-        exact hbd.2 hx
-      have hdom := ocd_latticeWired_multiMass_dominated (Sin := fvs_transBox d m a)
-        (Sout := box d n) (flc_incl hsub) (flc_incl_val hsub) (flc_incl_injective hsub)
-        (boxBoundary d n) (fvs_transBoxBoundary d m a) hmargin
-        (flc_hbdryIn_transBox hm1 a) hp hp1 hq
-        ({eS} : Finset (Sym2 (fvs_transBoxVerts d m a)))
-      rw [Finset.image_singleton, ← bdp_edgeMargProb_eq_med_singleton,
-        ← bdp_edgeMargProb_eq_med_singleton] at hdom
-      have hedge : ocd_innerEdge (flc_incl hsub) eS
-          = innerEdgeLE d (Nat.le_add_right (N + C + 1) k) ebA := by
-        apply Sym2.map.injective (Subtype.val_injective (p := fun y => y ∈ box d n))
-        simp only [eS, em, innerEdgeLE, ocd_innerEdge, Sym2.map_map, Sym2.map_mk, ebA, n, m]
-        congr
-      rw [← hedge]
-      exact hdom.trans_eq htrans
-    constructor
-    · rw [← hInclA]
-      exact le_of_tendsto_of_tendsto hfreeL hfreeR (Filter.Eventually.of_forall hfreeSeq)
-    · rw [← hInclA]
-      refine le_of_tendsto_of_tendsto hwiredR hwiredL ?_
-      filter_upwards [eventually_ge_atTop 1] with k hk
-      exact hwiredSeq k (by omega)
+  let M := N + flc_vrad a + 1
+  obtain ⟨ebA, hA⟩ := fkgq_translate_mem_range eb a
+  rw [← hA]
+  refine And.imp (le_of_tendsto_of_tendsto (fkgq_free_density_eq_limit N eb hp hp1 hq)
+      (fkgq_free_density_eq_limit M ebA hp hp1 hq))
+    (le_of_tendsto_of_tendsto (fkgq_wired_density_eq_limit M ebA hp hp1 hq)
+      (fkgq_wired_density_eq_limit N eb hp hp1 hq)) ?_
+  apply Filter.eventually_and.mp
+  filter_upwards [eventually_ge_atTop 1] with k hk
+  -- Both comparisons use the same translated edge, one layer inside the larger box.
+  let m := N + k
+  let n := M + k
+  have hinner : fvs_transBox d m a ⊆ box d (n - 1) :=
+    (flc_transBox_subset_box a m).trans (box_mono d (by dsimp [n, m, M]; omega))
+  have hsub := hinner.trans (box_mono d (Nat.sub_le n 1))
+  let em := innerEdgeLE d (Nat.le_add_right N k) eb
+  let eS := Sym2.map (fvs_transEquiv d m a) em
+  have hedge : ocd_innerEdge (flc_incl hsub) eS = innerEdgeLE d (Nat.le_add_right M k) ebA := by
+    apply edgeIncl_injective
+    rw [fkgq_edgeIncl_translate, edgeIncl_innerEdgeLE, edgeIncl_innerEdgeLE, hA]
+  have htrans := fvs_box_translation_edgeMarg d m a em (p := p) (q := q)
+  have hf := bdp_latticeFree_multiMass_dominated (Sin := fvs_transBox d m a)
+    (Sout := box d n) (flc_incl hsub) (flc_incl_val hsub) (flc_incl_injective hsub)
+    hp hp1 hq {eS}
+  have hw := ocd_latticeWired_multiMass_dominated (Sin := fvs_transBox d m a)
+    (Sout := box d n) (flc_incl hsub) (flc_incl_val hsub) (flc_incl_injective hsub)
+    (boxBoundary d n) (fvs_transBoxBoundary d m a) (fun x hbd => hbd.2 (hinner x.2))
+    (flc_hbdryIn_transBox (by dsimp [m]; omega) a) hp hp1 hq {eS}
+  rw [Finset.image_singleton, ← bdp_edgeMargProb_eq_med_singleton,
+    ← bdp_edgeMargProb_eq_med_singleton, hedge] at hf hw
+  exact ⟨htrans.2.symm.trans_le hf, hw.trans_eq htrans.1⟩
 
 lemma fkgq_density_translation_inv (N : ℕ) (eb : Sym2 (boxVerts d N)) (a : Site d)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
@@ -919,83 +874,40 @@ lemma fkgq_density_translation_inv (N : ℕ) (eb : Sym2 (boxVerts d N)) (a : Sit
       ∧ wiredEdgeDensity d q (edgeIncl d N eb) p
         = wiredEdgeDensity d q (Sym2.map (fun x => x + a) (edgeIncl d N eb)) p := by
   obtain ⟨hf, hw⟩ := fkgq_density_translate_order N eb a hp hp1 hq
-  induction eb with
-  | h u v =>
-    set C := Finset.univ.sup (fun i => (a i).natAbs)
-    have hua : (u : Site d) + a ∈ box d (N + C + 1) :=
-      box_mono d (Nat.le_succ _) (fkgq_transBox_subset_box_add N a
-        (show (u : Site d) + a - a ∈ box d N by rw [add_sub_cancel_right]; exact u.2))
-    have hva : (v : Site d) + a ∈ box d (N + C + 1) :=
-      box_mono d (Nat.le_succ _) (fkgq_transBox_subset_box_add N a
-        (show (v : Site d) + a - a ∈ box d N by rw [add_sub_cancel_right]; exact v.2))
-    set ebA : Sym2 (boxVerts d (N + C + 1)) :=
-      s((⟨(u : Site d) + a, hua⟩ : boxVerts d (N + C + 1)),
-        (⟨(v : Site d) + a, hva⟩ : boxVerts d (N + C + 1)))
-    obtain ⟨hfback, hwback⟩ :=
-      fkgq_density_translate_order (d := d) (N + C + 1) ebA (-a) hp hp1 hq
-    have hA : edgeIncl d (N + C + 1) ebA
-        = Sym2.map (fun x => x + a) (edgeIncl d N (s(u, v))) := by
-      simp [ebA, edgeIncl]
-    have hback : Sym2.map (fun x => x + -a) (edgeIncl d (N + C + 1) ebA)
-        = edgeIncl d N (s(u, v)) := by
-      rw [hA]
-      simp only [Sym2.map_map]
-      change Sym2.map ((fun x => x + -a) ∘ fun x => x + a) (edgeIncl d N (s(u, v)))
-        = Sym2.map id (edgeIncl d N (s(u, v)))
-      apply Sym2.map_congr
-      intro x _
-      simp
-    rw [hback] at hfback hwback
-    rw [hA] at hfback hwback
-    exact ⟨le_antisymm hf hfback, le_antisymm hwback hw⟩
+  obtain ⟨ebA, hA⟩ := fkgq_translate_mem_range eb a
+  obtain ⟨hfback, hwback⟩ := fkgq_density_translate_order _ ebA (-a) hp hp1 hq
+  have hback : Sym2.map (fun x => x + -a) (edgeIncl d _ ebA) = edgeIncl d N eb := by
+    rw [hA, Sym2.map_map]
+    simp
+  rw [hback, hA] at hfback hwback
+  exact ⟨le_antisymm hf hfback, le_antisymm hwback hw⟩
+
+private lemma fkgq_exists_edgeIncl (e : Sym2 (Site d)) : ∃ N, e ∈ Set.range (edgeIncl d N) := by
+  obtain ⟨N, t, ht⟩ := cdc_finset_in_box {e}
+  have he : e ∈ t.image (edgeIncl d N) := by rw [← ht]; exact Finset.mem_singleton_self e
+  obtain ⟨eb, _, heb⟩ := Finset.mem_image.mp he
+  exact ⟨N, eb, heb⟩
 
 lemma fkgq_free_density_boxSym_lattice (S : BoxSym d) (e : Sym2 (Site d))
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
     freeEdgeDensity d q (Sym2.map S.τ e) p = freeEdgeDensity d q e p := by
-  induction e with
-  | h x y =>
-    let N := max (Finset.univ.sup (fun i => (x i).natAbs))
-      (Finset.univ.sup (fun i => (y i).natAbs))
-    have hxN : x ∈ box d N := fun i =>
-      le_trans (rot_site_mem_box x i) (Nat.le_max_left _ _)
-    have hyN : y ∈ box d N := fun i =>
-      le_trans (rot_site_mem_box y i) (Nat.le_max_right _ _)
-    let eb : Sym2 (boxVerts d N) := s((⟨x, hxN⟩ : boxVerts d N), (⟨y, hyN⟩ : boxVerts d N))
-    have hincl : edgeIncl d N eb = s(x, y) := by simp [eb, edgeIncl]
-    rw [← hincl, ← rot_lift_edgeIncl S N eb]
-    exact (fkgq_free_density_boxSym S N eb hp hp1 hq).symm
+  obtain ⟨N, eb, rfl⟩ := fkgq_exists_edgeIncl e
+  rw [← rot_lift_edgeIncl S N eb]
+  exact (fkgq_free_density_boxSym S N eb hp hp1 hq).symm
 
 lemma fkgq_wired_density_boxSym_lattice (S : BoxSym d) (e : Sym2 (Site d))
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
     wiredEdgeDensity d q (Sym2.map S.τ e) p = wiredEdgeDensity d q e p := by
-  induction e with
-  | h x y =>
-    let N := max (Finset.univ.sup (fun i => (x i).natAbs))
-      (Finset.univ.sup (fun i => (y i).natAbs))
-    have hxN : x ∈ box d N := fun i =>
-      le_trans (rot_site_mem_box x i) (Nat.le_max_left _ _)
-    have hyN : y ∈ box d N := fun i =>
-      le_trans (rot_site_mem_box y i) (Nat.le_max_right _ _)
-    let eb : Sym2 (boxVerts d N) := s((⟨x, hxN⟩ : boxVerts d N), (⟨y, hyN⟩ : boxVerts d N))
-    have hincl : edgeIncl d N eb = s(x, y) := by simp [eb, edgeIncl]
-    rw [← hincl, ← rot_lift_edgeIncl S N eb]
-    exact (fkgq_wired_density_boxSym S N eb hp hp1 hq).symm
+  obtain ⟨N, eb, rfl⟩ := fkgq_exists_edgeIncl e
+  rw [← rot_lift_edgeIncl S N eb]
+  exact (fkgq_wired_density_boxSym S N eb hp hp1 hq).symm
 
 lemma fkgq_density_translation_inv_lattice (e : Sym2 (Site d)) (a : Site d)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
     freeEdgeDensity d q e p = freeEdgeDensity d q (Sym2.map (fun x => x + a) e) p ∧
       wiredEdgeDensity d q e p = wiredEdgeDensity d q (Sym2.map (fun x => x + a) e) p := by
-  induction e with
-  | h x y =>
-    let N := max (Finset.univ.sup (fun i => (x i).natAbs))
-      (Finset.univ.sup (fun i => (y i).natAbs))
-    have hxN : x ∈ box d N := fun i =>
-      le_trans (rot_site_mem_box x i) (Nat.le_max_left _ _)
-    have hyN : y ∈ box d N := fun i =>
-      le_trans (rot_site_mem_box y i) (Nat.le_max_right _ _)
-    let eb : Sym2 (boxVerts d N) := s((⟨x, hxN⟩ : boxVerts d N), (⟨y, hyN⟩ : boxVerts d N))
-    have hincl : edgeIncl d N eb = s(x, y) := by simp [eb, edgeIncl]
-    simpa [hincl] using fkgq_density_translation_inv (d := d) N eb a hp hp1 hq
+  obtain ⟨N, eb, rfl⟩ := fkgq_exists_edgeIncl e
+  exact fkgq_density_translation_inv N eb a hp hp1 hq
 
 lemma fkgq_free_density_recentre (x y : Site d) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
@@ -1152,63 +1064,39 @@ noncomputable def fkgq_unitWiredMarg (d : ℕ) (q : ℝ) (n : ℕ)
       (fsc_logistic t) q) (ocs_unitEdge d (Nat.sqrt n) hR dir)
   else 0
 
-set_option maxHeartbeats 2000000 in
--- The final `congrArg` step checks a definitional equality between edge marginals on boxes of
--- sides `1 + (√n - 1)` and `√n`, which unfolds the box graphs; it exceeds the default budget.
+private lemma fkgq_unitEdge_tendsto_sqrt (dir : Fin d × Bool)
+    (marg : (R : ℕ) → Sym2 (boxVerts d R) → ℝ) {L : ℝ}
+    (hlim : Tendsto (fun k => marg (1 + k)
+      (innerEdgeLE d (Nat.le_add_right 1 k) (ocs_unitEdge d 1 (le_refl 1) dir))) atTop (𝓝 L)) :
+    Tendsto (fun n => if h : 1 ≤ Nat.sqrt n then
+      marg (Nat.sqrt n) (ocs_unitEdge d (Nat.sqrt n) h dir) else 0) atTop (𝓝 L) := by
+  -- Recover convergence over all radii before reindexing by the integer square root.
+  let f (r : ℕ) := if h : 1 ≤ r then marg r (ocs_unitEdge d r h dir) else 0
+  have hf : Tendsto f atTop (𝓝 L) := by
+    apply (tendsto_add_atTop_iff_nat 1).mp
+    refine hlim.congr fun k => ?_
+    rw [Nat.add_comm k 1]
+    simp only [f, dite_eq_left (Nat.le_add_right 1 k)]
+    rw [ocs_unitEdge_eq_innerEdgeLE d (1 + k)]
+  exact hf.comp ocs_sqrt_tendsto_atTop
+
 lemma fkgq_unitMarg_tendsto (q : ℝ) (hq : 1 ≤ q) (dir : Fin d × Bool) (t : ℝ) :
     Tendsto (fun n => fkgq_unitMarg d q n dir t) atTop
       (nhds (freeEdgeDensity d q
         (edgeIncl d 1 (ocs_unitEdge d 1 (le_refl 1) dir)) (fsc_logistic t))) := by
-  have hbase := fkgq_free_density_eq_limit (d := d) 1
-    (ocs_unitEdge d 1 (le_refl 1) dir) (fsc_logistic_pos t) (fsc_logistic_lt_one t) hq
-  have hmap : Tendsto (fun n : ℕ => Nat.sqrt n - 1) atTop atTop := by
-    apply Filter.tendsto_atTop_atTop.mpr
-    intro b
-    refine ⟨(b + 1) * (b + 1), fun n hn => ?_⟩
-    have : b + 1 ≤ Nat.sqrt n := by
-      calc b + 1 = Nat.sqrt ((b + 1) * (b + 1)) := (Nat.sqrt_eq (b + 1)).symm
-        _ ≤ Nat.sqrt n := Nat.sqrt_le_sqrt hn
-    omega
-  refine (hbase.comp hmap).congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  have hR : 1 ≤ Nat.sqrt n := by rw [Nat.one_le_iff_ne_zero, Ne, Nat.sqrt_eq_zero]; omega
-  simp only [Function.comp_apply, fkgq_unitMarg, dite_eq_left hR]
-  rw [ocs_unitEdge_eq_innerEdgeLE d (Nat.sqrt n) hR dir]
-  have hrr : 1 + (Nat.sqrt n - 1) = Nat.sqrt n := Nat.add_sub_cancel' hR
-  exact congrArg (fun z : {z : ℕ // 1 ≤ z} =>
-    edgeMargProb (fkProb (boxGraph d z.1) (fsc_logistic t) q)
-      (innerEdgeLE d z.2 (ocs_unitEdge d 1 (le_refl 1) dir)))
-    (show (⟨1 + (Nat.sqrt n - 1), Nat.le_add_right 1 _⟩ : {z : ℕ // 1 ≤ z})
-        = ⟨Nat.sqrt n, hR⟩ from Subtype.ext hrr)
+  exact fkgq_unitEdge_tendsto_sqrt dir
+    (fun r => edgeMargProb (fkProb (boxGraph d r) (fsc_logistic t) q))
+    (fkgq_free_density_eq_limit 1 (ocs_unitEdge d 1 (le_refl 1) dir)
+      (fsc_logistic_pos t) (fsc_logistic_lt_one t) hq)
 
-set_option maxHeartbeats 2000000 in
--- The final `congrArg` step checks a definitional equality between edge marginals on boxes of
--- sides `1 + (√n - 1)` and `√n`, which unfolds the box graphs; it exceeds the default budget.
 lemma fkgq_unitWiredMarg_tendsto (q : ℝ) (hq : 1 ≤ q) (dir : Fin d × Bool) (t : ℝ) :
     Tendsto (fun n => fkgq_unitWiredMarg d q n dir t) atTop
       (nhds (wiredEdgeDensity d q
         (edgeIncl d 1 (ocs_unitEdge d 1 (le_refl 1) dir)) (fsc_logistic t))) := by
-  have hbase := fkgq_wired_density_eq_limit (d := d) 1
-    (ocs_unitEdge d 1 (le_refl 1) dir) (fsc_logistic_pos t) (fsc_logistic_lt_one t) hq
-  have hmap : Tendsto (fun n : ℕ => Nat.sqrt n - 1) atTop atTop := by
-    apply Filter.tendsto_atTop_atTop.mpr
-    intro b
-    refine ⟨(b + 1) * (b + 1), fun n hn => ?_⟩
-    have : b + 1 ≤ Nat.sqrt n := by
-      calc b + 1 = Nat.sqrt ((b + 1) * (b + 1)) := (Nat.sqrt_eq (b + 1)).symm
-        _ ≤ Nat.sqrt n := Nat.sqrt_le_sqrt hn
-    omega
-  refine (hbase.comp hmap).congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  have hR : 1 ≤ Nat.sqrt n := by rw [Nat.one_le_iff_ne_zero, Ne, Nat.sqrt_eq_zero]; omega
-  simp only [Function.comp_apply, fkgq_unitWiredMarg, dite_eq_left hR]
-  rw [ocs_unitEdge_eq_innerEdgeLE d (Nat.sqrt n) hR dir]
-  have hrr : 1 + (Nat.sqrt n - 1) = Nat.sqrt n := Nat.add_sub_cancel' hR
-  exact congrArg (fun z : {z : ℕ // 1 ≤ z} =>
-    edgeMargProb (wiredFkProb (boxGraph d z.1) (boxBoundary d z.1) (fsc_logistic t) q)
-      (innerEdgeLE d z.2 (ocs_unitEdge d 1 (le_refl 1) dir)))
-    (show (⟨1 + (Nat.sqrt n - 1), Nat.le_add_right 1 _⟩ : {z : ℕ // 1 ≤ z})
-        = ⟨Nat.sqrt n, hR⟩ from Subtype.ext hrr)
+  exact fkgq_unitEdge_tendsto_sqrt dir
+    (fun r => edgeMargProb (wiredFkProb (boxGraph d r) (boxBoundary d r) (fsc_logistic t) q))
+    (fkgq_wired_density_eq_limit 1 (ocs_unitEdge d 1 (le_refl 1) dir)
+      (fsc_logistic_pos t) (fsc_logistic_lt_one t) hq)
 
 /-- The total deviation between the free density of `e` and the free unit-edge marginals on
 `Λ_{⌊√n⌋}`, summed over directions.
