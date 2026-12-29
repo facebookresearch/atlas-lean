@@ -10,6 +10,7 @@ Lattices and semilattices, bounded and distributive lattices, sublattices and la
 - [Comparison by adjoining a join summand](comparison-by-adjoining-a-join-summand/README.md)
 - [The median identity characterizes distributivity](median-identity-characterizes-distributivity.md)
 - [Unique irredundant join decomposition](unique-irredundant-join-decomposition.md)
+- [Join- and meet-irreducibles are order-isomorphic in a finite distributive lattice](join-and-meet-irreducibles-are-isomorphic.md)
 - [Join semilattices](join-semilattices/README.md)
 - [When a binary join is bottom](when-a-binary-join-is-bottom/README.md)
 - [Bounded lattice homomorphisms](bounded-lattice-homomorphisms/README.md)
