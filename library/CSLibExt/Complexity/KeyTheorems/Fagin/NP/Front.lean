@@ -141,6 +141,39 @@ theorem step_exists {l l' : L} {v : Bool} {S : Stk D} (P : Stk D → Prop)
   refine ⟨(TM2.stepAux (M l) v S).var, (TM2.stepAux (M l) v S).stk, Run.single ?_, h2⟩
   rw [← h1]
 
+private lemma peek_empty_step {l empty : L} {k : K D} {p : Stmt D L}
+    (hl : M l = .peek k (fun _ o => o.isSome) (.branch id p (.goto fun _ => empty)))
+    (v : Bool) {S : Stk D} (hk : S k = []) :
+    Run M 1 ⟨some l, v, S⟩ ⟨some empty, false, S⟩ :=
+  Run.single (by simp [hl, TM2.stepAux, hk])
+
+-- The input instruction shared by the marker and binary payload readers.
+private def inputReader (one zero empty : L) : Stmt D L :=
+  .peek .X (fun _ o => o.isSome) <| .branch id
+    (.pop .X (fun _ o => o.getD false) <| .branch id
+      (.goto fun _ => one) (.goto fun _ => zero))
+    (.goto fun _ => empty)
+
+private lemma readBit_step {l one zero empty : L} (hl : M l = inputReader one zero empty)
+    (v : Bool) {S : Stk D} {b : Bool} {xs : List Bool} (hX : S .X = b :: xs) :
+    Run M 1 ⟨some l, v, S⟩ ⟨some (if b then one else zero), b, update S .X xs⟩ :=
+  Run.single (by cases b <;> simp [hl, inputReader, TM2.stepAux, hX])
+
+private lemma missing_payload {l mid stop empty reject : L} {p : Stmt D L}
+    (hl : M l = inputReader mid stop empty)
+    (hm : M mid = .peek .X (fun _ o => o.isSome) (.branch id p (.goto fun _ => reject)))
+    (v : Bool) {S : Stk D} (hX : S .X = [true]) :
+    Run M 2 ⟨some l, v, S⟩ ⟨some reject, false, update S .X []⟩ :=
+  (readBit_step hl v hX).trans (peek_empty_step hm true (update_self ..))
+
+private lemma read_payload {l mid stop empty reject : L} (next : Bool → L)
+    (hl : M l = inputReader mid stop empty)
+    (hm : M mid = inputReader (next true) (next false) reject)
+    (v : Bool) {S : Stk D} {b : Bool} {xs : List Bool} (hX : S .X = true :: b :: xs) :
+    Run M 2 ⟨some l, v, S⟩ ⟨some (next b), b, update S .X xs⟩ := by
+  have hr := (readBit_step hl v hX).trans (readBit_step hm true (update_self ..))
+  cases b <;> simpa using hr
+
 variable (hM : ∀ l, M (ι l) = frontProg ι go zero no l)
 include hM
 
@@ -151,11 +184,8 @@ theorem start_run : ∀ (w : List Bool) (k : ℕ) (v : Bool) (S : Stk D), S .W =
       (∀ m w', unaryPrefix w = some (m, w') → S' .W = w' ∧ S' .N = cnt true (k + m)) ∧
       ∀ j, j ≠ .W → j ≠ .N → S' j = S j
   | [], k, v, S, hW, hN => by
-      obtain ⟨v', S', hr, hP⟩ := step_exists (M := M) (l := ι .start) (l' := no) (v := v) (S := S)
-        (fun S' => ∀ j, j ≠ .W → j ≠ .N → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hW])
-        (by intro j h1 h2; simp [hM, frontProg, TM2.stepAux, hW])
-      exact ⟨v', S', hr.le (by simp), by simp [unaryPrefix], hP⟩
+      exact ⟨_, _, (peek_empty_step (hM .start) v hW).le le_rfl, by simp [unaryPrefix],
+        fun _ _ _ => rfl⟩
   | false :: r, k, v, S, hW, hN => by
       obtain ⟨v', S', hr, hP⟩ := step_exists (M := M) (l := ι .start) (l' := ι .cpN1) (v := v)
         (S := S) (fun S' => S' .W = r ∧ S' .N = cnt true k ∧ ∀ j, j ≠ .W → j ≠ .N → S' j = S j)
@@ -247,68 +277,24 @@ theorem ra_run (m : ℕ) : ∀ (b : Bool) (xs : List Bool) (r : ℕ) (v : Bool) 
       (∀ rest, readAfter b xs r = some rest → S' .X = rest) ∧
       ∀ j, j ≠ .X → j ≠ .C → j ≠ .E → S' j = S j
   | b, [], r, v, S, hX, hC, hE, hr => by
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι (.ra b)) (l' := no) (v := v)
-        (S := S) (fun S' => ∀ j, j ≠ .X → j ≠ .C → j ≠ .E → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by intro j h1 h2 h3; simp [hM, frontProg, TM2.stepAux, hX])
-      exact ⟨v', S', hr'.le (by simp), by simp [readAfter], hF⟩
+      exact ⟨_, _, (peek_empty_step (hM (.ra b)) v hX).le (by simp), by simp [readAfter],
+        fun _ _ _ _ => rfl⟩
   | b, false :: rest, r, v, S, hX, hC, hE, hr => by
-      obtain ⟨v₁, S₁, hr₁, hX₁, hC₁, hF₁⟩ := step_exists (M := M) (l := ι (.ra b))
-        (l' := ι (.fin b)) (v := v) (S := S)
-        (fun S' => S' .X = rest ∧ S' .C = cnt true r ∧ ∀ j, j ≠ .X → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX], ?_, fun j h1 => ?_⟩
-          · simp [hM, frontProg, TM2.stepAux, hX, hC]
-          · simp [hM, frontProg, TM2.stepAux, hX, update_of_ne h1])
-      obtain ⟨v', S', hr', hF⟩ := fin_run hM b r v₁ S₁ hC₁
-      have hlab : ((readAfter b (false :: rest) r).elim no fun _ => ι .rb0) =
-          if r = (if b then 1 else 2) then ι .rb0 else no := by
-        simp only [readAfter]
-        by_cases hc : r = (if b then 1 else 2) <;> simp [hc]
-      refine ⟨v', S', ?_, ?_, ?_⟩
-      · rw [hlab]; exact (hr₁.trans hr').le (by simp only [List.length_cons]; nlinarith)
-      · intro rest' h
-        simp only [readAfter] at h
-        by_cases hc : r = (if b then 1 else 2)
-        · simp only [hc, ↓reduceIte, Option.some.injEq] at h
-          rw [hF .X (by simp), hX₁, h]
-        · simp [hc] at h
-      · intro j h1 h2 h3; rw [hF j h2, hF₁ j h1]
+      have hr₁ := readBit_step (hM (.ra b)) v hX
+      obtain ⟨v', S', hr', hF⟩ := fin_run hM b r false (update S .X rest) (by simp [hC])
+      refine ⟨v', S', ?_, ?_, fun j h1 h2 _ => by rw [hF j h2, update_of_ne h1]⟩
+      · have h := (hr₁.trans hr').le (show 1 + 1 ≤ (false :: rest).length * (m + 4) + 1 by
+          simp only [List.length_cons]; nlinarith)
+        by_cases hc : r = (if b then 1 else 2) <;> simpa [readAfter, hc] using h
+      · rw [hF .X (by simp), update_self]
+        by_cases hc : r = (if b then 1 else 2) <;> simp [readAfter, hc]
   | b, [true], r, v, S, hX, hC, hE, hr => by
-      obtain ⟨v₁, S₁, hr₁, hX₁, hF₁⟩ := step_exists (M := M) (l := ι (.ra b))
-        (l' := ι (.ra2 b)) (v := v) (S := S)
-        (fun S' => S' .X = [] ∧ ∀ j, j ≠ .X → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX], fun j h1 => ?_⟩
-          simp [hM, frontProg, TM2.stepAux, hX, update_of_ne h1])
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι (.ra2 b)) (l' := no) (v := v₁)
-        (S := S₁) (fun S' => ∀ j, S' j = S₁ j)
-        (by simp [hM, frontProg, TM2.stepAux, hX₁])
-        (by intro j; simp [hM, frontProg, TM2.stepAux, hX₁])
-      refine ⟨v', S', ?_, by simp [readAfter], fun j h1 h2 h3 => by rw [hF j, hF₁ j h1]⟩
-      have : ((readAfter b [true] r).elim no fun _ => ι .rb0) = no := by simp [readAfter]
-      rw [this]
-      exact (hr₁.trans hr').le (by simp only [List.length_cons, List.length_nil]; nlinarith)
+      have h := missing_payload (hM (.ra b)) (hM (.ra2 b)) v hX
+      exact ⟨_, _, h.le (by simp), by simp [readAfter], fun j hj _ _ => update_of_ne hj ..⟩
   | b, true :: b' :: xs, r, v, S, hX, hC, hE, hr => by
-      obtain ⟨v₁, S₁, hr₁, hX₁, hF₁⟩ := step_exists (M := M) (l := ι (.ra b))
-        (l' := ι (.ra2 b)) (v := v) (S := S)
-        (fun S' => S' .X = b' :: xs ∧ ∀ j, j ≠ .X → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX], fun j h1 => ?_⟩
-          simp [hM, frontProg, TM2.stepAux, hX, update_of_ne h1])
-      obtain ⟨v₂, S₂, hr₂, hX₂, hF₂⟩ := step_exists (M := M) (l := ι (.ra2 b))
-        (l' := ι (.hl b b')) (v := v₁) (S := S₁)
-        (fun S' => S' .X = xs ∧ ∀ j, j ≠ .X → S' j = S₁ j)
-        (by cases b' <;> simp [hM, frontProg, TM2.stepAux, hX₁])
-        (by
-          refine ⟨by cases b' <;> simp [hM, frontProg, TM2.stepAux, hX₁], fun j h1 => ?_⟩
-          cases b' <;> simp [hM, frontProg, TM2.stepAux, hX₁, update_of_ne h1])
-      have hC₂ : S₂ .C = cnt true r := by rw [hF₂ .C (by simp), hF₁ .C (by simp), hC]
-      have hE₂ : S₂ .E = cnt true 0 := by rw [hF₂ .E (by simp), hF₁ .E (by simp), hE]; rfl
-      obtain ⟨v₃, S₃, hr₃, hC₃, hE₃, hF₃⟩ := hl_run hM b b' r 0 v₂ S₂ hC₂ hE₂
+      have hr₂ := read_payload (fun bit => ι (.hl b bit)) (hM (.ra b)) (hM (.ra2 b)) v hX
+      obtain ⟨v₃, S₃, hr₃, hC₃, hE₃, hF₃⟩ := hl_run hM b b' r 0 b' (update S .X xs)
+        (by simp [hC]) (by simp [hE])
       have hra : readAfter b (true :: b' :: xs) r =
           if r % 2 = (if b then 1 else 0) then readAfter b' xs (r / 2) else none := by
         simp only [readAfter]
@@ -320,7 +306,7 @@ theorem ra_run (m : ℕ) : ∀ (b : Bool) (xs : List Bool) (r : ℕ) (v : Bool) 
         have hX₄ : S₄ .X = xs := by
           simp only [S₄]
           rw [addU_single_ne _ _ _ (by simp), update_of_ne (by simp), hF₃ .X (by simp)
-            (by simp), hX₂]
+            (by simp), update_self]
         have hC₄ : S₄ .C = cnt true (r / 2) := by
           simp only [S₄]
           rw [addU_single_self, update_of_ne (by simp), hC₃, List.append_nil]
@@ -331,7 +317,7 @@ theorem ra_run (m : ℕ) : ∀ (b : Bool) (xs : List Bool) (r : ℕ) (v : Bool) 
           (by omega)
         refine ⟨v', S', ?_, ?_, ?_⟩
         · simp only [hra, hpar, ↓reduceIte]
-          refine ((hr₁.trans (hr₂.trans (hr₃.trans hx))).le le_rfl).trans hr' |>.mono ?_
+          refine ((hr₂.trans (hr₃.trans hx)).le le_rfl).trans hr' |>.mono ?_
           have h2 : r / 2 ≤ m := by omega
           simp only [List.length_cons]
           nlinarith
@@ -341,11 +327,11 @@ theorem ra_run (m : ℕ) : ∀ (b : Bool) (xs : List Bool) (r : ℕ) (v : Bool) 
         · intro j h1 h2 h3
           rw [hF j h1 h2 h3]
           simp only [S₄]
-          rw [addU_single_ne _ _ _ h2, update_of_ne h3, hF₃ j h2 h3, hF₂ j h1, hF₁ j h1]
+          rw [addU_single_ne _ _ _ h2, update_of_ne h3, hF₃ j h2 h3, update_of_ne h1]
       · simp only [hpar, ↓reduceIte] at hr₃
         refine ⟨v₃, S₃, ?_, ?_, ?_⟩
         · simp only [hra, hpar, ↓reduceIte]
-          refine (hr₁.trans (hr₂.trans hr₃)).le ?_
+          refine (hr₂.trans hr₃).le ?_
           have h2 : r / 2 ≤ m := by omega
           simp only [List.length_cons]
           nlinarith
@@ -353,7 +339,7 @@ theorem ra_run (m : ℕ) : ∀ (b : Bool) (xs : List Bool) (r : ℕ) (v : Bool) 
           simp only [hra, hpar, ↓reduceIte] at h
           cases h
         · intro j h1 h2 h3
-          rw [hF₃ j h2 h3, hF₂ j h1, hF₁ j h1]
+          rw [hF₃ j h2 h3, update_of_ne h1]
 
 theorem rn_run (m : ℕ) (x : List Bool) (v : Bool) (S : Stk D) (hX : S .X = x)
     (hC : S .C = cnt true m) (hE : S .E = []) :
@@ -363,76 +349,46 @@ theorem rn_run (m : ℕ) (x : List Bool) (v : Bool) (S : Stk D) (hX : S .X = x)
       ∀ j, j ≠ .X → j ≠ .C → j ≠ .E → S' j = S j := by
   match x, hX with
   | [], hX =>
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι .rn0) (l' := no) (v := v)
-        (S := S) (fun S' => ∀ j, j ≠ .X → j ≠ .C → j ≠ .E → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by intro j h1 h2 h3; simp [hM, frontProg, TM2.stepAux, hX])
-      exact ⟨v', S', hr'.le (by simp), by simp [readNat], hF⟩
+      exact ⟨_, _, (peek_empty_step (hM .rn0) v hX).le (by simp), by simp [readNat],
+        fun _ _ _ _ => rfl⟩
   | false :: rest, hX =>
-      obtain ⟨v₁, S₁, hr₁, hX₁, hF₁⟩ := step_exists (M := M) (l := ι .rn0)
-        (l' := ι .z0) (v := v) (S := S)
-        (fun S' => S' .X = rest ∧ ∀ j, j ≠ .X → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX], fun j h1 => ?_⟩
-          simp [hM, frontProg, TM2.stepAux, hX, update_of_ne h1])
-      have hC₁ : S₁ .C = cnt true m := by rw [hF₁ .C (by simp), hC]
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι .z0)
-        (l' := if m = 0 then ι .rb0 else no) (v := v₁) (S := S₁) (fun S' => ∀ j, S' j = S₁ j)
-        (by rcases m with _ | m <;> simp [hM, frontProg, TM2.stepAux, hC₁, List.replicate_succ])
-        (by intro j; rcases m with _ | m <;>
-          simp [hM, frontProg, TM2.stepAux, hC₁, List.replicate_succ])
-      have hlab : ((readNat (false :: rest) m).elim no fun _ => ι .rb0) =
-          if m = 0 then ι .rb0 else no := by
-        simp only [readNat]
-        by_cases hc : m = 0 <;> simp [hc]
-      refine ⟨v', S', ?_, ?_, fun j h1 h2 h3 => by rw [hF j, hF₁ j h1]⟩
-      · rw [hlab]; exact (hr₁.trans hr').le (by simp only [List.length_cons]; nlinarith)
-      · intro rest' h
-        simp only [readNat] at h
-        by_cases hc : m = 0
-        · simp only [hc, ↓reduceIte, Option.some.injEq] at h
-          rw [hF .X, hX₁, h]
-        · simp [hc] at h
+      have hr₁ := readBit_step (hM .rn0) v hX
+      have hr₂ : Run M 1 ⟨some (ι .z0), false, update S .X rest⟩
+          ⟨some (if m = 0 then ι .rb0 else no), decide (m ≠ 0), update S .X rest⟩ :=
+        Run.single (by cases m <;> simp [hM, frontProg, TM2.stepAux, hC, List.replicate_succ])
+      refine ⟨decide (m ≠ 0), update S .X rest, ?_, ?_, fun j hj _ _ => update_of_ne hj ..⟩
+      · have h := (hr₁.trans hr₂).le (show 1 + 1 ≤ (false :: rest).length * (m + 4) + 3 by omega)
+        by_cases hm : m = 0 <;> simpa [readNat, hm] using h
+      · by_cases hm : m = 0 <;> simp [readNat, hm]
   | [true], hX =>
-      obtain ⟨v₁, S₁, hr₁, hX₁, hF₁⟩ := step_exists (M := M) (l := ι .rn0)
-        (l' := ι .rn1) (v := v) (S := S)
-        (fun S' => S' .X = [] ∧ ∀ j, j ≠ .X → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX], fun j h1 => ?_⟩
-          simp [hM, frontProg, TM2.stepAux, hX, update_of_ne h1])
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι .rn1) (l' := no) (v := v₁)
-        (S := S₁) (fun S' => ∀ j, S' j = S₁ j)
-        (by simp [hM, frontProg, TM2.stepAux, hX₁])
-        (by intro j; simp [hM, frontProg, TM2.stepAux, hX₁])
-      refine ⟨v', S', ?_, by simp [readNat], fun j h1 h2 h3 => by rw [hF j, hF₁ j h1]⟩
-      have : ((readNat [true] m).elim no fun _ => ι .rb0) = no := by simp [readNat]
-      rw [this]
-      exact (hr₁.trans hr').le (by simp only [List.length_cons, List.length_nil]; nlinarith)
+      have h := missing_payload (hM .rn0) (hM .rn1) v hX
+      exact ⟨_, _, h.le (by omega), by simp [readNat], fun j hj _ _ => update_of_ne hj ..⟩
   | true :: b :: xs, hX =>
-      obtain ⟨v₁, S₁, hr₁, hX₁, hF₁⟩ := step_exists (M := M) (l := ι .rn0)
-        (l' := ι .rn1) (v := v) (S := S)
-        (fun S' => S' .X = b :: xs ∧ ∀ j, j ≠ .X → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX], fun j h1 => ?_⟩
-          simp [hM, frontProg, TM2.stepAux, hX, update_of_ne h1])
-      obtain ⟨v₂, S₂, hr₂, hX₂, hF₂⟩ := step_exists (M := M) (l := ι .rn1)
-        (l' := ι (.ra b)) (v := v₁) (S := S₁)
-        (fun S' => S' .X = xs ∧ ∀ j, j ≠ .X → S' j = S₁ j)
-        (by cases b <;> simp [hM, frontProg, TM2.stepAux, hX₁])
-        (by
-          refine ⟨by cases b <;> simp [hM, frontProg, TM2.stepAux, hX₁], fun j h1 => ?_⟩
-          cases b <;> simp [hM, frontProg, TM2.stepAux, hX₁, update_of_ne h1])
-      obtain ⟨v', S', hr', hP, hF⟩ := ra_run hM m b xs m v₂ S₂ hX₂
-        (by rw [hF₂ .C (by simp), hF₁ .C (by simp), hC])
-        (by rw [hF₂ .E (by simp), hF₁ .E (by simp), hE]) le_rfl
-      refine ⟨v', S', ?_, ?_, fun j h1 h2 h3 => by rw [hF j h1 h2 h3, hF₂ j h1, hF₁ j h1]⟩
-      · simp only [readNat]
-        refine ((hr₁.trans hr₂).le le_rfl).trans hr' |>.mono ?_
-        simp only [List.length_cons]; nlinarith
-      · intro rest h; exact hP rest h
+      have hr₂ := read_payload (fun bit => ι (.ra bit)) (hM .rn0) (hM .rn1) v hX
+      obtain ⟨v', S', hr', hP, hF⟩ := ra_run hM m b xs m b (update S .X xs) (update_self ..)
+        (by simp [hC]) (by simp [hE]) le_rfl
+      refine ⟨v', S', ?_, hP, fun j h1 h2 h3 => by rw [hF j h1 h2 h3, update_of_ne h1]⟩
+      refine (hr₂.le le_rfl).trans hr' |>.mono ?_
+      simp only [List.length_cons]; nlinarith
+
+-- The payload is pushed and counted before the machine checks for a terminating zero.
+private lemma rb_block (v : Bool) {S : Stk D} {b : Bool} {xs acc : List Bool} {k : ℕ}
+    (hX : S .X = true :: b :: xs) (hT : S .T0 = acc) (hL : S .Lc = cnt true k) :
+    ∃ v' S', Run M 3 ⟨some (ι .rb0), v, S⟩
+        ⟨some (if xs.head? = some false then ι .rb0 else no), v', S'⟩ ∧
+      S' .X = xs.tail ∧ S' .T0 = b :: acc ∧ S' .Lc = cnt true (k + 1) ∧
+      ∀ j, j ≠ .X → j ≠ .T0 → j ≠ .Lc → S' j = S j := by
+  have hr₁ := readBit_step (hM .rb0) v hX
+  let S₂ := update (update (update S .X xs) .T0 (b :: acc)) .Lc (cnt true (k + 1))
+  have hr₂ : Run M 1 ⟨some (ι .rb1), true, update S .X (b :: xs)⟩ ⟨some (ι .rb2), b, S₂⟩ :=
+    Run.single (by simp [hM, frontProg, TM2.stepAux, S₂, hT, hL, cnt_succ])
+  have hX₂ : S₂ .X = xs := by simp [S₂]
+  refine ⟨decide (xs.head? = some false), update S₂ .X xs.tail,
+    hr₁.trans (hr₂.trans (Run.single ?_)), update_self .., ?_, ?_, fun j h1 h2 h3 => ?_⟩
+  · by_cases h : xs.head? = some false <;> simp [hM, frontProg, TM2.stepAux, hX₂, h]
+  · simp [S₂]
+  · simp [S₂]
+  · simp [S₂, update_of_ne h1, update_of_ne h2, update_of_ne h3]
 
 theorem rb_run : ∀ (xs acc : List Bool) (k : ℕ) (v : Bool) (S : Stk D), S .X = xs →
     S .T0 = acc → S .Lc = cnt true k →
@@ -442,47 +398,16 @@ theorem rb_run : ∀ (xs acc : List Bool) (k : ℕ) (v : Bool) (S : Stk D), S .X
         S' .X = [] ∧ S' .T0 = t.reverse ++ acc ∧ S' .Lc = cnt true (k + t.length)) ∧
       ∀ j, j ≠ .X → j ≠ .T0 → j ≠ .Lc → S' j = S j
   | [], acc, k, v, S, hX, hT, hL => by
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι .rb0) (l' := ι .mvT) (v := v)
-        (S := S) (fun S' => ∀ j, S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by intro j; simp [hM, frontProg, TM2.stepAux, hX])
-      refine ⟨v', S', hr'.le (by simp), ?_, fun j _ _ _ => hF j⟩
+      refine ⟨_, _, (peek_empty_step (hM .rb0) v hX).le le_rfl, ?_, fun _ _ _ _ => rfl⟩
       intro t h
       simp only [readBits, Option.some.injEq] at h
       subst h
-      simp [hF, hX, hT, hL]
+      simp [hX, hT, hL]
   | true :: b :: false :: r, acc, k, v, S, hX, hT, hL => by
-      obtain ⟨v₁, S₁, hr₁, hX₁, hF₁⟩ := step_exists (M := M) (l := ι .rb0)
-        (l' := ι .rb1) (v := v) (S := S)
-        (fun S' => S' .X = b :: false :: r ∧ ∀ j, j ≠ .X → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX], fun j h1 => ?_⟩
-          simp [hM, frontProg, TM2.stepAux, hX, update_of_ne h1])
-      have hT₁ : S₁ .T0 = acc := by rw [hF₁ .T0 (by simp), hT]
-      have hL₁ : S₁ .Lc = cnt true k := by rw [hF₁ .Lc (by simp), hL]
-      obtain ⟨v₂, S₂, hr₂, hX₂, hT₂, hL₂, hF₂⟩ := step_exists (M := M) (l := ι .rb1)
-        (l' := ι .rb2) (v := v₁) (S := S₁)
-        (fun S' => S' .X = false :: r ∧ S' .T0 = b :: acc ∧ S' .Lc = cnt true (k + 1) ∧
-          ∀ j, j ≠ .X → j ≠ .T0 → j ≠ .Lc → S' j = S₁ j)
-        (by simp [hM, frontProg, TM2.stepAux, hX₁])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX₁], ?_, ?_, fun j h1 h2 h3 => ?_⟩
-          · simp [hM, frontProg, TM2.stepAux, hX₁, hT₁]
-          · simp [hM, frontProg, TM2.stepAux, hX₁, hL₁, List.replicate_succ]
-          · simp [hM, frontProg, TM2.stepAux, hX₁, update_of_ne h1, update_of_ne h2,
-              update_of_ne h3])
-      obtain ⟨v₃, S₃, hr₃, hX₃, hF₃⟩ := step_exists (M := M) (l := ι .rb2)
-        (l' := ι .rb0) (v := v₂) (S := S₂)
-        (fun S' => S' .X = r ∧ ∀ j, j ≠ .X → S' j = S₂ j)
-        (by simp [hM, frontProg, TM2.stepAux, hX₂])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX₂], fun j h1 => ?_⟩
-          simp [hM, frontProg, TM2.stepAux, hX₂, update_of_ne h1])
-      obtain ⟨v', S', hr', hP, hF⟩ := rb_run r (b :: acc) (k + 1) v₃ S₃ hX₃
-        (by rw [hF₃ .T0 (by simp), hT₂]) (by rw [hF₃ .Lc (by simp), hL₂])
+      obtain ⟨v₃, S₃, hr₃, hX₃, hT₃, hL₃, hF₃⟩ := rb_block hM v hX hT hL
+      obtain ⟨v', S', hr', hP, hF⟩ := rb_run r (b :: acc) (k + 1) v₃ S₃ hX₃ hT₃ hL₃
       refine ⟨v', S', ?_, ?_, fun j h1 h2 h3 => ?_⟩
-      · have := (((hr₁.trans (hr₂.trans hr₃)).le le_rfl).trans hr')
+      · have := (hr₃.le le_rfl).trans hr'
         cases hb : readBits r with
         | none => simpa [readBits, hb, add_comm, add_left_comm, add_assoc] using this
         | some t => simpa [readBits, hb, add_comm, add_left_comm, add_assoc] using this
@@ -494,98 +419,36 @@ theorem rb_run : ∀ (xs acc : List Bool) (k : ℕ) (v : Bool) (S : Stk D), S .X
             subst h
             obtain ⟨h1, h2, h3⟩ := hP t' hb
             refine ⟨h1, by rw [h2]; simp, by rw [h3]; simp; omega⟩
-      · rw [hF j h1 h2 h3, hF₃ j h1, hF₂ j h1 h2 h3, hF₁ j h1]
+      · rw [hF j h1 h2 h3, hF₃ j h1 h2 h3]
   | false :: r, acc, k, v, S, hX, hT, hL => by
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι .rb0) (l' := no) (v := v)
-        (S := S) (fun S' => ∀ j, j ≠ .X → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by intro j h1; simp [hM, frontProg, TM2.stepAux, hX, update_of_ne h1])
-      exact ⟨v', S', hr'.le (by simp), by simp [readBits], fun j h1 _ _ => hF j h1⟩
+      exact ⟨_, _, (readBit_step (hM .rb0) v hX).le (by simp), by simp [readBits],
+        fun j hj _ _ => update_of_ne hj ..⟩
   | [true], acc, k, v, S, hX, hT, hL => by
-      obtain ⟨v₁, S₁, hr₁, hX₁, hF₁⟩ := step_exists (M := M) (l := ι .rb0)
-        (l' := ι .rb1) (v := v) (S := S)
-        (fun S' => S' .X = [] ∧ ∀ j, j ≠ .X → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX], fun j h1 => ?_⟩
-          simp [hM, frontProg, TM2.stepAux, hX, update_of_ne h1])
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι .rb1) (l' := no) (v := v₁)
-        (S := S₁) (fun S' => ∀ j, S' j = S₁ j)
-        (by simp [hM, frontProg, TM2.stepAux, hX₁])
-        (by intro j; simp [hM, frontProg, TM2.stepAux, hX₁])
-      exact ⟨v', S', (hr₁.trans hr').le (by simp), by simp [readBits],
-        fun j h1 _ _ => by rw [hF j, hF₁ j h1]⟩
+      have h := missing_payload (hM .rb0) (hM .rb1) v hX
+      exact ⟨_, _, h.le le_rfl, by simp [readBits], fun j hj _ _ => update_of_ne hj ..⟩
   | [true, b], acc, k, v, S, hX, hT, hL => by
-      obtain ⟨v₁, S₁, hr₁, hX₁, hF₁⟩ := step_exists (M := M) (l := ι .rb0)
-        (l' := ι .rb1) (v := v) (S := S)
-        (fun S' => S' .X = [b] ∧ ∀ j, j ≠ .X → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX], fun j h1 => ?_⟩
-          simp [hM, frontProg, TM2.stepAux, hX, update_of_ne h1])
-      obtain ⟨v₂, S₂, hr₂, hX₂, hF₂⟩ := step_exists (M := M) (l := ι .rb1)
-        (l' := ι .rb2) (v := v₁) (S := S₁)
-        (fun S' => S' .X = [] ∧ ∀ j, j ≠ .X → j ≠ .T0 → j ≠ .Lc → S' j = S₁ j)
-        (by simp [hM, frontProg, TM2.stepAux, hX₁])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX₁], fun j h1 h2 h3 => ?_⟩
-          simp [hM, frontProg, TM2.stepAux, hX₁, update_of_ne h1, update_of_ne h2,
-            update_of_ne h3])
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι .rb2) (l' := no) (v := v₂)
-        (S := S₂) (fun S' => ∀ j, j ≠ .X → S' j = S₂ j)
-        (by simp [hM, frontProg, TM2.stepAux, hX₂])
-        (by intro j h1; simp [hM, frontProg, TM2.stepAux, hX₂, update_of_ne h1])
-      exact ⟨v', S', (hr₁.trans (hr₂.trans hr')).le (by simp), by simp [readBits],
-        fun j h1 h2 h3 => by rw [hF j h1, hF₂ j h1 h2 h3, hF₁ j h1]⟩
+      obtain ⟨v', S', hr, -, -, -, hF⟩ := rb_block hM v hX hT hL
+      exact ⟨v', S', hr.le le_rfl, by simp [readBits], hF⟩
   | true :: b :: true :: r, acc, k, v, S, hX, hT, hL => by
-      obtain ⟨v₁, S₁, hr₁, hX₁, hF₁⟩ := step_exists (M := M) (l := ι .rb0)
-        (l' := ι .rb1) (v := v) (S := S)
-        (fun S' => S' .X = b :: true :: r ∧ ∀ j, j ≠ .X → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hX])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX], fun j h1 => ?_⟩
-          simp [hM, frontProg, TM2.stepAux, hX, update_of_ne h1])
-      obtain ⟨v₂, S₂, hr₂, hX₂, hF₂⟩ := step_exists (M := M) (l := ι .rb1)
-        (l' := ι .rb2) (v := v₁) (S := S₁)
-        (fun S' => S' .X = true :: r ∧ ∀ j, j ≠ .X → j ≠ .T0 → j ≠ .Lc → S' j = S₁ j)
-        (by simp [hM, frontProg, TM2.stepAux, hX₁])
-        (by
-          refine ⟨by simp [hM, frontProg, TM2.stepAux, hX₁], fun j h1 h2 h3 => ?_⟩
-          simp [hM, frontProg, TM2.stepAux, hX₁, update_of_ne h1, update_of_ne h2,
-            update_of_ne h3])
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι .rb2) (l' := no) (v := v₂)
-        (S := S₂) (fun S' => ∀ j, j ≠ .X → S' j = S₂ j)
-        (by simp [hM, frontProg, TM2.stepAux, hX₂])
-        (by intro j h1; simp [hM, frontProg, TM2.stepAux, hX₂, update_of_ne h1])
-      exact ⟨v', S', (hr₁.trans (hr₂.trans hr')).le (by simp only [List.length_cons]; omega),
-        by simp [readBits],
-        fun j h1 h2 h3 => by rw [hF j h1, hF₂ j h1 h2 h3, hF₁ j h1]⟩
+      obtain ⟨v', S', hr, -, -, -, hF⟩ := rb_block hM v hX hT hL
+      exact ⟨v', S', hr.le (by simp only [List.length_cons]; omega), by simp [readBits], hF⟩
+
+private lemma cl_done {a b : ℕ} (v : Bool) {S : Stk D} (hL : S .Lc = cnt true a)
+    (hN : S .N2 = cnt true b) (h : a = 0 ∨ b = 0) :
+    ∃ v' S', RunLe M (a + 1) ⟨some (ι .cl), v, S⟩
+        ⟨some (if a = b then ι .fz else no), v', S'⟩ ∧
+      ∀ j, j ≠ .Lc → j ≠ .N2 → S' j = S j := by
+  refine ⟨decide (b ≠ 0), update (update S .Lc (S .Lc).tail) .N2 (S .N2).tail,
+    (Run.single ?_).le (by omega), fun j h1 h2 => ?_⟩
+  · cases a <;> cases b <;> simp_all [frontProg, TM2.stepAux, List.replicate_succ]
+  · simp [update_of_ne h1, update_of_ne h2]
 
 theorem cl_run : ∀ (a b : ℕ) (v : Bool) (S : Stk D), S .Lc = cnt true a → S .N2 = cnt true b →
     ∃ v' S', RunLe M (a + 1) ⟨some (ι .cl), v, S⟩
         ⟨some (if a = b then ι .fz else no), v', S'⟩ ∧
       ∀ j, j ≠ .Lc → j ≠ .N2 → S' j = S j
-  | 0, 0, v, S, hL, hN => by
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι .cl) (l' := ι .fz) (v := v)
-        (S := S) (fun S' => ∀ j, j ≠ .Lc → j ≠ .N2 → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hL, hN])
-        (by intro j h1 h2; simp [hM, frontProg, TM2.stepAux, hL, hN, update_of_ne h1,
-          update_of_ne h2])
-      exact ⟨v', S', hr'.le le_rfl, hF⟩
-  | 0, b + 1, v, S, hL, hN => by
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι .cl) (l' := no) (v := v)
-        (S := S) (fun S' => ∀ j, j ≠ .Lc → j ≠ .N2 → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hL, hN, List.replicate_succ])
-        (by intro j h1 h2; simp [hM, frontProg, TM2.stepAux, hL, hN, update_of_ne h1,
-          update_of_ne h2])
-      exact ⟨v', S', by simpa using hr'.le le_rfl, hF⟩
-  | a + 1, 0, v, S, hL, hN => by
-      obtain ⟨v', S', hr', hF⟩ := step_exists (M := M) (l := ι .cl) (l' := no) (v := v)
-        (S := S) (fun S' => ∀ j, j ≠ .Lc → j ≠ .N2 → S' j = S j)
-        (by simp [hM, frontProg, TM2.stepAux, hL, hN, List.replicate_succ])
-        (by intro j h1 h2; simp [hM, frontProg, TM2.stepAux, hL, hN, update_of_ne h1,
-          update_of_ne h2])
-      exact ⟨v', S', by simpa using hr'.le (by omega), hF⟩
+  | 0, b, v, S, hL, hN => cl_done hM v hL hN (Or.inl rfl)
+  | a + 1, 0, v, S, hL, hN => cl_done hM v hL hN (Or.inr rfl)
   | a + 1, b + 1, v, S, hL, hN => by
       obtain ⟨v₁, S₁, hr₁, hL₁, hN₁, hF₁⟩ := step_exists (M := M) (l := ι .cl) (l' := ι .cl)
         (v := v) (S := S)
