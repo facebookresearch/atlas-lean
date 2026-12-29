@@ -13,7 +13,7 @@ public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Group.Convolution
 import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.MeasureTheory.Integral.Pi
+import MathlibExt.MeasureTheory.Measure.PiWithDensity
 import Mathlib.MeasureTheory.Function.AEEqOfLIntegral
 import Mathlib.MeasureTheory.Measure.OpenPos
 import Mathlib.Analysis.Convex.Function
@@ -390,35 +390,6 @@ private theorem marginal_withDensity {R K L : ℕ}
     (Convexity.StdSimplex.weights_nonneg p)
     (le_of_lt (pdf_pos 0 w (posDef_cov_add_V hU hω_pos hV p))))]
 
-/-- The Lebesgue integral over a finite product measure of a product of nonnegative
-densities is the product of the integrals. -/
-private theorem lintegral_pi_ofReal_prod {J R : ℕ}
-    (d : Fin J → EuclideanSpace ℝ (Fin R) → ℝ)
-    (hnn : ∀ j y, 0 ≤ d j y) (hint : ∀ j, Integrable (d j) volume) :
-    ∫⁻ x, ∏ j, ENNReal.ofReal (d j (x j)) ∂(Measure.pi fun _ : Fin J =>
-      (volume : Measure (EuclideanSpace ℝ (Fin R))))
-      = ∏ j, ∫⁻ y, ENNReal.ofReal (d j y) ∂volume := by
-  have hprod_nn : ∀ x : Fin J → EuclideanSpace ℝ (Fin R), 0 ≤ ∏ j, d j (x j) :=
-    fun x => Finset.prod_nonneg (fun j _ => hnn j _)
-  have hprod_int : Integrable (fun x : Fin J → EuclideanSpace ℝ (Fin R) => ∏ j, d j (x j))
-      (Measure.pi fun _ : Fin J => (volume : Measure (EuclideanSpace ℝ (Fin R)))) :=
-    Integrable.fintype_prod hint
-  have e1 : (∫⁻ x, ∏ j, ENNReal.ofReal (d j (x j)) ∂(Measure.pi fun _ : Fin J =>
-      (volume : Measure (EuclideanSpace ℝ (Fin R)))))
-      = ENNReal.ofReal (∫ x, ∏ j, d j (x j) ∂(Measure.pi fun _ : Fin J =>
-        (volume : Measure (EuclideanSpace ℝ (Fin R))))) := by
-    have hrewrite : (fun x : Fin J → EuclideanSpace ℝ (Fin R) =>
-        ∏ j, ENNReal.ofReal (d j (x j)))
-        = fun x => ENNReal.ofReal (∏ j, d j (x j)) := by
-      funext x
-      exact (ENNReal.ofReal_prod_of_nonneg (fun j _ => hnn j _)).symm
-    rw [hrewrite]
-    exact (ofReal_integral_eq_lintegral_ofReal hprod_int (ae_of_all _ hprod_nn)).symm
-  rw [e1, integral_fintype_prod_eq_prod,
-    ENNReal.ofReal_prod_of_nonneg (fun j _ => integral_nonneg_of_ae (ae_of_all _ (hnn j)))]
-  refine Finset.prod_congr rfl fun j _ => ?_
-  exact ofReal_integral_eq_lintegral_ofReal (hint j) (ae_of_all _ (hnn j))
-
 /-- A product of measures with densities has the product density. -/
 private theorem pi_withDensity_prod {J R : ℕ}
     (mρ : Fin J → Measure (EuclideanSpace ℝ (Fin R)))
@@ -430,56 +401,14 @@ private theorem pi_withDensity_prod {J R : ℕ}
     Measure.pi mρ = (Measure.pi fun _ : Fin J =>
       (volume : Measure (EuclideanSpace ℝ (Fin R)))).withDensity
         (fun x => ENNReal.ofReal (∏ j, d j (x j))) := by
-  have hint_d : ∀ j, Integrable (d j) volume := by
+  have : ∀ j, SigmaFinite (volume.withDensity fun x => ENNReal.ofReal (d j x)) := by
     intro j
-    rw [← lintegral_ofReal_ne_top_iff_integrable ((hd j).aestronglyMeasurable)
-      (ae_of_all _ (hnn j))]
-    have h1 : (∫⁻ a, ENNReal.ofReal (d j a) ∂volume) = 1 := by
-      have h := congrArg (fun μ : Measure (EuclideanSpace ℝ (Fin R)) => μ Set.univ) (heq j)
-      rw [(hprob j).measure_univ, withDensity_apply _ MeasurableSet.univ,
-        ← lintegral_indicator MeasurableSet.univ, Set.indicator_univ] at h
-      exact h.symm
-    rw [h1]
-    exact ENNReal.one_ne_top
-  refine Measure.pi_eq fun s hs => ?_
-  have hbox : MeasurableSet (Set.pi Set.univ s) := MeasurableSet.univ_pi hs
-  rw [withDensity_apply _ hbox]
-  have hprod : ∀ x : Fin J → EuclideanSpace ℝ (Fin R),
-      ENNReal.ofReal (∏ j, d j (x j)) = ∏ j, ENNReal.ofReal (d j (x j)) :=
-    fun x => ENNReal.ofReal_prod_of_nonneg (fun j _ => hnn j _)
-  simp_rw [hprod, ← lintegral_indicator hbox]
-  have hfact : ∀ x : Fin J → EuclideanSpace ℝ (Fin R),
-      (Set.pi Set.univ s).indicator (fun x => ∏ j, ENNReal.ofReal (d j (x j))) x
-      = ∏ j, (s j).indicator (fun y => ENNReal.ofReal (d j y)) (x j) := by
-    intro x
-    by_cases hx : x ∈ Set.pi Set.univ s
-    · rw [Set.indicator_of_mem hx]
-      refine Finset.prod_congr rfl fun j _ => ?_
-      rw [Set.indicator_of_mem ((Set.mem_univ_pi.mp hx) j)]
-    · rw [Set.indicator_of_notMem hx]
-      rw [Set.mem_univ_pi] at hx
-      obtain ⟨j, hnj⟩ := not_forall.mp hx
-      exact (Finset.prod_eq_zero (Finset.mem_univ j)
-        (Set.indicator_of_notMem hnj (fun y => ENNReal.ofReal (d j y)))).symm
-  simp_rw [hfact]
-  have hcomp : ∀ j (y : EuclideanSpace ℝ (Fin R)),
-      (s j).indicator (fun y => ENNReal.ofReal (d j y)) y
-      = ENNReal.ofReal ((s j).indicator (d j) y) := by
-    intro j y
-    by_cases hy : y ∈ s j
-    · simp [Set.indicator_of_mem hy]
-    · simp [Set.indicator_of_notMem hy]
-  simp_rw [hcomp]
-  have hbridge := lintegral_pi_ofReal_prod (fun j => (s j).indicator (d j))
-    (fun j y => by
-      by_cases hy : y ∈ s j
-      · rw [Set.indicator_of_mem hy]; exact hnn j y
-      · simp [Set.indicator_of_notMem hy])
-    (fun j => Integrable.indicator (hint_d j) (hs j))
-  rw [hbridge]
-  refine Finset.prod_congr rfl fun j _ => ?_
-  rw [heq j, withDensity_apply _ (hs j), ← lintegral_indicator (hs j)]
-  simp_rw [hcomp]
+    rw [← heq j]
+    infer_instance
+  rw [funext heq, Measure.pi_withDensity fun j => (hd j).ennreal_ofReal]
+  congr 1
+  funext x
+  exact (ENNReal.ofReal_prod_of_nonneg fun j _ => hnn j (x j)).symm
 
 /-- A mixture of positive values with simplex weights is positive. -/
 private theorem density_pos {K L : ℕ} (w : Fin K × Fin L → ℝ) (hw0 : ∀ p, 0 ≤ w p)
