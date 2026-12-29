@@ -7,6 +7,7 @@ Block designs, Steiner systems, pairwise balanced designs and linear spaces, Lat
 - [Even tables in random determinant moments](even-tables-in-random-determinant-moments/README.md)
 - [Existence of Steiner systems](existence-of-steiner-systems/README.md)
 - [Gale–Ryser theorem](gale-ryser-theorem/README.md)
+- [Hadamard matrices](hadamard-matrices/README.md)
 - [High-girth Steiner triple systems](high-girth-steiner-triple-systems/README.md)
 - [Latin rectangles and completion](latin-rectangles-and-completion/README.md)
 - [Line counts of linear spaces](line-counts-of-linear-spaces/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/designs-latin-squares/hadamard-matrices/paley-construction-of-hadamard-matrices.md"}], "id": "af_c1ef5156e44dd3e7613b178d", "object": [{"location": {"declaration": "MathlibExt.Hadamard.isHadamard_paley"}}]}
