@@ -96,29 +96,6 @@ public theorem_wanted norm_incompleteSum_le_min_mul_sup (p : ℕ) (hp : p.Prime)
           ‖∑ x ∈ Icc 1 p,
             exp (2 * Real.pi * I * ((f.eval (x : ℤ) + y * x : ℤ) : ℂ) / p)‖₊ : NNReal) : ℝ)
 
-/-- **Explicit asymptotic for the logarithmic mean of the divisor function.** Let $\tau(n)$ be
-the number of positive divisors of $n$ and let $\gamma$ be the Euler–Mascheroni constant. There
-is a real constant $C$ such that $\sum_{k=1}^{N} \frac{\log k}{k} - \frac{(\log N)^2}{2}$ tends
-to $\frac{\gamma^2 - C}{2}$ as $N \to \infty$ and such that for every real $x \ge 2$,
-$\left|\sum_{1 \le n \le x} \frac{\tau(n)}{n} -
-\left(\frac{(\log x)^2}{2} + 2\gamma \log x + C\right)\right| \le \frac{2.1 \log x}{x^{2/3}}$.
-
-The first condition says that $C = \gamma^2 - 2\gamma_1$, where
-$\gamma_1 = \lim_{N \to \infty} \left(\sum_{k=1}^{N} \frac{\log k}{k} - \frac{(\log N)^2}{2}\right)$
-is the first Stieltjes constant.
-
-Source: Todd Cochrane, *Explicit Estimates for Incomplete Exponential Sums*, INTEGERS 25
-(2025), Article A48, Lemma 7.1 (`integers-2025-A48-lem-7-1`). -/
-public theorem_wanted exists_sum_card_divisors_div_sub_le :
-    ∃ C : ℝ,
-      Filter.Tendsto
-          (fun N : ℕ => ∑ k ∈ Icc 1 N, Real.log k / k - Real.log N ^ 2 / 2)
-          Filter.atTop (nhds ((Real.eulerMascheroniConstant ^ 2 - C) / 2)) ∧
-        ∀ x : ℝ, 2 ≤ x →
-          |∑ n ∈ Icc 1 ⌊x⌋₊, (n.divisors.card : ℝ) / n -
-              (Real.log x ^ 2 / 2 + 2 * Real.eulerMascheroniConstant * Real.log x + C)| ≤
-            2.1 * Real.log x / x ^ ((2 : ℝ) / 3)
-
 end
 
 end MetaMathlibExt
