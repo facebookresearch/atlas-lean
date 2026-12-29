@@ -90,6 +90,19 @@ theorem localStep_steps {instruction : Instruction} (coins : List Bool) (c : Con
   | writeBankWord region idx a src => dsimp only [localStep, putBank]; split <;> rfl
   | _ => rfl
 
+private theorem execute_local_of_ne {program : Program} {Q b k f : ℕ} {coins : List Bool}
+    {c : Configuration} {ins : Instruction} (h : program.getD c.pc .halt = ins)
+    (h₁ : ins ≠ .halt) (h₂ : ∀ i a o, ins ≠ .query i a o)
+    (h₃ : ∀ p r x y z w, ins ≠ .evaluate p r x y z w) :
+    execute program Q b k coins (f + 1) c =
+      execute program Q b k coins f (localStep ins coins c) := by
+  rw [execute, h]
+  cases ins with
+  | halt => exact absurd rfl h₁
+  | query i a o => exact absurd rfl (h₂ i a o)
+  | evaluate p r x y z w => exact absurd rfl (h₃ p r x y z w)
+  | _ => rfl
+
 -- A successful run uses exactly its step count as fuel: it succeeds with any fuel at least the
 -- number of steps it takes, and takes at most the fuel it is given.
 theorem run_execute_steps {b k : ℕ} :
@@ -149,26 +162,12 @@ theorem run_execute_steps {b k : ℕ} :
             exact h3 _ (by dsimp only; omega)
         · simp [OracleComp.run] at h
       · rename_i hq he
-        have hs := localStep_steps (c := c) coins hnot (fun i a o hh => hq i a o hh)
-          (fun p r x y z w hh => he p r x y z w hh)
+        have hs := localStep_steps coins c hnot hq he
         obtain ⟨h1, h2, h3⟩ := ih f (by omega) _ _ _ _ _ _ h
         refine ⟨by omega, by omega, fun fuel' hf => ?_⟩
         obtain ⟨g, rfl⟩ : ∃ g, fuel' = g + 1 := ⟨fuel' - 1, by omega⟩
-        rw [execute]
-        split
-        · rename_i hh
-          exact absurd hh hnot
-        · split
-          · rename_i hh
-            omega
-          · rename_i n hn
-            obtain rfl : n = g := by omega
-            split
-            · rename_i hh
-              exact absurd hh (hq _ _ _)
-            · rename_i hh
-              exact absurd hh (he _ _ _ _ _ _)
-            · exact h3 n (by omega)
+        rw [execute_local_of_ne rfl hnot hq he]
+        exact h3 g (by omega)
 
 theorem localStep_coinPosition {instruction : Instruction} (coins : List Bool)
     (c : Configuration) :
@@ -247,15 +246,8 @@ theorem run_execute_coinFree {b k : ℕ} :
             rw [execute]
             simp only [hinst]
             rw [ite_eq_left htc]
-            split
-            · rename_i hnone
-              exact absurd (hev'.symm.trans hnone) (by simp)
-            · rename_i ev2 hsome
-              have hev2 : ev2 = { ev with coinPosition := pos } := by
-                have := hev'.symm.trans hsome
-                simpa using this.symm
-              subst hev2
-              exact h2 (by omega) coins' pos
+            erw [hev']
+            exact h2 (by omega) coins' pos
         · simp [OracleComp.run] at h
       · rename_i hq he
         obtain ⟨h1, h2⟩ := ih f (by omega) _ _ _ _ _ _ h
@@ -265,22 +257,9 @@ theorem run_execute_coinFree {b k : ℕ} :
           intro d hd
           simp only [hd] at hc h1
           omega
-        rw [execute]
-        split
-        · rename_i hh
-          exact absurd hh hnot
-        · split
-          · rename_i hh
-            omega
-          · rename_i n hn
-            obtain rfl : n = f := by omega
-            split
-            · rename_i hh
-              exact absurd hh (hq _ _ _)
-            · rename_i hh
-              exact absurd hh (he _ _ _ _ _ _)
-            · rw [localStep_shift coins coins' c pos hnc]
-              exact h2 (by omega) coins' pos
+        rw [execute_local_of_ne (c := { c with coinPosition := pos }) rfl hnot hq he,
+          localStep_shift coins coins' c pos hnc]
+        exact h2 (by omega) coins' pos
 
 -- The evaluator of `F`, run from any coin position on any tape with any fuel above its step
 -- count, returns the configuration of its coin-free run.
@@ -366,34 +345,14 @@ theorem run_execute_offset {b k : ℕ} (pre : List Bool) :
             rw [execute]
             simp only [hinst]
             rw [ite_eq_left htc]
-            split
-            · rename_i hnone
-              exact absurd (e2.symm.trans hnone) (by simp)
-            · rename_i ev2 hsome
-              have hev2 : ev2 = { ev with coinPosition := pre.length + ev.coinPosition } := by
-                have := e2.symm.trans hsome
-                simpa using this.symm
-              subst hev2
-              exact h2
+            erw [e2]
+            exact h2
         · simp [OracleComp.run] at h
       · rename_i hq he
         have h2 := ih f (by omega) _ _ _ _ _ _ h
-        rw [execute]
-        split
-        · rename_i hh
-          exact absurd hh hnot
-        · split
-          · rename_i hh
-            omega
-          · rename_i n hn
-            obtain rfl : n = f := by omega
-            split
-            · rename_i hh
-              exact absurd hh (hq _ _ _)
-            · rename_i hh
-              exact absurd hh (he _ _ _ _ _ _)
-            · rw [localStep_offset]
-              exact h2
+        rw [execute_local_of_ne (c := { c with coinPosition := pre.length + c.coinPosition })
+          rfl hnot hq he, localStep_offset]
+        exact h2
 
 /-! ### Straight-line code -/
 
@@ -423,25 +382,10 @@ theorem execute_local {program : Program} {Q b k : ℕ} {coins : List Bool} {f :
     (hl : IsLocal ins) :
     execute program Q b k coins (f + 1) c =
       execute program Q b k coins f (localStep ins coins c) := by
-  subst h
-  rw [execute]
-  split
-  · rename_i hh
-    rw [hh] at hl
-    exact hl.elim
-  · split
-    · rename_i hh
-      omega
-    · rename_i n hn
-      obtain rfl : n = f := by omega
-      split
-      · rename_i hh
-        rw [hh] at hl
-        exact hl.elim
-      · rename_i hh
-        rw [hh] at hl
-        exact hl.elim
-      · rfl
+  apply execute_local_of_ne h
+  · rintro rfl; exact hl.elim
+  · rintro _ _ _ rfl; exact hl.elim
+  · rintro _ _ _ _ _ _ rfl; exact hl.elim
 
 theorem execute_branch {program : Program} {Q b k : ℕ} {coins : List Bool} {f : ℕ}
     {c : Configuration} {reg z nz : ℕ} (h : program.getD c.pc .halt = .branch reg z nz) :
@@ -1064,8 +1008,21 @@ theorem step {ins : Instruction} (h : m.P.getD pc .halt = ins) (hs : Clear m.ρ 
 theorem fork {r a b : ℕ} (h : m.P.getD pc .halt = .branch r a b)
     (z : Safe m lim a e) (nz : Safe m lim b e) : Safe m lim pc e := (branch h z nz).lower
 
-theorem valueLoop {ia : ℕ} (h : Mounted m.P pc (valueBlock m.ρ ia pc))
-    (next : Safe m lim (pc + 10) e) : Safe m lim pc e := by
+private theorem clearBlock {code : Program} (h : Mounted m.P pc code)
+    (hc : ∀ ins ∈ code, Clear m.ρ ins) (next : Safe m lim (pc + code.length) e) :
+    Safe m lim pc e := by
+  induction code generalizing pc with
+  | nil => exact next
+  | cons ins code ih =>
+    apply step h.head (hc ins (by simp))
+    apply ih h.tail (fun i hi => hc i (by simp [hi]))
+    simpa [Nat.add_assoc, Nat.add_comm 1] using next
+
+private theorem blockLoop {addr bound exit : ℕ} {body : Program}
+    (h : Mounted m.P pc (.set (m.ρ + 3) 0 :: .copy (m.ρ + 9) addr ::
+      .less (m.ρ + 1) (m.ρ + 3) bound :: .branch (m.ρ + 1) exit (pc + 4) :: body))
+    (next : Safe m lim exit e) (back : body.getLast? = some (.branch m.ρ (pc + 2) (pc + 2)))
+    (hc : ∀ ins ∈ body.dropLast, Clear m.ρ ins) : Safe m lim pc e := by
   apply step h.head (by simp [Clear, dest, Straight])
   apply step h.tail.head (by simp [Clear, dest, Straight])
   induction lim with
@@ -1073,27 +1030,19 @@ theorem valueLoop {ia : ℕ} (h : Mounted m.P pc (valueBlock m.ρ ia pc))
   | succ lim ih =>
     apply straight h.tail.tail.head (by simp [Clear, dest, Straight])
     apply fork h.tail.tail.tail.head next.lower
-    apply step h.tail.tail.tail.tail.head (by simp [Clear, dest, Straight])
-    apply step h.tail.tail.tail.tail.tail.head (by simp [Clear, dest, Straight])
-    apply step h.tail.tail.tail.tail.tail.tail.head (by simp [Clear, dest, Straight])
-    apply step h.tail.tail.tail.tail.tail.tail.tail.head (by simp [Clear, dest, Straight])
-    apply step h.tail.tail.tail.tail.tail.tail.tail.tail.head (by simp [Clear, dest, Straight])
-    exact jump h.tail.tail.tail.tail.tail.tail.tail.tail.tail.head (ih next.lower)
+    have code := h.tail.tail.tail.tail
+    rw [← List.dropLast_append_getLast? _ back] at code
+    exact clearBlock code.left hc (jump code.right.head (ih next.lower))
+
+theorem valueLoop {ia : ℕ} (h : Mounted m.P pc (valueBlock m.ρ ia pc))
+    (next : Safe m lim (pc + 10) e) : Safe m lim pc e := by
+  apply blockLoop h next rfl
+  simp [List.dropLast, Clear, dest, Straight]
 
 theorem copyLoop {γ oa : ℕ} (h : Mounted m.P pc (copyBlock m.ρ γ oa pc))
     (next : Safe m lim (pc + 9) e) : Safe m lim pc e := by
-  apply step h.head (by simp [Clear, dest, Straight])
-  apply step h.tail.head (by simp [Clear, dest, Straight])
-  induction lim with
-  | zero => exact fun _ hf => (Nat.not_lt_zero _ hf).elim
-  | succ lim ih =>
-    apply straight h.tail.tail.head (by simp [Clear, dest, Straight])
-    apply fork h.tail.tail.tail.head next.lower
-    apply step h.tail.tail.tail.tail.head (by simp [Clear, dest, Straight])
-    apply step h.tail.tail.tail.tail.tail.head (by simp [Clear, dest, Straight])
-    apply step h.tail.tail.tail.tail.tail.tail.head (by simp [Clear, dest, Straight])
-    apply step h.tail.tail.tail.tail.tail.tail.tail.head (by simp [Clear, dest, Straight])
-    exact jump h.tail.tail.tail.tail.tail.tail.tail.tail.head (ih next.lower)
+  apply blockLoop h next rfl
+  simp [List.dropLast, Clear, dest, Straight]
 
 theorem handler {γ idx ia oa ret stop : ℕ} {ev : Program}
     (h : Mounted m.P pc (handlerCode m.ρ γ ev idx ia oa pc ret stop))
@@ -2025,16 +1974,22 @@ theorem enter_handler (code : Mounted P pc (handlerCode ρ γ ev idx ia oa pc re
       simp [localStep, Function.update_of_ne (show idx ≠ ρ + 1 by omega),
         Function.update_of_ne (show idx ≠ ρ + 4 by omega), Function.update_of_ne, h.index, he]
       by_cases hlt : j.val < i <;> simp [hlt]))
+  let counted := localStep (.succ (ρ + 4)) coins d
+  have entered (v dst steps : ℕ) : Inside ρ γ i ks tape (a + 1) l tab c
+      { counted with
+        registers := Function.update counted.registers (ρ + 1) v
+        pc := dst, steps := steps } := by
+    apply h.eqRegs <;> try rfl
+    · intro u hu
+      simp [counted, localStep, Function.update_of_ne (show u ≠ ρ + 1 by omega),
+        Function.update_of_ne (show u ≠ ρ + 4 by omega)]
+    all_goals simp [counted, localStep, Function.update_of_ne, h.zero, h.count, h.budget,
+      h.index, h.lazyCount, h.width, h.height]
   by_cases hlt : j.val < i
   · rw [ite_eq_left hlt] at h4 ⊢
     refine ⟨_, _, h4, by decide, rfl, rfl, ?_⟩
-    apply h.eqRegs <;> try rfl
-    · intro u hu
-      simp [localStep, Function.update_of_ne (show u ≠ ρ + 1 by omega),
-        Function.update_of_ne (show u ≠ ρ + 4 by omega)]
-    all_goals simp [localStep, Function.update_of_ne, h.zero, h.count, h.budget,
-      h.index, h.lazyCount,
-      h.width, h.height]
+    simp only [localStep, Function.update_idem]
+    exact entered _ _ _
   · rw [ite_eq_right hlt] at h4 ⊢
     have h5 := h4.trans (Goes.one start.tail.tail.tail.tail.tail.head trivial rfl)
     have h6 := h5.trans (Goes.jump (dest := if j.val = i then pc + 7 else pc + 9)
@@ -2048,13 +2003,8 @@ theorem enter_handler (code : Mounted P pc (handlerCode ρ γ ev idx ia oa pc re
             Function.update_of_ne (show idx ≠ ρ + 4 by omega),
               Function.update_of_ne, h.index, he, heq, hgt]))
     refine ⟨_, _, h6, by decide, rfl, rfl, ?_⟩
-    apply h.eqRegs <;> try rfl
-    · intro u hu
-      simp [localStep, Function.update_of_ne (show u ≠ ρ + 1 by omega),
-        Function.update_of_ne (show u ≠ ρ + 4 by omega)]
-    all_goals simp [localStep, Function.update_of_ne, h.zero, h.count, h.budget,
-      h.index, h.lazyCount,
-      h.width, h.height]
+    simp only [localStep, Function.update_idem]
+    exact entered _ _ _
 
 theorem lazy_handler (code : Mounted P pc (handlerCode ρ γ ev idx ia oa pc ret stop))
     (hp : d.pc = pc + 11) (h : Inside ρ γ i ks tape a l tab c d) (hl : l < q)
