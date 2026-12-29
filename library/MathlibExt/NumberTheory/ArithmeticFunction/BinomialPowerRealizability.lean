@@ -92,15 +92,6 @@ theorem doldRealizable_of_dvd_and_nonneg {a : ℕ → ℤ}
     doldRealizable a :=
   fun n hn => ⟨hdvd n hn, hnn n hn⟩
 
-private theorem binomialPowerSeq_one_zero (n : ℕ) : binomialPowerSeq 1 0 n = 2 ^ n := by
-  unfold binomialPowerSeq
-  have h : ∀ k : ℕ,
-      (Nat.choose n k) ^ 1 * (Nat.choose (n + k) k) ^ 0 = Nat.choose n k := by
-    intro k
-    simp
-  simp_rw [h]
-  exact Nat.sum_range_choose n
-
 private theorem binomialPowerSeq_term_ge_choose (r s n k : ℕ) (hr : 0 < r) :
     Nat.choose n k ≤ (Nat.choose n k) ^ r * (Nat.choose (n + k) k) ^ s := by
   have hCpos : 0 < Nat.choose (n + k) k := Nat.choose_pos (Nat.le_add_left k n)

@@ -204,10 +204,6 @@ private lemma sto_asymm {Alt : Type*} {o : StrictTotalOrder Alt} {a b : Alt}
     (h : o.lt a b) : ¬ o.lt b a :=
   fun h2 => o.irrefl a (o.trans h h2)
 
-private lemma sto_of_not {Alt : Type*} {o : StrictTotalOrder Alt} {a b : Alt}
-    (hne : a ≠ b) (hn : ¬ o.lt a b) : o.lt b a :=
-  (o.total hne).resolve_left hn
-
 private lemma sto_ne {Alt : Type*} {o : StrictTotalOrder Alt} {a b : Alt}
     (h : o.lt a b) : a ≠ b := by
   intro he
