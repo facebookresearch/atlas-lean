@@ -40,10 +40,12 @@ def latchingVertex (j : SimplexCategory) (hj : 0 < j.len) (g : ⦋0⦌ ⟶ j) :
     1) inferInstance x y)
   exact SimplexCategory.reedy.latchingMk g ((SimplexCategory.reedy_direct g).2 inferInstance) hj
 
-/-- Each original lower vertex gives its actual latching comparison triangle. -/
-def latchingVertexComparison (j : SimplexCategory) (hj : 0 < j.len)
+/-- Each original lower vertex gives its actual latching comparison triangle. No positivity
+  hypothesis is assumed: the positive degree is read off from the latching object itself. -/
+def latchingVertexComparison (j : SimplexCategory)
     (a : SimplexCategory.reedy.Latching j) (h : ⦋0⦌ ⟶ SimplexCategory.reedy.latchingSource a) :
-    latchingVertex j hj (h ≫ SimplexCategory.reedy.latchingArrow a) ⟶ a := by
+    latchingVertex j (lt_of_le_of_lt (Nat.zero_le _) a.2)
+      (h ≫ SimplexCategory.reedy.latchingArrow a) ⟶ a := by
   let _ : Mono h := SimplexCategory.mono_iff_injective.mpr (fun x y _ => @Subsingleton.elim (Fin
     1) inferInstance x y)
   exact ObjectProperty.homMk
@@ -51,10 +53,11 @@ def latchingVertexComparison (j : SimplexCategory) (hj : 0 < j.len)
       apply WideSubcategory.hom_ext SimplexCategory.reedy.direct
       rfl))
 
-/-- The latching comparison retains the same original vertex map. -/
-theorem latchingVertexComparison_map (j : SimplexCategory) (hj : 0 < j.len)
+/-- The latching comparison retains the same original vertex map, with no positivity
+  hypothesis. -/
+theorem latchingVertexComparison_map (j : SimplexCategory)
     (a : SimplexCategory.reedy.Latching j) (h : ⦋0⦌ ⟶ SimplexCategory.reedy.latchingSource a) :
-    SimplexCategory.reedy.latchingComparison (latchingVertexComparison j hj a h) = h := rfl
+    SimplexCategory.reedy.latchingComparison (latchingVertexComparison j a h) = h := rfl
 
 /-- Every original vertex determines its actual positive-degree matching object in the opposite
   simplex category. -/
@@ -66,11 +69,13 @@ def matchingVertex (j : SimplexCategoryᵒᵖ) (hj : 0 < j.unop.len) (g : j ⟶ 
   exact (Δop).matchingMk g
     ((SimplicialObject.reedyStructure_inverse_iff g).2 inferInstance) hj
 
-/-- Each original lower projection gives its actual matching comparison triangle. -/
-def matchingVertexComparison (j : SimplexCategoryᵒᵖ) (hj : 0 < j.unop.len)
+/-- Each original lower projection gives its actual matching comparison triangle. No
+  positivity hypothesis is assumed: the positive degree is read off from the matching object
+  itself. -/
+def matchingVertexComparison (j : SimplexCategoryᵒᵖ)
     (a : (Δop).Matching j)
     (h : (Δop).matchingTarget a ⟶ Opposite.op ⦋0⦌) :
-    a ⟶ matchingVertex j hj ((Δop).matchingArrow a ≫ h) := by
+    a ⟶ matchingVertex j (lt_of_le_of_lt (Nat.zero_le _) a.2) ((Δop).matchingArrow a ≫ h) := by
   let _ : Mono h.unop :=
     SimplexCategory.mono_iff_injective.mpr (fun x y _ => @Subsingleton.elim (Fin 1) inferInstance
       x y)
@@ -79,28 +84,31 @@ def matchingVertexComparison (j : SimplexCategoryᵒᵖ) (hj : 0 < j.unop.len)
       apply WideSubcategory.hom_ext (Δop).inverse
       rfl))
 
-/-- The matching comparison retains the same original projection map. -/
-theorem matchingVertexComparison_map (j : SimplexCategoryᵒᵖ) (hj : 0 < j.unop.len)
+/-- The matching comparison retains the same original projection map, with no positivity
+  hypothesis. -/
+theorem matchingVertexComparison_map (j : SimplexCategoryᵒᵖ)
     (a : (Δop).Matching j)
     (h : (Δop).matchingTarget a ⟶ Opposite.op ⦋0⦌) :
-    (Δop).matchingComparison (matchingVertexComparison j hj a h) = h := rfl
+    (Δop).matchingComparison (matchingVertexComparison j a h) = h := rfl
 
 variable {C : Type uC} [Category.{vC} C]
 
 section Latching
 
-variable [HasFiniteColimits C]
-
-/-- The original free endpoint diagram sends each original summand by the original simplex map. -/
+/-- The original free endpoint diagram sends each original summand by the original simplex map.
+  Only finite coproducts are assumed. -/
 @[reassoc]
-theorem leftFree_map_ι (X : C) {i j : SimplexCategory} (f : i ⟶ j) (g : ⦋0⦌ ⟶ i) :
+theorem leftFree_map_ι [HasFiniteCoproducts C] (X : C) {i j : SimplexCategory} (f : i ⟶ j)
+    (g : ⦋0⦌ ⟶ i) :
     Sigma.ι (fun _ : ⦋0⦌ ⟶ i => X) g ≫ (leftFree.obj X).map f =
       Sigma.ι (fun _ : ⦋0⦌ ⟶ j => X) (g ≫ f) := by
   simp [leftFree, evaluationLeftAdjoint]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The whole original positive-degree free endpoint cocone is its actual latching colimit. -/
-def leftFreeLatchingIsColimit (X : C) (j : SimplexCategory) (hj : 0 < j.len) :
+/-- The whole original positive-degree free endpoint cocone is its actual latching colimit.
+  Only finite coproducts are assumed. -/
+def leftFreeLatchingIsColimit [HasFiniteCoproducts C] (X : C) (j : SimplexCategory)
+    (hj : 0 < j.len) :
     IsColimit (SimplexCategory.reedy.latchingCocone (leftFree.obj X) j) where
   desc s := Sigma.desc (fun g : ⦋0⦌ ⟶ j =>
     Sigma.ι (fun _ : ⦋0⦌ ⟶ ⦋0⦌ => X) (𝟙 ⦋0⦌) ≫ s.ι.app (latchingVertex j hj g))
@@ -113,7 +121,7 @@ def leftFreeLatchingIsColimit (X : C) (j : SimplexCategory) (hj : 0 < j.len) :
             Sigma.ι (fun _ : ⦋0⦌ ⟶ ⦋0⦌ => X) (𝟙 ⦋0⦌) ≫ s.ι.app (latchingVertex j hj g)) =
       Sigma.ι (fun _ : ⦋0⦌ ⟶ SimplexCategory.reedy.latchingSource a => X) h ≫ s.ι.app a
     rw [← Category.assoc, leftFree_map_ι, Sigma.ι_comp_desc]
-    have hn := s.ι.naturality (latchingVertexComparison j hj a h)
+    have hn := s.ι.naturality (latchingVertexComparison j a h)
     change (leftFree.obj X).map h ≫ s.ι.app a =
       s.ι.app (latchingVertex j hj (h ≫ SimplexCategory.reedy.latchingArrow a)) ≫ 𝟙 s.pt at hn
     have hn0 : (leftFree.obj X).map h ≫ s.ι.app a =
@@ -133,8 +141,10 @@ def leftFreeLatchingIsColimit (X : C) (j : SimplexCategory) (hj : 0 < j.len) :
     simpa only [Category.id_comp] using hc
 
 /-- The actual positive-degree free latching map is the isomorphism of those same complete colimits.
+  Finite colimits are assumed here because the latching map is formed from latching colimits.
 -/
-theorem leftFreeLatchingMap_isIso (X : C) (j : SimplexCategory) (hj : 0 < j.len) :
+theorem leftFreeLatchingMap_isIso [HasFiniteColimits C] (X : C) (j : SimplexCategory)
+    (hj : 0 < j.len) :
     IsIso (ReedyStructure.latchingMap SimplexCategory.reedy (leftFree.obj X) j) :=
   ((colimit.isColimit (SimplexCategory.reedy.latchingDiagram (leftFree.obj X)
     j)).coconePointUniqueUpToIso
@@ -173,7 +183,7 @@ def rightFreeMatchingIsLimit (X : C) (j : SimplexCategoryᵒᵖ) (hj : 0 < j.uno
           Pi.π (fun _ : (Δop).matchingTarget a ⟶ Opposite.op ⦋0⦌ => X) h =
       s.π.app a ≫ Pi.π (fun _ : (Δop).matchingTarget a ⟶ Opposite.op ⦋0⦌ => X) h
     rw [Category.assoc, rightFree_map_π, Pi.lift_comp_π]
-    have hn := s.π.naturality (matchingVertexComparison j hj a h)
+    have hn := s.π.naturality (matchingVertexComparison j a h)
     change 𝟙 s.pt ≫ s.π.app
         (matchingVertex j hj ((Δop).matchingArrow a ≫ h)) =
       s.π.app a ≫ ((cofree 0).obj X).map h at hn
