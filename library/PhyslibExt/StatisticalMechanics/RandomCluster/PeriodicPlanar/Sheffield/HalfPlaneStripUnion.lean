@@ -135,27 +135,6 @@ lemma PeriodicPlaneEmbedding.halfPlaneStripPairMergeErrorUnion_measureReal_tends
   rw [E.iInter_halfPlaneStripPairMergeErrorUnion r L R] at hmeasure
   exact (ENNReal.tendsto_toReal (measure_ne_top mu _)).comp hmeasure
 
-lemma PeriodicPlaneEmbedding.exists_shift_stripPairMergeErrorUnion_measureReal_lt
-    (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
-    (hTI : P.IsTranslationInvariant mu)
-    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    (r : Real) (L R : Finset V) {epsilon : Real} (hepsilon : 0 < epsilon) :
-    ∃ z : Site 2, ∃ n : Nat,
-      mu.real (E.halfPlaneStripPairMergeErrorUnion r n
-        (L.image (P.shift z)) (R.image (P.shift z))) < epsilon := by
-  obtain ⟨z, hz⟩ :=
-    E.exists_shift_halfPlanePairMergeErrorUnion_measureReal_lt
-      mu hTI hunique r L R (half_pos hepsilon)
-  have ht := E.halfPlaneStripPairMergeErrorUnion_measureReal_tendsto
-    mu r (L.image (P.shift z)) (R.image (P.shift z))
-  have hev : ∀ᶠ n in atTop,
-      mu.real (E.halfPlaneStripPairMergeErrorUnion r n
-        (L.image (P.shift z)) (R.image (P.shift z))) < epsilon :=
-    (tendsto_order.1 ht).2 epsilon (hz.trans (half_lt_self hepsilon))
-  obtain ⟨n, hn⟩ := hev.exists
-  exact ⟨z, n, hn⟩
-
 /-! ## B. Vertical translation invariance -/
 
 omit [Countable V] in
@@ -267,50 +246,6 @@ lemma PeriodicPlaneEmbedding.halfPlaneStripPairMergeErrorUnion_measureReal_verti
 
 /-! ## C. Placements with small merge error -/
 
-/-- A translate of the sources lies in `H_r` and has strip merge error below `ε` for some width.
-This is the case `R = r` of `exists_shift_stripPairMergeErrorUnion_measureReal_lt_with_margin`.
-Assumes translation invariance and almost surely exactly one infinite cluster for `mu`. -/
-lemma PeriodicPlaneEmbedding.exists_shift_stripPairMergeErrorUnion_measureReal_lt_with_sources
-    (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
-    (hTI : P.IsTranslationInvariant mu)
-    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    (r : Real) (L R : Finset V) {epsilon : Real} (hepsilon : 0 < epsilon) :
-    ∃ z : Site 2, ∃ n : Nat,
-      (L.image (P.shift z) : Set V) ⊆ E.rightHalfPlaneVertices r ∧
-      (R.image (P.shift z) : Set V) ⊆ E.rightHalfPlaneVertices r ∧
-      mu.real (E.halfPlaneStripPairMergeErrorUnion r n
-        (L.image (P.shift z)) (R.image (P.shift z))) < epsilon := by
-  obtain ⟨M, hM⟩ := P.finite_subset_orbitBox (L ∪ R)
-  have ht := P.pairMergeErrorUnion_real_tendsto_zero mu hunique L R
-  have herr : ∀ᶠ N in atTop,
-      mu.real (P.pairMergeErrorUnion L R N) < epsilon / 2 :=
-    (tendsto_order.1 ht).2 (epsilon / 2) (half_pos hepsilon)
-  have hboth : ∀ᶠ N in atTop, M ≤ N ∧
-      mu.real (P.pairMergeErrorUnion L R N) < epsilon / 2 := by
-    filter_upwards [eventually_ge_atTop M, herr] with N hMN hN
-    exact ⟨hMN, hN⟩
-  obtain ⟨N, hMN, hNerror⟩ := hboth.exists
-  have hLR : ∀ v ∈ L ∪ R, v ∈ P.orbitBox (P.bufferedRadius N) := by
-    intro v hv
-    exact P.orbitBox_mono
-      (hMN.trans (P.id_le_bufferedRadius N)) (hM v hv)
-  obtain ⟨z, hLH, hRH, hz⟩ :=
-    E.exists_shift_halfPlanePairMergeErrorUnion_measureReal_le_with_sources
-      mu hTI N r L R hLR
-  have hhalf : mu.real (E.halfPlanePairMergeErrorUnion r
-      (L.image (P.shift z)) (R.image (P.shift z))) < epsilon / 2 :=
-    hz.trans_lt hNerror
-  have hstrip := E.halfPlaneStripPairMergeErrorUnion_measureReal_tendsto
-    mu r (L.image (P.shift z)) (R.image (P.shift z))
-  have hev : ∀ᶠ n in atTop,
-      mu.real (E.halfPlaneStripPairMergeErrorUnion r n
-        (L.image (P.shift z)) (R.image (P.shift z))) < epsilon :=
-    (tendsto_order.1 hstrip).2 epsilon
-      (hhalf.trans (half_lt_self hepsilon))
-  obtain ⟨n, hn⟩ := hev.exists
-  exact ⟨z, n, hLH, hRH, hn⟩
-
 /-- A translate of the sources lies in `H_R` (`R ≥ r`) and has strip merge error in `H_r` below `ε`
 for some width. Assumes translation invariance and almost surely exactly one infinite cluster for
 `mu`. -/
@@ -357,109 +292,36 @@ lemma PeriodicPlaneEmbedding.exists_shift_stripPairMergeErrorUnion_measureReal_l
   obtain ⟨n, hn⟩ := hev.exists
   exact ⟨z, n, hLH, hRH, hn⟩
 
-/-- A translate `S` of `L` and its vertical neighbour `S + e₂` lie in `H_r` with small strip merge
-error. This is the case `R = r` of `exists_inward_adjacent_stripPlacement_with_margin`. Assumes
-translation invariance and almost surely exactly one infinite cluster for `mu`. -/
-lemma PeriodicPlaneEmbedding.exists_inward_adjacent_stripPlacement
+/-- A translate of the sources lies in `H_r` and has strip merge error below `ε` for some width.
+This is the case `R = r` of `exists_shift_stripPairMergeErrorUnion_measureReal_lt_with_margin`.
+Assumes translation invariance and almost surely exactly one infinite cluster for `mu`. -/
+lemma PeriodicPlaneEmbedding.exists_shift_stripPairMergeErrorUnion_measureReal_lt_with_sources
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
     (hTI : P.IsTranslationInvariant mu)
     (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    (r : Real) (L : Finset V) {epsilon : Real} (hepsilon : 0 < epsilon) :
+    (r : Real) (L R : Finset V) {epsilon : Real} (hepsilon : 0 < epsilon) :
     ∃ z : Site 2, ∃ n : Nat,
       (L.image (P.shift z) : Set V) ⊆ E.rightHalfPlaneVertices r ∧
-      ((L.image (P.shift z)).image (P.shift (verticalShift 1)) : Set V) ⊆
-        E.rightHalfPlaneVertices r ∧
+      (R.image (P.shift z) : Set V) ⊆ E.rightHalfPlaneVertices r ∧
       mu.real (E.halfPlaneStripPairMergeErrorUnion r n
-        (L.image (P.shift z))
-        ((L.image (P.shift z)).image (P.shift (verticalShift 1)))) < epsilon := by
-  let R := L.image (P.shift (verticalShift 1))
-  obtain ⟨z, n, hL, hR, herror⟩ :=
+        (L.image (P.shift z)) (R.image (P.shift z))) < epsilon :=
+  E.exists_shift_stripPairMergeErrorUnion_measureReal_lt_with_margin
+    mu hTI hunique le_rfl L R hepsilon
+
+lemma PeriodicPlaneEmbedding.exists_shift_stripPairMergeErrorUnion_measureReal_lt
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hTI : P.IsTranslationInvariant mu)
+    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
+    (r : Real) (L R : Finset V) {epsilon : Real} (hepsilon : 0 < epsilon) :
+    ∃ z : Site 2, ∃ n : Nat,
+      mu.real (E.halfPlaneStripPairMergeErrorUnion r n
+        (L.image (P.shift z)) (R.image (P.shift z))) < epsilon := by
+  obtain ⟨z, n, _, _, hn⟩ :=
     E.exists_shift_stripPairMergeErrorUnion_measureReal_lt_with_sources
       mu hTI hunique r L R hepsilon
-  have hcomm : R.image (P.shift z) =
-      (L.image (P.shift z)).image (P.shift (verticalShift 1)) := by
-    ext y
-    simp only [R, Finset.mem_image]
-    constructor
-    · rintro ⟨x, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨P.shift z u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add, ← P.shift_add, add_comm]
-    · rintro ⟨x, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨P.shift (verticalShift 1) u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add, ← P.shift_add, add_comm]
-  rw [hcomm] at hR herror
-  exact ⟨z, n, hL, hR, herror⟩
-
-/-- A translate `S` of `L` and `S + e₂` lie in `H_R` with small strip merge error in `H_r`. This is
-the case `t = 0` of `exists_inward_separated_stripPlacement_with_margin` up to rewriting `1 + 0`.
-Assumes translation invariance and almost surely exactly one infinite cluster for `mu`. -/
-lemma PeriodicPlaneEmbedding.exists_inward_adjacent_stripPlacement_with_margin
-    (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
-    (hTI : P.IsTranslationInvariant mu)
-    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    {r R : Real} (hrR : r ≤ R) (L : Finset V)
-    {epsilon : Real} (hepsilon : 0 < epsilon) :
-    ∃ z : Site 2, ∃ n : Nat,
-      (L.image (P.shift z) : Set V) ⊆ E.rightHalfPlaneVertices R ∧
-      ((L.image (P.shift z)).image (P.shift (verticalShift 1)) : Set V) ⊆
-        E.rightHalfPlaneVertices R ∧
-      mu.real (E.halfPlaneStripPairMergeErrorUnion r n
-        (L.image (P.shift z))
-        ((L.image (P.shift z)).image (P.shift (verticalShift 1)))) < epsilon := by
-  let Rset := L.image (P.shift (verticalShift 1))
-  obtain ⟨z, n, hL, hR, herror⟩ :=
-    E.exists_shift_stripPairMergeErrorUnion_measureReal_lt_with_margin
-      mu hTI hunique hrR L Rset hepsilon
-  have hcomm : Rset.image (P.shift z) =
-      (L.image (P.shift z)).image (P.shift (verticalShift 1)) := by
-    ext y
-    simp only [Rset, Finset.mem_image]
-    constructor
-    · rintro ⟨x, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨P.shift z u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add, ← P.shift_add, add_comm]
-    · rintro ⟨x, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨P.shift (verticalShift 1) u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add, ← P.shift_add, add_comm]
-  rw [hcomm] at hR herror
-  exact ⟨z, n, hL, hR, herror⟩
-
-/-- A translate `S` of `L` and `S + 2e₂` lie in `H_R` with small strip merge error in `H_r`. This is
-the case `t = 1` of `exists_inward_separated_stripPlacement_with_margin` up to rewriting `1 + 1`.
-Assumes translation invariance and almost surely exactly one infinite cluster for `mu`. -/
-lemma PeriodicPlaneEmbedding.exists_inward_twoStep_stripPlacement_with_margin
-    (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
-    (hTI : P.IsTranslationInvariant mu)
-    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    {r R : Real} (hrR : r ≤ R) (L : Finset V)
-    {epsilon : Real} (hepsilon : 0 < epsilon) :
-    ∃ z : Site 2, ∃ n : Nat,
-      (L.image (P.shift z) : Set V) ⊆ E.rightHalfPlaneVertices R ∧
-      ((L.image (P.shift z)).image (P.shift (verticalShift 2)) : Set V) ⊆
-        E.rightHalfPlaneVertices R ∧
-      mu.real (E.halfPlaneStripPairMergeErrorUnion r n
-        (L.image (P.shift z))
-        ((L.image (P.shift z)).image (P.shift (verticalShift 2)))) < epsilon := by
-  let Rset := L.image (P.shift (verticalShift 2))
-  obtain ⟨z, n, hL, hR, herror⟩ :=
-    E.exists_shift_stripPairMergeErrorUnion_measureReal_lt_with_margin
-      mu hTI hunique hrR L Rset hepsilon
-  have hcomm : Rset.image (P.shift z) =
-      (L.image (P.shift z)).image (P.shift (verticalShift 2)) := by
-    ext y
-    simp only [Rset, Finset.mem_image]
-    constructor
-    · rintro ⟨x, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨P.shift z u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add, ← P.shift_add, add_comm]
-    · rintro ⟨x, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨P.shift (verticalShift 2) u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add, ← P.shift_add, add_comm]
-  rw [hcomm] at hR herror
-  exact ⟨z, n, hL, hR, herror⟩
+  exact ⟨z, n, hn⟩
 
 /-- A translate `S` of `L` and its vertical translate `S + (1 + t)e₂` lie in `H_R` with strip merge
 error in `H_r` below `ε` for some width (translation invariance, almost sure existence and
@@ -498,5 +360,61 @@ lemma PeriodicPlaneEmbedding.exists_inward_separated_stripPlacement_with_margin
       rw [← P.shift_add, ← P.shift_add, add_comm]
   rw [hcomm] at hR herror
   exact ⟨z, n, hL, hR, herror⟩
+
+/-- A translate `S` of `L` and `S + e₂` lie in `H_R` with small strip merge error in `H_r`. This is
+the case `t = 0` of `exists_inward_separated_stripPlacement_with_margin` up to rewriting `1 + 0`.
+Assumes translation invariance and almost surely exactly one infinite cluster for `mu`. -/
+lemma PeriodicPlaneEmbedding.exists_inward_adjacent_stripPlacement_with_margin
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hTI : P.IsTranslationInvariant mu)
+    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
+    {r R : Real} (hrR : r ≤ R) (L : Finset V)
+    {epsilon : Real} (hepsilon : 0 < epsilon) :
+    ∃ z : Site 2, ∃ n : Nat,
+      (L.image (P.shift z) : Set V) ⊆ E.rightHalfPlaneVertices R ∧
+      ((L.image (P.shift z)).image (P.shift (verticalShift 1)) : Set V) ⊆
+        E.rightHalfPlaneVertices R ∧
+      mu.real (E.halfPlaneStripPairMergeErrorUnion r n
+        (L.image (P.shift z))
+        ((L.image (P.shift z)).image (P.shift (verticalShift 1)))) < epsilon :=
+  E.exists_inward_separated_stripPlacement_with_margin mu hTI hunique hrR 0 L hepsilon
+
+/-- A translate `S` of `L` and its vertical neighbour `S + e₂` lie in `H_r` with small strip merge
+error. This is the case `R = r` of `exists_inward_adjacent_stripPlacement_with_margin`. Assumes
+translation invariance and almost surely exactly one infinite cluster for `mu`. -/
+lemma PeriodicPlaneEmbedding.exists_inward_adjacent_stripPlacement
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hTI : P.IsTranslationInvariant mu)
+    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
+    (r : Real) (L : Finset V) {epsilon : Real} (hepsilon : 0 < epsilon) :
+    ∃ z : Site 2, ∃ n : Nat,
+      (L.image (P.shift z) : Set V) ⊆ E.rightHalfPlaneVertices r ∧
+      ((L.image (P.shift z)).image (P.shift (verticalShift 1)) : Set V) ⊆
+        E.rightHalfPlaneVertices r ∧
+      mu.real (E.halfPlaneStripPairMergeErrorUnion r n
+        (L.image (P.shift z))
+        ((L.image (P.shift z)).image (P.shift (verticalShift 1)))) < epsilon :=
+  E.exists_inward_adjacent_stripPlacement_with_margin mu hTI hunique le_rfl L hepsilon
+
+/-- A translate `S` of `L` and `S + 2e₂` lie in `H_R` with small strip merge error in `H_r`. This is
+the case `t = 1` of `exists_inward_separated_stripPlacement_with_margin` up to rewriting `1 + 1`.
+Assumes translation invariance and almost surely exactly one infinite cluster for `mu`. -/
+lemma PeriodicPlaneEmbedding.exists_inward_twoStep_stripPlacement_with_margin
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hTI : P.IsTranslationInvariant mu)
+    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
+    {r R : Real} (hrR : r ≤ R) (L : Finset V)
+    {epsilon : Real} (hepsilon : 0 < epsilon) :
+    ∃ z : Site 2, ∃ n : Nat,
+      (L.image (P.shift z) : Set V) ⊆ E.rightHalfPlaneVertices R ∧
+      ((L.image (P.shift z)).image (P.shift (verticalShift 2)) : Set V) ⊆
+        E.rightHalfPlaneVertices R ∧
+      mu.real (E.halfPlaneStripPairMergeErrorUnion r n
+        (L.image (P.shift z))
+        ((L.image (P.shift z)).image (P.shift (verticalShift 2)))) < epsilon :=
+  E.exists_inward_separated_stripPlacement_with_margin mu hTI hunique hrR 1 L hepsilon
 
 end StatMech.FK.PeriodicPlanar
