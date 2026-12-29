@@ -16,6 +16,7 @@ Möbius inversion and the product theorem in algebra form.
 - [Möbius inversion formula, dual form](moebius-inversion-dual-iff.md)
 - [Product theorem for the Möbius function](mu-prod-apply.md)
 - [Möbius function of the poset of finite subsets](mu-finset-of-subset.md)
+- [Möbius function of the divisor order](mu-of-divisor-order.md)
 
 ## Philip Hall's theorem
 
