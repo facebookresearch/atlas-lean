@@ -15,6 +15,7 @@ public import MathlibExt.Algebra.Homology.FirstQuadrantTotalQuasiIso
 public import MathlibExt.Algebra.Homology.TotalComplexSingleDownNat
 public import MathlibExt.Algebra.Homology.TotalComplexSymmetryDownNat
 public import Mathlib.CategoryTheory.Abelian.LeftDerived
+import MathlibExt.Algebra.Homology.BicomplexTotalAugmentation
 
 /-!
 # Resolution augmentations of a biadditive bifunctor
@@ -275,45 +276,8 @@ theorem singleRightTotalIso_hom_naturality_left
         (singleRightTotalIso F P' B).hom =
       (singleRightTotalIso F P B).hom ≫
         ((F.flip.obj B).mapHomologicalComplex c).map f := by
-  let L : ChainComplex D ℕ := ((F.flip.obj B).mapHomologicalComplex c).obj P
-  let L' : ChainComplex D ℕ := ((F.flip.obj B).mapHomologicalComplex c).obj P'
-  let K : HomologicalComplex₂ D c c :=
-      ((F.mapBifunctorHomologicalComplex c c).obj P).obj ((ChainComplex.single₀ C₂).obj B)
-  let K' : HomologicalComplex₂ D c c :=
-      ((F.mapBifunctorHomologicalComplex c c).obj P').obj ((ChainComplex.single₀ C₂).obj B)
-  let S : HomologicalComplex₂ D c c := ((ChainComplex.single₀ D).mapHomologicalComplex c).obj L
-  let S' : HomologicalComplex₂ D c c := ((ChainComplex.single₀ D).mapHomologicalComplex c).obj L'
-  let E : K ≅ S := singleRightBicomplexIso F P B
-  let E' : K' ≅ S' := singleRightBicomplexIso F P' B
-  let ψ : K ⟶ K' := ((F.mapBifunctorHomologicalComplex c c).map f).app
-      ((ChainComplex.single₀ C₂).obj B)
-  let ℓ : L ⟶ L' := ((F.flip.obj B).mapHomologicalComplex c).map f
-  let σ : S ⟶ S' := ((ChainComplex.single₀ D).mapHomologicalComplex c).map ℓ
-  let m : K.total c ⟶ S.total c := HomologicalComplex₂.total.map E.hom c
-  let m' : K'.total c ⟶ S'.total c := HomologicalComplex₂.total.map E'.hom c
-  let t : K.total c ⟶ K'.total c := HomologicalComplex₂.total.map ψ c
-  let s : S.total c ⟶ S'.total c := HomologicalComplex₂.total.map σ c
-  let J : S.total c ≅ L := HomologicalComplex₂.single₀MapTotalIso L
-  let J' : S'.total c ≅ L' := HomologicalComplex₂.single₀MapTotalIso L'
-  let T : K.total c ≅ L := singleRightTotalIso F P B
-  let T' : K'.total c ≅ L' := singleRightTotalIso F P' B
-  have hT : T.hom = m ≫ J.hom := rfl
-  have hT' : T'.hom = m' ≫ J'.hom := rfl
-  have hSquare : ψ ≫ E'.hom = E.hom ≫ σ := singleRightBicomplexIso_hom_naturality_left F f B
-  have hTotal : t ≫ m' = m ≫ s :=
-    (HomologicalComplex₂.total.map_comp (φ := ψ) (ψ := E'.hom) (c₁₂ := c)).symm.trans
-      ((congrArg (fun a : K ⟶ S' => HomologicalComplex₂.total.map a c) hSquare).trans
-        (HomologicalComplex₂.total.map_comp (φ := E.hom) (ψ := σ) (c₁₂ := c)))
-  have hSingle : s ≫ J'.hom = J.hom ≫ ℓ := single₀MapTotalIso_hom_naturality ℓ
-  change t ≫ T'.hom = T.hom ≫ ℓ
-  calc
-    t ≫ T'.hom = t ≫ (m' ≫ J'.hom) := congrArg (fun a => t ≫ a) hT'
-    _ = (t ≫ m') ≫ J'.hom := (Category.assoc _ _ _).symm
-    _ = (m ≫ s) ≫ J'.hom := congrArg (fun a => a ≫ J'.hom) hTotal
-    _ = m ≫ (s ≫ J'.hom) := Category.assoc _ _ _
-    _ = m ≫ (J.hom ≫ ℓ) := congrArg (fun a => m ≫ a) hSingle
-    _ = (m ≫ J.hom) ≫ ℓ := (Category.assoc _ _ _).symm
-    _ = T.hom ≫ ℓ := congrArg (fun a => a ≫ ℓ) hT.symm
+  exact HomologicalComplex₂.totalAugmentationDownNat_naturality _ _ _ _
+    (singleRightBicomplexIso_hom_naturality_left F f B)
 
 /-- Let `C₁,C₂,D` be abelian and `F : C₁ → C₂ → D` additive
 in both variables. For a chain complex `P` and `g : B → B′`, the total
@@ -326,45 +290,8 @@ theorem singleRightTotalIso_hom_naturality_right
         (singleRightTotalIso F P B').hom =
       (singleRightTotalIso F P B).hom ≫
         ((NatTrans.mapHomologicalComplex (F.flip.map g) c).app P) := by
-  let L : ChainComplex D ℕ := ((F.flip.obj B).mapHomologicalComplex c).obj P
-  let L' : ChainComplex D ℕ := ((F.flip.obj B').mapHomologicalComplex c).obj P
-  let K : HomologicalComplex₂ D c c :=
-      ((F.mapBifunctorHomologicalComplex c c).obj P).obj ((ChainComplex.single₀ C₂).obj B)
-  let K' : HomologicalComplex₂ D c c :=
-      ((F.mapBifunctorHomologicalComplex c c).obj P).obj ((ChainComplex.single₀ C₂).obj B')
-  let S : HomologicalComplex₂ D c c := ((ChainComplex.single₀ D).mapHomologicalComplex c).obj L
-  let S' : HomologicalComplex₂ D c c := ((ChainComplex.single₀ D).mapHomologicalComplex c).obj L'
-  let E : K ≅ S := singleRightBicomplexIso F P B
-  let E' : K' ≅ S' := singleRightBicomplexIso F P B'
-  let ψ : K ⟶ K' := ((F.mapBifunctorHomologicalComplex c c).obj P).map
-      ((ChainComplex.single₀ C₂).map g)
-  let ℓ : L ⟶ L' := (NatTrans.mapHomologicalComplex (F.flip.map g) c).app P
-  let σ : S ⟶ S' := ((ChainComplex.single₀ D).mapHomologicalComplex c).map ℓ
-  let m : K.total c ⟶ S.total c := HomologicalComplex₂.total.map E.hom c
-  let m' : K'.total c ⟶ S'.total c := HomologicalComplex₂.total.map E'.hom c
-  let t : K.total c ⟶ K'.total c := HomologicalComplex₂.total.map ψ c
-  let s : S.total c ⟶ S'.total c := HomologicalComplex₂.total.map σ c
-  let J : S.total c ≅ L := HomologicalComplex₂.single₀MapTotalIso L
-  let J' : S'.total c ≅ L' := HomologicalComplex₂.single₀MapTotalIso L'
-  let T : K.total c ≅ L := singleRightTotalIso F P B
-  let T' : K'.total c ≅ L' := singleRightTotalIso F P B'
-  have hT : T.hom = m ≫ J.hom := rfl
-  have hT' : T'.hom = m' ≫ J'.hom := rfl
-  have hSquare : ψ ≫ E'.hom = E.hom ≫ σ := singleRightBicomplexIso_hom_naturality_right F P g
-  have hTotal : t ≫ m' = m ≫ s :=
-    (HomologicalComplex₂.total.map_comp (φ := ψ) (ψ := E'.hom) (c₁₂ := c)).symm.trans
-      ((congrArg (fun a : K ⟶ S' => HomologicalComplex₂.total.map a c) hSquare).trans
-        (HomologicalComplex₂.total.map_comp (φ := E.hom) (ψ := σ) (c₁₂ := c)))
-  have hSingle : s ≫ J'.hom = J.hom ≫ ℓ := single₀MapTotalIso_hom_naturality ℓ
-  change t ≫ T'.hom = T.hom ≫ ℓ
-  calc
-    t ≫ T'.hom = t ≫ (m' ≫ J'.hom) := congrArg (fun a => t ≫ a) hT'
-    _ = (t ≫ m') ≫ J'.hom := (Category.assoc _ _ _).symm
-    _ = (m ≫ s) ≫ J'.hom := congrArg (fun a => a ≫ J'.hom) hTotal
-    _ = m ≫ (s ≫ J'.hom) := Category.assoc _ _ _
-    _ = m ≫ (J.hom ≫ ℓ) := congrArg (fun a => m ≫ a) hSingle
-    _ = (m ≫ J.hom) ≫ ℓ := (Category.assoc _ _ _).symm
-    _ = T.hom ≫ ℓ := congrArg (fun a => a ≫ ℓ) hT.symm
+  exact HomologicalComplex₂.totalAugmentationDownNat_naturality _ _ _ _
+    (singleRightBicomplexIso_hom_naturality_right F P g)
 
 /-- Let `C₁,C₂,D` be abelian and `F : C₁ → C₂ → D` additive
 in both variables. For a chain complex `P` in `C₁` and projective resolution
