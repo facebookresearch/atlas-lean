@@ -771,18 +771,10 @@ private theorem encode_inst (p : Plan) : bitEncode p.inst = delimit p.lenPart ++
     flatMap_replicate, flatMap_replicate]
   rfl
 
-private theorem flatMap_congr' {α β : Type} {l : List α} {f g : α → List β}
-    (h : ∀ a ∈ l, f a = g a) : l.flatMap f = l.flatMap g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.flatMap_cons, List.flatMap_cons, h a (by simp),
-      ih (fun b hb => h b (by simp [hb]))]
-
 private theorem inst_congr (n m k q : ℕ) (f g : ℕ → ℕ × ℕ) (h : ∀ j < m, f j = g j) :
     (⟨n, m, k, q, f⟩ : Plan).inst = (⟨n, m, k, q, g⟩ : Plan).inst := by
   have e : (⟨n, m, k, q, f⟩ : Plan).links = (⟨n, m, k, q, g⟩ : Plan).links :=
-    flatMap_congr' fun j hj => by
+    List.flatMap_congr fun j hj => by
       change [(_ + (f j).1, _), (_ + (f j).2, _)] = [(_ + (g j).1, _), (_ + (g j).2, _)]
       rw [h j (List.mem_range.mp hj)]
       rfl
