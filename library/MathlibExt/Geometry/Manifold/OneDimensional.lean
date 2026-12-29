@@ -3968,165 +3968,47 @@ private theorem omb_valPsi_openEmbedding (M : Type*) [TopologicalSpace M]
   rw [e]
   exact hS.isOpenEmbedding_subtypeVal.comp Ψ.toHomeomorph.isOpenEmbedding
 
-/-- A cluster point of the `atBot` tail is not in the interior. -/
-private theorem omb_mapClusterPt_atBot_not_mem (M : Type*) [TopologicalSpace M]
-    [ChartedSpace (EuclideanHalfSpace 1) M] [IsManifold (𝓡∂ 1) ∞ M]
-    (Ψ : ℝ ≃ₘ⟮𝓘(ℝ, ℝ), 𝓡 1⟯ ↥(ombInterior M))
-    (m : M) (hm : MapClusterPt m Filter.atBot (ombValPsi M Ψ))
-    (hmS : m ∈ (ombInterior M : Set M)) : False := by
-  obtain ⟨u₀, hu₀⟩ := omb_mem_interior_eq_valPsi M Ψ m hmS
-  have hopen : IsOpen ((ombValPsi M Ψ) '' Set.Ioo (u₀ - 1) (u₀ + 1)) :=
-    (omb_valPsi_openEmbedding M Ψ).isOpenMap _ isOpen_Ioo
-  have hmem : m ∈ (ombValPsi M Ψ) '' Set.Ioo (u₀ - 1) (u₀ + 1) := by
-    rw [← hu₀]
-    exact ⟨u₀, ⟨by linarith, by linarith⟩, rfl⟩
-  have hfreq : ∃ᶠ u in Filter.atBot,
-      ombValPsi M Ψ u ∈ (ombValPsi M Ψ) '' Set.Ioo (u₀ - 1) (u₀ + 1) :=
-    mapClusterPt_iff_frequently.mp hm _ (hopen.mem_nhds hmem)
-  have hev : ∀ᶠ u in Filter.atBot, u < u₀ - 1 :=
-    Filter.eventually_lt_atBot (u₀ - 1)
-  obtain ⟨u, huN, huLt⟩ := (hfreq.and_eventually hev).exists
-  obtain ⟨v, hvIoo, hvu⟩ := huN
-  have hvu' : v = u := omb_valPsi_injective M Ψ hvu
-  rw [hvu'] at hvIoo
-  linarith [hvIoo.1, huLt]
+/-- If the filter has no real cluster point, its image clusters only at the boundary. -/
+private theorem omb_boundary_of_mapClusterPt (M : Type*) [top : TopologicalSpace M]
+    [chart : ChartedSpace (EuclideanHalfSpace 1) M] [smooth : IsManifold (𝓡∂ 1) ∞ M]
+    (Ψ : ℝ ≃ₘ⟮𝓘(ℝ, ℝ), 𝓡 1⟯ ↥(ombInterior M)) {l : Filter ℝ}
+    (m : M) (hm : MapClusterPt m l (ombValPsi M Ψ)) (hl : ∀ u, Disjoint (𝓝 u) l) :
+    (𝓡∂ 1).IsBoundaryPoint m := by
+  rw [ModelWithCorners.isBoundaryPoint_iff_not_isInteriorPoint]
+  intro hI
+  obtain ⟨u, hu⟩ := omb_mem_interior_eq_valPsi M Ψ m ((omb_mem_ombInterior_iff M m).mpr hI)
+  rw [← hu, (omb_valPsi_openEmbedding M Ψ).isInducing.mapClusterPt_iff] at hm
+  exact clusterPt_iff_not_disjoint.mp hm (hl u)
 
-/-- A cluster point of the `atTop` tail is not in the interior. -/
-private theorem omb_mapClusterPt_atTop_not_mem (M : Type*) [TopologicalSpace M]
-    [ChartedSpace (EuclideanHalfSpace 1) M] [IsManifold (𝓡∂ 1) ∞ M]
-    (Ψ : ℝ ≃ₘ⟮𝓘(ℝ, ℝ), 𝓡 1⟯ ↥(ombInterior M))
-    (m : M) (hm : MapClusterPt m Filter.atTop (ombValPsi M Ψ))
-    (hmS : m ∈ (ombInterior M : Set M)) : False := by
-  obtain ⟨u₀, hu₀⟩ := omb_mem_interior_eq_valPsi M Ψ m hmS
-  have hopen : IsOpen ((ombValPsi M Ψ) '' Set.Ioo (u₀ - 1) (u₀ + 1)) :=
-    (omb_valPsi_openEmbedding M Ψ).isOpenMap _ isOpen_Ioo
-  have hmem : m ∈ (ombValPsi M Ψ) '' Set.Ioo (u₀ - 1) (u₀ + 1) := by
-    rw [← hu₀]
-    exact ⟨u₀, ⟨by linarith, by linarith⟩, rfl⟩
-  have hfreq : ∃ᶠ u in Filter.atTop,
-      ombValPsi M Ψ u ∈ (ombValPsi M Ψ) '' Set.Ioo (u₀ - 1) (u₀ + 1) :=
-    mapClusterPt_iff_frequently.mp hm _ (hopen.mem_nhds hmem)
-  have hev : ∀ᶠ u in Filter.atTop, u₀ + 1 < u :=
-    Filter.eventually_gt_atTop (u₀ + 1)
-  obtain ⟨u, huN, huGt⟩ := (hfreq.and_eventually hev).exists
-  obtain ⟨v, hvIoo, hvu⟩ := huN
-  have hvu' : v = u := omb_valPsi_injective M Ψ hvu
-  rw [hvu'] at hvIoo
-  linarith [hvIoo.2, huGt]
-
-/-- A cluster point of the `atBot` tail is not a right end. -/
-private theorem omb_mapClusterPt_atBot_not_right (M : Type*) [TopologicalSpace M]
-    [ChartedSpace (EuclideanHalfSpace 1) M] [IsManifold (𝓡∂ 1) ∞ M] [T2Space M]
+/-- At a boundary cluster point, the parameter filter meets the end map's image filter. -/
+private theorem omb_mapClusterPt_not_disjoint (M : Type*) [top : TopologicalSpace M]
+    [chart : ChartedSpace (EuclideanHalfSpace 1) M] [smooth : IsManifold (𝓡∂ 1) ∞ M]
     (Ψ : ℝ ≃ₘ⟮𝓘(ℝ, ℝ), 𝓡 1⟯ ↥(ombInterior M))
     (x₀ : ↥(ombInterior M)) (m : M) (hmB : (𝓡∂ 1).IsBoundaryPoint m)
-    (hm : MapClusterPt m Filter.atBot (ombValPsi M Ψ))
-    (hTop : Filter.Tendsto (ombTheta M Ψ x₀ m) (𝓝[>] 0) Filter.atTop) :
-    False := by
+    {l : Filter ℝ} (hm : MapClusterPt m l (ombValPsi M Ψ)) :
+    ¬ Disjoint l (Filter.map (ombTheta M Ψ x₀ m) (𝓝[>] 0)) := by
+  intro hd
+  obtain ⟨s, hs, r, hr, hsr⟩ := Filter.disjoint_iff.mp hd
+  obtain ⟨δ, hδ, hr'⟩ := omb_eventually_nhdsGT_Ioo
+    (show ∀ᶠ t in 𝓝[>] (0 : ℝ), ombTheta M Ψ x₀ m t ∈ r from hr)
   obtain ⟨ε, hε⟩ := omb_exists_halfCurve_radius M m hmB
-  rcases omb_theta_deriv_sign M Ψ x₀ m ε hε with hpos | hneg
-  · exact omb_end_not_both M Ψ x₀ m
-      (omb_theta_tendsto_atBot M Ψ x₀ m hmB ε hε hpos) hTop
-  · set δ := ε / 2 with hδdef
-    have hδpos : 0 < δ := by linarith [hε.1]
-    have hδε : δ ≤ ε := by linarith [hε.1]
-    have hNopen : IsOpen ((ombHalfCurve M m) '' Set.Ico 0 δ) :=
-      omb_halfCurve_image_open M m ε δ hε hδε
-    have hNm : m ∈ (ombHalfCurve M m) '' Set.Ico 0 δ := by
-      refine ⟨0, ⟨le_refl _, hδpos⟩, ?_⟩
-      exact omb_halfCurve_zero M m hmB
-    have hfreq : ∃ᶠ u in Filter.atBot,
-        ombValPsi M Ψ u ∈ (ombHalfCurve M m) '' Set.Ico 0 δ :=
-      mapClusterPt_iff_frequently.mp hm _ (hNopen.mem_nhds hNm)
-    have hanti : StrictAntiOn (ombTheta M Ψ x₀ m) (Set.Ioo 0 ε) := by
-      apply strictAntiOn_of_deriv_neg (convex_Ioo 0 ε)
-        (omb_theta_contDiffOn M Ψ x₀ m ε hε).continuousOn
-      rw [interior_Ioo]
-      exact hneg
-    have hbound : ∀ᶠ u in Filter.atBot,
-        ombValPsi M Ψ u ∉ (ombHalfCurve M m) '' Set.Ico 0 δ := by
-      filter_upwards [Filter.eventually_le_atBot (ombTheta M Ψ x₀ m δ)]
-        with u hu hNu
-      obtain ⟨t, htIco, htu⟩ := hNu
-      have ht0 : 0 < t := by
-        rcases eq_or_lt_of_le htIco.1 with h0 | hpos
-        · exfalso
-          have htm : ombHalfCurve M m t = m := by
-            rw [← h0]
-            exact omb_halfCurve_zero M m hmB
-          have hfm : m ∈ (ombInterior M : Set M) := by
-            rw [← htm, htu]
-            exact (Ψ u).2
-          exact omb_boundary_not_mem_interior M m hmB (SetLike.mem_coe.mp hfm)
-        · exact hpos
-      have htIoo : t ∈ Set.Ioo (0 : ℝ) ε :=
-        ⟨ht0, lt_of_lt_of_le htIco.2 hδε⟩
-      have hδIoo : δ ∈ Set.Ioo (0 : ℝ) ε := ⟨hδpos, by linarith [hε.1]⟩
-      have hlt : ombTheta M Ψ x₀ m δ < ombTheta M Ψ x₀ m t :=
-        hanti htIoo hδIoo htIco.2
-      have htu2 : ombValPsi M Ψ (ombTheta M Ψ x₀ m t) = ombHalfCurve M m t :=
-        omb_theta_apply M Ψ x₀ m ε hε t htIoo
-      have huv : u = ombTheta M Ψ x₀ m t :=
-        omb_valPsi_injective M Ψ (htu.symm.trans htu2.symm)
-      linarith
-    obtain ⟨u, hu1, hu2⟩ := (hfreq.and_eventually hbound).exists
-    exact hu2 hu1
-
-/-- A cluster point of the `atTop` tail is not a left end. -/
-private theorem omb_mapClusterPt_atTop_not_left (M : Type*) [TopologicalSpace M]
-    [ChartedSpace (EuclideanHalfSpace 1) M] [IsManifold (𝓡∂ 1) ∞ M] [T2Space M]
-    (Ψ : ℝ ≃ₘ⟮𝓘(ℝ, ℝ), 𝓡 1⟯ ↥(ombInterior M))
-    (x₀ : ↥(ombInterior M)) (m : M) (hmB : (𝓡∂ 1).IsBoundaryPoint m)
-    (hm : MapClusterPt m Filter.atTop (ombValPsi M Ψ))
-    (hBot : Filter.Tendsto (ombTheta M Ψ x₀ m) (𝓝[>] 0) Filter.atBot) :
-    False := by
-  obtain ⟨ε, hε⟩ := omb_exists_halfCurve_radius M m hmB
-  rcases omb_theta_deriv_sign M Ψ x₀ m ε hε with hpos | hneg
-  · set δ := ε / 2 with hδdef
-    have hδpos : 0 < δ := by linarith [hε.1]
-    have hδε : δ ≤ ε := by linarith [hε.1]
-    have hNopen : IsOpen ((ombHalfCurve M m) '' Set.Ico 0 δ) :=
-      omb_halfCurve_image_open M m ε δ hε hδε
-    have hNm : m ∈ (ombHalfCurve M m) '' Set.Ico 0 δ := by
-      refine ⟨0, ⟨le_refl _, hδpos⟩, ?_⟩
-      exact omb_halfCurve_zero M m hmB
-    have hfreq : ∃ᶠ u in Filter.atTop,
-        ombValPsi M Ψ u ∈ (ombHalfCurve M m) '' Set.Ico 0 δ :=
-      mapClusterPt_iff_frequently.mp hm _ (hNopen.mem_nhds hNm)
-    have hmono : StrictMonoOn (ombTheta M Ψ x₀ m) (Set.Ioo 0 ε) := by
-      apply strictMonoOn_of_deriv_pos (convex_Ioo 0 ε)
-        (omb_theta_contDiffOn M Ψ x₀ m ε hε).continuousOn
-      rw [interior_Ioo]
-      exact hpos
-    have hbound : ∀ᶠ u in Filter.atTop,
-        ombValPsi M Ψ u ∉ (ombHalfCurve M m) '' Set.Ico 0 δ := by
-      filter_upwards [Filter.eventually_ge_atTop (ombTheta M Ψ x₀ m δ)]
-        with u hu hNu
-      obtain ⟨t, htIco, htu⟩ := hNu
-      have ht0 : 0 < t := by
-        rcases eq_or_lt_of_le htIco.1 with h0 | hpos
-        · exfalso
-          have htm : ombHalfCurve M m t = m := by
-            rw [← h0]
-            exact omb_halfCurve_zero M m hmB
-          have hfm : m ∈ (ombInterior M : Set M) := by
-            rw [← htm, htu]
-            exact (Ψ u).2
-          exact omb_boundary_not_mem_interior M m hmB (SetLike.mem_coe.mp hfm)
-        · exact hpos
-      have htIoo : t ∈ Set.Ioo (0 : ℝ) ε :=
-        ⟨ht0, lt_of_lt_of_le htIco.2 hδε⟩
-      have hδIoo : δ ∈ Set.Ioo (0 : ℝ) ε := ⟨hδpos, by linarith [hε.1]⟩
-      have hlt : ombTheta M Ψ x₀ m t < ombTheta M Ψ x₀ m δ :=
-        hmono htIoo hδIoo htIco.2
-      have htu2 : ombValPsi M Ψ (ombTheta M Ψ x₀ m t) = ombHalfCurve M m t :=
-        omb_theta_apply M Ψ x₀ m ε hε t htIoo
-      have huv : u = ombTheta M Ψ x₀ m t :=
-        omb_valPsi_injective M Ψ (htu.symm.trans htu2.symm)
-      linarith
-    obtain ⟨u, hu1, hu2⟩ := (hfreq.and_eventually hbound).exists
-    exact hu2 hu1
-  · exact omb_end_not_both M Ψ x₀ m hBot
-      (omb_theta_tendsto_atTop M Ψ x₀ m hmB ε hε hneg)
+  have hN := omb_halfCurve_image_open M m ε (min δ ε) hε (min_le_right _ _)
+  have hmN : m ∈ ombHalfCurve M m '' Set.Ico 0 (min δ ε) :=
+    ⟨0, ⟨le_rfl, lt_min hδ hε.1⟩, omb_halfCurve_zero M m hmB⟩
+  obtain ⟨_, ⟨t, ht, rfl⟩, ⟨u, hu, hut⟩⟩ :=
+    clusterPt_iff_nonempty.mp hm.clusterPt (hN.mem_nhds hmN) (Filter.image_mem_map hs)
+  have ht0 : 0 < t := by
+    refine lt_of_le_of_ne ht.1 fun h => ?_
+    rw [← h, omb_halfCurve_zero M m hmB] at hut
+    apply omb_boundary_not_mem_interior M m hmB
+    rw [← hut]
+    exact (Ψ u).2
+  obtain ⟨htδ, htε⟩ := lt_min_iff.mp ht.2
+  have huθ : u = ombTheta M Ψ x₀ m t :=
+    omb_valPsi_injective M Ψ (hut.trans (omb_theta_apply M Ψ x₀ m ε hε t ⟨ht0, htε⟩).symm)
+  apply Set.disjoint_left.mp hsr hu
+  rw [huθ]
+  exact hr' t ⟨ht0, htδ⟩
 
 /-- One-sided blend of `θ` into the line `α + β·t`, via `smoothTransition`. -/
 private def ombBlend (θ : ℝ → ℝ) (α β a : ℝ) : ℝ → ℝ :=
@@ -4393,6 +4275,21 @@ private theorem omb_interp_setup (θ₁ θ₂ : ℝ → ℝ) (b : ℝ) (hb0 : 0 
   · intro s hs
     exact hψ₂eq (Set.Ioo_subset_Ioc_self hs)
 
+/-- Splicing functions that agree near the cut gives one of the two functions locally. -/
+private theorem omb_splice_eventuallyEq {f g : ℝ → ℝ} {c : ℝ} (h : g =ᶠ[𝓝 c] f) (t : ℝ) :
+    (fun s => if s ≤ c then f s else g s) =ᶠ[𝓝 t] f ∨
+    (fun s => if s ≤ c then f s else g s) =ᶠ[𝓝 t] g := by
+  rcases lt_trichotomy t c with ht | rfl | ht
+  · left
+    filter_upwards [Iio_mem_nhds ht] with s hs
+    exact ite_eq_left (le_of_lt hs)
+  · left
+    filter_upwards [h] with s hs
+    simp only [hs, ite_self]
+  · right
+    filter_upwards [Ioi_mem_nhds ht] with s hs
+    exact ite_eq_right (not_le.mpr hs)
+
 /-- Smooth increasing bijection `(0, 1) → ℝ` with prescribed ends. -/
 private theorem omb_exists_interpolation (θ₁ θ₂ : ℝ → ℝ) (b : ℝ) (hb0 : 0 < b)
     (hb12 : b ≤ 1 / 2)
@@ -4411,17 +4308,17 @@ private theorem omb_exists_interpolation (θ₁ θ₂ : ℝ → ℝ) (b : ℝ) (
   obtain ⟨a, β, ψ₁, ψ₂, ha, hab, ha14, hβ, hψ₁D, hψ₂D, hψ₁pos, hψ₂pos,
     eψ₁θ, eψ₂θ, hψ₁line, hψ₂line⟩ :=
     omb_interp_setup θ₁ θ₂ b hb0 hb12 hθ₁ hθ₂ hpos₁ hneg₂ hlim₁ hlim₂
-  have h2a1 : 2 * a < 1 - 2 * a := by linarith
   have hhalf1 : 2 * a < 1 / 2 := by linarith
   have hhalf2 : (1 : ℝ) / 2 < 1 - 2 * a := by linarith
-  have hagree : ∀ t ∈ Set.Icc (2 * a) (1 - 2 * a), -ψ₂ (1 - t) = ψ₁ t := by
-    intro t ht
-    rw [Set.mem_Icc] at ht
+  have hagree : (fun t => -ψ₂ (1 - t)) =ᶠ[𝓝 (1 / 2 : ℝ)] ψ₁ := by
+    filter_upwards [Icc_mem_nhds hhalf1 hhalf2] with t ht
     have h1t : 2 * a ≤ 1 - t := by linarith [ht.2]
     rw [hψ₁line t ht.1, hψ₂line (1 - t) h1t]
     ring
   set φ : ℝ → ℝ := fun t => if t ≤ 1 / 2 then ψ₁ t else -ψ₂ (1 - t)
     with hφdef
+  have hlocal (t : ℝ) : φ =ᶠ[𝓝 t] ψ₁ ∨ φ =ᶠ[𝓝 t] (fun s => -ψ₂ (1 - s)) :=
+    omb_splice_eventuallyEq hagree t
   have eleft : ∀ s ∈ Set.Ioo (0 : ℝ) a, φ s = θ₁ s := by
     intro s hs
     have hs' : s < a := (Set.mem_Ioo.mp hs).2
@@ -4441,41 +4338,11 @@ private theorem omb_exists_interpolation (θ₁ θ₂ : ℝ → ℝ) (b : ℝ) (
     simpa using congrArg (fun x => -x) h2
   have hφD : ContDiffOn ℝ ∞ φ (Set.Ioo 0 1) := by
     intro t ht
-    rw [Set.mem_Ioo] at ht
-    rcases lt_or_ge t (1 - 2 * a) with h1 | h1
-    · have htmem : t ∈ Set.Ioo (0 : ℝ) (1 - 2 * a) := ⟨ht.1, h1⟩
-      have hev : φ =ᶠ[𝓝 t] ψ₁ := by
-        filter_upwards [isOpen_Ioo.mem_nhds htmem] with s hs
-        rw [Set.mem_Ioo] at hs
-        by_cases hle : s ≤ 1 / 2
-        · change (if s ≤ 1 / 2 then ψ₁ s else -ψ₂ (1 - s)) = ψ₁ s
-          rw [ite_eq_left hle]
-        · have hs2a : 2 * a < s := by linarith
-          have hsIcc : s ∈ Set.Icc (2 * a) (1 - 2 * a) := by
-            rw [Set.mem_Icc]
-            exact ⟨le_of_lt hs2a, le_of_lt hs.2⟩
-          change (if s ≤ 1 / 2 then ψ₁ s else -ψ₂ (1 - s)) = ψ₁ s
-          rw [ite_eq_right hle]
-          exact hagree s hsIcc
-      have hψ₁at : ContDiffAt ℝ ∞ ψ₁ t :=
+    rcases hlocal t with hev | hev
+    · have hψ₁at : ContDiffAt ℝ ∞ ψ₁ t :=
         hψ₁D.contDiffAt (isOpen_Ioi.mem_nhds ht.1)
       exact (hψ₁at.congr_of_eventuallyEq hev).contDiffWithinAt
-    · have ht2a : 2 * a < t := lt_of_lt_of_le h2a1 h1
-      have htmem : t ∈ Set.Ioo (2 * a) 1 := ⟨ht2a, ht.2⟩
-      have hev : φ =ᶠ[𝓝 t] (fun s => -ψ₂ (1 - s)) := by
-        filter_upwards [isOpen_Ioo.mem_nhds htmem] with s hs
-        rw [Set.mem_Ioo] at hs
-        by_cases hle : s ≤ 1 / 2
-        · have hsIcc : s ∈ Set.Icc (2 * a) (1 - 2 * a) := by
-            rw [Set.mem_Icc]
-            refine ⟨le_of_lt hs.1, ?_⟩
-            linarith [hle, hhalf2]
-          change (if s ≤ 1 / 2 then ψ₁ s else -ψ₂ (1 - s)) = -ψ₂ (1 - s)
-          rw [ite_eq_left hle]
-          exact (hagree s hsIcc).symm
-        · change (if s ≤ 1 / 2 then ψ₁ s else -ψ₂ (1 - s)) = -ψ₂ (1 - s)
-          rw [ite_eq_right hle]
-      have h1t : (0 : ℝ) < 1 - t := by linarith [ht.2]
+    · have h1t : (0 : ℝ) < 1 - t := by linarith [ht.2]
       have hψ₂at : ContDiffAt ℝ ∞ ψ₂ (1 - t) :=
         hψ₂D.contDiffAt (isOpen_Ioi.mem_nhds h1t)
       have hsub : ContDiffAt ℝ ∞ (fun s : ℝ => 1 - s) t :=
@@ -4485,40 +4352,10 @@ private theorem omb_exists_interpolation (θ₁ θ₂ : ℝ → ℝ) (b : ℝ) (
       exact (hcomp.congr_of_eventuallyEq hev).contDiffWithinAt
   have hφderiv : ∀ t ∈ Set.Ioo 0 1, 0 < deriv φ t := by
     intro t ht
-    rw [Set.mem_Ioo] at ht
-    rcases lt_or_ge t (1 - 2 * a) with h1 | h1
-    · have htmem : t ∈ Set.Ioo (0 : ℝ) (1 - 2 * a) := ⟨ht.1, h1⟩
-      have hev : φ =ᶠ[𝓝 t] ψ₁ := by
-        filter_upwards [isOpen_Ioo.mem_nhds htmem] with s hs
-        rw [Set.mem_Ioo] at hs
-        by_cases hle : s ≤ 1 / 2
-        · change (if s ≤ 1 / 2 then ψ₁ s else -ψ₂ (1 - s)) = ψ₁ s
-          rw [ite_eq_left hle]
-        · have hs2a : 2 * a < s := by linarith
-          have hsIcc : s ∈ Set.Icc (2 * a) (1 - 2 * a) := by
-            rw [Set.mem_Icc]
-            exact ⟨le_of_lt hs2a, le_of_lt hs.2⟩
-          change (if s ≤ 1 / 2 then ψ₁ s else -ψ₂ (1 - s)) = ψ₁ s
-          rw [ite_eq_right hle]
-          exact hagree s hsIcc
-      rw [hev.deriv_eq]
+    rcases hlocal t with hev | hev
+    · rw [hev.deriv_eq]
       exact hψ₁pos t ht.1
-    · have ht2a : 2 * a < t := lt_of_lt_of_le h2a1 h1
-      have htmem : t ∈ Set.Ioo (2 * a) 1 := ⟨ht2a, ht.2⟩
-      have hev : φ =ᶠ[𝓝 t] (fun s => -ψ₂ (1 - s)) := by
-        filter_upwards [isOpen_Ioo.mem_nhds htmem] with s hs
-        rw [Set.mem_Ioo] at hs
-        by_cases hle : s ≤ 1 / 2
-        · have hsIcc : s ∈ Set.Icc (2 * a) (1 - 2 * a) := by
-            rw [Set.mem_Icc]
-            refine ⟨le_of_lt hs.1, ?_⟩
-            linarith [hle, hhalf2]
-          change (if s ≤ 1 / 2 then ψ₁ s else -ψ₂ (1 - s)) = -ψ₂ (1 - s)
-          rw [ite_eq_left hle]
-          exact (hagree s hsIcc).symm
-        · change (if s ≤ 1 / 2 then ψ₁ s else -ψ₂ (1 - s)) = -ψ₂ (1 - s)
-          rw [ite_eq_right hle]
-      rw [hev.deriv_eq]
+    · rw [hev.deriv_eq]
       have h1t : (0 : ℝ) < 1 - t := by linarith [ht.2]
       have hψ₂d : HasDerivAt ψ₂ (deriv ψ₂ (1 - t)) (1 - t) :=
         ((hψ₂D.contDiffAt (isOpen_Ioi.mem_nhds h1t)).differentiableAt
@@ -4764,17 +4601,12 @@ private theorem omb_exists_left_end (M : Type*) [TopologicalSpace M]
   have hleBot : Filter.map (ombValPsi M Ψ) Filter.atBot ≤ Filter.principal (Set.univ : Set M) := by
     simp
   obtain ⟨m, _, hm⟩ := isCompact_univ.exists_mapClusterPt hleBot
-  have hmB : (𝓡∂ 1).IsBoundaryPoint m := by
-    rcases ModelWithCorners.isInteriorPoint_or_isBoundaryPoint (I := 𝓡∂ 1) m
-      with hI | hB
-    · exfalso
-      exact omb_mapClusterPt_atBot_not_mem M Ψ m hm
-        (SetLike.mem_coe.mpr ((omb_mem_ombInterior_iff M m).mpr hI))
-    · exact hB
+  have hmB := omb_boundary_of_mapClusterPt M Ψ m hm disjoint_nhds_atBot
   rcases omb_theta_tendsto M Ψ x₀ m hmB with hL | hR
   · exact ⟨m, hmB, hL⟩
   · exfalso
-    exact omb_mapClusterPt_atBot_not_right M Ψ x₀ m hmB hm hR
+    exact omb_mapClusterPt_not_disjoint M Ψ x₀ m hmB hm
+      (Filter.disjoint_atBot_atTop.mono_right hR)
 
 /-- There is a right end: a cluster point of the `atTop` tail. -/
 private theorem omb_exists_right_end (M : Type*) [TopologicalSpace M]
@@ -4787,16 +4619,11 @@ private theorem omb_exists_right_end (M : Type*) [TopologicalSpace M]
   have hleTop : Filter.map (ombValPsi M Ψ) Filter.atTop ≤ Filter.principal (Set.univ : Set M) := by
     simp
   obtain ⟨m, _, hm⟩ := isCompact_univ.exists_mapClusterPt hleTop
-  have hmB : (𝓡∂ 1).IsBoundaryPoint m := by
-    rcases ModelWithCorners.isInteriorPoint_or_isBoundaryPoint (I := 𝓡∂ 1) m
-      with hI | hB
-    · exfalso
-      exact omb_mapClusterPt_atTop_not_mem M Ψ m hm
-        (SetLike.mem_coe.mpr ((omb_mem_ombInterior_iff M m).mpr hI))
-    · exact hB
+  have hmB := omb_boundary_of_mapClusterPt M Ψ m hm disjoint_nhds_atTop
   rcases omb_theta_tendsto M Ψ x₀ m hmB with hL | hR
   · exfalso
-    exact omb_mapClusterPt_atTop_not_left M Ψ x₀ m hmB hm hL
+    exact omb_mapClusterPt_not_disjoint M Ψ x₀ m hmB hm
+      (Filter.disjoint_atTop_atBot.mono_right hL)
   · exact ⟨m, hmB, hR⟩
 
 /-- The boundary is exactly one left end and one right end. -/
