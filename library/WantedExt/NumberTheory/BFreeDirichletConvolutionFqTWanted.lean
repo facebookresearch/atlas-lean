@@ -71,23 +71,6 @@ public theorem isBFree_one {F : Type*} [Field F] (κ : F[X] → ℕ)
   intro P hm hP hdvd
   exact hP.not_isUnit ((isUnit_pow_iff (hκ P hm hP)).mp (isUnit_of_dvd_one hdvd))
 
-/-- **The divisor function $d_1$ on monic polynomials.** Let $F$ be a field. For every monic
-$f \in F[T]$, $d_1(f) = 1$, where $d_h(f)$ is the number of $h$-tuples of monic polynomials in
-$F[T]$ whose product is $f$.
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, definition of
-`d_h`. -/
-public theorem monicDivisorCount_one_left {F : Type*} [Field F] {f : F[X]} (hf : f.Monic) :
-    monicDivisorCount 1 f = 1 := by
-  rw [monicDivisorCount, Nat.card_eq_one_iff_exists]
-  refine ⟨⟨fun _ => f, fun _ => hf, by simp⟩, ?_⟩
-  rintro ⟨v, hv, hprod⟩
-  apply Subtype.ext
-  funext i
-  obtain rfl := Subsingleton.elim i 0
-  simpa using hprod
-
 /-- **Euler-product asymptotic for a degree-weighted Möbius sum over $\kappa$-th powers.** Let
 $F$ be a finite field with $q$ elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let
 $\mu$ be the Möbius function of $F[T]$. Let $\kappa$ assign a natural number to each polynomial in
