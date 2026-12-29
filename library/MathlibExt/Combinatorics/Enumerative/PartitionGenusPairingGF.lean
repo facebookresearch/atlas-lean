@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.PartitionGenus
+public import MathlibExt.Data.Nat.Factorial.DoubleFactorial
 public import Mathlib.RingTheory.PowerSeries.Binomial
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Algebra.Polynomial.Degree.Operations
@@ -134,9 +135,6 @@ private theorem facePolynomial_eval (k N : ℕ) :
   simp only [Polynomial.eval_pow, Polynomial.eval_X, cycleColorings_card, ← parts_card_eq_cycles]
   exact (Finset.sum_coe_sort _ _).symm
 
--- The product of the first `n` positive odd integers, including the empty product at zero.
-private def oddFact (n : ℕ) : ℕ := ∏ i ∈ range n, (2 * i + 1)
-
 private def den (s : ℕ) : ℕ := ∏ h ∈ range (s + 1), (2 * h + 3)
 
 private def dropFactor (s h : ℕ) : ℕ := ∏ t ∈ (range (s + 1)).erase h, (2 * t + 3)
@@ -149,13 +147,13 @@ private theorem den_pos (s : ℕ) : 0 < den s :=
   Nat.pos_of_ne_zero (Finset.prod_ne_zero_iff.mpr fun _ _ => by omega)
 
 private theorem factorial_twice (n : ℕ) :
-    (2 * n).factorial = 2 ^ n * n.factorial * oddFact n := by
+    (2 * n).factorial = 2 ^ n * n.factorial * (2 * n - 1).doubleFactorial := by
   induction n with
-  | zero => simp [oddFact]
+  | zero => rfl
   | succ n ih =>
-    rw [show 2 * (n + 1) = 2 * n + 2 by omega, Nat.factorial_succ (2 * n + 1),
+    rw [Nat.doubleFactorial_two_mul_succ_sub_one, show 2 * (n + 1) = 2 * n + 2 by omega,
+      Nat.factorial_succ (2 * n + 1),
       Nat.factorial_succ (2 * n), ih, Nat.factorial_succ n, pow_succ]
-    simp only [oddFact, prod_range_succ]
     ring
 
 -- Truncation of `D * (atanh(√z)/√z - 1)/z` through degree `s`, with `D = den s`.
@@ -170,7 +168,7 @@ private theorem harmonicInt_coeff (s h : ℕ) (hh : h ≤ s) :
     simp [coeff_monomial, Ne.symm hne]
 
 private noncomputable def integerWeight (s i : ℕ) : ℕ :=
-  oddFact (2 * (s + 1) + i) * ((s + 1).factorial / (i + 1).factorial) *
+  (2 * (2 * (s + 1) + i) - 1).doubleFactorial * ((s + 1).factorial / (i + 1).factorial) *
     ((harmonicInt s) ^ (i + 1)).coeff (s - i) * den s ^ (s - i)
 
 private noncomputable def numeratorInt (s : ℕ) : Polynomial ℤ :=
@@ -193,10 +191,11 @@ private theorem numeratorInt_degree_le (s : ℕ) : (numeratorInt s).natDegree �
 private theorem integerWeight_last_mod (s : ℕ) : (integerWeight s s : ZMod 2) = 1 := by
   have h₀ : (harmonicInt s).eval 0 = dropFactor s 0 := by
     rw [← coeff_zero_eq_eval_zero, harmonicInt_coeff s 0 (by omega)]
-  rw [integerWeight, Nat.sub_self, Nat.div_self (Nat.factorial_pos _), pow_zero, mul_one,
+  rw [integerWeight, Nat.doubleFactorial_two_mul_sub_one, Nat.sub_self,
+    Nat.div_self (Nat.factorial_pos _), pow_zero, mul_one,
     mul_one, coeff_zero_eq_eval_zero, eval_pow, h₀]
   push_cast
-  simp [oddFact, dropFactor, Nat.cast_prod, Nat.cast_add, Nat.cast_mul,
+  simp [dropFactor, Nat.cast_prod, Nat.cast_add, Nat.cast_mul,
     show (2 : ZMod 2) = 0 by decide, show (3 : ZMod 2) = 1 by decide]
 
 -- Modulo two the factor `1 - 2 X` is one. Only the final summand can then contribute to `X^s`.
@@ -256,13 +255,14 @@ private theorem directNumerator_constant (s : ℕ) :
   rw [h0]
   calc
     _ = (integerWeight s 0 : ℚ) / denomQ s := by rw [div_eq_mul_inv, mul_comm]
-    _ = (oddFact (2 * (s + 1)) : ℚ) / (2 * (s : ℚ) + 3) := by
+    _ = ((2 * (2 * (s + 1)) - 1).doubleFactorial : ℚ) / (2 * (s : ℚ) + 3) := by
       apply (div_eq_div_iff (denomQ_ne s) (by positivity)).2
       simp only [integerWeight, Nat.add_zero, Nat.sub_zero, Nat.zero_add, Nat.factorial_one,
         Nat.div_one, pow_one, harmonicInt_coeff s s le_rfl, denomQ, Nat.cast_mul, Nat.cast_pow]
       rw [pow_succ (den s : ℚ)]
       linear_combination
-        (oddFact (2 * (s + 1)) : ℚ) * ((s + 1).factorial : ℚ) * (den s : ℚ) ^ s * htw
+        ((2 * (2 * (s + 1)) - 1).doubleFactorial : ℚ) * ((s + 1).factorial : ℚ) *
+          (den s : ℚ) ^ s * htw
     _ = _ := by
       rw [show 4 * (s + 1) = 2 * (2 * (s + 1)) by omega, factorial_twice,
         Nat.factorial_succ (2 * (s + 1))]
@@ -282,13 +282,11 @@ private theorem binomFactor_nat (a : ℕ) :
   simp only [binomFactor, PowerSeries.binomialSeries_nat, map_pow, map_add, map_one,
     PowerSeries.rescale_X, map_neg, neg_mul, sub_eq_add_neg]
 
-private theorem oddFact_pos (n : ℕ) : 0 < oddFact n :=
-  Nat.pos_of_ne_zero (Finset.prod_ne_zero_iff.mpr fun _ _ => by omega)
-
 -- The mth shifted half-integral binomial series, with its denominator cleared.
 private theorem coeff_binomFactor (m j : ℕ) :
-    PowerSeries.coeff j (binomFactor (-(m + 1 / 2 : ℚ))) * (oddFact m : ℚ) * (j.factorial : ℚ) =
-      (2 : ℚ) ^ j * (oddFact (m + j) : ℚ) := by
+    PowerSeries.coeff j (binomFactor (-(m + 1 / 2 : ℚ))) * ((2 * m - 1).doubleFactorial : ℚ) *
+        (j.factorial : ℚ) =
+      (2 : ℚ) ^ j * ((2 * (m + j) - 1).doubleFactorial : ℚ) := by
   simp only [binomFactor, PowerSeries.coeff_rescale, PowerSeries.binomialSeries_coeff,
     smul_eq_mul, mul_one]
   induction j with
@@ -298,24 +296,27 @@ private theorem coeff_binomFactor (m j : ℕ) :
     have hc : ((j : ℚ) + 1) * Ring.choose r (j + 1) = Ring.choose r j * (r - j) := by
       simpa [Nat.choose_succ_self_right, nsmul_eq_mul, Nat.cast_add] using
         Ring.choose_smul_choose r (Nat.le_succ j)
-    have hf : (oddFact (m + (j + 1)) : ℚ) =
-        oddFact (m + j) * (2 * ((m : ℚ) + j) + 1) := by
-      simp only [oddFact, ← Nat.add_assoc, prod_range_succ, Nat.cast_mul, Nat.cast_add,
-        Nat.cast_ofNat, Nat.cast_one]
+    have hf : ((2 * (m + (j + 1)) - 1).doubleFactorial : ℚ) =
+        (2 * (m + j) - 1).doubleFactorial * (2 * ((m : ℚ) + j) + 1) := by
+      rw [← Nat.add_assoc, Nat.doubleFactorial_two_mul_succ_sub_one]
+      push_cast
+      ring
     change (-4 : ℚ) ^ (j + 1) * Ring.choose r (j + 1) * _ * _ = _
     rw [hf, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ, pow_succ, pow_succ]
     change (-4 : ℚ) ^ j * (-4) * Ring.choose r (j + 1) * _ * (((j : ℚ) + 1) * _) = _
     calc
-      _ = (-4 : ℚ) ^ j * (oddFact m : ℚ) * (j.factorial : ℚ) * (-4) *
+      _ = (-4 : ℚ) ^ j * ((2 * m - 1).doubleFactorial : ℚ) * (j.factorial : ℚ) * (-4) *
           (((j : ℚ) + 1) * Ring.choose r (j + 1)) := by ring
       _ = 2 * (2 * ((m : ℚ) + j) + 1) *
-          ((-4 : ℚ) ^ j * Ring.choose r j * (oddFact m : ℚ) * (j.factorial : ℚ)) := by
+          ((-4 : ℚ) ^ j * Ring.choose r j * ((2 * m - 1).doubleFactorial : ℚ) *
+            (j.factorial : ℚ)) := by
             rw [hc]
             dsimp [r]
             ring
       _ = _ := by dsimp [r]; rw [ih]; ring
 
-private noncomputable def weightQ (s i : ℕ) : ℚ :=
+/-- The weight of the `i`-th term of `closedCoeff s k`; `weightQ_formula` makes it explicit. -/
+@[no_expose] noncomputable def weightQ (s i : ℕ) : ℚ :=
   (denomQ s)⁻¹ * (integerWeight s i : ℚ) * 2 ^ i
 
 -- Collect all powers of `1 - 4X` over one denominator.
@@ -351,11 +352,12 @@ private theorem numerator_expansion (s : ℕ) :
 
 -- The remaining assertion about the counting series can be checked coefficientwise, entirely
 -- in rational arithmetic and without divisions by possibly vanishing polynomial factors.
-private noncomputable def closedCoeff (s k : ℕ) : ℚ :=
+/-- The finite sum, with weights `weightQ s i`, on the right-hand side of `pairing_closed_coeff`. -/
+noncomputable def closedCoeff (s k : ℕ) : ℚ :=
   ∑ i ∈ range (s + 1),
     let m := 2 * (s + 1) + i
-    if m ≤ k then weightQ s i * ((2 : ℚ) ^ (k - m) * (oddFact k : ℚ) /
-      ((oddFact m : ℚ) * ((k - m).factorial : ℚ))) else 0
+    if m ≤ k then weightQ s i * ((2 : ℚ) ^ (k - m) * ((2 * k - 1).doubleFactorial : ℚ) /
+      (((2 * m - 1).doubleFactorial : ℚ) * ((k - m).factorial : ℚ))) else 0
 
 private theorem coeff_numerator_series (s k : ℕ) :
     PowerSeries.coeff k (PowerSeries.X ^ (2 * (s + 1)) * (directNumerator s : PowerSeries ℚ) *
@@ -370,7 +372,8 @@ private theorem coeff_numerator_series (s k : ℕ) :
   by_cases hm : m ≤ k
   · rw [ite_eq_left hm, ite_eq_left hm]
     congr 1
-    apply (eq_div_iff (mul_ne_zero (by exact_mod_cast (oddFact_pos m).ne') (by positivity))).2
+    apply (eq_div_iff
+      (mul_ne_zero (by exact_mod_cast (Nat.doubleFactorial_pos _).ne') (by positivity))).2
     rw [← mul_assoc]
     simpa only [Nat.add_sub_of_le hm] using coeff_binomFactor m (k - m)
   · simp [hm, m] at *
@@ -595,7 +598,7 @@ private theorem row_zero (k : ℕ) (hk : 0 < k) : (row k).eval 0 = 0 := by
     omega⟩
   simp
 
-private theorem row_one (k : ℕ) (hk : 0 < k) : (row k).eval 1 = oddFact k := by
+private theorem row_one (k : ℕ) (hk : 0 < k) : (row k).eval 1 = (2 * k - 1).doubleFactorial := by
   classical
   have hf : pairingPerms k = univ.filter (fun a : DartPerm k => isMatching a) := by
     ext a
@@ -716,15 +719,15 @@ private theorem chromatic_step (k n : ℕ) :
   simp [D, binWeight]
 
 private theorem colored_enumeration (k N : ℕ) (hk : 0 < k) :
-    (row k).eval (N : ℤ) = oddFact k * chromatic k N := by
+    (row k).eval (N : ℤ) = (2 * k - 1).doubleFactorial * chromatic k N := by
   have h₀ : chromatic k 0 = 0 := by simp [chromatic]
   have h₁ : chromatic k 1 = 1 := by
     rw [chromatic, sum_eq_single_of_mem 0 (mem_range.mpr (by omega))]
     · simp [binWeight]
     · intro i _ hi
       simp [Nat.choose_eq_zero_of_lt (by omega : 1 < i + 1)]
-  suffices h : ∀ n : ℕ, (row k).eval (n : ℤ) = oddFact k * chromatic k n ∧
-      (row k).eval ((n : ℤ) + 1) = oddFact k * chromatic k (n + 1) from (h N).1
+  suffices h : ∀ n : ℕ, (row k).eval (n : ℤ) = (2 * k - 1).doubleFactorial * chromatic k n ∧
+      (row k).eval ((n : ℤ) + 1) = (2 * k - 1).doubleFactorial * chromatic k (n + 1) from (h N).1
   intro n
   induction n with
   | zero => simp [row_zero k hk, row_one k hk, h₀, h₁]
@@ -736,7 +739,7 @@ private theorem colored_enumeration (k N : ℕ) (hk : 0 < k) :
     rw [ih.1, ih.2] at h
     push_cast
     apply mul_left_cancel₀ (show (n : ℤ) + 1 ≠ 0 by positivity)
-    linear_combination -h - (oddFact k : ℤ) * chromatic_step k n
+    linear_combination -h - ((2 * k - 1).doubleFactorial : ℤ) * chromatic_step k n
 
 section Moments
 
@@ -829,8 +832,9 @@ private theorem cayley_moment_step (k n : ℕ) :
 
 private theorem color_moment (k N : ℕ) (hk : 0 < k) :
     2 * (((row k).eval (N : ℤ) : ℤ) : ℚ) =
-      oddFact k * PowerSeries.coeff (k + 1) (cayley ^ N) := by
-  have hc (n : ℕ) : (((row k).eval (n : ℤ) : ℤ) : ℚ) = oddFact k * (chromatic k n : ℚ) := by
+      (2 * k - 1).doubleFactorial * PowerSeries.coeff (k + 1) (cayley ^ N) := by
+  have hc (n : ℕ) : (((row k).eval (n : ℤ) : ℤ) : ℚ) =
+      (2 * k - 1).doubleFactorial * (chromatic k n : ℚ) := by
     exact_mod_cast colored_enumeration k n hk
   suffices h : ∀ n : ℕ, (2 : ℚ) * (chromatic k n : ℚ) =
       PowerSeries.coeff (k + 1) (cayley ^ n) ∧
@@ -843,7 +847,8 @@ private theorem color_moment (k N : ℕ) (hk : 0 < k) :
     · simp [chromatic]
     · have h1 := hc 1
       simp [row_one k hk] at h1
-      have ho : (oddFact k : ℚ) ≠ 0 := by exact_mod_cast (oddFact_pos k).ne'
+      have ho : ((2 * k - 1).doubleFactorial : ℚ) ≠ 0 := by
+        exact_mod_cast (Nat.doubleFactorial_pos _).ne'
       have h' : (chromatic k 1 : ℚ) = 1 := by apply mul_left_cancel₀ ho; simpa using h1.symm
       simp [h', cayley]
   | succ n ih =>
@@ -885,9 +890,11 @@ private theorem exp_color_coeff (N n : ℕ) :
 
 private theorem face_moment (k v : ℕ) (hk : 0 < k) (hv : v ≤ k + 1) :
     2 * ((facePolynomial k).coeff v : ℚ) =
-      oddFact k * (v.factorial : ℚ)⁻¹ * PowerSeries.coeff (k + 1) (oddLog ^ v) := by
+      (2 * k - 1).doubleFactorial * (v.factorial : ℚ)⁻¹ *
+        PowerSeries.coeff (k + 1) (oddLog ^ v) := by
   let F := (row k).map (Int.castRingHom ℚ)
-  let a (j : ℕ) : ℚ := oddFact k * (j.factorial : ℚ)⁻¹ * PowerSeries.coeff (k + 1) (oddLog ^ j)
+  let a (j : ℕ) : ℚ :=
+    (2 * k - 1).doubleFactorial * (j.factorial : ℚ)⁻¹ * PowerSeries.coeff (k + 1) (oddLog ^ j)
   let P : Polynomial ℚ := ∑ j ∈ range (k + 2), monomial j (a j)
   have h : C 2 * F - P = 0 := by
     apply Polynomial.eq_zero_of_infinite_isRoot
@@ -913,7 +920,8 @@ private theorem face_moment (k v : ℕ) (hk : 0 < k) (hv : v ≤ k + 1) :
     Int.cast_natCast, a] using hc
 
 -- Separate the odd power series into its linear term and a series in the square.
-private noncomputable def tailH : PowerSeries ℚ := PowerSeries.mk fun n => (2 * (n : ℚ) + 3)⁻¹
+/-- The power series `∑ n, xⁿ / (2n + 3)` with rational coefficients. -/
+noncomputable def tailH : PowerSeries ℚ := PowerSeries.mk fun n => (2 * (n : ℚ) + 3)⁻¹
 
 private theorem oddLog_factor : oddLog = PowerSeries.C (2 : ℚ) *
     (T * PowerSeries.subst (T ^ 2) (1 + T * tailH)) := by
@@ -1009,8 +1017,10 @@ private theorem harmonic_power (s n j : ℕ) (hj : j ≤ s) :
   simpa only [I, ← Polynomial.coe_pow, ← Polynomial.map_pow, Polynomial.coeff_coe, coeff_map,
     Nat.coe_castRingHom, mul_pow, ← map_pow, PowerSeries.coeff_C_mul] using h
 
-private theorem weightQ_formula (s i : ℕ) (hi : i ≤ s) : weightQ s i =
-    (oddFact (2 * (s + 1) + i) : ℚ) * 2 ^ i * PowerSeries.coeff (s - i) (tailH ^ (i + 1)) /
+/-- For `i ≤ s`, `weightQ s i = (2(2s + 2 + i) - 1)!! * 2^i * [x^(s-i)] tailH^(i+1) / (i+1)!`. -/
+theorem weightQ_formula (s i : ℕ) (hi : i ≤ s) : weightQ s i =
+    ((2 * (2 * (s + 1) + i) - 1).doubleFactorial : ℚ) * 2 ^ i *
+        PowerSeries.coeff (s - i) (tailH ^ (i + 1)) /
       ((i + 1).factorial : ℚ) := by
   have hf : (i + 1).factorial ∣ (s + 1).factorial := Nat.factorial_dvd_factorial (by omega)
   have hd : (den s : ℚ) ≠ 0 := by exact_mod_cast (den_pos s).ne'
@@ -1022,7 +1032,8 @@ private theorem weightQ_formula (s i : ℕ) (hi : i ≤ s) : weightQ s i =
     harmonic_power s (i + 1) (s - i) (Nat.sub_le ..), hpow]
   field_simp
 
-private theorem pairing_closed_coeff (s k : ℕ) :
+/-- The number of genus-`(s + 1)` set partitions of `2k` points into pairs is `closedCoeff s k`. -/
+theorem pairing_closed_coeff (s k : ℕ) :
     (partitionGenusCount (2 * k) (Multiset.replicate k 2) (s + 1) : ℚ) = closedCoeff s k := by
   by_cases h : 2 * (s + 1) ≤ k
   · obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le h
@@ -1052,7 +1063,8 @@ private theorem pairing_closed_coeff (s k : ℕ) :
       have hp : (2 : ℚ) ^ l = 2 ^ i * 2 ^ (l - i) := by
         rw [← pow_add, show i + (l - i) = l by omega]
       rw [heq, pow_succ (2 : ℚ) l, hp, hq]
-      have hom : (oddFact (2 * (s + 1) + i) : ℚ) ≠ 0 := by exact_mod_cast (oddFact_pos _).ne'
+      have hom : ((2 * (2 * (s + 1) + i) - 1).doubleFactorial : ℚ) ≠ 0 := by
+        exact_mod_cast (Nat.doubleFactorial_pos _).ne'
       field_simp [hom]
     · simp [show ¬2 * (s + 1) + i ≤ 2 * (s + 1) + l by omega,
         Nat.choose_eq_zero_of_lt (by omega : l + 1 < i + 1)]

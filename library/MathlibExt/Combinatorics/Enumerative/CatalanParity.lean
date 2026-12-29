@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Data.ZMod.Basic
+import MathlibExt.Data.Nat.Factorial.DoubleFactorial
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -220,9 +221,10 @@ public theorem four_not_dvd_central_binom_iff {n : ℕ} (hn : 0 < n) :
     rw [hk,digits_two_sum_eq_one_of_pow]; decide⟩
 
 -- P(n) is the product of the first n positive odd numbers.
-private def oddProduct : ℕ → ℕ
-  | 0 => 1
-  | n+1 => (2*n+1)*oddProduct n
+private def oddProduct (n : ℕ) : ℕ := Nat.doubleFactorial (2*n-1)
+
+private lemma oddProduct_succ (n : ℕ) : oddProduct (n+1) = (2*n+1)*oddProduct n :=
+  Nat.doubleFactorial_two_mul_succ_sub_one n
 
 private lemma factorial_split (n : ℕ) :
     (2*n).factorial = 2^n * n.factorial * oddProduct n := by
@@ -230,7 +232,7 @@ private lemma factorial_split (n : ℕ) :
   | zero => rfl
   | succ n ih =>
     rw [show 2*(n+1) = 2*n+1+1 by omega, Nat.factorial_succ,Nat.factorial_succ,ih,
-      Nat.factorial_succ,oddProduct,pow_succ]; ring
+      Nat.factorial_succ,oddProduct_succ,pow_succ]; ring
 
 private lemma binom_factor (n : ℕ) : n.centralBinom * n.factorial = 2^n * oddProduct n := by
   apply Nat.mul_right_cancel (Nat.factorial_pos n)
@@ -266,14 +268,14 @@ private lemma oddProd_sq (n : ℕ) : (oddProduct n : ZMod 8)^2 = 1 := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [oddProduct,Nat.cast_mul,mul_pow,ih,mul_one]; push_cast
+    rw [oddProduct_succ,Nat.cast_mul,mul_pow,ih,mul_one]; push_cast
     exact (show ∀ x : ZMod 8, (2*x+1)^2=1 by decide) _
 
 private lemma oddProd_double (n : ℕ) : (oddProduct (2*n) : ZMod 8) = 3^n := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [show 2*(n+1)=2*n+1+1 by omega,oddProduct,oddProduct]; push_cast
+    rw [show 2*(n+1)=2*n+1+1 by omega,oddProduct_succ,oddProduct_succ]; push_cast
     rw [ih,pow_succ]
     have h := (show ∀ x : ZMod 8, (2*(2*x+1)+1)*(2*(2*x)+1)=3 by decide) (n:ZMod 8)
     linear_combination (3:ZMod 8)^n*h

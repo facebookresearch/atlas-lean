@@ -13,7 +13,6 @@ Li and Reidys (2016) count `r`-canonical topological RNA structures of genus `g`
 arc-length `λ` by their bivariate generating function `𝐃_g(x, y) = ∑ d_g(n, l) xⁿ yˡ`
 (`Domains.Biology.ComputationalBiology.TopologicalRNAStructures.genFun`). This file states:
 
-* for `g ≥ 1`, the Huang–Reidys form of the shape series `𝐒_g` (Theorem 4);
 * for `g, λ, r ≥ 1` with `λ ≤ r + 1`: the central
   limit theorem with speed `O(n^{-1/2})` for the number of arcs of a uniformly random genus-`g`
   structure (Theorem 9).
@@ -28,6 +27,8 @@ The genus-`0` functional equation `(x²y)^r 𝐃_0² - 𝐁 𝐃_0 + 𝐀 = 0` f
 (Theorem 5, equation (3)) is proved in
 `Domains.Biology.ComputationalBiology.TopologicalRNAStructuresGenusZero`. The shape decomposition is
 proved in `Domains.Biology.ComputationalBiology.TopologicalRNAStructuresShapeDecomposition`.
+The Huang–Reidys form of the shape series `𝐒_g` for `g ≥ 1` (Theorem 4) is proved in
+`Domains.Biology.ComputationalBiology.TopologicalRNAStructuresShapeFormula`.
 The singular expansion of `𝐃_g` and the asymptotics of its coefficients (Theorem 8) are proved in
 `Domains.Biology.ComputationalBiology.TopologicalRNAStructuresSingularExpansion`.
 The Harer–Zagier form of
@@ -55,18 +56,6 @@ namespace WantedExt.Biology.ComputationalBiology.TopologicalRNAStructuresWanted
 
 open Domains.Biology.ComputationalBiology.TopologicalRNAStructures MetaMathlibExt.HarerZagier
   Filter Topology
-
-/-- **Shapes are counted by the Huang–Reidys polynomial** (Li–Reidys 2016, Theorem 4): for
-`g ≥ 1`, the
-generating function of shapes of genus `g` is
-`𝐒_g(x) = ∑_{n=2g}^{3g-1} κ_g(n) xⁿ (1 + x)^{n+1}`, that is
-`shapeSeries g = shapeFormula g`.
-
-Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
-arXiv:1606.06956 (2016), Theorem 4, attributed there to F. Huang and C. M. Reidys, *Shapes of
-topological RNA structures*, Math. Biosci. 270 (2015). -/
-public theorem_wanted shapeSeries_eq_shapeFormula {g : ℕ} (hg : 1 ≤ g) :
-    shapeSeries g = (shapeFormula g : PowerSeries ℚ)
 
 /-- **Central limit theorem for the number of arcs** (Li–Reidys 2016, Theorem 9, equations (12)
 and (13)): let `g ≥ 1`, `λ ≥ 1`, `r ≥ 1` and `λ ≤ r + 1`, and let `𝕐_{g,n}` be the number of
