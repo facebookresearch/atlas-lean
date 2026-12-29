@@ -4,6 +4,7 @@ Problems complete for classes other than NP: P (circuit value), NL (s-t connecti
 
 - [Circuit value problem](circuit-value-problem/README.md)
 - [Directed s-t connectivity](directed-s-t-connectivity/README.md)
+- [Existential theory of the reals](existential-theory-of-the-reals/README.md)
 - [Generalized geography](generalized-geography/README.md)
 - [PPAD and the END-OF-THE-LINE problem](ppad-and-the-end-of-the-line-problem/README.md)
 - [Quantified Boolean formulas with bounded alternation](quantified-boolean-formulas-with-bounded-alterna/README.md)
