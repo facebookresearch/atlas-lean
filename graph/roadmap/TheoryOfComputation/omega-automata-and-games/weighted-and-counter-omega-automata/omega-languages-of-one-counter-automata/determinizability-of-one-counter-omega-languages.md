@@ -15,7 +15,7 @@ Both problems are also $\Pi^1_2$-complete for Büchi pushdown automata (Corollar
 
 ## Proof depends on
 
-- [Regularity of real-time Büchi one-counter ω-languages is Π¹₂-complete](regularity-of-one-counter-omega-languages.md)
+- [Regularity of real-time Büchi one-counter ω-languages is Π¹₂-hard](regularity-of-one-counter-omega-languages-is-pi12-hard.md)
 
 ## Expansion
 
