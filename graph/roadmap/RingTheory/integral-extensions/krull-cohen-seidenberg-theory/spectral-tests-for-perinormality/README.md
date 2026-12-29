@@ -2,6 +2,9 @@
 
 Perinormality asks which local overrings satisfying going-down can occur inside a fraction field. For a universally catenary domain, contraction of prime ideals tests the property one localization at a time. When a local domain of dimension at least two has a proper minimal normalization, the test reduces to whether that normalization has just one maximal ideal.
 
+- [Primes containing the generator of a simple extension inside the fraction field](primes-containing-the-generator-of-a-simple-extension.md)
+- [The normalization under (R₁) is an intersection of discrete valuation rings](normalization-as-an-intersection-of-valuation-rings.md)
+- [Going-down rings between a domain and its normalization](going-down-rings-inside-the-normalization.md)
 - [Perinormality tested by contraction of prime ideals](contraction-after-localization.md)
 - [Localizing a ring inclusion at a set meeting a common ideal](inverting-a-common-ideal-element.md)
 - [Principal and prime localizations off a common ideal](localizations-off-a-common-ideal.md)
