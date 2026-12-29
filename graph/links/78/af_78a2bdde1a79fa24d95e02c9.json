@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/residual-properties-of-free-groups/exists-finite-monoid-hom-not-mem-image-m.md"}], "id": "af_78a2bdde1a79fa24d95e02c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeGroup.exists_finite_monoidHom_notMem_image_mul"}}]}
