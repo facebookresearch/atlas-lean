@@ -10,6 +10,7 @@ Deciding whether a multiplayer game on a finite graph, stochastic or concurrent,
 - [An infinite two-counter computation yields a pure equilibrium of the simulation game won by player 0](infinite-computation-gives-pure-equilibrium.md)
 - [An equilibrium of the simulation game won by player 0 yields an infinite two-counter computation](equilibrium-won-by-player-0-gives-infinite-computation.md)
 - [Finite-state Nash equilibria with constrained payoff are undecidable](finite-state-nash-equilibria-with-constrained-pa.md)
+- [Two-counter halting reduces to qualitative FinNE and PureFinNE](two-counter-halting-to-finite-state-equilibria.md)
 - [Concurrent limit-average games and their Nash equilibria](concurrent-limit-average-games-and-their-nash-eq.md)
 - [Concurrent limit-average game model](concurrent-limit-average-game-model/README.md)
 - [Turn-based limit-average games have Nash equilibria](turn-based-has-nash-equilibrium.md)

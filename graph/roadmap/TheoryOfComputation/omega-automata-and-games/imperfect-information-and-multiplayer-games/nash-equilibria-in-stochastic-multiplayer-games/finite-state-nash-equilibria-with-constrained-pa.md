@@ -28,15 +28,8 @@ finite Markov chain and finitely many finite Markov decision processes; the plai
 - [Infinite two-counter computations reduce to Nash equilibria of simple stochastic multiplayer games](two-counter-reduction-to-nash-equilibria.md)
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-The proof reduces the halting problem for two-counter machines, which is recursively enumerable, so this time the reduction
-goes from halting rather than from non-halting. It modifies the game of the construction for NE by adding a third counter,
-with four more players checking its updates, that must be incremented at every step; it also replaces the gadget of a halting
-state and adds a new instruction $\mathrm{halt}$ with its own counter gadget. If the machine does not halt, a Nash
-equilibrium in which player $0$ wins almost surely must follow the infinite computation and increment the new counter forever,
-which needs infinite memory. If the machine halts, the equilibrium built as for NE can be implemented with finite memory.
+- [Two-counter halting reduces to qualitative FinNE and PureFinNE](two-counter-halting-to-finite-state-equilibria.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
