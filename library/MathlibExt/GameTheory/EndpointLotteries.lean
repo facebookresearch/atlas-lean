@@ -126,11 +126,6 @@ private theorem pure_col (μ : ProbabilityMeasure I) (y : I) :
   change (∫ x : I, ∫ z : I, |(x : ℝ) - z| ∂Measure.dirac y ∂(μ : Measure I)) = _
   simp only [integral_dirac]
 
-private theorem pure_row (ν : ProbabilityMeasure I) (x : I) :
-    expectedGain distanceGain (pure x) ν = ∫ y : I, |(x : ℝ) - y| ∂(ν : Measure I) := by
-  rw [expectedGain_distance]
-  exact integral_dirac _ _
-
 private theorem integral_one_sub (ν : ProbabilityMeasure I) :
     (∫ y : I, 1 - (y : ℝ) ∂(ν : Measure I)) = 1 - ∫ y : I, (y : ℝ) ∂(ν : Measure I) := by
   rw [integral_sub (integrable_const _) (int_cont continuous_subtype_val)]; simp
