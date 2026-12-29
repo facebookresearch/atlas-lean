@@ -79,17 +79,6 @@ theorem STr.restriction {blocked : List Name} {process process' : StaticProcess 
       exact _root_.Cslib.LTS.STr.tr (τSTr.restriction hprefix)
         (.restrict hvis allowed) (τSTr.restriction hsuffix)
 
-private theorem relabelAction_ne_tau {rename : Relabelling Name} {action : Label Name}
-    (hne : action ≠ .tau) : relabelAction rename action ≠ .tau := by
-  cases action with
-  | tau => exact False.elim (hne rfl)
-  | input name =>
-      cases hrename : rename.apply name <;>
-        simp [relabelAction, hrename, VisibleLabel.toLabel]
-  | output name =>
-      cases hrename : rename.apply name <;>
-        simp [relabelAction, hrename, VisibleLabel.complement, VisibleLabel.toLabel]
-
 /-- Relabelling maps weak transitions, including all silent preparation and
 cleanup steps. -/
 theorem STr.relabelling {rename : Relabelling Name}
