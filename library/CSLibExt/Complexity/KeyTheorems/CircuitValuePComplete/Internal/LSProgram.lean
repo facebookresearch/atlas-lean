@@ -351,20 +351,79 @@ private def pushDepth : LSStmt k Λ σ → ℕ
   | .branch _ t e => max (pushDepth t) (pushDepth e)
   | .goto _ | .halt => 0
 
+-- The interpreter reaches a configuration representing `d` within `T` steps, keeping every
+-- work-tape head in `[-1, B]` throughout the run, including both endpoints.
+private def RunsTo {input : List Bool} (c : Cfg k Bool (Control k Λ σ) input)
+    (d : LSCfg k Λ σ input) (T B : ℕ) : Prop :=
+  let tm := machine M start initial
+  ∃ t ≤ T, Represents M d (tm.runFrom c t) ∧
+    ∀ τ ≤ t, ∀ j, (-1 : ℤ) ≤ (tm.runFrom c τ).workTapePos j ∧
+      (tm.runFrom c τ).workTapePos j ≤ B
+
+section
+
+variable {M start initial} {input : List Bool} {d : LSCfg k Λ σ input}
+  {S : Fin k → List Bool} {T B H : ℕ}
+
+private theorem Stacks.bounds {Q : Type} {c : Cfg k Bool Q input}
+    (hs : Stacks S c) (hH : ∀ j, (S j).length ≤ H) (P : ℕ) (j : Fin k) :
+    (-1 : ℤ) ≤ c.workTapePos j ∧ c.workTapePos j ≤ ↑(H + P) := by
+  rw [workTapePos_of_stacks hs j]
+  have := hH j
+  omega
+
+private theorem RunsTo.mono {c : Cfg k Bool (Control k Λ σ) input} {T' B' : ℕ}
+    (h : RunsTo M start initial c d T B)
+    (ht : T ≤ T') (hb : B ≤ B') : RunsTo M start initial c d T' B' := by
+  obtain ⟨t, ht', hr, hsp⟩ := h
+  refine ⟨t, ht'.trans ht, hr, fun τ hτ j => ?_⟩
+  exact (hsp τ hτ j).imp_right fun hpos => hpos.trans (Int.ofNat_le.mpr hb)
+
+private theorem RunsTo.prepend {c : Cfg k Bool (Control k Λ σ) input}
+    (hc : ∀ j, (-1 : ℤ) ≤ c.workTapePos j ∧ c.workTapePos j ≤ B)
+    (h : RunsTo M start initial ((machine M start initial).step c) d T B) :
+    RunsTo M start initial c d (1 + T) B := by
+  obtain ⟨t, ht, hr, hsp⟩ := h
+  refine ⟨t + 1, by omega, hr, fun τ hτ j => ?_⟩
+  cases τ with
+  | zero => exact hc j
+  | succ τ => exact hsp τ (Nat.le_of_succ_le_succ hτ) j
+
+-- Both peek and pop spend their intermediate step with one head lowered to the stack top.
+private theorem RunsTo.prepend_read {c : Cfg k Bool (Control k Λ σ) input}
+    {i : Fin k} {P : ℕ} (hs : Stacks S c)
+    (hH : ∀ j, (S j).length ≤ H) (htop : AtTop i S ((machine M start initial).step c))
+    (h : RunsTo M start initial ((machine M start initial).runFrom c 2) d T (H + P)) :
+    RunsTo M start initial c d (2 + T) (H + P) := by
+  rw [show 2 + T = 1 + (1 + T) by omega]
+  refine RunsTo.prepend (hs.bounds hH P) (RunsTo.prepend (fun j => ?_) h)
+  rw [workTapePos_of_atTop htop j]
+  have := hH j
+  split_ifs <;> omega
+
+private theorem run_jump {c : Cfg k Bool (Control k Λ σ) input}
+    {p : Fin (input.length + 2)} {o : List Bool} (l : Option Λ) (v : σ)
+    (hp : c.inputPos = p) (hs : Stacks S c) (ho : c.output = o) (hH : ∀ j, (S j).length ≤ H)
+    (hstep : (machine M start initial).step c = (jump (entry M l v)).apply c) :
+    RunsTo M start initial c ⟨l, v, p, S, o⟩ 1 H := by
+  have hr : Represents M ⟨l, v, p, S, o⟩ ((machine M start initial).step c) := by
+    rw [hstep]
+    exact ⟨rfl, by simpa [Action.apply, jump] using hp, jump_stacks _ hs,
+      by simpa [Action.apply, jump] using ho⟩
+  refine ⟨1, le_rfl, hr, fun τ hτ j => ?_⟩
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hτ with rfl | rfl
+  · exact hs.bounds hH 0 j
+  · exact hr.2.2.1.bounds hH 0 j
+
+end
+
 private theorem run_stmt {input : List Bool} (H : ℕ) (s : LSStmt k Λ σ) (v : σ)
     (p : Fin (input.length + 2)) (S : Fin k → List Bool) (o : List Bool)
     (c : Cfg k Bool (Control k Λ σ) input)
     (hq : c.state = some (.eval s v)) (hp : c.inputPos = p) (hs : Stacks S c) (ho : c.output = o)
     (hH : ∀ j, (S j).length ≤ H) :
-    ∃ t ≤ cost s,
-      let d := (machine M start initial).runFrom c t
-      Represents M (stepAux s v p S o) d ∧
-      ∀ τ ≤ t, ∀ j, (-1 : ℤ) ≤ ((machine M start initial).runFrom c τ).workTapePos j ∧
-        ((machine M start initial).runFrom c τ).workTapePos j ≤ (H + pushDepth s : ℤ) := by
+    RunsTo M start initial c (stepAux s v p S o) (cost s) (H + pushDepth s) := by
   let tm := machine M start initial
-  change ∃ t ≤ cost s, Represents M (stepAux s v p S o) (tm.runFrom c t) ∧
-    ∀ τ ≤ t, ∀ j, (-1 : ℤ) ≤ (tm.runFrom c τ).workTapePos j ∧
-      (tm.runFrom c τ).workTapePos j ≤ (H + pushDepth s : ℤ)
   induction s generalizing H v p S o c with
   | push i f s ih =>
     have hstep := step_eq M start initial hq
@@ -376,20 +435,12 @@ private theorem run_stmt {input : List Bool} (H : ℕ) (s : LSStmt k Λ σ) (v :
       by_cases hji : j = i
       · subst j; simp; have := hH i; omega
       · simp [update_of_ne hji]; have := hH j; omega
-    obtain ⟨t, ht, hr, hsp⟩ := ih (H + 1) v p (update S i (f v :: S i)) o (tm.step c)
+    rw [cost, pushDepth]
+    refine RunsTo.prepend (hs.bounds hH _) ?_
+    rw [← Nat.add_assoc]
+    exact ih (H + 1) v p (update S i (f v :: S i)) o (tm.step c)
       (by rw [hstep]; rfl) (by rw [hstep]; simpa [Action.apply] using hp) hd
       (by rw [hstep]; simpa [Action.apply] using ho) hH'
-    refine ⟨1 + t, Nat.add_le_add_left ht 1, ?_, fun τ hτ j => ?_⟩
-    · rw [MultiTapeTM.runFrom_add]; exact hr
-    · cases τ with
-      | zero =>
-        rw [Cslib.Turing.MultiTapeTM.runFrom_zero, workTapePos_of_stacks hs j]
-        have := hH j; omega
-      | succ τ' =>
-        rw [Cslib.Turing.MultiTapeTM.runFrom_succ']
-        have h1 := hsp τ' (by omega) j
-        simp only [pushDepth] at h1 ⊢
-        omega
   | peek i f s ih =>
     have h1 := step_eq M start initial hq
     rw [tr] at h1
@@ -400,24 +451,10 @@ private theorem run_stmt {input : List Bool} (H : ℕ) (s : LSStmt k Λ σ) (v :
     rw [tr, top_symbol htop] at h2
     have hd := restore_stacks htop (some (.eval s (f v (S i).head?)))
     rw [← h2] at hd
-    obtain ⟨t, ht, hr, hsp⟩ := ih H (f v (S i).head?) p S o (tm.step (tm.step c))
+    refine RunsTo.prepend_read hs hH htop ?_
+    exact ih H (f v (S i).head?) p S o (tm.step (tm.step c))
       (by rw [h2]; rfl) (by rw [h2, Action.apply_inputPos, h1]; simpa [Action.apply] using hp)
       hd (by rw [h2, Action.apply_output, h1]; simpa [Action.apply] using ho) hH
-    refine ⟨2 + t, Nat.add_le_add_left ht 2, ?_, fun τ hτ j => ?_⟩
-    · rw [MultiTapeTM.runFrom_add, show tm.runFrom c 2 = tm.step (tm.step c) from rfl]; exact hr
-    · match τ with
-      | 0 =>
-        rw [Cslib.Turing.MultiTapeTM.runFrom_zero, workTapePos_of_stacks hs j]
-        have := hH j; omega
-      | 1 =>
-        change (-1 : ℤ) ≤ (tm.step c).workTapePos j ∧ (tm.step c).workTapePos j ≤ _
-        rw [workTapePos_of_atTop htop j]
-        have := hH j
-        split_ifs <;> omega
-      | τ' + 2 =>
-        rw [show τ' + 2 = 2 + τ' by omega, MultiTapeTM.runFrom_add,
-          show tm.runFrom c 2 = tm.step (tm.step c) from rfl]
-        exact hsp τ' (by omega) j
   | pop i f s ih =>
     have h1 := step_eq M start initial hq
     rw [tr] at h1
@@ -433,95 +470,49 @@ private theorem run_stmt {input : List Bool} (H : ℕ) (s : LSStmt k Λ σ) (v :
       by_cases hji : j = i
       · subst j; simp; have := hH i; omega
       · simp [update_of_ne hji, hH j]
-    obtain ⟨t, ht, hr, hsp⟩ := ih H (f v (S i).head?) p (update S i (S i).tail) o
+    refine RunsTo.prepend_read hs hH htop ?_
+    exact ih H (f v (S i).head?) p (update S i (S i).tail) o
       (tm.step (tm.step c)) (by rw [h2, top_symbol htop]; rfl)
       (by rw [h2, Action.apply_inputPos, h1]; simpa [Action.apply] using hp)
       hd (by rw [h2, Action.apply_output, h1]; simpa [Action.apply] using ho) hH'
-    refine ⟨2 + t, Nat.add_le_add_left ht 2, ?_, fun τ hτ j => ?_⟩
-    · rw [MultiTapeTM.runFrom_add, show tm.runFrom c 2 = tm.step (tm.step c) from rfl]; exact hr
-    · match τ with
-      | 0 =>
-        rw [Cslib.Turing.MultiTapeTM.runFrom_zero, workTapePos_of_stacks hs j]
-        have := hH j; omega
-      | 1 =>
-        change (-1 : ℤ) ≤ (tm.step c).workTapePos j ∧ (tm.step c).workTapePos j ≤ _
-        rw [workTapePos_of_atTop htop j]
-        have := hH j
-        split_ifs <;> omega
-      | τ' + 2 =>
-        rw [show τ' + 2 = 2 + τ' by omega, MultiTapeTM.runFrom_add,
-          show tm.runFrom c 2 = tm.step (tm.step c) from rfl]
-        exact hsp τ' (by omega) j
   | readIn f s ih =>
     have hstep := step_eq M start initial hq
     rw [tr] at hstep
     have hd := jump_stacks (some (.eval s (f v c.inputSymbol))) hs
     rw [← hstep] at hd
     have hsym : c.inputSymbol = inSym input p := by rw [← hp, inSym_eq_inputSymbol]
-    obtain ⟨t, ht, hr, hsp⟩ := ih H (f v (inSym input p)) p S o (tm.step c)
+    refine RunsTo.prepend (hs.bounds hH _) ?_
+    exact ih H (f v (inSym input p)) p S o (tm.step c)
       (by rw [hstep, hsym]; rfl) (by rw [hstep]; simpa [Action.apply, jump] using hp) hd
       (by rw [hstep]; simpa [Action.apply, jump] using ho) hH
-    refine ⟨1 + t, Nat.add_le_add_left ht 1, ?_, fun τ hτ j => ?_⟩
-    · rw [MultiTapeTM.runFrom_add]; exact hr
-    · cases τ with
-      | zero =>
-        rw [Cslib.Turing.MultiTapeTM.runFrom_zero, workTapePos_of_stacks hs j]
-        have := hH j; omega
-      | succ τ' =>
-        rw [Cslib.Turing.MultiTapeTM.runFrom_succ']
-        exact hsp τ' (by omega) j
   | moveIn d s ih =>
     have hstep := step_eq M start initial hq
     rw [tr] at hstep
     have hd : Stacks S (tm.step c) := by
       intro j; rw [hstep]; simpa [Action.apply] using hs j
-    obtain ⟨t, ht, hr, hsp⟩ := ih H v (moveInputPos p d) S o (tm.step c)
+    refine RunsTo.prepend (hs.bounds hH _) ?_
+    exact ih H v (moveInputPos p d) S o (tm.step c)
       (by rw [hstep]; rfl)
       (by rw [hstep]; simpa [Action.apply] using congrArg (moveInputPos · d) hp)
       hd (by rw [hstep]; simpa [Action.apply] using ho) hH
-    refine ⟨1 + t, Nat.add_le_add_left ht 1, ?_, fun τ hτ j => ?_⟩
-    · rw [MultiTapeTM.runFrom_add]; exact hr
-    · cases τ with
-      | zero =>
-        rw [Cslib.Turing.MultiTapeTM.runFrom_zero, workTapePos_of_stacks hs j]
-        have := hH j; omega
-      | succ τ' =>
-        rw [Cslib.Turing.MultiTapeTM.runFrom_succ']
-        exact hsp τ' (by omega) j
   | emit f s ih =>
     have hstep := step_eq M start initial hq
     rw [tr] at hstep
     have hd : Stacks S (tm.step c) := by
       intro j; rw [hstep]; simpa [Action.apply] using hs j
-    obtain ⟨t, ht, hr, hsp⟩ := ih H v p S (o ++ [f v]) (tm.step c)
+    refine RunsTo.prepend (hs.bounds hH _) ?_
+    exact ih H v p S (o ++ [f v]) (tm.step c)
       (by rw [hstep]; rfl) (by rw [hstep]; simpa [Action.apply] using hp) hd
       (by rw [hstep]; simpa [Action.apply] using congrArg (· ++ [f v]) ho) hH
-    refine ⟨1 + t, Nat.add_le_add_left ht 1, ?_, fun τ hτ j => ?_⟩
-    · rw [MultiTapeTM.runFrom_add]; exact hr
-    · cases τ with
-      | zero =>
-        rw [Cslib.Turing.MultiTapeTM.runFrom_zero, workTapePos_of_stacks hs j]
-        have := hH j; omega
-      | succ τ' =>
-        rw [Cslib.Turing.MultiTapeTM.runFrom_succ']
-        exact hsp τ' (by omega) j
   | load f s ih =>
     have hstep := step_eq M start initial hq
     rw [tr] at hstep
     have hd := jump_stacks (some (.eval s (f v))) hs
     rw [← hstep] at hd
-    obtain ⟨t, ht, hr, hsp⟩ := ih H (f v) p S o (tm.step c)
+    refine RunsTo.prepend (hs.bounds hH _) ?_
+    exact ih H (f v) p S o (tm.step c)
       (by rw [hstep]; rfl) (by rw [hstep]; simpa [Action.apply, jump] using hp) hd
       (by rw [hstep]; simpa [Action.apply, jump] using ho) hH
-    refine ⟨1 + t, Nat.add_le_add_left ht 1, ?_, fun τ hτ j => ?_⟩
-    · rw [MultiTapeTM.runFrom_add]; exact hr
-    · cases τ with
-      | zero =>
-        rw [Cslib.Turing.MultiTapeTM.runFrom_zero, workTapePos_of_stacks hs j]
-        have := hH j; omega
-      | succ τ' =>
-        rw [Cslib.Turing.MultiTapeTM.runFrom_succ']
-        exact hsp τ' (by omega) j
   | branch f t e iht ihe =>
     have hstep := step_eq M start initial hq
     rw [tr] at hstep
@@ -530,67 +521,19 @@ private theorem run_stmt {input : List Bool} (H : ℕ) (s : LSStmt k Λ σ) (v :
     have hq' : (tm.step c).state = some (.eval (cond (f v) t e) v) := by rw [hstep]; rfl
     have hp' : (tm.step c).inputPos = p := by rw [hstep]; simpa [Action.apply, jump] using hp
     have ho' : (tm.step c).output = o := by rw [hstep]; simpa [Action.apply, jump] using ho
+    rw [cost, pushDepth, stepAux]
+    refine RunsTo.prepend (hs.bounds hH _) ?_
     cases hf : f v with
     | false =>
       simp only [hf, Bool.cond_false] at hq'
-      obtain ⟨n, hn, hr, hsp⟩ := ihe H v p S o (tm.step c) hq' hp' hd ho' hH
-      refine ⟨1 + n, Nat.add_le_add_left (hn.trans (le_max_right _ _)) 1, ?_, fun τ hτ j => ?_⟩
-      · rw [MultiTapeTM.runFrom_add, stepAux, hf]; exact hr
-      · cases τ with
-        | zero =>
-          rw [Cslib.Turing.MultiTapeTM.runFrom_zero, workTapePos_of_stacks hs j]
-          have := hH j; omega
-        | succ τ' =>
-          rw [Cslib.Turing.MultiTapeTM.runFrom_succ']
-          have h1 := hsp τ' (by omega) j
-          have hle : pushDepth e ≤ pushDepth (.branch f t e) := le_max_right _ _
-          omega
+      exact (ihe H v p S o (tm.step c) hq' hp' hd ho' hH).mono
+        (le_max_right _ _) (Nat.add_le_add_left (le_max_right _ _) H)
     | true =>
       simp only [hf, Bool.cond_true] at hq'
-      obtain ⟨n, hn, hr, hsp⟩ := iht H v p S o (tm.step c) hq' hp' hd ho' hH
-      refine ⟨1 + n, Nat.add_le_add_left (hn.trans (le_max_left _ _)) 1, ?_, fun τ hτ j => ?_⟩
-      · rw [MultiTapeTM.runFrom_add, stepAux, hf]; exact hr
-      · cases τ with
-        | zero =>
-          rw [Cslib.Turing.MultiTapeTM.runFrom_zero, workTapePos_of_stacks hs j]
-          have := hH j; omega
-        | succ τ' =>
-          rw [Cslib.Turing.MultiTapeTM.runFrom_succ']
-          have h1 := hsp τ' (by omega) j
-          have hle : pushDepth t ≤ pushDepth (.branch f t e) := le_max_left _ _
-          omega
-  | goto f =>
-    have hstep := step_eq M start initial hq
-    rw [tr] at hstep
-    refine ⟨1, le_rfl, ?_, fun τ hτ j => ?_⟩
-    · change Represents M ⟨some (f v), v, p, S, o⟩ (tm.step c)
-      rw [hstep]
-      exact ⟨rfl, by simpa [Action.apply, jump] using hp, jump_stacks _ hs,
-        by simpa [Action.apply, jump] using ho⟩
-    · rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hτ with rfl | rfl
-      · rw [Cslib.Turing.MultiTapeTM.runFrom_zero, workTapePos_of_stacks hs j]
-        have := hH j; omega
-      · change (-1 : ℤ) ≤ (tm.step c).workTapePos j ∧ (tm.step c).workTapePos j ≤ _
-        rw [hstep]
-        have := workTapePos_of_stacks hs j
-        have := hH j
-        simp [Action.apply, jump]; omega
-  | halt =>
-    have hstep := step_eq M start initial hq
-    rw [tr] at hstep
-    refine ⟨1, le_rfl, ?_, fun τ hτ j => ?_⟩
-    · change Represents M ⟨none, v, p, S, o⟩ (tm.step c)
-      rw [hstep]
-      exact ⟨rfl, by simpa [Action.apply, jump] using hp, jump_stacks _ hs,
-        by simpa [Action.apply, jump] using ho⟩
-    · rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hτ with rfl | rfl
-      · rw [Cslib.Turing.MultiTapeTM.runFrom_zero, workTapePos_of_stacks hs j]
-        have := hH j; omega
-      · change (-1 : ℤ) ≤ (tm.step c).workTapePos j ∧ (tm.step c).workTapePos j ≤ _
-        rw [hstep]
-        have := workTapePos_of_stacks hs j
-        have := hH j
-        simp [Action.apply, jump]; omega
+      exact (iht H v p S o (tm.step c) hq' hp' hd ho' hH).mono
+        (le_max_left _ _) (Nat.add_le_add_left (le_max_left _ _) H)
+  | goto f => exact run_jump (some (f v)) v hp hs ho hH (step_eq M start initial hq)
+  | halt => exact run_jump none v hp hs ho hH (step_eq M start initial hq)
 
 private def cycleBound [Fintype Λ] : ℕ := Finset.univ.sup fun l => cost (M l)
 
@@ -605,19 +548,15 @@ private theorem run_within [Fintype Λ] {input : List Bool} {H n : ℕ} {d e : L
       ∀ τ ≤ t, ∀ j, (-1 : ℤ) ≤ ((machine M start initial).runFrom c τ).workTapePos j ∧
         ((machine M start initial).runFrom c τ).workTapePos j ≤ (H + maxPush M : ℤ) := by
   let tm := machine M start initial
-  change ∃ t ≤ cycleBound M * n, Represents M e (tm.runFrom c t) ∧
-    ∀ τ ≤ t, ∀ j, (-1 : ℤ) ≤ (tm.runFrom c τ).workTapePos j ∧
-      (tm.runFrom c τ).workTapePos j ≤ (H + maxPush M : ℤ)
+  rw [← Nat.cast_add]
+  change RunsTo M start initial c e (cycleBound M * n) (H + maxPush M)
   induction n generalizing d c with
   | zero =>
     obtain ⟨rfl, hb⟩ := h
     refine ⟨0, Nat.zero_le _, hc, fun τ hτ j => ?_⟩
     have : τ = 0 := Nat.eq_zero_of_le_zero hτ
     subst this
-    rw [Cslib.Turing.MultiTapeTM.runFrom_zero, workTapePos_of_stacks hc.2.2.1 j]
-    have := hb 0 le_rfl j
-    simp only [Function.iterate_zero, id_eq] at this
-    omega
+    exact hc.2.2.1.bounds (hb 0 le_rfl) (maxPush M) j
   | succ n ih =>
     obtain ⟨hstep, hb⟩ := h
     rw [Function.iterate_succ_apply] at hstep
@@ -630,8 +569,7 @@ private theorem run_within [Fintype Λ] {input : List Bool} {H n : ℕ} {d e : L
     | none =>
       have hds : step M d = d := by simp [step, hl]
       rw [hds] at hnext
-      obtain ⟨t, ht, hr, hsp⟩ := ih hnext c hc
-      exact ⟨t, ht.trans (Nat.mul_le_mul_left _ (Nat.le_succ n)), hr, hsp⟩
+      exact (ih hnext c hc).mono (Nat.mul_le_mul_left _ (Nat.le_succ n)) le_rfl
     | some l =>
       have hq : c.state = some (.eval (M l) d.var) := by simpa [entry, hl] using hc.1
       obtain ⟨a, ha, hrep, hsp₁⟩ := run_stmt M start initial H (M l) d.var d.inPos d.stk d.out c
