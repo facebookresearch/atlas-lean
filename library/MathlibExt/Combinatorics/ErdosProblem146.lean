@@ -1597,6 +1597,26 @@ theorem binomialModeRatio_le_of_ge
     exact_mod_cast hmode
   nlinarith
 
+private lemma binomialProbabilityMass_adjacent_factor
+    {trialCount mode successCount : ℕ}
+    (hmode : mode < trialCount) (hsuccess : successCount < trialCount) :
+    let p := (mode : ℝ) / (trialCount : ℝ)
+    ∃ c : ℝ, 0 ≤ c ∧
+      binomialProbabilityMass trialCount successCount p =
+        c * (((successCount + 1 : ℕ) : ℝ) * (1 - p)) ∧
+      binomialProbabilityMass trialCount (successCount + 1) p =
+        c * (((trialCount - successCount : ℕ) : ℝ) * p) := by
+  intro p
+  have htrials : 0 < (trialCount : ℝ) := by
+    exact_mod_cast (Nat.zero_le mode).trans_lt hmode
+  have hp : p < 1 := (div_lt_one htrials).mpr (by exact_mod_cast hmode)
+  have hscale : 0 < ((successCount + 1 : ℕ) : ℝ) * (1 - p) := by positivity
+  have hmass := binomialProbabilityMass_nonneg trialCount successCount p
+    (by unfold p; positivity) hp.le
+  refine ⟨_, div_nonneg hmass hscale.le, (div_mul_cancel₀ _ hscale.ne').symm, ?_⟩
+  rw [div_mul_eq_mul_div, eq_div_iff hscale.ne']
+  simpa only [mul_assoc] using binomialProbabilityMass_succ_mul trialCount successCount p hsuccess
+
 theorem binomialProbabilityMass_le_succ_of_lt_mode
     (trialCount mode successCount : ℕ)
     (hmode : mode < trialCount)
@@ -1605,46 +1625,11 @@ theorem binomialProbabilityMass_le_succ_of_lt_mode
         ((mode : ℝ) / (trialCount : ℝ)) ≤
       binomialProbabilityMass trialCount (successCount + 1)
         ((mode : ℝ) / (trialCount : ℝ)) := by
-  have htrials : 0 < trialCount := by omega
-  have htrials_real : 0 < (trialCount : ℝ) := by
-    exact_mod_cast htrials
-  have hprobability_zero :
-      0 ≤ (mode : ℝ) / (trialCount : ℝ) := by positivity
-  have hprobability_one :
-      (mode : ℝ) / (trialCount : ℝ) < 1 := by
-    apply (div_lt_one htrials_real).mpr
-    exact_mod_cast hmode
-  have hscale :
-      0 < ((successCount + 1 : ℕ) : ℝ) *
-        (1 - (mode : ℝ) / (trialCount : ℝ)) := by
-    positivity
-  have hmass := binomialProbabilityMass_nonneg
-    trialCount successCount ((mode : ℝ) / (trialCount : ℝ))
-    hprobability_zero hprobability_one.le
-  have hratio := binomialModeRatio_le_of_lt
-    trialCount mode successCount hmode.le hcount
-  have hidentity := binomialProbabilityMass_succ_mul
-    trialCount successCount ((mode : ℝ) / (trialCount : ℝ))
-    (show successCount < trialCount by omega)
-  apply le_of_mul_le_mul_right (a :=
-    ((successCount + 1 : ℕ) : ℝ) *
-      (1 - (mode : ℝ) / (trialCount : ℝ)))
-    (a0 := hscale)
-  calc
-    binomialProbabilityMass trialCount successCount
-        ((mode : ℝ) / (trialCount : ℝ)) *
-      (((successCount + 1 : ℕ) : ℝ) *
-        (1 - (mode : ℝ) / (trialCount : ℝ))) ≤
-      binomialProbabilityMass trialCount successCount
-        ((mode : ℝ) / (trialCount : ℝ)) *
-      (((trialCount - successCount : ℕ) : ℝ) *
-        ((mode : ℝ) / (trialCount : ℝ))) :=
-        mul_le_mul_of_nonneg_left hratio hmass
-    _ = binomialProbabilityMass trialCount (successCount + 1)
-        ((mode : ℝ) / (trialCount : ℝ)) *
-      (((successCount + 1 : ℕ) : ℝ) *
-        (1 - (mode : ℝ) / (trialCount : ℝ))) := by
-          nlinarith [hidentity]
+  obtain ⟨c, hc, hmass, hsucc⟩ :=
+    binomialProbabilityMass_adjacent_factor hmode (hcount.trans hmode)
+  rw [hmass, hsucc]
+  exact mul_le_mul_of_nonneg_left
+    (binomialModeRatio_le_of_lt trialCount mode successCount hmode.le hcount) hc
 
 theorem binomialProbabilityMass_succ_le_of_ge_mode
     (trialCount mode successCount : ℕ)
@@ -1655,45 +1640,10 @@ theorem binomialProbabilityMass_succ_le_of_ge_mode
         ((mode : ℝ) / (trialCount : ℝ)) ≤
       binomialProbabilityMass trialCount successCount
         ((mode : ℝ) / (trialCount : ℝ)) := by
-  have htrials : 0 < trialCount := by omega
-  have htrials_real : 0 < (trialCount : ℝ) := by
-    exact_mod_cast htrials
-  have hprobability_zero :
-      0 ≤ (mode : ℝ) / (trialCount : ℝ) := by positivity
-  have hprobability_one :
-      (mode : ℝ) / (trialCount : ℝ) < 1 := by
-    apply (div_lt_one htrials_real).mpr
-    exact_mod_cast hmode
-  have hscale :
-      0 < ((successCount + 1 : ℕ) : ℝ) *
-        (1 - (mode : ℝ) / (trialCount : ℝ)) := by
-    positivity
-  have hmass := binomialProbabilityMass_nonneg
-    trialCount successCount ((mode : ℝ) / (trialCount : ℝ))
-    hprobability_zero hprobability_one.le
-  have hratio := binomialModeRatio_le_of_ge
-    trialCount mode successCount htrials hmode.le hcount hsuccess
-  have hidentity := binomialProbabilityMass_succ_mul
-    trialCount successCount ((mode : ℝ) / (trialCount : ℝ)) hsuccess
-  apply le_of_mul_le_mul_right (a :=
-    ((successCount + 1 : ℕ) : ℝ) *
-      (1 - (mode : ℝ) / (trialCount : ℝ)))
-    (a0 := hscale)
-  calc
-    binomialProbabilityMass trialCount (successCount + 1)
-        ((mode : ℝ) / (trialCount : ℝ)) *
-      (((successCount + 1 : ℕ) : ℝ) *
-        (1 - (mode : ℝ) / (trialCount : ℝ))) =
-      binomialProbabilityMass trialCount successCount
-        ((mode : ℝ) / (trialCount : ℝ)) *
-      (((trialCount - successCount : ℕ) : ℝ) *
-        ((mode : ℝ) / (trialCount : ℝ))) := by
-          nlinarith [hidentity]
-    _ ≤ binomialProbabilityMass trialCount successCount
-        ((mode : ℝ) / (trialCount : ℝ)) *
-      (((successCount + 1 : ℕ) : ℝ) *
-        (1 - (mode : ℝ) / (trialCount : ℝ))) :=
-          mul_le_mul_of_nonneg_left hratio hmass
+  obtain ⟨c, hc, hmass, hsucc⟩ := binomialProbabilityMass_adjacent_factor hmode hsuccess
+  rw [hmass, hsucc]
+  exact mul_le_mul_of_nonneg_left (binomialModeRatio_le_of_ge trialCount mode successCount
+    ((Nat.zero_le mode).trans_lt hmode) hmode.le hcount hsuccess) hc
 
 theorem binomialProbabilityMass_le_mode
     (trialCount mode successCount : ℕ)
@@ -4569,6 +4519,21 @@ theorem pairCoordinateKernel_empiricalAverageDisagreement_eq_mismatches
   push_cast [hone]
   field_simp [hpair.ne']
 
+private noncomputable def pairCoordinateEntropyBound
+    {parentCount dimension : ℕ} (hparents : 4 ≤ parentCount)
+    (parents : Fin parentCount → HammingWord dimension)
+    (children : PairLayer parentCount 1 → HammingWord dimension)
+    (coordinate : Fin dimension) : ℝ :=
+  kappa +
+    logTwo 3 * empiricalAverageDisagreement parentCount
+      (pairParentCoordinateOneCount parents coordinate)
+      (pairCoordinateKernel (by omega) parents children coordinate) +
+    (binaryEntropy
+        ((pairChildCoordinateOneCount children coordinate : ℝ) / (parentCount.choose 2 : ℝ)) -
+      binaryEntropy
+        ((pairParentCoordinateOneCount parents coordinate : ℝ) / (parentCount : ℝ))) / 2 +
+    empiricalEntropyError parentCount
+
 theorem pairCoordinateConditionalEntropy_empirical_bound
     {parentCount dimension : ℕ}
     (hparents : 4 ≤ parentCount)
@@ -4576,19 +4541,7 @@ theorem pairCoordinateConditionalEntropy_empirical_bound
     (children : PairLayer parentCount 1 → HammingWord dimension)
     (coordinate : Fin dimension) :
     pairCoordinateConditionalEntropy parents children coordinate ≤
-      kappa +
-        logTwo 3 *
-          empiricalAverageDisagreement parentCount
-            (pairParentCoordinateOneCount parents coordinate)
-            (pairCoordinateKernel (by omega)
-              parents children coordinate) +
-        (binaryEntropy
-            ((pairChildCoordinateOneCount children coordinate : ℝ) /
-              (parentCount.choose 2 : ℝ)) -
-          binaryEntropy
-            ((pairParentCoordinateOneCount parents coordinate : ℝ) /
-              (parentCount : ℝ))) / 2 +
-        empiricalEntropyError parentCount := by
+      pairCoordinateEntropyBound hparents parents children coordinate := by
   have hones := pairParentCoordinateOneCount_le parents coordinate
   let kernel : BinaryPairKernel :=
     pairCoordinateKernel (by omega) parents children coordinate
@@ -4606,21 +4559,6 @@ theorem pairCoordinateConditionalEntropy_empirical_bound
     (by omega) parents children coordinate] at hkernel
   rw [pairCoordinateKernel_empiricalChildMarginal
     (by omega) parents children coordinate] at hkernel
-  change
-    pairCoordinateConditionalEntropy parents children coordinate ≤
-      kappa +
-        logTwo 3 *
-          empiricalAverageDisagreement parentCount
-            (pairParentCoordinateOneCount parents coordinate)
-            (pairCoordinateKernel (by omega)
-              parents children coordinate) +
-        (binaryEntropy
-            ((pairChildCoordinateOneCount children coordinate : ℝ) /
-              (parentCount.choose 2 : ℝ)) -
-          binaryEntropy
-            ((pairParentCoordinateOneCount parents coordinate : ℝ) /
-              (parentCount : ℝ))) / 2 +
-        empiricalEntropyError parentCount at hkernel
   exact hkernel
 
 noncomputable def pairParentArrayEntropyPotential
@@ -4716,6 +4654,21 @@ theorem pairChildArrayAverageDisagreement_le_radius
   apply (div_le_iff₀ (mul_pos (by norm_num) hpair)).mpr
   nlinarith
 
+private lemma pairCoordinateEntropyBound_average
+    {parentCount dimension : ℕ} (hparents : 4 ≤ parentCount) (hdimension : 0 < dimension)
+    (parents : Fin parentCount → HammingWord dimension)
+    (children : PairLayer parentCount 1 → HammingWord dimension) :
+    (∑ coordinate, pairCoordinateEntropyBound hparents parents children coordinate) /
+        (dimension : ℝ) =
+      kappa + logTwo 3 * pairChildArrayAverageDisagreement hparents parents children +
+        (pairChildArrayEntropyPotential children - pairParentArrayEntropyPotential parents) / 2 +
+        empiricalEntropyError parentCount := by
+  simp only [pairCoordinateEntropyBound, pairChildArrayAverageDisagreement,
+    pairChildArrayEntropyPotential, pairParentArrayEntropyPotential, Finset.sum_add_distrib,
+    ← Finset.sum_div, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  field_simp
+
 theorem pairChildArrayEntropy_empirical_bound
     {parentCount dimension : ℕ}
     (hparents : 4 ≤ parentCount)
@@ -4729,164 +4682,11 @@ theorem pairChildArrayEntropy_empirical_bound
         (pairChildArrayEntropyPotential children -
           pairParentArrayEntropyPotential parents) / 2 +
         empiricalEntropyError parentCount := by
-  have hdimension_real : 0 < (dimension : ℝ) := by
-    exact_mod_cast hdimension
-  have hsum :
-      (∑ coordinate : Fin dimension,
-        pairCoordinateConditionalEntropy parents children coordinate) ≤
-      ∑ coordinate : Fin dimension,
-        (kappa +
-          logTwo 3 *
-            empiricalAverageDisagreement parentCount
-              (pairParentCoordinateOneCount parents coordinate)
-              (pairCoordinateKernel (by omega)
-                parents children coordinate) +
-          (binaryEntropy
-              ((pairChildCoordinateOneCount children coordinate : ℝ) /
-                (parentCount.choose 2 : ℝ)) -
-            binaryEntropy
-              ((pairParentCoordinateOneCount parents coordinate : ℝ) /
-                (parentCount : ℝ))) / 2 +
-          empiricalEntropyError parentCount) := by
-    apply Finset.sum_le_sum
-    intro coordinate _
-    exact pairCoordinateConditionalEntropy_empirical_bound
-      hparents parents children coordinate
-  have hnormalized :=
-    (div_le_div_iff_of_pos_right hdimension_real).mpr hsum
-  change pairChildArrayEntropy parents children ≤ _ at hnormalized
-  let disagreementSum : ℝ :=
-    ∑ coordinate : Fin dimension,
-      empiricalAverageDisagreement parentCount
-        (pairParentCoordinateOneCount parents coordinate)
-        (pairCoordinateKernel (by omega)
-          parents children coordinate)
-  let childEntropySum : ℝ :=
-    ∑ coordinate : Fin dimension,
-      binaryEntropy
-        ((pairChildCoordinateOneCount children coordinate : ℝ) /
-          (parentCount.choose 2 : ℝ))
-  let parentEntropySum : ℝ :=
-    ∑ coordinate : Fin dimension,
-      binaryEntropy
-        ((pairParentCoordinateOneCount parents coordinate : ℝ) /
-          (parentCount : ℝ))
-  have hentropy_sum :
-      (∑ coordinate : Fin dimension,
-        (binaryEntropy
-            ((pairChildCoordinateOneCount children coordinate : ℝ) /
-              (parentCount.choose 2 : ℝ)) -
-          binaryEntropy
-            ((pairParentCoordinateOneCount parents coordinate : ℝ) /
-              (parentCount : ℝ))) / 2) =
-        (childEntropySum - parentEntropySum) / 2 := by
-    dsimp [childEntropySum, parentEntropySum]
-    rw [← Finset.sum_div, Finset.sum_sub_distrib]
-  have hsum_formula :
-      (∑ coordinate : Fin dimension,
-        (kappa +
-          logTwo 3 *
-            empiricalAverageDisagreement parentCount
-              (pairParentCoordinateOneCount parents coordinate)
-              (pairCoordinateKernel (by omega)
-                parents children coordinate) +
-          (binaryEntropy
-              ((pairChildCoordinateOneCount children coordinate : ℝ) /
-                (parentCount.choose 2 : ℝ)) -
-            binaryEntropy
-              ((pairParentCoordinateOneCount parents coordinate : ℝ) /
-                (parentCount : ℝ))) / 2 +
-          empiricalEntropyError parentCount)) =
-        (dimension : ℝ) * kappa +
-          logTwo 3 * disagreementSum +
-          (childEntropySum - parentEntropySum) / 2 +
-          (dimension : ℝ) * empiricalEntropyError parentCount := by
-    calc
-      (∑ coordinate : Fin dimension,
-        (kappa +
-          logTwo 3 *
-            empiricalAverageDisagreement parentCount
-              (pairParentCoordinateOneCount parents coordinate)
-              (pairCoordinateKernel (by omega)
-                parents children coordinate) +
-          (binaryEntropy
-              ((pairChildCoordinateOneCount children coordinate : ℝ) /
-                (parentCount.choose 2 : ℝ)) -
-            binaryEntropy
-              ((pairParentCoordinateOneCount parents coordinate : ℝ) /
-                (parentCount : ℝ))) / 2 +
-          empiricalEntropyError parentCount)) =
-        (∑ _coordinate : Fin dimension, kappa) +
-          (∑ coordinate : Fin dimension,
-            logTwo 3 *
-              empiricalAverageDisagreement parentCount
-                (pairParentCoordinateOneCount parents coordinate)
-                (pairCoordinateKernel (by omega)
-                  parents children coordinate)) +
-          (∑ coordinate : Fin dimension,
-            (binaryEntropy
-                ((pairChildCoordinateOneCount children coordinate : ℝ) /
-                  (parentCount.choose 2 : ℝ)) -
-              binaryEntropy
-                ((pairParentCoordinateOneCount parents coordinate : ℝ) /
-                  (parentCount : ℝ))) / 2) +
-          (∑ _coordinate : Fin dimension,
-            empiricalEntropyError parentCount) := by
-            simp only [Finset.sum_add_distrib]
-      _ = (dimension : ℝ) * kappa +
-          logTwo 3 * disagreementSum +
-          (childEntropySum - parentEntropySum) / 2 +
-          (dimension : ℝ) * empiricalEntropyError parentCount := by
-        rw [hentropy_sum]
-        dsimp [disagreementSum]
-        rw [← Finset.mul_sum]
-        simp [nsmul_eq_mul]
-  calc
-    pairChildArrayEntropy parents children ≤
-      (∑ coordinate : Fin dimension,
-        (kappa +
-          logTwo 3 *
-            empiricalAverageDisagreement parentCount
-              (pairParentCoordinateOneCount parents coordinate)
-              (pairCoordinateKernel (by omega)
-                parents children coordinate) +
-          (binaryEntropy
-              ((pairChildCoordinateOneCount children coordinate : ℝ) /
-                (parentCount.choose 2 : ℝ)) -
-            binaryEntropy
-              ((pairParentCoordinateOneCount parents coordinate : ℝ) /
-                (parentCount : ℝ))) / 2 +
-          empiricalEntropyError parentCount)) /
-            (dimension : ℝ) := hnormalized
-    _ = kappa +
-        logTwo 3 *
-          pairChildArrayAverageDisagreement hparents parents children +
-        (pairChildArrayEntropyPotential children -
-          pairParentArrayEntropyPotential parents) / 2 +
-        empiricalEntropyError parentCount := by
-      change
-        (∑ coordinate : Fin dimension,
-          (kappa +
-            logTwo 3 *
-              empiricalAverageDisagreement parentCount
-                (pairParentCoordinateOneCount parents coordinate)
-                (pairCoordinateKernel (by omega)
-                  parents children coordinate) +
-            (binaryEntropy
-                ((pairChildCoordinateOneCount children coordinate : ℝ) /
-                  (parentCount.choose 2 : ℝ)) -
-              binaryEntropy
-                ((pairParentCoordinateOneCount parents coordinate : ℝ) /
-                  (parentCount : ℝ))) / 2 +
-            empiricalEntropyError parentCount)) /
-              (dimension : ℝ) =
-          kappa +
-            logTwo 3 * (disagreementSum / (dimension : ℝ)) +
-            (childEntropySum / (dimension : ℝ) -
-              parentEntropySum / (dimension : ℝ)) / 2 +
-            empiricalEntropyError parentCount
-      rw [hsum_formula]
-      field_simp [hdimension_real.ne']
+  rw [← pairCoordinateEntropyBound_average hparents hdimension parents children]
+  unfold pairChildArrayEntropy
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg dimension)
+  exact Finset.sum_le_sum fun coordinate _ =>
+    pairCoordinateConditionalEntropy_empirical_bound hparents parents children coordinate
 
 theorem pairCoordinateConditionalEntropy_mass
     {parentCount dimension : ℕ} (hparents : 2 ≤ parentCount)
@@ -6714,23 +6514,15 @@ theorem hammingExpectedRetainedEdgeCount_eq
     hammingWordEdge_sum_const dimension radius
       (hammingRetentionProbability dimension ^ 2)
 
+private lemma hammingBallVolume_pos (dimension radius : ℕ) :
+    0 < ((∑ distance ∈ Finset.range (radius + 1), dimension.choose distance : ℕ) : ℝ) := by
+  rw [Nat.cast_pos]
+  exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by simp, by simp⟩
+
 theorem hammingExpectedRetainedEdgeCount_pos
     (dimension radius : ℕ) :
     0 < hammingExpectedRetainedEdgeCount dimension radius := by
-  have hterm :
-      1 ≤ ∑ distance ∈ Finset.range (radius + 1),
-        dimension.choose distance := by
-    have hzero := Finset.single_le_sum
-      (s := Finset.range (radius + 1))
-      (f := fun distance : ℕ => dimension.choose distance)
-      (fun distance _ => Nat.zero_le _)
-      (show 0 ∈ Finset.range (radius + 1) by simp)
-    simpa using hzero
-  have hdegree :
-      0 < ((∑ distance ∈ Finset.range (radius + 1),
-        dimension.choose distance : ℕ) : ℝ) := by
-    exact_mod_cast (show 0 < ∑ distance ∈ Finset.range (radius + 1),
-      dimension.choose distance by omega)
+  have hdegree := hammingBallVolume_pos dimension radius
   rw [hammingExpectedRetainedEdgeCount_eq]
   have hprobability := hammingRetentionProbability_pos dimension
   positivity
@@ -7190,20 +6982,7 @@ theorem hammingRetainedEdgeCount_lower_tail_probability_le
       hammingRetainedEdgeCount dimension radius retained <
         hammingExpectedRetainedEdgeCount dimension radius / 2 at hretained
     linarith
-  have hdegree_positive :
-      0 < ((∑ distance ∈ Finset.range (radius + 1),
-        dimension.choose distance : ℕ) : ℝ) := by
-    have hterm :
-        1 ≤ ∑ distance ∈ Finset.range (radius + 1),
-          dimension.choose distance := by
-      have hzero := Finset.single_le_sum
-        (s := Finset.range (radius + 1))
-        (f := fun distance : ℕ => dimension.choose distance)
-        (fun distance _ => Nat.zero_le _)
-        (show 0 ∈ Finset.range (radius + 1) by simp)
-      simpa using hzero
-    exact_mod_cast (show 0 < ∑ distance ∈ Finset.range (radius + 1),
-      dimension.choose distance by omega)
+  have hdegree_positive := hammingBallVolume_pos dimension radius
   have hprobability := hammingRetentionProbability_pos dimension
   have hwords : 0 < ((2 ^ dimension : ℕ) : ℝ) := by
     positivity
