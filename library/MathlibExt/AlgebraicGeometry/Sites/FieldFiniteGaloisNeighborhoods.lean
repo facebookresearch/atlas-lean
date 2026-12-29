@@ -17,14 +17,17 @@ public import Mathlib.LinearAlgebra.Dimension.Free
 /-!
 # Finite Galois refinements of geometric étale neighborhoods
 
-Let k and Ω be fields of universe u with Ω a prescribed separable closure of k. The geometric
-point Spec(Ω) → Spec(k) has a neighborhood category of pointed étale objects. Each finite
-Galois intermediate field L⊆Ω gives the neighborhood Spec(L) with its lift from Spec(Ω).
+Let k be a commutative ring and Ω a separably closed field of universe u with a k-algebra
+structure. The geometric point Spec(Ω) → Spec(k) has a neighborhood category of pointed étale
+objects. When k is a field and Ω a prescribed separable closure of k (the original setting, a
+special case), each finite Galois intermediate field L⊆Ω gives the neighborhood Spec(L) with its
+lift from Spec(Ω); the étale object Spec(L) and the inclusion arrows need only a field extension
+Ω/k.
 
 An inclusion L⊆M gives a pointed spectrum arrow Spec(M) → Spec(L), hence a functor from the
 subfield poset to the opposite neighborhood category. Every geometric lift to an arbitrary
 étale object, without an affine hypothesis on that object, factors through some such finite
-Galois neighborhood.
+Galois neighborhood; this factorization needs only Ω/k Galois.
 -/
 @[expose] public section
 noncomputable section
@@ -35,47 +38,50 @@ namespace AlgebraicGeometry.Scheme.DerivedSections
 
 attribute [local instance] IsSepClosure.sep_closed
 
-variable (k Ω : Type u) [Field k] [Field Ω] [Algebra k Ω] [IsSepClosure k Ω]
+section GeometricPoint
 
-/-- Let k,Ω be fields of universe u with a k-algebra structure and IsSepClosure k Ω. The spectrum
-map Spec(Ω) → Spec(k) defines fieldGeometricPoint, a point of the small étale topology of
-Spec(k). -/
+variable (k Ω : Type u) [CommRing k] [Field Ω] [Algebra k Ω] [IsSepClosed Ω]
+
+/-- Let k be a commutative ring and Ω a separably closed field of universe u with a k-algebra
+structure. The spectrum map Spec(Ω) → Spec(k) defines fieldGeometricPoint, a point of the small
+étale topology of Spec(k). The case of a field k with IsSepClosure k Ω is a special case. -/
 def fieldGeometricPoint : (Spec (.of k)).smallEtaleTopology.Point :=
   Scheme.pointSmallEtale (Spec.algebraMap k Ω)
 
-/-- For a field k and prescribed separable closure Ω, define FieldGeometricNeighborhoods as the
-category of elements of the geometric point's fiber functor. Its objects are étale U → Spec(k)
-with a lift z : Spec(Ω) → U over k; a morphism carries one lift to the other. -/
+/-- For a commutative ring k and a separably closed k-field Ω (for instance a field k with a
+prescribed separable closure Ω), define FieldGeometricNeighborhoods as the category of elements
+of the geometric point's fiber functor. Its objects are étale U → Spec(k) with a lift
+z : Spec(Ω) → U over k; a morphism carries one lift to the other. -/
 abbrev FieldGeometricNeighborhoods := (fieldGeometricPoint k Ω).fiber.Elements
 
-theorem fieldFiniteGalois_algHom_factor {A : Type u} [CommRing A] [Algebra k A]
-    [Module.Finite k A] (f : A →ₐ[k] Ω) :
+end GeometricPoint
+
+variable (k Ω : Type u) [Field k] [Field Ω] [Algebra k Ω] [IsSepClosure k Ω]
+
+omit [IsSepClosure k Ω] in
+theorem fieldFiniteGalois_algHom_factor [IsGalois k Ω] {A : Type u} [Semiring A] [Algebra k A]
+    [Algebra.FiniteType k A] (f : A →ₐ[k] Ω) :
     ∃ (L : FiniteGaloisIntermediateField k Ω) (fL : A →ₐ[k] L),
       (IsScalarTower.toAlgHom k L Ω).comp fL = f := by
   classical
-  let b := Module.finBasis k A
-  let S : Set Ω := Set.range (fun i => f (b i))
+  obtain ⟨s, hs⟩ := Algebra.FiniteType.out (R := k) (A := A)
+  let S : Set Ω := f '' (s : Set A)
+  have : Finite S := (s.finite_toSet.image f).to_subtype
   let L := FiniteGaloisIntermediateField.adjoin k S
-  have hb (i) : f (b i) ∈ L.toIntermediateField :=
-    FiniteGaloisIntermediateField.subset_adjoin k S ⟨i, rfl⟩
-  have hspan : Submodule.span k (Set.range b) ≤
-      (L.toIntermediateField.toSubalgebra.toSubmodule).comap f.toLinearMap := by
-    apply Submodule.span_le.mpr
-    rintro _ ⟨i, rfl⟩
-    exact hb i
-  have hf (a : A) : f a ∈ L.toIntermediateField := by
-    change a ∈ (L.toIntermediateField.toSubalgebra.toSubmodule).comap f.toLinearMap
-    apply hspan
-    rw [b.span_eq]
-    trivial
-  let fL : A →ₐ[k] L := f.codRestrict L.toIntermediateField.toSubalgebra hf
-  refine ⟨L, fL, ?_⟩
+  have hf (a : A) : f a ∈ L.toIntermediateField.toSubalgebra := by
+    have ha : a ∈ Algebra.adjoin k (s : Set A) := by rw [hs]; trivial
+    have hmap : f a ∈ (Algebra.adjoin k (s : Set A)).map f := ⟨a, ha, rfl⟩
+    rw [AlgHom.map_adjoin] at hmap
+    exact (Algebra.adjoin_le (S := L.toIntermediateField.toSubalgebra)
+      (FiniteGaloisIntermediateField.subset_adjoin k S)) hmap
+  refine ⟨L, f.codRestrict L.toIntermediateField.toSubalgebra hf, ?_⟩
   ext a
   rfl
 
-/-- Let Ω be a prescribed separable closure of k and L a finite Galois intermediate field. The
-morphism Spec(L) → Spec(k) is an object of the small étale category, denoted
-fieldFiniteGaloisEtale(k,Ω,L). -/
+omit [IsSepClosure k Ω] in
+/-- Let Ω be a field extension of k and L a finite Galois intermediate field. The morphism
+Spec(L) → Spec(k) is an object of the small étale category, denoted fieldFiniteGaloisEtale(k,Ω,L).
+A prescribed separable closure Ω of k is a special case. -/
 abbrev fieldFiniteGaloisEtale (L : FiniteGaloisIntermediateField k Ω) :
     (Spec (.of k)).Etale := by
   letI : Algebra.FormallyEtale k L := Algebra.FormallyEtale.of_isSeparable k L
@@ -103,9 +109,11 @@ def fieldFiniteGaloisNeighborhood (L : FiniteGaloisIntermediateField k Ω) :
     FieldGeometricNeighborhoods k Ω :=
   Functor.elementsMk _ (fieldFiniteGaloisEtale k Ω L) (fieldFiniteGaloisPoint k Ω L)
 
-/-- For finite Galois intermediate fields L≤M inside Ω, the field inclusion L → M induces Spec(M)
-→ Spec(L) over Spec(k). This is the morphism fieldFiniteGaloisEtale(M) →
-fieldFiniteGaloisEtale(L), with the direction reversed from the inclusion. -/
+omit [IsSepClosure k Ω] in
+/-- For a field extension Ω of k and finite Galois intermediate fields L≤M inside Ω, the field
+inclusion L → M induces Spec(M) → Spec(L) over Spec(k). This is the morphism
+fieldFiniteGaloisEtale(M) → fieldFiniteGaloisEtale(L), with the direction reversed from the
+inclusion. -/
 def fieldFiniteGaloisInclusion {L M : FiniteGaloisIntermediateField k Ω} (h : L ≤ M) :
     fieldFiniteGaloisEtale k Ω M ⟶ fieldFiniteGaloisEtale k Ω L :=
   MorphismProperty.Over.homMk
@@ -154,10 +162,12 @@ def fieldFiniteGaloisNeighborhoodFunctor :
     rw [← Spec.map_comp]
     congr 1
 
-/-- Let Ω be a prescribed separable closure of k, U → Spec(k) an étale object, and z : Spec(Ω) → U
-a map over k. There are a finite Galois intermediate field L⊆Ω and r : Spec(L) → U over k such
-that Spec(Ω) → Spec(L) →^r U equals z. The target U need not be affine. -/
-theorem fieldFiniteGalois_refines
+omit [IsSepClosure k Ω] in
+/-- Let Ω be a Galois extension of k, U → Spec(k) an étale object, and z : Spec(Ω) → U a map over
+k. There are a finite Galois intermediate field L⊆Ω and r : Spec(L) → U over k such that
+Spec(Ω) → Spec(L) →^r U equals z. The target U need not be affine. A prescribed separable
+closure Ω of k is a special case. -/
+theorem fieldFiniteGalois_refines [IsGalois k Ω]
     (U : (Spec (.of k)).Etale) (z : Spec (.of Ω) ⟶ U.left)
     (hz : z ≫ U.hom = Spec.algebraMap k Ω) :
     ∃ (L : FiniteGaloisIntermediateField k Ω) (r : Spec (.of L) ⟶ U.left),
