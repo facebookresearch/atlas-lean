@@ -9,7 +9,7 @@ dispersion and how a moving pressure point produces a wake.
 - [Travelling gravity waves in finite depth](travelling-gravity-wave.md)
 - [Dispersion relation from the linearized free-surface conditions](dispersion-from-surface-conditions.md)
 - [Surface gravity waves have positive squared frequency](dispersion-positive.md)
-- [Phase speed of gravity waves and the shallow-water limit](gravity-wave-phase-speed.md)
+- [Phase speed of gravity waves](gravity-wave-phase-speed.md)
 - [Standing waves in a rectangular tank](rectangular-tank-sloshing.md)
 - [Subharmonic response of Faraday waves](subharmonic-response-of-faraday-waves.md)
 - [Mathieu reduction for cylindrical Faraday modes](mathieu-equation-for-faraday-waves.md)
