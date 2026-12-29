@@ -52,16 +52,8 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
 Membership in `Cslib.Complexity.NP` is proved in
-`CSLibExt.Complexity.NPComplete.MaxCutUnitDiskGraphsMemNP`. The remaining statement asks for a
-polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+`CSLibExt.Complexity.NPComplete.MaxCutUnitDiskGraphsMemNP`. The polynomial-time reduction from SAT
+is proved in `CSLibExt.Complexity.NPComplete.MaxCutUnitDiskGraphsHardness`.
 -/
-
-/-- **SAT reduces to MAX CUT on unit disk graphs.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Díaz and Kamiński (2007). -/
-public theorem_wanted satDec_polyManyOneRed_maxCutUnitDiskGraphs :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec maxCutUnitDiskGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxCutUnitDiskGraphs
