@@ -19,6 +19,7 @@ import Mathlib.Analysis.MellinTransform
 import Mathlib.Analysis.PSeriesComplex
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Analysis.SpecialFunctions.Pochhammer
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Tactic.FunProp
@@ -749,10 +750,13 @@ private theorem ch7Entry1Constant_eq_zeta_of_re_lt_neg_one
     hrhs.congr' heq
   exact tendsto_nhds_unique hconst (ch7Entry1PowerSum_tendsto_zeta r hr)
 
-private theorem ch7Entry1Falling_differentiable (q : ℕ) :
+/-- For every natural number $q$, the falling product $r \mapsto \prod_{j=0}^{q-1} (r - j)$ is a
+complex-differentiable function of $r \in \mathbb{C}$. This is a corollary of the differentiability
+of the descending Pochhammer polynomial. -/
+theorem ch7Entry1Falling_differentiable (q : ℕ) :
     Differentiable ℂ (fun r => chapter7FallingGammaRatio r q) := by
-  unfold chapter7FallingGammaRatio
-  fun_prop
+  simpa only [chapter7FallingGammaRatio, ← descPochhammer_eval_eq_prod_range] using
+    (differentiable_descPochhammer_eval (𝕜 := ℂ) (n := q))
 
 private theorem ch7Entry1Term_one_differentiableAt (j : ℕ) (r : ℂ) :
     DifferentiableAt ℂ (fun z => chapter7Entry1Term z 1 j) r := by
