@@ -9,16 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.CliqueBOneVPGDefs
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Complexity.NPComplete.MinimumSpanningTreeDeletingKEdgesMemNP
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PairEncodingConverter
-import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import Mathlib.Algebra.Order.BigOperators.Group.List
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.Finset.Sort
 import Mathlib.Order.Prod.Lex.Basic
 
@@ -34,162 +31,19 @@ both the intersection pattern and the distinctions, with polynomially many ranks
 
 namespace MetaMathlibExt.Complexity.NPComplete.CliqueBOneVPG
 
-open ComplexityTheory BitstringEncoding Computability BinaryNatEncoding
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-
-/-! ### Tests on decoded fields
-
-A test only needs to be correct on successful decodes, including noncanonical ones.
-The verifier separately checks that both inputs decode. The extra context in a list
-quantifier holds the outer variables of the test.
--/
+open BitstringEncoding Computability BinaryNatEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
+open DecodedInputTests
+open Decoded.Test renaming le → testLe
 
 abbrev Bits := List Bool
 
-variable {A B D : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding D]
+variable {A : Type} [BitstringEncoding A] {f g : A → ℕ}
 
-def Field (f : A → B) : Prop :=
-  ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ s a, bitDecode s = some a → bitDecode (g s) = some (f a)
-
-def Test (P : A → Prop) : Prop :=
-  ∃ g : Bits → Bool, IsPolyTime g ∧ ∀ s a, bitDecode s = some a → (g s = true ↔ P a)
-
-theorem contextField : Field (fun a : A => a) :=
-  ⟨id, isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst, fun _ _ h => h⟩
-
-theorem Field.left {f : A → B × D} (h : Field f) : Field fun a => (f a).1 := by
-  obtain ⟨g, hg, H⟩ := h
-  exact ⟨_, hg.comp polyFirstFrame, fun s a ha => (decode_pair_fields (H s a ha)).1⟩
-
-theorem Field.right {f : A → B × D} (h : Field f) : Field fun a => (f a).2 := by
-  obtain ⟨g, hg, H⟩ := h
-  exact ⟨_, hg.comp polyAfterFrame, fun s a ha => (decode_pair_fields (H s a ha)).2⟩
-
-theorem decodePack {s t : Bits} {a : A} {b : B} (ha : bitDecode s = some a)
-    (hb : bitDecode t = some b) : bitDecode (delimit s ++ t) = some (a, b) := by
-  simp [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit, ha, hb]
-
-theorem Field.pair {f : A → B} {g : A → D} (hf : Field f) (hg : Field g) :
-    Field fun a => (f a, g a) := by
-  obtain ⟨_, p, h⟩ := hf
-  obtain ⟨_, q, k⟩ := hg
-  exact ⟨_, polyPack p q, fun s a ha => decodePack (h s a ha) (k s a ha)⟩
-
-variable {P Q : A → Prop} {f g : A → ℕ}
-
-theorem Test.and (h : Test P) (k : Test Q) : Test fun a => P a ∧ Q a := by
-  obtain ⟨_, p, hp⟩ := h
-  obtain ⟨_, q, hq⟩ := k
-  exact ⟨_, IsPolyTime.combine Bool.and p q, fun s a ha =>
-    Bool.and_eq_true_iff.trans (and_congr (hp s a ha) (hq s a ha))⟩
-
-theorem Test.or (h : Test P) (k : Test Q) : Test fun a => P a ∨ Q a := by
-  obtain ⟨_, p, hp⟩ := h
-  obtain ⟨_, q, hq⟩ := k
-  exact ⟨_, IsPolyTime.combine Bool.or p q, fun s a ha =>
-    Bool.or_eq_true_iff.trans (or_congr (hp s a ha) (hq s a ha))⟩
-
-theorem Test.not (h : Test P) : Test fun a => ¬P a := by
-  obtain ⟨_, p, hp⟩ := h
-  exact ⟨_, polyNotB p, fun s a ha => by simp [← hp s a ha]⟩
-
-theorem Test.congr (h : Test P) (e : ∀ a, P a ↔ Q a) : Test Q :=
-  (funext (fun a => propext (e a)) : P = Q) ▸ h
-
-theorem Test.imp (h : Test P) (k : Test Q) : Test fun a => P a → Q a :=
-  (h.not.or k).congr fun _ => or_iff_not_imp_left.trans (by simp)
-
-theorem Test.iff (h : Test P) (k : Test Q) : Test fun a => P a ↔ Q a :=
-  ((h.imp k).and (k.imp h)).congr fun _ => iff_iff_implies_and_implies.symm
-
-theorem Field.lt (h : Field f) (k : Field g) : Test fun a => f a < g a := by
-  obtain ⟨_, p, hp⟩ := h
-  obtain ⟨_, q, hq⟩ := k
-  refine ⟨_, polyNatLt p q, fun s a ha => ?_⟩
-  simp [Option.some.inj (hp s a ha : some (decodeNat _) = _),
-    Option.some.inj (hq s a ha : some (decodeNat _) = _)]
-
-theorem Field.le (h : Field f) (k : Field g) : Test fun a => f a ≤ g a :=
-  (k.lt h).not.congr fun _ => not_lt
-
-theorem Field.eq (h : Field f) (k : Field g) : Test fun a => f a = g a :=
-  ((h.le k).and (k.le h)).congr fun _ => le_antisymm_iff.symm
-
-theorem Field.count {l : A → List B} (h : Field l) (k : Field f) :
-    Test fun a => (l a).length = f a := by
-  obtain ⟨_, p, hp⟩ := h
-  obtain ⟨_, q, hq⟩ := k
-  refine ⟨_, polyFrameCountEq q p, fun s a ha => ?_⟩
-  rw [frameCountEq_decode (hp s a ha), decide_eq_true_eq,
-    Option.some.inj (hq s a ha : some (decodeNat _) = _)]
-
-theorem Field.all {l : A → List B} (h : Field l) {R : A × B → Prop} (r : Test R) :
-    Test fun a => ∀ b ∈ l a, R (a, b) := by
-  classical
-  obtain ⟨_, p, hp⟩ := h
-  obtain ⟨u, q, hq⟩ := r
-  have hid : IsPolyTime (id : Bits → Bits) := isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst
-  refine ⟨_, polyAllF (P := fun s t => u (delimit s ++ t))
-    ((polyPack polyFirstFrame polyAfterFrame).comp q) hid p, fun s a ha => ?_⟩
-  rw [allF_decode (Q := fun b => decide (R (a, b))) (hp s a ha)
-    (fun t b hb => Bool.eq_iff_iff.mpr (by simp [hq _ _ (decodePack ha hb)]))]
-  simp
-
-theorem Field.any {l : A → List B} (h : Field l) {R : A × B → Prop} (r : Test R) :
-    Test fun a => ∃ b ∈ l a, R (a, b) :=
-  (h.all r.not).not.congr fun _ => by simp
-
-theorem Field.sameLength {l : A → List B} {m : A → List D} (h : Field l) (k : Field m) :
-    Test fun a => (l a).length = (m a).length := by
-  obtain ⟨_, p, hp⟩ := h
-  obtain ⟨_, q, hq⟩ := k
-  refine ⟨_, polyAll2 (P := fun _ _ _ => true) (polyHead (polyConst [true]))
-    (polyConst []) p q, fun s a ha => ?_⟩
-  rw [all2_decode (Q := fun _ _ => true) (hp s a ha) (hq s a ha) (by intros; rfl)]
-  simp
-
--- The extra last entry is a strict upper bound. Comparing successive entries then
--- checks both the bound and strict ordering in one lockstep scan.
-theorem shiftDecode {s t : Bits} {xs : List B} {b : B} (h : bitDecode s = some xs)
-    (k : bitDecode t = some b) : bitDecode (afterFrame (s ++ delimit t)) =
-      some (xs ++ [b]).tail := by
-  change (undelimitBlocks s).bind (List.mapM bitDecode) = some xs at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  have r := List.rel_append (List.mapM_eq_some_iff_forall₂.mp hm)
-    (List.Forall₂.cons k List.Forall₂.nil)
-  have eq : afterFrame (s ++ delimit t) = ((bs ++ [t]).tail.map delimit).flatten := by
-    rw [blocks_decode_sound hb]
-    cases bs with
-    | nil => simpa using afterFrame_delimit t []
-    | cons a l => simp [List.flatten_append]
-  rw [eq]
-  change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-  rw [undelimitBlocks_flatten_delimit, Option.bind_some]
-  apply List.mapM_eq_some_iff_forall₂.mpr
-  exact (show ∀ {l : List Bits} {m : List B}, List.Forall₂ (fun t b => bitDecode t = some b) l m →
-    List.Forall₂ (fun t b => bitDecode t = some b) l.tail m.tail from by
-      intro l m hr
-      cases hr with
-      | nil => exact .nil
-      | cons _ hr => exact hr) r
-
-theorem Field.sorted {l : A → List B} {z : A → B} (h : Field l) (k : Field z)
-    {R : B → B → Prop} [Trans R R R] (r : Test fun p : B × B => R p.1 p.2) :
-    Test fun a => (l a ++ [z a]).Pairwise R := by
-  classical
-  obtain ⟨_, p, hp⟩ := h
-  obtain ⟨_, q, hq⟩ := k
-  obtain ⟨u, w, hw⟩ := r
-  refine ⟨_, polyAll2 (P := fun _ s t => u (delimit s ++ t))
-    ((polyPack (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame)).comp w)
-    (polyConst []) p ((polyAppend p (q.comp polyDelimit)).comp polyAfterFrame), fun s a ha => ?_⟩
-  change all2 _ _ _ (afterFrame (_ ++ delimit _)) = true ↔ (l a ++ [z a]).Pairwise R
-  rw [all2_decode (Q := fun x y => decide (R x y)) (hp s a ha)
-    (shiftDecode (hp s a ha) (hq s a ha)) (fun _ _ _ _ hx hy => Bool.eq_iff_iff.mpr
-      (by simp [hw _ _ (decodePack hx hy)])), ← List.isChain_iff_pairwise,
-    List.isChain_iff_forall₂, List.dropLast_concat, List.forall₂_iff_zip]
-  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Prod.forall]
+theorem testIff {P Q : A → Prop} (h : Checks P) (k : Checks Q) :
+    Checks fun a => P a ↔ Q a := by
+  simpa only [iff_iff_implies_and_implies] using (h.imp k).and (k.imp h)
 
 /-! ### Geometry expressed by coordinate comparisons -/
 
@@ -221,36 +75,36 @@ theorem hit_iff (p q : BendPath) : hit p q ↔ (pathPoints p ∩ pathPoints q).N
 
 variable {a b c d : A → Point} {u v : A → BendPath}
 
-theorem Field.inLeg (x : Field a) (y : Field b) (z : Field c) :
-    Test fun i => c i ∈ legPoints (a i) (b i) := by
+theorem testInLeg (x : Reads a) (y : Reads b) (z : Reads c) :
+    Checks fun i => c i ∈ legPoints (a i) (b i) := by
   simp only [legPoints, Set.mem_ofPred_eq, min_le_iff, le_max_iff]
-  exact ((x.left.le z.left).or (y.left.le z.left)).and <|
-    ((z.left.le x.left).or (z.left.le y.left)).and <|
-    ((x.right.le z.right).or (y.right.le z.right)).and <|
-    ((z.right.le x.right).or (z.right.le y.right))
+  exact ((testLe x.fst z.fst).or (testLe y.fst z.fst)).and <|
+    ((testLe z.fst x.fst).or (testLe z.fst y.fst)).and <|
+    ((testLe x.snd z.snd).or (testLe y.snd z.snd)).and <|
+    ((testLe z.snd x.snd).or (testLe z.snd y.snd))
 
-theorem Field.contains (x : Field u) (z : Field c) : Test fun i => c i ∈ pathPoints (u i) :=
-  (x.left.inLeg x.right.left z).or (x.right.left.inLeg x.right.right z)
+theorem testContains (x : Reads u) (z : Reads c) : Checks fun i => c i ∈ pathPoints (u i) :=
+  (testInLeg x.fst x.snd.fst z).or (testInLeg x.snd.fst x.snd.snd z)
 
-theorem Field.bend (x : Field u) : Test fun i => IsBendPath (u i) :=
-  ((x.left.left.eq x.right.left.left).or (x.left.right.eq x.right.left.right)).and
-    ((x.right.left.left.eq x.right.right.left).or (x.right.left.right.eq x.right.right.right))
+theorem testBend (x : Reads u) : Checks fun i => IsBendPath (u i) :=
+  ((Checks.eq x.fst.fst x.snd.fst.fst).or (Checks.eq x.fst.snd x.snd.fst.snd)).and
+    ((Checks.eq x.snd.fst.fst x.snd.snd.fst).or (Checks.eq x.snd.fst.snd x.snd.snd.snd))
 
-theorem Field.overlaps {w t : A → ℕ} (x : Field f) (y : Field g) (z : Field w) (r : Field t) :
-    Test fun i => overlap (f i) (g i) (w i) (t i) := by
+theorem testOverlap {w t : A → ℕ} (x : Reads f) (y : Reads g) (z : Reads w) (r : Reads t) :
+    Checks fun i => overlap (f i) (g i) (w i) (t i) := by
   simp only [overlap, min_le_iff, le_max_iff]
-  exact (((x.le z).or (y.le z)).or ((x.le r).or (y.le r))).and
-    (((z.le x).or (r.le x)).or ((z.le y).or (r.le y)))
+  exact (((testLe x z).or (testLe y z)).or ((testLe x r).or (testLe y r))).and
+    (((testLe z x).or (testLe r x)).or ((testLe z y).or (testLe r y)))
 
-theorem Field.cross (x : Field a) (y : Field b) (z : Field c) (r : Field d) :
-    Test fun i => crosses (a i) (b i) (c i) (d i) :=
-  (x.left.overlaps y.left z.left r.left).and (x.right.overlaps y.right z.right r.right)
+theorem testCross (x : Reads a) (y : Reads b) (z : Reads c) (r : Reads d) :
+    Checks fun i => crosses (a i) (b i) (c i) (d i) :=
+  (testOverlap x.fst y.fst z.fst r.fst).and (testOverlap x.snd y.snd z.snd r.snd)
 
-theorem Field.intersects (x : Field u) (y : Field v) : Test fun i => hit (u i) (v i) :=
-  ((x.left.cross x.right.left y.left y.right.left).or
-    (x.left.cross x.right.left y.right.left y.right.right)).or
-    ((x.right.left.cross x.right.right y.left y.right.left).or
-      (x.right.left.cross x.right.right y.right.left y.right.right))
+theorem testHit (x : Reads u) (y : Reads v) : Checks fun i => hit (u i) (v i) :=
+  ((testCross x.fst x.snd.fst y.fst y.snd.fst).or
+    (testCross x.fst x.snd.fst y.snd.fst y.snd.snd)).or
+    ((testCross x.snd.fst x.snd.snd y.fst y.snd.fst).or
+      (testCross x.snd.fst x.snd.snd y.snd.fst y.snd.snd))
 
 /-! ### The certificate predicate -/
 
@@ -286,97 +140,65 @@ def accept (i : CliqueBOneVPGInstance) (w : Cert) : Prop :=
   (∀ r ∈ w.2.2.1, ∀ s ∈ w.2.2.1, r.1 ≠ s.1 →
     separated w.2.2.2 r.2 s.2 ∧ (linked i.2.1 r.1 s.1 ↔ hit r.2 s.2))
 
-theorem Field.outer (D : Type) [BitstringEncoding D] {f : A → B} (h : Field f) :
-    Field fun p : A × D => f p.1 := by
-  obtain ⟨_, p, hp⟩ := h
-  exact ⟨_, polyFirstFrame.comp p, fun _ _ he => hp _ _ (decode_pair_fields he).1⟩
+theorem testLinked {es : A → List Point} (l : Reads es) (x : Reads f) (y : Reads g) :
+    Checks fun i => linked (es i) (f i) (g i) :=
+  (Checks.edge l x y).or (Checks.edge l y x)
 
-theorem Field.member {es : A → List Point} (l : Field es) (x : Field a) :
-    Test fun i => a i ∈ es i := by
-  have t := (contextField (A := A × Point)).right
-  have z := x.outer Point
-  exact (l.any ((t.left.eq z.left).and (t.right.eq z.right))).congr fun _ => by
-    simp [← Prod.ext_iff]
+theorem testSeen {rs : A → List Row} (l : Reads rs) (x : Reads f) :
+    Checks fun i => seen (rs i) (f i) :=
+  Checks.any l (Checks.eq Reads.self.snd.fst x.lift)
 
-theorem Field.edge {es : A → List Point} (l : Field es) (x : Field f) (y : Field g) :
-    Test fun i => linked (es i) (f i) (g i) :=
-  (l.member (x.pair y)).or (l.member (y.pair x))
+theorem testSeparated {ps : A → List Point} (l : Reads ps) (x : Reads u) (y : Reads v) :
+    Checks fun i => separated (ps i) (u i) (v i) := by
+  apply Checks.any l
+  exact (testIff (testContains x.lift Reads.self.snd) (testContains y.lift Reads.self.snd)).not
 
-theorem Field.listed {rs : A → List Row} (l : Field rs) (x : Field f) :
-    Test fun i => seen (rs i) (f i) :=
-  l.any ((contextField (A := A × Row)).right.left.eq (x.outer Row))
-
-theorem Field.distinguish {ps : A → List Point} (l : Field ps) (x : Field u) (y : Field v) :
-    Test fun i => separated (ps i) (u i) (v i) := by
-  have t := (contextField (A := A × Point)).right
-  exact l.any (((x.outer Point).contains t).iff ((y.outer Point).contains t)).not
-
-theorem acceptTest : Test fun p : Input => accept p.1 p.2 := by
-  have ctx := contextField (A := Input)
-  have n := ctx.left.left
-  have es := ctx.left.right.left
-  have k := ctx.left.right.right
-  have copy := ctx.right.left
-  have clique := ctx.right.right.left
-  have rs := ctx.right.right.right.left
-  have ps := ctx.right.right.right.right
-  have z : Field (fun _ : Input => (0 : ℕ)) := ⟨_, polyConst [], fun _ _ _ => rfl⟩
-  have e := (contextField (A := Input × Point)).right
-  have m := n.outer Point
-  have ee := es.outer Point
-  have rr := rs.outer Point
-  have lex : Test fun p : Point × Point => before p.1 p.2 := by
-    have t := contextField (A := Point × Point)
-    exact ((t.left.left.lt t.right.left).or
-      ((t.left.left.eq t.right.left).and (t.left.right.lt t.right.right))).congr
-        fun _ => Prod.Lex.lt_iff.symm
-  have nat := contextField (A := ℕ × ℕ)
-  have xy := contextField (A := (Input × ℕ) × ℕ)
-  have r := (contextField (A := Input × Row)).right
-  have s := (contextField (A := (Input × Row) × Row)).right
-  have t := r.outer Row
-  exact (z.lt k).and <| (k.le n).and <| (copy.sameLength es).and <|
-    (copy.sorted (n.pair n) lex).and <| (copy.all (ee.member e)).and <|
-    (es.all ((e.left.lt m).and <| (e.right.lt m).and <| (e.left.eq e.right).not.and <|
-      (ee.member (e.right.pair e.left)).not.and <|
-      (rr.listed e.left).and (rr.listed e.right))).and <|
-    (clique.count k).and <| (clique.sorted n (R := (· < ·)) (nat.left.lt nat.right)).and <|
-    (clique.all ((clique.outer ℕ).all ((xy.left.right.eq xy.right).not.imp
-      (((es.outer ℕ).outer ℕ).edge xy.left.right xy.right)))).and <|
-    (rs.all r.right.bend).and <|
-    rs.all ((rs.outer Row).all ((t.left.eq s.left).not.imp <|
-      (((ps.outer Row).outer Row).distinguish t.right s.right).and <|
-      (((es.outer Row).outer Row).edge t.left s.left).iff (t.right.intersects s.right)))
-
-theorem verifier : ∃ V : Bits × Bits → Bool, IsPolyTime V ∧ ∀ x y,
-    V (x, y) = true ↔ ∃ i w, bitDecode x = some i ∧ bitDecode y = some w ∧ accept i w := by
-  have hn := polyDecodable_nat
-  have hp := polyDecodable_prod hn hn
-  have hr := polyDecodable_prod hn (polyDecodable_prod hp (polyDecodable_prod hp hp))
-  have hd : PolyDecodable Input := polyDecodable_prod
-    (polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hp) hn))
-    (polyDecodable_prod (polyDecodable_list hp) (polyDecodable_prod (polyDecodable_list hn)
-      (polyDecodable_prod (polyDecodable_list hr) (polyDecodable_list hp))))
-  obtain ⟨u, hu, H⟩ := acceptTest
-  let check (s : Bits) := (bitDecode (α := Input) s).isSome && u s
-  refine ⟨fun p => check (delimit p.1 ++ p.2), ?_, fun x y => ?_⟩
-  · have un : IsPolyTime unframeBits := polyBlocks _ _ _
-    have pack := polyPack (polyFirstFrame.comp un) (polyAfterFrame.comp un)
-    have test := IsPolyTime.combine Bool.and (hd _ pack) (pack.comp hu)
-    apply polyEncoded (polyIte test (polyConst [true]) (polyConst [false]))
-    rintro ⟨x, y⟩
-    change (if check (delimit (unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode y))) ++
-      unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode y))) then [true] else [false]) =
-        [check (delimit x ++ y)]
-    simp only [firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-    cases check (delimit x ++ y) <;> rfl
-  · simp only [check, Bool.and_eq_true, Option.isSome_iff_exists]
-    constructor
-    · rintro ⟨⟨⟨i, w⟩, h⟩, k⟩
-      obtain ⟨hx, hy⟩ := decode_pair_fields h
-      exact ⟨i, w, by simpa using hx, by simpa using hy, (H _ _ h).mp k⟩
-    · rintro ⟨i, w, hi, hw, h⟩
-      exact ⟨⟨_, decodePack hi hw⟩, (H _ _ (decodePack hi hw)).mpr h⟩
+theorem acceptTest : Checks fun p : Input => accept p.1 p.2 := by
+  have ctx := Reads.self (α := Input)
+  have n := ctx.fst.fst
+  have es := ctx.fst.snd.fst
+  have k := ctx.fst.snd.snd
+  have copy := ctx.snd.fst
+  have clique := ctx.snd.snd.fst
+  have rs := ctx.snd.snd.snd.fst
+  have ps := ctx.snd.snd.snd.snd
+  have lex : Checks fun p : Point × Point => before p.1 p.2 := by
+    have t := Reads.self (α := Point × Point)
+    simp only [before, Prod.Lex.lt_iff]
+    exact (Checks.lt t.fst.fst t.snd.fst).or
+      ((Checks.eq t.fst.fst t.snd.fst).and (Checks.lt t.fst.snd t.snd.snd))
+  apply Checks.and (Checks.lt (Reads.const 0) k)
+  apply Checks.and (testLe k n)
+  apply Checks.and (Checks.lengthEq copy (Decoded.Readable.len es))
+  apply Checks.and (MinimumSpanningTreeDeletingKEdges.Reads.pairwise (s := before)
+    (BusRouting.Reads.snoc copy (n.pair n)) lex)
+  apply Checks.and
+  · apply Checks.all copy
+    exact Checks.edge es.lift Reads.self.snd.fst Reads.self.snd.snd
+  apply Checks.and
+  · have e := (Reads.self (α := Input × Point)).snd
+    apply Checks.all es
+    apply Checks.and (Checks.lt e.fst n.lift)
+    apply Checks.and (Checks.lt e.snd n.lift)
+    apply Checks.and (Checks.eq e.fst e.snd).not
+    apply Checks.and (Checks.edge es.lift e.snd e.fst).not
+    exact (testSeen rs.lift e.fst).and (testSeen rs.lift e.snd)
+  apply Checks.and (Checks.lengthEq clique k)
+  apply Checks.and (MinimumSpanningTreeDeletingKEdges.Reads.pairwise (s := (· < ·))
+    (BusRouting.Reads.snoc clique n) (Checks.lt Reads.self.fst Reads.self.snd))
+  apply Checks.and
+  · apply Checks.all clique
+    apply Checks.all clique.lift
+    apply Checks.imp (Checks.eq Reads.self.fst.snd Reads.self.snd).not
+    exact testLinked es.lift.lift Reads.self.fst.snd Reads.self.snd
+  apply Checks.and (Checks.all rs (testBend Reads.self.snd.snd))
+  have r := (Reads.self (α := (Input × Row) × Row)).fst.snd
+  have s := (Reads.self (α := (Input × Row) × Row)).snd
+  apply Checks.all rs
+  apply Checks.all rs.lift
+  apply Checks.imp (Checks.eq r.fst s.fst).not
+  exact (testSeparated ps.lift.lift r.snd s.snd).and
+    (testIff (testLinked es.lift.lift r.fst s.fst) (testHit r.snd s.snd))
 
 /-! ### Extending the path table to isolated vertices -/
 
@@ -580,23 +402,10 @@ noncomputable def bound : Polynomial ℕ :=
   let b := Polynomial.C 6 * m + Polynomial.C 2 * (m * m) + Polynomial.X + 1
   Polynomial.C 7 * (b * (Polynomial.C 34 * b + Polynomial.C 17)) + Polynomial.C 3
 
-theorem pair_cost (p : A × B) : (bitEncode p).length =
-    2 * (bitEncode p.1).length + 1 + (bitEncode p.2).length := by
-  change (delimit (bitEncode p.1) ++ bitEncode p.2).length = _
-  rw [List.length_append, length_delimit]
-
 theorem section_cost {l : List A} {b : ℕ} (hl : l.length ≤ b)
     (h : ∀ a ∈ l, (bitEncode a).length ≤ 17 * b + 8) :
-    (bitEncode l).length ≤ b * (34 * b + 17) := by
-  rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap, List.length_flatMap]
-  refine (List.sum_le_length_nsmul _ (34 * b + 17) ?_).trans ?_
-  · intro x hx
-    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
-    rw [length_delimit]
-    have := h a ha
-    omega
-  · rw [List.length_map, smul_eq_mul]
-    exact Nat.mul_le_mul_right _ hl
+    (bitEncode l).length ≤ b * (34 * b + 17) :=
+  (length_bitEncode_list_le h).trans (Nat.mul_le_mul hl (by omega))
 
 theorem fits {w : Cert} {l : ℕ} (h₁ : (bitEncode w.1).length ≤ budget l * (34 * budget l + 17))
     (h₂ : (bitEncode w.2.1).length ≤ budget l * (34 * budget l + 17))
@@ -606,7 +415,7 @@ theorem fits {w : Cert} {l : ℕ} (h₁ : (bitEncode w.1).length ≤ budget l * 
   have e : bound.eval l = 7 * (budget l * (34 * budget l + 17)) + 3 := by
     simp only [bound, budget, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_X, Polynomial.eval_one]
-  rw [e, pair_cost w, pair_cost w.2, pair_cost w.2.2]
+  rw [e, length_bitEncode_prod w, length_bitEncode_prod w.2, length_bitEncode_prod w.2.2]
   omega
 
 theorem point_cost {b : ℕ} (h : C.card ≤ b) (p : Point) :
@@ -621,7 +430,8 @@ theorem point_cost {b : ℕ} (h : C.card ≤ b) (p : Point) :
 
 theorem row_cost {b j : ℕ} (hj : j.size ≤ b) (h : C.card ≤ b) (p : BendPath) :
     (bitEncode (j, compress C p)).length ≤ 17 * b + 8 := by
-  rw [pair_cost, length_bitEncode, pair_cost (compress C p), pair_cost (compress C p).2]
+  rw [length_bitEncode_prod, length_bitEncode, length_bitEncode_prod (compress C p),
+    length_bitEncode_prod (compress C p).2]
   simp only [compress]
   have := point_cost h p.1
   have := point_cost h p.2.1
@@ -790,18 +600,18 @@ certificate checkable in polynomial time. -/
 public theorem cliqueBOneVPG_mem_NP :
     cliqueBOneVPGDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨V, poly, spec⟩ := verifier
-  refine ⟨bound, V, poly, fun x => ⟨?_, ?_⟩⟩
-  · intro h
-    cases hx : bitDecode (α := CliqueBOneVPGInstance) x with
-    | none => simp [cliqueBOneVPGDec, hx] at h
-    | some i =>
-      have hi : WellFormed i ∧ CliqueBOneVPGFeasible i := by
-        simpa [cliqueBOneVPGDec, hx] using h
-      obtain ⟨w, hw, ha⟩ := complete hx hi.1 hi.2
-      exact ⟨bitEncode w, hw, (spec _ _).mpr ⟨_, _, hx, bitDecode_bitEncode _, ha⟩⟩
-  · rintro ⟨y, _, h⟩
-    obtain ⟨i, w, hx, _, ha⟩ := (spec _ _).mp h
-    simpa [cliqueBOneVPGDec, hx] using sound ha
+  have hn := polyDecodable_nat
+  have hp := polyDecodable_prod hn hn
+  have hr := polyDecodable_prod hn (polyDecodable_prod hp (polyDecodable_prod hp hp))
+  have hi : PolyDecodable CliqueBOneVPGInstance :=
+    polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hp) hn)
+  have hc : PolyDecodable Cert := polyDecodable_prod (polyDecodable_list hp)
+    (polyDecodable_prod (polyDecodable_list hn)
+      (polyDecodable_prod (polyDecodable_list hr) (polyDecodable_list hp)))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ CliqueBOneVPGFeasible i)
+    hi hc bound (fun x => ?_) acceptTest (fun _ _ h => sound h) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := CliqueBOneVPGInstance) x <;> simp [cliqueBOneVPGDec, hx]
+  · obtain ⟨w, hw, ha⟩ := complete hx hg.1 hg.2
+    exact ⟨w, ha, hw⟩
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueBOneVPG
