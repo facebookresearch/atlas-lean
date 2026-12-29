@@ -560,11 +560,6 @@ private lemma liftM_mul_kron_mul_liftM (m₁ m₂ m : Matrix (Cfg M) (Cfg M) ℂ
     liftM ι m₁ * (A ⊗ₖ m) * liftM ι m₂ = A ⊗ₖ (m₁ * m * m₂) := by
   simp only [liftM, ← mul_kronecker_mul, one_mul, mul_one]
 
-private lemma liftM_mul_couplingT_mul_liftM (m₁ m₂ : Matrix (Cfg M) (Cfg M) ℂ)
-    (B : Fin M → Fin 3 → Matrix ι ι ℂ) :
-    liftM ι m₁ * couplingT B * liftM ι m₂ = ∑ q, B q.1 q.2 ⊗ₖ (m₁ * pauliX q * m₂) := by
-  simp only [couplingT, Finset.mul_sum, Finset.sum_mul, liftM_mul_kron_mul_liftM]
-
 omit [DecidableEq ι] in
 private lemma sum_tri (B : Fin M → Fin 3 → Matrix ι ι ℂ) (X : Fin M → Matrix (Cfg M) (Cfg M) ℂ) :
     (∑ a : Fin M × Fin 3, ∑ b : Fin M × Fin 3, ∑ e : Fin M × Fin 3,
