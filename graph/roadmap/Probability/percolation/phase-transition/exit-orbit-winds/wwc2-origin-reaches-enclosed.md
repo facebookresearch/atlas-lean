@@ -1,5 +1,5 @@
 # Wwc2 Origin Reaches Enclosed
 
-The origin is joined, by a lattice path avoiding the exit face loop, to every site inside the
-loop. Since faces are labelled by their lower left corners, this fails whenever some site inside
-the loop has its upper right face on the loop (for the unit cell, the origin itself).
+Let $\omega$ be a bond configuration on $\mathbb{Z}^2$ whose open cluster $C$ of the origin is finite, and let $W$ be the [face loop](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/mpl-orbit-loop.md) of the [exit dart](../peierls-argument-for-bond-percolation/exit-base-sub.md) of $C$: the closed walk through the lower left corners of the unit faces to the left of the successive boundary darts of $C$, over the minimal period of the exit dart under the [successor map](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/dart-next.md). The condition is that for every site $z$ that lies [inside](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/discrete-jordan-curve-theorem-for-the-square-lat/jec-left-region.md) $W$ by the even–odd rule there is a walk in the square lattice from the origin to $z$ that visits no vertex of $W$.
+
+The condition fails as soon as some site lies inside $W$, because a nonempty inside of a closed walk contains a vertex of the walk.

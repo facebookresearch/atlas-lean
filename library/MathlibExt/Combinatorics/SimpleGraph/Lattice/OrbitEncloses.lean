@@ -37,7 +37,8 @@ when both exit darts share the orbit it passes through the left exit face. If th
 ## Main definitions
 
 * `StatMech.Lattice.dartOrbitFaceWalk K e he n`: the walk of faces along the first `n` successors.
-* `StatMech.Lattice.dartOrbitFaceLoop K hK e he`: the closed face walk of a period of the orbit.
+* `StatMech.Lattice.dartOrbitFaceLoop K hK e he`: the closed face walk of one minimal period of the
+  orbit.
 * `StatMech.Lattice.exitOrbitFaceLoop hfin`: the face loop of the exit orbit.
 * `StatMech.Lattice.CanonicalOrbitCycle ω hfin`: the exit face loop is a cycle and both exit darts
   share the orbit.
@@ -106,16 +107,18 @@ theorem dartOrbitFaceWalk_edges_bdEdge (K : Set (Site 2)) (e : Dart) (he : IsBou
   have hadj : (faceBoundaryGraph K).Adj f g := (dartOrbitFaceWalk K e he n).adj_of_mem_edges h
   exact faceBoundaryGraph_sharedPrimalEdge_bdEdge K hadj
 
-/-- The closed walk of faces along one period of the boundary orbit of `e`, for finite `K`. -/
-noncomputable def dartOrbitFaceLoop (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
+/-- The closed walk of faces along one minimal period of the boundary orbit of `e`, for finite
+`K`. The definition does not use that `K` is finite, but without it the period can be `0`, and the
+walk then has length `0`. -/
+noncomputable def dartOrbitFaceLoop (K : Set (Site 2)) (_hK : K.Finite) (e : Dart)
     (he : IsBoundaryDart K e) : (faceBoundaryGraph K).Walk (dartFace e) (dartFace e) :=
-  (dartOrbitFaceWalk K e he (dartNext_periodic K hK e he).choose).copy rfl (by
-    rw [(dartNext_periodic K hK e he).choose_spec.2])
+  (dartOrbitFaceWalk K e he (dartOrbitPeriod K ⟨e, he⟩)).copy rfl (by
+    rw [← dartNextSub_iterate_val K ⟨e, he⟩, dartOrbitPeriod, Function.iterate_minimalPeriod])
 
 theorem dartOrbitFaceLoop_length_pos (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (he : IsBoundaryDart K e) : 0 < (dartOrbitFaceLoop K hK e he).length := by
   rw [dartOrbitFaceLoop, SimpleGraph.Walk.length_copy, dartOrbitFaceWalk_length]
-  exact (dartNext_periodic K hK e he).choose_spec.1
+  exact dartOrbitPeriod_pos K hK ⟨e, he⟩
 
 theorem dartOrbitFaceLoop_edges_bdEdge (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (he : IsBoundaryDart K e) {f g : Site 2} (h : s(f, g) ∈ (dartOrbitFaceLoop K hK e he).edges) :
@@ -151,10 +154,10 @@ theorem dartFace_iterate_mem_dartOrbitFaceLoop_support (K : Set (Site 2)) (hK : 
     (e : Dart) (he : IsBoundaryDart K e) (n : ℕ) :
     dartFace ((dartNext K)^[n] e) ∈ (dartOrbitFaceLoop K hK e he).support := by
   classical
-  set p := (dartNext_periodic K hK e he).choose with hp
-  have hpspec := (dartNext_periodic K hK e he).choose_spec
-  have hpper : (dartNext K)^[p] e = e := hpspec.2
-  have hppos : 0 < p := hpspec.1
+  set p := dartOrbitPeriod K ⟨e, he⟩ with hp
+  have hpper : (dartNext K)^[p] e = e := by
+    rw [← dartNextSub_iterate_val K ⟨e, he⟩, hp, dartOrbitPeriod, Function.iterate_minimalPeriod]
+  have hppos : 0 < p := dartOrbitPeriod_pos K hK ⟨e, he⟩
   have heq : (dartNext K)^[n] e = (dartNext K)^[n % p] e :=
     (Function.IsPeriodicPt.iterate_mod_apply hpper n).symm
   have hlt : n % p ≤ p := le_of_lt (Nat.mod_lt _ hppos)

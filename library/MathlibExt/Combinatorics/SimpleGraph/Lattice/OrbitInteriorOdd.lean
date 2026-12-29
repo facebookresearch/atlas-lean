@@ -14,16 +14,17 @@ public import MathlibExt.Combinatorics.SimpleGraph.Lattice.OrbitExteriorEven
 # Sites inside a boundary orbit loop have odd ray count
 
 If some site has odd ray count with respect to the face loop of a boundary orbit, every site joined
-to it by a path avoiding the loop also has odd ray count. Combined with `OrbitExteriorEven`, if the
-sites of `K` are joined to an odd site and the sites outside `K` to a far site avoiding the loop,
-then `K` is exactly the inside of the loop (`ccs_OrbitIsLoop K`).
+to it by a path avoiding the loop also has odd ray count, and so does every site joined to it by a
+path that crosses no boundary edge of `K`. Combined with `OrbitExteriorEven`, if the sites of `K`
+are joined to an odd site and the sites outside `K` to a far site by paths of the second kind, then
+`K` is exactly the inside of the loop (`ccs_OrbitIsLoop K`).
 
 ## Main results
 
 * `StatMech.Lattice.ooi_odd_of_connected_to_odd`: odd ray parity spreads along paths avoiding the
   loop.
-* `StatMech.Lattice.ooi_insideHalf_of_oddWitness`: under that connectivity, all sites of `K` have
-  odd ray count.
+* `StatMech.Lattice.ooi_insideHalf_of_oddWitness`: if every site of `K` is joined to an odd site by
+  a path crossing no boundary edge of `K`, all sites of `K` have odd ray count.
 * `StatMech.Lattice.ooi_orbitIsLoop_of_witness`: both halves together give `ccs_OrbitIsLoop K`.
 -/
 
@@ -45,22 +46,18 @@ theorem ooi_odd_of_connected_to_odd {a : Site 2} (Vc : (hypercubicLattice 2).Wal
 theorem ooi_insideHalf_of_oddWitness (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (he : IsBoundaryDart K e) {z0 : Site 2}
     (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop K hK e he)))
-    (hInt : ∀ z, z ∈ K → ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support)) :
-    ∀ z, z ∈ K → ¬ Even (jec_rayCount z (olb_orbitLoop K hK e he)) := by
-  intro z hz
-  obtain ⟨p, hp⟩ := hInt z hz
-  exact ooi_odd_of_connected_to_odd (olb_orbitLoop K hK e he) p hp hodd0
+    (hInt : ∀ z, z ∈ K → (latticeMinusBarrier K).Reachable z z0) :
+    ∀ z, z ∈ K → ¬ Even (jec_rayCount z (olb_orbitLoop K hK e he)) :=
+  fun z hz heven => hodd0
+    ((jec_even_rayCount_iff_of_reachable K (dartOrbitFaceLoop K hK e he) (hInt z hz)).mp heven)
 
 theorem ooi_orbitIsLoop_of_witness (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (he : IsBoundaryDart K e)
-    (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support) ∧
-      (∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0))
+    (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, (latticeMinusBarrier K).Reachable z z0 ∧
+      ∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0)
     {z0 : Site 2}
     (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop K hK e he)))
-    (hInt : ∀ z, z ∈ K → ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support)) :
+    (hInt : ∀ z, z ∈ K → (latticeMinusBarrier K).Reachable z z0) :
     ccs_OrbitIsLoop K :=
   ⟨_, olb_orbitLoop K hK e he,
     ooi_insideHalf_of_oddWitness K hK e he hodd0 hInt,

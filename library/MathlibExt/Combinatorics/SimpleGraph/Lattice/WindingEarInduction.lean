@@ -256,17 +256,15 @@ def wei_WindingSaturatingWitness : Prop :=
     ∀ (a : {e : Dart // IsBoundaryDart K e}),
       K ⊆ bpc_orbitFootprint K a → wei_WindingWitness K a
 
-/-- If one site `z0` of `K` is enclosed by the face loop and every site of `K` is joined to `z0` by
-a walk avoiding the loop, every site of `K` is enclosed. -/
+/-- If the face loop encloses a site `z0` and every site of `K` is joined to `z0` by a lattice path
+that crosses no boundary edge of `K` (and so stays in `K`), the loop encloses every site of `K`. -/
 theorem wei_insideHalf_of_windingWitness (K : Set (Site 2))
-    (a : {e : Dart // IsBoundaryDart K e}) {z0 : Site 2} (_hz0 : z0 ∈ K)
+    (a : {e : Dart // IsBoundaryDart K e}) {z0 : Site 2}
     (hodd0 : ¬ Even (jec_rayCount z0 (mpl_orbitLoop K a)))
-    (hInt : ∀ z, z ∈ K → ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (mpl_orbitLoop K a).support)) :
-    ∀ z, z ∈ K → ¬ Even (jec_rayCount z (mpl_orbitLoop K a)) := by
-  intro z hz
-  obtain ⟨p, hp⟩ := hInt z hz
-  exact ooi_odd_of_connected_to_odd (mpl_orbitLoop K a) p hp hodd0
+    (hInt : ∀ z, z ∈ K → (latticeMinusBarrier K).Reachable z z0) :
+    ∀ z, z ∈ K → ¬ Even (jec_rayCount z (mpl_orbitLoop K a)) :=
+  fun z hz heven => hodd0
+    ((jec_even_rayCount_iff_of_reachable K (mpl_orbitFaceLoop K a) (hInt z hz)).mp heven)
 
 /-- The boundary orbit of the unit cell has a winding witness, the origin. -/
 theorem wei_unitCell_windingWitness : wei_WindingWitness unitCell ucBase := by

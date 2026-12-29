@@ -17,8 +17,10 @@ going left from `z - (1/2, 1/2)`, and the wall edges are the horizontal edges cr
 ray. Their counts along a walk add up to the crossing count of the quadrant below and to the left of
 `z`, so for closed walks they have the same parity. The parity of the ray count of a closed walk
 `Vc` is constant along lattice paths avoiding `Vc`, which defines the inside (`jec_leftRegion`) of
-`Vc` by an even–odd rule. As an application, every open crossing of a strip gives the arc-separating
-set needed to glue RSW crossings (`StatMech.Lattice.jec_crossingArcSides`).
+`Vc` by an even–odd rule. If the vertices of `Vc` are read as unit faces, labelled by their lower
+left corners, the parity changes only across lattice edges that `Vc` crosses. As an application,
+every open crossing of a strip gives the arc-separating set needed to glue RSW crossings
+(`StatMech.Lattice.jec_crossingArcSides`).
 
 ## Main definitions
 
@@ -39,6 +41,10 @@ set needed to glue RSW crossings (`StatMech.Lattice.jec_crossingArcSides`).
   adjacent sites off the walk.
 * `StatMech.Lattice.jec_leftRegion_bdEdge_support`: boundary edges of the inside have an endpoint on
   the walk.
+* `StatMech.Lattice.jec_exists_sharedPrimalEdge_of_leftRegion_bdEdge`: read as a path of faces, the
+  walk crosses every boundary edge of its inside.
+* `StatMech.Lattice.jec_even_rayCount_iff_of_reachable`: for a closed walk of faces across the
+  boundary of `K`, the parity agrees at sites joined by a path that crosses no boundary edge of `K`.
 * `StatMech.Lattice.jec_ray_even_far`: sites to the right of the whole walk are outside.
 * `StatMech.Lattice.jec_crossingArcSides`: `StatMech.Universality.CrossingArcSides` holds for every
   configuration and every rectangle with `α < β` and `c ≤ d`.
@@ -178,73 +184,79 @@ theorem jec_crossCount_quad_decomp (z : Site 2) {x y : Site 2}
   obtain ⟨u, v⟩ := e
   exact jec_ray_wall_excl z u v
 
-theorem jec_rayCount_horizontalStep (z z' : Site 2) (hz'0 : z' 0 = z 0 + 1)
+/-- **Ray count of a horizontal neighbour.** For a walk $w$ in the square lattice $\mathbb{Z}^2$ and
+a site $z = (z_0, z_1)$, the ray count of $z$ is the number of steps of $w$ along vertical edges
+$\{(c, z_1 - 1), (c, z_1)\}$ with $c < z_0$. If $w$ does not use the vertical edge
+$\{(z_0, z_1 - 1), z\}$, then $z$ and its right neighbour $(z_0 + 1, z_1)$ have the same ray
+count. -/
+theorem jec_rayCount_horizontalStep_of_notMem_edges (z z' : Site 2) (hz'0 : z' 0 = z 0 + 1)
     (hz'1 : z' 1 = z 1) {x y : Site 2} (w : (hypercubicLattice 2).Walk x y)
-    (hz : z ∉ w.support) :
+    (hz : s(![z 0, z 1 - 1], z) ∉ w.edges) :
     jec_rayCount z' w = jec_rayCount z w := by
   classical
   rw [jec_rayCount, jec_rayCount]
   refine List.countP_congr ?_
   intro e he
   obtain ⟨p, q⟩ := e
-  have hadj : (hypercubicLattice 2).Adj p q := w.adj_of_mem_edges he
-  have hp : p ∈ w.support := w.fst_mem_support_of_mem_edges he
-  have hq : q ∈ w.support := w.snd_mem_support_of_mem_edges he
   simp only [decide_eq_true_eq, jec_rayEdge_mk]
-  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hadj
   constructor
   · rintro ⟨⟨h1, h2⟩, h3⟩
-    refine ⟨⟨h1, ?_⟩, ?_⟩
-    · by_contra hcon
-      push Not at hcon
-      have hp0 : p 0 = z 0 := by omega
-      rcases h3 with ⟨hpr, hqr⟩ | ⟨hqr, hpr⟩
-      · rw [hz'1] at hqr
-        have hq0 : q 0 = z 0 := by omega
-        have hq1 : q 1 = z 1 := hqr
-        have : q = z := by funext i; fin_cases i <;> assumption
-        exact hz (this ▸ hq)
-      · rw [hz'1] at hpr
-        have hp1 : p 1 = z 1 := hpr
-        have : p = z := by funext i; fin_cases i <;> assumption
-        exact hz (this ▸ hp)
-    · rw [hz'1] at h3; exact h3
+    refine ⟨⟨h1, ?_⟩, by rwa [hz'1] at h3⟩
+    by_contra hcon
+    refine hz ?_
+    rcases h3 with ⟨hp, hq⟩ | ⟨hq, hp⟩
+    · have hpe : p = ![z 0, z 1 - 1] := by ext i; fin_cases i <;> simp <;> omega
+      have hqe : q = z := by ext i; fin_cases i <;> simp <;> omega
+      rwa [← hpe, ← hqe]
+    · have hpe : p = z := by ext i; fin_cases i <;> simp <;> omega
+      have hqe : q = ![z 0, z 1 - 1] := by ext i; fin_cases i <;> simp <;> omega
+      rwa [Sym2.eq_swap, ← hqe, ← hpe]
   · rintro ⟨⟨h1, h2⟩, h3⟩
-    exact ⟨⟨h1, by omega⟩, by rw [hz'1]; exact h3⟩
+    exact ⟨⟨h1, by omega⟩, by rwa [hz'1]⟩
 
-theorem jec_wallCount_verticalStep (z z' : Site 2) (hz'0 : z' 0 = z 0)
-    (hz'1 : z' 1 = z 1 + 1) {x y : Site 2} (w : (hypercubicLattice 2).Walk x y)
+theorem jec_rayCount_horizontalStep (z z' : Site 2) (hz'0 : z' 0 = z 0 + 1)
+    (hz'1 : z' 1 = z 1) {x y : Site 2} (w : (hypercubicLattice 2).Walk x y)
     (hz : z ∉ w.support) :
+    jec_rayCount z' w = jec_rayCount z w :=
+  jec_rayCount_horizontalStep_of_notMem_edges z z' hz'0 hz'1 w
+    fun h => hz (w.snd_mem_support_of_mem_edges h)
+
+/-- **Wall count of a vertical neighbour.** For a walk $w$ in the square lattice $\mathbb{Z}^2$ and
+a site $z = (z_0, z_1)$, the wall count of $z$ is the number of steps of $w$ along horizontal edges
+$\{(z_0 - 1, r), (z_0, r)\}$ with $r < z_1$. If $w$ does not use the horizontal edge
+$\{(z_0 - 1, z_1), z\}$, then $z$ and its upper neighbour $(z_0, z_1 + 1)$ have the same wall
+count. -/
+theorem jec_wallCount_verticalStep_of_notMem_edges (z z' : Site 2) (hz'0 : z' 0 = z 0)
+    (hz'1 : z' 1 = z 1 + 1) {x y : Site 2} (w : (hypercubicLattice 2).Walk x y)
+    (hz : s(![z 0 - 1, z 1], z) ∉ w.edges) :
     jec_wallCount z' w = jec_wallCount z w := by
   classical
   rw [jec_wallCount, jec_wallCount]
   refine List.countP_congr ?_
   intro e he
   obtain ⟨p, q⟩ := e
-  have hadj : (hypercubicLattice 2).Adj p q := w.adj_of_mem_edges he
-  have hp : p ∈ w.support := w.fst_mem_support_of_mem_edges he
-  have hq : q ∈ w.support := w.snd_mem_support_of_mem_edges he
   simp only [decide_eq_true_eq, jec_wallEdge_mk]
-  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hadj
   constructor
   · rintro ⟨⟨h1, h2⟩, h3⟩
-    refine ⟨⟨h1, ?_⟩, ?_⟩
-    · by_contra hcon
-      push Not at hcon
-      have hp1 : p 1 = z 1 := by omega
-      rcases h3 with ⟨hpc, hqc⟩ | ⟨hqc, hpc⟩
-      · rw [hz'0] at hqc
-        have hq1 : q 1 = z 1 := by omega
-        have hq0 : q 0 = z 0 := hqc
-        have : q = z := by funext i; fin_cases i <;> assumption
-        exact hz (this ▸ hq)
-      · rw [hz'0] at hpc
-        have hp0 : p 0 = z 0 := hpc
-        have : p = z := by funext i; fin_cases i <;> assumption
-        exact hz (this ▸ hp)
-    · rw [hz'0] at h3; exact h3
+    refine ⟨⟨h1, ?_⟩, by rwa [hz'0] at h3⟩
+    by_contra hcon
+    refine hz ?_
+    rcases h3 with ⟨hp, hq⟩ | ⟨hq, hp⟩
+    · have hpe : p = ![z 0 - 1, z 1] := by ext i; fin_cases i <;> simp <;> omega
+      have hqe : q = z := by ext i; fin_cases i <;> simp <;> omega
+      rwa [← hpe, ← hqe]
+    · have hpe : p = z := by ext i; fin_cases i <;> simp <;> omega
+      have hqe : q = ![z 0 - 1, z 1] := by ext i; fin_cases i <;> simp <;> omega
+      rwa [Sym2.eq_swap, ← hqe, ← hpe]
   · rintro ⟨⟨h1, h2⟩, h3⟩
-    exact ⟨⟨h1, by omega⟩, by rw [hz'0]; exact h3⟩
+    exact ⟨⟨h1, by omega⟩, by rwa [hz'0]⟩
+
+theorem jec_wallCount_verticalStep (z z' : Site 2) (hz'0 : z' 0 = z 0)
+    (hz'1 : z' 1 = z 1 + 1) {x y : Site 2} (w : (hypercubicLattice 2).Walk x y)
+    (hz : z ∉ w.support) :
+    jec_wallCount z' w = jec_wallCount z w :=
+  jec_wallCount_verticalStep_of_notMem_edges z z' hz'0 hz'1 w
+    fun h => hz (w.snd_mem_support_of_mem_edges h)
 
 theorem jec_loop_ray_wall_parity (z : Site 2) {a : Site 2}
     (Vc : (hypercubicLattice 2).Walk a a) :
@@ -296,6 +308,87 @@ theorem jec_leftRegion_bdEdge_support {a : Site 2} (Vc : (hypercubicLattice 2).W
   simp only [jec_mem_leftRegion] at hbd
   have hpar := jec_localConstancy Vc hadj hu hv
   tauto
+
+/-- **A closed walk crosses every boundary edge of its inside.** Let $W$ be a closed walk in the
+square lattice $\mathbb{Z}^2$, read as a path of unit faces labelled by their lower left corners. A
+site $z = (z_0, z_1)$ lies inside $W$ when $W$ takes an odd number of steps between faces
+$(c, z_1 - 1)$ and $(c, z_1)$ with $c < z_0$. If $\{u, v\}$ is an edge of the square lattice with
+exactly one endpoint inside $W$, then $W$ uses an edge $\{f, g\}$ such that $\{u, v\}$ is the common
+edge of the faces $f$ and $g$. -/
+theorem jec_exists_sharedPrimalEdge_of_leftRegion_bdEdge {a : Site 2}
+    (Vc : (hypercubicLattice 2).Walk a a) {u v : Site 2} (hadj : (hypercubicLattice 2).Adj u v)
+    (hbd : bdEdge (jec_leftRegion Vc) s(u, v)) :
+    ∃ f g : Site 2, s(f, g) ∈ Vc.edges ∧ sharedPrimalEdge f g = s(u, v) := by
+  have right : ∀ x y : Site 2, y 0 = x 0 + 1 → y 1 = x 1 →
+      ¬ (Even (jec_rayCount x Vc) ↔ Even (jec_rayCount y Vc)) →
+      ∃ f g : Site 2, s(f, g) ∈ Vc.edges ∧ sharedPrimalEdge f g = s(x, y) := by
+    intro x y h0 h1 hne
+    refine ⟨![x 0, x 1 - 1], x, ?_, ?_⟩
+    · by_contra hmem
+      exact hne (by rw [jec_rayCount_horizontalStep_of_notMem_edges x y h0 h1 Vc hmem])
+    · have hx : (![x 0, max (x 1 - 1) (x 1)] : Site 2) = x := by
+        ext i; fin_cases i <;> simp
+      have hy : (![x 0 + 1, max (x 1 - 1) (x 1)] : Site 2) = y := by
+        ext i; fin_cases i <;> simp <;> omega
+      rw [sharedPrimalEdge, ite_eq_left (by simp)]
+      simpa using congrArg₂ (fun p q => s(p, q)) hx hy
+  have up : ∀ x y : Site 2, y 0 = x 0 → y 1 = x 1 + 1 →
+      ¬ (Even (jec_rayCount x Vc) ↔ Even (jec_rayCount y Vc)) →
+      ∃ f g : Site 2, s(f, g) ∈ Vc.edges ∧ sharedPrimalEdge f g = s(x, y) := by
+    intro x y h0 h1 hne
+    refine ⟨![x 0 - 1, x 1], x, ?_, ?_⟩
+    · by_contra hmem
+      refine hne ?_
+      rw [jec_loop_ray_wall_parity x Vc, jec_loop_ray_wall_parity y Vc,
+        jec_wallCount_verticalStep_of_notMem_edges x y h0 h1 Vc hmem]
+    · have hx : (![max (x 0 - 1) (x 0), x 1] : Site 2) = x := by
+        ext i; fin_cases i <;> simp
+      have hy : (![max (x 0 - 1) (x 0), x 1 + 1] : Site 2) = y := by
+        ext i; fin_cases i <;> simp <;> omega
+      rw [sharedPrimalEdge, ite_eq_right (by simp)]
+      simpa using congrArg₂ (fun p q => s(p, q)) hx hy
+  rw [bdEdge_mk, jec_mem_leftRegion, jec_mem_leftRegion] at hbd
+  have hne : ¬ (Even (jec_rayCount u Vc) ↔ Even (jec_rayCount v Vc)) := by tauto
+  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hadj
+  have hcase : (v 0 = u 0 + 1 ∧ v 1 = u 1) ∨ (u 0 = v 0 + 1 ∧ u 1 = v 1) ∨
+      (v 0 = u 0 ∧ v 1 = u 1 + 1) ∨ (u 0 = v 0 ∧ u 1 = v 1 + 1) := by omega
+  rcases hcase with ⟨h0, h1⟩ | ⟨h0, h1⟩ | ⟨h0, h1⟩ | ⟨h0, h1⟩
+  · exact right u v h0 h1 hne
+  · rw [Sym2.eq_swap]; exact right v u h0 h1 fun h => hne h.symm
+  · exact up u v h0 h1 hne
+  · rw [Sym2.eq_swap]; exact up v u h0 h1 fun h => hne h.symm
+
+/-- **Boundary edges of the inside of a contour.** Let $K \subseteq \mathbb{Z}^2$, and let $W$ be a
+closed walk of unit faces, labelled by their lower left corners, in which any two successive faces
+share an edge of the square lattice with exactly one endpoint in $K$. A site $z = (z_0, z_1)$ lies
+inside $W$ when $W$ takes an odd number of steps between faces $(c, z_1 - 1)$ and $(c, z_1)$ with
+$c < z_0$. Then every edge of the square lattice with exactly one endpoint inside $W$ has exactly
+one endpoint in $K$. -/
+theorem jec_bdEdge_of_leftRegion_bdEdge (K : Set (Site 2)) {a : Site 2}
+    (c : (faceBoundaryGraph K).Walk a a) {u v : Site 2} (hadj : (hypercubicLattice 2).Adj u v)
+    (hbd : bdEdge (jec_leftRegion (c.mapLe (faceBoundaryGraph_le K))) s(u, v)) :
+    bdEdge K s(u, v) := by
+  obtain ⟨f, g, hfg, hs⟩ := jec_exists_sharedPrimalEdge_of_leftRegion_bdEdge _ hadj hbd
+  rw [SimpleGraph.Walk.edges_mapLe_eq_edges] at hfg
+  exact hs ▸ faceBoundaryWalk_edges_bdEdge K c hfg
+
+/-- **Joined sites lie on the same side of a contour.** Let $K \subseteq \mathbb{Z}^2$, and let $W$
+be a closed walk of unit faces, labelled by their lower left corners, in which any two successive
+faces share an edge of the square lattice with exactly one endpoint in $K$. The ray count of a site
+$z = (z_0, z_1)$ is the number of steps of $W$ between faces $(c, z_1 - 1)$ and $(c, z_1)$ with
+$c < z_0$, and $z$ lies inside $W$ when it is odd. If two sites are joined by a path in the square
+lattice none of whose edges has exactly one endpoint in $K$, then their ray counts have the same
+parity: both sites lie inside $W$, or both lie outside. -/
+theorem jec_even_rayCount_iff_of_reachable (K : Set (Site 2)) {a : Site 2}
+    (c : (faceBoundaryGraph K).Walk a a) {x y : Site 2}
+    (h : (latticeMinusBarrier K).Reachable x y) :
+    Even (jec_rayCount x (c.mapLe (faceBoundaryGraph_le K))) ↔
+      Even (jec_rayCount y (c.mapLe (faceBoundaryGraph_le K))) := by
+  have hle : latticeMinusBarrier K ≤
+      latticeMinusBarrier (jec_leftRegion (c.mapLe (faceBoundaryGraph_le K))) :=
+    fun u v huv => ⟨huv.1, fun hbd => huv.2 (jec_bdEdge_of_leftRegion_bdEdge K c huv.1 hbd)⟩
+  obtain ⟨w⟩ := h.mono hle
+  simpa only [jec_mem_leftRegion, not_iff_not] using latticeMinusBarrier_sameSide _ w
 
 /-- The vertical lattice path from `(col, r)` up to `(col, r + k)`. -/
 def jec_vsegUp (col : ℤ) : (r : ℤ) → (k : ℕ) →

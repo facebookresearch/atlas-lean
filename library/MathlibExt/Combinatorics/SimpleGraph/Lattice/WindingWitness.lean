@@ -43,7 +43,7 @@ for star hulls this feeds the boundary-matching criterion
 * `StatMech.Lattice.wwit_winding_witness_of_tailOdd`: a dart tail with odd ray count is a winding
   witness.
 * `StatMech.Lattice.wwit_starHull_bdEdgeMatch_of_tailOdd`: for star hulls, an odd dart tail plus
-  connectivity hypotheses gives `pww_BdEdgeMatch`.
+  connectivity of the hull and of its complement gives `pww_BdEdgeMatch`.
 * `StatMech.Lattice.wwit_unitSquareLoop_inside_odd`: `(1, 1)` has ray count one with respect to the
   unit square loop.
 -/
@@ -203,25 +203,22 @@ theorem wwit_winding_witness_of_tailOdd (K : Set (Site 2)) (hK : K.Finite)
   obtain ⟨i, hodd⟩ := hprim
   exact ⟨((dartNext K)^[i] a.1).tail, (iterate_isBoundaryDart K a.1 a.2 i).tail_mem, hodd⟩
 
-/-- For a finite star hull, an odd dart tail of the orbit, together with an exterior escape
-hypothesis (every site outside reaches a site left of the loop avoiding it) and an interior
-connectivity hypothesis (every site inside reaches that tail avoiding the loop), shows that the
-star hull and the inside of its face loop have the same boundary edges. -/
+/-- Suppose that some dart tail of the orbit has odd ray count with respect to the face loop, that
+every site of the finite star hull is joined to this tail, and that every site outside the star hull
+is joined to a site weakly left of the loop, by lattice paths that cross no boundary edge of the
+star hull. Then the star hull and the inside of its face loop have the same boundary edges. -/
 theorem wwit_starHull_bdEdgeMatch_of_tailOdd (K : Set (Site 2))
     (hSK : (ndt_StarHull K).Finite) (a : {e : Dart // IsBoundaryDart (ndt_StarHull K) e})
     (i : ℕ)
     (hodd : ¬ Even (jec_rayCount ((dartNext (ndt_StarHull K))^[i] a.1).tail
       (olb_orbitLoop (ndt_StarHull K) hSK a.1 a.2)))
     (hExt : ∀ z, z ∉ ndt_StarHull K → ∃ z0 : Site 2,
-      ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop (ndt_StarHull K) hSK a.1 a.2).support) ∧
-      (∀ q ∈ (olb_orbitLoop (ndt_StarHull K) hSK a.1 a.2).support, z0 0 ≤ q 0))
-    (hInt : ∀ z, z ∈ ndt_StarHull K →
-      ∃ p : (hypercubicLattice 2).Walk z ((dartNext (ndt_StarHull K))^[i] a.1).tail,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop (ndt_StarHull K) hSK a.1 a.2).support)) :
+      (latticeMinusBarrier (ndt_StarHull K)).Reachable z z0 ∧
+      ∀ q ∈ (olb_orbitLoop (ndt_StarHull K) hSK a.1 a.2).support, z0 0 ≤ q 0)
+    (hInt : ∀ z, z ∈ ndt_StarHull K → (latticeMinusBarrier (ndt_StarHull K)).Reachable z
+      ((dartNext (ndt_StarHull K))^[i] a.1).tail) :
     pww_BdEdgeMatch (ndt_StarHull K) (olb_orbitLoop (ndt_StarHull K) hSK a.1 a.2) :=
-  pbs_bdEdgeMatch_starHull_of_winding K hSK a.1 a.2 hExt
-    (iterate_isBoundaryDart (ndt_StarHull K) a.1 a.2 i).tail_mem hodd hInt
+  pbs_bdEdgeMatch_starHull_of_winding K hSK a.1 a.2 hExt hodd hInt
 
 /-- The closed walk `(0,0) → (0,1) → (1,1) → (1,0) → (0,0)` around the unit square. -/
 noncomputable def wwit_unitSquareLoop : (hypercubicLattice 2).Walk ![0, 0] ![0, 0] :=

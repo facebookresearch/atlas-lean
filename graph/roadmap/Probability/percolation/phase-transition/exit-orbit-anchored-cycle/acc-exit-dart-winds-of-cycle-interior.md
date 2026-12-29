@@ -1,4 +1,9 @@
 # Acc exit Dart Winds of cycle interior
 
-`acc_ExitDartWinds` from period at least three, no pinched face, the inclusion of the inside of
-the loop in the cluster, and connectivity of the cluster off the loop.
+Let $\omega$ be a bond configuration on $\mathbb{Z}^2$ whose open cluster $C$ of the origin is finite, and let $W$ be the [face loop](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/mpl-orbit-loop.md) of the [exit dart](../peierls-argument-for-bond-percolation/exit-base-sub.md) of $C$: the closed walk through the lower left corners of the unit faces to the left of the successive boundary darts of $C$, over the minimal period $p$ of the exit dart under the [successor map](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/dart-next.md). Suppose that
+
+- $p \ge 3$;
+- the orbit has [no pinched face](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/orbit-face-no-pinch.md): two of its darts with the same face to their left have the same direction;
+- every site that lies [inside](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/discrete-jordan-curve-theorem-for-the-square-lat/jec-left-region.md) $W$ by the even–odd rule belongs to $C$.
+
+Then $W$ is a cycle and the origin lies inside it.

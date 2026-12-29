@@ -15,7 +15,10 @@ public import MathlibExt.Combinatorics.SimpleGraph.Lattice.OrbitWindingSeparates
 `OrbitFillsWinding` asks that every boundary edge of the winding region of a boundary orbit be an
 edge of the orbit. When the orbit contains every boundary edge of `K`, this is equivalent to the
 reverse inclusion of boundary edges, `OrbitWindingRevMatch`: every boundary edge of the winding
-region is a boundary edge of `K`.
+region is a boundary edge of `K`. This inclusion holds for every boundary dart of a finite set
+(`StatMech.Lattice.owr_revMatch` in
+`MathlibExt.Combinatorics.SimpleGraph.Lattice.OrbitWindingRevMatch`), so an orbit that contains
+every boundary edge of `K` always satisfies `OrbitFillsWinding`.
 
 ## Main definitions
 

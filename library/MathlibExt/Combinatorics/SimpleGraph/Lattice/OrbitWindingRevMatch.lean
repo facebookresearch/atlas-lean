@@ -7,28 +7,28 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Combinatorics.SimpleGraph.Lattice.BdEdgeMatchStarHull
 public import MathlibExt.Combinatorics.SimpleGraph.Lattice.OrbitFillsWinding
 
 /-!
 # The reverse boundary-edge inclusion for a winding region
 
-For a boundary orbit of a finite set `K`, the file derives `OrbitWindingRevMatch` (every boundary
-edge of the winding region is a boundary edge of `K`) from inclusions between `K` and the winding
-region, and from an exterior hypothesis `hExt` together with an odd interior witness. It also shows
-that `hExt` fails for some boundary dart of every finite nonempty set, so it cannot be assumed for
-all boundary darts of a cluster.
+For a boundary orbit of a finite set `K`, `OrbitWindingRevMatch` always holds: every boundary edge
+of the winding region is a boundary edge of `K`, because the orbit loop crosses it. The winding
+region lies in `K` if every site outside `K` is joined to a site weakly left of the loop by a path
+that crosses no boundary edge of `K`. The file also shows why such a path must be allowed to meet
+the vertices of the loop, and compares the boundary edges of `K` and of the inside of an arbitrary
+closed walk.
 
 ## Main results
 
-* `StatMech.Lattice.owr_leftRegion_subset_of_exterior`: under `hExt`, the winding region lies in
-  `K`.
-* `StatMech.Lattice.owr_exists_not_exteriorHyp`: for finite nonempty `K`, `hExt` fails for the
-  leftward dart out of a leftmost site of `K`.
-* `StatMech.Lattice.owr_revMatch_of_inclusions`: if `K` equals the winding region, the reverse
-  inclusion holds.
-* `StatMech.Lattice.owr_revMatch_of_winding`, `StatMech.Lattice.owr_orbitSeparates_of_winding`: the
-  reverse inclusion, and separation by the orbit, from `hExt` and an odd interior witness.
+* `StatMech.Lattice.owr_revMatch`: `OrbitWindingRevMatch` holds for every boundary orbit.
+* `StatMech.Lattice.owr_leftRegion_subset_of_exterior`: under the exterior condition above, the
+  winding region lies in `K`.
+* `StatMech.Lattice.owr_exists_not_exteriorHyp`: for finite nonempty `K` and the leftward dart out
+  of a leftmost site of `K`, some site outside `K` is not joined to the left of the loop by any path
+  avoiding the vertices of the loop.
+* `StatMech.Lattice.owr_revMatch_of_inclusions`: if `K` equals the inside of a closed walk, every
+  boundary edge of the inside is a boundary edge of `K`.
 -/
 
 @[expose] public section
@@ -43,28 +43,32 @@ open StatMech.Percolation (origin)
 
 variable {ω : ConfigSpace (Sym2 (Site 2))}
 
-/-- If every site outside `K` is joined, by a lattice path avoiding the orbit loop of `e`, to a site
-weakly left of the loop, then sites outside `K` have even ray count, so the winding region lies in
-`K`. The exterior hypothesis `hExt` fails whenever the orbit of `e` contains the leftward dart out
-of a leftmost site of `K` (`owr_exists_not_exteriorHyp`); no boundary dart is shown here to satisfy
-it. -/
+/-- For every boundary orbit of a finite set `K`, each boundary edge of the winding region is a
+boundary edge of `K`: the orbit loop crosses only boundary edges of `K`, and it crosses every
+boundary edge of its winding region. -/
+theorem owr_revMatch (K : Set (Site 2)) (hK : K.Finite) (e : Dart) (he : IsBoundaryDart K e) :
+    OrbitWindingRevMatch K hK e he :=
+  fun _ _ hadj hbd => jec_bdEdge_of_leftRegion_bdEdge K (dartOrbitFaceLoop K hK e he) hadj hbd
+
+/-- If every site outside `K` is joined to a site weakly left of the orbit loop of `e` by a lattice
+path that crosses no boundary edge of `K` (and so stays outside `K`), then sites outside `K` have
+even ray count, so the winding region lies in `K`. -/
 theorem owr_leftRegion_subset_of_exterior (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (he : IsBoundaryDart K e)
-    (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support) ∧
-      (∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0)) :
+    (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, (latticeMinusBarrier K).Reachable z z0 ∧
+      ∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0) :
     jec_leftRegion (olb_orbitLoop K hK e he) ⊆ K := by
   intro z hz
   rw [jec_mem_leftRegion] at hz
   by_contra hzK
   exact hz (oee_outsideHalf_of_exteriorEq K hK e he hExt z hzK)
 
-/-- The exterior hypothesis `hExt` used in this file (every site outside `K` is joined, by a lattice
-path avoiding the support of the orbit loop of `e`, to a site weakly left of that loop) fails for
-some boundary dart of every finite nonempty `K`. Take `c ∈ K` with least first coordinate and `e`
-the dart from `c` to `c - (1,0)`: the face label `dartFace e = c - (1,1)` lies outside `K` and on
-the orbit loop of `e`, so no path from it avoids the loop. In particular `hExt` cannot hold for all
-boundary darts of a finite nonempty set. -/
+/-- For every finite nonempty `K` there is a boundary dart `e` such that some site outside `K` is
+not joined to a site weakly left of the orbit loop of `e` by any lattice path avoiding the vertices
+of the loop. Take `c ∈ K` with least first coordinate and `e` the dart from `c` to `c - (1,0)`: the
+face label `dartFace e = c - (1,1)` lies outside `K` and on the orbit loop of `e`, so every path
+from it meets the loop. This is why `owr_leftRegion_subset_of_exterior` only asks that the path
+cross no boundary edge of `K`. -/
 theorem owr_exists_not_exteriorHyp (K : Set (Site 2)) (hK : K.Finite) (hne : K.Nonempty) :
     ∃ (e : Dart) (he : IsBoundaryDart K e),
       ¬ ∀ z, z ∉ K → ∃ z0 : Site 2, ∃ p : (hypercubicLattice 2).Walk z z0,
@@ -121,56 +125,6 @@ theorem owr_revMatch_of_inclusions (K : Set (Site 2)) {a : Site 2}
     ∀ x y : Site 2, (hypercubicLattice 2).Adj x y →
       bdEdge (jec_leftRegion Vc) s(x, y) → bdEdge K s(x, y) :=
   owr_revMatch_of_subset_and_noCross K Vc hsub (owr_noCross_of_interior K Vc hKsub)
-
-/-- `OrbitWindingRevMatch` from the exterior hypothesis `hExt`, a site `z0 ∈ K` with odd ray count,
-and lattice paths from every site of `K` to `z0` avoiding the orbit loop. The exterior hypothesis
-`hExt` fails whenever the orbit of `e` contains the leftward dart out of a leftmost site of `K`
-(`owr_exists_not_exteriorHyp`); no boundary dart is shown here to satisfy it. -/
-theorem owr_revMatch_of_winding (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
-    (he : IsBoundaryDart K e)
-    (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support) ∧
-      (∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0))
-    {z0 : Site 2} (hz0K : z0 ∈ K)
-    (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop K hK e he)))
-    (hInt : ∀ z, z ∈ K → ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support)) :
-    OrbitWindingRevMatch K hK e he :=
-  ofw_revMatch_of_match K hK e he
-    (pbs_bdEdgeMatch_of_winding K hK e he hExt hz0K hodd0 hInt)
-
-/-- `OrbitWindingRevMatch` from the exterior hypothesis `hExt` and the inclusion of `K` in the
-winding region. The exterior hypothesis `hExt` fails whenever the orbit of `e` contains the leftward
-dart out of a leftmost site of `K` (`owr_exists_not_exteriorHyp`); no boundary dart is shown here to
-satisfy it. -/
-theorem owr_revMatch_of_interiorInclusion (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
-    (he : IsBoundaryDart K e)
-    (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support) ∧
-      (∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0))
-    (hKsub : K ⊆ jec_leftRegion (olb_orbitLoop K hK e he)) :
-    OrbitWindingRevMatch K hK e he :=
-  fun x y hadj hbd =>
-    owr_revMatch_of_inclusions K (olb_orbitLoop K hK e he)
-      (owr_leftRegion_subset_of_exterior K hK e he hExt) hKsub x y hadj hbd
-
-/-- Under the hypotheses of `owr_revMatch_of_winding` and `OrbitCoversBoundaryEdges K e`, the orbit
-of `e` separates the tail of `e` from its head. The exterior hypothesis `hExt` fails whenever the
-orbit of `e` contains the leftward dart out of a leftmost site of `K`
-(`owr_exists_not_exteriorHyp`); no boundary dart is shown here to satisfy it. -/
-theorem owr_orbitSeparates_of_winding (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
-    (he : IsBoundaryDart K e)
-    (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support) ∧
-      (∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0))
-    {z0 : Site 2} (hz0K : z0 ∈ K)
-    (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop K hK e he)))
-    (hInt : ∀ z, z ∈ K → ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support))
-    (hcov : OrbitCoversBoundaryEdges K e) :
-    OrbitSeparates K e :=
-  osp_orbitSeparates_of_match_cover K hK e he
-    (pbs_bdEdgeMatch_of_winding K hK e he hExt hz0K hodd0 hInt) hcov
 
 end Lattice
 

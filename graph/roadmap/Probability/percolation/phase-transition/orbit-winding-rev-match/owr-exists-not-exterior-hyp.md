@@ -1,8 +1,5 @@
 # Owr exists not exterior Hyp
 
-The exterior hypothesis `hExt` used in this file (every site outside `K` is joined, by a lattice
-path avoiding the support of the orbit loop of `e`, to a site weakly left of that loop) fails for
-some boundary dart of every finite nonempty `K`. Take `c ∈ K` with least first coordinate and `e`
-the dart from `c` to `c - (1,0)`: the face label `dartFace e = c - (1,1)` lies outside `K` and on
-the orbit loop of `e`, so no path from it avoids the loop. In particular `hExt` cannot hold for all
-boundary darts of a finite nonempty set.
+Let $K \subseteq \mathbb{Z}^2$ be finite and nonempty. For a [boundary dart](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/is-boundary-dart.md) $e$ of $K$, a directed edge of the square lattice from a site of $K$ to a site outside $K$, let $W_e$ be its [orbit loop](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/olb-orbit-loop.md): the closed walk through the lower left corners of the unit faces to the left of the successive boundary darts, over the minimal period of $e$ under the [successor map](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/dart-next.md).
+
+There are a boundary dart $e$ of $K$ and a site outside $K$ such that every walk in the square lattice from this site to a site whose first coordinate is at most that of every vertex of $W_e$ visits a vertex of $W_e$.

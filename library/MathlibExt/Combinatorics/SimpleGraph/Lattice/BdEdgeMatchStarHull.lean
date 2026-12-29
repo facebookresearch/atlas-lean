@@ -24,9 +24,11 @@ identifies a finite set (or its fill-closure `ndt_StarHull`) with the inside of 
   complementary.
 * `StatMech.Lattice.pbs_bdEdgeMatch_iff_setIdentity`: `pww_BdEdgeMatch K Vc` iff `K` is the inside
   of `Vc` or its complement.
-* `StatMech.Lattice.pbs_bdEdgeMatch_originCluster_of_winding`: the boundary-edge match for the
-  origin cluster and the face loop of a boundary orbit, under the connectivity hypotheses stated
-  there.
+* `StatMech.Lattice.pbs_bdEdgeMatch_of_winding`: the boundary-edge match for `K` and the face loop
+  of a boundary orbit, if one site inside the loop is joined to every site of `K`, and every site
+  outside `K` to a site left of the loop, by paths crossing no boundary edge of `K`.
+* `StatMech.Lattice.pbs_bdEdgeMatch_originCluster_of_winding`: the same for the origin cluster,
+  where the first condition only asks that the origin lie inside the loop.
 -/
 
 @[expose] public section
@@ -96,13 +98,10 @@ theorem pbs_bdEdgeMatch_of_leftRegion_eq {K : Set (Site 2)} {a : Site 2}
 
 theorem pbs_bdEdgeMatch_of_winding (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (he : IsBoundaryDart K e)
-    (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support) ∧
-      (∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0))
-    {z0 : Site 2} (_hz0K : z0 ∈ K)
-    (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop K hK e he)))
-    (hInt : ∀ z, z ∈ K → ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support)) :
+    (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, (latticeMinusBarrier K).Reachable z z0 ∧
+      ∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0)
+    {z0 : Site 2} (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop K hK e he)))
+    (hInt : ∀ z, z ∈ K → (latticeMinusBarrier K).Reachable z z0) :
     pww_BdEdgeMatch K (olb_orbitLoop K hK e he) := by
   have hin : ∀ z, z ∈ K → ¬ Even (jec_rayCount z (olb_orbitLoop K hK e he)) :=
     ooi_insideHalf_of_oddWitness K hK e he hodd0 hInt
@@ -116,16 +115,12 @@ theorem pbs_bdEdgeMatch_starHull_of_winding (K : Set (Site 2))
     (hSK : (ndt_StarHull K).Finite) (e : Dart)
     (he : IsBoundaryDart (ndt_StarHull K) e)
     (hExt : ∀ z, z ∉ ndt_StarHull K → ∃ z0 : Site 2,
-      ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop (ndt_StarHull K) hSK e he).support) ∧
-      (∀ q ∈ (olb_orbitLoop (ndt_StarHull K) hSK e he).support, z0 0 ≤ q 0))
-    {z0 : Site 2} (hz0K : z0 ∈ ndt_StarHull K)
-    (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop (ndt_StarHull K) hSK e he)))
-    (hInt : ∀ z, z ∈ ndt_StarHull K →
-      ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop (ndt_StarHull K) hSK e he).support)) :
+      (latticeMinusBarrier (ndt_StarHull K)).Reachable z z0 ∧
+      ∀ q ∈ (olb_orbitLoop (ndt_StarHull K) hSK e he).support, z0 0 ≤ q 0)
+    {z0 : Site 2} (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop (ndt_StarHull K) hSK e he)))
+    (hInt : ∀ z, z ∈ ndt_StarHull K → (latticeMinusBarrier (ndt_StarHull K)).Reachable z z0) :
     pww_BdEdgeMatch (ndt_StarHull K) (olb_orbitLoop (ndt_StarHull K) hSK e he) :=
-  pbs_bdEdgeMatch_of_winding (ndt_StarHull K) hSK e he hExt hz0K hodd0 hInt
+  pbs_bdEdgeMatch_of_winding (ndt_StarHull K) hSK e he hExt hodd0 hInt
 
 theorem pbs_bdEdgeMatch_self {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a) :
     pww_BdEdgeMatch (jec_leftRegion Vc) Vc :=
@@ -137,19 +132,15 @@ variable {ω : ConfigSpace (Sym2 (Site 2))}
 
 theorem pbs_bdEdgeMatch_originCluster_of_winding (hfin : (cluster 2 ω (origin 2)).Finite)
     (e : Dart) (he : IsBoundaryDart (cluster 2 ω (origin 2)) e)
-    (ho : origin 2 ∈ cluster 2 ω (origin 2))
     (hExt : ∀ z, z ∉ cluster 2 ω (origin 2) → ∃ z0 : Site 2,
-      ∃ p : (hypercubicLattice 2).Walk z z0,
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he).support) ∧
-      (∀ q ∈ (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he).support, z0 0 ≤ q 0))
+      (latticeMinusBarrier (cluster 2 ω (origin 2))).Reachable z z0 ∧
+      ∀ q ∈ (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he).support, z0 0 ≤ q 0)
     (hodd0 : ¬ Even (jec_rayCount (origin 2)
-      (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he)))
-    (hInt : ∀ z, z ∈ cluster 2 ω (origin 2) →
-      ∃ p : (hypercubicLattice 2).Walk z (origin 2),
-      (∀ w ∈ p.support, w ∉ (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he).support)) :
+      (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he))) :
     pww_BdEdgeMatch (cluster 2 ω (origin 2))
       (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he) :=
-  pbs_bdEdgeMatch_of_winding (cluster 2 ω (origin 2)) hfin e he hExt ho hodd0 hInt
+  pbs_bdEdgeMatch_of_winding (cluster 2 ω (origin 2)) hfin e he hExt hodd0
+    fun _ hz => cluster_reachable_in_barrier (origin 2) hz (self_mem_cluster ω (origin 2))
 
 end Lattice
 

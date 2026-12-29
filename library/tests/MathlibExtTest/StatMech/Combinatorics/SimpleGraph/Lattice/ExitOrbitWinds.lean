@@ -15,6 +15,8 @@ public import MathlibExt.Combinatorics.SimpleGraph.Lattice.ExitOrbitWinds
 
 * `wwc2_leftRegion_nonempty` on the unit-cell face loop; the origin lies inside it.
 * `wwc2_unitCell_primalLoop_isCycle`.
+* `wwc2_originInside_of_mem_cluster`: with a full turn and no pinched face, one enclosed site of the
+  cluster is enough for `acc_ExitDartWinds`.
 * `wwc2_originReachesEnclosed_unitCell_false`: the reaches-enclosed property fails for the
   unit-cell loop.
 * Not covered: the `p_c(ℤ²) < 1` statements need their hypotheses for every configuration.
@@ -22,7 +24,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.Lattice.ExitOrbitWinds
 
 @[expose] public section
 
-open StatMech.Lattice
+open StatMech StatMech.Lattice
 open StatMech.Percolation (origin)
 
 namespace MathlibExtTest.StatMech.Combinatorics.SimpleGraph.Lattice.ExitOrbitWinds
@@ -34,6 +36,16 @@ example : (jec_leftRegion (mpl_orbitLoop unitCell ucBase)).Nonempty :=
 
 example : origin 2 ∈ jec_leftRegion (mpl_orbitLoop unitCell ucBase) :=
   wwc2_unitCell_originInside
+
+example (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite)
+    (hturn : TurningIsFullRevolution (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
+    (hnp : OrbitFaceNoPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
+    {z₀ : Site 2} (hz₀ : z₀ ∈ cluster 2 ω (origin 2))
+    (hinside : z₀ ∈
+      jec_leftRegion (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))) :
+    acc_ExitDartWinds ω hfin :=
+  wwc2_exitDartWinds_of_turning_originInside hfin hturn hnp
+    (wwc2_originInside_of_mem_cluster hfin hz₀ hinside)
 
 example : ¬ ∀ z₀ : Site 2,
     z₀ ∈ jec_leftRegion (mpl_orbitLoop unitCell ucBase) →
