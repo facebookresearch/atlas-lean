@@ -39,9 +39,10 @@ sums `∑ aₖ ∂ᵏ`, with the multiplication determined by the commutation ru
 
 ## Main results
 
-* `OreExtension.eq_mul_iff`: the multiplication of `OreExtension R σ δ` is the only biadditive,
-  associative and unital multiplication of the free module for which constants act by the module
-  structure, `∂ᵏ` is the `k`-th power of `∂`, and `∂ * a = σ a * ∂ + δ a`.
+* `OreExtension.eq_mul_iff`: the multiplication of `OreExtension R σ δ` is the only biadditive
+  and associative multiplication of the free module for which constants act by the module
+  structure, `∂ᵏ` is the `k`-th power of `∂`, and `∂ * a = σ a * ∂ + δ a`; such a
+  multiplication is automatically unital.
 * `OreExtension.isDomain_and_natDegree_mul`: for a domain `R` and an injective `σ`, the Ore
   extension is a domain and the degree of a product of nonzero elements is the sum of the degrees.
 * `OreExtension.X_mul_C_X_specializations`: the commutation rules of differential, shift,
@@ -67,7 +68,8 @@ from `(a • x) * r = a • (x * r)`, by induction on the first factor.
 
 open Finsupp
 
-/-- **Left σ-derivations.** Let $R$ be a ring and $\sigma : R \to R$ a unital ring endomorphism.
+/-- **Left σ-derivations.** Let $R$ be a semiring (for example a ring) and
+$\sigma : R \to R$ a unital ring endomorphism.
 A left $\sigma$-derivation of $R$ is an additive map $\delta : R \to R$ such that
 $\delta(ab) = \sigma(a)\,\delta(b) + \delta(a)\,b$ for all $a, b \in R$.
 
@@ -76,12 +78,14 @@ Source: introduced here, for the $\sigma$-derivations of F. Chyzak and B. Salvy,
 Symbolic Computation* 26 (1998), 187–227, read in the authors' copy on the INRIA SpecFun web
 site: Definition 1.1 and equation (1.9) (§1.2, p. 194), which are stated there for an integral
 domain $A$, of characteristic $0$ by the article's convention (§1.2, p. 194). -/
-structure SigmaDerivation {R : Type*} [Ring R] (σ : R →+* R) extends R →+ R where
+structure SigmaDerivation {R : Type*} [Semiring R] (σ : R →+* R) extends R →+ R where
   map_mul' (a b : R) : toFun (a * b) = σ a * toFun b + toFun a * b
 
 namespace SigmaDerivation
 
-variable {R : Type*} [Ring R] {σ : R →+* R}
+section Semiring
+
+variable {R : Type*} [Semiring R] {σ : R →+* R}
 
 instance : FunLike (SigmaDerivation σ) R R where
   coe δ := δ.toFun
@@ -101,7 +105,7 @@ theorem map_mul (δ : SigmaDerivation σ) (a b : R) : δ (a * b) = σ a * δ b +
   δ.map_mul' a b
 
 @[simp]
-theorem map_one_eq_zero (δ : SigmaDerivation σ) : δ 1 = 0 := by
+theorem map_one_eq_zero [IsLeftCancelAdd R] (δ : SigmaDerivation σ) : δ 1 = 0 := by
   have h := δ.map_mul 1 1
   rw [one_mul, σ.map_one, one_mul, mul_one] at h
   simpa using h
@@ -112,6 +116,25 @@ instance : Zero (SigmaDerivation σ) :=
 
 @[simp]
 theorem zero_apply (a : R) : (0 : SigmaDerivation σ) a = 0 := rfl
+
+-- The derivative `d/dx` of `K[x]`, a left `σ`-derivation for `σ = id`.
+noncomputable def polynomialDerivative (K : Type*) [CommSemiring K] :
+    SigmaDerivation (RingHom.id (Polynomial K)) where
+  toAddMonoidHom := Polynomial.derivative.toAddMonoidHom
+  map_mul' a b := by
+    simp only [AddMonoidHom.toFun_eq_coe, LinearMap.toAddMonoidHom_coe, Polynomial.derivative_mul,
+      RingHom.id_apply]
+    ring
+
+@[simp]
+theorem polynomialDerivative_apply (K : Type*) [CommSemiring K] (p : Polynomial K) :
+    polynomialDerivative K p = Polynomial.derivative p := rfl
+
+end Semiring
+
+section Ring
+
+variable {R : Type*} [Ring R]
 
 -- The forward difference `σ - id`, a left `σ`-derivation for every `σ`.
 def forwardDifference (σ : R →+* R) : SigmaDerivation σ where
@@ -128,18 +151,7 @@ def forwardDifference (σ : R →+* R) : SigmaDerivation σ where
 @[simp]
 theorem forwardDifference_apply (σ : R →+* R) (a : R) : forwardDifference σ a = σ a - a := rfl
 
--- The derivative `d/dx` of `K[x]`, a left `σ`-derivation for `σ = id`.
-noncomputable def polynomialDerivative (K : Type*) [CommRing K] :
-    SigmaDerivation (RingHom.id (Polynomial K)) where
-  toAddMonoidHom := Polynomial.derivative.toAddMonoidHom
-  map_mul' a b := by
-    simp only [AddMonoidHom.toFun_eq_coe, LinearMap.toAddMonoidHom_coe, Polynomial.derivative_mul,
-      RingHom.id_apply]
-    ring
-
-@[simp]
-theorem polynomialDerivative_apply (K : Type*) [CommRing K] (p : Polynomial K) :
-    polynomialDerivative K p = Polynomial.derivative p := rfl
+end Ring
 
 end SigmaDerivation
 
@@ -349,13 +361,13 @@ In the free left $R$-module $\bigoplus_{k \ge 0} R\,\partial^k$ of finite sums
 $\sum_k a_k \partial^k$, write $a\partial^k$ for the element with coefficient $a$ at $k$ and
 $0$ elsewhere, $\partial^k = 1\partial^k$, $\partial = \partial^1$ and $1 = \partial^0$. A map
 $m$ from pairs of elements to elements is the multiplication of the Ore skew-polynomial ring
-$R[\partial; \sigma, \delta]$ if and only if it is additive in each argument and associative, has
-$1$ as a two-sided identity, and satisfies, for all $a \in R$, all elements $P$ and all
-$k \in \mathbb{N}$:
+$R[\partial; \sigma, \delta]$ if and only if it is additive in each argument and associative, and
+satisfies, for all $a \in R$, all elements $P$ and all $k \in \mathbb{N}$:
 $m(a\partial^0, P) = aP$ (left multiplication by $a\partial^0$ is the module action of $a$),
 $m(\partial, \partial^k) = \partial^{k+1}$, and
 $m(\partial, a\partial^0) = \sigma(a)\partial + \delta(a)\partial^0$. In particular exactly one
-such map exists.
+such map exists, and $1$ is a two-sided identity for it (a consequence of the conditions, not an
+assumption).
 
 Source: F. Chyzak and B. Salvy, "Non-commutative elimination in Ore algebras proves multivariate
 identities", *Journal of Symbolic Computation* 26 (1998), 187–227, read in the authors' copy on
@@ -367,18 +379,17 @@ theorem eq_mul_iff (m : OreExtension R σ δ → OreExtension R σ δ → OreExt
     m = (fun p q => p * q) ↔
       (∀ p q r, m p (q + r) = m p q + m p r) ∧ (∀ p q r, m (p + q) r = m p r + m q r) ∧
       (∀ p q r, m (m p q) r = m p (m q r)) ∧
-      (∀ p, m (monomial 0 1) p = p ∧ m p (monomial 0 1) = p) ∧
       (∀ (a : R) p, m (monomial 0 a) p = a • p) ∧
       (∀ k, m (monomial 1 1) (monomial k 1) = monomial (k + 1) 1) ∧
       ∀ a : R, m (monomial 1 1) (monomial 0 a) = monomial 1 (σ a) + monomial 0 (δ a) := by
   constructor
   · rintro rfl
     refine ⟨fun p q r => mul_add p q r, fun p q r => add_mul p q r,
-      fun p q r => mul_assoc p q r, fun p => ⟨one_mul p, mul_one p⟩, fun a p => C_mul a p,
+      fun p q r => mul_assoc p q r, fun a p => C_mul a p,
       fun k => ?_, fun a => X_mul_monomial 0 a⟩
     change X * monomial k 1 = monomial (k + 1) 1
     rw [X_mul_monomial, map_one, SigmaDerivation.map_one_eq_zero, monomial_zero, add_zero]
-  rintro ⟨hadd2, hadd1, hassoc, -, hC, hpow, hrel⟩
+  rintro ⟨hadd2, hadd1, hassoc, hC, hpow, hrel⟩
   have hzero1 (q : OreExtension R σ δ) : m 0 q = 0 := by
     simpa using hadd1 0 0 q
   have hzero2 (p : OreExtension R σ δ) : m p 0 = 0 := by
