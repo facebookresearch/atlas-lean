@@ -18,17 +18,6 @@ $$\bar\pi_{S_i S_j} = \frac{1}{T} \sum_{t = 1}^{T} \pi_{ij}(t).$$
 
 The $3 \times 3$ matrix $(\bar\pi_{S_i S_j})$ then serves as the payoff matrix of a replicator equation $\dot x_{S_i} = x_{S_i}(f_{S_i} - \bar f)$ on the simplex of memory-space frequencies, with $f_{S_i} = \sum_j \bar\pi_{S_i S_j} x_{S_j}$ (eqs. (21)–(24)).
 
-## Depends on
-
-- [Markov Matrix](../../../zero-determinant-strategies-in-iterated-games/markov-matrix.md)
-- [Press–Dyson determinant lemma](../../../zero-determinant-strategies-in-iterated-games/dot-product-eq-div-pd-det.md)
-- [Solution of the replicator equation](../../../replicator-dynamics/is-solution.md)
-
-## Proof depends on
-
-- [Existence of a stationary distribution](../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
-- [Uniqueness of the stationary distribution of a primitive chain](../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
-
 ## Remarks
 
 The switching probability is the logistic (Fermi) function of the payoff gain: it equals $1/2$ for every proposal when $\beta = 0$, so learning is pure drift, and as $\beta \to \infty$ it tends to $1$ for strict improvements and to $0$ for strict losses, so learning becomes a random-order best-improvement walk. Because each player compares a counterfactual strategy against the co-player's actual current strategy, no shared strategy pool is needed, which is why this update suits asymmetric games in which the two players cannot even represent each other's strategies. Since $U \subset R \subset M$, a larger memory never restricts a player, yet in the reported tournaments with $\beta = 100$ and $c/b \in \{0.1, \dots, 0.9\}$ the reactive player obtains a higher time-averaged payoff than its memory-one opponent, $\bar\pi_{R,M} > \bar\pi_{M,R}$ (Table 1): a smaller space concentrates exploration on the strategies that matter against a learner, while self-play still favours larger memory ($\bar\pi_{M,M} > \bar\pi_{R,R} > \bar\pi_{U,U}$, Table 3).

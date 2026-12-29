@@ -25,15 +25,6 @@ the neighborhood of the [cellular automata on $\mathbb{Z}^d$](../cellular-automa
 $x(\vec v + \vec x_i)$. Whether a cellular automaton has a least memory set is the subject of
 [the minimal memory set on the full shift](minimal-memory-set-on-the-full-shift.md).
 
-## Depends on
-
-- [Subshifts over monoids and groups](subshifts-on-groups.md)
-- [Finite patterns and cylinders](finite-patterns-and-cylinders.md)
-
-## Proof depends on
-
-None beyond the definitions listed above; the argument is given on this page.
-
 ## Sources
 
 - T. Ceccherini-Silberstein and M. Coornaert, "The Garden of Eden theorem: old and new", [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2): §3.1 (Definition 3.1 and equation (3.1), the remarks after it, Remark 3.4, Examples 3.5 to 3.7).

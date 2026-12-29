@@ -12,12 +12,6 @@ if and only if $s$ is an evolutionarily stable state of $A$. In particular, then
 
 The invasion inequality reads $(1 - \varepsilon)\bigl(F(s \mid s) - F(t \mid s)\bigr) + \varepsilon\bigl(F(s \mid t) - F(t \mid t)\bigr) > 0$. It holds for all small enough $\varepsilon > 0$ exactly when $F(t \mid s) < F(s \mid s)$, or $F(t \mid s) = F(s \mid s)$ and $F(t \mid t) < F(s \mid t)$, which are the two conditions defining an evolutionarily stable state.
 
-## Depends on
-
-- [Evolutionarily stable state of a matrix game](../../../../Biology/population-dynamics/stability-of-evolutionarily-stable-states/is-ess.md)
-- [Symmetric bimatrix game](../../nash-s-theorem/approximate-and-symmetric-equilibria/symmetric-bimatrix-game.md)
-- [Symmetric Nash equilibrium of a bimatrix game](../../nash-s-theorem/approximate-and-symmetric-equilibria/symmetric-bimatrix-nash-equilibrium.md)
-
 ## Sources
 
 - Siddharth Suri, "Computational Evolutionary Game Theory", Algorithmic Game Theory, Cambridge University Press, 2007.

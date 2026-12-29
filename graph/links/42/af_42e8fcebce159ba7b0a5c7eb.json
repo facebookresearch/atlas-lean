@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/unstable-principal-subsystems-enable-turing-instability.md"}], "id": "af_42e8fcebce159ba7b0a5c7eb", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/unstable-principal-subsystems-enable-turing-instability.md"}], "id": "af_42e8fcebce159ba7b0a5c7eb", "object": [{"location": {"declaration": "Matrix.IsHurwitz.exists_steady_turing_of_wrong_sign_minor"}}]}

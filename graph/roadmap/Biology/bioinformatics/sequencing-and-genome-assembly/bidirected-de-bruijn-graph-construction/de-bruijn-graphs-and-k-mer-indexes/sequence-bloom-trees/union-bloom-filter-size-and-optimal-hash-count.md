@@ -14,12 +14,6 @@ $$h^* = \frac{m\ln 2}{n(1-(1-p)^r)/p} = \frac{p\ln 2}{(1-(1-p)^r)\,\mathrm{load}
 
 and the resulting false-positive rate is $(1/2)^{h^*}$, which is at most $1/2$ whenever $h^* \ge 1$.
 
-## Depends on
-
-- [Bloom filter](../../../../../../ComputerScience/data-structures/hashing/bloom-filter/bloom-filter.md)
-- [Exponential approximation of the Bloom filter false-positive rate](../../../../../../ComputerScience/data-structures/hashing/bloom-filter/exp-approx.md)
-- [The optimal number of hash functions](../../../../../../ComputerScience/data-structures/hashing/bloom-filter/exp-approx-optimal.md)
-
 ## Expansion
 
 $\mathbb{E}[|U|] = \mathbb{E}|S_1| + \mathbb{E}|S_2 \setminus S_1| + \cdots$, and a $k$-mer of $S_i$ is new to $\bigcup_{j<i} S_j$ with probability $(1-p)^{i-1}$, giving the geometric sum. Theorem 1 then applies the classical Bloom-filter optimum to a single filter containing $n(1-(1-p)^r)/p$ items. As $p \to 1$ the union has about as many elements as one experiment, so every node of the tree can use a filter of the same size; in practice the size is set from an estimate of the total number of distinct $k$-mers.

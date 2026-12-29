@@ -12,14 +12,6 @@ $$
 
 where $\psi$ is a $\mathrm{dFO}[Da, \Sigma, \Gamma]$ formula with at most the free variable $x$, and $\mathfrak A \models_I \langle\!\langle\psi\rangle\!\rangle^r_x$ iff $\mathfrak A|^r_{I(x)} \models_I \psi$. Its *existential fragment* $\exists$-$r$-$\mathrm{Loc}$-$\mathrm{dFO}$ allows only $\langle\!\langle\psi\rangle\!\rangle^r_x$, $x = y$, $x \neq y$, $\exists$, $\vee$ and $\wedge$ outside the local modalities (with $\psi$ unrestricted). $\mathrm{DataSat}(F, Da, \Gamma)$ asks, given $\Sigma$ and a sentence of $F[Da, \Sigma, \Gamma]$, whether some $Da$-data structure over $\Sigma$ satisfies it.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Full first-order logic over $2$-data structures with $\{{}_1{\sim}_1, {}_2{\sim}_2\}$ is already [undecidable](satisfiability-of-fo-with-two-data-values-is-undecidable.md), since it can express two equivalence relations (Janiczak), even with $\Sigma = \emptyset$ (Theorem 2.2 of the source); with one data value it is N2EXP-complete. The local logics are decidable in several cases: $\mathrm{DataSat}(1\text{-}\mathrm{Loc}\text{-}\mathrm{dFO}, 2, \{{}_1{\sim}_1, {}_2{\sim}_2, {}_1{\sim}_2\})$ (Theorem 3.20), the existential fragment with radius $2$ and two data values (N2EXP-complete, Theorem 4.7), and the existential fragment with radius $1$, whatever the number of data values, over all comparison symbols (NEXP-complete, Theorem 4.10). With radius $3$ and two data values, or radius $2$ and three, the existential fragment is undecidable ([radius 3, two data values](existential-local-fo-of-radius-3-with-two-data.md), [radius 2, three data values](existential-radius-2-local-fo-with-three-data-undecidable.md); Theorems 4.13 and 4.15 of the source).

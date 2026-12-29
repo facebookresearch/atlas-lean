@@ -22,10 +22,6 @@ initial state and $X_2(0) > 0$,
 
 $$\bigl(P(t), E(t), X_1(t), X_2(t)\bigr) \to (0, 0, 0, 0) \quad (t \to \infty).$$
 
-## Depends on
-
-- [The public-good chemostat](../field.md)
-
 ## Expansion
 
 In the scaled variables of S1 Appendix, the total mass $m=s+p+e+x_1+x_2$ satisfies $\dot m=D(t)(S_0(t)-m)$, so the nonnegative concentrations are bounded. With $x_2(0)>0$, $x_2$ stays positive and $x_1/x_2^q$ decays at rate $(1-q)D(t)$, including the case where this ratio starts at zero. Thus $x_1\to0$. The difference $(1-q)x_1/q-e$ decays at rate $D(t)$, so $e\to0$. Comparison in the processed-nutrient equation and then the cheater equation gives $p,x_2\to0$.

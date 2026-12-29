@@ -13,10 +13,6 @@ Take a history of the model in which every buffer has only finitely many updates
 
 The source's claims beyond the statement above. Bertsekas states the Proposition with no timing hypothesis beyond Assumption A (§3, the Proposition); without the hypothesis on update times the conclusion fails in the model above.
 
-## Depends on
-
-- [The totally asynchronous iteration model](the-totally-asynchronous-iteration-model.md)
-
 ## Sources
 
 - D. P. Bertsekas, "Distributed asynchronous computation of fixed points", *Mathematical Programming* 27:107–120, 1983; <https://web.mit.edu/dimitrib/OldFiles/www/Distr_Comp_Fixed.pdf>, Section 3, Assumption B (conditions (a)–(d), equations (10)–(16)) and the Proposition with its proof.

@@ -11,10 +11,6 @@
 
 **Consequence for breakpoint reuse.** If the genomes differ at $b$ breakpoints, any rearrangement history reuses breakpoints at least (number of breaks) $- b$ times. For circularized human and mouse genomes on 281 synteny blocks, $d_2 = 246$ and $d_3 = 139$, so every 3-break scenario makes at least $385$ breaks and at least $104$ breakpoint reuses (reuse rate at least $385/281 \approx 1.37$), even allowing transpositions. Simulations of the random breakage model never reached this rate, supporting rearrangement hotspots.
 
-## Depends on
-
-- [Double-cut-and-join distance formula](../double-cut-and-join-distance/dcj-distance.md)
-
 ## Expansion
 
 A 2-break removes two black edges and adds two, so it changes the number of black-gray cycles by at most one, and every nontrivial cycle can be split by some 2-break; the identity graph has $|P|$ trivial cycles, giving Theorem 1 (the circular-genome case of the double-cut-and-join distance). A 3-break can raise the number of odd cycles by at most two (splitting an odd cycle into three odd ones, or an even cycle into two odd ones), and the target has $|P|$ odd cycles, giving Theorem 2. For the breaks bound, a single operation that makes $\beta$ breaks raises the cycle count by at most $\beta - 1$; summing over $m$ operations, $|P| - c(P,Q) \le (\text{breaks}) - m$. The counting in Theorem 4 trades complete 3-breaks against 2-breaks: each complete 3-break can do the work of at most two 2-breaks in cycle count. The bound is robust to the "transpositions cause apparent reuse" objection because it holds for every series of 3-breaks.

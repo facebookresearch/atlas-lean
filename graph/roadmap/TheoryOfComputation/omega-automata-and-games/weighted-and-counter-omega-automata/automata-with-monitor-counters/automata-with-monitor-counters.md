@@ -8,14 +8,6 @@ A run is *accepting* if some state of $F$ occurs infinitely often, some counter 
 
 For $f \in \{\sup, \inf, \limsup, \liminf, \text{limit average}\}$ (Lemma 3.4 of the source), deterministic $f$-automata with monitor counters translate in polynomial time into deterministic nested weighted automata of bounded width with sum-valued slave automata, and conversely in exponential time; weights are given in unary.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - K. Chatterjee, T. A. Henzinger and J. Otop, "Quantitative Automata under Probabilistic Semantics", *Logical Methods in Computer Science* 15(3):16, 2019, doi:10.23638/LMCS-15(3:16)2019, <https://lmcs.episciences.org/4512>; numbering of arXiv:1604.06764v4: the value functions in Section 2, Section 3.1 (automata with monitor counters and their semantics), the translation lemma in Section 3, and the emptiness problem in Section 4.1.

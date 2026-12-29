@@ -6,17 +6,6 @@ In the [marriage market with noisy signals](marriage-market-with-noisy-signals.m
 1. there is a unique nonnegative bounded function $v$ on $[\underline\theta, \bar\theta] \times [\underline y, \bar y]$ that satisfies the man's functional equation;
 2. if the set of types $x$ for which $\Lambda_x$ has positive Lebesgue measure has positive measure, then for every type $y$ an optimal strategy of the man is the reservation-signal strategy with a threshold $\hat\theta(y) \in [\underline\theta, \bar\theta)$.
 
-## Depends on
-
-- [Marriage market with noisy signals](marriage-market-with-noisy-signals.md)
-
-## Proof depends on
-
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): a proof prerequisite, for item 1.
-- [An integral identity for products of integrals](an-integral-identity-for-products-of-integrals.md): a proof prerequisite, for the strict increase of $\gamma$ in $\theta$.
-
-The proof is not yet broken down into graph pages; see Expansion.
-
 ## Expansion
 
 The proof is not yet broken down into graph pages; it needs:

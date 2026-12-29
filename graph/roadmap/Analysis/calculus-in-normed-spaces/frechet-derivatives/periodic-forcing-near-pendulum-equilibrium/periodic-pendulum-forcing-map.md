@@ -6,13 +6,6 @@ $$
 F_T(u)(t)=u''(t)+\sin(u(t)).
 $$
 
-## Depends on
-
-- [Continuous differentiability on a set](../../smooth-maps/continuous-differentiability-on-a-set.md)
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
-- [Extended supremum norm on a set](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): the norms on $X_T$ and $Y_T$ are suprema over one period.
-
 ## Sources
 
 - John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=21), World Scientific, §13.4, Example 13.21, pp. 397–398, (13.31), the two periodic spaces and the map giving the forcing.

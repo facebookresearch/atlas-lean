@@ -18,16 +18,6 @@ For example, for a circular genome with three regions and adjacent-pair inversio
 
 **Non-monotonicity relative to minimal distance.** Elements at the same minimal distance $d_{\min}$ can have different walk counts: for the linear adjacent-pair inversions $s_i = (i, i+1)$, $1 \le i \le 8$, on nine regions, $(1,4,3,2)$ and $(2,3)(4,5)(8,9)$ both have $d_{\min} = 3$ but different numbers of walks of length $3$ (the source's Example 1). Elements conjugate under $N_{\mathcal{G}}(\mathcal{S})$ have equal walk counts and likelihoods (the Proposition and its proof). In the circular model on nine regions, $d_{\min}((2,7,6,5,3)) = 6 < 7 = d_{\min}((2,3)(4,6)(7,9))$; the source's Figure 2 shows the likelihoods of these two elements, computed from series truncated at finitely many walk lengths (Section 3), peaking near $\lambda = 16$ and $\lambda = 12$ respectively, in the reverse order, a numerical observation for this pair.
 
-## Depends on
-
-- [Walk counts on a rearrangement group](../maximum-likelihood-rearrangement-distance/walk-count.md)
-- [Likelihood of a rearrangement distance](../maximum-likelihood-rearrangement-distance/likelihood.md)
-- [Maximum likelihood estimates of a rearrangement distance](../maximum-likelihood-rearrangement-distance/mle-set.md)
-- [Likelihood of reaching a set of genome arrangements](../maximum-likelihood-rearrangement-distance/set-likelihood.md)
-- [Minimal rearrangement distance](../maximum-likelihood-rearrangement-distance/min-distance.md)
-- [Dihedral group of a circular genome](../maximum-likelihood-rearrangement-distance/dihedral-subgroup.md)
-- [Adjacent-pair inversions of a circular genome](../maximum-likelihood-rearrangement-distance/circular-swaps.md)
-
 ## Sources
 
 - Stuart Serdoz, Attila Egri-Nagy, Jeremy Sumner, Barbara R. Holland, Peter D. Jarvis, Mark M. Tanaka and Andrew R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", *Journal of Theoretical Biology* 423 (2017), 31–40, <https://doi.org/10.1016/j.jtbi.2017.04.015>. Version read: arXiv:1602.03962v3 (14 April 2017), announced there as to appear in the journal, Section 2 (group-theoretic model; Section 2.1, genomes as cosets under the dihedral group), Section 3 (likelihood function, Example 1, three-region example), Section 4 (comparison with minimal distance, Figure 2), Section 5 (Proposition 4) and Appendix A (its proof), Section 6 (coset likelihood), Section 7 (existence of maximum likelihood estimates), <https://doi.org/10.48550/arXiv.1602.03962>.
