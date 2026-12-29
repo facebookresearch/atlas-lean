@@ -12,19 +12,6 @@ that is, $4N$ times the bracket in generations. As $p \downarrow 0$ it tends to
 
 $$2\Bigl(1 + \frac{1 - x}{x}\log(1 - x)\Bigr).$$
 
-## Depends on
-
-- [Martingale problem for the Wright–Fisher diffusion](../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)
-
-## Proof depends on
-
-- [Absorption in finite time](../fixation-and-absorption-in-the-wright-fisher-dif/ae-exists-absorbed.md)
-- [Hitting times of closed sets by continuous adapted processes are stopping times](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md)
-- [The neutral allele frequency is a martingale](../construction-and-markov-properties-of-wright-fisher/absorption-of-the-neutral-wright-fisher-martinga/martingale-of-neutral.md)
-- [Optional stopping theorem in continuous time](../../../../Probability/martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
-- [Uniqueness in law for the neutral Wright–Fisher martingale problem](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-neutral-martingale-pro.md)
-- [Whole-path strong Markov property of the neutral realization](../construction-and-markov-properties-of-wright-fisher/strong-markov-property-of-the-wright-fisher-diff/cond-exp-modified-state-path-stopped-val.md)
-
 ## Sources
 
 - M. Kimura and T. Ohta, The age of a neutral mutant persisting in a finite population, *Genetics* 75 (1973), 199–212, <https://doi.org/10.1093/genetics/75.1.199>: the probability $p/x$ of reaching $x$, (15), (16) and (17), p. 207; Appendix, (A1) and (A2), pp. 211–212; the comparison with the mean age, p. 202, and p. 207 with Figure 4, p. 208.
