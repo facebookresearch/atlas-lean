@@ -36,7 +36,7 @@ square. In a finite group such an element has odd order and hence the same centr
 square, which fails in our quotient.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.43 (D. M.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 6.43 (D. M.
 Smirnov) (not read; unverified). UnsolvedMath record UM-00700386 (`KOU-6.43`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -620,7 +620,7 @@ This gives a negative answer to
 A. K. Rumyantsev.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.43
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 6.43
 (D. M. Smirnov) (not read; unverified); resolution: A. K. Rumyantsev, Quasiidentities of finite
 groups, Algebra and Logic 19 (1980), 297-311, https://doi.org/10.1007/BF01674472
 (not read; unverified).

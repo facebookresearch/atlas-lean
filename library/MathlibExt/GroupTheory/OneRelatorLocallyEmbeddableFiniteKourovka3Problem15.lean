@@ -25,8 +25,8 @@ product-preserving map of a specified finite subset into a finite group.
 ## References
 
 * E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka
-  Notebook*, 21st issue, Archive of Solved Problems, Problem 3.15(a) (M. I. Kargapolov),
-  https://arxiv.org/html/1401.0300v49#p1508. It records Yu. I. Merzlyakov's (1969)
+  Notebook*, 21st issue, Archive of Solved Problems, Problem 3.15(a) (M. I. Kargapolov).
+  It records Yu. I. Merzlyakov's (1969)
   finite-submodel obstruction for $\mathrm{BS}(2,3)$; here the words are separated by permutations.
 * A. I. Budkin and V. A. Gorbunov, *Quasivarieties of algebraic systems*, Algebra and Logic **14**
   (1975), no. 2, 73–84, https://doi.org/10.1007/BF01668420, cited by the Archive for the negative

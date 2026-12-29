@@ -37,7 +37,7 @@ namespace MathlibExt.GroupTheory.ProductDivisibleAbelianPGroupsKourovka1Problem7
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.78 (N. F.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 1.78 (N. F.
 Sesekin) (not read; unverified). UnsolvedMath record UM-00700068 (`KOU-1.78`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -478,7 +478,7 @@ If the subgroups `A` and `B` are divisible abelian `p`-groups of finite rank, th
 The Archive records an affirmative answer.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.78 (N. F.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 1.78 (N. F.
 Sesekin) (not read; unverified); resolution: N. F. Sesekin, Siberian Math. J. 9 (1968), 1070-1072.
 -/
 public theorem productOfDivisibleAbelianPGroups_holds : productOfDivisibleAbelianPGroups := by

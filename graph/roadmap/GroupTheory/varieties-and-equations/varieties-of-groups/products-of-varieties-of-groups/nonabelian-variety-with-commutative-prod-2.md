@@ -10,4 +10,4 @@ groups rather than by their defining laws.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), DOI 10.48550/arXiv.1401.0300, Archive of Solved Problems, Problem 2.44 (A. I. Mal'cev) (not read; unverified). For a prime $p$, let $\mathfrak A_p$ denote the variety of abelian groups satisfying $x^p=1$. The example $\mathfrak A_p\mathfrak A_p$ is credited to Yu. M. Gorchakov, talk of 21 June 1967, Krasnoyarsk (not read; unverified).
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.44 (A. I. Mal'cev) (not read; unverified). For a prime $p$, let $\mathfrak A_p$ denote the variety of abelian groups satisfying $x^p=1$. The example $\mathfrak A_p\mathfrak A_p$ is credited to Yu. M. Gorchakov, talk of 21 June 1967, Krasnoyarsk (not read; unverified).

@@ -23,7 +23,7 @@ For finitely generated nilpotent groups, elementary equivalence in the first-ord
 groups does not imply isomorphism.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,
+Notebook, 21st issue (2026), Archive of Solved Problems,
 Problem 1.26 (not read; unverified).
 UnsolvedMath record UM-00700021 (`KOU-1.26`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
@@ -412,7 +412,7 @@ Two nonisomorphic finitely generated nilpotent groups can satisfy exactly the sa
 sentences in the language of groups.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.),
-Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026),
+Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026),
 Archive of Solved Problems, Problem 1.26 (not read; unverified);
 resolution: B. I. Zil'ber, An example
 of two elementarily equivalent, but nonisomorphic finitely generated metabelian groups, Algebra and

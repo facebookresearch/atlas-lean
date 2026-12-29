@@ -28,7 +28,7 @@ A dense normal subgroup of an infinite profinite group has no closed complement,
 normal subgroups and closed complements are considered.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.58 (V. S.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 3.58 (V. S.
 Charin) (not read; unverified); resolution: M. I. Kabenyuk, On the complementability of subgroups in compact groups,
 Siberian Math. J. 13 (1972), 654-657 (not read; unverified). UnsolvedMath record UM-00700206 (`KOU-3.58`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
@@ -362,7 +362,7 @@ Resolved true: Kabenyuk proves that in a compact `0`-dimensional group whose Syl
 direct products of cyclic groups of order `p` every normal subgroup is complementable; the Kourovka
 Archive answers 3.58 "Yes, it is". Normal subgroups and complements are taken closed. Source: E. I.
 Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st
-issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.58 (V. S. Charin) (not read; unverified);
+issue (2026), Archive of Solved Problems, Problem 3.58 (V. S. Charin) (not read; unverified);
 resolution: M. I. Kabenyuk, On the complementability of subgroups in compact groups, Siberian Math.
 J. 13 (1972), 654-657, Kourovka Archive of Solved Problems, Problem 3.58: Yes, it is,
 https://doi.org/10.1007/BF00971059 (not read; unverified).

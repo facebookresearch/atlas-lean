@@ -534,10 +534,10 @@ end Helpers
 /--
 Resolved false: the Kourovka Archive answers 2.21 "No", citing Dark; since every Fitting group is a
 Baer group, this is a Baer group that is not a Fitting group. Source: E. I. Khukhro and V. D.
-Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue,
-arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.21 (Sh. S. Kemkhadze); resolution:
-R. S. Dark, A prime Baer group, Math. Z. 105 (1968), 294-298, Kourovka Archive, Problem 2.21: No,
-arXiv:1401.0300v49 (not read; unverified).
+Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue
+(2026), Archive of Solved Problems, Problem 2.21 (Sh. S. Kemkhadze); resolution:
+R. S. Dark, A prime Baer group, Math. Z. 105 (1968), 294-298, Kourovka Archive, Problem 2.21: No
+(not read; unverified).
 -/
 public theorem baerGroupsIffFittingGroups_refuted : ¬ baerGroupsIffFittingGroups
     := by

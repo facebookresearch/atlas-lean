@@ -36,7 +36,7 @@ are invertible over the valuation ring, and those of pure braids are congruent t
 Nakayama's lemma, two matrices congruent to the identity with the same `k`-th power are equal.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.55 (G. S.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 11.55 (G. S.
 Makanin) (not read; unverified). UnsolvedMath record UM-00700747 (`KOU-11.55`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
@@ -275,7 +275,7 @@ The archive of the Kourovka Notebook records a positive answer, found by V. A. R
 residual torsion-free nilpotence of pure braid groups (not read; unverified).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.55 (G. S.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 11.55 (G. S.
 Makanin) (not read; unverified); answered by V. A. Roman'kov, letter of 3 October 1990
 (not read; unverified); see also V. G. Bardakov, Russ. Acad. Sci. Sb. Math. 76, no. 1 (1993),
 123-153 (not read; unverified).

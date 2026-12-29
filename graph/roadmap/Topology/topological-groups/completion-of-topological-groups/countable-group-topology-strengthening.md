@@ -9,4 +9,4 @@ point of $G$ in $\sigma$.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.7 (V. I. Arnautov) (not read; unverified).
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem 10.7 (V. I. Arnautov) (not read; unverified).

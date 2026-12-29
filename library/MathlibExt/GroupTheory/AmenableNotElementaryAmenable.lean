@@ -28,7 +28,7 @@ infinite finitely generated torsion group of automorphisms of the binary rooted 
 former but not the latter.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 8.6 (not read; unverified). UnsolvedMath
+Notebook, 21st issue (2026), Problem 8.6 (not read; unverified). UnsolvedMath
 record UM-00700458 (`KOU-8.6`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
@@ -43,7 +43,7 @@ open MathlibExt.GroupTheory.ElementaryAmenableVirtuallySolvableKourovka16Problem
 $G$ if and only if $G$ is elementary amenable.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 8.6, posed by R. I. Grigorchuk after
+Notebook, 21st issue (2026), Problem 8.6, posed by R. I. Grigorchuk after
 M. M. Day (not read; unverified). -/
 def amenableIffElementaryAmenable : Prop :=
   ∀ (G : Type) [Group G], IsAmenable G ↔ IsElementaryAmenable G
@@ -598,7 +598,7 @@ private theorem grigorchuk_not_isElementaryAmenable : ¬ IsElementaryAmenable gr
 elementary amenability: some group has exactly one of these two properties.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 8.6 (not read; unverified); resolution:
+Notebook, 21st issue (2026), Problem 8.6 (not read; unverified); resolution:
 R. I. Grigorchuk, On the Milnor problem of group growth, Soviet Math. Dokl. 28 (1983), 23-26. -/
 public theorem amenableIffElementaryAmenable_refuted : ¬ amenableIffElementaryAmenable := fun h ↦
   grigorchuk_not_isElementaryAmenable ((h grigorchuk).mp grigorchuk_isAmenable)

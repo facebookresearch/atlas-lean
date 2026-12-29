@@ -46,7 +46,7 @@ $(a b a^{-1}) b$ and $b (a b a^{-1})$ equal, which they are not.
 ## References
 
 * E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka
-  Notebook*, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.15
+  Notebook*, 21st issue (2026), Archive of Solved Problems, Problem 3.15
   (M. I. Kargapolov) (not read; unverified).
 * A. I. Budkin and V. A. Gorbunov, Algebra and Logic **14** (1975), 73-84 (not read; unverified).
   The permutation model used here is self-contained.
@@ -58,7 +58,7 @@ namespace MathlibExt.GroupTheory.OneRelatorLocallyEmbeddableFiniteKourovka3Probl
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.15 (M. I.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 3.15 (M. I.
 Kargapolov) (not read; unverified). UnsolvedMath record UM-00700169 (`KOU-3.15`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -409,11 +409,11 @@ end Helpers
 Resolved false: there exists a group defined by one relation in the variety of soluble groups of
 derived length at most `3` that is not locally embeddable into finite groups (a counterexample via
 triangular permutations on `ℤ × ℚ × ℤ`). Source: E. I. Khukhro and V.
-D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue,
-arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.15 (M. I. Kargapolov)
+D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue
+(2026), Archive of Solved Problems, Problem 3.15 (M. I. Kargapolov)
 (not read; unverified); resolution: A. I. Budkin and V. A. Gorbunov, Algebra and Logic 14 (1975),
 73-84 (not read; unverified); Yu. I. Merzlyakov (1969) (not read; unverified); Baumslag and
-Solitar (1962) (not read; unverified); arXiv:1401.0300v49 (not read; unverified).
+Solitar (1962) (not read; unverified).
 -/
 public theorem solubleOneRelatorGroupsLocallyEmbeddable_refuted :
     ¬ solubleOneRelatorGroupsLocallyEmbeddable := by

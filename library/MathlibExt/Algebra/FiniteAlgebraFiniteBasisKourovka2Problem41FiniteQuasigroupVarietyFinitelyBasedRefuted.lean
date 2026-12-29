@@ -30,13 +30,13 @@ supported at a single point in the larger quasigroup.
 ## Reference
 
 E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka
-Notebook*, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.41
+Notebook*, 21st issue (2026), Archive of Solved Problems, Problem 2.41
 (A. I. Mal'cev).
 
 
 ## Attribution
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.41 (A. I.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.41 (A. I.
 Mal'cev). UnsolvedMath record UM-00700114 (`KOU-2.41`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 -/
@@ -646,7 +646,7 @@ them. Kourovka Problem 2.41(c) has a negative answer. It is the negation of the 
 
 Sources:
 - E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook,
-  21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.41 (A. I. Mal'cev).
+  21st issue (2026), Archive of Solved Problems, Problem 2.41 (A. I. Mal'cev).
 - M. R. Vaughan-Lee, Algebra Universalis 9 (1979), 269–280. -/
 public theorem finiteQuasigroupVarietyFinitelyBased_refuted :
     ¬ finiteQuasigroupVarietyFinitelyBased

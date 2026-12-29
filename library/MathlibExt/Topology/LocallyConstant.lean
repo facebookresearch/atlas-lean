@@ -61,7 +61,7 @@ Mathlib's `LocallyConstant.freeOfProfinite` applies.
   identified in the copyright notice above.
 * E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka
   Notebook*, 21st issue (2026), Archive of Solved Problems, Problem 2.36 (J. de Groot's question,
-  V. I. Kuz'minov's 1969 solution). https://arxiv.org/html/1401.0300v49#p1462
+  V. I. Kuz'minov's 1969 solution).
 * G. Nöbeling, *Verallgemeinerung eines Satzes von Herrn E. Specker*, Inventiones Mathematicae
   6 (1968), no. 1, 41–55, Satz 1. https://doi.org/10.1007/BF01389832
 * Dagur Asgeirsson, *Towards Solid Abelian Groups: A Formal Proof of Nöbeling’s Theorem*,

@@ -32,7 +32,7 @@ namespace MathlibExt.GroupTheory.WreathProductConjugacySeparableKourovka2Problem
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.17 (M. I.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.17 (M. I.
 Kargapolov) (not read; unverified). UnsolvedMath record UM-00700093 (`KOU-2.17`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 
@@ -383,10 +383,10 @@ end Helpers
 Resolved false: the Kourovka Archive answers 2.17 "No", citing Remeslennikov; the Archive does not
 say which direction of the equivalence fails, and the refuted statement is the equivalence as posed.
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.17 (M. I.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.17 (M. I.
 Kargapolov); resolution: V. N. Remeslennikov, Groups that are residually finite with respect to
-conjugacy, Siberian Math. J. 12 (1971), 783-792, Kourovka Archive, Problem 2.17: No,
-arXiv:1401.0300v49 (not read; unverified).
+conjugacy, Siberian Math. J. 12 (1971), 783-792, Kourovka Archive, Problem 2.17: No
+(not read; unverified).
 -/
 public theorem wreathConjugacySeparableIff_refuted : ¬ wreathConjugacySeparableIff := by
   intro h

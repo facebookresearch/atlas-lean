@@ -24,7 +24,7 @@ The group is required to be nontrivial: the trivial group is an `R`-group but is
 the union of two proper subsemigroups, so the claim would fail for a trivial reason.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
-Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,
+Kourovka Notebook, 21st issue (2026), Archive of Solved Problems,
 Problem 1.64 (P. G. Kontorovich) (not read; unverified). UnsolvedMath record UM-00700055 (`KOU-1.64`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
@@ -337,7 +337,7 @@ end Helpers
 /--
 Resolved false: the Kourovka Archive answers 1.64 "No", citing Pride and Wiegold's nontrivial
 `R`-group that is not the union of two proper subsemigroups. Source: E. I. Khukhro and V. D. Mazurov
-(eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49
+(eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue
 (2026), Archive of Solved Problems, Problem 1.64 (P. G. Kontorovich) (not read; unverified); resolution: S. J. Pride and J.
 Wiegold, Bull. London Math. Soc. 9 (1977), 36-37, Kourovka Archive, Problem 1.64 (No) (not read; unverified).
 -/

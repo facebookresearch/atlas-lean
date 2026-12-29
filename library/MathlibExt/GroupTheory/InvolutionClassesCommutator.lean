@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.InvolutionClassesCommutatorSubgroupKourovka5Pro
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.13
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 5.13
 (V. V. Kabanov) (not read; unverified). UnsolvedMath record UM-00700297 (`KOU-5.13`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -345,7 +345,7 @@ classes `K` and `L` of involutions for which `⟨x, y⟩` is a `2`-group wheneve
 counterexample in 1981.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.13
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 5.13
 (V. V. Kabanov; resolution by A. A. Makhnëv, letter of 10 October 1981) (not read; unverified).
 -/
 public theorem involutionClassesCommutatorProper_refuted :

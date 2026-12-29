@@ -29,7 +29,7 @@ namespace MathlibExt.GroupTheory.MetabelianizationDecisionProblemsKourovka12Prob
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.98 (V. E.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 12.98 (V. E.
 Shpil'rain) (not read; unverified).
 
 UnsolvedMath record UM-00700915 (`KOU-12.98`), dataset ulamai/UnsolvedMath v1.8.0,
@@ -578,7 +578,7 @@ Anokhin, On the word problem and the conjugacy problem for groups of the form F/
 (1997), no. 1, 3–8, abstract (both results stated there).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.98 (V. E.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 12.98 (V. E.
 Shpil'rain) (not read; unverified); resolution: M. I. Anokhin, Math. Notes 61 (1997), no. 1, 3-8.
 -/
 public theorem metabelianizationWordProblemSolvesConjugacy_refuted :

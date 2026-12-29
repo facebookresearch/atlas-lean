@@ -34,7 +34,7 @@ namespace MathlibExt.GroupTheory.BraidGroupFourAutFreeGroupTwoKourovka17Problem1
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.14 (V. G.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 17.14 (V. G.
 Bardakov) (not read; unverified). UnsolvedMath record UM-00701316 (`KOU-17.14`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -774,7 +774,7 @@ fails to be injective. Thus $n = 4$ is a counterexample to the proposed embeddin
 in $\operatorname{Aut}(F_{n-2})$ for all $n \ge 4$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.14 (V. G.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 17.14 (V. G.
 Bardakov) (not read; unverified); resolution: V. G. Bardakov and P. Bellingeri, in Knot theory and
 its applications (ICTS program KTH-2013, IISER Mohali), Contemp. Math. 670, Amer. Math. Soc., 2016,
 285-298, Kourovka Archive, Problem 17.14 (not read; unverified).

@@ -366,7 +366,7 @@ Resolved false: Cherep (1987) constructs a biprimitively finite group whose elem
 do not form a subgroup; since biprimitively finite groups are conjugacy biprimitively finite, this
 answers both variants of 6.57, which the Kourovka Archive answers "Not always". Source: E. I.
 Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st
-issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.57 (V. P. Shunkov) (not read; unverified);
+issue (2026), Archive of Solved Problems, Problem 6.57 (V. P. Shunkov) (not read; unverified);
 resolution: A. A. Cherep, The set of elements of finite order in a biprimitively finite group,
 Algebra and Logic 26 (1987), 311-313 (Algebra i Logika 26, no. 4 (1987), 518-521; the Archive prints
 volume 29), zbMATH review Zbl 0648.20040 (Yu. I. Merzlyakov): the author answers Problem 6.57

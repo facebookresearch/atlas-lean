@@ -774,7 +774,7 @@ Resolved true: Beletskiĭ shows that every finite simple group is a composition 
 automorphism group of some finite nilpotent group of class `2` and prime exponent; the Kourovka
 Archive answers 4.38 "Any finite simple group can be such a composition factor". Source: E. I.
 Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st
-issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.38 (V. D. Mazurov) (not read; unverified);
+issue (2026), Archive of Solved Problems, Problem 4.38 (V. D. Mazurov) (not read; unverified);
 resolution: P. M. Beletskiĭ, The automorphism groups of finite class-two nilpotent groups with prime
 exponent, Russian Math. Surveys 35 (1980), no. 6, 85-86, Kourovka Archive of Solved Problems,
 Problem 4.38: Any finite simple group can be such a composition factor,

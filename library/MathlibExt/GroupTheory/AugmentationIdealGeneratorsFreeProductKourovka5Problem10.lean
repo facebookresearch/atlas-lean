@@ -31,7 +31,7 @@ finitely generated, is `d_E(e) = d_E(hE) + d_E(kE)`? This module proves
 `augmentationIdealRankAdditive_refuted`: not always.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.10 (K. W.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 5.10 (K. W.
 Gruenberg) (not read; unverified). UnsolvedMath record UM-00700294 (`KOU-5.10`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 
@@ -418,12 +418,12 @@ end Helpers
 Resolved false: the Kourovka Archive answers 5.10 "Not always" (P. A. Linnell, unpublished), with
 the example of Gruenberg's letter of 27 July 1995: for `H` elementary abelian of order `4` and `K`
 elementary abelian of order `9`, `d_E(e) = 3` while `d_E(hE) = d_E(kE) = 2`. Source: E. I. Khukhro
-and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue,
-arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.10 (K. W. Gruenberg) (not read; unverified); resolution:
+and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue
+(2026), Archive of Solved Problems, Problem 5.10 (K. W. Gruenberg) (not read; unverified); resolution:
 P. A. Linnell, unpublished; K. W. Gruenberg, letter of 27 July 1995, Kourovka Archive, Problem 5.10:
 Not always (Linnell); a simple example: H elementary abelian of order 4, K elementary abelian of
-order 9, where d_E(e) = 3 although d_E(hE) = d_E(kE) = 2 (Gruenberg),
-arXiv:1401.0300v49 (not read; unverified).
+order 9, where d_E(e) = 3 although d_E(hE) = d_E(kE) = 2 (Gruenberg)
+(not read; unverified).
 -/
 public theorem augmentationIdealRankAdditive_refuted : ¬ augmentationIdealRankAdditive
     := by

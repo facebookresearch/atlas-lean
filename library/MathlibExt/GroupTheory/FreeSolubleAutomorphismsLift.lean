@@ -42,7 +42,7 @@ constant, so that its derivative in the direction of the chosen generator vanish
 Fox derivatives of the elements of `F''` show, however, that the three derivatives add up to `1`.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.49 (V. N.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 5.49 (V. N.
 Remeslennikov) (not read; unverified). UnsolvedMath record UM-00700330 (`KOU-5.49`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
@@ -887,7 +887,7 @@ Some automorphism of a free soluble group `F_m / F_m^(n)` is induced by no autom
 unverified).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.49 (V. N.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 5.49 (V. N.
 Remeslennikov) (not read; unverified); resolution: V. Shpilrain, Automorphisms of F/R' groups,
 Internat. J. Algebra Comput. 1 (1991), 177-184, https://doi.org/10.1142/S0218196791000109. Part (a)
 of the same problem was resolved by S. Bachmuth and H. Y. Mochizuki: The nonfinite generation of

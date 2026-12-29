@@ -33,7 +33,7 @@ the sense of `SQUniversalShared.IsSQUniversal`: every countable group embeds in 
 quotients.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.39 (A. M.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 4.39 (A. M.
 Macbeath, P. M. Neumann) (not read; unverified). UnsolvedMath record UM-00700247 (`KOU-4.39`),
 dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
@@ -49,7 +49,7 @@ quotient of the free group on `r` letters by the normal closure of any `m` eleme
 Whether this holds is the question of Problem 4.39 of the Kourovka Notebook.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.39 (A. M.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 4.39 (A. M.
 Macbeath, P. M. Neumann) (not read; unverified). -/
 def twoMoreGeneratorsThanRelatorsSQUniversal : Prop :=
   ∀ (r m : ℕ) (R : Fin m → FreeGroup (Fin r)), m + 2 ≤ r →
@@ -671,8 +671,8 @@ answer to Problem 4.39 of the Kourovka Notebook.
 
 Source: B. Baumslag and S. J. Pride, Groups with two more generators than relators, J. London Math.
 Soc. (2) 17 (1978), 425-426, https://doi.org/10.1112/jlms/s2-17.3.425. The problem: E. I. Khukhro
-and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue,
-arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.39 (A. M. Macbeath, P. M. Neumann)
+and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue
+(2026), Archive of Solved Problems, Problem 4.39 (A. M. Macbeath, P. M. Neumann)
 (not read; unverified). -/
 public theorem twoMoreGeneratorsThanRelatorsSQUniversal_holds :
     twoMoreGeneratorsThanRelatorsSQUniversal := by

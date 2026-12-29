@@ -29,7 +29,7 @@ namespace MathlibExt.GroupTheory.AlmostRegularAutomorphismPGroupKourovka8Problem
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.81 (B.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 8.81 (B.
 Hartley). UnsolvedMath record UM-00700529 (`KOU-8.81`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 
@@ -260,7 +260,7 @@ constant `c` such that every finite metabelian `p`-group with an automorphism of
 `p^m` fixed points has a subgroup of index at most `k(p, m)` and class at most `c`; in particular no
 function `f` bounds by `f(n)` the index of a subgroup of class at most `2` when there are at most
 `n` fixed points. Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory:
-The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem
+The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem
 8.81 (B. Hartley); resolution: (a) E. I. Khukhro, Finite p-groups admitting an automorphism of order
 p with a small number of fixed points, Math. Notes 38 (1985), 867-870,
 https://doi.org/10.1007/BF01157528; (b) E. I. Khukhro, Lie rings and Lie groups admitting an almost

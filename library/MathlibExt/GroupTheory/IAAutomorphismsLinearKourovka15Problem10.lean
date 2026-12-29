@@ -28,7 +28,7 @@ field (`iaAutLinear_refuted`). This gives a negative answer to Problem 15.10 of 
 Notebook. The module also holds the definitions `iaAut` and `iaAutLinear` used to state the result.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.10 (Yu. I.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 15.10 (Yu. I.
 Merzlyakov; V. G. Bardakov) (not read; unverified). UnsolvedMath record UM-00701098 (`KOU-15.10`),
 dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -791,7 +791,7 @@ abelianization $F_n/[F_n, F_n]$. For every field $K$ and every natural number $m
 $\mathrm{IA}(F_n) \to \mathrm{GL}_m(K)$ is injective.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.10 (Yu. I.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 15.10 (Yu. I.
 Merzlyakov; V. G. Bardakov) (not read; unverified); resolution: V. G. Bardakov and R. Mikhailov,
 Commun. Algebra 36 (2008), no. 4, 1489-1499 (n ≥ 3); A. Pettet, Cohomology of some subgroups of the
 automorphism group of a free group, Ph.D. thesis, 2006 (n ≥ 5), Kourovka Archive, Problem 15.10

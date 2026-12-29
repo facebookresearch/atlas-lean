@@ -22,7 +22,7 @@ that `R K = K R`, when `𝔉` consists of soluble groups and contains every fini
 Kamornikov proved this, and also dropped the assumption on solubility.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.73 (L. A.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 9.73 (L. A.
 Shemetkov) (not read; unverified). UnsolvedMath record UM-00700606 (`KOU-9.73`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -49,7 +49,7 @@ and let `H` and `K` be subnormal subgroups of `G`. If `R` is the image in `G` of
 of `H`, then `R K = K R` as sets. The groups in `𝔉` need not be soluble.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.73 (L. A.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 9.73 (L. A.
 Shemetkov) (not read; unverified), without its assumption that the groups in `𝔉` are soluble. -/
 def residualPermutesSubnormal : Prop :=
   ∀ 𝔉 : FiniteGroupClass, IsLocalFormation 𝔉 →
@@ -1134,7 +1134,7 @@ the products of these two subgroups, as sets, are the same in both orders. The g
 not be soluble, while Problem 9.73 is about formations of soluble groups.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.73 (L. A.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 9.73 (L. A.
 Shemetkov) (not read; unverified); resolution: S. F. Kamornikov, Permutable subnormal subgroups of
 finite groups, Dokl. Akad. Nauk BSSR 33 (1989), no. 5, 396-399 (Russian), summary in the zbMATH
 review Zbl 0692.20014. -/

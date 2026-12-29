@@ -408,13 +408,13 @@ Resolved false: the Kourovka Archive answers 6.49 "No, not always" with Chechin'
 group `G` all of whose abelian normal subgroups satisfy the minimal condition, with a subgroup `H`
 of index `2` containing a strictly decreasing chain of abelian normal subgroups `E_n = A × B × C ×
 ⟨g^(2^n)⟩`. Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
-Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.49
+Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem 6.49
 (S. A. Chechin) (not read; unverified); resolution: S. A. Chechin, Abstracts of the 15th All-USSR Algebraic Conference,
 Krasnoyarsk, 1979 (not read; unverified); construction given in the Archive, Kourovka Archive, Problem 6.49: No, not
 always; G = [(A × B × C × D) ⋊ (⟨g⟩ × ⟨t⟩)] ⋊ (Y × ⟨x⟩) with quasicyclic A, B, C, D, Y; all abelian
 normal subgroups of G satisfy min, while in H = [(A × B × C × D) ⋊ (⟨g⟩ × ⟨t⟩)] ⋊ Y the normal
-subgroups E_n = A × B × C × ⟨g^(2^n)⟩ form a strictly decreasing chain,
-arXiv:1401.0300v49 (not read; unverified).
+subgroups E_n = A × B × C × ⟨g^(2^n)⟩ form a strictly decreasing chain
+(not read; unverified).
 -/
 public theorem minAbelianNormalInheritedFiniteIndex_refuted :
     ¬ minAbelianNormalInheritedFiniteIndex

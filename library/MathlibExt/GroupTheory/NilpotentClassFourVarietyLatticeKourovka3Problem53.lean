@@ -22,7 +22,7 @@ through laws, for the fully invariant subgroups of `FreeGroup ℕ` that contain 
 lower central series.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.53 (D. M.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 3.53 (D. M.
 Smirnov) (not read; unverified). UnsolvedMath record UM-00700202 (`KOU-3.53`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
@@ -175,7 +175,7 @@ which `U ⊓ (V ⊔ W)` and `(U ⊓ V) ⊔ (U ⊓ W)` are different. This answer
 negative.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.53 (D. M.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 3.53 (D. M.
 Smirnov) (not read; unverified); resolution: Yu. A. Belov, The lattice of nilpotent varieties of
 class four groups, Algebra and Logic 9 (1970), 371-374, https://doi.org/10.1007/BF02219039.
 -/

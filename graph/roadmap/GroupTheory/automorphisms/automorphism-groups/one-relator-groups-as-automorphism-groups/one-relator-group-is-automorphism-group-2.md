@@ -8,4 +8,4 @@ in the affirmative.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.75 (M. V. Neshchadim) (not read; unverified); resolution: D. J. Collins, Proc. London Math. Soc. (3) 36 (1978), no. 3, 480-493 (not read; unverified); V. A. Churkin, letter of 5 April 2006 (not read; unverified). The group used in the Lean proof is derived here, not taken from these works.
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem 16.75 (M. V. Neshchadim) (not read; unverified); resolution: D. J. Collins, Proc. London Math. Soc. (3) 36 (1978), no. 3, 480-493 (not read; unverified); V. A. Churkin, letter of 5 April 2006 (not read; unverified). The group used in the Lean proof is derived here, not taken from these works.

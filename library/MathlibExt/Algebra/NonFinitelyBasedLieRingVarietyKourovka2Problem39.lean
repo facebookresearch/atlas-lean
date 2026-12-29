@@ -25,7 +25,7 @@ no finite set of its identities implies all of them. So the Lie rings that satis
 `L` form such a variety.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.39 (A. I.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.39 (A. I.
 Mal'cev) (not read; unverified). UnsolvedMath record UM-00700112 (`KOU-2.39`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -213,7 +213,7 @@ identities implies all of them in every Lie ring. This gives Kourovka Problem 2.
 answer, as did Vaughan-Lee (1970), whose variety of Lie algebras over a field of characteristic `2`
 defined by `[[x₁, x₂], [x₃, x₄], x₅] = 0` and `[[x₁, …, xₙ], [x₁, x₂]] = 0` (`n ≥ 3`) is not
 finitely based (Drensky's survey, Theorem 8.1). Source: E. I. Khukhro and V. D. Mazurov (eds.),
-Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026),
+Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026),
 Archive of Solved Problems, Problem 2.39 (A. I. Mal'cev) (not read; unverified); resolution: S. I.
 Adian, Math. USSR-Izv. 4 (1970), 721-739; A. Yu. Ol'shanskii, Math. USSR-Izv. 4 (1970), 381-389; A.
 Ya. Belov, Sb. Math. 191 (2000), 329-340; A. V. Grishin, Fundam. Prikl. Mat. 5 (1999), 101-118; V.

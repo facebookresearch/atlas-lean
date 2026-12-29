@@ -20,7 +20,7 @@ The answer is no: Spiga constructs a finite primitive group of diagonal type wit
 `α`, `β` such that `G_αβ` is normal in `G_α` and `G_αβ ≠ 1`.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 9.69 (A. N. Fomin) (not read; unverified). Resolution: P. Spiga,
+Notebook, 21st issue (2026), Problem 9.69 (A. N. Fomin) (not read; unverified). Resolution: P. Spiga,
 A generalization of Sims' conjecture for finite primitive groups and two point stabilizers in
 primitive groups, J. Group Theory 25 (2022), no. 1, 113-126 (arXiv:2102.13614). UnsolvedMath
 record UM-00700602 (`KOU-9.69`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
@@ -742,7 +742,7 @@ Resolved false: Spiga constructs a finite primitive group `G` (of diagonal type)
 with `G_αβ` normal in `G_α` and `G_αβ ≠ 1`, so `G_α` induces a regular group on the suborbit
 `β^{G_α}` while `|G_α| > |β^{G_α}|`; the Kourovka Notebook (21st issue) marks 9.69 solved: "No, not
 always". Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
-Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 9.69 (A. N. Fomin) (not read; unverified); resolution: P.
+Kourovka Notebook, 21st issue (2026), Problem 9.69 (A. N. Fomin) (not read; unverified); resolution: P.
 Spiga, A generalization of Sims' conjecture for finite primitive groups and two point stabilizers in
 primitive groups, J. Group Theory 25 (2022), no. 1, 113-126, abstract and Section 1
 (arXiv:2102.13614): a finite primitive group G on Ω and distinct points α, β with G_αβ normal in G_α

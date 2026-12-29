@@ -42,7 +42,7 @@ The bound on minimal bases, `card_le_three_of_minimal`, is proved for every acti
 with bases taken relative to the kernel of the action.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.45 (P. J. Cameron) (not read;
+Notebook, 21st issue (2026), Problem 16.45 (P. J. Cameron) (not read;
 unverified). UnsolvedMath record UM-00701237 (`KOU-16.45`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 -/
@@ -622,7 +622,7 @@ Kriebel reports the counterexample $G = \mathbb{F}_{29}^2 \rtimes \mathrm{SL}_2(
 $100920$, with $b(G) = 3$ and $\mu'(G) = 4$ (not read; unverified).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.45 (P. J. Cameron), marked there as
+Notebook, 21st issue (2026), Problem 16.45 (P. J. Cameron), marked there as
 solved (not read; unverified); resolution: A. Kriebel, A counterexample to Kourovka Notebook Problem
 16.45, preprint, Zenodo record 22929486 (2026), main theorem (not read; unverified),
 https://zenodo.org/records/22929486.

@@ -19,7 +19,7 @@ Kourovka Notebook, Archive of Solved Problems, Problem 2.83 (V. P. Shunkov): sup
 group `G` is the product of two locally finite subgroups. Is then `G` locally finite?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.83 (V. P.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.83 (V. P.
 Shunkov) (not read; unverified). UnsolvedMath record UM-00700153 (`KOU-2.83`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 
@@ -606,9 +606,9 @@ end Helpers
 /--
 Resolved false: the Kourovka Archive answers 2.83 "Not always", citing Sushchanskii (1990). Source:
 E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook,
-21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.83 (V. P. Shunkov);
+21st issue (2026), Archive of Solved Problems, Problem 2.83 (V. P. Shunkov);
 resolution: V. I. Sushchanskii, Math. USSR-Sb. 67 (1990), no. 2, 535-553, Kourovka Archive, Problem
-2.83: Not always (Sushchanskii), arXiv:1401.0300v49 (not read; unverified).
+2.83: Not always (Sushchanskii) (not read; unverified).
 -/
 public theorem periodicProductLocallyFiniteIsLocallyFinite_refuted :
     ¬ periodicProductLocallyFiniteIsLocallyFinite := by

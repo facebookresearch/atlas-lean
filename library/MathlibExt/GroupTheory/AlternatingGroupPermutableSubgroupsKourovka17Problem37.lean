@@ -30,7 +30,7 @@ large enough.
 ## References
 
 * E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook,
-  21st issue, arXiv:1401.0300v49 (2026), Problem 17.37 (A. F. Vasil'ev, A. N. Skiba)
+  21st issue (2026), Problem 17.37 (A. F. Vasil'ev, A. N. Skiba)
   (not read; unverified). UnsolvedMath record UM-00701339 (`KOU-17.37`), dataset
   ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 * N. Yang and A. Galt, Bull. Malays. Math. Sci. Soc. (2) 46 (2023), no. 5, Paper no. 177, as stated
@@ -2031,7 +2031,7 @@ $G$-permutable if each subgroup $B$ of $G$ has a conjugate $C = xBx^{-1}$, with 
 the sets of products $AC$ and $CA$ are equal.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.37 (A. F. Vasil'ev, A. N. Skiba)
+Notebook, 21st issue (2026), Problem 17.37 (A. F. Vasil'ev, A. N. Skiba)
 (not read; unverified); resolution: N. Yang and A. Galt, Bull. Malays. Math. Sci. Soc. (2) 46
 (2023), no. 5, Paper no. 177, as stated in S. Zhang, Ordinary G-permutable subgroups of finite
 simple groups, preprint, arXiv:2610.12329 (2026), Introduction (not read; unverified). -/

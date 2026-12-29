@@ -31,7 +31,7 @@ namespace MathlibExt.GroupTheory.CommutativeVarietyProductKourovka2Problem44Want
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), DOI 10.48550/arXiv.1401.0300, Archive of Solved
+Notebook, 21st issue (2026), Archive of Solved
 Problems, Problem 2.44 (A. I. Mal'cev) (not read; unverified).
 UnsolvedMath record UM-00700117 (`KOU-2.44`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
@@ -79,7 +79,7 @@ $\mathfrak B$ if and only if it has a normal subgroup in $\mathfrak B$ with quot
 $\mathfrak A$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), DOI 10.48550/arXiv.1401.0300, Archive of Solved
+Notebook, 21st issue (2026), Archive of Solved
 Problems, Problem 2.44 (A. I. Mal'cev) (not read; unverified). -/
 def nonabelianVarietyWithCommutativeProductExists : Prop :=
   ∃ LM : Set (FreeGroup ℕ),
@@ -324,7 +324,7 @@ for every natural number $n$, at least $n$ distinct subvarieties, counted as cla
 groups rather than by their defining laws.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), DOI 10.48550/arXiv.1401.0300, Archive of Solved
+Notebook, 21st issue (2026), Archive of Solved
 Problems, Problem 2.44 (A. I. Mal'cev) (not read; unverified).
 For a prime $p$, let $\mathfrak A_p$ denote the variety of abelian groups satisfying
 $x^p=1$. The example $\mathfrak A_p\mathfrak A_p$ is credited to Yu. M. Gorchakov, talk of

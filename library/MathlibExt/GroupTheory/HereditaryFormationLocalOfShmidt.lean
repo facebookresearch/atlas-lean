@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 /-
 # A locality criterion for hereditary formations
 
-Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,
+Kourovka Notebook, 21st issue (2026), Archive of Solved Problems,
 Problem 11.91 (V. N. Semenchuk) (not read; unverified).
 
 Can one recognise locality of a hereditary formation of finite soluble groups from the groups
@@ -31,7 +31,7 @@ namespace MathlibExt.GroupTheory.HereditaryFormationShmidtLocalKourovka11Problem
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.91 (V. N.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 11.91 (V. N.
 Semenchuk) (not read; unverified). UnsolvedMath record UM-00700783 (`KOU-11.91`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -90,7 +90,7 @@ enough to test membership of $G/\Phi(G)$ to conclude membership of $G$, where $\
 the Frattini subgroup. The hypothesis implies that the trivial group belongs to $\mathfrak F$,
 so the nonemptiness condition in the Gaschütz–Lubeseder theorem is satisfied.
 
-Source: Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,
+Source: Kourovka Notebook, 21st issue (2026), Archive of Solved Problems,
 Problem 11.91 (V. N. Semenchuk) (not read; unverified). -/
 def hereditaryFormationLocalOfShmidt : Prop :=
   ∀ F : GroupClass, IsHereditarySolubleFormation F →
@@ -952,7 +952,7 @@ This implication expresses saturation. The assumptions also put the trivial grou
 $\mathfrak F$, so the Gaschütz–Lubeseder theorem identifies saturation with locality here.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.),
-Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026),
+Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026),
 Archive of Solved Problems, Problem 11.91 (V. N. Semenchuk) (not read; unverified);
 resolution: A. N. Skiba, Dokl. Akad. Nauk Belorus. SSR 34, no. 11 (1990), 982-985 (Russian).
 Skiba's result gives a positive answer to Kourovka Archive, Problem 11.91 (not read; unverified).

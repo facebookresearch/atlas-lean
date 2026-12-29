@@ -29,7 +29,7 @@ The problem, posed by J. Wiegold, is to bound the number of generators of the Sc
 with a function that does not depend on `p`.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.67 (J.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 4.67 (J.
 Wiegold) (not read; unverified). UnsolvedMath record UM-00700274 (`KOU-4.67`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -1008,7 +1008,7 @@ Resolved true: the Kourovka Archive credits the solution of 4.67 to Lubotzky and
 p-groups. I, J. Algebra 105 (1987)): the rank of the Schur multiplier `M(G)` of a finite `p`-group
 `G` is bounded by a function of the rank of `G`. The bound in the target depends on the rank alone,
 uniformly in `p`. Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory:
-The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem
+The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem
 4.67 (J. Wiegold) (not read; unverified); resolution: A. Lubotzky and A. Mann, Powerful p-groups. I.
 Finite groups, J. Algebra 105 (1987), 484-505, https://doi.org/10.1016/0021-8693(87)90211-0.
 -/

@@ -24,7 +24,7 @@ Given a countable group `C`, we can choose a simple group containing a copy of `
 by a pair of elements. A single generator does not suffice for all `C`.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.59
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 4.59
 (not read; unverified).
 
 UnsolvedMath record UM-00700266 (`KOU-4.59`), dataset ulamai/UnsolvedMath v1.8.0,
@@ -333,7 +333,7 @@ For each countable group `C`, there is a simple group `S` with a generating pair
 injective homomorphism `C →* S`. For some countable `C`, no cyclic simple group admits such a map.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.59
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 4.59
 (not read; unverified).
 
 Resolution: A. P. Goryushkin, Imbedding of countable groups in 2-generated simple groups,

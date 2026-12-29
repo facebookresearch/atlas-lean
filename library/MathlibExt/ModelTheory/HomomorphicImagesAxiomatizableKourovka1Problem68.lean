@@ -23,7 +23,7 @@ Suppose a first-order theory defines a class `𝔎` of groups. Can a first-order
 define the class `Q𝔎` of all quotients of groups in `𝔎`? We give a counterexample.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.68 (A.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 1.68 (A.
 Tarski; Yu. I. Merzlyakov) (not read; unverified).
 UnsolvedMath record UM-00700059 (`KOU-1.68`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
@@ -232,7 +232,7 @@ For some first-order theory of groups, the class of all quotients of its models 
 first-order axiomatizable.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.68 (A.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 1.68 (A.
 Tarski; Yu. I. Merzlyakov) (not read; unverified).
 Resolution: F. Clare, Algebra Universalis 5 (1975), 120–124.
 -/

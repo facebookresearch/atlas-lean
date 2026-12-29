@@ -48,7 +48,7 @@ namespace MathlibExt.GroupTheory.NonClosedMaximalSubgroupSLKourovka2Problem54Wan
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.54 (V. P.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.54 (V. P.
 Platonov) (not read; unverified). UnsolvedMath record UM-00700126 (`KOU-2.54`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 
@@ -344,11 +344,11 @@ end Helpers
 Resolved true: the Kourovka Archive answers 2.54 "Yes, it can if `k` is either `ℚ` or an
 algebraically closed field of characteristic zero" (Romanovskii, 1967-1968); this is the
 algebraically closed case. Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in
-Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved
+Group Theory: The Kourovka Notebook, 21st issue (2026), Archive of Solved
 Problems, Problem 2.54 (V. P. Platonov); resolution: N. S. Romanovskii, Algebra i Logika 6 (1967),
 no. 4, 75-82; 7 (1968), no. 3, 123, Kourovka Archive, Problem 2.54: Yes, it can if k is either Q or
-an algebraically closed field of characteristic zero (Romanovskii),
-arXiv:1401.0300v49 (not read; unverified).
+an algebraically closed field of characteristic zero (Romanovskii)
+(not read; unverified).
 -/
 public theorem algClosedSLHasNonClosedMaximalSubgroup_holds :
     algClosedSLHasNonClosedMaximalSubgroup := by

@@ -34,7 +34,7 @@ and taking a commutator with `b` takes a forward difference. The generators have
 values, but the backward step gives the constant function `1/2`.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.19 (M. I.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.19 (M. I.
 Kargapolov) (not read; unverified). UnsolvedMath record UM-00700095 (`KOU-2.19`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0 (not read; unverified). The proof is derived here.
 -/
@@ -251,7 +251,7 @@ private lemma evaluate_gen (i : Fin 3) : evaluate (gen i) = images i := by
 finitely separable, giving a negative answer to Kourovka Problem 2.19 (M. I. Kargapolov).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.19
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.19
 (M. I. Kargapolov) (not read; unverified); resolution: S. A. Agalakov, Finite separability of
 groups and Lie algebras, Algebra and Logic 22 (1983), 261-268 (not read; unverified). -/
 public theorem freeSolubleFGSubgroupsSeparable_refuted : ¬ freeSolubleFGSubgroupsSeparable := by
