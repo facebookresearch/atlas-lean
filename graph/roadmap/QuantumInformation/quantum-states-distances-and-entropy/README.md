@@ -13,6 +13,7 @@
 - [Peres PPT necessary condition](peres-ppt-necessary-condition.md)
 - [Trace distance: metric, operational form and contractivity](remaining-clauses-of-trace-distance-and-contractivity.md)
 - [Page's average entanglement entropy](page-average-entanglement-entropy.md)
+- [Bounds for Page's entropy formula](bounds-for-page-s-entropy-formula.md)
 - [Shadow Tomography and Classical Shadows](classical-shadows-and-shadow-tomography/README.md)
 - [Density Matrices, Fidelity and Purification Alignment](density-matrices-and-fidelity/README.md)
 - [Quantum Relative Entropy](quantum-relative-entropy/README.md)
