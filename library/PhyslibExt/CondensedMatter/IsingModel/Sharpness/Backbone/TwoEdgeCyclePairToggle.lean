@@ -105,6 +105,22 @@ lemma completeEvent_congr_bits
     BondwiseSegmentProgram.TerminalEvent BondwiseSuffixEvent
   rw [hbits]
 
+private lemma fluxBitConfig_eq_iff_pointwise
+    {G : SimpleGraph (Fin 6)} [decAdj : DecidableRel G.Adj]
+    (bit : Nat → Bool) (p q : G.edgeFinset → Nat) :
+    fluxBitConfig G bit p = fluxBitConfig G bit q ↔
+      ∀ e, bit (p e) = true ↔ bit (q e) = true := by
+  constructor
+  · intro h e
+    apply Bool.eq_iff_iff.mp
+    simpa only [fluxBitConfig, dite_eq_left e.2] using congrFun h e.1
+  · intro h
+    funext b
+    unfold fluxBitConfig
+    split
+    · exact Bool.eq_iff_iff.mpr (h _)
+    · rfl
+
 lemma activeSegmentFiber_congr_bits
     (d : shb_ExplorationDomain (Fin 6))
     (e : d.graph.edgeFinset)
@@ -129,27 +145,11 @@ lemma activeSegmentFiber_congr_bits
     ext path
     simp only [shb_mem_backboneSet]
     unfold shb_IsBackboneOf
-    constructor
-    · intro hp g hg
-      have hgG : g ∈ d.graph.edgeFinset := by
-        exact SimpleGraph.mem_edgeFinset.mpr
-          (path.1.edges_subset_edgeSet hg)
-      have hb := congrFun hbits g
-      simp only [fluxBitConfig, dite_eq_left hgG] at hb
-      have hpq : Odd (p ⟨g, hgG⟩) ↔ Odd (q ⟨g, hgG⟩) := by
-        rw [← oddBit_eq_true_iff, ← oddBit_eq_true_iff, hb]
-      simpa [ofEdgeFun, hgG] using hpq.mp (by
-        simpa [ofEdgeFun, hgG] using hp g hg)
-    · intro hq g hg
-      have hgG : g ∈ d.graph.edgeFinset := by
-        exact SimpleGraph.mem_edgeFinset.mpr
-          (path.1.edges_subset_edgeSet hg)
-      have hb := congrFun hbits g
-      simp only [fluxBitConfig, dite_eq_left hgG] at hb
-      have hpq : Odd (p ⟨g, hgG⟩) ↔ Odd (q ⟨g, hgG⟩) := by
-        rw [← oddBit_eq_true_iff, ← oddBit_eq_true_iff, hb]
-      simpa [ofEdgeFun, hgG] using hpq.mpr (by
-        simpa [ofEdgeFun, hgG] using hq g hg)
+    refine forall_congr' fun g => forall_congr' fun hg => ?_
+    have hgG : g ∈ d.graph.edgeFinset :=
+      SimpleGraph.mem_edgeFinset.mpr (path.1.edges_subset_edgeSet hg)
+    simpa only [ofEdgeFun, dite_eq_left hgG, oddBit_eq_true_iff] using
+      (fluxBitConfig_eq_iff_pointwise oddBit p q).mp hbits ⟨g, hgG⟩
   have hselect :
       shb_backboneSelectSupport d.graph (ofEdgeFun d.graph p)
           (canonicalEdgeSegment d.graph e).1
@@ -255,44 +255,14 @@ lemma fluxBitConfig_oddBit_eq_iff
     fluxBitConfig domain.graph oddBit p =
         fluxBitConfig domain.graph oddBit q ↔
       ∀ e, Odd (p e) ↔ Odd (q e) := by
-  constructor
-  · intro h e
-    have hb := congrFun h e.1
-    unfold fluxBitConfig at hb
-    rw [dite_eq_left e.2, dite_eq_left e.2] at hb
-    rw [← oddBit_eq_true_iff, ← oddBit_eq_true_iff, hb]
-  · intro h
-    funext b
-    by_cases hb : b ∈ domain.graph.edgeFinset
-    · unfold fluxBitConfig
-      rw [dite_eq_left hb, dite_eq_left hb]
-      apply Bool.eq_iff_iff.mpr
-      rw [oddBit_eq_true_iff, oddBit_eq_true_iff]
-      exact h ⟨b, hb⟩
-    · unfold fluxBitConfig
-      rw [dite_eq_right hb, dite_eq_right hb]
+  simpa only [oddBit_eq_true_iff] using fluxBitConfig_eq_iff_pointwise oddBit p q
 
 lemma fluxBitConfig_oddBit_eq_iff_on
     {G : SimpleGraph (Fin 6)} [DecidableRel G.Adj]
     (p q : G.edgeFinset → Nat) :
     fluxBitConfig G oddBit p = fluxBitConfig G oddBit q ↔
       ∀ e, Odd (p e) ↔ Odd (q e) := by
-  constructor
-  · intro h e
-    have hb := congrFun h e.1
-    unfold fluxBitConfig at hb
-    rw [dite_eq_left e.2, dite_eq_left e.2] at hb
-    rw [← oddBit_eq_true_iff, ← oddBit_eq_true_iff, hb]
-  · intro h
-    funext b
-    by_cases hb : b ∈ G.edgeFinset
-    · unfold fluxBitConfig
-      rw [dite_eq_left hb, dite_eq_left hb]
-      apply Bool.eq_iff_iff.mpr
-      rw [oddBit_eq_true_iff, oddBit_eq_true_iff]
-      exact h ⟨b, hb⟩
-    · unfold fluxBitConfig
-      rw [dite_eq_right hb, dite_eq_right hb]
+  simpa only [oddBit_eq_true_iff] using fluxBitConfig_eq_iff_pointwise oddBit p q
 
 lemma filter_symmDiff_edge
     (S U : Finset (Copy domain.graph superposition))
@@ -386,6 +356,20 @@ lemma profile_compl_odd_iff
       · exact fun he =>
           ((Nat.not_even_iff_odd.mpr ho) he).elim
 
+private lemma fluxBitConfig_eq_iff_of_parity_flip
+    {p q p' q' : domain.graph.edgeFinset → Nat}
+    {flip : domain.graph.edgeFinset → Prop} [decFlip : DecidablePred flip]
+    (hp : ∀ g, Odd (p' g) ↔ if flip g then ¬ Odd (p g) else Odd (p g))
+    (hq : ∀ g, Odd (q' g) ↔ if flip g then ¬ Odd (q g) else Odd (q g)) :
+    fluxBitConfig domain.graph oddBit p' = fluxBitConfig domain.graph oddBit q' ↔
+      fluxBitConfig domain.graph oddBit p = fluxBitConfig domain.graph oddBit q := by
+  rw [fluxBitConfig_oddBit_eq_iff, fluxBitConfig_oddBit_eq_iff]
+  refine forall_congr' fun g => ?_
+  rw [hp g, hq g]
+  split
+  · exact not_iff_not
+  · rfl
+
 lemma profile_toggle_suffix_bits_iff
     (T : Finset (Copy domain.graph superposition)) :
     fluxBitConfig domain.graph oddBit
@@ -396,34 +380,9 @@ lemma profile_toggle_suffix_bits_iff
           (profileFlux domain.graph superposition T) =
         fluxBitConfig domain.graph oddBit
           (twoUnitFlux domain.graph headEdge suffixEdge) := by
-  rw [fluxBitConfig_oddBit_eq_iff, fluxBitConfig_oddBit_eq_iff]
-  constructor
-  · intro h g
-    have ht := profile_toggle_suffix_odd_iff T g
-    have hg := h g
-    rcases edge_cases g with rfl | rfl | rfl | rfl | rfl <;>
-      (try simp only [ite_eq_left, ite_eq_right, headEdge_ne_suffixEdge,
-        cycleEdge₀_ne_suffixEdge, cycleEdge₁_ne_suffixEdge,
-        cycleEdge₂_ne_suffixEdge] at ht) <;>
-      simp only [domain_graph, headEdge_ne_suffixEdge, ↓reduceIte, unitFlux, odd_one, iff_true,
-          twoUnitFlux, add_zero, Nat.not_odd_iff_even, suffixEdge_ne_headEdge, Nat.not_odd_zero,
-          iff_false, zero_add, cycleEdge₀_ne_suffixEdge, cycleEdge₀_ne_headEdge,
-          cycleEdge₁_ne_suffixEdge, cycleEdge₁_ne_headEdge, cycleEdge₂_ne_suffixEdge,
-          cycleEdge₂_ne_headEdge] at ht hg ⊢ <;>
-        (try simp only [← Nat.not_odd_iff_even] at ht hg ⊢) <;> tauto
-  · intro h g
-    have ht := profile_toggle_suffix_odd_iff T g
-    have hg := h g
-    rcases edge_cases g with rfl | rfl | rfl | rfl | rfl <;>
-      (try simp only [ite_eq_left, ite_eq_right, headEdge_ne_suffixEdge,
-        cycleEdge₀_ne_suffixEdge, cycleEdge₁_ne_suffixEdge,
-        cycleEdge₂_ne_suffixEdge] at ht) <;>
-      simp only [domain_graph, headEdge_ne_suffixEdge, ↓reduceIte, twoUnitFlux, unitFlux, add_zero,
-          odd_one, iff_true, Nat.not_odd_iff_even, suffixEdge_ne_headEdge, zero_add,
-          Nat.not_odd_zero, iff_false, cycleEdge₀_ne_suffixEdge, cycleEdge₀_ne_headEdge,
-          cycleEdge₁_ne_suffixEdge, cycleEdge₁_ne_headEdge, cycleEdge₂_ne_suffixEdge,
-          cycleEdge₂_ne_headEdge] at ht hg ⊢ <;>
-        (try simp only [← Nat.not_odd_iff_even] at ht hg ⊢) <;> tauto
+  refine fluxBitConfig_eq_iff_of_parity_flip (profile_toggle_suffix_odd_iff T) ?_
+  intro g
+  by_cases hs : g = suffixEdge <;> simp [twoUnitFlux, unitFlux, hs, suffixEdge_ne_headEdge]
 
 lemma profile_compl_bits_iff
     (T : Finset (Copy domain.graph superposition)) :
@@ -435,36 +394,11 @@ lemma profile_compl_bits_iff
           (profileFlux domain.graph superposition T) =
         fluxBitConfig domain.graph oddBit
           (unitFlux domain.graph headEdge) := by
-  rw [fluxBitConfig_oddBit_eq_iff, fluxBitConfig_oddBit_eq_iff]
-  constructor
-  · intro h g
-    have hc := profile_compl_odd_iff T g
-    have hg := h g
-    rcases edge_cases g with rfl | rfl | rfl | rfl | rfl <;>
-      (try simp only [ite_eq_left, ite_eq_right, true_or, or_true, false_or,
-        headEdge_ne_suffixEdge, cycleEdge₀_ne_headEdge,
-        cycleEdge₀_ne_suffixEdge, cycleEdge₁_ne_headEdge,
-        cycleEdge₁_ne_suffixEdge, cycleEdge₂_ne_headEdge,
-        cycleEdge₂_ne_suffixEdge] at hc) <;>
-      simp only [domain_graph, Nat.not_odd_iff_even, unitFlux, headEdge_ne_suffixEdge, ↓reduceIte,
-          Nat.not_odd_zero, iff_false, odd_one, iff_true, suffixEdge_ne_headEdge,
-          cycleEdge₀_ne_headEdge, cycleEdge₀_ne_suffixEdge, or_self, cycleEdge₁_ne_headEdge,
-          cycleEdge₁_ne_suffixEdge, cycleEdge₂_ne_headEdge, cycleEdge₂_ne_suffixEdge] at hc hg ⊢ <;>
-        (try simp only [← Nat.not_odd_iff_even] at hc hg ⊢) <;> tauto
-  · intro h g
-    have hc := profile_compl_odd_iff T g
-    have hg := h g
-    rcases edge_cases g with rfl | rfl | rfl | rfl | rfl <;>
-      (try simp only [ite_eq_left, ite_eq_right, true_or, or_true, false_or,
-        headEdge_ne_suffixEdge, cycleEdge₀_ne_headEdge,
-        cycleEdge₀_ne_suffixEdge, cycleEdge₁_ne_headEdge,
-        cycleEdge₁_ne_suffixEdge, cycleEdge₂_ne_headEdge,
-        cycleEdge₂_ne_suffixEdge] at hc) <;>
-      simp only [domain_graph, Nat.not_odd_iff_even, unitFlux, ↓reduceIte, odd_one, iff_true,
-          headEdge_ne_suffixEdge, Nat.not_odd_zero, iff_false, suffixEdge_ne_headEdge,
-          cycleEdge₀_ne_headEdge, cycleEdge₀_ne_suffixEdge, or_self, cycleEdge₁_ne_headEdge,
-          cycleEdge₁_ne_suffixEdge, cycleEdge₂_ne_headEdge, cycleEdge₂_ne_suffixEdge] at hc hg ⊢ <;>
-        (try simp only [← Nat.not_odd_iff_even] at hc hg ⊢) <;> tauto
+  refine fluxBitConfig_eq_iff_of_parity_flip (profile_compl_odd_iff T) ?_
+  intro g
+  by_cases hh : g = headEdge
+  · simp [unitFlux, hh, headEdge_ne_suffixEdge]
+  · by_cases hs : g = suffixEdge <;> simp [unitFlux, hh, hs, suffixEdge_ne_headEdge]
 
 lemma profile_compl_zero_bits_iff
     (T : Finset (Copy domain.graph superposition)) :
@@ -475,38 +409,11 @@ lemma profile_compl_zero_bits_iff
           (profileFlux domain.graph superposition T) =
         fluxBitConfig domain.graph oddBit
           (twoUnitFlux domain.graph headEdge suffixEdge) := by
-  rw [fluxBitConfig_oddBit_eq_iff, fluxBitConfig_oddBit_eq_iff]
-  constructor
-  · intro h g
-    have hc := profile_compl_odd_iff T g
-    have hg := h g
-    rcases edge_cases g with rfl | rfl | rfl | rfl | rfl <;>
-      (try simp only [ite_eq_left, ite_eq_right, true_or, or_true, false_or,
-        headEdge_ne_suffixEdge, cycleEdge₀_ne_headEdge,
-        cycleEdge₀_ne_suffixEdge, cycleEdge₁_ne_headEdge,
-        cycleEdge₁_ne_suffixEdge, cycleEdge₂_ne_headEdge,
-        cycleEdge₂_ne_suffixEdge] at hc) <;>
-      simp only [domain_graph, Nat.not_odd_iff_even, Pi.zero_apply, Nat.not_odd_zero, iff_false,
-          twoUnitFlux, unitFlux, ↓reduceIte, headEdge_ne_suffixEdge, add_zero, odd_one, iff_true,
-          suffixEdge_ne_headEdge, zero_add, cycleEdge₀_ne_headEdge, cycleEdge₀_ne_suffixEdge,
-          or_self, cycleEdge₁_ne_headEdge, cycleEdge₁_ne_suffixEdge, cycleEdge₂_ne_headEdge,
-          cycleEdge₂_ne_suffixEdge] at hc hg ⊢ <;>
-        (try simp only [← Nat.not_odd_iff_even] at hc hg ⊢) <;> tauto
-  · intro h g
-    have hc := profile_compl_odd_iff T g
-    have hg := h g
-    rcases edge_cases g with rfl | rfl | rfl | rfl | rfl <;>
-      (try simp only [ite_eq_left, ite_eq_right, true_or, or_true, false_or,
-        headEdge_ne_suffixEdge, cycleEdge₀_ne_headEdge,
-        cycleEdge₀_ne_suffixEdge, cycleEdge₁_ne_headEdge,
-        cycleEdge₁_ne_suffixEdge, cycleEdge₂_ne_headEdge,
-        cycleEdge₂_ne_suffixEdge] at hc) <;>
-      simp only [domain_graph, Nat.not_odd_iff_even, twoUnitFlux, unitFlux, ↓reduceIte,
-          headEdge_ne_suffixEdge, add_zero, odd_one, iff_true, Pi.zero_apply, Nat.not_odd_zero,
-          iff_false, suffixEdge_ne_headEdge, zero_add, cycleEdge₀_ne_headEdge,
-          cycleEdge₀_ne_suffixEdge, or_self, cycleEdge₁_ne_headEdge, cycleEdge₁_ne_suffixEdge,
-          cycleEdge₂_ne_headEdge, cycleEdge₂_ne_suffixEdge] at hc hg ⊢ <;>
-        (try simp only [← Nat.not_odd_iff_even] at hc hg ⊢) <;> tauto
+  refine fluxBitConfig_eq_iff_of_parity_flip (profile_compl_odd_iff T) ?_
+  intro g
+  by_cases hh : g = headEdge
+  · simp [twoUnitFlux, unitFlux, hh, headEdge_ne_suffixEdge]
+  · by_cases hs : g = suffixEdge <;> simp [twoUnitFlux, unitFlux, hh, hs, suffixEdge_ne_headEdge]
 
 /-! ## C. The residual graph and the suffix unit -/
 lemma restrictResidual_bits_eq
@@ -541,6 +448,19 @@ lemma restrictResidual_unitSuffix :
   · change (if headEdge = suffixEdge then 1 else 0) = 0
     rw [ite_eq_right headEdge_ne_suffixEdge]
 
+private lemma profile_head_eq_zero_of_bits
+    {T : Finset (Copy domain.graph superposition)} {q : domain.graph.edgeFinset → Nat}
+    (hbits : fluxBitConfig domain.graph oddBit (profileFlux domain.graph superposition T) =
+      fluxBitConfig domain.graph oddBit q) (hq : q headEdge = 0) :
+    profileFlux domain.graph superposition T headEdge = 0 := by
+  have hpar := (fluxBitConfig_oddBit_eq_iff _ _).mp hbits headEdge
+  have hle := profileFlux_le domain.graph superposition T headEdge
+  rw [superposition_head] at hle
+  refine (Nat.le_one_iff_eq_zero_or_eq_one.mp hle).resolve_right ?_
+  intro h
+  rw [h, hq] at hpar
+  exact Nat.not_odd_zero (hpar.mp odd_one)
+
 lemma profile_head_eq_zero_of_unitSuffix_bits
     (T : Finset (Copy domain.graph superposition))
     (hbits : fluxBitConfig domain.graph oddBit
@@ -548,22 +468,7 @@ lemma profile_head_eq_zero_of_unitSuffix_bits
       fluxBitConfig domain.graph oddBit
         (unitFlux domain.graph suffixEdge)) :
     profileFlux domain.graph superposition T headEdge = 0 := by
-  have hpar := (fluxBitConfig_oddBit_eq_iff _ _).mp hbits headEdge
-  have hnot : ¬ Odd (profileFlux domain.graph superposition T headEdge) := by
-    intro hodd
-    have := hpar.mp hodd
-    change Odd (if headEdge = suffixEdge then 1 else 0) at this
-    rw [ite_eq_right headEdge_ne_suffixEdge] at this
-    exact (by decide : ¬ Odd (0 : Nat)) this
-  have hle : profileFlux domain.graph superposition T headEdge ≤ 1 := by
-    simpa only [superposition_head] using
-      (profileFlux_le domain.graph superposition T headEdge)
-  have hne : profileFlux domain.graph superposition T headEdge ≠ 1 := by
-    intro h
-    apply hnot
-    rw [h]
-    decide
-  omega
+  exact profile_head_eq_zero_of_bits hbits (by simp [unitFlux, headEdge_ne_suffixEdge])
 
 lemma exhaustive_suffix_of_unitSuffix_bits
     (T : Finset (Copy domain.graph superposition))
@@ -792,20 +697,7 @@ lemma profile_head_eq_zero_of_zero_bits
         (profileFlux domain.graph superposition T) =
       fluxBitConfig domain.graph oddBit 0) :
     profileFlux domain.graph superposition T headEdge = 0 := by
-  have hpar := (fluxBitConfig_oddBit_eq_iff _ _).mp hbits headEdge
-  have hnot : ¬ Odd (profileFlux domain.graph superposition T headEdge) := by
-    intro hodd
-    have := hpar.mp hodd
-    exact (by decide : ¬ Odd (0 : Nat)) this
-  have hle : profileFlux domain.graph superposition T headEdge ≤ 1 := by
-    simpa only [superposition_head] using
-      (profileFlux_le domain.graph superposition T headEdge)
-  have hne : profileFlux domain.graph superposition T headEdge ≠ 1 := by
-    intro h
-    apply hnot
-    rw [h]
-    decide
-  omega
+  exact profile_head_eq_zero_of_bits hbits rfl
 
 lemma residualVacuum_of_zero_bits
     (T : Finset (Copy domain.graph superposition))
