@@ -49,10 +49,6 @@ theorem_wanted native_rational_to_smooth_real_class_injective [T2Space M] [Secon
     (S : RationalCoefficientSource (n := n) (M := M)) (p : ℕ) :
   Function.Injective (rationalToSmoothRealClass S p).hom
 
-/-- Construct the actual closed form with every prescribed curvature-determinant coefficient. -/
-def_wanted native_connection_chernWeil_form {r : ℕ} (B : SmoothComplexBundle n M r)
-    (C : SmoothConnection B) (q : ℕ) : ChernWeilFormSource B C q
-
 /-- The actual integrated curvature coefficient has its uniquely normalized rational Chern class. -/
 def_wanted native_rational_chern_class [T2Space M] [SecondCountableTopology M]
     {r : ℕ} (B : SmoothComplexBundle n M r) (C : SmoothConnection B)

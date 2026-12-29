@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.NoncommRing
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import Mathlib.Topology.Algebra.Polynomial
 
 /-!
@@ -354,21 +354,28 @@ section Curvature
 variable {E E' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup E']
   [NormedSpace ℝ E'] {r : ℕ}
 
-/-- Matrix multiplication as a continuous real bilinear map. -/
-private def mulBilin (r : ℕ) : Matrices r →L[ℝ] Matrices r →L[ℝ] Matrices r :=
+namespace MathlibExt.AlgebraicGeometry.SmoothHarmonicBundleGeometry
+
+/-- Multiplication of complex square matrices of size `r` as a continuous real bilinear map. -/
+def mulBilin (r : ℕ) : Matrices r →L[ℝ] Matrices r →L[ℝ] Matrices r :=
   (LinearMap.mul ℝ (Matrices r)).toContinuousBilinearMap
 
 private theorem mulBilin_apply (X Y : Matrices r) : mulBilin r X Y = X * Y := rfl
 
-private theorem hasFDerivAt_mul {f g : E → Matrices r} {f' g' : E →L[ℝ] Matrices r} {z : E}
+/-- If `f` and `g` have real Fréchet derivatives `f'` and `g'` at `z`, their matrix product
+has derivative `u ↦ f z * g' u + f' u * g z` there. -/
+theorem hasFDerivAt_mul {f g : E → Matrices r} {f' g' : E →L[ℝ] Matrices r} {z : E}
     (hf : HasFDerivAt f f' z) (hg : HasFDerivAt g g' z) :
     HasFDerivAt (fun y ↦ f y * g y)
       ((mulBilin r).precompR E (f z) g' + (mulBilin r).precompL E f' (g z)) z :=
   (mulBilin r).hasFDerivAt_of_bilinear hf hg
 
-private theorem contDiffAt_mul {f g : E → Matrices r} {z : E} (hf : ContDiffAt ℝ ∞ f z)
+/-- If two complex matrix fields on a real normed space are smooth at `z`, so is their product. -/
+theorem contDiffAt_mul {f g : E → Matrices r} {z : E} (hf : ContDiffAt ℝ ∞ f z)
     (hg : ContDiffAt ℝ ∞ g z) : ContDiffAt ℝ ∞ (fun y ↦ f y * g y) z :=
   ((mulBilin r).contDiff.contDiffAt.comp z hf).clm_apply hg
+
+end MathlibExt.AlgebraicGeometry.SmoothHarmonicBundleGeometry
 
 /-- The curvature `da + a ∧ a` of a matrix-valued one-form `a`. -/
 private def curvatureForm (a : E → E →L[ℝ] Matrices r) (z : E) : E →L[ℝ] E →L[ℝ] Matrices r :=
@@ -788,7 +795,11 @@ private theorem contDiffAt_chartConnectionMatrix (A : SmoothConnection B) {i : F
     ContDiffAt ℝ ∞ (chartConnectionMatrix B A.matrix i a) z :=
   (A.smooth i a).contDiffAt ((isOpen_chartDomain _ _).mem_nhds hz)
 
-private theorem inv_transitionMatrix {i j : Fin B.count} {x : M} (hi : x ∈ B.core.baseSet i)
+namespace MathlibExt.AlgebraicGeometry.SmoothHarmonicBundleGeometry
+
+/-- At a point in both frames of a smooth complex bundle, the transition matrix times its
+inverse is the identity in either order. -/
+theorem inv_transitionMatrix {i j : Fin B.count} {x : M} (hi : x ∈ B.core.baseSet i)
     (hj : x ∈ B.core.baseSet j) :
     transitionMatrix B i j x * (transitionMatrix B i j x)⁻¹ = 1 ∧
       (transitionMatrix B i j x)⁻¹ * transitionMatrix B i j x = 1 := by
@@ -801,7 +812,9 @@ private theorem inv_transitionMatrix {i j : Fin B.count} {x : M} (hi : x ∈ B.c
   have hu := Matrix.isUnit_det_of_right_inverse h
   exact ⟨Matrix.mul_nonsing_inv _ hu, Matrix.nonsing_inv_mul _ hu⟩
 
-private theorem contMDiffAt_transitionMatrix {i j : Fin B.count} {x : M}
+/-- The transition matrix of a smooth complex bundle is smooth over `ℝ` at every point
+in the overlap of the two frames. -/
+theorem contMDiffAt_transitionMatrix {i j : Fin B.count} {x : M}
     (hi : x ∈ B.core.baseSet i) (hj : x ∈ B.core.baseSet j) :
     ContMDiffAt 𝓘(ℝ, Coordinates n) 𝓘(ℝ, Matrices r) ∞ (transitionMatrix B i j) x := by
   let L : (FiberCoordinates r →L[ℂ] FiberCoordinates r) →L[ℝ] Matrices r :=
@@ -810,6 +823,8 @@ private theorem contMDiffAt_transitionMatrix {i j : Fin B.count} {x : M}
         ((ContinuousLinearMap.coeLM ℂ).restrictScalars ℝ))
   exact L.contMDiff.contMDiffAt.comp x ((B.smooth j i).contMDiffAt
     (((B.core.isOpen_baseSet j).inter (B.core.isOpen_baseSet i)).mem_nhds ⟨hj, hi⟩))
+
+end MathlibExt.AlgebraicGeometry.SmoothHarmonicBundleGeometry
 
 /-- The difference `D - C` of two connections, a matrix-valued one-form in each frame. -/
 private def connectionDifference (C D : SmoothConnection B) (i : Fin B.count) (x : M) :
