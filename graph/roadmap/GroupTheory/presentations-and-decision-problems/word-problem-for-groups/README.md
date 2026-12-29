@@ -8,6 +8,7 @@
 - [Kourovka 4.3: finitely presented groups with a law and unsolvable word problem](exists-finitely-presented-law-unsolvable.md)
 - [A finitely presented group with a non-trivial law and unsolvable word problem](exists-finitely-presented-law-unsolvable-2.md)
 - [Novikov–Boone theorem (unsolvability of the word problem)](novikov-unsolvable.md)
+- [A finitely presented group with two generators and unsolvable word problem](two-generator-group-with-unsolvable-word-problem.md)
 - [Kourovka 5.68: word problem of finitely presented groups of polynomial growth](polynomial-growth-word-problem-solvable.md)
 - [Finitely presented groups of polynomial growth have solvable word problem](polynomial-growth-word-problem-solvable-2.md)
 - [Laws of a group](law-subgroup.md)
