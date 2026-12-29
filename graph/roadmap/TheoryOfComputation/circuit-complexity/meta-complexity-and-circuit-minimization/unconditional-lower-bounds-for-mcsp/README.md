@@ -2,7 +2,13 @@
 
 Lower bounds for MCSP and MKTP against AC0[p] circuits, De Morgan formulas, one-tape Turing machines and branching programs, proved without unproven assumptions.
 
-- [Nečiporuk branching program lower bounds for MKTP](branching-program-lower-bounds-for-mktp.md)
+- [Deterministic, nondeterministic and parity branching programs](deterministic-nondeterministic-and-parity-branching-programs.md)
+- [Number of subfunctions on a block of variables](number-of-subfunctions-on-a-block.md)
+- [Nečiporuk's lower bounds for branching programs](neciporuk-lower-bounds-for-branching-programs.md)
+- [Symmetry of information for Kolmogorov complexity](symmetry-of-information-for-kolmogorov-complexity.md)
+- [A repeated block lowers KT complexity](repeated-block-lowers-kt-complexity.md)
+- [MKTP has exponentially many subfunctions on logarithmic blocks](mktp-has-many-subfunctions-on-logarithmic-blocks.md)
+- [Nečiporuk branching program lower bounds for MKTP](neciporuk-branching-program-lower-bounds-for-mktp.md)
 - [Concentration of circuit complexity under product distributions](concentration-of-circuit-complexity.md)
 - [Constant-depth formula minimization is hard for majority](constant-depth-formula-mcsp-is-hard-for-majority.md)
 - [Majority and NC1 reduce to MCSP in AC0](majority-and-nc1-reduce-to-mcsp-in-ac0.md)
