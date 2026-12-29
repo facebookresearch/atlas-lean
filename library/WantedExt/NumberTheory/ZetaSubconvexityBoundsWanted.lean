@@ -32,16 +32,6 @@ public theorem_wanted riemannZeta_twelfth_moment_le {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, ∀ T : ℝ, 1 ≤ T →
       ∫ t in (1 : ℝ)..T, ‖riemannZeta (1 / 2 + t * I)‖ ^ 12 ≤ C * T ^ (2 + ε)
 
-/-- **Heath-Brown's twelfth moment bound with the logarithmic factor.** There are constants $C$
-and $T_0$ such that for every real $T \ge T_0$,
-$$\int_1^T |\zeta(1/2 + it)|^{12} \, dt \le C T^2 (\log T)^{17}.$$
-
-Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
-Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Lemma 4 (`integers-2026-A70-lem-4`). -/
-public theorem_wanted riemannZeta_twelfth_moment_le_log :
-    ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
-      ∫ t in (1 : ℝ)..T, ‖riemannZeta (1 / 2 + t * I)‖ ^ 12 ≤ C * T ^ 2 * Real.log T ^ 17
-
 /-- **Twelfth moment of the Riemann zeta function on the line of real part 5/7.** For every
 $\varepsilon > 0$ there is a constant $C$ such that for every real $T \ge 1$,
 $$\int_0^T |\zeta(5/7 + it)|^{12} \, dt \le C T^{1+\varepsilon}.$$
