@@ -6,6 +6,8 @@ Marx’s reduction uses a formula imposed as a global axiom: it constrains every
 
 - [Delta-products of modal logics](delta-products-of-modal-logics.md)
 - [δ-products over finite frames are not recursively enumerable](delta-products-over-finite-frames-are-not.md)
+- [A formula for reaching a terminal state in finite δ-products](reachability-formula-for-finite-delta-products.md)
+- [Satisfiability in δ-products with a finite component expresses the reachability of a terminal state](reachability-by-satisfiability-in-finite-delta-products.md)
 - [δ-products with a discrete linear component are Π¹₁-hard](delta-products-with-a-discrete-linear-component.md)
 - [δ-products with a K component](delta-products-with-a-k-component/README.md)
 - [δ-products with a linear component are undecidable](delta-products-with-a-linear-component-are.md)
