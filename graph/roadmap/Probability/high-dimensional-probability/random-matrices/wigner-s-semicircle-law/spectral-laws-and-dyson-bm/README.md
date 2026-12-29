@@ -26,6 +26,7 @@ Stieltjes-transform analysis of global spectral limits (Wigner semicircle, March
 - [Itô formula for the empirical measure of Dyson Brownian motion](ito-formula-for-dyson-empirical-measures.md)
 - [Almost sure relative compactness of the empirical measures of Dyson Brownian motion](relative-compactness-of-dyson-empirical-measures.md)
 - [Uniqueness for the complex Burgers equation among Cauchy transforms](uniqueness-for-the-burgers-equation-of-cauchy-transforms.md)
+- [Eigenvalues of the matrix Ornstein–Uhlenbeck process follow Ornstein–Uhlenbeck Dyson Brownian motion](dyson-brownian-motion-of-matrix-ornstein-uhlenbeck-eigenvalues.md)
 - [Hydrodynamic limit of Dyson Brownian motion](dyson-hydrodynamic-limit-and-free-convolution.md)
 - [Empirical spectral distribution of a complex matrix](complex-matrix-empirical-spectral-distribution.md) — counts complex eigenvalues with algebraic multiplicity.
 - [Replacement principle for empirical spectral distributions](log-determinant-replacement-principle.md) — turns almost-everywhere log-determinant comparison into weak spectral comparison.
