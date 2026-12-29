@@ -31,6 +31,10 @@
 - [An embedding in the four-strand braid group](path-four-embeds-in-braid-group-four.md)
 - [A fixed submonoid with undecidable membership](path-four-undecidable-submonoid.md)
 
+## Right-angled Artin groups of anti-trees
+
+- [Every right-angled Artin group embeds in the right-angled Artin group of an anti-tree](every-raag-embeds-in-an-anti-tree-raag.md)
+
 ## Artin group of type D4
 
 - [The Artin group of type D4 and its free normal subgroup](artin-group-of-type-d4/README.md)
