@@ -21,10 +21,10 @@ public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 /-!
 # Relative orthogonal extension of a sphere diffeomorphism family
 
-The derivative-plus-normal construction in Hatcher's appendix gives a continuous
-orthogonal matrix from each sphere diffeomorphism. This file proves that construction
-for a joint smooth family on a parameter manifold with boundary and proves that it
-agrees exactly with the prescribed orthogonal boundary action.
+Hatcher's appendix uses the derivative and normal vector to define the map from
+embeddings of Sⁿ⁻¹ in ℝⁿ to GL(n, ℝ). This file adapts that frame construction to
+S³ in ℝ⁴, applies orthogonal normalization, and derives a continuous orthogonal
+extension for the given joint smooth family, with exact prescribed boundary values.
 
 The final theorem proves the continuous orthogonal extension required in the relative
 Smale statement. The smooth relative isotopy through sphere diffeomorphisms is a separate
@@ -523,7 +523,9 @@ section
 
 /-- The original relative sphere family admits a continuous orthogonal
 extension of its prescribed boundary action, obtained from its actual first jet.
-This consequence is derived here from the frame construction.
+This consequence is derived here by adapting the appendix's embedding-frame
+construction to S³ in ℝ⁴ and applying orthogonal normalization. The cited passage
+does not itself state this relative parametrized orthogonal-extension theorem.
 
 Source: [A. Hatcher, *A proof of the Smale conjecture*
 (Appendix, p. 604)][hatcher1983smale]. -/
