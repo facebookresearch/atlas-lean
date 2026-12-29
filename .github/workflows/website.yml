@@ -109,10 +109,18 @@ jobs:
             200)
               live="$(jq -r '.commit // empty' "$RUNNER_TEMP/live-tasks.json")"
               [[ "$live" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::The published tasks.json names no commit."; exit 1; }
+              # Main's history was rewritten. The site published before names its commit by its old id, OLD_ID: that one
+              # id is read as NEW_ID, the same commit's id since. Any other old id is refused.
+              OLD_ID="cd96fa98fb46ca83d64cc02e5669597966a41152" NEW_ID="d46529030e5436ffc973178d9419620181b225bd"
+              fix="Publish a descendant of the site's commit; or, if the site names an id from before the rewrite, set OLD_ID to it and NEW_ID to the commit's new id in website.yml."
+              if [[ "$live" == "$OLD_ID" ]]; then
+                echo "::notice::The published site names $OLD_ID, which is $NEW_ID since main's history was rewritten."
+                live="$NEW_ID"
+              fi
               # Ancestry is decided with git (commits only; anonymous https, no credentials), not with the compare API,
               # whose diff times out (HTTP 422) when the published site is far behind. $COMMIT was checked to be on main
-              # (40 hex) in "Check the inputs". A published commit this repository does not hold is the site from before
-              # this workflow and is replaced; a later or diverged published site stays.
+              # (40 hex) in "Check the inputs". A later or diverged published site stays, as does one whose commit this
+              # repository does not hold.
               history="$RUNNER_TEMP/history.git"
               repo_url="https://github.com/$GITHUB_REPOSITORY.git"
               git init --quiet --bare "$history"
@@ -120,10 +128,11 @@ jobs:
                 { echo "::error::Fetching the history of $COMMIT failed."; exit 1; }
               if GIT_TERMINAL_PROMPT=0 git -c credential.helper= -C "$history" fetch --quiet --no-tags --filter=tree:0 "$repo_url" "$live" 2> "$RUNNER_TEMP/fetch-live.err"; then
                 git -C "$history" merge-base --is-ancestor "$live" "$COMMIT" ||
-                  { echo "::error::The published site is of $live, which is not an ancestor of $COMMIT: it stays."; exit 1; }
+                  { echo "::error::The published site is of $live, which is not an ancestor of $COMMIT: it stays. $fix"; exit 1; }
                 echo "The published site is of $live, an ancestor of $COMMIT."
               elif grep -q -E 'not our ref' "$RUNNER_TEMP/fetch-live.err"; then
-                echo "The published site names $live, which this repository does not hold: it is the earlier site and is replaced by the site of $COMMIT."
+                echo "::error::The published site names $live, which this repository does not hold, so $COMMIT can't replace it: it stays. $fix"
+                exit 1
               else
                 cat "$RUNNER_TEMP/fetch-live.err" >&2
                 echo "::error::Fetching the published site's commit $live (to compare with $COMMIT) failed."
