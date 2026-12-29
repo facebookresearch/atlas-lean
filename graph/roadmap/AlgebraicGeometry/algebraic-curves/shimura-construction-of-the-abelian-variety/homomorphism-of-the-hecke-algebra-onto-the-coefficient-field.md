@@ -22,7 +22,7 @@ Hecke algebra page. In particular $K = \mathbb{Q}[a_n : n \ge 1]$ is a finite ex
 ## Proof depends on
 
 - [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](hecke-operators-and-hecke-endomorphisms-under-mu.md), for $\delta\xi_n(\mu(f)) = a_n \mu(f)$
-- [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md), for the reversal of products by $\delta$
+- [Pullback of holomorphic $1$-forms and the dual of the differential](pullback-and-composition.md), for the reversal of products by $\delta$
 - [Decomposition of the Hecke algebra of the modular Jacobian](decomposition-of-the-hecke-algebra.md), for the finite-dimensional algebra $\mathfrak{T}$
 
 ## Expansion

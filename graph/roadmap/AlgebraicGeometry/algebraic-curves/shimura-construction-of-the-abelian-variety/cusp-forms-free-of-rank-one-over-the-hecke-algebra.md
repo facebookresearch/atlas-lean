@@ -17,7 +17,8 @@ functions*, as cited by Shimura (1973), p. 526.
 
 - [The group of level $N$, its modular curve $X_\Gamma$ and the Jacobian $J$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md)
 - [The space $S_2(\Gamma)$ of weight-two cusp forms](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
-- [The space $D_J$ of holomorphic $1$-forms and the pullback $\delta$](holomorphic-one-forms-and-tangent-space.md)
+- [The space $D_J$ of holomorphic $1$-forms and the pullback $\delta$](forms-and-differentials-at-the-origin.md)
+- [Complex-linear extension of pullback](pullback-and-composition.md)
 - [Hecke endomorphisms $\xi_n$ of $J$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
 - [Hecke algebra of the Jacobian of a modular curve](hecke-algebra-of-the-modular-jacobian.md)
 - [Weight-two cusp forms as holomorphic $1$-forms on the modular Jacobian](cusp-forms-as-one-forms-on-the-modular-jacobian.md)

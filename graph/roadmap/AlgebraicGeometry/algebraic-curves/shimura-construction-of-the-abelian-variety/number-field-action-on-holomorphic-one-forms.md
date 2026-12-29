@@ -5,7 +5,7 @@ Let $A'$ be an [abelian variety](../../abelian-varieties/abelian-schemes/abelian
 degree over $\mathbb{Q}$ and $I$ the set of its embeddings into $\mathbb{C}$, and let
 $\theta' \colon K \to \mathrm{End}(A') \otimes \mathbb{Q}$ be a ring homomorphism with $\theta'(1) = \mathrm{id}_{A'}$ such that every
 element of $\theta'(K) \cap \mathrm{End}(A')$ is defined over $\mathbb{Q}$. Then the representation $a \mapsto \delta\theta'(a)$ of $K$
-on the space $D_{A'}$ of [holomorphic $1$-forms](holomorphic-one-forms-and-tangent-space.md) of $A'_{\mathbb{C}}$ is a multiple
+on the space $D_{A'}$ of [holomorphic $1$-forms](forms-and-differentials-at-the-origin.md) of $A'_{\mathbb{C}}$ is a multiple
 of the regular representation of $K$ over $\mathbb{Q}$: there are an integer $m \ge 0$, the multiplicity, and a basis
 $\{w_{\sigma j} \mid \sigma \in I,\ 1 \le j \le m\}$ of $D_{A'}$ over $\mathbb{C}$ with
 
@@ -17,13 +17,15 @@ In particular $\dim A' = m\,[K : \mathbb{Q}]$.
 
 - [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-scheme.md)
 - [Homomorphisms of abelian schemes and commutativity](../../abelian-varieties/homomorphisms-of-abelian-schemes.md)
-- [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md)
+- [Holomorphic $1$-forms and tangent space of a complex abelian variety](forms-and-differentials-at-the-origin.md)
+- [Extension of pullback to rational endomorphisms](pullback-and-composition.md)
 - [Degree of the field extension $K/\mathbb{Q}$](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
 - [The conjugates $(a^\sigma)_{\sigma\in I}$ of an element of $K$](../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/the-canonical-embedding-into-complex-coordinates/simultaneous-evaluation-at-all-embeddings.md)
 
 ## Proof depends on
 
-- [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md)
+- [Identification of holomorphic $1$-forms with the dual tangent space](invariant-forms-and-evaluation.md)
+- [Adjointness and composition of pullbacks](pullback-and-composition.md)
 - [The cotangent space at the identity and the duality with the tangent space](../../abelian-varieties/flatness-and-etaleness-criteria-steps/tangent-space-at-the-identity.md)
 - [Flat base change of the conormal module of an ideal](../../../RingTheory/algebras-and-differentials/conormal-modules-and-cotangent-complexes/flat-base-change-for-conormal-modules/flat-cotangent-base-change-equiv.md)
 - [Dimension of the tangent space at a rational point of a smooth scheme](../../schemes-and-morphisms/group-schemes-and-hopf-algebras/tangent-spaces-of-schemes/rank-tangent-space-of-smooth-of-relative.md)

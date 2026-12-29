@@ -10,7 +10,7 @@ $J$ of [Hecke endomorphisms](../../../NumberTheory/modular-forms-q-series/modula
 
 $$\mu \circ [\Gamma \alpha \Gamma]_2 = \delta\{\Gamma \alpha \Gamma\} \circ \mu,$$
 
-with $\delta$ the pullback of [holomorphic $1$-forms](holomorphic-one-forms-and-tangent-space.md). Consequently, for
+with $\delta$ the pullback of [holomorphic $1$-forms](forms-and-differentials-at-the-origin.md). Consequently, for
 every $n \ge 1$, the Hecke operator $T_n$ and the Hecke endomorphism $\xi_n$ satisfy
 
 $$\mu \circ T_n = \delta\xi_n \circ \mu, \qquad \text{that is}, \qquad \mu(g \mid T_n) = \delta\xi_n(\mu(g)) \quad (g \in S_2(\Gamma)).$$
@@ -29,11 +29,11 @@ $\det(\alpha) > 0$, in the form $\mu \circ [\Gamma' \alpha \Gamma]_2 = \delta\{\
 - [The double coset operator $[\Gamma \alpha \Gamma]_2$ on weight-two cusp forms](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/double-coset-operator-on-weight-two-cusp-forms.md), for $[\Gamma \alpha \Gamma]_2$
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md)
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
-- [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md), for $\delta$
+- [Holomorphic $1$-forms and tangent space of a complex abelian variety](forms-and-differentials-at-the-origin.md), for $\delta$
 
 ## Proof depends on
 
-- [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md), for the behaviour of $\delta$ under sums and composition
+- [Pullback of holomorphic $1$-forms and the dual of the differential](pullback-and-composition.md), for the behaviour of $\delta$ under sums and composition
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for $T_n = T_m T_q$
 - [The $\mathbb{C}$-linearity of $\mu$ and its description by Abel–Jacobi pullback](cusp-forms-as-one-forms-on-the-modular-jacobian.md)
 - [The right action $g \mid T_n = (g \mid T_m) \mid T_q$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/hecke-t.md),

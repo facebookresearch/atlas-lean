@@ -45,7 +45,8 @@ The hypotheses on $(A', \nu', \theta')$ are conditions (i) and (ii) of Shimura's
 - [Universal effective epimorphisms for fpqc coverings](../../algebraic-stacks/flat-descent/fpqc-universal-effective-epimorphisms.md), for descent of morphisms
 - [Holomorphic $1$-forms of an abelian variety over $\mathbb{Q}$ with an action of a number field](number-field-action-on-holomorphic-one-forms.md)
 - [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](hecke-operators-and-hecke-endomorphisms-under-mu.md), for $\mu \circ T_n = \delta\xi_n \circ \mu$
-- [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md), for $\delta(\nu' \circ \xi_n) = \delta\xi_n \circ \delta\nu'$ and the injectivity of $\delta\nu'$
+- [Pullback under composition](pullback-and-composition.md), for $\delta(\nu' \circ \xi_n) = \delta\xi_n \circ \delta\nu'$
+- [Pullback along a surjection](surjections-and-pullback.md), for the injectivity of $\delta\nu'$
 - [Independence of the double coset representatives in $T_q$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/hecke-tq-apply-eq-sum.md)
 - [The double coset operator as a sum over right cosets](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/coe-double-coset-map-eq-sum.md)
 - [Lifts of units modulo $N$ to $\Gamma_0(N)$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/two-cusp-reduction-span/gamma-lift.md)
