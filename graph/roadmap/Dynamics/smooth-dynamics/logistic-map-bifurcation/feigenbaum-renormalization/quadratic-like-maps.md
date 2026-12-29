@@ -22,5 +22,5 @@ None. This is a definition.
 
 ## Sources
 
-- Mikhail Lyubich, [*Feigenbaum-Coullet-Tresser universality and Milnor’s Hairiness Conjecture*](https://arxiv.org/pdf/math/9903201v1), *Annals of Mathematics* (2) **149** (1999), no. 2, 319–420, §3.1, p. 332, definition of a quadratic-like map (the two disks, properness and degree) and the convention placing its critical point at the origin. Lyubich credits the definition to Douady and Hubbard (reference [DH2], p. 419). The [arXiv:math/9903201v1 record](https://arxiv.org/abs/math/9903201v1) identifies this as the published version (checked 20 December 2026).
+- Mikhail Lyubich, [*Feigenbaum-Coullet-Tresser universality and Milnor’s Hairiness Conjecture*](https://arxiv.org/pdf/math/9903201v1), *Annals of Mathematics* (2) **149** (1999), no. 2, 319–420, §3.1, p. 332, definition of a quadratic-like map (the two disks, properness and degree) and the convention placing its critical point at the origin. Lyubich credits the definition to Douady and Hubbard (reference [DH2], p. 419).
 - Adrien Douady and John H. Hubbard, [*On the dynamics of polynomial-like mappings*](https://doi.org/10.24033/asens.1491), *Annales scientifiques de l’École Normale Supérieure* (4) **18** (1985), no. 2, 287–343 (not read; unverified).

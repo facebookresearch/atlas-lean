@@ -22,4 +22,4 @@ None. This is a definition.
 
 ## Sources
 
-- Mikhail Lyubich, [*Feigenbaum-Coullet-Tresser universality and Milnor’s Hairiness Conjecture*](https://arxiv.org/pdf/math/9903201v1), *Annals of Mathematics* (2) **149** (1999), no. 2, 319–420, §3.1, p. 333, the normalized expansion at the critical point and the relations before and after Proposition 3.1 (common quadratic-like restriction and the equivalence it generates); §3.1, p. 334, affine conjugacy convention for germs up to rescaling. The [arXiv:math/9903201v1 record](https://arxiv.org/abs/math/9903201v1) identifies this as the published version (checked 20 December 2026).
+- Mikhail Lyubich, [*Feigenbaum-Coullet-Tresser universality and Milnor’s Hairiness Conjecture*](https://arxiv.org/pdf/math/9903201v1), *Annals of Mathematics* (2) **149** (1999), no. 2, 319–420, §3.1, p. 333, the normalized expansion at the critical point and the relations before and after Proposition 3.1 (common quadratic-like restriction and the equivalence it generates); §3.1, p. 334, affine conjugacy convention for germs up to rescaling.

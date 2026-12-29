@@ -23,5 +23,5 @@ The first pair of rings inverts the powers of $z$. The second pair inverts the c
 
 ## Sources
 
-- Neil Epstein and Jay Shapiro, [*Perinormality: a generalization of Krull domains*](https://arxiv.org/pdf/1501.03411v4), arXiv:1501.03411v4 (2015), Corollary 4.5 and its proof on p. 9. The [v4 record](https://arxiv.org/abs/1501.03411v4) lists *Journal of Algebra* **451** (2016), 65–84 (checked 19 December 2026).
+- Neil Epstein and Jay Shapiro, [*Perinormality: a generalization of Krull domains*](https://arxiv.org/pdf/1501.03411v4), arXiv:1501.03411v4 (2015), Corollary 4.5 and its proof on p. 9.
 - Neil Epstein and Jay Shapiro, [*Perinormality: a generalization of Krull domains*](https://doi.org/10.1016/j.jalgebra.2015.12.002), *Journal of Algebra* **451** (2016), 65–84 (not read; unverified).

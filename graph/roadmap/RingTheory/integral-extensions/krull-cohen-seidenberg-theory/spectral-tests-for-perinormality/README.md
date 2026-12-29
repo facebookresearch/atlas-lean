@@ -10,5 +10,5 @@ Perinormality asks which local overrings satisfying going-down can occur inside 
 
 ## Sources
 
-- Neil Epstein and Jay Shapiro, [*Perinormality: a generalization of Krull domains*](https://arxiv.org/pdf/1501.03411v4), arXiv:1501.03411v4 (2015), Lemma 4.4, Corollary 4.5, Theorem 4.7 and Corollary 4.8, pp. 9–11. The [v4 record](https://arxiv.org/abs/1501.03411v4) lists *Journal of Algebra* **451** (2016), 65–84 (checked 19 December 2026).
+- Neil Epstein and Jay Shapiro, [*Perinormality: a generalization of Krull domains*](https://arxiv.org/pdf/1501.03411v4), arXiv:1501.03411v4 (2015), Lemma 4.4, Corollary 4.5, Theorem 4.7 and Corollary 4.8, pp. 9–11.
 - Neil Epstein and Jay Shapiro, [*Perinormality: a generalization of Krull domains*](https://doi.org/10.1016/j.jalgebra.2015.12.002), *Journal of Algebra* **451** (2016), 65–84 (not read; unverified).

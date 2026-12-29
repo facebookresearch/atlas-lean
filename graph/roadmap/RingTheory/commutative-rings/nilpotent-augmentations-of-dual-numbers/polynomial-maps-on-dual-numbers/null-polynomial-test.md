@@ -22,5 +22,5 @@ where each zero is the zero function on the indicated ring.
 
 ## Sources
 
-- Hasan Al-Ezeh, Amr Ali Al-Maktry and Sophie Frisch, [*Polynomial functions on rings of dual numbers over residue class rings of the integers*](https://arxiv.org/pdf/1910.00238v4), arXiv:1910.00238v4 (2021), §2, Definitions 2.1–2.2 and 2.4, p. 3; §3, Definition 3.1, p. 4, and Theorem 3.5 with proof, p. 5. The [25 August 2021 listing](https://arxiv.org/abs/1910.00238v4) records acceptance in *Mathematica Slovaca* and identifies the journal edition (checked 19 December 2026).
+- Hasan Al-Ezeh, Amr Ali Al-Maktry and Sophie Frisch, [*Polynomial functions on rings of dual numbers over residue class rings of the integers*](https://arxiv.org/pdf/1910.00238v4), arXiv:1910.00238v4 (2021), §2, Definitions 2.1–2.2 and 2.4, p. 3; §3, Definition 3.1, p. 4, and Theorem 3.5 with proof, p. 5.
 - Hasan Al-Ezeh, Amr Ali Al-Maktry and Sophie Frisch, [*Polynomial functions on rings of dual numbers over residue class rings of the integers*](https://doi.org/10.1515/ms-2021-0039), *Mathematica Slovaca* **71** (2021), no. 5, 1063–1088 (not read; unverified).

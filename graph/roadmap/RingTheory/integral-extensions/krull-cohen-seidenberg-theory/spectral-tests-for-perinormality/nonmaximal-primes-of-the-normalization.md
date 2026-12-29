@@ -35,6 +35,6 @@ inside the fraction field of $R$.
 
 ## Sources
 
-- Neil Epstein and Jay Shapiro, [*Perinormality: a generalization of Krull domains*](https://arxiv.org/pdf/1501.03411v4), arXiv:1501.03411v4 (2015), universal catenarity on p. 8 and the first paragraph of the proof of Corollary 4.8 on pp. 10–11. The proof on p. 11 attributes the common ideal step to Ferrand and Olivier, Theorem 2.2. The [v4 record](https://arxiv.org/abs/1501.03411v4) lists *Journal of Algebra* **451** (2016), 65–84 (checked 19 December 2026).
+- Neil Epstein and Jay Shapiro, [*Perinormality: a generalization of Krull domains*](https://arxiv.org/pdf/1501.03411v4), arXiv:1501.03411v4 (2015), universal catenarity on p. 8 and the first paragraph of the proof of Corollary 4.8 on pp. 10–11. The proof on p. 11 attributes the common ideal step to Ferrand and Olivier, Theorem 2.2.
 - Neil Epstein and Jay Shapiro, [*Perinormality: a generalization of Krull domains*](https://doi.org/10.1016/j.jalgebra.2015.12.002), *Journal of Algebra* **451** (2016), 65–84 (not read; unverified).
 - Daniel Ferrand and Jean-Pierre Olivier, [*Homomorphismes minimaux d’anneaux*](https://doi.org/10.1016/0021-8693%2870%2990020-7), *Journal of Algebra* **16** (1970), 461–471, Theorem 2.2 (not read; unverified).

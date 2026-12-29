@@ -19,5 +19,5 @@ A polynomial on the dual numbers has an ordinary part and an infinitesimal part.
 
 ## Sources
 
-- Hasan Al-Ezeh, Amr Ali Al-Maktry and Sophie Frisch, [*Polynomial functions on rings of dual numbers over residue class rings of the integers*](https://arxiv.org/pdf/1910.00238v4), arXiv:1910.00238v4 (2021), Definition 2.4 and Lemma 2.7, pp. 3–4; Theorem 3.5 and Corollaries 3.7 and 3.11, pp. 5–6; Theorem 4.1, Corollary 4.4, Lemma 4.9 and Proposition 4.10, pp. 8–10. The [25 August 2021 listing](https://arxiv.org/abs/1910.00238v4) records acceptance in *Mathematica Slovaca* and identifies the journal edition (checked 19 December 2026).
+- Hasan Al-Ezeh, Amr Ali Al-Maktry and Sophie Frisch, [*Polynomial functions on rings of dual numbers over residue class rings of the integers*](https://arxiv.org/pdf/1910.00238v4), arXiv:1910.00238v4 (2021), Definition 2.4 and Lemma 2.7, pp. 3–4; Theorem 3.5 and Corollaries 3.7 and 3.11, pp. 5–6; Theorem 4.1, Corollary 4.4, Lemma 4.9 and Proposition 4.10, pp. 8–10.
 - Hasan Al-Ezeh, Amr Ali Al-Maktry and Sophie Frisch, [*Polynomial functions on rings of dual numbers over residue class rings of the integers*](https://doi.org/10.1515/ms-2021-0039), *Mathematica Slovaca* **71** (2021), no. 5, 1063–1088 (not read; unverified).
