@@ -8,7 +8,11 @@
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
+
+## Expansion
+
+A good expansion adds and links the pages that a proof of the theorem from Buszkowski's rules needs. The theorem is stated without a proof by Kanovich, Kuznetsov and Scedrov, who credit it to Buszkowski's 1982 paper, their reference [19], which was not read here.
 
 ## Sources
 
