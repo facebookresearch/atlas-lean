@@ -387,7 +387,7 @@ rational functions, and let `a` be an idele of the family of local rings such th
 `x`, the rational functions that are images of sections of `L` near `x` are the products of `a x`
 with elements of the local ring at `x`.
 Then `H¹(C, L)` is `k`-linearly isomorphic to the cokernel of the linear map attached to `a`. -/
-private theorem nonempty_cohomology_one_equiv :
+theorem nonempty_cohomology_one_equiv :
     Nonempty (cohomology f L 1 ≃ₗ[k]
       ((adeles (localRings hf) ⧸ LinearMap.range
         (constants (finite_notMem_localRings hf hdim)).toLinearMap) ⧸ LinearMap.range
