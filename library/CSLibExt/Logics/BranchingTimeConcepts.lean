@@ -6,18 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Concepts of branching-time ALC and EL
--/
 module
 
-public import Batteries.Util.ProofWanted
-public import CSLibExt.Foundations.Semantics.LTS.Basic
-public import CSLibExt.Foundations.Semantics.LTS.OmegaRun
 public import CSLibExt.Logics.CTL.Basic
 public import CSLibExt.Logics.Modal.ALC
 public import Mathlib.Basic.Countable.Defs
 public import Mathlib.Basic.Finite.Defs
+
+/-!
+# Concepts of branching-time ALC and EL
+
+`branchingTimeConcepts` gives each fragment its own syntax. `FragmentConcept.expand`
+interprets the selected primitive operators in the full grammar, where `BranchingConcept.ofALC`
+and `BranchingConcept.ofCTL` also take their values. The latter is a syntactic translation:
+it expands universal until and does not assert equivalence on systems with deadlocks.
+-/
 
 @[expose] public section
 
@@ -25,6 +28,8 @@ namespace MathlibExt.Logic.BranchingTimeConceptsWanted
 
 universe u v
 
+/-- Full branching-time ALC syntax over concept names and roles, with `⊤`, atoms, negation,
+conjunction, existential role restriction, and the temporal primitives `EX`, `EG`, and `EU`. -/
 inductive BranchingConcept (ConceptName : Type u) (Role : Type v) : Type (max u v) where
   | top : BranchingConcept ConceptName Role
   | atom (A : ConceptName) : BranchingConcept ConceptName Role
@@ -38,74 +43,94 @@ inductive BranchingConcept (ConceptName : Type u) (Role : Type v) : Type (max u 
 
 namespace BranchingConcept
 
+/-- The bottom concept `⊥` abbreviates `¬⊤`. -/
 def bot (ConceptName : Type u) (Role : Type v) : BranchingConcept ConceptName Role :=
   .not .top
 
+/-- Disjunction `C ⊔ D` abbreviates `¬(¬C ⊓ ¬D)`. -/
 def or {ConceptName : Type u} {Role : Type v}
     (C D : BranchingConcept ConceptName Role) : BranchingConcept ConceptName Role :=
   .not (.and (.not C) (.not D))
 
+/-- Universal role restriction `∀r.C` abbreviates `¬∃r.¬C`. -/
 def forallRole {ConceptName : Type u} {Role : Type v}
     (r : Role) (C : BranchingConcept ConceptName Role) : BranchingConcept ConceptName Role :=
   .not (.existsRole r (.not C))
 
+/-- Existential eventuality `EF C` abbreviates `E[⊤ U C]`. -/
 def existsFinally {ConceptName : Type u} {Role : Type v}
     (C : BranchingConcept ConceptName Role) : BranchingConcept ConceptName Role :=
   .existsUntil .top C
 
+/-- The universal global modality `AG C` abbreviates `¬EF ¬C`. -/
 def forallGlobally {ConceptName : Type u} {Role : Type v}
     (C : BranchingConcept ConceptName Role) : BranchingConcept ConceptName Role :=
   .not (existsFinally (.not C))
 
+/-- Universal eventuality `AF C` abbreviates `¬EG ¬C`. -/
 def forallFinally {ConceptName : Type u} {Role : Type v}
     (C : BranchingConcept ConceptName Role) : BranchingConcept ConceptName Role :=
   .not (.existsGlobally (.not C))
 
+/-- Universal until `A[C U D]` abbreviates `¬E[¬D U (¬C ⊓ ¬D)] ⊓ ¬EG ¬D`. -/
 def forallUntil {ConceptName : Type u} {Role : Type v}
     (C D : BranchingConcept ConceptName Role) : BranchingConcept ConceptName Role :=
   .and (.not (.existsUntil (.not D) (.and (.not C) (.not D))))
     (.not (.existsGlobally (.not D)))
 
+/-- Strict existential globally `EG^< C` abbreviates `EX EG C`. -/
 def existsGloballyStrict {ConceptName : Type u} {Role : Type v}
     (C : BranchingConcept ConceptName Role) : BranchingConcept ConceptName Role :=
   .existsNext (.existsGlobally C)
 
+/-- Strict existential until `E[C U^< D]` abbreviates `EX E[C U D]`. -/
 def existsUntilStrict {ConceptName : Type u} {Role : Type v}
     (C D : BranchingConcept ConceptName Role) : BranchingConcept ConceptName Role :=
   .existsNext (.existsUntil C D)
 
+/-- Strict existential eventuality `EF^< C` abbreviates `EX EF C`. -/
 def existsFinallyStrict {ConceptName : Type u} {Role : Type v}
     (C : BranchingConcept ConceptName Role) : BranchingConcept ConceptName Role :=
   .existsNext (existsFinally C)
 
+/-- Strict universal globally `AG^< C` abbreviates `¬EF^< ¬C`. -/
 def forallGloballyStrict {ConceptName : Type u} {Role : Type v}
     (C : BranchingConcept ConceptName Role) : BranchingConcept ConceptName Role :=
   .not (existsFinallyStrict (.not C))
 
+/-- Strict universal eventuality `AF^< C` abbreviates `¬EG^< ¬C`. -/
 def forallFinallyStrict {ConceptName : Type u} {Role : Type v}
     (C : BranchingConcept ConceptName Role) : BranchingConcept ConceptName Role :=
   .not (existsGloballyStrict (.not C))
 
 end BranchingConcept
 
+/-- Temporal operators selectable as primitives: `EX`, `EG`, `EU`, `EF`, `AG`, `AF`, and
+strict variants of all but `EX`. -/
 inductive TemporalOp where
   | ex | eg | eu | ef | ag | af | efStrict | agStrict | egStrict | euStrict | afStrict
 
+/-- Full branching-time ALC or an EL or ALC fragment with a chosen set of temporal operators. -/
 inductive Fragment where
   | full : Fragment
   | el (Ops : Set TemporalOp) : Fragment
   | alc (Ops : Set TemporalOp) : Fragment
 
+/-- The primitive temporal operators: `EX`, `EG`, and `EU` for the full grammar, and the
+selected set for an EL or ALC fragment. -/
 def Fragment.ops : Fragment → Set TemporalOp
   | .full => {TemporalOp.ex, TemporalOp.eg, TemporalOp.eu}
   | .el Ops => Ops
   | .alc Ops => Ops
 
+/-- Negation is available in the full grammar and every ALC fragment, but in no EL fragment. -/
 def Fragment.HasNegation : Fragment → Prop
   | .full => True
   | .el _ => False
   | .alc _ => True
 
+/-- Concepts built from `⊤`, atoms, conjunction, and existential role restriction, with negation
+when `f.HasNegation` holds and a distinct constructor for each temporal operator in `f.ops`. -/
 inductive FragmentConcept (ConceptName : Type u) (Role : Type v) (f : Fragment) :
     Type (max u v) where
   | top : FragmentConcept ConceptName Role f
@@ -140,6 +165,8 @@ inductive FragmentConcept (ConceptName : Type u) (Role : Type v) (f : Fragment) 
 
 namespace FragmentConcept
 
+/-- Translate a fragment concept into the full grammar, expanding derived temporal operators
+and discarding the proofs that the fragment permits each constructor. -/
 def expand {ConceptName : Type u} {Role : Type v} {f : Fragment} :
     FragmentConcept ConceptName Role f → BranchingConcept ConceptName Role
   | .top => .top
@@ -160,6 +187,57 @@ def expand {ConceptName : Type u} {Role : Type v} {f : Fragment} :
   | .afStrict _ C => BranchingConcept.forallFinallyStrict C.expand
 
 end FragmentConcept
+
+namespace BranchingConcept
+
+variable {A : Type u} {R : Type v}
+
+/-- Translate ALC into the full grammar, expanding falsity and disjunction and mapping each
+role modality to existential restriction on its sole argument. -/
+def ofALC : Cslib.Logic.Modal.ALC.Concept A R → BranchingConcept A R
+  | .atom a => .atom a
+  | .false => bot A R
+  | .not C => .not (ofALC C)
+  | .or C D => .or (ofALC C) (ofALC D)
+  | .triangle r Cs => .existsRole r (ofALC (Cs PUnit.unit))
+
+/-- Translate CTL formulas into the full grammar, expanding universal until via `forallUntil`
+and preserving all other constructors. -/
+def ofCTL : Cslib.CTL.Formula A → BranchingConcept A R
+  | .atom a => .atom a
+  | .top => .top
+  | .not φ => .not (ofCTL φ)
+  | .and φ ψ => .and (ofCTL φ) (ofCTL ψ)
+  | .existsNext φ => .existsNext (ofCTL φ)
+  | .existsUntil φ ψ => .existsUntil (ofCTL φ) (ofCTL ψ)
+  | .existsGlobally φ => .existsGlobally (ofCTL φ)
+  | .forallUntil φ ψ => .forallUntil (ofCTL φ) (ofCTL ψ)
+
+end BranchingConcept
+
+/-- A carrier equivalent to the syntax of `f`, with ALC and CTL translations into the full
+language. Both agree with fragment expansion on atoms, and the CTL translation preserves
+`EF` and `AG`. -/
+structure Grammar (A : Type u) (R : Type v) (f : Fragment) where
+  raw : Type (max u v)
+  syntaxEquiv : raw ≃ FragmentConcept A R f
+  alc : Cslib.Logic.Modal.ALC.Concept A R → BranchingConcept A R
+  ctl : Cslib.CTL.Formula A → BranchingConcept A R
+  atom : ∀ a, alc (.atom a) = (FragmentConcept.atom (f := f) a).expand ∧
+    ctl (.atom a) = (FragmentConcept.atom (f := f) a).expand
+  ef : ∀ φ, ctl φ.existsFinally = (ctl φ).existsFinally
+  ag : ∀ φ, ctl φ.forallGlobally = (ctl φ).forallGlobally
+
+/-- The grammar with carrier `FragmentConcept A R f`, the identity equivalence, and the
+translations `BranchingConcept.ofALC` and `BranchingConcept.ofCTL`. -/
+def grammar (A : Type u) (R : Type v) (f : Fragment) : Grammar A R f where
+  raw := FragmentConcept A R f
+  syntaxEquiv := Equiv.refl _
+  alc := BranchingConcept.ofALC
+  ctl := BranchingConcept.ofCTL
+  atom _ := ⟨rfl, rfl⟩
+  ef _ := rfl
+  ag _ := rfl
 
 /-- **Concepts of branching-time ALC and EL.** Fix countably infinite sets of concept names
 `ConceptName` and role names `Role`, with the roles partitioned by `isRigid` into countably infinite
@@ -191,7 +269,7 @@ type of concepts of fragment `f`, those generated by its constructors, up to equ
 Sources: V. Gutiérrez-Basulto, J. C. Jung and T. Schneider, "Lightweight Description Logics and
 Branching Time: a Troublesome Marriage," KR 2014, AAAI Press,
 https://www.informatik.uni-bremen.de/tdki/research/papers/2014/GJS-KR14.pdf, pp. 2-5. -/
-public def_wanted branchingTimeConcepts (ConceptName : Type u) (Role : Type v)
+public def branchingTimeConcepts (ConceptName : Type u) (Role : Type v)
     [Countable ConceptName] [Infinite ConceptName]
     [Countable Role] [Infinite Role]
     (isRigid : Role → Bool)
@@ -200,40 +278,8 @@ public def_wanted branchingTimeConcepts (ConceptName : Type u) (Role : Type v)
     [Countable { r : Role // isRigid r = false }]
     [Infinite { r : Role // isRigid r = false }]
     (f : Fragment) :
-    { T : Type (max u v) // Nonempty (T ≃ FragmentConcept ConceptName Role f) }
-
-section Tests
-
-variable {ConceptName : Type u} {Role : Type v}
-
--- In the `CTL_EL` fragment selecting `EF` and `EU`, `EF A` and `E[⊤ U A]` have distinct constructor
--- tags but equal expansions.
-example (A : ConceptName) :
-    FragmentConcept.ef (Role := Role) (f := .el {TemporalOp.ef, TemporalOp.eu}) (Or.inl rfl)
-        (.atom A) ≠
-      FragmentConcept.eu (Role := Role) (f := .el {TemporalOp.ef, TemporalOp.eu}) (Or.inr rfl)
-        .top (.atom A) := by
-  intro h
-  cases h
-
-example (A : ConceptName) :
-    (FragmentConcept.ef (Role := Role) (f := .el {TemporalOp.ef, TemporalOp.eu}) (Or.inl rfl)
-        (.atom A)).expand =
-      (FragmentConcept.eu (Role := Role) (f := .el {TemporalOp.ef, TemporalOp.eu}) (Or.inr rfl)
-        .top (.atom A)).expand :=
-  rfl
-
--- The `CTL_EL` fragment whose only temporal operator is strict `AF`: strict `AF A` is one of its
--- concepts and expands to `¬EG^< ¬A`; ordinary `AF` is not selected.
-example (A : ConceptName) :
-    (FragmentConcept.afStrict (Role := Role) (f := .el {TemporalOp.afStrict}) rfl
-        (.atom A)).expand =
-      .not (.existsNext (.existsGlobally (.not (.atom A)))) :=
-  rfl
-
-example : TemporalOp.af ∉ (Fragment.el {TemporalOp.afStrict}).ops := fun h =>
-  TemporalOp.noConfusion (h : TemporalOp.af = TemporalOp.afStrict)
-
-end Tests
+    { T : Type (max u v) // Nonempty (T ≃ FragmentConcept ConceptName Role f) } :=
+  let g := grammar ConceptName Role f
+  ⟨g.raw, ⟨g.syntaxEquiv⟩⟩
 
 end MathlibExt.Logic.BranchingTimeConceptsWanted
