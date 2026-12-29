@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.ClassicalComplexCoefficientMaps
+import MathlibExt.AlgebraicGeometry.AffineEtaleModuleUnit
 import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 import Mathlib.Algebra.Homology.Embedding.StupidTrunc
@@ -34,6 +35,8 @@ open CochainComplex CochainComplex.HomComplex
 open MathlibExt.AlgebraicGeometry.ClassicalComplexesSourceModels
 open MathlibExt.AlgebraicGeometry.EtaleComplexesPullbackCoherence
 open MathlibExt.AlgebraicGeometry.ClassicalComplexCoefficientMaps
+open MathlibExt.AlgebraicGeometry.SmallEtaleModuleScalars
+open MathlibExt.AlgebraicGeometry.AffineEtaleModuleUnit
 open scoped TensorProduct ZeroObject
 
 universe u v₁ u₁ v₂ u₂
@@ -2013,31 +2016,6 @@ variable (O) in
 private noncomputable abbrev etaleUnit (X : Scheme.{u}) : EtaleModules O X :=
   SheafOfModules.unit (etaleStructureRing O X)
 
-/-- The global section of an étale scheme given by a global section of the base. -/
-private noncomputable def pullSec (X : Scheme.{u}) (c : Γ(X, ⊤)) (U : X.Etale) : Γ(U.left, ⊤) :=
-  (Scheme.Γ.map U.hom.op).hom c
-
-/-- Pulled back global sections are compatible with restriction. -/
-private theorem pullSec_map (c : Γ(X, ⊤)) {U V : X.Etale} (h : U ⟶ V) :
-    (Scheme.Γ.map h.left.op).hom (pullSec X c V) = pullSec X c U := by
-  have hw : h.left ≫ V.hom = U.hom := by cat_disch
-  have : Scheme.Γ.map V.hom.op ≫ Scheme.Γ.map h.left.op = Scheme.Γ.map U.hom.op := by
-    rw [← Functor.map_comp, ← op_comp, hw]
-  exact ConcreteCategory.congr_hom this c
-
-variable (O) in
-/-- Multiplication by a global section on the structure sheaf. -/
-private noncomputable def mulEnd (c : Γ(X, ⊤)) : etaleUnit O X ⟶ etaleUnit O X :=
-  (SheafOfModules.unitHomEquiv _).symm (PresheafOfModules.sectionsMk
-    (fun U ↦ (pullSec X c U.unop : Γ(U.unop.left, ⊤)))
-    (fun _ _ h ↦ pullSec_map c h.unop))
-
-/-- Multiplication by a global section sends one to that section. -/
-private theorem mulEnd_one (c : Γ(X, ⊤)) (U : (X.Etale)ᵒᵖ) :
-    (mulEnd O c).val.app U (1 : (etaleStructureRing O X).obj.obj U) = pullSec X c U.unop := by
-  rw [← SheafOfModules.unitHomEquiv_apply_coe, mulEnd, Equiv.apply_symm_apply]
-  rfl
-
 /-- Morphisms out of the structure sheaf are determined by the images of one. -/
 private theorem unit_hom_ext {M : EtaleModules O X} {e e' : etaleUnit O X ⟶ M}
     (h : ∀ U, e.val.app U (1 : (etaleStructureRing O X).obj.obj U) =
@@ -2089,43 +2067,6 @@ private noncomputable def pullUnitIso (D : EtaleRingedMapSource O f) :
   letI := D.rightAdjoint
   exact asIso (SheafOfModules.pullbackObjUnitToUnit D.ringMap)
 
-/-- The inverse image of multiplication by a global section is multiplication by its pullback. -/
-private theorem pull_mulEnd (D : EtaleRingedMapSource O f) (c : Γ(Y, ⊤)) :
-    (etaleModulePullback D).map (mulEnd O c) ≫ (pullUnitIso D).hom =
-      (pullUnitIso D).hom ≫ mulEnd O ((Scheme.Γ.map f.op).hom c) := by
-  let := D.continuous
-  let := D.rightAdjoint
-  let adj := SheafOfModules.pullbackPushforwardAdjunction D.ringMap
-  have hπ : adj.homEquiv _ _ (SheafOfModules.pullbackObjUnitToUnit D.ringMap) =
-      SheafOfModules.unitToPushforwardObjUnit D.ringMap :=
-    SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit D.ringMap
-  apply (adj.homEquiv _ _).injective
-  refine (adj.homEquiv_naturality_left (mulEnd O c)
-    (SheafOfModules.pullbackObjUnitToUnit D.ringMap)).trans (Eq.trans ?_
-      (adj.homEquiv_naturality_right (SheafOfModules.pullbackObjUnitToUnit D.ringMap) _).symm)
-  rw [hπ]
-  apply unit_hom_ext
-  intro V
-  have h₁ : D.ringMap.hom.app V (pullSec Y c V.unop : Γ(V.unop.left, ⊤)) =
-      pullSec X ((Scheme.Γ.map f.op).hom c) ((etaleBaseChange f).obj V.unop) := by
-    have hm := D.ringMap_eq V.unop
-    have hc : Scheme.Γ.map V.unop.hom.op ≫ Scheme.Γ.map (op (pullback.fst V.unop.hom f)) =
-        Scheme.Γ.map f.op ≫ Scheme.Γ.map ((etaleBaseChange f).obj V.unop).hom.op := by
-      rw [← Functor.map_comp, ← Functor.map_comp]
-      congr 1
-      exact congrArg Quiver.Hom.op (pullback.condition (f := V.unop.hom) (g := f))
-    refine (ConcreteCategory.congr_hom hm _).trans ?_
-    exact ConcreteCategory.congr_hom hc c
-  have h₂ : D.ringMap.hom.app V (1 : (etaleStructureRing O Y).obj.obj V) =
-      (1 : (etaleStructureRing O X).obj.obj (op ((etaleBaseChange f).obj V.unop))) :=
-    map_one _
-  have h₃ := mulEnd_one (O := O) c V
-  have h₄ := mulEnd_one (O := O) ((Scheme.Γ.map f.op).hom c) (op ((etaleBaseChange f).obj V.unop))
-  refine (congrArg (fun t ↦ D.ringMap.hom.app V t) h₃).trans (h₁.trans ?_)
-  refine h₄.symm.trans ?_
-  exact congrArg (fun t ↦ (mulEnd O ((Scheme.Γ.map f.op).hom c)).val.app
-    (op ((etaleBaseChange f).obj V.unop)) t) h₂.symm
-
 end
 
 section
@@ -2169,7 +2110,7 @@ scalars. -/
 private def RankOne {A : CommRingCat.{u}} (G : ModuleCat.{u} A ⥤ EtaleModules O X)
     (c : A → Γ(X, ⊤)) : Prop :=
   ∃ φ : G.obj (ModuleCat.of A A) ≅ etaleUnit O X, ∀ h : ModuleCat.of A A ⟶ ModuleCat.of A A,
-    G.map h ≫ φ.hom = φ.hom ≫ mulEnd O (c (h.hom (1 : A)))
+    G.map h ≫ φ.hom = φ.hom ≫ (scalarRingHom O X (c (h.hom (1 : A)))).app (etaleUnit O X)
 
 /-- Inverse images of functors of rank one are of rank one. -/
 private theorem RankOne.pullback {A : CommRingCat.{u}} {G : ModuleCat.{u} A ⥤ EtaleModules O Y}
@@ -2178,7 +2119,8 @@ private theorem RankOne.pullback {A : CommRingCat.{u}} {G : ModuleCat.{u} A ⥤ 
   obtain ⟨φ, hφ⟩ := h
   refine ⟨(etaleModulePullback D).mapIso φ ≪≫ pullUnitIso D, fun h ↦ ?_⟩
   rw [Functor.comp_map, Iso.trans_hom, Functor.mapIso_hom, ← Functor.map_comp_assoc, hφ,
-    Functor.map_comp_assoc, pull_mulEnd, Category.assoc]
+    Functor.map_comp_assoc, pullback_map_scalarRingHom_app, Category.assoc, CatCenter.naturality]
+  rfl
 
 /-- The extension of scalars of the ring is the ring, compatibly with multiplications. -/
 private theorem exists_extend_iso {A B : CommRingCat.{u}} (g : A ⟶ B) :
@@ -2245,9 +2187,8 @@ private theorem RankOne.extend {A B : CommRingCat.{u}} (g : A ⟶ B)
   obtain ⟨e, he⟩ := exists_extend_iso g
   refine ⟨G.mapIso e ≪≫ φ, fun h ↦ ?_⟩
   rw [Functor.comp_map, Iso.trans_hom, Functor.mapIso_hom, ← Functor.map_comp_assoc, he,
-    Functor.map_comp_assoc, hφ, Category.assoc]
-  congr 4
-  exact one_smul B (g.hom (h.hom (1 : A)))
+    Functor.map_comp_assoc, hφ, Category.assoc, ModuleCat.hom_ofHom,
+    LinearMap.toSpanSingleton_apply_one]
 
 /-- Two additive functors of rank one with the same scalars agree on complexes of finite
 projective modules. -/
@@ -2268,147 +2209,6 @@ end
 
 section
 
-/-! ### Generators of sheaves of modules on schemes -/
-
-set_option backward.isDefEq.respectTransparency false
-
-section Zariski
-
-variable {X Y : Scheme.{u}} (a : X ⟶ Y)
-
-/-- The structure sheaf of a scheme as a sheaf of modules. -/
-private noncomputable abbrev schemeUnit (X : Scheme.{u}) : X.Modules :=
-  SheafOfModules.unit X.ringCatSheaf
-
-/-- Pullback of global sections is natural in the module. -/
-private theorem globalPullbackUnit_naturality {N N' : Y.Modules} (e : N ⟶ N') (x : Γ(N, ⊤)) :
-    ((Scheme.Modules.pullback a).map e).app ⊤ (globalPullbackUnit a N x) =
-      globalPullbackUnit a N' (e.app ⊤ x) := by
-  have h := (Scheme.Modules.pullbackPushforwardAdjunction a).unit.naturality e
-  have h' := congrArg (fun φ ↦ Scheme.Modules.Hom.app φ ⊤) h
-  exact (ConcreteCategory.congr_hom h' x).symm
-
-/-- Pullback of global sections is semilinear. -/
-private theorem globalPullbackUnit_smul (N : Y.Modules) (c : Γ(Y, ⊤)) (x : Γ(N, ⊤)) :
-    globalPullbackUnit a N (c • x) =
-      (show Γ(X, ⊤) from (Scheme.Γ.map a.op).hom c) • globalPullbackUnit a N x := by
-  exact ((Scheme.Modules.pullbackPushforwardAdjunction a).unit.app N).app_smul c x
-
-/-- The pullback of the structure sheaf is the structure sheaf, and one pulls back to one. -/
-private theorem exists_pullback_unit :
-    ∃ θ : (Scheme.Modules.pullback a).obj (schemeUnit Y) ≅ schemeUnit X,
-      θ.hom.app ⊤ (globalPullbackUnit a (schemeUnit Y) (1 : Γ(Y, ⊤))) = (1 : Γ(X, ⊤)) := by
-  have : (TopologicalSpace.Opens.map a.base).Final := by infer_instance
-  let π := SheafOfModules.pullbackObjUnitToUnit a.toRingCatSheafHom
-  have hπ : IsIso π := inferInstance
-  refine ⟨@asIso _ _ _ _ π hπ, ?_⟩
-  have h₁ := SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit
-    a.toRingCatSheafHom
-  rw [Adjunction.homEquiv_unit] at h₁
-  have h₂ := congrArg (fun φ ↦ φ.val.app (op (⊤ : Y.Opens))) h₁
-  exact (ConcreteCategory.congr_hom h₂ (1 : Γ(Y, ⊤))).trans (map_one (Scheme.Γ.map a.op).hom)
-
-/-- A generator of a sheaf of modules on a scheme. -/
-private def IsGen (N : X.Modules) (x : Γ(N, ⊤)) : Prop :=
-  ∃ θ : N ≅ schemeUnit X, θ.hom.app ⊤ x = (1 : Γ(X, ⊤))
-
-/-- Generators pull back to generators. -/
-private theorem IsGen.pullback {N : Y.Modules} {x : Γ(N, ⊤)} (h : IsGen N x) :
-    IsGen ((Scheme.Modules.pullback a).obj N) (globalPullbackUnit a N x) := by
-  obtain ⟨θ, hθ⟩ := h
-  obtain ⟨θ', hθ'⟩ := exists_pullback_unit a
-  refine ⟨(Scheme.Modules.pullback a).mapIso θ ≪≫ θ', ?_⟩
-  change θ'.hom.app ⊤ (((Scheme.Modules.pullback a).map θ.hom).app ⊤ (globalPullbackUnit a N x)) = _
-  rw [globalPullbackUnit_naturality, hθ, hθ']
-
-/-- Generators are preserved by isomorphisms. -/
-private theorem IsGen.of_iso {N N' : X.Modules} (e : N ≅ N') {x : Γ(N, ⊤)} (h : IsGen N x) :
-    IsGen N' (e.hom.app ⊤ x) := by
-  obtain ⟨θ, hθ⟩ := h
-  refine ⟨e.symm ≪≫ θ, ?_⟩
-  have h : (e.hom ≫ e.inv).app ⊤ x = x := by rw [e.hom_inv_id]; rfl
-  exact (congrArg (θ.hom.app ⊤) h).trans hθ
-
-/-- Global sections are the multiples of a generator. -/
-private theorem IsGen.bijective {N : X.Modules} {x : Γ(N, ⊤)} (h : IsGen N x) :
-    Function.Bijective (fun r : Γ(X, ⊤) ↦ r • x) := by
-  obtain ⟨θ, hθ⟩ := h
-  have hr (r : Γ(X, ⊤)) : θ.hom.app ⊤ (r • x) = r :=
-    (θ.hom.app_smul r x).trans ((congrArg (r • ·) hθ).trans (mul_one r))
-  have hθ' (y : Γ(N, ⊤)) : θ.inv.app ⊤ (θ.hom.app ⊤ y) = y := by
-    have h : (θ.hom ≫ θ.inv).app ⊤ y = y := by rw [θ.hom_inv_id]; rfl
-    exact h
-  refine ⟨fun r s h ↦ ?_, fun y ↦ ⟨θ.hom.app ⊤ y, ?_⟩⟩
-  · rw [← hr r, ← hr s]
-    exact congrArg (θ.hom.app ⊤) h
-  · change (show Γ(X, ⊤) from θ.hom.app ⊤ y) • x = y
-    rw [← hθ' ((show Γ(X, ⊤) from θ.hom.app ⊤ y) • x), hr]
-    exact hθ' y
-
-end Zariski
-
-end
-
-section
-
-/-! ### The associated sheaf of a ring at étale tests -/
-
-set_option backward.isDefEq.respectTransparency false
-
-variable {O : ∀ X : Scheme.{u}, EtaleStructureSource X} {A : CommRingCat.{u}}
-
-/-- The global function on an affine scheme given by a ring element. -/
-private noncomputable def specSec (A : CommRingCat.{u}) (a : A) : Γ(Spec A, ⊤) :=
-  (Scheme.ΓSpecIso A).inv.hom a
-
-/-- The unit section of the associated sheaf of the ring. -/
-private noncomputable def tildeSec (A : CommRingCat.{u}) :
-    Γ((tilde.functor A).obj (ModuleCat.of A A), ⊤) := (1 : Γ(Spec A, ⊤))
-
-/-- The unit section generates the associated sheaf of the ring. -/
-private theorem isGen_tildeSec (A : CommRingCat.{u}) :
-    IsGen ((tilde.functor A).obj (ModuleCat.of A A)) (tildeSec A) :=
-  ⟨tildeSelf (R := A), rfl⟩
-
-/-- The associated map of an endomorphism of the ring multiplies the unit section. -/
-private theorem tilde_map_one (h : ModuleCat.of A A ⟶ ModuleCat.of A A) :
-    ((tilde.functor A).map h).app ⊤ (tildeSec A) = specSec A (h.hom (1 : A)) • tildeSec A := by
-  have h₁ := ConcreteCategory.congr_hom (tilde.toOpen_map_app h ⊤) (1 : A)
-  have h₂ : tilde.toOpen (ModuleCat.of A A) ⊤ (1 : A) = tildeSec A :=
-    map_one (Scheme.ΓSpecIso A).inv.hom
-  have h₃ (a : A) : tilde.toOpen (ModuleCat.of A A) ⊤ a = specSec A a • tildeSec A :=
-    (mul_one (specSec A a)).symm
-  exact (congrArg (((tilde.functor A).map h).app ⊤) h₂).symm.trans (h₁.trans (h₃ _))
-
-/-- The unit section of the pulled back associated sheaf at the terminal test. -/
-private noncomputable def testSec (A : CommRingCat.{u}) :
-    (zarAtEtaleTest A (etaleTop (Spec A))).obj (ModuleCat.of A A) :=
-  globalPullbackUnit (etaleTop (Spec A)).hom ((tilde.functor A).obj (ModuleCat.of A A)) (tildeSec A)
-
-/-- The associated map of an endomorphism of the ring multiplies the unit section at the terminal
-test. -/
-private theorem testSec_map (h : ModuleCat.of A A ⟶ ModuleCat.of A A) :
-    ((zarAtEtaleTest A (etaleTop (Spec A))).map h).hom (testSec A) =
-      (show Γ((etaleTop (Spec A)).left, ⊤) from
-        pullSec (Spec A) (specSec A (h.hom (1 : A))) (etaleTop (Spec A))) • testSec A := by
-  refine (globalPullbackUnit_naturality (etaleTop (Spec A)).hom ((tilde.functor A).map h)
-    (tildeSec A)).trans ?_
-  rw [tilde_map_one]
-  exact globalPullbackUnit_smul _ _ _ _
-
-/-- The restriction of the unit section to an étale test is a generator. -/
-private theorem isGen_restriction (U : (Spec A).Etale) (h : U ⟶ etaleTop (Spec A)) :
-    IsGen ((Scheme.Modules.pullback U.hom).obj ((tilde.functor A).obj (ModuleCat.of A A)))
-      (zarEtaleRestriction A (ModuleCat.of A A) h (testSec A)) := by
-  have h₁ := ((isGen_tildeSec A).pullback (etaleTop (Spec A)).hom).pullback h.left
-  exact h₁.of_iso ((Scheme.Modules.pullbackComp h.left (etaleTop (Spec A)).hom ≪≫
-    Scheme.Modules.pullbackCongr (show h.left ≫ (etaleTop (Spec A)).hom = U.hom by cat_disch)).app
-      ((tilde.functor A).obj (ModuleCat.of A A)))
-
-end
-
-section
-
 /-! ### The étale module source on a ring -/
 
 set_option backward.isDefEq.respectTransparency false
@@ -2416,128 +2216,18 @@ set_option backward.isDefEq.respectTransparency false
 variable {O : ∀ X : Scheme.{u}, EtaleStructureSource X} {A : CommRingCat.{u}}
   (J : AffineEtaleModuleSource O A)
 
-/-- The value of the module source on the ring. -/
-private noncomputable abbrev sourceRing : EtaleModules O (Spec A) :=
-  J.functor.obj (ModuleCat.of A A)
-
-/-- The unit section of the module source at the terminal test. -/
-private noncomputable def sourceSec : (sourceRing J).val.obj (op (etaleTop (Spec A))) :=
-  ((J.testIso (etaleTop (Spec A))).inv.app (ModuleCat.of A A)).hom (testSec A)
-
-/-- The restriction of the unit section to a test. -/
-private noncomputable def sourceRes (U : (Spec A).Etaleᵒᵖ) : (sourceRing J).val.obj U :=
-  (sourceRing J).val.presheaf.map ((isTerminalTop (Spec A)).from U.unop).op (sourceSec J)
-
-/-- The map from the structure sheaf to the value of the module source on the ring. -/
-private noncomputable def sourceMap : etaleUnit O (Spec A) ⟶ sourceRing J :=
-  (SheafOfModules.unitHomEquiv _).symm (PresheafOfModules.sectionsMk (sourceRes J)
-    (fun U V g ↦ by
-      have h : ((isTerminalTop (Spec A)).from U.unop).op ≫ g =
-          ((isTerminalTop (Spec A)).from V.unop).op :=
-        Quiver.Hom.unop_inj ((isTerminalTop (Spec A)).hom_ext _ _)
-      have h' := (sourceRing J).val.presheaf.map_comp ((isTerminalTop (Spec A)).from U.unop).op g
-      rw [h] at h'
-      exact (ConcreteCategory.congr_hom h' (sourceSec J)).symm))
-
-/-- The map from the structure sheaf sends one to the unit section. -/
-private theorem sourceMap_one (U : (Spec A).Etaleᵒᵖ) :
-    (sourceMap J).val.app U (1 : (etaleStructureRing O (Spec A)).obj.obj U) = sourceRes J U := by
-  rw [← SheafOfModules.unitHomEquiv_apply_coe, sourceMap, Equiv.apply_symm_apply]
-  rfl
-
-/-- The unit section corresponds to the restricted unit section of the associated sheaf. -/
-private theorem testIso_sourceRes (U : (Spec A).Etaleᵒᵖ) :
-    ((J.testIso U.unop).hom.app (ModuleCat.of A A)).hom (sourceRes J U) =
-      zarEtaleRestriction A (ModuleCat.of A A) ((isTerminalTop (Spec A)).from U.unop)
-        (testSec A) := by
-  have h := J.testRestriction (ModuleCat.of A A) ((isTerminalTop (Spec A)).from U.unop)
-  have h₁ := ConcreteCategory.congr_hom h (sourceSec J)
-  have h₂ : ((J.testIso (etaleTop (Spec A))).hom.app (ModuleCat.of A A)).hom (sourceSec J) =
-      testSec A :=
-    ConcreteCategory.congr_hom ((J.testIso (etaleTop (Spec A))).inv_hom_id_app (ModuleCat.of A A))
-      (testSec A)
-  exact h₁.trans (congrArg (zarEtaleRestriction A (ModuleCat.of A A)
-    ((isTerminalTop (Spec A)).from U.unop)) h₂)
-
-/-- The map from the structure sheaf is multiplication on the unit section. -/
-private theorem sourceMap_apply (U : (Spec A).Etaleᵒᵖ)
-    (r : (etaleStructureRing O (Spec A)).obj.obj U) :
-    (sourceMap J).val.app U r = r • sourceRes J U := by
-  have h := ((sourceMap J).val.app U).hom.map_smul r
-    (1 : (etaleStructureRing O (Spec A)).obj.obj U)
-  refine Eq.trans ?_ (h.trans (congrArg (r • ·) (sourceMap_one J U)))
-  exact congrArg ((sourceMap J).val.app U).hom (mul_one r).symm
-
-/-- The map from the structure sheaf is bijective on every étale test. -/
-private theorem sourceMap_bijective (U : (Spec A).Etaleᵒᵖ) :
-    Function.Bijective ((sourceMap J).val.app U) := by
-  let e := (J.testIso U.unop).app (ModuleCat.of A A)
-  have he : Function.Bijective e.hom.hom := (ConcreteCategory.bijective_of_isIso e.hom)
-  rw [← Function.Bijective.of_comp_iff' he]
-  have hg := (isGen_restriction U.unop ((isTerminalTop (Spec A)).from U.unop)).bijective
-  let gU : (zarAtEtaleTest A U.unop).obj (ModuleCat.of A A) :=
-    zarEtaleRestriction A (ModuleCat.of A A) ((isTerminalTop (Spec A)).from U.unop) (testSec A)
-  have hfun (r : (etaleStructureRing O (Spec A)).obj.obj U) :
-      e.hom.hom ((sourceMap J).val.app U r) =
-        (show (etaleStructurePresheaf (Spec A)).obj (op U.unop) from r) • gU := by
-    refine (congrArg e.hom.hom (sourceMap_apply J U r)).trans ((e.hom.hom.map_smul _ _).trans ?_)
-    exact congrArg (fun t : (zarAtEtaleTest A U.unop).obj (ModuleCat.of A A) ↦
-      (show (etaleStructurePresheaf (Spec A)).obj (op U.unop) from r) • t) (testIso_sourceRes J U)
-  exact (funext hfun : e.hom.hom ∘ (sourceMap J).val.app U = _) ▸ hg
-
-/-- The value of the module source on the ring is the structure sheaf. -/
-private theorem sourceMap_isIso : IsIso (sourceMap J) := by
-  have (U : (Spec A).Etaleᵒᵖ) :
-      IsIso (((PresheafOfModules.toPresheaf _).map (sourceMap J).val).app U) :=
-    (ConcreteCategory.isIso_iff_bijective _).2 (sourceMap_bijective J U)
-  have : IsIso ((PresheafOfModules.toPresheaf _).map
-      ((SheafOfModules.forget _).map (sourceMap J))) :=
-    NatIso.isIso_of_isIso_app ((PresheafOfModules.toPresheaf _).map (sourceMap J).val)
-  have : IsIso ((SheafOfModules.forget _).map (sourceMap J)) :=
-    isIso_of_reflects_iso _ (PresheafOfModules.toPresheaf _)
-  exact isIso_of_reflects_iso _ (SheafOfModules.forget _)
-
-/-- The module source sends an endomorphism of the ring to a multiplication on the unit section. -/
-private theorem source_map_sourceSec (h : ModuleCat.of A A ⟶ ModuleCat.of A A) :
-    (J.functor.map h).val.app (op (etaleTop (Spec A))) (sourceSec J) =
-      (show (etaleStructureRing O (Spec A)).obj.obj (op (etaleTop (Spec A))) from
-        pullSec (Spec A) (specSec A (h.hom (1 : A))) (etaleTop (Spec A))) • sourceSec J := by
-  have h₁ := ConcreteCategory.congr_hom ((J.testIso (etaleTop (Spec A))).inv.naturality h)
-    (testSec A)
-  refine h₁.symm.trans ?_
-  refine (congrArg ((J.testIso (etaleTop (Spec A))).inv.app (ModuleCat.of A A)).hom
-    (testSec_map h)).trans ?_
-  exact ((J.testIso (etaleTop (Spec A))).inv.app (ModuleCat.of A A)).hom.map_smul _ _
+/-- The global function on an affine scheme given by a ring element. -/
+private noncomputable def specSec (A : CommRingCat.{u}) (a : A) : Γ(Spec A, ⊤) :=
+  (Scheme.ΓSpecIso A).inv.hom a
 
 /-- The module source is of rank one, with the global functions given by ring elements. -/
 private theorem rankOne_source : RankOne J.functor (specSec A) := by
-  have := sourceMap_isIso J
-  refine ⟨(asIso (sourceMap J)).symm, fun h ↦ ?_⟩
-  rw [Iso.symm_hom, asIso_inv, IsIso.comp_inv_eq, Category.assoc, IsIso.eq_inv_comp]
-  apply unit_hom_ext
-  intro U
-  let g := ((isTerminalTop (Spec A)).from U.unop).op
-  have h₁ : (J.functor.map h).val.app U (sourceRes J U) =
-      (sourceRing J).val.presheaf.map g
-        ((J.functor.map h).val.app (op (etaleTop (Spec A))) (sourceSec J)) :=
-    PresheafOfModules.naturality_apply (J.functor.map h).val g (sourceSec J)
-  have h₂ := (sourceRing J).val.map_smul g (show (etaleStructureRing O (Spec A)).obj.obj
-    (op (etaleTop (Spec A))) from pullSec (Spec A) (specSec A (h.hom (1 : A))) (etaleTop (Spec A)))
-    (sourceSec J)
-  have h₃ : (etaleStructureRing O (Spec A)).obj.map g
-      (show (etaleStructureRing O (Spec A)).obj.obj (op (etaleTop (Spec A))) from
-        pullSec (Spec A) (specSec A (h.hom (1 : A))) (etaleTop (Spec A))) =
-      pullSec (Spec A) (specSec A (h.hom (1 : A))) U.unop := pullSec_map _ g.unop
-  have h₄ : (sourceMap J).val.app U ((mulEnd O (specSec A (h.hom (1 : A)))).val.app U
-      (1 : (etaleStructureRing O (Spec A)).obj.obj U)) =
-      (show (etaleStructureRing O (Spec A)).obj.obj U from
-        pullSec (Spec A) (specSec A (h.hom (1 : A))) U.unop) • sourceRes J U :=
-    (congrArg ((sourceMap J).val.app U) (mulEnd_one _ U)).trans (sourceMap_apply J U _)
-  refine Eq.trans ?_ h₄.symm
-  refine (congrArg ((J.functor.map h).val.app U) (sourceMap_one J U)).trans (h₁.trans ?_)
-  rw [source_map_sourceSec]
-  exact h₂.trans (congrArg (fun t : (etaleStructureRing O (Spec A)).obj.obj U ↦
-    t • sourceRes J U) h₃)
+  refine ⟨unitIso J, fun h ↦ ?_⟩
+  let a : A := h.hom (1 : A)
+  have hh : h = a • 𝟙 (ModuleCat.of A A) :=
+    ModuleCat.hom_ext (LinearMap.ext_ring (mul_one a).symm)
+  rw [congrArg J.functor.map hh, functor_map_smul_id]
+  exact ((scalarRingHom O (Spec A) (specSec A a)).naturality (unitIso J).hom).symm
 
 end
 
