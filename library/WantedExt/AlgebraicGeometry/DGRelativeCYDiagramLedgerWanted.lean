@@ -12,6 +12,7 @@ public import MathlibExt.CategoryTheory.DGRelativeCYCospanGluing
 public import WantedExt.AlgebraicGeometry.DGInductionDiagramFoundationsWanted
 public import WantedExt.AlgebraicGeometry.RelativeCalabiYauFoundationsWanted
 public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerDgCoherentGridSquare
+public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerDgMoritaBarCounitPushoutDual
 public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyBarCounitSquare
 public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyNegationNondegeneracy
 
@@ -58,12 +59,6 @@ def_wanted dg_morita_bar_counit_pushout (k : Type u) [Field k] (R : DGFrameSyste
     (P : Cospan (k := k)) (S : NegativeTraceSystem k) (n : ℤ)
     (D : ModuleData P S n) (K : InductionData D) (B : BarCounitSquare D K)
     (pushout : IsMoritaPushout R P.f P.g P.i P.j P.square) : ModuleHomotopyPushout B.square
-
-/-- The one source 6.1 comparison is dualized by its actual representable Hom precomposition. -/
-def_wanted dg_morita_bar_counit_pushout_dual (k : Type u) [Field k]
-    (P : Cospan (k := k)) (S : NegativeTraceSystem k) (n : ℤ)
-    (D : ModuleData P S n) (K : InductionData D) (B : BarCounitSquare D K)
-    (Q : ModuleHomotopyPushout B.square) : DualCotangentComparison B Q
 
 /-- The coproduct diagonal split uses actual bar inclusions and the fixed composition units. -/
 def_wanted relative_cy_coproduct_split_context (k : Type u) [Field k] (A B X : DGCat k)
