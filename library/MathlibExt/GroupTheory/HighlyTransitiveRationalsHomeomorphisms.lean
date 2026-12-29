@@ -249,8 +249,8 @@ end
 /--
 Resolved false: the Kourovka Archive answers 5.40 "Not always", citing Mekler, Groups embeddable in
 the autohomeomorphisms of Q (J. London Math. Soc. (2) 33 (1986), 49-58). Source: E. I. Khukhro and
-V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue,
-arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.40 (P. M. Neumann)
+V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue
+(2026), Archive of Solved Problems, Problem 5.40 (P. M. Neumann)
 (not read; unverified); resolution: A. H. Mekler, Groups embeddable in the autohomeomorphisms of
 Q, J. London Math. Soc. (2) 33 (1986), 49-58, Kourovka Archive, Problem 5.40: Not always (Mekler),
 https://doi.org/10.1112/jlms/s2-33.1.49.
