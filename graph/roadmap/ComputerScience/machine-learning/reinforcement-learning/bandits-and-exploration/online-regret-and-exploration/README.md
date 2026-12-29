@@ -22,6 +22,8 @@ Learning to act in an unknown finite MDP from the learner's own trajectories: re
 - [Finite-step optimal values have span at most the diameter](finite-step-value-span-at-most-diameter.md)
 - [UCRL2 and extended value iteration](ucrl2-and-extended-value-iteration.md)
 - [UCRL2 planning and regret bounds](ucrl2-regret/README.md)
+- [Outcomes at successive visits of a state-action pair come from an independent table](visit-outcomes-from-an-independent-table.md)
+- [Deviation of the empirical estimates of an MDP at random visit counts](deviation-of-estimates-at-visit-counts.md)
 - [UCRL2 confidence sets contain the true MDP with high probability](ucrl2-confidence-sets-contain-true-mdp.md)
 - [Regret lower bound for MDPs with a given diameter](regret-lower-bound-for-given-diameter.md)
 - [Reward-free exploration](reward-free-exploration.md)
