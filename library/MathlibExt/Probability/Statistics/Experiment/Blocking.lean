@@ -121,43 +121,6 @@ theorem integral_blockContrast {ι : Type*} [Fintype ι] [DecidableEq ι]
   simp only [hblock]
   rw [← Finset.sum_biUnion hdisj', hcover, ate, popMean]
 
-/-- Variance of a function of one product coordinate is the variance under that
-coordinate law, by marginalization of the mean and the squared deviation
-(`MeasureTheory.integral_comp_eval`). -/
-private theorem variance_pi_coordinate {B : Type*} [Fintype B]
-    {E : B → Type*} [(b : B) → MeasurableSpace (E b)]
-    (μs : (b : B) → Measure (E b)) [∀ b, IsProbabilityMeasure (μs b)]
-    (b₀ : B) {g : E b₀ → ℝ} (hg : Measurable g) :
-    ProbabilityTheory.variance (fun x => g (x b₀)) (Measure.pi μs) =
-      ProbabilityTheory.variance g (μs b₀) := by
-  have hX : Measurable (fun x : (b : B) → E b => g (x b₀)) :=
-    hg.comp (measurable_pi_apply b₀)
-  have hmean : (∫ x, g (x b₀) ∂(Measure.pi μs)) = ∫ y, g y ∂(μs b₀) :=
-    MeasureTheory.integral_comp_eval hg.aestronglyMeasurable
-  rw [ProbabilityTheory.variance_eq_integral hX.aemeasurable,
-    ProbabilityTheory.variance_eq_integral hg.aemeasurable]
-  change (∫ x, (g (x b₀) - ∫ x, g (x b₀) ∂(Measure.pi μs)) ^ 2 ∂(Measure.pi μs)) =
-    ∫ y, (g y - ∫ y, g y ∂(μs b₀)) ^ 2 ∂(μs b₀)
-  rw [hmean]
-  exact MeasureTheory.integral_comp_eval
-    (((hg.sub_const _).pow_const 2).aestronglyMeasurable)
-
-/-- Block coordinate statistics are independent under the product law. The
-family is stated as `fun b S => g b (S b)` on the product sample space, which
-is the shape `iIndepFun` requires (a bare dependent `g` does not elaborate).
-Each block law must be a probability measure (`hprob`); the proof is
-`ProbabilityTheory.iIndepFun_pi`. -/
-private theorem indepFun_blockCoord {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {B : ℕ} (blocks : Fin B → Finset ι)
-    (n : Fin B → ℕ) (g : (b : Fin B) → Finset ↥(blocks b) → ℝ)
-    (hg : ∀ b, Measurable (g b))
-    (hprob : ∀ b, IsProbabilityMeasure (completeRandomization ↥(blocks b) (n b))) :
-    ProbabilityTheory.iIndepFun (fun b S => g b (S b))
-      (blockRandomization B blocks n) := by
-  have := hprob
-  unfold blockRandomization
-  exact ProbabilityTheory.iIndepFun_pi (fun b => (hg b).aemeasurable)
-
 /-- Weighted Neyman estimator for the blocked design: squared weights times
 per-block `neymanVar`. -/
 noncomputable def blockNeyman {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -186,77 +149,21 @@ theorem variance_blockContrast {ι : Type*} [Fintype ι] [DecidableEq ι]
             (((blocks b).card : ℝ) - (n b : ℝ)) -
           popVar (fun i : ↥(blocks b) => y₁ i - y₀ i) /
             ((blocks b).card : ℝ)) := by
-  have hle : ∀ b, n b ≤ (blocks b).card := fun b => by
-    have h0b := h₀ b
-    omega
-  have hprob := isProbabilityMeasure_completeRandomization_block blocks n hle
-  have := isProbabilityMeasure_blockRandomization blocks n hle
-  have hindep : ProbabilityTheory.iIndepFun
-      (fun (b : Fin B) (S : ∀ b, Finset ↥(blocks b)) =>
-        (((blocks b).card : ℝ) / Fintype.card ι) *
-          diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) (S b))
-      (blockRandomization B blocks n) :=
-    indepFun_blockCoord blocks n
-      (fun b T => (((blocks b).card : ℝ) / Fintype.card ι) *
-        diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) T)
-      (fun b => (measurable_of_countable _).const_mul _) hprob
-  have hpair : Set.Pairwise (↑(Finset.univ : Finset (Fin B)) : Set (Fin B))
-      (fun i j => ProbabilityTheory.IndepFun
-        (fun S : ∀ b, Finset ↥(blocks b) =>
-          (((blocks i).card : ℝ) / Fintype.card ι) *
-            diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) (S i))
-        (fun S : ∀ b, Finset ↥(blocks b) =>
-          (((blocks j).card : ℝ) / Fintype.card ι) *
-            diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) (S j))
-        (blockRandomization B blocks n)) :=
-    fun i _ j _ hij => hindep.indepFun hij
-  have hmem : ∀ i ∈ (Finset.univ : Finset (Fin B)), MemLp
-      (fun S : ∀ b, Finset ↥(blocks b) =>
-        (((blocks i).card : ℝ) / Fintype.card ι) *
-          diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) (S i))
-      2 (blockRandomization B blocks n) :=
-    fun i _ => MemLp.of_discrete
-  have hvarsum := ProbabilityTheory.IndepFun.variance_sum hmem hpair
+  have hprob := isProbabilityMeasure_completeRandomization_block blocks n
+    (fun b => (Nat.le_succ _).trans (h₀ b))
+  let X (b : Fin B) (T : Finset ↥(blocks b)) :=
+    (((blocks b).card : ℝ) / Fintype.card ι) *
+      diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) T
   have hfun : blockContrast y₀ y₁ blocks =
-      ∑ i ∈ (Finset.univ : Finset (Fin B)), fun S : ∀ b, Finset ↥(blocks b) =>
-        (((blocks i).card : ℝ) / Fintype.card ι) *
-          diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) (S i) := by
+      ∑ b, fun S : ∀ b, Finset ↥(blocks b) => X b (S b) := by
     funext S
-    simp only [Finset.sum_apply]
-    unfold blockContrast
-    rw [div_eq_mul_inv, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun b _ => ?_
-    ring
-  have hvar : ∀ b : Fin B, ProbabilityTheory.variance
-      (fun S : ∀ b, Finset ↥(blocks b) =>
-        (((blocks b).card : ℝ) / Fintype.card ι) *
-          diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) (S b))
-      (blockRandomization B blocks n) =
-      (((blocks b).card : ℝ) / Fintype.card ι) ^ 2 *
-        (popVar ((y₁ ∘ Subtype.val : ↥(blocks b) → ℝ)) / (n b : ℝ) +
-          popVar ((y₀ ∘ Subtype.val : ↥(blocks b) → ℝ)) /
-            (((blocks b).card : ℝ) - (n b : ℝ)) -
-          popVar (fun i : ↥(blocks b) => y₁ i - y₀ i) /
-            ((blocks b).card : ℝ)) := fun b => by
-    have hbound : n b + 1 ≤ Fintype.card ↥(blocks b) := by
-      rw [Fintype.card_coe]
-      exact h₀ b
-    have hmain : ProbabilityTheory.variance
-        (diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val))
-        (completeRandomization ↥(blocks b) (n b)) =
-        popVar ((y₁ ∘ Subtype.val : ↥(blocks b) → ℝ)) / (n b : ℝ) +
-          popVar ((y₀ ∘ Subtype.val : ↥(blocks b) → ℝ)) /
-            (((blocks b).card : ℝ) - (n b : ℝ)) -
-          popVar (fun i : ↥(blocks b) => y₁ i - y₀ i) /
-            ((blocks b).card : ℝ) := by
-      have h := variance_diffInMeans_completeRandomization (y₀ ∘ Subtype.val)
-        (y₁ ∘ Subtype.val) (h₁ b) hbound
-      rwa [Fintype.card_coe] at h
-    unfold blockRandomization
-    rw [ProbabilityTheory.variance_const_mul,
-      variance_pi_coordinate _ b (measurable_of_countable _), hmain]
-  rw [hfun, hvarsum]
-  simp only [hvar]
+    simp only [blockContrast, Finset.sum_apply, X, Finset.sum_div, div_mul_eq_mul_div]
+  rw [hfun, blockRandomization, variance_sum_pi (X := X) (fun _ => MemLp.of_discrete)]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  have hbound : n b + 1 ≤ Fintype.card ↥(blocks b) := by
+    simpa only [Fintype.card_coe] using h₀ b
+  simp only [X, variance_const_mul, variance_diffInMeans_completeRandomization _ _ (h₁ b) hbound,
+    Fintype.card_coe, Function.comp_apply]
 
 /-- Expectation of the weighted Neyman estimator under independent complete
 randomization within each block: it is the sum over blocks of the squared
