@@ -12,7 +12,11 @@ Let $\Sigma=\{a,b\}$ and fix a recursive bijection $\beta\colon(\mathbb N\setmin
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
+
+## Expansion
+
+A good expansion adds a page for each case from a source that proves it. Finkel asserts both cases in the proofs of Theorems 5.6 and 5.11 and, for the Büchi case, refers to Altenbernd, Thomas and Wöhrle, Section 2.4.
 
 ## Sources
 
