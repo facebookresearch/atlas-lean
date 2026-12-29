@@ -20,13 +20,13 @@ With $\mu_e = 2$ this gives about $10\,500$ km for $0.6\,M_\odot$ and $8\,900$ k
 
 ## Depends on
 
-- [Lane–Emden solutions have a first zero below index 5](../stellar-structure/lane-emden-first-zero-below-index-five.md)
+- [Lane–Emden solutions have a first zero below index 5](../stellar-structure/lane-emden-first-zero.md)
 - [Mass–radius relation of polytropes](../stellar-structure/polytrope-mass-radius-relation.md)
 
 ## Proof depends on
 
 - [Lane–Emden equation of a polytropic star](../stellar-structure/lane-emden-equation.md)
-- [Lane–Emden solutions have a first zero below index 5](../stellar-structure/lane-emden-first-zero-below-index-five.md)
+- [Lane–Emden solutions have a first zero below index 5](../stellar-structure/lane-emden-first-zero.md)
 - [Mass–radius relation of polytropes](../stellar-structure/polytrope-mass-radius-relation.md)
 
 ## Expansion

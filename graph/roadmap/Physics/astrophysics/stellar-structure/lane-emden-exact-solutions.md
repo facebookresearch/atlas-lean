@@ -18,11 +18,11 @@ Each function solves the equation on its interval of positivity and satisfies bo
 
 ## Proof depends on
 
-- [Uniqueness of the regular central solution in the Lane–Emden first-zero theorem](lane-emden-first-zero-below-index-five.md): identifies each checked formula with $\theta_n$ throughout its interval of positivity.
+- [Uniqueness of the regular central Lane–Emden solution](lane-emden-regular-centre.md): identifies each checked formula with $\theta_n$ throughout its interval of positivity.
 
 ## Expansion
 
-Direct differentiation. For $n = 1$, $(\xi^2\theta_1')' = (\xi\cos\xi - \sin\xi)' = -\xi\sin\xi = -\xi^2\theta_1$, and $\theta_1'(\pi) = -1/\pi$. For $n = 5$, $\xi^2\theta_5' = -\tfrac{\xi^3}{3}(1 + \xi^2/3)^{-3/2}$ and its derivative is $-\xi^2(1 + \xi^2/3)^{-5/2} = -\xi^2\theta_5^5$; the limit follows from $(1 + \xi^2/3)^{3/2} \sim \xi^3/3^{3/2}$. Uniqueness of the solution of the singular initial-value problem, which identifies these functions with $\theta_n$, is part of the [first-zero page](lane-emden-first-zero-below-index-five.md).
+Direct differentiation. For $n = 1$, $(\xi^2\theta_1')' = (\xi\cos\xi - \sin\xi)' = -\xi\sin\xi = -\xi^2\theta_1$, and $\theta_1'(\pi) = -1/\pi$. For $n = 5$, $\xi^2\theta_5' = -\tfrac{\xi^3}{3}(1 + \xi^2/3)^{-3/2}$ and its derivative is $-\xi^2(1 + \xi^2/3)^{-5/2} = -\xi^2\theta_5^5$; the limit follows from $(1 + \xi^2/3)^{3/2} \sim \xi^3/3^{3/2}$. Uniqueness of the solution of the singular initial-value problem, which identifies these functions with $\theta_n$, is part of the [regular-centre theorem](lane-emden-regular-centre.md).
 
 ## Sources
 

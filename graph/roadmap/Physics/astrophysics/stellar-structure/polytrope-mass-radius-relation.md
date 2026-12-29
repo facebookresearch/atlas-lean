@@ -2,7 +2,7 @@
 
 A polytrope $P = K\rho^{1 + 1/n}$ with $0 < n < 5$ has radius $\alpha\xi_1$ and mass $4\pi\alpha^3\rho_c\omega_n$; eliminating the central density gives $K = N_nGM^{(n - 1)/n}R^{(3 - n)/n}$, so the radius is fixed by $K$ alone for $n = 1$ and the mass is fixed by $K$ alone for $n = 3$.
 
-Let $0 < n < 5$, $K, G, \rho_c > 0$, let $\theta$ be the solution of the [Lane–Emden equation](lane-emden-equation.md) with [first zero](lane-emden-first-zero-below-index-five.md) $\xi_1$ and $\omega_n = -\xi_1^2\theta'(\xi_1) > 0$, and let $\alpha$ be the length scale $\alpha^2 = (n + 1)K\rho_c^{1/n - 1}/(4\pi G)$.
+Let $0 < n < 5$, $K, G, \rho_c > 0$, let $\theta$ be the solution of the [Lane–Emden equation](lane-emden-equation.md) with [first zero](lane-emden-first-zero.md) $\xi_1$ and $\omega_n = -\xi_1^2\theta'(\xi_1) > 0$, and let $\alpha$ be the length scale $\alpha^2 = (n + 1)K\rho_c^{1/n - 1}/(4\pi G)$.
 
 **Theorem.** Take the full regular polytrope with central density $\rho_c$, positive density in the interior and zero pressure at its surface (the first density zero). Its radius and mass are
 
@@ -25,12 +25,12 @@ Consequently, at fixed $K$:
 ## Depends on
 
 - [Lane–Emden equation of a polytropic star](lane-emden-equation.md)
-- [Lane–Emden solutions have a first zero below index 5](lane-emden-first-zero-below-index-five.md)
+- [Lane–Emden solutions have a first zero below index 5](lane-emden-first-zero.md)
 
 ## Proof depends on
 
 - [Lane–Emden equation of a polytropic star](lane-emden-equation.md)
-- [Lane–Emden solutions have a first zero below index 5](lane-emden-first-zero-below-index-five.md)
+- [Lane–Emden solutions have a first zero below index 5](lane-emden-first-zero.md)
 - [Closed-form Lane–Emden solutions](lane-emden-exact-solutions.md): the first zero at index $1$ is $\pi$, fixing the coefficient in the index-one radius.
 
 ## Expansion
