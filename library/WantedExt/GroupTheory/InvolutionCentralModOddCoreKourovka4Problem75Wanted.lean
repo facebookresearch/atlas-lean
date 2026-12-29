@@ -23,7 +23,7 @@ public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Torsion
 public import MathlibExt.GroupTheory.DenseTorsionFreeGroupsKourovka1Problem63Defs
 public import MathlibExt.GroupTheory.GroupClassesShared
-public import WantedExt.GroupTheory.InvolutionOddProductCentralKourovka11Problem13Wanted
+public import MathlibExt.GroupTheory.PeriodicInvolutionOddProduct
 
 @[expose] public section
 
