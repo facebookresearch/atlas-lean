@@ -27,35 +27,6 @@ namespace MathlibExt.Probability.Statistics.Measurement
 
 open MeasureTheory
 
-private theorem bind_sum_aux {Z Y : Type*} [Fintype Z] [Fintype Y]
-    (pi : PMF Z) (κ : Z → PMF Y) (f : Y → ℝ) :
-    (∑ y, ((pi.bind κ) y).toReal * f y)
-      = ∑ z, (pi z).toReal * (∑ y, (((κ z) y).toReal * f y)) := by
-  have hbind : ∀ y, ((pi.bind κ) y).toReal
-      = ∑ z, (pi z).toReal * (((κ z) y).toReal) := by
-    intro y
-    rw [PMF.bind_apply, tsum_fintype]
-    rw [ENNReal.toReal_sum (fun z _ => ENNReal.mul_ne_top
-      (pi.apply_ne_top z) ((κ z).apply_ne_top y))]
-    apply Finset.sum_congr rfl
-    intro z _
-    rw [ENNReal.toReal_mul]
-  simp_rw [hbind, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro z _
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro y _
-  ring
-
-private theorem totalScore_eq_sum_aux {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (x : ι → Bool) :
-    (totalScore x : ℝ) = ∑ i, (if x i then (1 : ℝ) else 0) := by
-  unfold totalScore
-  rw [Finset.card_filter]
-  simp [Finset.sum_boole]
-
 /-- **Finite-grid 2PL linking.** Let `Z` be a finite grid with latent law
 `pi : PMF Z` and ability map `zeta : Z → ℝ`, so that the latent ability law is
 `pi.map zeta`. Change the ability scale by `θ ↦ A * θ + B` with `A ≠ 0`, push
@@ -88,36 +59,12 @@ theorem finiteMixture_twoPL_affine {Z ι : Type*} [Fintype Z] [Fintype ι]
     exact twoPLPMF_affine a b θ A B hA
   refine ⟨hbind, ?_, ?_⟩
   · rw [hbind]
-  · have hLHS : (pi.map zeta).bind (fun θ => twoPLPMF a b θ)
-        = pi.bind (fun z => twoPLPMF a b (zeta z)) := by
-      rw [PMF.bind_map pi]
-      rfl
-    rw [hLHS, PMF.integral_eq_sum]
-    simp_rw [smul_eq_mul, totalScore_eq_sum_aux, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [bind_sum_aux]
-    have hinner : ∀ z, (∑ y, (((twoPLPMF a b (zeta z)) y).toReal
-        * (if y i then (1 : ℝ) else 0)))
-        = Real.sigmoid (a i * (zeta z - b i)) := by
-      intro z
-      have hq0 : ∀ k, 0 ≤ (fun k => Real.sigmoid (a k * (zeta z - b k))) k :=
-        fun k => le_of_lt (Real.sigmoid_pos _)
-      have hq1 : ∀ k, (fun k => Real.sigmoid (a k * (zeta z - b k))) k ≤ 1 :=
-        fun k => le_of_lt (Real.sigmoid_lt_one _)
-      have h := (localIndepPMF_coordinate_moments
-        (fun k => Real.sigmoid (a k * (zeta z - b k))) hq0 hq1).1 i
-      rw [PMF.integral_eq_sum] at h
-      simp_rw [smul_eq_mul] at h
-      have heq : twoPLPMF a b (zeta z)
-          = localIndepPMF (fun k => Real.sigmoid (a k * (zeta z - b k))) hq0 hq1 := by
-        unfold twoPLPMF
-        rfl
-      rw [heq]
-      exact h
-    simp_rw [hinner]
-    rfl
+  · rw [PMF.bind_map pi]
+    simp only [totalScore, Finset.natCast_card_filter]
+    rw [integral_finsetSum _ (fun _ _ => Integrable.of_finite)]
+    exact Finset.sum_congr rfl fun i _ =>
+      (latentMixture_coordinate_moments pi (fun z j => Real.sigmoid (a j * (zeta z - b j)))
+        (fun _ _ => (Real.sigmoid_pos _).le) (fun _ _ => (Real.sigmoid_lt_one _).le)).1 i
 
 /-- Under a positive change of ability scale `θ ↦ A * θ + B` with `0 < A`,
 positive discriminations stay positive after the 2PL rule `a ↦ a / A`, and
