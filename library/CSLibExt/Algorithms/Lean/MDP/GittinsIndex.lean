@@ -363,10 +363,6 @@ theorem expect_succ (x : S) (t : ℕ) (F : History S Unit (t + 1) → ℝ) :
     ring
   exact hLHS.trans hRHS.symm
 
-private theorem gittins_ka_last_cons {S' : Type} (x : S') (t : ℕ) (h : History S' Unit t) :
-    History.last (t + 1) (History.cons x t h) = History.last t h := by
-  cases t <;> rfl
-
 private theorem gittins_ka_running_cons {S' : Type} (ρ : StoppingRule S') (x : S') (t : ℕ)
     (h : History S' Unit t) :
     ρ.running (t + 1) (History.cons x t h) = (!ρ 0 x && (ρ.shift x).running t h) := by
@@ -571,7 +567,7 @@ theorem stoppedSum_eq (ρ : StoppingRule S) (f : S → ℝ) (x : S) :
           then f (History.last (n + 1) (History.cons x n h)) else (0 : ℝ))
           = (if (ρ.shift x).running n h then f (History.last n h) else 0) := by
         intro h
-        simp [gittins_ka_running_cons, gittins_ka_last_cons, hρf]
+        simp [gittins_ka_running_cons, gittins_s0a_x_last_cons, hρf]
       simp only [hF, pow_succ, Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro y _
@@ -855,7 +851,7 @@ private theorem gittins_s3_x_stoppedSum_shift_of_mem (C : Set S) (f : S → ℝ)
     X.stoppedSum α ((StoppingRule.firstExit C).shift x) f y =
       X.stoppedSum α (StoppingRule.firstExit C) f y := by
   have h1 : (StoppingRule.firstExit C).shift x 0 y = false := by
-    simp only [StoppingRule.shift, StoppingRule.firstExit, gittins_ka_last_cons,
+    simp only [StoppingRule.shift, StoppingRule.firstExit, gittins_s0a_x_last_cons,
       decide_eq_false_iff_not]
     exact fun h => h.2 hy
   have h2 : StoppingRule.firstExit C 0 y = false := by
@@ -867,12 +863,12 @@ private theorem gittins_s3_x_stoppedSum_shift_of_mem (C : Set S) (f : S → ℝ)
     have g1 : ((((StoppingRule.firstExit C).shift x).shift y) t h = true ↔
         History.last t h ∉ C) := by
       simp only [StoppingRule.shift, StoppingRule.firstExit, decide_eq_true_eq,
-        gittins_ka_last_cons]
+        gittins_s0a_x_last_cons]
       exact ⟨fun hh => hh.2, fun hh => ⟨by omega, hh⟩⟩
     have g2 : (((StoppingRule.firstExit C).shift y) t h = true ↔
         History.last t h ∉ C) := by
       simp only [StoppingRule.shift, StoppingRule.firstExit, decide_eq_true_eq,
-        gittins_ka_last_cons]
+        gittins_s0a_x_last_cons]
       exact ⟨fun hh => hh.2, fun hh => ⟨by omega, hh⟩⟩
     have bool_eq : ∀ {b1 b2 : Bool} {R : Prop}, (b1 = true ↔ R) →
         (b2 = true ↔ R) → b1 = b2 := by
@@ -887,7 +883,7 @@ private theorem gittins_s3_x_stoppedSum_shift_of_not_mem (C : Set S) (f : S → 
     (hy : y ∉ C) :
     X.stoppedSum α ((StoppingRule.firstExit C).shift x) f y = 0 := by
   have h1 : (StoppingRule.firstExit C).shift x 0 y = true := by
-    simp only [StoppingRule.shift, StoppingRule.firstExit, gittins_ka_last_cons,
+    simp only [StoppingRule.shift, StoppingRule.firstExit, gittins_s0a_x_last_cons,
       decide_eq_true_eq]
     exact ⟨by omega, hy⟩
   rw [X.stoppedSum_eq hα0 hα1]
@@ -1006,7 +1002,7 @@ private theorem gittins_s2b_stoppedSum_markov {γ : ℝ} {W : S → ℝ}
     funext t h
     change decide (W (History.last (t + 1) (History.cons x t h)) = 0) =
       decide (W (History.last t h) = 0)
-    rw [gittins_ka_last_cons]
+    rw [gittins_s0a_x_last_cons]
   have hU : ∀ y : S, X.stoppedSum α (fun t h => decide (W (History.last t h) = 0))
       (fun s => X.r s - γ) y =
       if W y = 0 then 0
@@ -1673,7 +1669,7 @@ private theorem gittins_s5a_prevailingCharge_cons {S' : Type} (g : S' → ℝ) (
     have hlast2 : History.last (t + 1 + 1) (History.cons y t h.1, (), h.2.2) =
         History.last (t + 1) h := by
       rw [← hcons]
-      exact gittins_ka_last_cons y (t + 1) h
+      exact gittins_s0a_x_last_cons y (t + 1) h
     rw [hexpand, hcons]
     simp only []
     rw [ih, hlast2]
@@ -1689,7 +1685,7 @@ private theorem gittins_s5a_tsum_step (hα0 : 0 ≤ α) (hα1 : α < 1) (g : S �
           min ℓ (prevailingCharge g (t + 1) (History.cons y t h)) =
         X.r (History.last t h) - min (min ℓ (g y)) (prevailingCharge g t h) := by
     intro t h
-    rw [gittins_ka_last_cons, gittins_s5a_prevailingCharge_cons, min_assoc]
+    rw [gittins_s0a_x_last_cons, gittins_s5a_prevailingCharge_cons, min_assoc]
   have hsumF : Summable (fun t : ℕ => α ^ t * X.expect y t
       (fun h => X.r (History.last t h) - min ℓ (prevailingCharge g t h))) :=
     (gittins_ka_tsum_expect X hα0 hα1 _
