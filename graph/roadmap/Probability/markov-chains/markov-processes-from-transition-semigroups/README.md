@@ -47,3 +47,29 @@
 - [Semigroup convergence implies finite-dimensional convergence](semigroup-convergence-implies-finite-dimensional.md)
 - [Trotter-Kurtz: chain semigroups converge to a limit semigroup](trotter-kurtz-chain-semigroups-converge-to-a-lim.md)
 - [Contact process](contact-process/README.md)
+
+## Two tests for the moment bound
+
+The continuous realization criterion requires a displacement moment bounded by $Ct^{1+a}$,
+uniformly in the starting state, with $a>0$.
+
+**Reflected Brownian motion.** For $x\in[0,1]$, fold $x+B_t$ back into the interval by
+$\varphi(z)=\operatorname{dist}(z,2\mathbb Z)$, where $B$ is standard Brownian motion. The resulting
+laws $K_t(x,\cdot)$ compose: every $z$ is of the form $2k\pm\varphi(z)$ for an integer $k$, so by
+periodicity, evenness and symmetry of an independent Brownian increment, folding before the increment
+does not change the law after the final fold. Distance to a set is $1$-Lipschitz and $\varphi(x)=x$.
+Thus the [Gaussian fourth moment](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/integral-pow-four-gaussian-real.md)
+gives $\int |x-y|^4 K_t(x,dy)\le \mathbb E|B_t|^4=3t^2$, uniformly even at the endpoints.
+
+**A jump between two states.** To test the estimate itself, take distinct real states $u,v$ with rates
+$\lambda>0$ from $u$ to $v$ and $\mu\ge 0$ back. By the [two-state transition formula](../finite-continuous-time-markov-chains/the-sticky-equal-input-kernel-on-a-finite-state/ctmc-transition-two-state-rate.md),
+for every $p>0$,
+
+$$
+\mathbb E_u |X_t-X_0|^p
+= |u-v|^p\frac{\lambda}{\lambda+\mu}(1-e^{-(\lambda+\mu)t})
+\sim |u-v|^p\lambda t\qquad(t\downarrow 0).
+$$
+
+No power $t^{1+a}$ with $a>0$ can bound this up to a constant. The positive exit rate matters:
+from an absorbing state the displacement is zero.
