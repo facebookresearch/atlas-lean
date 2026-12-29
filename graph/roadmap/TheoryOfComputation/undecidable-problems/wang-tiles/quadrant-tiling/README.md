@@ -6,3 +6,4 @@ The unseeded tiling problem on the nonnegative lattice, expressed with horizonta
 - [Plane Wang tiling and unseeded quadrant tiling are many-one equivalent](plane-and-quadrant-tilings.md)
 - [Quadrant tiling is undecidable](quadrant-tiling-is-undecidable.md)
 - [The recurring tiling problem for the quadrant is Σ¹₁-complete](recurring-quadrant-tiling-is-sigma-1-1-complete.md)
+- [Tilings of the quadrant with an origin tile encode the infinite runs of a Turing machine](seeded-quadrant-tilings-encode-infinite-runs.md)
