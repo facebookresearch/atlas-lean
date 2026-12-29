@@ -37,6 +37,10 @@ conjectured sharp; it is a definition, not an asserted theorem.
 Proved and moved to
 `CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsSchonhage1981Upper`:
 `schonhage1981Upper`.
+
+Proved and moved to
+`CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsDuanWuZhou2022Upper`:
+`duanWuZhou2022Upper`.
 -/
 
 @[expose] public section
@@ -156,16 +160,6 @@ theorem_wanted almanVassilevskaWilliams2020Upper :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((23728596 : ℝ) / 10000000)
-
-/-- **Duan–Wu–Zhou bound on the square exponent.** For every field $F$, the square matrix
-multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.371866$.
-
-Source: C15a [DWZ2022], Duan--Wu--Zhou bound `2.371866`. -/
-theorem_wanted duanWuZhou2022Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((2371866 : ℝ) / 1000000)
 
 /-- **Vassilevska Williams–Xu–Xu–Zhou upper bound for matrix multiplication.** For every field
 $F$, the square matrix multiplication exponent of $F$ in the arithmetic-circuit model is at

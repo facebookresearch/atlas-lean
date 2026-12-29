@@ -8,13 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Complexity.Algebraic.CoppersmithWinograd
+public import CSLibExt.Complexity.Algebraic.CoppersmithWinograd
 import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBoundsCoppersmith1982Exponent
 public import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBoundsRectangularOperationRankBridge
 import CSLibExt.Complexity.Algebraic.MatrixMultiplicationTensorBatches
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Combinatorics.Additive.AP.Three.Behrend
-import Mathlib.Combinatorics.Additive.AP.Three.Defs
+public import Mathlib.Combinatorics.Additive.AP.Three.Defs
 import Mathlib.NumberTheory.Bertrand
 import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.Linarith
@@ -67,7 +67,8 @@ private theorem iterate_batch {F : Type u} [Field F] {m p n t s : ℕ} (ht : 0 <
 /-! ### The Coppersmith–Winograd tensor and its powers -/
 
 -- The coefficients of the `N`-th tensor power of the Coppersmith–Winograd tensor.
-private def cwPow (F : Type u) [Field F] (q : ℕ) (hq : 0 < q) (N : ℕ)
+/-- For a field and `q > 0`, multiply the Coppersmith–Winograd coefficients at the `N` positions. -/
+@[expose] public def cwPow (F : Type u) [Field F] (q : ℕ) (hq : 0 < q) (N : ℕ)
     (x y z : Fin N → Fin (q + 2)) : F :=
   ∏ l, trilinearTensorCoefficients F _ _ _ (coppersmithWinogradTensor F q hq) (x l) (y l) (z l)
 
@@ -223,7 +224,9 @@ end CW
 
 -- Border rank `q + 2` with error degree `7`: interpolation gives an exact decomposition of
 -- the `N`-th power with `7 N + 1` times as many terms.
-private theorem cw_power_decomposition {F : Type u} [Field F] [Infinite F] (q : ℕ) (hq : 0 < q)
+/-- Over an infinite field with `q > 0`, the `N`th tensor power has a decomposition into
+`(7 * N + 1) * (q + 2)^N` rank-one terms. -/
+public theorem cw_power_decomposition {F : Type u} [Field F] [Infinite F] (q : ℕ) (hq : 0 < q)
     (N : ℕ) : ∃ terms : Fin ((7 * N + 1) * (q + 2) ^ N) → RankOneTrilinearTerm F
       (Fin N → Fin (q + 2)) (Fin N → Fin (q + 2)) (Fin N → Fin (q + 2)),
       ∀ x y z, cwPow F q hq N x y z = ∑ s, (terms s).eval x y z := by
@@ -245,12 +248,15 @@ the hash gives many of them. -/
 
 section Hash
 
-private abbrev Seq (N : ℕ) := Fin N → ℕ
+/-- A sequence assigns a natural number to each of `N` positions. -/
+public abbrev Seq (N : ℕ) := Fin N → ℕ
 
-private abbrev Tri (N : ℕ) := Seq N × Seq N × Seq N
+/-- A triple consists of three sequences of length `N`. -/
+public abbrev Tri (N : ℕ) := Seq N × Seq N × Seq N
 
 -- In a support triple the three labels at every position add up to `d`.
-private def Valid {N : ℕ} (d : ℕ) (x : Tri N) : Prop := ∀ l, x.1 l + x.2.1 l + x.2.2 l = d
+/-- A triple is valid for `d` when its three entries sum to `d` at each position. -/
+@[expose] public def Valid {N : ℕ} (d : ℕ) (x : Tri N) : Prop := ∀ l, x.1 l + x.2.1 l + x.2.2 l = d
 
 private def Shares {N : ℕ} (x y : Tri N) : Prop := x.1 = y.1 ∨ x.2.1 = y.2.1 ∨ x.2.2 = y.2.2
 
@@ -258,18 +264,23 @@ variable {N M : ℕ}
 
 private def dot (w : Fin N → ZMod M) (I : Seq N) : ZMod M := ∑ l, w l * (I l : ZMod M)
 
-private abbrev Seed (N M : ℕ) := (Fin N → ZMod M) × ZMod M × ZMod M
+/-- A seed consists of `N` weights and two offsets modulo `M`. -/
+public abbrev Seed (N M : ℕ) := (Fin N → ZMod M) × ZMod M × ZMod M
 
-private def hX (ω : Seed N M) (I : Seq N) : ZMod M := ω.2.1 + dot ω.1 I
+/-- Add the first offset to the dot product of the seed weights and the sequence modulo `M`. -/
+public def hX (ω : Seed N M) (I : Seq N) : ZMod M := ω.2.1 + dot ω.1 I
 
-private def hY (ω : Seed N M) (J : Seq N) : ZMod M := ω.2.2 + dot ω.1 J
+/-- Add the second offset to the dot product of the seed weights and the sequence modulo `M`. -/
+public def hY (ω : Seed N M) (J : Seq N) : ZMod M := ω.2.2 + dot ω.1 J
 
 private def Kept (B : Finset (ZMod M)) (Φ : Finset (Tri N)) (ω : Seed N M) (x : Tri N) : Prop :=
   hX ω x.1 ∈ B ∧ hY ω x.2.1 = hX ω x.1 ∧
     ∀ y ∈ Φ, y ≠ x → Shares x y → ¬(hX ω y.1 = hX ω x.1 ∧ hY ω y.2.1 = hX ω x.1)
 
 -- For a support triple the sum of the first two hashes only depends on the third block.
-private theorem valid_sum {d : ℕ} (ω : Seed N M) {x y : Tri N} (hx : Valid d x)
+/-- Two triples valid for the same `d` with identical third sequences have equal sums of the
+first two hashes for any common seed. -/
+public theorem valid_sum {d : ℕ} (ω : Seed N M) {x y : Tri N} (hx : Valid d x)
     (hy : Valid d y) (h : x.2.2 = y.2.2) :
     hX ω x.1 + hY ω x.2.1 = hX ω y.1 + hY ω y.2.1 := by
   have key (z : Tri N) (hz : Valid d z) : hX ω z.1 + hY ω z.2.1 =
@@ -345,7 +356,9 @@ private theorem tie_count (δ : Fin N → ZMod M) (l₀ : Fin N) (hδ : δ l₀ 
   have h := Finset.card_le_card_of_injOn f (fun _ _ => mem_univ _) hinj
   simpa [S, ZMod.card] using h
 
-private theorem count_kept_hash (B : Finset (ZMod M)) (I J : Seq N) :
+/-- For prime `M` and any two sequences, at least `|B| * M^N` seeds give equal first and second
+hashes in `B`. -/
+public theorem count_kept_hash (B : Finset (ZMod M)) (I J : Seq N) :
     B.card * M ^ N ≤ #{ω : Seed N M | hX ω I ∈ B ∧ hY ω J = hX ω I} := by
   classical
   let f (p : ZMod M × (Fin N → ZMod M)) : Seed N M := (p.2, p.1 - dot p.2 I, p.1 - dot p.2 J)
@@ -378,7 +391,9 @@ private theorem dot_sub (w : Fin N → ZMod M) (I I' : Seq N) :
     dot w I' - dot w I = ∑ l, w l * ((I' l : ZMod M) - I l) := by
   simp only [dot, mul_sub, Finset.sum_sub_distrib]
 
-private theorem count_conflict (B : Finset (ZMod M)) {x y : Tri N}
+/-- For prime `M` and two distinct pairs of sequences with all entries below `M`, the number of
+seeds making all four hashes equal in `B`, multiplied by `M`, is at most `|B| * M^N`. -/
+public theorem count_conflict (B : Finset (ZMod M)) {x y : Tri N}
     (hx : ∀ l, x.1 l < M ∧ x.2.1 l < M) (hy : ∀ l, y.1 l < M ∧ y.2.1 l < M)
     (hne : x.1 ≠ y.1 ∨ x.2.1 ≠ y.2.1) :
     #{ω : Seed N M | hX ω x.1 ∈ B ∧ hY ω x.2.1 = hX ω x.1 ∧
@@ -1147,9 +1162,11 @@ pairs with no zero label pass to the next step. There we split according to the 
 in the first coordinate, and take one matrix multiplication in each coordinate.
 -/
 
-private abbrev Pair := Fin 7 × Fin 7
+/-- A pair consists of two digits from zero through six. -/
+public abbrev Pair := Fin 7 × Fin 7
 
-private abbrev Accept (x y z : Fin 7) :=
+/-- Accept permutations of zero with two equal digits from one to five, or of two zeros with six. -/
+public abbrev Accept (x y z : Fin 7) :=
   (x = 0 ∧ y = z ∧ 0 < y.val ∧ y.val ≤ 5) ∨ (y = 0 ∧ x = z ∧ 0 < x.val ∧ x.val ≤ 5) ∨
   (z = 0 ∧ x = y ∧ 0 < x.val ∧ x.val ≤ 5) ∨ (x = 0 ∧ y = 0 ∧ z = 6) ∨
   (x = 0 ∧ y = 6 ∧ z = 0) ∨ (x = 6 ∧ y = 0 ∧ z = 0)
@@ -1158,7 +1175,8 @@ private instance instDecidableAccept (x y z : Fin 7) : Decidable (Accept x y z) 
   unfold Accept
   infer_instance
 
-private abbrev Linked (x y z : Pair) := Accept x.1 y.1 z.1 ∧ Accept x.2 y.2 z.2
+/-- Three pairs are linked if their digits are accepted in both positions. -/
+public abbrev Linked (x y z : Pair) := Accept x.1 y.1 z.1 ∧ Accept x.2 y.2 z.2
 
 private def tag (x : Fin 7) : ℕ := if x = 0 then 0 else if x = 6 then 2 else 1
 
@@ -1512,7 +1530,9 @@ private theorem all_accept {n d : ℕ} (x y z : Input n d) :
       · exact (h₂ l i).1
       · exact (h₂ l i).2
 
-private theorem cw_digit {F : Type u} [Field F] (x y z : Fin 7) :
+/-- Over any field, the Coppersmith–Winograd coefficient at `q = 5` is one for accepted triples
+and zero otherwise. -/
+public theorem cw_digit {F : Type u} [Field F] (x y z : Fin 7) :
     trilinearTensorCoefficients F _ _ _ (coppersmithWinogradTensor F 5 (by decide)) x y z =
       if Accept x y z then 1 else 0 := by
   have h : ∀ a b c : Fin 7,
