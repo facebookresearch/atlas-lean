@@ -4,7 +4,11 @@ Independence and compactness of systems of constant-free word equations, and the
 
 - [Periodicity lemma of Fine and Wilf](fine-and-wilf-periodicity-lemma.md)
 - [Unique primitive root of a word](unique-primitive-root.md)
-- [Nonperiodic morphisms preserve primitivity of binary words](primitive-images-of-binary-primitive-words.md)
+- [Sums and prefix sum words of words over a numeric alphabet](sums-and-prefix-sum-words.md)
+- [Renaming letters to make a chosen word zero-sum](normalizing-an-alphabet-to-make-a-word-zero-sum.md)
+- [Zero-sum words form a free monoid](zero-sum-words-form-a-free-monoid.md)
+- [A length-minimal nonperiodic solution maps some variable to a word of nonzero sum](length-minimal-nonperiodic-solutions-are-not-all-zero-sum.md)
+- [Nonperiodic morphisms preserve primitivity of binary words](nonperiodic-morphisms-preserve-primitivity-of-binary-words.md)
 - [Stable submonoids of a free monoid are free](free-submonoids-and-stability.md)
 - [A free submonoid that codes constants by two variables](free-submonoid-coding-constants.md)
 - [Two unimodular matrices generate a free monoid](unimodular-matrices-form-a-free-monoid.md)
