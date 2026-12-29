@@ -10,6 +10,7 @@ Log-correlated Gaussian fields and circle-average regularizations, Kahane's subc
 - [Negative moments of Gaussian multiplicative chaos on balls](gmc-negative-moments.md)
 - [Moments of Gaussian multiplicative chaos](gmc-moments.md)
 - [Conformal coordinate change for $\gamma$-Liouville quantum gravity measures](liouville-quantum-gravity-coordinate-change.md)
+- [Euclidean and quantum scaling exponents of a random set](euclidean-and-quantum-scaling-exponents.md)
 - [Duplantier–Sheffield KPZ scaling relation](kpz-scaling-relation.md)
 - [Kahane's convexity inequality for Gaussian multiplicative chaos](kahane-convexity-inequality.md)
 - [Critical Gaussian multiplicative chaos derivative martingale](critical-gmc-derivative-martingale.md)
