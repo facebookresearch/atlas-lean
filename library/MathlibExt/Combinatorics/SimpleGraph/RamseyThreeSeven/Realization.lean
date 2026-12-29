@@ -23,7 +23,8 @@ namespace MathlibExt.Combinatorics.SimpleGraph.RamseyThreeSeven.Certificate
 
 open Finset _root_.SimpleGraph
 
-private abbrev dec (m : Nat) : Finset Nat := Finset.equivBitIndices m
+/-- Recover the set of labels whose bits are set in a mask. -/
+public abbrev dec (m : Nat) : Finset Nat := Finset.equivBitIndices m
 
 private lemma mem_dec {i m : Nat} : i ∈ dec m ↔ m.testBit i = true := by
   simp [dec, equivBitIndices, Nat.mem_bitIndices]
@@ -34,7 +35,8 @@ private lemma dec_insert (m i : Nat) : dec (m ||| 2 ^ i) = insert i (dec m) := b
     Finset.mem_insert, decide_eq_true_eq]
   aesop
 
-private lemma dec_disjoint (a b : Nat) : Disjoint (dec a) (dec b) ↔ a &&& b = 0 := by
+/-- Two decoded masks are disjoint exactly when their bitwise intersection is zero. -/
+public lemma dec_disjoint (a b : Nat) : Disjoint (dec a) (dec b) ↔ a &&& b = 0 := by
   rw [Finset.disjoint_left]
   constructor
   · intro h
@@ -145,7 +147,9 @@ public structure Labels {V : Type} (G : SimpleGraph V) (M : Finset V) (r : Array
   adj : ∀ x ∈ M, ∀ y ∈ M, f y < f x →
     (G.Adj x y ↔ (r[f x]?.getD 0).testBit (f y) = true)
 
-private lemma sets_exact {V : Type} {G : SimpleGraph V} {M : Finset V}
+/-- For a labeled finite vertex set `M`, a mask is enumerated at size `k` exactly when some
+independent `k`-element subset of `M` maps under the labeling to the decoded mask. -/
+public lemma sets_exact {V : Type} {G : SimpleGraph V} {M : Finset V}
     {r : Array Nat} (L : Labels G M r) (k m : Nat) :
     m ∈ indeps r r.size 0 k ↔ ∃ s ⊆ M, G.IsIndepSet s ∧ s.card = k ∧ s.map L.f = dec m := by
   classical
@@ -374,7 +378,8 @@ private lemma label_star {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph
   rw [← hU]
   exact ⟨U⟩
 
-private lemma bits_map₂ {α : Type*} (xs : List α) (p q : α → Bool) :
+/-- Bitwise union and intersection of two predicate masks on the same list act pointwise. -/
+public lemma bits_map₂ {α : Type*} (xs : List α) (p q : α → Bool) :
     (bits p xs ||| bits q xs = bits (fun x => p x || q x) xs) ∧
     (bits p xs &&& bits q xs = bits (fun x => p x && q x) xs) := by
   induction xs with
@@ -383,10 +388,12 @@ private lemma bits_map₂ {α : Type*} (xs : List α) (p q : α → Bool) :
     have eqBit (b : Bool) (k : Nat) : 2 * k + b.toNat = Nat.bit b k := by cases b <;> simp
     simp only [bits, eqBit, Nat.lor_bit, Nat.land_bit, ih.1, ih.2, and_self]
 
-private def Admissible (ts : List Test) (k : Nat) (rs : List Nat) :=
+/-- Every test size plus the number of rows missing that test is at most `k`. -/
+@[expose] public def Admissible (ts : List Test) (k : Nat) (rs : List Nat) :=
   ∀ t ∈ ts, t.1 + rs.countP (missed t.2) ≤ k
 
-private lemma slack_cons (ts : List Test) (k : Nat) (a : Nat) (taken : List Nat) :
+/-- Adding a row updates the capacity masks by `extendSlack`. -/
+public lemma slack_cons (ts : List Test) (k : Nat) (a : Nat) (taken : List Nat) :
     slackMask ts k (a::taken) = extendSlack (slackMask ts k taken) (misses ts a) := by
   funext j
   unfold extendSlack slackMask misses
@@ -399,7 +406,8 @@ private lemma slack_cons (ts : List Test) (k : Nat) (a : Nat) (taken : List Nat)
       Bool.and_true, Bool.and_false, Bool.or_false, Bool.or_eq_true, decide_eq_true_eq]
   omega
 
-private lemma slack_ok {ts : List Test} {k a : Nat} {taken : List Nat}
+/-- In an admissible list, the head row misses no test already at capacity in the tail. -/
+public lemma slack_ok {ts : List Test} {k a : Nat} {taken : List Nat}
     (h : Admissible ts k (a::taken)) : slackMask ts k taken 0 &&& misses ts a = 0 := by
   apply bits_separate
   intro t ht both
@@ -408,7 +416,8 @@ private lemma slack_ok {ts : List Test} {k a : Nat} {taken : List Nat}
   simp only [List.countP_cons, both.2, ite_true] at hbound
   omega
 
-private lemma length_budget (lo : ℕ) (l : List Test) (h : ∀ a ∈ l, lo ≤ a.1) :
+/-- If each test has size at least `lo`, the total size is at least the length times `lo`. -/
+public lemma length_budget (lo : ℕ) (l : List Test) (h : ∀ a ∈ l, lo ≤ a.1) :
     l.length * lo ≤ (l.map Prod.fst).sum := by
   induction l with
   | nil => simp
@@ -417,7 +426,9 @@ private lemma length_budget (lo : ℕ) (l : List Test) (h : ∀ a ∈ l, lo ≤ 
     have tail := ih (fun b hb => h b (List.mem_cons_of_mem a hb))
     simpa [Nat.succ_mul, Nat.add_comm] using Nat.add_le_add head tail
 
-private lemma member_budget {lo : ℕ} {l : List Test} {a : Test} (ha : a ∈ l)
+/-- Any member of a list of tests with sizes at least `lo` leaves room in the size sum
+for the remaining entries at that lower bound. -/
+public lemma member_budget {lo : ℕ} {l : List Test} {a : Test} (ha : a ∈ l)
     (hlo : ∀ b ∈ l, lo ≤ b.1) : a.1 + (l.length - 1) * lo ≤ (l.map Prod.fst).sum := by
   obtain ⟨u, v, rfl⟩ := List.append_of_mem ha
   have hu := length_budget lo u (fun b hb => hlo b (List.mem_append.mpr (Or.inl hb)))
@@ -467,10 +478,21 @@ private lemma visit_sound (ts : List Test) (k lo : Nat) (post : List Nat → Boo
     simp only [List.map_cons, List.sum_cons] at budget
     omega
 
-private lemma check_graph {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+/-- In a finite triangle-free graph, suppose the core at `v` is labeled by `r`, the neighbor
+rows have sizes in `[lo, k)` totaling at most `room`, and each independent core set plus the
+neighbors of `v` missing it has size at most `k`. Assume `post` holds on the masks in reverse order
+for every admissible list of `degree v` tests from `tests r k` ordered by `rank` with these row
+bounds and masks fitting in `r.size` bits. Then there exists a list of row masks satisfying
+`post` that yields a labeling of the whole graph when glued to `r`. -/
+public lemma ordered_graph {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {r : Array Nat} (ht : G.CliqueFree 3) (v : V)
     (L : Labels G (Gᶜ.neighborFinset v) r) (k lo room : Nat) (post : List Nat → Bool)
-    (ok : check r k (G.degree v) lo room post = true)
+    (rank : Test → ℕ)
+    (ok : ∀ todo : List Test, todo.length = G.degree v →
+      (∀ t ∈ todo, t ∈ tests r k ∧ lo ≤ t.1 ∧ t.2 % 2 ^ r.size = t.2) →
+      (todo.Pairwise fun a b => rank a ≤ rank b) → (todo.map Prod.fst).sum ≤ room →
+      Admissible (tests r k) k (todo.map Prod.snd).reverse →
+      post (todo.map Prod.snd).reverse = true)
     (sizes : ∀ x ∈ G.neighborFinset v, let s := (Gᶜ.neighborFinset v).filter (G.Adj x)
       lo ≤ s.card ∧ s.card < k)
     (hbudget : ∑ x ∈ G.neighborFinset v, ((Gᶜ.neighborFinset v).filter (G.Adj x)).card ≤ room)
@@ -481,9 +503,9 @@ private lemma check_graph {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGrap
   let N := G.neighborFinset v
   let row x := M.filter (G.Adj x)
   let key := rowKey G M L.f
-  let cmp (x y : V) := decide (key x ≤ key y)
-  let xs := N.toList.mergeSort cmp
   let tag (x : V) : Test := ((row x).card, key x)
+  let cmp (x y : V) := decide (rank (tag x) ≤ rank (tag y))
+  let xs := N.toList.mergeSort cmp
   let todo := xs.map tag
   let ts := tests r k
   have nd : xs.Nodup := (List.mergeSort_perm ..).nodup_iff.mpr N.nodup_toList
@@ -491,20 +513,29 @@ private lemma check_graph {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGrap
   have hxn {x} : x ∈ xs ↔ x ∈ N := by simp [xs]
   have length : todo.length = G.degree v := by
     rw [List.length_map, ← List.toFinset_card_of_nodup nd, xs_eq]; rfl
-  have hsort : todo.Pairwise fun a b => a.2 ≤ b.2 := by
+  have hsort : todo.Pairwise fun a b => rank a ≤ rank b := by
     apply List.pairwise_map.mpr
     have h := List.pairwise_mergeSort (le := cmp) (by
       intro a b c h₁ h₂
       exact decide_eq_true (le_trans (of_decide_eq_true h₁) (of_decide_eq_true h₂)))
       (by
         intro a b
-        simpa only [cmp, Bool.or_eq_true, decide_eq_true_eq] using le_total (key a) (key b))
+        simpa only [cmp, Bool.or_eq_true, decide_eq_true_eq] using
+          le_total (rank (tag a)) (rank (tag b)))
           N.toList
     simpa only [cmp, decide_eq_true_eq] using h
-  have hmem (t) (ht' : t ∈ todo) : t ∈ ts ∧ lo ≤ t.1 ∧ 0 ≤ t.2 := by
+  have hmem (t) (ht' : t ∈ todo) : t ∈ ts ∧ lo ≤ t.1 ∧ t.2 % 2 ^ r.size = t.2 := by
     obtain ⟨x, hx, rfl⟩ := List.mem_map.mp ht'
     obtain ⟨hlo, hhi⟩ := sizes x (hxn.mp hx)
-    refine ⟨List.mem_flatMap.mpr ⟨(row x).card, List.mem_range.mpr hhi, ?_⟩, hlo, Nat.zero_le _⟩
+    refine ⟨List.mem_flatMap.mpr ⟨(row x).card, List.mem_range.mpr hhi, ?_⟩, hlo, ?_⟩
+    rotate_left
+    · change key x % 2 ^ r.size = key x
+      apply Nat.eq_of_testBit_eq
+      intro j
+      rw [Nat.testBit_mod_two_pow]
+      cases hbit : (key x).testBit j with
+      | false => simp
+      | true => simp [key_small L x hbit]
     refine List.mem_map.mpr ⟨key x, (sets_exact L _ _).mpr ?_, rfl⟩
     refine ⟨row x, filter_subset .., (G.isIndepSet_neighborSet_of_triangleFree ht x).mono
       (fun _ h => (mem_filter.mp h).2), rfl, (Finset.equivBitIndices.apply_symm_apply _).symm⟩
@@ -533,13 +564,31 @@ private lemma check_graph {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGrap
       ← he] at hdis
     exact Finset.disjoint_left.mp hdis (mem_map_of_mem L.f (mem_filter.mpr ⟨hs hy, hxy⟩))
       (mem_map_of_mem L.f hy)
-  have hrows (a : Test) (ha : a ∈ todo) : OptionRow.mk a.2 a.1 (misses ts a.2) ∈ options ts lo :=
-    List.mem_map.mpr ⟨a, List.mem_filter.mpr ⟨(hmem a ha).1, decide_eq_true (hmem a ha).2.1⟩, rfl⟩
-  have h := visit_sound ts k lo post todo 0 room [] _ (length.symm ▸ ok) hrows hmem hsort hsum hadm
+  have h := ok todo length hmem hsort hsum (by simpa only [List.append_nil] using hadm)
   have hys : xs.reverse.toFinset = G.neighborFinset v := by simpa using xs_eq
   refine ⟨(xs.map key).reverse, ?_, ?_⟩
   · simpa [todo, tag, Function.comp_def] using h
   · simpa only [List.map_reverse] using label_star ht v L xs.reverse hys (by simpa using nd)
+
+private lemma check_graph {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] {r : Array Nat} (ht : G.CliqueFree 3) (v : V)
+    (L : Labels G (Gᶜ.neighborFinset v) r) (k lo room : Nat) (post : List Nat → Bool)
+    (ok : check r k (G.degree v) lo room post = true)
+    (sizes : ∀ x ∈ G.neighborFinset v, let s := (Gᶜ.neighborFinset v).filter (G.Adj x)
+      lo ≤ s.card ∧ s.card < k)
+    (hbudget : ∑ x ∈ G.neighborFinset v, ((Gᶜ.neighborFinset v).filter (G.Adj x)).card ≤ room)
+    (cut : ∀ s ⊆ Gᶜ.neighborFinset v, G.IsIndepSet s →
+      s.card + ((G.neighborFinset v).filter (fun x => ∀ y ∈ s, ¬ G.Adj x y)).card ≤ k) :
+    ∃ keys, post keys = true ∧ Nonempty (Labels G univ (glue r keys)) := by
+  apply ordered_graph ht v L k lo room post Prod.snd _ sizes hbudget cut
+  intro todo length hm hsort hsum hadm
+  let ts := tests r k
+  have hmem (t : Test) (ht' : t ∈ todo) : t ∈ ts ∧ lo ≤ t.1 ∧ 0 ≤ t.2 :=
+    ⟨(hm t ht').1, (hm t ht').2.1, Nat.zero_le _⟩
+  have hrows (a : Test) (ha : a ∈ todo) : OptionRow.mk a.2 a.1 (misses ts a.2) ∈ options ts lo :=
+    List.mem_map.mpr ⟨a, List.mem_filter.mpr ⟨(hmem a ha).1, decide_eq_true (hmem a ha).2.1⟩, rfl⟩
+  simpa only [List.append_nil] using visit_sound ts k lo post todo 0 room [] _
+    (length.symm ▸ ok) hrows hmem hsort hsum (by simpa only [List.append_nil] using hadm)
 
 private lemma code_exists {V : Type} [Finite V] (G : SimpleGraph V)
     (s : Finset V) : ∃ r ∈ codes s.card, Nonempty (Labels G s r) := by
@@ -588,7 +637,9 @@ private lemma is_possible {V : Type} {G : SimpleGraph V} {M : Finset V}
   rw [he] at h
   simp [possible, no_indep L hi, h]
 
-private lemma link_eq {V : Type} {G : SimpleGraph V} {S : Finset V} {r : Array Nat}
+/-- For distinct vertices in a labeled finite set, adjacency agrees with the link between their
+labels. -/
+public lemma link_eq {V : Type} {G : SimpleGraph V} {S : Finset V} {r : Array Nat}
     (L : Labels G S r) {x y : V} (hx : x ∈ S) (hy : y ∈ S) (hne : x ≠ y) :
     G.Adj x y ↔ link r (L.f x) (L.f y) = true := by
   rcases lt_or_gt_of_ne (L.f.injective.ne hne) with h | h
@@ -651,7 +702,9 @@ private lemma boundedCensus_sound {V : Type} [Finite V] {G : SimpleGraph V}
   obtain ⟨p, _, hvalid⟩ := List.any_eq_true.mp hp
   exact ⟨s, hs, ⟨relabel L hvalid⟩⟩
 
-private lemma covered_sound {V : Type} {G : SimpleGraph V} {S : Finset V} {r : Array Nat}
+/-- If a list of entries certifies coverage of the rows `ks` and `glue r ks` labels a finite
+vertex set, some matrix in the target catalogue also labels that set. -/
+public lemma covered_sound {V : Type} {G : SimpleGraph V} {S : Finset V} {r : Array Nat}
     {cs : List (Array Nat)} {es : List Entry} {ks : List Nat} (h : covered r cs es ks = true)
     (L : Labels G S (glue r ks)) : ∃ t ∈ cs, Nonempty (Labels G S t) := by
   obtain ⟨e, _, he⟩ := List.any_eq_true.mp h
@@ -744,7 +797,9 @@ public structure Representative {V : Type} [Fintype V] [DecidableEq V] (G : Simp
   member : matrix ∈ cs
   model : Whole G matrix
 
-private noncomputable def representative {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+/-- Choose a representative of a finite graph given a catalogue member labeling the entire
+graph. -/
+public noncomputable def representative {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {cs : List (Array Nat)} (h : ∃ r ∈ cs, Nonempty (Labels G univ r)) :
     Representative G cs :=
   let w := Classical.choice h.choose_spec.2

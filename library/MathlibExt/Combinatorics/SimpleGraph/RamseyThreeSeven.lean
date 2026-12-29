@@ -23,8 +23,8 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.Colex
 import Mathlib.Data.Nat.Bitwise
 import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeSeven.Witness
-import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeSeven.Realization
-import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeSeven.Catalogues
+public import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeSeven.Realization
+public import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeSeven.Catalogues
 import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeSeven.Assembly
 import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeSeven.Small8
 import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeSeven.Small11
@@ -55,7 +55,9 @@ namespace MathlibExt.Combinatorics.SimpleGraph.SmallRamseyNumbersWanted.ThreeSev
 open _root_.SimpleGraph Finset
 open MathlibExt.Combinatorics.RamseyErdosLowerBound
 
-private lemma card_lt_eighteen {V : Type} [Fintype V] {H : SimpleGraph V}
+/-- By `graphRamsey_three_six`, a finite triangle-free graph with no independent six-set has
+fewer than eighteen vertices. -/
+public lemma card_lt_eighteen {V : Type} [Fintype V] {H : SimpleGraph V}
     (ht : H.CliqueFree 3) (hi : Hᶜ.CliqueFree 6) : Fintype.card V < 18 := by
   classical
   have hmin : classicalRamsey 3 6 18 := by
@@ -84,7 +86,9 @@ private lemma degree_bounds {G : SimpleGraph (Fin 23)} [DecidableRel G.Adj]
   have := degree_lt_of_cliqueFree_three ht hi v
   omega
 
-private lemma cone_constraint {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+/-- In a finite triangle-free graph with independence number at most `k`, an independent subset
+of the non-neighbors and the neighbors missing it have combined size at most `k`. -/
+public lemma cone_constraint {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {k : ℕ} (ht : G.CliqueFree 3) (hi : Gᶜ.CliqueFree (k + 1)) (v : V)
     {s : Finset V} (hs : s ⊆ Gᶜ.neighborFinset v) (hI : G.IsIndepSet s) :
     s.card + ((G.neighborFinset v).filter (fun x => ∀ y ∈ s, ¬ G.Adj x y)).card ≤ k := by
@@ -109,7 +113,9 @@ private lemma cone_constraint {V : Type*} [Fintype V] [DecidableEq V] {G : Simpl
   exact hi t ⟨G.isClique_compl.mpr (hSU.mono ht'), he⟩
 
 -- The neighbors are independent, so their incident edge sets are pairwise disjoint.
-private lemma delete_neighborhood_edges {V : Type*} [Fintype V] [DecidableEq V]
+/-- In a finite triangle-free graph, the edges outside the closed neighborhood and the degrees
+of the neighbors account for all edges exactly once. -/
+public lemma delete_neighborhood_edges {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (ht : G.CliqueFree 3) (v : V) :
     (G.induce (Gᶜ.neighborFinset v : Set V)).edgeFinset.card +
       ∑ x ∈ G.neighborFinset v, G.degree x = G.edgeFinset.card := by
@@ -237,10 +243,14 @@ private lemma regular_cones {V : Type*} [Fintype V] [DecidableEq V]
     · exact mem_filter.mpr ⟨hy, fun w hw h => disjoint_left.mp hd hw
         (mem_union_right _ (mem_inter.mpr ⟨(G.mem_neighborFinset ..).mpr h, hs hw⟩))⟩
 
-private abbrev Core {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+/-- In a finite graph, the subgraph induced on the vertices outside the closed neighborhood of
+`v`. -/
+public abbrev Core {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (v : V) := G.induce (Gᶜ.neighborFinset v : Set V)
 
-private lemma sum_core {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+/-- For a finite triangle-free graph, summing the squared degree plus the edge count
+in the core over all vertices gives the order times the number of edges. -/
+public lemma sum_core {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (ht : G.CliqueFree 3) :
     ∑ v, ((G.degree v) ^ 2 + (Core G v).edgeFinset.card) = Fintype.card V * G.edgeFinset.card := by
   have walk : (∑ v, ∑ u ∈ G.neighborFinset v, G.degree u) = ∑ v, (G.degree v) ^ 2 := by
@@ -255,24 +265,32 @@ private lemma sum_core {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V
     sum_congr (s₁ := (univ : Finset V)) rfl (fun v _ => (add_comm ..).trans
       (delete_neighborhood_edges ht v))
 
-private lemma core_data {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+/-- By `SimpleGraph.induce_nonneighbors_cliqueFree`, a finite triangle-free graph with no
+independent `(k + 1)`-set has triangle-free cores with no independent `k`-set. -/
+public lemma core_data {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {k : ℕ} (ht : G.CliqueFree 3) (hi : Gᶜ.CliqueFree (k + 1)) (v : V) :
     (Core G v).CliqueFree 3 ∧ (Core G v)ᶜ.CliqueFree k := by
   unfold Core
   rw [Gᶜ.coe_neighborFinset v]
   exact induce_nonneighbors_cliqueFree ht hi
 
-private lemma core_size {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+/-- In a finite graph, the order of the core is the order of the graph minus one and the root
+degree, by `SimpleGraph.degree_compl`. -/
+public lemma core_size {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (v : V) : Fintype.card (Gᶜ.neighborFinset v) =
     Fintype.card V - 1 - G.degree v := by
   rw [Fintype.card_coe, card_neighborFinset_eq_degree, degree_compl]
 
--- EdgeBound k n b says that independence number at most k forces at least b edges.
-private abbrev EdgeBound (k n b : ℕ) := ∀ {V : Type} [Fintype V] [DecidableEq V]
+/-- Every triangle-free graph on `n` vertices with independence number at most `k`
+has at least `b` edges. -/
+public abbrev EdgeBound (k n b : ℕ) := ∀ {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj], Fintype.card V = n → G.CliqueFree 3 →
     Gᶜ.CliqueFree (k + 1) → b ≤ G.edgeFinset.card
 
-private lemma affine_bound {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+/-- In a finite triangle-free graph of order `n` and size `e`, suppose the squared degree
+plus the core edge count at each vertex of degree `d` is at least `a * d + b`. Then
+`2 * a * e + n * b ≤ n * e`. -/
+public lemma affine_bound {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (ht : G.CliqueFree 3) (a b : ℕ)
     (h : ∀ v, a * G.degree v + b ≤ (G.degree v) ^ 2 + (Core G v).edgeFinset.card) :
     a * (2 * G.edgeFinset.card) + Fintype.card V * b ≤ Fintype.card V * G.edgeFinset.card := by
@@ -291,11 +309,17 @@ private lemma lower_two {V : Type} [Fintype V] {G : SimpleGraph V}
   simpa only [sum_const, card_univ, smul_eq_mul, G.sum_degrees_eq_twice_card_edges] using
     sum_le_sum (s := (univ : Finset V)) (fun v _ => h v)
 
-private abbrev OrderBound (k m : ℕ) := ∀ {V : Type} [Fintype V] (G : SimpleGraph V),
+/-- Every finite triangle-free graph with independence number at most `k` has fewer than `m`
+vertices. -/
+public abbrev OrderBound (k m : ℕ) := ∀ {V : Type} [Fintype V] (G : SimpleGraph V),
     G.CliqueFree 3 → Gᶜ.CliqueFree (k + 1) → Fintype.card V < m
 
--- Sum an affine lower bound for the cost of deleting each closed neighborhood.
-private lemma lift_bound {k n m a b c : ℕ} {f : ℕ → ℕ} (ord : OrderBound k m)
+/-- Suppose finite triangle-free graphs of independence number at most `k` have order below `m`
+and at least `f t` edges at each order `t`. Assume `a * d + b ≤ d² + f t` for `d ≤ k + 1`,
+`t < m` and `d + t + 1 = n`, and `2 * a * e + n * b ≤ n * e` implies `c ≤ e` for all natural
+`e`. Then at order `n` and independence number at most `k + 1`, a triangle-free graph has at
+least `c` edges. -/
+public lemma lift_bound {k n m a b c : ℕ} {f : ℕ → ℕ} (ord : OrderBound k m)
     (prev : ∀ t, EdgeBound k t (f t))
     (test : ∀ d : Fin (k + 2), ∀ t : Fin m, d.val + t.val + 1 = n → a * d.val + b ≤ d.val ^ 2 + f t)
     (concl : ∀ e : ℕ, a * (2 * e) + n * b ≤ n * e → c ≤ e) : EdgeBound (k + 1) n c := by
@@ -314,8 +338,12 @@ private lemma lift_bound {k n m a b c : ℕ} {f : ℕ → ℕ} (ord : OrderBound
   exact (test ⟨_, hd⟩ ⟨t, hm⟩ hsum).trans (Nat.add_le_add_left (prev t (Core G v) rfl ht' hi') _)
 
 private def lb2 : ℕ → ℕ | 5 => 5 | 4 => 2 | _ => 0
-private def lb3 : ℕ → ℕ | 8 => 10 | 7 => 6 | 6 => 3 | _ => 0
-private def lb4 : ℕ → ℕ | 13 => 26 | 12 => 20 | 11 => 15 | 10 => 10 | _ => 0
+/-- Edge lower bounds by order for finite triangle-free graphs with independence number at most
+three. -/
+@[expose] public def lb3 : ℕ → ℕ | 8 => 10 | 7 => 6 | 6 => 3 | _ => 0
+/-- Edge lower bounds by order for finite triangle-free graphs with independence number at most
+four. -/
+@[expose] public def lb4 : ℕ → ℕ | 13 => 26 | 12 => 20 | 11 => 15 | 10 => 10 | _ => 0
 
 private lemma table_two (n : ℕ) : EdgeBound 2 n (lb2 n) := by
   intro V _ _ G _ hn ht hi
@@ -324,7 +352,9 @@ private lemma table_two (n : ℕ) : EdgeBound 2 n (lb2 n) := by
   unfold lb2
   split <;> subst_vars <;> omega
 
-private lemma table_three (n : ℕ) : EdgeBound 3 n (lb3 n) := by
+/-- The edge bounds in `lb3` hold for finite triangle-free graphs of independence number at
+most three. -/
+public lemma table_three (n : ℕ) : EdgeBound 3 n (lb3 n) := by
   have o : OrderBound 2 6 := fun _ h i => card_lt_six_of_cliqueFree_three_three h i
   unfold lb3
   split
@@ -339,7 +369,9 @@ private lemma table_three (n : ℕ) : EdgeBound 3 n (lb3 n) := by
       G hn ht hi
   · intro _ _ _ _ _ _ _ _; omega
 
-private lemma table_four (n : ℕ) : EdgeBound 4 n (lb4 n) := by
+/-- The edge bounds in `lb4` hold for finite triangle-free graphs of independence number at
+most four. -/
+public lemma table_four (n : ℕ) : EdgeBound 4 n (lb4 n) := by
   have o : OrderBound 3 9 := fun _ h i => card_lt_nine_of_cliqueFree_three_four h i
   unfold lb4
   split
@@ -357,7 +389,10 @@ private lemma table_four (n : ℕ) : EdgeBound 4 n (lb4 n) := by
       G hn ht hi
   · intro _ _ _ _ _ _ _ _; omega
 
-private lemma degree_four_bounds {V : Type} [Fintype V] {G : SimpleGraph V}
+/-- In a finite triangle-free graph with no independent five-set, degrees are between the order
+minus nine and four, inclusive, by `card_lt_nine_of_cliqueFree_three_four` on each core and
+`degree_lt_of_cliqueFree_three` on the graph. -/
+public lemma degree_four_bounds {V : Type} [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (ht : G.CliqueFree 3) (hi : Gᶜ.CliqueFree 5) (v : V) :
     Fintype.card V - 9 ≤ G.degree v ∧ G.degree v ≤ 4 := by
   classical
@@ -368,7 +403,8 @@ private lemma degree_four_bounds {V : Type} [Fintype V] {G : SimpleGraph V}
   have := degree_lt_of_cliqueFree_three ht hi v
   omega
 
-private lemma order_four : OrderBound 4 14 := by
+/-- A finite triangle-free graph with no independent five-set has fewer than fourteen vertices. -/
+public lemma order_four : OrderBound 4 14 := by
   intro V _ G ht hi
   classical
   by_contra! hn
@@ -434,7 +470,9 @@ private lemma row_eq_erase {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGra
     fun hvw => G.isIndepSet_neighborSet_of_triangleFree ht v hvx hvw hxw.ne hxw⟩⟩
 
 -- At degree three, the thirteen non-neighbors form a four-regular graph.
-private lemma minimum_four_seventeen {V : Type} [Fintype V] {G : SimpleGraph V}
+/-- Every vertex in a triangle-free graph on seventeen vertices with no independent
+six-set has degree at least four. -/
+public lemma minimum_four_seventeen {V : Type} [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (hn : Fintype.card V = 17) (ht : G.CliqueFree 3) (hi : Gᶜ.CliqueFree 6)
     (v : V) : 4 ≤ G.degree v := by
   classical
@@ -590,7 +628,9 @@ namespace MathlibExt.Combinatorics.SimpleGraph.RamseyThreeSeven.Certificate
 open _root_.SimpleGraph Finset
 open MathlibExt.Combinatorics.SimpleGraph.SmallRamseyNumbersWanted.ThreeSeven
 
-private lemma size_row {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+/-- In a finite triangle-free graph, the row from a neighbor `x` into the core has size one
+less than the degree of `x`, by `row_eq_erase`. -/
+public lemma size_row {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (ht : G.CliqueFree 3) {v x : V} (hx : x ∈ G.neighborFinset v) :
     ((Gᶜ.neighborFinset v).filter (G.Adj x)).card + 1 = G.degree x := by
   have hvx := (G.mem_neighborFinset ..).mp hx
@@ -604,7 +644,9 @@ private lemma size_row {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V
   change (G.neighborFinset x).card - 1 + 1 = (G.neighborFinset x).card
   omega
 
-private lemma row_budget {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+/-- In a finite triangle-free graph, the core edges, edges at the root, and edges from its
+neighbors into the core account for all edges. -/
+public lemma row_budget {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (ht : G.CliqueFree 3) (v : V) :
     (Core G v).edgeFinset.card + G.degree v +
       ∑ x ∈ G.neighborFinset v, ((Gᶜ.neighborFinset v).filter (G.Adj x)).card =
@@ -616,10 +658,13 @@ private lemma row_budget {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph
   change (Core G v).edgeFinset.card + _ = G.edgeFinset.card at hh
   omega
 
-private abbrev InClass {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+/-- Some matrix in the catalogue labels the entire finite graph. -/
+public abbrev InClass {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cs : List (Array Nat)) := ∃ r ∈ cs, Nonempty (Whole G r)
 
-private lemma present {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+/-- A representative of a finite graph supplies a catalogue matrix and a labeling of the whole
+graph by that matrix. -/
+public lemma present {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {cs : List (Array Nat)} (rep : Representative G cs) : InClass G cs :=
   ⟨rep.matrix, rep.member, ⟨rep.model⟩⟩
 
@@ -639,13 +684,20 @@ private lemma classify_step {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGr
   have hl := lower x
   exact ⟨by omega, by omega⟩
 
-private abbrev BoundClass (k n b : ℕ) (cs : List (Array ℕ)) := ∀ {V : Type} [Fintype V]
+/-- Every triangle-free graph on `n` vertices with independence number at most `k` and at most
+`b` edges admits a labeling by some matrix in the catalogue. -/
+public abbrev BoundClass (k n b : ℕ) (cs : List (Array ℕ)) := ∀ {V : Type} [Fintype V]
     [DecidableEq V]
   (G : SimpleGraph V) [DecidableRel G.Adj], Fintype.card V = n → G.CliqueFree 3 →
     Gᶜ.CliqueFree (k + 1) →
     G.edgeFinset.card ≤ b → InClass G cs
 
-private lemma step_from {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+/-- Let a finite triangle-free graph have independence number at most `k`, at most `cap` edges
+and minimum degree at least `lo + 1`. Suppose the core at a degree-`d` root has a labeling in
+`ps`. For each matrix `r` in `ps`, assume there is a list of relabeling entries that covers
+every leaf of the `d`-row check in `cs`, with row sizes in `[lo, k)` and budget
+`cap - (arcs r / 2 + d)`. Then some matrix in `cs` labels the whole graph. -/
+public lemma step_from {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj]
     {k d lo cap : ℕ} {ps cs : List (Array ℕ)} (ht : G.CliqueFree 3) (hi : Gᶜ.CliqueFree (k + 1))
     (he : G.edgeFinset.card ≤ cap) (v : V) (hd : G.degree v = d) (hl : ∀ x, lo + 1 ≤ G.degree x)
@@ -659,12 +711,15 @@ private lemma step_from {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph 
   have hc := L.twiceEdges
   omega
 
-private lemma min_sum {V : Type} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] :
+/-- In a finite graph, the order times the minimum degree is at most twice the edge count. -/
+public lemma min_sum {V : Type} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] :
     Fintype.card V * G.minDegree ≤ 2 * G.edgeFinset.card := by
   simpa only [sum_const, card_univ, smul_eq_mul, G.sum_degrees_eq_twice_card_edges] using
     sum_le_sum (s := (univ : Finset V)) (fun v _ => G.minDegree_le_degree v)
 
-private lemma edge_upper {V : Type} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+/-- In a finite triangle-free graph of independence number at most `k`, twice the edge count is
+at most the order times `k`, by summing `SimpleGraph.degree_lt_of_cliqueFree_three`. -/
+public lemma edge_upper {V : Type} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {k : ℕ} (ht : G.CliqueFree 3) (hi : Gᶜ.CliqueFree (k + 1)) :
     2 * G.edgeFinset.card ≤ Fintype.card V * k := by
   simpa only [sum_const, card_univ, smul_eq_mul, G.sum_degrees_eq_twice_card_edges] using
@@ -760,7 +815,14 @@ private lemma cardCore {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V
     (v : V) {n : Nat} (h : Fintype.card (Gᶜ.neighborFinset v) = n) :
     Fintype.card (↑(↑(Gᶜ.neighborFinset v) : Set V)) = n := by convert! h using 1
 
-private lemma sixteen_class {V : Type} [Fintype V] [DecidableEq V] {H : SimpleGraph V}
+/-- A triangle-free graph on sixteen vertices with thirty-three edges, minimum degree at least
+three and independence number at most five admits a labeling in `big` under the following
+assumptions. Each triangle-free graph of independence number at most four on eleven vertices
+with at most 16 edges admits a labeling in `c11`, and each such graph on twelve vertices with
+at most 21 edges admits one in `c12`. For each representative in either catalogue there is a
+list of relabeling entries covering every leaf in `big` for the four-row check from `c11` or
+the three-row check from `c12`, respectively, at edge cap 33 and row sizes two through four. -/
+public lemma sixteen_class {V : Type} [Fintype V] [DecidableEq V] {H : SimpleGraph V}
     [DecidableRel H.Adj]
     (hn : Fintype.card V = 16) (ht : H.CliqueFree 3) (hi : Hᶜ.CliqueFree 6)
     (he : H.edgeFinset.card = 33) (hmin : ∀ w, 3 ≤ H.degree w) {big : List (Array Nat)}
@@ -810,7 +872,9 @@ private lemma step12p8 (r : Array Nat) (hr : r ∈ c8) :
   · exact table_at table12_8_1 (by decide +kernel)
   · exact table_at table12_8_2 (by decide +kernel)
 
-private lemma step16p11 (r : Array Nat) (hr : r ∈ c11) :
+/-- For each member of `c11` there is a list of relabeling entries covering every leaf of the
+four-row check in `c16` with row sizes two through four and edge cap 33. -/
+public lemma step16p11 (r : Array Nat) (hr : r ∈ c11) :
     ∃ es, check r 5 4 2 (33 - (arcs r / 2 + 4)) (covered r c16 es) = true := by
   simp only [c11, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -822,7 +886,9 @@ private lemma step16p11 (r : Array Nat) (hr : r ∈ c11) :
   · exact table_at case16From11F (by decide +kernel)
   · exact table_at case16From11G (by decide +kernel)
 
-private lemma step16p12 (r : Array Nat) (hr : r ∈ c12) :
+/-- For each member of `c12` there is a list of relabeling entries covering every leaf of the
+three-row check in `c16` with row sizes two through four and edge cap 33. -/
+public lemma step16p12 (r : Array Nat) (hr : r ∈ c12) :
     ∃ es, check r 5 3 2 (33 - (arcs r / 2 + 3)) (covered r c16 es) = true := by
   simp only [c12, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl
@@ -830,13 +896,19 @@ private lemma step16p12 (r : Array Nat) (hr : r ∈ c12) :
   · exact table_at case16From12B (by decide +kernel)
   · exact table_at case16From12C (by decide +kernel)
 
-private lemma class8 : BoundClass 3 8 12 c8 := fun G _ hn ht hi he =>
+/-- Every triangle-free graph on eight vertices with independence number at most three and at
+most twelve edges admits a labeling by some matrix in `c8`. -/
+public lemma class8 : BoundClass 3 8 12 c8 := fun G _ hn ht hi he =>
   census_eight (by decide +kernel) (by decide +kernel) step8p4 step8p5 G hn ht hi he
 
-private lemma class11 : BoundClass 4 11 16 c11 := fun G _ hn ht hi he =>
+/-- Every triangle-free graph on eleven vertices with independence number at most four and at
+most sixteen edges admits a labeling by some matrix in `c11`. -/
+public lemma class11 : BoundClass 4 11 16 c11 := fun G _ hn ht hi he =>
   census_middle 11 16 2 c11 rfl (by decide) (by decide) class8 step11p8 G hn ht hi he
 
-private lemma class12 : BoundClass 4 12 21 c12 := fun G _ hn ht hi he =>
+/-- Every triangle-free graph on twelve vertices with independence number at most four and at
+most twenty-one edges admits a labeling by some matrix in `c12`. -/
+public lemma class12 : BoundClass 4 12 21 c12 := fun G _ hn ht hi he =>
   census_middle 12 21 3 c12 rfl (by decide) (by decide) class8 step12p8 G hn ht hi he
 
 private lemma no_extension17 {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
@@ -856,7 +928,9 @@ private lemma no_extension17 {V : Type} [Fintype V] [DecidableEq V] {G : SimpleG
     omega) (fun _ hs his => cone_constraint ht hi v hs his)
   exact List.not_mem_nil rep.member
 
-private lemma edge17 : EdgeBound 5 17 40 := by
+/-- A triangle-free graph with seventeen vertices and no independent six-set has at least
+forty edges. -/
+public lemma edge17 : EdgeBound 5 17 40 := by
   intro V _ _ G _ hn ht hi
   by_contra! h
   have he : G.edgeFinset.card ≤ 39 := by omega
