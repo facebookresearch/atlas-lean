@@ -15,6 +15,10 @@ Then $L_M$ is a [Kripke structure](counting-ctl.md) and its state $0$ satisfies 
 
 None.
 
+## Expansion
+
+A good expansion adds a page for the counts of the prefixes of the run of $L_M$ from the state $0$, and a page for each conjunct of $\Phi_M$ at the state $0$.
+
 ## Sources
 
-- F. Laroussinie, A. Meyer and E. Petonnet, *Counting CTL*, Logical Methods in Computer Science 9(1), 2013, paper 3, <https://doi.org/10.2168/LMCS-9(1:3)2013>; numbers from arXiv:1211.4651v4, <https://arxiv.org/abs/1211.4651v4>: Section 5, proof of Theorem 5.1, p. 20, where the formula describes a linear Kripke structure whose states carry the current instruction of $M$ and the operation it performs, and is satisfiable by a finite Kripke structure if $M$ halts, for its formulas (1) to (5) without the conjunct $q_1$ added here; Section 2.1, Definition 2.1, p. 3, for Kripke structures.
+- F. Laroussinie, A. Meyer and E. Petonnet, *Counting CTL*, Logical Methods in Computer Science 9(1), 2013, paper 3, <https://doi.org/10.2168/LMCS-9(1:3)2013>; numbers from arXiv:1211.4651v4, <https://arxiv.org/abs/1211.4651v4>: Section 5, proof of Theorem 5.1, p. 20, where the formula describes a linear Kripke structure whose states carry the current instruction of $M$ and the operation it performs, and is satisfiable by a finite Kripke structure if $M$ halts, for its formulas (1) to (5) without the conjunct $q_1$ added here; Section 2.1, Definition 2.1, p. 3, for Kripke structures. The source supplies the base construction; the modification is derived here.

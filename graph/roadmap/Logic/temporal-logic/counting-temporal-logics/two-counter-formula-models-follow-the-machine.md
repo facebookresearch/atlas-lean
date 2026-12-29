@@ -18,6 +18,10 @@ Let $S$ be a [Kripke structure](counting-ctl.md), $q$ a state of $S$ with $q \mo
 
 None.
 
+## Expansion
+
+A good expansion adds a page for the base case at the first position and a page for the step from one position to the next, one case for each kind of instruction.
+
 ## Sources
 
-- F. Laroussinie, A. Meyer and E. Petonnet, *Counting CTL*, Logical Methods in Computer Science 9(1), 2013, paper 3, <https://doi.org/10.2168/LMCS-9(1:3)2013>; numbers from arXiv:1211.4651v4, <https://arxiv.org/abs/1211.4651v4>: Section 5, proof of Theorem 5.1, p. 20, where the formula describes a linear Kripke structure following $M$, with the operation propositions marking increments, decrements and successful zero tests, and is satisfiable only if $M$ halts, for its formulas (1) to (5) without the conjunct $q_1$ added here; Section 2.2, Definition 2.3, pp. 4–5, for the counts $|\sigma|_\varphi$.
+- F. Laroussinie, A. Meyer and E. Petonnet, *Counting CTL*, Logical Methods in Computer Science 9(1), 2013, paper 3, <https://doi.org/10.2168/LMCS-9(1:3)2013>; numbers from arXiv:1211.4651v4, <https://arxiv.org/abs/1211.4651v4>: Section 5, proof of Theorem 5.1, p. 20, which builds a formula describing a linear Kripke structure following $M$, with the operation propositions marking increments, decrements and successful zero tests, and states that it is satisfiable only if $M$ halts, for its formulas (1) to (5) without the conjunct $q_1$ added here; Section 2.2, Definition 2.3, pp. 4–5, for the counts $|\sigma|_\varphi$. The source supplies the base construction; the modification is derived here.

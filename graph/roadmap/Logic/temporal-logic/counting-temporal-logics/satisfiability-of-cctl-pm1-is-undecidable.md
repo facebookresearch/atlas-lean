@@ -4,7 +4,7 @@ Whether some Kripke structure satisfies a counting CTL formula is undecidable on
 
 **Theorem (Laroussinie, Meyer and Petonnet).** The [satisfiability problem](counting-ctl.md) for CCTL$_{\pm 1}$ is undecidable: the set of CCTL$_{\pm 1}$ formulas $\Phi$, whose constraints are single linear constraints with coefficients in $\{-1, 1\}$, such that some [Kripke structure](counting-ctl.md), finite with a total transition relation, has a state satisfying $\Phi$, is not [decidable by a multi-stack machine](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
-Here the atomic propositions are $p_0, p_1, p_2, \ldots$, indexed by the natural numbers, and formulas, which are finite, are encoded as natural numbers by a coding whose encoding and decoding are primitive recursive. This convention is this page's own, as the source fixes neither. The proof (Theorem 5.1 of the source) reduces from the halting problem of two-counter machines started with both counters $0$.
+Here the atomic propositions are $p_0, p_1, p_2, \ldots$, indexed by the natural numbers, and formulas, which are finite, are encoded as natural numbers by a standard Gödel numbering, primitive recursive in both directions. This convention is this page's own, as the source fixes neither. The proof (Theorem 5.1 of the source) reduces from the halting problem of two-counter machines started with both counters $0$.
 
 ## Remarks
 
@@ -12,7 +12,7 @@ The source's claims beyond the statement above.
 
 - Satisfiability is undecidable for CCTL$_{\pm}$ too, and for every logic of the family that admits diagonal constraints (Section 5, p. 20).
 - Without diagonal constraints, satisfiability is 2EXPTIME-complete for every logic from CCTL$_1$ to CCTL$_\wedge$ (Theorem 5.2, p. 20).
-- Under the cumulative semantics of Section 6.2, where a nested modality goes on counting along the whole history instead of restarting at the current state unless the reset modality $\mathsf N$ is used (Definition 6.16, p. 29), satisfiability is 2EXPTIME-complete for every variant from CCTL$^c_1$ to CCTL$^c_\wedge$ and undecidable for CCTL$^c_{\pm 1}$ (Theorem 6.24, p. 32).
+- Under the cumulative semantics of Section 6.2 (Definition 6.16, p. 29), satisfiability is 2EXPTIME-complete for every variant from CCTL$^c_1$ to CCTL$^c_\wedge$ and undecidable for CCTL$^c_{\pm 1}$ (Theorem 6.24, p. 32).
 
 ## Depends on
 

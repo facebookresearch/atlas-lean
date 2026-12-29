@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/counting-temporal-logics/two-counter-halting-to-cctl-satisfiability.md"}], "id": "af_d322429e04868e55318295b0", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/counting-temporal-logics/two-counter-halting-to-cctl-satisfiability.md"}], "id": "af_d322429e04868e55318295b0", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
