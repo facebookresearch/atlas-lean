@@ -16,6 +16,7 @@
 - [Two-register Minsky programs and finite-run reachability](two-register-minsky-programs-and-reachability.md)
 - [Reachability from a fixed configuration of a fixed Minsky program is undecidable](fixed-minsky-configuration-reachability-is-undecidable.md)
 - [Recurring computations of two-counter machines are Σ¹₁-hard](recurring-computations-of-two-counter-machines.md)
+- [Two-counter machines with increment, decrement and zero-test transitions](two-counter-machines-with-zero-test-transitions.md)
 - [Evaluation results are halted outputs](mem-counter-eval-iff.md)
 - [Counter-machine decidability by bounded runs](counter-decidable-iff.md)
 - [Counter-machine configurations are register-machine configurations](equiv-urm.md)

@@ -15,7 +15,7 @@ players.
 The number of players is fixed; everything else is part of the input. For PureFinNE the source lowers the bound to $13$
 players. PureFinNE is recursively enumerable, since pure finite-state profiles can be enumerated and each can be checked on a
 finite Markov chain and finitely many finite Markov decision processes; the plain problem NE is
-[not recursively enumerable](constrained-nash-equilibria-in-simple-stochastic.md).
+[not recursively enumerable](constrained-nash-equilibria-in-ssmgs-not-re.md).
 
 ## Depends on
 
@@ -25,7 +25,7 @@ finite Markov chain and finitely many finite Markov decision processes; the plai
 
 ## Proof depends on
 
-- [Constrained Nash equilibria in simple stochastic multiplayer games are not recursively enumerable](constrained-nash-equilibria-in-simple-stochastic.md)
+- [Infinite two-counter computations reduce to Nash equilibria of simple stochastic multiplayer games](two-counter-machines-to-nash-equilibria.md)
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
