@@ -11,12 +11,13 @@ module
 public import CSLibExt.Complexity.NPComplete.DensestKSubgraphChordalDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Certificate
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Verifier.Canonical
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.SimpleGraph.PerfectElimination
 import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
 import Mathlib.Tactic.Linarith
@@ -38,9 +39,9 @@ perfect elimination ordering.
 The certificate packs the marked-edge mask `w₁` for the DENSEST k-SUBGRAPH verifier
 (`Cslib.Complexity.DensestKSubgraph.Internal.densestCheck`) together with a list `R` of
 `(vertex, rank)` pairs giving an injective ranking of the endpoints of `E` in which every
-vertex's higher-ranked neighbors are pairwise adjacent. The raw bitstring verifier runs
-`densestCheck`, tests `0 < k` and `0 < J` by nonemptiness of their binary frames, and verifies
-the ranking with frame loops from `Cslib.Complexity.PolynomialEncoding.FrameLoop`.
+vertex's higher-ranked neighbors are pairwise adjacent. The verifier runs `densestCheck` on the
+instance and the decoded mask, tests `0 < k` and `0 < J`, and checks the ranking by bounded
+quantification over the decoded lists.
 
 ## References
 
@@ -59,7 +60,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.DensestKSubgraphChordal
 open SimpleGraph MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits)
 open MetaMathlibExt.Complexity.NPComplete.DensestKSubgraph (DensestKSubgraphInstance)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt.Complexity.NPComplete.DecodedInputTests
+open Cslib.Complexity.PolyTimeKit
 open Cslib.Complexity.Karp (edgeGraph)
 open Cslib.Complexity.DensestKSubgraph.Internal
   (endpoints densestCheck densestKSubgraphDec_iff_marks)
@@ -822,195 +824,54 @@ private theorem peoCheck_complete {n k J : ℕ} {es : List (ℕ × ℕ)}
         exact hcond ⟨h.1.1.1, h.1.1.2, Bool.eq_true_of_not_eq_false h.1.2,
           Bool.eq_true_of_not_eq_false h.2⟩
 
-/-! ### Raw bitstring verifier -/
+/-! ### Polynomial-time checks on the decoded mask and ranking -/
 
-private def matchesEdgeRaw (c e : Bits) : Bool :=
-  (decide (decodeNat (firstFrame e) = decodeNat (firstFrame c)) &&
-    decide (decodeNat (afterFrame e) = decodeNat (afterFrame c))) ||
-  (decide (decodeNat (firstFrame e) = decodeNat (afterFrame c)) &&
-    decide (decodeNat (afterFrame e) = decodeNat (firstFrame c)))
+private abbrev Cert := Bits × Ranking
 
-private def listedEdgeRaw (E u v : Bits) : Bool :=
-  anyF matchesEdgeRaw (delimit u ++ v) E
+private def check (i : DensestKSubgraphInstance) (c : Cert) : Prop :=
+  densestCheck (bitEncode i) c.1 = true ∧ 0 < i.2.2.1 ∧ 0 < i.2.2.2 ∧ peoCheck i.2.1 c.2 = true
 
-private def hasVertexRaw (v p : Bits) : Bool :=
-  decide (decodeNat (firstFrame p) = decodeNat v)
+private theorem peoPoly {α : Type} [enc : BitstringEncoding α] {E R : α → Ranking}
+    (he : Reads E) (hr : Reads R) : Checks (fun z => peoCheck (E z) (R z) = true) := by
+  simp only [peoCheck, coversEnds, rankBij, peoOrder, peoTriple, List.all_eq_true,
+    List.any_eq_true, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true,
+    beq_iff_eq, decide_eq_true_eq, decide_eq_decide, iff_iff_implies_and_implies, listedEdge_iff]
+  apply Checks.and
+  · apply Checks.and
+    · apply Checks.all he
+      exact (Checks.any hr.lift (Checks.eq Reads.self.snd.fst Reads.self.fst.snd.fst)).and
+        (Checks.any hr.lift (Checks.eq Reads.self.snd.fst Reads.self.fst.snd.snd))
+    · apply Checks.all hr
+      apply Checks.all hr.lift
+      have h := Reads.self (α := (α × ℕ × ℕ) × ℕ × ℕ)
+      have hu := Checks.eq h.fst.snd.fst h.snd.fst
+      have hv := Checks.eq h.fst.snd.snd h.snd.snd
+      exact (hu.imp hv).and (hv.imp hu)
+  · apply Checks.all hr
+    apply Checks.all hr.lift
+    apply Checks.all hr.lift.lift
+    have h := Reads.self (α := ((α × ℕ × ℕ) × ℕ × ℕ) × ℕ × ℕ)
+    have hp := h.fst.fst.snd
+    have hq := h.fst.snd
+    have ht := h.snd
+    have edge {u v : ((α × ℕ × ℕ) × ℕ × ℕ) × ℕ × ℕ → ℕ} (hu : Reads u) (hv : Reads v) :=
+      (Checks.edge he.lift.lift.lift hu hv).or (Checks.edge he.lift.lift.lift hv hu)
+    exact ((((Checks.lt hp.snd hq.snd).and (Checks.lt hq.snd ht.snd)).and
+      (edge hp.fst hq.fst)).and (edge hp.fst ht.fst)).not.or (edge hq.fst ht.fst)
 
-private def edgeCoveredRaw (W e : Bits) : Bool :=
-  anyF hasVertexRaw (firstFrame e) W && anyF hasVertexRaw (afterFrame e) W
-
-private def coversEndsRaw (E W : Bits) : Bool :=
-  allF edgeCoveredRaw W E
-
-private def pairBijRaw (p q : Bits) : Bool :=
-  decide (decodeNat (firstFrame p) = decodeNat (firstFrame q)) ==
-    decide (decodeNat (afterFrame p) = decodeNat (afterFrame q))
-
-private def rankBijRaw (W : Bits) : Bool :=
-  allF (fun W p => allF pairBijRaw p W) W W
-
-private def peoTripleRaw (c t : Bits) : Bool :=
-  let E := firstFrame c
-  let p := firstFrame (afterFrame c)
-  let q := afterFrame (afterFrame c)
-  !(decide (decodeNat (afterFrame p) < decodeNat (afterFrame q)) &&
-    decide (decodeNat (afterFrame q) < decodeNat (afterFrame t)) &&
-    listedEdgeRaw E (firstFrame p) (firstFrame q) &&
-    listedEdgeRaw E (firstFrame p) (firstFrame t)) ||
-    listedEdgeRaw E (firstFrame q) (firstFrame t)
-
-private def peoMidRaw (c q : Bits) : Bool :=
-  allF peoTripleRaw (delimit (firstFrame c) ++ (delimit (afterFrame (afterFrame c)) ++ q))
-    (firstFrame (afterFrame c))
-
-private def peoOuterRaw (c p : Bits) : Bool :=
-  allF peoMidRaw (delimit (firstFrame c) ++ (delimit (afterFrame c) ++ p)) (afterFrame c)
-
-private def peoOrderRaw (E W : Bits) : Bool :=
-  allF peoOuterRaw (delimit E ++ W) W
-
-private def peoCheckRaw (E W : Bits) : Bool :=
-  coversEndsRaw E W && rankBijRaw W && peoOrderRaw E W
-
-/-- The combined NP verifier on `(x, w)`: `firstFrame w` is the marked-edge mask for
-`densestCheck`, and `afterFrame w` encodes the `(vertex, rank)` elimination ranking. -/
-private def verify (q : Bits × Bits) : Bool :=
-  let x := q.1
-  let w := q.2
-  let w₁ := firstFrame w
-  let w₂ := afterFrame w
-  let E := firstFrame (afterFrame x)
-  let K := firstFrame (afterFrame (afterFrame x))
-  let J := afterFrame (afterFrame (afterFrame x))
-  densestCheck x w₁ && !K.isEmpty && !J.isEmpty &&
-    (bitDecode (α := Ranking) w₂).isSome && peoCheckRaw E w₂
-
-/-! ### Agreement of raw and decoded checks -/
-
-private theorem listedEdgeRaw_eq {E : Bits} {es : List (ℕ × ℕ)} (hE : bitDecode E = some es)
-    (u v : Bits) : listedEdgeRaw E u v = listedEdge es (decodeNat u) (decodeNat v) := by
-  refine anyF_decode hE fun b e hb => ?_
-  obtain ⟨hu, hv⟩ := decode_pair_fields hb
-  simp only [matchesEdgeRaw, firstFrame_delimit, afterFrame_delimit,
-    (Option.some.inj hu : decodeNat (firstFrame b) = e.1),
-    (Option.some.inj hv : decodeNat (afterFrame b) = e.2)]
-
-private theorem peoCheckRaw_eq {E W : Bits} {es R : Ranking} (hE : bitDecode E = some es)
-    (hW : bitDecode W = some R) : peoCheckRaw E W = peoCheck es R := by
-  have hcov : coversEndsRaw E W = coversEnds es R := by
-    refine allF_decode hE fun b e hb => ?_
-    obtain ⟨h1, h2⟩ := decode_pair_fields hb
-    simp only [edgeCoveredRaw]
-    rw [anyF_decode (Q := fun p : ℕ × ℕ => decide (p.1 = e.1)) hW fun c p hc => by
-        obtain ⟨hp1, -⟩ := decode_pair_fields hc
-        simp only [hasVertexRaw, (Option.some.inj hp1 : decodeNat (firstFrame c) = p.1),
-          (Option.some.inj h1 : decodeNat (firstFrame b) = e.1)],
-      anyF_decode (Q := fun p : ℕ × ℕ => decide (p.1 = e.2)) hW fun c p hc => by
-        obtain ⟨hp1, -⟩ := decode_pair_fields hc
-        simp only [hasVertexRaw, (Option.some.inj hp1 : decodeNat (firstFrame c) = p.1),
-          (Option.some.inj h2 : decodeNat (afterFrame b) = e.2)]]
-  have hbij : rankBijRaw W = rankBij R := by
-    refine allF_decode hW fun bp p hbp => ?_
-    obtain ⟨hp1, hp2⟩ := decode_pair_fields hbp
-    refine allF_decode hW fun bq q hbq => ?_
-    obtain ⟨hq1, hq2⟩ := decode_pair_fields hbq
-    simp only [pairBijRaw,
-      (Option.some.inj hp1 : decodeNat (firstFrame bp) = p.1),
-      (Option.some.inj hp2 : decodeNat (afterFrame bp) = p.2),
-      (Option.some.inj hq1 : decodeNat (firstFrame bq) = q.1),
-      (Option.some.inj hq2 : decodeNat (afterFrame bq) = q.2)]
-  have hord : peoOrderRaw E W = peoOrder es R := by
-    refine allF_decode hW fun bp p hbp => ?_
-    obtain ⟨hp1, hp2⟩ := decode_pair_fields hbp
-    simp only [peoOuterRaw, firstFrame_delimit, afterFrame_delimit]
-    refine allF_decode hW fun bq q hbq => ?_
-    obtain ⟨hq1, hq2⟩ := decode_pair_fields hbq
-    simp only [peoMidRaw, firstFrame_delimit, afterFrame_delimit]
-    refine allF_decode hW fun bt t hbt => ?_
-    obtain ⟨ht1, ht2⟩ := decode_pair_fields hbt
-    simp only [peoTripleRaw, peoTriple, firstFrame_delimit, afterFrame_delimit,
-      listedEdgeRaw_eq hE,
-      (Option.some.inj hp1 : decodeNat (firstFrame bp) = p.1),
-      (Option.some.inj hp2 : decodeNat (afterFrame bp) = p.2),
-      (Option.some.inj hq1 : decodeNat (firstFrame bq) = q.1),
-      (Option.some.inj hq2 : decodeNat (afterFrame bq) = q.2),
-      (Option.some.inj ht1 : decodeNat (firstFrame bt) = t.1),
-      (Option.some.inj ht2 : decodeNat (afterFrame bt) = t.2)]
-  simp only [peoCheckRaw, peoCheck, hcov, hbij, hord]
-
-/-! ### Polynomial running time -/
-
-private theorem polyListedEdgeRaw {E U V : Bits → Bits} (hE : IsPolyTime E) (hU : IsPolyTime U)
-    (hV : IsPolyTime V) : IsPolyTime fun s => listedEdgeRaw (E s) (U s) (V s) := by
-  have f := polyFirstFrame
-  have r := polyAfterFrame
-  have hm : IsPolyTime fun s => matchesEdgeRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (r.comp f) (f.comp f)) (polyNatEq (r.comp r) (f.comp r)))
-      (combine Bool.and (polyNatEq (r.comp f) (f.comp r)) (polyNatEq (r.comp r) (f.comp f)))
-  exact polyAnyF hm (polyPack hU hV) hE
-
-private theorem polyPeoCheckRaw {E W : Bits → Bits} (hE : IsPolyTime E) (hW : IsPolyTime W) :
-    IsPolyTime fun s => peoCheckRaw (E s) (W s) := by
-  have f := polyFirstFrame
-  have r := polyAfterFrame
-  have hHas : IsPolyTime fun s => hasVertexRaw (firstFrame s) (afterFrame s) :=
-    polyNatEq (r.comp f) f
-  have hEdgeCov : IsPolyTime fun s => edgeCoveredRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyAnyF hHas (r.comp f) f) (polyAnyF hHas (r.comp r) f)
-  have hCov : IsPolyTime fun s => coversEndsRaw (E s) (W s) :=
-    polyAllF hEdgeCov hW hE
-  have hPairBij : IsPolyTime fun s => pairBijRaw (firstFrame s) (afterFrame s) :=
-    combine (fun a b => a == b)
-      (polyNatEq (f.comp f) (r.comp f)) (polyNatEq (f.comp r) (r.comp r))
-  have hBijRow : IsPolyTime fun s => allF pairBijRaw (afterFrame s) (firstFrame s) :=
-    polyAllF hPairBij r f
-  have hBij : IsPolyTime fun s => rankBijRaw (W s) :=
-    polyAllF (P := fun W p => allF pairBijRaw p W) hBijRow hW hW
-  have hTrip : IsPolyTime fun s => peoTripleRaw (firstFrame s) (afterFrame s) := by
-    have hEc := f.comp f
-    have hp := (f.comp r).comp f
-    have hq := (f.comp r).comp r
-    exact combine Bool.or
-      (polyNotB (combine Bool.and
-        (combine Bool.and
-          (combine Bool.and (polyNatLt (hp.comp r) (hq.comp r)) (polyNatLt (hq.comp r) (r.comp r)))
-          (polyListedEdgeRaw hEc (hp.comp f) (hq.comp f)))
-        (polyListedEdgeRaw hEc (hp.comp f) (r.comp f))))
-      (polyListedEdgeRaw hEc (hq.comp f) (r.comp f))
-  have hMid : IsPolyTime fun s => peoMidRaw (firstFrame s) (afterFrame s) :=
-    polyAllF hTrip (polyPack (f.comp f) (polyPack ((f.comp r).comp r) r)) ((f.comp r).comp f)
-  have hOuter : IsPolyTime fun s => peoOuterRaw (firstFrame s) (afterFrame s) :=
-    polyAllF hMid (polyPack (f.comp f) (polyPack (f.comp r) r)) (f.comp r)
-  have hOrd : IsPolyTime fun s => peoOrderRaw (E s) (W s) :=
-    polyAllF hOuter (polyPack hE hW) hW
-  exact combine Bool.and (combine Bool.and hCov hBij) hOrd
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hW₁ := hW.comp polyFirstFrame
-  have hW₂ := hW.comp polyAfterFrame
-  have hE := (hX.comp polyAfterFrame).comp polyFirstFrame
-  have hK := ((hX.comp polyAfterFrame).comp polyAfterFrame).comp polyFirstFrame
-  have hJ := ((hX.comp polyAfterFrame).comp polyAfterFrame).comp polyAfterFrame
-  have hDensest := (StreamScan.polyPair hX hW₁).comp
-    Cslib.Complexity.DensestKSubgraph.Internal.VerifierMachine.isPolyTime_check
-  have hRankDec : PolyDecodable Ranking :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have h := combine Bool.and
-    (combine Bool.and
-      (combine Bool.and
-        (combine Bool.and hDensest (polyNotB (hK.comp polyIsEmpty)))
-        (polyNotB (hJ.comp polyIsEmpty)))
-      (hRankDec _ hW₂))
-    (polyPeoCheckRaw hE hW₂)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
-    Function.comp_apply, firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode,
-    verify]
+private theorem checkPoly : Checks (fun z : DensestKSubgraphInstance × Cert => check z.1 z.2) := by
+  have h := Reads.self (α := DensestKSubgraphInstance × Cert)
+  apply Checks.and
+  · -- The parent verifier reads the original instance bits and the decoded mask.
+    obtain ⟨W, hW, hw⟩ := h.snd.fst
+    have hm := hW.comp (polyDecodeThen Cslib.Complexity.isPolyTime_id ([] : Bits))
+    refine ⟨_, (StreamScan.polyPair polyFirstFrame hm).comp
+      Cslib.Complexity.DensestKSubgraph.Internal.VerifierMachine.isPolyTime_check, ?_⟩
+    intro s z hz
+    simp only [Function.comp_apply, hw hz, Option.elim_some, id_eq, densestCheck,
+      (decode_pair_fields hz).1, bitDecode_bitEncode]
+  apply Checks.and (Checks.lt (Reads.const 0) h.fst.snd.snd.fst)
+  exact (Checks.lt (Reads.const 0) h.fst.snd.snd.snd).and (peoPoly h.fst.snd.fst h.snd.snd)
 
 /-! ### Certificate length bound and membership in NP -/
 
@@ -1019,75 +880,43 @@ private theorem ranking_length_le {x : Bits} {n k J : ℕ} {es R : Ranking}
     (hb : ∀ p ∈ R, p.1 < n ∧ p.2 < 2 * es.length) :
     (bitEncode R).length ≤ 2 * x.length * (12 * x.length + 7) := by
   obtain ⟨hfits, he⟩ := Cslib.Complexity.DensestKSubgraph.Internal.VerifierSpec.decoded_fits hx
-  have henc : ∀ L : Ranking, (∀ p ∈ L, p.1.size ≤ 2 * x.length + 1 ∧ p.2.size ≤ 2 * x.length) →
-      (bitEncode L).length ≤ L.length * (12 * x.length + 7) := by
-    intro L hL
-    induction L with
-    | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-    | cons p L ih =>
-      have hp := hL p List.mem_cons_self
-      have hrest := ih fun q hq => hL q (List.mem_cons_of_mem _ hq)
-      change (delimit (bitEncode p) ++ bitEncode L).length ≤ _
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-        List.length_cons, Nat.add_mul, one_mul]
-      omega
-  have hR : (bitEncode R).length ≤ R.length * (12 * x.length + 7) := by
-    refine henc R fun p hp => ?_
+  have hR := length_bitEncode_list_le (l := R) (m := 6 * x.length + 3) fun p hp => by
     obtain ⟨h1, h2⟩ := hb p hp
-    exact ⟨(Nat.size_le_size h1.le).trans hfits.1,
-      (Nat.size_le_size h2.le).trans ((Nat.size_le.mpr Nat.lt_two_pow_self).trans (by omega))⟩
-  exact hR.trans (Nat.mul_le_mul_right _ (hlen.trans (by omega)))
+    have := (Nat.size_le_size h1.le).trans hfits.1
+    have := size_le_self p.2
+    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+    omega
+  exact hR.trans (Nat.mul_le_mul (by omega) (by omega))
 
 /-- **K-CLUSTER (DENSEST k-SUBGRAPH) on chordal graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem densestKSubgraphChordal_mem_NP :
     densestKSubgraphChordalDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 24 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := DensestKSubgraphInstance) x with
-  | none =>
-    simp only [densestKSubgraphChordalDec, hx, Bool.false_eq_true, false_iff, not_exists, not_and]
-    intro w _
-    simp [verify, densestCheck, hx]
-  | some i =>
-    obtain ⟨n, es, k, J⟩ := i
-    obtain ⟨-, hr₁⟩ := decode_pair_fields hx
-    obtain ⟨hE, hr₂⟩ := decode_pair_fields hr₁
-    obtain ⟨hK, hJ⟩ := decode_pair_fields hr₂
-    have hk_pos : (!(firstFrame (afterFrame (afterFrame x))).isEmpty) = true ↔ 0 < k := by
-      rw [Bool.not_eq_true', List.isEmpty_eq_false_iff, ne_eq, ← decodeNat_eq_zero_iff,
-        (Option.some.inj hK : decodeNat (firstFrame (afterFrame (afterFrame x))) = k),
-        Nat.pos_iff_ne_zero]
-    have hJ_pos : (!(afterFrame (afterFrame (afterFrame x))).isEmpty) = true ↔ 0 < J := by
-      rw [Bool.not_eq_true', List.isEmpty_eq_false_iff, ne_eq, ← decodeNat_eq_zero_iff,
-        (Option.some.inj hJ : decodeNat (afterFrame (afterFrame (afterFrame x))) = J),
-        Nat.pos_iff_ne_zero]
-    simp only [densestKSubgraphChordalDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨⟨hw, hch, hk, hJ'⟩, hfeas⟩
-      have hparent : DensestKSubgraph.densestKSubgraphDec x = true := by
-        simp [DensestKSubgraph.densestKSubgraphDec, hx, hw, hfeas]
-      obtain ⟨w₁, hw₁_len, hw₁_ok⟩ := (densestKSubgraphDec_iff_marks x).mp hparent
-      obtain ⟨R, hR_len, hR_b, hR_ok⟩ := peoCheck_complete hw hch
-      refine ⟨delimit w₁ ++ bitEncode R, ?_, ?_⟩
-      · have hR_bits := ranking_length_le hx hR_len hR_b
-        simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
-          Polynomial.eval_X, Polynomial.eval_one, List.length_append, length_delimit]
-        nlinarith
-      · simp only [verify, firstFrame_delimit, afterFrame_delimit, bitDecode_bitEncode,
-          Option.isSome_some, Bool.and_eq_true, hw₁_ok, hk_pos.mpr hk, hJ_pos.mpr hJ',
-          peoCheckRaw_eq hE (bitDecode_bitEncode R), hR_ok, and_self]
-    · rintro ⟨w, -, hv⟩
-      simp only [verify, Bool.and_eq_true] at hv
-      obtain ⟨⟨⟨⟨hden, hk⟩, hJ'⟩, hRdec⟩, hpeo⟩ := hv
-      obtain ⟨R, hR⟩ := Option.isSome_iff_exists.mp hRdec
-      rw [peoCheckRaw_eq hE hR] at hpeo
-      have hw₁_len : (firstFrame w).length ≤ x.length := by
-        simp only [densestCheck, hx, Bool.and_eq_true, beq_iff_eq] at hden
-        exact hden.1.1.1.2.trans_le (decoded_middle_list_length_le hx)
-      have hparent : DensestKSubgraph.densestKSubgraphDec x = true :=
-        (densestKSubgraphDec_iff_marks x).mpr ⟨firstFrame w, hw₁_len, hden⟩
-      simp only [DensestKSubgraph.densestKSubgraphDec, hx, decide_eq_true_eq] at hparent
-      exact ⟨⟨hparent.1, peoCheck_sound hpeo, hk_pos.mp hk, hJ_pos.mp hJ'⟩, hparent.2⟩
+  refine mem_NP_of_checks (check := check)
+    (good := fun i => WellFormed i ∧ DensestKSubgraph.DensestKSubgraphFeasible i)
+    (fun _ hg => hg.comp Decodable.isSome) (fun _ hg => hg.comp Decodable.isSome)
+    (Polynomial.C 24 * (Polynomial.X + 1) ^ 2) (fun x => ?_) checkPoly ?_ ?_
+  · cases hx : bitDecode (α := DensestKSubgraphInstance) x <;>
+      simp [densestKSubgraphChordalDec, hx]
+  · rintro i ⟨w, R⟩ ⟨hd, hk, hJ, hpeo⟩
+    have hw : w.length ≤ (bitEncode i).length := by
+      simp only [densestCheck, bitDecode_bitEncode, Bool.and_eq_true, beq_iff_eq] at hd
+      exact hd.1.1.1.2.trans_le (decoded_middle_list_length_le (bitDecode_bitEncode i))
+    have hp := (densestKSubgraphDec_iff_marks (bitEncode i)).mpr ⟨w, hw, hd⟩
+    simp only [DensestKSubgraph.densestKSubgraphDec, bitDecode_bitEncode, decide_eq_true_eq] at hp
+    exact ⟨⟨hp.1, peoCheck_sound hpeo, hk, hJ⟩, hp.2⟩
+  · rintro x ⟨n, es, k, J⟩ hx ⟨⟨hw, hch, hk, hJ⟩, hf⟩
+    have hp : DensestKSubgraph.densestKSubgraphDec x = true := by
+      simp [DensestKSubgraph.densestKSubgraphDec, hx, hw, hf]
+    obtain ⟨w, hwlen, hd⟩ := (densestKSubgraphDec_iff_marks x).mp hp
+    obtain ⟨R, hlen, hb, hpeo⟩ := peoCheck_complete hw hch
+    refine ⟨(w, R), ⟨?_, hk, hJ, hpeo⟩, ?_⟩
+    · simpa only [densestCheck, hx, bitDecode_bitEncode] using hd
+    · have := ranking_length_le hx hlen hb
+      simp only [length_bitEncode_prod, length_bitEncode_bits, Polynomial.eval_mul,
+        Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X,
+        Polynomial.eval_one]
+      nlinarith
 
 end MetaMathlibExt.Complexity.NPComplete.DensestKSubgraphChordal
