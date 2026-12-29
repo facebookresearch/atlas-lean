@@ -10,7 +10,9 @@ If $m\ge(1+\epsilon)m^*$, two nearly linear-time spectral-plus-local-refinement 
 
 **Other locality structures.** The same sharp threshold, in the same sense (achievability as above, converse for the worst-case error $P_e$), holds with
 
-$$m^*=\frac{\max\{\tfrac12,\beta\}\,n\log n}{1-e^{-\mathrm{KL}(0.5\|\theta)}}\quad\text{(lines, } r=n^\beta,\ 0<\beta<1),\qquad m^*=\frac{\max\{\tfrac12,4\beta\}\,n\log n}{1-e^{-\mathrm{KL}(0.5\|\theta)}}\quad\text{(grids, } r=n^\beta,\ 0<\beta<\tfrac12).$$
+$$m^*=\frac{\max\{\tfrac12,\beta\}\,n\log n}{1-e^{-\mathrm{KL}(0.5\|\theta)}}\quad\text{(lines, } r=n^\beta,\ 0<\beta<1),\qquad m^*=\frac{\max\{\tfrac12,4\beta\}\,n\log n}{1-e^{-\mathrm{KL}(0.5\|\theta)}}\quad\text{(grids, } r=n^\beta,\ 0<\beta<\tfrac12),$$
+
+where for grids the achievability is stated here only for $\tfrac16\le\beta<\tfrac12$; the source states it for $0<\beta<\tfrac12$.
 
 **$L$-wise measurements.** Fix $L\ge2$ and $p\in(0,\tfrac12)$. Let $\mathcal G$ be a hypergraph on the vertices of the ring $\mathcal R_r$ in which every hyperedge has $L$ vertices that are pairwise adjacent in $\mathcal R_r$ (linked reads covering $L$ nearby SNPs). On each hyperedge $e=(i_1,\dots,i_L)$ an independent $\mathrm{Poisson}(\lambda)$ number of samples is taken, $m=\lambda|E(\mathcal G)|$, and, given that number, each sample is an independent copy of
 
