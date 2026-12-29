@@ -9,14 +9,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.CliqueGraphRecognitionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Complexity.NPComplete.InducedPathMemNP
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Order.Preorder.Finite
 
@@ -35,8 +32,9 @@ certificate; in particular, isolated vertices need not be enumerated.
 
 namespace MetaMathlibExt.Complexity.NPComplete.CliqueGraphRecognition
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open MetaMathlibExt.Complexity.NPComplete.DecodedInputTests
 
 private abbrev Certificate := List ℕ × List (List ℕ)
 
@@ -271,212 +269,57 @@ private theorem complete {i : CliqueGraphRecognitionInstance} (hw : WellFormed i
 
 /-! ### Checking bounded formulas on raw frames -/
 
--- A projection reads a payload that decodes correctly, without assuming canonical
--- encoding. The Boolean test likewise need only agree on successfully decoded inputs.
-private def Reads {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (f : α → β) : Prop :=
-  ∃ g : List Bool → List Bool, IsPolyTime g ∧ ∀ x a, bitDecode x = some a →
-    bitDecode (g x) = some (f a)
-
-private def Checks {α : Type} [BitstringEncoding α] (P : α → Prop) : Prop :=
-  ∃ g : List Bool → Bool, IsPolyTime g ∧ ∀ x a, bitDecode x = some a → (g x = true ↔ P a)
-
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyPair unframeBits polyBlocks
-  unframeBits_encode)
-
-section
-
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-private theorem pack_decode {s t : List Bool} {a : α} {b : β} (ha : bitDecode s = some a)
-    (hb : bitDecode t = some b) : bitDecode (delimit s ++ t) = some (a, b) := by
-  change (match undelimit (delimit s ++ t) with
-    | none => none
-    | some (p, q) => match bitDecode (α := α) p, bitDecode (α := β) q with
-      | some u, some v => some (u, v)
-      | _, _ => none) = _
-  rw [undelimit_delimit]
-  simp only [ha, hb]
-
-private theorem polySelf : IsPolyTime (fun x : List Bool => x) :=
-  isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst
-
-private theorem readsSelf (α : Type) [BitstringEncoding α] : Reads (fun x : α => x) :=
-  ⟨_, polySelf, fun _ _ h => h⟩
-
-private theorem Reads.fst {f : α → β × γ} (h : Reads f) : Reads fun a => (f a).1 := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨_, hg.comp polyFirstFrame, fun x a hx => (decode_pair_fields (he x a hx)).1⟩
-
-private theorem Reads.snd {f : α → β × γ} (h : Reads f) : Reads fun a => (f a).2 := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨_, hg.comp polyAfterFrame, fun x a hx => (decode_pair_fields (he x a hx)).2⟩
-
-private theorem Reads.up {f : α → β} (h : Reads f) : Reads fun p : α × γ => f p.1 := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨_, polyFirstFrame.comp hg, fun x a hx => he _ _ (decode_pair_fields hx).1⟩
-
-private theorem Reads.nat {f : α → ℕ} (h : Reads f) :
-    ∃ g : List Bool → List Bool, IsPolyTime g ∧ ∀ x a, bitDecode x = some a →
-      Computability.decodeNat (g x) = f a := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨g, hg, fun x a hx => Option.some.inj (he x a hx)⟩
-
-private theorem Reads.eq {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
-    Checks fun a => f a = g a := by
-  obtain ⟨u, hu, he⟩ := hf.nat
-  obtain ⟨v, hv, he'⟩ := hg.nat
-  exact ⟨_, polyNatEq hu hv, fun x a hx => by simp only [he x a hx, he' x a hx, decide_eq_true_eq]⟩
-
-private theorem Reads.lt {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
-    Checks fun a => f a < g a := by
-  obtain ⟨u, hu, he⟩ := hf.nat
-  obtain ⟨v, hv, he'⟩ := hg.nat
-  exact ⟨_, polyNatLt hu hv, fun x a hx => by simp only [he x a hx, he' x a hx, decide_eq_true_eq]⟩
-
-variable {P Q : α → Prop}
-
-private theorem Checks.and (h : Checks P) (k : Checks Q) : Checks fun a => P a ∧ Q a := by
-  obtain ⟨f, hf, he⟩ := h
-  obtain ⟨g, hg, he'⟩ := k
-  exact ⟨_, combine Bool.and hf hg, fun x a hx => by rw [Bool.and_eq_true, he x a hx, he' x a hx]⟩
-
-private theorem Checks.or (h : Checks P) (k : Checks Q) : Checks fun a => P a ∨ Q a := by
-  obtain ⟨f, hf, he⟩ := h
-  obtain ⟨g, hg, he'⟩ := k
-  exact ⟨_, combine Bool.or hf hg, fun x a hx => by rw [Bool.or_eq_true, he x a hx, he' x a hx]⟩
-
-private theorem Checks.not (h : Checks P) : Checks fun a => ¬ P a := by
-  obtain ⟨f, hf, he⟩ := h
-  exact ⟨_, polyNotB hf, fun x a hx => by simp [← he x a hx]⟩
-
-private theorem Checks.imp (h : Checks P) (k : Checks Q) : Checks fun a => P a → Q a := by
-  simpa only [imp_iff_not_or] using h.not.or k
-
--- Each iteration pairs the old environment with the next raw list entry.
-private theorem Reads.all {f : α → List β} (h : Reads f) {Q : α × β → Prop} (k : Checks Q) :
-    Checks fun a => ∀ b ∈ f a, Q (a, b) := by
-  classical
-  obtain ⟨g, hg, he⟩ := h
-  obtain ⟨t, ht, ht'⟩ := k
-  let body := fun c b => t (delimit c ++ b)
-  refine ⟨_, polyAllF (P := body) ((polyPack polyFirstFrame polyAfterFrame).comp ht)
-    polySelf hg, fun x a hx => ?_⟩
-  rw [allF_decode (Q := fun b => decide (Q (a, b))) (he x a hx) (fun b y hy => ?_),
-    List.all_eq_true]
-  · simp
-  · exact Bool.eq_iff_iff.mpr ((ht' _ _ (pack_decode hx hy)).trans (by simp))
-
-private theorem Reads.any {f : α → List β} (h : Reads f) {Q : α × β → Prop} (k : Checks Q) :
-    Checks fun a => ∃ b ∈ f a, Q (a, b) := by
-  simpa using (h.all k.not).not
-
-private theorem Reads.mem {f : α → ℕ} {g : α → List ℕ} (hf : Reads f) (hg : Reads g) :
-    Checks fun a => f a ∈ g a := by
-  simpa using hg.any (((readsSelf (α × ℕ)).snd).eq hf.up)
-
-private theorem Reads.edge {f g : α → ℕ} {E : α → List (ℕ × ℕ)}
-    (hE : Reads E) (hf : Reads f) (hg : Reads g) : Checks fun a => (f a, g a) ∈ E a := by
-  have p := (readsSelf (α × (ℕ × ℕ))).snd
-  have hp : Checks fun x : α × (ℕ × ℕ) => x.2 = (f x.1, g x.1) := by
-    simp only [Prod.ext_iff]
-    exact (p.fst.eq hf.up).and (p.snd.eq hg.up)
-  simpa using hE.any hp
-
-end
-
 private abbrev Input := CliqueGraphRecognitionInstance × Certificate
 
 private theorem checksTriples : Checks fun q : Input => triples q.2.1 q.2.2 := by
-  have D := (readsSelf Input).snd.fst
-  have rows := (readsSelf Input).snd.snd
-  have a := (readsSelf (Input × ℕ)).snd
-  have b := (readsSelf ((Input × ℕ) × ℕ)).snd
-  have c := (readsSelf (((Input × ℕ) × ℕ) × ℕ)).snd
-  have d := (readsSelf ((((Input × ℕ) × ℕ) × ℕ) × ℕ)).snd
-  have r := (readsSelf (((((Input × ℕ) × ℕ) × ℕ) × ℕ) × List ℕ)).snd
-  have A := a.up.up.up.up.mem r
-  have B := b.up.up.up.mem r
-  have C := c.up.up.mem r
-  have h := ((A.and B).or ((A.and C).or (B.and C))).imp (d.up.mem r)
-  exact D.all (D.up.all (D.up.up.all (D.up.up.up.any (rows.up.up.up.up.all h))))
+  have D := (Reads.self (α := Input)).snd.fst
+  have rows := (Reads.self (α := Input)).snd.snd
+  unfold triples
+  apply Checks.all D
+  apply Checks.all D.lift
+  apply Checks.all D.lift.lift
+  apply Checks.any D.lift.lift.lift
+  apply Checks.all rows.lift.lift.lift.lift
+  have q := Reads.self (α := ((((Input × ℕ) × ℕ) × ℕ) × ℕ) × List ℕ)
+  have A := Checks.mem q.fst.fst.fst.fst.snd q.snd
+  have B := Checks.mem q.fst.fst.fst.snd q.snd
+  have C := Checks.mem q.fst.fst.snd q.snd
+  exact ((A.and B).or ((A.and C).or (B.and C))).imp (Checks.mem q.fst.snd q.snd)
 
 private theorem checksValid : Checks fun q : Input => valid q.1 q.2 := by
-  have q := readsSelf Input
+  have q := Reads.self (α := Input)
   have D := q.snd.fst
   have rows := q.snd.snd
   have E := q.fst.snd
-  have z : Reads (fun _ : Input => (0 : ℕ)) := ⟨_, polyConst [], fun _ _ _ => rfl⟩
-  have r := (readsSelf (Input × List ℕ)).snd
-  have a := (readsSelf ((Input × List ℕ) × ℕ)).snd
-  have b := (readsSelf (((Input × List ℕ) × ℕ) × ℕ)).snd
-  have pair := (a.up.eq b).or ((E.up.up.up.edge a.up b).or (E.up.up.up.edge b a.up))
-  have hrow := rows.all ((D.up.any (a.mem r.up)).and
-    (r.all ((a.mem D.up.up).and (r.up.all pair))))
-  have e := (readsSelf (Input × (ℕ × ℕ))).snd
-  have t := (readsSelf ((Input × (ℕ × ℕ)) × List ℕ)).snd
-  have cover := E.all (rows.up.any ((e.fst.up.mem t).and (e.snd.up.mem t)))
-  have range := D.all ((readsSelf (Input × ℕ)).snd.lt q.fst.fst.up)
-  exact (z.mem D).and (range.and (hrow.and (cover.and checksTriples)))
+  unfold valid
+  apply Checks.and (Checks.mem (Reads.const 0) D)
+  apply Checks.and
+  · apply Checks.all D
+    exact Checks.lt Reads.self.snd q.fst.fst.lift
+  apply Checks.and
+  · apply Checks.all rows
+    apply Checks.and
+    · apply Checks.any D.lift
+      exact Checks.mem Reads.self.snd Reads.self.fst.snd
+    apply Checks.all Reads.self.snd
+    apply Checks.and (Checks.mem Reads.self.snd D.lift.lift)
+    apply Checks.all Reads.self.fst.snd
+    exact (Checks.eq Reads.self.fst.snd Reads.self.snd).or
+      ((Checks.edge E.lift.lift.lift Reads.self.fst.snd Reads.self.snd).or
+        (Checks.edge E.lift.lift.lift Reads.self.snd Reads.self.fst.snd))
+  apply Checks.and _ checksTriples
+  apply Checks.all E
+  apply Checks.any rows.lift
+  exact (Checks.mem Reads.self.fst.snd.fst Reads.self.snd).and
+    (Checks.mem Reads.self.fst.snd.snd Reads.self.snd)
 
--- Use the edge list itself as the colour pairs for the identity colouring. This
--- lets the graph-colouring verifier check well-formedness, including duplicates.
-open GraphColoring.Verification in
-private theorem identityColouring (n : ℕ) (E : List (ℕ × ℕ)) :
-    ok n n E E = true ↔ WellFormed (n, E) := by
-  refine ⟨fun h => (GraphColoring.Verification.sound h).1, fun h => ?_⟩
-  have recEq : recs E E = E.map (fun e => (e.1, e.2, e.1, e.2)) := by
-    simpa using recs_map E id
-  simp only [ok, Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, bne_iff_ne, recEq,
-    List.all_eq_true, allPairs_iff, List.pairwise_map]
-  refine ⟨⟨⟨trivial, em _⟩, ?_⟩, ?_⟩
-  · intro r hr
-    obtain ⟨e, he, rfl⟩ := List.mem_map.mp hr
-    obtain ⟨hu, hv, hne, _⟩ := h.2 e he
-    exact (single_iff ..).mpr ⟨hu, hv, hu, hv, hne, hne⟩
-  · refine h.1.imp_of_mem fun {e f} he hf hne => (pairOk_iff ..).mpr ?_
-    refine ⟨fun h => hne (Prod.ext h.1 h.2), fun hr => ?_, id, id, id, id⟩
-    apply (h.2 f hf).2.2.2
-    rwa [show (f.2, f.1) = e from Prod.ext hr.1.symm hr.2.symm]
-
+-- The identity colouring uses the edge list itself as the colour pairs.
 private theorem checksWellFormed : Checks fun q : Input => WellFormed q.1 := by
-  have n := polyFirstFrame.comp polyFirstFrame
-  have E := polyFirstFrame.comp polyAfterFrame
-  have hg := (polyPair (polyPack n (polyPack E n)) E).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  refine ⟨_, hg, fun x q hx => ?_⟩
-  obtain ⟨hn, he⟩ := decode_pair_fields (decode_pair_fields hx).1
-  simp only [Function.comp_apply, GraphColoring.Verification.gcCheck,
-    pack_decode hn (pack_decode he hn), he, identityColouring]
-
--- Reject undecodable inputs on either tape before using the decoded formula.
-private theorem verifier : ∃ V : List Bool × List Bool → Bool, IsPolyTime V ∧
-    ∀ x w, V (x, w) = true ↔ ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧
-      WellFormed i ∧ valid i c := by
-  obtain ⟨t, ht, he⟩ := checksWellFormed.and checksValid
-  have hi : PolyDecodable CliqueGraphRecognitionInstance := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have hc : PolyDecodable Certificate := polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-    (polyDecodable_list (polyDecodable_list polyDecodable_nat))
-  let V (q : List Bool × List Bool) :=
-    (bitDecode (α := CliqueGraphRecognitionInstance) q.1).isSome &&
-      (bitDecode (α := Certificate) q.2).isSome && t (delimit q.1 ++ q.2)
-  refine ⟨V, ?_, fun x w => ?_⟩
-  · have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-    have X := polyFirstFrame.comp hu
-    have W := polyAfterFrame.comp hu
-    have h := combine Bool.and (combine Bool.and (hi _ X) (hc _ W)) ((polyPack X W).comp ht)
-    refine polyFromRaw h fun ⟨x, w⟩ => ?_
-    have hq : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [hq, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      unframeBits_encode, V]
-  · cases hx : bitDecode (α := CliqueGraphRecognitionInstance) x with
-    | none => simp [V, hx]
-    | some i =>
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [V, hw]
-      | some c => simp [V, hx, hw, he _ _ (pack_decode hx hw)]
+  have h (n : ℕ) (E : List (ℕ × ℕ)) :
+      GraphColoring.Verification.ok n n E E = true ↔ WellFormed (n, E) :=
+    ⟨fun h => (GraphColoring.Verification.sound h).1, InducedPath.ok_self (K := n)⟩
+  have i := (Reads.self (α := Input)).fst
+  simpa only [h] using Checks.colour i.fst i.snd i.snd
 
 /-! ### Certificate size and membership -/
 
@@ -511,37 +354,27 @@ private theorem short {x : List Bool} {i : CliqueGraphRecognitionInstance} {w : 
       (Nat.size_le_size (h.2.1 a (hs.2 a ha)).le).trans hn)).trans
         (Nat.mul_le_mul_right _ (by omega))
   -- The domain is the first frame and each subsequent frame is a row.
-  change (((w.1 :: w.2).map bitEncode).map delimit).flatten.length ≤ _
-  rw [List.length_flatten]
-  refine (List.sum_le_length_nsmul _ (2 * B + 1) ?_).trans ?_
-  · intro l hl'
-    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hl'
-    obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
-    obtain ⟨r, hr', rfl⟩ := List.mem_map.mp hq
-    rw [length_delimit]
-    exact Nat.add_le_add_right (Nat.mul_le_mul_left _ (size r hr')) _
-  · simp only [List.length_map, List.length_cons, hl, smul_eq_mul, bound, Polynomial.eval_mul,
-      Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_C]
-    exact Nat.mul_le_mul_right _ (Nat.succ_le_succ hE)
+  change (bitEncode (w.1 :: w.2)).length ≤ _
+  apply (Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le size).trans
+  simp only [List.length_cons, hl, bound, Polynomial.eval_mul, Polynomial.eval_add,
+    Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_C]
+  exact Nat.mul_le_mul_right _ (Nat.succ_le_succ hE)
 
 /-- **CLIQUE GRAPH (clique graph recognition) belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem cliqueGraphRecognition_mem_NP :
     cliqueGraphRecognitionDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨V, hv, spec⟩ := verifier
-  refine ⟨bound, V, hv, fun x => ?_⟩
-  constructor
-  · intro h
-    unfold cliqueGraphRecognitionDec at h
-    cases hx : bitDecode (α := CliqueGraphRecognitionInstance) x with
-    | none => simp [hx] at h
-    | some i =>
-      simp only [hx, decide_eq_true_eq] at h
-      obtain ⟨w, hw, hd, hl, hr⟩ := complete h.1 h.2
-      exact ⟨bitEncode w, short hx hw hd hl hr,
-        (spec _ _).mpr ⟨i, w, hx, bitDecode_bitEncode _, h.1, hw⟩⟩
-  · rintro ⟨w, _, hw⟩
-    obtain ⟨i, c, hx, _, hi, hc⟩ := (spec x w).mp hw
-    simp [cliqueGraphRecognitionDec, hx, hi, sound hc]
+  classical
+  have hi : PolyDecodable CliqueGraphRecognitionInstance := polyDecodable_prod polyDecodable_nat
+    (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
+  have hc : PolyDecodable Certificate := polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+    (polyDecodable_list (polyDecodable_list polyDecodable_nat))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ CliqueGraphRecognitionFeasible i)
+    (check := fun i w => WellFormed i ∧ valid i w) hi hc bound (fun x => ?_)
+    (checksWellFormed.and checksValid) (fun _ _ h => ⟨h.1, sound h.2⟩) (fun x i hx h => ?_)
+  · cases hx : bitDecode (α := CliqueGraphRecognitionInstance) x <;>
+      simp [cliqueGraphRecognitionDec, hx]
+  · obtain ⟨w, hw, hd, hl, hr⟩ := complete h.1 h.2
+    exact ⟨w, ⟨h.1, hw⟩, short hx hw hd hl hr⟩
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueGraphRecognition
