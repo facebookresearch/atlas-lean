@@ -18,6 +18,8 @@ For pinned Frobenius algebra foundations in Mathlib, see [`Coalgebra.IsFrobenius
 - [Dunin-Barkowski–Orantin–Shadrin–Spitz equivalence of semisimple CohFTs and topological recursion](semisimple-cohft-and-topological-recursion-equivalence.md)
 - [Dubrovin–Zhang integrable hierarchy and polynomiality for semisimple Frobenius manifolds](dubrovin-zhang-hierarchy-for-semisimple-frobenius-manifolds.md)
 - [Isomonodromic deformations and Stokes matrices of Dubrovin's connection](isomonodromic-deformations-of-dubrovin-connection.md)
+- [Compatibility of the linear system in canonical frames and the Darboux–Egoroff equations](canonical-frame-system-and-darboux-egoroff-equations.md)
+- [Constant Stokes and connection matrices of the linear system in canonical frames](isomonodromy-of-the-canonical-frame-system.md)
 - [Reduction of $3$-dimensional semisimple Frobenius manifolds to the Painlevé VI equation](painleve-vi-from-three-dimensional-frobenius-manifolds.md)
 - [Coxeter orbit spaces and quantum cohomology of $\mathbb{P}^1$ as Frobenius manifolds](coxeter-orbit-spaces-and-quantum-cohomology-p1-example.md)
 - [Ancestor and descendant potentials of a CohFT and Givental's quantization formula](ancestors-descendants-and-givental-quantization.md)
