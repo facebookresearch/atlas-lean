@@ -9,13 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShopDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+public import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import Mathlib.Data.List.Chain
 import Mathlib.Data.List.OfFn
 
@@ -39,21 +39,28 @@ open MetaMathlibExt.Complexity.NPComplete.JobShopScheduling
 open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling
   (polyAddEq decodeNat_eq_of_decode size_decodeNat_le)
 open MetaMathlibExt.Complexity.NPComplete.MinimumEquivalentDigraph (length_encode_list_le)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Bits := List Bool
-
 /-! ### Enumerating all tasks with a certified index list -/
 
-private def covers (r jobs : Bits) : Bool :=
+/-- **Checking a list of indices against a table.** Let $r$ be a bit string that encodes a list
+$N$ of natural numbers and $x$ a bit string that encodes a list of rows, each a list of pairs of
+natural numbers. The check accepts $r$ and $x$ exactly when every positive entry $n$ of $N$ has
+its predecessor $n - 1$ in $N$, the number of rows lies in $N$, and every row is nonempty with its
+length in $N$. -/
+public def covers (r jobs : Bits) : Bool :=
   allF (fun R n => decide (decodeNat n = 0) ||
     anyF (fun u v => decide (decodeNat v + 1 = decodeNat u)) n R) r r &&
   anyF (fun xs n => frameCountEq n xs) jobs r &&
   allF (fun R row => frameLt [] row && anyF (fun xs n => frameCountEq n xs) row R) r jobs
 
-private def Covers (ns : List ℕ) (i : JobShopSchedulingInstance) : Prop :=
+/-- **A list of indices covering a job list.** A list $N$ of natural numbers covers the jobs of a
+job-shop instance when every positive entry $n$ of $N$ has its predecessor $n - 1$ in $N$, the
+number of jobs lies in $N$, and every job has at least one task and its number of tasks in $N$.
+Then $N$ contains every index of a job and every position of a task within its job. -/
+public def Covers (ns : List ℕ) (i : JobShopSchedulingInstance) : Prop :=
   (∀ n ∈ ns, n = 0 ∨ ∃ k ∈ ns, k + 1 = n) ∧ i.2.1.length ∈ ns ∧
     ∀ row ∈ i.2.1, 0 < row.length ∧ row.length ∈ ns
 
@@ -65,7 +72,7 @@ private theorem count_mem {α : Type} [BitstringEncoding α] {r xs : Bits} {ns :
   rw [Bool.eq_iff_iff]
   simp
 
-private theorem covers_iff {r jobs : Bits} {ns : List ℕ} {i : JobShopSchedulingInstance}
+public theorem covers_iff {r jobs : Bits} {ns : List ℕ} {i : JobShopSchedulingInstance}
     (hr : bitDecode r = some ns) (hj : bitDecode jobs = some i.2.1) :
     covers r jobs = true ↔ Covers ns i := by
   unfold covers
@@ -79,7 +86,7 @@ private theorem covers_iff {r jobs : Bits} {ns : List ℕ} {i : JobShopSchedulin
   simp only [Covers, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, List.any_eq_true,
     decide_eq_true_eq, and_assoc]
 
-private theorem mem_below {ns : List ℕ} {i : JobShopSchedulingInstance} (hc : Covers ns i)
+public theorem mem_below {ns : List ℕ} {i : JobShopSchedulingInstance} (hc : Covers ns i)
     {n : ℕ} (hn : n ∈ ns) (j : Fin n) : j.val ∈ ns := by
   suffices ∀ m ∈ ns, j.val ≤ m → j.val ∈ ns from this n hn j.isLt.le
   intro m
@@ -92,12 +99,16 @@ private theorem mem_below {ns : List ℕ} {i : JobShopSchedulingInstance} (hc : 
     obtain ⟨k, hk, he⟩ := (hc.1 _ h).resolve_left (Nat.succ_ne_zero _)
     exact ih (Nat.succ.inj he ▸ hk) (Nat.le_of_lt_succ hl)
 
-/-- Iterate over indices of `xs`, skipping out-of-range entries of `r`. -/
-private def allIx (P : Bits → Bits → Bool) (c r xs : Bits) : Bool :=
+/-- **A check on every index of a list.** Let $P$ be a check on pairs of bit strings and $c$ a bit
+string. Let $r$ be a bit string that encodes a list $N$ of natural numbers and $x$ a bit string that
+encodes a list $(a_0, \dots, a_{\ell - 1})$ whose indices $0, \dots, \ell - 1$ all lie in $N$. The
+check accepts exactly when $P$ accepts $c$ together with the binary encoding of $j$ for every index
+$j < \ell$; the entries of $N$ that are not indices of the list are skipped. -/
+public def allIx (P : Bits → Bits → Bool) (c r xs : Bits) : Bool :=
   allF (fun z j => !frameLt j (firstFrame z) ||
     P (afterFrame z) (encodeNat (decodeNat j))) (delimit xs ++ c) r
 
-private theorem allIx_iff {α : Type} [BitstringEncoding α] {r xs : Bits} {ns : List ℕ}
+public theorem allIx_iff {α : Type} [BitstringEncoding α] {r xs : Bits} {ns : List ℕ}
     {l : List α} (hr : bitDecode r = some ns) (hl : bitDecode xs = some l)
     (hm : ∀ j : Fin l.length, j.val ∈ ns) (P : Bits → Bits → Bool) (c : Bits) :
     allIx P c r xs = true ↔ ∀ j : Fin l.length, P c (encodeNat j) = true := by
@@ -109,20 +120,30 @@ private theorem allIx_iff {α : Type} [BitstringEncoding α] {r xs : Bits} {ns :
     ← imp_iff_not_or]
   exact ⟨fun h j => h j (hm j) j.isLt, fun h j _ hj => h ⟨j, hj⟩⟩
 
-private def allTasks (P : Bits → Bits → Bool) (c r jobs : Bits) : Bool :=
+/-- **A check on every task of a table.** Let $P$ be a check on pairs of bit strings and $c$ a bit
+string. Let $r$ be a bit string that encodes a list $N$ of natural numbers and $x$ a bit string
+that encodes a list of rows, each a list of pairs of natural numbers, such that every positive
+entry of $N$ has its predecessor in $N$, the number of rows lies in $N$, and every row is nonempty
+with its length in $N$. The check accepts exactly when $P$ accepts $c$ together with the key of
+every task, the key of the entry at position $k$ of row $j$ being the self-delimiting binary
+encoding of $j$ followed by the binary encoding of $k$. -/
+public def allTasks (P : Bits → Bits → Bool) (c r jobs : Bits) : Bool :=
   allIx (fun z j => allIx (fun y k => P (afterFrame y) (delimit (firstFrame y) ++ k))
     (delimit j ++ afterFrame (afterFrame z)) (firstFrame z)
     (frameAt j (firstFrame (afterFrame z)))) (delimit r ++ (delimit jobs ++ c)) r jobs
 
-private def key {i : JobShopSchedulingInstance} (t : Task i) : Bits :=
+/-- **The key of a task.** In a job-shop instance, the key of the task at position $k$ of job $j$ is
+the bit string made of the self-delimiting binary encoding of $j$ followed by the binary encoding
+of $k$. -/
+public def key {i : JobShopSchedulingInstance} (t : Task i) : Bits :=
   delimit (encodeNat t.1) ++ encodeNat t.2
 
-private theorem readAt {α : Type} [BitstringEncoding α] {xs : Bits} {l : List α}
+public theorem readAt {α : Type} [BitstringEncoding α] {xs : Bits} {l : List α}
     (hl : bitDecode xs = some l) (j : Fin l.length) :
     bitDecode (α := α) (frameAt (encodeNat j) xs) = some (l.get j) := by
   simpa using frameAt_decode hl (j := encodeNat j) (by simp)
 
-private theorem allTasks_iff {r jobs : Bits} {ns : List ℕ} {i : JobShopSchedulingInstance}
+public theorem allTasks_iff {r jobs : Bits} {ns : List ℕ} {i : JobShopSchedulingInstance}
     (hr : bitDecode r = some ns) (hj : bitDecode jobs = some i.2.1) (hc : Covers ns i)
     (P : Bits → Bits → Bool) (c : Bits) :
     allTasks P c r jobs = true ↔ ∀ t : Task i, P c (key (i := i) t) = true := by
@@ -132,7 +153,7 @@ private theorem allTasks_iff {r jobs : Bits} {ns : List ℕ} {i : JobShopSchedul
   rw [allIx_iff hr (readAt hj j) (mem_below hc (hc.2.2 _ (List.get_mem _ _)).2)]
   simp only [firstFrame_delimit, afterFrame_delimit, key]
 
-private theorem polyAllIx {P : Bits → Bits → Bool}
+public theorem polyAllIx {P : Bits → Bits → Bool}
     (hp : ∀ {c j : Bits → Bits}, IsPolyTime c → IsPolyTime j → IsPolyTime fun s => P (c s) (j s))
     {c r xs : Bits → Bits} (hc : IsPolyTime c) (hr : IsPolyTime r) (hx : IsPolyTime xs) :
     IsPolyTime fun s => allIx P (c s) (r s) (xs s) := by
@@ -144,7 +165,7 @@ private theorem polyAllIx {P : Bits → Bits → Bool}
   exact combine Bool.or (polyNotB (polyFrameLt polyAfterFrame (polyFirstFrame.comp polyFirstFrame)))
     (hp (polyFirstFrame.comp polyAfterFrame) (polyAfterFrame.comp hn))
 
-private theorem polyAllTasks {P : Bits → Bits → Bool}
+public theorem polyAllTasks {P : Bits → Bits → Bool}
     (hp : ∀ {c t : Bits → Bits}, IsPolyTime c → IsPolyTime t → IsPolyTime fun s => P (c s) (t s))
     {c r jobs : Bits → Bits} (hc : IsPolyTime c) (hr : IsPolyTime r) (hj : IsPolyTime jobs) :
     IsPolyTime fun s => allTasks P (c s) (r s) (jobs s) := by
@@ -156,7 +177,7 @@ private theorem polyAllTasks {P : Bits → Bits → Bool}
   intro y k hy hk
   exact hp (hy.comp polyAfterFrame) (polyPack (hy.comp polyFirstFrame) hk)
 
-private theorem polyCovers {r jobs : Bits → Bits} (hr : IsPolyTime r) (hj : IsPolyTime jobs) :
+public theorem polyCovers {r jobs : Bits → Bits} (hr : IsPolyTime r) (hj : IsPolyTime jobs) :
     IsPolyTime fun s => covers (r s) (jobs s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
@@ -492,5 +513,18 @@ public theorem threeProcessorEqualLengthJobShop_mem_NP :
         simp only [verify, hx, hr, Option.isSome_some, Bool.true_and] at h
         obtain ⟨hm, hd, hc, hv⟩ := (check_iff hx hr _).mp h
         exact sound hm hd hc hv
+
+-- The key of a task, unfolded, for use outside this module.
+@[nolint docBlame]
+public theorem key_eq {i : JobShopSchedulingInstance} (t : Task i) :
+    key t = delimit (encodeNat t.1) ++ encodeNat t.2 := by
+  unfold key
+  rfl
+
+-- The covering condition, unfolded, for use outside this module.
+@[nolint docBlame]
+public theorem Covers_iff (ns : List ℕ) (i : JobShopSchedulingInstance) :
+    Covers ns i ↔ (∀ n ∈ ns, n = 0 ∨ ∃ k ∈ ns, k + 1 = n) ∧ i.2.1.length ∈ ns ∧
+      ∀ row ∈ i.2.1, 0 < row.length ∧ row.length ∈ ns := Iff.rfl
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShop
