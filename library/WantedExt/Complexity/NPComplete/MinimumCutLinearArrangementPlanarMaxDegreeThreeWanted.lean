@@ -27,13 +27,11 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementWanted
+public import CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementPlanarMaxDegreeThreeDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumCutLinearArrangementPlanarMaxDegreeThree
-
-open MetaMathlibExt.Complexity.NPComplete.MinimumCutLinearArrangement
-  (MinimumCutLinearArrangementInstance MinimumCutLinearArrangementFeasible)
 
 /-!
 # MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) for planar graphs of maximum degree 3 is NP-complete
@@ -61,33 +59,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). The definitions are in
+`CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementPlanarMaxDegreeThreeDefs`, and
+membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementPlanarMaxDegreeThreeMemNP`.
 -/
-
-open Classical in
-/-- Well-formedness of an instance: the parent's (the edge list describes a simple graph on
-`0, ..., n - 1`, and `0 < K`), and the graph is planar with every vertex degree at most `3`. -/
-def WellFormed (i : MinimumCutLinearArrangementInstance) : Prop :=
-  MinimumCutLinearArrangement.WellFormed i ∧
-    (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1).IsPlanar ∧
-      ∀ v, (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1).degree v ≤ 3
-
-open Classical in
-/-- MINIMUM CUT LINEAR ARRANGEMENT for planar graphs of maximum degree 3 as a decision problem
-over bitstrings. -/
-noncomputable def minimumCutLinearArrangementPlanarMaxDegreeThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumCutLinearArrangementInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumCutLinearArrangementFeasible i)
-  | none => false
-
-/-- **MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) for planar graphs of maximum degree 3 belongs to
-NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted minimumCutLinearArrangementPlanarMaxDegreeThree_mem_NP :
-    minimumCutLinearArrangementPlanarMaxDegreeThreeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) for planar graphs of maximum degree
 3.** The reduction is polynomial-time and preserves the decision on every bit string.
