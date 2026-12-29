@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Nat.Nth
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
 public import MathlibExt.NumberTheory.OppermannCyclicNumbers
 public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 
@@ -513,14 +514,17 @@ private abbrev prodChar {p q : ℕ} (f : DirichletCharacter ℂ p) (g : Dirichle
     DirichletCharacter ℂ (p * q) :=
         changeLevel (p.dvd_mul_right q) f * changeLevel (q.dvd_mul_left p) g
 
-private lemma prodChar_apply {p q : ℕ} (f : DirichletCharacter ℂ p) (g : DirichletCharacter ℂ q)
+/-- For complex Dirichlet characters of levels `p` and `q`, the product of their lifts to
+level `p * q` evaluates at every natural number to the product of their original values,
+even when the argument is not coprime to `p * q`. -/
+public lemma prodChar_apply {p q : ℕ} (f : DirichletCharacter ℂ p) (g : DirichletCharacter ℂ q)
     (n : ℕ) :
-    prodChar f g n = f n * g n := by
+    (changeLevel (p.dvd_mul_right q) f * changeLevel (q.dvd_mul_left p) g) n = f n * g n := by
   by_cases h : n.Coprime (p * q)
   · have hn : IsCoprime (n : ℤ) (p * q : ℕ) := by exact_mod_cast (Nat.isCoprime_iff_coprime.mpr h)
     have hf := f.changeLevel_eq_cast_of_dvd' (p.dvd_mul_right q) hn
     have hg := g.changeLevel_eq_cast_of_dvd' (q.dvd_mul_left p) hn
-    simpa [prodChar, MulChar.mul_apply] using congrArg₂ (· * ·) hf hg
+    simpa [MulChar.mul_apply] using congrArg₂ (· * ·) hf hg
   · have hnot {m : ℕ} (h : ¬ n.Coprime m) : ¬ IsUnit (n : ZMod m) := by
       simpa [ZMod.isUnit_iff_coprime] using h
     rw [MulChar.map_nonunit _ (hnot h)]
@@ -595,7 +599,7 @@ public lemma pair_prod {p q : ℕ} (f : DirichletCharacter ℂ p) (g : Dirichlet
   obtain ⟨hpos, hle⟩ := four_factor u v t hu' hv' ht.le ht'
   change 1 ≤ ‖(1 - (r.val : ℂ) ^ (- (s : ℂ)))⁻¹ * (1 - f r.val * _)⁻¹ *
     (1 - g r.val * _)⁻¹ * (1 - prodChar f g r.val * _)⁻¹‖
-  rw [prodChar_apply, he, hu, hv]
+  rw [prodChar, prodChar_apply, he, hu, hv]
   have hid : (1 - (t : ℂ))⁻¹ * (1 - (u : ℂ) * t)⁻¹ * (1 - (v : ℂ) * t)⁻¹ *
       (1 - (u : ℂ) * v * t)⁻¹ = (((1 - t) * (1 - u * t) * (1 - v * t) *
           (1 - u * v * t) : ℝ) : ℂ)⁻¹ := by
