@@ -21,14 +21,14 @@ A sound expansion has separate pages for:
    is checked classically and output $0$ means that $N$ is prime, so these branches contribute no error.
 4. **Conclusion.** The whole procedure is correct with probability at least $2/3$ for every $N > 1$.
 
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
+The effective lower bound for $\varphi(r)/r$ has a page: [$\tau(N) = \min(1/3, 1/(10\log\log N))$ works](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/explicit-lower-bound-for-totient-ratio.md). A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
 
 - Proof prerequisite: Success stability of phase estimation/period finding under approximate gates.
 - Proof prerequisite: Non-asymptotic Shor per-outcome bound with explicit constant $c_0$ and threshold $N_0$.
-- Statement prerequisite: Effective lower bound for $\varphi(r)/r$ valid for all $r \ge 3$.
 
 ## Proof depends on
 
+- [An explicit lower bound for φ(r)/r](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/explicit-lower-bound-for-totient-ratio.md)
 - [Lower bound on the units that give a factor in Shor's reduction, as a statement](shor-s-reduction-of-factoring-to-order-finding/card-units-good-for-factoring-ge.md)
 - [BQP error reduction](../../../TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bqp-error-reduction.md)
 
