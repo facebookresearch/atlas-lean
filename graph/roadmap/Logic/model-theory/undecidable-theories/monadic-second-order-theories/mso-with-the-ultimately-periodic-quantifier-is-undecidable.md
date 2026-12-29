@@ -11,7 +11,7 @@ Satisfiability over $\omega$-words of monadic second-order logic extended by a q
 
 ## Proof depends on
 
-- [Undecidability of the full MSO+U theory of the natural-number order](the-mso-u-theory-of-the-natural-numbers-with.md): the undecidability that is transferred.
+- [Undecidability of the full MSO+U theory of the natural-number order](mso-u-theory-of-the-naturals-is-undecidable.md): the undecidability that is transferred.
 - [The unbounding quantifier and the unbounded gaps predicate are effectively equivalent](mso-u-and-u1-effective-equivalence.md): the translation from MSO+U to MSO+$\mathsf U_1$ transfers the undecidability.
 - [Unbounded consecutive gaps are definable in MSO+P](unbounded-gaps-definable-in-mso-p.md): the definition used to turn sentences with the unbounded gaps predicate into MSO+P sentences.
 
