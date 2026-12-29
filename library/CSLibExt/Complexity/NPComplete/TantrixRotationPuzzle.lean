@@ -230,11 +230,6 @@ private theorem bitAt_eq {k : Kind} {r : Site → Rot} (h : tailsFit k r) (a : A
   rw [bitAt, read_port h a]
   cases decodeColor (codec k a) (innerColor k a (r (site a 0))) <;> rfl
 
-private theorem port_eq {k : Kind} {r : Site → Rot} (h : localFits k r) (a : Arm) :
-    port r a = (!(bitAt r a)).toNat := by
-  have ht := ((local_split k r).mp h).2
-  rw [bitAt_eq ht, read_port ht]
-
 private theorem signature_of_fits {k : Kind} {r : Site → Rot} (h : localFits k r) :
     signature k (bitAt r 0) (bitAt r 1) (bitAt r 2) (bitAt r 3) := by
   obtain ⟨⟨hc, h₀, h₁⟩, ht⟩ := (local_split k r).mp h

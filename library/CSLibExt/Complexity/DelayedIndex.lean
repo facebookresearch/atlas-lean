@@ -96,11 +96,6 @@ private theorem mem_samples (k : ℕ) (x : Word) : x ∈ samples k ↔ x.length 
   | succ k ih => cases x with
     | nil => simp [samples]
     | cons b x => cases b <;> simp [samples,List.mem_map,ih]
-private theorem sample_count (k : ℕ) : (samples k).length+1 = 2^(k+1) := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp only [samples,List.length_cons,List.length_append,List.length_map]
-                 rw [Nat.pow_succ,←ih]; omega
 private def first (ok : ℕ → Bool) : ℕ → ℕ
   | 0 => 0
   | k+1 => let j := first ok k; if j < k then j else if ok k then k else k+1
