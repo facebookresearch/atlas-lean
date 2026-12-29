@@ -622,15 +622,6 @@ private theorem one_le_normSq_inv_sub {s t : ℂ}
   simp only [sub_re, sub_im, pow_two] at h2 ⊢
   exact h2
 
-private theorem one_le_norm_of_one_le_normSq {x : ℂ} (hx : 1 ≤ normSq x) :
-    1 ≤ ‖x‖ := by
-  rw [normSq_eq_norm_sq] at hx
-  by_contra hlt
-  rw [not_le] at hlt
-  have hsq : ‖x‖ ^ 2 < (1 : ℝ) ^ 2 :=
-    (sq_lt_sq₀ (norm_nonneg x) zero_le_one).mpr hlt
-  nlinarith [hsq, hx]
-
 private theorem prod_eq_denom (z : ℂ) (n : ℕ) (hn : HurwitzLegal z (n + 1)) :
     ∏ j ∈ Finset.range (n + 1), hurwitzIter z (j + 1) =
       hurwitzIter z (n + 1) * hurwitzQ z n + (hurwitzPQ z n).1.2 := by
@@ -757,7 +748,7 @@ private theorem separated_dist (z : ℂ) (n : ℕ) (hn : HurwitzLegal z (n + 1))
       hfar
     have hiter : hurwitzIter z (n + 2) = (hurwitzIter z (n + 1) - hurwitzDigit z (n + 1))⁻¹ := rfl
     rw [hweq, hiter]
-    exact one_le_norm_of_one_le_normSq hgeom
+    exact Complex.one_le_normSq_iff.mp hgeom
 
 end norm_sub_hurwitz_convergent_le
 
