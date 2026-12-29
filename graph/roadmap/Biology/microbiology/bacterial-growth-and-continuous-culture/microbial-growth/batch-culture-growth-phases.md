@@ -35,7 +35,12 @@ it is an empirical curve, with no death phase and no mechanism for the lag. The
 [conservation law and implicit trajectory](batch-monod-conservation-and-implicit-solution.md), gives a substrate-limited
 approach to a stationary biomass, with no death term and no lag.
 
-A good expansion still states a model of batch growth from a refereed source, with a substrate-limited growth term for the
+The page on [batch Monod growth with a first-order death rate](batch-monod-growth-with-death.md), a model chosen there and
+not taken from a source, derives, when the initial per-capita rate $\mu(S_0)-k_d$ is positive, an exponential growth phase in the regime in
+which the substrate is large compared with the half-saturation constant and an interior maximum of the live biomass;
+otherwise the biomass has its maximum at $t=0$ and no growth phase. In both cases the decline is exponential in the
+sense that $\frac1t\log X(t)$ converges to a negative rate. A good
+expansion still states a model of batch growth from a refereed source, with a substrate-limited growth term for the
 transition into the stationary phase and a death term, its parameters and their domains, and derives in the model the
 exponential phase as the regime of constant per-capita growth rate. The lag phase needs its own mechanism in such a
 model; a model that does not represent it says nothing about it.
