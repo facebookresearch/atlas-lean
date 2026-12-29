@@ -46,14 +46,6 @@ private lemma Full.grown {Ω : Type*} (q : Propagation) (i) (W : ℕ → Ω → 
 private lemma fresh_grown {Ω : Type*} (q : Propagation) (i) (W : ℕ → Ω → Square) (n ω) :
     grow q i W (n + 2) ω = fresh q (grow q i W (n + 1) ω) (W (n + 1) ω) := rfl
 
-private lemma measurable_kids (q : Propagation) : Measurable (fun z : unitInterval × Fin 2 =>
-    kids q z.1 z.2) := by
-  apply measurable_from_prod_countable_left; intro i
-  exact Measurable.ite (measurableSet_lt measurable_subtype_coe
-    (measurable_const (a := q i s(0, 0)))) measurable_const
-    (Measurable.ite (measurableSet_lt measurable_subtype_coe
-      (measurable_const (a := q i s(0, 0) + q i s(0, 1)))) measurable_const measurable_const)
-
 private def encodeTree : Tree₂ → ℕ
   | .nil => 0
   | .node i l r => (Nat.pair i.val (Nat.pair (encodeTree l) (encodeTree r))).succ

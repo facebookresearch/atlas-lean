@@ -196,7 +196,7 @@ private lemma integrable_finite_draw {A B : Type*} [MeasurableSpace A] {μ : Mea
   exact ae_of_all _ fun a =>
     Finset.single_le_sum (fun b _ => norm_nonneg (f b)) (Finset.mem_univ (V a))
 
-private lemma measurable_kids (q : Propagation) : Measurable (fun z : unitInterval × Fin 2 =>
+lemma measurable_kids (q : Propagation) : Measurable (fun z : unitInterval × Fin 2 =>
     kids q z.1 z.2) := by
   apply measurable_from_prod_countable_left; intro i
   exact Measurable.ite (measurableSet_lt measurable_subtype_coe

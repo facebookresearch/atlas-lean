@@ -32,14 +32,14 @@ private noncomputable def leafIndex (m : ℕ) (u : unitInterval) : ℕ :=
 private lemma leafIndex_lt {m : ℕ} (hm : 0 < m) (u : unitInterval) : leafIndex m u < m :=
   (min_le_right ..).trans_lt (by omega)
 
-private lemma integrable_gate {A : Type*} [MeasurableSpace A] {μ : Measure A} [IsFiniteMeasure μ]
+lemma integrable_gate {A : Type*} [MeasurableSpace A] {μ : Measure A} [IsFiniteMeasure μ]
     {p : A → Prop} [DecidablePred p] (hp : MeasurableSet {x | p x}) (a : ℝ) :
     Integrable (fun x => if p x then a else 0) μ := by
-  apply Integrable.of_bound
-    (Measurable.ite hp measurable_const measurable_const).aestronglyMeasurable ‖a‖
-  exact ae_of_all _ fun x => by split_ifs <;> simp
+  convert (integrable_const (μ := μ) a).indicator hp using 1
+  ext x
+  simp [Set.indicator_apply]
 
-private lemma uniform_threshold (p : ℝ) (hp : p ∈ Icc (0 : ℝ) 1) :
+lemma uniform_threshold (p : ℝ) (hp : p ∈ Icc (0 : ℝ) 1) :
     (∫ v : unitInterval, if (v : ℝ) < p then (1 : ℝ) else 0) = p := by
   let x : unitInterval := ⟨p, hp⟩
   change (∫ v : unitInterval, (Iio x).indicator (fun _ => (1 : ℝ)) v) = p
@@ -83,7 +83,7 @@ private lemma uniform_index_avg {m : ℕ} (hm : 0 < m) (f : ℕ → ℝ) :
   · intro k _
     exact integrable_gate (measurableSet_eq_fun hmeas measurable_const) _
 
-private lemma sum_pairs (f : Sym2 (Fin 2) → ℝ) :
+lemma sum_pairs (f : Sym2 (Fin 2) → ℝ) :
     ∑ s, f s = f s(0, 0) + f s(0, 1) + f s(1, 1) := by
   have h : (Finset.univ : Finset (Sym2 (Fin 2))) = {s(0, 0), s(0, 1), s(1, 1)} := by decide
   rw [h]
@@ -93,7 +93,7 @@ private lemma sum_pairs (f : Sym2 (Fin 2) → ℝ) :
 
 private abbrev Propagation := Fin 2 → Sym2 (Fin 2) → ℝ
 
-private lemma prob_bounds {q : Propagation} (hq : ∀ i s, 0 ≤ q i s)
+lemma prob_bounds {q : Fin 2 → Sym2 (Fin 2) → ℝ} (hq : ∀ i s, 0 ≤ q i s)
     (hsum : ∀ i, ∑ s, q i s = 1) (i : Fin 2) :
     q i s(0, 0) ∈ Icc (0 : ℝ) 1 ∧ q i s(0, 0) + q i s(0, 1) ∈ Icc (0 : ℝ) 1 := by
   have h := hsum i

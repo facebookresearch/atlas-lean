@@ -16,6 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
+import Domains.Biology.Phylogenetics.TypedCherryStrongLaw.SplitNoise
 import Mathlib.Data.List.GetD
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.Prod
@@ -187,39 +188,15 @@ def CherriesCommunicate (q : Fin 2 → Sym2 (Fin 2) → ℝ) : Prop :=
   ∀ a b : Fin 2 × Sym2 (Fin 2),
     Relation.ReflTransGen (fun x y : Fin 2 × Sym2 (Fin 2) => y.1 ∈ x.2 ∧ 0 < q y.1 y.2) a b
 
-open Set
-
-
 private noncomputable def leafIndex (m : ℕ) (u : unitInterval) : ℕ :=
   min ⌊(u : ℝ) * m⌋₊ (m - 1)
 
 private lemma leafIndex_lt {m : ℕ} (hm : 0 < m) (u : unitInterval) : leafIndex m u < m :=
   (min_le_right ..).trans_lt (by omega)
 
-private lemma integrable_gate {A : Type*} [MeasurableSpace A] {μ : Measure A} [IsFiniteMeasure μ]
-    {p : A → Prop} [DecidablePred p] (hp : MeasurableSet {x | p x}) (a : ℝ) :
-    Integrable (fun x => if p x then a else 0) μ := by
-  apply Integrable.of_bound
-    (Measurable.ite hp measurable_const measurable_const).aestronglyMeasurable ‖a‖
-  exact ae_of_all _ fun x => by split_ifs <;> simp
-
-private lemma uniform_threshold (p : ℝ) (hp : p ∈ Icc (0 : ℝ) 1) :
-    (∫ v : unitInterval, if (v : ℝ) < p then (1 : ℝ) else 0) = p := by
-  let x : unitInterval := ⟨p, hp⟩
-  change (∫ v : unitInterval, (Iio x).indicator (fun _ => (1 : ℝ)) v) = p
-  simp [Measure.real, ENNReal.toReal_ofReal hp.1, x]
-
 private lemma uniform_index_avg {m : ℕ} (hm : 0 < m) (f : ℕ → ℝ) :
     (∫ u : unitInterval, f (leafIndex m u)) = (∑ k ∈ Finset.range m, f k) / m :=
   (typed_split_draw_laws (fun _ _ => 0) m hm).1 f
-
-private lemma sum_pairs (f : Sym2 (Fin 2) → ℝ) :
-    ∑ s, f s = f s(0, 0) + f s(0, 1) + f s(1, 1) := by
-  have h : (Finset.univ : Finset (Sym2 (Fin 2))) = {s(0, 0), s(0, 1), s(1, 1)} := by decide
-  rw [h]
-  simp [Finset.sum_insert, add_assoc, show s((0 : Fin 2), 0) ≠ s(0, 1) by decide,
-    show s((0 : Fin 2), 0) ≠ s(1, 1) by decide, show s((0 : Fin 2), 1) ≠ s(1, 1) by decide]
-
 
 private lemma branch_ne_nil {T : BinaryTree (Fin 2)} (h : T ≠ .nil) (k) (a b : Fin 2) :
     branchAt T k a b ≠ .nil := by
@@ -346,16 +323,6 @@ private lemma history_eq_leaves {Ω : Type*} (q : Propagation) (i : Fin 2) (W : 
 
 private abbrev zeros (L : LeafList) : ℝ := (L.count 0 : ℝ)
 private def childrenMean (q : Propagation) (i : Fin 2) := 2 * q i s(0, 0) + q i s(0, 1)
-
-private lemma prob_bounds {q : Propagation} (hq : ∀ i s, 0 ≤ q i s)
-    (hsum : ∀ i, ∑ s, q i s = 1) (i : Fin 2) :
-    q i s(0, 0) ∈ Icc (0 : ℝ) 1 ∧ q i s(0, 0) + q i s(0, 1) ∈ Icc (0 : ℝ) 1 := by
-  have h := hsum i
-  rw [sum_pairs] at h
-  have h0 := hq i s(0, 0)
-  have h1 := hq i s(0, 1)
-  have h2 := hq i s(1, 1)
-  exact ⟨⟨h0, by linarith⟩, ⟨by linarith, by linarith⟩⟩
 
 private lemma bounded_zeros_next (q : Propagation) (L : LeafList) (hL : 0 < L.length) (z) :
     ‖zeros (nextLeaves q L z)‖ ≤ L.length + 1 := by
