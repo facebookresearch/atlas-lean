@@ -10,19 +10,23 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapy
+public import Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapyWeakSolutionBoundedHolder
 
 /-!
 # Well-posedness and optimal therapy for a non-local Cahn–Hilliard tumour model
 
 Fornoni's theorems on the non-local Cahn–Hilliard tumour model of
 `Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapy`: local maximal `Lᵖ_ρ` regularity
-with a blow-up alternative (Theorem 3.10), boundedness and Hölder continuity of weak solutions
-(Propositions 4.1, 4.4, 4.5), global maximal regularity (Theorem 4.7), strong well-posedness and
-Lipschitz dependence on the data (Theorems 4.8 and 4.11), existence of an optimal therapy
-(Theorem 5.2), Fréchet differentiability of the control-to-state map (Theorems 5.3 and 5.5),
-well-posedness of the adjoint system (Theorem 5.7) and the first-order variational inequality
-(Theorem 5.9). Its explicit projection form is proved in the model's module
+with a blow-up alternative (Theorem 3.10), global maximal regularity (Theorem 4.7), strong
+well-posedness and Lipschitz dependence on the data (Theorems 4.8 and 4.11), existence of an
+optimal therapy (Theorem 5.2), Fréchet differentiability of the control-to-state map (Theorems 5.3
+and 5.5), well-posedness of the adjoint system (Theorem 5.7) and the first-order variational
+inequality (Theorem 5.9). Its explicit projection form is proved in the model's module
 (`ControlProblem.optimalityVI_iff_projection`).
+
+Boundedness and Hölder continuity of weak solutions, `weak_solution_bounded_holder`
+(Propositions 4.1, 4.4 and 4.5), is proved in
+`Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapyWeakSolutionBoundedHolder`.
 
 Throughout, `Ω = {ρΩ < 0}` is a bounded connected `C²` domain of `ℝᴺ`, `N ∈ {2, 3}`, and
 `T > 0`. Solutions are encoded variationally (`Model.IsStateSolution`), with the Neumann
@@ -34,7 +38,7 @@ data" is quantified before the solutions it bounds.
 
 * M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard tumour
   growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, Theorems
-  3.10, 4.7, 4.8, 4.11, 5.2, 5.3, 5.5, 5.7, 5.9 and Propositions 4.1, 4.4, 4.5.
+  3.10, 4.7, 4.8, 4.11, 5.2, 5.3, 5.5, 5.7 and 5.9.
 -/
 
 open MeasureTheory Set Filter Topology Function
@@ -77,37 +81,6 @@ public theorem_wanted exists_unique_maximal_regular_solution (M : Model N) (ρΩ
           ∀ᵐ z ∂(cylinder M.Ω τ), φ'.val z.1 z.2 = φ.val z.1 z.2 ∧ σ'.val z.1 z.2 = σ.val z.1 z.2) ∧
       (tplus = M.T ∨ (tplus < M.T ∧ Tendsto (fun t => wspNorm s p M.Ω (φ.val t) (φ.grad t) +
         wspNorm s p M.Ω (σ.val t) (σ.grad t)) (𝓝[<] tplus) (𝓝 ⊤)))
-
-/-- **Boundedness and Hölder continuity of weak solutions** (Fornoni, Propositions 4.1, 4.4 and
-4.5). Assume `N ∈ {2, 3}`, `Ω = {ρΩ < 0}` is a bounded connected `C²` domain, `T > 0`,
-hypotheses A1–A7, B7 (`P` bounded), no chemotaxis (`χ = 0`), controls `u, v ∈ L^∞(Q_T)` and
-initial data `φ₀, σ₀ ∈ L^∞(Ω)` (so A8 and A9 hold). Then there is `C₀` with `|φ| ≤ C₀` and
-`|σ| ≤ C₀` a.e. on `Q_T` for every weak solution `(φ, μ, σ)` on `(0, T)`
-(`Model.IsWeakSolution`); and for every `δ ∈ (0, T)` there are `C` and `β ∈ (0, 1)` such that
-every weak solution agrees a.e. on `Q_T` with functions `φ', σ'` satisfying
-`|φ'(t, x) - φ'(s, y)| + |σ'(t, x) - σ'(s, y)| ≤ C (‖x - y‖^β + |t - s|^{β/2})` for all
-`t, s ∈ [δ, T]` and `x, y ∈ Ω̄`. The Hölder estimate is stated away from `t = 0`, since
-`L^∞` initial data need not be continuous.
-
-Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
-tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-Propositions 4.1, 4.4 and 4.5. -/
-public theorem_wanted weak_solution_bounded_holder (M : Model N) (ρΩ : (ℝ^N) → ℝ)
-    (hN : N = 2 ∨ N = 3) (hΩ : IsC2Domain M.Ω ρΩ) (hT : 0 < M.T)
-    (hM : M.StandingHypotheses) (hB7 : M.B7) (hχ : M.χ = 0) {u v : ℝ → (ℝ^N) → ℝ}
-    (hu : MemLp (uncurry u) ⊤ (cylinder M.Ω M.T)) (hv : MemLp (uncurry v) ⊤ (cylinder M.Ω M.T))
-    {φ₀ σ₀ : (ℝ^N) → ℝ} (hφ₀ : MemLp φ₀ ⊤ (volume.restrict M.Ω))
-    (hσ₀ : MemLp σ₀ ⊤ (volume.restrict M.Ω)) :
-    (∃ C₀ : ℝ, ∀ (φ μ σ : ℝ → (ℝ^N) → ℝ) (Dφ Dμ Dσ : ℝ → (ℝ^N) → ℝ^N),
-      M.IsWeakSolution u v φ₀ σ₀ φ μ σ Dφ Dμ Dσ →
-      ∀ᵐ z ∂(cylinder M.Ω M.T), |φ z.1 z.2| ≤ C₀ ∧ |σ z.1 z.2| ≤ C₀) ∧
-    ∀ δ : ℝ, 0 < δ → δ < M.T → ∃ C β : ℝ, 0 < β ∧ β < 1 ∧
-      ∀ (φ μ σ : ℝ → (ℝ^N) → ℝ) (Dφ Dμ Dσ : ℝ → (ℝ^N) → ℝ^N),
-      M.IsWeakSolution u v φ₀ σ₀ φ μ σ Dφ Dμ Dσ →
-      ∃ φ' σ' : ℝ → (ℝ^N) → ℝ,
-        (∀ᵐ z ∂(cylinder M.Ω M.T), φ' z.1 z.2 = φ z.1 z.2 ∧ σ' z.1 z.2 = σ z.1 z.2) ∧
-        ∀ t ∈ Icc δ M.T, ∀ s ∈ Icc δ M.T, ∀ x ∈ closure M.Ω, ∀ y ∈ closure M.Ω,
-          |φ' t x - φ' s y| + |σ' t x - σ' s y| ≤ C * (‖x - y‖ ^ β + |t - s| ^ (β / 2))
 
 /-- **Global maximal regularity** (Fornoni, Theorem 4.7). Assume `N ∈ {2, 3}`,
 `Ω = {ρΩ < 0}` is a bounded connected `C²` domain, `T > 0`, hypotheses A1–A7, B1, B2, B3–B4,
