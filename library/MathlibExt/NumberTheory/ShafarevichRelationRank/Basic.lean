@@ -23,67 +23,36 @@ limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.NumberTheory.ShafarevichRelationRank` — shafarevich_relation_rank_bound (manifest `manifests/problems/shafarevich_relation_rank_bound.toml`, rev 1, submitter Kim Morrison, status active) —
+38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.NumberTheory.ShafarevichRelationRank` —
+shafarevich_relation_rank_bound (manifest
+`manifests/problems/shafarevich_relation_rank_bound.toml`, rev 1, submitter Kim Morrison, status
+active) —
 distributed under the Apache License, Version 2.0. lean-eval ships no
 `NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
 into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.NumberTheory.ShafarevichRelationRankWanted` namespace. Mathematical
-statements are unchanged. Source: D. C. Mayer, *New number fields with known p-class tower*, Tatra Mt. Math. Publ. 64 (2015), 21–57 (Theorem 5.1, S=∅; arXiv:1510.00565); H. Koch, *Galois Theory of p-Extensions*, Springer 2002 (Theorems 11.5 and 11.8); I. R. Shafarevich, *Extensions with prescribed ramification points* (1963). Lean hypothesis: https://github.com/logical-intelligence/erdos-unit-distance (Hyp_ShafarevichRelationRankBound).
+and placed the declarations in the `MathlibExt.NumberTheory.ShafarevichRelationRankWanted`
+namespace. Mathematical
+statements are unchanged. Source: D. C. Mayer, *New number fields with known p-class tower*, Tatra
+Mt. Math. Publ. 64 (2015), 21–57 (Theorem 5.1, S=∅; arXiv:1510.00565); H. Koch, *Galois Theory of
+p-Extensions*, Springer 2002 (Theorems 11.5 and 11.8); I. R. Shafarevich, *Extensions with
+prescribed ramification points* (1963). Lean hypothesis:
+https://github.com/logical-intelligence/erdos-unit-distance (Hyp_ShafarevichRelationRankBound).
+Additional changes: moved the trusted definitions and statement to MathlibExt and supplied
+a proof, retaining the original names and statements.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib
+
+/-!
+# The maximal unramified pro-p extension and its ranks
+-/
 
 @[expose] public section
 
-namespace MathlibExt.NumberTheory.ShafarevichRelationRankWanted
-namespace NumberTheory
-
-/-!
-# Shafarevich's relation-rank bound
-
-`shafarevich_relation_rank_bound` bounds the relation rank of the Galois group
-`G = Gal(F^{un,p}/F)` of the maximal unramified pro-`p` extension of a number
-field `F`, for odd `p`:
-
-```
-r(G) ≤ d(G) + (r₁ + r₂ - 1) + δ_p(F),
-```
-
-where `d(G)` is the generator rank, `r(G) = dim_{𝔽_p} H²(G; 𝔽_p)` the relation
-rank, `r₁`/`r₂` the number of real/complex places of `F`, and `δ_p(F) = 1` iff
-`F` contains a primitive `p`-th root of unity. The bound also asserts that
-`r(G)` is finite (`H2Finite`).
-
-References: D. C. Mayer, *New number fields with known p-class tower*, Theorem
-5.1 with `S = ∅`; H. Koch, *Galois Theory of p-Extensions*, Theorems 11.5 and
-11.8; Shafarevich (1963).
-
-This is the second of the two external inputs of Logical Intelligence's
-formalization of the disproof of Erdős's unit-distance conjecture
-(<https://github.com/logical-intelligence/erdos-unit-distance>,
-`Hyp_ShafarevichRelationRankBound`), where it is taken as a hypothesis. It is
-not currently available in Mathlib.
-
-## Trusted scaffolding
-
-Everything below the statement's data — `IsEverywhereUnramified`,
-`maximalUnramifiedProPF`, `MaxUnramifiedProPGaloisGroup` (with its group and
-topology instances), and the rank definitions `generatorRank`, `relationRank`,
-`H2Finite` — are **trusted helper definitions** (they are not holes). They fix
-the meaning of `Gal(F^{un,p}/F)`, `d(G)`, and `r(G)`, following
-`ErdosUnitDistance.Defs.MaxUnramifiedProPGaloisGroup` and
-`ErdosUnitDistance.Defs.ProPGroups`. A solver must prove the inequality *about
-these definitions*; their correctness is part of the trusted statement.
-
-`maximalUnramifiedProPF F p` is the compositum, inside `AlgebraicClosure F`, of
-all finite Galois everywhere-unramified intermediate extensions with `p`-group
-Galois group — the usual construction of the maximal unramified pro-`p`
-extension.
--/
+namespace MathlibExt.NumberTheory.ShafarevichRelationRankWanted.NumberTheory
 
 open NumberField CategoryTheory
 
@@ -183,45 +152,4 @@ def H2Finite (p : ℕ) [Fact p.Prime] (G : Type)
   FiniteDimensional (ZMod p)
     (continuousCohomology 2 (trivialZModpRep p G))
 
-/- **Shafarevich's relation-rank bound** (odd `p`, empty-`S` specialization).
-
-For a number field `F` and an odd prime `p`, with `G = Gal(F^{un,p}/F)` the
-Galois group of the maximal unramified pro-`p` extension, the relation rank is
-finite and
-
-```
-r(G) ≤ d(G) + (r₁ + r₂ - 1) + δ_p(F),
-```
-
-where `r₁ = nrRealPlaces F`, `r₂ = nrComplexPlaces F`, and `δ_p(F) = 1` iff `F`
-contains a primitive `p`-th root of unity.
-
-References: Mayer, Theorem 5.1 (`S = ∅`); Koch, Theorems 11.5 and 11.8. -/
-/-- **Shafarevich's relation-rank bound.** Let $F$ be a number field, let $p$ be an odd prime,
-and let $G = \mathrm{Gal}(F^{\mathrm{un},p}/F)$ be the Galois group of the maximal unramified
-pro-$p$ extension of $F$. Write $d(G)$ for the generator rank and $r(G)$ for the relation rank
-of $G$, $r_1$ and $r_2$ for the numbers of real and complex places of $F$, and $\delta$ for $1$
-if $F$ contains a primitive $p$-th root of unity and $0$ otherwise. Then the continuous
-cohomology group $H^2(G, \mathbb{F}_p)$ with trivial coefficients is finite-dimensional over
-$\mathbb{F}_p$, and
-$$r(G) \le d(G) + (r_1 + r_2 - 1) + \delta.$$
-
-Source: D. C. Mayer, *New number fields with known p-class tower*, Tatra Mt. Math. Publ. 64 (2015),
-21–57 (Theorem 5.1, S=∅; arXiv:1510.00565); H. Koch, *Galois Theory of p-Extensions*, Springer 2002
-(Theorems 11.5 and 11.8); I. R. Shafarevich, *Extensions with prescribed ramification points*
-(1963). Lean hypothesis: https://github.com/logical-intelligence/erdos-unit-distance
-(Hyp_ShafarevichRelationRankBound). Via leanprover/lean-eval@38361be, problem
-`shafarevich_relation_rank_bound`. -/
-public theorem_wanted shafarevich_relation_rank_bound
-    (F : Type) [Field F] [NumberField F] (p : ℕ) [Fact p.Prime] (_hpOdd : Odd p) :
-    H2Finite p (MaxUnramifiedProPGaloisGroup F p) ∧
-      (open Classical in
-       relationRank p (MaxUnramifiedProPGaloisGroup F p) ≤
-        generatorRank (MaxUnramifiedProPGaloisGroup F p) +
-          (NumberField.InfinitePlace.nrRealPlaces F +
-            NumberField.InfinitePlace.nrComplexPlaces F - 1) +
-          (if ∃ ζ : F, IsPrimitiveRoot ζ p then 1 else 0))
-
-end NumberTheory
-
-end MathlibExt.NumberTheory.ShafarevichRelationRankWanted
+end MathlibExt.NumberTheory.ShafarevichRelationRankWanted.NumberTheory
