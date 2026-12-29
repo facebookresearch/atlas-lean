@@ -4,6 +4,7 @@ Assigning machine registers to the temporaries of a program. Graph-coloring allo
 
 - [Interference graphs](interference-graphs.md)
 - [Register allocation is NP-complete](register-allocation-is-np-complete.md)
+- [Every finite graph is the interference graph of a program](every-finite-graph-is-the-interference-graph-of-a-program.md)
 - [Removing a low-degree node preserves colorability](removing-a-low-degree-node-preserves-colorability.md)
 - [Briggs's conservative coalescing](briggs-s-conservative-coalescing.md)
 - [Conservative coalescing after simplification](conservative-coalescing-after-simplification.md)
