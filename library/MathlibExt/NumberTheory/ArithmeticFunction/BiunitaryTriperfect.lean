@@ -103,43 +103,12 @@ open Finset
 
 namespace sigmaBiunitary_prime_pow_div_ge_of_two_mul_sub_one_le
 
--- A prime power divisor is biunitary exactly off the middle exponent.
-private theorem biunitary_pow_iff {p g i : ℕ} (hp : p.Prime) (hg : 0 < g) (hi : i ≤ g) :
-    gcdUnitary (p ^ i) (p ^ g / p ^ i) = 1 ↔ 2 * i ≠ g := by
-  rw [Nat.pow_div hi hp.pos]
-  constructor
-  · intro h hmid
-    have he : g - i = i := by omega
-    have hmem : p ^ i ∈ (p ^ i).unitaryDivisors := by simp [Nat.unitaryDivisors_prime_pow hp]
-    rw [he] at h
-    have hle := le_gcdUnitary hmem hmem
-    rw [h] at hle
-    exact (Nat.one_lt_pow (by omega : i ≠ 0) hp.one_lt).not_ge hle
-  · intro hmid
-    obtain ⟨h₁, h₂⟩ := gcdUnitary_mem_unitaryDivisors
-      (pow_ne_zero i hp.ne_zero) (pow_ne_zero (g - i) hp.ne_zero)
-    simp only [Nat.unitaryDivisors_prime_pow hp, mem_insert, mem_singleton] at h₁ h₂
-    rcases h₁ with h | h
-    · exact h
-    rcases h₂ with h' | h'
-    · exact h'
-    have he := Nat.pow_right_injective hp.two_le (h.symm.trans h')
-    omega
-
--- Every power up to the given exponent occurs except the middle one.
-private theorem sigmaBiunitary_prime_pow_eq_sum {p g : ℕ} (hp : p.Prime) (hg : 0 < g) :
-    sigmaBiunitary (p ^ g) = ∑ i ∈ range (g + 1), if 2 * i = g then 0 else p ^ i := by
-  rw [sigmaBiunitary, biunitaryDivisors, sum_filter, Nat.sum_divisors_prime_pow hp]
-  apply sum_congr rfl
-  intro i hi
-  simp [biunitary_pow_iff hp hg (Nat.le_of_lt_succ (mem_range.mp hi)), ite_not]
-
 -- Reindex by the distance below the highest exponent; the normalized term is `1 / p ^ i`.
 private theorem normalized {p g : ℕ} (hp : p.Prime) (hg : 0 < g) :
     (sigmaBiunitary (p ^ g) : ℚ) / (p : ℚ) ^ g =
       ∑ i ∈ range (g + 1), (if 2 * (g - i) = g then 0 else 1 / (p : ℚ) ^ i) := by
   have hne : (p : ℚ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  rw [sigmaBiunitary_prime_pow_eq_sum hp hg, Nat.cast_sum, sum_div, ← sum_range_reflect]
+  rw [prime_power_sum p g hp hg, Nat.cast_sum, sum_div, ← sum_range_reflect]
   refine sum_congr rfl fun i hi => ?_
   have hie : i ≤ g := Nat.le_of_lt_succ (mem_range.mp hi)
   simp only [Nat.add_sub_cancel, Nat.cast_ite, Nat.cast_zero, Nat.cast_pow]
@@ -517,43 +486,9 @@ public theorem sigmaBiunitary_thirteen : sigmaBiunitary 13 = 14 := by decide
 /-- **The biunitary divisor sum of 169.** $\sigma^{**}(169) = 170$. -/
 public theorem sigmaBiunitary_oneSixtyNine : sigmaBiunitary 169 = 170 := by decide
 
-/-- **Factorization of the biunitary divisor sum of a prime power.** For a prime $p$ and
-positive exponent $g$, the sum equals the product of $p^{\lfloor g/2\rfloor+1}+1$ and the
-geometric sum from exponent $0$ through $\lfloor (g-1)/2\rfloor$. -/
-public theorem sigmaBiunitary_prime_pow_eq_mul_sum {p : ℕ} (hp : p.Prime) (g : ℕ) (hg : 0 < g) :
-    sigmaBiunitary (p ^ g) = (p ^ (g / 2 + 1) + 1) * ∑ i ∈ range ((g + 1) / 2), p ^ i := by
-  let n := g / 2 + 1
-  let k := (g + 1) / 2
-  have hsplit : g + 1 = n + k := by dsimp [n, k]; omega
-  have hblocks : n = k ∨ n = k + 1 := by dsimp [n, k]; omega
-  let f (i : ℕ) := if 2 * i = g then 0 else p ^ i
-  have hsum : sigmaBiunitary (p ^ g) = ∑ i ∈ range (g + 1), f i :=
-    sigmaBiunitary_prime_pow_eq_sum hp hg
-  have low : ∑ i ∈ range k, f i = ∑ i ∈ range k, p ^ i := by
-    apply sum_congr rfl
-    intro i hi
-    have := mem_range.mp hi
-    simp [f, show 2 * i ≠ g by omega]
-  have lowBlock : ∑ i ∈ range n, f i = ∑ i ∈ range k, p ^ i := by
-    rcases hblocks with h | h
-    · rwa [h]
-    · rw [h, sum_range_succ, low]
-      simp [f, show 2 * k = g by omega]
-  change sigmaBiunitary (p ^ g) = (p ^ n + 1) * ∑ i ∈ range k, p ^ i
-  rw [hsum, hsplit, sum_range_add, lowBlock, add_mul, one_mul, add_comm, mul_sum]
-  congr 1
-  apply sum_congr rfl
-  intro i _
-  simp [f, show 2 * (n + i) ≠ g by omega, pow_add]
-
-private theorem pow_add_one_dvd_sum {p : ℕ} (hp : p.Prime) (g : ℕ) (hg : 0 < g) :
-    p ^ (g / 2 + 1) + 1 ∣ sigmaBiunitary (p ^ g) := by
-  rw [sigmaBiunitary_prime_pow_eq_mul_sum hp g hg]
-  exact dvd_mul_right _ _
-
 private theorem sigmaBiunitary_prime_pow_mod {p g : ℕ} (hp : p.Prime) (hg : 1 ≤ g) :
     sigmaBiunitary (p ^ g) % p = 1 := by
-  have hsum := sigmaBiunitary_prime_pow_eq_sum hp (by omega : 0 < g)
+  have hsum := prime_power_sum p g hp (by omega : 0 < g)
   have h0 : (if 2 * 0 = g then (0 : ℕ) else p ^ 0) = 1 := by simp [show (0 : ℕ) ≠ g by omega]
   have hrest : p ∣ ∑ i ∈ range (g + 1) \ {0}, (if 2 * i = g then (0 : ℕ) else p ^ i) := by
     apply dvd_sum
@@ -885,7 +820,7 @@ public theorem sigmaBiunitary_three_ratio (f : ℕ) (hf : 3 ≤ f) (hf4 : f ≠ 
     (1066 / 729 : ℚ) ≤ (sigmaBiunitary (3 ^ f) : ℚ) / (3 : ℚ) ^ f := by
   rcases (by omega : f = 3 ∨ 5 ≤ f) with rfl | hf5
   · norm_num [sigmaBiunitary_twentySeven]
-  · have h6 := sigmaBiunitary_prime_pow_eq_sum (p := 3) (g := 6) (by decide) (by decide)
+  · have h6 := prime_power_sum 3 6 (by decide) (by decide)
     norm_num [Finset.sum_range_succ] at h6
     have h := (sigmaBiunitary_prime_pow_div_ge_of_two_mul_sub_one_le 3 3 f (by decide)
       (by decide) (by omega)).1
@@ -944,11 +879,11 @@ public theorem two_dvd_sigmaBiunitary_odd_prime_pow (p e : ℕ) (hp : p.Prime)
 $\sigma^{**}(p^2) = p^2 + 1$. -/
 public theorem sigmaBiunitary_prime_pow_two (p : ℕ) (hp : p.Prime) :
     sigmaBiunitary (p ^ 2) = p ^ 2 + 1 := by
-  rw [sigmaBiunitary_prime_pow_eq_sum hp (by decide)]
+  rw [prime_power_sum p 2 hp (by decide)]
   simp [Finset.sum_range_succ, add_comm]
 
 private theorem sigmaBiunitary_sixtyFour : sigmaBiunitary (2 ^ 6) = 119 := by
-  have h := sigmaBiunitary_prime_pow_eq_sum (p := 2) (g := 6) (by decide) (by decide)
+  have h := prime_power_sum 2 6 (by decide) (by decide)
   norm_num [Finset.sum_range_succ] at h
   exact h
 
@@ -1147,7 +1082,7 @@ public theorem factorization_two_ne_six_of_biunitaryTriperfect (N : ℕ) (hN : 0
       rcases hx with rfl | rfl | rfl | rfl
       · rw [hf4]
         change 16 ∣ sigmaBiunitary (3 ^ 4)
-        rw [sigmaBiunitary_prime_pow_eq_sum (by decide : Nat.Prime 3) (by decide)]
+        rw [prime_power_sum 3 4 (by decide) (by decide)]
         norm_num [Finset.sum_range_succ]
       · rw [he7, sigmaBiunitary_prime_pow_two 7 (by decide)]
         decide
@@ -1339,10 +1274,9 @@ private theorem exists_prime_ge_seven_dvd_sigmaBiunitary_prime_pow_aux {p g : �
   obtain ⟨q, hq, hmod⟩ := exists_primitivePrimeDivisor_pow_add_one p (g / 2 + 1)
     hp.two_le (by omega) (fun h => hodd h.1) (fun h => (by omega : g / 2 + 1 ≠ 1) h.1)
   have hdvd1 : q ∣ p ^ (g / 2 + 1) + 1 := by exact_mod_cast hq.dvd
-  have hdvd : q ∣ sigmaBiunitary (p ^ g) :=
-    hdvd1.trans (pow_add_one_dvd_sum hp g (by omega))
   have hge := le_of_mod_eq_one hq.prime hmod
-  exact ⟨q, hq.prime, hdvd, by omega⟩
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum hp g (by omega)]
+  exact ⟨q, hq.prime, dvd_mul_of_dvd_left hdvd1 _, by omega⟩
 
 private theorem exists_prime_gt_five_dvd_sigmaBiunitary_five_pow {g : ℕ} (hg : 2 ≤ g) :
     ∃ q, q.Prime ∧ q ∣ sigmaBiunitary (5 ^ g) ∧ 5 < q := by
@@ -1351,8 +1285,9 @@ private theorem exists_prime_gt_five_dvd_sigmaBiunitary_five_pow {g : ℕ} (hg :
     (by decide) (by omega) (fun h => (by decide : (5 : ℕ) ≠ 2) h.1)
     (fun h => (by omega : g / 2 + 1 ≠ 1) h.1)
   have hdvd1 : q ∣ 5 ^ (g / 2 + 1) + 1 := by exact_mod_cast hq.dvd
-  have hdvd : q ∣ sigmaBiunitary (5 ^ g) :=
-    hdvd1.trans (pow_add_one_dvd_sum (by decide) g (by omega))
+  have hdvd : q ∣ sigmaBiunitary (5 ^ g) := by
+    rw [sigmaBiunitary_prime_pow_eq_mul_sum Nat.prime_five g (by omega)]
+    exact dvd_mul_of_dvd_left hdvd1 _
   have hge := le_of_mod_eq_one hq.prime hmod
   have hq5 : 5 ≤ q := by omega
   have hqne : q ≠ 5 := by
@@ -1363,7 +1298,7 @@ private theorem exists_prime_gt_five_dvd_sigmaBiunitary_five_pow {g : ℕ} (hg :
   exact ⟨q, hq.prime, hdvd, by omega⟩
 
 private theorem sigmaBiunitary_thirteen_cubed : sigmaBiunitary (13 ^ 3) = 2380 := by
-  rw [sigmaBiunitary_prime_pow_eq_sum (by decide) (by decide)]
+  rw [prime_power_sum 13 3 (by decide) (by decide)]
   decide
 
 private theorem exists_prime_dvd_sigmaBiunitary_thirteen_pow {g : ℕ} (hg : 1 ≤ g) :
