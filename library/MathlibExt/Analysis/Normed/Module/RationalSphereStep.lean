@@ -68,4 +68,3 @@ lemma rational_sphere_step_eq_angular (p d : V) (t : ℝ) :
   module
 
 end NormedSpace
-
