@@ -15,8 +15,10 @@ import MathlibExt.Combinatorics.Enumerative.StirlingSecondExplicit
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.CharP.Defs
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Factorial.BigOperators
+import Mathlib.RingTheory.Polynomial.Pochhammer
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -83,90 +85,20 @@ private theorem rising_eq (n : ℕ) (y : ℝ) :
 
 
 
+open Polynomial in
 private theorem falling_pow (n : ℕ) (y : ℝ) :
     y ^ n = ∑ l ∈ Finset.range (n + 1),
       (Nat.stirlingSecond n l : ℝ) * ∏ i ∈ Finset.range l, (y - (i : ℝ)) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h0 : Nat.stirlingSecond (n + 1) 0 = 0 := Nat.stirlingSecond_succ_zero n
-    have hfall : ∀ l : ℕ, y * ∏ i ∈ Finset.range l, (y - (i : ℝ))
-        = ∏ i ∈ Finset.range (l + 1), (y - (i : ℝ))
-          + (l : ℝ) * ∏ i ∈ Finset.range l, (y - (i : ℝ)) := by
-      intro l
-      rw [Finset.prod_range_succ]
-      ring
-    have hB : ∑ l ∈ Finset.range (n + 1),
-          ((l : ℝ) * (Nat.stirlingSecond n l : ℝ) * ∏ i ∈ Finset.range l, (y - (i : ℝ)))
-        = ∑ l ∈ Finset.range n,
-          (((l : ℝ) + 1) * (Nat.stirlingSecond n (l + 1) : ℝ)
-            * ∏ i ∈ Finset.range (l + 1), (y - (i : ℝ))) := by
-      rw [Finset.sum_range_succ' (fun l => (l : ℝ) * (Nat.stirlingSecond n l : ℝ) *
-        ∏ i ∈ Finset.range l, (y - (i : ℝ))) n]
-      simp only [Nat.cast_zero, zero_mul, Finset.range_zero, Finset.prod_empty, add_zero]
-      apply Finset.sum_congr rfl
-      intro k hk
-      push_cast
-      ring
-    have hA : ∑ l ∈ Finset.range (n + 1),
-          (Nat.stirlingSecond n l : ℝ) * ∏ i ∈ Finset.range (l + 1), (y - (i : ℝ))
-        = (∑ l ∈ Finset.range n,
-            (Nat.stirlingSecond n l : ℝ) * ∏ i ∈ Finset.range (l + 1), (y - (i : ℝ)))
-          + ∏ i ∈ Finset.range (n + 1), (y - (i : ℝ)) := by
-      rw [Finset.sum_range_succ]
-      have hself : (Nat.stirlingSecond n n : ℝ) = 1 := by
-        rw [Nat.stirlingSecond_self, Nat.cast_one]
-      rw [hself, one_mul]
-    have hT : ∑ l ∈ Finset.range (n + 2),
-          (Nat.stirlingSecond (n + 1) l : ℝ) * ∏ i ∈ Finset.range l, (y - (i : ℝ))
-        = (∑ l ∈ Finset.range n,
-            (Nat.stirlingSecond (n + 1) (l + 1) : ℝ) * ∏ i ∈ Finset.range (l + 1), (y - (i : ℝ)))
-          + ∏ i ∈ Finset.range (n + 1), (y - (i : ℝ)) := by
-      rw [Finset.sum_range_succ' (fun l => (Nat.stirlingSecond (n + 1) l : ℝ) *
-        ∏ i ∈ Finset.range l, (y - (i : ℝ))) (n + 1),
-        h0, Nat.cast_zero, zero_mul, add_zero, Finset.sum_range_succ]
-      have hself : (Nat.stirlingSecond (n + 1) (n + 1) : ℝ) = 1 := by
-        rw [Nat.stirlingSecond_self, Nat.cast_one]
-      rw [hself, one_mul]
-    have hAB : (∑ l ∈ Finset.range n, (Nat.stirlingSecond n l : ℝ) *
-          ∏ i ∈ Finset.range (l + 1), (y - (i : ℝ)))
-        + ∑ l ∈ Finset.range n, (((l : ℝ) + 1) * (Nat.stirlingSecond n (l + 1) : ℝ) *
-          ∏ i ∈ Finset.range (l + 1), (y - (i : ℝ)))
-        = ∑ l ∈ Finset.range n, (Nat.stirlingSecond (n + 1) (l + 1) : ℝ) *
-          ∏ i ∈ Finset.range (l + 1), (y - (i : ℝ)) := by
-      rw [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro l hl
-      have hss : Nat.stirlingSecond (n + 1) (l + 1)
-          = (l + 1) * Nat.stirlingSecond n (l + 1) + Nat.stirlingSecond n l :=
-        Nat.stirlingSecond_succ_succ n l
-      rw [hss]
-      push_cast
-      ring
-    have hexpand : y * (∑ l ∈ Finset.range (n + 1), (Nat.stirlingSecond n l : ℝ) *
-          ∏ i ∈ Finset.range l, (y - (i : ℝ)))
-        = ∑ l ∈ Finset.range (n + 1), (Nat.stirlingSecond n l : ℝ) *
-          (∏ i ∈ Finset.range (l + 1), (y - (i : ℝ))
-            + (l : ℝ) * ∏ i ∈ Finset.range l, (y - (i : ℝ))) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro l hl
-      have e := hfall l
-      linear_combination (Nat.stirlingSecond n l : ℝ) * e
-    have hsplit : (∑ l ∈ Finset.range (n + 1), (Nat.stirlingSecond n l : ℝ) *
-          (∏ i ∈ Finset.range (l + 1), (y - (i : ℝ))
-            + (l : ℝ) * ∏ i ∈ Finset.range l, (y - (i : ℝ))))
-        = (∑ l ∈ Finset.range (n + 1), (Nat.stirlingSecond n l : ℝ) *
-            ∏ i ∈ Finset.range (l + 1), (y - (i : ℝ)))
-          + ∑ l ∈ Finset.range (n + 1),
-            ((l : ℝ) * (Nat.stirlingSecond n l : ℝ) * ∏ i ∈ Finset.range l, (y - (i : ℝ))) := by
-      rw [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro l hl
-      ring
-    have hpow : y ^ (n + 1) = y * y ^ n := by ring
-    rw [hT, hpow, ih, hexpand, hsplit, hA, hB]
-    linear_combination hAB
+  have h : (X : ℝ[X]) ^ n = ∑ l ∈ Finset.range (n + 1),
+      (Nat.stirlingSecond n l : ℝ[X]) * descPochhammer ℝ l := by
+    apply eq_of_infinite_eval_eq
+    refine (Set.infinite_range_of_injective (Nat.cast_injective (R := ℝ))).mono ?_
+    rintro _ ⟨m, rfl⟩
+    simp only [Set.mem_ofPred_eq, eval_pow, eval_X, eval_finsetSum, eval_natCast_mul,
+      descPochhammer_eval_eq_descFactorial]
+    exact_mod_cast Nat.pow_eq_sum_stirlingSecond_mul_descFactorial m n
+  simpa only [eval_pow, eval_X, eval_finsetSum, eval_natCast_mul,
+    descPochhammer_eval_eq_prod_range] using congrArg (eval y) h
 
 
 
@@ -421,15 +353,6 @@ private theorem master2c (α β : ℝ) (r n t : ℕ) :
         conv_rhs => rw [Finset.mul_sum]
         exact Finset.sum_congr rfl (fun k' hk' => hfin k' hk')
 
-private theorem sum_range_extend {f : ℕ → ℝ} (m n : ℕ) (hmn : m ≤ n)
-    (h0 : ∀ j ∈ Finset.range (n + 1), j ∉ Finset.range (m + 1) → f j = 0) :
-    ∑ j ∈ Finset.range (m + 1), f j = ∑ j ∈ Finset.range (n + 1), f j := by
-  have hsub : Finset.range (m + 1) ⊆ Finset.range (n + 1) := by
-    intro x hx
-    simp only [Finset.mem_range] at hx ⊢
-    omega
-  exact Finset.sum_subset hsub (fun x hx hnx => h0 x hx hnx)
-
 private theorem part1_thm (α β x : ℝ) (n r : ℕ) :
     (∑ k ∈ Finset.range (n + 1),
       ((∑ j ∈ Finset.range (k + 1),
@@ -440,170 +363,19 @@ private theorem part1_thm (α β x : ℝ) (n r : ℕ) :
       (Nat.stirlingFirst n k : ℝ) * (Nat.choose k j : ℝ) *
         (α * (r : ℝ)) ^ (k - j) * β ^ j *
         (∑ l ∈ Finset.range (j + 1), (Nat.stirlingSecond j l : ℝ) * x ^ l) := by
-  have hL : (∑ k ∈ Finset.range (n + 1),
-      ((∑ j ∈ Finset.range (k + 1),
-        (-1 : ℝ) ^ (k - j) * (Nat.choose k j : ℝ) *
-          ∏ i ∈ Finset.range n, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ))) /
-        (Nat.factorial k : ℝ)) * x ^ k)
-      = ∑ k ∈ Finset.range (n + 1), ∑ k' ∈ Finset.range (n + 1), ∑ j' ∈ Finset.range (n + 1),
-        ((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-          β ^ (j') *
-          (Nat.stirlingSecond j' k : ℝ) * x ^ k) := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hle : k ≤ n := by
-      have := Finset.mem_range.mp hk
-      omega
-    rw [master1d α β r n k]
-    have hjext : (∑ k' ∈ Finset.range (n + 1), ∑ j' ∈ Finset.range (k' + 1),
-          ((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-            β ^ (j') *
-            (Nat.stirlingSecond j' k : ℝ)))
-        = ∑ k' ∈ Finset.range (n + 1), ∑ j' ∈ Finset.range (n + 1),
-          ((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-            β ^ (j') *
-            (Nat.stirlingSecond j' k : ℝ)) := by
-      apply Finset.sum_congr rfl
-      intro k' hk'
-      have hle' : k' ≤ n := by
-        have := Finset.mem_range.mp hk'
-        omega
-      have hzero : ∀ j' ∈ Finset.range (n + 1), j' ∉ Finset.range (k' + 1) →
-          ((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-            β ^ (j') *
-            (Nat.stirlingSecond j' k : ℝ)) = 0 := by
-        intro j' hj' hjk'
-        have hlt : k' < j' := by
-          have h1 : j' < n + 1 := Finset.mem_range.mp hj'
-          have h2 : ¬ j' < k' + 1 := fun h => hjk' (Finset.mem_range.mpr h)
-          omega
-        have hC : Nat.choose k' j' = 0 := Nat.choose_eq_zero_of_lt hlt
-        rw [hC]
-        simp
-      exact sum_range_extend k' n hle' hzero
-    rw [hjext]
-    simp only [Finset.sum_mul]
-  have hR : (∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (k + 1),
-      (Nat.stirlingFirst n k : ℝ) * (Nat.choose k j : ℝ) *
-        (α * (r : ℝ)) ^ (k - j) * β ^ j *
-        (∑ l ∈ Finset.range (j + 1), (Nat.stirlingSecond j l : ℝ) * x ^ l))
-      = ∑ l ∈ Finset.range (n + 1), ∑ k' ∈ Finset.range (n + 1), ∑ j' ∈ Finset.range (n + 1),
-        (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-          β ^ (j')) *
-          ((Nat.stirlingSecond j' l : ℝ) * x ^ l)) := by
-    have hBext : ∀ j' ∈ Finset.range (n + 1),
-        (∑ l ∈ Finset.range (j' + 1), (Nat.stirlingSecond j' l : ℝ) * x ^ l)
-        = ∑ l ∈ Finset.range (n + 1), (Nat.stirlingSecond j' l : ℝ) * x ^ l := by
-      intro j' hj'
-      have hle : j' ≤ n := by
-        have := Finset.mem_range.mp hj'
-        omega
-      have hzero : ∀ l ∈ Finset.range (n + 1), l ∉ Finset.range (j' + 1) →
-          ((Nat.stirlingSecond j' l : ℝ) * x ^ l) = 0 := by
-        intro l hl hnl
-        have hlj : j' < l := by
-          have h1 : l < n + 1 := Finset.mem_range.mp hl
-          have h2 : ¬ l < j' + 1 := fun h => hnl (Finset.mem_range.mpr h)
-          omega
-        have hS : Nat.stirlingSecond j' l = 0 := Nat.stirlingSecond_eq_zero_of_lt hlj
-        rw [hS]
-        simp
-      exact sum_range_extend j' n hle hzero
-    have hR1 : (∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (k + 1),
-        (Nat.stirlingFirst n k : ℝ) * (Nat.choose k j : ℝ) *
-          (α * (r : ℝ)) ^ (k - j) * β ^ j *
-          (∑ l ∈ Finset.range (j + 1), (Nat.stirlingSecond j l : ℝ) * x ^ l))
-        = ∑ k' ∈ Finset.range (n + 1), ∑ j' ∈ Finset.range (k' + 1),
-          (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-            β ^ (j')) *
-            (∑ l ∈ Finset.range (n + 1), (Nat.stirlingSecond j' l : ℝ) * x ^ l)) := by
-      apply Finset.sum_congr rfl
-      intro k' hk'
-      apply Finset.sum_congr rfl
-      intro j' hj'
-      have hj'n : j' ∈ Finset.range (n + 1) := by
-        have h1 : j' < k' + 1 := Finset.mem_range.mp hj'
-        have h2 : k' < n + 1 := Finset.mem_range.mp hk'
-        exact Finset.mem_range.mpr (by omega)
-      rw [hBext j' hj'n]
-    have hR1b : (∑ k' ∈ Finset.range (n + 1), ∑ j' ∈ Finset.range (k' + 1),
-          (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-            β ^ (j')) *
-            (∑ l ∈ Finset.range (n + 1), (Nat.stirlingSecond j' l : ℝ) * x ^ l)))
-        = ∑ k' ∈ Finset.range (n + 1), ∑ j' ∈ Finset.range (n + 1), ∑ l ∈ Finset.range (n + 1),
-          (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-            β ^ (j')) *
-            ((Nat.stirlingSecond j' l : ℝ) * x ^ l)) := by
-      apply Finset.sum_congr rfl
-      intro k' hk'
-      have hle' : k' ≤ n := by
-        have := Finset.mem_range.mp hk'
-        omega
-      have hjext : (∑ j' ∈ Finset.range (k' + 1),
-            (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-              β ^ (j')) *
-              (∑ l ∈ Finset.range (n + 1), (Nat.stirlingSecond j' l : ℝ) * x ^ l)))
-          = ∑ j' ∈ Finset.range (n + 1),
-            (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-              β ^ (j')) *
-              (∑ l ∈ Finset.range (n + 1), (Nat.stirlingSecond j' l : ℝ) * x ^ l)) := by
-        have hzero : ∀ j' ∈ Finset.range (n + 1), j' ∉ Finset.range (k' + 1) →
-            (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-              β ^ (j')) *
-              (∑ l ∈ Finset.range (n + 1), (Nat.stirlingSecond j' l : ℝ) * x ^ l)) = 0 := by
-          intro j' hj' hjk'
-          have hlt : k' < j' := by
-            have h1 : j' < n + 1 := Finset.mem_range.mp hj'
-            have h2 : ¬ j' < k' + 1 := fun h => hjk' (Finset.mem_range.mpr h)
-            omega
-          have hC : Nat.choose k' j' = 0 := Nat.choose_eq_zero_of_lt hlt
-          rw [hC]
-          simp
-        exact sum_range_extend k' n hle' hzero
-      rw [hjext]
-      apply Finset.sum_congr rfl
-      intro j' hj'
-      rw [Finset.mul_sum]
-    have hR2 : (∑ k' ∈ Finset.range (n + 1), ∑ j' ∈ Finset.range (n + 1),
-          ∑ l ∈ Finset.range (n + 1),
-          (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-            β ^ (j')) *
-            ((Nat.stirlingSecond j' l : ℝ) * x ^ l)))
-        = ∑ l ∈ Finset.range (n + 1), ∑ k' ∈ Finset.range (n + 1), ∑ j' ∈ Finset.range (n + 1),
-          (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-            β ^ (j')) *
-            ((Nat.stirlingSecond j' l : ℝ) * x ^ l)) := by
-      calc (∑ k' ∈ Finset.range (n + 1), ∑ j' ∈ Finset.range (n + 1), ∑ l ∈ Finset.range (n + 1),
-            (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-              β ^ (j')) *
-              ((Nat.stirlingSecond j' l : ℝ) * x ^ l)))
-          = ∑ j' ∈ Finset.range (n + 1), ∑ k' ∈ Finset.range (n + 1), ∑ l ∈ Finset.range (n + 1),
-            (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-              β ^ (j')) *
-              ((Nat.stirlingSecond j' l : ℝ) * x ^ l)) := Finset.sum_comm
-        _ = ∑ j' ∈ Finset.range (n + 1), ∑ l ∈ Finset.range (n + 1), ∑ k' ∈ Finset.range (n + 1),
-            (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-              β ^ (j')) *
-              ((Nat.stirlingSecond j' l : ℝ) * x ^ l)) :=
-            Finset.sum_congr rfl (fun j' _ => Finset.sum_comm)
-        _ = ∑ l ∈ Finset.range (n + 1), ∑ j' ∈ Finset.range (n + 1), ∑ k' ∈ Finset.range (n + 1),
-            (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-              β ^ (j')) *
-              ((Nat.stirlingSecond j' l : ℝ) * x ^ l)) := Finset.sum_comm
-        _ = ∑ l ∈ Finset.range (n + 1), ∑ k' ∈ Finset.range (n + 1), ∑ j' ∈ Finset.range (n + 1),
-            (((Nat.stirlingFirst n k' : ℝ) * (Nat.choose k' j' : ℝ) * (α * (r : ℝ)) ^ (k' - j') *
-              β ^ (j')) *
-              ((Nat.stirlingSecond j' l : ℝ) * x ^ l)) :=
-            Finset.sum_congr rfl (fun l _ => Finset.sum_comm)
-    rw [hR1, hR1b, hR2]
-  rw [hL, hR]
-  apply Finset.sum_congr rfl
-  intro p hp
-  apply Finset.sum_congr rfl
-  intro k' hk'
-  apply Finset.sum_congr rfl
-  intro j' hj'
-  ring
+  simp only [master1d, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [Finset.mul_sum]
+  simp only [← mul_assoc]
+  have hjn := (Finset.mem_range_succ_iff.mp hj).trans (Finset.mem_range_succ_iff.mp hk)
+  symm
+  refine Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hjn)) ?_
+  intro l _ hl
+  rw [Finset.mem_range_succ_iff, not_le] at hl
+  rw [Nat.stirlingSecond_eq_zero_of_lt hl, Nat.cast_zero, mul_zero, zero_mul]
 
 private theorem master2cd (α β : ℝ) (r n t : ℕ) :
     (∑ k ∈ Finset.range (n + 1), (-1 : ℝ) ^ (n - k) * (Nat.stirlingSecond n k : ℝ) *
@@ -626,132 +398,24 @@ private theorem part2_thm (α β x : ℝ) (n r : ℕ) :
     = ∑ k ∈ Finset.range (n + 1),
       (Nat.choose n k : ℝ) * (α * (r : ℝ)) ^ (n - k) * β ^ k *
         (∑ t ∈ Finset.range (k + 1), (Nat.stirlingSecond k t : ℝ) * x ^ t) := by
-  have hE : ∀ k ∈ Finset.range (n + 1),
-      (∑ t ∈ Finset.range (k + 1),
-        ((∑ j ∈ Finset.range (t + 1),
-          (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-            ∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ))) /
-          (Nat.factorial t : ℝ)) * x ^ t)
-      = ∑ t ∈ Finset.range (n + 1),
-        ((∑ j ∈ Finset.range (t + 1),
-          (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-            ∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ))) /
-          (Nat.factorial t : ℝ)) * x ^ t := by
-    intro k hk
-    have hle : k ≤ n := by
-      have := Finset.mem_range.mp hk
-      omega
-    have hzero : ∀ t ∈ Finset.range (n + 1), t ∉ Finset.range (k + 1) →
-        (((∑ j ∈ Finset.range (t + 1),
-          (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-            ∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ))) /
-          (Nat.factorial t : ℝ)) * x ^ t) = 0 := by
-      intro t ht htk
-      have hkt : k < t := by
-        have h1 : t < n + 1 := Finset.mem_range.mp ht
-        have h2 : ¬ t < k + 1 := fun h => htk (Finset.mem_range.mpr h)
-        omega
-      have hv := inner_vanish α β r k t hkt
-      rw [hv, zero_div, zero_mul]
-    exact sum_range_extend k n hle hzero
-  have hpt : ∀ t ∈ Finset.range (n + 1),
-      (∑ k ∈ Finset.range (n + 1), (-1 : ℝ) ^ (n - k) * (Nat.stirlingSecond n k : ℝ) *
-        (((∑ j ∈ Finset.range (t + 1),
-          (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-            ∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ))) /
-          (Nat.factorial t : ℝ)) * x ^ t))
-      = ((∑ k' ∈ Finset.range (n + 1), (Nat.choose n k' : ℝ) * (α * (r : ℝ)) ^ (n - k') * β ^ (k') *
-        (Nat.stirlingSecond k' t : ℝ)) * x ^ t) := by
-    intro t ht
-    have e1 : (∑ k ∈ Finset.range (n + 1), (-1 : ℝ) ^ (n - k) * (Nat.stirlingSecond n k : ℝ) *
-        (((∑ j ∈ Finset.range (t + 1),
-          (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-            ∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ))) /
-          (Nat.factorial t : ℝ)) * x ^ t))
-        = ∑ k ∈ Finset.range (n + 1),
-          ((((-1 : ℝ) ^ (n - k) * (Nat.stirlingSecond n k : ℝ) *
-            (∑ j ∈ Finset.range (t + 1),
-              (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-                ∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ)))) /
-            (Nat.factorial t : ℝ)) * x ^ t) :=
-      Finset.sum_congr rfl (fun k hk => by ring)
-    rw [e1, ← Finset.sum_mul, ← Finset.sum_div, master2cd α β r n t]
-  have hL2 : (∑ k ∈ Finset.range (n + 1),
-      (-1 : ℝ) ^ (n - k) * (Nat.stirlingSecond n k : ℝ) *
-        (∑ t ∈ Finset.range (k + 1),
-          ((∑ j ∈ Finset.range (t + 1),
-            (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-              ∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ))) /
-            (Nat.factorial t : ℝ)) * x ^ t))
-      = ∑ t ∈ Finset.range (n + 1),
-        ((∑ k' ∈ Finset.range (n + 1), (Nat.choose n k' : ℝ) * (α * (r : ℝ)) ^ (n - k') * β ^ (k') *
-          (Nat.stirlingSecond k' t : ℝ)) * x ^ t) := by
-    have eL : (∑ k ∈ Finset.range (n + 1),
-        (-1 : ℝ) ^ (n - k) * (Nat.stirlingSecond n k : ℝ) *
-          (∑ t ∈ Finset.range (k + 1),
-            ((∑ j ∈ Finset.range (t + 1),
-              (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-                ∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ))) /
-              (Nat.factorial t : ℝ)) * x ^ t))
-        = ∑ k ∈ Finset.range (n + 1),
-          (-1 : ℝ) ^ (n - k) * (Nat.stirlingSecond n k : ℝ) *
-            (∑ t ∈ Finset.range (n + 1),
-              ((∑ j ∈ Finset.range (t + 1),
-                (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-                  ∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ))) /
-                (Nat.factorial t : ℝ)) * x ^ t) :=
-      Finset.sum_congr rfl (fun k hk => by rw [hE k hk])
-    rw [eL]
-    simp only [Finset.mul_sum]
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl (fun t ht => hpt t ht)
-  have hR2 : (∑ k ∈ Finset.range (n + 1),
-      (Nat.choose n k : ℝ) * (α * (r : ℝ)) ^ (n - k) * β ^ k *
-        (∑ t ∈ Finset.range (k + 1), (Nat.stirlingSecond k t : ℝ) * x ^ t))
-      = ∑ t ∈ Finset.range (n + 1),
-        ((∑ k' ∈ Finset.range (n + 1), (Nat.choose n k' : ℝ) * (α * (r : ℝ)) ^ (n - k') * β ^ (k') *
-          (Nat.stirlingSecond k' t : ℝ)) * x ^ t) := by
-    have hBext : ∀ k ∈ Finset.range (n + 1),
-        (∑ t ∈ Finset.range (k + 1), (Nat.stirlingSecond k t : ℝ) * x ^ t)
-        = ∑ t ∈ Finset.range (n + 1), (Nat.stirlingSecond k t : ℝ) * x ^ t := by
-      intro k hk
-      have hle : k ≤ n := by
-        have := Finset.mem_range.mp hk
-        omega
-      have hzero : ∀ t ∈ Finset.range (n + 1), t ∉ Finset.range (k + 1) →
-          ((Nat.stirlingSecond k t : ℝ) * x ^ t) = 0 := by
-        intro t ht htk
-        have hkt : k < t := by
-          have h1 : t < n + 1 := Finset.mem_range.mp ht
-          have h2 : ¬ t < k + 1 := fun h => htk (Finset.mem_range.mpr h)
-          omega
-        have hS : Nat.stirlingSecond k t = 0 := Nat.stirlingSecond_eq_zero_of_lt hkt
-        rw [hS]
-        simp
-      exact sum_range_extend k n hle hzero
-    have eR : (∑ k ∈ Finset.range (n + 1),
-        (Nat.choose n k : ℝ) * (α * (r : ℝ)) ^ (n - k) * β ^ k *
-          (∑ t ∈ Finset.range (k + 1), (Nat.stirlingSecond k t : ℝ) * x ^ t))
-        = ∑ k ∈ Finset.range (n + 1), ∑ t ∈ Finset.range (n + 1),
-          ((Nat.choose n k : ℝ) * (α * (r : ℝ)) ^ (n - k) * β ^ k *
-            ((Nat.stirlingSecond k t : ℝ) * x ^ t)) := by
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [hBext k hk, Finset.mul_sum]
-    rw [eR, Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro t ht
-    have e2 : (∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℝ) * (α * (r : ℝ)) ^ (n - k) * β ^ k *
-        ((Nat.stirlingSecond k t : ℝ) * x ^ t))
-        = ((∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℝ) * (α * (r : ℝ)) ^ (n - k) * β ^ k *
-          (Nat.stirlingSecond k t : ℝ)) * x ^ t) := by
-      have er : ∀ k ∈ Finset.range (n + 1), (Nat.choose n k : ℝ) * (α * (r : ℝ)) ^ (n - k) * β ^ k *
-          ((Nat.stirlingSecond k t : ℝ) * x ^ t)
-          = (((Nat.choose n k : ℝ) * (α * (r : ℝ)) ^ (n - k) * β ^ k *
-            (Nat.stirlingSecond k t : ℝ)) * x ^ t) := fun k _ => by ring
-      rw [Finset.sum_congr rfl (fun k hk => er k hk), ← Finset.sum_mul]
-    exact e2
-  rw [hL2, hR2]
+  have collectPowers (a : ℕ → ℝ) (b : ℕ → ℕ → ℝ) (hb : ∀ k t, k < t → b k t = 0) :
+      (∑ k ∈ Finset.range (n + 1), a k * ∑ t ∈ Finset.range (k + 1), b k t * x ^ t) =
+        ∑ t ∈ Finset.range (n + 1), (∑ k ∈ Finset.range (n + 1), a k * b k t) * x ^ t := by
+    simp only [Finset.mul_sum, Finset.sum_mul, ← mul_assoc]
+    conv_rhs => rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    refine Finset.sum_subset (Finset.range_mono (Finset.mem_range.mp hk)) ?_
+    intro t _ ht
+    rw [Finset.mem_range_succ_iff, not_le] at ht
+    rw [hb k t ht, mul_zero, zero_mul]
+  rw [collectPowers, collectPowers]
+  · refine Finset.sum_congr rfl fun t _ => ?_
+    rw [← master2cd α β r n t, Finset.sum_div]
+    simp only [mul_div_assoc]
+  · intro k t hkt
+    rw [Nat.stirlingSecond_eq_zero_of_lt hkt, Nat.cast_zero]
+  · intro k t hkt
+    rw [inner_vanish α β r k t hkt, zero_div]
 
 /-! # Stirling-Bell polynomial connection pair
 -/
