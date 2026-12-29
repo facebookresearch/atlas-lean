@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.GeneralCoefficientHyperdescentModels
+public import MathlibExt.AlgebraicGeometry.EtaleAmplitudeCocartesian
 
 /-!
 # Hypercomplete arc descent of the actual enhanced coefficient categories
@@ -39,10 +39,6 @@ variable (Λ : Type) [Ring Λ]
   (U : ∀ Y : _root_.AlgebraicGeometry.Scheme.{0},
     EtaleComplexesPullbackCoherence.EtaleBaseChangeUnitSource Y)
   (C : CoefficientPseudofunctorSource Λ S U) (D : DerivedCoefficientFamily Λ S U C)
-
-/-- The same native fixed-amplitude family has all actual cocartesian transports. -/
-theorem_wanted native_amplitude_cocartesian (n : ℕ) :
-  CocartesianFibration (amplitudeProjection Λ S U C D n)
 
 /-- The generic native initial-index comparison is constructed before assuming any arc-cover condition. -/
 def_wanted native_constructible_hypercover_comparison {X : QcqsScheme}
