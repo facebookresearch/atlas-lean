@@ -101,190 +101,115 @@ theorem isURARecognizable_of_finite {Sig : ℕ → Type*} {Atom S Q : Type*} [Fi
   exact Config.ext (e.symm.injective (congrArg Config.state hEq))
     (congrArg (Config.regs (Q := Q)) hEq)
 
+section
+
+variable {Sig : ℕ → Type*} {Atom S Q : Type*} {M : RelStructure Sig Atom} {r : ℕ}
+  {A : RegisterAutomaton M S Q r}
+
+private theorem run_last_step {c d : Config Q Atom r} {u : List (S × Atom)} {p : S × Atom}
+    (hr : A.Run c (u ++ [p]) d) : ∃ m, A.Run c u m ∧ A.Step m p d := by
+  obtain ⟨m, hm, hs⟩ := RegisterAutomaton.run_append_iff.mp hr
+  cases hs with
+  | cons h hn => cases hn; exact ⟨m, hm, h⟩
+
+private theorem mem_language_singletons (B : RegisterAutomaton M S Q r) (q₀ qf : Q)
+    (hi : B.init = {q₀}) (hf : B.accept = {qf}) (w : List (S × Atom)) :
+    w ∈ B.language ↔ ∃ d, B.Run (Config.init q₀) w d ∧ d.state = qf := by
+  simp [RegisterAutomaton.mem_language_iff, hi, hf]
+
+-- A loop guarded by inequality cannot be mistaken for a store into register i.
+private theorem prev_of_loop [inst : DecidableEq Atom] {x : Atom} {i : Fin r}
+    {c d stored : Config Q Atom r} (hs : c.state = d.state) (hr : d.regs = c.regs)
+    (hne : x ≠ (c.regs i).getD x) : c = if d.regs i = some x then stored else d := by
+  split
+  · rename_i h
+    rw [← hr, h] at hne
+    exact absurd rfl hne
+  · exact Config.ext hs hr.symm
+
+-- A unique accepting configuration determines the whole trace if each reachable
+-- predecessor can be recovered from the next configuration and the input atom.
+private theorem isUnambiguous_of_predecessor (q₀ qf : Q)
+    (hinit : A.init = {q₀}) (haccept : A.accept = {qf})
+    (prev : Atom → Config Q Atom r → Config Q Atom r)
+    (hprev : ∀ {u c p d}, A.Run (Config.init q₀) u c → A.Step c p d → c = prev p.2 d)
+    (hfinal : ∀ {w c d}, A.Run (Config.init q₀) w c → A.Run (Config.init q₀) w d →
+      c.state = qf → d.state = qf → c = d) : A.IsUnambiguous := by
+  rintro w cs₁ cs₂ ⟨⟨hlen₁, ⟨q₁, hq₁, h0₁⟩, hs₁⟩, _, ha₁⟩
+    ⟨⟨hlen₂, ⟨q₂, hq₂, h0₂⟩, hs₂⟩, _, ha₂⟩
+  simp only [hinit, Set.mem_singleton_iff] at hq₁ hq₂
+  subst q₁; subst q₂
+  have prefixRun (cs : List (Config Q Atom r)) (hlen : cs.length = w.length + 1)
+      (h0 : cs[0]'(by omega) = Config.init q₀)
+      (hs : ∀ i (hi : i < w.length), A.Step (cs[i]'(by omega)) w[i] (cs[i + 1]'(by omega)))
+      (k : ℕ) (hk : k ≤ w.length) : A.Run (Config.init q₀) (w.take k) (cs[k]'(by omega)) := by
+    induction k with
+    | zero => rw [List.take_zero, h0]; exact .nil _
+    | succ k ih =>
+      rw [List.take_succ_eq_append_getElem hk]
+      exact (ih (by omega)).append (.cons (hs k hk) (.nil _))
+  have hr₁ := prefixRun cs₁ hlen₁ h0₁ hs₁
+  have hr₂ := prefixRun cs₂ hlen₂ h0₂ hs₂
+  have heq (i : ℕ) (hi : i ≤ w.length) : cs₁[i]'(by omega) = cs₂[i]'(by omega) := by
+    induction hi using Nat.decreasingInduction with
+    | self =>
+      refine hfinal (hr₁ _ le_rfl) (hr₂ _ le_rfl) ?_ ?_
+      · simpa [haccept, hlen₁] using ha₁
+      · simpa [haccept, hlen₂] using ha₂
+    | of_succ i hi ih =>
+      rw [hprev (hr₁ i (by omega)) (hs₁ i hi), hprev (hr₂ i (by omega)) (hs₂ i hi), ih]
+  exact List.ext_getElem (hlen₁.trans hlen₂.symm) fun i _ _ => heq i (by omega)
+
+end
+
 /-! ### Part 1: One-query disjoint pair `(lastColorLang .red, lastColorLang .blue)` is 1-URA
 separable -/
 
 namespace DisjointSeparation
+
+-- A match in the tracking state means the last step stored the atom, not a loop.
+private def lastColorPrev {Atom : Type*} [inst : DecidableEq Atom] (x : Atom)
+    (d : Config SepState Atom 1) : Config SepState Atom 1 :=
+  match d.state with
+  | .idle => Config.init .idle
+  | .track => if d.regs 0 = some x then Config.init .idle else d
+  | .done => ⟨.track, d.regs⟩
+
+private theorem lastColor_done {Sig : ℕ → Type*} {Atom : Type*} {M : RelStructure Sig Atom}
+    {c : Label} (hc : c ≠ .query) {u : List (Label × Atom)} {p : Label × Atom}
+    {d : Config SepState Atom 1} (hr : (lastColorNRA M c).Run (Config.init .idle) (u ++ [p]) d)
+    (hd : d.state = .done) : d = ⟨.done, fun _ => some p.2⟩ := by
+  obtain ⟨m, hm, t, ht, hsrc, _, hdst, hg, hregs⟩ := run_last_step hr
+  rcases mem_lastColorNRA_rules.mp ht with rfl | rfl | rfl | rfl | rfl | rfl <;>
+    cases hdst.trans hd
+  obtain ⟨b, hb, -, -⟩ := (lastColorNRA_run_inv hc hm).2.1 hsrc.symm
+  rw [hb] at hg hregs
+  rw [show p.2 = b from evalPartial_regEqGuard.mp hg]
+  exact Config.ext hd hregs
 
 /-- **Unambiguity of `lastColorNRA`.** For a label `c` other than `.query`, the one-register
 automaton `lastColorNRA M c` is unambiguous: every data word has at most one accepting run
 trace. -/
 theorem lastColorNRA_isUnambiguous {Sig : ℕ → Type*} {Atom : Type*} (M : RelStructure Sig Atom)
     {c : Label} (hc : c ≠ .query) : (lastColorNRA M c).IsUnambiguous := by
-  intro w cs₁ cs₂ h₁ h₂
-  obtain ⟨⟨hlen₁, ⟨q₀₁, hq₀₁, h0₁⟩, hst₁⟩, ⟨_, hacc₁⟩⟩ := h₁
-  obtain ⟨⟨hlen₂, ⟨q₀₂, hq₀₂, h0₂⟩, hst₂⟩, ⟨_, hacc₂⟩⟩ := h₂
-  have hq₀₁' : q₀₁ = .idle := Set.mem_singleton_iff.mp hq₀₁
-  have hq₀₂' : q₀₂ = .idle := Set.mem_singleton_iff.mp hq₀₂
-  subst hq₀₁'; subst hq₀₂'
-  have hprefix_run : ∀ (cs : List (Config SepState Atom 1))
-      (hlen : cs.length = w.length + 1)
-      (_ : cs[0]'(by omega) = Config.init .idle)
-      (_ : ∀ (i : ℕ) (hi : i < w.length),
-        (lastColorNRA M c).Step (cs[i]'(by omega)) (w[i]'hi) (cs[i + 1]'(by omega)))
-      (k : ℕ) (hk : k ≤ w.length),
-      (lastColorNRA M c).Run (Config.init .idle) (w.take k) (cs[k]'(by omega)) := by
-    intro cs hlen h0 hst k hk
-    induction k with
-    | zero => rw [List.take_zero, h0]; exact .nil _
-    | succ k ih =>
-      have hklt : k < w.length := by omega
-      rw [List.take_add_one, List.getElem?_eq_getElem hklt, Option.toList_some]
-      exact (ih (by omega)).append (.cons (hst k hklt) (.nil _))
-  -- Backward step uniqueness on reachable configurations.
-  have hback_step : ∀ {p : Label × Atom} {c₁ c₂ d : Config SepState Atom 1}
-      {u : List (Label × Atom)},
-      (lastColorNRA M c).Run (Config.init .idle) u c₁ →
-      (lastColorNRA M c).Run (Config.init .idle) u c₂ →
-      (lastColorNRA M c).Step c₁ p d →
-      (lastColorNRA M c).Step c₂ p d →
-      c₁ = c₂ := by
-    intro p c₁ c₂ d u hr₁ hr₂ hs₁ hs₂
-    obtain ⟨hidle₁, htrack₁, -⟩ := lastColorNRA_run_inv hc hr₁
-    obtain ⟨hidle₂, htrack₂, -⟩ := lastColorNRA_run_inv hc hr₂
-    obtain ⟨t₁, ht₁, hsrc₁, hlab₁, hdst₁, hg₁, hregs₁⟩ := hs₁
-    obtain ⟨t₂, ht₂, hsrc₂, hlab₂, hdst₂, hg₂, hregs₂⟩ := hs₂
-    rcases mem_lastColorNRA_rules.mp ht₁ with rfl | rfl | rfl | rfl | rfl | rfl
-    · have hd : d.state = .idle := hdst₁.symm
-      rcases mem_lastColorNRA_rules.mp ht₂ with rfl | rfl | rfl | rfl | rfl | rfl
-      · exact (hidle₁ hsrc₁.symm).2.trans (hidle₂ hsrc₂.symm).2.symm
-      · exact (hidle₁ hsrc₁.symm).2.trans (hidle₂ hsrc₂.symm).2.symm
-      · nomatch hdst₂.trans hd
-      · nomatch hdst₂.trans hd
-      · nomatch hdst₂.trans hd
-      · nomatch hdst₂.trans hd
-    · have hd : d.state = .idle := hdst₁.symm
-      rcases mem_lastColorNRA_rules.mp ht₂ with rfl | rfl | rfl | rfl | rfl | rfl
-      · exact (hidle₁ hsrc₁.symm).2.trans (hidle₂ hsrc₂.symm).2.symm
-      · exact (hidle₁ hsrc₁.symm).2.trans (hidle₂ hsrc₂.symm).2.symm
-      · nomatch hdst₂.trans hd
-      · nomatch hdst₂.trans hd
-      · nomatch hdst₂.trans hd
-      · nomatch hdst₂.trans hd
-    · have hd_st : d.state = .track := hdst₁.symm
-      have hd_reg : d.regs 0 = some p.2 := by rw [hregs₁]; rfl
-      rcases mem_lastColorNRA_rules.mp ht₂ with rfl | rfl | rfl | rfl | rfl | rfl
-      · nomatch hdst₂.trans hd_st
-      · nomatch hdst₂.trans hd_st
-      · exact (hidle₁ hsrc₁.symm).2.trans (hidle₂ hsrc₂.symm).2.symm
-      · obtain ⟨b₂, hb₂, -, -⟩ := htrack₂ hsrc₂.symm
-        rw [hb₂] at hg₂ hregs₂
-        have hne : p.2 ≠ b₂ := (evalPartial_regNeGuard (M := M)).mp hg₂
-        have heq : some p.2 = some b₂ := hd_reg.symm.trans (by rw [hregs₂]; rfl)
-        exact absurd (Option.some.inj heq) hne
-      · obtain ⟨b₂, hb₂, -, -⟩ := htrack₂ hsrc₂.symm
-        rw [hb₂] at hg₂ hregs₂
-        have hne : p.2 ≠ b₂ := (evalPartial_regNeGuard (M := M)).mp hg₂
-        have heq : some p.2 = some b₂ := hd_reg.symm.trans (by rw [hregs₂]; rfl)
-        exact absurd (Option.some.inj heq) hne
-      · nomatch hdst₂.trans hd_st
-    · obtain ⟨b₁, hb₁, -, -⟩ := htrack₁ hsrc₁.symm
-      rw [hb₁] at hg₁ hregs₁
-      have hne₁ : p.2 ≠ b₁ := (evalPartial_regNeGuard (M := M)).mp hg₁
-      have hd_st : d.state = .track := hdst₁.symm
-      rcases mem_lastColorNRA_rules.mp ht₂ with rfl | rfl | rfl | rfl | rfl | rfl
-      · nomatch hdst₂.trans hd_st
-      · nomatch hdst₂.trans hd_st
-      · have heq : some b₁ = some p.2 := by
-          have h1 : d.regs 0 = some b₁ := by rw [hregs₁]; rfl
-          have h2 : d.regs 0 = some p.2 := by rw [hregs₂]; rfl
-          exact h1.symm.trans h2
-        exact absurd (Option.some.inj heq).symm hne₁
-      · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hb₁.trans (hregs₁.symm.trans hregs₂))
-      · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hb₁.trans (hregs₁.symm.trans hregs₂))
-      · nomatch hdst₂.trans hd_st
-    · obtain ⟨b₁, hb₁, -, -⟩ := htrack₁ hsrc₁.symm
-      rw [hb₁] at hg₁ hregs₁
-      have hne₁ : p.2 ≠ b₁ := (evalPartial_regNeGuard (M := M)).mp hg₁
-      have hd_st : d.state = .track := hdst₁.symm
-      rcases mem_lastColorNRA_rules.mp ht₂ with rfl | rfl | rfl | rfl | rfl | rfl
-      · nomatch hdst₂.trans hd_st
-      · nomatch hdst₂.trans hd_st
-      · have heq : some b₁ = some p.2 := by
-          have h1 : d.regs 0 = some b₁ := by rw [hregs₁]; rfl
-          have h2 : d.regs 0 = some p.2 := by rw [hregs₂]; rfl
-          exact h1.symm.trans h2
-        exact absurd (Option.some.inj heq).symm hne₁
-      · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hb₁.trans (hregs₁.symm.trans hregs₂))
-      · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hb₁.trans (hregs₁.symm.trans hregs₂))
-      · nomatch hdst₂.trans hd_st
-    · have hd_st : d.state = .done := hdst₁.symm
-      rcases mem_lastColorNRA_rules.mp ht₂ with rfl | rfl | rfl | rfl | rfl | rfl
-      · nomatch hdst₂.trans hd_st
-      · nomatch hdst₂.trans hd_st
-      · nomatch hdst₂.trans hd_st
-      · nomatch hdst₂.trans hd_st
-      · nomatch hdst₂.trans hd_st
-      · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hregs₁.symm.trans hregs₂)
-  -- First show `cs₁[w.length] = cs₂[w.length]`.
-  have hdone₁ : (cs₁[w.length]'(by omega)).state = .done := by
-    have hidx : cs₁.length - 1 = w.length := by omega
-    have hmem : (cs₁[w.length]'(by omega)).state ∈ (lastColorNRA M c).accept := by
-      simpa [hidx] using hacc₁
-    exact Set.mem_singleton_iff.mp hmem
-  have hdone₂ : (cs₂[w.length]'(by omega)).state = .done := by
-    have hidx : cs₂.length - 1 = w.length := by omega
-    have hmem : (cs₂[w.length]'(by omega)).state ∈ (lastColorNRA M c).accept := by
-      simpa [hidx] using hacc₂
-    exact Set.mem_singleton_iff.mp hmem
-  have htop_eq : (cs₁[w.length]'(by omega)) = (cs₂[w.length]'(by omega)) := by
-    rcases List.eq_nil_or_concat w with rfl | ⟨u, lastL, hw_eq⟩
-    · exfalso
-      have hEq0 : cs₁[0]'(by omega) = Config.init .idle := h0₁
-      have hd0 : (cs₁[0]'(by omega)).state = .done := hdone₁
-      rw [hEq0] at hd0
-      cases hd0
-    · rw [List.concat_eq_append] at hw_eq
-      subst hw_eq
-      have hlen_u : (u ++ [lastL]).length = u.length + 1 := by simp
-      have hs₁ := hst₁ u.length (by simp)
-      have hs₂ := hst₂ u.length (by simp)
-      have hr₁ := hprefix_run cs₁ hlen₁ h0₁ hst₁ u.length (by simp)
-      have hr₂ := hprefix_run cs₂ hlen₂ h0₂ hst₂ u.length (by simp)
-      have hextract : ∀ {cm cf : Config SepState Atom 1},
-          (lastColorNRA M c).Run (Config.init .idle) ((u ++ [lastL]).take u.length) cm →
-          (lastColorNRA M c).Step cm ((u ++ [lastL])[u.length]'(by simp)) cf →
-          cf.state = .done →
-          cf = ⟨.done, fun _ => some lastL.2⟩ := by
-        intro cm cf hrcm ⟨t, ht, hsrc, _, hdst, hg, hregs⟩ hcf_st
-        rcases mem_lastColorNRA_rules.mp ht with rfl | rfl | rfl | rfl | rfl | rfl
-        · nomatch hdst.trans hcf_st
-        · nomatch hdst.trans hcf_st
-        · nomatch hdst.trans hcf_st
-        · nomatch hdst.trans hcf_st
-        · nomatch hdst.trans hcf_st
-        · obtain ⟨b, hb, -, -⟩ := (lastColorNRA_run_inv hc hrcm).2.1 hsrc.symm
-          rw [hb] at hg hregs
-          have hEq : lastL.2 = b := by
-            have hw_at : (u ++ [lastL])[u.length]'(by simp) = lastL := by simp
-            rw [hw_at] at hg
-            exact (evalPartial_regEqGuard (M := M)).mp hg
-          exact Config.ext hcf_st (hregs.trans (congrArg (fun x _ => some x) hEq.symm))
-      have hf₁ := hextract hr₁ hs₁ (by simpa [hlen_u] using hdone₁)
-      have hf₂ := hextract hr₂ hs₂ (by simpa [hlen_u] using hdone₂)
-      simpa [hlen_u] using hf₁.trans hf₂.symm
-  -- Propagate backwards from `w.length` down to `0` by induction on `d = w.length - i`.
-  have hall_eq : ∀ d ≤ w.length,
-      (cs₁[w.length - d]'(by omega)) = (cs₂[w.length - d]'(by omega)) := by
-    intro d hd
-    induction d with
-    | zero => simpa using htop_eq
-    | succ d ih =>
-      have hklt : w.length - (d + 1) < w.length := by omega
-      let k := w.length - (d + 1)
-      have hk1 : k + 1 = w.length - d := by omega
-      have hnext : (cs₁[k + 1]'(by omega)) = (cs₂[k + 1]'(by omega)) := by
-        simpa [hk1] using ih (by omega)
-      have hs₁ := hst₁ k hklt
-      have hs₂ : (lastColorNRA M c).Step (cs₂[k]'(by omega)) (w[k]'hklt)
-          (cs₁[k + 1]'(by omega)) := hnext ▸ hst₂ k hklt
-      exact hback_step
-        (hprefix_run cs₁ hlen₁ h0₁ hst₁ k (by omega))
-        (hprefix_run cs₂ hlen₂ h0₂ hst₂ k (by omega)) hs₁ hs₂
-  refine List.ext_getElem (hlen₁.trans hlen₂.symm) fun i hi₁ _ => ?_
-  have hiw : i ≤ w.length := by omega
-  have hsub : w.length - (w.length - i) = i := by omega
-  simpa [hsub] using hall_eq (w.length - i) (by omega)
+  classical
+  refine isUnambiguous_of_predecessor .idle .done rfl rfl lastColorPrev ?_ ?_
+  · rintro u m p d hr ⟨t, ht, hsrc, _, hdst, hg, hregs⟩
+    have hidle := (lastColorNRA_run_inv hc hr).1
+    rcases mem_lastColorNRA_rules.mp ht with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      unfold lastColorPrev <;> rw [← hdst]
+    · exact (hidle hsrc.symm).2
+    · exact (hidle hsrc.symm).2
+    · simpa [hregs, Config.update] using (hidle hsrc.symm).2
+    · exact prev_of_loop (hsrc.symm.trans hdst) hregs hg.2
+    · exact prev_of_loop (hsrc.symm.trans hdst) hregs hg.2
+    · exact Config.ext hsrc.symm hregs.symm
+  · intro w d₁ d₂ hr₁ hr₂ hd₁ hd₂
+    rcases List.eq_nil_or_concat w with rfl | ⟨u, p, hw⟩
+    · cases hr₁; cases hr₂; rfl
+    · rw [List.concat_eq_append] at hw
+      subst w
+      exact (lastColor_done hc hr₁ hd₁).trans (lastColor_done hc hr₂ hd₂).symm
 
 /-- **An unambiguous separator for the red and blue last-colour languages.** Over any relational
 structure `M`, some language that is URA-recognizable over `M` (`IsURARecognizable`) contains
@@ -333,6 +258,17 @@ theorem IsRBWord.append {Atom : Type*} {u v : List (TQLabel × Atom)}
   rcases List.mem_append.mp hp with h | h
   · exact hu p h
   · exact hv p h
+
+private theorem IsRBWord.snoc {Atom : Type*} {u : List (TQLabel × Atom)} {x : TQLabel × Atom}
+    (hu : IsRBWord u) (hx : x.1 = .red ∨ x.1 = .blue) : IsRBWord (u ++ [x]) :=
+  hu.append fun _ hp => List.mem_singleton.mp hp ▸ hx
+
+private theorem idle_snoc {Atom Q : Type*} {r : ℕ} {idle : Q} {c d : Config Q Atom r}
+    {u : List (TQLabel × Atom)} {x : TQLabel × Atom} (h : IsRBWord u ∧ c = Config.init idle)
+    (hx : x.1 = .red ∨ x.1 = .blue) (hs : idle = d.state) (hr : d.regs = c.regs) :
+    IsRBWord (u ++ [x]) ∧ d = Config.init idle := by
+  obtain ⟨hu, rfl⟩ := h
+  exact ⟨hu.snoc hx, Config.ext hs.symm hr⟩
 
 /-- The last occurrence of `a` in `u` carries label `c`. -/
 def RBLastIs {Atom : Type*} (u : List (TQLabel × Atom)) (a : Atom) (c : TQLabel) : Prop :=
@@ -494,14 +430,31 @@ private theorem redOr_track_run {Sig : ℕ → Type*} {Atom : Type*} (M : RelStr
     · exact ⟨⟨.trackB, .blue, regNeGuard Sig, none, .trackB⟩, by simp [twoQueryRedOrNRA],
         rfl, h.symm, rfl, hg, rfl⟩
 
+private theorem redOr_store {Atom : Type*} {u : List (TQLabel × Atom)} {x : TQLabel × Atom}
+    {r s : Fin 1 → Option Atom} (hu : IsRBWord u) (hx : x.1 = .red)
+    (hs : s = Config.update r (some 0) x.2) :
+    ∃ a, s = (fun _ => some a) ∧ IsRBWord (u ++ [x]) ∧ RBLastIs (u ++ [x]) a .red :=
+  ⟨x.2, hs.trans (update_some_zero _ _), hu.snoc (Or.inl hx),
+    u, [], congrArg (u ++ [·]) (Prod.ext hx rfl), by simp⟩
+
+-- Both tracking branches retain the last red occurrence across either colour.
+private theorem redOr_track_snoc {Sig : ℕ → Type*} {Atom : Type*} {M : RelStructure Sig Atom}
+    {u : List (TQLabel × Atom)} {x : TQLabel × Atom} {r s : Fin 1 → Option Atom}
+    (h : ∃ a, r = (fun _ => some a) ∧ IsRBWord u ∧ RBLastIs u a .red)
+    (hx : x.1 = .red ∨ x.1 = .blue) (hg : QFFormula.evalPartial M r x.2 (regNeGuard Sig))
+    (hs : s = r) :
+    ∃ a, s = (fun _ => some a) ∧ IsRBWord (u ++ [x]) ∧ RBLastIs (u ++ [x]) a .red := by
+  obtain ⟨a, rfl, hu, u₁, u₂, huEq, hnot⟩ := h
+  have hne : a ≠ x.2 := (evalPartial_regNeGuard.mp hg).symm
+  exact ⟨a, hs, hu.snoc hx, u₁, u₂ ++ [x], by rw [huEq]; simp [List.append_assoc],
+    by simp [hnot, hne]⟩
+
 theorem twoQueryRedOrNRA_language {Sig : ℕ → Type*} {Atom : Type*} (M : RelStructure Sig Atom) :
     (twoQueryRedOrNRA M).language = twoQueryRedOrLang := by
   ext w
-  rw [RegisterAutomaton.mem_language_iff]
+  rw [mem_language_singletons (twoQueryRedOrNRA M) .idle .done rfl rfl]
   constructor
-  · rintro ⟨q₀, hq₀, d, hr, hacc⟩
-    rw [show q₀ = .idle from Set.mem_singleton_iff.mp hq₀] at hr
-    have hdone : d.state = .done := Set.mem_singleton_iff.mp hacc
+  · rintro ⟨d, hr, hdone⟩
     -- Inductive invariant along `w`
     have hinv : ∀ {v : List (TQLabel × Atom)} {c : Config RedOrState Atom 1},
         (twoQueryRedOrNRA M).Run (Config.init .idle) v c →
@@ -521,89 +474,49 @@ theorem twoQueryRedOrNRA_language {Sig : ℕ → Type*} {Atom : Type*} (M : RelS
         exact ⟨fun _ h => by simp at h, rfl⟩
       | append_singleton u x ih =>
         intro c hrc
-        obtain ⟨c₁, h₁, h₂⟩ := RegisterAutomaton.run_append_iff.mp hrc
-        cases h₂ with
-        | cons hs hnil =>
-          cases hnil
-          obtain ⟨t, ht, hsrc, hlab, hdst, hg, hregs⟩ := hs
-          have hih := ih h₁
-          simp only [twoQueryRedOrNRA, Set.mem_insert_iff, Set.mem_singleton_iff] at ht
-          have hupd0 : ∀ (r : Fin 1 → Option Atom) (v₀ : Atom),
-              Config.update r (some 0) v₀ = fun _ => some v₀ := by
-            intro r v₀; funext j; rw [Fin.eq_zero j]; rfl
-          rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-            rw [← hsrc] at hih <;> rw [← hdst]
-          · obtain ⟨hu, rfl⟩ := hih
-            exact ⟨hu.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inl rfl,
-              Config.ext hdst.symm hregs⟩
-          · obtain ⟨hu, rfl⟩ := hih
-            exact ⟨hu.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inr rfl,
-              Config.ext hdst.symm hregs⟩
-          · obtain ⟨hu, rfl⟩ := hih
-            exact ⟨x.2, hregs.trans (hupd0 _ _),
-              hu.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inl rfl,
-              ⟨u, [], congrArg (u ++ [·]) (Prod.ext hlab.symm rfl), by simp⟩⟩
-          · obtain ⟨a, ha, hu, u₁, u₂, huEq, hnot⟩ := hih
-            rw [ha] at hg hregs
-            have hne : x.2 ≠ a := (evalPartial_regNeGuard (M := M)).mp hg
-            exact ⟨a, hregs,
-              hu.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inl rfl,
-              ⟨u₁, u₂ ++ [x], by rw [huEq]; simp [List.append_assoc], by simp [hnot, Ne.symm hne]⟩⟩
-          · obtain ⟨a, ha, hu, u₁, u₂, huEq, hnot⟩ := hih
-            rw [ha] at hg hregs
-            have hne : x.2 ≠ a := (evalPartial_regNeGuard (M := M)).mp hg
-            exact ⟨a, hregs,
-              hu.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inr rfl,
-              ⟨u₁, u₂ ++ [x], by rw [huEq]; simp [List.append_assoc], by simp [hnot, Ne.symm hne]⟩⟩
-          · obtain ⟨a, ha, hu, hlast⟩ := hih
-            rw [ha] at hg
-            have hEq : x.2 = a := (evalPartial_regEqGuard (M := M)).mp hg
-            exact ⟨u, a, congrArg (u ++ [·]) (Prod.ext hlab.symm hEq), hu, hlast⟩
-          · obtain ⟨u₀, a, huEq, hu₀, hlast⟩ := hih
-            exact ⟨u₀, a, x.2,
-              by rw [huEq, show x = (.q2, x.2) from Prod.ext hlab.symm rfl]; simp,
-              hu₀, Or.inl hlast⟩
-          · obtain ⟨hu, rfl⟩ := hih
-            exact ⟨x.2, hregs.trans (hupd0 _ _),
-              hu.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inl rfl,
-              ⟨u, [], congrArg (u ++ [·]) (Prod.ext hlab.symm rfl), by simp⟩⟩
-          · obtain ⟨b, hb, hu, u₁, u₂, huEq, hnot⟩ := hih
-            rw [hb] at hg hregs
-            have hne : x.2 ≠ b := (evalPartial_regNeGuard (M := M)).mp hg
-            exact ⟨b, hregs,
-              hu.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inl rfl,
-              ⟨u₁, u₂ ++ [x], by rw [huEq]; simp [List.append_assoc], by simp [hnot, Ne.symm hne]⟩⟩
-          · obtain ⟨b, hb, hu, u₁, u₂, huEq, hnot⟩ := hih
-            rw [hb] at hg hregs
-            have hne : x.2 ≠ b := (evalPartial_regNeGuard (M := M)).mp hg
-            exact ⟨b, hregs,
-              hu.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inr rfl,
-              ⟨u₁, u₂ ++ [x], by rw [huEq]; simp [List.append_assoc], by simp [hnot, Ne.symm hne]⟩⟩
-          · obtain ⟨b, hb, hu, hlast⟩ := hih
-            rw [hb] at hregs
-            exact ⟨u, x.2, b, hregs,
-              congrArg (u ++ [·]) (Prod.ext hlab.symm rfl), hu, hlast⟩
-          · obtain ⟨u₀, a, b, hb, huEq, hu₀, hlast⟩ := hih
-            rw [hb] at hg
-            have hEq : x.2 = b := (evalPartial_regEqGuard (M := M)).mp hg
-            exact ⟨u₀, a, b,
-              by rw [huEq, show x = (.q2, b) from Prod.ext hlab.symm hEq]; simp,
-              hu₀, Or.inr hlast⟩
+        obtain ⟨c₁, h₁, t, ht, hsrc, hlab, hdst, hg, hregs⟩ := run_last_step hrc
+        have hih := ih h₁
+        simp only [twoQueryRedOrNRA, Set.mem_insert_iff, Set.mem_singleton_iff] at ht
+        rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+          rw [← hsrc] at hih <;> rw [← hdst]
+        · exact idle_snoc hih (Or.inl hlab.symm) hdst hregs
+        · exact idle_snoc hih (Or.inr hlab.symm) hdst hregs
+        · exact redOr_store hih.1 hlab.symm hregs
+        · exact redOr_track_snoc hih (Or.inl hlab.symm) hg hregs
+        · exact redOr_track_snoc hih (Or.inr hlab.symm) hg hregs
+        · obtain ⟨a, ha, hu, hlast⟩ := hih
+          rw [ha] at hg
+          have hEq : x.2 = a := (evalPartial_regEqGuard (M := M)).mp hg
+          exact ⟨u, a, congrArg (u ++ [·]) (Prod.ext hlab.symm hEq), hu, hlast⟩
+        · obtain ⟨u₀, a, huEq, hu₀, hlast⟩ := hih
+          exact ⟨u₀, a, x.2,
+            by rw [huEq, show x = (.q2, x.2) from Prod.ext hlab.symm rfl]; simp,
+            hu₀, Or.inl hlast⟩
+        · exact redOr_store hih.1 hlab.symm hregs
+        · exact redOr_track_snoc hih (Or.inl hlab.symm) hg hregs
+        · exact redOr_track_snoc hih (Or.inr hlab.symm) hg hregs
+        · obtain ⟨b, hb, hu, hlast⟩ := hih
+          rw [hb] at hregs
+          exact ⟨u, x.2, b, hregs,
+            congrArg (u ++ [·]) (Prod.ext hlab.symm rfl), hu, hlast⟩
+        · obtain ⟨u₀, a, b, hb, huEq, hu₀, hlast⟩ := hih
+          rw [hb] at hg
+          have hEq : x.2 = b := (evalPartial_regEqGuard (M := M)).mp hg
+          exact ⟨u₀, a, b,
+            by rw [huEq, show x = (.q2, b) from Prod.ext hlab.symm hEq]; simp,
+            hu₀, Or.inr hlast⟩
     have hres := hinv hr
     rwa [hdone] at hres
   · rintro ⟨u, a, b, rfl, hu, hor⟩
-    have hupd0 : ∀ (r : Fin 1 → Option Atom) (v₀ : Atom),
-        Config.update r (some 0) v₀ = fun _ => some v₀ := by
-      intro r v₀; funext j; rw [Fin.eq_zero j]; rfl
     rcases hor with ⟨u₁, u₂, rfl, ha₂⟩ | ⟨u₁, u₂, rfl, hb₂⟩
     · have hu₁ : IsRBWord u₁ := fun p hp => hu p (by simp [hp])
       have hu₂ : IsRBWord u₂ := fun p hp => hu p (by simp [hp])
-      refine ⟨.idle, rfl, ⟨.done, fun _ => some a⟩, ?_, rfl⟩
+      refine ⟨⟨.done, fun _ => some a⟩, ?_, rfl⟩
       have h1 := redOr_idle_run M hu₁
       have h2 : (twoQueryRedOrNRA M).Step (Config.init .idle) (.red, a)
           ⟨.trackA, fun _ => some a⟩ :=
         ⟨⟨.idle, .red, .top, some 0, .trackA⟩, by simp [twoQueryRedOrNRA], rfl, rfl, rfl,
-          QFFormula.evalPartial_top _ _, (hupd0 _ _).symm⟩
+          QFFormula.evalPartial_top _ _, (update_some_zero _ _).symm⟩
       have h3 := redOr_track_run M .trackA (Or.inl rfl) hu₂ ha₂
       have h4 : (twoQueryRedOrNRA M).Step ⟨.trackA, fun _ => some a⟩ (.q1, a)
           ⟨.gotQ1A, fun _ => some a⟩ :=
@@ -617,12 +530,12 @@ theorem twoQueryRedOrNRA_language {Sig : ℕ → Type*} {Atom : Type*} (M : RelS
         h1.append (.cons h2 (h3.append (.cons h4 (.cons h5 (.nil _)))))
     · have hu₁ : IsRBWord u₁ := fun p hp => hu p (by simp [hp])
       have hu₂ : IsRBWord u₂ := fun p hp => hu p (by simp [hp])
-      refine ⟨.idle, rfl, ⟨.done, fun _ => some b⟩, ?_, rfl⟩
+      refine ⟨⟨.done, fun _ => some b⟩, ?_, rfl⟩
       have h1 := redOr_idle_run M hu₁
       have h2 : (twoQueryRedOrNRA M).Step (Config.init .idle) (.red, b)
           ⟨.trackB, fun _ => some b⟩ :=
         ⟨⟨.idle, .red, .top, some 0, .trackB⟩, by simp [twoQueryRedOrNRA], rfl, rfl, rfl,
-          QFFormula.evalPartial_top _ _, (hupd0 _ _).symm⟩
+          QFFormula.evalPartial_top _ _, (update_some_zero _ _).symm⟩
       have h3 := redOr_track_run M .trackB (Or.inr rfl) hu₂ hb₂
       have h4 : (twoQueryRedOrNRA M).Step ⟨.trackB, fun _ => some b⟩ (.q1, a)
           ⟨.skipQ1B, fun _ => some b⟩ :=
@@ -738,115 +651,107 @@ def twoQueryBlueOrdNRA {Sig : ℕ → Type*} {Atom : Type*} (M : RelStructure Si
     repeat' apply Set.Finite.insert
     exact Set.finite_singleton _
 
+private theorem update_regPair_zero {Atom : Type*} (x : Atom) :
+    Config.update (fun _ : Fin 2 => (none : Option Atom)) (some 0) x = regPair x none := by
+  funext i
+  match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
+
+private theorem update_regPair_one {Atom : Type*} (a b : Atom) :
+    Config.update (regPair a none) (some 1) b = regPair a (some b) := by
+  funext i
+  match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
+
+-- Keep the two query atoms in the final case: the language proof needs membership,
+-- while unambiguity needs to recover the final registers from the suffix.
+private theorem blueOrd_run_inv {Sig : ℕ → Type*} {Atom : Type*} {M : RelStructure Sig Atom}
+    {v : List (TQLabel × Atom)} {c : Config BlueOrdState Atom 2}
+    (hr : (twoQueryBlueOrdNRA M).Run (Config.init .idle) v c) :
+    match c.state with
+    | .idle => IsRBWord v ∧ c = Config.init .idle
+    | .waitB => ∃ u₁ u₂ a, c.regs = regPair a none ∧
+        v = u₁ ++ [(.blue, a)] ++ u₂ ∧ IsRBWord u₁ ∧ IsRBWord u₂ ∧ a ∉ u₂.map Prod.snd
+    | .trackBoth => ∃ u₁ u₂ u₃ a b, c.regs = regPair a (some b) ∧
+        v = u₁ ++ [(.blue, a)] ++ u₂ ++ [(.blue, b)] ++ u₃ ∧
+        IsRBWord u₁ ∧ IsRBWord u₂ ∧ IsRBWord u₃ ∧ a ≠ b ∧
+        a ∉ u₂.map Prod.snd ∧ a ∉ u₃.map Prod.snd ∧ b ∉ u₃.map Prod.snd
+    | .gotQ1 => ∃ u₁ u₂ u₃ a b, c.regs = regPair a (some b) ∧
+        v = u₁ ++ [(.blue, a)] ++ u₂ ++ [(.blue, b)] ++ u₃ ++ [(.q1, a)] ∧
+        IsRBWord u₁ ∧ IsRBWord u₂ ∧ IsRBWord u₃ ∧ a ≠ b ∧
+        a ∉ u₂.map Prod.snd ∧ a ∉ u₃.map Prod.snd ∧ b ∉ u₃.map Prod.snd
+    | .done => v ∈ (twoQueryBlueOrdLang : Language (TQLabel × Atom)) ∧
+        ∃ u a b, v = u ++ [(.q1, a), (.q2, b)] ∧ c.regs = regPair a (some b) := by
+  induction v using List.reverseRecOn generalizing c with
+  | nil => cases hr; exact ⟨fun _ h => by simp at h, rfl⟩
+  | append_singleton u x ih =>
+    obtain ⟨c₁, h₁, t, ht, hsrc, hlab, hdst, hg, hregs⟩ := run_last_step hr
+    have hih := ih h₁
+    simp only [twoQueryBlueOrdNRA, Set.mem_insert_iff, Set.mem_singleton_iff] at ht
+    rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rw [← hsrc] at hih <;> rw [← hdst]
+    · exact idle_snoc hih (Or.inl hlab.symm) hdst hregs
+    · exact idle_snoc hih (Or.inr hlab.symm) hdst hregs
+    · obtain ⟨hu, rfl⟩ := hih
+      exact ⟨u, [], x.2, hregs.trans (update_regPair_zero x.2),
+        by rw [show x = (.blue, x.2) from Prod.ext hlab.symm rfl]; simp,
+        hu, fun _ h => by simp at h, by simp⟩
+    · obtain ⟨u₁, u₂, a, hreg, huEq, hu₁, hu₂, ha₂⟩ := hih
+      rw [hreg] at hg hregs
+      have hne : x.2 ≠ a := evalPartial_neReg2_0.mp hg
+      exact ⟨u₁, u₂ ++ [x], a, hregs,
+        by rw [huEq]; simp [List.append_assoc], hu₁,
+        hu₂.snoc (Or.inl hlab.symm),
+        by simp [ha₂, Ne.symm hne]⟩
+    · obtain ⟨u₁, u₂, a, hreg, huEq, hu₁, hu₂, ha₂⟩ := hih
+      rw [hreg] at hg hregs
+      have hne : x.2 ≠ a := evalPartial_neReg2_0.mp hg
+      exact ⟨u₁, u₂ ++ [x], a, hregs,
+        by rw [huEq]; simp [List.append_assoc], hu₁,
+        hu₂.snoc (Or.inr hlab.symm),
+        by simp [ha₂, Ne.symm hne]⟩
+    · obtain ⟨u₁, u₂, a, hreg, huEq, hu₁, hu₂, ha₂⟩ := hih
+      rw [hreg] at hg hregs
+      have hne : x.2 ≠ a := evalPartial_neReg2_0.mp hg
+      exact ⟨u₁, u₂, [], a, x.2, hregs.trans (update_regPair_one a x.2),
+        by rw [huEq, show x = (.blue, x.2) from Prod.ext hlab.symm rfl]; simp,
+        hu₁, hu₂, fun _ h => by simp at h, hne.symm, ha₂, by simp, by simp⟩
+    · obtain ⟨u₁, u₂, u₃, a, b, hreg, huEq, hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩ := hih
+      rw [hreg] at hg hregs
+      obtain ⟨hna, hnb⟩ := evalPartial_neBoth2.mp hg
+      exact ⟨u₁, u₂, u₃ ++ [x], a, b, hregs,
+        by rw [huEq]; simp [List.append_assoc], hu₁, hu₂,
+        hu₃.snoc (Or.inl hlab.symm),
+        hab, ha₂, by simp [ha₃, Ne.symm hna], by simp [hb₃, Ne.symm hnb]⟩
+    · obtain ⟨u₁, u₂, u₃, a, b, hreg, huEq, hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩ := hih
+      rw [hreg] at hg hregs
+      obtain ⟨hna, hnb⟩ := evalPartial_neBoth2.mp hg
+      exact ⟨u₁, u₂, u₃ ++ [x], a, b, hregs,
+        by rw [huEq]; simp [List.append_assoc], hu₁, hu₂,
+        hu₃.snoc (Or.inr hlab.symm),
+        hab, ha₂, by simp [ha₃, Ne.symm hna], by simp [hb₃, Ne.symm hnb]⟩
+    · obtain ⟨u₁, u₂, u₃, a, b, hreg, huEq, hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩ := hih
+      rw [hreg] at hg hregs
+      have hEq : x.2 = a := evalPartial_eqReg2_0.mp hg
+      exact ⟨u₁, u₂, u₃, a, b, hregs,
+        by rw [huEq, show x = (.q1, a) from Prod.ext hlab.symm hEq],
+        hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩
+    · obtain ⟨u₁, u₂, u₃, a, b, hreg, huEq, hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩ := hih
+      rw [hreg] at hg hregs
+      have hEq : x.2 = b := evalPartial_eqReg2_1.mp hg
+      have hw : u ++ [x] = u₁ ++ [(.blue, a)] ++ u₂ ++ [(.blue, b)] ++ u₃ ++
+          [(.q1, a), (.q2, b)] := by
+        rw [huEq, show x = (.q2, b) from Prod.ext hlab.symm hEq]; simp
+      exact ⟨⟨u₁, u₂, u₃, a, b, hw, hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩,
+        _, a, b, hw, hregs⟩
+
 theorem twoQueryBlueOrdNRA_language {Sig : ℕ → Type*} {Atom : Type*} (M : RelStructure Sig Atom) :
     (twoQueryBlueOrdNRA M).language = twoQueryBlueOrdLang := by
-  have hupd0 : ∀ x : Atom,
-      Config.update (fun _ : Fin 2 => (none : Option Atom)) (some 0) x = regPair x none := by
-    intro x; funext idx
-    match idx with
-    | ⟨0, _⟩ => rfl
-    | ⟨1, _⟩ => rfl
-  have hupd1 : ∀ a b : Atom,
-      Config.update (regPair a none) (some 1) b = regPair a (some b) := by
-    intro a b; funext idx
-    match idx with
-    | ⟨0, _⟩ => rfl
-    | ⟨1, _⟩ => rfl
   ext w
-  rw [RegisterAutomaton.mem_language_iff]
+  rw [mem_language_singletons (twoQueryBlueOrdNRA M) .idle .done rfl rfl]
   constructor
-  · rintro ⟨q₀, hq₀, d, hr, hacc⟩
-    rw [show q₀ = .idle from Set.mem_singleton_iff.mp hq₀] at hr
-    have hdone : d.state = .done := Set.mem_singleton_iff.mp hacc
-    have hinv : ∀ {v : List (TQLabel × Atom)} {c : Config BlueOrdState Atom 2},
-        (twoQueryBlueOrdNRA M).Run (Config.init .idle) v c →
-        match c.state with
-        | .idle => IsRBWord v ∧ c = Config.init .idle
-        | .waitB => ∃ u₁ u₂ a, c.regs = regPair a none ∧
-            v = u₁ ++ [(.blue, a)] ++ u₂ ∧ IsRBWord u₁ ∧ IsRBWord u₂ ∧ a ∉ u₂.map Prod.snd
-        | .trackBoth => ∃ u₁ u₂ u₃ a b, c.regs = regPair a (some b) ∧
-            v = u₁ ++ [(.blue, a)] ++ u₂ ++ [(.blue, b)] ++ u₃ ∧
-            IsRBWord u₁ ∧ IsRBWord u₂ ∧ IsRBWord u₃ ∧ a ≠ b ∧
-            a ∉ u₂.map Prod.snd ∧ a ∉ u₃.map Prod.snd ∧ b ∉ u₃.map Prod.snd
-        | .gotQ1 => ∃ u₁ u₂ u₃ a b, c.regs = regPair a (some b) ∧
-            v = u₁ ++ [(.blue, a)] ++ u₂ ++ [(.blue, b)] ++ u₃ ++ [(.q1, a)] ∧
-            IsRBWord u₁ ∧ IsRBWord u₂ ∧ IsRBWord u₃ ∧ a ≠ b ∧
-            a ∉ u₂.map Prod.snd ∧ a ∉ u₃.map Prod.snd ∧ b ∉ u₃.map Prod.snd
-        | .done => v ∈ (twoQueryBlueOrdLang : Language (TQLabel × Atom)) := by
-      intro v
-      induction v using List.reverseRecOn with
-      | nil =>
-        intro c hrc; cases hrc
-        exact ⟨fun _ h => by simp at h, rfl⟩
-      | append_singleton u x ih =>
-        intro c hrc
-        obtain ⟨c₁, h₁, h₂⟩ := RegisterAutomaton.run_append_iff.mp hrc
-        cases h₂ with
-        | cons hs hnil =>
-          cases hnil
-          obtain ⟨t, ht, hsrc, hlab, hdst, hg, hregs⟩ := hs
-          have hih := ih h₁
-          simp only [twoQueryBlueOrdNRA, Set.mem_insert_iff, Set.mem_singleton_iff] at ht
-          rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-            rw [← hsrc] at hih <;> rw [← hdst]
-          · obtain ⟨hu, rfl⟩ := hih
-            exact ⟨hu.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inl rfl,
-              Config.ext hdst.symm hregs⟩
-          · obtain ⟨hu, rfl⟩ := hih
-            exact ⟨hu.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inr rfl,
-              Config.ext hdst.symm hregs⟩
-          · obtain ⟨hu, rfl⟩ := hih
-            exact ⟨u, [], x.2, hregs.trans (hupd0 x.2),
-              by rw [show x = (.blue, x.2) from Prod.ext hlab.symm rfl]; simp,
-              hu, fun _ h => by simp at h, by simp⟩
-          · obtain ⟨u₁, u₂, a, hreg, huEq, hu₁, hu₂, ha₂⟩ := hih
-            rw [hreg] at hg hregs
-            have hne : x.2 ≠ a := evalPartial_neReg2_0.mp hg
-            exact ⟨u₁, u₂ ++ [x], a, hregs,
-              by rw [huEq]; simp [List.append_assoc], hu₁,
-              hu₂.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inl rfl,
-              by simp [ha₂, Ne.symm hne]⟩
-          · obtain ⟨u₁, u₂, a, hreg, huEq, hu₁, hu₂, ha₂⟩ := hih
-            rw [hreg] at hg hregs
-            have hne : x.2 ≠ a := evalPartial_neReg2_0.mp hg
-            exact ⟨u₁, u₂ ++ [x], a, hregs,
-              by rw [huEq]; simp [List.append_assoc], hu₁,
-              hu₂.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inr rfl,
-              by simp [ha₂, Ne.symm hne]⟩
-          · obtain ⟨u₁, u₂, a, hreg, huEq, hu₁, hu₂, ha₂⟩ := hih
-            rw [hreg] at hg hregs
-            have hne : x.2 ≠ a := evalPartial_neReg2_0.mp hg
-            exact ⟨u₁, u₂, [], a, x.2, hregs.trans (hupd1 a x.2),
-              by rw [huEq, show x = (.blue, x.2) from Prod.ext hlab.symm rfl]; simp,
-              hu₁, hu₂, fun _ h => by simp at h, hne.symm, ha₂, by simp, by simp⟩
-          · obtain ⟨u₁, u₂, u₃, a, b, hreg, huEq, hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩ := hih
-            rw [hreg] at hg hregs
-            obtain ⟨hna, hnb⟩ := evalPartial_neBoth2.mp hg
-            exact ⟨u₁, u₂, u₃ ++ [x], a, b, hregs,
-              by rw [huEq]; simp [List.append_assoc], hu₁, hu₂,
-              hu₃.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inl rfl,
-              hab, ha₂, by simp [ha₃, Ne.symm hna], by simp [hb₃, Ne.symm hnb]⟩
-          · obtain ⟨u₁, u₂, u₃, a, b, hreg, huEq, hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩ := hih
-            rw [hreg] at hg hregs
-            obtain ⟨hna, hnb⟩ := evalPartial_neBoth2.mp hg
-            exact ⟨u₁, u₂, u₃ ++ [x], a, b, hregs,
-              by rw [huEq]; simp [List.append_assoc], hu₁, hu₂,
-              hu₃.append fun p hp => by rw [List.mem_singleton.mp hp, ← hlab]; exact Or.inr rfl,
-              hab, ha₂, by simp [ha₃, Ne.symm hna], by simp [hb₃, Ne.symm hnb]⟩
-          · obtain ⟨u₁, u₂, u₃, a, b, hreg, huEq, hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩ := hih
-            rw [hreg] at hg hregs
-            have hEq : x.2 = a := evalPartial_eqReg2_0.mp hg
-            exact ⟨u₁, u₂, u₃, a, b, hregs,
-              by rw [huEq, show x = (.q1, a) from Prod.ext hlab.symm hEq],
-              hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩
-          · obtain ⟨u₁, u₂, u₃, a, b, hreg, huEq, hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩ := hih
-            rw [hreg] at hg
-            have hEq : x.2 = b := evalPartial_eqReg2_1.mp hg
-            exact ⟨u₁, u₂, u₃, a, b,
-              by rw [huEq, show x = (.q2, b) from Prod.ext hlab.symm hEq]; simp,
-              hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩
-    have hres := hinv hr
-    rwa [hdone] at hres
+  · rintro ⟨d, hr, hdone⟩
+    have hinv := blueOrd_run_inv hr
+    rw [hdone] at hinv
+    exact hinv.1
   · rintro ⟨u₁, u₂, u₃, a, b, rfl, hu₁, hu₂, hu₃, hab, ha₂, ha₃, hb₃⟩
     have hrun_idle : ∀ {u : List (TQLabel × Atom)}, IsRBWord u →
         (twoQueryBlueOrdNRA M).Run (Config.init .idle) u (Config.init .idle) := by
@@ -890,15 +795,15 @@ theorem twoQueryBlueOrdNRA_language {Sig : ℕ → Type*} {Atom : Type*} (M : Re
             by simp [twoQueryBlueOrdNRA], rfl, h.symm, rfl, hg, rfl⟩
         · exact ⟨⟨.trackBoth, .blue, neBoth2 Sig, none, .trackBoth⟩,
             by simp [twoQueryBlueOrdNRA], rfl, h.symm, rfl, hg, rfl⟩
-    refine ⟨.idle, rfl, ⟨.done, regPair a (some b)⟩, ?_, rfl⟩
+    refine ⟨⟨.done, regPair a (some b)⟩, ?_, rfl⟩
     have sA : (twoQueryBlueOrdNRA M).Step (Config.init .idle) (.blue, a)
         ⟨.waitB, regPair a none⟩ :=
       ⟨⟨.idle, .blue, .top, some 0, .waitB⟩, by simp [twoQueryBlueOrdNRA],
-        rfl, rfl, rfl, QFFormula.evalPartial_top _ _, (hupd0 a).symm⟩
+        rfl, rfl, rfl, QFFormula.evalPartial_top _ _, (update_regPair_zero a).symm⟩
     have sB : (twoQueryBlueOrdNRA M).Step ⟨.waitB, regPair a none⟩ (.blue, b)
         ⟨.trackBoth, regPair a (some b)⟩ :=
       ⟨⟨.waitB, .blue, neReg2 Sig 0, some 1, .trackBoth⟩, by simp [twoQueryBlueOrdNRA],
-        rfl, rfl, rfl, evalPartial_neReg2_0.mpr hab.symm, (hupd1 a b).symm⟩
+        rfl, rfl, rfl, evalPartial_neReg2_0.mpr hab.symm, (update_regPair_one a b).symm⟩
     have sQ1 : (twoQueryBlueOrdNRA M).Step ⟨.trackBoth, regPair a (some b)⟩ (.q1, a)
         ⟨.gotQ1, regPair a (some b)⟩ :=
       ⟨⟨.trackBoth, .q1, eqReg2 Sig 0, none, .gotQ1⟩, by simp [twoQueryBlueOrdNRA],
@@ -916,254 +821,54 @@ theorem isNRARecognizable_twoQueryBlueOrdLang {Sig : ℕ → Type*} {Atom : Type
   have h := isNRARecognizable_of_finite (by decide : 0 < 2) (twoQueryBlueOrdNRA M)
   rwa [twoQueryBlueOrdNRA_language M] at h
 
+-- At either storage state the input atom tells a store from a self-loop.
+-- Undoing the second store clears only register 1.
+private def blueOrdPrev {Atom : Type*} [inst : DecidableEq Atom] (x : Atom)
+    (d : Config BlueOrdState Atom 2) : Config BlueOrdState Atom 2 :=
+  match d.state with
+  | .idle => Config.init .idle
+  | .waitB => if d.regs 0 = some x then Config.init .idle else d
+  | .trackBoth => if d.regs 1 = some x then ⟨.waitB, Function.update d.regs 1 none⟩ else d
+  | .gotQ1 => ⟨.trackBoth, d.regs⟩
+  | .done => ⟨.gotQ1, d.regs⟩
+
 /-- **Unambiguity of `twoQueryBlueOrdNRA`.** Over every relational structure `M`, the
 two-register automaton `twoQueryBlueOrdNRA M` is unambiguous: every data word has at most one
 accepting run trace. -/
 theorem twoQueryBlueOrdNRA_isUnambiguous {Sig : ℕ → Type*} {Atom : Type*}
     (M : RelStructure Sig Atom) : (twoQueryBlueOrdNRA M).IsUnambiguous := by
-  have hupd0 : ∀ x : Atom,
-      Config.update (fun _ : Fin 2 => (none : Option Atom)) (some 0) x = regPair x none := by
-    intro x; funext idx; match idx with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
-  have hupd1 : ∀ a b : Atom,
-      Config.update (regPair a none) (some 1) b = regPair a (some b) := by
-    intro a b; funext idx; match idx with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
-  have hreach_shape : ∀ {u : List (TQLabel × Atom)} {c : Config BlueOrdState Atom 2},
-      (twoQueryBlueOrdNRA M).Run (Config.init .idle) u c →
-      match c.state with
-      | .idle => c = Config.init .idle
-      | .waitB => ∃ a, c.regs = regPair a none
-      | .trackBoth => ∃ a b, c.regs = regPair a (some b)
-      | .gotQ1 => ∃ a b, c.regs = regPair a (some b)
-      | .done => ∃ a b, c.regs = regPair a (some b) := by
-    intro u
-    induction u using List.reverseRecOn with
-    | nil => intro c hr; cases hr; rfl
-    | append_singleton v x ih =>
-      intro c hr
-      obtain ⟨cm, h₁, h₂⟩ := RegisterAutomaton.run_append_iff.mp hr
-      cases h₂ with
-      | cons hs hnil =>
-        cases hnil
-        obtain ⟨t, ht, hsrc, _, hdst, _, hregs⟩ := hs
-        have hm := ih h₁
-        simp only [twoQueryBlueOrdNRA, Set.mem_insert_iff, Set.mem_singleton_iff] at ht
-        rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          rw [← hsrc] at hm <;> rw [← hdst]
-        · exact Config.ext hdst.symm (hregs.trans (congrArg Config.regs hm))
-        · exact Config.ext hdst.symm (hregs.trans (congrArg Config.regs hm))
-        · rw [hm] at hregs; exact ⟨x.2, hregs.trans (hupd0 x.2)⟩
-        · obtain ⟨a, ha⟩ := hm; exact ⟨a, hregs.trans ha⟩
-        · obtain ⟨a, ha⟩ := hm; exact ⟨a, hregs.trans ha⟩
-        · obtain ⟨a, ha⟩ := hm; rw [ha] at hregs; exact ⟨a, x.2, hregs.trans (hupd1 a x.2)⟩
-        · obtain ⟨a, b, hab⟩ := hm; exact ⟨a, b, hregs.trans hab⟩
-        · obtain ⟨a, b, hab⟩ := hm; exact ⟨a, b, hregs.trans hab⟩
-        · obtain ⟨a, b, hab⟩ := hm; exact ⟨a, b, hregs.trans hab⟩
-        · obtain ⟨a, b, hab⟩ := hm; exact ⟨a, b, hregs.trans hab⟩
-  -- Backward step determinism on reachable configurations.
-  have hback : ∀ {p : TQLabel × Atom} {c₁ c₂ d : Config BlueOrdState Atom 2}
-      {u : List (TQLabel × Atom)},
-      (twoQueryBlueOrdNRA M).Run (Config.init .idle) u c₁ →
-      (twoQueryBlueOrdNRA M).Run (Config.init .idle) u c₂ →
-      (twoQueryBlueOrdNRA M).Step c₁ p d →
-      (twoQueryBlueOrdNRA M).Step c₂ p d →
-      c₁ = c₂ := by
-    intro p c₁ c₂ d u hr₁ hr₂ ⟨t₁, ht₁, hsrc₁, _, hdst₁, hg₁, hregs₁⟩
-      ⟨t₂, ht₂, hsrc₂, _, hdst₂, hg₂, hregs₂⟩
-    have hm₁ := hreach_shape hr₁
-    have hm₂ := hreach_shape hr₂
-    simp only [twoQueryBlueOrdNRA, Set.mem_insert_iff, Set.mem_singleton_iff] at ht₁ ht₂
-    rcases ht₁ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      rcases ht₂ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      (dsimp only at hdst₁ hdst₂; try exact absurd (hdst₁.trans hdst₂.symm) (by decide))
-    -- Remaining pairs share `t₁.dst = t₂.dst`:
-    -- 1. `(.idle -> .idle)` x 4:
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂; exact hm₁.trans hm₂.symm
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂; exact hm₁.trans hm₂.symm
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂; exact hm₁.trans hm₂.symm
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂; exact hm₁.trans hm₂.symm
-    -- 2. `(.waitB)` target: `.idle -> .waitB` vs `.waitB -> .waitB`:
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂; exact hm₁.trans hm₂.symm
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂
-      obtain ⟨a₂, ha₂⟩ := hm₂
-      rw [hm₁] at hregs₁; rw [ha₂] at hg₂ hregs₂
-      have hne : p.2 ≠ a₂ := evalPartial_neReg2_0.mp hg₂
-      have heq0 := congrFun ((hregs₁.trans (hupd0 p.2)).symm.trans hregs₂) 0
-      exact absurd (Option.some.inj heq0) hne
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂
-      obtain ⟨a₂, ha₂⟩ := hm₂
-      rw [hm₁] at hregs₁; rw [ha₂] at hg₂ hregs₂
-      have hne : p.2 ≠ a₂ := evalPartial_neReg2_0.mp hg₂
-      have heq0 := congrFun ((hregs₁.trans (hupd0 p.2)).symm.trans hregs₂) 0
-      exact absurd (Option.some.inj heq0) hne
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂
-      obtain ⟨a₁, ha₁⟩ := hm₁
-      rw [ha₁] at hg₁ hregs₁; rw [hm₂] at hregs₂
-      have hne : p.2 ≠ a₁ := evalPartial_neReg2_0.mp hg₁
-      have heq0 := congrFun (hregs₁.symm.trans (hregs₂.trans (hupd0 p.2))) 0
-      exact absurd (Option.some.inj heq0).symm hne
-    · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hregs₁.symm.trans hregs₂)
-    · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hregs₁.symm.trans hregs₂)
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂
-      obtain ⟨a₁, ha₁⟩ := hm₁
-      rw [ha₁] at hg₁ hregs₁; rw [hm₂] at hregs₂
-      have hne : p.2 ≠ a₁ := evalPartial_neReg2_0.mp hg₁
-      have heq0 := congrFun (hregs₁.symm.trans (hregs₂.trans (hupd0 p.2))) 0
-      exact absurd (Option.some.inj heq0).symm hne
-    · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hregs₁.symm.trans hregs₂)
-    · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hregs₁.symm.trans hregs₂)
-    -- 3. `(.trackBoth)` target: `.waitB -> .trackBoth` vs `.trackBoth -> .trackBoth`:
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂
-      obtain ⟨a₁, ha₁⟩ := hm₁; obtain ⟨a₂, ha₂⟩ := hm₂
-      rw [ha₁] at hregs₁; rw [ha₂] at hregs₂
-      have heq0 := Option.some.inj
-        (congrFun ((hregs₁.trans (hupd1 a₁ p.2)).symm.trans (hregs₂.trans (hupd1 a₂ p.2))) 0)
-      subst heq0
-      exact Config.ext (hsrc₁.symm.trans hsrc₂) (ha₁.trans ha₂.symm)
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂
-      obtain ⟨a₁, ha₁⟩ := hm₁; obtain ⟨a₂, b₂, hab₂⟩ := hm₂
-      rw [ha₁] at hregs₁; rw [hab₂] at hg₂ hregs₂
-      have hneb : p.2 ≠ b₂ := (evalPartial_neBoth2.mp hg₂).2
-      have heq1 := Option.some.inj (congrFun ((hregs₁.trans (hupd1 a₁ p.2)).symm.trans hregs₂) 1)
-      exact absurd heq1 hneb
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂
-      obtain ⟨a₁, ha₁⟩ := hm₁; obtain ⟨a₂, b₂, hab₂⟩ := hm₂
-      rw [ha₁] at hregs₁; rw [hab₂] at hg₂ hregs₂
-      have hneb : p.2 ≠ b₂ := (evalPartial_neBoth2.mp hg₂).2
-      have heq1 := Option.some.inj (congrFun ((hregs₁.trans (hupd1 a₁ p.2)).symm.trans hregs₂) 1)
-      exact absurd heq1 hneb
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂
-      obtain ⟨a₁, b₁, hab₁⟩ := hm₁; obtain ⟨a₂, ha₂⟩ := hm₂
-      rw [hab₁] at hg₁ hregs₁; rw [ha₂] at hregs₂
-      have hneb : p.2 ≠ b₁ := (evalPartial_neBoth2.mp hg₁).2
-      have heq1 := Option.some.inj (congrFun (hregs₁.symm.trans (hregs₂.trans (hupd1 a₂ p.2))) 1)
-      exact absurd heq1.symm hneb
-    · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hregs₁.symm.trans hregs₂)
-    · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hregs₁.symm.trans hregs₂)
-    · rw [← hsrc₁] at hm₁; rw [← hsrc₂] at hm₂
-      obtain ⟨a₁, b₁, hab₁⟩ := hm₁; obtain ⟨a₂, ha₂⟩ := hm₂
-      rw [hab₁] at hg₁ hregs₁; rw [ha₂] at hregs₂
-      have hneb : p.2 ≠ b₁ := (evalPartial_neBoth2.mp hg₁).2
-      have heq1 := Option.some.inj (congrFun (hregs₁.symm.trans (hregs₂.trans (hupd1 a₂ p.2))) 1)
-      exact absurd heq1.symm hneb
-    · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hregs₁.symm.trans hregs₂)
-    · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hregs₁.symm.trans hregs₂)
-    -- 4. `(.gotQ1)` and `(.done)` targets:
-    · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hregs₁.symm.trans hregs₂)
-    · exact Config.ext (hsrc₁.symm.trans hsrc₂) (hregs₁.symm.trans hregs₂)
-  intro w cs₁ cs₂ h₁ h₂
-  obtain ⟨⟨hlen₁, ⟨q₀₁, hq₀₁, h0₁⟩, hst₁⟩, ⟨_, hacc₁⟩⟩ := h₁
-  obtain ⟨⟨hlen₂, ⟨q₀₂, hq₀₂, h0₂⟩, hst₂⟩, ⟨_, hacc₂⟩⟩ := h₂
-  have hq₀₁' : q₀₁ = .idle := Set.mem_singleton_iff.mp hq₀₁
-  have hq₀₂' : q₀₂ = .idle := Set.mem_singleton_iff.mp hq₀₂
-  subst hq₀₁'; subst hq₀₂'
-  have hprefix_run : ∀ (cs : List (Config BlueOrdState Atom 2))
-      (hlen : cs.length = w.length + 1)
-      (_ : cs[0]'(by omega) = Config.init .idle)
-      (_ : ∀ (i : ℕ) (hi : i < w.length),
-        (twoQueryBlueOrdNRA M).Step (cs[i]'(by omega)) (w[i]'hi) (cs[i + 1]'(by omega)))
-      (k : ℕ) (hk : k ≤ w.length),
-      (twoQueryBlueOrdNRA M).Run (Config.init .idle) (w.take k) (cs[k]'(by omega)) := by
-    intro cs hlen h0 hst k hk
-    induction k with
-    | zero => rw [List.take_zero, h0]; exact .nil _
-    | succ k ih =>
-      have hklt : k < w.length := by omega
-      rw [List.take_add_one, List.getElem?_eq_getElem hklt, Option.toList_some]
-      exact (ih (by omega)).append (.cons (hst k hklt) (.nil _))
-  have hdone₁ : (cs₁[w.length]'(by omega)).state = .done := by
-    have hidx : cs₁.length - 1 = w.length := by omega
-    have hmem : (cs₁[w.length]'(by omega)).state ∈ (twoQueryBlueOrdNRA M).accept := by
-      simpa [hidx] using hacc₁
-    exact Set.mem_singleton_iff.mp hmem
-  have hdone₂ : (cs₂[w.length]'(by omega)).state = .done := by
-    have hidx : cs₂.length - 1 = w.length := by omega
-    have hmem : (cs₂[w.length]'(by omega)).state ∈ (twoQueryBlueOrdNRA M).accept := by
-      simpa [hidx] using hacc₂
-    exact Set.mem_singleton_iff.mp hmem
-  have htop_eq : (cs₁[w.length]'(by omega)) = (cs₂[w.length]'(by omega)) := by
-    rcases List.eq_nil_or_concat w with rfl | ⟨w', l₂, hw_eq₂⟩
-    · exfalso
-      have hd0 : (cs₁[0]'(by omega)).state = .done := hdone₁
-      rw [h0₁] at hd0; cases hd0
-    · rw [List.concat_eq_append] at hw_eq₂
-      subst hw_eq₂
-      rcases List.eq_nil_or_concat w' with rfl | ⟨u, l₁, hw_eq₁⟩
-      · exfalso
-        have hs₁ := hst₁ 0 (by simp)
-        obtain ⟨tL, htL, hsrcL, _, hdstL, _, _⟩ := hs₁
-        simp only [twoQueryBlueOrdNRA, Set.mem_insert_iff, Set.mem_singleton_iff] at htL
-        have hd1 : (cs₁[1]'(by simp [hlen₁])).state = .done := by simpa using hdone₁
-        have htL_eq : tL = ⟨.gotQ1, .q2, eqReg2 Sig 1, none, .done⟩ := by
-          rcases htL with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-            (dsimp only at hdstL; first | rfl | cases hdstL.trans hd1)
-        subst htL_eq
-        rw [h0₁] at hsrcL; cases hsrcL
-      · rw [List.concat_eq_append] at hw_eq₁
-        subst hw_eq₁
-        let W := (u ++ [l₁]) ++ [l₂]
-        have hW_len : W.length = u.length + 2 := by simp [W]
-        have hextract : ∀ (cs : List (Config BlueOrdState Atom 2))
-            (hlen : cs.length = W.length + 1)
-            (h0 : cs[0]'(by omega) = Config.init .idle)
-            (hst : ∀ (i : ℕ) (hi : i < W.length),
-              (twoQueryBlueOrdNRA M).Step (cs[i]'(by omega)) (W[i]'hi) (cs[i + 1]'(by omega)))
-            (hdn : (cs[W.length]'(by omega)).state = .done),
-            (cs[W.length]'(by omega)) = ⟨.done, regPair l₁.2 (some l₂.2)⟩ := by
-          intro cs hlen h0 hst hdn
-          have hsL : (twoQueryBlueOrdNRA M).Step (cs[u.length + 1]'(by omega))
-              (W[u.length + 1]'(by omega)) (cs[u.length + 2]'(by omega)) :=
-            hst (u.length + 1) (by omega)
-          have hsP : (twoQueryBlueOrdNRA M).Step (cs[u.length]'(by omega))
-              (W[u.length]'(by omega)) (cs[u.length + 1]'(by omega)) :=
-            hst u.length (by omega)
-          have hdn' : (cs[u.length + 2]'(by omega)).state = .done := by simpa [hW_len] using hdn
-          obtain ⟨tL, htL, hsrcL, _, hdstL, hgL, hregsL⟩ := hsL
-          simp only [twoQueryBlueOrdNRA, Set.mem_insert_iff, Set.mem_singleton_iff] at htL
-          have htL_eq : tL = ⟨.gotQ1, .q2, eqReg2 Sig 1, none, .done⟩ := by
-            rcases htL with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-              (dsimp only at hdstL; first | rfl | cases hdstL.trans hdn')
-          subst htL_eq
-          obtain ⟨tP, htP, hsrcP, _, hdstP, hgP, hregsP⟩ := hsP
-          simp only [twoQueryBlueOrdNRA, Set.mem_insert_iff, Set.mem_singleton_iff] at htP
-          have htP_eq : tP = ⟨.trackBoth, .q1, eqReg2 Sig 0, none, .gotQ1⟩ := by
-            rcases htP with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-              (dsimp only at hdstP hsrcL; first | rfl | cases hdstP.trans hsrcL.symm)
-          subst htP_eq
-          have hr_u := hprefix_run cs hlen h0 hst u.length (by simp)
-          have hm_u := hreach_shape hr_u
-          rw [← hsrcP] at hm_u
-          obtain ⟨a, b, hab⟩ := hm_u
-          rw [hab] at hgP hregsP
-          have hW_u : W[u.length]'(by omega) = l₁ := by simp [W]
-          have hW_u1 : W[u.length + 1]'(by omega) = l₂ := by simp [W]
-          rw [hW_u] at hgP
-          rw [hW_u1, hregsP] at hgL
-          have ha_eq : l₁.2 = a := evalPartial_eqReg2_0.mp hgP
-          have hb_eq : l₂.2 = b := evalPartial_eqReg2_1.mp hgL
-          have hcf : (cs[u.length + 2]'(by omega)) = ⟨.done, regPair l₁.2 (some l₂.2)⟩ :=
-            Config.ext hdn' (hregsL.trans (hregsP.trans (by rw [ha_eq, hb_eq]; rfl)))
-          simpa [hW_len] using hcf
-        exact (hextract cs₁ hlen₁ h0₁ hst₁ hdone₁).trans
-          (hextract cs₂ hlen₂ h0₂ hst₂ hdone₂).symm
-  have hall_eq : ∀ d ≤ w.length,
-      (cs₁[w.length - d]'(by omega)) = (cs₂[w.length - d]'(by omega)) := by
-    intro d hd
-    induction d with
-    | zero => simpa using htop_eq
-    | succ d ih =>
-      have hklt : w.length - (d + 1) < w.length := by omega
-      let k := w.length - (d + 1)
-      have hk1 : k + 1 = w.length - d := by omega
-      have hnext : (cs₁[k + 1]'(by omega)) = (cs₂[k + 1]'(by omega)) := by
-        simpa [hk1] using ih (by omega)
-      exact hback
-        (hprefix_run cs₁ hlen₁ h0₁ hst₁ k (by omega))
-        (hprefix_run cs₂ hlen₂ h0₂ hst₂ k (by omega))
-        (hst₁ k hklt)
-        (hnext ▸ hst₂ k hklt)
-  refine List.ext_getElem (hlen₁.trans hlen₂.symm) fun i hi₁ _ => ?_
-  have hsub : w.length - (w.length - i) = i := by omega
-  simpa [hsub] using hall_eq (w.length - i) (by omega)
+  classical
+  refine isUnambiguous_of_predecessor .idle .done rfl rfl blueOrdPrev ?_ ?_
+  · rintro u m p d hr ⟨t, ht, hsrc, _, hdst, hg, hregs⟩
+    have hm := blueOrd_run_inv hr
+    simp only [twoQueryBlueOrdNRA, Set.mem_insert_iff, Set.mem_singleton_iff] at ht
+    rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rw [← hsrc] at hm <;> unfold blueOrdPrev <;> rw [← hdst]
+    · exact hm.2
+    · exact hm.2
+    · simpa [hregs, Config.update] using hm.2
+    · exact prev_of_loop (hsrc.symm.trans hdst) hregs hg.2
+    · exact prev_of_loop (hsrc.symm.trans hdst) hregs hg.2
+    · obtain ⟨_, _, a, ha, _⟩ := hm
+      simp only [hregs, Config.update, Function.update_self, ↓reduceIte]
+      refine Config.ext hsrc.symm ?_
+      rw [ha]
+      funext i
+      match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
+    · exact prev_of_loop (hsrc.symm.trans hdst) hregs hg.2.2
+    · exact prev_of_loop (hsrc.symm.trans hdst) hregs hg.2.2
+    · exact Config.ext hsrc.symm hregs.symm
+    · exact Config.ext hsrc.symm hregs.symm
+  · intro w c d hc hd hc' hd'
+    have h₁ := blueOrd_run_inv hc
+    have h₂ := blueOrd_run_inv hd
+    rw [hc'] at h₁
+    rw [hd'] at h₂
+    obtain ⟨_, u, a, b, hw, hregs⟩ := h₁
+    obtain ⟨_, v, a', b', hw', hregs'⟩ := h₂
+    obtain ⟨_, ha, hb⟩ := suffix_two_inj (hw.symm.trans hw')
+    cases ha; cases hb
+    exact Config.ext (hc'.trans hd'.symm) (hregs.trans hregs'.symm)
 
 /-- Over every relational structure `M`, `twoQueryBlueOrdLang` is URA-recognizable over `M`
 (`IsURARecognizable`). -/
@@ -1272,6 +977,38 @@ private theorem mem_configLang_of_perm_fix {Atom Q : Type*} [DecidableEq Atom] {
   rw [hsup] at hsmul
   exact hsmul
 
+-- Split a suffix of the index list at a chosen occurrence, for either colour block.
+private theorem split_finRange_drop {n : ℕ} (i : ℕ) (k : Fin n) (h : i ≤ k.val) :
+    (List.finRange n).drop i = ((List.finRange n).drop i).take (k.val - i) ++ [k] ++
+      (List.finRange n).drop (k.val + 1) := by
+  have hk : k.val < (List.finRange n).length := by simp
+  have heq := List.take_append_drop (k.val - i) ((List.finRange n).drop i)
+  rw [List.drop_drop, Nat.add_sub_of_le h, List.drop_eq_getElem_cons hk,
+    show (List.finRange n)[k.val]'hk = k from List.getElem_finRange hk] at heq
+  simpa using heq.symm
+
+private theorem notMem_finRange_drop {n i : ℕ} {k : Fin n} (h : k.val < i) :
+    k ∉ (List.finRange n).drop i := by
+  intro hk
+  obtain ⟨j, _, hj⟩ := List.mem_iff_getElem.mp hk
+  rw [List.getElem_drop, List.getElem_finRange] at hj
+  have := congrArg Fin.val hj
+  dsimp at this
+  omega
+
+-- In either orientation, each configuration can store at most r of the indexed atoms.
+private theorem card_stored_pairs_le {Atom Q : Type*} [inst : DecidableEq Atom] {N r : ℕ}
+    {x : Fin N → Atom} (hx : Function.Injective x) (c : Fin N → Config Q Atom r)
+    (pair : Fin N → Fin N → Fin N × Fin N) :
+    (Finset.univ.biUnion fun i =>
+      (Finset.univ.filter fun j => x j ∈ (c i).atoms).image (pair i)).card ≤ N * r := by
+  refine Finset.card_biUnion_le.trans ?_
+  calc
+    _ ≤ ∑ _i : Fin N, r := Finset.sum_le_sum fun i _ => by
+      refine Finset.card_image_le.trans (le_trans ?_ (c i).card_atoms_le)
+      exact Finset.card_le_card_of_injOn x (fun _ h => (Finset.mem_filter.mp h).2) hx.injOn
+    _ = N * r := by simp
+
 /-- **No unambiguous register automaton without guessing separates `twoQueryRedOrLang` from
 `twoQueryBlueOrdLang` over infinite equality atoms.** -/
 theorem not_exists_ura_separator_twoQuery {Atom : Type*} [Infinite Atom] :
@@ -1318,10 +1055,7 @@ theorem not_exists_ura_separator_twoQuery {Atom : Type*} [Infinite Atom] :
     intro i
     have hsplit : List.finRange N =
         (List.finRange N).take i.1 ++ i :: (List.finRange N).drop (i.1 + 1) := by
-      have hlen : i.1 < (List.finRange N).length := by simp [i.2]
-      have hget : (List.finRange N)[i.1]'hlen = i := List.getElem_finRange hlen
-      conv_lhs => rw [← List.take_append_drop i.1 (List.finRange N),
-        List.drop_eq_getElem_cons hlen, hget]
+      simpa using split_finRange_drop 0 i (Nat.zero_le _)
     refine ⟨((List.finRange N).take i.1).map (fun j => (.red, x j)),
       ((List.finRange N).drop (i.1 + 1)).map (fun j => (.red, x j)) ++ uBlue, ?_, ?_⟩
     · dsimp [u, uRed]
@@ -1329,18 +1063,7 @@ theorem not_exists_ura_separator_twoQuery {Atom : Type*} [Infinite Atom] :
       simp [List.map_append, List.append_assoc]
     · simp only [List.map_append, List.mem_append, List.map_map, not_or]
       constructor
-      · intro hmem
-        obtain ⟨j, hj, hEq⟩ := List.mem_map.mp hmem
-        have hji : j = i := hx_inj (by simpa using hEq)
-        rw [hji] at hj
-        obtain ⟨idx, hidx, hget⟩ := List.mem_iff_getElem.mp hj
-        rw [List.getElem_drop] at hget
-        have hlen_drop : i.1 + 1 + idx < (List.finRange N).length := by
-          simp only [List.length_drop, List.length_finRange] at hidx ⊢; omega
-        have hval : i.1 = i.1 + 1 + idx := by
-          have := congrArg Fin.val (hget.symm.trans (List.getElem_finRange hlen_drop))
-          simpa using this
-        omega
+      · exact (List.mem_map_of_injective hx_inj).not.mpr (notMem_finRange_drop (Nat.lt_succ_self _))
       · intro hmem
         obtain ⟨p, hp, hEq⟩ := List.mem_map.mp hmem
         obtain ⟨k, -, rfl⟩ := List.mem_map.mp hp
@@ -1355,43 +1078,12 @@ theorem not_exists_ura_separator_twoQuery {Atom : Type*} [Infinite Atom] :
     let seg2 := (L.drop (k₁.1 + 1)).take (k₂.1 - (k₁.1 + 1))
     let seg3 := L.drop (k₂.1 + 1)
     have hL_split : L = seg1 ++ [k₁] ++ seg2 ++ [k₂] ++ seg3 := by
-      apply List.ext_getElem
-      · simp [L, seg1, seg2, seg3]; omega
-      · intro m hm₁ hm₂
-        have hmN : m < N := by simpa [L] using hm₁
-        have hL_m : L[m]'hm₁ = ⟨m, hmN⟩ := List.getElem_finRange hm₁
-        rw [hL_m]
-        have hlen1 : seg1.length = k₁.1 := by simp [seg1, L, Nat.le_of_lt k₁.2]
-        have hlen2 : seg2.length = k₂.1 - (k₁.1 + 1) := by
-          have : k₂.1 - (k₁.1 + 1) ≤ N - (k₁.1 + 1) := by omega
-          simp [seg2, L, this]
-        rcases lt_trichotomy m k₁.1 with hm_lt1 | rfl | hm_gt1
-        · simp only [List.append_assoc]
-          rw [List.getElem_append_left (by omega)]
-          simp [seg1, L, List.getElem_finRange]
-        · simp only [List.append_assoc]
-          rw [List.getElem_append_right (by omega), List.getElem_append_left (by simp [hlen1])]
-          simp [hlen1]
-        · rcases lt_trichotomy m k₂.1 with hm_lt2 | rfl | hm_gt2
-          · simp only [List.append_assoc]
-            rw [List.getElem_append_right (by omega),
-              List.getElem_append_right (by simp [hlen1]; omega),
-              List.getElem_append_left (by simp [hlen1, hlen2]; omega)]
-            simp only [seg2, List.getElem_take, List.getElem_drop, L, List.getElem_finRange]
-            ext; dsimp; omega
-          · simp only [List.append_assoc]
-            rw [List.getElem_append_right (by omega),
-              List.getElem_append_right (by simp [hlen1]; omega),
-              List.getElem_append_right (by simp [hlen1, hlen2]; omega),
-              List.getElem_append_left (by simp [hlen1, hlen2]; omega)]
-            simp [hlen1, hlen2]
-          · simp only [List.append_assoc]
-            rw [List.getElem_append_right (by omega),
-              List.getElem_append_right (by simp [hlen1]; omega),
-              List.getElem_append_right (by simp [hlen1, hlen2]; omega),
-              List.getElem_append_right (by simp [hlen1, hlen2]; omega)]
-            simp only [seg3, List.getElem_drop, L, List.getElem_finRange, hlen1, hlen2]
-            ext; dsimp; omega
+      have hfirst : L = seg1 ++ [k₁] ++ L.drop (k₁.1 + 1) := by
+        simpa [seg1, L] using split_finRange_drop 0 k₁ (Nat.zero_le _)
+      have hsecond : L.drop (k₁.1 + 1) = seg2 ++ [k₂] ++ seg3 :=
+        split_finRange_drop _ k₂ hk₁_lt
+      rw [hsecond] at hfirst
+      simpa only [List.append_assoc] using hfirst
     let fB : Fin N → TQLabel × Atom := fun k => (.blue, y k)
     refine ⟨uRed ++ seg1.map fB, seg2.map fB, seg3.map fB, y k₁, y k₂, ?_, ?_, ?_, ?_,
       fun h => (ne_of_lt hlt) (hy_inj h), ?_, ?_, ?_⟩
@@ -1403,30 +1095,13 @@ theorem not_exists_ura_separator_twoQuery {Atom : Type*} [Infinite Atom] :
         (fun p hp => by obtain ⟨k, -, rfl⟩ := List.mem_map.mp hp; exact Or.inr rfl)
     · intro p hp; obtain ⟨k, -, rfl⟩ := List.mem_map.mp hp; exact Or.inr rfl
     · intro p hp; obtain ⟨k, -, rfl⟩ := List.mem_map.mp hp; exact Or.inr rfl
-    · simp only [List.map_map]
-      intro hmem
-      obtain ⟨k, hk, hEq⟩ := List.mem_map.mp hmem
-      have hkk : k = k₁ := hy_inj (by simpa [fB] using hEq)
-      subst hkk
-      obtain ⟨idx, hidx, hget⟩ := List.mem_iff_getElem.mp hk
-      simp only [seg2, List.getElem_take, List.getElem_drop, L, List.getElem_finRange] at hget
-      have := congrArg Fin.val hget; dsimp at this; omega
-    · simp only [List.map_map]
-      intro hmem
-      obtain ⟨k, hk, hEq⟩ := List.mem_map.mp hmem
-      have hkk : k = k₁ := hy_inj (by simpa [fB] using hEq)
-      subst hkk
-      obtain ⟨idx, hidx, hget⟩ := List.mem_iff_getElem.mp hk
-      simp only [seg3, List.getElem_drop, L, List.getElem_finRange] at hget
-      have := congrArg Fin.val hget; dsimp at this; omega
-    · simp only [List.map_map]
-      intro hmem
-      obtain ⟨k, hk, hEq⟩ := List.mem_map.mp hmem
-      have hkk : k = k₂ := hy_inj (by simpa [fB] using hEq)
-      subst hkk
-      obtain ⟨idx, hidx, hget⟩ := List.mem_iff_getElem.mp hk
-      simp only [seg3, List.getElem_drop, L, List.getElem_finRange] at hget
-      have := congrArg Fin.val hget; dsimp at this; omega
+    · rw [List.map_map]
+      exact (List.mem_map_of_injective hy_inj).not.mpr fun h =>
+        notMem_finRange_drop (Nat.lt_succ_self _) (List.mem_of_mem_take h)
+    · rw [List.map_map]
+      exact (List.mem_map_of_injective hy_inj).not.mpr (notMem_finRange_drop (by omega))
+    · rw [List.map_map]
+      exact (List.mem_map_of_injective hy_inj).not.mpr (notMem_finRange_drop (Nat.lt_succ_self _))
   -- Pick two ordered indices `k₁ < k₂` in `Fin N` with `y k₁, y k₂ ∉ F` when `F.card ≤ r`.
   have hexists_two_blue_outside : ∀ F : Finset Atom, F.card ≤ r →
       ∃ k₁ k₂ : Fin N, k₁ < k₂ ∧ y k₁ ∉ F ∧ y k₂ ∉ F := by
@@ -1434,11 +1109,8 @@ theorem not_exists_ura_separator_twoQuery {Atom : Type*} [Infinite Atom] :
     let good : Finset (Fin N) := Finset.univ.filter fun k => y k ∉ F
     let bad : Finset (Fin N) := Finset.univ.filter fun k => y k ∈ F
     have hbad_le : bad.card ≤ r := by
-      calc bad.card = (bad.image y).card := (Finset.card_image_of_injective bad hy_inj).symm
-        _ ≤ F.card := Finset.card_le_card fun a ha => by
-          obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp ha
-          exact (Finset.mem_filter.mp hk).2
-        _ ≤ r := hF
+      refine le_trans ?_ hF
+      exact Finset.card_le_card_of_injOn y (fun _ h => (Finset.mem_filter.mp h).2) hy_inj.injOn
     have hsum : bad.card + good.card = N := by
       have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin N)))
         (fun k => y k ∈ F)
@@ -1514,34 +1186,8 @@ theorem not_exists_ura_separator_twoQuery {Atom : Type*} [Infinite Atom] :
   let bad₂ : Finset (Fin N × Fin N) :=
     Finset.univ.biUnion fun j =>
       (Finset.univ.filter fun i => x i ∈ (d j).atoms).image fun i => (i, j)
-  have hbad₁_card : bad₁.card ≤ N * r := by
-    calc bad₁.card ≤ ∑ i : Fin N,
-          ((Finset.univ.filter fun j => x j ∈ (c i).atoms).image fun j => (i, j)).card :=
-          Finset.card_biUnion_le
-      _ ≤ ∑ i : Fin N, r := Finset.sum_le_sum fun i _ => by
-          refine Finset.card_image_le.trans ?_
-          calc (Finset.univ.filter fun j => x j ∈ (c i).atoms).card
-              = ((Finset.univ.filter fun j => x j ∈ (c i).atoms).image x).card :=
-                (Finset.card_image_of_injective _ hx_inj).symm
-            _ ≤ (c i).atoms.card := Finset.card_le_card fun a ha => by
-                obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp ha
-                exact (Finset.mem_filter.mp hj).2
-            _ ≤ r := (c i).card_atoms_le
-      _ = N * r := by simp
-  have hbad₂_card : bad₂.card ≤ N * r := by
-    calc bad₂.card ≤ ∑ j : Fin N,
-          ((Finset.univ.filter fun i => x i ∈ (d j).atoms).image fun i => (i, j)).card :=
-          Finset.card_biUnion_le
-      _ ≤ ∑ j : Fin N, r := Finset.sum_le_sum fun j _ => by
-          refine Finset.card_image_le.trans ?_
-          calc (Finset.univ.filter fun i => x i ∈ (d j).atoms).card
-              = ((Finset.univ.filter fun i => x i ∈ (d j).atoms).image x).card :=
-                (Finset.card_image_of_injective _ hx_inj).symm
-            _ ≤ (d j).atoms.card := Finset.card_le_card fun a ha => by
-                obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp ha
-                exact (Finset.mem_filter.mp hi).2
-            _ ≤ r := (d j).card_atoms_le
-      _ = N * r := by simp
+  have hbad₁_card : bad₁.card ≤ N * r := card_stored_pairs_le hx_inj c Prod.mk
+  have hbad₂_card : bad₂.card ≤ N * r := card_stored_pairs_le hx_inj d (fun j i => (i, j))
   have hlt_univ : (bad₁ ∪ bad₂).card < (Finset.univ : Finset (Fin N × Fin N)).card := by
     calc (bad₁ ∪ bad₂).card ≤ bad₁.card + bad₂.card := Finset.card_union_le _ _
       _ ≤ N * r + N * r := Nat.add_le_add hbad₁_card hbad₂_card
