@@ -36,7 +36,7 @@ Zhang's proof extends Ullmo's equidistribution argument from curves to arbitrary
 - [The Néron–Tate height of an abelian variety over a number field](../../../abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md), for the torsion criterion and the parallelogram law over finite extensions of $K$
 - [Finite morphisms are the proper locally quasi-finite morphisms](../../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md), for the restriction of the difference morphism over an open subset of its image
 - [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
-- [Yuan's equidistribution theorem at all places](yuan-big-line-bundle-equidistribution.md), for the archimedean limit with semipositive adelic metrics
+- [Equidistribution of small points at every place (Yuan)](equidistribution-of-small-points-at-every-place.md), for the archimedean limit with semipositive adelic metrics
 - [Szpiro–Ullmo–Zhang arithmetic equidistribution theorem](szpiro-ullmo-zhang-equidistribution.md)
 - [Zhang's theorem on successive minima](../neron-tate-heights-and-faltings-theory/zhang-theorem-on-successive-minima.md)
 
