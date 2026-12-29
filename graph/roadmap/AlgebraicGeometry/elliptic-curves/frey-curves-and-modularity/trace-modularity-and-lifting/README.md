@@ -18,4 +18,5 @@
 - [Modularity lifting at three with a conditional inertia constraint](modularity-lifting-at-three-with-an-inertia-condition.md)
 - [Modularity lifting at three or five when the residual level is not divisible by the square of the residual prime](modularity-lifting-at-three-or-five-with-nonsquare-residual-level.md)
 - [Trace-matching modularity of a semistable integral model](trace-matching-modularity-of-semistable-integral-models.md)
+- [Isomorphic torsion and congruences of Frobenius traces](isomorphic-torsion-and-congruences-of-frobenius-traces.md)
 - [A semistable 3–5 switch by congruence of traces](semistable-three-five-switch-by-trace-congruence.md)
