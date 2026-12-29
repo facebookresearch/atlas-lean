@@ -290,7 +290,7 @@ theorem half_constantCoeff_currentRegularPart (a : ℂ) :
 /-! ## C. The formal Schwarzian calculation -/
 
 /-- For $f\in\mathbb C[[X]]$, put
-$S(f)=f\prime\prime\prime(f\prime)^{-1}-\frac32(f\prime\prime(f\prime)^{-1})^2$, with formal
+$S(f)=f'''(f')^{-1}-\frac32(f''(f')^{-1})^2$, with formal
 derivatives. The inverse is the formal-series inverse, defined to be zero when its constant
 coefficient is zero. This defines the series $S(f)$.
 
@@ -320,14 +320,14 @@ Source: derived here. -/
 lemma coeff_one_expMinusOne : coeff 1 expMinusOne = 1 := by
   simp [expMinusOne, coeff_exp]
 
-/-- For $f=e^X-1\in\mathbb C[[X]]$, its formal derivative is $f\prime=e^X$.
+/-- For $f=e^X-1\in\mathbb C[[X]]$, its formal derivative is $f'=e^X$.
 
 Source: derived here. -/
 lemma derivative_expMinusOne : derivative expMinusOne = exp ℂ := by
   simp [expMinusOne, derivative_exp]
 
 /-- For $f\in\mathbb C[[X]]$, put
-$S(f)=f\prime\prime\prime(f\prime)^{-1}-\frac32(f\prime\prime(f\prime)^{-1})^2$, with formal
+$S(f)=f'''(f')^{-1}-\frac32(f''(f')^{-1})^2$, with formal
 derivatives. The inverse is the formal-series inverse, defined to be zero when its constant
 coefficient is zero. For $f=e^X-1$, $S(f)$ is the constant series $-1/2$.
 
@@ -352,15 +352,15 @@ theorem schwarzian_expMinusOne : schwarzian expMinusOne =
 /-- For $a\in\mathbb C$, in $\mathbb C[[X]]$ put $U_a=\sum_{n\ge0}a^nX^n/(n+1)!$ and
 $K_a=e^{aX}(U_a^{-1})^2$. The inverse is the formal-series unit inverse, since $U_a(0)=1$. Put
 $R_a=\sum_{n\ge0}([X^{n+2}]K_a)X^n$, where $[X^m]$ denotes a coefficient. For $f\in\mathbb
-C[[X]]$, put $S(f)=f\prime\prime\prime(f\prime)^{-1}-\frac32(f\prime\prime(f\prime)^{-1})^2$,
+C[[X]]$, put $S(f)=f'''(f')^{-1}-\frac32(f''(f')^{-1})^2$,
 with formal derivatives. The inverse is the formal-series inverse, defined to be zero when its
 constant coefficient is zero. At $a=1$ and $f=e^X-1$, $\frac12R_1(0)=\frac1{12}S(f)(0)$.
 
 Source: the formal coefficient identification is derived here; [David Tong, *String Theory*
-(§4.4, (4.31)–(4.32), p. 84; §4.4.1, (4.33), p. 85)][tong2009stringcft] gives the coordinate-
-stress convention, and the exponential Schwarzian is adapted from [Fedor K. Popov, *LeanVOA:
-Formal Schwarzian of the exponential coordinate*][popov2026schwarzian], declaration
-VOA.schwarzian_expMinusOne. -/
+(§4.4, (4.31)–(4.32), p. 84; §4.4.1, (4.33), p. 85)][tong2009stringcft] gives the
+coordinate-stress convention, and the exponential Schwarzian is adapted from
+[Fedor K. Popov, *LeanVOA: Formal Schwarzian of the exponential coordinate*][popov2026schwarzian],
+declaration VOA.schwarzian_expMinusOne. -/
 theorem half_constantCoeff_currentRegularPart_eq_schwarzian :
     (1 / 2 : ℂ) * constantCoeff (currentRegularPart 1) =
       (1 / 12 : ℂ) * constantCoeff (schwarzian expMinusOne) := by
