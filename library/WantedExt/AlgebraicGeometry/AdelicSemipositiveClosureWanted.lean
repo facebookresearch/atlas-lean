@@ -52,17 +52,6 @@ public def_wanted archimedeanPoints {K : Type} [Field K] {A : AdelicField K}
 public def_wanted horizontalSection {Y : Scheme.{0}} (C : ModelCurve Y) (L : Y.Modules)
     (hL : IsLineBundle L) (Q : Horizontal C) : HorizontalSection C L
 
-/-- Finiteness of coherent cohomology in degrees $0$ and $1$: let $k$ be a field,
-$f : Y \to \operatorname{Spec} k$ a proper morphism and $L$ a line bundle on $Y$. Then the
-cohomology groups $H^0(Y, L)$, $H^1(Y, L)$, $H^0(Y, \mathcal{O}_Y)$ and $H^1(Y, \mathcal{O}_Y)$,
-computed as right derived functors of global sections with the $k$-module structure given by $f$,
-are finite-dimensional over $k$. -/
-public theorem_wanted geometricCurveFinite {k : Type} [Field k] {Y : Scheme.{0}}
-    (f : Y ⟶ Spec (.of k)) [IsProper f] (L : Y.Modules) (hL : IsLineBundle L) :
-    FiniteDimensional k (cohomology f L 0) ∧ FiniteDimensional k (cohomology f L 1) ∧
-      FiniteDimensional k (cohomology f (structureModule Y) 0) ∧
-        FiniteDimensional k (cohomology f (structureModule Y) 1)
-
 end WantedExt.AlgebraicGeometry.HermitianModels
 
 namespace WantedExt.AlgebraicGeometry.AdelicSemipositiveClosures
