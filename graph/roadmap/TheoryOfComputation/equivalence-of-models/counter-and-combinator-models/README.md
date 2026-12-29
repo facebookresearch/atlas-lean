@@ -2,7 +2,8 @@
 
 - [λ-definable functions are exactly the partial recursive functions](lambda-definable-functions-are-exactly-the.md)
 - [The weak call-by-value λ-calculus and its time and space measures](weak-call-by-value-lambda-calculus-and-its-cost-measures.md)
-- [Turing machines are simulated by weak call-by-value terms with linear overhead](turing-machines-are-simulated-by-weak-call-by-value-terms-with-linear-overhead.md)
+- [Single-tape Turing machines in the model of Dal Lago and Accattoli](single-tape-turing-machines-in-the-model-of-dal-lago-and-accattoli.md)
+- [Turing machines are simulated by weak call-by-value terms with linear overhead](weak-call-by-value-terms-simulate-single-tape-turing-machines-with-linear-overhead.md)
 - [Programs: the compiled form of weak call-by-value terms](programs-the-compiled-form-of-weak-call-by-value-terms.md)
 - [Closures, heaps and the unfolding of a closure](closures-heaps-and-the-unfolding-of-a-closure.md)
 - [The substitution machine](the-substitution-machine.md)
