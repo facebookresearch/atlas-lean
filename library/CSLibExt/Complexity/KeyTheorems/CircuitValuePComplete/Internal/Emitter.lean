@@ -582,6 +582,28 @@ private theorem mkStk_bound {H : ℕ} {nB wB tB iB jB : List Bool}
     ∀ k, (mkStk nB wB tB iB jB k).length ≤ H := by
   intro k; fin_cases k <;> simp [mkStk, hn, hw, ht, hi, hj]
 
+-- Between cells only the input length, width and three fixed-width counters are live.
+private def cellStk (W n t i j : ℕ) : Fin 8 → List Bool :=
+  mkStk (fixedBits (W + 2) n) (List.replicate W true)
+    (fixedBits (W + 1) t) (fixedBits (W + 2) i) (fixedBits (W + 2) j)
+
+private theorem cellStk_bound {W n t i j H : ℕ} (h : W + 2 ≤ H) :
+    ∀ k, (cellStk W n t i j k).length ≤ H := by
+  unfold cellStk
+  apply mkStk_bound <;> simp [length_fixedBits] <;> omega
+
+private theorem cellStk_incI {W i : ℕ} (hi : i + 1 < 2 ^ (W + 2)) (n t j : ℕ) :
+    let S := cellStk W n t i j
+    update S sI (incFixBits (S sI)) = cellStk W n t (i + 1) j := by
+  intro S
+  funext k; fin_cases k <;> simp [S, cellStk, mkStk, sI, incFixBits_fixedBits hi]
+
+private theorem cellStk_incT {W t : ℕ} (ht : t + 1 < 2 ^ (W + 1)) (n i j : ℕ) :
+    let S := cellStk W n t i j
+    update S sT (incFixBits (S sT)) = cellStk W n (t + 1) i j := by
+  intro S
+  funext k; fin_cases k <;> simp [S, cellStk, mkStk, sT, incFixBits_fixedBits ht]
+
 -- Constant-loop runner: a loop over `Fin (N + 1)` that emits `chunk r` at step `r < N`.
 private theorem constLoop_run {Λ : Type} {input : List Bool} {M : Λ → LSStmt 8 Λ St} {H N : ℕ}
     (lab : Fin (N + 1) → Λ) (next : Λ) (chunk : ℕ → List Bool)
@@ -669,6 +691,17 @@ private theorem blankGateBits_eq (atHead : Bool) :
 
 -- Phase 1: measure `n`, emit `delimit (encodeNat n)`, build `sW`, pad `sN`, init counters
 
+private theorem widthOf_bounds (hd : 1 ≤ d) (n : ℕ) :
+    let W := widthOf d k₀ n
+    Nat.log 2 (n + 1) + 1 ≤ W ∧ n < 2 ^ W ∧ (encodeNat n).length ≤ W := by
+  intro W
+  have hlog : Nat.log 2 (n + 1) + 1 ≤ W := by
+    unfold W widthOf
+    have := Nat.mul_le_mul_right (Nat.log 2 (n + 1) + 1) hd
+    omega
+  have hn := (Nat.lt_succ_self n).trans (Nat.lt_pow_of_log_lt (by decide : 1 < 2) hlog)
+  exact ⟨hlog, hn, by rw [BinaryNatEncoding.length_encodeNat]; exact Nat.size_le.mpr hn⟩
+
 private theorem phase1a_run (hd : 1 ≤ d) (hk₀ : 2 ≤ k₀) (w : List Bool) :
     let W := widthOf d k₀ w.length
     let H := cellBits tm + (W + 2) + (W + 1) + d + k₀ + 2
@@ -679,21 +712,7 @@ private theorem phase1a_run (hd : 1 ≤ d) (hk₀ : 2 ≤ k₀) (w : List Bool) 
         delimit (encodeNat w.length)⟩ := by
   intro W H
   have hWge : 2 ≤ W := by unfold W widthOf; omega
-  have hlogW : Nat.log 2 (w.length + 1) + 1 ≤ W := by
-    unfold W widthOf
-    have : 1 * (Nat.log 2 (w.length + 1) + 1) ≤ d * (Nat.log 2 (w.length + 1) + 1) :=
-      Nat.mul_le_mul_right _ hd
-    omega
-  have hnltW : w.length < 2 ^ W := by
-    have h1 : w.length + 1 < 2 ^ (Nat.log 2 (w.length + 1) + 1) :=
-      Nat.lt_pow_succ_log_self (by decide : 1 < 2) (w.length + 1)
-    have h2 : 2 ^ (Nat.log 2 (w.length + 1) + 1) ≤ 2 ^ W :=
-      Nat.pow_le_pow_right (by decide : 0 < 2) hlogW
-    omega
-  have hnltW2 : w.length < 2 ^ (W + 2) :=
-    hnltW.trans (Nat.pow_lt_pow_right (by decide : 1 < 2) (by omega))
-  have hlenN : (encodeNat w.length).length ≤ W := by
-    rw [BinaryNatEncoding.length_encodeNat]; exact Nat.size_le.mpr hnltW
+  obtain ⟨hlogW, hnltW, hlenN⟩ := widthOf_bounds d k₀ hd w.length
   have hlenN1 : (encodeNat (w.length + 1)).length = Nat.log 2 (w.length + 1) + 1 :=
     length_encodeNat_succ w.length
   have hsizeN : w.length.size ≤ W := by simpa using hlenN
@@ -872,25 +891,12 @@ private theorem phase1b_run (hd : 1 ≤ d) (hk₀ : 2 ≤ k₀) (w : List Bool) 
         mkStk (encodeNat w.length) (List.replicate W true) [] [] [],
         delimit (encodeNat w.length)⟩
       ⟨some (.r0Head false 0), v, ⟨w.length + 1, by omega⟩,
-        mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-          (fixedBits (W + 1) 0) (fixedBits (W + 2) 0) (fixedBits (W + 2) 0),
+        cellStk W w.length 0 0 0,
         delimit (encodeNat w.length)⟩ := by
   intro W H
-  have hlogW : Nat.log 2 (w.length + 1) + 1 ≤ W := by
-    unfold W widthOf
-    have : 1 * (Nat.log 2 (w.length + 1) + 1) ≤ d * (Nat.log 2 (w.length + 1) + 1) :=
-      Nat.mul_le_mul_right _ hd
-    omega
-  have hnltW : w.length < 2 ^ W := by
-    have h1 : w.length + 1 < 2 ^ (Nat.log 2 (w.length + 1) + 1) :=
-      Nat.lt_pow_succ_log_self (by decide : 1 < 2) (w.length + 1)
-    have h2 : 2 ^ (Nat.log 2 (w.length + 1) + 1) ≤ 2 ^ W :=
-      Nat.pow_le_pow_right (by decide : 0 < 2) hlogW
-    omega
+  obtain ⟨_, hnltW, hlenN⟩ := widthOf_bounds d k₀ hd w.length
   have hnltW2 : w.length < 2 ^ (W + 2) :=
     hnltW.trans (Nat.pow_lt_pow_right (by decide : 1 < 2) (by omega))
-  have hlenN : (encodeNat w.length).length ≤ W := by
-    rw [BinaryNatEncoding.length_encodeNat]; exact Nat.size_le.mpr hnltW
   have hsizeN : w.length.size ≤ W := by simpa using hlenN
   have hWleH : W + 2 ≤ H := by unfold H; omega
   let M := prog tm ι d k₀
@@ -1097,21 +1103,17 @@ private theorem phase1b_run (hd : 1 ≤ d) (hk₀ : 2 ≤ k₀) (w : List Bool) 
   have hS8eq : update (update S7 sTmp []) sW ((S7 sTmp).reverse ++ S7 sW) = S8 := by
     funext j; fin_cases j <;> simp [S8, S7, mkStk, sW, sTmp]
   rw [hS8eq] at hr12
-  let S9 := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-    (fixedBits (W + 1) 0) (fixedBits (W + 2) 0) (fixedBits (W + 2) 0)
+  let S9 := cellStk W w.length 0 0 0
   have hH8 : ∀ i, (S8 i).length ≤ H :=
     mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
       (by simp; omega) (by simp; omega) (by simp; omega)
-  have hH9 : ∀ i, (S9 i).length ≤ H :=
-    mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-      (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-      (by simp [length_fixedBits]; omega)
+  have hH9 : ∀ i, (S9 i).length ≤ H := cellStk_bound (by omega)
   have hstepEx : LSProgram.step M ⟨some .initExtra, (v11.1, b12), pW, S8, o1⟩ =
       ⟨some (.r0Head false 0), (v11.1, b12), pW, S9, o1⟩ := by
     simp only [LSProgram.step, M, prog, stepAux, S8, mkStk, sT, sI, sJ, update_of_ne, update_self,
       ne_eq, Fin.reduceEq, not_false_eq_true]
     congr 1; funext j; fin_cases j <;>
-      simp [S9, mkStk, fixedBits_zero, List.replicate_succ]
+      simp [S9, cellStk, mkStk, fixedBits_zero, List.replicate_succ]
   have hr8' : LSReaches M H ⟨some .padFill, v7, pW,
       update (update (mkStk [] (List.replicate (W - (encodeNat w.length).length) true) [] [] [])
         sTmp ((encodeNat w.length).reverse ++ []))
@@ -1129,8 +1131,7 @@ private theorem phase1_run (hd : 1 ≤ d) (hk₀ : 2 ≤ k₀) (w : List Bool) :
     ∃ v : St, LSReaches (prog tm ι d k₀) H
       (initCfg .scanIn (false, false) w)
       ⟨some (.r0Head false 0), v, ⟨w.length + 1, by omega⟩,
-        mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-          (fixedBits (W + 1) 0) (fixedBits (W + 2) 0) (fixedBits (W + 2) 0),
+        cellStk W w.length 0 0 0,
         delimit (encodeNat w.length)⟩ := by
   obtain ⟨v6, h1⟩ := phase1a_run tm ι d k₀ hd hk₀ w
   obtain ⟨v, h2⟩ := phase1b_run tm ι d k₀ hd hk₀ w v6
@@ -1147,21 +1148,15 @@ private theorem phase2_cell_run (w : List Bool) {W H i : ℕ}
     let j' := min ((i + 1) - (2 ^ W + 1)) w.length
     ∃ v' : St, LSReaches (input := w) (prog tm ι d k₀) H
       ⟨some (.r0Head inReg 0), v, ⟨w.length + 1, by omega⟩,
-        mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-          (fixedBits (W + 1) 0) (fixedBits (W + 2) i) (fixedBits (W + 2) j), o⟩
+        cellStk W w.length 0 i j, o⟩
       ⟨some (.r0CheckEnd inReg' 0), v', ⟨w.length + 1, by omega⟩,
-        mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-          (fixedBits (W + 1) 0) (fixedBits (W + 2) i) (fixedBits (W + 2) j'),
+        cellStk W w.length 0 i j',
         o ++ ((cellGates tm ι W w.length 0 i).map emitGateBits).flatten⟩ := by
   intro inReg inReg' j j'
   let M := prog tm ι d k₀
   let p : Fin (w.length + 2) := ⟨w.length + 1, by omega⟩
-  let S := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-    (fixedBits (W + 1) 0) (fixedBits (W + 2) i) (fixedBits (W + 2) j)
-  have hH : ∀ k, (S k).length ≤ H :=
-    mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-      (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-      (by simp [length_fixedBits]; omega)
+  let S := cellStk W w.length 0 i j
+  have hH : ∀ k, (S k).length ≤ H := cellStk_bound (by omega)
   have h0le : 0 ≤ 2 ^ W := Nat.zero_le _
   have hjlt : j < 2 ^ (W + 2) := by
     have : j ≤ w.length := Nat.min_le_right _ _
@@ -1181,7 +1176,7 @@ private theorem phase2_cell_run (w : List Bool) {W H i : ℕ}
   -- `r0Lt` checks `j < w.length`.
   obtain ⟨b2, hr2⟩ := checkLtJN_run (M := M) (H := H) (.r0Lt inReg' atHead)
     (.r0Branch inReg' atHead) (fun s => by fin_cases s <;> rfl) (atHead, b1) p S o rfl rfl
-    (by simp [S, mkStk, sJ, sN, length_fixedBits]) hH
+    (by simp [S, cellStk, mkStk, sJ, sN, length_fixedBits]) hH
   rw [show S sJ = fixedBits (W + 2) j from rfl, show S sN = fixedBits (W + 2) w.length from rfl,
     ltBitsLoop_fixedBits hjlt hnlt] at hr2
   -- Branch on `inReg' && decide (j < w.length)`.
@@ -1201,18 +1196,18 @@ private theorem phase2_cell_run (w : List Bool) {W H i : ℕ}
     obtain ⟨b3, hr3⟩ := copy_run (M := M) (H := H) (by decide : sJ ≠ sM) (by decide) (by decide)
       (l1 := .r0InG0Copy atHead 0) (l2 := .r0InG0Copy atHead 1) (next := .r0InG0Emit atHead 0)
       rfl rfl (decide (j < w.length), b2) p S (o ++ emitRefBits 0) rfl hH
-      (by simp [S, mkStk, sJ, sM, length_fixedBits]; omega)
+      (by simp [S, cellStk, mkStk, sJ, sM, length_fixedBits]; omega)
     let Sm := update S sM (fixedBits (W + 2) j)
     have hHm : ∀ k, (Sm k).length ≤ H := by
-      intro k; fin_cases k <;> simp [Sm, S, mkStk, sM, length_fixedBits] <;> omega
+      intro k; fin_cases k <;> simp [Sm, S, cellStk, mkStk, sM, length_fixedBits] <;> omega
     have hSmEq : update S sM (S sJ ++ S sM) = Sm := by
-      funext k; fin_cases k <;> simp [Sm, S, mkStk, sJ, sM]
+      funext k; fin_cases k <;> simp [Sm, S, cellStk, mkStk, sJ, sM]
     rw [hSmEq] at hr3
     obtain ⟨b4, hr4⟩ := emitCanonM_run (M := M) (H := H) true (.r0InG0Emit atHead)
       (.r0InG0End atHead) (fun s => by fin_cases s <;> rfl) (decide (j < w.length), b3) p Sm
-      (o ++ emitRefBits 0) (by simp [Sm, S, mkStk, sM, sTmp]) hHm
+      (o ++ emitRefBits 0) (by simp [Sm, S, cellStk, mkStk, sM, sTmp]) hHm
     have hSmBack : update Sm sM [] = S := by
-      funext k; fin_cases k <;> simp [Sm, S, mkStk, sM]
+      funext k; fin_cases k <;> simp [Sm, S, cellStk, mkStk, sM]
     have hValJ : bitsVal (Sm sM) = j := by simp [Sm, sM, bitsVal_fixedBits hjlt]
     rw [hSmBack, hValJ] at hr4
     simp only [↓reduceIte] at hr4
@@ -1337,12 +1332,11 @@ private theorem phase2_cell_run (w : List Bool) {W H i : ℕ}
     -- Increment `sJ`: `j → j + 1 = j'`.
     obtain ⟨bJ, hrIncJ⟩ := inc_run (M := M) (H := H) (stk := sJ) (by decide) false
       (l1 := .r0InIncJ 0) (l2 := .r0InIncJ 1) (next := .r0CheckEnd true 0) rfl rfl
-      vW' p S oEnd rfl hH (by simp [S, mkStk, sJ, length_fixedBits]; omega)
+      vW' p S oEnd rfl hH (hH sJ)
     have hSJ' : update S sJ (if false = true then incUnbBits (S sJ) else incFixBits (S sJ)) =
-        mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-          (fixedBits (W + 1) 0) (fixedBits (W + 2) i) (fixedBits (W + 2) j') := by
-      simp only [Bool.false_eq_true, ↓reduceIte, S, mkStk, sJ, incFixBits_fixedBits hjSuccLt,
-        ← hj'Eq]
+        cellStk W w.length 0 i j' := by
+      simp only [Bool.false_eq_true, ↓reduceIte, S, cellStk, mkStk, sJ,
+        incFixBits_fixedBits hjSuccLt, ← hj'Eq]
       funext k; fin_cases k <;> rfl
     have hinRegT : inReg' = true := by simp [inReg', hIn.1]
     have hOutEq : oEnd =
@@ -1401,129 +1395,6 @@ private theorem phase2_cell_run (w : List Bool) {W H i : ℕ}
     rw [hj'Eq, ← hOutEq]
     exact hrB
 
-private theorem phase2_run (w : List Bool) {W H : ℕ}
-    (hW : 2 ≤ W) (hn : w.length < 2 ^ W)
-    (hHbig : cellBits tm + (W + 2) + (W + 1) ≤ H) (v : St) (o : List Bool) :
-    ∃ v' : St, LSReaches (input := w) (prog tm ι d k₀) H
-      ⟨some (.r0Head false 0), v, ⟨w.length + 1, by omega⟩,
-        mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-          (fixedBits (W + 1) 0) (fixedBits (W + 2) 0) (fixedBits (W + 2) 0), o⟩
-      ⟨some (.rpCheckZero 0), v', ⟨w.length + 1, by omega⟩,
-        mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-          (fixedBits (W + 1) 1) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length),
-        o ++ (((List.range (2 ^ (W + 2))).flatMap (cellGates tm ι W w.length 0)).map
-          emitGateBits).flatten⟩ := by
-  let M := prog tm ι d k₀
-  let p : Fin (w.length + 2) := ⟨w.length + 1, by omega⟩
-  have hSpos : 1 ≤ 2 ^ (W + 2) := Nat.one_le_two_pow
-  have hrow : ∀ (rem i : ℕ) (v0 : St) (o0 : List Bool), i + rem = 2 ^ (W + 2) → 0 < rem →
-      ∃ v' : St, LSReaches M H
-        ⟨some (.r0Head (decide (2 ^ W + 1 < i)) 0), v0, p,
-          mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-            (fixedBits (W + 1) 0) (fixedBits (W + 2) i)
-            (fixedBits (W + 2) (min (i - (2 ^ W + 1)) w.length)), o0⟩
-        ⟨some (.rpCheckZero 0), v', p,
-          mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-            (fixedBits (W + 1) 1) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length),
-          o0 ++ ((((List.range (2 ^ (W + 2))).drop i).flatMap (cellGates tm ι W w.length 0)).map
-            emitGateBits).flatten⟩ := by
-    intro rem
-    induction rem with
-    | zero => intro _ _ _ _ h; omega
-    | succ rem ih =>
-      intro i v0 o0 hsum _
-      have hi : i < 2 ^ (W + 2) := by omega
-      obtain ⟨v1, hrCell⟩ := phase2_cell_run tm ι d k₀ w hW hn hi hHbig v0 o0
-      let inReg' := decide (2 ^ W + 1 ≤ i)
-      let j' := min ((i + 1) - (2 ^ W + 1)) w.length
-      let S1 := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-        (fixedBits (W + 1) 0) (fixedBits (W + 2) i) (fixedBits (W + 2) j')
-      have hH1 : ∀ k, (S1 k).length ≤ H :=
-        mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-          (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-          (by simp [length_fixedBits]; omega)
-      let o1 := o0 ++ ((cellGates tm ι W w.length 0 i).map emitGateBits).flatten
-      obtain ⟨b2, hrEnd⟩ := checkAll_run (M := M) (H := H) (stk := sI) (by decide) true
-        (.r0CheckEnd inReg') (.r0EndBranch inReg') (fun s => by fin_cases s <;> rfl)
-        v1 p S1 o1 rfl hH1
-      rw [show S1 sI = fixedBits (W + 2) i from rfl, all_true_fixedBits hi] at hrEnd
-      have hdrop : (List.range (2 ^ (W + 2))).drop i =
-          i :: (List.range (2 ^ (W + 2))).drop (i + 1) := by
-        rw [List.drop_eq_getElem_cons (by simp [hi])]; simp
-      cases rem with
-      | zero =>
-        have hiMax : i = 2 ^ (W + 2) - 1 := by omega
-        have hj'W : j' = w.length := by
-          have : 2 ^ W + 1 + w.length < 2 ^ (W + 2) := by rw [pow_add]; omega
-          unfold j'; omega
-        have hstepB : LSProgram.step M ⟨some (.r0EndBranch inReg'),
-            (decide (i = 2 ^ (W + 2) - 1), b2), p, S1, o1⟩ =
-            ⟨some (.r0ResetI 0), (decide (i = 2 ^ (W + 2) - 1), b2), p, S1, o1⟩ := by
-          simp [LSProgram.step, M, prog, stepAux, hiMax]
-        obtain ⟨b3, hrR⟩ := inc_run (M := M) (H := H) (stk := sI) (by decide) false
-          (l1 := .r0ResetI 0) (l2 := .r0ResetI 1) (next := .r0IncT 0) rfl rfl
-          (decide (i = 2 ^ (W + 2) - 1), b2) p S1 o1 rfl hH1
-          (by simp [S1, mkStk, sI, length_fixedBits]; omega)
-        let S2 := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-          (fixedBits (W + 1) 0) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length)
-        have hS2eq : update S1 sI
-            (if false = true then incUnbBits (S1 sI) else incFixBits (S1 sI)) =
-            S2 := by
-          funext k; fin_cases k <;>
-            simp [S2, S1, mkStk, sI, hiMax, fixedBits_max, incFixBits_allTrue, fixedBits_zero, hj'W]
-        rw [hS2eq] at hrR
-        have hH2 : ∀ k, (S2 k).length ≤ H :=
-          mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-            (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-            (by simp [length_fixedBits]; omega)
-        obtain ⟨b4, hrT⟩ := inc_run (M := M) (H := H) (stk := sT) (by decide) false
-          (l1 := .r0IncT 0) (l2 := .r0IncT 1) (next := .rpCheckZero 0) rfl rfl
-          (decide (i = 2 ^ (W + 2) - 1), b3) p S2 o1 rfl hH2
-          (by simp [S2, mkStk, sT, length_fixedBits]; omega)
-        have h1lt : 0 + 1 < 2 ^ (W + 1) := by
-          have : 1 ≤ 2 ^ W := Nat.one_le_two_pow; rw [pow_succ']; omega
-        have hS3eq : update S2 sT
-            (if false = true then incUnbBits (S2 sT) else incFixBits (S2 sT)) =
-            mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-              (fixedBits (W + 1) 1) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length) := by
-          funext k; fin_cases k <;> simp [S2, mkStk, sT, incFixBits_fixedBits h1lt]
-        rw [hS3eq] at hrT
-        have hdropEnd : (List.range (2 ^ (W + 2))).drop (i + 1) = [] := by
-          rw [show i + 1 = 2 ^ (W + 2) by omega]; simp
-        refine ⟨(decide (i = 2 ^ (W + 2) - 1), b4),
-          hrCell.trans (hrEnd.trans ((LSReaches.single hstepB hH1 hH1).trans (hrR.trans ?_)))⟩
-        rw [hdrop, hdropEnd]
-        simpa [o1] using hrT
-      | succ rem' =>
-        have hiNotMax : i ≠ 2 ^ (W + 2) - 1 := by omega
-        have hiSuccLt : i + 1 < 2 ^ (W + 2) := by omega
-        have hstepB : LSProgram.step M ⟨some (.r0EndBranch inReg'),
-            (decide (i = 2 ^ (W + 2) - 1), b2), p, S1, o1⟩ =
-            ⟨some (.r0IncI inReg' 0), (decide (i = 2 ^ (W + 2) - 1), b2), p, S1, o1⟩ := by
-          simp [LSProgram.step, M, prog, stepAux, hiNotMax]
-        obtain ⟨b3, hrInc⟩ := inc_run (M := M) (H := H) (stk := sI) (by decide) false
-          (l1 := .r0IncI inReg' 0) (l2 := .r0IncI inReg' 1) (next := .r0Head inReg' 0) rfl rfl
-          (decide (i = 2 ^ (W + 2) - 1), b2) p S1 o1 rfl hH1
-          (by simp [S1, mkStk, sI, length_fixedBits]; omega)
-        have hSI' : update S1 sI (if false = true then incUnbBits (S1 sI) else incFixBits (S1 sI)) =
-            mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-              (fixedBits (W + 1) 0) (fixedBits (W + 2) (i + 1)) (fixedBits (W + 2) j') := by
-          funext k; fin_cases k <;> simp [S1, mkStk, sI, incFixBits_fixedBits hiSuccLt]
-        rw [hSI'] at hrInc
-        have hinRegNext : inReg' = decide (2 ^ W + 1 < i + 1) := by
-          rw [Bool.eq_iff_iff]; simp [inReg']
-        rw [hinRegNext] at hrInc
-        obtain ⟨v', hrest⟩ := ih (i + 1) (decide (i = 2 ^ (W + 2) - 1), b3) o1 (by omega) (by omega)
-        refine ⟨v', (hrCell.trans (hrEnd.trans
-          ((LSReaches.single hstepB hH1 hH1).trans hrInc))).trans ?_⟩
-        rw [hdrop, List.flatMap_cons, List.map_append, List.flatten_append, ← List.append_assoc]
-        exact hrest
-  have h0in : decide (2 ^ W + 1 < 0) = false := by simp
-  have h0j : min (0 - (2 ^ W + 1)) w.length = 0 := by simp
-  obtain ⟨v', hr⟩ := hrow (2 ^ (W + 2)) 0 v o (by omega) hSpos
-  rw [h0in, h0j] at hr
-  exact ⟨v', by simpa using hr⟩
-
 -- Phase 3: rows `t = 1, ..., 2 ^ W`
 
 private theorem phase3_cell_run (w : List Bool) {W H t i : ℕ}
@@ -1531,20 +1402,14 @@ private theorem phase3_cell_run (w : List Bool) {W H t i : ℕ}
     (hHbig : cellBits tm + (W + 2) + (W + 1) ≤ H) (v : St) (o : List Bool) :
     ∃ v' : St, LSReaches (input := w) (prog tm ι d k₀) H
       ⟨some (.rpCheckZero 0), v, ⟨w.length + 1, by omega⟩,
-        mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-          (fixedBits (W + 1) t) (fixedBits (W + 2) i) (fixedBits (W + 2) w.length), o⟩
+        cellStk W w.length t i w.length, o⟩
       ⟨some (.rpCheckEndI 0), v', ⟨w.length + 1, by omega⟩,
-        mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-          (fixedBits (W + 1) t) (fixedBits (W + 2) i) (fixedBits (W + 2) w.length),
+        cellStk W w.length t i w.length,
         o ++ ((cellGates tm ι W w.length t i).map emitGateBits).flatten⟩ := by
   let M := prog tm ι d k₀
   let p : Fin (w.length + 2) := ⟨w.length + 1, by omega⟩
-  let S := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-    (fixedBits (W + 1) t) (fixedBits (W + 2) i) (fixedBits (W + 2) w.length)
-  have hH : ∀ k, (S k).length ≤ H :=
-    mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-      (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-      (by simp [length_fixedBits]; omega)
+  let S := cellStk W w.length t i w.length
+  have hH : ∀ k, (S k).length ≤ H := cellStk_bound (by omega)
   have htNe0 : ¬ (t = 0) := by omega
   obtain ⟨b0, hr0⟩ := checkAll_run (M := M) (H := H) (stk := sI) (by decide) false
     .rpCheckZero .rpZeroBranch (fun s => by fin_cases s <;> rfl) v p S o rfl hH
@@ -1627,12 +1492,8 @@ private theorem phase3_cell_run (w : List Bool) {W H t i : ℕ}
               ⟨some (.rpTripDecT idxF 0), vt, p, S, ot ++ emitRefBits 3⟩ := by
             simp [LSProgram.step, M, prog, hlt, idxF, stepAux_emitList, stepAux]
           -- `decFix sT` (`t → t - 1`)
-          let S_tm1 := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-            (fixedBits (W + 1) (t - 1)) (fixedBits (W + 2) i) (fixedBits (W + 2) w.length)
-          have hH_tm1 : ∀ k, (S_tm1 k).length ≤ H :=
-            mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-              (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-              (by simp [length_fixedBits]; omega)
+          let S_tm1 := cellStk W w.length (t - 1) i w.length
+          have hH_tm1 : ∀ k, (S_tm1 k).length ≤ H := cellStk_bound (by omega)
           obtain ⟨bt1, hdt⟩ := decFix_run (M := M) (H := H) (stk := sT) (by decide)
             (l1 := .rpTripDecT idxF 0) (l2 := .rpTripDecT idxF 1) (next := .rpTripDecI idxF 0)
             rfl rfl vt p S (ot ++ emitRefBits 3) rfl hH
@@ -1640,15 +1501,11 @@ private theorem phase3_cell_run (w : List Bool) {W H t i : ℕ}
             conv_lhs => rw [← htPred]
             exact decFixBits_fixedBits htLtPow
           have hS_tm1 : update S sT (decFixBits (S sT)) = S_tm1 := by
-            funext k; fin_cases k <;> simp [S_tm1, S, mkStk, sT, hdecT]
+            funext k; fin_cases k <;> simp [S_tm1, S, cellStk, mkStk, sT, hdecT]
           rw [hS_tm1] at hdt
           -- `decFix sI` (`i → i - 1`)
-          let S_im1 := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-            (fixedBits (W + 1) (t - 1)) (fixedBits (W + 2) (i - 1)) (fixedBits (W + 2) w.length)
-          have hH_im1 : ∀ k, (S_im1 k).length ≤ H :=
-            mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-              (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-              (by simp [length_fixedBits]; omega)
+          let S_im1 := cellStk W w.length (t - 1) (i - 1) w.length
+          have hH_im1 : ∀ k, (S_im1 k).length ≤ H := cellStk_bound (by omega)
           obtain ⟨bt2, hdi⟩ := decFix_run (M := M) (H := H) (stk := sI) (by decide)
             (l1 := .rpTripDecI idxF 0) (l2 := .rpTripDecI idxF 1) (next := .rpTripEmitL idxF 0)
             rfl rfl (vt.1, bt1) p S_tm1 (ot ++ emitRefBits 3) rfl hH_tm1
@@ -1656,7 +1513,7 @@ private theorem phase3_cell_run (w : List Bool) {W H t i : ℕ}
             conv_lhs => rw [← hiPred]
             exact decFixBits_fixedBits (by omega : i - 1 + 1 < 2 ^ (W + 2))
           have hS_im1 : update S_tm1 sI (decFixBits (S_tm1 sI)) = S_im1 := by
-            funext k; fin_cases k <;> simp [S_im1, S_tm1, mkStk, sI, hdecI]
+            funext k; fin_cases k <;> simp [S_im1, S_tm1, cellStk, mkStk, sI, hdecI]
           rw [hS_im1] at hdi
           -- `emitIdx L`
           have hq1 : (numStates tm) ^ 3 + q.1.val < blockSize tm := by
@@ -1673,35 +1530,22 @@ private theorem phase3_cell_run (w : List Bool) {W H t i : ℕ}
           obtain ⟨bt4, hi1⟩ := inc_run (M := M) (H := H) (stk := sI) (by decide) false
             (l1 := .rpTripIncI1 idxF 0) (l2 := .rpTripIncI1 idxF 1) (next := .rpTripEmitM idxF 0)
             rfl rfl (vt.1, bt3) p S_im1 _ rfl hH_im1
-            (by simp [S_im1, mkStk, sI, length_fixedBits]; omega)
-          have hS_i0 : update S_im1 sI
-              (if false = true then incUnbBits (S_im1 sI) else incFixBits (S_im1 sI)) =
-              S_tm1 := by
-            funext k; fin_cases k <;>
-              simp [S_tm1, S_im1, mkStk, sI,
-                incFixBits_fixedBits (by omega : i - 1 + 1 < 2 ^ (W + 2)), hiPred]
-          rw [hS_i0] at hi1
+            (hH_im1 sI)
+          simp only [S_im1, Bool.false_eq_true, ↓reduceIte,
+            cellStk_incI (by omega : i - 1 + 1 < 2 ^ (W + 2)), hiPred] at hi1
           -- `emitIdx M`
           obtain ⟨bt5, heM⟩ := emitIdx_run tm (M := M) (H := H)
             (by omega : t - 1 ≤ 2 ^ W) hi hq2
             (.rpTripEmitM idxF) (.rpTripIncI2 idxF 0) (fun s => by fin_cases s <;> rfl)
             (vt.1, bt4) p S_tm1 _ rfl rfl rfl rfl hH_tm1 hHbig
           -- `incFix sI` (`i → i + 1`)
-          let S_ip1 := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-            (fixedBits (W + 1) (t - 1)) (fixedBits (W + 2) (i + 1)) (fixedBits (W + 2) w.length)
-          have hH_ip1 : ∀ k, (S_ip1 k).length ≤ H :=
-            mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-              (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-              (by simp [length_fixedBits]; omega)
+          let S_ip1 := cellStk W w.length (t - 1) (i + 1) w.length
+          have hH_ip1 : ∀ k, (S_ip1 k).length ≤ H := cellStk_bound (by omega)
           obtain ⟨bt6, hi2⟩ := inc_run (M := M) (H := H) (stk := sI) (by decide) false
             (l1 := .rpTripIncI2 idxF 0) (l2 := .rpTripIncI2 idxF 1) (next := .rpTripEmitR idxF 0)
             rfl rfl (vt.1, bt5) p S_tm1 _ rfl hH_tm1
-            (by simp [S_tm1, mkStk, sI, length_fixedBits]; omega)
-          have hS_ip1 : update S_tm1 sI
-              (if false = true then incUnbBits (S_tm1 sI) else incFixBits (S_tm1 sI)) =
-              S_ip1 := by
-            funext k; fin_cases k <;> simp [S_ip1, S_tm1, mkStk, sI, incFixBits_fixedBits hiLtMax]
-          rw [hS_ip1] at hi2
+            (hH_tm1 sI)
+          simp only [S_tm1, Bool.false_eq_true, ↓reduceIte, cellStk_incI hiLtMax] at hi2
           -- `emitIdx R`
           obtain ⟨bt7, heR⟩ := emitIdx_run tm (M := M) (H := H)
             (by omega : t - 1 ≤ 2 ^ W) hiLtMax hq3
@@ -1712,19 +1556,15 @@ private theorem phase3_cell_run (w : List Bool) {W H t i : ℕ}
             (l1 := .rpTripDecI2 idxF 0) (l2 := .rpTripDecI2 idxF 1) (next := .rpTripIncT idxF 0)
             rfl rfl (vt.1, bt7) p S_ip1 _ rfl hH_ip1
           have hS_backI : update S_ip1 sI (decFixBits (S_ip1 sI)) = S_tm1 := by
-            funext k; fin_cases k <;> simp [S_tm1, S_ip1, mkStk, sI, decFixBits_fixedBits hiLtMax]
+            funext k; fin_cases k <;>
+              simp [S_tm1, S_ip1, cellStk, mkStk, sI, decFixBits_fixedBits hiLtMax]
           rw [hS_backI] at hdi2
           -- `incFix sT` (`t - 1 → t`)
           obtain ⟨bt9, hit⟩ := inc_run (M := M) (H := H) (stk := sT) (by decide) false
             (l1 := .rpTripIncT idxF 0) (l2 := .rpTripIncT idxF 1) (next := .rpTripEnd idxF)
             rfl rfl (vt.1, bt8) p S_tm1 _ rfl hH_tm1
-            (by simp [S_tm1, mkStk, sT, length_fixedBits]; omega)
-          have hS_backT : update S_tm1 sT
-              (if false = true then incUnbBits (S_tm1 sT) else incFixBits (S_tm1 sT)) =
-              S := by
-            funext k; fin_cases k <;>
-              simp [S, S_tm1, mkStk, sT, incFixBits_fixedBits htLtPow, htPred]
-          rw [hS_backT] at hit
+            (hH_tm1 sT)
+          simp only [S_tm1, Bool.false_eq_true, ↓reduceIte, cellStk_incT htLtPow, htPred] at hit
           -- `rpTripEnd`: emit `[true, false]`
           have hgateEq : ot ++ emitRefBits 3 ++
               emitRefBits (gateIdx tm W (t - 1) (i - 1) ((numStates tm) ^ 3 + q.1.val)) ++
@@ -1872,169 +1712,165 @@ private theorem phase3_cell_run (w : List Bool) {W H t i : ℕ}
       convert hrPad using 2
       exact hOutEq.symm
 
-private theorem phase3_run (w : List Bool) {W H : ℕ}
-    (hW : 2 ≤ W) (hHbig : cellBits tm + (W + 2) + (W + 1) ≤ H) (v : St) (o : List Bool) :
+-- Phases 2 and 3 use the same column loop. Only row zero scans the input with `sJ`.
+private theorem emitRow_run (w : List Bool) {W H t : ℕ}
+    (hW : 2 ≤ W) (hn : w.length < 2 ^ W) (ht : t ≤ 2 ^ W)
+    (hHbig : cellBits tm + (W + 2) + (W + 1) ≤ H) (v : St) (o : List Bool) :
     ∃ v' : St, LSReaches (input := w) (prog tm ι d k₀) H
-      ⟨some (.rpCheckZero 0), v, ⟨w.length + 1, by omega⟩,
-        mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-          (fixedBits (W + 1) 1) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length), o⟩
-      ⟨some .finStart, v', ⟨w.length + 1, by omega⟩,
-        mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-          (fixedBits (W + 1) (2 ^ W)) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length),
-        o ++ ((((List.range (2 ^ W + 1)).drop 1).flatMap fun t =>
-          (List.range (2 ^ (W + 2))).flatMap (cellGates tm ι W w.length t)).map
-            emitGateBits).flatten⟩ := by
+      ⟨some (if t = 0 then .r0Head false 0 else .rpCheckZero 0), v, ⟨w.length + 1, by omega⟩,
+        cellStk W w.length t 0 (if t = 0 then 0 else w.length), o⟩
+      ⟨some (if t = 0 then .r0IncT 0 else .rpCheckEndT 0), v', ⟨w.length + 1, by omega⟩,
+        cellStk W w.length t 0 w.length,
+        o ++ (((List.range (2 ^ (W + 2))).flatMap (cellGates tm ι W w.length t)).map
+          emitGateBits).flatten⟩ := by
   let M := prog tm ι d k₀
   let p : Fin (w.length + 2) := ⟨w.length + 1, by omega⟩
-  have hSpos : 1 ≤ 2 ^ (W + 2) := Nat.one_le_two_pow
-  -- Inner loop: complete row `t` from column `i` to `2 ^ (W + 2) - 1`, resetting `sI` to `0`.
-  have hrow : ∀ (t : ℕ) (ht1 : 1 ≤ t) (ht2 : t ≤ 2 ^ W) (rem i : ℕ) (v0 : St) (o0 : List Bool),
-      i + rem = 2 ^ (W + 2) → 0 < rem →
+  let entry (i : ℕ) : ELab tm :=
+    if t = 0 then .r0Head (decide (2 ^ W + 1 < i)) 0 else .rpCheckZero 0
+  let j (i : ℕ) := if t = 0 then min (i - (2 ^ W + 1)) w.length else w.length
+  let done : ELab tm := if t = 0 then .r0IncT 0 else .rpCheckEndT 0
+  have hrow : ∀ (rem i : ℕ) (v0 : St) (o0 : List Bool), i + rem = 2 ^ (W + 2) → 0 < rem →
       ∃ v' : St, LSReaches M H
-        ⟨some (.rpCheckZero 0), v0, p,
-          mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-            (fixedBits (W + 1) t) (fixedBits (W + 2) i) (fixedBits (W + 2) w.length), o0⟩
-        ⟨some (.rpCheckEndT 0), v', p,
-          mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-            (fixedBits (W + 1) t) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length),
+        ⟨some (entry i), v0, p, cellStk W w.length t i (j i), o0⟩
+        ⟨some done, v', p, cellStk W w.length t 0 w.length,
           o0 ++ ((((List.range (2 ^ (W + 2))).drop i).flatMap (cellGates tm ι W w.length t)).map
             emitGateBits).flatten⟩ := by
-    intro t ht1 ht2 rem
+    intro rem
     induction rem with
     | zero => intro _ _ _ _ h; omega
     | succ rem ih =>
       intro i v0 o0 hsum _
       have hi : i < 2 ^ (W + 2) := by omega
-      obtain ⟨v1, hrCell⟩ := phase3_cell_run tm ι d k₀ w ht1 ht2 hi hHbig v0 o0
-      let S1 := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-        (fixedBits (W + 1) t) (fixedBits (W + 2) i) (fixedBits (W + 2) w.length)
-      have hH1 : ∀ k, (S1 k).length ≤ H :=
-        mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-          (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-          (by simp [length_fixedBits]; omega)
+      let inReg := decide (2 ^ W + 1 ≤ i)
+      let check : Fin 3 → ELab tm := if t = 0 then .r0CheckEnd inReg else .rpCheckEndI
+      let branch : ELab tm := if t = 0 then .r0EndBranch inReg else .rpEndIBranch
+      let S := cellStk W w.length t i (j (i + 1))
       let o1 := o0 ++ ((cellGates tm ι W w.length t i).map emitGateBits).flatten
+      obtain ⟨v1, hrCell⟩ : ∃ v1 : St, LSReaches M H
+          ⟨some (entry i), v0, p, cellStk W w.length t i (j i), o0⟩
+          ⟨some (check 0), v1, p, S, o1⟩ := by
+        cases t with
+        | zero => exact phase2_cell_run tm ι d k₀ w hW hn hi hHbig v0 o0
+        | succ t => exact phase3_cell_run tm ι d k₀ w (by omega) ht hi hHbig v0 o0
+      have hH : ∀ k, (S k).length ≤ H := cellStk_bound (by omega)
       obtain ⟨b2, hrEnd⟩ := checkAll_run (M := M) (H := H) (stk := sI) (by decide) true
-        .rpCheckEndI .rpEndIBranch (fun s => by fin_cases s <;> rfl) v1 p S1 o1 rfl hH1
-      rw [show S1 sI = fixedBits (W + 2) i from rfl, all_true_fixedBits hi] at hrEnd
+        check branch (fun s => by cases t <;> rfl) v1 p S o1 rfl hH
+      rw [show S sI = fixedBits (W + 2) i from rfl, all_true_fixedBits hi] at hrEnd
+      -- Both branches increment the fixed-width column counter; at the last cell it wraps.
+      let advance : Fin 2 → ELab tm :=
+        if i = 2 ^ (W + 2) - 1 then (if t = 0 then .r0ResetI else .rpResetI)
+        else (if t = 0 then .r0IncI inReg else .rpIncI)
+      let next := if i = 2 ^ (W + 2) - 1 then done else entry (i + 1)
+      let v2 : St := (decide (i = 2 ^ (W + 2) - 1), b2)
+      have hstepB : LSProgram.step M ⟨some branch, v2, p, S, o1⟩ =
+          ⟨some (advance 0), v2, p, S, o1⟩ := by
+        by_cases h : i = 2 ^ (W + 2) - 1 <;> cases t <;>
+          simp [LSProgram.step, M, prog, stepAux, branch, v2, advance, h]
+      have hinReg : inReg = decide (2 ^ W + 1 < i + 1) := by
+        rw [Bool.eq_iff_iff]; simp [inReg]
+      obtain ⟨b3, hrInc⟩ := inc_run (M := M) (H := H) (stk := sI) (by decide) false
+        (l1 := advance 0) (l2 := advance 1) (next := next)
+        (by unfold advance; split <;> cases t <;> rfl)
+        (by unfold advance next; rw [hinReg]; split <;> cases t <;> rfl)
+        v2 p S o1 rfl hH (hH sI)
+      have hr := hrCell.trans (hrEnd.trans ((LSReaches.single hstepB hH hH).trans hrInc))
       have hdrop : (List.range (2 ^ (W + 2))).drop i =
           i :: (List.range (2 ^ (W + 2))).drop (i + 1) := by
         rw [List.drop_eq_getElem_cons (by simp [hi])]; simp
+      rw [hdrop, List.flatMap_cons, List.map_append, List.flatten_append, ← List.append_assoc]
       cases rem with
       | zero =>
         have hiMax : i = 2 ^ (W + 2) - 1 := by omega
-        have hstepB : LSProgram.step M ⟨some .rpEndIBranch,
-            (decide (i = 2 ^ (W + 2) - 1), b2), p, S1, o1⟩ =
-            ⟨some (.rpResetI 0), (decide (i = 2 ^ (W + 2) - 1), b2), p, S1, o1⟩ := by
-          simp [LSProgram.step, M, prog, stepAux, hiMax]
-        obtain ⟨b3, hrR⟩ := inc_run (M := M) (H := H) (stk := sI) (by decide) false
-          (l1 := .rpResetI 0) (l2 := .rpResetI 1) (next := .rpCheckEndT 0) rfl rfl
-          (decide (i = 2 ^ (W + 2) - 1), b2) p S1 o1 rfl hH1
-          (by simp [S1, mkStk, sI, length_fixedBits]; omega)
-        have hS2 : update S1 sI (if false = true then incUnbBits (S1 sI) else incFixBits (S1 sI)) =
-            mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-              (fixedBits (W + 1) t) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length) := by
+        have hj : j (i + 1) = w.length := by
+          have : 2 ^ W + 1 + w.length < 2 ^ (W + 2) := by rw [pow_add]; omega
+          unfold j; split <;> omega
+        have hreset : update S sI (incFixBits (S sI)) = cellStk W w.length t 0 w.length := by
+          unfold S
+          rw [hj, hiMax]
           funext k; fin_cases k <;>
-            simp [S1, mkStk, sI, hiMax, fixedBits_max, incFixBits_allTrue, fixedBits_zero]
-        rw [hS2] at hrR
+            simp [cellStk, mkStk, sI, fixedBits_max, incFixBits_allTrue, fixedBits_zero]
+        refine ⟨(v2.1, b3), ?_⟩
         have hdropEnd : (List.range (2 ^ (W + 2))).drop (i + 1) = [] := by
           rw [show i + 1 = 2 ^ (W + 2) by omega]; simp
-        refine ⟨(decide (i = 2 ^ (W + 2) - 1), b3),
-          hrCell.trans (hrEnd.trans ((LSReaches.single hstepB hH1 hH1).trans ?_))⟩
-        rw [hdrop, hdropEnd]
-        simpa [o1] using hrR
+        rw [hdropEnd]
+        simpa [next, ite_eq_left hiMax, hreset, o1] using hr
       | succ rem' =>
         have hiNotMax : i ≠ 2 ^ (W + 2) - 1 := by omega
         have hiSuccLt : i + 1 < 2 ^ (W + 2) := by omega
-        have hstepB : LSProgram.step M ⟨some .rpEndIBranch,
-            (decide (i = 2 ^ (W + 2) - 1), b2), p, S1, o1⟩ =
-            ⟨some (.rpIncI 0), (decide (i = 2 ^ (W + 2) - 1), b2), p, S1, o1⟩ := by
-          simp [LSProgram.step, M, prog, stepAux, hiNotMax]
-        obtain ⟨b3, hrInc⟩ := inc_run (M := M) (H := H) (stk := sI) (by decide) false
-          (l1 := .rpIncI 0) (l2 := .rpIncI 1) (next := .rpCheckZero 0) rfl rfl
-          (decide (i = 2 ^ (W + 2) - 1), b2) p S1 o1 rfl hH1
-          (by simp [S1, mkStk, sI, length_fixedBits]; omega)
-        have hSI' : update S1 sI (if false = true then incUnbBits (S1 sI) else incFixBits (S1 sI)) =
-            mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-              (fixedBits (W + 1) t) (fixedBits (W + 2) (i + 1)) (fixedBits (W + 2) w.length) := by
-          funext k; fin_cases k <;> simp [S1, mkStk, sI, incFixBits_fixedBits hiSuccLt]
-        rw [hSI'] at hrInc
-        obtain ⟨v', hrest⟩ := ih (i + 1) (decide (i = 2 ^ (W + 2) - 1), b3) o1 (by omega) (by omega)
-        refine ⟨v', (hrCell.trans (hrEnd.trans
-          ((LSReaches.single hstepB hH1 hH1).trans hrInc))).trans ?_⟩
-        rw [hdrop, List.flatMap_cons, List.map_append, List.flatten_append, ← List.append_assoc]
-        exact hrest
-  -- Outer loop over rows `t = 1, ..., 2 ^ W`.
-  have hrows : ∀ (rem t : ℕ) (v0 : St) (o0 : List Bool),
-      1 ≤ t → t + rem = 2 ^ W + 1 → 0 < rem →
+        obtain ⟨v', hrest⟩ := ih (i + 1) (v2.1, b3) o1 (by omega) (by omega)
+        refine ⟨v', LSReaches.trans ?_ hrest⟩
+        simpa only [next, ite_eq_right hiNotMax, S, Bool.false_eq_true, ↓reduceIte,
+          cellStk_incI hiSuccLt] using hr
+  simpa [entry, j, done] using hrow (2 ^ (W + 2)) 0 v o (by omega) Nat.one_le_two_pow
+
+private theorem emitRows_run (w : List Bool) {W H : ℕ}
+    (hW : 2 ≤ W) (hn : w.length < 2 ^ W)
+    (hHbig : cellBits tm + (W + 2) + (W + 1) ≤ H) (v : St) (o : List Bool) :
+    ∃ v' : St, LSReaches (input := w) (prog tm ι d k₀) H
+      ⟨some (.r0Head false 0), v, ⟨w.length + 1, by omega⟩, cellStk W w.length 0 0 0, o⟩
+      ⟨some .finStart, v', ⟨w.length + 1, by omega⟩, cellStk W w.length (2 ^ W) 0 w.length,
+        o ++ ((allCellGates tm ι W w.length).map emitGateBits).flatten⟩ := by
+  let M := prog tm ι d k₀
+  let p : Fin (w.length + 2) := ⟨w.length + 1, by omega⟩
+  have hrows : ∀ (rem t : ℕ) (v0 : St) (o0 : List Bool), t + rem = 2 ^ W + 1 → 0 < rem →
       ∃ v' : St, LSReaches M H
-        ⟨some (.rpCheckZero 0), v0, p,
-          mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-            (fixedBits (W + 1) t) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length), o0⟩
-        ⟨some .finStart, v', p,
-          mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-            (fixedBits (W + 1) (2 ^ W)) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length),
+        ⟨some (if t = 0 then .r0Head false 0 else .rpCheckZero 0), v0, p,
+          cellStk W w.length t 0 (if t = 0 then 0 else w.length), o0⟩
+        ⟨some .finStart, v', p, cellStk W w.length (2 ^ W) 0 w.length,
           o0 ++ ((((List.range (2 ^ W + 1)).drop t).flatMap fun r =>
             (List.range (2 ^ (W + 2))).flatMap (cellGates tm ι W w.length r)).map
               emitGateBits).flatten⟩ := by
     intro rem
     induction rem with
-    | zero => intro _ _ _ _ _ h; omega
+    | zero => intro _ _ _ _ h; omega
     | succ rem ih =>
-      intro t v0 o0 ht1 hsum _
-      have ht2 : t ≤ 2 ^ W := by omega
-      obtain ⟨v1, hrRow⟩ := hrow t ht1 ht2 (2 ^ (W + 2)) 0 v0 o0 (by omega) hSpos
-      simp only [List.drop_zero] at hrRow
-      let S1 := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-        (fixedBits (W + 1) t) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length)
-      have hH1 : ∀ k, (S1 k).length ≤ H :=
-        mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-          (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-          (by simp [length_fixedBits]; omega)
+      intro t v0 o0 hsum _
+      have ht : t ≤ 2 ^ W := by omega
+      obtain ⟨v1, hrRow⟩ := emitRow_run tm ι d k₀ w hW hn ht hHbig v0 o0
+      let S := cellStk W w.length t 0 w.length
+      have hH : ∀ k, (S k).length ≤ H := cellStk_bound (by omega)
       let o1 := o0 ++ (((List.range (2 ^ (W + 2))).flatMap (cellGates tm ι W w.length t)).map
         emitGateBits).flatten
-      obtain ⟨b2, hrMsb⟩ := checkMsb_run (M := M) (H := H) (stk := sT) (by decide)
-        .rpCheckEndT .rpEndTBranch (fun s => by fin_cases s <;> rfl) v1 p S1 o1 rfl hH1
-      rw [show S1 sT = fixedBits (W + 1) t from rfl, msb_fixedBits_pow ht2] at hrMsb
+      -- Row zero goes straight to the increment. Later rows test the high bit of `sT` first.
+      let inc : Fin 2 → ELab tm := if t = 0 then .r0IncT else .rpIncT
+      obtain ⟨v2, hrEnd⟩ : ∃ v2 : St, LSReaches M H
+          ⟨some (if t = 0 then .r0IncT 0 else .rpCheckEndT 0), v1, p, S, o1⟩
+          ⟨some (if t = 2 ^ W then .finStart else inc 0), v2, p, S, o1⟩ := by
+        by_cases ht0 : t = 0
+        · have htNotMax : t ≠ 2 ^ W := by have := Nat.two_pow_pos W; omega
+          simp only [inc, ite_eq_left ht0, ite_eq_right htNotMax]
+          exact ⟨v1, LSReaches.refl hH⟩
+        rw [ite_eq_right ht0]
+        obtain ⟨b, hrMsb⟩ := checkMsb_run (M := M) (H := H) (stk := sT) (by decide)
+          .rpCheckEndT .rpEndTBranch (fun s => by fin_cases s <;> rfl) v1 p S o1 rfl hH
+        rw [show S sT = fixedBits (W + 1) t from rfl, msb_fixedBits_pow ht] at hrMsb
+        refine ⟨(decide (t = 2 ^ W), b), hrMsb.trans (LSReaches.single ?_ hH hH)⟩
+        by_cases htMax : t = 2 ^ W <;> simp [LSProgram.step, M, prog, stepAux, inc, ht0, htMax]
+      have hr := hrRow.trans hrEnd
       have hdrop : (List.range (2 ^ W + 1)).drop t =
           t :: (List.range (2 ^ W + 1)).drop (t + 1) := by
         rw [List.drop_eq_getElem_cons (by simp; omega)]; simp
+      rw [hdrop, List.flatMap_cons, List.map_append, List.flatten_append, ← List.append_assoc]
       cases rem with
       | zero =>
         have htMax : t = 2 ^ W := by omega
-        have hstepB : LSProgram.step M ⟨some .rpEndTBranch,
-            (decide (t = 2 ^ W), b2), p, S1, o1⟩ =
-            ⟨some .finStart, (decide (t = 2 ^ W), b2), p, S1, o1⟩ := by
-          simp [LSProgram.step, M, prog, stepAux, htMax]
         have hdropEnd : (List.range (2 ^ W + 1)).drop (t + 1) = [] := by
-          rw [show t + 1 = 2 ^ W + 1 by omega]; simp
-        refine ⟨(decide (t = 2 ^ W), b2), hrRow.trans (hrMsb.trans ?_)⟩
-        convert LSReaches.single hstepB hH1 hH1 using 2
-        · simp [S1, htMax]
-        · rw [hdrop, hdropEnd]; simp [o1]
+          rw [List.drop_eq_nil_iff, List.length_range]; omega
+        refine ⟨v2, ?_⟩
+        rw [hdropEnd]
+        simpa [S, o1, htMax] using hr
       | succ rem' =>
         have htNotMax : t ≠ 2 ^ W := by omega
         have htSuccLt : t + 1 < 2 ^ (W + 1) := by rw [pow_succ']; omega
-        have hstepB : LSProgram.step M ⟨some .rpEndTBranch,
-            (decide (t = 2 ^ W), b2), p, S1, o1⟩ =
-            ⟨some (.rpIncT 0), (decide (t = 2 ^ W), b2), p, S1, o1⟩ := by
-          simp [LSProgram.step, M, prog, stepAux, htNotMax]
+        rw [ite_eq_right htNotMax] at hr
         obtain ⟨b3, hrIncT⟩ := inc_run (M := M) (H := H) (stk := sT) (by decide) false
-          (l1 := .rpIncT 0) (l2 := .rpIncT 1) (next := .rpCheckZero 0) rfl rfl
-          (decide (t = 2 ^ W), b2) p S1 o1 rfl hH1
-          (by simp [S1, mkStk, sT, length_fixedBits]; omega)
-        have hST' : update S1 sT (if false = true then incUnbBits (S1 sT) else incFixBits (S1 sT)) =
-            mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-              (fixedBits (W + 1) (t + 1)) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length) := by
-          funext k; fin_cases k <;> simp [S1, mkStk, sT, incFixBits_fixedBits htSuccLt]
-        rw [hST'] at hrIncT
-        obtain ⟨v', hrest⟩ :=
-          ih (t + 1) (decide (t = 2 ^ W), b3) o1 (by omega) (by omega) (by omega)
-        refine ⟨v', (hrRow.trans (hrMsb.trans
-          ((LSReaches.single hstepB hH1 hH1).trans hrIncT))).trans ?_⟩
-        convert hrest using 2
-        rw [hdrop, List.flatMap_cons, List.map_append, List.flatten_append, List.append_assoc]
-  have h2Wpos : 0 < 2 ^ W := Nat.two_pow_pos W
-  exact hrows (2 ^ W) 1 v o (by omega) (by omega) h2Wpos
+          (l1 := inc 0) (l2 := inc 1) (next := .rpCheckZero 0)
+          (by cases t <;> rfl) (by cases t <;> rfl) v2 p S o1 rfl hH (hH sT)
+        obtain ⟨v', hrest⟩ := ih (t + 1) (v2.1, b3) o1 (by omega) (by omega)
+        refine ⟨v', hr.trans (LSReaches.trans ?_ hrest)⟩
+        simpa only [Nat.succ_ne_zero, ↓reduceIte, Bool.false_eq_true, S, cellStk_incT htSuccLt]
+          using hrIncT
+  simpa [allCellGates] using hrows (2 ^ W + 1) 0 v o (by omega) (by omega)
 
 -- Phase 4: final gate, circuit terminator, rewind and emit `bitEncode w`
 
@@ -2043,20 +1879,15 @@ private theorem phase4_run (w : List Bool) {W H : ℕ}
     ∃ dCfg : LSCfg 8 (ELab tm) St w,
       LSReaches (prog tm ι d k₀) H
         ⟨some .finStart, v, ⟨w.length + 1, by omega⟩,
-          mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-            (fixedBits (W + 1) (2 ^ W)) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length), o⟩
+          cellStk W w.length (2 ^ W) 0 w.length, o⟩
         dCfg ∧
       dCfg.l = none ∧
       dCfg.out = o ++ emitGateBits (finalGate tm ι W) ++ [false] ++
         w.flatMap (fun b => [true, b, false]) := by
   let M := prog tm ι d k₀
   let p : Fin (w.length + 2) := ⟨w.length + 1, by omega⟩
-  let S0 := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-    (fixedBits (W + 1) (2 ^ W)) (fixedBits (W + 2) 0) (fixedBits (W + 2) w.length)
-  have hH0 : ∀ k, (S0 k).length ≤ H :=
-    mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-      (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-      (by simp [length_fixedBits]; omega)
+  let S0 := cellStk W w.length (2 ^ W) 0 w.length
+  have hH0 : ∀ k, (S0 k).length ≤ H := cellStk_bound (by omega)
   have hstepStart : LSProgram.step M ⟨some .finStart, v, p, S0, o⟩ =
       ⟨some (.finEmit 0), v, p, S0, o ++ emitRefBits 4⟩ := by
     simp [LSProgram.step, M, prog, stepAux_emitList, stepAux]
@@ -2066,12 +1897,9 @@ private theorem phase4_run (w : List Bool) {W H : ℕ}
   have hfinLoop : ∀ (rem i : ℕ) (v0 : St) (o0 : List Bool), i + rem = 2 ^ (W + 2) → 0 < rem →
       ∃ v' : St, LSReaches M H
         ⟨some (.finEmit 0), v0, p,
-          mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-            (fixedBits (W + 1) (2 ^ W)) (fixedBits (W + 2) i) (fixedBits (W + 2) w.length), o0⟩
+          cellStk W w.length (2 ^ W) i w.length, o0⟩
         ⟨some .finEnd, v', p,
-          mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-            (fixedBits (W + 1) (2 ^ W)) (fixedBits (W + 2) (2 ^ (W + 2) - 1))
-            (fixedBits (W + 2) w.length),
+          cellStk W w.length (2 ^ W) (2 ^ (W + 2) - 1) w.length,
           o0 ++ (((List.range (2 ^ (W + 2))).drop i).map fun col =>
             emitRefBits (gateIdx tm W (2 ^ W) col
               ((numStates tm) ^ 3 + (cAcceptCell tm ι).val))).flatten⟩ := by
@@ -2081,12 +1909,8 @@ private theorem phase4_run (w : List Bool) {W H : ℕ}
     | succ rem ih =>
       intro i v0 o0 hsum _
       have hi : i < 2 ^ (W + 2) := by omega
-      let Si := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-        (fixedBits (W + 1) (2 ^ W)) (fixedBits (W + 2) i) (fixedBits (W + 2) w.length)
-      have hHi : ∀ k, (Si k).length ≤ H :=
-        mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-          (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-          (by simp [length_fixedBits]; omega)
+      let Si := cellStk W w.length (2 ^ W) i w.length
+      have hHi : ∀ k, (Si k).length ≤ H := cellStk_bound (by omega)
       obtain ⟨b1, hrEm⟩ := emitIdx_run tm (M := M) (H := H) (le_refl (2 ^ W)) hi haccLt
         .finEmit (.finCheckI 0) (fun s => by fin_cases s <;> rfl)
         v0 p Si o0 rfl rfl rfl rfl hHi hHbig
@@ -2121,13 +1945,8 @@ private theorem phase4_run (w : List Bool) {W H : ℕ}
         obtain ⟨b3, hrInc⟩ := inc_run (M := M) (H := H) (stk := sI) (by decide) false
           (l1 := .finIncI 0) (l2 := .finIncI 1) (next := .finEmit 0) rfl rfl
           (decide (i = 2 ^ (W + 2) - 1), b2) p Si o1 rfl hHi
-          (by simp [Si, mkStk, sI, length_fixedBits]; omega)
-        have hSI' : update Si sI (if false = true then incUnbBits (Si sI) else incFixBits (Si sI)) =
-            mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-              (fixedBits (W + 1) (2 ^ W)) (fixedBits (W + 2) (i + 1))
-              (fixedBits (W + 2) w.length) := by
-          funext k; fin_cases k <;> simp [Si, mkStk, sI, incFixBits_fixedBits hiSuccLt]
-        rw [hSI'] at hrInc
+          (hHi sI)
+        simp only [Si, Bool.false_eq_true, ↓reduceIte, cellStk_incI hiSuccLt] at hrInc
         obtain ⟨v', hrest⟩ := ih (i + 1) (decide (i = 2 ^ (W + 2) - 1), b3) o1 (by omega) (by omega)
         refine ⟨v', (hrEm.trans (hrCh.trans
           ((LSReaches.single hstepB hHi hHi).trans hrInc))).trans ?_⟩
@@ -2135,12 +1954,8 @@ private theorem phase4_run (w : List Bool) {W H : ℕ}
         rw [hdrop, List.map_cons, List.flatten_cons, List.append_assoc]
   obtain ⟨v1, hrFin⟩ :=
     hfinLoop (2 ^ (W + 2)) 0 v (o ++ emitRefBits 4) (by omega) Nat.one_le_two_pow
-  let Sf := mkStk (fixedBits (W + 2) w.length) (List.replicate W true)
-    (fixedBits (W + 1) (2 ^ W)) (fixedBits (W + 2) (2 ^ (W + 2) - 1)) (fixedBits (W + 2) w.length)
-  have hHf : ∀ k, (Sf k).length ≤ H :=
-    mkStk_bound (by simp [length_fixedBits]; omega) (by simp; omega)
-      (by simp [length_fixedBits]; omega) (by simp [length_fixedBits]; omega)
-      (by simp [length_fixedBits]; omega)
+  let Sf := cellStk W w.length (2 ^ W) (2 ^ (W + 2) - 1) w.length
+  have hHf : ∀ k, (Sf k).length ≤ H := cellStk_bound (by omega)
   let oFin := o ++ emitGateBits (finalGate tm ι W) ++ [false]
   have hoFin : o ++ emitRefBits 4 ++
       (((List.range (2 ^ (W + 2))).drop 0).map fun col =>
@@ -2229,43 +2044,16 @@ theorem logSpaceComputable_reduction (hd : 1 ≤ d) (hk₀ : 2 ≤ k₀) :
     unfold H cH at *
     omega
   have hW : 2 ≤ W := by unfold W widthOf; omega
-  have hn : w.length < 2 ^ W := by
-    have hlogW : Nat.log 2 (w.length + 1) + 1 ≤ W := by
-      unfold W widthOf
-      have : 1 * (Nat.log 2 (w.length + 1) + 1) ≤ d * (Nat.log 2 (w.length + 1) + 1) :=
-        Nat.mul_le_mul_right _ hd
-      omega
-    exact (Nat.lt_succ_self w.length).trans
-      ((Nat.lt_pow_succ_log_self (by decide : 1 < 2) (w.length + 1)).trans_le
-        (Nat.pow_le_pow_right (by decide : 0 < 2) hlogW))
+  have hn : w.length < 2 ^ W := (widthOf_bounds d k₀ hd w.length).2.1
   have hHbig : cellBits tm + (W + 2) + (W + 1) ≤ H := by unfold H; omega
   obtain ⟨v1, hr1⟩ := phase1_run tm ι d k₀ hd hk₀ w
-  obtain ⟨v2, hr2⟩ := phase2_run tm ι d k₀ w hW hn hHbig v1 (delimit (encodeNat w.length))
-  obtain ⟨v3, hr3⟩ := phase3_run tm ι d k₀ w hW hHbig v2 _
-  obtain ⟨dCfg, hr4, hhalt, hout⟩ := phase4_run tm ι d k₀ w hHbig v3 _
-  refine ⟨dCfg, (hr1.trans (hr2.trans (hr3.trans hr4))).mono_H hHle, hhalt, ?_⟩
+  obtain ⟨v2, hrRows⟩ := emitRows_run tm ι d k₀ w hW hn hHbig v1 (delimit (encodeNat w.length))
+  obtain ⟨dCfg, hr4, hhalt, hout⟩ := phase4_run tm ι d k₀ w hHbig v2 _
+  refine ⟨dCfg, (hr1.trans (hrRows.trans hr4)).mono_H hHle, hhalt, ?_⟩
   rw [hout]
   unfold reduction
   rw [bitEncode_cvp_eq]
-  have hrange : List.range (2 ^ W + 1) = 0 :: (List.range (2 ^ W + 1)).drop 1 := by
-    rw [List.range_succ_eq_map]; simp
-  have hcell : (((List.range (2 ^ (W + 2))).flatMap (cellGates tm ι W w.length 0)).map
-        emitGateBits).flatten ++
-      ((((List.range (2 ^ W + 1)).drop 1).flatMap fun t =>
-        (List.range (2 ^ (W + 2))).flatMap (cellGates tm ι W w.length t)).map
-          emitGateBits).flatten =
-      ((allCellGates tm ι W w.length).map emitGateBits).flatten := by
-    unfold allCellGates
-    conv_rhs => rw [hrange]
-    simp [List.flatMap_cons, List.map_append, List.flatten_append]
-  have hcirc : ((allCellGates tm ι W w.length).map emitGateBits).flatten ++
-      emitGateBits (finalGate tm ι W) =
-      ((tmCircuit tm ι W w.length).map emitGateBits).flatten := by
-    unfold tmCircuit
-    simp [List.map_append, List.flatten_append]
-  simp only [List.append_assoc] at *
-  rw [← List.append_assoc (((List.range (2 ^ (W + 2))).flatMap _).map _).flatten, hcell,
-    ← List.append_assoc ((allCellGates _ _ _ _).map _).flatten, hcirc]
+  simp [W, tmCircuit, List.map_append, List.flatten_append, List.append_assoc]
 
 end Machine
 
