@@ -78,7 +78,7 @@ and should get their own pages if wanted.
 - [Finite interpolation in the bicommutant of a semisimple module](../../../Algebra/modules/finite-dimensional-algebra-modules/semisimple-modules-and-centralizers/finite-interpolation-in-the-bicommutant.md)
 - [Fully invariant submodules of a semisimple module](../../../Algebra/modules/finite-dimensional-algebra-modules/semisimple-modules-and-centralizers/fully-invariant-submodules-and-isotypic-components.md)
 - [Schur's lemma over an algebraically closed field](../../finite-group-representations/schur-s-lemma-and-multiplicities/schur-lemma-algebraically-closed.md)
-- [Poincaré–Birkhoff–Witt theorem](../../../Algebra/nonassociative-algebras/poincare-birkhoff-witt-theorem.md)
+- [Poincaré–Birkhoff–Witt theorem](../../../Algebra/nonassociative-algebras/poincare-birkhoff-witt/pbw-graded-form.md)
 - [Finiteness of the connected components of real algebraic varieties and groups](../../reductive-groups-over-local-fields/connected-components-of-real-algebraic-groups.md)
 - [A ring is integral over the fixed subring of a finite group](../../../RingTheory/invariant-theory/invariants-of-finite-groups/integral-over-invariants.md)
 - [Finiteness over a subring containing the invariants](../../../RingTheory/invariant-theory/module-finite-and-finite-type-of-finite.md)
