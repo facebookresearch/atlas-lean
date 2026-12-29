@@ -10,6 +10,7 @@ By contrast, over all distance spaces, and over the symmetric ones, MS satisfiab
 - [A model of the tiling formula on a space with the triangle inequality gives a tiling of ℕ × ℕ](triangle-inequality-models-give-tilings.md)
 - [MS₁ satisfiability is undecidable over every class of spaces with the triangle inequality that contains the Euclidean plane](ms1-satisfiability-is-undecidable.md)
 - [Satisfiability over metric spaces of MS formulas with only punctured-disc operators is undecidable](punctured-disc-ms-undecidable-over-metric-spaces.md)
+- [A tiling formula with the punctured discs of radius 1 and 4 over metric spaces](punctured-disc-tiling-formula-over-metric-spaces.md)
 
 ## Sources
 
