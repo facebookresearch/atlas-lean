@@ -42,11 +42,12 @@ noncomputable def diagonalBoundaryMapRightZero (p : ℕ)
     (s : AlgebraicTopology.EilenbergZilber.Shuffle (p + 1) 0)
     (i : Fin ((p + 1) + 0 + 1)) :
     (B.obj (Opposite.op ⦋p + 1⦌)).obj (Opposite.op ⦋0⦌) ⟶
-      (AlgebraicTopology.BisimplicialAlexanderWhitney.diagonalAlternatingComplex B).X p :=
+      (B.obj (Opposite.op ⦋p⦌)).obj (Opposite.op ⦋p⦌) :=
   shuffleMap B s ≫
     ((SimplicialObject.diagonalFunctor A).obj B).δ
       (n := p) (Fin.cast (by omega) i)
 
+omit [Preadditive A] in
 theorem diagonalBoundaryMapRightZero_eq_map (p : ℕ)
     (s : AlgebraicTopology.EilenbergZilber.Shuffle (p + 1) 0)
     (i : Fin ((p + 1) + 0 + 1)) :
@@ -150,6 +151,7 @@ private theorem leftBoundaryZero_innerHom_eq {p : ℕ}
       t.rightHom := by
   simpa using leftBoundaryShuffle_rightHom_eq_raw t a
 
+omit [Preadditive A] in
 theorem diagonalBoundaryMapRightZero_leftBoundary (p : ℕ)
     (t : AlgebraicTopology.EilenbergZilber.Shuffle p 0)
     (a : Fin (p + 2)) :
@@ -262,12 +264,12 @@ noncomputable def diagonalBoundaryMapLeftZero (q : ℕ)
     (s : AlgebraicTopology.EilenbergZilber.Shuffle 0 (q + 1))
     (i : Fin (0 + (q + 1) + 1)) :
     (B.obj (Opposite.op ⦋0⦌)).obj (Opposite.op ⦋q + 1⦌) ⟶
-      (AlgebraicTopology.BisimplicialAlexanderWhitney.diagonalAlternatingComplex B).X
-        (0 + q) :=
+      (B.obj (Opposite.op ⦋0 + q⦌)).obj (Opposite.op ⦋0 + q⦌) :=
   shuffleMap B s ≫
     ((SimplicialObject.diagonalFunctor A).obj B).δ
       (n := 0 + q) (Fin.cast (by omega) i)
 
+omit [Preadditive A] in
 theorem diagonalBoundaryMapLeftZero_eq_map (q : ℕ)
     (s : AlgebraicTopology.EilenbergZilber.Shuffle 0 (q + 1))
     (i : Fin (0 + (q + 1) + 1)) :
@@ -290,6 +292,7 @@ noncomputable def shuffleBoundaryTermLeftZero (q : ℕ)
         (0 + q) :=
   ((-1 : ℤ) ^ i.val) • diagonalBoundaryMapLeftZero B q s i
 
+omit [Preadditive A] in
 theorem diagonalBoundaryMapLeftZero_rightBoundary (q : ℕ)
     (t : AlgebraicTopology.EilenbergZilber.Shuffle 0 q)
     (b : Fin (q + 2)) :
