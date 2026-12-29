@@ -7,7 +7,9 @@ The radius determines what flip-width measures. At radius one, excluding a fixed
 - [Weak sparsity](weak-sparsity.md)
 - [Radius-one flip-width and degeneracy](radius-one-and-degeneracy.md)
 - [Bounded expansion via shallow topological minors](shallow-topological-density.md)
-- [Bounded expansion implies bounded flip-width](bounded-expansion-implies-bounded-flip-width.md)
+- [Cop-width at a radius](cop-width.md)
+- [Bounded expansion is bounded cop-width at every finite radius](bounded-expansion-iff-bounded-cop-width.md)
+- [Bounded expansion bounds the flip-width at every finite radius](bounded-expansion-bounds-flip-width.md)
 - [Flip-width and degeneracy bound shallow topological density](flip-width-bounds-shallow-density.md)
 - [Bounded expansion is weak sparsity plus bounded flip-width](weakly-sparse-bounded-flip-width.md)
 
