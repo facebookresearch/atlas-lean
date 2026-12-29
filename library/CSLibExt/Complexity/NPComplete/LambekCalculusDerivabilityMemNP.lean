@@ -10,12 +10,14 @@ module
 
 public import CSLibExt.Complexity.NPComplete.LambekCalculusDerivabilityDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership
+import CSLibExt.Complexity.NPComplete.MultipleDepotVehicleSchedulingMemNP
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 /-!
@@ -37,10 +39,8 @@ verifier checks every row locally against the table, so soundness follows by str
 the sequent token count, while completeness and a quadratic bit-length bound follow from the
 subformula and linear node-count properties of cut-free derivations.
 
-Domain of raw helpers: the raw bit-string comparisons and row checks agree with their decoded
-counterparts on all bit strings that decode under `MetaMathlibExt.BitstringEncoding` (including
-noncanonical binary `ℕ` payloads), and `verify` checks decodability of both the instance and the
-certificate before running `checkRaw`.
+The row checks work on every successful decoding, including noncanonical binary `ℕ` payloads.
+The decoded-input verifier rejects malformed instance and certificate encodings.
 
 ## References
 
@@ -53,8 +53,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.LambekCalculusDerivability
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open DecodedInputTests
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le)
 
 /-! ### Cut-free calculus and cut elimination -/
 
@@ -847,23 +847,16 @@ private def tokBits (t : Tok) : ℕ := (bitEncode t).length
 private def seqBits (Γ : List Tok) (C : Tok) : ℕ :=
   (Γ.map tokBits).sum + tokBits C
 
-private theorem bitEncode_append_list {α : Type} [BitstringEncoding α] (u v : List α) :
-    bitEncode (u ++ v) = bitEncode u ++ bitEncode v := by
-  change (((u ++ v).map bitEncode).map delimit).flatten = _
-  simp only [List.map_append, List.flatten_append]
-  rfl
-
 private theorem tokBits_append (u v : Tok) : tokBits (u ++ v) = tokBits u + tokBits v := by
-  simp [tokBits, bitEncode_append_list]
+  simp [tokBits, PolyRaw.encode_append]
 
 private theorem bitEncode_ctx_length (Γ : List Tok) :
     (bitEncode Γ).length = 2 * (Γ.map tokBits).sum + Γ.length := by
   induction Γ with
   | nil => rfl
   | cons t ts ih =>
-    change (delimit (bitEncode t) ++ bitEncode ts).length = _
-    simp only [List.length_append, length_delimit, List.map_cons, List.sum_cons,
-      List.length_cons, tokBits] at ih ⊢
+    rw [Cslib.Complexity.PolyTimeKit.length_bitEncode_cons, ih]
+    simp only [List.map_cons, List.sum_cons, List.length_cons, tokBits]
     omega
 
 private theorem rows_length_eq_size {Γ : List LType} {A : LType} (d : CFProof Γ A) :
@@ -932,17 +925,8 @@ private theorem row_encode_length_le {Γ : List Tok} {C A B : Tok} {k : ℕ}
     (hp3M : (p3.map tokBits).sum ≤ M) (hp3W : p3.length ≤ W) :
     (bitEncode (((Γ, C), k, A, B, p1, p2, p3) : Row)).length ≤ 24 * M + 9 * W + 15 := by
   have hks : k.size ≤ 3 := Nat.size_le.mpr (by omega)
-  have hlen (u : List Tok) : (bitEncode u).length = 2 * (u.map tokBits).sum + u.length :=
-    bitEncode_ctx_length u
-  change (delimit (delimit (bitEncode Γ) ++ bitEncode C) ++
-    (delimit (bitEncode k) ++ (delimit (bitEncode A) ++ (delimit (bitEncode B) ++
-      (delimit (bitEncode p1) ++ (delimit (bitEncode p2) ++ bitEncode p3)))))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode, hlen]
-  change 2 * (2 * (2 * (Γ.map tokBits).sum + Γ.length) + 1 + tokBits C) + 1 +
-    (2 * k.size + 1 + (2 * tokBits A + 1 + (2 * tokBits B + 1 +
-      (2 * (2 * (p1.map tokBits).sum + p1.length) + 1 +
-        (2 * (2 * (p2.map tokBits).sum + p2.length) + 1 +
-          (2 * (p3.map tokBits).sum + p3.length)))))) ≤ _
+  simp only [length_bitEncode_prod, bitEncode_ctx_length, BinaryNatEncoding.length_bitEncode]
+  unfold tokBits at hC hA hB
   omega
 
 private theorem rows_encode_length_le {Γ : List LType} {A : LType} (d : CFProof Γ A) :
@@ -1112,381 +1096,103 @@ private theorem rows_encode_length_le {Γ : List LType} {A : LType} (d : CFProof
             omega)
           r h2
 
-private theorem decoded_ctx_tokBits_le {p : List Bool} {Γ : List Tok}
-    (hp : bitDecode p = some Γ) : (Γ.map tokBits).sum ≤ 3 * p.length := by
-  obtain ⟨bs, hbs, hmap⟩ := Option.bind_eq_some_iff.mp hp
-  have hfa := List.mapM_eq_some_iff_forall₂.mp hmap
-  rw [blocks_decode_sound hbs]
-  clear hp hbs hmap
-  induction hfa with
-  | nil => simp
-  | cons hb _ ih =>
-    have h1 := decoded_list_nat_encode_length_le hb
-    simp only [List.map_cons, List.sum_cons, List.flatten_cons, List.length_append,
-      length_delimit, tokBits] at ih ⊢
-    omega
-
 private theorem decoded_instance_bounds {x : List Bool}
     {i : LambekCalculusDerivabilityInstance} (hx : bitDecode x = some i) :
     seqBits i.1 i.2 ≤ 3 * x.length ∧ seqWeight i.1 i.2 ≤ x.length := by
   obtain ⟨p₁, p₂, rfl, hp₁, hp₂⟩ := decoded_pair_parts hx
-  have h1 := decoded_ctx_tokBits_le hp₁
+  have h1 := FlowShopScheduling.Verification.decoded_rows_encode_length_le hp₁
+  rw [bitEncode_ctx_length] at h1
   have h2 := decoded_list_nat_encode_length_le hp₂
   have h3 := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hp₁
   have h4 := decoded_list_length_le hp₂
   simp only [seqBits, seqWeight, tokBits, List.length_append, length_delimit]
   omega
 
-private noncomputable def certBound : Polynomial ℕ :=
-  Polynomial.C 200 * (Polynomial.X + 1) ^ 2
+/-! ### Checking the proof table on decoded inputs -/
 
-private theorem certificate_length_le {x : List Bool} {Γ : List LType} {A : LType}
-    (hx : bitDecode (α := LambekCalculusDerivabilityInstance) x =
-      some (Γ.map toTokens, toTokens A))
-    (d : CFProof Γ A) :
-    (bitEncode d.rows).length ≤ certBound.eval x.length := by
-  obtain ⟨hM, hW⟩ := decoded_instance_bounds hx
-  have hlen : d.rows.length ≤ x.length := by
-    rw [rows_length_eq_size]
-    exact (cf_size_le_weight d).trans hW
-  have hrow : ∀ r ∈ d.rows, (bitEncode r).length ≤ 81 * x.length + 15 := fun r hr => by
-    have := rows_encode_length_le d hM hW r hr
-    omega
-  have hflat : (bitEncode d.rows).length ≤ d.rows.length * (162 * x.length + 31) := by
-    change ((d.rows.map bitEncode).map delimit).flatten.length ≤ _
-    rw [List.length_flatten]
-    refine (List.sum_le_length_nsmul _ (162 * x.length + 31) ?_).trans ?_
-    · intro n hn
-      obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hn
-      obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hv
-      obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hw
-      have := hrow r hr
-      rw [length_delimit]
-      omega
-    · simp only [List.length_map, smul_eq_mul, le_refl]
-  have hmul : d.rows.length * (162 * x.length + 31) ≤ x.length * (162 * x.length + 31) :=
-    Nat.mul_le_mul_right _ hlen
-  have hfin : x.length * (162 * x.length + 31) ≤ certBound.eval x.length := by
-    simp only [certBound, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-      Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-    nlinarith
-  exact hflat.trans (hmul.trans hfin)
+section Checks
 
-/-! ### Raw bit-string verifier -/
+variable {X : Type} [BitstringEncoding X]
 
-private abbrev Bits := List Bool
+private theorem checkTokEq {u v : X → Tok} (hu : Reads u) (hv : Reads v) :
+    Checks fun x => u x = v x := by
+  simpa only [List.forall₂_eq_eq_eq] using! BusRouting.Reads.zip hu hv (p := fun _ a b => a = b)
+    (Checks.eq Reads.self.snd.fst Reads.self.snd.snd)
 
-private theorem decode_append_list {α : Type} [BitstringEncoding α] {a b : Bits} {u v : List α}
-    (ha : bitDecode a = some u) (hb : bitDecode b = some v) :
-    bitDecode (a ++ b) = some (u ++ v) := by
-  obtain ⟨as, has, hau⟩ := Option.bind_eq_some_iff.mp ha
-  rw [blocks_decode_sound has]
-  clear ha has
-  induction as generalizing u with
-  | nil =>
-    simp only [List.mapM_nil, pure, Option.some.injEq] at hau
-    subst hau
-    simpa using hb
-  | cons c cs ih =>
-    simp only [List.mapM_cons, bind, Option.bind] at hau
-    cases hc : bitDecode (α := α) c with
-    | none => simp [hc] at hau
-    | some x =>
-      cases hcs : cs.mapM (bitDecode (α := α)) with
-      | none => simp [hc, hcs] at hau
-      | some xs =>
-        simp only [hc, hcs] at hau
-        have hu : x :: xs = u := Option.some.inj hau
-        subst hu
-        simp only [List.map_cons, List.flatten_cons, List.append_assoc]
-        rw [decode_list_delimit, hc, Option.bind_some, ih hcs]
-        rfl
+private theorem checkCtxEq {u v : X → List Tok} (hu : Reads u) (hv : Reads v) :
+    Checks fun x => u x = v x := by
+  simpa only [List.forall₂_eq_eq_eq] using! BusRouting.Reads.zip hu hv (p := fun _ a b => a = b)
+    (checkTokEq Reads.self.snd.fst Reads.self.snd.snd)
 
-private theorem decode_singleton_list {α : Type} [BitstringEncoding α] {a : Bits} {x : α}
-    (ha : bitDecode a = some x) : bitDecode (delimit a) = some [x] := by
-  rw [← List.append_nil (delimit a), decode_list_delimit, ha]
-  rfl
+private theorem checkHasSeq {P : X → Certificate} {s : X → Seq} (hP : Reads P) (hs : Reads s) :
+    Checks fun x => hasSeq (P x) (s x) = true := by
+  simp only [hasSeq, List.any_eq_true, decide_eq_true_eq, Prod.ext_iff]
+  apply Checks.any hP
+  exact (checkCtxEq Reads.self.snd.fst.fst hs.fst.lift).and
+    (checkTokEq Reads.self.snd.fst.snd hs.snd.lift)
 
-private theorem decode_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {a b : Bits} {u : α} {v : β} (ha : bitDecode a = some u) (hb : bitDecode b = some v) :
-    bitDecode (delimit a ++ b) = some (u, v) := by
-  unfold bitDecode BitstringEncoding.instProd
-  simp [ha, hb]
+private theorem checkValidRow {P : X → Certificate} {r : X → Row} (hP : Reads P) (hr : Reads r) :
+    Checks fun x => validRow (P x) (r x) = true := by
+  have append {α : Type} [BitstringEncoding α] {u v : X → List α}
+      (hu : Reads u) (hv : Reads v) : Reads fun x => u x ++ v x := by
+    obtain ⟨_, hU, eU⟩ := hu
+    obtain ⟨_, hV, eV⟩ := hv
+    exact ⟨_, polyAppend hU hV, fun h => MultipleDepotVehicleScheduling.decodeAppend (eU h) (eV h)⟩
+  have g := hr.fst.fst
+  have c := hr.fst.snd
+  have k := hr.snd.fst
+  have a := hr.snd.snd.fst
+  have b := hr.snd.snd.snd.fst
+  have p1 := hr.snd.snd.snd.snd.fst
+  have p2 := hr.snd.snd.snd.snd.snd.fst
+  have p3 := hr.snd.snd.snd.snd.snd.snd
+  have prim : Checks fun x => isPrimTok (r x).2.2.1 = true := by
+    simp only [isPrimTok, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true',
+      decide_eq_false_iff_not, decide_eq_true_eq]
+    apply Checks.and (Checks.lengthEq a (Reads.const 1))
+    apply Checks.all a
+    exact (Checks.lt Reads.self.snd (Reads.const 3)).not
+  have nonempty := (checkCtxEq g (Reads.const [])).not
+  have prod := BusRouting.Reads.snoc (append a b) (Reads.const 0)
+  have over := BusRouting.Reads.snoc (append b a) (Reads.const 1)
+  have under := BusRouting.Reads.snoc (append a b) (Reads.const 2)
+  have tag := fun n => Checks.eq k (Reads.const n)
+  have singleton := MultipleDepotVehicleScheduling.Calc.single a
+  have ax := (((tag 0).and prim).and (checkCtxEq g singleton)).and (checkTokEq c a)
+  have rightOver := (((tag 1).and nonempty).and (checkTokEq c over)).and
+    (checkHasSeq hP (Reads.pair (BusRouting.Reads.snoc g a) b))
+  have rightUnder := (((tag 2).and nonempty).and (checkTokEq c under)).and
+    (checkHasSeq hP (Reads.pair (BusRouting.Reads.cons a g) b))
+  have rightMul := ((((tag 3).and (checkCtxEq g (append p1 p2))).and (checkTokEq c prod)).and
+    (checkHasSeq hP (p1.pair a))).and (checkHasSeq hP (p2.pair b))
+  have ab := BusRouting.Reads.cons a (MultipleDepotVehicleScheduling.Calc.single b)
+  have leftMul := ((tag 4).and (checkCtxEq g (append (BusRouting.Reads.snoc p1 prod) p2))).and
+    (checkHasSeq hP ((append (append p1 ab) p2).pair c))
+  have premises := (checkHasSeq hP (p2.pair a)).and
+    (checkHasSeq hP ((append (BusRouting.Reads.snoc p1 b) p3).pair c))
+  have leftOver := ((tag 5).and (checkCtxEq g
+    (append (append (BusRouting.Reads.snoc p1 over) p2) p3))).and premises
+  have leftUnder := ((tag 6).and (checkCtxEq g
+    (append (BusRouting.Reads.snoc (append p1 p2) under) p3))).and premises
+  simp only [validRow, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true',
+    decide_eq_false_iff_not, decide_eq_true_eq, and_assoc]
+  have introRules := ((ax.or rightOver).or rightUnder).or rightMul
+  simpa only [and_assoc] using ((introRules.or leftMul).or leftOver).or leftUnder
 
-private theorem decode_cons_list {α : Type} [BitstringEncoding α] {a b : Bits} {x : α}
-    {v : List α} (ha : bitDecode a = some x) (hb : bitDecode b = some v) :
-    bitDecode (delimit a ++ b) = some (x :: v) := by
-  rw [decode_list_delimit, ha, Option.bind_some, hb]
-  rfl
+end Checks
 
-private def tokEq (u v : Bits) : Bool :=
-  all2 (fun _ x y => decide (decodeNat x = decodeNat y)) [] u v
+private theorem checkPoly : Checks fun z : Seq × Certificate => check z.1 z.2 = true := by
+  simp only [check, Bool.and_eq_true, List.all_eq_true]
+  apply Checks.and
+  · apply Checks.all Reads.self.snd
+    exact checkValidRow Reads.self.fst.snd Reads.self.snd
+  exact checkHasSeq Reads.self.snd Reads.self.fst
 
-private def ctxEq (g₁ g₂ : Bits) : Bool :=
-  all2 (fun _ u v => tokEq u v) [] g₁ g₂
-
-private def seqEq (s₁ s₂ : Bits) : Bool :=
-  ctxEq (firstFrame s₁) (firstFrame s₂) && tokEq (afterFrame s₁) (afterFrame s₂)
-
-private def hasSeqRaw (P s : Bits) : Bool :=
-  anyF (fun q r => seqEq (firstFrame r) q) s P
-
-private def isPrimRaw (a : Bits) : Bool :=
-  frameCountEq (bitEncode (1 : ℕ)) a &&
-    allF (fun _ k => !decide (decodeNat k < 3)) [] a
-
-private def validRowRaw (P r : Bits) : Bool :=
-  let s := firstFrame r
-  let g := firstFrame s
-  let c := afterFrame s
-  let r1 := afterFrame r
-  let k := firstFrame r1
-  let r2 := afterFrame r1
-  let a := firstFrame r2
-  let r3 := afterFrame r2
-  let b := firstFrame r3
-  let r4 := afterFrame r3
-  let p1 := firstFrame r4
-  let r5 := afterFrame r4
-  let p2 := firstFrame r5
-  let p3 := afterFrame r5
-  (decide (decodeNat k = 0) && isPrimRaw a && ctxEq g (delimit a) && tokEq c a) ||
-  (decide (decodeNat k = 1) && !ctxEq g [] &&
-    tokEq c (b ++ a ++ bitEncode ([1] : Tok)) &&
-    hasSeqRaw P (delimit (g ++ delimit a) ++ b)) ||
-  (decide (decodeNat k = 2) && !ctxEq g [] &&
-    tokEq c (a ++ b ++ bitEncode ([2] : Tok)) &&
-    hasSeqRaw P (delimit (delimit a ++ g) ++ b)) ||
-  (decide (decodeNat k = 3) && ctxEq g (p1 ++ p2) &&
-    tokEq c (a ++ b ++ bitEncode ([0] : Tok)) &&
-    hasSeqRaw P (delimit p1 ++ a) && hasSeqRaw P (delimit p2 ++ b)) ||
-  (decide (decodeNat k = 4) &&
-    ctxEq g (p1 ++ delimit (a ++ b ++ bitEncode ([0] : Tok)) ++ p2) &&
-    hasSeqRaw P (delimit (p1 ++ delimit a ++ delimit b ++ p2) ++ c)) ||
-  (decide (decodeNat k = 5) &&
-    ctxEq g (p1 ++ delimit (b ++ a ++ bitEncode ([1] : Tok)) ++ p2 ++ p3) &&
-    hasSeqRaw P (delimit p2 ++ a) &&
-    hasSeqRaw P (delimit (p1 ++ delimit b ++ p3) ++ c)) ||
-  (decide (decodeNat k = 6) &&
-    ctxEq g (p1 ++ p2 ++ delimit (a ++ b ++ bitEncode ([2] : Tok)) ++ p3) &&
-    hasSeqRaw P (delimit p2 ++ a) &&
-    hasSeqRaw P (delimit (p1 ++ delimit b ++ p3) ++ c))
-
-private def checkRaw (i P : Bits) : Bool :=
-  allF validRowRaw P P && hasSeqRaw P i
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := LambekCalculusDerivabilityInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome &&
-    checkRaw q.1 q.2
-
-/-! ### Agreement between raw and decoded verifiers -/
-
-private theorem listEq_decode {α : Type} [BitstringEncoding α] [DecidableEq α]
-    {eq : Bits → Bits → Bool} {a b : Bits} {u v : List α}
-    (ha : bitDecode a = some u) (hb : bitDecode b = some v)
-    (heq : ∀ p q (x y : α), bitDecode p = some x → bitDecode q = some y →
-      eq p q = decide (x = y)) :
-    all2 (fun _ x y => eq x y) [] a b = decide (u = v) := by
-  rw [all2_decode (P := fun _ x y => eq x y) (Q := fun x y => decide (x = y)) ha hb
-    (fun _ _ _ _ hx hy => heq _ _ _ _ hx hy)]
-  clear ha hb heq a b eq
-  induction u generalizing v with
-  | nil => cases v <;> simp
-  | cons x xs ih =>
-    cases v with
-    | nil => simp
-    | cons y ys =>
-      simp only [List.length_cons, Nat.succ.injEq, List.zip_cons_cons, List.all_cons,
-        List.cons.injEq]
-      by_cases hxy : x = y
-      · simp [hxy, ih]
-      · simp [hxy]
-
-private theorem tokEq_decode {a b : Bits} {u v : Tok}
-    (ha : bitDecode a = some u) (hb : bitDecode b = some v) :
-    tokEq a b = decide (u = v) :=
-  listEq_decode ha hb fun _ _ _ _ hx hy => by
-    simp only [Option.some.inj hx, Option.some.inj hy]
-
-private theorem ctxEq_decode {a b : Bits} {u v : List Tok}
-    (ha : bitDecode a = some u) (hb : bitDecode b = some v) :
-    ctxEq a b = decide (u = v) :=
-  listEq_decode ha hb fun _ _ _ _ hx hy => tokEq_decode hx hy
-
-private theorem seqEq_decode {a b : Bits} {s₁ s₂ : Seq}
-    (ha : bitDecode a = some s₁) (hb : bitDecode b = some s₂) :
-    seqEq a b = decide (s₁ = s₂) := by
-  obtain ⟨ha₁, ha₂⟩ := decode_pair_fields ha
-  obtain ⟨hb₁, hb₂⟩ := decode_pair_fields hb
-  simp only [seqEq, ctxEq_decode ha₁ hb₁, tokEq_decode ha₂ hb₂]
-  rw [Bool.eq_iff_iff, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq, decide_eq_true_eq,
-    Prod.ext_iff]
-
-private theorem hasSeqRaw_decode {p s : Bits} {P : Certificate} {S : Seq}
-    (hp : bitDecode p = some P) (hs : bitDecode s = some S) :
-    hasSeqRaw p s = hasSeq P S := by
-  unfold hasSeqRaw hasSeq
-  exact anyF_decode hp fun _ _ hr => seqEq_decode (decode_pair_fields hr).1 hs
-
-private theorem isPrimRaw_decode {a : Bits} {A : Tok} (ha : bitDecode a = some A) :
-    isPrimRaw a = isPrimTok A := by
-  unfold isPrimRaw isPrimTok
-  have h1 : decodeNat (bitEncode (1 : ℕ)) = 1 := Option.some.inj (bitDecode_bitEncode (1 : ℕ))
-  rw [frameCountEq_decode ha, h1]
-  congr 1
-  refine allF_decode ha fun kb k hk => ?_
-  simp only [Option.some.inj hk]
-
-private theorem validRowRaw_decode {p rb : Bits} {P : Certificate} {r : Row}
-    (hp : bitDecode p = some P) (hr : bitDecode rb = some r) :
-    validRowRaw p rb = validRow P r := by
-  rcases r with ⟨⟨Γ, C⟩, k, A, B, p1, p2, p3⟩
-  obtain ⟨hs, hr1⟩ := decode_pair_fields hr
-  obtain ⟨hg, hc⟩ := decode_pair_fields hs
-  obtain ⟨hk, hr2⟩ := decode_pair_fields hr1
-  obtain ⟨ha, hr3⟩ := decode_pair_fields hr2
-  obtain ⟨hb, hr4⟩ := decode_pair_fields hr3
-  obtain ⟨hp1, hr5⟩ := decode_pair_fields hr4
-  obtain ⟨hp2, hp3⟩ := decode_pair_fields hr5
-  have hkn : decodeNat (firstFrame (afterFrame rb)) = k := Option.some.inj hk
-  have h0 : bitDecode (bitEncode ([0] : Tok)) = some ([0] : Tok) := bitDecode_bitEncode _
-  have h1 : bitDecode (bitEncode ([1] : Tok)) = some ([1] : Tok) := bitDecode_bitEncode _
-  have h2 : bitDecode (bitEncode ([2] : Tok)) = some ([2] : Tok) := bitDecode_bitEncode _
-  have hnil : bitDecode ([] : Bits) = some ([] : List Tok) := rfl
-  have hAB0 := decode_append_list (decode_append_list ha hb) h0
-  have hBA1 := decode_append_list (decode_append_list hb ha) h1
-  have hAB2 := decode_append_list (decode_append_list ha hb) h2
-  have h_sA := decode_singleton_list ha
-  have h_sB := decode_singleton_list hb
-  have h_sAB0 := decode_singleton_list hAB0
-  have h_sBA1 := decode_singleton_list hBA1
-  have h_sAB2 := decode_singleton_list hAB2
-  have h_gA := decode_append_list hg h_sA
-  have h_Ag := decode_cons_list ha hg
-  have h_p1p2 := decode_append_list hp1 hp2
-  have h_lmul_c := decode_append_list (decode_append_list hp1 h_sAB0) hp2
-  have h_lmul_p := decode_append_list (decode_append_list (decode_append_list hp1 h_sA) h_sB) hp2
-  have h_lov_c := decode_append_list (decode_append_list (decode_append_list hp1 h_sBA1) hp2) hp3
-  have h_lun_c := decode_append_list (decode_append_list (decode_append_list hp1 hp2) h_sAB2) hp3
-  have h_p1Bp3 := decode_append_list (decode_append_list hp1 h_sB) hp3
-  have h_lmul_p_eq : p1 ++ [A] ++ [B] ++ p2 = p1 ++ [A, B] ++ p2 := by simp [List.append_assoc]
-  rw [h_lmul_p_eq] at h_lmul_p
-  simp only [validRowRaw, validRow, hkn, isPrimRaw_decode ha,
-    ctxEq_decode hg h_sA, ctxEq_decode hg hnil, ctxEq_decode hg h_p1p2,
-    ctxEq_decode hg h_lmul_c, ctxEq_decode hg h_lov_c, ctxEq_decode hg h_lun_c,
-    tokEq_decode hc ha, tokEq_decode hc hBA1, tokEq_decode hc hAB2, tokEq_decode hc hAB0,
-    hasSeqRaw_decode hp (decode_pair h_gA hb),
-    hasSeqRaw_decode hp (decode_pair h_Ag hb),
-    hasSeqRaw_decode hp (decode_pair hp1 ha),
-    hasSeqRaw_decode hp (decode_pair hp2 hb),
-    hasSeqRaw_decode hp (decode_pair hp2 ha),
-    hasSeqRaw_decode hp (decode_pair h_lmul_p hc),
-    hasSeqRaw_decode hp (decode_pair h_p1Bp3 hc)]
-
-private theorem verify_decode {x w : Bits} {i : LambekCalculusDerivabilityInstance}
-    {P : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some P) :
-    verify (x, w) = check i P := by
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, checkRaw, check]
-  rw [allF_decode hw (fun _ _ hr => validRowRaw_decode hw hr), hasSeqRaw_decode hw hx]
-
-/-! ### Polynomial time -/
-
-private theorem polyTokEq {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => tokEq (a s) (b s) := by
-  unfold tokEq
-  exact polyAll2 (polyNatEq (polyAfterFrame.comp polyFirstFrame)
-    (polyAfterFrame.comp polyAfterFrame)) (polyConst []) ha hb
-
-private theorem polyCtxEq {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => ctxEq (a s) (b s) := by
-  unfold ctxEq
-  exact polyAll2 (polyTokEq (polyAfterFrame.comp polyFirstFrame)
-    (polyAfterFrame.comp polyAfterFrame)) (polyConst []) ha hb
-
-private theorem polySeqEq {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => seqEq (a s) (b s) :=
-  combine Bool.and (polyCtxEq (ha.comp polyFirstFrame) (hb.comp polyFirstFrame))
-    (polyTokEq (ha.comp polyAfterFrame) (hb.comp polyAfterFrame))
-
-private theorem polyHasSeqRaw {p s : Bits → Bits} (hp : IsPolyTime p) (hs : IsPolyTime s) :
-    IsPolyTime fun x => hasSeqRaw (p x) (s x) :=
-  polyAnyF (P := fun q r => seqEq (firstFrame r) q)
-    (polySeqEq (polyAfterFrame.comp polyFirstFrame) polyFirstFrame) hs hp
-
-private theorem polyIsPrimRaw {a : Bits → Bits} (ha : IsPolyTime a) :
-    IsPolyTime fun s => isPrimRaw (a s) := by
-  have h1 : IsPolyTime fun s => frameCountEq (bitEncode (1 : ℕ)) (a s) :=
-    polyFrameCountEq (polyConst (bitEncode (1 : ℕ))) ha
-  have h2 : IsPolyTime fun s =>
-      allF (fun _ k => !decide (decodeNat k < 3)) [] (a s) :=
-    polyAllF (P := fun _ k => !decide (decodeNat k < 3))
-      (polyNotB (polyNatLt polyAfterFrame (polyConst (bitEncode (3 : ℕ))))) (polyConst []) ha
-  exact combine Bool.and h1 h2
-
-private theorem polyNatEqConst (n : ℕ) {a : Bits → Bits} (ha : IsPolyTime a) :
-    IsPolyTime fun s => decide (decodeNat (a s) = n) := by
-  have h := polyNatEq ha (polyConst (bitEncode n))
-  convert h using 2 with s
-  have hn : decodeNat (bitEncode n) = n := Option.some.inj (bitDecode_bitEncode n)
-  rw [hn]
-
-private theorem polyValidRowRaw :
-    IsPolyTime fun s => validRowRaw (firstFrame s) (afterFrame s) := by
-  have hP := polyFirstFrame
-  have hr := polyAfterFrame
-  have hs := hr.comp polyFirstFrame
-  have hg := hs.comp polyFirstFrame
-  have hc := hs.comp polyAfterFrame
-  have hr1 := hr.comp polyAfterFrame
-  have hk := hr1.comp polyFirstFrame
-  have hr2 := hr1.comp polyAfterFrame
-  have ha := hr2.comp polyFirstFrame
-  have hr3 := hr2.comp polyAfterFrame
-  have hb := hr3.comp polyFirstFrame
-  have hr4 := hr3.comp polyAfterFrame
-  have hp1 := hr4.comp polyFirstFrame
-  have hr5 := hr4.comp polyAfterFrame
-  have hp2 := hr5.comp polyFirstFrame
-  have hp3 := hr5.comp polyAfterFrame
-  have h0 := polyConst (bitEncode ([0] : Tok))
-  have h1 := polyConst (bitEncode ([1] : Tok))
-  have h2 := polyConst (bitEncode ([2] : Tok))
-  have hnil := polyConst ([] : Bits)
-  have hdA := ha.comp polyDelimit
-  have hdB := hb.comp polyDelimit
-  have hAB0 := polyAppend (polyAppend ha hb) h0
-  have hBA1 := polyAppend (polyAppend hb ha) h1
-  have hAB2 := polyAppend (polyAppend ha hb) h2
-  have hc0 := combine Bool.and (combine Bool.and (combine Bool.and (polyNatEqConst 0 hk)
-    (polyIsPrimRaw ha)) (polyCtxEq hg hdA)) (polyTokEq hc ha)
-  have hc1 := combine Bool.and (combine Bool.and (combine Bool.and (polyNatEqConst 1 hk)
-    (polyNotB (polyCtxEq hg hnil))) (polyTokEq hc hBA1))
-    (polyHasSeqRaw hP (polyPack (polyAppend hg hdA) hb))
-  have hc2 := combine Bool.and (combine Bool.and (combine Bool.and (polyNatEqConst 2 hk)
-    (polyNotB (polyCtxEq hg hnil))) (polyTokEq hc hAB2))
-    (polyHasSeqRaw hP (polyPack (polyPack ha hg) hb))
-  have hc3 := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (polyNatEqConst 3 hk) (polyCtxEq hg (polyAppend hp1 hp2))) (polyTokEq hc hAB0))
-    (polyHasSeqRaw hP (polyPack hp1 ha))) (polyHasSeqRaw hP (polyPack hp2 hb))
-  have hc4 := combine Bool.and (combine Bool.and (polyNatEqConst 4 hk)
-    (polyCtxEq hg (polyAppend (polyAppend hp1 (hAB0.comp polyDelimit)) hp2)))
-    (polyHasSeqRaw hP (polyPack (polyAppend (polyAppend (polyAppend hp1 hdA) hdB) hp2) hc))
-  have hc5 := combine Bool.and (combine Bool.and (combine Bool.and (polyNatEqConst 5 hk)
-    (polyCtxEq hg (polyAppend (polyAppend (polyAppend hp1 (hBA1.comp polyDelimit)) hp2) hp3)))
-    (polyHasSeqRaw hP (polyPack hp2 ha)))
-    (polyHasSeqRaw hP (polyPack (polyAppend (polyAppend hp1 hdB) hp3) hc))
-  have hc6 := combine Bool.and (combine Bool.and (combine Bool.and (polyNatEqConst 6 hk)
-    (polyCtxEq hg (polyAppend (polyAppend (polyAppend hp1 hp2) (hAB2.comp polyDelimit)) hp3)))
-    (polyHasSeqRaw hP (polyPack hp2 ha)))
-    (polyHasSeqRaw hP (polyPack (polyAppend (polyAppend hp1 hdB) hp3) hc))
-  exact combine Bool.or (combine Bool.or (combine Bool.or (combine Bool.or
-    (combine Bool.or (combine Bool.or hc0 hc1) hc2) hc3) hc4) hc5) hc6
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
+/-- **LAMBEK CALCULUS DERIVABILITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem lambekCalculusDerivability_mem_NP :
+    lambekCalculusDerivabilityDec ∈ Cslib.Complexity.NP := by
+  classical
   have htok : PolyDecodable Tok := polyDecodable_list polyDecodable_nat
   have hctx : PolyDecodable (List Tok) := polyDecodable_list htok
   have hseq : PolyDecodable Seq := polyDecodable_prod hctx htok
@@ -1495,40 +1201,26 @@ private theorem polyVerify : IsPolyTime verify := by
       (polyDecodable_prod htok (polyDecodable_prod htok
         (polyDecodable_prod hctx (polyDecodable_prod hctx hctx)))))
   have hcert : PolyDecodable Certificate := polyDecodable_list hrow
-  have hchk : IsPolyTime fun s => checkRaw (unframeBits (firstFrame s))
-      (unframeBits (afterFrame s)) :=
-    combine Bool.and (polyAllF polyValidRowRaw hw hw) (polyHasSeqRaw hw hx)
-  have h := combine Bool.and (combine Bool.and (hseq _ hx) (hcert _ hw)) hchk
-  refine polyFromRaw h fun ⟨x, w⟩ => ?_
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
-
-/-- **LAMBEK CALCULUS DERIVABILITY belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem lambekCalculusDerivability_mem_NP :
-    lambekCalculusDerivabilityDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨certBound, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := LambekCalculusDerivabilityInstance) x with
-  | none => simp [lambekCalculusDerivabilityDec, hx, verify]
-  | some i =>
-    simp only [lambekCalculusDerivabilityDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨-, Γ, A, hΓ, hA, hd⟩
-      have hΓ' := (mapM_parse_eq_some_iff i.1 Γ).mp hΓ
-      have hA' := (parse_eq_some_iff i.2 A).mp hA
-      have hi : i = (Γ.map toTokens, toTokens A) := Prod.ext hΓ' hA'
-      subst hi
-      obtain ⟨d⟩ := derivable_to_cf hd
-      refine ⟨bitEncode d.rows, certificate_length_le hx d, ?_⟩
-      rw [verify_decode hx (bitDecode_bitEncode d.rows)]
-      exact check_complete d
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
-      | some P =>
-        rw [verify_decode hx hw] at hv
-        exact check_sound hv
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ LambekCalculusDerivabilityFeasible i)
+    (check := fun i P => check i P = true) hseq hcert (Polynomial.C 200 * (Polynomial.X + 1) ^ 2)
+    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := LambekCalculusDerivabilityInstance) x <;>
+      simp [lambekCalculusDerivabilityDec, hx]
+  · obtain ⟨-, Γ, A, hΓ, hA, hd⟩ := hg
+    have hΓ' := (mapM_parse_eq_some_iff i.1 Γ).mp hΓ
+    have hA' := (parse_eq_some_iff i.2 A).mp hA
+    have hi : i = (Γ.map toTokens, toTokens A) := Prod.ext hΓ' hA'
+    subst hi
+    obtain ⟨d⟩ := derivable_to_cf hd
+    refine ⟨d.rows, check_complete d, ?_⟩
+    obtain ⟨hM, hW⟩ := decoded_instance_bounds hx
+    have hlen : d.rows.length ≤ x.length := by
+      rw [rows_length_eq_size]
+      exact (cf_size_le_weight d).trans hW
+    have hrows := length_bitEncode_list_le (rows_encode_length_le d hM hW)
+    refine hrows.trans ((Nat.mul_le_mul_right _ hlen).trans ?_)
+    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
+      Polynomial.eval_X, Polynomial.eval_one]
+    nlinarith
 
 end MetaMathlibExt.Complexity.NPComplete.LambekCalculusDerivability
