@@ -52,9 +52,20 @@ open scoped BigOperators
 
 variable {X Y : Type*}
 
--- A ranking of `K + 1` responses is the response `p` ranked first followed by a ranking `e` of the
--- others; its weight is the probability of choosing `p` first times the weight of `e`.
-private theorem plackettLuce_decomposeFin_symm (r : X × Y → ℝ) (x : X) {K : ℕ}
+/-- **A Plackett–Luce ranking splits at its first response.** Let $X$ be a type of prompts, $Y$ a
+type of responses and $r : X \times Y \to \mathbb{R}$ a reward. Let $x$ be a prompt,
+$y_0, \dots, y_K$ responses, $p$ an index in $\{0, \dots, K\}$, $s$ the transposition of $0$ and
+$p$, and $e$ a ranking of the $K$ other responses, listed as $y_{s(1)}, \dots, y_{s(K)}$. The
+ranking of all the responses that puts $y_p$ first and then follows $e$ has the Plackett–Luce weight
+
+$$\frac{e^{r(x, y_p)}}{\sum_{j=0}^{K} e^{r(x, y_j)}} \,
+  p_r(e \mid y_{s(1)}, \dots, y_{s(K)}, x),$$
+
+the probability of choosing index $p$ first times the weight of $e$. Rankings distinguish indices
+even when their responses coincide.
+
+Source: derived here. -/
+theorem plackettLuce_decomposeFin_symm (r : X × Y → ℝ) (x : X) {K : ℕ}
     (y : Fin (K + 1) → Y) (p : Fin (K + 1)) (e : Equiv.Perm (Fin K)) :
     plackettLuce r x y (Equiv.Perm.decomposeFin.symm (p, e)) =
       exp (r (x, y p)) / (∑ j, exp (r (x, y j))) *
