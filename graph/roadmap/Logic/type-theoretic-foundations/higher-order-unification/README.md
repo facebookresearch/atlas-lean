@@ -22,3 +22,4 @@ Unification of simply typed λ-terms up to β-conversion, graded by the order of
 - [Term encoding of a sequence of machine moves](machine-move-train-encoding.md)
 - [The two equations of the machine-acceptance encoding](machine-acceptance-equation-pair.md)
 - [The shared function variable uses only the word and train constructors](machine-unifier-signature-restriction.md)
+- [Undecidability for a fixed pair of second-order equations with one ground parameter](fixed-machine-equations-undecidable.md)

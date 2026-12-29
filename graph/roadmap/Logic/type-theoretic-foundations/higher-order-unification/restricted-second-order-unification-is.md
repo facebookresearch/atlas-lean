@@ -29,6 +29,7 @@ Case (a) of Corollary 16, with a single second-order variable and first-order va
 - [Term encoding of a sequence of machine moves](machine-move-train-encoding.md)
 - [The two equations of the machine-acceptance encoding](machine-acceptance-equation-pair.md)
 - [The shared function variable uses only the word and train constructors](machine-unifier-signature-restriction.md)
+- [Undecidability for a fixed pair of second-order equations with one ground parameter](fixed-machine-equations-undecidable.md)
 
 ## Expansion
 
@@ -36,9 +37,7 @@ The proof is a direct reduction from machine acceptance, independent of Goldfarb
 
 The remaining steps are:
 
-1. Establish Lemma 12: for the fixed deterministic machine, use regularity of its encoded moves and the Train Lemma to obtain a finite ground rewrite system that rewrites exactly the move-trains among ground terms over the move signature to the empty-train constant.
-2. Establish both directions of Theorem 14 for a machine that erases its tape before accepting. With $t=\ulcorner q_0v_0\urcorner$, a joint unifier must yield a move-train whose shifted projections start at the initial configuration on $v_0$, join each successor to the next configuration, and end at the final state followed by the empty string. Conversely, an accepting computation must produce a joint unifier; this uses the choices of word tails that account for length changes, including the initial and final cases.
-3. Supply one fixed machine of this form with an undecidable acceptance language and the effective input encoding for the universal-machine specialization. Derive Corollary 15: a fixed two-equation system with ground argument tuples of depth at most $2$ has undecidable solvability when its individual parameter is replaced by an arbitrary ground term. The existing undecidable halting-set result alone does not give this specialization.
+1. For Lemma 12, Theorem 14 and its specialization to a fixed universal machine (Corollary 15), see [the fixed equation pair](fixed-machine-equations-undecidable.md).
 4. Deduce the restrictions of Corollary 16(b) from that fixed system. The paper refers to Section 4 in passing to Corollary 16; for case (b), ground substitution for the individual parameter already leaves three occurrences of $F$, two of $G$, and no individual variables. The parameter is outside the function-variable argument tuples, so the groundness and depth bounds on those tuples are unchanged. Choose one integer $n$ strictly larger than both fixed arities and the maximum argument depth.
 
 ## Sources
