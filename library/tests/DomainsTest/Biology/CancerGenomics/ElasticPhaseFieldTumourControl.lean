@@ -19,6 +19,10 @@ import Mathlib.Tactic.NormNum
   `wbar > 0` cannot be dropped;
 * `IsH1` rejects a gradient witness outside `L²(Ω)`;
 * the symmetrized identity tensor satisfies the symmetry and coercivity part of (A1);
+* the couplings `adjG`, `adjK` and `adjH` of the adjoint system are the transpose of those of the
+  linearised state system, which fixes their signs;
+* the last equation of the adjoint system contains the derivative of the stress cost in the
+  displacement with a plus sign;
 * the zero control is admissible when `w₁lo ≤ 0 ≤ w₁hi`;
 * non-vacuity of the solution notions: for data with `ℰ̄ = 0`, `Ψ'(0) = 0`, `λ_a k(0) = 0`,
   `B σ_c = 0`, zero traction, zero initial data and zero targets, the zero state is a weak solution
@@ -118,6 +122,93 @@ theorem symId_hypotheses :
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
     rw [hA j i]
     ring
+
+/-! ### Signs of the adjoint system -/
+
+theorem contract_comm (A B : Tensor2 d) : contract A B = contract B A := by
+  simp only [contract, mul_comm]
+
+theorem contract_add_left (A B D : Tensor2 d) :
+    contract (fun i j => A i j + B i j) D = contract A D + contract B D := by
+  simp only [contract, add_mul, Finset.sum_add_distrib]
+
+theorem contract_smul_left (c : ℝ) (A D : Tensor2 d) :
+    contract (fun i j => c * A i j) D = c * contract A D := by
+  simp only [contract, mul_assoc, Finset.mul_sum]
+
+/-- A tensor with the major symmetry `𝒞ᵢⱼₖₗ = 𝒞ₖₗᵢⱼ` moves from one factor of `A : B` to the
+other. -/
+theorem contract_apply4_comm {C : Tensor4 d} (hC : ∀ i j k l, C i j k l = C k l i j)
+    (A B : Tensor2 d) : contract (apply4 C A) B = contract A (apply4 C B) := by
+  simp only [contract, apply4, Finset.sum_mul, Finset.mul_sum]
+  calc ∑ i, ∑ j, ∑ k, ∑ l, C i j k l * A k l * B i j
+      = ∑ i, ∑ k, ∑ l, ∑ j, C i j k l * A k l * B i j := Finset.sum_congr rfl fun i _ => by
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun k _ => Finset.sum_comm
+    _ = ∑ k, ∑ l, ∑ i, ∑ j, C i j k l * A k l * B i j := by
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun k _ => Finset.sum_comm
+    _ = ∑ k, ∑ l, ∑ i, ∑ j, A k l * (C k l i j * B i j) :=
+        Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ =>
+          Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by rw [hC i j k l]; ring
+
+/-- **The couplings of the adjoint system are the transpose of those of the linearised state
+system.** Let `ξ`, `ψ` and `Ev` be variations of the phase, the nutrient and the strain, and
+`W' = 𝒞(Ev - ξ ℰ*)` the variation of the stress. The left side pairs `ξ` with `𝒢`, `ψ` with `𝒦`
+and `-Ev` with `𝒞(ℰ(s) + ℋ)`; the right side is what the zero-order terms of the linearised
+equations (4.4) of the source give when these are tested with `p`, `-q`, `r` and `-s`, without the
+terms in the variation of the chemical potential and in `B ψ`, and without the variations `h₂`, `h₃`
+of the controls. The identity fixes the signs in `adjG`, `adjK` and `adjH`: with
+`f'(φ) g(𝒲) + f(φ) g'(𝒲) : 𝒞ℰ*` in `adjG` it fails.
+-/
+theorem adjoint_couplings_eq_linearised (P : ControlProblem d)
+    (hC : ∀ i j k l, P.C i j k l = P.C k l i j) (w₂ w₃ φ σ p q r ξ ψ : ℝ)
+    (W W' Es Ev : Tensor2 d) (hW' : W' = apply4 P.C (fun i j => Ev i j - ξ * P.Estar i j)) :
+    ξ * P.adjG w₂ w₃ φ σ W p q r Es + ψ * P.adjK φ W p q r -
+        contract (apply4 P.C (fun i j => Es i j + P.adjH φ σ W p q i j)) Ev =
+      -p * (P.lamP * P.gStress W * (deriv P.f φ * ξ * σ + P.f φ * ψ) +
+          P.lamP * σ * P.f φ * contract (tensorDeriv P.gStress W) W' -
+          (P.lamA + w₂) * deriv P.k φ * ξ) +
+        q * (iteratedDeriv 2 P.Ψ φ * ξ - P.χ * ψ - contract W' P.Estar) -
+        r * (-deriv P.h φ * ξ * (P.lamC * σ - w₃) - P.h φ * P.lamC * ψ) -
+        contract W' Es := by
+  have hlin : ∀ D : Tensor2 d,
+      contract W' D = contract Ev (apply4 P.C D) - ξ * contract (apply4 P.C P.Estar) D := by
+    intro D
+    have h : (fun i j => Ev i j - ξ * P.Estar i j) =
+        fun i j => Ev i j + (fun i j => -ξ * P.Estar i j) i j := by
+      funext i j
+      ring
+    rw [hW', contract_apply4_comm hC, h, contract_add_left, contract_smul_left,
+      ← contract_apply4_comm hC P.Estar D]
+    ring
+  have hH : contract (apply4 P.C (fun i j => Es i j + P.adjH φ σ W p q i j)) Ev =
+      contract Ev (apply4 P.C Es) + q * contract Ev (apply4 P.C P.Estar) +
+        P.lamP * p * σ * P.f φ * contract Ev (apply4 P.C (tensorDeriv P.gStress W)) := by
+    have hadj : P.adjH φ σ W p q = fun i j => (fun i j => q * P.Estar i j) i j +
+        (fun i j => P.lamP * p * σ * P.f φ * tensorDeriv P.gStress W i j) i j := rfl
+    rw [contract_apply4_comm hC, contract_add_left, hadj, contract_add_left,
+      contract_smul_left, contract_smul_left, ← contract_apply4_comm hC Es,
+      ← contract_apply4_comm hC P.Estar, ← contract_apply4_comm hC (tensorDeriv P.gStress W),
+      contract_comm _ Ev, contract_comm _ Ev, contract_comm _ Ev]
+    ring
+  rw [hH, contract_comm (tensorDeriv P.gStress W) W', hlin, hlin, hlin, ControlProblem.adjG,
+    ControlProblem.adjK, contract_comm (tensorDeriv P.gStress W) (apply4 P.C P.Estar)]
+  ring
+
+/-- The last equation of the adjoint system, with the derivative of the stress cost in the
+displacement as in (4.20) of the source: `α_ℰ n 𝒲 : 𝒞∇η`, with a plus sign. -/
+example (P : ControlProblem d)
+    (hC : ∀ i j k l, P.C i j k l = P.C k l i j) {w : Control d} {X : State d} {Y : Adjoint d}
+    (h : P.IsAdjoint w X Y) {θ : ℝ → ℝ} (hθ : IsTimeTest P.T θ) {η : Fin d → E d → ℝ}
+    {Dη : Fin d → Fin d → E d → ℝ} {ηΓ : Fin d → E d → ℝ} (hη : IsX P.Ω P.ΓD η Dη ηΓ) :
+    ∫ z, θ z.1 * (contract (apply4 P.C (fun i j => ControlProblem.strain Y.Ds z.1 z.2 i j +
+        P.adjH (X.φ z.1 z.2) (X.σ z.1 z.2) (P.stressAt X z.1 z.2) (Y.p z.1 z.2)
+          (Y.q z.1 z.2) i j)) (fun i j => Dη i j z.2) +
+      P.αE * P.n z.2 (X.φ z.1 z.2) *
+        contract (P.stressAt X z.1 z.2) (apply4 P.C fun i j => Dη i j z.2))
+      ∂cylMeasure P.T P.Ω = 0 := by
+  simpa only [contract_apply4_comm hC (P.stressAt X _ _)] using h.2.2.2.2.2.2.2 θ hθ η Dη ηΓ hη
 
 /-! ### Admissible controls -/
 
