@@ -11,7 +11,11 @@ Every tree language that a deterministic tree-walking automaton recognizes is re
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
+
+## Expansion
+
+This node is still to be broken down. Its proof is not in the source read here, which uses the statement as known in the proof of Lemma 3.4 (p. 6) and refers to Fact 1 of Bojańczyk, *Tree-walking automata* (LATA 2008).
 
 ## Sources
 

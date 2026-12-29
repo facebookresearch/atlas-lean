@@ -21,7 +21,11 @@ The source's claims beyond the statement above. Bojańczyk and Colcombet prove a
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
+
+## Expansion
+
+This node is still to be broken down. Its proof is not in the source read here, which takes the lemma from Bojańczyk and Colcombet, *Tree-walking automata cannot be determinized* (2006): their Lemma 18 proves a variant with a slightly coarser notion of $L$-equivalence, and the source notes that the term built in that proof gives the lemma as stated (Lemma 3.2 and footnote 1, p. 4).
 
 ## Sources
 

@@ -16,7 +16,11 @@ The Kopczyński obfuscation of a context-free grammar in Chomsky normal form is 
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
+
+## Expansion
+
+This node is still to be broken down. Its proof is not in the source read here, which asserts the statement without proof (Section 3, p. 5).
 
 ## Sources
 
