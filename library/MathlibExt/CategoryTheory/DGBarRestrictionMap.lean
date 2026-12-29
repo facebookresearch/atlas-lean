@@ -322,7 +322,10 @@ private theorem differential_include (C : DGCat k) (x : C) (y : Cᵒᵖ) (r : �
       (-1 : ℤ) ^ n • diagonalInternalBlock C x y r n z + diagonalFaceBlock C x y r n z :=
   DirectSum.toModule_lof _ _ _
 
-private theorem degreeCast_map {K L : Cochains k} (φ : K ⟶ L) {i j : ℤ} (h : i = j) (z : K.X i) :
+/-- For cochain complexes over a commutative ring, a cochain map commutes with
+transport of an element along an equality of integer degrees. -/
+public theorem MathlibExt.Algebra.Homology.DGCyclicMixedModels.degreeCast_map
+    {K L : Cochains k} (φ : K ⟶ L) {i j : ℤ} (h : i = j) (z : K.X i) :
     φ.f j (degreeCast K h z) = degreeCast L h (φ.f i z) := by
   subst h
   rfl

@@ -53,10 +53,6 @@ universe u
 /-- Construct the actual Connes mixed map on that same all-object bar total. -/
 def_wanted dg_category_mixed_trace (k : Type u) [Field k] (C : DGCat k) : TraceMixedModel C
 
-/-- A DG functor induces the fixed trace map on every actual bar tensor. -/
-def_wanted dg_category_trace_map (k : Type u) [Field k] (C D : DGCat k) (f : C ⟶ D)
-    (M : TraceMixedModel C) (N : TraceMixedModel D) : TraceMapModel f M N
-
 /-- Assemble the actual trace/product maps as a coherent coefficient functor. -/
 def_wanted dg_category_negative_trace_system (k : Type u) [Field k] : NegativeTraceSystem k
 
