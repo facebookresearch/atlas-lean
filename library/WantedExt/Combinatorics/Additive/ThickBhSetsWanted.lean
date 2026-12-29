@@ -190,14 +190,6 @@ public theorem_wanted bhMaxCard_bhMinLength_bounds_of_RH (hRH : RiemannHypothesi
     ∀ n : ℕ, (n : ℝ) ^ (1 / (h : ℝ)) - (7 + Real.log n / h) * (n : ℝ) ^ (1 / (2 * (h : ℝ))) ≤
       bhMaxCard h n
 
-/-- **Cully-Hugill's theorem for 155th powers.** For every natural number $n \ge 1$ there is a
-prime $p$ with $n^{155} < p < (n + 1)^{155}$.
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, Theorem 6 (Cully-Hugill) (`jis-2024-24.1.2-thm-6`). -/
-public theorem_wanted exists_prime_between_pow_155 (n : ℕ) (hn : 1 ≤ n) :
-    ∃ p : ℕ, p.Prime ∧ n ^ 155 < p ∧ p < (n + 1) ^ 155
-
 /-- **Unconditional bounds for $R_h^{-1}(k)$, $k \ge 4$, and $R_h(n)$, $n \ge h + 3$.** Let
 $h \ge 2$. Write $R_h(n)$ for the largest size of a $B_h$-set contained in $\{1, \dots, n\}$ and
 $R_h^{-1}(k)$ for the least $n$ such that $\{1, \dots, n\}$ contains a $B_h$-set with $k$
