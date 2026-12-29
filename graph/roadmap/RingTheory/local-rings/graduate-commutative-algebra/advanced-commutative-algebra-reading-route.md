@@ -71,7 +71,7 @@ $\dim k[[x_1, \ldots, x_n]] = n$ from the dimension theorem.
 4. [Cohen–Macaulay modules](../depth-and-regular-sequences/cohen-macaulay-module.md)
    and [rings](../depth-and-regular-sequences/cohen-macaulay-local-ring.md),
    [their localizations](../depth-and-regular-sequences/cohen-macaulay-localization.md)
-   and [the dimension formula](../depth-and-regular-sequences/cohen-macaulay-dimension-formula.md).
+   and [the dimension formula](../depth-and-regular-sequences/cohen-macaulay-local-ring-dimension-formula.md).
 5. [Regular sequences are the Koszul-regular sequences](../depth-and-regular-sequences/koszul-regular-iff-regular.md),
    the bridge to the Koszul complexes of Section 6.
 
