@@ -120,9 +120,6 @@ private noncomputable def dens (μ : Measure (ℝ × ℝ)) (p : ℝ × ℝ) : �
 private theorem dens_nonneg (μ : Measure (ℝ × ℝ)) (p : ℝ × ℝ) : 0 ≤ dens μ p :=
   ENNReal.toReal_nonneg
 
-private theorem measurable_dens (μ : Measure (ℝ × ℝ)) : Measurable (dens μ) :=
-  (Measure.measurable_rnDeriv μ volume).ennreal_toReal
-
 private theorem integrable_dens (μ : Measure (ℝ × ℝ)) [IsFiniteMeasure μ] :
     Integrable (dens μ) ((volume : Measure ℝ).prod volume) := by
   rw [← Measure.volume_eq_prod]

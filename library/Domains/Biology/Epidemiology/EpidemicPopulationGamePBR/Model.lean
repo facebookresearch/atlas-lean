@@ -441,9 +441,6 @@ private theorem continuousOn_I : ContinuousOn I (Ici 0) :=
 private theorem continuousOn_R : ContinuousOn R (Ici 0) :=
   fun t ht => (h.sol.recovered t ht).continuousWithinAt
 
-private theorem continuousOn_q : ContinuousOn q (Ici 0) :=
-  fun t ht => (h.sol.planner t ht).continuousWithinAt
-
 private theorem continuousOn_x : ContinuousOn x (Ici 0) :=
   fun t ht => (h.sol.population t ht).continuousWithinAt
 

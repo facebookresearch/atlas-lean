@@ -742,9 +742,6 @@ private theorem polyTagWords : IsPolyTime tagWords := by
   · exact polyMap (f := fun _ r => delimit (delimit [true] ++ r))
       ((polyPack (polyConst [true]) polyAfterFrame).comp polyDelimit) (polyConst []) polyTagPairs
 
-private theorem frames_append (a b : List Word) : frames (a ++ b) = frames a ++ frames b := by
-  simp [frames]
-
 private theorem indices_code (n : ℕ) :
     (indices n).map (fun i => encodeNat i.val) = (List.range (n + 1)).reverse.map encodeNat := by
   have h : (List.finRange (n + 1)).map Fin.val = List.range (n + 1) := by
