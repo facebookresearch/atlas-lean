@@ -12,6 +12,7 @@ public import CSLibExt.Databases.ConjunctiveQueriesConstants
 public import Mathlib.Data.Finset.Card
 import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Algebra.Order.Group.Nat
+import Mathlib.Dynamics.PeriodicPts.Lemmas
 
 /-!
 # Minimizations and cores of conjunctive queries, and containment of unions
@@ -518,114 +519,12 @@ point is periodic (pigeonhole on its orbit), and `L` is a common multiple of the
 private theorem exists_iterate_id {V : Finset ℕ} {F : ℕ → ℕ}
     (hmaps : ∀ u ∈ V, F u ∈ V) (hinj : Set.InjOn F ↑V) :
     ∃ L, 1 ≤ L ∧ ∀ u ∈ V, Nat.iterate F L u = u := by
-  have hmapsIt : ∀ k u, u ∈ V → Nat.iterate F k u ∈ V := by
-    intro k
-    induction k with
-    | zero => intro u hu; exact hu
-    | succ k ih =>
-      intro u hu
-      rw [Function.iterate_succ_apply']
-      exact hmaps _ (ih u hu)
-  have hpeel : ∀ k x, x ∈ V → ∀ y ∈ V, Nat.iterate F k x = Nat.iterate F k y → x = y := by
-    intro k
-    induction k with
-    | zero =>
-      intro x _ y _ hxy
-      exact hxy
-    | succ k ih =>
-      intro x hx y hy hxy
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply'] at hxy
-      have hFx : Nat.iterate F k x ∈ V := hmapsIt k x hx
-      have hFy : Nat.iterate F k y ∈ V := hmapsIt k y hy
-      have e := hinj (Finset.mem_coe.mpr hFx) (Finset.mem_coe.mpr hFy) hxy
-      exact ih x hx y hy e
-  have hper : ∀ u ∈ V, ∃ n, 1 ≤ n ∧ Nat.iterate F n u = u := by
-    intro u hu
-    have hcard : V.card < (Finset.range (V.card + 1)).card := by
-      rw [Finset.card_range]
-      omega
-    have hmaps' : Set.MapsTo (fun k => Nat.iterate F k u) ↑(Finset.range (V.card + 1))
-        ↑V := by
-      intro k _
-      exact Finset.mem_coe.mpr (hmapsIt k u hu)
-    obtain ⟨a, _, b, _, hne, heq⟩ :=
-      Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmaps'
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · refine ⟨b - a, by omega, ?_⟩
-      have hba : b = a + (b - a) := (Nat.add_sub_cancel' hlt.le).symm
-      have heq' : Nat.iterate F a u = Nat.iterate F (a + (b - a)) u := by
-        rw [← hba]
-        exact heq
-      rw [Function.iterate_add_apply] at heq'
-      have hmem : Nat.iterate F (b - a) u ∈ V := hmapsIt _ u hu
-      have e := hpeel a u hu _ hmem heq'
-      exact e.symm
-    · refine ⟨a - b, by omega, ?_⟩
-      have hab : a = b + (a - b) := (Nat.add_sub_cancel' hgt.le).symm
-      have heq' : Nat.iterate F b u = Nat.iterate F (b + (a - b)) u := by
-        rw [← hab]
-        exact heq.symm
-      rw [Function.iterate_add_apply] at heq'
-      have hmem : Nat.iterate F (a - b) u ∈ V := hmapsIt _ u hu
-      have e := hpeel b u hu _ hmem heq'
-      exact e.symm
-  have hcoll : ∀ u, ∃ n, u ∈ V → 1 ≤ n ∧ Nat.iterate F n u = u := by
-    intro u
-    by_cases hu : u ∈ V
-    · obtain ⟨n, hn1, hnn⟩ := hper u hu
-      exact ⟨n, fun _ => ⟨hn1, hnn⟩⟩
-    · exact ⟨1, fun hcon => absurd hcon hu⟩
-  obtain ⟨P, hP⟩ := Classical.skolem.mp hcoll
-  have hpos : ∀ x ∈ V.toList.map P, 1 ≤ x := by
-    intro x hx
-    rw [List.mem_map] at hx
-    obtain ⟨u, hu, rfl⟩ := hx
-    exact (hP u (Finset.mem_toList.mp hu)).1
-  have hgen1 : ∀ l : List ℕ, (∀ x ∈ l, 1 ≤ x) → 1 ≤ l.prod := by
-    intro l
-    induction l with
-    | nil => intro _; simp
-    | cons b bs ih =>
-      intro h
-      rw [List.prod_cons]
-      have hb : 1 ≤ b := h b (by simp)
-      have hbs : 1 ≤ bs.prod := ih (fun x hx => h x (List.mem_cons.mpr (Or.inr hx)))
-      exact Nat.mul_le_mul hb hbs
-  have hL1 : 1 ≤ (V.toList.map P).prod := hgen1 _ hpos
-  have hgenDvd : ∀ l : List ℕ, ∀ a ∈ l, a ∣ l.prod := by
-    intro l
-    induction l with
-    | nil =>
-      intro a ha
-      simp at ha
-    | cons b bs ih =>
-      intro a ha
-      rw [List.mem_cons] at ha
-      rcases ha with rfl | hmem
-      · rw [List.prod_cons]
-        exact ⟨bs.prod, rfl⟩
-      · rw [List.prod_cons]
-        obtain ⟨k, hk⟩ := ih a hmem
-        exact ⟨b * k, by rw [hk]; exact Nat.mul_left_comm b a k⟩
-  have hdvd : ∀ u ∈ V, P u ∣ (V.toList.map P).prod := by
-    intro u hu
-    exact hgenDvd _ _ (List.mem_map.mpr ⟨u, Finset.mem_toList.mpr hu, rfl⟩)
-  refine ⟨(V.toList.map P).prod, hL1, ?_⟩
+  have hV : Set.MapsTo F ↑V ↑V := fun ⦃u⦄ hu => hmaps u hu
+  have hid := Function.injective_iff_iterate_factorial_card_eq_id.mp (hV.restrict_inj.mpr hinj)
+  refine ⟨Nat.factorial (Fintype.card (V : Set ℕ)), Nat.factorial_pos _, ?_⟩
   intro u hu
-  obtain ⟨k, hk⟩ := hdvd u hu
-  have hPu := (hP u hu).2
-  have hmul : ∀ j, Nat.iterate F (P u * j) u = u := by
-    intro j
-    induction j with
-    | zero =>
-      change Nat.iterate F 0 u = u
-      exact Function.iterate_zero_apply F u
-    | succ j ih =>
-      have e : P u * (j + 1) = P u + P u * j := by rw [Nat.mul_succ, Nat.add_comm]
-      rw [e, Function.iterate_add_apply, ih]
-      exact hPu
-  rw [hk]
-  exact hmul k
+  exact (hV.coe_iterate_restrict ⟨u, hu⟩ _).symm.trans
+    (congrArg Subtype.val (congrFun hid ⟨u, hu⟩))
 
 /-- The variable `v` occurs in `Q`, in its head or in one of its body atoms. -/
 def Query.HasVar (Q : Query) (v : ℕ) : Prop :=
