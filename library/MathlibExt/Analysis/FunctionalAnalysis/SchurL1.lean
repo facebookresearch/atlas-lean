@@ -66,10 +66,12 @@ namespace MathlibExt.Analysis.FunctionalAnalysis.SchurL1
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
-/-- **The $\ell^1$ norm is the sum of the coordinate norms.** Let $\mathbb{K}$ be $\mathbb{R}$ or
-$\mathbb{C}$. Every $x \in \ell^1(\mathbb{N}, \mathbb{K})$ satisfies
-$\|x\| = \sum_{i=0}^{\infty} |x_i|$. -/
-theorem l1_norm_eq_tsum (x : lp (fun _ : ℕ => 𝕜) 1) : ‖x‖ = ∑' i, ‖x i‖ := by
+/-- **The $\ell^1$ norm is the sum of the coordinate norms.** Let $E$ be a normed additive
+commutative group. Every $x \in \ell^1(\mathbb{N}, E)$ satisfies
+$\|x\| = \sum_{i=0}^{\infty} \|x_i\|$. The scalar case $E = \mathbb{K}$, with $\mathbb{K}$ equal to
+$\mathbb{R}$ or $\mathbb{C}$, is a special case. -/
+theorem l1_norm_eq_tsum {E : Type*} [NormedAddCommGroup E] (x : lp (fun _ : ℕ => E) 1) :
+    ‖x‖ = ∑' i, ‖x i‖ := by
   have h1 : (1 : ℝ≥0∞).toReal = 1 := ENNReal.toReal_one
   rw [lp.norm_eq_tsum_rpow (by rw [h1]; norm_num : (0 : ℝ) < (1 : ℝ≥0∞).toReal) x, h1]
   simp [Real.rpow_one]
@@ -137,31 +139,40 @@ theorem norm_l1DualOfBounded_le (y : ℕ → 𝕜) (hy : ∀ i, ‖y i‖ ≤ 1)
             (summable_bounded_mul_l1 y hy x).norm (summable_norm_lp_one x)
       _ = ‖x‖ := (l1_norm_eq_tsum x).symm)
 
-/-- **Splitting a series into a head, a middle block and a tail.** Let $\mathbb{K}$ be $\mathbb{R}$
-or $\mathbb{C}$, let $h : \mathbb{N} \to \mathbb{K}$ be summable and let $a \le b$ be natural
+/-- **Splitting a series into a head, a middle block and a tail.** Let $E$ be a normed additive
+commutative group, let $h : \mathbb{N} \to E$ be summable and let $a \le b$ be natural
 numbers. Then $\sum_{i=0}^{\infty} h(i)$ equals
-$\sum_{i < a} h(i) + \sum_{a \le i < b} h(i) + \sum_{j=0}^{\infty} h(j + b)$. -/
-theorem tsum_split3 {h : ℕ → 𝕜} (hs : Summable h) {a b : ℕ} (hab : a ≤ b) :
+$\sum_{i < a} h(i) + \sum_{a \le i < b} h(i) + \sum_{j=0}^{\infty} h(j + b)$. The scalar case
+$E = \mathbb{K}$, with $\mathbb{K}$ equal to $\mathbb{R}$ or $\mathbb{C}$, is a special case. -/
+theorem tsum_split3 {E : Type*} [NormedAddCommGroup E] {h : ℕ → E} (hs : Summable h)
+    {a b : ℕ} (hab : a ≤ b) :
     ∑' i, h i = (∑ i ∈ Finset.range a, h i) + (∑ i ∈ Finset.Ico a b, h i) +
       ∑' j, h (j + b) := by
   have h1 := hs.sum_add_tsum_nat_add b
   have h2 := Finset.sum_range_add_sum_Ico h hab
   rw [← h1, ← h2]
 
-/-- **Tails of an $\ell^1$ sequence are absolutely summable.** Let $\mathbb{K}$ be $\mathbb{R}$ or
-$\mathbb{C}$. For every $x \in \ell^1(\mathbb{N}, \mathbb{K})$ and every $b \in \mathbb{N}$, the
-series $\sum_{j=0}^{\infty} \|x_{j+b}\|$ is summable. -/
-theorem summable_norm_shift (x : lp (fun _ : ℕ => 𝕜) 1) (b : ℕ) :
+/-- **Tails of an $\ell^1$ sequence are absolutely summable.** Let $E$ be a normed additive
+commutative group. For every $x \in \ell^1(\mathbb{N}, E)$ and every $b \in \mathbb{N}$, the
+series $\sum_{j=0}^{\infty} \|x_{j+b}\|$ is summable. The scalar case $E = \mathbb{K}$, with
+$\mathbb{K}$ equal to $\mathbb{R}$ or $\mathbb{C}$, is a special case. -/
+theorem summable_norm_shift {E : Type*} [NormedAddCommGroup E] (x : lp (fun _ : ℕ => E) 1) (b : ℕ) :
     Summable fun j => ‖x (j + b)‖ :=
-  (summable_nat_add_iff (f := fun i => ‖x i‖) b).mpr (summable_norm_lp_one x)
+  (summable_nat_add_iff (f := fun i => ‖x i‖) b).mpr (by
+    have h := (memℓp_gen_iff (p := (1 : ℝ≥0∞)) (E := fun _ : ℕ => E) (by simp)).mp x.2
+    simpa using h)
 
-/-- **Tail of the norm series of an $\ell^1$ sequence.** Let $\mathbb{K}$ be $\mathbb{R}$ or
-$\mathbb{C}$. For every $x \in \ell^1(\mathbb{N}, \mathbb{K})$ and every $b \in \mathbb{N}$,
+/-- **Tail of the norm series of an $\ell^1$ sequence.** Let $E$ be a normed additive commutative
+group. For every $x \in \ell^1(\mathbb{N}, E)$ and every $b \in \mathbb{N}$,
 $\sum_{j=0}^{\infty} \|x_{j+b}\| = \|x\| - \sum_{i < b} \|x_i\|$, where $\|x\|$ is the $\ell^1$
-norm of $x$. -/
-theorem tail_tsum_norm (x : lp (fun _ : ℕ => 𝕜) 1) (b : ℕ) :
+norm of $x$. The scalar case $E = \mathbb{K}$, with $\mathbb{K}$ equal to $\mathbb{R}$ or
+$\mathbb{C}$, is a special case. -/
+theorem tail_tsum_norm {E : Type*} [NormedAddCommGroup E] (x : lp (fun _ : ℕ => E) 1) (b : ℕ) :
     ∑' j, ‖x (j + b)‖ = ‖x‖ - ∑ i ∈ Finset.range b, ‖x i‖ := by
-  have h1 := (summable_norm_lp_one x).sum_add_tsum_nat_add b
+  have hs : Summable fun i => ‖x i‖ := by
+    have h := (memℓp_gen_iff (p := (1 : ℝ≥0∞)) (E := fun _ : ℕ => E) (by simp)).mp x.2
+    simpa using h
+  have h1 := hs.sum_add_tsum_nat_add b
   have h2 := (l1_norm_eq_tsum x).symm
   linarith
 
