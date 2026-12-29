@@ -13,6 +13,13 @@ weak solution `Y` on `(0, t₀)` of the linearized system (16)–(17) at `u` and
 direction `v`, whose drug component has the boundary flux `v H(N - a₀) + u H'(N - a₀) N̂`, with
 `N̂` the normal-cell component of `Y` (`Model.IsLinearizedSolution u v t₀ X Y`).
 
+The system is the one that the source prints, with `∂F₂/∂U` for the misprinted `∂F₁/∂U` in the
+second equation of (16), taken at the state `X`. Like (16), it has no flux `∂_z dᵢ(t, x, Z) Ẑ ∇Z`,
+with `Z` a density of `X` and `Ẑ` the same component of `Y`, for the change of the diffusivities
+with the density. So it is the linearization of the state system (3)–(5) when the diffusivities do
+not depend on the density. The theorem says only that this system has a weak solution, not that `Y`
+is the derivative of the state in the direction `v`.
+
 The `C¹` conditions on `rᵢ` and `k₂` and the Lipschitz condition on `k₂` are added to the
 hypotheses of the printed statement; they give the derivative of the reaction vector that the
 linearized system uses.

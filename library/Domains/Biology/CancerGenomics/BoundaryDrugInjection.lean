@@ -44,7 +44,8 @@ arguments use, each under the sign conditions its statement lists; the Heaviside
 its range; the comparison function of the immune lower bound; the weak formulation
 (Definition 2.1); the hypotheses (H1)–(H4); the bound on the inputs of (H2) and the input decay
 of (H5); the admissible injection rates, the cost functional and the mass constraints of the
-optimal control problem (P); and the linearized system (16)–(17).
+optimal control problem (P); and the linearized system (16)–(17) as the source prints it, which has
+no term for the change of the diffusivities with the density.
 
 ## Conventions
 
@@ -735,6 +736,14 @@ equations hold in the sense of `IsWeakEquation` with the diffusivities `dᵢ(t, 
 vector at the state point of `X`, applied to the state point of `Y`), zero flux for the first
 three components, and the flux `v H(NΓ - a₀) + u H'(NΓ - a₀) Y.NΓ` for the fourth, with
 `H' = deriv H` and `NΓ` the trace of `X.N`.
+
+This is the system that the source prints, taken at the state for `u`. (In (16) the diffusivities
+stand without arguments, the derivatives of the reactions are taken at points between the states
+for `u` and for `u + ε v`, and the drug term of the second equation is printed with `∂F₁/∂U`, a
+misprint for `∂F₂/∂U`.) Like (16), it has no flux `∂_z dᵢ(t, x, Z) Ẑ ∇Z`, with `Z` a density of
+`X` and `Ẑ` the same component of `Y`, for the change of the diffusivities with the density. So it
+is the linearization of the state system (3)–(5) when the diffusivities do not depend on the
+density.
 
 Source: J. Morgan, B. Q. Tang, H.-M. Yin, "Existence, Stability and Optimal Drug Dosage for a
 Reaction-Diffusion System Arising in a Cancer Treatment", arXiv:2408.02227v2 (2024), (16), (17)
