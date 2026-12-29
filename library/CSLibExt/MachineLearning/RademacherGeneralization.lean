@@ -1292,6 +1292,27 @@ theorem rademacher_generalization_population_highProb {Z ι : Type*} [Measurable
         integral_supOneSidedGap_le_two_mul_populationRademacher P hF hbound hsep hn
       linarith [hS, hle, hsym]
 
+-- Express the uniform bound through the measurable gap rather than an uncountable
+-- intersection. The penalty may depend on the sample, as in the empirical bound.
+private theorem measurableSet_forall_risk_le_empirical_add {Z ι : Type*} [MeasurableSpace Z]
+    [Nonempty ι] (P : Measure Z) [IsProbabilityMeasure P] {F : ι → Z → ℝ} {a b : ℝ}
+    (hF : ∀ i, Measurable (F i)) (hbound : ∀ i z, F i z ∈ Set.Icc a b)
+    (hsep : PointwiseSeparable F) {n : ℕ} {r : (Fin n → Z) → ℝ} (hr : Measurable r) (t : ℝ) :
+    MeasurableSet {S : Fin n → Z | ∀ i, ∫ z, F i z ∂P ≤
+      (n : ℝ)⁻¹ * ∑ k, F i (S k) + r S + t} := by
+  have hgap := measurable_supOneSidedGap_of_pointwiseSeparable (n := n) P hF hbound hsep
+  convert measurableSet_le hgap (hr.add_const t) using 1
+  ext S
+  simp only [Set.mem_ofPred_eq]
+  constructor
+  · intro h
+    refine ciSup_le fun i => ?_
+    rw [sub_le_iff_le_add', ← add_assoc]
+    exact h i
+  · intro h i
+    rw [add_assoc, ← sub_le_iff_le_add']
+    exact (le_supOneSidedGap P hF hbound S i).trans h
+
 /-- **Empirical (data-dependent) Rademacher generalization bound** (Mohri, Rostamizadeh and
 Talwalkar, Theorem 3.3(2); sharp form of Shalev-Shwartz and Ben-David, Theorem 26.5(2)): with
 probability at least `1 - δ`, every `i : ι` satisfies
@@ -1307,7 +1328,6 @@ theorem rademacher_generalization_empirical_highProb {Z ι : Type*} [MeasurableS
         (n : ℝ)⁻¹ * ∑ k, F i (S k) +
           2 * rademacherComplexity (sampleValues (Set.range F) S) +
           3 * (b - a) * √(log (2 / δ) / (2 * n))} := by
-  set μ := Measure.pi fun _ : Fin n => P
   rcases isEmpty_or_nonempty ι with hι | hι
   · have := hι
     have hev : {S : Fin n → Z | ∀ i : ι, ∫ z, F i z ∂P ≤
@@ -1317,86 +1337,21 @@ theorem rademacher_generalization_empirical_highProb {Z ι : Type*} [MeasurableS
       Set.eq_univ_of_forall fun S i => False.elim (IsEmpty.false i)
     rw [hev, probReal_univ]
     linarith [hδ]
-  · have := hι
-    have hab : a ≤ b := le_of_mem_Icc_of_nonempty P hbound
-    rcases eq_or_lt_of_le hab with habeq | hablt
-    · have hFconst : ∀ i z, F i z = a := fun i z => by
-        have h := hbound i z
-        rw [← habeq] at h
-        exact le_antisymm h.2 h.1
-      have hE : ∀ i, (∫ z, F i z ∂P) = a := fun i => by
-        have hfun : (fun z => F i z) = fun _ => a := funext fun z => hFconst i z
-        rw [hfun, integral_const, probReal_univ, one_smul]
-      have hemp : ∀ (S : Fin n → Z) i, (n : ℝ)⁻¹ * ∑ k, F i (S k) = a := fun S i => by
-        simp_rw [hFconst i]
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-          ← mul_assoc]
-        have hnne : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-        rw [inv_mul_cancel₀ hnne, one_mul]
-      have hR0 : ∀ S : Fin n → Z,
-          rademacherComplexity (sampleValues (Set.range F) S) = 0 :=
-        fun S => rademacherComplexity_sampleValues_eq_zero_of_const hFconst S
-      have hba0 : b - a = 0 := by rw [habeq, sub_self]
-      have hev : {S : Fin n → Z | ∀ i : ι, ∫ z, F i z ∂P ≤
-          (n : ℝ)⁻¹ * ∑ k, F i (S k) +
-            2 * rademacherComplexity (sampleValues (Set.range F) S) +
-            3 * (b - a) * √(log (2 / δ) / (2 * n))} = Set.univ :=
-        Set.eq_univ_of_forall fun S i => by
-          show (∫ z, F i z ∂P) ≤ _
-          rw [hE i, hemp S i, hR0 S, hba0]
-          simp only [mul_zero, zero_mul, add_zero, le_refl]
-      rw [hev, probReal_univ]
-      linarith [hδ]
-    · have hδ2 : (0 : ℝ) < δ / 2 := by linarith [hδ]
-      have hGapMeas : Measurable (supOneSidedGap P F (n := n)) :=
-        measurable_supOneSidedGap_of_pointwiseSeparable P hF hbound hsep
-      have hRMeas : Measurable (fun S : Fin n → Z =>
-          rademacherComplexity (sampleValues (Set.range F) S)) :=
-        measurable_rademacherComplexity_sampleValues_of_pointwiseSeparable hF hbound
-          hsep
-      have hA1 : 1 - δ / 2 ≤ μ.real {S : Fin n → Z | supOneSidedGap P F S ≤
-          (∫ S', supOneSidedGap P F S' ∂μ) +
-            (b - a) * √(log (2 / δ) / (2 * n))} := by
-        have htail := mcdiarmid_upper_tail P hn hablt hGapMeas
-          (fun x i y => abs_gap_update_le P hablt.le hF hbound x i y) hδ
-          (show (0 : ℝ) < 2 by norm_num)
-        exact one_sub_le_of_upper_tail P hGapMeas htail
-      have hA2 : 1 - δ / 2 ≤ μ.real {S : Fin n → Z | populationRademacher P F n ≤
-          rademacherComplexity (sampleValues (Set.range F) S) +
-            (b - a) * √(log (2 / δ) / (2 * n))} := by
-        have h5 := populationRademacher_le_empirical_add_highProb (n := n) P hab hF
-          hbound hsep (δ := δ / 2) hδ2
-        have hlog : (1 : ℝ) / (δ / 2) = 2 / δ := one_div_div _ _
-        rw [hlog] at h5
-        exact h5
-      have hA1meas : MeasurableSet {S : Fin n → Z | supOneSidedGap P F S ≤
-          (∫ S', supOneSidedGap P F S' ∂μ) +
-            (b - a) * √(log (2 / δ) / (2 * n))} :=
-        measurableSet_le hGapMeas measurable_const
-      have hA2meas : MeasurableSet {S : Fin n → Z | populationRademacher P F n ≤
-          rademacherComplexity (sampleValues (Set.range F) S) +
-            (b - a) * √(log (2 / δ) / (2 * n))} :=
-        measurableSet_le measurable_const (hRMeas.add_const _)
-      have hI : 1 - (δ / 2 + δ / 2) ≤ μ.real
-          ({S : Fin n → Z | supOneSidedGap P F S ≤
-            (∫ S', supOneSidedGap P F S' ∂μ) +
-              (b - a) * √(log (2 / δ) / (2 * n))} ∩
-            {S : Fin n → Z | populationRademacher P F n ≤
-            rademacherComplexity (sampleValues (Set.range F) S) +
-              (b - a) * √(log (2 / δ) / (2 * n))}) :=
-        one_sub_add_le_inter P hA1meas hA2meas hA1 hA2
-      have hδeq : δ / 2 + δ / 2 = δ := by ring
-      rw [hδeq] at hI
-      have hsym : (∫ S, supOneSidedGap P F S ∂μ) ≤
-          2 * populationRademacher P F n :=
-        integral_supOneSidedGap_le_two_mul_populationRademacher P hF hbound hsep hn
-      refine hI.trans (measureReal_mono fun S hS i => ?_)
-      obtain ⟨hS1, hS2⟩ := hS
-      simp only [Set.mem_ofPred_eq] at hS1 hS2 ⊢
-      have hle : (∫ z, F i z ∂P) - (n : ℝ)⁻¹ * ∑ k, F i (S k) ≤
-          supOneSidedGap P F S :=
-        le_supOneSidedGap P hF hbound S i
-      linarith [hS1, hS2, hle, hsym]
+  · have hab := le_of_mem_Icc_of_nonempty P hbound
+    have hpop := rademacher_generalization_population_highProb P hF hbound hsep hn (half_pos hδ)
+    have hrad := populationRademacher_le_empirical_add_highProb (n := n) P hab hF hbound hsep
+      (half_pos hδ)
+    rw [one_div_div] at hpop hrad
+    have hRMeas := measurable_rademacherComplexity_sampleValues_of_pointwiseSeparable
+      (n := n) hF hbound hsep
+    have hI := one_sub_add_le_inter P
+      (measurableSet_forall_risk_le_empirical_add P hF hbound hsep measurable_const _)
+      (measurableSet_le measurable_const (hRMeas.add_const _)) hpop hrad
+    rw [add_halves] at hI
+    refine hI.trans (measureReal_mono fun S hS i => ?_)
+    obtain ⟨hP, hR⟩ := hS
+    simp only [Set.mem_ofPred_eq] at hP hR ⊢
+    linarith only [hP i, hR]
 
 /-- **Data-dependent ERM excess-risk bound** (sharp form of Shalev-Shwartz and Ben-David,
 Theorem 26.5(3)): for any fixed comparator `i₀ : ι`, the real-valued outer measure `.real` of the
@@ -1442,33 +1397,22 @@ theorem rademacher_erm_excessRisk_empirical_highProb {Z ι : Type*} [MeasurableS
       simp only [sub_self, mul_zero, zero_mul, add_zero, lt_self_iff_false] at hlt
     rw [hev, measureReal_empty]
     linarith [hδ]
-  · have hδ3 : (0 : ℝ) < δ / 3 := by linarith [hδ]
-    have hGapMeas : Measurable (supOneSidedGap P F (n := n)) :=
-      measurable_supOneSidedGap_of_pointwiseSeparable P hF hbound hsep
-    have hRMeas : Measurable (fun S : Fin n → Z =>
-        rademacherComplexity (sampleValues (Set.range F) S)) :=
-      measurable_rademacherComplexity_sampleValues_of_pointwiseSeparable hF hbound
-        hsep
+  · -- Use two thirds of the failure probability for the uniform bound and the
+    -- remaining third for the fixed comparator, with the same deviation scale.
+    have hgen := rademacher_generalization_empirical_highProb P hF hbound hsep hn
+      (δ := 2 * (δ / 3)) (by positivity)
+    have hscale : (2 : ℝ) / (2 * (δ / 3)) = 3 / δ := by
+      rw [div_mul_eq_div_div, div_self (by norm_num : (2 : ℝ) ≠ 0), one_div_div]
+    rw [hscale] at hgen
+    have hRMeas := measurable_rademacherComplexity_sampleValues_of_pointwiseSeparable
+      (n := n) hF hbound hsep
+    have hgenMeas := measurableSet_forall_risk_le_empirical_add P hF hbound hsep
+      (hRMeas.const_mul 2) (3 * (b - a) * √(log (3 / δ) / (2 * n)))
     have hEmpMeas : Measurable (fun S : Fin n → Z =>
         (n : ℝ)⁻¹ * ∑ k, F i₀ (S k)) :=
       Measurable.const_mul
         (Finset.measurable_sum _ fun k _ => (hF i₀).comp (measurable_pi_apply k)) _
-    have hA1 : 1 - δ / 3 ≤ μ.real {S : Fin n → Z | supOneSidedGap P F S ≤
-        (∫ S', supOneSidedGap P F S' ∂μ) +
-          (b - a) * √(log (3 / δ) / (2 * n))} := by
-      have htail := mcdiarmid_upper_tail P hn hablt hGapMeas
-        (fun x i y => abs_gap_update_le P hablt.le hF hbound x i y) hδ
-        (show (0 : ℝ) < 3 by norm_num)
-      exact one_sub_le_of_upper_tail P hGapMeas htail
-    have hA2 : 1 - δ / 3 ≤ μ.real {S : Fin n → Z | populationRademacher P F n ≤
-        rademacherComplexity (sampleValues (Set.range F) S) +
-          (b - a) * √(log (3 / δ) / (2 * n))} := by
-      have h5 := populationRademacher_le_empirical_add_highProb (n := n) P hab hF
-        hbound hsep (δ := δ / 3) hδ3
-      have hlog : (1 : ℝ) / (δ / 3) = 3 / δ := one_div_div _ _
-      rw [hlog] at h5
-      exact h5
-    have hA3 : 1 - δ / 3 ≤ μ.real {S : Fin n → Z |
+    have hcmp : 1 - δ / 3 ≤ μ.real {S : Fin n → Z |
         (n : ℝ)⁻¹ * ∑ k, F i₀ (S k) ≤ (∫ z, F i₀ z ∂P) +
           (b - a) * √(log (3 / δ) / (2 * n))} := by
       have htail := mcdiarmid_upper_tail P hn hablt hEmpMeas
@@ -1477,78 +1421,17 @@ theorem rademacher_erm_excessRisk_empirical_highProb {Z ι : Type*} [MeasurableS
       have hconc := one_sub_le_of_upper_tail P hEmpMeas htail
       rw [integral_empiricalMean_eq P hF hbound hn i₀] at hconc
       exact hconc
-    have hA1meas : MeasurableSet {S : Fin n → Z | supOneSidedGap P F S ≤
-        (∫ S', supOneSidedGap P F S' ∂μ) +
-          (b - a) * √(log (3 / δ) / (2 * n))} :=
-      measurableSet_le hGapMeas measurable_const
-    have hA2meas : MeasurableSet {S : Fin n → Z | populationRademacher P F n ≤
-        rademacherComplexity (sampleValues (Set.range F) S) +
-          (b - a) * √(log (3 / δ) / (2 * n))} :=
-      measurableSet_le measurable_const (hRMeas.add_const _)
-    have hA3meas : MeasurableSet {S : Fin n → Z |
+    have hcmpMeas : MeasurableSet {S : Fin n → Z |
         (n : ℝ)⁻¹ * ∑ k, F i₀ (S k) ≤ (∫ z, F i₀ z ∂P) +
           (b - a) * √(log (3 / δ) / (2 * n))} :=
       measurableSet_le hEmpMeas measurable_const
-    have hI12 : 1 - (δ / 3 + δ / 3) ≤ μ.real
-        ({S : Fin n → Z | supOneSidedGap P F S ≤
-          (∫ S', supOneSidedGap P F S' ∂μ) +
-            (b - a) * √(log (3 / δ) / (2 * n))} ∩
-          {S : Fin n → Z | populationRademacher P F n ≤
-          rademacherComplexity (sampleValues (Set.range F) S) +
-            (b - a) * √(log (3 / δ) / (2 * n))}) :=
-      one_sub_add_le_inter P hA1meas hA2meas hA1 hA2
-    have hI : 1 - ((δ / 3 + δ / 3) + δ / 3) ≤ μ.real
-        (({S : Fin n → Z | supOneSidedGap P F S ≤
-          (∫ S', supOneSidedGap P F S' ∂μ) +
-            (b - a) * √(log (3 / δ) / (2 * n))} ∩
-          {S : Fin n → Z | populationRademacher P F n ≤
-          rademacherComplexity (sampleValues (Set.range F) S) +
-            (b - a) * √(log (3 / δ) / (2 * n))}) ∩
-          {S : Fin n → Z | (n : ℝ)⁻¹ * ∑ k, F i₀ (S k) ≤
-          (∫ z, F i₀ z ∂P) + (b - a) * √(log (3 / δ) / (2 * n))}) :=
-      one_sub_add_le_inter P (hA1meas.inter hA2meas) hA3meas hI12 hA3
-    have hδeq : (δ / 3 + δ / 3) + δ / 3 = δ := by ring
-    rw [hδeq] at hI
-    have hsym : (∫ S, supOneSidedGap P F S ∂μ) ≤
-        2 * populationRademacher P F n :=
-      integral_supOneSidedGap_le_two_mul_populationRademacher P hF hbound hsep hn
-    have hGmeas : MeasurableSet
-        (({S : Fin n → Z | supOneSidedGap P F S ≤
-          (∫ S', supOneSidedGap P F S' ∂μ) +
-            (b - a) * √(log (3 / δ) / (2 * n))} ∩
-          {S : Fin n → Z | populationRademacher P F n ≤
-          rademacherComplexity (sampleValues (Set.range F) S) +
-            (b - a) * √(log (3 / δ) / (2 * n))}) ∩
-          {S : Fin n → Z | (n : ℝ)⁻¹ * ∑ k, F i₀ (S k) ≤
-          (∫ z, F i₀ z ∂P) + (b - a) * √(log (3 / δ) / (2 * n))}) :=
-      (hA1meas.inter hA2meas).inter hA3meas
-    have hsub : {S : Fin n → Z | ∃ ĥ : ι,
-        (∀ j, (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤ (n : ℝ)⁻¹ * ∑ k, F j (S k)) ∧
-          2 * rademacherComplexity (sampleValues (Set.range F) S) +
-            4 * (b - a) * √(log (3 / δ) / (2 * n)) <
-            (∫ z, F ĥ z ∂P) - (∫ z, F i₀ z ∂P)} ⊆
-        (({S : Fin n → Z | supOneSidedGap P F S ≤
-          (∫ S', supOneSidedGap P F S' ∂μ) +
-            (b - a) * √(log (3 / δ) / (2 * n))} ∩
-          {S : Fin n → Z | populationRademacher P F n ≤
-          rademacherComplexity (sampleValues (Set.range F) S) +
-            (b - a) * √(log (3 / δ) / (2 * n))}) ∩
-          {S : Fin n → Z | (n : ℝ)⁻¹ * ∑ k, F i₀ (S k) ≤
-          (∫ z, F i₀ z ∂P) + (b - a) * √(log (3 / δ) / (2 * n))})ᶜ := by
-      intro S hS hG
-      simp only [Set.mem_ofPred_eq] at hS
-      obtain ⟨ĥ, hERM, hlt⟩ := hS
-      obtain ⟨⟨hS1, hS2⟩, hS3⟩ := hG
-      simp only [Set.mem_ofPred_eq] at hS1 hS2 hS3
-      have hle : (∫ z, F ĥ z ∂P) - (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤
-          supOneSidedGap P F S :=
-        le_supOneSidedGap P hF hbound S ĥ
-      have hERM0 : (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤ (n : ℝ)⁻¹ * ∑ k, F i₀ (S k) :=
-        hERM i₀
-      linarith [hS1, hS2, hS3, hle, hERM0, hsym, hlt]
-    have hbad : μ.real _ ≤ μ.real _ := measureReal_mono hsub (measure_ne_top _ _)
-    rw [measureReal_compl hGmeas, probReal_univ] at hbad
-    linarith [hI, hbad]
+    have hI := one_sub_add_le_inter P hgenMeas hcmpMeas hgen hcmp
+    have hcompl := measureReal_compl (μ := μ) (hgenMeas.inter hcmpMeas)
+    rw [probReal_univ] at hcompl
+    refine le_trans (measureReal_mono ?_) (hcompl.trans_le (by linarith only [hI]))
+    rintro S ⟨ĥ, hERM, hlt⟩ ⟨hS, hi₀⟩
+    simp only [Set.mem_ofPred_eq] at hS hi₀
+    linarith only [hS ĥ, hERM i₀, hi₀, hlt]
 
 /-- Every finite-index class is pointwise separable. -/
 private theorem pointwiseSeparable_of_finite {Z ι : Type*} [Finite ι]
