@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Combinatorics.BinaryChvatalSankoff
 public import CSLibExt.Combinatorics.BinaryChvatalSankoffDancikLowerBoundWanted
+public import CSLibExt.Combinatorics.BinaryChvatalSankoffLuekerUpperBound
 
 /-!
 # Catalogue bounds for the binary Chvátal–Sankoff constant
@@ -40,10 +41,6 @@ subsequence of two independent uniformly random binary strings of length $n$. -/
 def dancikPatersonUpperBound : Prop :=
   C31a ≤ (837623 : ℝ) / 1000000
 
-/-- **Statement of Lueker's upper bound.** The proposition that the binary
-Chvátal–Sankoff constant $C_{31a}$ is at most $0.826280$. -/
-def luekerUpperBound : Prop :=
-  C31a ≤ (826280 : ℝ) / 1000000
 
 /-- **Statement of Lueker's lower bound.** The proposition that the binary
 Chvátal–Sankoff constant $C_{31a}$ is at least $0.788071$. -/
@@ -75,12 +72,6 @@ Source: Dančík--Paterson (1995), catalogue upper bound `0.837623`.
 Known literature result; its proof is not supplied here. -/
 theorem_wanted dancikPatersonUpperBound_wanted : dancikPatersonUpperBound
 
-/-- **Lueker's upper bound for the binary Chvátal–Sankoff constant.** The binary Chvátal–Sankoff
-constant $C_{31a}$ is at most $0.826280$.
-
-Source: Lueker (2009), catalogue computer-assisted upper bound `0.826280`.
-Known literature result; its proof and certificate are not supplied here. -/
-theorem_wanted luekerUpperBound_wanted : luekerUpperBound
 
 /-- **Lueker's lower bound for the binary Chvátal–Sankoff constant.** For each $n$, let $E_n$ be
 the expected length of a longest common subsequence of two independent uniformly random binary
