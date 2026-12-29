@@ -194,6 +194,14 @@ lemma homologyZeroComplexHomologyIso_π (P : HomologicalComplex C c)
     ((homologyZeroComplex P).sc i).iCycles
   exact H.homologyπ_comp_homologyIso_hom.trans H.cyclesIso_hom_comp_i
 
+lemma homologyMap_hom_eq_id_of_iCycles {P : HomologicalComplex C c}
+    [∀ j, P.HasHomology j] (q : P ⟶ homologyZeroComplex P) (i : ι)
+    (hq : P.iCycles i ≫ q.f i = P.homologyπ i) :
+    homologyMap q i ≫ (homologyZeroComplexHomologyIso P i).hom = 𝟙 (P.homology i) := by
+  apply (cancel_epi (P.homologyπ i)).1
+  rw [Category.comp_id, homologyπ_naturality_assoc, homologyZeroComplexHomologyIso_π]
+  exact (cyclesMap_i q i).trans hq
+
 /--
 Let C have zero morphisms and let f:P→Q be a map of c-complexes, both with homology at every
 degree. For the canonical identifications η_P,η_Q in degree i, Hᵢ(H(f))≫η_Q.hom =
@@ -326,33 +334,8 @@ satisfies Hᵢ(Π)≫ηᵢ.hom=1_{Hᵢ(P)}.
 lemma homologyProjection_homologyMap_hom (P : HomologicalComplex C c)
     (hI : ∀ i : ι, Projective (Abelian.image (P.d i (c.next i)))) (i : ι) :
     homologyMap (homologyProjection P hI) i ≫
-        (homologyZeroComplexHomologyIso P i).hom = 𝟙 (P.homology i) := by
-  let K : HomologicalComplex C c := homologyZeroComplex P
-  let q : P ⟶ K := homologyProjection P hI
-  let e : K.homology i ≅ P.homology i := homologyZeroComplexHomologyIso P i
-  let π : P.cycles i ⟶ P.homology i := P.homologyπ i
-  let π' : K.cycles i ⟶ K.homology i := K.homologyπ i
-  let z : P.cycles i ⟶ K.cycles i := cyclesMap q i
-  let m : P.homology i ⟶ K.homology i := homologyMap q i
-  have hm : π ≫ m = z ≫ π' := homologyπ_naturality q i
-  have he : π' ≫ e.hom = K.iCycles i := homologyZeroComplexHomologyIso_π P i
-  have hz : z ≫ K.iCycles i = P.iCycles i ≫ q.f i := cyclesMap_i q i
-  have hq : P.iCycles i ≫ q.f i = π := iCycles_homologyProjection_f P hI i
-  apply (cancel_epi π).1
-  change π ≫ (m ≫ e.hom) = π ≫ 𝟙 (P.homology i)
-  have hFirst : π ≫ (m ≫ e.hom) = (π ≫ m) ≫ e.hom :=
-    (Category.assoc π m e.hom).symm
-  have hMap : (π ≫ m) ≫ e.hom = (z ≫ π') ≫ e.hom :=
-    congrArg (fun t : P.cycles i ⟶ K.homology i => t ≫ e.hom) hm
-  have hAssoc : (z ≫ π') ≫ e.hom = z ≫ (π' ≫ e.hom) :=
-    Category.assoc z π' e.hom
-  let ιK : K.cycles i ⟶ P.homology i := K.iCycles i
-  have hCycle : z ≫ (π' ≫ e.hom) = z ≫ ιK :=
-    congrArg (fun t : K.cycles i ⟶ P.homology i => z ≫ t) he
-  have hNative : z ≫ ιK = P.iCycles i ≫ q.f i := hz
-  have hLast : π = π ≫ 𝟙 (P.homology i) := (Category.comp_id π).symm
-  exact hFirst.trans (hMap.trans (hAssoc.trans
-    (hCycle.trans (hNative.trans (hq.trans hLast)))))
+        (homologyZeroComplexHomologyIso P i).hom = 𝟙 (P.homology i) :=
+  homologyMap_hom_eq_id_of_iCycles (homologyProjection P hI) i (iCycles_homologyProjection_f P hI i)
 
 /--
 Let P be a complex of shape c in an abelian category C. Assume the image of P.d i (c.next i)
