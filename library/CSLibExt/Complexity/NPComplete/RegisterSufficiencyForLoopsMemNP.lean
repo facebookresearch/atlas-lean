@@ -10,15 +10,15 @@ module
 
 public import CSLibExt.Complexity.NPComplete.RegisterSufficiencyForLoopsDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.MapFirst
+import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolyTimeKit.NatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import Mathlib.Data.List.Chain
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.Nat.ModEq
 
@@ -36,12 +36,10 @@ must fit end to end within one period, in one of the two cyclic orders.
 
 namespace MetaMathlibExt.Complexity.NPComplete.RegisterSufficiencyForLoops
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MinimumEquivalentDigraph (length_encode_list_le size_decodeNat_le)
-open ResourceConstrainedScheduling (polyAddEq)
+open BitstringEncoding DecodedInputTests
+open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolyTimeKit
+open Decoded (listSize list_bound)
+open GraphColoring.Verification.Top (decode_delimit_append)
 
 /-! ### Certifying a remainder using short addition lists -/
 
@@ -184,33 +182,7 @@ private theorem sound {i : RegisterSufficiencyForLoopsInstance} {C : Certificate
 
 /-! ### A short certificate for every feasible, well-formed instance -/
 
-private theorem input_bounds {x : List Bool} {i : RegisterSufficiencyForLoopsInstance}
-    (hx : bitDecode x = some i) (m : ℕ) (hm : m = x.length + 1) :
-    i.1.size ≤ m ∧ i.2.2.size ≤ m ∧ i.2.1.length ≤ m ∧
-    ∀ u ∈ i.2.1, u.1.size ≤ m ∧ u.2.size ≤ m := by
-  obtain ⟨N, V, K⟩ := i
-  obtain ⟨n, r, rfl, hn, hr⟩ := decoded_pair_parts hx
-  obtain ⟨v, k, rfl, hv, hk⟩ := decoded_pair_parts hr
-  have bound {a : ℕ} {p : List Bool} (h : bitDecode p = some a) : a.size ≤ p.length + 1 :=
-    (show decodeNat p = a from Option.some.inj h) ▸ size_decodeNat_le p
-  have hN := bound hn
-  have hK := bound hk
-  have hV := decoded_list_length_le hv
-  simp only [List.length_append, length_delimit] at hm
-  dsimp only
-  refine ⟨by omega, by omega, by omega, fun u hu => ?_⟩
-  let cost := fun z : ℕ × ℕ => max z.1.size z.2.size - 1
-  have hs := sum_le_of_decode cost (fun p z hz => by
-    obtain ⟨s, t, rfl, h₁, h₂⟩ := decoded_pair_parts hz
-    have := bound h₁
-    have := bound h₂
-    simp only [cost, List.length_append, length_delimit]
-    omega) hv
-  have h := (List.le_sum_of_mem (List.mem_map_of_mem (f := cost) hu)).trans hs
-  unfold cost at h
-  omega
-
-private def rowBound (m : ℕ) := 22 * m + 20 + (2 * m + 1) ^ 2
+private def rowBound {R : Type} [Semiring R] (m : R) := 22 * m + 20 + (2 * m + 1) ^ 2
 
 private theorem short_entry {N K j c m : ℕ} {u : ℕ × ℕ} (hn : 0 < N) (hu : 0 < u.2)
     (hj : j < m) (hc : c < K) (hN : N.size ≤ m) (hK : K.size ≤ m)
@@ -229,29 +201,25 @@ private theorem short_entry {N K j c m : ℕ} {u : ℕ × ℕ} (hn : 0 < N) (hu 
   have hj' : (j + 1).size ≤ m := Nat.size_le.mpr (lt_of_le_of_lt hj Nat.lt_two_pow_self)
   have hc' := (Nat.size_le_size hc.le).trans hK
   have hr' := (Nat.size_le_size hr.le).trans hN
-  have add (b : ℕ) (h : b.size ≤ m) : (r + b).size ≤ m + 1 := by
-    have := Nat.size_le.mp hr'
-    have := Nat.size_le.mp h
-    rw [Nat.size_le, pow_succ]
-    omega
-  have hend := add u.2 h₂
-  have hnext := add N hN
-  change (delimit (delimit (bitEncode (j + 1)) ++ (delimit (bitEncode c) ++
-    (delimit (bitEncode r) ++ (delimit (bitEncode (r + u.2)) ++ bitEncode (r + N))))) ++
-    bitEncode D).length ≤ _
-  simp only [rowBound, pow_two, List.length_append, length_delimit,
-    BinaryNatEncoding.length_bitEncode]
+  have hend := size_add_le r u.2
+  have hnext := size_add_le r N
+  simp only [rowBound, pow_two, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   omega
 
-private theorem complete {x : List Bool} {i : RegisterSufficiencyForLoopsInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hf : RegisterSufficiencyForLoopsFeasible i) :
-    ∃ C : Certificate, Accepted i C ∧
-      (bitEncode C).length ≤ (x.length + 1) * (2 * rowBound (x.length + 1) + 1) := by
+private theorem complete {i : RegisterSufficiencyForLoopsInstance} {m : ℕ}
+    (hm : (bitEncode i).length ≤ m) (hw : WellFormed i)
+    (hf : RegisterSufficiencyForLoopsFeasible i) :
+    ∃ C : Certificate, Accepted i C ∧ (bitEncode C).length ≤ listSize m (rowBound m) := by
   obtain ⟨hn, hv, hk⟩ := hw
   obtain ⟨f, h⟩ := hf
-  obtain ⟨hN, hK, hl, hs⟩ := input_bounds hx (x.length + 1) rfl
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hm
+  have hl : i.2.1.length ≤ m := (length_le_length_bitEncode _).trans (by omega)
+  have hs (u : ℕ × ℕ) (hu : u ∈ i.2.1) : u.1.size ≤ m ∧ u.2.size ≤ m := by
+    have h := length_bitEncode_le_of_mem hu
+    rw [BinaryNatEncoding.bitEncode_pair_nat_length] at h
+    omega
   choose E he ht hc hb using fun j : Fin i.2.1.length =>
-    short_entry hn (hv _ (i.2.1.get_mem j)) (j.isLt.trans_le hl) (f j).isLt hN hK
+    short_entry hn (hv _ (i.2.1.get_mem j)) (j.isLt.trans_le hl) (f j).isLt (by omega) (by omega)
       (hs _ (i.2.1.get_mem j)).1 (hs _ (i.2.1.get_mem j)).2
   refine ⟨List.ofFn E, ⟨hn, hk, ?_, ?_, ?_⟩, ?_⟩
   · apply List.forall₂_of_length_eq_of_get (by simp)
@@ -275,287 +243,103 @@ private theorem complete {x : List Bool} {i : RegisterSufficiencyForLoopsInstanc
       · exact .inl (gap_of_disjoint hn hj hl' ho le)
       · exact .inr (gap_of_disjoint hn hl' hj (fun h' => ho (swap_overlap h')) le)
     · exact .inr (.inl (by rw [hc, hc]; exact fun eq => heq (Fin.ext eq)))
-  · apply (length_encode_list_le _ _ (List.forall_mem_ofFn_iff.mpr hb)).trans
-    rw [List.length_ofFn]
-    exact Nat.mul_le_mul_right _ hl
+  · exact list_bound (by simpa using hl) (List.forall_mem_ofFn_iff.mpr hb)
 
-/-! ### Checking the original frames, including noncanonical binary payloads -/
+/-! ### Checking the decoded certificate -/
 
-private abbrev Bits := List Bool
-
-private def header (e : Bits) : Header :=
-  let p := firstFrame e
-  let q := afterFrame p
-  let r := afterFrame q
-  let t := afterFrame r
-  (decodeNat (firstFrame p), decodeNat (firstFrame q), decodeNat (firstFrame r),
-    decodeNat (firstFrame t), decodeNat (afterFrame t))
-
-private def parent (c a : Bits) : Bool :=
-  let d := decodeNat (afterFrame c)
-  decide (decodeNat a < d) && (decide (decodeNat a + decodeNat a = d) ||
-    decide (decodeNat a + decodeNat (firstFrame c) = d))
-
-private def supportedRaw (c d : Bits) : Bool :=
-  decide (decodeNat d = decodeNat []) || anyF parent (delimit (firstFrame c) ++ d) (afterFrame c)
-
-private def reaches (c d : Bits) : Bool :=
-  decide (decodeNat (firstFrame c) + decodeNat d = decodeNat (afterFrame c))
-
-private def validRaw (x u e : Bits) : Bool :=
-  let p := header e
-  let n := firstFrame x
-  let D := afterFrame e
-  decide (decodeNat [] < decodeNat (afterFrame u)) && decide (decodeNat [] < p.1) &&
-    decide (p.2.1 < decodeNat (afterFrame (afterFrame x))) && decide (p.2.2.1 < decodeNat n) &&
-    decide (p.2.2.1 + decodeNat (afterFrame u) = p.2.2.2.1) &&
-    decide (p.2.2.1 + decodeNat n = p.2.2.2.2) &&
-    allF supportedRaw (delimit n ++ D) D &&
-    anyF reaches (delimit (firstFrame (afterFrame (afterFrame (firstFrame e)))) ++ firstFrame u) D
+private def validB (N K : ℕ) (u : ℕ × ℕ) (e : Entry) : Bool :=
+  let p := e.1
+  let D := e.2
+  decide (0 < u.2) && decide (0 < p.1) && decide (p.2.1 < K) && decide (p.2.2.1 < N) &&
+    decide (p.2.2.1 + u.2 = p.2.2.2.1) && decide (p.2.2.1 + N = p.2.2.2.2) &&
+    (D.all fun d => decide (d = 0) || D.any fun a => decide (a < d) &&
+      (decide (a + a = d) || decide (a + N = d))) &&
+    D.any fun d => decide (p.2.2.1 + d = u.1)
 
 private def fitsB (p q : Header) : Bool :=
   !decide (q.2.2.1 < p.2.2.2.1) && !decide (p.2.2.2.2 < q.2.2.2.1)
 
-private def pairRaw (e f : Bits) : Bool :=
-  let p := header e
-  let q := header f
+private def pairB (p q : Header) : Bool :=
   decide (p.1 = q.1) || !decide (p.2.1 = q.2.1) || fitsB p q || fitsB q p
 
--- The sentinel with tag zero both starts and terminates the scan of adjacent tags.
-private def sentinel : Entry := ((0, 0, 0, 0, 0), [])
+private theorem pairB_iff (p q : Header) : pairB p q = true ↔ Compatible p q := by
+  simp [pairB, fitsB, Compatible, Fits, or_assoc]
 
-private def stepRaw (_c e f : Bits) : Bool :=
-  decide ((header f).1 = decodeNat []) || decide ((header e).1 < (header f).1)
+private abbrev Context := RegisterSufficiencyForLoopsInstance × Certificate
 
-private def checkRaw (x w : Bits) : Bool :=
-  decide (decodeNat [] < decodeNat (firstFrame x)) &&
-    decide (decodeNat [] < decodeNat (afterFrame (afterFrame x))) &&
-    all2 validRaw x (firstFrame (afterFrame x)) w &&
-    all2 stepRaw [] (delimit (bitEncode sentinel) ++ w) (w ++ delimit (bitEncode sentinel)) &&
-    allF (fun W e => allF pairRaw e W) w w
+-- Zip each variable with its witness, and compare tags of consecutive entries.
+private def check (p : Context) : Bool :=
+  let i := p.1
+  let C := p.2
+  decide (0 < i.1) && decide (0 < i.2.2) && decide (i.2.1.length = C.length) &&
+    ((i.2.1.zip C).all fun z => validB i.1 i.2.2 z.1 z.2) &&
+    ((C.dropLast.zip C.tail).all fun z => decide (z.1.1.1 < z.2.1.1)) &&
+    C.all fun e => C.all fun f => pairB e.1 f.1
 
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := RegisterSufficiencyForLoopsInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
+private theorem polyCheck : PolyRaw check := by
+  have rows : PolyRaw (fun p : Context => p.1.2.1.zip p.2) :=
+    (PolyRaw.pair (by fun_prop) PolyRaw.snd).comp PolyRaw.zip
+  have tags : PolyRaw (fun p : Context => p.2.dropLast.zip p.2.tail) := by
+    simp only [List.dropLast_eq_take, ← List.drop_one]
+    exact (PolyRaw.pair (by fun_prop) (by fun_prop)).comp PolyRaw.zip
+  have valid := PolyRaw.all_comp (p := fun p z => validB p.1.1 p.1.2.2 z.1 z.2) rows
+    (by unfold validB; fun_prop)
+  have ordered := PolyRaw.all_comp (p := fun _ z => decide (z.1.1.1 < z.2.1.1)) tags (by fun_prop)
+  unfold check pairB fitsB
+  exact PolyRaw.and_comp (PolyRaw.and_comp (PolyRaw.and_comp (by fun_prop) valid) ordered)
+    (by fun_prop)
 
-private theorem header_eq {p : Bits} {e : Entry} (h : bitDecode p = some e) : header p = e.1 := by
-  obtain ⟨h₁, -⟩ := decode_pair_fields h
-  obtain ⟨ha, h₂⟩ := decode_pair_fields h₁
-  obtain ⟨hb, h₃⟩ := decode_pair_fields h₂
-  obtain ⟨hc, h₄⟩ := decode_pair_fields h₃
-  obtain ⟨hd, he⟩ := decode_pair_fields h₄
-  exact Prod.ext (Option.some.inj ha) (Prod.ext (Option.some.inj hb)
-    (Prod.ext (Option.some.inj hc) (Prod.ext (Option.some.inj hd) (Option.some.inj he))))
+private theorem check_iff (i : RegisterSufficiencyForLoopsInstance) (C : Certificate) :
+    check (i, C) = true ↔ Accepted i C := by
+  have hv (u : ℕ × ℕ) (e : Entry) : validB i.1 i.2.2 u e = true ↔ Valid i.1 i.2.2 u e := by
+    simp only [validB, Valid, Supported, List.all_eq_true, List.any_eq_true,
+      Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, and_assoc]
+  have : Trans Tagged Tagged Tagged := ⟨fun h₁ h₂ => Nat.lt_trans h₁ h₂⟩
+  rw [Accepted, ← List.isChain_iff_pairwise, List.isChain_iff_forall₂]
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, hv, pairB_iff,
+    List.forall₂_iff_zip, List.length_dropLast, List.length_tail, true_and, Prod.forall,
+    Tagged, and_assoc]
 
-private theorem supportedRaw_iff {p : Bits} {D : List ℕ} (h : bitDecode p = some D) (n : Bits) :
-    allF supportedRaw (delimit n ++ p) p = true ↔ Supported (decodeNat n) D := by
-  let test := fun d a : ℕ => decide (a < d) && (decide (a + a = d) || decide (a + decodeNat n = d))
-  rw [allF_decode (Q := fun d => decide (d = 0) || D.any (test d)) h (fun b d hd => by
-    rw [supportedRaw, firstFrame_delimit, afterFrame_delimit,
-      anyF_decode (Q := test d) h (fun a l ha => by
-        simp only [parent, test, firstFrame_delimit, afterFrame_delimit, Option.some.inj ha,
-          Option.some.inj hd]), Option.some.inj hd]
-    rfl)]
-  simp only [Supported, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true,
-    test, Bool.and_eq_true]
+-- Bit-string entry points for the executable verifier tests.
+private abbrev Bits := List Bool
 
-private theorem validRaw_iff {x u e : Bits} {i : RegisterSufficiencyForLoopsInstance}
-    {v : ℕ × ℕ} {a : Entry} (hx : bitDecode x = some i) (hu : bitDecode u = some v)
-    (he : bitDecode e = some a) : validRaw x u e = true ↔ Valid i.1 i.2.2 v a := by
-  obtain ⟨hn, hr⟩ := decode_pair_fields hx
-  obtain ⟨-, hk⟩ := decode_pair_fields hr
-  obtain ⟨hs, ht⟩ := decode_pair_fields hu
-  obtain ⟨-, hd⟩ := decode_pair_fields he
-  have hres : decodeNat (firstFrame (afterFrame (afterFrame (firstFrame e)))) = a.1.2.2.1 :=
-    congrArg (fun z : Header => z.2.2.1) (header_eq he)
-  unfold validRaw
-  dsimp only
-  rw [anyF_decode (Q := fun d => decide (a.1.2.2.1 + d = v.1)) hd (fun b d hb => by
-    rw [reaches, firstFrame_delimit, afterFrame_delimit, hres, Option.some.inj hb,
-      Option.some.inj hs])]
-  simp only [header_eq he, Bool.and_eq_true, decide_eq_true_eq, supportedRaw_iff hd,
-    Option.some.inj hn, Option.some.inj hk, Option.some.inj ht, List.any_eq_true,
-    show decodeNat [] = 0 from rfl, Valid, and_assoc]
+private def pairRaw (p q : Bits) : Bool :=
+  (bitDecode (α := Entry × Entry) (delimit p ++ q)).elim false fun z => pairB z.1.1 z.2.1
 
 private theorem pairRaw_iff {p q : Bits} {e f : Entry} (he : bitDecode p = some e)
     (hf : bitDecode q = some f) : pairRaw p q = true ↔ Compatible e.1 f.1 := by
-  simp [pairRaw, header_eq he, header_eq hf, fitsB, Compatible, Fits, or_assoc]
+  simp [pairRaw, decode_delimit_append, he, hf, pairB_iff]
 
-private theorem all2_iff {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {P : Bits → Bits → Bits → Bool} {c x y : Bits} {as : List α} {bs : List β}
-    (hx : bitDecode x = some as) (hy : bitDecode y = some bs) (R : α → β → Prop)
-    (h : ∀ p q a b, bitDecode p = some a → bitDecode q = some b → (P c p q = true ↔ R a b)) :
-    all2 P c x y = true ↔ List.Forall₂ R as bs := by
-  classical
-  rw [all2_decode (Q := fun a b => decide (R a b)) hx hy (fun p q a b hp hq => by
-    rw [Bool.eq_iff_iff, decide_eq_true_eq, h p q a b hp hq]), List.forall₂_iff_zip]
-  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Prod.forall]
-
-private theorem append_sentinel {w : Bits} {C : Certificate} (hw : bitDecode w = some C) :
-    bitDecode (w ++ delimit (bitEncode sentinel)) = some (C ++ [sentinel]) := by
-  change (undelimitBlocks w).bind (List.mapM bitDecode) = some C at hw
-  obtain ⟨ps, hp, hm⟩ := Option.bind_eq_some_iff.mp hw
-  have he : w ++ delimit (bitEncode sentinel) =
-      ((ps ++ [bitEncode sentinel]).map delimit).flatten := by
-    simp [blocks_decode_sound hp]
-  rw [he]
-  change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-  rw [undelimitBlocks_flatten_delimit]
-  change (ps ++ [bitEncode sentinel]).mapM bitDecode = some (C ++ [sentinel])
-  simp [List.mapM_append, hm, bitDecode_bitEncode]
-
-private def Next (p q : Entry) : Prop := q.1.1 = 0 ∨ Tagged p q
-
-private theorem tags_iff {N K : ℕ} {V : List (ℕ × ℕ)} {C : Certificate}
-    (hv : List.Forall₂ (Valid N K) V C) :
-    List.Forall₂ Next (sentinel :: C) (C ++ [sentinel]) ↔ C.Pairwise Tagged := by
-  have step (p : Entry) : List.Forall₂ Next (p :: C) (C ++ [sentinel]) ↔
-      (p :: C).IsChain Tagged := by
-    induction hv generalizing p with
-    | nil => simp [Next, sentinel]
-    | @cons v e V C he _ ih =>
-      have hne : e.1.1 ≠ 0 := ne_of_gt he.2.1
-      rw [List.cons_append, List.forall₂_cons, List.isChain_cons_cons, ih]
-      simp [Next, hne]
-  have pos : ∀ e ∈ C, Tagged sentinel e := by
-    clear step
-    induction hv with
-    | nil => simp
-    | cons he _ ih => exact List.forall_mem_cons.mpr ⟨he.2.1, ih⟩
-  have : Trans Tagged Tagged Tagged := ⟨fun h₁ h₂ => Nat.lt_trans h₁ h₂⟩
-  rw [step, List.isChain_iff_pairwise, List.pairwise_cons, and_iff_right pos]
+private def verify (q : Bits × Bits) : Bool :=
+  (bitDecode (α := RegisterSufficiencyForLoopsInstance) q.1).isSome &&
+    (bitDecode (α := Certificate) q.2).isSome &&
+    (bitDecode (delimit q.1 ++ q.2)).elim false check
 
 private theorem checkRaw_iff {x w : Bits} {i : RegisterSufficiencyForLoopsInstance}
     {C : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some C) :
-    checkRaw x w = true ↔ Accepted i C := by
-  obtain ⟨hn, hr⟩ := decode_pair_fields hx
-  obtain ⟨hv, hk⟩ := decode_pair_fields hr
-  have hw' : bitDecode (delimit (bitEncode sentinel) ++ w) = some (sentinel :: C) := by
-    rw [decode_list_delimit, bitDecode_bitEncode, hw]
-    rfl
-  have pairs : allF (fun W e => allF pairRaw e W) w w = true ↔
-      ∀ e ∈ C, ∀ f ∈ C, Compatible e.1 f.1 := by
-    classical
-    rw [allF_decode (Q := fun e => C.all (fun f => decide (Compatible e.1 f.1))) hw
-      (fun p e hp => by
-        rw [allF_decode (Q := fun f => decide (Compatible e.1 f.1)) hw (fun q f hq => by
-          rw [Bool.eq_iff_iff, decide_eq_true_eq, pairRaw_iff hp hq])])]
-    simp only [List.all_eq_true, decide_eq_true_eq]
-  simp only [checkRaw, Bool.and_eq_true, decide_eq_true_eq, Option.some.inj hn, Option.some.inj hk,
-    show decodeNat [] = 0 from rfl, pairs, Accepted, and_assoc]
-  rw [all2_iff hv hw (Valid i.1 i.2.2) (fun _ _ _ _ hu he => validRaw_iff hx hu he),
-    all2_iff hw' (append_sentinel hw) Next (fun _ _ _ _ hp hq => by
-      simp only [stepRaw, header_eq hp, header_eq hq, Bool.or_eq_true, decide_eq_true_eq,
-        show decodeNat [] = 0 from rfl, Next, Tagged])]
-  by_cases h : List.Forall₂ (Valid i.1 i.2.2) i.2.1 C
-  · rw [tags_iff h]
-  · simp [h]
-
-/-! ### Polynomial running time -/
-
-private theorem polyValid : IsPolyTime fun s => validRaw (firstFrame s)
-    (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have Z := polyConst []
-  have hp : IsPolyTime fun s => parent (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatLt A (F.comp A)) (combine Bool.or
-      (polyAddEq A A (F.comp A)) (polyAddEq A (F.comp F) (F.comp A)))
-  have hs : IsPolyTime fun s => supportedRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatEq A Z) (polyAnyF hp (polyPack (F.comp F) A) (F.comp A))
-  have hr : IsPolyTime fun s => reaches (firstFrame s) (afterFrame s) :=
-    polyAddEq (F.comp F) A (F.comp A)
-  have n := F.comp F
-  have k := (F.comp A).comp A
-  have u := A.comp F
-  have e := A.comp A
-  have p := e.comp F
-  have q := p.comp A
-  have r := q.comp A
-  have t := r.comp A
-  have D := e.comp A
-  have pos := combine Bool.and (polyNatLt Z (u.comp A)) (polyNatLt Z (p.comp F))
-  have bounds := combine Bool.and (combine Bool.and pos (polyNatLt (q.comp F) k))
-    (polyNatLt (r.comp F) n)
-  have sums := combine Bool.and (combine Bool.and bounds (polyAddEq (r.comp F) (u.comp A)
-    (t.comp F))) (polyAddEq (r.comp F) n (t.comp A))
-  exact combine Bool.and (combine Bool.and sums (polyAllF hs (polyPack n D) D))
-    (polyAnyF hr (polyPack (r.comp F) (u.comp F)) D)
-
-private theorem polyPairRaw : IsPolyTime fun s => pairRaw (firstFrame s) (afterFrame s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have p := F.comp F
-  have q := A.comp F
-  have r := (p.comp A).comp A
-  have t := (q.comp A).comp A
-  have tags := polyNatEq (p.comp F) (q.comp F)
-  have colors := polyNatEq ((p.comp A).comp F) ((q.comp A).comp F)
-  have fwd := combine Bool.and (polyNotB (polyNatLt (t.comp F) ((r.comp A).comp F)))
-    (polyNotB (polyNatLt ((r.comp A).comp A) ((t.comp A).comp F)))
-  have rev := combine Bool.and (polyNotB (polyNatLt (r.comp F) ((t.comp A).comp F)))
-    (polyNotB (polyNatLt ((t.comp A).comp A) ((r.comp A).comp F)))
-  exact combine Bool.or (combine Bool.or (combine Bool.or tags (polyNotB colors)) fwd) rev
-
-private theorem polyCheck {X W : Bits → Bits} (hx : IsPolyTime X) (hw : IsPolyTime W) :
-    IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have Z := polyConst []
-  have left := ((A.comp F).comp F).comp F
-  have right := ((A.comp A).comp F).comp F
-  have step : IsPolyTime fun s => stepRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) := combine Bool.or (polyNatEq right Z) (polyNatLt left right)
-  have scan := polyAll2 step Z (polyPack (polyConst (bitEncode sentinel)) hw)
-    (StreamScan.polyAppend hw (polyConst (delimit (bitEncode sentinel))))
-  have pairs := polyAllF (P := fun w e => allF pairRaw e w) (polyAllF polyPairRaw A F) hw hw
-  have pos := combine Bool.and (polyNatLt Z (hx.comp F)) (polyNatLt Z ((hx.comp A).comp A))
-  have rows := polyAll2 polyValid hx ((hx.comp A).comp F) hw
-  exact combine Bool.and (combine Bool.and (combine Bool.and pos rows) scan) pairs
-
-private theorem polyVerify : IsPolyTime verify := by
-  have nat := polyDecodable_nat
-  have nn := polyDecodable_prod nat nat
-  have inst : PolyDecodable RegisterSufficiencyForLoopsInstance :=
-    polyDecodable_prod nat (polyDecodable_prod (polyDecodable_list nn) nat)
-  have hdr : PolyDecodable Header :=
-    polyDecodable_prod nat (polyDecodable_prod nat (polyDecodable_prod nat nn))
-  have cert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod hdr (polyDecodable_list nat))
-  have unpack : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have x := polyFirstFrame.comp unpack
-  have w := polyAfterFrame.comp unpack
-  refine polyFromRaw (combine Bool.and (combine Bool.and (inst _ x) (cert _ w))
-    (polyCheck x w)) ?_
-  rintro ⟨a, b⟩
-  rw [show bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
+    (bitDecode (delimit x ++ w)).elim false check = true ↔ Accepted i C := by
+  simp [decode_delimit_append, hx, hw, check_iff]
 
 /-- **REGISTER SUFFICIENCY FOR LOOPS belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem registerSufficiencyForLoops_mem_NP :
     registerSufficiencyForLoopsDec ∈ Cslib.Complexity.NP := by
-  classical
-  let m : Polynomial ℕ := Polynomial.X + 1
-  let b := Polynomial.C 22 * m + Polynomial.C 20 + (Polynomial.C 2 * m + 1) ^ 2
-  refine ⟨m * (Polynomial.C 2 * b + 1), verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := RegisterSufficiencyForLoopsInstance) x with
-  | none => simp [registerSufficiencyForLoopsDec, hx, verify]
-  | some i =>
-    simp only [registerSufficiencyForLoopsDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨C, ha, hl⟩ := complete hx hw hf
-      refine ⟨bitEncode C, ?_, ?_⟩
-      · simpa [m, b, rowBound] using hl
-      · simp only [verify, hx, bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-        exact (checkRaw_iff hx (bitDecode_bitEncode C)).mpr ha
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
-      | some C =>
-        simp only [verify, hx, hw, Option.isSome_some, Bool.true_and] at hv
-        exact sound ((checkRaw_iff hx hw).mp hv)
+  obtain ⟨_, hp, he⟩ := Decodable.canon (α := RegisterSufficiencyForLoopsInstance)
+  obtain ⟨m, hm⟩ := hp.length_bound
+  refine mem_NP_of_checks (check := Accepted)
+    (good := fun i => WellFormed i ∧ RegisterSufficiencyForLoopsFeasible i)
+    (fun _ h => h.comp (Decodable.isSome (α := RegisterSufficiencyForLoopsInstance)))
+    (fun _ h => h.comp (Decodable.isSome (α := Certificate))) (listSize m (rowBound m))
+    (fun x => ?_) ?_ (fun _ _ h => sound h) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := RegisterSufficiencyForLoopsInstance) x <;>
+      simp [registerSufficiencyForLoopsDec, hx]
+  · refine ⟨_, polyDecodeThen polyCheck.isPolyTime false, ?_⟩
+    rintro s ⟨i, C⟩ h
+    obtain ⟨x, w, rfl, hx, hw⟩ := decoded_pair_parts h
+    exact checkRaw_iff hx hw
+  · have hi := hm x
+    rw [he x i hx] at hi
+    obtain ⟨C, ha, hl⟩ := complete hi hg.1 hg.2
+    exact ⟨C, ha, by simpa [listSize, rowBound] using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.RegisterSufficiencyForLoops
