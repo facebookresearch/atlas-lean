@@ -8,7 +8,7 @@ Let $F : \{0, 1\}^{\mathbb{Z}} \to \{0, 1\}^{\mathbb{Z}}$ be a one-dimensional [
 
 ## Expansion
 
-A good expansion adds, from a settling source, pages for two missing direct prerequisites of the proof: the undecidability of nilpotency for one-dimensional cellular automata that have a spreading state, the problem that the proof reduces (Theorem 2.2, p. 4); and a version of Lemma 4.1 giving two nonsurjective binary automata with a common quiescent state, which the construction requires (p. 8).
+A good expansion adds pages for two missing direct prerequisites of the proof. The first, from a settling source, is the undecidability of nilpotency for one-dimensional cellular automata that have a spreading state, the problem that the proof reduces (Theorem 2.2, p. 4), which the source derives from Kari's proof of the [undecidability of nilpotency](../nilpotency-of-cellular-automata-is-undecidable.md). The second, an own result from the source's proof of Lemma 4.1 (p. 8), is a version of that lemma giving two nonsurjective binary automata with a common quiescent state, which the construction requires.
 
 ## Depends on
 
