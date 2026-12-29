@@ -99,18 +99,6 @@ public theorem_wanted catalogue_poincare_lower_bound {n : ℕ} (hn : 0 < n)
     ENNReal.ofReal (1 / Real.pi) * inverseCheegerConstant μ ^ 2 ≤
       smoothPoincareConstant μ
 
-/-- **Lower Poincaré–Cheeger comparison with coefficient 1/9.** Let $n \ge 1$ and let $\mu$ be an
-isotropic log-concave probability measure on $\mathbb{R}^n$, with inverse Cheeger constant
-$\psi(\mu) \in [0, \infty]$ and smooth Poincaré constant $C_P(\mu) \in [0, \infty]$. Then
-$\frac{1}{9} \psi(\mu)^2 \le C_P(\mu)$.
-
-Source: Klartag, arXiv:2303.14938v1, equation comparing `psi` and `C_P`.
-The locally Lipschitz-to-smooth approximation remains part of the requested proof. -/
-public theorem_wanted klartag2023_poincare_lower_bound {n : ℕ} (hn : 0 < n)
-    {μ : Measure (EuclideanSpace ℝ (Fin n))} (hμ : IsIsotropicLogConcave μ) :
-    ENNReal.ofReal (1 / 9) * inverseCheegerConstant μ ^ 2 ≤
-      smoothPoincareConstant μ
-
 /-- **Dimensional KLS constant versus thin-shell variance, up to a squared logarithm.** Let
 $\Sigma \in [0, \infty]$ be the thin-shell variance constant: the supremum, over all dimensions
 $m \ge 1$ and all isotropic log-concave probability measures $\mu$ on $\mathbb{R}^m$, of
