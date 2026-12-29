@@ -64,11 +64,11 @@ theorem integral_exp_neg_mul_pow_Ioi (n : ℕ) :
         (Real.Gamma_eq_integral (s := (n : ℝ) + 1) (by positivity)).symm
     _ = (n.factorial : ℝ) := Real.Gamma_nat_eq_factorial n
 
-/-- **Positivity of $\sin |\arg z|$ in the outer sector.** Let $z \ne 0$ be a complex number with
-$\pi/2 \le |\arg z| < \pi$, where $\arg z \in (-\pi, \pi]$ is the principal argument. Then
-$\sin |\arg z| > 0$. -/
+/-- **Positivity of $\sin |\arg z|$ in the outer sector.** Let $z$ be a complex number with
+$\pi/2 \le |\arg z| < \pi$, where $\arg z \in (-\pi, \pi]$ is the principal argument (which
+already implies $z \ne 0$). Then $\sin |\arg z| > 0$. -/
 lemma outer_sector_sin_abs_arg_pos
-    (z : ℂ) (_hz : z ≠ 0) (hargLower : Real.pi / 2 ≤ |z.arg|)
+    (z : ℂ) (hargLower : Real.pi / 2 ≤ |z.arg|)
     (hargUpper : |z.arg| < Real.pi) :
     0 < Real.sin |z.arg| := by
   exact Real.sin_pos_of_pos_of_lt_pi
@@ -102,7 +102,7 @@ theorem integral_remainder_bound
           (Real.exp (-t) : ℂ) * (t : ℂ)^2 / ((t : ℂ) + z)‖
       ≤ (Real.sin |z.arg|)⁻¹ * ‖e1AsymptoticTerm 2 z hz‖ := by
   have hs : 0 < Real.sin |z.arg| :=
-    outer_sector_sin_abs_arg_pos z hz hargLower hargUpper
+    outer_sector_sin_abs_arg_pos z hargLower hargUpper
   have hzn : 0 < ‖z‖ := norm_pos_iff.mpr hz
   have hd : 0 < ‖z‖ * Real.sin |z.arg| := mul_pos hzn hs
   have hg : MeasureTheory.IntegrableOn

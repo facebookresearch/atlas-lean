@@ -51,8 +51,9 @@ Then $J_\lambda$ and $A_\lambda$ are bounded operators on $X$, $\|J_\lambda\| \l
 approximations $A_\lambda$ commute with each other. For $x \in D(A)$,
 $$\|J_\lambda x - x\| \le \frac{\|A x\|}{\lambda}, \qquad A_\lambda x = J_\lambda A x.$$
 Consequently, $J_\lambda x \to x$ for every $x \in X$, and $A_\lambda x \to A x$ for every
-$x \in D(A)$, in norm as $\lambda \to \infty$. The completeness of $X$ and the closedness of $A$ are
-part of the statement; the proof uses neither.
+$x \in D(A)$, in norm as $\lambda \to \infty$. The source states the result for a closed operator
+$A$ on a Banach space $X$; the extension without assuming $A$ closed is derived here (completeness
+of $X$ is kept in the typeclass context).
 
 Here the resolvent is a family $R_\lambda$ of maps $X \to X$ into $D(A)$ that invert
 $\lambda I - A$ on both sides, and $\|R_\lambda\| \le 1 / \lambda$ is the bound
@@ -62,7 +63,7 @@ Source: [A. Pazy, *Semigroups of Linear Operators and Applications to Partial Di
 Equations* (Chapter 1, §1.3, Lemmas 3.2 and 3.3 and
 equation (3.9)) (not read; unverified)][pazy1983semigroups]. -/
 theorem yosida_approximation {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    [_hX : CompleteSpace X] (A : X →ₗ.[ℝ] X) (_hA : A.IsClosed) (hdense : Dense (A.domain : Set X))
+    [_hX : CompleteSpace X] (A : X →ₗ.[ℝ] X) (hdense : Dense (A.domain : Set X))
     (R : ℝ → X → X) (hR_mem : ∀ r > 0, ∀ x, R r x ∈ A.domain)
     (hR_right : ∀ (r : ℝ) (hr : 0 < r) (x : X), r • R r x - A ⟨R r x, hR_mem r hr x⟩ = x)
     (hR_left : ∀ r > 0, ∀ y : A.domain, R r (r • (y : X) - A y) = y)

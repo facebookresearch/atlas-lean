@@ -61,14 +61,13 @@ different from each other, and independent of $t$. Then $\beta = 0$. Writing $\x
 and $\varphi(\xi) = u(\xi, 1)$, the profile satisfies
 $$\varphi''(\xi) = -\tfrac12 \xi \varphi'(\xi), \qquad
 \varphi(\xi) = A \operatorname{erf}(\xi / 2) + B$$
-for real constants $A \ne 0$ and $B$. The differentiability of $u$ in $t$ is part of the
-statement; the proof does not use it, since self-similarity already gives it.
+for real constants $A \ne 0$ and $B$. Differentiability of $u$ in $t$ is not assumed separately,
+since self-similarity and $C^2$ regularity in $x$ already imply it.
 
 Source: [V. Ivrii, *Partial Differential Equations* (Appendix 3.B, Example 3.B.1, Condition 3.B.1
 and (3.B.5), p. 116) (not read; unverified)][ivrii2021pde]. -/
 theorem heat_similarity_profile {u : ℝ → ℝ → ℝ} {β : ℝ}
     (hux : ∀ t > 0, ContDiff ℝ 2 (fun x => u x t))
-    (_hut : ∀ x, ∀ t > 0, DifferentiableAt ℝ (fun τ => u x τ) t)
     (heq : ∀ x, ∀ t > 0,
       deriv (fun τ => u x τ) t = deriv (fun y => deriv (fun y' => u y' t) y) x)
     (hself : ∀ s > 0, ∀ x, ∀ t > 0, u x t = s ^ β * u (s * x) (s ^ 2 * t))
