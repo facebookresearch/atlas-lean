@@ -2,13 +2,17 @@
 
 **Proposition.** Let $F$ be a cellular automaton on $A^{\mathbb M^d}$ and $G$ one on $B^{\mathbb M^d}$, with $\mathbb M = \mathbb N$ or $\mathbb Z$. If $(B^{\mathbb M^d}, G)$ is a factor or a subsystem of $(A^{\mathbb M^d}, F)$, then $h(B^{\mathbb M^d}, G) \le h(A^{\mathbb M^d}, F)$. Consequently, conjugate cellular automata have the same entropy. Factors, subsystems, conjugacy and the topological entropy $h$ are as in [homomorphisms, conjugacy and entropy of cellular automata](homomorphisms-conjugacy-and-entropy-of-cellular-automata.md).
 
+## Expansion
+
+A good expansion adds and links the pages that a proof of the proposition needs. The source states the proposition as a basic property of entropy, without a proof, and credits Proposition 2.88 of Kůrka's book (p. 4), which was not read here.
+
 ## Depends on
 
 - [Homomorphisms, conjugacy and entropy of cellular automata](homomorphisms-conjugacy-and-entropy-of-cellular-automata.md)
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
 
 ## Sources
 
