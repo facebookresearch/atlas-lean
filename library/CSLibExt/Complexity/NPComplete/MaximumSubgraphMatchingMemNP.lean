@@ -20,6 +20,7 @@ module
 public import CSLibExt.Complexity.NPComplete.MaximumSubgraphMatchingDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
@@ -105,31 +106,6 @@ private abbrev Certificate := List ℕ × List ℕ × List (ℕ × ℕ) × ℕ �
 The helpers of this section are copied from, or adapted from, private helpers of other modules,
 as each comment says. They sit together so that one change can replace them by shared public
 lemmas. -/
-
--- Copy of the private `natStep` of `KAnonymityMemNP.lean`.
-/-- One step of the scan that writes a binary payload in canonical form: it copies the bit and
-remembers it. -/
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
--- Copy of the private `natFinish` of `KAnonymityMemNP.lean`.
-/-- The end of the scan of `natStep`: it appends `true` after a final `false`. -/
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
--- Copy of the private `scan_nat_aux` of `KAnonymityMemNP.lean`.
-private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
--- Copy of the private `scan_nat` of `KAnonymityMemNP.lean`.
-private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
-  rw [scan_nat_aux, normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some b => cases b <;> simp [natFinish]
 
 -- Copy of the private `pairEqRaw` of `ConjunctiveBooleanQueryMemNP.lean`.
 /-- A raw pair `p` of numbers whose components have the values of those of the raw pair `k`, read
@@ -667,6 +643,7 @@ private theorem check_complete {i : MaximumSubgraphMatchingInstance} (hw : WellF
 
 /-! ### Canonical codes -/
 
+open KAnonymity (natStep natFinish) in
 /-- The step map of the scan that, from the state `.inl (false, none)`, writes a raw pair
 `δ(p) ++ q` of numbers in canonical form. Before the bit that closes the frame `δ(p)` it acts as
 `frameStep natStep natFinish none`; on that bit it writes the end of the frame of the canonical
@@ -681,23 +658,24 @@ private def pairStep : (Bool × Option Bool) ⊕ Option Bool → Bool →
 /-- The end of the scan of `pairStep`: the end of the scan of `natStep` on the second number. -/
 private def pairFinish : (Bool × Option Bool) ⊕ Option Bool → List Bool
   | .inl _ => []
-  | .inr l => natFinish l
+  | .inr l => KAnonymity.natFinish l
 
+open KAnonymity (natStep natFinish) in
 private theorem scan_pairStep_inr (q : List Bool) (l : Option Bool) :
     scan pairStep pairFinish (.inr l) q = scan natStep natFinish l q := by
   induction q generalizing l with
   | nil => rfl
   | cons b q ih => simp only [scan, pairStep, ih]
 
+open KAnonymity (natStep natFinish) in
 private theorem scan_pairStep_inl (p r : List Bool) (l : Option Bool) :
     scan pairStep pairFinish (.inl (false, l)) (delimit p ++ r) =
-      delimit (p ++ natFinish (p.getLast?.or l)) ++ scan natStep natFinish none r := by
+      delimit (scan natStep natFinish l p) ++ scan natStep natFinish none r := by
   induction p generalizing l with
   | nil => simp [delimit, scan, pairStep, scan_pairStep_inr]
   | cons b p ih =>
     simp only [delimit, List.cons_append, scan, pairStep, frameStep, natStep, List.nil_append,
-      List.flatMap_cons, List.flatMap_nil, List.append_nil, ih, List.getLast?_cons,
-      Option.some_or, Option.or_some]
+      List.flatMap_cons, List.flatMap_nil, List.append_nil, ih]
 
 /-- On a raw pair of numbers, the scan of `pairStep` writes the canonical encoding of the decoded
 pair. -/
@@ -705,9 +683,7 @@ private theorem scan_pairStep {r : List Bool} {e : ℕ × ℕ} (h : bitDecode r 
     scan pairStep pairFinish (.inl (false, none)) r = bitEncode e := by
   obtain ⟨a, b⟩ := e
   obtain ⟨p, q, rfl, hp, hq⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts h
-  have hn := scan_nat_aux p none
-  rw [Option.or_none] at hn
-  rw [scan_pairStep_inl, Option.or_none, ← hn, scan_nat, scan_nat,
+  rw [scan_pairStep_inl, KAnonymity.scan_nat, KAnonymity.scan_nat,
     normalizeNat_eq_encode_decode, normalizeNat_eq_encode_decode, Option.some.inj hp,
     Option.some.inj hq]
   rfl
@@ -760,6 +736,7 @@ private theorem countCheck_pairCodes {r : List Bool} {E : List (ℕ × ℕ)}
     (h : bitDecode r = some E) : countCheck false (pairCodes r) [true, true] = decide E.Nodup := by
   rw [pairCodes, frameMap_eq_bitEncode (fun p e hp => scan_pairStep hp) h, countCheck_bitEncode]
 
+open KAnonymity (natStep natFinish) in
 /-- The canonical forms of the numbers of a raw list of numbers, one frame each. -/
 private def natCodes : List Bool → List Bool := frameMap natStep natFinish none
 
@@ -767,7 +744,7 @@ private def natCodes : List Bool → List Bool := frameMap natStep natFinish non
 private theorem natCodes_eq {r : List Bool} {as : List ℕ} (h : bitDecode r = some as) :
     natCodes r = bitEncode as :=
   frameMap_eq_bitEncode (fun p a hp => by
-    rw [scan_nat, normalizeNat_eq_encode_decode, ← Option.some.inj hp]
+    rw [KAnonymity.scan_nat, normalizeNat_eq_encode_decode, ← Option.some.inj hp]
     rfl) h
 
 /-! ### Sums and doubles -/
