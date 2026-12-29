@@ -9,7 +9,7 @@ Let $K$ be a number field and $X$ a projective variety over $K$ of dimension $d 
 
 ## Remarks
 
-The source's claims beyond the statement above. The limit defining the intersection numbers is unique (Yuan, §3.1, p. 33), and for semipositive adelic line bundles the global intersection number is the sum over the places of the local heights, weighted by the logarithms of the residue field sizes at the finite places (Chambert-Loir, §2.9, (2.10), p. 9). For a global section $s$ of $L$ that does not vanish at $x$, $h_{\overline L}(x) = \frac{1}{\deg(x)} \sum_v \sum_{y \in O(x)} -\log \lVert s(y) \rVert_v$, where $O(x)$ is the Galois orbit of $x$ (Yuan, §3.1, p. 33).
+The source's claims beyond the statement above. The limit defining the intersection numbers is unique (Yuan, §3.1, p. 33). For semipositive adelic line bundles the global intersection number is the sum over the places of the local heights, weighted by the logarithms of the residue field sizes at the finite places; Chambert-Loir argues this at the non-archimedean places and states it without proof at the archimedean ones (§2.9, (2.10), p. 9). For a global section $s$ of $L$ that does not vanish at $x$, $h_{\overline L}(x) = \frac{1}{\deg(x)} \sum_v \sum_{y \in O(x)} -\log \lVert s(y) \rVert_v$, where $O(x)$ is the Galois orbit of $x$ (Yuan, §3.1, p. 33).
 
 ## Depends on
 

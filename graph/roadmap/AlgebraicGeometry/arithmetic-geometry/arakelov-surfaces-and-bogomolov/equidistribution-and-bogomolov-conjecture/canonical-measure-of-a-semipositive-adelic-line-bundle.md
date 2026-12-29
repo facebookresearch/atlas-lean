@@ -16,7 +16,7 @@ When $\lVert \cdot \rVert_v$ is semipositive, the canonical measure is positive 
 
 ## Remarks
 
-The source's claims beyond the statement above. For a semipositive metric the limit in the definition exists and does not depend on the approximating sequence (Chambert-Loir, Proposition 2.7 and its proof, pp. 7–8), and the construction extends to integrable metrics, the quotients of two semipositive ones (p. 8). For sections $s_0, \ldots, s_d$ of $L$ that intersect properly on $X$, the local height of $X$ at $v$ with respect to $s_0, \ldots, s_d$ equals the local height of the divisor of $s_0$ with respect to $s_1, \ldots, s_d$ minus the integral of $\log \lVert s_0 \rVert_v$ against the canonical measure (Chambert-Loir, §2.5, p. 6, for model metrics; Yuan, §3.3, p. 39).
+The source's claims beyond the statement above. For a semipositive metric the limit in the definition exists and does not depend on the approximating sequence (Chambert-Loir, Proposition 2.7 and its proof, pp. 7–8), and the construction extends to integrable metrics, the quotients of two semipositive ones (p. 8). For sections $s_0, \ldots, s_d$ of $L$ that intersect properly on $X$, the local height of $X$ at $v$ with respect to $s_0, \ldots, s_d$ equals the local height of the divisor of $s_0$ with respect to $s_1, \ldots, s_d$ minus the integral of $\log \lVert s_0 \rVert_v$ against the canonical measure (Chambert-Loir, §2.5, p. 6, for model metrics); Yuan states it without proof for the metrics of this page (§3.3, p. 39).
 
 ## Depends on
 
@@ -44,4 +44,5 @@ A good expansion adds pages for:
 
 - Xinyi Yuan, *Big line bundles over arithmetic varieties*, Inventiones Mathematicae 173 (2008), no. 3, 603–649, doi:10.1007/s00222-008-0127-9 (not read; unverified); read in arXiv:math/0612424v2: §3.1, p. 33, and §3.3, pp. 39–40. <https://arxiv.org/abs/math/0612424v2>
 - Antoine Chambert-Loir, *Mesures et équidistribution sur les espaces de Berkovich*, Journal für die reine und angewandte Mathematik 595 (2006), 215–235, doi:10.1515/CRELLE.2006.049 (not read; unverified); read in arXiv:math/0304023v3: §2.2, pp. 4–5, §2.3, Definition 2.4, p. 5, §2.5, p. 6, and §2.6, Proposition 2.7 with its proof, pp. 7–8. <https://arxiv.org/abs/math/0304023v3>
+- J.-B. Bost, H. Gillet and C. Soulé, *Heights of projective varieties and positive Green forms*, Journal of the American Mathematical Society 7 (1994), 903–1027, credited by Chambert-Loir (§2.5, p. 6) for the local height formula of model metrics (not read; unverified).
 - E. Bedford and B. A. Taylor, *A new capacity for plurisubharmonic functions*, Acta Mathematica 149 (1982), 1–40, and J.-P. Demailly, *Mesures de Monge–Ampère et caractérisation géométrique des variétés algébriques affines*, Mémoires de la Société Mathématique de France (N.S.), 1985, 1–125, both credited by Yuan for the archimedean measures (not read; unverified).
