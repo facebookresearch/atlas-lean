@@ -118,6 +118,47 @@ private theorem gram_aux
   rw [hcdef, hsdef]
   field_simp
 
+section
+
+variable {V : Type*} [normed : NormedAddCommGroup V] [ip : InnerProductSpace ℝ V]
+
+-- Compute the area of the same parallelogram using either edge as its base.
+private lemma base_mul_height_eq [dim : Fact (Module.finrank ℝ V = 2)]
+    {u v n m : V} (hn : ‖n‖ = 1) (hun : inner (𝕜 := ℝ) u n = 0)
+    (hvn : 0 < inner (𝕜 := ℝ) v n) (hm : ‖m‖ = 1) (hvm : inner (𝕜 := ℝ) v m = 0)
+    (hum : 0 < inner (𝕜 := ℝ) u m) :
+    ‖u‖ * inner (𝕜 := ℝ) v n = ‖v‖ * inner (𝕜 := ℝ) u m := by
+  have hu : u ≠ 0 := by rintro rfl; simp at hum
+  have hv : v ≠ 0 := by rintro rfl; simp at hvn
+  have g₁ := gram_aux u n hu hn hun v
+  have g₂ := gram_aux v m hv hm hvm u
+  rw [real_inner_comm u v] at g₂
+  apply (sq_eq_sq₀ (by positivity) (by positivity)).mp
+  linear_combination g₂ - g₁
+
+-- Pair twice the chord midpoint vector with the edge from b to a.
+private lemma sq_add_sq_sub_sq_of_chord {a b c n : V} {x : ℝ} (hab : ‖a‖ = ‖b‖)
+    (hchord : b + c = (-2 * x) • n) :
+    ‖a - c‖ ^ 2 + ‖a - b‖ ^ 2 - ‖c - b‖ ^ 2 = 4 * x * inner (𝕜 := ℝ) (a - b) n := by
+  have h : inner (𝕜 := ℝ) (a - b) (b + c) = -2 * x * inner (𝕜 := ℝ) (a - b) n := by
+    rw [hchord, real_inner_smul_right]
+  rw [inner_add_right, inner_sub_left, inner_sub_left, real_inner_self_eq_norm_sq,
+    real_inner_comm c b] at h
+  rw [norm_sub_sq_real, norm_sub_sq_real, norm_sub_sq_real, hab]
+  linear_combination -2 * h
+
+private lemma inner_vsub_eq_sub {P : Type*} [torsor : AddTorsor V P] (o : P) {p q : P} {n : V} :
+    inner (𝕜 := ℝ) (p -ᵥ q) n = inner (𝕜 := ℝ) (p -ᵥ o) n - inner (𝕜 := ℝ) (q -ᵥ o) n := by
+  rw [← inner_sub_left, vsub_sub_vsub_cancel_right]
+
+private lemma inner_weighted_sum (p : V) (l m k : ℝ) (u v w : V) :
+    inner (𝕜 := ℝ) p (l • u + m • v + k • w) =
+      l * inner (𝕜 := ℝ) p u + m * inner (𝕜 := ℝ) p v + k * inner (𝕜 := ℝ) p w := by
+  rw [inner_add_right, inner_add_right, real_inner_smul_right, real_inner_smul_right,
+    real_inner_smul_right]
+
+end
+
 private theorem yz_of_cos (LL MM NN hh kk jj y z R x : ℝ)
     (hYK : 4 * y * kk = LL ^ 2 + NN ^ 2 - MM ^ 2)
     (hZJ : 4 * z * jj = LL ^ 2 + MM ^ 2 - NN ^ 2)
@@ -208,10 +249,9 @@ theorem carnot_inradius_circumradius_general
     (hIr2 : inner (𝕜 := ℝ) (I -ᵥ C) nCA = r)
     (hIr3 : inner (𝕜 := ℝ) (I -ᵥ A) nAB = r) :
     x + y + z = R + r := by
-  set a : V := A -ᵥ O with ha
-  set b : V := B -ᵥ O with hb
-  set c : V := C -ᵥ O with hc
-  set d : V := I -ᵥ O with hd
+  let a := A -ᵥ O
+  let b := B -ᵥ O
+  let c := C -ᵥ O
   set u : V := c - b with hu_def
   set v : V := a - b with hv_def
   set LL : ℝ := ‖u‖ with hLL
@@ -224,328 +264,110 @@ theorem carnot_inradius_circumradius_general
   have h12 : A ≠ B := ne₁₂_of_not_collinear hTri
   have h13 : A ≠ C := ne₁₃_of_not_collinear hTri
   have h23 : B ≠ C := ne₂₃_of_not_collinear hTri
-  have hCB : C -ᵥ B = u := by rw [hu_def, hc, hb, vsub_sub_vsub_cancel_right]
-  have hABv : A -ᵥ B = v := by rw [hv_def, ha, hb, vsub_sub_vsub_cancel_right]
-  have hvu_ac : v - u = a - c := by rw [hv_def, hu_def]; abel
-  have hACa : a - c = A -ᵥ C := by rw [ha, hc, vsub_sub_vsub_cancel_right]
-  have hACvu : A -ᵥ C = v - u := by rw [hvu_ac, hACa]
-  have hbc_bc : b - c = B -ᵥ C := by
-    have h1 : (B -ᵥ O) - (C -ᵥ O) = B -ᵥ C := vsub_sub_vsub_cancel_right B C O
-    rw [← h1, hb, hc]
-  have hba_ba : b - a = B -ᵥ A := by
-    have h1 : (B -ᵥ O) - (A -ᵥ O) = B -ᵥ A := vsub_sub_vsub_cancel_right B A O
-    rw [← h1, hb, ha]
-  have hca_ca : c - a = C -ᵥ A := by
-    have h1 : (C -ᵥ O) - (A -ᵥ O) = C -ᵥ A := vsub_sub_vsub_cancel_right C A O
-    rw [← h1, hc, ha]
-  have hOB : O -ᵥ B = -b := by
-    have h1 : -(B -ᵥ O) = O -ᵥ B := neg_vsub_eq_vsub_rev B O
-    rw [← h1, hb]
-  have hOC : O -ᵥ C = -c := by
-    have h1 : -(C -ᵥ O) = O -ᵥ C := neg_vsub_eq_vsub_rev C O
-    rw [← h1, hc]
-  have hOA : O -ᵥ A = -a := by
-    have h1 : -(A -ᵥ O) = O -ᵥ A := neg_vsub_eq_vsub_rev A O
-    rw [← h1, ha]
-  have hIBdb : I -ᵥ B = d - b := by
-    have h1 : (I -ᵥ O) - (B -ᵥ O) = I -ᵥ B := vsub_sub_vsub_cancel_right I B O
-    rw [← h1, hd, hb]
-  have hICdc : I -ᵥ C = d - c := by
-    have h1 : (I -ᵥ O) - (C -ᵥ O) = I -ᵥ C := vsub_sub_vsub_cancel_right I C O
-    rw [← h1, hd, hc]
-  have hIAda : I -ᵥ A = d - a := by
-    have h1 : (I -ᵥ O) - (A -ᵥ O) = I -ᵥ A := vsub_sub_vsub_cancel_right I A O
-    rw [← h1, hd, ha]
-  have haR : ‖a‖ = R := by
-    have hmem := Metric.mem_sphere.mp hA
-    rw [dist_eq_norm_vsub] at hmem
-    rw [← ha] at hmem
-    exact hmem
-  have hbR : ‖b‖ = R := by
-    have hmem := Metric.mem_sphere.mp hB
-    rw [dist_eq_norm_vsub] at hmem
-    rw [← hb] at hmem
-    exact hmem
-  have hcR : ‖c‖ = R := by
-    have hmem := Metric.mem_sphere.mp hC
-    rw [dist_eq_norm_vsub] at hmem
-    rw [← hc] at hmem
-    exact hmem
-  have hu_ne : u ≠ 0 := by
-    have hCneB : C ≠ B := Ne.symm h23
-    have hne : C -ᵥ B ≠ 0 := vsub_ne_zero.mpr hCneB
-    rw [hCB] at hne; exact hne
-  have hv_ne : v ≠ 0 := by
-    have hAneB : A ≠ B := h12
-    have hne : A -ᵥ B ≠ 0 := vsub_ne_zero.mpr hAneB
-    rw [hABv] at hne; exact hne
-  have hvu_ne : v - u ≠ 0 := by
-    have hAneC : A ≠ C := h13
-    have hne : A -ᵥ C ≠ 0 := vsub_ne_zero.mpr hAneC
-    rw [hACvu] at hne; exact hne
+  have hCB : C -ᵥ B = u := (vsub_sub_vsub_cancel_right C B O).symm
+  have hABv : A -ᵥ B = v := (vsub_sub_vsub_cancel_right A B O).symm
+  have hvu_ac : v - u = a - c := sub_sub_sub_cancel_right a c b
+  have hACvu : A -ᵥ C = v - u := by rw [hvu_ac]; exact (vsub_sub_vsub_cancel_right A C O).symm
+  have hbc_bc : b - c = B -ᵥ C := vsub_sub_vsub_cancel_right B C O
+  have hba_ba : b - a = B -ᵥ A := vsub_sub_vsub_cancel_right B A O
+  have hca_ca : c - a = C -ᵥ A := vsub_sub_vsub_cancel_right C A O
+  have haR : ‖a‖ = R := (dist_eq_norm_vsub V A O).symm.trans (Metric.mem_sphere.mp hA)
+  have hbR : ‖b‖ = R := (dist_eq_norm_vsub V B O).symm.trans (Metric.mem_sphere.mp hB)
+  have hcR : ‖c‖ = R := (dist_eq_norm_vsub V C O).symm.trans (Metric.mem_sphere.mp hC)
+  have hu_ne : u ≠ 0 := by rw [← hCB]; exact vsub_ne_zero.mpr h23.symm
+  have hv_ne : v ≠ 0 := by rw [← hABv]; exact vsub_ne_zero.mpr h12
+  have hvu_ne : v - u ≠ 0 := by rw [← hACvu]; exact vsub_ne_zero.mpr h13
   have hubc : inner (𝕜 := ℝ) u nBC = 0 := hCB ▸ hnBC_perp
   have hh_pos : 0 < hh := by rw [hhh, ← hABv]; exact hnBC_in
   have hvCA : inner (𝕜 := ℝ) (v - u) nCA = 0 := hACvu ▸ hnCA_perp
   have kk_pos : 0 < kk := by rw [hkk, hbc_bc]; exact hnCA_in
   have hvAB0 : inner (𝕜 := ℝ) v nAB = 0 := by
-    have h0 : inner (𝕜 := ℝ) (b - a) nAB = 0 := hba_ba ▸ hnAB_perp
-    have h1 : v = -(b - a) := by rw [hv_def]; abel
-    rw [h1, inner_neg_left, h0, neg_zero]
+    rw [← hABv]; exact inner_vsub_left_eq_zero_symm.mp hnAB_perp
   have jj_pos : 0 < jj := by rw [hjj, hca_ca]; exact hnAB_in
-  have hb_nBC : inner (𝕜 := ℝ) b nBC = -x := by
-    have h1 : x = -inner (𝕜 := ℝ) b nBC := by rw [hx, hOB, inner_neg_left]
-    linarith
+  -- Apply the same chord identity cyclically to the three sides.
+  rw [← neg_vsub_eq_vsub_rev, inner_neg_left] at hx hy hz
   have chord1 : b + c = (-2 * x) • nBC :=
-    add_eq_smul_of_norm_eq b c nBC x (hbR.trans hcR.symm) hu_ne hnBC_unit hubc hb_nBC
-  have hc_nCA : inner (𝕜 := ℝ) c nCA = -y := by
-    have h1 : y = -inner (𝕜 := ℝ) c nCA := by rw [hy, hOC, inner_neg_left]
-    linarith
+    add_eq_smul_of_norm_eq b c nBC x (hbR.trans hcR.symm) hu_ne hnBC_unit hubc
+      (neg_eq_iff_eq_neg.mp hx.symm)
   have chord2 : c + a = (-2 * y) • nCA := by
     rw [hvu_ac] at hvCA hvu_ne
-    exact add_eq_smul_of_norm_eq c a nCA y (hcR.trans haR.symm) hvu_ne hnCA_unit hvCA hc_nCA
-  have hab_nAB : inner (𝕜 := ℝ) a nAB = -z := by
-    have h1 : z = -inner (𝕜 := ℝ) a nAB := by rw [hz, hOA, inner_neg_left]
-    linarith
-  have hb_nAB : inner (𝕜 := ℝ) b nAB = -z := by
-    have h0 : inner (𝕜 := ℝ) (b - a) nAB = 0 := hba_ba ▸ hnAB_perp
-    rw [inner_sub_left] at h0
-    rw [hab_nAB] at h0
-    linarith
-  have chord3 : a + b = (-2 * z) • nAB := by
-    rw [add_comm a b]
-    exact add_eq_smul_of_norm_eq b a nAB z (hbR.trans haR.symm) hv_ne hnAB_unit hvAB0 hb_nAB
+    exact add_eq_smul_of_norm_eq c a nCA y (hcR.trans haR.symm) hvu_ne hnCA_unit hvCA
+      (neg_eq_iff_eq_neg.mp hy.symm)
+  have chord3 : a + b = (-2 * z) • nAB :=
+    add_eq_smul_of_norm_eq a b nAB z (haR.trans hbR.symm)
+      (by rw [hba_ba]; exact vsub_ne_zero.mpr h12.symm) hnAB_unit (by rwa [hba_ba])
+      (neg_eq_iff_eq_neg.mp hz.symm)
+  have hMMNN : MM ^ 2 + NN ^ 2 - LL ^ 2 = 4 * x * hh := by
+    rw [hMM, hvu_ac]
+    exact sq_add_sq_sub_sq_of_chord (haR.trans hbR.symm) chord1
+  have hYK : 4 * y * kk = LL ^ 2 + NN ^ 2 - MM ^ 2 := by
+    rw [hMM, hvu_ac, hLL, hu_def, norm_sub_rev c b, hNN, hv_def, norm_sub_rev a b, add_comm]
+    exact (sq_add_sq_sub_sq_of_chord (hbR.trans hcR.symm) chord2).symm
+  have hZJ : 4 * z * jj = LL ^ 2 + MM ^ 2 - NN ^ 2 := by
+    rw [hMM, hvu_ac, norm_sub_rev a c, hNN, hv_def, norm_sub_rev a b]
+    exact (sq_add_sq_sub_sq_of_chord (hcR.trans haR.symm) chord3).symm
   have hbc_norm : ‖b + c‖ ^ 2 = 4 * x ^ 2 := by
     rw [chord1, norm_smul, hnBC_unit, mul_one, Real.norm_eq_abs, sq_abs]
     ring
-  have hLLin : LL ^ 2 = 2 * R ^ 2 - 2 * inner (𝕜 := ℝ) c b := by
-    rw [hLL, hu_def, norm_sub_sq_real, hcR, hbR]; ring
-  have hNNin : NN ^ 2 = 2 * R ^ 2 - 2 * inner (𝕜 := ℝ) a b := by
-    rw [hNN, hv_def, norm_sub_sq_real, haR, hbR]; ring
-  have hMMin : MM ^ 2 = 2 * R ^ 2 - 2 * inner (𝕜 := ℝ) a c := by
-    rw [hMM, hvu_ac, norm_sub_sq_real, haR, hcR]; ring
   have hL2 : LL ^ 2 = 4 * (R ^ 2 - x ^ 2) := by
     have hpara := parallelogram_law_with_norm ℝ c b
     rw [add_comm c b, hbc_norm, ← hu_def, ← hLL, hcR, hbR] at hpara
     linear_combination hpara
-  have g1raw := gram_aux u nBC hu_ne hnBC_unit hubc v
-  have g1 : LL ^ 2 * NN ^ 2 = pp ^ 2 + LL ^ 2 * hh ^ 2 := by
-    rw [hLL, hNN, hpp, hhh]; exact g1raw
-  have hbc_neg : b - c = -u := by rw [hu_def]; abel
-  have hunCA : inner (𝕜 := ℝ) u nCA = -kk := by
-    have h1 : kk = -inner (𝕜 := ℝ) u nCA := by
-      rw [hkk, hbc_neg, inner_neg_left]
-    linarith
-  have hpu : inner (𝕜 := ℝ) (v - u) u = pp - LL ^ 2 := by
-    rw [inner_sub_left, real_inner_self_eq_norm_sq, hLL]
-    have h1 : inner (𝕜 := ℝ) v u = pp := by
-      rw [hpp]; exact (real_inner_comm u v)
-    rw [h1]
-  have g2raw := gram_aux (v - u) nCA hvu_ne hnCA_unit hvCA u
-  have g2 : MM ^ 2 * LL ^ 2 = (pp - LL ^ 2) ^ 2 + MM ^ 2 * kk ^ 2 := by
-    have h1 : inner (𝕜 := ℝ) u nCA ^ 2 = kk ^ 2 := by
-      rw [hunCA, neg_sq]
-    have h2 : inner (𝕜 := ℝ) (v - u) u ^ 2 = (pp - LL ^ 2) ^ 2 := by rw [hpu]
-    rw [hMM, hLL]
-    have h3 := g2raw
-    rw [hpu, hunCA, neg_sq] at h3
-    exact h3
-  have hca_neg : c - a = -(v - u) := by rw [hvu_ac]; abel
-  have hvu_nAB : inner (𝕜 := ℝ) (v - u) nAB = -jj := by
-    have h1 : jj = -inner (𝕜 := ℝ) (v - u) nAB := by
-      rw [hjj, hca_neg, inner_neg_left]
-    linarith
-  have hvv : inner (𝕜 := ℝ) v (v - u) = NN ^ 2 - pp := by
-    rw [inner_sub_right, real_inner_self_eq_norm_sq, hNN]
-    have h1 : inner (𝕜 := ℝ) v u = pp := by
-      rw [hpp]; exact (real_inner_comm u v)
-    rw [h1]
-  have g3raw := gram_aux v nAB hv_ne hnAB_unit hvAB0 (v - u)
-  have g3 : NN ^ 2 * MM ^ 2 = (NN ^ 2 - pp) ^ 2 + NN ^ 2 * jj ^ 2 := by
-    have h3 := g3raw
-    rw [hvv, hvu_nAB, neg_sq] at h3
-    rw [← hNN, ← hMM] at h3
-    exact h3
-  have elaw : ‖v - u‖ ^ 2 = ‖v‖ ^ 2 - 2 * inner (𝕜 := ℝ) v u + ‖u‖ ^ 2 :=
-    norm_sub_sq_real v u
-  have hvu_comm : inner (𝕜 := ℝ) v u = pp := by
-    rw [hpp]; exact (real_inner_comm u v)
+  have hLLpos : 0 < LL := norm_pos_iff.mpr hu_ne
+  have hMMpos : 0 < MM := norm_pos_iff.mpr hvu_ne
+  have hNNpos : 0 < NN := norm_pos_iff.mpr hv_ne
+  have hu_nAB : inner (𝕜 := ℝ) u nAB = jj := by
+    rw [← hCB, inner_vsub_eq_sub A, hnAB_perp, sub_zero, hjj, hca_ca]
+  have hArea1 : MM * kk = LL * hh := by
+    have hbc : inner (𝕜 := ℝ) (b - c) nBC = 0 := by
+      rw [hbc_bc]; exact inner_vsub_left_eq_zero_symm.mp hnBC_perp
+    have hca : inner (𝕜 := ℝ) (v - u) nBC = hh := by rw [inner_sub_left, hubc, sub_zero, hhh]
+    have h := base_mul_height_eq hnCA_unit hvCA kk_pos hnBC_unit hbc (by rwa [hca])
+    rw [norm_sub_rev b c, hca] at h
+    exact h
+  have hArea2 : NN * jj = LL * hh := by
+    rw [← hu_nAB]
+    exact base_mul_height_eq hnAB_unit hvAB0 (by rwa [hu_nAB]) hnBC_unit hubc hh_pos
+  have g1 : LL ^ 2 * NN ^ 2 = pp ^ 2 + LL ^ 2 * hh ^ 2 :=
+    gram_aux u nBC hu_ne hnBC_unit hubc v
   have hlaw : MM ^ 2 = NN ^ 2 + LL ^ 2 - 2 * pp := by
-    rw [hMM, hNN, hLL]
-    linear_combination elaw - 2 * hvu_comm
-  have hLLpos : 0 < LL := by rw [hLL]; exact norm_pos_iff.mpr hu_ne
-  have hMMpos : 0 < MM := by rw [hMM]; exact norm_pos_iff.mpr hvu_ne
-  have hNNpos : 0 < NN := by rw [hNN]; exact norm_pos_iff.mpr hv_ne
-  have hsq1 : LL ^ 2 * hh ^ 2 = MM ^ 2 * kk ^ 2 := by
-    linear_combination -g1 + g2 - LL ^ 2 * hlaw
-  have hArea1 : MM * kk = LL * hh :=
-    (sq_eq_sq₀ (mul_pos hMMpos kk_pos).le (mul_pos hLLpos hh_pos).le).mp
-      (by linear_combination -hsq1)
-  have hsq2 : LL ^ 2 * hh ^ 2 = NN ^ 2 * jj ^ 2 := by
-    linear_combination -g1 + g3 - NN ^ 2 * hlaw
-  have hArea2 : NN * jj = LL * hh :=
-    (sq_eq_sq₀ (mul_pos hNNpos jj_pos).le (mul_pos hLLpos hh_pos).le).mp
-      (by linear_combination -hsq2)
-  have hvec : (v - u) + (b + c) = a + b := by rw [hv_def, hu_def]; abel
+    rw [hMM, norm_sub_sq_real, real_inner_comm u v, hNN, hLL, hpp]
+    ring
   have hN2p : NN ^ 2 - pp = 2 * x * hh := by
-    have h1 : inner (𝕜 := ℝ) ((v - u) + (b + c)) v = inner (𝕜 := ℝ) (a + b) v := by
-      rw [hvec]
-    have h2 : inner (𝕜 := ℝ) ((v - u) + (b + c)) v
-      = inner (𝕜 := ℝ) (v - u) v + inner (𝕜 := ℝ) (b + c) v :=
-      inner_add_left _ _ _
-    have h3 : inner (𝕜 := ℝ) (v - u) v = NN ^ 2 - pp := by
-      rw [inner_sub_left, real_inner_self_eq_norm_sq, ← hNN, ← hpp]
-    have h4 : inner (𝕜 := ℝ) (b + c) v = -2 * x * hh := by
-      have e1 : inner (𝕜 := ℝ) (b + c) v = (-2 * x) * inner (𝕜 := ℝ) nBC v := by
-        rw [chord1, real_inner_smul_left]
-      have e2 : inner (𝕜 := ℝ) nBC v = hh := by
-        rw [hhh]; exact (real_inner_comm v nBC)
-      rw [e1, e2]
-    have h5 : inner (𝕜 := ℝ) (a + b) v = 0 := by
-      rw [hv_def, inner_add_left, inner_sub_right, inner_sub_right]
-      rw [real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq]
-      rw [haR, hbR]
-      have hc1 : inner (𝕜 := ℝ) a b = inner (𝕜 := ℝ) b a := real_inner_comm b a
-      linarith [hc1]
-    linear_combination h1 - h2 - h3 - h4 + h5
+    linear_combination hMMNN / 2 - hlaw / 2
   have hsqN : (NN ^ 2 - pp) ^ 2 = (2 * x * hh) ^ 2 := by rw [hN2p]
   have hMNsq : MM ^ 2 * NN ^ 2 = (2 * R * hh) ^ 2 := by
     linear_combination NN ^ 2 * hlaw + g1 + hsqN + hh ^ 2 * hL2
   have hMN : MM * NN = 2 * R * hh :=
     (sq_eq_sq₀ (mul_pos hMMpos hNNpos).le (by positivity)).mp
       (by linear_combination hMNsq)
+  -- The sum of the three unit normals weighted by side length vanishes.
   set wcomb : V := LL • nBC + MM • nCA + NN • nAB with hwcomb
-  have hnBCv : inner (𝕜 := ℝ) nBC v = hh := by
-    rw [real_inner_comm v nBC, ← hhh]
   have hv_nCA : inner (𝕜 := ℝ) v nCA = -kk := by
-    have hv_eq : v = (v - u) + u := by abel
-    rw [hv_eq, inner_add_left, hvCA, hunCA]; ring
-  have hnCAv : inner (𝕜 := ℝ) nCA v = -kk := by
-    rw [real_inner_comm v nCA, hv_nCA]
-  have hnABv : inner (𝕜 := ℝ) nAB v = 0 := by
-    rw [real_inner_comm v nAB, hvAB0]
-  have hnBCu : inner (𝕜 := ℝ) nBC u = 0 := by
-    rw [real_inner_comm u nBC, hubc]
-  have hnCAu : inner (𝕜 := ℝ) nCA u = -kk := by
-    rw [real_inner_comm u nCA, hunCA]
-  have hu_nAB : inner (𝕜 := ℝ) u nAB = jj := by
-    have h1 : u = v - (v - u) := by abel
-    rw [h1, inner_sub_left, hvAB0, hvu_nAB]; ring
-  have hnABu : inner (𝕜 := ℝ) nAB u = jj := by
-    rw [real_inner_comm u nAB, hu_nAB]
-  have hwv : inner (𝕜 := ℝ) wcomb v = 0 := by
-    rw [hwcomb, inner_add_left, inner_add_left]
-    rw [real_inner_smul_left, real_inner_smul_left, real_inner_smul_left]
-    simp [hnBCv, hnCAv, hnABv]
-    linarith [hArea1]
-  have hwu : inner (𝕜 := ℝ) wcomb u = 0 := by
-    rw [hwcomb, inner_add_left, inner_add_left]
-    rw [real_inner_smul_left, real_inner_smul_left, real_inner_smul_left]
-    simp [hnBCu, hnCAu, hnABu]
-    linarith [hArea1, hArea2]
+    rw [← hABv, inner_vsub_eq_sub C, hnCA_perp, zero_sub, hkk, hbc_bc]
+  have hu_nCA : inner (𝕜 := ℝ) u nCA = -kk := by
+    rw [hu_def, ← neg_sub b c, inner_neg_left, hkk]
+  have hwv : inner (𝕜 := ℝ) v wcomb = 0 := by
+    rw [hwcomb, inner_weighted_sum, ← hhh, hv_nCA, hvAB0]
+    linear_combination -hArea1
+  have hwu : inner (𝕜 := ℝ) u wcomb = 0 := by
+    rw [hwcomb, inner_weighted_sum, hubc, hu_nCA, hu_nAB]
+    linear_combination hArea2 - hArea1
   have hwcomb0 : wcomb = 0 := by
-    have huw : inner (𝕜 := ℝ) u wcomb = 0 := by
-      rw [real_inner_comm wcomb u]; exact hwu
     have hdecomp :=
-      eq_inner_smul_of_inner_eq_zero_of_finrank_eq_two u nBC hu_ne hnBC_unit hubc wcomb huw
-    have hinner : inner (𝕜 := ℝ) wcomb nBC = 0 := by
-      have e1 : inner (𝕜 := ℝ) wcomb v
-        = inner (𝕜 := ℝ) wcomb nBC * hh := by
-        conv_lhs => rw [hdecomp, real_inner_smul_left, hnBCv]
-      rw [hwv] at e1
-      have hhh_ne : hh ≠ 0 := ne_of_gt hh_pos
-      have h0 : inner (𝕜 := ℝ) wcomb nBC * hh = 0 := e1.symm
-      rcases mul_eq_zero.mp h0 with h | h
-      · exact h
-      · exact absurd h hhh_ne
-    rw [hinner, zero_smul] at hdecomp
+      eq_inner_smul_of_inner_eq_zero_of_finrank_eq_two u nBC hu_ne hnBC_unit hubc wcomb hwu
+    rw [hdecomp, real_inner_smul_right, ← hhh] at hwv
+    rw [(mul_eq_zero.mp hwv).resolve_right hh_pos.ne', zero_smul] at hdecomp
     exact hdecomp
-  have hb_nCA : inner (𝕜 := ℝ) b nCA = kk - y := by
-    have h1 : inner (𝕜 := ℝ) (b - c) nCA = kk := by rw [hkk]
-    rw [inner_sub_left] at h1
-    rw [hc_nCA] at h1
-    linarith
-  have hd_nBC : inner (𝕜 := ℝ) d nBC = r - x := by
-    have h1 : inner (𝕜 := ℝ) (d - b) nBC = r := hIBdb ▸ hIr1
-    rw [inner_sub_left] at h1
-    rw [hb_nBC] at h1
-    linarith
-  have hd_nCA : inner (𝕜 := ℝ) d nCA = r - y := by
-    have h1 : inner (𝕜 := ℝ) (d - c) nCA = r := hICdc ▸ hIr2
-    rw [inner_sub_left] at h1
-    rw [hc_nCA] at h1
-    linarith
-  have hd_nAB : inner (𝕜 := ℝ) d nAB = r - z := by
-    have h1 : inner (𝕜 := ℝ) (d - a) nAB = r := hIAda ▸ hIr3
-    rw [inner_sub_left] at h1
-    rw [hab_nAB] at h1
-    linarith
-  have hwcomb_b : inner (𝕜 := ℝ) wcomb b = 0 := by
-    rw [hwcomb0, inner_zero_left]
-  have hwcomb_d : inner (𝕜 := ℝ) wcomb d = 0 := by
-    rw [hwcomb0, inner_zero_left]
-  have hnBCb : inner (𝕜 := ℝ) nBC b = -x := by
-    rw [real_inner_comm b nBC, hb_nBC]
-  have hnCAb : inner (𝕜 := ℝ) nCA b = kk - y := by
-    rw [real_inner_comm b nCA, hb_nCA]
-  have hnABb : inner (𝕜 := ℝ) nAB b = -z := by
-    rw [real_inner_comm b nAB, hb_nAB]
-  have hLx : LL * x + MM * y + NN * z = LL * hh := by
-    have e1 : inner (𝕜 := ℝ) wcomb b
-      = LL * inner (𝕜 := ℝ) nBC b + MM * inner (𝕜 := ℝ) nCA b
-        + NN * inner (𝕜 := ℝ) nAB b := by
-      rw [hwcomb, inner_add_left, inner_add_left]
-      rw [real_inner_smul_left, real_inner_smul_left, real_inner_smul_left]
-    rw [hwcomb_b, hnBCb, hnCAb, hnABb] at e1
-    linear_combination e1 + hArea1
-  have hnBCd : inner (𝕜 := ℝ) nBC d = r - x := by
-    rw [real_inner_comm d nBC, hd_nBC]
-  have hnCAd : inner (𝕜 := ℝ) nCA d = r - y := by
-    rw [real_inner_comm d nCA, hd_nCA]
-  have hnABd : inner (𝕜 := ℝ) nAB d = r - z := by
-    rw [real_inner_comm d nAB, hd_nAB]
+  -- Pair the normal sum with I - B directly: only the CA term needs a height correction.
   have hInrad : r * (LL + MM + NN) = LL * hh := by
-    have e1 : inner (𝕜 := ℝ) wcomb d
-      = LL * inner (𝕜 := ℝ) nBC d + MM * inner (𝕜 := ℝ) nCA d
-        + NN * inner (𝕜 := ℝ) nAB d := by
-      rw [hwcomb, inner_add_left, inner_add_left]
-      rw [real_inner_smul_left, real_inner_smul_left, real_inner_smul_left]
-    rw [hwcomb_d, hnBCd, hnCAd, hnABd] at e1
-    linear_combination -e1 + hLx
-  have hYK : 4 * y * kk = LL ^ 2 + NN ^ 2 - MM ^ 2 := by
-    have e_dot : inner (𝕜 := ℝ) (c + a) u = 2 * y * kk := by
-      have h1 : inner (𝕜 := ℝ) (c + a) (-u) = (-2 * y) * inner (𝕜 := ℝ) nCA (-u) := by
-        rw [chord2, real_inner_smul_left]
-      have h2 : inner (𝕜 := ℝ) nCA (-u) = kk := by
-        rw [inner_neg_right, hnCAu]; ring
-      have h3 : inner (𝕜 := ℝ) (c + a) (-u) = -inner (𝕜 := ℝ) (c + a) u :=
-        inner_neg_right _ _
-      rw [h2] at h1
-      rw [h3] at h1
-      linarith
-    have e2 : 2 * inner (𝕜 := ℝ) (c + a) u - LL ^ 2 - NN ^ 2 + MM ^ 2 = 0 := by
-      rw [hu_def, inner_add_left, inner_sub_right, inner_sub_right,
-        real_inner_self_eq_norm_sq, hcR]
-      linear_combination -hLLin - hNNin + hMMin
-    linarith [e_dot, e2]
-  have hZJ : 4 * z * jj = LL ^ 2 + MM ^ 2 - NN ^ 2 := by
-    have huv : u - v = c - a := by rw [hu_def, hv_def]; abel
-    have e_dot : inner (𝕜 := ℝ) (a + b) (u - v) = -2 * z * jj := by
-      have h1 : inner (𝕜 := ℝ) (a + b) (u - v)
-        = inner (𝕜 := ℝ) ((-2 * z) • nAB) (u - v) := by rw [chord3]
-      rw [h1, real_inner_smul_left]
-      have h2 : inner (𝕜 := ℝ) nAB (u - v) = jj := by
-        have h3 : inner (𝕜 := ℝ) (u - v) nAB = jj := by
-          rw [huv, hjj]
-        rw [real_inner_comm (u - v) nAB, h3]
-      rw [h2]
-    have e2 : 2 * inner (𝕜 := ℝ) (a + b) (u - v)
-      + LL ^ 2 + MM ^ 2 - NN ^ 2 = 0 := by
-      rw [huv, inner_add_left, inner_sub_right, inner_sub_right,
-        real_inner_self_eq_norm_sq, haR, real_inner_comm c b, real_inner_comm a b]
-      linear_combination hLLin + hMMin - hNNin
-    linarith [e_dot, e2]
-  have hMMNN : MM ^ 2 + NN ^ 2 - LL ^ 2 = 4 * x * hh := by
-    linear_combination hlaw + 2 * hN2p
+    have hiCA : inner (𝕜 := ℝ) (I -ᵥ B) nCA = r - kk := by
+      rw [inner_vsub_eq_sub C, hIr2, hkk, hbc_bc]
+    have hiAB : inner (𝕜 := ℝ) (I -ᵥ B) nAB = r := by
+      rw [inner_vsub_eq_sub A, hIr3, hnAB_perp, sub_zero]
+    have h := inner_weighted_sum (I -ᵥ B) LL MM NN nBC nCA nAB
+    rw [← hwcomb, hwcomb0, inner_zero_right, hIr1, hiCA, hiAB] at h
+    linear_combination -h + hArea1
   have hYZ : LL * (y + z) = (R - x) * (MM + NN) :=
     yz_of_cos LL MM NN hh kk jj y z R x hYK hZJ hArea1 hArea2 hMN hMMNN
       (ne_of_gt hh_pos)
