@@ -19,6 +19,12 @@ face-boundary graph of the cluster, so some dual cycle passes through them. A du
 the upper exit face that is longer than `j` gives the anchored enclosure used in the Peierls bound
 for `p_c(ℤ²) < 1`.
 
+Such a cycle need not exist: if `(j + 1, 0)` lies in a hole of the cluster, the dual cycles through
+the exit faces may go around the hole only. The conditions on the exit contour in this file and in
+the files that build on it are therefore conditions on a single configuration, and they fail for
+some configurations with a finite origin cluster. The bound `p_c(ℤ²) < 1` does not need them; it is
+`StatMech.Percolation.pc_two_lt_one_via_fk` in `PhyslibExt`.
+
 ## Main definitions
 
 * `StatMech.Lattice.axisSite j`: the site `(j, 0)`.
@@ -33,9 +39,8 @@ for `p_c(ℤ²) < 1`.
 * `StatMech.Lattice.axisExitEdge_isClosed`: the exit edge is closed.
 * `StatMech.Lattice.exists_cycle_based_exitFaceUp`: there is a dual cycle based at the upper exit
   face.
-* `StatMech.Lattice.pcAnchoredEnclosure_of_anchoredCycle`: if `AnchoredCycleExists` holds for every
-  configuration with a finite origin cluster, the anchored enclosure property
-  `StatMech.Percolation.PcAnchoredEnclosure` holds.
+* `StatMech.Lattice.anchoredEnclosure_of_anchoredCycle`: `AnchoredCycleExists` gives the enclosure
+  that `StatMech.Percolation.PcAnchoredEnclosure` asks for, for the same configuration.
 -/
 
 @[expose] public section
@@ -248,16 +253,6 @@ theorem anchoredEnclosure_of_anchoredCycle (hfin : (cluster 2 ω (origin 2)).Fin
   obtain ⟨c, hcyc, hlen⟩ := hwind
   exact ⟨exitFaceUp (ω := ω) hfin, c, hcyc,
     exitFaceUp_mem_anchorFinset (ω := ω) hfin hlen⟩
-
-/-- If every finite origin cluster has an anchored dual cycle (`AnchoredCycleExists`), then the
-anchored enclosure property `StatMech.Percolation.PcAnchoredEnclosure` holds. This reduces
-the Peierls bound to `AnchoredCycleExists`; it does not prove that hypothesis. -/
-theorem pcAnchoredEnclosure_of_anchoredCycle
-    (hwind : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        AnchoredCycleExists ω hfin) :
-    StatMech.Percolation.PcAnchoredEnclosure := by
-  intro ω hω
-  exact anchoredEnclosure_of_anchoredCycle (ω := ω) hω (hwind ω hω)
 
 end Lattice
 

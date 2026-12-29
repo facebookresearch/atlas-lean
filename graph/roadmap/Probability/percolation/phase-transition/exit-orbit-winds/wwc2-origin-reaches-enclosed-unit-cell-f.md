@@ -1,8 +1,3 @@
 # Wwc2 origin Reaches Enclosed unit Cell false
 
-The reaches-enclosed property fails for the unit-cell loop: the origin is enclosed by it
-(`wwc2_unitCell_originInside`) and lies on it (it is the loop's starting face), so no walk from
-the origin to the origin can avoid the loop's support. This refutes, at the unit-cell instance,
-the universal premise that the removed `wwc2_pc_lt_one_of_originReachesEnclosed` would have
-needed: for the all-closed configuration the origin cluster is the singleton `unitCell`, and the
-exit loop is this unit-cell loop.
+Let $W$ be the closed walk $(0,0), (0,-1), (-1,-1), (-1,0), (0,0)$ in the square lattice $\mathbb{Z}^2$, the [face loop](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/boundary-contours-in-the-square-lattice/mpl-orbit-loop.md) of the one-point set $\{(0,0)\}$ based at the directed edge from $(0,0)$ to $(1,0)$. It is not true that every site [inside](../../../../GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/discrete-jordan-curve-theorem-for-the-square-lat/jec-left-region.md) $W$ by the even–odd rule is joined to the origin by a walk in the square lattice that visits no vertex of $W$: the origin itself lies inside $W$ and is a vertex of $W$.

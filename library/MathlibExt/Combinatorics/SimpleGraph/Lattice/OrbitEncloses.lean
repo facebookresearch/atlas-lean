@@ -31,8 +31,8 @@ public import MathlibExt.Probability.Percolation.PcUpperEnclosure
 Following a boundary orbit of `K` and recording the face to the left of each dart gives a walk in
 the face-boundary graph of `K`; for finite `K` the orbit is periodic, which closes the walk into a
 loop. For the exit orbit of a finite origin cluster this loop is based at the upper exit face, and
-when both exit darts share the orbit it passes through the left exit face. If this loop is a cycle
-(`CanonicalOrbitCycle`), the Peierls bound applies.
+when both exit darts share the orbit it passes through the left exit face. If this loop is also a
+cycle (`CanonicalOrbitCycle`), it gives `CycleHasLeftFace`.
 
 ## Main definitions
 
@@ -50,8 +50,8 @@ when both exit darts share the orbit it passes through the left exit face. If th
   of every dart in the orbit.
 * `StatMech.Lattice.exitOrbitFaceLoop_mem_leftFace`: with both exit darts in the orbit, the loop
   visits the left exit face.
-* `StatMech.Lattice.pc_lt_one_orbit`: `p_c(ℤ²) < 1`, assuming `CanonicalOrbitCycle` for every finite
-  origin cluster.
+* `StatMech.Lattice.cycleHasLeftFace_of_canonicalOrbit`: `CanonicalOrbitCycle` implies
+  `CycleHasLeftFace`.
 -/
 
 @[expose] public section
@@ -192,22 +192,6 @@ theorem cycleHasLeftFace_of_canonicalOrbit (hfin : (cluster 2 ω (origin 2)).Fin
   obtain ⟨hcyc, hsame⟩ := h
   exact ⟨exitOrbitFaceLoop (ω := ω) hfin, hcyc,
     exitOrbitFaceLoop_exists_leftFace (ω := ω) hfin hsame⟩
-
-theorem pcAnchoredEnclosure_of_canonicalOrbit
-    (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        CanonicalOrbitCycle ω hfin) :
-    StatMech.Percolation.PcAnchoredEnclosure :=
-  pcAnchoredEnclosure_of_cycleHasLeftFace
-    (fun ω hfin => cycleHasLeftFace_of_canonicalOrbit (ω := ω) hfin (h ω hfin))
-
-/-- `p_c(ℤ²) < 1`, under the hypothesis that `CanonicalOrbitCycle` holds for every configuration
-with a finite origin cluster. The hypothesis is not proved here. -/
-theorem pc_lt_one_orbit
-    (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        CanonicalOrbitCycle ω hfin) :
-    (StatMech.Percolation.pc 2 : ℝ) < 1 := by
-  have := StatMech.Percolation.pc_lt_one_of_enclosure (pcAnchoredEnclosure_of_canonicalOrbit h)
-  exact_mod_cast this
 
 end Lattice
 

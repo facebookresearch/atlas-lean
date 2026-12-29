@@ -17,7 +17,6 @@ public import MathlibExt.Combinatorics.SimpleGraph.Lattice.ExitOrbitWinds
 * `wwc2_unitCell_primalLoop_isCycle`.
 * `wwc2_originReachesEnclosed_unitCell_false`: the reaches-enclosed property fails for the
   unit-cell loop.
-* Not covered: the `p_c(ℤ²) < 1` statements need their hypotheses for every configuration.
 -/
 
 @[expose] public section

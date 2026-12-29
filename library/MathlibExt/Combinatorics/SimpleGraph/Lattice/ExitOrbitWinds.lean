@@ -18,7 +18,7 @@ For a configuration `ω` with finite origin cluster, consider the face loop of t
 the exit dart (`exitBaseSub`). If the orbit turns by a full revolution and has no pinched face, the
 loop is a cycle and so encloses a site. If moreover the origin lies inside the loop
 (`wwc2_OriginInside`), the loop winds around the origin (`acc_ExitDartWinds`), which gives an
-anchored cycle and, assumed for every configuration, `p_c(ℤ²) < 1`.
+anchored cycle.
 
 The file also derives `wwc2_OriginInside` from `wwc2_OriginReachesEnclosed`: the origin is joined,
 avoiding the loop, to every site inside the loop. That hypothesis is very strong. Faces are
@@ -40,11 +40,8 @@ a hypothesis that fails in the basic examples.
   of the walk have even ray count.
 * `StatMech.Lattice.wwc2_exitDartWinds_of_turning_originInside`: full turn, no pinched face and the
   origin inside give `acc_ExitDartWinds`.
-* `StatMech.Lattice.wwc2_pc_lt_one_of_turning_originInside`: `p_c(ℤ²) < 1` under these three
-  assumptions for every configuration.
 * `StatMech.Lattice.wwc2_originReachesEnclosed_unitCell_false`: the reaches-enclosed property
-  fails for the unit-cell loop — the origin is enclosed by it and lies on it — so the universal
-  premise of the removed `wwc2_pc_lt_one_of_originReachesEnclosed` is refuted at that instance.
+  fails for the unit-cell loop, because the origin is enclosed by the loop and lies on it.
 
 ## References
 
@@ -132,20 +129,6 @@ theorem wwc2_anchoredCycleExists_of_turning_originInside (hfin : (cluster 2 ω (
     AnchoredCycleExists ω hfin :=
   acc_anchoredCycleExists_of_exitDartWinds (ω := ω) hfin
     (wwc2_exitDartWinds_of_turning_originInside (ω := ω) hfin hturn hnp hinside)
-
-/-- **Peierls bound for bond percolation on `ℤ²`**, conditional form: `p_c(ℤ²) < 1`, assuming for
-every configuration with finite origin cluster that the exit orbit turns by a full revolution, has
-no pinched face, and its loop contains the origin. These three geometric inputs are hypotheses,
-not proved here; the literature result is unconditional (Peierls 1936). -/
-theorem wwc2_pc_lt_one_of_turning_originInside
-    (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        TurningIsFullRevolution (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin) ∧
-          OrbitFaceNoPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin) ∧
-          wwc2_OriginInside ω hfin) :
-    StatMech.Percolation.pc 2 < 1 :=
-  acc_pc_lt_one_of_exitDartWinds (fun ω hfin =>
-    wwc2_exitDartWinds_of_turning_originInside (ω := ω) hfin (h ω hfin).1 (h ω hfin).2.1
-      (h ω hfin).2.2)
 
 /-- The origin lies inside the face loop of the unit cell. -/
 theorem wwc2_unitCell_originInside :
@@ -236,10 +219,7 @@ theorem wwc2_anchoredCycleExists_of_originReachesEnclosed (hfin : (cluster 2 ω 
 
 /-- The reaches-enclosed property fails for the unit-cell loop: the origin is enclosed by it
 (`wwc2_unitCell_originInside`) and lies on it (it is the loop's starting face), so no walk from
-the origin to the origin can avoid the loop's support. This refutes, at the unit-cell instance,
-the universal premise that the removed `wwc2_pc_lt_one_of_originReachesEnclosed` would have
-needed: for the all-closed configuration the origin cluster is the singleton `unitCell`, and the
-exit loop is this unit-cell loop. -/
+the origin to the origin can avoid the loop's support. -/
 theorem wwc2_originReachesEnclosed_unitCell_false :
     ¬ ∀ z₀ : Site 2,
       z₀ ∈ jec_leftRegion (mpl_orbitLoop unitCell ucBase) →

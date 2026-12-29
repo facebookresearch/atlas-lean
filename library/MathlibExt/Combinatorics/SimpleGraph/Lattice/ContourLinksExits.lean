@@ -36,8 +36,6 @@ two exit faces are joined by such a walk.
   face-boundary graph.
 * `StatMech.Lattice.exitFaces_reachable_of_sameOrbit`: if the exit darts share an orbit, the exit
   faces are connected.
-* `StatMech.Lattice.pc_lt_one_via_dartOrbit`: `p_c(ℤ²) < 1`, assuming `EnclosingContourLinksExits`
-  for every finite origin cluster.
 -/
 
 @[expose] public section
@@ -266,14 +264,6 @@ theorem exitFaces_reachable_of_sameOrbit (hfin : (cluster 2 ω (origin 2)).Finit
     (exitDart (ω := ω) hfin) (leftExitDart (ω := ω) hfin)
     (exitDart_isBoundaryDart (ω := ω) hfin) hn
   rwa [dartFace_exitDart (ω := ω) hfin, dartFace_leftExitDart (ω := ω) hfin] at hr
-
-/-- `p_c(ℤ²) < 1`, under the hypothesis that `EnclosingContourLinksExits` holds for every
-configuration with a finite origin cluster. The hypothesis is not proved here. -/
-theorem pc_lt_one_via_dartOrbit
-    (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        EnclosingContourLinksExits ω hfin) :
-    StatMech.Percolation.pc 2 < 1 :=
-  pc_lt_one_via_boundary h
 
 end Lattice
 

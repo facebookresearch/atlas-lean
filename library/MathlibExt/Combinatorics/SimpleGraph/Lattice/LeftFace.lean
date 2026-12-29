@@ -30,9 +30,8 @@ dual cycle based at the upper (right) exit face that passes through this left ex
 * `StatMech.Lattice.leftExitEdge_isClosed`: the left exit edge is closed.
 * `StatMech.Lattice.exists_cycle_through_leftEdge`: some dual cycle passes between the two left exit
   faces.
-* `StatMech.Lattice.pcAnchoredEnclosure_of_exitFaceUp_cycle_through_leftEdge`: if for every finite
-  origin cluster some dual cycle based at the upper exit face crosses the left exit edge, then
-  `StatMech.Percolation.PcAnchoredEnclosure` holds.
+* `StatMech.Lattice.cycleHasLeftFace_of_exitFaceUp_cycle_through_leftEdge`: a dual cycle based at
+  the upper exit face that crosses the left exit edge gives `CycleHasLeftFace`.
 -/
 
 @[expose] public section
@@ -246,17 +245,6 @@ theorem cycleHasLeftFace_of_exitFaceUp_cycle_through_leftEdge
     CycleHasLeftFace ω hfin := by
   refine ⟨c, hcyc, leftExitFaceUp (ω := ω) hfin, c.fst_mem_support_of_mem_edges hedge,
     leftExitFaceUp_coord0_nonpos (ω := ω) hfin⟩
-
-theorem pcAnchoredEnclosure_of_exitFaceUp_cycle_through_leftEdge
-    (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        ∃ c : (faceBoundaryGraph (cluster 2 ω (origin 2))).Walk
-            (exitFaceUp (ω := ω) hfin) (exitFaceUp (ω := ω) hfin),
-          c.IsCycle ∧
-            s(leftExitFaceUp (ω := ω) hfin, leftExitFaceDown (ω := ω) hfin) ∈ c.edges) :
-    StatMech.Percolation.PcAnchoredEnclosure := by
-  refine pcAnchoredEnclosure_of_cycleHasLeftFace (fun ω hfin => ?_)
-  obtain ⟨c, hcyc, hedge⟩ := h ω hfin
-  exact cycleHasLeftFace_of_exitFaceUp_cycle_through_leftEdge (ω := ω) hfin c hcyc hedge
 
 end Lattice
 

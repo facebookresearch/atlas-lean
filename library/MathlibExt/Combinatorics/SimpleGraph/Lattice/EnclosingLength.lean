@@ -28,8 +28,6 @@ bound.
   distance from its base point to any of its vertices.
 * `StatMech.Lattice.anchoredCycleExists_of_leftFace`: `CycleHasLeftFace` implies
   `AnchoredCycleExists`.
-* `StatMech.Lattice.pcAnchoredEnclosure_of_cycleHasLeftFace`: if `CycleHasLeftFace` holds for every
-  finite origin cluster, `StatMech.Percolation.PcAnchoredEnclosure` holds.
 -/
 
 @[expose] public section
@@ -100,13 +98,6 @@ theorem anchoredEnclosure_of_cycleHasLeftFace (hfin : (cluster 2 ω (origin 2)).
       c.IsCycle ∧ u ∈ anchorFinset c.length :=
   anchoredEnclosure_of_anchoredCycle (ω := ω) hfin
     (anchoredCycleExists_of_leftFace (ω := ω) hfin hlf)
-
-theorem pcAnchoredEnclosure_of_cycleHasLeftFace
-    (hlf : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        CycleHasLeftFace ω hfin) :
-    StatMech.Percolation.PcAnchoredEnclosure := by
-  intro ω hω
-  exact anchoredEnclosure_of_cycleHasLeftFace (ω := ω) hω (hlf ω hω)
 
 end Lattice
 

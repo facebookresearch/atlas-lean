@@ -34,8 +34,6 @@ gives `CycleHasLeftFace`.
 * `StatMech.Lattice.orbitFaceWalk_isCycle`: a pinch-free orbit gives a cycle of faces.
 * `StatMech.Lattice.cycleHasLeftFace_of_orbitFaceSimple`: a simple exit orbit containing both exit
   darts gives `CycleHasLeftFace`.
-* `StatMech.Lattice.pc_lt_one_of_orbitFaceSimple`: `p_c(ℤ²) < 1`, assuming every finite origin
-  cluster has a simple exit orbit containing both exit darts.
 -/
 
 @[expose] public section
@@ -192,23 +190,6 @@ theorem cycleHasLeftFace_of_orbitFaceSimple (hfin : (cluster 2 ω (origin 2)).Fi
   ⟨exitMinFaceLoop (ω := ω) hfin, exitMinFaceLoop_isCycle (ω := ω) hfin hsimple,
     leftExitFaceDown (ω := ω) hfin, exitMinFaceLoop_mem_leftFace (ω := ω) hfin hsame,
     leftExitFaceDown_coord0_nonpos (ω := ω) hfin⟩
-
-theorem pcAnchoredEnclosure_of_orbitFaceSimple
-    (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        OrbitFaceSimple ω hfin ∧ ExitDartsSameOrbit ω hfin) :
-    StatMech.Percolation.PcAnchoredEnclosure :=
-  pcAnchoredEnclosure_of_cycleHasLeftFace
-    (fun ω hfin => cycleHasLeftFace_of_orbitFaceSimple (ω := ω) hfin (h ω hfin).1 (h ω hfin).2)
-
-/-- `p_c(ℤ²) < 1`, under the hypothesis that for every configuration with a finite origin cluster
-the exit orbit is simple (`OrbitFaceSimple`) and contains the left exit dart. The hypothesis
-is not proved here. -/
-theorem pc_lt_one_of_orbitFaceSimple
-    (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        OrbitFaceSimple ω hfin ∧ ExitDartsSameOrbit ω hfin) :
-    (StatMech.Percolation.pc 2 : ℝ) < 1 := by
-  have := StatMech.Percolation.pc_lt_one_of_enclosure (pcAnchoredEnclosure_of_orbitFaceSimple h)
-  exact_mod_cast this
 
 end Lattice
 

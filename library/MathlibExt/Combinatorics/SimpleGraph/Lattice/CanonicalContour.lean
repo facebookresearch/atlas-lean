@@ -47,8 +47,6 @@ graph based at the upper exit face.
 * `StatMech.Lattice.canonicalContourDarts_nodup`: the darts of the canonical contour are distinct.
 * `StatMech.Lattice.measure_closedDartContourEvent_period`: the closed-contour event has probability
   `(1 - p)` to the power of the orbit period.
-* `StatMech.Lattice.pc_lt_one_via_canonicalContour`: `p_c(ℤ²) < 1`, assuming `AnchoredCycleExists`
-  for every finite origin cluster.
 -/
 
 @[expose] public section
@@ -275,14 +273,6 @@ theorem canonicalFaceWalk_basepoint_mem_anchorFinset (hfin : (cluster 2 ω (orig
       (canonicalFaceWalk (ω := ω) hfin).length := by
   rw [canonicalFaceWalk_length]
   exact exitFaceUp_mem_anchorFinset (ω := ω) hfin hwind
-
-/-- `p_c(ℤ²) < 1`, under the hypothesis that `AnchoredCycleExists` holds for every configuration
-with a finite origin cluster. The hypothesis is not proved here. -/
-theorem pc_lt_one_via_canonicalContour
-    (hres : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        AnchoredCycleExists ω hfin) :
-    StatMech.Percolation.pc 2 < 1 :=
-  StatMech.Percolation.pc_lt_one_of_enclosure (pcAnchoredEnclosure_of_anchoredCycle hres)
 
 end Lattice
 

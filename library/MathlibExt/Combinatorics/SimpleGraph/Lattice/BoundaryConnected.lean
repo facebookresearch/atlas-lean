@@ -16,8 +16,8 @@ public import MathlibExt.Combinatorics.SimpleGraph.Lattice.UniqueInfiniteCompone
 If the open cluster of the origin is finite, its complement has a unique infinite component, which
 contains the exterior of any box around the cluster; in particular it contains the far axis sites
 `(R + 1, 0)` and `(-(R + 1), 0)`. The file also states `EnclosingContourLinksExits`: a dual cycle
-through the upper exit face that also visits the upper left exit face. This property implies the
-anchored enclosure used in the Peierls bound for `p_c(ℤ²) < 1`.
+through the upper exit face that also visits the upper left exit face. A configuration with this
+property has the anchored enclosure used in the Peierls bound for `p_c(ℤ²) < 1`.
 
 ## Main definitions
 
@@ -30,8 +30,8 @@ anchored enclosure used in the Peierls bound for `p_c(ℤ²) < 1`.
   cluster has a unique infinite component.
 * `StatMech.Lattice.axisFar_reachable_in_clusterComplement`: the far axis sites on both sides are
   connected outside the cluster.
-* `StatMech.Lattice.pc_lt_one_via_boundary`: `p_c(ℤ²) < 1`, assuming `EnclosingContourLinksExits`
-  for every finite origin cluster.
+* `StatMech.Lattice.anchoredCycleExists_of_enclosingContourLinksExits`: `EnclosingContourLinksExits`
+  implies `AnchoredCycleExists`.
 -/
 
 @[expose] public section
@@ -139,22 +139,6 @@ theorem anchoredCycleExists_of_enclosingContourLinksExits
     AnchoredCycleExists ω hfin :=
   anchoredCycleExists_of_leftFace (ω := ω) hfin
     (cycleHasLeftFace_of_enclosingContourLinksExits (ω := ω) hfin h)
-
-theorem pcAnchoredEnclosure_of_enclosingContourLinksExits
-    (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        EnclosingContourLinksExits ω hfin) :
-    StatMech.Percolation.PcAnchoredEnclosure :=
-  pcAnchoredEnclosure_of_cycleHasLeftFace
-    (fun ω hfin => cycleHasLeftFace_of_enclosingContourLinksExits (ω := ω) hfin (h ω hfin))
-
-/-- `p_c(ℤ²) < 1`, under the hypothesis that `EnclosingContourLinksExits` holds for every
-configuration with a finite origin cluster. The hypothesis is not proved here. -/
-theorem pc_lt_one_via_boundary
-    (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        EnclosingContourLinksExits ω hfin) :
-    StatMech.Percolation.pc 2 < 1 :=
-  StatMech.Percolation.pc_lt_one_of_enclosure
-    (pcAnchoredEnclosure_of_enclosingContourLinksExits h)
 
 end Lattice
 

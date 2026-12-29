@@ -16,8 +16,8 @@ For a configuration `ω` with finite origin cluster, take the boundary dart acro
 the positive horizontal axis (`exitBaseSub`) and the face loop of one period of its orbit. If this
 loop is a cycle and the origin has odd ray count with respect to it (`acc_ExitDartWinds`), the loop
 crosses the ray to the left of the origin, so it visits a face with first coordinate at most zero.
-That is the anchored-cycle property used in the Peierls bound, and assuming it for every `ω` gives
-`p_c(ℤ²) < 1`.
+That is the anchored-cycle property used in the Peierls bound. It fails for some `ω`: if the first
+gap of the cluster on the axis lies in a hole, the loop only goes around that hole.
 
 The input `acc_ExitDartWinds` is not proved here for general `ω`; it holds for the unit cell
 (`acc_unitCell_winds`). It follows from a full turn of the orbit, no pinched faces, the inclusion
@@ -37,8 +37,6 @@ of the inside of the loop in the cluster, and connectivity of the cluster off th
   origin.
 * `StatMech.Lattice.acc_anchoredCycleExists_of_exitDartWinds`: `acc_ExitDartWinds` gives an anchored
   cycle.
-* `StatMech.Lattice.acc_pc_lt_one_of_exitDartWinds`: `p_c(ℤ²) < 1`, assuming `acc_ExitDartWinds`
-  for every configuration with finite origin cluster.
 * `StatMech.Lattice.acc_exitDartWinds_of_turning_interior`: `acc_ExitDartWinds` from turning,
   no-pinch, interior and connectivity hypotheses.
 
@@ -159,29 +157,6 @@ def acc_ExitDartWinds (ω : ConfigSpace (Sym2 (Site 2)))
 theorem acc_anchoredCycleExists_of_exitDartWinds (hfin : (cluster 2 ω (origin 2)).Finite)
     (h : acc_ExitDartWinds ω hfin) : AnchoredCycleExists ω hfin :=
   acc_anchoredCycleExists_of_oddOrigin (ω := ω) hfin h.1 h.2
-
-/-- The anchored enclosure property, assuming `acc_ExitDartWinds` for every configuration with a
-finite origin cluster. -/
-theorem acc_pcAnchoredEnclosure_of_exitDartWinds
-    (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        acc_ExitDartWinds ω hfin) :
-    StatMech.Percolation.PcAnchoredEnclosure := by
-  refine pcAnchoredEnclosure_of_cycleHasLeftFace (fun ω hfin => ?_)
-  exact acc_cycleHasLeftFace_of_oddOrigin (ω := ω) hfin (h ω hfin).1 (h ω hfin).2
-
-/-- **Peierls bound for bond percolation on `ℤ²`**, conditional form: `p_c(ℤ²) < 1`, assuming that
-for every configuration with finite origin cluster the face loop of the exit orbit is a cycle
-winding around the origin (`acc_ExitDartWinds`).
-
-The literature result is unconditional (Peierls 1936; `p_c(ℤ²) = 1/2` by Kesten 1980). Here the
-geometric input `acc_ExitDartWinds` is a hypothesis; it is not proved for general configurations.
-See also `StatMech.Lattice.pc_lt_one_via_canonicalContour`, which assumes the weaker
-`AnchoredCycleExists`. -/
-theorem acc_pc_lt_one_of_exitDartWinds
-    (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
-        acc_ExitDartWinds ω hfin) :
-    StatMech.Percolation.pc 2 < 1 :=
-  StatMech.Percolation.pc_lt_one_of_enclosure (acc_pcAnchoredEnclosure_of_exitDartWinds h)
 
 /-- If the orbit loop is a cycle (period at least three, no pinched face), its inside lies in the
 cluster, and every site of the cluster is joined off the loop to every cluster site of odd ray
