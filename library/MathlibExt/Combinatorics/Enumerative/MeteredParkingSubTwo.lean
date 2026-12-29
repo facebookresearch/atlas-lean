@@ -684,33 +684,6 @@ private theorem sub_two_iff_aux {r n k j : ℕ} (hmn : r + 3 ≤ n + 1) (f : Fin
 
 /-! ### Counting helpers for `meteredParkingCount_sub_two` -/
 
-private theorem list_eq_of_pairwise_lt {α : Type*} [LinearOrder α] :
-    ∀ {l₁ l₂ : List α}, l₁.Pairwise (· < ·) → l₂.Pairwise (· < ·) →
-      (∀ x, x ∈ l₁ ↔ x ∈ l₂) → l₁ = l₂
-  | [], [], _, _, _ => rfl
-  | [], b :: _, _, _, h => False.elim (List.not_mem_nil ((h b).mpr (by simp)))
-  | a :: _, [], _, _, h => False.elim (List.not_mem_nil ((h a).mp (by simp)))
-  | a :: l₁, b :: l₂, h₁, h₂, h => by
-    have hab : a = b := by
-      rcases lt_trichotomy a b with hlt | heq | hgt
-      · have ha : a ∈ b :: l₂ := (h a).mp (by simp)
-        rcases List.mem_cons.mp ha with rfl | ha'
-        · exact (lt_irrefl a hlt).elim
-        · exact absurd (List.rel_of_pairwise_cons h₂ ha') (not_lt_of_gt hlt)
-      · exact heq
-      · have hb : b ∈ a :: l₁ := (h b).mpr (by simp)
-        rcases List.mem_cons.mp hb with rfl | hb'
-        · exact (lt_irrefl b hgt).elim
-        · exact absurd (List.rel_of_pairwise_cons h₁ hb') (not_lt_of_gt hgt)
-    subst hab
-    congr 1
-    refine list_eq_of_pairwise_lt h₁.of_cons h₂.of_cons fun x => ?_
-    constructor <;> intro hx
-    · have hne : x ≠ a := (List.rel_of_pairwise_cons h₁ hx).ne'
-      exact (List.mem_cons.mp ((h x).mp (List.mem_cons_of_mem a hx))).resolve_left hne
-    · have hne : x ≠ a := (List.rel_of_pairwise_cons h₂ hx).ne'
-      exact (List.mem_cons.mp ((h x).mpr (List.mem_cons_of_mem a hx))).resolve_left hne
-
 private theorem map_filter_eq_filter_map {α β : Type*} (l : List α) (g : α → β)
     (q : α → Bool) (p : β → Bool) (hpq : ∀ x ∈ l, q x = p (g x)) :
     (l.filter q).map g = (l.map g).filter p := by
@@ -751,7 +724,7 @@ private theorem ofFn_orderIsoOfFin_filter {m' n k : ℕ} (w : Fin m' → Fin n)
     · intro hx
       obtain ⟨j, hj⟩ := e.surjective ⟨x, hx⟩
       exact ⟨j, congrArg Subtype.val hj⟩
-  have heq : l₁ = l₂ := list_eq_of_pairwise_lt hl₁ hl₂ hmem
+  have heq : l₁ = l₂ := hl₁.eq_of_mem_iff hl₂ hmem
   have hmap := congrArg (List.map fun i : Fin m' => (w i : ℕ)) heq
   rw [List.map_ofFn] at hmap
   dsimp only [Function.comp_def] at hmap
@@ -762,40 +735,11 @@ private theorem ofFn_orderIsoOfFin_filter {m' n k : ℕ} (w : Fin m' → Fin n)
   congr 1
   exact propext (hw i)
 
-private theorem admissible_heads_interval {r n : ℕ} (π : Fin r → Fin n) (a : Fin n)
-    (ha : IsPartialParkingFunction (r + 1) n (Fin.cons a π)) :
-    ∃ k ∈ Finset.Icc (a.val + 1) n,
-      (Finset.univ.filter fun b : Fin n => IsPartialParkingFunction (r + 1) n (Fin.cons b π)) =
-        Finset.univ.filter (fun b : Fin n => b.val < k) := by
-  let s := Finset.univ.filter fun b : Fin n => IsPartialParkingFunction (r + 1) n (Fin.cons b π)
-  have ham : a ∈ s := (Finset.mem_filter_univ _).mpr ha
-  let b := s.max' ⟨a, ham⟩
-  have hbm : b ∈ s := Finset.max'_mem _ _
-  have hb : IsPartialParkingFunction (r + 1) n (Fin.cons b π) := (Finset.mem_filter.mp hbm).2
-  have hab : a ≤ b := Finset.le_max' s a ham
-  refine ⟨b.val + 1, Finset.mem_Icc.mpr ⟨Nat.succ_le_succ hab, b.isLt⟩, ?_⟩
-  change s = _
-  ext c
-  simp only [Finset.mem_filter_univ]
-  constructor
-  · intro hc
-    exact Nat.lt_succ_of_le (Finset.le_max' s c hc)
-  · intro hc
-    have hcb : c ≤ b := Nat.le_of_lt_succ hc
-    apply (Finset.mem_filter_univ _).mpr
-    rw [isPartialParkingFunction_cons_iff]
-    intro t
-    have ht := (isPartialParkingFunction_cons_iff b π).mp hb t
-    refine le_trans (Nat.add_le_add_right ?_ _) ht
-    by_cases htc : t ≤ c
-    · simp [htc, le_trans htc hcb]
-    · simp [htc]
-
 private theorem exists_unique_shuffle_of_head {r n : ℕ} (hrn : r + 1 ≤ n)
     (w : Fin r → Fin n) (a : Fin n)
     (ha : IsPartialParkingFunction (r + 1) n (Fin.cons a w)) :
     ∃! k, k ∈ Finset.Icc 1 n ∧ IsParkingShuffle r n k w := by
-  obtain ⟨k, hk, heq⟩ := admissible_heads_interval w a ha
+  obtain ⟨k, hk, heq⟩ := isPartialParkingFunction_heads_interval w a ha
   have hk' : k ∈ Finset.Icc 1 n :=
     Finset.mem_Icc.mpr ⟨by have := (Finset.mem_Icc.mp hk).1; omega, (Finset.mem_Icc.mp hk).2⟩
   refine ⟨k, ⟨hk', (firstEntrySet_eq_iff_isParkingShuffle hrn hk' w).mp heq⟩, ?_⟩
@@ -814,20 +758,6 @@ private theorem exists_unique_shuffle_of_head {r n : ℕ} (hrn : r + 1 ≤ n)
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt⟩
     rw [hset] at hmem
     exact (lt_irrefl l) (Finset.mem_filter.mp hmem).2
-
-private theorem card_partial {s t : ℕ} (hst : s ≤ t) :
-    Fintype.card {f : Fin s → Fin t // IsPartialParkingFunction s t f} =
-      if s = 0 then 1 else (t + 1 - s) * (t + 1) ^ (s - 1) := by
-  by_cases hs : s = 0
-  · subst s
-    have h : IsPartialParkingFunction 0 t Fin.elim0 := by intro j; simp
-    let : Unique {f : Fin 0 → Fin t // IsPartialParkingFunction 0 t f} :=
-      ⟨⟨⟨Fin.elim0, h⟩⟩, fun f => Subtype.ext (funext fun i => i.elim0)⟩
-    exact (Fintype.card_unique
-      (α := {f : Fin 0 → Fin t // IsPartialParkingFunction 0 t f})).trans
-        (ite_eq_left (rfl : (0 : ℕ) = 0)).symm
-  · rw [ite_eq_right hs, ← Nat.card_eq_fintype_card]
-    exact PollakPartialParking.pollak_partial_parking_functions_card s t (Nat.pos_of_ne_zero hs) hst
 
 private theorem shufflePartsEquiv_filter {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ n)
     (s : {s : Finset (Fin m') // s.card = n - k})
@@ -1492,7 +1422,8 @@ private theorem count_sub_two_case_lt {r n : ℕ} (hmn' : r + 3 ≤ n) :
     rw [← Finset.sum_mul, ← Finset.card_biUnion hSh_low_disj, ← hA_eq_biUnion]
     have hA_card : Aset.card = (n + 2 - (r + 3)) * k ^ (r + 3 + k - n - 3) := by
       dsimp [Aset]
-      rw [← Fintype.card_subtype, card_partial (by omega), ite_eq_right (by omega)]
+      rw [← Fintype.card_subtype, card_isPartialParkingFunction _ _ (by omega),
+        ite_eq_right (by omega)]
       rw [show k - 1 + 1 = k by omega, show k - (r + 1 - (n - k)) = n + 2 - (r + 3) by omega,
         show r + 1 - (n - k) - 1 = r + 3 + k - n - 3 by omega]
     rw [hA_card, mul_comm, ← mul_assoc]

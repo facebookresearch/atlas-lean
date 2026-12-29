@@ -286,7 +286,7 @@ public theorem parkingShuffleEquiv_symm_apply_coe {m' n k : ℕ} (hk : 0 < k) (h
   unfold parkingShuffleEquiv
   rfl
 
-private theorem card_partial (s t : ℕ) (hst : s ≤ t) :
+public theorem card_isPartialParkingFunction (s t : ℕ) (hst : s ≤ t) :
     Fintype.card {f : Fin s → Fin t // IsPartialParkingFunction s t f} =
       if s = 0 then 1 else (t + 1 - s) * (t + 1) ^ (s - 1) := by
   by_cases hs : s = 0
@@ -305,7 +305,7 @@ length `r`. -/
 public theorem card_isParkingFunction (r : ℕ) :
     Fintype.card {f : Fin r → Fin r // IsParkingFunction r f} = (r + 1) ^ (r - 1) := by
   change Fintype.card {f : Fin r → Fin r // IsPartialParkingFunction r r f} = _
-  rw [card_partial r r le_rfl, Nat.add_sub_cancel_left, one_mul]
+  rw [card_isPartialParkingFunction r r le_rfl, Nat.add_sub_cancel_left, one_mul]
   split <;> rename_i hr
   · simp [hr]
   · rfl
@@ -338,7 +338,7 @@ public theorem isParkingShuffle_card {m' n k : ℕ} (hmn : m' + 1 ≤ n)
     rw [← Fintype.card_subtype, Fintype.card_congr (parkingShuffleEquiv hpos hkn),
       Fintype.card_prod, Fintype.card_prod, Fintype.card_finset_len, Fintype.card_fin,
       card_isParkingFunction]
-  rw [hcount, card_partial _ _ (by omega)]
+  rw [hcount, card_isPartialParkingFunction _ _ (by omega)]
   rcases lt_trichotomy (n - (m' + 1) + 1) k with hlt | heq | hgt
   · rw [ite_eq_left hlt, ite_eq_right (show m' - (n - k) ≠ 0 by omega)]
     have h₁ : k - 1 + 1 - (m' - (n - k)) = n - (m' + 1) + 1 := by omega
@@ -352,8 +352,7 @@ public theorem isParkingShuffle_card {m' n k : ℕ} (hmn : m' + 1 ≤ n)
       ite_eq_right (show k ≠ n - (m' + 1) + 1 by omega),
       Nat.choose_eq_zero_of_lt (by omega), zero_mul]
 
--- A nonempty set of admissible heads is the initial interval ending at its maximum.
-private theorem admissible_heads_interval {r n : ℕ} (π : Fin r → Fin n) (a : Fin n)
+public theorem isPartialParkingFunction_heads_interval {r n : ℕ} (π : Fin r → Fin n) (a : Fin n)
     (ha : IsPartialParkingFunction (r + 1) n (Fin.cons a π)) :
     ∃ k ∈ Icc (a.val + 1) n,
       (univ.filter fun b : Fin n => IsPartialParkingFunction (r + 1) n (Fin.cons b π)) =
@@ -418,7 +417,7 @@ private theorem card_fixed_head_eq_sum_shuffles {r n : ℕ} (hrn : r + 1 ≤ n) 
       rw [(hchar π hk).mp hπ]
       exact (mem_filter_univ _).mpr (mem_Icc.mp hk).1
     · intro hπ
-      obtain ⟨k, hk, he⟩ := admissible_heads_interval π a (mem_filter.mp hπ).2
+      obtain ⟨k, hk, he⟩ := isPartialParkingFunction_heads_interval π a (mem_filter.mp hπ).2
       exact ⟨k, hk, (hchar π hk).mpr he⟩
   have hdisj : (↑(Icc (a.val + 1) n) : Set ℕ).PairwiseDisjoint shuffles := by
     intro k hk l hl hne
