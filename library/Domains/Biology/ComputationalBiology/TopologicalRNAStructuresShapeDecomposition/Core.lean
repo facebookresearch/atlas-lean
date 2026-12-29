@@ -677,9 +677,6 @@ private lemma cut_mem {c : Composition (n + 1)} {x : Fin n} :
   simp only [Set.mem_toFinset, Set.mem_ofPred_eq]
   exact Iff.of_eq (congrArg (· ∈ c.boundaries) (Fin.ext (Nat.add_comm 1 x.val)))
 
-private lemma positive (c : Composition (n + 1)) : 0 < c.length := c.length_pos_iff.mpr
-    (Nat.zero_lt_succ _)
-
 private lemma cut_before (c : Composition (n + 1)) {u v : ℕ} (huv : u < v) (hv : v ≤ c.length) :
     c.sizeUpTo u < c.sizeUpTo v := (c.sizeUpTo_strict_mono (i := u) (by omega)).trans_le
       (c.monotone_sizeUpTo (show u + 1 ≤ v by omega))
