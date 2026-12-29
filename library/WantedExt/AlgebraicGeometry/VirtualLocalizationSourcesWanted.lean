@@ -56,10 +56,6 @@ def_wanted source_adapted_cotangent_diagram (X : SchemeData) [ModObj Gm X.scheme
     (F : FixedSchemeModel Gm X.scheme) (Z : FixedComponents Gm X.scheme F) :
     CotangentDiagram X.scheme F Z
 
-/-- Adapt the actual derived scheme-module pullback, with its native derived counit. -/
-def_wanted actual_scheme_derived_pullback (X Y : Scheme.{0}) (f : Y ⟶ X) :
-    DerivedPullbackSource f
-
 /-- Finite vector-bundle sources are acyclic for that native pullback. -/
 theorem_wanted actual_two_term_pullback_acyclic (X Y : Scheme.{0}) (f : Y ⟶ X)
     (P : DerivedPullbackSource f) (E : GlobalPOTVirtualClass.TwoTermModel X) :
