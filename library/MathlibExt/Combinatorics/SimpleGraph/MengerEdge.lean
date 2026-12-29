@@ -207,11 +207,6 @@ private def ResidualRel {V : Type*} {G : SimpleGraph V} {s t : V} {k : ℕ}
     (paths : Fin k → G.Path s t) : V → V → Prop :=
   fun a b => G.Adj a b ∧ (a, b) ∉ UsedPairs paths
 
-private theorem used_of_mem_darts {V : Type*} {G : SimpleGraph V} {s t : V} {k : ℕ}
-    {paths : Fin k → G.Path s t} {i : Fin k} {d : G.Dart}
-    (h : d ∈ (paths i).val.darts) : d.toProd ∈ UsedPairs paths :=
-  ⟨i, d, h, rfl⟩
-
 private theorem mem_edges_of_used {V : Type*} {G : SimpleGraph V} {s t : V} {k : ℕ}
     {paths : Fin k → G.Path s t} {a b : V} (h : (a, b) ∈ UsedPairs paths) :
     ∃ i, s(a, b) ∈ (paths i).val.edges := by

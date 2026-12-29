@@ -163,12 +163,6 @@ private theorem length_forward (seedA : ℤ → ℤ) (p n : ℕ) :
   | zero => simp [hSeqForward]
   | succ n ih => simp [hSeqForward, ih, Nat.add_assoc]
 
-private theorem length_backward (seedA : ℤ → ℤ) (p n : ℕ) :
-    (hSeqBackward seedA p n).length = 2 * p + 1 + n := by
-  induction n with
-  | zero => simp [hSeqBackward]
-  | succ n ih => simp [hSeqBackward, ih, Nat.add_assoc]
-
 private theorem getD_forward_le (seedA : ℤ → ℤ) (p m n i : ℕ) (hmn : m ≤ n)
     (hi : i < 2 * p + 1 + m) :
     (hSeqForward seedA p n).getD i 0 = (hSeqForward seedA p m).getD i 0 := by
