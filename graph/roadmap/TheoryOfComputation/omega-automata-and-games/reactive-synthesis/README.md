@@ -14,7 +14,7 @@
 - [Register transducer synthesis from nondeterministic register automata is undecidable](synthesis-from-nondeterministic-register-automata.md)
 - [Register transducer synthesis from universal register automata is undecidable](synthesis-from-universal-register-automata.md)
 - [Symmetric synthesis for a two-process pipeline is undecidable](symmetric-synthesis-for-a-two-process-pipeline.md)
-- [Synthesis for six-player Petri games with local safety is undecidable](synthesis-for-six-player-petri-games-is-undecid.md)
+- [Six-player Petri games](six-player-petri-games/README.md)
 - [Token rings and isomorphic and parameterized realizability](token-rings-and-isomorphic-and-parameterized-rea.md)
 - [Lock-sharing systems](lock-sharing-systems/README.md)
 - [Symmetric synthesis](symmetric-synthesis/README.md)
