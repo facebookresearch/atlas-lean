@@ -10,8 +10,6 @@ module
 
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.SequenceAlignment
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
 
 /-!
 # Pair hidden Markov models
@@ -731,84 +729,36 @@ private theorem log_alignWeight_div_denom {h : PairHMM α ℝ} {π : PairState �
         · exact H.memoryless.startStop
         · exact H.memoryless.stop s
       simp [hf, denom, alignmentScore, H.τ_pos]
-  | (none, none) :: A, hA, _ => absurd rfl (hA _ List.mem_cons_self)
-  | (some a, some b) :: A, hA, r => by
-      obtain ⟨h1, h2, h3⟩ := log_alignWeight_div_denom H A
-        (fun c hc => hA c (List.mem_cons_of_mem _ hc)) (some .M)
-      have hw : h.toAutomaton.alignWeight r ((some a, some b) :: A) =
-          π .M * h.emitM a b * h.toAutomaton.alignWeight (some .M) A := by
-        rcases r with _ | s
-        · simp [AlignmentAutomaton.alignWeight, toAutomaton, colState, emitCol,
-            H.memoryless.start]
-        · simp [AlignmentAutomaton.alignWeight, toAutomaton, colState, emitCol,
-            H.memoryless.trans]
-      have hd : denom q η ((some a, some b) :: A) =
-          ((1 - η) ^ 2 * q a * q b) * denom q η A := by
-        simp [denom, pow_succ]
-        ring
-      have hη : 0 < 1 - η := by linarith [H.η_lt_one]
-      have hc : 0 < (1 - η) ^ 2 * q a * q b := by
-        have := H.q_pos a; have := H.q_pos b; positivity
-      have hm : 0 < π .M * h.emitM a b := mul_pos (H.π_pos _) (H.emitM_pos a b)
-      refine ⟨by rw [hw]; exact mul_pos hm h1, by rw [hd]; exact mul_pos hc h2, ?_⟩
-      rw [hw, hd, show π .M * h.emitM a b * h.toAutomaton.alignWeight (some .M) A /
-          ((1 - η) ^ 2 * q a * q b * denom q η A) =
-          (π .M * h.emitM a b / ((1 - η) ^ 2 * q a * q b)) *
-            (h.toAutomaton.alignWeight (some .M) A / denom q η A) by
-          field_simp,
-        Real.log_mul (div_pos hm hc).ne' (div_pos h1 h2).ne', H.logOdds_M, h3]
-      simp only [alignmentScore, List.map_cons, List.sum_cons, columnScore]
-      push_cast; ring
-  | (some a, none) :: A, hA, r => by
-      obtain ⟨h1, h2, h3⟩ := log_alignWeight_div_denom H A
-        (fun c hc => hA c (List.mem_cons_of_mem _ hc)) (some .X)
-      have hw : h.toAutomaton.alignWeight r ((some a, none) :: A) =
-          π .X * h.emitX a * h.toAutomaton.alignWeight (some .X) A := by
-        rcases r with _ | s
-        · simp [AlignmentAutomaton.alignWeight, toAutomaton, colState, emitCol,
-            H.memoryless.start]
-        · simp [AlignmentAutomaton.alignWeight, toAutomaton, colState, emitCol,
-            H.memoryless.trans]
-      have hd : denom q η ((some a, none) :: A) = ((1 - η) * q a) * denom q η A := by
-        simp [denom]
-        ring
-      have hη : 0 < 1 - η := by linarith [H.η_lt_one]
-      have hc : 0 < (1 - η) * q a := mul_pos hη (H.q_pos a)
-      have hm : 0 < π .X * h.emitX a := mul_pos (H.π_pos _) (H.emitX_pos a)
-      refine ⟨by rw [hw]; exact mul_pos hm h1, by rw [hd]; exact mul_pos hc h2, ?_⟩
-      rw [hw, hd, show π .X * h.emitX a * h.toAutomaton.alignWeight (some .X) A /
-          ((1 - η) * q a * denom q η A) =
-          (π .X * h.emitX a / ((1 - η) * q a)) *
-            (h.toAutomaton.alignWeight (some .X) A / denom q η A) by
-          field_simp,
-        Real.log_mul (div_pos hm hc).ne' (div_pos h1 h2).ne', H.logOdds_X, h3]
-      simp only [alignmentScore, List.map_cons, List.sum_cons, columnScore]
-      push_cast; ring
-  | (none, some b) :: A, hA, r => by
-      obtain ⟨h1, h2, h3⟩ := log_alignWeight_div_denom H A
-        (fun c hc => hA c (List.mem_cons_of_mem _ hc)) (some .Y)
-      have hw : h.toAutomaton.alignWeight r ((none, some b) :: A) =
-          π .Y * h.emitY b * h.toAutomaton.alignWeight (some .Y) A := by
-        rcases r with _ | s
-        · simp [AlignmentAutomaton.alignWeight, toAutomaton, colState, emitCol,
-            H.memoryless.start]
-        · simp [AlignmentAutomaton.alignWeight, toAutomaton, colState, emitCol,
-            H.memoryless.trans]
-      have hd : denom q η ((none, some b) :: A) = ((1 - η) * q b) * denom q η A := by
-        simp [denom]
-        ring
-      have hη : 0 < 1 - η := by linarith [H.η_lt_one]
-      have hc : 0 < (1 - η) * q b := mul_pos hη (H.q_pos b)
-      have hm : 0 < π .Y * h.emitY b := mul_pos (H.π_pos _) (H.emitY_pos b)
-      refine ⟨by rw [hw]; exact mul_pos hm h1, by rw [hd]; exact mul_pos hc h2, ?_⟩
-      rw [hw, hd, show π .Y * h.emitY b * h.toAutomaton.alignWeight (some .Y) A /
-          ((1 - η) * q b * denom q η A) =
-          (π .Y * h.emitY b / ((1 - η) * q b)) *
-            (h.toAutomaton.alignWeight (some .Y) A / denom q η A) by
-          field_simp,
-        Real.log_mul (div_pos hm hc).ne' (div_pos h1 h2).ne', H.logOdds_Y, h3]
-      simp only [alignmentScore, List.map_cons, List.sum_cons, columnScore]
-      push_cast; ring
+  | c :: A, hA, r => by
+      obtain ⟨hw, hd, hlog⟩ := log_alignWeight_div_denom H A
+        (fun c' hc => hA c' (List.mem_cons_of_mem _ hc)) (some (colState c))
+      have hweight : h.toAutomaton.alignWeight r (c :: A) =
+          π (colState c) * h.emitCol c * h.toAutomaton.alignWeight (some (colState c)) A := by
+        cases r <;> simp [AlignmentAutomaton.alignWeight, toAutomaton, H.memoryless.start,
+          H.memoryless.trans]
+      have hη := sub_pos.mpr H.η_lt_one
+      obtain ⟨d, hdenom, hd_pos, he_pos, hscore⟩ :
+          ∃ d : ℝ, denom q η (c :: A) = d * denom q η A ∧ 0 < d ∧ 0 < h.emitCol c ∧
+            Real.log (π (colState c) * h.emitCol c / d) = columnScore σ gap c := by
+        rcases c with ⟨_ | a, _ | b⟩
+        · exact absurd rfl (hA _ List.mem_cons_self)
+        · refine ⟨(1 - η) * q b, ?_, mul_pos hη (H.q_pos b), H.emitY_pos b, H.logOdds_Y b⟩
+          simp [denom]
+          ring
+        · refine ⟨(1 - η) * q a, ?_, mul_pos hη (H.q_pos a), H.emitX_pos a, H.logOdds_X a⟩
+          simp [denom]
+          ring
+        · refine ⟨(1 - η) ^ 2 * q a * q b, ?_,
+            mul_pos (mul_pos (pow_pos hη 2) (H.q_pos a)) (H.q_pos b),
+            H.emitM_pos a b, H.logOdds_M a b⟩
+          simp [denom, pow_succ]
+          ring
+      have hc := mul_pos (H.π_pos (colState c)) he_pos
+      rw [hweight, hdenom]
+      refine ⟨mul_pos hc hw, mul_pos hd_pos hd, ?_⟩
+      rw [mul_div_mul_comm, Real.log_mul (div_pos hc hd_pos).ne' (div_pos hw hd).ne',
+        hscore, hlog]
+      simp only [alignmentScore, List.map_cons, List.sum_cons, Int.cast_add, add_assoc]
 
 
 omit [Fintype α] in
