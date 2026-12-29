@@ -621,6 +621,14 @@ theorem mergeAt?_key_compare_of_eq_some
           (by simpa [hprepare] using hresult)
       exact hfinish.trans hpreFrame
 
+private theorem mergeAt_cases_with_key_compare
+    (state : MergeState (Occurrence alpha) nu) (i : Nat) :
+    mergeAt? state i = none ∨ ∃ merged, mergeAt? state i = some merged ∧
+      merged.state.key_compare = state.key_compare := by
+  cases hmerge : mergeAt? state i with
+  | none => exact .inl rfl
+  | some merged => exact .inr ⟨merged, rfl, mergeAt?_key_compare_of_eq_some state i merged hmerge⟩
+
 /-! ## `found_new_run` -/
 
 theorem setTopPower?_key_compare_of_eq_some
@@ -645,7 +653,13 @@ theorem foundNewRunLoop?_key_compare_of_eq_some
       subst result
       rfl
   | succ fuel ih =>
-      simp only [foundNewRunLoop?] at hresult
+      have hstop (updated : MergeState (Occurrence alpha) nu)
+          (hset : setTopPower? state power = some updated)
+          (hsuccess : some ⟨updated, 0, false⟩ = some result) :
+          result.state.key_compare = state.key_compare := by
+        rw [← Option.some.inj hsuccess]
+        exact setTopPower?_key_compare_of_eq_some state updated power hset
+      simp only [foundNewRunLoop?, foundNewRunSuccess_eq] at hresult
       by_cases hdepth : 1 < state.pending.size
       · rw [if_pos hdepth] at hresult
         cases hpreceding : state.pending[state.pending.size - 2]? with
@@ -658,39 +672,23 @@ theorem foundNewRunLoop?_key_compare_of_eq_some
                 simp only [hpower] at hresult
                 by_cases hcollapse : power < precedingPower
                 · rw [if_pos hcollapse] at hresult
-                  cases hmerge : mergeAt? state (state.pending.size - 2) with
-                  | none => simp [hmerge] at hresult
-                  | some merged =>
-                      simp only [hmerge] at hresult
-                      by_cases hok :
-                          merged.returnCode = 0 ∧ !merged.fuelExhausted
-                      · rw [if_pos hok] at hresult
-                        exact (ih merged.state hresult).trans
-                          (mergeAt?_key_compare_of_eq_some state
-                            (state.pending.size - 2) merged hmerge)
-                      · rw [if_neg hok] at hresult
-                        simp only [foundNewRunFromMergeAt_eq,
-                          Option.some.injEq] at hresult
-                        subst result
-                        exact mergeAt?_key_compare_of_eq_some state
-                          (state.pending.size - 2) merged hmerge
-                · rw [if_neg hcollapse] at hresult
-                  cases hset : setTopPower? state power with
-                  | none => simp [hset] at hresult
-                  | some updated =>
-                      simp only [hset, foundNewRunSuccess_eq,
-                        Option.some.injEq] at hresult
-                      subst result
-                      exact setTopPower?_key_compare_of_eq_some state updated
-                        power hset
-      · rw [if_neg hdepth] at hresult
-        cases hset : setTopPower? state power with
-        | none => simp [hset] at hresult
-        | some updated =>
-            simp only [hset, foundNewRunSuccess_eq,
-              Option.some.injEq] at hresult
-            subst result
-            exact setTopPower?_key_compare_of_eq_some state updated power hset
+                  rcases mergeAt_cases_with_key_compare state (state.pending.size - 2) with
+                    hmerge | ⟨merged, hmerge, hframe⟩
+                  · simp [hmerge] at hresult
+                  simp only [hmerge] at hresult
+                  split at hresult
+                  · exact (ih merged.state hresult).trans hframe
+                  · simp only [foundNewRunFromMergeAt_eq, Option.some.injEq] at hresult
+                    subst result
+                    exact hframe
+                · rw [ite_eq_right hcollapse] at hresult
+                  split at hresult
+                  · contradiction
+                  · exact hstop _ (by assumption) hresult
+      · rw [ite_eq_right hdepth] at hresult
+        split at hresult
+        · contradiction
+        · exact hstop _ (by assumption) hresult
 
 /-- The raw policy loop commutes with origin relabeling. -/
 theorem mirrorFoundNewRunLoop (lt : BoolComparator alpha) (size fuel : Nat)
@@ -704,10 +702,10 @@ theorem mirrorFoundNewRunLoop (lt : BoolComparator alpha) (size fuel : Nat)
       simp [foundNewRunLoop?, foundNewRunOutOfFuel_eq,
         mirrorFoundNewRunResult, mirrorMergeState]
   | succ fuel ih =>
-      simp only [mirrorMergeState]
-      simp only [foundNewRunLoop?]
+      simp only [foundNewRunLoop?, mirrorSetTopPower, foundNewRunSuccess_eq]
+      rw [mirrorMergeState_pending]
       by_cases hdepth : 1 < state.pending.size
-      · rw [if_pos hdepth, if_pos hdepth]
+      · rw [ite_eq_left hdepth, ite_eq_left hdepth]
         cases hpreceding : state.pending[state.pending.size - 2]? with
         | none => simp
         | some preceding =>
@@ -717,47 +715,20 @@ theorem mirrorFoundNewRunLoop (lt : BoolComparator alpha) (size fuel : Nat)
             | some precedingPower =>
                 simp only
                 by_cases hcollapse : power < precedingPower
-                · rw [if_pos hcollapse, if_pos hcollapse]
-                  have hmirrorMerge := mirrorMergeAt lt size state
-                    (state.pending.size - 2) hcompare
-                  simp only [mirrorMergeState] at hmirrorMerge
-                  rw [hmirrorMerge]
-                  cases hmerge : mergeAt? state (state.pending.size - 2) with
-                  | none => simp
-                  | some merged =>
-                      simp only [Option.map_some,
-                        mirrorMergeAtResult_returnCode,
-                        mirrorMergeAtResult_fuelExhausted]
-                      simp only [mirrorMergeAtResult]
-                      split
-                      · rename_i hok
-                        simp only [hok]
-                        apply ih
-                        exact
-                          (mergeAt?_key_compare_of_eq_some state
-                            (state.pending.size - 2) merged hmerge).trans
-                            hcompare
-                      · rename_i hok
-                        simp only [hok, if_false]
-                        simp [foundNewRunFromMergeAt_eq,
-                          mirrorFoundNewRunResult]
-                · rw [if_neg hcollapse, if_neg hcollapse]
-                  have hmirrorSet := mirrorSetTopPower size power state
-                  simp only [mirrorMergeState] at hmirrorSet
-                  rw [hmirrorSet]
-                  cases hset : setTopPower? state power with
-                  | none => simp
-                  | some updated =>
-                      simp [foundNewRunSuccess_eq,
-                        mirrorFoundNewRunResult]
-      · rw [if_neg hdepth, if_neg hdepth]
-        have hmirrorSet := mirrorSetTopPower size power state
-        simp only [mirrorMergeState] at hmirrorSet
-        rw [hmirrorSet]
-        cases hset : setTopPower? state power with
-        | none => simp
-        | some updated =>
-            simp [foundNewRunSuccess_eq, mirrorFoundNewRunResult]
+                · rw [ite_eq_left hcollapse, ite_eq_left hcollapse,
+                    mirrorMergeAt lt size state _ hcompare]
+                  rcases mergeAt_cases_with_key_compare state (state.pending.size - 2) with
+                    hmerge | ⟨merged, hmerge, hframe⟩
+                  · simp [hmerge]
+                  simp only [hmerge, Option.map_some, mirrorMergeAtResult_returnCode,
+                    mirrorMergeAtResult_fuelExhausted, mirrorMergeAtResult_state,
+                    ih merged.state (hframe.trans hcompare), foundNewRunFromMergeAt_eq,
+                    apply_ite (Option.map (mirrorFoundNewRunResult size))]
+                  rfl
+                · rw [ite_eq_right hcollapse, ite_eq_right hcollapse]
+                  cases setTopPower? state power <;> rfl
+      · rw [ite_eq_right hdepth, ite_eq_right hdepth]
+        cases setTopPower? state power <;> rfl
 
 /-- Every successful `foundNewRun?` result retains the input comparator. -/
 theorem foundNewRun?_key_compare_of_eq_some
@@ -839,19 +810,14 @@ theorem mergeForceCollapseLoop?_key_compare_of_eq_some
         | none => simp [hindex] at hresult
         | some i =>
             simp only [hindex] at hresult
-            cases hmerge : mergeAt? state i with
-            | none => simp [hmerge] at hresult
-            | some merged =>
-                simp only [hmerge] at hresult
-                by_cases hok :
-                    merged.returnCode = 0 ∧ !merged.fuelExhausted
-                · rw [if_pos hok] at hresult
-                  exact (ih merged.state hresult).trans
-                    (mergeAt?_key_compare_of_eq_some state i merged hmerge)
-                · rw [if_neg hok] at hresult
-                  simp only [Option.some.injEq] at hresult
-                  subst result
-                  exact mergeAt?_key_compare_of_eq_some state i merged hmerge
+            rcases mergeAt_cases_with_key_compare state i with hmerge | ⟨merged, hmerge, hframe⟩
+            · simp [hmerge] at hresult
+            simp only [hmerge] at hresult
+            split at hresult
+            · exact (ih merged.state hresult).trans hframe
+            · simp only [Option.some.injEq] at hresult
+              subst result
+              exact hframe
       · rw [if_neg hdepth] at hresult
         simp at hresult
         subst result
@@ -870,38 +836,21 @@ theorem mirrorMergeForceCollapseLoop (lt : BoolComparator alpha)
       simp only [mergeForceCollapseLoop?]
       split <;> rfl
   | succ fuel ih =>
-      simp only [mirrorMergeState]
-      simp only [mergeForceCollapseLoop?]
+      simp only [mergeForceCollapseLoop?, mirrorMergeState_pending, mirrorForceCollapseIndex]
       by_cases hdepth : 1 < state.pending.size
-      · rw [if_pos hdepth, if_pos hdepth]
-        have hmirrorIndex := mirrorForceCollapseIndex size state
-        simp only [mirrorMergeState] at hmirrorIndex
-        rw [hmirrorIndex]
-        cases hindex : forceCollapseIndex? state with
-        | none => simp
+      · rw [ite_eq_left hdepth, ite_eq_left hdepth]
+        cases forceCollapseIndex? state with
+        | none => rfl
         | some i =>
-            simp only
-            have hmirrorMerge := mirrorMergeAt lt size state i hcompare
-            simp only [mirrorMergeState] at hmirrorMerge
-            rw [hmirrorMerge]
-            cases hmerge : mergeAt? state i with
-            | none => simp
-            | some merged =>
-                simp only [Option.map_some,
-                  mirrorMergeAtResult_returnCode,
-                  mirrorMergeAtResult_fuelExhausted]
-                simp only [mirrorMergeAtResult]
-                split
-                · rename_i hok
-                  simp only [hok]
-                  apply ih
-                  exact
-                    (mergeAt?_key_compare_of_eq_some state i merged hmerge).trans
-                      hcompare
-                · rename_i hok
-                  simp only [hok, if_false]
-                  rfl
-      · rw [if_neg hdepth, if_neg hdepth]
+            simp only [mirrorMergeAt lt size state i hcompare]
+            rcases mergeAt_cases_with_key_compare state i with hmerge | ⟨merged, hmerge, hframe⟩
+            · simp [hmerge]
+            simp only [hmerge, Option.map_some, mirrorMergeAtResult_returnCode,
+              mirrorMergeAtResult_fuelExhausted, mirrorMergeAtResult_state,
+              ih merged.state (hframe.trans hcompare),
+              apply_ite (Option.map (mirrorMergeForceCollapseResult size))]
+            rfl
+      · rw [ite_eq_right hdepth, ite_eq_right hdepth]
         rfl
 
 /-- The complete raw final-collapse evaluator commutes with origin
@@ -1112,76 +1061,24 @@ private theorem mirrorListSortScanAfterCount
       let runLength := counted.length
       let target := nextMinrun.result.toNat
       let force := if remaining ≤ target then remaining else target
-      by_cases hextend :
-          (BitVec.ofNat 64 runLength : PySSize).slt nextMinrun.result
-      · have hextendBase :
-            (BitVec.ofNat 64 counted.length : PySSize).slt
-              (minrunNext countedState.minrunState).result := by
-            simpa only [runLength, nextMinrun] using hextend
-        have hextendMirror :
-            (BitVec.ofNat 64 counted.length : PySSize).slt
-              (minrunNext (mirrorMergeState size countedState).minrunState).result := by
-            simpa only [mirrorMergeState_minrunState] using hextendBase
-        rw [if_pos hextendMirror, if_pos hextendBase]
-        by_cases hforce : remaining ≤ target
-        · have hforceBase :
-              remaining ≤ (minrunNext countedState.minrunState).result.toNat := by
-              simpa only [target, nextMinrun] using hforce
-          have hforceMirror :
-              remaining ≤ (minrunNext
-                (mirrorMergeState size countedState).minrunState).result.toNat := by
-              simpa only [mirrorMergeState_minrunState] using hforceBase
-          simp only [if_pos hforceMirror, if_pos hforceBase]
-          simp only [mirrorMergeState_minrunState, mirrorInstallMinrunState,
-            mirrorMergeState_data]
-          rw [mirrorBinarysort lt size nextState nextState.data (Int.ofNat lo)
-            remaining runLength hnextCompare]
-          cases hsorted : binarysort? nextState nextState.data (Int.ofNat lo)
-              remaining runLength with
-          | none => simp
-          | some sorted =>
-              simp only [Option.map_some, bind, Option.bind,
-                mirrorBinarysortResult_slice, mirrorBinarysortResult_fuel,
-                mirrorMergeState_setData]
-              exact mirrorListSortScanAfterExtension lt size fuel
-                { nextState with data := sorted.slice } lo remaining reverse
-                inputSize remaining sorted.fuelExhausted hnextCompare hscan
-        · have hforceBase :
-              ¬ remaining ≤ (minrunNext countedState.minrunState).result.toNat := by
-              simpa only [target, nextMinrun] using hforce
-          have hforceMirror :
-              ¬ remaining ≤ (minrunNext
-                (mirrorMergeState size countedState).minrunState).result.toNat := by
-              simpa only [mirrorMergeState_minrunState] using hforceBase
-          simp only [if_neg hforceMirror, if_neg hforceBase]
-          simp only [mirrorMergeState_minrunState, mirrorInstallMinrunState,
-            mirrorMergeState_data]
-          rw [mirrorBinarysort lt size nextState nextState.data (Int.ofNat lo)
-            target runLength hnextCompare]
-          cases hsorted : binarysort? nextState nextState.data (Int.ofNat lo)
-              target runLength with
-          | none => simp
-          | some sorted =>
-              simp only [Option.map_some, bind, Option.bind,
-                mirrorBinarysortResult_slice, mirrorBinarysortResult_fuel,
-                mirrorMergeState_setData]
-              exact mirrorListSortScanAfterExtension lt size fuel
-                { nextState with data := sorted.slice } lo remaining reverse
-                inputSize target sorted.fuelExhausted hnextCompare hscan
-      · have hextendBase :
-            ¬ (BitVec.ofNat 64 counted.length : PySSize).slt
-              (minrunNext countedState.minrunState).result := by
-            simpa only [runLength, nextMinrun] using hextend
-        have hextendMirror :
-            ¬ (BitVec.ofNat 64 counted.length : PySSize).slt
-              (minrunNext (mirrorMergeState size countedState).minrunState).result := by
-            simpa only [mirrorMergeState_minrunState] using hextendBase
-        rw [if_neg hextendMirror, if_neg hextendBase]
-        simp only [mirrorMergeState_minrunState, mirrorInstallMinrunState,
-          mirrorMergeState_data, bind, Option.bind, mirrorMergeState_setData]
-        exact mirrorListSortScanAfterExtension lt size fuel
-          { nextState with data := nextState.data } lo remaining reverse
-          inputSize runLength false hnextCompare hscan
+      have hcontinue (data : SortSlice (Occurrence alpha) nu) (length : Nat) (exhausted : Bool) :=
+        mirrorListSortScanAfterExtension lt size fuel { nextState with data := data }
+          lo remaining reverse inputSize length exhausted hnextCompare hscan
+      rw [mirrorMergeState_minrunState]
+      simp only [mirrorInstallMinrunState, mirrorMergeState_data]
+      by_cases hextend : (BitVec.ofNat 64 runLength : PySSize).slt nextMinrun.result
+      · rw [ite_eq_left hextend, ite_eq_left hextend]
+        rw [mirrorBinarysort lt size nextState nextState.data (Int.ofNat lo)
+          force runLength hnextCompare]
+        cases binarysort? nextState nextState.data (Int.ofNat lo) force runLength with
+        | none => rfl
+        | some sorted =>
+            simp only [Option.map_some, bind, Option.bind, mirrorBinarysortResult_slice,
+              mirrorBinarysortResult_fuel, mirrorMergeState_setData]
+            exact hcontinue sorted.slice force sorted.fuelExhausted
+      · rw [ite_eq_right hextend, ite_eq_right hextend]
+        simp only [bind, Option.bind, mirrorMergeState_setData]
+        exact hcontinue nextState.data runLength false
 
 /-! ## Complete scan -/
 
@@ -1198,68 +1095,30 @@ theorem listSortScan_succ_of_remaining_ne_zero {kappa : Type u}
         counted) := by
   unfold listSortScan?
   rw [ite_eq_right hremaining]
-  unfold listSortScanAfterCount? listSortScanAfterExtension?
+  unfold listSortScanAfterCount?
   apply Option.bind_congr
   intro counted _
   by_cases hcountFuel : counted.fuelExhausted
   · simp [hcountFuel]
-  · simp only [hcountFuel]
-    by_cases hcountBad : counted.length = 0 ∨ remaining < counted.length
-    · simp [hcountBad]
-    · simp only [hcountBad, ite_false]
-      let countedState : MergeState kappa nu :=
-        { state with data := counted.slice }
-      let nextMinrun := minrunNext countedState.minrunState
-      let nextState := installMinrunState countedState nextMinrun.state
-      let runLength := counted.length
-      let target := nextMinrun.result.toNat
-      by_cases hextend :
-          (BitVec.ofNat 64 runLength : PySSize).slt nextMinrun.result
-      · have hextendBase :
-            (BitVec.ofNat 64 counted.length : PySSize).slt
-              (minrunNext
-                ({ state with data := counted.slice } :
-                  MergeState kappa nu).minrunState).result := by
-            simpa only [runLength, nextMinrun, countedState] using hextend
-        simp only [hextendBase, ite_true]
-        by_cases hforce : remaining ≤ target
-        · have hforceBase :
-              remaining ≤
-                (minrunNext
-                  ({ state with data := counted.slice } :
-                    MergeState kappa nu).minrunState).result.toNat := by
-              simpa only [target, nextMinrun, countedState] using hforce
-          simp only [hforceBase, ite_true]
-          cases hsorted : binarysort? nextState nextState.data (Int.ofNat lo)
-              remaining runLength with
-          | none => simp
-          | some sorted =>
-              simp [hremaining]
-              split <;> simp_all
-              split <;> simp_all
-        · have hforceBase :
-              ¬ remaining ≤
-                (minrunNext
-                  ({ state with data := counted.slice } :
-                    MergeState kappa nu).minrunState).result.toNat := by
-              simpa only [target, nextMinrun, countedState] using hforce
-          simp only [hforceBase, ite_false]
-          cases hsorted : binarysort? nextState nextState.data (Int.ofNat lo)
-              target runLength with
-          | none => simp
-          | some sorted =>
-              simp
-              split <;> simp_all
-              split <;> simp_all
-              split <;> simp_all
-      · have hextendBase :
-            ¬ (BitVec.ofNat 64 counted.length : PySSize).slt
-              (minrunNext
-                ({ state with data := counted.slice } :
-                  MergeState kappa nu).minrunState).result := by
-            simpa only [runLength, nextMinrun, countedState] using hextend
-        simp [hextendBase, hcountBad]
-        split <;> simp_all
+  by_cases hcountBad : counted.length = 0 ∨ remaining < counted.length
+  · simp [hcountFuel, hcountBad]
+  rw [ite_eq_right hcountFuel, ite_eq_right hcountFuel,
+    ite_eq_right hcountBad, ite_eq_right hcountBad]
+  set countedState := { state with data := counted.slice }
+  let nextMinrun := minrunNext countedState.minrunState
+  let nextState := installMinrunState countedState nextMinrun.state
+  let target := nextMinrun.result.toNat
+  let force := if remaining ≤ target then remaining else target
+  by_cases hextend : (BitVec.ofNat 64 counted.length : PySSize).slt nextMinrun.result
+  · rw [ite_eq_left hextend, ite_eq_left hextend]
+    cases binarysort? nextState nextState.data (Int.ofNat lo) force counted.length with
+    | none => rfl
+    | some sorted =>
+        simp only [bind, Option.bind, listSortScanAfterExtension?]
+        cases foundNewRun? { nextState with data := sorted.slice } force <;> rfl
+  · rw [ite_eq_right hextend, ite_eq_right hextend]
+    simp only [bind, Option.bind, listSortScanAfterExtension?]
+    cases foundNewRun? { nextState with data := nextState.data } counted.length <;> rfl
 
 /-- The raw scan/final-collapse evaluator commutes with mirrored-origin
 relabeling.  The comparator binding is the only semantic premise; no ordering
@@ -1273,53 +1132,29 @@ theorem mirrorListSortScan (lt : BoolComparator alpha) (size fuel : Nat)
         inputSize =
       (listSortScan? fuel state lo remaining reverse inputSize).map
         (mirrorListSortImplResult size) := by
+  have hterminal (state : MergeState (Occurrence alpha) nu) (lo : Nat)
+      (hcompare : state.key_compare = occurrenceComparator lt) :
+      listSortScan? 0 (mirrorMergeState size state) lo 0 reverse inputSize =
+        (listSortScan? 0 state lo 0 reverse inputSize).map (mirrorListSortImplResult size) := by
+    simp only [listSortScan?, ↓reduceIte, mirrorMergeForceCollapse lt size state hcompare]
+    cases mergeForceCollapse? state with
+    | none => rfl
+    | some collapsed =>
+        simp only [Option.map_some, mirrorMergeForceCollapseResult_returnCode,
+          mirrorMergeForceCollapseResult_fuelExhausted]
+        simp only [mirrorMergeForceCollapseResult_state, mirrorFinishListSort,
+          mirrorFailFromCollapse, apply_ite (Option.map (mirrorListSortImplResult size))]
   induction fuel generalizing state lo remaining with
   | zero =>
-      simp only [listSortScan?]
       by_cases hremaining : remaining = 0
-      · rw [if_pos hremaining, if_pos hremaining]
-        have hmirrorCollapse :=
-          mirrorMergeForceCollapse lt size state hcompare
-        rw [hmirrorCollapse]
-        cases hcollapse : mergeForceCollapse? state with
-        | none => simp
-        | some collapsed =>
-            simp only [Option.map_some,
-              mirrorMergeForceCollapseResult_returnCode,
-              mirrorMergeForceCollapseResult_fuelExhausted]
-            simp only [mirrorMergeForceCollapseResult]
-            split
-            · rename_i hok
-              simp only [hok]
-              exact mirrorFinishListSort size collapsed.state reverse
-                inputSize 0 false
-            · rename_i hok
-              simp only [hok, if_false]
-              exact mirrorFailFromCollapse size collapsed reverse inputSize
-      · rw [if_neg hremaining, if_neg hremaining]
+      · subst remaining
+        exact hterminal state lo hcompare
+      · simp only [listSortScan?, hremaining, ↓reduceIte]
         exact mirrorFinishListSort size state reverse inputSize (-1) true
   | succ fuel ih =>
       by_cases hremaining : remaining = 0
-      · simp only [listSortScan?]
-        rw [if_pos hremaining, if_pos hremaining]
-        have hmirrorCollapse :=
-          mirrorMergeForceCollapse lt size state hcompare
-        rw [hmirrorCollapse]
-        cases hcollapse : mergeForceCollapse? state with
-        | none => simp
-        | some collapsed =>
-            simp only [Option.map_some,
-              mirrorMergeForceCollapseResult_returnCode,
-              mirrorMergeForceCollapseResult_fuelExhausted]
-            simp only [mirrorMergeForceCollapseResult]
-            split
-            · rename_i hok
-              simp only [hok]
-              exact mirrorFinishListSort size collapsed.state reverse
-                inputSize 0 false
-            · rename_i hok
-              simp only [hok, if_false]
-              exact mirrorFailFromCollapse size collapsed reverse inputSize
+      · subst remaining
+        exact hterminal state lo hcompare
       · have hmirrorStep :=
           listSortScan_succ_of_remaining_ne_zero fuel
             (mirrorMergeState size state) lo remaining reverse inputSize
