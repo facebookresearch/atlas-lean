@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicGeometry.RelativeFFCurveModelsTorsorRestrictio
 public import MathlibExt.AlgebraicGeometry.LocalFieldUniformizer
 public import MathlibExt.AlgebraicGeometry.GlobalUntiltingDivisorModels
 public import MathlibExt.AlgebraicGeometry.AnalyticBundleModifications
+public import MathlibExt.AlgebraicGeometry.UntiltingScalarLift
 
 /-!
 # Normalized relative FF geometry construction requests
@@ -101,11 +102,6 @@ variable (p : ℕ) [Fact p.Prime] {E : MixedField p} (C : CoefficientData p E)
 /-- The actual perfectoid diamond comparison fixes the original marked Kan-unit point. -/
 public def_wanted untiltTiltComparison :
     MathlibExt.AlgebraicGeometry.UntiltingCartierModels.TiltComparison p C R T
-
-/-- The original finite local-field scalars have their theta- and Cohen-normalized lift. The
-untilt lies over `E`: its integral `E`-action agrees after theta with the marked residue action on
-the Cohen--Witt scalars (`Untilting.residue_compatible`), which the lift extends. -/
-public def_wanted scalarLift : ScalarLift p C S T
 
 /-- Compare the actual relative theta-kernel completion to native B_dR-plus at every level. -/
 public def_wanted relativePeriodCompletion (L : ScalarLift p C S T) :
