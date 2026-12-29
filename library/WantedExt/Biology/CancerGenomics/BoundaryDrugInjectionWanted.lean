@@ -34,7 +34,8 @@ switch, `0 < a₀ < 1 / b₁`, and (H1), (H3), (H4)).
   `A₁ < A₀`, a weight `η > 0`, levels `a₀ < ∫_Ω N₀` and `0 < b₀ < ∫_Ω I₀`, and (H6), the problem
   (P) has an optimal rate (Theorem 3.1). At an optimal rate, with growth and consumption rates
   `C¹` in the densities and a locally Lipschitz consumption rate, the linearized system
-  (16)–(17) has a weak solution in every admissible direction (Theorem 3.3).
+  (16)–(17) has a weak solution in every admissible direction (Theorem 3.3). As the source prints
+  it, this system has no term for the change of the diffusivities with the density.
 
 The drug concentration decay theorem `tendsto_eLpNorm_drug` is proved in
 `Domains.Biology.CancerGenomics.BoundaryDrugInjectionDecay`.
@@ -46,8 +47,8 @@ not stated here.
 
 * J. Morgan, B. Q. Tang, H.-M. Yin, "Existence, Stability and Optimal Drug Dosage for a
   Reaction-Diffusion System Arising in a Cancer Treatment", arXiv:2408.02227v2 (2024):
-  Theorem 2.3, Proposition 2.4, Theorem 2.7 with the bound (12), (H5), (H6), the problem (P),
-  Theorem 3.1, the linearized system (16)–(17) and Theorem 3.3 (not read; unverified).
+  Theorem 2.3, Proposition 2.4, Theorem 2.7 with the bound (12), (H5), (H6), the problem (P) and
+  Theorem 3.1 (not read; unverified); the linearized system (16)–(17) and Theorem 3.3.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -199,6 +200,13 @@ level `b₀`. Let the rate `u` with the state `X` solve the problem (P)
 weak solution `Y` on `(0, t₀)` of the linearized system (16)–(17) at `u` and `X` in the
 direction `v`, whose drug component has the boundary flux `v H(N - a₀) + u H'(N - a₀) N̂`, with
 `N̂` the normal-cell component of `Y` (`Model.IsLinearizedSolution u v t₀ X Y`).
+
+The system is the one that the source prints, with `∂F₂/∂U` for the misprinted `∂F₁/∂U` in the
+second equation of (16), taken at the state `X`. Like (16), it has no flux `∂_z dᵢ(t, x, Z) Ẑ ∇Z`,
+with `Z` a density of `X` and `Ẑ` the same component of `Y`, for the change of the diffusivities
+with the density. So it is the linearization of the state system (3)–(5) when the diffusivities do
+not depend on the density. The theorem says only that this system has a weak solution, not that `Y`
+is the derivative of the state in the direction `v`.
 
 The `C¹` conditions on `rᵢ` and `k₂` and the Lipschitz condition on `k₂` are added to the
 hypotheses of the printed statement; they give the derivative of the reaction vector that the
