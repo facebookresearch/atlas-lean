@@ -1360,31 +1360,6 @@ theorem bucketElimM_time_le [Fintype V] (order : V ≃ Fin n) (F : List (Factor 
     omega
   exact Nat.add_le_add (le_trans hS1 hCmono) hTlen
 
-private theorem be_ce_prod_le {α : Type*} (s : Finset α) (g : α → ℕ) (k : ℕ)
-    (h : ∀ i ∈ s, g i ≤ k) : ∏ i ∈ s, g i ≤ k ^ s.card := by
-  classical
-  revert h
-  refine Finset.induction_on s ?_ ?_
-  · intro _
-    simp only [Finset.prod_empty, Finset.card_empty, pow_zero, le_refl]
-  · intro a t hat ih h
-    rw [Finset.prod_insert hat, Finset.card_insert_of_notMem hat, pow_succ,
-      mul_comm (k ^ t.card) k]
-    exact Nat.mul_le_mul (h a (Finset.mem_insert_self a t))
-      (ih (fun i hi => h i (Finset.mem_insert_of_mem hi)))
-
-private theorem be_ce_sum_le {α : Type*} (s : Finset α) (f g : α → ℕ)
-    (h : ∀ i ∈ s, f i ≤ g i) : ∑ i ∈ s, f i ≤ ∑ i ∈ s, g i := by
-  classical
-  revert h
-  refine Finset.induction_on s ?_ ?_
-  · intro _
-    simp only [Finset.sum_empty, le_refl]
-  · intro a t hat ih h
-    rw [Finset.sum_insert hat, Finset.sum_insert hat]
-    exact Nat.add_le_add (h a (Finset.mem_insert_self a t))
-      (ih (fun i hi => h i (Finset.mem_insert_of_mem hi)))
-
 private theorem be_ce_input_scope_le {W : Type*} {E : W → Type*} {S : Type*} {m : ℕ}
     [Fintype W] (order : W ≃ Fin m) (F : List (Factor E S)) (f : Factor E S)
     (hf : f ∈ F) :
@@ -1446,7 +1421,7 @@ theorem tableEntries_le [Fintype V] (order : V ≃ Fin n) (F : List (Factor D R)
   have hinput : ∀ f ∈ F, ∏ w ∈ f.scope, Fintype.card (D w) ≤
       k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) := by
     intro f hf
-    have h1 := be_ce_prod_le f.scope (fun w => Fintype.card (D w)) k
+    have h1 := be_cd_prod_le_pow_card f.scope (fun w => Fintype.card (D w)) k
       (fun w _ => hk w)
     have h2 := be_ce_input_scope_le order F f hf
     exact le_trans h1 (Nat.pow_le_pow_right hk1 h2)
@@ -1461,7 +1436,7 @@ theorem tableEntries_le [Fintype V] (order : V ≃ Fin n) (F : List (Factor D R)
   have hmsg : ∀ v : V, ∏ w ∈ (message v (bucket order F v)).scope,
       Fintype.card (D w) ≤ k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) := by
     intro v
-    have h1 := be_ce_prod_le (message v (bucket order F v)).scope
+    have h1 := be_cd_prod_le_pow_card (message v (bucket order F v)).scope
       (fun w => Fintype.card (D w)) k (fun w _ => hk w)
     have h2 := card_message_scope_le order F v
     have h3 := Nat.pow_le_pow_right hk1 h2
@@ -1475,7 +1450,7 @@ theorem tableEntries_le [Fintype V] (order : V ≃ Fin n) (F : List (Factor D R)
     have hle : (∑ v, ∏ w ∈ (message v (bucket order F v)).scope,
         Fintype.card (D w)) ≤
         ∑ _ : V, k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) :=
-      be_ce_sum_le _ _ _ (fun v _ => hmsg v)
+      be_cd_sum_le_sum _ _ _ (fun v _ => hmsg v)
     have hcard : Fintype.card V = n := by
       rw [Fintype.card_congr order, Fintype.card_fin]
     rw [Finset.sum_const, Finset.card_univ, hcard, smul_eq_mul] at hle
