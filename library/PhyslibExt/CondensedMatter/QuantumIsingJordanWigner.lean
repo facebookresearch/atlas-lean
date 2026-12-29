@@ -873,12 +873,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 The open-chain Hamiltonian is $H_{\rm open}$.
 
@@ -898,12 +898,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 The periodic spin Hamiltonian is $H$.
 
@@ -921,12 +921,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the open Majorana operator $K_{\rm open}=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}$.
 
@@ -946,12 +946,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the fermionic operator $K_{\rm open}-iJPb_{N-1}a_0$, where $K_{\rm
 open}=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}$.
@@ -992,12 +992,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 The quadratic operator with fixed spin-parity boundary sign is $K_q$.
 
@@ -1069,12 +1069,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every $0\le j<N-1$, $b_ja_{j+1}=iX_jX_{j+1}$.
 
@@ -1105,12 +1105,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every $N=n+1\ge1$, $b_{N-1}a_0=-iPX_{N-1}X_0$.
 
@@ -1144,12 +1144,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every $N=n+1\ge1$ and real $J,h$, $ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}=H_{\rm
 open}$.
@@ -1175,12 +1175,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every $N=n+1\ge1$ and real $J,h$,
 $H=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-iJPb_{N-1}a_0$.
@@ -1252,12 +1252,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every $N=n+1\ge1$ and real $J,h$, $PH=HP$.
 
@@ -1279,12 +1279,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every $N=n+1\ge1$ and real $J,h$, $H^\dagger=H$.
 
@@ -1428,12 +1428,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every $N=n+1\ge1$, real $J,h$ and $q\in\{0,1\}$, $HP_q=K_qP_q$.
 
@@ -1487,12 +1487,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every $N=n+1\ge1$, real $J,h$ and $q\in\{0,1\}$, $P_qHP_q=P_qK_qP_q$.
 
@@ -1515,12 +1515,12 @@ $b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$. Sites have lab
 and all operators are $2^N\times2^N$ complex matrices. The symbol $\delta_{jk}$ is $1$ if $j=k$
 and $0$ otherwise.
 
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define $$H_{\rm
-open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$ The closing
-bond includes the one-site self-bond and both bonds of the two-site ring. For $q\in\{0,1\}$,
-put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$ Here $q=0$ is even spin
-parity and $q=1$ is odd spin parity.
+Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
+$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad H=H_{\rm open}-JX_{N-1}X_0.$$
+The closing bond includes the one-site self-bond and both bonds of the two-site ring. For
+$q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
+$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every $N=n+1\ge1$ and real $J,h$, $H=P_0K_0P_0+P_1K_1P_1$.
 
