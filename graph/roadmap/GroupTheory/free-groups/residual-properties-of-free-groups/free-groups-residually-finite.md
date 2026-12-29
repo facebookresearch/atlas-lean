@@ -9,7 +9,7 @@ Every free group $F(S)$, on any set $S$, is residually finite: for each $w\ne1$ 
 
 ## Proof depends on
 
-- [Free groups are subgroup separable](free-groups-subgroup-separable.md)
+- [Free groups are subgroup separable](../subgroups-of-free-groups/rose-separation/free-groups-subgroup-separable.md)
 
 ## Sources
 
