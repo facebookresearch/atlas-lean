@@ -30,6 +30,7 @@
 - [TOPP 52](https://topp.openproblem.net/p52): [Planar graphs have bounded queue-number](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-bounded-queue-number-2.md).
 - TOPP 57: [Chromatic number of the unit-distance plane](chromatic-number-of-the-unit-distance-plane/README.md)
 - TOPP 58: [Avoiding monochromatic copies of a fixed triangle](avoiding-monochromatic-copies-of-a-fixed-triangle.md)
+- [TOPP 58: Strip colourings without monochromatic copies of a triangle](strip-colourings-without-monochromatic-copies-of-a-triangle.md)
 - TOPP 61: [Counting unobstructed common tangents to four unit balls](counting-unobstructed-common-tangents-to-four-unit-balls.md)
 - TOPP 69: [Straight-line drawings with isosceles triangular faces](straight-line-drawings-with-isosceles-triangular-faces/README.md)
 - TOPP 65: [Murty's magic configurations](murty-s-magic-configurations/README.md)
