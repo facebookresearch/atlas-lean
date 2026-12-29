@@ -953,10 +953,6 @@ private lemma vsupp_map_eraseL (x : ℕ) (V : Submodule K (ℕ →₀ K)) :
   exact (Finset.coe_subset.mpr (support_eraseL_subset x u)).trans
     (Set.subset_biUnion_of_mem (u := fun v => (v.support : Set ℕ)) hu)
 
-private lemma covers_mono {U V : Submodule K (ℕ →₀ K)} {a : ℕ → ℕ} {m : ℕ} (hVU : V ≤ U)
-    (h : Covers U a m) : Covers V a m :=
-  fun W hW i hi1 him hWi => h W (hW.trans hVU) i hi1 him hWi
-
 private lemma covers_weaken {U : Submodule K (ℕ →₀ K)} {a b : ℕ → ℕ} {m : ℕ}
     (hab : ∀ i, 1 ≤ i → b i ≤ a i) (h : Covers U a m) : Covers U b m :=
   fun W hW i hi1 him hWi => (hab i hi1).trans (h W hW i hi1 him hWi)
