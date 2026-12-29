@@ -11,12 +11,11 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.IntervalFilamentGraphRecognitionDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Sort
 import Mathlib.Topology.Algebra.Order.Floor
@@ -40,11 +39,11 @@ a coloring witness, since every simple graph on `n` vertices admits a coloring w
 
 namespace MetaMathlibExt.Complexity.NPComplete.IntervalFilamentGraphRecognition
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-  (Bits polyConst polyFromRaw polyEncode polyDecode)
+open MetaMathlibExt BitstringEncoding Computability
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod size_le_self)
+open MetaMathlibExt.Complexity.NPComplete.DecodedInputTests
+open GraphColoring.Verification (ok complete sound witness_length_le)
 open scoped BigOperators
 
 /-- A row pairs the vertex and its endpoint columns with a list of column-height pairs. -/
@@ -339,18 +338,6 @@ private theorem rank_surj {S : Finset ℝ} {k : ℕ} (hk : k < S.card) :
   change ((S.orderIsoOfFin rfl).symm x).val = k
   rw [show (S.orderIsoOfFin rfl).symm x = ⟨k, hk⟩ from (S.orderIsoOfFin rfl).symm_apply_apply _]
 
-private theorem framed_length_le {α : Type} [BitstringEncoding α] (l : List α) (B : ℕ)
-    (h : ∀ a ∈ l, (bitEncode a).length ≤ B) :
-    (bitEncode l).length ≤ l.length * (2 * B + 1) := by
-  induction l with
-  | nil => exact Nat.zero_le _
-  | cons a l ih =>
-    have h₁ := h a List.mem_cons_self
-    have h₂ := ih fun b hb => h b (List.mem_cons_of_mem _ hb)
-    change (delimit (bitEncode a) ++ bitEncode l).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
-    omega
-
 private theorem cert_complete {i : IntervalFilamentGraphRecognitionInstance}
     (hw : WellFormed i) (hf : IntervalFilamentGraphRecognitionFeasible i) (B : ℕ)
     (hm : i.2.length ≤ B) (hn : i.1.size ≤ B) :
@@ -497,374 +484,132 @@ private theorem cert_complete {i : IntervalFilamentGraphRecognitionInstance}
       rw [BinaryNatEncoding.bitEncode_pair_nat_length]
       have hx' := rank_bound hx
       have hy' := rank_bound (hy hv hx)
-      have hs (k : ℕ) : k.size ≤ k := Nat.size_le.mpr Nat.lt_two_pow_self
       dsimp [sample]
-      have := hs (rank X x)
-      have := hs (rank Y (y v x))
+      have := size_le_self (rank X x)
+      have := size_le_self (rank Y (y v x))
       omega
     have hr (r : Row) (hr : r ∈ rs) :
         (bitEncode r).length ≤ 200 * (B + 1) ^ 3 := by
       obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hr
-      have hss := framed_length_le _ _ (hbits v hv)
+      have hss := length_bitEncode_list_le (hbits v hv)
       have hsl : (slice v).length ≤ 5 * B := by
         have hl := List.length_filter_le (p := fun x => decide (x ∈ Set.Icc (a v) (b v))) X.toList
         simpa [slice] using hl.trans (by simpa using hX)
       have hsm := hss.trans (Nat.mul_le_mul_right _ hsl)
       have hida := (Nat.size_le_size v.isLt.le).trans hn
-      have hxa := (Nat.size_le.mpr (Nat.lt_two_pow_self (n := rank X (a v)))).trans
-        ((rank_bound (ha hv)).le.trans hX)
-      have hxb := (Nat.size_le.mpr (Nat.lt_two_pow_self (n := rank X (b v)))).trans
-        ((rank_bound (hb hv)).le.trans hX)
-      change (delimit (delimit (bitEncode v.val) ++ (delimit (bitEncode (rank X (a v))) ++
-        bitEncode (rank X (b v)))) ++ bitEncode (slice v)).length ≤ _
+      have hxa := (size_le_self _).trans ((rank_bound (ha hv)).le.trans hX)
+      have hxb := (size_le_self _).trans ((rank_bound (hb hv)).le.trans hX)
       change (bitEncode (slice v)).length ≤ _ at hsm
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+      simp only [row, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
       nlinarith only [hsm, hida, hxa, hxb, Nat.zero_le B, Nat.zero_le (B ^ 2)]
     have hlen : rs.length ≤ 2 * B := by simp [rs, hvs]; omega
-    have hs := (framed_length_le rs _ hr).trans (Nat.mul_le_mul_right _ hlen)
+    have hs := (length_bitEncode_list_le hr).trans (Nat.mul_le_mul_right _ hlen)
     exact hs.trans (by nlinarith only [Nat.zero_le B, Nat.zero_le (B ^ 2), Nat.zero_le (B ^ 3)])
 
 /-! ### Checking the certificate on encoded lists -/
 
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
+section
 
-/-- A field extraction on encoded values, with its decoding and time guarantees. -/
-private structure Field (α β : Type) [BitstringEncoding α] [BitstringEncoding β] where
-  get : α → β
-  raw : Bits → Bits
-  poly : IsPolyTime raw
-  correct : ∀ {s a}, bitDecode s = some a → bitDecode (raw s) = some (get a)
+variable {α : Type} [BitstringEncoding α]
 
-private def Field.input {α : Type} [BitstringEncoding α] : Field α α :=
-  ⟨id, id, (polyDecode polyEncode), fun h => h⟩
+private theorem rowTest {r : α → Row} (hr : Decoded.Readable r) :
+    Checks (fun x => RowOK (r x)) := by
+  have ha := hr.fst.snd.fst
+  have hb := hr.fst.snd.snd
+  unfold RowOK start finish
+  apply Checks.and (Checks.lt ha hb)
+  apply Checks.and (Checks.edge hr.snd ha (Reads.const 0))
+  apply Checks.and (Checks.edge hr.snd hb (Reads.const 0))
+  apply Decoded.Test.all hr.snd
+  have p : Decoded.Readable (fun z : α × (ℕ × ℕ) => z.2) := Decoded.Readable.input.snd
+  have q : Decoded.Readable (fun z : (α × (ℕ × ℕ)) × (ℕ × ℕ) => z.2) :=
+    Decoded.Readable.input.snd
+  apply Decoded.Test.and ((Decoded.Test.le ha.lift p.fst).and (Decoded.Test.le p.fst hb.lift))
+  apply Decoded.Test.and
+  · apply Decoded.Test.imp (Decoded.Test.lt ha.lift p.fst)
+    apply Decoded.Test.ex hr.snd.lift
+    exact Decoded.Test.eq (q.fst.add (.const 1)) p.fst.lift
+  · apply Decoded.Test.all hr.snd.lift
+    exact (Decoded.Test.eq p.fst.lift q.fst).imp (Decoded.Test.eq p.snd.lift q.snd)
 
-private def Field.left {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] (p : Field α (β × γ)) : Field α β :=
-  ⟨fun a => (p.get a).1, fun s => firstFrame (p.raw s), p.poly.comp polyFirstFrame,
-    fun h => (decode_pair_fields (p.correct h)).1⟩
+private theorem pairTest {es : α → List (ℕ × ℕ)} {r s : α → Row}
+    (he : Reads es) (hr : Reads r) (hs : Reads s) :
+    Checks (fun x => PairOK (es x) (r x) (s x)) := by
+  have joined := (Checks.edge he hr.fst.fst hs.fst.fst).or (Checks.edge he hs.fst.fst hr.fst.fst)
+  have below {u v : α → Row} (hu : Reads u) (hv : Reads v) :
+      Checks (fun x => Below (u x) (v x)) := by
+    unfold Below
+    apply Checks.all hu.snd
+    apply Checks.all hv.snd.lift
+    exact (Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst).imp
+      (Checks.lt Reads.self.fst.snd.snd Reads.self.snd.snd)
+  unfold PairOK
+  apply Checks.imp (Checks.eq hr.fst.fst hs.fst.fst).not
+  apply Checks.and
+  · apply Checks.imp joined
+    unfold Meets
+    apply Checks.any hr.snd
+    apply Checks.any hs.snd.lift
+    exact (Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst).and
+      (Checks.eq Reads.self.fst.snd.snd Reads.self.snd.snd)
+  · exact joined.not.imp ((below hr hs).or (below hs hr))
 
-private def Field.right {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] (p : Field α (β × γ)) : Field α γ :=
-  ⟨fun a => (p.get a).2, fun s => afterFrame (p.raw s), p.poly.comp polyAfterFrame,
-    fun h => (decode_pair_fields (p.correct h)).2⟩
+private theorem certificateTest {es : α → List (ℕ × ℕ)} {rs : α → List Row}
+    (he : Reads es) (hr : Reads rs) : Checks (fun x => Certificate (es x) (rs x)) := by
+  unfold Certificate Covered vertex
+  apply Checks.and
+  · apply Checks.all he
+    exact (Checks.any hr.lift (Checks.eq Reads.self.snd.fst.fst Reads.self.fst.snd.fst)).and
+      (Checks.any hr.lift (Checks.eq Reads.self.snd.fst.fst Reads.self.fst.snd.snd))
+  apply Checks.and
+  · apply Checks.all hr
+    exact rowTest Decoded.Readable.input.snd
+  · apply Checks.all hr
+    apply Checks.all hr.lift
+    exact pairTest he.lift.lift Reads.self.fst.snd Reads.self.snd
 
-private def Field.constant {α : Type} [BitstringEncoding α] (n : ℕ) : Field α ℕ :=
-  ⟨fun _ => n, fun _ => bitEncode n, polyConst _, fun _ => bitDecode_bitEncode n⟩
-
-private theorem Field.nat_eq {α : Type} [BitstringEncoding α] (p : Field α ℕ)
-    {s : Bits} {a : α} (h : bitDecode s = some a) : decodeNat (p.raw s) = p.get a :=
-  Option.some.inj (p.correct h)
-
-private def Field.succ {α : Type} [BitstringEncoding α] (p : Field α ℕ) : Field α ℕ where
-  get a := p.get a + 1
-  raw s := encodeNat (decodeNat (p.raw s) + 1)
-  poly := by
-    simpa only [decode_encodeNat] using polyEncodeAdd p.poly (polyConst (encodeNat 1))
-  correct h := by
-    rw [p.nat_eq h]
-    exact bitDecode_bitEncode _
-
-/-- A polynomial-time test of a predicate on the successfully decoded input. -/
-private structure Test (α : Type) [BitstringEncoding α] where
-  holds : α → Prop
-  run : Bits → Bool
-  poly : IsPolyTime run
-  correct : ∀ {s a}, bitDecode s = some a → (run s = true ↔ holds a)
-
-namespace Test
-
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-private def equal (p q : Field α ℕ) : Test α where
-  holds a := p.get a = q.get a
-  run s := decide (decodeNat (p.raw s) = decodeNat (q.raw s))
-  poly := polyNatEq p.poly q.poly
-  correct h := by simp [p.nat_eq h, q.nat_eq h]
-
-private def less (p q : Field α ℕ) : Test α where
-  holds a := p.get a < q.get a
-  run s := decide (decodeNat (p.raw s) < decodeNat (q.raw s))
-  poly := polyNatLt p.poly q.poly
-  correct h := by simp [p.nat_eq h, q.nat_eq h]
-
-private def both (p q : Test α) : Test α where
-  holds a := p.holds a ∧ q.holds a
-  run s := p.run s && q.run s
-  poly := combine Bool.and p.poly q.poly
-  correct h := by simp [p.correct h, q.correct h]
-
-private def either (p q : Test α) : Test α where
-  holds a := p.holds a ∨ q.holds a
-  run s := p.run s || q.run s
-  poly := combine Bool.or p.poly q.poly
-  correct h := by simp [p.correct h, q.correct h]
-
-private def neg (p : Test α) : Test α where
-  holds a := ¬ p.holds a
-  run s := !p.run s
-  poly := polyNotB p.poly
-  correct h := by simp [← p.correct h]
-
-private def implies (p q : Test α) : Test α where
-  holds a := p.holds a → q.holds a
-  run := (either p.neg q).run
-  poly := (either p.neg q).poly
-  correct h := by
-    classical
-    rw [(either p.neg q).correct h]
-    change (¬ p.holds _ ∨ q.holds _) ↔ (p.holds _ → q.holds _)
-    tauto
-
-private def all (xs : Field α (List β)) (p : Test (α × β)) : Test α where
-  holds a := ∀ b ∈ xs.get a, p.holds (a, b)
-  run s := allF (fun c t => p.run (delimit c ++ t)) s (xs.raw s)
-  poly := by
-    have hp := (polyPack polyFirstFrame polyAfterFrame).comp p.poly
-    exact polyAllF hp (polyDecode polyEncode) xs.poly
-  correct := by
-    classical
-    intro s a hs
-    rw [allF_decode (xs.correct hs) (Q := fun b => decide (p.holds (a, b))) (by
-      intro t b ht
-      have hh := p.correct (s := delimit s ++ t) (a := (a, b)) (by
-        simp [bitDecode_prod_eq, undelimit_delimit, hs, ht])
-      cases hr : p.run (delimit s ++ t) <;> simp_all)]
-    simp [List.all_eq_true]
-
-private def any (xs : Field α (List β)) (p : Test (α × β)) : Test α where
-  holds a := ∃ b ∈ xs.get a, p.holds (a, b)
-  run := (all xs p.neg).neg.run
-  poly := (all xs p.neg).neg.poly
-  correct h := by
-    classical
-    rw [(all xs p.neg).neg.correct h]
-    simp [neg, all]
-
-end Test
-
-private def Field.thenField {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] (p : Field α β) (q : Field β γ) : Field α γ :=
-  ⟨q.get ∘ p.get, q.raw ∘ p.raw, p.poly.comp q.poly, fun h => q.correct (p.correct h)⟩
-
-private def rowTest {α : Type} [BitstringEncoding α] (r : Field α Row) : Test α :=
-  let zero := Field.constant 0
-  let endTest (endpoint : Field (α × (ℕ × ℕ)) ℕ) :=
-    Test.any r.right
-      (Test.both (Test.equal Field.input.right.left endpoint)
-        (Test.equal Field.input.right.right zero))
-  let c : Field (α × (ℕ × ℕ)) α := Field.input.left
-  let p : Field (α × (ℕ × ℕ)) (ℕ × ℕ) := Field.input.right
-  let rr := c.thenField r
-  let a := rr.left.right.left
-  let b := rr.left.right.right
-  let ss := rr.right
-  let px : Field ((α × (ℕ × ℕ)) × (ℕ × ℕ)) ℕ := Field.input.left.right.left
-  let py : Field ((α × (ℕ × ℕ)) × (ℕ × ℕ)) ℕ := Field.input.left.right.right
-  let qx : Field ((α × (ℕ × ℕ)) × (ℕ × ℕ)) ℕ := Field.input.right.left
-  let qy : Field ((α × (ℕ × ℕ)) × (ℕ × ℕ)) ℕ := Field.input.right.right
-  let domain := Test.both (Test.less p.left a).neg (Test.less b p.left).neg
-  let predecessor := Test.implies (Test.less a p.left) (Test.any ss (Test.equal qx.succ px))
-  let consistent := Test.all ss (Test.implies (Test.equal px qx) (Test.equal py qy))
-  let valid := Test.all r.right
-    (Test.both domain (Test.both predecessor consistent))
-  Test.both (Test.less r.left.right.left r.left.right.right)
-    (Test.both (endTest a) (Test.both (endTest b) valid))
-
-private theorem rowTest_correct {α : Type} [BitstringEncoding α] (r : Field α Row) (a : α) :
-    (rowTest r).holds a ↔ RowOK (r.get a) := by
-  simp only [rowTest, RowOK, Test.both, Test.less, Test.any, Test.equal, Test.all, Test.neg,
-    Test.implies, Field.input, Field.left, Field.right, Field.succ, Field.constant,
-    Field.thenField, Function.comp_apply, id_eq,
-    start, finish, not_lt]
-  have point (k : ℕ) : (∃ p ∈ (r.get a).2, p.1 = k ∧ p.2 = 0) ↔
-      (k, 0) ∈ (r.get a).2 := by
-    constructor
-    · rintro ⟨⟨x, y⟩, h, rfl, rfl⟩
-      exact h
-    · exact fun h => ⟨_, h, rfl, rfl⟩
-  rw [point, point]
-
-private def joinedTest {α : Type} [BitstringEncoding α]
-    (es : Field α (List (ℕ × ℕ))) (u v : Field α ℕ) : Test α :=
-  let c : Field (α × (ℕ × ℕ)) α := Field.input.left
-  let p : Field (α × (ℕ × ℕ)) (ℕ × ℕ) := Field.input.right
-  Test.any es (Test.either
-    (Test.both (Test.equal p.left (c.thenField u)) (Test.equal p.right (c.thenField v)))
-    (Test.both (Test.equal p.left (c.thenField v)) (Test.equal p.right (c.thenField u))))
-
-private theorem joinedTest_correct {α : Type} [BitstringEncoding α]
-    (es : Field α (List (ℕ × ℕ))) (u v : Field α ℕ) (a : α) :
-    (joinedTest es u v).holds a ↔ Joined (es.get a) (u.get a) (v.get a) := by
-  change (∃ p ∈ es.get a, p.1 = u.get a ∧ p.2 = v.get a ∨
-    p.1 = v.get a ∧ p.2 = u.get a) ↔ _
-  constructor
-  · rintro ⟨⟨x, y⟩, h, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
-    · exact Or.inl h
-    · exact Or.inr h
-  · rintro (h | h)
-    · exact ⟨_, h, Or.inl ⟨rfl, rfl⟩⟩
-    · exact ⟨_, h, Or.inr ⟨rfl, rfl⟩⟩
-
-private def pairTest {α : Type} [BitstringEncoding α]
-    (es : Field α (List (ℕ × ℕ))) (r s : Field α Row) : Test α :=
-  let c : Field (α × (ℕ × ℕ)) α := Field.input.left
-  let p : Field ((α × (ℕ × ℕ)) × (ℕ × ℕ)) (ℕ × ℕ) := Field.input.left.right
-  let q : Field ((α × (ℕ × ℕ)) × (ℕ × ℕ)) (ℕ × ℕ) := Field.input.right
-  let meet := Test.any r.right (Test.any (c.thenField s.right)
-    (Test.both (Test.equal p.left q.left) (Test.equal p.right q.right)))
-  let order := fun (r s : Field α Row) => Test.all r.right
-    (Test.all (c.thenField s.right)
-      (Test.implies (Test.equal p.left q.left) (Test.less p.right q.right)))
-  let joined := joinedTest es r.left.left s.left.left
-  Test.implies (Test.equal r.left.left s.left.left).neg
-    (Test.both (Test.implies joined meet)
-      (Test.implies joined.neg (Test.either (order r s) (order s r))))
-
-private theorem pairTest_correct {α : Type} [BitstringEncoding α]
-    (es : Field α (List (ℕ × ℕ))) (r s : Field α Row) (a : α) :
-    (pairTest es r s).holds a ↔ PairOK (es.get a) (r.get a) (s.get a) := by
-  let j := joinedTest es r.left.left s.left.left
-  change (vertex (r.get a) ≠ vertex (s.get a) →
-    (j.holds a → Meets (r.get a) (s.get a)) ∧
-    (¬ j.holds a → Below (r.get a) (s.get a) ∨ Below (s.get a) (r.get a))) ↔ _
-  rw [joinedTest_correct, PairOK]
-  rfl
-
-private abbrev Input := IntervalFilamentGraphRecognitionInstance × List Row
-
-private def certificateTest : Test Input :=
-  let rs : Field Input (List Row) := Field.input.right
-  let es : Field Input (List (ℕ × ℕ)) := Field.input.left.right
-  let covered := fun (v : Field (Input × (ℕ × ℕ)) ℕ) =>
-    Test.any Field.input.left.right (Test.equal Field.input.right.left.left
-      (Field.input.left.thenField v))
-  Test.both (Test.all es (Test.both (covered Field.input.right.left)
-    (covered Field.input.right.right)))
-    (Test.both (Test.all rs (rowTest Field.input.right))
-      (Test.all rs (Test.all Field.input.left.right
-        (pairTest Field.input.left.left.left.right Field.input.left.right Field.input.right))))
-
-private theorem certificateTest_correct {s : Bits} {i : IntervalFilamentGraphRecognitionInstance}
-    {rs : List Row} (h : bitDecode s = some (i, rs)) :
-    certificateTest.run s = true ↔ Certificate i.2 rs := by
-  rw [certificateTest.correct h]
-  change ((∀ e ∈ i.2, Covered rs e.1 ∧ Covered rs e.2) ∧
-    (∀ r ∈ rs, (rowTest (Field.input.right : Field (Input × Row) Row)).holds ((i, rs), r)) ∧
-    ∀ r ∈ rs, ∀ t ∈ rs, (pairTest
-      (Field.input.left.left.left.right : Field ((Input × Row) × Row) (List (ℕ × ℕ)))
-      Field.input.left.right Field.input.right).holds (((i, rs), r), t)) ↔ _
-  simp only [rowTest_correct, pairTest_correct, Field.input, Field.left, Field.right, id_eq]
-  rfl
-
-/-! ### The verifier and its certificate bound -/
-
-open GraphColoring.Verification (gcCheck graphColoringDec_iff witnessBound)
-
-private def coloringInput (x : Bits) : Bits :=
-  delimit (firstFrame x) ++ (delimit (afterFrame x) ++ firstFrame x)
-
-private theorem coloringInput_decode {x : Bits} {i : IntervalFilamentGraphRecognitionInstance}
-    (hx : bitDecode x = some i) : bitDecode (coloringInput x) = some (i.1, i.2, i.1) := by
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  simp [coloringInput, bitDecode_prod_eq, undelimit_delimit, hn, he]
-
-private def checkedSamples (s : Bits) : Bool :=
-  (bitDecode (α := Input) s).isSome && certificateTest.run s
-
-private theorem checkedSamples_iff (x w : Bits) :
-    checkedSamples (delimit x ++ w) = true ↔
-      ∃ (i : IntervalFilamentGraphRecognitionInstance) (rs : List Row),
-        bitDecode x = some i ∧ bitDecode w = some rs ∧ Certificate i.2 rs := by
-  have decode := bitDecode_prod_eq (α := IntervalFilamentGraphRecognitionInstance)
-    (β := List Row) (delimit x ++ w)
-  rw [undelimit_delimit] at decode
-  cases hi : bitDecode (α := IntervalFilamentGraphRecognitionInstance) x with
-  | none => simp [checkedSamples, decode, hi]
-  | some i =>
-    cases hr : bitDecode (α := List Row) w with
-    | none => simp [checkedSamples, decode, hi, hr]
-    | some rs =>
-      have hd : bitDecode (delimit x ++ w) = some (i, rs) := by
-        simpa [hi, hr] using decode
-      simp [checkedSamples, hd, certificateTest_correct hd]
-
-private theorem polyWitnessChecks : IsPolyTime (fun q : Bits × Bits =>
-    checkedSamples (delimit q.1 ++ afterFrame q.2) &&
-      gcCheck (coloringInput q.1) (firstFrame q.2)) := by
-  have pairs := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have coords := polyDecodable_list pairs
-  have row := polyDecodable_prod (polyDecodable_prod polyDecodable_nat pairs) coords
-  have input : PolyDecodable Input :=
-    polyDecodable_prod (polyDecodable_prod polyDecodable_nat coords) (polyDecodable_list row)
-  have geometry : IsPolyTime checkedSamples :=
-    combine Bool.and (input id (polyDecode polyEncode)) certificateTest.poly
-  have packed : IsPolyTime (fun q : Bits × Bits => delimit q.1 ++ afterFrame q.2) := by
-    have readBits : IsPolyTime unframeBits := polyBlocks _ _ _
-    apply polyFromRaw (polyPack (polyFirstFrame.comp readBits)
-      ((polyAfterFrame.comp readBits).comp polyAfterFrame))
-    rintro ⟨x, w⟩
-    have enc : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [enc, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  have recolor : IsPolyTime coloringInput :=
-    polyPack polyFirstFrame (polyPack polyAfterFrame polyFirstFrame)
-  have colorArgs := ((recolor.map_fst.comp isPolyTime_swap).comp polyFirstFrame.map_fst).comp
-    isPolyTime_swap
-  exact polyCombinePair (packed.comp geometry)
-    (colorArgs.comp GraphColoring.Verification.isPolyTime_gcCheck)
-
-private theorem input_bounds {x : Bits} {i : IntervalFilamentGraphRecognitionInstance}
-    (hx : bitDecode x = some i) : i.1.size ≤ x.length + 1 ∧
-      (coloringInput x).length ≤ 2 * x.length := by
-  obtain ⟨p, t, rfl, hn, -⟩ := decoded_pair_parts hx
-  have hsize : i.1.size ≤ p.length + 1 := by
-    rw [← (Option.some.inj hn : decodeNat p = i.1), ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-  simp only [coloringInput, firstFrame_delimit, afterFrame_delimit, List.length_append,
-    length_delimit]
-  omega
+end
 
 /-- **RECOGNITION OF INTERVAL FILAMENT GRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem intervalFilamentGraphRecognition_mem_NP :
     intervalFilamentGraphRecognitionDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 2000 * (Polynomial.X + Polynomial.C 2) ^ 4, _, polyWitnessChecks,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := IntervalFilamentGraphRecognitionInstance) x with
-  | none => simp [intervalFilamentGraphRecognitionDec, checkedSamples_iff, hx]
-  | some i =>
-    have hi := coloringInput_decode hx
-    simp only [intervalFilamentGraphRecognitionDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨rs, hcert, hrs⟩ := cert_complete hw hf (x.length + 1)
-        ((decoded_snd_list_length_le hx).trans (Nat.le_succ _)) (input_bounds hx).1
-      have hc : GraphColoring.graphColoringDec (coloringInput x) = true := by
-        simp only [GraphColoring.graphColoringDec, hi, decide_eq_true_eq]
-        exact ⟨hw, by simpa [GraphColoring.GraphColoringFeasible] using
-          (GraphColoring.Graph (i.1, i.2, i.1)).colorable_of_fintype⟩
-      obtain ⟨w, hwlen, hgc⟩ := (graphColoringDec_iff _).mp hc
-      refine ⟨delimit w ++ bitEncode rs, ?_, ?_⟩
-      · have hw' : w.length ≤ 15 * (2 * x.length + 1) ^ 2 := by
-          rw [GraphColoring.Verification.eval_witnessBound] at hwlen
-          exact hwlen.trans (Nat.mul_le_mul_left _
-            (Nat.pow_le_pow_left (by have := (input_bounds hx).2; omega) _))
-        simp only [List.length_append, length_delimit, Polynomial.eval_mul, Polynomial.eval_C,
-          Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X]
-        nlinarith only [hrs, hw', Nat.zero_le x.length, Nat.zero_le (x.length ^ 2),
-          Nat.zero_le (x.length ^ 3), Nat.zero_le (x.length ^ 4)]
-      · simp only [afterFrame_delimit, firstFrame_delimit, Bool.and_eq_true, checkedSamples_iff]
-        exact ⟨⟨i, rs, hx, bitDecode_bitEncode rs, hcert⟩, hgc⟩
-    · rintro ⟨w, -, h⟩
-      simp only [Bool.and_eq_true, checkedSamples_iff] at h
-      obtain ⟨⟨j, rs, hj, _, hcert⟩, hgc⟩ := h
-      have hij := Option.some.inj (hx.symm.trans hj)
-      subst j
-      cases hs : bitDecode (α := List (ℕ × ℕ)) (firstFrame w) with
-      | none => simp [gcCheck, hi, hs] at hgc
-      | some cs =>
-        have hok : GraphColoring.Verification.ok i.1 i.1 i.2 cs = true := by
-          simpa [gcCheck, hi, hs] using hgc
-        exact ⟨(GraphColoring.Verification.sound hok).1, cert_sound hcert⟩
+  classical
+  have pairs := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have coords := polyDecodable_list pairs
+  have row : PolyDecodable Row :=
+    polyDecodable_prod (polyDecodable_prod polyDecodable_nat pairs) coords
+  have hi := polyDecodable_prod polyDecodable_nat coords
+  have hc := polyDecodable_prod coords (polyDecodable_list row)
+  let bound (m : Polynomial ℕ) := Decoded.pairSize (m * (6 * (2 * m) + 3)) (1000 * (m + 1 + 1) ^ 4)
+  refine mem_NP_of_checks
+    (good := fun i => WellFormed i ∧ IntervalFilamentGraphRecognitionFeasible i)
+    (check := fun i c => ok i.1 i.1 i.2 c.1 = true ∧ Certificate i.2 c.2)
+    hi hc (bound Polynomial.X)
+    (fun x => ?_) ?_ (fun i c h => ?_) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := IntervalFilamentGraphRecognitionInstance) x <;>
+      simp [intervalFilamentGraphRecognitionDec, hx]
+  · exact (Checks.colour Reads.self.fst.fst Reads.self.fst.snd Reads.self.snd.fst).and
+      (certificateTest Reads.self.fst.snd Reads.self.snd.snd)
+  · exact ⟨(sound h.1).1, cert_sound h.2⟩
+  · have hm := decoded_snd_list_length_le hx
+    have hn : i.1.size ≤ x.length + 1 := by
+      rw [← (Option.some.inj (decode_pair_fields hx).1 : decodeNat (firstFrame x) = i.1),
+        ← BinaryNatEncoding.length_encodeNat,
+        ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+      exact (Cslib.Complexity.FramedCNF.length_normalizeNat_le _).trans (by
+        have := length_frames x; omega)
+    obtain ⟨rs, hcert, hrs⟩ := cert_complete hg.1 hg.2 (x.length + 1)
+      (hm.trans (Nat.le_succ _)) hn
+    have identityColoring : GraphColoring.GraphColoringFeasible (i.1, i.2, i.1) :=
+      ⟨SimpleGraph.Coloring.mk id (fun h => h.1)⟩
+    obtain ⟨cs, hcheck, hc, hb⟩ := complete (n := i.1) (es := i.2) hg.1 identityColoring
+    refine ⟨(cs, rs), ⟨hcheck, hcert⟩, ?_⟩
+    have hcs := witness_length_le cs (2 * i.2.length) hb
+    rw [hc] at hcs
+    apply (Decoded.pair_bound hcs hrs).trans
+    simp only [bound, Decoded.pairSize, Polynomial.eval_mul, Polynomial.eval_ofNat,
+      Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
+    gcongr
 
 end MetaMathlibExt.Complexity.NPComplete.IntervalFilamentGraphRecognition
