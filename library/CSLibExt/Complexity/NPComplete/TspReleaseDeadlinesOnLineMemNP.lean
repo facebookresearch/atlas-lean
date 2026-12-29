@@ -11,10 +11,8 @@ module
 public import CSLibExt.Complexity.NPComplete.TspReleaseDeadlinesOnLineDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -58,6 +56,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.TspReleaseDeadlinesOnLine
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MaximumWeightConnectedSubgraph (polyNatAdd size_decodeNat_le)
 
 /-! ### Certificates -/
 
@@ -66,39 +65,7 @@ of the jobs, in the order of the jobs. The record `(T, P, D, Q)` of a job at loc
 time `T`, `P = T + x`, `D = M - x` and `Q = T + D`. -/
 private abbrev Certificate := ℕ × ℕ × List (ℕ × ℕ × ℕ × ℕ)
 
-/-! ### Helpers copied or adapted from other modules -/
-
--- Copy of the private `size_decodeNat_le` of `ConjunctiveBooleanQueryMemNP.lean`.
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
--- Copy of the private `polyNatAdd` of `MaximumWeightConnectedSubgraphMemNP.lean`: `a + b = c` on
--- raw payloads, decided by the SUBSET-SUM verifier on the numbers `a` and `b`, the target `c` and
--- the mask that selects both numbers.
-private theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) (hc : IsPolyTime c) :
-    IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hin : IsPolyTime fun s => delimit (Cslib.Complexity.FramedCNF.normalizeNat (c s)) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat (a s)) ++
-        delimit (Cslib.Complexity.FramedCNF.normalizeNat (b s))) :=
-    polyPack (hc.comp hn) (polyPack (ha.comp hn)
-      ((hb.comp hn).comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit))
-  have h := (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair hin
-    (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
-      Cslib.Complexity.Karp.isPolyTime_ssCheck
-  convert h using 1
-  funext s
-  have he : delimit (Cslib.Complexity.FramedCNF.normalizeNat (c s)) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat (a s)) ++
-        delimit (Cslib.Complexity.FramedCNF.normalizeNat (b s))) =
-      Cslib.Complexity.Karp.encodeSS [decodeNat (a s), decodeNat (b s)] (decodeNat (c s)) := by
-    simp [Cslib.Complexity.Karp.encodeSS, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  simp only [Function.comp_apply, he]
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
-  simp [Cslib.Complexity.Karp.SSVerify.pick]
+/-! ### Helpers adapted from other modules -/
 
 -- Adapted from the private `verify` of `ConjunctiveBooleanQueryMemNP.lean`, for a raw check `R`:
 -- the instance and the certificate decode, and `R` accepts them.
