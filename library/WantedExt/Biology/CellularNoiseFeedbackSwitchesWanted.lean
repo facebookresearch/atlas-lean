@@ -293,6 +293,8 @@ theorem_wanted mallet_paret_smith_poincare_bendixson {m : ℕ} [NeZero m]
 
 A function $N : \mathbb{R} \to \mathbb{Z}$ is a counting path when $N(0) = 0$, $N$ is
 nondecreasing, and for every real $t$ there is $\varepsilon > 0$ with $N(s) = N(t)$ for every
+$s \in [t, t + \varepsilon)$.
+
 Source: the paths of a counting process. D. F. Anderson and T. G. Kurtz, *Continuous time Markov
 chain models for chemical reaction networks*, in Design and Analysis of Biomolecular Circuits,
 Springer, 2011, Chapter 1, Section 1, the paragraph after equation (1.2), numbered as in the
@@ -312,7 +314,8 @@ its $\sigma$-algebra, and let $N(t, \omega) \in \mathbb{Z}$ and $\lambda(t, \ome
 \mathbb{R}$ for $t \in \mathbb{R}$ and $\omega \in \Omega$. Then $N$ has intensity $\lambda$
 with respect to the filtration when all of the following hold:
 
-- $N(t, \cdot)$ and $\lambda(t, \cdot)$ are $\mathcal F_t$-measurable for every $t$;
+- $\lambda(t, \cdot)$ is $\mathcal F_t$-measurable for every $t$, and
+  $\omega \mapsto N(t, \omega) - N(s, \omega)$ is $\mathcal F_t$-measurable for all $s \le t$;
 - $\lambda$ is jointly measurable in $(t, \omega)$ and nonnegative;
 - for all $s \le t$, the functions $\omega \mapsto N(t, \omega) - N(s, \omega)$ and
   $\omega \mapsto \int_s^t \lambda(r, \omega) \, dr$ are $P$-integrable, and
@@ -333,10 +336,11 @@ networks*, in Design and Analysis of Biomolecular Circuits, Springer, 2011, Chap
 equation (1.1), numbered as in the authors' version, describe the same rate through the
 conditional probability of an event in a short interval. The measurability and integrability
 clauses, the time axis $\mathbb{R}$ and the reading of a nonintegrable integral as $0$ are
-chosen here. -/
+chosen here. Measurability is asked of the increments and not of $N(t, \cdot)$, because for a
+path that vanishes at $0$ and a time $t < 0$ the value of $N$ at $t$ counts events after $t$. -/
 def HasIntensity {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω) (ℱ : Filtration ℝ mΩ)
     (N : ℝ → Ω → ℤ) (lam : ℝ → Ω → ℝ) : Prop :=
-  (∀ t, Measurable[ℱ t] (N t)) ∧ (∀ t, Measurable[ℱ t] (lam t)) ∧
+  (∀ s t, s ≤ t → Measurable[ℱ t] (fun ω => N t ω - N s ω)) ∧ (∀ t, Measurable[ℱ t] (lam t)) ∧
     Measurable (Function.uncurry lam) ∧ (∀ t ω, 0 ≤ lam t ω) ∧
     ∀ s t, s ≤ t →
       Integrable (fun ω => ((N t ω - N s ω : ℤ) : ℝ)) P ∧
@@ -364,13 +368,14 @@ when all of the following hold.
 4. $x_1(t, \cdot)$ is $\mathcal F_t$-measurable for every $t$.
 5. With respect to the filtration, $B_1$ has intensity $u$, $D_1$ has intensity
    $x_1 / \tau_1$, and $B_2$ has intensity $\alpha x_1$, where $N$ has intensity $\lambda$
-   when $N(t, \cdot)$ and $\lambda(t, \cdot)$ are $\mathcal F_t$-measurable, $\lambda$ is
-   jointly measurable and nonnegative, and for all $s \le t$ the increment
-   $N(t, \cdot) - N(s, \cdot)$ and $\int_s^t \lambda(r, \cdot) \, dr$ are $P$-integrable with
-   equal integrals over every $\mathcal F_s$-measurable set (an integral over $[s, t]$ of a
-   function that is not integrable there is read as $0$).
+   when $\lambda(t, \cdot)$ is $\mathcal F_t$-measurable for every $t$, $\lambda$ is jointly
+   measurable and nonnegative, and for all $s \le t$ the increment
+   $N(t, \cdot) - N(s, \cdot)$ is $\mathcal F_t$-measurable and this increment and
+   $\int_s^t \lambda(r, \cdot) \, dr$ are $P$-integrable with equal integrals over every
+   $\mathcal F_s$-measurable set (an integral over $[s, t]$ of a function that is not
+   integrable there is read as $0$).
 6. For every $t$, $u(t, \cdot)$ is measurable with respect to the $\sigma$-algebra generated
-   by the random variables $B_2(s, \cdot)$ with $s \le t$.
+   by the increments $B_2(t, \cdot) - B_2(s, \cdot)$ with $s \le t$.
 
 Source: the reaction scheme of I. Lestas, G. Vinnicombe and J. Paulsson, *Fundamental limits on
 the suppression of molecular fluctuations*, Nature 467 (2010), 174–178, read in the journal's
@@ -392,8 +397,8 @@ def IsSignalingFeedbackSystem {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measu
     HasIntensity P ℱ B₁ u ∧
     HasIntensity P ℱ D₁ (fun t ω => (x₁ t ω : ℝ) / τ₁) ∧
     HasIntensity P ℱ B₂ (fun t ω => α * (x₁ t ω : ℝ)) ∧
-    ∀ t, Measurable[⨆ s ≤ t, MeasurableSpace.comap (B₂ s) (inferInstance : MeasurableSpace ℤ)]
-      (u t)
+    ∀ t, Measurable[⨆ s ≤ t, MeasurableSpace.comap (fun ω => B₂ t ω - B₂ s ω)
+      (inferInstance : MeasurableSpace ℤ)] (u t)
 
 /-- **Lestas–Vinnicombe–Paulsson bound for the exact jump process, as a statement to prove.**
 
@@ -410,14 +415,14 @@ following properties.
 2. For all real $s, t$, $x_1(t) - x_1(s) = (B_1(t) - B_1(s)) - (D_1(t) - D_1(s))$, and
    $x_1(t)$ is $\mathcal F_t$-measurable for every $t$.
 3. $B_1$, $D_1$ and $B_2$ have intensities $u$, $x_1 / \tau_1$ and $\alpha x_1$ with respect
-   to the filtration. Here $N$ has intensity $\lambda$ when $N(t)$ and $\lambda(t)$ are
+   to the filtration. Here $N$ has intensity $\lambda$ when $\lambda(t)$ is
    $\mathcal F_t$-measurable for every $t$, $\lambda$ is jointly measurable in time and
-   $\omega$ and nonnegative, and for all $s \le t$ the increment $N(t) - N(s)$ and
-   $\int_s^t \lambda(r) \, dr$ are integrable and have equal expectations on every
-   $\mathcal F_s$-measurable event; an integral over $[s, t]$ of a function that is not
-   integrable there is read as $0$.
+   $\omega$ and nonnegative, and for all $s \le t$ the increment $N(t) - N(s)$ is
+   $\mathcal F_t$-measurable and this increment and $\int_s^t \lambda(r) \, dr$ are integrable
+   and have equal expectations on every $\mathcal F_s$-measurable event; an integral over
+   $[s, t]$ of a function that is not integrable there is read as $0$.
 4. For every $t$, $u(t)$ is measurable with respect to the $\sigma$-algebra generated by the
-   random variables $B_2(s)$ with $s \le t$.
+   increments $B_2(t) - B_2(s)$ with $s \le t$.
 5. (Stationarity.) For every real $h$, the process
    $t \mapsto (x_1(t + h), B_2(t + h) - B_2(h), u(t + h))$ has the same law as the process
    $t \mapsto (x_1(t), B_2(t), u(t))$, as random elements of the space of paths with the
