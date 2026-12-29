@@ -876,12 +876,6 @@ private lemma forest_le {n} (h : History n) (k) : forest h k ≤ (tree h).val :=
   intro x hx
   exact List.mem_toFinset.mpr (List.mem_of_mem_take (List.mem_toFinset.mp hx))
 
-private lemma forest_sz {n} (h : History n) {k} (fit : k ≤ n - 1) :
-    (edges (forest h k)).card = k := by
-  rw [forest_edges, List.toFinset_card_of_nodup (ford h).1.take, List.length_take,
-    show (order h).length = n - 1 by rw [← List.toFinset_card_of_nodup (ford h).1, (ford h).2,
-    tree_edges], min_eq_left fit]
-
 private lemma forest_eq {n} {G : Graph n} (hn : 2 ≤ n) (acy : G.IsAcyclic) :
     probability (fun h : History n ↦ forest h (edges G).card = G) = count G / Fintype.card
     (Tree n) / ((n - 1).choose (edges G).card : ℝ) := by

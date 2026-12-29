@@ -1043,12 +1043,6 @@ private theorem t_pow_conj (k : ℤ) (n : N) :
   rw [← map_inv, ← SemidirectProduct.inl_aut]
   rfl
 
-private theorem t_pow_right (k : ℤ) : (t ^ k).right = Multiplicative.ofAdd k := by
-  change proj (t ^ k) = _
-  rw [map_zpow]
-  change (Multiplicative.ofAdd 1) ^ k = _
-  rw [int_zpow, mul_one]
-
 private theorem kills_N (f : G →* Multiplicative ℤ) (n : N) : f (embedN n) = 1 := by
   have h := congrArg f (t_pow_conj 1 n)
   rw [zpow_one, zpow_one, MulAut.conj_apply, map_mul, map_mul, map_inv] at h

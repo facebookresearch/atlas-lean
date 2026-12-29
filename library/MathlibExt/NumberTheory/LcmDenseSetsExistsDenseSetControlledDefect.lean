@@ -605,12 +605,6 @@ private lemma E_pos (ha : 0 < a) : 0 < E a :=
 private noncomputable def charge (a : ℝ) (n m : ℕ) :=
   1 / (m : ℝ) + (if n ≤ m then fee n m else 0) / E a
 
-private lemma charge_nn (ha : 0 < a) (n m : ℕ) (hm : 0 < m) : 0 ≤ charge a n m := by
-  have := fee_pos n m hm
-  have := E_pos ha
-  unfold charge
-  split <;> positivity
-
 private noncomputable def U (B : ℝ) := 8 * B ^ 2 * exp 1
 
 private lemma U_pos (H : LayerEst c B) : 0 < U B := by

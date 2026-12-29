@@ -421,13 +421,6 @@ private lemma upd_val_c {n q : ℕ} (adj : Fin n → Fin n → Bool) (c : Fin n 
   · simp [h]
 
 open Classical in
-private lemma upd_val_d {n q : ℕ} (adj : Fin n → Fin n → Bool) (d : Fin n → Fin q)
-    (i : Fin n) (col : Fin q) :
-    (if IsProper adj (Function.update d i col) then Function.update d i col else d) i =
-      (if IsProper adj (Function.update d i col) then col else d i) :=
-  upd_val_c adj d i col
-
-open Classical in
 private lemma after_disagreeing {n q : ℕ} (adj : Fin n → Fin n → Bool)
     (hadj : ∀ i j, adj i j = true → adj j i = true)
     (c d : Fin n → Fin q) (hc : IsProper adj c) (hd : IsProper adj d)
