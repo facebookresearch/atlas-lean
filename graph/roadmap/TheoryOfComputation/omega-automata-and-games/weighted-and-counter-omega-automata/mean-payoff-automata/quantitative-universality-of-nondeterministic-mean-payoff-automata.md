@@ -8,9 +8,13 @@ Let $A$, $A_1$ and $A_2$ be [weighted automata](weighted-automaton-with-rational
 2. *quantitative inclusion*: given $A_1$ and $A_2$, whether $L_{A_1}(w) \le L_{A_2}(w)$ for every $w \in \Sigma^\omega$;
 3. *quantitative equivalence*: given $A_1$ and $A_2$, whether $L_{A_1}(w) = L_{A_2}(w)$ for every $w \in \Sigma^\omega$.
 
+## Expansion
+
+Pages needed: undecidability of the dual threshold question recorded in the Remarks of [threshold problems for blind mean-payoff games are undecidable](blind-mean-payoff-games-with-a-strict-threshold-are-undecidable.md), whether for every word the supremum, over its outcomes, of $\overline{\mathrm{MP}}$ (or of $\underline{\mathrm{MP}}$) is at least $0$ (Appendix B, p. 23); the correspondence between blind games and nondeterministic automata under which that question is quantitative universality at threshold $0$ (Appendix B, p. 23); the reduction of universality to inclusion through an automaton whose language is a given constant (§2, p. 5); and the undecidability of equivalence (Appendix B, p. 22).
+
 ## Remarks
 
-The source's claims beyond the statement above. The source obtains universality from part 2 of the [undecidability of threshold problems for blind mean-payoff games](blind-mean-payoff-games-with-a-strict-threshold-are-undecidable.md), stated with the reduction of Degorre, Doyen, Gentilini, Raskin and Toruńczyk, who state only part 1 (Appendix B, pp. 22–23). It notes that universality is the special case of inclusion in which $L_{A_1}$ is constant (§2, p. 5). The source also states that, for [alternating mean-payoff automata](quantitative-problems-of-alternating-mean-payoff-automata-are-undecidable.md), these problems are undecidable (Theorem 5, pp. 13–14).
+The source's claims beyond the statement above. The source obtains universality from the dual threshold question for blind mean-payoff games, recorded in the Remarks of [threshold problems for blind mean-payoff games are undecidable](blind-mean-payoff-games-with-a-strict-threshold-are-undecidable.md), which it states with the reduction of Degorre, Doyen, Gentilini, Raskin and Toruńczyk, who state only the strict question for blind games (Appendix B, pp. 22–23). It notes that universality is the special case of inclusion in which $L_{A_1}$ is constant (§2, p. 5). The source also states that, for [alternating mean-payoff automata](quantitative-problems-of-alternating-mean-payoff-automata-are-undecidable.md), these problems are undecidable (Theorem 5, pp. 13–14).
 
 By contrast, [quantitative nonemptiness of nondeterministic mean-payoff automata is decidable](quantitative-nonemptiness-of-nondeterministic-me.md), [all four problems are decidable for deterministic automata](decision-problems-of-deterministic-mean-payoff.md), and [for mean-payoff automaton expressions they are decidable](quantitative-problems-of-mean-payoff-automaton-expressions-are-decidable.md), which close the deterministic automata under maximum, minimum, sum and complement (Theorem 4, p. 13).
 
@@ -24,7 +28,7 @@ By contrast, [quantitative nonemptiness of nondeterministic mean-payoff automata
 
 ## Proof depends on
 
-- [Threshold problems for blind mean-payoff games are undecidable](blind-mean-payoff-games-with-a-strict-threshold-are-undecidable.md)
+- [Universal At iff const le](../universal-at-iff-const-le.md): universality as inclusion of the constant threshold language.
 
 ## Sources
 

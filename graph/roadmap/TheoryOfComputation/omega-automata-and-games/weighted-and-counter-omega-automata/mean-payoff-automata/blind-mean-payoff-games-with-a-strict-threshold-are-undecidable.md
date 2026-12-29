@@ -4,20 +4,15 @@ A *weighted game with imperfect information* $G = (Q, q_0, \Sigma, \Delta, w, \m
 
 In a blind game a strategy of player 1 that depends only on what player 1 observes amounts to an infinite word $\alpha \in \Sigma^\omega$, and the *outcomes* of $\alpha$ are the plays whose sequence of actions is $\alpha$.
 
-**Theorem.** Let $\mathrm{MP}$ be either $\overline{\mathrm{MP}}$ or $\underline{\mathrm{MP}}$.
-
-1. No [algorithm](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md) decides, given a blind game, whether some word $\alpha \in \Sigma^\omega$ has $\mathrm{MP}(\pi) > 0$ for every outcome $\pi$ of $\alpha$.
-2. No algorithm decides, given a blind game, whether every word $\alpha \in \Sigma^\omega$ has $\sup_\pi \mathrm{MP}(\pi) \ge 0$, the supremum ranging over the outcomes $\pi$ of $\alpha$.
+**Theorem.** Let $\mathrm{MP}$ be either $\overline{\mathrm{MP}}$ or $\underline{\mathrm{MP}}$. No [algorithm](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md) decides, given a blind game, whether some word $\alpha \in \Sigma^\omega$ has $\mathrm{MP}(\pi) > 0$ for every outcome $\pi$ of $\alpha$.
 
 ## Expansion
 
-Part 1 is Theorem 4 of Degorre, Doyen, Gentilini, Raskin and Toruńczyk (p. 11). Part 2 is stated by Chatterjee, Doyen, Edelsbrunner, Henzinger and Rannou in the proof sketch of their Theorem 5, from the reduction of Degorre et al. (Appendix B, pp. 22–23); Degorre et al. state the duality between lim sup and lim inf (§2, p. 4).
-
-Pages needed: weighted games with imperfect information and blind games; plays and observation-based strategies; deterministic two-counter machines and their run traces; the gadgets of Figures 2 to 5 (pp. 9–11) and the blind game built from a two-counter machine; the two directions of the reduction, with the positive lower bound on the values in the halting case (pp. 11–12); and the derivation of part 2.
+Pages needed: weighted games with imperfect information and blind games; plays and observation-based strategies; run traces of [deterministic two-counter machines](../../../equivalence-of-models/counter-machines/two-counter-machines-with-zero-test-transitions.md); the gadgets of Figures 2 to 5 (pp. 9–11) and the blind game built from a two-counter machine; and the two directions of the reduction, with the positive lower bound on the values in the halting case (pp. 11–12).
 
 ## Remarks
 
-The source's claims beyond the statement above. Degorre et al. also show that the problem is not co-r.e., that finite-memory strategies do not suffice to win mean-payoff games with imperfect information (Theorem 3), and that deciding whether a finite-memory winning strategy exists stays undecidable for blind games (Corollary 2). For the non-strict threshold $\overline{\mathrm{MP}} \ge 0$ they prove undecidability with two observations (Theorem 5) and leave the blind case and the case of $\underline{\mathrm{MP}}$ open (p. 12); for $\underline{\mathrm{MP}} \ge 0$ with partial observation see [mean-payoff games with partial observation](../../imperfect-information-and-multiplayer-games/partial-observation-games/mean-payoff-games-with-partial-observation.md). Degorre et al. note that blind games correspond to universality questions on nondeterministic automata (p. 2).
+The source's claims beyond the statement above. Degorre et al. also show that the problem is not co-r.e., that finite-memory strategies do not suffice to win mean-payoff games with imperfect information (Theorem 3), and that deciding whether a finite-memory winning strategy exists stays undecidable for blind games (Corollary 2). For the non-strict threshold $\overline{\mathrm{MP}} \ge 0$ they prove undecidability with two observations (Theorem 5) and leave the blind case and the case of $\underline{\mathrm{MP}}$ open (p. 12); for $\underline{\mathrm{MP}} \ge 0$ with partial observation see [mean-payoff games with partial observation](../../imperfect-information-and-multiplayer-games/partial-observation-games/mean-payoff-games-with-partial-observation.md). Degorre et al. note that blind games correspond to universality questions on nondeterministic automata (p. 2). Chatterjee, Doyen, Edelsbrunner, Henzinger and Rannou add that the dual question, whether every word $\alpha \in \Sigma^\omega$ has $\sup_\pi \mathrm{MP}(\pi) \ge 0$ over the outcomes $\pi$ of $\alpha$, is undecidable too (proof sketch of their Theorem 5, Appendix B, pp. 22–23). They state this without proof, in a sketch in an appendix of the full version of their paper.
 
 ## Depends on
 
