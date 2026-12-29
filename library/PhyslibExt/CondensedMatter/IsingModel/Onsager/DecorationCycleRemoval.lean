@@ -24,9 +24,9 @@ through an edge and a remainder.
 Every decorated even subgraph containing the external edge at `d` splits into the cycle through that
 edge and an even remainder; the cycle and remainder are homologically isotropic, so the spin weight
 is minus the cycle's first-return weight times the remainder's weight. Summing, the edge coefficient
-identity reduces to the cycle removal identity: the masked Kac-Ward root times the first-return
-weight at `d` equals the sum, over decorated subgraphs through `d`, of the cycle's first-return
-weight times the remainder's spin weight.
+identity reduces to the cycle removal identity: for small weights, the masked Kac-Ward root times
+the first-return weight at `d` equals the sum, over decorated subgraphs through `d`, of the cycle's
+first-return weight times the remainder's spin weight.
 
 ## ii. Key results
 
@@ -199,12 +199,19 @@ lemma ons_weightedSpinEdgeCoefficient_eq_decoratedCycleSplit
 
 /-! ## C. The cycle removal identity -/
 
-/-- The cycle removal identity: the Kac-Ward root with `d` and its reverse masked, times the total
-first-return weight at `d`, equals the sum over decorated even subgraphs through `d` of the
-first-return weight of the split-off cycle times the spin weight of the remainder. -/
+/-- The cycle removal identity on the `L × L` torus: for every spin structure, every complex edge
+weight bounded in modulus by some `q` with `0 ≤ q < 1 / (2 * N ^ 2)`, where `N = 4 * L ^ 2` is the
+number of darts, and every dart `d`, the Kac-Ward root with `d` and its reverse masked, times the
+total first-return weight at `d`, equals the sum over the decorated even subgraphs containing the
+external edge at `d` of the first-return weight of the split-off cycle times the spin weight of the
+remainder. -/
 def ons_decoratedCycleRemovalIdentity (L : ℕ) [Fact (2 < L)] : Prop :=
   ∀ (a b : Fin 2)
-    (weight : Sym2 (ZMod L × ZMod L) → ℂ) (d : ons_Dart L),
+    (weight : Sym2 (ZMod L × ZMod L) → ℂ) (q : ℝ),
+    0 ≤ q →
+    (∀ edge, ‖weight edge‖ ≤ q) →
+    q < (2 * (Fintype.card (ons_Dart L) : ℝ) ^ 2)⁻¹ →
+    ∀ d : ons_Dart L,
     ons_detWalkRoot
         (ons_maskMatrix ({d, ons_dartRev L d} : Finset (ons_Dart L))
           (ons_KWmatWeightedPhase L weight ons_turnRoot
@@ -229,6 +236,6 @@ lemma ons_weightedEdgeCoefficientIdentity_of_decoratedCycleRemoval
   intro a b weight q hq hweight hsmall d
   rw [ons_weightedSpinEdgeCoefficient_eq_decoratedCycleSplit]
   simp_rw [neg_mul]
-  rw [Finset.sum_neg_distrib, ← hremove a b weight d]
+  rw [Finset.sum_neg_distrib, ← hremove a b weight q hq hweight hsmall d]
 
 end StatMech.Onsager

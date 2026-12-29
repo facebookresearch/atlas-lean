@@ -1,6 +1,6 @@
 # Cycle removal identity for decorated even subgraphs
 
-For $L > 2$, the cycle removal identity holds when for all $a, b \in \{0, 1\}$, every weight $w$ on the unordered pairs of sites of $T_L$ and every dart $d$,
+For $L > 2$, let $N = 4L^2$ be the number of darts of the torus $T_L = (\mathbb{Z}/L\mathbb{Z})^2$, and let $\bar d$ be the reverse of a dart $d$. The cycle removal identity holds when for all $a, b \in \{0, 1\}$, every complex-valued weight $w$ on the unordered pairs of sites of $T_L$, every real $q$ with $0 \le q < 1/(2N^2)$ and $|w(f)| \le q$ for every pair $f$, and every dart $d$,
 
 $$R\big(K^{\{d, \bar d\}}\big) \cdot \sum_s f(K; d, \bar d; s) = \sum_{D} w_K\big(\gamma(D)\big)\, W_w\big(\rho(D)\big),$$
 
