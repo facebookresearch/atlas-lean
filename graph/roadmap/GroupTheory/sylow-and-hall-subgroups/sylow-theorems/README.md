@@ -5,6 +5,7 @@ Sylow $p$-subgroups and the parts of the Sylow theorems that the results on grou
 - [Sylow p-subgroup: a maximal p-subgroup](sylow-subgroup.md)
 - [The order of a Sylow subgroup is coprime to its index](order-coprime-to-index.md)
 - [Sylow p-subgroups are conjugate](sylow-subgroups-are-conjugate.md)
+- [Sylow normalizers are abnormal](sylow-normalizers-are-abnormal.md)
 - [The number of Sylow p-subgroups is congruent to 1 modulo p](number-of-sylow-subgroups-is-congruent-to-one.md)
 - [The number of Sylow p-subgroups is the index of the normalizer of one of them](number-of-sylow-subgroups-is-the-index-of-a-normalizer.md)
 - [The number of Sylow p-subgroups divides the index of a Sylow p-subgroup](number-of-sylow-subgroups-divides-the-index.md)
