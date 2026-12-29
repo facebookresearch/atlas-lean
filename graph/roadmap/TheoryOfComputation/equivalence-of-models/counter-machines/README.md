@@ -34,4 +34,4 @@
 - [Integral of discrete](integral-of-discrete.md)
 - [Decision problems for reversible two-counter automata are not semidecidable](reversible-two-counter-automata-problems.md)
 - [Dense-choice counter machines](dense-choice-counter-machines.md)
-- [State reachability for dense-choice counter machines with four bounded counters is undecidable](state-reachability-for-dense-choice-counter-mach.md)
+- [State reachability for dense-choice counter machines with four bounded counters is undecidable](state-reachability-for-dense-choice-counter-machines-with-four-bounded-counters.md)
