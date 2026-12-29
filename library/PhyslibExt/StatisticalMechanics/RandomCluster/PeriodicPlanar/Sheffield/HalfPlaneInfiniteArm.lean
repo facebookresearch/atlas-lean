@@ -624,6 +624,24 @@ lemma PeriodicPlaneEmbedding.infiniteBoundaryConnection_measureReal_vertical
 
 /-! ## D. Square-root bounds for the preferred ray -/
 
+private lemma PeriodicPlaneEmbedding.infiniteBoundaryRays_max_ge_sqrt
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hFKG : Universality.PositivelyAssociated mu) (r s : Real) (S : Set V) :
+    1 - Real.sqrt (1 - mu.real
+        (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r) S
+          (E.rightHalfPlaneBoundaryVertices r))) ≤
+      max (mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r) S
+            (E.lowerBoundaryRayVertices r s)))
+          (mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r) S
+            (E.upperBoundaryRayVertices r s))) := by
+  rw [E.boundary_eq_lower_union_upper r s, P.infiniteSetConnectionWithin_union_target]
+  exact Universality.rsw_sqrt_trick mu hFKG
+    (P.infiniteSetConnectionWithin_isIncreasing _ _ _)
+    (P.infiniteSetConnectionWithin_isIncreasing _ _ _)
+    (P.infiniteSetConnectionWithin_measurableSet _ _ _)
+    (P.infiniteSetConnectionWithin_measurableSet _ _ _)
+
 /-- Square-root trick: if the lower ray is preferred, its arm probability is at least `1 - √(1 -
 P(arm to ∂H_r))` (FKG). Special case `ε = 0` of
 `infiniteLowerBoundaryRay_measureReal_ge_sqrt_sub` up to rewriting. -/
@@ -643,18 +661,7 @@ lemma PeriodicPlaneEmbedding.infiniteLowerBoundaryRay_measureReal_ge_sqrt
       mu.real (P.infiniteSetConnectionWithin
         (E.rightHalfPlaneVertices r) S
         (E.lowerBoundaryRayVertices r s)) := by
-  have h := directional_sqrt_trick mu hFKG
-    (P.infiniteSetConnectionWithin_isIncreasing
-      (E.rightHalfPlaneVertices r) S (E.lowerBoundaryRayVertices r s))
-    (P.infiniteSetConnectionWithin_isIncreasing
-      (E.rightHalfPlaneVertices r) S (E.upperBoundaryRayVertices r s))
-    (P.infiniteSetConnectionWithin_measurableSet
-      (E.rightHalfPlaneVertices r) S (E.lowerBoundaryRayVertices r s))
-    (P.infiniteSetConnectionWithin_measurableSet
-      (E.rightHalfPlaneVertices r) S (E.upperBoundaryRayVertices r s)) hpref
-  rw [← P.infiniteSetConnectionWithin_union_target,
-    ← E.boundary_eq_lower_union_upper] at h
-  exact h
+  exact (E.infiniteBoundaryRays_max_ge_sqrt mu hFKG r s S).trans (max_le le_rfl hpref)
 
 /-- Square-root trick for a preferred upper ray (FKG). Special case `ε = 0` of
 `infiniteUpperBoundaryRay_measureReal_ge_sqrt_sub` up to rewriting. -/
@@ -674,18 +681,7 @@ lemma PeriodicPlaneEmbedding.infiniteUpperBoundaryRay_measureReal_ge_sqrt
       mu.real (P.infiniteSetConnectionWithin
         (E.rightHalfPlaneVertices r) S
         (E.upperBoundaryRayVertices r s)) := by
-  have h := directional_sqrt_trick mu hFKG
-    (P.infiniteSetConnectionWithin_isIncreasing
-      (E.rightHalfPlaneVertices r) S (E.upperBoundaryRayVertices r s))
-    (P.infiniteSetConnectionWithin_isIncreasing
-      (E.rightHalfPlaneVertices r) S (E.lowerBoundaryRayVertices r s))
-    (P.infiniteSetConnectionWithin_measurableSet
-      (E.rightHalfPlaneVertices r) S (E.upperBoundaryRayVertices r s))
-    (P.infiniteSetConnectionWithin_measurableSet
-      (E.rightHalfPlaneVertices r) S (E.lowerBoundaryRayVertices r s)) hpref
-  rw [← P.infiniteSetConnectionWithin_union_target,
-    Set.union_comm, ← E.boundary_eq_lower_union_upper] at h
-  exact h
+  exact (E.infiniteBoundaryRays_max_ge_sqrt mu hFKG r s S).trans (max_le hpref le_rfl)
 
 lemma PeriodicPlaneEmbedding.infiniteLowerBoundaryRay_measureReal_ge_sqrt_sub
     (E : PeriodicPlaneEmbedding P)
@@ -704,34 +700,9 @@ lemma PeriodicPlaneEmbedding.infiniteLowerBoundaryRay_measureReal_ge_sqrt_sub
       mu.real (P.infiniteSetConnectionWithin
         (E.rightHalfPlaneVertices r) S
         (E.lowerBoundaryRayVertices r s)) := by
-  let L := P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r) S
-    (E.lowerBoundaryRayVertices r s)
-  let U := P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r) S
-    (E.upperBoundaryRayVertices r s)
-  have hsqrt := Universality.rsw_sqrt_trick mu hFKG
-    (P.infiniteSetConnectionWithin_isIncreasing
-      (E.rightHalfPlaneVertices r) S (E.lowerBoundaryRayVertices r s))
-    (P.infiniteSetConnectionWithin_isIncreasing
-      (E.rightHalfPlaneVertices r) S (E.upperBoundaryRayVertices r s))
-    (P.infiniteSetConnectionWithin_measurableSet
-      (E.rightHalfPlaneVertices r) S (E.lowerBoundaryRayVertices r s))
-    (P.infiniteSetConnectionWithin_measurableSet
-      (E.rightHalfPlaneVertices r) S (E.upperBoundaryRayVertices r s))
-  have hunion : L ∪ U = P.infiniteSetConnectionWithin
-      (E.rightHalfPlaneVertices r) S
-      (E.rightHalfPlaneBoundaryVertices r) := by
-    dsimp only [L, U]
-    rw [← P.infiniteSetConnectionWithin_union_target,
-      ← E.boundary_eq_lower_union_upper]
-  change 1 - Real.sqrt (1 - mu.real (L ∪ U)) ≤
-      max (mu.real L) (mu.real U) at hsqrt
-  rw [hunion] at hsqrt
-  have hmax : max (mu.real L) (mu.real U) ≤ mu.real L + epsilon :=
-    max_le (le_add_of_nonneg_right hepsilon) hpref
-  change 1 - Real.sqrt (1 - mu.real
-      (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r) S
-        (E.rightHalfPlaneBoundaryVertices r))) - epsilon ≤ mu.real L
-  linarith
+  apply sub_le_iff_le_add.mpr
+  apply (E.infiniteBoundaryRays_max_ge_sqrt mu hFKG r s S).trans
+  exact max_le (le_add_of_nonneg_right hepsilon) hpref
 
 lemma PeriodicPlaneEmbedding.infiniteUpperBoundaryRay_measureReal_ge_sqrt_sub
     (E : PeriodicPlaneEmbedding P)
@@ -750,34 +721,9 @@ lemma PeriodicPlaneEmbedding.infiniteUpperBoundaryRay_measureReal_ge_sqrt_sub
       mu.real (P.infiniteSetConnectionWithin
         (E.rightHalfPlaneVertices r) S
         (E.upperBoundaryRayVertices r s)) := by
-  let L := P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r) S
-    (E.lowerBoundaryRayVertices r s)
-  let U := P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r) S
-    (E.upperBoundaryRayVertices r s)
-  have hsqrt := Universality.rsw_sqrt_trick mu hFKG
-    (P.infiniteSetConnectionWithin_isIncreasing
-      (E.rightHalfPlaneVertices r) S (E.lowerBoundaryRayVertices r s))
-    (P.infiniteSetConnectionWithin_isIncreasing
-      (E.rightHalfPlaneVertices r) S (E.upperBoundaryRayVertices r s))
-    (P.infiniteSetConnectionWithin_measurableSet
-      (E.rightHalfPlaneVertices r) S (E.lowerBoundaryRayVertices r s))
-    (P.infiniteSetConnectionWithin_measurableSet
-      (E.rightHalfPlaneVertices r) S (E.upperBoundaryRayVertices r s))
-  have hunion : L ∪ U = P.infiniteSetConnectionWithin
-      (E.rightHalfPlaneVertices r) S
-      (E.rightHalfPlaneBoundaryVertices r) := by
-    dsimp only [L, U]
-    rw [← P.infiniteSetConnectionWithin_union_target,
-      ← E.boundary_eq_lower_union_upper]
-  change 1 - Real.sqrt (1 - mu.real (L ∪ U)) ≤
-      max (mu.real L) (mu.real U) at hsqrt
-  rw [hunion] at hsqrt
-  have hmax : max (mu.real L) (mu.real U) ≤ mu.real U + epsilon :=
-    max_le hpref (le_add_of_nonneg_right hepsilon)
-  change 1 - Real.sqrt (1 - mu.real
-      (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r) S
-        (E.rightHalfPlaneBoundaryVertices r))) - epsilon ≤ mu.real U
-  linarith
+  apply sub_le_iff_le_add.mpr
+  apply (E.infiniteBoundaryRays_max_ge_sqrt mu hFKG r s S).trans
+  exact max_le hpref (le_add_of_nonneg_right hepsilon)
 
 /-! ## E. Vertically translated sources -/
 
