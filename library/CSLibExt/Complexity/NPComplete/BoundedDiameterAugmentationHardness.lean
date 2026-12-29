@@ -150,9 +150,7 @@ private theorem pairEdgesAux_bounds (n c : ℕ) (hc : n + 2 ≤ c)
   | nil => simp [pairEdgesAux]
   | cons p rest ih =>
     rcases p with ⟨⟨i, j⟩, b⟩
-    have hp : i < j ∧ j < n := hz ((i, j), b) (by simp)
-    have hrest : ∀ q ∈ rest, q.1.1 < q.1.2 ∧ q.1.2 < n :=
-      fun q hq => hz q (List.mem_cons_of_mem _ hq)
+    obtain ⟨(hp : i < j ∧ j < n), hrest⟩ := List.forall_mem_cons.mp hz
     cases b
     · intro e he
       simp only [pairEdgesAux, Bool.false_eq_true, ↓reduceIte, List.mem_cons] at he ⊢
@@ -177,8 +175,7 @@ private theorem pairEdgesAux_mem_lt_n (n c : ℕ) (hc : n + 2 ≤ c)
   | nil => simp [pairEdgesAux]
   | cons p rest ih =>
     rcases p with ⟨⟨i, j⟩, b⟩
-    have hrest : ∀ q ∈ rest, q.1.1 < q.1.2 ∧ q.1.2 < n :=
-      fun q hq => hz q (List.mem_cons_of_mem _ hq)
+    have hrest := (List.forall_mem_cons.mp hz).2
     cases b
     · simp [pairEdgesAux, ih c hc hrest]
     · simp only [pairEdgesAux, ↓reduceIte, List.mem_cons, List.map_cons]
@@ -194,9 +191,7 @@ private theorem pairEdgesAux_nodup (n c : ℕ) (hc : n + 2 ≤ c)
   | nil => simp [pairEdgesAux]
   | cons p rest ih =>
     rcases p with ⟨⟨i, j⟩, b⟩
-    have hp : i < j ∧ j < n := hz ((i, j), b) (by simp)
-    have hrest : ∀ q ∈ rest, q.1.1 < q.1.2 ∧ q.1.2 < n :=
-      fun q hq => hz q (List.mem_cons_of_mem _ hq)
+    obtain ⟨(hp : i < j ∧ j < n), hrest⟩ := List.forall_mem_cons.mp hz
     simp only [List.map_cons, List.nodup_cons] at hnod
     cases b
     · simp only [pairEdgesAux, Bool.false_eq_true, ↓reduceIte, List.nodup_cons]
@@ -204,7 +199,10 @@ private theorem pairEdgesAux_nodup (n c : ℕ) (hc : n + 2 ≤ c)
       rw [pairEdgesAux_mem_lt_n n c hc rest hrest (i, j) hp.2]
       exact hnod.1
     · simp only [pairEdgesAux, ↓reduceIte, List.nodup_cons]
-      have htail_bnd := pairEdgesAux_bounds n (c + 1) (by omega) rest hrest
+      have hfresh (x : ℕ) : (x, c) ∉ (pairEdgesAux (c + 1) rest).2 := by
+        intro hmem
+        have := (pairEdgesAux_bounds n (c + 1) (by omega) rest hrest _ hmem).2.2
+        omega
       have h1 : (i, j) ∉ (i, c) :: (j, c) :: (pairEdgesAux (c + 1) rest).2 := by
         simp only [List.mem_cons, Prod.mk.injEq, not_or]
         refine ⟨by omega, by omega, ?_⟩
@@ -212,14 +210,8 @@ private theorem pairEdgesAux_nodup (n c : ℕ) (hc : n + 2 ≤ c)
         exact hnod.1
       have h2 : (i, c) ∉ (j, c) :: (pairEdgesAux (c + 1) rest).2 := by
         simp only [List.mem_cons, Prod.mk.injEq, not_or]
-        refine ⟨by omega, fun hmem => ?_⟩
-        have hb := (htail_bnd _ hmem).2.2
-        omega
-      have h3 : (j, c) ∉ (pairEdgesAux (c + 1) rest).2 := by
-        intro hmem
-        have hb := (htail_bnd _ hmem).2.2
-        omega
-      exact ⟨h1, h2, h3, ih (c + 1) (by omega) hnod.2 hrest⟩
+        exact ⟨by omega, hfresh i⟩
+      exact ⟨h1, h2, hfresh j, ih (c + 1) (by omega) hnod.2 hrest⟩
 
 private theorem pairEdgesAux_gadget_of_true (c : ℕ) (z : List ((ℕ × ℕ) × Bool))
     {i j : ℕ} (hmem : ((i, j), true) ∈ z) :
@@ -253,9 +245,7 @@ private theorem pairEdgesAux_of_gadget (n c : ℕ) (hc : n + 2 ≤ c)
   | nil => simp [pairEdgesAux] at hw2; omega
   | cons p rest ih =>
     rcases p with ⟨⟨a, b⟩, flag⟩
-    have hp : a < b ∧ b < n := hz ((a, b), flag) (by simp)
-    have hrest : ∀ q ∈ rest, q.1.1 < q.1.2 ∧ q.1.2 < n :=
-      fun q hq => hz q (List.mem_cons_of_mem _ hq)
+    obtain ⟨(hp : a < b ∧ b < n), hrest⟩ := List.forall_mem_cons.mp hz
     cases flag
     · simp only [pairEdgesAux, Bool.false_eq_true, ↓reduceIte] at hw2 ⊢
       obtain ⟨i, j, hm, h1, h2, hall⟩ := ih c hc hrest hw1 hw2
@@ -370,23 +360,28 @@ private theorem zip_pairs_nodup (n : ℕ) (bits : List Bool)
   rw [List.map_fst_zip (by omega)]
   exact pairs_nodup n
 
-private theorem target_edges_ordered (k n : ℕ) (bits : List Bool) :
+/-- A target edge lies in the clique, joins a gadget to an original endpoint, joins the
+dummy gadget to a dummy endpoint, or belongs to the star. -/
+private theorem target_edge_cases {k n : ℕ} {bits : List Bool} {e : ℕ × ℕ}
+    (he : e ∈ (target k n bits).2.1) :
     let pe := pairEdgesAux (n + 2) ((pairs n).zip bits)
-    let N := pe.1 + 2 + (2 * k + 3)
-    ∀ e ∈ (target k n bits).2.1, e.1 < e.2 ∧ e.2 < N := by
-  intro pe N e he
-  have hle : n + 2 ≤ pe.1 := pairEdgesAux_le_fst (n + 2) _
+    (e.1 < e.2 ∧ e.2 < n + 2) ∨
+      (e.1 < n ∧ n + 2 ≤ e.2 ∧ e.2 < pe.1 ∧ e ∈ pe.2) ∨
+      ((e.1 = n ∨ e.1 = n + 1) ∧ e.2 = pe.1) ∨
+      (e.1 = pe.1 + 1 ∧ pe.1 + 2 ≤ e.2 ∧ e.2 < pe.1 + 2 + (2 * k + 3)) := by
+  intro pe
   simp only [target, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at he
   rcases he with ((he | he) | (rfl | rfl | rfl)) | he
-  · obtain ⟨_, h1, h2⟩ := pairEdgesAux_bounds n (n + 2) le_rfl _ (zip_pairs_bounds n bits) e he
-    dsimp only [pe, N] at *; omega
-  · obtain ⟨h1, h2⟩ := dummyCliqueEdges_bounds n n e he
-    dsimp only [pe, N] at *; omega
-  · dsimp only [pe, N] at *; omega
-  · dsimp only [pe, N] at *; omega
-  · dsimp only [pe, N] at *; omega
-  · obtain ⟨h1, h2, h3⟩ := starEdges_bounds (pe.1 + 1) (pe.1 + 2) (2 * k + 3) e he
-    dsimp only [pe, N] at *; omega
+  · obtain ⟨ha, hab, hb | ⟨lo, hi⟩⟩ :=
+      pairEdgesAux_bounds n (n + 2) le_rfl _ (zip_pairs_bounds n bits) e he
+    · exact .inl ⟨hab, by omega⟩
+    · exact .inr (.inl ⟨ha, lo, hi, he⟩)
+  · have := dummyCliqueEdges_bounds n n e he
+    left; omega
+  · exact .inl ⟨Nat.lt_succ_self _, Nat.lt_succ_self _⟩
+  · exact .inr (.inr (.inl ⟨.inl rfl, rfl⟩))
+  · exact .inr (.inr (.inl ⟨.inr rfl, rfl⟩))
+  · exact .inr (.inr (.inr (starEdges_bounds (pe.1 + 1) (pe.1 + 2) (2 * k + 3) e he)))
 
 private theorem target_wellFormed (k n : ℕ) (bits : List Bool)
     (hlen : bits.length = (pairs n).length) :
@@ -396,7 +391,11 @@ private theorem target_wellFormed (k n : ℕ) (bits : List Bool)
   let r := cEnd + 1
   let N := r + 1 + (2 * k + 3)
   have hle : n + 2 ≤ cEnd := pairEdgesAux_le_fst (n + 2) _
-  have hord := target_edges_ordered k n bits
+  have hord : ∀ e ∈ (target k n bits).2.1, e.1 < e.2 ∧ e.2 < N := by
+    intro e he
+    have := target_edge_cases he
+    dsimp only [N, r, cEnd, pe] at *
+    omega
   have hlenN : (target k n bits).1.length = N := by simp [target, N, r, cEnd, pe]
   refine ⟨fun b hb => List.eq_of_mem_replicate hb, ⟨?_, ?_⟩,
     by change 0 < 3; omega,
@@ -531,105 +530,37 @@ private theorem adj_of_leaf {k n : ℕ} {bits : List Bool}
     (hx : (pairEdgesAux (n + 2) ((pairs n).zip bits)).1 + 1 < x.val)
     (hadj : (Graph (target k n bits)).Adj x y) :
     y.val = (pairEdgesAux (n + 2) ((pairs n).zip bits)).1 + 1 := by
-  set cEnd := (pairEdgesAux (n + 2) ((pairs n).zip bits)).1 with hcEnd
-  have hle : n + 2 ≤ cEnd := pairEdgesAux_le_fst (n + 2) _
-  have h1b := pairEdgesAux_bounds n (n + 2) le_rfl _ (zip_pairs_bounds n bits)
-  have h2b := dummyCliqueEdges_bounds n n
-  have h4b := starEdges_bounds (cEnd + 1) (cEnd + 2) (2 * k + 3)
-  have check : ∀ a b : ℕ, (a, b) ∈ (target k n bits).2.1 →
-      cEnd + 1 < a ∨ cEnd + 1 < b → a = cEnd + 1 ∧ cEnd + 1 < b := by
-    intro a b hab hgt
-    simp only [target, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hab
-    rcases hab with ((hab | hab) | (h | h | h)) | hab
-    · have := h1b _ hab; omega
-    · have := h2b _ hab; omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; omega
-    · have := h4b _ hab; exact ⟨this.1, by omega⟩
-  rw [adj_iff_mem_edges] at hadj
-  rcases hadj.2 with h | h
-  · have := check x.val y.val h (Or.inl hx); omega
-  · exact (check y.val x.val h (Or.inr hx)).1
+  have hle := pairEdgesAux_le_fst (n + 2) ((pairs n).zip bits)
+  rcases (adj_iff_mem_edges.mp hadj).2 with h | h <;> have := target_edge_cases h <;> omega
 
 private theorem adj_of_root {k n : ℕ} {bits : List Bool}
     {x y : Fin (target k n bits).1.length}
     (hx : x.val = (pairEdgesAux (n + 2) ((pairs n).zip bits)).1 + 1)
     (hadj : (Graph (target k n bits)).Adj x y) :
     (pairEdgesAux (n + 2) ((pairs n).zip bits)).1 + 1 < y.val := by
-  set cEnd := (pairEdgesAux (n + 2) ((pairs n).zip bits)).1 with hcEnd
-  have hle : n + 2 ≤ cEnd := pairEdgesAux_le_fst (n + 2) _
-  have h1b := pairEdgesAux_bounds n (n + 2) le_rfl _ (zip_pairs_bounds n bits)
-  have h2b := dummyCliqueEdges_bounds n n
-  have h4b := starEdges_bounds (cEnd + 1) (cEnd + 2) (2 * k + 3)
-  have check : ∀ a b : ℕ, (a, b) ∈ (target k n bits).2.1 →
-      a = cEnd + 1 ∨ b = cEnd + 1 → a = cEnd + 1 ∧ cEnd + 1 < b := by
-    intro a b hab heq
-    simp only [target, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hab
-    rcases hab with ((hab | hab) | (h | h | h)) | hab
-    · have := h1b _ hab; omega
-    · have := h2b _ hab; omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; omega
-    · have := h4b _ hab; exact ⟨this.1, by omega⟩
-  rw [adj_iff_mem_edges] at hadj
-  rcases hadj.2 with h | h
-  · exact (check x.val y.val h (Or.inl hx)).2
-  · have := check y.val x.val h (Or.inr hx); omega
+  have hle := pairEdgesAux_le_fst (n + 2) ((pairs n).zip bits)
+  rcases (adj_iff_mem_edges.mp hadj).2 with h | h <;> have := target_edge_cases h <;> omega
 
 private theorem adj_of_dummy {k n : ℕ} {bits : List Bool}
     {x y : Fin (target k n bits).1.length}
     (hy : y.val = (pairEdgesAux (n + 2) ((pairs n).zip bits)).1)
     (hadj : (Graph (target k n bits)).Adj x y) :
     x.val = n ∨ x.val = n + 1 := by
-  set cEnd := (pairEdgesAux (n + 2) ((pairs n).zip bits)).1 with hcEnd
-  have hle : n + 2 ≤ cEnd := pairEdgesAux_le_fst (n + 2) _
-  have h1b := pairEdgesAux_bounds n (n + 2) le_rfl _ (zip_pairs_bounds n bits)
-  have h2b := dummyCliqueEdges_bounds n n
-  have h4b := starEdges_bounds (cEnd + 1) (cEnd + 2) (2 * k + 3)
-  have check : ∀ a b : ℕ, (a, b) ∈ (target k n bits).2.1 →
-      a = cEnd ∨ b = cEnd → (a = n ∨ a = n + 1) ∧ b = cEnd := by
-    intro a b hab heq
-    simp only [target, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hab
-    rcases hab with ((hab | hab) | (h | h | h)) | hab
-    · have := h1b _ hab; omega
-    · have := h2b _ hab; omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; exact ⟨Or.inl rfl, rfl⟩
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; exact ⟨Or.inr rfl, rfl⟩
-    · have := h4b _ hab; omega
-  rw [adj_iff_mem_edges] at hadj
-  rcases hadj.2 with h | h
-  · exact (check x.val y.val h (Or.inr hy)).1
-  · have := check y.val x.val h (Or.inl hy); omega
+  have hle := pairEdgesAux_le_fst (n + 2) ((pairs n).zip bits)
+  rcases (adj_iff_mem_edges.mp hadj).2 with h | h <;> have := target_edge_cases h <;> omega
 
 private theorem adj_of_gadget {k n : ℕ} {bits : List Bool}
     {x y : Fin (target k n bits).1.length}
     (hy1 : n + 2 ≤ y.val) (hy2 : y.val < (pairEdgesAux (n + 2) ((pairs n).zip bits)).1)
     (hadj : (Graph (target k n bits)).Adj x y) :
     (x.val, y.val) ∈ (pairEdgesAux (n + 2) ((pairs n).zip bits)).2 := by
-  set cEnd := (pairEdgesAux (n + 2) ((pairs n).zip bits)).1 with hcEnd
-  have h1b := pairEdgesAux_bounds n (n + 2) le_rfl _ (zip_pairs_bounds n bits)
-  have h2b := dummyCliqueEdges_bounds n n
-  have h4b := starEdges_bounds (cEnd + 1) (cEnd + 2) (2 * k + 3)
-  have only1 : ∀ a b : ℕ, (a, b) ∈ (target k n bits).2.1 →
-      (n + 2 ≤ a ∧ a < cEnd) ∨ (n + 2 ≤ b ∧ b < cEnd) →
-      (a, b) ∈ (pairEdgesAux (n + 2) ((pairs n).zip bits)).2 ∧ n + 2 ≤ b := by
-    intro a b hab hrange
-    simp only [target, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hab
-    rcases hab with ((hab | hab) | (h | h | h)) | hab
-    · have hb := h1b _ hab; exact ⟨hab, by omega⟩
-    · have := h2b _ hab; omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; omega
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; omega
-    · have := h4b _ hab; omega
-  rw [adj_iff_mem_edges] at hadj
-  rcases hadj.2 with h | h
-  · exact (only1 x.val y.val h (Or.inr ⟨hy1, hy2⟩)).1
-  · have ⟨hm, _⟩ := only1 y.val x.val h (Or.inl ⟨hy1, hy2⟩)
-    have := (h1b _ hm).1
+  rcases (adj_iff_mem_edges.mp hadj).2 with h | h
+  · rcases target_edge_cases h with h | ⟨_, _, _, hm⟩ | h | h
+    · omega
+    · exact hm
+    · omega
+    · omega
+  · have := target_edge_cases h
     omega
 
 /-! ### Equivalence: VERTEX-COVER ↔ BOUNDED DIAMETER AUGMENTATION -/
@@ -1655,6 +1586,32 @@ private theorem scanPrefix_some_props {c c' : ℕ} {ps es' : List (ℕ × ℕ)} 
       · simp only [↓reduceIte] at h2
         exact ⟨by simp only [List.length_cons]; omega, by simp only [List.length_cons]; omega⟩
 
+private theorem St.cfg_update_remJ (st : St) (t : ℕ) :
+    update st.cfg (.own .remJ) (List.replicate t true) = ({ st with remJ := t }).cfg := by
+  funext k; rcases k with k | q
+  · rw [update_of_ne (by simp)]; cases k <;> rfl
+  · cases q <;> simp [St.cfg]
+
+private theorem incC_run (st : St) (w : Bool) (l next : Lab)
+    (hp : prog l = incr (.own .cc) true next) :
+    Run prog 1 ⟨some l, w, st.cfg⟩ ⟨some next, w, ({ st with c := st.c + 1 }).cfg⟩ := by
+  have hu : update st.cfg (.own .cc) (List.replicate (st.c + 1) true) =
+      ({ st with c := st.c + 1 }).cfg := by
+    funext k; rcases k with k | q
+    · rw [update_of_ne (by simp)]; cases k <;> rfl
+    · cases q <;> simp [St.cfg]
+  rw [← hu]
+  exact incr_run_cnt hp w (n := st.c) rfl
+
+private theorem decJ_run (st : St) (w : Bool) {j : ℕ} (hj : st.j = j + 1) :
+    Run prog 1 ⟨some .decJ, w, st.cfg⟩ ⟨some .inner, false, ({ st with j := j }).cfg⟩ := by
+  apply Run.single
+  have hu : update st.cfg (K.own .jj) (List.replicate j true) = ({ st with j := j }).cfg := by
+    funext k; rcases k with k | q
+    · rw [update_of_ne (by simp)]; cases k <;> rfl
+    · cases q <;> simp [St.cfg]
+  simp [prog, TM2.stepAux, St.cfg, hj, List.replicate_succ, hu]
+
 /-- Inner loop (`rowPairs st.i st.remJ`): consumes `st.remJ` bits of `st.inp`, emitting clique
 edges and edge-gadget vertices, or halts with empty `O` if `st.inp` runs short. -/
 private theorem inner_run (L : ℕ) :
@@ -1692,12 +1649,7 @@ private theorem inner_run (L : ℕ) :
     have r0 : Run prog 1 ⟨some .inner, w, st.cfg⟩
         ⟨some .popBit, true, ({ st with remJ := remJ }).cfg⟩ := by
       apply Run.single
-      have hu : update st.cfg (.own .remJ) (List.replicate remJ true) =
-          ({ st with remJ := remJ }).cfg := by
-        funext k; rcases k with k | q
-        · rw [update_of_ne (by simp)]; cases k <;> rfl
-        · cases q <;> simp [St.cfg]
-      simp [prog, TM2.stepAux, St.cfg, hrem, List.replicate_succ, hu]
+      simpa [prog, TM2.stepAux, St.cfg, hrem, List.replicate_succ] using st.cfg_update_remJ remJ
     cases hinp : st.inp with
     | nil =>
       simp only [rowPairs, scanPrefix]
@@ -1731,6 +1683,19 @@ private theorem inner_run (L : ℕ) :
       have hst2_eq : ({ st1 with acc := (pairBits ((ekSrc1 .eIJ).val st1 + ekOff1 .eIJ)
           ((ekSrc2 .eIJ).val st1 + ekOff2 .eIJ)).reverse ++ st1.acc } : St) = st2 := rfl
       rw [hst2_eq] at r2
+      let st3 : St := { st2 with tmp2 := st.tmp2 }
+      have r3 : Run prog 1 ⟨some .afterIJ, w2, st2.cfg⟩
+          ⟨some (if b then .cp1 (some (.eIC, false)) else .decJ), b, st3.cfg⟩ := by
+        apply Run.single
+        have hu : update st2.cfg (K.own .tmp2) st.tmp2 = st3.cfg := by
+          funext k; rcases k with k | q
+          · rw [update_of_ne (by simp)]; cases k <;> rfl
+          · cases q <;> simp [St.cfg, st3]
+        have ht2 : st2.cfg (.own .tmp2) = b :: st.tmp2 := rfl
+        simp only [prog, TM2.stepAux, ht2, List.head?_cons, Option.getD_some, List.tail_cons,
+          id_eq, hu]
+        cases b <;> rfl
+      have rStart := ((r0.trans r1).le le_rfl |>.trans r2).trans (r3.le le_rfl)
       have hpbIJ : (pairBits st.i st.j).length ≤ 6 * L + 3 := by
         have := pairBits_length_le st.i st.j; omega
       have hstep_b : ∃ (w' : Bool) (c1 : ℕ) (stepEs : List (ℕ × ℕ)),
@@ -1744,59 +1709,15 @@ private theorem inner_run (L : ℕ) :
           (bitEncode stepEs).length ≤ 60 * (L + 1) := by
         cases b
         · -- b = false
-          have r3 : Run prog 1 ⟨some .afterIJ, w2, st2.cfg⟩
-              ⟨some .decJ, false, ({ st2 with tmp2 := [] }).cfg⟩ := by
-            apply Run.single
-            have hu : update st2.cfg (K.own .tmp2) [] = ({ st2 with tmp2 := [] }).cfg := by
-              funext k; rcases k with k | q
-              · rw [update_of_ne (by simp)]; cases k <;> rfl
-              · cases q <;> simp [St.cfg]
-            have ht2 : st2.cfg (.own .tmp2) = [false] := by simp [St.cfg, st2, st1, htmp2]
-            simp only [prog, TM2.stepAux, ht2, List.head?_cons, Option.getD_some, List.tail_cons,
-              id_eq, Bool.cond_false, hu]
-          have r4 : Run prog 1 ⟨some .decJ, false, ({ st2 with tmp2 := [] }).cfg⟩
-              ⟨some .inner, false,
-                ({ st with
-                  inp := bs, j := st.i + remJ, remJ := remJ, c := st.c
-                  acc := (bitEncode [(st.i, st.j)]).reverse ++ st.acc }).cfg⟩ := by
-            apply Run.single
-            have hacc0 : st2.acc = (bitEncode [(st.i, st.j)]).reverse ++ st.acc := by
-              simp [st2, bitEncode_pair_cons, show bitEncode ([] : List (ℕ × ℕ)) = [] from rfl]
-            have hu : update ({ st2 with tmp2 := [] }).cfg (K.own .jj)
-                (List.replicate (st.i + remJ) true) =
-                ({ st with
-                  inp := bs, j := st.i + remJ, remJ := remJ, c := st.c
-                  acc := (bitEncode [(st.i, st.j)]).reverse ++ st.acc }).cfg := by
-              funext k; rcases k with k | q
-              · rw [update_of_ne (by simp)]; cases k <;> rfl
-              · cases q <;>
-                first
-                | exact hacc0
-                | (simp [St.cfg, st2, st1, htmp2])
-            have hj' : ({ st2 with tmp2 := [] } : St).cfg (.own .jj) =
-                true :: List.replicate (st.i + remJ) true := by
-              change List.replicate st.j true = _
-              rw [show st.j = (st.i + remJ) + 1 by omega, List.replicate_succ]
-            simp only [prog, TM2.stepAux, hj', List.tail_cons, hu]
-          refine ⟨false, st.c, [(st.i, st.j)], rfl, rfl,
-            (((r0.trans r1).le le_rfl |>.trans r2).trans ((r3.trans r4).le le_rfl)).mono ?_, ?_⟩
-          · dsimp only [ekSrc1, ekSrc2, ekOff1, ekOff2, Src.val, st1]
-            omega
-          · simp only [bitEncode_pair_cons, show bitEncode ([] : List (ℕ × ℕ)) = [] from rfl,
+          have r4 := decJ_run st3 false (j := st.i + remJ) hj
+          refine ⟨false, st.c, [(st.i, st.j)], rfl, rfl, ?_, ?_⟩ <;>
+            simp only [bitEncode_pair_cons, show bitEncode ([] : List (ℕ × ℕ)) = [] from rfl,
               List.append_nil]
+          · refine (rStart.trans (r4.le le_rfl)).mono ?_
+            dsimp only [ekSrc1, ekSrc2, ekOff1, ekOff2, Src.val, st1]
             omega
+          · omega
         · -- b = true
-          have r3 : Run prog 1 ⟨some .afterIJ, w2, st2.cfg⟩
-              ⟨some (.cp1 (some (.eIC, false))), true, ({ st2 with tmp2 := [] }).cfg⟩ := by
-            apply Run.single
-            have hu : update st2.cfg (K.own .tmp2) [] = ({ st2 with tmp2 := [] }).cfg := by
-              funext k; rcases k with k | q
-              · rw [update_of_ne (by simp)]; cases k <;> rfl
-              · cases q <;> simp [St.cfg]
-            have ht2 : st2.cfg (.own .tmp2) = [true] := by simp [St.cfg, st2, st1, htmp2]
-            simp only [prog, TM2.stepAux, ht2, List.head?_cons, Option.getD_some, List.tail_cons,
-              id_eq, Bool.cond_true, hu]
-          let st3 : St := { st2 with tmp2 := [] }
           obtain ⟨w4, r4⟩ := pair_run .eIC st3 ho htmp true
           let st4 : St := { st3 with acc := (pairBits st.i st.c).reverse ++ st3.acc }
           have hst4 : ({ st3 with
@@ -1809,52 +1730,16 @@ private theorem inner_run (L : ℕ) :
               acc := (pairBits ((ekSrc1 .eJC).val st4 + ekOff1 .eJC)
                 ((ekSrc2 .eJC).val st4 + ekOff2 .eJC)).reverse ++ st4.acc } : St) = st5 := rfl
           rw [hst5] at r5
-          have r6 : Run prog 1 ⟨some .incC1, w5, st5.cfg⟩
-              ⟨some .decJ, w5, ({ st5 with c := st.c + 1 }).cfg⟩ := by
-            apply Run.single
-            have hu : update st5.cfg (K.own .cc) (List.replicate (st.c + 1) true) =
-                ({ st5 with c := st.c + 1 }).cfg := by
-              funext k; rcases k with k | q
-              · rw [update_of_ne (by simp)]; cases k <;> rfl
-              · cases q <;> simp [St.cfg]
-            have hcc : st5.cfg (.own .cc) = List.replicate st.c true := rfl
-            simp only [prog, TM2.stepAux, hcc, ← List.replicate_succ, hu]
-          have r7 : Run prog 1 ⟨some .decJ, w5, ({ st5 with c := st.c + 1 }).cfg⟩
-              ⟨some .inner, false,
-                ({ st with
-                  inp := bs, j := st.i + remJ, remJ := remJ, c := st.c + 1
-                  acc := (bitEncode [(st.i, st.j), (st.i, st.c), (st.j, st.c)]).reverse ++
-                    st.acc }).cfg⟩ := by
-            apply Run.single
-            have hacc_eq : st5.acc =
-                (bitEncode [(st.i, st.j), (st.i, st.c), (st.j, st.c)]).reverse ++ st.acc := by
-              simp only [st5, st4, st3, st2, bitEncode_pair_cons,
-                show bitEncode ([] : List (ℕ × ℕ)) = [] from rfl, List.append_nil,
-                List.reverse_append, List.append_assoc]
-            have hu : update ({ st5 with c := st.c + 1 }).cfg (K.own .jj)
-                (List.replicate (st.i + remJ) true) =
-                ({ st with
-                  inp := bs, j := st.i + remJ, remJ := remJ, c := st.c + 1
-                  acc := (bitEncode [(st.i, st.j), (st.i, st.c), (st.j, st.c)]).reverse ++
-                    st.acc }).cfg := by
-              funext k; rcases k with k | q
-              · rw [update_of_ne (by simp)]; cases k <;> rfl
-              · cases q <;>
-                first
-                | exact hacc_eq
-                | (simp [St.cfg, st5, st4, st3, st2, st1, htmp2])
-            have hj' : ({ st5 with c := st.c + 1 } : St).cfg (.own .jj) =
-                true :: List.replicate (st.i + remJ) true := by
-              change List.replicate st.j true = _
-              rw [show st.j = (st.i + remJ) + 1 by omega, List.replicate_succ]
-            simp only [prog, TM2.stepAux, hj', List.tail_cons, hu]
+          have r6 := incC_run st5 w5 .incC1 .decJ rfl
+          have r7 := decJ_run { st5 with c := st.c + 1 } w5 (j := st.i + remJ) hj
           have hpbIC := pairBits_length_le st.i st.c
           have hpbJC := pairBits_length_le st.j st.c
           have hcB : st.c ≤ 2 * L + 2 := by rw [hinp] at hcL; simp at hcL; omega
-          refine ⟨false, st.c + 1, [(st.i, st.j), (st.i, st.c), (st.j, st.c)], rfl, rfl,
-            (((((r0.trans r1).le le_rfl |>.trans r2).trans (r3.le le_rfl)).trans r4).trans
-              r5).trans ((r6.trans r7).le le_rfl) |>.mono ?_, ?_⟩
-          · dsimp only [ekSrc1, ekSrc2, ekOff1, ekOff2, Src.val, st1, st2, st3, st4]
+          refine ⟨false, st.c + 1, [(st.i, st.j), (st.i, st.c), (st.j, st.c)], rfl, rfl, ?_, ?_⟩
+          · simp only [bitEncode_pair_cons, show bitEncode ([] : List (ℕ × ℕ)) = [] from rfl,
+              List.append_nil, List.reverse_append, List.append_assoc]
+            refine (((rStart.trans r4).trans r5).trans ((r6.trans r7).le le_rfl)).mono ?_
+            dsimp only [ekSrc1, ekSrc2, ekOff1, ekOff2, Src.val, st1, st2, st3, st4]
             omega
           · simp only [bitEncode_pair_cons, show bitEncode ([] : List (ℕ × ℕ)) = [] from rfl,
               List.append_nil, List.length_append]
@@ -1891,14 +1776,11 @@ private theorem inner_run (L : ℕ) :
             (bitEncode (stepEs ++ es')).reverse ++ st.acc := by
           rw [bitEncode_edges_append, List.reverse_append, List.append_assoc]
         rw [haccEq] at rTail
+        have hsub : (b :: bs).length - rest.length = (bs.length - rest.length) + 1 := by
+          simp only [List.length_cons]; omega
         refine ⟨wEnd, (rStep.trans rTail).mono ?_, ?_⟩
-        · have hsub : (b :: bs).length - rest.length = (bs.length - rest.length) + 1 := by
-            simp only [List.length_cons]; omega
-          rw [hsub, Nat.add_mul, Nat.one_mul]; omega
-        · rw [bitEncode_edges_append, List.length_append]
-          have hsub : (b :: bs).length - rest.length = (bs.length - rest.length) + 1 := by
-            simp only [List.length_cons]; omega
-          rw [hsub, Nat.add_mul, Nat.one_mul]; omega
+        · rw [hsub, Nat.add_mul, Nat.one_mul]; omega
+        · rw [bitEncode_edges_append, List.length_append, hsub, Nat.add_mul, Nat.one_mul]; omega
 
 /-- Outer loop (`pairsFrom st.i st.remI`): runs `inner_run` for each row `i` in turn. -/
 private theorem outer_run (L : ℕ) :
@@ -2251,25 +2133,11 @@ private theorem loop3_run (L : ℕ) :
     have r0 : Run prog 1 ⟨some .loop3, w, st.cfg⟩
         ⟨some (.cp1 (some (.eRC, false))), true, ({ st with remJ := t }).cfg⟩ := by
       apply Run.single
-      have hu : update st.cfg (.own .remJ) (List.replicate t true) =
-          ({ st with remJ := t }).cfg := by
-        funext k; rcases k with k | q
-        · rw [update_of_ne (by simp)]; cases k <;> rfl
-        · cases q <;> simp [St.cfg]
-      simp [prog, TM2.stepAux, St.cfg, hrem, List.replicate_succ, hu]
+      simpa [prog, TM2.stepAux, St.cfg, hrem, List.replicate_succ] using st.cfg_update_remJ t
     let stA : St := { st with remJ := t }
     obtain ⟨w1, r1⟩ := pair_run .eRC stA ho htmp true
     let stB : St := { stA with acc := (pairBits st.r st.c).reverse ++ st.acc }
-    have r2 : Run prog 1 ⟨some .incC3, w1, stB.cfg⟩
-        ⟨some .loop3, w1, ({ stB with c := st.c + 1 }).cfg⟩ := by
-      apply Run.single
-      have hu : update stB.cfg (.own .cc) (List.replicate (st.c + 1) true) =
-          ({ stB with c := st.c + 1 }).cfg := by
-        funext k; rcases k with k | q
-        · rw [update_of_ne (by simp)]; cases k <;> rfl
-        · cases q <;> simp [St.cfg]
-      have hcc : stB.cfg (.own .cc) = List.replicate st.c true := rfl
-      simp only [prog, TM2.stepAux, hcc, ← List.replicate_succ, hu]
+    have r2 := incC_run stB w1 .incC3 .loop3 rfl
     obtain ⟨w3, rTail, hlenTail⟩ := loop3_run L t { stB with c := st.c + 1 } w1 rfl ho htmp hrL
       (by dsimp only [stB, stA]; omega)
     dsimp only [stB, stA] at hlenTail
@@ -2750,16 +2618,7 @@ private theorem start_run (x : List Bool) :
           let es2 := dummyCliqueEdges n n ++ [(n, n + 1), (n, pe.1), (n + 1, pe.1)]
           let stS1 : St := { stChk with i := 0, acc := (bitEncode es2).reverse ++ stChk.acc }
           -- Phase 3: Setup root/leaves and Loop 3
-          have rS1 : Run prog 1 ⟨some .setupL1, wL2, stS1.cfg⟩
-              ⟨some .setupL2, wL2, ({ stS1 with c := pe.1 + 1 }).cfg⟩ := by
-            apply Run.single
-            have hu : update stS1.cfg (K.own .cc) (List.replicate (pe.1 + 1) true) =
-                ({ stS1 with c := pe.1 + 1 }).cfg := by
-              funext j; rcases j with j | q
-              · rw [update_of_ne (by simp)]; cases j <;> rfl
-              · cases q <;> simp [St.cfg]
-            have hcc : stS1.cfg (.own .cc) = List.replicate pe.1 true := rfl
-            simp only [prog, TM2.stepAux, hcc, ← List.replicate_succ, hu]
+          have rS1 := incC_run stS1 wL2 .setupL1 .setupL2 rfl
           obtain ⟨SS2, rS2, hS2a, hS2b, hS2c, hS2f⟩ := copy_own_add
             { stS1 with c := pe.1 + 1 } .cc .rr (pe.1 + 1) 0 rfl rfl rfl
             .setupL2 .setupL3 .setupL4 rfl rfl (by decide) (by decide) (by decide) wL2
@@ -2773,19 +2632,8 @@ private theorem start_run (x : List Bool) :
               | exact hS2c
               | (rw [hS2f _ (by simp) (by simp) (by simp)]; rfl)
           subst hSS2
-          have rS4 : Run prog 1
-              ⟨some .setupL4, false, ({ stS1 with c := pe.1 + 1, r := pe.1 + 1 }).cfg⟩
-              ⟨some .setupL5, false, ({ stS1 with c := pe.1 + 2, r := pe.1 + 1 }).cfg⟩ := by
-            apply Run.single
-            have hu : update ({ stS1 with c := pe.1 + 1, r := pe.1 + 1 }).cfg (K.own .cc)
-                (List.replicate (pe.1 + 2) true) =
-                ({ stS1 with c := pe.1 + 2, r := pe.1 + 1 }).cfg := by
-              funext j; rcases j with j | q
-              · rw [update_of_ne (by simp)]; cases j <;> rfl
-              · cases q <;> simp [St.cfg]
-            have hcc : ({ stS1 with c := pe.1 + 1, r := pe.1 + 1 } : St).cfg (.own .cc) =
-                List.replicate (pe.1 + 1) true := rfl
-            simp only [prog, TM2.stepAux, hcc, ← List.replicate_succ, hu]
+          have rS4 := incC_run { stS1 with c := pe.1 + 1, r := pe.1 + 1 } false
+            .setupL4 .setupL5 rfl
           obtain ⟨wS5, SS5, rS5, hS5a, hS5b, hS5f⟩ := move_cnt_to_tmp
             { stS1 with c := pe.1 + 2, r := pe.1 + 1 } .kk rfl k rfl .setupL5 .setupL6 rfl
             (by decide) false
