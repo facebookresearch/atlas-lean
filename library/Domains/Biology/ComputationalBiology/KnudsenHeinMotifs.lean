@@ -455,7 +455,8 @@ theorem expect_def (θ : Params) (n : ℕ) (X : Derivation .S → ℕ) :
 
 /-- **The generating function** `N(z) = ∑ p(M) z^{n(M)}` of the derivations `M` from the
 nonterminal `N`, as a formal power series; for rule probabilities (`Params.IsValid`), the
-probability generating function of the number of nucleotides.
+coefficient of `zⁿ` is the probability that the grammar, started from `N`, terminates with `n`
+nucleotides, and the coefficients sum to the probability that it terminates, which need not be `1`.
 
 Source: [S. Poznanović and C. E. Heitsch, *Asymptotic distribution of motifs in a stochastic
 context-free grammar model of RNA folding* (§2, p. 4)][poznanovic2012asymptotic]. -/

@@ -1362,8 +1362,8 @@ theorem lineageProb_def (M : Rates n) (hM : M.IsValid) (m : ℕ) (t : ℝ) (i : 
 /-- **Left-subtree probabilities of a Markovian binary tree.** For valid rates,
 $n_L, m \in \mathbb N$, $t \in \mathbb R$ and a phase $i$, the probability $D^{(n_L, m)}_i(t)$,
 under the law of the steps, that the reconstructed tree process started from one tip of phase $i$
-has exactly $m$ tips at time $t$, $n_L$ of them in the left subtree (with $n_L$ read as $0$ when the
-tree is a tip or empty).
+has exactly $m$ tips at time $t$, $n_L$ of them in the left subtree (the number of tips in the left
+subtree is read as $0$ when the tree is a tip or empty).
 
 Source: [A. C. Soewongsono et al., *Matrix-analytic methods for the evolution of species trees, gene
 trees, and their reconciliation* (§3, (24), p. 12) (not read;
