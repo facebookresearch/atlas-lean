@@ -6,6 +6,8 @@ Order ideals and order filters, closure operators and Galois connections, formal
 - [Inclusion of principal order filters reverses comparison of their generators](inclusion-of-principal-order-filters-reverses-co/README.md)
 - [Rasiowa–Sikorski lemma](rasiowa-sikorski-lemma.md)
 - [Modularity of a lattice](modularity-of-a-lattice/README.md)
+- [Modularity from upper and lower semimodularity](modular-iff-upper-and-lower-semimodular.md)
+- [Distributivity and modularity of the ideal lattice](ideal-lattice-distributive-and-modular.md)
 - [Decision problems for modular lattices](decision-problems-for-modular-lattices/README.md)
 - [Kurosh–Ore theorem](kurosh-ore-theorem.md)
 - [Exchange Closure Covering](closure-eq-or-eq-of-exchange.md)
