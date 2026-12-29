@@ -15,6 +15,7 @@ Modal logics with operators that delete points or change links of a model, such 
 - [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
 - [Local sabotage satisfiability is undecidable](local-sabotage-satisfiability-undecidable.md)
 - [Memory satisfiability reduces to local sabotage satisfiability](memory-to-local-sabotage.md)
+- [A local sabotage formula for a world with its own spy world](spy-clusters-in-local-sabotage-logic.md)
 - [Global sabotage satisfiability is undecidable](global-sabotage-satisfiability-undecidable.md)
 - [Global sabotage expresses that a world has exactly one successor with a given letter](unique-successor-by-global-sabotage.md)
 - [Translation of memory logic into global sabotage logic](global-sabotage-translation.md)
