@@ -14,6 +14,8 @@
 - [A diagonal splits a simple polygon into two simple polygons](a-diagonal-splits-a-simple-polygon-into-two-simple-polygons.md)
 - [Crossing criterion for two diagonals of a simple polygon](crossing-criterion-for-two-diagonals-of-a-simple-polygon.md)
 - [Triangulation theorem for simple polygons](triangulation-theorem-for-simple-polygons.md)
+- [Pseudotriangulations of a planar point set](pseudotriangulations-of-a-planar-point-set.md)
+- [Number of edges of a pseudotriangulation](number-of-edges-of-a-pseudotriangulation.md)
 - [The dual of a polygon triangulation is a tree](the-dual-of-a-polygon-triangulation-is-a-tree.md)
 - [Meisters' two ears theorem](meisters-two-ears-theorem.md)
 - [Three-colorability of polygon triangulations](three-colorability-of-polygon-triangulations.md)
