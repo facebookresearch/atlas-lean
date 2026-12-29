@@ -137,8 +137,10 @@ abbrev TopologicalPoints (A : Space k) :=
   Quotient (Relation.EqvGen.setoid (fun x y : A.presentation.U ↦
     ∃ r : A.presentation.R, A.presentation.source r = x ∧ A.presentation.target r = y))
 
-/-- The generic-point arrow is the actual spectrum map of the fraction algebra. -/
-def genericTestMap (V K : Type) [CommRing V] [Field K]
+/-- The actual spectrum map of a `k`-compatible algebra `V → K`, over `Spec k`.
+The generic-point arrow of the fraction algebra of a valuation ring, used in
+`ProperModel`, is the special case where `K` is the fraction field of `V`. -/
+def genericTestMap (V K : Type) [CommRing V] [CommRing K]
     [Algebra k V] [Algebra V K] [Algebra k K] [IsScalarTower k V K] :
     Over.mk (Spec.algebraMap k K) ⟶ Over.mk (Spec.algebraMap k V) :=
   Over.homMk (Spec.algebraMap V K) (by
