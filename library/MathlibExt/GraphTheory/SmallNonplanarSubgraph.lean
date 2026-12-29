@@ -11,7 +11,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-import all MathlibExt.Combinatorics.Graph.FiveColorTheorem
+import MathlibExt.Combinatorics.Graph.FiveColorTheorem
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.GCongr
@@ -340,8 +341,8 @@ private def trim (G : SimpleGraph V) (v : V) (T : Finset V) : SimpleGraph V wher
 
 private lemma link_pair {S T A : Finset V} {v : V} (h : Links G T A)
     (hs : A ⊆ S) (hv : v ∉ A) (ht : v ∉ T) (x y : S) (hx : x.val ∈ T) (hy : y.val ∈ T) :
-    (restricted (G := (trim G v T).induce (S : Set V))
-      (fun z ↦ z = x ∨ z = y ∨ z.val ∈ A)).Reachable x y := by
+    ((⊤ : ((trim G v T).induce (S : Set V)).Subgraph).induce
+      {z | z = x ∨ z = y ∨ z.val ∈ A}).spanningCoe.Reachable x y := by
   classical
   obtain ⟨r, hr, hp⟩ := h
   let B := insert x.val (insert y.val A)
@@ -353,12 +354,12 @@ private lemma link_pair {S T A : Finset V} {v : V} (h : Links G T A)
   have hf (z : B) : f z = x ∨ f z = y ∨ (f z).val ∈ A := by
     simp only [Subtype.ext_iff, f]
     simpa only [B, mem_insert] using z.prop
-  let H := restricted (G := (trim G v T).induce (S : Set V))
-    (fun z ↦ z = x ∨ z = y ∨ z.val ∈ A)
+  let H := ((⊤ : ((trim G v T).induce (S : Set V)).Subgraph).induce
+    {z | z = x ∨ z = y ∨ z.val ∈ A}).spanningCoe
   let φ : G.induce (B : Set V) →g H := ⟨f, by
     intro a b hab
-    exact ⟨⟨hab, fun he ↦ (hnv (he ▸ a.prop)).elim, fun he ↦ (hnv (he ▸ b.prop)).elim⟩,
-      hf a, hf b⟩⟩
+    exact ⟨hf a, hf b, hab, fun he ↦ (hnv (he ▸ a.prop)).elim,
+      fun he ↦ (hnv (he ▸ b.prop)).elim⟩⟩
   have link (z : S) (hz : z.val ∈ T) (hz' : z.val ∈ B) : H.Reachable z ⟨r, hs hr⟩ := by
     obtain ⟨p, hpath⟩ := hp _ hz
     have hall : ∀ w ∈ p.support, w ∈ (B : Set V) := fun w hw ↦
@@ -452,7 +453,7 @@ private lemma small_obstruction [Fintype V] {k : ℕ} {t : ℝ} (ht : 1 ≤ t)
   · exact fun _ hm ↦ mem_insert_of_mem (mem_union_right _ (mem_union_left _ hm))
   · exact fun _ hm ↦ mem_insert_of_mem (mem_union_right _ (mem_union_right _ hm))
 
-@[expose] public section
+public section
 
 /-- **Erdős Problem 1018 (small non-planar subgraphs).** The assertion that for every real
 $\varepsilon > 0$ there is a natural number $C$ such that for all sufficiently large $n$,
@@ -464,6 +465,7 @@ See the [resolution](small-nonplanar-subgraph-holds.md).
 Source: T. F. Bloom, *Erdős Problems*, [Problem 1018](https://www.erdosproblems.com/1018)
 (not read; unverified). UnsolvedMath, `ulamai/UnsolvedMath` v1.8.0, record `UM-30007127`
 (`EP-1018`), CC BY 4.0 (not read; unverified). -/
+@[expose]
 def smallNonplanarSubgraph : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ C : ℕ, ∀ᶠ n : ℕ in Filter.atTop, ∀ G : SimpleGraph (Fin n),
     (n : ℝ) ^ (1 + ε) ≤ G.edgeSet.ncard →

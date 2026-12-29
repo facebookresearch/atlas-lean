@@ -443,11 +443,6 @@ section
 
 variable {V : Type*} {G : SimpleGraph V} (D : Drawing G)
 
-private def restricted (P : V → Prop) : SimpleGraph V where
-  Adj a b := G.Adj a b ∧ P a ∧ P b
-  symm := ⟨fun _ _ h ↦ ⟨Adj.symm (G := G) h.1, h.2.2, h.2.1⟩⟩
-  loopless := ⟨fun _ h ↦ G.irrefl h.1⟩
-
 private structure Probe where
   p : V
   q : V
@@ -485,28 +480,30 @@ public theorem pair_ne_of_mem_notMem {a b p q w : V} (hw : w ∈ ({a, b} : Set V
   rw [he, Set.mem_insert_iff, Set.mem_singleton_iff] at hw
   exact hw.elim hw'.1 hw'.2
 
-private theorem path_diff {A : V → Prop} {a c : V} (P : (restricted (G := G) A).Walk a c)
+private theorem path_diff {A : V → Prop} {a c : V}
+    (P : ((⊤ : G.Subgraph).induce {x | A x}).spanningCoe.Walk a c)
     (S : Probe D) (hp : ¬ A S.p) (hq : ¬ A S.q) :
     walkRay D id P S.hi (D.height S.p S.q S.hi) -
         walkRay D id P S.lo (D.height S.p S.q S.lo) =
       cut D S.p S.q S.lo S.hi a - cut D S.p S.q S.lo S.hi c := by
   apply walk_diff D id P S.order
-  intro z w hz
-  refine ⟨Adj.ne (G := G) hz.1, probe_no_contact D S hz.1 ?_ ?_⟩
+  rintro z w ⟨hz, hw, hzw⟩
+  refine ⟨Adj.ne (G := G) hzw, probe_no_contact D S hzw ?_ ?_⟩
   · exact pair_ne_of_mem_notMem (w := z) (Set.mem_insert z _) ⟨
-      fun he ↦ hp (he ▸ hz.2.1), fun he ↦ hq (he ▸ hz.2.1)⟩
+      fun he ↦ hp (he ▸ hz), fun he ↦ hq (he ▸ hz)⟩
   · intro u hu hu'
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu hu'
-    have ha : A u := hu.elim (· ▸ hz.2.1) (· ▸ hz.2.2)
+    have ha : A u := hu.elim (· ▸ hz) (· ▸ hw)
     exact (hu'.elim (fun h ↦ hp (h ▸ ha)) (fun h ↦ hq (h ▸ ha))).elim
 
 private noncomputable def cycleRay {A : V → Prop} {a c : V}
-    (v : V) (P : (restricted (G := G) A).Walk a c) (t y : ℝ) : ℤ :=
+    (v : V) (P : ((⊤ : G.Subgraph).induce {x | A x}).spanningCoe.Walk a c) (t y : ℝ) : ℤ :=
   rayEdge D v a t y + walkRay D id P t y + rayEdge D c v t y
 
 private theorem cycle_constant {A : V → Prop} {a c v : V}
-    (P : (restricted (G := G) A).Walk a c) (hva : G.Adj v a) (hvc : G.Adj v c)
-    (ha : A a) (hc : A c) (S : Probe D) (hp : ¬ A S.p) (hq : ¬ A S.q)
+    (P : ((⊤ : G.Subgraph).induce {x | A x}).spanningCoe.Walk a c)
+    (hva : G.Adj v a) (hvc : G.Adj v c) (ha : A a) (hc : A c)
+    (S : Probe D) (hp : ¬ A S.p) (hq : ¬ A S.q)
     (hv : v ∈ ({S.p, S.q} : Set V) → ¬(S.lo ≤ D.x v ∧ D.x v ≤ S.hi)) :
     cycleRay D v P S.lo (D.height S.p S.q S.lo) =
       cycleRay D v P S.hi (D.height S.p S.q S.hi) := by
@@ -572,7 +569,7 @@ private theorem ray_on_left {a v w : V} {t : ℝ} (hv : t < D.x v) (ha : D.x v <
   simp only [rayEdge, h₁, h₂, sub_self, mul_zero]
 
 private theorem path_near_center {A : V → Prop} {a c v w : V}
-    (P : (restricted (G := G) A).Walk a c) (ha : A a) (hc : A c)
+    (P : ((⊤ : G.Subgraph).induce {x | A x}).spanningCoe.Walk a c) (ha : A a) (hc : A c)
     (hv : ¬ A v) (hw : ¬ A w) (hvw : G.Adj v w)
     {t : ℝ} (ht : Span D v w t)
     (hbetween : ∀ z, A z → ¬(min (D.x v) t ≤ D.x z ∧ D.x z ≤ max (D.x v) t)) :
@@ -595,7 +592,7 @@ private theorem path_near_center {A : V → Prop} {a c v w : V}
   · simpa only [max_eq_left h, min_eq_right h, D.height_left] using hd.symm
 
 private theorem cycle_at_right {A : V → Prop} {a c v w : V} [Finite V]
-    (P : (restricted (G := G) A).Walk a c) (ha : A a) (hc : A c)
+    (P : ((⊤ : G.Subgraph).induce {x | A x}).spanningCoe.Walk a c) (ha : A a) (hc : A c)
     (hv : ¬ A v) (hw : ¬ A w) (hva : G.Adj v a) (hvc : G.Adj v c) (hvw : G.Adj v w)
     (hxa : D.x v < D.x a) (hxc : D.x v < D.x c) (hxw : D.x v < D.x w) :
     cycleRay D v P (D.x w) (D.y w) =
@@ -620,7 +617,7 @@ private theorem cycle_at_right {A : V → Prop} {a c v w : V} [Finite V]
     D.height_lt_iff_slope hvt, sub_eq_add_neg]
 
 private theorem cycle_at_left {A : V → Prop} {a c v w : V} [Finite V]
-    (P : (restricted (G := G) A).Walk a c) (ha : A a) (hc : A c)
+    (P : ((⊤ : G.Subgraph).induce {x | A x}).spanningCoe.Walk a c) (ha : A a) (hc : A c)
     (hv : ¬ A v) (hw : ¬ A w) (hva : G.Adj v a) (hvc : G.Adj v c) (hvw : G.Adj v w)
     (hxa : D.x v < D.x a) (hxc : D.x v < D.x c) (hxw : D.x w < D.x v) :
     cycleRay D v P (D.x w) (D.y w) = walkRay D id P (D.x v) (D.y v) := by
@@ -642,7 +639,7 @@ private theorem cycle_at_left {A : V → Prop} {a c v w : V} [Finite V]
   simp
 
 private theorem cycle_eq_at_adj {A : V → Prop} {a c v p q : V}
-    (P : (restricted (G := G) A).Walk a c) (ha : A a) (hc : A c)
+    (P : ((⊤ : G.Subgraph).induce {x | A x}).spanningCoe.Walk a c) (ha : A a) (hc : A c)
     (hva : G.Adj v a) (hvc : G.Adj v c) (hpq : G.Adj p q) (hp : ¬ A p) (hq : ¬ A q)
     (hpv : p ≠ v) (hqv : q ≠ v) :
     cycleRay D v P (D.x p) (D.y p) = cycleRay D v P (D.x q) (D.y q) := by
@@ -657,22 +654,29 @@ private theorem cycle_eq_at_adj {A : V → Prop} {a c v p q : V}
   · simpa only [mkProbe, D.height_left, D.height_right hpq.ne] using
       (make _ _ h (span_last D p q) (span_first D p q)).symm
 
-private theorem alternating_paths_impossible [Finite V] {A B : V → Prop} {v a b c d : V}
-    (P : (restricted (G := G) A).Walk a c) (Q : (restricted (G := G) B).Walk b d)
+/-- In a straight-line planar drawing of a finite graph with distinct horizontal coordinates,
+let `a`, `b`, `c`, `d` be neighbors of `v`. Suppose `a`, `b`, `c` lie to its right in strictly
+increasing order of slope from `v`, and `d` lies to the left of `v` or to its right with slope
+larger than that of `vc`. Then disjoint vertex sets avoiding `v` cannot contain walks from
+`a` to `c` and from `b` to `d`, respectively. -/
+public theorem alternating_paths_impossible [Finite V] {A B : V → Prop} {v a b c d : V}
+    (P : ((⊤ : G.Subgraph).induce {x | A x}).spanningCoe.Walk a c)
+    (Q : ((⊤ : G.Subgraph).induce {x | B x}).spanningCoe.Walk b d)
     (ha : A a) (hc : A c) (hb : B b) (hd : B d)
     (hvA : ¬ A v) (hvB : ¬ B v) (hAB : ∀ ⦃w⦄, B w → ¬ A w)
     (hva : G.Adj v a) (hvb : G.Adj v b) (hvc : G.Adj v c) (hvd : G.Adj v d)
     (hxa : D.x v < D.x a) (hxb : D.x v < D.x b) (hxc : D.x v < D.x c)
     (hsab : D.slope v a < D.slope v b) (hsbc : D.slope v b < D.slope v c)
     (hxd : D.x d < D.x v ∨ D.x v < D.x d ∧ D.slope v c < D.slope v d) : False := by
-  have along : ∀ {s t : V}, (restricted (G := G) B).Walk s t →
+  have along : ∀ {s t : V}, ((⊤ : G.Subgraph).induce {x | B x}).spanningCoe.Walk s t →
       cycleRay D v P (D.x s) (D.y s) = cycleRay D v P (D.x t) (D.y t) := by
     intro s t R
     induction R with
     | nil => rfl
     | cons h _ ih =>
-      exact (cycle_eq_at_adj D P ha hc hva hvc h.1 (hAB h.2.1) (hAB h.2.2)
-        (fun he ↦ hvB (he ▸ h.2.1)) (fun he ↦ hvB (he ▸ h.2.2))).trans ih
+      obtain ⟨hs, ht, hst⟩ := h
+      exact (cycle_eq_at_adj D P ha hc hva hvc hst (hAB hs) (hAB ht)
+        (fun he ↦ hvB (he ▸ hs)) (fun he ↦ hvB (he ▸ ht))).trans ih
   have hQ := along Q
   have ht : tick (D.slope v b < D.slope v a) = 0 := by simp [tick, hsab.not_gt]
   have hu : tick (D.slope v b < D.slope v c) = 1 := by simp [tick, hsbc]
@@ -709,12 +713,15 @@ private def flipped : Drawing G where
     simpa only [Set.mem_inter_iff, Set.mem_insert_iff, Set.mem_singleton_iff,
       Function.comp_apply, hf.eq_iff] using hm
 
-private noncomputable def rightNeighbors (v : V) [Fintype (G.neighborSet v)] :
+/-- The neighbors of `v` strictly to its right in the drawing `D`. -/
+public noncomputable def rightNeighbors (v : V) [Fintype (G.neighborSet v)] :
     Finset (G.neighborSet v) := by
   classical
   exact Finset.univ.filter fun w ↦ D.x v < D.x w.val
 
-private theorem many_right_or_reflect (D : Drawing G) {v : V} [Fintype (G.neighborSet v)]
+/-- If `G` has a straight-line planar drawing with distinct horizontal coordinates and `v` has
+five neighbors, then `G` has such a drawing with at least three of them to the right of `v`. -/
+public theorem many_right_or_reflect (D : Drawing G) {v : V} [Fintype (G.neighborSet v)]
     (hcard : Fintype.card (G.neighborSet v) = 5) :
     ∃ E : Drawing G, 3 ≤ (rightNeighbors E v).card := by
   classical
@@ -761,7 +768,11 @@ private theorem right_sorted {v : V} [Fintype (G.neighborSet v)] {k : ℕ}
   rw [(choose i).choose_spec.2, (choose j).choose_spec.2]
   exact order.strictMono hij
 
-private theorem pick_spokes {v : V} [Fintype (G.neighborSet v)]
+/-- In a straight-line planar drawing with distinct horizontal coordinates, suppose `v` has five
+neighbors, at least three to its right. One can choose three right neighbors in strictly
+increasing order of slope from `v` and a fourth neighbor either to the left or to the right
+with slope greater than all three. -/
+public theorem pick_spokes {v : V} [Fintype (G.neighborSet v)]
     (hc : Fintype.card (G.neighborSet v) = 5) (hR : 3 ≤ (rightNeighbors D v).card) :
     ∃ a b c d : G.neighborSet v, D.x v < D.x a.val ∧ D.x v < D.x b.val ∧ D.x v < D.x c.val ∧
       D.slope v a.val < D.slope v b.val ∧ D.slope v b.val < D.slope v c.val ∧
@@ -788,8 +799,8 @@ private def colorPair {v : V} (C : (deleted G v).Coloring (Fin 5)) (i j : Fin 5)
   ∃ w : Away v, w.val = z ∧ (C w = i ∨ C w = j)
 
 private def colorLift {v : V} (C : (deleted G v).Coloring (Fin 5)) (i j : Fin 5) :
-    kempe C i j →g restricted (G := G) (colorPair C i j) :=
-  ⟨Subtype.val, fun {x y} h ↦ ⟨h.1, ⟨x, rfl, h.2.1⟩, ⟨y, rfl, h.2.2⟩⟩⟩
+    kempe C i j →g ((⊤ : G.Subgraph).induce {x | colorPair C i j x}).spanningCoe :=
+  ⟨Subtype.val, fun {x y} h ↦ ⟨⟨x, rfl, h.2.1⟩, ⟨y, rfl, h.2.2⟩, h.1⟩⟩
 
 private theorem not_center_color {v : V} (C : (deleted G v).Coloring (Fin 5)) (i j : Fin 5) :
     ¬ colorPair C i j v := fun ⟨w, h, _⟩ ↦ w.prop h
@@ -843,7 +854,7 @@ end
 
 end FiveColor
 
-@[expose] public section
+public section
 
 /-- **Five color theorem.** Every straight-line planar simple graph $G$ on a finite vertex set
 has a proper vertex coloring with five colors.
