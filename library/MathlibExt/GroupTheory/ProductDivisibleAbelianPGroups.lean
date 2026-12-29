@@ -14,6 +14,7 @@ import Mathlib.GroupTheory.FiniteAbelian.Basic
 import Mathlib.GroupTheory.GroupAction.ConjAct
 import Mathlib.Tactic.Group
 import MathlibExt.GroupTheory.MinimalNormal
+import MathlibExt.GroupTheory.ProductLocallyCyclicTorsionFreeKourovka2Problem70
 
 /-!
 # Products of divisible abelian `p`-groups of finite rank
@@ -216,62 +217,6 @@ private lemma exists_minimal_normal (u : X →* G) (v : Y →* G)
   obtain ⟨a, b, rfl⟩ := hfac g
   exact (show (a, b) ∈ pairs u v N by rw [he]; exact hg)
 
--- The two facts used here are private to ProductLocallyCyclicTorsionFreeKourovka2Problem70.
--- In this version of Itô's argument, conjugation by `u x` changes only the second input of
--- a mixed commutator, and conjugation by `v y` only the first. Thus the two actions commute.
-private lemma ito (u : X →* G) (v : Y →* G) (hfac : ∀ g, ∃ a b, g = u a * v b) :
-    ∀ x ∈ commutator G, ∀ y ∈ commutator G, x * y = y * x := by
-  have left (x : X) (b : Y) : ∃ c : Y, ∀ a : X,
-      u x * ⁅u a, v b⁆ * (u x)⁻¹ = ⁅u a, v c⁆ := by
-    obtain ⟨r, s, h⟩ := hfac (u x * v b * (u x)⁻¹)⁻¹
-    have he : u x * v b * (u x)⁻¹ = v s⁻¹ * u r⁻¹ := by
-      rw [map_inv, map_inv, ← mul_inv_rev, ← h, inv_inv]
-    refine ⟨s⁻¹, fun a => ?_⟩
-    rw [conjugate_commutatorElement, ((Commute.all x a).map u).mul_inv_cancel, he,
-      commutatorElement_mul_right_eq_mul_conj, ((Commute.all a r⁻¹).map u).commutator_eq,
-      mul_one, mul_inv_cancel_right]
-  have right (y : Y) (a : X) : ∃ c : X, ∀ b : Y,
-      v y * ⁅u a, v b⁆ * (v y)⁻¹ = ⁅u c, v b⁆ := by
-    obtain ⟨r, s, h⟩ := hfac (v y * u a * (v y)⁻¹)
-    refine ⟨r, fun b => ?_⟩
-    rw [conjugate_commutatorElement, ((Commute.all y b).map v).mul_inv_cancel, h,
-      commutatorElement_mul_left_eq_conj_mul, ((Commute.all s b).map v).commutator_eq,
-      mul_one, mul_inv_cancel, one_mul]
-  let S := {g : G | ∃ a b, g = ⁅u a, v b⁆}
-  have hS : S.Pairwise Commute := by
-    rintro _ ⟨x, y, rfl⟩ _ ⟨a, b, rfl⟩ _
-    obtain ⟨c, hc⟩ := left x⁻¹ b
-    obtain ⟨d, hd⟩ := right y⁻¹ a
-    have h : u x⁻¹ * (v y⁻¹ * ⁅u a, v b⁆ * (v y⁻¹)⁻¹) * (u x⁻¹)⁻¹ =
-        v y⁻¹ * (u x⁻¹ * ⁅u a, v b⁆ * (u x⁻¹)⁻¹) * (v y⁻¹)⁻¹ := by
-      rw [hd, hc, hc, hd]
-    rw [map_inv, map_inv] at h
-    apply mul_inv_eq_iff_eq_mul.mp
-    calc
-      ⁅u x, v y⁆ * ⁅u a, v b⁆ * ⁅u x, v y⁆⁻¹ =
-          u x * v y * ((u x)⁻¹ * ((v y)⁻¹ * ⁅u a, v b⁆ * ((v y)⁻¹)⁻¹) * ((u x)⁻¹)⁻¹) *
-            (u x * v y)⁻¹ := by rw [commutatorElement_def (u x) (v y)]; group
-      _ = ⁅u a, v b⁆ := by rw [h]; group
-  have hle : commutator G ≤ Subgroup.closure S := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g _ h _
-    obtain ⟨a, b, rfl⟩ := hfac g
-    obtain ⟨c, d, rfl⟩ := hfac h
-    obtain ⟨e, he⟩ := left a b
-    obtain ⟨f, hf⟩ := left c d
-    rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_mul_right_eq_mul_conj,
-      commutatorElement_mul_right_eq_mul_conj, ((Commute.all b d).map v).commutator_eq,
-      ((Commute.all a c).map u).commutator_eq, mul_one, mul_inv_cancel_right, one_mul,
-      ← commutatorElement_inv (u c) (v b), hf]
-    have hconj : u a * ⁅u c, v b⁆⁻¹ * (u a)⁻¹ = ⁅u c, v e⁆⁻¹ := by
-      rw [← he]; group
-    rw [hconj]
-    exact (Subgroup.closure S).mul_mem
-      ((Subgroup.closure S).inv_mem (Subgroup.subset_closure ⟨c, e, rfl⟩))
-      (Subgroup.subset_closure ⟨a, f, rfl⟩)
-  have := Subgroup.isMulCommutative_closure hS
-  exact fun _ hx _ hy => setLike_mul_comm (hle hx) (hle hy)
-
 private lemma conj_conj_comm (hD : ∀ x ∈ commutator G, ∀ y ∈ commutator G, x * y = y * x)
     (g h : G) {d : G} (hd : d ∈ commutator G) :
     g * (h * d * h⁻¹) * g⁻¹ = h * (g * d * g⁻¹) * h⁻¹ := by
@@ -385,7 +330,11 @@ private lemma centerless_trivial (hp : 0 < p) (hX : IsDivisibleAbelianPGroupFini
       Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
     rw [hd] at hm
     exact commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp hm)
-  have hcomm := ito u v hfac
+  have hcomm := ProductLocallyCyclicTorsionFreeKourovka2Problem70Wanted.ito
+    (X := u.range) (Y := v.range) (fun _ hx _ hy => setLike_mul_comm hx hy)
+    (fun _ hx _ hy => setLike_mul_comm hx hy) fun g => by
+      obtain ⟨a, b, h⟩ := hfac g
+      exact ⟨u a, ⟨a, rfl⟩, v b, ⟨b, rfl⟩, h⟩
   have hP := prod_pgroup hX.2.1 hY.2.1
   have hfin := prod_socle hX.2.2.2 hY.2.2.2
   obtain ⟨F, hF, hle⟩ := exists_minimal_normal u v hfac (subgroup_dcc hp hP hfin) hD
