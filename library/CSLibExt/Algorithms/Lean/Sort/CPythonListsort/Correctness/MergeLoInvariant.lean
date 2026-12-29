@@ -600,7 +600,105 @@ theorem MergeLoSemanticMachineInvariant.right_drop_eq_cons
   rcases List.getElem?_eq_some_iff.mp hget with ⟨hin, heq⟩
   rw [List.drop_eq_getElem_cons hin, heq]
 
+-- A physical copy at the signed cursor fills the next block of the emitted
+-- prefix and leaves all entries outside that block unchanged.
+private theorem MergeLoSemanticMachineInvariant.copiedBlock
+    {lt : BoolComparator alpha}
+    {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
+    {call : MergeAtCall (Occurrence alpha) nu}
+    {machine : MergeLoMachine (Occurrence alpha) nu}
+    {after : SortSlice (Occurrence alpha) nu} {count : Nat}
+    (h : MergeLoSemanticMachineInvariant lt call machine)
+    (hgeometry : MergeAtSafetyGeometry pre scanned i call)
+    (hframe : SortSlice.ReadFrame machine.state.data after machine.dest count)
+    (hcount : count ≤ machine.na + machine.nb)
+    (block : List (SortSliceEntry (Occurrence alpha) nu)) (hlen : block.length = count)
+    (hread : ∀ offset, offset < count →
+      after.read? (machine.dest + Int.ofNat offset) = block[offset]?) :
+    (sortSliceRangeEntries after
+      (call.ssa.toNat + mergeLoEmittedCount call machine) count).toList = block ∧
+    SortSlice.EqualOutsideRange machine.state.data after
+      (call.ssa.toNat + mergeLoEmittedCount call machine) count := by
+  rw [← h.dest_toNat hgeometry]
+  have hindex (offset : Nat) : Int.ofNat (machine.dest.toNat + offset) =
+      machine.dest + Int.ofNat offset := by
+    simp only [Int.ofNat_eq_natCast, Nat.cast_add, Int.toNat_of_nonneg h.safety.destNonnegative]
+  constructor
+  · have hstop : machine.dest.toNat + count ≤ after.entries.size := by
+      rw [← hframe.1]
+      have hbound := (h.safety.destTotalRange count hcount).2
+      rw [← hindex] at hbound
+      exact Int.ofNat_le.mp hbound
+    apply sortSliceRangeEntries_toList_eq_of_reads _ _ _ _ hstop hlen
+    intro offset hoffset
+    rw [hindex]
+    exact hread offset hoffset
+  · have hdest : Int.ofNat machine.dest.toNat = machine.dest :=
+      Int.toNat_of_nonneg h.safety.destNonnegative
+    rw [← hdest] at hframe
+    exact hframe.equalOutsideRange_ofNat
+
+private theorem MergeLoSemanticMachineInvariant.emittedCount_add
+    {lt : BoolComparator alpha}
+    {call : MergeAtCall (Occurrence alpha) nu}
+    {machine next : MergeLoMachine (Occurrence alpha) nu}
+    (h : MergeLoSemanticMachineInvariant lt call machine) (count : Nat)
+    (hremaining : next.na + next.nb + count = machine.na + machine.nb) :
+    mergeLoEmittedCount call next = mergeLoEmittedCount call machine + count := by
+  unfold mergeLoEmittedCount
+  have hleft := h.leftCount
+  have hright := h.rightCount
+  omega
+
+-- The last left cell stays in place. Both nonempty right suffixes end at
+-- the same entry of the immutable right snapshot, even after a memmove.
+private theorem MergeLoSemanticMachineInvariant.lastStrict_of_mainSuffix
+    {lt : BoolComparator alpha}
+    {call : MergeAtCall (Occurrence alpha) nu}
+    {machine next : MergeLoMachine (Occurrence alpha) nu}
+    (h : MergeLoSemanticMachineInvariant lt call machine)
+    (hsafety : MergeLoMachineInvariant (mergeLoAllocated call).state call.na
+      (call.ssb + Int.ofNat call.nb) next)
+    (htemp : next.state.a = machine.state.a) (hnb : next.nb ≤ machine.nb)
+    (hmain : MergeLoMainSuffixMatches next.state.data
+      (mergeLoRightEntries call) next.bPos (call.nb - next.nb) next.nb)
+    (hpos : 0 < next.nb) :
+    ∃ lastLeft lastRight,
+      mergeLoTempRead? next.state.a (next.aPos + next.na - 1) = some lastLeft ∧
+      next.state.data.read? (next.bPos + Int.ofNat (next.nb - 1)) = some lastRight ∧
+      lt lastRight.key.value lastLeft.key.value = true := by
+  obtain ⟨lastLeft, lastRight, hleft, hright, hstrict⟩ := h.lastStrict (hpos.trans_le hnb)
+  refine ⟨lastLeft, lastRight, ?_, ?_, hstrict⟩
+  · rw [htemp, hsafety.tempAccounting, ← h.safety.tempAccounting]
+    exact hleft
+  · have hindex : call.nb - next.nb + (next.nb - 1) =
+        call.nb - machine.nb + (machine.nb - 1) := by
+      have := h.rightCount
+      omega
+    rw [hmain.2 _ (by omega), hindex, ← h.mainActive.2 _ (by omega)]
+    exact hright
+
 /-! ## Ordinary one-cell preservation -/
+
+private theorem MergeLoSemanticMachineInvariant.copiedHead
+    {lt : BoolComparator alpha}
+    {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
+    {call : MergeAtCall (Occurrence alpha) nu}
+    {machine : MergeLoMachine (Occurrence alpha) nu}
+    {after : SortSlice (Occurrence alpha) nu}
+    {entry : SortSliceEntry (Occurrence alpha) nu}
+    (h : MergeLoSemanticMachineInvariant lt call machine)
+    (hgeometry : MergeAtSafetyGeometry pre scanned i call)
+    (hframe : SortSlice.ReadFrame machine.state.data after machine.dest 1)
+    (hread : after.read? machine.dest = some entry) :
+    (sortSliceRangeEntries after
+      (call.ssa.toNat + mergeLoEmittedCount call machine) 1).toList = [entry] ∧
+    SortSlice.EqualOutsideRange machine.state.data after
+      (call.ssa.toNat + mergeLoEmittedCount call machine) 1 := by
+  apply h.copiedBlock hgeometry hframe (by have := h.leftPositive; omega) [entry] rfl
+  intro offset hoffset
+  obtain rfl := Nat.lt_one_iff.mp hoffset
+  simpa using hread
 
 /-- The ordinary A branch preserves the semantic invariant and emits the left
 head.  The false comparison is the stable tie direction. -/
@@ -623,41 +721,7 @@ theorem MergeLoSemanticMachineInvariant.copyA
   rcases mergeLoCopyAIncr_spec_of_eq_some machine next hcopy with
     ⟨hdest, haPos, hbPos, hnaNext, hnbNext, hcomparator, htemp,
       hdestRead, hreadFrame⟩
-  have hdestCast : Int.ofNat machine.dest.toNat = machine.dest :=
-    Int.toNat_of_nonneg h.safety.destNonnegative
-  have hstepFrame0 : SortSlice.EqualOutsideRange machine.state.data
-      next.state.data machine.dest.toNat 1 := by
-    rw [← hdestCast] at hreadFrame
-    exact hreadFrame.equalOutsideRange_ofNat
-  have hdestNat := h.dest_toNat hgeometry
-  have hstepFrame : SortSlice.EqualOutsideRange machine.state.data
-      next.state.data
-        (call.ssa.toNat + mergeLoEmittedCount call machine) 1 := by
-    simpa only [hdestNat] using hstepFrame0
-  have hdestIndex := h.safety.destInBounds (by omega)
-  have hdestBound : machine.dest.toNat + 1 ≤ next.state.data.entries.size := by
-    rw [SortSlice.IndexInBounds] at hdestIndex
-    have hlt : machine.dest.toNat < machine.state.data.entries.size := by
-      apply Int.ofNat_lt.mp
-      have hdestCast' : (machine.dest.toNat : Int) = machine.dest := hdestCast
-      rw [hdestCast']
-      exact hdestIndex.2
-    rw [← hreadFrame.1]
-    omega
-  have hblock0 :
-      (sortSliceRangeEntries next.state.data machine.dest.toNat 1).toList =
-        [leftHead] := by
-    apply sortSliceRangeEntries_toList_eq_of_reads _ _ _ _ hdestBound (by simp)
-    intro offset hoffset
-    have hoffsetZero : offset = 0 := by omega
-    subst offset
-    simpa only [Nat.add_zero, hdestCast, List.getElem?_cons_zero] using
-      hdestRead.trans hleftRead
-  have hblock :
-      (sortSliceRangeEntries next.state.data
-        (call.ssa.toNat + mergeLoEmittedCount call machine) 1).toList =
-          [leftHead] := by
-    simpa only [← hdestNat] using hblock0
+  obtain ⟨hblock, hstepFrame⟩ := h.copiedHead hgeometry hreadFrame (hdestRead.trans hleftRead)
   have htempActive : MergeLoTempSuffixMatches next.state.a
       (mergeLoLeftEntries call) next.aPos next.na := by
     constructor
@@ -685,53 +749,17 @@ theorem MergeLoSemanticMachineInvariant.copyA
           simp only [Int.ofNat_eq_natCast] at hadj ⊢
           omega))
       exact hpreserved.trans (h.mainActive.2 offset hoffset')
-  have hemit : mergeLoEmittedCount call next =
-      mergeLoEmittedCount call machine + 1 := by
-    unfold mergeLoEmittedCount
-    rw [hnaNext, hnbNext]
-    have hleft := h.leftCount
-    have hright := h.rightCount
-    omega
-  have hleftDrop := h.left_drop_eq_cons leftHead hleftRead
-  have hrightDrop := h.right_drop_eq_cons hnb rightHead hrightRead
-  have hpeel :
-      stableEntryMerge lt
-          ((mergeLoLeftEntries call).drop machine.aPos)
-          ((mergeLoRightEntries call).drop (call.nb - machine.nb)) =
-        [leftHead] ++
-          stableEntryMerge lt
-            ((mergeLoLeftEntries call).drop next.aPos)
-            ((mergeLoRightEntries call).drop (call.nb - next.nb)) := by
-    rw [hleftDrop, hrightDrop]
-    rw [stableEntryMerge_cons_left_of_not_lt lt leftHead rightHead _ _ hcompare]
-    rw [← hrightDrop]
-    simp only [haPos, hnbNext, List.singleton_append]
-  have hlastStrict : next.nb > 0 →
-      ∃ lastLeft lastRight,
-        mergeLoTempRead? next.state.a (next.aPos + next.na - 1) = some lastLeft ∧
-        next.state.data.read?
-            (next.bPos + Int.ofNat (next.nb - 1)) = some lastRight ∧
-        lt lastRight.key.value lastLeft.key.value = true := by
-    intro hnextNb
-    rcases h.lastStrict (by simpa only [hnbNext] using hnextNb) with
-      ⟨lastLeft, lastRight, hlastLeft, hlastRight, hstrict⟩
-    refine ⟨lastLeft, lastRight, ?_, ?_, hstrict⟩
-    · have hindex : machine.aPos + 1 + (machine.na - 1) - 1 =
-          machine.aPos + machine.na - 1 := by omega
-      rw [htemp, haPos, hnaNext, hindex]
-      exact hlastLeft
-    · rw [hbPos, hnbNext]
-      have hpreserved := hreadFrame.2
-        (machine.bPos + Int.ofNat (machine.nb - 1)) (Or.inr (by
-          have hadj := h.safety.adjacency
-          simp only [Int.ofNat_eq_natCast] at hadj ⊢
-          omega))
-      exact hpreserved.trans hlastRight
-  apply h.advance 1 [leftHead] hsafety (hcomparator.trans h.comparator)
+  have hemit := h.emittedCount_add (next := next) 1 (by rw [hnaNext, hnbNext]; omega)
+  refine h.advance 1 [leftHead] hsafety (hcomparator.trans h.comparator)
     (by rw [hnaNext]; exact (Nat.sub_le machine.na 1).trans h.leftCount)
     (by rw [hnbNext]; exact h.rightCount)
     (by rw [hnaNext]; omega) htempActive hmainActive hemit (by simp)
-    hblock hstepFrame hpeel hlastStrict
+    hblock hstepFrame ?_ (h.lastStrict_of_mainSuffix hsafety htemp hnbNext.le hmainActive)
+  have hrightDrop := h.right_drop_eq_cons hnb rightHead hrightRead
+  rw [h.left_drop_eq_cons leftHead hleftRead, hrightDrop]
+  rw [stableEntryMerge_cons_left_of_not_lt lt leftHead rightHead _ _ hcompare]
+  rw [← hrightDrop]
+  simp only [haPos, hnbNext, List.singleton_append]
 
 /-- The ordinary B branch preserves the semantic invariant and emits the right
 head exactly when it compares strictly before the left head. -/
@@ -754,41 +782,7 @@ theorem MergeLoSemanticMachineInvariant.copyB
   rcases mergeLoCopyBIncr_spec_of_eq_some machine next hcopy with
     ⟨hdest, haPos, hbPos, hnaNext, hnbNext, hcomparator, htemp,
       hdestRead, hreadFrame⟩
-  have hdestCast : Int.ofNat machine.dest.toNat = machine.dest :=
-    Int.toNat_of_nonneg h.safety.destNonnegative
-  have hstepFrame0 : SortSlice.EqualOutsideRange machine.state.data
-      next.state.data machine.dest.toNat 1 := by
-    rw [← hdestCast] at hreadFrame
-    exact hreadFrame.equalOutsideRange_ofNat
-  have hdestNat := h.dest_toNat hgeometry
-  have hstepFrame : SortSlice.EqualOutsideRange machine.state.data
-      next.state.data
-        (call.ssa.toNat + mergeLoEmittedCount call machine) 1 := by
-    simpa only [hdestNat] using hstepFrame0
-  have hdestIndex := h.safety.destInBounds (by omega)
-  have hdestBound : machine.dest.toNat + 1 ≤ next.state.data.entries.size := by
-    rw [SortSlice.IndexInBounds] at hdestIndex
-    have hlt : machine.dest.toNat < machine.state.data.entries.size := by
-      apply Int.ofNat_lt.mp
-      have hdestCast' : (machine.dest.toNat : Int) = machine.dest := hdestCast
-      rw [hdestCast']
-      exact hdestIndex.2
-    rw [← hreadFrame.1]
-    omega
-  have hblock0 :
-      (sortSliceRangeEntries next.state.data machine.dest.toNat 1).toList =
-        [rightHead] := by
-    apply sortSliceRangeEntries_toList_eq_of_reads _ _ _ _ hdestBound (by simp)
-    intro offset hoffset
-    have hoffsetZero : offset = 0 := by omega
-    subst offset
-    simpa only [Nat.add_zero, hdestCast, List.getElem?_cons_zero] using
-      hdestRead.trans hrightRead
-  have hblock :
-      (sortSliceRangeEntries next.state.data
-        (call.ssa.toNat + mergeLoEmittedCount call machine) 1).toList =
-          [rightHead] := by
-    simpa only [← hdestNat] using hblock0
+  obtain ⟨hblock, hstepFrame⟩ := h.copiedHead hgeometry hreadFrame (hdestRead.trans hrightRead)
   have hconsumed : call.nb - next.nb = call.nb - machine.nb + 1 := by
     rw [hnbNext]
     have := h.rightCount
@@ -826,56 +820,17 @@ theorem MergeLoSemanticMachineInvariant.copyB
           (mergeLoRightEntries call)[call.nb - machine.nb + 1 + offset]? := by
         exact hold
       exact hpreserved.trans hold'
-  have hemit : mergeLoEmittedCount call next =
-      mergeLoEmittedCount call machine + 1 := by
-    unfold mergeLoEmittedCount
-    rw [hnaNext, hnbNext]
-    have hleft := h.leftCount
-    have hright := h.rightCount
-    omega
-  have hleftDrop := h.left_drop_eq_cons leftHead hleftRead
-  have hrightDrop := h.right_drop_eq_cons hnb rightHead hrightRead
-  have hpeel :
-      stableEntryMerge lt
-          ((mergeLoLeftEntries call).drop machine.aPos)
-          ((mergeLoRightEntries call).drop (call.nb - machine.nb)) =
-        [rightHead] ++
-          stableEntryMerge lt
-            ((mergeLoLeftEntries call).drop next.aPos)
-            ((mergeLoRightEntries call).drop (call.nb - next.nb)) := by
-    rw [hleftDrop, hrightDrop]
-    rw [stableEntryMerge_cons_right_of_lt lt leftHead rightHead _ _ hcompare]
-    rw [← hleftDrop]
-    simp only [haPos, hconsumed, List.singleton_append]
-  have hlastStrict : next.nb > 0 →
-      ∃ lastLeft lastRight,
-        mergeLoTempRead? next.state.a (next.aPos + next.na - 1) = some lastLeft ∧
-        next.state.data.read?
-            (next.bPos + Int.ofNat (next.nb - 1)) = some lastRight ∧
-        lt lastRight.key.value lastLeft.key.value = true := by
-    intro hnextNb
-    have holdNb : 0 < machine.nb := hnb
-    rcases h.lastStrict holdNb with
-      ⟨lastLeft, lastRight, hlastLeft, hlastRight, hstrict⟩
-    refine ⟨lastLeft, lastRight, ?_, ?_, hstrict⟩
-    · simpa only [htemp, haPos, hnaNext] using hlastLeft
-    · have hindex : machine.bPos + 1 + Int.ofNat (machine.nb - 1 - 1) =
-          machine.bPos + Int.ofNat (machine.nb - 1) := by
-        simp only [Int.ofNat_eq_natCast, Nat.cast_sub (by omega : 1 ≤ machine.nb - 1),
-          Nat.cast_one]
-        omega
-      rw [hbPos, hnbNext, hindex]
-      have hpreserved := hreadFrame.2
-        (machine.bPos + Int.ofNat (machine.nb - 1)) (Or.inr (by
-          have hadj := h.safety.adjacency
-          simp only [Int.ofNat_eq_natCast] at hadj ⊢
-          omega))
-      exact hpreserved.trans hlastRight
-  apply h.advance 1 [rightHead] hsafety (hcomparator.trans h.comparator)
+  have hemit := h.emittedCount_add (next := next) 1 (by rw [hnaNext, hnbNext]; omega)
+  refine h.advance 1 [rightHead] hsafety (hcomparator.trans h.comparator)
     (by rw [hnaNext]; exact h.leftCount)
     (by rw [hnbNext]; exact (Nat.sub_le machine.nb 1).trans h.rightCount)
-    (by rw [hnaNext]; exact h.leftPositive) htempActive hmainActive hemit (by simp)
-    hblock hstepFrame hpeel hlastStrict
+    (by rw [hnaNext]; exact hna) htempActive hmainActive hemit (by simp)
+    hblock hstepFrame ?_ (h.lastStrict_of_mainSuffix hsafety htemp (by omega) hmainActive)
+  have hleftDrop := h.left_drop_eq_cons leftHead hleftRead
+  rw [hleftDrop, h.right_drop_eq_cons hnb rightHead hrightRead]
+  rw [stableEntryMerge_cons_right_of_lt lt leftHead rightHead _ _ hcompare]
+  rw [← hleftDrop]
+  simp only [haPos, hconsumed, List.singleton_append]
 
 /-! ## Terminal extraction -/
 
@@ -907,58 +862,23 @@ theorem MergeLoSemanticMachineInvariant.succeed
   rcases Option.bind_eq_some_iff.mp hresult with ⟨copied, hcopy, hfinal⟩
   injection hfinal with hfinal
   subst result
-  have hdestCast : Int.ofNat machine.dest.toNat = machine.dest :=
-    Int.toNat_of_nonneg h.safety.destNonnegative
   have hreadFrame := mergeLoMemcpyTempToData_readFrame_of_eq_some
     .finalTempToData rfl machine.na machine.state copied machine.dest
       machine.aPos hcopy
-  have hstepFrame0 : SortSlice.EqualOutsideRange machine.state.data copied.data
-      machine.dest.toNat machine.na := by
-    rw [← hdestCast] at hreadFrame
-    exact hreadFrame.equalOutsideRange_ofNat
-  have hdestNat := h.dest_toNat hgeometry
-  have hstepFrame : SortSlice.EqualOutsideRange machine.state.data copied.data
-      (call.ssa.toNat + mergeLoEmittedCount call machine) machine.na := by
-    simpa only [hdestNat] using hstepFrame0
   have hleftLength := mergeLoLeftEntries_length hgeometry
   have hblockLength :
       ((mergeLoLeftEntries call).drop machine.aPos).length = machine.na := by
     rw [List.length_drop, hleftLength]
     have haccount := h.safety.tempAccounting
     omega
-  have hdestRange := h.safety.destRange machine.na (by rfl)
-  have hstop : machine.dest.toNat + machine.na ≤ copied.data.entries.size := by
-    have hsigned : Int.ofNat (machine.dest.toNat + machine.na) ≤
-        Int.ofNat machine.state.data.entries.size := by
-      simp only [Int.ofNat_eq_natCast, Nat.cast_add]
-      have hdestCast' : (machine.dest.toNat : Int) = machine.dest := hdestCast
-      rw [hdestCast']
-      exact hdestRange.2
-    have hnat := Int.ofNat_le.mp hsigned
-    rw [← hreadFrame.1]
-    exact hnat
-  have hblock0 :
-      (sortSliceRangeEntries copied.data machine.dest.toNat machine.na).toList =
-        (mergeLoLeftEntries call).drop machine.aPos := by
-    apply sortSliceRangeEntries_toList_eq_of_reads _ _ _ _ hstop hblockLength
-    intro offset hoffset
-    have hcopied := mergeLoMemcpyTempToData_read_range_of_eq_some
-      .finalTempToData rfl machine.na machine.state copied machine.dest
-        machine.aPos hcopy offset hoffset
-    have hactive := h.tempActive.2 offset hoffset
-    rw [List.getElem?_drop]
-    have hindex : Int.ofNat (machine.dest.toNat + offset) =
-        machine.dest + Int.ofNat offset := by
-      simp only [Int.ofNat_eq_natCast, Nat.cast_add]
-      have hdestCast' : (machine.dest.toNat : Int) = machine.dest := hdestCast
-      rw [hdestCast']
-    rw [hindex]
-    exact hcopied.trans hactive
-  have hblock :
-      (sortSliceRangeEntries copied.data
-        (call.ssa.toNat + mergeLoEmittedCount call machine) machine.na).toList =
-          (mergeLoLeftEntries call).drop machine.aPos := by
-    simpa only [← hdestNat] using hblock0
+  obtain ⟨hblock, hstepFrame⟩ := h.copiedBlock hgeometry hreadFrame (by omega)
+    ((mergeLoLeftEntries call).drop machine.aPos) hblockLength (by
+      intro offset hoffset
+      rw [List.getElem?_drop]
+      have hcopied := mergeLoMemcpyTempToData_read_range_of_eq_some
+        .finalTempToData rfl machine.na machine.state copied machine.dest
+          machine.aPos hcopy offset hoffset
+      exact hcopied.trans (h.tempActive.2 offset hoffset))
   have hrightLength := mergeLoRightEntries_length hgeometry
   have hrightEmpty :
       (mergeLoRightEntries call).drop (call.nb - machine.nb) = [] := by
@@ -1040,21 +960,6 @@ theorem MergeLoSemanticMachineInvariant.copyBTail
     simp only [Int.ofNat_eq_natCast, Nat.cast_add]
     have hdestCast' : (machine.dest.toNat : Int) = machine.dest := hdestCast
     rw [hdestCast']
-  have hmoveFrame := mergeDataMemmove_equalOutsideRange_of_eq_some
-    .loCopyBTail machine.state.data movedData machine.dest machine.bPos
-      machine.nb hmove
-  have hwriteFrame := SortSlice.write_equalOutsideRange_of_eq_some
-    movedData finalData (machine.dest + Int.ofNat machine.nb) lastLeft hwrite
-  rw [hfinalIndexNat] at hwriteFrame
-  have hstepFrame0 : SortSlice.EqualOutsideRange machine.state.data finalData
-      machine.dest.toNat (machine.nb + 1) :=
-    (hmoveFrame.widen (by omega) (by omega)).trans
-      (hwriteFrame.widen (by omega) (by omega))
-  have hdestNat := h.dest_toNat hgeometry
-  have hstepFrame : SortSlice.EqualOutsideRange machine.state.data finalData
-      (call.ssa.toNat + mergeLoEmittedCount call machine)
-        (machine.nb + 1) := by
-    simpa only [hdestNat] using hstepFrame0
   let right := (mergeLoRightEntries call).drop (call.nb - machine.nb)
   have hrightLengthAll := mergeLoRightEntries_length hgeometry
   have hrightLength : right.length = machine.nb := by
@@ -1062,6 +967,29 @@ theorem MergeLoSemanticMachineInvariant.copyBTail
     rw [List.length_drop, hrightLengthAll]
     have := h.rightCount
     omega
+  have hreadFrame := mergeDataMemmove_readFrame_of_eq_some
+    .loCopyBTail machine.state.data movedData machine.dest machine.bPos machine.nb hmove
+  obtain ⟨hmoveBlock, hmoveFrame⟩ := h.copiedBlock hgeometry hreadFrame (by omega)
+    right hrightLength (by
+      intro offset hoffset
+      rw [List.getElem?_drop]
+      have hcopied := mergeDataMemmove_copiesRange_of_eq_some .loCopyBTail
+        machine.state.data movedData machine.dest machine.bPos machine.nb hmove
+        offset hoffset
+      exact hcopied.trans (h.mainActive.2 offset hoffset))
+  have hdestNat := h.dest_toNat hgeometry
+  rw [← hdestNat] at hmoveBlock hmoveFrame
+  have hwriteFrame := SortSlice.write_equalOutsideRange_of_eq_some
+    movedData finalData (machine.dest + Int.ofNat machine.nb) lastLeft hwrite
+  rw [hfinalIndexNat] at hwriteFrame
+  have hstepFrame0 : SortSlice.EqualOutsideRange machine.state.data finalData
+      machine.dest.toNat (machine.nb + 1) :=
+    (hmoveFrame.widen (by omega) (by omega)).trans
+      (hwriteFrame.widen (by omega) (by omega))
+  have hstepFrame : SortSlice.EqualOutsideRange machine.state.data finalData
+      (call.ssa.toNat + mergeLoEmittedCount call machine)
+        (machine.nb + 1) := by
+    simpa only [hdestNat] using hstepFrame0
   have hrightNe : right ≠ [] := by
     intro hempty
     have : right.length = 0 := by simp [hempty]
@@ -1130,36 +1058,6 @@ theorem MergeLoSemanticMachineInvariant.copyBTail
       (mergeLoTargetEntries lt call).drop
         (mergeLoEmittedCount call machine) := by
     exact hpureRemaining.symm.trans h.remainingTarget
-  have hmoveStop : machine.dest.toNat + machine.nb ≤ movedData.entries.size := by
-    have hrange := h.safety.destTotalRange machine.nb (by omega)
-    have hsigned : Int.ofNat (machine.dest.toNat + machine.nb) ≤
-        Int.ofNat machine.state.data.entries.size := by
-      simp only [Int.ofNat_eq_natCast, Nat.cast_add]
-      have hdestCast' : (machine.dest.toNat : Int) = machine.dest := hdestCast
-      rw [hdestCast']
-      exact hrange.2
-    have hnat := Int.ofNat_le.mp hsigned
-    have hframe := mergeDataMemmove_readFrame_of_eq_some .loCopyBTail
-      machine.state.data movedData machine.dest machine.bPos machine.nb hmove
-    rw [← hframe.1]
-    exact hnat
-  have hmoveBlock :
-      (sortSliceRangeEntries movedData machine.dest.toNat machine.nb).toList =
-        right := by
-    apply sortSliceRangeEntries_toList_eq_of_reads _ _ _ _ hmoveStop hrightLength
-    intro offset hoffset
-    rw [List.getElem?_drop]
-    have hcopied := mergeDataMemmove_copiesRange_of_eq_some .loCopyBTail
-      machine.state.data movedData machine.dest machine.bPos machine.nb hmove
-      offset hoffset
-    have hactive := h.mainActive.2 offset hoffset
-    have hindex : Int.ofNat (machine.dest.toNat + offset) =
-        machine.dest + Int.ofNat offset := by
-      simp only [Int.ofNat_eq_natCast, Nat.cast_add]
-      have hdestCast' : (machine.dest.toNat : Int) = machine.dest := hdestCast
-      rw [hdestCast']
-    rw [hindex]
-    exact hcopied.trans hactive
   have hfinalPrefix :
       (sortSliceRangeEntries finalData machine.dest.toNat machine.nb).toList =
         right := by
@@ -1436,61 +1334,20 @@ theorem MergeLoSemanticMachineInvariant.copyABlock
     .gallopTempToData rfl count machine.state copied machine.dest machine.aPos hcopy
   have hreadFrame := mergeLoMemcpyTempToData_readFrame_of_eq_some
     .gallopTempToData rfl count machine.state copied machine.dest machine.aPos hcopy
-  have hdestCast : Int.ofNat machine.dest.toNat = machine.dest :=
-    Int.toNat_of_nonneg h.safety.destNonnegative
-  have hstepFrame0 : SortSlice.EqualOutsideRange machine.state.data copied.data
-      machine.dest.toNat count := by
-    rw [← hdestCast] at hreadFrame
-    exact hreadFrame.equalOutsideRange_ofNat
-  have hdestNat := h.dest_toNat hgeometry
-  have hstepFrame : SortSlice.EqualOutsideRange machine.state.data copied.data
-      (call.ssa.toNat + mergeLoEmittedCount call machine) count := by
-    simpa only [hdestNat] using hstepFrame0
-  have hleftLength := mergeLoLeftEntries_length hgeometry
-  have hactiveLength :
-      ((mergeLoLeftEntries call).drop machine.aPos).length = machine.na := by
-    rw [List.length_drop, hleftLength]
-    have haccount := h.safety.tempAccounting
-    omega
   have hblockLength : block.length = count := by
-    dsimp only [block]
-    rw [List.length_take, hactiveLength]
+    apply List.length_take_of_le
+    rw [List.length_drop]
+    have := h.tempActive.1
     omega
-  have hdestRange := h.safety.destTotalRange count (by omega)
-  have hstop : machine.dest.toNat + count ≤ copied.data.entries.size := by
-    have hsigned : Int.ofNat (machine.dest.toNat + count) ≤
-        Int.ofNat machine.state.data.entries.size := by
-      simp only [Int.ofNat_eq_natCast, Nat.cast_add]
-      have hdestCast' : (machine.dest.toNat : Int) = machine.dest := hdestCast
-      rw [hdestCast']
-      exact hdestRange.2
-    have hnat := Int.ofNat_le.mp hsigned
-    rw [← hreadFrame.1]
-    exact hnat
-  have hblock0 :
-      (sortSliceRangeEntries copied.data machine.dest.toNat count).toList = block := by
-    apply sortSliceRangeEntries_toList_eq_of_reads _ _ _ _ hstop hblockLength
-    intro offset hoffset
-    have hcopied := mergeLoMemcpyTempToData_read_range_of_eq_some
-      .gallopTempToData rfl count machine.state copied machine.dest machine.aPos
-        hcopy offset hoffset
-    have hactive := h.tempActive.2 offset (by omega)
-    have hblockGet : block[offset]? =
-        (mergeLoLeftEntries call)[machine.aPos + offset]? := by
+  obtain ⟨hblockRange, hstepFrame⟩ :=
+    h.copiedBlock hgeometry hreadFrame (by omega) block hblockLength (by
+      intro offset hoffset
       dsimp only [block]
-      rw [List.getElem?_take, List.getElem?_drop]
-      simp only [if_pos hoffset]
-    have hindex : Int.ofNat (machine.dest.toNat + offset) =
-        machine.dest + Int.ofNat offset := by
-      simp only [Int.ofNat_eq_natCast, Nat.cast_add]
-      have hdestCast' : (machine.dest.toNat : Int) = machine.dest := hdestCast
-      rw [hdestCast']
-    rw [hindex, hblockGet]
-    exact hcopied.trans hactive
-  have hblockRange :
-      (sortSliceRangeEntries copied.data
-        (call.ssa.toNat + mergeLoEmittedCount call machine) count).toList = block := by
-    simpa only [← hdestNat] using hblock0
+      rw [List.getElem?_take_of_lt hoffset, List.getElem?_drop]
+      have hcopied := mergeLoMemcpyTempToData_read_range_of_eq_some
+        .gallopTempToData rfl count machine.state copied machine.dest machine.aPos
+          hcopy offset hoffset
+      exact hcopied.trans (h.tempActive.2 offset (by omega)))
   have htempActive : MergeLoTempSuffixMatches next.state.a
       (mergeLoLeftEntries call) next.aPos next.na := by
     constructor
@@ -1514,62 +1371,19 @@ theorem MergeLoSemanticMachineInvariant.copyABlock
           simp only [Int.ofNat_eq_natCast] at hadj ⊢
           omega))
       exact hpreserved.trans (h.mainActive.2 offset hoffset)
-  have hemit : mergeLoEmittedCount call next =
-      mergeLoEmittedCount call machine + count := by
-    unfold mergeLoEmittedCount
-    change call.na + call.nb - ((machine.na - count) + machine.nb) =
-      call.na + call.nb - (machine.na + machine.nb) + count
-    have hleft := h.leftCount
-    have hright := h.rightCount
-    omega
-  have hrightDrop := h.right_drop_eq_cons hnb rightHead hrightRead
-  have hleftSplit : (mergeLoLeftEntries call).drop machine.aPos =
-      block ++ (mergeLoLeftEntries call).drop (machine.aPos + count) := by
-    dsimp only [block]
-    rw [← List.drop_drop]
-    exact (List.take_append_drop count _).symm
-  have hpeel :
-      stableEntryMerge lt
-          ((mergeLoLeftEntries call).drop machine.aPos)
-          ((mergeLoRightEntries call).drop (call.nb - machine.nb)) =
-        block ++
-          stableEntryMerge lt
-            ((mergeLoLeftEntries call).drop next.aPos)
-            ((mergeLoRightEntries call).drop (call.nb - next.nb)) := by
-    rw [hleftSplit, hrightDrop]
-    rw [stableEntryMerge_left_prefix lt block _ rightHead _ hbefore]
-  have hlastStrict : next.nb > 0 →
-      ∃ lastLeft lastRight,
-        mergeLoTempRead? next.state.a (next.aPos + next.na - 1) = some lastLeft ∧
-        next.state.data.read?
-            (next.bPos + Int.ofNat (next.nb - 1)) = some lastRight ∧
-        lt lastRight.key.value lastLeft.key.value = true := by
-    intro hnb
-    rcases h.lastStrict (by simpa [next] using hnb) with
-      ⟨lastLeft, lastRight, hlastLeft, hlastRight, hstrict⟩
-    refine ⟨lastLeft, lastRight, ?_, ?_, hstrict⟩
-    · dsimp only [next]
-      rw [htemp]
-      have hindex : machine.aPos + count + (machine.na - count) - 1 =
-          machine.aPos + machine.na - 1 := by omega
-      rw [hindex]
-      exact hlastLeft
-    · dsimp only [next]
-      have hpreserved := hreadFrame.2
-        (machine.bPos + Int.ofNat (machine.nb - 1)) (Or.inr (by
-          have hadj := h.safety.adjacency
-          simp only [Int.ofNat_eq_natCast] at hadj ⊢
-          omega))
-      exact hpreserved.trans hlastRight
+  have hemit := h.emittedCount_add (next := next) count (by dsimp only [next]; omega)
   have hallocatedComparator :
       (mergeLoAllocated call).state.key_compare = occurrenceComparator lt :=
     h.safety.stableFrame.comparator.symm.trans h.comparator
-  apply h.advance count block hsafety
+  refine h.advance (next := next) count block hsafety
     (hsafety.stableFrame.comparator.trans hallocatedComparator)
     (by dsimp [next]; exact (Nat.sub_le _ _).trans h.leftCount)
     (by simpa [next] using h.rightCount) (by dsimp [next]; omega)
-    htempActive hmainActive hemit hblockLength hblockRange hstepFrame hpeel
-    hlastStrict
+    htempActive hmainActive hemit hblockLength hblockRange hstepFrame ?_
+    (h.lastStrict_of_mainSuffix hsafety htemp le_rfl hmainActive)
+  rw [← List.drop_take_append_drop (mergeLoLeftEntries call) machine.aPos count,
+    h.right_drop_eq_cons hnb rightHead hrightRead]
+  rw [stableEntryMerge_left_prefix lt block _ rightHead _ hbefore]
 
 /-- Copying the strict B prefix returned by `gallop_left` preserves the
 semantic invariant.  Unlike the A gallop, this block may exhaust B; the
@@ -1615,60 +1429,17 @@ theorem MergeLoSemanticMachineInvariant.copyBBlock
     machine.state.data copiedData machine.dest machine.bPos count hcopy
   have hreadFrame := mergeDataMemmove_readFrame_of_eq_some .loGallopB
     machine.state.data copiedData machine.dest machine.bPos count hcopy
-  have hstepFrame0 := mergeDataMemmove_equalOutsideRange_of_eq_some .loGallopB
-    machine.state.data copiedData machine.dest machine.bPos count hcopy
-  have hdestNat := h.dest_toNat hgeometry
-  have hstepFrame : SortSlice.EqualOutsideRange machine.state.data copiedData
-      (call.ssa.toNat + mergeLoEmittedCount call machine) count := by
-    simpa only [hdestNat] using hstepFrame0
-  have hrightLength := mergeLoRightEntries_length hgeometry
-  have hactiveLength :
-      ((mergeLoRightEntries call).drop consumed).length = machine.nb := by
-    dsimp only [consumed]
-    rw [List.length_drop, hrightLength]
-    have := h.rightCount
-    omega
   have hblockLength : block.length = count := by
-    dsimp only [block]
-    rw [List.length_take, hactiveLength]
+    apply List.length_take_of_le
+    rw [List.length_drop]
+    have := h.mainActive.1
     omega
-  have hdestRange := h.safety.destTotalRange count (by omega)
-  have hdestCast : Int.ofNat machine.dest.toNat = machine.dest :=
-    Int.toNat_of_nonneg h.safety.destNonnegative
-  have hstop : machine.dest.toNat + count ≤ copiedData.entries.size := by
-    have hsigned : Int.ofNat (machine.dest.toNat + count) ≤
-        Int.ofNat machine.state.data.entries.size := by
-      simp only [Int.ofNat_eq_natCast, Nat.cast_add]
-      have hdestCast' : (machine.dest.toNat : Int) = machine.dest := hdestCast
-      rw [hdestCast']
-      exact hdestRange.2
-    have hnat := Int.ofNat_le.mp hsigned
-    rw [← hreadFrame.1]
-    exact hnat
-  have hblock0 :
-      (sortSliceRangeEntries copiedData machine.dest.toNat count).toList =
-        block := by
-    apply sortSliceRangeEntries_toList_eq_of_reads _ _ _ _ hstop hblockLength
-    intro offset hoffset
-    have hcopied := hcopies offset hoffset
-    have hactive := h.mainActive.2 offset (by omega)
-    have hblockGet : block[offset]? =
-        (mergeLoRightEntries call)[consumed + offset]? := by
+  obtain ⟨hblockRange, hstepFrame⟩ :=
+    h.copiedBlock hgeometry hreadFrame (by omega) block hblockLength (by
+      intro offset hoffset
       dsimp only [block]
-      rw [List.getElem?_take, List.getElem?_drop]
-      simp only [if_pos hoffset]
-    have hindex : Int.ofNat (machine.dest.toNat + offset) =
-        machine.dest + Int.ofNat offset := by
-      simp only [Int.ofNat_eq_natCast, Nat.cast_add]
-      have hdestCast' : (machine.dest.toNat : Int) = machine.dest := hdestCast
-      rw [hdestCast']
-    rw [hindex, hblockGet]
-    exact hcopied.trans hactive
-  have hblockRange :
-      (sortSliceRangeEntries copiedData
-        (call.ssa.toNat + mergeLoEmittedCount call machine) count).toList =
-          block := by
-    simpa only [← hdestNat] using hblock0
+      rw [List.getElem?_take_of_lt hoffset, List.getElem?_drop]
+      exact (hcopies offset hoffset).trans (h.mainActive.2 offset (by omega)))
   have htempActive : MergeLoTempSuffixMatches next.state.a
       (mergeLoLeftEntries call) next.aPos next.na := by
     simpa only [next] using h.tempActive
@@ -1701,64 +1472,17 @@ theorem MergeLoSemanticMachineInvariant.copyBBlock
           consumed + count + offset := by omega
       rw [hidxInt, hidxNat] at hold
       exact hpreserved.trans hold
-  have hemit : mergeLoEmittedCount call next =
-      mergeLoEmittedCount call machine + count := by
-    unfold mergeLoEmittedCount
-    change call.na + call.nb - (machine.na + (machine.nb - count)) =
-      call.na + call.nb - (machine.na + machine.nb) + count
-    have hleft := h.leftCount
-    have hright := h.rightCount
-    omega
-  have hleftDrop := h.left_drop_eq_cons leftHead hleftRead
-  have hrightSplit : (mergeLoRightEntries call).drop consumed =
-      block ++ (mergeLoRightEntries call).drop (consumed + count) := by
-    dsimp only [block]
-    rw [← List.drop_drop]
-    exact (List.take_append_drop count _).symm
-  have hpeel :
-      stableEntryMerge lt
-          ((mergeLoLeftEntries call).drop machine.aPos)
-          ((mergeLoRightEntries call).drop (call.nb - machine.nb)) =
-        block ++
-          stableEntryMerge lt
-            ((mergeLoLeftEntries call).drop next.aPos)
-            ((mergeLoRightEntries call).drop (call.nb - next.nb)) := by
-    change stableEntryMerge lt
-        ((mergeLoLeftEntries call).drop machine.aPos)
-        ((mergeLoRightEntries call).drop consumed) = _
-    rw [hleftDrop, hrightSplit]
-    rw [stableEntryMerge_right_prefix lt leftHead _ block _ hbefore]
-    rw [← hleftDrop, ← hconsumed]
-  have hlastStrict : next.nb > 0 →
-      ∃ lastLeft lastRight,
-        mergeLoTempRead? next.state.a (next.aPos + next.na - 1) = some lastLeft ∧
-        next.state.data.read?
-            (next.bPos + Int.ofNat (next.nb - 1)) = some lastRight ∧
-        lt lastRight.key.value lastLeft.key.value = true := by
-    intro hnextNb
-    rcases h.lastStrict (by dsimp only [next] at hnextNb; omega) with
-      ⟨lastLeft, lastRight, hlastLeft, hlastRight, hstrict⟩
-    refine ⟨lastLeft, lastRight, ?_, ?_, hstrict⟩
-    · simpa only [next] using hlastLeft
-    · dsimp only [next]
-      have hindex : machine.bPos + Int.ofNat count +
-            Int.ofNat (machine.nb - count - 1) =
-          machine.bPos + Int.ofNat (machine.nb - 1) := by
-        simp only [Int.ofNat_eq_natCast]
-        omega
-      rw [hindex]
-      have hpreserved := hreadFrame.2
-        (machine.bPos + Int.ofNat (machine.nb - 1)) (Or.inr (by
-          have hadj := h.safety.adjacency
-          simp only [Int.ofNat_eq_natCast] at hadj ⊢
-          omega))
-      exact hpreserved.trans hlastRight
-  apply h.advance count block hsafety h.comparator
+  have hemit := h.emittedCount_add (next := next) count (by dsimp only [next]; omega)
+  refine h.advance (next := next) count block hsafety h.comparator
     (by simpa only [next] using h.leftCount)
     (by dsimp only [next]; exact (Nat.sub_le _ _).trans h.rightCount)
     (by simpa only [next] using h.leftPositive)
-    htempActive hmainActive hemit hblockLength hblockRange hstepFrame hpeel
-    hlastStrict
+    htempActive hmainActive hemit hblockLength hblockRange hstepFrame ?_
+    (h.lastStrict_of_mainSuffix hsafety rfl (Nat.sub_le _ _) hmainActive)
+  have hleftDrop := h.left_drop_eq_cons leftHead hleftRead
+  rw [hleftDrop, ← List.drop_take_append_drop (mergeLoRightEntries call) consumed count]
+  rw [stableEntryMerge_right_prefix lt leftHead _ block _ hbefore]
+  rw [← hleftDrop, ← hconsumed]
 
 /-! ## Gallop search interfaces and control-only updates -/
 
