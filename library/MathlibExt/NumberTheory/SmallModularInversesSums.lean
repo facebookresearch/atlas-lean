@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.NumberTheory.PrimeCounting
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -125,7 +126,10 @@ private def omitted (U : Finset ℕ) (q : ℕ) := ∏ r ∈ U.erase q, r
 
 -- Reduction modulo the modulus recovers the integer numerator; reduction modulo a prime
 -- in the union then detects whether that prime occurs among the summands.
-private lemma seed_inj {H k p : ℕ} [Fact p.Prime] (hH : 0 < H) (hHp : H < p)
+/-- Let `p` be prime and `H, k` natural numbers with `0 < H < p` and `k H^(2k - 1) < p`, using
+natural number subtraction in the exponent. Distinct `k`-element subsets of the primes at most `H`
+give distinct sums of inverses modulo `p`. -/
+public lemma seed_inj {H k p : ℕ} [Fact p.Prime] (hH : 0 < H) (hHp : H < p)
     (hlift : k * H ^ (2 * k - 1) < p) : Set.InjOn (fun S : Finset ℕ =>
       ∑ q ∈ S, (q : ZMod p)⁻¹) (↑(H.primesLE.powersetCard k) : Set (Finset ℕ)) := by
   classical
@@ -201,7 +205,9 @@ private lemma desc_lower (n k : ℕ) : (n - k) ^ k ≤ n.descFactorial k := by
         ((Nat.pow_le_pow_left (by omega : n - (k + 1) ≤ n - k) k).trans ih) (by omega)
       _ = _ := Nat.mul_comm ..
 
-private lemma absorb {a b : ℝ} (hab : a < b) (C : ℝ) :
+/-- For real exponents `a < b` and any real constant `C`, the inequality `C x^a < x^b` holds for
+all sufficiently large real `x`. -/
+public lemma absorb {a b : ℝ} (hab : a < b) (C : ℝ) :
     ∀ᶠ x : ℝ in atTop, C * x ^ a < x ^ b := by
   filter_upwards [(tendsto_rpow_atTop (sub_pos.mpr hab)).eventually_gt_atTop C,
     eventually_gt_atTop (0 : ℝ)] with x hx hx0
