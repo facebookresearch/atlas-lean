@@ -14,6 +14,7 @@ public import MathlibExt.Probability.Statistics.MultivariateCLT
 public import MathlibExt.Probability.Statistics.Slutsky
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import MathlibExt.Probability.Distributions.GaussianConditioning
+import MathlibExt.Probability.Statistics.MultivariateCLTCovarianceMatrix
 
 /-!
 # Asymptotic normality of OLS with i.i.d. rows (Atlas ST05.T02)
@@ -25,8 +26,8 @@ square-integrability of the score `x₀ u₀`. Then
 `√n (β̂ₙ - β) →ᵈ N(0, Q⁻¹ Ω Q⁻¹)` with `Ω = 𝔼[(x₀ u₀)(x₀ u₀)ᵀ]`
 the sandwich (meat) matrix `popScoreCov`.
 
-Proof route (the CLT and Slutsky are not reproved): the multivariate CLT
-`ProbabilityTheory.tendstoInDistribution_inv_sqrt_smul_sum_sub` gives
+Proof route (the CLT and Slutsky are not reproved): the covariance-matrix CLT
+`CDIS.tendstoInDistribution_multivariate_clt` gives
 `√n • (n⁻¹ ∑ xᵢ uᵢ) →ᵈ N(0, Ω)`; ST05.T01 (`tendsto_sampleGram_ae`) gives
 `Q̂ₙ → Q` a.s., hence `Q̂ₙ⁻¹ → Q⁻¹` in probability, entrywise in `k → k → ℝ`;
 Slutsky (`TendstoInDistribution.continuous_comp_prodMk_of_tendstoInMeasure_const`
@@ -48,7 +49,7 @@ theorem is not done here.
 
 open Matrix MeasureTheory ProbabilityTheory Filter Finset
 
-open scoped Function RealInnerProductSpace Topology
+open scoped Function Topology
 
 namespace MathlibExt.Probability.Statistics.LinearModel
 
@@ -74,195 +75,7 @@ theorem popScoreCov_apply {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace 
 
 /-! ### Proof steps -/
 
-/-- For a square-integrable score `x₀ u₀`, the quadratic form of `popScoreCov` at `x` is the
-second moment of the projected score: `x ⬝ᵥ Ω *ᵥ x = ∫ (∑ a, (u₀ • x₀) a * x a)² ∂μ`. -/
-private lemma dotProduct_popScoreCov_mulVec {k : Type*} [Fintype k] {Ω : Type*}
-    [MeasurableSpace Ω] {μ : Measure Ω} {X0 : Ω → (k → ℝ)} {U0 : Ω → ℝ}
-    (hscore2 : MemLp (fun ω => U0 ω • X0 ω) 2 μ) (x : k → ℝ) :
-    x ⬝ᵥ popScoreCov X0 U0 μ *ᵥ x = ∫ ω, (∑ a, (U0 ω • X0 ω) a * x a) ^ 2 ∂μ := by
-  have hcoord : ∀ a, MemLp (fun ω => (U0 ω • X0 ω) a) 2 μ := fun a =>
-    hscore2.continuousLinearMap_comp
-      (ContinuousLinearMap.proj a : (k → ℝ) →L[ℝ] ℝ)
-  have hint : ∀ a b,
-      Integrable (fun ω => (U0 ω • X0 ω) a * (U0 ω • X0 ω) b) μ :=
-    fun a b => (hcoord a).integrable_mul (hcoord b)
-  have hterm : ∀ i j : k, x i * (popScoreCov X0 U0 μ i j * x j)
-      = ∫ ω, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ := by
-    intro i j
-    have hC : (x i * x j) * (∫ ω, (U0 ω • X0 ω) i * (U0 ω • X0 ω) j ∂μ)
-        = ∫ ω, (x i * x j) * ((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) ∂μ :=
-      (integral_const_mul _ _).symm
-    have hL : x i * (popScoreCov X0 U0 μ i j * x j)
-        = (x i * x j) * (∫ ω, (U0 ω • X0 ω) i * (U0 ω • X0 ω) j ∂μ) := by
-      simp only [popScoreCov_apply]
-      ring
-    have hR : (fun ω => x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j))
-        = fun ω => (x i * x j) * ((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) := by
-      funext ω
-      ring
-    rw [hL, hR, ← hC]
-  have hsq : ∀ ω : Ω, (∑ a, (U0 ω • X0 ω) a * x a) ^ 2
-      = ∑ i, ∑ j, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) := by
-    intro ω
-    rw [pow_two, Finset.sum_mul_sum]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    ring
-  have htermInt : ∀ i j : k,
-      Integrable
-        (fun ω => x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j)) μ := by
-    intro i j
-    have hEq : (fun ω => x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j))
-        = fun ω => (x i * x j) * ((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) := by
-      funext ω
-      ring
-    rw [hEq]
-    exact (hint i j).const_mul _
-  have h1 : x ⬝ᵥ popScoreCov X0 U0 μ *ᵥ x
-      = ∑ i, ∑ j, x i * (popScoreCov X0 U0 μ i j * x j) := by
-    simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
-  rw [h1]
-  have h2q : (∑ i, ∑ j, x i * (popScoreCov X0 U0 μ i j * x j))
-      = ∑ i, ∑ j,
-        ∫ ω, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ :=
-    Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => hterm i j
-  rw [h2q]
-  have h3 : (∑ i, ∑ j,
-      ∫ ω, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ)
-      = ∫ ω, ∑ i, ∑ j,
-        x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ := by
-    refine Eq.trans ?_ (integral_finsetSum Finset.univ (fun i _ =>
-      integrable_finsetSum Finset.univ fun j _ => htermInt i j)).symm
-    refine Finset.sum_congr rfl fun i _ => ?_
-    exact (integral_finsetSum Finset.univ (fun j _ => htermInt i j)).symm
-  rw [h3]
-  congr 1
-  ext ω
-  exact (hsq ω).symm
-
-private lemma popScoreCov_posSemidef {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} {X0 : Ω → (k → ℝ)} {U0 : Ω → ℝ}
-    (hscore2 : MemLp (fun ω => U0 ω • X0 ω) 2 μ) :
-    (popScoreCov X0 U0 μ).PosSemidef := by
-  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ ?_
-  · change (popScoreCov X0 U0 μ)ᴴ = popScoreCov X0 U0 μ
-    ext a b
-    simp only [Matrix.conjTranspose_apply, popScoreCov_apply, star_trivial]
-    apply integral_congr_ae
-    filter_upwards with ω
-    exact mul_comm _ _
-  · intro x
-    rw [star_trivial, dotProduct_popScoreCov_mulVec hscore2]
-    exact integral_nonneg fun ω => sq_nonneg _
-
-private lemma variance_inner_score {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {X0 : Ω → (k → ℝ)} {U0 : Ω → ℝ}
-    (hmeanScore : ∫ ω, U0 ω • X0 ω ∂μ = 0) (hscore2 : MemLp (fun ω => U0 ω • X0 ω) 2 μ)
-    (t : EuclideanSpace ℝ k) :
-    Var[fun ω => ⟪WithLp.toLp 2 (U0 ω • X0 ω), t⟫; μ] =
-      WithLp.ofLp t ⬝ᵥ popScoreCov X0 U0 μ *ᵥ WithLp.ofLp t := by
-  have hcoord : ∀ a, MemLp (fun ω => (U0 ω • X0 ω) a) 2 μ := fun a =>
-    hscore2.continuousLinearMap_comp
-      (ContinuousLinearMap.proj a : (k → ℝ) →L[ℝ] ℝ)
-  have hs_int : Integrable (fun ω => U0 ω • X0 ω) μ :=
-    hscore2.integrable (one_le_two : (1 : ENNReal) ≤ 2)
-  have hinner : ∀ ω : Ω, ⟪WithLp.toLp 2 (U0 ω • X0 ω), t⟫
-      = ∑ a, (U0 ω • X0 ω) a * WithLp.ofLp t a := by
-    intro ω
-    rw [EuclideanSpace.inner_eq_star_dotProduct]
-    simp only [dotProduct, star_trivial]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    exact mul_comm _ _
-  have htermMean : ∀ a,
-      Integrable (fun ω => (U0 ω • X0 ω) a * WithLp.ofLp t a) μ := by
-    intro a
-    have hEq : (fun ω => (U0 ω • X0 ω) a * WithLp.ofLp t a)
-        = fun ω => WithLp.ofLp t a * (U0 ω • X0 ω) a := by
-      funext ω
-      exact mul_comm _ _
-    rw [hEq]
-    exact ((hcoord a).integrable (one_le_two : (1 : ENNReal) ≤ 2)).const_mul _
-  have hterm0 : ∀ a, (∫ ω, (U0 ω • X0 ω) a * WithLp.ofLp t a ∂μ) = 0 := by
-    intro a
-    have h0 : (∫ ω, (U0 ω • X0 ω) a ∂μ) = 0 := by
-      let L : (k → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj a
-      have hcomm := ContinuousLinearMap.integral_comp_comm L hs_int
-      have hEq : (fun ω => (U0 ω • X0 ω) a) = fun ω => L (U0 ω • X0 ω) := by
-        funext ω
-        exact (ContinuousLinearMap.proj_apply a _).symm
-      rw [hEq, hcomm, hmeanScore, map_zero]
-    have hfactor : (∫ ω, (U0 ω • X0 ω) a * WithLp.ofLp t a ∂μ)
-        = (∫ ω, (U0 ω • X0 ω) a ∂μ) * WithLp.ofLp t a := by
-      have hEq : (fun ω => (U0 ω • X0 ω) a * WithLp.ofLp t a)
-          = fun ω => WithLp.ofLp t a * (U0 ω • X0 ω) a := by
-        funext ω
-        exact mul_comm _ _
-      rw [hEq, integral_const_mul, mul_comm]
-    rw [hfactor, h0, zero_mul]
-  have hmean : (∫ ω, ⟪WithLp.toLp 2 (U0 ω • X0 ω), t⟫ ∂μ) = 0 := by
-    have hfun : (fun ω => ⟪WithLp.toLp 2 (U0 ω • X0 ω), t⟫)
-        = fun ω => ∑ a, (U0 ω • X0 ω) a * WithLp.ofLp t a := funext hinner
-    rw [hfun, integral_finsetSum Finset.univ (fun a _ => htermMean a)]
-    exact Finset.sum_eq_zero fun a _ => hterm0 a
-  have hX_ae : AEMeasurable (fun ω => ⟪WithLp.toLp 2 (U0 ω • X0 ω), t⟫) μ := by
-    have hsum : Integrable
-        (fun ω => ∑ a, (U0 ω • X0 ω) a * WithLp.ofLp t a) μ :=
-      integrable_finsetSum Finset.univ fun a _ => htermMean a
-    exact (hsum.congr (Eventually.of_forall fun ω => (hinner ω).symm)).aemeasurable
-  rw [variance_of_integral_eq_zero hX_ae hmean]
-  have h2 : (fun ω => (⟪WithLp.toLp 2 (U0 ω • X0 ω), t⟫) ^ 2)
-      = fun ω => (∑ a, (U0 ω • X0 ω) a * WithLp.ofLp t a) ^ 2 := by
-    funext ω
-    rw [hinner]
-  rw [h2]
-  exact (dotProduct_popScoreCov_mulVec hscore2 (WithLp.ofLp t)).symm
-
-private lemma hasLaw_inner_multivariateGaussian_zero {k : Type*} [Fintype k] [DecidableEq k]
-    {M : Matrix k k ℝ} (hM : M.PosSemidef) (t : EuclideanSpace ℝ k) :
-    HasLaw (fun x : EuclideanSpace ℝ k => ⟪x, t⟫)
-      (gaussianReal 0 (WithLp.ofLp t ⬝ᵥ M *ᵥ WithLp.ofLp t).toNNReal)
-      (multivariateGaussian 0 M) := by
-  have hfun : (fun x : EuclideanSpace ℝ k => ⟪x, t⟫) = ⇑(innerSL ℝ t) := by
-    funext x
-    exact ((real_inner_comm t x).trans (innerSL_apply_apply ℝ t x).symm)
-  have hmem : MemLp (id : EuclideanSpace ℝ k → EuclideanSpace ℝ k) 2
-      (multivariateGaussian (0 : EuclideanSpace ℝ k) M) :=
-    IsGaussian.memLp_two_id
-  have hmean : (∫ x, (innerSL ℝ t) x
-      ∂multivariateGaussian (0 : EuclideanSpace ℝ k) M) = 0 := by
-    have hid_int : Integrable (id : EuclideanSpace ℝ k → EuclideanSpace ℝ k)
-        (multivariateGaussian (0 : EuclideanSpace ℝ k) M) :=
-      hmem.integrable (one_le_two : (1 : ENNReal) ≤ 2)
-    have hcomm := ContinuousLinearMap.integral_comp_comm (innerSL ℝ t) hid_int
-    have hid0 : (∫ x, id x ∂multivariateGaussian (0 : EuclideanSpace ℝ k) M) = 0 :=
-      integral_id_multivariateGaussian
-    calc (∫ x, (innerSL ℝ t) x ∂multivariateGaussian (0 : EuclideanSpace ℝ k) M)
-        = (innerSL ℝ t)
-          (∫ x, id x ∂multivariateGaussian (0 : EuclideanSpace ℝ k) M) := hcomm
-      _ = 0 := by rw [hid0, map_zero]
-  have hvar : Var[⇑(innerSL ℝ t);
-      multivariateGaussian (0 : EuclideanSpace ℝ k) M]
-      = WithLp.ofLp t ⬝ᵥ M *ᵥ WithLp.ofLp t := by
-    have hself := covarianceBilin_self hmem t
-    have hcov := covarianceBilin_multivariateGaussian
-      (μ := (0 : EuclideanSpace ℝ k)) hM t t
-    have hVX : (⇑(innerSL ℝ t) : EuclideanSpace ℝ k → ℝ) = fun u => ⟪t, u⟫ := by
-      funext u
-      exact innerSL_apply_apply ℝ t u
-    rw [hVX, ← hself, hcov]
-  have hmap : Measure.map ⇑(innerSL ℝ t)
-      (multivariateGaussian (0 : EuclideanSpace ℝ k) M)
-      = gaussianReal (∫ x, ⇑(innerSL ℝ t) x
-          ∂multivariateGaussian (0 : EuclideanSpace ℝ k) M)
-        Var[⇑(innerSL ℝ t);
-          multivariateGaussian (0 : EuclideanSpace ℝ k) M].toNNReal :=
-    IsGaussian.map_eq_gaussianReal
-      (μ := multivariateGaussian (0 : EuclideanSpace ℝ k) M) (innerSL ℝ t)
-  rw [hfun]
-  rw [hmean, hvar] at hmap
-  refine ⟨?_, hmap⟩
-  exact (innerSL ℝ t).continuous.aemeasurable
-
-private lemma tendstoInDistribution_sqrt_smul_mean_score {k : Type*} [Fintype k] [DecidableEq k]
+private lemma popScoreCov_posSemidef_and_clt {k : Type*} [Fintype k] [DecidableEq k]
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ}
     (hindep : iIndepFun (fun (i : ℕ) (ω : Ω) => (X i ω, U i ω)) μ)
@@ -270,71 +83,37 @@ private lemma tendstoInDistribution_sqrt_smul_mean_score {k : Type*} [Fintype k]
     (hintScore : Integrable (fun ω => U 0 ω • X 0 ω) μ)
     (hmeanScore : ∫ ω, U 0 ω • X 0 ω ∂μ = 0)
     (hscore2 : MemLp (fun ω => U 0 ω • X 0 ω) 2 μ) :
-    TendstoInDistribution
-      (fun (n : ℕ) ω => √(n : ℝ) •
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, WithLp.toLp 2 (U i ω • X i ω)))
-      atTop (id : EuclideanSpace ℝ k → EuclideanSpace ℝ k) (fun _ => μ)
-      (multivariateGaussian 0 (popScoreCov (X 0) (U 0) μ)) := by
-  let L : (k → ℝ) →L[ℝ] EuclideanSpace ℝ k :=
-    LinearMap.toContinuousLinearMap (EuclideanSpace.equiv k ℝ).symm.toLinearMap
-  have hX : MemLp (fun ω => WithLp.toLp 2 (U 0 ω • X 0 ω)) 2 μ :=
-    L.comp_memLp' hscore2
-  have hmean0 : (∫ ω, WithLp.toLp 2 (U 0 ω • X 0 ω) ∂μ) = 0 := by
-    have hcomm := ContinuousLinearMap.integral_comp_comm L hintScore
-    have hEq : (fun ω => WithLp.toLp 2 (U 0 ω • X 0 ω))
-        = fun ω => L (U 0 ω • X 0 ω) := rfl
-    rw [hEq, hcomm, hmeanScore, map_zero]
-  have hg_meas : Measurable
-      (fun p : (k → ℝ) × ℝ => WithLp.toLp 2 (p.2 • p.1)) := by
-    fun_prop
-  have hindep' : iIndepFun (fun i ω => WithLp.toLp 2 (U i ω • X i ω)) μ :=
-    hindep.comp (fun _ p => WithLp.toLp 2 (p.2 • p.1)) (fun _ => hg_meas)
-  have hident' : ∀ i, IdentDistrib (fun ω => WithLp.toLp 2 (U i ω • X i ω))
-      (fun ω => WithLp.toLp 2 (U 0 ω • X 0 ω)) μ μ :=
-    fun i => (hident i).comp hg_meas
-  have hYlaw : ∀ t : EuclideanSpace ℝ k,
-      HasLaw (fun ω ↦ ⟪(id : EuclideanSpace ℝ k → EuclideanSpace ℝ k) ω, t⟫)
-        (gaussianReal 0
-          (Var[fun ω ↦ ⟪WithLp.toLp 2 (U 0 ω • X 0 ω), t⟫; μ]).toNNReal)
+    (popScoreCov (X 0) (U 0) μ).PosSemidef ∧
+      TendstoInDistribution
+        (fun (n : ℕ) ω => √(n : ℝ) •
+          ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, WithLp.toLp 2 (U i ω • X i ω)))
+        atTop (id : EuclideanSpace ℝ k → EuclideanSpace ℝ k) (fun _ => μ)
         (multivariateGaussian 0 (popScoreCov (X 0) (U 0) μ)) := by
-    intro t
-    have hvar := variance_inner_score hmeanScore hscore2 t
-    rw [hvar]
-    exact hasLaw_inner_multivariateGaussian_zero (popScoreCov_posSemidef hscore2) t
-  have hCLT := tendstoInDistribution_inv_sqrt_smul_sum_sub
-    (X := fun i ω => WithLp.toLp 2 (U i ω • X i ω))
-    (Y := (id : EuclideanSpace ℝ k → EuclideanSpace ℝ k))
-    (P := μ) (P' := multivariateGaussian 0 (popScoreCov (X 0) (U 0) μ))
-    aemeasurable_id hYlaw hX hindep' hident'
-  have hseq : (fun (n : ℕ) ω ↦ (√n)⁻¹ •
-        (∑ k ∈ range n, WithLp.toLp 2 (U k ω • X k ω)
-          - n • ∫ ω, WithLp.toLp 2 (U 0 ω • X 0 ω) ∂μ))
-      = (fun (n : ℕ) ω => √(n : ℝ) •
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, WithLp.toLp 2 (U i ω • X i ω))) := by
-    funext n ω
-    rw [hmean0, nsmul_zero, sub_zero]
-    by_cases hn0 : n = 0
-    · subst hn0
-      simp
-    · have hn : (n : ℝ) ≠ 0 := by exact_mod_cast hn0
-      have hsqrt_ne : √(n : ℝ) ≠ 0 := by
-        intro h
-        apply hn
-        calc (n : ℝ) = √(n : ℝ) * √(n : ℝ) :=
-              (Real.mul_self_sqrt (Nat.cast_nonneg n)).symm
-          _ = 0 := by rw [h, zero_mul]
-      have hsq : √(n : ℝ) * √(n : ℝ) = n :=
-        Real.mul_self_sqrt (Nat.cast_nonneg n)
-      have key : (√(n : ℝ))⁻¹ = √(n : ℝ) * (n : ℝ)⁻¹ := by
-        calc (√(n : ℝ))⁻¹ = (√(n : ℝ))⁻¹ * 1 := (mul_one _).symm
-          _ = (√(n : ℝ))⁻¹ * (√(n : ℝ) * √(n : ℝ) * (n : ℝ)⁻¹) := by
-            congr 1
-            rw [hsq, mul_inv_cancel₀ hn]
-          _ = √(n : ℝ) * (n : ℝ)⁻¹ := by
-            rw [← mul_assoc, ← mul_assoc, inv_mul_cancel₀ hsqrt_ne, one_mul]
-      rw [smul_smul, key]
-  rw [← hseq]
-  exact hCLT
+  let S : ℕ → Ω → EuclideanSpace ℝ k := fun i ω => WithLp.toLp 2 (U i ω • X i ω)
+  let L := (EuclideanSpace.equiv k ℝ).symm.toContinuousLinearMap
+  have hS : MemLp (S 0) 2 μ := L.comp_memLp' hscore2
+  have hmean : ∫ ω, S 0 ω ∂μ = 0 := by
+    change (∫ ω, L (U 0 ω • X 0 ω) ∂μ) = 0
+    rw [L.integral_comp_comm hintScore, hmeanScore, map_zero]
+  -- The score has mean zero, so its second-moment matrix is its covariance matrix.
+  have hcov : popScoreCov (X 0) (U 0) μ = CDIS.covMatrix (fun i ω => S 0 ω i) μ := by
+    have hzero (i : k) : ∫ ω, S 0 ω i ∂μ = 0 := by
+      have h := (EuclideanSpace.proj (𝕜 := ℝ) i).integral_comp_comm (hS.integrable one_le_two)
+      rw [hmean, map_zero] at h
+      exact h
+    ext i j
+    rw [popScoreCov_apply]
+    simp only [CDIS.covMatrix, Matrix.of_apply, covariance, hzero, sub_zero]
+    rfl
+  rw [hcov]
+  refine ⟨CDIS.covMatrix_posSemidef (CDIS.memLp_two_coord_comp hS), ?_⟩
+  have hg : Measurable (fun p : (k → ℝ) × ℝ => WithLp.toLp 2 (p.2 • p.1)) := by fun_prop
+  have hindep' : iIndepFun S μ :=
+    hindep.comp (fun _ p => WithLp.toLp 2 (p.2 • p.1)) (fun _ => hg)
+  have hident' : ∀ i, IdentDistrib (S i) (S 0) μ μ := fun i => (hident i).comp hg
+  have hclt := CDIS.tendstoInDistribution_multivariate_clt (X := S) hS hindep' hident' HasLaw.id
+  simpa only [hmean, smul_zero, sub_zero, smul_smul, ← div_eq_mul_inv, Real.sqrt_div_self]
+    using hclt
 
 /-- For identically distributed rows, the sample Gram matrix `n⁻¹ ∑ᵢ<n xᵢ xᵢᵀ` is
 a.e.-measurable. -/
@@ -855,8 +634,7 @@ theorem tendstoInDistribution_sqrt_mul_olsSeqEstimator_sub
   have hg : Continuous (fun p : EuclideanSpace ℝ k × (k → k → ℝ) =>
       WithLp.toLp 2 (Matrix.of p.2 *ᵥ WithLp.ofLp p.1)) := by
     fun_prop
-  have hXZ := tendstoInDistribution_sqrt_smul_mean_score
-    hindep hident hintScore hmeanScore hscore2
+  obtain ⟨hM, hXZ⟩ := popScoreCov_posSemidef_and_clt hindep hident hintScore hmeanScore hscore2
   have hYtend := tendstoInMeasure_sampleGram_inv
     hindep hident hintGram hQ
   have hYmeas : ∀ (n : ℕ), AEMeasurable (fun ω => fun a b =>
@@ -866,7 +644,6 @@ theorem tendstoInDistribution_sqrt_mul_olsSeqEstimator_sub
   have hApprox :=
     MeasureTheory.TendstoInDistribution.continuous_comp_prodMk_of_tendstoInMeasure_const
       hg hXZ hYtend hYmeas
-  have hM := popScoreCov_posSemidef hscore2
   have hMapEq := map_mulVec_inv_multivariateGaussian (popGram_transpose (X 0) μ) hM
   have hLaw1 : HasLaw
       (fun ω : EuclideanSpace ℝ k =>
