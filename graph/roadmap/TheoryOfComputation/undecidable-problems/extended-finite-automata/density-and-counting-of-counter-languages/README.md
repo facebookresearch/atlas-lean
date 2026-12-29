@@ -3,6 +3,7 @@
 Whether the prefixes, suffixes or infixes of a language exhaust all words, whether a language has as many words of each length as some regular language, and whether it has boundedly many words of each length are undecidable already for small classes of counter and pushdown automata.
 
 - [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
+- [Languages of reversal-bounded counter machines are closed under reversal](reversal-closure-of-reversal-bounded-counter-languages.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
 - [Tape Acceptor](tape-acceptor.md)
 - [Stack Op](stack-op.md)
