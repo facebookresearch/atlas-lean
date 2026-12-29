@@ -53,8 +53,15 @@ noncomputable def randomizedHalvingPredict (C : Finset (X → Bool)) (S : List (
     div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _),
     div_le_one_of_le₀ (by exact_mod_cast Finset.card_filter_le _ _) (Nat.cast_nonneg _)⟩
 
--- After the first round, a randomized learner goes on as the learner given the first example.
-private theorem expectedMistakes_cons (A : List (X × Bool) → X → I) (e : X × Bool)
+/-- **Expected mistakes when a first example is added.** Let a randomized learner $A$ output, from
+the list of the earlier examples and a new input, a number in $[0, 1]$, the probability of
+predicting true. On the examples $(x_1, y_1), \dots, (x_T, y_T)$ with $T \ge 1$ its expected number
+of mistakes is $|A(\emptyset, x_1) - y_1|$, with the label $y_1$ read as $0$ or $1$, plus the
+expected number of mistakes, on the other examples, of the learner that starts from the first
+example: after the examples $s$ it outputs what $A$ outputs after $(x_1, y_1)$ followed by $s$.
+
+Source: derived here, by splitting off the first term of the sum. -/
+theorem expectedMistakes_cons (A : List (X × Bool) → X → I) (e : X × Bool)
     (S : List (X × Bool)) :
     OnlineClassification.expectedMistakes A (e :: S) =
       |(A [] e.1 : ℝ) - e.2.toNat| +
