@@ -14,7 +14,6 @@ import Mathlib.Algebra.CharP.Defs
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Algebra.Order.Star.Rat
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Linarith.Lemmas
@@ -37,43 +36,8 @@ private lemma klamkin_S_rec (n b x : ℕ) :
         (Nat.choose n k : ℚ) / (Nat.choose x (k + b) : ℚ)) +
       (∑ k ∈ Finset.range (n + 1),
         (Nat.choose n k : ℚ) / (Nat.choose x (k + (b + 1)) : ℚ)) := by
-  have hadd : ∀ k : ℕ, (k + 1) + b = k + (b + 1) := fun k => by omega
-  have hC0 : ∀ k : ℕ, Nat.choose (n + 1) (k + 1)
-      = Nat.choose n k + Nat.choose n (k + 1) := fun k => Nat.choose_succ_succ n k
-  have hlast : ((Nat.choose n (n + 1) : ℕ) : ℚ) / ((Nat.choose x (n + (b + 1)) : ℕ) : ℚ) = 0 := by
-    have h0 : Nat.choose n (n + 1) = 0 := Nat.choose_succ_self n
-    rw [h0]
-    simp
-  have hterm : ∀ k ∈ Finset.range (n + 1),
-      (Nat.choose (n + 1) (k + 1) : ℚ) / (Nat.choose x ((k + 1) + b) : ℚ)
-      = (Nat.choose n k : ℚ) / (Nat.choose x (k + (b + 1)) : ℚ)
-      + (Nat.choose n (k + 1) : ℚ) / (Nat.choose x (k + (b + 1)) : ℚ) := by
-    intro k _
-    have e : Nat.choose x ((k + 1) + b) = Nat.choose x (k + (b + 1)) := by rw [hadd k]
-    rw [hC0 k, Nat.cast_add, e, add_div]
-  have hT : (∑ k ∈ Finset.range (n + 1),
-        (Nat.choose n (k + 1) : ℚ) / (Nat.choose x (k + (b + 1)) : ℚ))
-      = (∑ k ∈ Finset.range n,
-        (Nat.choose n (k + 1) : ℚ) / (Nat.choose x (k + (b + 1)) : ℚ)) := by
-    rw [Finset.sum_range_succ
-      (fun k => (Nat.choose n (k + 1) : ℚ) / (Nat.choose x (k + (b + 1)) : ℚ)) n,
-      hlast, add_zero]
-  have hS1 : (∑ k ∈ Finset.range (n + 1),
-        (Nat.choose n k : ℚ) / (Nat.choose x (k + b) : ℚ))
-      = (∑ k ∈ Finset.range n,
-        (Nat.choose n (k + 1) : ℚ) / (Nat.choose x (k + (b + 1)) : ℚ))
-      + (Nat.choose n 0 : ℚ) / (Nat.choose x (0 + b) : ℚ) := by
-    rw [Finset.sum_range_succ' (fun k => (Nat.choose n k : ℚ) / (Nat.choose x (k + b) : ℚ)) n]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [hadd k]
-  have h00 : (Nat.choose (n + 1) 0 : ℚ) / (Nat.choose x (0 + b) : ℚ)
-      = (Nat.choose n 0 : ℚ) / (Nat.choose x (0 + b) : ℚ) := by simp
-  rw [Finset.sum_range_succ'
-      (fun k => (Nat.choose (n + 1) k : ℚ) / (Nat.choose x (k + b) : ℚ)) (n + 1),
-    Finset.sum_congr rfl hterm, Finset.sum_add_distrib, hT, hS1, h00]
-  abel
+  simpa only [div_eq_mul_inv, Nat.add_assoc, Nat.add_comm 1 b] using
+    Finset.sum_choose_succ_mul (fun i _ => (Nat.choose x (i + b) : ℚ)⁻¹) n
 
 private lemma klamkin_R_rec (n b x : ℕ) (_h : n + 1 + b ≤ x) :
     ((x + 1 : ℕ) : ℚ) / (((x - (n + 1) + 1 : ℕ) : ℚ) * (Nat.choose (x - (n + 1)) b : ℚ)) =
