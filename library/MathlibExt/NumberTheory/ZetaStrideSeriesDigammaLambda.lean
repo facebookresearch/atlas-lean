@@ -51,12 +51,12 @@ namespace MetaMathlibExt
 
 open Filter Finset Topology
 
-private theorem sum_alternating_stride_reindex {q t N : ℕ} (hq : 0 < q) (w : ℕ → ℝ) :
-    (∑ n ∈ range N, w n * strideAlternatingSum q t (n + 1)) =
-      ∑ m ∈ range N, ((1 : ℝ) ^ m / ((m : ℝ) + 1) ^ t) *
-        ∑ j ∈ range ((N - m + q - 1) / q), (-1 : ℝ) ^ j * w (m + q * j) := by
+private theorem sum_stride_triangle {q N : ℕ} (hq : 0 < q) {f g : ℕ → ℕ → ℝ}
+    (hfg : ∀ m j, f (m + q * j) j = g m j) :
+    (∑ n ∈ range N, ∑ j ∈ range ((n + 1 + q - 1) / q), f n j) =
+      ∑ m ∈ range N, ∑ j ∈ range ((N - m + q - 1) / q), g m j := by
   classical
-  simp only [strideAlternatingSum.eq_def, mul_sum, sum_sigma', one_pow]
+  simp only [sum_sigma']
   refine sum_bij' (fun p _ ↦ ⟨p.1 - q * p.2, p.2⟩) (fun p _ ↦ ⟨p.1 + q * p.2, p.2⟩)
     ?_ ?_ ?_ ?_ ?_
   · rintro ⟨n, j⟩ h
@@ -74,49 +74,42 @@ private theorem sum_alternating_stride_reindex {q t N : ℕ} (hq : 0 < q) (w : �
   · rintro ⟨n, j⟩ h
     simp only [mem_sigma, mem_range, lt_add_sub_one_div_iff_mul_lt hq] at h
     dsimp only
-    rw [show n + 1 - q * j = n - q * j + 1 by omega,
-      Nat.sub_add_cancel (by omega : q * j ≤ n), Nat.cast_add_one]
-    ring
+    rw [← hfg, Nat.sub_add_cancel (by omega : q * j ≤ n)]
+
+private theorem sum_alternating_stride_reindex {q t N : ℕ} (hq : 0 < q) (w : ℕ → ℝ) :
+    (∑ n ∈ range N, w n * strideAlternatingSum q t (n + 1)) =
+      ∑ m ∈ range N, ((1 : ℝ) ^ m / ((m : ℝ) + 1) ^ t) *
+        ∑ j ∈ range ((N - m + q - 1) / q), (-1 : ℝ) ^ j * w (m + q * j) := by
+  simp only [strideAlternatingSum.eq_def, mul_sum, one_pow]
+  apply sum_stride_triangle hq
+  intro m j
+  rw [Nat.add_right_comm m (q * j) 1, Nat.add_sub_cancel, Nat.cast_add_one]
+  ring
 
 private theorem sum_signed_stride_reindex {q t N : ℕ} (hq : 0 < q) (w : ℕ → ℝ) :
     (∑ n ∈ range N, (-1 : ℝ) ^ n * w n * strideSignedSum q t (n + 1)) =
       ∑ m ∈ range N, ((-1 : ℝ) ^ m / ((m : ℝ) + 1) ^ t) *
         ∑ j ∈ range ((N - m + q - 1) / q), (-1 : ℝ) ^ j * w (m + q * j) := by
-  classical
-  simp only [strideSignedSum.eq_def, mul_sum, sum_sigma']
-  refine sum_bij' (fun p _ ↦ ⟨p.1 - q * p.2, p.2⟩) (fun p _ ↦ ⟨p.1 + q * p.2, p.2⟩)
-    ?_ ?_ ?_ ?_ ?_
-  · rintro ⟨n, j⟩ h
-    simp only [mem_sigma, mem_range, lt_add_sub_one_div_iff_mul_lt hq] at h ⊢
-    omega
-  · rintro ⟨m, j⟩ h
-    simp only [mem_sigma, mem_range, lt_add_sub_one_div_iff_mul_lt hq] at h ⊢
-    omega
-  · rintro ⟨n, j⟩ h
-    simp only [mem_sigma, mem_range, lt_add_sub_one_div_iff_mul_lt hq] at h
-    dsimp only
-    rw [Nat.sub_add_cancel (by omega : q * j ≤ n)]
-  · rintro ⟨m, j⟩ _
-    simp
-  · rintro ⟨n, j⟩ h
-    simp only [mem_sigma, mem_range, lt_add_sub_one_div_iff_mul_lt hq] at h
-    dsimp only
-    have hle : q * j ≤ n := by omega
-    have hsign : (-1 : ℝ) ^ n * (-1 : ℝ) ^ ((q + 1) * j) =
-        (-1 : ℝ) ^ (n - q * j) * (-1 : ℝ) ^ j := by
-      have hmul : (q + 1) * j = q * j + j := by ring
-      rw [← pow_add, ← pow_add,
-        show n + (q + 1) * j = (n - q * j + j) + 2 * (q * j) by omega,
-        pow_add, pow_mul]
-      norm_num
-    rw [show n + 1 - q * j = n - q * j + 1 by omega, Nat.sub_add_cancel hle, Nat.cast_add_one]
-    calc
-      (-1 : ℝ) ^ n * w n * ((-1 : ℝ) ^ ((q + 1) * j) / ((↑(n - q * j) + 1) ^ t))
-          = ((-1 : ℝ) ^ n * (-1 : ℝ) ^ ((q + 1) * j)) *
-              (w n / ((↑(n - q * j) + 1) ^ t)) := by ring
-      _ = ((-1 : ℝ) ^ (n - q * j) * (-1 : ℝ) ^ j) *
-            (w n / ((↑(n - q * j) + 1) ^ t)) := by rw [hsign]
-      _ = (-1 : ℝ) ^ (n - q * j) / (↑(n - q * j) + 1) ^ t * ((-1 : ℝ) ^ j * w n) := by ring
+  simp only [strideSignedSum.eq_def, mul_sum]
+  apply sum_stride_triangle hq
+  intro m j
+  have hsign : (-1 : ℝ) ^ (m + q * j) * (-1 : ℝ) ^ ((q + 1) * j) =
+      (-1 : ℝ) ^ m * (-1 : ℝ) ^ j := by
+    rw [← pow_add, show m + q * j + (q + 1) * j = m + j + 2 * (q * j) by ring,
+      pow_add, pow_mul, pow_add]
+    norm_num
+  rw [Nat.add_right_comm m (q * j) 1, Nat.add_sub_cancel, Nat.cast_add_one]
+  linear_combination w (m + q * j) / ((m : ℝ) + 1) ^ t * hsign
+
+private theorem summable_shifted_pseries {k : ℕ} (hk : 1 < k) :
+    Summable (fun n : ℕ ↦ 1 / ((n : ℝ) + 1) ^ k) := by
+  simpa only [Nat.cast_add_one] using
+    (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr hk)
+
+private theorem summable_signed_shifted_pseries {k : ℕ} (hk : 1 < k) :
+    Summable (fun n : ℕ ↦ (-1 : ℝ) ^ n / ((n : ℝ) + 1) ^ k) :=
+  (summable_shifted_pseries hk).of_norm_bounded fun n ↦ by
+    rw [norm_div, norm_pow, norm_neg, norm_one, Real.norm_of_nonneg (by positivity), one_pow]
 
 private theorem tendsto_and_summable_row_sum (q t : ℕ) (hq : 0 < q) (ht : 0 < t)
     (c : ℝ) (hc : -1 < c) (s : ℝ) (hs : ‖s‖ ≤ 1) :
@@ -153,9 +146,7 @@ private theorem tendsto_and_summable_row_sum (q t : ℕ) (hq : 0 < q) (ht : 0 < 
     simp only [Nat.cast_add, Nat.cast_mul]
     congr 1
     ring
-  have hsum : Summable (fun m : ℕ ↦ (2 / δ) * (1 / ((m : ℝ) + 1) ^ (t + 1))) := by
-    have hs' := Real.summable_one_div_nat_pow.mpr (show 1 < t + 1 by omega)
-    simpa only [Nat.cast_add_one] using ((summable_nat_add_iff 1).mpr hs').mul_left (2 / δ)
+  have hsum := (summable_shifted_pseries (show 1 < t + 1 by omega)).mul_left (2 / δ)
   have hlim (m : ℕ) : Tendsto (fun N : ℕ ↦ (↑(row N m) : ℂ)) atTop (𝓝 (g m)) := by
     have htop : Tendsto (fun N : ℕ ↦ (N - m + q - 1) / q) atTop atTop := by
       refine tendsto_atTop.2 fun k ↦ ?_
@@ -227,58 +218,62 @@ private theorem tendsto_strideSigned_reciprocal (q t : ℕ) (hq : 0 < q) (ht : 0
       (𝓝 ((∑' n : ℕ, (-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
         (Complex.digamma (((n : ℂ) + 1 + ↑c + q) / (2 * q)) -
           Complex.digamma (((n : ℂ) + 1 + ↑c) / (2 * q)))) / (2 * q))) ∧
-    Summable (fun n : ℕ ↦ (-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
-      (Complex.digamma (((n : ℂ) + 1 + ↑c + q) / (2 * q)) -
-        Complex.digamma (((n : ℂ) + 1 + ↑c) / (2 * q)))) := by
-  have h := tendsto_and_summable_row_sum q t hq ht c hc (-1) (by simp)
-  simp only [Complex.ofReal_neg, Complex.ofReal_one] at h
-  refine ⟨h.1.congr fun N ↦ ?_, h.2.of_norm⟩
-  rw [sum_signed_stride_reindex hq (fun n ↦ 1 / ((n : ℝ) + 1 + c))]
-
-private theorem summable_norm_strideSigned_reciprocal (q t : ℕ) (hq : 0 < q) (ht : 0 < t)
-    (c : ℝ) (hc : -1 < c) :
     Summable (fun n : ℕ ↦ ‖(-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
       (Complex.digamma (((n : ℂ) + 1 + ↑c + q) / (2 * q)) -
         Complex.digamma (((n : ℂ) + 1 + ↑c) / (2 * q)))‖) := by
-  have h := (tendsto_and_summable_row_sum q t hq ht c hc (-1) (by simp)).2
-  simpa only [Complex.ofReal_neg, Complex.ofReal_one] using h
+  have h := tendsto_and_summable_row_sum q t hq ht c hc (-1) (by simp)
+  simp only [Complex.ofReal_neg, Complex.ofReal_one] at h
+  refine ⟨h.1.congr fun N ↦ ?_, h.2⟩
+  rw [sum_signed_stride_reindex hq (fun n ↦ 1 / ((n : ℝ) + 1 + c))]
 
-private theorem tsum_add_neg_one_pow_div_two_complex {f : ℕ → ℂ} (hf : Summable f)
-    (hf_alt : Summable (fun n : ℕ ↦ (-1 : ℂ) ^ n * f n)) :
-    ((∑' n : ℕ, f n) + ∑' n : ℕ, (-1 : ℂ) ^ n * f n) / 2 = ∑' k : ℕ, f (2 * k) := by
-  rw [← hf.tsum_add hf_alt, ← tsum_div_const]
+private theorem tsum_add_neg_one_pow_div_two {K : Type*} [field : NormedField K] [char : CharZero K]
+    {f g : ℕ → K} (hf : Summable f) (hg : Summable g) (hneg : ∀ n, g n = (-1) ^ n * f n) :
+    ((∑' n, f n) + ∑' n, g n) / 2 = ∑' k, f (2 * k) := by
+  rw [← hf.tsum_add hg, ← tsum_div_const]
   have hinj : Function.Injective (fun k : ℕ ↦ 2 * k) := fun a b h ↦ by dsimp at h; omega
-  have hsupp : Function.support (fun n : ℕ ↦ (f n + (-1 : ℂ) ^ n * f n) / 2) ⊆
+  have hsupp : Function.support (fun n ↦ (f n + g n) / 2) ⊆
       Set.range (fun k : ℕ ↦ 2 * k) := by
     intro n hn
     by_contra hnot
     have hodd : Odd n := Nat.not_even_iff_odd.mp fun ⟨k, hk⟩ ↦ hnot ⟨k, by dsimp; omega⟩
     apply hn
-    dsimp
-    rw [hodd.neg_one_pow]
-    ring
+    simp [hneg, hodd.neg_one_pow]
   rw [← hinj.tsum_eq hsupp]
   refine tsum_congr fun k ↦ ?_
-  rw [(even_two_mul k).neg_one_pow]
-  ring
+  rw [hneg, (even_two_mul k).neg_one_pow, one_mul, ← two_mul, mul_div_cancel_left₀ _ two_ne_zero]
 
-private theorem tsum_add_neg_one_pow_div_two_real {f : ℕ → ℝ} (hf : Summable f)
-    (hf_alt : Summable (fun n : ℕ ↦ (-1 : ℝ) ^ n * f n)) :
-    ((∑' n : ℕ, f n) + ∑' n : ℕ, (-1 : ℝ) ^ n * f n) / 2 = ∑' k : ℕ, f (2 * k) := by
-  rw [← hf.tsum_add hf_alt, ← tsum_div_const]
-  have hinj : Function.Injective (fun k : ℕ ↦ 2 * k) := fun a b h ↦ by dsimp at h; omega
-  have hsupp : Function.support (fun n : ℕ ↦ (f n + (-1 : ℝ) ^ n * f n) / 2) ⊆
-      Set.range (fun k : ℕ ↦ 2 * k) := by
-    intro n hn
-    by_contra hnot
-    have hodd : Odd n := Nat.not_even_iff_odd.mp fun ⟨k, hk⟩ ↦ hnot ⟨k, by dsimp; omega⟩
-    apply hn
-    dsimp
-    rw [hodd.neg_one_pow]
-    ring
-  rw [← hinj.tsum_eq hsupp]
-  refine tsum_congr fun k ↦ ?_
-  rw [(even_two_mul k).neg_one_pow]
+private theorem tendsto_strideSums_reciprocal {q t : ℕ} (hq : 0 < q) (ht : 0 < t)
+    (c : ℝ) (hc : -1 < c) :
+    Tendsto (fun N : ℕ ↦ (↑(∑ n ∈ range N, 1 / ((n : ℝ) + 1 + c) *
+      (strideAlternatingSum q t (n + 1) + (-1 : ℝ) ^ n * strideSignedSum q t (n + 1)) / 2) : ℂ))
+      atTop (𝓝 ((∑' k : ℕ, 1 / (2 * ((k : ℂ) + 1) - 1) ^ t *
+        (Complex.digamma ((2 * ((k : ℂ) + 1) - 1 + ↑c + q) / (2 * q)) -
+          Complex.digamma ((2 * ((k : ℂ) + 1) - 1 + ↑c) / (2 * q)))) / (2 * q))) := by
+  have hA := tendsto_strideAlternating_reciprocal q t hq ht c hc
+  have hS := tendsto_strideSigned_reciprocal q t hq ht c hc
+  have h := (hA.1.add hS.1).div_const (2 : ℂ)
+  have havg := tsum_add_neg_one_pow_div_two hA.2 hS.2.of_norm (fun n ↦ by ring)
+  rw [← add_div, div_right_comm, havg] at h
+  have hidx (k : ℕ) : ((2 * k : ℕ) : ℂ) + 1 = 2 * ((k : ℂ) + 1) - 1 := by push_cast; ring
+  simp only [hidx] at h
+  refine h.congr fun N ↦ ?_
+  rw [← Complex.ofReal_add, ← Complex.ofReal_ofNat, ← Complex.ofReal_div, ← sum_add_distrib,
+    sum_div]
+  congr 1
+  exact sum_congr rfl fun n _ ↦ by ring
+
+private theorem stride_partial_fraction {q : ℕ} (hq : 0 < q) {a : ℝ} (ha : -1 ≤ a) (ha' : a < 1)
+    (n : ℕ) :
+    1 / ((n : ℝ) + 1 + (a + 1)) + 1 / ((n : ℝ) + 1 + ((q : ℝ) - a - 1)) =
+      (2 * ((n : ℝ) + 1) + q) / (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) := by
+  have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  have hd1 : 0 < (n : ℝ) + 1 + a + 1 := by linarith
+  have hd2 : 0 < (n : ℝ) + 1 - a - 1 + q := by linarith
+  rw [show (n : ℝ) + 1 + (a + 1) = (n : ℝ) + 1 + a + 1 by ring,
+    show (n : ℝ) + 1 + ((q : ℝ) - a - 1) = (n : ℝ) + 1 - a - 1 + q by ring]
+  rw [one_div_add_one_div hd1.ne' hd2.ne']
+  congr 1
   ring
 
 private theorem norm_strideSignedSum_le_harmonic_local {q t : ℕ} (hq : 0 < q) (ht : 0 < t)
@@ -478,24 +473,7 @@ public theorem tendsto_strideSignedSum_digamma (q t : ℕ) (hq : 0 < q) (ht : 0 
   rw [← Complex.ofReal_add, ← sum_add_distrib]
   congr 1
   refine sum_congr rfl fun n _ ↦ ?_
-  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hd1 : 0 < (n : ℝ) + 1 + a + 1 := by linarith
-  have hd2 : 0 < (n : ℝ) + 1 - a - 1 + q := by linarith
-  rw [show (n : ℝ) + 1 + (a + 1) = (n : ℝ) + 1 + a + 1 by ring,
-    show (n : ℝ) + 1 + ((q : ℝ) - a - 1) = (n : ℝ) + 1 - a - 1 + q by ring]
-  have hpf : 1 / ((n : ℝ) + 1 + a + 1) + 1 / ((n : ℝ) + 1 - a - 1 + q) =
-      (2 * ((n : ℝ) + 1) + q) / (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) := by
-    rw [div_add_div 1 1 hd1.ne' hd2.ne']
-    congr 1
-    ring
-  calc
-    (-1 : ℝ) ^ n * (1 / ((n : ℝ) + 1 + a + 1)) * strideSignedSum q t (n + 1) +
-        (-1 : ℝ) ^ n * (1 / ((n : ℝ) + 1 - a - 1 + q)) * strideSignedSum q t (n + 1)
-        = (-1 : ℝ) ^ n * (1 / ((n : ℝ) + 1 + a + 1) + 1 / ((n : ℝ) + 1 - a - 1 + q)) *
-            strideSignedSum q t (n + 1) := by ring
-    _ = (-1 : ℝ) ^ n * (2 * ((n : ℝ) + 1) + q) /
-          (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) *
-            strideSignedSum q t (n + 1) := by rw [hpf]; ring
+  rw [← add_mul, ← mul_add, stride_partial_fraction hq ha ha' n, mul_div_assoc]
 
 
 /-- **Non-absolute convergence of the signed-stride digamma series.** Under the hypotheses of
@@ -530,16 +508,13 @@ public theorem not_summable_norm_strideSignedSum_digamma (q t : ℕ) (hq : 0 < q
     have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
     have hd1 : 0 < (n : ℝ) + 1 + a + 1 := by linarith
     have hd2 : 0 < (n : ℝ) + 1 - a - 1 + q := by linarith
-    have hpf : (2 * ((n : ℝ) + 1) + q) /
-        (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) =
-        1 / ((n : ℝ) + 1 + a + 1) + 1 / ((n : ℝ) + 1 - a - 1 + q) := by
-      rw [div_add_div 1 1 hd1.ne' hd2.ne']
-      congr 1
-      ring
+    have hpf := stride_partial_fraction hq ha ha' n
+    rw [← add_assoc, show (n : ℝ) + 1 + ((q : ℝ) - a - 1) = (n : ℝ) + 1 - a - 1 + q by ring]
+      at hpf
     have hrat_ge : (1 / 3 : ℝ) * ((n : ℝ) + 1)⁻¹ ≤
         (2 * ((n : ℝ) + 1) + q) /
           (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) := by
-      rw [hpf]
+      rw [← hpf]
       have h1 : (1 / 3 : ℝ) * ((n : ℝ) + 1)⁻¹ ≤ 1 / ((n : ℝ) + 1 + a + 1) := by
         rw [one_div_mul_eq_div, div_eq_mul_inv, one_div, ← mul_inv]
         exact inv_anti₀ hd1 (by linarith)
@@ -590,8 +565,8 @@ public theorem summable_norm_strideSignedSum_digamma_rhs (q t : ℕ) (hq : 0 < q
       (Complex.digamma (((n : ℂ) + 1 - a - 1 + 2 * q) / (2 * q)) -
         Complex.digamma (((n : ℂ) + 1 - a - 1 + q) / (2 * q)))‖) := by
   have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
-  have h1 := summable_norm_strideSigned_reciprocal q t hq ht (a + 1) (by linarith)
-  have h2 := summable_norm_strideSigned_reciprocal q t hq ht ((q : ℝ) - a - 1) (by linarith)
+  have h1 := (tendsto_strideSigned_reciprocal q t hq ht (a + 1) (by linarith)).2
+  have h2 := (tendsto_strideSigned_reciprocal q t hq ht ((q : ℝ) - a - 1) (by linarith)).2
   have h₁ (x : ℂ) : x + ((a : ℂ) + 1) = x + a + 1 := by ring
   have h₂ (x : ℂ) : x + ((q : ℂ) - a - 1) = x - a - 1 + q := by ring
   have h₃ (x : ℂ) : x - a - 1 + (q : ℂ) + q = x - a - 1 + 2 * q := by ring
@@ -633,127 +608,20 @@ public theorem tendsto_strideSums_digamma_odd (q t : ℕ) (hq : 0 < q) (ht : 0 <
           (Complex.digamma ((2 * ((n : ℂ) + 1) - a - 2 + 2 * q) / (2 * q)) -
             Complex.digamma ((2 * ((n : ℂ) + 1) - a - 2 + q) / (2 * q)))) / (2 * q))) := by
   have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
-  have hA1 := tendsto_strideAlternating_reciprocal q t hq ht (a + 1) (by linarith)
-  have hA2 := tendsto_strideAlternating_reciprocal q t hq ht ((q : ℝ) - a - 1) (by linarith)
-  have hS1 := tendsto_strideSigned_reciprocal q t hq ht (a + 1) (by linarith)
-  have hS2 := tendsto_strideSigned_reciprocal q t hq ht ((q : ℝ) - a - 1) (by linarith)
-  have hsum := ((hA1.1.add hA2.1).add (hS1.1.add hS2.1)).div_const (2 : ℂ)
-  have hlim_eq :
-      (((∑' n : ℕ, 1 / ((n : ℂ) + 1) ^ t *
-            (Complex.digamma (((n : ℂ) + 1 + ↑(a + 1) + q) / (2 * q)) -
-              Complex.digamma (((n : ℂ) + 1 + ↑(a + 1)) / (2 * q)))) / (2 * q) +
-          (∑' n : ℕ, 1 / ((n : ℂ) + 1) ^ t *
-            (Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1) + q) / (2 * q)) -
-              Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1)) / (2 * q)))) / (2 * q)) +
-        ((∑' n : ℕ, (-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
-            (Complex.digamma (((n : ℂ) + 1 + ↑(a + 1) + q) / (2 * q)) -
-              Complex.digamma (((n : ℂ) + 1 + ↑(a + 1)) / (2 * q)))) / (2 * q) +
-          (∑' n : ℕ, (-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
-            (Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1) + q) / (2 * q)) -
-              Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1)) / (2 * q)))) / (2 * q))) / 2 =
-      (∑' n : ℕ, 1 / (2 * ((n : ℂ) + 1) - 1) ^ t *
-          (Complex.digamma ((2 * ((n : ℂ) + 1) + a + q) / (2 * q)) -
-            Complex.digamma ((2 * ((n : ℂ) + 1) + a) / (2 * q)))) / (2 * q) +
-        (∑' n : ℕ, 1 / (2 * ((n : ℂ) + 1) - 1) ^ t *
-          (Complex.digamma ((2 * ((n : ℂ) + 1) - a - 2 + 2 * q) / (2 * q)) -
-            Complex.digamma ((2 * ((n : ℂ) + 1) - a - 2 + q) / (2 * q)))) / (2 * q) := by
-    have havg1 :
-        ((∑' n : ℕ, 1 / ((n : ℂ) + 1) ^ t *
-            (Complex.digamma (((n : ℂ) + 1 + ↑(a + 1) + q) / (2 * q)) -
-              Complex.digamma (((n : ℂ) + 1 + ↑(a + 1)) / (2 * q)))) +
-          ∑' n : ℕ, (-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
-            (Complex.digamma (((n : ℂ) + 1 + ↑(a + 1) + q) / (2 * q)) -
-              Complex.digamma (((n : ℂ) + 1 + ↑(a + 1)) / (2 * q)))) / 2 =
-        ∑' k : ℕ, 1 / (2 * ((k : ℂ) + 1) - 1) ^ t *
-          (Complex.digamma ((2 * ((k : ℂ) + 1) + a + q) / (2 * q)) -
-            Complex.digamma ((2 * ((k : ℂ) + 1) + a) / (2 * q))) := by
-      have hS1' : Summable (fun n : ℕ ↦ (-1 : ℂ) ^ n * (1 / ((n : ℂ) + 1) ^ t *
-          (Complex.digamma (((n : ℂ) + 1 + ↑(a + 1) + q) / (2 * q)) -
-            Complex.digamma (((n : ℂ) + 1 + ↑(a + 1)) / (2 * q))))) :=
-        hS1.2.congr fun n ↦ by ring
-      have hev := tsum_add_neg_one_pow_div_two_complex hA1.2 hS1'
-      have hcongr :
-          (∑' n : ℕ, (-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
-            (Complex.digamma (((n : ℂ) + 1 + ↑(a + 1) + q) / (2 * q)) -
-              Complex.digamma (((n : ℂ) + 1 + ↑(a + 1)) / (2 * q)))) =
-          ∑' n : ℕ, (-1 : ℂ) ^ n * (1 / ((n : ℂ) + 1) ^ t *
-            (Complex.digamma (((n : ℂ) + 1 + ↑(a + 1) + q) / (2 * q)) -
-              Complex.digamma (((n : ℂ) + 1 + ↑(a + 1)) / (2 * q)))) :=
-        tsum_congr fun n ↦ by ring
-      rw [hcongr, hev]
-      refine tsum_congr fun k ↦ ?_
-      push_cast
-      have h1 : (2 : ℂ) * (k : ℂ) + 1 = 2 * ((k : ℂ) + 1) - 1 := by ring
-      have h2 : (2 : ℂ) * (k : ℂ) + 1 + (a + 1) + q = 2 * ((k : ℂ) + 1) + a + q := by ring
-      have h3 : (2 : ℂ) * (k : ℂ) + 1 + (a + 1) = 2 * ((k : ℂ) + 1) + a := by ring
-      rw [h2, h3, h1]
-    have havg2 :
-        ((∑' n : ℕ, 1 / ((n : ℂ) + 1) ^ t *
-            (Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1) + q) / (2 * q)) -
-              Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1)) / (2 * q)))) +
-          ∑' n : ℕ, (-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
-            (Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1) + q) / (2 * q)) -
-              Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1)) / (2 * q)))) / 2 =
-        ∑' k : ℕ, 1 / (2 * ((k : ℂ) + 1) - 1) ^ t *
-          (Complex.digamma ((2 * ((k : ℂ) + 1) - a - 2 + 2 * q) / (2 * q)) -
-            Complex.digamma ((2 * ((k : ℂ) + 1) - a - 2 + q) / (2 * q))) := by
-      have hS2' : Summable (fun n : ℕ ↦ (-1 : ℂ) ^ n * (1 / ((n : ℂ) + 1) ^ t *
-          (Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1) + q) / (2 * q)) -
-            Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1)) / (2 * q))))) :=
-        hS2.2.congr fun n ↦ by ring
-      have hev := tsum_add_neg_one_pow_div_two_complex hA2.2 hS2'
-      have hcongr :
-          (∑' n : ℕ, (-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
-            (Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1) + q) / (2 * q)) -
-              Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1)) / (2 * q)))) =
-          ∑' n : ℕ, (-1 : ℂ) ^ n * (1 / ((n : ℂ) + 1) ^ t *
-            (Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1) + q) / (2 * q)) -
-              Complex.digamma (((n : ℂ) + 1 + ↑((q : ℝ) - a - 1)) / (2 * q)))) :=
-        tsum_congr fun n ↦ by ring
-      rw [hcongr, hev]
-      refine tsum_congr fun k ↦ ?_
-      push_cast
-      have h1 : (2 : ℂ) * (k : ℂ) + 1 = 2 * ((k : ℂ) + 1) - 1 := by ring
-      have h2 : (2 : ℂ) * (k : ℂ) + 1 + ((q : ℂ) - a - 1) + q =
-          2 * ((k : ℂ) + 1) - a - 2 + 2 * q := by ring
-      have h3 : (2 : ℂ) * (k : ℂ) + 1 + ((q : ℂ) - a - 1) =
-          2 * ((k : ℂ) + 1) - a - 2 + q := by ring
-      rw [h2, h3, h1]
-    rw [← havg1, ← havg2]
-    ring
-  rw [hlim_eq] at hsum
+  have hsum := (tendsto_strideSums_reciprocal hq ht (a + 1) (by linarith)).add
+    (tendsto_strideSums_reciprocal hq ht ((q : ℝ) - a - 1) (by linarith))
+  have h₁ (x : ℂ) : x - 1 + ((a : ℂ) + 1) = x + a := by ring
+  have h₂ (x : ℂ) : x - 1 + ((q : ℂ) - a - 1) = x - a - 2 + q := by ring
+  have h₃ (x : ℂ) : x - a - 2 + (q : ℂ) + q = x - a - 2 + 2 * q := by ring
+  simp only [Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_one,
+    Complex.ofReal_natCast, h₁, h₂, h₃] at hsum
   refine hsum.congr fun N ↦ ?_
-  have h2 : (2 : ℂ) = ((2 : ℝ) : ℂ) := by norm_num
-  rw [h2, ← Complex.ofReal_add, ← Complex.ofReal_add, ← Complex.ofReal_add,
-    ← Complex.ofReal_div]
+  rw [← Complex.ofReal_add, ← sum_add_distrib]
   congr 1
-  rw [← sum_add_distrib, ← sum_add_distrib, ← sum_add_distrib, sum_div]
   refine sum_congr rfl fun n _ ↦ ?_
-  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hd1 : 0 < (n : ℝ) + 1 + a + 1 := by linarith
-  have hd2 : 0 < (n : ℝ) + 1 - a - 1 + q := by linarith
-  rw [show (n : ℝ) + 1 + (a + 1) = (n : ℝ) + 1 + a + 1 by ring,
-    show (n : ℝ) + 1 + ((q : ℝ) - a - 1) = (n : ℝ) + 1 - a - 1 + q by ring]
-  have hpf : 1 / ((n : ℝ) + 1 + a + 1) + 1 / ((n : ℝ) + 1 - a - 1 + q) =
-      (2 * ((n : ℝ) + 1) + q) / (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) := by
-    rw [div_add_div 1 1 hd1.ne' hd2.ne']
-    congr 1
-    ring
-  calc
-    (1 / ((n : ℝ) + 1 + a + 1) * strideAlternatingSum q t (n + 1) +
-        1 / ((n : ℝ) + 1 - a - 1 + q) * strideAlternatingSum q t (n + 1) +
-        ((-1 : ℝ) ^ n * (1 / ((n : ℝ) + 1 + a + 1)) * strideSignedSum q t (n + 1) +
-          (-1 : ℝ) ^ n * (1 / ((n : ℝ) + 1 - a - 1 + q)) * strideSignedSum q t (n + 1))) / 2
-        = (1 / ((n : ℝ) + 1 + a + 1) + 1 / ((n : ℝ) + 1 - a - 1 + q)) / 2 *
-            (strideAlternatingSum q t (n + 1) +
-              (-1 : ℝ) ^ n * strideSignedSum q t (n + 1)) := by ring
-    _ = (2 * ((n : ℝ) + 1) + q) /
-          (2 * (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q))) *
-            (strideAlternatingSum q t (n + 1) +
-              (-1 : ℝ) ^ n * strideSignedSum q t (n + 1)) := by
-      rw [hpf]
-      simp only [div_eq_mul_inv, mul_inv_rev]
-      ring
+  rw [← add_div, ← add_mul, stride_partial_fraction hq ha ha' n]
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
 
 /-- **Stride series for the Dirichlet lambda function.** Let $q, t \ge 1$ be integers, and let
 $S_{q,t}(n)$ denote the alternating stride sum and $T_{q,t}(n)$ the signed stride sum. Then the
@@ -778,12 +646,8 @@ public theorem tendsto_strideSums_dirichletLambda (q t : ℕ) (hq : 0 < q)
       atTop (𝓝 (∑' n : ℕ, 1 / (2 * (n : ℝ) + 1) ^ (t + 1))) := by
   have hs0 : Summable (fun n : ℕ ↦ 1 / (n : ℝ) ^ (t + 1)) :=
     Real.summable_one_div_nat_pow.mpr (by omega)
-  have hs : Summable (fun n : ℕ ↦ 1 / ((n : ℝ) + 1) ^ (t + 1)) := by
-    simpa only [Nat.cast_add, Nat.cast_one] using (summable_nat_add_iff 1).mpr hs0
-  have hs_alt : Summable (fun n : ℕ ↦ (-1 : ℝ) ^ n * (1 / ((n : ℝ) + 1) ^ (t + 1))) :=
-    hs.of_norm_bounded fun n ↦ by
-      rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul,
-        Real.norm_of_nonneg (by positivity)]
+  have hs := summable_shifted_pseries (show 1 < t + 1 by omega)
+  have hs_alt := summable_signed_shifted_pseries (show 1 < t + 1 by omega)
   have hzeta_re : (riemannZeta ((t : ℂ) + 1)).re = ∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ (t + 1) := by
     have hsc0 : Summable (fun n : ℕ ↦ 1 / (n : ℂ) ^ (t + 1)) := by
       simpa using Complex.summable_ofReal.mpr hs0
@@ -805,10 +669,7 @@ public theorem tendsto_strideSums_dirichletLambda (q t : ℕ) (hq : 0 < q)
   have hlim : ((∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ (t + 1)) +
         ∑' n : ℕ, (-1 : ℝ) ^ n / ((n : ℝ) + 1) ^ (t + 1)) / 2 =
       ∑' n : ℕ, 1 / (2 * (n : ℝ) + 1) ^ (t + 1) := by
-    have hcongr : (∑' n : ℕ, (-1 : ℝ) ^ n / ((n : ℝ) + 1) ^ (t + 1)) =
-        ∑' n : ℕ, (-1 : ℝ) ^ n * (1 / ((n : ℝ) + 1) ^ (t + 1)) :=
-      tsum_congr fun n ↦ by ring
-    rw [hcongr, tsum_add_neg_one_pow_div_two_real hs hs_alt]
+    rw [tsum_add_neg_one_pow_div_two hs hs_alt (fun n ↦ by ring)]
     refine tsum_congr fun n ↦ ?_
     push_cast
     rfl
@@ -916,13 +777,7 @@ public theorem tendsto_strideSignedSum_dirichletEta_add (q t p : ℕ) (hq : 0 < 
         hlog.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).comp (tendsto_add_atTop_nat 1))
   have hboundary : Tendsto (fun N : ℕ ↦ ∑ j ∈ Finset.range q, f (N + j)) atTop (𝓝 0) := by
     simpa using tendsto_finsetSum (Finset.range q) (fun j _ ↦ hf.comp (tendsto_add_atTop_nat j))
-  have hgAbs : Summable (fun n : ℕ ↦ 1 / ((n : ℝ) + 1) ^ (p + t + 1)) := by
-    simpa only [Nat.cast_add, Nat.cast_one] using (summable_nat_add_iff 1).mpr
-      (Real.summable_one_div_nat_pow.mpr (show 1 < p + t + 1 by omega))
-  have hg : Summable g := hgAbs.of_norm_bounded fun n ↦ by
-    dsimp only [g]
-    rw [norm_div, norm_pow, norm_pow, norm_neg, norm_one, one_pow,
-      Real.norm_of_nonneg (by positivity)]
+  have hg : Summable g := summable_signed_shifted_pseries (show 1 < p + t + 1 by omega)
   have hlim := (hg.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat q)).sub hboundary
   simp only [sub_zero] at hlim
   exact hlim.congr fun N ↦ (hfin N).symm
