@@ -1,14 +1,18 @@
-# The workflow
+# From an ATLAS task to a merged pull request
 
-How a task becomes merged work, who takes each step, and where its rules are.
+<a id="the-workflow"></a>
+
+**Each change has an author who writes it, an independent reviewer who checks
+it and a maintainer who merges it.** The diagram shows who acts at each step; the
+table links each step's rules.
 
 ```mermaid
 flowchart TD
   pick["Author: Pick"] --> claim["Author: Claim<br/>in-work"] --> work["Author: Work"] --> handin["Author: Hand it in<br/>awaiting-review"]
   handin --> rclaim["Reviewer: Pick and claim<br/>ongoing-review"] --> review["Reviewer: Review"] --> post{"Reviewer: Post"}
-  post -->|"change requested<br/>awaiting-author"| fix["Author: Get it approved"]
+  post -->|"change requested<br/>awaiting-author"| fix["Author: Answer the review"]
   fix -->|"reply or new head"| review
-  post -->|"approval that counts, a guard run<br/>ready-to-merge"| land["Merger: Land it<br/>merging"]
+  post -->|"approval that counts, a guard run<br/>ready-to-merge"| land["Maintainer: Land it<br/>merging"]
   land -->|"dropped, author needed"| fix
   land --> merged(("main"))
   merged -.->|"next task"| pick
@@ -28,14 +32,14 @@ usually enters there.
 | --- | --- |
 | Pick | [Picking a task](picking-work.md#picking-a-task) |
 | Claim | [Claim the work you start](picking-work.md#claim-the-work-you-start) |
-| Work | [Working on a PR](working.md), [Sources](sources.md), [Code style](code-style.md) |
+| Work | [Stating and proving a result](formalising.md), [Working on a PR](working.md), [Sources](sources.md), [Code style](code-style.md) |
 | Hand it in | [Handing it in](working.md#handing-it-in) |
 | Pick and claim | [Taking a review](reviewing.md#taking-a-review) |
 | Review, Post | [Reviewing](reviewing.md), [Who may approve](../infra/merging.md#who-may-approve) |
-| Get it approved | [Answering reviews](working.md#answering-reviews) |
-| Land it | [How PRs merge](../infra/merging.md#how-prs-merge), [Merge tasks](../infra/merging.md#merge-tasks) |
+| Answer the review | [Answering reviews](working.md#answering-reviews) |
+| Land it | [How PRs merge](../infra/merging.md#how-prs-merge) |
 
-Every change goes through an ordinary GitHub PR. For work held
+To contribute through GitHub, open an ordinary PR. For work held
 before one opens, see [Claim the work you start](picking-work.md#claim-the-work-you-start).
 
 ## Stay with it until it merges
@@ -65,37 +69,41 @@ before one opens, see [Claim the work you start](picking-work.md#claim-the-work-
 
 ## Who may do what, by area
 
-The areas are those of `.github/merge-areas.json`
-([Merge tasks](../infra/merging.md#merge-tasks)); an empty cell means as in
-every area. [`.github/CODEOWNERS`](../../.github/CODEOWNERS) names whose
-approval each path needs.
+[`.github/merge-areas.json`](../../.github/merge-areas.json) says which paths are in each
+area; an empty cell means as in every area. [`.github/CODEOWNERS`](../../.github/CODEOWNERS)
+names whose approval each path needs.
 
-| Area | Author | Reviewer | Merger, who runs a merge task | Maintainer |
-| --- | --- | --- | --- | --- |
-| every area, including `docs`, `autoform`, `web` and `other` | [picks and claims](picking-work.md#picking-a-task) | reviews; [whose approval counts](../infra/merging.md#who-may-approve) | [queues under its merge task, or lists it for the core maintainers](../../.agents/skills/atlas-merge-task/SKILL.md) | [lands through the maintainers' publishing account](../infra/merging.md#how-prs-merge) |
-| `lean` | [Lean PRs](working.md#lean-pull-requests-and-graph-pull-requests) | | | moves the pins ([version bumps](../infra/version-bumps.md)) |
-| `graph` | [graph PRs](working.md#graph-prs) | | | [graph-sync batches](../graph/maintaining.md#graph-sync-batches) |
-| `workflows`, `skills` | [Fleet tooling changes](../../CONTRIBUTING.md#ways-to-help) | [protected paths](../infra/merge-checks.md#before-a-pull-request-joins-a-batch) | | |
-| `scripts` | [Fleet tooling changes](../../CONTRIBUTING.md#ways-to-help) | | | |
+| Area | Author | Reviewer | Maintainer |
+| --- | --- | --- | --- |
+| every area, including `docs`, `autoform`, `web` and `other` | [picks and claims](picking-work.md#picking-a-task) | reviews; [whose approval counts](../infra/merging.md#who-may-approve) | [lands approved PRs](../infra/merging.md#how-prs-merge) |
+| `lean` | [Lean PRs](working.md#lean-pull-requests-and-graph-pull-requests) | | moves the pins ([version bumps](../infra/version-bumps.md)) |
+| `graph` | [graph PRs](working.md#graph-prs) | | [graph-sync batches](../graph/maintaining.md#graph-sync-batches) |
+| `workflows`, `skills` | [Tooling changes](../../CONTRIBUTING.md#ways-to-help) | also needs [an approval from one of the path's owners](../infra/merging.md#how-prs-merge) | |
+| `scripts` | [Tooling changes](../../CONTRIBUTING.md#ways-to-help) | | |
 
 ## Commands
 
-Run the Python ones from a clean checkout of upstream `main`, and set
-`GH_REPO=facebookresearch/atlas-lean` for `gh`. These read and change nothing:
+Run the Python commands from a clean checkout of upstream `main`. They read the published
+work data and change nothing. `--mine` needs your login, from a token or `--login`:
 
 ```sh
 python3 scripts/graph/next_task.py --json      # pick (Picking a task)
 python3 scripts/graph/next_task.py --mine      # what waits on you (Stages)
-python3 scripts/graph/next_task.py --merge     # merger: area holders, a snapshot (Merge tasks)
 ```
 
-These write, each to one PR `N`: your draft or the one you review.
-`HEAD_REF` is your pushed topic branch (`LOGIN:BRANCH` from a fork),
-`CLAIM_LINE` the [claim line](picking-work.md#claim-the-work-you-start) and
-`TITLE` the PR's title.
+The `gh` commands change a pull request, so set `GH_REPO=facebookresearch/atlas-lean`
+first. They are separate steps, not a sequence: an author opens a draft and later marks it
+ready, and an [independent reviewer](reviewing.md#taking-a-review) claims the review of
+someone else's PR. `N` is the PR's number, `HEAD_REF` your pushed topic branch
+(`LOGIN:BRANCH` from a fork; run the [public-references check](working.md#public-references)
+before its first push), `CLAIM_LINE` the
+[claim line](picking-work.md#claim-the-work-you-start) and `TITLE` the PR's title.
 
 ```sh
-gh pr create --draft --base main --head "$HEAD_REF" --title "$TITLE" --body "$CLAIM_LINE"   # claim
-gh pr ready N                                  # hand it in
-gh pr comment N --body "Review claim"          # claim a review
+# Author: claim the task
+gh pr create --draft --base main --head "$HEAD_REF" --title "$TITLE" --body "$CLAIM_LINE"
+# Author: hand it in
+gh pr ready N
+# Reviewer: claim the review
+gh pr comment N --body "Review claim"
 ```

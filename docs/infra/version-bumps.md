@@ -1,8 +1,11 @@
 # Lean and Mathlib bumps
 
-A maintainer moves Lean, Mathlib, CSLib and Physlib together to the next final
-release `vX.Y.Z` all four have tagged, never a release candidate. The new pins
-miss `ci.yml`'s cache: the first CI build is cold and can approach its
+ATLAS builds on fixed versions of Lean, Mathlib, CSLib and Physlib. In a *bump*, a maintainer
+moves all four together to the next final release `vX.Y.Z` they have all tagged, never a
+release candidate. To update your own pull request after one, go to
+[Contributors and agents](#contributors-and-agents); the rest is for the bump's owner.
+
+The new pins miss `ci.yml`'s cache: the first CI build is cold and can approach its
 360-minute limit. Changes on `main` can conflict or fail on the new toolchain.
 
 ## Who
@@ -19,9 +22,11 @@ the PR draft or hold a change request until step 6 so it cannot land early.
 2. **Pre-land compatible fixes** (explicit arguments, qualified names, binder
    type ascriptions, `noncomputable`) as ordinary PRs to `main` to shrink the
    bump diff.
-3. **Open the bump** once every pinned dependency tags `vX.Y.Z`. Commit the output of
-   `python3 scripts/bump/pinned_bump.py prepare vX.Y.Z` unchanged; put remaining
-   fixes in later commits. Follow the [Lean pull-request graph
+3. **Open the bump** once every pinned dependency tags `vX.Y.Z`, unless the
+   [weekly workflow](github-ci.md#when-each-workflow-runs) has already opened it. Its first
+   commit must be the unchanged output of
+   `python3 scripts/bump/pinned_bump.py prepare vX.Y.Z`; put remaining fixes in later commits.
+   Follow the [Lean pull-request graph
    rules](../contributing/working.md#say-how-a-pull-request-touches-the-graph),
    including Mathlib-credited rows.
 4. **Keep it close to `main`.** Merge `main` in, never rebase, so that the
@@ -50,7 +55,7 @@ the PR draft or hold a change request until step 6 so it cannot land early.
    `guard` (cold build, about 50 minutes) and leave the branch alone until it
    finishes (timeouts save checkpoints resumable only for the same head).
    Re-dispatch after each merge of `main`. Once a warm-up reports `Saved`,
-   re-run the bump's own CI. Dispatch last for the exact head that will land.
+   re-run the bump PR's required checks. Dispatch last for the exact head that will land.
 6. **Land** in a [maintainers' batch](merging.md#how-prs-merge) right after a
    merge of `main` whose required checks passed, once the final dispatch
    reports `Saved` or `Already warm` and the bump's required checks are green.
@@ -60,7 +65,12 @@ the PR draft or hold a change request until step 6 so it cannot land early.
 
 ## Contributors and agents
 
-While a bump awaits landing, build its head in a separate worktree; once
-merged, merge `main` into your branch and copy that build's `.lake`
-(`cp -a --reflink=auto`) so only changes rebuild. PRs whose CI ran before the
-bump must merge `main` and re-run CI before landing.
+While a bump awaits landing, you can build its head in a separate worktree. A worktree does
+not isolate it: unless the bump is your own, build it only
+[where no secret is reachable](../../.agents/skills/atlas-security/SKILL.md), or wait until it
+lands.
+
+Once it has merged, merge `main` into your branch. If you built the bump, copy that build's
+`.lake` (`cp -a --reflink=auto`) so only changes rebuild; otherwise
+[build your checkout](../using-atlas-lean.md#building-a-checkout) as usual. PRs whose CI ran
+before the bump must merge `main` and re-run CI before landing.

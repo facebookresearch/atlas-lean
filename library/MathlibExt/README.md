@@ -1,15 +1,13 @@
 # MathlibExt
 
-`MathlibExt` contains reusable, fully proved mathematics that is not yet in
-Mathlib.
+Reusable, fully proved mathematics missing from the version of Mathlib this project pins.
+Use Mathlib's subject folders and
+[style](../../docs/contributing/code-style.md#coding-style).
 
-Follow Mathlib's subject taxonomy, naming, namespace, documentation, and
-import style. Keep imports narrow and put tests, benchmarks, negative examples,
-and diagnostics in `MathlibExtTest`.
-
-Every module must be free of `sorry`, `sorryAx`, `admit`, custom axioms, and
-`native_decide`. It may use only Lean's standard logical axioms and must not
-import another project library.
-
-Mathlib code copied here ahead of the pinned Mathlib is listed in
+Tests, benchmarks, negative examples and diagnostics go in
+[`MathlibExtTest`](../tests/MathlibExtTest/README.md). Mathlib code copied here
+ahead of the pinned version keeps its credits and is listed in
 [BACKPORTS.md](BACKPORTS.md).
+
+[Library roles](../../docs/contributing/code-style.md#library-roles) says what
+belongs in each library and what it may import.

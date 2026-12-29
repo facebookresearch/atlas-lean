@@ -2,77 +2,55 @@
 
 ## Runtime contract
 
-`autoform_cli.runtime` projects the Markdown graph into the read-only, in-memory
-schema `autoform-runtime/v6`; the Markdown stays the authority, and Autoform
-never creates, synchronizes, or treats `graph.json` as an authority. A source
-target that is neither an http(s) link nor a path inside the blueprint, and a
-`mathlib_file` that is not a portable relative path, are left out of the
-projection ([Validation](validation-and-audit.md#validation) says how `check`
-reports them). Each v6 node carries `article_id`, `article_revision`, a nullable
-`catalog`, `informal_dependencies`, `assertions.statement_retracted`, and
-`status.assumes` and `status.waiting_on`, and the graph its `open_statements`
-policy. Temporary claims may fall back to an article's path-derived `id`, but
-durable execution records and routes must require `article_id` until the
-path-move migration is complete. Operational state is excluded from runtime
-snapshots and publication. Projection fails with
-`the article changed after the graph was loaded` when an article's bytes no
-longer match the digest recorded at load.
+`autoform_cli.runtime` gives Python code a read-only, in-memory copy of the graph,
+`autoform-runtime/v6`, with the fields of its `RuntimeGraph` and `RuntimeNode`. Autoform
+builds it from the articles and their [annotations](links.md), and never writes or
+trusts a `graph.json`. The copy leaves out operational state, a source target that is
+neither an http(s) link nor a path inside the blueprint, and a `mathlib_file` that is
+not a portable relative path.
+
+Building it fails with `the article changed after the graph was loaded` when an
+article's bytes are no longer the ones loaded. Durable records must name an
+article by its `article_id`; only a temporary claim may fall back to its `id`,
+which changes when it moves.
 
 ## Publication contract
 
-`autoform render` publishes the book, derived progress, and the bounded project,
-chapter, and nested-scope projections the book reads. Rendering never reads a
-`graph.json` or an operational queue; wiki references are also
-derived. Hidden files and directories are omitted. A `.autoform` directory and
-symlinks, credentials, logs, provider state, and agent/task state outside
-left-out folders fail the render rather than leak. Source and output directories
-must be disjoint. Render refuses a blueprint path that differs only in case from
-a file it writes at a fixed path ([the site page](site.md#files-render-writes)
-lists them), and two blueprint paths that differ only in case or Unicode form. A
-blueprint file at exactly `dependencies.json`, `javascripts/blueprint-dag.js` or
-`stylesheets/blueprint-dag.css`, a page MkDocs would publish where render writes
-its own, or a file spelled as one render writes but in another case, is left out
-of the site, with a warning unless it is the root `dependencies.md` or `structure.md`.
+`autoform render` writes the site source, a derived copy of the blueprint, from one read
+of it and one of the Lean sources, so the same inputs and Autoform give the same files.
 
-The search index and graph breadcrumbs may carry `reading_title` (`inline-parts-v1`):
-captured title text and publisher-derived text, code and marked TeX parts. Reading,
-breadcrumbs and search typeset supported parts with project macros; inventory math uses
-bounded viewer-owned jobs. Unsupported or failed/stalled math stays literal.
-A title with escapes and no math reads as its heading; relations and status are unchanged.
+Render leaves out hidden files and folders. A `.autoform` folder fails the render
+rather than leak, as do symbolic links, credentials, logs, provider state, and
+agent and task state outside the folders it leaves out. Render also refuses an
+output folder that overlaps the blueprint, and paths that differ only in case or
+Unicode form from each other or from
+[a file it writes](site.md#files-render-writes).
 
-Every render writes `publication.json`, schema `autoform-publication/v3`, with
-blueprint and Lean-source hashes (the latter empty when render reads no Lean
-file), Git ref, article and dependency counts, the site's file hashes, and
-available views (`project`, `chapter` and `full` name the old dependency pages).
-`autoform` gives the rendering Autoform's `version`, `commit` and `source`, best
-effort. `inventory` maps each blueprint path, a hidden, unpublished or top-level
-`templates/` folder (in `links/` too) as one key, to a site URL (`published`), a
-repository URL (`linked`) or a reason (`omitted`), over the verified commit's
-files (`basis` `commit`) or those render read (`capture`). It holds no timestamp
-or absolute path, so identical inputs and Autoform produce identical files.
-Render reads the blueprint and the Lean sources once each; an edit saved during
-a render waits for the next one.
+Every render writes `publication.json`, `autoform-publication/v3`, which holds no
+timestamp or absolute path:
 
-Repository links appear only when the Lean bytes match one locally available Git
-commit, recorded by its full object ID; a clean checkout Git converts still
-matches. Otherwise the render stays local, records no Git ref, and warns with
-the first mismatch. Links into the blueprint (an article's Markdown source;
-under `sources/`, a hidden note and any file but a note or an image) also need
-the blueprint's bytes in that commit; when they differ, render keeps only the
-code links and warns with the first mismatch, or, for a blueprint outside the
-repository or in a nested checkout, does the same without a warning. When render
-reads no Lean file, it records the Git ref only if the blueprint matches it.
+- `source_revision` and `lean_source_revision`: hashes of the blueprint and of
+  the Lean sources, the latter empty when none is read;
+- `git_ref`: the commit its repository links name, if any;
+- `nodes` and `dependencies`: their counts;
+- `coverage`: the [coverage table](blueprint-format.md#coverage)'s counts, hash
+  and `complete`;
+- `files`: the hash of each file in the site;
+- `views`: the available views;
+- `autoform`: the `version`, `commit` and `source` of the Autoform that ran, best
+  effort;
+- `inventory`: where each blueprint path went, to a site URL (`published`), a
+  repository URL (`linked`) or a reason (`omitted`), with a left-out folder as
+  one key. Its `basis` is `commit` over the verified commit's files, or
+  `capture` over those render read.
 
-Render replaces only an empty directory or a complete `autoform-publication/v2`
-or v3 site whose files match its inventory (`.DS_Store` and `._*` are ignored),
-and refuses anything else. A failed or refused render leaves the output as it
-was. The site is built in a hidden `.autoform-publication-*` directory beside
-the output (the repository root for `--output site-src`) and swapped in at once;
-renders into one parent directory take turns when it can be locked. A build
-directory a killed render leaves behind is covered by the setup ignore rules but
-may hold the previous site, so inspect it before deleting it. On filesystems
-without an atomic exchange the previous site is first renamed to
-`.autoform-publication-backup-<name>`, which the next render moves back if the
-swap died midway. On macOS `fsync` does not flush the drive's cache, so a power
-loss can still lose the newest site. Native Windows commits through the backup
-swap without a lock.
+Repository links appear only when the Lean bytes match a Git commit available
+locally, which they name by its full ID. Otherwise the site has none, and render
+warns with the first mismatch. Links to blueprint files also need the blueprint
+to match that commit. If render reads no Lean file, the blueprint alone decides.
+
+Render replaces only an empty folder or a complete `autoform-publication/v2` or
+v3 site whose files still match its `publication.json`. It builds the site in a
+hidden `.autoform-publication-*` folder beside the output and swaps it in whole,
+so a failed render changes nothing. A killed one may leave that folder behind.
+It can hold the previous site, so look before deleting it.

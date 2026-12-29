@@ -1,50 +1,62 @@
 # Repository scripts
 
-The scripts that check, build and maintain ATLAS. Run them from the repository root. Which checks a pull request must
-pass, which workflow runs each, and what a pull request skips: [GitHub CI](../docs/infra/github-ci.md).
+Run these from the repository root. [GitHub CI](../docs/infra/github-ci.md) says
+which checks a pull request must pass.
 
-| Path | What it holds | Entry points |
-| --- | --- | --- |
-| `check.sh` | the checks, as CI's `repository integrity` and `build` run them | `scripts/check.sh [preflight\|build]` |
-| `test_scripts.sh` | the script tests that need only the standard library | `bash scripts/test_scripts.sh` |
-| [`checks/`](checks/) | what `check.sh` runs, and the Public references check | `check_health.sh`, `check_diagnostics.sh`, `check_declaration_collisions.sh`, `check_axioms.sh`, `check_public_references.py` |
-| [`graph/`](graph/) | the graph's tools: the data files' reader and check, sync with the Lean, graph-sync batches, page, card and map checks, the task picker | `fragments.py`, `sync_wiki.py`, `graph_batch.py`, `check_pages.py`, `cards.py`, `card_moves.py`, `regroup_folder.py`, `next_task.py` |
-| [`landing/`](landing/) | landing pull requests: the queue's preflight, merge areas | `preflight.py`, `merge_areas.py`, `merged_list.py` |
-| [`bump/`](bump/) | Lean and Mathlib bumps | |
-| `ci_scope.py` | which of CI's checks a pull request needs | run by the workflows |
-| `check_copyright.py`, `check_lake_surface.py` | the copyright headers; the Lake surface and its pins | run by `check.sh` |
+## Check your changes
 
-The graph's data also sits here, read and written by path by the tools and CI: the card move ledger
-(`card-moves.jsonl` and `card-moves.d/`), `mathlib-moves.d/`, `mathgraph-map.jsonl` and `graph-batch-resolved.txt`.
-Rules: [the graph rules](../docs/graph/rules.md), [maintaining the graph](../docs/graph/maintaining.md) and
-[cards](../docs/graph/cards.md).
+Run one of these:
+
+```sh
+scripts/check.sh preflight   # quick checks, no Lean build
+scripts/check.sh build       # builds, then audits the libraries; takes over 16 GB of memory
+scripts/check.sh             # both
+```
+
+With less memory, put `ATLAS_DECLARATION_COLLISIONS=bounded` before the command. The check for
+names declared twice then runs in parts, as in CI for merge groups, instead of loading every
+module at once.
+
+By default, every check runs and every failure is reported. To change a run:
+
+- `ATLAS_CHECK_FAIL_FAST=1` stops at the first failing check, as CI does for merge
+  groups.
+- `ATLAS_AUDIT_WORKERS=N` audits N batches of modules at once. By default, as many
+  run as the memory holds at 6 GiB each.
+
+`ATLAS_TOOL_TESTS=skip` is for CI's path selection (`ci_scope.py`), not for local
+runs.
+
+## Test a script
+
+Each script's tests sit beside it, in `test_<name>.py`.
+
+```sh
+# All the tests that need only the standard library
+bash scripts/test_scripts.sh
+
+# One file
+python3 -m unittest discover -s scripts/graph -p test_fragments.py
+
+# One file that needs AutoformBot, as most graph tests do
+uv run --locked --project autoform python -m unittest scripts.graph.test_sync_wiki
+```
+
+## Guides to each folder
+
+- `checks/`: what `check.sh` runs, and the
+  [public references](../docs/contributing/working.md#public-references) scan to
+  run before each push.
+- `graph/`: [maintaining the graph](../docs/graph/maintaining.md) and
+  [picking work](../docs/contributing/picking-work.md).
+- `landing/`: the maintainers' tools for [merging pull requests](../docs/infra/merging.md).
+- `bump/`: [Lean and Mathlib bumps](../docs/infra/version-bumps.md).
+
+The data files beside these folders are the graph's. Tools and CI read and write
+them by path: change them only as [the graph's data](../docs/graph/data.md) and
+[maintaining the graph](../docs/graph/maintaining.md) say.
 
 ## Temporary shims
 
-`card_moves.py` and `cards.py`, at the root of `scripts/`, run `graph/card_moves.py` and `graph/cards.py` with the same
-arguments, for callers that still use these paths. New code uses the new paths; the two shims go in a later
-change.
-
-## Running the checks
-
-`scripts/check.sh preflight` runs the quick checks: the layout, the shell syntax of every script, `test_scripts.sh`,
-the library policy (`checks/check_health.sh`), the import policy (`checks/import_policy.py`) and the copyright
-headers. `scripts/check.sh build` builds the libraries,
-then checks their compiler diagnostics, that all their modules load together, and the compiled trust and dependency
-policy. With no argument, it runs both. Every check runs and every failure is reported.
-
-| Variable | Effect |
-| --- | --- |
-| `ATLAS_CHECK_FAIL_FAST=1` | `check.sh` stops at the first failing check; CI sets it for merge groups |
-| `ATLAS_TOOL_TESTS=skip` | `test_scripts.sh` leaves out its tool test suites; CI sets it when `ci_scope.py` says a pull request cannot affect them |
-| `ATLAS_AUDIT_WORKERS=N` | the compiled audit runs N batches at once; by default, as many as the memory holds at 6 GiB each |
-
-When the collision check fails, two modules that never import each other declare the same name. Keep one declaration
-and import its module where the other was used, or make a declaration that only its own test file uses `private`.
-
-## Tests
-
-Each script's tests sit beside it, as `test_<name>.py`; one file runs with
-`python3 -m unittest discover -s scripts/<folder> -p test_<name>.py`. The graph tests need AutoformBot (`autoform/`,
-in its locked environment: `uv run --locked --project autoform`); CI's `check the graph` runs them from the root, as
-`python -m unittest scripts.graph.test_sync_wiki` and so on.
+`cards.py` and `card_moves.py` here only run their namesakes in `graph/`. Use the
+`graph/` paths.

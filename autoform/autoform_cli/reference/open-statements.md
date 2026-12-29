@@ -3,41 +3,37 @@
 ## Open statements
 
 By default a project runs the strict policy: CI rejects every `sorry`, so a
-theorem's statement lands only with its proof, and a statement waits until the
-proof's prerequisites are proved. `open_statements: allowed` in
-`roadmap/README.md` lets a theorem's statement land with a `sorry` proof. Such
-an article, a theorem whose statement is formalized and whose proof is not, is
-an open statement; CI audits it only through the declarations its `lean:` names.
-A proof that uses open statements compiles and records `proof: formalized`, but
-is reported as conditionally proved, never fully proved. Status, `work`, and the
-site derive that from the Markdown dependencies and CI from what the Lean uses,
-so CI can print `sorry-free` for an article the site shows as conditional. CI is
-never the looser of the two: a Lean reach the Markdown does not declare fails.
+theorem's statement lands only with its proof. `open_statements: allowed` in
+`roadmap/README.md` lets it land with a `sorry` proof instead. Such a theorem,
+stated but not proved, is an open statement.
 
-State every theorem as a `theorem` with a `sorry` proof, not with
-`theorem_wanted` or `proof_wanted`. A dependent can cite the `sorry` proof, but
-not a wanted placeholder: `theorem_wanted foo : T` declares a private `def` of
-type `ProofWanted T`, not a theorem of `T`. Readiness still counts a
-prerequisite that records `statement: formalized` against a wanted target as
-stated, so restate or prove such a prerequisite before a dependent cites it.
+A proof that uses one compiles and records `proof: formalized`, but is reported
+as conditionally proved, never fully proved. Status, `work` and the site derive
+this from the Markdown dependencies, and CI from what the Lean uses. So CI may
+print `sorry-free` for an article the site shows as conditional, but it fails
+when the Lean reaches an open statement the Markdown does not declare.
 
-What is open:
+Write an open statement as a `theorem` whose whole proof is `sorry`. In the article's
+[annotation](links.md), give the theorem's Lean name and set `status` to `stated`, so that CI
+expects its `sorry`. CI rejects one anywhere else: in the theorem's type, a helper, a
+definition, a `where` clause, one case of a recursive proof, or code from outside the root
+package. `lake build --wfail` and `warningAsError` cannot be combined with open statements.
 
-- A retracted theorem (`statement: retracted`) stays open, `sorry` or not,
-  until Formalize restates and proves it or the marker and `lean:` are removed.
-- A theorem never stated is not open even with `lean:`; CI rejects its `sorry`.
-- A definition is never open: CI rejects a `sorry` in it, and its statement
-  phase waits until its proof prerequisites are stated. What rests on a
-  retracted definition assumes the open statements its body reaches.
-- A module catalog is never open, even while pending: CI rejects a `sorry` in
-  a declaration only it lists and nothing assumes it, though what rests on one
-  with `lean:` assumes the open statements its own dependencies reach.
+Do not use `theorem_wanted` or `proof_wanted`: each declares a private
+placeholder, which no dependent can cite. Readiness still counts an article that
+records `statement: formalized` against one as stated, so restate or prove it
+before a dependent cites it.
 
-Turn the policy back off only once no open statement remains: strict status
-shows a proof resting on one as proved, not conditional.
+What counts as open:
 
-Write an open statement's proof as exactly `sorry`: never in its type, a helper,
-a definition or a `where` clause, never inherited from outside the root package,
-and never as one case of a recursive proof, since Lean-generated auxiliaries
-count as helpers. `lake build --wfail` and `warningAsError` cannot be combined
-with open statements.
+- A retracted theorem (`statement: retracted`) stays open, `sorry` or not, until
+  it is restated and proved, or its status and `lean` name are removed.
+- A theorem never stated is not open, even with a `lean` name, so CI rejects its
+  `sorry`.
+- A definition or a module catalog is never open: CI rejects a `sorry` in a
+  definition, or in a declaration only a catalog lists. What rests on a
+  retracted definition, or on a catalog with `lean` names, assumes the open
+  statements that one reaches.
+
+Turn the policy off only once no open statement remains, since strict status
+shows a proof that rests on one as proved.

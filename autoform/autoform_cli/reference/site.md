@@ -1,91 +1,71 @@
 # The published site
 
-What `render` publishes. The [CLI reference](../README.md#publishing) gives the
-commands.
+`autoform render` turns a blueprint into the source of a website, which MkDocs then builds.
+This page says what the website holds. The [CLI reference](../README.md#publishing) gives
+the commands, and the
+[publication contract](runtime-and-publication.md#publication-contract) says which inputs
+render refuses and when it replaces an existing site.
 
 ## Rendered pages
 
-`dependencies.md` and old pages under `dependencies/` redirect to the matching
-book page, keeping the address's fragment when JavaScript runs; `structure.md`
-links the book. `dependencies.json` and the payloads under `dependencies/`, such
-as the index `dependencies/index.json`, are internal; their schemas may change.
-`dependencies/map/` is a standalone page: one zoomable map of the project, which
-loads `dependencies/map/data/` level by level and shows each result's statement
-from its article and, on a click, its local graph. A formal statement links to
-its canonical article or containing chapter card; legacy `#node=<id>`, view and
-filter links redirect there, not to a second viewer. A `lean:` declaration
-resolving to a repository permalink gets a source link; a catalog's Lean row
-shows its first eight names and counts the rest. Render percent-encodes each
-link it writes from file and folder names, such as the book's dependency links;
-a Markdown link it moves keeps its decoded spelling and starts with `./` when
-its first segment holds a colon, so no name can make a `javascript:` URL.
+A statement appears on its chapter's page, with a source link for each `lean`
+name when the site links the repository. `dependencies/map/` is one zoomable map
+of the project, which shows a result's statement and, on a click, its local
+graph. The old dependency pages redirect to the book. `dependencies.json` and
+the data under `dependencies/` are internal, and their schemas may change.
 
-Authored Mermaid is supported in the vault and book, drawn in strict mode with
-plain-text labels and loaded only on a page that has one: click callbacks and
-HTML in labels do not work, links to URLs do. Point `mkdocs.yml` at
-`docs_dir: site-src` and enable `md_in_html` and a `pymdownx.superfences`
-mermaid fence (see the [setup template](../templates/mkdocs.yml)); list the
-generated `javascripts/blueprint-mermaid.js`, not the Mermaid library. The
-[publication contract](runtime-and-publication.md#publication-contract) gives
-the schema and when render replaces an earlier site.
+Mermaid diagrams are drawn in strict mode with plain-text labels: links to URLs
+work, but click callbacks and HTML labels do not.
+
+`mkdocs.yml` needs `docs_dir: site-src`, `md_in_html`, a `pymdownx.superfences` mermaid
+fence, and render's `javascripts/mathjax.js` and `javascripts/blueprint-mermaid.js` in place
+of the libraries they load. The [setup template](../templates/mkdocs.yml) has them all.
 
 ## Files render writes
 
-`render` writes `javascripts/mathjax.js`, `stylesheets/blueprint.css`,
-`javascripts/blueprint-mermaid.js`, `javascripts/blueprint-dag.js`,
-`stylesheets/blueprint-dag.css`, `javascripts/project-map.js`,
-`stylesheets/project-map.css`, `assets/autoform.svg`, `SUMMARY.md`,
-`structure.md`, `publication.json`, `dependencies.md`, `dependencies.json`, the
-`dependencies/` pages, and the chapter pages it consolidates, over the vault's
-copies. A directory holding a file at any of these paths, or a file where one of
-their folders goes, stops `render` with its path before anything is written, and
-`check` warns about it. The stale root `dependencies.html`, `graph.html`, and
-`progress.md` are kept out of the site. A `tex-macros.json` directory that holds
-files leaves the site without project macros, with a warning.
+These paths belong to render, which publishes its own file instead of the blueprint's. A
+folder at one of them, or a file where one of their folders goes, stops `render`, and
+`check` warns about it.
 
-Besides its Markdown pages, a vault publishes only images (`.png`, `.jpg`,
-`.jpeg`, `.gif`, `.webp`, `.avif`, `.bmp`, `.ico`), `.pdf`, and `.txt`, `.csv`,
-`.json`, `.bib`, `.tex`, and `.lean` files, whatever the case of the suffix;
-`check` and `render` warn by path about any other file, such as an `.html` page
-or an `.svg`. An Obsidian `.canvas` file, a top-level `templates/` folder (as in
-MkDocs), a [pinned name list](pinned-names.md) and [`links/`](links.md) are left
-out silently, as `.obsidian` is, and a non-UTF-8 page with a warning. At a
-verified commit, `sources/` publishes only notes and images and links any other
-file the commit holds there. A link to a file the site leaves out or a hidden
-path outside `sources/` keeps only its text; `check` and `render` warn about
-each one into a hidden path, a `published: false` folder or `templates/`.
+- At the root: `SUMMARY.md`, `structure.md`, `publication.json`,
+  `dependencies.md` and `dependencies.json`. The old views `dependencies.html`,
+  `graph.html` and `progress.md` are not published either.
+- The pages under `dependencies/`, and each chapter's page, built from its article.
+- `assets/autoform.svg`.
+- `javascripts/`: `mathjax.js`, `blueprint-mermaid.js`, `blueprint-dag.js` and
+  `project-map.js`.
+- `stylesheets/`: `blueprint.css`, `blueprint-dag.css` and `project-map.css`.
+
+Besides Markdown pages, a blueprint publishes only `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`,
+`.avif`, `.bmp`, `.ico`, `.pdf`, `.txt`, `.csv`, `.json`, `.bib`, `.tex` and `.lean` files.
+`check` and `render` warn about any other, such as an `.html` or `.svg` file. Left out
+without a warning are hidden files, Obsidian `.canvas` files, a top-level `templates/`
+folder, [pinned name lists](pinned-names.md) and [`links/`](links.md). At a verified commit,
+`sources/` publishes only notes and images and links its other files in the repository. A
+link to a file the site leaves out keeps only its text.
+
+Is a file missing? [`publication.json`](runtime-and-publication.md#publication-contract)
+says where each one went, or why it was left out: look up its path, or its folder's.
 
 ## MathJax
 
-`mkdocs.yml` lists `javascripts/mathjax.js`, the site's MathJax configuration,
-which loads MathJax 3.2.2's pinned bundle once the page is parsed and leaves
-formulas as typed under any other release; a site that lists the bundle too runs
-that copy, unpinned, until it drops the line. Another script's `window.MathJax`,
-such as Material's documented snippet, is ignored with a console error. The
-articles on a page share one TeX input with the packages base, ams, noundefined,
-boldsymbol, mathtools, braket, mhchem, and amscd (`CD` diagrams), and project
-macros from `blueprint/tex-macros.json`, written as MathJax's `tex.macros` is: a
-name maps to a body, `[body, arguments]`, or `[body, arguments, default]`.
+`javascripts/mathjax.js` loads MathJax 3.2.2, pinned, with the packages base,
+ams, noundefined, boldsymbol, mathtools, braket, mhchem and amscd (`CD`
+diagrams). The project's own notation goes in `blueprint/tex-macros.json`,
+written as MathJax's `tex.macros` is: a name maps to a body,
+`[body, arguments]`, or `[body, arguments, default]`.
 
-That input turns off `\label`, `\mmlToken`, `\DeclareMathOperator`, the
-paired-delimiter and tag-form commands of mathtools, and `\mathtoolsset`, and
-leaves off the packages MathJax would load on demand: cancel, bbox, enclose,
-color, html, unicode, action, newcommand, extpfeil, verb, and bussproofs. So
-`\def`, `\require`, `\href`, and any other command those packages do not define
-show in red and do nothing, however a formula or macro reaches them. A macro may
-not take one of their names; `check` and `render` warn about a macro they leave
-out, judging the copy of `tex-macros.json` that `render` reads once and
-publishes. `\bmod`, `\pmod`, `\mod`, `\varliminf`, `\varlimsup`, `\varinjlim`
-and `\varprojlim`, which MathJax builds from `\mmlToken`, are written again
-without it, and a project macro of the same name replaces one. Each read-back
-card has its own TeX input with only base, ams, and noundefined. Only renderer-marked
-formulas, such as `$...$` in Markdown, are typeset. Formulas in links, controls and
-navigation get no extra MathJax tab stop, menu or accessibility explorer. Refreshes
-retain earlier glyph styles; metadata titles and Material navigation read formulas as
-text, while `discussion:` values and Material ToC stay as typed. Explorer reading links and
-breadcrumbs typeset publisher-derived title parts with project macros. A formula paints only within
-its own line and block, and an inline formula wider than its paragraph is cut at
-its edge, so write one that wide as a display, which scrolls.
+The articles on a page share one TeX input, so commands that reach past their
+own formula are turned off: `\label`, `\mmlToken`, `\DeclareMathOperator`,
+`\mathtoolsset`, and mathtools' paired-delimiter and tag-form commands. No macro
+may take one of their names. No other package is loaded: not cancel, bbox,
+enclose, color, html, unicode, action, newcommand, extpfeil, verb or bussproofs.
+All their commands, and `\def`, `\require` and `\href`, show in red and do
+nothing, however a formula or macro reaches them. `check` warns about a formula
+that defines a command or uses one that is turned off.
+
+Only formulas Markdown marks, such as `$...$`, are typeset. An inline formula wider than its
+paragraph is cut at the edge, so write it as a display, which scrolls.
 
 ## Subdirectory projects
 

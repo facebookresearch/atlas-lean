@@ -1,22 +1,31 @@
 # Blueprint format and CLI
 
-The Autoform CLI validates and publishes the multilevel dependency graph in
-`blueprint/roadmap/`. The Markdown book is the graph.
+Autoform helps you plan mathematics to formalize in Lean. You write the plan, a *blueprint*,
+as Markdown pages: each page describes a result and links to the results it needs. With the
+commands below you check that blueprint, find the results that are ready to state or prove,
+and build a website from it.
 
 ## Articles and containment
 
-See [Blueprint format](reference/blueprint-format.md).
+Each Markdown file below `blueprint/roadmap/` is an *article*, one node of a graph. A
+folder's `README.md` is an article too, and contains the others in that folder. Links under
+set headings say which results its statement needs, and which only its proof needs.
+[Blueprint format](reference/blueprint-format.md) shows how to write one.
 
 ## Assertions and derived status
 
-See [Blueprint format](reference/blueprint-format.md#assertions-and-derived-status).
+The page holds the mathematics. What someone has checked about it, such as its Lean name and
+whether it is proved, goes in its [annotation](reference/links.md), JSON in `blueprint/links/`.
+Autoform works out the rest from the graph, such as what is ready to prove:
+[Assertions and derived status](reference/blueprint-format.md#assertions-and-derived-status).
 
 ## Commands
 
-This section gives the main commands' synopses and [Contracts](#contracts) the
-rest, and every invocation in both is parse-checked.
-
-Commands are written as they appear on `PATH` with this package installed.
+Run the examples from the root of a project that keeps its blueprint in `blueprint/`, with
+`autoform` on your `PATH`. ATLAS-Lean keeps its own in
+[`graph/`](../../docs/graph/README.md), so there write `graph` for `blueprint`.
+[Contracts](#contracts) links the pages that give the rules and output formats. Every
+invocation on those pages and this one is parse-checked.
 
 `autoform --version` prints the installed version, followed by the commit of
 the checkout it runs from, as in `autoform 0.7.0 (745a88599469)`.
@@ -33,28 +42,32 @@ uv run --with mkdocs --with mkdocs-material --with mkdocs-literate-nav \
   --with pymdown-extensions mkdocs build --strict
 ```
 
-Drop `--require-declarations` when reviewing work in progress, where a
-statement may name a Lean declaration that does not exist yet.
+To preview work in progress, start at `render` and leave out `--require-declarations`. It
+then only warns about a Lean name that does not exist yet, where `check --lean-root .` fails.
 
 [The published site](reference/site.md) says what `render` publishes.
 
 ### check
 
-Validate structure and, with `--lean-root`, that every `lean:` name exists:
+Check that the blueprint is a valid graph and, with `--lean-root`, that every Lean name in
+it exists:
 
 ```bash
 autoform check blueprint --lean-root .
 ```
 
-`check` resolves names only in the project's own Lean files, not in Mathlib or
-other dependencies under `.lake`. A name not found, unless the error gives its
-type's `path:line` ([Validation](reference/validation-and-audit.md#validation)),
-adds a note at the end of the output: a shared library's declaration belongs in
-the article's implementation note. It also warns about a shared library's
-declaration that [cites a source](reference/search.md#citing-declarations) an
-unproved article reaches, a library index it cannot read or parse, a library
-with such a declaration that fails verification against its checkout, and Lake
-files it cannot use. None changes the exit status.
+`check` looks names up only in the project's own Lean files, not in Mathlib or other
+dependencies under `.lake`, and fails on one it does not find. For a name under one of the
+project's own types, the error gives that type's `path:line`
+([The Lean index](reference/validation-and-audit.md#the-lean-index)). For any other, a note
+at the end of the output says where a shared library's declaration belongs instead: in the
+article's implementation note.
+
+It also warns about a shared library's declaration that
+[cites a source](reference/search.md#citing-declarations) an unproved article reaches, a
+library index it cannot read or parse, a library with such a declaration that fails
+verification against its checkout, and Lake files it cannot use. These warnings do not
+change the exit status.
 
 `--no-site-warnings` leaves the site's page warnings to a `render` that runs
 next ([Validation](reference/validation-and-audit.md#validation)).
@@ -65,16 +78,16 @@ next ([Validation](reference/validation-and-audit.md#validation)).
 autoform audit blueprint --lean-root .
 ```
 
-`audit` adds deterministic completeness, provenance,
-[coverage](reference/blueprint-format.md#coverage), checked-fact,
-and optional Lean-target checks ([Audit contract](reference/validation-and-audit.md#audit-contract)).
-It is read-only and offline. Pass `--json` for stable machine-readable output.
-A nonzero exit status means at least one finding;
-[warnings](reference/validation-and-audit.md#warnings) never change it.
+`audit` checks what `check` does not: each article's statement, sources and recorded facts,
+the [coverage](reference/blueprint-format.md#coverage) table and, with `--lean-root`, the
+Lean declarations the articles name
+([Audit contract](reference/validation-and-audit.md#audit-contract)). It is read-only and
+offline. Pass `--json` for stable machine-readable output. A nonzero exit status means at
+least one finding; [warnings](reference/validation-and-audit.md#warnings) never change it.
 
 ### work
 
-Inspect the current Markdown-derived formalization frontier:
+See what is ready to state or prove, and what one article still needs:
 
 ```bash
 autoform work list .
@@ -83,14 +96,14 @@ autoform work nodes . --json
 autoform work context chapter/result . --json
 ```
 
-`work list` returns the formalizable leaves whose next statement or proof phase
-is unblocked, by the rule behind the derived `can_state` and `can_prove` states
-and the site's Next up card (see [Open
-statements](reference/open-statements.md#open-statements)). `work nodes` lists
-the pages still to break down ([Work nodes](reference/work.md#work-nodes)).
-
-`work context` takes the path-derived node ID or an `article_id` ([Work list and
-context](reference/work.md#work-list-and-context)).
+`work list` returns only what can be done now: the
+[formalizable leaves](reference/blueprint-format.md#assertions-and-derived-status) whose next
+statement or proof phase is unblocked, by the rule behind the derived `can_state` and
+`can_prove` states and the site's Next up card (see
+[Open statements](reference/open-statements.md#open-statements)). To see what blocks an
+article, use `work context`, which takes its path-derived node ID or its `article_id`
+([Work list and context](reference/work.md#work-list-and-context)). `work nodes` lists the
+pages still to break down ([Work nodes](reference/work.md#work-nodes)).
 
 ### search
 
@@ -108,15 +121,20 @@ with or without hits ([search contract](reference/search.md#search-contract)).
 
 ### move
 
-`autoform move blueprint OLD NEW` renames an article, or a folder article with
-its folder, and rewrites each link and annotation the graph reads that names
-its path; its `article_id` stays. A refusal exits 2 changing nothing, as does a
-claim on what it changes: a node or article ID that `claims-public.json.gz`
-lists (`--claims DIR_OR_URL`, by default the branch `public-claims`), unless
-`--allow-claimed`, for the claim's holder or a maintainer. A file it cannot
-read is skipped, and one over an hour old is still used, with a warning;
-warnings also name what it leaves to check. `--dry-run` prints the plan
-(`--json`: `autoform-move-plan/v1`).
+`autoform move blueprint OLD NEW` renames an article, or a folder article with its folder,
+and rewrites each link and annotation the graph reads that names its path; its `article_id`
+stays. `OLD` and `NEW` are paths to its file from the current folder, such as
+`blueprint/roadmap/chapter/result.md`; a folder article's file is its `README.md`.
+`--dry-run` prints the plan and writes nothing (`--json`:
+[`autoform-move-plan/v1`](reference/blueprint-format.md)).
+
+A refusal exits 2 and changes nothing. One reason to refuse is a claim, someone's hold on
+work in progress: `claims-public.json.gz` lists the node ID or `article_id` of an article
+the move would change. `--claims DIR_OR_URL` says where that file is, by default on the
+branch `public-claims` of ATLAS-Lean's GitHub repository. `--allow-claimed` moves anyway,
+for the claim's holder or a maintainer. If the file cannot be read, the move goes ahead with
+claims unchecked; one over an hour old is still used. Both warn, and other warnings name
+what the move leaves for you to check.
 
 ### render
 
@@ -126,9 +144,9 @@ Build the site source, with links to Lean declarations at the current commit:
 autoform render blueprint --output site-src --lean-root . --require-declarations
 ```
 
-`render` never writes into the vault. Once the roadmap has articles, the landing
-page combines the mathematical reader and dependency map in one full-page
-client. [The published site](reference/site.md#rendered-pages) gives the rest.
+`render` never changes the blueprint. Once the roadmap has articles, the landing page
+combines the mathematical reader and dependency map in one full-page client.
+[The published site](reference/site.md#rendered-pages) gives the rest.
 
 `--ileans DIR` names a Lean build's `lib/lean` directory, such as
 `.lake/build/lib/lean`. Each name in a statement's Lean then links the
@@ -140,14 +158,23 @@ as to an `open` line, is not caught, so build first.
 
 ## Contracts
 
-Each area's contract has its own page:
+Each page gives the rules and output formats for one area:
 
-- [Blueprint format](reference/blueprint-format.md): articles, their facts, derived status, and the coverage contract.
-- [Validation and audit](reference/validation-and-audit.md): what `check` and `audit` refuse or warn about.
-- [Search](reference/search.md): `autoform search`, searching a library the project depends on, and a library declaration that cites a source.
-- [Pinned name lists](reference/pinned-names.md): a library's names at a pinned revision, and what `check` warns about them.
-- [Annotations](reference/links.md): the literature-links annotations in `blueprint/links/` that carry articles' facts.
-- [Open statements](reference/open-statements.md): conditional results and the open-statement policy.
-- [Work](reference/work.md): the frontier, an article's context, and the pages still to break down.
-- [The published site](reference/site.md): what render writes and publishes, MathJax, and subdirectory projects.
-- [Runtime and publication](reference/runtime-and-publication.md): the in-memory runtime projection and the published site.
+- [Blueprint format](reference/blueprint-format.md): articles, their facts, derived status,
+  and the coverage contract.
+- [Validation and audit](reference/validation-and-audit.md): what `check` and `audit` refuse
+  or warn about.
+- [Search](reference/search.md): `autoform search`, searching a library the project depends
+  on, and a library declaration that cites a source.
+- [Pinned name lists](reference/pinned-names.md): a library's names at a pinned revision, and
+  what `check` warns about them.
+- [Annotations](reference/links.md): the literature-links annotations in `blueprint/links/`
+  that carry articles' facts.
+- [Open statements](reference/open-statements.md): letting a theorem's statement land before
+  its proof, and results that rest on such a statement.
+- [Work](reference/work.md): the results ready to state or prove, one article's context, and
+  the pages still to break down.
+- [The published site](reference/site.md): what render writes and publishes, MathJax, and
+  subdirectory projects.
+- [Runtime and publication](reference/runtime-and-publication.md): the graph as Python code
+  reads it, and what `render` refuses, records and replaces.

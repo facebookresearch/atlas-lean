@@ -1,23 +1,17 @@
 # PhyslibExt
 
-`PhyslibExt` contains reusable, fully proved physics developments that extend
-[Physlib](https://github.com/leanprover-community/physlib). It may build on
-Mathlib, `MathlibExt`, and `CSLibExt`.
+Reusable, fully proved physics that extends
+[Physlib](https://github.com/leanprover-community/physlib). Besides the Physlib
+conventions in [Coding style](../../docs/contributing/code-style.md#coding-style):
 
-Follow Physlib's conventions:
+- mirror Physlib's folders (`StatisticalMechanics/`, `CondensedMatter/`, ...);
+- reuse Physlib's definitions, and connect any parallel one to Physlib's with a
+  proved bridge lemma;
+- open each module's documentation with `# Title`, a one-line summary,
+  `## i. Overview`, `## ii. Key results`, `## iii. Table of contents` and
+  `## iv. References`, then number its sections `## A. ...`;
+- give each `theorem`, like each definition, a docstring.
 
-- organize files by physics, mirroring Physlib's directories
-  (`StatisticalMechanics/`, `CondensedMatter/`, ...);
-- reuse Physlib definitions instead of restating them, and connect any
-  parallel definition to Physlib's by a proved bridge lemma;
-- give every definition a docstring, and give every module Physlib's module
-  documentation headings (`# Title`, a one-line summary, `## i. Overview`,
-  `## ii. Key results`, `## iii. Table of contents`, `## iv. References`, then
-  numbered sections `## A. ...`);
-- use `lemma`, reserving `theorem` (with a docstring) for results that are well
-  known in the physics literature.
-
-Keep imports narrow and put tests and diagnostics in `PhyslibExtTest`. Every
-module must be free of `sorry`, `sorryAx`, `admit`, custom axioms, and
-`native_decide`, and may use only Lean's standard logical axioms. It must not
-import `Domains`, `WantedExt`, or any test library.
+Tests and diagnostics go in [`PhyslibExtTest`](../tests/PhyslibExtTest/README.md).
+[Library roles](../../docs/contributing/code-style.md#library-roles) says what
+belongs in each library and what it may import.
