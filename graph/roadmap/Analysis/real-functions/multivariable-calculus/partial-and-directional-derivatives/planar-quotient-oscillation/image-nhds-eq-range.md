@@ -1,7 +1,9 @@
 # Every neighbourhood of the origin sees the full range of a scale-invariant function
 
-Let $E$ be a real normed space and $f:E\to A$ any function satisfying $f(tx)=f(x)$ for every
-$x$ and every real $t>0$. For every neighbourhood $N$ of zero, $f(N)=f(E)$.
+Let $E$ be a topological space with a zero and a continuous real scalar multiplication satisfying
+$t\cdot 0=0$ and $0\cdot x=0$, and let $f:E\to A$ be any function satisfying $f(tx)=f(x)$ for
+every $x$ and every real $t>0$. For every neighbourhood $N$ of zero, $f(N)=f(E)$. A real normed
+space, such as the plane $\mathbb{R}^2$, is the special case.
 
 ## Sources
 
