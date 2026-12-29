@@ -10,6 +10,7 @@ module
 public import CSLibExt.Complexity.NPComplete.TantrixRotationPuzzleDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzle
 import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
@@ -287,15 +288,6 @@ private theorem decodeNat_of_decode {p : List Bool} {n : ℕ} (h : bitDecode (α
     decodeNat p = n :=
   Option.some.inj h
 
--- A decoded list is the sequence of the frames of raw payloads, each decoding to its element.
-private theorem list_parts {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
-    (h : bitDecode (α := List α) x = some as) :
-    ∃ ps : List (List Bool), x = (ps.map delimit).flatten ∧
-      List.Forall₂ (fun p a => bitDecode (α := α) p = some a) ps as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨ps, blocks_decode_sound hps, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
 private theorem decodeNat_frameAt {S : List Bool} {s : List ℕ} (h : bitDecode S = some s)
     (j : List Bool) : decodeNat (frameAt j S) = s.getD (decodeNat j) 0 := by
   rw [decode_list_nat] at h
@@ -364,7 +356,7 @@ private theorem scan_tileStep (P R : List Bool) (q : Bool × Bool × Option Bool
 private theorem posCodes_eq {x : List Bool} {i : TantrixRotationPuzzleInstance}
     (hx : bitDecode x = some i) :
     posCodes x = (((i.map Prod.fst).map bitEncode).map delimit).flatten := by
-  obtain ⟨ps, rfl, hps⟩ := list_parts hx
+  obtain ⟨ps, rfl, hps⟩ := EdgeMatchingPuzzle.list_parts hx
   rw [posCodes, frameMap_frames]
   clear hx
   induction hps with
@@ -411,7 +403,7 @@ private theorem normColors_frames (cs : List (List Bool)) :
 private theorem tileRaw_eq {S : List Bool} {s : List ℕ} (h : bitDecode S = some s) :
     tileRaw S = tileOk s := by
   have hn : normColors S = ((s.map encodeNat).map delimit).flatten := by
-    obtain ⟨cs, rfl, hcs⟩ := list_parts h
+    obtain ⟨cs, rfl, hcs⟩ := EdgeMatchingPuzzle.list_parts h
     rw [normColors_frames]
     congr 2
     clear h
