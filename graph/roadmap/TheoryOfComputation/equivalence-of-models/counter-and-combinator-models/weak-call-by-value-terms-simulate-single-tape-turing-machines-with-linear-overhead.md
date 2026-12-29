@@ -6,7 +6,7 @@ Let $\mathcal M$ be a machine in the model of [single-tape Turing machines of Da
 2. $\|\overline{\mathcal M}\,\ulcorner x \urcorner\|_S \in O(|x| + S(|x|))$;
 3. $\|\overline{\mathcal M}\,\ulcorner x \urcorner\|_T \in O(|x| + T(|x|))$.
 
-Here $\ulcorner \cdot \urcorner$ is Scott's encoding of strings over $\Sigma = \{a_1, \dots, a_n\}$, given by $\ulcorner \varepsilon \urcorner = \lambda x_1 \dots \lambda x_n . \lambda y . y$ and $\ulcorner a_i r \urcorner = \lambda x_1 \dots \lambda x_n . \lambda y . x_i\, \ulcorner r \urcorner$ and written with de Bruijn indices, and the constants in items 2 and 3 depend on $\mathcal M$ but not on $x$.
+Here $\ulcorner \cdot \urcorner$ is Scott's encoding of strings over $\Sigma = \{a_1, \dots, a_n\}$, given by $\ulcorner \varepsilon \urcorner = \lambda x_1 \dots \lambda x_n . \lambda y . y$ and $\ulcorner a_i r \urcorner = \lambda x_1 \dots \lambda x_n . \lambda y . x_i\, \ulcorner r \urcorner$ and written with de Bruijn indices, and items 2 and 3 hold for all sufficiently long $x$, with constant factors that depend on $\mathcal M$ but not on $x$.
 
 ## Expansion
 
@@ -23,7 +23,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. The term lies in Dal Lago and Accattoli's deterministic λ-calculus, on whose terms every weak evaluation strategy gives the same reduction (p. 13).
+The source's claims beyond the statement above. The term lies in Dal Lago and Accattoli's deterministic λ-calculus, on whose terms every weak evaluation strategy gives the same reduction (Forster, Kunze and Roth, p. 13).
 
 ## Sources
 
