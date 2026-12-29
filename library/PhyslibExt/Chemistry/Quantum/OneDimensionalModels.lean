@@ -633,53 +633,41 @@ noncomputable def oscC0 : ℝ := 1 / Real.sqrt (Real.sqrt Real.pi)
 /-- Oscillator ground state `ψ_0` in `ħ = m = ω = 1` units. -/
 noncomputable def oscFun0 (x : ℝ) : ℂ := ↑(oscC0 * Real.exp (-(x ^ 2) / 2))
 
+/-- Differentiation replaces the factor `p` of a scaled Gaussian by `p' - x p`. -/
+private lemma hasDerivAt_osc_weight (a : ℝ) {p : ℝ → ℝ} {dp x : ℝ} (hp : HasDerivAt p dp x) :
+    HasDerivAt (fun y => a * (p y * Real.exp (-(y ^ 2) / 2)))
+      (a * ((dp - x * p x) * Real.exp (-(x ^ 2) / 2))) x := by
+  apply ((hp.mul ((hasDerivAt_pow 2 x).neg.div_const 2).exp).const_mul a).congr_deriv
+  simp only [Pi.neg_apply, Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 by decide, pow_one]
+  ring
+
+/-- If `p` is differentiable on `ℝ` and satisfies `p'' = 2x p' + (1 - 2E) p` at `x`,
+then `a p exp(-x²/2)` satisfies the oscillator equation with energy `E` at `x`. -/
+private lemma osc_eigen_of_hermite (p dp : ℝ → ℝ) (a E x : ℝ)
+    (hp : ∀ y, HasDerivAt p (dp y) y)
+    (hdp : HasDerivAt dp (2 * x * dp x + (1 - 2 * E) * p x) x) :
+    let ψ := fun y => ((a * (p y * Real.exp (-(y ^ 2) / 2)) : ℝ) : ℂ);
+    -(1 / 2) * deriv (deriv ψ) x + (1 / 2) * ((x ^ 2 : ℝ) : ℂ) * ψ x = (E : ℂ) * ψ x := by
+  intro ψ
+  have hfirst : deriv ψ = fun y => ↑(a * ((dp y - y * p y) * Real.exp (-(y ^ 2) / 2))) := by
+    funext y
+    exact (ofReal_hasDerivAt _ _ y (hasDerivAt_osc_weight a (hp y))).deriv
+  have hfactor := hdp.fun_sub ((hasDerivAt_id' x).fun_mul (hp x))
+  have hsecond := ofReal_hasDerivAt _ _ x (hasDerivAt_osc_weight a hfactor)
+  rw [hfirst, hsecond.deriv]
+  unfold ψ
+  push_cast
+  ring
+
 /-- Oscillator eigen-equation for `v = 0` in `ħ = m = ω = 1` units:
 `-(1/2) ψ_0'' + (1/2) x^2 ψ_0 = (1/2) ψ_0`. -/
 lemma osc_eigen_0 (x : ℝ) :
     -(1 / 2) * deriv (deriv oscFun0) x
         + (1 / 2) * ((x ^ 2 : ℝ) : ℂ) * oscFun0 x
       = (1 / 2) * oscFun0 x := by
-  have hg0 : ∀ y : ℝ, HasDerivAt (fun x : ℝ => oscC0 * Real.exp (-(x ^ 2) / 2))
-      (-(y * (oscC0 * Real.exp (-(y ^ 2) / 2)))) y := by
-    intro y
-    have h0 :=
-      (((hasDerivAt_pow 2 y).neg.div_const 2).exp.const_mul oscC0)
-    convert h0 using 1
-    try funext z
-    try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
-      Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, id_eq, zero_mul,
-      mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub,
-      sub_self, neg_zero]
-    try field_simp
-  have hg1 : ∀ y : ℝ, HasDerivAt
-      (fun x : ℝ => -(x * (oscC0 * Real.exp (-(x ^ 2) / 2))))
-      (((y ^ 2 - 1)) * (oscC0 * Real.exp (-(y ^ 2) / 2))) y := by
-    intro y
-    have h0 := ((hasDerivAt_id y).mul
-        (((hasDerivAt_pow 2 y).neg.div_const 2).exp.const_mul oscC0)).neg
-    convert h0 using 1
-    all_goals try funext z
-    all_goals simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
-      Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, id_eq, zero_mul,
-      mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub,
-      sub_self, neg_zero]
-    try field_simp
-    try ring
-  have hF1 : deriv oscFun0
-      = fun x : ℝ => ↑(-(x * (oscC0 * Real.exp (-(x ^ 2) / 2)))) := by
-    funext y
-    show deriv oscFun0 y = ↑(-(y * (oscC0 * Real.exp (-(y ^ 2) / 2))))
-    exact (ofReal_hasDerivAt _ _ y (hg0 y)).deriv
-  have hF2 : deriv (deriv oscFun0) x
-      = ↑((((x ^ 2 - 1)) * (oscC0 * Real.exp (-(x ^ 2) / 2))) : ℝ) := by
-    rw [hF1]
-    exact (ofReal_hasDerivAt _ _ x (hg1 x)).deriv
-  have hpt : oscFun0 x = ↑(oscC0 * Real.exp (-(x ^ 2) / 2)) := rfl
-  rw [hF2, hpt]
-  simp only [Complex.ofReal_mul, Complex.ofReal_add, Complex.ofReal_sub,
-    Complex.ofReal_neg, Complex.ofReal_pow, Complex.ofReal_one,
-    Complex.ofReal_zero]
-  ring
+  simpa only [one_mul, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat] using!
+    osc_eigen_of_hermite (fun _ => 1) (fun _ => 0) oscC0 (1 / 2) x
+      (fun y => hasDerivAt_const y 1) ((hasDerivAt_const x 0).congr_deriv (by ring))
 
 /-- Oscillator first excited state `ψ_1` in `ħ = m = ω = 1` units. -/
 noncomputable def oscFun1 (x : ℝ) : ℂ :=
@@ -691,59 +679,9 @@ lemma osc_eigen_1 (x : ℝ) :
     -(1 / 2) * deriv (deriv oscFun1) x
         + (1 / 2) * ((x ^ 2 : ℝ) : ℂ) * oscFun1 x
       = (3 / 2) * oscFun1 x := by
-  have hg0 : ∀ y : ℝ, HasDerivAt
-      (fun x : ℝ => (Real.sqrt 2 * oscC0) * (x * Real.exp (-(x ^ 2) / 2)))
-      ((Real.sqrt 2 * oscC0)
-        * ((1 - y ^ 2) * Real.exp (-(y ^ 2) / 2))) y := by
-    intro y
-    have h0 :=
-      (((hasDerivAt_id y).mul
-        (((hasDerivAt_pow 2 y).neg.div_const 2).exp)).const_mul
-        (Real.sqrt 2 * oscC0))
-    convert h0 using 1
-    all_goals try funext z
-    all_goals simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
-      Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, id_eq, zero_mul,
-      mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub,
-      sub_self, neg_zero]
-    try field_simp
-    try ring
-  have hg1 : ∀ y : ℝ, HasDerivAt
-      (fun x : ℝ => (Real.sqrt 2 * oscC0)
-        * ((1 - x ^ 2) * Real.exp (-(x ^ 2) / 2)))
-      ((Real.sqrt 2 * oscC0)
-        * ((y ^ 3 - 3 * y) * Real.exp (-(y ^ 2) / 2))) y := by
-    intro y
-    have h0 :=
-      ((((hasDerivAt_const y 1).sub (hasDerivAt_pow 2 y)).mul
-        (((hasDerivAt_pow 2 y).neg.div_const 2).exp)).const_mul
-        (Real.sqrt 2 * oscC0))
-    convert h0 using 1
-    try funext z
-    try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
-      Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, id_eq, zero_mul,
-      mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub,
-      sub_self, neg_zero]
-    try field_simp
-    try ring
-  have hF1 : deriv oscFun1 = fun x : ℝ => ↑(((Real.sqrt 2 * oscC0)
-      * ((1 - x ^ 2) * Real.exp (-(x ^ 2) / 2))) : ℝ) := by
-    funext y
-    show deriv oscFun1 y = ↑(((Real.sqrt 2 * oscC0)
-      * ((1 - y ^ 2) * Real.exp (-(y ^ 2) / 2))) : ℝ)
-    exact (ofReal_hasDerivAt _ _ y (hg0 y)).deriv
-  have hF2 : deriv (deriv oscFun1) x = ↑(((Real.sqrt 2 * oscC0)
-      * ((x ^ 3 - 3 * x) * Real.exp (-(x ^ 2) / 2))) : ℝ) := by
-    rw [hF1]
-    exact (ofReal_hasDerivAt _ _ x (hg1 x)).deriv
-  have hpt : oscFun1 x
-      = ↑(((Real.sqrt 2 * oscC0) * (x * Real.exp (-(x ^ 2) / 2))) : ℝ) := rfl
-  rw [hF2, hpt]
-  simp only [Complex.ofReal_mul, Complex.ofReal_add, Complex.ofReal_sub,
-    Complex.ofReal_neg, Complex.ofReal_pow, Complex.ofReal_one,
-    Complex.ofReal_zero]
-  push_cast
-  ring
+  simpa only [Complex.ofReal_div, Complex.ofReal_ofNat] using!
+    osc_eigen_of_hermite (fun y => y) (fun _ => 1) (Real.sqrt 2 * oscC0) (3 / 2) x
+      (fun y => hasDerivAt_id' y) ((hasDerivAt_const x 1).congr_deriv (by ring))
 
 /-- Oscillator second excited state `ψ_2` in `ħ = m = ω = 1` units. -/
 noncomputable def oscFun2 (x : ℝ) : ℂ :=
@@ -756,62 +694,14 @@ lemma osc_eigen_2 (x : ℝ) :
     -(1 / 2) * deriv (deriv oscFun2) x
         + (1 / 2) * ((x ^ 2 : ℝ) : ℂ) * oscFun2 x
       = (5 / 2) * oscFun2 x := by
-  have hg0 : ∀ y : ℝ, HasDerivAt
-      (fun x : ℝ => ((1 / Real.sqrt 2) * oscC0)
-        * ((2 * x ^ 2 - 1) * Real.exp (-(x ^ 2) / 2)))
-      (((1 / Real.sqrt 2) * oscC0)
-        * ((5 * y - 2 * y ^ 3) * Real.exp (-(y ^ 2) / 2))) y := by
-    intro y
-    have h0 :=
-      (((((hasDerivAt_pow 2 y).const_mul 2).sub (hasDerivAt_const y 1)).mul
-        (((hasDerivAt_pow 2 y).neg.div_const 2).exp)).const_mul
-        ((1 / Real.sqrt 2) * oscC0))
-    convert h0 using 1
-    try funext z
-    try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
-      Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, id_eq, zero_mul,
-      mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub,
-      sub_self, neg_zero]
-    try field_simp
-    try ring
-  have hg1 : ∀ y : ℝ, HasDerivAt
-      (fun x : ℝ => ((1 / Real.sqrt 2) * oscC0)
-        * ((5 * x - 2 * x ^ 3) * Real.exp (-(x ^ 2) / 2)))
-      (((1 / Real.sqrt 2) * oscC0)
-        * ((2 * y ^ 4 - 11 * y ^ 2 + 5) * Real.exp (-(y ^ 2) / 2))) y := by
-    intro y
-    have h0 :=
-      (((((hasDerivAt_id y).const_mul 5).sub
-        ((hasDerivAt_pow 3 y).const_mul 2)).mul
-        (((hasDerivAt_pow 2 y).neg.div_const 2).exp)).const_mul
-        ((1 / Real.sqrt 2) * oscC0))
-    convert h0 using 1
-    all_goals try funext z
-    all_goals simp only [show (3:ℕ) - 1 = 2 from by decide,
-      show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
-      Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, id_eq, zero_mul,
-      mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub,
-      sub_self, neg_zero]
-    try field_simp
-    try ring
-  have hF1 : deriv oscFun2 = fun x : ℝ => ↑((((1 / Real.sqrt 2) * oscC0)
-      * ((5 * x - 2 * x ^ 3) * Real.exp (-(x ^ 2) / 2))) : ℝ) := by
-    funext y
-    show deriv oscFun2 y = ↑((((1 / Real.sqrt 2) * oscC0)
-      * ((5 * y - 2 * y ^ 3) * Real.exp (-(y ^ 2) / 2))) : ℝ)
-    exact (ofReal_hasDerivAt _ _ y (hg0 y)).deriv
-  have hF2 : deriv (deriv oscFun2) x = ↑((((1 / Real.sqrt 2) * oscC0)
-      * ((2 * x ^ 4 - 11 * x ^ 2 + 5) * Real.exp (-(x ^ 2) / 2))) : ℝ) := by
-    rw [hF1]
-    exact (ofReal_hasDerivAt _ _ x (hg1 x)).deriv
-  have hpt : oscFun2 x = ↑((((1 / Real.sqrt 2) * oscC0)
-      * ((2 * x ^ 2 - 1) * Real.exp (-(x ^ 2) / 2))) : ℝ) := rfl
-  rw [hF2, hpt]
-  simp only [Complex.ofReal_mul, Complex.ofReal_add, Complex.ofReal_sub,
-    Complex.ofReal_neg, Complex.ofReal_pow, Complex.ofReal_one,
-    Complex.ofReal_zero]
-  push_cast
-  ring
+  have hp (y : ℝ) : HasDerivAt (fun t => 2 * t ^ 2 - 1) (4 * y) y := by
+    apply (((hasDerivAt_pow 2 y).const_mul 2).sub_const 1).congr_deriv
+    norm_num
+    ring
+  simpa only [Complex.ofReal_div, Complex.ofReal_ofNat] using!
+    osc_eigen_of_hermite (fun y => 2 * y ^ 2 - 1) (fun y => 4 * y)
+      ((1 / Real.sqrt 2) * oscC0) (5 / 2) x hp
+      (((hasDerivAt_id' x).const_mul 4).congr_deriv (by ring))
 
 /-- Base Gaussian integral `∫ x, exp (-x^2) = √π` (Mathlib
 `integral_gaussian`). -/
@@ -822,27 +712,25 @@ lemma gaussian_moment_zero :
     integral_gaussian 1
   simpa using h
 
+/-- Squared normalization of the ground state. -/
+private lemma oscC0_sq : oscC0 ^ 2 = 1 / Real.sqrt Real.pi := by
+  unfold oscC0
+  rw [div_pow, one_pow, Real.sq_sqrt (Real.sqrt_nonneg _)]
+
+/-- The Gaussian factors in a product of oscillator states give the moment weight. -/
+private lemma osc_gaussian_sq (x : ℝ) : (Real.exp (-(x ^ 2) / 2)) ^ 2 = Real.exp (-x ^ 2) := by
+  rw [Real.exp_half, Real.sq_sqrt (Real.exp_pos _).le]
+
 /-- Oscillator `(0, 0)` orthonormality from the base Gaussian integral
 (Mathlib `MeasureTheory.integral_const_mul`, `integral_complex_ofReal`). -/
 lemma osc_orthonormality_00 : ∫ x : ℝ, oscFun0 x * oscFun0 x = 1 := by
-  have hsq : oscC0 ^ 2 = 1 / Real.sqrt Real.pi := by
-    unfold oscC0
-    rw [div_pow, one_pow, Real.sq_sqrt (Real.sqrt_nonneg _)]
   have hfun : (fun x : ℝ => oscFun0 x * oscFun0 x)
       = (fun x : ℝ =>
         ((1 / Real.sqrt Real.pi * Real.exp (-x ^ 2) : ℝ) : ℂ)) := by
     funext x
-    have hpt : oscFun0 x = ↑(oscC0 * Real.exp (-(x ^ 2) / 2)) := rfl
-    rw [hpt, ← Complex.ofReal_mul]
+    rw [oscFun0, ← Complex.ofReal_mul, ← oscC0_sq, ← osc_gaussian_sq x]
     congr 1
-    have hexp : (Real.exp (-(x ^ 2) / 2)) ^ 2 = Real.exp (-x ^ 2) := by
-      rw [pow_two, ← Real.exp_add]
-      congr 1
-      ring
-    calc (oscC0 * Real.exp (-(x ^ 2) / 2))
-            * (oscC0 * Real.exp (-(x ^ 2) / 2))
-        = (oscC0 ^ 2) * ((Real.exp (-(x ^ 2) / 2)) ^ 2) := by ring
-      _ = (1 / Real.sqrt Real.pi) * Real.exp (-x ^ 2) := by rw [hsq, hexp]
+    ring
   have hcm : (∫ x : ℝ, 1 / Real.sqrt Real.pi * Real.exp (-x ^ 2))
       = (1 / Real.sqrt Real.pi) * ∫ x : ℝ, Real.exp (-x ^ 2) :=
     MeasureTheory.integral_const_mul _ _
@@ -1000,35 +888,13 @@ private lemma gaussian_moment_four :
 /-- Oscillator `(0, 1)` orthonormality: the product integrand is odd, so
 the integral vanishes by the first Gaussian moment. -/
 lemma osc_orthonormality_01 : ∫ x : ℝ, oscFun0 x * oscFun1 x = 0 := by
-  have hsq : oscC0 * (Real.sqrt 2 * oscC0)
-      = Real.sqrt 2 * (1 / Real.sqrt Real.pi) := by
-    have h2 : oscC0 ^ 2 = 1 / Real.sqrt Real.pi := by
-      unfold oscC0
-      rw [div_pow, one_pow, Real.sq_sqrt (Real.sqrt_nonneg _)]
-    calc oscC0 * (Real.sqrt 2 * oscC0)
-        = Real.sqrt 2 * oscC0 ^ 2 := by ring
-      _ = Real.sqrt 2 * (1 / Real.sqrt Real.pi) := by rw [h2]
   have hfun : (fun x : ℝ => oscFun0 x * oscFun1 x)
       = (fun x : ℝ => (((Real.sqrt 2 * (1 / Real.sqrt Real.pi))
         * (x * Real.exp (-x ^ 2)) : ℝ) : ℂ)) := by
     funext x
-    have h0 : oscFun0 x = ↑(oscC0 * Real.exp (-(x ^ 2) / 2)) := rfl
-    have h1 : oscFun1 x
-        = ↑((Real.sqrt 2 * oscC0) * (x * Real.exp (-(x ^ 2) / 2))) := rfl
-    rw [h0, h1, ← Complex.ofReal_mul]
+    rw [oscFun0, oscFun1, ← Complex.ofReal_mul, ← oscC0_sq, ← osc_gaussian_sq x]
     congr 1
-    have hexp : Real.exp (-(x ^ 2) / 2) * Real.exp (-(x ^ 2) / 2)
-        = Real.exp (-x ^ 2) := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    calc (oscC0 * Real.exp (-(x ^ 2) / 2))
-            * ((Real.sqrt 2 * oscC0) * (x * Real.exp (-(x ^ 2) / 2)))
-        = (oscC0 * (Real.sqrt 2 * oscC0))
-          * (x * (Real.exp (-(x ^ 2) / 2) * Real.exp (-(x ^ 2) / 2))) := by
-          ring
-      _ = (Real.sqrt 2 * (1 / Real.sqrt Real.pi))
-          * (x * Real.exp (-x ^ 2)) := by rw [hsq, hexp]
+    ring
   have hcm : (∫ x : ℝ, (Real.sqrt 2 * (1 / Real.sqrt Real.pi))
         * (x * Real.exp (-x ^ 2)))
       = (Real.sqrt 2 * (1 / Real.sqrt Real.pi))
@@ -1050,28 +916,14 @@ lemma osc_orthonormality_10 : ∫ x : ℝ, oscFun1 x * oscFun0 x = 0 := by
 (this diagonal pins the `√2 * oscC0` normalization). -/
 lemma osc_orthonormality_11 : ∫ x : ℝ, oscFun1 x * oscFun1 x = 1 := by
   have hsq : (Real.sqrt 2 * oscC0) ^ 2 = 2 / Real.sqrt Real.pi := by
-    unfold oscC0
-    rw [mul_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-    rw [div_pow, one_pow, Real.sq_sqrt (Real.sqrt_nonneg _)]
-    ring
+    rw [mul_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2), oscC0_sq, mul_one_div]
   have hfun : (fun x : ℝ => oscFun1 x * oscFun1 x)
       = (fun x : ℝ =>
         ((2 / Real.sqrt Real.pi * (x ^ 2 * Real.exp (-x ^ 2)) : ℝ) : ℂ)) := by
     funext x
-    have hpt : oscFun1 x
-        = ↑((Real.sqrt 2 * oscC0) * (x * Real.exp (-(x ^ 2) / 2))) := rfl
-    rw [hpt, ← Complex.ofReal_mul]
+    rw [oscFun1, ← Complex.ofReal_mul, ← hsq, ← osc_gaussian_sq x]
     congr 1
-    have hexp : (Real.exp (-(x ^ 2) / 2)) ^ 2 = Real.exp (-x ^ 2) := by
-      rw [pow_two, ← Real.exp_add]
-      congr 1
-      ring
-    calc ((Real.sqrt 2 * oscC0) * (x * Real.exp (-(x ^ 2) / 2)))
-            * ((Real.sqrt 2 * oscC0) * (x * Real.exp (-(x ^ 2) / 2)))
-        = ((Real.sqrt 2 * oscC0) ^ 2)
-          * (x ^ 2 * (Real.exp (-(x ^ 2) / 2)) ^ 2) := by ring
-      _ = (2 / Real.sqrt Real.pi) * (x ^ 2 * Real.exp (-x ^ 2)) := by
-        rw [hsq, hexp]
+    ring
   have hcm : (∫ x : ℝ, 2 / Real.sqrt Real.pi * (x ^ 2 * Real.exp (-x ^ 2)))
       = (2 / Real.sqrt Real.pi) * ∫ x : ℝ, x ^ 2 * Real.exp (-x ^ 2) :=
     MeasureTheory.integral_const_mul _ _
@@ -1085,37 +937,13 @@ lemma osc_orthonormality_11 : ∫ x : ℝ, oscFun1 x * oscFun1 x = 1 := by
 /-- Oscillator `(0, 2)` orthonormality: `∫ (2x^2-1)·e^(-x^2) = 0`
 from the zeroth and second Gaussian moments. -/
 lemma osc_orthonormality_02 : ∫ x : ℝ, oscFun0 x * oscFun2 x = 0 := by
-  have hsq : oscC0 * ((1 / Real.sqrt 2) * oscC0)
-      = (1 / Real.sqrt 2) * (1 / Real.sqrt Real.pi) := by
-    have h2 : oscC0 ^ 2 = 1 / Real.sqrt Real.pi := by
-      unfold oscC0
-      rw [div_pow, one_pow, Real.sq_sqrt (Real.sqrt_nonneg _)]
-    calc oscC0 * ((1 / Real.sqrt 2) * oscC0)
-        = (1 / Real.sqrt 2) * oscC0 ^ 2 := by ring
-      _ = (1 / Real.sqrt 2) * (1 / Real.sqrt Real.pi) := by rw [h2]
   have hfun : (fun x : ℝ => oscFun0 x * oscFun2 x)
       = (fun x : ℝ => ((((1 / Real.sqrt 2) * (1 / Real.sqrt Real.pi))
         * ((2 * x ^ 2 - 1) * Real.exp (-x ^ 2)) : ℝ) : ℂ)) := by
     funext x
-    have h0 : oscFun0 x = ↑(oscC0 * Real.exp (-(x ^ 2) / 2)) := rfl
-    have h2 : oscFun2 x = ↑((((1 / Real.sqrt 2) * oscC0)
-        * ((2 * x ^ 2 - 1) * Real.exp (-(x ^ 2) / 2))) : ℝ) := rfl
-    rw [h0, h2, ← Complex.ofReal_mul]
+    rw [oscFun0, oscFun2, ← Complex.ofReal_mul, ← oscC0_sq, ← osc_gaussian_sq x]
     congr 1
-    have hexp : Real.exp (-(x ^ 2) / 2) * Real.exp (-(x ^ 2) / 2)
-        = Real.exp (-x ^ 2) := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    calc (oscC0 * Real.exp (-(x ^ 2) / 2))
-            * (((1 / Real.sqrt 2) * oscC0)
-              * ((2 * x ^ 2 - 1) * Real.exp (-(x ^ 2) / 2)))
-        = (oscC0 * ((1 / Real.sqrt 2) * oscC0))
-          * ((2 * x ^ 2 - 1)
-            * (Real.exp (-(x ^ 2) / 2) * Real.exp (-(x ^ 2) / 2))) := by
-          ring
-      _ = ((1 / Real.sqrt 2) * (1 / Real.sqrt Real.pi))
-          * ((2 * x ^ 2 - 1) * Real.exp (-x ^ 2)) := by rw [hsq, hexp]
+    ring
   have hcm : (∫ x : ℝ, ((1 / Real.sqrt 2) * (1 / Real.sqrt Real.pi))
         * ((2 * x ^ 2 - 1) * Real.exp (-x ^ 2)))
       = ((1 / Real.sqrt 2) * (1 / Real.sqrt Real.pi))
@@ -1151,42 +979,14 @@ lemma osc_orthonormality_20 : ∫ x : ℝ, oscFun2 x * oscFun0 x = 0 := by
 /-- Oscillator `(1, 2)` orthonormality: `∫ (2x^3-x)·e^(-x^2) = 0`
 from the first and third Gaussian moments. -/
 lemma osc_orthonormality_12 : ∫ x : ℝ, oscFun1 x * oscFun2 x = 0 := by
-  have hsq : (Real.sqrt 2 * oscC0) * ((1 / Real.sqrt 2) * oscC0)
-      = 1 / Real.sqrt Real.pi := by
-    have h2 : oscC0 ^ 2 = 1 / Real.sqrt Real.pi := by
-      unfold oscC0
-      rw [div_pow, one_pow, Real.sq_sqrt (Real.sqrt_nonneg _)]
-    have hsqrt : Real.sqrt 2 * (1 / Real.sqrt 2) = 1 := by
-      have h2ne : Real.sqrt 2 ≠ 0 :=
-        ne_of_gt (Real.sqrt_pos.mpr (by norm_num : (0:ℝ) < 2))
-      rw [mul_one_div, div_self h2ne]
-    calc (Real.sqrt 2 * oscC0) * ((1 / Real.sqrt 2) * oscC0)
-        = (Real.sqrt 2 * (1 / Real.sqrt 2)) * oscC0 ^ 2 := by ring
-      _ = 1 / Real.sqrt Real.pi := by rw [hsqrt, h2, one_mul]
   have hfun : (fun x : ℝ => oscFun1 x * oscFun2 x)
       = (fun x : ℝ => (((1 / Real.sqrt Real.pi)
         * ((2 * x ^ 3 - x) * Real.exp (-x ^ 2)) : ℝ) : ℂ)) := by
     funext x
-    have h1 : oscFun1 x
-        = ↑((Real.sqrt 2 * oscC0) * (x * Real.exp (-(x ^ 2) / 2))) := rfl
-    have h2 : oscFun2 x = ↑((((1 / Real.sqrt 2) * oscC0)
-        * ((2 * x ^ 2 - 1) * Real.exp (-(x ^ 2) / 2))) : ℝ) := rfl
-    rw [h1, h2, ← Complex.ofReal_mul]
+    rw [oscFun1, oscFun2, ← Complex.ofReal_mul, ← oscC0_sq, ← osc_gaussian_sq x]
     congr 1
-    have hexp : Real.exp (-(x ^ 2) / 2) * Real.exp (-(x ^ 2) / 2)
-        = Real.exp (-x ^ 2) := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    calc ((Real.sqrt 2 * oscC0) * (x * Real.exp (-(x ^ 2) / 2)))
-            * (((1 / Real.sqrt 2) * oscC0)
-              * ((2 * x ^ 2 - 1) * Real.exp (-(x ^ 2) / 2)))
-        = ((Real.sqrt 2 * oscC0) * ((1 / Real.sqrt 2) * oscC0))
-          * ((2 * x ^ 3 - x)
-            * (Real.exp (-(x ^ 2) / 2) * Real.exp (-(x ^ 2) / 2))) := by
-          ring
-      _ = (1 / Real.sqrt Real.pi)
-          * ((2 * x ^ 3 - x) * Real.exp (-x ^ 2)) := by rw [hsq, hexp]
+    have h2 : Real.sqrt 2 ≠ 0 := by positivity
+    field_simp
   have hcm : (∫ x : ℝ, (1 / Real.sqrt Real.pi)
         * ((2 * x ^ 3 - x) * Real.exp (-x ^ 2)))
       = (1 / Real.sqrt Real.pi)
@@ -1228,40 +1028,14 @@ normalization). -/
 lemma osc_orthonormality_22 : ∫ x : ℝ, oscFun2 x * oscFun2 x = 1 := by
   have hsq : ((1 / Real.sqrt 2) * oscC0) ^ 2
       = (1 / 2) * (1 / Real.sqrt Real.pi) := by
-    have h2 : oscC0 ^ 2 = 1 / Real.sqrt Real.pi := by
-      unfold oscC0
-      rw [div_pow, one_pow, Real.sq_sqrt (Real.sqrt_nonneg _)]
-    have hsqrt2 : ((1 : ℝ) / Real.sqrt 2) ^ 2 = 1 / 2 := by
-      rw [div_pow, one_pow]
-      have h2eq : (Real.sqrt 2) ^ 2 = 2 :=
-        Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
-      rw [h2eq]
-    calc ((1 / Real.sqrt 2) * oscC0) ^ 2
-        = ((1 / Real.sqrt 2) ^ 2) * oscC0 ^ 2 := by ring
-      _ = (1 / 2) * (1 / Real.sqrt Real.pi) := by rw [hsqrt2, h2]
+    rw [mul_pow, div_pow, one_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2), oscC0_sq]
   have hfun : (fun x : ℝ => oscFun2 x * oscFun2 x)
       = (fun x : ℝ => ((((1 / 2) * (1 / Real.sqrt Real.pi))
         * (((2 * x ^ 2 - 1) ^ 2) * Real.exp (-x ^ 2)) : ℝ) : ℂ)) := by
     funext x
-    have h2 : oscFun2 x = ↑((((1 / Real.sqrt 2) * oscC0)
-        * ((2 * x ^ 2 - 1) * Real.exp (-(x ^ 2) / 2))) : ℝ) := rfl
-    rw [h2, ← Complex.ofReal_mul]
+    rw [oscFun2, ← Complex.ofReal_mul, ← hsq, ← osc_gaussian_sq x]
     congr 1
-    have hexp : Real.exp (-(x ^ 2) / 2) * Real.exp (-(x ^ 2) / 2)
-        = Real.exp (-x ^ 2) := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    calc (((1 / Real.sqrt 2) * oscC0)
-            * ((2 * x ^ 2 - 1) * Real.exp (-(x ^ 2) / 2)))
-            * (((1 / Real.sqrt 2) * oscC0)
-              * ((2 * x ^ 2 - 1) * Real.exp (-(x ^ 2) / 2)))
-        = (((1 / Real.sqrt 2) * oscC0) ^ 2)
-          * (((2 * x ^ 2 - 1) ^ 2)
-            * (Real.exp (-(x ^ 2) / 2) * Real.exp (-(x ^ 2) / 2))) := by
-          ring
-      _ = ((1 / 2) * (1 / Real.sqrt Real.pi))
-          * (((2 * x ^ 2 - 1) ^ 2) * Real.exp (-x ^ 2)) := by rw [hsq, hexp]
+    ring
   have hcm : (∫ x : ℝ, ((1 / 2) * (1 / Real.sqrt Real.pi))
         * (((2 * x ^ 2 - 1) ^ 2) * Real.exp (-x ^ 2)))
       = ((1 / 2) * (1 / Real.sqrt Real.pi))
@@ -1439,162 +1213,56 @@ theorem annihilation_creation_commutator (f : SchwartzCarrier) :
   funext x
   exact ladder_commutator_pointwise_schwartz f f.2 x
 
+/-- For a weight with constant second derivative, the cosine correction to its
+uniform box average depends only on the change in its first derivative. -/
+private lemma box_moment_quadratic (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L)
+    (f g : ℝ → ℝ) (c : ℝ) (hf : ∀ x, HasDerivAt f (g x) x) (hg : ∀ x, HasDerivAt g c x) :
+    ∫ x in (0:ℝ)..L, f x * (boxFunction n L x) ^ 2 =
+      ((∫ x in (0:ℝ)..L, f x) - (g L - g 0) / (↑n * (2 * Real.pi) / L) ^ 2) / L := by
+  let k := ↑n * (2 * Real.pi) / L
+  have hk : k ≠ 0 := by
+    have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n from hn)
+    unfold k
+    positivity
+  have hsplit : (fun x => f x * (boxFunction n L x) ^ 2) =
+      fun x => (f x - f x * Real.cos (k * x)) / L := by
+    funext x
+    rw [sq (boxFunction n L x), box_sq n L x hL,
+      show 2 * (↑n * Real.pi * x / L) = k * x by unfold k; ring]
+    ring
+  have hcont : Continuous f := continuous_iff_continuousAt.mpr fun x => (hf x).continuousAt
+  have hcos : Continuous (fun x => Real.cos (k * x)) := by fun_prop
+  have hint : IntervalIntegrable (fun x => f x * Real.cos (k * x)) MeasureTheory.volume 0 L :=
+    (hcont.mul hcos).intervalIntegrable 0 L
+  have hF (x : ℝ) : HasDerivAt (fun y => f y * Real.sin (k * y) / k
+      + g y * Real.cos (k * y) / k ^ 2 - c * Real.sin (k * y) / k ^ 3)
+      (f x * Real.cos (k * x)) x := by
+    have hphase := (hasDerivAt_id' x).const_mul k
+    have hs := ((hf x).mul hphase.sin).div_const k
+    have hc := ((hg x).mul hphase.cos).div_const (k ^ 2)
+    have hlast := (hphase.sin.const_mul c).div_const (k ^ 3)
+    apply ((hs.add hc).sub hlast).congr_deriv
+    field_simp
+    ring
+  have hend : k * L = ↑n * (2 * Real.pi) := div_mul_cancel₀ _ hL.ne'
+  have hsin : Real.sin (k * L) = 0 := by
+    rw [hend, ← zero_add (↑n * (2 * Real.pi)), Real.sin_add_nat_mul_two_pi, Real.sin_zero]
+  rw [hsplit, intervalIntegral.integral_div, intervalIntegral.integral_sub
+    (hcont.intervalIntegrable 0 L) hint,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hF x) hint,
+    hsin, hend, Real.cos_nat_mul_two_pi, mul_zero k, Real.sin_zero, Real.cos_zero]
+  ring
+
 /-- Box position mean `⟨x⟩ = ∫ x in 0..L, x * ψ_n x ^ 2 = L / 2` for `n ≥ 1`, `L > 0`, where
 `ψ_n ^ 2` is a probability density on `[0, L]` (`box_orthonormality_diag`), via
 `x * ψ_n x ^ 2 = x / L - (x / L) * cos (2 * n * π * x / L)` and interval integrals (the `x * cos`
 integral vanishes by FTC). -/
 lemma box_moment_x (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
     ∫ x in (0:ℝ)..L, x * (boxFunction n L x) ^ 2 = L / 2 := by
-  have hL' : L ≠ 0 := ne_of_gt hL
-  have hpt : ∀ x : ℝ, x * (boxFunction n L x) ^ 2
-      = (x / L) - (x / L) * Real.cos (2 * (↑n * Real.pi * x / L)) := by
-    intro x
-    rw [sq (boxFunction n L x), box_sq n L x hL]
-    ring
-  have hfun : (fun x : ℝ => x * (boxFunction n L x) ^ 2)
-      = (fun x : ℝ => (x / L)
-        - (x / L) * Real.cos (2 * (↑n * Real.pi * x / L))) := by
-    funext x
-    exact hpt x
-  rw [hfun]
-  have hC : IntervalIntegrable (fun x : ℝ => x / L)
-      MeasureTheory.volume 0 L :=
-    (continuous_id.div_const L).intervalIntegrable 0 L
-  have hK : IntervalIntegrable
-      (fun x : ℝ => (x / L) * Real.cos (2 * (↑n * Real.pi * x / L)))
-      MeasureTheory.volume 0 L := by
-    have hcK : Continuous
-        (fun x : ℝ => (x / L) * Real.cos (2 * (↑n * Real.pi * x / L))) := by
-      fun_prop
-    exact hcK.intervalIntegrable 0 L
-  have hsub : (∫ x in (0:ℝ)..L, (x / L)
-        - (x / L) * Real.cos (2 * (↑n * Real.pi * x / L)))
-      = (∫ x in (0:ℝ)..L, x / L)
-        - ∫ x in (0:ℝ)..L, (x / L)
-          * Real.cos (2 * (↑n * Real.pi * x / L)) :=
-    intervalIntegral.integral_sub hC hK
-  have eC : (∫ x in (0:ℝ)..L, x / L) = L / 2 := by
-    have hfunC : (fun x : ℝ => x / L) = (fun x : ℝ => (1 / L) * x) := by
-      funext x
-      ring
-    rw [hfunC]
-    have hFx : ∀ x : ℝ, HasDerivAt (fun x : ℝ => x ^ 2 / 2) x x := by
-      intro x
-      have h0 := (hasDerivAt_pow 2 x).div_const 2
-      convert h0 using 1
-      try funext y
-      try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one,
-        Nat.cast_ofNat, Pi.mul_apply, id_eq]
-      try field_simp
-    have hintX : IntervalIntegrable (fun x : ℝ => x)
-        MeasureTheory.volume 0 L :=
-      continuous_id.intervalIntegrable 0 L
-    have hFTCx : (∫ x in (0:ℝ)..L, x) = L ^ 2 / 2 - 0 ^ 2 / 2 :=
-      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hFx x) hintX
-    have eX : (∫ x in (0:ℝ)..L, x) = L ^ 2 / 2 := by
-      rw [hFTCx]
-      ring
-    have hcm : (∫ x in (0:ℝ)..L, (1 / L) * x)
-        = (1 / L) * ∫ x in (0:ℝ)..L, x :=
-      intervalIntegral.integral_const_mul _ _
-    rw [hcm, eX]
-    field_simp
-  have eK : (∫ x in (0:ℝ)..L, (x / L)
-      * Real.cos (2 * (↑n * Real.pi * x / L))) = 0 := by
-    have hfunK : (fun x : ℝ => (x / L)
-          * Real.cos (2 * (↑n * Real.pi * x / L)))
-        = (fun x : ℝ => (1 / L)
-          * (x * Real.cos (2 * (↑n * Real.pi * x / L)))) := by
-      funext x
-      ring
-    rw [hfunK]
-    have hcm : (∫ x in (0:ℝ)..L, (1 / L)
-          * (x * Real.cos (2 * (↑n * Real.pi * x / L))))
-        = (1 / L) * ∫ x in (0:ℝ)..L,
-          (x * Real.cos (2 * (↑n * Real.pi * x / L))) :=
-      intervalIntegral.integral_const_mul _ _
-    rw [hcm]
-    have hG : ∀ x : ℝ, HasDerivAt
-        (fun x : ℝ => x * Real.sin (2 * (↑n * Real.pi * x / L))
-            / ((2 * ↑n) * Real.pi / L)
-          + Real.cos (2 * (↑n * Real.pi * x / L))
-            / (((2 * ↑n) * Real.pi / L) ^ 2))
-        (x * Real.cos (2 * (↑n * Real.pi * x / L))) x := by
-      intro x
-      have hn0 : 0 < n := by omega
-      have hn' : (↑n : ℝ) ≠ 0 := by exact_mod_cast ne_of_gt hn0
-      have hk : (((2 * ↑n) * Real.pi / L)) ≠ 0 :=
-        div_ne_zero
-          (mul_ne_zero (mul_ne_zero (by norm_num) hn') Real.pi_ne_zero) hL'
-      have hk2 : ((((2 * ↑n) * Real.pi / L)) ^ 2) ≠ 0 := pow_ne_zero 2 hk
-      have hsin2 : HasDerivAt
-          (fun x : ℝ => Real.sin (2 * (↑n * Real.pi * x / L)))
-          (Real.cos (2 * (↑n * Real.pi * x / L))
-            * (2 * ((↑n * Real.pi) / L))) x := by
-        have h0 :=
-          ((hasDerivAt_affine (↑n * Real.pi) L x).const_mul 2).sin
-        convert h0 using 1
-      have hcos2 : HasDerivAt
-          (fun x : ℝ => Real.cos (2 * (↑n * Real.pi * x / L)))
-          (-Real.sin (2 * (↑n * Real.pi * x / L))
-            * (2 * ((↑n * Real.pi) / L))) x := by
-        have h0 :=
-          ((hasDerivAt_affine (↑n * Real.pi) L x).const_mul 2).cos
-        convert h0 using 1
-      have h0 : HasDerivAt
-          (fun x : ℝ => x * Real.sin (2 * (↑n * Real.pi * x / L))
-              / ((2 * ↑n) * Real.pi / L)
-            + Real.cos (2 * (↑n * Real.pi * x / L))
-              / (((2 * ↑n) * Real.pi / L) ^ 2))
-          (x * Real.cos (2 * (↑n * Real.pi * x / L))) x := by
-        have h00 := (((hasDerivAt_id x).mul hsin2).div_const
-          ((2 * ↑n) * Real.pi / L)).add
-          (hcos2.div_const (((2 * ↑n) * Real.pi / L) ^ 2))
-        convert h00 using 1
-        all_goals try funext y
-        all_goals simp only [Pi.mul_apply, Pi.add_apply, id_eq, zero_mul, mul_zero,
-          mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub, sub_self,
-          neg_zero]
-        try field_simp
-        try ring
-      exact h0
-    have hintG : IntervalIntegrable
-        (fun x : ℝ => x * Real.cos (2 * (↑n * Real.pi * x / L)))
-        MeasureTheory.volume 0 L := by
-      have hcG : Continuous
-          (fun x : ℝ => x * Real.cos (2 * (↑n * Real.pi * x / L))) := by
-        fun_prop
-      exact hcG.intervalIntegrable 0 L
-    have hFTC : (∫ x in (0:ℝ)..L,
-          (x * Real.cos (2 * (↑n * Real.pi * x / L))))
-        = (L * Real.sin (2 * (↑n * Real.pi * L / L))
-            / ((2 * ↑n) * Real.pi / L)
-          + Real.cos (2 * (↑n * Real.pi * L / L))
-            / (((2 * ↑n) * Real.pi / L) ^ 2))
-          - (0 * Real.sin (2 * (↑n * Real.pi * 0 / L))
-            / ((2 * ↑n) * Real.pi / L)
-          + Real.cos (2 * (↑n * Real.pi * 0 / L))
-            / (((2 * ↑n) * Real.pi / L) ^ 2)) :=
-      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hG x) hintG
-    have eL : 2 * (↑n * Real.pi * L / L) = ↑(2 * n) * Real.pi := by
-      push_cast
-      field_simp
-    have eL2 : 2 * (↑n * Real.pi * L / L) = 2 * (↑n * Real.pi) := by
-      field_simp
-    have hcosL : Real.cos (2 * (↑n * Real.pi * L / L)) = 1 := by
-      rw [eL2]
-      have h1 := Real.cos_two_mul (↑n * Real.pi)
-      have h2 := Real.sin_sq_add_cos_sq (↑n * Real.pi)
-      have h3 := Real.sin_nat_mul_pi n
-      have h4 : Real.sin (↑n * Real.pi) ^ 2 = 0 := by
-        rw [h3]
-        norm_num
-      linarith
-    have e0 : 2 * (↑n * Real.pi * 0 / L) = 0 := by ring
-    rw [hFTC, hcosL, eL, Real.sin_nat_mul_pi (2 * n), e0, Real.sin_zero,
-      Real.cos_zero]
-    ring
-  rw [hsub, eC, eK, sub_zero]
+  rw [box_moment_quadratic n L hn hL (fun x => x) (fun _ => 1) 0
+    (fun x => hasDerivAt_id' x) (fun x => hasDerivAt_const x 1), integral_id]
+  simp only [sub_self, zero_div, sub_zero, zero_pow (by decide : 2 ≠ 0)]
+  field_simp
 
 /-- Box position second moment `⟨x^2⟩ = ∫ x in 0..L, x ^ 2 * ψ_n x ^ 2 = L^2 (1/3 - 1/(2n^2π^2))`
 for `n ≥ 1`, `L > 0`, where `ψ_n ^ 2` is a probability density on `[0, L]`, via
@@ -1602,173 +1270,13 @@ for `n ≥ 1`, `L > 0`, where `ψ_n ^ 2` is a probability density on `[0, L]`, v
 lemma box_moment_x2 (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
     ∫ x in (0:ℝ)..L, x ^ 2 * (boxFunction n L x) ^ 2
       = L ^ 2 * (1 / 3 - 1 / (2 * ↑n ^ 2 * Real.pi ^ 2)) := by
-  have hL' : L ≠ 0 := ne_of_gt hL
-  have hpt : ∀ x : ℝ, x ^ 2 * (boxFunction n L x) ^ 2
-      = (x ^ 2 / L) - (x ^ 2 / L) * Real.cos (2 * (↑n * Real.pi * x / L)) := by
-    intro x
-    rw [sq (boxFunction n L x), box_sq n L x hL]
-    ring
-  have hfun : (fun x : ℝ => x ^ 2 * (boxFunction n L x) ^ 2)
-      = (fun x : ℝ => (x ^ 2 / L)
-        - (x ^ 2 / L) * Real.cos (2 * (↑n * Real.pi * x / L))) := by
-    funext x
-    exact hpt x
-  rw [hfun]
-  have hC : IntervalIntegrable (fun x : ℝ => x ^ 2 / L)
-      MeasureTheory.volume 0 L := by
-    have hcont : Continuous (fun x : ℝ => x ^ 2 / L) := by
-      fun_prop
-    exact hcont.intervalIntegrable 0 L
-  have hK : IntervalIntegrable
-      (fun x : ℝ => (x ^ 2 / L) * Real.cos (2 * (↑n * Real.pi * x / L)))
-      MeasureTheory.volume 0 L := by
-    have hcK : Continuous
-        (fun x : ℝ => (x ^ 2 / L) * Real.cos (2 * (↑n * Real.pi * x / L))) := by
-      fun_prop
-    exact hcK.intervalIntegrable 0 L
-  have hsub : (∫ x in (0:ℝ)..L, (x ^ 2 / L)
-        - (x ^ 2 / L) * Real.cos (2 * (↑n * Real.pi * x / L)))
-      = (∫ x in (0:ℝ)..L, x ^ 2 / L)
-        - ∫ x in (0:ℝ)..L, (x ^ 2 / L)
-          * Real.cos (2 * (↑n * Real.pi * x / L)) :=
-    intervalIntegral.integral_sub hC hK
-  have eC : (∫ x in (0:ℝ)..L, x ^ 2 / L) = L ^ 2 / 3 := by
-    have hfunC : (fun x : ℝ => x ^ 2 / L) = (fun x : ℝ => (1 / L) * x ^ 2) := by
-      funext x
-      ring
-    rw [hfunC]
-    have hFx : ∀ x : ℝ, HasDerivAt (fun x : ℝ => x ^ 3 / 3) (x ^ 2) x := by
-      intro x
-      have h0 := (hasDerivAt_pow 3 x).div_const 3
-      convert h0 using 1
-      try funext y
-      try simp only [show (3:ℕ) - 1 = 2 from by decide, Nat.cast_ofNat,
-        Pi.mul_apply, id_eq]
-      try field_simp
-    have hintX : IntervalIntegrable (fun x : ℝ => x ^ 2)
-        MeasureTheory.volume 0 L := by
-      have hcX : Continuous (fun x : ℝ => x ^ 2) := by
-        fun_prop
-      exact hcX.intervalIntegrable 0 L
-    have hFTCx : (∫ x in (0:ℝ)..L, x ^ 2) = L ^ 3 / 3 - 0 ^ 3 / 3 :=
-      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hFx x) hintX
-    have eX : (∫ x in (0:ℝ)..L, x ^ 2) = L ^ 3 / 3 := by
-      rw [hFTCx]
-      ring
-    have hcm : (∫ x in (0:ℝ)..L, (1 / L) * x ^ 2)
-        = (1 / L) * ∫ x in (0:ℝ)..L, x ^ 2 :=
-      intervalIntegral.integral_const_mul _ _
-    rw [hcm, eX]
-    field_simp
-  have eK : (∫ x in (0:ℝ)..L, (x ^ 2 / L)
-      * Real.cos (2 * (↑n * Real.pi * x / L)))
-      = (1 / L) * (2 * L / (((2 * ↑n) * Real.pi / L) ^ 2)) := by
-    have hfunK : (fun x : ℝ => (x ^ 2 / L)
-          * Real.cos (2 * (↑n * Real.pi * x / L)))
-        = (fun x : ℝ => (1 / L)
-          * (x ^ 2 * Real.cos (2 * (↑n * Real.pi * x / L)))) := by
-      funext x
-      ring
-    rw [hfunK]
-    have hcm : (∫ x in (0:ℝ)..L, (1 / L)
-          * (x ^ 2 * Real.cos (2 * (↑n * Real.pi * x / L))))
-        = (1 / L) * ∫ x in (0:ℝ)..L,
-          (x ^ 2 * Real.cos (2 * (↑n * Real.pi * x / L))) :=
-      intervalIntegral.integral_const_mul _ _
-    rw [hcm]
-    have hH : ∀ x : ℝ, HasDerivAt
-        (fun x : ℝ => x ^ 2 * Real.sin (2 * (↑n * Real.pi * x / L))
-            / ((2 * ↑n) * Real.pi / L)
-          + 2 * x * Real.cos (2 * (↑n * Real.pi * x / L))
-            / (((2 * ↑n) * Real.pi / L) ^ 2)
-          - 2 * Real.sin (2 * (↑n * Real.pi * x / L))
-            / (((2 * ↑n) * Real.pi / L) ^ 3))
-        (x ^ 2 * Real.cos (2 * (↑n * Real.pi * x / L))) x := by
-      intro x
-      have hn0 : 0 < n := by omega
-      have hn' : (↑n : ℝ) ≠ 0 := by exact_mod_cast ne_of_gt hn0
-      have hk : (((2 * ↑n) * Real.pi / L)) ≠ 0 :=
-        div_ne_zero
-          (mul_ne_zero (mul_ne_zero (by norm_num) hn') Real.pi_ne_zero) hL'
-      have hk2 : ((((2 * ↑n) * Real.pi / L)) ^ 2) ≠ 0 := pow_ne_zero 2 hk
-      have hk3 : ((((2 * ↑n) * Real.pi / L)) ^ 3) ≠ 0 := pow_ne_zero 3 hk
-      have hsin2 : HasDerivAt
-          (fun x : ℝ => Real.sin (2 * (↑n * Real.pi * x / L)))
-          (Real.cos (2 * (↑n * Real.pi * x / L))
-            * (2 * ((↑n * Real.pi) / L))) x := by
-        have h0 :=
-          ((hasDerivAt_affine (↑n * Real.pi) L x).const_mul 2).sin
-        convert h0 using 1
-      have hcos2 : HasDerivAt
-          (fun x : ℝ => Real.cos (2 * (↑n * Real.pi * x / L)))
-          (-Real.sin (2 * (↑n * Real.pi * x / L))
-            * (2 * ((↑n * Real.pi) / L))) x := by
-        have h0 :=
-          ((hasDerivAt_affine (↑n * Real.pi) L x).const_mul 2).cos
-        convert h0 using 1
-      have h0 : HasDerivAt
-          (fun x : ℝ => x ^ 2 * Real.sin (2 * (↑n * Real.pi * x / L))
-              / ((2 * ↑n) * Real.pi / L)
-            + 2 * x * Real.cos (2 * (↑n * Real.pi * x / L))
-              / (((2 * ↑n) * Real.pi / L) ^ 2)
-            - 2 * Real.sin (2 * (↑n * Real.pi * x / L))
-              / (((2 * ↑n) * Real.pi / L) ^ 3))
-          (x ^ 2 * Real.cos (2 * (↑n * Real.pi * x / L))) x := by
-        have h00 := ((((hasDerivAt_pow 2 x).mul hsin2).div_const
-          ((2 * ↑n) * Real.pi / L)).add
-          ((((hasDerivAt_id x).const_mul 2).mul hcos2).div_const
-            (((2 * ↑n) * Real.pi / L) ^ 2))).sub
-          ((hsin2.const_mul 2).div_const (((2 * ↑n) * Real.pi / L) ^ 3))
-        convert h00 using 1
-        all_goals try funext y
-        all_goals simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one,
-          Nat.cast_ofNat, Pi.mul_apply, Pi.add_apply, Pi.sub_apply, id_eq,
-          zero_mul, mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero,
-          zero_sub, sub_self, neg_zero]
-        try field_simp
-        try ring
-      exact h0
-    have hintH : IntervalIntegrable
-        (fun x : ℝ => x ^ 2 * Real.cos (2 * (↑n * Real.pi * x / L)))
-        MeasureTheory.volume 0 L := by
-      have hcH : Continuous
-          (fun x : ℝ => x ^ 2 * Real.cos (2 * (↑n * Real.pi * x / L))) := by
-        fun_prop
-      exact hcH.intervalIntegrable 0 L
-    have hFTC : (∫ x in (0:ℝ)..L,
-          (x ^ 2 * Real.cos (2 * (↑n * Real.pi * x / L))))
-        = (L ^ 2 * Real.sin (2 * (↑n * Real.pi * L / L))
-            / ((2 * ↑n) * Real.pi / L)
-          + 2 * L * Real.cos (2 * (↑n * Real.pi * L / L))
-            / (((2 * ↑n) * Real.pi / L) ^ 2)
-          - 2 * Real.sin (2 * (↑n * Real.pi * L / L))
-            / (((2 * ↑n) * Real.pi / L) ^ 3))
-          - (0 ^ 2 * Real.sin (2 * (↑n * Real.pi * 0 / L))
-            / ((2 * ↑n) * Real.pi / L)
-          + 2 * 0 * Real.cos (2 * (↑n * Real.pi * 0 / L))
-            / (((2 * ↑n) * Real.pi / L) ^ 2)
-          - 2 * Real.sin (2 * (↑n * Real.pi * 0 / L))
-            / (((2 * ↑n) * Real.pi / L) ^ 3)) :=
-      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hH x) hintH
-    have eL : 2 * (↑n * Real.pi * L / L) = ↑(2 * n) * Real.pi := by
-      push_cast
-      field_simp
-    have eL2 : 2 * (↑n * Real.pi * L / L) = 2 * (↑n * Real.pi) := by
-      field_simp
-    have hcosL : Real.cos (2 * (↑n * Real.pi * L / L)) = 1 := by
-      rw [eL2]
-      have h1 := Real.cos_two_mul (↑n * Real.pi)
-      have h2 := Real.sin_sq_add_cos_sq (↑n * Real.pi)
-      have h3 := Real.sin_nat_mul_pi n
-      have h4 : Real.sin (↑n * Real.pi) ^ 2 = 0 := by
-        rw [h3]
-        norm_num
-      linarith
-    have e0 : 2 * (↑n * Real.pi * 0 / L) = 0 := by ring
-    rw [hFTC, hcosL, eL, Real.sin_nat_mul_pi (2 * n), e0, Real.sin_zero,
-      Real.cos_zero]
-    ring
-  rw [hsub, eC, eK]
+  have hsquare (x : ℝ) : HasDerivAt (fun y => y ^ 2) (2 * x) x := by
+    simpa using hasDerivAt_pow 2 x
+  have hlinear (x : ℝ) : HasDerivAt (fun y => 2 * y) 2 x := by
+    simpa using (hasDerivAt_id' x).const_mul 2
+  rw [box_moment_quadratic n L hn hL (fun x => x ^ 2) (fun x => 2 * x) 2
+    hsquare hlinear, integral_pow]
+  norm_num
   field_simp
 
 /-! ## Section D: free-electron polyene model. -/
