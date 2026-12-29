@@ -31,10 +31,12 @@ and $\mu^\varepsilon \to \mu^0$ uniformly on $\overline{\Omega} \times [0, T]$ (
 
 - [Energy dissipation, mass conservation, and well-posedness of Allen–Cahn and Cahn–Hilliard equations](allen-cahn-and-cahn-hilliard-energy-dissipation.md)
 - [Modica–Mortola sharp-interface Gamma-convergence](modica-mortola-sharp-interface-gamma-convergence.md)
+- [First-order inner equations and the Mullins–Sekerka interface laws](first-order-inner-equations-and-the-mullins-sekerka-laws.md), for the first step of the matched asymptotic expansion
+- [Linearization of the double-well equation at the optimal profile](linearization-at-the-optimal-profile.md), for the spectral bound of the linearized operator across the interface
 
 ## Expansion
 
-Add pages, each with its source (Pego 1989; Chen 1994; Alikakos–Bates–Chen 1994; Chen 1996), for: the matched asymptotic expansion giving the Mullins–Sekerka problem; the spectral lower bound for the linearized Cahn–Hilliard operator; the error estimate for the approximate solution on $[0, T]$; and the global-in-time varifold convergence.
+The first-order inner equations, which give the two interface laws, and the one-dimensional spectral gap at the optimal profile have pages of their own. What remains is to add pages, each with its source (Pego 1989; Chen 1994; Alikakos–Bates–Chen 1994; Chen 1996), for: the matched asymptotic expansion to higher order, which gives the approximate solutions and the well-prepared initial data; the spectral lower bound for the linearized Cahn–Hilliard operator; the error estimate for the approximate solution on $[0, T]$; and the global-in-time varifold convergence.
 
 ## Sources
 
