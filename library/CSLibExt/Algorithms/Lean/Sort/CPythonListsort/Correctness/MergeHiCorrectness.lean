@@ -252,6 +252,28 @@ theorem mergeHiCopyATail_semantic
   exact h.copyATail_of_nb_one hgeometry horder hleftSorted hna hnb
     data hmove state hcell
 
+private theorem MergeHiCursorInvariant.moveABlock_raw {κ ν}
+    {origin : MergeState κ ν} {request count : Nat} {cursor : MergeHiCursor κ ν}
+    (h : MergeHiCursorInvariant origin request cursor) (hcount : count ≤ cursor.na) :
+    ∃ moved, mergeHiMoveABlock? cursor count = some moved ∧
+      MergeHiCursorInvariant origin request moved ∧
+      moved.na = cursor.na - count ∧ moved.nb = cursor.nb := by
+  obtain ⟨moved, htraced, _, hsafe, hna, hnb⟩ :=
+    mergeHiMoveABlockTraced_safe origin request cursor h count hcount
+  exact ⟨moved, (erase_mergeHiMoveABlockTraced cursor count).symm.trans htraced,
+    hsafe, hna, hnb⟩
+
+private theorem MergeHiCursorInvariant.moveBBlock_raw {κ ν}
+    {origin : MergeState κ ν} {request count : Nat} {cursor : MergeHiCursor κ ν}
+    (h : MergeHiCursorInvariant origin request cursor) (hcount : count ≤ cursor.nb) :
+    ∃ moved, mergeHiMoveBBlock? cursor count = some moved ∧
+      MergeHiCursorInvariant origin request moved ∧
+      moved.na = cursor.na ∧ moved.nb = cursor.nb - count := by
+  obtain ⟨moved, htraced, _, hsafe, hna, hnb⟩ :=
+    mergeHiMoveBBlockTraced_safe origin request cursor h count hcount
+  exact ⟨moved, (erase_mergeHiMoveBBlockTraced cursor count).symm.trans htraced,
+    hsafe, hna, hnb⟩
+
 /-- Semantic preservation for the exact nonempty A-block state constructed by
 the raw gallop evaluator. -/
 theorem mergeHiMoveABlock_semantic_of_eq_some
@@ -301,14 +323,8 @@ theorem mergeHiMoveABlock_semantic_of_eq_some
     simp only [Nat.ne_of_gt hcountPositive, ↓reduceIte]
     rw [hmain]
     rfl
-  rcases mergeHiMoveABlockTraced_safe (mergeHiAllocated call).state call.nb
-      cursor h.safety
-      count hcount with ⟨moved', htraced, _hsafe, hmovedSafety, _hna, _hnb⟩
-  have hraw' : mergeHiMoveABlock? cursor count = some moved' := by
-    rw [← erase_mergeHiMoveABlockTraced]
-    exact htraced
-  rw [hraw] at hraw'
-  injection hraw' with hmoved
+  obtain ⟨moved', hraw', hmovedSafety, _⟩ := h.safety.moveABlock_raw hcount
+  have hmoved := Option.some.inj (hraw'.symm.trans hraw)
   subst moved'
   exact h.copyABlock hgeometry horder hrightSorted count hcountPositive
     hcount right hright hboundary data hmove hmovedSafety
@@ -353,15 +369,8 @@ theorem mergeHiMoveBBlock_semantic_of_eq_some
     simp only [Nat.ne_of_gt hcountPositive, ↓reduceIte]
     rw [hmove]
     rfl
-  have hcountLe : count ≤ cursor.nb := Nat.le_of_lt hcount
-  rcases mergeHiMoveBBlockTraced_safe (mergeHiAllocated call).state call.nb
-      cursor h.safety
-      count hcountLe with ⟨moved', htraced, _hsafe, hmovedSafety, _hna, _hnb⟩
-  have hraw' : mergeHiMoveBBlock? cursor count = some moved' := by
-    rw [← erase_mergeHiMoveBBlockTraced]
-    exact htraced
-  rw [hraw] at hraw'
-  injection hraw' with hmoved
+  obtain ⟨moved', hraw', hmovedSafety, _⟩ := h.safety.moveBBlock_raw hcount.le
+  have hmoved := Option.some.inj (hraw'.symm.trans hraw)
   subst moved'
   exact h.copyBBlock hgeometry horder hleftSorted hna count hcountPositive
     hcount left hleft hboundary state hmove hmovedSafety
@@ -609,12 +618,7 @@ theorem mergeHiMoveABlock_semantic
   by_cases hzero : count = 0
   · subst count
     exact ⟨cursor, by simp [mergeHiMoveABlock?], h⟩
-  · rcases mergeHiMoveABlockTraced_safe (mergeHiAllocated call).state call.nb cursor
-        h.safety count hcount with
-      ⟨moved, htraced, _hsafe, _hmovedSafety, _hna, _hnb⟩
-    have hraw : mergeHiMoveABlock? cursor count = some moved := by
-      rw [← erase_mergeHiMoveABlockTraced]
-      exact htraced
+  · obtain ⟨moved, hraw, _⟩ := h.safety.moveABlock_raw hcount
     have hrawCopy := hraw
     rw [mergeHiMoveABlock?, if_neg hzero] at hrawCopy
     rcases Option.bind_eq_some_iff.mp hrawCopy with
@@ -658,12 +662,7 @@ theorem mergeHiMoveBBlock_semantic
   by_cases hzero : count = 0
   · subst count
     exact ⟨cursor, by simp [mergeHiMoveBBlock?], h⟩
-  · rcases mergeHiMoveBBlockTraced_safe (mergeHiAllocated call).state call.nb cursor
-        h.safety count (Nat.le_of_lt hcount) with
-      ⟨moved, htraced, _hsafe, _hmovedSafety, _hna, _hnb⟩
-    have hraw : mergeHiMoveBBlock? cursor count = some moved := by
-      rw [← erase_mergeHiMoveBBlockTraced]
-      exact htraced
+  · obtain ⟨moved, hraw, _⟩ := h.safety.moveBBlock_raw hcount.le
     have hrawCopy := hraw
     rw [mergeHiMoveBBlock?, if_neg hzero] at hrawCopy
     rcases Option.bind_eq_some_iff.mp hrawCopy with
@@ -837,55 +836,44 @@ theorem mergeHiGallopB_semantic
       hsemantic.leftEntriesPairwise h
       hna bCount hcountLt left hleft hboundary with
     ⟨movedB, hmove, hmoved⟩
-  have hmovedNb : movedB.nb = gallopB.index := by
-    rcases mergeHiMoveBBlockTraced_safe (mergeHiAllocated call).state call.nb
-        afterB h.safety
-        bCount (Nat.le_of_lt hcountLt) with
-      ⟨movedB', htraced, _hsafe, _hinv, _hnaEq, hnbEq⟩
-    have hraw' : mergeHiMoveBBlock? afterB bCount = some movedB' := by
-      rw [← erase_mergeHiMoveBBlockTraced]
-      exact htraced
-    rw [hmove] at hraw'
-    injection hraw' with heq
-    subst movedB'
-    exact hnbEq.trans hnewNb
-  have hmovedNa : movedB.na = afterB.na := by
-    rcases mergeHiMoveBBlockTraced_safe (mergeHiAllocated call).state call.nb
-        afterB h.safety
-        bCount (Nat.le_of_lt hcountLt) with
-      ⟨movedB', htraced, _hsafe, _hinv, hnaEq, _hnbEq⟩
-    have hraw' : mergeHiMoveBBlock? afterB bCount = some movedB' := by
-      rw [← erase_mergeHiMoveBBlockTraced]
-      exact htraced
-    rw [hmove] at hraw'
-    injection hraw' with heq
-    subst movedB'
-    exact hnaEq
+  obtain ⟨movedB', hraw, _, hmovedNa, hnbEq⟩ := h.safety.moveBBlock_raw hcountLt.le
+  have heq := Option.some.inj (hraw.symm.trans hmove)
+  subst movedB'
+  have hmovedNb := hnbEq.trans hnewNb
   have hmovedNbPositive : 0 < movedB.nb := by
     rw [hmovedNb]
     exact hindexPositive
+  let finish (afterA : MergeHiCursor (Occurrence alpha) nu) :=
+    if afterA.na = 0 then next afterA
+    else if mergeHiCountAtLeast aCount MIN_GALLOP ||
+        mergeHiCountAtLeast bCount MIN_GALLOP then
+      next { afterA with phase := .galloping aCount bCount }
+    else
+      let minGallop := afterB.minGallop + 1
+      let state := { afterA.state with min_gallop := minGallop }
+      next { afterA with state := state, minGallop := minGallop, phase := .straight 0 0 }
+  have finish_semantic {afterA : MergeHiCursor (Occurrence alpha) nu}
+      (hafterA : MergeHiSemanticCursorInvariant lt call afterA)
+      (hfinish : finish afterA = some result) : MergeHiSemanticResult lt call result := by
+    unfold finish at hfinish
+    split at hfinish
+    · exact hnext afterA result hafterA hfinish hresultFuel
+    · split at hfinish
+      · exact hnext _ result (hafterA.setControl afterA.minGallop
+          (.galloping aCount bCount)) hfinish hresultFuel
+      · let minGallop := afterB.minGallop + 1
+        exact hnext _ result ((hafterA.setMinGallop minGallop).setControl minGallop
+          (.straight 0 0)) hfinish hresultFuel
   have hevalFinish :
       (if movedB.nb = 0 ∨ movedB.nb = 1 then next movedB
       else (mergeHiCopyDataDecr? movedB.state movedB.dest movedB.ssa).bind
         fun copiedA =>
-          let afterA : MergeHiCursor (Occurrence alpha) nu :=
-            { movedB with
-              state := copiedA.state
-              dest := copiedA.dst
-              ssa := copiedA.src
-              na := movedB.na - 1 }
-          if afterA.na = 0 then next afterA
-          else if mergeHiCountAtLeast aCount MIN_GALLOP ||
-              mergeHiCountAtLeast bCount MIN_GALLOP then
-            next { afterA with phase := .galloping aCount bCount }
-          else
-            let minGallop := afterB.minGallop + 1
-            let state := { afterA.state with min_gallop := minGallop }
-            next
-              { afterA with
-                state := state
-                minGallop := minGallop
-                phase := .straight 0 0 }) = some result := by
+          finish { movedB with
+            state := copiedA.state
+            dest := copiedA.dst
+            ssa := copiedA.src
+            na := movedB.na - 1 }) = some result := by
+    unfold finish
     by_cases hbzero : bCount = 0
     · have hmovedEq : movedB = afterB := by
         have hm := hmove
@@ -941,39 +929,7 @@ theorem mergeHiGallopB_semantic
         hmoved (by omega) left right hleft' hright hcompare with
       ⟨copiedA, hcopyA, hafterA⟩
     rw [hcopyA] at hevalFinish
-    let afterA : MergeHiCursor (Occurrence alpha) nu :=
-      { movedB with
-        state := copiedA.state
-        dest := copiedA.dst
-        ssa := copiedA.src
-        na := movedB.na - 1 }
-    change (if afterA.na = 0 then next afterA
-      else if mergeHiCountAtLeast aCount MIN_GALLOP ||
-          mergeHiCountAtLeast bCount MIN_GALLOP then
-        next { afterA with phase := .galloping aCount bCount }
-      else
-        let minGallop := afterB.minGallop + 1
-        let state := { afterA.state with min_gallop := minGallop }
-        next
-          { afterA with
-            state := state
-            minGallop := minGallop
-            phase := .straight 0 0 }) = some result at hevalFinish
-    by_cases hafterZero : afterA.na = 0
-    · rw [if_pos hafterZero] at hevalFinish
-      exact hnext afterA result hafterA hevalFinish hresultFuel
-    · rw [if_neg hafterZero] at hevalFinish
-      by_cases hstay : mergeHiCountAtLeast aCount MIN_GALLOP ||
-          mergeHiCountAtLeast bCount MIN_GALLOP
-      · rw [if_pos hstay] at hevalFinish
-        exact hnext _ result
-          (hafterA.setControl afterA.minGallop
-            (.galloping aCount bCount)) hevalFinish hresultFuel
-      · rw [if_neg hstay] at hevalFinish
-        let minGallop := afterB.minGallop + 1
-        exact hnext _ result
-          ((hafterA.setMinGallop minGallop).setControl minGallop
-            (.straight 0 0)) hevalFinish hresultFuel
+    exact finish_semantic hafterA hevalFinish
 
 /-- Functional correctness of one complete galloping round, including its A
 suffix, forced B cell, and optional B gallop. -/
@@ -1030,28 +986,11 @@ theorem mergeHiGallopRound_semantic
       hsemantic.rightEntriesPairwise
       hadjusted aCount hcountLe right hright hboundary with
     ⟨movedA, hmove, hmoved⟩
-  have hmovedNa : movedA.na = gallopA.index := by
-    rcases mergeHiMoveABlockTraced_safe (mergeHiAllocated call).state call.nb adjusted
-        hadjusted.safety aCount hcountLe with
-      ⟨movedA', htraced, _hsafe, _hinv, hnaEq, _hnbEq⟩
-    have hraw' : mergeHiMoveABlock? adjusted aCount = some movedA' := by
-      rw [← erase_mergeHiMoveABlockTraced]
-      exact htraced
-    rw [hmove] at hraw'
-    injection hraw' with heq
-    subst movedA'
-    exact hnaEq.trans (by simpa [adjusted] using hnewNa)
-  have hmovedNb : movedA.nb = cursor.nb := by
-    rcases mergeHiMoveABlockTraced_safe (mergeHiAllocated call).state call.nb adjusted
-        hadjusted.safety aCount hcountLe with
-      ⟨movedA', htraced, _hsafe, _hinv, _hnaEq, hnbEq⟩
-    have hraw' : mergeHiMoveABlock? adjusted aCount = some movedA' := by
-      rw [← erase_mergeHiMoveABlockTraced]
-      exact htraced
-    rw [hmove] at hraw'
-    injection hraw' with heq
-    subst movedA'
-    simpa [adjusted] using hnbEq
+  obtain ⟨movedA', hraw, _, hnaEq, hnbEq⟩ := hadjusted.safety.moveABlock_raw hcountLe
+  have heq := Option.some.inj (hraw.symm.trans hmove)
+  subst movedA'
+  have hmovedNa : movedA.na = gallopA.index := hnaEq.trans hnewNa
+  have hmovedNb : movedA.nb = cursor.nb := hnbEq
   have hevalFinish :
       (if movedA.na = 0 then next movedA
       else (mergeHiCopyTempDecr? movedA.state movedA.dest movedA.ssb).bind
@@ -1171,166 +1110,78 @@ theorem mergeHiLoop_semantic
     (heval : mergeHiLoop? fuel cursor = some result)
     (hresultFuel : result.fuelExhausted = false) :
     MergeHiSemanticResult lt call result := by
+  have terminal_or_active {fuel : Nat} {cursor : MergeHiCursor (Occurrence alpha) nu}
+      {result : MergeHiResult (Occurrence alpha) nu}
+      (h : MergeHiSemanticCursorInvariant lt call cursor)
+      (heval : mergeHiLoop? fuel cursor = some result) :
+      MergeHiSemanticResult lt call result ∨ (0 < cursor.na ∧ 1 < cursor.nb) := by
+    by_cases hna : cursor.na = 0
+    · left
+      apply mergeHiSucceed_semantic hgeometry h hna
+      cases fuel <;> simpa [mergeHiLoop?, hna] using heval
+    by_cases hnb : cursor.nb = 1
+    · left
+      apply mergeHiCopyATail_semantic hgeometry horder hsemantic.leftEntriesPairwise h
+        (Nat.pos_of_ne_zero hna) hnb
+      cases fuel <;> simpa [mergeHiLoop?, hna, hnb] using heval
+    have := h.rightPositive
+    exact Or.inr ⟨Nat.pos_of_ne_zero hna, by omega⟩
   induction fuel generalizing cursor result with
   | zero =>
-      by_cases hterminal : cursor.na = 0 ∨ cursor.nb = 0
-      · have hna : cursor.na = 0 := by
-          rcases hterminal with hna | hnb
-          · exact hna
-          · exact False.elim (Nat.ne_of_gt h.rightPositive hnb)
-        have hsucceed : mergeHiSucceed? cursor = some result := by
-          simpa [mergeHiLoop?, hterminal] using heval
-        exact mergeHiSucceed_semantic hgeometry h hna hsucceed
-      · have hna : 0 < cursor.na := by omega
-        by_cases hnbOne : cursor.nb = 1
-        · have hcopy : mergeHiCopyA? cursor = some result := by
-            simpa [mergeHiLoop?, hterminal, hnbOne, Nat.ne_of_gt hna]
-              using heval
-          exact mergeHiCopyATail_semantic hgeometry horder
-            hsemantic.leftEntriesPairwise h hna hnbOne hcopy
-        · have hexhausted : some (mergeHiFuelExhausted cursor) =
-              some result := by
-            simpa [mergeHiLoop?, hterminal, hnbOne] using heval
-          injection hexhausted with hresult
-          subst result
-          simp [mergeHiFuelExhausted] at hresultFuel
+      obtain hdone | ⟨hna, hnb⟩ := terminal_or_active h heval
+      · exact hdone
+      have hexhausted : mergeHiFuelExhausted cursor = result := by
+        simpa [mergeHiLoop?, hna.ne', h.rightPositive.ne', hnb.ne'] using heval
+      subst result
+      simp [mergeHiFuelExhausted] at hresultFuel
   | succ fuel ih =>
-      by_cases hterminal : cursor.na = 0 ∨ cursor.nb = 0
-      · have hna : cursor.na = 0 := by
-          rcases hterminal with hna | hnb
-          · exact hna
-          · exact False.elim (Nat.ne_of_gt h.rightPositive hnb)
-        have hsucceed : mergeHiSucceed? cursor = some result := by
-          simpa [mergeHiLoop?, hterminal] using heval
-        exact mergeHiSucceed_semantic hgeometry h hna hsucceed
-      · have hna : 0 < cursor.na := by omega
-        have hnbPositive : 0 < cursor.nb := h.rightPositive
-        by_cases hnbOne : cursor.nb = 1
-        · have hcopy : mergeHiCopyA? cursor = some result := by
-            simpa [mergeHiLoop?, hterminal, hnbOne, Nat.ne_of_gt hna]
-              using heval
-          exact mergeHiCopyATail_semantic hgeometry horder
-            hsemantic.leftEntriesPairwise h hna hnbOne hcopy
-        · have hnb : 1 < cursor.nb := by omega
-          cases hphase : cursor.phase with
-          | galloping aCount bCount =>
-              have hround : mergeHiGallopRound? cursor
-                  (mergeHiLoop? fuel) = some result := by
-                simpa [mergeHiLoop?, hterminal, hnbOne, hphase] using heval
-              apply mergeHiGallopRound_semantic hgeometry horder hsemantic h
-                hna hnb
-              · intro nextCursor nextResult hnextInv hnextEval hnextFuel
-                exact ih hnextInv hnextEval hnextFuel
-              · exact hresultFuel
-              · exact hround
-          | straight aCount bCount =>
-              rcases h.activeRight_snoc hgeometry with
-                ⟨right, hright, _hrightSnoc⟩
-              rcases h.activeLeft_snoc hgeometry hna with
-                ⟨left, hleft, _hleftSnoc⟩
-              by_cases hcompareRaw :
-                  cursor.state.key_compare right.key left.key = true
-              · have hcompare : lt right.key.value left.key.value = true := by
-                  simpa [h.comparator, occurrenceComparator] using hcompareRaw
-                rcases mergeHiCopyA_semantic hgeometry horder
-                    hsemantic.rightEntriesPairwise h hna left right hleft hright
-                    hcompare with ⟨copied, hcopy, hcopied⟩
-                let nextCount := aCount + 1
-                let next : MergeHiCursor (Occurrence alpha) nu :=
-                  { cursor with
-                    state := copied.state
-                    dest := copied.dst
-                    ssa := copied.src
-                    na := cursor.na - 1
-                    phase :=
-                      if mergeHiCountAtLeast nextCount cursor.minGallop then
-                        .galloping nextCount 0
-                      else
-                        .straight nextCount 0
-                    minGallop :=
-                      if mergeHiCountAtLeast nextCount cursor.minGallop then
-                        cursor.minGallop + 1
-                      else
-                        cursor.minGallop }
-                have hnextInv : MergeHiSemanticCursorInvariant lt call next := by
-                  by_cases hcross :
-                      mergeHiCountAtLeast nextCount cursor.minGallop = true
-                  · simpa [next, nextCount, hcross] using
-                      hcopied.setControl (cursor.minGallop + 1)
-                        (.galloping nextCount 0)
-                  · have hcrossFalse :
-                        mergeHiCountAtLeast nextCount cursor.minGallop =
-                          false := Bool.eq_false_of_not_eq_true hcross
-                    simpa [next, nextCount, hcrossFalse] using
-                      hcopied.setControl cursor.minGallop
-                        (.straight nextCount 0)
-                have hnextEval : mergeHiLoop? fuel next = some result := by
-                  have hcursorPhase :
-                      { cursor with phase := .straight aCount bCount } =
-                        cursor := by
-                    cases cursor
-                    simp_all
-                  have hstep := mergeHiLoop_straight_copyA_equation fuel
-                    cursor aCount bCount right left hterminal hnbOne hright
-                    hleft hcompareRaw
-                  rw [hcursorPhase] at hstep
-                  rw [hstep] at heval
-                  rw [hcopy] at heval
-                  simpa [next, nextCount] using heval
-                exact ih hnextInv hnextEval hresultFuel
-              · have hcompareRawFalse :
-                    cursor.state.key_compare right.key left.key = false :=
-                  Bool.eq_false_of_not_eq_true hcompareRaw
-                have hcompare : lt right.key.value left.key.value = false := by
-                  simpa [h.comparator, occurrenceComparator] using
-                    hcompareRawFalse
-                rcases mergeHiCopyB_semantic hgeometry horder
-                    hsemantic.leftEntriesPairwise h hna hnb left right hleft
-                      hright
-                    hcompare with ⟨copied, hcopy, hcopied⟩
-                let nextCount := bCount + 1
-                let next : MergeHiCursor (Occurrence alpha) nu :=
-                  { cursor with
-                    state := copied.state
-                    dest := copied.dst
-                    ssb := copied.src
-                    nb := cursor.nb - 1
-                    phase :=
-                      if mergeHiCountAtLeast nextCount cursor.minGallop then
-                        .galloping 0 nextCount
-                      else
-                        .straight 0 nextCount
-                    minGallop :=
-                      if mergeHiCountAtLeast nextCount cursor.minGallop then
-                        cursor.minGallop + 1
-                      else
-                        cursor.minGallop }
-                have hnextInv : MergeHiSemanticCursorInvariant lt call next := by
-                  by_cases hcross :
-                      mergeHiCountAtLeast nextCount cursor.minGallop = true
-                  · simpa [next, nextCount, hcross] using
-                      hcopied.setControl (cursor.minGallop + 1)
-                        (.galloping 0 nextCount)
-                  · have hcrossFalse :
-                        mergeHiCountAtLeast nextCount cursor.minGallop =
-                          false := Bool.eq_false_of_not_eq_true hcross
-                    simpa [next, nextCount, hcrossFalse] using
-                      hcopied.setControl cursor.minGallop
-                        (.straight 0 nextCount)
-                have hnextEval : mergeHiLoop? fuel next = some result := by
-                  have hcursorPhase :
-                      { cursor with phase := .straight aCount bCount } =
-                        cursor := by
-                    cases cursor
-                    simp_all
-                  have hstep := mergeHiLoop_straight_copyB_equation fuel
-                    cursor aCount bCount right left hterminal hnbOne hright
-                    hleft hcompareRawFalse
-                  rw [hcursorPhase] at hstep
-                  rw [hstep] at heval
-                  rw [hcopy] at heval
-                  simpa [next, nextCount] using heval
-                exact ih hnextInv hnextEval hresultFuel
+      obtain hdone | ⟨hna, hnb⟩ := terminal_or_active h heval
+      · exact hdone
+      have hterminal : ¬ (cursor.na = 0 ∨ cursor.nb = 0) := by omega
+      have hnbOne : cursor.nb ≠ 1 := hnb.ne'
+      cases hphase : cursor.phase with
+      | galloping aCount bCount =>
+          have hround : mergeHiGallopRound? cursor
+              (mergeHiLoop? fuel) = some result := by
+            simpa [mergeHiLoop?, hterminal, hnbOne, hphase] using heval
+          apply mergeHiGallopRound_semantic hgeometry horder hsemantic h
+            hna hnb
+          · intro nextCursor nextResult hnextInv hnextEval hnextFuel
+            exact ih hnextInv hnextEval hnextFuel
+          · exact hresultFuel
+          · exact hround
+      | straight aCount bCount =>
+          have hcursorPhase : { cursor with phase := .straight aCount bCount } = cursor := by
+            rw [← hphase]
+          have continueStraight {copied : MergeHiCursor (Occurrence alpha) nu}
+              (hcopied : MergeHiSemanticCursorInvariant lt call copied)
+              {minGallop : PySSize} {phase : MergeHiPhase}
+              (hstep : mergeHiLoop? fuel { copied with minGallop := minGallop, phase := phase } =
+                some result) : MergeHiSemanticResult lt call result :=
+            ih (hcopied.setControl minGallop phase) hstep hresultFuel
+          rcases h.activeRight_snoc hgeometry with ⟨right, hright, _hrightSnoc⟩
+          rcases h.activeLeft_snoc hgeometry hna with ⟨left, hleft, _hleftSnoc⟩
+          by_cases hcompareRaw : cursor.state.key_compare right.key left.key = true
+          · have hcompare : lt right.key.value left.key.value = true := by
+              simpa [h.comparator, occurrenceComparator] using hcompareRaw
+            rcases mergeHiCopyA_semantic hgeometry horder hsemantic.rightEntriesPairwise
+                h hna left right hleft hright hcompare with ⟨copied, hcopy, hcopied⟩
+            have hstep := mergeHiLoop_straight_copyA_equation fuel cursor aCount bCount
+              right left hterminal hnbOne hright hleft hcompareRaw
+            rw [hcursorPhase] at hstep
+            rw [hstep, hcopy] at heval
+            exact continueStraight hcopied heval
+          · have hcompareRawFalse : cursor.state.key_compare right.key left.key = false :=
+              Bool.eq_false_of_not_eq_true hcompareRaw
+            have hcompare : lt right.key.value left.key.value = false := by
+              simpa [h.comparator, occurrenceComparator] using hcompareRawFalse
+            rcases mergeHiCopyB_semantic hgeometry horder hsemantic.leftEntriesPairwise
+                h hna hnb left right hleft hright hcompare with ⟨copied, hcopy, hcopied⟩
+            have hstep := mergeHiLoop_straight_copyB_equation fuel cursor aCount bCount
+              right left hterminal hnbOne hright hleft hcompareRawFalse
+            rw [hcursorPhase] at hstep
+            rw [hstep, hcopy] at heval
+            exact continueStraight hcopied heval
 
 /-- The actual raw `merge_hi` entry evaluator produces a functionally correct
 result from the call-site safety facts and semantic endpoint/sortedness
