@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/fast-limit.md"}], "id": "af_e8eb75aadaf68459194f010c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationDynamics.BazykinBerezovskaya.IsSolution.fastLimit"}}]}

@@ -47,6 +47,6 @@ public theorem exists_idempotent_mem_betaFamily [Semigroup S] {F : Set (Set S)}
   obtain ⟨A, hA⟩ := hF.1
   obtain ⟨p, hp, -⟩ := (mem_iff_exists_mem_betaFamily hF A).mp hA
   exact exists_idempotent_in_compact_subsemigroup Ultrafilter.continuous_mul_left
-    (betaFamily F) ⟨p, hp⟩ (isClosed_betaFamily hF).isCompact hsub
+    (betaFamily F) ⟨p, hp⟩ (isClosed_betaFamily (F := F)).isCompact hsub
 
 end MetaMathlibExt

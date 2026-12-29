@@ -527,12 +527,6 @@ theorem payoff_congr_right {g' : ℝ → ℝ} (hg : ∀ᵐ x ∂(volume.restrict
   simp only [intervalIntegral_congr_of_ae hg ⟨le_rfl, zero_le_one⟩ hx,
     intervalIntegral_congr_of_ae hg hx ⟨zero_le_one, le_rfl⟩]
 
--- The payoff sees its first argument only up to null sets of `[0, 1]`.
-theorem payoff_congr_left {f' : ℝ → ℝ} (hf : ∀ᵐ x ∂(volume.restrict (Icc (0 : ℝ) 1)), f x = f' x) :
-    payoff f g = payoff f' g :=
-  intervalIntegral_congr_of_ae (by filter_upwards [hf] with x hx; rw [hx]) ⟨le_rfl, zero_le_one⟩
-    ⟨zero_le_one, le_rfl⟩
-
 -- `w` sees its argument only up to null sets of `[0, 1]`.
 theorem mcaExcess_congr {f' : ℝ → ℝ} (hf : ∀ᵐ x ∂(volume.restrict (Icc (0 : ℝ) 1)), f x = f' x) :
     mcaExcess f = mcaExcess f' :=

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/countable-coefficients-and-the-closed-span-projection.md"}], "id": "af_f9bf49dd476a18535cda0128", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "HilbertBasis.hasSum_orthogonalProjectionOnto", "relation": "variant"}]}}}

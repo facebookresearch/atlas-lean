@@ -201,23 +201,25 @@ lemma phb_imageGraph_planarBoundary (K : Set (Site 2)) (hK : K.Finite) :
   · intro hab
     exact ⟨⟨a, hab.mem_support_left⟩, ⟨b, hab.mem_support_right⟩, hab, rfl, rfl⟩
 
+/-- For a finite set `K`, given a `Fintype` instance on the vertices of the planar contour
+`phb_planarBoundary K hK` and a `DecidableRel` instance on its adjacency, the degree of a
+contour vertex equals its degree in `faceBoundaryGraph K`. -/
+private lemma phb_planarBoundary_degree (K : Set (Site 2)) (hK : K.Finite)
+    [Fintype (phb_planarBoundary K hK).V]
+    [DecidableRel (phb_planarBoundary K hK).G.Adj]
+    (v : (phb_planarBoundary K hK).V) :
+    (phb_planarBoundary K hK).G.degree v = (faceBoundaryGraph K).degree v.val :=
+  (SimpleGraph.Embedding.degree_eq_of_neighborSet_subset_range
+    (G := (phb_planarBoundary K hK).G)
+    (f := SimpleGraph.Embedding.induce (G := faceBoundaryGraph K) (faceBoundaryGraph K).support)
+    fun w hw => ⟨⟨w, (faceBoundaryGraph K).neighborSet_subset_support v.val hw⟩, rfl⟩).symm
+
 lemma phb_two_le_degree_planarBoundary (K : Set (Site 2)) (hK : K.Finite)
     [Fintype (phb_planarBoundary K hK).V]
     [DecidableRel (phb_planarBoundary K hK).G.Adj]
     (v : (phb_planarBoundary K hK).V) :
     2 ≤ (phb_planarBoundary K hK).G.degree v := by
-  classical
-  let e : ↑((phb_planarBoundary K hK).G.neighborSet v) ≃
-      ↑((faceBoundaryGraph K).neighborSet v.val) :=
-    { toFun := fun z => ⟨z.val.val, z.property⟩
-      invFun := fun z => ⟨⟨z.val, z.property.mem_support_right⟩, z.property⟩
-      left_inv := fun z => by ext; rfl
-      right_inv := fun z => by ext; rfl }
-  have hdeg : (phb_planarBoundary K hK).G.degree v =
-      (faceBoundaryGraph K).degree v.val := by
-    rw [← SimpleGraph.card_neighborSet_eq_degree,
-      ← SimpleGraph.card_neighborSet_eq_degree]
-    exact Fintype.card_congr e
+  have hdeg := phb_planarBoundary_degree K hK v
   have hpos : 0 < (phb_planarBoundary K hK).G.degree v := by
     rw [hdeg]
     exact ((faceBoundaryGraph K).degree_pos_iff_mem_support v.val).2 v.property
@@ -251,55 +253,6 @@ lemma phb_card_vertices_le_edges (K : Set (Site 2)) (hK : K.Finite) :
 
 /-! ## C. Hole-free sets have a single contour cycle -/
 
-lemma faceBoundaryConnected_of_connected_complement
-    (K : Set (Site 2)) (hK : K.Finite) {x y : Site 2} (hx : x ∈ K) (hy : y ∉ K)
-    (hin : ∀ a b : Site 2, a ∈ K → b ∈ K → (latticeMinusBarrier K).Reachable a b)
-    (hout : ∀ a b : Site 2, a ∉ K → b ∉ K → (latticeMinusBarrier K).Reachable a b) :
-    FaceBoundaryConnected K (phb_boundarySupport K hK) := by
-  classical
-  let P := phb_planarBoundary K hK
-  have htwoCut : Nat.card (latticeMinusBarrier K).ConnectedComponent = 2 :=
-    jcs_two_components_of_sides K hx hy hin hout
-  have htwoDual : Nat.card (whb_faceRegion (imageGraph P)).ConnectedComponent = 2 := by
-    rw [show imageGraph P = faceBoundaryGraph K from phb_imageGraph_planarBoundary K hK,
-      phb_doubleDual_component_card K]
-    exact htwoCut
-  have hbounded : whc_faithfulRegionCount P = 1 := by
-    have hcount := jfc_whb_bounded_add_one_eq_card P
-    rw [htwoDual] at hcount
-    omega
-  have hnull : nullity P.G = 1 := by
-    obtain ⟨e⟩ := jed_faithfulDiscreteJordan P
-    have hcard := Nat.card_congr e
-    have heq : whc_faithfulRegionCount P = nullity P.G := by
-      simpa [whc_faithfulRegionCount] using hcard
-    rw [← heq]
-    exact hbounded
-  have hVnonempty : Nonempty P.V := by
-    obtain ⟨w⟩ := hypercubicLattice_two_reachable x y
-    obtain ⟨u, v, huv⟩ := walk_mem_edgeBoundary K w hx hy
-    obtain ⟨f, g, hfg⟩ := exists_faceBoundaryGraph_adj_of_edgeBoundary K huv
-    exact ⟨⟨f, hfg.mem_support_left⟩⟩
-  have hcomp : Nat.card P.G.ConnectedComponent = 1 := by
-    have heuler := ecc_comp_add_edges_eq_card_add_nullity P.G
-    have hedge := phb_card_vertices_le_edges K hK
-    change Nat.card P.V ≤ P.G.edgeSet.ncard at hedge
-    rw [hnull] at heuler
-    have hpos : 0 < Nat.card P.G.ConnectedComponent := by
-      let : Nonempty P.V := hVnonempty
-      let : Nonempty P.G.ConnectedComponent := ⟨P.G.connectedComponentMk (Classical.arbitrary P.V)⟩
-      exact Nat.card_pos
-    omega
-  have hconn : P.G.Connected := tnse_connected_of_card_components_eq_one hcomp
-  change ((faceBoundaryGraph K).induce
-    (↑(phb_boundarySupport K hK) : Set (Site 2))).Connected
-  have hs : (↑(phb_boundarySupport K hK) : Set (Site 2)) =
-      (faceBoundaryGraph K).support := by
-    ext f
-    simp
-  rw [hs]
-  simpa [P, phb_planarBoundary] using hconn
-
 lemma phb_boundary_nullity_one_of_connected_complement
     (K : Set (Site 2)) (hK : K.Finite) {x y : Site 2} (hx : x ∈ K) (hy : y ∉ K)
     (hin : ∀ a b : Site 2, a ∈ K → b ∈ K → (latticeMinusBarrier K).Reachable a b)
@@ -323,6 +276,45 @@ lemma phb_boundary_nullity_one_of_connected_complement
   rw [← heq]
   exact hbounded
 
+/-- For a finite set `K`, `FaceBoundaryConnected K (phb_boundarySupport K hK)` holds exactly
+when the planar contour graph `phb_planarBoundary K hK` is connected. -/
+private lemma phb_faceBoundaryConnected_iff (K : Set (Site 2)) (hK : K.Finite) :
+    FaceBoundaryConnected K (phb_boundarySupport K hK) ↔
+      (phb_planarBoundary K hK).G.Connected := by
+  have hs : (↑(phb_boundarySupport K hK) : Set (Site 2)) =
+      (faceBoundaryGraph K).support := by
+    ext f
+    simp
+  rw [FaceBoundaryConnected, hs]
+  simp [phb_planarBoundary]
+
+lemma faceBoundaryConnected_of_connected_complement
+    (K : Set (Site 2)) (hK : K.Finite) {x y : Site 2} (hx : x ∈ K) (hy : y ∉ K)
+    (hin : ∀ a b : Site 2, a ∈ K → b ∈ K → (latticeMinusBarrier K).Reachable a b)
+    (hout : ∀ a b : Site 2, a ∉ K → b ∉ K → (latticeMinusBarrier K).Reachable a b) :
+    FaceBoundaryConnected K (phb_boundarySupport K hK) := by
+  classical
+  let P := phb_planarBoundary K hK
+  have hnull : nullity P.G = 1 :=
+    phb_boundary_nullity_one_of_connected_complement K hK hx hy hin hout
+  have hVnonempty : Nonempty P.V := by
+    obtain ⟨w⟩ := hypercubicLattice_two_reachable x y
+    obtain ⟨u, v, huv⟩ := walk_mem_edgeBoundary K w hx hy
+    obtain ⟨f, g, hfg⟩ := exists_faceBoundaryGraph_adj_of_edgeBoundary K huv
+    exact ⟨⟨f, hfg.mem_support_left⟩⟩
+  have hcomp : Nat.card P.G.ConnectedComponent = 1 := by
+    have heuler := ecc_comp_add_edges_eq_card_add_nullity P.G
+    have hedge := phb_card_vertices_le_edges K hK
+    change Nat.card P.V ≤ P.G.edgeSet.ncard at hedge
+    rw [hnull] at heuler
+    have hpos : 0 < Nat.card P.G.ConnectedComponent := by
+      let : Nonempty P.V := hVnonempty
+      let : Nonempty P.G.ConnectedComponent := ⟨P.G.connectedComponentMk (Classical.arbitrary P.V)⟩
+      exact Nat.card_pos
+    omega
+  have hconn : P.G.Connected := tnse_connected_of_card_components_eq_one hcomp
+  exact (phb_faceBoundaryConnected_iff K hK).mpr hconn
+
 lemma faceBoundaryGraph_degree_eq_two_of_connected_complement
     (K : Set (Site 2)) (hK : K.Finite) {x y f : Site 2} (hx : x ∈ K) (hy : y ∉ K)
     (hin : ∀ a b : Site 2, a ∈ K → b ∈ K → (latticeMinusBarrier K).Reachable a b)
@@ -333,14 +325,8 @@ lemma faceBoundaryGraph_degree_eq_two_of_connected_complement
   let P := phb_planarBoundary K hK
   let : Fintype P.V := Fintype.ofFinite P.V
   let : DecidableRel P.G.Adj := Classical.decRel _
-  have hconnExact := faceBoundaryConnected_of_connected_complement K hK hx hy hin hout
-  have hconn : P.G.Connected := by
-    have hs : (↑(phb_boundarySupport K hK) : Set (Site 2)) =
-        (faceBoundaryGraph K).support := by
-      ext z
-      simp
-    rw [FaceBoundaryConnected, hs] at hconnExact
-    simpa [P, phb_planarBoundary] using hconnExact
+  have hconn : P.G.Connected := (phb_faceBoundaryConnected_iff K hK).mp
+    (faceBoundaryConnected_of_connected_complement K hK hx hy hin hout)
   have hnull : nullity P.G = 1 :=
     phb_boundary_nullity_one_of_connected_complement K hK hx hy hin hout
   have heuler := ecc_comp_add_edges_eq_card_add_nullity P.G
@@ -371,37 +357,19 @@ lemma faceBoundaryGraph_degree_eq_two_of_connected_complement
       rw [← Finset.sum_erase_add _ _ (Finset.mem_univ vf)]
     have hvlow := hlow vf
     omega
-  let e : ↑(P.G.neighborSet vf) ≃ ↑((faceBoundaryGraph K).neighborSet f) :=
-    { toFun := fun z => ⟨z.val.val, z.property⟩
-      invFun := fun z => ⟨⟨z.val, z.property.mem_support_right⟩, z.property⟩
-      left_inv := fun z => by ext; rfl
-      right_inv := fun z => by ext; rfl }
-  calc
-    (faceBoundaryGraph K).degree f = Fintype.card ↑((faceBoundaryGraph K).neighborSet f) := by
-      rw [SimpleGraph.card_neighborSet_eq_degree]
-    _ = Fintype.card ↑(P.G.neighborSet vf) := (Fintype.card_congr e).symm
-    _ = P.G.degree vf := SimpleGraph.card_neighborSet_eq_degree P.G vf
-    _ = 2 := hvdeg
+  exact (phb_planarBoundary_degree K hK vf).symm.trans hvdeg
 
 lemma phb_planarBoundary_isCycles_of_connected_complement
     (K : Set (Site 2)) (hK : K.Finite) {x y : Site 2} (hx : x ∈ K) (hy : y ∉ K)
     (hin : ∀ a b : Site 2, a ∈ K → b ∈ K → (latticeMinusBarrier K).Reachable a b)
     (hout : ∀ a b : Site 2, a ∉ K → b ∉ K → (latticeMinusBarrier K).Reachable a b) :
     (phb_planarBoundary K hK).G.IsCycles := by
-  classical
   let P := phb_planarBoundary K hK
   let : Fintype P.V := Fintype.ofFinite P.V
   let : DecidableRel P.G.Adj := Classical.decRel _
   intro v hv
-  have hdeg : P.G.degree v = (faceBoundaryGraph K).degree v.val := by
-    rw [← SimpleGraph.card_neighborSet_eq_degree,
-      ← SimpleGraph.card_neighborSet_eq_degree]
-    let e : ↑(P.G.neighborSet v) ≃ ↑((faceBoundaryGraph K).neighborSet v.val) :=
-      { toFun := fun z => ⟨z.val.val, z.property⟩
-        invFun := fun z => ⟨⟨z.val, z.property.mem_support_right⟩, z.property⟩
-        left_inv := fun z => by ext; rfl
-        right_inv := fun z => by ext; rfl }
-    exact Fintype.card_congr e
+  have hdeg : P.G.degree v = (faceBoundaryGraph K).degree v.val :=
+    phb_planarBoundary_degree K hK v
   change (P.G.neighborSet v).ncard = 2
   calc
     (P.G.neighborSet v).ncard = Nat.card ↑(P.G.neighborSet v) :=

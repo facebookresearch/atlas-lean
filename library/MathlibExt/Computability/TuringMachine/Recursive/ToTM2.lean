@@ -324,9 +324,6 @@ noncomputable abbrev frun (j : ℕ) (x : Option (FCfg c)) : Option (FCfg c) :=
 theorem frun_add (j₁ j₂ : ℕ) (x : Option (FCfg c)) :
     frun c (j₁ + j₂) x = frun c j₁ (frun c j₂ x) := Function.iterate_add_apply _ _ _ _
 
-theorem frun_succ (j : ℕ) (d : FCfg c) :
-    frun c (j + 1) (some d) = frun c j (fstep c d) := Function.iterate_succ_apply _ _ _
-
 theorem frun_zero (x : Option (FCfg c)) : frun c 0 x = x := rfl
 
 theorem frun_one (d : FCfg c) : frun c 1 (some d) = fstep c d := rfl
@@ -352,7 +349,8 @@ theorem pre1_loop (a b c' d : List Γ') (bits : List Bool) (v : Option Γ') :
     rw [List.length_nil, frun_one]
     simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
   | cons x bits ih =>
-    rw [List.length_cons, frun_succ]
+    rw [List.length_cons, frun, Function.iterate_succ_apply, ← frun]
+    dsimp only [flip, bind, Option.bind]
     have : fstep c ⟨some (Sum.inl Phase.pre1), v, mkStk a b c' d (x :: bits) []⟩ =
         some ⟨some (Sum.inl Phase.pre1), some (boolToΓ' x),
           mkStk a (boolToΓ' x :: b) c' d bits []⟩ := by
@@ -369,7 +367,8 @@ theorem pre2_loop (a r c' d : List Γ') (v : Option Γ') :
     rw [List.length_nil, frun_one]
     simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
   | cons x r ih =>
-    rw [List.length_cons, frun_succ]
+    rw [List.length_cons, frun, Function.iterate_succ_apply, ← frun]
+    dsimp only [flip, bind, Option.bind]
     have : fstep c ⟨some (Sum.inl Phase.pre2), v, mkStk a (x :: r) c' d [] []⟩ =
         some ⟨some (Sum.inl Phase.pre2), some x, mkStk (x :: a) r c' d [] []⟩ := by
       simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
@@ -388,7 +387,8 @@ theorem pre_phase (bits : List Bool) :
         (some ⟨some (Sum.inl Phase.pre0), none, mkStk [] [] [] [] bits []⟩) =
       some ⟨some (Sum.inr ⟨trNormal c Cont'.halt, start_mem c⟩), none,
         mkStk (bits.map boolToΓ' ++ [Γ'.cons]) [] [] [] [] []⟩ := by
-  rw [frun_succ]
+  rw [frun, Function.iterate_succ_apply, ← frun]
+  dsimp only [flip, bind, Option.bind]
   have h0 : fstep c ⟨some (Sum.inl Phase.pre0), none, mkStk [] [] [] [] bits []⟩ =
       some ⟨some (Sum.inl Phase.pre1), none, mkStk [Γ'.cons] [] [] [] bits []⟩ := by
     simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
@@ -419,7 +419,8 @@ theorem post1_loop (bits : List Bool) (r : List Γ') (o : List Bool) (v : Option
     rw [List.length_nil, frun_one]
     simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
   | cons x bits ih =>
-    rw [List.length_cons, frun_succ]
+    rw [List.length_cons, frun, Function.iterate_succ_apply, ← frun]
+    dsimp only [flip, bind, Option.bind]
     have : fstep c ⟨some (Sum.inl Phase.post1), v,
         mkStk ((x :: bits).map boolToΓ' ++ [Γ'.cons]) r [] [] [] o⟩ =
         some ⟨some (Sum.inl Phase.post1), some (boolToΓ' x),
@@ -436,7 +437,8 @@ theorem post2_loop (r : List Γ') (o : List Bool) (v : Option Γ') :
     rw [List.length_nil, frun_one]
     simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
   | cons x r ih =>
-    rw [List.length_cons, frun_succ]
+    rw [List.length_cons, frun, Function.iterate_succ_apply, ← frun]
+    dsimp only [flip, bind, Option.bind]
     have : fstep c ⟨some (Sum.inl Phase.post2), v, mkStk [] (x :: r) [] [] [] o⟩ =
         some ⟨some (Sum.inl Phase.post2), some x, mkStk [] r [] [] [] (Γ'ToBool x :: o)⟩ := by
       simp [fwdProg, TM2.step, TM2.stepAux, mkStk]

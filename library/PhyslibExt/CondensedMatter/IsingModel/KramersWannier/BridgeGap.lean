@@ -120,7 +120,9 @@ lemma jbw_jed_insufficient :
         (hypercubicLattice 2).Adj p q → s(p, q) ∉ H.edgeSet →
         (hypercubicLattice 2).Adj f0 g0 → sharedPrimalEdge f0 g0 = s(p, q) →
         ¬ ((whb_faceRegion H).deleteEdges {s(f0, g0)}).Reachable f0 g0 → H.Reachable p q) :=
-  ⟨jbw_vertexCut_not_even, StatMech.Lattice.jed_reachable_of_separated⟩
+  ⟨jbw_vertexCut_not_even,
+    fun H hfin p q f0 g0 hpq _ hfg hsh hsep =>
+      StatMech.Lattice.jed_reachable_of_separated H hfin p q f0 g0 hpq hfg hsh hsep⟩
 
 end Walls
 

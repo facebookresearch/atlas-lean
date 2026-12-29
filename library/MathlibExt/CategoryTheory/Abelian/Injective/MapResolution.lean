@@ -24,7 +24,7 @@ It also carries augmentation-compatible resolution morphisms to such morphisms.
 -/
 
 /-
-Authorship of the adapted portions: @toskua, Avocado.
+Authorship of the adapted portions: @toskua.
 -/
 
 @[expose] public section

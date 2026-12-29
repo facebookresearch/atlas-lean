@@ -9,6 +9,7 @@
 - [Positions with at most $k$ pebbles on every vertex are P-positions](pebbling-game-is-p-of-forall-le.md)
 - [Totals at which every pebbling game is an N-game](pebbling-all-ntotals.md)
 - [The total zero is never an all-N total](zero-not-mem-pebbling-all-ntotals.md)
+- [The first total above the number of vertices for even complete graphs](pebbling-complete-is-p-iff-of-sum-eq-suc.md)
 
 ## Theorem 1 (Fiorini, Lind, Woldar, and Wong), quoted
 

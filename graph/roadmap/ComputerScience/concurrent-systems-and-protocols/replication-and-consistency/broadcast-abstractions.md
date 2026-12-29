@@ -4,13 +4,9 @@ In a system of processes subject to crash faults, a broadcast abstraction offers
 
 ## Depends on
 
+- [Asynchronous message passing with crash failures](total-order-broadcast-and-replicated-data/asynchronous-message-passing-with-crash-failures.md)
+- [Reliable broadcast](reliable-broadcast.md)
 - [Happened-before](../lamport-clocks/happens-before.md)
-
-## Expansion
-
-This page becomes ready once:
-
-- Unresolved prerequisite named by review: crash-fault execution model with correct/faulty processes (statement prerequisite; not yet stated)
 
 ## Sources
 

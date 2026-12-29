@@ -86,12 +86,12 @@ abbrev med_aux_PosZ {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ} {U : Fi
 
 /-- Shape check: the bundles are exactly the hypotheses of the mediation-formula theorem. -/
 example {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ} {U : Fin n → Type*}
-    (M : FiniteSCM α n U) (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (htm : t ≠ m)
+    (M : FiniteSCM α n U) (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n}
     (y : Fin n) (W : Finset (Fin n)) (g : α → ℝ) (x xstar : α)
     (h : med_aux_FourConditions M μ t m y W x xstar) (hW : med_aux_PosW M μ t W xstar)
     (hZ : med_aux_PosZ M μ t m W x xstar) :
     M.nde μ t m y g x xstar = mediationFormulaNDE (M.inducedLaw μ) t m y W g x xstar :=
-  nde_eq_mediationFormulaNDE M μ htm y W g x xstar h.1 h.2.1 h.2.2.1 h.2.2.2 hW hZ
+  nde_eq_mediationFormulaNDE M μ y W g x xstar h.1 h.2.1 h.2.2.1 h.2.2.2 hW hZ
 
 /-! ### Positivity witness and Theorem 3 on a three-node Boolean model -/
 
@@ -1343,7 +1343,8 @@ example : med_aux_posControl.nie med_aux_posNoise 0 2 3 boolVal false true =
       lawProb (med_aux_posControl.inducedLaw med_aux_posNoise)
         (fun v => v 0 = true ∧ v 2 = z ∧ (fun i : (({1} : Finset (Fin 4))) => v i) = w) ≠ 0 :=
     med_aux_pos_PosZ
-  exact nie_eq_mediationFormulaNIE med_aux_posControl med_aux_posNoise htm 3 {1} boolVal
+  exact nie_eq_mediationFormulaNIE med_aux_posControl med_aux_posNoise
+    (t := 0) (m := 2) 3 {1} boolVal
     false true hXY hZY hXZ hcross hposW hposZ
 
 example :

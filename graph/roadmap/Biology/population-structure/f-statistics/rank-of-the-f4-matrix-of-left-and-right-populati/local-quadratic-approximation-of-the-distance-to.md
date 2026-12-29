@@ -8,6 +8,17 @@ that is, for every $\eta>0$ there is $\delta>0$ with $\bigl|d_W(F+h,S)^2-d_W(h,T
 
 For example, for the unit circle $S\subset\mathbb R^2$, $F=(1,0)$ and $W=I$, $d(F+h,S)=\bigl|\,\|F+h\|-1\bigr|$ and $d(h,T_FS)=|h_1|$, and for $\|h\|<1/2$ one has $0\le\|F+h\|-1-h_1\le h_2^2$, so the distances differ by at most $\|h\|^2$ and their squares by $O(\|h\|^3)$.
 
+## Depends on
+
+- The [positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md) $W$ and its [energy norm](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/energy-norm.md) $\|\cdot\|_W$.
+- The [Euclidean norm](../../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md) for the unweighted $\|h\|$.
+- [Closed sets](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md) in the [subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md) on $U$.
+- The [$C^2$ manifold](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifold/manifold-of-smoothness-class-n.md) $S\cap U$ and the [$C^2$ embedding](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/smooth-embeddings/smooth-embedding.md) given by its inclusion in $\mathbb R^m$.
+- The [tangent space at $F$](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifold/tangent-space-at-a-point.md), viewed in $\mathbb R^m$ via the [derivative of the inclusion](../../../../Geometry/differential-geometry/differentiable-manifolds/derivatives/derivatives-and-tangent-maps-on-manifolds/derivative-of-a-map-between-manifolds/the-derivative-of-a-map-at-a-point.md).
+- [Distance from a point to a set](../../../../Topology/metric-spaces/distance-to-a-set.md) in the [metric induced by a norm](../../../../Analysis/banach-spaces/normed-spaces/normed-vector-spaces-and-scalar-multiplication/norm-induced-metric.md), here $\|\cdot\|_W$.
+- [Little-o](../../../../Analysis/asymptotic-analysis/little-o-along-a-filter/eventual-bounds-at-every-positive-scale.md) and [big-O](../../../../Analysis/asymptotic-analysis/big-o-along-a-filter/eventual-domination-by-one-constant.md) notation as $h\to0$.
+- [Affine subspaces](../../../../LinearAlgebra/affine-spaces/affine-subspaces/a-subset-closed-under-scaled-differences.md) for the equality case.
+
 ## Proof depends on
 
 - [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
@@ -25,3 +36,4 @@ A proof page must establish:
 ## Sources
 
 - E. Harney, N. Patterson, D. Reich and J. Wakeley, *Assessing the performance of qpAdm: a statistical tool for studying population admixture*, Genetics 217(4) (2021), iyaa045, <https://pmc.ncbi.nlm.nih.gov/articles/PMC8049561/> (rank test; background).
+- Mathlib, [`Matrix.toNormedAddCommGroup`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/PosDef.lean#L113-L120) and [`Metric.infDist_eq_iInf`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/HausdorffDistance.lean#L463-L470) for the norm and point-to-set distance; [`Manifold.IsSmoothEmbedding`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/SmoothEmbedding.lean#L65-L71) and [`mvfderiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/MFDeriv/NormedSpace.lean#L583-L594) for the embedding and the derivative with values in the ambient vector space.

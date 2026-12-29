@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.GobelNonIntegralityDiagonalIsZigzagBelowGo
 public import MathlibExt.NumberTheory.GobelNonIntegralityExistsUniqueGobelASequence
 public import MathlibExt.NumberTheory.GobelThreeModFourLocalization
 public import MathlibExt.NumberTheory.GobelNonIntegralityGobelResidueWalkEvenChainOfOneModFour
+public import MathlibExt.NumberTheory.GobelNonIntegralityGobelASequenceNotMultiplicativeAtEvenIndex
 
 /-!
 # Non-integrality of `(k, l)`-Göbel sequences (statements)
@@ -34,6 +35,9 @@ theorem `existsUnique_gobelASequence` from this paper is proved in
 sequence `g_{k,l}` is the existing `gobelSequence k l`;
 `x ∈ ℤ_(p)` is `0 ≤ padicValRat p x`, as in `GobelSequenceWanted`. The thresholds `N_{k,l}`
 are not defined; claims about them are stated directly through `gobelSequence`.
+
+Proved targets (`gobelASequence_not_multiplicative_at_even_index`) are re-exported via the
+module header above.
 -/
 
 namespace MetaMathlibExt
@@ -104,20 +108,6 @@ public theorem_wanted gobel_boundaries_eq_iff_jacobi_symmetries
           jacobiSym (n : ℤ) p = -jacobiSym (l + 1 - n : ℤ) p) ∧
         (∀ n, 1 ≤ n → n ≤ p - l - 2 →
           jacobiSym (n : ℤ) p = jacobiSym (l + 1 + n : ℤ) p)
-
-/-- **The sequence $a_{p,l}$ is not multiplicative at an even index.** Let $p \ge 13$ be a prime
-with $p \equiv 1 \pmod 4$, let $l$ be an even natural number with $2 \le l \le p - 3$, and let
-$a : \mathbb{N} \to \mathbb{Z}$ satisfy the defining conditions of $a_{p,l}$. Then there is a
-positive integer $m$ with $2m \le p - 3$ such that $a(2m) \ne a(2)\,a(m)$.
-
-Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on
-Non-Integrality of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 29 (2026), Article
-26.3.8, Theorem 25. -/
-public theorem_wanted gobelASequence_not_multiplicative_at_even_index
-    (p l : ℕ) (hp : p.Prime) (hp13 : 13 ≤ p) (hmod : p % 4 = 1)
-    (hleven : Even l) (hl2 : 2 ≤ l) (hlp : l ≤ p - 3)
-    (a : ℕ → ℤ) (ha : IsGobelASequence p l a) :
-    ∃ m, 0 < m ∧ 2 * m ≤ p - 3 ∧ a (2 * m) ≠ a 2 * a m
 
 /-- **The first non-integral term of $g_{2600725,2}$ is at index $9011$.** Let $g_{k,l}$ denote
 the $(k,l)$-Göbel sequence. The rational number $g_{2600725,2}(9011)$ is not an integer, while

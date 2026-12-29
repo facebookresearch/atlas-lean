@@ -15,16 +15,11 @@ $$
  +\frac{P_1+P_0}{2}-\frac{E_1+E_0}{2}.
 $$
 
-The model pairs this constraint with a separate rule for discharge: $S_1$ and $Q_1$ are
-both unknowns in the step.
+## Remarks
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. The model pairs this constraint with a separate
+rule for discharge: $S_1$ and $Q_1$ are both unknowns in the step (§3, p. 3740, equation (1)
+and the paragraph immediately before it) (not read; unverified).
 
 ## Sources
 

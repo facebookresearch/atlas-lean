@@ -17,19 +17,12 @@ graphs).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.PolarityClawFree
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PolarityTwoKTwoCFiveFreeWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.PolarityClawFree
-
-open MetaMathlibExt.Complexity.NPComplete.PolarityTwoKTwoCFiveFree
-  (PolarityTwoKTwoCFiveFreeInstance Graph PolarityTwoKTwoCFiveFreeFeasible)
 
 /-!
 # POLARITY OF CLAW-FREE GRAPHS is NP-complete
@@ -43,7 +36,7 @@ cliques?
 Churchley and Huang prove that recognizing polarity is NP-complete for claw-free graphs (while
 monopolarity is polynomial there). Membership in NP: the partition is a polynomial certificate.
 
-The instance type, the graph and the question are reused from `PolarityTwoKTwoCFiveFreeWanted`
+The instance type, the graph and the question are reused from `PolarityDefs`
 (`PolarityTwoKTwoCFiveFree.PolarityTwoKTwoCFiveFreeInstance`, `PolarityTwoKTwoCFiveFree.Graph`,
 `PolarityTwoKTwoCFiveFree.PolarityTwoKTwoCFiveFreeFeasible`, which says only that the graph is
 polar in the sense of `PolarityTriangleFree.IsPolar`); this module replaces the `(2K₂, C₅)`-freeness
@@ -55,31 +48,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+`CSLibExt.Complexity.NPComplete.PolarityClawFree` proves membership in NP
+(`polarityClawFree_mem_NP`). The remaining target is a polynomial-time many-one reduction from SAT.
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), and the graph is
-claw-free. -/
-def WellFormed (i : PolarityTwoKTwoCFiveFreeInstance) : Prop :=
-  (i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧
-    (Graph i).IsClawFree
-
-open Classical in
-/-- POLARITY OF CLAW-FREE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def polarityClawFreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PolarityTwoKTwoCFiveFreeInstance) x with
-  | some i => decide (WellFormed i ∧ PolarityTwoKTwoCFiveFreeFeasible i)
-  | none => false
-
-/-- **POLARITY OF CLAW-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted polarityClawFree_mem_NP :
-    polarityClawFreeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to POLARITY OF CLAW-FREE GRAPHS.** The reduction is polynomial-time and
 preserves the decision on every bit string.

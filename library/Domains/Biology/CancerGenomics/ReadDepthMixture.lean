@@ -272,7 +272,7 @@ theorem sum_mul_countLaw_real (hT : 0 < P.total μ) (N : ℕ) (i : Fin (m + 1)) 
     ∑ x ∈ piAntidiag univ N, (x i : ℝ) * (P.countLaw μ hT N).real {x} =
       N * P.intervalProb μ hT i := by
   simp_rw [countLaw_real_singleton]
-  exact sum_mul_multinomialReal (P.sum_intervalProb μ hT) (fun _ => ENNReal.toReal_nonneg) i
+  exact sum_mul_multinomialReal (P.sum_intervalProb μ hT) i
 
 /-- For `N` independent reads from finite nonempty genome and interval sets, with positive
 weights, nonnegative unit-sum cell fractions and positive mixed total, the covariance of two
@@ -283,8 +283,7 @@ theorem sum_covariance_countLaw_real_of_ne (hT : 0 < P.total μ) (N : ℕ)
       ((x j : ℝ) - N * P.intervalProb μ hT j) * (P.countLaw μ hT N).real {x} =
       -(N : ℝ) * P.intervalProb μ hT i * P.intervalProb μ hT j := by
   simp_rw [countLaw_real_singleton]
-  have hp₀ : ∀ j, 0 ≤ P.intervalProb μ hT j := fun _ => ENNReal.toReal_nonneg
-  rw [sum_covariance_multinomialReal (P.sum_intervalProb μ hT) hp₀]
+  rw [sum_covariance_multinomialReal (P.sum_intervalProb μ hT)]
   simp [hij, mul_assoc]
 
 /-- In a finite nonempty integer copy table with positive interval weights, normalize only a

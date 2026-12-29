@@ -9,6 +9,7 @@ The entries of the column need not multiply one another. Each row only asks for 
 ## Statements
 
 - [A row computes one coordinate of the action](a-row-computes-one-coordinate-of-the-action.md) (`Matrix.Module.smul_def`)
+- [A coordinate vector selects a matrix column](a-coordinate-vector-selects-a-matrix-column.md) (`Matrix.mulVec_single_one`)
 
 ## In Mathlib
 

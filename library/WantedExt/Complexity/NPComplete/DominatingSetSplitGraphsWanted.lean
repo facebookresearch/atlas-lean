@@ -47,13 +47,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-This module asks for membership in `Cslib.Complexity.NP`. The polynomial-time reduction
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.DominatingSetSplitGraphsMemNP`. The polynomial-time reduction
 from SAT is proved in `CSLibExt.Complexity.NPComplete.DominatingSetSplitGraphs`.
+Other wanted statements still import this module for the split graph definitions.
 -/
-
-/-- **DOMINATING SET for split graphs belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted dominatingSetSplitGraphs_mem_NP :
-    dominatingSetSplitGraphsDec ∈ Cslib.Complexity.NP
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetSplitGraphs

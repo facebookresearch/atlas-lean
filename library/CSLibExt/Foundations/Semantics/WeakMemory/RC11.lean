@@ -190,10 +190,14 @@ theorem Trace.IsRenaming.isPrefix {t : Trace L V zero m} {u : Trace L V zero n} 
     (h : t.IsRenaming u e) : t.IsPrefix u :=
   ⟨e, e.injective, h.init_eq, h.lab_eq, h.sb_iff, h.rmw_iff, fun _ b _ => e.surjective b⟩
 
-/-- The trace semantics supplied by a program of finitely many sequential threads. `generated`
-is closed under initialisation-containing sequenced-before prefixes. `full` identifies traces of
-the whole program independently of their event numbers. It need not hold on a proper prefix and
-does not require that every read have a source. -/
+/-- The trace semantics supplied by a program of finitely many sequential threads: two predicates
+on labelled traces over the finite types `L` of locations and `V` of values, with initial value
+`zero`. `generated` holds of the traces that the threads admit and is closed under
+initialisation-containing sequenced-before prefixes (`Trace.IsPrefix`). `full` holds of the
+traces of the whole program: every full trace is generated, and fullness carries over along
+bijective renamings that match initial events and labels and preserve and reflect sequencing and
+RMW pairs (`Trace.IsRenaming`). Fullness need not hold on a proper prefix and does not require
+that every read have a source. -/
 structure ProgramTraces (L V : Type*) [Finite L] [Finite V] (zero : V) where
   /-- Labelled traces admitted by the threads, before memory consistency is tested. -/
   generated : {k : Nat} → Trace L V zero k → Prop

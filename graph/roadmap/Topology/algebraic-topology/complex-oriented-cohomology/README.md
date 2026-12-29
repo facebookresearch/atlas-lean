@@ -4,6 +4,7 @@ A complex orientation gives a multiplicative cohomology theory a first Chern cla
 
 ## Bundle geometry
 
+- [Bundle classification prerequisites](bundle-classification-prerequisites/README.md)
 - [Classifying complex vector bundles](complex-vector-bundle-classification.md)
 - [Complex orientation](complex-orientation.md)
 - [Finite projective space in a complex oriented theory](complex-oriented-projective-space.md)

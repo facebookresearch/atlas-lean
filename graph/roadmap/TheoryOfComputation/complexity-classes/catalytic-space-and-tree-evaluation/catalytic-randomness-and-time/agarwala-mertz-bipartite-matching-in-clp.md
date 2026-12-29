@@ -9,7 +9,10 @@ Split the catalytic tape into a computation area, a weight assignment $W$ with $
 ## Depends on
 
 - [The class NC](../../time-and-space-complexity-classes/nc.md)
-- [Polynomial-time catalytic logspace CLP and zero-error polynomial-time catalytic logspace CZPLP](polynomial-time-catalytic-logspace-classes.md)
+- [Catalytic logspace (CL)](cl.md)
+- [Functions in polynomial-time catalytic logspace (FCLP)](fclp.md)
+- [Polynomial-time catalytic logspace (CLP)](clp.md)
+- [Polynomial time on multi-tape machines](../../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
 
 ## Proof depends on
 

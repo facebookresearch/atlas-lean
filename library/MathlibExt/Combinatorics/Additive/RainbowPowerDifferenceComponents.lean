@@ -91,7 +91,7 @@ Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rain
 Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Proposition 1
 (`integers-2024-A105-prop-1`). -/
 public theorem card_powMap_components_eq_two_iff_of_even
-    (p k : ℕ) [Fact p.Prime] (hk : Even k) (hk0 : 0 < k) :
+    (p k : ℕ) [Fact p.Prime] (hk0 : 0 < k) :
     Nat.card (Quot fun a b : ZMod p => ∃ m n : ℕ, a ^ k ^ m = b ^ k ^ n) = 2 ↔
       ∀ q : ℕ, q.Prime → q ∣ p - 1 → q ∣ k := by
   classical
@@ -286,7 +286,7 @@ public theorem rainbowNumber_powDiff_of_odd (p k : ℕ) [Fact p.Prime] (hp : p �
     have hiter (a : ZMod p) (i : ℕ) : f^[i] a = a ^ k ^ i :=
       congrFun (pow_iterate (M := ZMod p) k i) a
     have hmono (a b : ZMod p) (hb : b ≠ 0) (i : ℕ) (hi : a ^ k ^ i = b) : c a = c b := by
-      refine component_monochromatic_of_rainbowFree p 3 f c hc hrf b ?_ a b
+      refine component_monochromatic_of_rainbowFree p 3 f c hrf b ?_ a b
         ⟨i, 0, by simpa only [hiter, pow_zero, pow_one] using hi⟩ ⟨0, 0, rfl⟩
       rintro u ⟨j, l, e⟩ hu
       have hu0 := hzero u hu

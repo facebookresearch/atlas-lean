@@ -10,6 +10,7 @@
 - [Short prime chains when the completion has dimension at most two](eq-bot-of-lt-of-ne-maximal-ideal-of-ring.md)
 - [Krull dimension of the support of a module](krull-dimension-of-the-support-of-a-module/README.md)
 - [Krull dimension of a commutative semiring](krull-dimension.md)
+- [Krull dimension under surjections](krull-dimension-under-surjections.md)
 - [Height of a prime ideal](height-of-prime-ideal.md)
 - [The Krull dimension of a ring is the supremum of the heights of its prime ideals](krull-dimension-supremum-of-heights.md)
 - [Every element of a minimal prime ideal is a zero divisor](minimal-prime-consists-of-zero-divisors.md)

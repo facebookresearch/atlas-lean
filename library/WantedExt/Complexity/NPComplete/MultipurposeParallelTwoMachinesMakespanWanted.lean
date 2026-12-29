@@ -73,11 +73,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`PMPM2||C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted multipurposeParallelTwoMachinesMakespan_mem_NP :
-    multipurposeParallelTwoMachinesMakespanDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to `PMPM2||C_max`.** The reduction is polynomial-time and preserves the decision
 on every bit string.
 

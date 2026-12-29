@@ -80,7 +80,7 @@ example : |quantize 1 0 7 (13 / 4 : ℝ) - 13 / 4| ≤ 1 / 2 :=
 /-- A signed-code instance of the in-range bound, through the public API. -/
 example : |quantize 2 (signedMinCode 3) (signedMaxCode 3) (1 : ℝ) - 1| ≤ 1 := by
   have h := abs_quantize_signed_sub_le_of_mem_Icc (Δ := 2) (w := 3)
-    (x := (1 : ℝ)) (by norm_num) (by norm_num)
+    (x := (1 : ℝ)) (by norm_num)
     (by norm_num [signedMinCode, signedMaxCode])
   norm_num at h
   exact h

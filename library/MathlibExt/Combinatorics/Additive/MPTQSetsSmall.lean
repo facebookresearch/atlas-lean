@@ -26,7 +26,7 @@ $\pm u$, quotients of absolute value greater than $1$, and their inverses.
 ## Main results
 
 - `MetaMathlibExt.not_isMPTQSet_of_card_le_four`: no MPTQ set has at most four elements.
-- `MetaMathlibExt.five_le_card_of_isMPTQSet_of_neg`: every MPTQ set with a negative element has
+- `MetaMathlibExt.five_le_card_of_isMPTQSet_of_neg`: every MPTQ set of real numbers has
   at least five elements.
 -/
 
@@ -524,15 +524,16 @@ public theorem not_isMPTQSet_of_card_le_four {A : Finset ℝ} (hA : A.card ≤ 4
       exists_eq_quadruple_abs_le h
     exact not_isMPTQSet_four_sorted (hne (by simp)) hab hac hbc hbd hcd hle hle' hle'' hM
 
--- The negative element is kept from the source's statement; the bound does not need it.
-set_option linter.unusedVariables false in
-/-- **Chu's bound for MPTQ sets with a negative element.** Every MPTQ set of real numbers that
-contains a negative number has at least $5$ elements.
+/-- **Chu's bound for MPTQ sets.** Every MPTQ set of real numbers has at least $5$ elements
+(no negative element is needed).
+
+Shetty and Shankar (Theorem 2) state this bound for MPTQ sets containing a negative element; the
+unconditional bound for all real MPTQ sets is derived here.
 
 Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ Sets*,
 INTEGERS 24 (2024), Article A96, Theorem 2 (`integers-2024-A96-thm-2`). -/
-public theorem five_le_card_of_isMPTQSet_of_neg {A : Finset ℝ} (hA : IsMPTQSet A)
-    (hneg : ∃ a ∈ A, a < 0) : 5 ≤ A.card := by
+public theorem five_le_card_of_isMPTQSet_of_neg {A : Finset ℝ} (hA : IsMPTQSet A) :
+    5 ≤ A.card := by
   by_contra h
   exact not_isMPTQSet_of_card_le_four (by omega) hA
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/fitzhugh-nagumo-model/drift-remainder.md"}], "id": "af_74b65e6c288051288fee099a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.FitzHughNagumo.driftRemainder"}}]}

@@ -14,26 +14,39 @@ Here $dS$ is surface measure and the denominator is the surface area of that sph
 - [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
-- [Spherical mean](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/spherical-mean.md): the linked unit-sphere formula is stated for $n\ge2$. For $n=1$, normalized surface measure on the two endpoints gives each weight $1/2$, as on Kinnunen’s p. 128.
+- [Euclidean space $\mathbb{R}^n$](../../function-spaces/sobolev-embedding-theorem/e.md)
+- [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Spherical mean](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/spherical-mean.md)
 - [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
+- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 
 ## Proof depends on
 
-
-- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): for the printed $C^2$ argument, write the mean on the fixed unit sphere. Near any $0<r<\rho_x$, the derivative of $u(x+r\omega)$ is $\nabla u(x+r\omega)\cdot\omega$, uniformly bounded there by compactness. The unit sphere has finite surface measure, so differentiation under its integral is justified.
-- [Green's first identity](../green-s-identities-and-green-s-functions/first-green-identity.md): with constant test function one this gives the flux of the gradient through a sphere as the integral of the Laplacian over its ball. For $C^2$ data, the derivative of the spherical mean is this flux divided by the sphere area. It vanishes for $0<r<\rho_x$ under the hypothesis; a Laplacian of either strict sign near $x$ would contradict this.
+- [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](../perron-method-and-harmonic-measure/continuous-subharmonic-function.md)
+- [Harmonic lifting on a ball](../perron-method-and-harmonic-measure/harmonic-lifting-on-a-ball.md)
+- [Standard Friedrichs mollifier on Euclidean space](../../function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md)
+- [Mollification](../../function-spaces/sobolev-spaces-and-variational-foundations/mollification.md)
+- [Regularity of convolution with a compactly supported right factor](regularity-of-convolution-with-a-compactly-supported-right-factor.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [Green's first identity](../green-s-identities-and-green-s-functions/first-green-identity.md)
 - [Radius derivative of the spherical mean](spherical-mean-radius-derivative.md)
 
 ## Expansion
 
-Justify the convolution approximation for continuous data posed as an exercise in the proof of Kinnunen’s Theorem 4.47, p. 130, under the local hypothesis of Remark 4.48. At each center $x$, the spherical identity holds for every $0<r<\rho_x$; the smoothing argument must not assume a common positive lower bound for the admissible radii on compact subsets.
+- Equality of a continuous function with its Friedrichs mollification of radius $\varepsilon>0$ at every $x$ with $\overline{B(x,\varepsilon)}\subseteq\Omega$, given the spherical mean identity at $x$ for every $0<r<\varepsilon$ (Kinnunen, proof of Theorem 4.47 and Remark 4.48, p. 130).
 
 ## Related topics
 
-- [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md): this statement uses both sphere and volume means on every interior closed ball.
-- [Poisson extension of continuous data on a Euclidean ball](../green-s-identities-and-green-s-functions/poisson-extension-on-a-ball.md): harmonic replacement for continuous sphere data.
-- [Comparison of subharmonic and harmonic functions](../perron-method-and-harmonic-measure/subharmonic-comparison-with-harmonic-functions.md): the comparison principle uses the local spherical sub-mean condition.
-- [Harmonic lifting on a ball](../perron-method-and-harmonic-measure/harmonic-lifting-on-a-ball.md): its hypothesis already allows center-dependent spherical sub-means. Applying the lifting inequality to both $u$ and $-u$ on an interior ball identifies $u$ with the harmonic replacement there. This is a comparison argument, not the convolution argument assigned by Kinnunen.
+- [Mean-value property of harmonic functions, and its converse](../maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md)
+- [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md)
+- [Surface measure of the unit sphere as a cone measure](../../../MeasureTheory/haar-measure/surface-measure-of-the-unit-sphere-as-a-cone-measure.md)
+- [Weak maximum principle for harmonic functions](../maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md)
+- [Comparison of subharmonic and harmonic functions](../perron-method-and-harmonic-measure/subharmonic-comparison-with-harmonic-functions.md)
+- [Green's function and Poisson kernel of a ball](../green-s-identities-and-green-s-functions/green-and-poisson-kernels-of-a-ball.md)
+- [Poisson extension of continuous data on a Euclidean ball](../green-s-identities-and-green-s-functions/poisson-extension-on-a-ball.md)
+- [Uniqueness for the Dirichlet problem for Poisson's equation](../maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md)
 
 ## Sources
 

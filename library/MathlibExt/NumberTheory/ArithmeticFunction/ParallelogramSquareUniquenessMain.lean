@@ -145,7 +145,8 @@ Let $f$ be a complex-valued multiplicative arithmetic function
 $m > n \ge 1$.
 Let $p$ be a prime such that $f(q^s) = q^{2s}$ for every prime $q < p$ and every integer
 $s \ge 1$.
-If $p$ is odd and $f(p) = p^2$, then $f(p^r) = p^{2r}$ for every integer $r \ge 2$.
+If $p$ is odd and $f(p) = p^2$, then $f(p^r) = p^{2r}$ for every natural number $r$ (Park states
+$r \ge 2$; including $r = 0, 1$ is derived here).
 
 The hypothesis $p \ne 2$ is needed: the function with $f(n) = 0$ if $4 \mid n$, $f(n) = 4$ if
 $n \equiv 2 \pmod 4$ and $f(n) = 1$ otherwise satisfies the hypotheses for $p = 2$, but
@@ -160,8 +161,8 @@ public theorem parallelogram_multiplicative_prime_pow (f : ArithmeticFunction �
     {p : ℕ} (hp : p.Prime)
     (hind : ∀ q s : ℕ, q.Prime → q < p → 1 ≤ s → f (q ^ s) = (q : ℂ) ^ (2 * s))
     (hp2 : p ≠ 2) (hfp : f p = (p : ℂ) ^ 2) :
-    ∀ r : ℕ, 2 ≤ r → f (p ^ r) = (p : ℂ) ^ (2 * r) := by
-  intro r _
+    ∀ r : ℕ, f (p ^ r) = (p : ℂ) ^ (2 * r) := by
+  intro r
   have hplus := parallelogram_multiplicative_sq_add_one f hf hpar hp hind hp2 hfp
   obtain ⟨t, ht⟩ := hp.odd_of_ne_two hp2
   have hpge := hp.two_le
@@ -676,7 +677,7 @@ public theorem multiplicative_parallelogram_squares_eq_sq (f : ArithmeticFunctio
         · exact (by decide : ¬Nat.Prime 15) hp |>.elim
       by_cases hr1 : r = 1
       · simpa only [hr1, pow_one, Nat.mul_one] using hfp
-      exact parallelogram_multiplicative_prime_pow f hf hpar hp hind hp2 hfp r (by omega)
+      exact parallelogram_multiplicative_prime_pow f hf hpar hp hind hp2 hfp r
   intro n
   by_cases hn : n = 0
   · simp [hn]

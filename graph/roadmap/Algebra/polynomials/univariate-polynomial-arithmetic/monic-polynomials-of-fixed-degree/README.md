@@ -9,6 +9,7 @@ Over the integers, both $2X+1$ and $X+2$ have degree one, but only the latter is
 ## Statements
 
 - [Monic polynomials of fixed degree](statement.md) — `Polynomial.IsMonicOfDegree`.
+- [Monicity and degree of a right factor](monic-right-factor.md)
 
 ## In Mathlib
 

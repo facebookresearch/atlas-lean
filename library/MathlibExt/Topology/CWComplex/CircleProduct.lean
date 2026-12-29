@@ -87,9 +87,6 @@ theorem continuous_circleChar : Continuous circleChar.{u} := by
   exact Continuous.subtype_mk
     (continuous_pi fun _ => continuous_subtype_val.comp continuous_projIcc) _
 
-theorem continuousOn_circleChar : ContinuousOn circleChar.{u} (Icc (-1 : ℝ) 1) :=
-  continuous_circleChar.continuousOn
-
 theorem eq_iff_down_eq {a b : TopCat.sphere.{u} 1} : a = b ↔ ULift.down a = ULift.down b :=
   ⟨congrArg _, fun h => ULift.down_injective h⟩
 
@@ -334,11 +331,6 @@ theorem inl_mem_bottomCells (k : ℕ) (c : cell (univ : Set X) k) :
     (Sum.inl c : CircleProdCell X k) ∈ bottomCells k c k := by
   simp [bottomCells]
 
-theorem inr_mem_liftCells {I : (m : ℕ) → Finset (cell (univ : Set X) m)} {m : ℕ}
-    {j : cell (univ : Set X) m} (hj : j ∈ I m) :
-    (Sum.inr j : CircleProdCell X (m + 1)) ∈ liftCells I (m + 1) :=
-  Finset.mem_map_of_mem _ hj
-
 /-! ### The wedge `S¹ ∨ X` as a subcomplex -/
 
 /-- The cells of the wedge `S¹ × {x₀} ∪ {north} × X` inside `S¹ × X`, for a `0`-cell `c₀` of
@@ -537,7 +529,7 @@ def circleProd : CWComplex (univ : Set (TopCat.sphere.{u} 1 × X)) where
           simp only [mem_iUnion, exists_prop, mem_image] at hmem
           obtain ⟨m, hm, j, hj, w, hw, hwz⟩ := hmem
           refine ⟨m + 1, Nat.succ_lt_succ hm, Sum.inr j,
-            Finset.mem_union_right _ (inr_mem_liftCells hj), Fin.cons (z 0) w,
+            Finset.mem_union_right _ (Finset.mem_map_of_mem _ hj), Fin.cons (z 0) w,
             (cons_mem_closedBall_iff _ _).mpr ⟨hzc.1, hw⟩, ?_⟩
           change circleProdTopMap m j (Fin.cons (z 0) w) = circleProdTopMap k c z
           rw [circleProdTopMap_apply, circleProdTopMap_apply, Fin.cons_zero, Fin.tail_cons, hwz]

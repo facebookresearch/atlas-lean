@@ -6,15 +6,13 @@ Fix an integer $n\geq2$ and write $R=\mathbb Z/n\mathbb Z$. A **polynomial funct
 
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
-- [Evaluation of a regular function at a point](../aeval.md)
+- [A ring equivalence modulo the principal ideal](../../../../NumberTheory/congruences/congruences-modular-arithmetic/the-integer-quotient-presentation-of-a-residue-r/a-ring-equivalence-modulo-the-principal-ideal.md), for identifying the quotient of the integers by the ideal of multiples of n with the residues modulo n
+- [Evaluation of a regular function at a point](../aeval.md), for evaluating a polynomial at a point
+- [A simple subalgebra as an evaluation image](../../../../RingTheory/algebras-and-differentials/generators-and-presentations-of-algebras/a-simple-subalgebra-as-a-polynomial-evaluation-i/a-simple-subalgebra-as-an-evaluation-image.md), for the evaluation homomorphism from polynomials to functions on the residue ring
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Use the evaluation map on formal polynomials and distinguish its input from the induced function.
 
 ## Sources
 

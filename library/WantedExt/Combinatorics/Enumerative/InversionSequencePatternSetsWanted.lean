@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf101110
+public import MathlibExt.Combinatorics.Enumerative.InversionRepeatedMaximum
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf201210
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceAvoid011102120
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceAvoidSeven
@@ -134,32 +135,6 @@ public theorem_wanted invSeq_wilf_eight_201_210_and_gf :
         1 - X ^ 2 - 4 * X ^ 3 - 7 * X ^ 4 - 5 * X ^ 5 - 2 * X ^ 6 -
           (1 + X + 2 * X ^ 2 + 2 * X ^ 3 + X ^ 4) * s
 
-/-- **A common generating function for three sets of eight patterns.** Let
-$B_1 = \{000, 010, 100, 101, 102, 120, 201, 210\}$,
-$B_2 = \{000, 010, 100, 102, 110, 120, 201, 210\}$ and
-$B_3 = \{000, 010, 101, 102, 110, 120, 201, 210\}$, where a pattern is written as a digit string
-($101$ is the triple $(1, 0, 1)$). For a set $B$ of patterns let
-$F_B(x) = \sum_{n \ge 1} |I_n(B)| x^n \in \mathbb{Q}[[x]]$ be the generating function of the
-inversion sequences avoiding every pattern in $B$. For each $j \in \{1, 2, 3\}$ and every power
-series $s \in \mathbb{Q}[[x]]$ with constant term $1$ and $s^2 = 1 - 2x - 3x^2$,
-$$x^2 F_{B_j}(x) = 1 - 2x - x^2 + x^3 - (1 - x) s.$$
-
-This is the closed form $F_{B_j}(x) = (1 - 2x - x^2 + x^3 - (1 - x)\sqrt{1 - 2x - 3x^2}) / x^2$
-with the denominator cleared, $s$ standing for $\sqrt{1 - 2x - 3x^2}$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 18 (`integers-2024-A76-thm-18`). -/
-public theorem_wanted invSeqAvoidGF_eight_radical_three :
-    ∀ B : Set (Fin 3 → ℕ),
-      (B = {![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 2, 0], ![2, 0, 1],
-          ![2, 1, 0]} ∨
-        B = {![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1],
-          ![2, 1, 0]} ∨
-        B = {![0, 0, 0], ![0, 1, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1],
-          ![2, 1, 0]}) →
-      ∀ s : ℚ⟦X⟧, constantCoeff s = 1 → s ^ 2 = 1 - 2 * X - 3 * X ^ 2 →
-        X ^ 2 * invSeqAvoidGF B = 1 - 2 * X - X ^ 2 + X ^ 3 - (1 - X) * s
-
 /-- **Inversion sequences avoiding $\{000, 100, 101, 102, 110, 120, 201, 210\}$.** Let
 $B = \{000, 100, 101, 102, 110, 120, 201, 210\}$, where a pattern is written as a digit string
 ($101$ is the triple $(1, 0, 1)$), and let
@@ -200,28 +175,6 @@ public theorem_wanted invSeq_wilfClassCount :
         (P.powersetCard d : Set (Finset (Fin 3 → ℕ))))
     w 5 = 219 ∧ w 6 = 167 ∧ w 7 = 105 ∧ w 8 = 61 ∧ w 9 = 35 ∧ w 10 = 21 ∧ w 11 = 10 ∧
       w 12 = 4 ∧ w 13 = 1
-
-/-- **I-Wilf-equivalence of 101 and 110 alongside 102, 120, 210.** Write a length-3 pattern as the
-word of its values, so $101$ is the pattern $(1, 0, 1)$, and for a set $S$ of patterns let
-$|I_n(S)|$ be the number of inversion sequences of length $n$ that avoid every pattern in $S$.
-Let $B_\tau = \{100, \tau, 102, 120, 210\}$ and $C_\tau = \{\tau, 102, 120, 201, 210\}$. Then for
-every $n \ge 0$, $|I_n(B_{101})| = |I_n(B_{110})|$ and $|I_n(C_{101})| = |I_n(C_{110})|$.
-
-The paper's Theorem 10 also claims $|I_n(A_{101})| = |I_n(A_{110})|$ for all $n$, where
-$A_\tau = \{100, \tau, 102, 120, 201\}$; that claim is false, since for $n = 6$ the two counts
-are $206$ and $205$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 10 (`integers-2024-A76-thm-10`). -/
-public theorem_wanted invSeq_wilf_102_120_101_110_parts_B_C :
-    invSeqAvoidCount ({![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 2, 0], ![2, 1, 0]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![1, 0, 0], ![1, 1, 0], ![1, 0, 2], ![1, 2, 0], ![2, 1, 0]}
-          : Set (Fin 3 → ℕ)) ∧
-    invSeqAvoidCount ({![1, 0, 1], ![1, 0, 2], ![1, 2, 0], ![2, 0, 1], ![2, 1, 0]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![1, 1, 0], ![1, 0, 2], ![1, 2, 0], ![2, 0, 1], ![2, 1, 0]}
-          : Set (Fin 3 → ℕ))
 
 end
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control/piecewise-contractive-integrate-and-fire-networks/flow.md"}], "id": "af_0c4543d0c80bf67a20730ba9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.PulseNetwork.flow"}}]}

@@ -1,7 +1,7 @@
 
 # Competitive search with private information
 
-Guerrieri's static labor market has directed search, private match-specific disutility of work and workers who cannot commit to stay. The planner's problem under the same information and commitment frictions is shown here to reduce to maximizing expected match surplus subject to a free-entry inequality, and equilibria are shown to correspond to solutions of the market's constrained surplus problem. Every equilibrium that posts a wage is constrained efficient, and when the market is active there is exactly one equilibrium, which posts one wage.
+Guerrieri's static labor market has directed search, private match-specific disutility of work and workers who cannot commit to stay. The planner's problem under the same information and commitment frictions is shown here to reduce to maximizing expected match surplus subject to a free-entry inequality, and equilibria are shown to correspond to solutions of the market's constrained surplus problem. When the lowest possible disutility $\underline v$ is at least $-b$, where $b$ is what an unemployed worker gets, every equilibrium that posts a wage is constrained efficient; and when the market is active and a worker's meeting probability $m(\theta)$ tends to $1$ as the tightness $\theta$ grows without bound, there is exactly one equilibrium, which posts one wage.
 
 ## Idea
 

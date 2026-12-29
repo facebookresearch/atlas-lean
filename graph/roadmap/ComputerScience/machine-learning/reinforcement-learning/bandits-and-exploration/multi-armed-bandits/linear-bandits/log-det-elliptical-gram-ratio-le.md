@@ -1,8 +1,7 @@
 # Determinant ratio of the Gram matrix
 
 Let $d \ge 1$, let $V_0 \in \mathbb{R}^{d \times d}$
-be symmetric positive definite, let $L \ge 0$, let $a_0, a_1, \ldots \in \mathbb{R}^d$ be numbered
-from $0$ with $\lVert a_k \rVert_2 \le L$ for $k < n$, and let
+be symmetric positive definite, let $L \in \mathbb{R}$ (Lattimore and Szepesvári assume $L \ge 0$; dropping $L \ge 0$ is derived here), let $a_0, a_1, \ldots \in \mathbb{R}^d$ be numbered from $0$ with $\lVert a_k \rVert_2^2 \le L^2$ for $k < n$, and let
 $V_t = V_0 + \sum_{k < t} a_k a_k^{\mathsf T}$. Then
 
 $$\log \frac{\det V_n}{\det V_0}

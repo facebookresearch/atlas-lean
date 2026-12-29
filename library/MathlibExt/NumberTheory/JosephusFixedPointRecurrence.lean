@@ -139,7 +139,7 @@ private theorem exists_next_fixed {a : ℕ} (ha : IsJosephusThreeHighExtremal a)
 private theorem infinite_fixedPoint : (Set.ofPred IsJosephusThreeFixedPoint).Infinite := by
   intro h
   obtain ⟨a, ha, hmax⟩ := h.exists_maximal
-    ⟨1, (show IsJosephusThreeFixedPoint 1 from ⟨le_rfl, josephus_one 3 (by decide)⟩)⟩
+    ⟨1, (show IsJosephusThreeFixedPoint 1 from ⟨le_rfl, josephus_one 3⟩)⟩
   obtain ⟨b, hb, _, _⟩ := exists_next_fixed ⟨ha.1, Or.inl ha.2⟩
   exact hb.1.1.not_ge (hmax hb.1.2 hb.1.1.le)
 

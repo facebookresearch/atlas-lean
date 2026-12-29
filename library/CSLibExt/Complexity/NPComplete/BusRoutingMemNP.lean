@@ -41,14 +41,14 @@ open Cslib.Complexity.PolynomialEncoding FrameLoop
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open Relation (TransGen)
 
-private abbrev Edge := ℕ × ℕ
-private abbrev Weight := Edge × ℕ
-private abbrev Arc (A : List Edge) (u v : ℕ) := (u, v) ∈ A
-private abbrev Key (W : List Weight) := Arc (W.map Prod.fst)
+public abbrev Edge := ℕ × ℕ
+public abbrev Weight := Edge × ℕ
+public abbrev Arc (A : List Edge) (u v : ℕ) := (u, v) ∈ A
+public abbrev Key (W : List Weight) := Arc (W.map Prod.fst)
 
 /-! ### Checking the strict closure -/
 
-private def Closed (A : List Edge) (W : List Weight) : Prop :=
+@[expose] public def Closed (A : List Edge) (W : List Weight) : Prop :=
   (∀ a ∈ A, Key W a.1 a.2) ∧
   ∀ e ∈ W, e.1.1 ≠ e.1.2 ∧
     (Arc A e.1.1 e.1.2 ∨ ∃ a ∈ A, a.2 = e.1.2 ∧ Key W e.1.1 a.1) ∧
@@ -99,12 +99,12 @@ private theorem closed_iff {A : List Edge} {W : List Weight} : Closed A W ↔
       exact hcov _ _ (h.trans (eq.symm ▸ hw _ (List.mem_map_of_mem hf) :
         TransGen (Arc A) e.1.2 f.1.2))
 
-private def Valid (i : BusRoutingInstance) : Prop :=
+@[expose] public def Valid (i : BusRoutingInstance) : Prop :=
   (∀ a ∈ i.2.1, a.1 < i.1 ∧ a.2 < i.1) ∧ i.2.2.1 < i.1 ∧ i.2.2.2.1 < i.1 ∧
   (∀ e ∈ i.2.2.2.2.1, e.1.1 < i.1 ∧ e.1.2 < i.1) ∧
   Closed i.2.1 i.2.2.2.2.1 ∧ 0 < i.2.2.2.2.2
 
-private theorem wellFormed_iff (i : BusRoutingInstance) :
+public theorem wellFormed_iff (i : BusRoutingInstance) :
     WellFormed i ↔ Valid i ∧ (i.2.2.2.2.1.map Prod.fst).Nodup := by
   simp only [WellFormed, RoutingWithMustPairs.WellFormed, PathWithForbiddenPairs.WellFormed,
     toMustPairs, Valid, closed_iff, List.forall_mem_map, Key, Arc]
@@ -112,7 +112,7 @@ private theorem wellFormed_iff (i : BusRoutingInstance) :
 
 /-! ### Which pairs contribute -/
 
-private def cost (p : List ℕ) (e : Weight) : ℕ :=
+@[expose] public def cost (p : List ℕ) (e : Weight) : ℕ :=
   if e.1.1 ∈ p ∧ e.1.2 ∈ p then e.2 else 0
 
 private theorem onPath {A : List Edge} {p : List ℕ} {u v : ℕ}
@@ -137,7 +137,7 @@ private theorem onPath {A : List Edge} {p : List ℕ} {u v : ℕ}
         (hc.imp fun _ _ he => TransGen.single he).pairwise
       exact (ha _ (h.trans (List.pairwise_iff_getElem.mp hq j i hj hi hji))).elim
 
-private theorem weight_eq {i : BusRoutingInstance} (hw : WellFormed i)
+public theorem weight_eq {i : BusRoutingInstance} (hw : WellFormed i)
     {p : List ℕ} (hc : p.IsChain (Arc i.2.1)) :
     closureWeight i.2.2.2.2.1 p = (i.2.2.2.2.1.map (cost p)).sum := by
   classical
@@ -159,16 +159,16 @@ private theorem weight_eq {i : BusRoutingInstance} (hw : WellFormed i)
 /-! ### A row for each weight -/
 
 -- Each row holds a key, a decreasing index, and the sums at this row and after it.
-private abbrev Row := Edge × ℕ × ℕ × ℕ
-private abbrev Cert := List ℕ × Row × List Row
-private def marker (k b : ℕ) : Row := ((0, 0), k, 0, b)
+public abbrev Row := Edge × ℕ × ℕ × ℕ
+public abbrev Cert := List ℕ × Row × List Row
+@[expose] public def marker (k b : ℕ) : Row := ((0, 0), k, 0, b)
 
-private def Link (r s : Row) : Prop := s.2.1 < r.2.1 ∧ r.2.2.2 = s.2.2.1
+@[expose] public def Link (r s : Row) : Prop := s.2.1 < r.2.1 ∧ r.2.2.2 = s.2.2.1
 
-private def Match (p : List ℕ) (e : Weight) (r : Row) : Prop :=
+@[expose] public def Match (p : List ℕ) (e : Weight) (r : Row) : Prop :=
   e.1 = r.1 ∧ cost p e + r.2.2.2 = r.2.2.1
 
-private def Unique (L : List Row) : Prop :=
+@[expose] public def Unique (L : List Row) : Prop :=
   ∀ r ∈ L, ∀ s ∈ L, r.1 = s.1 → r.2.1 = s.2.1
 
 private def Check (i : BusRoutingInstance) (c : Cert) : Prop :=
@@ -177,12 +177,12 @@ private def Check (i : BusRoutingInstance) (c : Cert) : Prop :=
   List.Forall₂ Link (c.2.1 :: c.2.2) (c.2.2 ++ [marker 0 0]) ∧ Unique c.2.2 ∧
   ¬ c.2.1.2.2.2 < i.2.2.2.2.2
 
-private theorem matched_keys {p : List ℕ} {W : List Weight} {L : List Row}
+public theorem matched_keys {p : List ℕ} {W : List Weight} {L : List Row}
     (h : List.Forall₂ (Match p) W L) : W.map Prod.fst = L.map Prod.fst := by
   rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
   exact h.imp fun _ _ he => he.1
 
-private theorem matched_sum {p : List ℕ} {W : List Weight} {L : List Row} {r : Row}
+public theorem matched_sum {p : List ℕ} {W : List Weight} {L : List Row} {r : Row}
     (h : List.Forall₂ (Match p) W L)
     (hl : List.Forall₂ Link (r :: L) (L ++ [marker 0 0])) :
     r.2.2.2 = (W.map (cost p)).sum := by
@@ -192,7 +192,7 @@ private theorem matched_sum {p : List ℕ} {W : List Weight} {L : List Row} {r :
     obtain ⟨h₁, h₂⟩ := List.forall₂_cons.mp hl
     rw [h₁.2, ← he.2, ih h₂, List.map_cons, List.sum_cons]
 
-private theorem unique_keys {L : List Row} {r : Row}
+public theorem unique_keys {L : List Row} {r : Row}
     (hl : List.Forall₂ Link (r :: L) (L ++ [marker 0 0])) (hu : Unique L) :
     (L.map Prod.fst).Nodup := by
   have hc : L.IsChain (fun a b => a.2.1 > b.2.1) := by
@@ -217,12 +217,12 @@ private theorem sound {i : BusRoutingInstance} {c : Cert} (h : Check i c) :
   · rw [weight_eq hw hc, ← matched_sum hm hl]
     exact Nat.le_of_not_lt hb
 
-private def rows (p : List ℕ) : List Weight → List Row
+@[expose] public def rows (p : List ℕ) : List Weight → List Row
   | [] => []
   | e :: W => (e.1, W.length + 1, cost p e + (W.map (cost p)).sum,
       (W.map (cost p)).sum) :: rows p W
 
-private theorem rows_spec (p : List ℕ) (W : List Weight) :
+public theorem rows_spec (p : List ℕ) (W : List Weight) :
     List.Forall₂ (Match p) W (rows p W) ∧
     ∀ r : Row, W.length < r.2.1 → r.2.2.2 = (W.map (cost p)).sum →
       List.Forall₂ Link (r :: rows p W) (rows p W ++ [marker 0 0]) := by
@@ -233,7 +233,7 @@ private theorem rows_spec (p : List ℕ) (W : List Weight) :
     rw [rows, List.cons_append, List.forall₂_cons]
     exact ⟨⟨hk, by simpa using hs⟩, ih.2 _ (Nat.lt_succ_self _) rfl⟩
 
-private def certificate (q : List ℕ) (W : List Weight) (p : List ℕ) : Cert :=
+@[expose] public def certificate (q : List ℕ) (W : List Weight) (p : List ℕ) : Cert :=
   (q, marker (W.length + 1) (W.map (cost p)).sum, rows p W)
 
 private theorem complete {i : BusRoutingInstance} (hw : WellFormed i)
@@ -291,37 +291,37 @@ successful decode. Packing the context with a loop variable lets the same rules 
 nested loops. A separate decodability check rejects strings outside the specification.
 -/
 
-private abbrev Bits := List Bool
+public abbrev Bits := List Bool
 
 section Fields
 
 variable {σ α β : Type} [BitstringEncoding σ] [BitstringEncoding α] [BitstringEncoding β]
 
-private def Reads (f : σ → α) : Prop :=
+@[expose] public def Reads (f : σ → α) : Prop :=
   ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ s x, bitDecode s = some x → bitDecode (g s) = some (f x)
 
-private def Tests (P : σ → Prop) : Prop :=
+@[expose] public def Tests (P : σ → Prop) : Prop :=
   ∃ g : Bits → Bool, IsPolyTime g ∧ ∀ s x, bitDecode s = some x → (g s = true ↔ P x)
 
-private theorem input (α : Type) [BitstringEncoding α] : Reads (fun x : α => x) :=
+public theorem input (α : Type) [BitstringEncoding α] : Reads (fun x : α => x) :=
   ⟨id, ⟨Turing.idComputableInPolyTime bitEncode⟩, fun _ _ h => h⟩
 
-private theorem fixed (a : α) : Reads (fun _ : σ => a) :=
+public theorem fixed (a : α) : Reads (fun _ : σ => a) :=
   ⟨_, polyConst (bitEncode a), fun _ _ _ => bitDecode_bitEncode a⟩
 
-private theorem Reads.fst {f : σ → α × β} (h : Reads f) : Reads (fun x => (f x).1) := by
+public theorem Reads.fst {f : σ → α × β} (h : Reads f) : Reads (fun x => (f x).1) := by
   obtain ⟨_, hg, h⟩ := h
   exact ⟨_, hg.comp polyFirstFrame, fun s x hx => (decode_pair_fields (h s x hx)).1⟩
 
-private theorem Reads.snd {f : σ → α × β} (h : Reads f) : Reads (fun x => (f x).2) := by
+public theorem Reads.snd {f : σ → α × β} (h : Reads f) : Reads (fun x => (f x).2) := by
   obtain ⟨_, hg, h⟩ := h
   exact ⟨_, hg.comp polyAfterFrame, fun s x hx => (decode_pair_fields (h s x hx)).2⟩
 
-private theorem Reads.up {f : σ → α} (h : Reads f) : Reads (fun x : σ × β => f x.1) := by
+public theorem Reads.up {f : σ → α} (h : Reads f) : Reads (fun x : σ × β => f x.1) := by
   obtain ⟨_, hg, h⟩ := h
   exact ⟨_, polyFirstFrame.comp hg, fun _ _ hx => h _ _ (decode_pair_fields hx).1⟩
 
-private theorem Reads.cons {f : σ → α} {l : σ → List α} (hf : Reads f) (hl : Reads l) :
+public theorem Reads.cons {f : σ → α} {l : σ → List α} (hf : Reads f) (hl : Reads l) :
     Reads (fun x => f x :: l x) := by
   obtain ⟨a, ha, h⟩ := hf
   obtain ⟨b, hb, h'⟩ := hl
@@ -329,7 +329,7 @@ private theorem Reads.cons {f : σ → α} {l : σ → List α} (hf : Reads f) (
   obtain ⟨bs, he, hd⟩ := (KAnonymity.bitDecode_list_iff _ _).mp (h' s x hx)
   exact (KAnonymity.bitDecode_list_iff _ _).mpr ⟨a s :: bs, by simp [he], .cons (h s x hx) hd⟩
 
-private theorem Reads.snoc {l : σ → List α} {f : σ → α} (hl : Reads l) (hf : Reads f) :
+public theorem Reads.snoc {l : σ → List α} {f : σ → α} (hl : Reads l) (hf : Reads f) :
     Reads (fun x => l x ++ [f x]) := by
   obtain ⟨a, ha, h⟩ := hf
   obtain ⟨b, hb, h'⟩ := hl
@@ -338,14 +338,14 @@ private theorem Reads.snoc {l : σ → List α} {f : σ → α} (hl : Reads l) (
   exact (KAnonymity.bitDecode_list_iff _ _).mpr ⟨bs ++ [a s], by simp [he],
     List.rel_append hd (.cons (h s x hx) .nil)⟩
 
-private theorem Reads.eq {a b : σ → ℕ} (ha : Reads a) (hb : Reads b) :
+public theorem Reads.eq {a b : σ → ℕ} (ha : Reads a) (hb : Reads b) :
     Tests (fun x => a x = b x) := by
   obtain ⟨_, h, e⟩ := ha
   obtain ⟨_, h', e'⟩ := hb
   exact ⟨_, polyNatEq h h', fun s x hx => by
     rw [decide_eq_true_eq, Option.some.inj (e s x hx), Option.some.inj (e' s x hx)]⟩
 
-private theorem Reads.lt {a b : σ → ℕ} (ha : Reads a) (hb : Reads b) :
+public theorem Reads.lt {a b : σ → ℕ} (ha : Reads a) (hb : Reads b) :
     Tests (fun x => a x < b x) := by
   obtain ⟨_, h, e⟩ := ha
   obtain ⟨_, h', e'⟩ := hb
@@ -366,26 +366,26 @@ variable {P Q : σ → Prop}
 private theorem Tests.iff (h : Tests P) (e : ∀ x, P x ↔ Q x) : Tests Q := by
   rwa [show Q = P from funext fun x => propext (e x).symm]
 
-private theorem Tests.not (h : Tests P) : Tests (fun x => ¬ P x) := by
+public theorem Tests.not (h : Tests P) : Tests (fun x => ¬ P x) := by
   obtain ⟨_, hp, ep⟩ := h
   exact ⟨_, polyNotB hp, fun s x hx => by simp [← ep s x hx]⟩
 
-private theorem Tests.and (h : Tests P) (h' : Tests Q) : Tests (fun x => P x ∧ Q x) := by
+public theorem Tests.and (h : Tests P) (h' : Tests Q) : Tests (fun x => P x ∧ Q x) := by
   obtain ⟨_, hp, ep⟩ := h
   obtain ⟨_, hq, eq⟩ := h'
   exact ⟨_, IsPolyTime.combine Bool.and hp hq, fun s x hx => by
     rw [Bool.and_eq_true, ep s x hx, eq s x hx]⟩
 
-private theorem Tests.or (h : Tests P) (h' : Tests Q) : Tests (fun x => P x ∨ Q x) := by
+public theorem Tests.or (h : Tests P) (h' : Tests Q) : Tests (fun x => P x ∨ Q x) := by
   obtain ⟨_, hp, ep⟩ := h
   obtain ⟨_, hq, eq⟩ := h'
   exact ⟨_, IsPolyTime.combine Bool.or hp hq, fun s x hx => by
     rw [Bool.or_eq_true, ep s x hx, eq s x hx]⟩
 
-private theorem Tests.imp (h : Tests P) (h' : Tests Q) : Tests (fun x => P x → Q x) :=
+public theorem Tests.imp (h : Tests P) (h' : Tests Q) : Tests (fun x => P x → Q x) :=
   (h.not.or h').iff fun _ => by tauto
 
-private theorem Reads.all {l : σ → List α} (hl : Reads l) {p : σ → α → Prop}
+public theorem Reads.all {l : σ → List α} (hl : Reads l) {p : σ → α → Prop}
     (hp : Tests (fun x : σ × α => p x.1 x.2)) : Tests (fun x => ∀ a ∈ l x, p x a) := by
   classical
   obtain ⟨_, hg, eg⟩ := hl
@@ -404,7 +404,7 @@ private theorem Reads.ex {l : σ → List α} (hl : Reads l) {p : σ → α → 
     (hp : Tests (fun x : σ × α => p x.1 x.2)) : Tests (fun x => ∃ a ∈ l x, p x a) :=
   (hl.all (p := fun x a => ¬ p x a) hp.not).not.iff fun _ => by simp
 
-private theorem Reads.zip {l : σ → List α} {r : σ → List β} (hl : Reads l) (hr : Reads r)
+public theorem Reads.zip {l : σ → List α} {r : σ → List β} (hl : Reads l) (hr : Reads r)
     {p : σ → α → β → Prop} (hp : Tests (fun x : σ × α × β => p x.1 x.2.1 x.2.2)) :
     Tests (fun x => List.Forall₂ (p x) (l x) (r x)) := by
   classical
@@ -435,7 +435,7 @@ private theorem Reads.edgeEq {e f : σ → Edge} (he : Reads e) (hf : Reads f) :
     Tests (fun x => e x = f x) :=
   ((he.fst.eq hf.fst).and (he.snd.eq hf.snd)).iff fun _ => Prod.ext_iff.symm
 
-private theorem Reads.arc {A : σ → List Edge} {a b : σ → ℕ}
+public theorem Reads.arc {A : σ → List Edge} {a b : σ → ℕ}
     (hA : Reads A) (ha : Reads a) (hb : Reads b) : Tests (fun x => Arc (A x) (a x) (b x)) := by
   have e := (input (σ × Edge)).snd
   refine (hA.ex (p := fun x d => d.1 = a x ∧ d.2 = b x)
@@ -464,7 +464,7 @@ private theorem Reads.closed {A : σ → List Edge} {W : σ → List Weight}
     · apply hW.up.all
       exact (e.snd.up.eq f.fst).imp (hW.up.up.key e.fst.up f.snd)
 
-private theorem Reads.valid {i : σ → BusRoutingInstance} (h : Reads i) :
+public theorem Reads.valid {i : σ → BusRoutingInstance} (h : Reads i) :
     Tests (fun x => Valid (i x)) := by
   have a := (input (σ × Edge)).snd
   have e := (input (σ × Weight)).snd.fst
@@ -480,7 +480,7 @@ private theorem Reads.mem {p : σ → List ℕ} {v : σ → ℕ} (hp : Reads p) 
     Tests (fun x => v x ∈ p x) :=
   (hp.ex (p := fun x a => a = v x) ((input (σ × ℕ)).snd.eq hv.up)).iff fun _ => by simp
 
-private theorem Reads.matchRow {p : σ → List ℕ} {e : σ → Weight} {r : σ → Row}
+public theorem Reads.matchRow {p : σ → List ℕ} {e : σ → Weight} {r : σ → Row}
     (hp : Reads p) (he : Reads e) (hr : Reads r) : Tests (fun x => Match (p x) (e x) (r x)) := by
   have hm := (hp.mem he.fst.fst).and (hp.mem he.fst.snd)
   have hs := he.snd.addEq hr.snd.snd.snd hr.snd.snd.fst
@@ -490,7 +490,7 @@ private theorem Reads.matchRow {p : σ → List ℕ} {e : σ → Weight} {r : σ
   split <;> simp_all only [true_implies, not_true_eq_false, false_implies, and_true,
     not_false_eq_true, true_and, zero_add]
 
-private theorem Reads.unique {l : σ → List Row} (hl : Reads l) : Tests (fun x => Unique (l x)) := by
+public theorem Reads.unique {l : σ → List Row} (hl : Reads l) : Tests (fun x => Unique (l x)) := by
   have a := (input ((σ × Row) × Row)).fst.snd
   have b := (input ((σ × Row) × Row)).snd
   unfold Unique
@@ -594,7 +594,7 @@ private theorem rows_bound {N : ℕ} {W : List Weight} {p : List ℕ}
     · exact row_bound he.1 he.2 hl ht hs
     · exact ih (fun f hf => hw f (List.mem_cons_of_mem _ hf)) (by omega) hs r h
 
-private theorem short {x : Bits} {i : BusRoutingInstance} (hx : bitDecode x = some i)
+public theorem short {x : Bits} {i : BusRoutingInstance} (hx : bitDecode x = some i)
     (hw : WellFormed i) {q : List ℕ} (hl : q.length ≤ i.2.1.length)
     (hq : ∀ v ∈ q, v < i.1) (p : List ℕ) :
     (bitEncode (certificate q i.2.2.2.2.1 p)).length ≤ 64 * (x.length + 1) ^ 2 := by

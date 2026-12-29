@@ -161,7 +161,7 @@ theorem witness_eq_false_imp {n a : ℕ} (hn : 1 < n) (h : (witness a n).ret = f
   obtain ⟨_, hodd⟩ := twoAdicSplit_spec (n - 1) (by omega)
   have hu : 0 < (twoAdicSplit (n - 1)).2 := by omega
   simp only [witness, ret_bind] at h
-  rw [ModularExponentiation.modularExponentiation_correct a _ n hu (by omega)] at h
+  rw [ModularExponentiation.modularExponentiation_correct a _ n hu] at h
   rcases witnessLoop_eq_false_imp _ _ (Nat.mod_lt _ (by omega)) h with h1 | ⟨i, hi, h1⟩
   · exact Or.inl h1
   · refine Or.inr ⟨i, hi, ?_⟩
@@ -480,10 +480,6 @@ theorem card_millerRabin_errors_le {n : ℕ} (hn : 1 < n) (hodd : n % 2 = 1) (hc
         fun b => (millerRabin n (List.ofFn b)).ret = true).card ≤ ((n - 1) / 2) ^ s := by
   rw [millerRabin_errors_eq, Fintype.card_piFinset_const]
   exact Nat.pow_le_pow_left (card_nonwitnesses_le hn hodd hcomp) s
-
-theorem card_bases (n s : ℕ) :
-    (Fintype.piFinset fun _ : Fin s => Finset.Ioo 0 n).card = (n - 1) ^ s := by
-  rw [Fintype.card_piFinset_const, Nat.card_Ioo, Nat.sub_zero]
 
 /-! ## The `1/4` bound -/
 

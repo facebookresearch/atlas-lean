@@ -21,19 +21,14 @@ SIAM Journal on Algebraic and Discrete Methods 8 (1987), 277-284, doi:10.1137/06
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.TreewidthDuallyChordalDefs
+public import CSLibExt.Complexity.NPComplete.TreewidthDuallyChordalMemNP
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.IndependentSetDuallyChordalWanted
-public import WantedExt.Complexity.NPComplete.TreewidthWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TreewidthDuallyChordal
-
-open MetaMathlibExt.Complexity.NPComplete.Treewidth
-open MetaMathlibExt.Complexity.NPComplete.IndependentSetDuallyChordal (DuallyChordal)
 
 /-!
 # TREEWIDTH OF DUALLY CHORDAL GRAPHS is NP-complete
@@ -41,11 +36,11 @@ open MetaMathlibExt.Complexity.NPComplete.IndependentSetDuallyChordal (DuallyCho
 INSTANCE: a dually chordal graph `G = (V, E)` and an integer `K`.
 QUESTION: is the treewidth of `G` at most `K`?
 
-This is TREEWIDTH (`WantedExt.Complexity.NPComplete.TreewidthWanted`) restricted to dually
+This is TREEWIDTH (`CSLibExt.Complexity.NPComplete.TreewidthDefs`) restricted to dually
 chordal graphs: the instance type, graph, well-formedness and question are those of that
 module, and the restriction is added to well-formedness. The class is ISGCI's `gc_185`, with the
 predicate `IndependentSetDuallyChordal.DuallyChordal` from
-`WantedExt.Complexity.NPComplete.IndependentSetDuallyChordalWanted` (the existence of a maximum
+`CSLibExt.Complexity.NPComplete.DuallyChordalDefs` (the existence of a maximum
 neighbourhood ordering, ISGCI's definition: "A vertex `u` in `N[v]` is a maximum neighbour of
 `v` if for all `w` in `N[v]`: `N[w] ⊆ N[u]`. A vertex ordering `v_1 … v_n` is a maximum
 neighbourhood ordering if for each `i < n` `v_i` has a maximum neighbour in `G_i`. A graph is
@@ -64,29 +59,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+`CSLibExt.Complexity.NPComplete.TreewidthDuallyChordalMemNP` proves membership in
+`Cslib.Complexity.NP`.
 -/
-
-/-- Well-formedness of an instance: a well-formed TREEWIDTH instance (simple edge list) whose
-graph is dually chordal (has a maximum neighbourhood ordering). -/
-def DuallyChordalWellFormed (i : TreewidthInstance) : Prop :=
-  WellFormed i ∧ DuallyChordal (Graph i)
-
-open Classical in
-/-- TREEWIDTH OF DUALLY CHORDAL GRAPHS as a decision problem over bitstrings. -/
-noncomputable def treewidthDuallyChordalDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TreewidthInstance) x with
-  | some i => decide (DuallyChordalWellFormed i ∧ TreewidthFeasible i)
-  | none => false
-
-/-- **TREEWIDTH OF DUALLY CHORDAL GRAPHS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted treewidthDuallyChordal_mem_NP :
-    treewidthDuallyChordalDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to TREEWIDTH OF DUALLY CHORDAL GRAPHS.** The reduction is polynomial-time and
 preserves the decision on every bit string.

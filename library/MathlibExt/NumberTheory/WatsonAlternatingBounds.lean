@@ -79,8 +79,19 @@ private lemma cot_sum_zero (n : ℕ) (he : Even n) (h : ℝ) (hh : (n : ℝ) * h
     simp [f, hs, hang, cot_eq_cos_div_sin, cos_pi_sub, sin_pi_sub, neg_div]
   linarith
 
-private lemma tangent_sum (n m : ℕ) (hn : n = 2 * m) (hnpos : 0 < n)
-    (h : ℝ) (hh : (n : ℝ) * h = π / 2) :
+end watson_alternating_simple_bounds
+
+open watson_alternating_simple_bounds in
+/-- **Watson's alternating cosecant sum as a sum of tangents.** Let $n = 2m$ be a positive even
+natural number and let $h \in \mathbb{R}$ satisfy $n h = \pi / 2$. Then the alternating cosecant sum
+$C_n = \sum_{l=1}^{n-1} (-1)^{l+1} / \sin(\pi l / n)$ satisfies
+$$
+C_n = \sum_{k=0}^{m-1} \bigl(\tan(k h) + \tan((k+1) h)\bigr).
+$$
+
+Source: derived here. -/
+public theorem watsonAlternatingCosecantSum_eq_sum_tan_add_tan (n m : ℕ) (hn : n = 2 * m)
+    (hnpos : 0 < n) (h : ℝ) (hh : (n : ℝ) * h = π / 2) :
     watsonAlternatingCosecantSum n =
       ∑ k ∈ range m, (tan (k * h) + tan (((k + 1 : ℕ) : ℝ) * h)) := by
   have he : Even n := ⟨m, by omega⟩
@@ -112,6 +123,8 @@ private lemma tangent_sum (n m : ℕ) (hn : n = 2 * m) (hnpos : 0 < n)
   simp_rw [hd]
   rw [sum_sub_distrib]
   ring
+
+namespace watson_alternating_simple_bounds
 
 -- The derivatives of tangent, written as polynomials in its value.
 private noncomputable def d₁ (x : ℝ) := 1 + tan x ^ 2
@@ -273,7 +286,7 @@ private lemma sum_bounds (n m : ℕ) (hn : n = 2 * m) (hnpos : 0 < n) (h : ℝ)
   have hs : (∑ k ∈ range m, e k) = correctedPrimitive h (x m) -
       correctedPrimitive h (x 0) - h / 2 * watsonAlternatingCosecantSum n := by
     simp only [e, sum_sub_distrib _ (fun k => h / 2 * _), ← mul_sum,
-      tangent_sum n m hn hnpos h hh]
+      watsonAlternatingCosecantSum_eq_sum_tan_add_tan n m hn hnpos h hh]
     rw [sum_range_sub (fun k => correctedPrimitive h (x k))]
   rw [hs, ← mul_sum, sum_range_sub (fun k => d₃ (x k))] at hhigh
   rw [hs] at hlow

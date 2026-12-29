@@ -153,10 +153,6 @@ lemma fvProb_flip (η : ConfigSpace (Site d)) (n : ℕ) (B : Finset (Sym2 (Site 
     fvProb (flipConfig η) n B β (-h) (flipInterior τ) = fvProb η n B β h τ := by
   unfold fvProb; rw [fvWeight_flip, fvZ_flip]
 
-lemma measurable_flipConfig :
-    Measurable (flipConfig : ConfigSpace (Site d) → ConfigSpace (Site d)) :=
-  Measurable.of_eval (fun y => Measurable.of_discrete.comp (measurable_pi_apply y))
-
 lemma continuous_flipConfig :
     Continuous (flipConfig : ConfigSpace (Site d) → ConfigSpace (Site d)) :=
   continuous_pi (fun y =>
@@ -167,12 +163,12 @@ lemma map_fvMeasure_flip (η : ConfigSpace (Site d)) (n : ℕ)
     Measure.map flipConfig (fvMeasure η n B β h)
       = fvMeasure (flipConfig η) n B β (-h) := by
   unfold fvMeasure
-  rw [Measure.map_finset_sum measurable_flipConfig.aemeasurable]
+  rw [Measure.map_finset_sum continuous_flipConfig.aemeasurable]
   rw [← Equiv.sum_comp (flipInteriorEquiv (d := d) (n := n))
         (fun τ => ENNReal.ofReal (fvProb (flipConfig η) n B β (-h) τ)
           • Measure.dirac (glue (flipConfig η) τ))]
   refine Finset.sum_congr rfl (fun τ _ => ?_)
-  rw [Measure.map_smul _ measurable_flipConfig.aemeasurable, Measure.map_dirac (glue η τ)]
+  rw [Measure.map_smul _ continuous_flipConfig.aemeasurable, Measure.map_dirac (glue η τ)]
   show ENNReal.ofReal (fvProb η n B β h τ) • Measure.dirac (flipConfig (glue η τ))
      = ENNReal.ofReal (fvProb (flipConfig η) n B β (-h) (flipInterior τ))
         • Measure.dirac (glue (flipConfig η) (flipInterior τ))

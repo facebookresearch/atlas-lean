@@ -17,7 +17,7 @@ Licensed under the Apache License, Version 2.0, as described in the source proje
 LICENSE file. Authors: Jack McKoen.
 -/
 
--- Author: @toskua, Avocado
+-- Author: @toskua
 module
 
 public import Mathlib.CategoryTheory.Monoidal.PushoutProduct

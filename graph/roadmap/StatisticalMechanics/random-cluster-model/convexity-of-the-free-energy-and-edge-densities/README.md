@@ -45,7 +45,7 @@
 - [Wired $q = 2$ edge density is monotone in $t$](osc-wired-edge-density-logistic-monotone.md)
 - [Left-continuity of the free $q = 2$ edge density in $t$](osc-free-edge-density-left-continuous.md)
 - [Right-continuity of the wired $q = 2$ edge density in $t$](osc-wired-edge-density-right-continuous.md)
-- [Non-bulk edge fraction bound from a boundary bound on their count](spc-boundary-fraction-le-surface-volume.md)
+- [Normalized cardinality-difference bound from a boundary bound](spc-boundary-fraction-le-surface-volume.md)
 - [Ambient tilted log normalizer is determined by the graph](spc-ambient-tilt-log-z-inst-irrel.md)
 - [Tilted log normalizers on a fixed box take finitely many values](spc-range-finite.md)
 - [Limits of tilted log normalizers on a fixed box are attained](spc-fekete-limit-mem-finite-range.md)

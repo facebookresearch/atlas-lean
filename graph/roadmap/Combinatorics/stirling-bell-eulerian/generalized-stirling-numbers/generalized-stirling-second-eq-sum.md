@@ -1,7 +1,7 @@
 # Sum formula for generalized Stirling numbers of the second kind
 
-For natural numbers
-$m \le n$ and every real number $x$, the generalized Stirling number of the second kind satisfies
+For all natural numbers
+$n, m$ and every real number $x$ (Cereceda states $m \le n$; extending to $m > n$ with truncated natural subtraction $n - m = 0$ is derived here), the generalized Stirling number of the second kind satisfies
 
 $${n \brace m}_x = \sum_{i=0}^{n-m} \binom{n}{i} {n-i \brace m} x^i,$$
 

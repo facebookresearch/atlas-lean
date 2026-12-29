@@ -281,13 +281,13 @@ private lemma box_deriv_second (n : ℕ) (L : ℝ) (x : ℝ) :
   have h := h0.deriv
   exact h.trans (by ring)
 
-/-- Free differential-expression identity: for `n ≥ 1`, `L > 0`, `m > 0`, the sine extension
+/-- Free differential-expression identity: for any `n : ℕ`, `L > 0`, `m > 0`, the sine extension
 `boxFunction n L` of the `n`-th box state to all of `ℝ` satisfies `-(ħ^2/2m) ψ'' = E_n ψ` at
 every real `x` (uses `deriv`
 twice; Mathlib `HasDerivAt.deriv`). Outside `[0, L]` this is a property of the extension, not
 of the box Hamiltonian, whose states vanish there; `box_eigen_equation` is the eigen-equation
 on the interior. -/
-lemma box_free_eigen_equation (n : ℕ) (L m ħ x : ℝ) (hn : 1 ≤ n) (hL : 0 < L)
+lemma box_free_eigen_equation (n : ℕ) (L m ħ x : ℝ) (hL : 0 < L)
     (hm : 0 < m) :
     -(ħ ^ 2 / (2 * m)) * (deriv (deriv (boxFunction n L)) x)
       = boxEnergy n L m ħ * boxFunction n L x := by
@@ -300,14 +300,14 @@ lemma box_free_eigen_equation (n : ℕ) (L m ħ x : ℝ) (hn : 1 ≤ n) (hL : 0 
 
 /-- Pointwise eigen-equation for the box states on the interior `(0, L)`, where the box
 Hamiltonian is the free kinetic expression `H = -(ħ^2/2m) d^2/dx^2`: `H ψ_n = E_n ψ_n` for
-`n ≥ 1`, `L > 0`, `m > 0`. -/
-lemma box_eigen_equation (n : ℕ) (L m ħ : ℝ) (hn : 1 ≤ n) (hL : 0 < L) (hm : 0 < m) :
+every `n : ℕ`, `L > 0`, `m > 0`. -/
+lemma box_eigen_equation (n : ℕ) (L m ħ : ℝ) (hL : 0 < L) (hm : 0 < m) :
     ∀ x ∈ Set.Ioo 0 L, -(ħ ^ 2 / (2 * m)) * (deriv (deriv (boxFunction n L)) x)
       = boxEnergy n L m ħ * boxFunction n L x :=
-  fun x _ => box_free_eigen_equation n L m ħ x hn hL hm
+  fun x _ => box_free_eigen_equation n L m ħ x hL hm
 
-/-- Dirichlet boundary at `0` for `n ≥ 1`, `L > 0` (uses `Real.sin` of `0`). -/
-lemma box_dirichlet_zero (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
+/-- Dirichlet boundary at `0` for any `n : ℕ`, `L > 0` (uses `Real.sin` of `0`). -/
+lemma box_dirichlet_zero (n : ℕ) (L : ℝ) (hL : 0 < L) :
     boxFunction n L 0 = 0 := by
   have hpt : boxFunction n L 0
       = Real.sqrt (2 / L) * Real.sin (↑n * Real.pi * 0 / L) := rfl
@@ -315,8 +315,8 @@ lemma box_dirichlet_zero (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
   have harg : ↑n * Real.pi * 0 / L = 0 := by ring
   rw [harg, Real.sin_zero, mul_zero]
 
-/-- Dirichlet boundary at `L` for `n ≥ 1`, `L > 0` (uses `Real.sin_nat_mul_pi`). -/
-lemma box_dirichlet_right (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
+/-- Dirichlet boundary at `L` for any `n : ℕ`, `L > 0` (uses `Real.sin_nat_mul_pi`). -/
+lemma box_dirichlet_right (n : ℕ) (L : ℝ) (hL : 0 < L) :
     boxFunction n L L = 0 := by
   have hpt : boxFunction n L L
       = Real.sqrt (2 / L) * Real.sin (↑n * Real.pi * L / L) := rfl
@@ -355,13 +355,13 @@ private lemma contDiff_box (n : ℕ) (L : ℝ) :
     simpa only [smul_eq_mul] using hsin.const_smul (Real.sqrt (2 / L))
   exact hfin
 
-/-- For `n ≥ 1`, `L > 0`, box states lie in the smooth Dirichlet carrier `BoxC2Dirichlet L`. -/
-lemma box_mem_BoxC2Dirichlet (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
+/-- For any `n : ℕ` and `L > 0`, `boxFunction n L` lies in `BoxC2Dirichlet L`. -/
+lemma box_mem_BoxC2Dirichlet (n : ℕ) (L : ℝ) (hL : 0 < L) :
     boxFunction n L ∈ BoxC2Dirichlet L := by
   show ContDiff ℝ 2 (boxFunction n L)
     ∧ boxFunction n L 0 = 0 ∧ boxFunction n L L = 0
-  exact ⟨contDiff_box n L, box_dirichlet_zero n L hn hL,
-    box_dirichlet_right n L hn hL⟩
+  exact ⟨contDiff_box n L, box_dirichlet_zero n L hL,
+    box_dirichlet_right n L hL⟩
 
 /-- The affine inner function is continuous (Mathlib `continuous_const`,
 `continuous_id`, `Continuous.mul`, `Continuous.div_const`). -/

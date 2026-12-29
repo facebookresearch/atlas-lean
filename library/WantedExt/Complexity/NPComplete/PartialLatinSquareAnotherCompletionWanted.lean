@@ -21,9 +21,8 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.LatinSquareCompletionWanted
+public import CSLibExt.Complexity.NPComplete.PartialLatinSquareAnotherCompletionDefs
+public import CSLibExt.Complexity.NPComplete.PartialLatinSquareAnotherCompletionMemNP
 
 @[expose] public section
 
@@ -56,52 +55,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP`,
+`partialLatinSquareAnotherCompletion_mem_NP`, is proved in
+`CSLibExt.Complexity.NPComplete.PartialLatinSquareAnotherCompletionMemNP`.
 -/
-
-open LatinSquareCompletion
-
-/-- An instance: the size `n` and the partial Latin square `M` (`0` = missing entry), and the
-given completion `L`. -/
-abbrev PartialLatinSquareAnotherCompletionInstance :=
-  LatinSquareCompletionInstance × List (List ℕ)
-
-/-- The entry in row `r`, column `c` of a matrix given row by row (`0` outside it). -/
-def entry (A : List (List ℕ)) (r c : ℕ) : ℕ := (A.getD r []).getD c 0
-
-/-- `C` completes `M` to a Latin square: `C` is a full `n × n` matrix with entries in
-`1, …, n`, it agrees with `M` on the nonzero entries of `M`, and it is a Latin square (as a full
-matrix it is a yes-instance of `LATIN SQUARE COMPLETION`). -/
-def IsCompletion (i : LatinSquareCompletionInstance) (C : List (List ℕ)) : Prop :=
-  LatinSquareCompletion.WellFormed (i.1, C) ∧ (∀ r < i.1, ∀ c < i.1, entry C r c ≠ 0) ∧
-    (∀ r < i.1, ∀ c < i.1, entry i.2 r c = 0 ∨ entry i.2 r c = entry C r c) ∧
-    LatinSquareCompletionFeasible (i.1, C)
-
-/-- Well-formedness: `(n, M)` is a well-formed `LATIN SQUARE COMPLETION` instance and `L`
-completes `M`. -/
-def WellFormed (i : PartialLatinSquareAnotherCompletionInstance) : Prop :=
-  LatinSquareCompletion.WellFormed i.1 ∧ IsCompletion i.1 i.2
-
-/-- `M` has a completion different from `L`. -/
-def PartialLatinSquareAnotherCompletionFeasible
-    (i : PartialLatinSquareAnotherCompletionInstance) : Prop :=
-  ∃ C, IsCompletion i.1 C ∧ C ≠ i.2
-
-open Classical in
-/-- PARTIAL LATIN SQUARE: ANOTHER COMPLETION as a decision problem over bitstrings. -/
-noncomputable def partialLatinSquareAnotherCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PartialLatinSquareAnotherCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ PartialLatinSquareAnotherCompletionFeasible i)
-  | none => false
-
-/-- **PARTIAL LATIN SQUARE: ANOTHER COMPLETION belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted partialLatinSquareAnotherCompletion_mem_NP :
-    partialLatinSquareAnotherCompletionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to PARTIAL LATIN SQUARE: ANOTHER COMPLETION.** The reduction is polynomial-time
 and preserves the decision on every bit string.

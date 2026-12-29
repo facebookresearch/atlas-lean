@@ -92,7 +92,7 @@ private theorem rank_criterion (L : LucasSequenceParams) (m : ℕ) (hm : 0 < m)
     change (m : ℤ) ∣ lucasU L (n + r) ↔ (m : ℤ) ∣ lucasU L n
     have hshift := (ZMod.intCast_eq_intCast_iff _ _ m).mpr
       (lucas_recurrence_add_modEq_of_dvd_lucasU L (lucasU L) (lucasU_add_two L)
-        r m hd hcop n)
+        r m hd n)
     rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, hshift, Int.cast_mul,
       hR.mul_right_eq_zero, ZMod.intCast_zmod_eq_zero_iff_dvd]
   refine ⟨hr, fun n => ?_⟩

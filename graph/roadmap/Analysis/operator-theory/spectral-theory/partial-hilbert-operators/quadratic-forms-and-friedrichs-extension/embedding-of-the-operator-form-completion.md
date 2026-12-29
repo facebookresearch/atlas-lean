@@ -21,10 +21,12 @@ $$
 - [Cauchy sequences under norm domination](../../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/cauchy-sequences-under-norm-domination.md)
 - [A densely defined operator is symmetric exactly when its quadratic form is real](../../../symmetric-and-closed-unbounded-operators/symmetric-iff-real-quadratic-form.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [A two-term estimate for the shifted operator form norm](two-term-estimate-for-the-shifted-operator-form-norm.md)
 
 ## Expansion
 
-Attach boundedness of a Cauchy sequence in its original norm (§0.1, p. 11).
+
+The shifted form estimate separates the Cauchy difference from the term controlled by ambient convergence. Attach boundedness of a Cauchy sequence in its own norm to control the factor $\|u_n\|_T$ multiplying the Cauchy difference.
 
 ## Related topics
 

@@ -41,8 +41,9 @@ theorem test_totalLogReturn :
   have hG : ∀ i ∈ Finset.range 2, 0 < (if i = 0 then (2 : ℝ) else 3) := by
     intro i _
     by_cases hi : i = 0 <;> simp [hi]
-  rw [totalLogReturn_eq_sum hG]
-  simp [Finset.sum_range_succ, logReturn]
+  unfold totalLogReturn compoundedGross logReturn
+  rw [Real.log_prod (fun i hi => ne_of_gt (hG i hi))]
+  simp [Finset.sum_range_succ]
 
 theorem test_grossReturn_prod_range :
     ∏ i ∈ Finset.range 2, grossReturn ((fun n : ℕ => 100 * (11 / 10 : ℝ) ^ n) i)

@@ -15,11 +15,13 @@ separate condition, that the relations too have a finite generating set.
 - [Descent of polynomial evaluation along a finite free cover](polynomial-evaluation-descent.md)
 - [The determinant trick for a chosen family of generators](matrix-on-generators.md)
 - [Cayley–Hamilton with coefficients in powers of an ideal](ideal-controlled-annihilating-polynomial.md)
+- [Trace ideals and central endomorphisms](trace-ideals-and-central-endomorphisms/README.md)
 - [A surjective endomorphism of a finite module is invertible](surjective-endomorphism.md)
 
 ## Nakayama and local generators
 
 - [Nakayama's lemma for finitely generated submodules](../../local-rings/nakayama-lemma.md)
+- [Nakayama's lemma for containment of submodules](nakayama-for-containment.md)
 - [Nakayama's lemma for maps onto a finite module](../../local-rings/nakayama-surjectivity-criterion.md)
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Local Nakayama: vanishing over the residue field](local-nakayama.md)

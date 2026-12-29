@@ -35,18 +35,6 @@ section LaurentContinuedFraction
 
 variable {K : Type*} [Field K]
 
-/-- **Baum–Sweet: unbounded partial quotients for higher degrees.** Let $n > 1$ and let
-$g \in \mathbb{F}_2[x]$ have degree at least $1$. If $f \in \mathbb{F}_2((x^{-1}))$ satisfies
-$f^{2^n+1} + g^{-1} f + 1 = 0$, then $f$ does not have bounded partial quotients.
-
-Source: Tuangrat Chaichana, Natthaphong Chitmung, and Vichian Laohakosol, *Certain Algebraic
-Formal Laurent Series with Bounded Partial Quotients*, INTEGERS 26 (2026), Article A57,
-Theorem 2 (quoting Baum and Sweet, Theorem 5) (`integers-2026-A57-thm-2`). -/
-public theorem_wanted baumSweet_unboundedPartialQuotients (n : ℕ) (hn : 1 < n)
-    (g : Polynomial (ZMod 2)) (hg : 1 ≤ g.natDegree) (f : LaurentSeries (ZMod 2))
-    (hf : f ^ (2 ^ n + 1) + (polyToLaurentInv g)⁻¹ * f + 1 = 0) :
-    ¬ LaurentHasBoundedPartialQuotients f
-
 /-- **Lasjaunias's criterion for unbounded partial quotients.** Let $\mathbb{F}_q$ be a finite
 field, let $A, B, C, D \in \mathbb{F}_q[x]$ with $\Delta = AD - BC \ne 0$ and $C \ne 0$, and let
 $\alpha \in \mathbb{F}_q((x^{-1}))$ be irrational with $\alpha = (A\alpha^q + B)/(C\alpha^q + D)$.

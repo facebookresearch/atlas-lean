@@ -9,3 +9,4 @@ Undecidable problems about knots: whether a curve in a surface complex is knotte
 - [Stillwell’s surface complex of a finite presentation](surface-complex-of-presentation.md)
 - [An elementary word edit gives a simplicial isotopy](word-edits-give-triangle-moves.md)
 - [Word curves realize the presented fundamental group](presentation-complex-fundamental-group.md)
+- [Annular Complex](annular-complex.md)

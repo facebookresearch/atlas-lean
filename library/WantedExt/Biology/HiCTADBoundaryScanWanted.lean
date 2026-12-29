@@ -65,26 +65,6 @@ namespace WantedExt.Biology.HiCTADBoundaryScanWanted
 
 open Domains.Biology.Omics.HiCTADBoundaryScan
 
-/-- **Asymptotic equivalence of the negative binomial GLR and the scan statistic.** Let `P` be a
-probability measure, `r > 0` a size, `μ₀ > 0` a mean and `0 < t < 1`. Let `X (i, j)`,
-`(i, j) ∈ ℕ × ℕ`, be measurable, independent counts, each with the negative binomial law of size
-`r` and mean `μ₀`. Let the boundaries `m n` satisfy `m n / n → t`. Then
-`GLR_{NB,m n} - Z_{m n} → 0` in `P`-probability, where `Z_{m n}` uses the null variance
-`σ₀² = μ₀ + μ₀² / r`.
-
-Source: H. Xing, Y. Wu, M. Q. Zhang and Y. Chen, BMC Bioinformatics 22 (2021), 183, Methods,
-"Generalized likelihood-ratio test for change-points", Theorem 1 and display (1). -/
-public theorem_wanted tendstoInMeasure_glrStatistic_sub_scanStatistic
-    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-    {r μ₀ t : ℝ} (hr : 0 < r) (hμ₀ : 0 < μ₀) (ht₀ : 0 < t) (ht₁ : t < 1)
-    (X : ℕ × ℕ → Ω → ℕ) (hX : ∀ p, Measurable (X p)) (hind : iIndepFun X P)
-    (hlaw : ∀ p, HasLaw (X p) (negBinomialMeasure r μ₀) P)
-    (m : ℕ → ℕ) (hm : Tendsto (fun n => (m n : ℝ) / n) atTop (𝓝 t)) :
-    TendstoInMeasure P
-      (fun n ω => glrStatistic r (fun p => (X p ω : ℝ)) n (m n) -
-        scanStatistic (fun p => (X p ω : ℝ)) n (m n) (μ₀ + μ₀ ^ 2 / r))
-      atTop (fun _ => 0)
-
 /-- **Chi-square limit of the scan statistic.** Let `P` be a probability measure and
 `0 < t < 1`. Let `X (i, j)`, `(i, j) ∈ ℕ × ℕ`, be measurable, independent real counts, each
 distributed as `X (1, 1)`, with `X (1, 1)` square integrable and of positive variance `σ₀²`. Let
@@ -106,37 +86,6 @@ public theorem_wanted tendstoInDistribution_two_mul_scanStatistic
     TendstoInDistribution
       (fun n ω => 2 * scanStatistic (fun p => X p ω) n (m n) (variance (X (1, 1)) P))
       atTop Y (fun _ => P) P'
-
-/-- **Gaussian-field limit of the scan statistic.** Let `P` be a probability measure and
-`0 < t < 1`. Let `X (i, j)`, `(i, j) ∈ ℕ × ℕ`, be measurable, independent real counts, each
-distributed as `X (1, 1)`, with `X (1, 1)` square integrable and of positive variance `σ₀²`, and
-let the boundaries `m n` satisfy `m n / n → t`. Let `W` be a random set function under a
-probability measure `P'` such that `(W D)`, over measurable `D ⊆ B`, is a Gaussian process with
-mean `0` and covariance `Cov(W D, W D') = |D ∩ D'|`, and such that `s ↦ W Ã₁(s)` and
-`s ↦ W (Ã₁(s) ∪ R̃(s))` are continuous on `[0, 1]` for every outcome. Then `Z_{m n}`, with null
-variance `σ₀²`, converges in distribution to `g_t = limitScan W t`.
-
-Source: H. Xing, Y. Wu, M. Q. Zhang and Y. Chen, BMC Bioinformatics 22 (2021), 183, Methods,
-"Generalized likelihood-ratio test for change-points", Theorem 2, display of `g_t`. -/
-public theorem_wanted tendstoInDistribution_scanStatistic_limitScan
-    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] {t : ℝ}
-    (ht₀ : 0 < t) (ht₁ : t < 1) (X : ℕ × ℕ → Ω → ℝ) (hX : ∀ p, Measurable (X p))
-    (hind : iIndepFun X P) (hident : ∀ p, IdentDistrib (X p) (X (1, 1)) P P)
-    (hL2 : MemLp (X (1, 1)) 2 P) (hvar : 0 < variance (X (1, 1)) P)
-    (m : ℕ → ℕ) (hm : Tendsto (fun n => (m n : ℝ) / n) atTop (𝓝 t))
-    {Ω' : Type*} [MeasurableSpace Ω'] (P' : Measure Ω') [IsProbabilityMeasure P']
-    (W : Set (ℝ × ℝ) → Ω' → ℝ)
-    (hW : IsGaussianProcess
-      (fun D : {D : Set (ℝ × ℝ) // MeasurableSet D ∧ D ⊆ limitTriangle} => W D.1) P')
-    (hmean : ∀ D, MeasurableSet D → D ⊆ limitTriangle → ∫ ω, W D ω ∂P' = 0)
-    (hcov : ∀ D D', MeasurableSet D → D ⊆ limitTriangle → MeasurableSet D' →
-      D' ⊆ limitTriangle → covariance (W D) (W D') P' = volume.real (D ∩ D'))
-    (hcont₁ : ∀ ω, ContinuousOn (fun s => W (limitFirstDomain s) ω) (Set.Icc 0 1))
-    (hcont₂ : ∀ ω, ContinuousOn (fun s => W (limitFirstDomain s ∪ limitCrossRect s) ω)
-      (Set.Icc 0 1)) :
-    TendstoInDistribution
-      (fun n ω => scanStatistic (fun p => X p ω) n (m n) (variance (X (1, 1)) P))
-      atTop (fun ω => limitScan (fun D => W D ω) t) (fun _ => P) P'
 
 /-- **Gaussian-field limit of the maximal scan statistic.** Let `P` be a probability measure and
 `0 < δ < 1/2`. Let `X (i, j)`, `(i, j) ∈ ℕ × ℕ`, be measurable, independent real counts, each

@@ -621,13 +621,13 @@ natural number, put $d = 210/m$ and $R = (10nd)!/((9nd)!\,(nd)!)$, and for a pri
 $\nu_p = \mu\,\bigl(v_p((10nd)!) - v_p((9nd)!) - v_p((nd)!)\bigr)$, where $v_p(k)$ is the
 exponent of $p$ in the prime factorization of $k$. Then $\mu \log R$ equals the sum of
 $\nu_p \log p$ over all primes $p \le 2100n$. -/
-lemma U9_q_expand (q : ℕ × ℤ) (hq : q ∈ w9) (n : ℕ) (hn : 1 ≤ n) :
+lemma U9_q_expand (q : ℕ × ℤ) (hq : q ∈ w9) (n : ℕ) :
     (q.2 : ℝ) * Real.log ((ratio9 q.1 n : ℕ) : ℝ)
       = ∑ p ∈ Nat.primesBelow (2100 * n + 1),
         ((nu9term q p n : ℤ) : ℝ) * Real.log ((p : ℕ) : ℝ) := by
   have hm1 : 1 ≤ q.1 := w9_pos q hq
   have hd : q.1 ∣ Q9 := w9_dvd q hq
-  have hRne : ratio9 q.1 n ≠ 0 := ne_of_gt (ratio9_pos _ _ hn hm1 hd)
+  have hRne : ratio9 q.1 n ≠ 0 := ne_of_gt (ratio9_pos _ _ hm1 hd)
   have hterm : ∀ p ∈ (ratio9 q.1 n).factorization.support,
       (q.2 : ℝ) * (((((ratio9 q.1 n).factorization p : ℕ)) : ℝ) * Real.log ((p : ℕ) : ℝ))
         = (((nu9term q p n : ℤ)) : ℝ) * Real.log ((p : ℕ) : ℝ) := by
@@ -657,7 +657,7 @@ $p$-adic valuation and put
 $\nu_9(p, n) = \sum_{m \mid 210} \mu(m) (v_p((10N_m)!) - v_p((9N_m)!) - v_p(N_m!))$, the
 $p$-adic valuation of $F_9(n)$. Then $\log F_9(n) = \sum_{p \le 2100n} \nu_9(p, n) \log p$, where
 $p$ runs over the primes at most $2100n$. -/
-lemma U9_bridge (n : ℕ) (hn : 1 ≤ n) :
+lemma U9_bridge (n : ℕ) :
     logF9 n = ∑ p ∈ Nat.primesBelow (2100 * n + 1),
       ((nu9 p n : ℤ) : ℝ) * Real.log ((p : ℕ) : ℝ) := by
   classical
@@ -666,7 +666,7 @@ lemma U9_bridge (n : ℕ) (hn : 1 ≤ n) :
       (q.2 : ℝ) * Real.log ((ratio9 q.1 n : ℕ) : ℝ)
         = ∑ p ∈ Nat.primesBelow (2100 * n + 1),
           (((nu9term q p n : ℤ)) : ℝ) * Real.log ((p : ℕ) : ℝ) :=
-    fun q hq => U9_q_expand q (List.mem_toFinset.mp hq) n hn
+    fun q hq => U9_q_expand q (List.mem_toFinset.mp hq) n
   rw [Finset.sum_congr rfl hexp, Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro p _
@@ -872,7 +872,7 @@ let $B$ be a finite set of primes $p$ with $p \le 1890n$, let $i \ge 1$ be a nat
 let $j \ge 1$ be a real number with $18900n/j \ge 0$. Suppose that every prime $p \le 1890n$ with
 $G(n/p) \ge i$ satisfies $p \le 18900n/j$. Then the sum of $\log p$ over the $p \in B$ with
 $\max(G(n/p), 0) \ge i$ is at most $(18900n/j) \log 3.4$. -/
-lemma U9_Bi_le (n : ℕ) (_hn : 1 ≤ n) (B : Finset ℕ)
+lemma U9_Bi_le (n : ℕ) (B : Finset ℕ)
     (hBmem : ∀ p ∈ B, p.Prime ∧ p ≤ 1890 * n)
     (i : ℕ) (hi : 1 ≤ i) (jm : ℝ) (_hjm : 1 ≤ jm)
     (hle_i : ∀ p : ℕ, p.Prime → p ≤ 1890 * n → (i : ℤ) ≤ G9r ((n : ℝ) / ((p : ℕ) : ℝ)) →
@@ -972,15 +972,15 @@ lemma U9_B_le (n : ℕ) (hn : 1 ≤ n) :
     exact e1
   have g1 : (∑ p ∈ B.filter (fun p => 1 ≤ (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat),
         Real.log ((p : ℕ) : ℝ)) ≤ 18900 * (n : ℝ) / 279 * Real.log 3.4 :=
-    U9_Bi_le n hn B hBmem 1 (by norm_num) 279 (by norm_num)
+    U9_Bi_le n B hBmem 1 (by norm_num) 279 (by norm_num)
       (fun p hpp hle hG => U9_ple1 n p hpp hle (by simpa using hG)) (by positivity)
   have g2 : (∑ p ∈ B.filter (fun p => 2 ≤ (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat),
         Real.log ((p : ℕ) : ℝ)) ≤ 18900 * (n : ℝ) / 657 * Real.log 3.4 :=
-    U9_Bi_le n hn B hBmem 2 (by norm_num) 657 (by norm_num)
+    U9_Bi_le n B hBmem 2 (by norm_num) 657 (by norm_num)
       (fun p hpp hle hG => U9_ple2 n p hpp hle (by simpa using hG)) (by positivity)
   have g3 : (∑ p ∈ B.filter (fun p => 3 ≤ (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat),
         Real.log ((p : ℕ) : ℝ)) ≤ 18900 * (n : ℝ) / 963 * Real.log 3.4 :=
-    U9_Bi_le n hn B hBmem 3 (by norm_num) 963 (by norm_num)
+    U9_Bi_le n B hBmem 3 (by norm_num) 963 (by norm_num)
       (fun p hpp hle hG => U9_ple3 n p hpp hle (by simpa using hG)) (by positivity)
   have hcoef : (18900 * (n : ℝ) / 279 + (18900 * (n : ℝ) / 657
       + 18900 * (n : ℝ) / 963)) * Real.log 3.4
@@ -1009,8 +1009,7 @@ prime with $p^2 \le 2100n$. For each divisor $m$ of $210$ put $N_m = 210n/m$, le
 Möbius function and $v_p$ the $p$-adic valuation, and put
 $\nu_9(p, n) = \sum_{m \mid 210} \mu(m) (v_p((10N_m)!) - v_p((9N_m)!) - v_p(N_m!))$. Then
 $\nu_9(p, n) \log p \le 3 \log(2100n)$. -/
-lemma U9_Cterm_le (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime)
-    (_hleX : p ^ 2 ≤ 2100 * n) :
+lemma U9_Cterm_le (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime) :
     ((nu9 p n : ℤ) : ℝ) * Real.log ((p : ℕ) : ℝ)
       ≤ 3 * Real.log (((2100 * n : ℕ)) : ℝ) := by
   have hXpos : 0 < 2100 * n := by omega
@@ -1150,8 +1149,8 @@ lemma U9_C_le (n : ℕ) (hn : 1 ≤ n) :
   have hterm : ∀ p ∈ C, ((nu9 p n : ℤ) : ℝ) * Real.log ((p : ℕ) : ℝ)
       ≤ 3 * Real.log (((2100 * n : ℕ)) : ℝ) := by
     intro p hp
-    obtain ⟨hpp, hsq⟩ := hCmem p hp
-    exact U9_Cterm_le n p hn hpp hsq
+    obtain ⟨hpp, _⟩ := hCmem p hp
+    exact U9_Cterm_le n p hn hpp
   have hcard := U9_Ccard_le n hn C hCmem
   have hlogXnn : 0 ≤ Real.log (((2100 * n : ℕ)) : ℝ) := Real.log_nonneg hX1
   have hXeq : (((2100 * n : ℕ)) : ℝ) = 2100 * (n : ℝ) := by simp
@@ -1181,7 +1180,7 @@ theorem logF9_upper (n : ℕ) (hn : 1 ≤ n)
     logF9 n ≤ (18900 / 279 + 18900 / 657 + 18900 / 963 : ℝ) * n * Real.log 3.4
       + Real.sqrt (2100 * n) * Real.log (2100 * n) := by
   classical
-  rw [U9_bridge n hn]
+  rw [U9_bridge n]
   have hST : Nat.primesBelow (2100 * n + 1)
       = (Nat.primesBelow (2100 * n + 1)).filter (fun p => p ≤ 1890 * n) := by
     symm

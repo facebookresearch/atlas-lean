@@ -42,7 +42,7 @@ variable {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClas
   {N : ℕ} {Y : Fin N → Ω → 𝕋} {π : 𝕋 → α}
 
 /-- Expectations of functions of the quantized samples are sums over tuples of cells. -/
-private lemma lintegral_cells [IsProbabilityMeasure P] (hind : iIndepFun Y P)
+private lemma lintegral_cells (hind : iIndepFun Y P)
     (hlaw : ∀ i, HasLaw (Y i) ν P) (hπ : Measurable π) (F : (Fin N → α) → ℝ≥0∞) :
     ∫⁻ ω, F (fun i ↦ π (Y i ω)) ∂P = ∑ y, F y * ∏ i, ν.map π {y i} :=
   lintegral_tuple_eq_sum (X := fun i ↦ π ∘ Y i) (μ := ν.map π)
@@ -70,7 +70,7 @@ private lemma inv_mul_sum_mul (hN : 0 < N) (a : Fin N → ℝ≥0) :
   rw [← mul_sum, inv_mul_cancel_left₀ (Nat.cast_ne_zero.2 hN.ne')]
 
 /-- The probability of a half-space event of the quantized samples, as a sum over tuples. -/
-private lemma measure_halfSpace_le [IsProbabilityMeasure P] (hN : 0 < N)
+private lemma measure_halfSpace_le (hN : 0 < N)
     (hind : iIndepFun Y P) (hlaw : ∀ i, HasLaw (Y i) ν P) (hπ : Measurable π)
     (h : α → ℝ≥0) (t : ℝ≥0) :
     P {ω | t ≤ (N : ℝ≥0)⁻¹ * ∑ i, (N : ℝ≥0) * h (π (Y i ω))} ≤
@@ -91,7 +91,7 @@ private lemma measure_halfSpace_le [IsProbabilityMeasure P] (hN : 0 < N)
 /-- Cheap covers of the quantized samples give half-space covers of the original samples: the
 samples whose count multiset has a large score, or that hit a null cell `b`, lie in finitely many
 half-space events of total probability at most `1/2`. -/
-private lemma exists_cell_cover [DecidableEq α] [IsProbabilityMeasure ν] [IsProbabilityMeasure P]
+private lemma exists_cell_cover [DecidableEq α] [IsProbabilityMeasure ν]
     (hN : 0 < N) (hind : iIndepFun Y P) (hlaw : ∀ i, HasLaw (Y i) ν P) (hπ : Measurable π)
     (Λ : Finset (α → ℝ≥0)) {θ : ℝ} (hθ : 0 < θ)
     (hE : ∑ y : Fin N → α, (∏ j, (ν.map π {y j}).toReal) * (score Λ (count y) : ℝ) ≤ θ)
@@ -215,7 +215,7 @@ private lemma biSup_eq_sup {ι : Type*} {s : Set ι} (hs : s.Finite) (g : ι →
 /-- The theorem for a finite family `𝓖` of measurable functions bounded almost everywhere by `C`,
 with the supremum written as a finite supremum. -/
 private lemma cover_of_finset {𝕋 Ω : Type*} [MeasurableSpace 𝕋] [MeasurableSpace Ω]
-    {ν : Measure 𝕋} [IsProbabilityMeasure ν] {P : Measure Ω} [IsProbabilityMeasure P] {N : ℕ}
+    {ν : Measure 𝕋} [IsProbabilityMeasure ν] {P : Measure Ω} {N : ℕ}
     (hN : 0 < N) {Y : Fin N → Ω → 𝕋} (hind : iIndepFun Y P) (hlaw : ∀ i, HasLaw (Y i) ν P)
     (𝓖 : Finset (𝕋 → ℝ≥0)) (hmeas : ∀ f ∈ 𝓖, Measurable f) {C : ℝ≥0}
     (hC : ∀ f ∈ 𝓖, ∀ᵐ y ∂ν, f y ≤ C)

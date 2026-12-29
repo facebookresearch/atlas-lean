@@ -24,7 +24,7 @@ private noncomputable def quadraticMax (p : ℕ) : ℝ :=
 example : 1 < quadraticMax 5 * Real.log 5 := by
   have : Fact (1 < (5 : ℕ)) := ⟨by decide⟩
   have h := MetaMathlibExt.norm_incompleteSum_lt_sup_mul_log 5 (by decide) le_rfl
-    (X ^ 2) (by simp) 1 le_rfl (by decide)
+    (X ^ 2) 1 le_rfl (by decide)
   simpa [quadraticMax, norm_exp] using h
 
 -- The closed upper endpoint includes the representative of zero modulo the prime.
@@ -32,7 +32,7 @@ example : ‖∑ x ∈ Icc 1 (37 : ℕ), exp (2 * Real.pi * I * (x : ℂ) ^ 2 / 
     quadraticMax 37 * Real.log 37 := by
   have : Fact (1 < (37 : ℕ)) := ⟨by decide⟩
   have h := MetaMathlibExt.norm_incompleteSum_lt_sup_mul_log 37 (by decide) (by decide)
-    (X ^ 2) (by simp) 37 (by decide) le_rfl
+    (X ^ 2) 37 (by decide) le_rfl
   simpa [quadraticMax] using h
 
 private lemma exp_mod_two (t : ℕ) : exp (2 * Real.pi * I * (t : ℂ) / 2) = (-1 : ℂ) ^ t := by
@@ -42,7 +42,6 @@ private lemma exp_mod_two (t : ℕ) : exp (2 * Real.pi * I * (t : ℂ) / 2) = (-
 -- The nonzero twist gives a sharp error at the smallest prime and shortest interval.
 example : ∃ θ : ℂ, ‖θ‖ = 1 ∧ (-1 : ℂ) = θ := by
   have h := MetaMathlibExt.exists_incompleteSum_eq_completeSum_add 2 (by decide) X 1
-    le_rfl (by decide)
   have hIcc : Icc (1 : ℕ) 2 = {1, 2} := by decide
   have hhalf : Real.sin (Real.pi / 2) = 1 := Real.sin_pi_div_two
   have hfour : exp (2 * Real.pi * I * 4 / 2) = 1 := by
@@ -59,7 +58,6 @@ example : ∃ θ : ℂ, ‖θ‖ = 1 ∧ (-1 : ℂ) = θ := by
 -- At full length the sine weight vanishes, even when the nonzero twist has norm two.
 example : ∃ θ : ℂ, ‖θ‖ ≤ 1 ∧ (0 : ℂ) = θ * 0 * 2 := by
   have h := MetaMathlibExt.exists_incompleteSum_eq_completeSum_add 2 (by decide) X 2
-    (by decide) le_rfl
   have hIcc : Icc (1 : ℕ) 2 = {1, 2} := by decide
   have hsin : Real.sin (Real.pi * 2 / 2) = 0 := by
     rw [show Real.pi * 2 / 2 = Real.pi by ring, Real.sin_pi]

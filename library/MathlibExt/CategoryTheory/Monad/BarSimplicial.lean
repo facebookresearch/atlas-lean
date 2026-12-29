@@ -58,9 +58,6 @@ theorem fin_rev_succ {n : ℕ} (i : Fin n) :
     (Fin.succ i : Fin (n + 1)).rev = (i.rev).castSucc :=
   Fin.rev_succ i
 
-theorem fin_rev_le_iff {n : ℕ} {i j : Fin n} : j.rev ≤ i.rev ↔ i ≤ j := by
-  rw [Fin.rev_le_rev]
-
 end FinRevLemmas
 
 section BarFaceHelpers
@@ -168,7 +165,7 @@ theorem barFaceApp_face_face (n : ℕ) (i j : Fin (n + 2)) (hij : i ≤ j) (a : 
         exact (leftAction_mu_succ (T := T) (R := R) (L := L) n i0.rev a).symm
       · obtain ⟨j0, hj⟩ := exists_fin_eq_val_add_one (n := n) (v := j.val) (by omega) (by omega)
         have h_le_rev : j0.rev ≤ i0.rev := by
-          rw [fin_rev_le_iff, Fin.le_def]
+          rw [Fin.rev_le_rev, Fin.le_def]
           omega
         rw [barFaceApp_of_middle (T := T) (R := R) (L := L) (i := j.succ) (k := j0.succ)
             (by simp [hj]),
@@ -219,7 +216,7 @@ theorem barDegeneracyApp_sigma_sigma (n : ℕ) (i j : Fin (n + 1)) (hij : i ≤ 
       _ = etaAtPos T n j.rev X ≫ etaAtPos T (n + 1) (i.rev.succ) X := by rw [hr1]
       _ = etaAtPos T n i.rev X ≫ etaAtPos T (n + 1) (j.rev.castSucc) X := by
             have hle : j.rev ≤ i.rev := by
-              rwa [fin_rev_le_iff]
+              rwa [Fin.rev_le_rev]
             have heq := etaAtPos_deg_deg (T := T) n j.rev i.rev hle X
             exact heq.symm
       _ = etaAtPos T n i.rev X ≫ etaAtPos T (n + 1) (j.succ).rev X := by rw [← hr2]

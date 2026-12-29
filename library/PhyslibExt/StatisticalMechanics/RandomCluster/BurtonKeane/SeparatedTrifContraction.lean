@@ -87,11 +87,6 @@ lemma bc106_boxes_disjoint {L : ℕ} {ω : ConfigSpace (Sym2 (Site d))} {y z : S
     Disjoint (bc61_boxAround d L y) (bc61_boxAround d L z) :=
   bc73_sublattice_boxes_disjoint hy.2 hz.2 hne
 
-lemma bc106_far_of_separated {L : ℕ} {ω : ConfigSpace (Sym2 (Site d))} {y z : Site d}
-    (hy : bc106_SeparatedCoarseTrif ω L y) (hz : bc106_SeparatedCoarseTrif ω L z) (hne : y ≠ z) :
-    ∃ i, 2 * L < ((y - z) i).natAbs :=
-  bc73_far_of_onSublattice hy.2 hz.2 hne
-
 lemma bc106_isCoarseTrif_of_separated {L : ℕ} {ω : ConfigSpace (Sym2 (Site d))} {y : Site d}
     (h : bc106_SeparatedCoarseTrif ω L y) : bc61_IsCoarseTrifurcation ω L y := h.1
 

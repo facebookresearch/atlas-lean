@@ -41,6 +41,13 @@ private lemma prod_half_le_prod {ι : Type*} (x : ι → ℝ)
     ∏ i ∈ s, (1 + x i / 2) ≤ ∏ i ∈ s, (1 + x i) := by
   apply Finset.prod_le_prod₀ (fun i _ => by linarith [hx i]) (fun i _ => by linarith [hx i])
 
+/-- For reals `a`, `p`, `q` with `0 ≤ a` and `q ≤ p`, scaling `p` by `1 + a` and `q` by
+`1 + a / 2` does not decrease `p - 2 * q + 1`:
+`p - 2 * q + 1 ≤ (1 + a) * p - 2 * ((1 + a / 2) * q) + 1`. -/
+private lemma defect_le_after_mul (a : ℝ) {p q : ℝ} (ha : 0 ≤ a) (hqp : q ≤ p) :
+    p - 2 * q + 1 ≤ (1 + a) * p - 2 * ((1 + a / 2) * q) + 1 := by
+  linarith [mul_nonneg ha (sub_nonneg.mpr hqp)]
+
 open scoped Classical in
 private lemma two_mul_prod_sub_one_le {ι : Type*} (x : ι → ℝ)
     (hx : ∀ i, 0 ≤ x i) (s : Finset ι) :
@@ -50,38 +57,15 @@ private lemma two_mul_prod_sub_one_le {ι : Type*} (x : ι → ℝ)
       rw [Finset.prod_empty, Finset.prod_empty]
       exact le_of_eq (by ring)
   | insert k s hk ih =>
-      have hle : ∏ i ∈ s, (1 + x i / 2) ≤ ∏ i ∈ s, (1 + x i) :=
-        prod_half_le_prod x hx s
-      have hnn : 0 ≤ x k * ((∏ i ∈ s, (1 + x i)) - ∏ i ∈ s, (1 + x i / 2)) :=
-        mul_nonneg (hx k) (sub_nonneg.mpr hle)
-      have hih : 0 ≤ (∏ i ∈ s, (1 + x i)) - 2 * (∏ i ∈ s, (1 + x i / 2)) + 1 := by
-        linarith
-      have hsum : 0 ≤ ((∏ i ∈ s, (1 + x i)) - 2 * (∏ i ∈ s, (1 + x i / 2)) + 1) +
-          x k * ((∏ i ∈ s, (1 + x i)) - ∏ i ∈ s, (1 + x i / 2)) :=
-        add_nonneg hih hnn
       rw [Finset.prod_insert hk, Finset.prod_insert hk]
-      have heq : (1 + x k) * (∏ i ∈ s, (1 + x i)) -
-          (2 * ((1 + x k / 2) * (∏ i ∈ s, (1 + x i / 2))) - 1) =
-          ((∏ i ∈ s, (1 + x i)) - 2 * (∏ i ∈ s, (1 + x i / 2)) + 1) +
-          x k * ((∏ i ∈ s, (1 + x i)) - ∏ i ∈ s, (1 + x i / 2)) := by
-        ring
-      linarith
+      linarith [defect_le_after_mul (x k) (hx k) (prod_half_le_prod x hx s)]
 
 private lemma diff_insert_le {ι : Type*} [DecidableEq ι]
     (x : ι → ℝ) (hx : ∀ i, 0 ≤ x i) (s : Finset ι) (k : ι) (hk : k ∉ s) :
     (∏ i ∈ s, (1 + x i)) - 2 * (∏ i ∈ s, (1 + x i / 2)) + 1 ≤
       (∏ i ∈ insert k s, (1 + x i)) - 2 * (∏ i ∈ insert k s, (1 + x i / 2)) + 1 := by
-  have hle : ∏ i ∈ s, (1 + x i / 2) ≤ ∏ i ∈ s, (1 + x i) :=
-    prod_half_le_prod x hx s
-  have hnn : 0 ≤ x k * ((∏ i ∈ s, (1 + x i)) - ∏ i ∈ s, (1 + x i / 2)) :=
-    mul_nonneg (hx k) (sub_nonneg.mpr hle)
   rw [Finset.prod_insert hk, Finset.prod_insert hk]
-  have heq : ((1 + x k) * (∏ i ∈ s, (1 + x i)) -
-      2 * ((1 + x k / 2) * (∏ i ∈ s, (1 + x i / 2))) + 1) -
-      ((∏ i ∈ s, (1 + x i)) - 2 * (∏ i ∈ s, (1 + x i / 2)) + 1) =
-      x k * ((∏ i ∈ s, (1 + x i)) - ∏ i ∈ s, (1 + x i / 2)) := by
-    ring
-  linarith
+  exact defect_le_after_mul (x k) (hx k) (prod_half_le_prod x hx s)
 
 private lemma diff_union_le {ι : Type*} [DecidableEq ι]
     (x : ι → ℝ) (hx : ∀ i, 0 ≤ x i) (s0 t : Finset ι) :

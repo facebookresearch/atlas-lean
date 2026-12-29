@@ -28,8 +28,22 @@ where $|||f|||^2=\langle\mathcal Pf,f\rangle$ is the negative-order norm defined
 
 Testing the equations with the negative parts $\phi^-$, $c^-$ and the excesses $(\phi-\phi_{\max})^+$, $(c-c_b)^+$ and using the sign conditions in (H2)–(H7) shows that these quantities have nonincreasing $L^2$ norms, which vanish initially by (H8). For uniqueness, the degenerate diffusion is handled by testing the $\phi$-difference equation with $\mathcal P(\phi_2-\phi_1)$ (an $H^{-1}$-type energy method), which produces the monotone term $\int(\Phi(\phi_2)-\Phi(\phi_1))(\phi_2-\phi_1)$; the $\Phi$-Lipschitz condition on $f^\nu_\alpha$ and $h_\alpha$ lets this term absorb the reaction differences, and Gronwall's lemma closes the estimate. The stationary analogue also has these bounds, uniqueness when a coefficient-dependent constant is small, and existence in one space dimension.
 
+## Depends on
+
+- [Tumor and host constitutive data](../../model.md)
+- [Cell source](../../cell-rate.md)
+- [Nutrient source](../../nutrient-rate.md)
+
 ## Proof depends on
 
+- [Cell source signs](../../cell-rate-sign.md)
+- [Nutrient source signs](../../nutrient-rate-sign.md)
+- [Strict positivity of the diffusion pairing for distinct ratios](../../diffusion-pos.md)
+- [Cell source variation at fixed concentration](../../exists-cell-rate-bound.md)
+- [Nutrient source pairing estimate](../../exists-nutrient-rate-bound.md)
+- Truncation energy inequalities for the negative parts and upper excesses of weak solutions.
+- Positivity and the energy identity for the mixed-boundary Poisson solution operator.
+- The coupled difference energy inequality with Robin boundary dissipation.
 - [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources

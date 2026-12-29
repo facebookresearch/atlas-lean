@@ -37,9 +37,8 @@ open Matrix Set
 
 namespace MathlibExt.Physics
 
-/-- At a fixed position `s` on an `n`-joint path `q`, assume that `q` and its path derivative
-are differentiable at `s`. Let `v ≥ 0` be the path speed and let each actuator have ordered
-torque bounds `τmin i ≤ τmax i`. With the dynamics `τ = M(q) q̈ + h(q, q̇)`, use
+/-- At a fixed position `s` on an `n`-joint path `q`, let `v` be the path speed and let each
+actuator have torque bounds `τmin i`, `τmax i`. With the dynamics `τ = M(q) q̈ + h(q, q̇)`, use
 `q̇ = v • q_s` and `q̈ = u • q_s + v² • q_ss`, where `q_s = q'(s)` and `q_ss = q''(s)`.
 Then `τ(u) = u • A + B`, with `A = M(q(s)) q_s` and
 `B = M(q(s)) (v² • q_ss) + h(q(s), v • q_s)`.
@@ -52,7 +51,10 @@ accelerations are the intersection of these actuator sets; membership is equival
 satisfying every inequality `τmin i ≤ A i * u + B i ≤ τmax i`.
 
 This is a pointwise characterization for arbitrary mass-matrix and lumped-force maps.
-The feasible set may be empty.
+The feasible set may be empty. The identities are algebraic in `q_s`, `q_ss`, `v` and the bounds,
+so no differentiability, sign or ordering assumption is needed: `q_s` and `q_ss` are Lean's
+`deriv`, which is `0` where the path is not differentiable, and reversed bounds give empty actuator
+sets. The physical reading uses a twice-differentiable path, `v ≥ 0` and `τmin i ≤ τmax i`.
 
 Source: K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
 Cambridge University Press (2017), Section 9.4, "Time-Optimal Time Scaling", (9.32)–(9.36), for
@@ -62,9 +64,7 @@ inequality without division, are this formalization's. -/
 public theorem joint_torque_limits_path_acceleration {n : ℕ}
     (M : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (h : (Fin n → ℝ) × (Fin n → ℝ) → Fin n → ℝ)
-    (q : ℝ → Fin n → ℝ) (s v : ℝ)
-    (hq : DifferentiableAt ℝ q s) (hqs : DifferentiableAt ℝ (deriv q) s)
-    (hv : 0 ≤ v) (τmin τmax : Fin n → ℝ) (hlimits : ∀ i, τmin i ≤ τmax i) :
+    (q : ℝ → Fin n → ℝ) (s v : ℝ) (τmin τmax : Fin n → ℝ) :
     let q_s : Fin n → ℝ := deriv q s
     let q_ss : Fin n → ℝ := deriv (deriv q) s
     let A : Fin n → ℝ := M (q s) *ᵥ q_s
@@ -85,10 +85,6 @@ public theorem joint_torque_limits_path_acceleration {n : ℕ}
     (∀ u : ℝ, u ∈ feasible ↔ ∀ i : Fin n,
       τmin i ≤ A i * u + B i ∧ A i * u + B i ≤ τmax i)
     := by
-  have _ := hq
-  have _ := hqs
-  have _ := hv
-  have _ := hlimits
   dsimp only
   let A := M (q s) *ᵥ deriv q s
   let B := M (q s) *ᵥ (v ^ 2 • deriv (deriv q) s) + h (q s, v • deriv q s)

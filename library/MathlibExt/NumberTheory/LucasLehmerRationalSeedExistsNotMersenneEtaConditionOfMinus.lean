@@ -26,17 +26,17 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-set_option linter.unusedVariables false in
 /-- **Condition (etar) fails for some reduced residue when $s_1^- \equiv 3 \pmod 4$.** Let
-$s_1 \ge 3$ be an integer, let $s_1^-$ and $s_1^+$ be the odd squarefree parts of $s_1 - 2$ and
+$s_1$ be an integer, let $s_1^-$ and $s_1^+$ be the odd squarefree parts of $s_1 - 2$ and
 $s_1 + 2$, and let $\Omega = \Omega(s_1^- s_1^+)$ be the order of $2$ modulo $s_1^- s_1^+$,
 doubled when it is odd. If $s_1^- \equiv 3 \pmod 4$, then there is a natural number $n$ with
 $1 \le n < \Omega$ and $\gcd(n, \Omega) = 1$ for which condition (etar) for $s_1^-$, $s_1^+$
 and $n$ fails.
 
 Source: E. L. Roettger and H. C. Williams, *Some Remarks Concerning the Lucas-Lehmer Primality
-Test*, Journal of Integer Sequences 28 (2025), Article 25.2.5, Lemma 13. -/
-theorem exists_not_mersenneEtaCondition_of_minus (s₁ : ℤ) (hs₁ : 3 ≤ s₁)
+Test*, Journal of Integer Sequences 28 (2025), Article 25.2.5, Lemma 13,
+stated there for $s_1 \ge 3$; the case $s_1 \le 2$ is derived here. -/
+theorem exists_not_mersenneEtaCondition_of_minus (s₁ : ℤ)
     (sm sp : ℕ) (hsm : IsOddSquarefreePart (s₁ - 2) sm) (hsp : IsOddSquarefreePart (s₁ + 2) sp)
     (h4 : sm % 4 = 3) :
     ∃ n, 1 ≤ n ∧ n < mersenneOmega (sm * sp) ∧ n.Coprime (mersenneOmega (sm * sp)) ∧

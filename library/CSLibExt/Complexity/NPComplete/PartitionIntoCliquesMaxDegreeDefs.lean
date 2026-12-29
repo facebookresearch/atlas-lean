@@ -16,8 +16,8 @@ public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 # PARTITION INTO CLIQUES on graphs of maximum degree at most k: definitions
 
 The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PartitionIntoCliquesMaxDegreeWanted` use, moved here so that their
-proofs can import them.
+`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMaxDegreeMemNP` and
+`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMaxDegreeHardness` use.
 
 Fix an integer `k ≥ 3`.
 INSTANCE: a graph `G = (V, E)` in which no vertex has degree exceeding `k`, and a positive
@@ -32,7 +32,8 @@ fixed `k`. Johnson lists the problem as NP-complete there; de Figueiredo, de Mel
 Ferreira, Martinhon, Protti and Reed (2008) instead, who prove PARTITION INTO CLIQUES NP-complete
 for planar cubic graphs. A cubic graph has maximum degree `3 ≤ k`, so their instances are instances
 of this problem for every fixed `k ≥ 3`, the range the statements of
-`PartitionIntoCliquesMaxDegreeWanted` state. Membership in NP: the certificate is the partition.
+`PartitionIntoCliquesMaxDegreeMemNP` and `PartitionIntoCliquesMaxDegreeHardness` state. Membership
+in NP: the certificate is the partition.
 
 The instance, the graph, the well-formedness `0 < K ≤ |V|` and the question are those of
 `PartitionIntoCliquesDefs`; the restriction adds to the well-formedness that every vertex has

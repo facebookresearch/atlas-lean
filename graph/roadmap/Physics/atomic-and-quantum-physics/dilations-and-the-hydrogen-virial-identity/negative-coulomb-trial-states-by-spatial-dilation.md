@@ -10,11 +10,12 @@ where $V_\psi$ is computed with the attractive Coulomb multiplier. This is negat
 
 - [Normalized spatial dilation](normalized-spatial-dilation.md)
 - [Schrödinger sums with a degree-minus-one perturbation](schrodinger-sums-with-a-degree-minus-one-perturbation.md)
+- [The Coulomb multiplier on its maximal domain](maximal-coulomb-multiplier.md)
 - [Affine precomposition of a test function](../../../Analysis/distributions/test-function-pullbacks/affine-precomp.md)
 
 ## Proof depends on
 
-- [Two scaling weights of the Coulomb Hamiltonian](two-scaling-weights-of-the-coulomb-hamiltonian.md)
+- [Dilation of the one-electron Hamiltonian](dilation-of-the-one-electron-hamiltonian.md)
 - [The unitary dilation group and its generator](the-unitary-dilation-group-and-its-generator.md)
 - [Support of an affine test-function pullback](../../../Analysis/distributions/test-function-pullbacks/tsupport-affine-precomp-clm.md): positive dilation expands the compact support annulus; one can space the scale parameters to separate successive annuli.
 

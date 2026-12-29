@@ -70,6 +70,33 @@ private lemma pow_eq_base_of_two_le {p e : ℕ} (hp : 2 ≤ p) (h : p ^ e = p) :
     have := Nat.le_of_mul_le_mul_left hmul hp0
     omega
 
+/-- If `b ^ 2 % m = 1`, then even powers `b ^ (2 * u)` are `1` mod `m` and odd powers
+    `b ^ (2 * u + 1)` are `b` mod `m`. -/
+private lemma pow_mod_of_sq_mod_eq_one {b m : ℕ} (hb : b ^ 2 % m = 1) (u : ℕ) :
+    b ^ (2 * u) % m = 1 ∧ b ^ (2 * u + 1) % m = b % m := by
+  have heven : b ^ (2 * u) % m = 1 := by
+    rw [pow_mul, Nat.pow_mod, hb, one_pow, Nat.one_mod_eq_one]
+    rintro rfl
+    omega
+  refine ⟨heven, ?_⟩
+  rw [pow_succ, Nat.mul_mod, heven, one_mul, Nat.mod_mod]
+
+/-- If `n ^ 2 = p ^ k + 1` for a prime `p`, then the factorisation
+    `(n - 1) * (n + 1) = p ^ k` gives `n - 1 = p ^ s` for some `s` with `p ^ s ∣ 2`. -/
+private lemma sub_one_eq_prime_pow_dvd_two_of_sq_eq_prime_pow_add_one {p n k : ℕ}
+    (hp : p.Prime) (h : n ^ 2 = p ^ k + 1) : ∃ s, n - 1 = p ^ s ∧ p ^ s ∣ 2 := by
+  obtain ⟨v, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (show n ≠ 0 by rintro rfl; simp at h)
+  have hfactor : v * (v + 2) = p ^ k := by
+    have e : (v + 1) ^ 2 = v * (v + 2) + 1 := by ring
+    omega
+  obtain ⟨s, -, hs⟩ := (Nat.dvd_prime_pow hp).mp (Dvd.intro (v + 2) hfactor)
+  obtain ⟨t, -, ht⟩ := (Nat.dvd_prime_pow hp).mp (Dvd.intro_left v hfactor)
+  have hst : s ≤ t := (Nat.pow_le_pow_iff_right hp.one_lt).mp (by omega)
+  have hdvd : p ^ s ∣ p ^ s + 2 := by
+    rw [show p ^ s + 2 = p ^ t by omega]
+    exact pow_dvd_pow p hst
+  exact ⟨s, hs, (Nat.dvd_add_right (dvd_refl _)).mp hdvd⟩
+
 /-- First exponential Diophantine lemma: `2 ^ x = 3 ^ y + 1` with `x ≥ 2`
     forces `(x, y) = (2, 1)`. -/
 private lemma pillaiA {x y : ℕ} (hx : 2 ≤ x) (h : 2 ^ x = 3 ^ y + 1) :
@@ -86,18 +113,8 @@ private lemma pillaiA {x y : ℕ} (hx : 2 ≤ x) (h : 2 ^ x = 3 ^ y + 1) :
     by_contra hc
     rw [Nat.not_even_iff_odd] at hc
     obtain ⟨u, rfl⟩ := hc
-    have h1 : (2 : ℕ) ^ (2 * u) = 4 ^ u := by
-      rw [pow_mul]
-      norm_num
-    have e1 : (2 : ℕ) ^ (2 * u + 1) = 2 * 4 ^ u := by
-      calc (2 : ℕ) ^ (2 * u + 1) = 2 ^ (2 * u) * 2 ^ 1 := pow_add 2 (2 * u) 1
-        _ = 2 * 4 ^ u := by rw [h1]; ring
-    have e2 : (4 ^ u) % 3 = 1 := by
-      have hpm := Nat.pow_mod 4 u 3
-      rw [show (4 : ℕ) % 3 = 1 from rfl] at hpm
-      simpa using hpm
-    have h2 : (2 ^ (2 * u + 1)) % 3 = 2 := by
-      rw [e1, Nat.mul_mod, e2, show (2 : ℕ) % 3 = 2 from rfl]
+    have h2 : (2 ^ (2 * u + 1)) % 3 = 2 :=
+      (pow_mod_of_sq_mod_eq_one (b := 2) (m := 3) (by norm_num) u).2
     have hz : (3 ^ y) % 3 = 0 := by
       have hpm := Nat.pow_mod 3 y 3
       rw [show (3 : ℕ) % 3 = 0 from rfl] at hpm
@@ -118,32 +135,8 @@ private lemma pillaiA {x y : ℕ} (hx : 2 ≤ x) (h : 2 ^ x = 3 ^ y + 1) :
     have hpow : (2 : ℕ) ^ (u + u) = 2 ^ u * 2 ^ u := pow_add 2 u u
     rw [hpow] at h
     exact h
-  obtain ⟨v, hv⟩ := Nat.exists_eq_succ_of_ne_zero (show (2 : ℕ) ^ u ≠ 0 by positivity)
-  have hv' : (2 : ℕ) ^ u = v + 1 := hv
-  have hfactor : ((2 : ℕ) ^ u - 1) * ((2 : ℕ) ^ u + 1) = 3 ^ y := by
-    rw [hv', Nat.add_sub_cancel]
-    have e : (v + 1) ^ 2 = v * (v + 1 + 1) + 1 := by ring
-    rw [hv'] at hsq
-    omega
-  have hdvd1 : ((2 : ℕ) ^ u - 1) ∣ 3 ^ y := ⟨(2 : ℕ) ^ u + 1, hfactor.symm⟩
-  have hdvd2 : ((2 : ℕ) ^ u + 1) ∣ 3 ^ y :=
-    ⟨(2 : ℕ) ^ u - 1, by rw [mul_comm]; exact hfactor.symm⟩
-  obtain ⟨s, -, hs_eq⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hdvd1
-  obtain ⟨t, -, ht_eq⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hdvd2
-  have hsub : (3 : ℕ) ^ t - 3 ^ s = 2 := by omega
-  have hlt : (3 : ℕ) ^ s < 3 ^ t := by omega
-  have hst : s < t := by
-    by_contra hc
-    have hc' : t ≤ s := not_lt.mp hc
-    have hle : (3 : ℕ) ^ t ≤ 3 ^ s := pow_le_pow_right₀ (by norm_num) hc'
-    omega
-  have hdvdst : (3 : ℕ) ^ s ∣ 3 ^ t := pow_dvd_pow 3 (le_of_lt hst)
-  have htplus : (3 : ℕ) ^ t = 3 ^ s + 2 := by omega
-  have h3s2 : (3 : ℕ) ^ s ∣ 2 := by
-    have hmem : (3 : ℕ) ^ s ∣ 3 ^ s + 2 := by
-      rw [← htplus]
-      exact hdvdst
-    exact (Nat.dvd_add_right (dvd_refl ((3 : ℕ) ^ s))).mp hmem
+  obtain ⟨s, hs_eq, h3s2⟩ :=
+    sub_one_eq_prime_pow_dvd_two_of_sq_eq_prime_pow_add_one Nat.prime_three hsq
   have hs0 : s = 0 := by
     by_contra hc
     have hs1 : 1 ≤ s := Nat.one_le_iff_ne_zero.mpr hc
@@ -154,22 +147,16 @@ private lemma pillaiA {x y : ℕ} (hx : 2 ≤ x) (h : 2 ^ x = 3 ^ y + 1) :
     have h32 : (3 : ℕ) ∣ 2 := dvd_trans h3dvd h3s2
     obtain ⟨k, hk⟩ := h32
     omega
-  have ht3 : (3 : ℕ) ^ t = 3 := by
-    rw [hs0] at hsub
-    simp at hsub
-    omega
-  have ht1 : t = 1 := pow_eq_base_of_two_le (by norm_num) ht3
-  have hy3 : (3 : ℕ) ^ y = 3 := by
-    have htmp := hfactor
-    rw [hs_eq, ht_eq, hs0, ht1] at htmp
-    norm_num at htmp
-    exact htmp.symm
-  have hy_eq : y = 1 := pow_eq_base_of_two_le (by norm_num) hy3
   have hu2 : (2 : ℕ) ^ u = 2 := by
     have h1 : (2 : ℕ) ^ u = ((2 : ℕ) ^ u - 1) + 1 := by omega
     rw [h1, hs_eq, hs0]
     norm_num
   have hu_eq : u = 1 := pow_eq_base_of_two_le (by norm_num) hu2
+  have hy3 : (3 : ℕ) ^ y = 3 := by
+    rw [hu2] at hsq
+    norm_num at hsq
+    omega
+  have hy_eq : y = 1 := pow_eq_base_of_two_le (by norm_num) hy3
   exact ⟨by omega, hy_eq⟩
 
 /-- Injectivity of `b ^ ·` for `2 ≤ b`. -/
@@ -200,18 +187,8 @@ private lemma pillaiB {x y : ℕ} (hy : 2 ≤ y) (h : 3 ^ y = 2 ^ x + 1) :
     by_contra hc
     rw [Nat.not_even_iff_odd] at hc
     obtain ⟨w, rfl⟩ := hc
-    have h1 : (3 : ℕ) ^ (2 * w) = 9 ^ w := by
-      rw [pow_mul]
-      norm_num
-    have e1 : (3 : ℕ) ^ (2 * w + 1) = 3 * 9 ^ w := by
-      calc (3 : ℕ) ^ (2 * w + 1) = 3 ^ (2 * w) * 3 ^ 1 := pow_add 3 (2 * w) 1
-        _ = 3 * 9 ^ w := by rw [h1]; ring
-    have e2 : (9 ^ w) % 4 = 1 := by
-      have hpm := Nat.pow_mod 9 w 4
-      rw [show (9 : ℕ) % 4 = 1 from rfl] at hpm
-      simpa using hpm
-    have h3 : (3 ^ (2 * w + 1)) % 4 = 3 := by
-      rw [e1, Nat.mul_mod, e2, show (3 : ℕ) % 4 = 3 from rfl]
+    have h3 : (3 ^ (2 * w + 1)) % 4 = 3 :=
+      (pow_mod_of_sq_mod_eq_one (b := 3) (m := 4) (by norm_num) w).2
     have hx2 : (2 ^ x) % 4 = 0 := by
       obtain ⟨v, hv⟩ := Nat.exists_eq_add_of_le (show 2 ≤ x by omega)
       rw [hv, pow_add, Nat.mul_mod, show (2 : ℕ) ^ 2 % 4 = 0 from rfl]
@@ -229,27 +206,8 @@ private lemma pillaiB {x y : ℕ} (hy : 2 ≤ y) (h : 3 ^ y = 2 ^ x + 1) :
     have hpow : (3 : ℕ) ^ (v + v) = 3 ^ v * 3 ^ v := pow_add 3 v v
     rw [hpow] at h
     exact h
-  obtain ⟨w, hw⟩ := Nat.exists_eq_succ_of_ne_zero (show (3 : ℕ) ^ v ≠ 0 by positivity)
-  have hw' : (3 : ℕ) ^ v = w + 1 := hw
-  have hfactor : ((3 : ℕ) ^ v - 1) * ((3 : ℕ) ^ v + 1) = 2 ^ x := by
-    rw [hw', Nat.add_sub_cancel]
-    have e : (w + 1) ^ 2 = w * (w + 1 + 1) + 1 := by ring
-    rw [hw'] at hsq
-    omega
-  have hdvd1 : ((3 : ℕ) ^ v - 1) ∣ 2 ^ x := ⟨(3 : ℕ) ^ v + 1, hfactor.symm⟩
-  have hdvd2 : ((3 : ℕ) ^ v + 1) ∣ 2 ^ x :=
-    ⟨(3 : ℕ) ^ v - 1, by rw [mul_comm]; exact hfactor.symm⟩
-  obtain ⟨s, -, hs_eq⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd1
-  obtain ⟨t, -, ht_eq⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd2
-  have hsub : (2 : ℕ) ^ t - 2 ^ s = 2 := by omega
-  have hlt : (2 : ℕ) ^ s < 2 ^ t := by omega
-  have hst : s < t := by
-    by_contra hc
-    have hc' : t ≤ s := not_lt.mp hc
-    have hle : (2 : ℕ) ^ t ≤ 2 ^ s := pow_le_pow_right₀ (by norm_num) hc'
-    omega
-  have hdvdst : (2 : ℕ) ^ s ∣ 2 ^ t := pow_dvd_pow 2 (le_of_lt hst)
-  have htplus : (2 : ℕ) ^ t = 2 ^ s + 2 := by omega
+  obtain ⟨s, hs_eq, h2s2⟩ :=
+    sub_one_eq_prime_pow_dvd_two_of_sq_eq_prime_pow_add_one Nat.prime_two hsq
   have hs1 : 1 ≤ s := by
     have hodd : Odd ((3 : ℕ) ^ v) := Odd.pow ⟨1, rfl⟩
     have heven : Even ((3 : ℕ) ^ v - 1) := Nat.Odd.sub_odd hodd ⟨0, rfl⟩
@@ -260,11 +218,6 @@ private lemma pillaiB {x y : ℕ} (hy : 2 ≤ y) (h : 3 ^ y = 2 ^ x + 1) :
     obtain ⟨k, hk⟩ := heven
     norm_num at hk
     omega
-  have h2s2 : (2 : ℕ) ^ s ∣ 2 := by
-    have hmem : (2 : ℕ) ^ s ∣ 2 ^ s + 2 := by
-      rw [← htplus]
-      exact hdvdst
-    exact (Nat.dvd_add_right (dvd_refl ((2 : ℕ) ^ s))).mp hmem
   have hs_eq1 : s = 1 := by
     by_contra hc
     have hs2 : 2 ≤ s := by omega
@@ -273,109 +226,51 @@ private lemma pillaiB {x y : ℕ} (hy : 2 ≤ y) (h : 3 ^ y = 2 ^ x + 1) :
     obtain ⟨k, hk⟩ := h42
     norm_num at hk
     omega
-  have ht4 : (2 : ℕ) ^ t = 4 := by
-    rw [hs_eq1] at htplus
-    norm_num at htplus
-    exact htplus
-  have ht_eq2 : t = 2 := by
-    have h4 : (2 : ℕ) ^ t = 2 ^ 2 := by rw [ht4]; norm_num
-    exact pow_eq_pow_of_two_le (by norm_num) h4
-  have hx8 : (2 : ℕ) ^ x = 8 := by
-    have htmp := hfactor
-    rw [hs_eq, ht_eq, hs_eq1, ht_eq2] at htmp
-    norm_num at htmp
-    omega
-  have hx_eq : x = 3 := by
-    have h83 : (2 : ℕ) ^ x = 2 ^ 3 := by rw [hx8]; norm_num
-    exact pow_eq_pow_of_two_le (by norm_num) h83
   have hv3 : (3 : ℕ) ^ v = 3 := by
     have h1 : (3 : ℕ) ^ v = ((3 : ℕ) ^ v - 1) + 1 := by omega
     rw [h1, hs_eq, hs_eq1]
     norm_num
   have hv_eq : v = 1 := pow_eq_base_of_two_le (by norm_num) hv3
+  have hx8 : (2 : ℕ) ^ x = 8 := by
+    rw [hv3] at hsq
+    norm_num at hsq
+    omega
+  have hx_eq : x = 3 := by
+    have h83 : (2 : ℕ) ^ x = 2 ^ 3 := by rw [hx8]; norm_num
+    exact pow_eq_pow_of_two_le (by norm_num) h83
   exact ⟨hx_eq, by omega⟩
 
 /-- Odd powers of two are `2` mod `3`. -/
 private lemma odd_pow_two_mod_three {n : ℕ} (h : Odd n) : (2 ^ n) % 3 = 2 := by
   obtain ⟨u, rfl⟩ := h
-  have h1 : (2 : ℕ) ^ (2 * u) = 4 ^ u := by
-    rw [pow_mul]
-    norm_num
-  have h4 : (4 ^ u) % 3 = 1 := by
-    have hpm := Nat.pow_mod 4 u 3
-    rw [show (4 : ℕ) % 3 = 1 from rfl] at hpm
-    simpa using hpm
-  have e : (2 : ℕ) ^ (2 * u + 1) = 2 * 4 ^ u := by
-    calc (2 : ℕ) ^ (2 * u + 1) = 2 ^ (2 * u) * 2 ^ 1 := pow_add 2 (2 * u) 1
-      _ = 2 * 4 ^ u := by rw [h1]; ring
-  rw [e, Nat.mul_mod, h4, show (2 : ℕ) % 3 = 2 from rfl]
+  exact (pow_mod_of_sq_mod_eq_one (b := 2) (m := 3) (by norm_num) u).2
 
 /-- Odd powers of three are `3` mod `4`. -/
 private lemma odd_pow_three_mod_four {n : ℕ} (h : Odd n) : (3 ^ n) % 4 = 3 := by
   obtain ⟨u, rfl⟩ := h
-  have h1 : (3 : ℕ) ^ (2 * u) = 9 ^ u := by
-    rw [pow_mul]
-    norm_num
-  have h9 : (9 ^ u) % 4 = 1 := by
-    have hpm := Nat.pow_mod 9 u 4
-    rw [show (9 : ℕ) % 4 = 1 from rfl] at hpm
-    simpa using hpm
-  have e : (3 : ℕ) ^ (2 * u + 1) = 3 * 9 ^ u := by
-    calc (3 : ℕ) ^ (2 * u + 1) = 3 ^ (2 * u) * 3 ^ 1 := pow_add 3 (2 * u) 1
-      _ = 3 * 9 ^ u := by rw [h1]; ring
-  rw [e, Nat.mul_mod, h9, show (3 : ℕ) % 4 = 3 from rfl]
+  exact (pow_mod_of_sq_mod_eq_one (b := 3) (m := 4) (by norm_num) u).2
 
 /-- Even powers of four are `1` mod `5`. -/
 private lemma pow_four_mod_five_even {n : ℕ} (h : Even n) : (4 ^ n) % 5 = 1 := by
-  obtain ⟨u, hu⟩ := h
-  have h16 : (4 : ℕ) ^ (u + u) = 16 ^ u := by
-    rw [pow_add, ← mul_pow]
-    norm_num
-  rw [hu, h16]
-  have hpm := Nat.pow_mod 16 u 5
-  rw [show (16 : ℕ) % 5 = 1 from rfl] at hpm
-  simpa using hpm
+  obtain ⟨u, rfl⟩ := h
+  rw [← two_mul]
+  exact (pow_mod_of_sq_mod_eq_one (b := 4) (m := 5) (by norm_num) u).1
 
 /-- Odd powers of four are `4` mod `5`. -/
 private lemma pow_four_mod_five_odd {n : ℕ} (h : Odd n) : (4 ^ n) % 5 = 4 := by
-  obtain ⟨u, hu⟩ := h
-  have h16 : (4 : ℕ) ^ (2 * u) = 16 ^ u := by
-    rw [pow_mul]
-    norm_num
-  have e : (4 : ℕ) ^ (2 * u + 1) = 4 * 16 ^ u := by
-    calc (4 : ℕ) ^ (2 * u + 1) = 4 ^ (2 * u) * 4 ^ 1 := pow_add 4 (2 * u) 1
-      _ = 4 * 16 ^ u := by rw [h16]; ring
-  have h16m : (16 ^ u) % 5 = 1 := by
-    have hpm := Nat.pow_mod 16 u 5
-    rw [show (16 : ℕ) % 5 = 1 from rfl] at hpm
-    simpa using hpm
-  rw [hu, e, Nat.mul_mod, h16m, show (4 : ℕ) % 5 = 4 from rfl]
+  obtain ⟨u, rfl⟩ := h
+  exact (pow_mod_of_sq_mod_eq_one (b := 4) (m := 5) (by norm_num) u).2
 
 /-- Even powers of nine are `1` mod `5`. -/
 private lemma pow_nine_mod_five_even {n : ℕ} (h : Even n) : (9 ^ n) % 5 = 1 := by
-  obtain ⟨u, hu⟩ := h
-  have h81 : (9 : ℕ) ^ (u + u) = 81 ^ u := by
-    rw [pow_add, ← mul_pow]
-    norm_num
-  rw [hu, h81]
-  have hpm := Nat.pow_mod 81 u 5
-  rw [show (81 : ℕ) % 5 = 1 from rfl] at hpm
-  simpa using hpm
+  obtain ⟨u, rfl⟩ := h
+  rw [← two_mul]
+  exact (pow_mod_of_sq_mod_eq_one (b := 9) (m := 5) (by norm_num) u).1
 
 /-- Odd powers of nine are `4` mod `5`. -/
 private lemma pow_nine_mod_five_odd {n : ℕ} (h : Odd n) : (9 ^ n) % 5 = 4 := by
-  obtain ⟨u, hu⟩ := h
-  have h81 : (9 : ℕ) ^ (2 * u) = 81 ^ u := by
-    rw [pow_mul]
-    norm_num
-  have e : (9 : ℕ) ^ (2 * u + 1) = 9 * 81 ^ u := by
-    calc (9 : ℕ) ^ (2 * u + 1) = 9 ^ (2 * u) * 9 ^ 1 := pow_add 9 (2 * u) 1
-      _ = 9 * 81 ^ u := by rw [h81]; ring
-  have h81m : (81 ^ u) % 5 = 1 := by
-    have hpm := Nat.pow_mod 81 u 5
-    rw [show (81 : ℕ) % 5 = 1 from rfl] at hpm
-    simpa using hpm
-  rw [hu, e, Nat.mul_mod, h81m, show (9 : ℕ) % 5 = 4 from rfl]
+  obtain ⟨u, rfl⟩ := h
+  exact (pow_mod_of_sq_mod_eq_one (b := 9) (m := 5) (by norm_num) u).2
 
 /-- Powers `2 ^ e` with `e ≥ 1` are even. -/
 private lemma even_two_pow {e : ℕ} (h : 1 ≤ e) : Even ((2 : ℕ) ^ e) := by
@@ -399,22 +294,11 @@ private lemma pillaiC_finish {U V W : ℕ} (hVod : Odd V)
     exact hle
   have hYf : V + V = 4 * v + 2 := by omega
   have h3Y8 : ∃ T, 3 ^ (V + V) - 1 = 8 * T ∧ Odd T := by
-    rw [hYf]
-    have h81v : (81 : ℕ) ^ v = 16 * (81 ^ v / 16) + 1 := by
-      have hpm := Nat.pow_mod 81 v 16
-      rw [show (81 : ℕ) % 16 = 1 from rfl] at hpm
-      have h1 : (81 ^ v) % 16 = 1 := by simpa using hpm
-      omega
-    have h3f : (3 : ℕ) ^ (4 * v + 2) = 9 * 81 ^ v := by
-      have h1 : (3 : ℕ) ^ (4 * v) = 81 ^ v := by
-        rw [pow_mul]
-        norm_num
-      calc (3 : ℕ) ^ (4 * v + 2) = 3 ^ (4 * v) * 3 ^ 2 := pow_add 3 (4 * v) 2
-        _ = 9 * 81 ^ v := by rw [h1]; ring
-    refine ⟨18 * (81 ^ v / 16) + 1, ?_, ?_⟩
-    · rw [h3f]
-      omega
-    · exact ⟨9 * (81 ^ v / 16), by ring⟩
+    have h3Y16 : 3 ^ (V + V) % 16 = 9 := by
+      -- `3 ^ (V + V) = (3 ^ 2) ^ (2 * v + 1)` is an odd power of `9`, and `9 ^ 2 % 16 = 1`.
+      rw [hYf, show 4 * v + 2 = 2 * (2 * v + 1) by ring, pow_mul]
+      exact (pow_mod_of_sq_mod_eq_one (b := 3 ^ 2) (m := 16) (by norm_num) v).2
+    exact ⟨2 * (3 ^ (V + V) / 16) + 1, by omega, ⟨3 ^ (V + V) / 16, rfl⟩⟩
   have hXgtZ : 2 * W + 1 < U + U := by
     by_contra hc
     have hc' : U + U ≤ 2 * W + 1 := not_lt.mp hc
@@ -588,15 +472,8 @@ private lemma pillaiC {X Y Z : ℕ} (hY : 2 ≤ Y) (hZ : 1 ≤ Z)
     rcases Nat.even_or_odd Z with hZe | hZo
     · obtain ⟨W, rfl⟩ := hZe
       have h2Z1 : (2 ^ (W + W)) % 3 = 1 := by
-        have h4 : (4 ^ W) % 3 = 1 := by
-          have hpm := Nat.pow_mod 4 W 3
-          rw [show (4 : ℕ) % 3 = 1 from rfl] at hpm
-          simpa using hpm
-        have e : (2 : ℕ) ^ (W + W) = 4 ^ W := by
-          rw [pow_add, ← mul_pow]
-          norm_num
-        rw [e]
-        exact h4
+        rw [← two_mul]
+        exact (pow_mod_of_sq_mod_eq_one (b := 2) (m := 3) (by norm_num) W).1
       have hcon := congrArg (· % 3) h
       rw [Nat.add_mod (2 ^ X) 1 3, Nat.add_mod (3 ^ Y) (2 ^ (W + W)) 3,
         h3Y0, h2Z1] at hcon

@@ -260,13 +260,6 @@ theorem chronologicalTime_eq_linearAge_iff (c : TwoRateClock) :
       rw [c.age_gap, ite_eq_left hbefore, hs]
       simp
 
-/-- For every real `T`, `chronologicalTime T ∈ [0, diagnosis]` if and only if `T ∈ [0, 1]`.
-
-Source: derived here. -/
-theorem chronologicalTime_mem_Icc_iff (c : TwoRateClock) (T : ℝ) :
-    c.chronologicalTime T ∈ Set.Icc 0 c.diagnosis ↔ T ∈ Set.Icc 0 1 := by
-  rw [← c.molecularTime_mem_Icc_iff, c.molecularTime_chronologicalTime]
-
 /-- `chronologicalTime 0 = 0` and `chronologicalTime 1 = diagnosis`.
 
 Source: derived here. -/

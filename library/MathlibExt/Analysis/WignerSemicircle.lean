@@ -243,7 +243,8 @@ set_option linter.dupNamespace false in
 /-- **Wigner's semicircle law.** Let $(\Omega, \mu)$ be a probability space and let
 $X_{ij} : \Omega \to \mathbb{R}$, for $i, j \in \mathbb{N}$, be measurable functions. Suppose that
 the family $(X_{ij})_{i \le j}$ is mutually independent, that all $X_{ij}$ with $i \le j$ have the
-same distribution, and that for $i \le j$ both $X_{ij}$ and $X_{ij}^2$ are integrable with
+same distribution, and that for $i \le j$ the squares $X_{ij}^2$ are integrable (integrability
+of $X_{ij}$ follows automatically; dropping explicit integrability of $X_{ij}$ is derived here) with
 $\mathbb{E}[X_{ij}] = 0$ and $\mathbb{E}[X_{ij}^2] = 1$. For $n \ge 1$ and $\omega \in \Omega$,
 let $W_n(\omega)$ be the $n \times n$ Wigner matrix of $X$, with entries
 $X_{\min(i,j)\,\max(i,j)}(\omega)$, and let $L_n(\omega)$ be the empirical spectral measure of
@@ -272,7 +273,6 @@ public theorem wigner_semicircle
       (fun ij : {p : ℕ × ℕ // p.1 ≤ p.2} => X ij.val.1 ij.val.2) μ)
     (_hX_iid : ∀ i j i' j', i ≤ j → i' ≤ j' →
       ProbabilityTheory.IdentDistrib (X i j) (X i' j') μ μ)
-    (_hX_int : ∀ i j, i ≤ j → Integrable (X i j) μ)
     (_hX_sq_int : ∀ i j, i ≤ j → Integrable (fun ω => (X i j ω) ^ 2) μ)
     (_hX_mean : ∀ i j, i ≤ j → ∫ ω, X i j ω ∂μ = 0)
     (_hX_var : ∀ i j, i ≤ j → ∫ ω, (X i j ω) ^ 2 ∂μ = 1) :

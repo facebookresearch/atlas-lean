@@ -22,16 +22,6 @@ $$
 
 has purely imaginary eigenvalues $\pm i\sqrt{v_0 / (\tau_w \tau_\theta)}$ at the Hopf boundary $\tau_\theta = \tau_w / v_0$, and is linearly unstable for $\tau_\theta > \tau_w / v_0$.
 
-**Derivation.** Differentiating the three equations at $(v_0/p_1, 0, v_0/p_1)$ gives $\partial \dot{v}_2 / \partial v_1 = 0$, $\partial \dot{v}_2 / \partial \theta_M = 0$, and $\partial \dot{\theta}_M / \partial v_2 = 0$, decoupling the silent coordinate. In the $(v_1, \theta_M)$ block, $p_1(2 v_1^* - \theta_M^*)/\tau_w = v_0/\tau_w$, $-p_1 v_1^*/\tau_w = -v_0/\tau_w$, and $2 p_1 v_1^*/(v_0 \tau_\theta) = 2/\tau_\theta$; notice that $p_1$ cancels identically from both trace and determinant. Since $\det J_{\mathrm{act}} > 0$ for all positive parameters, the Routh–Hurwitz criterion holds if and only if $\operatorname{tr} J_{\mathrm{act}} < 0$.
-
-## Depends on
-
-- [Selectivity fixed points of the adiabatic two-input BCM rule](bcm-selectivity-fixed-points-two-inputs.md)
-
-## Proof depends on
-
-- [Selectivity fixed points of the adiabatic two-input BCM rule](bcm-selectivity-fixed-points-two-inputs.md)
-
 ## Sources
 
 - L. C. Udeigwe, P. W. Munro, and G. B. Ermentrout, "Emergent dynamical properties of the BCM learning rule," *Journal of Mathematical Neuroscience* 7(1) (2017), art. 2, §3.4: the Jacobian at the selective fixed point $z_1$ with $b = 0$ and $a = 1$, whose $(v_1, \theta)$ block is $J_{\mathrm{act}}$ (rescaled to $v_0 = 1$). <https://doi.org/10.1186/s13408-017-0044-6>

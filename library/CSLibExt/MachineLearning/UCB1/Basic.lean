@@ -87,6 +87,12 @@ private lemma ucb1Arm_eq [NeZero K] (x : Fin K → ℕ → ℝ) (t : ℕ) :
       card_attach]
   rw [ucb1Arm, hc]
 
+/-- With at least one arm (`K ≥ 1`), `List.argmax` of any `f : Fin K → ℝ` over `List.finRange K`
+is `some m` for some arm `m`. -/
+private lemma exists_argmax_finRange [NeZero K] (f : Fin K → ℝ) :
+    ∃ m, (List.finRange K).argmax f = some m :=
+  Option.ne_none_iff_exists'.mp (by simp [List.argmax_eq_none, NeZero.ne K])
+
 /-- **UCB1 with least-index tie-breaking is a run of UCB1**: with at least one arm (`K ≥ 1`) and
 on all reward stacks, UCB1 with ties broken toward the least index plays each arm once in its
 first `K` plays and then always an arm maximizing the UCB1 index. -/
@@ -103,10 +109,7 @@ theorem isUCB1Run_ucb1Arm [NeZero K] (x : Fin K → ℕ → ℝ) : IsUCB1Run x (
       refine ⟨j.2, ?_⟩
       rw [ucb1Arm_eq, dite_eq_left j.2]
   · set f := ucb1Index x t fun k ↦ Nat.count (ucb1Arm x · = k) t
-    obtain ⟨m, hm⟩ : ∃ m, (List.finRange K).argmax f = some m := by
-      refine Option.ne_none_iff_exists'.mp fun h ↦ ?_
-      rw [List.argmax_eq_none, List.finRange_eq_nil_iff] at h
-      exact NeZero.ne K h
+    obtain ⟨m, hm⟩ := exists_argmax_finRange f
     have hA : ucb1Arm x t = m := by
       rw [ucb1Arm_eq, dite_eq_right (not_lt.mpr ht), hm, Option.getD_some]
     rw [hA]
@@ -128,16 +131,12 @@ private lemma measurable_argmax [NeZero K] (t : ℕ) (c : Fin K → ℕ) :
     Measurable fun x : Fin K → ℕ → ℝ ↦
       ((List.finRange K).argmax (ucb1Index x t c)).getD 0 := by
   refine measurable_to_countable' fun m ↦ ?_
-  have hne : ∀ x : Fin K → ℕ → ℝ, ∃ m, (List.finRange K).argmax (ucb1Index x t c) = some m :=
-    fun x ↦ Option.ne_none_iff_exists'.mp fun h ↦ by
-      rw [List.argmax_eq_none, List.finRange_eq_nil_iff] at h
-      exact NeZero.ne K h
   have hset : (fun x : Fin K → ℕ → ℝ ↦ ((List.finRange K).argmax (ucb1Index x t c)).getD 0) ⁻¹'
       {m} = {x | (∀ a : Fin K, ucb1Index x t c a ≤ ucb1Index x t c m) ∧
         ∀ a : Fin K, ucb1Index x t c m ≤ ucb1Index x t c a →
           (List.finRange K).idxOf m ≤ (List.finRange K).idxOf a} := by
     ext x
-    obtain ⟨m', hm'⟩ := hne x
+    obtain ⟨m', hm'⟩ := exists_argmax_finRange (ucb1Index x t c)
     simp only [Set.mem_preimage, Set.mem_singleton_iff, hm', Option.getD_some, Set.mem_ofPred_eq]
     constructor
     · rintro rfl

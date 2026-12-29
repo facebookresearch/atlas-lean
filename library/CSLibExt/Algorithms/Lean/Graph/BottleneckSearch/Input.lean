@@ -86,13 +86,6 @@ theorem edgeEntries_spec {n : Nat} {G : SimpleGraph (Fin n)} {α : Type*}
     obtain ⟨d, -, rfl⟩ := List.mem_map.mp he
     exact ⟨d, (incident_edgeEntry_iff κ d u v).mp hinc, rfl⟩
 
-/- A simple graph on `Fin n` is the list graph of the entries of any list containing all its
-edges. -/
-theorem listGraph_edgeEntries {n : Nat} {G : SimpleGraph (Fin n)} {α : Type*}
-    (κ : G.edgeSet → α) {L : List G.edgeSet} (hL : ∀ d, d ∈ L) :
-    listGraph n (L.map (edgeEntry κ)) = G :=
-  SimpleGraph.ext (funext fun u ↦ funext fun v ↦ propext ((edgeEntries_spec κ hL).2.1 u v).symm)
-
 /- A duplicate-free list of all the edges gives one entry per edge: as many entries as edges,
 with pairwise distinct ordered ends. -/
 theorem edgeEntries_length_nodup {n : Nat} {G : SimpleGraph (Fin n)} [Fintype G.edgeSet]

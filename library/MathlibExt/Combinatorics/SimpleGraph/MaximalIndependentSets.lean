@@ -47,15 +47,17 @@ variable {V : Type*} [Fintype V] (G : SimpleGraph V)
 -- Membership in a closed neighborhood.
 private def covers (u v : V) : Prop := u = v ∨ G.Adj u v
 
--- An independent subset of X is maximal precisely when it dominates X.
-private noncomputable def family (X : Finset V) : Finset (Finset V) := by
+/-- The independent subsets of `X` that dominate every vertex in `X`. -/
+public noncomputable def family (X : Finset V) : Finset (Finset V) := by
   classical
   exact X.powerset.filter fun I ↦ G.IsIndepSet (I : Set V) ∧
     ∀ v ∈ X, ∃ u ∈ I, covers G u v
 
-private lemma mem_family {X I : Finset V} :
-    I ∈ family G X ↔ I ⊆ X ∧ G.IsIndepSet (I : Set V) ∧ ∀ v ∈ X, ∃ u ∈ I, covers G u v := by
+/-- A member of the family is independent and meets each closed neighborhood in `X`. -/
+public lemma mem_family {X I : Finset V} :
+    I ∈ family G X ↔ I ⊆ X ∧ G.IsIndepSet (I : Set V) ∧ ∀ v ∈ X, ∃ u ∈ I, u = v ∨ G.Adj u v := by
   classical
+  change I ∈ family G X ↔ I ⊆ X ∧ G.IsIndepSet (I : Set V) ∧ ∀ v ∈ X, ∃ u ∈ I, covers G u v
   simp [family]
 
 private lemma count_le_family : maxIndepSetCount G ≤ (family G univ).card := by
@@ -68,7 +70,7 @@ private lemma count_le_family : maxIndepSetCount G ≤ (family G univ).card := b
   obtain ⟨hi, hmax⟩ := G.isMaximalIndepSet_iff.mp hI
   refine (mem_family G).2 ⟨subset_univ _, by simpa using hi, fun v _ ↦ ?_⟩
   by_contra! h
-  simp only [Set.mem_toFinset, covers, not_or] at h
+  simp only [Set.mem_toFinset] at h
   have hind : G.IsIndepSet (insert v I) := by
     rw [G.isIndepSet_iff, Set.pairwise_insert]
     exact ⟨hi, fun u hu _ ↦ ⟨fun e ↦ (h u hu).2 e.symm, (h u hu).2⟩⟩
@@ -104,7 +106,8 @@ private lemma mem_image_insert_family [DecidableEq V] {I X R : Finset V} {w : V}
   refine mem_image.mpr ⟨I \ {w}, restrict_family G hI (fun u hu ↦ ((hR u).1 hu).1) hrest hsep, ?_⟩
   rw [sdiff_singleton_eq_erase, insert_erase hw]
 
-private lemma nat_le_three_rpow (m : ℕ) : (m : ℝ) ≤ (3 : ℝ) ^ ((m : ℝ) / 3) := by
+/-- The branching factor for a closed neighborhood of size `m` is at most `3 ^ (m / 3)`. -/
+public lemma nat_le_three_rpow (m : ℕ) : (m : ℝ) ≤ (3 : ℝ) ^ ((m : ℝ) / 3) := by
   have cube : (m : ℝ) ^ 3 ≤ (3 : ℝ) ^ m := by
     rcases lt_or_ge m 3 with hm | hm
     · interval_cases m <;> norm_num
@@ -124,7 +127,8 @@ private lemma nat_le_three_rpow (m : ℕ) : (m : ℝ) ≤ (3 : ℝ) ^ ((m : ℝ)
 
 -- Branch on a vertex of minimum closed-neighborhood size. Every maximal independent set
 -- contains a member of that neighborhood; choosing it removes at least that many vertices.
-private lemma moon_moser (X : Finset V) :
+/-- The Moon–Moser bound for independent subsets dominating the ambient finset. -/
+public lemma moon_moser (X : Finset V) :
     ((family G X).card : ℝ) ≤ (3 : ℝ) ^ ((X.card : ℝ) / 3) := by
   classical
   rcases X.eq_empty_or_nonempty with rfl | hX
@@ -619,9 +623,10 @@ private lemma closed_branch {V : Type*} [Fintype V] (G : SimpleGraph V)
   exact (card_le_card hsub).trans (card_biUnion_le.trans
     (sum_le_sum fun w _ ↦ card_image_le))
 
--- Relate the finite-set family used in the counting bounds to the public count on an induced graph.
-private lemma family_card_le_induced {V : Type*} [Fintype V] (G : SimpleGraph V)
-    (X : Finset V) (Y : Set V) (mem : ∀ x, x ∈ X ↔ x ∈ Y) :
+/-- The independent sets dominating `X` give distinct maximal independent sets of the graph
+induced on the same vertices. -/
+public lemma _root_.MetaMathlibExt.MaximalIndependentSets.family_card_le_induced {V : Type*}
+    [Fintype V] (G : SimpleGraph V) (X : Finset V) (Y : Set V) (mem : ∀ x, x ∈ X ↔ x ∈ Y) :
     (family G X).card ≤ maxIndepSetCount (G.induce Y) := by
   classical
   let f (A : ↥(family G X)) : Set Y := Subtype.val ⁻¹' (A.val : Set V)

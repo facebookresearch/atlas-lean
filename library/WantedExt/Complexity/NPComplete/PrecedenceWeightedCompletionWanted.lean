@@ -43,11 +43,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **SINGLE-MACHINE WEIGHTED COMPLETION WITH PRECEDENCE belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted precedenceWeightedCompletion_mem_NP :
-    precedenceWeightedCompletionDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to SINGLE-MACHINE WEIGHTED COMPLETION WITH PRECEDENCE.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 

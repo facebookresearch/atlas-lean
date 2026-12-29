@@ -95,9 +95,6 @@ example : (1 : ℝ) ≤ 2 * conductance lazyKernel uniformDist {1} := by
   have hK_nonneg : ∀ x y, 0 ≤ lazyKernel x y := fun _ _ => by
     simp only [lazyKernel]
     norm_num
-  have hK_sum : ∀ x, ∑ y, lazyKernel x y = 1 := fun _ => by
-    simp only [lazyKernel, Fin.sum_univ_two]
-    norm_num
   have hπ_nonneg : ∀ x, 0 ≤ uniformDist x := fun x => by
     rw [uniformDist_const]
     norm_num
@@ -111,7 +108,7 @@ example : (1 : ℝ) ≤ 2 * conductance lazyKernel uniformDist {1} := by
     simp [uniformDist_const]
   have hSpos : 0 < ∑ x ∈ ({1} : Finset (Fin 2)), uniformDist x := by
     norm_num [uniformDist_const]
-  exact gap_le_two_mul_conductance hK_nonneg hK_sum hπ_nonneg hπ_sum hrev
+  exact gap_le_two_mul_conductance hK_nonneg hπ_nonneg hπ_sum hrev
     poincare_lazy_uniform {1} hS hSpos
 
 end MathlibExtTest.Probability.MarkovChainConductance

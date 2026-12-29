@@ -1,14 +1,16 @@
 # The RBAC$_0$ model: users, roles, permissions and sessions
 
-The base model RBAC$_0$ of role-based access control has the following components:
+Let $U$, $R$, $P$, $S$ and $T$ be sets of users, roles, permissions, sessions and snapshots, the instants at which the sessions are observed. An RBAC$_0$ model over them consists of:
 
-- sets $U$, $R$, $P$ and $S$ of users, roles, permissions and sessions;
-- a many-to-many permission-to-role assignment relation $PA \subseteq P \times R$ and a many-to-many user-to-role assignment relation $UA \subseteq U \times R$;
-- a function $\mathit{user} : S \to U$ mapping each session $s_i$ to the single user $\mathit{user}(s_i)$, constant for the lifetime of the session;
-- a function $\mathit{roles} : S \to 2^R$ mapping each session $s_i$ to a set of roles $\mathit{roles}(s_i) \subseteq \{r \mid (\mathit{user}(s_i), r) \in UA\}$, which can change with time.
+- a many-to-many user-to-role assignment relation $UA \subseteq U \times R$ and a many-to-many permission-to-role assignment relation $PA \subseteq P \times R$;
+- a function $\mathit{user} : S \to U$ mapping each session $s$ to the single user $\mathit{user}(s)$ who owns it, the same at every snapshot, so constant for the lifetime of the session;
+- for each snapshot $t \in T$ and session $s \in S$, a set $\mathit{roles}_t(s) \subseteq R$ of roles active in $s$ at $t$, which can change from one snapshot to another,
 
-Session $s_i$ has the permissions $\bigcup_{r \in \mathit{roles}(s_i)} \{p \mid (p, r) \in PA\}$. Permissions are uninterpreted symbols; a session plays the part of a
-subject in the access-control literature, and a user may have several sessions active at once.
+such that every active role is assigned to the session's user: $\mathit{roles}_t(s) \subseteq \{r \mid (\mathit{user}(s), r) \in UA\}$ for every snapshot $t$ and session $s$.
+
+## Remarks
+
+Permissions are uninterpreted symbols; a session plays the part of a subject in the access-control literature, and a user may have several sessions active at once. The permissions that a session holds at a snapshot, those of its active roles, are not part of this definition.
 
 ## Sources
 

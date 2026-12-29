@@ -649,9 +649,10 @@ lemma huckel_path_sineMode_ne_zero {n : ℕ} (hn : 0 < n) {k : ℕ} (hk1 : 1 ≤
   rw [harg] at h0
   linarith
 
-/-- The path Hückel eigenvalues for distinct `k` with `1 ≤ k ≤ n` are distinct (for `β ≠ 0`). -/
+/-- The path Hückel eigenvalues for distinct `k, l ≤ n` are distinct (for `β ≠ 0`; allowing
+`k = 0` or `l = 0` is derived here). -/
 theorem huckel_path_eigenvalues_distinct {n : ℕ} (α : ℝ) {β : ℝ} (hβ : β ≠ 0)
-    {k l : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) (hl1 : 1 ≤ l) (hln : l ≤ n)
+    {k l : ℕ} (hkn : k ≤ n) (hln : l ≤ n)
     (hkl : k ≠ l) :
     α + 2 * β * Real.cos (k * Real.pi / (n + 1)) ≠
       α + 2 * β * Real.cos (l * Real.pi / (n + 1)) := by

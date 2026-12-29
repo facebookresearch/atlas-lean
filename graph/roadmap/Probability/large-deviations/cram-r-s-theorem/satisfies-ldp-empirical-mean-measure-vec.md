@@ -1,6 +1,7 @@
 # Cramér's theorem in ℝᵈ
 
-Let $X_0, X_1, \dots$ be independent, identically distributed random vectors in $\mathbb{R}^d$ with
+Let $X_0, X_1, \dots$ be independent, identically distributed random vectors in $\mathbb{R}^d$ on a
+measure space (their independence makes it a probability space) with
 $E[e^{\langle t, X_0 \rangle}] < \infty$ for every $t \in \mathbb{R}^d$. Then the laws of the empirical
 means $\frac1n \sum_{i<n} X_i$ satisfy the large deviation principle with the good rate function
 

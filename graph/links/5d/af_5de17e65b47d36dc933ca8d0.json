@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/distance-of-a-quantum-code/located-pauli-span.md"}], "id": "af_5de17e65b47d36dc933ca8d0", "object": [{"location": {"declaration": "Cslib.CodingTheory.QuantumCode.isCorrectable_locatedErrorSpace_of_distance"}}]}

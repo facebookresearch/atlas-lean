@@ -72,6 +72,41 @@ example : emptyDiagram.positiveCount = 0 ∧ emptyDiagram.negativeCount = 0 ∧
     emptyDiagram.writhe = 0 :=
   emptyDiagram.counts_eq_zero_of_crossingless emptyDouble
 
+-- Crossingless components have no darts but must not disappear from the representation.
+example {n : ℕ} (D : MathlibExt.Topology.Knot.OrientedLinkDiagram n)
+    (h : D.link.doublePointSet = ∅) : D.dartDiagram.isolated = n := by
+  have : IsEmpty D.link.Crossing := Set.isEmpty_coe_sort.mpr h
+  simp [OrientedLinkDiagram.dartDiagram]
+
+example : emptyDiagram.dartOrientation.writhe = 0 :=
+  emptyDiagram.dartOrientation_counts_writhe.2.2.trans
+    (emptyDiagram.counts_eq_zero_of_crossingless emptyDouble).2.2
+
+-- Test the local labels in both cyclic orders, not just their contribution to the sum.
+example {n : ℕ} (D : MathlibExt.Topology.Knot.OrientedLinkDiagram n) (v : D.link.Crossing) :
+    D.dartOrientation.outgoing (v, 0) = true ∧
+    D.dartOrientation.outgoing (v, 2) = false ∧
+    D.dartOrientation.outgoing (v, 1) = decide (D.crossingSign v = 1) ∧
+    D.dartOrientation.outgoing (v, 3) = decide (D.crossingSign v = -1) := by
+  refine ⟨rfl, rfl, rfl, ?_⟩
+  change (!decide (D.crossingSign v = 1)) = _
+  rcases D.crossingSign_cases v with h | h <;> simp [h]
+
+-- Transport the reversal and mirror laws back to the smooth diagram's invariants.
+example {n : ℕ} (D : MathlibExt.Topology.Knot.OrientedLinkDiagram n) (v : D.link.Crossing) :
+    D.dartOrientation.reverse.crossingSign v = D.crossingSign v ∧
+    D.dartOrientation.reverse.writhe = D.writhe ∧
+    D.dartOrientation.switch.crossingSign v = -D.crossingSign v ∧
+    D.dartOrientation.switch.positiveCount = D.negativeCount ∧
+    D.dartOrientation.switch.negativeCount = D.positiveCount ∧
+    D.dartOrientation.switch.writhe = -D.writhe := by
+  obtain ⟨hp, hn, hw⟩ := D.dartOrientation_counts_writhe
+  obtain ⟨hp', hn'⟩ := D.dartOrientation.counts_switch
+  rw [D.dartOrientation.crossingSign_reverse v, D.dartOrientation.writhe_reverse,
+    D.dartOrientation.crossingSign_switch v, D.dartOrientation_crossingSign v,
+    D.dartOrientation.writhe_switch, hp', hn', hp, hn, hw]
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 -- Normalized darts of the alternating three-crossing trefoil shadow (Kauffman §2, Fig. 4).
 -- From either outgoing dart at vertex i, the next crossing is i+1 on the opposite strand.
 private def trefoilPair (d : Fin 3 × Fin 4) : Fin 3 × Fin 4 :=

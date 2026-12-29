@@ -1,6 +1,6 @@
 # Sine lower bound at non-divisors
 
-For all positive integers $k$ and $n$ with $k \nmid n$,
+For all natural numbers $k \ge 1$ and $n$ with $k \nmid n$,
 
 $$\frac{\pi^2 k^2}{2} \sin^2\frac{n\pi}{k} \ge 1.$$
 

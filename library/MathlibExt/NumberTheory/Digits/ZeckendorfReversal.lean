@@ -277,9 +277,9 @@ private theorem pad_mono (h : toColex x ≤ toColex y) : toColex (pad x) ≤ toC
   rw [pad_le, show trim (pad y) = y from Finsupp.ext (pad_succ y)]
   exact h
 
--- A colex lower segment has bounded support; disjointness of the blocks also
--- bounds each digit, so it lies in a finite *pointwise* interval.
-private theorem finite_segment (L : List ℕ) (y : ℕ →₀ ℕ) :
+/-- For any finitely supported digit string `y`, only finitely many members of the periodic
+Zeckendorf collection of `L` are at most `y` in colexicographic order. -/
+public theorem finite_segment (L : List ℕ) (y : ℕ →₀ ℕ) :
     {z ∈ periodicZeckendorfCollection L | toColex z ≤ toColex y}.Finite := by
   obtain ⟨m, hm⟩ := y.support.finite_toSet.bddAbove
   have hy (j : ℕ) (hj : m < j) : y j = 0 :=

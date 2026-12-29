@@ -162,7 +162,7 @@ theorem trace_correct {α : Type*} (ops : List (Operation α)) :
           ∃ w, events[i + 1]? = some (.publish (n + 1) w) := by
   dsimp only
   have hrun := run_valid ops
-  refine ⟨?_, readIds_pairwise_lt _ _ hrun ?_, ?_⟩
+  refine ⟨?_, List.Pairwise.sublist (readIds_sublist_publishIds _ _ hrun) ?_, ?_⟩
   · intro n v h
     have hp := publish_mem_of_read_mem _ _ hrun n v h
     obtain ⟨i, hn, hv⟩ := publish_mem_run_go ops 0 none hp

@@ -247,15 +247,6 @@ lemma pstc_plusState_isTranslationInvariant_of_cylinderDecay (β h : ℝ)
   pst_plusState_isTranslationInvariant_of_decay β h
     (fun g φ hφ hconv => pstc_plusIntegralShiftDecay_of_cylinderDecay β h g φ (hcyl g φ hφ hconv))
 
-lemma pstc_minusState_isTranslationInvariant_of_cylinderDecay (β h : ℝ)
-    (hcyl : ∀ (g : Multiplicative (Site d)) (φ : ℕ → ℕ), StrictMono φ →
-        WeakConvergesTo (fun n => minusMeasure d (φ n) β h) (minusState d β h) →
-        pstc_MinusCylinderDecay β h g φ) :
-    ConfigSpace.IsTranslationInvariant (G := Multiplicative (Site d))
-      (minusState d β h : Measure (ConfigSpace (Site d))) :=
-  pst_minusState_isTranslationInvariant_of_decay β h
-    (fun g φ hφ hconv => pstc_minusIntegralShiftDecay_of_cylinderDecay β h g φ (hcyl g φ hφ hconv))
-
 lemma pstc_plusState_ergodic_extreme_of_cylinderDecay (β h : ℝ)
     (hd : 1 ≤ d) (hβ : 0 ≤ β) (hh : 0 ≤ h)
     (hcyl : ∀ (g : Multiplicative (Site d)) (φ : ℕ → ℕ), StrictMono φ →

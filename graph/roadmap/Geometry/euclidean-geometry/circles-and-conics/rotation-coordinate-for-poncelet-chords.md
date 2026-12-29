@@ -19,7 +19,7 @@ where $R_\theta$ acts on the unit circle. No rationality assumption on the angle
 ## Proof depends on
 
 - [The Jacobian multiplier for the Poncelet map](poncelet-jacobian-multiplier.md): with $a=O_D-O_C$, the multiplier is positive on $|x|>|a|+r$.
-- [A rotation criterion on circular level sets](rotation-criterion-on-circular-levels.md): apply the criterion with $F=P$, $b=|a|+r$ and the level of radius $R$.
+- [A rotation criterion on circular level sets](rotation-on-circular-levels/rotation-criterion.md): apply the criterion with $F=P$, $b=|a|+r$ and the level of radius $R$.
 
 ## Sources
 

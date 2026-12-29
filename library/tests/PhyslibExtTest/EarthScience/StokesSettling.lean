@@ -39,16 +39,16 @@ No new definitions or results are introduced here.
 example :
     6 * Real.pi * 1 * 1 * (2 * (2000 - 1000) * 10 * (1:ℝ) ^ 2 / (9 * 1))
       = (4 / 3) * Real.pi * (1:ℝ) ^ 3 * (2000 - 1000) * 10 :=
-  EarthScience.terminal_velocity_balances (by norm_num) (by norm_num) (by norm_num)
+  EarthScience.terminal_velocity_balances (by norm_num)
 
 /-- Terminal velocity from the balance, at numeric values (hypothesis as premise). -/
 example {v : ℝ} (h : 6 * Real.pi * 1 * 1 * v = (4 / 3) * Real.pi * (1:ℝ) ^ 3 * (2000 - 1000) * 10) :
     v = 2 * (2000 - 1000) * 10 * (1:ℝ) ^ 2 / (9 * 1) :=
-  EarthScience.terminal_velocity (by norm_num) (by norm_num) (by norm_num) h
+  EarthScience.terminal_velocity (by norm_num) (by norm_num) h
 
 /-- Neutral buoyancy: equal densities give zero velocity. -/
 example : 2 * ((1000:ℝ) - 1000) * 10 * (1:ℝ) ^ 2 / (9 * 1) = 0 :=
-  EarthScience.neutral_buoyancy (by norm_num) (by norm_num) (by norm_num)
+  EarthScience.neutral_buoyancy (by norm_num)
 
 /-- Buoyant rise: `rho_s = 500 < rho_f = 1000` gives negative velocity. -/
 example : 2 * ((500:ℝ) - 1000) * 10 * (1:ℝ) ^ 2 / (9 * 1) < 0 :=

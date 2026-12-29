@@ -22,14 +22,6 @@ namespace MathlibExtTest.Analysis.Complex.ResidueTheoremClosedBall
 -- The residue theorem applied to `z ↦ z⁻¹` with the single singularity `0`: both circle
 -- integrals are `2πi`.
 example : (∮ z in C((0 : ℂ), 2), z⁻¹) = 2 * π * I := by
-  have hcont : ContinuousOn (fun z : ℂ => z⁻¹) (Metric.sphere (0 : ℂ) 2) := by
-    refine ContinuousOn.inv₀ continuousOn_id fun z hz => ?_
-    rw [Metric.mem_sphere, dist_zero_right] at hz
-    exact fun h => by rw [h] at hz; simp at hz
-  have hcont1 : ContinuousOn (fun z : ℂ => z⁻¹) (Metric.sphere (0 : ℂ) 1) := by
-    refine ContinuousOn.inv₀ continuousOn_id fun z hz => ?_
-    rw [Metric.mem_sphere, dist_zero_right] at hz
-    exact fun h => by rw [h] at hz; simp at hz
   have hf : DifferentiableOn ℂ (fun z : ℂ => z⁻¹)
       (Metric.closedBall (0 : ℂ) 2 \ ↑({0} : Finset ℂ)) := by
     intro z hz
@@ -57,12 +49,6 @@ example : (∮ z in C((0 : ℂ), 2), z⁻¹) = 2 * π * I := by
         subst hs'
         exact absurd rfl hne)
     hf
-    (hcont.circleIntegrable (by norm_num))
-    (by
-      intro s hs
-      simp only [Finset.mem_singleton] at hs
-      subst hs
-      exact hcont1.circleIntegrable (by norm_num))
   rw [Finset.sum_singleton] at h
   rw [h]
   have h1 := circleIntegral.integral_sub_inv_of_mem_ball (c := (0 : ℂ)) (w := (0 : ℂ))
@@ -75,7 +61,6 @@ example : (∮ _ in C((0 : ℂ), 2), (1 : ℂ)) = 0 := by
   have h := residueTheorem_closedBall (c := (0 : ℂ)) (R := 2) (f := fun _ => (1 : ℂ))
     (S := (∅ : Finset ℂ)) (rad := fun _ => 1) (by norm_num) (by simp)
     (by intro s hs; simp at hs) (differentiableOn_const 1)
-    (circleIntegrable_const 1 (0 : ℂ) 2) (by simp)
   simpa using h
 
 end MathlibExtTest.Analysis.Complex.ResidueTheoremClosedBall

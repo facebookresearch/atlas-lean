@@ -76,8 +76,7 @@ private theorem rightRoom_avoids {S P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ}
   have hcopy : PointSetContainsPattern T (Icc 0 c ×ˢ ({0} : Set ℝ)) := by
     by_contra hnot
     have h := volume_section_le_of_segment_free (a := 0) (b := 0) hc hT hTn
-      (by simpa only [zero_add] using hnot)
-      (n / 2) ⟨by positivity, by linarith⟩
+      (by simpa only [zero_add] using hnot) (n / 2)
     have he : {x : ℝ | (x, n / 2) ∈ T} = U := by
       ext x
       simp [T, show 0 < n / 2 by positivity, show n / 2 < n by linarith]

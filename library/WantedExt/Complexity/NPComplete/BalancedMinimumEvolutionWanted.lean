@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# BALANCED MINIMUM EVOLUTION is NP-complete
+# 3-COLOR reduces to BALANCED MINIMUM EVOLUTION
 
 Source:
 S. Fiorini and G. Joret, "Approximating the balanced minimum evolution problem", Operations
@@ -27,7 +27,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.BalancedMinimumEvolution
 open MathlibExt.Biology.Phylogenetics.BalancedMinimumEvolution (UTree)
 
 /-!
-# BALANCED MINIMUM EVOLUTION is NP-complete
+# 3-COLOR reduces to BALANCED MINIMUM EVOLUTION
 
 INSTANCE: a set `[n]` of species and an `n × n` symmetric matrix `(δᵢⱼ)` of nonnegative rationals
 with zeroes on the diagonal (the dissimilarities), and a rational bound `L`. QUESTION: is there a
@@ -56,15 +56,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from 3-COLOR (`Cslib.Complexity.Karp.col3Dec`).
+The remaining target is a polynomial-time many-one reduction from 3-COLOR
+(`Cslib.Complexity.Karp.col3Dec`) to BALANCED MINIMUM EVOLUTION.
 -/
-
-/-- **BALANCED MINIMUM EVOLUTION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted balancedMinimumEvolution_mem_NP :
-    balancedMinimumEvolutionDec ∈ Cslib.Complexity.NP
 
 /-- **3-COLOR reduces to BALANCED MINIMUM EVOLUTION.** The reduction is polynomial-time and
 preserves the decision on every bit string.

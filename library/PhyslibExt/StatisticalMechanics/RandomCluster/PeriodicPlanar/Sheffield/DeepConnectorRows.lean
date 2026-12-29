@@ -250,10 +250,7 @@ noncomputable def finiteDeepConnectorBandSchedule_of_separatedRows
       disjoint_band := fun n =>
         hdisjoint (lower n) (upper n) (width n)
           (hlowerDeep n) (hupperDeep n) (htranslate n) }
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have hbox := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
   have hsq : Tendsto (fun n : Nat =>
       (mu.real (P.orbitBoxHitsInfinite n)) ^ 2) atTop (nhds 1) := by

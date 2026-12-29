@@ -69,8 +69,6 @@ example : ∃ S : Finset (ℕ × ℕ),
     rcases i with _ | _ | i <;> rcases j with _ | _ | j
     all_goals simp [swappedFirstPair] at hij ⊢
     exact hij
-  have hpos (i : ℕ) : 0 < swappedFirstPair i := by
-    rcases i with _ | _ | i <;> simp [swappedFirstPair]
   have hdouble (i : ℕ) : swappedFirstPair (i + 1) ≤ 2 * swappedFirstPair i := by
     rcases i with _ | _ | i
     all_goals simp [swappedFirstPair]
@@ -87,7 +85,7 @@ example : ∃ S : Finset (ℕ × ℕ),
     refine ⟨Or.inr ⟨hm, hle, rfl⟩, ?_⟩
     rintro ⟨n, hn⟩
     exact (by decide : (0 : ℕ) ≠ 7) (congrArg Prod.snd hn)
-  exact sum_distinct_of_doubling_seq_real H swappedFirstPair hinj hpos hdouble
+  exact sum_distinct_of_doubling_seq_real H swappedFirstPair hinj hdouble
     haxis 0 7 hseed 10 (by decide)
 
 -- The only off-axis seed is (4, 3); the chain starts at (0, 1).
@@ -120,7 +118,7 @@ example : ∃ S : Finset (ℕ × ℕ), ↑S ⊆ verticalChain ∧ ∑ z ∈ S, z
 
 example : ∃ S : Finset (ℕ × ℕ), ↑S ⊆ verticalChain ∧ ∑ z ∈ S, z = (4, 6) := by
   exact sum_distinct_of_doubling_seq_omega verticalChain (· + 1)
-    (fun _ _ h => Nat.add_right_cancel h) (fun _ => Nat.succ_pos _)
+    (fun _ _ h => Nat.add_right_cancel h)
     (fun n => by omega) (fun n => Or.inl ⟨n, rfl⟩) 4 2 vertical_seed 6 (by decide)
 
 end MathlibExt.NumberTheory.DistinctEisensteinPrimesWanted

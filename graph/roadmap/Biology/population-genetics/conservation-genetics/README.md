@@ -5,13 +5,20 @@ Models coupling the genetics and demography of small or fragmented populations: 
 - [Kinship and spatial abundance estimation](kinship-and-spatial-abundance/README.md)
 
 - [Optimal contributions under independent parental sampling](minimum-kinship-mating-or-contribution-allocatio.md)
-- [Heterozygosity, allelic richness and rare-allele retention are distinct summaries](diversity-summaries-are-not-interchangeable.md)
+- [Four diversity comparisons with 600 gene copies](diversity-comparisons-with-600-gene-copies.md)
+- [Heterozygosity, allelic richness and rare-allele retention are distinct summaries](non-determination-of-diversity-summaries.md)
 - [A heterozygosity-retention threshold depends on loss tolerance and horizon](model-dependent-population-size-requirements.md)
 
 - [Genetic rescue](genetic-rescue.md)
 - [Heterosis from among-population allele-frequency variance](heterosis-between-populations-equals-s-1-2h-time.md)
 - [Extinction versus genetic loss](extinction-versus-genetic-loss.md)
 - [Allele loss and extinction in a neutral clonal Galton–Watson population](allele-loss-versus-extinction-in-a-neutral-two-t.md)
+
+## Tools for comparing diversity summaries
+
+- [Counting by summing indicators](counting-by-summing-indicators.md)
+- [Sum over three indices](sum-over-three-indices.md)
+- [When one summary determines another](when-one-summary-determines-another.md)
 
 ## Mathematical results
 

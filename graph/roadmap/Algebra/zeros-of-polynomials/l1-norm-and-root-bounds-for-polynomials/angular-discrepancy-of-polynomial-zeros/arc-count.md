@@ -16,12 +16,18 @@ $$
 
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md), for counting the roots of a split polynomial with multiplicity; here the field is $\mathbb C$.
 - [Argument of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/argument-of-a-complex-number.md), for the point on the unit circle specified by each nonzero root.
+- [The positive logarithmic mean of a monic polynomial](positive-logarithmic-mean.md)
+- [Angular discrepancy and arc counts of polynomial roots](discrepancy-of-root-directions.md)
 
 ## Proof depends on
 
 - Soundararajan, Lemma 3 (v1, p. 5), credited there to an observation of Schur: replacing each root by its direction preserves the arc counts and does not increase $h$.
 - [Jensen's formula](../../../../Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/jensen-formula.md), including the case of zeros on the circle. For the projected polynomial, Lemma 4 and (7) in v1, pp. 6–7, relate its logarithm on the circle to the Fourier sums of its root directions. Proposition 5 (pp. 7–8) bounds the discrepancy tested against a smooth weight.
 - [Fourier series](../../../../Analysis/harmonic-analysis/fourier-series/README.md), for the periodic convolution in Lemma 6 (v1, pp. 8–10). Soundararajan’s §5 (pp. 10–11) convolves an enlarged arc with a triangular kernel of integral one for normalized circle measure. Balancing the resulting smoothing and arc-length errors gives the upper bound; the complementary arc gives the other sign.
+- [Projecting roots onto the circle does not increase the logarithmic mean](projection-to-root-directions.md)
+- [A discrepancy estimate for continuous tests of root angles](continuous-tests-of-the-root-angles.md)
+- [A weighted Fourier bound for a smoothed arc](../../../../Analysis/harmonic-analysis/fourier-series/fourier-coefficients/weighted-series-of-a-smoothed-arc.md)
+- [A triangular convolution majorant for an arc](../../../../Analysis/harmonic-analysis/fourier-series/summability-kernels/triangular-majorant-for-an-arc.md)
 
 ## Expansion
 

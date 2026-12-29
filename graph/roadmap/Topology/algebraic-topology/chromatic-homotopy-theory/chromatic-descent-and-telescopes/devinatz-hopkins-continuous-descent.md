@@ -36,6 +36,10 @@ Break the Devinatz–Hopkins proof into: (1) identification of the completed coo
 - [Chromatic localization](../chromatic-localization.md)
 - [The nilpotence theorem](../nilpotence-theorem.md)
 - [The Adams–Novikov spectral sequence](../adams-novikov-spectral-sequence.md)
+- [Closed subgroups as profinite groups](../../../topological-groups/profinite-groups-and-their-finite-quotients/closed-subgroups-as-profinite-groups.md), for the profinite group $H$ in the continuous cohomology term.
+- [Closed subgroups as intersections of open subgroups](../../../topological-groups/open-subgroups-of-topological-groups/closed-subgroups-as-intersections-of-open-subgroups.md), for the intersection describing $H$.
+- [Open normal subgroups in identity neighbourhoods](../../../topological-groups/open-subgroups-of-topological-groups/open-normal-subgroups-in-identity-neighbourhoods.md), for the open normal subgroups $U$ in the products $HU$.
+- [The product of a subgroup and a normal subgroup](../../../../GroupTheory/group-basics/cosets-index-and-normality/product-with-normal-subgroup.md), for $HU$ when $U$ is normal.
 
 ## Sources
 

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Phylogenetics.Phylo2VecDefs
 public import MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount
 public import Mathlib.Data.Finset.Range
 public import Mathlib.Data.Finset.Prod
@@ -36,20 +37,6 @@ def BirthVectors (n : ℕ) : Type :=
 def tagLeaves : PlaneTree ℕ → PlaneTree (ℕ × Multiset ℕ)
   | .leaf i => .leaf (i, {i})
   | .node l r => .node (tagLeaves l) (tagLeaves r)
-
-/-- Current cherries, recording their higher label and original descendant cluster. -/
-def cherries : PlaneTree (ℕ × Multiset ℕ) → List (ℕ × Multiset ℕ)
-  | .leaf _ => []
-  | .node (.leaf a) (.leaf b) => [(max a.1 b.1, a.2 + b.2)]
-  | .node l r => cherries l ++ cherries r
-
-/-- Among the current cherries, the one whose higher leaf label is largest (`none` if the tree has
-no cherry). -/
-def highestCherry (t : PlaneTree (ℕ × Multiset ℕ)) : Option (ℕ × Multiset ℕ) :=
-  (cherries t).foldl (fun best c =>
-    match best with
-    | none => some c
-    | some b => some (if b.1 < c.1 then c else b)) none
 
 /-- Collapse the selected cherry to its lower label, retaining its original cluster. -/
 def collapseCherry (i : ℕ) : PlaneTree (ℕ × Multiset ℕ) → PlaneTree (ℕ × Multiset ℕ)

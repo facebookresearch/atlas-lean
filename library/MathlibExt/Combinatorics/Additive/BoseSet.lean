@@ -138,7 +138,6 @@ Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequ
 public theorem zModAffinelyEquivalent_boseSet {F K : Type*} [Field F] [Fintype F]
     [Field K] [Fintype K] [Algebra F K] {h : ℕ} (hh : 2 ≤ h) (hK : Module.finrank F K = h)
     {θ : K} (hθ : orderOf θ = Fintype.card K - 1) {b e : ℕ}
-    (hb : (minpoly F (θ ^ b)).natDegree = h) (he : (minpoly F (θ ^ e)).natDegree = h)
     (hbe : b ≡ e [MOD (Fintype.card F ^ h - 1) / (Fintype.card F - 1)] ∨
       θ ^ b - θ ^ e ∈ Set.range (algebraMap F K) ∨
       ∃ i : ℕ, b ≡ ringChar F ^ i * e [MOD Fintype.card F ^ h - 1]) :

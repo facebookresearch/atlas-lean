@@ -16,11 +16,11 @@ For $Z \subseteq X$, the lowest stable ancestor $\mathrm{LSA}(Z)$ is the lowest 
 
 ## Depends on
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](network-multispecies-coalescent-fixed-network-ge.md)
+- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](fixed-network-coalescent/network-gene-tree-weight.md)
 
 ## Proof depends on
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](network-multispecies-coalescent-fixed-network-ge.md)
+- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](fixed-network-coalescent/zero-one-displayed-tree-law.md)
 - [Probability of quartet split 02|13 on the balanced tree](gene-tree-prob-balanced-split-02.md)
 
 ## Expansion

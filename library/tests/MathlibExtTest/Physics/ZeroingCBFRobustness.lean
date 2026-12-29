@@ -61,11 +61,9 @@ private theorem certificate :
       {x : ℝ | 0 ≤ x + 1 / 2} = {x : ℝ | 0 ≤ x + 1 / lam}) := by
   have result := MathlibExt.Physics.zeroing_cbf_input_to_state_safety
     (D := univ) isOpen_univ drift (fun _ ↦ ContinuousLinearMap.id ℝ ℝ) (fun _ ↦ 0)
-    drift.lipschitzWith.locallyLipschitz.locallyLipschitzOn
-    (LocallyLipschitz.const _).locallyLipschitzOn
-    (LocallyLipschitz.const _).locallyLipschitzOn id contDiff_id.contDiffOn
+    id contDiff_id.contDiffOn
     α (by simp [α]) id continuous_id.continuousOn (strictMono_id.strictMonoOn _) rfl
-    1 (by norm_num) (fun x _ μ _ ↦ by
+    1 (fun x _ μ _ ↦ by
       simp only [α, OrderIso.mulLeft₀_apply, id_eq, fderiv_id,
         ContinuousLinearMap.id_apply, drift, smul_apply, smul_eq_mul, add_zero]
       have hm : -‖μ‖ ≤ μ := by simpa only [Real.norm_eq_abs] using neg_abs_le μ

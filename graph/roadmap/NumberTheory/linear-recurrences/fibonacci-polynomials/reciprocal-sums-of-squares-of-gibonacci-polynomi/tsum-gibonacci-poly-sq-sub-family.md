@@ -2,7 +2,7 @@
 
 Let $f_n(x)$ and $l_n(x)$ be the Fibonacci and Lucas polynomials, given by
 $z_{n+2} = x z_{n+1} + z_n$ with initial values $f_0 = 0$, $f_1 = 1$ and $l_0 = 2$, $l_1 = x$.
-Let $x > 0$ be real, let $k$, $p$, $r$, $t$ be positive integers with $t \le 2p$, and let
+Let $x > 0$ be real, let $k$, $p$, $t$ be positive integers and $r \in \mathbb{N}$ with $t \le 2p$, and let
 $\alpha = (x + \sqrt{x^2 + 4})/2$. Then
 
 $$
