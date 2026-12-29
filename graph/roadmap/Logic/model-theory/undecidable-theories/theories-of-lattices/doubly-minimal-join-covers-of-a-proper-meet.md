@@ -17,9 +17,11 @@ a finite set.
 
 ## Proof depends on
 
-- [Canonical meetands of a meet in a free lattice](canonical-meetands-of-a-meet-in-a-free-lattice.md)
-- [Nontrivial join covers in a free lattice refine to minimal ones](nontrivial-join-covers-refine-to-minimal-ones.md)
-- [Whitman's conditions in a free lattice](whitman-conditions-in-a-free-lattice.md)
+Dependencies not recorded.
+
+## Expansion
+
+A good expansion adds and links the pages that a proof of the lemma needs. The read source states the lemma without proof and credits it to R. Freese, J. Ježek and J. B. Nation, *Free Lattices*, Lemma 3.11, where its proof is; that book was not read here.
 
 ## Sources
 

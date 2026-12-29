@@ -1,8 +1,8 @@
 # Canonical form in a free lattice
 
-Let $X$ be a nonempty set, and consider the [lattice terms](../term.md) over $X$ and the [element of the free lattice](../of-term.md) $\mathrm{FL}(X)$ that each term represents; every element of $\mathrm{FL}(X)$ is represented by some term. The length of a term is its total number of symbols. For $w\in\mathrm{FL}(X)$, the terms of minimal length with value $w$ differ only by the associative and commutative laws; any of them is the *canonical form* of $w$.
+Let $X$ be a nonempty set, and consider the [lattice terms](../term.md) over $X$ and the [element of the free lattice](../of-term.md) $\mathrm{FL}(X)$ that each term represents; every element of $\mathrm{FL}(X)$ is represented by some term. The length of a term is its total number of symbols. For $w\in\mathrm{FL}(X)$, a term of minimal length with value $w$ is a *canonical form* of $w$.
 
-If $w$ is a proper join, its canonical form is, up to these laws, $t_1\vee\cdots\vee t_n$ with $n\ge2$ and no $t_i$ a join, and the values of $t_1,\ldots,t_n$ are the *canonical joinands* of $w$; each canonical joinand is a generator or a proper meet. Dually, the canonical form of a proper meet $w$ is $t_1\wedge\cdots\wedge t_n$ with $n\ge2$ and no $t_i$ a meet, and the values of the $t_i$ are the *canonical meetands* of $w$, each a generator or a proper join.
+If $w$ is a proper join, its *canonical joinands* are the values of the terms $t_1,\ldots,t_n$, over all canonical forms of $w$ that are, up to the associative and commutative laws, of the shape $t_1\vee\cdots\vee t_n$ with $n\ge2$ and no $t_i$ a join; each canonical joinand is a generator or a proper meet. Dually, the *canonical meetands* of a proper meet $w$ are the values of the terms $t_1,\ldots,t_n$, over all canonical forms of $w$ of the shape $t_1\wedge\cdots\wedge t_n$ with $n\ge2$ and no $t_i$ a meet, each a generator or a proper join.
 
 ## Depends on
 
@@ -13,7 +13,11 @@ If $w$ is a proper join, its canonical form is, up to these laws, $t_1\vee\cdots
 
 ## Proof depends on
 
-- [Whitman's conditions in a free lattice](whitman-conditions-in-a-free-lattice.md) — the uniqueness of the minimal-length term (Theorem 6.7 of the notes) rests on Whitman's condition
+None.
+
+## Remarks
+
+The source's claims beyond the statement above. The terms of minimal length with value $w$ differ only by the associative and commutative laws (Nation's notes, Theorem 6.7, p. 69).
 
 ## Sources
 

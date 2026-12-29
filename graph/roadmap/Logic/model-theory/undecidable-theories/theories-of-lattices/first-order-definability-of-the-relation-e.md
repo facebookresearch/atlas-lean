@@ -7,7 +7,7 @@ Let $t$ be a join irreducible element of a free lattice $\mathbf F$, that is, an
 3. $t\not\le r\vee s\vee v$ for all $r,s\in\mathbf F$ with $r < u$ and $s < u$;
 4. $y\vee z=u\vee v$ for all $y,z\in\mathbf F$ with $t\le y\vee z\le u\vee v$, $t\not\le y$ and $t\not\le z$.
 
-Since joins are definable from $\le$, there is a first-order formula $\varepsilon(t,u)$ of $\{\le\}$, the same for every free lattice, such that $\mathbf F\models\varepsilon(t,u)$ if and only if $t\mathrel{E}u$, for all $u$ and all join irreducible $t$.
+There is a first-order formula $\varepsilon(t,u)$ of $\{\le\}$, the same for every free lattice, such that $\mathbf F\models\varepsilon(t,u)$ if and only if $t\mathrel{E}u$, for all $u$ and all join irreducible $t$.
 
 ## Depends on
 
@@ -19,7 +19,11 @@ Since joins are definable from $\le$, there is a first-order formula $\varepsilo
 
 ## Proof depends on
 
-- [Nontrivial join covers in a free lattice refine to minimal ones](nontrivial-join-covers-refine-to-minimal-ones.md)
+Dependencies not recorded.
+
+## Expansion
+
+A good expansion adds and links the pages that a proof of the characterization by conditions 1–4 needs. The source states the characterization without proof (Section 3, p. 3).
 
 ## Sources
 

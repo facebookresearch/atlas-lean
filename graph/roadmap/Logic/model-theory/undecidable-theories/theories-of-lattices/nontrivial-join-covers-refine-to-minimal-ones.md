@@ -9,7 +9,11 @@ Let $p$ be an element of a free lattice $\mathbf F$. For every nontrivial join c
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
+
+## Expansion
+
+A good expansion adds and links the pages that a proof of the lemma needs. The read source recalls the lemma without proof; its proof is in R. Freese, J. Ježek and J. B. Nation, *Free Lattices*, p. 33, which was not read here.
 
 ## Sources
 

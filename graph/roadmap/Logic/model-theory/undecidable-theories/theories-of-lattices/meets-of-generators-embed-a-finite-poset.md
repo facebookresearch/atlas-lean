@@ -15,7 +15,11 @@ Then $\xi$ is an order embedding: for all $q,q'\in Q$, $q\le q'$ if and only if 
 
 ## Proof depends on
 
-- [Whitman's conditions in a free lattice](whitman-conditions-in-a-free-lattice.md) — a meet of generators lies below a generator $x$ only if $x$ is one of them
+Dependencies not recorded.
+
+## Expansion
+
+A good expansion adds and links the pages that a proof of the lemma needs. The source states it as a fact without proof (Fact 4.1, p. 4).
 
 ## Sources
 

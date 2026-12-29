@@ -6,8 +6,6 @@ A finite partially ordered set $(Q,\le)$ is a *nice bipartite poset* if every el
 2. every $a\in A$ lies above two or more elements of $B$, and $a\not\ge b$ for at least one $b\in B$;
 3. every $b\in B$ lies below two or more elements of $A$, and $a\not\ge b$ for at least one $a\in A$.
 
-The elements of $B$ are then minimal and not maximal, and those of $A$ are maximal and not minimal, so $A$ and $B$ are also the sets of non-minimal and of minimal elements.
-
 ## Depends on
 
 - [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
