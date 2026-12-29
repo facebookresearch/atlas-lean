@@ -17,7 +17,11 @@ The source's claims beyond the statement above. The game $\mathcal G'$ adds to $
 
 ## Proof depends on
 
-- The hide-or-run game has no Nash equilibrium (Bouyer, Markey and Stan 2014, Lemma 9 and Fig. 4a, pp. 356–357; no page yet)
+Dependencies not recorded.
+
+## Expansion
+
+This node is still to be broken down. Its proof is not in the source read here: the paper gives only sketches of proofs and refers, for full details, to its full version, the research report LSV-14-11 of the Laboratoire Spécification et Vérification, ENS Cachan (October 2014) (Section 1, p. 353). A good expansion also links a page for Lemma 9, that the hide-or-run game has no Nash equilibrium (Fig. 4a, pp. 356–357), which the paper likewise states without proof.
 
 ## Sources
 

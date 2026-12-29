@@ -22,12 +22,7 @@ The source's claims beyond the statement above. The problem remains undecidable 
 
 ## Expansion
 
-This node is still to be broken down. The proof reduces from two-counter machines: from a machine $\mathcal M$ it builds a three-player game $\mathcal G_{\mathcal M}$ out of an initial gadget, one gadget for each state of $\mathcal M$ and one for each transition, such that $\mathcal G_{\mathcal M}$ has a $0$-optimal Nash equilibrium from its initial state exactly when $\mathcal M$ has a valid computation that never ends (Proposition 12). A configuration of $\mathcal M$ is encoded by the expected payoffs that an equilibrium from the gadget of its state gives to players $1$ and $2$, and at every terminal state these two players' rewards add up to $8$. A good expansion states and links:
-
-- the restriction to deterministic deviations in games with nonnegative rewards (Section 3.1, Proposition 6);
-- the one-stage games and the $k$-action matching-pennies games used as building blocks (Sections 3.2 and 3.3, Lemmas 7 and 8);
-- the modules that update the encoded values (Section 4) and those that compare them, the testing game and the counting modules (Section 5, Lemma 11);
-- Proposition 12 itself.
+This node is still to be broken down. A good expansion states and links Proposition 12 (p. 360): a two-counter machine has an infinite valid computation exactly when the three-player game built from it has a $0$-optimal Nash equilibrium from its initial state.
 
 ## Sources
 
