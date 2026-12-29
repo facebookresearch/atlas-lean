@@ -834,10 +834,6 @@ private lemma sum_digits (w k : ℕ) : ∑ i ∈ range k, base^i * digit w i = w
   induction k with
   | zero => simp [Nat.mod_one]
   | succ k ih => rw [sum_range_succ,ih,Nat.mod_pow_succ]; simp only [digit,shift_eq]
-private lemma mask_of_digits (w k : ℕ) (f : ℕ → Lvl) (v : Lvl) (size : w < base ^ k)
-    (ok : ∀ i < k, digit w i = if f i = v then 1 else 0) : maskSum f k v = w := by
-  rw [←Nat.mod_eq_of_lt size,←sum_digits]; unfold maskSum; apply sum_congr rfl; intro i h
-  rw [ok i (mem_range.mp h)]; split_ifs <;> simp
 private def rebuild (a : Array ℕ) : ℕ → ℕ
   | 0 => 0
   | t+1 => a.getD t 0 * base^(12*t) + rebuild a t
