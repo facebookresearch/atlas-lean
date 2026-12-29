@@ -127,25 +127,10 @@ theorem ConflictEquiv.trans {s s' s'' : List (Op n X)}
   ⟨h1.1.trans h2.1, fun a b hab => (h1.2 a b hab).trans (h2.2 a b hab)⟩
 
 /-- A duplicate-free list holds a pair in at most one order. -/
-private theorem not_pair_sublist_both {α : Type*} {a b : α} :
-    ∀ {l : List α}, l.Nodup → List.Sublist [a, b] l → List.Sublist [b, a] l → False
-  | [], _, h, _ => by simp at h
-  | c :: l, hnd, h₁, h₂ => by
-    have hc : c ∉ l := (List.nodup_cons.mp hnd).1
-    rw [List.sublist_cons_iff] at h₁ h₂
-    rcases h₁ with h₁ | ⟨r, hr, h₁⟩
-    · rcases h₂ with h₂ | ⟨r', hr', h₂⟩
-      · exact not_pair_sublist_both (List.nodup_cons.mp hnd).2 h₁ h₂
-      · simp only [List.cons.injEq] at hr'
-        obtain ⟨rfl, rfl⟩ := hr'
-        exact hc (h₁.subset (by simp))
-    · simp only [List.cons.injEq] at hr
-      obtain ⟨rfl, rfl⟩ := hr
-      rcases h₂ with h₂ | ⟨r', hr', -⟩
-      · exact hc (h₂.subset (by simp))
-      · simp only [List.cons.injEq] at hr'
-        obtain ⟨rfl, rfl⟩ := hr'
-        exact hc (List.singleton_sublist.mp h₁)
+private theorem not_pair_sublist_both {α : Type*} {a b : α} {l : List α}
+    (hnd : l.Nodup) (h₁ : List.Sublist [a, b] l) (h₂ : List.Sublist [b, a] l) : False := by
+  have heq := (hnd.perm_iff_eq_of_sublist h₁ h₂).mp (List.Perm.swap b a [])
+  exact (hnd.sublist h₁).notMem (List.mem_singleton.mpr (List.cons.inj heq).1)
 
 /-- A pair is a sublist exactly at increasing positions. -/
 private theorem pair_sublist_iff_getElem? {α : Type*} {x y : α} {m : List α} :
@@ -173,117 +158,17 @@ private theorem adjSwap_order_iff {l t : List (Op n X)} {a b x y : Op n X}
     (hnom : ¬ a.OrderMatters b) (hom : x.OrderMatters y) :
     List.Sublist [x, y] (l ++ a :: b :: t) ↔
       List.Sublist [x, y] (l ++ b :: a :: t) := by
-  rw [pair_sublist_iff_getElem?, pair_sublist_iff_getElem?]
-  have sk : (l ++ a :: b :: t)[l.length]? = some a := by
-    rw [List.getElem?_append, ite_eq_right (lt_irrefl _), Nat.sub_self,
-      List.getElem?_cons_zero]
-  have sk' : (l ++ b :: a :: t)[l.length]? = some b := by
-    rw [List.getElem?_append, ite_eq_right (lt_irrefl _), Nat.sub_self,
-      List.getElem?_cons_zero]
-  have sk1 : (l ++ a :: b :: t)[l.length + 1]? = some b := by
-    rw [List.getElem?_append, ite_eq_right (by omega),
-      show l.length + 1 - l.length = 1 by omega]
-    change (a :: b :: t)[0 + 1]? = some b
-    rw [List.getElem?_cons_succ, List.getElem?_cons_zero]
-  have sk1' : (l ++ b :: a :: t)[l.length + 1]? = some a := by
-    rw [List.getElem?_append, ite_eq_right (by omega),
-      show l.length + 1 - l.length = 1 by omega]
-    change (b :: a :: t)[0 + 1]? = some a
-    rw [List.getElem?_cons_succ, List.getElem?_cons_zero]
-  have seq : ∀ p, p ≠ l.length → p ≠ l.length + 1 →
-      (l ++ a :: b :: t)[p]? = (l ++ b :: a :: t)[p]? := by
-    intro p hp1 hp2
-    rw [List.getElem?_append, List.getElem?_append]
-    by_cases hplt : p < l.length
-    · rw [ite_eq_left hplt, ite_eq_left hplt]
-    · rw [ite_eq_right hplt, ite_eq_right hplt]
-      have hj : p - l.length = (p - l.length - 2) + 2 := by omega
-      rw [hj]
-      change (a :: b :: t)[((p - l.length - 2) + 1) + 1]? =
-        (b :: a :: t)[((p - l.length - 2) + 1) + 1]?
-      rw [List.getElem?_cons_succ, List.getElem?_cons_succ,
-        List.getElem?_cons_succ, List.getElem?_cons_succ]
-  set φ : ℕ → ℕ := fun p => if p = l.length then l.length + 1 else
-    if p = l.length + 1 then l.length else p with hφ
-  have hφval : ∀ p, (l ++ b :: a :: t)[φ p]? = (l ++ a :: b :: t)[p]? := by
-    intro p
-    by_cases hp1 : p = l.length
-    · subst hp1
-      have e : φ l.length = l.length + 1 := by simp [hφ]
-      rw [e, sk1', sk]
-    · by_cases hp2 : p = l.length + 1
-      · subst hp2
-        have e : φ (l.length + 1) = l.length := by simp [hφ]
-        rw [e, sk', sk1]
-      · have e : φ p = p := by simp [hφ, hp1, hp2]
-        rw [e]
-        exact (seq p hp1 hp2).symm
-  have hφlt : ∀ p q, p < q → ¬ (p = l.length ∧ q = l.length + 1) → φ p < φ q := by
-    intro p q hpq hne
-    have e1 : φ p = if p = l.length then l.length + 1 else
-      if p = l.length + 1 then l.length else p := by simp only [hφ]
-    have e2 : φ q = if q = l.length then l.length + 1 else
-      if q = l.length + 1 then l.length else q := by simp only [hφ]
-    rw [e1, e2]
-    by_cases hp1 : p = l.length <;> by_cases hp2 : p = l.length + 1 <;>
-      by_cases hq1 : q = l.length <;> by_cases hq2 : q = l.length + 1 <;>
-      simp_all <;> omega
-  have hφinv : ∀ p, φ (φ p) = p := by
-    intro p
-    by_cases hp1 : p = l.length
-    · subst hp1
-      have e : φ l.length = l.length + 1 := by simp [hφ]
-      rw [e]
-      have e2 : φ (l.length + 1) = l.length := by simp [hφ]
-      exact e2
-    · by_cases hp2 : p = l.length + 1
-      · subst hp2
-        have e : φ (l.length + 1) = l.length := by simp [hφ]
-        rw [e]
-        have e2 : φ l.length = l.length + 1 := by simp [hφ]
-        exact e2
-      · have e : φ p = p := by simp [hφ, hp1, hp2]
-        rw [e, e]
-  constructor
-  · rintro ⟨p, q, hpq, hpx, hqy⟩
-    by_cases hkk : p = l.length ∧ q = l.length + 1
-    · obtain ⟨rfl, rfl⟩ := hkk
-      have hx : x = a := by
-        have h := sk
-        rw [hpx] at h
-        simpa using h
-      have hy : y = b := by
-        have h := sk1
-        rw [hqy] at h
-        simpa using h
-      subst hx
-      subst hy
-      exact absurd hom hnom
-    · exact ⟨φ p, φ q, hφlt p q hpq hkk, by rw [hφval]; exact hpx,
-        by rw [hφval]; exact hqy⟩
-  · rintro ⟨p, q, hpq, hpx, hqy⟩
-    by_cases hkk : p = l.length ∧ q = l.length + 1
-    · obtain ⟨rfl, rfl⟩ := hkk
-      have hx : x = b := by
-        have h := sk'
-        rw [hpx] at h
-        simpa using h
-      have hy : y = a := by
-        have h := sk1'
-        rw [hqy] at h
-        simpa using h
-      subst hx
-      subst hy
-      exact absurd hom.symm hnom
-    · refine ⟨φ p, φ q, hφlt p q hpq hkk, ?_, ?_⟩
-      · have h := hφval (φ p)
-        rw [hφinv] at h
-        rw [← h]
-        exact hpx
-      · have h := hφval (φ q)
-        rw [hφinv] at h
-        rw [← h]
-        exact hqy
+  have step (z : Op n X) (s : List (Op n X)) :
+      List.Sublist [x, y] (z :: s) ↔ List.Sublist [x, y] s ∨ x = z ∧ y ∈ s := by
+    rw [List.cons_sublist_cons', List.singleton_sublist]
+  induction l with
+  | nil =>
+    have hyx := hom.symm
+    simp only [List.nil_append, step, List.mem_cons]
+    grind
+  | cons z l ih =>
+    simp only [List.cons_append, step]
+    exact or_congr ih (and_congr Iff.rfl (List.Perm.append_left l (.swap b a t)).mem_iff)
 
 /-- One adjacent swap is a conflict equivalence. -/
 private theorem adjSwap_conflictEquiv {m m' : List (Op n X)} (h : AdjSwap m m') :
@@ -649,81 +534,19 @@ private theorem exists_swap_of_adjSwap_label {h : List (RawOp n X)}
   generalize hlabel : label h = m
   intro hstep
   obtain ⟨L, T, A, B, hswap⟩ := hstep
-  have hL : label h = L ++ A :: B :: T := hlabel
-  have hlen : h.length = L.length + 2 + T.length := by
-    have e := congrArg List.length hL
-    simp only [label, length_labelFrom, List.length_append, List.length_cons] at e
-    omega
-  have hle : L.length ≤ h.length := by omega
-  have htake_len : (h.take L.length).length = L.length := by
-    rw [List.length_take, Nat.min_eq_left hle]
-  have hsplit_label : label h = labelFrom (fun _ => 0) (h.take L.length) ++
-      labelFrom (counterAfter (fun _ => 0) (h.take L.length)) (h.drop L.length) := by
-    have e := labelFrom_append (fun _ => 0) (h.take L.length) (h.drop L.length)
-    rwa [List.take_append_drop] at e
-  have hsplit : labelFrom (fun _ => 0) (h.take L.length) ++
-      labelFrom (counterAfter (fun _ => 0) (h.take L.length)) (h.drop L.length) =
-      L ++ A :: B :: T := hsplit_label.symm.trans hL
-  have hXlen : (labelFrom (fun _ => 0) (h.take L.length)).length = L.length := by
-    rw [length_labelFrom, htake_len]
-  have hX : labelFrom (fun _ => 0) (h.take L.length) = L := by
-    have e := congrArg
-      (List.take (labelFrom (fun _ => 0) (h.take L.length)).length) hsplit
-    rw [List.take_left, hXlen, List.take_left] at e
-    exact e
-  have hY : labelFrom (counterAfter (fun _ => 0) (h.take L.length)) (h.drop L.length) =
-      A :: B :: T := by
-    have e := congrArg
-      (List.drop (labelFrom (fun _ => 0) (h.take L.length)).length) hsplit
-    rw [List.drop_left, hXlen, List.drop_left] at e
-    exact e
-  set l' : List (RawOp n X) := h.take L.length with hl'
-  set c' : Fin n → ℕ := counterAfter (fun _ => 0) l' with hc'
-  revert hY
-  generalize hdh1 : h.drop L.length = m
-  intro hY
-  cases m with
-  | nil =>
-    simp [labelFrom] at hY
-  | cons d h₂ =>
-    simp only [labelFrom, List.cons.injEq] at hY
-    obtain ⟨hAeq, hY2⟩ := hY
-    cases h₂ with
-    | nil =>
-      simp [labelFrom] at hY2
-    | cons e h₃ =>
-      simp only [labelFrom, List.cons.injEq] at hY2
-      obtain ⟨hBeq, hT⟩ := hY2
-      have hdtxn : d.txn = A.txn := by rw [← hAeq]; rfl
-      have hetxn : e.txn = B.txn := by rw [← hBeq]; rfl
-      have hd_erase : A.erase = d := by rw [← hAeq]; rfl
-      have he_erase : B.erase = e := by rw [← hBeq]; rfl
-      have hswap'' : d.Swappable e := by
-        refine ⟨?_, ?_⟩
-        · rw [hdtxn, hetxn]
-          exact hswap.1
-        · intro hc
-          have hcAB : A.Conflicts B :=
-            Op.conflicts_iff_erase.mpr (by rw [hd_erase, he_erase]; exact hc)
-          exact hswap.2 hcAB
-      have hde : d.txn ≠ e.txn := hswap''.1
-      obtain ⟨c₂, eAB', eBA'⟩ := labelFrom_swap_pair c' hde h₃
-      have hY' : labelFrom c' (d :: e :: h₃) = A :: B :: T := by
-        simp only [labelFrom]
-        rw [hAeq, hBeq, hT]
-      rw [eAB'] at hY'
-      simp only [List.cons.injEq] at hY'
-      obtain ⟨_, hB'', hT''⟩ := hY'
-      have hlabel'' : label (l' ++ e :: d :: h₃) = L ++ B :: A :: T := by
-        simp only [label, labelFrom_append]
-        rw [← hc', hX, eBA', hB'', hAeq, hT'']
-      have hsplit2 : h = l' ++ d :: e :: h₃ := by
-        conv_lhs => rw [← List.take_append_drop L.length h]
-        rw [← hl', hdh1]
-      refine ⟨l' ++ e :: d :: h₃, ?_, ?_⟩
-      · exact hlabel''.symm
-      · rw [hsplit2]
-        exact SwapStep.swap _ _ _ _ hswap''
+  have hh := map_erase_label h
+  rw [hlabel, List.map_append, List.map_cons, List.map_cons] at hh
+  subst h
+  have hab := Op.swappable_iff_erase.mp hswap
+  refine ⟨L.map Op.erase ++ B.erase :: A.erase :: T.map Op.erase, ?_,
+    SwapStep.swap _ _ _ _ hab⟩
+  obtain ⟨c₂, hAB, hBA⟩ :=
+    labelFrom_swap_pair (counterAfter (fun _ => 0) (L.map Op.erase)) hab.1 (T.map Op.erase)
+  rw [label, labelFrom_append, hAB] at hlabel
+  obtain ⟨hL, htail⟩ := List.append_inj hlabel (by rw [length_labelFrom, List.length_map])
+  simp only [List.cons.injEq] at htail
+  obtain ⟨hA, hB, hT⟩ := htail
+  rw [label, labelFrom_append, hBA, hL, hB, hA, hT]
 
 /-- Adjacent swaps out of a labeling come from history swaps. -/
 private theorem exists_swap_of_reflTransGen_label {h : List (RawOp n X)}
