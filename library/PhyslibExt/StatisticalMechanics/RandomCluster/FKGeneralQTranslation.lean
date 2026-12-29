@@ -12,6 +12,7 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.WiredTranslationInva
 public import PhyslibExt.StatisticalMechanics.RandomCluster.FreeTranslationInvariance
 public import PhyslibExt.StatisticalMechanics.RandomCluster.ErgodicOfUpperDecay
 public import PhyslibExt.StatisticalMechanics.RandomCluster.InclusionExclusion
+import PhyslibExt.StatisticalMechanics.RandomCluster.LimitTranslationInvariance
 
 /-!
 # Translation invariance of the free and wired infinite-volume FK measures
@@ -121,9 +122,7 @@ lemma fkgqt_transBoxMass_eq_centred (v : Site d) (N : ℕ)
   rw [← fkgqt_centred_eq_translated_wired m v
     (t.image (innerEdgeLE d hNm)) p q]
   rw [fkgqt_centred_med_eq_measure m (t.image (innerEdgeLE d hNm)) hp hp1 hq]
-  congr 2
-  rw [Finset.image_image]
-  exact Finset.image_congr (fun eb _ ↦ edgeIncl_innerEdgeLE d hNm eb)
+  rw [plc_relift_image N m hNm t]
 
 lemma fkgqt_transBoxMass_tendsto_centred_iv (v : Site d) (N : ℕ)
     (t : Finset (Sym2 (boxVerts d N))) {p q : ℝ}
@@ -215,6 +214,26 @@ lemma fkgqt_squeeze_upper (v : Site d) (N : ℕ)
   change med_multiMassProb (wiredFkProb (boxGraph d a) (boxBoundary d a) p q) tb ≤ _
   rw [fkgqt_centred_med_eq_measure a tb hp hp1 (zero_lt_one.trans_le hq), htb]
 
+private lemma tendsto_box_offsets (N c : ℕ) {f : ℕ → ℝ} {L : ℝ}
+    (hf : Tendsto f atTop (𝓝 L)) :
+    Tendsto (fun k ↦ f (N + k + c + 1)) atTop (𝓝 L) ∧
+      Tendsto (fun k ↦ f (N + k - c - 1)) atTop (𝓝 L) := by
+  have hN : Tendsto (fun k ↦ N + k) atTop atTop :=
+    tendsto_atTop_mono (fun k ↦ Nat.le_add_left k N) tendsto_id
+  exact ⟨hf.comp ((tendsto_add_atTop_nat 1).comp ((tendsto_add_atTop_nat c).comp hN)),
+    hf.comp ((tendsto_sub_atTop_nat 1).comp ((tendsto_sub_atTop_nat c).comp hN))⟩
+
+private lemma eventually_realised_inner_box (N c : ℕ) {r : ℕ}
+    {s : Finset (Sym2 (Site d))} {t : Finset (Sym2 (boxVerts d r))}
+    (hs : s = t.image (edgeIncl d r)) :
+    ∀ᶠ k : ℕ in atTop,
+      let a := N + k - c - 1
+      1 ≤ a ∧ a + c + 1 ≤ N + k ∧
+        ∃ tb : Finset (Sym2 (boxVerts d a)), tb.image (edgeIncl d a) = s := by
+  filter_upwards [eventually_ge_atTop (r + c + 2)] with k hk
+  have hr : r ≤ N + k - c - 1 := by omega
+  exact ⟨by omega, by omega, t.image (innerEdgeLE d hr), (plc_relift_image r _ hr t).trans hs.symm⟩
+
 lemma fkgqt_transBoxMass_tendsto_translated_iv (v : Site d) (N : ℕ)
     (t : Finset (Sym2 (boxVerts d N))) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
@@ -239,47 +258,14 @@ lemma fkgqt_transBoxMass_tendsto_translated_iv (v : Site d) (N : ℕ)
       (cdc_boxMultiOpenEvent_isIncreasing (d := d) N' t')
     rw [← cdc_multiOpenEvent_image_eq_boxRestrict N' t', ← hvs] at h
     exact h
-  have hlo : Tendsto (fun k : ℕ ↦
-      (wiredFiniteMeasure d ((N + k) + c + 1) hp hp1
-        (zero_lt_one.trans_le hq) : Measure (ConfigSpace (Sym2 (Site d)))).real
-          (cdc_multiOpenEvent vs)) atTop (𝓝 L) := by
-    refine hbase.comp ?_
-    rw [tendsto_atTop_atTop]
-    intro b
-    exact ⟨b, fun k hk ↦ by omega⟩
-  have hhi : Tendsto (fun k : ℕ ↦
-      (wiredFiniteMeasure d ((N + k) - c - 1) hp hp1
-        (zero_lt_one.trans_le hq) : Measure (ConfigSpace (Sym2 (Site d)))).real
-          (cdc_multiOpenEvent vs)) atTop (𝓝 L) := by
-    refine hbase.comp ?_
-    rw [tendsto_atTop_atTop]
-    intro b
-    exact ⟨b + N + c + 1, fun k hk ↦ by omega⟩
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hhi ?_ ?_
+  obtain ⟨houter, hinner⟩ := tendsto_box_offsets N c hbase
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' houter hinner ?_ ?_
   · filter_upwards [eventually_ge_atTop 1] with k hk
-    change _ ≤ fkgqt_transBoxMass v N t p q (N + k) _
-    simpa only [vs, c] using fkgqt_squeeze_lower v N t hp hp1 hq
-      (N + k) (Nat.le_add_right N k) (by omega)
-  · filter_upwards [eventually_ge_atTop (N' + c + 2)] with k hk
-    have hNa : N' ≤ (N + k) - c - 1 := by omega
-    have ha : 1 ≤ (N + k) - c - 1 := by omega
-    have hcond : ((N + k) - c - 1) + flc_vrad v + 1 ≤ N + k := by
-      change ((N + k) - c - 1) + c + 1 ≤ N + k
-      omega
-    have htb : (t'.image (innerEdgeLE d hNa)).image
-        (edgeIncl d ((N + k) - c - 1)) = vs := by
-      rw [Finset.image_image]
-      calc
-        t'.image (edgeIncl d ((N + k) - c - 1) ∘ innerEdgeLE d hNa) =
-            t'.image (edgeIncl d N') := by
-              apply Finset.image_congr
-              intro eb _
-              exact edgeIncl_innerEdgeLE d hNa eb
-        _ = vs := hvs.symm
-    change fkgqt_transBoxMass v N t p q (N + k) _ ≤ _
-    simpa only [vs, c] using fkgqt_squeeze_upper v N t hp hp1 hq
-      (N + k) ((N + k) - c - 1) (Nat.le_add_right N k) ha hcond
-      (t'.image (innerEdgeLE d hNa)) htb
+    exact fkgqt_squeeze_lower v N t hp hp1 hq (N + k) (Nat.le_add_right N k) (by omega)
+  · filter_upwards [eventually_realised_inner_box N c hvs] with k hk
+    obtain ⟨ha, hcond, tb, htb⟩ := hk
+    exact fkgqt_squeeze_upper v N t hp hp1 hq (N + k) (N + k - c - 1)
+      (Nat.le_add_right N k) ha hcond tb htb
 
 /-! ## C. Wired measure: translation invariance -/
 
@@ -332,6 +318,19 @@ lemma measure_eq_of_multiOpen_eq {E : Type*} [Countable E]
       (measure_ne_top μ C) (measure_ne_top ν C)).mp hreal
   · simp
 
+private lemma isTranslationInvariant_of_multiOpen
+    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [hμ : IsProbabilityMeasure μ]
+    (h : ∀ (v : Site d) (T : Finset (Sym2 (Site d))),
+      μ (cdc_multiOpenEvent T) =
+        μ (cdc_multiOpenEvent (T.image (fun e ↦ Multiplicative.ofAdd v • e)))) :
+    ConfigSpace.IsTranslationInvariant (G := Multiplicative (Site d)) μ := by
+  intro g
+  refine ⟨measurable_shift g, ?_⟩
+  apply measure_eq_of_multiOpen_eq
+  intro T
+  rw [Measure.map_apply (measurable_shift g) (fmu_multiOpen_measurable T), fmu_shift_multiOpen]
+  exact (h (Multiplicative.toAdd g⁻¹) T).symm
+
 /-- The wired infinite-volume random-cluster measure on `ℤ^d` is translation invariant for
 `q ≥ 1`. -/
 theorem wiredInfiniteVolume_isTranslationInvariant {p q : ℝ}
@@ -339,23 +338,8 @@ theorem wiredInfiniteVolume_isTranslationInvariant {p q : ℝ}
     ConfigSpace.IsTranslationInvariant (G := Multiplicative (Site d))
       (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) :
         Measure (ConfigSpace (Sym2 (Site d)))) := by
-  intro g
-  let μ : Measure (ConfigSpace (Sym2 (Site d))) :=
-    wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq)
-  have : IsProbabilityMeasure μ := by
-    dsimp [μ]
-    infer_instance
-  have : IsProbabilityMeasure (Measure.map (shift g) μ) :=
-    inferInstance
-  refine ⟨measurable_shift g, ?_⟩
-  apply measure_eq_of_multiOpen_eq
-  intro T
-  rw [Measure.map_apply (measurable_shift g) (fmu_multiOpen_measurable T),
-    fmu_shift_multiOpen]
-  have h := (fkgqt_wired_multiOpen_translation (Multiplicative.toAdd g⁻¹) T
-      hp hp1 hq).symm
-  simp only [ofAdd_toAdd] at h
-  exact h
+  exact isTranslationInvariant_of_multiOpen _ fun v T ↦
+    fkgqt_wired_multiOpen_translation v T hp hp1 hq
 
 /-! ## D. Free measure: translated box masses -/
 
@@ -411,9 +395,7 @@ lemma fkgqt_transBoxMassFree_eq_centred (v : Site d) (N : ℕ)
     (t.image (innerEdgeLE d hNm)) p q]
   rw [fkgqt_centred_med_eq_measure_free m
     (t.image (innerEdgeLE d hNm)) hp hp1 hq]
-  congr 2
-  rw [Finset.image_image]
-  exact Finset.image_congr (fun eb _ ↦ edgeIncl_innerEdgeLE d hNm eb)
+  rw [plc_relift_image N m hNm t]
 
 lemma fkgqt_transBoxMassFree_tendsto_centred_iv (v : Site d) (N : ℕ)
     (t : Finset (Sym2 (boxVerts d N))) {p q : ℝ}
@@ -524,48 +506,14 @@ lemma fkgqt_transBoxMassFree_tendsto_translated_iv (v : Site d) (N : ℕ)
       (cdc_boxMultiOpenEvent_isIncreasing (d := d) N' t')
     rw [← cdc_multiOpenEvent_image_eq_boxRestrict N' t', ← hvs] at h
     exact h
-  have hlo : Tendsto (fun k : ℕ ↦
-      (freeFiniteMeasure d ((N + k) - c - 1) hp hp1
-        (zero_lt_one.trans_le hq) :
-        Measure (ConfigSpace (Sym2 (Site d)))).real
-          (cdc_multiOpenEvent vs)) atTop (𝓝 L) := by
-    refine hbase.comp ?_
-    rw [tendsto_atTop_atTop]
-    intro b
-    exact ⟨b + N + c + 1, fun k hk ↦ by omega⟩
-  have hhi : Tendsto (fun k : ℕ ↦
-      (freeFiniteMeasure d ((N + k) + c + 1) hp hp1
-        (zero_lt_one.trans_le hq) :
-        Measure (ConfigSpace (Sym2 (Site d)))).real
-          (cdc_multiOpenEvent vs)) atTop (𝓝 L) := by
-    refine hbase.comp ?_
-    rw [tendsto_atTop_atTop]
-    intro b
-    exact ⟨b, fun k hk ↦ by omega⟩
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hhi ?_ ?_
-  · filter_upwards [eventually_ge_atTop (N' + c + 2)] with k hk
-    have hNa : N' ≤ (N + k) - c - 1 := by omega
-    have hcond : ((N + k) - c - 1) + flc_vrad v + 1 ≤ N + k := by
-      change ((N + k) - c - 1) + c + 1 ≤ N + k
-      omega
-    have htb : (t'.image (innerEdgeLE d hNa)).image
-        (edgeIncl d ((N + k) - c - 1)) = vs := by
-      rw [Finset.image_image]
-      calc
-        t'.image (edgeIncl d ((N + k) - c - 1) ∘ innerEdgeLE d hNa) =
-            t'.image (edgeIncl d N') := by
-              apply Finset.image_congr
-              intro eb _
-              exact edgeIncl_innerEdgeLE d hNa eb
-        _ = vs := hvs.symm
-    change _ ≤ fkgqt_transBoxMassFree v N t p q (N + k) _
-    simpa only [vs, c] using fkgqt_freeSqueeze_lower v N t hp hp1 hq
-      (N + k) ((N + k) - c - 1) (Nat.le_add_right N k) hcond
-      (t'.image (innerEdgeLE d hNa)) htb
+  obtain ⟨houter, hinner⟩ := tendsto_box_offsets N c hbase
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hinner houter ?_ ?_
+  · filter_upwards [eventually_realised_inner_box N c hvs] with k hk
+    obtain ⟨_, hcond, tb, htb⟩ := hk
+    exact fkgqt_freeSqueeze_lower v N t hp hp1 hq (N + k) (N + k - c - 1)
+      (Nat.le_add_right N k) hcond tb htb
   · filter_upwards with k
-    change fkgqt_transBoxMassFree v N t p q (N + k) _ ≤ _
-    simpa only [vs, c] using fkgqt_freeSqueeze_upper v N t hp hp1 hq
-      (N + k) (Nat.le_add_right N k)
+    exact fkgqt_freeSqueeze_upper v N t hp hp1 hq (N + k) (Nat.le_add_right N k)
 
 /-! ## F. Free measure: translation invariance -/
 
@@ -597,22 +545,7 @@ theorem freeInfiniteVolume_isTranslationInvariant {p q : ℝ}
     ConfigSpace.IsTranslationInvariant (G := Multiplicative (Site d))
       (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) :
         Measure (ConfigSpace (Sym2 (Site d)))) := by
-  intro g
-  let μ : Measure (ConfigSpace (Sym2 (Site d))) :=
-    freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq)
-  have : IsProbabilityMeasure μ := by
-    dsimp [μ]
-    infer_instance
-  have : IsProbabilityMeasure (Measure.map (shift g) μ) :=
-    inferInstance
-  refine ⟨measurable_shift g, ?_⟩
-  apply measure_eq_of_multiOpen_eq
-  intro T
-  rw [Measure.map_apply (measurable_shift g) (fmu_multiOpen_measurable T),
-    fmu_shift_multiOpen]
-  have h := (fkgqt_free_multiOpen_translation (Multiplicative.toAdd g⁻¹) T
-      hp hp1 hq).symm
-  simp only [ofAdd_toAdd] at h
-  exact h
+  exact isTranslationInvariant_of_multiOpen _ fun v T ↦
+    fkgqt_free_multiOpen_translation v T hp hp1 hq
 
 end StatMech.FK
