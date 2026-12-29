@@ -14,11 +14,8 @@ It is a condition on sets of first components. The shorter length imposes fewer 
 
 ## Proof depends on
 
+
 None; this is a definition.
-
-## Expansion
-
-Use strict inclusion of submodules, rather than failure of one arbitrarily chosen length-$(s-1)$ sequence to extend.
 
 ## Sources
 
