@@ -16,15 +16,15 @@ locally constant functions from the underlying topological space of $U$ to $M$.
    $M$ is isomorphic to it, naturally in $M$: for an $R$-linear map $f \colon M \to M'$ the map of
    constant sheaves induced by $f$ corresponds to composition with $f$.
 
+## Proof sketch
+
 The map from the constant presheaf to $\mathrm{LC}(-, M)$ is locally surjective, through the
 covering of $U$ by the open and closed fibres of a locally constant function, and locally injective,
 the empty scheme being covered by the empty family.
 
-## Depends on
-
-- [Constant Hom Equiv](../../../../schemes-and-morphisms/group-schemes-and-hopf-algebras/group-schemes/constant-hom-equiv.md), for
+- Constant Hom Equiv, for
   morphisms to the constant scheme as locally constant functions
-- [The small étale site is subcanonical](small-etale-site-is-subcanonical.md), for the sheaf
+- The small étale site is subcanonical, for the sheaf
   represented by $\underline{M}_X$
 
 ## Sources
