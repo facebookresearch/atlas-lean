@@ -943,119 +943,29 @@ private theorem receivedWork_le_C {ι : Type*} [Fintype ι] [LinearOrder ι]
     [DecidableEq ι] (tasks : TaskSet ι) (i : ι) (k t : ℕ) :
     receivedWork tasks (produceSchedule tasks (deadlineRule tasks)) i k t ≤
       (tasks i).C := by
-  induction t with
-  | zero =>
-    unfold receivedWork
-    have hsub : ((Finset.Ico (release tasks i k)
-        (min 0 (deadline tasks i k))).filter
-        (fun s => produceSchedule tasks (deadlineRule tasks) s = some i)) ⊆
-        ∅ := by
-      intro s hs
-      rw [Finset.mem_filter, Finset.mem_Ico] at hs
-      obtain ⟨⟨_, hlt⟩, _⟩ := hs
-      exact False.elim (by omega)
-    have hcard := Finset.card_le_card hsub
-    rw [Finset.card_empty] at hcard
-    exact le_trans hcard (Nat.zero_le _)
-  | succ t ih =>
-    by_cases h : (produceSchedule tasks (deadlineRule tasks) t = some i ∧
-      release tasks i k ≤ t ∧ t < deadline tasks i k)
-    · obtain ⟨hsched, hrel, hdead⟩ := h
+  unfold receivedWork
+  have hd := min_le_right t (deadline tasks i k)
+  generalize min t (deadline tasks i k) = n at hd ⊢
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    by_cases hr : n < release tasks i k
+    · simp [Finset.Ico_eq_empty_of_le (Nat.succ_le_of_lt hr)]
+    have hrel := le_of_not_gt hr
+    have hn := Nat.le_of_succ_le hd
+    rw [Nat.Ico_succ_right_eq_insert_Ico hrel, Finset.filter_insert]
+    split
+    · rename_i hsched
       obtain ⟨k', hliveLO, -, -⟩ :=
-        (produceSchedule_spec tasks (deadlineRule tasks) t).2 i hsched
-      have hlive' : IsLive tasks (produceSchedule tasks (deadlineRule tasks))
-          i k' t :=
-        (isLive_congr tasks (produceSchedule tasks (deadlineRule tasks))
-          i k' t).mp hliveLO
-      obtain ⟨hrel', hdead', hC'⟩ := hlive'
-      have hkk : k = k' :=
-        (request_window_unique tasks i t k' k ⟨hrel', hdead'⟩ ⟨hrel, hdead⟩).symm
-      subst hkk
-      have hstep : receivedWork tasks
-          (produceSchedule tasks (deadlineRule tasks)) i k (t + 1) =
-          receivedWork tasks (produceSchedule tasks (deadlineRule tasks))
-            i k t + 1 := by
-        unfold receivedWork
-        have e1 : min (t + 1) (deadline tasks i k) = t + 1 := by omega
-        have e2 : min t (deadline tasks i k) = t := by omega
-        rw [e1, e2]
-        have hset : ((Finset.Ico (release tasks i k) (t + 1)).filter
-            (fun s => produceSchedule tasks (deadlineRule tasks) s = some i)) =
-            insert t ((Finset.Ico (release tasks i k) t).filter
-              (fun s => produceSchedule tasks (deadlineRule tasks) s = some i)) := by
-          rw [Finset.ext_iff]
-          intro s
-          simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_insert]
-          constructor
-          · intro hhh
-            obtain ⟨⟨hr1, hs1⟩, hsc⟩ := hhh
-            by_cases heq : s = t
-            · exact Or.inl heq
-            · exact Or.inr ⟨⟨hr1, by omega⟩, hsc⟩
-          · intro hhh
-            cases hhh with
-            | inl heq =>
-              subst heq
-              exact ⟨⟨hrel, by omega⟩, hsched⟩
-            | inr hmm =>
-              obtain ⟨⟨hr1, hs1⟩, hsc⟩ := hmm
-              exact ⟨⟨hr1, by omega⟩, hsc⟩
-        have hnot : t ∉ (Finset.Ico (release tasks i k) t).filter
-            (fun s => produceSchedule tasks (deadlineRule tasks) s = some i) := by
-          intro hmem
-          rw [Finset.mem_filter, Finset.mem_Ico] at hmem
-          obtain ⟨⟨_, hlt⟩, _⟩ := hmem
-          omega
-        rw [hset, Finset.card_insert_of_notMem hnot]
-      omega
-    · have hstep : receivedWork tasks
-          (produceSchedule tasks (deadlineRule tasks)) i k (t + 1) =
-          receivedWork tasks (produceSchedule tasks (deadlineRule tasks))
-            i k t := by
-        unfold receivedWork
-        by_cases hdt : t < deadline tasks i k
-        · have e1 : min (t + 1) (deadline tasks i k) = t + 1 := by omega
-          have e2 : min t (deadline tasks i k) = t := by omega
-          rw [e1, e2]
-          by_cases hrel : release tasks i k ≤ t
-          · have hset : ((Finset.Ico (release tasks i k) (t + 1)).filter
-                (fun s => produceSchedule tasks (deadlineRule tasks) s = some i)) =
-                (Finset.Ico (release tasks i k) t).filter
-                  (fun s => produceSchedule tasks (deadlineRule tasks) s = some i) := by
-              rw [Finset.ext_iff]
-              intro s
-              simp only [Finset.mem_filter, Finset.mem_Ico]
-              constructor
-              · intro hhh
-                obtain ⟨⟨hr1, hs1⟩, hsc⟩ := hhh
-                by_cases heq : s = t
-                · subst heq
-                  exact absurd ⟨hsc, hrel, hdt⟩ h
-                · exact ⟨⟨hr1, by omega⟩, hsc⟩
-              · intro hhh
-                obtain ⟨⟨hr1, hs1⟩, hsc⟩ := hhh
-                exact ⟨⟨hr1, by omega⟩, hsc⟩
-            rw [hset]
-          · have hset : ((Finset.Ico (release tasks i k) (t + 1)).filter
-                (fun s => produceSchedule tasks (deadlineRule tasks) s = some i)) =
-                (Finset.Ico (release tasks i k) t).filter
-                  (fun s => produceSchedule tasks (deadlineRule tasks) s = some i) := by
-              rw [Finset.ext_iff]
-              intro s
-              simp only [Finset.mem_filter, Finset.mem_Ico]
-              constructor
-              · intro hhh
-                obtain ⟨⟨hr1, hs1⟩, _⟩ := hhh
-                exact False.elim (by omega)
-              · intro hhh
-                obtain ⟨⟨hr1, hs1⟩, _⟩ := hhh
-                exact False.elim (by omega)
-            rw [hset]
-        · have e1 : min (t + 1) (deadline tasks i k) =
-            deadline tasks i k := by omega
-          have e2 : min t (deadline tasks i k) = deadline tasks i k := by omega
-          rw [e1, e2]
-      omega
+        (produceSchedule_spec tasks (deadlineRule tasks) n).2 i hsched
+      have hlive : IsLive tasks (produceSchedule tasks (deadlineRule tasks)) i k' n :=
+        (isLive_congr tasks (produceSchedule tasks (deadlineRule tasks)) i k' n).mp hliveLO
+      have hk := request_window_unique tasks i n k' k ⟨hlive.1, hlive.2.1⟩ ⟨hrel, hd⟩
+      subst k'
+      have hC := hlive.2.2
+      rw [receivedWork, min_eq_left hn] at hC
+      exact (Finset.card_insert_le _ _).trans hC
+    · exact ih hn
 
 private theorem overflow_mem_inside {ι : Type*} [Fintype ι] [LinearOrder ι]
     [DecidableEq ι] (tasks : TaskSet ι) (T : ℕ) (i : ι) (k : ℕ)
