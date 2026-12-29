@@ -732,90 +732,6 @@ private theorem val_add_eq_left' {a b : ℚ} (ha : a ≠ 0)
 
 end PadicHelpers
 
-private theorem nat_sq_of_even_padicValNat :
-    ∀ n : ℕ, n ≠ 0 → (∀ p : ℕ, p.Prime → Even (padicValNat p n)) → ∃ m : ℕ, n = m ^ 2 := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro hn h
-    rcases eq_or_ne n 1 with rfl | hn1
-    · exact ⟨1, by norm_num⟩
-    obtain ⟨p, hp, hpn⟩ := Nat.exists_prime_and_dvd hn1
-    haveI : Fact p.Prime := ⟨hp⟩
-    have hval1 : 1 ≤ padicValNat p n := by
-      rw [Nat.padicValNat_def]; exact one_le_multiplicity_of_dvd hn hpn
-    have hval2 : 2 ≤ padicValNat p n := by
-      obtain ⟨r, hr⟩ := h p hp
-      omega
-    obtain ⟨k, hk⟩ := (multiplicity_dvd_iff_le (n := 2) hn).mpr (Nat.padicValNat_def ▸ hval2)
-    have hk0 : k ≠ 0 := by rintro rfl; exact hn (by rw [hk, mul_zero])
-    have hp0 : p ^ 2 ≠ 0 := pow_ne_zero 2 hp.ne_zero
-    have hklt : k < n := by
-      have h4 : 4 * k ≤ p ^ 2 * k :=
-        Nat.mul_le_mul (by nlinarith [hp.two_le]) (le_refl k)
-      omega
-    have hkval : ∀ r : ℕ, r.Prime → Even (padicValNat r k) := by
-      intro r hr
-      haveI : Fact r.Prime := ⟨hr⟩
-      have hsum : padicValNat r n = padicValNat r (p ^ 2) + padicValNat r k := by
-        simp only [Nat.padicValNat_def]; rw [hk]; exact Nat.multiplicity_mul hp0 hk0
-      rcases eq_or_ne r p with rfl | hrp
-      · rw [Nat.padicValNat_def (n := r ^ 2), Nat.multiplicity_prime_pow] at hsum
-        obtain ⟨s, hs⟩ := h r hr
-        exact ⟨s - 1, by omega⟩
-      · rw [Nat.padicValNat_def (n := p ^ 2), Nat.multiplicity_pow, multiplicity_primes hrp,
-          mul_zero, zero_add] at hsum
-        rw [← hsum]; exact h r hr
-    obtain ⟨m, hm⟩ := ih k hklt hk0 hkval
-    exact ⟨p * m, by rw [hk, hm]; ring⟩
-
-private theorem exists_sq_of_even_padicValRat_of_pos {a : ℚ} (ha : 0 < a)
-    (h : ∀ p : ℕ, p.Prime → Even (padicValRat p a)) : ∃ c : ℚ, c ≠ 0 ∧ a = c ^ 2 := by
-  have hnum : (0 : ℤ) < a.num := Rat.num_pos.mpr ha
-  have hden : a.den ≠ 0 := a.den_nz
-  have hnumabs : a.num.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hnum.ne'
-  have hkey : ∀ p : ℕ, p.Prime →
-      Even (padicValNat p a.num.natAbs) ∧ Even (padicValNat p a.den) := by
-    intro p hp
-    haveI : Fact p.Prime := ⟨hp⟩
-    have hval : padicValRat p a =
-        (padicValNat p a.num.natAbs : ℤ) - (padicValNat p a.den : ℤ) := by
-      rw [padicValRat_def, padicValInt, Nat.padicValNat_def, Nat.padicValNat_def]
-    have heven := h p hp
-    rw [hval] at heven
-    have hcop : ¬ (p ∣ a.num.natAbs ∧ p ∣ a.den) := by
-      rintro ⟨h1, h2⟩
-      have hgcd : Nat.gcd a.num.natAbs a.den = 1 := a.reduced
-      exact hp.ne_one (Nat.dvd_one.mp (hgcd ▸ Nat.dvd_gcd h1 h2))
-    rw [Int.even_sub] at heven
-    rcases not_and_or.mp hcop with h1 | h1
-    · have hz : padicValNat p a.num.natAbs = 0 :=
-        Nat.padicValNat_def.trans (multiplicity_eq_zero_of_not_dvd h1)
-      refine ⟨by rw [hz]; exact Even.zero, ?_⟩
-      have : Even ((padicValNat p a.den : ℤ)) := heven.mp (by rw [hz]; exact Even.zero)
-      exact_mod_cast this
-    · have hz : padicValNat p a.den = 0 :=
-        Nat.padicValNat_def.trans (multiplicity_eq_zero_of_not_dvd h1)
-      refine ⟨?_, by rw [hz]; exact Even.zero⟩
-      have : Even ((padicValNat p a.num.natAbs : ℤ)) := heven.mpr (by rw [hz]; exact Even.zero)
-      exact_mod_cast this
-  obtain ⟨s, hs⟩ := nat_sq_of_even_padicValNat a.num.natAbs hnumabs fun p hp => (hkey p hp).1
-  obtain ⟨t, ht⟩ := nat_sq_of_even_padicValNat a.den hden fun p hp => (hkey p hp).2
-  have hs0 : (s : ℚ) ≠ 0 := by
-    simp only [ne_eq, Nat.cast_eq_zero]
-    rintro rfl
-    exact hnumabs (by rw [hs]; norm_num)
-  have ht0 : (t : ℚ) ≠ 0 := by
-    simp only [ne_eq, Nat.cast_eq_zero]
-    rintro rfl
-    exact hden (by rw [ht]; norm_num)
-  refine ⟨(s : ℚ) / (t : ℚ), div_ne_zero hs0 ht0, ?_⟩
-  have hnum' : (a.num : ℚ) = (s : ℚ) ^ 2 := by
-    have hcast : (a.num.natAbs : ℤ) = a.num := Int.natAbs_of_nonneg hnum.le
-    rw [← hcast, hs]; push_cast; ring
-  have hden' : (a.den : ℚ) = (t : ℚ) ^ 2 := by rw [ht]; push_cast; ring
-  rw [div_pow, ← hnum', ← hden', Rat.num_div_den]
-
 private def sgn (a : ℚ) : ℤ := if 0 < a then 1 else -1
 
 private noncomputable def vparity (q : ℕ) (a : ℚ) : ℕ := (padicValRat q a % 2).toNat
@@ -924,7 +840,9 @@ private theorem isSqClass_canonRep {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a :
         omega
       · rw [ite_eq_right hr2, ite_eq_right hrp]
         simpa using h r hrr hr2 hrp
-  obtain ⟨c, hc, hc2⟩ := exists_sq_of_even_padicValRat_of_pos hquot_pos hquot_even
+  obtain ⟨c, hc2⟩ :=
+    (Rat.isSquare_iff_even_factorization.mpr ⟨hquot_pos.le, hquot_even⟩).exists_sq
+  have hc : c ≠ 0 := fun h => hquot_pos.ne' (hc2.trans (by simp [h]))
   exact ⟨c, hc, by linear_combination (div_eq_iff hd0).mp hc2⟩
 
 private theorem support_sixteen {q : ℕ} (hq : q.Prime) (h2 : q ≠ 2) : ¬ q ∣ 16 := fun h =>
