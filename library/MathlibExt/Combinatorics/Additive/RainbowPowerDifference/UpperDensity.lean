@@ -188,11 +188,6 @@ private lemma rainbow_of_quarter_excess (k : ℕ) (c : ℕ → Fin 3)
     have hl : (n : ℝ) + M < 4 * ((Icc 1 n).filter fun x => c x = e).card := by
       linarith [hn e]
     exact_mod_cast hl
-  have hc (e : Fin 3) : ∃ i, 0 < i ∧ c i = e := by
-    obtain ⟨n, hn⟩ := hd 0
-    have he := hn e
-    obtain ⟨i, hi⟩ := card_pos.mp (show 0 < ((Icc 1 n).filter fun x => c x = e).card by omega)
-    exact ⟨i, (mem_Icc.mp (mem_filter.mp hi).1).1, (mem_filter.mp hi).2⟩
   have hcolors : ∃ B G : Fin 3, c 1 ≠ B ∧ c 1 ≠ G ∧ B ≠ G := by
     generalize c 1 = R
     revert R
@@ -202,7 +197,7 @@ private lemma rainbow_of_quarter_excess (k : ℕ) (c : ℕ → Fin 3)
   obtain ⟨j, hj, hcj, hcj'⟩ := consecutive_of_excess hrf hG hB hne.symm hd
   apply h
   exact exists_rainbow_powDiff_of_coprime_pairs' k c 4 (by decide) (by simpa using hexcess)
-    (c 1) B G hB hG hne (color_one_dominant_of_rainbowFree_powDiff 3 k c hc hrf)
+    (c 1) B G hB hG hne (color_one_dominant_of_rainbowFree_powDiff 3 k c hrf)
     ⟨i, i + 1, hi, by omega, Nat.coprime_self_add_right.mpr (by simp), hci, hci'⟩
     ⟨j, j + 1, hj, by omega, Nat.coprime_self_add_right.mpr (by simp), hcj, hcj'⟩
 
