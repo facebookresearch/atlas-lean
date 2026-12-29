@@ -13,6 +13,7 @@ public import Mathlib.Data.List.Rotate
 public import Mathlib.Data.List.Sort
 public import Mathlib.Data.List.Infix
 public import Mathlib.Order.WithBot
+import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # The Burrows–Wheeler transform, its inversion, and FM-index backward search
@@ -396,41 +397,15 @@ private theorem countP_or_disjoint {α : Type*} (L : List α) (p q : α → Bool
     rw [List.countP_cons, List.countP_cons, List.countP_cons, ih ht]
     cases hp : p a <;> cases hq : q a <;> simp_all <;> omega
 
-private theorem count_interval (n sp ep : ℕ) (hsp : sp ≤ ep) (hep : ep ≤ n) :
+-- Backward search supplies ordered endpoints, but `Nat.card_Ico` also covers `ep < sp`.
+private theorem count_interval (n sp ep : ℕ) (_hsp : sp ≤ ep) (hep : ep ≤ n) :
     (List.range n).countP (fun r => sp ≤ r ∧ r < ep) = ep - sp := by
-  induction n generalizing ep sp with
-  | zero =>
-    have : ep = 0 := by omega
-    subst ep
-    simp
-  | succ n ih =>
-    by_cases he : ep ≤ n
-    · rw [List.range_succ, List.countP_append, ih sp ep hsp he]
-      simp only [List.countP_singleton]
-      have hn : ¬(sp ≤ n ∧ n < ep) := by omega
-      simp [hn]
-    · have heq : ep = n + 1 := by omega
-      subst ep
-      by_cases hs : sp ≤ n
-      · rw [List.range_succ, List.countP_append]
-        have hc : (List.range n).countP (fun r => sp ≤ r ∧ r < n + 1) =
-            (List.range n).countP (fun r => sp ≤ r ∧ r < n) := by
-          apply List.countP_congr
-          intro r hr
-          have := List.mem_range.mp hr
-          simp only [decide_eq_true_eq]
-          omega
-        rw [hc, ih sp n hs (by omega)]
-        simp [hs]
-        omega
-      · have : sp = n + 1 := by omega
-        subst sp
-        rw [List.countP_eq_zero.mpr]
-        · simp
-        · intro r hr
-          have := List.mem_range.mp hr
-          simp only [Bool.not_eq_true, decide_eq_false_iff_not]
-          omega
+  rw [← List.Nodup.card_eq_countP (P := fun r => sp ≤ r ∧ r < ep) List.nodup_range,
+    ← Nat.card_Ico]
+  apply congrArg Finset.card
+  ext r
+  simp only [Finset.mem_filter, List.mem_toFinset, List.mem_range, Finset.mem_Ico]
+  exact and_iff_right_of_imp fun h => h.2.trans_le hep
 
 private theorem map_range_getD {α : Type*} (L : List α) (d : α) :
     (List.range L.length).map (fun r => L.getD r d) = L := by
@@ -605,21 +580,11 @@ private theorem rank_strict {α : Type*} [LinearOrder α] (L : List (WithBot α)
 private theorem countLess_mono_block {α : Type*} [LinearOrder α]
     (L : List (WithBot α)) (a b : WithBot α) (hab : a < b) :
     countLess L a + L.count a ≤ countLess L b := by
-  induction L with
-  | nil => simp [countLess]
-  | cons c L ih =>
-    simp only [countLess, List.countP_cons, List.count_cons] at *
-    by_cases hca : c < a
-    · have hcb : c < b := lt_trans hca hab
-      have hne : c ≠ a := ne_of_lt hca
-      simp [hca, hcb, hne] at *
-      omega
-    · by_cases he : c = a
-      · subst c
-        simp [hab] at *
-        omega
-      · simp [hca, he] at *
-        split <;> omega
+  rw [countLess, countLess, List.count_eq_countP, ← countP_or_disjoint]
+  · apply List.countP_mono_left
+    simp only [Bool.or_eq_true, decide_eq_true_eq, beq_iff_eq, ← le_iff_lt_or_eq]
+    exact fun _ _ h => h.trans_lt hab
+  · exact fun _ _ h => (of_decide_eq_true h.1).ne (eq_of_beq h.2)
 
 private theorem lf_interval {α : Type*} [LinearOrder α] (L : List (WithBot α))
     (r : ℕ) (hr : r < L.length) (c : WithBot α) (sp ep : ℕ) :
