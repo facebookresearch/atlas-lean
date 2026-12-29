@@ -1050,103 +1050,38 @@ lemma crr_boxEdge_one_flank_interior {n : Int} {f g : Site 2}
   rw [mem_rect, mem_rect]
   rcases crr_boxInteriorEdge_bounds hfg h with h | h | h | h <;> omega
 
+/-- Lattice neighbours outside `[0, n - 1]²` are adjacent in the face region of `[0, n]²`. -/
+private lemma crr_whb_box_adj_of_outside {n : Int} {f g : Site 2}
+    (hfg : (hypercubicLattice 2).Adj f g)
+    (hf : f ∉ rect 0 (n - 1) 0 (n - 1)) (hg : g ∉ rect 0 (n - 1) 0 (n - 1)) :
+    (whb_faceRegion (imageGraph (crr_boxPlanar n))).Adj f g := by
+  refine ⟨hfg, fun he => ?_⟩
+  obtain ⟨p, q, hpq, _⟩ := sharedPrimalEdge_isLatticeEdge hfg
+  rw [hpq] at he
+  have hint : crc2_IsBoxInteriorEdge n f g :=
+    ⟨p, q, hpq, crr_boxImage_edge_endpoint_mem he (Sym2.mem_mk_left p q),
+      crr_boxImage_edge_endpoint_mem he (Sym2.mem_mk_right p q)⟩
+  exact (crr_boxEdge_one_flank_interior hfg hint).elim hf hg
+
 lemma crr_whb_box_adj_leftLine {n : Int} {f g : Site 2}
     (hfg : (hypercubicLattice 2).Adj f g) (hf : f 0 = -1) (hg : g 0 = -1) :
     (whb_faceRegion (imageGraph (crr_boxPlanar n))).Adj f g := by
-  refine ⟨hfg, ?_⟩
-  intro he
-  let a := f 0
-  let b := f 1
-  have hfeq : f = ![a, b] := by funext i; fin_cases i <;> simp [a, b]
-  rcases crr_face_nbr_cases a b g (hfeq ▸ hfg) with rfl | rfl | rfl | rfl
-  · simp only [Matrix.cons_val_zero] at hf hg; omega
-  · simp only [Matrix.cons_val_zero] at hf hg; omega
-  · rw [hfeq, sharedPrimalEdge_top] at he
-    have hz := crr_boxImage_edge_endpoint_mem he
-      (Sym2.mem_mk_left (faceCorner01 a b) (faceCorner11 a b))
-    rw [mem_rect] at hz
-    simp only [faceCorner01, Matrix.cons_val_zero] at hz
-    omega
-  · rw [hfeq, sharedPrimalEdge_bottom] at he
-    have hz := crr_boxImage_edge_endpoint_mem he
-      (Sym2.mem_mk_left (faceCorner00 a b) (faceCorner10 a b))
-    rw [mem_rect] at hz
-    simp only [faceCorner00, Matrix.cons_val_zero] at hz
-    omega
+  apply crr_whb_box_adj_of_outside hfg <;> rw [mem_rect] <;> omega
 
 lemma crr_whb_box_adj_rightLine {n : Int} {f g : Site 2}
     (hfg : (hypercubicLattice 2).Adj f g) (hf : f 0 = n) (hg : g 0 = n) :
     (whb_faceRegion (imageGraph (crr_boxPlanar n))).Adj f g := by
-  refine ⟨hfg, ?_⟩
-  intro he
-  let a := f 0
-  let b := f 1
-  have hfeq : f = ![a, b] := by funext i; fin_cases i <;> simp [a, b]
-  rcases crr_face_nbr_cases a b g (hfeq ▸ hfg) with rfl | rfl | rfl | rfl
-  · simp only [Matrix.cons_val_zero] at hf hg; omega
-  · simp only [Matrix.cons_val_zero] at hf hg; omega
-  · rw [hfeq, sharedPrimalEdge_top] at he
-    have hz := crr_boxImage_edge_endpoint_mem he
-      (Sym2.mem_mk_right (faceCorner01 a b) (faceCorner11 a b))
-    rw [mem_rect] at hz
-    simp only [faceCorner11, Matrix.cons_val_zero] at hz
-    omega
-  · rw [hfeq, sharedPrimalEdge_bottom] at he
-    have hz := crr_boxImage_edge_endpoint_mem he
-      (Sym2.mem_mk_right (faceCorner00 a b) (faceCorner10 a b))
-    rw [mem_rect] at hz
-    simp only [faceCorner10, Matrix.cons_val_zero] at hz
-    omega
+  apply crr_whb_box_adj_of_outside hfg <;> rw [mem_rect] <;> omega
 
 lemma crr_whb_box_adj_bottomLine {n : Int} {f g : Site 2}
     (hfg : (hypercubicLattice 2).Adj f g) (hf : f 1 = -1) (hg : g 1 = -1) :
     (whb_faceRegion (imageGraph (crr_boxPlanar n))).Adj f g := by
-  refine ⟨hfg, ?_⟩
-  intro he
-  let a := f 0
-  let b := f 1
-  have hbline : b = -1 := by simpa [b] using hf
-  have hfeq : f = ![a, b] := by funext i; fin_cases i <;> simp [a, b]
-  rcases crr_face_nbr_cases a b g (hfeq ▸ hfg) with rfl | rfl | rfl | rfl
-  · rw [hfeq, sharedPrimalEdge_right] at he
-    have hz := crr_boxImage_edge_endpoint_mem he
-      (Sym2.mem_mk_left (faceCorner10 a b) (faceCorner11 a b))
-    rw [mem_rect] at hz
-    simp only [faceCorner10, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hz
-    omega
-  · rw [hfeq, sharedPrimalEdge_left] at he
-    have hz := crr_boxImage_edge_endpoint_mem he
-      (Sym2.mem_mk_left (faceCorner00 a b) (faceCorner01 a b))
-    rw [mem_rect] at hz
-    simp only [faceCorner00, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hz
-    omega
-  · simp only [Matrix.cons_val_one, Matrix.cons_val_fin_one] at hg; omega
-  · simp only [Matrix.cons_val_one, Matrix.cons_val_fin_one] at hg; omega
+  apply crr_whb_box_adj_of_outside hfg <;> rw [mem_rect] <;> omega
 
 lemma crr_whb_box_adj_topLine {n : Int} {f g : Site 2}
     (hfg : (hypercubicLattice 2).Adj f g) (hf : f 1 = n) (hg : g 1 = n) :
     (whb_faceRegion (imageGraph (crr_boxPlanar n))).Adj f g := by
-  refine ⟨hfg, ?_⟩
-  intro he
-  let a := f 0
-  let b := f 1
-  have hbline : b = n := by simpa [b] using hf
-  have hfeq : f = ![a, b] := by funext i; fin_cases i <;> simp [a, b]
-  rcases crr_face_nbr_cases a b g (hfeq ▸ hfg) with rfl | rfl | rfl | rfl
-  · rw [hfeq, sharedPrimalEdge_right] at he
-    have hz := crr_boxImage_edge_endpoint_mem he
-      (Sym2.mem_mk_right (faceCorner10 a b) (faceCorner11 a b))
-    rw [mem_rect] at hz
-    simp only [faceCorner11, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hz
-    omega
-  · rw [hfeq, sharedPrimalEdge_left] at he
-    have hz := crr_boxImage_edge_endpoint_mem he
-      (Sym2.mem_mk_right (faceCorner00 a b) (faceCorner01 a b))
-    rw [mem_rect] at hz
-    simp only [faceCorner01, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hz
-    omega
-  · simp only [Matrix.cons_val_one, Matrix.cons_val_fin_one] at hg; omega
-  · simp only [Matrix.cons_val_one, Matrix.cons_val_fin_one] at hg; omega
+  apply crr_whb_box_adj_of_outside hfg <;> rw [mem_rect] <;> omega
 
 /-- A lattice walk is, after transfer, a walk in the face region of the box `crr_boxPlanar n`,
 provided every vertex of the walk satisfies `L` and any two lattice-adjacent sites satisfying `L`
