@@ -16,6 +16,7 @@ Decidability and complexity of satisfiability for string constraints from loop-f
 - [Straight-line replaceAll with regular patterns is in EXPSPACE](straight-line-replaceall-with-regular-patterns-is-in-expspace.md)
 - [PSPACE fragments of straight-line replaceAll](pspace-fragments-of-straight-line-replaceall.md)
 - [replaceAll with length constraints is undecidable](replaceall-with-length-constraints-is-undecidable.md)
+- [Polynomial equations over the natural numbers reduce to replaceAll with one length, character or indexOf test](natural-polynomial-equations-reduce-to-replaceall-with-one-length-test.md)
 - [Backward propagation decides path feasibility](backward-propagation-decides-path-feasibility.md)
 - [Two-way finite transducers](two-way-finite-transducers.md)
 - [Pre-images of regular languages under two-way transducers are regular](pre-images-under-two-way-transducers-are-regular.md)

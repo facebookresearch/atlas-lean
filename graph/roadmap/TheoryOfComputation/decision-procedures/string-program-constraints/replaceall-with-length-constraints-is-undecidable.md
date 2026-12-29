@@ -24,14 +24,10 @@ By contrast, length and letter-count constraints keep [straight-line transducer 
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-
-## Expansion
-
-This node still needs its proof broken down; the source proofs (Appendix G) have these parts.
-
-Part 1 reduces Hilbert's tenth problem in the form: do two polynomials $f, g$ with natural coefficients agree at some point of $\mathbb{N}^n$? (Undecidable by the DPRM theorem, moving negative coefficients to the other side.) Represent $k \in \mathbb{N}$ by the word $a^k$ over the one-letter alphabet $\{a\}$, with source variables $x_1, \dots, x_n \in a^*$. Addition is concatenation, multiplication of the numbers held by $x$ and $y$ is $\mathrm{replaceAll}(x, a, y)$, and constants are constant words, so straight-line formulas compute $y_f = a^{f(x)}$ and $y_g = a^{g(x)}$ sharing only source variables; concatenation is then expressed by replaceAll at the cost of two fresh letters, which do not survive in $y_f, y_g$. The equation $|y_f| = |y_g|$ (equivalently $|y_f|_a = |y_g|_a$) holds iff $f(x) = g(x)$.
-
-Part 2 encodes $|y_f| = |y_g|$ from part 1: with a fresh letter $\sharp$, $z_f = y_f \sharp$ and $z_g = y_g \sharp$, the character constraint $z_f[n] = \sharp[1] \wedge z_g[n] = \sharp[1]$ forces equal lengths (using atom-level falsity at invalid positions); and over a one-letter alphabet $|x| = |y|$ iff $1 = \mathrm{IndexOf}(x, y) \wedge 1 = \mathrm{IndexOf}(y, x)$.
+- [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md)
+- [Polynomial equations over the natural numbers reduce to replaceAll with one length, character or indexOf test](natural-polynomial-equations-reduce-to-replaceall-with-one-length-test.md)
+- [Mapping reductions are computed by multi-stack machines](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
