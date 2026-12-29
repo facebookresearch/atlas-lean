@@ -14,8 +14,8 @@ import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import Mathlib.Algebra.BigOperators.Fin
 import CSLibExt.Computability.Complexity.Karp.PartitionMembership
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import Mathlib.Data.List.Chain
 import Mathlib.Data.List.GetD
@@ -33,31 +33,32 @@ namespace MetaMathlibExt.Complexity.NPComplete.PathConstrainedNetworkFlow
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
 open Cslib.Complexity PolynomialEncoding FrameLoop PolyRaw
+open BinaryNatGcd (raw_natAdd raw_getD)
 open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (IsFeasibleFlow)
 
 private abbrev Input := PathConstrainedNetworkFlowInstance
-private abbrev Edge := ℕ × ℕ
-private abbrev Bits := List Bool
+public abbrev Edge := ℕ × ℕ
+public abbrev Bits := List Bool
 private abbrev paths (i : Input) := i.2.2.2.2.1
 private abbrev source (i : Input) := i.2.2.1
 private abbrev sink (i : Input) := i.2.2.2.1
 private abbrev need (i : Input) := i.2.2.2.2.2
-private abbrev steps (p : List ℕ) := p.zip p.tail
+public abbrev steps (p : List ℕ) := p.zip p.tail
 
 /-! ### Sparse flow conditions -/
 
-private theorem zip_eq (p : List ℕ) : steps p = p.dropLast.zip p.tail := by
+public theorem zip_eq (p : List ℕ) : steps p = p.dropLast.zip p.tail := by
   apply List.ext_getElem
   · simp [steps]
   · intro j hj hk
     simp [steps, List.getElem_zip, List.getElem_dropLast]
 
-private theorem chain_iff (p : List ℕ) (E : List Edge) :
+public theorem chain_iff (p : List ℕ) (E : List Edge) :
     (p.IsChain fun u v => (u, v) ∈ E) ↔ ∀ a ∈ steps p, a ∈ E := by
   rw [List.isChain_iff_forall₂, List.forall₂_iff_zip, zip_eq]
   simp [Prod.forall]
 
-private theorem path_iff (p : List ℕ) (E : List Edge) :
+public theorem path_iff (p : List ℕ) (E : List Edge) :
     (∃ a b, DirectedTwoDisjointConnectingPaths.IsDirectedPath E a b p) ↔
       0 < p.length ∧ p.Nodup ∧ ∀ e ∈ steps p, e ∈ E := by
   simp only [DirectedTwoDisjointConnectingPaths.IsDirectedPath, chain_iff]
@@ -201,19 +202,19 @@ private theorem feasible_iff {i : Input} (hi : WellFormed i) :
 section
 variable {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
 
-private def Check (P : A → Prop) : Prop :=
+@[expose] public def Check (P : A → Prop) : Prop :=
   ∃ f : A → Bool, PolyRaw f ∧ ∀ a, f a = true ↔ P a
 
-private theorem Check.congr {P Q : A → Prop} (h : Check P) (e : ∀ a, P a ↔ Q a) : Check Q :=
+public theorem Check.congr {P Q : A → Prop} (h : Check P) (e : ∀ a, P a ↔ Q a) : Check Q :=
   (funext fun a => propext (e a) : P = Q) ▸ h
 
-private theorem Check.and {P Q : A → Prop} (hp : Check P) (hq : Check Q) :
+public theorem Check.and {P Q : A → Prop} (hp : Check P) (hq : Check Q) :
     Check fun a => P a ∧ Q a := by
   obtain ⟨_, h, e⟩ := hp
   obtain ⟨_, k, d⟩ := hq
   exact ⟨_, boolOp Bool.and h k, fun a => by rw [Bool.and_eq_true, e, d]⟩
 
-private theorem Check.not {P : A → Prop} (hp : Check P) : Check fun a => ¬P a := by
+public theorem Check.not {P : A → Prop} (hp : Check P) : Check fun a => ¬P a := by
   obtain ⟨_, h, e⟩ := hp
   exact ⟨_, h.ite (const false) (const true), fun a => by simp [← e a]⟩
 
@@ -221,32 +222,29 @@ private theorem Check.imp {P Q : A → Prop} (hp : Check P) (hq : Check Q) :
     Check fun a => P a → Q a :=
   (hp.and hq.not).not.congr fun _ => by tauto
 
-private theorem Check.branch {P : A → Prop} [DecidablePred P] {f g : A → B}
+public theorem Check.branch {P : A → Prop} [DecidablePred P] {f g : A → B}
     (hp : Check P) (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw fun a => if P a then f a else g a := by
   obtain ⟨_, h, e⟩ := hp
   exact (h.ite hf hg).congr fun a => by simp only [e]
 
-private theorem eqTest {f g : A → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
+public theorem eqTest {f g : A → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     Check fun a => f a = g a :=
   ⟨_, (hf.pair hg).comp natEq, fun _ => by simp⟩
 
-private theorem ltTest {f g : A → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
+public theorem ltTest {f g : A → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     Check fun a => f a < g a :=
   ⟨_, (hf.pair hg).comp natLt, fun _ => by simp⟩
 
-private theorem leTest {f g : A → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
+public theorem leTest {f g : A → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     Check fun a => f a ≤ g a := (ltTest hg hf).not.congr fun _ => not_lt
-
-private theorem addRaw : PolyRaw fun p : ℕ × ℕ => p.1 + p.2 :=
-  ⟨_, polyEncodeAdd polyFirstFrame polyAfterFrame, fun p => by simp [encode_prod]⟩
 
 private theorem sumRaw : PolyRaw fun l : List ℕ => l.sum := by
   refine ⟨_, Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame, ?_⟩
   intro l
   simp [Partition.reduceToSubsetSum, Karp.encodeSS]
 
-private theorem allTest {L : A → List B} {P : A → B → Prop} (hl : PolyRaw L)
+public theorem allTest {L : A → List B} {P : A → B → Prop} (hl : PolyRaw L)
     (hp : Check fun z : A × B => P z.1 z.2) : Check fun a => ∀ b ∈ L a, P a b := by
   classical
   have h := hl.listFlatMap (f := fun a b => if P a b then [] else [(0 : ℕ)])
@@ -259,28 +257,17 @@ private theorem tailRaw : PolyRaw fun l : List B => l.tail := by
   refine ⟨_, polyAfterFrame, fun l => ?_⟩
   cases l <;> simp [encode_cons, encode_nil]
 
-private theorem getRaw (b : B) : PolyRaw fun p : List B × ℕ => p.1.getD p.2 b := by
-  have hh : PolyRaw fun l : List B => (l ++ [b]).headD b := by
-    obtain ⟨_, h, e⟩ := (PolyRaw.id (α := List B)).append (const [b])
-    refine ⟨_, h.comp polyFirstFrame, fun l => ?_⟩
-    simp only [Function.comp_apply, e]
-    cases l <;> simp [encode_cons]
-  refine (dropTakeOne.comp hh).congr fun p => ?_
-  have e : (p.1.drop p.2)[0]? = p.1[p.2]? := by simp
-  rw [List.getD_eq_getElem?_getD, ← e]
-  cases p.1.drop p.2 <;> simp
+public theorem stepsRaw : PolyRaw steps := (PolyRaw.id.pair tailRaw).comp zip
 
-private theorem stepsRaw : PolyRaw steps := (PolyRaw.id.pair tailRaw).comp zip
-
-private theorem dropLastRaw : PolyRaw (List.dropLast : List ℕ → List ℕ) := by
+public theorem dropLastRaw : PolyRaw (List.dropLast : List ℕ → List ℕ) := by
   refine (stepsRaw.listMap (f := fun _ e => e.1) (snd.comp fst)).congr fun p => ?_
   rw [zip_eq, List.map_fst_zip (by simp)]
 
-private def EqCheck (B : Type) [BitstringEncoding B] := Check fun z : B × B => z.1 = z.2
+public def EqCheck (B : Type) [BitstringEncoding B] := Check fun z : B × B => z.1 = z.2
 
-private theorem natCheck : EqCheck ℕ := eqTest fst snd
+public theorem natCheck : EqCheck ℕ := eqTest fst snd
 
-private theorem edgeCheck : EqCheck Edge :=
+public theorem edgeCheck : EqCheck Edge :=
   ((eqTest (fst.comp fst) (snd.comp fst)).and
     (eqTest (fst.comp snd) (snd.comp snd))).congr fun _ => Prod.ext_iff.symm
 
@@ -289,12 +276,12 @@ private theorem EqCheck.test (h : EqCheck B) {f g : A → B} (hf : PolyRaw f) (h
   obtain ⟨_, h, e⟩ := h
   exact ⟨_, (hf.pair hg).comp h, fun a => e (f a, g a)⟩
 
-private theorem EqCheck.mem (h : EqCheck B) {L : A → List B} {f : A → B}
+public theorem EqCheck.mem (h : EqCheck B) {L : A → List B} {f : A → B}
     (hf : PolyRaw f) (hl : PolyRaw L) : Check fun a => f a ∈ L a := by
   refine (allTest (P := fun a b => b ≠ f a) hl (h.test snd (fst.comp hf)).not).not.congr ?_
   simp
 
-private theorem EqCheck.nodup (h : EqCheck B) :
+public theorem EqCheck.nodup (h : EqCheck B) :
     Check fun l : List B => l.Nodup := by
   classical
   have ct : PolyRaw fun z : List B × B => z.1.count z.2 := by
@@ -310,12 +297,12 @@ private theorem EqCheck.nodup (h : EqCheck B) :
   exact (allTest (P := fun l b => l.count b = 1) PolyRaw.id (eqTest ct (const 1))).congr
     fun _ => List.nodup_iff_count_eq_one.symm
 
-private theorem Check.comp {P : B → Prop} (hp : Check P) {f : A → B} (hf : PolyRaw f) :
+public theorem Check.comp {P : B → Prop} (hp : Check P) {f : A → B} (hf : PolyRaw f) :
     Check fun a => P (f a) := by
   obtain ⟨_, h, e⟩ := hp
   exact ⟨_, hf.comp h, fun _ => e _⟩
 
-private theorem sumRange {L : A → List B} {f : A → ℕ → ℕ} (hl : PolyRaw L)
+public theorem sumRange {L : A → List B} {f : A → ℕ → ℕ} (hl : PolyRaw L)
     (hf : PolyRaw fun z : A × ℕ => f z.1 z.2) :
     PolyRaw fun a => ∑ j ∈ Finset.range (L a).length, f a j := by
   refine (((hl.comp rangeLength).listMap (f := f) hf).comp sumRaw).congr fun a => ?_
@@ -323,7 +310,7 @@ private theorem sumRange {L : A → List B} {f : A → ℕ → ℕ} (hl : PolyRa
 
 end
 
-private abbrev Rec := ℕ × ℕ × ℕ
+public abbrev Rec := ℕ × ℕ × ℕ
 private abbrev Cert := List ℕ
 private abbrev amounts (c : Cert) (j : ℕ) := c.getD j 0
 
@@ -374,8 +361,8 @@ private theorem totalRaw (hi : PolyRaw i) (hc : PolyRaw c) (hv : PolyRaw v)
   unfold total amounts
   refine sumRange (f := fun a j => if v a ∈ f ((paths (i a)).getD j []) then
     (c a).getD j 0 else 0) hp ?_
-  exact (natCheck.mem (fst.comp hv) ((((fst.comp hp).pair snd).comp (getRaw [])).comp hf)).branch
-    (((fst.comp hc).pair snd).comp (getRaw 0)) (const 0)
+  exact (natCheck.mem (fst.comp hv) ((((fst.comp hp).pair snd).comp (raw_getD [])).comp hf)).branch
+    (((fst.comp hc).pair snd).comp (raw_getD 0)) (const 0)
 
 private theorem flowRaw {u : A → ℕ} (hi : PolyRaw i) (hc : PolyRaw c) (hu : PolyRaw u)
     (hv : PolyRaw v) : PolyRaw fun a => pathFlow (i a) (amounts (c a)) (u a) (v a) := by
@@ -384,8 +371,8 @@ private theorem flowRaw {u : A → ℕ} (hi : PolyRaw i) (hc : PolyRaw c) (hu : 
   refine sumRange (f := fun a j => if (u a, v a) ∈ steps ((paths (i a)).getD j []) then
     (c a).getD j 0 else 0) hp ?_
   exact (edgeCheck.mem (fst.comp (hu.pair hv))
-    ((((fst.comp hp).pair snd).comp (getRaw [])).comp stepsRaw)).branch
-      (((fst.comp hc).pair snd).comp (getRaw 0)) (const 0)
+    ((((fst.comp hp).pair snd).comp (raw_getD [])).comp stepsRaw)).branch
+      (((fst.comp hc).pair snd).comp (raw_getD 0)) (const 0)
 
 private theorem balanceTest (hi : PolyRaw i) (hc : PolyRaw c) (hv : PolyRaw v) :
     Check fun a => balanced (i a) (amounts (c a)) (v a) := by
@@ -410,7 +397,7 @@ private theorem verifyTest : Check fun z : Input × Cert =>
     ∀ v ∈ p, balanced z.1 (amounts z.2) v) (hi.comp pathListRaw)
     (allTest (P := fun (z : (Input × Cert) × List ℕ) v => balanced z.1.1 (amounts z.1.2) v) snd
       (balanceTest ((fst.comp fst).comp hi) ((fst.comp fst).comp hc) snd))
-  have hv := leTest ((hr.pair (totalRaw hi hc ht dropLastRaw)).comp addRaw)
+  have hv := leTest ((hr.pair (totalRaw hi hc ht dropLastRaw)).comp raw_natAdd)
     (totalRaw hi hc ht tailRaw)
   exact (wfTest.comp hi).and (ha.and (hb.and hv))
 
@@ -895,15 +882,15 @@ private theorem routeRaw : PolyRaw fun z : List Edge × ℕ => route z.1 z.2 := 
     simp [touches]
   have hf := filterRaw (p := fun (z : List Edge × ℕ) (p : Edge × ℕ) => touches z.2 p.1) h ht
   have hs := hf.listMap (f := fun _ p => p.2) (snd.comp snd)
-  have hd := ((PolyRaw.id (α := ℕ)).pair PolyRaw.id).comp addRaw
-  have hb : PolyRaw block := ((hd.pair (const 2)).comp addRaw).cons
-    ((hd.pair (const 3)).comp addRaw).singleton
+  have hd := ((PolyRaw.id (α := ℕ)).pair PolyRaw.id).comp raw_natAdd
+  have hb : PolyRaw block := ((hd.pair (const 2)).comp raw_natAdd).cons
+    ((hd.pair (const 3)).comp raw_natAdd).singleton
   have hm := hs.listFlatMap (f := fun _ j => block j) (snd.comp hb)
   exact (const 0).cons (hm.append (const [1]))
 
 private theorem orderRaw : PolyRaw order := by
   have hl := PolyRaw.length (α := Edge)
-  exact (((hl.pair hl).comp addRaw).pair (const 2)).comp addRaw
+  exact (((hl.pair hl).comp raw_natAdd).pair (const 2)).comp raw_natAdd
 
 private theorem graphRaw : PolyRaw fun L => complete (order L) := by
   have hr := orderRaw.range (Polynomial.X + Polynomial.X + 2) (by

@@ -10,11 +10,13 @@ module
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.PathConstrainedFlowIntegralityGapDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
+import CSLibExt.Complexity.NPComplete.PathConstrainedNetworkFlow
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.Karp.PartitionMembership
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Analysis.Convex.RationalLPOptimality
 import MathlibExt.Analysis.Convex.RationalLinearFeasibilityBound
@@ -32,39 +34,15 @@ namespace MetaMathlibExt.Complexity.NPComplete.PathConstrainedFlowIntegralityGap
 open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
 open Cslib.Complexity PolynomialEncoding FrameLoop PolyRaw
 open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (IsFeasibleFlow)
-open PathConstrainedNetworkFlow (capacity pathFlow arcs)
+open PathConstrainedNetworkFlow (capacity pathFlow arcs Edge Bits steps zip_eq chain_iff path_iff)
 open scoped Matrix
 
 private abbrev Input := PathConstrainedFlowIntegralityGapInstance
-private abbrev Edge := ℕ × ℕ
-private abbrev Bits := List Bool
 private abbrev paths (i : Input) := i.2.2.2.2
 private abbrev source (i : Input) := i.2.2.1
 private abbrev sink (i : Input) := i.2.2.2.1
-private abbrev steps (p : List ℕ) := p.zip p.tail
 
 /-! ### Sparse flow conditions -/
-
-private theorem zip_eq (p : List ℕ) : steps p = p.dropLast.zip p.tail := by
-  apply List.ext_getElem
-  · simp [steps]
-  · intro j hj hk
-    simp [steps, List.getElem_zip, List.getElem_dropLast]
-
-private theorem chain_iff (p : List ℕ) (E : List Edge) :
-    (p.IsChain fun u v => (u, v) ∈ E) ↔ ∀ a ∈ steps p, a ∈ E := by
-  rw [List.isChain_iff_forall₂, List.forall₂_iff_zip, zip_eq]
-  simp [Prod.forall]
-
-private theorem path_iff (p : List ℕ) (E : List Edge) :
-    (∃ a b, DirectedTwoDisjointConnectingPaths.IsDirectedPath E a b p) ↔
-      0 < p.length ∧ p.Nodup ∧ ∀ e ∈ steps p, e ∈ E := by
-  simp only [DirectedTwoDisjointConnectingPaths.IsDirectedPath, chain_iff]
-  cases p with
-  | nil => simp
-  | cons a p =>
-    have h := List.getLast?_eq_some_getLast (l := a :: p) (by simp)
-    simp [h]
 
 private theorem path_props {i : Input} (hi : WellFormed i) {j : ℕ} (hj : j < (paths i).length) :
     let p := (paths i).getD j []
@@ -302,132 +280,10 @@ private theorem valid_at (i : Input) (q : ℕ → ℚ) :
 
 /-! ### Polynomial-time tests on canonical encodings -/
 
-section
-variable {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
+open BinaryNatGcd (raw_natAdd raw_getD)
+open PathConstrainedNetworkFlow (Check eqTest ltTest leTest allTest stepsRaw dropLastRaw
+  natCheck edgeCheck sumRange Rec)
 
-private def Check (P : A → Prop) : Prop :=
-  ∃ f : A → Bool, PolyRaw f ∧ ∀ a, f a = true ↔ P a
-
-private theorem Check.congr {P Q : A → Prop} (h : Check P) (e : ∀ a, P a ↔ Q a) : Check Q :=
-  (funext fun a => propext (e a) : P = Q) ▸ h
-
-private theorem Check.and {P Q : A → Prop} (hp : Check P) (hq : Check Q) :
-    Check fun a => P a ∧ Q a := by
-  obtain ⟨_, h, e⟩ := hp
-  obtain ⟨_, k, d⟩ := hq
-  exact ⟨_, boolOp Bool.and h k, fun a => by rw [Bool.and_eq_true, e, d]⟩
-
-private theorem Check.not {P : A → Prop} (hp : Check P) : Check fun a => ¬P a := by
-  obtain ⟨_, h, e⟩ := hp
-  exact ⟨_, h.ite (const false) (const true), fun a => by simp [← e a]⟩
-
-private theorem Check.imp {P Q : A → Prop} (hp : Check P) (hq : Check Q) :
-    Check fun a => P a → Q a :=
-  (hp.and hq.not).not.congr fun _ => by tauto
-
-private theorem Check.branch {P : A → Prop} [DecidablePred P] {f g : A → B}
-    (hp : Check P) (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => if P a then f a else g a := by
-  obtain ⟨_, h, e⟩ := hp
-  exact (h.ite hf hg).congr fun a => by simp only [e]
-
-private theorem eqTest {f g : A → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Check fun a => f a = g a :=
-  ⟨_, (hf.pair hg).comp natEq, fun _ => by simp⟩
-
-private theorem ltTest {f g : A → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Check fun a => f a < g a :=
-  ⟨_, (hf.pair hg).comp natLt, fun _ => by simp⟩
-
-private theorem leTest {f g : A → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Check fun a => f a ≤ g a := (ltTest hg hf).not.congr fun _ => not_lt
-
-private theorem addRaw : PolyRaw fun p : ℕ × ℕ => p.1 + p.2 :=
-  ⟨_, polyEncodeAdd polyFirstFrame polyAfterFrame, fun p => by simp [encode_prod]⟩
-
-private theorem sumRaw : PolyRaw fun l : List ℕ => l.sum := by
-  refine ⟨_, Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame, ?_⟩
-  intro l
-  simp [Partition.reduceToSubsetSum, Karp.encodeSS]
-
-private theorem allTest {L : A → List B} {P : A → B → Prop} (hl : PolyRaw L)
-    (hp : Check fun z : A × B => P z.1 z.2) : Check fun a => ∀ b ∈ L a, P a b := by
-  classical
-  have h := hl.listFlatMap (f := fun a b => if P a b then [] else [(0 : ℕ)])
-    (hp.branch nil (const [0]))
-  refine (eqTest (h.comp PolyRaw.length) (const 0)).congr fun a => ?_
-  rw [List.length_eq_zero_iff]
-  simp [List.flatMap_eq_nil_iff]
-
-private theorem tailRaw : PolyRaw fun l : List B => l.tail := by
-  refine ⟨_, polyAfterFrame, fun l => ?_⟩
-  cases l <;> simp [encode_cons, encode_nil]
-
-private theorem getRaw (b : B) : PolyRaw fun p : List B × ℕ => p.1.getD p.2 b := by
-  have hh : PolyRaw fun l : List B => (l ++ [b]).headD b := by
-    obtain ⟨_, h, e⟩ := (PolyRaw.id (α := List B)).append (const [b])
-    refine ⟨_, h.comp polyFirstFrame, fun l => ?_⟩
-    simp only [Function.comp_apply, e]
-    cases l <;> simp [encode_cons]
-  refine (dropTakeOne.comp hh).congr fun p => ?_
-  have e : (p.1.drop p.2)[0]? = p.1[p.2]? := by simp
-  rw [List.getD_eq_getElem?_getD, ← e]
-  cases p.1.drop p.2 <;> simp
-
-private theorem stepsRaw : PolyRaw steps := (PolyRaw.id.pair tailRaw).comp zip
-
-private theorem dropLastRaw : PolyRaw (List.dropLast : List ℕ → List ℕ) := by
-  refine (stepsRaw.listMap (f := fun _ e => e.1) (snd.comp fst)).congr fun p => ?_
-  rw [zip_eq, List.map_fst_zip (by simp)]
-
-private def EqCheck (B : Type) [BitstringEncoding B] := Check fun z : B × B => z.1 = z.2
-
-private theorem natCheck : EqCheck ℕ := eqTest fst snd
-
-private theorem edgeCheck : EqCheck Edge :=
-  ((eqTest (fst.comp fst) (snd.comp fst)).and
-    (eqTest (fst.comp snd) (snd.comp snd))).congr fun _ => Prod.ext_iff.symm
-
-private theorem EqCheck.test (h : EqCheck B) {f g : A → B} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Check fun a => f a = g a := by
-  obtain ⟨_, h, e⟩ := h
-  exact ⟨_, (hf.pair hg).comp h, fun a => e (f a, g a)⟩
-
-private theorem EqCheck.mem (h : EqCheck B) {L : A → List B} {f : A → B}
-    (hf : PolyRaw f) (hl : PolyRaw L) : Check fun a => f a ∈ L a := by
-  refine (allTest (P := fun a b => b ≠ f a) hl (h.test snd (fst.comp hf)).not).not.congr ?_
-  simp
-
-private theorem EqCheck.nodup (h : EqCheck B) :
-    Check fun l : List B => l.Nodup := by
-  classical
-  have ct : PolyRaw fun z : List B × B => z.1.count z.2 := by
-    have hm := (fst (α := List B) (β := B)).listMap
-      (f := fun z b => if b = z.2 then (1 : ℕ) else 0)
-      ((h.test snd (fst.comp snd)).branch (const 1) (const 0))
-    refine (hm.comp sumRaw).congr ?_
-    rintro ⟨l, b⟩
-    induction l with
-    | nil => rfl
-    | cons x l ih => simp only [List.map_cons, List.sum_cons, List.count_cons, beq_iff_eq, ih,
-        add_comm]
-  exact (allTest (P := fun l b => l.count b = 1) PolyRaw.id (eqTest ct (const 1))).congr
-    fun _ => List.nodup_iff_count_eq_one.symm
-
-private theorem Check.comp {P : B → Prop} (hp : Check P) {f : A → B} (hf : PolyRaw f) :
-    Check fun a => P (f a) := by
-  obtain ⟨_, h, e⟩ := hp
-  exact ⟨_, hf.comp h, fun _ => e _⟩
-
-private theorem sumRange {L : A → List B} {f : A → ℕ → ℕ} (hl : PolyRaw L)
-    (hf : PolyRaw fun z : A × ℕ => f z.1 z.2) :
-    PolyRaw fun a => ∑ j ∈ Finset.range (L a).length, f a j := by
-  refine (((hl.comp rangeLength).listMap (f := f) hf).comp sumRaw).congr fun a => ?_
-  rw [← List.sum_toFinset (f a) List.nodup_range, List.toFinset_range]
-
-end
-
-private abbrev Rec := ℕ × ℕ × ℕ
 private theorem pathListRaw : PolyRaw paths :=
   ((snd.comp snd).comp snd).comp snd
 
@@ -627,7 +483,7 @@ private theorem Signed.sub {f g : A → ℚ} (hf : Signed f) (hg : Signed g) :
     Signed fun x => f x - g x := by
   obtain ⟨a,b,ha,hb,he⟩ := hf
   obtain ⟨c,d,hc,hd,hk⟩ := hg
-  refine ⟨_, _, (ha.pair hd).comp addRaw, (hb.pair hc).comp addRaw, fun x => ?_⟩
+  refine ⟨_, _, (ha.pair hd).comp raw_natAdd, (hb.pair hc).comp raw_natAdd, fun x => ?_⟩
   simp only [he, hk, Nat.cast_add]; ring
 
 private theorem Signed.le {f g : A → ℚ} (hf : Signed f) (hg : Signed g) :
@@ -662,7 +518,7 @@ end
 
 private theorem colsRaw : PolyRaw cols := pathListRaw.comp rangeLength
 private theorem pathAtRaw : PolyRaw fun z : Input × ℕ => pathAt z.1 z.2 :=
-  ((fst.comp pathListRaw).pair snd).comp (getRaw [])
+  ((fst.comp pathListRaw).pair snd).comp (raw_getD [])
 
 private theorem capRowRaw : PolyRaw fun z : Input × Rec => capRow z.1 z.2 := by
   have ha := snd (α := Input) (β := Rec)
@@ -676,6 +532,9 @@ private theorem capRowRaw : PolyRaw fun z : Input × Rec => capRow z.1 z.2 := by
 private theorem netRowRaw : PolyRaw fun z : Input × ℕ => netRow z.1 z.2 := by
   have hp := (((fst (α := Input × ℕ) (β := ℕ)).comp fst).pair snd).comp pathAtRaw
   have hl := (fst (α := Input) (β := ℕ)).comp colsRaw
+  have tailRaw : PolyRaw fun l : List ℕ => l.tail := by
+    refine ⟨_, polyAfterFrame, fun l => ?_⟩
+    cases l <;> simp [encode_cons, encode_nil]
   have h₁ := filterRaw (A := Input × ℕ) (B := ℕ) (p := fun z j => z.2 ∈ (pathAt z.1 j).tail) hl
     (natCheck.mem (fst.comp snd) (hp.comp tailRaw))
   have h₂ := filterRaw (A := Input × ℕ) (B := ℕ) (p := fun z j => z.2 ∈ (pathAt z.1 j).dropLast) hl
@@ -720,15 +579,15 @@ private theorem verifyTest : Check fun z : Input × Cert => WellFormed z.1 ∧
       Signed fun x => linear (i x) (rat (amount (g x))) (r x) := by
     exact signedSum (f := fun x j => (coeff (r x) j : ℚ) * amount (g x) j)
       (h.comp pathListRaw) ((coeffSigned (fst.comp h'') snd).mul
-        (((fst.comp h').pair snd).comp (getRaw 0)))
+        (((fst.comp h').pair snd).comp (raw_getD 0)))
   have ha := allTest (P := fun (z : A) (r : Row) => linear z.1 (rat (amount z.2.1)) r ≤ r.2.2)
     hr ((hl (fst.comp hi) (fst.comp hg) snd).le (asRat ((snd.comp snd).comp snd)))
-  have r := (((fst (α := A) (β := ℕ)).comp hr).pair snd).comp (getRaw ([],[],0))
-  have w := (((fst (α := A) (β := ℕ)).comp hw).pair snd).comp (getRaw 0)
+  have r := (((fst (α := A) (β := ℕ)).comp hr).pair snd).comp (raw_getD ([],[],0))
+  have w := (((fst (α := A) (β := ℕ)).comp hw).pair snd).comp (raw_getD 0)
   have hu := (signedSum (f := fun (z : A) k => ((rowAt z.1 k).2.2 : ℚ) * amount z.2.2.2 k)
     hr ((asRat ((r.comp snd).comp snd)).mul w)).le ((hl hi hg ht).mul hd)
-  have r' := ((((fst (α := A × ℕ) (β := ℕ)).comp fst).comp hr).pair snd).comp (getRaw ([],[],0))
-  have w' := ((((fst (α := A × ℕ) (β := ℕ)).comp fst).comp hw).pair snd).comp (getRaw 0)
+  have r' := ((((fst (α := A × ℕ) (β := ℕ)).comp fst).comp hr).pair snd).comp (raw_getD ([],[],0))
+  have w' := ((((fst (α := A × ℕ) (β := ℕ)).comp fst).comp hw).pair snd).comp (raw_getD 0)
   have hc := allTest (P := fun (z : A) (j : ℕ) => (coeff (obj z.1) j : ℚ) * z.2.2.1 ≤
     ∑ k ∈ Finset.range (rows z.1).length, (coeff (rowAt z.1 k) j : ℚ) * amount z.2.2.2 k)
     (hi.comp colsRaw) (((coeffSigned (fst.comp ht) snd).mul (fst.comp hd)).le
@@ -881,10 +740,14 @@ private noncomputable def budgetPoly (p : Polynomial ℕ) : Polynomial ℕ :=
 private theorem bounds : ∃ p : Polynomial ℕ, ∀ {x : Bits} {i : Input}, bitDecode x = some i →
     (paths i).length ≤ p.eval x.length ∧ (rows i).length ≤ p.eval x.length ∧
     (bound i).size ≤ p.eval x.length ∧ (budget i).size ≤ p.eval x.length := by
+  have sumRaw : PolyRaw fun l : List ℕ => l.sum := by
+    refine ⟨_, Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame, ?_⟩
+    intro l
+    simp [Partition.reduceToSubsetSum, Karp.encodeSS]
   have hb : PolyRaw bound := (recordRaw.listMap (f := fun _ (a : Rec) => a.2.2)
     ((snd.comp snd).comp snd)).comp sumRaw
   have hu : PolyRaw budget := ((((pathListRaw.comp PolyRaw.length).pair hb).comp mulRaw).pair
-    hb).comp addRaw
+    hb).comp raw_natAdd
   obtain ⟨_, hc, ec⟩ := canonical
   obtain ⟨_, hd, ed⟩ := pathListRaw.pair (rowsRaw.pair (hb.pair hu))
   obtain ⟨p, hp⟩ := (hc.comp hd).length_bound
@@ -1357,7 +1220,7 @@ private theorem productRaw {A : Type} [BitstringEncoding A] {f g : A → List �
 private theorem routeRaw : PolyRaw route := by
   have hm : PolyRaw fun z : List ℕ × ℕ => 2 * z.2 := ((const 2).pair snd).comp mulRaw
   have h : PolyRaw fun z : List ℕ × ℕ => block z.2 :=
-    ((hm.pair (const 2)).comp addRaw).cons ((hm.pair (const 3)).comp addRaw).singleton
+    ((hm.pair (const 2)).comp raw_natAdd).cons ((hm.pair (const 3)).comp raw_natAdd).singleton
   exact (const 0).cons ((PolyRaw.id.listFlatMap (f := fun _ => block) h).append (const [1]))
 
 private theorem keysRaw : PolyRaw fun z : (ℕ × Edges) × Edge => keys z.1.1 z.1.2 z.2.1 z.2.2 := by
@@ -1367,7 +1230,7 @@ private theorem keysRaw : PolyRaw fun z : (ℕ × Edges) × Edge => keys z.1.1 z
   have hv := (snd (α := ℕ × Edges) (β := Edge)).comp fst
   have hk := (snd (α := ℕ × Edges) (β := Edge)).comp snd
   have hj := snd (α := A) (β := ℕ)
-  have ha := ((fst.comp he).pair hj).comp (getRaw (0,0))
+  have ha := ((fst.comp he).pair hj).comp (raw_getD (0,0))
   have hf := filterRaw (A := A) (B := ℕ) (p := fun z j => incident z.1.2 z.2.1 j)
     (he.comp rangeLength) (by
       have h := (eqTest (fst.comp hv) (ha.comp fst)).not.and
@@ -1375,7 +1238,7 @@ private theorem keysRaw : PolyRaw fun z : (ℕ × Edges) × Edge => keys z.1.1 z
       exact h.not.congr fun z => by unfold incident; tauto)
   have h3 := ((const 3).pair hj).comp mulRaw
   exact hv.cons (hf.listMap (f := fun z j => z.1.1 + 3*j + z.2.2)
-    ((((fst.comp hn).pair h3).comp addRaw).pair (fst.comp hk) |>.comp addRaw))
+    ((((fst.comp hn).pair h3).comp raw_natAdd).pair (fst.comp hk) |>.comp raw_natAdd))
 
 private def padded (z : Bits × Edges) := 4 * z.1.length
 private def make (z : Bits × Edges) := network (padded z) z.2
@@ -1386,8 +1249,8 @@ private theorem makeRaw : PolyRaw make := by
   have hn : PolyRaw padded := ((const 4).pair (fst.comp PolyRaw.length)).comp mulRaw
   have hN : PolyRaw fun z : A => order (padded z) z.2 := by
     have h3 := ((const 3).pair (he.comp PolyRaw.length)).comp mulRaw
-    have h := ((const 2).pair ((hn.pair h3).comp addRaw)).comp mulRaw
-    exact (h.pair (const 2)).comp addRaw
+    have h := ((const 2).pair ((hn.pair h3).comp raw_natAdd)).comp mulRaw
+    exact (h.pair (const 2)).comp raw_natAdd
   have lengths (z : A) : z.1.length ≤ (bitEncode z).length ∧ z.2.length ≤ (bitEncode z).length := by
     rw [encode_prod, List.length_append, length_delimit]
     have := length_le_encode_list z.1
