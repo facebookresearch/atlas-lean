@@ -54,7 +54,7 @@ def IsCournotNash (a b c₁ c₂ q₁ q₂ : ℝ) : Prop :=
 `a - 2 b q - b r - c = 0` against the rival output `r`, then `q` maximizes the profit
 `profit a b c · r` over all real outputs: indeed
 `profit a b c q r - profit a b c q' r = b (q' - q)²`. -/
-private theorem profit_le_of_foc {a b c q r : ℝ} (hb : 0 < b)
+theorem profit_le_of_foc {a b c q r : ℝ} (hb : 0 < b)
     (hFOC : a - 2 * b * q - b * r - c = 0) (q' : ℝ) :
     profit a b c q' r ≤ profit a b c q r := by
   have hlin : profit a b c q r - profit a b c q' r - b * (q' - q) ^ 2
