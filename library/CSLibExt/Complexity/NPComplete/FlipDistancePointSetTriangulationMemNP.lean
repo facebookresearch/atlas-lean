@@ -10,15 +10,15 @@ module
 
 public import CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulationDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.Diameter
 import CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.Geometry
 import CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.RawArith
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -38,8 +38,9 @@ edge lists starting at `T₁ i` and ending at `T₂ i`. The check `check i (U, S
 
 By `Internal.Diameter.exists_walk_le_sq`, every well-formed yes-instance admits a flip walk of
 length at most `min k (n * n) ≤ n * n` with `n = P.length ≤ |x|`, giving a certificate of bit
-length at most `30 * (|x| + 1) ^ 5`. The raw verifier `verify` checks `check` directly on framed
-bit strings using `FrameLoop` and `Internal.RawArith` in polynomial time.
+length at most `30 * (|x| + 1) ^ 5`. `checkPoly` combines the decoded-input tests with the
+suffix loops and integer geometry of `Internal.RawArith` to check the certificate in polynomial
+time on the actual input bits.
 
 Source:
 A. Lubiw and V. Pathak, *Flip Distance Between Two Triangulations of a Point-Set is NP-complete*,
@@ -59,8 +60,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open ConstrainedTriangulation (coord point)
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open DecodedInputTests
 open MetaMathlibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.RawArith
 open MetaMathlibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.Geometry
 open MetaMathlibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.Diameter
@@ -1005,25 +1005,6 @@ private theorem check_complete {i : FlipDistancePointSetTriangulationInstance}
 
 /-! ### Polynomial certificate size bound -/
 
-private theorem edge_list_encode_length_le (E : List (ℕ × ℕ)) (n : ℕ)
-    (hlen : E.length ≤ n * n) (h : ∀ e ∈ E, e.1 < n ∧ e.2 < n) :
-    (bitEncode E).length ≤ n * n * (6 * n + 3) := by
-  have hstep : ∀ L : List (ℕ × ℕ), (∀ e ∈ L, e.1 < n ∧ e.2 < n) →
-      (bitEncode L).length ≤ L.length * (6 * n + 3) := by
-    intro L hL
-    induction L with
-    | nil => exact Nat.zero_le _
-    | cons e L ih =>
-      have ⟨h1, h2⟩ := hL e (by simp)
-      have hs1 : e.1.size ≤ n := Nat.size_le.mpr (h1.trans Nat.lt_two_pow_self)
-      have hs2 : e.2.size ≤ n := Nat.size_le.mpr (h2.trans Nat.lt_two_pow_self)
-      have htail := ih (fun x hx => hL x (by simp [hx]))
-      change (delimit (delimit (bitEncode e.1) ++ bitEncode e.2) ++ bitEncode L).length ≤ _
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-        List.length_cons, Nat.add_mul, Nat.one_mul]
-      omega
-  exact (hstep E h).trans (Nat.mul_le_mul_right _ hlen)
-
 open Classical in
 private theorem length_certificate_le {x : List Bool}
     {i : FlipDistancePointSetTriangulationInstance}
@@ -1042,29 +1023,17 @@ private theorem length_certificate_le {x : List Bool}
   have hS_each : ∀ E ∈ walkSeq p, (bitEncode E).length ≤ n * n * (6 * n + 3) := by
     intro E hE
     obtain ⟨T, _, rfl⟩ := walkSeq_all_tri hw.2.2.2.2.2.1 p E hE
-    exact edge_list_encode_length_le (graphEdges T) n (graphEdges_length_le T)
-      fun e he => by
-        obtain ⟨h1, h2, _, _⟩ := (mem_graphEdges T).mp he
-        exact ⟨h1, h2⟩
-  have hS_len_aux : ∀ L : List (List (ℕ × ℕ)),
-      (∀ E ∈ L, (bitEncode E).length ≤ n * n * (6 * n + 3)) →
-      (bitEncode L).length ≤ L.length * (2 * (n * n * (6 * n + 3)) + 1) := by
-    intro L hL
-    induction L with
-    | nil => exact Nat.zero_le _
-    | cons E L ih =>
-      have h1 := hL E (by simp)
-      have h2 := ih (fun F hF => hL F (by simp [hF]))
-      change (delimit (bitEncode E) ++ bitEncode L).length ≤ _
-      simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
-      omega
+    refine (GraphColoring.Verification.witness_length_le (graphEdges T) n ?_).trans
+      (Nat.mul_le_mul_right _ (graphEdges_length_le T))
+    intro e he
+    obtain ⟨h1, h2, _, _⟩ := (mem_graphEdges T).mp he
+    exact ⟨h1, h2⟩
   have hS : (bitEncode (walkSeq p)).length ≤
       (n * n + 1) * (2 * (n * n * (6 * n + 3)) + 1) := by
-    have h1 := hS_len_aux (walkSeq p) hS_each
+    have h1 := Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le hS_each
     have hlen : (walkSeq p).length ≤ n * n + 1 := by rw [walkSeq_length]; omega
     exact h1.trans (Nat.mul_le_mul_right _ hlen)
-  change (delimit (bitEncode (List.range n)) ++ bitEncode (walkSeq p)).length ≤ _
-  simp only [List.length_append, length_delimit]
+  simp only [Cslib.Complexity.PolyTimeKit.length_bitEncode_prod]
   have hm : n + 1 ≤ x.length + 1 := by omega
   have hpow : (n + 1) ^ 5 ≤ (x.length + 1) ^ 5 := Nat.pow_le_pow_left hm 5
   have hbound : 2 * (n * (2 * n + 1)) + 1 +
@@ -1077,689 +1046,226 @@ private theorem length_certificate_le {x : List Bool}
     omega
   omega
 
-/-! ### Raw bit-string verifier -/
+/-! ### Polynomial-time checks on the decoded instance and certificate -/
 
-private def natEqRaw (a b : List Bool) : Bool := decide (decodeNat a = decodeNat b)
-private def natLtRaw (a b : List Bool) : Bool := decide (decodeNat a < decodeNat b)
+section Tests
 
-private def edgeEqRaw (e f : List Bool) : Bool :=
-  (natEqRaw (firstFrame e) (firstFrame f) && natEqRaw (afterFrame e) (afterFrame f)) ||
-  (natEqRaw (firstFrame e) (afterFrame f) && natEqRaw (afterFrame e) (firstFrame f))
+variable {α : Type} [BitstringEncoding α]
 
-private def hasEdgeRaw (E u v : List Bool) : Bool :=
-  anyF (fun k e => edgeEqRaw e k) (delimit u ++ v) E
+-- A suffix loop extends the input with the current entry and the rest of the list.
+private theorem checksSuffixes {β : Type} [BitstringEncoding β] {l : α → List β}
+    {Q : α → β → List β → Bool} (hl : Reads l)
+    (hQ : Checks (fun z : α × β × List β => Q z.1 z.2.1 z.2.2 = true)) :
+    Checks (fun x => listSuffixCheck (Q x) (l x) = true) := by
+  obtain ⟨L, hL, dL⟩ := hl
+  obtain ⟨P, hP, dP⟩ := hQ
+  let F (s b r : List Bool) := P (delimit s ++ (delimit b ++ r))
+  have hF : IsPolyTime fun s => F (firstFrame s) (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) :=
+    (polyPack polyFirstFrame (polyAfterFrame.comp (polyPack polyFirstFrame polyAfterFrame))).comp hP
+  refine ⟨_, polyAllSuffixes (P := F) (c := id) hF ⟨Turing.idComputableInPolyTime bitEncode⟩ hL, ?_⟩
+  intro s x hs
+  rw [allSuffixes_decode (Q := Q x) (dL hs)]
+  intro b r a rs hb hr
+  exact Bool.eq_iff_iff.mpr (dP (s := delimit s ++ (delimit b ++ r)) (x := (x, a, rs))
+    (by simp [GraphColoring.Verification.Top.decode_delimit_append, hs, hb, hr]))
 
-private def edgeInRangeRaw (N E : List Bool) : Bool :=
-  allF (fun n e =>
-    natLtRaw (firstFrame e) n && natLtRaw (afterFrame e) n &&
-      !natEqRaw (firstFrame e) (afterFrame e)) N E
+variable {E F : α → List (ℕ × ℕ)} {n : α → ℕ} {U : α → List ℕ}
+  {P : α → List ((ℕ × ℕ) × (ℕ × ℕ))} {S : α → List (List (ℕ × ℕ))}
 
-private def edgeListWFRaw (N E : List Bool) : Bool :=
-  edgeInRangeRaw N E &&
-  allSuffixes (fun _ e rest => !hasEdgeRaw rest (firstFrame e) (afterFrame e)) [] E
+private theorem checksEdgeEq {e f : α → ℕ × ℕ} (he : Reads e) (hf : Reads f) :
+    Checks (fun x => edgeEq (e x) (f x) = true) := by
+  simp only [edgeEq, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+  exact ((Checks.eq he.fst hf.fst).and (Checks.eq he.snd hf.snd)).or
+    ((Checks.eq he.fst hf.snd).and (Checks.eq he.snd hf.fst))
 
-private def edgeSetEqRaw (E E' : List Bool) : Bool :=
-  allF (fun b e => hasEdgeRaw b (firstFrame e) (afterFrame e)) E' E &&
-  allF (fun a e => hasEdgeRaw a (firstFrame e) (afterFrame e)) E E'
+private theorem checksHasEdge {u v : α → ℕ} (hE : Reads E) (hu : Reads u) (hv : Reads v) :
+    Checks (fun x => hasEdge (E x) (u x) (v x) = true) := by
+  simp only [hasEdge_iff]
+  exact (Checks.edge hE hu hv).or (Checks.edge hE hv hu)
 
-private def noCrossInnerRaw (c e₂ : List Bool) : Bool :=
-  let P := firstFrame c
-  let e₁ := afterFrame c
-  !crossesRaw (frameAt (firstFrame e₁) P) (frameAt (afterFrame e₁) P)
-    (frameAt (firstFrame e₂) P) (frameAt (afterFrame e₂) P)
+private theorem checksInRange (hn : Reads n) (hE : Reads E) :
+    Checks (fun x => edgeInRange (n x) (E x) = true) := by
+  simp only [edgeInRange, List.all_eq_true, Bool.and_eq_true, Bool.not_eq_true',
+    ← Bool.not_eq_true, decide_eq_true_eq]
+  apply Checks.all hE
+  exact ((Checks.lt Reads.self.snd.fst hn.lift).and (Checks.lt Reads.self.snd.snd hn.lift)).and
+    (Checks.eq Reads.self.snd.fst Reads.self.snd.snd).not
 
-private def noCrossRaw (P E : List Bool) : Bool :=
-  allF (fun c e₁ => allF noCrossInnerRaw (delimit (firstFrame c) ++ e₁) (afterFrame c))
-    (delimit P ++ E) E
+private theorem checksEdgeListWF (hn : Reads n) (hE : Reads E) :
+    Checks (fun x => edgeListWF (n x) (E x) = true) := by
+  simp only [edgeListWF, Bool.and_eq_true]
+  apply Checks.and (checksInRange hn hE)
+  apply checksSuffixes hE
+  simp only [Bool.not_eq_true', ← Bool.not_eq_true]
+  exact (checksHasEdge Reads.self.snd.snd Reads.self.snd.fst.fst Reads.self.snd.fst.snd).not
 
-private def maxCheckEdgeRaw (c e : List Bool) : Bool :=
-  let P := firstFrame c
-  let uv := afterFrame c
-  crossesRaw (frameAt (firstFrame uv) P) (frameAt (afterFrame uv) P)
-    (frameAt (firstFrame e) P) (frameAt (afterFrame e) P)
+private theorem checksEdgeSetEq (hE : Reads E) (hF : Reads F) :
+    Checks (fun x => edgeSetEq (E x) (F x) = true) := by
+  simp only [edgeSetEq, Bool.and_eq_true, List.all_eq_true]
+  apply Checks.and
+  · apply Checks.all hE
+    exact checksHasEdge hF.lift Reads.self.snd.fst Reads.self.snd.snd
+  · apply Checks.all hF
+    exact checksHasEdge hE.lift Reads.self.snd.fst Reads.self.snd.snd
 
-private def maxInnerRaw (c v : List Bool) : Bool :=
-  let P := firstFrame c
-  let Eu := afterFrame c
-  let E := firstFrame Eu
-  let u := afterFrame Eu
-  natEqRaw u v || hasEdgeRaw E u v ||
-    anyF maxCheckEdgeRaw (delimit P ++ (delimit u ++ v)) E
+private theorem checksFlip (hE : Reads E) (hF : Reads F) :
+    Checks (fun x => isFlipList (E x) (F x) = true) := by
+  simp only [isFlipList, List.any_eq_true, List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true,
+    Bool.not_eq_true', ← Bool.not_eq_true, and_assoc]
+  apply Checks.any hE
+  apply Checks.any hF.lift
+  apply Checks.and (checksEdgeEq Reads.self.fst.snd Reads.self.snd).not
+  apply Checks.and (checksHasEdge hF.lift.lift Reads.self.fst.snd.fst Reads.self.fst.snd.snd).not
+  apply Checks.and
+  · apply Checks.all hE.lift.lift
+    exact (checksEdgeEq Reads.self.snd Reads.self.fst.fst.snd).or
+      (checksHasEdge hF.lift.lift.lift Reads.self.snd.fst Reads.self.snd.snd)
+  · apply Checks.all hF.lift.lift
+    exact (checksEdgeEq Reads.self.snd Reads.self.fst.snd).or
+      (checksHasEdge hE.lift.lift.lift Reads.self.snd.fst Reads.self.snd.snd)
 
-private def maxRaw (P U E : List Bool) : Bool :=
-  allF (fun c u =>
-    let P' := firstFrame c
-    let UE := afterFrame c
-    let U' := firstFrame UE
-    let E' := afterFrame UE
-    allF maxInnerRaw (delimit P' ++ (delimit E' ++ u)) U')
-    (delimit P ++ (delimit U ++ E)) U
+private theorem readsHead (hS : Reads S) : Reads (fun x => (S x).headD []) := by
+  simp only [List.headD_eq_getD]
+  exact Decoded.Reads.getD hS (Reads.const 0) []
 
-private def isTriRaw (c E : List Bool) : Bool :=
-  let N := firstFrame c
-  let PU := afterFrame c
-  let P := firstFrame PU
-  let U := afterFrame PU
-  edgeInRangeRaw N E && noCrossRaw P E && maxRaw P U E
+private theorem readsLast (hS : Reads S) : Reads (fun x => (S x).getLastD []) := by
+  obtain ⟨_, hp, hd⟩ := hS
+  refine ⟨_, hp.comp polyLastFrame, ?_⟩
+  intro s x hs
+  have h := hd hs
+  dsimp only [Function.comp_apply]
+  by_cases hn : S x = []
+  · rw [hn] at h ⊢
+    rw [ListChecks.eq_nil_of_bitDecode_eq_nil h]; rfl
+  · rw [List.getLastD_eq_getLast?, List.getLast?_eq_some_getLast hn, Option.getD_some]
+    exact lastFrame_decode h hn
 
-private def isFlipInnerRaw (c f : List Bool) : Bool :=
-  let E := firstFrame c
-  let E'e := afterFrame c
-  let E' := firstFrame E'e
-  let e := afterFrame E'e
-  !edgeEqRaw e f &&
-  !hasEdgeRaw E' (firstFrame e) (afterFrame e) &&
-  allF (fun k x => edgeEqRaw x (firstFrame k) ||
-    hasEdgeRaw (afterFrame k) (firstFrame x) (afterFrame x)) (delimit e ++ E') E &&
-  allF (fun k y => edgeEqRaw y (firstFrame k) ||
-    hasEdgeRaw (afterFrame k) (firstFrame y) (afterFrame y)) (delimit f ++ E) E'
+private theorem checksSteps (hS : Reads S) : Checks (fun x => stepsFlipOk (S x) = true) := by
+  unfold stepsFlipOk
+  apply checksSuffixes hS
+  have h := (Reads.self (α := α × List (ℕ × ℕ) × List (List (ℕ × ℕ)))).snd
+  convert (Checks.lengthEq h.snd (Reads.const 0)).or (checksFlip h.fst (readsHead h.snd)) using 1
+  funext z
+  cases z.2.2 <;> simp
 
-private def isFlipRaw (E E' : List Bool) : Bool :=
-  anyF (fun c e => anyF isFlipInnerRaw (delimit (firstFrame c) ++ (delimit (afterFrame c) ++ e))
-    (afterFrame c)) (delimit E ++ E') E
+variable {a b c : α → (ℕ × ℕ) × (ℕ × ℕ)}
 
-private def ptsDistinctRaw (P : List Bool) : Bool :=
-  allSuffixes (fun _ a rest => allF (fun p q => !coordEqRaw p q) a rest) [] P
+private theorem checksCoordEq (ha : Reads a) (hb : Reads b) :
+    Checks (fun x => coordOf (a x) = coordOf (b x)) := by
+  obtain ⟨_, hp, dp⟩ := ha
+  obtain ⟨_, hq, dq⟩ := hb
+  refine ⟨_, polyCoordEq hp hq, fun h => ?_⟩
+  rw [coordEqRaw_eq (dp h) (dq h), decide_eq_true_eq]
 
-private def ptsNoCol3Raw (ab c : List Bool) : Bool :=
-  !orientZeroRaw (firstFrame ab) (afterFrame ab) c
+private theorem checksOrientZero (ha : Reads a) (hb : Reads b) (hc : Reads c) :
+    Checks (fun x => orientInt (coordOf (a x)) (coordOf (b x)) (coordOf (c x)) = 0) := by
+  obtain ⟨_, hp, dp⟩ := ha
+  obtain ⟨_, hq, dq⟩ := hb
+  obtain ⟨_, hr, dr⟩ := hc
+  refine ⟨_, polyOrientZero hp hq hr, fun h => ?_⟩
+  rw [orientZeroRaw_eq (dp h) (dq h) (dr h), decide_eq_true_eq]
 
-private def ptsNoCol2Raw (a b r₂ : List Bool) : Bool :=
-  allF ptsNoCol3Raw (delimit a ++ b) r₂
+private theorem checksDistinct (hP : Reads P) : Checks (fun x => ptsDistinct (P x) = true) := by
+  unfold ptsDistinct
+  apply checksSuffixes hP
+  simp only [List.all_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, decide_eq_true_eq]
+  apply Checks.all Reads.self.snd.snd
+  exact (checksCoordEq Reads.self.fst.snd.fst Reads.self.snd).not
 
-private def ptsNoCol1Raw (_ a r₁ : List Bool) : Bool :=
-  allSuffixes ptsNoCol2Raw a r₁
+private theorem checksNoCollinear (hP : Reads P) :
+    Checks (fun x => ptsNoCollinear (P x) = true) := by
+  unfold ptsNoCollinear
+  apply checksSuffixes hP
+  apply checksSuffixes Reads.self.snd.snd
+  simp only [List.all_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, decide_eq_true_eq]
+  apply Checks.all Reads.self.snd.snd
+  exact (checksOrientZero Reads.self.fst.fst.snd.fst Reads.self.fst.snd.fst Reads.self.snd).not
 
-private def ptsNoCollinearRaw (P : List Bool) : Bool :=
-  allSuffixes ptsNoCol1Raw [] P
+-- Reading with a default also handles out-of-range indices on malformed instances.
+private theorem checksCrossing {a b c d : α → ℕ} (hP : Reads P)
+    (ha : Reads a) (hb : Reads b) (hc : Reads c) (hd : Reads d) :
+    Checks (fun x => crossesInt (coordOf ((P x).getD (a x) ((0, 0), (0, 0))))
+      (coordOf ((P x).getD (b x) ((0, 0), (0, 0))))
+      (coordOf ((P x).getD (c x) ((0, 0), (0, 0))))
+      (coordOf ((P x).getD (d x) ((0, 0), (0, 0)))) = true) := by
+  obtain ⟨_, hA, dA⟩ := Decoded.Reads.getD hP ha ((0, 0), (0, 0))
+  obtain ⟨_, hB, dB⟩ := Decoded.Reads.getD hP hb ((0, 0), (0, 0))
+  obtain ⟨_, hC, dC⟩ := Decoded.Reads.getD hP hc ((0, 0), (0, 0))
+  obtain ⟨_, hD, dD⟩ := Decoded.Reads.getD hP hd ((0, 0), (0, 0))
+  refine ⟨_, polyCrosses hA hB hC hD, fun h => ?_⟩
+  rw [crossesRaw_eq (dA _ _ h) (dB _ _ h) (dC _ _ h) (dD _ _ h)]
 
-private def vertListOkRaw (N U : List Bool) : Bool :=
-  frameCountEq N U &&
-  allF (fun n a => natLtRaw a n) N U &&
-  allSuffixes (fun _ a rest => allF (fun x y => !natEqRaw x y) a rest) [] U
+private theorem checksTri (hn : Reads n) (hP : Reads P) (hU : Reads U) (hE : Reads E) :
+    Checks (fun x => isTriList (n x) (P x) (U x) (E x) = true) := by
+  simp only [isTriList, noCrossList, maxList, Bool.and_eq_true, Bool.or_eq_true,
+    Bool.not_eq_true', ← Bool.not_eq_true, List.all_eq_true, List.any_eq_true,
+    decide_eq_true_eq, and_assoc]
+  apply Checks.and (checksInRange hn hE)
+  apply Checks.and
+  · apply Checks.all hE
+    apply Checks.all hE.lift
+    exact (checksCrossing hP.lift.lift Reads.self.fst.snd.fst Reads.self.fst.snd.snd
+      Reads.self.snd.fst Reads.self.snd.snd).not
+  · apply Checks.all hU
+    apply Checks.all hU.lift
+    apply Checks.or ((Checks.eq Reads.self.fst.snd Reads.self.snd).or
+      (checksHasEdge hE.lift.lift Reads.self.fst.snd Reads.self.snd))
+    apply Checks.any hE.lift.lift
+    exact checksCrossing hP.lift.lift.lift Reads.self.fst.fst.snd Reads.self.fst.snd
+      Reads.self.snd.fst Reads.self.snd.snd
 
-private def stepsFlipOkRaw (S : List Bool) : Bool :=
-  allSuffixes (fun _ E rest => !frameLt [] rest || isFlipRaw E (firstFrame rest)) [] S
+private theorem checksVertices (hn : Reads n) (hU : Reads U) :
+    Checks (fun x => vertListOk (n x) (U x) = true) := by
+  simp only [vertListOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, and_assoc]
+  apply Checks.and (Checks.lengthEq hU hn)
+  apply Checks.and
+  · apply Checks.all hU
+    exact Checks.lt Reads.self.snd hn.lift
+  · apply checksSuffixes hU
+    simp only [List.all_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, decide_eq_true_eq]
+    apply Checks.all Reads.self.snd.snd
+    exact (Checks.eq Reads.self.fst.snd.fst Reads.self.snd).not
 
-private def checkRaw (x w : List Bool) : Bool :=
-  let N := firstFrame x
-  let x₁ := afterFrame x
-  let P := firstFrame x₁
-  let x₂ := afterFrame x₁
-  let E₁ := firstFrame x₂
-  let x₃ := afterFrame x₂
-  let E₂ := firstFrame x₃
-  let K := afterFrame x₃
-  let U := firstFrame w
-  let S := afterFrame w
-  frameCountEq N P &&
-  ptsDistinctRaw P &&
-  ptsNoCollinearRaw P &&
-  edgeListWFRaw N E₁ &&
-  edgeListWFRaw N E₂ &&
-  natLtRaw [] K &&
-  vertListOkRaw N U &&
-  frameLt [] S &&
-  !frameLt (addRaw K [true]) S &&
-  edgeSetEqRaw E₁ (firstFrame S) &&
-  edgeSetEqRaw E₂ (lastFrame S) &&
-  allF isTriRaw (delimit N ++ (delimit P ++ U)) S &&
-  stepsFlipOkRaw S
+end Tests
 
+private theorem checkPoly : Checks (fun z : FlipDistancePointSetTriangulationInstance ×
+    Certificate => check z.1 z.2 = true) := by
+  have h := Reads.self (α := FlipDistancePointSetTriangulationInstance × Certificate)
+  have hn := h.fst.fst
+  have hP := h.fst.snd.fst
+  have hE₁ := h.fst.snd.snd.fst
+  have hE₂ := h.fst.snd.snd.snd.fst
+  have hk := h.fst.snd.snd.snd.snd
+  have hU := h.snd.fst
+  have hS := h.snd.snd
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+    decide_eq_false_iff_not, not_lt, Nat.pos_iff_ne_zero, List.all_eq_true, and_assoc]
+  apply Checks.and (Checks.lengthEq hP hn)
+  apply Checks.and (checksDistinct hP)
+  apply Checks.and (checksNoCollinear hP)
+  apply Checks.and (checksEdgeListWF hn hE₁)
+  apply Checks.and (checksEdgeListWF hn hE₂)
+  apply Checks.and (Checks.eq hk (Reads.const 0)).not
+  apply Checks.and (checksVertices hn hU)
+  apply Checks.and (Checks.lengthEq hS (Reads.const 0)).not
+  apply Checks.and (Checks.lengthLe hS (Decoded.Reads.add hk (Reads.const 1)))
+  apply Checks.and (checksEdgeSetEq hE₁ (readsHead hS))
+  apply Checks.and (checksEdgeSetEq hE₂ (readsLast hS))
+  apply Checks.and
+  · apply Checks.all hS
+    exact checksTri hn.lift hP.lift hU.lift Reads.self.snd
+  · exact checksSteps hS
+
+-- Executable form of the decoded check on the two bit strings.
 private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := FlipDistancePointSetTriangulationInstance) q.1).isSome &&
-  (bitDecode (α := Certificate) q.2).isSome &&
-  checkRaw q.1 q.2
-
-/-! ### Correctness of raw bit-string checks -/
-
-private theorem edgeEqRaw_eq {p q : List Bool} {e f : ℕ × ℕ}
-    (hp : bitDecode p = some e) (hq : bitDecode q = some f) :
-    edgeEqRaw p q = edgeEq e f := by
-  obtain ⟨hp1, hp2⟩ := decode_pair_fields hp
-  obtain ⟨hq1, hq2⟩ := decode_pair_fields hq
-  simp [edgeEqRaw, edgeEq, natEqRaw, Option.some.inj hp1, Option.some.inj hp2,
-    Option.some.inj hq1, Option.some.inj hq2]
-
-private theorem hasEdgeRaw_eq {Er u v : List Bool} {E : List (ℕ × ℕ)}
-    (hE : bitDecode Er = some E) :
-    hasEdgeRaw Er u v = hasEdge E (decodeNat u) (decodeNat v) := by
-  rw [hasEdgeRaw, hasEdge, anyF_decode hE]
-  intro q e hq
-  obtain ⟨hq1, hq2⟩ := decode_pair_fields hq
-  simp [edgeEqRaw, edgeEq, natEqRaw, firstFrame_delimit, afterFrame_delimit,
-    Option.some.inj hq1, Option.some.inj hq2]
-
-private theorem edgeInRangeRaw_eq {N Er : List Bool} {E : List (ℕ × ℕ)}
-    (hE : bitDecode Er = some E) :
-    edgeInRangeRaw N Er = edgeInRange (decodeNat N) E := by
-  rw [edgeInRangeRaw, edgeInRange, allF_decode hE]
-  intro q e hq
-  obtain ⟨hq1, hq2⟩ := decode_pair_fields hq
-  simp [natLtRaw, natEqRaw, Option.some.inj hq1, Option.some.inj hq2]
-
-private theorem edgeListWFRaw_eq {N Er : List Bool} {E : List (ℕ × ℕ)}
-    (hE : bitDecode Er = some E) :
-    edgeListWFRaw N Er = edgeListWF (decodeNat N) E := by
-  rw [edgeListWFRaw, edgeListWF, edgeInRangeRaw_eq hE]
-  congr 1
-  rw [allSuffixes_decode hE]
-  intro b r e rs hb hr
-  obtain ⟨hb1, hb2⟩ := decode_pair_fields hb
-  rw [hasEdgeRaw_eq hr, Option.some.inj hb1, Option.some.inj hb2]
-
-private theorem edgeSetEqRaw_eq {Er Er' : List Bool} {E E' : List (ℕ × ℕ)}
-    (hE : bitDecode Er = some E) (hE' : bitDecode Er' = some E') :
-    edgeSetEqRaw Er Er' = edgeSetEq E E' := by
-  rw [edgeSetEqRaw, edgeSetEq]
-  congr 1
-  · rw [allF_decode hE]
-    intro q e hq
-    obtain ⟨hq1, hq2⟩ := decode_pair_fields hq
-    rw [hasEdgeRaw_eq hE', Option.some.inj hq1, Option.some.inj hq2]
-  · rw [allF_decode hE']
-    intro q e hq
-    obtain ⟨hq1, hq2⟩ := decode_pair_fields hq
-    rw [hasEdgeRaw_eq hE, Option.some.inj hq1, Option.some.inj hq2]
-
--- Member-aware `allF_decode` and `anyF_decode`.
-private theorem allF_decode_mem {α : Type} [BitstringEncoding α]
-    {P : List Bool → List Bool → Bool} {Q : α → Bool} {c x : List Bool} {as : List α}
-    (h : bitDecode (α := List α) x = some as)
-    (hPQ : ∀ b a, a ∈ as → bitDecode (α := α) b = some a → P c b = Q a) :
-    allF P c x = as.all Q := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  simp only [allF, hb]
-  clear h hb hm
-  induction hf with
-  | nil => rfl
-  | cons hba _ ih =>
-    simp [hPQ _ _ (by simp) hba, ih fun b a ha => hPQ b a (by simp [ha])]
-
-private theorem anyF_decode_mem {α : Type} [BitstringEncoding α]
-    {P : List Bool → List Bool → Bool} {Q : α → Bool} {c x : List Bool} {as : List α}
-    (h : bitDecode (α := List α) x = some as)
-    (hPQ : ∀ b a, a ∈ as → bitDecode (α := α) b = some a → P c b = Q a) :
-    anyF P c x = as.any Q := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  simp only [anyF, hb]
-  clear h hb hm
-  induction hf with
-  | nil => rfl
-  | cons hba _ ih =>
-    simp [hPQ _ _ (by simp) hba, ih fun b a ha => hPQ b a (by simp [ha])]
-
-private theorem noCrossRaw_eq' {Pr Er : List Bool} {P : List ((ℕ × ℕ) × (ℕ × ℕ))}
-    {E : List (ℕ × ℕ)} (hP : bitDecode Pr = some P) (hE : bitDecode Er = some E)
-    (hr : edgeInRange P.length E = true) :
-    noCrossRaw Pr Er = noCrossList P E := by
-  simp only [edgeInRange, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hr
-  rw [noCrossRaw, noCrossList, allF_decode_mem hE]
-  intro q₁ e₁ h1 hq₁
-  simp only [firstFrame_delimit, afterFrame_delimit]
-  obtain ⟨hq1a, hq1b⟩ := decode_pair_fields hq₁
-  have ⟨⟨h1a, h1b⟩, _⟩ := hr e₁ h1
-  have ha1 : decodeNat (firstFrame q₁) < P.length := by rwa [Option.some.inj hq1a]
-  have hb1 : decodeNat (afterFrame q₁) < P.length := by rwa [Option.some.inj hq1b]
-  rw [allF_decode_mem hE]
-  intro q₂ e₂ h2 hq₂
-  obtain ⟨hq2a, hq2b⟩ := decode_pair_fields hq₂
-  have ⟨⟨h2a, h2b⟩, _⟩ := hr e₂ h2
-  have ha2 : decodeNat (firstFrame q₂) < P.length := by rwa [Option.some.inj hq2a]
-  have hb2 : decodeNat (afterFrame q₂) < P.length := by rwa [Option.some.inj hq2b]
-  simp only [noCrossInnerRaw, firstFrame_delimit, afterFrame_delimit]
-  rw [crossesRaw_eq (frameAt_decode hP ha1) (frameAt_decode hP hb1)
-    (frameAt_decode hP ha2) (frameAt_decode hP hb2)]
-  simp only [Option.some.inj hq1a, Option.some.inj hq1b,
-    Option.some.inj hq2a, Option.some.inj hq2b, List.getD_eq_getElem _ _ h1a,
-    List.getD_eq_getElem _ _ h1b, List.getD_eq_getElem _ _ h2a, List.getD_eq_getElem _ _ h2b]
-
-private theorem maxRaw_eq {Pr Ur Er : List Bool} {P : List ((ℕ × ℕ) × (ℕ × ℕ))}
-    {U : List ℕ} {E : List (ℕ × ℕ)} (hP : bitDecode Pr = some P) (hU : bitDecode Ur = some U)
-    (hE : bitDecode Er = some E) (hUlt : ∀ u ∈ U, u < P.length)
-    (hr : edgeInRange P.length E = true) :
-    maxRaw Pr Ur Er = maxList P U E := by
-  simp only [edgeInRange, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hr
-  rw [maxRaw, maxList, allF_decode_mem hU]
-  intro qu u hu hqu
-  simp only [firstFrame_delimit, afterFrame_delimit]
-  have hu' : decodeNat qu < P.length := by rw [Option.some.inj hqu]; exact hUlt u hu
-  rw [allF_decode_mem hU]
-  intro qv v hv hqv
-  have hv' : decodeNat qv < P.length := by rw [Option.some.inj hqv]; exact hUlt v hv
-  simp only [maxInnerRaw, firstFrame_delimit, afterFrame_delimit, natEqRaw,
-    hasEdgeRaw_eq hE, Option.some.inj hqu, Option.some.inj hqv]
-  congr 1
-  rw [anyF_decode_mem hE]
-  intro qe e he hqe
-  obtain ⟨hqea, hqeb⟩ := decode_pair_fields hqe
-  have ⟨⟨hea, heb⟩, _⟩ := hr e he
-  have hae : decodeNat (firstFrame qe) < P.length := by rwa [Option.some.inj hqea]
-  have hbe : decodeNat (afterFrame qe) < P.length := by rwa [Option.some.inj hqeb]
-  simp only [maxCheckEdgeRaw, firstFrame_delimit, afterFrame_delimit]
-  rw [crossesRaw_eq (frameAt_decode hP hu') (frameAt_decode hP hv')
-    (frameAt_decode hP hae) (frameAt_decode hP hbe)]
-  simp only [Option.some.inj hqu, Option.some.inj hqv, Option.some.inj hqea, Option.some.inj hqeb,
-    List.getD_eq_getElem _ _ (hUlt u hu), List.getD_eq_getElem _ _ (hUlt v hv),
-    List.getD_eq_getElem _ _ hea, List.getD_eq_getElem _ _ heb]
-
-private theorem isFlipRaw_eq {Er Er' : List Bool} {E E' : List (ℕ × ℕ)}
-    (hE : bitDecode Er = some E) (hE' : bitDecode Er' = some E') :
-    isFlipRaw Er Er' = isFlipList E E' := by
-  rw [isFlipRaw, isFlipList, anyF_decode hE]
-  intro qe e hqe
-  simp only [firstFrame_delimit, afterFrame_delimit]
-  rw [anyF_decode hE']
-  intro qf f hqf
-  obtain ⟨hqea, hqeb⟩ := decode_pair_fields hqe
-  simp only [isFlipInnerRaw, firstFrame_delimit, afterFrame_delimit, edgeEqRaw_eq hqe hqf,
-    hasEdgeRaw_eq hE', Option.some.inj hqea, Option.some.inj hqeb]
-  congr 1
-  · congr 1
-    rw [allF_decode hE]
-    intro qx x hqx
-    obtain ⟨hqxa, hqxb⟩ := decode_pair_fields hqx
-    simp [firstFrame_delimit, afterFrame_delimit, edgeEqRaw_eq hqx hqe, hasEdgeRaw_eq hE',
-      Option.some.inj hqxa, Option.some.inj hqxb]
-  · rw [allF_decode hE']
-    intro qy y hqy
-    obtain ⟨hqya, hqyb⟩ := decode_pair_fields hqy
-    simp [firstFrame_delimit, afterFrame_delimit, edgeEqRaw_eq hqy hqf, hasEdgeRaw_eq hE,
-      Option.some.inj hqya, Option.some.inj hqyb]
-
-private theorem firstFrame_list_decode {α : Type} [BitstringEncoding α] {x : List Bool}
-    {a : α} {as : List α} (h : bitDecode (α := List α) x = some (a :: as)) :
-    bitDecode (α := α) (firstFrame x) = some a := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some (a :: as) at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  cases hf with
-  | @cons b _ bs' _ hba _ =>
-    rw [blocks_decode_sound hb]
-    simpa [firstFrame_delimit] using hba
-
-private theorem stepsFlipOkRaw_eq {Sr : List Bool} {S : List (List (ℕ × ℕ))}
-    (hS : bitDecode Sr = some S) : stepsFlipOkRaw Sr = stepsFlipOk S := by
-  rw [stepsFlipOkRaw, stepsFlipOk, allSuffixes_decode hS]
-  intro b r E rs hb hr
-  rw [frameLt_decode hr]
-  cases rs with
-  | nil => simp
-  | cons E' rs' =>
-    have hhd : bitDecode (firstFrame r) = some E' := firstFrame_list_decode hr
-    have h0 : decodeNat [] = 0 := rfl
-    simp [h0, isFlipRaw_eq hb hhd]
-
-private theorem checkRaw_eq {x w : List Bool}
-    {i : FlipDistancePointSetTriangulationInstance} {W : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some W) :
-    checkRaw x w = check i W := by
-  obtain ⟨n, P, E₁, E₂, k⟩ := i
-  obtain ⟨U, S⟩ := W
-  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hP, hx₂⟩ := decode_pair_fields hx₁
-  obtain ⟨hE₁, hx₃⟩ := decode_pair_fields hx₂
-  obtain ⟨hE₂, hK⟩ := decode_pair_fields hx₃
-  obtain ⟨hU, hS⟩ := decode_pair_fields hw
-  have en : decodeNat (firstFrame x) = n := Option.some.inj hN
-  have ek : decodeNat (afterFrame (afterFrame (afterFrame (afterFrame x)))) = k :=
-    Option.some.inj hK
-  have h1 : frameCountEq (firstFrame x) (firstFrame (afterFrame x)) = decide (P.length = n) := by
-    rw [frameCountEq_decode hP, en]
-  have h2 : ptsDistinctRaw (firstFrame (afterFrame x)) = ptsDistinct P := by
-    rw [ptsDistinctRaw, ptsDistinct, allSuffixes_decode hP]
-    intro b r a rs hb hr
-    rw [allF_decode hr]
-    intro q c hq
-    rw [coordEqRaw_eq hb hq]
-  have h3 : ptsNoCollinearRaw (firstFrame (afterFrame x)) = ptsNoCollinear P := by
-    rw [ptsNoCollinearRaw, ptsNoCollinear, allSuffixes_decode hP]
-    intro b₁ r₁ a rs₁ hb₁ hr₁
-    rw [ptsNoCol1Raw, allSuffixes_decode hr₁]
-    intro b₂ r₂ b rs₂ hb₂ hr₂
-    rw [ptsNoCol2Raw, allF_decode hr₂]
-    intro b₃ c hb₃
-    simp only [ptsNoCol3Raw, firstFrame_delimit, afterFrame_delimit, orientZeroRaw_eq hb₁ hb₂ hb₃]
-  have h4 : edgeListWFRaw (firstFrame x) (firstFrame (afterFrame (afterFrame x))) =
-      edgeListWF n E₁ := by rw [edgeListWFRaw_eq hE₁, en]
-  have h5 : edgeListWFRaw (firstFrame x) (firstFrame (afterFrame (afterFrame (afterFrame x)))) =
-      edgeListWF n E₂ := by rw [edgeListWFRaw_eq hE₂, en]
-  have h6 : natLtRaw [] (afterFrame (afterFrame (afterFrame (afterFrame x)))) = decide (0 < k) := by
-    rw [natLtRaw, ek]; rfl
-  have h7 : vertListOkRaw (firstFrame x) (firstFrame w) = vertListOk n U := by
-    rw [vertListOkRaw, vertListOk, frameCountEq_decode hU, en]
-    congr 1
-    · congr 1
-      rw [allF_decode hU]
-      intro q a hq
-      rw [natLtRaw, Option.some.inj hq, en]
-    · rw [allSuffixes_decode hU]
-      intro b r a rs hb hr
-      rw [allF_decode hr]
-      intro q c hq
-      rw [natEqRaw, Option.some.inj hb, Option.some.inj hq]
-  have h8 : frameLt [] (afterFrame w) = decide (0 < S.length) := by
-    rw [frameLt_decode hS]; rfl
-  have h9 : (!frameLt (addRaw (afterFrame (afterFrame (afterFrame (afterFrame x)))) [true])
-      (afterFrame w)) = !decide (k + 1 < S.length) := by
-    rw [frameLt_decode hS, decodeNat_addRaw, ek]; rfl
-  have h13 : stepsFlipOkRaw (afterFrame w) = stepsFlipOk S := stepsFlipOkRaw_eq hS
-  -- Combine prefix checks so `P.length = n`, `0 < S.length`, and `U.all (· < n)` are in scope for
-  -- `head`, `last`, and `isTriRaw`.
-  dsimp only [checkRaw, check]
-  rw [h1, h2, h3, h4, h5, h6, h7, h8, h9, h13]
-  by_cases hPlen : P.length = n
-  · by_cases hSpos : 0 < S.length
-    · by_cases hUok : vertListOk n U = true
-      · cases hSc : S with
-        | nil => simp [hSc] at hSpos
-        | cons E₀ S' =>
-          subst hSc
-          have hS0 : bitDecode (firstFrame (afterFrame w)) = some E₀ :=
-            firstFrame_list_decode hS
-          have hSlast_dec : bitDecode (lastFrame (afterFrame w)) =
-              some ((E₀ :: S').getLast (List.cons_ne_nil _ _)) :=
-            lastFrame_decode hS (List.cons_ne_nil _ _)
-          have h10 : edgeSetEqRaw (firstFrame (afterFrame (afterFrame x)))
-              (firstFrame (afterFrame w)) = edgeSetEq E₁ ((E₀ :: S').headD []) := by
-            simpa using edgeSetEqRaw_eq hE₁ hS0
-          have h11 : edgeSetEqRaw (firstFrame (afterFrame (afterFrame (afterFrame x))))
-              (lastFrame (afterFrame w)) = edgeSetEq E₂ ((E₀ :: S').getLastD []) := by
-            have hl : ∀ (a : List (ℕ × ℕ)) (as : List (List (ℕ × ℕ))),
-                (a :: as).getLastD [] = (a :: as).getLast (List.cons_ne_nil _ _) := by
-              intro a as
-              induction as generalizing a with
-              | nil => rfl
-              | cons y ys ih => simpa using ih y
-            rw [hl E₀ S']
-            exact edgeSetEqRaw_eq hE₂ hSlast_dec
-          have hUlt : ∀ u ∈ U, u < P.length := by
-            simp only [vertListOk, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hUok
-            intro u hu; rw [hPlen]; exact hUok.1.2 u hu
-          have h12 : allF isTriRaw
-              (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame w))
-              (afterFrame w) = (E₀ :: S').all (isTriList n P U) := by
-            rw [allF_decode hS]
-            intro qE E hqE
-            simp only [isTriRaw, isTriList, firstFrame_delimit, afterFrame_delimit,
-              edgeInRangeRaw_eq hqE, en]
-            cases hrg : edgeInRange n E with
-            | false => simp
-            | true =>
-              have hrg' : edgeInRange P.length E = true := hPlen.symm ▸ hrg
-              simp [noCrossRaw_eq' hP hqE hrg', maxRaw_eq hP hU hqE hUlt hrg']
-          rw [h10, h11, h12]
-      · simp [hUok]
-    · simp [hSpos]
-  · simp [hPlen]
+  (bitDecode q.1).any fun i => (bitDecode q.2).any (check i)
 
 private theorem verify_of_decode {x w : List Bool}
     {i : FlipDistancePointSetTriangulationInstance} {W : Certificate}
     (hx : bitDecode x = some i) (hw : bitDecode w = some W) :
     verify (x, w) = check i W := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := FlipDistancePointSetTriangulationInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### Polynomial-time bound for `verify` -/
-
-private theorem polyEdgeEq {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun s => edgeEqRaw (f s) (g s) :=
-  combine Bool.or
-    (combine Bool.and (polyNatEq (hf.comp polyFirstFrame) (hg.comp polyFirstFrame))
-      (polyNatEq (hf.comp polyAfterFrame) (hg.comp polyAfterFrame)))
-    (combine Bool.and (polyNatEq (hf.comp polyFirstFrame) (hg.comp polyAfterFrame))
-      (polyNatEq (hf.comp polyAfterFrame) (hg.comp polyFirstFrame)))
-
-private theorem polyHasEdge {e u v : List Bool → List Bool} (he : IsPolyTime e)
-    (hu : IsPolyTime u) (hv : IsPolyTime v) :
-    IsPolyTime fun s => hasEdgeRaw (e s) (u s) (v s) :=
-  polyAnyF (P := fun k e => edgeEqRaw e k) (polyEdgeEq polyAfterFrame polyFirstFrame)
-    (polyPack hu hv) he
-
-private theorem polyEdgeInRange {n e : List Bool → List Bool} (hn : IsPolyTime n)
-    (he : IsPolyTime e) : IsPolyTime fun s => edgeInRangeRaw (n s) (e s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hP : IsPolyTime fun s =>
-      natLtRaw (firstFrame (afterFrame s)) (firstFrame s) &&
-        natLtRaw (afterFrame (afterFrame s)) (firstFrame s) &&
-        !natEqRaw (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    combine Bool.and
-      (combine Bool.and (polyNatLt (hA.comp hF) hF) (polyNatLt (hA.comp hA) hF))
-      (polyNotB (polyNatEq (hA.comp hF) (hA.comp hA)))
-  exact polyAllF hP hn he
-
-private theorem polyEdgeSetEq {a b : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) : IsPolyTime fun s => edgeSetEqRaw (a s) (b s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hP : IsPolyTime fun s => hasEdgeRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyHasEdge hF (hA.comp hF) (hA.comp hA)
-  exact combine Bool.and (polyAllF hP hb ha) (polyAllF hP ha hb)
-
-private theorem polyIsFlipRaw {a b : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) : IsPolyTime fun s => isFlipRaw (a s) (b s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hSub : IsPolyTime fun s =>
-      edgeEqRaw (afterFrame s) (firstFrame (firstFrame s)) ||
-        hasEdgeRaw (afterFrame (firstFrame s))
-          (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    combine Bool.or (polyEdgeEq hA (hF.comp hF))
-      (polyHasEdge (hF.comp hA) (hA.comp hF) (hA.comp hA))
-  have hInner : IsPolyTime fun s => isFlipInnerRaw (firstFrame s) (afterFrame s) := by
-    have hE := hF.comp hF
-    have hE' := (hF.comp hA).comp hF
-    have he := (hF.comp hA).comp hA
-    have hf := hA
-    exact combine Bool.and
-      (combine Bool.and
-        (combine Bool.and (polyNotB (polyEdgeEq he hf))
-          (polyNotB (polyHasEdge hE' (he.comp hF) (he.comp hA))))
-        (polyAllF hSub (polyPack he hE') hE))
-      (polyAllF hSub (polyPack hf hE) hE')
-  have hOuter : IsPolyTime fun s =>
-      anyF isFlipInnerRaw
-        (delimit (firstFrame (firstFrame s)) ++
-          (delimit (afterFrame (firstFrame s)) ++ afterFrame s))
-        (afterFrame (firstFrame s)) :=
-    polyAnyF hInner (polyPack (hF.comp hF) (polyPack (hF.comp hA) hA)) (hF.comp hA)
-  exact polyAnyF hOuter (polyPack ha hb) ha
-
-private theorem polyPtsDistinct {f : List Bool → List Bool} (hf : IsPolyTime f) :
-    IsPolyTime fun s => ptsDistinctRaw (f s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hC0 : IsPolyTime (fun _ : List Bool => ([] : List Bool)) :=
-    MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []
-  have hIn : IsPolyTime fun s =>
-      allF (fun p q => !coordEqRaw p q) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    polyAllF (polyNotB (polyCoordEq hF hA)) (hA.comp hF) (hA.comp hA)
-  exact polyAllSuffixes hIn hC0 hf
-
-private theorem polyPtsNoCol3 :
-    IsPolyTime fun s => ptsNoCol3Raw (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hFF : IsPolyTime fun s => firstFrame (firstFrame s) := hF.comp hF
-  have hFA : IsPolyTime fun s => afterFrame (firstFrame s) := hF.comp hA
-  exact polyNotB (polyOrientZero hFF hFA hA)
-
-private theorem polyPtsNoCollinear {f : List Bool → List Bool} (hf : IsPolyTime f) :
-    IsPolyTime fun s => ptsNoCollinearRaw (f s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hC0 : IsPolyTime (fun _ : List Bool => ([] : List Bool)) :=
-    MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []
-  have hAF : IsPolyTime fun s => firstFrame (afterFrame s) := hA.comp hF
-  have hAA : IsPolyTime fun s => afterFrame (afterFrame s) := hA.comp hA
-  have hIn2 : IsPolyTime fun s =>
-      ptsNoCol2Raw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    polyAllF polyPtsNoCol3 (polyPack hF hAF) hAA
-  have hIn1 : IsPolyTime fun s =>
-      ptsNoCol1Raw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    polyAllSuffixes hIn2 hAF hAA
-  exact polyAllSuffixes hIn1 hC0 hf
-
-private theorem polyEdgeListWF {fn fe : List Bool → List Bool} (hn : IsPolyTime fn)
-    (he : IsPolyTime fe) : IsPolyTime fun s => edgeListWFRaw (fn s) (fe s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hC0 : IsPolyTime (fun _ : List Bool => ([] : List Bool)) :=
-    MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []
-  exact combine Bool.and (polyEdgeInRange hn he)
-    (polyAllSuffixes (polyNotB (polyHasEdge (hA.comp hA) ((hA.comp hF).comp hF)
-      ((hA.comp hF).comp hA))) hC0 he)
-
-private theorem polyVertListOk {fn fu : List Bool → List Bool} (hn : IsPolyTime fn)
-    (hu : IsPolyTime fu) : IsPolyTime fun s => vertListOkRaw (fn s) (fu s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hC0 : IsPolyTime (fun _ : List Bool => ([] : List Bool)) :=
-    MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []
-  exact combine Bool.and
-    (combine Bool.and (polyFrameCountEq hn hu) (polyAllF (polyNatLt hA hF) hn hu))
-    (polyAllSuffixes (polyAllF (polyNotB (polyNatEq hF hA)) (hA.comp hF) (hA.comp hA)) hC0 hu)
-
-private theorem polyIsTriRaw : IsPolyTime fun s => isTriRaw (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hFF : IsPolyTime fun s => firstFrame (firstFrame s) := hF.comp hF
-  have hFA : IsPolyTime fun s => afterFrame (firstFrame s) := hF.comp hA
-  have hFAF : IsPolyTime fun s => firstFrame (afterFrame (firstFrame s)) := hFA.comp hF
-  have hFAA : IsPolyTime fun s => afterFrame (afterFrame (firstFrame s)) := hFA.comp hA
-  have hAF : IsPolyTime fun s => firstFrame (afterFrame s) := hA.comp hF
-  have hAA : IsPolyTime fun s => afterFrame (afterFrame s) := hA.comp hA
-  have hp1 : IsPolyTime fun s =>
-      frameAt (firstFrame (afterFrame (firstFrame s))) (firstFrame (firstFrame s)) :=
-    polyFrameAt hFAF hFF
-  have hp2 : IsPolyTime fun s =>
-      frameAt (afterFrame (afterFrame (firstFrame s))) (firstFrame (firstFrame s)) :=
-    polyFrameAt hFAA hFF
-  have hp3 : IsPolyTime fun s => frameAt (firstFrame (afterFrame s)) (firstFrame (firstFrame s)) :=
-    polyFrameAt hAF hFF
-  have hp4 : IsPolyTime fun s => frameAt (afterFrame (afterFrame s)) (firstFrame (firstFrame s)) :=
-    polyFrameAt hAA hFF
-  have hNCIn : IsPolyTime fun s => noCrossInnerRaw (firstFrame s) (afterFrame s) := by
-    have h0 := polyNotB (polyCrosses hp1 hp2 hp3 hp4)
-    have heq : (fun s => !crossesRaw
-        (frameAt (firstFrame (afterFrame (firstFrame s))) (firstFrame (firstFrame s)))
-        (frameAt (afterFrame (afterFrame (firstFrame s))) (firstFrame (firstFrame s)))
-        (frameAt (firstFrame (afterFrame s)) (firstFrame (firstFrame s)))
-        (frameAt (afterFrame (afterFrame s)) (firstFrame (firstFrame s)))) =
-        fun s => noCrossInnerRaw (firstFrame s) (afterFrame s) := by
-      funext s; dsimp only [noCrossInnerRaw]
-    exact heq ▸ h0
-  have hNCOut : IsPolyTime fun s =>
-      allF noCrossInnerRaw (delimit (firstFrame (firstFrame s)) ++ afterFrame s)
-        (afterFrame (firstFrame s)) :=
-    polyAllF hNCIn (polyPack hFF hA) hFA
-  have hMaxEdge : IsPolyTime fun s => maxCheckEdgeRaw (firstFrame s) (afterFrame s) := by
-    have h0 := polyCrosses hp1 hp2 hp3 hp4
-    have heq : (fun s => crossesRaw
-        (frameAt (firstFrame (afterFrame (firstFrame s))) (firstFrame (firstFrame s)))
-        (frameAt (afterFrame (afterFrame (firstFrame s))) (firstFrame (firstFrame s)))
-        (frameAt (firstFrame (afterFrame s)) (firstFrame (firstFrame s)))
-        (frameAt (afterFrame (afterFrame s)) (firstFrame (firstFrame s)))) =
-        fun s => maxCheckEdgeRaw (firstFrame s) (afterFrame s) := by
-      funext s; dsimp only [maxCheckEdgeRaw]
-    exact heq ▸ h0
-  have hMaxIn : IsPolyTime fun s => maxInnerRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.or (polyNatEq hFAA hA) (polyHasEdge hFAF hFAA hA))
-      (polyAnyF hMaxEdge (polyPack hFF (polyPack hFAA hA)) hFAF)
-  have hMaxOut : IsPolyTime fun s =>
-      allF maxInnerRaw
-        (delimit (firstFrame (firstFrame s)) ++
-          (delimit (afterFrame (afterFrame (firstFrame s))) ++ afterFrame s))
-        (firstFrame (afterFrame (firstFrame s))) :=
-    polyAllF hMaxIn (polyPack hFF (polyPack hFAA hA)) hFAF
-  exact combine Bool.and
-    (combine Bool.and (polyEdgeInRange hFF hA) (polyAllF hNCOut (polyPack hFAF hA) hA))
-    (polyAllF hMaxOut (polyPack hFAF (polyPack hFAA hA)) hFAA)
-
-private theorem polyStepsFlipOk {fs : List Bool → List Bool} (hs : IsPolyTime fs) :
-    IsPolyTime fun s => stepsFlipOkRaw (fs s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hC0 : IsPolyTime (fun _ : List Bool => ([] : List Bool)) :=
-    MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []
-  exact polyAllSuffixes
-    (combine Bool.or (polyNotB (polyFrameLt hC0 (hA.comp hA)))
-      (polyIsFlipRaw (hA.comp hF) ((hA.comp hA).comp hF)))
-    hC0 hs
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hN : IsPolyTime fun s => firstFrame (X s) := hX.comp hF
-  have hP : IsPolyTime fun s => firstFrame (afterFrame (X s)) := (hX.comp hA).comp hF
-  have hE₁ : IsPolyTime fun s => firstFrame (afterFrame (afterFrame (X s))) :=
-    ((hX.comp hA).comp hA).comp hF
-  have hE₂ : IsPolyTime fun s => firstFrame (afterFrame (afterFrame (afterFrame (X s)))) :=
-    (((hX.comp hA).comp hA).comp hA).comp hF
-  have hK : IsPolyTime fun s => afterFrame (afterFrame (afterFrame (afterFrame (X s)))) :=
-    (((hX.comp hA).comp hA).comp hA).comp hA
-  have hU : IsPolyTime fun s => firstFrame (W s) := hW.comp hF
-  have hS : IsPolyTime fun s => afterFrame (W s) := hW.comp hA
-  have hC0 : IsPolyTime (fun _ : List Bool => ([] : List Bool)) :=
-    MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []
-  have hC1 : IsPolyTime (fun _ : List Bool => ([true] : List Bool)) :=
-    MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true]
-  have h1 := polyFrameCountEq hN hP
-  have h2 := polyPtsDistinct hP
-  have h3 := polyPtsNoCollinear hP
-  have h4 := polyEdgeListWF hN hE₁
-  have h5 := polyEdgeListWF hN hE₂
-  have h6 := polyNatLt hC0 hK
-  have h7 := polyVertListOk hN hU
-  have h8 := polyFrameLt hC0 hS
-  have h9 := polyNotB (polyFrameLt (polyAdd hK hC1) hS)
-  have h10 := polyEdgeSetEq hE₁ (hS.comp hF)
-  have h11 := polyEdgeSetEq hE₂ (hS.comp polyLastFrame)
-  have h12 := polyAllF polyIsTriRaw (polyPack hN (polyPack hP hU)) hS
-  have h13 := polyStepsFlipOk hS
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      h1 h2) h3) h4) h5) h6) h7) h8) h9) h10) h11) h12) h13
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hPt : PolyDecodable ((ℕ × ℕ) × (ℕ × ℕ)) :=
-    polyDecodable_prod (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-      (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hEdgeList : PolyDecodable (List (ℕ × ℕ)) :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hinst : PolyDecodable FlipDistancePointSetTriangulationInstance :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod (polyDecodable_list hPt)
-        (polyDecodable_prod hEdgeList (polyDecodable_prod hEdgeList polyDecodable_nat)))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat) (polyDecodable_list hEdgeList)
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
+  simp [verify, hx, hw]
 
 /-! ### Membership in NP -/
 
@@ -1767,30 +1273,29 @@ private theorem polyVerify : IsPolyTime verify := by
 bounded certificate checkable in polynomial time. -/
 public theorem flipDistancePointSetTriangulation_mem_NP :
     flipDistancePointSetTriangulationDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 30 * (Polynomial.X + 1) ^ 5, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := FlipDistancePointSetTriangulationInstance) x with
-  | none =>
-    simp [flipDistancePointSetTriangulationDec, hx, verify_of_decode_none_left hx]
-  | some i =>
-    simp only [flipDistancePointSetTriangulationDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, p₀, hp₀⟩
-      have hshort : ∃ p : (flipGraph i).Walk (T₁ i) (T₂ i),
-          p.length ≤ i.2.2.2.2 ∧ p.length ≤ i.1 * i.1 := by
-        by_cases hk : i.2.2.2.2 ≤ i.1 * i.1
-        · exact ⟨p₀, hp₀, hp₀.trans hk⟩
-        · obtain ⟨p₁, hp₁⟩ := exists_walk_le_sq hw
-          exact ⟨p₁, by omega, hp₁⟩
-      obtain ⟨p, hpk, hp2⟩ := hshort
-      refine ⟨bitEncode ((List.range i.1, walkSeq p) : Certificate), ?_, ?_⟩
-      · simpa using length_certificate_le hx hw p hp2
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw p hpk
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some W =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hn := polyDecodable_nat
+  have hp := polyDecodable_prod hn hn
+  have hP := polyDecodable_list (polyDecodable_prod hp hp)
+  have hE := polyDecodable_list hp
+  have hi : PolyDecodable FlipDistancePointSetTriangulationInstance :=
+    polyDecodable_prod hn (polyDecodable_prod hP (polyDecodable_prod hE (polyDecodable_prod hE hn)))
+  have hc : PolyDecodable Certificate :=
+    polyDecodable_prod (polyDecodable_list hn) (polyDecodable_list hE)
+  refine mem_NP_of_checks
+    (good := fun i => WellFormed i ∧ FlipDistancePointSetTriangulationFeasible i)
+    (check := fun i c => check i c = true) hi hc (Polynomial.C 30 * (Polynomial.X + 1) ^ 5)
+    (fun x => ?_) checkPoly (fun _ _ => check_sound) ?_
+  · cases hx : bitDecode (α := FlipDistancePointSetTriangulationInstance) x <;>
+      simp [flipDistancePointSetTriangulationDec, hx]
+  · rintro x i hx ⟨hw, p₀, hp₀⟩
+    have hshort : ∃ p : (flipGraph i).Walk (T₁ i) (T₂ i),
+        p.length ≤ i.2.2.2.2 ∧ p.length ≤ i.1 * i.1 := by
+      by_cases hk : i.2.2.2.2 ≤ i.1 * i.1
+      · exact ⟨p₀, hp₀, hp₀.trans hk⟩
+      · obtain ⟨p₁, hp₁⟩ := exists_walk_le_sq hw
+        exact ⟨p₁, by omega, hp₁⟩
+    obtain ⟨p, hpk, hp2⟩ := hshort
+    exact ⟨(List.range i.1, walkSeq p), check_complete hw p hpk,
+      by simpa using length_certificate_le hx hw p hp2⟩
 
 end MetaMathlibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation
