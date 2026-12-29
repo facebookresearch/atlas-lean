@@ -13,16 +13,9 @@ public import Mathlib.Data.Fintype.Sum
 
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.EquivFin
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.MeasurableSpace.PreorderRestrict
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
-import Mathlib.MeasureTheory.Measure.Map
-import Mathlib.Probability.Kernel.Basic
-import Mathlib.Probability.Kernel.Composition.MapComap
-import Mathlib.Probability.Kernel.IonescuTulcea.PartialTraj
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 import Mathlib.Probability.Process.Filtration
+import MathlibExt.Probability.FiniteMarkovChainConstruction
 
 /-!
 # Fixation chain of a duplicate gene pair in the DDC model
@@ -253,47 +246,6 @@ private theorem sum_destinationRate_aux (z : ℕ) [Fintype (State z)]
     simp only [hzero, Finset.sum_const_zero]
     rw [ite_eq_right he]
 
-open ProbabilityTheory in
-private noncomputable def stepKernel {M : ℕ} (P : StochasticMatrix M) (n : ℕ) :
-    Kernel ((i : ↥(Finset.Iic n)) → Fin (M + 1)) (Fin (M + 1)) :=
-  (MathlibExt.Probability.FiniteMarkovChain.finiteChainKernel P).comap
-    (fun x => x ⟨n, Finset.mem_Iic.mpr le_rfl⟩) (measurable_pi_apply _)
-
-open ProbabilityTheory in
-private theorem stepKernel_isMarkov {M : ℕ} (P : StochasticMatrix M) (n : ℕ) :
-    IsMarkovKernel (stepKernel P n) := by
-  unfold stepKernel
-  infer_instance
-
-private theorem if_eq_indicator_singleton {M : ℕ} (j : Fin (M + 1)) :
-    (fun s : Fin (M + 1) => if s = j then (1:ℝ) else 0)
-      = ({j} : Set (Fin (M + 1))).indicator (fun _ => (1:ℝ)) := by
-  funext s
-  by_cases hs : s = j
-  · subst hs
-    rw [ite_eq_left rfl]
-    exact (Set.indicator_of_mem (Set.mem_singleton_iff.mpr rfl) (fun _ => (1:ℝ))).symm
-  · rw [ite_eq_right hs]
-    exact (Set.indicator_of_notMem
-      (fun h => hs (Set.mem_singleton_iff.mp h)) (fun _ => (1:ℝ))).symm
-
-open ProbabilityTheory in
-private theorem integral_if_finiteChainKernel {M : ℕ} (P : StochasticMatrix M)
-    (x j : Fin (M + 1)) :
-    ∫ s, (if s = j then (1:ℝ) else 0)
-      ∂(MathlibExt.Probability.FiniteMarkovChain.finiteChainKernel P x)
-      = P.prob x j := by
-  rw [if_eq_indicator_singleton j,
-    integral_indicator (measurableSet_singleton j)]
-  rw [setIntegral_const, smul_eq_mul, mul_one]
-  have happly := MathlibExt.Probability.FiniteMarkovChain.finiteChainKernel_apply
-    P x ({j} : Finset (Fin (M + 1)))
-  rw [Finset.sum_singleton] at happly
-  rw [Finset.coe_singleton] at happly
-  change ((MathlibExt.Probability.FiniteMarkovChain.finiteChainKernel P x) {j}).toReal
-    = P.prob x j
-  rw [happly, ENNReal.toReal_ofReal (P.nonneg x j)]
-
 private theorem sum_transitionProbability_aux (z : ℕ) [Fintype (State z)]
     (μ_r μ_c : ℝ) (hμ_r : 0 < μ_r) (hμ_c : 0 < μ_c)
     (s : State z) : ∑ t : State z, transitionProbability μ_r μ_c s t = 1 := by
@@ -320,7 +272,7 @@ private theorem sum_transitionProbability_aux (z : ℕ) [Fintype (State z)]
     rw [← Finset.sum_div, sum_destinationRate_aux z μ_r μ_c s]
     exact div_self (ne_of_gt (totalRate_pos_aux z μ_r μ_c hμ_r hμ_c s hs))
 
-open ProbabilityTheory in
+open MathlibExt.Probability.FiniteMarkovChain MathlibExt.Probability.MarkovChainConstruction in
 private theorem markovChain_exists_aux (M : ℕ) (P : StochasticMatrix M)
     (start : Fin (M + 1)) :
     ∃ (μ : Measure (ℕ → Fin (M + 1)))
@@ -329,108 +281,9 @@ private theorem markovChain_exists_aux (M : ℕ) (P : StochasticMatrix M)
       MathlibExt.Probability.FiniteMarkovChain.IsFiniteMarkovChain
         (fun n ω => ω n) P ℱ μ ∧
       (∀ᵐ ω ∂μ, ω 0 = start) := by
-  classical
-  have hMarkov : ∀ n : ℕ, IsMarkovKernel (stepKernel P n) :=
-    fun n => stepKernel_isMarkov P n
-  let x₀ : (i : ↥(Finset.Iic 0)) → Fin (M + 1) := fun _ => start
-  set μ : Measure (ℕ → Fin (M + 1)) :=
-    Kernel.traj (X := fun _ => Fin (M + 1)) (stepKernel P) 0 x₀ with hμ
-  set ℱ : Filtration ℕ (inferInstance : MeasurableSpace (ℕ → Fin (M + 1))) :=
-    Filtration.piLE (X := fun _ => Fin (M + 1)) with hℱ
-  have hProb : IsProbabilityMeasure μ := by
-    rw [hμ]
-    infer_instance
-  refine ⟨μ, ℱ, hProb, ?_, ?_⟩
-  · constructor
-    · intro n
-      rw [hℱ, Filtration.piLE_eq_comap_frestrictLe]
-      have heq : (fun ω : ℕ → Fin (M + 1) => ω n)
-          = (fun y : (i : ↥(Finset.Iic n)) → Fin (M + 1) =>
-              y ⟨n, Finset.mem_Iic.mpr le_rfl⟩)
-            ∘ (Preorder.frestrictLe (π := fun _ => Fin (M + 1)) n) := rfl
-      rw [heq]
-      exact (measurable_pi_apply _).comp (comap_measurable _)
-    · intro n j
-      change μ[fun ω : ℕ → Fin (M + 1) => if ω (n + 1) = j then (1:ℝ) else 0 | ℱ n]
-        =ᵐ[μ] fun ω : ℕ → Fin (M + 1) => P.prob (ω n) j
-      have hf_measSet : MeasurableSet
-          ((fun ω : ℕ → Fin (M + 1) => ω (n + 1)) ⁻¹' ({j} : Set (Fin (M + 1)))) :=
-        (measurable_pi_apply (n + 1)) (measurableSet_singleton j)
-      have hf_eq : (fun ω : ℕ → Fin (M + 1) => if ω (n + 1) = j then (1:ℝ) else 0)
-          = ((fun ω : ℕ → Fin (M + 1) => ω (n + 1)) ⁻¹' ({j} : Set (Fin (M + 1)))).indicator
-            (fun _ => (1:ℝ)) := by
-        funext ω
-        by_cases hs : ω (n + 1) = j
-        · rw [ite_eq_left hs]
-          have hmem : ω ∈ (fun ω : ℕ → Fin (M + 1) => ω (n + 1)) ⁻¹' ({j} : Set _) := by
-            simpa using hs
-          exact (Set.indicator_of_mem hmem (fun _ => (1:ℝ))).symm
-        · rw [ite_eq_right hs]
-          have hmem : ω ∉ (fun ω : ℕ → Fin (M + 1) => ω (n + 1)) ⁻¹' ({j} : Set _) := by
-            simpa using hs
-          exact (Set.indicator_of_notMem hmem (fun _ => (1:ℝ))).symm
-      have hf_int : Integrable
-          (fun ω : ℕ → Fin (M + 1) => if ω (n + 1) = j then (1:ℝ) else 0) μ := by
-        rw [hf_eq]
-        exact (integrable_const (1:ℝ)).indicator hf_measSet
-      rw [hμ, hℱ]
-      have hcond := Kernel.condExp_traj (X := fun _ => Fin (M + 1)) (κ := stepKernel P)
-        (a := 0) (b := n) (x₀ := x₀) (Nat.zero_le n) hf_int
-      apply hcond.trans
-      apply Filter.Eventually.of_forall
-      intro x
-      dsimp only
-      have hmeas_h : Measurable (fun y : ℕ → Fin (M + 1) => y (n + 1)) :=
-        measurable_pi_apply (n + 1)
-      have hg_meas : Measurable (fun s : Fin (M + 1) => if s = j then (1:ℝ) else 0) := by
-        rw [if_eq_indicator_singleton j]
-        exact Measurable.indicator measurable_const (measurableSet_singleton j)
-      have hint : (∫ y : ℕ → Fin (M + 1), (if y (n + 1) = j then (1:ℝ) else 0)
-          ∂(Kernel.traj (X := fun _ => Fin (M + 1)) (stepKernel P) n
-            (Preorder.frestrictLe (π := fun _ => Fin (M + 1)) n x)))
-          = ∫ s : Fin (M + 1), (if s = j then (1:ℝ) else 0)
-            ∂((Kernel.traj (X := fun _ => Fin (M + 1)) (stepKernel P) n
-              (Preorder.frestrictLe (π := fun _ => Fin (M + 1)) n x)).map (fun y => y (n + 1))) :=
-        (integral_map hmeas_h.aemeasurable hg_meas.aestronglyMeasurable).symm
-      rw [hint]
-      have hmap_eq : ((Kernel.traj (X := fun _ => Fin (M + 1)) (stepKernel P) n
-          (Preorder.frestrictLe (π := fun _ => Fin (M + 1)) n x)).map (fun y => y (n + 1)))
-          = (stepKernel P n) (Preorder.frestrictLe (π := fun _ => Fin (M + 1)) n x) := by
-        have h1 := DFunLike.congr_fun
-          (Kernel.map_traj_succ_self (X := fun _ => Fin (M + 1)) (κ := stepKernel P) (a := n))
-          (Preorder.frestrictLe (π := fun _ => Fin (M + 1)) n x)
-        rw [Kernel.map_apply _ hmeas_h _] at h1
-        exact h1
-      rw [hmap_eq]
-      have hlast : (Preorder.frestrictLe (π := fun _ => Fin (M + 1)) n x)
-          ⟨n, Finset.mem_Iic.mpr le_rfl⟩ = x n := rfl
-      have hcomap : (stepKernel P n) (Preorder.frestrictLe (π := fun _ => Fin (M + 1)) n x)
-          = MathlibExt.Probability.FiniteMarkovChain.finiteChainKernel P (x n) := by
-        simp only [stepKernel, Kernel.comap_apply, hlast]
-      rw [hcomap]
-      exact integral_if_finiteChainKernel P (x n) j
-  · rw [hμ]
-    have hmap : (Kernel.traj (X := fun _ => Fin (M + 1)) (stepKernel P) 0 x₀).map
-        (Preorder.frestrictLe (π := fun _ => Fin (M + 1)) 0) = Measure.dirac x₀ := by
-      have h1 := Kernel.traj_map_frestrictLe_apply (X := fun _ => Fin (M + 1))
-        (κ := stepKernel P) 0 0 x₀
-      have h2 : Kernel.partialTraj (X := fun _ => Fin (M + 1)) (κ := stepKernel P) 0 0
-          = Kernel.id :=
-        Kernel.partialTraj_self (X := fun _ => Fin (M + 1)) (κ := stepKernel P) 0
-      rw [h1, h2]
-      exact Kernel.id_apply x₀
-    have hdirac : ∀ᵐ y ∂(Measure.dirac x₀), y = x₀ :=
-      (ae_dirac_iff (measurableSet_singleton x₀)).mpr rfl
-    have hae_map : ∀ᵐ y ∂((Kernel.traj (X := fun _ => Fin (M + 1)) (stepKernel P) 0 x₀).map
-        (Preorder.frestrictLe (π := fun _ => Fin (M + 1)) 0)), y = x₀ := by
-      rw [hmap]
-      exact hdirac
-    have hae : ∀ᵐ ω ∂(Kernel.traj (X := fun _ => Fin (M + 1)) (stepKernel P) 0 x₀),
-        Preorder.frestrictLe (π := fun _ => Fin (M + 1)) 0 ω = x₀ :=
-      (ae_map_iff (Preorder.measurable_frestrictLe (X := fun _ => Fin (M + 1)) 0).aemeasurable
-        (measurableSet_singleton x₀)).mp hae_map
-    filter_upwards [hae] with ω hω
-    exact congrFun hω ⟨0, Finset.mem_Iic.mpr le_rfl⟩
+  exact ⟨markovChainMeasure (finiteChainKernel P) (Measure.dirac start), Filtration.piLE,
+    inferInstance, isFiniteMarkovChain_markovChainMeasure P start,
+    ae_eval_zero_markovChainMeasure P start⟩
 
 /-- The discrete fixation-event chain of the duplication–degeneration–complementation
 (DDC) model exists for any positive number of independently mutable subfunctions and
