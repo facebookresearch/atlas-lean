@@ -11,8 +11,11 @@ Consequently, almost surely there is exactly one process $(\Pi_t)_{t \ge 0}$ wit
 
 ## Proof depends on
 
-- [Finitely many mergers in bounded time in the Poisson construction](finitely-many-poisson-mergers-in-bounded-time.md)
-- [p-merger of a partition of a finite sample](p-merger-of-a-partition-of-a-finite-sample.md)
+Dependencies not recorded.
+
+## Expansion
+
+A good expansion adds and links the pages that a proof of this consistency from the [Poisson construction on a finite sample](poisson-construction-on-a-finite-sample.md) needs. The read source states the consistency, and the resulting process on the partitions of the positive integers, without a proof (the paragraph after Theorem 3.2, p. 70).
 
 ## Sources
 

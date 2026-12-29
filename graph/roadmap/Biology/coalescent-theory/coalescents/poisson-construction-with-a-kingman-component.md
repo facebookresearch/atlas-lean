@@ -15,15 +15,11 @@ Then almost surely every bounded time interval contains only finitely many of th
 
 ## Proof depends on
 
-- [Poisson construction of the Λ-coalescent](poisson-construction-gives-the-lambda-coalescent.md)
-- [The Poisson construction on a finite sample is the Λ-coalescent of that sample](poisson-construction-is-the-sample-coalescent.md)
-- [Consistency of the Poisson construction across sample sizes](consistency-of-the-poisson-construction.md)
-- [Finitely many mergers in bounded time in the Poisson construction](finitely-many-poisson-mergers-in-bounded-time.md)
-- [Poisson construction of finite Markov chains by random maps](../../../Probability/markov-chains/finite-continuous-time-markov-chains/poisson-maps-for-finite-markov-chains.md)
-- [Superposition](../../../Probability/point-processes/poisson-processes/add.md)
-- [Mapping theorem](../../../Probability/point-processes/poisson-point-processes/map-map.md)
-- [Kingman's coalescent](merger-rate-dirac-zero.md)
-- [Pitman's integral formula for merger rates when $2 \le k \le b$](merger-rate-of-le.md)
+Dependencies not recorded.
+
+## Expansion
+
+A good expansion adds and links the pages that a proof of this construction needs. The read source states it as Corollary 3.1, after the decomposition (60) and the remark that the case of an atom at zero is easy to see, without a proof (pp. 70–71).
 
 ## Sources
 
