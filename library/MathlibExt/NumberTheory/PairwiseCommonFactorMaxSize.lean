@@ -1100,26 +1100,19 @@ private theorem inside_slice_doubles {N p : ℕ} (hN : 2 ≤ N) (hodd : 2 ∉ N.
     · have hh : N ∉ H := fun hh ↦ h (htop.mp hh)
       simp [h, hh]
   have hnotD : 2 ∉ D := fun h ↦ hodd (mem_filter.mp h).1
+  have heS : Slice (insideBase N (p - 1)) s N = S.filter (fun x ↦ 2 ∣ x ↔ 2 ∈ s) := by
+    ext x
+    rw [mem_filter]
+    exact slice_parity hnotD hs
+  have heH : highSlice (insideBase N (p - 1)) s N p = H.filter (fun x ↦ 2 ∣ x ↔ 2 ∈ s) := by
+    rw [highSlice, heS, filter_comm]
+    rfl
+  rw [heS, heH]
+  rw [hmark] at hhbal
   by_cases h₂ : 2 ∈ s
-  · have heS : Slice (insideBase N (p - 1)) s N = S.filter (2 ∣ ·) := by
-      ext x
-      simpa [insideBase, S, D, h₂] using (slice_parity (x := x) hnotD hs)
-    have heH : highSlice (insideBase N (p - 1)) s N p = H.filter (2 ∣ ·) := by
-      ext x
-      simp only [highSlice, heS, H, mem_filter]
-      tauto
-    rw [heS, heH]
-    rw [hmark] at hhbal
+  · simp only [h₂, iff_true]
     omega
-  · have heS : Slice (insideBase N (p - 1)) s N = S.filter (fun x ↦ ¬ 2 ∣ x) := by
-      ext x
-      simpa [insideBase, S, D, h₂] using (slice_parity (x := x) hnotD hs)
-    have heH : highSlice (insideBase N (p - 1)) s N p = H.filter (fun x ↦ ¬ 2 ∣ x) := by
-      ext x
-      simp only [highSlice, heS, H, mem_filter]
-      tauto
-    rw [heS, heH]
-    rw [hmark] at hhbal
+  · simp only [h₂, iff_false]
     have he : (if N ∈ S then 1 else 0) ≤ H.card := by
       split
       · exact card_pos.mpr ⟨N, htop.mpr ‹N ∈ S›⟩
@@ -1202,11 +1195,7 @@ private theorem card_highSlice_eq_sift {N p : ℕ} {D s : Finset ℕ} (hD : ∀ 
   have hprod : supportProduct (insert p s) = p * supportProduct s :=
     prod_insert (fun h ↦ hpD (hs h))
   have hsd : insert p s ⊆ insert p D := insert_subset_insert _ hs
-  have hDr : ∀ q ∈ insert p D, q.Prime := by
-    intro q hq
-    rcases mem_insert.mp hq with he | h
-    · exact he ▸ hp
-    · exact hD q h
+  have hDr : ∀ q ∈ insert p D, q.Prime := (forall_mem_insert p D Nat.Prime).mpr ⟨hp, hD⟩
   have hFs : insert p D \ insert p s = D \ s := by
     ext q
     by_cases h : q = p
@@ -1262,11 +1251,7 @@ private theorem sifted_multiples_card {T : Finset ℕ} {B p : ℕ}
 private theorem siftCount_insert_add {T : Finset ℕ} {N b p : ℕ}
     (hp : p.Prime) (hT : ∀ q ∈ T, q.Prime) (hpT : p ∉ T) :
     siftCount (insert p T) N b + siftCount T N (b * p) = siftCount T N b := by
-  have hnew : ∀ q ∈ insert p T, q.Prime := by
-    intro q hq
-    rcases mem_insert.mp hq with he | h
-    · exact he ▸ hp
-    · exact hT q h
+  have hnew : ∀ q ∈ insert p T, q.Prime := (forall_mem_insert p T Nat.Prime).mpr ⟨hp, hT⟩
   have hf : sifted (insert p T) (N / b) = (sifted T (N / b)).filter (fun a ↦ ¬ p ∣ a) := by
     ext x
     simp only [mem_filter, mem_sifted_dvd hT, mem_sifted_dvd hnew, forall_mem_insert]
@@ -1651,8 +1636,19 @@ private theorem smallPrimes_eq_primesLE (x : ℕ) : smallPrimes x = Nat.primesLE
   ext q
   rw [mem_smallPrimes, Nat.mem_primesLE]
 
-private theorem primeCount_mul_23_large {x : ℕ} (hx : 256 ≤ x) :
-    3 * x.primeCounting ≤ (23 * x).primeCounting := by
+private theorem grow_primeCount_on_block {p y a b m e : ℕ} (ha : a ≤ y) (hb : y ≤ b)
+    (hb' : b ≤ 3000) (hp : p * a ≤ 3000)
+    (h : m * primeCountChecked b + e ≤ primeCountChecked (p * a)) :
+    m * y.primeCounting + e ≤ (p * y).primeCounting := by
+  rw [← primeCount_eq_checked hb', ← primeCount_eq_checked hp] at h
+  exact (Nat.add_le_add_right (Nat.mul_le_mul_left m (Nat.monotone_primeCounting hb)) e).trans
+    (h.trans (Nat.monotone_primeCounting (Nat.mul_le_mul_left p ha)))
+
+-- The same estimate at 256 suffices for both scales. The power comparison bounds
+-- log (k * x) by (a + b) / a times log x without approximating log k.
+private theorem primeCount_mul_of_pow_le {x k m a b : ℕ} (hx : 256 ≤ x) (hk : 0 < k)
+    (ha : 0 < a) (hpow : k ^ a ≤ x ^ b) (hscale : 9 * m * (a + b) ≤ 2 * k * a) :
+    m * x.primeCounting ≤ (k * x).primeCounting := by
   let y : ℝ := x
   let L := Real.log 2
   let t := Real.sqrt y
@@ -1660,7 +1656,6 @@ private theorem primeCount_mul_23_large {x : ℕ} (hx : 256 ≤ x) :
     change (256 : ℝ) ≤ (x : ℝ)
     exact_mod_cast hx
   have hy1 : 1 < y := by linarith
-  have hy0 : 0 ≤ y := hy1.le.trans' (by norm_num)
   have hypos : 0 < y := lt_trans zero_lt_one hy1
   have hL : (1 / 2 : ℝ) ≤ L := by
     have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 1 / 2 by norm_num)
@@ -1673,11 +1668,7 @@ private theorem primeCount_mul_23_large {x : ℕ} (hx : 256 ≤ x) :
       rw [show (256 : ℝ) = 16 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
     simpa only [h₀] using h
   have htpos : 0 < t := by linarith
-  have htsq : t * t = y := by simpa only [pow_two] using Real.sq_sqrt hy0
-  have hlogy : 0 < Real.log y := Real.log_pos hy1
-  have hlogt : Real.log y = 2 * Real.log t := by
-    rw [← htsq, Real.log_mul htpos.ne' htpos.ne']
-    ring
+  have hlogt : Real.log t = Real.log y / 2 := Real.log_sqrt hypos.le
   have hlog16 : Real.log (16 : ℝ) = 4 * L := by
     rw [show (16 : ℝ) = 2 ^ (4 : ℕ) by norm_num, Real.log_pow]
     norm_num [L]
@@ -1685,51 +1676,46 @@ private theorem primeCount_mul_23_large {x : ℕ} (hx : 256 ≤ x) :
     have h := Real.log_le_sub_one_of_pos (div_pos htpos (by norm_num : (0 : ℝ) < 16))
     rw [Real.log_div htpos.ne' (by norm_num), hlog16] at h
     have hm := mul_nonneg (show 0 ≤ L / 2 - 1 / 8 by linarith) (show 0 ≤ t - 16 by linarith)
-    rw [hlogt]
-    nlinarith only [h, hm]
-  have hsqrtlog' : t * Real.log y ≤ (L / 2) * y := calc
-    _ = Real.log y * t := mul_comm _ _
-    _ ≤ ((L / 2) * t) * t := mul_le_mul_of_nonneg_right hsqrtlog htpos.le
-    _ = _ := by rw [mul_assoc, htsq]
-  have hlog4 : Real.log (4 : ℝ) = 2 * L := by
-    rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]
-    norm_num [L]
-  have hfloor : ⌊y⌋₊ = x := by simp [y]
-  have hc := Chebyshev.pi_le_log4_mul_div hy1
-  rw [hfloor, hlog4] at hc
-  change (x.primeCounting : ℝ) ≤ 2 * L * y / Real.log t + t at hc
-  have htlog : 0 < Real.log t := by linarith [hlogt]
-  have hc' := (le_div_iff₀ htlog).mp
-    (show (x.primeCounting : ℝ) - t ≤ 2 * L * y / Real.log t by linarith)
+    linarith only [hlogt, h, hm]
   have hupper : (x.primeCounting : ℝ) * Real.log y ≤ (9 / 2) * L * y := by
-    rw [hlogt] at hsqrtlog' ⊢
-    nlinarith only [hc', hsqrtlog']
-  have hlog256 : Real.log (256 : ℝ) = 8 * L := by
-    rw [show (256 : ℝ) = 2 ^ (8 : ℕ) by norm_num, Real.log_pow]
-    norm_num [L]
-  have hlog32 : Real.log (32 : ℝ) = 5 * L := by
-    rw [show (32 : ℝ) = 2 ^ (5 : ℕ) by norm_num, Real.log_pow]
-    norm_num [L]
-  have hlowLog : 8 * L ≤ Real.log y := hlog256 ▸ Real.log_le_log (by norm_num) hy
-  have h23Log : Real.log (23 : ℝ) ≤ 5 * L := hlog32 ▸ Real.log_le_log (by norm_num) (by norm_num)
-  have hll : Real.log (23 * y) ≤ (13 / 8) * Real.log y := by
-    rw [Real.log_mul (by norm_num) hypos.ne']
-    linarith
-  have h4 : 4 ≤ 23 * x := by omega
+    have hlog4 : Real.log (4 : ℝ) = 2 * L := by
+      rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]
+      norm_num [L]
+    have hc := Chebyshev.pi_le_log4_mul_div hy1
+    rw [show ⌊y⌋₊ = x by simp [y], hlog4, hlogt] at hc
+    have hc' := (le_div_iff₀ (half_pos (Real.log_pos hy1))).mp (sub_le_iff_le_add.mpr hc)
+    have hs := mul_le_mul_of_nonneg_right hsqrtlog htpos.le
+    rw [mul_assoc, show t * t = y from Real.mul_self_sqrt hypos.le] at hs
+    linarith only [hc', hs]
+  have hk' : 0 < (k : ℝ) := by exact_mod_cast hk
+  have hlog : (a : ℝ) * Real.log (k * y) ≤ (a + (b : ℝ)) * Real.log y := by
+    have hp : (k : ℝ) ^ a ≤ (x : ℝ) ^ b := by exact_mod_cast hpow
+    have h := Real.log_le_log (pow_pos hk' a) hp
+    rw [Real.log_pow, Real.log_pow] at h
+    rw [Real.log_mul hk'.ne' hypos.ne']
+    linarith only [h]
+  have h4 : 4 ≤ k * x := le_trans (by omega : 4 ≤ x) (Nat.le_mul_of_pos_left x hk)
+  have hpos : 0 < Real.log (k * (x : ℝ)) := by
+    apply Real.log_pos
+    exact_mod_cast (show 1 < k * x by omega)
   have hlower := Chebyshev.pi_ge_of_four_le h4
   push_cast at hlower
-  change 23 * y * L / Real.log (23 * y) ≤ ((23 * x).primeCounting : ℝ) at hlower
-  have hLpos : 0 < L := by linarith
-  have hlog23y := Real.log_pos (show 1 < 23 * y by linarith)
-  have hlow := (div_le_iff₀ hlog23y).mp hlower
-  have hbound := mul_le_mul_of_nonneg_left hll
-    (show 0 ≤ (3 : ℝ) * (x.primeCounting : ℝ) by positivity)
-  have hbound' := mul_le_mul_of_nonneg_left hupper (show 0 ≤ (3 * (13 / 8) : ℝ) by norm_num)
-  have hm := mul_nonneg hLpos.le hypos.le
-  have hgoal : (3 : ℝ) * (x.primeCounting : ℝ) ≤ ((23 * x).primeCounting : ℝ) := by
-    apply le_of_mul_le_mul_right _ hlog23y
-    nlinarith only [hbound, hbound', hlow, hm]
+  have hlow := (div_le_iff₀ hpos).mp hlower
+  have hcoef : (9 : ℝ) * m * (a + (b : ℝ)) ≤ 2 * k * (a : ℝ) := by exact_mod_cast hscale
+  have hgoal : (m : ℝ) * x.primeCounting ≤ ((k * x).primeCounting : ℝ) := by
+    apply le_of_mul_le_mul_right _ (mul_pos (show (0 : ℝ) < a by exact_mod_cast ha) hpos)
+    have h₁ := mul_le_mul_of_nonneg_left hlog
+      (show (0 : ℝ) ≤ m * (x.primeCounting : ℝ) by positivity)
+    have h₂ := mul_le_mul_of_nonneg_left hupper (show (0 : ℝ) ≤ m * (a + (b : ℝ)) by positivity)
+    have h₃ := mul_le_mul_of_nonneg_right hcoef (mul_nonneg (by linarith : 0 ≤ L) hypos.le)
+    have h₄ := mul_le_mul_of_nonneg_left hlow (Nat.cast_nonneg (α := ℝ) a)
+    linarith only [h₁, h₂, h₃, h₄]
   exact_mod_cast hgoal
+
+private theorem primeCount_mul_23_large {x : ℕ} (hx : 256 ≤ x) :
+    3 * x.primeCounting ≤ (23 * x).primeCounting := by
+  refine primeCount_mul_of_pow_le (a := 3) (b := 2) hx (by decide) (by decide) ?_ (by decide)
+  exact le_trans (by decide : 23 ^ 3 ≤ 256 ^ 2) (Nat.pow_le_pow_left hx 2)
 
 set_option maxRecDepth 10000 in
 private theorem primeCount_mul_23 {x : ℕ} (hx : 23 ≤ x) :
@@ -1737,97 +1723,16 @@ private theorem primeCount_mul_23 {x : ℕ} (hx : 23 ≤ x) :
   by_cases hlarge : 256 ≤ x
   · exact primeCount_mul_23_large hlarge
   by_cases hsmall : x ≤ 59
-  · have h₀ : 3 * (59 : ℕ).primeCounting ≤ (529 : ℕ).primeCounting := by
-      rw [primeCount_eq_checked (n := 59) (by decide), primeCount_eq_checked (n := 529) (by decide)]
-      decide +kernel
-    exact (Nat.mul_le_mul_left 3 (Nat.monotone_primeCounting hsmall)).trans
-      (h₀.trans (Nat.monotone_primeCounting (by omega)))
-  · have h₀ : 3 * (255 : ℕ).primeCounting ≤ (1380 : ℕ).primeCounting := by
-      rw [primeCount_eq_checked (n := 255) (by decide),
-        primeCount_eq_checked (n := 1380) (by decide)]
-      decide +kernel
-    exact (Nat.mul_le_mul_left 3 (Nat.monotone_primeCounting (by omega))).trans
-      (h₀.trans (Nat.monotone_primeCounting (by omega)))
+  · exact grow_primeCount_on_block (a := 23) (b := 59) (e := 0) hx hsmall
+      (by decide) (by decide) (by decide +kernel)
+  exact grow_primeCount_on_block (a := 60) (b := 255) (e := 0) (by omega) (by omega)
+    (by decide) (by decide) (by decide +kernel)
 
 private theorem primeCount_mul_13_large {x : ℕ} (hx : 1024 ≤ x) :
     2 * x.primeCounting ≤ (13 * x).primeCounting := by
-  let y : ℝ := x
-  let L := Real.log 2
-  let t := Real.sqrt y
-  have hy : (1024 : ℝ) ≤ y := by
-    change (1024 : ℝ) ≤ (x : ℝ)
-    exact_mod_cast hx
-  have hy1 : 1 < y := by linarith
-  have hy0 : 0 ≤ y := hy1.le.trans' (by norm_num)
-  have hypos : 0 < y := lt_trans zero_lt_one hy1
-  have hL : (1 / 2 : ℝ) ≤ L := by
-    have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 1 / 2 by norm_num)
-    rw [Real.log_div (by norm_num) (by norm_num), Real.log_one, zero_sub] at h
-    dsimp [L]
-    linarith
-  have ht : 32 ≤ t := by
-    have h := Real.sqrt_le_sqrt hy
-    have h₀ : Real.sqrt (1024 : ℝ) = 32 := by
-      rw [show (1024 : ℝ) = 32 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-    simpa only [h₀] using h
-  have htpos : 0 < t := by linarith
-  have htsq : t * t = y := by simpa only [pow_two] using Real.sq_sqrt hy0
-  have hlogy : 0 < Real.log y := Real.log_pos hy1
-  have hlogt : Real.log y = 2 * Real.log t := by
-    rw [← htsq, Real.log_mul htpos.ne' htpos.ne']
-    ring
-  have hlog32 : Real.log (32 : ℝ) = 5 * L := by
-    rw [show (32 : ℝ) = 2 ^ (5 : ℕ) by norm_num, Real.log_pow]
-    norm_num [L]
-  have hsqrtlog : Real.log y ≤ ((5 / 16) * L) * t := by
-    have h := Real.log_le_sub_one_of_pos (div_pos htpos (by norm_num : (0 : ℝ) < 32))
-    rw [Real.log_div htpos.ne' (by norm_num), hlog32] at h
-    have hm := mul_nonneg (show 0 ≤ (5 / 16) * L - 1 / 16 by linarith) (show 0 ≤ t - 32 by linarith)
-    rw [hlogt]
-    nlinarith only [h, hm]
-  have hsqrtlog' : t * Real.log y ≤ ((5 / 16) * L) * y := calc
-    _ = Real.log y * t := mul_comm _ _
-    _ ≤ (((5 / 16) * L) * t) * t := mul_le_mul_of_nonneg_right hsqrtlog htpos.le
-    _ = _ := by rw [mul_assoc, htsq]
-  have hlog4 : Real.log (4 : ℝ) = 2 * L := by
-    rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]
-    norm_num [L]
-  have hfloor : ⌊y⌋₊ = x := by simp [y]
-  have hc := Chebyshev.pi_le_log4_mul_div hy1
-  rw [hfloor, hlog4] at hc
-  change (x.primeCounting : ℝ) ≤ 2 * L * y / Real.log t + t at hc
-  have htlog : 0 < Real.log t := by linarith [hlogt]
-  have hc' := (le_div_iff₀ htlog).mp
-    (show (x.primeCounting : ℝ) - t ≤ 2 * L * y / Real.log t by linarith)
-  have hupper : (x.primeCounting : ℝ) * Real.log y ≤ (69 / 16) * L * y := by
-    rw [hlogt] at hsqrtlog' ⊢
-    nlinarith only [hc', hsqrtlog']
-  have hlog1024 : Real.log (1024 : ℝ) = 10 * L := by
-    rw [show (1024 : ℝ) = 2 ^ (10 : ℕ) by norm_num, Real.log_pow]
-    norm_num [L]
-  have hlog16 : Real.log (16 : ℝ) = 4 * L := by
-    rw [show (16 : ℝ) = 2 ^ (4 : ℕ) by norm_num, Real.log_pow]
-    norm_num [L]
-  have hlowLog : 10 * L ≤ Real.log y := hlog1024 ▸ Real.log_le_log (by norm_num) hy
-  have h13Log : Real.log (13 : ℝ) ≤ 4 * L := hlog16 ▸ Real.log_le_log (by norm_num) (by norm_num)
-  have hll : Real.log (13 * y) ≤ (7 / 5) * Real.log y := by
-    rw [Real.log_mul (by norm_num) hypos.ne']
-    linarith
-  have h4 : 4 ≤ 13 * x := by omega
-  have hlower := Chebyshev.pi_ge_of_four_le h4
-  push_cast at hlower
-  change 13 * y * L / Real.log (13 * y) ≤ ((13 * x).primeCounting : ℝ) at hlower
-  have hLpos : 0 < L := by linarith
-  have hlog13y := Real.log_pos (show 1 < 13 * y by linarith)
-  have hlow := (div_le_iff₀ hlog13y).mp hlower
-  have hbound := mul_le_mul_of_nonneg_left hll
-    (show 0 ≤ (2 : ℝ) * (x.primeCounting : ℝ) by positivity)
-  have hbound' := mul_le_mul_of_nonneg_left hupper (show 0 ≤ (2 * (7 / 5) : ℝ) by norm_num)
-  have hm := mul_nonneg hLpos.le hypos.le
-  have hgoal : (2 : ℝ) * (x.primeCounting : ℝ) ≤ ((13 * x).primeCounting : ℝ) := by
-    apply le_of_mul_le_mul_right _ hlog13y
-    nlinarith only [hbound, hbound', hlow, hm]
-  exact_mod_cast hgoal
+  refine primeCount_mul_of_pow_le (a := 5) (b := 2) (by omega) (by decide) (by decide) ?_
+    (by decide)
+  exact le_trans (by decide : 13 ^ 5 ≤ 1024 ^ 2) (Nat.pow_le_pow_left hx 2)
 
 /-! ### Combining prime-interval and density estimates for the outside cutoff -/
 
@@ -2111,13 +2016,6 @@ private theorem smallR_card_le_six {p : ℕ} {T : Finset ℕ} (h : T.card < smal
   have hr : smallR p ≤ 7 := by unfold smallR; split_ifs <;> decide
   omega
 
-private theorem grow_primeCount_on_block {p y a b e : ℕ} (ha : a ≤ y) (hb : y ≤ b)
-    (h : 2 * b.primeCounting + e ≤ (p * a).primeCounting) :
-    2 * y.primeCounting + e ≤ (p * y).primeCounting := by
-  have hl := Nat.monotone_primeCounting hb
-  have hr := Nat.monotone_primeCounting (Nat.mul_le_mul_left p ha)
-  omega
-
 /-! Fixed comparisons between endpoint prime counts; monotonicity covers each interval. -/
 
 set_option maxRecDepth 12000 in
@@ -2126,46 +2024,25 @@ set_option maxHeartbeats 3000000 in
 private theorem primeCount_mul_5_small {y : ℕ} (hpy : 5 ≤ y) (hy : y ≤ 511) :
     2 * y.primeCounting + 1 ≤ (5 * y).primeCounting := by
   by_cases h0 : y ≤ 10
-  · exact grow_primeCount_on_block (p := 5) (a := 5) (b := 10) (e := 1)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 10) (by decide),
-          primeCount_eq_checked (n := 25) (by decide)]
-        decide +kernel)
+  · exact grow_primeCount_on_block (a := 5) (b := 10) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
   by_cases h1 : y ≤ 18
-  · exact grow_primeCount_on_block (p := 5) (a := 11) (b := 18) (e := 1)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 18) (by decide),
-          primeCount_eq_checked (n := 55) (by decide)]
-        decide +kernel)
+  · exact grow_primeCount_on_block (a := 11) (b := 18) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
   by_cases h2 : y ≤ 36
-  · exact grow_primeCount_on_block (p := 5) (a := 19) (b := 36) (e := 1)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 36) (by decide),
-          primeCount_eq_checked (n := 95) (by decide)]
-        decide +kernel)
+  · exact grow_primeCount_on_block (a := 19) (b := 36) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
   by_cases h3 : y ≤ 72
-  · exact grow_primeCount_on_block (p := 5) (a := 37) (b := 72) (e := 1)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 72) (by decide),
-          primeCount_eq_checked (n := 185) (by decide)]
-        decide +kernel)
+  · exact grow_primeCount_on_block (a := 37) (b := 72) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
   by_cases h4 : y ≤ 150
-  · exact grow_primeCount_on_block (p := 5) (a := 73) (b := 150) (e := 1)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 150) (by decide),
-          primeCount_eq_checked (n := 365) (by decide)]
-        decide +kernel)
+  · exact grow_primeCount_on_block (a := 73) (b := 150) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
   by_cases h5 : y ≤ 259
-  · exact grow_primeCount_on_block (p := 5) (a := 151) (b := 259) (e := 1)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 259) (by decide),
-          primeCount_eq_checked (n := 755) (by decide)]
-        decide +kernel)
-  exact grow_primeCount_on_block (p := 5) (a := 260) (b := 511) (e := 1)
-    (by omega) (by omega) (by
-      rw [primeCount_eq_checked (n := 511) (by decide),
-        primeCount_eq_checked (n := 1300) (by decide)]
-      decide +kernel)
+  · exact grow_primeCount_on_block (a := 151) (b := 259) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
+  exact grow_primeCount_on_block (a := 260) (b := 511) (by omega) (by omega)
+    (by decide) (by decide) (by decide +kernel)
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 3000000 in
@@ -2173,28 +2050,16 @@ set_option maxHeartbeats 3000000 in
 private theorem primeCount_mul_7_small {y : ℕ} (hpy : 7 ≤ y) (hy : y ≤ 511) :
     2 * y.primeCounting + 0 ≤ (7 * y).primeCounting := by
   by_cases h0 : y ≤ 18
-  · exact grow_primeCount_on_block (p := 7) (a := 7) (b := 18) (e := 0)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 18) (by decide),
-          primeCount_eq_checked (n := 49) (by decide)]
-        decide +kernel)
+  · exact grow_primeCount_on_block (a := 7) (b := 18) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
   by_cases h1 : y ≤ 58
-  · exact grow_primeCount_on_block (p := 7) (a := 19) (b := 58) (e := 0)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 58) (by decide),
-          primeCount_eq_checked (n := 133) (by decide)]
-        decide +kernel)
+  · exact grow_primeCount_on_block (a := 19) (b := 58) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
   by_cases h2 : y ≤ 178
-  · exact grow_primeCount_on_block (p := 7) (a := 59) (b := 178) (e := 0)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 178) (by decide),
-          primeCount_eq_checked (n := 413) (by decide)]
-        decide +kernel)
-  exact grow_primeCount_on_block (p := 7) (a := 179) (b := 511) (e := 0)
-    (by omega) (by omega) (by
-      rw [primeCount_eq_checked (n := 511) (by decide),
-        primeCount_eq_checked (n := 1253) (by decide)]
-      decide +kernel)
+  · exact grow_primeCount_on_block (a := 59) (b := 178) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
+  exact grow_primeCount_on_block (a := 179) (b := 511) (by omega) (by omega)
+    (by decide) (by decide) (by decide +kernel)
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 3000000 in
@@ -2202,22 +2067,13 @@ set_option maxHeartbeats 3000000 in
 private theorem primeCount_mul_11_small {y : ℕ} (hpy : 11 ≤ y) (hy : y ≤ 511) :
     2 * y.primeCounting + 0 ≤ (11 * y).primeCounting := by
   by_cases h0 : y ≤ 52
-  · exact grow_primeCount_on_block (p := 11) (a := 11) (b := 52) (e := 0)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 52) (by decide),
-          primeCount_eq_checked (n := 121) (by decide)]
-        decide +kernel)
+  · exact grow_primeCount_on_block (a := 11) (b := 52) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
   by_cases h1 : y ≤ 149
-  · exact grow_primeCount_on_block (p := 11) (a := 53) (b := 149) (e := 0)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 149) (by decide),
-          primeCount_eq_checked (n := 583) (by decide)]
-        decide +kernel)
-  exact grow_primeCount_on_block (p := 11) (a := 150) (b := 511) (e := 0)
-    (by omega) (by omega) (by
-      rw [primeCount_eq_checked (n := 511) (by decide),
-        primeCount_eq_checked (n := 1650) (by decide)]
-      decide +kernel)
+  · exact grow_primeCount_on_block (a := 53) (b := 149) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
+  exact grow_primeCount_on_block (a := 150) (b := 511) (by omega) (by omega)
+    (by decide) (by decide) (by decide +kernel)
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 3000000 in
@@ -2225,22 +2081,13 @@ set_option maxHeartbeats 3000000 in
 private theorem primeCount_mul_13_small {y : ℕ} (hpy : 13 ≤ y) (hy : y ≤ 1023) :
     2 * y.primeCounting + 0 ≤ (13 * y).primeCounting := by
   by_cases h0 : y ≤ 70
-  · exact grow_primeCount_on_block (p := 13) (a := 13) (b := 70) (e := 0)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 70) (by decide),
-          primeCount_eq_checked (n := 169) (by decide)]
-        decide +kernel)
+  · exact grow_primeCount_on_block (a := 13) (b := 70) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
   by_cases h1 : y ≤ 219
-  · exact grow_primeCount_on_block (p := 13) (a := 71) (b := 219) (e := 0)
-      (by omega) (by omega) (by
-        rw [primeCount_eq_checked (n := 219) (by decide),
-          primeCount_eq_checked (n := 923) (by decide)]
-        decide +kernel)
-  exact grow_primeCount_on_block (p := 13) (a := 220) (b := 1023) (e := 0)
-    (by omega) (by omega) (by
-      rw [primeCount_eq_checked (n := 1023) (by decide),
-        primeCount_eq_checked (n := 2860) (by decide)]
-      decide +kernel)
+  · exact grow_primeCount_on_block (a := 71) (b := 219) (by omega) (by omega)
+      (by decide) (by decide) (by decide +kernel)
+  exact grow_primeCount_on_block (a := 220) (b := 1023) (by omega) (by omega)
+    (by decide) (by decide) (by decide +kernel)
 
 private theorem smallPrimeCount_certificate {p y : ℕ} (hp : p.Prime) (hlo : 5 ≤ p) (hhi : p < 23)
     (hpy : p ≤ y) (hy : y < smallM p) :
@@ -2335,34 +2182,22 @@ private theorem lowThree_error (a : Bool) (x d : ℕ) (hd : 0 < d) :
   have h₁ : (0 : ℤ) ≤ t := Int.natCast_nonneg _
   have h₂ : (t : ℤ) ≤ d := by exact_mod_cast (Nat.mod_lt x hd).le
   have h₃ : (0 : ℤ) ≤ d := Int.natCast_nonneg _
-  cases a
-  · have ha : (0 : ℤ) ≤ 3 * lowThree false z - z ∧ 3 * lowThree false z - z ≤ 4 := by
-      simp [lowThree]
-      omega
-    have h₄ := mul_le_mul_of_nonneg_left ha.1 h₃
-    have h₅ := mul_le_mul_of_nonneg_left ha.2 h₃
-    change -(1 : ℤ) * d ≤ 3 * (d : ℤ) * lowThree false z - x ∧
-      3 * (d : ℤ) * lowThree false z - x ≤ 4 * d
-    constructor <;> nlinarith only [h₀, h₁, h₂, h₄, h₅]
-  · have ha : (-4 : ℤ) ≤ 6 * lowThree true z - z ∧ 6 * lowThree true z - z ≤ 5 := by
-      simp [lowThree]
-      omega
-    have h₄ := mul_le_mul_of_nonneg_left ha.1 h₃
-    have h₅ := mul_le_mul_of_nonneg_left ha.2 h₃
-    change -(5 : ℤ) * d ≤ 6 * (d : ℤ) * lowThree true z - x ∧
-      6 * (d : ℤ) * lowThree true z - x ≤ 5 * d
-    constructor <;> nlinarith only [h₀, h₁, h₂, h₄, h₅]
+  have ha : 1 - (threeLowerError a : ℤ) ≤ threeScale a * lowThree a z - z ∧
+      threeScale a * lowThree a z - z ≤ (threeUpperError a : ℤ) := by
+    cases a <;> simp [threeLowerError, threeUpperError, threeScale, lowThree] <;> omega
+  have h₄ := mul_le_mul_of_nonneg_left ha.1 h₃
+  have h₅ := mul_le_mul_of_nonneg_left ha.2 h₃
+  constructor <;> linarith only [h₀, h₁, h₂, h₄, h₅]
 
 private theorem threeScale_pos (a : Bool) : 0 < (threeScale a : ℤ) := by
   cases a <;> decide
 
+private theorem at_least_five {p : ℕ} (hp : p.Prime) (h : 3 < p) : 5 ≤ p :=
+  hp.five_le_of_ne_two_of_ne_three (by omega) (by omega)
+
 private theorem lowThree_one_forbidden {a : Bool} {x q : ℕ} (hq : q.Prime) (hq₃ : 3 < q)
     (hx : if a then q ≤ x else q ≤ 2 * x + 1) : 0 ≤ lowThree a x - lowThree a (x / q) := by
-  have hq₅ : 5 ≤ q := by
-    by_contra! h
-    have : q = 4 := by omega
-    subst q
-    exact (by decide : ¬ Nat.Prime 4) hq
+  have hq₅ := at_least_five hq hq₃
   have hqI : (0 : ℤ) < q := by exact_mod_cast hq.pos
   have hqp : (0 : ℤ) < (threeScale a : ℤ) * q := mul_pos (threeScale_pos a) hqI
   by_cases hscale : ((threeLowerError a + threeUpperError a) : ℕ) * q ≤ x * (q - 1)
@@ -2393,11 +2228,7 @@ private theorem lowThree_one_forbidden {a : Bool} {x q : ℕ} (hq : q.Prime) (hq
 private theorem lowThree_two_forbidden {a : Bool} {x q r : ℕ} (hq : q.Prime) (hr : r.Prime)
     (hqr : q < r) (hq₃ : 3 < q) (hx : if a then q * r ≤ x else q * r ≤ 2 * x + 1) :
     0 ≤ lowThree a x - lowThree a (x / q) - lowThree a (x / r) + lowThree a (x / (q * r)) := by
-  have hq₅ : 5 ≤ q := by
-    by_contra! h
-    have : q = 4 := by omega
-    subst q
-    exact (by decide : ¬ Nat.Prime 4) hq
+  have hq₅ := at_least_five hq hq₃
   have hr₇ : 7 ≤ r := by
     by_contra! h
     have : r = 6 := by omega
@@ -2485,12 +2316,6 @@ private theorem sifted_growth_three_few {T : Finset ℕ} {a : Bool} {Y : ℕ}
       threeDifference_oddForbidden, Nat.div_div_eq_div_mul]
     have h := lowThree_two_forbidden hq hr hlt hq₃ hY'
     omega
-
-private theorem at_least_five {p : ℕ} (hp : p.Prime) (h : 3 < p) : 5 ≤ p := by
-  by_contra! h'
-  have : p = 4 := by omega
-  subst p
-  exact (by decide : ¬ Nat.Prime 4) hp
 
 private theorem three_many_bound {T : Finset ℕ} (hT : ∀ q ∈ T, 3 < q ∧ q.Prime)
     (hcard : 3 ≤ T.card) : 3 * 2 ^ T.card * supportProduct (smallPrimes 3) ≤
