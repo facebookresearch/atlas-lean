@@ -19,6 +19,8 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [Regret lower bound for linear mixture MDPs](regret-lower-bound-for-linear-mixture-mdps.md)
 - [Linear combination of base models](linear-combination-of-base-models.md)
 - [PAC bound for linearly combined model ensembles](pac-bound-for-linearly-combined-model-ensembles.md)
+- [Many nearly orthogonal unit vectors](nearly-orthogonal-unit-vectors.md)
+- [Sound and transition-sound policies](sound-and-transition-sound-policies.md)
 - [Planning lower bound under linear realizability of the optimal action values](planning-lower-bound-under-q-star-realizability.md)
 - [Planning lower bound under linear realizability of the optimal state values](planning-lower-bound-under-v-star-realizability.md)
 - [Planning lower bound with few actions under linear realizability](few-actions-planning-lower-bound.md)
