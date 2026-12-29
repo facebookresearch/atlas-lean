@@ -9,14 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.CancerGenomics.TypeGraphHittingTime
-import Domains.Biology.Dynamics.StochasticCRNNonExplosion
+import Domains.Biology.CancerGenomics.JumpHoldBackward
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import MathlibExt.Analysis.ODE.ExponentialRenewal
-import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -40,150 +37,16 @@ converges to `hittingLimit` at each real offset.
 
 namespace WantedExt.Biology.CancerGenomics.TypeGraphHittingTimeWanted
 
--- The one-step integration and its iteration adapt the corresponding helpers in
--- DrugSanctuaryBranchingPopulationGFEqProd, with killing at the first target hit.
 namespace Horizon
 
 open MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion MathlibExt.Probability.Process
 open MeasureTheory ProbabilityTheory Set Filter Topology
-open scoped ENNReal NNReal
-
-section Iteration
 
 variable {S : Type*} {q : S → ℝ} {φ : S → ℝ → ℝ} {A : Set S}
-
--- If the jump budget runs out, use the candidate value at the remaining time.
-open scoped Classical in
-private noncomputable def stoppedPayoff (A : Set S) (q : S → ℝ) (φ : S → ℝ → ℝ) :
-    ℕ → S → ℝ → (ℕ → (S → S) × ℝ) → ℝ
-  | 0, x, t, _ => φ x (max t 0)
-  | m + 1, x, t, ω => if x ∈ A then 0 else if t < (ω 0).2 / q x then φ x 0
-      else stoppedPayoff A q φ m ((ω 0).1 x) (t - (ω 0).2 / q x) (ctmcShift 1 ω)
-
-private lemma norm_stoppedPayoff (hb : ∀ x t, 0 ≤ t → ‖φ x t‖ ≤ 1)
-    (m : ℕ) (x : S) (t : ℝ) (ω : ℕ → (S → S) × ℝ) : ‖stoppedPayoff A q φ m x t ω‖ ≤ 1 := by
-  induction m generalizing x t ω with
-  | zero => exact hb _ _ (le_max_right _ _)
-  | succ m ih =>
-    rw [stoppedPayoff]
-    split_ifs
-    · simp
-    · exact hb _ _ le_rfl
-    · exact ih _ _ _
-
 variable [Countable S] [MeasurableSpace S] [MeasurableSingletonClass S]
-
-private lemma measurable_stoppedPayoff (hc : ∀ x, ContinuousOn (φ x) (Ici 0)) (m : ℕ) :
-    Measurable fun z : S × ℝ × (ℕ → (S → S) × ℝ) => stoppedPayoff A q φ m z.1 z.2.1 z.2.2 := by
-  induction m with
-  | zero =>
-    refine measurable_from_prod_countable_right fun x => ?_
-    have h : Continuous fun t : ℝ => φ x (max t 0) :=
-      (hc x).comp_continuous (continuous_id'.max continuous_const) (fun _ => le_max_right _ _)
-    exact h.measurable.comp measurable_fst
-  | succ m ih =>
-    refine measurable_from_prod_countable_right fun x => ?_
-    classical
-    by_cases hx : x ∈ A
-    · simp only [stoppedPayoff, hx, ↓reduceIte]; exact measurable_const
-    have hz : Measurable fun p : ℝ × (ℕ → (S → S) × ℝ) => p.2 0 :=
-      (measurable_pi_apply 0).comp measurable_snd
-    have he := hz.snd.div_const (q x)
-    have hsh : Measurable (ctmcShift (ι := S) 1) :=
-      Measurable.of_eval fun k => measurable_pi_apply (1 + k)
-    simp only [stoppedPayoff, hx, ↓reduceIte]
-    exact Measurable.ite (measurableSet_lt measurable_fst he) measurable_const
-      (ih.comp (((measurable_pi_apply x).comp hz.fst).prodMk
-        ((measurable_fst.sub he).prodMk (hsh.comp measurable_snd))))
-
-private lemma integral_stoppedPayoff {K : S → PMF S} (hq : ∀ x, 0 < q x)
-    (hc : ∀ x, ContinuousOn (φ x) (Ici 0)) (hb : ∀ x t, 0 ≤ t → ‖φ x t‖ ≤ 1)
-    (hdead : ∀ x ∈ A, ∀ t ≥ 0, φ x t = 0)
-    (hr : ∀ x ∉ A, ∀ t, 0 ≤ t → φ x 0 * Real.exp (-(q x * t)) + q x *
-      ∫ s in (0 : ℝ)..t, Real.exp (-(q x * s)) * (∫ y, φ y (t - s) ∂(K x).toMeasure) = φ x t)
-    (m : ℕ) (x : S) (t : ℝ) (ht : 0 ≤ t) :
-    (∫ ω, stoppedPayoff A q φ m x t ω ∂JumpHold.inputMeasure K) = φ x t := by
-  induction m generalizing x t with
-  | zero => simp [stoppedPayoff, max_eq_left ht]
-  | succ m ih =>
-    classical
-    by_cases hx : x ∈ A
-    · simp [stoppedPayoff, hx, hdead x hx t ht]
-    let G := fun p : ((S → S) × ℝ) × (ℕ → (S → S) × ℝ) =>
-      if t < p.1.2 / q x then φ x 0 else stoppedPayoff A q φ m (p.1.1 x) (t - p.1.2 / q x) p.2
-    have hm : Measurable G := by
-      have he : Measurable fun p : ((S → S) × ℝ) × (ℕ → (S → S) × ℝ) => p.1.2 / q x :=
-        measurable_fst.snd.div_const _
-      exact Measurable.ite (measurableSet_lt measurable_const he) measurable_const
-        ((measurable_stoppedPayoff (A := A) (q := q) hc m).comp
-          (((measurable_pi_apply x).comp measurable_fst.fst).prodMk
-            ((measurable_const.sub he).prodMk measurable_snd)))
-    have hi : Integrable G ((JumpHold.stepMeasure K).prod (JumpHold.inputMeasure K)) := by
-      refine .of_bound hm.aestronglyMeasurable 1 (.of_forall fun p => ?_)
-      unfold G
-      split_ifs
-      · exact hb _ _ le_rfl
-      · exact norm_stoppedPayoff hb _ _ _ _
-    have hm' : Measurable fun ω : ℕ → (S → S) × ℝ => (ω 0, ctmcShift 1 ω) :=
-      (measurable_pi_apply 0).prodMk (Measurable.of_eval fun j => measurable_pi_apply (1 + j))
-    have hExpProb := isProbabilityMeasure_expMeasure (r := 1) one_pos
-    have hstep := hi.integral_prod_left
-    rw [JumpHold.stepMeasure] at hstep
-    simp only [stoppedPayoff, hx, ↓reduceIte]
-    change (∫ ω, G (ω 0, ctmcShift 1 ω) ∂JumpHold.inputMeasure K) = _
-    rw [← integral_map hm'.aemeasurable hm.aestronglyMeasurable, JumpHold.inputMeasure_map_first,
-      integral_prod _ hi, JumpHold.stepMeasure, integral_prod_symm _ hstep, ← hr x hx t ht]
-    refine integral_expMeasure_renewal (f := fun s => ∫ y, φ y s ∂(K x).toMeasure)
-      (hq x) ht hstep.integral_prod_right fun e _ => ?_
-    by_cases he : t < e / q x
-    · simp [G, he]
-    · have hs := sub_nonneg.mpr (not_lt.mp he)
-      simp only [G, he, ↓reduceIte, ih _ _ hs]
-      rw [← Measure.infinitePi_map_eval (fun y => (K y).toMeasure) x,
-        integral_map (measurable_pi_apply x).aemeasurable
-          (measurable_of_countable _).aestronglyMeasurable]
 
 private def safe (A : Set S) (q : S → ℝ) (x : S) (t : ℝ) (ω : ℕ → (S → S) × ℝ) : Prop :=
   ∀ j, JumpHold.jumpTime q x ω j ≤ t → ctmcJumpChain x ω j ∉ A
-
-omit [Countable S] [MeasurableSpace S] [MeasurableSingletonClass S] in
-private theorem safe_shift {x : S} {t : ℝ} {ω : ℕ → (S → S) × ℝ} (ht : 0 ≤ t) :
-    safe A q x t ω ↔ x ∉ A ∧ safe A q ((ω 0).1 x) (t - (ω 0).2 / q x) (ctmcShift 1 ω) := by
-  constructor
-  · intro h
-    refine ⟨h 0 (by simpa [JumpHold.jumpTime]), fun j hj => ?_⟩
-    rw [← JumpHold.ctmcJumpChain_succ_eq]
-    apply h (j + 1)
-    rw [JumpHold.jumpTime_succ_eq]
-    linarith
-  · rintro ⟨hx, hs⟩ (_ | j) hj
-    · exact hx
-    · rw [JumpHold.ctmcJumpChain_succ_eq]
-      rw [JumpHold.jumpTime_succ_eq] at hj
-      exact hs j (by linarith)
-
-open scoped Classical in
-omit [Countable S] [MeasurableSpace S] [MeasurableSingletonClass S] in
-private theorem payoff_safe (hq : ∀ x, 0 < q x) (hinit : ∀ x ∉ A, φ x 0 = 1)
-    (m : ℕ) (x : S) (t : ℝ) (ω : ℕ → (S → S) × ℝ) (hE : ∀ j, 0 ≤ (ω j).2)
-    (ht : 0 ≤ t) (hm : t < JumpHold.jumpTime q x ω m) :
-    stoppedPayoff A q φ m x t ω = if safe A q x t ω then 1 else 0 := by
-  induction m generalizing x t ω with
-  | zero => simp [JumpHold.jumpTime, not_lt_of_ge ht] at hm
-  | succ m ih =>
-    have hE' (j : ℕ) : 0 ≤ (ctmcShift 1 ω j).2 := hE (1 + j)
-    rw [stoppedPayoff, safe_shift ht]
-    by_cases hx : x ∈ A
-    · simp [hx]
-    · simp only [hx, ↓reduceIte, not_false_eq_true, true_and]
-      split_ifs with htime hsafe hsafe
-      · exact hinit x hx
-      · exact (hsafe (fun j hj =>
-        False.elim (by linarith [JumpHold.jumpTime_nonneg hq hE' ((ω 0).1 x) j]))).elim
-      · rw [JumpHold.jumpTime_succ_eq] at hm
-        rw [ih _ _ _ hE' (by linarith [not_lt.mp htime]) (by linarith), ite_eq_left hsafe]
-      · rw [JumpHold.jumpTime_succ_eq] at hm
-        rw [ih _ _ _ hE' (by linarith [not_lt.mp htime]) (by linarith), ite_eq_right hsafe]
 
 private theorem measurable_safe (x : S) (t : ℝ) : MeasurableSet {ω | safe A q x t ω} := by
   have hY (n : ℕ) : Measurable fun ω => ctmcJumpChain x ω n := by
@@ -212,28 +75,10 @@ private theorem finite_horizon {K : S → PMF S} (hq : ∀ x, 0 < q x)
     (x : S) {t : ℝ} (ht : 0 ≤ t)
     (hne : ∀ᵐ ω ∂JumpHold.inputMeasure K, Tendsto (JumpHold.jumpTime q x ω) atTop atTop) :
     (JumpHold.inputMeasure K).real {ω | safe A q x t ω} = φ x t := by
-  classical
-  let B := {ω | safe A q x t ω}
-  have hB : MeasurableSet B := measurable_safe x t
-  have hint := integral_stoppedPayoff (K := K) hq hc hb hdead
-    (fun z hz _ hs => MathlibExt.Analysis.ODE.renewal_of_deriv hs (hc z) (hm z) (hd z hz))
-  let F (m : ℕ) := stoppedPayoff A q φ m x t
-  have hlim := tendsto_integral_of_dominated_convergence (μ := JumpHold.inputMeasure K)
-    (F := F) (f := B.indicator (fun _ => (1 : ℝ))) (fun _ => 1)
-    (fun m => ((measurable_stoppedPayoff (A := A) (q := q) hc m).comp
-      (measurable_const.prodMk (measurable_const.prodMk measurable_id))).aestronglyMeasurable)
-    (integrable_const _) (fun m => .of_forall fun ω => norm_stoppedPayoff hb m x t ω) (by
-      filter_upwards [hne, JumpHold.ae_clock_nonneg K] with ω hω hE
-      refine tendsto_const_nhds.congr' ?_
-      filter_upwards [hω.eventually_gt_atTop t] with m hm'
-      exact (payoff_safe hq hinit m x t ω hE ht hm').symm)
-  have hIB : (∫ a, B.indicator (fun _ => (1 : ℝ)) a ∂JumpHold.inputMeasure K) =
-      (JumpHold.inputMeasure K).real B := integral_indicator_one hB
-  rw [hIB] at hlim
-  apply tendsto_nhds_unique hlim
-  exact tendsto_const_nhds.congr fun n => (hint n x t ht).symm
+  rw [← integral_indicator_one (measurable_safe (A := A) (q := q) x t)]
+  exact JumpHold.integral_indicator_path_of_backward (g := fun _ => 1)
+    hq hc hb hdead hinit hm hd x ht hne
 
-end Iteration
 end Horizon
 
 namespace FirstTarget
