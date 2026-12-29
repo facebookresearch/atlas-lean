@@ -15,7 +15,7 @@ Let $F_n$ be the [free group](../../../free-groups/free-group.md) on a basis $\{
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
 
 ## Expansion
 
