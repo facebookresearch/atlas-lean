@@ -40,20 +40,6 @@ public theorem_wanted exists_prime_modEq_le_rpow_five_point_two :
     ∃ C : ℝ, ∀ d : ℕ, 1 ≤ d → ∀ c : ℕ, Nat.Coprime c d →
       ∃ p : ℕ, p.Prime ∧ p ≡ c [MOD d] ∧ (p : ℝ) ≤ C * (d : ℝ) ^ (5.2 : ℝ)
 
-/-- **Many primes $q$ with $q - 1$ smooth.** Let $1 < \theta < 2$. There are real constants
-$\gamma > 0$ and $Y$ such that for every real $y > Y$, the number of primes $q$ with
-$y^\theta / \log y \le q \le y^\theta$ such that every prime divisor of $q - 1$ is at most $y$
-is at least $\gamma y^\theta / \log(y^\theta)$.
-
-Source: Thomas Wright, *Carmichael Numbers with a Prime Number of Prime Factors*, INTEGERS 24
-(2024), Article A97, Lemma 1 (`integers-2024-A97-lem-1`), quoting Lemma 5.1 of Matomäki and
-Lemma 2.1 of Wright. -/
-public theorem_wanted exists_card_smooth_shifted_primes_ge (θ : ℝ) (hθ : θ ∈ Set.Ioo 1 2) :
-    ∃ γ Y : ℝ, 0 < γ ∧ ∀ y : ℝ, Y < y →
-      γ * y ^ θ / Real.log (y ^ θ) ≤
-        ({q : ℕ | q.Prime ∧ y ^ θ / Real.log y ≤ q ∧ (q : ℝ) ≤ y ^ θ ∧
-          ∀ p : ℕ, p.Prime → p ∣ q - 1 → (p : ℝ) ≤ y}.ncard : ℝ)
-
 end
 
 end MetaMathlibExt
