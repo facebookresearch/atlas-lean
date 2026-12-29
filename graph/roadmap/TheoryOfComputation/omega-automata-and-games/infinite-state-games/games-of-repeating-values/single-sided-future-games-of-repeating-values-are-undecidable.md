@@ -17,7 +17,7 @@ Over an infinite data domain, no algorithm decides, for single-sided games of re
 
 ## Remarks
 
-The source's claims beyond the statement above. Single-sided games whose winning conditions use only past obligations, $\mathrm{LRV}[\top, \leftarrow]$, are decidable; see [single-sided LRV games with past obligations are decidable](single-sided-lrv-past-decidable.md) (Section 5, p. 1:14, with Proposition 5.1, p. 1:14, and Lemma 5.3, p. 1:18). So are single-sided games for the fragment $\mathrm{LRV}[\langle \mathsf{X}^{-1}, \mathsf{S}\rangle, \approx, \leftarrow]$, whose past obligations are equalities only and whose guards use only past operators; it does not cover disequality obligations (Section 7, p. 1:29, and Theorem 7.2, p. 1:35). As of the source (2020), the case of fewer than three data variables of the system was open (the remark after Theorem 6.1, p. 1:24, and Section 9, p. 1:41).
+The source's claims beyond the statement above. Single-sided games whose winning conditions use only past obligations, $\mathrm{LRV}[\top, \leftarrow]$, are decidable; see [single-sided LRV games with past obligations are decidable](single-sided-lrv-past-decidable.md) (Section 5, p. 1:14, with Proposition 5.1, p. 1:14, and Lemma 5.3, p. 1:18). So are single-sided games for the fragment $\mathrm{LRV}[\langle \mathsf{X}^{-1}, \mathsf{S}\rangle, \approx, \leftarrow]$, whose past obligations are equalities only and whose guards use only past operators (Section 7, p. 1:29, and Theorem 7.2, p. 1:35). As of the source (2020), the case of fewer than three data variables of the system was open (the remark after Theorem 6.1, p. 1:24, and Section 9, p. 1:41).
 
 ## Sources
 
