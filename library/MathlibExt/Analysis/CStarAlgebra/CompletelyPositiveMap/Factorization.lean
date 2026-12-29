@@ -237,10 +237,16 @@ def ApproximatesOn (P : ContractionFactorization A B D)
 
 /-- **Finite rank of a CP factorization.** For nonunital complex C*-algebras `A,B,D` in their spectral
 orders, a CP contraction factorization consists of contractions `α : A →CP D` and `β : D →CP B`. If
-the intermediate algebra `D` is finite-dimensional over `ℂ`, the complex-linear range of the
-composite is finite-dimensional. -/
-theorem finiteDimensional_range_composite [FiniteDimensional ℂ D]
-    (P : ContractionFactorization A B D) :
+the complex-linear range of `β` is finite-dimensional, the complex-linear range of the composite
+`β ∘ α` is finite-dimensional. The case where the intermediate algebra `D` is finite-dimensional
+over `ℂ` is a special case. -/
+theorem finiteDimensional_range_composite
+    (P : ContractionFactorization A B D)
+    [hfin : letI : PartialOrder D := CStarAlgebra.spectralOrder D
+      letI : StarOrderedRing D := CStarAlgebra.spectralOrderedRing D
+      letI : PartialOrder B := CStarAlgebra.spectralOrder B
+      letI : StarOrderedRing B := CStarAlgebra.spectralOrderedRing B
+      FiniteDimensional ℂ (LinearMap.range P.fromIntermediate.toLinearMap)] :
     letI : PartialOrder A := CStarAlgebra.spectralOrder A
     letI : StarOrderedRing A := CStarAlgebra.spectralOrderedRing A
     letI : PartialOrder D := CStarAlgebra.spectralOrder D
@@ -257,7 +263,6 @@ theorem finiteDimensional_range_composite [FiniteDimensional ℂ D]
   rw [composite_toLinearMap]
   have hRange :=
     LinearMap.range_comp_le_range P.toIntermediate.toLinearMap P.fromIntermediate.toLinearMap
-  let : FiniteDimensional ℂ (LinearMap.range P.fromIntermediate.toLinearMap) := inferInstance
   exact FiniteDimensional.of_injective (Submodule.inclusion hRange)
     (Submodule.inclusion_injective hRange)
 
