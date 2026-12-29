@@ -1,12 +1,8 @@
 # Energy flux at group velocity for surface gravity waves
 
-Consider the linear theory of irrotational waves about rest in a homogeneous, incompressible, inviscid liquid of density $\rho>0$. Let $x\in\mathbb R$ be horizontal position, $y$ height and $t\in\mathbb R$ time. The liquid occupies $-h<y<0$ for a constant depth $h>0$. Gravity $g>0$ acts downwards; assume uniform external pressure and no surface tension. For surface elevation $\eta$ and velocity $-\nabla\phi$ in $(x,y)$ the boundary conditions read
+Consider the linear theory of irrotational waves about rest in a homogeneous, incompressible, inviscid liquid of density $\rho>0$. Let $x\in\mathbb R$ be horizontal position, $y$ height and $t\in\mathbb R$ time. The liquid occupies $-h<y<0$ for a constant depth $h>0$. Gravity $g>0$ acts downwards; assume uniform external pressure and no surface tension.
 
-$$
-\phi_y=0\quad(y=-h),\qquad \eta_t=-\phi_y,\quad \phi_t=g\eta\quad(y=0).
-$$
-
-For amplitude $a>0$ and wavenumber $k>0$, take the rightward mode with angular frequency $\omega=\omega(k)=\sqrt{gk\tanh(kh)}$, phase speed $c=\omega/k$ and phase $\psi=kx-\omega t$. Its elevation $\eta$ and potential $\phi$ are
+For amplitude $a>0$ and wavenumber $k>0$, consider the functions with angular frequency $\omega=\omega(k)=\sqrt{gk\tanh(kh)}$, phase speed $c=\omega/k$ and phase $\psi=kx-\omega t$. The elevation $\eta$ and potential $\phi$ are
 
 $$
 \eta=a\sin\psi,\qquad
@@ -26,15 +22,9 @@ $$
 E=\frac{\rho ga^2}{2},\qquad F=E\,\omega'(k)=E\,\frac{c}{2}\left(1+\frac{2kh}{\sinh(2kh)}\right).
 $$
 
-## Depends on
+## Proof sketch
 
-- [Group velocity of a narrow-band wave packet](group-velocity-of-a-wave-packet.md)
-- [Mean over one period](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/period-mean.md)
-- [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
-
-## Proof depends on
-
-- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+A single primitive in $\sinh$ and $\cosh$ of $k(y+h)$ gives the depth integrals over $[-h,0]$ of both components of the kinetic energy and of the pressure work, by the fundamental theorem of calculus (the integral of a derivative).
 
 ## Remarks
 
