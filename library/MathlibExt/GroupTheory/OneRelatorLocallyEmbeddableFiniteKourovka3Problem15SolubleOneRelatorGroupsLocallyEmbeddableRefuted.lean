@@ -14,7 +14,6 @@ public import Mathlib.GroupTheory.Solvable
 public import MathlibExt.GroupTheory.OneRelatorLocallyEmbeddableFiniteKourovka3Problem15
 
 import Mathlib.Algebra.Group.Commutator
-import Mathlib.Algebra.Group.Conj
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Data.Rat.Floor
 import Mathlib.GroupTheory.Commutator.Basic
@@ -82,76 +81,6 @@ def solubleOneRelatorGroupsLocallyEmbeddable : Prop :=
 section Helpers
 
 open scoped commutatorElement
-
-/- In a finite group, `a b² = b³ a` makes `a b a⁻¹` commute with `b`: the order of `b` is odd, so
-`b` is a power of `b²` and `a b a⁻¹` is the same power of `b³`. -/
-private theorem commute_conj_of_finite {A : Type} [Group A] [Finite A] {a b : A}
-    (h : a * b ^ 2 = b ^ 3 * a) : Commute (a * b * a⁻¹) b := by
-  have hsq : (a * b * a⁻¹) ^ 2 = b ^ 3 := by rw [conj_pow, h, mul_inv_cancel_right]
-  have ho : 0 < orderOf b := orderOf_pos b
-  have hodd : orderOf b % 2 = 1 := by
-    by_contra hne
-    set k := orderOf b / 2
-    have h2 : b ^ (2 * k) = 1 := by
-      rw [show 2 * k = orderOf b by omega]
-      exact pow_orderOf_eq_one b
-    have h3 : b ^ (3 * k) = 1 := by
-      rw [pow_mul, ← hsq, ← pow_mul, conj_pow, h2, mul_one, mul_inv_cancel]
-    have h1 : b ^ k = 1 := by
-      have e : b ^ (3 * k) = b ^ (2 * k) * b ^ k := by rw [← pow_add]; ring_nf
-      rw [h3, h2, one_mul] at e
-      exact e.symm
-    have := orderOf_le_of_pow_eq_one (by omega : 0 < k) h1
-    omega
-  have hb : b = (b ^ 2) ^ ((orderOf b + 1) / 2) := by
-    rw [← pow_mul, show 2 * ((orderOf b + 1) / 2) = orderOf b + 1 by omega, pow_succ,
-      pow_orderOf_eq_one, one_mul]
-  have hc : a * b * a⁻¹ = (b ^ 3) ^ ((orderOf b + 1) / 2) := by
-    calc
-      a * b * a⁻¹ = a * (b ^ 2) ^ ((orderOf b + 1) / 2) * a⁻¹ := by rw [← hb]
-      _ = (a * b ^ 2 * a⁻¹) ^ ((orderOf b + 1) / 2) := conj_pow.symm
-      _ = (b ^ 3) ^ ((orderOf b + 1) / 2) := by rw [h, mul_inv_cancel_right]
-  rw [hc]
-  exact ((Commute.refl b).pow_left 3).pow_left _
-
-/- A group with `a b² = b³ a` in which `a b a⁻¹` and `b` do not commute is not locally
-embeddable into finite groups. -/
-private theorem not_locallyEmbeddable_of {G : Type} [Group G] {a b : G}
-    (h : a * b ^ 2 = b ^ 3 * a) (hnc : ¬ Commute (a * b * a⁻¹) b) :
-    ¬ IsLocallyEmbeddableIntoFinite G := by
-  classical
-  intro hG
-  let c := a * b * a⁻¹
-  let M : Finset G := {a, a⁻¹, b, b ^ 2, b ^ 3, a * b ^ 2, a * b, c, b * c}
-  obtain ⟨A, _, _, f, -, hf⟩ := isLocallyEmbeddableIntoFinite_iff_mul_eq.mp hG M
-  have hb2 : f b * f b = f (b ^ 2) :=
-    (hf b (by simp [M]) b (by simp [M]) _ (by simp [M])).2 (sq b).symm
-  have hb3 : f b * f (b ^ 2) = f (b ^ 3) :=
-    (hf b (by simp [M]) _ (by simp [M]) _ (by simp [M])).2 (pow_succ' b 2).symm
-  have hab2 : f a * f (b ^ 2) = f (a * b ^ 2) :=
-    (hf a (by simp [M]) _ (by simp [M]) _ (by simp [M])).2 rfl
-  have hb3a : f (b ^ 3) * f a = f (a * b ^ 2) :=
-    (hf _ (by simp [M]) a (by simp [M]) _ (by simp [M])).2 h.symm
-  have hab : f a * f b = f (a * b) :=
-    (hf a (by simp [M]) b (by simp [M]) _ (by simp [M])).2 rfl
-  have hai : f a⁻¹ * f (a * b) = f b :=
-    (hf _ (by simp [M]) _ (by simp [M]) b (by simp [M])).2 (inv_mul_cancel_left a b)
-  have habi : f (a * b) * f a⁻¹ = f c :=
-    (hf _ (by simp [M]) _ (by simp [M]) c (by simp [M])).2 rfl
-  have hbc : f b * f c = f (b * c) :=
-    (hf b (by simp [M]) c (by simp [M]) _ (by simp [M])).2 rfl
-  have hinv : f a⁻¹ = (f a)⁻¹ := by
-    rw [← hab, ← mul_assoc] at hai
-    exact eq_inv_of_mul_eq_one_left (mul_eq_right.mp hai)
-  have hrel : f a * f b ^ 2 = f b ^ 3 * f a := by
-    have e2 : f b ^ 2 = f (b ^ 2) := by rw [sq, hb2]
-    have e3 : f b ^ 3 = f (b ^ 3) := by rw [pow_succ', e2, hb3]
-    rw [e2, e3, hab2, hb3a]
-  have hfc : f c = f a * f b * (f a)⁻¹ := by rw [← habi, ← hab, hinv]
-  have hcomm : f c * f b = f (b * c) := by
-    rw [← hbc, hfc]
-    exact (commute_conj_of_finite hrel).eq
-  exact hnc ((hf c (by simp [M]) b (by simp [M]) (b * c) (by simp [M])).1 hcomm)
 
 /- The points permuted by the soluble model. -/
 private abbrev Pt : Type := ℤ × ℚ × ℤ
