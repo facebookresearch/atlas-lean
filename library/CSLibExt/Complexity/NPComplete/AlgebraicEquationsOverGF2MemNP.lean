@@ -10,14 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.AlgebraicEquationsOverGF2Defs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # ALGEBRAIC EQUATIONS OVER GF[2] belongs to NP
@@ -26,26 +22,24 @@ import MathlibExt.Computability.TuringMachine.Composition
 
 ## Implementation notes
 
-The folds with a one-bit accumulator in `polyRaw_all` and `polyRaw_evenOn` follow a test of
+The fold with a one-bit accumulator in `polyRaw_evenOn` follows a test of
 `Cslib.Complexity.PolynomialEncoding.PolyRaw.foldl` in
-`CSLibExtTest.Computability.Complexity.PolynomialEncoding.PolyRawTests`, and the proof of
-`algebraicEquationsOverGF2_mem_NP` follows the shape of that of `conjunctiveBooleanQuery_mem_NP` in
-`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
+`CSLibExtTest.Computability.Complexity.PolynomialEncoding.PolyRawTests`.
+`DecodedInputTests.mem_NP_of_checks` supplies the verifier. The certificate `onesOf i u` is a
+sublist of the variable occurrences, so the output length bound for listing all occurrences
+suffices.
 -/
 
 public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.AlgebraicEquationsOverGF2
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
+open MetaMathlibExt BitstringEncoding DecodedInputTests
+open Cslib.Complexity.PolynomialEncoding FrameLoop Cslib.Complexity.PolyTimeKit
 
 /-! ### The check on decoded values -/
 
--- The certificate is the list of the variables with value `1`. The check `accepts` reads the
--- decoded instance and certificate; it is polynomial-time by the closure properties of raw
--- polynomial-time maps (`Cslib.Complexity.PolynomialEncoding.PolyRaw`), with the distinctness of
--- the variables of a term tested by the public `BanksWinner.nodupRaw`.
+-- The certificate lists the variables with value `1`.
 
 /-- Every variable of the term `t` is listed in `T`. -/
 private def allIn (T t : List ℕ) : Bool := t.all T.contains
@@ -147,158 +141,51 @@ private theorem complete {i : AlgebraicEquationsOverGF2Instance} (hw : WellForme
       simp [h0, hn]
     · simp [h1, hmem.mpr h1]
 
-/-- **The certificate is short.** For a bit string `x` that decodes to a well-formed instance `i`
-and every `u`, the encoding of `onesOf i u` has at most `3 (|x| + 1)²` bits. -/
-private theorem length_onesOf_le {x : List Bool} {i : AlgebraicEquationsOverGF2Instance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (u : Fin i.1 → ZMod 2) :
-    (bitEncode (onesOf i u)).length ≤ 3 * (x.length + 1) ^ 2 := by
-  obtain ⟨n, Ps⟩ := i
-  obtain ⟨Np, Pr, rfl, hNp, hPr⟩ := decoded_pair_parts hx
-  have hn : n.size ≤ Np.length + 1 :=
-    Option.some.inj hNp ▸ MinimumEquivalentDigraph.size_decodeNat_le Np
-  -- The listed variables occur in the instance, so they are below `n` and at most as many as the
-  -- bits of `Pr`.
-  have hlt : ∀ j ∈ onesOf (n, Ps) u, j.size ≤ n.size := by
-    intro j hj
-    simp only [onesOf, List.mem_filter, List.mem_flatten] at hj
-    obtain ⟨⟨t, ⟨P, hP, ht⟩, hjt⟩, -⟩ := hj
-    exact Nat.size_le_size ((hw P hP t ht).2 j hjt).le
-  have hocc : (Ps.flatten.flatten).length ≤ Pr.length := by
-    have h := sum_le_of_decode (fun P : List (List ℕ) => (P.map List.length).sum)
-      (fun b P hb => sum_le_of_decode List.length
-        (fun _ _ hc => decoded_list_length_le hc) hb) hPr
-    simpa [List.length_flatten, List.map_flatten, List.sum_flatten, Function.comp_def] using h
-  have hT : (onesOf (n, Ps) u).length ≤ Pr.length := by
-    simp only [onesOf]
-    exact (List.length_filter_le _ _).trans hocc
-  have hE := list_nat_encode_length_le (onesOf (n, Ps) u) n.size hlt
-  simp only [List.length_append, length_delimit]
-  have hprod : (onesOf (n, Ps) u).length * (2 * n.size + 1) ≤
-      (2 * Np.length + 1 + Pr.length) * (2 * (2 * Np.length + 1 + Pr.length) + 3) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  nlinarith
-
 /-! ### The check is polynomial-time -/
-
-/-- A conjunction over a list with a shared context is raw polynomial-time: if `h` and
-`(a, d) ↦ p a d` are raw polynomial-time, then so is `a ↦ (h a).all (p a)`. -/
-private theorem polyRaw_all {α δ : Type} [BitstringEncoding α] [BitstringEncoding δ]
-    {h : α → List δ} {p : α → δ → Bool} (hh : PolyRaw h)
-    (hp : PolyRaw fun q : α × δ => p q.1 q.2) : PolyRaw fun a => (h a).all (p a) := by
-  have hfold := PolyRaw.foldl (PolyRaw.boolOp (· && ·) PolyRaw.fst PolyRaw.snd) (Polynomial.C 1)
-    (fun (_ : Bool) (_ : List Bool) => by simp [PolyRaw.encode_bool])
-  refine (PolyRaw.comp (PolyRaw.pair (PolyRaw.const true) (PolyRaw.listMap hh hp)) hfold).congr
-    fun a => ?_
-  have key : ∀ (l : List δ) (c : Bool),
-      (l.map (p a)).foldl (fun c b => c && b) c = (c && l.all (p a)) := by
-    intro l
-    induction l with
-    | nil => simp
-    | cons d l ih => intro c; simp [ih, Bool.and_assoc]
-  simpa using key (h a) true
-
-/-- A disjunction over a list with a shared context is raw polynomial-time: if `h` and
-`(a, d) ↦ p a d` are raw polynomial-time, then so is `a ↦ (h a).any (p a)`. -/
-private theorem polyRaw_any {α δ : Type} [BitstringEncoding α] [BitstringEncoding δ]
-    {h : α → List δ} {p : α → δ → Bool} (hh : PolyRaw h)
-    (hp : PolyRaw fun q : α × δ => p q.1 q.2) : PolyRaw fun a => (h a).any (p a) := by
-  have hn := polyRaw_all (p := fun a d => !p a d) hh (PolyRaw.boolOp (fun b _ => !b) hp hp)
-  exact (PolyRaw.boolOp (fun b _ => !b) hn hn).congr fun a => List.any_eq_not_all_not.symm
-
-/-- Distinctness of a list of numbers is raw polynomial-time. -/
-private theorem polyRaw_nodup : PolyRaw fun t : List ℕ => decide t.Nodup := by
-  have henc : PolyRaw fun t : List ℕ => bitEncode t :=
-    ⟨bitEncode, MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode, fun _ => rfl⟩
-  refine (PolyRaw.comp henc
-    (PolyRaw.of_bits (BanksWinner.polyNodupRaw true polyId))).congr fun t => ?_
-  exact BanksWinner.nodupRaw_nat (bitDecode_bitEncode t)
-
-private theorem polyRaw_goodTerm : PolyRaw fun q : ℕ × List ℕ => goodTerm q.1 q.2 :=
-  PolyRaw.boolOp (· && ·) (PolyRaw.comp PolyRaw.snd polyRaw_nodup)
-    (polyRaw_all (h := fun q : ℕ × List ℕ => q.2) (p := fun q j => decide (j < q.1)) PolyRaw.snd
-      (PolyRaw.comp (PolyRaw.pair PolyRaw.snd (PolyRaw.comp PolyRaw.fst PolyRaw.fst))
-        PolyRaw.natLt))
-
-private theorem polyRaw_allIn : PolyRaw fun q : List ℕ × List ℕ => allIn q.1 q.2 := by
-  have hmem := polyRaw_any (h := fun r : (List ℕ × List ℕ) × ℕ => r.1.1)
-    (p := fun r k => decide (r.2 = k)) (PolyRaw.comp PolyRaw.fst PolyRaw.fst)
-    (PolyRaw.comp (PolyRaw.pair (PolyRaw.comp PolyRaw.fst PolyRaw.snd) PolyRaw.snd) PolyRaw.natEq)
-  refine (polyRaw_all (h := fun q : List ℕ × List ℕ => q.2) (p := fun q j => q.1.contains j)
-    PolyRaw.snd (hmem.congr fun r => ?_)).congr fun _ => rfl
-  rw [Bool.eq_iff_iff]
-  simp
 
 private theorem polyRaw_evenOn : PolyRaw fun q : List ℕ × List (List ℕ) => evenOn q.1 q.2 := by
   have hfold := PolyRaw.foldl (PolyRaw.boolOp xor PolyRaw.fst PolyRaw.snd) (Polynomial.C 1)
     (fun (_ : Bool) (_ : List Bool) => by simp [PolyRaw.encode_bool])
-  have hmap := PolyRaw.listMap (h := fun q : List ℕ × List (List ℕ) => q.2)
-    (f := fun q t => allIn q.1 t) PolyRaw.snd
-    (PolyRaw.comp (g := fun q : List ℕ × List ℕ => allIn q.1 q.2)
-      (PolyRaw.pair (PolyRaw.comp PolyRaw.fst PolyRaw.fst) PolyRaw.snd) polyRaw_allIn)
-  have hx := PolyRaw.comp (PolyRaw.pair (PolyRaw.const false) hmap) hfold
-  exact (PolyRaw.boolOp (fun b _ => !b) hx hx).congr fun _ => rfl
+  have hmap : PolyRaw fun q : List ℕ × List (List ℕ) => q.2.map (allIn q.1) := by
+    change PolyRaw fun q : List ℕ × List (List ℕ) => q.2.map fun t => t.all fun j => q.1.contains j
+    simp only [List.contains_eq_mem]
+    fun_prop
+  exact (PolyRaw.comp (PolyRaw.pair (PolyRaw.const false) hmap) hfold).not_comp
 
-private theorem polyRaw_accepts : PolyRaw accepts :=
-  PolyRaw.boolOp (· && ·)
-    (polyRaw_all (h := fun q : AlgebraicEquationsOverGF2Instance × List ℕ => q.1.2)
-      (p := fun q P => P.all (goodTerm q.1.1)) (PolyRaw.comp PolyRaw.fst PolyRaw.snd)
-      (polyRaw_all
-        (h := fun r : (AlgebraicEquationsOverGF2Instance × List ℕ) × List (List ℕ) => r.2)
-        (p := fun r t => goodTerm r.1.1.1 t) PolyRaw.snd
-        (PolyRaw.comp (g := fun q : ℕ × List ℕ => goodTerm q.1 q.2)
-          (PolyRaw.pair (PolyRaw.comp (PolyRaw.comp (PolyRaw.comp PolyRaw.fst PolyRaw.fst)
-            PolyRaw.fst) PolyRaw.fst) PolyRaw.snd) polyRaw_goodTerm)))
-    (polyRaw_all (h := fun q : AlgebraicEquationsOverGF2Instance × List ℕ => q.1.2)
-      (p := fun q P => evenOn q.2 P) (PolyRaw.comp PolyRaw.fst PolyRaw.snd)
-      (PolyRaw.comp (g := fun q : List ℕ × List (List ℕ) => evenOn q.1 q.2)
-        (PolyRaw.pair (PolyRaw.comp PolyRaw.fst PolyRaw.snd) PolyRaw.snd) polyRaw_evenOn))
-
-/-! ### The verifier -/
-
-/-- The verifier on a pair `(x, w)` of bit strings: it decodes `delimit x ++ w` as an instance and a
-list and runs `accepts` on them, and it rejects when decoding fails. -/
-private def verifier (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := AlgebraicEquationsOverGF2Instance × List ℕ) (delimit q.1 ++ q.2)).elim false
-    accepts
-
-private theorem polyVerifier : IsPolyTime verifier := by
-  have hc : PolyCanonical (AlgebraicEquationsOverGF2Instance × List ℕ) :=
-    polyCanonical_prod (polyCanonical_prod polyCanonical_nat
-      (polyCanonical_list (polyCanonical_list (polyCanonical_list polyCanonical_nat))))
-      (polyCanonical_list polyCanonical_nat)
-  have hd : PolyDecodable (AlgebraicEquationsOverGF2Instance × List ℕ) :=
-    polyDecodable_prod (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_list (polyDecodable_list (polyDecodable_list polyDecodable_nat))))
-      (polyDecodable_list polyDecodable_nat)
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw
-    ((polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)).comp
-      (PolyRaw.decodeElim hc hd polyRaw_accepts false)) fun q => ?_
-  simp only [verifier, PolyRaw.encode_prod, Function.comp_apply, firstFrame_delimit,
-    afterFrame_delimit, StreamScan.unframeBits_encode]
+private theorem polyRaw_accepts : PolyRaw accepts := by
+  unfold accepts
+  apply PolyRaw.and_comp
+  · have hd (t : List ℕ) : decide t.Nodup = decide (t.dedup = t) := by
+      simp [List.dedup_eq_self]
+    unfold goodTerm
+    simp only [hd]
+    fun_prop
+  · apply PolyRaw.all_comp (by fun_prop)
+    exact PolyRaw.comp (g := fun q : List ℕ × List (List ℕ) => evenOn q.1 q.2)
+      (PolyRaw.pair PolyRaw.fst.snd_comp PolyRaw.snd) polyRaw_evenOn
 
 /-- **ALGEBRAIC EQUATIONS OVER GF[2] belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem algebraicEquationsOverGF2_mem_NP :
     algebraicEquationsOverGF2Dec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 3 * (Polynomial.X + 1) ^ 2, verifier, polyVerifier, fun x => ?_⟩
-  -- `delimit x ++ w` decodes as an instance and a list when `x` and `w` decode.
-  have hpair (w : List Bool) :
-      bitDecode (α := AlgebraicEquationsOverGF2Instance × List ℕ) (delimit x ++ w) =
-        (bitDecode x).bind fun i => (bitDecode w).map fun T => (i, T) := by
-    rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-    rfl
-  cases hx : bitDecode (α := AlgebraicEquationsOverGF2Instance) x with
-  | none => simp [algebraicEquationsOverGF2Dec, hx, verifier, hpair]
-  | some i =>
-    simp only [algebraicEquationsOverGF2Dec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, u, hu⟩
-      refine ⟨bitEncode (onesOf i u), by simpa using length_onesOf_le hx hw u, ?_⟩
-      simpa [verifier, hpair, hx] using complete hw hu
-    · rintro ⟨w, -, hv⟩
-      cases hT : bitDecode (α := List ℕ) w with
-      | none => simp [verifier, hpair, hx, hT] at hv
-      | some T => exact sound (by simpa [verifier, hpair, hx, hT] using hv)
+  have hocc : PolyRaw fun i : AlgebraicEquationsOverGF2Instance => i.2.flatten.flatten := by
+    fun_prop
+  -- The bound takes the encoded length of the input list of bits, three times its raw length.
+  obtain ⟨p, hp⟩ := polyLengthBound (polyDecodeThen hocc.isPolyTime [])
+  have hT := polyDecodable_list polyDecodable_nat
+  have hi := polyDecodable_prod polyDecodable_nat (polyDecodable_list (polyDecodable_list hT))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ AlgebraicEquationsOverGF2Feasible i)
+    (check := fun i T => accepts (i, T) = true) hi hT (p.comp (Polynomial.C 3 * Polynomial.X))
+    (fun x => ?_) ?_ (fun _ _ => sound) ?_
+  · cases hx : bitDecode (α := AlgebraicEquationsOverGF2Instance) x <;>
+      simp [algebraicEquationsOverGF2Dec, hx]
+  · refine ⟨_, polyDecodeThen polyRaw_accepts.isPolyTime false, ?_⟩
+    intro s q hq
+    simp [hq]
+  · rintro x i hx ⟨hw, u, hu⟩
+    refine ⟨onesOf i u, complete hw hu, ?_⟩
+    have hsub : (onesOf i u).Sublist i.2.flatten.flatten := List.filter_sublist
+    refine (length_bitEncode_sublist hsub).trans ?_
+    simpa [hx, length_bitEncode_bits, Polynomial.eval_comp] using hp x
 
 end MetaMathlibExt.Complexity.NPComplete.AlgebraicEquationsOverGF2
