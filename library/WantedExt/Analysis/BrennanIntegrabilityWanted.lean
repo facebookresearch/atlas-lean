@@ -50,11 +50,6 @@ def bertilssonHistoricalRange : Prop :=
   ∃ p0 : ℝ, 1711 / 500 < p0 ∧
     ∀ p : ℝ, 4 / 3 < p → p < p0 → UniversalIntegrability p
 
-/-- The lower bound `B_Bre > 1711 / 500`, the decimal `3.422` written exactly.
-
-Bertilsson's thesis states the range `4 / 3 < q < 3.421` (§7.3, p. 101). -/
-def bertilssonHistoricalLowerBound : Prop :=
-  B_Bre > ((1711 / 500 : ℝ) : EReal)
 
 /-- The endpoint equality `B_Bre = 4`. -/
 def conjecturalEndpointEquality : Prop :=
@@ -128,15 +123,6 @@ Institute of Technology (KTH), Stockholm, 1999, §7.3, p. 101.
 -/
 public theorem_wanted bertilssonHistoricalRange_holds : bertilssonHistoricalRange
 
-/--
-The statement that `B_Bre > 1711 / 500`, a lower bound (`bertilssonHistoricalLowerBound`).
-
-Bertilsson's thesis states the range `4 / 3 < q < 3.421`.
-
-Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
-Institute of Technology (KTH), Stockholm, 1999, §7.3, p. 101.
--/
-public theorem_wanted bertilssonHistoricalLowerBound_holds : bertilssonHistoricalLowerBound
 
 /--
 **The Brennan constant equals 4 (claim).** The statement that `B_Bre = 4`, the endpoint equality
