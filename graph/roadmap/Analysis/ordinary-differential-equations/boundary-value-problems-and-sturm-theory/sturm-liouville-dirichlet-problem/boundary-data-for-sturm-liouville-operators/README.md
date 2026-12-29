@@ -12,5 +12,6 @@ The pages here define the Sturm–Liouville expression with locally integrable c
 - [Vanishing of all endpoint Wronskians characterizes the limit-point case](vanishing-wronskians-at-a-limit-point.md)
 - [Regularity of a Sturm–Liouville endpoint](regularity-at-one-endpoint.md)
 - [A regular endpoint is limit circle](regular-endpoints-are-limit-circle.md)
-- [Plücker relation for modified Wronskians](plucker-relation-for-endpoint-wronskians.md)
+- [Plücker identity for four pairs of boundary data](plucker-identity-for-four-pairs.md)
+- [Plücker relation for interior and left endpoint Wronskians](plucker-relation-for-interior-and-left-endpoint-wronskians.md)
 - [One Wronskian test and the boundary pairing](boundary-condition-from-one-wronskian-test.md)
