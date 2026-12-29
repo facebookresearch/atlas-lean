@@ -21,7 +21,7 @@ QUESTION: is there a subcollection `C' ⊆ C` with `|C'| ≤ K` such that for ea
 distinct elements `u, v ∈ S`, there is some set `c ∈ C'` that contains exactly one of `u` and
 `v`?
 
-This is the restriction of `WantedExt.Complexity.NPComplete.MinimumTestSetWanted` ([SP6]) to
+This is the restriction of `CSLibExt.Complexity.NPComplete.MinimumTestSetDefs` ([SP6]) to
 tests of at most two elements. The instance type, the parent well-formedness condition and the
 question are that module's (`MinimumTestSetInstance`, `MinimumTestSet.WellFormed`,
 `MinimumTestSetFeasible`): `S = {0, ..., n - 1}`, every test is a duplicate-free list of

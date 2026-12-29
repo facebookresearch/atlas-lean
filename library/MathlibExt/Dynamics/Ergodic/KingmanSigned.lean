@@ -157,9 +157,6 @@ theorem Sc_eq_sub (M : ℝ) {n : ℕ} (hn : 1 ≤ n) (x : α) :
     Sc T X M n x = M * n - Zc T X n x := by
   unfold Sc Zc; rw [ite_eq_right (by omega)]; ring
 
-omit [MeasurableSpace α] in
-theorem Vc_nonneg (M : ℝ) (n : ℕ) (x : α) : 0 ≤ Vc T X M n x := le_max_right _ _
-
 variable [IsFiniteMeasure μ]
 
 theorem integrable_Sc (h : SubadditiveCocycle T μ X) (M : ℝ) (n : ℕ) :
@@ -299,7 +296,7 @@ theorem ae_truncated_conv (h : SubadditiveCocycle T μ X) :
   rw [ae_all_iff]
   intro M
   have hV := tendsto_div_kingmanLimit_ae_of_nonneg (Vc_subaddCocycle h (M : ℝ))
-    (fun n => Eventually.of_forall (fun x => Vc_nonneg (M : ℝ) n x))
+    (fun n => Eventually.of_forall (fun x => le_max_right _ _))
   filter_upwards [hV] with x hx
   have heq : ∀ᶠ n in atTop, min (Zc T X n x / n) (M : ℝ) = (M : ℝ) - Vc T X (M : ℝ) n x / n := by
     filter_upwards [eventually_ge_atTop 1] with n hn

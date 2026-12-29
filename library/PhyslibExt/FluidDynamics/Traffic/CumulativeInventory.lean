@@ -66,12 +66,11 @@ arrivals `∑ j < n, dt * Fin j` minus cumulative departures
 FIFO or delay conclusion is asserted from aggregate
 conservation. -/
 theorem cumulative_link_inventory (N Fin Fout : ℕ → ℝ)
-    (dt : ℝ) (hdt : 0 ≤ dt)
+    (dt : ℝ)
     (hstep : ∀ j, N (j + 1) = N j + dt * (Fin j - Fout j))
     (n : ℕ) :
     N n = N 0 + (∑ j ∈ Finset.range n, dt * Fin j)
       - ∑ j ∈ Finset.range n, dt * Fout j := by
-  have _ := hdt
   induction n with
   | zero => simp
   | succ n ih =>
@@ -81,12 +80,12 @@ theorem cumulative_link_inventory (N Fin Fout : ℕ → ℝ)
 /-- The same inventory with the cumulative curves combined:
 `N n - N 0` is the single summed net inflow. -/
 theorem cumulative_link_inventory_sub (N Fin Fout : ℕ → ℝ)
-    (dt : ℝ) (hdt : 0 ≤ dt)
+    (dt : ℝ)
     (hstep : ∀ j, N (j + 1) = N j + dt * (Fin j - Fout j))
     (n : ℕ) :
     N n - N 0
       = ∑ j ∈ Finset.range n, dt * (Fin j - Fout j) := by
-  have h := cumulative_link_inventory N Fin Fout dt hdt hstep n
+  have h := cumulative_link_inventory N Fin Fout dt hstep n
   have hsum : (∑ j ∈ Finset.range n, dt * (Fin j - Fout j))
       = (∑ j ∈ Finset.range n, dt * Fin j)
         - ∑ j ∈ Finset.range n, dt * Fout j := by
@@ -107,7 +106,7 @@ boundary arrivals `∑ j, dt * F j 0` minus cumulative boundary
 departures `∑ j, dt * F j nCells`. The per-step total change
 is the vehicle-accounting identity. -/
 theorem cumulative_inventory_vehicleAccounting {nCells nSteps : ℕ}
-    (k F : ℕ → ℕ → ℝ) (dt dx : ℝ) (hdt : 0 ≤ dt) (hdx : 0 < dx)
+    (k F : ℕ → ℕ → ℝ) (dt dx : ℝ) (hdx : 0 < dx)
     (hupdate : ∀ j i, k (j + 1) i
       = k j i + dt / dx * (F j i - F j (i + 1))) :
     (∑ i ∈ Finset.range nCells, dx * k nSteps i)
@@ -116,7 +115,7 @@ theorem cumulative_inventory_vehicleAccounting {nCells nSteps : ℕ}
         - ∑ j ∈ Finset.range nSteps, dt * F j nCells := by
   refine cumulative_link_inventory
     (fun j => ∑ i ∈ Finset.range nCells, dx * k j i)
-    (fun j => F j 0) (fun j => F j nCells) dt hdt ?_ nSteps
+    (fun j => F j 0) (fun j => F j nCells) dt ?_ nSteps
   intro j
   have hchange :=
     FluidDynamics.Traffic.VehicleAccounting.total_vehicle_change

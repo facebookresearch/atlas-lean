@@ -68,11 +68,8 @@ theorem exists_int_representations_of_rat_arithmetic_progression
   rw [hX, hY, ← hxy j]
   ring
 
--- The representations below exist for all `p, q, g, h`, so `hirr` is unused; it is kept
--- from the source statement.
-set_option linter.unusedVariables false in
 /-- **Nine-term arithmetic progressions represented by $px^2 + qy^2$.** Let $p, q, g, h$ be
-integers such that $-4pq$ is not a perfect square, and put
+integers, and put
 
 $$
 u_1 = 4p^5g^{10} - 47p^4qg^8h^2 - 156p^3q^2g^6h^4 + 2052p^2q^3g^4h^6 +
@@ -88,9 +85,10 @@ $$
 Then for every natural number $i < 9$ there are integers $x, y$ with $u_1 + id = px^2 + qy^2$.
 
 Source: Ajai Choudhry, "Arithmetic Progressions Represented by
-Binary Quadratic Forms", Theorem 1, relations (3.1). -/
+Binary Quadratic Forms", Theorem 1, relations (3.1).
+The source assumes $-4pq$ is not a perfect square; the general integer case is derived here. -/
 theorem exists_representation_nine_term_diagonal_quadratic
-    (p q g h : ℤ) (hirr : ¬IsSquare (-4 * p * q)) :
+    (p q g h : ℤ) :
     ∀ i : ℕ, i < 9 → ∃ x y : ℤ,
       (4 * p ^ 5 * g ^ 10 - 47 * p ^ 4 * q * g ^ 8 * h ^ 2 -
           156 * p ^ 3 * q ^ 2 * g ^ 6 * h ^ 4 +

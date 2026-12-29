@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/tree-reconstruction-rates-and-comparisons/span-edges.md"}], "id": "af_6e98ec1cd4fdc4c03e762155", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.NonbinaryAgreementForest.Tree.spanEdges"}}]}

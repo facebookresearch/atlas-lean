@@ -13,11 +13,18 @@ In particular every weakly compact cardinal is inaccessible. Monk proves (i) ⇒
 
 - [Weakly compact cardinal](../is-weakly-compact.md)
 - [Strongly inaccessible cardinal](../../cardinal-arithmetic/strongly-inaccessible-cardinal.md)
+- [Linear order property](linear-order-property.md)
 - [Tree property](tree-property.md)
 - [Partition relation for cardinals](../../infinitary-combinatorics/partition-relations-for-infinite-cardinals/partition-relation.md)
 
 ## Proof depends on
 
+- [Weak compactness in partition notation](is-weakly-compact-iff-partition-relation.md)
+- [Weakly compact cardinals are inaccessible](is-inaccessible.md)
+- [Linear orders at a weakly compact cardinal](has-linear-order-property.md)
+- [Weak compactness from partition relations](is-weakly-compact-of-forall-partition-re.md)
+- A linearization of a $\kappa$-tree at regular $\kappa$ with the chain extraction property for monotone sequences of length $\kappa$.
+- The tree of sequences for a pair colouring at inaccessible $\kappa$, with its level bounds and homogeneous set of size $\kappa$ from a branch of size $\kappa$.
 - [No homogeneous set of size $\kappa^+$ for a colouring of pairs from $2^\kappa$](../../infinitary-combinatorics/partition-relations-for-infinite-cardinals/negative-partition-relation-at-two-to-the-kappa.md), for the strong limit property
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/fitzhugh-nagumo-model/coeff.md"}], "id": "af_c8631ed64d5288c8498578cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.FitzHughNagumo.ChannelNoise.coeff"}}]}

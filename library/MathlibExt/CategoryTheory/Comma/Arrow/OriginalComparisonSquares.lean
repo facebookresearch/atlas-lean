@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 /-
 Copyright (c) 2026 Tsutomu Okano. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: @toskua, Avocado
+Authors: @toskua
 -/
 
 import Mathlib.CategoryTheory.Comma.Arrow

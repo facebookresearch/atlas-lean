@@ -15,6 +15,10 @@ the mechanism, not an identity between the two curves.
 ## Depends on
 
 - [Stroke volume](stroke-volume.md), for the volume ejected in one beat and the end-diastolic volume.
+- [Cardiac output](cardiac-output.md), for the volume pumped per minute at a given heart rate in the constant-per-beat model.
+- [Sliding-filament model](../muscle/sliding-filament-model.md), for the cross-bridges that myosin heads form with actin.
+- [Active length–tension relation of a sarcomere](../muscle/sarcomere-length-tension-relation.md), for the comparison
+  with active isometric tension at different sarcomere lengths in skeletal muscle.
 
 ## Proof depends on
 
@@ -31,3 +35,4 @@ must come from a refereed measurement; no monotonicity outside the interval is p
 
 - J. G. Betts et al., *Anatomy and Physiology 2e*, OpenStax, 2022: Section 19.4, Cardiac Physiology, "Stroke Volume" and "Preload" (preload as EDV; Frank–Starling mechanism stated within physiological limits; contractility and afterload as separate factors), <https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology>.
 - V. Sequeira and J. van der Velden, "The Frank–Starling Law: a jigsaw of titin proportions", *Biophysical Reviews* 9(3) (2017), 259–267, <https://doi.org/10.1007/s12551-017-0272-8>; open-access text read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC5498333/>, introduction and sections on length-dependent activation and titin.
+- Sequeira and van der Velden (2017), Europe PMC full text (PMC5498333.1), opening paragraph of the main text (beat-to-beat adjustment of cardiac output; effect of fiber length on force at fixed Ca²⁺ concentration) and Fig. 1 caption (sarcomere length and the arrangement of myosin cross-bridges).

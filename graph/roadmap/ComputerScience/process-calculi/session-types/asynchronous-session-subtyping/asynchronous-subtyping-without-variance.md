@@ -13,11 +13,18 @@ Let $\le$ now denote the asynchronous subtyping of Bravetti, Carbone and Zavatta
 
 ## Proof depends on
 
-None.
+
+- [Single-consuming queue machine](single-consuming-queue-machine.md)
+- [Finite-control encoding for a single-consuming queue machine](single-consuming-finite-control-encoding.md)
+- [Queue-content encoding for a single-consuming queue machine](single-consuming-queue-encoding.md)
 
 ## Expansion
 
-The proof encodes single consuming queue machines, in which a step that enqueues nothing is never followed by another step that enqueues nothing (Definition 4.7; every step dequeues); their termination problem remains undecidable (Theorem 4.8 of the source). For such a machine $M$ and input $x$, a variant encoding gives types with $[\![s]\!]^{\emptyset} \le_{\mathsf{tin,tout}} [\![x\#]\!]$ exactly when $M$ does not terminate on $x$ (Theorem 4.11). On these types covariance and contravariance are never used, so the same equivalence holds for $\le_{\mathsf{tin}}$, $\le_{\mathsf{tout}}$ and $\le$ (Corollaries 4.12 and 4.13). The relation $\le_{\mathsf{tin,tout}}$ is closed under duality; by contrast, the source proves decidability for single-output types without input contravariance and for single-input types without output covariance. A good expansion links a page for the undecidability of termination for single consuming queue machines (Theorem 4.8 of the source), the problem the reduction starts from.
+The reduction starts from [single-consuming queue machines](single-consuming-queue-machine.md) (Definition 4.7) and uses the [finite-control encoding](single-consuming-finite-control-encoding.md) and [queue-content encoding](single-consuming-queue-encoding.md) (Definition 4.9 and Figure 4).
+
+The remaining reduction steps are the undecidability of termination for single-consuming queue machines (Theorem 4.8, by reduction from ordinary queue machines in Appendix C.2) and the proof that $F_{\varnothing}(s)\le_{\mathsf{tin,tout}}G(x\#)$ holds exactly when the machine does not terminate on $x$ (Theorem 4.11). The argument leading to Corollaries 4.12 and 4.13 also needs the fact that on these encoded pairs the same equivalence holds for $\le_{\mathsf{tin}}$, $\le_{\mathsf{tout}}$, and $\le$: allowing label-set inclusions does not change which encoded pairs are related.
+
+The accompanying boundary results are dual closure of $\le_{\mathsf{tin,tout}}$ (Proposition 2.9), decidability without input contravariance when every output selection in both types has exactly one label (Corollary 3.14), and decidability without output covariance when every input branching in both types has exactly one label (Corollary 3.17).
 
 ## Sources
 

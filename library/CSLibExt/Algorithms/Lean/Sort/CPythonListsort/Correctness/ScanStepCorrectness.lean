@@ -649,7 +649,7 @@ private theorem scanInvariant_after_correct_push
     (by rw [hformedBasekeys]; exact inv.safety.basekeys)
     (by rw [hformedExtent]; exact inv.safety.dataExtent)
     (by rw [hformedBasekeys]; exact inv.safety.cursor)
-    inv.safety.partition hpositive hwithin
+    inv.safety.partition hwithin
     hformedPhysical
     (hformedHasValues.trans inv.safety.hasValues)
     (hformedComparator.trans inv.safety.comparator)

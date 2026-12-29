@@ -16,3 +16,7 @@ Two-variable first-order logic and its counting extension, and undecidable exten
 - [A two-variable majority sentence defines shadowy words](shadowy-words-definable-with-majority.md)
 - [Translation of past-majority LTL into two-variable majority logic](past-majority-to-two-variable-translation.md)
 - [The translation preserves satisfiability on shadowy words](shadowy-model-translation-correctness.md)
+- [Tilability of relational structures](tilability-of-relational-structures.md)
+- [Two-variable first-order test for non-tilability](two-variable-nontilability-test.md)
+- [The quadrant grid maps into every striped gridlike structure](quadrant-grid-homomorphism.md)
+- [Quadrant non-tilability is equivalent to non-tilability of all striped gridlike structures](nontilability-of-striped-gridlike-structures.md)

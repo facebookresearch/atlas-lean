@@ -115,6 +115,14 @@ applied to `massActionField k c` (`hasDerivAt_pseudoHelmholtz`). -/
 noncomputable def helmholtzRate [Fintype S] [Fintype ρ] (k : ρ → ℝ) (cstar c : S → ℝ) : ℝ :=
   ∑ s, (Real.log (c s) - Real.log (cstar s)) * N.massActionField k c s
 
+/-- For finite `S` and `ρ`, on the fiber `{r | φ r = z}`, a factor `g (φ r)` is the constant
+`g z` and comes out of the sum: `∑_{φ r = z} f r * g (φ r) = (∑_{φ r = z} f r) * g z`. -/
+private theorem sum_filter_mul_apply_eq [Fintype S] [Fintype ρ] (φ : ρ → S → ℕ) (f : ρ → ℝ)
+    (g : (S → ℕ) → ℝ) (z : S → ℕ) :
+    ∑ r ∈ univ.filter (φ · = z), f r * g (φ r) = (∑ r ∈ univ.filter (φ · = z), f r) * g z := by
+  rw [Finset.sum_mul]
+  exact Finset.sum_congr rfl fun r hr => by rw [(Finset.mem_filter.1 hr).2]
+
 /-- Complex balance at `c` rewrites the rate-weighted sum of any function of the products as
 the same sum over the sources (for all real `c` and `k`). -/
 theorem sum_rate_mul_prod_eq [Fintype S] [Fintype ρ] {k : ρ → ℝ} {c : S → ℝ}
@@ -126,13 +134,7 @@ theorem sum_rate_mul_prod_eq [Fintype S] [Fintype ρ] {k : ρ → ℝ} {c : S �
     ← Finset.sum_fiberwise_of_maps_to (s := univ) (t := T) (g := N.src)
       (fun r _ => by simp [T])]
   refine Finset.sum_congr rfl fun z _ => ?_
-  have h₁ : ∑ r ∈ univ.filter (N.prod · = z), N.rate k c r * g (N.prod r) =
-      ∑ r ∈ univ.filter (N.prod · = z), N.rate k c r * g z :=
-    Finset.sum_congr rfl fun r hr => by rw [(Finset.mem_filter.1 hr).2]
-  have h₂ : ∑ r ∈ univ.filter (N.src · = z), N.rate k c r * g (N.src r) =
-      ∑ r ∈ univ.filter (N.src · = z), N.rate k c r * g z :=
-    Finset.sum_congr rfl fun r hr => by rw [(Finset.mem_filter.1 hr).2]
-  rw [h₁, h₂, ← Finset.sum_mul, ← Finset.sum_mul, h z]
+  rw [sum_filter_mul_apply_eq N.prod, sum_filter_mul_apply_eq N.src, h z]
 
 /-- A complex-balanced state is an equilibrium of the mass-action system (for all real `c`
 and `k`). Source: Horn & Jackson (1972). -/
@@ -215,16 +217,11 @@ private theorem isComplexBalanced_of_pairing_eq [Fintype S] [Fintype ρ] {k : ρ
       pairing (fun s => Real.log (c s) - Real.log (cstar s)) (N.prod r)) :
     N.IsComplexBalanced k c := by
   intro z
+  simp only [N.rate_eq_mul_exp hcstar hc]
   set μ : S → ℝ := fun s => Real.log (c s) - Real.log (cstar s)
-  have h₁ : ∑ r ∈ univ.filter (N.src · = z), N.rate k c r =
-      ∑ r ∈ univ.filter (N.src · = z), N.rate k cstar r * Real.exp (pairing μ z) :=
-    Finset.sum_congr rfl fun r hr => by
-      rw [N.rate_eq_mul_exp hcstar hc, (Finset.mem_filter.1 hr).2]
-  have h₂ : ∑ r ∈ univ.filter (N.prod · = z), N.rate k c r =
-      ∑ r ∈ univ.filter (N.prod · = z), N.rate k cstar r * Real.exp (pairing μ z) :=
-    Finset.sum_congr rfl fun r hr => by
-      rw [N.rate_eq_mul_exp hcstar hc, h r, (Finset.mem_filter.1 hr).2]
-  rw [h₁, h₂, ← Finset.sum_mul, ← Finset.sum_mul, hcb z]
+  rw [sum_filter_mul_apply_eq N.src (N.rate k cstar) (fun z => Real.exp (pairing μ z)) z]
+  simp only [h]
+  rw [sum_filter_mul_apply_eq N.prod (N.rate k cstar) (fun z => Real.exp (pairing μ z)) z, hcb z]
 
 /-- Mass-action rates are positive at positive rate constants and concentrations. -/
 private theorem rate_pos [Fintype S] {k : ρ → ℝ} (hk : ∀ r, 0 < k r) {c : S → ℝ}

@@ -249,17 +249,18 @@ $$\sum_{t=1}^n \Big(\sup_{a \in \mathcal{A}_t} \langle \theta^*, a \rangle -
 
 where $\log$ is the real logarithm and $\sqrt{\cdot}$ the real square root.
 
-This extends Theorem 19.2 of the source, which also takes the confidence sets closed and built from
-the earlier actions and rewards (Eq. (19.7)) and the maximum of $\langle \theta^*, \cdot \rangle$ on
-each $\mathcal{A}_t$ attained, at the optimal actions $A_t^*$ of its proof: here neither is needed,
-as the proof uses suprema, and the sum uses the supremum over $\mathcal{A}_t$, which is the source's
-maximum when it is attained.
+This extends Theorem 19.2 of the source, which also takes $L \ge 0$, the confidence sets closed and
+built from the earlier actions and rewards (Eq. (19.7)), and the maximum of
+$\langle \theta^*, \cdot \rangle$ on each $\mathcal{A}_t$ attained, at the optimal actions $A_t^*$
+of its proof: here none of these is needed (dropping $L \ge 0$ is derived here), as the action
+bound is $\lVert b \rVert_2^2 \le L^2$ and the proof uses suprema, and the sum uses the supremum
+over $\mathcal{A}_t$, which is the source's maximum when it is attained.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020
 (author copy), Section 19.3: Assumption 19.1 and Theorem 19.2 (p. 243), and the proof of
 Theorem 19.2 (pp. 244–245). <https://tor-lattimore.com/downloads/book/book.pdf> -/
 theorem IsLinUCB.regret_le (hd : 1 ≤ d) {n : ℕ} (hn : 1 ≤ n) {lam L : ℝ} (hlam : 0 < lam)
-    (hL : 0 ≤ L) {θ : Fin d → ℝ} {𝒜 : ℕ → Set (Fin d → ℝ)}
+    {θ : Fin d → ℝ} {𝒜 : ℕ → Set (Fin d → ℝ)}
     (hgap : ∀ t ∈ Icc 1 n, ∀ b ∈ 𝒜 t, ∀ b' ∈ 𝒜 t, θ ⬝ᵥ (b - b') ≤ 1)
     (hnorm : ∀ t ∈ Icc 1 n, ∀ b ∈ 𝒜 t, b ⬝ᵥ b ≤ L ^ 2)
     {β : ℕ → ℝ} (hβ1 : 1 ≤ β 1) (hβ : ∀ s ∈ Icc 1 n, ∀ t ∈ Icc 1 n, s ≤ t → β s ≤ β t)
@@ -337,7 +338,7 @@ theorem IsLinUCB.regret_le (hd : 1 ≤ d) {n : ℕ} (hn : 1 ≤ n) {lam L : ℝ}
     have hk' : k + 1 ∈ Icc 1 n := by simp; omega
     exact hnorm (k + 1) hk' _ (h (k + 1) hk').2.2.1
   have hcard : 0 < Fintype.card (Fin d) := by rw [Fintype.card_fin]; omega
-  obtain ⟨hlem1, hlem2⟩ := elliptical_potential_lemma hV0 a' hL n hnorm' hcard
+  obtain ⟨hlem1, hlem2⟩ := elliptical_potential_lemma hV0 a' n hnorm' hcard
   have hgram0 : LinUCB.gram lam a 0 = V0 := ellipticalGram_zero _ _
   have hgramn : LinUCB.gram lam a n = ellipticalGram V0 a' n := rfl
   have hβn0 : 0 ≤ β n := le_trans zero_le_one (hβ1.trans (hβ 1 hn1 n hnn hn))

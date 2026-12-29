@@ -485,8 +485,8 @@ end paperfoldingSum_contFrac_cloitre_ruler
 
 open paperfoldingSum_contFrac_cloitre_ruler in
 /-- **Continued fraction of a paperfolding sum in Cloitre and ruler order.** Let
-$x = (x_k)_{k \ge 0}$ be natural numbers with $x_0 = 2$ and $x_k \ge 2$ for all $k$, let $s_k$ be
-the paperfolding sum terms defined by $x$, and let $S = \sum_{k \ge 0} s_k$, with continued
+$x = (x_k)_{k \ge 0}$ be natural numbers with $x_0 = 2$ and $x_k \ge 2$ for all $k \ge 1$, let
+$s_k$ be the paperfolding sum terms defined by $x$, and let $S = \sum_{k \ge 0} s_k$, with continued
 fraction expansion $[a_0; a_1, a_2, \ldots]$. For $j \ge 1$ let $c_j = x_{\nu_2(j) + 1} - 1$, where
 $\nu_2(j)$ is the exponent of $2$ in $j$. Then $a_0 = 1$, and for every $k$ the partial quotients
 $a_1, a_2, \ldots$ begin with the word obtained from the $k$-th approximant $A_k$ of Cloitre's
@@ -497,13 +497,18 @@ Source: Daniel J. Hoyt, *The Self-Describing Paperfolding Sequence in Continued 
 Journal of Integer Sequences 29 (2026), Article 26.3.6, Theorem 14
 (`jis-2026-26.3.6-thm-14`). -/
 public theorem paperfoldingSum_contFrac_cloitre_ruler (x : ℕ → ℕ) (hx0 : x 0 = 2)
-    (hx : ∀ k, 2 ≤ x k) (k : ℕ) :
+    (hx1 : ∀ k, 1 ≤ k → 2 ≤ x k) (k : ℕ) :
     (GenContFract.of (∑' n, paperfoldingSumTerm x n)).h = 1 ∧
       ∀ i (hi : i < (cloitreCreaseInterleave (fun j => x (padicValNat 2 j + 1) - 1) 1
           (cloitreApprox k)).length),
         (GenContFract.of (∑' n, paperfoldingSumTerm x n)).partDens.get? i =
           some ((cloitreCreaseInterleave (fun j => x (padicValNat 2 j + 1) - 1) 1
             (cloitreApprox k))[i] : ℝ) := by
+  -- The bound at index `0` is `x 0 = 2`.
+  have hx : ∀ k, 2 ≤ x k := fun k => by
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · exact hx0.ge
+    · exact hx1 k hk
   obtain ⟨t, ht, hs⟩ := sum_in_cylinder x hx0 hx (k + 2)
   rw [word_succ x (k + 1), List.append_assoc, value_append] at hs
   have ht' := reflected_tail_open x hx (k + 1) ht
@@ -522,8 +527,8 @@ public theorem paperfoldingSum_contFrac_cloitre_ruler (x : ℕ → ℕ) (hx0 : x
 
 open paperfoldingSum_contFrac_cloitre_ruler in
 /-- **Continued fraction of a paperfolding sum via the words $A_k$.** Let $x = (x_k)_{k \ge 0}$ be
-natural numbers with $x_0 = 2$ and $x_k \ge 2$ for all $k$, let $s_k$ be the paperfolding sum
-terms defined by $x$, and let $S = \sum_{k \ge 0} s_k$, with continued fraction expansion
+natural numbers with $x_0 = 2$ and $x_k \ge 2$ for all $k \ge 1$, let $s_k$ be the paperfolding
+sum terms defined by $x$, and let $S = \sum_{k \ge 0} s_k$, with continued fraction expansion
 $[a_0; a_1, a_2, \ldots]$. Let $A_k$ be the continued-fraction words defined by $x$, so that
 $A_0 = (1, 1)$ and $A_{k+1} = A_k \, (x_{k+1} - 1) \, A_k^r$, where the mirror image $A^r$ of a
 word $A$ is obtained by reversing $A$ and then replacing a leading $2$ by $1, 1$, or two leading
@@ -534,12 +539,12 @@ Source: Daniel J. Hoyt, *The Self-Describing Paperfolding Sequence in Continued 
 Journal of Integer Sequences 29 (2026), Article 26.3.6, Corollary 15
 (`jis-2026-26.3.6-cor-15`). -/
 public theorem paperfoldingSum_contFrac_recursion (x : ℕ → ℕ) (hx0 : x 0 = 2)
-    (hx : ∀ k, 2 ≤ x k) (k : ℕ) :
+    (hx1 : ∀ k, 1 ≤ k → 2 ≤ x k) (k : ℕ) :
     (GenContFract.of (∑' n, paperfoldingSumTerm x n)).h = 1 ∧
       ∀ i (hi : i < (paperfoldingContFracWord x k).length),
         (GenContFract.of (∑' n, paperfoldingSumTerm x n)).partDens.get? i =
           some ((paperfoldingContFracWord x k)[i] : ℝ) := by
-  obtain ⟨hh, hpre⟩ := paperfoldingSum_contFrac_cloitre_ruler x hx0 hx k
+  obtain ⟨hh, hpre⟩ := paperfoldingSum_contFrac_cloitre_ruler x hx0 hx1 k
   have hword := interleave_stage x k
   unfold ruler creases at hword
   rw [hword] at hpre

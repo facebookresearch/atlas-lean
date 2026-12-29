@@ -18,8 +18,9 @@ import Mathlib.Tactic.NormNum
 
 ## i. Overview
 
-For `sigma > 0`, `S >= 0`, `alpha ∈ [0,1]`, the equilibrium
-`sigma * T^4 = (1 - alpha) * S / 4` has a unique `T >= 0`. The factor
+For `sigma > 0`, `S >= 0`, and `alpha <= 1`, the equilibrium
+`sigma * T^4 = (1 - alpha) * S / 4` has a unique `T >= 0` (the physical range is
+`alpha ∈ [0, 1]`). The factor
 `1/4` is the geometric sphere/disk area ratio for the specified one-box
 outgoing law. `T` is an effective temperature in Kelvin, not an observed
 surface temperature.
@@ -54,11 +55,10 @@ surface temperature.
 namespace EarthScience
 
 
-set_option linter.unusedVariables false in
-/-- Planetary energy balance: for `sigma > 0`, `S >= 0` and `alpha ∈ [0,1]`, an
+/-- Planetary energy balance: for `sigma > 0`, `S >= 0` and `alpha ≤ 1`, an
 equilibrium `T >= 0` with `sigma * T^4 = (1 - alpha) * S / 4` exists. -/
 theorem planetaryEnergyBalance_equilibrium_exists {σ S α : ℝ} (hσ : 0 < σ) (hS : 0 ≤ S)
-    (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
+    (hα1 : α ≤ 1) :
     ∃ T : ℝ, 0 ≤ T ∧ σ * T ^ 4 = (1 - α) * S / 4 := by
   have hσne : σ ≠ 0 := ne_of_gt hσ
   have h1α : 0 ≤ 1 - α := sub_nonneg.mpr hα1
@@ -104,10 +104,9 @@ theorem planetaryEnergyBalance_equilibrium_unique {σ S α T₁ T₂ : ℝ} (hσ
   rw [abs_of_nonneg hT₁, abs_of_nonneg hT₂] at habs
   exact habs
 
-set_option linter.unusedVariables false in
-/-- Boundary case `alpha = 1` (zero absorption): for `sigma > 0` and `S >= 0`,
-the nonnegative equilibrium is `T = 0`. -/
-theorem planetaryEnergyBalance_full_albedo {σ S : ℝ} (hσ : 0 < σ) (hS : 0 ≤ S) {T : ℝ} (hT : 0 ≤ T)
+/-- Boundary case `alpha = 1` (zero absorption): for `sigma > 0`,
+any equilibrium `T` satisfies `T = 0`. -/
+theorem planetaryEnergyBalance_full_albedo {σ S : ℝ} (hσ : 0 < σ) {T : ℝ}
     (h : σ * T ^ 4 = (1 - (1 : ℝ)) * S / 4) :
     T = 0 := by
   have hσne : σ ≠ 0 := ne_of_gt hσ

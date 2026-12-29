@@ -106,6 +106,14 @@ private theorem deriv_scaleRatio (α h : ℝ) :
     deriv (scaleRatio α h) = fun x => sweepScaleDensity α h x / sweepScale α h 1 :=
   funext fun x => (hasDerivAt_scaleRatio α h x).deriv
 
+/-- The second derivative of `u`: the derivative of `u' = S' / S(1)` at `x` is
+`S'(x) · -(2 h α + 2 α (1 - 2 h) x) / S(1)`. -/
+private theorem hasDerivAt_deriv_scaleRatio (α h x : ℝ) :
+    HasDerivAt (fun y => sweepScaleDensity α h y / sweepScale α h 1)
+      (sweepScaleDensity α h x * -(2 * h * α + 2 * α * (1 - 2 * h) * x) /
+        sweepScale α h 1) x :=
+  (hasDerivAt_sweepScaleDensity α h x).div_const _
+
 private theorem contDiff_scaleRatio (α h : ℝ) : ContDiff ℝ 2 (scaleRatio α h) := by
   rw [show (2 : WithTop ℕ∞) = 1 + 1 from rfl, contDiff_succ_iff_deriv]
   refine ⟨fun x => (hasDerivAt_scaleRatio α h x).differentiableAt, fun h => absurd h (by simp),
@@ -139,11 +147,7 @@ private theorem scaleRatio_mem_Icc (α h : ℝ) {x : ℝ} (hx : x ∈ Icc (0 : �
 /-- The generator of the sweep diffusion kills `u`. -/
 private theorem diffusionGenerator_scaleRatio (α h x : ℝ) :
     diffusionGenerator (sweepDrift α h) (fun x => x * (1 - x)) (scaleRatio α h) x = 0 := by
-  have hdd : HasDerivAt (fun x => sweepScaleDensity α h x / sweepScale α h 1)
-      (sweepScaleDensity α h x * -(2 * h * α + 2 * α * (1 - 2 * h) * x) /
-        sweepScale α h 1) x :=
-    (hasDerivAt_sweepScaleDensity α h x).div_const _
-  rw [diffusionGenerator, deriv_scaleRatio, hdd.deriv]
+  rw [diffusionGenerator, deriv_scaleRatio, (hasDerivAt_deriv_scaleRatio α h x).deriv]
   simp only [sweepDrift]
   ring
 
@@ -162,13 +166,10 @@ private theorem diffusionGenerator_occPoly_comp (α h : ℝ) (n : ℕ) (x : ℝ)
   have hD : deriv (fun y => occPoly n (scaleRatio α h y)) =
       fun y => occPoly' n (scaleRatio α h y) * (sweepScaleDensity α h y / sweepScale α h 1) :=
     funext fun y => ((hasDerivAt_occPoly n _).comp y (hasDerivAt_scaleRatio α h y)).deriv
-  have hE : HasDerivAt (fun y => sweepScaleDensity α h y / sweepScale α h 1)
-      (sweepScaleDensity α h x * -(2 * h * α + 2 * α * (1 - 2 * h) * x) /
-        sweepScale α h 1) x :=
-    (hasDerivAt_sweepScaleDensity α h x).div_const _
   have hDD : HasDerivAt (fun y => occPoly' n (scaleRatio α h y) *
       (sweepScaleDensity α h y / sweepScale α h 1)) _ x :=
-    ((hasDerivAt_occPoly' n _).comp x (hasDerivAt_scaleRatio α h x)).mul hE
+    ((hasDerivAt_occPoly' n _).comp x (hasDerivAt_scaleRatio α h x)).mul
+      (hasDerivAt_deriv_scaleRatio α h x)
   rw [diffusionGenerator, hD, hDD.deriv]
   simp only [Function.comp_apply, sweepDrift]
   ring
@@ -420,19 +421,13 @@ private theorem measureReal_fixation_eq_scaleRatio {x : ℝ} [IsProbabilityMeasu
     simp only [mem_ofPred_eq, hS'def, mem_iUnion, mem_iInter]
     constructor
     · rintro ⟨t₁, ht₁⟩
-      refine ⟨⌈(t₁ : ℝ)⌉₊, fun k hk => ht₁ _ ?_⟩
-      change t₁ ≤ (k : ℝ≥0)
-      rw [← NNReal.coe_le_coe, NNReal.coe_natCast]
-      exact (Nat.le_ceil _).trans (by exact_mod_cast hk)
+      exact ⟨⌈(t₁ : ℝ)⌉₊, fun k hk => ht₁ _ (by exact_mod_cast Nat.ceil_le.1 hk)⟩
     · rintro ⟨N, hN⟩
       rcases h with h | h
       · exfalso
         set k := max N ⌈(t₀ : ℝ)⌉₊
         have h1 := hN k (le_max_left _ _)
-        have h2 := h (k : ℝ≥0) (by
-          change t₀ ≤ (k : ℝ≥0)
-          rw [← NNReal.coe_le_coe, NNReal.coe_natCast]
-          exact (Nat.le_ceil _).trans (by exact_mod_cast le_max_right _ _))
+        have h2 := h (k : ℝ≥0) (by exact_mod_cast Nat.ceil_le.1 (le_max_right _ _))
         rw [h2] at h1
         exact zero_ne_one h1
       · exact ⟨t₀, h⟩
@@ -441,8 +436,7 @@ private theorem measureReal_fixation_eq_scaleRatio {x : ℝ} [IsProbabilityMeasu
     filter_upwards [hgood, hset] with ω ⟨t₀, h⟩ hiff
     have hev : ∀ᶠ n : ℕ in atTop, t₀ ≤ (n : ℝ≥0) := by
       filter_upwards [eventually_ge_atTop ⌈(t₀ : ℝ)⌉₊] with n hn
-      rw [← NNReal.coe_le_coe, NNReal.coe_natCast]
-      exact (Nat.le_ceil _).trans (by exact_mod_cast hn)
+      exact_mod_cast Nat.ceil_le.1 hn
     rcases h with h | h
     · have hn : ω ∉ S' := fun hω => by
         obtain ⟨t₁, ht₁⟩ := hiff.2 hω

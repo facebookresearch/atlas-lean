@@ -9,6 +9,19 @@ Let $X \subseteq \mathbb{R}^n$ be open, let $f, g : X \to \mathbb{R}^n$ be smoot
 
 For $n = 1$ the condition is $g(x_0) \ne 0$. Both conditions are unchanged if the bracket is defined with the opposite sign.
 
+## Depends on
+
+- [Iterated Lie brackets of a family of vector fields](iterated-lie-brackets.md)
+
+## Proof depends on
+
+- [Vanishing iterated Lie derivatives](vanishing-iterated-lie-derivatives.md)
+- [Nonvanishing mixed Lie derivatives](nonvanishing-mixed-lie-derivatives.md)
+- [Independence from mixed Lie derivatives](independence-from-mixed-lie-derivatives.md)
+- [Lie-derivative characterization of controller coordinates](lie-derivative-characterization-of-controller-coordinates.md)
+- [Local first integrals of an involutive distribution](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/local-first-integrals.md)
+- [Inverse function theorem](../../calculus-in-normed-spaces/inverse-function-theorem.md)
+
 ## Expansion
 
 Necessity is a computation: brackets transform naturally under the diffeomorphism $T$, the feedback changes $f$ to $f + \alpha g$ and $g$ to $\beta g$, which preserves the spans of the first $k$ iterated brackets for each $k$, and for the controller form $(A_n, b_n)$ the iterated brackets are, up to sign, the constant vectors $b_n, A_nb_n, \dots, A_n^{n-1}b_n$, which are linearly independent and span involutive constant distributions. For sufficiency, Frobenius' theorem applied to the involutive distribution $\Delta_{n-1}$ of constant rank $n - 1$ gives a smooth $\varphi$ near $x_0$ whose differential annihilates $\Delta_{n-1}$ and, by condition 1, does not annihilate $\mathrm{ad}_f^{n-1} g$; then $T = (\varphi, L_f\varphi, \dots, L_f^{n-1}\varphi)$, $\beta = 1/(L_gL_f^{n-1}\varphi)$ and $\alpha = -\beta L_f^n\varphi$ give the controller form. Beyond Lie brackets of vector fields, the prerequisite is Frobenius' theorem.

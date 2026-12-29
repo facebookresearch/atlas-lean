@@ -41,7 +41,7 @@ The ground set is `S = Fin k` with `k ≤ K`, and `S[v]` is a `Finset (Fin k)`; 
 is required for distinct `u, v` (a simple graph has no loops). Erdős, Goodman and Pósa (1966)
 showed that the least such `|S|` (the intersection number) equals the least number of cliques
 covering the edges, so this problem is polynomially equivalent to COVERING BY CLIQUES
-(`CoveringByCliquesWanted`), from which Garey and Johnson transform it.
+(`CoveringByCliquesDefs`), from which Garey and Johnson transform it.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

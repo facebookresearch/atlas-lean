@@ -261,9 +261,6 @@ whose entry $v$ is the distance of node $v$.
 When the lists terminate, entry $v$ is the rank of node $v$. -/
 def listRanks (succ : Fin n → Option (Fin n)) : Array ℕ := (roundsTab succ (Nat.clog 2 n)).2
 
-theorem size_listRanks (succ : Fin n → Option (Fin n)) : (listRanks succ).size = n := by
-  rw [listRanks, roundsTab_eq, tabulate, Array.size_ofFn]
-
 /-- **Pointer jumping ranks every list in ⌈log₂ n⌉ rounds.** Let $\mathrm{succ}$ be a successor map
 on the nodes $0, \dots, n-1$ whose lists terminate. Then for every node $v$, entry $v$ of the table
 returned by list ranking by pointer jumping, which runs $\lceil \log_2 n \rceil$ rounds, is the

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/lexicographic-density.md"}], "id": "af_2ce5ad6ffce7600040b8ffa3", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_isLexDense"}}]}

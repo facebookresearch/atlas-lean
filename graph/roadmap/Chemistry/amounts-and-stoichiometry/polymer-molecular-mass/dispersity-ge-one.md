@@ -57,15 +57,6 @@ For the equality case, $D=1$ holds exactly when the double sum vanishes. A sum o
 
 Take two occupied classes with $N_1=N_2=1$, $M_1=1$ and $M_2=3$ (in a common unit). Then $S_0=2$, $S_1=4$ and $S_2=10$, so $M_n=2$, $M_w=5/2$ and $D=5/4>1$. Adding a third class with $N_3=0$ and any $M_3>0$ leaves all three averages unchanged.
 
-## Depends on
-
-- [Number-average and weight-average molar masses and dispersity](molar-mass-averages-and-dispersity.md)
-
-## Proof depends on
-
-- [Number-average and weight-average molar masses and dispersity](molar-mass-averages-and-dispersity.md)
-- [For nᵢ ≥ 0 with ∑ nᵢ > 0 and Mᵢ > 0, the total mass is positive](../amount-of-substance-and-molar-mass/sum-amount-mul-molar-mass-pos.md)
-
 ## Sources
 
 - [University of Cambridge DoITPoMS, Polymer Basics teaching and learning package, page "Molecular Weight", subsection "Polydispersity Index"](https://www.doitpoms.ac.uk/tlplib/polymerbasics/mw.php). This subsection gives the ratio $M_w/M_n$. The averages it uses are defined in the subsections "Number average molecular weight" and "Weight average molecular weight" on the same page. The same text appears at [LibreTexts, TLP Library II, 16.a10: Molecular Weight](https://eng.libretexts.org/Bookshelves/Materials_Science/TLP_Library_II/16%3A_Polymer_Basics/16.a10%3A_Molecular_Weight).

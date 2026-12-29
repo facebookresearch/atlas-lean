@@ -11,4 +11,5 @@
 - [Weyl's criterion for self-adjoint operators](mem-spectrum-iff-is-approximate-eigenval-2.md)
 - [A non-square-integrable solution with bounded $u$ and $u'$ on one tail detects essential spectrum](a-bounded-solution-on-one-tail-gives-essential-spectrum.md)
 - [Eigenvalues are approximate eigenvalues](is-approximate-eigenvalue-of-has-eigenva.md)
+- [Zero in the pure point spectrum of a reciprocal diagonal](zero-in-the-pure-point-spectrum-of-a-reciprocal-diagonal.md)
 - [Normal operator with trivial kernel has dense range](dense-range-of-is-star-normal-of-ker-eq.md)

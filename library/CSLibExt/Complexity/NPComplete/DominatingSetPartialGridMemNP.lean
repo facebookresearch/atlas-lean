@@ -282,10 +282,10 @@ private theorem EdgesOK.sound {i : DominatingSetInstance} {m : ℕ} {l : Table}
 
 /-! ### Omissions are all incident with edges -/
 
-private def active (i : DominatingSetInstance) : Finset (Fin i.1) :=
+public def active (i : DominatingSetInstance) : Finset (Fin i.1) :=
   Finset.univ.filter fun v => v.val ∈ i.2.1.toFinset.image Prod.fst ∪ i.2.1.toFinset.image Prod.snd
 
-private theorem active_card (i : DominatingSetInstance) : (active i).card ≤ 2 * i.2.1.length := by
+public theorem active_card (i : DominatingSetInstance) : (active i).card ≤ 2 * i.2.1.length := by
   have h := Finset.card_le_card_of_injOn (s := active i)
     (t := i.2.1.toFinset.image Prod.fst ∪ i.2.1.toFinset.image Prod.snd) Fin.val
     (fun _ hm => (Finset.mem_filter.mp hm).2) Fin.val_injective.injOn
@@ -294,7 +294,7 @@ private theorem active_card (i : DominatingSetInstance) : (active i).card ≤ 2 
     (Finset.card_image_le.trans (List.toFinset_card_le _))
     (Finset.card_image_le.trans (List.toFinset_card_le _))))
 
-private theorem ends {i : DominatingSetInstance} {u v : Fin i.1}
+public theorem ends {i : DominatingSetInstance} {u v : Fin i.1}
     (he : (u.val, v.val) ∈ i.2.1) : u ∈ active i ∧ v ∈ active i := by
   have hm := List.mem_toFinset.mpr he
   exact ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_union_left _

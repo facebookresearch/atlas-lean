@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/cell-and-tissue-dynamics/parameters.md"}], "id": "af_696417208090fb03213885a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.DistributedDelayStemCell.Parameters"}}]}

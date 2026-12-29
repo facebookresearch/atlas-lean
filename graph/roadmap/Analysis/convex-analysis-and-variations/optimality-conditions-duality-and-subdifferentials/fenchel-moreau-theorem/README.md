@@ -4,6 +4,7 @@
 - [Fenchel biconjugate](fenchel-biconj.md)
 - [Lower semicontinuous functions have closed epigraphs](is-closed-epi-real.md)
 - [The biconjugate lies below the function](biconj-le.md)
+- [Simultaneous variance extrema of pure-state ensembles](simultaneous-variance-extrema-of-pure-state-ensembles.md)
 - [Fenchel–Moreau theorem](fenchel-moreau.md)
 - [Fenchel duality in finite dimensions](fenchel-duality-in-finite-dimensions.md)
 

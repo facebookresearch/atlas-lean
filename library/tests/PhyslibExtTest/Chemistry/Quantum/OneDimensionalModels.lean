@@ -26,7 +26,7 @@ open Chemistry.Quantum.OneDimensionalModels
 /-- Box eigen-equation numeric check (`n = 1`, `L = m = ħ = 1`, `x = 1/4`). -/
 example : -(1 ^ 2 / (2 * 1)) * deriv (deriv (boxFunction 1 1)) (1 / 4)
     = boxEnergy 1 1 1 1 * boxFunction 1 1 (1 / 4) :=
-  box_eigen_equation 1 1 1 1 (by norm_num) (by norm_num) (by norm_num) (1 / 4)
+  box_eigen_equation 1 1 1 1 (by norm_num) (by norm_num) (1 / 4)
     ⟨by norm_num, by norm_num⟩
 
 /-- Box energy value pin: `E_1 = π^2 / 2` for `L = m = ħ = 1`. -/
@@ -43,11 +43,11 @@ example : boxFunction 1 1 (1 / 2) = Real.sqrt 2 := by
 
 /-- Dirichlet boundary at `0` (`n = 1`, `L = 1`). -/
 example : boxFunction 1 1 0 = 0 :=
-  box_dirichlet_zero 1 1 (by norm_num) (by norm_num)
+  box_dirichlet_zero 1 1 (by norm_num)
 
 /-- Dirichlet boundary at `L` (`n = 1`, `L = 1`). -/
 example : boxFunction 1 1 1 = 0 :=
-  box_dirichlet_right 1 1 (by norm_num) (by norm_num)
+  box_dirichlet_right 1 1 (by norm_num)
 
 /-- Box orthonormality diagonal (`n = k = 1`, `L = 1`). -/
 example : ∫ x in (0:ℝ)..1, boxFunction 1 1 x * boxFunction 1 1 x = 1 := by

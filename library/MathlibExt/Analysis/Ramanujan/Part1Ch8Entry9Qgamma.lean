@@ -53,6 +53,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.Convex.Deriv
+import MathlibExt.Analysis.SpecialFunctions.Gamma.Digamma
 
 @[expose] public section
 
@@ -706,48 +707,6 @@ private theorem entry9_hasDerivAt_logGamma {y : ℝ} (hy : 0 < y) :
   have hne : Real.Gamma y ≠ 0 := (Real.Gamma_pos_of_pos hy).ne'
   exact hdiff.hasDerivAt.log hne
 
-private theorem entry9_realDigamma_add_one {y : ℝ} (hy : 0 < y) :
-    entry9RealDigamma (y + 1) = entry9RealDigamma y + 1 / y := by
-  have hy_ne : y ≠ 0 := ne_of_gt hy
-  have hdiff_y : DifferentiableAt ℝ Real.Gamma y :=
-    Real.differentiableAt_Gamma (fun m => by
-      have hm0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-      have hlt : -((m : ℝ)) < y := by linarith
-      exact ne_of_gt hlt)
-  have hy1_pos : (0 : ℝ) < y + 1 := by linarith
-  have hdiff_y1 : DifferentiableAt ℝ Real.Gamma (y + 1) :=
-    Real.differentiableAt_Gamma (fun m => by
-      have hm0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-      have hlt : -((m : ℝ)) < y + 1 := by linarith
-      exact ne_of_gt hlt)
-  have h_left : HasDerivAt (fun s => Real.Gamma (s + 1))
-      (deriv Real.Gamma (y + 1)) y :=
-    HasDerivAt.comp_add_const y 1 hdiff_y1.hasDerivAt
-  have h_right : HasDerivAt (fun s => s * Real.Gamma s)
-      (1 * Real.Gamma y + y * deriv Real.Gamma y) y :=
-    (hasDerivAt_id' y).mul hdiff_y.hasDerivAt
-  have heq : (fun s => Real.Gamma (s + 1)) =ᶠ[𝓝 y]
-      (fun s => s * Real.Gamma s) := by
-    filter_upwards [eventually_ne_nhds hy_ne] with s hs using
-      Real.Gamma_add_one hs
-  have h_left' : HasDerivAt (fun s => s * Real.Gamma s)
-      (deriv Real.Gamma (y + 1)) y :=
-    h_left.congr_of_eventuallyEq heq.symm
-  have hder_eq : deriv Real.Gamma (y + 1) =
-      1 * Real.Gamma y + y * deriv Real.Gamma y :=
-    HasDerivAt.unique h_left' h_right
-  have hG_y_pos : (0 : ℝ) < Real.Gamma y := Real.Gamma_pos_of_pos hy
-  have hG_y_ne : Real.Gamma y ≠ 0 := ne_of_gt hG_y_pos
-  have hG_y1_eq : Real.Gamma (y + 1) = y * Real.Gamma y :=
-    Real.Gamma_add_one hy_ne
-  have hG_y1_ne : Real.Gamma (y + 1) ≠ 0 := by
-    rw [hG_y1_eq]
-    exact mul_ne_zero hy_ne hG_y_ne
-  unfold entry9RealDigamma
-  rw [hder_eq, hG_y1_eq]
-  field_simp
-  ring
-
 private theorem entry9_realDigamma_bounds {y : ℝ} (hy : 0 < y) :
     Real.log y ≤ entry9RealDigamma (y + 1) ∧
       entry9RealDigamma (y + 1) ≤ Real.log (y + 1) := by
@@ -794,34 +753,8 @@ private theorem entry9_realDigamma_bounds {y : ℝ} (hy : 0 < y) :
   exact ⟨hle1, hle2⟩
 
 private theorem entry9_complexDigamma_ofReal {y : ℝ} (hy : 0 < y) :
-    Complex.digamma (y : ℂ) = (entry9RealDigamma y : ℂ) := by
-  have hC_diff : DifferentiableAt ℂ Complex.Gamma (y : ℂ) :=
-    (Complex.hasDerivAt_Gamma_of_re_pos (s := (y : ℂ))
-      (by simpa only [Complex.ofReal_re] using hy)).differentiableAt
-  have hR_diff : DifferentiableAt ℝ Real.Gamma y :=
-    (Real.hasDerivAt_Gamma_of_pos hy).differentiableAt
-  have hC_has := hC_diff.hasDerivAt
-  have hR_has := hR_diff.hasDerivAt
-  have hC_ofReal : HasDerivAt (fun t : ℝ => Complex.Gamma (t : ℂ))
-      (deriv Complex.Gamma (y : ℂ)) y :=
-    hC_has.comp_ofReal
-  have hR_ofReal : HasDerivAt (fun t : ℝ => ((Real.Gamma t : ℝ) : ℂ))
-      ((deriv Real.Gamma y : ℝ) : ℂ) y :=
-    hR_has.ofReal_comp
-  have hfun : (fun t : ℝ => Complex.Gamma (t : ℂ))
-      = (fun t : ℝ => ((Real.Gamma t : ℝ) : ℂ)) := by
-    funext t
-    exact Complex.Gamma_ofReal t
-  have hderiv : deriv Complex.Gamma (y : ℂ)
-      = ((deriv Real.Gamma y : ℝ) : ℂ) := by
-    have hC_rw : HasDerivAt (fun t : ℝ => ((Real.Gamma t : ℝ) : ℂ))
-        (deriv Complex.Gamma (y : ℂ)) y := by
-      rw [← hfun]
-      exact hC_ofReal
-    exact HasDerivAt.unique hC_rw hR_ofReal
-  rw [Complex.digamma_def, logDeriv_apply]
-  unfold entry9RealDigamma
-  rw [hderiv, Complex.Gamma_ofReal, Complex.ofReal_div]
+    Complex.digamma (y : ℂ) = (entry9RealDigamma y : ℂ) :=
+  Complex.digamma_ofReal_of_pos y hy
 
 private theorem entry9_realDigamma_diff_tendsto {a b : ℝ} (ha : 0 < a)
     (hb : 0 < b) :

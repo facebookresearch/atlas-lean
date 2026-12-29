@@ -18,14 +18,25 @@ In particular, when $\mu^{\inf}_{\overline{L}}(X) \ge 0$, $\mu^{\mathrm{ess}}_{\
 
 ## Expansion
 
-This is an umbrella theorem underpinning arithmetic equidistribution and the Bogomolov conjecture. Required sub-nodes include:
+The statement needs the following definitions:
+
+- relative semiampleness of a metrized line bundle in Zhang's sense;
+- the intermediate minima $\mu_j$ for $1 < j < d+1$, indexed by the codimension of excluded closed subsets of the generic fiber;
+- heights of subvarieties for ample adelic metrics.
+
+The proof requires:
 
 - [Zhang's arithmetic ampleness theorem](../../../arakelov-geometry/arithmetic-positivity-and-volumes/arithmetic-ampleness-theorem.md) and construction of bases of small global sections via Minkowski's second theorem;
 - [Arithmetic Hilbert–Samuel theorem](../../../arakelov-geometry/arithmetic-positivity-and-volumes/arithmetic-hilbert-samuel-theorem.md) for relatively semipositive Hermitian line bundles;
-- inductive slicing by hypersurfaces of small sup-norm to establish the lower bound in terms of $\mu_1, \dots, \mu_{d+1}$ and the upper bound $\frac{h_{\overline{L}}(X)}{(d+1)\deg_L(X_{\mathbb{Q}})} \le \mu^{\mathrm{ess}}_{\overline{L}}(X)$.
+- the lower bound for point heights off the divisor of a nonzero small section;
+- the comparison between the height of that divisor and the height of $X$ in terms of the section's sup norm;
+- the comparison of $\mu_j$ on each horizontal component of the divisor with $\mu_{j+1}$ on $X$ for $1 \le j \le d$;
+- continuity of normalized heights and successive minima under uniform approximation by model metrics.
 
 ## Depends on
 
+- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md),
+  for Zhang's conventions on arithmetic varieties and smooth metrics
 - [Essential minimum and absolute minimum of a subvariety](essential-minimum-of-a-subvariety.md)
 - [Arithmetic Hilbert–Samuel theorem](../../../arakelov-geometry/arithmetic-positivity-and-volumes/arithmetic-hilbert-samuel-theorem.md)
 - [Zhang's arithmetic ampleness theorem](../../../arakelov-geometry/arithmetic-positivity-and-volumes/arithmetic-ampleness-theorem.md)
@@ -33,6 +44,11 @@ This is an umbrella theorem underpinning arithmetic equidistribution and the Bog
 
 ## Proof depends on
 
+- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md),
+  for the divisor recursion on a generic resolution and the effect of constant metric rescaling on self-intersection
+- [Minkowski's convex body theorem](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/minkowski-convex-body-theorem.md),
+  for a nonzero lattice point in a symmetric convex body of volume greater than $2^r$ times
+  the covolume in dimension $r$
 - [Essential minimum and absolute minimum of a subvariety](essential-minimum-of-a-subvariety.md)
 - [Arithmetic Hilbert–Samuel theorem](../../../arakelov-geometry/arithmetic-positivity-and-volumes/arithmetic-hilbert-samuel-theorem.md)
 - [Zhang's arithmetic ampleness theorem](../../../arakelov-geometry/arithmetic-positivity-and-volumes/arithmetic-ampleness-theorem.md)

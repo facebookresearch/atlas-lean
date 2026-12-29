@@ -18,11 +18,13 @@ discrete series with Dirac operators.
 
 ## Expansion
 
-A good expansion has statement pages for the $L^2$-index theorem, for the index theorem for compact manifolds and for
-Borel's existence of cocompact torsion-free lattices, each citing the sources below with locators.
+The remaining statement pages are for Atiyah's $L^2$-index theorem for regular coverings with compact base and
+Borel's existence of cocompact torsion-free lattices in connected real semisimple Lie groups with finite centre.
 
 ## Depends on
 
+- [Fredholm property and index stability of elliptic pseudodifferential operators](../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/fredholm-property-and-index-of-elliptic-psidos.md), for the Fredholm index of $D$ on $X$
+- [Atiyah–Singer index theorem for elliptic pseudodifferential operators](../../../Analysis/operator-theory/elliptic-pseudodifferential-operators/atiyah-singer-index-theorem-for-elliptic-psidos.md), for the characteristic-number formula for $\operatorname{index} D$
 - [Lie groups: the exponential map, closed subgroups and maximal compact subgroups](../../lie-and-topological-representations/lie-groups-exponential-map-and-maximal-compact-subgroups.md), for maximal compact
   subgroups and $G/K$
 

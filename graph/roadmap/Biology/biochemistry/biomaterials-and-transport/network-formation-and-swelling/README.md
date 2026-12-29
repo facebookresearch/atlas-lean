@@ -11,3 +11,7 @@ Gelation, rubber elasticity and Flory–Rehner swelling of the polymer networks 
 - [Shear modulus of a swollen network](shear-modulus-of-a-swollen-network.md)
 - [Equilibrium swelling of a weak-polyacid gel](equilibrium-swelling-of-a-weak-polyacid-gel.md)
 - [Coupled solvent diffusion and large deformation of a gel](coupled-diffusion-and-large-deformation-of-a-gel.md)
+- [Nominal Helmholtz free energy of a weak-polyacid gel](weak-polyacid-gel-free-energy.md)
+- [Fixed-bath Legendre rewrite of gel equilibrium](weak-polyacid-fixed-bath-transform.md)
+- [Equations for isotropic free swelling of a weak-polyacid gel](weak-polyacid-free-swelling-equations.md)
+- [Neutral free-swelling balance at full acid association](fully-associated-gel-neutral-limit.md)

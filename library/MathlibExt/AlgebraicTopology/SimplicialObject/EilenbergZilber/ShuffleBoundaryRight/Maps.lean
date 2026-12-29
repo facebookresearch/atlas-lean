@@ -26,47 +26,6 @@ private theorem mem_leftPositions_iff_not_mem_rightPositions_right
     exact hkNotRight
       ((mem_rightPositions_iff_not_mem_leftPositions s k).mpr hkNotLeft)
 
-private theorem right_succAbove_val_lt_succAbove_iff_of_val_eq {n m : ℕ}
-    (r : Fin (n + 1)) (d : Fin (m + 1)) (hd : d.val = r.val)
-    (x : Fin n) (k : Fin m) :
-    (r.succAbove x).val < (d.succAbove k).val ↔ x.val < k.val := by
-  by_cases hx : x.castSucc < r
-  · rw [Fin.succAbove_of_castSucc_lt _ _ hx]
-    change x.val < r.val at hx
-    by_cases hk : k.castSucc < d
-    · rw [Fin.succAbove_of_castSucc_lt _ _ hk]
-      simp only [Fin.val_castSucc]
-    · have hle := Fin.not_lt.mp hk
-      change d.val ≤ k.val at hle
-      rw [Fin.succAbove_of_le_castSucc _ _ (Fin.not_lt.mp hk)]
-      simp only [Fin.val_castSucc, Fin.val_succ]
-      omega
-  · have hrx := Fin.not_lt.mp hx
-    change r.val ≤ x.val at hrx
-    rw [Fin.succAbove_of_le_castSucc _ _ (Fin.not_lt.mp hx)]
-    by_cases hk : k.castSucc < d
-    · change k.val < d.val at hk
-      rw [Fin.succAbove_of_castSucc_lt _ _ hk]
-      simp only [Fin.val_succ, Fin.val_castSucc]
-      omega
-    · rw [Fin.succAbove_of_le_castSucc _ _ (Fin.not_lt.mp hk)]
-      simp only [Fin.val_succ]
-      omega
-
-private theorem right_val_lt_succAbove_iff_of_val_eq {n m : ℕ}
-    (r : Fin n) (d : Fin (m + 1)) (hd : d.val = r.val) (k : Fin m) :
-    r.val < (d.succAbove k).val ↔ r.val ≤ k.val := by
-  by_cases hk : k.castSucc < d
-  · change k.val < d.val at hk
-    rw [Fin.succAbove_of_castSucc_lt _ _ hk]
-    simp only [Fin.val_castSucc]
-    omega
-  · have hle := Fin.not_lt.mp hk
-    change d.val ≤ k.val at hle
-    rw [Fin.succAbove_of_le_castSucc _ _ (Fin.not_lt.mp hk)]
-    simp only [Fin.val_succ]
-    omega
-
 private theorem rightIndex_lt_rightHom_iff (t : Shuffle p q) (b : Fin q)
     (k : Fin (p + q + 1)) :
     b.val < (t.rightHom.toOrderHom k).val ↔
@@ -205,7 +164,7 @@ theorem rightHom_rightBoundaryShuffle_succAbove
           split_ifs with hIns
           · rw [Finset.card_insert_of_notMem]
             · have hrle :=
-                (right_val_lt_succAbove_iff_of_val_eq
+                (val_lt_succAbove_iff_of_val_eq
                   (Fin.cast (by omega) (t.perm (Fin.natAdd p b)).succ :
                     Fin (p + (q + 1)))
                   ((Fin.cast (by omega)
@@ -237,7 +196,7 @@ theorem rightHom_rightBoundaryShuffle_succAbove
                         (Fin.cast (by omega) k)).val ↔
                   x.val < k.val
               have hcomparison :=
-                right_succAbove_val_lt_succAbove_iff_of_val_eq
+                succAbove_val_lt_succAbove_iff_of_val_eq
                   (t.perm (Fin.natAdd p b)).succ
                   ((Fin.cast (by omega)
                     (t.perm (Fin.natAdd p b)).castSucc).succ :
@@ -252,7 +211,7 @@ theorem rightHom_rightBoundaryShuffle_succAbove
               exact hcomparison
             · simp
           · have hself :=
-              right_val_lt_succAbove_iff_of_val_eq
+              val_lt_succAbove_iff_of_val_eq
                 (Fin.cast (by omega) (t.perm (Fin.natAdd p b)).succ :
                   Fin (p + (q + 1)))
                 ((Fin.cast (by omega)
@@ -294,7 +253,7 @@ theorem rightHom_rightBoundaryShuffle_succAbove
                       (Fin.cast (by omega) k)).val ↔
                 x.val < k.val
             have hcomparison :=
-              right_succAbove_val_lt_succAbove_iff_of_val_eq
+              succAbove_val_lt_succAbove_iff_of_val_eq
                 (t.perm (Fin.natAdd p b)).succ
                 ((Fin.cast (by omega)
                   (t.perm (Fin.natAdd p b)).castSucc).succ :
@@ -348,7 +307,7 @@ theorem leftHom_rightBoundaryShuffle_succAbove
                     (Fin.cast (by omega) k)).val ↔
               x.val < k.val
           have hcomparison :=
-            right_succAbove_val_lt_succAbove_iff_of_val_eq
+            succAbove_val_lt_succAbove_iff_of_val_eq
               (t.perm (Fin.natAdd p b)).succ
               ((Fin.cast (by omega)
                 (t.perm (Fin.natAdd p b)).castSucc).succ :

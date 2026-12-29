@@ -46,7 +46,8 @@ example {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMe
       (fun ω => SkorokhodSpace.ofContinuous (Z ω)) (fun _ => μ) P' :=
   tendstoInDistribution_arrayStepProcess hξ hmds hL2
     (tendstoInMeasure_sum_condExp_floor_of_rqv hξ hL2 hRQV hLind) hLind Z hZm.aemeasurable
-    (tendstoInDistribution_fdd_martingaleDifference_floor hξ hmds hL2 hLind hRQV Z hZm hZ)
+    (tendstoInDistribution_fdd_martingaleDifference_floor hξ hmds hL2 hLind hRQV Z hZm.aemeasurable
+      hZ)
 
 /-- Under Lindeberg the realized and predictable pointwise hypotheses are equivalent: the
 converse composed with T123's forward theorem returns the hypothesis it started from. -/

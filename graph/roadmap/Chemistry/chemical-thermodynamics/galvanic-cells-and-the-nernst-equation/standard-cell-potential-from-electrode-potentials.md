@@ -28,7 +28,7 @@ Undergraduate electrochemistry. Combined with the Nernst equation it gives the o
 
 ## Expansion
 
-Write the cells H|L and H|R (hydrogen electrode on the left) with the same electron number $z$ as the cell L|R: the cell reaction of H|L plus that of L|R equals that of H|R (DeVoe Eq. 14.6.1). Standard molar reaction Gibbs energies add because $\Delta_rG^\circ=\sum\nu_i\mu_i^\circ$ is linear in $\nu$, and each equals $-zF$ times its standard cell potential; dividing by $-zF$ gives $E^\circ_{\mathrm{cell}}+E^\circ_{\mathrm L}=E^\circ_{\mathrm R}$ (DeVoe Eqs. 14.6.2–14.6.3).
+Write the cells H|L and H|R (hydrogen electrode on the left) with the same electron number $z$ as the cell L|R: the cell reaction of H|L plus that of L|R equals that of H|R (DeVoe Eq. 14.6.1). Standard molar reaction Gibbs energies add because $\Delta_rG^\circ=\sum\nu_i\mu_i^\circ$ is linear in $\nu$, and each equals $-zF$ times its standard cell potential; dividing by $-zF$ gives $E^\circ_{\mathrm{cell}}+E^\circ_{\mathrm L}=E^\circ_{\mathrm R}$ (the relation that DeVoe's text after Eq. 14.6.1 refers to as Eq. 14.6.3).
 
 ## Sources
 

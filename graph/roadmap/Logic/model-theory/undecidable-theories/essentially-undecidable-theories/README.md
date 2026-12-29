@@ -4,7 +4,11 @@ Robinson arithmetic Q, Robinson's theory R and other essentially undecidable the
 
 - [Essentially undecidable theory](essentially-undecidable-theory.md)
 - [There is no interpretability-minimal essentially hereditarily undecidable theory](no-minimal-essentially-hereditarily-undecidable.md)
-- [Relational Robinson arithmetic is essentially undecidable over a weak substructural logic](relational-robinson-arithmetic-is-essentially.md)
+- [Relational Robinson arithmetic over QL0](relational-robinson-arithmetic-over-ql0.md)
+- [Standard-model soundness and bounded numerical completeness for relational Robinson arithmetic](relational-robinson-standard-model-agreement.md)
+- [Relational Sigma-1 definitions and strong separation of enumerable pairs](relational-robinson-strong-separation.md)
+- [Existence of a recursively inseparable enumerable pair](recursively-inseparable-enumerable-pairs.md)
+- [Essential undecidability of relational Robinson arithmetic in QL0](essential-undecidability-of-relational-r-in-ql0.md)
 - [Robinson arithmetic Q is essentially undecidable](robinson-arithmetic-q-is-essentially-undecidable.md)
 - [Essential undecidability of Robinson's theory R](robinson-s-theory-r/README.md)
 - [Theories interpreting an essentially undecidable theory are undecidable](theories-interpreting-an-essentially.md)

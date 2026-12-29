@@ -89,6 +89,23 @@ private theorem empty_runtime_nil (n : Nat) (Γ : ServiceEnv) : HasType n Γ ∅
   HasType.nil Context.completed_empty (fun _ he => False.elim (Finmap.notMem_empty he))
     (separated_empty Γ)
 
+/-- If `Δ` maps `e` to an active `c` of least rank among active bindings, and `g` is a request-free
+output or input prefix on `a` typed under `Δ`, then `e.name = a` and `GuardMin Δ e c.rank`. -/
+private theorem minimum_leaf_subject {n : Nat} {Γ : ServiceEnv} {Δ : Context} {g : Proc}
+    {a : Name} {e : Key} {c : Capability} (ht : HasType n Γ Δ g) (hr : RequestFree Γ g)
+    (he : Δ.lookup e = some c) (ha : c.protocol.unfold ≠ .done)
+    (hmin : ∀ x v, Δ.lookup x = some v → v.protocol.unfold ≠ .done → c.rank ≤ v.rank)
+    (hs : (∃ b t, g = .out a b t) ∨ (∃ t, g = .inp a t)) :
+    e.name = a ∧ GuardMin Δ e c.rank := by
+  obtain ⟨d, u, hn, hd, hu, hg⟩ : ∃ d u, d.name = a ∧ Δ.lookup d = some u ∧
+      u.protocol.unfold ≠ .done ∧ GuardMin Δ d u.rank := by
+    rcases hs with ⟨b, t, rfl⟩ | ⟨t, rfl⟩
+    · exact ht.linear_out_active hr
+    · exact ht.inp_active_or_completed.resolve_right fun hc => ha (hc e c he)
+  obtain rfl := minimum_guard_key he ha hd hu hg hmin
+  obtain rfl := Context.unique hd he
+  exact ⟨hn, hg⟩
+
 /-- A minimum over ALL actual active owned keys exposes the EXACT linear subject
 of a real runtime leaf. Idle templates/accept ambient are completed; shared outputs
 are excluded only by the internally established request-free case. -/
@@ -102,22 +119,15 @@ theorem GuardedFrontier.expose_minimum {n : Nat} {Γ : ServiceEnv} {Δ : Context
   induction hf generalizing n Δ with
   | template hp => exact False.elim (ha (ht.template_completed hp e c he))
   | out a b t =>
-    obtain ⟨d, u, hn, hd, hu, hg⟩ := ht.linear_out_active hr
-    have hed := minimum_guard_key he ha hd hu hg hmin
-    subst d
-    refine ⟨Δ, ∅, .out a b t, .nil, (Finmap.union_empty).symm,
+    obtain ⟨rfl, -⟩ := minimum_leaf_subject ht hr he ha hmin (Or.inl ⟨b, t, rfl⟩)
+    exact ⟨Δ, ∅, .out e.name b t, .nil, (Finmap.union_empty).symm,
       (Finmap.disjoint_empty Δ).symm _ _, he, (Cong.par_nil _).symm, ht,
-      empty_runtime_nil n Γ, Or.inl ⟨b, t, ?_⟩, .template trivial⟩
-    rw [hn]
+      empty_runtime_nil n Γ, Or.inl ⟨b, t, rfl⟩, .template trivial⟩
   | inp a t =>
-    rcases ht.inp_active_or_completed with ⟨d, u, hn, hd, hu, hg⟩ | hc
-    · have hed := minimum_guard_key he ha hd hu hg hmin
-      subst d
-      refine ⟨Δ, ∅, .inp a t, .nil, (Finmap.union_empty).symm,
-        (Finmap.disjoint_empty Δ).symm _ _, he, (Cong.par_nil _).symm, ht,
-        empty_runtime_nil n Γ, Or.inr ⟨t, ?_⟩, .template trivial⟩
-      rw [hn]
-    · exact False.elim (ha (hc e c he))
+    obtain ⟨rfl, -⟩ := minimum_leaf_subject ht hr he ha hmin (Or.inr ⟨t, rfl⟩)
+    exact ⟨Δ, ∅, .inp e.name t, .nil, (Finmap.union_empty).symm,
+      (Finmap.disjoint_empty Δ).symm _ _, he, (Cong.par_nil _).symm, ht,
+      empty_runtime_nil n Γ, Or.inr ⟨t, rfl⟩, .template trivial⟩
   | @par p q hfp hfq ihp ihq =>
     obtain ⟨A, B, rfl, hd, hp, hq⟩ := ht.par_inv
     by_cases hem : e ∈ A
@@ -157,20 +167,7 @@ private theorem minimum_prefix_guard {n : Nat} {Γ : ServiceEnv} {Δ : Context} 
     (hmin : ∀ x v, Δ.lookup x = some v → v.protocol.unfold ≠ .done → c.rank ≤ v.rank)
     (hs : (∃ b t, g = .out e.name b t) ∨ (∃ t, g = .inp e.name t)) :
     GuardMin Δ e c.rank := by
-  rcases hs with ⟨b, t, rfl⟩ | ⟨t, rfl⟩
-  · obtain ⟨d, u, hn, hd, hu, hg⟩ := ht.linear_out_active hr
-    have hed := minimum_guard_key he ha hd hu hg hmin
-    subst d
-    have hcu := Context.unique hd he
-    subst u
-    exact hg
-  · rcases ht.inp_active_or_completed with ⟨d, u, hn, hd, hu, hg⟩ | hc
-    · have hed := minimum_guard_key he ha hd hu hg hmin
-      subst d
-      have hcu := Context.unique hd he
-      subst u
-      exact hg
-    · exact False.elim (ha (hc e c he))
+  exact (minimum_leaf_subject ht hr he ha hmin hs).2
 
 /-- The equal-rank semantic peer of a minimum active role cannot share its
 actual guard leaf. Opposite roles on the SAME physical name are distinct keys. -/

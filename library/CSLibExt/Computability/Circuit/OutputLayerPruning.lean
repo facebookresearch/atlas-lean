@@ -128,7 +128,8 @@ operations and reconnect their arguments and the output using their new indices.
 not delete an unused gate on a shallow layer.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Pruning by the depth of the designated
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Pruning by the depth of the designated
 output wire is defined here. -/
 public def Circuit.pruneToOutput (c : Circuit σ n 1) : Circuit σ n 1 :=
   let s := cut (c.outputDepths 0) c.program
@@ -140,7 +141,8 @@ maximum over *all* remaining gate depths equals that depth. Both circuits evalua
 on every input for any interpretation of their common signature.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Preservation of the computed function and
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Preservation of the computed function and
 output depth under pruning, with the stated size and depth bounds, is proved here. -/
 public theorem Circuit.pruneToOutput_spec (c : Circuit σ n 1) (I : Interpretation σ U) :
     c.pruneToOutput.size ≤ c.size ∧ c.pruneToOutput.eval I = c.eval I ∧

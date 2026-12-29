@@ -87,13 +87,6 @@ theorem sampleSignal_complexExp_eq_iff {T f g : ℝ} (hT : T ≠ 0) :
   · rintro ⟨k, rfl⟩
     exact sampleSignal_complexExp_alias f k
 
-/-- For any real $T$ and signals $x,y : \mathbb{R} \to \mathbb{C}$, the sample sequences
-$n \mapsto x(nT)$ and $n \mapsto y(nT)$ are equal if and only if $x(nT)-y(nT)=0$
-for every integer $n$. At $T=0$ this is just equality at time zero. -/
-theorem sampleSignal_eq_iff {T : ℝ} {x y : ℝ → ℂ} :
-    sampleSignal T x = sampleSignal T y ↔ ∀ n : ℤ, (x - y) ((n : ℝ) * T) = 0 := by
-  simp only [funext_iff, sampleSignal, Pi.sub_apply, sub_eq_zero]
-
 /-- For real $T$, the sine signal $s_T : \mathbb{R} \to \mathbb{C}$ is
 $s_T(t) = \sin(\pi t/T)$, with real sine included in $\mathbb{C}$.
 At $T=0$ this is identically zero, since division by zero is defined as zero. -/

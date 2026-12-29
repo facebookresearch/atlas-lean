@@ -1,8 +1,3 @@
-# Escape Paintbox Law nonneg
+# Entries of a row-stochastic matrix are nonnegative
 
-For every `A ≥ 0`, `e`, `n` and partition `Δ`, and for `Δk ≥ 0` (`hΔk`), the paintbox
-probability `escapePaintboxLaw A e Δk n Δ` is nonnegative.
-
-## Sources
-
-- Leviyang (2012), arXiv:1108.0686v1, Theorem 3.1.
+Let $R$ be an ordered semiring, let $n$ be a finite index type, and let $M$ be a row-stochastic $n \times n$ matrix over $R$. Then $0 \le M_{ij}$ for all $i, j \in n$.

@@ -97,6 +97,36 @@ theorem pcx_bases_pos {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     have h2 : -x * (1 - p) < 1 := by rw [← lt_div_iff₀ h1p]; linarith [h]
     nlinarith
 
+/-- Derivatives of `s ↦ (1 - p s)^r` and `s ↦ (1 + (1-p) s)^r` at a point `x` where both
+bases `1 - p x` and `1 + (1-p) x` are positive. -/
+private theorem pcx_hasDerivAt_bases_rpow {p x : ℝ} (r : ℝ) (h1 : 0 < 1 - p * x)
+    (h2 : 0 < 1 + (1 - p) * x) :
+    HasDerivAt (fun s => (1 - p * s) ^ r) (-p * r * (1 - p * x) ^ (r - 1)) x ∧
+      HasDerivAt (fun s => (1 + (1 - p) * s) ^ r)
+        ((1 - p) * r * (1 + (1 - p) * x) ^ (r - 1)) x := by
+  have inner1 : HasDerivAt (fun s => 1 - p * s) (-p) x := by
+    simpa using ((hasDerivAt_id x).const_mul p).const_sub 1
+  have inner2 : HasDerivAt (fun s => 1 + (1 - p) * s) (1 - p) x := by
+    simpa using ((hasDerivAt_id x).const_mul (1 - p)).const_add 1
+  exact ⟨by convert inner1.rpow_const (p := r) (Or.inl h1.ne') using 1,
+    by convert inner2.rpow_const (p := r) (Or.inl h2.ne') using 1⟩
+
+/-- The derivative of `pcx_g p q` at a point `x` where both bases `1 - p x` and `1 + (1-p) x`
+are positive. -/
+private theorem pcx_hasDerivAt_g {p q x : ℝ} (h1 : 0 < 1 - p * x) (h2 : 0 < 1 + (1 - p) * x) :
+    HasDerivAt (pcx_g p q) (-p * q * (1 - p) * (1 - p * x) ^ (q - 1)
+      + p * q * (1 - p) * (1 + (1 - p) * x) ^ (q - 1)
+      - 2 * q * (q - 1) * p ^ 2 * (1 - p) ^ 2 * (2 * x)) x := by
+  obtain ⟨d1, d2⟩ := pcx_hasDerivAt_bases_rpow q h1 h2
+  have d3 : HasDerivAt (fun t : ℝ => 2 * q * (q - 1) * p ^ 2 * (1 - p) ^ 2 * t ^ 2)
+      (2 * q * (q - 1) * p ^ 2 * (1 - p) ^ 2 * (2 * x)) x := by
+    have h : HasDerivAt (fun t : ℝ => t ^ 2) (2 * x) x := by simpa using hasDerivAt_pow 2 x
+    simpa using h.const_mul (2 * q * (q - 1) * p ^ 2 * (1 - p) ^ 2)
+  have D := (((d1.const_mul (1 - p)).add (d2.const_mul p)).sub_const (1 : ℝ)).sub d3
+  unfold pcx_g
+  convert D using 1
+  ring
+
 theorem pcx_convexOn_g {p q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hq1 : 1 ≤ q) (hq2 : q ≤ 2) :
     ConvexOn ℝ (Set.Icc (-(1 / (1 - p))) (1 / p)) (pcx_g p q) := by
   have h1p : 0 < 1 - p := by linarith
@@ -124,39 +154,13 @@ theorem pcx_convexOn_g {p q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hq1 : 1 ≤ q) (
   · intro x hx
     rw [hint] at hx
     obtain ⟨h1, h2⟩ := pcx_bases_pos hp0 hp1 hx
-    have d1 : HasDerivAt (fun s => (1 - p * s) ^ q) (-p * q * (1 - p * x) ^ (q - 1)) x := by
-      have inner : HasDerivAt (fun s => 1 - p * s) (-p) x := by
-        simpa using ((hasDerivAt_id x).const_mul p).const_sub 1
-      convert inner.rpow_const (p := q) (Or.inl h1.ne') using 1
-    have d2 : HasDerivAt (fun s => (1 + (1 - p) * s) ^ q)
-        ((1 - p) * q * (1 + (1 - p) * x) ^ (q - 1)) x := by
-      have inner : HasDerivAt (fun s => 1 + (1 - p) * s) (1 - p) x := by
-        simpa using ((hasDerivAt_id x).const_mul (1 - p)).const_add 1
-      convert inner.rpow_const (p := q) (Or.inl h2.ne') using 1
-    have d3 : HasDerivAt (fun t : ℝ => 2 * q * (q - 1) * p ^ 2 * (1 - p) ^ 2 * t ^ 2)
-        (2 * q * (q - 1) * p ^ 2 * (1 - p) ^ 2 * (2 * x)) x := by
-      have h : HasDerivAt (fun t : ℝ => t ^ 2) (2 * x) x := by simpa using hasDerivAt_pow 2 x
-      simpa using h.const_mul (2 * q * (q - 1) * p ^ 2 * (1 - p) ^ 2)
-    have D := (((d1.const_mul (1 - p)).add (d2.const_mul p)).sub_const (1 : ℝ)).sub d3
-    convert D.hasDerivWithinAt using 1
-    all_goals first | rfl | ring
+    exact (pcx_hasDerivAt_g h1 h2).hasDerivWithinAt
   · intro x hx
     rw [hint] at hx
     obtain ⟨h1, h2⟩ := pcx_bases_pos hp0 hp1 hx
-    have e1 : HasDerivAt (fun s => -p * q * (1 - p) * (1 - p * s) ^ (q - 1))
-        (-p * q * (1 - p) * (-p * (q - 1) * (1 - p * x) ^ (q - 1 - 1))) x := by
-      have inner : HasDerivAt (fun s => 1 - p * s) (-p) x := by
-        simpa using ((hasDerivAt_id x).const_mul p).const_sub 1
-      have hh := inner.rpow_const (p := q - 1) (Or.inl h1.ne')
-      have := hh.const_mul (-p * q * (1 - p))
-      convert this using 1
-    have e2 : HasDerivAt (fun s => p * q * (1 - p) * (1 + (1 - p) * s) ^ (q - 1))
-        (p * q * (1 - p) * ((1 - p) * (q - 1) * (1 + (1 - p) * x) ^ (q - 1 - 1))) x := by
-      have inner : HasDerivAt (fun s => 1 + (1 - p) * s) (1 - p) x := by
-        simpa using ((hasDerivAt_id x).const_mul (1 - p)).const_add 1
-      have hh := inner.rpow_const (p := q - 1) (Or.inl h2.ne')
-      have := hh.const_mul (p * q * (1 - p))
-      convert this using 1
+    obtain ⟨d1, d2⟩ := pcx_hasDerivAt_bases_rpow (q - 1) h1 h2
+    have e1 := d1.const_mul (-p * q * (1 - p))
+    have e2 := d2.const_mul (p * q * (1 - p))
     have e3 : HasDerivAt (fun t : ℝ => 2 * q * (q - 1) * p ^ 2 * (1 - p) ^ 2 * (2 * t))
         (2 * q * (q - 1) * p ^ 2 * (1 - p) ^ 2 * 2) x := by
       have h : HasDerivAt (fun t : ℝ => 2 * t) 2 x := by simpa using (hasDerivAt_id x).const_mul 2
@@ -184,24 +188,9 @@ theorem pcx_g_at_zero (p q : ℝ) : pcx_g p q 0 = 0 := by
 
 theorem pcx_hasDerivAt_g_zero {p q : ℝ} (_hp0 : 0 < p) (_hp1 : p < 1) :
     HasDerivAt (pcx_g p q) 0 0 := by
-  have d1 : HasDerivAt (fun s => (1 - p * s) ^ q) (-p * q * (1 - p * (0 : ℝ)) ^ (q - 1)) 0 := by
-    have inner : HasDerivAt (fun s => 1 - p * s) (-p) (0 : ℝ) := by
-      simpa using ((hasDerivAt_id (0 : ℝ)).const_mul p).const_sub 1
-    convert inner.rpow_const (p := q) (Or.inl (by norm_num : (1 : ℝ) - p * 0 ≠ 0)) using 1
-  have d2 : HasDerivAt (fun s => (1 + (1 - p) * s) ^ q)
-      ((1 - p) * q * (1 + (1 - p) * (0 : ℝ)) ^ (q - 1)) 0 := by
-    have inner : HasDerivAt (fun s => 1 + (1 - p) * s) (1 - p) (0 : ℝ) := by
-      simpa using ((hasDerivAt_id (0 : ℝ)).const_mul (1 - p)).const_add 1
-    convert inner.rpow_const (p := q) (Or.inl (by norm_num : (1 : ℝ) + (1 - p) * 0 ≠ 0)) using 1
-  have d3 : HasDerivAt (fun t : ℝ => 2 * q * (q - 1) * p ^ 2 * (1 - p) ^ 2 * t ^ 2)
-      (2 * q * (q - 1) * p ^ 2 * (1 - p) ^ 2 * (2 * (0 : ℝ))) 0 := by
-    have h : HasDerivAt (fun t : ℝ => t ^ 2) (2 * (0 : ℝ)) 0 := by
-      simpa using hasDerivAt_pow 2 (0 : ℝ)
-    simpa using h.const_mul (2 * q * (q - 1) * p ^ 2 * (1 - p) ^ 2)
-  have D := (((d1.const_mul (1 - p)).add (d2.const_mul p)).sub_const (1 : ℝ)).sub d3
+  have D := pcx_hasDerivAt_g (p := p) (q := q) (x := 0) (by simp) (by simp)
   convert D using 1
-  all_goals first | rfl | (simp only [mul_zero, sub_zero, add_zero]
-                           rw [Real.one_rpow]; ring)
+  simp
 
 theorem pcx_g_nonneg {p q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hq1 : 1 ≤ q) (hq2 : q ≤ 2)
     {t : ℝ} (ht : t ∈ Set.Icc (-(1 / (1 - p))) (1 / p)) : 0 ≤ pcx_g p q t := by

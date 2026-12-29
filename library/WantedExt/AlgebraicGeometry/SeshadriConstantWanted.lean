@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Real.Sqrt
 public import MathlibExt.AlgebraicGeometry.SeshadriConstant
+public import MathlibExt.AlgebraicGeometry.SeshadriConstantEckl2008
 public import MathlibExt.AlgebraicGeometry.SeshadriConstantSubmaximalUpperBoundWanted
 
 @[expose] public section
@@ -22,10 +23,9 @@ open MathlibExt.AlgebraicGeometry.SeshadriConstant
 /-!
 # Catalogue bounds for the ten-point Seshadri constant
 
-The frozen catalogue bounds for `C₇₄` as proof requests against
-`seshadriConstant10`, except the upper bound `submaximalUpperBound_wanted`,
-which is proved in
-`MathlibExt.AlgebraicGeometry.SeshadriConstantSubmaximalUpperBoundWanted`.
+This file records the three remaining catalogue lower bounds for `C₇₄` as proof requests against
+`seshadriConstant10`. The imported modules prove Eckl's 2008 lower bound and the submaximal
+upper bound.
 The Lean constant is the supremum over injective
 affine ten-point configurations of the infimum of degree over summed
 multiplicities. Harbourne--Roé define the generic constant by this
@@ -39,14 +39,6 @@ Seshadri constant of $\mathbb{P}^2$, in the affine-chart model, equals $1/\sqrt{
 It is recorded as a proposition only and is not asserted. -/
 def nagataConjecture10 : Prop :=
   seshadriConstant10 = 1 / Real.sqrt 10
-
-/-- **Eckl's 2008 lower bound for the ten-point Seshadri constant.**
-The generic ten-point Seshadri constant of $\mathbb{P}^2$, in the affine-chart model, is at least
-$4/13$.
-
-Source: Eckl (2008), asymptotic Dumnicki method, catalogue lower bound `4/13`. -/
-theorem_wanted eckl2008LowerBound_wanted :
-    (4 / 13 : ℝ) ≤ seshadriConstant10
 
 /-- **Harbourne–Roé lower bound for the ten-point Seshadri constant.**
 The generic ten-point Seshadri constant of $\mathbb{P}^2$, in the affine-chart model, is at least

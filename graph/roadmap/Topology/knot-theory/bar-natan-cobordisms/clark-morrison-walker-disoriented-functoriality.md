@@ -16,6 +16,7 @@ Disoriented seam-decorated cobordisms (Clark-Morrison-Walker over $\mathbb{Z}[i]
 
 - [Functoriality of Khovanov homology up to sign (Jacobsson and Bar-Natan)](jacobsson-bar-natan-functoriality-up-to-sign.md)
 - [Movie representations and the Carter-Saito movie-move theorem](movie-representation-and-carter-saito-movie-moves.md)
+- [Ring maps from a quadratic ring](../../../NumberTheory/algebraic-number-theory/quadratic-fields/faithfulness-of-real-evaluation-in-a-quadratic-r/ring-maps-from-a-quadratic-ring.md)
 
 ## Expansion
 

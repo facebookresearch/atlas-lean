@@ -62,18 +62,18 @@ private theorem exists_separating_core {X : Type*} [TopologicalSpace X] [T2Space
   exact ⟨u, fun n => (a n).val, fun n => ⟨hu n, huf n⟩,
     fun x y hxy => mem_iUnion.mp (ha (show (x, y) ∈ S from hxy))⟩
 
-set_option linter.unusedVariables false in
-/-- **Regular forms are quasi-regular.** Let `X` be a locally compact separable metric space and `m`
-a positive Radon measure on `X`. A regular Dirichlet form on `L²(X; m)` is quasi-regular (M.
-Röckner and B. Schmuland, *Quasi-regular Dirichlet forms: examples and counterexamples*, Canad.
-J. Math. 47 (1995), Proposition 0.9, stated there for regular semi-Dirichlet forms; cf.
-Ma–Röckner 1992, Chapter IV, Example 4a, as cited there). Metrizability cannot be dropped:
-Röckner–Schmuland, Remark 0.10 and §5(a), give a regular Dirichlet form on a separable compact
-non-metrizable Hausdorff space that is not quasi-regular. -/
+/-- **Regular forms are quasi-regular.** Let $X$ be a metrizable, locally compact,
+second-countable topological space with a $\sigma$-algebra, and let $m$ be a measure on $X$.
+Every regular symmetric form on $L^2(X; m)$ is quasi-regular (M. Röckner and B. Schmuland,
+*Quasi-regular Dirichlet forms: examples and counterexamples*, Canad. J. Math. 47 (1995),
+Proposition 0.9, stated there for regular semi-Dirichlet forms and Radon measures; the general
+case is derived here; cf. Ma–Röckner 1992, Chapter IV, Example 4a, as cited there).
+Metrizability cannot be dropped: Röckner–Schmuland, Remark 0.10 and §5(a), give a regular
+Dirichlet form on a separable compact non-metrizable Hausdorff space that is not quasi-regular. -/
 theorem isQuasiRegular_of_isRegular {X : Type*} [TopologicalSpace X]
     [TopologicalSpace.MetrizableSpace X] [LocallyCompactSpace X] [SecondCountableTopology X]
-    [MeasurableSpace X] [BorelSpace X] {m : Measure X} [IsFiniteMeasureOnCompacts m]
-    (E : SymmetricForm m) (hD : E.IsDirichletForm) (hreg : E.IsRegular) : E.IsQuasiRegular := by
+    [MeasurableSpace X] {m : Measure X}
+    (E : SymmetricForm m) (hreg : E.IsRegular) : E.IsQuasiRegular := by
   refine ⟨?_, ?_, ?_⟩
   · let K := CompactExhaustion.choice X
     refine ⟨K, ⟨fun _ _ h => K.subset h, K.isClosed, ?_⟩, K.isCompact⟩

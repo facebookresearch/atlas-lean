@@ -238,11 +238,7 @@ theorem weak_maximum_principle {n : ℕ} (hn : 0 < n) {U : Set (E n)}
     (a : Fin n → Fin n → E n → ℝ) (b : Fin n → E n → ℝ) (c : E n → ℝ)
     (θ : ℝ) (L : (E n → ℝ) → E n → ℝ)
     (hL : IsUniformlyElliptic n U a b c θ L)
-    (ha_cont : ∀ i j, ContinuousOn (a i j) U)
-    (ha_bdd : ∀ i j, ∃ M : ℝ, ∀ x ∈ U, |a i j x| ≤ M)
-    (hb_cont : ∀ i, ContinuousOn (b i) U)
     (hb_bdd : ∀ i, ∃ M : ℝ, ∀ x ∈ U, |b i x| ≤ M)
-    (hc_cont : ContinuousOn c U) (hc_bdd : ∃ M : ℝ, ∀ x ∈ U, |c x| ≤ M)
     (u : E n → ℝ) (hu_C2 : ContDiffOn ℝ 2 u U)
     (hu_cont : ContinuousOn u (closure U)) (hLu : ∀ x ∈ U, L u x ≤ 0) :
     ((∀ x ∈ U, c x = 0) → ∃ y ∈ frontier U, IsMaxOn u (closure U) y) ∧
@@ -250,8 +246,6 @@ theorem weak_maximum_principle {n : ℕ} (hn : 0 < n) {U : Set (E n)}
         ∃ y ∈ frontier U, IsMaxOn (fun x => max (u x) 0) (frontier U) y ∧
           ∀ x ∈ closure U, u x ≤ max (u y) 0) := by
   classical
-  -- Of the coefficient regularity and boundedness assumptions, only the drift bound is needed.
-  clear ha_cont ha_bdd hb_cont hc_cont hc_bdd
   obtain ⟨⟨hU, hsymm, hform⟩, hθ, hell⟩ := hL
   choose Mb hMb using hb_bdd
   have hb : ∀ x ∈ U, ∀ i, |b i x| ≤ ∑ j, |Mb j| := fun x hx i =>

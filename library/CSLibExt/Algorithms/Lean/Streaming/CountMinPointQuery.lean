@@ -13,6 +13,7 @@ public import CSLibExt.Algorithms.Lean.DataStructures.UniversalHashing
 public import MathlibExt.Complexity.AffineHash
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
@@ -291,5 +292,189 @@ theorem universalOn_of_pairwiseIndependent {S X : Type*} [Fintype S] [Nonempty S
     simp [cell, Nat.mul_comm]
   change C.card * k ≤ Fintype.card S
   exact Nat.le_of_mul_le_mul_right (by simpa [Nat.mul_assoc] using eq.le) hk
+
+open Filter Topology MathlibExt.Complexity.AffineHash in
+/-- **The Count-Min sketch.** Let $n \in \mathbb{N}$ be the number of keys, $\varepsilon > 0$ and
+$0 < \delta < 1$, and put $k = \lceil 2/\varepsilon \rceil$ and
+$t = \lceil \log_2(1/\delta) \rceil$, so that $t \ge 1$. A stream is a finite list of updates
+$(j, c)$ with a key $j \in \{0, \dots, n - 1\}$ and a weight $c \in \mathbb{N}$, zero allowed;
+the frequency $f_j$ is the total weight of the updates to $j$. A hash family is a finite set $S$
+of seeds with a function $h_s$ from the keys to $\{0, \dots, k - 1\}$ for each seed $s$; it has
+the *collision condition* when $S$ is nonempty and, for all distinct keys $x \ne y$, at most
+$|S|/k$ seeds $s$ give $h_s(x) = h_s(y)$. A *2-universal* family has nonempty $S$ and, for
+any two distinct keys, a uniform seed gives a uniform ordered pair of outputs among all $k^2$
+pairs. This implies the collision condition. With row seeds
+$s_0, \dots, s_{t-1} \in S$, the counter $C[i][b] = \sum_{j : h_{s_i}(j) = b} f_j$ is the total
+weight of the updates whose key row $i$ hashes to $b$, and the estimate for a key $a$ is
+$\hat f_a = \min_i C[i][h_{s_i}(a)]$.
+
+1. For every hash family with the collision condition, every stream and every key $a$,
+   $\hat f_a \ge f_a$ for every choice of the row seeds.
+2. For the same data, if the $t$ row seeds are drawn uniformly and independently from $S$, the
+   event $\hat f_a > f_a + \varepsilon \sum_{j \ne a} f_j$ has probability at most $\delta$.
+3. There is a function $B(\varepsilon, \delta, m, n)$, with
+   $B = O(\varepsilon^{-1} \log_2(1/\delta) (\log_2 m + \log_2 n))$ as $\varepsilon \to 0^+$,
+   $\delta \to 0^+$, $m \to \infty$ and $n \to \infty$ jointly, such that for all $n$,
+   $\varepsilon$ and $\delta$ as above some 2-universal family has the following properties for
+   every $m \in \mathbb{N}$: every counter of every stream of total weight at most $m$ lies in
+   $\{0, \dots, m\}$, and there are at most $2^{B(\varepsilon, \delta, m, n)}$ sketch states, a
+   state being $t$ row seeds and a $t \times k$ table of counters in $\{0, \dots, m\}$. So the
+   states can be written injectively as strings of $B(\varepsilon, \delta, m, n)$ bits.
+
+Items 1 and 2 hold for every hash family with the collision condition; item 3 gives one
+2-universal family for each $n$, $\varepsilon$ and $\delta$, not a bound for all families.
+
+Source: [A. Chakrabarti, *Data Stream Algorithms* (§5.4, Algorithm 9 and the space bound
+stated after it; §5.4.1; §0.3; Definition 0.4.5)][chakrabarti2025datastreams]: the sketch with
+$k = 2/\varepsilon$ (Algorithm 9), items 1 and 2 for 2-universal families (Definition 0.4.5)
+and positive weights (§5.4.1), and the space bound, which the source states with no proof and no
+named family, with $m$ bounding $\sum_j f_j$ (§0.3). The weaker collision hypothesis in items
+1 and 2, zero weights, the ceiling in $k$, and the family, the bit budget and the
+asymptotic form of item 3 are derived here. -/
+theorem countMin_sketch :
+    ∃ bits : ℝ → ℝ → ℕ → ℕ → ℕ,
+      (fun q : ℝ × ℝ × ℕ × ℕ => (bits q.1 q.2.1 q.2.2.1 q.2.2.2 : ℝ)) =O[𝓝[>] (0 : ℝ) ×ˢ
+          𝓝[>] (0 : ℝ) ×ˢ (atTop : Filter ℕ) ×ˢ (atTop : Filter ℕ)]
+        (fun q => q.1⁻¹ * Real.logb 2 (1 / q.2.1) * (Real.logb 2 q.2.2.1 + Real.logb 2 q.2.2.2)) ∧
+      ∀ (n : ℕ) {ε δ : ℝ}, 0 < ε → 0 < δ → δ < 1 →
+        let k := ⌈2 / ε⌉₊
+        let t := ⌈Real.logb 2 (1 / δ)⌉₊
+        ∃ ht : 0 < t,
+          (∀ {S : Type*} [Fintype S] (h : S → Fin n → Fin k),
+            UniversalHashing.IsUniversalOn Finset.univ h →
+            ∀ (stream : List (Fin n × ℕ)) (a : Fin n),
+              let f := weightedFreq stream
+              (∀ seeds, f a ≤ seededEstimate ht h seeds f a) ∧
+              ((Finset.univ.filter fun seeds : Fin t → S =>
+                (f a : ℝ) + ε * (∑ y ∈ Finset.univ.erase a, f y : ℕ) <
+                  (seededEstimate ht h seeds f a : ℝ)).card : ℝ) / (Fintype.card S : ℝ) ^ t ≤ δ) ∧
+          ∃ (S : Type) (_ : Fintype S) (_ : Nonempty S) (h : S → Fin n → Fin k),
+            IsPairwiseIndependent h ∧ UniversalHashing.IsUniversalOn Finset.univ h ∧
+            ∀ m : ℕ,
+              (∀ stream : List (Fin n × ℕ), (stream.map Prod.snd).sum ≤ m →
+                ∀ s b, counter (weightedFreq stream) (fun y => (h s y).val) b ≤ m) ∧
+              Fintype.card ((Fin t → S) × (Fin t → Fin k → Fin (m + 1))) ≤ 2 ^ bits ε δ m n := by
+  -- Budget k bits per table entry of a row seed (a loose bound), and ⌈log₂ (m + 1)⌉ per counter.
+  let bits : ℝ → ℝ → ℕ → ℕ → ℕ := fun ε δ m n =>
+    ⌈Real.logb 2 (1 / δ)⌉₊ * (⌈2 / ε⌉₊ * 2 * Nat.clog 2 (2 * n)) +
+      ⌈Real.logb 2 (1 / δ)⌉₊ * ⌈2 / ε⌉₊ * Nat.clog 2 (m + 1)
+  refine ⟨bits, ?_, ?_⟩
+  · -- `⌈log₂ x⌉ ≤ log₂ x + 1` for a positive integer `x`.
+    have hclog (x : ℕ) (hx : 1 ≤ x) : (Nat.clog 2 x : ℝ) ≤ Real.logb 2 x + 1 := by
+      rw [← Real.natCeil_logb_natCast]
+      exact (Nat.ceil_lt_add_one (Real.logb_nonneg (by norm_num) (by exact_mod_cast hx))).le
+    refine Asymptotics.IsBigO.of_bound 36 ?_
+    have hmem : Set.Ioo (0 : ℝ) 1 ×ˢ Set.Ioo (0 : ℝ) (1 / 2) ×ˢ Set.Ici (2 : ℕ) ×ˢ
+        Set.Ici (2 : ℕ) ∈ 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ) ×ˢ (atTop : Filter ℕ) ×ˢ
+          (atTop : Filter ℕ) :=
+      prod_mem_prod (Ioo_mem_nhdsGT one_pos) (prod_mem_prod (Ioo_mem_nhdsGT (by norm_num))
+        (prod_mem_prod (Ici_mem_atTop 2) (Ici_mem_atTop 2)))
+    filter_upwards [hmem] with ⟨ε, δ, m, n⟩ ⟨⟨hε, hε1⟩, ⟨hδ, hδ2⟩, hm, hn⟩
+    simp only [Set.mem_Ici] at hm hn
+    -- Write `A = log₂ (1/δ)`, `M = log₂ m` and `N = log₂ n`; with `1/ε`, all are at least `1`.
+    set A := Real.logb 2 (1 / δ)
+    set M := Real.logb 2 (m : ℝ)
+    set N := Real.logb 2 (n : ℝ)
+    have h2 : (1 : ℝ) < 2 := by norm_num
+    have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
+    have hA1 : 1 ≤ A := (Real.le_logb_iff_rpow_le h2 (by positivity)).mpr (by
+      rw [Real.rpow_one, le_div_iff₀ hδ]; linarith)
+    have hM1 : 1 ≤ M := (Real.le_logb_iff_rpow_le h2 (by positivity)).mpr (by
+      rw [Real.rpow_one]; exact hm')
+    have hN1 : 1 ≤ N := (Real.le_logb_iff_rpow_le h2 (by positivity)).mpr (by
+      rw [Real.rpow_one]; exact_mod_cast hn)
+    have he1 : 1 ≤ ε⁻¹ := (one_le_inv₀ hε).mpr hε1.le
+    -- The number of rows, the width and the two field widths.
+    have hT : (⌈A⌉₊ : ℝ) ≤ 2 * A := by
+      linarith [Nat.ceil_lt_add_one (by linarith : (0 : ℝ) ≤ A)]
+    have hK : (⌈2 / ε⌉₊ : ℝ) ≤ 3 * ε⁻¹ := by
+      have h3 : 2 / ε = 2 * ε⁻¹ := div_eq_mul_inv _ _
+      linarith [Nat.ceil_lt_add_one (by positivity : (0 : ℝ) ≤ 2 / ε)]
+    have hCm : (Nat.clog 2 (m + 1) : ℝ) ≤ 3 * M := by
+      have h1 := hclog (m + 1) (by omega)
+      have h2' : Real.logb 2 ((m + 1 : ℕ) : ℝ) ≤ Real.logb 2 (2 * m) :=
+        Real.logb_le_logb_of_le h2 (by positivity) (by push_cast; linarith)
+      rw [Real.logb_mul (by norm_num) (by positivity), Real.logb_self_eq_one h2] at h2'
+      linarith
+    have hCn : (Nat.clog 2 (2 * n) : ℝ) ≤ 3 * N := by
+      have h1 := hclog (2 * n) (by omega)
+      push_cast at h1
+      rw [Real.logb_mul (by norm_num) (by positivity), Real.logb_self_eq_one h2] at h1
+      linarith
+    have hnorm : ‖ε⁻¹ * A * (M + N)‖ = ε⁻¹ * A * (M + N) :=
+      Real.norm_of_nonneg (by positivity)
+    simp only [bits, Real.norm_natCast, hnorm]
+    push_cast
+    have hK0 : (0 : ℝ) ≤ ⌈2 / ε⌉₊ := Nat.cast_nonneg _
+    have hCm0 : (0 : ℝ) ≤ Nat.clog 2 (m + 1) := Nat.cast_nonneg _
+    have hs1 : (⌈A⌉₊ : ℝ) * (⌈2 / ε⌉₊ * 2 * Nat.clog 2 (2 * n)) ≤
+        (2 * A) * (3 * ε⁻¹ * 2 * (3 * N)) := by
+      gcongr
+    have hs2 : (⌈A⌉₊ : ℝ) * ⌈2 / ε⌉₊ * Nat.clog 2 (m + 1) ≤ (2 * A) * (3 * ε⁻¹) * (3 * M) :=
+      mul_le_mul (mul_le_mul hT hK hK0 (by positivity)) hCm hCm0 (by positivity)
+    linarith only [hs1, hs2, show 0 ≤ ε⁻¹ * A * M by positivity]
+  · intro n ε δ hε hδ hδ' k t
+    have hx : 1 < 1 / δ := (lt_div_iff₀ hδ).mpr (by simpa using hδ')
+    have ht : 0 < t :=
+      Nat.lt_ceil.mpr (by simpa using Real.logb_pos (by norm_num : (1 : ℝ) < 2) hx)
+    have hk : 0 < k := Nat.lt_ceil.mpr (by simpa using div_pos (by norm_num : (0 : ℝ) < 2) hε)
+    refine ⟨ht, fun h hu stream a => ?_, ?_⟩
+    · have : Nonempty _ := Finset.univ_nonempty_iff.mp hu.2.1
+      have hq := cashRegister_pointQuery hε hδ hδ' h hu stream a
+      dsimp only at hq
+      obtain ⟨_, h1, h2⟩ := hq
+      exact ⟨h1, h2⟩
+    · -- Give each key a distinct bit string. A row seed stores two residues per bit position;
+      -- add the entries selected by the key, modulo k. No field structure is needed.
+      let _ : NeZero k := ⟨hk.ne'⟩
+      let d := Nat.clog 2 (2 * n)
+      obtain ⟨code⟩ : Nonempty (Fin n ↪ (Fin d → Bool)) := by
+        apply Function.Embedding.nonempty_of_card_le
+        simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+        exact (show n ≤ 2 * n by omega).trans (Nat.le_pow_clog (by decide) _)
+      let S := Fin d → Bool → Fin k
+      let h (s : S) (x : Fin n) := ∑ i, s i (code x i)
+      have hi : IsPairwiseIndependent h := by
+        intro x z hx a b
+        obtain ⟨j, hj⟩ := Function.ne_iff.mp (code.injective.ne hx)
+        let g (s : S) := (h s x, h s z)
+        -- At a differing bit j the keys use distinct entries. Translating those two entries
+        -- gives a bijection from the seeds for any output pair v to the seeds for (a, b).
+        have same (v : Fin k × Fin k) : (Finset.univ.filter fun s => g s = v).card =
+            jointCount h x z a b := by
+          let r : S := fun i c => if i = j then (if c = code x j then a - v.1 else b - v.2) else 0
+          have shift (s : S) : g (s + r) = g s + ((a, b) - v) := by
+            have app (i : Fin d) (c : Bool) : (s + r) i c = s i c + r i c := rfl
+            apply Prod.ext <;> simp only [g, h, app, Finset.sum_add_distrib] <;> simp [r, hj.symm]
+          apply Finset.card_equiv (Equiv.addRight r)
+          intro s
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Equiv.coe_addRight]
+          change g s = v ↔ g (s + r) = (a, b)
+          rw [shift, ← add_left_inj ((a, b) - v) (b := g s) (c := v), add_sub_cancel]
+        have cnt := Finset.sum_card_fiberwise_eq_card_filter Finset.univ Finset.univ g
+        simp only [same, Finset.sum_const, smul_eq_mul, Finset.card_univ, Finset.mem_univ,
+          Finset.filter_true] at cnt
+        unfold jointProbability
+        rw [inv_eq_one_div, div_eq_div_iff (by positivity) (by positivity), one_mul]
+        exact_mod_cast (Nat.mul_comm _ _).trans cnt
+      have hc : Nat.clog 2 (Fintype.card S) ≤ k * 2 * d := by
+        apply Nat.clog_le_of_le_pow
+        simp only [S, Fintype.card_fun, Fintype.card_fin, Fintype.card_bool]
+        rw [pow_mul, pow_mul]
+        exact Nat.pow_le_pow_left (Nat.pow_le_pow_left Nat.lt_two_pow_self.le 2) d
+      refine ⟨S, inferInstance, inferInstance, h, hi, universalOn_of_pairwiseIndependent hk h hi,
+        fun m => ⟨fun stream hs s b => ?_, ?_⟩⟩
+      · have htotal : ∑ y, weightedFreq stream y = (stream.map Prod.snd).sum := by
+          clear hs
+          induction stream with
+          | nil => simp [weightedFreq]
+          | cons u s ih =>
+            simp only [weightedFreq, List.map_cons, List.sum_cons] at ih ⊢
+            rw [Finset.sum_add_distrib, ih, Finset.sum_ite_eq]
+            simp
+        exact (counter_le_total _ _ b).trans (htotal ▸ hs)
+      · refine (sketchState_fits S k t m).trans (Nat.pow_le_pow_right two_pos ?_)
+        simp only [tableBits, bits]
+        exact Nat.add_le_add_right (Nat.mul_le_mul_left t hc) _
 
 end Cslib.Algorithms.Lean.CountMin

@@ -45,7 +45,7 @@ expansion prefix lemma gives the strict upper bound on the length of an expansio
 namespace MetaMathlibExt
 
 -- Split off a top pair at each level of the iterated proper prefix.
-private theorem dtExpand {A : Type*} (η : A → List A) (hη : IsSubstitution η)
+private theorem dtExpand {A : Type*} (η : A → List A)
     (p : ℕ) (b : A) (m : List A) (hm : m <+: morphIterate η p [b])
     (hmlt : m.length < (morphIterate η p [b]).length) :
     ∃ s : ℕ → List A × A, (0 < p → IsLetterAdmissibleSequence η b s (p - 1)) ∧
@@ -57,7 +57,7 @@ private theorem dtExpand {A : Type*} (η : A → List A) (hη : IsSubstitution �
     exact ⟨fun _ => ([], b), by simp [hmnil]⟩
   | succ p ih =>
     obtain ⟨pre, c, rest, hpre, hrest, hrestlt, heq⟩ :=
-      properPrefix_morphIterate_decomposition η hη (p + 1) (by omega) b m hm hmlt
+      properPrefix_morphIterate_decomposition η (p + 1) (by omega) b m hm hmlt
     simp only [Nat.add_one_sub_one] at hrest hrestlt heq ⊢
     obtain ⟨s, hs, hseq⟩ := ih c rest hrest hrestlt
     let t := Function.update s p (pre, c)
@@ -185,7 +185,7 @@ public theorem dumontThomas_numeration {A : Type*} (η : A → List A)
   obtain ⟨k, _, hle, hlt⟩ :=
     hgrow.exists_le_lt_succ (show (morphIterate η 0 [a]).length ≤ n from hn)
   have hm : (List.range n).map u <+: morphIterate η (k + 1) [a] := hpre (k + 1) n hlt.le
-  obtain ⟨s, hs, hrep⟩ := dtExpand η hη (k + 1) a _ hm (by simpa using hlt)
+  obtain ⟨s, hs, hrep⟩ := dtExpand η (k + 1) a _ hm (by simpa using hlt)
   have hadm : IsLetterAdmissibleSequence η a s k := hs (by omega)
   have weight {p : ℕ} {t : ℕ → List A × A}
       (ht : (List.range n).map u =
@@ -281,7 +281,7 @@ public theorem existsUnique_letterAdmissibleSequence_of_properPrefix {A : Type*}
         m.length = ∑ j ∈ Finset.range p, (morphIterate η j (s' j).1).length →
         ∀ i < p, s' i = s i) ∧
       m = ((List.range p).reverse.map fun j => morphIterate η j (s j).1).flatten := by
-  obtain ⟨s, hs, hword⟩ := dtExpand η hη p x m hm hlt
+  obtain ⟨s, hs, hword⟩ := dtExpand η p x m hm hlt
   have hadm := hs (Nat.zero_lt_of_lt hp)
   have hlen : m.length = ∑ j ∈ Finset.range p, (morphIterate η j (s j).1).length :=
     (congrArg List.length hword).trans (dtWord_length η s p)
@@ -416,7 +416,7 @@ public theorem dumontThomas_numeration_rightPeriodic {A : Type*} (η : A → Lis
   have hk : 0 < k := Nat.mul_pos (by omega) (by omega)
   have hcut : k = p * l + p := Nat.mul_succ p l
   have hm : (List.range n).map u <+: morphIterate η k [a] := hpre (l + 1) n hhi.le
-  obtain ⟨s, ha, hrep⟩ := dtExpand η hη k a _ hm (by simpa using hhi)
+  obtain ⟨s, ha, hrep⟩ := dtExpand η k a _ hm (by simpa using hhi)
   have hs := ha hk
   have hlen : n = (dtWord η s k).length := by
     simpa [dtWord] using congrArg List.length hrep

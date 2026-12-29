@@ -6,18 +6,6 @@ $$1 + \frac{1}{Q}\Bigl(\frac{q\, a\, (Q - 1)}{(\mu - D)^2} + \frac{Q(Q - 1)(D - 
 
 points $x$. The selected candidate's value at the decoding point can be computed from the interpolant by Newton (Hensel) iteration without root finding whenever the root is simple.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Minimum distance of q-ary Reed-Muller codes](minimum-distance-of-q-ary-reed-muller-codes.md)
-- [Weighted degree bound](../../list-decoding-bounds/list-decoding/weighted-deg-le.md)
-
-Proof prerequisites:
-
-- [Guruswami–Sudan list decoding](../../list-decoding-bounds/list-decoding/exists-interpolant-dvd.md)
-- [Reed–Solomon codes are list decodable up to the Johnson radius](../../list-decoding-bounds/list-decoding/card-le-of-agree-ge.md)
-
 ## Sources
 
 - M. Sudan, L. Trevisan, S. Vadhan, "Pseudorandom Generators without the XOR Lemma", Journal of Computer and System Sciences, 2001.

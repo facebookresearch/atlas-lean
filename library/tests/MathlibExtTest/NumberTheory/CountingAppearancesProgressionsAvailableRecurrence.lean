@@ -21,7 +21,7 @@ example : availableCount (firstPrimes 2) ![0, 0] = 5 := by
     funext i
     fin_cases i
     exact Nat.nth_prime_zero_eq_two
-  rw [availableCount_firstPrimes_succ 1 (by decide), Nat.nth_prime_one_eq_three, h₁]
+  rw [availableCount_firstPrimes_succ 1, Nat.nth_prime_one_eq_three, h₁]
   decide
 
 -- Noncanonical residues modulo 2, 3 and 5. The prefix has five available and two free integers.
@@ -32,7 +32,7 @@ example : availableCount (firstPrimes 3) ![3, 5, 12] = 22 := by
   have hr : (![3, 5, 12] ∘ Fin.castSucc : Fin 2 → ℕ) = ![3, 5] := by
     funext i
     fin_cases i <;> rfl
-  rw [availableCount_firstPrimes_succ 2 (by decide), Nat.nth_prime_two_eq_five, h₂, hr]
+  rw [availableCount_firstPrimes_succ 2, Nat.nth_prime_two_eq_five, h₂, hr]
   decide
 
 -- Check the same nontrivial count directly, without the recurrence.

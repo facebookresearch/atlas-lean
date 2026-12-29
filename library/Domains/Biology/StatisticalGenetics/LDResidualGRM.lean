@@ -15,9 +15,12 @@ import Mathlib.Data.Matrix.Mul
 /-!
 # LD-residual genetic relationship matrix
 
-The LD residual of a marker is its genotype column with the least-squares fit on its selected
-preceding markers removed. The main result is that each residual is orthogonal to every linear
-combination of its selected predecessors.
+When the selected Gram matrix `(predecessorMatrix X P j)ᵀ * predecessorMatrix X P j` is
+invertible, the LD residual of marker `j` is its column of an arbitrary real matrix `X` with
+the least-squares fit on the selected column set `P j` removed (using the nonsingular inverse,
+which falls back to zero when the Gram matrix is singular). The main result is that whenever each
+selected Gram matrix has invertible determinant, each residual is orthogonal to every linear
+combination of its selected columns.
 
 ## Main results
 
@@ -27,8 +30,9 @@ combination of its selected predecessors.
 * `WantedExt.Biology.LDResidualGRMWanted.empiricalVariance`: empirical variance with divisor `N`.
 * `WantedExt.Biology.LDResidualGRMWanted.totalResidualVariance`: the sum of empirical residual
   variances.
-* `WantedExt.Biology.LDResidualGRMWanted.ldResidual_orthogonal`: each LD residual is orthogonal
-  to every linear combination of its selected preceding markers.
+* `WantedExt.Biology.LDResidualGRMWanted.ldResidual_orthogonal`: whenever each selected Gram
+  determinant is a unit, each LD residual is orthogonal to every linear combination of its selected
+  columns `P j`.
 * `WantedExt.Biology.LDResidualGRMWanted.ldResidualMatrix`: the matrix whose columns are
   the LD residuals.
 * `WantedExt.Biology.LDResidualGRMWanted.ldResidualGRM`: the LD-residual GRM.
@@ -93,25 +97,21 @@ private theorem residual_orthogonal {n p : Type*} [Fintype n] [Fintype p] [Decid
     _ = (0 : p → ℝ) ⬝ᵥ c := by rw [key]
     _ = 0 := zero_dotProduct c
 
-set_option linter.unusedVariables false in
-/-- Each least-squares LD residual is orthogonal to every linear combination of its selected
-preceding markers. The genotype columns are standardized using divisor `N`, positions are
-nondecreasing in base pairs, and the selected sets lie in the 100 kb genotyped or 500 kb imputed
-window. Correlation pruning is represented by its required outcome: every selected Gram matrix
-has invertible determinant. The number of individuals `N` is positive, and the sum of the
-`N`-normalized empirical variances of the residuals (`totalResidualVariance X P`) is assumed
-positive.
+/-- For any dimensions `N, M : ℕ`, any real matrix `X : Matrix (Fin N) (Fin M) ℝ`, and any
+selection of column sets `P : Fin M → Finset (Fin M)` such that every selected Gram matrix
+`(predecessorMatrix X P j)ᵀ * predecessorMatrix X P j` has invertible determinant (`IsUnit`),
+each least-squares LD residual is orthogonal to every linear combination of its selected columns
+`P j`. No standardization, positional ordering, physical window restriction, positive `N`, or
+positive total residual variance is required (those belong to the downstream GWAS modeling
+context).
 
 Source: A. Gusev et al., "Quantifying missing heritability at known GWAS loci", PLoS Genetics
 9 (2013), e1003993, Methods sections "Variance-components model" and "Transformation by linear
 regression (LD-residual)", https://doi.org/10.1371/journal.pgen.1003993. -/
-public theorem ldResidual_orthogonal (N M : ℕ) (hN : 0 < N)
-    (X : Matrix (Fin N) (Fin M) ℝ) (hX : LDScore.IsStandardized X)
-    (position : Fin M → ℕ) (hposition : Monotone position) (imputed : Bool)
+public theorem ldResidual_orthogonal (N M : ℕ)
+    (X : Matrix (Fin N) (Fin M) ℝ)
     (P : Fin M → Finset (Fin M))
-    (hP : ∀ j k, k ∈ P j → k < j ∧ position j - position k ≤ windowBp imputed)
-    (hGram : ∀ j, IsUnit ((predecessorMatrix X P j)ᵀ * predecessorMatrix X P j).det)
-    (hvariance : 0 < totalResidualVariance X P) :
+    (hGram : ∀ j, IsUnit ((predecessorMatrix X P j)ᵀ * predecessorMatrix X P j).det) :
     ∀ (j : Fin M) (c : ↥(P j) → ℝ),
       ldResidual X P j ⬝ᵥ (predecessorMatrix X P j *ᵥ c) = 0 := by
   intro j c

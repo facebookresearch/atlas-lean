@@ -137,12 +137,6 @@ theorem exitOrbitFaceLoop_length_pos (hfin : (cluster 2 ω (origin 2)).Finite) :
   rw [exitOrbitFaceLoop, SimpleGraph.Walk.length_copy]
   exact dartOrbitFaceLoop_length_pos _ _ _ _
 
-theorem orbitEdges_subset_bdBarrier (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
-    (he : IsBoundaryDart K e) :
-    ∀ ⦃f g : Site 2⦄, s(f, g) ∈ (dartOrbitFaceLoop K hK e he).edges →
-      bdEdge K (sharedPrimalEdge f g) :=
-  fun _ _ h => dartOrbitFaceLoop_edges_bdEdge K hK e he h
-
 theorem orbit_separates_origin (_hfin : (cluster 2 ω (origin 2)).Finite) {z : Site 2}
     (hz : z ∉ cluster 2 ω (origin 2)) :
     ¬ (latticeMinusBarrier (cluster 2 ω (origin 2))).Reachable (origin 2) z :=

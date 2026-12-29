@@ -106,14 +106,14 @@ section Proof
 variable {V : Type*}
 
 -- The path cost vanishes on the diagonal.
-private theorem cost_self (T : SimpleGraph V) (hT : T.IsTree) (w : Sym2 V → ℝ) (u : V) :
+theorem cost_self (T : SimpleGraph V) (hT : T.IsTree) (w : Sym2 V → ℝ) (u : V) :
     cost T hT w u u = 0 := by
   unfold cost
   exact ite_eq_left rfl
 
 -- The path cost is symmetric: the reverse of the path from `v` to `u` is the path from `u` to
 -- `v`, with the same edges in the reverse order.
-private theorem cost_comm (T : SimpleGraph V) (hT : T.IsTree) (w : Sym2 V → ℝ) (u v : V) :
+theorem cost_comm (T : SimpleGraph V) (hT : T.IsTree) (w : Sym2 V → ℝ) (u v : V) :
     cost T hT w u v = cost T hT w v u := by
   unfold cost
   by_cases h : u = v

@@ -37,6 +37,5 @@ This node is still to be broken down. A good expansion states and links:
 ## Sources
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
-  Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 527, proof of Theorem 1 ("hence the representation of $K$ on $D_{A'}$ via $\theta'$ is a multiple of a
-  regular representation of $K$ over $\mathbf{Q}$", and the basis $\{w_{\sigma j} \mid \sigma \in I, 1 \leqq j \leqq m\}$ with
+  Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 527, proof of Theorem 1 (the basis $\{w_{\sigma j} \mid \sigma \in I, 1 \leqq j \leqq m\}$ with
   $\delta\theta'(a)(w_{\sigma j}) = a^\sigma w_{\sigma j}$).

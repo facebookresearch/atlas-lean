@@ -75,7 +75,7 @@ open Set MeasureTheory Filter Topology
 open MathlibExt.GameTheory.MechanismDesign.SingleParameter
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw (rightSlope)
 open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation (cutoff cutoffE cutoffE_le
-  cutoff_le cutoff_nonneg measurable_cutoff envelope_eq_integral_cutoff)
+  cutoff_le cutoff_nonneg monotone_cutoffE envelope_eq_integral_cutoff)
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
@@ -284,7 +284,8 @@ theorem integral_payment_le_virtualRevenue {μ : Measure ℝ} [IsProbabilityMeas
   have hEm : MeasurableSet {p : ℝ × ℝ | p.2 < Qt p.1} :=
     measurableSet_lt measurable_snd (hQm.measurable.comp measurable_fst)
   have hGm : Measurable (Function.uncurry G) :=
-    (measurable_cutoff.comp measurable_snd).ite hEm measurable_const
+    ((ENNReal.measurable_toReal.comp monotone_cutoffE.measurable).comp measurable_snd).ite
+      hEm measurable_const
   -- Tonelli: the envelope revenue is `∫ c u q u du`
   have hlint : ∫⁻ t, ENNReal.ofReal (Pst t) ∂μ =
       ∫⁻ u, ENNReal.ofReal (cutoff Qt u * qf u) ∂ν := by

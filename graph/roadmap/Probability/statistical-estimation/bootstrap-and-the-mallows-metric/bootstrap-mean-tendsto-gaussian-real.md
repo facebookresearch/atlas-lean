@@ -1,6 +1,6 @@
 # Bickel–Freedman bootstrap central limit theorem for the mean
 
-Let $X_0, X_1, \dots$ be i.i.d. real random variables with finite positive variance $\sigma^2$, and let $\mu_n$ be the mean of $X_0, \dots, X_n$. Given the data, let $X^*_1, \dots, X^*_m$ be drawn independently and uniformly from $X_0, \dots, X_n$, with mean $\mu^*_m$. Along almost every sample sequence, as $n$ and $m$ tend to infinity jointly, the conditional law of
+Let $X_0, X_1, \dots$ be i.i.d. real random variables with finite variance $\sigma^2 \ge 0$ (where $N(0, 0)$ is the point mass at $0$), and let $\mu_n$ be the mean of $X_0, \dots, X_n$. Given the data, let $X^*_1, \dots, X^*_m$ be drawn independently and uniformly from $X_0, \dots, X_n$, with mean $\mu^*_m$. Along almost every sample sequence, as $n$ and $m$ tend to infinity jointly, the conditional law of
 
 $$\sqrt m \, (\mu^*_m - \mu_n)$$
 
@@ -20,3 +20,5 @@ Bickel and Freedman's proof: the conditional law of $\sqrt m (\mu^*_m - \mu_n)$ 
 ## Sources
 
 - P. J. Bickel and D. A. Freedman, "Some asymptotic theory for the bootstrap", *Ann. Statist.* 9 (1981) 1196–1217, Theorem 2.1(a) and its proof.
+
+The source assumes positive variance $\sigma^2 > 0$; the degenerate case $\sigma^2 = 0$ is derived here.

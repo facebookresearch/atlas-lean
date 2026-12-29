@@ -35,7 +35,6 @@ This node is still to be broken down. A good expansion states and links:
 ## Sources
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
-  Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 526, proof of Theorem 1 ("By [11, Th. 3.51], $S_2(\Gamma)$ is isomorphic to $\mathfrak{T}_{\mathbf{C}}$ as a
-  $\mathfrak{T}_{\mathbf{C}}$-module, hence $D_J$ is (via $\delta$) $\mathfrak{T}_{\mathbf{C}}$-isomorphic to $\mathfrak{T}_{\mathbf{C}}$").
+  Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 526, proof of Theorem 1.
 - G. Shimura, *Introduction to the Arithmetic Theory of Automorphic Functions*, Publ. Math. Soc.
   Japan 11, Iwanami Shoten and Princeton University Press, 1971: Theorem 3.51, as cited in Shimura (1973) above; not read for this page.

@@ -216,7 +216,7 @@ example :
 
 -- Positive test for `maxRookPartitionCount_four_modEq`: R_4(17 + 12 * 5) ≡ R_4(17) [MOD 5].
 example : maxRookPartitionCount 4 (17 + 12 * 5) ≡ maxRookPartitionCount 4 17 [MOD 5] :=
-  maxRookPartitionCount_four_modEq 5 17 (by decide) (by decide)
+  maxRookPartitionCount_four_modEq 5 17 (by decide)
 
 -- Positive test for `maxRookPartitionCount_four_isEquivalent`: the ratio R_4(n) / (n^3 / 9) → 1.
 example : Filter.Tendsto (fun n : ℕ => (maxRookPartitionCount 4 n : ℝ) / ((n : ℝ) ^ 3 / 9))

@@ -40,3 +40,21 @@ example : ¬ IsMVanishingFamily 2 (sumAddMulProdFamily (-1 : ZMod 6)) :=
 example : ¬ IsMVanishingFamily 3 (sumAddMulProdFamily (-1 : ZMod 6)) ∧
     ¬ IsMVanishingFamily 3 (sumAddMulProdFamily (1 : ZMod 6)) :=
   not_isMVanishingFamily_sumAddMulProd_six (by decide)
+
+-- At exponent one the negative sign works even at a prime where the positive sign fails.
+example : IsVanishingFamily (sumAddMulProdFamily (-1 : ZMod 11)) :=
+  isVanishingFamily_sumAddMulProd_neg_one_prime_pow (p := 11) (k := 1) (by decide) (by decide)
+
+-- On the constant unit word, a vanishing block has length congruent to one, not minus one.
+example : ∃ l : ℕ, 1 < l ∧ (l : ZMod 16) = 1 := by
+  have h := isVanishingFamily_sumAddMulProd_neg_one_prime_pow (p := 2) (k := 4)
+    (by decide) (by decide)
+  obtain ⟨l, hl, s, hs⟩ := h 3 (by decide) (fun _ => 1)
+  refine ⟨l, hl, ?_⟩
+  simpa [sumAddMulProdFamily, ← sub_eq_add_neg, sub_eq_zero] using hs 2 (by decide)
+
+-- For an odd prime square we can specialise to a word of nonunits.
+example : ∃ l : ℕ, 1 < l ∧ ∃ s, ∀ j < 2,
+    sumAddMulProdFamily (-1 : ZMod 9) l (fun i => 3 * ↑(s + j * l + i.val)) = 0 :=
+  isVanishingFamily_sumAddMulProd_neg_one_prime_pow (p := 3) (k := 2) (by decide) (by decide)
+    2 (by decide) (fun t => 3 * ↑t)

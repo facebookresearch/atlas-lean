@@ -83,10 +83,6 @@ def originCluster (d : ℕ) (ω : ConfigSpace (Sym2 (Site d))) : Set (Site d) :=
 theorem mem_originCluster {ω : ConfigSpace (Sym2 (Site d))} {y : Site d} :
     y ∈ originCluster d ω ↔ Connected d ω (0 : Site d) y := Iff.rfl
 
-theorem origin_mem_originCluster (ω : ConfigSpace (Sym2 (Site d))) :
-    (0 : Site d) ∈ originCluster d ω :=
-  self_mem_cluster ω (0 : Site d)
-
 theorem originCluster_mono {ω ω' : ConfigSpace (Sym2 (Site d))} (h : ω ≤ ω') :
     originCluster d ω ⊆ originCluster d ω' :=
   cluster_mono_dim h (0 : Site d)

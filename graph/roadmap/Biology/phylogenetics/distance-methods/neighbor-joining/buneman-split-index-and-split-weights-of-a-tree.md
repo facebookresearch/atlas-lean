@@ -14,19 +14,26 @@ For example, on a star tree with three leaves $x,y,z$ and pendant lengths $w_x,w
 ## Depends on
 
 - [Tree metric](../../../../GraphTheory/graph-families-and-operations/tree-metrics-and-the-four-point-condition/is-tree-metric.md)
+- [Taxa on one side of a tree edge](side.md)
+- [Family of edge sides in both orientations](side-splits.md)
 
 ## Proof depends on
 
 - [Buneman's four-point theorem](../../../../GraphTheory/graph-families-and-operations/tree-metrics-and-the-four-point-condition/is-tree-metric-iff-four-point-condition.md)
 - [Tree metrics satisfy the four-point condition](../../../../GraphTheory/graph-families-and-operations/tree-metrics-and-the-four-point-condition/four-point-condition-2.md)
+- [Complementary sides of a tree edge](side-swap.md)
+- [Compatibility of the splits of two tree edges](side-compat.md)
+- [Split decomposition of path lengths over oriented edges](dist-eq-sum-darts.md)
+- [A leaf in each branch at a vertex of a finite tree](../../../../GraphTheory/paths-cycles-connectivity/trees/tree-tripod/ftt-leaf-in-neighbor-branch.md)
+- [Separation of distinct neighbours after deletion of all edges at a vertex](../../../../GraphTheory/paths-cycles-connectivity/trees/tree-tripod/ftt-neighbors-separated.md)
+- [Concatenation of paths meeting only at their common endpoint](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/is-path-append-of-is-path.md)
 
 ## Expansion
 
 A proof page must establish the following.
 
-- Each summand equals the length of the path joining the paths $\iota(a)\to\iota(a')$ and $\iota(b)\to\iota(b')$ when these paths are disjoint, and is at most $0$ when they meet, by the [four-point condition](../../../../GraphTheory/graph-families-and-operations/tree-metrics-and-the-four-point-condition/four-point-condition-2.md).
-- For an edge split, every such joining path contains $e$, so $\beta\ge w(e)$; choosing $a,a'$ whose path passes through the $A$-side endpoint of $e$, and $b,b'$ likewise on the $B$ side (possible because unlabeled vertices have degree at least $3$), gives a summand equal to $w(e)$.
-- If $A\mid B$ is not an edge split, the subtrees spanned by $\iota(A)$ and $\iota(B)$ share a vertex, which lies on some path $a\to a'$ and some path $b\to b'$, so some summand is at most $0$.
+- **Path lengths.** Let $P$ be the path from $\iota(a)$ to $\iota(a')$ and $Q$ the path from $\iota(b)$ to $\iota(b')$. If $P$ and $Q$ are vertex-disjoint, the expression under the minimum equals the length of the joining path that meets $P$ and $Q$ only at its endpoints. If $P$ and $Q$ meet, the expression is at most $0$.
+- **Spanning-subtree criterion.** A bipartition $A\mid B$ is an edge split exactly when the subtrees spanned by $\iota(A)$ and $\iota(B)$ are vertex-disjoint. In that case the inducing edge $e$ is the unique edge joining them.
 - The two worked examples above: pendant weights are recovered on a three-leaf tree, and a non-split bipartition of a four-leaf tree has nonpositive index.
 
 ## Sources

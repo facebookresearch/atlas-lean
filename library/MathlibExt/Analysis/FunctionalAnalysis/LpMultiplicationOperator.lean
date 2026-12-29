@@ -170,13 +170,6 @@ theorem essentialRange_count_eq_range [Finite α] [MeasurableSingletonClass α]
           MeasureTheory.measure_mono hsub
 
 omit [SigmaFinite μ] in
-/-- **Constant functions are essentially bounded.** Let $\mu$ be a measure on a measurable space
-$\alpha$ and let $c \in \mathbb{C}$. The constant function $x \mapsto c$ belongs to
-$\mathcal{L}^\infty(\mu)$: it is almost everywhere strongly measurable and essentially
-bounded. -/
-@[deprecated MeasureTheory.memLp_top_const +typeChanged (since := "2026-11-09")]
-theorem memLp_const_top (c : ℂ) : MemLp (fun _ => c) ∞ μ := memLp_top_const c
-
 omit [SigmaFinite μ] in
 /-- **An essentially bounded multiple of an $L^2$ function is in $L^2$.** Let $\mu$ be a measure
 on a measurable space $\alpha$, let $\varphi \colon \alpha \to \mathbb{C}$ be an essentially

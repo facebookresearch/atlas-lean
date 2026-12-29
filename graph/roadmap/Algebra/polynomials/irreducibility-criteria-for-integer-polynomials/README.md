@@ -15,3 +15,5 @@
 - [Dumas irreducibility criterion](irreducible-of-dumas-padic-criterion.md)
 - [Negative-parameter Laguerre polynomials](negative-parameter-laguerre-polynomials/README.md)
 - [When squaring the variable makes an irreducible quadratic reducible](square-substitution-for-a-quadratic.md)
+- [Counting Eisenstein polynomials of bounded height](eisenstein-polynomials-of-bounded-height/README.md)
+- [Unit trinomials](irreducibility-of-unit-trinomials/README.md)

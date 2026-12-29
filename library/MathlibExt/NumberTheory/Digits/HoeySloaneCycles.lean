@@ -106,8 +106,7 @@ private theorem cycle_of_mem_permutipleGraphEdges {k : ℕ} (d : Fin (k + 1) →
 
 end hoeySloaneWord_inputs_union_cycles
 
-set_option linter.unusedVariables false in
-/-- **Hoey–Sloane words with permuted digits are unions of cycles.** Let $n \ge 1$ and $b \ge 2$
+/-- **Hoey–Sloane words with permuted digits are unions of cycles.** Let $n$ and $b$
 be natural numbers, and let $s = (d_0, \hat d_0) \cdots (d_k, \hat d_k)$ be an input string in
 the language $L$ of the $(n, b)$-Hoey–Sloane machine such that $\hat d_j = d_{\sigma(j)}$ for all
 $j$, for some permutation $\sigma$ of $\{0, \dots, k\}$. Let
@@ -118,7 +117,7 @@ modulo $m + 1$, and $e = (v_i, v_{i+1})$ for some $i$.
 
 Source: B. V. Holt, *Finding Permutiples of a Known Base and Multiplier*, INTEGERS 25
 (2025), Article A13, Corollary 1 (`integers-2025-A13-cor-1`). -/
-public theorem hoeySloaneWord_inputs_union_cycles (n b : ℕ) (hn : 1 ≤ n) (hb : 2 ≤ b)
+public theorem hoeySloaneWord_inputs_union_cycles (n b : ℕ)
     {k : ℕ} (d dh : Fin (k + 1) → ℕ) (hs : IsHoeySloaneWord n b d dh)
     (σ : Equiv.Perm (Fin (k + 1))) (hσ : dh = d ∘ σ) :
     ∀ e ∈ Finset.univ.image (fun j => (d j, dh j)), ∃ (m : ℕ) (v : Fin (m + 1) → ℕ),

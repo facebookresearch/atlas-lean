@@ -13,7 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.FixedKColorability
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PairProjection
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 
 /-!
 # 3-colorability of graphs of girth at least nine belongs to NP
@@ -95,9 +95,9 @@ private theorem detour_iff {i : GraphColoringInstance} (hw : GraphColoring.WellF
         · rw [Sym2.eq_swap (a := x.val)] at hne
           exact ⟨_, he, hne, Or.inr ⟨rfl, hq⟩⟩
 
-private def shortCycle (E : List (ℕ × ℕ)) : Bool := E.any fun e => detour E e.1 e.2 7 e.2
+public def shortCycle (E : List (ℕ × ℕ)) : Bool := E.any fun e => detour E e.1 e.2 7 e.2
 
-private theorem shortCycle_iff {i : GraphColoringInstance} (hw : GraphColoring.WellFormed i) :
+public theorem shortCycle_iff {i : GraphColoringInstance} (hw : GraphColoring.WellFormed i) :
     shortCycle i.2.1 = false ↔ 9 ≤ (Graph i).egirth := by
   rw [← Bool.not_eq_true, shortCycle, List.any_eq_true, le_egirth]
   constructor
@@ -137,10 +137,10 @@ private theorem shortCycle_iff {i : GraphColoringInstance} (hw : GraphColoring.W
 private def edgePayload (e : List Bool) : ℕ × ℕ :=
   (decodeNat (firstFrame e), decodeNat (afterFrame e))
 
-private def edgeFrames (s : List Bool) : List (ℕ × ℕ) :=
+public def edgeFrames (s : List Bool) : List (ℕ × ℕ) :=
   ((undelimitBlocks s).getD []).map edgePayload
 
-private theorem edgeFrames_eq {s : List Bool} {E : List (ℕ × ℕ)} (h : bitDecode s = some E) :
+public theorem edgeFrames_eq {s : List Bool} {E : List (ℕ × ℕ)} (h : bitDecode s = some E) :
     edgeFrames s = E := by
   change (undelimitBlocks s).bind (List.mapM bitDecode) = some E at h
   obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
@@ -203,10 +203,10 @@ private theorem polyDetour (k : ℕ) {E a b x : List Bool → List Bool}
       (polyAnyEdge step hstep (polyPack ha (polyPack hb (polyPack hx hE))) hE)
     simpa only [step, firstFrame_delimit, afterFrame_delimit, detour] using h
 
-private def girthTest (s : List Bool) : Bool :=
+@[expose] public def girthTest (s : List Bool) : Bool :=
   !shortCycle (edgeFrames (firstFrame (afterFrame s)))
 
-private theorem polyGirthTest : IsPolyTime girthTest := by
+public theorem polyGirthTest : IsPolyTime girthTest := by
   have hE := polyAfterFrame.comp polyFirstFrame
   have hv := polyAfterFrame.comp polyAfterFrame
   exact polyNotB (polyAnyEdge (fun t e => detour (edgeFrames t) e.1 e.2 7 e.2)

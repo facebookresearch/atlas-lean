@@ -103,7 +103,7 @@ theorem markov_setIntegral_shift
     exact ae_of_all _ (fun ω => by rw [Real.norm_eq_abs]; exact hC (shiftPath n ω))
 
   have hg_meas_pi : Measurable (markovExpectation S κ Y) :=
-    measurable_markovExpectation S κ Y hY_meas ⟨C, hC⟩
+    measurable_markovExpectation S κ Y hY_meas
   have hg_bdd : ∀ ω : ℕ → S, |markovExpectation S κ Y (ω n)| ≤ C :=
     fun ω => abs_markovExpectation_le S κ Y hC (ω n)
   have hg_int : IntegrableOn (fun ω => markovExpectation S κ Y (ω n)) A P_μ := by
@@ -137,7 +137,7 @@ theorem markov_setIntegral_shift
       ∫ y, (Y ∘ shiftPath n) y ∂(Kernel.traj (X := fun _ : ℕ => S) κ' n (Preorder.frestrictLe n ω)) =
       markovExpectation S κ Y (ω n) := by
     intro ω
-    have := integral_shiftPath_traj_eq_markovExpectation (S := S) μ κ Y hY_meas ⟨C, hC⟩ n
+    have := integral_shiftPath_traj_eq_markovExpectation (S := S) μ κ Y hY_meas n
       (Preorder.frestrictLe n ω)
     simp only [Function.comp_apply] at this ⊢
     rw [this]
@@ -189,7 +189,7 @@ theorem markov_property_full
     apply Integrable.of_bound hf_sm.aestronglyMeasurable C
     exact ae_of_all _ (fun ω => by rw [Real.norm_eq_abs]; exact hf_bdd ω)
   have hg_meas_pi : Measurable (markovExpectation S κ Y) :=
-    measurable_markovExpectation S κ Y hY_meas ⟨C, hC⟩
+    measurable_markovExpectation S κ Y hY_meas
   have hn_meas : @Measurable _ _ (pathFiltration S n) _ (fun ω : ℕ → S => ω n) := by
     rw [measurable_iff_comap_le]
     exact le_iSup₂ (f := fun (i : ℕ) (_ : i ≤ n) =>

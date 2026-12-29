@@ -12,4 +12,7 @@ Uniformly hyperbolic smooth flows on closed manifolds, contact Anosov flows, can
 - [Hyperbolicity and finiteness of periodic orbits for Anosov flows](periodic-orbit-nondegeneracy-and-poincare-map.md)
 - [Livšic cohomological theorem for Hölder observables](holder-livsic-cohomological-theorem.md)
 - [Smooth Livšic regularity theorem](smooth-livsic-theorem.md)
-- [Ergodicity of volume-preserving Anosov flows and mixing of contact Anosov flows](anosov-ergodicity-and-transitivity-of-contact-flows.md)
+- [Strong and weak foliations of an Anosov flow](strong-and-weak-foliations-of-an-anosov-flow.md)
+- [Absolute continuity of strong holonomies of an Anosov flow](absolute-continuity-of-strong-holonomies.md)
+- [Restrictions of the contact form and its derivative to Anosov leaves](contact-form-on-strong-and-weak-leaves.md)
+- [Ergodicity of volume-preserving Anosov flows and mixing of contact Anosov flows](volume-ergodicity-and-contact-mixing.md)

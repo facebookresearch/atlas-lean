@@ -23,3 +23,5 @@ Graph products, line graphs and other constructions, together with special famil
 - [Splittance of graphs](splittance/README.md)
 - [Threshold graphs](threshold-graph/README.md)
 - [Transitive orientations of comparability graphs](transitive-orientation/README.md)
+- [Complete multipartite graphs](complete-multipartite-graphs/README.md)
+- [Cycle graphs on a finite cyclic vertex set](cycle-graphs-on-a-finite-cyclic-vertex-set/README.md)

@@ -74,18 +74,18 @@ private lemma collision_weight_le {a b N : ℕ} (S : Finset ℕ) (hab : a < b) (
       (by exact_mod_cast (Nat.sub_le b a).trans hb)
 
 /-- **Gallagher's larger sieve.** Let $N$ be a positive integer, let $A\subseteq\{1,\ldots,N\}$
-(possibly empty), and let $S$ be a finite set of prime powers. Let $\nu:\mathbb N\to\mathbb N$.
-For every $q\in S$, suppose $\nu(q)\ge1$ and $A$ meets at most $\nu(q)$ residue classes modulo $q$.
-Write $\Lambda$ for the von Mangoldt function. If
+(possibly empty), and let $S$ be any finite set of natural numbers. Let
+$\nu:\mathbb N\to\mathbb N$. For every $q\in S$, suppose $\nu(q)\ge1$ and $A$ meets at most
+$\nu(q)$ residue classes modulo $q$. Write $\Lambda$ for the von Mangoldt function. If
 $D=\sum_{q\in S}\Lambda(q)/\nu(q)-\log N>0$, then
 $|A|\le(\sum_{q\in S}\Lambda(q)-\log N)/D$.
 
-The restrictions on $N$ and $S$ are retained to match the source; the proof does not need them.
-
- Source: Croot–Elsholtz, *On variants of the larger sieve*, Theorem 2 (the printed statement
- has $\nu(p)$; the proof uses $\nu(q)$). -/
+Croot–Elsholtz, *On variants of the larger sieve*, Theorem 2 (the printed statement has $\nu(p)$;
+the proof uses $\nu(q)$), assumes $S$ consists of prime powers; the statement for any finite set
+$S \subseteq \mathbb{N}$ is proved here (since $\Lambda(q) = 0$ outside prime powers). The
+hypothesis `_hN : 1 ≤ N` keeps $\log N$ well defined on positive integers. -/
 public theorem gallagher_larger_sieve {N : ℕ} (_hN : 1 ≤ N) (A S : Finset ℕ) (ν : ℕ → ℕ)
-    (hA : A ⊆ Icc 1 N) (_hS : ∀ q ∈ S, IsPrimePow q) (hν : ∀ q ∈ S, 0 < ν q)
+    (hA : A ⊆ Icc 1 N) (hν : ∀ q ∈ S, 0 < ν q)
     (hocc : ∀ q ∈ S, (A.image (· % q)).card ≤ ν q)
     (hD : 0 < (∑ q ∈ S, vonMangoldt q / ν q) - Real.log N) :
     (A.card : ℝ) ≤ ((∑ q ∈ S, vonMangoldt q) - Real.log N) /

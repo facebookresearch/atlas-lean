@@ -991,15 +991,11 @@ Source: Flora Jeba S, Anirban Roy, Pankaj Jyoti Mahanta,
 and Manjil P. Saikia, "On Near `F_k`-Perfect and Deficient
 `F_k`-Perfect Numbers", Theorem 19. -/
 theorem not_isDeficientFkPerfect_pow_mul_pow
-    (k p₁ p₂ a b : ℕ) (hk : 1 < k) (hp₁ : p₁.Prime)
+    (k p₁ p₂ a b : ℕ) (hp₁ : p₁.Prime)
     (hp₂ : p₂.Prime) (ho₁ : Odd p₁) (ho₂ : Odd p₂)
-    (hne : p₁ ≠ p₂) (ha : 1 ≤ a) (hb : 1 ≤ b)
+    (hne : p₁ ≠ p₂)
     (hpar : Odd (a + b) ∨ (Odd a ∧ Odd b)) :
     ¬ IsDeficientFkPerfect k (p₁ ^ a * p₂ ^ b) := by
-  -- `hk`, `ha` and `hb` are part of the stated result; the parity argument needs none of them.
-  have _hk : 1 < k := hk
-  have _ha : 1 ≤ a := ha
-  have _hb : 1 ≤ b := hb
   rintro ⟨d, hdvd, _, hsum⟩
   have hn_odd : Odd (p₁ ^ a * p₂ ^ b) := ho₁.pow.mul ho₂.pow
   have hodd_of_dvd : ∀ e : ℕ, e ∣ p₁ ^ a * p₂ ^ b → Odd e := by

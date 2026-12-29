@@ -6,6 +6,7 @@ Static charge distributions in vacuum: fields of symmetric charges, harmonic pot
 - [Earnshaw's theorem: no stable electrostatic equilibrium in a charge-free region](earnshaw-theorem.md)
 - [The electric field vanishes in an empty cavity of a conductor](field-in-an-empty-cavity-of-a-conductor.md)
 - [Potential and field of an electric dipole](electric-dipole-potential.md)
+- [Transporting charge or copying density in a double-layer limit](curvature-error-in-a-pair-of-single-layer-potentials.md)
 - [Image charge for a point charge above a grounded conducting plane](image-charge-for-a-grounded-plane.md)
 - [Field of charged sheets and the parallel-plate capacitance](parallel-plate-capacitance.md)
 - [Has C1 Boundary With Normal](has-c1-boundary-with-normal.md)

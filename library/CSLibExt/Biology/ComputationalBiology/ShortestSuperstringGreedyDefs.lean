@@ -16,16 +16,9 @@ public import Mathlib.Order.Lattice.Nat
 /-!
 # Greedy shortest common superstring: definitions
 
-The definitions that the statements of `mgreedy_le_four_opt` and `tgreedy_le_three_opt` use (they
-are proved in `CSLibExt.Biology.ComputationalBiology.ShortestSuperstringMGreedy` and
-`CSLibExt.Biology.ComputationalBiology.ShortestSuperstringTGreedy`), moved here unchanged and under
-their full names from `WantedExt.Biology.ComputationalBiology.ShortestSuperstringGreedyWanted`, so
-that proofs can import them. The statement left in that module, `greedy_le_four_opt`, uses them
-too. Following Blum, Jiang, Li, Tromp and Yannakakis (1994): the proper overlap `overlap` and the
-merge `mergeStr` of two strings, common superstrings (`IsSuperstring`), substring-free lists of
-strings (`SubstringFree`), the length `optLength` of a shortest common superstring, the list with
-two positions removed (`eraseTwo`), and the runs of GREEDY (`GreedyReaches`) and of MGREEDY
-(`MGreedyReaches`).
+`GreedyReaches` and `MGreedyReaches` allow arbitrary tie-breaking among pairs of maximum proper
+overlap. The approximation bounds compare the output lengths to `optLength` on substring-free
+inputs without repetitions.
 
 ## References
 

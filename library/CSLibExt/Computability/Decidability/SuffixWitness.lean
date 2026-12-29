@@ -71,7 +71,8 @@ function $b$, on input $x$ this search returns a word $y$ of length $b(x)$ with 
 one exists, and returns no word otherwise. The alphabet is given with a finite enumeration.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The search over words of the prescribed
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The search over words of the prescribed
 suffix length is defined here. -/
 def suffixWitness (b : List α → ℕ) (F : List α → Bool) (x : List α) : Option (List α) :=
   let ys := EncodedDFA.wordsOfLength (α := α) (b x)
@@ -82,7 +83,8 @@ and passes the test on $xy$. No suffix is returned exactly when every suffix of 
 fails the test.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The success and failure specifications
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The success and failure specifications
 of the search are proved here. -/
 theorem suffixWitness_spec (b : List α → ℕ) (F : List α → Bool) (x : List α) :
     (∀ y ∈ suffixWitness b F x, y.length = b x ∧ F (x ++ y) = true) ∧
@@ -103,7 +105,8 @@ if the length function $b$ and test $F$ are total computable functions, so is th
 returns a successful suffix or reports that none exists.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Computability of the witness-producing
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Computability of the witness-producing
 search for the given effective alphabet is proved here. -/
 theorem computable_suffixWitness [Primcodable α] {b : List α → ℕ} {F : List α → Bool}
     (hb : Computable b) (hF : Computable F) : Computable (suffixWitness b F) := by
@@ -137,7 +140,8 @@ theorem computable_suffixWitness [Primcodable α] {b : List α → ℕ} {F : Lis
 binary words, then it is decidable whether some word $y$ with $|y|=|x|$ has $F(xy)$ true.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Decidability of equal-length binary
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Decidability of equal-length binary
 extension is proved here. -/
 theorem computablePred_exists_equalLength_suffix {F : List Bool → Bool} (hF : Computable F) :
     ComputablePred fun x => ∃ y : List Bool, y.length = x.length ∧ F (x ++ y) = true := by

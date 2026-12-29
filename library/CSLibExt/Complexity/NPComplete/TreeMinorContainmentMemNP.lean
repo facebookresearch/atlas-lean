@@ -343,6 +343,13 @@ private theorem Simple.count (h : Simple n E) : Nat.card (edgeGraph n E).edgeSet
     · exact absurd hf (h.2 _ he).2.2.2
   rw [edge_count hv, List.toFinset_card_of_nodup hd, List.length_map]
 
+-- A simple edge list (no repeated pair, endpoints below `n`, no loop, no pair listed in both
+-- orientations) has as many entries as its graph has edges.
+public theorem card_edgeSet_edgeGraph {n : ℕ} {E : List (ℕ × ℕ)} (hd : E.Nodup)
+    (he : ∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E) :
+    Nat.card (edgeGraph n E).edgeSet = E.length :=
+  Simple.count ⟨hd, he⟩
+
 private theorem TreeCheck.sound (h : TreeCheck n E R) : Simple n E ∧ (edgeGraph n E).IsTree := by
   obtain ⟨hr, hs, hlen, hv⟩ := h
   have hc := hr.connected

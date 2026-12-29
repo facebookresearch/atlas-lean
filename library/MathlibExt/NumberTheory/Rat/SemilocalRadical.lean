@@ -124,12 +124,8 @@ the units of $R$ are the $t$ with $|t|_\ell = 1$ for $\ell \in \Delta$
 (`Rat.isUnit_integralAtPrimesSubring_iff`). If $|x|_\ell = 1$ for some $\ell \in \Delta$, a
 natural number $y \equiv -x^{-1} \pmod{\ell}$ gives $|x y + 1|_\ell < 1$.
 
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-<https://doi.org/10.4007/annals.2016.183.1.2>, read in the preprint arXiv:1011.3424v2,
-p. 15, proof of Lemma 17(b): "Then for all $l \in \Delta$, $v_l(x) < 0$, and hence
-$y := x^{-1} \in \bigcap_{l \in \Delta} l\,\mathbb{Z}_{(l)} = J(R)$", for a semilocal subring
-"$R = \bigcap_{l \in \Delta} \mathbb{Z}_{(l)}$ for some finite $\Delta \subseteq \mathbb{P}$"
-(Step 4, p. 15). -/
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2, p. 15,
+proof of Lemma 17(b); Step 4, p. 15)][koenigsmann2016defining]. -/
 theorem mem_jacobson_integralAtPrimesSubring_iff {Δ : Set Nat.Primes} (hΔ : Δ.Nonempty)
     (x : integralAtPrimesSubring Δ) :
     x ∈ Ideal.jacobson (⊥ : Ideal (integralAtPrimesSubring Δ)) ↔ (x : ℚ) ∈ idealAtPrimes Δ := by
@@ -171,9 +167,8 @@ radical of the subring `Rat.integralAtPrimesSubring Δ` is
 
 Finiteness of $\Delta$ is not needed.
 
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-read in the preprint arXiv:1011.3424v2, p. 15, proof of Lemma 17(b):
-"$\bigcap_{l \in \Delta} l\,\mathbb{Z}_{(l)} = J(R)$". -/
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2, p. 15,
+proof of Lemma 17(b))][koenigsmann2016defining]. -/
 theorem image_jacobson_integralAtPrimesSubring {Δ : Set Nat.Primes} (hΔ : Δ.Nonempty) :
     ((↑) : integralAtPrimesSubring Δ → ℚ) ''
         (Ideal.jacobson (⊥ : Ideal (integralAtPrimesSubring Δ)) : Set (integralAtPrimesSubring Δ)) =
@@ -196,13 +191,8 @@ $$\tilde R = \bigcup_{\ell \in \Delta} \mathbb{Z}_{(\ell)}.$$
 The source assumes $\Delta$ finite; the proof does not use it. Nonemptiness is needed: for
 $\Delta = \emptyset$ the left side is $\{0\}$ and the right side is empty.
 
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-<https://doi.org/10.4007/annals.2016.183.1.2>, read in the preprint arXiv:1011.3424v2,
-p. 15, Step 4: "Let $R$ be a semilocal subring of $\mathbb{Q}$, i.e.,
-$R = \bigcap_{l \in \Delta} \mathbb{Z}_{(l)}$ for some finite $\Delta \subseteq \mathbb{P}$. Define
-$\tilde R := \{x \in \mathbb{Q} \mid \neg\exists y \in J(R) \text{ with } x \cdot y = 1\}$", and
-Lemma 17(b): "$\tilde R = \bigcup_{l \in \Delta} \mathbb{Z}_{(l)}$, provided $\Delta \ne \emptyset$,
-i.e., provided $R \ne \mathbb{Q}$." -/
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2, p. 15,
+Step 4 and Lemma 17(b))][koenigsmann2016defining]. -/
 theorem setOf_forall_mul_ne_one_eq_biUnion {Δ : Set Nat.Primes} (hΔ : Δ.Nonempty) :
     {x : ℚ | ∀ y ∈ idealAtPrimes Δ, x * y ≠ 1} = ⋃ p ∈ Δ, integralAtPrimes {p} := by
   ext x
@@ -247,11 +237,8 @@ where $J(R)$ is the image in $\mathbb{Q}$ of the Jacobson radical `Ideal.jacobso
 
 The source assumes $\Delta$ finite; the proof does not use it.
 
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-read in the preprint arXiv:1011.3424v2, p. 15, Step 4: "Define
-$\tilde R := \{x \in \mathbb{Q} \mid \neg\exists y \in J(R) \text{ with } x \cdot y = 1\}$", and
-Lemma 17(b): "$\tilde R = \bigcup_{l \in \Delta} \mathbb{Z}_{(l)}$, provided $\Delta \ne \emptyset$,
-i.e., provided $R \ne \mathbb{Q}$." -/
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2, p. 15,
+Step 4 and Lemma 17(b))][koenigsmann2016defining]. -/
 theorem setOf_not_exists_mem_jacobson_mul_eq_one_eq_biUnion {Δ : Set Nat.Primes}
     (hΔ : Δ.Nonempty) :
     {x : ℚ | ¬∃ y ∈ ((↑) : integralAtPrimesSubring Δ → ℚ) ''
@@ -266,9 +253,8 @@ theorem setOf_not_exists_mem_jacobson_mul_eq_one_eq_biUnion {Δ : Set Nat.Primes
 for every $y \in p\,\mathbb{Z}_{(p)}$ (`Rat.idealAtPrimes {p}`, the Jacobson radical of
 $\mathbb{Z}_{(p)}$) is $\mathbb{Z}_{(p)}$ itself: $\tilde R = R$ for $R = \mathbb{Z}_{(p)}$.
 
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-read in the preprint arXiv:1011.3424v2, p. 15, Lemma 17(c): "In particular, if
-$R = \mathbb{Z}_{(p)}$ for some $p \in \mathbb{P}$ then $\tilde R = R$." -/
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2, p. 15,
+Lemma 17(c))][koenigsmann2016defining]. -/
 theorem setOf_forall_mul_ne_one_eq_integralAtPrimes_singleton (p : Nat.Primes) :
     {x : ℚ | ∀ y ∈ idealAtPrimes {p}, x * y ≠ 1} = integralAtPrimes {p} := by
   rw [setOf_forall_mul_ne_one_eq_biUnion (Set.singleton_nonempty p), Set.biUnion_singleton]
@@ -280,9 +266,8 @@ $$\tilde R = \{x \in \mathbb{Q} \mid \neg \exists y \in J(R),\ x y = 1\} = R,$$
 
 where $J(R)$ is the image in $\mathbb{Q}$ of the Jacobson radical `Ideal.jacobson ⊥` of $R$.
 
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-read in the preprint arXiv:1011.3424v2, p. 15, Lemma 17(c): "In particular, if
-$R = \mathbb{Z}_{(p)}$ for some $p \in \mathbb{P}$ then $\tilde R = R$." -/
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2, p. 15,
+Lemma 17(c))][koenigsmann2016defining]. -/
 theorem setOf_not_exists_mem_jacobson_mul_eq_one_singleton (p : Nat.Primes) :
     {x : ℚ | ¬∃ y ∈ ((↑) : integralAtPrimesSubring {p} → ℚ) ''
         (Ideal.jacobson (⊥ : Ideal (integralAtPrimesSubring {p})) :
@@ -304,9 +289,8 @@ definability is not formalized here, so the statement is through the complement.
 
 Neither finiteness nor nonemptiness of $\Delta$ is needed.
 
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-read in the preprint arXiv:1011.3424v2, p. 15, Lemma 17(a): "If $J(R)$ is diophantine
-in $\mathbb{Q}$ then $\tilde R$ is defined by a universal formula in $\mathbb{Q}$." -/
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2, p. 15,
+Lemma 17(a))][koenigsmann2016defining]. -/
 theorem isDiophantineSet_compl_setOf_not_exists_mem_jacobson_mul_eq_one {A : Type*} [CommRing A]
     (φ : A →+* ℚ) (Δ : Set Nat.Primes)
     (hJ : MetaMathlibExt.IsDiophantineSet φ (((↑) : integralAtPrimesSubring Δ → ℚ) ''

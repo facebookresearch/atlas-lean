@@ -205,7 +205,7 @@ theorem innerCurveEq_decrement {rr : ℕ → ℝ → ℝ} {vv d : ℕ → ℝ} {
     {p : ℝ} (hp : p ∈ Ioc 0 ub) :
     buyerPot (innerCurveEq rr vv d ub i) p = buyerPot (rr i) p - d i := by
   rcases lt_or_eq_of_le hvub with hlt | heq
-  · rw [innerCurveEq_of_lt hdi (share_lt_pot hr hc hr0 hv1 hlt hlam hF hlin hrev hdi hsel)]
+  · rw [innerCurveEq_of_lt hdi (share_lt_pot hr hc hr0 hv1 hlt hlam hF hlin hrev hsel)]
     exact buyerPot_share_Ioc hr hc hr0 hv1 hlt hlam hF hlin hrev hdi hsel hp
   · by_cases hge : buyerPot (rr i) (vv i) ≤ d i
     · rw [innerCurveEq_of_ge hdi hge]

@@ -3,6 +3,7 @@
 Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, contractible and locally contractible spaces, the fundamental group and groupoid, covering spaces and deck transformations, fibre bundles and topological vector bundles, CW complexes, higher and relative homotopy groups with their exact sequences, homotopy groups of spheres, H-spaces and Hopf invariant one, spectra and stable equivalence, and deforming families of maps to be adapted to an open cover; simplicial methods are in Simplicial homotopy theory and model categories in Model categories and homotopical algebra.
 
 - [Paths and path homotopies](paths-and-path-homotopies/README.md)
+- [Homotopy lifting for covering spaces](homotopy-lifting-for-covering-spaces/README.md)
 - [Contractibility and local contractibility](contractibility-and-local-contractibility/README.md)
 - [Bing's house with two rooms](bing-s-house-with-two-rooms/README.md)
 - [Cones and suspensions](cones-and-suspensions/README.md)

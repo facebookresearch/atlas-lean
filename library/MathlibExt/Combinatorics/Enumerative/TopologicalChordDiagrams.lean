@@ -55,7 +55,7 @@ are kept as separate decidable definitions for computation: the tests evaluate `
   `MetaMathlibExt.setPartitionGenus` and `MetaMathlibExt.partitionGenusCount`.
 * `HarerZagier.kappa_eq_zero_of_lt`, `HarerZagier.kappa_eq_zero_of_le`,
   `HarerZagier.kappa_nonneg` and `HarerZagier.kappa_pos`: `κ_g(n)` is `0` for `n < 2g` and for
-  `n ≥ 3g`, is nonnegative, and is positive for `g ≥ 1` and `2g ≤ n < 3g`.
+  `n ≥ 3g`, is nonnegative, and is positive for `2g ≤ n < 3g` (which forces `g ≥ 1`).
 
 ## References
 
@@ -415,18 +415,19 @@ theorem kappa_nonneg : ∀ (g n : ℕ), 0 ≤ kappa g n
         exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) b) c) d) h2
       · exact le_rfl
 
-/-- **`κ_g(n)` is positive in its range** (Li–Reidys 2016, Theorem 3): for `g ≥ 1` and
-`2g ≤ n < 3g`, `0 < κ_g(n)`.
+/-- **`κ_g(n)` is positive in its range** (Li–Reidys 2016, Theorem 3): for
+`2g ≤ n < 3g`, `0 < κ_g(n)`. These bounds force `g ≥ 1`, which the source assumes; this is
+derived here.
 
 Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
 arXiv:1606.06956 (2016), Theorem 3. -/
-theorem kappa_pos : ∀ {g n : ℕ}, 1 ≤ g → 2 * g ≤ n → n < 3 * g → 0 < kappa g n
-  | 0, _, h, _, _ => absurd h (by norm_num)
-  | 1, n, _, h1, h2 => by
+theorem kappa_pos : ∀ {g n : ℕ}, 2 * g ≤ n → n < 3 * g → 0 < kappa g n
+  | 0, _, _, h2 => absurd h2 (by omega)
+  | 1, n, h1, h2 => by
     have : n = 2 := by omega
     subst this
     simp [kappa]
-  | g + 2, n, _, h1, h2 => by
+  | g + 2, n, h1, h2 => by
     have n1 := kappa_nonneg (g + 1) (n - 2)
     have n2 := kappa_nonneg (g + 1) (n - 3)
     have hn : (3 : ℚ) ≤ n := by exact_mod_cast (show 3 ≤ n by omega)
@@ -441,11 +442,11 @@ theorem kappa_pos : ∀ {g n : ℕ}, 1 ≤ g → 2 * g ≤ n → n < 3 * g → 0
     apply div_pos ?_ (by positivity)
     rcases (show (n ≤ 3 * (g + 1) + 1 ∧ 2 * (g + 1) ≤ n - 2) ∨ 2 * (g + 1) + 3 ≤ n by omega) with
       ⟨h3, h4⟩ | h3
-    · have p := kappa_pos (g := g + 1) (n := n - 2) (by omega) h4 (by omega)
+    · have p := kappa_pos (g := g + 1) (n := n - 2) h4 (by omega)
       have := mul_pos p1 p
       have := mul_nonneg p2.le n2
       linarith
-    · have p := kappa_pos (g := g + 1) (n := n - 3) (by omega) (by omega) (by omega)
+    · have p := kappa_pos (g := g + 1) (n := n - 3) (by omega) (by omega)
       have := mul_nonneg p1.le n1
       have := mul_pos p2 p
       linarith

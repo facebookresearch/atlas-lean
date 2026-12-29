@@ -19,8 +19,8 @@ import Mathlib.Tactic.Ring
 
 For a modulus `n` and a length `L`, the rows of a repetend table are the bases `b` with
 `1 ≤ b < n`, `gcd(b, n) = 1` and multiplicative order `L` modulo `n`, and column `j` holds the
-digits `⌊b^(j+1)/n⌋ mod b`. If `L > 0`, `j` is coprime to `L`, `j^2 ≢ 1 (mod L)` and
-`j j' ≡ 1 (mod L)`, then columns `j` and `j'` are equal as multisets.
+digits `⌊b^(j+1)/n⌋ mod b`. If `j j' ≡ 1 (mod L)`, then columns `j` and `j'` are equal as
+multisets (the congruence implies `gcd(j, L) = 1`, and at `L = 0` forces `j = j' = 1`).
 
 Column `L - 1` is its own inverse column: in it, each row `b` has the same digit as the
 row `b ^ (L - 1) % n` (`MetaMathlibExt.repetend_last_column_inv_eq`).
@@ -137,20 +137,20 @@ theorem repetend_last_column_inv_eq (n L b : ℕ) (hL : 0 < L) (hbn : b < n)
   rw [repetend_column_digit_eq c _ _ hn, repetend_column_digit_eq b _ _ hn, hback]
   exact congrArg (· / n) (Nat.mul_comm c b)
 
--- The proof uses only `j * j' ≡ 1 [MOD L]`: it gives `Nat.Coprime j L` and, when `L = 0`, forces
--- `j = j' = 1`. The hypothesis `j ^ 2 ≢ 1` only makes the two columns distinct in the source.
-set_option linter.unusedVariables false in
-/-- **Columns $j$ and $j^{-1}$ of a repetend table match.** Let $n$ and $L \ge 1$ be natural
-numbers, and consider the repetend table of $1/n$ whose rows are the natural numbers $1 \le b < n$
-coprime to $n$ of multiplicative order $L$ modulo $n$, and whose column $j$ holds the digits
-$\lfloor b^{j+1}/n \rfloor \bmod b$. If $j$ and $j'$ are natural numbers with $j$ coprime to $L$,
-$j^2 \not\equiv 1 \pmod L$ and $jj' \equiv 1 \pmod L$, then columns $j$ and $j'$ are equal as
-multisets.
+/-- **Columns $j$ and $j^{-1}$ of a repetend table match.** Let $n$ and $L$ be natural numbers,
+and consider the repetend table of $1/n$ whose rows are the natural numbers $1 \le b < n$ coprime
+to $n$ of multiplicative order $L$ modulo $n$, and whose column $j$ holds the digits
+$\lfloor b^{j+1}/n \rfloor \bmod b$. If $j$ and $j'$ are natural numbers with
+$jj' \equiv 1 \pmod L$, then columns $j$ and $j'$ are equal as multisets (the congruence implies
+$\gcd(j, L) = 1$, and at $L = 0$ forces $j = j' = 1$).
 
 Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Theorem 2 (`integers-2025-A26-thm-2`). -/
-theorem repetend_column_eq_column_of_mul_modEq_one (n L j j' : ℕ) (hL : 0 < L)
-    (hj : Nat.Coprime j L) (hjsq : ¬ j ^ 2 ≡ 1 [MOD L]) (hjj : j * j' ≡ 1 [MOD L]) :
+Article A26, Theorem 2 (`integers-2025-A26-thm-2`).
+The source assumes $L \ge 1$, $\gcd(j, L) = 1$, and $j^2 \not\equiv 1 \pmod L$; the version using
+only $jj' \equiv 1 \pmod L$ (covering $L = 0$ and self-inverse columns $j^2 \equiv 1 \pmod L$) is
+derived here. -/
+theorem repetend_column_eq_column_of_mul_modEq_one (n L j j' : ℕ)
+    (hjj : j * j' ≡ 1 [MOD L]) :
     let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = L
     (B.val.map fun b => b ^ (j + 1) / n % b) = B.val.map fun b => b ^ (j' + 1) / n % b := by
   intro B

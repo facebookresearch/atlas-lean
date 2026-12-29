@@ -1,23 +1,38 @@
 # Reads-from relation, final writes, and view equivalence of schedules
 
-Two transaction schedules over the same operations are view equivalent if every read sees the value produced by the same write and every data item receives the same final write, defining the semantic class of view-serializable schedules.
+Let $s$ be a
+schedule: a list of read operations $r_t[x]$ and write operations $w_t[x]$ of transactions
+$t \in \{0, \dots, n - 1\}$ on data items $x$ of a type $X$. Augment $s$ to
+$T_{\mathrm{init}} \cdot s \cdot T_\infty$, where an initial transaction $T_{\mathrm{init}}$
+writes every item before $s$ and a final transaction $T_\infty$ reads every item after $s$.
 
-Let $S$ be a finite schedule of read operations $r_i[x]$ and write operations $w_i[x]$ executed by a finite set of committed transactions $\mathcal{T} = \{T_1, \dots, T_n\}$ over data items $x \in \mathcal{X}$. In the standard read/write transaction model, assume each transaction $T_i$ performs at most one read $r_i[x]$ and at most one write $w_i[x]$ on each item $x$, and does not read $x$ after writing $x$ (so no self-reads occur). Augment $S$ to $\hat{S} = T_0 \cdot S \cdot T_\infty$, where an initial transaction $T_0$ writes every item $x \in \mathcal{X}$ before $S$ and a final transaction $T_\infty$ reads every item $x \in \mathcal{X}$ after $S$.
+- **Reads-from relation.** For transactions $a \ne b$ of the augmented schedule and an item $x$,
+  the transaction $b$ reads $x$ from $a$ in $s$, written $(a, x, b) \in \mathrm{RF}(s)$, if a
+  write of $x$ by $a$ precedes a read of $x$ by $b$ in $T_{\mathrm{init}} \cdot s \cdot T_\infty$
+  and no other write of $x$ occurs strictly between them. So $T_{\mathrm{init}}$ is the source of
+  a read in $s$ that no write of its item in $s$ precedes, and
+  $(T_{\mathrm{init}}, x, T_\infty) \in \mathrm{RF}(s)$ exactly when $s$ has no write of $x$.
+- **Final writes.** A transaction $i$ of $s$ performs the final write of $x$ in $s$ if
+  $(i, x, T_\infty) \in \mathrm{RF}(s)$, that is, some write of $x$ by $i$ is the last write of
+  $x$ in $s$.
+- **View equivalence and view serializability.** Schedules $s$ and $s'$ are view equivalent if
+  $s'$ is a permutation of $s$ (the same operations, each as often) and
+  $\mathrm{RF}(s) = \mathrm{RF}(s')$. For each item this preserves the transactions reading its
+  initial value, the reads-from pairs between transactions and the final writer. The triples do
+  not distinguish repeated reads of an item by one transaction. The permutation need not keep
+  the order of a transaction's own operations. The schedule $s$ is view serializable if it is
+  view equivalent to some serial schedule, one in which, for any two distinct transactions,
+  every operation of one occurs before every operation of the other.
 
-- **Reads-from relation.** Transaction $T_j$ *reads $x$ from* $T_i$ in $S$ ($i \ne j$), written $(T_i, x, T_j) \in \mathrm{RF}(S)$, if $w_i[x]$ precedes $r_j[x]$ in $\hat{S}$ and no other write $w_k[x]$ occurs strictly between $w_i[x]$ and $r_j[x]$.
-- **Final writes.** Transaction $T_i$ performs the *final write* of $x$ in $S$ if $(T_i, x, T_\infty) \in \mathrm{RF}(S)$ (equivalently, $w_i[x]$ is the last write to $x$ in $\hat{S}$).
-- **View equivalence and view serializability.** Two schedules $S_1, S_2$ over the same set of operations are *view equivalent*, written $S_1 \equiv_v S_2$, if $\mathrm{RF}(S_1) = \mathrm{RF}(S_2)$ (capturing identical initial reads, identical inter-transaction reads-from pairs, and identical final writes). A schedule $S$ is *view serializable* ($S \in \mathrm{VSR}$) if it is view equivalent to some [serial schedule](../../conflict-serializability/is-serial.md) over $\mathcal{T}$ (matching [view serializability feasibility](../../../../TheoryOfComputation/np-completeness/databases-and-concurrency/view-serializability/view-serializability-feasible.md)).
-
-## Depends on
-
-- [Serial schedule](../../conflict-serializability/is-serial.md)
-- [View Serializability Feasible](../../../../TheoryOfComputation/np-completeness/databases-and-concurrency/view-serializability/view-serializability-feasible.md)
-
-## Proof depends on
-
-- [Serial schedule](../../conflict-serializability/is-serial.md)
+An operation occurs before another in a schedule when an occurrence of the first comes before an
+occurrence of the second in the list. In the standard read/write model, a schedule is a finite
+schedule of committed transactions in which each transaction reads and writes each item at most
+once and reads no item after writing it; the definitions here apply to every schedule. Compare the
+decision problem View Serializability Feasible
+(`MetaMathlibExt.Complexity.NPComplete.ViewSerializability.ViewSerializabilityFeasible`), stated
+there with symbolic values: some serial schedule agrees with the given one on the final value of
+every variable and on the value of every read.
 
 ## Sources
 
-- C. H. Papadimitriou, "The Serializability of Concurrent Database Updates", *Journal of the ACM* 26(4):631–653, 1979, [doi:10.1145/322154.322158](https://doi.org/10.1145/322154.322158), Section 2.
-- G. Weikum and G. Vossen, *Transactional Information Systems: Theory, Algorithms, and the Practice of Concurrency Control and Recovery*, Morgan Kaufmann, 2002, Section 3.7.1.
+- [C. H. Papadimitriou, *The Serializability of Concurrent Database Updates*, J. ACM 26(4), 1979, pp. 631–653 (§2) (not read; unverified)](<https://doi.org/10.1145/322154.322158>); G. Weikum and G. Vossen, *Transactional Information Systems: Theory, Algorithms, and the Practice of Concurrency Control and Recovery*, Morgan Kaufmann, 2002 (§3.7.1) (not read; unverified).

@@ -23,7 +23,7 @@ A sound expansion has separate pages for:
 
 ## Proof depends on
 
-- [Fundamental theorem of interval arithmetic and the dependency effect](fundamental-theorem-of-interval-arithmetic-and-the-dependenc.md)
+- [Interval evaluation encloses the range](interval-arithmetic/interval-evaluation-encloses-the-range.md)
 
 ## Related topics
 

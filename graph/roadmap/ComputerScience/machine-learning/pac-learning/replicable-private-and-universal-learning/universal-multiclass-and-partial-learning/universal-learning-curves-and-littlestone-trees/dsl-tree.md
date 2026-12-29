@@ -4,9 +4,16 @@ Let $H \subseteq Y^X$ with $Y$ countable. A **Daniely–Shalev-Shwartz–Littles
 
 ## Depends on
 
-- [VCL trees and the VCL dimension](vcl-tree.md)
 - [k-pseudo-cubes and the k-DS dimension](../list-learning-and-multiclass-pseudo-cubes/k-pseudo-cube.md)
 - [N-shattering](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/natarajan-dimension-and-the-natarajan-lemma/nshatters.md)
+
+## Proof depends on
+
+None.
+
+## Related topics
+
+- [VCL trees](vcl-trees/vcl-tree.md), for comparison: the binary-label trees, which the definition above does not use.
 
 ## Sources
 

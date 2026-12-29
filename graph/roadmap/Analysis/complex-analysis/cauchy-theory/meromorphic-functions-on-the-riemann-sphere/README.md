@@ -10,6 +10,7 @@
 - [Meromorphic At eval comp inv](meromorphic-at-eval-comp-inv.md)
 - [Meromorphic Order At eval comp inv](meromorphic-order-at-eval-comp-inv.md)
 - [Meromorphic Order At eval div comp inv](meromorphic-order-at-eval-div-comp-inv.md)
+- [Interlacing zeros of rational Herglotz transforms vanishing at infinity](interlacing-zeros-of-rational-herglotz-transforms.md)
 
 ## Rational functions are meromorphic on the Riemann sphere
 
@@ -33,3 +34,4 @@
 
 - [Rational approximation with prescribed poles](rational-approximation-with-prescribed-poles/README.md)
 - [Runge approximation on open plane sets](runge-exhaustions/README.md)
+- [Mergelyan’s polynomial approximation theorem](mergelyan-approximation-on-a-compact-plane-set.md)

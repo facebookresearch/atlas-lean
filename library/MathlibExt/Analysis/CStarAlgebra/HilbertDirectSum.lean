@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Author: @toskua, Avocado
+Author: @toskua
 -/
 module
 
@@ -31,7 +31,7 @@ diagonal operator, model, uniform-bound certificate, countability, unit,
 nonzero or nondegeneracy premise is added. Empty indices and zero Hilbert
 spaces retain their actual canonical sums and maps.
 
-The coordinate construction and adjoint proof are by @toskua and Avocado.
+The coordinate construction and adjoint proof are by @toskua.
 The earlier fixed-coefficient `repOp` / `repHom` specialization is in
 `MathlibExt/Analysis/CStarAlgebra/Landmark.lean`; its author credit is retained.
 The shared nonunital core supports the original unital source through the

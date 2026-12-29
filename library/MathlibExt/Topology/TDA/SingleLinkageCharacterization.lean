@@ -187,7 +187,7 @@ theorem slDist_axioms :
         exact le_slDist_of_sep (fun c e hce => by simp [twoPointDist, hce]) hab
   · intro X Y _ _ dX dY _ _ φ hφ x x'
     refine le_csInf (slDist_set_nonempty dX x x') fun r ⟨hr, h⟩ => ?_
-    exact slDist_le_of_slEquiv hr (h.map φ hφ)
+    exact csInf_le (slDist_set_bddBelow dY (φ x) (φ x')) ⟨hr, h.map φ hφ⟩
   · intro X _ d _ x x' hxx' s hs
     exact le_slDist_of_sep hs hxx'
 
@@ -225,7 +225,7 @@ theorem eq_slDist_of_axioms {T : HCMethod} (hT : IsHCMethod T) (h1 : CMCondition
       rw [hr_def, hu.self]
     · exact (hu.pos x x' hxx).le
   have hnot : ¬ SLEquiv d r x x' := fun h =>
-    absurd (slDist_le_of_slEquiv hr0 h) (not_le.2 hlt)
+    absurd (csInf_le (slDist_set_bddBelow d x x') ⟨hr0, h⟩) (not_le.2 hlt)
   have e : Equivalence (SLEquiv d r) := Relation.EqvGen.is_equivalence _
   have : Fintype X := Fintype.ofFinite X
   -- A scale `c > r` below every distance between `r`-inequivalent points.

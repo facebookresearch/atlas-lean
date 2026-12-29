@@ -14,7 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import PhyslibExt.Chemistry.HoneycombTightBinding
-public import WantedExt.Physics.KagomeTightBindingWanted
+public import PhyslibExt.Chemistry.KagomeTightBinding
 
 /-!
 # Honeycomb nearest-neighbour dispersion relation

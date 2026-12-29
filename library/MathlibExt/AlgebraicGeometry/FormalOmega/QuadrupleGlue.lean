@@ -191,7 +191,7 @@ theorem CerednikDrinfeld.FormalOmega.DrinfeldDatum.exists_gluedModules_of_baseCh
       (LinearMap.id : (Q i).T₀ →ₗ[B] (Q i).T₀) := fun i =>
     isLocalizedModule_id (Submonoid.powers (f i)) ((Q i).T₀) (Localization.Away (f i))
   obtain ⟨T₀, _iT₀a, _iT₀m, p₀, hp₀, hp₀c⟩ :=
-    IsLocalizedModule.exists_forall_isLocalizedModule_comp_eq_of_span_eq_top f hf
+    IsLocalizedModule.exists_forall_isLocalizedModule_comp_eq_of_span_eq_top f
       (fun i => (Q i).T₀) hid₀ (fun i j => (Q₂ i j).T₀) ρl₀ ρr₀ hρr₀ hdiag₀
       (fun i j l => (Q₃ i j l).T₀) σ₁₀ σ₂₀ σ₃₀ hσ₃₀ hcoc₁₀ hcoc₂₀ hcoc₃₀
   have hinv₀ : Module.Invertible B T₀ :=
@@ -229,7 +229,7 @@ theorem CerednikDrinfeld.FormalOmega.DrinfeldDatum.exists_gluedModules_of_baseCh
       (LinearMap.id : (Q i).T₁ →ₗ[B] (Q i).T₁) := fun i =>
     isLocalizedModule_id (Submonoid.powers (f i)) ((Q i).T₁) (Localization.Away (f i))
   obtain ⟨T₁, _iT₁a, _iT₁m, p₁, hp₁, hp₁c⟩ :=
-    IsLocalizedModule.exists_forall_isLocalizedModule_comp_eq_of_span_eq_top f hf
+    IsLocalizedModule.exists_forall_isLocalizedModule_comp_eq_of_span_eq_top f
       (fun i => (Q i).T₁) hid₁ (fun i j => (Q₂ i j).T₁) ρl₁ ρr₁ hρr₁ hdiag₁
       (fun i j l => (Q₃ i j l).T₁) σ₁₁ σ₂₁ σ₃₁ hσ₃₁ hcoc₁₁ hcoc₂₁ hcoc₃₁
   have hinv₁ : Module.Invertible B T₁ :=

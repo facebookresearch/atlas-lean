@@ -46,13 +46,15 @@ private theorem exists_split_eq {η : ℕ → ℕ} {m n : ℕ}
 /-- **The largest of the first $m$ averages is the largest average.** Let $m \ge 0$ and let
 $\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries, with averages
 $A_i = (e_1 + \dots + e_i)/i$ for $i \ge 1$. If $1 \le j \le m$ and
-$A_j = \max \{A_i \mid 1 \le i \le m\}$, then $A_i \le A_j$ for every $i \ge 1$.
+$A_j = \max \{A_i \mid 1 \le i \le m\}$, then $A_i \le A_j$ for every $i$. The source states this
+for $i \ge 1$; at $i = 0$ the empty average is $0/0 = 0$ by Lean's convention, which is at most
+the nonnegative $A_j$, so that case is included here.
 
 Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
 of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
 Lemma 1 (`integers-2026-A113-lem-1`). -/
 public theorem binomidAverage_le {η : ℕ → ℕ} {m : ℕ}
-    (hη : IsLexMinimalExtensionOf η m) {i : ℕ} (hi : 1 ≤ i) {j : ℕ}
+    (hη : IsLexMinimalExtensionOf η m) {i : ℕ} {j : ℕ}
     (hj : j ∈ maxAverageIndices η m) :
     binomidAverage η i ≤ binomidAverage η j := by
   classical
@@ -79,8 +81,12 @@ public theorem binomidAverage_le {η : ℕ → ℕ} {m : ℕ}
           exact_mod_cast hs.symm
         rw [hs', Nat.cast_add, mul_add]
         exact add_le_add ha' hb'
-  have hi' : (0 : ℚ) < i := by exact_mod_cast (show 0 < i from hi)
-  exact (div_le_iff₀ hi').mpr (bound i (by omega))
+  -- At `i = 0` the average is `0 / 0 = 0`, and averages of natural numbers are nonnegative.
+  rcases Nat.eq_zero_or_pos i with rfl | hi
+  · simp only [binomidAverage, Finset.range_zero, Finset.sum_empty, Nat.cast_zero, div_zero]
+    exact div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  have hi' : (0 : ℚ) < i := by exact_mod_cast hi
+  exact (div_le_iff₀ hi').mpr (bound i hi)
 
 end IsLexMinimalExtensionOf
 

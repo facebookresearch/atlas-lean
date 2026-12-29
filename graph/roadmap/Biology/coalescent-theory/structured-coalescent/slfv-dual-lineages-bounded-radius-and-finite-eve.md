@@ -21,7 +21,25 @@ norm of the displacement is not Markov there.
 
 ## Depends on
 
+- [Poisson random measure with σ-finite intensity](../../../Probability/infinite-divisibility-regular-variation/levy-processes-and-functional-limits/poisson-random-measure-with-sigma-finite-intensity.md)
+- [Partition of a set into nonempty pairwise disjoint blocks](../../../SetTheory/sets-functions-relations/set-partition.md)
+- [The Bernoulli subset measure](../../../Probability/random-fields/independent-bernoulli-sampling-of-a-subset/the-bernoulli-subset-measure.md)
+- [The law of a uniform random variable](../../../Probability/distributions/uniform-laws-relative-to-a-reference-measure/the-law-of-a-uniform-random-variable.md)
+- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 - [Semigroup and generator of a Markov chain on a Poisson clock](../../../Probability/markov-chains/construction-of-markov-chains/poissonized-markov-chain-semigroup.md)
+
+## Proof depends on
+
+- [Measurability of horizontal section measures](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/horizontal-section-measures.md)
+- [Product measure by horizontal sections](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-measure-horizontal.md)
+- [Thinning with a position-dependent retention probability for finite intensity](../../../Probability/point-processes/poisson-point-processes/thinning-with-position-dependent-retention.md)
+- [Mapping theorem for Poisson point processes with finite intensity](../../../Probability/point-processes/poisson-point-processes/map-map.md)
+
+## Expansion
+
+- The conditional law of events in a fixed time window after a finite stopping time, restricted to balls covering at least one block location at the stopping time.
+- The measurable jump kernel on labelled partitions and its representation on the $n\Lambda_0$ clock with self-transitions, including the rate for each nonempty set of affected blocks.
+- The strong lumpability criterion on standard Borel spaces for the displacement and separation maps, with the coalesced state distinct from zero separation.
 
 ## Sources
 

@@ -26,7 +26,7 @@ private theorem sqrt_discriminant : √((3 / 2 : ℝ) ^ 2 + 4) = 5 / 2 :=
 example : ∑' n : ℕ, (-3 / 2 : ℝ) / (F (2 * n + 2) ^ 2 + 1) = -1 / 2 := by
   have h := (tsum_gibonacciPoly_sq_sub_family (x := 3 / 2) (by norm_num)
     (k := 1) (p := 1) (r := 1) (t := 1) (by decide) (by decide) (by decide)
-    (by decide) (by decide)).1
+    (by decide)).1
   rw [sqrt_discriminant] at h
   norm_num [generalizedFibonacciPolynomial] at h ⊢
   exact h
@@ -36,7 +36,7 @@ example : ∑' n : ℕ, (-3 / 2 : ℝ) / (F (2 * n + 2) ^ 2 + 1) = -1 / 2 := by
   have h := (hasSum_gibonacciPoly_sq_sub_family_of_catalan (x := 3 / 2) (by norm_num)
     (generalizedFibonacciPolynomial 0 1 X 1) 1 (Or.inl rfl) (by simp)
     (k := 1) (p := 1) (r := 1) (t := 1) (by decide) (by decide) (by decide)
-    (by decide) (by decide)).tsum_eq
+    (by decide)).tsum_eq
   rw [sqrt_discriminant] at h
   norm_num [generalizedFibonacciPolynomial] at h ⊢
   exact h
@@ -45,7 +45,7 @@ example : ∑' n : ℕ, (-3 / 2 : ℝ) / (F (2 * n + 2) ^ 2 + 1) = -1 / 2 := by
 example : ∑' n : ℕ, (-225 / 16 : ℝ) / (L (2 * n + 3) ^ 2 + 25 / 4) = -15 / 68 := by
   have h := (tsum_gibonacciPoly_sq_sub_family (x := 3 / 2) (by norm_num)
     (k := 1) (p := 1) (r := 2) (t := 2) (by decide) (by decide) (by decide)
-    (by decide) (by decide)).2
+    (by decide)).2
   rw [sqrt_discriminant] at h
   norm_num [generalizedFibonacciPolynomial, map_ofNat] at h ⊢
   exact h
@@ -57,7 +57,7 @@ example : HasSum (fun n : ℕ => (-225 / 16 : ℝ) / (L (2 * n + 3) ^ 2 + 25 / 4
     (generalizedFibonacciPolynomial 2 X X 1) (-((3 / 2) ^ 2 + 4)) (Or.inr rfl)
     (by norm_num [generalizedFibonacciPolynomial, map_ofNat])
     (k := 1) (p := 1) (r := 2) (t := 2) (by decide) (by decide) (by decide)
-    (by decide) (by decide)
+    (by decide)
   rw [sqrt_discriminant] at h
   norm_num [generalizedFibonacciPolynomial, map_ofNat] at h ⊢
   exact h

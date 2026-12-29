@@ -109,9 +109,6 @@ variable {α : Type*}
 noncomputable def synthesisCost (R : Stream' α) (S : List α) : ℕ :=
   sInf {m | S <+ R.take m}
 
-theorem synthesisCost_nil (R : Stream' α) : synthesisCost R [] = 0 :=
-  Nat.sInf_eq_zero.2 (Or.inl (List.nil_sublist _))
-
 -- A cost is computed by checking one prefix and the prefix one base shorter.
 theorem synthesisCost_eq_of_sublist {R : Stream' α} {S : List α} {m : ℕ}
     (h : S <+ R.take (m + 1)) (h' : ¬S <+ R.take m) : synthesisCost R S = m + 1 := by
@@ -318,7 +315,7 @@ private theorem synthesisCost_drop_add_synthesisCost_drop (b : Base) (S : List B
     synthesisCost (acgt.drop (b.index + 1)) S + synthesisCost (tgca.drop (3 - b.index + 1)) S =
       4 * S.length := by
   induction S generalizing b with
-  | nil => simp [synthesisCost_nil]
+  | nil => simp [synthesisCost]
   | cons a S ih =>
     rw [List.isChain_cons_cons] at h
     have hne : b.index ≠ a.index := fun e => h.1 (Base.index_injective e)

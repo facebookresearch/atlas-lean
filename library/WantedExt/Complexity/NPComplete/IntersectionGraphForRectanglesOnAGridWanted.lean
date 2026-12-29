@@ -52,28 +52,14 @@ whose bounds allow a single point, degenerate rectangles (`x = z` or `y = w`) ar
 rectangles intersect when they share a point; the "if and only if" is required for distinct
 vertices `u ≠ v` (a rectangle always meets itself, while the graph has no loops).
 
-Membership in NP with the vertex count `n` in binary: only the vertices incident to an edge
-(at most `2|E|`) need rectangles in a certificate. An isolated vertex can always take a single
-grid point covered by no other rectangle, and in any representation the rectangles of the
-isolated vertices are pairwise disjoint and meet no other rectangle, so each contains a grid
-point (its corner `(x, y)`) on no other rectangle. So the instance is a yes-instance iff some
-placement of the non-isolated vertices leaves at least as many uncovered points of the `M × N`
-grid as there are isolated vertices, and that count is computed in polynomial time from the at
-most `2|E|` rectangles by coordinate compression.
-
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.IntersectionGraphForRectanglesOnAGridMemNP`.
 -/
-
-/-- **INTERSECTION GRAPH FOR RECTANGLES ON A GRID belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted intersectionGraphForRectanglesOnAGrid_mem_NP :
-    intersectionGraphForRectanglesOnAGridDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to INTERSECTION GRAPH FOR RECTANGLES ON A GRID.** The reduction is
 polynomial-time and preserves the decision on every bit string.

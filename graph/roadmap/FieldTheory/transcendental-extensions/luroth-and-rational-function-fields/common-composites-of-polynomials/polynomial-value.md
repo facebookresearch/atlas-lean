@@ -19,10 +19,7 @@ then $b$ is a nonzero constant [polynomial](../../../../Algebra/polynomials/univ
 
 - [Coprimality is preserved by polynomial substitution](coprime-substitution.md)
 - [Nonconstant rational functions are transcendental over the constants](../nonconstant-transcendental.md)
-
-## Expansion
-
-- Prove that $\deg u(h)=\deg u\cdot\deg h$ for nonconstant $u\in K[T]$ and $h\in K[x]$ (used without proof in Beals, Wetherell and Zieve, 2009, first proof of Theorem 3.1, §3, p. 4 of arXiv:0707.1552v2).
+- [A nonzero constant composite has constant outer polynomial](constant-composite.md)
 
 ## Sources
 

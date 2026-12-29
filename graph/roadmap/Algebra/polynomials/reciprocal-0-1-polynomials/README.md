@@ -4,6 +4,7 @@
 - [Characterization of reciprocal polynomials](is-reciprocal-poly-iff.md)
 - [0,1-polynomial](is-zero-one-poly.md)
 - [Characterization of 0,1-polynomials](is-zero-one-poly-iff.md)
+- [Littlewood multiples of Newman divisors](littlewood-multiples-of-newman-divisors/README.md)
 - [Non-cyclotomic polynomial](is-noncyclotomic.md)
 - [Littlewood divisors with Newman multiples](littlewood-divisors-with-newman-multiples/README.md)
 - [Characterization of non-cyclotomic polynomials](is-noncyclotomic-iff.md)

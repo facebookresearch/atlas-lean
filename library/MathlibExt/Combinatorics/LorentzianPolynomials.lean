@@ -16,8 +16,9 @@ Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/
 Copyright 2026 Lean FRO, LLC.
 Authors: Justus Springer (lean-eval submission).
 
-ATLAS placed these definitions in their present namespace and reused the general M-convexity
-predicate. They moved here from `WantedExt/Combinatorics/LorentzianPolynomialsWanted.lean`.
+ATLAS placed these definitions in their present namespace, reused the general M-convexity
+predicate and added the algebraic and topological instances of `H n d`. They moved here from
+`WantedExt/Combinatorics/LorentzianPolynomialsWanted.lean`.
 -/
 
 module
@@ -56,6 +57,24 @@ for the coefficients. Since `homogeneousSubmodule (Fin n) ℝ d` is a finite-dim
 `ℝ`-vector space, this coincides with its module topology over `ℝ`. -/
 noncomputable instance {n d : ℕ} : TopologicalSpace (H n d) :=
   moduleTopology ℝ (homogeneousSubmodule (Fin n) ℝ d)
+
+/-- The additive group structure of `H n d`, inherited from the homogeneous submodule. -/
+noncomputable instance H.instAddCommGroup (n d : ℕ) : AddCommGroup (H n d) :=
+  inferInstanceAs (AddCommGroup (homogeneousSubmodule (Fin n) ℝ d))
+
+/-- The real vector space structure of `H n d`, inherited from the homogeneous submodule. -/
+noncomputable instance H.instModule (n d : ℕ) : Module ℝ (H n d) :=
+  inferInstanceAs (Module ℝ (homogeneousSubmodule (Fin n) ℝ d))
+
+/-- The topology of `H n d` is its module topology over `ℝ`. -/
+instance H.instIsModuleTopology {n d : ℕ} : IsModuleTopology ℝ (H n d) := ⟨rfl⟩
+
+/-- `H n d` is a topological additive group. -/
+instance H.instIsTopologicalAddGroup {n d : ℕ} : IsTopologicalAddGroup (H n d) :=
+  IsModuleTopology.isTopologicalAddGroup ℝ (H n d)
+
+/-- An element of `H n d` is a homogeneous polynomial of degree `d`. -/
+theorem H.isHomogeneous {n d : ℕ} (f : H n d) : f.1.IsHomogeneous d := f.2
 
 /-- **Homogeneous polynomials with positive coefficients.** $P^d_n$ is the set of homogeneous
 polynomials $f$ of degree $d$ in $\mathbb{R}[w_1, \dots, w_n]$ such that the coefficient in $f$ of

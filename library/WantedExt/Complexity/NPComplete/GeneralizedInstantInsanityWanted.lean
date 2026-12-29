@@ -22,6 +22,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.GeneralizedInstantInsanityDefs
+public import CSLibExt.Complexity.NPComplete.GeneralizedInstantInsanityMemNP
 
 @[expose] public section
 
@@ -51,15 +52,11 @@ NP-completeness is split into the two statements that `WantedExt/README.md` ("Sp
 NP-completeness proof") describes: membership of `generalizedInstantInsanityDec` in
 `Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
 to `generalizedInstantInsanityDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
-NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
-reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
-NP-completeness.
+NP-complete. The module states the reduction; membership, `generalizedInstantInsanity_mem_NP`, is
+proved in `CSLibExt.Complexity.NPComplete.GeneralizedInstantInsanityMemNP`.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
-
-/-- **GENERALIZED INSTANT INSANITY belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted generalizedInstantInsanity_mem_NP :
-    generalizedInstantInsanityDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to GENERALIZED INSTANT INSANITY.** The reduction is polynomial-time and
 preserves the decision on every bit string.

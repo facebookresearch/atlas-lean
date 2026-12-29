@@ -1,6 +1,6 @@
 # Sorting in the assignment economy
 
-Without comparative advantage, when output is $h_m k_n$, the optimal queues in Shimer's economy follow threshold rules with closed forms: each worker type applies to the jobs above a productivity threshold, the thresholds increase with the worker's type, and employment shares are log supermodular. Under supermodular production, the source shows that queues of better applicants increase with job productivity.
+Without comparative advantage, when output is $h_m k_n$ with $0 < h_1 < \cdots < h_M$ and $0 < k_1 \le \cdots \le k_N$, the optimal queues in Shimer's economy follow threshold rules with closed forms: each worker type applies to the jobs above a productivity threshold, the thresholds increase with the worker's type, and employment shares are log supermodular. Under supermodular production, the source shows that queues of better applicants increase with job productivity.
 
 ## Idea
 

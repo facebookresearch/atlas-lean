@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/lexicographic-isomorphism-regular.md"}], "id": "af_ccaea23068c806c177815772", "object": [{"location": {"declaration": "Cslib.Decidability.tm2Decidable_lexIsomorphic_rightLinear"}}]}

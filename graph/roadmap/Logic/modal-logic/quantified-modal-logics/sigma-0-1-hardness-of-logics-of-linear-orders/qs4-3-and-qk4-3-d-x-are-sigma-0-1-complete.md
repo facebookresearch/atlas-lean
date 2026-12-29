@@ -14,11 +14,13 @@ The source's claims beyond the statement above. The source infers that $\mathbf{
 - [The two-variable language with one monadic and one proposition letter](two-variable-language-with-one-monadic-and-one-proposition-letter.md)
 - [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 - [m-complete for the recursively enumerable sets](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-complete.md)
+- [Recursively enumerable predicates](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/recursively-enumerable-predicates.md), for membership predicates on formula codes.
 
 ## Proof depends on
 
 - [First-order modal logics of (ℚ, ≤), (ℚ, <), (ℝ, ≤) and (ℝ, <) are Σ⁰₁-hard with two variables, one monadic letter and one proposition letter](logics-of-the-rationals-and-the-reals-are-sigma-0-1-hard.md)
 - [Σ₁ is the class of recursively enumerable predicates](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
+- [Recursive enumerability under pointwise equivalence](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/recursive-enumerability-under-pointwise-equivalence.md), for the $\Sigma_1$ membership transfer in the remarks, conditional on the two logic identities.
 
 ## Expansion
 

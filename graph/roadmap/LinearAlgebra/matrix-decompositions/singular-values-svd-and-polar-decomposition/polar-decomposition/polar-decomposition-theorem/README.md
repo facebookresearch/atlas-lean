@@ -9,6 +9,7 @@ The polar decomposition is the matrix analogue of writing a complex number as $z
 ## Statements
 
 - [Polar decomposition of a complex square matrix](exists-unitary-group-pos-semidef.md)
+- [Left polar decomposition on a complex Euclidean space](left-polar-decomposition.md): the positive factor on the left, even for singular operators
 - [Uniqueness of the polar decomposition of an invertible matrix](exists-unique-unitary-group-pos-def-of-i.md): uniqueness for invertible matrices
 - [Polar decomposition of invertible complex matrices](polar-decomposition-gl-complex.md): invertible complex matrices
 - [Polar decomposition of invertible real matrices](polar-decomposition-gl-real.md): invertible real matrices: orthogonal times positive definite symmetric

@@ -16,6 +16,23 @@ $$ \frac{d}{dt}M_j=j(j-1+m_tp_t)M_{j-1}+j(s_t-(j-1)-m_t)M_j-js_tM_{j+1},\qquad M
 
 Truncating at order $n$ (dropping the last selection term) gives a closed tridiagonal linear system with solution $\tilde M^n_t$ whose $j$-th coordinate converges, as $n\to\infty$, to $E[X^j_t]$ for each fixed $j$. On a time interval $[0,T]$ the error vector $\Delta^n_t(j)=s_t^{j-1}\big(E[X^j_t]-\tilde M^n_t(j)\big)/(j-1)!$ satisfies $\|\Delta^n_t\|_2\le C(T)\sqrt n\,\|s\|_\infty^{n-1}/(n-1)!$ for $t\le T$, with a constant $C(T)$ independent of $n$ that grows exponentially in $T$; this approximates the expected Simpson index forward in time at a controlled rate on bounded time intervals. (The source's Theorem 5 prints the bound $\sqrt n\,\|s\|_\infty^{n-1}/(n-1)!$ without a constant; its proof produces the constant, which carries a factor $t$ and the exponential of the integral over $[0,t]$ of the symmetrized truncated matrix. Without it the bound is false: for $n=2$, $m=0$, $s\equiv3$ and $X_0=\tfrac12$ the truncated first moment at $t=2$ is $(3e^2-1)/4\approx5.29$, while $E[X_2]\le1$, so the error exceeds $3\sqrt2\approx4.24$.)
 
+## Depends on
+
+- [Species frequency drift](../frequency-drift.md)
+- [Instantaneous frequency covariance](../frequency-covariance.md)
+- [Probability of a same-type pair](../../../../bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/community-diversity-and-dissimilarity-indices/inv-inverse-simpson-eq-same-type-probabi.md)
+- [Simpson drift](../simpson-drift.md)
+
+## Proof depends on
+
+- [Process-level diffusion approximation](../../../../../Probability/markov-chains/martingale-problems/diffusion-approximation-framework-process-level.md) for the Moran chain in a jump environment
+- [Itô's formula for continuous semimartingales](../../../../../Probability/stochastic-calculus/it-s-formula/ito-formula-for-continuous-semimartingales-bound.md) on the bounded frequency coordinates
+- [Martingale property for progressive integrands](../../../../../Probability/stochastic-calculus/it-integral/martingale-ito-integral-of-is-progressiv.md)
+- [Simpson drift decomposition](../simpson-drift-eq.md)
+- [Drift sign under bounded selection](../simpson-drift-nonneg.md)
+- [Two-species Simpson polynomial](../simpson-two.md) and [two-species drift sign](../simpson-drift-two-nonneg.md)
+- Moment truncation error bound on bounded time intervals, including uniform control of the symmetrized truncated matrices
+
 ## Expansion
 
 Itô's formula for $(X^i)^2$ gives $2X^i\,dX^i+2X^i(1-X^i)\,dt$; summing over species, the quadratic-variation terms add to $2(1-\mathscr S)$, the selection terms to $2\sum_is^i(X^i)^2-2\mathscr S\sum_ks^kX^k$, and the immigration terms to $2m(\sum_ip^iX^i-\mathscr S)$. The moment equations are not closed because selection raises the degree by one; the truncation error is controlled by bounding the neglected term $ns\,E[X^n(1-X)]$, which is small for large $n$, propagated through the truncated system with uniformly bounded symmetrized eigenvalues.

@@ -50,13 +50,4 @@ Membership in NP is proved in `CSLibExt.Complexity.NPComplete.FeedbackVertexSetB
 The remaining target is a polynomial-time many-one reduction from SAT.
 -/
 
-/-- **SAT reduces to FEEDBACK VERTEX SET on bipartite graphs.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT7]; Brandstädt, Brito, Klein,
-Nogueira and Protti (2013). -/
-public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetBipartite :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec feedbackVertexSetBipartiteDec
-
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetBipartite

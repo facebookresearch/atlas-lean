@@ -19,10 +19,6 @@ Recovery scans the journal and redoes, in order, every committed transaction tha
 
 The waits are needed. If the disk may reorder the commit block ahead of the logged blocks, without a barrier or flush in between, recovery can replay a committed transaction whose logged contents are garbage.
 
-## Depends on
-
-- [Write-ahead data journaling](write-ahead-data-journaling.md)
-
 ## Background
 
 - [The asynchronous disk model of Crash Hoare logic](the-asynchronous-disk-model-of-crash-hoare-logic.md)

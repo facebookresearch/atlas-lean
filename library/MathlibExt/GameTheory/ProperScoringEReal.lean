@@ -354,35 +354,6 @@ private theorem ereal_convex_simplexSet (X : Type*) [Finite X] :
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hx1, hy1,
       mul_one, mul_one, hab]
 
-/-- A positive mixture of two distinct points differs from each. -/
-private theorem ereal_mixture_ne_of_ne (X : Type*)
-    (x y : X → ℝ) (hxy : x ≠ y)
-    (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
-    a • x + b • y ≠ x ∧ a • x + b • y ≠ y := by
-  constructor
-  · intro hcon
-    apply hxy
-    funext i
-    have hi := congrFun hcon i
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hi
-    have ha1 : a = 1 - b := by linarith [hab]
-    have hexpand : (1 - b) * x i = x i - b * x i := by ring
-    rw [ha1, hexpand] at hi
-    have hmul : b * y i = b * x i := by linarith [hi]
-    have hb0 : b ≠ 0 := ne_of_gt hb
-    exact (mul_left_cancel₀ hb0 hmul).symm
-  · intro hcon
-    apply hxy
-    funext i
-    have hi := congrFun hcon i
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hi
-    have hb1 : b = 1 - a := by linarith [hab]
-    have hexpand : (1 - a) * y i = y i - a * y i := by ring
-    rw [hb1, hexpand] at hi
-    have hmul : a * x i = a * y i := by linarith [hi]
-    have ha0 : a ≠ 0 := ne_of_gt ha
-    exact mul_left_cancel₀ ha0 hmul
-
 /-- Expected scores are affine in the belief weights when the weights and coefficients are
 nonnegative. -/
 private theorem ereal_expectedScore_mixture (X : Type*) [Fintype X] (S : ERealScoringRule X)
@@ -628,7 +599,7 @@ private theorem ereal_strictConvexOn_diagReal_of_isStrictlyProper (X : Type*) [F
   have hyS : IsSimplex y := hy
   have hmS : IsSimplex (a • x + b • y) :=
     ereal_convex_simplexSet X hx hy ha.le hb.le hab
-  obtain ⟨hrex, hrey⟩ := ereal_mixture_ne_of_ne X x y hxy a b ha hb hab
+  obtain ⟨hrex, hrey⟩ := mixture_ne_of_ne X x y hxy a b ha hb hab
   have hlt1 : expectedScore X S x (a • x + b • y) < expectedScore X S x x := by
     have hle := hProper x (a • x + b • y) hxS hmS
     have hne : expectedScore X S x (a • x + b • y) ≠ expectedScore X S x x := by

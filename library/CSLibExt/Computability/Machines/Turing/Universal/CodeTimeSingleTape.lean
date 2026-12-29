@@ -128,10 +128,6 @@ def symVal (c : Code) : PointedMap (Fin c.symBound) ℕ :=
 theorem symVal_apply (c : Code) (a : Fin c.symBound) : c.symVal a = a.val :=
   rfl
 
-/-- `symVal` is injective. -/
-theorem symVal_injective (c : Code) : Function.Injective c.symVal :=
-  Fin.val_injective
-
 /-- The machine of `c` on the alphabet `Fin c.symBound`: it reads a symbol as its value and writes
 the symbols that `c.machine` writes. -/
 def finMachine (c : Code) : TM0.Machine (Fin c.symBound) ℕ := fun q a ↦
@@ -317,7 +313,8 @@ private theorem map_symVal_toListBlank_injective (c : Code) :
     Function.Injective fun s : StackTape (NonBlank (Fin c.symBound)) ↦
       (toListBlank s).map c.symVal := by
   intro s s' h
-  refine SingleTapeTM.toListBlank_injective (ListBlank.ext fun i ↦ c.symVal_injective ?_)
+  refine SingleTapeTM.toListBlank_injective (ListBlank.ext fun i ↦ Fin.val_injective ?_)
+  change c.symVal ((toListBlank s).nth i) = c.symVal ((toListBlank s').nth i)
   simp only at h
   rw [← ListBlank.nth_map, ← ListBlank.nth_map, h]
 

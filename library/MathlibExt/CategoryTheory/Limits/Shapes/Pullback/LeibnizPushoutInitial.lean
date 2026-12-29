@@ -6,7 +6,7 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
--- Authors: @toskua, Avocado, Codex
+-- Authors: @toskua, Codex
 module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackObjObj

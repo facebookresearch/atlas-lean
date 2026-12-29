@@ -1,8 +1,10 @@
 # Near-identity linear coordinates realize the order of a germ on an axis
 
-Let $f$ be a nonzero holomorphic germ at $0\in\mathbb C^n$, with $f(0)=0$. Let $d$ be the least total degree of a nonzero homogeneous term of its Taylor series. If $t\mapsto f(0,\ldots,0,t)$ is not the zero germ, its order is at least $d$; the inequality can be strict.
+Let $f$ be a nonzero holomorphic germ at $0\in\mathbb C^n$, with $f(0)=0$. Let $d$ be the least total degree of a nonzero homogeneous term of its Taylor series. If $t\mapsto f(t,0,\ldots,0)$ is not the zero germ, its order is at least $d$; the inequality can be strict.
 
-For every neighborhood of the identity matrix there is an invertible complex matrix $L$ in that neighborhood such that the one-variable germ $t\mapsto (f\circ L)(0,\ldots,0,t)$ has order exactly $d$. This choice is possible even when the original axis restriction vanishes identically.
+For every neighborhood of the identity matrix there is an invertible complex matrix $L$ in that neighborhood such that the one-variable germ $t\mapsto (f\circ L)(t,0,\ldots,0)$ has order exactly $d$. This choice is possible even when the original axis restriction vanishes identically.
+
+The statement distinguishes the first coordinate, while the source, the example and the dependency notes below distinguish the last, an equivalent convention after permuting coordinates.
 
 For example, $f(z,w)=z^2+w^3$ has total order two but has order three on the $w$-axis. Replacing $z$ by $z+\varepsilon w$ gives order two on that axis for arbitrarily small nonzero $\varepsilon$.
 

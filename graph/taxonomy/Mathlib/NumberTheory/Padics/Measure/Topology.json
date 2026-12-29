@@ -1,1 +1,1 @@
-{"module": "Mathlib/NumberTheory/Padics/Measure/Topology", "title": "Measures as linear functionals on continuous maps", "to": "MeasureTheory/signed-vector-measures"}
+{"module": "Mathlib/NumberTheory/Padics/Measure/Topology", "title": "Abstract measures as continuous linear maps", "to": "MeasureTheory/signed-vector-measures"}

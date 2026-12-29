@@ -22,6 +22,7 @@ import Mathlib.RingTheory.Int.Basic
 import Mathlib.Topology.Algebra.GroupWithZero
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.NumberTheory.ContinuedFractions.CompleteQuotients
 
 /-!
 # Convergents and the Lagrange approximability
@@ -49,6 +50,8 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Filter Topology
+open MetaMathlibExt.CompleteQuotients (cq fract_cq_ne_zero revFn revFn_one revFn_succ one_lt_cq
+  one_le_floor_cq rev_nonneg floor_cq_add_revFn_add_fract tendsto_convergent quality lt_quality_iff)
 
 /-- **$n$-Lagrange approximability.** For a natural number $n$ and a real number $\xi$, the
 $n$-Lagrange approximability of $\xi$ is the element of the extended reals
@@ -109,45 +112,13 @@ namespace convergent_quality_and_lagrange_limsup
 open GenContFract
 open GenContFract (of)
 
-private noncomputable def cq (ξ : ℝ) : ℕ → ℝ :=
-  fun k => (fun x : ℝ => (Int.fract x)⁻¹)^[k] ξ
-
-private theorem irr_fract (y : ℝ) (hy : Irrational y) : Irrational (Int.fract y) := by
-  unfold Irrational
-  intro hmem
-  obtain ⟨q, hq⟩ := hmem
-  apply hy
-  exact ⟨(⌊y⌋ : ℚ) + q, by
-    push_cast
-    rw [hq]
-    exact Int.floor_add_fract y⟩
-
-private theorem cq_irr {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) : Irrational (cq ξ k) := by
-  induction k with
-  | zero => exact hξ
-  | succ k ih =>
-    have hstep : cq ξ (k + 1) = (Int.fract (cq ξ k))⁻¹ := by
-      simp [cq, Function.iterate_succ_apply']
-    rw [hstep]
-    exact (irr_fract _ ih).inv
-
-private theorem fract_cq_ne {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
-    Int.fract (cq ξ k) ≠ 0 := by
-  intro h0
-  apply (cq_irr hξ k)
-  exact ⟨(⌊cq ξ k⌋ : ℚ), by
-    push_cast
-    have h1 := Int.floor_add_fract (cq ξ k)
-    rw [h0, add_zero] at h1
-    exact h1⟩
-
 private theorem stream_eq {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
     GenContFract.IntFractPair.stream ξ k =
       some ⟨⌊cq ξ k⌋, Int.fract (cq ξ k)⟩ := by
   induction k with
   | zero => rfl
   | succ k ih =>
-    have h0 : Int.fract (cq ξ k) ≠ 0 := fract_cq_ne hξ k
+    have h0 : Int.fract (cq ξ k) ≠ 0 := fract_cq_ne_zero hξ k
     have hstep : cq ξ (k + 1) = (Int.fract (cq ξ k))⁻¹ := by
       simp [cq, Function.iterate_succ_apply']
     rw [GenContFract.IntFractPair.stream_succ_of_some ih h0, hstep]
@@ -239,54 +210,12 @@ private theorem den_eq_dens {ξ : ℝ} (hξ : Irrational ξ) (n : ℕ) :
   exact_mod_cast hdenℤ
 
 
-private noncomputable def revFn (a : ℕ → ℤ) : ℕ → ℝ := fun k =>
-  ((List.range (k - 1)).reverse.map (fun i => a (i + 1))).foldr
-    (fun b acc => 1 / ((b : ℝ) + acc)) 0
-
-private theorem revFn_one (a : ℕ → ℤ) : revFn a 1 = 0 := rfl
-
-private theorem revFn_succ {a : ℕ → ℤ} (k : ℕ) :
-    revFn a (k + 2) = 1 / ((a (k + 1) : ℝ) + revFn a (k + 1)) := by
-  have e1 : k + 2 - 1 = k + 1 := by omega
-  have e2 : k + 1 - 1 = k := by omega
-  simp only [revFn, e1, e2, List.range_succ, List.reverse_append, List.reverse_singleton,
-    List.cons_append, List.nil_append, List.map_cons]
-  rfl
-
-
 private theorem dens_rec {ξ : ℝ} (hξ : Irrational ξ) (n : ℕ) :
     (of ξ).dens (n + 2) = ((⌊cq ξ (n + 2)⌋ : ℝ)) * (of ξ).dens (n + 1) + (of ξ).dens n := by
   have hs := s_eq hξ (n + 1)
   have hrec := GenContFract.contsAux_recurrence hs rfl rfl
   have hb := congrArg Pair.b hrec
   simpa only [dens_eq_contsAux_b, one_mul] using hb
-
-private theorem cq_gt_one {ξ : ℝ} (hξ : Irrational ξ) {k : ℕ} (hk : 1 ≤ k) :
-    1 < cq ξ k := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  have hstep : cq ξ (k + 1) = (Int.fract (cq ξ k))⁻¹ := by
-    simp [cq, Function.iterate_succ_apply']
-  rw [hstep]
-  have h0 : 0 < Int.fract (cq ξ k) :=
-    lt_of_le_of_ne' (Int.fract_nonneg _) (fract_cq_ne hξ k)
-  have h1 : Int.fract (cq ξ k) < 1 := Int.fract_lt_one _
-  exact one_lt_inv_iff₀.mpr ⟨h0, h1⟩
-
-private theorem floor_cq_ge_one {ξ : ℝ} (hξ : Irrational ξ) {k : ℕ} (hk : 1 ≤ k) :
-    1 ≤ ⌊cq ξ k⌋ := by
-  rw [Int.le_floor]
-  simpa using (cq_gt_one hξ hk).le
-
-private theorem rev_nonneg {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
-    0 ≤ revFn (fun i => ⌊cq ξ i⌋) k := by
-  induction k using Nat.twoStepInduction with
-  | zero => rfl
-  | one => rfl
-  | more k ih0 ih1 =>
-    rw [revFn_succ k]
-    have ha : (1 : ℝ) ≤ ((⌊cq ξ (k + 1)⌋ : ℤ) : ℝ) := by
-      exact_mod_cast floor_cq_ge_one hξ (by omega : 1 ≤ k + 1)
-    exact one_div_nonneg.mpr (by linarith)
 
 private theorem ratio_eq {ξ : ℝ} (hξ : Irrational ξ) (n : ℕ) (hn : 1 ≤ n) :
     revFn (fun i => ⌊cq ξ i⌋) (n + 1) = (of ξ).dens (n - 1) / (of ξ).dens n := by
@@ -321,7 +250,7 @@ private theorem part_a {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) (hk : 1 ≤ k)
     simp [cq, Function.iterate_succ_apply']
   have hsub := GenContFract.sub_convs_eq (v := ξ) (n := n) (ifp := ⟨⌊cq ξ n⌋, Int.fract (cq ξ n)⟩)
     (stream_eq hξ n)
-  have hfr : Int.fract (cq ξ n) ≠ 0 := fract_cq_ne hξ n
+  have hfr : Int.fract (cq ξ n) ≠ 0 := fract_cq_ne_zero hξ n
   dsimp only at hsub
   rw [ite_eq_right hfr] at hsub
   rw [← dens_eq_contsAux_b, ← hstep] at hsub
@@ -343,7 +272,7 @@ private theorem part_a {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) (hk : 1 ≤ k)
     linear_combination Int.floor_add_fract (cq ξ (n + 1))
   rw [hcut]
   have hcq : cq ξ (n + 1) + revFn (fun i => ⌊cq ξ i⌋) (n + 1) ≠ 0 := by
-    have h1 : 1 < cq ξ (n + 1) := cq_gt_one hξ (by omega)
+    have h1 : 1 < cq ξ (n + 1) := one_lt_cq hξ (by omega)
     have h2 := rev_nonneg hξ (n + 1)
     positivity
   -- rewrite the goal in terms of B, convs, t
@@ -361,26 +290,6 @@ private theorem part_a {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) (hk : 1 ≤ k)
   exact hgoal
 
 
-private theorem cut_eq {ξ : ℝ} (k : ℕ) :
-    (⌊cq ξ k⌋ : ℝ) + revFn (fun i => ⌊cq ξ i⌋) k + Int.fract (cq ξ k) =
-      cq ξ k + revFn (fun i => ⌊cq ξ i⌋) k := by
-  linear_combination Int.floor_add_fract (cq ξ k)
-
-private theorem tendsto_convergent {ξ : ℝ} (hξ : Irrational ξ) :
-    Filter.Tendsto (fun k : ℕ => ((ξ.convergent k : ℚ) : ℝ)) Filter.atTop (𝓝[≠] ξ) := by
-  apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-  · exact (GenContFract.of_convergence ξ).congr (Real.convs_eq_convergent ξ)
-  · exact Filter.Eventually.of_forall fun k heq => hξ ⟨ξ.convergent k, heq⟩
-
-private noncomputable def quality (ξ : ℝ) (q : ℚ) : ℝ :=
-  1 / ((q.den : ℝ) ^ 2 * |(q : ℝ) - ξ|)
-
-private theorem lt_quality_iff {ξ c : ℝ} (hξ : Irrational ξ) (hc : 0 < c) (q : ℚ) :
-    c < quality ξ q ↔ |ξ - q| < 1 / (c * (q.den : ℝ) ^ 2) := by
-  have hdist := abs_pos.mpr (sub_ne_zero.mpr (hξ.ne_rat q))
-  rw [quality, abs_sub_comm (q : ℝ), lt_div_iff₀ (by positivity), lt_div_iff₀ (by positivity)]
-  ring_nf
-
 private theorem quality_convergent {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
     quality ξ (ξ.convergent k) =
       (⌊cq ξ (k + 1)⌋ : ℝ) + revFn (fun i => ⌊cq ξ i⌋) (k + 1) + Int.fract (cq ξ (k + 1)) := by
@@ -388,9 +297,9 @@ private theorem quality_convergent {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
   rw [Nat.add_sub_cancel] at h
   have hpos : 0 < (⌊cq ξ (k + 1)⌋ : ℝ) + revFn (fun i => ⌊cq ξ i⌋) (k + 1) +
       Int.fract (cq ξ (k + 1)) := by
-    have h1 : 1 < cq ξ (k + 1) := cq_gt_one hξ (by omega)
+    have h1 : 1 < cq ξ (k + 1) := one_lt_cq hξ (by omega)
     have h2 := rev_nonneg hξ (k + 1)
-    rw [cut_eq]
+    rw [floor_cq_add_revFn_add_fract]
     linarith [h1, h2]
   have hdenpos : 0 < ((ξ.convergent k).den : ℝ) := by exact_mod_cast (ξ.convergent k).pos
   rw [quality, ← abs_of_pos hpos, ← h, abs_div, abs_pow, abs_neg, abs_one, one_pow, abs_mul,
@@ -507,7 +416,7 @@ private lemma rev_le_one {x : ℝ} (hx : Irrational x) (n : ℕ) :
   | succ n =>
     rw [revFn_succ]
     have h : (1 : ℝ) ≤ (⌊cq x (n+1)⌋ : ℝ) := by
-      exact_mod_cast floor_cq_ge_one hx (by omega : 1 ≤ n+1)
+      exact_mod_cast one_le_floor_cq hx (by omega : 1 ≤ n+1)
     have h₁ := rev_nonneg hx (n+1)
     apply (div_le_iff₀ (by linarith)).mpr; linarith
 
@@ -533,7 +442,7 @@ public theorem badlyApproximable_iff_bounded_partialQuotients {x : ℝ} (hx : Ir
   · rintro ⟨M,hM⟩
     have hM₀ : 1 ≤ M := by
       have ha := hM 0 _ (partDen_eq_s_b (s_eq hx 0)); dsimp at ha
-      have h₁ : (1 : ℝ) ≤ ⌊cq x 1⌋ := by exact_mod_cast floor_cq_ge_one hx (by decide : 1 ≤ 1)
+      have h₁ : (1 : ℝ) ≤ ⌊cq x 1⌋ := by exact_mod_cast one_le_floor_cq hx (by decide : 1 ≤ 1)
       exact h₁.trans ha
     refine ⟨1/(M+2),by positivity,?_⟩; intro r
     have hle : quality x r ≤ M+2 := by

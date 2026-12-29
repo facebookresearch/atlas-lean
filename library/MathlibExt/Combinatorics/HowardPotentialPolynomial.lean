@@ -308,29 +308,6 @@ private theorem howardRsummand_self (n j : ℕ) (hj : j ≤ n) :
   rw [hC]
   ring
 
-private theorem howard_bell_index_set (n k : ℕ) :
-    (Finset.univ.piAntidiag k).filter (fun κ : Fin (n + 1) → ℕ => n = ∑ i, (κ i) * (i.val + 1))
-      = (Fintype.piFinset (fun _ : Fin (n + 1) => Finset.range (n + 1))).filter
-          (fun j => (∑ i, j i = k) ∧ (∑ i, (i.val + 1) * j i = n)) := by
-  ext κ
-  simp only [Finset.mem_filter, Finset.mem_piAntidiag, Fintype.mem_piFinset, Finset.mem_range]
-  constructor
-  · rintro ⟨⟨hsum, _⟩, hn⟩
-    refine ⟨fun i => ?_, hsum, ?_⟩
-    · have hle : κ i ≤ ∑ j, (κ j) * (j.val + 1) := by
-        calc κ i ≤ (κ i) * (i.val + 1) := Nat.le_mul_of_pos_right _ (by omega)
-          _ ≤ ∑ j, (κ j) * (j.val + 1) :=
-              Finset.single_le_sum (f := fun j => κ j * (j.val + 1))
-                (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
-      omega
-    · calc ∑ i, (i.val + 1) * κ i
-            = ∑ i, κ i * (i.val + 1) := Finset.sum_congr rfl (fun i _ => Nat.mul_comm _ _)
-        _ = n := hn.symm
-  · rintro ⟨_, hsum, hn⟩
-    refine ⟨⟨hsum, fun i _ => Finset.mem_univ i⟩, ?_⟩
-    calc n = ∑ i, (i.val + 1) * κ i := hn.symm
-      _ = ∑ i, κ i * (i.val + 1) := Finset.sum_congr rfl (fun i _ => Nat.mul_comm _ _)
-
 private theorem howard_bell_coeff_pow (c : ℕ → Rat) (n k : ℕ) :
     PowerSeries.coeff n ((PowerSeries.mk (fun m => if m = 0 then 0 else c m)) ^ k)
       = (k.factorial : Rat) * ∑ j ∈ (Fintype.piFinset
@@ -376,9 +353,9 @@ private theorem howard_bell_coeff_pow (c : ℕ → Rat) (n k : ℕ) :
     rw [hp, ← nsmul_eq_mul, map_nsmul, PowerSeries.coeff_monomial, nsmul_eq_mul]
   rw [hA, hB]
   simp_rw [mul_ite, mul_zero]
-  rw [← Finset.sum_filter, howard_bell_index_set n k, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro κ hκ
+  rw [← Finset.sum_filter, ← partialBellPolynomial_indexSet_eq_filter_piAntidiag n k,
+    Finset.mul_sum]
+  refine Finset.sum_congr (Finset.filter_congr fun _ _ => and_comm) fun κ hκ => ?_
   rw [Finset.mem_filter, Fintype.mem_piFinset] at hκ
   have hsum : ∑ i, κ i = k := hκ.2.1
   have hspec := Nat.multinomial_spec (Finset.univ : Finset (Fin (n + 1))) κ
@@ -395,17 +372,6 @@ private theorem howard_bell_coeff_pow (c : ℕ → Rat) (n k : ℕ) :
     rw [eq_div_iff hprodne, mul_comm]; exact hspecR
   rw [hmul]; ring
 
-private theorem howard_partialBell_coeff_dvd {n : ℕ} (m : Fin (n + 1) → ℕ)
-    (hm : ∑ i, (i.val + 1) * m i = n) :
-    ∏ i, (m i).factorial * (i.val + 1).factorial ^ m i ∣ n.factorial := by
-  calc ∏ i, (m i).factorial * (i.val + 1).factorial ^ m i
-      ∣ ∏ i, ((i.val + 1) * m i).factorial := Finset.prod_dvd_prod_of_dvd _ _ fun i _ =>
-        Dvd.intro_left (Nat.uniformBell (m i) (i.val + 1)) (by
-          rw [mul_comm (i.val + 1), ← Nat.uniformBell_mul_eq (m i) (Nat.succ_ne_zero i.val)]
-          ring)
-    _ ∣ (∑ i, (i.val + 1) * m i).factorial := Nat.prod_factorial_dvd_factorial_sum _ _
-    _ = n.factorial := by rw [hm]
-
 private theorem howard_bell_summand_eq_partialBellPolynomial (c : ℕ → Rat) (n k : ℕ) :
     (k.factorial : Rat) *
       ∑ j ∈ (Fintype.piFinset (fun _ : Fin (n + 1) => Finset.range (n + 1))).filter
@@ -416,7 +382,7 @@ private theorem howard_bell_summand_eq_partialBellPolynomial (c : ℕ → Rat) (
   rw [partialBellPolynomial, div_mul_eq_mul_div, mul_div_assoc, Finset.sum_div]
   congr 1
   refine Finset.sum_congr (Finset.filter_congr fun _ _ => and_comm) fun j hj => ?_
-  have hdvd := howard_partialBell_coeff_dvd j (Finset.mem_filter.mp hj).2.1
+  have hdvd := prod_factorial_mul_factorial_pow_dvd_factorial j (Finset.mem_filter.mp hj).2.1
   have hP : ((∏ i, (j i).factorial * (i.val + 1).factorial ^ j i : ℕ) : Rat) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.pos_of_dvd_of_pos hdvd n.factorial_pos).ne'
   have hn : (n.factorial : Rat) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero

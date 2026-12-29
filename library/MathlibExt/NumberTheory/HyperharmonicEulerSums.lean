@@ -216,10 +216,13 @@ namespace hyperharmonicEulerSum_duality
 open Finset Filter Polynomial
 open scoped Topology
 
-private noncomputable def rising (z : ℂ) (n : ℕ) : ℂ[X] :=
+/-- The rising factorial of $X+z$ of length $n$, as a polynomial in $X$. -/
+noncomputable def rising (z : ℂ) (n : ℕ) : ℂ[X] :=
   ∏ j ∈ range n, (X + C (z + j))
 
-private lemma harmonic_eq_coeff (z : ℂ) (n k : ℕ) :
+/-- The depth-$k$ generalized hyperharmonic number is the coefficient of $X^k$ in the
+rising factorial of $X+z$ of length $n$, divided by $n!$. -/
+lemma harmonic_eq_coeff (z : ℂ) (n k : ℕ) :
     generalizedHyperharmonic n k z = (rising z n).coeff k / n.factorial := by
   unfold generalizedHyperharmonic rising
   split_ifs with h
@@ -232,7 +235,9 @@ private lemma harmonic_eq_coeff (z : ℂ) (n k : ℕ) :
           smul_eq_mul, mul_one]
 
 -- Normalizing the rising factorial gives a difference whose sum telescopes.
-private noncomputable def boundary (z : ℂ) (b n d : ℕ) : ℂ :=
+/-- The coefficient of $X^d$ in the rising factorial of $X+z$ of length $n$, scaled
+by $b!/(n+b)!$. -/
+noncomputable def boundary (z : ℂ) (b n d : ℕ) : ℂ :=
   (rising z n).coeff d * b.factorial / (n + b).factorial
 
 private lemma boundary_step (z : ℂ) (b n d : ℕ) :
@@ -244,14 +249,17 @@ private lemma boundary_step (z : ℂ) (b n d : ℕ) :
   rw [h, mul_add, coeff_add, coeff_mul_C, Nat.succ_add, Nat.factorial_succ]
   cases d <;> simp [Nat.cast_add, coeff_mul_X, div_eq_mul_inv, mul_inv_rev] <;> ring
 
-private noncomputable def majorant (z : ℂ) (b : ℕ) (ε : ℝ) (n : ℕ) : ℝ :=
+/-- The product of $(|z+j|+ε)/(j+b+1)$ for $0 ≤ j < n$. -/
+noncomputable def majorant (z : ℂ) (b : ℕ) (ε : ℝ) (n : ℕ) : ℝ :=
   ∏ j ∈ range n, ((‖z + j‖ + ε) / (j + b + 1))
 
 private lemma majorant_nonneg (z : ℂ) (b : ℕ) {ε : ℝ} (hε : 0 < ε) (n : ℕ) :
     0 ≤ majorant z b ε n :=
   prod_nonneg fun _ _ => by positivity
 
-private lemma boundary_bound (z : ℂ) (b : ℕ) {ε : ℝ} (hε : 0 < ε) (n d : ℕ) :
+/-- For $ε>0$, the absolute value of the scaled coefficient of degree $d$, times
+$ε^d$, is bounded by the product of $(|z+j|+ε)/(j+b+1)$ for $0 ≤ j < n$. -/
+lemma boundary_bound (z : ℂ) (b : ℕ) {ε : ℝ} (hε : 0 < ε) (n d : ℕ) :
     ‖boundary z b n d‖ * ε ^ d ≤ majorant z b ε n := by
   induction n generalizing d with
   | zero =>
