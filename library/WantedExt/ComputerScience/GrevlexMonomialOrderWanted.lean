@@ -15,7 +15,7 @@ public import Mathlib.RingTheory.GradedAlgebra.Homogeneous.Ideal
 public import Mathlib.RingTheory.Ideal.Quotient.Defs
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.RingTheory.MvPolynomial.MonomialOrder
-public import WantedExt.Algebra.LinearDeterminantalSquarefreeInitialOWR824Problem003Wanted
+public import MathlibExt.Algebra.LinearDeterminantalSquarefreeInitialOWR824Problem003
 
 /-!
 # The graded reverse lexicographic monomial order

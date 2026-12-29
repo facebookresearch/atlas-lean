@@ -16,8 +16,9 @@ and integral posets: for `L = (L_{ij})` with `L_{ij} = ∑_k a_{ijk} t_{ik}`, ev
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.RingTheory.MvPolynomial.MonomialOrder
+public import MathlibExt.Algebra.RowInitial.Matrix
+public import MathlibExt.Algebra.RowInitial.Witness
+import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 @[expose] public section
 
@@ -77,6 +78,37 @@ def concaSquarefreeInitialIdeal : Prop :=
     ∀ (a : Fin m → Fin n → Fin n → K) (mo : MonomialOrder.{0, 0} (Fin m × Fin n)),
       IsRowSquarefree (initialIdeal mo (twoMinorsIdeal (concaMatrix a)))
 
+open RowInitial
+
+/-- Over an infinite field the row-squarefree conclusion only needs linearity within
+each row. There is no restriction on the relative numbers of rows and columns. -/
+theorem rowSquarefree_of_rowLinear {K : Type*} [Field K] [Infinite K] {m n : ℕ}
+    {L : Matrix (Fin m) (Fin n) (MvPolynomial (Fin m × Fin n) K)} (h : RowLinear L)
+    (o : MonomialOrder (Fin m × Fin n)) : IsRowSquarefree (initialIdeal o (twoMinorsIdeal L)) := by
+  let I := twoMinorsIdeal L
+  let S := {s : Fin m × Fin n →₀ ℕ | (∀ i, ∑ j, s (i, j) ≤ 1) ∧
+    ∃ g ∈ I, g ≠ 0 ∧ o.degree g = s}
+  refine ⟨S, fun _ hs => hs.1, le_antisymm (Ideal.span_le.mpr ?_) (Ideal.span_le.mpr ?_)⟩
+  · rintro _ ⟨f, ⟨hf, hn⟩, rfl⟩
+    have fail : ¬∃ u, Feasible L o (o.degree f) (active L o (o.degree f)) u := by
+      rintro ⟨u, hu⟩
+      obtain ⟨B, hb, hm⟩ := exists_substitution h hn hu
+      have hle : I ≤ RingHom.ker (tagged B) := by
+        apply Ideal.span_le.mpr
+        rintro _ ⟨i, r, j, k, rfl⟩
+        exact RingHom.mem_ker.mpr (hm i r j k)
+      exact hb (RingHom.mem_ker.mp (hle hf))
+    have hm : ∀ i r j k, L i j * L r k - L i k * L r j ∈ I :=
+      fun i r j k => Ideal.subset_span ⟨i, r, j, k, rfl⟩
+    obtain ⟨g, hg, hne, hle, hs⟩ := exists_divisor h hm fail
+    have hmem : monomial (o.degree g) (1 : K) ∈ Ideal.span ((fun s => monomial s (1 : K)) '' S) :=
+      Ideal.subset_span ⟨_, ⟨hs, g, hg, hne, rfl⟩, rfl⟩
+    have hmul := Ideal.mul_mem_left _ (monomial (o.degree f - o.degree g) (1 : K)) hmem
+    rw [monomial_mul_monomial, one_mul, tsub_add_cancel_of_le hle] at hmul
+    exact hmul
+  · rintro _ ⟨_, ⟨_, g, hg, hn, rfl⟩, rfl⟩
+    exact Ideal.subset_span ⟨g, ⟨hg, hn⟩, rfl⟩
+
 /--
 Resolved true (for `K` infinite and `m ≤ n`): by Conca, De Negri and Gorla (Main Theorem (4)), the
 ideal of `2`-minors of a row graded matrix of linear forms has a universal Gröbner basis of
@@ -90,6 +122,14 @@ row graded m × n matrix A of linear forms with m ≤ n (entries zero or of degr
 has a universal Gröbner basis of elements of degree ≤ e_1 + ... + e_m; (3): every initial ideal of
 I₂(A) is radical; Section 1 works over an infinite field K, https://arxiv.org/abs/1608.08942.
 -/
-public theorem_wanted concaSquarefreeInitialIdeal_holds : concaSquarefreeInitialIdeal
+public theorem concaSquarefreeInitialIdeal_holds : concaSquarefreeInitialIdeal := by
+  intro K _ _ m n _ a o
+  apply rowSquarefree_of_rowLinear _ o
+  intro i j e he
+  rw [mem_support_iff, concaMatrix, coeff_sum] at he
+  obtain ⟨k, _, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero he
+  refine ⟨k, ?_⟩
+  by_contra h
+  simp [C_mul_X_eq_monomial, coeff_monomial, Ne.symm h] at hk
 
 end MathlibExt.Algebra.LinearDeterminantalSquarefreeInitialOWR824Problem003Wanted
