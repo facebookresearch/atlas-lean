@@ -237,7 +237,8 @@ private theorem ell_le_ell_sub_single_add_deg [IsCurveOver K F] (D : Divisor K F
   · have h0 : ell D = 0 := by rw [ell]; exact finrank_of_infinite_dimensional hfin
     omega
 
-private theorem ell_le_degree_add_ellZero [IsCurveOver K F] {D : Divisor K F}
+/-- **`ℓ(D) ≤ deg D + ℓ(0)` for an effective divisor `D`** on a curve over `K`. -/
+public theorem _root_.AlgebraicCurve.ell_le_degree_add_ellZero [IsCurveOver K F] {D : Divisor K F}
     (hD : ∀ v, 0 ≤ D v) :
     (ell D : ℤ) ≤ Divisor.degree D + ell (0 : Divisor K F) := by
   classical
@@ -762,7 +763,9 @@ section FiniteLSpace
 variable [IsCurveOver K F] [Nonempty (Place K F)]
 
 omit [Nonempty (Place K F)] in
-private theorem finiteDimensional_lSpace [hL0 : FiniteDimensional K (LSpace (0 : Divisor K F))]
+/-- **Riemann-Roch spaces are finite-dimensional** on a curve with `L(0)` finite-dimensional. -/
+public theorem _root_.AlgebraicCurve.finiteDimensional_lSpace
+    [hL0 : FiniteDimensional K (LSpace (0 : Divisor K F))]
     (D : Divisor K F) : FiniteDimensional K (LSpace D) := by
   have h0D : (0 : Divisor K F) ≤ D ⊔ 0 := le_sup_right
   have hDD : D ≤ D ⊔ 0 := le_sup_left
@@ -2289,7 +2292,8 @@ private theorem hasPoleDivisorPackage_of_ratFunc_tower :
 variable [IsCurveOver K F] [Nonempty (Place K F)]
   [FiniteDimensional K (LSpace (0 : Divisor K F))]
 
-private theorem stichtenothGenusExists_of_ratFunc_tower :
+/-- **The genus exists if `dim L(0) < ∞`** for curves with a place, finite separable over `K(t)`. -/
+public theorem _root_.AlgebraicCurve.RationalFunctionField.stichtenothGenusExists_of_ratFunc_tower :
     StichtenothGenusExists K F :=
   stichtenothGenusExists_of_adjoin_x_isFractionRing
     (transcendenceTower K F) (isFractionRing_adjoin_X K)
