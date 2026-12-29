@@ -42,6 +42,7 @@
 - TOPP 70: [Which Yao–Yao cone counts admit a uniform stretch bound?](yao-yao-cone-counts/README.md)
 - [Yao–Yao spanner cone counts](yao-yao-cone-counts/README.md)
 - TOPP 71: [The proposed half-pi dilation bound in convex position](the-proposed-half-pi-dilation-bound-in-convex-position.md)
+- [Delaunay stretch in convex position](delaunay-stretch-in-convex-position/README.md)
 - TOPP 74: [Piercing rectangle families by horizontal and vertical lines](piercing-rectangle-families-by-horizontal-and-vertical-lines.md)
 - [TOPP 75: The proper-crossing conflict graph of a complete geometric graph](proper-crossing-conflict-graph.md)
 - [TOPP 75: A crossing-family lower bound from convex point sets](convex-crossing-family-lower-bound.md)
