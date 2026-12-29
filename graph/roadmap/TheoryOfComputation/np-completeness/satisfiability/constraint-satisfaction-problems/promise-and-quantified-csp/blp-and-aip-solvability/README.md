@@ -14,7 +14,8 @@ Given a finite promise template, can one tell whether a particular relaxation wi
 
 ## From tilings to finite templates
 
-- [Representing bounded-arity minors by a promise template, as a statement](bounded-arity-template.md)
+- [The template of a minion with a bounded left domain](template-of-a-minion.md)
+- [Representing bounded-arity minors by a promise template](bounded-arity-template.md)
 - [Undecidability of tiling the quadrant with an origin constraint, as a statement](seeded-quadrant-tiling.md)
 - [A tile system with no computable quadrant tiling, as a statement](noncomputable-quadrant-tiling.md)
 - [Undecidability for the grid with doubling relations, as a statement](doubling-grid-tiling.md)
