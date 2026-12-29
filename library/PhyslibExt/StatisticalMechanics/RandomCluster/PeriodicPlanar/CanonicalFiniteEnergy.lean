@@ -71,17 +71,8 @@ lemma PeriodicGraph.bufferedRestrictLE_setOpen
     P.bufferedRestrictLE hNm
         (setOpen (Sym2.map (P.bufferedVertexInclLE hNm) e) omega) =
       setOpen e (P.bufferedRestrictLE hNm omega) := by
-  funext x
-  have hinj : Function.Injective
-      (Sym2.map (P.bufferedVertexInclLE hNm)) :=
-    Sym2.map.injective (P.bufferedVertexInclLE hNm).injective
-  by_cases hx : x = e
-  · subst x
-    simp [PeriodicGraph.bufferedRestrictLE]
-  · have hmap : Sym2.map (P.bufferedVertexInclLE hNm) x ≠
-        Sym2.map (P.bufferedVertexInclLE hNm) e := hinj.ne hx
-    unfold PeriodicGraph.bufferedRestrictLE
-    rw [setOpen_of_ne hx, setOpen_of_ne hmap]
+  exact Function.update_comp_eq_of_injective omega
+    (Sym2.map.injective (P.bufferedVertexInclLE hNm).injective) e true
 
 omit [Countable V] in
 lemma PeriodicGraph.bufferedRestrict_setOpen
@@ -91,15 +82,8 @@ lemma PeriodicGraph.bufferedRestrict_setOpen
     P.bufferedRestrict N
         (setOpen (P.edgeIncl (P.bufferedRadius N) e) omega) =
       setOpen e (P.bufferedRestrict N omega) := by
-  funext x
-  have hinj := P.edgeIncl_injective (P.bufferedRadius N)
-  by_cases hx : x = e
-  · subst x
-    simp [PeriodicGraph.bufferedRestrict]
-  · have hmap : P.edgeIncl (P.bufferedRadius N) x ≠
-        P.edgeIncl (P.bufferedRadius N) e := hinj.ne hx
-    unfold PeriodicGraph.bufferedRestrict
-    rw [setOpen_of_ne hx, setOpen_of_ne hmap]
+  exact Function.update_comp_eq_of_injective omega
+    (P.edgeIncl_injective (P.bufferedRadius N)) e true
 
 omit [Countable V] in
 lemma PeriodicGraph.bufferedRestrictLE_setClosed
@@ -109,17 +93,8 @@ lemma PeriodicGraph.bufferedRestrictLE_setClosed
     P.bufferedRestrictLE hNm
         (setClosed (Sym2.map (P.bufferedVertexInclLE hNm) e) omega) =
       setClosed e (P.bufferedRestrictLE hNm omega) := by
-  funext x
-  have hinj : Function.Injective
-      (Sym2.map (P.bufferedVertexInclLE hNm)) :=
-    Sym2.map.injective (P.bufferedVertexInclLE hNm).injective
-  by_cases hx : x = e
-  · subst x
-    simp [PeriodicGraph.bufferedRestrictLE]
-  · have hmap : Sym2.map (P.bufferedVertexInclLE hNm) x ≠
-        Sym2.map (P.bufferedVertexInclLE hNm) e := hinj.ne hx
-    unfold PeriodicGraph.bufferedRestrictLE
-    rw [setClosed_of_ne hx, setClosed_of_ne hmap]
+  exact Function.update_comp_eq_of_injective omega
+    (Sym2.map.injective (P.bufferedVertexInclLE hNm).injective) e false
 
 omit [Countable V] in
 lemma PeriodicGraph.bufferedRestrict_setClosed
@@ -129,17 +104,22 @@ lemma PeriodicGraph.bufferedRestrict_setClosed
     P.bufferedRestrict N
         (setClosed (P.edgeIncl (P.bufferedRadius N) e) omega) =
       setClosed e (P.bufferedRestrict N omega) := by
-  funext x
-  have hinj := P.edgeIncl_injective (P.bufferedRadius N)
-  by_cases hx : x = e
-  · subst x
-    simp [PeriodicGraph.bufferedRestrict]
-  · have hmap : P.edgeIncl (P.bufferedRadius N) x ≠
-        P.edgeIncl (P.bufferedRadius N) e := hinj.ne hx
-    unfold PeriodicGraph.bufferedRestrict
-    rw [setClosed_of_ne hx, setClosed_of_ne hmap]
+  exact Function.update_comp_eq_of_injective omega
+    (P.edgeIncl_injective (P.bufferedRadius N)) e false
 
 /-! ## B. Single-edge bounds in finite volume -/
+
+omit [Countable V] in
+private lemma PeriodicGraph.bufferedRestrictLE_setPattern_singleton
+    (P : PeriodicGraph V) {N m : ℕ} (hNm : N ≤ m)
+    (e : Sym2 (P.BufferedVertex N)) (b : Bool)
+    (omega : ConfigSpace (Sym2 (P.BufferedVertex m))) :
+    P.bufferedRestrictLE hNm
+        (setPattern {Sym2.map (P.bufferedVertexInclLE hNm) e} (fun _ => b) omega) =
+      Function.update (P.bufferedRestrictLE hNm omega) e b := by
+  funext x
+  have hinj := Sym2.map.injective (P.bufferedVertexInclLE hNm).injective
+  simp [PeriodicGraph.bufferedRestrictLE, setPattern, hinj.eq_iff, Function.update_apply]
 
 lemma PeriodicGraph.freeBufferedMeasure_singleOpen_preimage_bound
     (P : PeriodicGraph V) {N m : Nat} (hNm : N <= m)
@@ -151,32 +131,11 @@ lemma PeriodicGraph.freeBufferedMeasure_singleOpen_preimage_bound
           (P.bufferedCylinder N (setOpen e ⁻¹' S)) <=
       (P.freeBufferedMeasure m hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (P.bufferedCylinder N S) := by
-  classical
-  let em := Sym2.map (P.bufferedVertexInclLE hNm) e
-  let T := P.bufferedRestrictLE hNm ⁻¹' S
-  let eta : ConfigSpace ↥({em} : Finset (Sym2 (P.BufferedVertex m))) :=
-    fun _ => true
-  have hset : setPattern ({em} : Finset (Sym2 (P.BufferedVertex m))) eta =
-      setOpen em := by
-    funext omega x
-    by_cases hx : x = em
-    · subst x
-      simp [setPattern, eta]
-    · rw [setPattern_of_not_mem eta (by simpa using hx), setOpen_of_ne hx]
-  have hpre : P.bufferedRestrictLE hNm ⁻¹' (setOpen e ⁻¹' S) =
-      setOpen em ⁻¹' T := by
-    ext omega
-    simp only [Set.mem_preimage, T, em]
-    rw [P.bufferedRestrictLE_setOpen]
-  rw [P.freeBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq),
-    P.freeBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq), hpre]
-  have hbound := cFE_pow_mul_bcPreimage_le_event (P.bufferedGraph m)
-    (⊥ : SimpleGraph (P.BufferedVertex m)) hp hp1 hq
-    ({em} : Finset _) eta T
-  rw [hset] at hbound
-  simpa only [Finset.card_singleton, pow_one, bcProb_bot_eq_fkProb] using hbound
+  have hbound := cFE_pow_mul_bcPreimage_le_event (P.bufferedGraph m) ⊥ hp hp1 hq
+    {Sym2.map (P.bufferedVertexInclLE hNm) e} (fun _ => true) (P.bufferedRestrictLE hNm ⁻¹' S)
+  simpa only [P.freeBufferedMeasure_real_cylinder hNm, Finset.card_singleton, pow_one,
+    bcProb_bot_eq_fkProb, Set.preimage_preimage, P.bufferedRestrictLE_setPattern_singleton,
+    setOpen] using hbound
 
 lemma PeriodicGraph.wiredBufferedMeasure_singleOpen_preimage_bound
     (P : PeriodicGraph V) {N m : Nat} (hNm : N <= m)
@@ -188,33 +147,12 @@ lemma PeriodicGraph.wiredBufferedMeasure_singleOpen_preimage_bound
           (P.bufferedCylinder N (setOpen e ⁻¹' S)) <=
       (P.wiredBufferedMeasure m hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (P.bufferedCylinder N S) := by
-  classical
-  let em := Sym2.map (P.bufferedVertexInclLE hNm) e
-  let T := P.bufferedRestrictLE hNm ⁻¹' S
-  let eta : ConfigSpace ↥({em} : Finset (Sym2 (P.BufferedVertex m))) :=
-    fun _ => true
-  have hset : setPattern ({em} : Finset (Sym2 (P.BufferedVertex m))) eta =
-      setOpen em := by
-    funext omega x
-    by_cases hx : x = em
-    · subst x
-      simp [setPattern, eta]
-    · rw [setPattern_of_not_mem eta (by simpa using hx), setOpen_of_ne hx]
-  have hpre : P.bufferedRestrictLE hNm ⁻¹' (setOpen e ⁻¹' S) =
-      setOpen em ⁻¹' T := by
-    ext omega
-    simp only [Set.mem_preimage, T, em]
-    rw [P.bufferedRestrictLE_setOpen]
-  rw [P.wiredBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq),
-    P.wiredBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq), hpre]
   have hbound := cFE_pow_mul_bcPreimage_le_event (P.bufferedGraph m)
     (Lattice.boundaryCliqueGraph (P.bufferedBoundary m)) hp hp1 hq
-    ({em} : Finset _) eta T
-  rw [hset] at hbound
-  simpa only [Finset.card_singleton, pow_one,
-    bcProb_clique_eq_wiredFkProb] using hbound
+    {Sym2.map (P.bufferedVertexInclLE hNm) e} (fun _ => true) (P.bufferedRestrictLE hNm ⁻¹' S)
+  simpa only [P.wiredBufferedMeasure_real_cylinder hNm, Finset.card_singleton, pow_one,
+    bcProb_clique_eq_wiredFkProb, Set.preimage_preimage, P.bufferedRestrictLE_setPattern_singleton,
+    setOpen] using hbound
 
 /-! ## C. Single-edge bounds in infinite volume -/
 
@@ -272,32 +210,11 @@ lemma PeriodicGraph.freeBufferedMeasure_singleClosed_preimage_bound
           (P.bufferedCylinder N (setClosed e ⁻¹' S)) <=
       (P.freeBufferedMeasure m hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (P.bufferedCylinder N S) := by
-  classical
-  let em := Sym2.map (P.bufferedVertexInclLE hNm) e
-  let T := P.bufferedRestrictLE hNm ⁻¹' S
-  let eta : ConfigSpace ↥({em} : Finset (Sym2 (P.BufferedVertex m))) :=
-    fun _ => false
-  have hset : setPattern ({em} : Finset (Sym2 (P.BufferedVertex m))) eta =
-      setClosed em := by
-    funext omega x
-    by_cases hx : x = em
-    · subst x
-      simp [setPattern, eta]
-    · rw [setPattern_of_not_mem eta (by simpa using hx), setClosed_of_ne hx]
-  have hpre : P.bufferedRestrictLE hNm ⁻¹' (setClosed e ⁻¹' S) =
-      setClosed em ⁻¹' T := by
-    ext omega
-    simp only [Set.mem_preimage, T, em]
-    rw [P.bufferedRestrictLE_setClosed]
-  rw [P.freeBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq),
-    P.freeBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq), hpre]
-  have hbound := cFE_pow_mul_bcPreimage_le_event (P.bufferedGraph m)
-    (⊥ : SimpleGraph (P.BufferedVertex m)) hp hp1 hq
-    ({em} : Finset _) eta T
-  rw [hset] at hbound
-  simpa only [Finset.card_singleton, pow_one, bcProb_bot_eq_fkProb] using hbound
+  have hbound := cFE_pow_mul_bcPreimage_le_event (P.bufferedGraph m) ⊥ hp hp1 hq
+    {Sym2.map (P.bufferedVertexInclLE hNm) e} (fun _ => false) (P.bufferedRestrictLE hNm ⁻¹' S)
+  simpa only [P.freeBufferedMeasure_real_cylinder hNm, Finset.card_singleton, pow_one,
+    bcProb_bot_eq_fkProb, Set.preimage_preimage, P.bufferedRestrictLE_setPattern_singleton,
+    setClosed] using hbound
 
 lemma PeriodicGraph.freeBufferedInfiniteVolume_singleClosed_cylinder_bound
     (P : PeriodicGraph V) (N : Nat)
@@ -319,6 +236,19 @@ lemma PeriodicGraph.freeBufferedInfiniteVolume_singleClosed_cylinder_bound
   filter_upwards [eventually_ge_atTop N] with m hm
   exact P.freeBufferedMeasure_singleClosed_preimage_bound hm hp hp1 hq e S
 
+omit [Countable V] in
+private lemma PeriodicGraph.exists_bufferedCylinder_with_edge
+    (P : PeriodicGraph V) (e : Sym2 V) {C : Set (ConfigSpace (Sym2 V))}
+    (hC : C ∈ measurableCylinders (fun _ : Sym2 V => Bool)) :
+    ∃ (N : ℕ) (eb : Sym2 (P.BufferedVertex N)) (T : Set (ConfigSpace (Sym2 (P.BufferedVertex N)))),
+      P.edgeIncl (P.bufferedRadius N) eb = e ∧ P.bufferedCylinder N T = C := by
+  rw [mem_measurableCylinders] at hC
+  obtain ⟨s, S, _, rfl⟩ := hC
+  obtain ⟨N, hN⟩ := P.exists_bufferedLevel_edges (insert e s)
+  obtain ⟨eb, hebe⟩ := hN e (Finset.mem_insert_self e s)
+  exact ⟨N, eb, _, hebe, (P.fullCylinder_eq_bufferedCylinder N s S
+    (fun x hx => hN x (Finset.mem_insert_of_mem hx))).symm⟩
+
 lemma PeriodicGraph.freeBufferedInfiniteVolume_singleOpen_fullCylinder_bound
     (P : PeriodicGraph V) {p q : Real}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 <= q)
@@ -328,27 +258,9 @@ lemma PeriodicGraph.freeBufferedInfiniteVolume_singleOpen_fullCylinder_bound
         (P.freeBufferedInfiniteVolume hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
           (setOpen e ⁻¹' C) <=
       (P.freeBufferedInfiniteVolume hp hp1 (zero_lt_one.trans_le hq) : Measure _).real C := by
-  rw [mem_measurableCylinders] at hC
-  obtain ⟨s, S, _, rfl⟩ := hC
-  obtain ⟨N, hN⟩ := P.exists_bufferedLevel_edges (insert e s)
-  obtain ⟨eb, hebe⟩ := hN e (Finset.mem_insert_self e s)
-  have hsrange : ∀ x ∈ s,
-      x ∈ Set.range (P.edgeIncl (P.bufferedRadius N)) := by
-    intro x hx
-    exact hN x (Finset.mem_insert_of_mem hx)
-  let T := P.extendEdge (P.bufferedRadius N) ⁻¹' cylinder s S
-  have hCeq : cylinder s S = P.bufferedCylinder N T :=
-    P.fullCylinder_eq_bufferedCylinder N s S hsrange
-  have hpre : setOpen e ⁻¹' cylinder s S =
-      P.bufferedCylinder N (setOpen eb ⁻¹' T) := by
-    ext omega
-    simp only [Set.mem_preimage, PeriodicGraph.bufferedCylinder]
-    rw [hCeq]
-    change P.bufferedRestrict N (setOpen e omega) ∈ T ↔
-      setOpen eb (P.bufferedRestrict N omega) ∈ T
-    rw [← hebe, P.bufferedRestrict_setOpen]
-  rw [hpre, hCeq]
-  exact P.freeBufferedInfiniteVolume_singleOpen_cylinder_bound N hp hp1 hq eb T
+  obtain ⟨N, eb, T, rfl, rfl⟩ := P.exists_bufferedCylinder_with_edge e hC
+  simpa only [PeriodicGraph.bufferedCylinder, Set.preimage_preimage, P.bufferedRestrict_setOpen]
+    using P.freeBufferedInfiniteVolume_singleOpen_cylinder_bound N hp hp1 hq eb T
 
 lemma PeriodicGraph.wiredBufferedInfiniteVolume_singleOpen_fullCylinder_bound
     (P : PeriodicGraph V) {p q : Real}
@@ -360,28 +272,9 @@ lemma PeriodicGraph.wiredBufferedInfiniteVolume_singleOpen_fullCylinder_bound
           (zero_lt_one.trans_le hq) : Measure _).real (setOpen e ⁻¹' C) <=
       (P.wiredBufferedInfiniteVolume hp hp1
         (zero_lt_one.trans_le hq) : Measure _).real C := by
-  rw [mem_measurableCylinders] at hC
-  obtain ⟨s, S, _, rfl⟩ := hC
-  obtain ⟨N, hN⟩ := P.exists_bufferedLevel_edges (insert e s)
-  obtain ⟨eb, hebe⟩ := hN e (Finset.mem_insert_self e s)
-  have hsrange : ∀ x ∈ s,
-      x ∈ Set.range (P.edgeIncl (P.bufferedRadius N)) := by
-    intro x hx
-    exact hN x (Finset.mem_insert_of_mem hx)
-  let T := P.extendEdge (P.bufferedRadius N) ⁻¹' cylinder s S
-  have hCeq : cylinder s S = P.bufferedCylinder N T :=
-    P.fullCylinder_eq_bufferedCylinder N s S hsrange
-  have hpre : setOpen e ⁻¹' cylinder s S =
-      P.bufferedCylinder N (setOpen eb ⁻¹' T) := by
-    ext omega
-    simp only [Set.mem_preimage, PeriodicGraph.bufferedCylinder]
-    rw [hCeq]
-    change P.bufferedRestrict N (setOpen e omega) ∈ T ↔
-      setOpen eb (P.bufferedRestrict N omega) ∈ T
-    rw [← hebe, P.bufferedRestrict_setOpen]
-  rw [hpre, hCeq]
-  exact P.wiredBufferedInfiniteVolume_singleOpen_cylinder_bound
-    N hp hp1 hq eb T
+  obtain ⟨N, eb, T, rfl, rfl⟩ := P.exists_bufferedCylinder_with_edge e hC
+  simpa only [PeriodicGraph.bufferedCylinder, Set.preimage_preimage, P.bufferedRestrict_setOpen]
+    using P.wiredBufferedInfiniteVolume_singleOpen_cylinder_bound N hp hp1 hq eb T
 
 lemma PeriodicGraph.freeBufferedInfiniteVolume_singleClosed_fullCylinder_bound
     (P : PeriodicGraph V) {p q : Real}
@@ -392,27 +285,9 @@ lemma PeriodicGraph.freeBufferedInfiniteVolume_singleClosed_fullCylinder_bound
         (P.freeBufferedInfiniteVolume hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
           (setClosed e ⁻¹' C) <=
       (P.freeBufferedInfiniteVolume hp hp1 (zero_lt_one.trans_le hq) : Measure _).real C := by
-  rw [mem_measurableCylinders] at hC
-  obtain ⟨s, S, _, rfl⟩ := hC
-  obtain ⟨N, hN⟩ := P.exists_bufferedLevel_edges (insert e s)
-  obtain ⟨eb, hebe⟩ := hN e (Finset.mem_insert_self e s)
-  have hsrange : ∀ x ∈ s,
-      x ∈ Set.range (P.edgeIncl (P.bufferedRadius N)) := by
-    intro x hx
-    exact hN x (Finset.mem_insert_of_mem hx)
-  let T := P.extendEdge (P.bufferedRadius N) ⁻¹' cylinder s S
-  have hCeq : cylinder s S = P.bufferedCylinder N T :=
-    P.fullCylinder_eq_bufferedCylinder N s S hsrange
-  have hpre : setClosed e ⁻¹' cylinder s S =
-      P.bufferedCylinder N (setClosed eb ⁻¹' T) := by
-    ext omega
-    simp only [Set.mem_preimage, PeriodicGraph.bufferedCylinder]
-    rw [hCeq]
-    change P.bufferedRestrict N (setClosed e omega) ∈ T ↔
-      setClosed eb (P.bufferedRestrict N omega) ∈ T
-    rw [← hebe, P.bufferedRestrict_setClosed]
-  rw [hpre, hCeq]
-  exact P.freeBufferedInfiniteVolume_singleClosed_cylinder_bound N hp hp1 hq eb T
+  obtain ⟨N, eb, T, rfl, rfl⟩ := P.exists_bufferedCylinder_with_edge e hC
+  simpa only [PeriodicGraph.bufferedCylinder, Set.preimage_preimage, P.bufferedRestrict_setClosed]
+    using P.freeBufferedInfiniteVolume_singleClosed_cylinder_bound N hp hp1 hq eb T
 
 /-! ## D. Absolute continuity and finite energy -/
 
