@@ -111,19 +111,6 @@ def_wanted resolved_native_exterior_form_comparison (k : Type u) [CommRing k] [A
     (E : ModuleExteriorSquare (coefficientCategory N (Q.functor.obj A)) PUnit.unit T unit unit_eq B P.module)
     (W : NormalizedFormWedge (D.forms A)) : ResolvedExteriorFormComparison N D A P T unit unit_eq B E W
 
-/-- Prove the actual generator-normalized QA exterior comparison, separately from its constructor. -/
-theorem_wanted resolved_native_exterior_form_comparison_quasiIso
-    (k : Type u) [CommRing k] [Algebra ℚ k]
-    (Q : AlgebraReplacementFunctor k) (N : ShuffleAlgebraFunctor k) (D : AffineDRSystem Q)
-    (A : SAlg k) (P : ResolvedCotangentModule N D A)
-    (T : DerivedTensorModel (coefficientCategory N (Q.functor.obj A)) PUnit.unit)
-    (unit : DGDerivedModules k (coefficientCategory N (Q.functor.obj A)))
-    (unit_eq : unit.obj = regularModule (coefficientCategory N (Q.functor.obj A)) PUnit.unit)
-    (B : CoherenceModel (coefficientCategory N (Q.functor.obj A)) PUnit.unit T unit unit_eq)
-    (E : ModuleExteriorSquare (coefficientCategory N (Q.functor.obj A)) PUnit.unit T unit unit_eq B P.module)
-    (W : NormalizedFormWedge (D.forms A)) (C : ResolvedExteriorFormComparison N D A P T unit unit_eq B E W) :
-    QuasiIso C.map
-
 /-- Choose coupled source models, the full DG splitting transpose and the entire localized injective cone. -/
 def_wanted coherent_native_global_exterior_sources (k : Type u) [CommRing k] [Algebra ℚ k]
     [IsNoetherianRing k] (Q : AlgebraReplacementFunctor k) (D : AffineDRSystem Q)

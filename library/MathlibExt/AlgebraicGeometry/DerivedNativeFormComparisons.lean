@@ -21,8 +21,10 @@ tensor quotient and rational skew projector are the native ones.
 
 The affine weight comparison below is computed from the original QA
 weight isomorphism and the native shifts. No arbitrary affine cotangent
-identification or de Rham map is introduced. The constructors and the
-quasi-isomorphism of these computed comparisons remain direct Wanted work.
+identification or de Rham map is introduced. For a commutative ℚ-algebra
+base, the theorem `resolved_native_exterior_form_comparison_quasiIso` in
+`ResolvedNativeExteriorComparison` applies to every instance of
+`ResolvedExteriorFormComparison`. Constructing that comparison is separate.
 
 Sources: PTVV arXiv:1111.3209v4, Section 1.1 and Proposition 1.14;
 HAG II arXiv:math/0404373v7, Section 1.4.1. Native exterior-algebra,
