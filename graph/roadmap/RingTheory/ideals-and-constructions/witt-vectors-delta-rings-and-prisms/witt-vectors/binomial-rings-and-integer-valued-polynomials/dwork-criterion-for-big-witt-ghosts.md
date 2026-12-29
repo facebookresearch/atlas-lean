@@ -12,12 +12,12 @@ Both $p$ and $m/p$ belong to $T$ by divisor-closure.
 
 ## Depends on
 
-- [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
+- [Big Witt vectors and their ghost components](big-witt-vectors-and-ghost-components.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 
 ## Proof depends on
 
-- [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
+- [Big Witt vectors and their ghost components](big-witt-vectors-and-ghost-components.md)
 
 ## Proof outline
 
@@ -29,7 +29,7 @@ $$
 
 for any $a_e\in A$: the exponent $m/(pe)$ has valuation $v_p(m)-v_p(e)-1$, and the factor $e$ supplies the remaining power of $p$. For $e\mid m$ with $e\nmid m/p$, the coefficient $e$ is divisible by $p^{v_p(m)}$. Applying these two facts to the ghost sums proves the required congruence for $x=w(a)$.
 
-Conversely, choose the Witt coordinates in order of increasing index. If the previously chosen coordinates give the prescribed ghosts at the proper divisors of $m$, the same term comparison shows that $x_m-\sum_{e\mid m,\ e<m}e a_e^{m/e}$ belongs to $p^{v_p(m)}A$ for each prime $p\mid m$. These ideals are pairwise comaximal, so their intersection is their product $mA$. Choose $a_m$ whose multiple by $m$ equals the difference. At $m=1$, the proper-divisor sum is empty and $a_1=x_1$.
+Conversely, choose the Witt coordinates in order of increasing index. If the previously chosen coordinates give the prescribed ghosts at the proper divisors of $m$, the same term comparison shows that $x_m-\sum_{e\mid m,\ e < m}e a_e^{m/e}$ belongs to $p^{v_p(m)}A$ for each prime $p\mid m$. These ideals are pairwise comaximal, so their intersection is their product $mA$. Choose $a_m$ whose multiple by $m$ equals the difference. At $m=1$, the proper-divisor sum is empty and $a_1=x_1$.
 
 ## Sources
 

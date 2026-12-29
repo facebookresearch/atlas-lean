@@ -28,6 +28,7 @@ A classical binomial ring is a commutative ring $A$ with identity whose additive
 
 ## The big Witt construction
 
+- [Big Witt vectors and their ghost components](big-witt-vectors-and-ghost-components.md)
 - [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
 - [Frobenius maps shift the big Witt ghost indices](frobenius-maps-for-big-witt-vectors.md)
 - [The simultaneous Frobenius fixed ring is right adjoint to binomial-ring inclusion](frobenius-fixed-witt-vectors.md)

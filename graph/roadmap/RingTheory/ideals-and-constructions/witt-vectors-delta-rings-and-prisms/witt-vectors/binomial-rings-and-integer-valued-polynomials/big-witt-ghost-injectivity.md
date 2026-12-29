@@ -4,13 +4,13 @@ Let $T$ be a divisor-closed subset of the positive integers, possibly empty, and
 
 ## Depends on
 
-- [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
+- [Big Witt vectors and their ghost components](big-witt-vectors-and-ghost-components.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Torsion-free abelian group](../../../../../GroupTheory/abelian-groups/direct-sum-cancellation-for-torsion-free-abelian/is-torsion-free-add-group.md)
 
 ## Proof depends on
 
-- [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
+- [Big Witt vectors and their ghost components](big-witt-vectors-and-ghost-components.md)
 - [Torsion-free abelian group](../../../../../GroupTheory/abelian-groups/direct-sum-cancellation-for-torsion-free-abelian/is-torsion-free-add-group.md)
 
 ## Proof outline
