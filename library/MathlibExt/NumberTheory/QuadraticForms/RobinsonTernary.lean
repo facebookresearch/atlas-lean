@@ -1168,6 +1168,35 @@ private theorem half_coprime {m : ℕ} (hm : Odd m) : ((m + 1) / 2).Coprime m :=
     have : (m + 1) / 2 * 2 = m + 1 := by obtain ⟨k, rfl⟩ := hm; omega
     rw [this, Nat.ModEq, Nat.add_mod_left])
 
+/-- Doubling the chosen residue of `r` recovers `p` modulo both `|m|` and `m`. -/
+private theorem two_mul_modEq_of_half {m : ℤ} {n p r : ℕ} (hn : Odd n) (habs : m.natAbs = n)
+    (hr : r ≡ p * ((n + 1) / 2) [MOD n]) :
+    (2 * r : ℤ) ≡ p [ZMOD n] ∧ (2 * r : ℤ) ≡ p [ZMOD m] := by
+  have h : 2 * r ≡ p [MOD n] := by
+    refine (hr.mul_left 2).trans ?_
+    have hd : 2 * ((n + 1) / 2) = n + 1 := by obtain ⟨k, rfl⟩ := hn; omega
+    rw [mul_left_comm, hd, mul_add, mul_one, Nat.ModEq, Nat.mul_add_mod_self_right]
+  have hz := Int.natCast_modEq_iff.mpr h
+  push_cast at hz
+  refine ⟨hz, ?_⟩
+  rw [Int.modEq_iff_dvd] at hz ⊢
+  exact Int.natAbs_dvd.mp (habs ▸ hz)
+
+/-- Recover the Jacobi symbol of `r` from the residue of `2 r` modulo an odd `n`. -/
+private theorem jacobiSym_of_two_mul {n r : ℕ} {a : ℤ} (hn : Odd n)
+    (h : (2 * r : ℤ) ≡ a [ZMOD n]) :
+    jacobiSym r n = ZMod.χ₈ (n : ZMod 8) * jacobiSym a n := by
+  have hcop : Int.gcd (2 : ℕ) n = 1 := by
+    rw [Int.gcd_natCast_natCast]; exact Nat.coprime_two_left.mpr hn
+  rw [← jacobiSym.at_two hn, ← jacobiSym.mod_left' h.eq, jacobiSym.mul_left, ← mul_assoc,
+    ← sq, jacobiSym.sq_one (by exact_mod_cast hcop), one_mul]
+
+/-- A quadratic residue modulo an odd prime `r` is also a square modulo `2 r`. -/
+private theorem exists_sq_modEq_two_mul {r : ℕ} [hr : Fact r.Prime] {a : ℤ} (ho : Odd r)
+    (h : legendreSym r a = 1) : ∃ x : ℤ, x ^ 2 ≡ a [ZMOD 2 * r] :=
+  exists_sq_modEq_mul (Int.isCoprime_two_left.mpr (by exact_mod_cast ho))
+    (exists_sq_modEq_two _) (exists_sq_modEq_of_legendreSym_eq_one h)
+
 /-- Case `p ∤ m₀`, `m₀ ≡ 3 (mod 4)`: the auxiliary number is `2 r`. -/
 private theorem lemma_one_if_A2 {p : ℕ} [hpf : Fact p.Prime] (hp : p % 4 = 3) {m₀ : ℤ}
     {m₁ : ℕ} (hm₀ : Squarefree m₀) (hpm : ¬(p : ℤ) ∣ m₀) (hm₁ : Odd m₁)
@@ -1210,19 +1239,7 @@ private theorem lemma_one_if_A2 {p : ℕ} [hpf : Fact p.Prime] (hp : p % 4 = 3) 
       linear_combination m₀ * this
     rw [h3] at h2
     exact h2.trans (Int.modEq_iff_dvd.mpr ⟨-m₀, by ring⟩)
-  have h2rm : 2 * r ≡ p [MOD m₁] := by
-    have h2 := hrm.mul_left 2
-    have h3 : 2 * (p * ((m₁ + 1) / 2)) = p + m₁ * p := by
-      have : 2 * ((m₁ + 1) / 2) = m₁ + 1 := by obtain ⟨k, rfl⟩ := hm₁; omega
-      calc 2 * (p * ((m₁ + 1) / 2)) = p * (2 * ((m₁ + 1) / 2)) := by ring
-        _ = p + m₁ * p := by rw [this]; ring
-    rw [h3] at h2
-    exact h2.trans (by rw [Nat.ModEq, Nat.add_mul_mod_self_left])
-  have h2rm₀ : (2 * r : ℤ) ≡ p [ZMOD m₀] := by
-    have h1 := Int.natCast_modEq_iff.mpr h2rm
-    push_cast at h1
-    rw [Int.modEq_iff_dvd] at h1 ⊢
-    exact Int.natAbs_dvd.mp (habs ▸ h1)
+  obtain ⟨h2rm, h2rm₀⟩ := two_mul_modEq_of_half hm₁ habs hrm
   -- `2 r` is represented by `X ^ 2 + Y ^ 2`
   obtain ⟨x, y, z, hz, hxyz⟩ := exists_norm_two hr hr4
   -- `2 r` is represented by `m₀ U ^ 2 + p V ^ 2`
@@ -1236,28 +1253,9 @@ private theorem lemma_one_if_A2 {p : ℕ} [hpf : Fact p.Prime] (hp : p % 4 = 3) 
     (IsCoprime.mul_right (Int.isCoprime_two_right.mpr hm₀odd) hrm₀)
     (fun x y h => eq_zero_of_mul_sq_eq_mul_sq (ℓ := p) (c := -m₀) (c' := 1)
       (fun h' => hpm (dvd_neg.mp h')) (not_dvd_unit (Or.inl rfl)) (by linear_combination -h))
-    (exists_sq_modEq_mul (Int.isCoprime_two_left.mpr (by exact_mod_cast hrodd))
-      (exists_sq_modEq_two _) (exists_sq_modEq_of_legendreSym_eq_one (by
-        have hJm : jacobiSym r m₁ = ZMod.χ₈ (m₁ : ZMod 8) * jacobiSym p m₁ := by
-          have h1 := jacobiSym_congr_left h2rm
-          rw [Nat.cast_mul, jacobiSym.mul_left, Nat.cast_ofNat, jacobiSym.at_two hm₁] at h1
-          rw [← h1, ← mul_assoc, ← sq]
-          have : ZMod.χ₈ (m₁ : ZMod 8) ^ 2 = 1 := by
-            rw [ZMod.χ₈_nat_mod_eight]
-            rcases Nat.odd_mod_four_iff.mp (Nat.odd_iff.mp hm₁) with h | h <;>
-              rcases (by omega : m₁ % 8 = 1 ∨ m₁ % 8 = 3 ∨ m₁ % 8 = 5 ∨ m₁ % 8 = 7) with
-                h' | h' | h' | h' <;> rw [h'] <;> decide
-          rw [this, one_mul]
-        have hJp : jacobiSym r p = ZMod.χ₈ (p : ZMod 8) * jacobiSym m₀ p := by
-          have h1 : jacobiSym (2 * r : ℤ) p = jacobiSym m₀ p := by
-            rw [jacobiSym.mod_left, show (2 * r : ℤ) % p = m₀ % p from h2rp,
-              ← jacobiSym.mod_left]
-          rw [jacobiSym.mul_left, jacobiSym.at_two hpodd] at h1
-          rw [← h1, ← mul_assoc, ← sq]
-          have : ZMod.χ₈ (p : ZMod 8) ^ 2 = 1 := by
-            rw [ZMod.χ₈_nat_mod_eight]
-            rcases (by omega : p % 8 = 3 ∨ p % 8 = 7) with h' | h' <;> rw [h'] <;> decide
-          rw [this, one_mul]
+    (exists_sq_modEq_two_mul hrodd (by
+        have hJm := jacobiSym_of_two_mul hm₁ h2rm
+        have hJp := jacobiSym_of_two_mul hpodd h2rp
         have hsq : jacobiSym m₁ p ^ 2 = 1 :=
           jacobiSym.sq_one (by rw [Int.gcd_natCast_natCast]; exact hpm₁.symm)
         have hχ : ZMod.χ₈ (m₁ : ZMod 8) * ZMod.χ₈ (p : ZMod 8) = -1 := by
@@ -1278,7 +1276,7 @@ private theorem lemma_one_if_A2 {p : ℕ} [hpf : Fact p.Prime] (hp : p % 4 = 3) 
           jacobiSym.quadratic_reciprocity_one_mod_four' hpodd hr4, hJm, hJp]
         have h1 : ZMod.χ₄ ((1 : ℕ) : ZMod 4) = 1 := by decide
         rw [h1]
-        linear_combination (ZMod.χ₈ (m₁ : ZMod 8) * ZMod.χ₈ (p : ZMod 8)) * hsign - hχ)))
+        linear_combination (ZMod.χ₈ (m₁ : ZMod 8) * ZMod.χ₈ (p : ZMod 8)) * hsign - hχ))
     ⟨m₀, by
       calc m₀ ^ 2 = m₀ * m₀ := sq _
         _ ≡ m₀ * (2 * r) [ZMOD p] := h2rp.symm.mul_left _⟩
@@ -1441,19 +1439,7 @@ private theorem lemma_one_if_B2 {p : ℕ} [hpf : Fact p.Prime] (hp : p % 4 = 3) 
     omega
   have hrodd : Odd r := Nat.odd_iff.mpr (by omega)
   have hpr : p ≠ r := by omega
-  have h2rm : 2 * r ≡ p [MOD m₁] := by
-    have h2 := hrm.mul_left 2
-    have h3 : 2 * (p * ((m₁ + 1) / 2)) = p + m₁ * p := by
-      have : 2 * ((m₁ + 1) / 2) = m₁ + 1 := by obtain ⟨k, rfl⟩ := hm₁; omega
-      calc 2 * (p * ((m₁ + 1) / 2)) = p * (2 * ((m₁ + 1) / 2)) := by ring
-        _ = p + m₁ * p := by rw [this]; ring
-    rw [h3] at h2
-    exact h2.trans (by rw [Nat.ModEq, Nat.add_mul_mod_self_left])
-  have h2rm' : (2 * r : ℤ) ≡ p [ZMOD m'] := by
-    have h1 := Int.natCast_modEq_iff.mpr h2rm
-    push_cast at h1
-    rw [Int.modEq_iff_dvd] at h1 ⊢
-    exact Int.natAbs_dvd.mp (habs ▸ h1)
+  obtain ⟨h2rm, h2rm'⟩ := two_mul_modEq_of_half hm₁ habs hrm
   have hp2r : IsCoprime (p : ℤ) (2 * r) :=
     IsCoprime.mul_right (Int.isCoprime_two_right.mpr (by exact_mod_cast hpodd))
       (Nat.Coprime.isCoprime ((Nat.coprime_primes hpp hr).mpr hpr))
@@ -1470,17 +1456,8 @@ private theorem lemma_one_if_B2 {p : ℕ} [hpf : Fact p.Prime] (hp : p % 4 = 3) 
         rw [mul_one, neg_eq_neg_one_mul, legendreSym.mul,
           legendreSym_neg_one_of_mod_four_eq_three hp, hJ]
         norm_num))
-      (exists_sq_modEq_mul (Int.isCoprime_two_left.mpr (by exact_mod_cast hrodd))
-        (exists_sq_modEq_two _) (exists_sq_modEq_of_legendreSym_eq_one (by
-          have hJm : jacobiSym r m₁ = ZMod.χ₈ (m₁ : ZMod 8) * jacobiSym p m₁ := by
-            have h1 := jacobiSym_congr_left h2rm
-            rw [Nat.cast_mul, jacobiSym.mul_left, Nat.cast_ofNat, jacobiSym.at_two hm₁] at h1
-            rw [← h1, ← mul_assoc, ← sq]
-            have : ZMod.χ₈ (m₁ : ZMod 8) ^ 2 = 1 := by
-              rw [ZMod.χ₈_nat_mod_eight]
-              rcases (by omega : m₁ % 8 = 1 ∨ m₁ % 8 = 3 ∨ m₁ % 8 = 5 ∨ m₁ % 8 = 7) with
-                h' | h' | h' | h' <;> rw [h'] <;> decide
-            rw [this, one_mul]
+      (exists_sq_modEq_two_mul hrodd (by
+          have hJm := jacobiSym_of_two_mul hm₁ h2rm
           have hfin : ZMod.χ₈ (m₁ : ZMod 8) * jacobiSym p m₁ = 1 := by
             rw [jacobiSym_recip_three hp hm₁]
             rw [jacobiSym_eq_sign_natAbs (m := m') hp, habs] at hJ'
@@ -1497,7 +1474,7 @@ private theorem lemma_one_if_B2 {p : ℕ} [hpf : Fact p.Prime] (hp : p % 4 = 3) 
           rw [mul_one, jacobiSym.legendreSym.to_jacobiSym, neg_eq_neg_one_mul, jacobiSym.mul_left,
             jacobiSym.at_neg_one hrodd, ZMod.χ₄_nat_mod_four, hr4, jacobiSym_eq_natAbs hr4, habs,
             jacobiSym.quadratic_reciprocity_one_mod_four' hm₁ hr4, hJm, hfin]
-          decide))))
+          decide)))
     ⟨0, Int.modEq_one⟩
     ⟨p, by
       calc (p : ℤ) ^ 2 = p * p := sq _
@@ -1694,6 +1671,46 @@ private theorem exists_norm_eq {q r : ℕ} [hq : Fact q.Prime] [hr : Fact r.Prim
     ⟨1, by simpa using hrq.symm⟩ ⟨0, Int.modEq_one⟩
   exact ⟨x, y, z, hz, by simpa using h⟩
 
+/-- The modulus `4 |k|` used to choose the auxiliary prime is coprime to both odd primes. -/
+private theorem coprime_aux_moduli {p q : ℕ} [hpf : Fact p.Prime] [hqf : Fact q.Prime]
+    {k : ℤ} (hp : p % 4 = 1) (hq : q ≠ 2) (hpk : ¬(p : ℤ) ∣ k) (hqk : ¬(q : ℤ) ∣ k) :
+    (4 * k.natAbs).Coprime p ∧ (4 * k.natAbs).Coprime q :=
+  ⟨coprime_four_mul hpf.out (by omega) (fun h => hpk (Int.natCast_dvd.mpr h)),
+    coprime_four_mul hqf.out hq (fun h => hqk (Int.natCast_dvd.mpr h))⟩
+
+/-- For `d = 1` or `q`, the residue `p d` modulo `4 |k|` gives `r ≡ d (mod 4)` and
+`r ≡ p d (mod k)`. Together with `r ≡ 1 (mod q)` this gives a norm representation. -/
+private theorem aux_prime_norm {p q r d : ℕ} [hqf : Fact q.Prime] [hr : Fact r.Prime]
+    {k : ℤ} (hp : p % 4 = 1) (hq : q ≠ 2) (hd : d = 1 ∨ d = q) (hqr : q < r)
+    (hr₁ : (r : ℤ) ≡ p * d [ZMOD (4 * k.natAbs : ℕ)]) (hr₃ : (r : ℤ) ≡ 1 [ZMOD q]) :
+    Odd r ∧ r % 4 = d % 4 ∧ (r : ℤ) ≡ p * d [ZMOD k] ∧ legendreSym r (-q) = 1 ∧
+      ∃ x y z : ℤ, z ≠ 0 ∧ x ^ 2 + q * y ^ 2 = r * z ^ 2 := by
+  have hr2 : r ≠ 2 := (hqf.out.two_le.trans_lt hqr).ne'
+  have hr4 : r % 4 = d % 4 := by
+    have h : (r : ℤ) ≡ p * d [ZMOD 4] := hr₁.of_dvd (by push_cast; exact dvd_mul_right 4 _)
+    have hp4 : (p : ℤ) ≡ 1 [ZMOD 4] := by unfold Int.ModEq; omega
+    have h' := (h.trans (hp4.mul_right d)).eq
+    rw [one_mul] at h'
+    omega
+  have hneg := legendreSym_neg_eq_one hq hr2 hr₃ (by rcases hd with rfl | rfl <;> omega)
+  exact ⟨hr.out.odd_of_ne_two hr2, hr4,
+    hr₁.of_dvd (by push_cast; exact Dvd.dvd.mul_left ((dvd_abs k k).mpr dvd_rfl) 4),
+    hneg, exists_norm_eq hqr.ne hr₃ hneg⟩
+
+/-- For `r ≡ p q (mod 4 |k|)` the symbol at `r` factors into the symbols at `p` and `q`. -/
+private theorem legendreSym_aux_mul {p q r : ℕ} [hpf : Fact p.Prime] [hqf : Fact q.Prime]
+    [hr : Fact r.Prime] {k : ℤ} (hp : p % 4 = 1) (hq : q ≠ 2) (hro : Odd r)
+    (hr₁ : (r : ℤ) ≡ p * q [ZMOD (4 * k.natAbs : ℕ)]) :
+    legendreSym r k = legendreSym p k * legendreSym q k := by
+  have hpo := hpf.out.odd_of_ne_two (by omega)
+  have hqo := hqf.out.odd_of_ne_two hq
+  have : NeZero p := ⟨hpf.out.ne_zero⟩
+  have : NeZero q := ⟨hqf.out.ne_zero⟩
+  rw [jacobiSym.legendreSym.to_jacobiSym r k,
+    jacobiSym_congr_right (c := p * q) hro (hpo.mul hqo) (by push_cast at hr₁ ⊢; exact hr₁),
+    jacobiSym.mul_right, ← jacobiSym.legendreSym.to_jacobiSym p k,
+    ← jacobiSym.legendreSym.to_jacobiSym q k]
+
 /-- Case `p ∤ m`, `q ∤ m` of the "if" half of Lemma 2, for a squarefree integer `m`: a prime
 `r ≡ p (mod 4 |m|)`, `r ≡ m (mod p)`, `r ≡ 1 (mod q)` is represented by `X ^ 2 + q Y ^ 2` and
 by `m U ^ 2 + p V ^ 2`. -/
@@ -1704,28 +1721,18 @@ private theorem lemma_two_if_coprime {p q : ℕ} [hpf : Fact p.Prime] [hqf : Fac
   have hpp := hpf.out
   have hqq := hqf.out
   have hm0 : m ≠ 0 := hm.ne_zero
-  have hp2 : p ≠ 2 := by omega
-  have hpo : Odd p := hpp.odd_of_ne_two hp2
-  have h4p := coprime_four_mul hpp hp2 (fun h => hpm (Int.natCast_dvd.mpr h))
-  have h4q := coprime_four_mul hqq hq (fun h => hqm (Int.natCast_dvd.mpr h))
+  have hpo := hpp.odd_of_ne_two (by omega)
+  obtain ⟨h4p, h4q⟩ := coprime_aux_moduli hp hq hpm hqm
   obtain ⟨r, hr, hrN, hr₁, hr₂, hr₃⟩ := exists_prime_intModEq (n₁ := 4 * m.natAbs) (n₂ := p)
     (n₃ := q) (c₁ := p) (c₂ := m) (c₃ := 1) h4p h4q ((Nat.coprime_primes hpp hqq).mpr hpq)
     (Nat.isCoprime_iff_coprime.mpr h4p.symm) ((isCoprime_of_not_dvd hpp hpm).symm)
     isCoprime_one_left
     (by have := Int.natAbs_pos.mpr hm0; omega) hpp.pos hqq.pos (p + q + m.natAbs)
   have : Fact r.Prime := ⟨hr⟩
-  have hp2' := hpp.two_le
   have hrp : p ≠ r := by omega
-  have hrq : q ≠ r := by omega
-  have hr2 : r ≠ 2 := by omega
-  have hro : Odd r := hr.odd_of_ne_two hr2
-  have hr4 : r % 4 = 1 := by
-    have h := (hr₁.of_dvd (by push_cast; exact dvd_mul_right 4 _) : (r : ℤ) ≡ p [ZMOD 4]).eq
-    omega
-  have hrm : (r : ℤ) ≡ p [ZMOD m] :=
-    hr₁.of_dvd (by push_cast; exact Dvd.dvd.mul_left ((dvd_abs m m).mpr dvd_rfl) 4)
-  obtain ⟨x, y, z, hz, hxyz⟩ := exists_norm_eq hrq hr₃
-    (legendreSym_neg_eq_one hq hr2 hr₃ (Or.inl hr4))
+  obtain ⟨hro, hr4, hrm, -, x, y, z, hz, hxyz⟩ :=
+    aux_prime_norm (k := m) hp hq (Or.inl rfl) (by omega) (by simpa using hr₁) hr₃
+  rw [Nat.cast_one, mul_one] at hrm
   obtain ⟨u, v, w, hw, huvw⟩ := exists_of_legendre' (A := m) (B := p) (T := r) hm0
     (by exact_mod_cast hpp.pos) (by exact_mod_cast hr.pos) hm
     (Int.squarefree_natCast.mpr hpp.squarefree) (Int.squarefree_natCast.mpr hr.squarefree)
@@ -1767,40 +1774,26 @@ private theorem lemma_two_if_dvd_left {p q : ℕ} [hpf : Fact p.Prime] [hqf : Fa
   have hpp := hpf.out
   have hqq := hqf.out
   have hk0 : k ≠ 0 := hk.ne_zero
-  have hp2 : p ≠ 2 := by omega
-  have hpo : Odd p := hpp.odd_of_ne_two hp2
-  have h4p := coprime_four_mul hpp hp2 (fun h => hpk (Int.natCast_dvd.mpr h))
-  have h4q := coprime_four_mul hqq hq (fun h => hqk (Int.natCast_dvd.mpr h))
+  have hpo := hpp.odd_of_ne_two (by omega)
+  obtain ⟨h4p, h4q⟩ := coprime_aux_moduli hp hq hpk hqk
   obtain ⟨r, hr, hrN, hr₁, hr₃, -⟩ := exists_prime_intModEq (n₁ := 4 * k.natAbs) (n₂ := q)
     (n₃ := 1) (c₁ := p) (c₂ := 1) (c₃ := 1) h4q (Nat.coprime_one_right _)
     (Nat.coprime_one_right _) (Nat.isCoprime_iff_coprime.mpr h4p.symm) isCoprime_one_left
     isCoprime_one_left (by have := Int.natAbs_pos.mpr hk0; omega) hqq.pos one_pos
     (p + q + k.natAbs)
   have : Fact r.Prime := ⟨hr⟩
-  have hp2' := hpp.two_le
   have hrp : p ≠ r := by omega
-  have hrq : q ≠ r := by omega
-  have hr2 : r ≠ 2 := by omega
-  have hro : Odd r := hr.odd_of_ne_two hr2
-  have hr4 : r % 4 = 1 := by
-    have h := (hr₁.of_dvd (by push_cast; exact dvd_mul_right 4 _) : (r : ℤ) ≡ p [ZMOD 4]).eq
-    omega
-  have hrk : (r : ℤ) ≡ p [ZMOD k] :=
-    hr₁.of_dvd (by push_cast; exact Dvd.dvd.mul_left ((dvd_abs k k).mpr dvd_rfl) 4)
+  obtain ⟨hro, -, hrk, -, x, y, z, hz, hxyz⟩ :=
+    aux_prime_norm (k := k) hp hq (Or.inl rfl) (by omega) (by simpa using hr₁) hr₃
+  rw [Nat.cast_one, mul_one] at hrk
   have hnegp : legendreSym p (-k) = 1 := by
     rw [neg_eq_neg_one_mul, legendreSym.mul, legendreSym_neg_one_of_mod_four_eq_one hp, hkp,
       mul_one]
-  obtain ⟨x, y, z, hz, hxyz⟩ := exists_norm_eq hrq hr₃
-    (legendreSym_neg_eq_one hq hr2 hr₃ (Or.inl hr4))
   have hpr : IsCoprime (p : ℤ) r :=
     Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_primes hpp hr).mpr hrp)
   obtain ⟨u, v, w, hw, huvw⟩ := exists_of_legendre' (A := k) (B := 1) (T := p * r) hk0 one_pos
     (by have := hpp.pos; have := hr.pos; positivity) hk squarefree_one
-    (by
-      have := Int.squarefree_natCast.mpr (Nat.squarefree_mul_iff.mpr
-        ⟨(Nat.coprime_primes hpp hr).mpr hrp, hpp.squarefree, hr.squarefree⟩)
-      push_cast at this
-      exact this)
+    (squarefree_prime_mul hpp hr hrp)
     isCoprime_one_right isCoprime_one_left
     (((isCoprime_of_not_dvd hpp hpk).symm).mul_right
       ((isCoprime_of_not_dvd hr (not_dvd_of_lt hk0 (by omega))).symm))
@@ -1836,61 +1829,35 @@ private theorem lemma_two_if_dvd_right {p q : ℕ} [hpf : Fact p.Prime] [hqf : F
   have hpp := hpf.out
   have hqq := hqf.out
   have hk0 : k ≠ 0 := hk.ne_zero
-  have hp2 : p ≠ 2 := by omega
-  have hpo : Odd p := hpp.odd_of_ne_two hp2
-  have hqo : Odd q := hqq.odd_of_ne_two hq
-  have : NeZero p := ⟨hpp.ne_zero⟩
-  have : NeZero q := ⟨hqq.ne_zero⟩
-  have h4p := coprime_four_mul hpp hp2 (fun h => hpk (Int.natCast_dvd.mpr h))
-  have h4q := coprime_four_mul hqq hq (fun h => hqk (Int.natCast_dvd.mpr h))
+  obtain ⟨h4p, h4q⟩ := coprime_aux_moduli hp hq hpk hqk
   obtain ⟨r, hr, hrN, hr₁, hr₂, hr₃⟩ := exists_prime_intModEq (n₁ := 4 * k.natAbs) (n₂ := p)
     (n₃ := q) (c₁ := p * q) (c₂ := k) (c₃ := 1) h4p h4q ((Nat.coprime_primes hpp hqq).mpr hpq)
     ((Nat.isCoprime_iff_coprime.mpr h4p.symm).mul_left (Nat.isCoprime_iff_coprime.mpr h4q.symm))
     ((isCoprime_of_not_dvd hpp hpk).symm) isCoprime_one_left
     (by have := Int.natAbs_pos.mpr hk0; omega) hpp.pos hqq.pos (p + q + k.natAbs)
   have : Fact r.Prime := ⟨hr⟩
-  have hp2' := hpp.two_le
   have hrp : p ≠ r := by omega
   have hrq : q ≠ r := by omega
-  have hr2 : r ≠ 2 := by omega
-  have hro : Odd r := hr.odd_of_ne_two hr2
-  have hr4 : r % 4 = q % 4 := by
-    have h := (hr₁.of_dvd (by push_cast; exact dvd_mul_right 4 _) : (r : ℤ) ≡ p * q [ZMOD 4])
-    have hp4 : (p : ℤ) ≡ 1 [ZMOD 4] := by
-      unfold Int.ModEq
-      omega
-    have h' := (h.trans (hp4.mul_right q)).eq
-    rw [one_mul] at h'
-    omega
-  have hrk : (r : ℤ) ≡ p * q [ZMOD k] :=
-    hr₁.of_dvd (by push_cast; exact Dvd.dvd.mul_left ((dvd_abs k k).mpr dvd_rfl) 4)
-  have hneg := legendreSym_neg_eq_one hq hr2 hr₃ (Or.inr hr4)
-  obtain ⟨x, y, z, hz, hxyz⟩ := exists_norm_eq hrq hr₃ hneg
-  have hcop : ∀ {a b : ℕ}, a.Prime → b.Prime → a ≠ b → IsCoprime (a : ℤ) b := fun ha hb hab =>
-    Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_primes ha hb).mpr hab)
+  obtain ⟨hro, -, hrk, hneg, x, y, z, hz, hxyz⟩ :=
+    aux_prime_norm (k := k) hp hq (Or.inr rfl) (by omega) hr₁ hr₃
   obtain ⟨u, v, w, hw, huvw⟩ := exists_of_legendre' (A := k) (B := p * q) (T := r) hk0
     (by have := hpp.pos; have := hqq.pos; positivity) (by exact_mod_cast hr.pos) hk
-    (by
-      have := Int.squarefree_natCast.mpr (Nat.squarefree_mul_iff.mpr
-        ⟨(Nat.coprime_primes hpp hqq).mpr hpq, hpp.squarefree, hqq.squarefree⟩)
-      push_cast at this
-      exact this)
+    (squarefree_prime_mul hpp hqq hpq)
     (Int.squarefree_natCast.mpr hr.squarefree)
     (((isCoprime_of_not_dvd hpp hpk).symm).mul_right ((isCoprime_of_not_dvd hqq hqk).symm))
-    ((hcop hpp hr hrp).mul_left (hcop hqq hr hrq))
+    (((Nat.coprime_primes hpp hr).mpr hrp).isCoprime.mul_left
+      ((Nat.coprime_primes hqq hr).mpr hrq).isCoprime)
     ((isCoprime_of_not_dvd hr (not_dvd_of_lt hk0 (by omega))).symm)
     (fun x y h => eq_zero_of_mul_sq_eq_mul_sq (ℓ := p) (c := -k) (c' := q) (by rwa [dvd_neg])
       (not_dvd_of_prime_ne hpp hqq hpq) (by linear_combination -h))
     (exists_sq_modEq_of_legendreSym_eq_one (by
       rw [show -(k * ((p : ℤ) * q)) = -(q : ℤ) * k * p by ring, legendreSym.mul, legendreSym.mul,
-        hneg, jacobiSym.legendreSym.to_jacobiSym r k,
-        jacobiSym_congr_right (c := p * q) hro (hpo.mul hqo) (by push_cast at hr₁ ⊢; exact hr₁),
-        jacobiSym.mul_right, ← jacobiSym.legendreSym.to_jacobiSym p k,
-        ← jacobiSym.legendreSym.to_jacobiSym q k, hkq, jacobiSym.legendreSym.to_jacobiSym r p,
+        hneg, legendreSym_aux_mul hp hq hro hr₁, hkq, jacobiSym.legendreSym.to_jacobiSym r p,
         jacobiSym.quadratic_reciprocity_one_mod_four hp hro,
         ← jacobiSym.legendreSym.to_jacobiSym p r, legendreSym_congr hr₂, one_mul, mul_one]
       exact legendreSym_mul_self hpk))
-    (exists_sq_modEq_mul (hcop hpp hqq hpq) ⟨k, by rw [sq]; exact (hr₂.mul_left k).symm⟩
+    (exists_sq_modEq_mul ((Nat.coprime_primes hpp hqq).mpr hpq).isCoprime
+      ⟨k, by rw [sq]; exact (hr₂.mul_left k).symm⟩
       (exists_sq_modEq_of_legendreSym_eq_one (by
         rw [legendreSym.mul, hkq, legendreSym_congr hr₃, legendreSym.at_one, mul_one])))
     ⟨p * q, by rw [sq]; exact (hrk.mul_left _).symm⟩
@@ -1916,13 +1883,7 @@ private theorem lemma_two_if_dvd_both {p q : ℕ} [hpf : Fact p.Prime] [hqf : Fa
   have hpp := hpf.out
   have hqq := hqf.out
   have hk0 : k ≠ 0 := hk.ne_zero
-  have hp2 : p ≠ 2 := by omega
-  have hpo : Odd p := hpp.odd_of_ne_two hp2
-  have hqo : Odd q := hqq.odd_of_ne_two hq
-  have : NeZero p := ⟨hpp.ne_zero⟩
-  have : NeZero q := ⟨hqq.ne_zero⟩
-  have h4p := coprime_four_mul hpp hp2 (fun h => hpk (Int.natCast_dvd.mpr h))
-  have h4q := coprime_four_mul hqq hq (fun h => hqk (Int.natCast_dvd.mpr h))
+  obtain ⟨h4p, h4q⟩ := coprime_aux_moduli hp hq hpk hqk
   obtain ⟨r, hr, hrN, hr₁, hr₃, -⟩ := exists_prime_intModEq (n₁ := 4 * k.natAbs) (n₂ := q)
     (n₃ := 1) (c₁ := p * q) (c₂ := 1) (c₃ := 1) h4q (Nat.coprime_one_right _)
     (Nat.coprime_one_right _)
@@ -1930,51 +1891,31 @@ private theorem lemma_two_if_dvd_both {p q : ℕ} [hpf : Fact p.Prime] [hqf : Fa
     isCoprime_one_left isCoprime_one_left (by have := Int.natAbs_pos.mpr hk0; omega) hqq.pos
     one_pos (p + q + k.natAbs)
   have : Fact r.Prime := ⟨hr⟩
-  have hp2' := hpp.two_le
   have hrp : p ≠ r := by omega
   have hrq : q ≠ r := by omega
-  have hr2 : r ≠ 2 := by omega
-  have hro : Odd r := hr.odd_of_ne_two hr2
-  have hr4 : r % 4 = q % 4 := by
-    have h := (hr₁.of_dvd (by push_cast; exact dvd_mul_right 4 _) : (r : ℤ) ≡ p * q [ZMOD 4])
-    have hp4 : (p : ℤ) ≡ 1 [ZMOD 4] := by
-      unfold Int.ModEq
-      omega
-    have h' := (h.trans (hp4.mul_right q)).eq
-    rw [one_mul] at h'
-    omega
-  have hrk : (r : ℤ) ≡ p * q [ZMOD k] :=
-    hr₁.of_dvd (by push_cast; exact Dvd.dvd.mul_left ((dvd_abs k k).mpr dvd_rfl) 4)
-  have hneg := legendreSym_neg_eq_one hq hr2 hr₃ (Or.inr hr4)
-  obtain ⟨x, y, z, hz, hxyz⟩ := exists_norm_eq hrq hr₃ hneg
-  have hcop : ∀ {a b : ℕ}, a.Prime → b.Prime → a ≠ b → IsCoprime (a : ℤ) b := fun ha hb hab =>
-    Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_primes ha hb).mpr hab)
+  obtain ⟨hro, -, hrk, hneg, x, y, z, hz, hxyz⟩ :=
+    aux_prime_norm (k := k) hp hq (Or.inr rfl) (by omega) hr₁ hr₃
   have hpq' : legendreSym q p = -1 := by
     rw [legendreSym.quadratic_reciprocity_one_mod_four hp hq, hqp]
   obtain ⟨u, v, w, hw, huvw⟩ := exists_of_legendre' (A := k) (B := q) (T := p * r) hk0
     (by exact_mod_cast hqq.pos) (by have := hpp.pos; have := hr.pos; positivity) hk
     (Int.squarefree_natCast.mpr hqq.squarefree)
-    (by
-      have := Int.squarefree_natCast.mpr (Nat.squarefree_mul_iff.mpr
-        ⟨(Nat.coprime_primes hpp hr).mpr hrp, hpp.squarefree, hr.squarefree⟩)
-      push_cast at this
-      exact this)
-    ((isCoprime_of_not_dvd hqq hqk).symm) ((hcop hqq hpp hpq.symm).mul_right (hcop hqq hr hrq))
+    (squarefree_prime_mul hpp hr hrp)
+    ((isCoprime_of_not_dvd hqq hqk).symm)
+    (((Nat.coprime_primes hqq hpp).mpr hpq.symm).isCoprime.mul_right
+      ((Nat.coprime_primes hqq hr).mpr hrq).isCoprime)
     (((isCoprime_of_not_dvd hpp hpk).symm).mul_right
       ((isCoprime_of_not_dvd hr (not_dvd_of_lt hk0 (by omega))).symm))
     (fun x y h => eq_zero_of_mul_sq_eq_mul_sq (ℓ := q) (c := -k) (c' := 1) (by rwa [dvd_neg])
       (not_dvd_unit (Or.inl rfl)) (by linear_combination -h))
     (by
-      refine exists_sq_modEq_mul (hcop hpp hr hrp) (exists_sq_modEq_of_legendreSym_eq_one ?_)
-        (exists_sq_modEq_of_legendreSym_eq_one ?_)
+      refine exists_sq_modEq_mul ((Nat.coprime_primes hpp hr).mpr hrp).isCoprime
+        (exists_sq_modEq_of_legendreSym_eq_one ?_) (exists_sq_modEq_of_legendreSym_eq_one ?_)
       · rw [show -(k * (q : ℤ)) = -1 * k * q by ring, legendreSym.mul, legendreSym.mul,
           legendreSym_neg_one_of_mod_four_eq_one hp, hkp, hqp]
         norm_num
       · rw [show -(k * (q : ℤ)) = -(q : ℤ) * k by ring, legendreSym.mul, hneg,
-          jacobiSym.legendreSym.to_jacobiSym r k,
-          jacobiSym_congr_right (c := p * q) hro (hpo.mul hqo) (by push_cast at hr₁ ⊢; exact hr₁),
-          jacobiSym.mul_right, ← jacobiSym.legendreSym.to_jacobiSym p k,
-          ← jacobiSym.legendreSym.to_jacobiSym q k, hkp, hkq]
+          legendreSym_aux_mul hp hq hro hr₁, hkp, hkq]
         norm_num)
     (exists_sq_modEq_of_legendreSym_eq_one (by
       rw [legendreSym.mul, legendreSym.mul, hkq, hpq', legendreSym_congr hr₃, legendreSym.at_one]
