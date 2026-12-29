@@ -429,9 +429,6 @@ private theorem choose_div (n k : ℕ) :
   rw [div_eq_div_iff (by positivity) (by positivity)]
   linear_combination -e
 
-private theorem exp_summ (x : ℂ) : Summable (fun n : ℕ => x ^ n / (Nat.factorial n : ℂ)) :=
-  NormedSpace.expSeries_div_summable x
-
 private theorem exp_val (x : ℂ) : (∑' n : ℕ, x ^ n / (Nat.factorial n : ℂ)) = Complex.exp x := by
   have h := NormedSpace.exp_eq_tsum_div (𝔸 := ℂ)
   have hx : NormedSpace.exp x = ∑' n : ℕ, x ^ n / (Nat.factorial n : ℂ) := congrFun h x
@@ -442,7 +439,7 @@ private theorem exp_val (x : ℂ) : (∑' n : ℕ, x ^ n / (Nat.factorial n : �
 private theorem shift_exp (k : ℕ) (x : ℂ) (G : ℕ → ℂ)
     (hG : ∀ i, G i = (if k ≤ i then x ^ (i - k) / (Nat.factorial (i - k) : ℂ) else 0)) :
     Summable G ∧ ∑' i, G i = Complex.exp x := by
-  have hex := exp_summ x
+  have hex := NormedSpace.expSeries_div_summable x
   have hpoint : ∀ n : ℕ, G (n + k) = x ^ n / (Nat.factorial n : ℂ) := by
     intro n
     rw [hG, ite_eq_left (Nat.le_add_left k n), Nat.add_sub_cancel]
