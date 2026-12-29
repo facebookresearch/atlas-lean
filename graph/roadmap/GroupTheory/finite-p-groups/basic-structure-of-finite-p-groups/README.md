@@ -14,6 +14,7 @@ The basic structure of finite $p$-groups: the order criterion, the nontrivial ce
 - [A group of order p² is abelian for a prime p](a-group-of-order-p-squared-is-abelian.md)
 - [A group of order p² is isomorphic to $C_p \times C_p$ or to $C_{p^2}$](a-group-of-order-p-squared-is-isomorphic-to-c-p-times-c-p-or-to-c-p-squared.md)
 - [A group with a homomorphism to a cyclic group whose kernel is central is commutative](a-group-with-a-homomorphism-to-a-cyclic-group-with-central-kernel-is-commutative.md)
+- [Maximal abelian normal subgroups of finite p-groups are self-centralizing](maximal-abelian-normal-is-self-centralizing.md)
 - [Center and commutator subgroup of a nonabelian group of order p³](center-and-commutator-subgroup-of-a-nonabelian-group-of-order-p-cubed.md)
 - [A nonabelian group of order p³ has p² + p − 1 conjugacy classes](a-nonabelian-group-of-order-p-cubed-has-p-squared-plus-p-minus-one-conjugacy-classes.md)
 - [Power of a product in a group of class at most two](power-of-a-product-in-class-at-most-two.md)
