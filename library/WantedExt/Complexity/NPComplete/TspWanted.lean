@@ -37,18 +37,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
-polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
-(`Cslib.CookLevin.satDec`). `tsp_mem_NP` is proved in `CSLibExt.Complexity.NPComplete.TspMemNP`.
+Both halves of NP-completeness described in `WantedExt/README.md` are proved: membership in
+`Cslib.Complexity.NP`, `tsp_mem_NP`, in `CSLibExt.Complexity.NPComplete.TspMemNP`, and the
+polynomial-time reduction from SAT, `satDec_polyManyOneRed_tsp`, in
+`CSLibExt.Complexity.NPComplete.TspHardness`.
 -/
-
-/-- **SAT reduces to TRAVELING SALESPERSON (SYMMETRIC).** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), TRAVELING SALESPERSON PROBLEM. -/
-public theorem_wanted satDec_polyManyOneRed_tsp :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec tspDec
 
 end MetaMathlibExt.Complexity.NPComplete.Tsp
