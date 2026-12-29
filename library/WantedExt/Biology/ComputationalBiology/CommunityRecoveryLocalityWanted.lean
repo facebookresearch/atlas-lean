@@ -32,7 +32,8 @@ The thresholds are:
 * rings: `m* = n log n / (2 (1 - e^{-KL(1/2 ‖ θ)}))`;
 * lines with `r = ⌊n ^ β⌋` and `0 < β < 1`:
   `m* = max (1/2) β · n log n / (1 - e^{-KL(1/2 ‖ θ)})`;
-* `k × k` grids with `n = k²` and radius `n ^ β`, `0 < β < 1/2`:
+* `k × k` grids with `n = k²` and radius `n ^ β`, `0 < β < 1/2` for the first part and
+  `1/6 ≤ β < 1/2` for the second:
   `m* = max (1/2) (4 β) · n log n / (1 - e^{-KL(1/2 ‖ θ)})`;
 * `L`-wise samples on the `L`-cliques of a ring, with per-vertex error `0 < p < 1/2`:
   `m* = n log n / (L (1 - e^{-D(P₀, P₁)}))`, with `D` the Chernoff information of the laws
@@ -112,15 +113,18 @@ theorem_wanted lineGraph_exists_worstCaseError_tendsto_zero {θ : unitInterval}
         atTop (𝓝 0)
 
 /-- **Achievability of the information limit on grids.** Fix an error rate `θ` with
-`0 < θ < 1/2`, an exponent `β` with `0 < β < 1/2`, `ε > 0` and sampling rates `λ k ≥ 0`, and take
+`0 < θ < 1/2`, an exponent `β` with `1/6 ≤ β < 1/2`, `ε > 0` and sampling rates `λ k ≥ 0`, and take
 the grid `gridGraph k ((k²) ^ β)` on `n = k²` vertices. If eventually its expected sample size
-`m = λ |E|` is at least `(1 + ε) m*`, with `m* = gridThreshold (k²) β θ`, then there are
+`m = λ |E|` is at least `(1 + ε) m*`, with
+`m* = gridThreshold (k²) β θ = max (1/2) (4 β) · n log n / (1 - e^{-KL(1/2 ‖ θ)})`, then there are
 estimators `ψ k` whose worst-case error probability `P_e(ψ k)` tends to `0`.
+
+The source states this for `0 < β < 1/2`.
 
 Source: Chen, Kamath, Suh and Tse, "Community Recovery in Graphs with Locality", ICML 2016;
 arXiv:1602.03828, Theorem 2 (2), equation (11), achievability part. -/
 theorem_wanted gridGraph_exists_worstCaseError_tendsto_zero {θ : unitInterval}
-    (hθ₀ : 0 < (θ : ℝ)) (hθ₁ : (θ : ℝ) < 1 / 2) {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β < 1 / 2)
+    (hθ₀ : 0 < (θ : ℝ)) (hθ₁ : (θ : ℝ) < 1 / 2) {β : ℝ} (hβ₀ : 1 / 6 ≤ β) (hβ₁ : β < 1 / 2)
     {ε : ℝ} (hε : 0 < ε) (lam : ℕ → ℝ≥0)
     (hm : ∀ᶠ k in atTop, (1 + ε) * gridThreshold (k ^ 2) β θ ≤
       sampleSize (gridGraph k (((k ^ 2 : ℕ) : ℝ) ^ β)) (lam k)) :
