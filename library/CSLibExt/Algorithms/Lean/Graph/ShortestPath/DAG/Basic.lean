@@ -798,13 +798,6 @@ private theorem order_mem {n : Nat} {edges : List (Edge n)} {order : List (Fin n
     (vertex : Fin n) : vertex ∈ order :=
   (horder.2.1 vertex).mpr (List.mem_finRange vertex)
 
-private theorem order_length {n : Nat} {edges : List (Edge n)} {order : List (Fin n)}
-    (horder : TopologicalSort.IsTopologicalOrder (toDirectedAdjacency edges) order) :
-    order.length = n := by
-  have hp : order.Perm (List.finRange n) :=
-    (List.perm_ext_iff_of_nodup horder.1 (List.nodup_finRange n)).mpr horder.2.1
-  simpa using hp.length_eq
-
 private theorem order_rank_injective {n : Nat} {edges : List (Edge n)} {order : List (Fin n)}
     (horder : TopologicalSort.IsTopologicalOrder (toDirectedAdjacency edges) order)
     {left right : Fin n} (heq : order.idxOf left = order.idxOf right) : left = right := by
