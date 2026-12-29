@@ -12,19 +12,20 @@ public import Mathlib.CategoryTheory.Monoidal.Action.Basic
 public import Mathlib.CategoryTheory.Monoidal.Mod
 
 /-!
-# Connected groups act trivially on constant group schemes
+# Preconnected groups act trivially on constant group schemes
 
-* `AlgebraicGeometry.Scheme.eq_snd_of_connectedSpace`: let `E` be a monoid object in schemes over
-  `S` whose underlying scheme is connected, and `a : E ⊗ ∐_γ S ⟶ ∐_γ S` a morphism over `S` on
-  which the unit of `E` acts as the identity. Then `a` is the second projection;
-* `AlgebraicGeometry.Scheme.smul_eq_snd_of_connectedSpace`: so every action (`ModObj`) of such an
-  `E` on a constant scheme is trivial.
+* `AlgebraicGeometry.Scheme.eq_snd_of_connectedSpace`: let `E` be a scheme over `S` with a section
+  `e` (for instance the unit of a monoid object) whose underlying scheme is preconnected (for
+  instance connected), and `a : E ⊗ ∐_γ S ⟶ ∐_γ S` a morphism over `S` on which `e` acts as the
+  identity. Then `a` is the second projection;
+* `AlgebraicGeometry.Scheme.smul_eq_snd_of_connectedSpace`: so every action (`ModObj`) of a monoid
+  object `E` with preconnected underlying scheme on a constant scheme is trivial.
 
 For each `γ`, the component index of the orbit map `E ⟶ ∐_γ S` of the point `γ`
-(`AlgebraicGeometry.Scheme.constantPoint`) is a locally constant function on the connected `E`, so
-constant, and equal to `γ` at the unit; so the orbit map is the point `γ`. On the clopen piece of
-`E ⊗ ∐_γ S` where the second coordinate is `γ`, the action is then the orbit map of `γ` composed
-with the first projection, which is `γ`.
+(`AlgebraicGeometry.Scheme.constantPoint`) is a locally constant function on the preconnected `E`,
+so constant, and equal to `γ` at the section; so the orbit map is the point `γ`. On the clopen
+piece of `E ⊗ ∐_γ S` where the second coordinate is `γ`, the action is then the orbit map of `γ`
+composed with the first projection, which is `γ`.
 -/
 
 @[expose] public section
@@ -58,37 +59,36 @@ lemma constantHomEquiv_toUnit_comp_constantPoint {T : Over S} (γ : G) (x : T.le
   rw [constantHomEquiv_toUnit_comp_apply, constantPoint, Equiv.apply_symm_apply]
   rfl
 
-/-- **A monoid scheme with connected underlying scheme acts trivially on a constant scheme.** Let
-`E` be a monoid object in schemes over `S` whose underlying scheme is connected, and
-`a : E ⊗ ∐_γ S ⟶ ∐_γ S` a morphism over `S` on which the unit of `E` acts as the identity. Then `a`
-is the second projection: `a(g, γ) = γ` on points. Connectedness of the base `S` alone does not
-suffice. -/
-theorem eq_snd_of_connectedSpace {E : Over S} [MonObj E] [ConnectedSpace E.left]
+/-- **A preconnected scheme with a section acts trivially on a constant scheme.** Let `E` be a
+scheme over `S` with a section `e`, whose underlying scheme is preconnected, and
+`a : E ⊗ ∐_γ S ⟶ ∐_γ S` a morphism over `S` on which `e` acts as the identity. Then `a` is the
+second projection: `a(g, γ) = γ` on points. The case of a monoid object `E` with connected
+underlying scheme, with `e` its unit, is a special case. Connectedness of the base `S` alone does
+not suffice. -/
+theorem eq_snd_of_connectedSpace {E : Over S} {e : 𝟙_ (Over S) ⟶ E} [PreconnectedSpace E.left]
     (a : E ⊗ constant S G ⟶ constant S G)
-    (hone : lift (toUnit _ ≫ MonObj.one) (𝟙 _) ≫ a = 𝟙 (constant S G)) :
+    (hone : lift (toUnit _ ≫ e) (𝟙 _) ≫ a = 𝟙 (constant S G)) :
     a = snd E (constant S G) := by
   -- the orbit map of each point of the constant scheme is constant
   have horbit (δ : G) :
       lift (𝟙 E) (toUnit E ≫ constantPoint S G δ) ≫ a = toUnit E ≫ constantPoint S G δ := by
     apply (constantHomEquiv S G E).injective
-    obtain ⟨y⟩ : Nonempty E.left := inferInstance
-    let s : S := E.hom y
     ext x
+    let s : S := E.hom x
     rw [constantHomEquiv_toUnit_comp_constantPoint]
     set f := constantHomEquiv S G E (lift (𝟙 E) (toUnit E ≫ constantPoint S G δ) ≫ a)
-    have hc : f x = f ((MonObj.one : 𝟙_ (Over S) ⟶ E).left s) :=
+    have hc : f x = f (e.left s) :=
       f.isLocallyConstant.apply_eq_of_preconnectedSpace _ _
     rw [hc, ← constantHomEquiv_comp_apply]
-    have : (MonObj.one : 𝟙_ (Over S) ⟶ E) ≫ lift (𝟙 E) (toUnit E ≫ constantPoint S G δ) ≫ a =
-        constantPoint S G δ := by
-      have h1 : (MonObj.one : 𝟙_ (Over S) ⟶ E) ≫ lift (𝟙 E) (toUnit E ≫ constantPoint S G δ) =
-          constantPoint S G δ ≫ lift (toUnit _ ≫ MonObj.one) (𝟙 _) := by
+    have : e ≫ lift (𝟙 E) (toUnit E ≫ constantPoint S G δ) ≫ a = constantPoint S G δ := by
+      have h1 : e ≫ lift (𝟙 E) (toUnit E ≫ constantPoint S G δ) =
+          constantPoint S G δ ≫ lift (toUnit _ ≫ e) (𝟙 _) := by
         ext1
         · simp only [Category.assoc, lift_fst, Category.comp_id]
           rw [← Category.assoc, toUnit_unique (constantPoint S G δ ≫ toUnit _) (𝟙 _),
             Category.id_comp]
         · simp only [Category.assoc, lift_snd, Category.comp_id]
-          rw [← Category.assoc, toUnit_unique (MonObj.one ≫ toUnit E) (𝟙 _), Category.id_comp]
+          rw [← Category.assoc, toUnit_unique (e ≫ toUnit E) (𝟙 _), Category.id_comp]
       rw [← Category.assoc, h1, Category.assoc, hone, Category.comp_id]
     rw [this, constantPoint, Equiv.apply_symm_apply]
     rfl
@@ -123,14 +123,15 @@ section Action
 
 attribute [local instance] MonoidalCategory.selfLeftAction
 
-/-- **Connected group schemes act trivially on constant group schemes.** For a monoid object `E`
-in schemes over `S` with connected underlying scheme, every action of `E` on a constant scheme
-`∐_γ S` is trivial: its action map is the second projection. -/
-theorem smul_eq_snd_of_connectedSpace {E : Over S} [MonObj E] [ConnectedSpace E.left]
+/-- **Preconnected group schemes act trivially on constant group schemes.** For a monoid object
+`E` in schemes over `S` with preconnected underlying scheme, every action of `E` on a constant
+scheme `∐_γ S` is trivial: its action map is the second projection. The case of a connected
+underlying scheme (for instance a connected group scheme) is a special case. -/
+theorem smul_eq_snd_of_connectedSpace {E : Over S} [MonObj E] [PreconnectedSpace E.left]
     [ModObj E (constant S G)] :
     (ModObj.smul (M := E) (X := constant S G) : E ⊗ constant S G ⟶ constant S G) =
       snd E (constant S G) := by
-  apply eq_snd_of_connectedSpace
+  apply eq_snd_of_connectedSpace (e := MonObj.one)
   have h := ModObj.one_smul (M := E) (constant S G)
   have e : lift (toUnit (constant S G) ≫ MonObj.one) (𝟙 (constant S G)) =
       (λ_ (constant S G)).inv ≫ ((MonObj.one : 𝟙_ (Over S) ⟶ E) ▷ constant S G) := by
