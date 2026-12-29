@@ -6,32 +6,32 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Orders of automorphism groups versus Euler's function (Kourovka Notebook Problem 15.43)
-
-Kourovka Notebook, Archive of Solved Problems, Problem 15.43 (M. Deaconescu): let `G` be a finite
-group of order `n`. (a) Is it true that `|Aut G| ≥ φ(n)`, where `φ` is Euler's function? (b) Is `G`
-cyclic if `|Aut G| = φ(n)`?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.GroupTheory.AutomorphismGroupOrderTotient
-
-@[expose] public section
-
-namespace MathlibExt.GroupTheory.AutomorphismGroupOrderTotientKourovka15Problem43Wanted
+import MathlibExt.GroupTheory.SignPath.Count
+import Mathlib.Tactic.Ring
 
 /-!
+# A noncyclic group attaining the totient
+
+The group in `SignPath` has order `2 ^ 5 * 3 ^ 14`. Its automorphisms are all inner,
+and the kernel of conjugation has order three. The quotient therefore has precisely
+the order prescribed by Euler's function.
+
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.43 (M.
 Deaconescu). UnsolvedMath record UM-00701131 (`KOU-15.43`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
-
-`Aut G` is `MulAut G` and `φ` is `Nat.totient`; both parts are stated for all finite groups in
-`Type`.
 -/
+
+namespace MathlibExt.GroupTheory.AutomorphismGroupOrderTotientKourovka15Problem43Wanted
+
+private lemma totient_order (n : ℕ) : (2 ^ 5 * 3 ^ (n + 1)).totient = 2 ^ 5 * 3 ^ n := by
+  rw [Nat.totient_mul (((by decide : Nat.Coprime 2 3).pow_left _).pow_right _),
+    Nat.totient_prime_pow_succ (by decide : Nat.Prime 2) 4,
+    Nat.totient_prime_pow_succ (by decide : Nat.Prime 3) n]
+  ring
 
 /--
 **Deaconescu's cyclicity conjecture fails (Kourovka 15.43(b)).** Not every finite group $G$ with
@@ -49,6 +49,11 @@ groups, Bull. London Math. Soc. 37 (2005), no. 3, 381-385, main results (groups 
 small); Kourovka Archive, Problem 15.43 (both answers negative),
 https://webspace.maths.qmul.ac.uk/j.n.bray/web/Publ/AutG/.
 -/
-public theorem_wanted autOrderEqTotientImpliesCyclic_refuted : ¬ autOrderEqTotientImpliesCyclic
+public theorem autOrderEqTotientImpliesCyclic_refuted : ¬ autOrderEqTotientImpliesCyclic := by
+  intro h
+  apply SignPath.not_cyclic
+  apply h SignPath.G
+  exact SignPath.card_aut.trans ((totient_order 13).symm.trans
+    (congrArg Nat.totient SignPath.card_group.symm))
 
 end MathlibExt.GroupTheory.AutomorphismGroupOrderTotientKourovka15Problem43Wanted
