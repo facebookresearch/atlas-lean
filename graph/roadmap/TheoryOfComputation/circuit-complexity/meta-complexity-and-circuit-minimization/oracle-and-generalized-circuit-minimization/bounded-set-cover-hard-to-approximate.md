@@ -6,7 +6,7 @@ For every constant $\alpha \ge 1$ there is a positive integer $r$ such that appr
 
 ## Expansion
 
-Pages needed: the hardness-of-approximation reduction for set cover with sets of bounded size that the source takes from Trevisan, which it does not reproduce.
+The proof is in Trevisan's STOC 2001 paper (not read; unverified); Ilango, Loff and Oliveira state the theorem without proof and credit it there.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ Pages needed: the hardness-of-approximation reduction for set cover with sets of
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
 
 ## Sources
 
