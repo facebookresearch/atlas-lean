@@ -79,11 +79,6 @@ private theorem _ll_before_ne {l : List OpRec} (h : l.Nodup)
   rintro rfl
   exact _ll_before_irrefl h hab
 
-private theorem _ll_before_mem_left {a b : OpRec} {l : List OpRec}
-    (hab : _ll_before a b l) : a ∈ l := by
-  obtain ⟨i, j, hi, hj, hlt, rfl, rfl⟩ := hab
-  exact List.getElem_mem hi
-
 private theorem _ll_before_mem_right {a b : OpRec} {l : List OpRec}
     (hab : _ll_before a b l) : b ∈ l := by
   obtain ⟨i, j, hi, hj, hlt, rfl, rfl⟩ := hab
