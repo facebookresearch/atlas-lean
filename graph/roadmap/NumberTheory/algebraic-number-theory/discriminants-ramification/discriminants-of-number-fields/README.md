@@ -4,6 +4,7 @@
 - [Comparison of the Minkowski and exponential discriminant bounds](pow-div-factorial-sq-mul-pi-div-four-pow.md)
 - [Minkowski's lower bound for the discriminant](middle-term-le-abs-discr.md)
 - [Exponential lower bound for the discriminant](abs-discr-gt-exp-term.md)
+- [Hermite's theorem on number fields of bounded discriminant](finitely-many-number-fields-of-bounded-discriminant.md)
 - [Discriminants of tuples from a submodule](lattice-discriminant-set.md)
 - [Discriminant of a lattice](lattice-discriminant.md)
 - [The discriminant of a lattice inside a basis lattice](lattice-discriminant-le-span-singleton.md)
