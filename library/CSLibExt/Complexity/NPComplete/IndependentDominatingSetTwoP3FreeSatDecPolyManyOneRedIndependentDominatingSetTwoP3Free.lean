@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.IndependentDominatingSetTwoP3FreeDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolyTimeKit.RawFrames
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PairEncodingConverter
@@ -456,22 +457,6 @@ private theorem polyEnumerate {f : List Bool → ℕ → List Bool}
     omega)]
   simp [output, pack]
 
-private theorem polyLengthCode : IsPolyTime fun x : List Bool => encodeNat x.length := by
-  let unary := scan (fun (_ : Unit) _ => ((), [true])) (fun _ => [false]) ()
-  have hu (x : List Bool) : unary x = encodeE x.length [] := by
-    induction x with
-    | nil => rfl
-    | cons b x ih =>
-        simpa [unary, scan, encodeE_eq, edgeBits, List.replicate_succ] using
-          congrArg (true :: ·) ih
-  have hp := (polyScan (fun (_ : Unit) _ => ((), [true])) (fun _ => [false]) ()).comp
-    (isPolyTime_convF.comp polyFirstFrame)
-  convert hp using 2 with x
-  change encodeNat x.length = firstFrame (convF (unary x))
-  rw [hu, convF_encodeE]
-  change encodeNat x.length = firstFrame (delimit (encodeNat x.length) ++ _)
-  exact (firstFrame_delimit _ _).symm
-
 private theorem polyFinite {α : Type} (l : List α) (f : α → List Bool → List Bool)
     (hf : ∀ a ∈ l, IsPolyTime (f a)) : IsPolyTime fun x => l.flatMap (fun a => f a x) := by
   induction l with
@@ -518,8 +503,8 @@ private theorem rawRelated_spec (es : List (ℕ × ℕ)) (i j : ℕ) (a b : Fin 
 private theorem polyRawIncidence (a b : Fin 8) {E u v : List Bool → List Bool}
     (hE : IsPolyTime E) (hu : IsPolyTime u) (hv : IsPolyTime v) :
     IsPolyTime fun s => rawIncidence (E s) (u s).length a (v s).length b := by
-  have hi := hu.comp polyLengthCode
-  have hj := hv.comp polyLengthCode
+  have hi := hu.comp Cslib.Complexity.PolyTimeKit.polyLengthBinary
+  have hj := hv.comp Cslib.Complexity.PolyTimeKit.polyLengthBinary
   have hz : IsPolyTime fun s => decide ((u s).length = 0) := by
     simpa using polyNatEq hi (polyConst (encodeNat 0))
   have he := polyFrameAt hj hE
@@ -545,7 +530,8 @@ private theorem polyRawRelated (a b : Fin 8) {E u v : List Bool → List Bool}
     (hE : IsPolyTime E) (hu : IsPolyTime u) (hv : IsPolyTime v) :
     IsPolyTime fun s => rawRelated (E s) (u s).length a (v s).length b := by
   have heq : IsPolyTime fun s => decide ((u s).length = (v s).length) := by
-    simpa using polyNatEq (hu.comp polyLengthCode) (hv.comp polyLengthCode)
+    simpa using polyNatEq (hu.comp Cslib.Complexity.PolyTimeKit.polyLengthBinary)
+      (hv.comp Cslib.Complexity.PolyTimeKit.polyLengthBinary)
   have hsmall : IsPolyTime fun s => decide (a.val < 4 ∧ b.val < 4 ∧
       (u s).length = (v s).length) := by
     simpa [Bool.and_assoc] using IsPolyTime.combine Bool.and
@@ -557,7 +543,7 @@ private theorem polyRawRelated (a b : Fin 8) {E u v : List Bool → List Bool}
 private theorem polyNumber (a : Fin 8) {u : List Bool → List Bool} (hu : IsPolyTime u) :
     IsPolyTime fun s => encodeNat (number ((u s).length, a)) := by
   convert (hu.comp (polySize (Polynomial.C 8 * Polynomial.X + Polynomial.C a.val))).comp
-    polyLengthCode using 2 with s
+    Cslib.Complexity.PolyTimeKit.polyLengthBinary using 2 with s
   simp [number]
 
 private def emitEdge (E : List Bool) (i : ℕ) (a : Fin 8) (j : ℕ) (b : Fin 8) : List Bool :=
@@ -653,6 +639,7 @@ private theorem gad_length (n : ℕ) (es : List (ℕ × ℕ)) :
   | nil => simp [gad]
   | cons e es ih => simp [gad, gadget, ih]; omega
 
+open Cslib.Complexity.PolyTimeKit renaming polyLengthBinary → polyLengthCode in
 /-- **SAT reduces to INDEPENDENT DOMINATING SET for 2P₃-free graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 

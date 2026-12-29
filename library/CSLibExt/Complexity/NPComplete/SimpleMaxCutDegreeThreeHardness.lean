@@ -18,6 +18,7 @@ import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArithMachine
 import CSLibExt.Computability.Complexity.Host
 import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Tactic.FinCases
@@ -75,22 +76,6 @@ open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open Cslib.Complexity.DenseSAT.Converter (bitEncode_cons bitEncode_eq_flatMap)
-
-private theorem polyReverse : IsPolyTime (List.reverse : List Bool → List Bool) := by
-  let prog : Bool → TM2.Stmt (fun _ : Fin 2 => Bool) Bool Bool
-    | false => moveB 0 1 some id false true
-    | true => .halt
-  let comp : Host.Comp := {
-    K := Fin 2, Γ := fun _ => Bool, L := Bool, prog := prog,
-    ks := [0, 1], ks_nodup := by decide, mem_ks := by decide }
-  apply Host.isPolyTime_reduction (c := comp) (cX := 0) (cO := 1) (gX := id)
-    (start := false) (done := true) (Equiv.refl Bool) List.reverse (Polynomial.X + 1) rfl
-  intro x
-  obtain ⟨v, S, hr, _, ho, _⟩ := moveB_run (M := prog) (self := false) (next := true)
-    (a := (0 : Fin 2)) (b := 1) (d := some) (g := id) rfl (by decide) x x [] false
-    (update (fun _ : Fin 2 => ([] : List Bool)) 0 (x.map id)) (by simp) (by simp [IsBitBlock]) rfl
-  refine ⟨v, S, hr.le (by simp), ?_⟩
-  simpa [comp] using ho
 
 private theorem scan_length_le {Q : Type} (step : Q → Bool → Q × List Bool)
     (finish : Q → List Bool) (φ : Q → ℕ)
@@ -217,8 +202,9 @@ private def rotFin : RotQ → List Bool
 private def moveBackToFront7 (s : List Bool) : List Bool :=
   (scan rotStep rotFin (.rd 0 0) s.reverse).reverse
 
+open Cslib.Complexity.PolynomialEncoding.BinaryNatArith in
 private theorem polyMoveBackToFront7 : IsPolyTime moveBackToFront7 :=
-  (polyReverse.comp (polyScan rotStep rotFin (.rd 0 0))).comp polyReverse
+  (isPolyTime_reverse.comp (polyScan rotStep rotFin (.rd 0 0))).comp isPolyTime_reverse
 
 private theorem length_moveBackToFront7_le (s : List Bool) :
     (moveBackToFront7 s).length ≤ s.length := by
