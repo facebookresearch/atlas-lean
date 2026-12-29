@@ -22,6 +22,10 @@ So for $0 < n < H$ the configuration $C_n$ is determined by $C_{n-1}$ through $\
 
 None.
 
+## Expansion
+
+A good expansion adds a page for the fact about the computation that the proof uses: that the active cell of $C_n$ is at most $n$.
+
 ## Sources
 
-- D. Bresolin, A. Kurucz, E. Muñoz-Velasco, V. Ryzhikov, G. Sciavicco and M. Zakharyaschev, *Horn fragments of the Halpern–Shoham interval temporal logic*, ACM Transactions on Computational Logic 18(3), Article 22, 2017, doi:10.1145/3105909; read as arXiv:1604.03515v5, <https://arxiv.org/abs/1604.03515v5>, whose page numbers are used: §4.4, the first paragraph, with the configurations cut to length $n + 2$ and Fig. 9 (p. 21), and the statement after (26) that $\tau_{\mathcal A}$ determines the computation (p. 22).
+- D. Bresolin, A. Kurucz, E. Muñoz-Velasco, V. Ryzhikov, G. Sciavicco and M. Zakharyaschev, *Horn fragments of the Halpern–Shoham interval temporal logic*, ACM Transactions on Computational Logic 18(3), Article 22, 2017, doi:10.1145/3105909; read as arXiv:1604.03515v5, <https://arxiv.org/abs/1604.03515v5>, whose page numbers are used. The source supplies the base construction: the computation with configurations cut to length $n + 2$ and Fig. 9 (§4.4, p. 21), and its statement after (26) that $\tau_{\mathcal A}$ determines the computation (p. 22), for the function it defines on the triples of its displayed set; the statement for the function extended to all triples, and its proof, are derived here.
