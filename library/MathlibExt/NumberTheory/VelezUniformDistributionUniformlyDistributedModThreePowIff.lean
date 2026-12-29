@@ -315,27 +315,6 @@ private theorem normalized_results {a b : ℤ} {w : ℕ → ℤ}
   rw [isUniformlyDistributedMod_iff, hl]
   exact ⟨hm, fun x => by rw [hc, mul_one]⟩
 
-private theorem periodic_count_mul (p : ℕ → Prop) [DecidablePred p] {L : ℕ}
-    (hp : Function.Periodic p L) (k : ℕ) : Nat.count p (L * k) = k * Nat.count p L := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Nat.mul_succ, Nat.count_add, ih, Nat.succ_mul]
-    congr 1
-    congr 1
-    funext n
-    simpa [mul_comm, add_comm] using (hp.const_add n).nat_mul_eq k
-private theorem residueCount_mul {w : ℕ → ℤ} {m L : ℕ}
-    (hp : Function.Periodic (fun n => w n % (m : ℤ)) L) (k : ℕ) (x : ℤ) :
-    residueCount w m (L * k) x = k * residueCount w m L x := by
-  classical
-  simp only [residueCount_eq_card_filter, ← Nat.count_eq_card_filter_range]
-  apply periodic_count_mul
-  intro n
-  change (w (n + L) % (m : ℤ) = x % (m : ℤ)) = (w n % (m : ℤ) = x % (m : ℤ))
-  have h := hp n
-  dsimp at h
-  rw [h]
 private theorem period_least {w : ℕ → ℤ} {m : ℕ}
     (h : 0 < recurrencePeriodMod w m) :
     IsLeast {l | 0 < l ∧ ∀ n, w (n + l) ≡ w n [ZMOD m]} (recurrencePeriodMod w m) := by
