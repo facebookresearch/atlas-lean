@@ -41,3 +41,6 @@
 - [Basis action of the five encoded Toffoli gates](five-gate-toffoli-basis-action.md)
 - [The Hadamard matrix](hadamard.md)
 - [The encoded phase-shifted Hadamard is a global phase times Hadamard](omega-h-eq-smul-hadamard.md)
+- [Rational enclosures of tan(π/2^j) by the half-angle recursion](rational-enclosures-of-half-angle-tangents.md)
+- [Exactly unitary gates from a rational half-angle tangent](exactly-unitary-gates-from-a-rational-half-angle-tangent.md)
+- [Polynomial-time generation of exactly unitary approximants of the Hadamard and phase gates](polynomial-time-generator-of-exactly-unitary-gate-approximants.md)
