@@ -1,6 +1,6 @@
 # Superhedging duality in nondominated discrete-time models
 
-In a [nondominated discrete-time market](nondominated-discrete-time-market.md) with model set $\mathcal P$ satisfying $\mathrm{NA}(\mathcal P)$, let $f : \Omega \to \mathbb R$ be [upper semianalytic](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md). Since analytic sets are [universally measurable](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/analytic-sets-are-universally-measurable.md), $f$ is $\mathcal F$-measurable, so $E_Q[f]$ is defined for every $Q \in \mathcal Q$. Its minimal superhedging price
+In a [nondominated discrete-time market](nondominated-discrete-time-market.md) with model set $\mathcal P$ satisfying $\mathrm{NA}(\mathcal P)$, let $f : \Omega \to \mathbb R$ be [upper semianalytic](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md). Since analytic sets are [universally measurable](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/analytic-sets-are-universally-measurable.md), $f$ is $\mathcal F$-measurable, so $E_Q[f]$ is defined for every $Q \in \mathcal Q$. Its minimal superhedging price
 
 $$\pi(f) = \inf\{x \in \mathbb R : x + H \bullet S_T + h g \ge f \ \mathcal P\text{-q.s. for some semistatic } (H, h)\}, \qquad \inf \emptyset = +\infty,$$
 
@@ -14,7 +14,7 @@ and there is a semistatic strategy $(H, h)$ with $\pi(f) + H \bullet S_T + h g \
 
 - [Analytic sets are universally measurable](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/analytic-sets-are-universally-measurable.md)
 - [Nondominated discrete-time market and quasi-sure no-arbitrage](nondominated-discrete-time-market.md)
-- [Lower and upper semianalytic functions](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md)
+- [Upper semianalytic functions](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md)
 
 ## Proof depends on
 

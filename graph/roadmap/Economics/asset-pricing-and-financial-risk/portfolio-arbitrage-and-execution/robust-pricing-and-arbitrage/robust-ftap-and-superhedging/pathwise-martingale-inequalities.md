@@ -1,6 +1,6 @@
 # Martingale inequalities from pathwise inequalities
 
-In the model-free canonical market of the page on [model-free and single-model markets](canonical-and-single-model-markets.md) ($\Omega = (\mathbb R^d)^T$, $S$ the coordinate process started at a fixed $S_0$, every probability measure a model, no options), let $\mathcal Q$ be the set of probability measures on $\Omega$ under which $S$ is a martingale for its filtration. Let $f : \Omega \to \mathbb R$ be [upper semianalytic](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md) and $a \in \mathbb R$. The following are equivalent:
+In the model-free canonical market of the page on [model-free and single-model markets](canonical-and-single-model-markets.md) ($\Omega = (\mathbb R^d)^T$, $S$ the coordinate process started at a fixed $S_0$, every probability measure a model, no options), let $\mathcal Q$ be the set of probability measures on $\Omega$ under which $S$ is a martingale for its filtration. Let $f : \Omega \to \mathbb R$ be [upper semianalytic](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md) and $a \in \mathbb R$. The following are equivalent:
 
 1. $E_Q[f] \le a$ for every $Q \in \mathcal Q$;
 2. there is a trading strategy $H$ with $f(\omega) \le a + H \bullet S_T(\omega)$ for every $\omega \in \Omega$.
@@ -10,7 +10,7 @@ The set $\mathcal Q$ is the set of laws of martingales $M = (M_0, M_1, \dots, M_
 ## Depends on
 
 - [Model-free and single-model markets as nondominated markets](canonical-and-single-model-markets.md)
-- [Lower and upper semianalytic functions](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md)
+- [Upper semianalytic functions](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md)
 
 ## Proof depends on
 
