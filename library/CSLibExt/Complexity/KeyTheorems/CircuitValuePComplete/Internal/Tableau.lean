@@ -299,123 +299,35 @@ private theorem cellGates_wellFormed {W n t i o : ℕ} (hi : i < 2 ^ (W + 2))
     ∀ a ∈ gateInputs (acGateOfPair (n := n)
       ((cellGates tm ι W n t i)[o]'(by rw [length_cellGates]; exact ho))),
       a < gateIdx tm W t i o := by
-  have hK := two_le_numStates tm
-  have hK3 : 2 ≤ (numStates tm) ^ 3 := by
-    have : 2 ^ 3 ≤ (numStates tm) ^ 3 := Nat.pow_le_pow_left hK 3; omega
   have hltB := lt_blockSize tm
   intro a ha
+  -- Both the initial blanks and the boundary cells consist entirely of constants.
+  have hblank (atHead : Bool) (hcell : cellGates tm ι W n t i =
+      List.replicate ((numStates tm) ^ 3) (1, [0]) ++
+      ((List.finRange (numStates tm)).map fun c =>
+        if c = cBlankCell tm atHead then (1, [1]) else (1, [0])) ++
+      List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0])) :
+      a < gateIdx tm W t i o := by
+    simp only [hcell, List.getElem_append, List.getElem_replicate, List.getElem_map] at ha
+    split_ifs at ha <;> simp [acGateOfPair, gateInputs] at ha
   by_cases ht0 : t = 0
   · subst ht0
     by_cases hrange : 2 ^ W + 1 ≤ i ∧ i < 2 ^ W + 1 + n
-    · have hcell : cellGates tm ι W n 0 i =
-          ([(0, [i - (2 ^ W + 1)]), (2, [gateIdx tm W 0 i 0])] ++
-            List.replicate ((numStates tm) ^ 3 - 2) (1, [0])) ++
-          ((List.finRange (numStates tm)).map fun c =>
-            if c = cTrueCell tm ι (decide (i = 2 ^ W + 1)) then (4, [gateIdx tm W 0 i 0])
-            else if c = cFalseCell tm ι (decide (i = 2 ^ W + 1)) then (4, [gateIdx tm W 0 i 1])
-            else (1, [0])) ++
-          List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0]) := by
-        simp [cellGates, hrange]
-      have hget : (cellGates tm ι W n 0 i)[o]'(by rw [length_cellGates]; exact ho) =
-          (([(0, [i - (2 ^ W + 1)]), (2, [gateIdx tm W 0 i 0])] ++
-            List.replicate ((numStates tm) ^ 3 - 2) (1, [0])) ++
-          ((List.finRange (numStates tm)).map fun c =>
-            if c = cTrueCell tm ι (decide (i = 2 ^ W + 1)) then (4, [gateIdx tm W 0 i 0])
-            else if c = cFalseCell tm ι (decide (i = 2 ^ W + 1)) then (4, [gateIdx tm W 0 i 1])
-            else (1, [0])) ++
-          List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0]))[o]'(by
-            rw [← hcell, length_cellGates]; exact ho) := by
-        simp only [hcell]
-      rw [hget] at ha
-      by_cases ho0 : o = 0
-      · subst ho0
-        simp only [List.append_assoc, List.cons_append, List.getElem_cons_zero] at ha
-        change a ∈ gateInputs (if h : i - (2 ^ W + 1) < n then ACGate.var ⟨i - (2 ^ W + 1), h⟩
-          else ACGate.const false) at ha
+    · simp only [cellGates, ite_eq_left hrange, ↓reduceIte, List.cons_append, List.nil_append] at ha
+      rcases o with _ | (_ | o)
+      · simp only [List.getElem_cons_zero, acGateOfPair] at ha
         split_ifs at ha <;> simp [gateInputs] at ha
-      · by_cases ho1 : o = 1
-        · subst ho1
-          simp only [List.append_assoc, List.cons_append, List.getElem_cons_succ,
-            List.getElem_cons_zero, acGateOfPair, gateInputs, List.mem_singleton] at ha
-          rw [ha]; unfold gateIdx; omega
-        · by_cases hoK3 : o < (numStates tm) ^ 3
-          · have hpLen : ([(0, [i - (2 ^ W + 1)]), (2, [gateIdx tm W 0 i 0])] ++
-                List.replicate ((numStates tm) ^ 3 - 2) (1, [0])).length = (numStates tm) ^ 3 := by
-              simp; omega
-            rw [List.getElem_append_left (by simp; omega),
-              List.getElem_append_left (by omega),
-              List.getElem_append_right (by simp; omega)] at ha
-            simp [acGateOfPair, gateInputs] at ha
-          · by_cases hoW : o < (numStates tm) ^ 3 + numStates tm
-            · have hpLen : ([(0, [i - (2 ^ W + 1)]), (2, [gateIdx tm W 0 i 0])] ++
-                  List.replicate ((numStates tm) ^ 3 - 2) (1, [0])).length =
-                    (numStates tm) ^ 3 := by
-                simp; omega
-              rw [List.getElem_append_left (by simp; omega),
-                List.getElem_append_right (by omega)] at ha
-              simp only [hpLen, List.getElem_map, List.getElem_finRange] at ha
-              split_ifs at ha <;>
-                simp only [acGateOfPair, gateInputs, List.mem_singleton, List.not_mem_nil] at ha
-              · rw [ha]; unfold gateIdx; omega
-              · rw [ha]; unfold gateIdx; omega
-            · have hpLen : (([(0, [i - (2 ^ W + 1)]), (2, [gateIdx tm W 0 i 0])] ++
-                  List.replicate ((numStates tm) ^ 3 - 2) (1, [0])) ++
-                ((List.finRange (numStates tm)).map fun c =>
-                  if c = cTrueCell tm ι (decide (i = 2 ^ W + 1)) then (4, [gateIdx tm W 0 i 0])
-                  else if c = cFalseCell tm ι (decide (i = 2 ^ W + 1)) then
-                    (4, [gateIdx tm W 0 i 1])
-                  else (1, [0]))).length = (numStates tm) ^ 3 + numStates tm := by
-                simp; omega
-              rw [List.getElem_append_right (by omega)] at ha
-              simp [acGateOfPair, gateInputs] at ha
-    · have hcell : cellGates tm ι W n 0 i =
-          List.replicate ((numStates tm) ^ 3) (1, [0]) ++
-          ((List.finRange (numStates tm)).map fun c =>
-            if c = cBlankCell tm (decide (i = 2 ^ W + 1)) then (1, [1]) else (1, [0])) ++
-          List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0]) := by
-        unfold cellGates
-        dsimp only
-        rw [ite_eq_left rfl, ite_eq_right hrange]
-      have hget : (cellGates tm ι W n 0 i)[o]'(by rw [length_cellGates]; exact ho) =
-          (List.replicate ((numStates tm) ^ 3) (1, [0]) ++
-          ((List.finRange (numStates tm)).map fun c =>
-            if c = cBlankCell tm (decide (i = 2 ^ W + 1)) then (1, [1]) else (1, [0])) ++
-          List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0]))[o]'(by
-            rw [← hcell, length_cellGates]; exact ho) := by
-        simp only [hcell]
-      rw [hget] at ha
-      by_cases hoK3 : o < (numStates tm) ^ 3
-      · rw [List.getElem_append_left (by simp; omega),
-          List.getElem_append_left (by simp; omega)] at ha
-        simp [acGateOfPair, gateInputs] at ha
-      · by_cases hoW : o < (numStates tm) ^ 3 + numStates tm
-        · rw [List.getElem_append_left (by simp; omega),
-            List.getElem_append_right (by simp; omega)] at ha
-          simp only [List.length_replicate, List.getElem_map, List.getElem_finRange] at ha
-          split_ifs at ha <;> simp [acGateOfPair, gateInputs] at ha
-        · rw [List.getElem_append_right (by simp; omega)] at ha
-          simp [acGateOfPair, gateInputs] at ha
+      · simp only [List.getElem_cons_succ, List.getElem_cons_zero, acGateOfPair, gateInputs,
+          List.mem_singleton] at ha
+        rw [ha]; unfold gateIdx; omega
+      · simp only [List.getElem_cons_succ, List.getElem_append, List.getElem_replicate,
+          List.getElem_map] at ha
+        split_ifs at ha <;>
+          simp only [acGateOfPair, gateInputs, List.mem_singleton, List.not_mem_nil] at ha
+        all_goals rw [ha]; unfold gateIdx; omega
+    · exact hblank (decide (i = 2 ^ W + 1)) (by simp only [cellGates, hrange, ↓reduceIte])
   · by_cases hin : 0 < i ∧ i < 2 ^ (W + 2) - 1
-    · have hcell : cellGates tm ι W n t i =
-          ((allTriples tm).map fun p =>
-            (3, [wireIdx tm W (t - 1) (i - 1) p.1,
-                 wireIdx tm W (t - 1) i p.2.1,
-                 wireIdx tm W (t - 1) (i + 1) p.2.2])) ++
-          ((List.finRange (numStates tm)).map fun d =>
-            (4, (matchingOffsets tm d).map fun o' => gateIdx tm W t i o')) ++
-          List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0]) := by
-        simp [cellGates, ht0, hin]
-      have hget : (cellGates tm ι W n t i)[o]'(by rw [length_cellGates]; exact ho) =
-          (((allTriples tm).map fun p =>
-            (3, [wireIdx tm W (t - 1) (i - 1) p.1,
-                 wireIdx tm W (t - 1) i p.2.1,
-                 wireIdx tm W (t - 1) (i + 1) p.2.2])) ++
-          ((List.finRange (numStates tm)).map fun d =>
-            (4, (matchingOffsets tm d).map fun o' => gateIdx tm W t i o')) ++
-          List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0]))[o]'(by
-            rw [← hcell, length_cellGates]; exact ho) := by
-        simp only [hcell]
-      rw [hget] at ha
+    · simp only [cellGates, ite_eq_right ht0, ite_eq_left hin] at ha
       by_cases hoK3 : o < (numStates tm) ^ 3
       · rw [List.getElem_append_left (by simp [length_allTriples]; omega),
           List.getElem_append_left (by simp [length_allTriples]; omega)] at ha
@@ -449,31 +361,7 @@ private theorem cellGates_wellFormed {W n t i o : ℕ} (hi : i < 2 ^ (W + 2))
           unfold gateIdx; omega
         · rw [List.getElem_append_right (by simp [length_allTriples]; omega)] at ha
           simp [acGateOfPair, gateInputs] at ha
-    · have hcell : cellGates tm ι W n t i =
-          List.replicate ((numStates tm) ^ 3) (1, [0]) ++
-          ((List.finRange (numStates tm)).map fun c =>
-            if c = cBlankCell tm false then (1, [1]) else (1, [0])) ++
-          List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0]) := by
-        simp [cellGates, ht0, hin]
-      have hget : (cellGates tm ι W n t i)[o]'(by rw [length_cellGates]; exact ho) =
-          (List.replicate ((numStates tm) ^ 3) (1, [0]) ++
-          ((List.finRange (numStates tm)).map fun c =>
-            if c = cBlankCell tm false then (1, [1]) else (1, [0])) ++
-          List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0]))[o]'(by
-            rw [← hcell, length_cellGates]; exact ho) := by
-        simp only [hcell]
-      rw [hget] at ha
-      by_cases hoK3 : o < (numStates tm) ^ 3
-      · rw [List.getElem_append_left (by simp; omega),
-          List.getElem_append_left (by simp; omega)] at ha
-        simp [acGateOfPair, gateInputs] at ha
-      · by_cases hoW : o < (numStates tm) ^ 3 + numStates tm
-        · rw [List.getElem_append_left (by simp; omega),
-            List.getElem_append_right (by simp; omega)] at ha
-          simp only [List.length_replicate, List.getElem_map, List.getElem_finRange] at ha
-          split_ifs at ha <;> simp [acGateOfPair, gateInputs] at ha
-        · rw [List.getElem_append_right (by simp; omega)] at ha
-          simp [acGateOfPair, gateInputs] at ha
+    · exact hblank false (by simp only [cellGates, ht0, hin, ↓reduceIte])
 
 -- Well-formedness of `tmCircuit`.
 theorem tmCircuit_wellFormed (W n : ℕ) :
@@ -581,52 +469,20 @@ private theorem circuitEval_getD {n : ℕ} (C : List (ACGate n)) (hwf : WellForm
     rw [htake m (Nat.le_of_lt hm)]
     rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
       List.getElem?_take_of_lt ham]
-  cases hg : C[m]'hm with
+  generalize C[m]'hm = g at hagree ⊢
+  cases g with
   | var _ | const _ => rfl
   | notGate a =>
-    simp only [gateValue]
-    rw [hagree a (by simp [hg, gateInputs])]
+    rw [gateValue, gateValue, hagree a List.mem_cons_self]
   | andGate l =>
-    simp only [gateValue]
-    have hall : ∀ (l' : List ℕ), (∀ a ∈ l', (circuitEval (C.take m) assign).getD a false =
-        (circuitEval C assign).getD a false) →
-        l'.all (fun a => (circuitEval (C.take m) assign).getD a false) =
-          l'.all (fun a => (circuitEval C assign).getD a false) := by
-      intro l' hl'
-      induction l' with
-      | nil => rfl
-      | cons x xs ih =>
-        rw [List.all_cons, List.all_cons, hl' x List.mem_cons_self,
-          ih (fun y hy => hl' y (List.mem_cons_of_mem x hy))]
-    exact hall l fun a ha => hagree a (by simp [hg, gateInputs, ha])
+    rw [gateValue, gateValue, Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
+    exact forall_congr' fun a => forall_congr' fun ha => by rw [hagree a ha]
   | orGate l =>
-    simp only [gateValue]
-    have hany : ∀ (l' : List ℕ), (∀ a ∈ l', (circuitEval (C.take m) assign).getD a false =
-        (circuitEval C assign).getD a false) →
-        l'.any (fun a => (circuitEval (C.take m) assign).getD a false) =
-          l'.any (fun a => (circuitEval C assign).getD a false) := by
-      intro l' hl'
-      induction l' with
-      | nil => rfl
-      | cons x xs ih =>
-        rw [List.any_cons, List.any_cons, hl' x List.mem_cons_self,
-          ih (fun y hy => hl' y (List.mem_cons_of_mem x hy))]
-    exact hany l fun a ha => hagree a (by simp [hg, gateInputs, ha])
+    rw [gateValue, gateValue, Bool.eq_iff_iff, List.any_eq_true, List.any_eq_true]
+    exact exists_congr fun a => and_congr_right fun ha => by rw [hagree a ha]
   | modGate k l =>
-    simp only [gateValue]
-    split_ifs
-    · rfl
-    · have hfil : ∀ (l' : List ℕ), (∀ a ∈ l', (circuitEval (C.take m) assign).getD a false =
-          (circuitEval C assign).getD a false) →
-          l'.filter (fun a => (circuitEval (C.take m) assign).getD a false) =
-            l'.filter (fun a => (circuitEval C assign).getD a false) := by
-        intro l' hl'
-        induction l' with
-        | nil => rfl
-        | cons x xs ih =>
-          rw [List.filter_cons, List.filter_cons, hl' x List.mem_cons_self,
-            ih (fun y hy => hl' y (List.mem_cons_of_mem x hy))]
-      rw [hfil l fun a ha => hagree a (by simp [hg, gateInputs, ha])]
+    simp only [gateInputs] at hagree
+    rw [gateValue, gateValue, List.filter_congr hagree]
 
 -- Tracked configuration `(z, c)` with absolute head position `z : ℤ`.
 private def stepPosCfg (p : ℤ × tm.Cfg) : ℤ × tm.Cfg :=
@@ -752,6 +608,15 @@ private theorem stepPosCfg_of_outputsWithinTime {l l' : List Symbol} {T : ℕ}
     rw [h1]; rfl
   rw [stepPosCfg_halted_fixed tm hh, h1]
 
+-- Each cell has a prefix of K³ gates, followed by one wire per state and then padding.
+private theorem getElem_wireGate {k : ℕ} (c : Fin k) {pre pad : List (ℕ × List ℕ)}
+    {wire : Fin k → ℕ × List ℕ} (hlen : pre.length = k ^ 3) :
+    (pre ++ (List.finRange k).map wire ++ pad)[k ^ 3 + c.val]'(by
+      simp only [List.length_append, List.length_map, List.length_finRange, hlen]; omega) =
+      wire c := by
+  rw [List.getElem_append_left (by simp [hlen]), List.getElem_append_right (by omega)]
+  simp [hlen]
+
 -- Main tableau invariant: at every `(t, i)` with `t ≤ 2^W`, `i < 2^(W+2)`, wire `c` evaluates to
 -- `decide (c = eCell (cfgCell (stepPosCfg^[t] (0, initCfg (w.map ι))) (i - (2^W + 1))))`.
 private theorem tmCircuit_eval_wire (hι : Function.Injective ι) {W : ℕ} (hW : 2 ≤ W)
@@ -786,6 +651,35 @@ private theorem tmCircuit_eval_wire (hι : Function.Injective ι) {W : ℕ} (hW 
       rw [length_allCellGates] at h
       omega
     rw [circuitEval_getD _ hwf _ _ hlt, List.getElem_map, getElem_tmCircuit_cell tm ι ht hi ho]
+  have hblankWire (c blank : Fin (numStates tm)) :
+      gateValue vs (fun j : Fin w.length => w.getD j.val false)
+        (acGateOfPair (if c = blank then (1, [1]) else (1, [0]))) = decide (c = blank) := by
+    by_cases h : c = blank <;> simp [h, acGateOfPair, gateValue]
+  have hcfg0 (i : ℕ) : cfgCell tm (0, tm.initCfg (w.map ι)) ((i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1) =
+      (if 2 ^ W + 1 ≤ i ∧ i < 2 ^ W + 1 + w.length then
+          some (ι (w.getD (i - (2 ^ W + 1)) false))
+        else none,
+       if i = 2 ^ W + 1 then some (some tm.q₀) else none) := by
+    unfold cfgCell SingleTapeTM.initCfg
+    simp only [sub_zero, BiTape.nth_toTape_mk₁]
+    ext1
+    · dsimp only
+      by_cases hge : 2 ^ W + 1 ≤ i
+      · have hnn : 0 ≤ (i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1 := by omega
+        have htoNat : ((i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1).toNat = i - (2 ^ W + 1) := by omega
+        rw [ite_eq_left hnn, htoNat, List.getElem?_map]
+        by_cases hlt : i < 2 ^ W + 1 + w.length
+        · have hlt' : i - (2 ^ W + 1) < w.length := by omega
+          simp [hge, hlt, hlt', List.getD_eq_getElem?_getD]
+        · have hge' : w.length ≤ i - (2 ^ W + 1) := by omega
+          simp [hge, hlt, List.getElem?_eq_none hge']
+      · have hneg : ¬ (0 ≤ (i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1) := by omega
+        rw [ite_eq_right hneg, ite_eq_right (by omega)]
+    · dsimp only
+      have heq : ((i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1 = 0) ↔ i = 2 ^ W + 1 := by omega
+      by_cases h : i = 2 ^ W + 1
+      · rw [ite_eq_left (heq.mpr h), ite_eq_left h]
+      · rw [ite_eq_right (mt heq.mp h), ite_eq_right h]
   intro t
   induction t with
   | zero =>
@@ -793,78 +687,18 @@ private theorem tmCircuit_eval_wire (hι : Function.Injective ι) {W : ℕ} (hW 
     unfold wireIdx
     have ho : (numStates tm) ^ 3 + c.val < blockSize tm := by have := c.isLt; omega
     rw [hcellVal 0 i _ (Nat.zero_lt_succ _) hi ho]
-    have hcfg0 : cfgCell tm (0, tm.initCfg (w.map ι)) ((i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1) =
-        (if 2 ^ W + 1 ≤ i ∧ i < 2 ^ W + 1 + w.length then
-            some (ι (w.getD (i - (2 ^ W + 1)) false))
-          else none,
-         if i = 2 ^ W + 1 then some (some tm.q₀) else none) := by
-      unfold cfgCell SingleTapeTM.initCfg
-      simp only [sub_zero, BiTape.nth_toTape_mk₁]
-      ext1
-      · dsimp only
-        by_cases hge : 2 ^ W + 1 ≤ i
-        · have hnn : 0 ≤ (i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1 := by omega
-          have htoNat : ((i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1).toNat = i - (2 ^ W + 1) := by omega
-          rw [ite_eq_left hnn, htoNat, List.getElem?_map]
-          by_cases hlt : i < 2 ^ W + 1 + w.length
-          · have hlt' : i - (2 ^ W + 1) < w.length := by omega
-            simp [hge, hlt, hlt', List.getD_eq_getElem?_getD]
-          · have hge' : w.length ≤ i - (2 ^ W + 1) := by omega
-            simp [hge, hlt, List.getElem?_eq_none hge']
-        · have hneg : ¬ (0 ≤ (i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1) := by omega
-          rw [ite_eq_right hneg, ite_eq_right (by omega)]
-      · dsimp only
-        have heq : ((i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1 = 0) ↔ i = 2 ^ W + 1 := by omega
-        by_cases h : i = 2 ^ W + 1
-        · rw [ite_eq_left (heq.mpr h), ite_eq_left h]
-        · rw [ite_eq_right (mt heq.mp h), ite_eq_right h]
-    simp only [Function.iterate_zero, id_eq, hcfg0]
+    simp only [Function.iterate_zero, id_eq, hcfg0 i]
     by_cases hrange : 2 ^ W + 1 ≤ i ∧ i < 2 ^ W + 1 + w.length
     · have hj : i - (2 ^ W + 1) < w.length := by omega
-      have hcell : cellGates tm ι W w.length 0 i =
-          ([(0, [i - (2 ^ W + 1)]), (2, [gateIdx tm W 0 i 0])] ++
-            List.replicate ((numStates tm) ^ 3 - 2) (1, [0])) ++
-          ((List.finRange (numStates tm)).map fun c' =>
-            if c' = cTrueCell tm ι (decide (i = 2 ^ W + 1)) then (4, [gateIdx tm W 0 i 0])
-            else if c' = cFalseCell tm ι (decide (i = 2 ^ W + 1)) then (4, [gateIdx tm W 0 i 1])
-            else (1, [0])) ++
-          List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0]) := by
-        unfold cellGates; dsimp only; rw [ite_eq_left rfl, ite_eq_left hrange]
       have h0 : vs.getD (gateIdx tm W 0 i 0) false = w.getD (i - (2 ^ W + 1)) false := by
         rw [hcellVal 0 i 0 (Nat.zero_lt_succ _) hi (by omega)]
-        have hg0 : (cellGates tm ι W w.length 0 i)[0]'(by rw [length_cellGates]; omega) =
-            (0, [i - (2 ^ W + 1)]) := by simp only [hcell]; rfl
-        rw [hg0]; simp [acGateOfPair, hj, gateValue]
+        simp [cellGates, hrange, acGateOfPair, hj, gateValue]
       have h1 : vs.getD (gateIdx tm W 0 i 1) false = !(w.getD (i - (2 ^ W + 1)) false) := by
         rw [hcellVal 0 i 1 (Nat.zero_lt_succ _) hi (by omega)]
-        have hg1 : (cellGates tm ι W w.length 0 i)[1]'(by rw [length_cellGates]; omega) =
-            (2, [gateIdx tm W 0 i 0]) := by simp only [hcell]; rfl
-        rw [hg1]; simp only [acGateOfPair, gateValue]; rw [h0]
-      have hprefLen : ([(0, [i - (2 ^ W + 1)]), (2, [gateIdx tm W 0 i 0])] ++
-          List.replicate ((numStates tm) ^ 3 - 2) (1, [0])).length = (numStates tm) ^ 3 := by
-        simp; omega
-      have hget : (cellGates tm ι W w.length 0 i)[(numStates tm) ^ 3 + c.val]'(by
-          rw [length_cellGates]; exact ho) =
-          if c = cTrueCell tm ι (decide (i = 2 ^ W + 1)) then (4, [gateIdx tm W 0 i 0])
-          else if c = cFalseCell tm ι (decide (i = 2 ^ W + 1)) then (4, [gateIdx tm W 0 i 1])
-          else (1, [0]) := by
-        have h' : (cellGates tm ι W w.length 0 i)[(numStates tm) ^ 3 + c.val]'(by
-            rw [length_cellGates]; exact ho) =
-            (([(0, [i - (2 ^ W + 1)]), (2, [gateIdx tm W 0 i 0])] ++
-              List.replicate ((numStates tm) ^ 3 - 2) (1, [0])) ++
-            ((List.finRange (numStates tm)).map fun c' =>
-              if c' = cTrueCell tm ι (decide (i = 2 ^ W + 1)) then (4, [gateIdx tm W 0 i 0])
-              else if c' = cFalseCell tm ι (decide (i = 2 ^ W + 1)) then (4, [gateIdx tm W 0 i 1])
-              else (1, [0])) ++
-            List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm))
-              (1, [0]))[(numStates tm) ^ 3 + c.val]'(by
-                rw [← hcell, length_cellGates]; exact ho) := by
-          simp only [hcell]
-        rw [h', List.getElem_append_left (by simp; have := c.isLt; omega),
-          List.getElem_append_right (by omega)]
-        simp only [hprefLen, Nat.add_sub_cancel_left, List.getElem_map, List.getElem_finRange,
-          Fin.cast_mk, Fin.eta]
-      rw [hget]
+        simp only [cellGates, ite_eq_left hrange, ↓reduceIte, List.cons_append,
+          List.getElem_cons_succ, List.getElem_cons_zero, acGateOfPair, gateValue, h0]
+      simp only [cellGates, ite_eq_left hrange, ↓reduceIte]
+      rw [getElem_wireGate c (by simp; omega)]
       have hne : cTrueCell tm ι (decide (i = 2 ^ W + 1)) ≠
           cFalseCell tm ι (decide (i = 2 ^ W + 1)) := by
         intro heq
@@ -872,61 +706,23 @@ private theorem tmCircuit_eval_wire (hι : Function.Injective ι) {W : ℕ} (hW 
         have hsym := congrArg Prod.fst this
         have hιeq := Option.some.inj hsym
         exact Bool.noConfusion (hι hιeq)
-      simp only [List.getD_eq_getElem?_getD] at h0 h1
-      cases hbit : w.getD (i - (2 ^ W + 1)) false
-      · have htarget : eCell tm (some (ι false),
-            if i = 2 ^ W + 1 then some (some tm.q₀) else none) =
-            cFalseCell tm ι (decide (i = 2 ^ W + 1)) := by
-          unfold cFalseCell; by_cases h : i = 2 ^ W + 1 <;> simp [h]
-        rw [ite_eq_left hrange, htarget]
-        rw [List.getD_eq_getElem?_getD] at hbit
-        rw [hbit] at h0 h1
+      have htarget (b : Bool) : eCell tm (some (ι b),
+          if i = 2 ^ W + 1 then some (some tm.q₀) else none) =
+          if b then cTrueCell tm ι (decide (i = 2 ^ W + 1))
+          else cFalseCell tm ι (decide (i = 2 ^ W + 1)) := by
+        cases b <;> simp [cTrueCell, cFalseCell]
+      rw [htarget]
+      cases hbit : w.getD (i - (2 ^ W + 1)) false <;> rw [hbit] at h0 h1
+      all_goals
+        simp only [List.getD_eq_getElem?_getD] at h0 h1
         by_cases hcT : c = cTrueCell tm ι (decide (i = 2 ^ W + 1))
         · subst hcT; simp [acGateOfPair, gateValue, h0, hne]
         · by_cases hcF : c = cFalseCell tm ι (decide (i = 2 ^ W + 1))
           · subst hcF; simp [hcT, acGateOfPair, gateValue, h1]
           · simp [hcT, hcF, acGateOfPair, gateValue]
-      · have htarget : eCell tm (some (ι true),
-            if i = 2 ^ W + 1 then some (some tm.q₀) else none) =
-            cTrueCell tm ι (decide (i = 2 ^ W + 1)) := by
-          unfold cTrueCell; by_cases h : i = 2 ^ W + 1 <;> simp [h]
-        rw [ite_eq_left hrange, htarget]
-        rw [List.getD_eq_getElem?_getD] at hbit
-        rw [hbit] at h0 h1
-        by_cases hcT : c = cTrueCell tm ι (decide (i = 2 ^ W + 1))
-        · subst hcT; simp [acGateOfPair, gateValue, h0]
-        · by_cases hcF : c = cFalseCell tm ι (decide (i = 2 ^ W + 1))
-          · subst hcF; simp [hcT, acGateOfPair, gateValue, h1]
-          · simp [hcT, hcF, acGateOfPair, gateValue]
-    · have hcell : cellGates tm ι W w.length 0 i =
-          List.replicate ((numStates tm) ^ 3) (1, [0]) ++
-          ((List.finRange (numStates tm)).map fun c' =>
-            if c' = cBlankCell tm (decide (i = 2 ^ W + 1)) then (1, [1]) else (1, [0])) ++
-          List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0]) := by
-        unfold cellGates; dsimp only; rw [ite_eq_left rfl, ite_eq_right hrange]
-      have hget : (cellGates tm ι W w.length 0 i)[(numStates tm) ^ 3 + c.val]'(by
-          rw [length_cellGates]; exact ho) =
-          if c = cBlankCell tm (decide (i = 2 ^ W + 1)) then (1, [1]) else (1, [0]) := by
-        have h' : (cellGates tm ι W w.length 0 i)[(numStates tm) ^ 3 + c.val]'(by
-            rw [length_cellGates]; exact ho) =
-            (List.replicate ((numStates tm) ^ 3) (1, [0]) ++
-            ((List.finRange (numStates tm)).map fun c' =>
-              if c' = cBlankCell tm (decide (i = 2 ^ W + 1)) then (1, [1]) else (1, [0])) ++
-            List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm))
-              (1, [0]))[(numStates tm) ^ 3 + c.val]'(by
-                rw [← hcell, length_cellGates]; exact ho) := by
-          simp only [hcell]
-        rw [h', List.getElem_append_left (by simp),
-          List.getElem_append_right (by simp)]
-        simp
-      rw [hget, ite_eq_right hrange]
-      have htarget : eCell tm (none, if i = 2 ^ W + 1 then some (some tm.q₀) else none) =
-          cBlankCell tm (decide (i = 2 ^ W + 1)) := by
-        unfold cBlankCell; by_cases h : i = 2 ^ W + 1 <;> simp [h]
-      rw [htarget]
-      by_cases hcB : c = cBlankCell tm (decide (i = 2 ^ W + 1))
-      · subst hcB; simp [acGateOfPair, gateValue]
-      · simp [hcB, acGateOfPair, gateValue]
+    · simp only [cellGates, hrange, ↓reduceIte]
+      rw [getElem_wireGate c (by simp), hblankWire]
+      simp [cBlankCell]
   | succ t ih =>
     intro ht1 i hi c
     have ht : t ≤ 2 ^ W := by omega
@@ -947,68 +743,19 @@ private theorem tmCircuit_eval_wire (hι : Function.Injective ι) {W : ℕ} (hW 
           ((i - 1 : ℕ) : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1 := by omega
       have hxp1 : (i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1 + 1 =
           ((i + 1 : ℕ) : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1 := by omega
-      have hcell : cellGates tm ι W w.length (t + 1) i =
-          ((allTriples tm).map fun q =>
-            (3, [wireIdx tm W t (i - 1) q.1,
-                 wireIdx tm W t i q.2.1,
-                 wireIdx tm W t (i + 1) q.2.2])) ++
-          ((List.finRange (numStates tm)).map fun d =>
-            (4, (matchingOffsets tm d).map fun o => gateIdx tm W (t + 1) i o)) ++
-          List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0]) := by
-        unfold cellGates; dsimp only
-        rw [ite_eq_right (Nat.succ_ne_zero t), ite_eq_left hin]
-        simp
-      have hget : (cellGates tm ι W w.length (t + 1) i)[(numStates tm) ^ 3 + c.val]'(by
-          rw [length_cellGates]; exact ho) =
-          (4, (matchingOffsets tm c).map fun o => gateIdx tm W (t + 1) i o) := by
-        have h' : (cellGates tm ι W w.length (t + 1) i)[(numStates tm) ^ 3 + c.val]'(by
-            rw [length_cellGates]; exact ho) =
-            (((allTriples tm).map fun q =>
-              (3, [wireIdx tm W t (i - 1) q.1,
-                   wireIdx tm W t i q.2.1,
-                   wireIdx tm W t (i + 1) q.2.2])) ++
-            ((List.finRange (numStates tm)).map fun d =>
-              (4, (matchingOffsets tm d).map fun o => gateIdx tm W (t + 1) i o)) ++
-            List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm))
-              (1, [0]))[(numStates tm) ^ 3 + c.val]'(by
-                rw [← hcell, length_cellGates]; exact ho) := by
-          simp only [hcell]
-        rw [h', List.getElem_append_left (by simp [length_allTriples]),
-          List.getElem_append_right (by simp [length_allTriples])]
-        simp [length_allTriples]
-      rw [hget]
+      simp only [cellGates, Nat.succ_ne_zero, ite_eq_left hin, ↓reduceIte]
+      rw [getElem_wireGate c (by simp [length_allTriples])]
       simp only [acGateOfPair, gateValue, List.any_map]
       have htriple : ∀ a b d : Fin (numStates tm),
           vs.getD (gateIdx tm W (t + 1) i (tripleIdx tm a b d)) false =
             (decide (a = a₀) && decide (b = b₀) && decide (d = c₀)) := by
         intro a b d
-        have htr_lt : tripleIdx tm a b d < blockSize tm :=
-          (tripleIdx_lt tm a b d).trans (by omega)
-        rw [hcellVal (t + 1) i (tripleIdx tm a b d) htlt hi htr_lt]
-        have hgt : (cellGates tm ι W w.length (t + 1) i)[tripleIdx tm a b d]'(by
-            rw [length_cellGates]; exact htr_lt) =
-            (3, [wireIdx tm W t (i - 1) a, wireIdx tm W t i b, wireIdx tm W t (i + 1) d]) := by
-          have h' : (cellGates tm ι W w.length (t + 1) i)[tripleIdx tm a b d]'(by
-              rw [length_cellGates]; exact htr_lt) =
-              (((allTriples tm).map fun q =>
-                (3, [wireIdx tm W t (i - 1) q.1,
-                     wireIdx tm W t i q.2.1,
-                     wireIdx tm W t (i + 1) q.2.2])) ++
-              ((List.finRange (numStates tm)).map fun d' =>
-                (4, (matchingOffsets tm d').map fun o => gateIdx tm W (t + 1) i o)) ++
-              List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm))
-                (1, [0]))[tripleIdx tm a b d]'(by
-                  rw [← hcell, length_cellGates]; exact htr_lt) := by
-            simp only [hcell]
-          rw [h', List.getElem_append_left
-                (by simp only [List.length_append, List.length_map, List.length_finRange,
-                      length_allTriples]
-                    exact (tripleIdx_lt tm a b d).trans (by omega)),
-            List.getElem_append_left
-                (by simp only [List.length_map, length_allTriples]
-                    exact tripleIdx_lt tm a b d),
-            List.getElem_map, getElem_allTriples]
-        rw [hgt]
+        have htr := tripleIdx_lt tm a b d
+        rw [hcellVal (t + 1) i (tripleIdx tm a b d) htlt hi (by omega)]
+        simp only [cellGates, Nat.succ_ne_zero, ite_eq_left hin, ↓reduceIte, Nat.add_sub_cancel]
+        rw [List.getElem_append_left (by simp [length_allTriples]; omega),
+          List.getElem_append_left (by simp [length_allTriples, htr]),
+          List.getElem_map, getElem_allTriples]
         simp only [acGateOfPair, gateValue, List.all_cons, List.all_nil, Bool.and_true]
         rw [ih ht (i - 1) (by omega) a, ih ht i hi b, ih ht (i + 1) (by omega) d, Bool.and_assoc]
       rw [Bool.eq_iff_iff]
@@ -1028,29 +775,8 @@ private theorem tmCircuit_eval_wire (hι : Function.Injective ι) {W : ℕ} (hW 
         · rw [hc, hxm1, hxp1]
           simp [a₀, b₀, c₀]
         · rw [htriple]; simp
-    · have hcell : cellGates tm ι W w.length (t + 1) i =
-          List.replicate ((numStates tm) ^ 3) (1, [0]) ++
-          ((List.finRange (numStates tm)).map fun c' =>
-            if c' = cBlankCell tm false then (1, [1]) else (1, [0])) ++
-          List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm)) (1, [0]) := by
-        unfold cellGates; dsimp only
-        rw [ite_eq_right (Nat.succ_ne_zero t), ite_eq_right hin]
-      have hget : (cellGates tm ι W w.length (t + 1) i)[(numStates tm) ^ 3 + c.val]'(by
-          rw [length_cellGates]; exact ho) =
-          if c = cBlankCell tm false then (1, [1]) else (1, [0]) := by
-        have h' : (cellGates tm ι W w.length (t + 1) i)[(numStates tm) ^ 3 + c.val]'(by
-            rw [length_cellGates]; exact ho) =
-            (List.replicate ((numStates tm) ^ 3) (1, [0]) ++
-            ((List.finRange (numStates tm)).map fun c' =>
-              if c' = cBlankCell tm false then (1, [1]) else (1, [0])) ++
-            List.replicate (blockSize tm - ((numStates tm) ^ 3 + numStates tm))
-              (1, [0]))[(numStates tm) ^ 3 + c.val]'(by
-                rw [← hcell, length_cellGates]; exact ho) := by
-          simp only [hcell]
-        rw [h', List.getElem_append_left (by simp),
-          List.getElem_append_right (by simp)]
-        simp
-      rw [hget]
+    · simp only [cellGates, Nat.succ_ne_zero, hin, ↓reduceIte]
+      rw [getElem_wireGate c (by simp), hblankWire]
       have hbound : ∀ s ≤ 2 ^ W,
           cfgCell tm ((stepPosCfg tm)^[s] (0, tm.initCfg (w.map ι)))
             ((i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1) = (none, none) := by
@@ -1060,18 +786,7 @@ private theorem tmCircuit_eval_wire (hι : Function.Injective ι) {W : ℕ} (hW 
           intro _
           change cfgCell tm (0, tm.initCfg (w.map ι)) ((i : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1) =
             (none, none)
-          unfold cfgCell SingleTapeTM.initCfg
-          simp only [sub_zero, BiTape.nth_toTape_mk₁]
-          rcases (show i = 0 ∨ i = 2 ^ (W + 2) - 1 by omega) with rfl | rfl
-          · have h1 : ¬ (0 ≤ ((0 : ℕ) : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1) := by omega
-            have h2 : ((0 : ℕ) : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1 ≠ 0 := by omega
-            rw [ite_eq_right h1, ite_eq_right h2]
-          · have h1 : 0 ≤ ((2 ^ (W + 2) - 1 : ℕ) : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1 := by omega
-            have h2 : ((2 ^ (W + 2) - 1 : ℕ) : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1 ≠ 0 := by omega
-            have hge : (w.map ι).length ≤
-                (((2 ^ (W + 2) - 1 : ℕ) : ℤ) - ((2 ^ W : ℕ) : ℤ) - 1).toNat := by
-              rw [List.length_map]; omega
-            rw [ite_eq_left h1, ite_eq_right h2, List.getElem?_eq_none hge]
+          rw [hcfg0 i, ite_eq_right (by omega), ite_eq_right (by omega)]
         | succ s ihs =>
           intro hs1
           rw [Function.iterate_succ_apply']
@@ -1094,10 +809,7 @@ private theorem tmCircuit_eval_wire (hι : Function.Injective ι) {W : ℕ} (hW 
           rw [ite_eq_right hneM, ite_eq_right hneL, ite_eq_right hneR, hsymM]
           rfl
       rw [hbound (t + 1) ht1]
-      change _ = decide (c = cBlankCell tm false)
-      by_cases hc : c = cBlankCell tm false
-      · subst hc; simp [acGateOfPair, gateValue]
-      · simp [hc, acGateOfPair, gateValue]
+      rfl
 
 -- End-to-end correctness of `tmCircuit`: the last gate evaluates to `b` when `tm` outputs `[ι b]`
 -- within `2 ^ W` steps.
