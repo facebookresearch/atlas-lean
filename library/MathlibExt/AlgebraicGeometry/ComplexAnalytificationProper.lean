@@ -12,6 +12,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Mathlib.Topology.Maps.Proper.Basic
 public import MathlibExt.AlgebraicGeometry.ComplexAnalytification
 
+import MathlibExt.AlgebraicGeometry.ComplexUltrafilterValuation
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.AlgebraicGeometry.ValuativeCriterion
 import Mathlib.Order.Filter.FilterProduct
@@ -48,12 +49,15 @@ open _root_.AlgebraicGeometry
 
 namespace MathlibExt.AlgebraicGeometry.ComplexAnalytification
 
+open ComplexUltrafilter
+
 -- Limits along an ultrafilter `𝒰` are taken in a valuation ring: the germs along `𝒰` that have a
--- limit form a valuation ring of the ultraproduct of copies of `ℂ`, and taking the limit is a
--- local homomorphism from it to `ℂ`. An ultrafilter on the complex points of an affine open set is
--- a point of the scheme with values in the ultraproduct, and the ultrafilter converges when that
--- point extends to the valuation ring. The valuative criteria for separated and for proper
--- morphisms then give the uniqueness and the existence of limits.
+-- limit form a valuation ring of the ultraproduct of copies of `ℂ` (the limit ring
+-- `convergentGerms 𝒰`), and taking the limit is a local homomorphism from it to `ℂ`. An
+-- ultrafilter on the complex points of an affine open set is a point of the scheme with values in
+-- the ultraproduct, and the ultrafilter converges when that point extends to the valuation ring.
+-- The valuative criteria for separated and for proper morphisms then give the uniqueness and the
+-- existence of limits.
 
 section RingValuedPoints
 
@@ -114,88 +118,11 @@ private theorem value_map_fromSpec {U : Y.Opens} (hU : IsAffineOpen U) (φ : Γ(
 
 end RingValuedPoints
 
-section LimitRing
-
-variable {α : Type} (𝒰 : Ultrafilter α)
-
-private theorem exists_tendsto_of_norm_le {f : α → ℂ} {C : ℝ} (h : ∀ᶠ a in 𝒰, ‖f a‖ ≤ C) :
-    ∃ c, Tendsto f 𝒰 (𝓝 c) := by
+private theorem exists_tendsto_of_norm_le {α : Type} (𝒰 : Ultrafilter α) {f : α → ℂ} {C : ℝ}
+    (h : ∀ᶠ a in 𝒰, ‖f a‖ ≤ C) : ∃ c, Tendsto f 𝒰 (𝓝 c) := by
   obtain ⟨c, -, hc⟩ := (isCompact_closedBall (0 : ℂ) C).ultrafilter_le_nhds (𝒰.map f)
     (le_principal_iff.mpr (h.mono fun a ha ↦ by simpa using ha))
   exact ⟨c, hc⟩
-
-/-- The germs along an ultrafilter of the complex functions that have a limit form a valuation
-ring of the ultraproduct of copies of `ℂ`. -/
-private def limitRing : ValuationSubring (Germ (𝒰 : Filter α) ℂ) where
-  carrier := {x | ∃ c : ℂ, x.Tendsto (𝓝 c)}
-  mul_mem' := by
-    rintro x x' ⟨a, ha⟩ ⟨b, hb⟩
-    induction x, x' using Germ.inductionOn₂
-    exact ⟨a * b, Filter.Tendsto.mul ha hb⟩
-  one_mem' := ⟨1, tendsto_const_nhds⟩
-  add_mem' := by
-    rintro x x' ⟨a, ha⟩ ⟨b, hb⟩
-    induction x, x' using Germ.inductionOn₂
-    exact ⟨a + b, Filter.Tendsto.add ha hb⟩
-  zero_mem' := ⟨0, tendsto_const_nhds⟩
-  neg_mem' := by
-    rintro x ⟨a, ha⟩
-    induction x using Germ.inductionOn
-    exact ⟨-a, Filter.Tendsto.neg ha⟩
-  mem_or_inv_mem' := by
-    intro x
-    induction x using Germ.inductionOn with
-    | _ f =>
-    rcases Ultrafilter.eventually_or.mp (Eventually.of_forall fun a ↦ le_total ‖f a‖ 1) with h | h
-    · exact Or.inl (exists_tendsto_of_norm_le 𝒰 h)
-    · refine Or.inr (exists_tendsto_of_norm_le 𝒰 (f := fun a ↦ (f a)⁻¹) (C := 1) ?_)
-      exact h.mono fun a ha ↦ by rw [norm_inv]; exact inv_le_one_of_one_le₀ ha
-
-private theorem germ_tendsto_unique {x : Germ (𝒰 : Filter α) ℂ} {a b : ℂ}
-    (ha : x.Tendsto (𝓝 a)) (hb : x.Tendsto (𝓝 b)) : a = b := by
-  induction x using Germ.inductionOn
-  exact tendsto_nhds_unique ha hb
-
-/-- The limit of a germ in the limit ring. -/
-private def limitHom : limitRing 𝒰 →+* ℂ where
-  toFun x := x.2.choose
-  map_one' := germ_tendsto_unique 𝒰 (Exists.choose_spec (1 : limitRing 𝒰).2) tendsto_const_nhds
-  map_zero' := germ_tendsto_unique 𝒰 (Exists.choose_spec (0 : limitRing 𝒰).2) tendsto_const_nhds
-  map_mul' x x' := by
-    refine germ_tendsto_unique 𝒰 (Exists.choose_spec (x * x').2) ?_
-    have ha := x.2.choose_spec
-    have hb := x'.2.choose_spec
-    generalize x.2.choose = a at ha ⊢
-    generalize x'.2.choose = b at hb ⊢
-    obtain ⟨x, hx⟩ := x
-    obtain ⟨x', hx'⟩ := x'
-    induction x, x' using Germ.inductionOn₂
-    exact Filter.Tendsto.mul ha hb
-  map_add' x x' := by
-    refine germ_tendsto_unique 𝒰 (Exists.choose_spec (x + x').2) ?_
-    have ha := x.2.choose_spec
-    have hb := x'.2.choose_spec
-    generalize x.2.choose = a at ha ⊢
-    generalize x'.2.choose = b at hb ⊢
-    obtain ⟨x, hx⟩ := x
-    obtain ⟨x', hx'⟩ := x'
-    induction x, x' using Germ.inductionOn₂
-    exact Filter.Tendsto.add ha hb
-
-private theorem tendsto_limitHom (x : limitRing 𝒰) :
-    (x : Germ (𝒰 : Filter α) ℂ).Tendsto (𝓝 (limitHom 𝒰 x)) :=
-  x.2.choose_spec
-
-private theorem limitHom_eq {x : limitRing 𝒰} {c : ℂ}
-    (h : (x : Germ (𝒰 : Filter α) ℂ).Tendsto (𝓝 c)) : limitHom 𝒰 x = c :=
-  germ_tendsto_unique 𝒰 (tendsto_limitHom 𝒰 x) h
-
-private theorem limitHom_isLocalHom : IsLocalHom (limitHom 𝒰) :=
-  IsLocalHom.of_surjective _ fun c ↦
-    ⟨⟨((fun _ ↦ c : α → ℂ) : Germ (𝒰 : Filter α) ℂ), c, tendsto_const_nhds⟩,
-      limitHom_eq 𝒰 tendsto_const_nhds⟩
-
-end LimitRing
 
 namespace ComplexPoints
 
@@ -345,11 +272,10 @@ private theorem ultraPoint_spec {U : Y.Opens} (hU : IsAffineOpen U)
 complex point obtained by taking limits. -/
 private theorem le_nhds_of_extension {U : Y.Opens} (hU : IsAffineOpen U)
     (h : ∀ᶠ p in (𝒰 : Filter (ComplexPoints y)), p.Mem U)
-    (l : Spec (.of (limitRing 𝒰)) ⟶ Y)
-    (hl : Spec.map (CommRingCat.ofHom (limitRing 𝒰).subtype) ≫ l = ultraPoint 𝒰 hU h)
-    (x : ComplexPoints y) (hx : Spec.map (CommRingCat.ofHom (limitHom 𝒰)) ≫ l = x.hom) :
+    (l : Spec (.of (convergentGerms 𝒰)) ⟶ Y)
+    (hl : Spec.map (CommRingCat.ofHom (convergentGerms 𝒰).subtype) ≫ l = ultraPoint 𝒰 hU h)
+    (x : ComplexPoints y) (hx : Spec.map (CommRingCat.ofHom (standardPart 𝒰)) ≫ l = x.hom) :
     (𝒰 : Filter (ComplexPoints y)) ≤ 𝓝 x := by
-  have hloc := limitHom_isLocalHom 𝒰
   rw [nhds_generateFrom]
   refine le_iInf₂ fun s hs ↦ ?_
   obtain ⟨hxs, V, g, O, hO, rfl⟩ := hs
@@ -357,12 +283,12 @@ private theorem le_nhds_of_extension {U : Y.Opens} (hU : IsAffineOpen U)
   -- the extension lies in `V`, since its closed point does
   have hlV : l ⁻¹ᵁ V = ⊤ := by
     have hmem : IsLocalRing.closedPoint ℂ ∈
-        (Spec.map (CommRingCat.ofHom (limitHom 𝒰)) ≫ l) ⁻¹ᵁ V := by
+        (Spec.map (CommRingCat.ofHom (standardPart 𝒰)) ≫ l) ⁻¹ᵁ V := by
       have hxV' : x.hom ⁻¹ᵁ V = ⊤ := hxV
       rw [hx, hxV']
       trivial
     refine (IsLocalRing.closedPoint_mem_iff (l ⁻¹ᵁ V)).mp ?_
-    rw [← IsLocalRing.comap_closedPoint (limitHom 𝒰)]
+    rw [← IsLocalRing.comap_closedPoint (standardPart 𝒰)]
     exact hmem
   have hξV : ultraPoint 𝒰 hU h ⁻¹ᵁ V = ⊤ := by
     rw [← hl]
@@ -371,12 +297,12 @@ private theorem le_nhds_of_extension {U : Y.Opens} (hU : IsAffineOpen U)
   have h₁ : germHom 𝒰 V hV𝒰 g = (value l V hlV g : Germ (𝒰 : Filter (ComplexPoints y)) ℂ) := by
     rw [← hval, value_congr hl.symm hξV (preimage_map_comp _ hlV), value_map_comp _ _ hlV]
     rfl
-  have h₂ : eval g x hxV = limitHom 𝒰 (value l V hlV g) := by
+  have h₂ : eval g x hxV = standardPart 𝒰 (value l V hlV g) := by
     rw [← value_map_comp _ _ hlV (preimage_map_comp _ hlV),
       value_congr hx (preimage_map_comp _ hlV) hxV]
     rfl
   have h₃ : Tendsto (evalExtend (y := y) V g) 𝒰 (𝓝 (eval g x hxV)) := by
-    have := tendsto_limitHom 𝒰 (value l V hlV g)
+    have := tendsto_standardPart (value l V hlV g)
     rwa [← h₁, ← h₂] at this
   rw [le_principal_iff]
   filter_upwards [h₃ (hO.mem_nhds hgx), hV𝒰] with p hp hpV
@@ -388,13 +314,13 @@ the ultraproduct point extends to the limit ring, and its reduction is the limit
 private theorem exists_extension {U : Y.Opens} (hU : IsAffineOpen U)
     (h : ∀ᶠ p in (𝒰 : Filter (ComplexPoints y)), p.Mem U) (φ : Γ(Y, U) →+* ℂ)
     (hφ : ∀ g, Tendsto (evalExtend (y := y) U g) 𝒰 (𝓝 (φ g))) :
-    ∃ l : Spec (.of (limitRing 𝒰)) ⟶ Y,
-      Spec.map (CommRingCat.ofHom (limitRing 𝒰).subtype) ≫ l = ultraPoint 𝒰 hU h ∧
-        Spec.map (CommRingCat.ofHom (limitHom 𝒰)) ≫ l =
+    ∃ l : Spec (.of (convergentGerms 𝒰)) ⟶ Y,
+      Spec.map (CommRingCat.ofHom (convergentGerms 𝒰).subtype) ≫ l = ultraPoint 𝒰 hU h ∧
+        Spec.map (CommRingCat.ofHom (standardPart 𝒰)) ≫ l =
           Spec.map (CommRingCat.ofHom φ) ≫ hU.fromSpec := by
-  let r : Γ(Y, U) →+* limitRing 𝒰 :=
-    (germHom 𝒰 U h).codRestrict (limitRing 𝒰).toSubring fun g ↦ ⟨φ g, hφ g⟩
-  have hr : (limitHom 𝒰).comp r = φ := RingHom.ext fun g ↦ limitHom_eq 𝒰 (hφ g)
+  let r : Γ(Y, U) →+* convergentGerms 𝒰 :=
+    (germHom 𝒰 U h).codRestrict (convergentGerms 𝒰).toSubring fun g ↦ ⟨φ g, hφ g⟩
+  have hr : (standardPart 𝒰).comp r = φ := RingHom.ext fun g ↦ standardPart_eq (r g) (hφ g)
   refine ⟨Spec.map (CommRingCat.ofHom r) ≫ hU.fromSpec, ?_, ?_⟩
   · rw [← Spec.map_comp_assoc]
     rfl
@@ -430,9 +356,9 @@ private theorem tendsto_evalExtend {x : ComplexPoints y} (hx : (𝒰 : Filter (C
   rw [Set.mem_preimage, evalExtend_of_mem _ hpU]
   exact hp
 
-private theorem ext_of_subtype_comp {l l' : Spec (.of (limitRing 𝒰)) ⟶ Spec (.of ℂ)}
-    (h : Spec.map (CommRingCat.ofHom (limitRing 𝒰).subtype) ≫ l =
-      Spec.map (CommRingCat.ofHom (limitRing 𝒰).subtype) ≫ l') : l = l' := by
+private theorem ext_of_subtype_comp {l l' : Spec (.of (convergentGerms 𝒰)) ⟶ Spec (.of ℂ)}
+    (h : Spec.map (CommRingCat.ofHom (convergentGerms 𝒰).subtype) ≫ l =
+      Spec.map (CommRingCat.ofHom (convergentGerms 𝒰).subtype) ≫ l') : l = l' := by
   obtain ⟨a, rfl⟩ := Spec.map_surjective l
   obtain ⟨b, rfl⟩ := Spec.map_surjective l'
   rw [← Spec.map_comp, ← Spec.map_comp] at h
@@ -500,7 +426,7 @@ theorem t2Space (y : Y ⟶ Spec (.of ℂ)) [IsSeparated y] : T2Space (ComplexPoi
     refine ext_of_subtype_comp 𝒰 ?_
     rw [← Category.assoc, ← Category.assoc, hl, hl']
   let S : ValuativeCommSq y :=
-    { R := limitRing 𝒰
+    { R := convergentGerms 𝒰
       K := Germ (𝒰 : Filter (ComplexPoints y)) ℂ
       i₁ := ultraPoint 𝒰 hW hW𝒰
       i₂ := l ≫ y
@@ -531,19 +457,19 @@ theorem isProperMap_map {Y' : Scheme.{0}} {y' : Y' ⟶ Spec (.of ℂ)} (f : Y �
     rw [eval_map_point] at hp
     have h := eval_map hWV (f.app V g) p hpW
     exact h.symm ▸ hp
-  let r : Γ(Y', V) →+* limitRing 𝒰 :=
-    ((germHom 𝒰 W hW𝒰).comp (f.appLE V W hWV).hom).codRestrict (limitRing 𝒰).toSubring
+  let r : Γ(Y', V) →+* convergentGerms 𝒰 :=
+    ((germHom 𝒰 W hW𝒰).comp (f.appLE V W hWV).hom).codRestrict (convergentGerms 𝒰).toSubring
       fun g ↦ ⟨_, hlim g⟩
-  have hr : (limitHom 𝒰).comp r = evalHom x' hxV :=
-    RingHom.ext fun g ↦ limitHom_eq 𝒰 (hlim g)
-  let i₂ : Spec (.of (limitRing 𝒰)) ⟶ Y' := Spec.map (CommRingCat.ofHom r) ≫ hV.fromSpec
+  have hr : (standardPart 𝒰).comp r = evalHom x' hxV :=
+    RingHom.ext fun g ↦ standardPart_eq (r g) (hlim g)
+  let i₂ : Spec (.of (convergentGerms 𝒰)) ⟶ Y' := Spec.map (CommRingCat.ofHom r) ≫ hV.fromSpec
   have hsq : ultraPoint 𝒰 hW hW𝒰 ≫ f =
-      Spec.map (CommRingCat.ofHom (limitRing 𝒰).subtype) ≫ i₂ := by
+      Spec.map (CommRingCat.ofHom (convergentGerms 𝒰).subtype) ≫ i₂ := by
     rw [ultraPoint, Category.assoc, ← hV.SpecMap_appLE_fromSpec f hW hWV, ← Spec.map_comp_assoc,
       ← Spec.map_comp_assoc]
     rfl
   let S : ValuativeCommSq f :=
-    { R := limitRing 𝒰
+    { R := convergentGerms 𝒰
       K := Germ (𝒰 : Filter (ComplexPoints y)) ℂ
       i₁ := ultraPoint 𝒰 hW hW𝒰
       i₂ := i₂
@@ -553,13 +479,13 @@ theorem isProperMap_map {Y' : Scheme.{0}} {y' : Y' ⟶ Spec (.of ℂ)} (f : Y �
     rw [IsProper.eq_valuativeCriterion] at h
     exact h.1.1.1
   obtain ⟨⟨⟨l, hl, hl'⟩⟩⟩ := hval.existence S
-  have hlx : (Spec.map (CommRingCat.ofHom (limitHom 𝒰)) ≫ l) ≫ f = x'.hom := by
+  have hlx : (Spec.map (CommRingCat.ofHom (standardPart 𝒰)) ≫ l) ≫ f = x'.hom := by
     rw [Category.assoc, hl']
-    change Spec.map (CommRingCat.ofHom (limitHom 𝒰)) ≫ Spec.map (CommRingCat.ofHom r) ≫
+    change Spec.map (CommRingCat.ofHom (standardPart 𝒰)) ≫ Spec.map (CommRingCat.ofHom r) ≫
       hV.fromSpec = _
     rw [← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp, hr]
     exact map_value_fromSpec x'.hom hV hxV
-  have hly : (Spec.map (CommRingCat.ofHom (limitHom 𝒰)) ≫ l) ≫ f ≫ y' = 𝟙 _ := by
+  have hly : (Spec.map (CommRingCat.ofHom (standardPart 𝒰)) ≫ l) ≫ f ≫ y' = 𝟙 _ := by
     rw [← Category.assoc, hlx, x'.hom_comp]
   rw [hf] at hly
   exact ⟨⟨_, hly⟩, ComplexPoints.ext hlx, le_nhds_of_extension 𝒰 hW hW𝒰 l hl ⟨_, hly⟩ rfl⟩
@@ -588,10 +514,11 @@ theorem isCompact_inter_setOf_mem {U : Y.Opens} (hU : IsAffineOpen U) {C : Set (
     filter_upwards [h𝒰] with p ⟨hpC, hpU⟩
     rw [evalExtend_of_mem _ hpU]
     exact hB p hpC hpU
-  let r : Γ(Y, U) →+* limitRing 𝒰 := (germHom 𝒰 U hU𝒰).codRestrict (limitRing 𝒰).toSubring hlim
-  let φ : Γ(Y, U) →+* ℂ := (limitHom 𝒰).comp r
+  let r : Γ(Y, U) →+* convergentGerms 𝒰 :=
+    (germHom 𝒰 U hU𝒰).codRestrict (convergentGerms 𝒰).toSubring hlim
+  let φ : Γ(Y, U) →+* ℂ := (standardPart 𝒰).comp r
   have hφ (g : Γ(Y, U)) : Tendsto (evalExtend (y := y) U g) 𝒰 (𝓝 (φ g)) :=
-    tendsto_limitHom 𝒰 (r g)
+    tendsto_standardPart (r g)
   obtain ⟨l, hl, hlx⟩ := exists_extension 𝒰 hU hU𝒰 φ hφ
   have hφc : φ.comp (constHom (y := y) U) = RingHom.id ℂ := by
     ext c
