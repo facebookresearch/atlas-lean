@@ -14,6 +14,8 @@ public import Mathlib.AlgebraicGeometry.ValuativeCriterion
 public import Mathlib.Order.Filter.FilterProduct
 public import Mathlib.RingTheory.Valuation.ValuationSubring
 
+import MathlibExt.AlgebraicGeometry.ComplexAnalytificationProper
+
 /-!
 # Complex points of proper and separated schemes
 
@@ -32,7 +34,8 @@ homomorphism from it to `ℂ`.
   which the ultrafilter converges.
 * On a separated scheme, suppose that the ultrafilter converges to a complex point. Then every
   affine open around this limit contains almost all points, and the limit comes from an extension of
-  the point to the valuation ring. This extension is unique, and so is the limit.
+  the point to the valuation ring. This extension is unique, and so is the limit; this case is
+  `ComplexAnalytification.ComplexPoints.t2Space`, which `t2Space_of_isSeparated` restates.
 -/
 
 @[expose] public noncomputable section
@@ -218,23 +221,6 @@ section Sampling
 
 variable {Y : Scheme.{0}} {y : Y ⟶ Spec (.of ℂ)} {U V : Y.Opens}
 
-private theorem mem_basicOpen_iff (hU : IsAffineOpen U) (p : ComplexPoints y) (hp : p.Mem U)
-    (f : Γ(Y, U)) : p.Mem (Y.basicOpen f) ↔ eval f p hp ≠ 0 := by
-  have h1 : p.hom ⁻¹ᵁ Y.basicOpen f = PrimeSpectrum.basicOpen (eval f p hp) := by
-    rw [← charMap_evalHom hU p hp, preimage_charMap_basicOpen]
-    rfl
-  change p.hom ⁻¹ᵁ Y.basicOpen f = ⊤ ↔ _
-  rw [h1]
-  constructor
-  · intro h h0
-    rw [h0, PrimeSpectrum.basicOpen_zero] at h
-    have h2 : (⊥ : PrimeSpectrum ℂ) ∈ (⊥ : Opens (PrimeSpectrum ℂ)) := by
-      rw [h]; trivial
-    exact h2
-  · intro h
-    exact eq_top_iff.mpr fun q _ hq =>
-      q.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hq (isUnit_iff_ne_zero.mpr h))
-
 open Classical in
 /-- The value of a regular function at a complex point, and zero outside its domain. -/
 private def sample (g : Γ(Y, U)) (p : ComplexPoints y) : ℂ := if h : p.Mem U then eval g p h else 0
@@ -301,7 +287,7 @@ private theorem exists_eq_sampleHom (hU : IsAffineOpen U)
     Ultrafilter.eventually_not.mpr fun h => h3 (Filter.Germ.coe_eq.mpr h)
   have mB : ∀ᶠ p in (𝒰 : Filter (ComplexPoints y)), p.Mem (Y.basicOpen f) := by
     filter_upwards [mU, h4] with p hp hf
-    rw [mem_basicOpen_iff hU p hp f, ← sample_of_mem f hp]
+    rw [ComplexPoints.mem_basicOpen_iff f hp, ← sample_of_mem f hp]
     exact hf
   have hBV : Y.basicOpen f ≤ V := hfg ▸ Y.basicOpen_le g
   have mV : ∀ᶠ p in (𝒰 : Filter (ComplexPoints y)), p.Mem V := mB.mono fun p hp => hp.mono hBV
@@ -419,81 +405,12 @@ end Compactness
 
 section Separation
 
-variable {Y : Scheme.{0}} {y : Y ⟶ Spec (.of ℂ)} {U : Y.Opens} (𝒰 : Ultrafilter (ComplexPoints y))
-
-/-- The values of a regular function converge to its value at each point of its domain. -/
-private theorem tendsto_sample {p : ComplexPoints y} (g : Γ(Y, U)) (hp : p.Mem U) :
-    Tendsto (sample (y := y) g) (𝓝 p) (𝓝 (eval g p hp)) := by
-  refine tendsto_nhds.mpr fun T hT h => ?_
-  filter_upwards [(isOpen_basicSet U g hT).mem_nhds ⟨hp, h⟩] with q hq
-  obtain ⟨hq, hqT⟩ := hq
-  rw [Set.mem_preimage, sample_of_mem g hq]
-  exact hqT
-
-/-- If an ultrafilter converges to a point of an open `U`, then the germs of the regular functions
-on `U` have limits, which are their values at that point. -/
-private theorem exists_lift_of_le_nhds {p : ComplexPoints y}
-    (hp : (𝒰 : Filter (ComplexPoints y)) ≤ 𝓝 p)
-    (hpU : p.Mem U) :
-    ∃ (mU : ∀ᶠ q in (𝒰 : Filter (ComplexPoints y)), q.Mem U) (ψ : Γ(Y, U) →+* limitRing 𝒰),
-      (algebraMap (limitRing 𝒰) (GermField 𝒰)).comp ψ = sampleHom 𝒰 mU ∧
-        (germLim 𝒰).comp ψ = p.evalHom hpU := by
-  have mU : ∀ᶠ q in (𝒰 : Filter (ComplexPoints y)), q.Mem U :=
-    hp ((isOpen_setOf_mem U).mem_nhds hpU)
-  have h (g : Γ(Y, U)) : (sampleHom 𝒰 mU g).Tendsto (𝓝 (eval g p hpU)) :=
-    Filter.Germ.coe_tendsto.mpr ((tendsto_sample g hpU).mono_left hp)
-  refine ⟨mU, (sampleHom 𝒰 mU).codRestrict (limitRing 𝒰).toSubring fun g => ⟨_, h g⟩, ?_, ?_⟩
-  · rfl
-  · exact RingHom.ext fun g => germLim_eq 𝒰 _ (h g)
+variable {Y : Scheme.{0}}
 
 /-- **The complex points of a separated complex scheme are Hausdorff.** -/
 theorem t2Space_of_isSeparated (y : Y ⟶ Spec (.of ℂ)) [IsSeparated y] :
     T2Space (ComplexPoints y) := by
-  rw [t2_iff_ultrafilter]
-  intro p q 𝒰 hp hq
-  obtain ⟨U, hU, hpU, -⟩ :=
-    exists_isAffineOpen_mem_and_subset (U := (⊤ : Y.Opens)) (x := p.schemePoint) trivial
-  obtain ⟨V, hV, hqV, -⟩ :=
-    exists_isAffineOpen_mem_and_subset (U := (⊤ : Y.Opens)) (x := q.schemePoint) trivial
-  obtain ⟨mU, ψ, hψ, hψ'⟩ := exists_lift_of_le_nhds 𝒰 hp ((p.schemePoint_mem_iff U).mp hpU)
-  obtain ⟨mV, φ, hφ, hφ'⟩ := exists_lift_of_le_nhds 𝒰 hq ((q.schemePoint_mem_iff V).mp hqV)
-  have : Y.IsSeparated := ⟨by rw [← Limits.terminal.comp_from y]; infer_instance⟩
-  have hW : IsAffineOpen (U ⊓ V) := hU.inf hV
-  have mW : ∀ᶠ r in (𝒰 : Filter (ComplexPoints y)), r.Mem (U ⊓ V) := by
-    filter_upwards [mU, mV] with r hr hr'
-    rw [← schemePoint_mem_iff] at hr hr' ⊢
-    exact ⟨hr, hr'⟩
-  have e : charMap hU (sampleHom 𝒰 mU) = charMap hV (sampleHom 𝒰 mV) :=
-    (charMap_sampleHom_restrict 𝒰 hU hW inf_le_left mU mW).trans
-      (charMap_sampleHom_restrict 𝒰 hV hW inf_le_right mV mW).symm
-  have hc {W : Y.Opens} (mW : ∀ᶠ r in (𝒰 : Filter (ComplexPoints y)), r.Mem W)
-      (θ : Γ(Y, W) →+* limitRing 𝒰)
-      (hθ : (algebraMap (limitRing 𝒰) (GermField 𝒰)).comp θ = sampleHom 𝒰 mW) (c : ℂ) :
-      θ (constHom (y := y) W c) = constGerm 𝒰 c :=
-    Subtype.ext ((RingHom.congr_fun hθ _).trans (sampleHom_constHom 𝒰 mW c))
-  let S : ValuativeCommSq y :=
-    { R := limitRing 𝒰
-      K := GermField 𝒰
-      i₁ := charMap hU (sampleHom 𝒰 mU)
-      i₂ := Spec.map (CommRingCat.ofHom (constGerm 𝒰))
-      commSq := ⟨by
-        rw [charMap_comp hU (sampleHom 𝒰 mU)
-          ((algebraMap (limitRing 𝒰) (GermField 𝒰)).comp (constGerm 𝒰))
-          (sampleHom_constHom 𝒰 mU), ← Spec.map_comp]
-        rfl⟩ }
-  have hS : Subsingleton S.commSq.LiftStruct := IsSeparated.valuativeCriterion y S
-  let ℓ₁ : S.commSq.LiftStruct :=
-    { l := charMap hU ψ
-      fac_left := (specMap_comp_charMap hU ψ _).trans (congrArg (charMap hU) hψ)
-      fac_right := charMap_comp hU ψ _ (hc mU ψ hψ) }
-  let ℓ₂ : S.commSq.LiftStruct :=
-    { l := charMap hV φ
-      fac_left := ((specMap_comp_charMap hV φ _).trans (congrArg (charMap hV) hφ)).trans e.symm
-      fac_right := charMap_comp hV φ _ (hc mV φ hφ) }
-  have h : charMap hU ψ = charMap hV φ := congrArg CommSq.LiftStruct.l (Subsingleton.elim ℓ₁ ℓ₂)
-  refine ComplexPoints.ext ?_
-  rw [← charMap_evalHom hU p ((p.schemePoint_mem_iff U).mp hpU), ← hψ',
-    ← specMap_comp_charMap, h, specMap_comp_charMap, hφ', charMap_evalHom]
+  exact ComplexPoints.t2Space y
 
 end Separation
 
