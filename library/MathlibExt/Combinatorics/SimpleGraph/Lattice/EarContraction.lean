@@ -445,21 +445,20 @@ theorem ucBase1_period4 : Function.IsPeriodicPt (dartNextSub unitCell) 4 ucBase1
   unfold Function.IsPeriodicPt Function.IsFixedPt
   apply Subtype.ext; rw [dartNextSub_iterate_val]; exact it1_4
 
-theorem ucBase1_notfix : ¬ Function.IsFixedPt (dartNextSub unitCell) ucBase1 := by
-  intro h
-  have h2 : dartNext unitCell ucDart1 = ucDart1 := by
-    have := congrArg Subtype.val h; rwa [dartNextSub_val] at this
-  rw [dartNext_ucDart1] at h2
-  have hd := congrArg Dart.dir h2; rw [ucDart2_dir, ucDart1_dir] at hd
-  have := congrFun hd 0; simp at this
+theorem ucBase1_notfix : ¬ Function.IsFixedPt (dartNextSub unitCell) ucBase1 :=
+  dartNextSub_ne_self unitCell ucBase1
 
-theorem ucBase1_notper2 : ¬ Function.IsPeriodicPt (dartNextSub unitCell) 2 ucBase1 := by
-  intro h
-  have h2 : (dartNext unitCell)^[2] ucDart1 = ucDart1 := by
-    have := congrArg Subtype.val h; rwa [dartNextSub_iterate_val] at this
-  rw [it1_2] at h2
-  have hd := congrArg Dart.dir h2; rw [ucDart3_dir, ucDart1_dir] at hd
-  have := congrFun hd 1; simp at this
+private theorem not_periodic_two_of_iterate_eq_ucDart0
+    (a : {e : Dart // IsBoundaryDart unitCell e}) {n : ℕ}
+    (h : (dartNext unitCell)^[n] a.1 = ucDart0) :
+    ¬ Function.IsPeriodicPt (dartNextSub unitCell) 2 a := by
+  have heq : (dartNextSub unitCell)^[n] a = ucBase :=
+    Subtype.ext ((dartNextSub_iterate_val unitCell a n).trans h)
+  intro hp
+  exact ucBase_not_periodic_two (heq ▸ hp.apply_iterate n)
+
+theorem ucBase1_notper2 : ¬ Function.IsPeriodicPt (dartNextSub unitCell) 2 ucBase1 :=
+  not_periodic_two_of_iterate_eq_ucDart0 ucBase1 it1_3
 
 theorem ucBase1_orbitPeriod : dartOrbitPeriod unitCell ucBase1 = 4 :=
   minimalPeriod_eq_prime_pow (p := 2) (k := 1) ucBase1_notper2 ucBase1_period4
@@ -468,21 +467,11 @@ theorem ucBase2_period4 : Function.IsPeriodicPt (dartNextSub unitCell) 4 ucBase2
   unfold Function.IsPeriodicPt Function.IsFixedPt
   apply Subtype.ext; rw [dartNextSub_iterate_val]; exact it2_4
 
-theorem ucBase2_notfix : ¬ Function.IsFixedPt (dartNextSub unitCell) ucBase2 := by
-  intro h
-  have h2 : dartNext unitCell ucDart2 = ucDart2 := by
-    have := congrArg Subtype.val h; rwa [dartNextSub_val] at this
-  rw [dartNext_ucDart2] at h2
-  have hd := congrArg Dart.dir h2; rw [ucDart3_dir, ucDart2_dir] at hd
-  have := congrFun hd 0; simp at this
+theorem ucBase2_notfix : ¬ Function.IsFixedPt (dartNextSub unitCell) ucBase2 :=
+  dartNextSub_ne_self unitCell ucBase2
 
-theorem ucBase2_notper2 : ¬ Function.IsPeriodicPt (dartNextSub unitCell) 2 ucBase2 := by
-  intro h
-  have h2 : (dartNext unitCell)^[2] ucDart2 = ucDart2 := by
-    have := congrArg Subtype.val h; rwa [dartNextSub_iterate_val] at this
-  rw [it2_2] at h2
-  have hd := congrArg Dart.dir h2; rw [ucDart0_dir, ucDart2_dir] at hd
-  have := congrFun hd 0; simp at this
+theorem ucBase2_notper2 : ¬ Function.IsPeriodicPt (dartNextSub unitCell) 2 ucBase2 :=
+  not_periodic_two_of_iterate_eq_ucDart0 ucBase2 it2_2
 
 theorem ucBase2_orbitPeriod : dartOrbitPeriod unitCell ucBase2 = 4 :=
   minimalPeriod_eq_prime_pow (p := 2) (k := 1) ucBase2_notper2 ucBase2_period4
@@ -491,21 +480,11 @@ theorem ucBase3_period4 : Function.IsPeriodicPt (dartNextSub unitCell) 4 ucBase3
   unfold Function.IsPeriodicPt Function.IsFixedPt
   apply Subtype.ext; rw [dartNextSub_iterate_val]; exact it3_4
 
-theorem ucBase3_notfix : ¬ Function.IsFixedPt (dartNextSub unitCell) ucBase3 := by
-  intro h
-  have h2 : dartNext unitCell ucDart3 = ucDart3 := by
-    have := congrArg Subtype.val h; rwa [dartNextSub_val] at this
-  rw [dartNext_ucDart3] at h2
-  have hd := congrArg Dart.dir h2; rw [ucDart0_dir, ucDart3_dir] at hd
-  have := congrFun hd 0; simp at this
+theorem ucBase3_notfix : ¬ Function.IsFixedPt (dartNextSub unitCell) ucBase3 :=
+  dartNextSub_ne_self unitCell ucBase3
 
-theorem ucBase3_notper2 : ¬ Function.IsPeriodicPt (dartNextSub unitCell) 2 ucBase3 := by
-  intro h
-  have h2 : (dartNext unitCell)^[2] ucDart3 = ucDart3 := by
-    have := congrArg Subtype.val h; rwa [dartNextSub_iterate_val] at this
-  rw [it3_2] at h2
-  have hd := congrArg Dart.dir h2; rw [ucDart1_dir, ucDart3_dir] at hd
-  have := congrFun hd 1; simp at this
+theorem ucBase3_notper2 : ¬ Function.IsPeriodicPt (dartNextSub unitCell) 2 ucBase3 :=
+  not_periodic_two_of_iterate_eq_ucDart0 ucBase3 it3_1
 
 theorem ucBase3_orbitPeriod : dartOrbitPeriod unitCell ucBase3 = 4 :=
   minimalPeriod_eq_prime_pow (p := 2) (k := 1) ucBase3_notper2 ucBase3_period4
@@ -537,26 +516,14 @@ theorem unitCell_cornerBalance (a : {e : Dart // IsBoundaryDart unitCell e})
     cornerBalance unitCell a = -4 := by
   rw [cornerBalance_eq_totalTurnZ]
   rcases ha with h | h | h | h
-  · rw [h]
-    have : dartOrbitPeriod unitCell a = 4 := by
-      have hb : a = ucBase := Subtype.ext h
-      rw [hb]; exact unitCell_orbitPeriod_eq_four
-    rw [this]; exact unitCell_totalTurnZ_four
-  · rw [h]
-    have : dartOrbitPeriod unitCell a = 4 := by
-      have hb : a = ucBase1 := Subtype.ext h
-      rw [hb]; exact ucBase1_orbitPeriod
-    rw [this]; exact ucBase1_totalTurnZ
-  · rw [h]
-    have : dartOrbitPeriod unitCell a = 4 := by
-      have hb : a = ucBase2 := Subtype.ext h
-      rw [hb]; exact ucBase2_orbitPeriod
-    rw [this]; exact ucBase2_totalTurnZ
-  · rw [h]
-    have : dartOrbitPeriod unitCell a = 4 := by
-      have hb : a = ucBase3 := Subtype.ext h
-      rw [hb]; exact ucBase3_orbitPeriod
-    rw [this]; exact ucBase3_totalTurnZ
+  · rw [show a = ucBase from Subtype.ext h, unitCell_orbitPeriod_eq_four]
+    exact unitCell_totalTurnZ_four
+  · rw [show a = ucBase1 from Subtype.ext h, ucBase1_orbitPeriod]
+    exact ucBase1_totalTurnZ
+  · rw [show a = ucBase2 from Subtype.ext h, ucBase2_orbitPeriod]
+    exact ucBase2_totalTurnZ
+  · rw [show a = ucBase3 from Subtype.ext h, ucBase3_orbitPeriod]
+    exact ucBase3_totalTurnZ
 
 theorem transSet_unitCell (v : Site 2) : transSet v unitCell = {v} := by
   unfold transSet unitCell
