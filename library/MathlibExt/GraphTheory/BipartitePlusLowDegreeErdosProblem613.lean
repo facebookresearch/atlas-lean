@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Order.Interval.Finset.Fin
+import Mathlib.Combinatorics.Pigeonhole
 
 /-!
 # A counterexample to Erdős Problem 613
@@ -85,81 +86,24 @@ hub contributes 15, giving 44 edges. -/
 theorem pikhurko613Graph_card_edgeFinset : pikhurko613Graph.edgeFinset.card = 44 := by
   decide +kernel
 
-private theorem exists_adj_to_erase (s : Finset (Fin 16)) (left : Bool)
-    (hblock : ∀ v ∈ s, v ≠ 0 ∧ (v.val ≤ 7 ↔ left = true)) (hcard : 6 ≤ s.card) :
-    ∃ v ∈ s, ∀ w ∈ s.erase v, pikhurko613Graph.Adj v w := by
-  let leaves : Finset (Fin 16) := if left then Icc 3 7 else Icc 11 15
-  have hleaves : leaves.card = 5 := by cases left <;> decide +kernel
-  have hn : ¬ s ⊆ leaves := fun h => by
-    have := card_le_card h
-    omega
-  obtain ⟨v, hv, hv'⟩ := Finset.not_subset.mp hn
-  refine ⟨v, hv, fun w hw => ?_⟩
-  obtain ⟨hvw, hw⟩ := mem_erase.mp hw
-  have ⟨hv0, hvb⟩ := hblock v hv
-  have ⟨_, hwb⟩ := hblock w hw
-  apply (mem_neighborFinset _ _ _).mp
-  rw [pikhurko613Graph_neighborFinset]
-  cases left with
-  | false =>
-    have hv7 : ¬ v.val ≤ 7 := by simpa using hvb
-    have hw7 : ¬ w.val ≤ 7 := by simpa using hwb
-    have hv15 := v.isLt
-    have hv10 : v.val ≤ 10 := by
-      have h : ¬ (11 ≤ v.val ∧ v.val ≤ 15) := by
-        simp only [leaves, Bool.false_eq_true, ↓reduceIte, mem_Icc, Fin.le_def] at hv'
-        exact hv'
-      omega
-    simp only [hv0, show ¬ v.val ≤ 2 by omega, hv7, hv10, ↓reduceIte]
-    exact mem_insert_of_mem (mem_erase.mpr ⟨hvw, mem_Icc.mpr ⟨Nat.lt_of_not_ge hw7,
-      Nat.le_of_lt_succ w.isLt⟩⟩)
-  | true =>
-    have hv7 : v.val ≤ 7 := hvb.mpr rfl
-    have hw7 : w.val ≤ 7 := hwb.mpr rfl
-    have hv2 : v.val ≤ 2 := by
-      have h : ¬ (3 ≤ v.val ∧ v.val ≤ 7) := by
-        simp only [leaves, ↓reduceIte, mem_Icc, Fin.le_def] at hv'
-        exact hv'
-      omega
-    simp only [hv0, hv2, ↓reduceIte]
-    exact mem_erase.mpr ⟨hvw, mem_Icc.mpr ⟨Fin.zero_le _, hw7⟩⟩
-
 /-- **Two-colour obstruction of Pikhurko's witness.** Every two-colouring of its 16 vertices
 has a vertex with at least five neighbours of its own colour. -/
 theorem pikhurko613Graph_exists_monochromatic_neighbors (c : Fin 16 → Fin 2) :
     ∃ v, 5 ≤ ((pikhurko613Graph.neighborFinset v).filter (fun w => c w = c v)).card := by
-  let others : Finset (Fin 16) := univ.erase 0
-  by_cases h : 5 ≤ (others.filter fun w => c w = c 0).card
+  by_cases h : 5 ≤ #{w ∈ univ.erase 0 | c w = c 0}
   · exact ⟨0, by simpa only [pikhurko613Graph_neighborFinset, ↓reduceIte] using h⟩
-  let opposite := others.filter fun w => c w ≠ c 0
-  have hcard : 11 ≤ opposite.card := by
-    have hp := card_filter_add_card_filter_not (s := others) (fun w => c w = c 0)
-    have ho : others.card = 15 := by decide +kernel
-    change _ + opposite.card = others.card at hp
-    omega
-  let L := opposite.filter fun w => w.val ≤ 7
-  let R := opposite.filter fun w => ¬ w.val ≤ 7
-  have hsplit : L.card + R.card = opposite.card :=
-    card_filter_add_card_filter_not (s := opposite) (fun w => w.val ≤ 7)
-  have hob (s : Finset (Fin 16)) (left : Bool) (hs : s ⊆ opposite)
-      (hblock : ∀ v ∈ s, v.val ≤ 7 ↔ left = true) (hsix : 6 ≤ s.card) :
-      ∃ v, 5 ≤ ((pikhurko613Graph.neighborFinset v).filter (fun w => c w = c v)).card := by
-    obtain ⟨v, hv, hadj⟩ := exists_adj_to_erase s left (fun w hw =>
-      ⟨(mem_erase.mp (mem_filter.mp (hs hw)).1).1, hblock w hw⟩) hsix
-    refine ⟨v, ?_⟩
-    have hsame : ∀ a b d : Fin 2, a ≠ d → b ≠ d → a = b := by decide +kernel
-    have hsub : s.erase v ⊆ (pikhurko613Graph.neighborFinset v).filter (fun w => c w = c v) := by
-      intro w hw
-      exact mem_filter.mpr ⟨(mem_neighborFinset _ _ _).mpr (hadj w hw),
-        hsame _ _ (c 0) (mem_filter.mp (hs (mem_of_mem_erase hw))).2
-          (mem_filter.mp (hs hv)).2⟩
-    have hc := card_le_card hsub
-    rw [card_erase_of_mem hv] at hc
-    omega
-  by_cases hL : 6 ≤ L.card
-  · exact hob L true (filter_subset _ _) (fun v hv => by simpa using (mem_filter.mp hv).2) hL
-  · exact hob R false (filter_subset _ _) (fun v hv => by simpa using (mem_filter.mp hv).2)
-      (by omega)
+  have hp := card_filter_add_card_filter_not (s := univ.erase (0 : Fin 16)) (c · = c 0)
+  rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin] at hp
+  -- One block has at least six vertices of the other colour, so one of them is in its clique.
+  obtain ⟨b, -, hb⟩ := exists_lt_card_fiber_of_mul_lt_card_of_maps_to (t := univ) (n := 5)
+    (s := {w ∈ univ.erase 0 | ¬ c w = c 0}) (f := fun w => decide (w.val ≤ 7))
+    (fun _ _ => mem_univ _) (by rw [card_univ, Fintype.card_bool]; omega)
+  obtain ⟨v, hv, hvl⟩ := not_subset.mp fun hs => hb.not_ge <| (card_le_card hs).trans
+    (show #(if b then Icc 3 7 else Icc 11 15 : Finset (Fin 16)) ≤ 5 by cases b <;> decide)
+  refine ⟨v, (Nat.le_sub_one_of_lt hb).trans <| (card_erase_of_mem hv).ge.trans <|
+    card_le_card fun w hw => ?_⟩
+  rw [mem_filter, mem_neighborFinset, pikhurko613Graph]
+  cases b <;> simp [Fin.le_def] at hv hw hvl ⊢ <;> omega
 
 /-- **Negation of Erdős Problem 613, as a statement.** It is not the case that for every natural
 number $n \ge 3$, every simple graph $G$ on $\{0, \dots, m-1\}$, for any $m$, with exactly
