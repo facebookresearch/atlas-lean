@@ -269,49 +269,6 @@ theorem impliesJD_of_summary_mem (hJ : ∀ j' ∈ J, j'.IsOver Finset.univ) {j :
     rw [hj]
     exact hr t htr
 
-omit [LinearOrder V] [DecidableEq D] in
-/-- Compatibility is reflected by `Option.map` with an injective function. -/
-private theorem compat_option_map {o₁ o₂ : Option V} {φ : V → D}
-    (hφ : Function.Injective φ) :
-    (o₁.map φ = none ∨ o₂.map φ = none ∨ o₁.map φ = o₂.map φ) →
-    (o₁ = none ∨ o₂ = none ∨ o₁ = o₂) := by
-  intro h
-  rcases h with h | h | h
-  · cases o₁ with
-    | none => exact Or.inl rfl
-    | some x => simp at h
-  · cases o₂ with
-    | none => exact Or.inr (Or.inl rfl)
-    | some y => simp at h
-  · cases o₁ with
-    | none => exact Or.inl rfl
-    | some x =>
-      cases o₂ with
-      | none => exact Or.inr (Or.inl rfl)
-      | some y =>
-        simp only [Option.map_some, Option.some.injEq] at h
-        exact Or.inr (Or.inr (congrArg some (hφ h)))
-
-omit [Fintype A] [DecidableEq A] [LinearOrder V] [DecidableEq D] in
-/-- Compatibility is preserved by pointwise `Option.map`. -/
-private theorem compat_map_of_compat {t u : Tuple A V} {φ : V → D}
-    (h : Tuple.Compatible t u) :
-    Tuple.Compatible (fun a => (t a).map φ) (fun a => (u a).map φ) := by
-  intro a
-  rcases h a with h | h | h
-  · exact Or.inl (by simp [h])
-  · exact Or.inr (Or.inl (by simp [h]))
-  · exact Or.inr (Or.inr (by simp [h]))
-
-omit [Fintype A] [DecidableEq A] [LinearOrder V] [DecidableEq D] in
-/-- Pointwise `Option.map` commutes with tuple merge. -/
-private theorem merge_map {t u : Tuple A V} {φ : V → D} :
-    (fun a => ((Tuple.merge t u a)).map φ) =
-      Tuple.merge (fun a => (t a).map φ) (fun a => (u a).map φ) := by
-  funext a
-  change ((t a).or (u a)).map φ = ((t a).map φ).or ((u a).map φ)
-  cases (t a) <;> cases (u a) <;> rfl
-
 /-- Pointwise `Option.map` commutes with projection. -/
 private theorem image_project {S : Finset A} {s : Finset (Tuple A V)} {φ : V → D} :
     (project S s).image (fun t a => (t a).map φ) =
@@ -336,15 +293,16 @@ private theorem image_join {r s : Finset (Tuple A V)} {φ : V → D}
     obtain ⟨u, hu, v, hv, hcomp, rfl⟩ := mem_join.mp hw
     rw [mem_join]
     refine ⟨_, Finset.mem_image_of_mem _ hu, _, Finset.mem_image_of_mem _ hv,
-      compat_map_of_compat hcomp, merge_map.symm⟩
+      fun a => ?_, (funext fun _ => Option.map_or).symm⟩
+    simpa only [Option.map_eq_none_iff, (Option.map_injective hφ).eq_iff] using hcomp a
   · intro ht
     obtain ⟨u', hu', v', hv', hcomp, rfl⟩ := mem_join.mp ht
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hu'
     obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hv'
     rw [Finset.mem_image]
-    refine ⟨Tuple.merge u v, mem_join.mpr ⟨u, hu, v, hv, ?_, rfl⟩, merge_map⟩
-    intro a
-    exact compat_option_map hφ (hcomp a)
+    refine ⟨Tuple.merge u v, mem_join.mpr ⟨u, hu, v, hv, fun a => ?_, rfl⟩,
+      funext fun _ => Option.map_or⟩
+    simpa only [Option.map_eq_none_iff, (Option.map_injective hφ).eq_iff] using hcomp a
 
 /-- Pointwise `Option.map` with an injective function commutes with joins of projections. -/
 private theorem image_joinProjections {l : List (Finset A)} {s : Finset (Tuple A V)}
