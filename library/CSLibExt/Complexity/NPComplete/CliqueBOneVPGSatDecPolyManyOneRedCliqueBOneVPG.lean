@@ -12,10 +12,10 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.CliqueBOneVPGDefs
 import CSLibExt.Computability.Complexity.BoolClosure
-import MathlibExt.Computability.TuringMachine.Iteration
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 
 /-!
@@ -760,152 +760,10 @@ private theorem enlarged_feasible {n k : ℕ} {es : List (ℕ × ℕ)}
 /-! ### Generating the edge list in polynomial time -/
 
 open Cslib.Complexity.PolynomialEncoding FrameLoop FrameMap StreamScan
-open MetaMathlibExt.BitstringEncoding (bitDecode delimit length_delimit)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-  (polyConst polyDecode polyEncode polyLengthLe polySize)
+open MetaMathlibExt.BitstringEncoding (delimit)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyDecode polyEncode)
 open Computability (encodeNat decodeNat decode_encodeNat)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-
-
-
-private noncomputable def reserve (p : Polynomial ℕ) (c fuel : (List Bool)) : (List Bool) :=
-  List.replicate ((delimit c ++ fuel).length * p.eval ((delimit c ++ fuel).length)) false
-
-private noncomputable def loopState (p : Polynomial ℕ) (c fuel out : (List Bool)) : (List Bool) :=
-  delimit c ++ (delimit fuel ++ (delimit (reserve p c fuel) ++ out))
-
-private def nextFuel (s : (List Bool)) : (List Bool) := (firstFrame (afterFrame s)).tail
-
-private def finishLoop (s : (List Bool)) : (List Bool) := afterFrame (afterFrame (afterFrame s))
-
-private noncomputable def loopUpdate (p : Polynomial ℕ) (f : (List Bool) → ℕ → (List Bool)) (s : (List Bool)) : (List Bool) :=
-  let c := firstFrame s
-  let fuel := nextFuel s
-  loopState p c fuel (f c fuel.length ++ finishLoop s)
-
-private noncomputable def loopStep (p : Polynomial ℕ) (f : (List Bool) → ℕ → (List Bool)) (s : (List Bool)) : (List Bool) :=
-  if (firstFrame (afterFrame s)).isEmpty || !(decide ((loopUpdate p f s).length ≤ s.length))
-  then s else loopUpdate p f s
-
-private theorem polyLoopState (p : Polynomial ℕ) {c fuel out : (List Bool) → (List Bool)} (hc : IsPolyTime c)
-    (hf : IsPolyTime fuel) (ho : IsPolyTime out) :
-    IsPolyTime fun s => loopState p (c s) (fuel s) (out s) := by
-  have hc' : IsPolyTime fun s => (delimit (c s) ++ fuel s) := polyPack hc hf
-  have hsize := hc'.comp (polySize (Polynomial.X * p))
-  simp only [Function.comp_def, Polynomial.eval_mul, Polynomial.eval_X] at hsize
-  exact polyPack hc (polyPack hf (polyPack hsize ho))
-
-private theorem loopStep_poly (p : Polynomial ℕ) {f : (List Bool) → ℕ → (List Bool)}
-    (hf : IsPolyTime fun w => f (firstFrame w) (afterFrame w).length) :
-    IsPolyTime (loopStep p f) := by
-  have htail : IsPolyTime nextFuel := (polyAfterFrame.comp polyFirstFrame).comp polyTail
-  have hchunk := (polyPack polyFirstFrame htail).comp hf
-  have hup : IsPolyTime (loopUpdate p f) := by
-    apply polyLoopState p polyFirstFrame htail
-    refine polyAppend ?_ (polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame))
-    simpa only [Function.comp_def, firstFrame_delimit, afterFrame_delimit] using hchunk
-  exact polyIte
-    (combine Bool.or ((polyAfterFrame.comp polyFirstFrame).comp polyIsEmpty)
-      (polyNotB ((polyPair (polyDecode polyEncode) hup).comp polyLengthLe))) (polyDecode polyEncode) hup
-
-private theorem loopStep_length (p : Polynomial ℕ) (f : (List Bool) → ℕ → (List Bool)) (s : (List Bool)) :
-    (loopStep p f s).length ≤ s.length := by
-  unfold loopStep
-  split
-  · exact le_rfl
-  · rename_i h
-    by_contra hbad
-    simp [hbad] at h
-
-private theorem loopStep_cons (p : Polynomial ℕ) (f : (List Bool) → ℕ → (List Bool))
-    (bound : ∀ w : (List Bool), (f (firstFrame w) (afterFrame w).length).length ≤ p.eval w.length)
-    (c fuel out : (List Bool)) (b : Bool) :
-    loopStep p f (loopState p c (b :: fuel) out) =
-      loopState p c fuel (f c fuel.length ++ out) := by
-  let w := delimit c ++ fuel
-  have hlen : (delimit c ++ b :: fuel).length = w.length + 1 := by simp [w, Nat.add_assoc]
-  have hchunk : (f c fuel.length).length ≤ p.eval w.length := by simpa [w] using bound w
-  have hp : p.eval w.length ≤ p.eval (w.length + 1) :=
-    TM2Composition.eval_mono p (Nat.le_succ w.length)
-  have hmul : w.length * p.eval w.length ≤ w.length * p.eval (w.length + 1) :=
-    Nat.mul_le_mul_left w.length hp
-  have stateLength (r o : (List Bool)) : (loopState p c r o).length =
-      2 * c.length + 1 + (2 * r.length + 1 +
-        (2 * ((delimit c ++ r).length * p.eval ((delimit c ++ r).length)) + 1 + o.length)) := by
-    simp only [loopState, reserve, List.length_append, length_delimit, List.length_replicate]
-  have hbudget : (loopState p c fuel (f c fuel.length ++ out)).length ≤
-      (loopState p c (b :: fuel) out).length := by
-    have hout : (f c fuel.length ++ out).length = (f c fuel.length).length + out.length :=
-      List.length_append
-    rw [stateLength, stateLength, hlen, hout, List.length_cons]
-    change 2 * c.length + 1 + (2 * fuel.length + 1 +
-      (2 * (w.length * p.eval w.length) + 1 + ((f c fuel.length).length + out.length))) ≤ _
-    have pays : w.length * p.eval w.length + (f c fuel.length).length ≤
-        (w.length + 1) * p.eval (w.length + 1) := by
-      rw [Nat.add_one_mul w.length]
-      exact Nat.add_le_add hmul (hchunk.trans hp)
-    omega
-  have hu : loopUpdate p f (loopState p c (b :: fuel) out) =
-      loopState p c fuel (f c fuel.length ++ out) := by
-    simp [loopUpdate, nextFuel, finishLoop, loopState]
-  have ht : (firstFrame (afterFrame (loopState p c (b :: fuel) out))).isEmpty = false := by
-    simp [loopState]
-  simp [loopStep, ht, hu, hbudget]
-
-private theorem finishLoop_iterate (p : Polynomial ℕ) (f : (List Bool) → ℕ → (List Bool))
-    (bound : ∀ w : (List Bool), (f (firstFrame w) (afterFrame w).length).length ≤ p.eval w.length)
-    (c fuel out : (List Bool)) (t : ℕ) (ht : fuel.length ≤ t) :
-    finishLoop ((loopStep p f)^[t] (loopState p c fuel out)) =
-      (List.range fuel.length).flatMap (f c) ++ out := by
-  induction t generalizing fuel out with
-  | zero =>
-    have h : fuel = [] := List.length_eq_zero_iff.mp (Nat.eq_zero_of_le_zero ht)
-    simp [h, finishLoop, loopState]
-  | succ t ih =>
-    rw [Function.iterate_succ_apply]
-    cases fuel with
-    | nil =>
-      have h : loopStep p f (loopState p c [] out) = loopState p c [] out := by
-        simp [loopStep, loopState]
-      rw [h, ih [] out (Nat.zero_le _)]
-    | cons b fuel =>
-      rw [loopStep_cons p f bound, ih fuel _ (by simpa using ht)]
-      simp only [List.length_cons, List.range_succ, List.flatMap_append,
-        List.flatMap_singleton, List.append_assoc]
-
-private theorem polyEmitRange {f : (List Bool) → ℕ → (List Bool)}
-    (hf : IsPolyTime fun w => f (firstFrame w) (afterFrame w).length)
-    {c fuel : (List Bool) → (List Bool)} (hc : IsPolyTime c) (ht : IsPolyTime fuel) :
-    IsPolyTime fun x => (List.range (fuel x).length).flatMap (f (c x)) := by
-  obtain ⟨p, hp⟩ := hf.length_bound
-  have hl := (loopStep_poly p hf).iterate 0 (fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits, Nat.add_zero]
-    exact Nat.mul_le_mul_left 3 (loopStep_length p f s))
-  have h := ((polyLoopState p hc ht (polyConst [])).comp hl).comp
-    (polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame))
-  convert h using 2 with x
-  simp only [Function.comp_apply]
-  change _ = finishLoop _
-  rw [finishLoop_iterate p f hp, List.append_nil]
-  simp only [length_bitEncode_bits, loopState, length_delimit, List.length_append]
-  omega
-
-private theorem polyCountBits : IsPolyTime (fun s : (List Bool) => encodeNat s.length) := by
-  let comp := UnaryNat.component false
-  apply Cslib.Complexity.Host.isPolyTime_reduction (c := comp)
-    (cX := EmitSS.K.A) (cO := EmitSS.K.O) (gX := fun _ => EmitSS.U)
-    (start := .emit .hv) (done := .done) (Equiv.refl Bool)
-    _ (Polynomial.C 710 * Polynomial.X + Polynomial.C 306) rfl
-  intro s
-  let σ : (k : EmitSS.K) → List (EmitSS.Γ k) :=
-    Function.update (fun _ => []) .A (s.map fun _ => EmitSS.U)
-  obtain ⟨v, τ, hstep, hout, _⟩ := UnaryNat.run_raw s.length [] false σ
-    (by simp [σ, MetaMathlibExt.TM2Program.cnt]) (by simp [σ]) (by simp [σ])
-    (by simp [σ]) (by simp [σ])
-  refine ⟨v, τ, ?_, ?_⟩
-  · simpa [σ, comp, UnaryNat.component] using hstep
-  · change τ .O = List.map id (encodeNat s.length)
-    simpa using hout
 
 private theorem polyFrameMarks : IsPolyTime frameMarks :=
   polyScan marksStep (fun _ => []) false
@@ -924,9 +782,9 @@ private def indexBits (t : Fin 3) (c : (List Bool)) (i : ℕ) : (List Bool) :=
 
 private theorem polyIndexBits (t : Fin 3) {c i : (List Bool) → (List Bool)} (hc : IsPolyTime c)
     (hi : IsPolyTime i) : IsPolyTime fun s => indexBits t (c s) (i s).length := by
-  let hn := (hc.comp polyFirstFrame).comp polyCountBits
-  let hm := (hc.comp (polyAfterFrame.comp polyFrameMarks)).comp polyCountBits
-  have hi' := hi.comp polyCountBits
+  let hn := (hc.comp polyFirstFrame).comp FrameLoop.polyLength
+  let hm := (hc.comp (polyAfterFrame.comp polyFrameMarks)).comp FrameLoop.polyLength
+  have hi' := hi.comp FrameLoop.polyLength
   by_cases h₀ : t = 0
   · simpa [indexBits, rawIndex, h₀, Function.comp_def] using hi'
   by_cases h₁ : t = 1
@@ -945,8 +803,8 @@ private def cellFlag (t u : Fin 3) (c : (List Bool)) (i j : ℕ) : Bool :=
 private theorem polyCellFlag (t u : Fin 3) {c i j : (List Bool) → (List Bool)}
     (hc : IsPolyTime c) (hi : IsPolyTime i) (hj : IsPolyTime j) :
     IsPolyTime fun s => cellFlag t u (c s) (i s).length (j s).length := by
-  have hi' := hi.comp polyCountBits
-  have hj' := hj.comp polyCountBits
+  have hi' := hi.comp FrameLoop.polyLength
+  have hj' := hj.comp FrameLoop.polyLength
   have hw := polyFrameAt hj' (hc.comp polyAfterFrame)
   by_cases h : t = u
   · simp only [cellFlag, h, ite_true]
@@ -983,7 +841,7 @@ private theorem polyEachBank {f : Fin 3 → (List Bool) → ℕ → (List Bool)}
     (hf : ∀ t, IsPolyTime fun s => f t (firstFrame s) (afterFrame s).length)
     {c w : (List Bool) → (List Bool)} (hc : IsPolyTime c) (hw : IsPolyTime w) :
     IsPolyTime fun s => eachBank (w s) (fun t => f t (c s)) := by
-  have h (t : Fin 3) := polyEmitRange (hf t) hc (hw.comp (polyBankWidth t))
+  have h (t : Fin 3) := FrameLoop.polyRange (hf t) hc (hw.comp (polyBankWidth t))
   exact polyAppend (h 0) (polyAppend (h 1) (h 2))
 
 private def graphBits (c : (List Bool)) : (List Bool) :=
@@ -1139,10 +997,10 @@ private theorem polyAssemble {v y : (List Bool) → (List Bool)} (hv : IsPolyTim
   have hm := he.comp polyFrameMarks
   exact polyIte (combine Bool.or (hy.comp polyIsEmpty) (polyNatLt hn hk))
     (polyConst _) (polyIte (polyNatEq hk (polyConst (encodeNat 0))) (polyConst _)
-      (polyPack ((polyAppend hv (polyAppend hm hm)).comp polyCountBits)
+      (polyPack ((polyAppend hv (polyAppend hm hm)).comp FrameLoop.polyLength)
         (polyPack ((polyPack hv he).comp polyGraphBits)
           (by simpa only [Function.comp_def, decode_encodeNat] using
-            polyEncodeAdd hk (hm.comp polyCountBits)))))
+            polyEncodeAdd hk (hm.comp FrameLoop.polyLength)))))
 
 private def convert (x : (List Bool)) : (List Bool) :=
   assemble (unaryScan false (unaryScan true x)) (cliqueToDensest (flipKG x))
