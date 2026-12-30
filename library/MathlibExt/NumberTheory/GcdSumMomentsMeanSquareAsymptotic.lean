@@ -403,16 +403,18 @@ private lemma diff_integrand {N : ℝ} {m : ℕ} {P : ℂ → ℂ} (hp : Differe
   unfold integrand W
   fun_prop
 
+private lemma weight_line (N x t : ℝ) :
+    W N (x + t * I) = ↑(2 - t / N) + ↑((x - 1 / 2) / N) * I := by
+  unfold W
+  push_cast
+  ring_nf
+  rw [I_sq]
+  ring
+
 private lemma weight {N x t : ℝ} (hN : 1 ≤ N) (hx : x ∈ Icc (1 / 2 : ℝ) (3 / 2))
     (ht : t ∈ Icc (0 : ℝ) (2 * N)) : ‖W N (x + t * I)‖ ≤ 3 := by
   have hn : 0 < N := by linarith
-  have hw : W N (x + t * I) = ↑(2 - t / N) + ↑((x - 1 / 2) / N) * I := by
-    unfold W
-    push_cast
-    ring_nf
-    rw [I_sq]
-    ring
-  rw [hw]
+  rw [weight_line]
   refine (norm_add_le _ _).trans ?_
   rw [norm_mul, norm_I, mul_one,
     Complex.norm_of_nonneg (sub_nonneg.mpr ((div_le_iff₀ hn).mpr ht.2)),
@@ -422,16 +424,8 @@ private lemma weight {N x t : ℝ} (hN : 1 ≤ N) (hx : x ∈ Icc (1 / 2 : ℝ) 
 
 private lemma weight_top {N x : ℝ} (hn : 0 < N) (hx : x ∈ Icc (1 / 2 : ℝ) (3 / 2)) :
     ‖W N (x + ↑(2 * N) * I)‖ ≤ 1 / N := by
-  have hw : W N (x + ↑(2 * N) * I) = ↑(x - 1 / 2) * I / (N : ℂ) := by
-    unfold W
-    push_cast
-    have : (N : ℂ) ≠ 0 := ofReal_ne_zero.mpr hn.ne'
-    field_simp
-    ring_nf
-    rw [I_sq]
-    ring
-  rw [hw, norm_div, norm_mul, norm_I, mul_one, Complex.norm_of_nonneg hn.le,
-    Complex.norm_of_nonneg (sub_nonneg.mpr hx.1)]
+  rw [weight_line, mul_div_cancel_right₀ _ hn.ne', sub_self, ofReal_zero, zero_add,
+    norm_mul, norm_I, mul_one, Complex.norm_of_nonneg (div_nonneg (sub_nonneg.mpr hx.1) hn.le)]
   exact div_le_div_of_nonneg_right (by linarith [hx.2]) hn.le
 
 private lemma horizontal : ∃ C : ℝ, 0 ≤ C ∧ ∃ m : ℕ,
@@ -499,10 +493,7 @@ private lemma left_bound {N t : ℝ} (hN : 10 ≤ N) (m : ℕ) (P : ℂ → ℂ)
   have hn : 0 < N := by linarith
   let s : ℂ := 1 / 2 + t * I
   have hw : W N s = ↑(2 - t / N) := by
-    unfold W s
-    rw [add_sub_cancel_left, mul_left_comm, I_mul_I]
-    push_cast
-    ring
+    simpa [s] using weight_line N (1 / 2) t
   have ht0 : 0 < t := by linarith [ht.1]
   obtain ⟨hr, hz⟩ := critical (s := s) (by norm_num [s]) (by simpa [s] using ht0)
   have h := rotation (‖riemannZeta s‖ ^ 2) (R s * P s)
@@ -515,38 +506,54 @@ private lemma left_bound {N t : ℝ} (hN : 10 ≤ N) (m : ℕ) (P : ℂ → ℂ)
   linarith only [mul_le_mul_of_nonneg_left h (pow_nonneg h0 m),
     mul_le_mul_of_nonneg_right h2 (sq_nonneg ‖P s‖)]
 
+private lemma continuous_vertical {f : ℂ → ℂ} (hf : ∀ s : ℂ, 0 < s.im → DifferentiableAt ℂ f s)
+    {T : ℝ} (ht : 10 ≤ T) {r : ℂ} (hr : r.im = 0) :
+    ContinuousOn (fun t : ℝ => f (r + t * I)) (uIcc 10 T) := by
+  rw [uIcc_of_le ht]
+  intro t h
+  have hi : 0 < (r + t * I).im := by simpa [hr] using (show 0 < t by linarith [h.1])
+  exact ((hf _ hi).continuousAt.comp (f := fun t : ℝ => r + t * I) (by fun_prop)).continuousWithinAt
+
+private lemma norm_vertical_le {a b T A D : ℝ} (ht : 10 ≤ T) {f : ℂ → ℂ}
+    (hf : ∀ s : ℂ, 0 < s.im → DifferentiableAt ℂ f s)
+    (ha : ‖∫ x in a..b, f (x + (10 : ℝ) * I)‖ ≤ A)
+    (hb : ‖∫ x in a..b, f (x + T * I)‖ ≤ A)
+    (hd : ‖∫ t in (10 : ℝ)..T, f (b + t * I)‖ ≤ D) :
+    ‖∫ t in (10 : ℝ)..T, f (a + t * I)‖ ≤ 2 * A + D := by
+  have h := (RectilinearRectangle.ofBounds a b 10 T).boundaryIntegral_eq_zero (f := f) (by
+    intro s hs
+    have hi : s.im ∈ uIcc (10 : ℝ) T := by
+      simpa using (show s.im ∈ uIcc (RectilinearRectangle.ofBounds a b 10 T).first.im
+        (RectilinearRectangle.ofBounds a b 10 T).second.im from hs.2)
+    rw [uIcc_of_le ht] at hi
+    exact (hf s (by linarith [hi.1])).differentiableWithinAt)
+  simp only [RectilinearRectangle.boundaryIntegral, RectilinearRectangle.ofBounds_first_re,
+    RectilinearRectangle.ofBounds_first_im, RectilinearRectangle.ofBounds_second_re,
+    RectilinearRectangle.ofBounds_second_im, sub_eq_zero] at h
+  rw [← one_mul ‖∫ t in (10 : ℝ)..T, f (a + t * I)‖, ← norm_I, ← norm_smul, ← h, two_mul]
+  refine (norm_add_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add ha hb)) ?_)
+  rwa [norm_smul, norm_I, one_mul]
+
 private lemma rect {N : ℝ} (hN : 10 ≤ N) (f : ℂ → ℂ)
     (hf : ∀ s : ℂ, 0 < s.im → DifferentiableAt ℂ f s) {A D : ℝ}
     (ha : ‖∫ x in (1 / 2 : ℝ)..3 / 2, f (x + (10 : ℝ) * I)‖ ≤ A)
     (hb : ‖∫ x in (1 / 2 : ℝ)..3 / 2, f (x + ↑(2 * N) * I)‖ ≤ A)
     (hd : ‖∫ t in (10 : ℝ)..2 * N, f (3 / 2 + t * I)‖ ≤ D) :
     (∫ t in (10 : ℝ)..2 * N, (f (1 / 2 + t * I)).re) ≤ 2 * A + D := by
-  let z : ℂ := 1 / 2 + 10 * I
-  let w : ℂ := 3 / 2 + ↑(2 * N) * I
-  have hz : z.im = 10 := by norm_num [z]
-  have hw : w.im = 2 * N := by simp [w]
-  have ha' : z.re = 1 / 2 := by norm_num [z]
-  have hb' : w.re = 3 / 2 := by norm_num [w]
   have ht : 10 ≤ 2 * N := by linarith
-  have h := integral_boundary_rect_eq_zero_of_differentiableOn f z w (by
-    intro s hs
-    have hi : s.im ∈ uIcc z.im w.im := hs.2
-    rw [hz, hw, uIcc_of_le ht] at hi
-    exact (hf s (by linarith [hi.1])).differentiableWithinAt)
-  rw [hz, hw, ha', hb', sub_eq_zero] at h
-  push_cast at h ha hb
-  have hi : IntervalIntegrable (fun t : ℝ => f (1 / 2 + t * I)) volume 10 (2 * N) := by
-    refine ContinuousOn.intervalIntegrable_of_Icc ht fun t h => ?_
-    exact ((hf _ (by simpa using (show 0 < t by linarith [h.1]))).continuousAt.comp
-      (f := fun t : ℝ => 1 / 2 + t * I) (by fun_prop)).continuousWithinAt
-  have e : (∫ t in (10 : ℝ)..2 * N, (f (1 / 2 + t * I)).re) =
-      (∫ t in (10 : ℝ)..2 * N, f (1 / 2 + t * I)).re := reCLM.intervalIntegral_comp_comm hi
-  rw [e]
-  refine (re_le_norm _).trans ?_
-  rw [← one_mul ‖∫ t in (10 : ℝ)..2 * N, f (1 / 2 + t * I)‖, ← norm_I, ← norm_smul, ← h]
-  refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-  · exact (norm_sub_le _ _).trans ((add_le_add ha hb).trans_eq (by ring))
-  · rwa [norm_smul, norm_I, one_mul]
+  have hi := continuous_vertical hf ht (r := 1 / 2) (by norm_num)
+  refine (reCLM.intervalIntegral_comp_comm (μ := volume) hi.intervalIntegrable).le.trans
+    ((re_le_norm _).trans ?_)
+  have h := norm_vertical_le (D := D) ht hf ha hb
+  push_cast at h
+  exact h hd
+
+private lemma continuous_zeta_line {r : ℂ} (hr : r.re ≠ 1) :
+    Continuous fun t : ℝ => riemannZeta (r + t * I) := by
+  refine continuous_iff_continuousAt.mpr fun t => ?_
+  have hn : r + t * I ≠ 1 := fun h => hr (by simpa using congrArg Complex.re h)
+  exact (differentiableAt_riemannZeta hn).continuousAt.comp
+    (f := fun t : ℝ => r + t * I) (by fun_prop)
 
 private lemma right_bound {N L C : ℝ} (hN : 10 ≤ N) (m : ℕ) (P : ℂ → ℂ)
     (hp : Differentiable ℂ P)
@@ -558,28 +565,15 @@ private lemma right_bound {N L C : ℝ} (hN : 10 ≤ N) (m : ℕ) (P : ℂ → �
   have hn : 0 < N := by linarith
   have hu : 10 ≤ 2 * N := by linarith
   have hg : Continuous g := by
-    have hz : Continuous fun t : ℝ => riemannZeta (3 / 2 + t * I) := by
-      refine continuous_iff_continuousAt.mpr fun t => ?_
-      exact (differentiableAt_riemannZeta (s := 3 / 2 + t * I) (by
-        intro h; have := congrArg Complex.re h; norm_num at this)).continuousAt.comp
-          (f := fun t : ℝ => 3 / 2 + t * I) (by fun_prop)
-    have := hp.continuous
-    unfold g
-    fun_prop
-  have hf : IntervalIntegrable (fun t : ℝ => ‖integrand N m P (3 / 2 + t * I)‖)
-      volume 10 (2 * N) := by
-    refine ContinuousOn.intervalIntegrable_of_Icc hu fun t h => ?_
-    have hi : 0 < (3 / 2 + t * I : ℂ).im := by simpa using (show 0 < t by linarith [h.1])
-    exact (((diff_integrand (N := N) (m := m) hp hi).continuousAt.comp
-      (f := fun t : ℝ => 3 / 2 + t * I) (by fun_prop)).norm).continuousWithinAt
+    have hz := continuous_zeta_line (r := 3 / 2) (by norm_num)
+    exact ((hz.pow 2).sub (hp.continuous.comp (f := fun t : ℝ => 3 / 2 + t * I)
+      (by fun_prop))).norm.pow 2
   have hgi : (∫ t in (10 : ℝ)..2 * N, g t) ≤ C * L / N :=
     (intervalIntegral.integral_mono_interval (by norm_num) hu le_rfl
       (Filter.Eventually.of_forall fun _ => sq_nonneg _) (hg.intervalIntegrable 0 _)).trans ht
-  refine (intervalIntegral.norm_integral_le_integral_norm hu).trans ?_
-  refine le_trans (intervalIntegral.integral_mono_on hu hf
-    ((hg.intervalIntegrable 10 _).const_mul ((4 * N) ^ 2 * 3 ^ m)) ?_) ?_
-  · intro t ht
-    have hr := right (s := 3 / 2 + t * I) (by norm_num) (by simpa using
+  refine (intervalIntegral.norm_integral_le_of_norm_le hu (.of_forall fun t ht => ?_)
+    ((hg.intervalIntegrable 10 _).const_mul ((4 * N) ^ 2 * 3 ^ m))).trans ?_
+  · have hr := right (s := 3 / 2 + t * I) (by norm_num) (by simpa using
       (show 1 ≤ t by linarith [ht.1]))
     have hr' : ‖R (3 / 2 + t * I)‖ ≤ 4 * N := by
       rw [show (3 / 2 + t * I : ℂ).im = t by simp] at hr
@@ -595,11 +589,7 @@ private lemma right_bound {N L C : ℝ} (hN : 10 ≤ N) (m : ℕ) (P : ℂ → �
       (by field_simp; ring)
 
 private lemma critical_continuous : Continuous fun t : ℝ => ‖riemannZeta (1 / 2 + t * I)‖ ^ 4 := by
-  refine continuous_iff_continuousAt.mpr fun t => ?_
-  have hn : 1 / 2 + t * I ≠ (1 : ℂ) := by
-    intro h; have := congrArg Complex.re h; norm_num at this
-  exact ((differentiableAt_riemannZeta hn).continuousAt.comp
-    (f := fun t : ℝ => 1 / 2 + t * I) (by fun_prop)).norm.pow 4
+  exact (continuous_zeta_line (r := 1 / 2) (by norm_num)).norm.pow 4
 
 private lemma left_integral {N : ℝ} (hN : 10 ≤ N) (m : ℕ) (P : ℂ → ℂ)
     (hp : Differentiable ℂ P) {A D : ℝ}
@@ -612,12 +602,9 @@ private lemma left_integral {N : ℝ} (hN : 10 ≤ N) (m : ℕ) (P : ℂ → ℂ
   have hg : Continuous g := (by fun_prop : Continuous fun t : ℝ => (2 - t / N) ^ m).mul
     critical_continuous
   have hf : IntervalIntegrable (fun t : ℝ => (integrand N m P (1 / 2 + t * I)).re)
-      volume 10 (2 * N) := by
-    refine ContinuousOn.intervalIntegrable_of_Icc hu fun t h => ?_
-    have hi : 0 < (1 / 2 + t * I : ℂ).im := by simpa using (show 0 < t by linarith [h.1])
-    have hcont := (diff_integrand (N := N) (m := m) hp hi).continuousAt
-    exact (continuous_re.continuousAt.comp (hcont.comp
-      (f := fun t : ℝ => 1 / 2 + t * I) (by fun_prop))).continuousWithinAt
+      volume 10 (2 * N) :=
+    (continuous_re.comp_continuousOn (continuous_vertical (f := integrand N m P)
+      (fun _ => diff_integrand hp) hu (r := 1 / 2) (by norm_num))).intervalIntegrable
   have hc : Continuous (fun t : ℝ => ‖P (1 / 2 + t * I)‖ ^ 2) := by
     have := hp.continuous
     fun_prop
@@ -677,16 +664,19 @@ private lemma series_bound {s : ℂ} {f : ℕ → ℂ} {g : ℕ → ℝ}
     ← ofReal_natCast, ← ofReal_cpow (Nat.cast_nonneg n), ← ofReal_div, ofReal_re]
   exact div_le_div_of_nonneg_right (h n) (by positivity)
 
+private lemma series_le_zeta {s : ℂ} (hs : 1 < s.re) {f : ℕ → ℂ} (h : ∀ n, ‖f n‖ ≤ 1) :
+    ‖LSeries f s‖ ≤ ‖riemannZeta (s.re : ℂ)‖ := by
+  have he : (fun _ : ℕ => (↑(1 : ℝ) : ℂ)) = 1 := by ext; simp
+  rw [← LSeries_one_eq_riemannZeta (s := s.re) hs, ← he]
+  exact series_bound (g := fun _ => 1) (LSeriesSummable_of_bounded_of_one_lt_re (fun n _ => h n) hs)
+    (by rw [he]; exact LSeriesSummable_one_iff.mpr hs) h
+
 private lemma bound_inv {s : ℂ} (hs : 1 < s.re) :
     ‖riemannZeta s‖⁻¹ ≤ ‖riemannZeta (s.re : ℂ)‖ := by
   have he := LSeries_one_mul_Lseries_moebius hs
   rw [LSeries_one_eq_riemannZeta hs] at he
-  rw [← norm_inv, (mul_eq_one_iff_inv_eq₀ (riemannZeta_ne_zero_of_one_le_re hs.le)).mp he,
-    ← LSeries_one_eq_riemannZeta (s := s.re) hs]
-  have h : (1 : ℕ → ℂ) = (fun _ => ↑(1 : ℝ)) := by ext; simp
-  rw [h]
-  refine series_bound (ArithmeticFunction.LSeriesSummable_moebius_iff.mpr hs)
-    (by rw [← h]; exact LSeriesSummable_one_iff.mpr hs) fun n => ?_
+  rw [← norm_inv, (mul_eq_one_iff_inv_eq₀ (riemannZeta_ne_zero_of_one_le_re hs.le)).mp he]
+  refine series_le_zeta hs fun n => ?_
   rw [Complex.norm_intCast]
   exact_mod_cast (ArithmeticFunction.abs_moebius_le_one (n := n))
 
@@ -742,10 +732,7 @@ private lemma good_height : ∀ᶠ x : ℝ in atTop, ∃ T, good x T := by
   linarith only [hh, hl6]
 
 private lemma continuous_fourth {r : ℝ} (hr : r ≠ 1) : Continuous (fourth r) := by
-  refine continuous_iff_continuousAt.mpr fun t => ?_
-  have hn : line r t ≠ 1 := fun h => hr (by simpa using congrArg Complex.re h)
-  exact ((differentiableAt_riemannZeta hn).continuousAt.comp
-    (f := line r) (by unfold line; fun_prop)).norm.pow 4
+  exact (CriticalMean.continuous_zeta_line (r := r) hr).norm.pow 4
 
 private lemma upper_mean : ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℕ, 10 ≤ (N : ℝ) → 20 ≤ 1 + Real.log N →
     ∀ r : ℝ, r = 1 / 2 ∨ r = 3 / 2 →
@@ -761,15 +748,11 @@ private lemma upper_mean : ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℕ, 10 ≤ (N : ℝ
     · gcongr; linarith
   have hb (t : ℝ) : fourth (3 / 2) t ≤ A := by
     have hs : 1 < (line (3 / 2) t).re := by norm_num
-    have hs' : 1 < (3 / 2 : ℂ).re := by norm_num
     unfold fourth A
     apply pow_le_pow_left₀ (norm_nonneg _)
-    rw [← LSeries_one_eq_riemannZeta hs, ← LSeries_one_eq_riemannZeta hs']
-    have h1 : (1 : ℕ → ℂ) = (fun _ => ↑(1 : ℝ)) := by ext; simp
-    have hb := series_bound (LSeriesSummable_one_iff.mpr hs) (g := fun _ => 1)
-      (by rw [← h1]; exact LSeriesSummable_one_iff.mpr hs) (fun n => by simp)
-    rw [← h1, line_re, ofReal_div, ofReal_ofNat, ofReal_ofNat] at hb
-    exact hb
+    rw [← LSeries_one_eq_riemannZeta hs]
+    simpa only [line_re, ofReal_div, ofReal_ofNat] using
+      series_le_zeta hs (f := 1) (fun _ => by simp)
   refine (intervalIntegral.integral_mono_on hn
     ((continuous_fourth (by norm_num : (3 / 2 : ℝ) ≠ 1)).intervalIntegrable _ _)
     intervalIntegrable_const (fun t _ => hb t)).trans ?_
@@ -898,6 +881,20 @@ private lemma moment_int {T : ℝ} (ht : 10 ≤ T) (r : ℝ) :
     (f := line r) (by unfold line; fun_prop : ContinuousAt (line r) t)
   exact ((hh.norm.pow 4).div continuousAt_id ht0.ne').continuousWithinAt
 
+private lemma fourth_le_of_low_height {r t : ℝ} (hr : r ∈ Icc (1 / 2 : ℝ) (3 / 2))
+    (ht : t ∈ Icc (0 : ℝ) 10) (hd : 1 / 4 ≤ ‖line r t - 1‖) : fourth r t ≤ 30 ^ 4 := by
+  have hr0 : 0 < r := by linarith [hr.1]
+  have hn : line r t ≠ 1 := by intro e; norm_num [e] at hd
+  have hz := norm_riemannZeta_le_of_re_pos (s := line r t) (by simpa using hr0) hn
+  rw [line_re] at hz
+  have hu : ‖line r t‖ ≤ 12 := by
+    refine (norm_le_abs_re_add_abs_im _).trans ?_
+    rw [line_re, line_im, abs_of_pos hr0, abs_of_nonneg ht.1]
+    linarith [ht.2, hr.2]
+  have h1 : 1 / ‖line r t - 1‖ ≤ 4 := (div_le_iff₀ (by linarith)).mpr (by linarith)
+  have h2 : ‖line r t‖ / r ≤ 24 := (div_le_iff₀ hr0).mpr (by linarith [hr.1])
+  exact pow_le_pow_left₀ (norm_nonneg _) (hz.trans (by linarith)) 4
+
 private lemma reflect : ∃ K : ℝ, 0 ≤ K ∧ ∀ x T : ℝ, 10 ≤ x → good x T →
     ∀ r e : ℝ, r ∈ Icc (1 / 2 : ℝ) (3 / 2) → e ∈ Icc (1 / 2 : ℝ) (3 / 2) →
       2 * r - e ∈ Icc (1 / 2 : ℝ) (3 / 2) →
@@ -908,24 +905,9 @@ private lemma reflect : ∃ K : ℝ, 0 ≤ K ∧ ∀ x T : ℝ, 10 ≤ x → goo
   have hbound (t : ℝ) (h : t = 10 ∨ t = T) (u : ℝ) (hu : u ∈ Icc (1 / 2 : ℝ) (3 / 2)) :
       fourth u t / t ≤ 30 ^ 4 := by
     rcases h with rfl | rfl
-    · have hn : line u 10 ≠ 1 := by intro h; have := congrArg Complex.im h; norm_num at this
-      have hz := norm_riemannZeta_le_of_re_pos (s := line u 10)
-        (by rw [line_re]; linarith [hu.1]) hn
-      have hl : 10 ≤ ‖line u 10 - 1‖ := by simpa using im_le_norm (line u 10 - 1)
-      have hh : ‖line u 10‖ ≤ 12 := by
-        refine (norm_le_abs_re_add_abs_im _).trans ?_
-        rw [line_re, line_im, abs_of_pos (by linarith [hu.1]),
-          abs_of_pos (by norm_num : (0 : ℝ) < 10)]
-        linarith [hu.2]
-      rw [line_re] at hz
-      have hb : ‖riemannZeta (line u 10)‖ ≤ 30 := by
-        refine hz.trans ?_
-        have h1 := div_le_self (by norm_num : (0 : ℝ) ≤ 1) (by linarith : 1 ≤ ‖line u 10 - 1‖)
-        have h2 : ‖line u 10‖ / u ≤ 24 :=
-          (div_le_iff₀ (by linarith [hu.1])).mpr (by linarith [hu.1])
-        linarith
+    · have hl : 10 ≤ ‖line u 10 - 1‖ := by simpa using im_le_norm (line u 10 - 1)
       exact (div_le_self (fourth_nonneg u 10) (by norm_num)).trans
-        (pow_le_pow_left₀ (norm_nonneg _) hb 4)
+        (fourth_le_of_low_height hu (by norm_num) (by linarith))
     · exact ((div_le_one (by linarith : 0 < t)).mpr ((ht.2.2 u hu.1).trans (ht.large hx))).trans
         (by norm_num)
   have hor (t : ℝ) (h : t = 10 ∨ t = T) : ‖∫ u in r..e, mirror r (line u t)‖ ≤ 30 ^ 4 := by
@@ -940,25 +922,14 @@ private lemma reflect : ∃ K : ℝ, 0 ≤ K ∧ ∀ x T : ℝ, 10 ≤ x → goo
     have h2 : 2 * r - u ∈ Icc (1 / 2 : ℝ) (3 / 2) := by
       rcases hu' with ⟨a,b⟩ | ⟨a,b⟩ <;> constructor <;> linarith [hr.1, hr.2, hr'.1, hr'.2]
     exact (mirror_norm ht0 u (r := r)).trans (by linarith [hbound t h _ h1, hbound t h _ h2])
-  have hz := (RectilinearRectangle.ofBounds r e 10 T).boundaryIntegral_eq_zero (f := mirror r) (by
-    intro z hz
-    have hi : z.im ∈ uIcc (10 : ℝ) T := by
-      simpa using (show z.im ∈ uIcc (RectilinearRectangle.ofBounds r e 10 T).first.im
-        (RectilinearRectangle.ofBounds r e 10 T).second.im from hz.2)
-    rw [uIcc_of_le hT] at hi
-    have h1 : z ≠ 1 := by intro h; norm_num [h] at hi
-    have h2 : 2 * (r : ℂ) - z ≠ 1 := by
-      intro h; have := congrArg Complex.im h; simp at this; linarith [hi.1]
-    have h3 : z - r ≠ 0 := by
-      intro h; have := congrArg Complex.im h; simp at this; linarith [hi.1]
+  have hf (z : ℂ) (hi : 0 < z.im) : DifferentiableAt ℂ (mirror r) z := by
+    have h1 : z ≠ 1 := by intro h; simp [h] at hi
+    have h2 : 2 * (r : ℂ) - z ≠ 1 := fun h => hi.ne' (by simpa using congrArg Complex.im h)
+    have h3 : z - r ≠ 0 := fun h => hi.ne' (by simpa using congrArg Complex.im h)
     have hd := differentiableAt_riemannZeta h1
     have hd' := (differentiableAt_riemannZeta h2).comp z (f := fun w : ℂ => 2 * r - w)
       (by fun_prop)
-    exact ((((hd.pow 2).mul (hd'.pow 2)).mul_const I).div
-      (differentiableAt_id.sub_const _) h3).differentiableWithinAt)
-  simp only [RectilinearRectangle.boundaryIntegral, RectilinearRectangle.ofBounds_first_re,
-    RectilinearRectangle.ofBounds_first_im, RectilinearRectangle.ofBounds_second_re,
-    RectilinearRectangle.ofBounds_second_im, sub_eq_zero] at hz
+    exact (((hd.pow 2).mul (hd'.pow 2)).mul_const I).div (differentiableAt_id.sub_const _) h3
   have hv : (∫ t in (10 : ℝ)..T, mirror r (line r t)) = ↑(moment T r) := by
     rw [moment, ← intervalIntegral.integral_ofReal]
     refine intervalIntegral.integral_congr fun t hh => mirror_line ?_
@@ -973,15 +944,11 @@ private lemma reflect : ∃ K : ℝ, 0 ≤ K ∧ ∀ x T : ℝ, 10 ≤ x → goo
     refine intervalIntegral.norm_integral_le_of_norm_le hT (.of_forall fun t hh => ?_)
       ((ha.add hb).div_const _)
     exact mirror_norm (by linarith [hh.1]) e
-  have hh : moment T r ≤ ‖I • (∫ t in (10 : ℝ)..T, mirror r (line r t))‖ := by
-    rw [hv, norm_smul, norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
-    exact le_abs_self _
-  unfold line at hh hu hor
-  rw [← hz] at hh
-  refine hh.trans ((norm_add_le _ _).trans (add_le_add ?_ ?_))
-  · exact (norm_sub_le _ _).trans ((add_le_add (hor _ (.inl rfl)) (hor _ (.inr rfl))).trans_eq
-      (by ring))
-  · rwa [norm_smul, norm_I, one_mul]
+  refine le_trans ?_ (CriticalMean.norm_vertical_le (a := r) (b := e) hT hf
+    (hor _ (.inl rfl)) (hor _ (.inr rfl)) hu)
+  unfold line at hv
+  rw [hv, Complex.norm_real, Real.norm_eq_abs]
+  exact le_abs_self _
 
 private lemma strip : ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ x : ℝ in atTop, ∀ T, good x T →
     ∀ r ∈ Icc (1 / 2 : ℝ) (3 / 2), moment T r ≤ K * Real.log x ^ 6 := by
@@ -1047,23 +1014,12 @@ private lemma uniform_bound : ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ x : ℝ in atTop, 
     simpa only [he, neg_zero] using (intervalIntegral.integral_comp_neg (a := 0) (b := T) f).symm
   have hi : (∫ t in (0 : ℝ)..10, f t) ≤ 10 * (2 * 30 ^ 4) := by
     have hb (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 10) : f t ≤ 2 * 30 ^ 4 := by
-      have hn : line r t ≠ 1 := fun e => hr1 (by simpa using congrArg Complex.re e)
-      have hz := norm_riemannZeta_le_of_re_pos (s := line r t) (by simpa using hr0) hn
-      rw [line_re] at hz
-      have hu : ‖line r t‖ ≤ 11 := by
-        refine (norm_le_abs_re_add_abs_im _).trans ?_
-        rw [line_re, line_im, abs_of_pos hr0, abs_of_nonneg ht.1]
-        linarith [ht.2, hr.2]
       have hd : 1 / 4 ≤ ‖line r t - 1‖ := by
         have e := abs_re_le_norm (line r t - 1)
         rw [sub_re, line_re, one_re] at e
         linarith [neg_le_abs (r - 1), hr.2]
-      have hb : ‖riemannZeta (line r t)‖ ≤ 30 := by
-        have h1 : 1 / ‖line r t - 1‖ ≤ 4 := (div_le_iff₀ (by linarith)).mpr (by linarith)
-        have h2 : ‖line r t‖ / r ≤ 22 := (div_le_iff₀ hr0).mpr (by linarith [hr.1])
-        linarith
-      exact (div_le_iff₀ (hr0.trans_le (hnorm t))).mpr
-        ((pow_le_pow_left₀ (norm_nonneg _) hb 4).trans (by linarith [hnorm t, hr.1]))
+      have hb := fourth_le_of_low_height ⟨hr.1, by linarith [hr.2]⟩ ht hd
+      exact (div_le_iff₀ (hr0.trans_le (hnorm t))).mpr (hb.trans (by linarith [hnorm t, hr.1]))
     refine (intervalIntegral.integral_mono_on (by norm_num : (0 : ℝ) ≤ 10)
       (hf.intervalIntegrable _ _) intervalIntegrable_const hb).trans_eq ?_
     rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero]
@@ -1143,15 +1099,9 @@ private lemma expanded {w T : ℝ} (hw : 0 < w) (ht : 0 < T) :
       LSeries.term coeff (line 4 t) n * ((w : ℂ) ^ line 4 t / line 4 t) := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp [a, h0]
-    have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
-    have hp : (↑(w / n : ℝ) : ℂ) ^ line 4 t = (w : ℂ) ^ line 4 t / (n : ℂ) ^ line 4 t := by
-      rw [cpow_def_of_ne_zero (ofReal_ne_zero.mpr (div_pos hw hn').ne'),
-        ← Complex.ofReal_log (by positivity), Real.log_div hw.ne' hn'.ne', ofReal_sub, sub_mul,
-        Complex.exp_sub, ofReal_log hw.le, ofReal_log hn'.le, ofReal_natCast,
-        cpow_def_of_ne_zero (ofReal_ne_zero.mpr hw.ne'),
-        cpow_def_of_ne_zero (Nat.cast_ne_zero.mpr hn.ne')]
     unfold a
-    rw [LSeries.term_of_ne_zero hn.ne', hp]
+    rw [LSeries.term_of_ne_zero hn.ne', ofReal_div,
+      div_cpow_ofReal_nonneg hw.le (Nat.cast_nonneg n), ofReal_natCast]
     ring
   have hs : Summable fun n => ∫ t in Ioc (-T) T, ‖a n t‖ := by
     refine Summable.of_norm_bounded (((Real.summable_one_div_nat_pow.mpr
