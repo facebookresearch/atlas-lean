@@ -20,12 +20,13 @@ Factors with exponent zero are omitted.
 
 - [L² estimates for the ∂̄ operator](../../birational-geometry/l2-extension-and-currents/l2-estimates-for-the-dbar-operator.md)
 - [Gromov's inequality](gromov-inequality.md)
+- [One neighbourhood for lifts of section products](one-neighbourhood-for-lifts-of-section-products.md)
+- [Cutoff correction preserving restriction to a subvariety](cutoff-correction-preserving-restriction.md)
+- [A polynomial divided by the exponential tends to zero](../../../Analysis/asymptotic-analysis/growth-rates-and-asymptotic-scales/polynomial-growth-is-slower-than-exponential-gro/a-polynomial-divided-by-the-exponential-tends-to.md), at $x=bk$ with $b=\varepsilon/2$, for absorbing $C'(k+1)^{\dim X}$.
 
 ## Expansion
 
-Separate the curvature bound and the $L^2$ estimate for $\bar\partial$ in (2.3)–(2.4) from the weighted limit in (2.5).
-Link the cutoff correction vanishing on $Y$, the passage from the $L^2$ bound to a sup bound in (2.6), and the grouping
-of the fixed products into blocks in (2.7).
+Check the metric conventions and the weighted limit in (2.3)–(2.5) against the source. Normalize the nonzero factors and use blocks with $\eta=\varepsilon/2$ on a single neighbourhood. The cutoff correction gives a global $L^2$ bound with a constant independent of $k$ and the product. Gromov's inequality with $p=2$ costs only a factor $C'(k+1)^{\dim X}$, absorbed by the remaining exponential. Restore the original norms and compare the argument with (2.6)–(2.7). A zero factor of positive exponent gives the zero lift.
 
 ## Sources
 
