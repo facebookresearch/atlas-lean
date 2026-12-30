@@ -10,23 +10,22 @@ module
 
 public import CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulationDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.Diameter
 import CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.Geometry
 import CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.RawArith
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Tactic.Linarith
 
 /-!
 # FLIP DISTANCE OF POINT-SET TRIANGULATIONS belongs to NP
 
-A certificate for an instance `i = (n, P, E₁, E₂, k)` is a pair `(U, S)` where `U : List ℕ` lists
-all `n` vertices `0, …, n - 1` and `S : List (List (ℕ × ℕ))` is a nonempty list of at most `k + 1`
-edge lists starting at `T₁ i` and ending at `T₂ i`. The check `check i (U, S)` verifies:
+A candidate certificate for an instance `i = (n, P, E₁, E₂, k)` consists of a vertex list
+`U : List ℕ` and a sequence of edge lists `S : List (List (ℕ × ℕ))`. The check `check i (U, S)`
+verifies:
 
 * `i` is well-formed: `P.length = n`, all points of `P` are pairwise distinct and no three are
   collinear (checked via exact integer cross products), `E₁` and `E₂` describe simple graphs on
@@ -36,11 +35,12 @@ edge lists starting at `T₁ i` and ending at `T₂ i`. The check `check i (U, S
   with the undirected edge set of `E₂`, every `E ∈ S` is a triangulation of `P` (crossing-free and
   maximal by `isTriangulation_iff`), and consecutive entries of `S` differ by a single edge flip.
 
-By `Internal.Diameter.exists_walk_le_sq`, every well-formed yes-instance admits a flip walk of
-length at most `min k (n * n) ≤ n * n` with `n = P.length ≤ |x|`, giving a certificate of bit
-length at most `30 * (|x| + 1) ^ 5`. `checkPoly` combines the decoded-input tests with the
-suffix loops and integer geometry of `Internal.RawArith` to check the certificate in polynomial
-time on the actual input bits.
+For a well-formed instance `i` admitting a walk from `T₁ i` to `T₂ i` of length at most `k`,
+we can choose such a walk of length at most `n * n` by `Internal.Diameter.exists_walk_le_sq`.
+Listing the vertices in order and the graphs along this walk gives an accepted certificate of
+encoded length at most `30 * (|bitEncode i| + 1) ^ 5`. `checkPoly` proves that the decoded check
+runs in polynomial time on canonical encodings. `mem_NP_of_polyRaw` handles decoding and
+canonicalization of the input and certificate.
 
 Source:
 A. Lubiw and V. Pathak, *Flip Distance Between Two Triangulations of a Point-Set is NP-complete*,
@@ -57,10 +57,9 @@ set_option autoImplicit false
 
 namespace MetaMathlibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding Computability
 open ConstrainedTriangulation (coord point)
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open DecodedInputTests
 open MetaMathlibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.RawArith
 open MetaMathlibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.Geometry
 open MetaMathlibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.Diameter
@@ -1005,45 +1004,44 @@ private theorem check_complete {i : FlipDistancePointSetTriangulationInstance}
 
 /-! ### Polynomial certificate size bound -/
 
-open Classical in
-private theorem length_certificate_le {x : List Bool}
-    {i : FlipDistancePointSetTriangulationInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i)
-    (p : (flipGraph i).Walk (T₁ i) (T₂ i)) (hplen : p.length ≤ i.1 * i.1) :
+open Classical Cslib.Complexity.PolyTimeKit in
+private theorem length_certificate_le {i : FlipDistancePointSetTriangulationInstance}
+    (hw : WellFormed i) (p : (flipGraph i).Walk (T₁ i) (T₂ i)) (hplen : p.length ≤ i.1 * i.1) :
     (bitEncode ((List.range i.1, walkSeq p) : Certificate)).length ≤
-      30 * (x.length + 1) ^ 5 := by
-  obtain ⟨n, P, E₁, E₂, k⟩ := i
-  dsimp only at hplen
-  have hn_le : n ≤ x.length := by
-    have hPlen : P.length = n := hw.1
-    rw [← hPlen]
-    exact decoded_middle_list_length_le hx
-  have hU : (bitEncode (List.range n)).length ≤ n * (2 * n + 1) :=
-    bounded_nat_list_encode_length_le (List.range n) n (by simp) (fun a ha => List.mem_range.mp ha)
+      30 * ((bitEncode i).length + 1) ^ 5 := by
+  have hn : i.1 ≤ (bitEncode i).length := by
+    rw [← hw.1]
+    exact (PolyRaw.length_le_encode_list _).trans
+      ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i))
+  let n := i.1
+  refine le_trans (b := 30 * (n + 1) ^ 5) ?_
+    (Nat.mul_le_mul_left 30 (Nat.pow_le_pow_left (Nat.succ_le_succ hn) 5))
+  have hnat (u : ℕ) (hu : u < n) : (bitEncode u).length ≤ n := by
+    rw [BinaryNatEncoding.length_bitEncode]
+    exact (size_le_self u).trans hu.le
+  have hU := length_bitEncode_list_le (l := List.range n) fun u hu => hnat u (List.mem_range.mp hu)
+  rw [List.length_range] at hU
   have hS_each : ∀ E ∈ walkSeq p, (bitEncode E).length ≤ n * n * (6 * n + 3) := by
     intro E hE
     obtain ⟨T, _, rfl⟩ := walkSeq_all_tri hw.2.2.2.2.2.1 p E hE
-    refine (GraphColoring.Verification.witness_length_le (graphEdges T) n ?_).trans
-      (Nat.mul_le_mul_right _ (graphEdges_length_le T))
-    intro e he
-    obtain ⟨h1, h2, _, _⟩ := (mem_graphEdges T).mp he
-    exact ⟨h1, h2⟩
+    have heach : ∀ e ∈ graphEdges T, (bitEncode e).length ≤ 3 * n + 1 := by
+      intro e he
+      obtain ⟨h1, h2, _, _⟩ := (mem_graphEdges T).mp he
+      rw [length_bitEncode_prod]
+      have := hnat e.1 h1
+      have := hnat e.2 h2
+      omega
+    exact (length_bitEncode_list_le heach).trans
+      (Nat.mul_le_mul (graphEdges_length_le T) (by omega))
   have hS : (bitEncode (walkSeq p)).length ≤
       (n * n + 1) * (2 * (n * n * (6 * n + 3)) + 1) := by
-    have h1 := Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le hS_each
-    have hlen : (walkSeq p).length ≤ n * n + 1 := by rw [walkSeq_length]; omega
-    exact h1.trans (Nat.mul_le_mul_right _ hlen)
-  simp only [Cslib.Complexity.PolyTimeKit.length_bitEncode_prod]
-  have hm : n + 1 ≤ x.length + 1 := by omega
-  have hpow : (n + 1) ^ 5 ≤ (x.length + 1) ^ 5 := Nat.pow_le_pow_left hm 5
-  have hbound : 2 * (n * (2 * n + 1)) + 1 +
-      (n * n + 1) * (2 * (n * n * (6 * n + 3)) + 1) ≤ 30 * (n + 1) ^ 5 := by
-    have hexp : 30 * (n + 1) ^ 5 =
-        30 * n ^ 5 + 150 * n ^ 4 + 300 * n ^ 3 + 300 * n ^ 2 + 150 * n + 30 := by ring
-    have hlhs : 2 * (n * (2 * n + 1)) + 1 +
-        (n * n + 1) * (2 * (n * n * (6 * n + 3)) + 1) =
-        12 * n ^ 5 + 6 * n ^ 4 + 12 * n ^ 3 + 11 * n ^ 2 + 2 * n + 2 := by ring
-    omega
+    have hlen : (walkSeq p).length ≤ n * n + 1 := by
+      rw [walkSeq_length]
+      exact Nat.succ_le_succ hplen
+    exact (length_bitEncode_list_le hS_each).trans (Nat.mul_le_mul_right _ hlen)
+  rw [length_bitEncode_prod]
+  refine le_trans (Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left 2 hU) 1) hS) ?_
+  ring_nf
   omega
 
 /-! ### Polynomial-time checks on the decoded instance and certificate -/
@@ -1052,220 +1050,78 @@ section Tests
 
 variable {α : Type} [BitstringEncoding α]
 
--- A suffix loop extends the input with the current entry and the rest of the list.
-private theorem checksSuffixes {β : Type} [BitstringEncoding β] {l : α → List β}
-    {Q : α → β → List β → Bool} (hl : Reads l)
-    (hQ : Checks (fun z : α × β × List β => Q z.1 z.2.1 z.2.2 = true)) :
-    Checks (fun x => listSuffixCheck (Q x) (l x) = true) := by
-  obtain ⟨L, hL, dL⟩ := hl
-  obtain ⟨P, hP, dP⟩ := hQ
-  let F (s b r : List Bool) := P (delimit s ++ (delimit b ++ r))
-  have hF : IsPolyTime fun s => F (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    (polyPack polyFirstFrame (polyAfterFrame.comp (polyPack polyFirstFrame polyAfterFrame))).comp hP
-  refine ⟨_, polyAllSuffixes (P := F) (c := id) hF ⟨Turing.idComputableInPolyTime bitEncode⟩ hL, ?_⟩
-  intro s x hs
-  rw [allSuffixes_decode (Q := Q x) (dL hs)]
-  intro b r a rs hb hr
-  exact Bool.eq_iff_iff.mpr (dP (s := delimit s ++ (delimit b ++ r)) (x := (x, a, rs))
-    (by simp [GraphColoring.Verification.Top.decode_delimit_append, hs, hb, hr]))
+-- Pair each entry with its index to recover the suffix after it, even for repeated entries.
+@[local fun_prop]
+private theorem polySuffixes {β : Type} [BitstringEncoding β] {l : α → List β}
+    {Q : α → β → List β → Bool} (hl : PolyRaw l)
+    (hQ : PolyRaw (fun z : α × β × List β => Q z.1 z.2.1 z.2.2)) :
+    PolyRaw (fun x => listSuffixCheck (Q x) (l x)) := by
+  have hs : PolyRaw (fun z : α × β × ℕ => (z.1, z.2.1, (l z.1).drop (z.2.2 + 1))) := by
+    fun_prop
+  refine (PolyRaw.all_comp (p := fun x z => Q x z.1 ((l x).drop (z.2 + 1)))
+    (PolyRaw.zipIdx_comp hl) (hs.comp hQ)).congr fun x => ?_
+  rw [Bool.eq_iff_iff]
+  simp only [List.all_eq_true, Prod.forall, List.mem_zipIdx_iff_getElem?,
+    List.getElem?_eq_some_iff, listSuffixCheck_eq_true_iff]
+  constructor
+  · exact fun h j hj => h _ j ⟨hj, rfl⟩
+  · rintro h y j ⟨hj, hy⟩
+    rw [← hy]
+    exact h j hj
 
-variable {E F : α → List (ℕ × ℕ)} {n : α → ℕ} {U : α → List ℕ}
-  {P : α → List ((ℕ × ℕ) × (ℕ × ℕ))} {S : α → List (List (ℕ × ℕ))}
+-- Apply the integer geometry tests to canonical encodings of the coordinate pairs.
+variable {a b c d : α → (ℕ × ℕ) × (ℕ × ℕ)}
 
-private theorem checksEdgeEq {e f : α → ℕ × ℕ} (he : Reads e) (hf : Reads f) :
-    Checks (fun x => edgeEq (e x) (f x) = true) := by
-  simp only [edgeEq, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-  exact ((Checks.eq he.fst hf.fst).and (Checks.eq he.snd hf.snd)).or
-    ((Checks.eq he.fst hf.snd).and (Checks.eq he.snd hf.fst))
+@[local fun_prop]
+private theorem polyCoordEqCheck (ha : PolyRaw a) (hb : PolyRaw b) :
+    PolyRaw (fun x => decide (coordOf (a x) = coordOf (b x))) := by
+  obtain ⟨_, hA, eA⟩ := ha
+  obtain ⟨_, hB, eB⟩ := hb
+  refine ⟨_, polyBit (polyCoordEq hA hB), fun x => ?_⟩
+  simp only [eA, eB, PolyRaw.encode_bool,
+    coordEqRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
 
-private theorem checksHasEdge {u v : α → ℕ} (hE : Reads E) (hu : Reads u) (hv : Reads v) :
-    Checks (fun x => hasEdge (E x) (u x) (v x) = true) := by
-  simp only [hasEdge_iff]
-  exact (Checks.edge hE hu hv).or (Checks.edge hE hv hu)
+@[local fun_prop]
+private theorem polyOrientZeroCheck (ha : PolyRaw a) (hb : PolyRaw b) (hc : PolyRaw c) :
+    PolyRaw (fun x => decide (orientInt (coordOf (a x)) (coordOf (b x)) (coordOf (c x)) = 0)) := by
+  obtain ⟨_, hA, eA⟩ := ha
+  obtain ⟨_, hB, eB⟩ := hb
+  obtain ⟨_, hC, eC⟩ := hc
+  refine ⟨_, polyBit (polyOrientZero hA hB hC), fun x => ?_⟩
+  simp only [eA, eB, eC, PolyRaw.encode_bool,
+    orientZeroRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
 
-private theorem checksInRange (hn : Reads n) (hE : Reads E) :
-    Checks (fun x => edgeInRange (n x) (E x) = true) := by
-  simp only [edgeInRange, List.all_eq_true, Bool.and_eq_true, Bool.not_eq_true',
-    ← Bool.not_eq_true, decide_eq_true_eq]
-  apply Checks.all hE
-  exact ((Checks.lt Reads.self.snd.fst hn.lift).and (Checks.lt Reads.self.snd.snd hn.lift)).and
-    (Checks.eq Reads.self.snd.fst Reads.self.snd.snd).not
+@[local fun_prop]
+private theorem polyCrossingCheck (ha : PolyRaw a) (hb : PolyRaw b) (hc : PolyRaw c)
+    (hd : PolyRaw d) :
+    PolyRaw (fun x => crossesInt (coordOf (a x)) (coordOf (b x))
+      (coordOf (c x)) (coordOf (d x))) := by
+  obtain ⟨_, hA, eA⟩ := ha
+  obtain ⟨_, hB, eB⟩ := hb
+  obtain ⟨_, hC, eC⟩ := hc
+  obtain ⟨_, hD, eD⟩ := hd
+  refine ⟨_, polyBit (polyCrosses hA hB hC hD), fun x => ?_⟩
+  simp only [eA, eB, eC, eD, PolyRaw.encode_bool, crossesRaw_eq (bitDecode_bitEncode _)
+    (bitDecode_bitEncode _) (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
 
-private theorem checksEdgeListWF (hn : Reads n) (hE : Reads E) :
-    Checks (fun x => edgeListWF (n x) (E x) = true) := by
-  simp only [edgeListWF, Bool.and_eq_true]
-  apply Checks.and (checksInRange hn hE)
-  apply checksSuffixes hE
-  simp only [Bool.not_eq_true', ← Bool.not_eq_true]
-  exact (checksHasEdge Reads.self.snd.snd Reads.self.snd.fst.fst Reads.self.snd.fst.snd).not
+attribute [local fun_prop] PolyRaw.reverse
 
-private theorem checksEdgeSetEq (hE : Reads E) (hF : Reads F) :
-    Checks (fun x => edgeSetEq (E x) (F x) = true) := by
-  simp only [edgeSetEq, Bool.and_eq_true, List.all_eq_true]
-  apply Checks.and
-  · apply Checks.all hE
-    exact checksHasEdge hF.lift Reads.self.snd.fst Reads.self.snd.snd
-  · apply Checks.all hF
-    exact checksHasEdge hE.lift Reads.self.snd.fst Reads.self.snd.snd
-
-private theorem checksFlip (hE : Reads E) (hF : Reads F) :
-    Checks (fun x => isFlipList (E x) (F x) = true) := by
-  simp only [isFlipList, List.any_eq_true, List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true,
-    Bool.not_eq_true', ← Bool.not_eq_true, and_assoc]
-  apply Checks.any hE
-  apply Checks.any hF.lift
-  apply Checks.and (checksEdgeEq Reads.self.fst.snd Reads.self.snd).not
-  apply Checks.and (checksHasEdge hF.lift.lift Reads.self.fst.snd.fst Reads.self.fst.snd.snd).not
-  apply Checks.and
-  · apply Checks.all hE.lift.lift
-    exact (checksEdgeEq Reads.self.snd Reads.self.fst.fst.snd).or
-      (checksHasEdge hF.lift.lift.lift Reads.self.snd.fst Reads.self.snd.snd)
-  · apply Checks.all hF.lift.lift
-    exact (checksEdgeEq Reads.self.snd Reads.self.fst.snd).or
-      (checksHasEdge hE.lift.lift.lift Reads.self.snd.fst Reads.self.snd.snd)
-
-private theorem readsHead (hS : Reads S) : Reads (fun x => (S x).headD []) := by
-  simp only [List.headD_eq_getD]
-  exact Decoded.Reads.getD hS (Reads.const 0) []
-
-private theorem readsLast (hS : Reads S) : Reads (fun x => (S x).getLastD []) := by
-  obtain ⟨_, hp, hd⟩ := hS
-  refine ⟨_, hp.comp polyLastFrame, ?_⟩
-  intro s x hs
-  have h := hd hs
-  dsimp only [Function.comp_apply]
-  by_cases hn : S x = []
-  · rw [hn] at h ⊢
-    rw [ListChecks.eq_nil_of_bitDecode_eq_nil h]; rfl
-  · rw [List.getLastD_eq_getLast?, List.getLast?_eq_some_getLast hn, Option.getD_some]
-    exact lastFrame_decode h hn
-
-private theorem checksSteps (hS : Reads S) : Checks (fun x => stepsFlipOk (S x) = true) := by
-  unfold stepsFlipOk
-  apply checksSuffixes hS
-  have h := (Reads.self (α := α × List (ℕ × ℕ) × List (List (ℕ × ℕ)))).snd
-  convert (Checks.lengthEq h.snd (Reads.const 0)).or (checksFlip h.fst (readsHead h.snd)) using 1
-  funext z
-  cases z.2.2 <;> simp
-
-variable {a b c : α → (ℕ × ℕ) × (ℕ × ℕ)}
-
-private theorem checksCoordEq (ha : Reads a) (hb : Reads b) :
-    Checks (fun x => coordOf (a x) = coordOf (b x)) := by
-  obtain ⟨_, hp, dp⟩ := ha
-  obtain ⟨_, hq, dq⟩ := hb
-  refine ⟨_, polyCoordEq hp hq, fun h => ?_⟩
-  rw [coordEqRaw_eq (dp h) (dq h), decide_eq_true_eq]
-
-private theorem checksOrientZero (ha : Reads a) (hb : Reads b) (hc : Reads c) :
-    Checks (fun x => orientInt (coordOf (a x)) (coordOf (b x)) (coordOf (c x)) = 0) := by
-  obtain ⟨_, hp, dp⟩ := ha
-  obtain ⟨_, hq, dq⟩ := hb
-  obtain ⟨_, hr, dr⟩ := hc
-  refine ⟨_, polyOrientZero hp hq hr, fun h => ?_⟩
-  rw [orientZeroRaw_eq (dp h) (dq h) (dr h), decide_eq_true_eq]
-
-private theorem checksDistinct (hP : Reads P) : Checks (fun x => ptsDistinct (P x) = true) := by
-  unfold ptsDistinct
-  apply checksSuffixes hP
-  simp only [List.all_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, decide_eq_true_eq]
-  apply Checks.all Reads.self.snd.snd
-  exact (checksCoordEq Reads.self.fst.snd.fst Reads.self.snd).not
-
-private theorem checksNoCollinear (hP : Reads P) :
-    Checks (fun x => ptsNoCollinear (P x) = true) := by
-  unfold ptsNoCollinear
-  apply checksSuffixes hP
-  apply checksSuffixes Reads.self.snd.snd
-  simp only [List.all_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, decide_eq_true_eq]
-  apply Checks.all Reads.self.snd.snd
-  exact (checksOrientZero Reads.self.fst.fst.snd.fst Reads.self.fst.snd.fst Reads.self.snd).not
-
--- Reading with a default also handles out-of-range indices on malformed instances.
-private theorem checksCrossing {a b c d : α → ℕ} (hP : Reads P)
-    (ha : Reads a) (hb : Reads b) (hc : Reads c) (hd : Reads d) :
-    Checks (fun x => crossesInt (coordOf ((P x).getD (a x) ((0, 0), (0, 0))))
-      (coordOf ((P x).getD (b x) ((0, 0), (0, 0))))
-      (coordOf ((P x).getD (c x) ((0, 0), (0, 0))))
-      (coordOf ((P x).getD (d x) ((0, 0), (0, 0)))) = true) := by
-  obtain ⟨_, hA, dA⟩ := Decoded.Reads.getD hP ha ((0, 0), (0, 0))
-  obtain ⟨_, hB, dB⟩ := Decoded.Reads.getD hP hb ((0, 0), (0, 0))
-  obtain ⟨_, hC, dC⟩ := Decoded.Reads.getD hP hc ((0, 0), (0, 0))
-  obtain ⟨_, hD, dD⟩ := Decoded.Reads.getD hP hd ((0, 0), (0, 0))
-  refine ⟨_, polyCrosses hA hB hC hD, fun h => ?_⟩
-  rw [crossesRaw_eq (dA _ _ h) (dB _ _ h) (dC _ _ h) (dD _ _ h)]
-
-private theorem checksTri (hn : Reads n) (hP : Reads P) (hU : Reads U) (hE : Reads E) :
-    Checks (fun x => isTriList (n x) (P x) (U x) (E x) = true) := by
-  simp only [isTriList, noCrossList, maxList, Bool.and_eq_true, Bool.or_eq_true,
-    Bool.not_eq_true', ← Bool.not_eq_true, List.all_eq_true, List.any_eq_true,
-    decide_eq_true_eq, and_assoc]
-  apply Checks.and (checksInRange hn hE)
-  apply Checks.and
-  · apply Checks.all hE
-    apply Checks.all hE.lift
-    exact (checksCrossing hP.lift.lift Reads.self.fst.snd.fst Reads.self.fst.snd.snd
-      Reads.self.snd.fst Reads.self.snd.snd).not
-  · apply Checks.all hU
-    apply Checks.all hU.lift
-    apply Checks.or ((Checks.eq Reads.self.fst.snd Reads.self.snd).or
-      (checksHasEdge hE.lift.lift Reads.self.fst.snd Reads.self.snd))
-    apply Checks.any hE.lift.lift
-    exact checksCrossing hP.lift.lift.lift Reads.self.fst.fst.snd Reads.self.fst.snd
-      Reads.self.snd.fst Reads.self.snd.snd
-
-private theorem checksVertices (hn : Reads n) (hU : Reads U) :
-    Checks (fun x => vertListOk (n x) (U x) = true) := by
-  simp only [vertListOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, and_assoc]
-  apply Checks.and (Checks.lengthEq hU hn)
-  apply Checks.and
-  · apply Checks.all hU
-    exact Checks.lt Reads.self.snd hn.lift
-  · apply checksSuffixes hU
-    simp only [List.all_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, decide_eq_true_eq]
-    apply Checks.all Reads.self.snd.snd
-    exact (Checks.eq Reads.self.fst.snd.fst Reads.self.snd).not
+private theorem checkPoly : PolyRaw (fun z : FlipDistancePointSetTriangulationInstance ×
+    Certificate => check z.1 z.2) := by
+  have hlast (S : List (List (ℕ × ℕ))) : S.getLastD [] = S.reverse.headD [] := by
+    rw [List.headD_eq_head?_getD, List.head?_reverse, List.getLastD_eq_getLast?]
+  have hsteps (S : List (List (ℕ × ℕ))) : stepsFlipOk S =
+      listSuffixCheck (fun E rest => rest.isEmpty || isFlipList E (rest.headD [])) S := by
+    unfold stepsFlipOk
+    congr 1
+    funext E rest
+    cases rest <;> rfl
+  unfold check isTriList
+  simp only [hlast, hsteps, ptsDistinct, ptsNoCollinear, edgeListWF, vertListOk,
+    edgeSetEq, noCrossList, maxList, isFlipList, edgeInRange, hasEdge, edgeEq]
+  fun_prop
 
 end Tests
-
-private theorem checkPoly : Checks (fun z : FlipDistancePointSetTriangulationInstance ×
-    Certificate => check z.1 z.2 = true) := by
-  have h := Reads.self (α := FlipDistancePointSetTriangulationInstance × Certificate)
-  have hn := h.fst.fst
-  have hP := h.fst.snd.fst
-  have hE₁ := h.fst.snd.snd.fst
-  have hE₂ := h.fst.snd.snd.snd.fst
-  have hk := h.fst.snd.snd.snd.snd
-  have hU := h.snd.fst
-  have hS := h.snd.snd
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-    decide_eq_false_iff_not, not_lt, Nat.pos_iff_ne_zero, List.all_eq_true, and_assoc]
-  apply Checks.and (Checks.lengthEq hP hn)
-  apply Checks.and (checksDistinct hP)
-  apply Checks.and (checksNoCollinear hP)
-  apply Checks.and (checksEdgeListWF hn hE₁)
-  apply Checks.and (checksEdgeListWF hn hE₂)
-  apply Checks.and (Checks.eq hk (Reads.const 0)).not
-  apply Checks.and (checksVertices hn hU)
-  apply Checks.and (Checks.lengthEq hS (Reads.const 0)).not
-  apply Checks.and (Checks.lengthLe hS (Decoded.Reads.add hk (Reads.const 1)))
-  apply Checks.and (checksEdgeSetEq hE₁ (readsHead hS))
-  apply Checks.and (checksEdgeSetEq hE₂ (readsLast hS))
-  apply Checks.and
-  · apply Checks.all hS
-    exact checksTri hn.lift hP.lift hU.lift Reads.self.snd
-  · exact checksSteps hS
-
--- Executable form of the decoded check on the two bit strings.
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode q.1).any fun i => (bitDecode q.2).any (check i)
-
-private theorem verify_of_decode {x w : List Bool}
-    {i : FlipDistancePointSetTriangulationInstance} {W : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some W) :
-    verify (x, w) = check i W := by
-  simp [verify, hx, hw]
 
 /-! ### Membership in NP -/
 
@@ -1281,13 +1137,20 @@ public theorem flipDistancePointSetTriangulation_mem_NP :
     polyDecodable_prod hn (polyDecodable_prod hP (polyDecodable_prod hE (polyDecodable_prod hE hn)))
   have hc : PolyDecodable Certificate :=
     polyDecodable_prod (polyDecodable_list hn) (polyDecodable_list hE)
-  refine mem_NP_of_checks
-    (good := fun i => WellFormed i ∧ FlipDistancePointSetTriangulationFeasible i)
-    (check := fun i c => check i c = true) hi hc (Polynomial.C 30 * (Polynomial.X + 1) ^ 5)
-    (fun x => ?_) checkPoly (fun _ _ => check_sound) ?_
+  have cn := polyCanonical_nat
+  have cp := polyCanonical_prod cn cn
+  have cP := polyCanonical_list (polyCanonical_prod cp cp)
+  have cE := polyCanonical_list cp
+  have ci : PolyCanonical FlipDistancePointSetTriangulationInstance :=
+    polyCanonical_prod cn (polyCanonical_prod cP (polyCanonical_prod cE (polyCanonical_prod cE cn)))
+  have cc : PolyCanonical Certificate :=
+    polyCanonical_prod (polyCanonical_list cn) (polyCanonical_list cE)
+  refine mem_NP_of_polyRaw ci hi cc hc
+    (P := fun i => WellFormed i ∧ FlipDistancePointSetTriangulationFeasible i)
+    (fun x => ?_) checkPoly (fun _ _ => check_sound) (Polynomial.C 30 * (Polynomial.X + 1) ^ 5) ?_
   · cases hx : bitDecode (α := FlipDistancePointSetTriangulationInstance) x <;>
       simp [flipDistancePointSetTriangulationDec, hx]
-  · rintro x i hx ⟨hw, p₀, hp₀⟩
+  · rintro i ⟨hw, p₀, hp₀⟩
     have hshort : ∃ p : (flipGraph i).Walk (T₁ i) (T₂ i),
         p.length ≤ i.2.2.2.2 ∧ p.length ≤ i.1 * i.1 := by
       by_cases hk : i.2.2.2.2 ≤ i.1 * i.1
@@ -1296,6 +1159,6 @@ public theorem flipDistancePointSetTriangulation_mem_NP :
         exact ⟨p₁, by omega, hp₁⟩
     obtain ⟨p, hpk, hp2⟩ := hshort
     exact ⟨(List.range i.1, walkSeq p), check_complete hw p hpk,
-      by simpa using length_certificate_le hx hw p hp2⟩
+      by simpa using length_certificate_le hw p hp2⟩
 
 end MetaMathlibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation
