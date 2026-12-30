@@ -8,4 +8,5 @@ Games on finite graphs with more than two players or with players who see only p
 - [Symmetric game networks with partial observation](symmetric-game-networks-with-partial-observation.md)
 - [Succinct symmetric game networks and memoryless strategies](succinct-symmetric-game-networks.md)
 - [Reducing Nash equilibrium existence to symmetric Nash equilibrium existence](reducing-nash-equilibria-to-symmetric-nash-equilibria.md)
+- [Finding a Nash equilibrium in which every player wins reduces to finding any Nash equilibrium](positive-nash-equilibrium-existence-reduces-to-existence.md)
 - [No algorithm decides Nash equilibrium existence in symmetric game networks with partial observation](nash-equilibria-in-symmetric-game-networks-are-undecidable.md)
