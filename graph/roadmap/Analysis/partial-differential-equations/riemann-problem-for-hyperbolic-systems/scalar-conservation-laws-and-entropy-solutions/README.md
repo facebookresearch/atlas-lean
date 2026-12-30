@@ -12,6 +12,7 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 - [Integral weak solution of a scalar conservation law](weak-solution-of-scalar-conservation-law.md)
 - [Flux laws from two opposite Riemann profiles](flux-laws-from-two-opposite-riemann-profiles.md)
 - [Rankine–Hugoniot jump condition across a smooth shock curve](rankine-hugoniot-jump-condition.md)
+- [Kružkov inequalities for a fan of constant states](kruzkov-inequalities-for-a-fan-of-constant-states.md)
 - [Sharp energy cost of hidden Burgers initial data](sharp-energy-cost-of-hidden-burgers-initial-data.md)
 - [Lax entropy condition for scalar conservation laws](lax-entropy-condition-for-scalar-shocks.md)
 - [Quadratic entropy defect at a straight jump for a convex flux](quadratic-entropy-defect-at-a-straight-convex-flux-jump.md)

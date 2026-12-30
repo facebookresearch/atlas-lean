@@ -8,10 +8,13 @@ smooth case. Finite counts of fronts are a separate accounting, and a cumulative
 
 ## Proof depends on
 
+## Related results
+
+- [The Riemann problem for a triangular fundamental diagram](riemann-problem-for-a-triangular-fundamental-diagram.md), the shocks and fronts for the triangular flux with Kružkov's entropy condition
+
 ## Expansion
 
-Select the flux and the entropy or one-sided condition from a checked source and state the Riemann solution or the cumulative-count
-result precisely.
+The Riemann solution for the triangular flux with Kružkov's entropy condition has a page of its own, listed above. What is left is a precise statement of the finite counts of fronts for piecewise constant data and of the cumulative-count formulation of Newell, from a checked source.
 
 ## Sources
 
