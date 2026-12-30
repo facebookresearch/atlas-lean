@@ -178,18 +178,6 @@ or no output. -/
 def reduction (A : R → List B × List B) : R → Option ((S × B) × (S × B)) :=
   fun r => findCollision h iv lenBlock (A r).1 (A r).2
 
-omit [DecidableEq S] [DecidableEq B] in
-private theorem map_uniform_le {Ω : Type*} [Fintype Ω] [Nonempty Ω] {f g : Ω → Bool}
-    (hfg : ∀ ω, f ω = true → g ω = true) :
-    (Cslib.Probability.PMF.uniformOfFintype Ω).map f true ≤
-      (Cslib.Probability.PMF.uniformOfFintype Ω).map g true := by
-  rw [PMF.map_apply, PMF.map_apply]
-  refine ENNReal.tsum_le_tsum fun ω => ?_
-  by_cases hf : f ω = true
-  · simp [hf, hfg ω hf]
-  · simp only [eq_comm (a := true), hf]
-    exact zero_le
-
 /-- **The Merkle–Damgård transform preserves collision resistance.** Let $h : S \times B \to S$
 be a compression function, $iv \in S$ an initial value, $\ell : \mathbb{N} \to B$ a length
 encoding and $N$ a natural number such that $\ell$ is injective on $\{0, 1, \dots, N - 1\}$. Then
@@ -201,11 +189,12 @@ theorem hashCollisionGame_le (hinj : ∀ L L', L < maxLen → L' < maxLen → le
     L = L') (A : R → List B × List B) :
     hashCollisionGame h iv lenBlock maxLen A true ≤
       compressionCollisionGame h (reduction h iv lenBlock A) true := by
-  refine map_uniform_le fun r hr => ?_
-  simp only [decide_eq_true_eq] at hr
-  obtain ⟨hne, h1, h2, heq⟩ := hr
+  simp only [hashCollisionGame, compressionCollisionGame, ← PMF.toOuterMeasure_apply_singleton,
+    PMF.toOuterMeasure_map_apply]
+  refine PMF.toOuterMeasure_mono _ fun r ⟨hr, _⟩ => ?_
+  obtain ⟨hne, h1, h2, heq⟩ := of_decide_eq_true hr
   obtain ⟨p, hp, hcoll⟩ := findCollision_spec h iv lenBlock hne heq (hinj _ _ h1 h2)
-  simp only [reduction, hp, decide_eq_true_eq]
-  exact hcoll
+  simp only [reduction, Set.mem_preimage, hp]
+  exact decide_eq_true hcoll
 
 end Cslib.Crypto.MerkleDamgard

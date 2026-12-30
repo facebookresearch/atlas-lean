@@ -215,28 +215,16 @@ def blockAdversary (A : R → List Bool × List Bool) : R → List (List.Vector 
     List (List.Vector Bool n) :=
   fun r => (padBlocks n L (A r).1, padBlocks n L (A r).2)
 
-omit [DecidableEq S] in
-private theorem map_uniform_le {Ω : Type*} [Fintype Ω] [Nonempty Ω] {f g : Ω → Bool}
-    (hfg : ∀ ω, f ω = true → g ω = true) :
-    (Cslib.Probability.PMF.uniformOfFintype Ω).map f true ≤
-      (Cslib.Probability.PMF.uniformOfFintype Ω).map g true := by
-  rw [PMF.map_apply, PMF.map_apply]
-  refine ENNReal.tsum_le_tsum fun ω => ?_
-  by_cases hf : f ω = true
-  · simp [hf, hfg ω hf]
-  · simp only [eq_comm (a := true), hf]
-    exact zero_le
-
 /-- A full-hash collision among messages shorter than `maxLen` is a block-level hash collision
 among block lists shorter than `maxBlocks`. -/
 theorem fullCollisionGame_le_hashCollisionGame (hn : 0 < n)
     (hmax : maxLen + L + n ≤ n * maxBlocks) (A : R → List Bool × List Bool) :
     fullCollisionGame h iv lenBlock L maxLen A true ≤
       hashCollisionGame h iv lenBlock maxBlocks (blockAdversary n L A) true := by
-  refine map_uniform_le fun r hr => ?_
-  simp only [decide_eq_true_eq] at hr
-  obtain ⟨hne, h1, h2, heq⟩ := hr
-  simp only [blockAdversary]
+  simp only [fullCollisionGame, hashCollisionGame, ← PMF.toOuterMeasure_apply_singleton,
+    PMF.toOuterMeasure_map_apply]
+  refine PMF.toOuterMeasure_mono _ fun r ⟨hr, _⟩ => ?_
+  obtain ⟨hne, h1, h2, heq⟩ := of_decide_eq_true hr
   exact decide_eq_true ⟨fun e => hne (padBlocks_injective n L hn e),
     length_padBlocks_lt n L hn hmax h1, length_padBlocks_lt n L hn hmax h2, heq⟩
 
