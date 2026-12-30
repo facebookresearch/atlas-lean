@@ -52,20 +52,14 @@ theorem exists_mul_eq_of_flat_lmul' (h : (Algebra.TensorProduct.lmul' R (S := S)
     (x : S ⊗[R] S) (hx : Algebra.TensorProduct.lmul' R (S := S) x = 0) :
     ∃ e : S ⊗[R] S, Algebra.TensorProduct.lmul' R (S := S) e = 0 ∧ x * e = x := by
   algebraize [(Algebra.TensorProduct.lmul' R (S := S)).toRingHom]
-  have hμ : ∀ z : S ⊗[R] S, algebraMap (S ⊗[R] S) S z =
-    Algebra.TensorProduct.lmul' R (S := S) z := fun _ ↦ rfl
-  have h1 : ∑ i : Fin 1, (fun _ ↦ x) i • (fun _ ↦ (1 : S)) i = 0 := by
-    simp only [Finset.univ_unique, Finset.sum_singleton, Algebra.smul_def, mul_one]
-    exact hx
-  obtain ⟨κ, a, y, hy, ha⟩ := Module.Flat.isTrivialRelation_of_sum_smul_eq_zero h1
-  refine ⟨1 - ∑ j, a 0 j * (y j ⊗ₜ[R] 1), ?_, ?_⟩
-  · have h2 := hy 0
-    simp only [Algebra.smul_def, hμ] at h2
-    simp only [map_sub, map_one, map_sum, map_mul, Algebra.TensorProduct.lmul'_apply_tmul, mul_one]
-    rw [← h2, sub_self]
-  · have h3 : ∀ j, x * a 0 j = 0 := fun j ↦ by simpa using ha j
-    rw [mul_sub, mul_one, Finset.mul_sum]
-    simp only [← mul_assoc, h3, zero_mul, Finset.sum_const_zero, sub_zero]
+  let μ := Algebra.ofId (S ⊗[R] S) S
+  have hμ : Function.Surjective μ := fun s ↦ ⟨s ⊗ₜ 1, by
+    change Algebra.TensorProduct.lmul' R (s ⊗ₜ[R] (1 : S)) = s
+    simp⟩
+  have : (RingHom.ker μ).Pure :=
+    Module.Flat.of_linearEquiv (Ideal.quotientKerAlgEquivOfSurjective hμ).toLinearEquiv
+  obtain ⟨e, he, hxe⟩ := Ideal.exists_eq_mul_of_pure (show x ∈ RingHom.ker μ from hx)
+  exact ⟨e, he, hxe.symm⟩
 
 -- A simultaneous version of `exists_mul_eq_of_flat_lmul'`.
 theorem exists_forall_mul_eq_of_flat_lmul' (h : (Algebra.TensorProduct.lmul' R (S := S)).Flat)
@@ -348,19 +342,11 @@ theorem mem_range_of_isIdempotentElem {V R T : Type*} [CommRing V] [IsBezout V]
   have : Module.Flat V N := h1
   have : Module.Flat R N := flat_of_flat_lmul' h N
   have hepi : Algebra.IsEpi R N := by
-    refine ⟨fun x y hxy ↦ ?_⟩
-    have h2 : Function.Injective (TensorProduct.map N.val.toLinearMap N.val.toLinearMap) :=
-      TensorProduct.map_injective_of_flat_flat _ _ Subtype.val_injective Subtype.val_injective
-    apply h2
-    apply hT.injective_lift_mul
-    have h3 : ∀ z : N ⊗[R] N, TensorProduct.lift (LinearMap.mul R T)
-        (TensorProduct.map N.val.toLinearMap N.val.toLinearMap z) =
-          N.val (TensorProduct.lift (LinearMap.mul R N) z) := by
-      intro z
-      induction z with
-      | tmul a b => simp
-      | add a b ha hb => simp only [map_add, ha, hb]
-    rw [h3, h3, hxy]
+    refine (Algebra.isEpi_iff_forall_one_tmul_eq R N).2 fun x ↦ ?_
+    apply TensorProduct.map_injective_of_flat_flat N.val.toLinearMap N.val.toLinearMap
+      Subtype.val_injective Subtype.val_injective
+    simpa only [TensorProduct.map_tmul, AlgHom.toLinearMap_apply, map_one] using
+      (Algebra.isEpi_iff_forall_one_tmul_eq R T).1 hT (N.val x)
   obtain ⟨r, hr⟩ := Algebra.isEpi_iff_surjective_algebraMap_of_finite.1 hepi
     ⟨e, Algebra.self_mem_adjoin_singleton R e⟩
   exact ⟨r, congrArg Subtype.val hr⟩
@@ -389,17 +375,11 @@ theorem isEpi_tensorProduct {V R Λ : Type*} [CommRing V] [CommRing R] [CommRing
 -- A localization is an epimorphism of rings.
 theorem isEpi_of_isLocalization {V Λ : Type*} [CommRing V] [CommRing Λ] [Algebra V Λ]
     (M : Submonoid V) [IsLocalization M Λ] : Algebra.IsEpi V Λ := by
-  rw [Algebra.isEpi_iff_forall_one_tmul_eq]
-  intro l
-  obtain ⟨⟨v, s⟩, hs⟩ := IsLocalization.surj M l
-  obtain ⟨u, hu⟩ := IsLocalization.map_units Λ s
-  have h1 : l = v • (↑u⁻¹ : Λ) := by
-    rw [Algebra.smul_def, ← hs, ← hu, mul_assoc, Units.mul_inv, mul_one]
-  have h2 : (s : V) • (↑u⁻¹ : Λ) = 1 := by rw [Algebra.smul_def, ← hu, Units.mul_inv]
-  calc (1 : Λ) ⊗ₜ[V] l = (v • (1 : Λ)) ⊗ₜ[V] (↑u⁻¹ : Λ) := by rw [smul_tmul, ← h1]
-    _ = ((s : V) • l) ⊗ₜ[V] (↑u⁻¹ : Λ) := by
-        rw [Algebra.smul_def, mul_one, Algebra.smul_def, mul_comm, hs]
-    _ = l ⊗ₜ[V] 1 := by rw [smul_tmul, h2]
+  have h : (Algebra.TensorProduct.includeRight : Λ →ₐ[V] Λ ⊗[V] Λ).toRingHom =
+      (Algebra.TensorProduct.includeLeft : Λ →ₐ[V] Λ ⊗[V] Λ).toRingHom := by
+    exact IsLocalization.ringHom_ext M (RingHom.ext fun v ↦
+      (Algebra.TensorProduct.tmul_one_eq_one_tmul v).symm)
+  exact (Algebra.isEpi_iff_forall_one_tmul_eq V Λ).2 (DFunLike.congr_fun h)
 
 -- Let `A → V → Λ` be ring maps such that submodules of flat `V`-modules are flat and `V → Λ` is a
 -- flat epimorphism, let `L ⟶ Λ` be a map of `A`-algebras such that `A` is the preimage of `V`, and
@@ -499,12 +479,8 @@ theorem isLocalization_valuationPi :
   · exact (Pi.isUnit_iff (M := fun _ : ι ↦ L)).2 fun i ↦
       isUnit_iff_ne_zero.2 fun h ↦ y.2 i (Subtype.ext h)
   · have h : ∀ i, ∃ a b : V i, b ≠ 0 ∧ z i * b = a := fun i ↦ by
-      rcases (V i).mem_or_inv_mem (z i) with h | h
-      · exact ⟨⟨z i, h⟩, 1, one_ne_zero, by simp⟩
-      · by_cases h0 : z i = 0
-        · exact ⟨0, 1, one_ne_zero, by simp [h0]⟩
-        · refine ⟨1, ⟨(z i)⁻¹, h⟩, fun h1 ↦ inv_ne_zero h0 (congrArg Subtype.val h1), ?_⟩
-          simp [h0]
+      obtain ⟨⟨a, b⟩, hab⟩ := IsLocalization.surj (nonZeroDivisors (V i)) (z i)
+      exact ⟨a, b, nonZeroDivisors.ne_zero b.2, hab⟩
     choose a b hb hab using h
     exact ⟨⟨a, ⟨b, hb⟩⟩, funext hab⟩
 
@@ -637,49 +613,22 @@ theorem exists_sub_mem_map {A B : Type*} [CommRing A] [IsLocalRing A]
     [IsSepClosed (ResidueField A)] [CommRing B] [IsLocalRing B] [Algebra A B]
     [IsLocalHom (algebraMap A B)] [Algebra.WeaklyEtale A B] (b : B) :
     ∃ a : A, b - algebraMap A B a ∈ (maximalIdeal A).map (algebraMap A B) := by
-  have h1 : (maximalIdeal A).map (algebraMap A B) ≤ maximalIdeal B :=
-    ((local_hom_tfae (algebraMap A B)).out 1 3).1 ‹_›
-  let q : B →ₐ[A] B ⧸ (maximalIdeal A).map (algebraMap A B) := Ideal.Quotient.mkₐ A _
-  let p : ResidueField A →ₐ[A] B ⧸ (maximalIdeal A).map (algebraMap A B) :=
-    Ideal.Quotient.liftₐ (maximalIdeal A) (Algebra.ofId A _) fun a ha ↦
-      Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_map_of_mem _ ha)
-  let φ : ResidueField A ⊗[A] B →ₐ[A] B ⧸ (maximalIdeal A).map (algebraMap A B) :=
-    Algebra.TensorProduct.lift p q fun _ _ ↦ Commute.all _ _
-  have : Nontrivial (B ⧸ (maximalIdeal A).map (algebraMap A B)) :=
-    Ideal.Quotient.nontrivial_iff.2 fun h ↦ (maximalIdeal.isMaximal B).ne_top
-      (top_le_iff.1 (h ▸ h1))
-  have : Nontrivial (ResidueField A ⊗[A] B) := φ.toRingHom.domain_nontrivial
-  have hsurj : Function.Surjective
-      (Algebra.TensorProduct.includeRight : B →ₐ[A] ResidueField A ⊗[A] B) := by
-    intro z
-    induction z with
-    | add x y hx hy =>
-      obtain ⟨u, rfl⟩ := hx
-      obtain ⟨v, rfl⟩ := hy
-      exact ⟨u + v, map_add _ _ _⟩
-    | tmul x y =>
-      obtain ⟨a, rfl⟩ := residue_surjective x
-      refine ⟨a • y, ?_⟩
-      rw [Algebra.TensorProduct.includeRight_apply, ← smul_tmul]
-      congr 1
-      exact (Algebra.smul_def _ _).trans (mul_one _)
+  have : Module.FaithfullyFlat A B := .of_flat_of_isLocalHom
   have : IsLocalRing (ResidueField A ⊗[A] B) := IsLocalRing.of_surjective'
-    (Algebra.TensorProduct.includeRight : B →ₐ[A] ResidueField A ⊗[A] B).toRingHom hsurj
+    (Algebra.TensorProduct.includeRight : B →ₐ[A] ResidueField A ⊗[A] B).toRingHom
+    (Algebra.TensorProduct.includeRight_surjective B (S := ResidueField A) residue_surjective)
   obtain ⟨x, hx⟩ := (bijective_algebraMap_of_isSepClosed (K := ResidueField A)
     (F := ResidueField A ⊗[A] B) fun e he ↦ by
       rcases IsLocalRing.isUnit_or_isUnit_one_sub_self e with hu | hu
-      · right
-        have h2 : e * (1 - e) = 0 := by rw [mul_sub, mul_one, he.eq, sub_self]
-        exact (sub_eq_zero.1 (hu.mul_right_eq_zero.1 h2)).symm
-      · left
-        have h2 : e * (1 - e) = 0 := by rw [mul_sub, mul_one, he.eq, sub_self]
-        exact hu.mul_left_eq_zero.1 h2).2 (1 ⊗ₜ b)
+      · exact Or.inr (sub_eq_zero.1 (hu.mul_right_eq_zero.1 he.mul_one_sub_self)).symm
+      · exact Or.inl (hu.mul_left_eq_zero.1 he.mul_one_sub_self)).2 (1 ⊗ₜ b)
   obtain ⟨a, rfl⟩ := residue_surjective x
-  refine ⟨a, ?_⟩
-  have h3 := congrArg φ hx
-  rw [Algebra.TensorProduct.algebraMap_apply] at h3
-  simp only [φ, Algebra.TensorProduct.lift_tmul, map_one, one_mul, mul_one] at h3
-  exact Ideal.Quotient.eq.1 h3.symm
+  refine ⟨a, Ideal.Quotient.eq.1 ?_⟩
+  apply (Algebra.TensorProduct.quotIdealMapEquivQuotTensor B (maximalIdeal A)).injective
+  rw [Algebra.TensorProduct.quotIdealMapEquivQuotTensor_mk,
+    Algebra.TensorProduct.quotIdealMapEquivQuotTensor_mk,
+    ← Algebra.TensorProduct.tmul_one_eq_one_tmul]
+  exact hx.symm
 
 -- Let `A → B` be a weakly étale local homomorphism of local rings with `A` strictly henselian and
 -- `D` a domain integral over `A`. Then `D ⊗[A] B` has only trivial idempotents.
@@ -692,15 +641,13 @@ theorem eq_zero_or_one_of_isIdempotentElem {A B D : Type*} [CommRing A] [Henseli
   let J : Ideal (D ⊗[A] B) := (maximalIdeal A).map (algebraMap A (D ⊗[A] B))
   have hJ : J = ((maximalIdeal A).map (algebraMap A D)).map (algebraMap D (D ⊗[A] B)) := by
     rw [Ideal.map_map, ← IsScalarTower.algebraMap_eq]
+  let f : B →+* D ⊗[A] B := (Algebra.TensorProduct.includeRight : B →ₐ[A] D ⊗[A] B).toRingHom
+  have hJ' : J = ((maximalIdeal A).map (algebraMap A B)).map f := by
+    rw [Ideal.map_map, show f.comp (algebraMap A B) = algebraMap A (D ⊗[A] B) from
+      (Algebra.TensorProduct.includeRight : B →ₐ[A] D ⊗[A] B).comp_algebraMap]
   have hr : ∀ r ∈ (maximalIdeal A).map (algebraMap A B), (1 : D) ⊗ₜ[A] r ∈ J := fun r hr ↦ by
-    have h1 := Ideal.mem_map_of_mem
-      (Algebra.TensorProduct.includeRight : B →ₐ[A] D ⊗[A] B).toRingHom hr
-    rw [Ideal.map_map] at h1
-    have h2 : (Algebra.TensorProduct.includeRight : B →ₐ[A] D ⊗[A] B).toRingHom.comp
-        (algebraMap A B) = algebraMap A (D ⊗[A] B) :=
-      (Algebra.TensorProduct.includeRight : B →ₐ[A] D ⊗[A] B).comp_algebraMap
-    rw [h2] at h1
-    exact h1
+    rw [hJ']
+    exact Ideal.mem_map_of_mem f hr
   have hd : ∀ z : D ⊗[A] B, ∃ d : D, z - d ⊗ₜ[A] 1 ∈ J := by
     intro z
     induction z with
@@ -726,28 +673,21 @@ theorem eq_zero_or_one_of_isIdempotentElem {A B D : Type*} [CommRing A] [Henseli
     intro x hx
     by_contra hu
     obtain ⟨M, hM, hxM⟩ := exists_max_ideal_of_mem_nonunits (mem_nonunits_iff.2 hu)
-    let f : B →+* D ⊗[A] B := (Algebra.TensorProduct.includeRight : B →ₐ[A] D ⊗[A] B).toRingHom
     have hf : f.IsIntegral := by
       intro z
-      obtain ⟨p, hp, hz⟩ := Algebra.IsIntegral.isIntegral (R := B)
-        ((Algebra.TensorProduct.comm A D B) z)
-      refine ⟨p, hp, ?_⟩
-      have h1 := congrArg (Algebra.TensorProduct.comm A D B).symm.toRingHom hz
-      rw [Polynomial.hom_eval₂, map_zero] at h1
-      refine Eq.trans ?_ h1
-      congr 1
-      exact ((Algebra.TensorProduct.comm A D B).symm_apply_apply z).symm
+      let c := Algebra.TensorProduct.comm A D B
+      apply RingHom.IsIntegralElem.of_map (g := c.toRingHom) c.injective
+      have hc : c.toRingHom.comp f = algebraMap B (B ⊗[A] D) :=
+        RingHom.ext fun b ↦ Algebra.TensorProduct.comm_tmul A (1 : D) b
+      rw [hc]
+      exact Algebra.IsIntegral.isIntegral (R := B) (c z)
     have h1 : (M.comap f).IsMaximal := Ideal.isMaximal_comap_of_isIntegral_of_isMaximal f hf M
     have h2 : J ≤ M := by
-      have h3 : J = ((maximalIdeal A).map (algebraMap A B)).map f := by
-        rw [Ideal.map_map]
-        exact congrArg (fun g ↦ (maximalIdeal A).map g)
-          ((Algebra.TensorProduct.includeRight : B →ₐ[A] D ⊗[A] B).comp_algebraMap).symm
-      rw [h3, Ideal.map_le_iff_le_comap, IsLocalRing.eq_maximalIdeal h1]
+      rw [hJ', Ideal.map_le_iff_le_comap, IsLocalRing.eq_maximalIdeal h1]
       exact ((local_hom_tfae (algebraMap A B)).out 1 3).1 ‹_›
     exact hM.ne_top (M.eq_top_iff_one.2 (by simpa using M.add_mem hxM (h2 hx)))
   have hidem : ∀ x : D ⊗[A] B, IsIdempotentElem x → x ∈ J → x = 0 := fun x hx hxJ ↦
-    (hjac x hxJ).mul_left_eq_zero.1 (by rw [mul_sub, mul_one, hx.eq, sub_self])
+    (hjac x hxJ).mul_left_eq_zero.1 hx.mul_one_sub_self
   obtain ⟨d, hd⟩ := hd e
   have h1 : (d * d - d) ⊗ₜ[A] (1 : B) ∈ J := by
     have h2 : (d * d - d) ⊗ₜ[A] (1 : B) =
