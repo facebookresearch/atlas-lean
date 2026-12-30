@@ -85,18 +85,6 @@ private def prunedTree (hab : a ≠ b) : SimpleGraph {i : D.ι // i ≠ i0 ∧ i
     · grind
     · grind⟩
 
-private theorem sym2_ne_of_subtype {p q b' c' : D.ι}
-    {hb' : b' ≠ i0 ∧ b' ≠ u} {hc' : c' ≠ i0 ∧ c' ≠ u}
-    {hp : p ≠ i0 ∧ p ≠ u} {hq : q ≠ i0 ∧ q ≠ u}
-    (h : s(b', c') ≠ s(p, q)) :
-    (s(⟨b', hb'⟩, ⟨c', hc'⟩) : Sym2 {i : D.ι // i ≠ i0 ∧ i ≠ u}) ≠
-      s(⟨p, hp⟩, ⟨q, hq⟩) := by
-  intro heq
-  apply h
-  rcases Sym2.eq_iff.mp heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact Sym2.eq_iff.mpr (Or.inl ⟨congrArg Subtype.val h1, congrArg Subtype.val h2⟩)
-  · exact Sym2.eq_iff.mpr (Or.inr ⟨congrArg Subtype.val h1, congrArg Subtype.val h2⟩)
-
 /-- **Reachability passes to the pruned graph.** Let `G₁ ≤ D.T` be a graph on the tree nodes
 and `G₂` a graph on the nodes other than `i0` and `u`, such that every `G₁`-edge between nodes
 other than `i0` and `u` is a `G₂`-edge and `G₂` contains the new edge `ab`. Suppose `u` is the
@@ -192,14 +180,8 @@ private theorem reachable_pruned_of_reachable_old
         ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩) : Sym2 {i : D.ι // i ≠ i0 ∧ i ≠ u}) ≠
       s(⟨p, hp⟩, ⟨q, hq⟩) := by
     intro heq
-    apply hnotab
-    rcases Sym2.eq_iff.mp heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · have e1 : a = p := congrArg Subtype.val h1
-      have e2 : b = q := congrArg Subtype.val h2
-      rw [e1, e2]; exact hpq
-    · have e1 : a = q := congrArg Subtype.val h1
-      have e2 : b = p := congrArg Subtype.val h2
-      rw [e1, e2]; exact hpq.symm
+    have he : s(a, b) = s(p, q) := congrArg (Sym2.map Subtype.val) heq
+    exact hnotab (D.T.mem_edgeSet.mp (he ▸ D.T.mem_edgeSet.mpr hpq))
   have old_step : ∀ {z w : D.ι} (hz : z ≠ i0 ∧ z ≠ u) (hw : w ≠ i0 ∧ w ≠ u),
       (D.T.deleteEdges {s(p, q)}).Adj z w →
       ((prunedTree (D := D) hab).deleteEdges {s(⟨p, hp⟩, ⟨q, hq⟩)}).Adj ⟨z, hz⟩ ⟨w, hw⟩ := by
@@ -208,7 +190,7 @@ private theorem reachable_pruned_of_reachable_old
     rw [deleteEdges_adj]
     refine ⟨Or.inl hT, ?_⟩
     simp only [Set.mem_singleton_iff] at hne ⊢
-    exact sym2_ne_of_subtype hne
+    exact fun heq => hne (congrArg (Sym2.map Subtype.val) heq)
   have new_ab : ((prunedTree (D := D) hab).deleteEdges {s(⟨p, hp⟩, ⟨q, hq⟩)}).Adj
       ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ := by
     rw [deleteEdges_adj]
@@ -219,38 +201,6 @@ private theorem reachable_pruned_of_reachable_old
     new_ab hx h
 
 
-private theorem sym2_ne_of_ne {z w p q : D.ι} (h1 : w ≠ p) (h2 : w ≠ q) :
-    s(z, w) ≠ s(p, q) := by
-  intro heq
-  rcases Sym2.eq_iff.mp heq with ⟨_, h⟩ | ⟨_, h⟩
-  · exact h2 h
-  · exact h1 h
-
-private theorem sym2_ne_of_left_ne {z w p q : D.ι} (h1 : z ≠ p) (h2 : z ≠ q) :
-    s(z, w) ≠ s(p, q) := by
-  intro heq
-  rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩
-  · exact h1 h
-  · exact h2 h
-
-private theorem sym2_of_subtype_eq {z w p q : D.ι}
-    {hz : z ≠ i0 ∧ z ≠ u} {hw : w ≠ i0 ∧ w ≠ u}
-    {hp : p ≠ i0 ∧ p ≠ u} {hq : q ≠ i0 ∧ q ≠ u}
-    (h : (s(⟨z, hz⟩, ⟨w, hw⟩) : Sym2 {i : D.ι // i ≠ i0 ∧ i ≠ u}) = s(⟨p, hp⟩, ⟨q, hq⟩)) :
-    s(z, w) = s(p, q) := by
-  rcases Sym2.eq_iff.mp h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact Sym2.eq_iff.mpr (Or.inl ⟨congrArg Subtype.val h1, congrArg Subtype.val h2⟩)
-  · exact Sym2.eq_iff.mpr (Or.inr ⟨congrArg Subtype.val h1, congrArg Subtype.val h2⟩)
-
-private theorem sym2_subtype_eq_of_eq {z w p q : D.ι}
-    {hz : z ≠ i0 ∧ z ≠ u} {hw : w ≠ i0 ∧ w ≠ u}
-    {hp : p ≠ i0 ∧ p ≠ u} {hq : q ≠ i0 ∧ q ≠ u}
-    (h : s(z, w) = s(p, q)) :
-    (s(⟨z, hz⟩, ⟨w, hw⟩) : Sym2 {i : D.ι // i ≠ i0 ∧ i ≠ u}) = s(⟨p, hp⟩, ⟨q, hq⟩) := by
-  rcases Sym2.eq_iff.mp h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact Sym2.eq_iff.mpr (Or.inl ⟨Subtype.ext h1, Subtype.ext h2⟩)
-  · exact Sym2.eq_iff.mpr (Or.inr ⟨Subtype.ext h1, Subtype.ext h2⟩)
-
 private theorem reachable_of_reachable_pruned_old
     {hab : a ≠ b} {hau : D.T.Adj a u} {hub : D.T.Adj b u}
     {p q : D.ι} (hp : p ≠ i0 ∧ p ≠ u) (hq : q ≠ i0 ∧ q ≠ u)
@@ -258,6 +208,8 @@ private theorem reachable_of_reachable_pruned_old
     (h : ((prunedTree (D := D) hab).deleteEdges {s(⟨p, hp⟩, ⟨q, hq⟩)}).Reachable ⟨x, hx⟩ z) :
     (D.T.deleteEdges {s(p, q)}).Reachable x z.1 := by
   classical
+  have keep : ∀ {c : D.ι}, D.T.Adj c u → (D.T.deleteEdges {s(p, q)}).Adj c u := fun hcu =>
+    deleteEdges_adj.mpr ⟨hcu, by simp [hp.2.symm, hq.2.symm]⟩
   rw [reachable_iff_reflTransGen] at h ⊢
   induction h with
   | refl => exact Relation.ReflTransGen.refl
@@ -269,36 +221,11 @@ private theorem reachable_of_reachable_pruned_old
     rcases hAdj with hT | ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact Relation.ReflTransGen.single (deleteEdges_adj.mpr ⟨hT, by
         intro heq
-        exact hne (sym2_subtype_eq_of_eq heq)⟩)
-    · have step1 : (D.T.deleteEdges {s(p, q)}).Adj (mid : D.ι) u := by
-        rw [h1]
-        exact deleteEdges_adj.mpr ⟨hau, by
-          simp only [Set.mem_singleton_iff]
-          exact sym2_ne_of_ne hp.2.symm hq.2.symm⟩
-      have step2 : (D.T.deleteEdges {s(p, q)}).Adj u (last : D.ι) := by
-        rw [h2]
-        exact deleteEdges_adj.mpr ⟨hub.symm, by
-          simp only [Set.mem_singleton_iff]
-          exact sym2_ne_of_left_ne hp.2.symm hq.2.symm⟩
-      exact (Relation.ReflTransGen.single step1).trans (Relation.ReflTransGen.single step2)
-    · have step1 : (D.T.deleteEdges {s(p, q)}).Adj (mid : D.ι) u := by
-        rw [h1]
-        exact deleteEdges_adj.mpr ⟨hub, by
-          simp only [Set.mem_singleton_iff]
-          exact sym2_ne_of_ne hp.2.symm hq.2.symm⟩
-      have step2 : (D.T.deleteEdges {s(p, q)}).Adj u (last : D.ι) := by
-        rw [h2]
-        exact deleteEdges_adj.mpr ⟨hau.symm, by
-          simp only [Set.mem_singleton_iff]
-          exact sym2_ne_of_left_ne hp.2.symm hq.2.symm⟩
-      exact (Relation.ReflTransGen.single step1).trans (Relation.ReflTransGen.single step2)
-
-private theorem sym2_ne_of_ne_u {z w e : D.ι} (hz : z ≠ u) (hw : w ≠ u) :
-    s(z, w) ≠ s(e, u) := by
-  intro heq
-  rcases Sym2.eq_iff.mp heq with ⟨_, h⟩ | ⟨h, _⟩
-  · exact hw h
-  · exact hz h
+        exact hne (Sym2.map.injective Subtype.val_injective heq)⟩)
+    · exact (Relation.ReflTransGen.single (h1 ▸ keep hau)).trans
+        (Relation.ReflTransGen.single (h2 ▸ (keep hub).symm))
+    · exact (Relation.ReflTransGen.single (h1 ▸ keep hub)).trans
+        (Relation.ReflTransGen.single (h2 ▸ (keep hau).symm))
 
 private theorem reachable_pruned_of_reachable_new
     {hab : a ≠ b} {ha0 : a ≠ i0} {hb0 : b ≠ i0} {hau : D.T.Adj a u} {hub : D.T.Adj b u}
@@ -376,7 +303,7 @@ private theorem reachable_pruned_of_reachable_new
           rw [deleteEdges_adj]
           refine ⟨Or.inl hT, ?_⟩
           simp only [Set.mem_singleton_iff]
-          exact sym2_ne_of_subtype hne_ab
+          exact fun heq => hne_ab (congrArg (Sym2.map Subtype.val) heq)
         exact (ih3 ⟨hmidi0, hmidu⟩).trans hstep'.reachable
 
 private theorem reachable_of_reachable_pruned_new
@@ -398,8 +325,7 @@ private theorem reachable_of_reachable_pruned_new
     refine ih.trans ?_
     rcases hAdj with hT | ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact Relation.ReflTransGen.single (deleteEdges_adj.mpr ⟨hT, by
-        simp only [Set.mem_singleton_iff]
-        exact sym2_ne_of_ne_u mid.2.2 last.2.2⟩)
+        simp [mid.2.2, last.2.2]⟩)
     · exfalso
       exact hne (Sym2.eq_iff.mpr (Or.inl ⟨Subtype.ext h1, Subtype.ext h2⟩))
     · exfalso
@@ -543,12 +469,6 @@ private theorem neighborSet_pruned_ncard
           · exact hxb h
       rw [hset, Set.ncard_preimage_of_injective_subset_range Subtype.val_injective hsub]
 
-/-- Deleting the edge `s(x, y)` or the edge `s(y, x)` gives the same graph. -/
-private theorem reachable_deleteEdges_sym2 {ι : Type*} {G' : SimpleGraph ι} {x y u v : ι}
-    (h : (G'.deleteEdges {s(x, y)}).Reachable u v) :
-    (G'.deleteEdges {s(y, x)}).Reachable u v := by
-  rwa [Sym2.eq_swap] at h
-
 /-- **Pruning a rank-decomposition.** Deleting one vertex from a graph with a
 rank-decomposition of width at most `k` leaves a rank-decomposition of the induced
 subgraph on the remaining vertices, of the same width: the leaf of the deleted vertex and
@@ -683,7 +603,13 @@ private theorem prune_decomposition {G : SimpleGraph V} [Fintype V] (D : RankDec
           (hau := hau) (hub := hub) (hN0 := hu) (hN := hN) x.2
           (D.isTree.connected x.1 y.1)).1 y.2.1 y.2.2)
         (nonempty := ⟨⟨a, ⟨ha0, fun h => hau.ne h⟩⟩⟩)
-    · rw [isAcyclic_iff_forall_adj_isBridge]
+    · have hbridge : (prunedTree (D := D) hab).IsBridge
+          s(⟨a, ⟨ha0, fun h => hau.ne h⟩⟩, ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩) :=
+        isBridge_iff.mpr fun hreach =>
+          not_reachable_deleteEdges_of_adj_u hau hub hab.symm hau.ne
+            (reachable_of_reachable_pruned_new (ha0 := ha0) (hb0 := hb0) (hau := hau)
+              (hub := hub) _ hreach)
+      rw [isAcyclic_iff_forall_adj_isBridge]
       intro x y hAdj
       rcases hAdj with hT | ⟨h1, h2⟩ | ⟨h1, h2⟩
       · rw [isBridge_iff]
@@ -693,27 +619,12 @@ private theorem prune_decomposition {G : SimpleGraph V} [Fintype V] (D : RankDec
         exact (isBridge_iff.mp hbr)
           (reachable_of_reachable_pruned_old (hab := hab) (hau := hau) (hub := hub)
             x.2 y.2 x.2 hreach)
-      · have hx : x = ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ := Subtype.ext h1
-        have hy : y = ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ := Subtype.ext h2
-        subst hx
-        subst hy
-        rw [isBridge_iff]
-        intro hreach
-        have hnot : ¬ (D.T.deleteEdges {s(a, u)}).Reachable a b :=
-          not_reachable_deleteEdges_of_adj_u hau hub hab.symm hau.ne
-        exact hnot (reachable_of_reachable_pruned_new (hab := hab) (ha0 := ha0)
-          (hb0 := hb0) (hau := hau) (hub := hub) ⟨ha0, fun h => hau.ne h⟩ hreach)
-      · have hx : x = ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ := Subtype.ext h1
-        have hy : y = ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ := Subtype.ext h2
-        subst hx
-        subst hy
-        rw [isBridge_iff]
-        intro hreach
-        have hnot : ¬ (D.T.deleteEdges {s(b, u)}).Reachable b a :=
-          not_reachable_deleteEdges_of_adj_u hub hau hab hub.ne
-        exact hnot (reachable_of_reachable_pruned_new (hab := hab) (ha0 := ha0)
-          (hb0 := hb0) (hau := hau) (hub := hub) ⟨hb0, fun h => hub.ne h⟩
-          (reachable_deleteEdges_sym2 hreach))
+      · obtain rfl : x = ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ := Subtype.ext h1
+        obtain rfl : y = ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ := Subtype.ext h2
+        exact hbridge
+      · obtain rfl : x = ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ := Subtype.ext h1
+        obtain rfl : y = ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ := Subtype.ext h2
+        exact Sym2.eq_swap ▸ hbridge
   have hdeg : ∀ x : {i : D.ι // i ≠ i0 ∧ i ≠ u},
       ((prunedTree hab).neighborSet x).ncard = 1 ∨
         ((prunedTree hab).neighborSet x).ncard = 3 := by
@@ -758,6 +669,21 @@ private theorem prune_decomposition {G : SimpleGraph V} [Fintype V] (D : RankDec
     rw [hY]
     exact (cutRank_comap_le (⟨Subtype.val, Subtype.val_injective⟩ :
       {x : V // x ≠ v0} ↪ V) (fun _ _ => Iff.rfl) rfl).trans hX
+  have hnew : ∀ {c d : D.ι} (hc : c ≠ i0 ∧ c ≠ u) (hd : d ≠ i0 ∧ d ≠ u), D.T.Adj c u →
+      D.T.Adj d u → d ≠ c → (s(⟨c, hc⟩, ⟨d, hd⟩) : Sym2 {i : D.ι // i ≠ i0 ∧ i ≠ u}) =
+        s(⟨a, ⟨ha0, fun h => hau.ne h⟩⟩, ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩) →
+      (G.induce {x : V | x ≠ v0}).cutRank (D'.side ⟨c, hc⟩ ⟨d, hd⟩) ≤ k := by
+    intro c d hc hd hcu hdu hdc he
+    refine hcut (X := D.side c u) ?_ (hw c u hcu)
+    ext w
+    simp only [RankDecomposition.side, Set.mem_ofPred_eq, Set.mem_preimage]
+    rw [he]
+    exact ⟨reachable_of_reachable_pruned_new (hab := hab) (ha0 := ha0) (hb0 := hb0)
+        (hau := hau) (hub := hub) hc, fun hreach =>
+      (reachable_pruned_of_reachable_new (hab := hab) (ha0 := ha0) (hb0 := hb0) (hau := hau)
+        (hub := hub) (hN0 := hu) (hnotab := hnotab) hc hd hdc hdu
+        (not_reachable_deleteEdges_of_adj_u hcu hdu hdc hc.2) hreach).2.2
+          ⟨leaf_ne_i0 w, leaf_ne_u w⟩⟩
   rcases hij with hT | ⟨h1, h2⟩ | ⟨h1, h2⟩
   · have hside : D'.side i j = (fun w : {x : V // x ≠ v0} => w.1) ⁻¹' (D.side i.1 j.1) := by
       ext w
@@ -771,48 +697,12 @@ private theorem prune_decomposition {G : SimpleGraph V} [Fintype V] (D : RankDec
           (hau := hau) (hub := hub) (hN0 := hu) (hN := hN) (hnotab := hnotab)
           i.2 j.2 hT i.2 hreach).1 (leaf_ne_i0 w) (leaf_ne_u w)
     exact hcut hside (hw i.1 j.1 hT)
-  · have hx : i = ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ := Subtype.ext h1
-    have hy : j = ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ := Subtype.ext h2
-    subst hx
-    subst hy
-    have hnot : ¬ (D.T.deleteEdges {s(a, u)}).Reachable a b :=
-      not_reachable_deleteEdges_of_adj_u hau hub hab.symm hau.ne
-    have hside : D'.side ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ =
-        (fun w : {x : V // x ≠ v0} => w.1) ⁻¹' (D.side a u) := by
-      ext w
-      simp only [RankDecomposition.side, Set.mem_ofPred_eq, Set.mem_preimage]
-      constructor
-      · intro hreach
-        exact reachable_of_reachable_pruned_new (hab := hab) (ha0 := ha0) (hb0 := hb0)
-          (hau := hau) (hub := hub) ⟨ha0, fun h => hau.ne h⟩ hreach
-      · intro hreach
-        exact (reachable_pruned_of_reachable_new (hab := hab) (ha0 := ha0) (hb0 := hb0)
-          (hau := hau) (hub := hub) (hN0 := hu) (hnotab := hnotab)
-          ⟨ha0, fun h => hau.ne h⟩ ⟨hb0, fun h => hub.ne h⟩
-          hab.symm hub hnot hreach).2.2 ⟨leaf_ne_i0 w, leaf_ne_u w⟩
-    exact hcut hside (hw a u hau)
-  · have hx : i = ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ := Subtype.ext h1
-    have hy : j = ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ := Subtype.ext h2
-    subst hx
-    subst hy
-    have hnot : ¬ (D.T.deleteEdges {s(b, u)}).Reachable b a :=
-      not_reachable_deleteEdges_of_adj_u hub hau hab hub.ne
-    have hside : D'.side ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ =
-        (fun w : {x : V // x ≠ v0} => w.1) ⁻¹' (D.side b u) := by
-      ext w
-      simp only [RankDecomposition.side, Set.mem_ofPred_eq, Set.mem_preimage]
-      constructor
-      · intro hreach
-        exact reachable_of_reachable_pruned_new (hab := hab) (ha0 := ha0) (hb0 := hb0)
-          (hau := hau) (hub := hub) ⟨hb0, fun h => hub.ne h⟩
-          (reachable_deleteEdges_sym2 hreach)
-      · intro hreach
-        exact reachable_deleteEdges_sym2
-          ((reachable_pruned_of_reachable_new (hab := hab) (ha0 := ha0) (hb0 := hb0)
-            (hau := hau) (hub := hub) (hN0 := hu) (hnotab := hnotab)
-            ⟨hb0, fun h => hub.ne h⟩ ⟨ha0, fun h => hau.ne h⟩
-            hab hau hnot hreach).2.2 ⟨leaf_ne_i0 w, leaf_ne_u w⟩)
-    exact hcut hside (hw b u hub)
+  · obtain rfl : i = ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ := Subtype.ext h1
+    obtain rfl : j = ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ := Subtype.ext h2
+    exact hnew _ _ hau hub hab.symm rfl
+  · obtain rfl : i = ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ := Subtype.ext h1
+    obtain rfl : j = ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ := Subtype.ext h2
+    exact hnew _ _ hub hau hab Sym2.eq_swap
 
 end Prune
 
