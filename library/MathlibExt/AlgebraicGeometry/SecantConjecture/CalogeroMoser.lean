@@ -87,15 +87,11 @@ lemma R_y (u : Perm (Fin n)) (i) : R u * y z κ i = y z κ (u i) * R u := by
   apply LinearMap.ext; intro φ; funext w
   simp only [mul_apply_eq_comp, R_apply, y_apply, Perm.mul_apply]
   congr 1
-  refine Finset.sum_bij (fun j _ => u j) ?_ ?_ ?_ ?_
-  · intro a ha; simpa using ha
-  · intro a _ b _ h; exact u.injective h
-  · intro b hb; exact ⟨u.symm b, by simpa [Equiv.symm_apply_eq] using hb, by simp⟩
-  · intro j _
-    congr 2
-    rw [mul_assoc, mul_assoc]; congr 1
-    ext t; simp [Equiv.swap_apply_def]
-    split_ifs <;> simp_all
+  refine Finset.sum_equiv u (by simp) fun j _ => ?_
+  congr 2
+  rw [mul_assoc, mul_assoc]; congr 1
+  ext t; simp [Equiv.swap_apply_def]
+  split_ifs <;> simp_all
 
 lemma y_x (hz : Function.Injective z) {i j : Fin n} (hij : i ≠ j) :
     y z κ i * x z j = x z j * y z κ i + R (swap i j) := by
@@ -159,79 +155,58 @@ lemma apply_of_comm (hz : Function.Injective z) (T : Module.End ℂ (PermFun n))
     rw [map_smul, Pi.smul_apply, smul_eq_mul, single_eq_zero_of_comm z hz T hT hv.symm, mul_zero]
   · simp
 
+/-- For injective `z`, an operator `T` commuting with every `x k` is multiplication by `T 1`. -/
+lemma apply_eq_apply_one_mul (hz : Function.Injective z) (T : Module.End ℂ (PermFun n))
+    (hT : ∀ k, T * x z k = x z k * T) (φ : PermFun n) (w : Perm (Fin n)) :
+    T φ w = T 1 w * φ w := by
+  rw [apply_of_comm z hz T hT φ, apply_of_comm z hz T hT 1, Pi.one_apply, mul_one]
+
 lemma y_y_single {i j : Fin n} (hij : i ≠ j) (w : Perm (Fin n)) :
     (y z κ i * y z κ j) (Pi.single w 1) w =
       κ (w i) * κ (w j) + (z (w i) - z (w j))⁻¹ * (z (w i) - z (w j))⁻¹ := by
-  have key : ∀ i j : Fin n, i ≠ j → w * swap i j ≠ w := by
-    intro i j h h'
-    have := mul_left_cancel (h'.trans (mul_one w).symm)
-    exact h (by simpa using congrArg (fun p => p i) this.symm)
+  have key : ∀ u : Perm (Fin n), u ≠ 1 → (Pi.single w 1 : PermFun n) (w * u) = 0 := fun u hu =>
+    Pi.single_eq_of_ne (by simpa using hu) _
   rw [mul_apply_eq_comp, y_apply]
   congr 1
   · rw [y_apply, Finset.sum_eq_zero]
     · simp
     · intro m hm
-      rw [Pi.single_eq_of_ne (key j m (by simpa [eq_comm] using hm)), mul_zero]
+      rw [key _ (by simpa [eq_comm] using hm), mul_zero]
   · rw [Finset.sum_eq_single j]
-    · rw [y_apply, Pi.single_eq_of_ne (key i j hij), Finset.sum_eq_single i]
+    · rw [y_apply, key _ (by simpa using hij), Finset.sum_eq_single i]
       · simp [mul_assoc, swap_comm j i]
-      · intro m hm hmi
-        rw [Pi.single_eq_of_ne, mul_zero]
-        intro h
-        rw [mul_assoc] at h
-        have h2 := mul_left_cancel (h.trans (mul_one w).symm)
-        have h3 := congrArg (fun p => p m) h2
-        have hmj : m ≠ j := by simpa using hm
-        simp at h3
-        exact hmi h3.symm
+      · intro m _ hmi
+        rw [mul_assoc, key _ fun h => hmi ?_, mul_zero]
+        simpa using (congrArg (fun p => p m) h).symm
       · simp [hij]
     · intro l hl hlj
       have hli : l ≠ i := by simpa using hl
-      rw [y_apply, Pi.single_eq_of_ne (key i l hli.symm), Finset.sum_eq_zero, mul_zero, zero_add,
+      rw [y_apply, key _ (by simpa using hli.symm), Finset.sum_eq_zero, mul_zero, zero_add,
         mul_zero]
       intro m hm
       have hmj : m ≠ j := by simpa using hm
-      rw [Pi.single_eq_of_ne, mul_zero]
-      intro h
-      rw [mul_assoc] at h
-      have h2 := mul_left_cancel (h.trans (mul_one w).symm)
-      have h3 := congrArg (fun p => p j) h2
+      rw [mul_assoc, key _ fun h => ?_, mul_zero]
+      have h3 := congrArg (fun p => p j) h
       simp only [Perm.mul_apply, swap_apply_left, Perm.one_apply] at h3
       rw [swap_apply_def] at h3
       split_ifs at h3 <;> simp_all
     · simp [hij.symm]
 
+/-- In a ring, if `a * x = x * a + s`, `b * x = x * b + t` and `s * b + a * t = t * a + b * s`, then
+the commutator `a * b - b * a` commutes with `x`. -/
+lemma commutator_mul_comm {A : Type*} [Ring A] {a b x s t : A} (e1 : a * x = x * a + s)
+    (e2 : b * x = x * b + t) (h : s * b + a * t = t * a + b * s) :
+    (a * b - b * a) * x = x * (a * b - b * a) := by
+  rw [sub_mul, mul_assoc, mul_assoc, e1, e2, mul_add, mul_add, ← mul_assoc, ← mul_assoc, e1, e2,
+    add_mul, add_mul, add_assoc, add_assoc, h, mul_sub, mul_assoc, mul_assoc,
+    add_sub_add_right_eq_sub]
+
 lemma ring_aux₁ {A : Type*} [Ring A] {a b x s S : A} (e1 : a * x = x * a + s)
     (e2 : b * x = x * b - S) (e3 : s * b = a * s) (e4 : s * a = b * s)
     (e5 : S * a - a * S = s * a - a * s) :
-    (a * b - b * a) * x = x * (a * b - b * a) := by
-  have h1 : a * (x * b) = x * (a * b) + a * s := by
-    rw [← mul_assoc, e1, add_mul, e3, mul_assoc]
-  have h2 : b * (x * a) = x * (b * a) - S * a := by
-    rw [← mul_assoc, e2, sub_mul, mul_assoc]
-  have h3 : a * S = S * a - (s * a - a * s) := by rw [← e5]; abel
-  rw [sub_mul, mul_assoc, mul_assoc, e1, e2, mul_sub, mul_add, h1, h2, h3, ← e4, mul_sub]
-  abel
-
-lemma ring_aux₂ {A : Type*} [Ring A] {a b x s t : A} (e1 : a * x = x * a + s)
-    (e2 : b * x = x * b + t) (e3 : s * b = b * s) (e4 : t * a = a * t) :
-    (a * b - b * a) * x = x * (a * b - b * a) := by
-  have h1 : a * (x * b) = x * (a * b) + b * s := by
-    rw [← mul_assoc, e1, add_mul, e3, mul_assoc]
-  have h2 : b * (x * a) = x * (b * a) + a * t := by
-    rw [← mul_assoc, e2, add_mul, e4, mul_assoc]
-  rw [sub_mul, mul_assoc, mul_assoc, e1, e2, mul_add, mul_add, h1, h2, mul_sub]
-  abel
-
-lemma ring_aux₃ {A : Type*} [Ring A] {a b x : A}
-    (h : (b * a - a * b) * x = x * (b * a - a * b)) :
-    (a * b - b * a) * x = x * (a * b - b * a) := by
-  rw [← neg_sub (b * a), neg_mul, mul_neg, h]
-
-lemma ring_aux₄ {A : Type*} [Ring A] {a : A} {n : ℕ} (h : 0 = (-a) ^ n) : a ^ n = 0 := by
-  rw [neg_pow] at h
-  have h2 : (-1 : A) ^ n * (-1) ^ n = 1 := by rw [← pow_add]; exact Even.neg_one_pow ⟨n, rfl⟩
-  rw [← one_mul (a ^ n), ← h2, mul_assoc, ← h, mul_zero]
+    (a * b - b * a) * x = x * (a * b - b * a) :=
+  commutator_mul_comm e1 (e2.trans (sub_eq_add_neg _ _)) <| by
+    rw [mul_neg, neg_mul, e3, ← e4, eq_add_of_sub_eq e5]; abel
 
 lemma y_comm_aux (hz : Function.Injective z) {i j : Fin n} (hij : i ≠ j) :
     (y z κ i * y z κ j - y z κ j * y z κ i) * x z j =
@@ -254,12 +229,13 @@ lemma y_comm (hz : Function.Injective z) (i j : Fin n) :
       x z k * (y z κ i * y z κ j - y z κ j * y z κ i) := by
     intro k
     rcases eq_or_ne k i with rfl | hki
-    · exact ring_aux₃ (y_comm_aux z κ hz hij.symm)
+    · simpa only [neg_sub] using
+        (show Commute _ _ from y_comm_aux z κ hz hij.symm).neg_left.eq
     · rcases eq_or_ne k j with rfl | hkj
       · exact y_comm_aux z κ hz hij
-      · refine ring_aux₂ (y_x z κ hz hki.symm) (y_x z κ hz hkj.symm) ?_ ?_
-        · rw [R_y, swap_apply_of_ne_of_ne hij.symm hkj.symm]
-        · rw [R_y, swap_apply_of_ne_of_ne hij hki.symm]
+      · refine commutator_mul_comm (y_x z κ hz hki.symm) (y_x z κ hz hkj.symm) ?_
+        rw [R_y, R_y, swap_apply_of_ne_of_ne hij.symm hkj.symm,
+          swap_apply_of_ne_of_ne hij hki.symm, add_comm]
   rw [← sub_eq_zero]
   apply LinearMap.ext; intro φ; funext w
   rw [apply_of_comm z hz _ hT, LinearMap.sub_apply, Pi.sub_apply, y_y_single z κ hij,
@@ -294,9 +270,8 @@ lemma y_pow_x (hz : Function.Injective z) {i j : Fin n} (hij : i ≠ j) (k : ℕ
 def shiftedX (Q : ℂ[X]) (i : Fin n) : Module.End ℂ (PermFun n) := x z i + aeval (y z κ i) Q
 
 lemma commute_aeval {A : Type*} [Ring A] [Algebra ℂ A] {a b : A} (h : Commute a b) (Q : ℂ[X]) :
-    Commute a (aeval b Q) := by
-  rw [aeval_eq_sum_range]
-  exact Commute.sum_right _ _ _ fun i _ => (h.pow_right i).smul_right _
+    Commute a (aeval b Q) :=
+  Algebra.commute_of_mem_adjoin_singleton_of_commute (aeval_mem_adjoin_singleton ℂ b) h
 
 /-- The divided difference of `Q` at the commuting operators `y i` and `y j`. -/
 def divDiff (Q : ℂ[X]) (i j : Fin n) : Module.End ℂ (PermFun n) :=
@@ -307,13 +282,7 @@ lemma divDiff_symm (hz : Function.Injective z) (Q : ℂ[X]) (i j : Fin n) :
     divDiff z κ Q i j = divDiff z κ Q j i := by
   unfold divDiff
   refine Finset.sum_congr rfl fun k _ => ?_
-  congr 1
-  rw [← Finset.sum_range_reflect]
-  refine Finset.sum_congr rfl fun a ha => ?_
-  rw [Finset.mem_range] at ha
-  have h : Commute (y z κ i) (y z κ j) := y_comm z κ hz i j
-  rw [(h.pow_pow _ _).eq]
-  congr 2; omega
+  rw [Commute.geom_sum₂_comm k (y_comm z κ hz i j)]
 
 lemma aeval_y_x (hz : Function.Injective z) (Q : ℂ[X]) {i j : Fin n} (hij : i ≠ j) :
     aeval (y z κ i) Q * x z j = x z j * aeval (y z κ i) Q + divDiff z κ Q i j * R (swap i j) := by
@@ -349,10 +318,8 @@ lemma y_shiftedX_self (hz : Function.Injective z) (Q : ℂ[X]) (i : Fin n) :
   abel
 
 lemma R_pow_y (u : Perm (Fin n)) (i : Fin n) (k : ℕ) :
-    R u * y z κ i ^ k = y z κ (u i) ^ k * R u := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, ← mul_assoc, ih, mul_assoc, R_y, ← mul_assoc, ← pow_succ]
+    R u * y z κ i ^ k = y z κ (u i) ^ k * R u :=
+  ((show SemiconjBy _ _ _ from R_y z κ u i).pow_right k).eq
 
 lemma R_shiftedX (Q : ℂ[X]) (u : Perm (Fin n)) (i : Fin n) :
     R u * shiftedX z κ Q i = shiftedX z κ Q (u i) * R u := by
@@ -440,13 +407,9 @@ lemma y_coordFun (i : Fin n) (v : Fin n → ℂ) :
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (w i))]
   simp only [ite_true]
   congr 1
-  refine Finset.sum_bij (fun j _ => w j) ?_ ?_ ?_ ?_
-  · intro a ha; simpa using ha
-  · intro a _ b _ h; exact w.injective h
-  · intro b hb; exact ⟨w.symm b, by simpa [Equiv.symm_apply_eq] using hb, by simp⟩
-  · intro j hj
-    have : j ≠ i := by simpa using hj
-    rw [ite_eq_right (fun h => this (w.injective h).symm)]
+  refine Finset.sum_equiv w (by simp) fun j hj => ?_
+  have : j ≠ i := by simpa using hj
+  rw [ite_eq_right (fun h => this (w.injective h).symm)]
 
 lemma y_pow_coordFun (i : Fin n) (k : ℕ) (v : Fin n → ℂ) :
     (y z κ i ^ k) (coordFun i v) = coordFun i ((calogeroMoserMatrix z κ ^ k) *ᵥ v) := by
@@ -498,18 +461,22 @@ public lemma calogeroMoserMatrix_mul_diagonal_sub (hz : Function.Injective z) :
   · have : z i - z j ≠ 0 := sub_ne_zero.mpr fun h' => h (hz h')
     field_simp; ring
 
+/-- If the all-ones matrix equals `1 - (B * C - C * B)`, then the coordinates of `B ^ k` applied to
+the all-ones vector sum to the trace of `B ^ k`. -/
+lemma sum_pow_mulVec_one_eq_trace (B C : Matrix (Fin n) (Fin n) ℂ)
+    (h : (Matrix.of fun _ _ => 1) = 1 - (B * C - C * B)) (k : ℕ) :
+    ∑ i, ((B ^ k) *ᵥ 1) i = (B ^ k).trace := by
+  have h1 : ∑ i, ((B ^ k) *ᵥ 1) i = ((B ^ k) * (Matrix.of fun _ _ => 1)).trace := by
+    simp [mulVec, dotProduct, trace, Matrix.mul_apply]
+  rw [h1, h, mul_sub, mul_sub, mul_one, trace_sub, trace_sub, ← mul_assoc, ← mul_assoc,
+    trace_mul_comm (B ^ k * C), ← mul_assoc, ← pow_succ', pow_succ, sub_self, sub_zero]
+
 lemma sum_mulVec_one_eq_trace (hz : Function.Injective z) (Q : ℂ[X]) (k : ℕ) :
     ∑ i, ((shiftedMatrix z κ Q ^ k) *ᵥ 1) i = (shiftedMatrix z κ Q ^ k).trace := by
-  set B := shiftedMatrix z κ Q with hB
-  set L := calogeroMoserMatrix z κ with hL
-  have h1 : (Matrix.of fun _ _ => 1 : Matrix (Fin n) (Fin n) ℂ) = 1 - (L * B - B * L) := by
-    have h2 : L * aeval L Q = aeval L Q * L := (commute_aeval (Commute.refl L) Q).eq
-    rw [hB, shiftedMatrix, mul_add, add_mul, h2, add_sub_add_right_eq_sub,
-      calogeroMoserMatrix_mul_diagonal_sub z κ hz]; abel
-  have h3 : ∑ i, ((B ^ k) *ᵥ 1) i = ((B ^ k) * (Matrix.of fun _ _ => 1)).trace := by
-    simp [mulVec, dotProduct, trace, Matrix.mul_apply]
-  rw [h3, h1, mul_sub, mul_sub, mul_one, trace_sub, trace_sub, ← mul_assoc, ← mul_assoc,
-    trace_mul_comm (B ^ k * L) B, ← mul_assoc, ← pow_succ', pow_succ, sub_self, sub_zero]
+  refine sum_pow_mulVec_one_eq_trace _ (-calogeroMoserMatrix z κ) ?_ k
+  rw [shiftedMatrix, mul_neg, neg_mul, sub_neg_eq_add, neg_add_eq_sub, mul_add, add_mul,
+    (commute_aeval (Commute.refl (calogeroMoserMatrix z κ)) Q).eq, add_sub_add_right_eq_sub,
+    calogeroMoserMatrix_mul_diagonal_sub z κ hz, sub_sub_cancel]
 
 lemma exists_trace_pow_eq_sum (B : Matrix (Fin n) (Fin n) ℂ) :
     ∃ r : Fin n → ℂ, (∀ k, ∑ i, r i ^ k = (B ^ k).trace) ∧ ∏ i, r i = B.det := by
@@ -618,13 +585,9 @@ lemma prod_eq_det (φ : PermFun n) :
     have h3 : x z i = shiftedX z κ Q i - aeval (y z κ i) Q := by rw [shiftedX]; abel
     rw [h3]
     exact h2.sub_right (commute_aeval h1 Q)
-  have h1 := prod_one z κ hz Q Φ hΦ
   ext w
-  rw [apply_of_comm z hz _ hcomm, Pi.smul_apply, smul_eq_mul]
-  congr 1
-  have h2 := apply_of_comm z hz _ hcomm 1 w
-  rw [h1] at h2
-  simpa using h2.symm
+  rw [apply_eq_apply_one_mul z hz _ hcomm, prod_one z κ hz Q Φ hΦ]
+  simp
 
 end Product
 
@@ -646,14 +609,7 @@ lemma sum_y_pow_x (hz : Function.Injective z) (k : ℕ) (j : Fin n) :
     intro i hi
     have hij : i ≠ j := by simpa using hi
     rw [y_pow_x z κ hz hij, y_pow_x z κ hz hij.symm, add_sub_cancel_left, add_sub_cancel_left,
-      Equiv.swap_comm]
-    congr 1
-    rw [← Finset.sum_range_reflect]
-    refine Finset.sum_congr rfl fun a ha => ?_
-    rw [Finset.mem_range] at ha
-    have h : Commute (y z κ i) (y z κ j) := y_comm z κ hz i j
-    rw [(h.pow_pow _ _).eq]
-    congr 2; omega
+      Equiv.swap_comm, Commute.geom_sum₂_comm k (y_comm z κ hz i j)]
   rw [← sub_eq_zero, Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib,
     ← Finset.add_sum_erase _ _ (Finset.mem_univ j), Finset.sum_congr rfl h2,
     Finset.add_sum_erase _ (fun i => y z κ j ^ k * x z i - x z i * y z κ j ^ k) (Finset.mem_univ j),
@@ -663,16 +619,9 @@ lemma sum_y_pow_eq_zero (hz : Function.Injective z) (hnil : IsNilpotent (caloger
     {k : ℕ} (hk : 0 < k) : ∑ i, y z κ i ^ k = 0 := by
   have h1 : (∑ i, y z κ i ^ k) 1 = 0 := by
     have h2 : ∑ i, ((calogeroMoserMatrix z κ ^ k) *ᵥ 1) i =
-        (calogeroMoserMatrix z κ ^ k).trace := by
-      have h1 : (Matrix.of fun _ _ => 1 : Matrix (Fin n) (Fin n) ℂ) =
-          1 - (calogeroMoserMatrix z κ * diagonal z - diagonal z * calogeroMoserMatrix z κ) := by
-        rw [calogeroMoserMatrix_mul_diagonal_sub z κ hz]; abel
-      have h3 : ∑ i, ((calogeroMoserMatrix z κ ^ k) *ᵥ 1) i =
-          ((calogeroMoserMatrix z κ ^ k) * (Matrix.of fun _ _ => 1)).trace := by
-        simp [mulVec, dotProduct, trace, Matrix.mul_apply]
-      rw [h3, h1, mul_sub, mul_sub, mul_one, trace_sub, trace_sub, ← mul_assoc, ← mul_assoc,
-        trace_mul_comm (calogeroMoserMatrix z κ ^ k * diagonal z), ← mul_assoc, ← pow_succ',
-        pow_succ, sub_self, sub_zero]
+        (calogeroMoserMatrix z κ ^ k).trace :=
+      sum_pow_mulVec_one_eq_trace _ (diagonal z)
+        (by rw [calogeroMoserMatrix_mul_diagonal_sub z κ hz, sub_sub_cancel]) k
     have h3 : (calogeroMoserMatrix z κ ^ k).trace = 0 := by
       have := (hnil.pow_of_pos hk.ne')
       exact (Matrix.isNilpotent_trace_of_isNilpotent this).eq_zero
@@ -682,11 +631,8 @@ lemma sum_y_pow_eq_zero (hz : Function.Injective z) (hnil : IsNilpotent (caloger
     simp only [this]
     rw [sum_coordFun, h2, h3, zero_smul]
   apply LinearMap.ext; intro φ; funext w
-  have h4 := apply_of_comm z hz _ (sum_y_pow_x z κ hz k)
-  have h5 := h4 1 w
-  rw [h1] at h5
-  have h6 : (∑ i, y z κ i ^ k) (Pi.single w 1) w = 0 := by simpa using h5.symm
-  rw [h4, h6, zero_mul]; rfl
+  rw [apply_eq_apply_one_mul z hz _ (sum_y_pow_x z κ hz k), h1]
+  exact zero_mul _
 
 lemma y_pow_card (hz : Function.Injective z) (hnil : IsNilpotent (calogeroMoserMatrix z κ))
     (i : Fin n) : y z κ i ^ n = 0 := by
@@ -715,7 +661,7 @@ lemma y_pow_card (hz : Function.Injective z) (hnil : IsNilpotent (calogeroMoserM
   rw [map_zero, map_sum, Finset.sum_range_succ', Finset.sum_eq_zero] at h3
   · simp only [Fintype.card_fin, MvPolynomial.esymm_zero, Polynomial.C_1, one_mul, tsub_zero,
       Polynomial.eval_pow, Polynomial.eval_X, map_pow, map_neg, hΦ, zero_add] at h3
-    exact ring_aux₄ h3
+    rw [← neg_neg (y z κ i), neg_pow, ← h3, mul_zero]
   · intro j _
     rw [Polynomial.eval_mul, Polynomial.eval_C, map_mul, h1 _ (Nat.succ_pos j), zero_mul]
 
@@ -777,6 +723,38 @@ instance instDecidablePredIsCompatible (S : Finset (Fin n)) :
     DecidablePred (IsCompatible (p := p) S) := fun _ => by
   unfold IsCompatible; infer_instance
 
+/-- Let `(σ, g)` be compatible for `S` and let `σ` fix `i`. If `T` contains every point of `S` other
+than `i`, and `c = none` in case `i ∉ T`, then giving `i` the colour `c` instead yields a pair
+compatible for `T`. -/
+lemma IsCompatible.update_of_fixed {S T : Finset (Fin n)} {σ : Perm (Fin n)}
+    {g : Fin n → Option (Fin p)} (h : IsCompatible S (σ, g)) {i : Fin n} (hσ : σ i = i)
+    {c : Option (Fin p)} (hST : ∀ l ∈ S, l ≠ i → l ∈ T) (hc : i ∉ T → c = none) :
+    IsCompatible T (σ, Function.update g i c) := by
+  obtain ⟨h1, h2, h3⟩ := h
+  dsimp only at h1 h2 h3
+  refine ⟨?_, ?_, ?_⟩ <;> dsimp only <;> intro l <;> rcases eq_or_ne l i with rfl | hl
+  · rw [hσ]
+  · rw [Function.update_of_ne hl, Function.update_of_ne, h1]
+    intro h; exact hl (σ.injective (h.trans hσ.symm))
+  · exact fun _ => hσ
+  · rw [Function.update_of_ne hl]; exact h2 l
+  · rw [Function.update_self]; exact hc
+  · rw [Function.update_of_ne hl]; exact fun h => h3 l fun h' => h (hST l h' hl)
+
+/-- Let `(σ, g)` be compatible for `S`, let `i` be coloured by `g`, and let `l ∈ S` with `l ≠ i`. If
+`σ l = i`, or if `σ l = l` and `c` is the colour of `i`, then composing `σ` with `swap i l` on the
+left and giving `l` the colour `c` yields a pair compatible for `S`. -/
+lemma IsCompatible.swap_mul_update {S : Finset (Fin n)} {σ : Perm (Fin n)}
+    {g : Fin n → Option (Fin p)} (h : IsCompatible S (σ, g)) {i l : Fin n} (hi : g i ≠ none)
+    (hl : l ∈ S) (hli : l ≠ i) {c : Option (Fin p)} (hσ : σ l = i ∨ σ l = l ∧ c = g i) :
+    IsCompatible S (swap i l * σ, Function.update g l c) := by
+  obtain ⟨h1, h2, h3⟩ := h
+  dsimp only at h1 h2 h3
+  refine ⟨fun t => ?_, fun t => ?_, fun t ht => ?_⟩ <;> dsimp only
+  · grind [Perm.mul_apply, Function.update_apply, σ.injective.eq_iff]
+  · grind [Perm.mul_apply, Function.update_apply]
+  · rw [Function.update_of_ne (ne_of_mem_of_not_mem hl ht).symm]; exact h3 t ht
+
 variable (Ψ : MvPolynomial (Fin n) ℂ →ₐ[ℂ] Module.End ℂ (PermFun n)) (φ : PermFun n)
 
 /-- The term of a pair (permutation, colouring) in the expansion of the product of the operators
@@ -823,39 +801,15 @@ lemma colourSumAt_fixed {S : Finset (Fin n)} {i : Fin n} (hi : i ∉ S) (j : Fin
     (fun P => (P.1, Function.update P.2 i (some j))) ?_ ?_ ?_ ?_ ?_
   · rintro ⟨σ, g⟩ h
     obtain ⟨h, h5⟩ := Finset.mem_filter.mp h
-    obtain ⟨-, ⟨h1, h2, h3⟩, h4⟩ := Finset.mem_filter.mp h
-    dsimp only at h1 h2 h3 h4 h5
-    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_, ?_⟩ <;> dsimp only <;> intro l
-    · rcases eq_or_ne l i with rfl | hl
-      · rw [h5]
-      · rw [Function.update_of_ne hl, Function.update_of_ne, h1]
-        intro h; exact hl (σ.injective (h.trans h5.symm))
-    · rcases eq_or_ne l i with rfl | hl
-      · exact fun _ => h5
-      · rw [Function.update_of_ne hl]; exact h2 l
-    · intro hl
-      rcases eq_or_ne l i with rfl | hli
-      · simp
-      · rw [Function.update_of_ne hli]
-        exact h3 l (by simp [hli, hl])
+    obtain ⟨-, h1, -⟩ := Finset.mem_filter.mp h
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+      h1.update_of_fixed h5 (fun l hl hli => Finset.mem_of_mem_insert_of_ne hl hli) fun _ => rfl⟩
   · rintro ⟨σ, g⟩ h
-    obtain ⟨-, h1, h2, h3⟩ := Finset.mem_filter.mp h
-    dsimp only at h1 h2 h3
-    have h5 : σ i = i := h2 i (h3 i hi)
-    refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨?_, ?_, ?_⟩, ?_⟩, h5⟩
-    · dsimp only; intro l
-      rcases eq_or_ne l i with rfl | hl
-      · rw [h5]
-      · rw [Function.update_of_ne hl, Function.update_of_ne, h1]
-        intro h; exact hl (σ.injective (h.trans h5.symm))
-    · dsimp only; intro l
-      rcases eq_or_ne l i with rfl | hl
-      · exact fun _ => h5
-      · rw [Function.update_of_ne hl]; exact h2 l
-    · dsimp only; intro l hl
-      rw [Finset.mem_insert, not_or] at hl
-      rw [Function.update_of_ne hl.1]; exact h3 l hl.2
-    · dsimp only; rw [Function.update_self]
+    obtain ⟨-, h1⟩ := Finset.mem_filter.mp h
+    have h5 : σ i = i := h1.2.1 i (h1.2.2 i hi)
+    exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+      h1.update_of_fixed h5 (fun l hl _ => Finset.mem_insert_of_mem hl)
+        fun h => absurd (Finset.mem_insert_self i S) h, Function.update_self _ _ _⟩, h5⟩
   · rintro ⟨σ, g⟩ h
     obtain ⟨h, h5⟩ := Finset.mem_filter.mp h
     obtain ⟨-, -, h4⟩ := Finset.mem_filter.mp h
@@ -905,31 +859,13 @@ lemma colourSumAt_moved
   · rintro ⟨⟨σ, g⟩, l⟩ h
     obtain ⟨h, hl⟩ := Finset.mem_sigma.mp h
     obtain ⟨hlS, hl⟩ := Finset.mem_filter.mp hl
-    obtain ⟨-, ⟨h1, h2, h3⟩, h4⟩ := Finset.mem_filter.mp h
-    dsimp only at h1 h2 h3 h4 hl hlS
+    obtain ⟨-, h1, h4⟩ := Finset.mem_filter.mp h
+    dsimp only at h4 hl hlS
     have hli : l ≠ i := by rintro rfl; exact hi hlS
-    have hσl : σ l = l := h2 l hl
-    refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨?_, ?_, ?_⟩, ?_⟩, ?_⟩
-    · dsimp only; intro t
-      rw [Perm.mul_apply]
-      rcases eq_or_ne t l with rfl | ht
-      · rw [hσl, swap_apply_right, Function.update_of_ne hli.symm, Function.update_self, h4]
-      · have h5 : σ t ≠ l := fun h => ht (σ.injective (h.trans hσl.symm))
-        rw [Function.update_of_ne ht]
-        rcases eq_or_ne (σ t) i with h6 | h6
-        · rw [h6, swap_apply_left, Function.update_self, ← h1, h6, h4]
-        · rw [swap_apply_of_ne_of_ne h6 h5, Function.update_of_ne h5, h1]
-    · dsimp only; intro t
-      rw [Perm.mul_apply]
-      rcases eq_or_ne t l with rfl | ht
-      · rw [Function.update_self]; simp
-      · rw [Function.update_of_ne ht]
-        intro h5
-        rw [h2 t h5, swap_apply_of_ne_of_ne _ ht]
-        rintro rfl; rw [h4] at h5; simp at h5
-    · dsimp only; intro t ht
-      have h5 : t ≠ l := by rintro rfl; exact ht (Finset.mem_insert_of_mem hlS)
-      rw [Function.update_of_ne h5]; exact h3 t ht
+    have hσl : σ l = l := h1.2.1 l hl
+    refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+      h1.swap_mul_update (by simp [h4]) (Finset.mem_insert_of_mem hlS) hli
+        (.inr ⟨hσl, h4.symm⟩), ?_⟩, ?_⟩
     · dsimp only; rw [Function.update_of_ne hli.symm, h4]
     · dsimp only; rw [Perm.mul_apply]
       intro h5
@@ -939,40 +875,20 @@ lemma colourSumAt_moved
       exact hli.symm (σ.injective (h6.trans hσl.symm))
   · rintro ⟨σ, g⟩ h
     obtain ⟨h, h5⟩ := Finset.mem_filter.mp h
-    obtain ⟨-, ⟨h1, h2, h3⟩, h4⟩ := Finset.mem_filter.mp h
-    dsimp only at h1 h2 h3 h4 h5 ⊢
+    obtain ⟨-, h1, h4⟩ := Finset.mem_filter.mp h
+    have hg : ∀ l, g (σ l) = g l := h1.1
+    dsimp only at h4 h5 ⊢
     set l := σ.symm i with hl
     have hσl : σ l = i := σ.apply_symm_apply i
     have hli : l ≠ i := by intro h; rw [h] at hσl; exact h5 hσl
-    have hgl : g l = some j := by rw [← h1, hσl, h4]
+    have hgl : g l = some j := by rw [← hg, hσl, h4]
     have hlS : l ∈ S := by
       by_contra h
-      have := h3 l (by simp [hli, h])
-      rw [this] at hgl; simp at hgl
-    refine Finset.mem_sigma.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨?_, ?_, ?_⟩, ?_⟩,
-      Finset.mem_filter.mpr ⟨hlS, ?_⟩⟩
-    · dsimp only; intro t
-      rw [Perm.mul_apply]
-      rcases eq_or_ne t l with ht | ht
-      · rw [ht, hσl, swap_apply_left]
-      · have h6 : σ t ≠ i := fun h => ht (σ.injective (h.trans hσl.symm))
-        rw [Function.update_of_ne ht]
-        rcases eq_or_ne (σ t) l with h7 | h7
-        · rw [h7, swap_apply_right, Function.update_of_ne hli.symm, ← h1 t, h7, h4, hgl]
-        · rw [swap_apply_of_ne_of_ne h6 h7, Function.update_of_ne h7, h1]
-    · dsimp only; intro t
-      rw [Perm.mul_apply]
-      rcases eq_or_ne t l with ht | ht
-      · intro _; rw [ht, hσl, swap_apply_left]
-      · rw [Function.update_of_ne ht]
-        intro h6
-        rw [h2 t h6, swap_apply_of_ne_of_ne _ ht]
-        intro h7; rw [h7, h4] at h6; simp at h6
-    · dsimp only; intro t ht
-      have h6 : t ≠ l := by intro h; rw [h] at ht; exact ht (Finset.mem_insert_of_mem hlS)
-      rw [Function.update_of_ne h6]; exact h3 t ht
-    · dsimp only; rw [Function.update_of_ne hli.symm, h4]
-    · dsimp only; rw [Function.update_self]
+      exact Option.some_ne_none j (hgl.symm.trans (h1.2.2 l (by simp [hli, h])))
+    exact Finset.mem_sigma.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+      h1.swap_mul_update (by simp [h4]) (Finset.mem_insert_of_mem hlS) hli (.inl hσl),
+      (Function.update_of_ne hli.symm _ _).trans h4⟩,
+      Finset.mem_filter.mpr ⟨hlS, Function.update_self _ _ _⟩⟩
   · rintro ⟨⟨σ, g⟩, l⟩ h
     obtain ⟨h, hl⟩ := Finset.mem_sigma.mp h
     obtain ⟨hlS, hl⟩ := Finset.mem_filter.mp hl
