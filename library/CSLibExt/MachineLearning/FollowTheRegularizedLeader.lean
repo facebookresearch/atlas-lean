@@ -364,15 +364,23 @@ theorem regret_le_linearized {f : ℕ → E → ℝ} {g : ℕ → E →L[ℝ] �
     rw [e1, map_neg]
   linarith [h, hneg]
 
-/-- If every term of a real sequence lies between zero and `G`, the sum of the
-squares of its terms below `T` is at most `T * G ^ 2`. -/
-private theorem sum_sq_le_of_le {n : ℕ → ℝ} {G : ℝ} (hn : ∀ t, 0 ≤ n t) (hG : ∀ t, n t ≤ G)
-    (T : ℕ) : ∑ t ∈ Finset.range T, n t ^ 2 ≤ T * G ^ 2 := by
-  have hterm : ∀ t ∈ Finset.range T, n t ^ 2 ≤ G ^ 2 :=
-    fun t _ => pow_le_pow_left₀ (hn t) (hG t) 2
-  have hcard := Finset.sum_le_card_nsmul (Finset.range T) (fun t => n t ^ 2) (G ^ 2) hterm
-  rw [Finset.card_range] at hcard
-  rwa [nsmul_eq_mul] at hcard
+/-- Let `0 < D`, `0 < G`, `0 < s`, `0 ≤ c`, `a ≤ D ^ 2` and `η = D / (G * s)`, and let every
+term of a real sequence `n` lie between zero and `G`. If, given `0 < η`, `r` is at most `a / η`
+plus `c * η` times the sum of the squares of the terms of `n` below `T`, then `r` is at most
+`D * G * (s + c * (T / s))`. -/
+private theorem le_of_tuned_step {r a c D G s η : ℝ} {n : ℕ → ℝ} {T : ℕ} (hD : 0 < D)
+    (hG : 0 < G) (hs : 0 < s) (hc : 0 ≤ c) (ha : a ≤ D ^ 2) (hη : η = D / (G * s))
+    (hn : ∀ t, 0 ≤ n t) (hnG : ∀ t, n t ≤ G)
+    (h : 0 < η → r ≤ a / η + c * η * ∑ t ∈ Finset.range T, n t ^ 2) :
+    r ≤ D * G * (s + c * (T / s)) := by
+  have hη0 : 0 < η := hη ▸ div_pos hD (mul_pos hG hs)
+  have hS : ∑ t ∈ Finset.range T, n t ^ 2 ≤ T * G ^ 2 := by
+    simpa using Finset.sum_le_card_nsmul (Finset.range T) (fun t => n t ^ 2) (G ^ 2)
+      fun t _ => pow_le_pow_left₀ (hn t) (hnG t) 2
+  calc r ≤ D ^ 2 / η + c * η * (T * G ^ 2) := (h hη0).trans (by gcongr)
+    _ = D * G * (s + c * (T / s)) := by
+      subst hη
+      field_simp
 
 /-- Tuned sharp form: for an RFTL run whose regularizer is strongly convex
 on the set with positive modulus, when for every comparator in the set the
@@ -389,67 +397,16 @@ theorem rftl_regret_le_tuned {K : Set E} {R : E → ℝ} {σ η D G : ℝ} {g : 
     (hη : η = D / G * Real.sqrt (2 * σ / T)) :
     ∑ t ∈ Finset.range T, g t (x t - u) ≤ D * G * Real.sqrt (2 * T / σ) := by
   have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr hT
-  have h2σT : (0 : ℝ) < 2 * σ / T := div_pos (mul_pos (by norm_num) hσ) hTpos
-  have hspos : (0 : ℝ) < Real.sqrt (2 * σ / T) := Real.sqrt_pos.mpr h2σT
-  have hηpos : 0 < η := by
-    rw [hη]
-    exact mul_pos (div_pos hD hG) hspos
-  have hmain := rftl_regret_le hσ hηpos hR h hu T
-  have hS : ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ T * G ^ 2 :=
-    sum_sq_le_of_le (fun t => norm_nonneg (g t)) hg T
-  have hle := hRrange u hu
-  have hgap : (R u - R (x 0)) / η ≤ D ^ 2 / η := by gcongr
-  have hcoef : (0 : ℝ) ≤ η / (2 * σ) := div_nonneg hηpos.le (mul_nonneg (by norm_num) hσ.le)
-  have hsumle : η / (2 * σ) * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤
-      η / (2 * σ) * (T * G ^ 2) :=
-    mul_le_mul_of_nonneg_left hS hcoef
-  have hcomb : ∑ t ∈ Finset.range T, g t (x t - u) ≤
-      D ^ 2 / η + η / (2 * σ) * (T * G ^ 2) := by
-    linarith [hmain, hgap, hsumle]
-  subst hη
-  have hTne : (T : ℝ) ≠ 0 := ne_of_gt hTpos
-  have hσne : σ ≠ 0 := ne_of_gt hσ
-  have hGne : G ≠ 0 := ne_of_gt hG
-  have hDne : D ≠ 0 := ne_of_gt hD
-  have h2Tσpos : (0 : ℝ) < 2 * T / σ := div_pos (mul_pos (by norm_num) hTpos) hσ
-  have hs2 : Real.sqrt (2 * σ / T) ^ 2 = 2 * σ / T := Real.sq_sqrt h2σT.le
-  have hsne : Real.sqrt (2 * σ / T) ≠ 0 := ne_of_gt hspos
-  have hrs : Real.sqrt (2 * T / σ) * Real.sqrt (2 * σ / T) = 2 := by
-    have hmul : (2 * T / σ) * (2 * σ / T) = 4 := by
-      field_simp
-      ring
-    have hsqrt : Real.sqrt ((2 * T / σ) * (2 * σ / T)) = 2 := by
-      rw [hmul]
-      have h4 : (4 : ℝ) = 2 ^ 2 := by norm_num
-      rw [h4, Real.sqrt_sq (by norm_num)]
-    have hsplit : Real.sqrt ((2 * T / σ) * (2 * σ / T)) =
-        Real.sqrt (2 * T / σ) * Real.sqrt (2 * σ / T) :=
-      Real.sqrt_mul h2Tσpos.le _
-    rw [← hsplit, hsqrt]
-  have hsT : Real.sqrt (2 * σ / T) ^ 2 * T = 2 * σ := by
-    rw [hs2]
-    exact div_mul_cancel₀ _ hTne
-  have hfin : D ^ 2 / (D / G * Real.sqrt (2 * σ / T)) +
-      (D / G * Real.sqrt (2 * σ / T)) / (2 * σ) * (T * G ^ 2) ≤
-      D * G * Real.sqrt (2 * T / σ) := by
-    have e1a : D ^ 2 / (D / G * Real.sqrt (2 * σ / T)) =
-        D * G / Real.sqrt (2 * σ / T) := by
-      field_simp
-    have e1b : D * G / Real.sqrt (2 * σ / T) =
-        D * G * Real.sqrt (2 * T / σ) / 2 := by
-      rw [div_eq_div_iff hsne (by norm_num)]
-      linear_combination (-(D * G)) * hrs
-    have e2a : (D / G * Real.sqrt (2 * σ / T)) / (2 * σ) * (T * G ^ 2) =
-        D * G * Real.sqrt (2 * σ / T) * T / (2 * σ) := by
-      field_simp
-    have e2b : D * G * Real.sqrt (2 * σ / T) * T / (2 * σ) =
-        D * G * Real.sqrt (2 * T / σ) / 2 := by
-      have h2σne : (2 : ℝ) * σ ≠ 0 := mul_ne_zero (by norm_num) hσne
-      rw [div_eq_div_iff h2σne (by norm_num)]
-      linear_combination (-(D * G * T * Real.sqrt (2 * σ / T))) * hrs +
-        (D * G * Real.sqrt (2 * T / σ)) * hsT
-    linarith
-  linarith [hcomb, hfin]
+  have hη' : η = D / (G * Real.sqrt (T / (2 * σ))) := by
+    rw [hη, ← inv_div (T : ℝ), Real.sqrt_inv, ← div_eq_mul_inv, div_div]
+  have hsqrt : Real.sqrt (2 * T / σ) = 2 * Real.sqrt (T / (2 * σ)) := by
+    rw [show 2 * T / σ = 2 ^ 2 * (T / (2 * σ)) by ring,
+      Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+  refine (le_of_tuned_step (c := 1 / (2 * σ)) hD hG (Real.sqrt_pos.mpr (by positivity))
+    (by positivity) (hRrange u hu) hη' (fun t => norm_nonneg (g t)) hg fun hη0 =>
+      (rftl_regret_le hσ hη0 hR h hu T).trans_eq (by ring)).trans_eq ?_
+  rw [hsqrt, ← mul_div_assoc, one_div_mul_eq_div, Real.div_sqrt]
+  ring
 
 /-- Tuned source form at modulus one, the tuned bound of Theorem 5.2 of
 Hazan, Introduction to Online Convex Optimization (second edition), in
@@ -467,48 +424,12 @@ theorem rftl_regret_le_tuned_hazan {K : Set E} {R : E → ℝ} {η D G : ℝ} {g
     (hg : ∀ t, ‖g t‖ ≤ G) {u : E} (hu : u ∈ K) (T : ℕ) (hT : 0 < T)
     (hη : η = D / (G * Real.sqrt (2 * T))) :
     ∑ t ∈ Finset.range T, g t (x t - u) ≤ 2 * D * G * Real.sqrt (2 * T) := by
-  have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr hT
-  have h2T : (0 : ℝ) < 2 * T := mul_pos (by norm_num) hTpos
-  have hspos : (0 : ℝ) < Real.sqrt (2 * T) := Real.sqrt_pos.mpr h2T
-  have hηpos : 0 < η := by
-    rw [hη]
-    exact div_pos hD (mul_pos hG hspos)
-  have hmain := rftl_regret_le_hazan hηpos hR h hu T
-  have hS : ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ T * G ^ 2 :=
-    sum_sq_le_of_le (fun t => norm_nonneg (g t)) hg T
-  have hle := hRrange u hu
-  have hgap : (R u - R (x 0)) / η ≤ D ^ 2 / η := by gcongr
-  have h2η : (0 : ℝ) ≤ 2 * η := mul_nonneg (by norm_num) hηpos.le
-  have hmul : 2 * η * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ 2 * η * (T * G ^ 2) :=
-    mul_le_mul_of_nonneg_left hS h2η
-  have hcomb : ∑ t ∈ Finset.range T, g t (x t - u) ≤
-      2 * η * (T * G ^ 2) + D ^ 2 / η := by
-    linarith [hmain, hgap, hmul]
-  subst hη
-  have hs2 : Real.sqrt (2 * T) ^ 2 = 2 * T := Real.sq_sqrt h2T.le
-  have hsne : Real.sqrt (2 * T) ≠ 0 := ne_of_gt hspos
-  have hGne : G ≠ 0 := ne_of_gt hG
-  have hDne : D ≠ 0 := ne_of_gt hD
-  have hfin : 2 * (D / (G * Real.sqrt (2 * T))) * (T * G ^ 2) +
-      D ^ 2 / (D / (G * Real.sqrt (2 * T))) ≤
-      2 * D * G * Real.sqrt (2 * T) := by
-    have f1 : 2 * (D / (G * Real.sqrt (2 * T))) * (T * G ^ 2) =
-        D * G * Real.sqrt (2 * T) := by
-      have e2a : 2 * (D / (G * Real.sqrt (2 * T))) * (T * G ^ 2) =
-          2 * D * T * G / Real.sqrt (2 * T) := by
-        field_simp
-      have e2b : 2 * D * T * G / Real.sqrt (2 * T) = D * G * Real.sqrt (2 * T) := by
-        rw [div_eq_iff hsne]
-        have e : D * G * Real.sqrt (2 * T) * Real.sqrt (2 * T) =
-            D * G * (Real.sqrt (2 * T) ^ 2) := by
-          ring
-        rw [e, hs2]
-        ring
-      rw [e2a, e2b]
-    have f2 : D ^ 2 / (D / (G * Real.sqrt (2 * T))) = D * G * Real.sqrt (2 * T) := by
-      field_simp
-    linarith [f1, f2]
-  linarith [hcomb, hfin]
+  have h2T : (0 : ℝ) < 2 * T := mul_pos two_pos (Nat.cast_pos.mpr hT)
+  refine (le_of_tuned_step hD hG (Real.sqrt_pos.mpr h2T) zero_le_two (hRrange u hu) hη
+    (fun t => norm_nonneg (g t)) hg fun hη0 =>
+      (rftl_regret_le_hazan hη0 hR h hu T).trans_eq (add_comm _ _)).trans_eq ?_
+  rw [← mul_div_assoc, Real.div_sqrt]
+  ring
 
 /-- Telescoping of the derivative selection along a lazy sequence: when the
 selection at the next lazy point is the selection at the current one minus
@@ -621,48 +542,14 @@ theorem lazyOGD_regret_le_hazan {K : Set E} {η D G : ℝ} {g : ℕ → E} {x : 
     {u : E} (hu : u ∈ K) (huD : ‖u - x0‖ ≤ D) (hg : ∀ t, ‖g t‖ ≤ G)
     (hD : 0 < D) (hG : 0 < G) (T : ℕ) (hT : 0 < T) (hη : η = D / (G * Real.sqrt T)) :
     ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫_ℝ ≤ 2 * G * D * Real.sqrt T := by
-  have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr hT
-  have hspos : (0 : ℝ) < Real.sqrt T := Real.sqrt_pos.mpr hTpos
-  have hηpos : 0 < η := by
-    rw [hη]
-    exact div_pos hD (mul_pos hG hspos)
-  have hmain := lazyOGD_regret_le hηpos hK h hu T
-  have hS : ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ T * G ^ 2 :=
-    sum_sq_le_of_le (fun t => norm_nonneg (g t)) hg T
-  have hle : ‖u - x0‖ ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ (norm_nonneg _) huD 2
-  have hgap : ‖u - x0‖ ^ 2 / (2 * η) ≤ D ^ 2 / (2 * η) := by gcongr
-  have hmul : η / 2 * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ η / 2 * (T * G ^ 2) :=
-    mul_le_mul_of_nonneg_left hS (div_nonneg hηpos.le (by norm_num))
-  have hcomb : ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫_ℝ ≤
-      D ^ 2 / (2 * η) + η / 2 * (T * G ^ 2) := by
-    linarith [hmain, hgap, hmul]
-  subst hη
-  have hs2 : Real.sqrt T ^ 2 = T := Real.sq_sqrt hTpos.le
-  have hsne : Real.sqrt T ≠ 0 := ne_of_gt hspos
-  have hGne : G ≠ 0 := ne_of_gt hG
-  have hDne : D ≠ 0 := ne_of_gt hD
-  have hfin : D ^ 2 / (2 * (D / (G * Real.sqrt T))) +
-      D / (G * Real.sqrt T) / 2 * (T * G ^ 2) ≤
-      2 * G * D * Real.sqrt T := by
-    have f1 : D ^ 2 / (2 * (D / (G * Real.sqrt T))) = G * D * Real.sqrt T / 2 := by
-      field_simp
-    have f2 : D / (G * Real.sqrt T) / 2 * (T * G ^ 2) = G * D * Real.sqrt T / 2 := by
-      have e2a : D / (G * Real.sqrt T) / 2 * (T * G ^ 2) =
-          D * G * T / (2 * Real.sqrt T) := by
-        field_simp
-      have e2b : D * G * T / (2 * Real.sqrt T) = G * D * Real.sqrt T / 2 := by
-        have h2s : (0 : ℝ) < 2 * Real.sqrt T := mul_pos (by norm_num) hspos
-        rw [div_eq_iff (ne_of_gt h2s)]
-        have e : G * D * Real.sqrt T / 2 * (2 * Real.sqrt T) =
-            G * D * (Real.sqrt T ^ 2) := by
-          ring
-        rw [e, hs2]
-        ring
-      rw [e2a, e2b]
-    have hnn : (0 : ℝ) ≤ G * D * Real.sqrt T / 2 :=
-      div_nonneg (mul_nonneg (mul_nonneg hG.le hD.le) hspos.le) (by norm_num)
-    linarith [f1, f2, hnn]
-  linarith [hcomb, hfin]
+  have hspos : 0 < Real.sqrt T := Real.sqrt_pos.mpr (Nat.cast_pos.mpr hT)
+  have hle : ‖u - x0‖ ^ 2 / 2 ≤ D ^ 2 :=
+    (half_le_self (sq_nonneg _)).trans (pow_le_pow_left₀ (norm_nonneg _) huD 2)
+  refine (le_of_tuned_step (c := 1 / 2) hD hG hspos (by norm_num) hle hη
+    (fun t => norm_nonneg (g t)) hg fun hη0 =>
+      (lazyOGD_regret_le hη0 hK h hu T).trans_eq (by ring)).trans ?_
+  rw [Real.div_sqrt]
+  nlinarith [mul_pos (mul_pos hD hG) hspos]
 
 end Euclidean
 
