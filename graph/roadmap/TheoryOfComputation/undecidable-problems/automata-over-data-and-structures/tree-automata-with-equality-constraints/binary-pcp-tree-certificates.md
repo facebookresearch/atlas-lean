@@ -1,6 +1,6 @@
 # Tree certificates for binary Post correspondence
 
-Let $P$ be a finite list of [dominoes](../../post-correspondence-problem/domino.md) $(u_i,v_i)$ over $\{a,b\}$. The ranked alphabet has a constant $0$, unary symbols $a,b$ and a ternary symbol $h$. For a word $w=c_1\cdots c_k$, write $w(x)=c_1(\cdots c_k(x)\cdots)$, with $\varepsilon(x)=x$ for the empty word.
+Let $P$ be a finite list of [dominoes](../../post-correspondence-problem/domino.md) $(u_i,v_i)$ over $\{a,b\}$. The [ranked alphabet](../../../omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md) has a constant $0$, unary symbols $a,b$ and a ternary symbol $h$. For a word $w=c_1\cdots c_k$, write $w(x)=c_1(\cdots c_k(x)\cdots)$, with $\varepsilon(x)=x$ for the empty word.
 
 A chain for $P$ is a ground term of one of the following forms:
 
@@ -14,15 +14,6 @@ t|_{1\,1^{|u_i|}}=t|_{21},\qquad t|_{3\,1^{|v_i|}}=t|_{23}.
 $$
 
 A *certificate* is a chain of the second form whose root also satisfies $t|_1=t|_3$. The base term alone is not a certificate.
-
-## Depends on
-
-- [Domino (Post correspondence problem)](../../post-correspondence-problem/domino.md)
-- [Ranked alphabets and ground terms](../../../omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
