@@ -9,14 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.MaximumSubforestDefs
-import CSLibExt.Complexity.KeyTheorems.OWFImpliesPNeNP
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Combinatorics.Hall.Finite
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Data.List.Perm.Subperm
@@ -31,10 +26,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.MaximumSubforest
 
 open SimpleGraph
 open Cslib.Complexity.Karp (edgeGraph)
-open InducedSubgraphWithPropertyPi (SimpleEdgeList)
-open BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MinimumEquivalentDigraph (length_encode_list_le)
+open BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 
 private abbrev Edges := List (ℕ × ℕ)
 private abbrev State (m n : ℕ) := (Fin m × Fin m) × (Fin n × Fin n)
@@ -334,8 +328,13 @@ private theorem excludes_complete (hT : (edgeGraph m A).IsTree) (hG : (edgeGraph
 
 /-! ## Checking the input trees and the retained edges -/
 
+/-- The endpoints of `e` are distinct and below `n`, and the reverse edge is absent from `E`.
+This is the per-edge clause of `InducedSubgraphWithPropertyPi.SimpleEdgeList` in `WellFormed`. -/
+private def ValidEdge (n : ℕ) (E : Edges) (e : ℕ × ℕ) : Prop :=
+  e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E
+
 -- The indices of a simple list enumerate the undirected edges bijectively.
-private theorem tree_card (hs : SimpleEdgeList n A) :
+private theorem tree_card (hs : A.Nodup ∧ ∀ e ∈ A, ValidEdge n A e) :
     (edgeGraph n A).IsTree ↔ (edgeGraph n A).Connected ∧ A.length + 1 = n := by
   have he (i : Fin A.length) := hs.2 _ (A.get_mem i)
   let u (i : Fin A.length) : Fin n := ⟨(A.get i).1, (he i).1⟩
@@ -371,12 +370,12 @@ private theorem tree_card (hs : SimpleEdgeList n A) :
 -- R lists (vertex, rank) pairs. Every vertex other than 0 must have a lower-ranked
 -- neighbor. Enumerating by edge count avoids a loop up to an unchecked binary input.
 private def RankedTree (n : ℕ) (E R : Edges) : Prop :=
-  SimpleEdgeList n E ∧ E.length + 1 = n ∧
+  (E.Nodup ∧ ∀ e ∈ E, ValidEdge n E e) ∧ E.length + 1 = n ∧
     (∀ x ∈ List.range (E.length + 1), ∃ a ∈ R, a.1 = x) ∧
     ∀ a ∈ R, a.1 < n ∧ (a.1 = 0 ∨ ∃ d ∈ R, d.2 < a.2 ∧ Forward E (a.1, a.1) d.1)
 
 private theorem tree_sound {R : Edges} (h : RankedTree n A R) :
-    SimpleEdgeList n A ∧ (edgeGraph n A).IsTree := by
+    (edgeGraph n A).IsTree := by
   obtain ⟨hs, he, hc, hr⟩ := h
   rw [he] at hc
   let r : Fin n := ⟨0, by omega⟩
@@ -396,13 +395,14 @@ private theorem tree_sound {R : Edges} (h : RankedTree n A R) :
       have had : z ∈ Children (edgeGraph n A) (y, y) := forward_iff.mp hfor
       exact had.1.reachable.trans (ih d hd (by omega) z rfl)
   have : Nonempty (Fin n) := ⟨r⟩
-  exact ⟨hs, (tree_card hs).mpr ⟨⟨fun x y => (reach x).trans (reach y).symm⟩, he⟩⟩
+  exact (tree_card hs).mpr ⟨⟨fun x y => (reach x).trans (reach y).symm⟩, he⟩
 
 private def SmallPairs (b : ℕ) (R : Edges) : Prop :=
   R.length ≤ b ∧ ∀ a ∈ R, a.1 ≤ b ∧ a.2 ≤ b
 
-private theorem tree_complete (hs : SimpleEdgeList n A) (ht : (edgeGraph n A).IsTree)
-    {b : ℕ} (hb : n ≤ b) : ∃ R, RankedTree n A R ∧ SmallPairs b R := by
+private theorem tree_complete (hs : A.Nodup ∧ ∀ e ∈ A, ValidEdge n A e)
+    (ht : (edgeGraph n A).IsTree) {b : ℕ} (hb : n ≤ b) :
+    ∃ R, RankedTree n A R ∧ SmallPairs b R := by
   have he := ((tree_card hs).mp ht).2
   let r : Fin n := ⟨0, by omega⟩
   let a (x : Fin n) := (x.val, (edgeGraph n A).dist r x)
@@ -439,168 +439,20 @@ private def Accept (i : MaximumSubforestInstance) (c : Cert) : Prop :=
 private theorem sound {i : MaximumSubforestInstance} {c : Cert} (h : Accept i c) :
     WellFormed i ∧ MaximumSubforestFeasible i := by
   obtain ⟨hr, hk, hd, hs, hl, hc⟩ := h
-  obtain ⟨he, ht⟩ := tree_sound hr
   obtain ⟨E, hp, hsub⟩ := hd.subperm (fun e h => hs e h)
-  refine ⟨⟨he, ht, fun t h => ?_, hk⟩, E, hsub, by rw [hp.length_eq]; exact le_of_not_gt hl,
-    fun t h => ?_⟩
-  · obtain ⟨a, _, ha, -⟩ := hc t h
-    exact tree_sound ha
-  · obtain ⟨a, _, ha, ho⟩ := hc t h
-    rw [hr.2.1] at ho
-    have eq : edgeGraph i.1 E = edgeGraph i.1 c.1 := by
-      ext x y
-      simp only [edgeGraph, fromRel_adj, hp.mem_iff]
-    rw [eq]
-    exact excludes_sound (tree_sound ha).2 ho
-
-/-! ## Polynomial time on canonical encodings -/
-
-section Tests
-
-open PolyRaw (fst snd const pair)
-
-variable {X Y : Type} [encX : BitstringEncoding X] [encY : BitstringEncoding Y]
-
-open Classical in
-private def Tests (P : X → Prop) : Prop := PolyRaw fun x => decide (P x)
-
-private theorem Tests.conj {P Q : X → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests fun x => P x ∧ Q x :=
-  (PolyRaw.boolOp Bool.and hp hq).congr fun _ => by rw [Bool.eq_iff_iff]; simp
-
-private theorem Tests.disj {P Q : X → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests fun x => P x ∨ Q x :=
-  (PolyRaw.boolOp Bool.or hp hq).congr fun _ => by rw [Bool.eq_iff_iff]; simp
-
-private theorem Tests.neg {P : X → Prop} (hp : Tests P) : Tests fun x => ¬ P x :=
-  (PolyRaw.boolOp (fun b _ => !b) hp (const false)).congr fun _ => by simp
-
-private theorem Tests.imp {P Q : X → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests fun x => P x → Q x := by
-  simpa only [imp_iff_not_or] using hp.neg.disj hq
-
-private theorem Tests.lt {a b : X → ℕ} (ha : PolyRaw a) (hb : PolyRaw b) :
-    Tests fun x => a x < b x :=
-  ((ha.pair hb).comp PolyRaw.natLt).congr fun _ => by rw [Bool.eq_iff_iff]; simp
-
-private theorem Tests.eq {a b : X → Y} (ha : PolyRaw a) (hb : PolyRaw b) :
-    Tests fun x => a x = b x := by
-  classical
-  obtain ⟨f, hf, hfa⟩ := ha
-  obtain ⟨g, hg, hgb⟩ := hb
-  have he := (polyPair hf hg).comp Complexity.KeyTheorems.OWFImpliesPNeNP.polyListEq
-  refine ⟨_, polyBit he, fun x => ?_⟩
-  have inj : Function.Injective (bitEncode (α := Y)) := by
-    intro y z h
-    simpa using congrArg (bitDecode (α := Y)) h
-  simp only [Function.comp_apply, hfa, hgb, PolyRaw.encode_bool, inj.eq_iff]
-
-private theorem Tests.all {l : X → List Y} {P : X → Y → Prop} (hl : PolyRaw l)
-    (hp : Tests fun z : X × Y => P z.1 z.2) : Tests fun x => ∀ y ∈ l x, P x y := by
-  classical
-  let w (x : X) (y : Y) := if decide (P x y) then ([] : List Bool) else [true]
-  have hw := PolyRaw.listFlatMap (f := w) hl (PolyRaw.ite hp (const []) (const [true]))
-  refine PolyRaw.congr (((hw.comp PolyRaw.length).pair (const 0)).comp PolyRaw.natEq) ?_
-  intro x
-  rw [Bool.eq_iff_iff]
-  simp only [decide_eq_true_eq, List.length_eq_zero_iff, List.flatMap_eq_nil_iff]
-  simp [w]
-
-private theorem Tests.some {l : X → List Y} {P : X → Y → Prop} (hl : PolyRaw l)
-    (hp : Tests fun z : X × Y => P z.1 z.2) : Tests fun x => ∃ y ∈ l x, P x y := by
-  simpa using (Tests.all (P := fun x y => ¬ P x y) hl hp.neg).neg
-
-private theorem Tests.mem {l : X → List Y} {a : X → Y} (ha : PolyRaw a) (hl : PolyRaw l) :
-    Tests fun x => a x ∈ l x := by
-  simpa using Tests.some (P := fun x y => y = a x) hl (.eq snd (fst.comp ha))
-
-private theorem Tests.nats {l : X → List ℕ} (hl : PolyRaw l) : Tests fun x => (l x).Nodup := by
-  obtain ⟨f, hf, he⟩ := hl
-  refine ⟨_, polyBit (BanksWinner.polyNodupRaw true hf), fun x => ?_⟩
-  rw [he, BanksWinner.nodupRaw_nat (bitDecode_bitEncode _), PolyRaw.encode_bool]
-  rw [List.cons.injEq, Bool.eq_iff_iff]
-  simp
-
-private theorem Tests.edges {l : X → Edges} (hl : PolyRaw l) : Tests fun x => (l x).Nodup := by
-  obtain ⟨f, hf, he⟩ := hl
-  refine ⟨_, polyBit (BanksWinner.polyNodupRaw false hf), fun x => ?_⟩
-  rw [he, BanksWinner.nodupRaw_pair (bitDecode_bitEncode _), PolyRaw.encode_bool]
-  rw [List.cons.injEq, Bool.eq_iff_iff]
-  simp
-
-private theorem vertices {E : X → Edges} (he : PolyRaw E) :
-    PolyRaw fun x => List.range ((E x).length + 1) :=
-  (PolyRaw.cons (const (0, 0)) he).comp PolyRaw.rangeLength
-
-private theorem Tests.forward {E : X → Edges} {p : X → ℕ × ℕ} {u : X → ℕ}
-    (he : PolyRaw E) (hp : PolyRaw p) (hu : PolyRaw u) : Tests fun x => Forward (E x) (p x) (u x) :=
-  .conj (.neg (.eq hu (hp.comp fst))) (.conj (.neg (.eq (hp.comp snd) hu))
-    (.disj (.mem ((hp.comp snd).pair hu) he) (.mem (hu.pair (hp.comp snd)) he)))
-
-private theorem Tests.simple {v : X → ℕ} {E : X → Edges} (hv : PolyRaw v) (he : PolyRaw E) :
-    Tests fun x => SimpleEdgeList (v x) (E x) := by
-  unfold SimpleEdgeList
-  refine .conj (.edges he) (.all he ?_)
-  exact .conj (.lt (snd.comp fst) (fst.comp hv)) (.conj (.lt (snd.comp snd) (fst.comp hv))
-    (.conj (.neg (.eq (snd.comp fst) (snd.comp snd)))
-      (.neg (.mem (pair (snd.comp snd) (snd.comp fst)) (fst.comp he)))))
-
-private theorem Tests.ranked {v : X → ℕ} {E R : X → Edges}
-    (hv : PolyRaw v) (he : PolyRaw E) (hr : PolyRaw R) :
-    Tests fun x => RankedTree (v x) (E x) (R x) := by
-  unfold RankedTree
-  refine .conj (.simple hv he) (.conj (.eq ((he.comp PolyRaw.length).comp PolyRaw.succ) hv)
-    (.conj (.all (vertices he) (.some (fst.comp hr) (.eq (snd.comp fst) (fst.comp snd))))
-      (.all hr (.conj (.lt (snd.comp fst) (fst.comp hv))
-        (.disj (.eq (snd.comp fst) (const 0)) (.some (fst.comp hr) ?_))))))
-  exact .conj (.lt (snd.comp snd) (fst.comp (snd.comp snd)))
-    (.forward (fst.comp (fst.comp he))
-      (fst.comp (pair (snd.comp fst) (snd.comp fst))) (snd.comp fst))
-
-private theorem keys {d : X → Table} (hd : PolyRaw d) : PolyRaw fun x => (d x).map Prod.fst :=
-  PolyRaw.listMap (f := fun _ a => a.1) hd (snd.comp fst)
-
-private theorem Tests.row {v : X → ℕ} {E L : X → Edges} {U : X → List ℕ}
-    {d : X → Table} {a : X → Row} (hv : PolyRaw v) (he : PolyRaw E) (hl : PolyRaw L)
-    (hu : PolyRaw U) (hd : PolyRaw d) (ha : PolyRaw a) :
-    Tests fun z => Obstructs (v z) (E z) (L z) (U z) (d z) (a z) := by
-  have hs := (ha.comp snd).comp fst
-  have hn := (ha.comp snd).comp snd
-  have hp := (ha.comp fst).comp fst
-  have hq := (ha.comp fst).comp snd
-  unfold Obstructs
-  refine .conj (.nats hs) (.conj (.lt (hn.comp PolyRaw.length) (hs.comp PolyRaw.length))
-    (.all hs (.conj (.lt snd (fst.comp hv))
-      (.conj (.forward (fst.comp he) (fst.comp hp) snd) (.all (fst.comp hu) ?_)))))
-  refine .imp (.forward (fst.comp (fst.comp hl)) (fst.comp (fst.comp hq)) snd)
-    (.disj (.mem snd (fst.comp (fst.comp hn))) (.mem ?_ (fst.comp (fst.comp (keys hd)))))
-  exact pair (pair (fst.comp (fst.comp (hp.comp snd))) (fst.comp snd))
-    (pair (fst.comp (fst.comp (hq.comp snd))) snd)
-
-private theorem Tests.excludes {v : X → ℕ} {E L : X → Edges} {U : X → List ℕ}
-    {d : X → Table} (hv : PolyRaw v) (he : PolyRaw E) (hl : PolyRaw L)
-    (hu : PolyRaw U) (hd : PolyRaw d) :
-    Tests fun z => Excludes (v z) (E z) (L z) (U z) (d z) := by
-  unfold Excludes
-  exact .conj (.all hu (.mem (pair (const (0, 0)) (pair snd snd)) (fst.comp (keys hd))))
-    (.all hd (.row (fst.comp hv) (fst.comp he) (fst.comp hl) (fst.comp hu) (fst.comp hd) snd))
-
-private theorem tests_accept : Tests fun z : MaximumSubforestInstance × Cert => Accept z.1 z.2 := by
-  unfold Accept
-  have he : PolyRaw fun z : MaximumSubforestInstance × Cert => z.1.2.1 := fst.comp (snd.comp fst)
-  have hk : PolyRaw fun z : MaximumSubforestInstance × Cert => z.1.2.2.2 :=
-    fst.comp (snd.comp (snd.comp snd))
-  have hl : PolyRaw fun z : MaximumSubforestInstance × Cert => z.2.1 := snd.comp fst
-  refine .conj (.ranked (fst.comp fst) he (snd.comp (snd.comp fst))) (.conj (.lt (const 0) hk)
-    (.conj (.edges hl) (.conj (.all hl (.mem snd (fst.comp he)))
-      (.conj (.neg (.lt (hl.comp PolyRaw.length) hk))
-        (.all (fst.comp (snd.comp (snd.comp fst)))
-          (.some (fst.comp (snd.comp (snd.comp snd))) ?_))))))
-  exact .conj (.ranked (fst.comp (snd.comp fst)) (fst.comp (snd.comp snd)) (snd.comp fst))
-    (.excludes (fst.comp (snd.comp fst)) (fst.comp (snd.comp snd)) (fst.comp (fst.comp hl))
-      (fst.comp (fst.comp (vertices he))) (snd.comp snd))
-
-end Tests
+  have trees (t) (h : t ∈ i.2.2.1) :
+      (t.2.Nodup ∧ ∀ e ∈ t.2, ValidEdge t.1 t.2 e) ∧ (edgeGraph t.1 t.2).IsTree := by
+    obtain ⟨a, _, ha, -⟩ := hc t h
+    exact ⟨ha.1, tree_sound ha⟩
+  have hw := And.intro hr.1 (And.intro (tree_sound hr) (And.intro trees hk))
+  refine ⟨hw, E, hsub, by rw [hp.length_eq]; exact le_of_not_gt hl, fun t h => ?_⟩
+  obtain ⟨a, _, ha, ho⟩ := hc t h
+  rw [hr.2.1] at ho
+  have eq : edgeGraph i.1 E = edgeGraph i.1 c.1 := by
+    ext x y
+    simp only [edgeGraph, fromRel_adj, hp.mem_iff]
+  rw [eq]
+  exact excludes_sound (tree_sound ha) ho
 
 /-! ## Polynomial certificate size -/
 
@@ -608,26 +460,27 @@ private def SmallCert (b : ℕ) (c : Cert) : Prop :=
   SmallPairs b c.1 ∧ SmallPairs b c.2.1 ∧ c.2.2.length ≤ b ∧
   ∀ a ∈ c.2.2, SmallPairs b a.1 ∧ a.2.length ≤ b * b * (b * b) ∧ ∀ t ∈ a.2, SmallRow b t
 
--- Use one more than the input length for b, even for noncanonical encodings.
-private theorem complete {i : MaximumSubforestInstance} {x : List Bool}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hf : MaximumSubforestFeasible i) :
-    ∃ c, Accept i c ∧ SmallCert (x.length + 1) c := by
+-- The typed verifier handles noncanonical inputs, so it suffices to bound the certificate
+-- in terms of the canonical encoding of the instance.
+private theorem complete {i : MaximumSubforestInstance} (hw : WellFormed i)
+    (hf : MaximumSubforestFeasible i) :
+    ∃ c, Accept i c ∧ SmallCert ((bitEncode i).length + 1) c := by
   obtain ⟨n, E, H, k⟩ := i
+  change (E.Nodup ∧ ∀ e ∈ E, ValidEdge n E e) ∧ (edgeGraph n E).IsTree ∧
+    (∀ t ∈ H, (t.2.Nodup ∧ ∀ e ∈ t.2, ValidEdge t.1 t.2 e) ∧ (edgeGraph t.1 t.2).IsTree) ∧
+    0 < k at hw
   obtain ⟨hs, ht, hh, hk⟩ := hw
   obtain ⟨L, hL, hK, hfree⟩ := hf
-  let b := x.length + 1
-  have hE : E.length ≤ x.length := decoded_middle_list_length_le hx
-  have hn : n ≤ b := ((tree_card hs).mp ht).2.ge.trans (Nat.succ_le_succ hE)
-  have hc := (decode_pair_fields (decode_pair_fields hx).2).2
-  have hH := (decode_pair_fields hc).1
-  have hsize : (firstFrame (afterFrame (afterFrame x))).length ≤ x.length := by
-    have := length_frames (afterFrame (afterFrame x))
-    have h₁ := length_afterFrame_le (afterFrame x)
-    have h₂ := length_afterFrame_le x
+  let b := (bitEncode (n, E, H, k)).length + 1
+  have hsize : E.length + (bitEncode H).length < b := by
+    have := length_le_length_bitEncode E
+    simp only [b, length_bitEncode_prod]
     omega
-  have hlen : H.length ≤ b := (decoded_list_length_le hH).trans (hsize.trans (Nat.le_succ _))
-  have hsum := sum_le_of_decode (fun t : ℕ × Edges => t.2.length)
-    (fun _ _ => decoded_snd_list_length_le) hH
+  have hE : E.length < b := lt_of_le_of_lt (Nat.le_add_right _ _) hsize
+  have hn : n ≤ b := ((tree_card hs).mp ht).2.ge.trans hE
+  have hlen : H.length ≤ b := by
+    have := length_le_length_bitEncode H
+    omega
   have hG : (edgeGraph n L).IsAcyclic := by
     apply IsAcyclic.anti _ ht.isAcyclic
     intro u v ha
@@ -638,9 +491,12 @@ private theorem complete {i : MaximumSubforestInstance} {x : List Bool}
       (RankedTree t.val.1 t.val.2 a.1 ∧ Excludes t.val.1 t.val.2 L (List.range n) a.2) ∧
       SmallPairs b a.1 ∧ a.2.length ≤ b * b * (b * b) ∧ ∀ z ∈ a.2, SmallRow b z := by
     obtain ⟨h₁, h₂⟩ := hh t.val t.property
-    have hle : t.val.2.length ≤ x.length := (List.le_sum_of_mem
-      (List.mem_map_of_mem t.property)).trans (hsum.trans hsize)
-    have hm : t.val.1 ≤ b := ((tree_card h₁).mp h₂).2 ▸ Nat.succ_le_succ hle
+    have hm : t.val.1 ≤ b := by
+      have hmem := length_bitEncode_le_of_mem t.property
+      rw [length_bitEncode_prod] at hmem
+      have := length_le_length_bitEncode t.val.2
+      have := ((tree_card h₁).mp h₂).2
+      omega
     obtain ⟨P, hp, hps⟩ := tree_complete h₁ h₂ hm
     obtain ⟨D, hd, hds⟩ := excludes_complete h₂ hG (hfree _ t.property) hm hn
     exact ⟨(P, D), ⟨hp, hd⟩, hps, hds⟩
@@ -650,7 +506,7 @@ private theorem complete {i : MaximumSubforestInstance} {x : List Bool}
   · intro t ht'
     rw [hR.2.1]
     exact ⟨_, List.mem_map_of_mem (List.mem_attach H ⟨t, ht'⟩), hpass ⟨t, ht'⟩⟩
-  · exact hL.length_le.trans (hE.trans (Nat.le_succ _))
+  · exact hL.length_le.trans hE.le
   · intro a ha
     obtain ⟨hu, hv, -⟩ := hs.2 a (hL.subset ha)
     exact ⟨hu.le.trans hn, hv.le.trans hn⟩
@@ -659,7 +515,7 @@ private theorem complete {i : MaximumSubforestInstance} {x : List Bool}
 
 private noncomputable def limit : Polynomial ℕ :=
   let b := Polynomial.X + 1
-  let pairs := b * (Polynomial.C 4 * b + Polynomial.C 2 * b + Polynomial.C 3)
+  let pairs := b * (Polynomial.C 2 * (Polynomial.C 2 * b + b + 1) + 1)
   let names := b * (Polynomial.C 2 * b + 1)
   let row := Polynomial.C 18 * b + Polynomial.C 10 + Polynomial.C 3 * names
   let table := b * b * (b * b) * (Polynomial.C 2 * row + 1)
@@ -669,17 +525,24 @@ private noncomputable def limit : Polynomial ℕ :=
 private theorem length_bound {l : ℕ} {c : Cert} (h : SmallCert (l + 1) c) :
     (bitEncode c).length ≤ limit.eval l := by
   let b := l + 1
-  let pairs := b * (4 * b + 2 * b + 3)
+  let pairs := b * (2 * (2 * b + b + 1) + 1)
   let names := b * (2 * b + 1)
   let row := 18 * b + 10 + 3 * names
   let table := b * b * (b * b) * (2 * row + 1)
   let entry := 2 * pairs + 1 + table
-  have sm {u : ℕ} (hu : u ≤ b) : u.size ≤ b := Nat.size_le.mpr (hu.trans_lt Nat.lt_two_pow_self)
-  have hp {E : Edges} (he : SmallPairs b E) : (bitEncode E).length ≤ pairs :=
-    (ConjunctiveBooleanQuery.length_encode_pairs_le E b b (fun a ha =>
-      ⟨sm (he.2 a ha).1, sm (he.2 a ha).2⟩)).trans (Nat.mul_le_mul_right _ he.1)
-  have hn {S : List ℕ} (hs : S.length ≤ b ∧ ∀ x ∈ S, x ≤ b) : (bitEncode S).length ≤ names :=
-    (list_nat_encode_length_le S b (fun x hx => sm (hs.2 x hx))).trans (Nat.mul_le_mul_right _ hs.1)
+  have sm {u : ℕ} (hu : u ≤ b) : u.size ≤ b := (size_le_self u).trans hu
+  have hp {E : Edges} (he : SmallPairs b E) : (bitEncode E).length ≤ pairs := by
+    refine (length_bitEncode_list_le (l := E) (m := 2 * b + b + 1) ?_).trans
+      (Nat.mul_le_mul_right _ he.1)
+    intro a ha
+    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+    exact Nat.succ_le_succ (Nat.add_le_add (Nat.mul_le_mul_left _ (sm (he.2 a ha).1))
+      (sm (he.2 a ha).2))
+  have hn {S : List ℕ} (hs : S.length ≤ b ∧ ∀ x ∈ S, x ≤ b) : (bitEncode S).length ≤ names := by
+    refine (length_bitEncode_list_le (l := S) (m := b) ?_).trans (Nat.mul_le_mul_right _ hs.1)
+    intro x hx
+    rw [BinaryNatEncoding.length_bitEncode]
+    exact sm (hs.2 x hx)
   have hr (a : Row) (ha : SmallRow b a) : (bitEncode a).length ≤ row := by
     have h₁ := sm ha.1.1
     have h₂ := sm ha.1.2
@@ -687,66 +550,53 @@ private theorem length_bound {l : ℕ} {c : Cert} (h : SmallCert (l + 1) c) :
     have h₄ := sm ha.2.1.2
     have hS := hn ha.2.2.1
     have hN := hn ha.2.2.2
-    rw [PolyRaw.encode_prod a, PolyRaw.encode_prod a.1, PolyRaw.encode_prod a.2]
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length]
+    rw [length_bitEncode_prod a, length_bitEncode_prod a.1, length_bitEncode_prod a.2,
+      BinaryNatEncoding.bitEncode_pair_nat_length, BinaryNatEncoding.bitEncode_pair_nat_length]
     unfold row
     omega
   have he (a : Edges × Table) (ha : a ∈ c.2.2) : (bitEncode a).length ≤ entry := by
     obtain ⟨hP, hL, hD⟩ := h.2.2.2 a ha
     have hR := hp hP
     have hT : (bitEncode a.2).length ≤ table :=
-      (length_encode_list_le a.2 row (fun t ht => hr t (hD t ht))).trans (Nat.mul_le_mul_right _ hL)
-    rw [PolyRaw.encode_prod a, List.length_append, length_delimit]
+      (length_bitEncode_list_le (l := a.2) fun t ht => hr t (hD t ht)).trans
+        (Nat.mul_le_mul_right _ hL)
+    rw [length_bitEncode_prod a]
     exact Nat.add_le_add (Nat.succ_le_succ (Nat.mul_le_mul_left _ hR)) hT
-  have hL := (length_encode_list_le c.2.2 entry he).trans (Nat.mul_le_mul_right _ h.2.2.1)
+  have hL := (length_bitEncode_list_le he).trans (Nat.mul_le_mul_right _ h.2.2.1)
   have h₁ := hp h.1
   have h₂ := hp h.2.1
-  rw [PolyRaw.encode_prod c, PolyRaw.encode_prod c.2]
-  simp only [List.length_append, length_delimit, limit, Polynomial.eval_add, Polynomial.eval_mul,
-    Polynomial.eval_C, Polynomial.eval_one, Polynomial.eval_X]
+  rw [length_bitEncode_prod c, length_bitEncode_prod c.2]
+  simp only [limit, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+    Polynomial.eval_one, Polynomial.eval_X]
   exact Nat.add_le_add (Nat.succ_le_succ (Nat.mul_le_mul_left _ h₁))
     (Nat.add_le_add (Nat.succ_le_succ (Nat.mul_le_mul_left _ h₂)) hL)
 
-/-! ## Verification on arbitrary bit strings -/
+/-! ## Polynomial-time verification -/
 
 open Classical in
-private noncomputable def verify (z : List Bool × List Bool) : Bool :=
-  (bitDecode (α := MaximumSubforestInstance × Cert) (delimit z.1 ++ z.2)).elim false
-    (fun p => decide (Accept p.1 p.2))
-
-private theorem poly_verify : IsPolyTime verify := by
-  classical
-  have pack : PolyRaw fun z : List Bool × List Bool => delimit z.1 ++ z.2 :=
-    (PolyRaw.fst.comp (PolyRaw.of_bits polyDelimit)).append PolyRaw.snd
-  refine pack.isPolyTime.comp (PolyRaw.decodeElim
-    (g := fun z : MaximumSubforestInstance × Cert => decide (Accept z.1 z.2))
-    ?_ ?_ tests_accept false)
-  · repeat first | exact polyCanonical_nat | apply polyCanonical_prod | apply polyCanonical_list
-  · repeat first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
-
-private theorem verify_iff (x w : List Bool) : verify (x, w) = true ↔
-    ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ Accept i c := by
-  unfold verify
-  rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-  cases hx : bitDecode (α := MaximumSubforestInstance) x <;>
-    cases hw : bitDecode (α := Cert) w <;> simp [hx, hw]
+private theorem polyRaw_accept :
+    PolyRaw fun z : MaximumSubforestInstance × Cert => decide (Accept z.1 z.2) := by
+  simp only [Accept, RankedTree, ValidEdge, Excludes, Obstructs, Forward, ne_eq,
+    ← List.dedup_eq_self, List.range_succ, List.decide_forall_mem, List.decide_exists_mem,
+    Bool.decide_and, Bool.decide_or, decide_not]
+  -- Expand the implication in an obstruction only after converting bounded quantifiers.
+  simp only [Decidable.imp_iff_not_or, Bool.decide_or, Bool.decide_and, decide_not]
+  fun_prop
 
 /-- **MAXIMUM SUBFOREST belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem maximumSubforest_mem_NP :
     maximumSubforestDec ∈ Cslib.Complexity.NP := by
-  refine ⟨limit, verify, poly_verify, fun x => ?_⟩
-  constructor
-  · intro h
-    cases hx : bitDecode (α := MaximumSubforestInstance) x with
-    | none => simp [maximumSubforestDec, hx] at h
-    | some i =>
-      simp only [maximumSubforestDec, hx, decide_eq_true_eq] at h
-      obtain ⟨c, hc, hs⟩ := complete hx h.1 h.2
-      exact ⟨bitEncode c, length_bound hs,
-        (verify_iff _ _).mpr ⟨i, c, hx, bitDecode_bitEncode _, hc⟩⟩
-  · rintro ⟨w, -, hw⟩
-    obtain ⟨i, c, hx, -, hc⟩ := (verify_iff _ _).mp hw
-    simpa [maximumSubforestDec, hx] using sound hc
+  classical
+  refine mem_NP_of_polyRaw (α := MaximumSubforestInstance) (β := Cert) ?_ ?_ ?_ ?_
+    (P := fun i => WellFormed i ∧ MaximumSubforestFeasible i) (fun x => ?_) polyRaw_accept
+    (fun _ _ h => sound (of_decide_eq_true h)) limit ?_
+  iterate 2
+    · repeat first | exact polyCanonical_nat | apply polyCanonical_prod | apply polyCanonical_list
+    · repeat first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
+  · cases h : bitDecode (α := MaximumSubforestInstance) x <;> simp [maximumSubforestDec, h]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨c, hc, hs⟩ := complete hw hf
+    exact ⟨c, by simpa using hc, length_bound hs⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumSubforest
