@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
@@ -104,17 +105,6 @@ private lemma radial_laplacian_three {f : ℝ → ℝ} (hf : ContDiffOn ℝ 2 f 
       field_simp
       ring
 
-private lemma second_radius_mul {f : ℝ → ℝ} {r : ℝ} (hf : ContDiffAt ℝ 2 f r) :
-    deriv (deriv fun s => s * f s) r = 2 * deriv f r + r * deriv (deriv f) r := by
-  have he : (deriv fun s => s * f s) =ᶠ[𝓝 r] fun s => f s + s * deriv f s := by
-    filter_upwards [hf.eventually (by simp)] with s hs
-    simpa only [Pi.mul_def, one_mul] using
-      ((hasDerivAt_id' s).mul (hs.differentiableAt (by simp)).hasDerivAt).deriv
-  have hd := (hf.derivWithin (m := 1) (by norm_num)).differentiableAt one_ne_zero
-  have h := (hf.differentiableAt (by simp)).hasDerivAt.add ((hasDerivAt_id' r).mul hd.hasDerivAt)
-  rw [he.deriv_eq]
-  exact h.deriv.trans (by ring)
-
 private lemma reduced_wave {c : ℝ} {h : ℝ × ℝ → ℝ}
     (hh : ContDiffOn ℝ 2 h {p | 0 < p.1})
     (hw : ∀ x : EuclideanSpace ℝ (Fin 3), x ≠ 0 → ∀ t : ℝ,
@@ -131,22 +121,13 @@ private lemma reduced_wave {c : ℝ} {h : ℝ × ℝ → ℝ}
     hh.comp (contDiffOn_id.prodMk contDiffOn_const) (fun _ hs => hs)
   have he := hw x hx' t
   rw [radial_laplacian_three hf hx', hx] at he
-  rw [deriv_const_mul_field', deriv_const_mul_field, he,
-    second_radius_mul (hf.contDiffAt (Ioi_mem_nhds hr))]
+  have hp := iteratedDeriv_fun_mul (n := 2) (f := fun x : ℝ => x) contDiffAt_id
+    (hf.contDiffAt (Ioi_mem_nhds hr))
+  norm_num [Finset.sum_range_succ, iteratedDeriv_succ] at hp
+  rw [deriv_const_mul_field', deriv_const_mul_field, he, hp]
   field_simp
-  ring
 
 /-! ## B. Differentiation along characteristics -/
-
--- Differentiate the derivative in the fixed direction w along a path of velocity v at s.
-private lemma deriv_direction {u : ℝ × ℝ → ℝ} {γ : ℝ → ℝ × ℝ} {v : ℝ × ℝ} {s : ℝ}
-    (hu : ContDiffAt ℝ 2 u (γ s)) (hγ : HasDerivAt γ v s) (w : ℝ × ℝ) :
-    HasDerivAt (fun a => fderiv ℝ u (γ a) w) (fderiv ℝ (fderiv ℝ u) (γ s) v w) s := by
-  have hd := (hu.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
-  have h := hd.hasFDerivAt.clm_apply (hasFDerivAt_const w (γ s))
-  simpa only [Function.comp_def, add_apply, ContinuousLinearMap.comp_apply,
-    zero_apply, map_zero, zero_add, ContinuousLinearMap.flip_apply] using
-    h.comp_hasDerivAt s hγ
 
 private lemma second_slice {u : ℝ × ℝ → ℝ} {γ : ℝ → ℝ × ℝ} {v : ℝ × ℝ} {s : ℝ}
     (hu : ContDiffAt ℝ 2 u (γ s)) (hγ : ∀ a, HasDerivAt γ v a) :
@@ -154,7 +135,10 @@ private lemma second_slice {u : ℝ × ℝ → ℝ} {γ : ℝ → ℝ × ℝ} {v
   have he : (deriv fun a => u (γ a)) =ᶠ[𝓝 s] fun a => fderiv ℝ u (γ a) v := by
     filter_upwards [(hγ s).continuousAt.eventually (hu.eventually (by simp))] with a ha
     exact ((ha.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt a (hγ a)).deriv
-  rw [he.deriv_eq, (deriv_direction hu (hγ s) v).deriv]
+  rw [he.deriv_eq]
+  have hd := (hu.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+  simpa only [Function.comp_def, map_zero, add_zero] using
+    ((hd.hasFDerivAt.comp_hasDerivAt s (hγ s)).clm_apply (hasDerivAt_const s v)).deriv
 
 -- For ξ = t - r/c and η = t + r/c the velocities (-c,1) and (c,1) give twice the
 -- coordinate derivatives. Symmetry cancels the two cross terms in their product.
@@ -173,13 +157,6 @@ private lemma mixed_characteristic {u : ℝ × ℝ → ℝ} {r t c : ℝ}
   simp only [map_add, map_smul, add_apply, smul_apply,
     smul_eq_mul, hs, hw]
   ring
-
--- Every characteristic, parametrised by r/c, runs through the whole open positive ray.
-private lemma trace_at_one {f : ℝ → ℝ} (hf : ∀ s : ℝ, 0 < s → HasDerivAt f 0 s)
-    {a : ℝ} (ha : 0 < a) : f a = f 1 :=
-  isOpen_Ioi.is_const_of_deriv_eq_zero isPreconnected_Ioi
-    (fun s hs => (hf s hs).differentiableAt.differentiableWithinAt)
-    (fun s hs => (hf s hs).deriv) ha one_pos
 
 /-! ## C. The two profiles -/
 
@@ -212,10 +189,14 @@ private lemma outgoing_profile {u : ℝ × ℝ → ℝ} {c : ℝ} (hc : 0 < c)
       simpa only [mul_one] using
         ((hasDerivAt_id' a).const_mul c).prodMk ((hasDerivAt_id' a).const_add ξ)
     have h := hu _ (mul_pos hc ha) (ξ + a)
-    have hd := deriv_direction (γ := fun b => (c * b, ξ + b)) (s := a) h hγ (-c, 1)
-    rw [mixed_characteristic h (hw _ (mul_pos hc ha) _)] at hd
-    exact hd
-  rw [trace_at_one he hs, mul_one]
+    have hd := (h.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+    simpa only [Function.comp_def, map_zero, add_zero,
+      mixed_characteristic h (hw _ (mul_pos hc ha) _)] using
+      (hd.hasFDerivAt.comp_hasDerivAt (f := fun b => (c * b, ξ + b)) a hγ).clm_apply
+        (hasDerivAt_const a (-c, 1))
+  rw [isOpen_Ioi.is_const_of_deriv_eq_zero isPreconnected_Ioi
+    (fun a ha => (he a ha).differentiableAt.differentiableWithinAt)
+    (fun a ha => (he a ha).deriv) hs one_pos, mul_one]
   exact hF ξ
 
 -- After subtracting F, the remainder is constant on (c s, η - s). Its trace gives G.
@@ -247,7 +228,9 @@ private lemma half_plane_profiles {u : ℝ × ℝ → ℝ} {c : ℝ} (hc : 0 < c
     · rfl
     · ring
   intro r hr t
-  have h := trace_at_one (he (t + r / c)) (div_pos hr hc)
+  have h := isOpen_Ioi.is_const_of_deriv_eq_zero isPreconnected_Ioi
+    (fun a ha => (he (t + r / c) a ha).differentiableAt.differentiableWithinAt)
+    (fun a ha => (he (t + r / c) a ha).deriv) (div_pos hr hc) one_pos
   rw [mul_div_cancel₀ _ hc.ne', add_sub_cancel_right,
     show t + r / c - 2 * (r / c) = t - r / c by ring, mul_one, mul_one] at h
   change u (r, t) - F (t - r / c) = G (t + r / c) at h
