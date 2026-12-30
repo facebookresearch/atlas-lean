@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.BerryEsseenConstant
+public import MathlibExt.Probability.BerryEsseenConstantXiaoLi2026UnverifiedUpperBoundHolds
 public import MathlibExt.Probability.BerryEsseenLeftCDF
 public import MathlibExt.Probability.EsseenBernoulliAsymptoticLowerBound
 public import Batteries.Util.ProofWanted
@@ -92,18 +93,6 @@ standard normal distribution function. This is the proposition $C_0 \le 0.4690$.
 Source: catalogue C19a, upper row She2013. The original primary text and the
 correct structural formula remain unresolved; this is only the literal bound request. -/
 def shevtsova2013UpperBound : Prop := value ≤ (4690 / 10000 : ℝ)
-
-/-- **Statement of the unverified Berry–Esseen bound 0.4395.** The proposition that the Berry–Esseen
-constant $C_0$ is at most $0.4395$. Here $C_0$ is the infimum of the real numbers $C$ such that
-for every probability measure $\mu$ on $\mathbb{R}$ with mean $0$, variance $1$ and finite third
-absolute moment $\beta_3 = \int |x|^3 \, d\mu(x)$, and every integer $n \ge 1$, the distribution
-function $F_n$ of $(X_1 + \dots + X_n)/\sqrt{n}$, where $X_1, \dots, X_n$ are independent with
-law $\mu$, satisfies $\sup_{x \in \mathbb{R}} |F_n(x) - \Phi(x)| \le C \beta_3 / \sqrt{n}$; here
-$\Phi$ is the standard normal distribution function.
-
-Source: catalogue C19a, upper row XL2026, explicitly unverified. No external
-repository certificate or compiler-trusting proof is accepted by this request. -/
-def xiaoLi2026UnverifiedUpperBound : Prop := value ≤ (4395 / 10000 : ℝ)
 
 /-- **Statement of Lin's 2026 Berry–Esseen bound.** Let $C_0$ be the infimum of all
 real $C$ such that for every real probability law $\mu$ with mean $0$, variance $1$ and finite
@@ -209,17 +198,6 @@ standard normal distribution function. Then $C_0 \le 0.4690$.
 
 Source: catalogue C19a, She2013 upper row; the primary correction is unresolved. -/
 theorem_wanted shevtsova2013UpperBound_holds : shevtsova2013UpperBound
-
-/-- **The unverified upper bound 0.4395 for the Berry–Esseen constant.** The Berry–Esseen
-constant $C_0$ is at most $0.4395$. Here $C_0$ is the infimum of the real numbers $C$ such that
-for every probability measure $\mu$ on $\mathbb{R}$ with mean $0$, variance $1$ and finite third
-absolute moment $\beta_3 = \int |x|^3 \, d\mu(x)$, and every integer $n \ge 1$, the distribution
-function $F_n$ of $(X_1 + \dots + X_n)/\sqrt{n}$, where $X_1, \dots, X_n$ are independent with
-law $\mu$, satisfies $\sup_{x \in \mathbb{R}} |F_n(x) - \Phi(x)| \le C \beta_3 / \sqrt{n}$; here
-$\Phi$ is the standard normal distribution function.
-
-Source: catalogue C19a, explicitly unverified XL2026 row. -/
-theorem_wanted xiaoLi2026UnverifiedUpperBound_holds : xiaoLi2026UnverifiedUpperBound
 
 /-- **Lin's 2026 Berry–Esseen bound.** Let $C_0$ be the infimum of all
 real $C$ such that for every real probability law $\mu$ with mean $0$, variance $1$ and finite
