@@ -43,22 +43,9 @@ private theorem rAssociated_zero_eq_card (n m : ℕ) :
 
 private theorem excedanceCount_lt_of_pos (n : ℕ) (σ : Equiv.Perm (Fin n)) (hn : 0 < n) :
     excedanceCount n σ < n := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  set t : Fin (k + 1) := Fin.last k with ht
-  have hnot : ¬ t < σ t := by
-    intro hcon
-    have h1 : t.val < (σ t).val := hcon
-    have h2 := (σ t).isLt
-    simp [ht] at h1
-    omega
-  have hsub : Finset.univ.filter (fun i : Fin (k + 1) => i < σ i) ⊂ Finset.univ := by
-    refine ⟨Finset.filter_subset _ _, fun hsup => ?_⟩
-    have htmem : t ∈ Finset.univ.filter (fun i : Fin (k + 1) => i < σ i) :=
-      hsup (Finset.mem_univ t)
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at htmem
-    exact hnot htmem
-  have h := Finset.card_lt_card hsub
-  simpa [excedanceCount] using h
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  simpa [excedanceCount] using Finset.card_lt_card
+    (Finset.filter_ssubset.mpr ⟨Fin.last k, Finset.mem_univ _, (Fin.le_last (σ _)).not_gt⟩)
 
 private theorem cycleQuotientCount_pos_of_pos (n : ℕ) (σ : Equiv.Perm (Fin n)) (hn : 0 < n) :
     0 < cycleQuotientCount σ := by
@@ -124,63 +111,17 @@ private theorem symm_succ_apply (n : ℕ) (q : Fin n) (e : Equiv.Perm (Fin n)) (
 private theorem excedanceCount_symm_succ (n : ℕ) (q : Fin n) (e : Equiv.Perm (Fin n)) :
     excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm (q.succ, e)) =
       excedanceCount n e + (if e.symm q < q then 0 else 1) := by
-  simp only [excedanceCount_eq_sum, Fin.sum_univ_succ,
-    Equiv.Perm.decomposeFin_symm_apply_zero]
-  set σ : Equiv.Perm (Fin (n + 1)) := Equiv.Perm.decomposeFin.symm (q.succ, e) with hσ
-  have h0 : (0 : Fin (n + 1)) < q.succ := Fin.pos_iff_ne_zero.mpr (Fin.succ_ne_zero q)
-  rw [ite_eq_left h0]
-  have hei : e (e.symm q) = q := Equiv.apply_symm_apply e q
-  have hneg : ¬ (e.symm q).succ < (0 : Fin (n + 1)) := not_lt_of_ge (Fin.zero_le _)
-  have hf0 : (if (e.symm q).succ < σ (e.symm q).succ then (1 : ℕ) else 0) = 0 := by
-    rw [hσ, symm_succ_apply, ite_eq_left hei, ite_eq_right hneg]
-  have hfg : ∀ x : Fin n, x ≠ e.symm q →
-      (if x.succ < σ x.succ then (1 : ℕ) else 0) = (if x < e x then 1 else 0) := by
-    intro x hx
-    have hex : e x ≠ q := by
-      intro heq
-      apply hx
-      have hxx : e.symm (e x) = e.symm q := by rw [heq]
-      rw [Equiv.symm_apply_apply] at hxx
-      exact hxx
-    rw [hσ, symm_succ_apply, ite_eq_right hex]
-    simp only [Fin.succ_lt_succ_iff]
-  have hsum_f : (∑ x : Fin n, (if x.succ < σ x.succ then (1 : ℕ) else 0)) =
-      ∑ x ∈ Finset.univ.erase (e.symm q),
-        (if x.succ < σ x.succ then (1 : ℕ) else 0) := by
-    have h := Finset.add_sum_erase Finset.univ
-      (fun x : Fin n => (if x.succ < σ x.succ then (1 : ℕ) else 0))
-      (Finset.mem_univ (e.symm q))
-    beta_reduce at h
-    rw [hf0, zero_add] at h
-    exact h.symm
-  have hsum_fg : (∑ x ∈ Finset.univ.erase (e.symm q),
-        (if x.succ < σ x.succ then (1 : ℕ) else 0)) =
-      ∑ x ∈ Finset.univ.erase (e.symm q), (if x < e x then (1 : ℕ) else 0) := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    exact hfg x (Finset.ne_of_mem_erase hx)
-  have hsum_g : (∑ x ∈ Finset.univ.erase (e.symm q), (if x < e x then (1 : ℕ) else 0)) =
-      (∑ x : Fin n, (if x < e x then (1 : ℕ) else 0)) - (if e.symm q < q then 1 else 0) := by
-    have h := Finset.add_sum_erase Finset.univ
-      (fun x : Fin n => (if x < e x then (1 : ℕ) else 0)) (Finset.mem_univ (e.symm q))
-    beta_reduce at h
-    have hgi : (if e.symm q < e (e.symm q) then (1 : ℕ) else 0) =
-        (if e.symm q < q then 1 else 0) := by rw [hei]
-    rw [hgi] at h
-    omega
-  rw [hsum_f, hsum_fg, hsum_g]
-  have hge : (∑ x : Fin n, (if x < e x then (1 : ℕ) else 0)) = excedanceCount n e := by
-    rw [excedanceCount_eq_sum]
-  rw [hge]
-  by_cases hc : e.symm q < q <;> simp only [hc, ite_true, ite_false]
-  · have hgi1 : (if e.symm q < e (e.symm q) then (1 : ℕ) else 0) = 1 := by
-      rw [hei, ite_eq_left hc]
-    have hle := Finset.single_le_sum (fun x _ => Nat.zero_le _)
-      (Finset.mem_univ (e.symm q))
-      (f := fun x : Fin n => (if x < e x then (1 : ℕ) else 0))
-    rw [hgi1] at hle
-    omega
-  · omega
+  -- Among the old points, splicing changes only the term at the predecessor of `q`.
+  have h (x : Fin n) : (if x < e x then 1 else 0) =
+      (if x.succ < if e x = q then 0 else (e x).succ then 1 else 0) +
+        if x = e.symm q then if e.symm q < q then 1 else 0 else 0 := by
+    by_cases hx : x = e.symm q
+    · simp [hx]
+    · simp [hx, mt (Equiv.eq_symm_apply e).mpr hx]
+  simp only [excedanceCount_eq_sum, Fin.sum_univ_succ, Equiv.Perm.decomposeFin_symm_apply_zero,
+    symm_succ_apply, Fin.succ_pos, h, Finset.sum_add_distrib, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true]
+  split <;> omega
 
 -- Inserting a fixed point contributes the first term. At every other position,
 -- the condition on the larger permutation reduces to the same test on the smaller one.
@@ -246,165 +187,53 @@ private theorem circularEulerian_succ (n M : ℕ) (hn : 0 < n) (hM1 : 1 ≤ M) :
   simpa only [not_circular_symm_zero n _ hn, false_and, Finset.filter_false,
     Finset.card_empty, zero_add] using h
 
+/-- A permutation `σ` of `Fin n` whose excedance count is `0` is the identity. -/
+private theorem eq_one_of_excedanceCount_eq_zero {n : ℕ} {σ : Equiv.Perm (Fin n)}
+    (h : excedanceCount n σ = 0) : σ = 1 := by
+  have hle : ∀ i ∈ Finset.univ, (σ i : ℕ) ≤ i := by
+    simpa [excedanceCount, Finset.card_filter_eq_zero_iff] using h
+  have heq := (Finset.sum_eq_sum_iff_of_le hle).mp (Equiv.sum_comp σ fun i => (i : ℕ))
+  exact Equiv.ext fun i => Fin.ext (heq i (Finset.mem_univ i))
+
 private theorem circularEulerian_zero_of_two_le (n : ℕ) (hn : 2 ≤ n) :
     circularEulerian n 0 = 0 := by
-  rw [circularEulerian_eq_card n 0 (by omega)]
-  have hempty : (Finset.univ.filter (fun σ : Equiv.Perm (Fin n) =>
-      (∀ i j : Fin n, σ.SameCycle i j) ∧ excedanceCount n σ = 0)) = ∅ := by
-    ext σ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty]
-    constructor
-    · intro h
-      obtain ⟨hcirc, hexc⟩ := h
-      have hne : σ ⟨0, by omega⟩ ≠ ⟨0, by omega⟩ := by
-        intro h0
-        have h01 := hcirc ⟨0, by omega⟩ ⟨1, by omega⟩
-        have heq := h01.eq_of_left h0
-        have hcon := congrArg Fin.val heq
-        exact zero_ne_one hcon
-      have hpos : (⟨0, by omega⟩ : Fin n) < σ ⟨0, by omega⟩ := by
-        have hval : ((σ ⟨0, by omega⟩ : Fin n).val) ≠ 0 := by
-          intro hz
-          apply hne
-          apply Fin.ext
-          exact hz
-        have hlt : (⟨0, by omega⟩ : Fin n).val < (σ ⟨0, by omega⟩).val := by
-          have hz : (⟨0, by omega⟩ : Fin n).val = 0 := rfl
-          omega
-        exact hlt
-      have hcard : 0 < excedanceCount n σ := by
-        unfold excedanceCount
-        apply Finset.card_pos.mpr
-        exact ⟨⟨0, by omega⟩,
-          Finset.mem_filter.mpr ⟨Finset.mem_univ _, hpos⟩⟩
-      omega
-    · intro h
-      exact False.elim h
-  rw [hempty, Finset.card_empty]
-
-private theorem perm_eq_one_of_le (n : ℕ) (σ : Equiv.Perm (Fin n))
-    (hle : ∀ i, σ i ≤ i) : σ = 1 := by
-  by_contra hne
-  have hex : ∃ i, σ i < i := by
-    by_contra hall
-    push Not at hall
-    have heq : σ = 1 := Equiv.ext fun i => le_antisymm (hle i) (hall i)
-    exact hne heq
-  obtain ⟨i₀, hi₀⟩ := hex
-  have hne_s : (Finset.univ.filter (fun i : Fin n => σ i < i)).Nonempty :=
-    ⟨i₀, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi₀⟩⟩
-  set m : Fin n := (Finset.univ.filter (fun i : Fin n => σ i < i)).min' hne_s
-  have hm_mem : m ∈ Finset.univ.filter (fun i : Fin n => σ i < i) :=
-    Finset.min'_mem _ _
-  have hm_lt : σ m < m := (Finset.mem_filter.mp hm_mem).2
-  have hsm_le : σ (σ m) ≤ σ m := hle _
-  by_cases hlt : σ (σ m) < σ m
-  · have hmem2 : σ m ∈ Finset.univ.filter (fun i : Fin n => σ i < i) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩
-    have hle2 : m ≤ σ m := Finset.min'_le _ _ hmem2
-    exact absurd (lt_of_lt_of_le hm_lt hle2) (lt_irrefl _)
-  · have heq : σ (σ m) = σ m := le_antisymm hsm_le (le_of_not_gt hlt)
-    have heq2 : σ m = m := by
-      have hcon := congrArg (⇑σ.symm) heq
-      simp only [Equiv.symm_apply_apply] at hcon
-      exact hcon
-    rw [heq2] at hm_lt
-    exact absurd hm_lt (lt_irrefl _)
+  rw [circularEulerian_eq_card n 0 (by omega), Finset.card_filter_eq_zero_iff]
+  rintro σ - ⟨hcirc, hexc⟩
+  have h01 := hcirc ⟨0, by omega⟩ ⟨1, by omega⟩
+  simp [eq_one_of_excedanceCount_eq_zero hexc] at h01
 
 private theorem rAssociated_zero_zero (n : ℕ) : rAssociatedStirlingEulerian 0 n 0 = 1 := by
-  rw [rAssociated_zero_eq_card]
-  have hset : Finset.univ.filter
-      (fun σ : Equiv.Perm (Fin n) => excedanceCount n σ = 0) = {1} := by
-    ext σ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    constructor
-    · intro hexc
-      have hle : ∀ i, σ i ≤ i := by
-        intro i
-        by_contra hcon
-        push Not at hcon
-        have hpos : 0 < excedanceCount n σ := by
-          unfold excedanceCount
-          apply Finset.card_pos.mpr
-          exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hcon⟩⟩
-        omega
-      exact perm_eq_one_of_le n σ hle
-    · intro h1
-      subst h1
-      unfold excedanceCount
-      simp
-  rw [hset, Finset.card_singleton]
+  rw [rAssociated_zero_eq_card, Finset.card_eq_one]
+  exact ⟨1, Finset.eq_singleton_iff_unique_mem.mpr ⟨by simp [excedanceCount],
+    fun σ hσ => eq_one_of_excedanceCount_eq_zero (Finset.mem_filter.mp hσ).2⟩⟩
 
 private theorem circularEulerian_top (n : ℕ) : circularEulerian (n + 1) (n + 1) = 0 := by
-  rw [circularEulerian_eq_card (n + 1) (n + 1) (by omega)]
-  have hempty : (Finset.univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) =>
-      (∀ i j : Fin (n + 1), σ.SameCycle i j) ∧ excedanceCount (n + 1) σ = n + 1)) = ∅ := by
-    ext σ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty]
-    constructor
-    · intro h
-      have hlt := excedanceCount_lt_of_pos (n + 1) σ (by omega)
-      omega
-    · intro h
-      exact False.elim h
-  rw [hempty, Finset.card_empty]
+  rw [circularEulerian_eq_card (n + 1) (n + 1) (by omega), Finset.card_filter_eq_zero_iff]
+  exact fun σ _ h => (excedanceCount_lt_of_pos (n + 1) σ (by omega)).ne h.2
 
 private theorem rAssociated_zero_top (n : ℕ) (hn : 0 < n) :
     rAssociatedStirlingEulerian 0 n n = 0 := by
-  rw [rAssociated_zero_eq_card]
-  have hempty : (Finset.univ.filter
-      (fun σ : Equiv.Perm (Fin n) => excedanceCount n σ = n)) = ∅ := by
-    ext σ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty]
-    constructor
-    · intro h
-      have hlt := excedanceCount_lt_of_pos n σ hn
-      omega
-    · intro h
-      exact False.elim h
-  rw [hempty, Finset.card_empty]
+  rw [rAssociated_zero_eq_card, Finset.card_filter_eq_zero_iff]
+  exact fun σ _ => (excedanceCount_lt_of_pos n σ hn).ne
 
 private theorem circular_eq_rAssociated (n : ℕ) (hn : 2 ≤ n) (m : ℕ) (hm1 : 1 ≤ m)
     (hmn : m ≤ n) :
     circularEulerian n m = rAssociatedStirlingEulerian 0 (n - 1) (m - 1) := by
-  revert m
-  induction n, hn using Nat.le_induction with
+  induction n, hn using Nat.le_induction generalizing m with
   | base =>
-    intro m hm1 hmn
-    have hcases : m = 1 ∨ m = 2 := by omega
-    rcases hcases with rfl | rfl
-    · have hC : circularEulerian 2 1 = 1 := by decide
-      have hA : rAssociatedStirlingEulerian 0 1 0 = 1 := rAssociated_zero_zero 1
-      change circularEulerian 2 1 = rAssociatedStirlingEulerian 0 1 0
-      rw [hC, hA]
-    · have hC : circularEulerian 2 2 = 0 := by decide
-      have hA : rAssociatedStirlingEulerian 0 1 1 = 0 :=
-        rAssociated_zero_top 1 (by omega)
-      change circularEulerian 2 2 = rAssociatedStirlingEulerian 0 1 1
-      rw [hC, hA]
+    obtain rfl | rfl : m = 1 ∨ m = 2 := by omega
+    · exact (by decide : circularEulerian 2 1 = 1).trans (rAssociated_zero_zero 1).symm
+    · exact (circularEulerian_top 1).trans (rAssociated_zero_top 1 one_pos).symm
   | succ n hn ih =>
-    intro m hm1 hmn
-    by_cases hm_eq : m = n + 1
-    · subst hm_eq
-      rw [circularEulerian_top, rAssociated_zero_top ((n + 1) - 1) (by omega)]
-    · have hmn' : m ≤ n := by omega
-      have hC := circularEulerian_succ n m (by omega) hm1
-      by_cases hm1' : m = 1
-      · subst hm1'
-        have r1 : (1 : ℕ) - 1 = 0 := by omega
-        rw [hC, r1, circularEulerian_zero_of_two_le n hn]
-        have ih1 := ih 1 (by omega) (by omega)
-        rw [ih1, r1, rAssociated_zero_zero, rAssociated_zero_zero]
-        simp
-      · have hm2 : 2 ≤ m := by omega
-        have hA := rAssociated_zero_succ (n - 1) (m - 1) (by omega)
-        rw [Nat.sub_add_cancel (by omega : 1 ≤ n)] at hA
-        have ih1 := ih (m - 1) (by omega) (by omega)
-        have ih2 := ih m hm1 hmn'
-        rw [Nat.add_sub_cancel, hC, hA, ih1, ih2]
-        have e1 : n + 1 - m = n - (m - 1) := by omega
-        have e2 : m - 1 + 1 = m := by omega
-        rw [e1, e2]
+    obtain rfl | hmn := hmn.eq_or_lt
+    · exact (circularEulerian_top n).trans (rAssociated_zero_top n (by omega)).symm
+    rw [circularEulerian_succ n m (by omega) hm1, ih m hm1 (by omega)]
+    obtain rfl | hm2 := hm1.eq_or_lt
+    · simp [circularEulerian_zero_of_two_le n hn, rAssociated_zero_zero]
+    · have hA := rAssociated_zero_succ (n - 1) (m - 1) (by omega)
+      rw [Nat.sub_add_cancel (by omega), Nat.sub_add_cancel hm1] at hA
+      rw [ih (m - 1) (by omega) (by omega), Nat.add_sub_cancel, hA,
+        (by omega : n + 1 - m = n - (m - 1))]
 
 private theorem poly_identity (n : ℕ) (hn : 2 ≤ n) :
     (∑ m ∈ Finset.range (n + 1), (circularEulerian n m : ℤ[X]) * X ^ m) =
