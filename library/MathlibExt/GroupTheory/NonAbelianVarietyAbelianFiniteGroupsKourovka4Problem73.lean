@@ -6,35 +6,29 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Non-abelian varieties with abelian finite groups (Kourovka Notebook Problem 4.73)
-
-Kourovka Notebook, Archive of Solved Problems, Problem 4.73 (A. L. Shmel'kin): does there exist a
-non-abelian variety of groups a) all of whose finite groups are abelian? b) all of whose periodic
-groups are abelian?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.GroupTheory.FormationVarietyPGroupsKourovka11Problem21
+import MathlibExt.GroupTheory.PeriodicAbelianVariety.Main
+
+/-!
+# A nonabelian variety with only abelian finite members
+
+There is a set of group laws satisfied by some nonabelian group such that every finite group
+satisfying the laws is abelian. This is a corollary of
+`existsNonAbelianVarietyPeriodicGroupsAbelian_holds`, which says the same of periodic groups.
+The theorem gives a set of laws; it does not show that one law in two variables suffices.
+
+Kourovka Notebook, 21st edition, Problem 4.73(a) (A. L. Shmel'kin); solved by A. Yu. Ol'shanskii,
+*Varieties in which all finite groups are abelian*, Math. USSR-Sb. 54 (1986), 57–80,
+https://doi.org/10.1070/SM1986v054n01ABEH002960.
+Problem statement: UnsolvedMath record UM-00700280 (`KOU-4.73`), ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
+-/
 
 @[expose] public section
 
 namespace MathlibExt.GroupTheory.NonAbelianVarietyAbelianFiniteGroupsKourovka4Problem73Wanted
-
-/-!
-Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.73 (A. L.
-Shmel'kin). UnsolvedMath record UM-00700280 (`KOU-4.73`), dataset ulamai/UnsolvedMath v1.8.0,
-CC BY 4.0.
-
-Laws and varieties are `SatisfiesLaws` of the Kourovka 11.21 entry, reused here: a law is a word of
-`FreeGroup ℕ`, the variety defined by a set `W` of laws consists of the groups in which every law of
-`W` holds, and every variety arises this way. A variety is non-abelian when it contains a
-non-abelian group; periodic means that every element has finite order (`IsMulTorsion`). Part (b),
-proved in `MathlibExt.GroupTheory.PeriodicAbelianVariety.Main`, implies part (a).
--/
 
 open MathlibExt.GroupTheory.FormationVarietyPGroupsKourovka11Problem21Wanted (SatisfiesLaws)
 
@@ -60,7 +54,9 @@ existence of a variety that contains non-abelian groups but in which all finite 
 is solved affirmatively, the variety being given by a single two-variable identity; part (b) is the
 title of Ivanov and Storozhev's paper, https://doi.org/10.1090/conm/360/06570.
 -/
-public theorem_wanted existsNonAbelianVarietyFiniteGroupsAbelian_holds :
-    existsNonAbelianVarietyFiniteGroupsAbelian
+public theorem existsNonAbelianVarietyFiniteGroupsAbelian_holds :
+    existsNonAbelianVarietyFiniteGroupsAbelian := by
+  obtain ⟨W, hW, hab⟩ := existsNonAbelianVarietyPeriodicGroupsAbelian_holds
+  exact ⟨W, hW, fun G _ _ hG ↦ hab G isMulTorsion_of_finite hG⟩
 
 end MathlibExt.GroupTheory.NonAbelianVarietyAbelianFiniteGroupsKourovka4Problem73Wanted
