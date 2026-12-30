@@ -16,6 +16,7 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
+import MathlibExt.Probability.Moments.CorrelationCauchySchwarz
 import MathlibExt.Probability.WaldEquation
 
 /-!
@@ -99,51 +100,6 @@ private theorem waldSecond_integral_add_sq {Ω : Type*} {m : MeasurableSpace Ω}
   have h := real_inner_add_add_self (hf.toLp f) (hg.toLp g)
   rw [← MemLp.toLp_add hf hg, hinner, hinner, hinner, hinner] at h
   simpa only [pow_two, Pi.add_apply] using h
-
-/-- Cauchy–Schwarz for squares of integrals: if `f` and `g` are square-integrable,
-then `(∫ f * g)² ≤ (∫ f²) * (∫ g²)`. Proved by the quadratic discriminant
-argument, so no `eLpNorm` conversions are needed. -/
-private theorem waldSecond_cauchy_schwarz_sq {Ω : Type*} {m : MeasurableSpace Ω}
-    {μ : Measure Ω} {f g : Ω → ℝ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
-    (∫ ω, f ω * g ω ∂μ) ^ 2 ≤ (∫ ω, f ω ^ 2 ∂μ) * (∫ ω, g ω ^ 2 ∂μ) := by
-  set A := ∫ ω, f ω ^ 2 ∂μ with hA
-  set B := ∫ ω, f ω * g ω ∂μ with hB
-  set C := ∫ ω, g ω ^ 2 ∂μ with hC
-  have hCnn : 0 ≤ C := integral_nonneg (fun ω => sq_nonneg _)
-  have hexp : ∀ t : ℝ, 0 ≤ A + 2 * t * B + t ^ 2 * C := by
-    intro t
-    have hnonneg : 0 ≤ ∫ ω, (f ω + t * g ω) ^ 2 ∂μ :=
-      integral_nonneg (fun ω => sq_nonneg _)
-    rw [waldSecond_integral_add_sq hf (hg.const_mul t)] at hnonneg
-    have hB_t : ∫ ω, f ω * (t * g ω) ∂μ = t * B := by
-      rw [hB, ← integral_const_mul]
-      congr 1; funext ω; ring
-    have hC_t : ∫ ω, (t * g ω) ^ 2 ∂μ = t ^ 2 * C := by
-      rw [hC, ← integral_const_mul]
-      congr 1; funext ω; ring
-    rw [hB_t, hC_t, ← hA] at hnonneg
-    linarith
-  by_cases hC0 : C = 0
-  · have hB0 : B = 0 := by
-      by_contra hBne
-      have ht := hexp (-(A + 1) / (2 * B))
-      rw [hC0] at ht
-      have hval : A + 2 * (-(A + 1) / (2 * B)) * B + (-(A + 1) / (2 * B)) ^ 2 * (0 : ℝ)
-          = -1 := by
-        field_simp
-        ring
-      rw [hval] at ht
-      exact absurd ht (by norm_num)
-    rw [hB0, hC0]
-    simp
-  · have hCpos : 0 < C := lt_of_le_of_ne hCnn (Ne.symm hC0)
-    have ht := hexp (-B / C)
-    have hval : A + 2 * (-B / C) * B + (-B / C) ^ 2 * C = A - B ^ 2 / C := by
-      field_simp
-      ring
-    rw [hval] at ht
-    have hle : B ^ 2 / C ≤ A := by linarith
-    exact (div_le_iff₀ hCpos).mp hle
 
 /-- The increment of the stopped walk: `Dₖ = Xₖ` while `k < T`, and `0` afterwards. -/
 private noncomputable def waldStep {Ω : Type*} {X : ℕ → Ω → ℝ} {T : Ω → ℕ}
@@ -682,15 +638,8 @@ public theorem wald_second_equation
         intro N
         have hmem_diff : MemLp (fun ω => waldStoppedLimit (X := X) (T := T) ω -
             waldStoppedSum (X := X) (T := T) N ω) 2 μ := hmemLp_limit.sub (hmem_stopped N)
-        have hCS := waldSecond_cauchy_schwarz_sq (μ := μ) (hmem_stopped n) hmem_diff
-        have hsq : Real.sqrt ((∫ ω, waldStoppedSum (X := X) (T := T) n ω *
-            (waldStoppedLimit (X := X) (T := T) ω -
-              waldStoppedSum (X := X) (T := T) N ω) ∂μ) ^ 2) ≤
-              Real.sqrt ((∫ ω, (waldStoppedSum (X := X) (T := T) n ω) ^ 2 ∂μ) *
-                (∫ ω, (waldStoppedLimit (X := X) (T := T) ω -
-                  waldStoppedSum (X := X) (T := T) N ω) ^ 2 ∂μ)) :=
-          Real.sqrt_le_sqrt hCS
-        rwa [Real.sqrt_sq_eq_abs] at hsq
+        have hCS := CDIS.cauchy_schwarz (hmem_stopped n) hmem_diff
+        exact hCS.1.trans hCS.2.1
       have hsqrt_tendsto : Tendsto (fun N => Real.sqrt
           ((∫ ω, (waldStoppedSum (X := X) (T := T) n ω) ^ 2 ∂μ) *
             (∫ ω, (waldStoppedLimit (X := X) (T := T) ω -
