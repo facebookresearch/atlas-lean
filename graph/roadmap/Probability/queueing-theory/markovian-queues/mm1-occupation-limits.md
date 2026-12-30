@@ -29,7 +29,7 @@ model; the relation between mean queue length and mean sojourn time is a separat
 
 ## Proof depends on
 
-- [Time averages of a positive recurrent continuous-time chain](time-averages-of-positive-recurrent-ctmcs.md), with $f(n)=n$ when $\lambda<\mu$.
+- [Time averages for unbounded nonnegative continuous-time chain rewards](time-averages-for-unbounded-nonnegative-continuous-time-chain-rewards.md), with $f(n)=n$ when $\lambda<\mu$.
 - [Mean of the geometric law](../../distributions/discrete/geometric-distribution/has-sum-mul-geometric-trials-pmf.md), with success probability $1-\rho$ and trials numbered from one.
 - [A return probability below one gives finitely many visits](../../../Chemistry/chemical-kinetics/regeneration-of-stochastic-reaction-networks/ae-exists-visit-eq-top.md) and [finitely many visits give zero occupation fraction](../../../Chemistry/chemical-kinetics/regeneration-of-stochastic-reaction-networks/tendsto-integral-indicator-div-zero.md).
 - [Visits to a recurrent state](../../../Chemistry/chemical-kinetics/regeneration-of-stochastic-reaction-networks/ae-forall-visit-ne-top.md) and the [strong Markov property of the jump chain](../../markov-chains/markov-and-strong-markov-properties/strong-markov-chain-ae-finite.md) for successive return cycles.
