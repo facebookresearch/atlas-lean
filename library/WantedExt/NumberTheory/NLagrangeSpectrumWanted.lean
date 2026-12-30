@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.NLagrangeSpectrumHallRayNLagrangeSpectrum
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.NLagrangeSpectrumDivisibility
 public import Mathlib.Algebra.ContinuedFractions.Computation.Basic
@@ -36,19 +37,6 @@ Proposition 13 (`integers-2025-A47-prop-13`). -/
 public theorem_wanted smul_spectrum_subset_nSpectrum (n : ℕ) (hn : 1 ≤ n) :
     (fun α => (n : ℝ) * α) '' nLagrangeSpectrum 1 ⊆ nLagrangeSpectrum n ∧
       (fun α => (n : ℝ) * α) '' nMarkoffSpectrum 1 ⊆ nMarkoffSpectrum n
-
-/-- **Hall's ray in the $n$-Lagrange spectrum.** Let $L_1$ be the classical Lagrange spectrum and
-let $F$ (Freĭman's constant) be the infimum of the real numbers $c$ with
-$[c, \infty) \subseteq L_1$. Then for every integer $n \ge 1$,
-$[nF, \infty) \subseteq L_n \subseteq M_n$, where $L_n$ is the $n$-Lagrange spectrum and
-$M_n$ is the $n$-Markoff spectrum.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Proposition 14 (`integers-2025-A47-prop-14`). -/
-public theorem_wanted hall_ray_nLagrangeSpectrum (n : ℕ) (hn : 1 ≤ n) :
-    Set.Ici ((n : ℝ) * sInf {F : ℝ | Set.Ici F ⊆ nLagrangeSpectrum 1}) ⊆ nLagrangeSpectrum n ∧
-      nLagrangeSpectrum n ⊆ nMarkoffSpectrum n
 
 /-- **Isolated minimum of the $p$-Lagrange spectrum for primes below 2000.** For every prime
 $p < 2000$, the $p$-Lagrange spectrum $L_p$ has a least element $\alpha$ with the following
