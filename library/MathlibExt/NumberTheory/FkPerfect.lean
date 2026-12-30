@@ -17,7 +17,6 @@ public import MathlibExt.NumberTheory.OddPrimeDeficientPerfect
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Ring.Parity
-import Mathlib.Data.Nat.GCD.BigOperators
 import Mathlib.Data.Nat.ModEq
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.NumberTheory.Divisors
@@ -51,13 +50,13 @@ Article A86 (<https://math.colgate.edu/~integers/z86/z86.pdf>).
   for each proper divisor `1`, `2`, `p` the equation fails by parity or by divisibility by `p`.
 * `not_isNearFPerfect_two_pow_mul_prime_pow`: for a prime `p` and even `b`, the number
   `2 ^ a * p ^ b` is not near `F`-perfect: no proper divisor `d` satisfies
-  `σ₂(n) = n ^ 2 + d ^ 2 + 3 * n` (Theorem 15). Prime powers are excluded by reducing the
-  divisor-sum equation modulo `p ^ 2`. For odd `p` with both exponents positive, the four
+  `σ₂(n) = n ^ 2 + d ^ 2 + 3 * n` (Theorem 15). Prime powers are excluded by the forward
+  direction of `klNearPerfectWith_prime_pow_iff`. For odd `p` with both exponents positive, the four
   divisors `1`, `n / 2`, `n / p` and `n` force `n < 3 * p ^ 2`, leaving only `n = 2 * p ^ 2`,
   which is excluded by squeezing `d` between consecutive squares.
 * `not_isNearFkPerfect_prime_pow_mul`: for `k > 1` and distinct odd primes `p₁` and `p₂`, no
-  number `p₁ ^ a * p₂` is near `F_k`-perfect (Theorem 17). Multiplicativity gives
-  `σₖ(n) = σₖ(p₁ ^ a) * (1 + p₂ ^ k)`, which is even, while `n ^ k + d ^ k + 3 * n` is odd.
+  number `p₁ ^ a * p₂` is near `F_k`-perfect (Theorem 17). Its divisors are all odd and even in
+  number, so `σₖ(n)` is even, while `n ^ k + d ^ k + 3 * n` is odd.
 * `not_isDeficientFkPerfect_prod_primes`: for `k > 1` and a finite set `s` of odd primes,
   `∏ p ∈ s, p` is not deficient `F_k`-perfect (Theorem 21).
 * `not_isDeficientFkPerfect_pow_mul_pow`: for `k > 1`, distinct odd primes `p₁` and `p₂` and
@@ -75,9 +74,9 @@ Article A86 (<https://math.colgate.edu/~integers/z86/z86.pdf>).
   conclusion `a = k` is false in general.
 * `not_isNearFkPerfect_pow_mul_pow`: for distinct odd primes `p₁`, `p₂` and exponents
   `a, b ≥ 1` with `a + b` odd or both odd, `p₁ ^ a * p₂ ^ b` is not near `F_k`-perfect for
-  `k > 1`: multiplicativity of the divisor sum `σₖ` factors it into geometric sums of `a + 1`
-  and `b + 1` odd terms; as `a` or `b` is odd, one of these counts is even, so `σₖ` is even,
-  while the near-perfect equation would force it to be odd (Theorem 20).
+  `k > 1`: every divisor is odd and, as `a` or `b` is odd, the divisor count `(a + 1) * (b + 1)`
+  is even, so `σₖ` is even, while the near-perfect equation would force it to be odd
+  (Theorem 20).
 
 It also defines `IsKLNearPerfect`, `IsNearFPerfect` and `IsNearFkPerfect`.
 -/
@@ -90,9 +89,56 @@ namespace MathlibExt.NumberTheory.FkPerfectWanted
 
 private theorem sum_range_two_pow_add_one (a : ℕ) :
     (∑ i ∈ Finset.range a, 2 ^ i) + 1 = 2 ^ a := by
-  induction a with
-  | zero => simp
-  | succ a ih => rw [Finset.sum_range_succ, pow_succ]; omega
+  simpa using geom_sum_mul_add (1 : ℕ) a
+
+/-- For every prime `p`, `σₖ(p) = 1 + p ^ k`. -/
+private theorem sigma_prime (k p : ℕ) (hp : p.Prime) :
+    ArithmeticFunction.sigma k p = 1 + p ^ k := by
+  simp [ArithmeticFunction.sigma_apply, hp.sum_divisors, add_comm]
+
+private theorem sigma_prime_pow_eq (p a k : ℕ) (hp : p.Prime) :
+    (∑ e ∈ (p ^ a).divisors, e ^ k) = ∑ j ∈ Finset.range (a + 1), p ^ (j * k) := by
+  rw [← ArithmeticFunction.sigma_apply, ArithmeticFunction.sigma_apply_prime_pow hp]
+
+/-- The geometric sum with ratio `p ^ k`, with its first term split off. -/
+private theorem geom_sum_peel (p k n : ℕ) :
+    (∑ i ∈ Finset.range (n + 1), p ^ (i * k))
+      = p ^ k * (∑ i ∈ Finset.range n, p ^ (i * k)) + 1 := by
+  simpa only [pow_mul'] using geom_sum_succ (x := p ^ k)
+
+/-- A geometric sum with ratio `p ^ k` and at least one term is `1` modulo `p ^ k`. -/
+private theorem geom_sum_modEq_one (p k n : ℕ) :
+    (∑ i ∈ Finset.range (n + 1), p ^ (i * k)) ≡ 1 [MOD p ^ k] := by
+  simp [Nat.ModEq, geom_sum_peel]
+
+/-- For a prime `p`, `k ≠ 0` and `n ≠ 0`, `p` does not divide the geometric sum of the first `n`
+powers of `p ^ k`. -/
+private theorem not_dvd_geom_sum {p k n : ℕ} (hp : p.Prime) (hk : k ≠ 0) (hn : n ≠ 0) :
+    ¬ p ∣ ∑ i ∈ Finset.range n, p ^ (i * k) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
+  rw [(geom_sum_modEq_one p k m).dvd_iff (dvd_pow_self p hk)]
+  exact hp.not_dvd_one
+
+/-- Let `p` be prime, `m ≠ 0`, `m ≤ k` and `m ≤ a`. If `p ^ a` is `[k,ℓ]`-deficient-perfect with
+divisor `d`, then `d = 1` and `p ^ m ∣ 2`: the divisor-sum equation gives `1 + d ^ k ≡ 0` modulo
+`p ^ m`. -/
+private theorem eq_one_and_pow_dvd_two_of_klDeficientPerfectWith {p a k l d m : ℕ}
+    (hp : p.Prime) (hm : m ≠ 0) (hmk : m ≤ k) (hma : m ≤ a)
+    (h : KLDeficientPerfectWith k l (p ^ a) d) : d = 1 ∧ p ^ m ∣ 2 := by
+  obtain ⟨hd, -, hsum⟩ := h
+  have hk : k ≠ 0 := by omega
+  have hpa : p ^ m ∣ p ^ a := pow_dvd_pow p hma
+  rw [sigma_prime_pow_eq p a k hp] at hsum
+  have hdvd : p ^ m ∣ 1 + d ^ k := by
+    rw [← (((geom_sum_modEq_one p k a).of_dvd (pow_dvd_pow p hmk)).add_right (d ^ k)).dvd_iff
+      dvd_rfl, hsum]
+    exact dvd_add (hpa.trans (dvd_pow_self _ hk)) (hpa.mul_left l)
+  obtain ⟨b, -, rfl⟩ := (Nat.dvd_prime_pow hp).mp hd
+  obtain rfl : b = 0 := by
+    by_contra hb
+    exact hp.not_dvd_one ((Nat.dvd_add_left ((dvd_pow_self p hb).trans (dvd_pow_self _ hk))).mp
+      ((dvd_pow_self p hm).trans hdvd))
+  exact ⟨pow_zero p, by simpa using hdvd⟩
 
 /-- **Prime powers that are $[1,\ell]$-deficient-perfect with a given divisor.** Let $p$ be a
 prime, let $a$, $\ell$ and $d$ be natural numbers, and write $\sigma_1(m)$ for the sum of the
@@ -115,87 +161,24 @@ theorem klDeficientPerfectWith_one_prime_pow_iff
       · rw [pow_zero] at hdvd hlt
         exact absurd (Nat.dvd_one.mp hdvd) (Nat.ne_of_lt hlt)
       · exact h
-    obtain ⟨b, _hb, rfl⟩ := (Nat.dvd_prime_pow hp).mp hdvd
-    have hsigma : (∑ e ∈ (p ^ a).divisors, e) = ∑ i ∈ Finset.range (a + 1), p ^ i := by
-      have h := ArithmeticFunction.sigma_one_apply_prime_pow (p := p) (i := a) hp
-      rwa [ArithmeticFunction.sigma_one_apply] at h
+    obtain ⟨rfl, hp2⟩ := eq_one_and_pow_dvd_two_of_klDeficientPerfectWith hp one_ne_zero le_rfl ha
+      ⟨hdvd, hlt, hsum⟩
+    obtain rfl : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (by simpa using hp2)
     simp only [pow_one] at hsum
-    rw [hsigma] at hsum
-    have htail : p ∣ ∑ i ∈ Finset.range a, p ^ (i + 1) := by
-      apply Finset.dvd_sum
-      intro i _
-      exact dvd_pow_self p (by omega)
-    have hpa0 : p ^ a ≡ 0 [MOD p] :=
-      Nat.modEq_zero_iff_dvd.mpr (dvd_pow_self p (by omega))
-    have hS1 : (∑ i ∈ Finset.range (a + 1), p ^ i) ≡ 1 [MOD p] := by
-      rw [Finset.sum_range_succ', pow_zero]
-      simpa only [zero_add] using
-        (Nat.modEq_zero_iff_dvd.mpr htail).add (Nat.ModEq.refl 1)
-    have hb0 : b = 0 := by
-      by_contra hb
-      have hpb0 : p ^ b ≡ 0 [MOD p] :=
-        Nat.modEq_zero_iff_dvd.mpr (dvd_pow_self p hb)
-      have hleft : (∑ i ∈ Finset.range (a + 1), p ^ i) + p ^ b ≡ 1 [MOD p] := by
-        simpa only [add_zero] using hS1.add hpb0
-      have hright : p ^ a + l * p ^ a ≡ 0 [MOD p] := by
-        simpa only [add_zero, mul_zero] using hpa0.add (hpa0.mul_left l)
-      have hcongr : p ^ a + l * p ^ a ≡ 1 [MOD p] := by
-        simpa only [hsum] using hleft
-      have h10 : (1 : ℕ) ≡ 0 [MOD p] := hcongr.symm.trans hright
-      exact hp.not_dvd_one (Nat.modEq_zero_iff_dvd.mp h10)
-    have hd1 : p ^ b = 1 := by rw [hb0, pow_zero]
-    rw [hd1] at hsum
-    have hleft2 : (∑ i ∈ Finset.range (a + 1), p ^ i) + 1 ≡ 2 [MOD p] := by
-      simpa only [one_add_one_eq_two] using hS1.add (Nat.ModEq.refl 1)
-    have hright2 : p ^ a + l * p ^ a ≡ 0 [MOD p] := by
-      simpa only [add_zero, mul_zero] using hpa0.add (hpa0.mul_left l)
-    have hcongr2 : p ^ a + l * p ^ a ≡ 2 [MOD p] := by
-      simpa only [hsum] using hleft2
-    have hpdvd2 : p ∣ 2 := Nat.modEq_zero_iff_dvd.mp (hcongr2.symm.trans hright2)
-    have hp2 : p = 2 := by
-      rcases (Nat.dvd_prime Nat.prime_two).mp hpdvd2 with h | h
-      · exact absurd h hp.ne_one
-      · exact h
-    rw [hp2] at hsum
-    have hsplit : (∑ i ∈ Finset.range (a + 1), (2 : ℕ) ^ i) =
-        2 ^ a + ∑ i ∈ Finset.range a, 2 ^ i := by
-      rw [Finset.sum_range_succ, add_comm]
-    rw [hsplit] at hsum
+    rw [Nat.sum_divisors_prime_pow hp, Finset.sum_range_succ] at hsum
     have hR := sum_range_two_pow_add_one a
     have hcancel : l * 2 ^ a = 1 * 2 ^ a := by omega
-    have hpow_ne : (2 : ℕ) ^ a ≠ 0 := (pow_pos (by decide) a).ne'
-    have hl1 : l = 1 := mul_right_cancel₀ hpow_ne hcancel
-    exact ⟨hp2, hl1, hd1, ha⟩
+    exact ⟨rfl, Nat.eq_of_mul_eq_mul_right (by positivity) hcancel, rfl, ha⟩
   · rintro ⟨rfl, rfl, rfl, ha⟩
     refine ⟨one_dvd _, ?_, ?_⟩
     · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le ha
       rw [pow_add, pow_one]
       have hpos : (0 : ℕ) < 2 ^ k := pow_pos (by decide) k
       omega
-    · have hsigma : (∑ e ∈ ((2 : ℕ) ^ a).divisors, e) =
-          ∑ i ∈ Finset.range (a + 1), 2 ^ i := by
-        have h := ArithmeticFunction.sigma_one_apply_prime_pow (p := 2) (i := a)
-          Nat.prime_two
-        rwa [ArithmeticFunction.sigma_one_apply] at h
-      have hR := sum_range_two_pow_add_one a
+    · have hR := sum_range_two_pow_add_one a
       simp only [pow_one, one_mul]
-      rw [hsigma, Finset.sum_range_succ]
+      rw [Nat.sum_divisors_prime_pow hp, Finset.sum_range_succ]
       omega
-
-private theorem geom_two_modEq (p a : ℕ) :
-    (∑ i ∈ Finset.range (a + 1), p ^ (i * 2)) ≡ 1 [MOD p ^ 2] := by
-  rw [Finset.sum_range_succ', Nat.zero_mul, pow_zero]
-  have htail : p ^ 2 ∣ ∑ i ∈ Finset.range a, p ^ ((i + 1) * 2) := by
-    apply Finset.dvd_sum
-    intro i _
-    exact Nat.pow_dvd_pow p (show 2 ≤ (i + 1) * 2 by omega)
-  simpa only [zero_add] using
-    (Nat.modEq_zero_iff_dvd.mpr htail).add (Nat.ModEq.refl 1)
-
-private theorem range_one_add_one_sum (p : ℕ) :
-    (∑ i ∈ Finset.range (1 + 1), p ^ (i * 2)) = 1 + p ^ 2 := by
-  rw [Finset.sum_range_succ, Finset.sum_range_one]
-  simp
 
 /-- **$[2,\ell]$-deficient-perfect prime powers (corrected).** Let $p$ be a prime and let $a$ and
 $\ell$ be natural numbers. If $p^a$ is $[2,\ell]$-deficient-perfect, then $\ell = 1$, and either
@@ -212,53 +195,19 @@ theorem isKLDeficientPerfect_prime_pow_two_imp
     IsKLDeficientPerfect 2 l (p ^ a) →
       l = 1 ∧ (a = 2 ∨ (p = 2 ∧ a = 1)) := by
   rintro ⟨d, hd, hlt, hsum⟩
-  have hS : (∑ e ∈ (p ^ a).divisors, e ^ 2)
-      = ∑ i ∈ Finset.range (a + 1), p ^ (i * 2) := by
-    rw [← ArithmeticFunction.sigma_apply,
-      ArithmeticFunction.sigma_apply_prime_pow hp]
-  rw [hS] at hsum
-  obtain ⟨b, _, rfl⟩ := (Nat.dvd_prime_pow hp).mp hd
-  have hba_lt : b < a := (Nat.pow_lt_pow_iff_right hp.one_lt).mp hlt
-  have ha1 : 1 ≤ a := by omega
+  have ha0 : a ≠ 0 := by
+    rintro rfl
+    simp_all
   by_cases ha2 : 2 ≤ a
-  · exfalso
-    have hgeom : (∑ i ∈ Finset.range (a + 1), p ^ (i * 2)) ≡ 1 [MOD p ^ 2] :=
-      geom_two_modEq p a
-    have hpow1 : p ^ 2 ∣ (p ^ a) ^ 2 := by
-      rw [← pow_mul]
-      exact Nat.pow_dvd_pow p (show 2 ≤ a * 2 by omega)
-    have hpow2 : p ^ 2 ∣ l * p ^ a :=
-      (Nat.pow_dvd_pow p ha2).trans (dvd_mul_left _ _)
-    have hmod : (∑ i ∈ Finset.range (a + 1), p ^ (i * 2)) + (p ^ b) ^ 2
-        ≡ 0 [MOD p ^ 2] := by
-      rw [hsum]
-      simpa only [add_zero] using
-        (Nat.modEq_zero_iff_dvd.mpr hpow1).add (Nat.modEq_zero_iff_dvd.mpr hpow2)
-    have h1 : (1 : ℕ) + (p ^ b) ^ 2 ≡ 0 [MOD p ^ 2] :=
-      (hgeom.add (Nat.ModEq.refl ((p ^ b) ^ 2))).symm.trans hmod
-    have hdvd : p ^ 2 ∣ 1 + (p ^ b) ^ 2 := Nat.modEq_zero_iff_dvd.mp h1
-    rw [← pow_mul] at hdvd
-    have h4 : (4 : ℕ) ≤ p ^ 2 := by
-      have h := Nat.pow_le_pow_left hp.two_le 2
-      rwa [show (2 : ℕ) ^ 2 = 4 by decide] at h
-    by_cases hb0 : b = 0
-    · subst hb0
-      rw [zero_mul, pow_zero] at hdvd
-      have hle := Nat.le_of_dvd (by decide : 0 < 1 + 1) hdvd
-      omega
-    · have hpb : p ^ 2 ∣ p ^ (b * 2) :=
-        Nat.pow_dvd_pow p (show 2 ≤ b * 2 by omega)
-      have h1dvd : p ^ 2 ∣ 1 := by
-        have hsub := Nat.dvd_sub hdvd hpb
-        rwa [Nat.add_sub_cancel] at hsub
-      have hle := Nat.le_of_dvd (by decide : 0 < 1) h1dvd
-      omega
-  · have ha1' : a = 1 := by omega
-    subst ha1'
-    rw [range_one_add_one_sum] at hsum
-    have hb0 : b = 0 := by omega
-    subst hb0
-    simp only [pow_zero, pow_one, one_pow] at hsum
+  · have h2 := (eq_one_and_pow_dvd_two_of_klDeficientPerfectWith hp two_ne_zero le_rfl ha2
+      ⟨hd, hlt, hsum⟩).2
+    have hle := Nat.le_of_dvd two_pos h2
+    have h4 : 2 ^ 2 ≤ p ^ 2 := Nat.pow_le_pow_left hp.two_le 2
+    omega
+  · obtain rfl : a = 1 := by omega
+    obtain ⟨rfl, -⟩ := eq_one_and_pow_dvd_two_of_klDeficientPerfectWith hp one_ne_zero
+      one_le_two le_rfl ⟨hd, hlt, hsum⟩
+    rw [pow_one, ← ArithmeticFunction.sigma_apply, sigma_prime 2 p hp] at hsum
     have hlp : l * p = 2 := by omega
     have hdiv : p ∣ 2 := ⟨l, hlp.symm.trans (Nat.mul_comm l p)⟩
     have hp2 : p = 2 :=
@@ -317,13 +266,11 @@ theorem not_isKLNearPerfect_of_prime (k l p : ℕ)
 private theorem divisor_sum_two_mul_prime_pow (p a : ℕ) (hp : p.Prime) (hpo : Odd p) :
     (∑ e ∈ (2 * p ^ a).divisors, e ^ 1) =
       3 * ∑ i ∈ Finset.range (a + 1), p ^ i := by
-  have htwo : ArithmeticFunction.sigma 1 2 = 3 := by
-    simp [ArithmeticFunction.sigma_apply, Nat.prime_two.divisors]
   rw [← ArithmeticFunction.sigma_apply,
     ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime
-      ((Nat.coprime_two_left.mpr hpo).pow_right a), htwo,
+      ((Nat.coprime_two_left.mpr hpo).pow_right a), sigma_prime 1 2 Nat.prime_two,
     ArithmeticFunction.sigma_apply_prime_pow hp]
-  simp only [Nat.mul_one]
+  simp only [Nat.mul_one, pow_one, Nat.reduceAdd]
 
 private theorem sum_three_pow_identity (a : ℕ) :
     2 * (∑ i ∈ Finset.range (a + 1), (3 : ℕ) ^ i) + 1 = 3 * 3 ^ a := by
@@ -345,13 +292,7 @@ private theorem nearPerfect_two_mul_prime_pow_eq (p a l d : ℕ)
       simpa only [Nat.zero_add, Finset.sum_range_one, pow_zero, mul_one] using hsum
     omega
   have hgeom : (∑ i ∈ Finset.range (a + 1), p ^ i) ≡ 1 [MOD p] := by
-    rw [Finset.sum_range_succ', pow_zero]
-    have htail : p ∣ ∑ i ∈ Finset.range a, p ^ (i + 1) := by
-      apply Finset.dvd_sum
-      intro i _
-      exact dvd_pow_self p (by omega)
-    simpa only [zero_add] using
-      (Nat.modEq_zero_iff_dvd.mpr htail).add (Nat.ModEq.refl 1)
+    simpa using geom_sum_modEq_one p 1 a
   have hn0 : 2 * p ^ a ≡ 0 [MOD p] := Nat.modEq_zero_iff_dvd.mpr
     (dvd_mul_of_dvd_right (dvd_pow_self p ha) 2)
   have hmod : 3 ≡ d [MOD p] := by
@@ -438,15 +379,10 @@ theorem not_isKLNearPerfect_two_mul_prime (k l p : ℕ)
     ¬ IsKLNearPerfect k l (2 * p) := by
   rintro ⟨d, hd, hlt, hsum⟩
   have hcop : Nat.Coprime 2 p := Nat.coprime_two_left.mpr hpo
-  have htwo : ArithmeticFunction.sigma k 2 = 1 + 2 ^ k := by
-    simp [ArithmeticFunction.sigma_apply, Nat.prime_two.divisors]
-  have h1 : (1 : ℕ) ∉ ({p} : Finset ℕ) := by
-    simpa only [Finset.mem_singleton] using hp.ne_one.symm
-  have hpsig : ArithmeticFunction.sigma k p = 1 + p ^ k := by
-    simp [ArithmeticFunction.sigma_apply, hp.divisors, Finset.sum_insert h1]
   have hsigma : (∑ e ∈ (2 * p).divisors, e ^ k) = (1 + 2 ^ k) * (1 + p ^ k) := by
     rw [← ArithmeticFunction.sigma_apply,
-      ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop, htwo, hpsig]
+      ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop,
+      sigma_prime k 2 Nat.prime_two, sigma_prime k p hp]
   rw [hsigma] at hsum
   have hprod : (1 + 2 ^ k) * (1 + p ^ k) = 1 + 2 ^ k + p ^ k + (2 * p) ^ k := by
     rw [mul_pow]; ring
@@ -507,102 +443,45 @@ of the squares of the divisors of $n$. -/
 def IsNearFPerfect (n : ℕ) : Prop :=
   IsKLNearPerfect 2 3 n
 
-private theorem geom_sum_peel (p n : ℕ) :
-    (∑ i ∈ Finset.range (n + 1), p ^ (i * 2))
-      = p ^ 2 * (∑ i ∈ Finset.range n, p ^ (i * 2)) + 1 := by
-  rw [Finset.sum_range_succ']
-  simp only [Nat.zero_mul, pow_zero]
-  rw [Finset.mul_sum]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro i _
-  have hexp : (i + 1) * 2 = i * 2 + 2 := by ring
-  rw [hexp, pow_add]
-  exact mul_comm _ _
+/-- Let `p` be prime, `k ≥ 1` and `ℓ ≥ 1`. If `p ^ a` is `[k,ℓ]`-near-perfect with divisor `d`,
+then `2 ≤ a ≤ k`, `d = 1` and `ℓ = p ^ (k - a) * ∑ i ∈ Finset.range (a - 1), p ^ (i * k)`. -/
+private theorem klNearPerfectWith_prime_pow_imp {p a k l d : ℕ} (hp : p.Prime) (hk : 1 ≤ k)
+    (hl : 1 ≤ l) (h : KLNearPerfectWith k l (p ^ a) d) :
+    2 ≤ a ∧ a ≤ k ∧ d = 1 ∧
+      l = p ^ (k - a) * ∑ i ∈ Finset.range (a - 1), p ^ (i * k) := by
+  obtain ⟨hdvd, hlt, hsum⟩ := h
+  have hk0 : k ≠ 0 := by omega
+  rw [sigma_prime_pow_eq p a k hp] at hsum
+  obtain ⟨j, _, rfl⟩ := (Nat.dvd_prime_pow hp).mp hdvd
+  have hja : j < a := (Nat.pow_lt_pow_iff_right hp.one_lt).mp hlt
+  have hpa : p ∣ p ^ a := dvd_pow_self p (by omega)
+  obtain rfl : j = 0 := by
+    by_contra hj
+    refine not_dvd_geom_sum hp hk0 a.succ_ne_zero (hsum ▸ ?_)
+    exact dvd_add (dvd_add (hpa.trans (dvd_pow_self _ hk0))
+      ((dvd_pow_self p hj).trans (dvd_pow_self _ hk0))) (hpa.mul_left l)
+  obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ a from hja)
+  rw [Finset.sum_range_succ, geom_sum_peel, ← pow_mul p (b + 1) k, pow_zero, one_pow] at hsum
+  have hmain : p ^ k * ∑ i ∈ Finset.range b, p ^ (i * k) = l * p ^ (b + 1) := by omega
+  have hb : b ≠ 0 := by
+    rintro rfl
+    have hpos : 0 < l * p ^ (0 + 1) := Nat.mul_pos hl (pow_pos hp.pos _)
+    simp only [Finset.range_zero, Finset.sum_empty, mul_zero] at hmain
+    omega
+  have hbk : b + 1 ≤ k := by
+    by_contra hcon
+    refine not_dvd_geom_sum hp hk0 hb (Nat.dvd_of_mul_dvd_mul_left (pow_pos hp.pos k) ?_)
+    rw [hmain, ← pow_succ]
+    exact (pow_dvd_pow p (by omega)).mul_left l
+  refine ⟨by omega, hbk, pow_zero p, Nat.eq_of_mul_eq_mul_right (pow_pos hp.pos (b + 1)) ?_⟩
+  rw [← hmain, Nat.add_sub_cancel, mul_right_comm, pow_sub_mul_pow p hbk]
 
 private theorem not_isNearFPerfect_prime_pow (p m : ℕ) (hp : p.Prime) :
     ¬ IsNearFPerfect (p ^ m) := by
-  rintro ⟨d, hdvd, hlt, hsum⟩
-  obtain ⟨t, htm_le, rfl⟩ := (Nat.dvd_prime_pow hp).mp hdvd
-  have htm : t < m :=
-    lt_of_le_of_ne htm_le fun h => by rw [h] at hlt; exact lt_irrefl _ hlt
-  have hm1 : 1 ≤ m := by omega
-  have hsigma : (∑ e ∈ (p ^ m).divisors, e ^ 2)
-      = ∑ i ∈ Finset.range (m + 1), p ^ (i * 2) := by
-    rw [← ArithmeticFunction.sigma_apply, ArithmeticFunction.sigma_apply_prime_pow hp]
-  rw [hsigma, Finset.sum_range_succ, ← pow_mul p m 2, ← pow_mul p t 2] at hsum
-  have hbase : (∑ i ∈ Finset.range m, p ^ (i * 2)) = p ^ (t * 2) + 3 * p ^ m := by
-    omega
-  obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-  rw [geom_sum_peel] at hbase
-  by_cases ht : t = 0
-  · subst ht
-    simp only [Nat.zero_mul, pow_zero] at hbase
-    have hpeq : p ^ 2 * (∑ i ∈ Finset.range m', p ^ (i * 2)) = 3 * p ^ (m' + 1) := by
-      omega
-    by_cases hm' : m' = 0
-    · subst hm'
-      simp only [Finset.range_zero, Finset.sum_empty, mul_zero, zero_add,
-        pow_one] at hpeq
-      have hp0 := hp.ne_zero
-      omega
-    · have hm'1 : 1 ≤ m' := Nat.one_le_iff_ne_zero.mpr hm'
-      have hcancel : (∑ i ∈ Finset.range m', p ^ (i * 2)) = 3 * p ^ (m' - 1) := by
-        have h2 : p ^ (m' + 1) = p ^ 2 * p ^ (m' - 1) := by
-          rw [← pow_add]
-          congr 1
-          omega
-        rw [h2] at hpeq
-        have h3 : p ^ 2 * (∑ i ∈ Finset.range m', p ^ (i * 2))
-            = p ^ 2 * (3 * p ^ (m' - 1)) := by rw [hpeq]; ring
-        exact Nat.mul_left_cancel (pow_pos hp.pos 2) h3
-      by_cases hm'1eq : m' = 1
-      · subst hm'1eq
-        simp at hcancel
-      · have hm'2 : 2 ≤ m' := by omega
-        obtain ⟨m'', rfl⟩ : ∃ m'', m' = m'' + 1 := ⟨m' - 1, by omega⟩
-        rw [geom_sum_peel] at hcancel
-        simp only [Nat.add_sub_cancel] at hcancel
-        have hdvd : p ∣ 3 * p ^ m'' :=
-          dvd_mul_of_dvd_right (dvd_pow_self p (by omega)) 3
-        have hR : 3 * p ^ m'' ≡ 0 [MOD p] := Nat.modEq_zero_iff_dvd.mpr hdvd
-        have hL : p ^ 2 * (∑ i ∈ Finset.range m'', p ^ (i * 2)) + 1 ≡ 1 [MOD p] := by
-          have e : p ^ 2 * (∑ i ∈ Finset.range m'', p ^ (i * 2)) + 1
-              = 1 + p * (p * (∑ i ∈ Finset.range m'', p ^ (i * 2))) := by ring
-          rw [e]
-          exact (Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right p _)).add_left 1
-        rw [hcancel] at hL
-        exact hp.not_dvd_one (Nat.modEq_zero_iff_dvd.mp (hL.symm.trans hR))
-  · have ht1 : 1 ≤ t := Nat.one_le_iff_ne_zero.mpr ht
-    have hm'1 : 1 ≤ m' := by omega
-    have hR0 : p ^ (t * 2) + 3 * p ^ (m' + 1) ≡ 0 [MOD p ^ 2] := by
-      apply Nat.modEq_zero_iff_dvd.mpr
-      have e1 : p ^ (t * 2) = p ^ 2 * p ^ (t * 2 - 2) := by
-        rw [← pow_add]
-        congr 1
-        omega
-      have e2 : p ^ (m' + 1) = p ^ 2 * p ^ (m' + 1 - 2) := by
-        rw [← pow_add]
-        congr 1
-        omega
-      have e3 : 3 * p ^ (m' + 1) = p ^ 2 * (3 * p ^ (m' + 1 - 2)) := by
-        rw [e2]; ring
-      rw [e1, e3, ← mul_add]
-      exact dvd_mul_right _ _
-    have hL1 : p ^ 2 * (∑ i ∈ Finset.range m', p ^ (i * 2)) + 1 ≡ 1 [MOD p ^ 2] := by
-      have e : p ^ 2 * (∑ i ∈ Finset.range m', p ^ (i * 2)) + 1
-          = 1 + p ^ 2 * (∑ i ∈ Finset.range m', p ^ (i * 2)) := by ring
-      rw [e]
-      exact (Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right _ _)).add_left 1
-    rw [hbase] at hL1
-    have hcontra : (1 : ℕ) ≡ 0 [MOD p ^ 2] := hL1.symm.trans hR0
-    have hle : p ^ 2 ≤ 1 :=
-      Nat.le_of_dvd (by decide) (Nat.modEq_zero_iff_dvd.mp hcontra)
-    have hge : 4 ≤ p ^ 2 := by
-      have h := Nat.pow_le_pow_left hp.two_le 2
-      norm_num at h
-      exact h
-    omega
+  rintro ⟨d, h⟩
+  obtain ⟨h2, hm, -, hl⟩ := klNearPerfectWith_prime_pow_imp hp one_le_two (by decide) h
+  obtain rfl : m = 2 := le_antisymm hm h2
+  simp at hl
 
 /-- **No near $F$-perfect number of the form $2^a p^b$ with $b$ even.** For every prime $p$ and
 all natural numbers $a$ and $b$ with $b$ even, the number $n = 2^a p^b$ is not near $F$-perfect:
@@ -790,11 +669,9 @@ theorem not_isNearFPerfect_two_pow_mul_prime_pow
     have hcop : Nat.Coprime 2 (p ^ 2) := (Nat.coprime_two_left.mpr hpo).pow_right 2
     have hsigma : (∑ e ∈ (2 * p ^ 2).divisors, e ^ 2)
         = (1 + 2 ^ 2) * ∑ i ∈ Finset.range (2 + 1), p ^ (i * 2) := by
-      have htwo : ArithmeticFunction.sigma 2 2 = 1 + 2 ^ 2 := by
-        simp [ArithmeticFunction.sigma_apply, Nat.prime_two.divisors]
       rw [← ArithmeticFunction.sigma_apply,
         ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop,
-        htwo, ArithmeticFunction.sigma_apply_prime_pow hp]
+        sigma_prime 2 2 Nat.prime_two, ArithmeticFunction.sigma_apply_prime_pow hp]
     have hS : (∑ i ∈ Finset.range (2 + 1), p ^ (i * 2)) = 1 + p ^ 2 + p ^ 4 := by
       rw [show Finset.range (2 + 1) = ({0, 1, 2} : Finset ℕ) from by decide]
       simp only [Finset.sum_insert (by decide : (0 : ℕ) ∉ ({1, 2} : Finset ℕ)),
@@ -841,6 +718,37 @@ No condition $k > 1$ is imposed here; the results that need it assume it. -/
 def IsNearFkPerfect (k n : ℕ) : Prop :=
   IsKLNearPerfect k 3 n
 
+private theorem odd_of_dvd_of_odd (e n : ℕ) (hn : Odd n) (he : e ∣ n) : Odd e := by
+  obtain ⟨c, rfl⟩ := he
+  exact (Nat.odd_mul.mp hn).1
+
+/-- For distinct odd primes `p₁` and `p₂` and exponents `a`, `b` of which at least one is odd,
+`σₖ(p₁ ^ a * p₂ ^ b)` is even: every divisor is odd and there are `(a + 1) * (b + 1)` of them. -/
+private theorem even_sigma_prime_pow_mul_prime_pow (k : ℕ) {p₁ p₂ a b : ℕ} (hp₁ : p₁.Prime)
+    (hp₂ : p₂.Prime) (ho₁ : Odd p₁) (ho₂ : Odd p₂) (hne : p₁ ≠ p₂) (hab : Odd a ∨ Odd b) :
+    Even (∑ e ∈ (p₁ ^ a * p₂ ^ b).divisors, e ^ k) := by
+  rw [Nat.even_iff, Finset.sum_nat_mod, Finset.sum_congr rfl fun e he => Nat.odd_iff.mp
+      (odd_of_dvd_of_odd e _ (ho₁.pow.mul ho₂.pow) (Nat.dvd_of_mem_divisors he)).pow,
+    ← Finset.card_eq_sum_ones, ← Nat.even_iff,
+    (Nat.coprime_pow_primes a b hp₁ hp₂ hne).card_divisors_mul, Nat.divisors_prime_pow hp₁,
+    Nat.divisors_prime_pow hp₂, Finset.card_map, Finset.card_map, Finset.card_range,
+    Finset.card_range]
+  exact hab.elim (fun h => h.add_one.mul_right _) (fun h => h.add_one.mul_left _)
+
+/-- If `a + b` is odd, or `a` and `b` are both odd, then `a` or `b` is odd. -/
+private theorem odd_or_odd_of_parity {a b : ℕ} (h : Odd (a + b) ∨ (Odd a ∧ Odd b)) :
+    Odd a ∨ Odd b := by
+  simp only [Nat.odd_iff] at h ⊢
+  omega
+
+/-- An odd number `n` whose divisor sum `σₖ(n)` is even is not near `F_k`-perfect. -/
+private theorem not_isNearFkPerfect_of_odd_of_even_sigma {k n : ℕ} (hn : Odd n)
+    (hσ : Even (∑ e ∈ n.divisors, e ^ k)) : ¬ IsNearFkPerfect k n := by
+  rintro ⟨d, hd, -, hsum⟩
+  rw [hsum] at hσ
+  exact Nat.not_even_iff_odd.mpr ((hn.pow.add_odd (odd_of_dvd_of_odd d n hn hd).pow).add_odd
+    ((by decide : Odd 3).mul hn)) hσ
+
 /-- **No near $F_k$-perfect number of the form $p_1^a p_2$.** Let $k > 1$, let $p_1$ and $p_2$ be
 distinct odd primes and let $a$ be a natural number. Then $p_1^a p_2$ is not near $F_k$-perfect.
 
@@ -853,37 +761,9 @@ theorem not_isNearFkPerfect_prime_pow_mul
     (hne : p₁ ≠ p₂) :
     ¬ IsNearFkPerfect k (p₁ ^ a * p₂) := by
   have _hk0 : k ≠ 0 := by omega
-  rintro ⟨d, hd, hlt, hsum⟩
-  have hn_odd : Odd (p₁ ^ a * p₂) := Odd.mul ho₁.pow ho₂
-  have hd_odd : Odd d := by
-    by_contra hcon
-    rw [Nat.not_odd_iff_even] at hcon
-    have h2d : 2 ∣ d := even_iff_two_dvd.mp hcon
-    have h2n : 2 ∣ p₁ ^ a * p₂ := h2d.trans hd
-    exact (Odd.not_two_dvd_nat hn_odd) h2n
-  have hcop : Nat.Coprime (p₁ ^ a) p₂ :=
-    Nat.Coprime.pow_left a ((Nat.coprime_primes hp₁ hp₂).mpr hne)
-  have h1mem : (1 : ℕ) ∉ ({p₂} : Finset ℕ) := by
-    simpa only [Finset.mem_singleton] using hp₂.ne_one.symm
-  have hsig2 : ArithmeticFunction.sigma k p₂ = 1 + p₂ ^ k := by
-    simp only [ArithmeticFunction.sigma_apply, hp₂.divisors, Finset.sum_insert h1mem,
-      Finset.sum_singleton, one_pow]
-  have hsig : (∑ e ∈ (p₁ ^ a * p₂).divisors, e ^ k) =
-      (ArithmeticFunction.sigma k (p₁ ^ a)) * (1 + p₂ ^ k) := by
-    rw [← ArithmeticFunction.sigma_apply,
-      ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop, hsig2]
-  have hbase_even : Even (1 + p₂ ^ k) := Odd.add_odd odd_one ho₂.pow
-  have hLHS_even : Even (∑ e ∈ (p₁ ^ a * p₂).divisors, e ^ k) := by
-    rw [hsig]
-    exact Even.mul_left hbase_even _
-  have hn_pow_odd : Odd ((p₁ ^ a * p₂) ^ k) := hn_odd.pow
-  have hd_pow_odd : Odd (d ^ k) := hd_odd.pow
-  have h3n_odd : Odd (3 * (p₁ ^ a * p₂)) :=
-    Odd.mul (⟨1, rfl⟩ : Odd (3 : ℕ)) hn_odd
-  have hRHS_odd : Odd ((p₁ ^ a * p₂) ^ k + d ^ k + 3 * (p₁ ^ a * p₂)) :=
-    Even.add_odd (Odd.add_odd hn_pow_odd hd_pow_odd) h3n_odd
-  rw [hsum] at hLHS_even
-  exact (Nat.not_even_iff_odd.mpr hRHS_odd) hLHS_even
+  rw [← pow_one p₂]
+  exact not_isNearFkPerfect_of_odd_of_even_sigma (ho₁.pow.mul ho₂.pow)
+    (even_sigma_prime_pow_mul_prime_pow k hp₁ hp₂ ho₁ ho₂ hne (Or.inr odd_one))
 
 /-- **Deficient $F_k$-perfect numbers.** For natural numbers $k$ and $n$, write
 $\sigma_k(n) = \sum_{e \mid n} e^k$. The number $n$ is deficient $F_k$-perfect when it is
@@ -897,42 +777,23 @@ results that need $k > 1$ assume it. -/
 def IsDeficientFkPerfect (k n : ℕ) : Prop :=
   IsKLDeficientPerfect k 3 n
 
+/-- An odd number `n` whose divisor sum `σₖ(n)` is even is not deficient `F_k`-perfect. -/
+private theorem not_isDeficientFkPerfect_of_odd_of_even_sigma {k n : ℕ} (hn : Odd n)
+    (hσ : Even (∑ e ∈ n.divisors, e ^ k)) : ¬ IsDeficientFkPerfect k n := by
+  rintro ⟨d, hd, -, hsum⟩
+  have hodd := hσ.add_odd (odd_of_dvd_of_odd d n hn hd |>.pow (n := k))
+  rw [hsum] at hodd
+  exact Nat.not_even_iff_odd.mpr hodd (hn.pow.add_odd ((by decide : Odd 3).mul hn))
+
 private theorem odd_prod_of_odd (s : Finset ℕ) (hs : ∀ p ∈ s, Odd p) :
-    Odd (∏ p ∈ s, p) := by
-  revert hs
-  induction s using Finset.induction_on with
-  | empty =>
-      intro hs
-      simp
-  | insert q qs hq ih =>
-      intro hs
-      rw [Finset.prod_insert hq]
-      exact (hs q (Finset.mem_insert_self q qs)).mul
-        (ih (fun p hp => hs p (Finset.mem_insert_of_mem hp)))
+    Odd (∏ p ∈ s, p) :=
+  Finset.prod_induction _ Odd (fun _ _ => Odd.mul) odd_one hs
 
 private theorem sigma_prod_eq (k : ℕ) (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
     ∑ e ∈ (∏ p ∈ s, p).divisors, e ^ k = ∏ p ∈ s, (1 + p ^ k) := by
-  revert hs
-  induction s using Finset.induction_on with
-  | empty =>
-      intro hs
-      simp only [Finset.prod_empty, Nat.divisors_one, Finset.sum_singleton, one_pow]
-  | insert q qs hq ih =>
-      intro hs
-      have hs' : ∀ p ∈ qs, p.Prime := fun p hp => hs p (Finset.mem_insert_of_mem hp)
-      have hq' : q.Prime := hs q (Finset.mem_insert_self q qs)
-      have hcop : Nat.Coprime q (∏ p ∈ qs, p) := by
-        apply Nat.Coprime.prod_right
-        intro p hp
-        exact (Nat.coprime_primes hq' (hs' p hp)).mpr (fun heq => hq (heq ▸ hp))
-      have hprime : ∑ e ∈ q.divisors, e ^ k = 1 + q ^ k := by
-        have h1 : (1 : ℕ) ∉ ({q} : Finset ℕ) := by
-          simpa only [Finset.mem_singleton] using hq'.ne_one.symm
-        simp only [hq'.divisors, Finset.sum_insert h1, Finset.sum_singleton, one_pow]
-      rw [Finset.prod_insert hq, ← ArithmeticFunction.sigma_apply,
-        ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop,
-        ArithmeticFunction.sigma_apply, ArithmeticFunction.sigma_apply,
-        hprime, ih hs', Finset.prod_insert hq]
+  rw [← ArithmeticFunction.sigma_apply,
+    ArithmeticFunction.isMultiplicative_sigma.map_prod_of_prime s hs]
+  exact Finset.prod_congr rfl fun p hp => sigma_prime k p (hs p hp)
 
 private theorem nonempty_of_proper_dvd_prod {s : Finset ℕ} {d : ℕ}
     (hdvd : d ∣ ∏ p ∈ s, p) (hlt : d < ∏ p ∈ s, p) : s.Nonempty := by
@@ -960,26 +821,12 @@ theorem not_isDeficientFkPerfect_prod_primes
     (k : ℕ) (hk : 1 < k) (s : Finset ℕ)
     (hs : ∀ p ∈ s, p.Prime ∧ Odd p) :
     ¬ IsDeficientFkPerfect k (∏ p ∈ s, p) := by
-  rintro ⟨d, hdvd, hlt, hsum⟩
+  intro h
   have _ : k ≠ 0 := by omega
-  have hn : Odd (∏ p ∈ s, p) :=
-    odd_prod_of_odd s (fun p hp => (hs p hp).2)
-  have hσ := even_sigma_prod_of_nonempty k s hs (nonempty_of_proper_dvd_prod hdvd hlt)
-  have hd : Odd d := by
-    rcases Nat.even_or_odd d with hev | hod
-    · exfalso
-      have h2n : Even (∏ p ∈ s, p) :=
-        even_iff_two_dvd.mpr ((even_iff_two_dvd.mp hev).trans hdvd)
-      have h0 : (∏ p ∈ s, p) % 2 = 0 := Nat.even_iff.mp h2n
-      have h1 : (∏ p ∈ s, p) % 2 = 1 := Nat.odd_iff.mp hn
-      omega
-    · exact hod
-  have hσ0 : (∑ e ∈ (∏ p ∈ s, p).divisors, e ^ k) % 2 = 0 := Nat.even_iff.mp hσ
-  have hd1 : d ^ k % 2 = 1 := Nat.odd_iff.mp hd.pow
-  have hn1 : (∏ p ∈ s, p) ^ k % 2 = 1 := Nat.odd_iff.mp hn.pow
-  have h31 : (3 * ∏ p ∈ s, p) % 2 = 1 :=
-    Nat.odd_iff.mp ((by decide : Odd 3).mul hn)
-  omega
+  obtain ⟨d, hdvd, hlt, -⟩ := id h
+  exact not_isDeficientFkPerfect_of_odd_of_even_sigma
+    (odd_prod_of_odd s fun p hp => (hs p hp).2)
+    (even_sigma_prod_of_nonempty k s hs (nonempty_of_proper_dvd_prod hdvd hlt)) h
 
 /-- **No deficient $F_k$-perfect number $p_1^a p_2^b$ with $a + b$ odd or $a, b$ both odd.** Let
 $k > 1$ be a natural number, let $p_1 \ne p_2$ be odd primes and let $a, b \ge 1$ be natural
@@ -995,56 +842,9 @@ theorem not_isDeficientFkPerfect_pow_mul_pow
     (hp₂ : p₂.Prime) (ho₁ : Odd p₁) (ho₂ : Odd p₂)
     (hne : p₁ ≠ p₂)
     (hpar : Odd (a + b) ∨ (Odd a ∧ Odd b)) :
-    ¬ IsDeficientFkPerfect k (p₁ ^ a * p₂ ^ b) := by
-  rintro ⟨d, hdvd, _, hsum⟩
-  have hn_odd : Odd (p₁ ^ a * p₂ ^ b) := ho₁.pow.mul ho₂.pow
-  have hodd_of_dvd : ∀ e : ℕ, e ∣ p₁ ^ a * p₂ ^ b → Odd e := by
-    intro e he
-    by_contra hcon
-    rw [Nat.not_odd_iff_even] at hcon
-    exact (Nat.not_even_iff_odd.mpr hn_odd) (hcon.trans_dvd he)
-  have hcop : Nat.Coprime (p₁ ^ a) (p₂ ^ b) :=
-    Nat.coprime_pow_primes a b hp₁ hp₂ hne
-  have hsig : ArithmeticFunction.sigma 0 (p₁ ^ a * p₂ ^ b)
-      = ArithmeticFunction.sigma 0 (p₁ ^ a) * ArithmeticFunction.sigma 0 (p₂ ^ b) :=
-    ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop
-  have hcard : (p₁ ^ a * p₂ ^ b).divisors.card = (a + 1) * (b + 1) := by
-    rw [ArithmeticFunction.sigma_zero_apply,
-      ArithmeticFunction.sigma_zero_apply_prime_pow hp₁,
-      ArithmeticFunction.sigma_zero_apply_prime_pow hp₂] at hsig
-    exact hsig
-  have hpar2 : Even (a + 1) ∨ Even (b + 1) := by
-    rcases hpar with hodd | ⟨ha', _⟩
-    · rcases Nat.even_or_odd a with hae | hao
-      · have hb : Odd b := by
-          rw [Nat.odd_iff]
-          have hae' := Nat.even_iff.mp hae
-          have hodd' := Nat.odd_iff.mp hodd
-          omega
-        exact Or.inr hb.add_one
-      · exact Or.inl hao.add_one
-    · exact Or.inl ha'.add_one
-  have hcard_even : Even ((p₁ ^ a * p₂ ^ b).divisors.card) := by
-    rw [hcard]
-    exact hpar2.elim (fun h => h.mul_right _) (fun h => h.mul_left _)
-  have hterm : ∀ e ∈ (p₁ ^ a * p₂ ^ b).divisors, e ^ k % 2 = 1 := by
-    intro e he
-    exact Nat.odd_iff.mp ((hodd_of_dvd e (Nat.dvd_of_mem_divisors he)).pow)
-  have hsum0 : (∑ e ∈ (p₁ ^ a * p₂ ^ b).divisors, e ^ k) % 2 = 0 := by
-    have hcongr : (∑ e ∈ (p₁ ^ a * p₂ ^ b).divisors, e ^ k % 2)
-        = ∑ _e ∈ (p₁ ^ a * p₂ ^ b).divisors, 1 :=
-      Finset.sum_congr rfl (fun e he => hterm e he)
-    have h1 : (∑ e ∈ (p₁ ^ a * p₂ ^ b).divisors, e ^ k % 2)
-        = (p₁ ^ a * p₂ ^ b).divisors.card := by
-      rw [hcongr]
-      simp
-    rw [Finset.sum_nat_mod, h1]
-    exact Nat.even_iff.mp hcard_even
-  have hd1 : d ^ k % 2 = 1 := Nat.odd_iff.mp ((hodd_of_dvd d hdvd).pow)
-  have hn1 : (p₁ ^ a * p₂ ^ b) ^ k % 2 = 1 := Nat.odd_iff.mp hn_odd.pow
-  have h31 : 3 * (p₁ ^ a * p₂ ^ b) % 2 = 1 :=
-    Nat.odd_iff.mp ((by decide : Odd 3).mul hn_odd)
-  omega
+    ¬ IsDeficientFkPerfect k (p₁ ^ a * p₂ ^ b) :=
+  not_isDeficientFkPerfect_of_odd_of_even_sigma (ho₁.pow.mul ho₂.pow)
+    (even_sigma_prime_pow_mul_prime_pow k hp₁ hp₂ ho₁ ho₂ hne (odd_or_odd_of_parity hpar))
 
 /-- **No prime power is deficient $F$-perfect or near $F$-perfect.** For every prime $p$ and
 every natural number $a$, the number $n = p^a$ is neither deficient $F$-perfect nor near
@@ -1061,38 +861,6 @@ theorem prime_pow_not_fPerfect (p a : ℕ)
   ⟨fun h => absurd (isKLDeficientPerfect_prime_pow_two_imp p a 3 hp h).1 (by decide),
     not_isNearFPerfect_prime_pow p a hp⟩
 
-private theorem odd_of_dvd_of_odd (e n : ℕ) (hn : Odd n) (he : e ∣ n) : Odd e := by
-  by_contra hcon
-  have hcon' : Even e := Nat.not_odd_iff_even.mp hcon
-  have hneven : Even n := even_iff_two_dvd.mpr ((even_iff_two_dvd.mp hcon').trans he)
-  exact (Nat.not_even_iff_odd.mpr hn) hneven
-
-private theorem card_divisors_prime_pow_mul_prime (p₁ p₂ a : ℕ) (hp₁ : p₁.Prime)
-    (hp₂ : p₂.Prime) (hne : p₁ ≠ p₂) :
-    (p₁ ^ a * p₂).divisors.card = (a + 1) * 2 := by
-  have hcop : (p₁ ^ a).Coprime p₂ :=
-    Nat.Coprime.pow_left a ((Nat.coprime_primes hp₁ hp₂).mpr hne)
-  have hσ := ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime
-    (f := ArithmeticFunction.sigma 0) hcop
-  simp only [ArithmeticFunction.sigma_zero_apply] at hσ
-  have hpa : (p₁ ^ a).divisors.card = a + 1 := by
-    rw [Nat.divisors_prime_pow hp₁ a, Finset.card_map, Finset.card_range]
-  have hp2 : p₂.divisors.card = 2 := by
-    rw [hp₂.divisors, Finset.card_insert_of_notMem (by
-      simpa only [Finset.mem_singleton] using hp₂.ne_one.symm), Finset.card_singleton]
-  rw [hσ, hpa, hp2]
-
-private theorem even_sum_pow_of_forall_odd (s : Finset ℕ) (k : ℕ)
-    (hodd : ∀ e ∈ s, Odd e) (hcard : Even s.card) :
-    Even (∑ e ∈ s, e ^ k) := by
-  rw [Nat.even_iff, Finset.sum_nat_mod]
-  have h1 : ∀ e ∈ s, e ^ k % 2 = 1 := fun e he => Nat.odd_iff.mp ((hodd e he).pow)
-  have hsum1 : (∑ e ∈ s, e ^ k % 2) = ∑ _e ∈ s, 1 :=
-    Finset.sum_congr rfl (fun e he => h1 e he)
-  obtain ⟨c, hc⟩ := hcard
-  rw [hsum1, ← Finset.card_eq_sum_ones, hc]
-  omega
-
 /-- **No deficient $F_k$-perfect number $p_1^a p_2$ with distinct odd primes.** Let $k > 1$ be
 a natural number, let $p_1 \ne p_2$ be odd primes and let $a$ be a natural number. Then
 $p_1^a p_2$ is not deficient $F_k$-perfect.
@@ -1106,41 +874,9 @@ theorem not_isDeficientFkPerfect_prime_pow_mul
     (hne : p₁ ≠ p₂) :
     ¬ IsDeficientFkPerfect k (p₁ ^ a * p₂) := by
   have _ : k ≠ 0 := by omega
-  rintro ⟨d, hdvd, _hlt, hsum⟩
-  have hn : Odd (p₁ ^ a * p₂) := ho₁.pow.mul ho₂
-  have hcard : (p₁ ^ a * p₂).divisors.card = (a + 1) * 2 :=
-    card_divisors_prime_pow_mul_prime p₁ p₂ a hp₁ hp₂ hne
-  have hcardeven : Even (p₁ ^ a * p₂).divisors.card := ⟨a + 1, by rw [hcard]; ring⟩
-  have hσeven : Even (∑ e ∈ (p₁ ^ a * p₂).divisors, e ^ k) :=
-    even_sum_pow_of_forall_odd _ k
-      (fun e he => odd_of_dvd_of_odd e _ hn (Nat.dvd_of_mem_divisors he)) hcardeven
-  have hdk : Odd (d ^ k) := (odd_of_dvd_of_odd d _ hn hdvd).pow
-  have hnk : Odd ((p₁ ^ a * p₂) ^ k) := hn.pow
-  have h3 : Odd 3 := ⟨1, rfl⟩
-  have h3n : Odd (3 * (p₁ ^ a * p₂)) := h3.mul hn
-  obtain ⟨s, hs⟩ := hσeven
-  obtain ⟨t, ht⟩ := hdk
-  obtain ⟨u, hu⟩ := hnk
-  obtain ⟨v, hv⟩ := h3n
-  omega
-
-private theorem sigma_prime_pow_eq (p a k : ℕ) (hp : p.Prime) :
-    (∑ e ∈ (p ^ a).divisors, e ^ k) = ∑ j ∈ Finset.range (a + 1), p ^ (j * k) := by
-  rw [← ArithmeticFunction.sigma_apply, ArithmeticFunction.sigma_apply_prime_pow hp]
-
-private theorem geom_sum_modEq_one (p m k : ℕ) (hk : 1 ≤ k) (hm : 1 ≤ m) :
-    ∑ i ∈ Finset.range m, p ^ (i * k) ≡ 1 [MOD p] := by
-  obtain ⟨m', rfl⟩ := Nat.exists_eq_add_of_le hm
-  rw [show (1 : ℕ) + m' = m' + 1 from add_comm _ _]
-  rw [Finset.sum_range_succ']
-  have htail : p ∣ ∑ i ∈ Finset.range m', p ^ ((i + 1) * k) := by
-    apply Finset.dvd_sum
-    intro i _
-    exact dvd_pow_self p (mul_ne_zero (by omega) (by omega))
-  have h0 : p ^ (0 * k) = 1 := by simp
-  rw [h0]
-  simpa only [zero_add] using
-    (Nat.modEq_zero_iff_dvd.mpr htail).add (Nat.ModEq.refl 1)
+  rw [← pow_one p₂]
+  exact not_isDeficientFkPerfect_of_odd_of_even_sigma (ho₁.pow.mul ho₂.pow)
+    (even_sigma_prime_pow_mul_prime_pow k hp₁ hp₂ ho₁ ho₂ hne (Or.inr odd_one))
 
 /-- **Prime powers that are $[k,\ell]$-near-perfect.** Let $p$ be a prime, let $a$, $k$, $\ell$
 and $d$ be natural numbers with $k \ge 1$ and $\ell \ge 1$, and write
@@ -1162,137 +898,15 @@ theorem klNearPerfectWith_prime_pow_iff
         l = p ^ (k - a) *
           ∑ i ∈ Finset.range (a - 1), p ^ (i * k) := by
   constructor
-  · rintro ⟨hdvd, hlt, hsum⟩
-    rw [sigma_prime_pow_eq p a k hp] at hsum
-    obtain ⟨j, _, rfl⟩ := (Nat.dvd_prime_pow hp).mp hdvd
-    have hja' : j < a := (Nat.pow_lt_pow_iff_right hp.one_lt).mp hlt
-    have e1 : (p ^ a) ^ k = p ^ (a * k) := by rw [← pow_mul]
-    have e2 : (p ^ j) ^ k = p ^ (j * k) := by rw [← pow_mul]
-    rw [Finset.sum_range_succ, e1, e2] at hsum
-    have hmain : (∑ i ∈ Finset.range a, p ^ (i * k)) = p ^ (j * k) + l * p ^ a := by
-      omega
-    rcases eq_zero_or_pos j with rfl | hj
-    · simp only [Nat.zero_mul, pow_zero] at hmain
-      have ha1 : 1 ≤ a := by omega
-      obtain ⟨a', rfl⟩ := Nat.exists_eq_add_of_le ha1
-      rw [show (1 : ℕ) + a' = a' + 1 from add_comm _ _] at hmain ⊢
-      rw [Finset.sum_range_succ'] at hmain
-      simp only [Nat.zero_mul, pow_zero] at hmain
-      have htail : (∑ i ∈ Finset.range a', p ^ ((i + 1) * k)) = l * p ^ (a' + 1) := by
-        omega
-      have hfactor : (∑ i ∈ Finset.range a', p ^ ((i + 1) * k))
-          = p ^ k * ∑ i ∈ Finset.range a', p ^ (i * k) := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [show (i + 1) * k = k + i * k by ring, pow_add]
-      rw [hfactor] at htail
-      have ha2 : 2 ≤ a' + 1 := by
-        rcases eq_zero_or_pos a' with rfl | h
-        · simp only [Finset.range_zero, Finset.sum_empty, mul_zero, zero_add] at htail
-          have hpos : 0 < l * p ^ 1 := Nat.mul_pos hl (pow_pos hp.pos 1)
-          omega
-        · omega
-      have hak : a' + 1 ≤ k := by
-        by_contra hcon
-        have hle : k ≤ a' + 1 := by omega
-        have hsplit : p ^ (a' + 1) = p ^ k * p ^ (a' + 1 - k) := by
-          conv_lhs => rw [← Nat.add_sub_cancel' hle]
-          rw [pow_add]
-        rw [hsplit] at htail
-        have hcancel : (∑ i ∈ Finset.range a', p ^ (i * k)) = l * p ^ (a' + 1 - k) := by
-          apply mul_left_cancel₀ (pow_ne_zero k hp.ne_zero)
-          rw [htail]
-          ring
-        have hmod1 := geom_sum_modEq_one p a' k hk (by omega : 1 ≤ a')
-        rw [hcancel] at hmod1
-        have hmod0 : l * p ^ (a' + 1 - k) ≡ 0 [MOD p] :=
-          Nat.modEq_zero_iff_dvd.mpr ((dvd_pow_self p (by omega)).trans (dvd_mul_left _ _))
-        have h10 : (1 : ℕ) ≡ 0 [MOD p] := hmod1.symm.trans hmod0
-        exact hp.not_dvd_one (Nat.modEq_zero_iff_dvd.mp h10)
-      have hsplit2 : p ^ k = p ^ (a' + 1) * p ^ (k - (a' + 1)) := by
-        rw [← pow_add]
-        congr 1
-        omega
-      rw [hsplit2] at htail
-      have hl_eq : l = p ^ (k - (a' + 1)) * ∑ i ∈ Finset.range a', p ^ (i * k) := by
-        have h0 : p ^ (a' + 1) ≠ 0 := pow_ne_zero _ hp.ne_zero
-        have h2 : l * p ^ (a' + 1)
-            = (p ^ (k - (a' + 1)) * ∑ i ∈ Finset.range a', p ^ (i * k)) * p ^ (a' + 1) := by
-          rw [← htail]
-          ring
-        exact mul_right_cancel₀ h0 h2
-      refine ⟨ha2, hak, pow_zero p, ?_⟩
-      rw [Nat.add_sub_cancel a' 1]
-      exact hl_eq
-    · have ha1 : 1 ≤ a := by omega
-      have hmodL := geom_sum_modEq_one p a k hk ha1
-      rw [hmain] at hmodL
-      have hmod0 : p ^ (j * k) + l * p ^ a ≡ 0 [MOD p] := by
-        have hd1 : p ∣ p ^ (j * k) := dvd_pow_self p (mul_ne_zero (by omega) (by omega))
-        have hd2 : p ∣ l * p ^ a := (dvd_pow_self p (by omega)).trans (dvd_mul_left _ _)
-        simpa only [add_zero] using
-          (Nat.modEq_zero_iff_dvd.mpr hd1).add (Nat.modEq_zero_iff_dvd.mpr hd2)
-      have h10 : (1 : ℕ) ≡ 0 [MOD p] := hmodL.symm.trans hmod0
-      exact absurd (Nat.modEq_zero_iff_dvd.mp h10) hp.not_dvd_one
+  · exact klNearPerfectWith_prime_pow_imp hp hk hl
   · rintro ⟨ha2, hak, rfl, rfl⟩
-    have ha1 : 1 ≤ a := by omega
-    obtain ⟨a', rfl⟩ := Nat.exists_eq_add_of_le ha1
-    rw [show (1 : ℕ) + a' = a' + 1 from add_comm _ _]
-    have hS : a' + 1 - 1 = a' := Nat.add_sub_cancel a' 1
+    obtain ⟨a', rfl⟩ := Nat.exists_eq_add_of_le' (one_le_two.trans ha2)
     refine ⟨one_dvd _, ?_, ?_⟩
     · calc (1 : ℕ) < p := hp.one_lt
         _ ≤ p ^ (a' + 1) := Nat.le_self_pow (by omega) p
-    · rw [hS, sigma_prime_pow_eq p (a' + 1) k hp, Finset.sum_range_succ]
-      have e1 : (p ^ (a' + 1)) ^ k = p ^ ((a' + 1) * k) := by rw [← pow_mul]
-      rw [e1, one_pow]
-      have hmain : (∑ j ∈ Finset.range (a' + 1), p ^ (j * k))
-          = 1 + (p ^ (k - (a' + 1)) * ∑ i ∈ Finset.range a', p ^ (i * k)) * p ^ (a' + 1) := by
-        rw [Finset.sum_range_succ']
-        simp only [Nat.zero_mul, pow_zero]
-        have htail : (∑ i ∈ Finset.range a', p ^ ((i + 1) * k))
-            = p ^ k * ∑ i ∈ Finset.range a', p ^ (i * k) := by
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro i _
-          rw [show (i + 1) * k = k + i * k by ring, pow_add]
-        have hL : (p ^ (k - (a' + 1)) * ∑ i ∈ Finset.range a', p ^ (i * k)) * p ^ (a' + 1)
-            = p ^ k * ∑ i ∈ Finset.range a', p ^ (i * k) := by
-          have hkk : p ^ (k - (a' + 1)) * p ^ (a' + 1) = p ^ k := by
-            rw [← pow_add]
-            congr 1
-            omega
-          calc (p ^ (k - (a' + 1)) * ∑ i ∈ Finset.range a', p ^ (i * k)) * p ^ (a' + 1)
-              = (p ^ (k - (a' + 1)) * p ^ (a' + 1)) * ∑ i ∈ Finset.range a', p ^ (i * k) := by
-                ring
-            _ = p ^ k * ∑ i ∈ Finset.range a', p ^ (i * k) := by rw [hkk]
-        rw [htail, hL]
-        omega
+    · rw [sigma_prime_pow_eq p (a' + 1) k hp, Finset.sum_range_succ, geom_sum_peel,
+        Nat.add_sub_cancel, one_pow, mul_right_comm, pow_sub_mul_pow p hak, ← pow_mul]
       omega
-
-private theorem odd_prime_geom_sum_modEq_two (p b k : ℕ) (hpo : Odd p) :
-    (∑ i ∈ Finset.range b, p ^ (i * k)) ≡ b [MOD 2] := by
-  have hp1 : p ≡ 1 [MOD 2] := by
-    simpa [Nat.ModEq] using Nat.odd_iff.mp hpo
-  induction b with
-  | zero =>
-    simpa only [Finset.range_zero, Finset.sum_empty] using
-      (Nat.ModEq.refl (n := 2) 0)
-  | succ b ih =>
-    rw [Finset.sum_range_succ]
-    simpa only [one_pow, Nat.succ_eq_add_one] using ih.add (hp1.pow (b * k))
-
-private theorem sigma_two_prime_pow (k p₁ p₂ a b : ℕ) (hp₁ : p₁.Prime)
-    (hp₂ : p₂.Prime) (hne : p₁ ≠ p₂) :
-    (∑ e ∈ (p₁ ^ a * p₂ ^ b).divisors, e ^ k) =
-      (∑ i ∈ Finset.range (a + 1), p₁ ^ (i * k)) *
-        (∑ i ∈ Finset.range (b + 1), p₂ ^ (i * k)) := by
-  have hcop : Nat.Coprime (p₁ ^ a) (p₂ ^ b) :=
-    (((Nat.coprime_primes hp₁ hp₂).mpr hne).pow_left a).pow_right b
-  rw [← ArithmeticFunction.sigma_apply,
-    ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop,
-    ArithmeticFunction.sigma_apply_prime_pow hp₁,
-    ArithmeticFunction.sigma_apply_prime_pow hp₂]
 
 /-- **No near $F_k$-perfect number $p_1^a p_2^b$ with $a + b$ odd or $a, b$ both odd.** Let
 $k > 1$, let $p_1 \ne p_2$ be odd primes and let $a, b \ge 1$ be natural numbers such that
@@ -1309,35 +923,7 @@ theorem not_isNearFkPerfect_pow_mul_pow
     ¬ IsNearFkPerfect k (p₁ ^ a * p₂ ^ b) := by
   -- The parity argument does not use `hk`, `ha` or `hb`; this keeps them referenced.
   have _nontrivial : k ≠ 0 ∧ a ≠ 0 ∧ b ≠ 0 := by omega
-  rintro ⟨d, hdvd, _, hsum⟩
-  have hnodd : Odd (p₁ ^ a * p₂ ^ b) := ho₁.pow.mul ho₂.pow
-  have hdodd : Odd d := by
-    by_contra hcon
-    simp only [Nat.not_odd_iff_even] at hcon
-    exact (Nat.not_even_iff_odd.mpr hnodd)
-      (even_iff_two_dvd.mpr ((even_iff_two_dvd.mp hcon).trans hdvd))
-  have hodd_or : Odd a ∨ Odd b := by
-    rcases hpar with h | ⟨ha', _⟩
-    · by_contra hcon
-      rw [not_or] at hcon
-      simp only [Nat.not_odd_iff_even] at hcon
-      exact (Nat.not_even_iff_odd.mpr h) (hcon.1.add hcon.2)
-    · exact Or.inl ha'
-  have heven_prod : Even ((a + 1) * (b + 1)) := by
-    rcases hodd_or with ha' | hb'
-    · exact (ha'.add_one).mul_right _
-    · exact (hb'.add_one).mul_left _
-  have hleft : (∑ e ∈ (p₁ ^ a * p₂ ^ b).divisors, e ^ k) ≡ 0 [MOD 2] := by
-    rw [sigma_two_prime_pow k p₁ p₂ a b hp₁ hp₂ hne]
-    exact ((odd_prime_geom_sum_modEq_two p₁ (a + 1) k ho₁).mul
-      (odd_prime_geom_sum_modEq_two p₂ (b + 1) k ho₂)).trans
-      (Nat.modEq_zero_iff_dvd.mpr (even_iff_two_dvd.mp heven_prod))
-  have hevenL : Even (∑ e ∈ (p₁ ^ a * p₂ ^ b).divisors, e ^ k) := by
-    rw [Nat.even_iff]
-    simpa [Nat.ModEq] using hleft
-  have hoddR : Odd ((p₁ ^ a * p₂ ^ b) ^ k + d ^ k + 3 * (p₁ ^ a * p₂ ^ b)) :=
-    ((hnodd.pow).add_odd hdodd.pow).add_odd ((by decide : Odd 3).mul hnodd)
-  rw [hsum] at hevenL
-  exact (Nat.not_even_iff_odd.mpr hoddR) hevenL
+  exact not_isNearFkPerfect_of_odd_of_even_sigma (ho₁.pow.mul ho₂.pow)
+    (even_sigma_prime_pow_mul_prime_pow k hp₁ hp₂ ho₁ ho₂ hne (odd_or_odd_of_parity hpar))
 
 end MathlibExt.NumberTheory.FkPerfectWanted
