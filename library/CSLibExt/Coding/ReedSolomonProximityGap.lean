@@ -19,6 +19,7 @@ import Mathlib.RingTheory.Polynomial.Resultant.Basic
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.RingTheory.Coprime.Lemmas
 import Mathlib.Algebra.Polynomial.Bivariate
+import Mathlib.Algebra.Polynomial.OfFn
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.FieldTheory.Separable
@@ -56,11 +57,13 @@ private theorem natDegree_det_le_of_col {R : Type*} [CommRing R] {ι : Type*} [F
 variable {A : Type*}
 
 -- The polynomials `E` and `N` read off a coefficient vector.
+open Classical in
 private noncomputable def bwE [Semiring A] {a k : ℕ} (v : Fin (a + 1) ⊕ Fin (a + k) → A) : A[X] :=
-  ∑ j : Fin (a + 1), C (v (Sum.inl j)) * X ^ (j : ℕ)
+  ofFn (a + 1) (v ∘ Sum.inl)
 
+open Classical in
 private noncomputable def bwN [Semiring A] {a k : ℕ} (v : Fin (a + 1) ⊕ Fin (a + k) → A) : A[X] :=
-  ∑ j : Fin (a + k), C (v (Sum.inr j)) * X ^ (j : ℕ)
+  ofFn (a + k) (v ∘ Sum.inr)
 
 -- The Berlekamp–Welch matrix: row `i` reads `N(βᵢ) - wᵢ E(βᵢ)`.
 private def bwMat [CommRing A] {n : ℕ} (β w : Fin n → A) (a k : ℕ) :
@@ -71,9 +74,10 @@ private def bwMat [CommRing A] {n : ℕ} (β w : Fin n → A) (a k : ℕ) :
 private theorem bwMat_mulVec [CommRing A] {n a k : ℕ} (β w : Fin n → A)
     (v : Fin (a + 1) ⊕ Fin (a + k) → A) (i : Fin n) :
     (bwMat β w a k *ᵥ v) i = (bwN v).eval (β i) - w i * (bwE v).eval (β i) := by
+  classical
   simp only [Matrix.mulVec, dotProduct, bwMat, Matrix.of_apply, Fintype.sum_sum_type,
-    Sum.elim_inl, Sum.elim_inr, bwE, bwN, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X,
-    Finset.mul_sum]
+    Sum.elim_inl, Sum.elim_inr, bwE, bwN, ofFn_eq_sum_monomial, eval_finsetSum, eval_monomial,
+    Function.comp_apply, Finset.mul_sum]
   rw [add_comm, sub_eq_add_neg, ← Finset.sum_neg_distrib]
   congr 1 <;> refine Finset.sum_congr rfl fun j _ ↦ ?_ <;> ring
 
@@ -84,28 +88,20 @@ private theorem bwMat_map [CommRing A] {B : Type*} [CommRing B] (φ : A →+* B)
   rcases j with j | j <;> simp [bwMat, map_neg, map_mul, map_pow]
 
 private theorem natDegree_bwE_le [Semiring A] {a k : ℕ} (v : Fin (a + 1) ⊕ Fin (a + k) → A) :
-    (bwE v).natDegree ≤ a :=
-  natDegree_sum_le_of_forall_le _ _ fun j _ ↦
-    (natDegree_C_mul_X_pow_le _ _).trans (Nat.lt_succ_iff.mp j.isLt)
+    (bwE v).natDegree ≤ a := by
+  classical exact natDegree_le_iff_coeff_eq_zero.mpr fun _ h ↦ ofFn_coeff_eq_zero_of_ge _ h
 
 private theorem natDegree_bwN_le [Semiring A] {a k : ℕ} (v : Fin (a + 1) ⊕ Fin (a + k) → A) :
-    (bwN v).natDegree ≤ a + k - 1 :=
-  natDegree_sum_le_of_forall_le _ _ fun j _ ↦
-    (natDegree_C_mul_X_pow_le _ _).trans (by have := j.isLt; omega)
+    (bwN v).natDegree ≤ a + k - 1 := by
+  classical exact natDegree_le_iff_coeff_eq_zero.mpr fun _ h ↦ ofFn_coeff_eq_zero_of_ge _ (by omega)
 
 private theorem coeff_bwE [Semiring A] {a k : ℕ} (v : Fin (a + 1) ⊕ Fin (a + k) → A)
     (j : Fin (a + 1)) : (bwE v).coeff j = v (Sum.inl j) := by
-  simp only [bwE, finsetSum_coeff, coeff_C_mul_X_pow]
-  rw [Finset.sum_eq_single j (fun b _ hb ↦ by rw [ite_eq_right (fun h ↦ hb (Fin.ext h.symm))])
-    (by simp)]
-  simp
+  classical exact ofFn_coeff_eq_val_of_lt _ j.isLt
 
 private theorem coeff_bwN [Semiring A] {a k : ℕ} (v : Fin (a + 1) ⊕ Fin (a + k) → A)
     (j : Fin (a + k)) : (bwN v).coeff j = v (Sum.inr j) := by
-  simp only [bwN, finsetSum_coeff, coeff_C_mul_X_pow]
-  rw [Finset.sum_eq_single j (fun b _ hb ↦ by rw [ite_eq_right (fun h ↦ hb (Fin.ext h.symm))])
-    (by simp)]
-  simp
+  classical exact ofFn_coeff_eq_val_of_lt _ j.isLt
 
 private theorem bw_eq_zero_iff [Semiring A] {a k : ℕ} (v : Fin (a + 1) ⊕ Fin (a + k) → A) :
     v = 0 ↔ bwE v = 0 ∧ bwN v = 0 := by
@@ -122,23 +118,9 @@ private theorem bw_eq_zero_iff [Semiring A] {a k : ℕ} (v : Fin (a + 1) ⊕ Fin
 private theorem exists_bw_vec [Semiring A] {a k : ℕ} (hk : 1 ≤ k) {E N : A[X]}
     (hE : E.natDegree ≤ a) (hN : N.natDegree ≤ a + k - 1) :
     ∃ v : Fin (a + 1) ⊕ Fin (a + k) → A, bwE v = E ∧ bwN v = N := by
-  refine ⟨Sum.elim (fun j ↦ E.coeff j) (fun j ↦ N.coeff j), ?_, ?_⟩
-  · ext m
-    simp only [bwE, Sum.elim_inl, finsetSum_coeff, coeff_C_mul_X_pow]
-    by_cases hm : m < a + 1
-    · rw [Finset.sum_eq_single ⟨m, hm⟩ (fun b _ hb ↦ by
-        rw [ite_eq_right (fun h ↦ hb (Fin.ext h.symm))]) (by simp)]
-      simp
-    · rw [Finset.sum_eq_zero (fun b _ ↦ by rw [ite_eq_right (by have := b.isLt; omega)]),
-        coeff_eq_zero_of_natDegree_lt (by omega)]
-  · ext m
-    simp only [bwN, Sum.elim_inr, finsetSum_coeff, coeff_C_mul_X_pow]
-    by_cases hm : m < a + k
-    · rw [Finset.sum_eq_single ⟨m, hm⟩ (fun b _ hb ↦ by
-        rw [ite_eq_right (fun h ↦ hb (Fin.ext h.symm))]) (by simp)]
-      simp
-    · rw [Finset.sum_eq_zero (fun b _ ↦ by rw [ite_eq_right (by have := b.isLt; omega)]),
-        coeff_eq_zero_of_natDegree_lt (by omega)]
+  classical
+  refine ⟨Sum.elim (toFn (a + 1) E) (toFn (a + k) N), ?_, ?_⟩ <;>
+    exact ofFn_comp_toFn_eq_id_of_natDegree_lt (by omega)
 
 -- Cross-multiplication: two solutions of the same key equations on enough points.
 private theorem bw_cross [Field A] {n : ℕ} {β : Fin n → A}
@@ -536,27 +518,27 @@ private theorem exists_poly_kernel {ι κ : Type*} [Fintype κ]
 
 private theorem bwE_sub {A : Type*} [CommRing A] {a k : ℕ} (v v' : Fin (a + 1) ⊕ Fin (a + k) → A) :
     bwE (v - v') = bwE v - bwE v' := by
-  simp [bwE, Finset.sum_sub_distrib, sub_mul]
+  simp [bwE, Pi.sub_comp]
 
 private theorem bwN_sub {A : Type*} [CommRing A] {a k : ℕ} (v v' : Fin (a + 1) ⊕ Fin (a + k) → A) :
     bwN (v - v') = bwN v - bwN v' := by
-  simp [bwN, Finset.sum_sub_distrib, sub_mul]
+  simp [bwN, Pi.sub_comp]
 
 private theorem bwE_smul {A : Type*} [CommRing A] {a k : ℕ} (g : A)
     (v : Fin (a + 1) ⊕ Fin (a + k) → A) : bwE (g • v) = C g * bwE v := by
-  simp [bwE, Finset.mul_sum, mul_assoc]
+  simp [bwE, Pi.smul_comp, smul_eq_C_mul]
 
 private theorem bwN_smul {A : Type*} [CommRing A] {a k : ℕ} (g : A)
     (v : Fin (a + 1) ⊕ Fin (a + k) → A) : bwN (g • v) = C g * bwN v := by
-  simp [bwN, Finset.mul_sum, mul_assoc]
+  simp [bwN, Pi.smul_comp, smul_eq_C_mul]
 
 private theorem bwE_map {A B : Type*} [CommRing A] [CommRing B] (φ : A →+* B) {a k : ℕ}
     (v : Fin (a + 1) ⊕ Fin (a + k) → A) : (bwE v).map φ = bwE (fun j ↦ φ (v j)) := by
-  simp [bwE, Polynomial.map_sum]
+  classical simp [bwE, ofFn_eq_sum_monomial, Polynomial.map_sum]
 
 private theorem bwN_map {A B : Type*} [CommRing A] [CommRing B] (φ : A →+* B) {a k : ℕ}
     (v : Fin (a + 1) ⊕ Fin (a + k) → A) : (bwN v).map φ = bwN (fun j ↦ φ (v j)) := by
-  simp [bwN, Polynomial.map_sum]
+  classical simp [bwN, ofFn_eq_sum_monomial, Polynomial.map_sum]
 
 -- With a coprime solution of exact degree, the solutions on `2a + k` points form a line.
 private theorem bw_uniq_on {A : Type*} [Field A] {n k a : ℕ} {β w : Fin n → A}
@@ -687,13 +669,6 @@ private theorem resultant_ne_zero_of_budget {A : Type*} [Field A] {a k : ℕ} (h
       rw [← leadingCoeff]
       exact leadingCoeff_ne_zero.mpr hN0
 
-private theorem coeff_sum_fin {A : Type*} [Semiring A] {l : ℕ} (c : Fin l → A) (r : Fin l) :
-    (∑ s : Fin l, C (c s) * X ^ (s : ℕ)).coeff r = c r := by
-  simp only [finsetSum_coeff, coeff_C_mul_X_pow]
-  rw [Finset.sum_eq_single r (fun b _ hb ↦ by rw [ite_eq_right (fun h ↦ hb (Fin.ext h.symm))])
-    (by simp)]
-  simp
-
 -- From an interpolating polynomial over `F(Z)` to correlated agreement.
 private theorem ca_of_interp {n k l : ℕ} {α : Fin n → F}
     (hα : Function.Injective α) (u : Fin l → Fin n → F) (S : Finset (Fin n)) (hkS : k ≤ S.card)
@@ -753,8 +728,8 @@ private theorem ca_of_interp {n k l : ℕ} {α : Fin n → F}
   change Ch.eval (ψ (α i)) = _ at h1
   rw [hChev] at h1
   have h2 := congr_arg (fun p ↦ p.coeff r) (hφinj h1)
-  simp only [coeff_sum_fin] at h2
-  rw [wZ, coeff_sum_fin] at h2
+  simp only [wZ, finsetSum_coeff, coeff_C_mul_X_pow, Fin.val_inj, Finset.sum_ite_eq,
+    Finset.mem_univ, ite_true] at h2
   simp only [encode]
   exact h2.symm
 
@@ -1330,115 +1305,8 @@ private theorem card_common_root_le (Rp Ap : F[X][X]) (m q DR DA : ℕ) (hm : m 
 -- Polynomials over `F[Z]` all of whose coefficients have `Z`-degree at most `d`.
 private def CDeg (d : ℕ) (p : F[X][X]) : Prop := ∀ i, (p.coeff i).natDegree ≤ d
 
-private theorem CDeg.mono {d d' : ℕ} {p : F[X][X]} (h : CDeg d p) (hd : d ≤ d') : CDeg d' p :=
-  fun i ↦ (h i).trans hd
-
-private theorem CDeg.add {d : ℕ} {p q : F[X][X]} (hp : CDeg d p) (hq : CDeg d q) :
-    CDeg d (p + q) := fun i ↦ by
-  rw [coeff_add]
-  exact (natDegree_add_le _ _).trans (max_le (hp i) (hq i))
-
-private theorem CDeg.sum {ι : Type*} (s : Finset ι) {d : ℕ} {p : ι → F[X][X]}
-    (h : ∀ x ∈ s, CDeg d (p x)) : CDeg d (∑ x ∈ s, p x) := fun i ↦ by
-  rw [finsetSum_coeff]
-  exact natDegree_sum_le_of_forall_le _ _ fun x hx ↦ h x hx i
-
-private theorem CDeg.mul {d e : ℕ} {p q : F[X][X]} (hp : CDeg d p) (hq : CDeg e q) :
-    CDeg (d + e) (p * q) := fun i ↦ by
-  rw [coeff_mul]
-  exact natDegree_sum_le_of_forall_le _ _ fun x _ ↦
-    natDegree_mul_le.trans (Nat.add_le_add (hp _) (hq _))
-
-private theorem CDeg.C {d : ℕ} {c : F[X]} (hc : c.natDegree ≤ d) : CDeg d (Polynomial.C c) :=
-    fun i ↦ by
-  rw [coeff_C]
-  split_ifs
-  · exact hc
-  · simp
-
-private theorem CDeg.X : CDeg 0 (Polynomial.X : F[X][X]) := fun i ↦ by
-  rw [coeff_X]
-  split_ifs <;> simp
-
-private theorem CDeg.pow {d : ℕ} {p : F[X][X]} (hp : CDeg d p) (j : ℕ) : CDeg (j * d) (p ^ j) := by
-  induction j with
-  | zero => simpa using CDeg.C (c := 1) (by simp)
-  | succ j ih =>
-    rw [pow_succ, Nat.succ_mul]
-    exact ih.mul hp
-
 -- The same bound one level up, for polynomials in `Y` over `F[Z][X]`.
 private def CDeg2 (d : ℕ) (Q : F[X][X][X]) : Prop := ∀ j, CDeg d (Q.coeff j)
-
-private theorem CDeg2.mono {d d' : ℕ} {Q : F[X][X][X]} (h : CDeg2 d Q) (hd : d ≤ d') :
-    CDeg2 d' Q := fun j ↦ (h j).mono hd
-
-private theorem CDeg2.add {d : ℕ} {P Q : F[X][X][X]} (hP : CDeg2 d P) (hQ : CDeg2 d Q) :
-    CDeg2 d (P + Q) := fun j ↦ by rw [coeff_add]; exact (hP j).add (hQ j)
-
-private theorem CDeg2.sum {ι : Type*} (s : Finset ι) {d : ℕ} {P : ι → F[X][X][X]}
-    (h : ∀ x ∈ s, CDeg2 d (P x)) : CDeg2 d (∑ x ∈ s, P x) := fun j ↦ by
-  rw [finsetSum_coeff]
-  exact CDeg.sum _ fun x hx ↦ h x hx j
-
-private theorem CDeg2.mul {d e : ℕ} {P Q : F[X][X][X]} (hP : CDeg2 d P) (hQ : CDeg2 e Q) :
-    CDeg2 (d + e) (P * Q) := fun j ↦ by
-  rw [coeff_mul]
-  exact CDeg.sum _ fun x _ ↦ (hP _).mul (hQ _)
-
-private theorem CDeg2.C {d : ℕ} {p : F[X][X]} (hp : CDeg d p) : CDeg2 d (Polynomial.C p) :=
-    fun j ↦ by
-  rw [coeff_C]
-  split_ifs
-  · exact hp
-  · exact fun i ↦ by simp
-
-private theorem CDeg2.X : CDeg2 0 (Polynomial.X : F[X][X][X]) := fun j ↦ by
-  rw [coeff_X]
-  split_ifs
-  · exact CDeg.C (by simp)
-  · exact fun i ↦ by simp
-
-private theorem CDeg2.pow {d : ℕ} {P : F[X][X][X]} (hP : CDeg2 d P) (j : ℕ) :
-    CDeg2 (j * d) (P ^ j) := by
-  induction j with
-  | zero => simpa using CDeg2.C (CDeg.C (c := 1) (d := 0) (by simp))
-  | succ j ih =>
-    rw [pow_succ, Nat.succ_mul]
-    exact ih.mul hP
-
--- Translating `X` by a constant keeps the coefficient bound.
-private theorem CDeg.taylor {d : ℕ} {p : F[X][X]} (hp : CDeg d p) (a : F) :
-    CDeg d (Polynomial.taylor (Polynomial.C a) p) := by
-  rw [taylor_apply, comp_eq_sum_left]
-  refine CDeg.sum _ fun i _ ↦ ?_
-  have h1 : CDeg d (Polynomial.C (p.coeff i)) := CDeg.C (hp i)
-  have h2 : CDeg (i * 0) ((Polynomial.X + Polynomial.C (Polynomial.C a)) ^ i) :=
-    (CDeg.X.add (CDeg.C (by simp))).pow i
-  simpa using h1.mul h2
-
--- Coefficient bound for a translate `Q(X + a, Y + b)` with `a ∈ F`, `deg b ≤ L`, `deg_Y Q ≤ B`.
-private theorem cdeg2_shiftR {DZ L B : ℕ} {Q : F[X][X][X]} (hQ : CDeg2 DZ Q)
-    (hQB : Q.natDegree ≤ B) (a : F) {b : F[X]} (hb : b.natDegree ≤ L) :
-    CDeg2 (DZ + L * B) (shiftR (C a) b Q) := by
-  have hQs := Q.as_sum_range' (B + 1) (by omega)
-  rw [hQs]
-  rw [map_sum]
-  refine CDeg2.sum _ fun j hj ↦ ?_
-  have hjB : j ≤ B := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-  rw [← C_mul_X_pow_eq_monomial, map_mul, map_pow]
-  have h1 : shiftR (C a) b (Polynomial.C (Q.coeff j)) =
-      Polynomial.C (taylor (C a) (Q.coeff j)) := by
-    simp [shiftR]
-  have h2 : shiftR (C a) b (X : F[X][X][X]) = X + Polynomial.C (Polynomial.C b) := by
-    simp [shiftR]
-  rw [h1, h2]
-  have h3 : CDeg2 DZ (Polynomial.C (taylor (C a) (Q.coeff j))) := CDeg2.C ((hQ j).taylor a)
-  have h4 : CDeg2 (j * L) ((X + Polynomial.C (Polynomial.C b)) ^ j) :=
-    ((CDeg2.X.mono (Nat.zero_le L)).add (CDeg2.C (CDeg.C hb))).pow j
-  refine (h3.mul h4).mono ?_
-  have : j * L ≤ L * B := by rw [mul_comm]; exact Nat.mul_le_mul_left _ hjB
-  omega
 
 private theorem shiftR_smul (a b : F[X]) (c : F) (Q : F[X][X][X]) :
     shiftR a b (c • Q) = c • shiftR a b Q := by
@@ -1545,7 +1413,8 @@ private theorem exists_interpolant_Z {n l : ℕ} (α : Fin n → F) (u : Fin l �
   · have hm := hcoeffQ j i h
     simp only [hM, mem_filter] at hm
     exact hm.2
-  · have hdeg := cdeg2_shiftR hQZ hQB (α p) (natDegree_wZ_le u p) j i
+  · have hdeg := pcoeff_shiftR degPred_natDegree hQZ hQB (natDegree_C (α p)).le
+      (natDegree_wZ_le u p) j i
     ext s
     rw [coeff_zero]
     by_cases hs : s < KZ
@@ -1591,57 +1460,71 @@ private theorem card_ge_of_double_count {n : ℕ} (T : Finset F) (A : F → Fins
     exact Nat.mul_le_mul_left _ hlt
   omega
 
--- Reordering `F[Z][X][Y]` so that `Z` is the outer variable.
-private noncomputable def zOuter : F[X][X][X] ≃ₐ[F] F[X][X][X] :=
-  (Polynomial.mapAlgEquiv (Bivariate.swap (R := F))).trans
-    ((Bivariate.swap (R := F[X])).restrictScalars F)
-
-private theorem zOuter_monomial (j i s : ℕ) (c : F) :
-    zOuter (monomial j (monomial i (monomial s c))) = monomial s (monomial j (monomial i c)) := by
-  have h1 : (Polynomial.mapAlgEquiv (Bivariate.swap (R := F)))
-      (monomial j (monomial i (monomial s c))) = monomial j (monomial s (monomial i c)) := by
-    rw [coe_mapAlgEquiv, Polynomial.map_monomial]
-    congr 1
-    exact Bivariate.swap_monomial_monomial _ _ _
-  change (Bivariate.swap (R := F[X])) ((Polynomial.mapAlgEquiv (Bivariate.swap (R := F)))
-      (monomial j (monomial i (monomial s c)))) = _
-  rw [h1]
-  exact Bivariate.swap_monomial_monomial _ _ _
-
-private theorem coeff_zOuter (P : F[X][X][X]) (s j i : ℕ) :
-    (((zOuter P).coeff s).coeff j).coeff i = ((P.coeff j).coeff i).coeff s := by
+private theorem coeff_swap {R0 : Type*} [CommRing R0] (P : R0[X][X]) (i j : ℕ) :
+    ((Bivariate.swap (R := R0) P).coeff i).coeff j = (P.coeff j).coeff i := by
   induction P using Polynomial.induction_on' with
   | add p q hp hq => simp [hp, hq]
   | monomial j' q =>
     induction q using Polynomial.induction_on' with
     | add p q hp hq => simp only [map_add, coeff_add, hp, hq]
     | monomial i' c =>
-      induction c using Polynomial.induction_on' with
-      | add p q hp hq => simp only [map_add, coeff_add, hp, hq]
-      | monomial s' c =>
-        rw [zOuter_monomial]
-        simp only [coeff_monomial]
-        by_cases h1 : s' = s <;> by_cases h2 : j' = j <;> by_cases h3 : i' = i <;>
-          simp [h1, h2, h3]
+      rw [Bivariate.swap_monomial_monomial]
+      simp only [coeff_monomial]
+      by_cases h1 : i' = i <;> by_cases h2 : j' = j <;> simp [h1, h2]
 
--- The `Z`-degree bound passes to divisors.
+-- For `P` in `R0[X][X]` and `d : ℕ`: `swap P` has degree at most `d` exactly when every
+-- coefficient of `P` has degree at most `d`.
+private theorem natDegree_swap_le_iff {R0 : Type*} [CommRing R0] (P : R0[X][X]) (d : ℕ) :
+    (Bivariate.swap (R := R0) P).natDegree ≤ d ↔ ∀ j, (P.coeff j).natDegree ≤ d := by
+  simp only [natDegree_le_iff_coeff_eq_zero]
+  refine ⟨fun h j i hi ↦ ?_, fun h i hi ↦ ?_⟩
+  · rw [← coeff_swap, h i hi, coeff_zero]
+  · ext j
+    rw [coeff_swap, h j i hi, coeff_zero]
+
+-- Degree bounds of the coefficients pass to divisors: `f ∣ g` with `g ≠ 0`, over a domain `R0`.
+private theorem innerDeg_of_dvd {R0 : Type*} [CommRing R0] [IsDomain R0] {f g : R0[X][X]}
+    (hfg : f ∣ g) (hg0 : g ≠ 0) {d : ℕ} (hg : ∀ j, (g.coeff j).natDegree ≤ d) :
+    ∀ j, (f.coeff j).natDegree ≤ d :=
+  (natDegree_swap_le_iff f d).mp ((natDegree_le_of_dvd
+    (_root_.map_dvd (Bivariate.swap (R := R0)) hfg) fun h ↦ hg0
+      ((Bivariate.swap (R := R0)).injective (by rw [h, map_zero]))).trans
+    ((natDegree_swap_le_iff g d).mpr hg))
+
+-- The `Z`-degree bound passes to divisors: `f ∣ Q` with `Q ≠ 0`.
 private theorem cdeg2_of_dvd {d : ℕ} {f Q : F[X][X][X]} (hfQ : f ∣ Q) (hQ0 : Q ≠ 0)
     (hQ : CDeg2 d Q) : CDeg2 d f := by
-  have h1 : (zOuter Q).natDegree ≤ d := by
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro s hs
-    ext j i
-    rw [coeff_zOuter]
-    simp only [coeff_zero]
-    exact coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hQ j i) hs)
-  have h2 : (zOuter f).natDegree ≤ d := by
-    refine (natDegree_le_of_dvd (map_dvd zOuter hfQ) ?_).trans h1
-    exact fun h ↦ hQ0 (zOuter.injective (by rw [h, map_zero]))
-  intro j i
-  rw [natDegree_le_iff_coeff_eq_zero]
-  intro s hs
-  rw [← coeff_zOuter, coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt h2 hs)]
-  simp only [coeff_zero]
+  set σ : F[X][X] →+* F[X][X] := (Bivariate.swap (R := F)).toRingHom
+  have hσ : Function.Injective σ := (Bivariate.swap (R := F)).injective
+  have h := innerDeg_of_dvd (Polynomial.map_dvd σ hfQ) ((Polynomial.map_ne_zero_iff hσ).mpr hQ0)
+    fun j ↦ by rw [coeff_map]; exact (natDegree_swap_le_iff _ d).mpr (hQ j)
+  exact fun j ↦ (natDegree_swap_le_iff _ d).mp (by have := h j; rwa [coeff_map] at this)
+
+-- For a nonzero `Q` over a domain `R` with unique factorization: every member of `factors Q` is
+-- irreducible and divides `Q`, and its distinct members of positive degree have degrees adding up
+-- to at most `deg Q`.
+private theorem factors_natDegree_le {R : Type*} [CommRing R] [IsDomain R]
+    [UniqueFactorizationMonoid R] [DecidableEq R[X]] {Q : R[X]} (hQ0 : Q ≠ 0) :
+    (∀ f ∈ UniqueFactorizationMonoid.factors Q, Irreducible f ∧ f ∣ Q) ∧
+      ∑ f ∈ (UniqueFactorizationMonoid.factors Q).toFinset.filter fun f ↦ 1 ≤ f.natDegree,
+        f.natDegree ≤ Q.natDegree := by
+  obtain ⟨v, hv⟩ := UniqueFactorizationMonoid.factors_prod (a := Q) (by exact hQ0)
+  set fs := UniqueFactorizationMonoid.factors Q
+  have hmem : ∀ f ∈ fs, Irreducible f ∧ f ∣ Q := fun f hf ↦
+    ⟨UniqueFactorizationMonoid.irreducible_of_factor f hf,
+      UniqueFactorizationMonoid.dvd_of_mem_factors hf⟩
+  have h0 : (0 : R[X]) ∉ fs := fun h ↦ (hmem 0 h).1.ne_zero rfl
+  refine ⟨hmem, ?_⟩
+  rw [← hv, natDegree_mul (Multiset.prod_ne_zero h0) (Units.ne_zero v),
+    natDegree_eq_zero_of_isUnit (Units.isUnit v), add_zero, natDegree_multiset_prod fs h0]
+  calc ∑ f ∈ fs.toFinset.filter fun f ↦ 1 ≤ f.natDegree, f.natDegree
+      ≤ ∑ f ∈ fs.toFinset, f.natDegree := Finset.sum_le_sum_of_subset (filter_subset _ _)
+    _ ≤ (fs.map natDegree).sum := by
+      rw [Finset.sum_multiset_map_count]
+      refine Finset.sum_le_sum fun f hf ↦ ?_
+      have : 1 ≤ fs.count f := Multiset.one_le_count_iff_mem.mpr (Multiset.mem_toFinset.mp hf)
+      rw [smul_eq_mul]
+      nlinarith
 
 -- Some irreducible factor of `Q` of positive `Y`-degree carries a share of the scalars
 -- proportional to its `Y`-degree.
@@ -1652,11 +1535,9 @@ private theorem exists_factor_many {B : ℕ} {Q : F[X][X][X]} (hQ0 : Q ≠ 0)
     ∃ H : F[X][X][X], Irreducible H ∧ H ∣ Q ∧ 1 ≤ H.natDegree ∧
       T.card * H.natDegree ≤ B * (T.filter fun z ↦ X - C (P z) ∣ specZ z H).card := by
   classical
+  obtain ⟨hmem, hdeg⟩ := factors_natDegree_le hQ0
   set fs := UniqueFactorizationMonoid.factors Q with hfs
   obtain ⟨v, hv⟩ := UniqueFactorizationMonoid.factors_prod (a := Q) (by exact hQ0)
-  have hmem : ∀ f ∈ fs, Irreducible f ∧ f ∣ Q := fun f hf ↦
-    ⟨UniqueFactorizationMonoid.irreducible_of_factor f hf,
-      UniqueFactorizationMonoid.dvd_of_mem_factors hf⟩
   -- every good scalar is carried by a factor of positive degree
   have hcarry : ∀ z ∈ T, ∃ f ∈ fs, 1 ≤ f.natDegree ∧ X - C (P z) ∣ specZ z f := by
     intro z hz
@@ -1681,21 +1562,7 @@ private theorem exists_factor_many {B : ℕ} {Q : F[X][X][X]} (hQ0 : Q ≠ 0)
     obtain ⟨c, hc⟩ := (hmem f hf).2
     exact hQz (by rw [hc, map_mul, hz0, zero_mul])
   set S := fs.toFinset.filter fun f ↦ 1 ≤ f.natDegree with hS
-  have hsum : ∑ f ∈ S, f.natDegree ≤ B := by
-    have h0 : (0 : F[X][X][X]) ∉ fs := fun h ↦ (hmem 0 h).1.ne_zero rfl
-    have h1 : (fs.map natDegree).sum = Q.natDegree := by
-      rw [← natDegree_multiset_prod fs h0, ← hv, natDegree_mul (Multiset.prod_ne_zero h0)
-        (Units.ne_zero v), natDegree_eq_zero_of_isUnit (Units.isUnit v), add_zero]
-    have h3 : ∑ f ∈ S, f.natDegree ≤ (fs.map natDegree).sum := by
-      calc ∑ f ∈ S, f.natDegree ≤ ∑ f ∈ fs.toFinset, f.natDegree :=
-            Finset.sum_le_sum_of_subset (filter_subset _ _)
-        _ ≤ (fs.map natDegree).sum := by
-          rw [Finset.sum_multiset_map_count]
-          refine Finset.sum_le_sum fun f hf ↦ ?_
-          have : 1 ≤ fs.count f := Multiset.one_le_count_iff_mem.mpr (Multiset.mem_toFinset.mp hf)
-          rw [smul_eq_mul]
-          nlinarith
-    omega
+  have hsum : ∑ f ∈ S, f.natDegree ≤ B := hdeg.trans hQB
   have hSne : S.Nonempty := by
     obtain ⟨z, hz⟩ := hTne
     obtain ⟨f, hf, hdeg, -⟩ := hcarry z hz
@@ -1876,14 +1743,6 @@ private theorem double_sum_scale (g : ℕ → ℕ → A) (d : A) (hg : g 0 1 = d
     rw [Finset.sum_eq_single 0 (fun a _ ha ↦ by simp [ha]) (by simp)]
     simp
 
-private theorem coeff_comp_C_mul_X (p : A[X]) (c : A) (n : ℕ) :
-    (p.comp (C c * X)).coeff n = c ^ n * p.coeff n := by
-  rw [comp_eq_sum_left, sum_def, finsetSum_coeff]
-  simp only [mul_pow, ← C_pow, ← mul_assoc, ← C_mul, coeff_C_mul_X_pow]
-  rw [Finset.sum_eq_single n (fun b _ hb ↦ ite_eq_right (Ne.symm hb)) (fun hn ↦ by
-    rw [ite_eq_left rfl, notMem_support_iff.mp hn, zero_mul])]
-  rw [ite_eq_left rfl, mul_comm]
-
 end PsiDef
 
 section GoodPoint
@@ -1941,13 +1800,13 @@ private theorem hensel_at_point (h : F[X][X][X]) (x₀ : F) (N M : ℕ) (hM : 1 
     have hd2 : (C (d ^ 2) : F[X]) ≠ 0 := C_ne_zero.mpr (pow_ne_zero 2 hd)
     exact (mul_eq_zero.mp h1).resolve_left hd2
   have hW0 : W.coeff 0 = 0 := by
-    rw [hW, coeff_C_mul, coeff_comp_C_mul_X, hV0, mul_zero, mul_zero]
+    rw [hW, coeff_C_mul, comp_C_mul_X_coeff, hV0, zero_mul, mul_zero]
   have hΨ1 : (((hPsi h x₀ N M).map (mapRingHom φ)).coeff 1).coeff 0 = 0 := by
     rw [← hΨ, coeff_psiP, psiC]; simp
   have key := coeff_eq_henselT _ hΨ1 hW0 hroot' s s le_rfl
   rw [henselT_map, coeff_map] at key
   change φ ((henselT (hPsi h x₀ N M) s).coeff s) = _
-  rw [← key, hW, coeff_C_mul, coeff_comp_C_mul_X, hV, coeff_sub, coeff_C, ite_eq_right (by omega),
+  rw [← key, hW, coeff_C_mul, comp_C_mul_X_coeff, hV, coeff_sub, coeff_C, ite_eq_right (by omega),
     sub_zero]
   obtain ⟨s', rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
   rw [show 2 * (s' + 1) - 1 = 2 * s' + 1 by omega, ← pow_mul, pow_succ]
@@ -1970,11 +1829,9 @@ private theorem exists_factor_root {DZ : ℕ} {f : F[X][X]} (hf0 : f ≠ 0) (hfZ
     ∃ R : F[X][X], Irreducible R ∧ R ∣ f ∧ 1 ≤ R.natDegree ∧
       T.card ≤ DZ + f.natDegree * (T.filter fun z ↦ evTZ (t z) z R = 0).card := by
   classical
+  obtain ⟨hmem, hdeg⟩ := factors_natDegree_le hf0
   set fs := UniqueFactorizationMonoid.factors f with hfs
   obtain ⟨v, hv⟩ := UniqueFactorizationMonoid.factors_prod (a := f) (by exact hf0)
-  have hmem : ∀ g ∈ fs, Irreducible g ∧ g ∣ f := fun g hg ↦
-    ⟨UniqueFactorizationMonoid.irreducible_of_factor g hg,
-      UniqueFactorizationMonoid.dvd_of_mem_factors hg⟩
   have hcarry : ∀ z ∈ T, ∃ g ∈ fs, evTZ (t z) z g = 0 := by
     intro z hz
     have h1 : evTZ (t z) z fs.prod * evTZ (t z) z (v : F[X][X]) = 0 := by
@@ -2031,23 +1888,8 @@ private theorem exists_factor_root {DZ : ℕ} {f : F[X][X]} (hf0 : f ≠ 0) (hfZ
     rw [this, evTZ_apply] at hg0
     simpa using hg0
   have hS1card : S1.card ≤ f.natDegree := by
-    have h0 : (0 : F[X][X]) ∉ fs := fun h ↦ (hmem 0 h).1.ne_zero rfl
-    have h1 : (fs.map natDegree).sum = f.natDegree := by
-      rw [← natDegree_multiset_prod fs h0, ← hv, natDegree_mul (Multiset.prod_ne_zero h0)
-        (Units.ne_zero v), natDegree_eq_zero_of_isUnit (Units.isUnit v), add_zero]
-    have h2 : S1.card ≤ ∑ g ∈ S1, g.natDegree := by
-      rw [card_eq_sum_ones]
-      exact Finset.sum_le_sum fun g hg ↦ (mem_filter.mp hg).2
-    have h3 : ∑ g ∈ S1, g.natDegree ≤ (fs.map natDegree).sum := by
-      calc ∑ g ∈ S1, g.natDegree ≤ ∑ g ∈ fs.toFinset, g.natDegree :=
-            Finset.sum_le_sum_of_subset (filter_subset _ _)
-        _ ≤ (fs.map natDegree).sum := by
-          rw [Finset.sum_multiset_map_count]
-          refine Finset.sum_le_sum fun g hg ↦ ?_
-          have : 1 ≤ fs.count g := Multiset.one_le_count_iff_mem.mpr (Multiset.mem_toFinset.mp hg)
-          rw [smul_eq_mul]
-          nlinarith
-    omega
+    rw [card_eq_sum_ones]
+    exact (Finset.sum_le_sum fun g hg ↦ (mem_filter.mp hg).2).trans hdeg
   have hsplit := Finset.card_filter_add_card_filter_not (s := T)
     (fun z ↦ c₀.eval z = 0)
   have hZ0' : (T.filter fun z ↦ c₀.eval z = 0).card ≤ DZ := hZ0card
@@ -2358,13 +2200,8 @@ open Polynomial
 
 variable {F : Type*} [Field F]
 
-private theorem degPred_cdeg : DegPred (fun d (p : F[X][X]) ↦ CDeg d p) where
-  zero d i := by simp
-  one i := by rw [coeff_one]; split_ifs <;> simp
-  mono h hd := h.mono hd
-  add hx hy := hx.add hy
-  neg hx i := by rw [coeff_neg, natDegree_neg]; exact hx i
-  mul hx hy := hx.mul hy
+private theorem degPred_cdeg : DegPred (fun d (p : F[X][X]) ↦ CDeg d p) :=
+  degPred_pCoeff degPred_natDegree
 
 -- `T`-degrees of the coefficients of `h(x₀ + X', T + V)`.
 private theorem hg_natDegree_le (h : F[X][X][X]) (x₀ : F) (a b : ℕ) :
@@ -2382,8 +2219,8 @@ private theorem hg_cdeg {DZ : ℕ} {h : F[X][X][X]} (hh : CDeg2 DZ h) (x₀ : F)
     (d := DZ) (L := 0) (B := h.natDegree) (Q := h.map (mapRingHom (C : F[X] →+* F[X][X])))
     (fun j i ↦ by
       simp only [coeff_map, coe_mapRingHom]
-      exact CDeg.C (hh j i)) natDegree_map_le (a := C (C x₀)) (b := X)
-    (CDeg.C (by simp)) CDeg.X b a
+      exact pcoeff_C degPred_natDegree (hh j i)) natDegree_map_le (a := C (C x₀)) (b := X)
+    (pcoeff_C degPred_natDegree (by simp)) (pcoeff_X degPred_natDegree) b a
   simpa [hg, hexp] using this
 
 -- Degrees of the translate itself, in `V` and in `X'`.
@@ -2451,11 +2288,11 @@ private theorem agreePoly_cdeg {γ dw : ℕ} (h : F[X][X][X]) (x₀ : F) (N M q 
   have hD : CDeg γ (hD h x₀) := hg 0 1
   rw [agreePoly]
   refine hP.sub (hP.add ?_ (hP.sum _ _ fun j hj ↦ ?_)) ?_
-  · exact hP.mono (hP.mul (hP.pow hD _) CDeg.X) (by omega)
+  · exact hP.mono (hP.mul (hP.pow hD _) (pcoeff_X degPred_natDegree)) (by omega)
   · have hj' := Finset.mem_Ico.mp hj
     have h1 := hensel_bound hP h x₀ N M hg (q * j)
-    refine hP.mono (hP.mul (hP.mul h1 (hP.pow hD _)) (CDeg.C (d := 0) (c := C ((a - x₀) ^ (q * j)))
-      (by simp))) ?_
+    refine hP.mono (hP.mul (hP.mul h1 (hP.pow hD _)) (pcoeff_C degPred_natDegree (d := 0)
+      (a := C ((a - x₀) ^ (q * j))) (by simp))) ?_
     have hqj : q * j ≤ q * (k - 1) := Nat.mul_le_mul_left _ (by omega)
     have hqj1 : 1 ≤ q * j := Nat.mul_pos hq (by omega)
     have e1 : (2 * (q * j) - 1) * γ + (2 * (q * (k - 1) + 1) - 2 * (q * j)) * γ ≤
@@ -2463,7 +2300,7 @@ private theorem agreePoly_cdeg {γ dw : ℕ} (h : F[X][X][X]) (x₀ : F) (N M q 
       rw [← add_mul]
       exact Nat.mul_le_mul_right _ (by omega)
     omega
-  · exact hP.mul (hP.pow hD _) (CDeg.C hwq)
+  · exact hP.mul (hP.pow hD _) (pcoeff_C degPred_natDegree hwq)
 
 end Bounds
 
@@ -2609,36 +2446,6 @@ section Core
 open Polynomial Cslib.CodingTheory.GuruswamiSudan
 
 variable {F : Type*} [Field F] [DecidableEq F]
-
-private theorem coeff_swap {R0 : Type*} [CommRing R0] (P : R0[X][X]) (i j : ℕ) :
-    ((Bivariate.swap (R := R0) P).coeff i).coeff j = (P.coeff j).coeff i := by
-  induction P using Polynomial.induction_on' with
-  | add p q hp hq => simp [hp, hq]
-  | monomial j' q =>
-    induction q using Polynomial.induction_on' with
-    | add p q hp hq => simp only [map_add, coeff_add, hp, hq]
-    | monomial i' c =>
-      rw [Bivariate.swap_monomial_monomial]
-      simp only [coeff_monomial]
-      by_cases h1 : i' = i <;> by_cases h2 : j' = j <;> simp [h1, h2]
-
--- Degree bounds of the coefficients pass to divisors.
-private theorem innerDeg_of_dvd {R0 : Type*} [CommRing R0] [IsDomain R0] {f g : R0[X][X]}
-    (hfg : f ∣ g) (hg0 : g ≠ 0) {d : ℕ} (hg : ∀ j, (g.coeff j).natDegree ≤ d) :
-    ∀ j, (f.coeff j).natDegree ≤ d := by
-  have h1 : (Bivariate.swap (R := R0) g).natDegree ≤ d := by
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro i hi
-    ext j
-    rw [coeff_swap, coeff_zero]
-    exact coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hg j) hi)
-  have h2 : (Bivariate.swap (R := R0) f).natDegree ≤ d :=
-    (natDegree_le_of_dvd (_root_.map_dvd (Bivariate.swap (R := R0)) hfg)
-      (fun h ↦ hg0 ((Bivariate.swap (R := R0)).injective (by rw [h, map_zero])))).trans h1
-  intro j
-  rw [natDegree_le_iff_coeff_eq_zero]
-  intro i hi
-  rw [← coeff_swap, coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt h2 hi), coeff_zero]
 
 -- A good scalar gives a polynomial of degree `< k` agreeing on `n - e` positions.
 private theorem exists_good_poly {n k l e : ℕ} {α : Fin n → F} (hk : 1 ≤ k)
