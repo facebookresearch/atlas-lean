@@ -31,7 +31,7 @@ Compared with the [sub-Gaussian self-normalized bound](self-normalized-bound-for
 ## Proof depends on
 
 - [Elliptical potential lemma](../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
-- [Freedman's inequality on a filtered probability space](../../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/freedman-inequality-on-a-filtered-probability-space.md)
+- [Freedman's inequality on a filtered probability space](../../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/freedman-crossing-and-deviation-bounds.md)
 - [One-step recursion for the norm of a noise sum in the inverse Gram matrix](self-normalized-norm-recursion.md)
 
 ## Sources
