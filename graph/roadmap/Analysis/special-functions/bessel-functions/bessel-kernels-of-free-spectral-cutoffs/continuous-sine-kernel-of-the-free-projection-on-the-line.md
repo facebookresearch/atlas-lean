@@ -23,7 +23,7 @@ Off the diagonal this agrees with the radial Bessel kernel in dimension one at $
 
 - [Fourier representation of the free energy projection on the line](free-energy-projection-in-fourier-coordinates.md): includes nonpositive energies.
 - [Band integral of a complex exponential is a sinc kernel](../../../control-theory/transfer-functions-and-feedback/sampled-data-systems/band-limited-signals-and-sampling/integral-cexp-band-eq-sinc.md): the phase there uses ordinary frequency, not angular frequency.
-- [Bessel function of order one half](bessel-function-of-order-one-half.md)
+- [Sine evaluation of the half-order Bessel series](sine-evaluation-of-the-half-order-bessel-series.md)
 
 ## Expansion
 
