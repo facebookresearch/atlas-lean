@@ -9,15 +9,17 @@ $$
 ## Depends on
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
+- [The axioms of an absolute value](../../../Analysis/normed-groups-and-fields/absolute-values-on-a-semiring/the-axioms-of-an-absolute-value.md)
 - [Complete uniform space](../../../Topology/uniform-spaces/complete-space.md)
+- [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 
 - [Interchange of summation in non-archimedean double series](nonarchimedean-double-series-interchange.md)
-
-## Expansion
-
-- Prove that if $a_{mn} \to 0$ in a complete non-archimedean field $K$ as $\max(m, n) \to \infty$, then the partial diagonal sums $\sum_{\ell=0}^N \sum_{m+n=\ell} a_{mn}$ differ from the square partial sums $\sum_{m=0}^N \sum_{n=0}^N a_{mn}$ by a finite sum of terms $a_{mn}$ with $\max(m, n) \ge N/2$, hence by an element of norm at most $\sup_{\max(m, n) \ge N/2} |a_{mn}|$ (Conrad, 2025, Section 2, proof of Corollary 2.10, p. 7).
+- [Sum over a finite Cartesian product](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-prod-type.md)
+- [Sum over a union of pairwise disjoint finite sets](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-bi-union.md)
+- [Ultrametric bound for finite sums](ultrametric-bound-for-finite-sums.md)
+- [Squeeze theorem for limits in an order topology](../../../Analysis/sequences-and-series/limits-of-real-sequences/squeeze.md)
 
 ## Sources
 

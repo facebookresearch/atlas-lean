@@ -9,6 +9,7 @@
 - [Nonarchimedean criterion using positive integers](is-nonarchimedean-iff-nat-cast-le-one-of.md)
 - [Powers of an absolute value](rpow.md)
 - [Values of a power of an absolute value](rpow-apply.md)
+- [Ultrametric bound for finite sums](ultrametric-bound-for-finite-sums.md)
 - [Rearrangement invariance of convergent non-archimedean series](nonarchimedean-series-rearrangement.md)
 - [Interchange of summation in non-archimedean double series](nonarchimedean-double-series-interchange.md)
 - [Diagonal summation of non-archimedean double series](nonarchimedean-double-series-diagonal.md)
