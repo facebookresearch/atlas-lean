@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.PerfectoidVDescent.TestRings
 public import MathlibExt.AlgebraicGeometry.PerfectoidVDescent.Spectrum
+import MathlibExt.AlgebraicGeometry.PerfectoidFieldPairs
 
 /-!
 # Affinoid perfectoid test objects over two points with the same image
@@ -27,38 +28,6 @@ open Topology NNReal CategoryTheory
 namespace MathlibExt.AlgebraicGeometry.PerfectoidVDescent
 
 open MathlibExt.RingTheory.CompleteHuberPairModels
-
-/-- An integral element over a subring with an inverse in that subring lies in the subring. -/
-private theorem mem_of_isIntegral_of_mul_eq_one {C : Type*} [CommRing C] {D : Subring C} {x y : C}
-    (hx : IsIntegral D x) (hy : y ∈ D) (hyx : y * x = 1) : x ∈ D := by
-  obtain ⟨P, hP, hPx⟩ := hx
-  rw [Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, hP.coeff_natDegree, map_one,
-    one_mul] at hPx
-  rcases Nat.eq_zero_or_pos P.natDegree with h0 | hpos
-  · rw [h0, Finset.sum_range_zero, pow_zero, zero_add] at hPx
-    have : x = 0 := by rw [← mul_one x, hPx, mul_zero]
-    rw [this]
-    exact D.zero_mem
-  · obtain ⟨d, hd⟩ : ∃ d, P.natDegree = d + 1 := ⟨P.natDegree - 1, by omega⟩
-    rw [hd] at hPx
-    have h1 : x = -∑ i ∈ Finset.range (d + 1), algebraMap D C (P.coeff i) * y ^ (d - i) := by
-      have h2 : y ^ d * x ^ (d + 1) = x := by
-        rw [pow_succ, ← mul_assoc, ← mul_pow, hyx, one_pow, one_mul]
-      have h3 : ∀ i ∈ Finset.range (d + 1), y ^ d * (algebraMap D C (P.coeff i) * x ^ i) =
-          algebraMap D C (P.coeff i) * y ^ (d - i) := by
-        intro i hi
-        have hi' : i ≤ d := by have := Finset.mem_range.1 hi; omega
-        have h4 : y ^ d = y ^ (d - i) * y ^ i := by rw [← pow_add, Nat.sub_add_cancel hi']
-        rw [h4]
-        calc y ^ (d - i) * y ^ i * (algebraMap D C (P.coeff i) * x ^ i) =
-            algebraMap D C (P.coeff i) * y ^ (d - i) * (y * x) ^ i := by rw [mul_pow]; ring
-          _ = _ := by rw [hyx, one_pow, mul_one]
-      have h5 := congrArg (fun z ↦ y ^ d * z) hPx
-      simp only [mul_add, mul_zero, Finset.mul_sum] at h5
-      rw [Finset.sum_congr rfl h3, h2] at h5
-      exact eq_neg_of_add_eq_zero_right h5
-    rw [h1]
-    exact D.neg_mem (D.sum_mem fun i _ ↦ D.mul_mem (P.coeff i).2 (D.pow_mem hy _))
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
@@ -131,10 +100,11 @@ theorem exists_test_object {t : X.ring} (htX : t ∈ X.plus) (hu : IsUnit t)
   · by_contra hlt
     rw [not_le] at hlt
     obtain ⟨d, hd, h⟩ := hG₁ 1 a (by rw [map_one]; exact hlt.le)
-    have h1 : toCompletion H d * toCompletion H (G₁ a) = 1 := by
-      rw [← map_mul, mul_comm, ← h, map_one, map_one]
+    have h1 : toCompletion H (G₁ a) * toCompletion H d = 1 := by
+      rw [← map_mul, ← h, map_one, map_one]
     have h2 : toCompletion H (G₁ a) ∈ hatSubring H :=
-      mem_of_isIntegral_of_mul_eq_one (D := hatSubring H) ha (toCompletion_mem_hatSubring H hd) h1
+      PerfectoidSiteComparison.mem_of_isIntegral_of_mul_eq_one _
+        (toCompletion_mem_hatSubring H hd) h1 ha
     have h3 := mem_scaled_of_toCompletion H (n := 0) (a := G₁ a)
       ⟨_, h2, by simp⟩
     obtain ⟨d', hd', h4⟩ := h3
