@@ -94,50 +94,13 @@ def sequentialLimitSequenceMap :
       sequentialDifference A ≫ sequentialProductMap α
     exact sequentialDifference_naturality α
 
-private theorem fibreMap_eq_holimMap :
-    ShortExactHomotopyFiber.map (sequentialLimitSequenceMap α) =
-      sequentialHomotopyLimitMap α := by
-  let f : sequentialHomotopyLimit A ⟶ sequentialHomotopyLimit B :=
-    ShortExactHomotopyFiber.map (sequentialLimitSequenceMap α)
-  let g : sequentialHomotopyLimit A ⟶ sequentialHomotopyLimit B :=
-    sequentialHomotopyLimitMap α
-  let t : sequentialHomotopyLimitCone A ⟶ sequentialHomotopyLimitCone B :=
-    sequentialHomotopyLimitConeMap α
-  let a : sequentialProduct A ⟶ sequentialProduct B := sequentialProductMap α
-  change f = g
-  apply HomologicalComplex.hom_ext
-  intro n
-  have hn : n - 1 + 1 = n := by omega
-  have hs : g.f n = t.f (n - 1) := CochainComplex.shiftFunctor_map_f' t (-1 : ℤ) n
-  apply (mappingCone.ext_to_iff (sequentialDifference B) (n - 1) n hn _ _).2
-  constructor
-  · let pA : (sequentialHomotopyLimit A).X n ⟶ (sequentialProduct A).X n :=
-      (mappingCone.fst (sequentialDifference A)).1.v (n - 1) n hn
-    let pB : (sequentialHomotopyLimit B).X n ⟶ (sequentialProduct B).X n :=
-      (mappingCone.fst (sequentialDifference B)).1.v (n - 1) n hn
-    have h₁ : f.f n ≫ pB = pA ≫ a.f n :=
-      ShortExactHomotopyFiber.map_first (sequentialLimitSequenceMap α) n
-    have h₂ : t.f (n - 1) ≫ pB = pA ≫ a.f n :=
-      sequentialHomotopyLimitConeMap_first α (n - 1) n hn
-    have h₃ : g.f n ≫ pB = t.f (n - 1) ≫ pB := congrArg (fun m => m ≫ pB) hs
-    exact h₁.trans (h₃.trans h₂).symm
-  · let pA : (sequentialHomotopyLimit A).X n ⟶ (sequentialProduct A).X (n - 1) :=
-      (mappingCone.snd (sequentialDifference A)).v (n - 1) (n - 1) (add_zero (n - 1))
-    let pB : (sequentialHomotopyLimit B).X n ⟶ (sequentialProduct B).X (n - 1) :=
-      (mappingCone.snd (sequentialDifference B)).v (n - 1) (n - 1) (add_zero (n - 1))
-    have h₁ : f.f n ≫ pB = pA ≫ a.f (n - 1) :=
-      ShortExactHomotopyFiber.map_second (sequentialLimitSequenceMap α) n
-    have h₂ : t.f (n - 1) ≫ pB = pA ≫ a.f (n - 1) :=
-      sequentialHomotopyLimitConeMap_second α (n - 1)
-    have h₃ : g.f n ≫ pB = t.f (n - 1) ≫ pB := congrArg (fun m => m ≫ pB) hs
-    exact h₁.trans (h₃.trans h₂).symm
-
 /-- Every actual tower map preserves the canonical limit-to-holim comparison. -/
 @[reassoc]
 theorem sequentialLimitToHomotopyLimit_naturality :
     sequentialLimitToHomotopyLimit A ≫ sequentialHomotopyLimitMap α =
       limMap α ≫ sequentialLimitToHomotopyLimit B := by
-  rw [← fibreMap_eq_holimMap α]
+  unfold sequentialHomotopyLimitMap sequentialHomotopyLimitConeMap
+  erw [homotopyCofiber.mapArrowHom_eq_mappingCone_map]
   exact ShortExactHomotopyFiber.comparison_naturality (sequentialLimitSequenceMap α)
 
 /-- The canonical comparison is a transformation of the actual inverse-limit
