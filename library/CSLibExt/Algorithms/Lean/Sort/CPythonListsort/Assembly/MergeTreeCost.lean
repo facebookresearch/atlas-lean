@@ -175,48 +175,23 @@ private theorem topPairCompletionCost_cons_of_ne_nil
   | nil => contradiction
   | cons second tail => rfl
 
-/-- Adding a common prefix preserves a cost comparison between nonempty
-suffixes of equal total length, including an already-paid local merge cost. -/
-private theorem topPairCompletionCost_prefix_add_le
-    (before : List Nat) {left right : List Nat} (extra : Nat)
-    (hleft : left ≠ []) (hright : right ≠ [])
-    (hsum : left.sum = right.sum)
-    (hcost : extra + topPairCompletionCost left ≤
-      topPairCompletionCost right) :
-    extra + topPairCompletionCost (before ++ left) ≤
-      topPairCompletionCost (before ++ right) := by
+/-- Completion first pays for a nonempty suffix, then treats it as one run of its total length. -/
+private theorem topPairCompletionCost_append_cons (before : List Nat) (first : Nat)
+    (rest : List Nat) :
+    topPairCompletionCost (before ++ first :: rest) =
+      topPairCompletionCost (first :: rest) +
+        topPairCompletionCost (before ++ [(first :: rest).sum]) := by
   induction before with
-  | nil => simpa using hcost
-  | cons first before ih =>
-      have hbeforeLeft : before ++ left ≠ [] := by simp [hleft]
-      have hbeforeRight : before ++ right ≠ [] := by simp [hright]
-      change
-        extra + topPairCompletionCost (first :: (before ++ left)) ≤
-          topPairCompletionCost (first :: (before ++ right))
-      rw [topPairCompletionCost_cons_of_ne_nil first hbeforeLeft,
-        topPairCompletionCost_cons_of_ne_nil first hbeforeRight]
-      have ih' := ih
-      simp only [List.sum_append, hsum] at ih' ⊢
-      omega
+  | nil => simp [topPairCompletionCost]
+  | cons x before ih =>
+      simp [topPairCompletionCost_cons_of_ne_nil, ih, Nat.add_left_comm]
 
 /-- Paying for the top-pair merge and then completing is exactly the
 canonical top-pair completion cost. -/
 theorem topPairCompletionCost_merge_top (before : List Nat) (left right : Nat) :
     left + right + topPairCompletionCost (before ++ [left + right]) =
       topPairCompletionCost (before ++ [left, right]) := by
-  induction before with
-  | nil => simp [topPairCompletionCost]
-  | cons first before ih =>
-      have hmerged : before ++ [left + right] ≠ [] := by simp
-      have hpair : before ++ [left, right] ≠ [] := by simp
-      change
-        left + right +
-            topPairCompletionCost (first :: (before ++ [left + right])) =
-          topPairCompletionCost (first :: (before ++ [left, right]))
-      rw [topPairCompletionCost_cons_of_ne_nil first hmerged,
-        topPairCompletionCost_cons_of_ne_nil first hpair]
-      simp only [List.sum_append, List.sum_cons, List.sum_nil]
-      omega
+  simpa [topPairCompletionCost] using (topPairCompletionCost_append_cons before left [right]).symm
 
 /-- CPython's third-last choice is the tree rotation
 `A + (B + C) -> (A + B) + C`.  Under its exact guard `|A| < |C|`, paying for
@@ -226,13 +201,10 @@ theorem topPairCompletionCost_merge_thirdLast_le (before : List Nat)
     (a b c : Nat) (hselect : a < c) :
     a + b + topPairCompletionCost (before ++ [a + b, c]) ≤
       topPairCompletionCost (before ++ [a, b, c]) := by
-  apply topPairCompletionCost_prefix_add_le before (extra := a + b)
-  · simp
-  · simp
-  · simp
-    omega
-  · simp [topPairCompletionCost]
-    omega
+  rw [topPairCompletionCost_append_cons before (a + b) [c],
+    topPairCompletionCost_append_cons before a [b, c]]
+  simp [topPairCompletionCost, Nat.add_assoc]
+  omega
 
 /-! ## CPython final-collapse cost relation -/
 
@@ -286,25 +258,18 @@ theorem CPythonForceCollapseCost.le_topPairCompletionCost
     {lengths : List Nat} {cost : Nat}
     (hcollapse : CPythonForceCollapseCost lengths cost) :
     cost ≤ topPairCompletionCost lengths := by
+  have merge_le {runs merged : List Nat} {paid tailCost : Nat}
+      (htail : tailCost ≤ topPairCompletionCost merged)
+      (hstep : paid + topPairCompletionCost merged ≤ topPairCompletionCost runs) :
+      paid + tailCost ≤ topPairCompletionCost runs :=
+    (Nat.add_le_add_left htail paid).trans hstep
   induction hcollapse with
-  | empty => simp [topPairCompletionCost]
-  | singleton length => simp [topPairCompletionCost]
-  | pair left right => simp [topPairCompletionCost]
+  | empty | singleton | pair => simp [topPairCompletionCost]
   | mergeTop before a b c tailCost hselect tail ih =>
-      calc
-        b + c + tailCost ≤
-            b + c + topPairCompletionCost (before ++ [a, b + c]) := by
-              omega
-        _ = topPairCompletionCost (before ++ [a, b, c]) := by
-          simpa [List.append_assoc] using
-            topPairCompletionCost_merge_top (before ++ [a]) b c
+      refine merge_le ih ?_
+      simpa using (topPairCompletionCost_merge_top (before ++ [a]) b c).le
   | mergeThirdLast before a b c tailCost hselect tail ih =>
-      calc
-        a + b + tailCost ≤
-            a + b + topPairCompletionCost (before ++ [a + b, c]) := by
-              omega
-        _ ≤ topPairCompletionCost (before ++ [a, b, c]) :=
-          topPairCompletionCost_merge_thirdLast_le before a b c hselect
+      exact merge_le ih (topPairCompletionCost_merge_thirdLast_le before a b c hselect)
 
 /-- Source-domain corollary with the positive-run premise used by actual
 pending stacks. -/
