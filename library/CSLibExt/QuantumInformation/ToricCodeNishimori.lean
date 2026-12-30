@@ -11,7 +11,6 @@ module
 public import CSLibExt.Coding.ToricCode
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -90,12 +89,8 @@ private lemma zBoundary_apply {L : ℕ} [NeZero L] (hL : 2 ≤ L)
     sum_singleton]
 
 private lemma periodic_const {L : ℕ} [NeZero L] (f : ZMod L → ZMod 2)
-    (h : ∀ x, f (x + 1) = f x) (x : ZMod L) : f x = f 0 := by
-  have hnat (n : ℕ) : f (n : ZMod L) = f 0 := by
-    induction n with
-    | zero => simp
-    | succ n ih => rw [Nat.cast_succ, h, ih]
-  simpa only [ZMod.natCast_zmod_val] using hnat x.val
+    (h : Function.Periodic f 1) (x : ZMod L) : f x = f 0 := by
+  simpa only [mul_one, ZMod.natCast_zmod_val] using h.nat_mul_eq x.val
 
 private lemma zBoundary_flip {L : ℕ} [NeZero L] (hL : 2 ≤ L)
     (s : (ZMod L × ZMod L) → ZMod 2) :
@@ -105,15 +100,7 @@ private lemma zBoundary_flip {L : ℕ} [NeZero L] (hL : 2 ≤ L)
   change (s e.1 + 1) + (s (otherFace e) + 1) = _
   rw [add_add_add_comm, CharTwo.add_self_eq_zero, add_zero]
 
-private lemma bit_cases (b : ZMod 2) : b = 0 ∨ b = 1 := by
-  have hb := b.val_lt
-  have h : b.val = 0 ∨ b.val = 1 := by omega
-  have hcast : (b.val : ZMod 2) = b := ZMod.natCast_zmod_val b
-  rcases h with h | h
-  · left
-    simpa only [h, Nat.cast_zero] using hcast.symm
-  · right
-    simpa only [h, Nat.cast_one] using hcast.symm
+private lemma bit_cases : ∀ b : ZMod 2, b = 0 ∨ b = 1 := by decide
 
 /-- For side length at least two, two plaquette assignments give the same stabilizer mask
 exactly when they agree or differ by the global flip of every plaquette bit.
@@ -124,21 +111,13 @@ public theorem zBoundary_eq_iff {L : ℕ} [NeZero L] (hL : 2 ≤ L)
   constructor
   · intro h
     let δ (f : ZMod L × ZMod L) := t f - s f
+    have hedge (e : Edge L) : δ e.1 = δ (otherFace e) := by
+      rw [← CharTwo.add_eq_zero]
+      simpa only [δ, sub_add_sub_comm, sub_eq_zero, zBoundary_apply hL] using congrFun h e
     have hx (x y : ZMod L) : δ (x + 1, y) = δ (x, y) := by
-      have H := congrFun h ((x + 1,y),true)
-      simp only [zBoundary_apply hL, otherFace, ite_true, add_sub_cancel_right] at H
-      have H' : δ (x + 1, y) = -δ (x, y) := by
-        dsimp [δ]
-        linear_combination H
-      exact H'.trans (CharTwo.neg_eq _)
+      simpa [otherFace] using hedge ((x + 1, y), true)
     have hy (x y : ZMod L) : δ (x, y + 1) = δ (x, y) := by
-      have H := congrFun h ((x,y + 1),false)
-      simp only [zBoundary_apply hL, otherFace, Bool.false_eq_true, ite_false,
-        add_sub_cancel_right] at H
-      have H' : δ (x, y + 1) = -δ (x, y) := by
-        dsimp [δ]
-        linear_combination H
-      exact H'.trans (CharTwo.neg_eq _)
+      simpa [otherFace] using hedge ((x, y + 1), false)
     have hδ (f : ZMod L × ZMod L) : δ f = δ (0,0) :=
       (periodic_const (fun x => δ (x,f.2)) (fun x => hx x f.2) f.1).trans
         (periodic_const (fun y => δ (0,y)) (hy 0) f.2)
@@ -168,26 +147,14 @@ private lemma sum_coset_presentations {L : ℕ} [NeZero L] (hL : 2 ≤ L) (E : E
     (∑ s : (ZMod L × ZMod L) → ZMod 2, F (E + zBoundary s)) =
       ∑ W ∈ logicalZCoset E, 2 * F W := by
   classical
-  let mapS := fun s => E + zBoundary s
-  have hmem (s : (ZMod L × ZMod L) → ZMod 2) : mapS s ∈ logicalZCoset E :=
-    mem_image_of_mem _ (mem_univ s)
-  calc
-    _ = ∑ W ∈ logicalZCoset E, ∑ s ∈ univ.filter (fun s => mapS s = W), F W :=
-      (Finset.sum_fiberwise_of_maps_to' (fun s _ => hmem s) F).symm
-    _ = _ := by
-      apply sum_congr rfl
-      intro W hW
-      obtain ⟨s, _, rfl⟩ := mem_image.mp hW
-      have hpair : univ.filter (fun t => mapS t = E + zBoundary s) = {s, s + 1} := by
-        ext t
-        simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton, mapS,
-          add_right_inj, zBoundary_eq_iff hL]
-      have hne : s ≠ s + 1 := by
-        intro he
-        have h0 := congrFun he (0,0)
-        change s (0,0) = s (0,0) + 1 at h0
-        exact one_ne_zero (add_eq_left.mp h0.symm)
-      rw [hpair, sum_insert (by simpa only [mem_singleton] using hne), sum_singleton, two_mul]
+  symm
+  unfold logicalZCoset
+  apply Finset.sum_image'
+  intro s _
+  have hpair : univ.filter (fun t => E + zBoundary t = E + zBoundary s) = {s, s + 1} := by
+    ext t
+    simp [zBoundary_eq_iff hL]
+  rw [hpair, sum_insert (by simp), sum_singleton, zBoundary_flip hL, two_mul]
 
 /-- **Independent phase-error probability.** For independent phase flips with probability $p$
 per edge, the probability of an error mask is the product of the Bernoulli factors $p$ on flipped
