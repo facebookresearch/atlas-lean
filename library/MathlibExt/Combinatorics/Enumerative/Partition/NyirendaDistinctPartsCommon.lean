@@ -19,7 +19,8 @@ import Mathlib.NumberTheory.ModularForms.QExpansion
 
 `NyirendaDistinctPartsModFour` and `NyirendaDistinctPartsModOdd` use the same generating-function
 argument for different sets of allowed parts. The coefficients of the truncated products stabilize,
-and the unsigned products give a summable bound on the open unit disc.
+and at each point of the open unit disc one summable geometric sequence bounds the terms of all the
+truncated products.
 -/
 
 open Filter Topology
@@ -33,107 +34,38 @@ variable (P : ℕ → Prop) [decP : DecidablePred P]
 
 @[expose] public def eps (i : ℕ) : ℤ := if P (i + 1) then 1 else 0
 
-private lemma eps_nonneg (i : ℕ) : 0 ≤ eps P i := by unfold eps; split_ifs <;> omega
-
-private lemma eps_le_one (i : ℕ) : eps P i ≤ 1 := by unfold eps; split_ifs <;> omega
-
 private noncomputable def negFac (i : ℕ) : ℤ[X] :=
   1 + Polynomial.C (-eps P i) * Polynomial.X ^ (i + 1)
 
-private noncomputable def posFac (i : ℕ) : ℤ[X] :=
-  1 + Polynomial.C (eps P i) * Polynomial.X ^ (i + 1)
-
 private noncomputable def negProd (N : ℕ) : ℤ[X] := ∏ i ∈ Finset.range N, negFac P i
-
-private noncomputable def posProd (N : ℕ) : ℤ[X] := ∏ i ∈ Finset.range N, posFac P i
-
-private lemma coeff_mul_one_add (p : ℤ[X]) (c : ℤ) (a n : ℕ) :
-    (p * (1 + Polynomial.C c * Polynomial.X ^ a)).coeff n =
-      p.coeff n + c * (if a ≤ n then p.coeff (n - a) else 0) := by
-  rw [mul_add, mul_one, ← mul_assoc, mul_comm p (Polynomial.C c), mul_assoc, Polynomial.coeff_add,
-    Polynomial.coeff_C_mul, Polynomial.coeff_mul_X_pow']
-
-private lemma posProd_succ_coeff (N n : ℕ) :
-    (posProd P (N + 1)).coeff n = (posProd P N).coeff n +
-      eps P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
-  rw [posProd, Finset.prod_range_succ]
-  exact coeff_mul_one_add _ _ _ _
 
 private lemma negProd_succ_coeff (N n : ℕ) :
     (negProd P (N + 1)).coeff n = (negProd P N).coeff n +
       (-eps P N) * (if N + 1 ≤ n then (negProd P N).coeff (n - (N + 1)) else 0) := by
-  rw [negProd, Finset.prod_range_succ]
-  exact coeff_mul_one_add _ _ _ _
+  rw [negProd, negProd, Finset.prod_range_succ, negFac, mul_add, mul_one, mul_left_comm,
+    Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_mul_X_pow']
 
-/-- If every coefficient of `posProd P N` is nonnegative, then so is the term
-`eps P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0)` that
-`posProd_succ_coeff` adds to the `n`-th coefficient. -/
-private lemma shift_term_nonneg (N n : ℕ) (h : ∀ m, 0 ≤ (posProd P N).coeff m) :
-    0 ≤ eps P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
-  refine mul_nonneg (eps_nonneg P N) ?_
-  split_ifs
-  · exact h _
-  · exact le_rfl
-
-private lemma posProd_coeff_nonneg (N n : ℕ) : 0 ≤ (posProd P N).coeff n := by
+/-- For a real `r` with `0 ≤ r` and any `N` and `n`, the `n`-th coefficient `c` of `negProd P N`
+satisfies `|c| * r ^ n ≤ ∏ i ∈ range N, (1 + r ^ (i + 1))`. -/
+private lemma abs_negProd_coeff_mul_pow_le {r : ℝ} (h0 : 0 ≤ r) (N n : ℕ) :
+    |((negProd P N).coeff n : ℝ)| * r ^ n ≤ ∏ i ∈ Finset.range N, (1 + r ^ (i + 1)) := by
   induction N generalizing n with
-  | zero => simp [posProd, Polynomial.coeff_one]; split_ifs <;> omega
+  | zero => by_cases h : n = 0 <;> simp [negProd, Polynomial.coeff_one, h]
   | succ N ih =>
-    rw [posProd_succ_coeff]
-    exact add_nonneg (ih n) (shift_term_nonneg P N n ih)
-
-private lemma abs_negProd_coeff_le (N n : ℕ) :
-    |(negProd P N).coeff n| ≤ (posProd P N).coeff n := by
-  induction N generalizing n with
-  | zero => simp [negProd, posProd, Polynomial.coeff_one]; split_ifs <;> simp
-  | succ N ih =>
-    rw [posProd_succ_coeff, negProd_succ_coeff]
-    refine (abs_add_le _ _).trans ?_
-    have h1 := ih n
-    have h3 : |(-eps P N) * (if N + 1 ≤ n then (negProd P N).coeff (n - (N + 1)) else 0)| ≤
-        eps P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
-      rw [abs_mul, abs_neg, abs_of_nonneg (eps_nonneg P N)]
-      refine mul_le_mul_of_nonneg_left ?_ (eps_nonneg P N)
-      split_ifs
-      · exact ih _
-      · simp
-    omega
-
-private lemma posProd_coeff_mono (N n : ℕ) :
-    (posProd P N).coeff n ≤ (posProd P (N + 1)).coeff n := by
-  rw [posProd_succ_coeff]
-  exact le_add_of_nonneg_right (shift_term_nonneg P N n (posProd_coeff_nonneg P N))
-
-/-- For any `c : ℕ → ℤ` and `n ≤ N`, the `n`-th coefficient of
-`∏ i ∈ range N, (1 + C (c i) * X ^ (i + 1))` equals that of the same product over `range n`:
-the factors with `i ≥ n` only affect coefficients of degree greater than `n`. -/
-private lemma coeff_prod_one_add_stable (c : ℕ → ℤ) {n N : ℕ} (h : n ≤ N) :
-    (∏ i ∈ Finset.range N, (1 + Polynomial.C (c i) * Polynomial.X ^ (i + 1))).coeff n =
-      (∏ i ∈ Finset.range n, (1 + Polynomial.C (c i) * Polynomial.X ^ (i + 1))).coeff n := by
-  induction N, h using Nat.le_induction with
-  | base => rfl
-  | succ N hN ih =>
-    have hn : ¬ (N + 1 ≤ n) := by omega
-    rw [Finset.prod_range_succ, coeff_mul_one_add, ih]
-    simp [hn]
-
-private lemma posProd_coeff_stable {n N : ℕ} (h : n ≤ N) :
-    (posProd P N).coeff n = (posProd P n).coeff n :=
-  coeff_prod_one_add_stable (fun i => eps P i) h
+    rw [negProd_succ_coeff, Finset.prod_range_succ, mul_add, mul_one, eps]
+    split_ifs with _ hn
+    · refine le_trans ?_ (add_le_add (ih n) (mul_le_mul_of_nonneg_right (ih (n - (N + 1)))
+        (pow_nonneg h0 (N + 1))))
+      rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hn, ← add_mul]
+      gcongr
+      simpa [sub_eq_add_neg] using abs_sub ((negProd P N).coeff n : ℝ) _
+    all_goals simpa using le_add_of_le_of_nonneg (ih n) (by positivity)
 
 private lemma negProd_coeff_stable {n N : ℕ} (h : n ≤ N) :
-    (negProd P N).coeff n = (negProd P n).coeff n :=
-  coeff_prod_one_add_stable (fun i => -eps P i) h
-
-/-- The uniform bound on the coefficients of the partial products. -/
-private noncomputable def bnd (n : ℕ) : ℤ := (posProd P n).coeff n
-
-private lemma abs_negProd_coeff_le_bnd (N n : ℕ) : |(negProd P N).coeff n| ≤ bnd P n := by
-  refine (abs_negProd_coeff_le P N n).trans ?_
-  have hmono : Monotone fun M => (posProd P M).coeff n :=
-    monotone_nat_of_le_succ fun M => posProd_coeff_mono P M n
-  calc (posProd P N).coeff n ≤ (posProd P (max N n)).coeff n := hmono (le_max_left _ _)
-    _ = bnd P n := posProd_coeff_stable P (le_max_right _ _)
+    (negProd P N).coeff n = (negProd P n).coeff n := by
+  induction N, h using Nat.le_induction with
+  | base => rfl
+  | succ N hN ih => rw [negProd_succ_coeff, ih, ite_eq_right (by omega), mul_zero, add_zero]
 
 /-! ### Analytic side -/
 
@@ -151,76 +83,32 @@ private lemma eval₂_negFac (A : Type*) [ringA : CommRing A] (x : A) (i : ℕ) 
     Polynomial.eval₂_C, Polynomial.eval₂_X_pow]
   simp [sub_eq_add_neg]
 
-private lemma eval₂_posFac (A : Type*) [ringA : CommRing A] (x : A) (i : ℕ) :
-    (posFac P i).eval₂ (Int.castRingHom A) x = 1 + (eps P i : A) * x ^ (i + 1) := by
-  rw [posFac, Polynomial.eval₂_add, Polynomial.eval₂_one, Polynomial.eval₂_mul,
-    Polynomial.eval₂_C, Polynomial.eval₂_X_pow]
-  simp
-
 private lemma eval₂_negProd (N : ℕ) (q : ℂ) :
     (negProd P N).eval₂ (Int.castRingHom ℂ) q =
       ∏ i ∈ Finset.range N, (1 - (eps P i : ℂ) * q ^ (i + 1)) := by
   rw [negProd, Polynomial.eval₂_finsetProd]
   exact Finset.prod_congr rfl fun i _ => eval₂_negFac P ℂ q i
 
-private lemma summable_bnd_mul {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
-    Summable fun n : ℕ => (bnd P n : ℝ) * x ^ n := by
-  have hgeo : Summable fun i : ℕ => x ^ (i + 1) := by
-    simpa [pow_succ] using (summable_geometric_of_lt_one h0 h1).mul_right x
-  refine summable_of_sum_range_le (c := Real.exp (∑' i : ℕ, x ^ (i + 1)))
-    (fun n => mul_nonneg (by exact_mod_cast posProd_coeff_nonneg P n n) (pow_nonneg h0 n))
-    fun M => ?_
-  -- partial sum is bounded by the value of a polynomial
-  have hstab : ∀ n ∈ Finset.range M, (bnd P n : ℝ) * x ^ n =
-      ((posProd P M).coeff n : ℝ) * x ^ n := by
-    intro n hn
-    rw [bnd, posProd_coeff_stable P (Finset.mem_range.mp hn).le]
-  rw [Finset.sum_congr rfl hstab]
-  set p := posProd P M
-  have hK : ∑ n ∈ Finset.range M, ((p.coeff n : ℤ) : ℝ) * x ^ n ≤
-      ∑ n ∈ Finset.range (max M (p.natDegree + 1)),
-        ((p.coeff n : ℤ) : ℝ) * x ^ n :=
-    Finset.sum_le_sum_of_subset_of_nonneg
-      (Finset.range_subset_range.mpr (le_max_left _ _)) fun n _ _ =>
-        mul_nonneg (by exact_mod_cast posProd_coeff_nonneg P M n) (pow_nonneg h0 n)
-  refine hK.trans ?_
-  have hev : ∑ n ∈ Finset.range (max M (p.natDegree + 1)), ((p.coeff n : ℤ) : ℝ) * x ^ n =
-      p.eval₂ (Int.castRingHom ℝ) x := by
-    rw [Polynomial.eval₂_eq_sum_range' (Int.castRingHom ℝ)
-      (n := max M (p.natDegree + 1))
-      (lt_of_lt_of_le (Nat.lt_succ_self p.natDegree) (le_max_right _ _))]
-    simp
-  have hprod : p.eval₂ (Int.castRingHom ℝ) x =
-      ∏ i ∈ Finset.range M, (posFac P i).eval₂ (Int.castRingHom ℝ) x :=
-    Polynomial.eval₂_finsetProd (Int.castRingHom ℝ) (Finset.range M) (posFac P) x
-  rw [hev, hprod]
-  calc ∏ i ∈ Finset.range M, (posFac P i).eval₂ (Int.castRingHom ℝ) x
-      ≤ ∏ i ∈ Finset.range M, Real.exp (x ^ (i + 1)) := by
-        refine Finset.prod_le_prod₀ (fun i _ => ?_) fun i _ => ?_
-        · have h2 : (0 : ℝ) ≤ (eps P i : ℝ) := by exact_mod_cast eps_nonneg P i
-          rw [eval₂_posFac]
-          positivity
-        · have h2 : ((eps P i : ℤ) : ℝ) ≤ 1 := by exact_mod_cast eps_le_one P i
-          have h3 : 0 ≤ x ^ (i + 1) := pow_nonneg h0 _
-          rw [eval₂_posFac]
-          calc 1 + (eps P i : ℝ) * x ^ (i + 1) ≤ 1 + x ^ (i + 1) := by nlinarith
-            _ ≤ Real.exp (x ^ (i + 1)) := by linarith [Real.add_one_le_exp (x ^ (i + 1))]
-    _ = Real.exp (∑ i ∈ Finset.range M, x ^ (i + 1)) := by rw [Real.exp_sum]
-    _ ≤ Real.exp (∑' i : ℕ, x ^ (i + 1)) :=
-        Real.exp_le_exp.mpr (hgeo.sum_le_tsum _ fun i _ => pow_nonneg h0 _)
-
 open Complex in
 private theorem tendsto_prod_negProd {q : ℂ} (hq : ‖q‖ < 1) :
     Summable (fun n : ℕ => ((negProd P n).coeff n : ℂ) * q ^ n) ∧
     Tendsto (fun N : ℕ => ∏ i ∈ Finset.range N, (1 - (eps P i : ℂ) * q ^ (i + 1))) atTop
       (𝓝 (∑' n : ℕ, ((negProd P n).coeff n : ℂ) * q ^ n)) := by
-  have hb : Summable fun n : ℕ => (bnd P n : ℝ) * ‖q‖ ^ n :=
-    summable_bnd_mul P (norm_nonneg q) hq
-  have hbound : ∀ N n : ℕ, ‖((negProd P N).coeff n : ℂ) * q ^ n‖ ≤ (bnd P n : ℝ) * ‖q‖ ^ n := by
+  obtain ⟨r, hqr, hr1⟩ := exists_between hq
+  have hr0 : 0 < r := (norm_nonneg q).trans_lt hqr
+  have hgeo : Summable fun i : ℕ => r ^ (i + 1) :=
+    (summable_nat_add_iff 1).2 (summable_geometric_of_lt_one hr0.le hr1)
+  have hb : Summable fun n : ℕ => Real.exp (∑' i : ℕ, r ^ (i + 1)) * (‖q‖ / r) ^ n :=
+    (summable_geometric_of_lt_one (by positivity) ((div_lt_one hr0).2 hqr)).mul_left _
+  have hbound : ∀ N n : ℕ, ‖((negProd P N).coeff n : ℂ) * q ^ n‖ ≤
+      Real.exp (∑' i : ℕ, r ^ (i + 1)) * (‖q‖ / r) ^ n := by
     intro N n
-    rw [norm_mul, norm_pow, Complex.norm_intCast]
-    refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg (norm_nonneg q) n)
-    exact_mod_cast abs_negProd_coeff_le_bnd P N n
+    rw [norm_mul, norm_pow, Complex.norm_intCast, div_pow, mul_div_assoc',
+      le_div_iff₀ (by positivity), mul_right_comm]
+    gcongr
+    exact (abs_negProd_coeff_mul_pow_le P hr0.le N n).trans <|
+      (Real.prod_one_add_le_exp_sum _ fun i => by positivity).trans <|
+        Real.exp_le_exp.2 (hgeo.sum_le_tsum _ fun i _ => by positivity)
   refine ⟨hb.of_norm_bounded fun n => ?_, ?_⟩
   · simpa using hbound n n
   · have key := tendsto_tsum_of_dominated_convergence (𝓕 := atTop)
