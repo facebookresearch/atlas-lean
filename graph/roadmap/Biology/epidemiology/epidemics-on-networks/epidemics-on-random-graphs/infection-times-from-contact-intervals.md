@@ -19,11 +19,12 @@ A minimum over the empty set is $\infty$. No condition on ties between contact t
 
 ## Proof depends on
 
-None.
+- [Shortest paths exist when edge costs are nonnegative](../../../../ComputerScience/graph-algorithms/graph-algorithm-bounds/dijkstra-with-a-binary-heap/shortest-paths-exist-for-nonnegative-costs.md), so that $\mu(i,j)<\infty$ exactly when $j$ is reachable from $i$, and then a shortest path attains it
+- [Subpaths of shortest paths are shortest paths](../../../../ComputerScience/graph-algorithms/graph-algorithm-bounds/dijkstra-with-a-binary-heap/subpaths-of-shortest-paths.md)
 
 ## Expansion
 
-A good expansion proves that the minimum over paths solves the system, and that every solution agrees with it, by following the infections back to one from outside.
+The proof uses the shortest-path pages listed above: the minimum over paths solves the system by the last edge of a shortest path, and a solution with a smaller value somewhere is excluded by its earliest such individual, since all contact intervals are positive. No further steps need pages.
 
 ## Sources
 
