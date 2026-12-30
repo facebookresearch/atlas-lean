@@ -23,6 +23,7 @@
 - [CTL model checking of singular hybrid automata with two variables is undecidable](ctl-model-checking-of-two-variable-sha.md)
 - [Stochastic hybrid reachability](stochastic-reachability/README.md)
 - [Linear stochastic hybrid systems with exponential delays](linear-stochastic-hybrid-systems-with-exponential-delays.md)
+- [The step of a linear stochastic hybrid system is a Markov kernel](the-step-of-a-linear-stochastic-hybrid-system-is-a-markov-kernel.md)
 - [Two-counter machines are simulated almost surely by stochastic hybrid systems](counter-machines-simulated-by-stochastic-hybrid-systems.md)
 - [Qualitative reachability is undecidable for linear stochastic hybrid systems with exponential delays](qualitative-reachability-for-linear-stochastic-hybrid-systems.md)
 - [Reachability for constant-rate multi-mode systems with one added clock is undecidable](multi-mode-systems-with-one-clock.md)

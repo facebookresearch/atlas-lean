@@ -19,15 +19,18 @@ The data are finite: a system, a state with rational coordinates and a set of lo
 
 ## Expansion
 
-A good expansion links pages for Markov chains with general state space, and compares this class with the general definition in the literature, giving exact locations.
+- Compare this class with the stochastic hybrid systems of Patricia Bouyer, Thomas Brihaye, Mickael Randour, Cédric Rivière and Pierre Vandenhove, *Decisiveness of stochastic systems and its application to hybrid models*, GandALF 2020, EPTCS 326, Definitions 3.1 and 3.3 in Section 3.
 
 ## Depends on
 
-None.
+- [A probability law at every input](../../../../Probability/kernels/markov-kernels/a-probability-law-at-every-input.md): Markov kernels.
+- [Canonical Markov chain measure](../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-measure.md): the canonical Markov chain measure on the path space $S^{\mathbb N}$ of a Markov kernel, from the Ionescu–Tulcea theorem.
+- [Moments of the exponential law](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-pow-exp-measure.md): the exponential law $\operatorname{Exp}(r)$, with density $re^{-rx}$ on $[0,\infty)$.
 
 ## Proof depends on
 
-None.
+- [The step of a linear stochastic hybrid system is a Markov kernel](the-step-of-a-linear-stochastic-hybrid-system-is-a-markov-kernel.md): the random step is a Markov kernel on the state space.
+- [Measurable cylinders generate the product σ-algebra](../../../../MeasureTheory/measurable-spaces/constructions-of-measurable-spaces/measurable-cylinders-generate-the-product-sigma-algebra.md): measurable cylinders generate the product $\sigma$-algebra on the path space.
 
 ## Sources
 
