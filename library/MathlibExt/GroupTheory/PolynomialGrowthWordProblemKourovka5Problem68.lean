@@ -80,8 +80,9 @@ def polynomialGrowthWordProblemSolvable : Prop :=
 
 /--
 Resolved true: the Kourovka Archive records 5.68 as shown by Gromov (1981), whose theorem makes a
-finitely generated group of polynomial growth virtually nilpotent (the statement of
-`GromovPolynomialGrowthWanted`); finitely presented groups of polynomial growth therefore have
+finitely generated group of polynomial growth virtually nilpotent (the open statement
+`PolynomialGrowthWanted.virtuallyNilpotent_of_hasPolynomialGrowth`); finitely presented groups of
+polynomial growth therefore have
 soluble word problem with respect to every finite presentation. Source: E. I. Khukhro and V. D.
 Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue,
 arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.68 (P. E. Schupp); resolution: M.
