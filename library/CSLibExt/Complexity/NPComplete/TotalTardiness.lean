@@ -16,6 +16,7 @@ public import CSLibExt.Complexity.NPComplete.TotalTardinessMemNP
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import Mathlib.Tactic.Linarith
@@ -61,32 +62,6 @@ private theorem fold_cost (jobs : List Job) (order : List ℕ) (t s : ℕ) :
   | nil => simp [cost]
   | cons i order ih => simp [TardinessStep, cost, ih, Nat.add_assoc]
 
--- A permutation of the images lifts to a permutation of the original occurrences.
-private theorem lift_perm {α β : Type} (f : α → β) {u v : List β} (h : u.Perm v)
-    (l : List α) (he : l.map f = u) : ∃ l' : List α, l'.Perm l ∧ l'.map f = v := by
-  induction h generalizing l with
-  | nil =>
-    have hl : l = [] := by simpa using he
-    subst l
-    exact ⟨[], .nil, rfl⟩
-  | cons b h ih =>
-    cases l with
-    | nil => simp at he
-    | cons a l =>
-      simp only [List.map_cons, List.cons.injEq] at he
-      obtain ⟨l', hl', he'⟩ := ih l he.2
-      exact ⟨a :: l', hl'.cons a, by simp [he.1, he']⟩
-  | swap b c t =>
-    rcases l with _ | ⟨a, _ | ⟨a', l⟩⟩
-    · simp at he
-    · simp at he
-    · simp only [List.map_cons, List.cons.injEq] at he
-      exact ⟨a' :: a :: l, .swap a a' l, by simp [he.1, he.2.1, he.2.2]⟩
-  | trans h₁ h₂ ih₁ ih₂ =>
-    obtain ⟨l', hl', he'⟩ := ih₁ l he
-    obtain ⟨l'', hl'', he''⟩ := ih₂ l' he'
-    exact ⟨l'', hl''.trans hl', he''⟩
-
 private theorem feasible_iff_perm (jobs : List Job) (K : ℕ) :
     TotalTardinessFeasible (jobs, K) ↔
       ∃ schedule : List Job, schedule.Perm jobs ∧ cost 0 schedule ≤ K := by
@@ -100,8 +75,9 @@ private theorem feasible_iff_perm (jobs : List Job) (K : ℕ) :
     refine ⟨_, hmap ▸ ho.map _, ?_⟩
     simpa [TotalTardinessValue, fold_cost] using hc
   · rintro ⟨schedule, hs, hc⟩
-    have hm := (hmap ▸ hs).symm
-    obtain ⟨order, ho, rfl⟩ := lift_perm _ hm (List.range jobs.length) rfl
+    rw [← hmap] at hs
+    obtain ⟨order, rfl, ho⟩ :=
+      (congrFun₂ (List.eq_map_comp_perm _) schedule (List.range jobs.length)).mpr hs
     exact ⟨order, ho, by simpa [TotalTardinessValue, fold_cost] using hc⟩
 
 -- An item stores its pair index and its contribution to the partition sum.
@@ -643,24 +619,16 @@ private theorem correct :
     have hmap : (none :: (itemsFrom 0 as).map some).map toJob =
         pivot as :: jobsOf as (itemsFrom 0 as) := by simp [toJob, jobsOf]
     rw [← hmap] at hp
-    obtain ⟨tags, htags, rfl⟩ := lift_perm toJob hp.symm _ rfl
+    obtain ⟨tags, rfl, htags⟩ := (congrFun₂ (List.eq_map_comp_perm toJob) schedule _).mpr hp
     have hn : none ∈ tags := htags.mem_iff.mpr (by simp)
     obtain ⟨a, b, rfl⟩ := List.append_of_mem hn
     have hcut := List.Perm.cons_inv (List.perm_middle.symm.trans htags)
-    obtain ⟨l, r, hl, hr⟩ : ∃ l r : List Item,
-        a = l.map some ∧ b = r.map some := by
-      have hlist : (a ++ b).Perm ((itemsFrom 0 as).map some) := hcut
-      obtain ⟨lr, _, he⟩ := lift_perm some hlist.symm _ rfl
-      refine ⟨lr.take a.length, lr.drop a.length, ?_, ?_⟩
-      · rw [List.map_take, he, List.take_left]
-      · rw [List.map_drop, he, List.drop_left]
-    subst a
-    subst b
-    rw [← List.map_append, List.map_perm_map_iff (Option.some_injective Item)] at hcut
+    obtain ⟨lr, he, hlr⟩ := (congrFun₂ (List.eq_map_comp_perm some) (a ++ b) X).mpr hcut
+    obtain ⟨l, r, rfl, rfl, rfl⟩ := List.map_eq_append_iff.mp he.symm
     have hsched : (l.map some ++ none :: r.map some).map toJob = scheduled as l r := by
       simp [toJob, scheduled, jobsOf, Function.comp_def]
     rw [hsched] at hc
-    obtain ⟨l', r', hlen, hperm, hcost⟩ := normalize as l r hcut
+    obtain ⟨l', r', hlen, hperm, hcost⟩ := normalize as l r hlr
     obtain ⟨halign, hweight⟩ := (normalized_cost as l' r' hlen hperm).mp (hcost.trans hc)
     obtain ⟨s, hs, hsum⟩ := extract halign
       (fun x hx => hperm.mem_iff.mp (List.mem_append_right _ hx))
@@ -684,38 +652,10 @@ open Cslib.Complexity.PolynomialEncoding
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop (polyDecodable_list polyDecodable_nat)
 
-private theorem size_sum (c : ℕ) (l : List ℕ) :
-    (c + l.sum).size ≤ c.size + (bitEncode l).length := by
-  induction l generalizing c with
-  | nil => simp [PolyRaw.encode_nil]
-  | cons a l ih =>
-    have hsize : (c + a).size ≤ c.size + a.size + 1 := by
-      apply Nat.size_le.mpr
-      have hc := (Nat.lt_size_self c).trans_le
-        (Nat.pow_le_pow_right (by decide) (Nat.le_add_right c.size a.size))
-      have ha := (Nat.lt_size_self a).trans_le
-        (Nat.pow_le_pow_right (by decide) (Nat.le_add_left a.size c.size))
-      rw [pow_succ]
-      omega
-    rw [List.sum_cons, ← Nat.add_assoc, PolyRaw.encode_cons, List.length_append,
-      length_delimit, BinaryNatEncoding.length_bitEncode]
-    have := ih (c + a)
-    omega
-
 private theorem polySum : PolyRaw (List.sum : List ℕ → ℕ) := by
-  have hf : PolyRaw (fun p : ℕ × ℕ => p.1 + p.2) := PolyRaw.fst.natAdd PolyRaw.snd
-  have hfold := PolyRaw.foldl hf Polynomial.X (fun c l => by
-    rw [Polynomial.eval_X, BinaryNatEncoding.length_bitEncode, PolyRaw.encode_pair,
-      List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    have he : l.foldl (· + ·) c = c + l.sum := by
-      induction l generalizing c with
-      | nil => simp
-      | cons a l ih => simp [ih, Nat.add_assoc]
-    rw [he]
-    have := size_sum c l
-    omega)
-  exact ((PolyRaw.pair (PolyRaw.const 0) PolyRaw.id).comp hfold).congr fun l => by
-    rw [List.sum_eq_foldl]
+  obtain ⟨_, hf, hsum⟩ := Decoded.Reads.total (Decoded.source (α := List ℕ))
+  obtain ⟨_, hg, hcanon⟩ := polyCanonical_nat
+  exact ⟨_, hf.comp hg, fun l => hcanon _ _ (hsum _ l (bitDecode_bitEncode l))⟩
 
 private theorem polySpacing : PolyRaw spacing :=
   ((PolyRaw.const 4).natMul polySum).natAdd (PolyRaw.const 1)
