@@ -216,6 +216,19 @@ private theorem IsVCLTree.exists_forall_eq {H : ConceptClass X Bool} {d : ℕ∞
   rw [this]
   simp [-List.ofFn_succ]
 
+-- Realizing every labelling separates indices and realizes every subset of the node's range.
+private theorem injective_and_setShatters_of_realizes {ι : Type*} {H : ConceptClass X Bool}
+    {p : ι → X} (realize : ∀ b : ι → Bool, ∃ h ∈ H, ∀ i, h (p i) = b i) :
+    Function.Injective p ∧ SetShatters H (Set.range p) := by
+  classical
+  refine ⟨fun i j hij => ?_, fun W hW => ?_⟩
+  · obtain ⟨h, -, hh⟩ := realize fun k => decide (i = k)
+    simpa [hh] using congrArg h hij
+  · obtain ⟨h, hH, hh⟩ := realize fun i => decide (p i ∈ W)
+    refine ⟨h, hH, ?_⟩
+    have heq : p ⁻¹' (h ⁻¹' {true}) = p ⁻¹' W := by ext i; simp [hh]
+    rw [← Set.image_preimage_eq_inter_range, heq, Set.image_preimage_eq_of_subset hW]
+
 -- The points at a node of a VCL tree are pairwise distinct and shattered by the class (the
 -- remark after Definition 1.8 of Bousquet, Hanneke, Moran, van Handel and Yehudayoff).
 theorem IsVCLTree.injective_and_setShatters {H : ConceptClass X Bool} {d : ℕ∞}
@@ -223,28 +236,7 @@ theorem IsVCLTree.injective_and_setShatters {H : ConceptClass X Bool} {d : ℕ�
       Fin (u.1.length + 1) → X}
     (hx : IsVCLTree H d x) (u : List (List Bool)) (hu : IsVCLAddress u ∧ (u.length : ℕ∞) < d) :
     Function.Injective (x ⟨u, hu⟩) ∧ SetShatters H (Set.range (x ⟨u, hu⟩)) := by
-  classical
-  refine ⟨fun i j hij => ?_, fun W hW => ?_⟩
-  · by_contra hne
-    obtain ⟨h, -, hh⟩ := hx.exists_forall_eq u hu (fun m => decide (m = i))
-    have h1 := hh i
-    have h2 := hh j
-    rw [hij] at h1
-    simp only [decide_true] at h1
-    rw [h1] at h2
-    have hji : j = i := by simpa using h2
-    exact hne hji.symm
-  · obtain ⟨h, hH, hh⟩ := hx.exists_forall_eq u hu (fun m => decide (x ⟨u, hu⟩ m ∈ W))
-    refine ⟨h, hH, Set.Subset.antisymm ?_ ?_⟩
-    · rintro z ⟨hz, ⟨m, rfl⟩⟩
-      have := hh m
-      rw [Set.mem_preimage, Set.mem_singleton_iff, this] at hz
-      simpa using hz
-    · intro z hz
-      obtain ⟨m, rfl⟩ := hW hz
-      refine ⟨?_, ⟨m, rfl⟩⟩
-      rw [Set.mem_preimage, Set.mem_singleton_iff, hh m]
-      simpa using hz
+  exact injective_and_setShatters_of_realizes (hx.exists_forall_eq u hu)
 
 -- A node at level `n` of a VCL tree carries `n + 1` points shattered by the class.
 theorem HasVCLTree.exists_setShatters {H : ConceptClass X Bool} {d : ℕ∞} (hT : HasVCLTree H d)
@@ -278,14 +270,6 @@ theorem not_hasInfiniteVCLTree_of_hasFiniteVCDim {H : ConceptClass X Bool}
 
 /-! ### `k`-VCL trees: shattered points and monotonicity -/
 
--- The tuple at a node of a `k`-VCL tree depends on its address only through its value.
-private theorem kvcl_node_congr {k : ℕ} {d : ℕ∞}
-    {x : {u : List (Fin k → Bool) // (u.length : ℕ∞) < d} → Fin k → X}
-    {a b : List (Fin k → Bool)} (hab : a = b) (ha : (a.length : ℕ∞) < d)
-    (hb : (b.length : ℕ∞) < d) : x ⟨a, ha⟩ = x ⟨b, hb⟩ := by
-  subst hab
-  rfl
-
 -- Every labelling of the points of a node is realized by a concept of the class.
 private theorem IsKVCLTree.exists_forall_eq {H : ConceptClass X Bool} {k : ℕ} {d : ℕ∞}
     {x : {u : List (Fin k → Bool) // (u.length : ℕ∞) < d} → Fin k → X}
@@ -296,39 +280,14 @@ private theorem IsKVCLTree.exists_forall_eq {H : ConceptClass X Bool} {k : ℕ} 
     exact Order.add_one_le_of_lt hu
   obtain ⟨h, hH, hh⟩ := hx _ hyd
   refine ⟨h, hH, fun j => ?_⟩
-  have hk : u.length < (u ++ [b]).length := by simp
-  have := hh ⟨u.length, hk⟩ j
-  rw [kvcl_node_congr (x := x) (List.take_left' rfl) _ hu] at this
-  rw [this]
-  simp
+  simpa using hh ⟨u.length, by simp⟩ j
 
 -- The points at a node of a `k`-VCL tree are pairwise distinct and shattered by the class.
 theorem IsKVCLTree.injective_and_setShatters {H : ConceptClass X Bool} {k : ℕ} {d : ℕ∞}
     {x : {u : List (Fin k → Bool) // (u.length : ℕ∞) < d} → Fin k → X}
     (hx : IsKVCLTree H k d x) (u : List (Fin k → Bool)) (hu : (u.length : ℕ∞) < d) :
     Function.Injective (x ⟨u, hu⟩) ∧ SetShatters H (Set.range (x ⟨u, hu⟩)) := by
-  classical
-  refine ⟨fun i j hij => ?_, fun W hW => ?_⟩
-  · by_contra hne
-    obtain ⟨h, -, hh⟩ := hx.exists_forall_eq u hu (fun m => decide (m = i))
-    have h1 := hh i
-    have h2 := hh j
-    rw [hij] at h1
-    simp only [decide_true] at h1
-    rw [h1] at h2
-    have hji : j = i := by simpa using h2
-    exact hne hji.symm
-  · obtain ⟨h, hH, hh⟩ := hx.exists_forall_eq u hu (fun m => decide (x ⟨u, hu⟩ m ∈ W))
-    refine ⟨h, hH, Set.Subset.antisymm ?_ ?_⟩
-    · rintro z ⟨hz, ⟨m, rfl⟩⟩
-      have := hh m
-      rw [Set.mem_preimage, Set.mem_singleton_iff, this] at hz
-      simpa using hz
-    · intro z hz
-      obtain ⟨m, rfl⟩ := hW hz
-      refine ⟨?_, ⟨m, rfl⟩⟩
-      rw [Set.mem_preimage, Set.mem_singleton_iff, hh m]
-      simpa using hz
+  exact injective_and_setShatters_of_realizes (hx.exists_forall_eq u hu)
 
 -- The root of a `k`-VCL tree of positive depth carries `k` points shattered by the class.
 theorem HasKVCLTree.exists_setShatters {H : ConceptClass X Bool} {k : ℕ} {d : ℕ∞}
@@ -376,12 +335,7 @@ theorem HasKVCLTree.of_le {H : ConceptClass X Bool} {k k' : ℕ} {d : ℕ∞} (h
   obtain ⟨h, hH, hh⟩ := hx (y.map pad) (by simpa using hy)
   refine ⟨h, hH, fun s j => ?_⟩
   have hs : s.val < (y.map pad).length := by simp
-  have := hh ⟨s.val, hs⟩ (Fin.castLE hk j)
-  rw [kvcl_node_congr (x := x) (List.map_take ..).symm _ (by
-    rw [List.length_map, List.length_take_of_le (Nat.le_of_lt s.isLt)]
-    exact lt_of_lt_of_le (by exact_mod_cast s.isLt) hy)] at this
-  rw [this]
-  simp [pad]
+  simpa [List.map_take, pad] using hh ⟨s.val, hs⟩ (Fin.castLE hk j)
 
 /-- **Positive widths below the VCL dimension.** For a class $H$ of Boolean concepts and an integer
 $k\ge 1$, the inequality $k\le\mathrm{VCL}(H)$ holds if and only if $H$ shatters an infinite $k$-VCL
@@ -420,13 +374,6 @@ theorem vclDimension_eq_top_iff {H : ConceptClass X Bool} :
 
 /-! ### VCL trees and Littlestone trees -/
 
--- A node of a Littlestone tree depends on its address only through its value.
-private theorem ls_node_congr {d : ℕ∞} {x : {u : List Bool // (u.length : ℕ∞) < d} → X}
-    {a b : List Bool} (hab : a = b) (ha : (a.length : ℕ∞) < d) (hb : (b.length : ℕ∞) < d) :
-    x ⟨a, ha⟩ = x ⟨b, hb⟩ := by
-  subst hab
-  rfl
-
 /-- **`1`-VCL trees are Littlestone trees.** A class `H` of Boolean concepts shatters a `1`-VCL tree
 of depth `d` exactly when it admits a Littlestone tree of depth `d`: a label in `{0,1}^1` is a
 single bit, and a node carrying one point is a node of a Littlestone tree.
@@ -443,22 +390,14 @@ theorem hasKVCLTree_one_iff {H : ConceptClass X Bool} {d : ℕ∞} :
     obtain ⟨h, hH, hh⟩ := hx (y.map fun b _ => b) (by simpa using hy)
     refine ⟨h, hH, fun i => ?_⟩
     have hi : i.val < (y.map fun b (_ : Fin 1) => b).length := by simp
-    have := hh ⟨i.val, hi⟩ 0
-    rw [kvcl_node_congr (x := x) (List.map_take ..).symm _ (by
-      rw [List.length_map, List.length_take_of_le (Nat.le_of_lt i.isLt)]
-      exact lt_of_lt_of_le (by exact_mod_cast i.isLt) hy)] at this
-    simpa using this
+    simpa [List.map_take] using hh ⟨i.val, hi⟩ 0
   · rintro ⟨x, hx⟩
     refine ⟨fun u _ => x ⟨u.1.map fun b => b 0, by simpa using u.2⟩, fun y hy => ?_⟩
     obtain ⟨h, hH, hh⟩ := hx (y.map fun b => b 0) (by simpa using hy)
     refine ⟨h, hH, fun s j => ?_⟩
     have hs : s.val < (y.map fun b => b 0).length := by simp
-    have := hh ⟨s.val, hs⟩
-    rw [ls_node_congr (x := x) (List.map_take ..).symm _ (by
-      rw [List.length_map, List.length_take_of_le (Nat.le_of_lt s.isLt)]
-      exact lt_of_lt_of_le (by exact_mod_cast s.isLt) hy)] at this
     rw [Subsingleton.elim j 0]
-    simpa using this
+    simpa [List.map_take] using hh ⟨s.val, hs⟩
 
 -- The address in a VCL tree of the node reached from the root along the edges whose labels are
 -- the bits of `w`, each followed by zeros.
