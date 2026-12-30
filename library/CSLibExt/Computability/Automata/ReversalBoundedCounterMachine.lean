@@ -274,12 +274,7 @@ private theorem changeDirs_cons (a : β) (l : List β) :
 
 private theorem changeDirs_append_cons (u : List β) (b : β) (w : List β) :
     changeDirs (u ++ b :: w) = changeDirs (u ++ [b]) ++ changeDirs (b :: w) := by
-  induction u with
-  | nil => simp [changeDirs_singleton]
-  | cons a u ih =>
-    have hhead : (u ++ b :: w).head? = (u ++ [b]).head? := by cases u <;> rfl
-    rw [List.cons_append, List.cons_append, changeDirs_cons, changeDirs_cons, hhead, ih,
-      List.append_assoc]
+  induction u <;> grind [changeDirs_singleton, changeDirs_cons]
 
 private theorem switches_cons (x : Bool) (l : List Bool) :
     switches (x :: l) =
@@ -290,44 +285,27 @@ private theorem switches_cons (x : Bool) (l : List Bool) :
   | nil => rfl
   | cons y t =>
     simp only [switches, List.tail_cons, List.zip_cons_cons, List.filter_cons, List.head?_cons]
-    by_cases h : x = y
-    · subst h; simp
-    · simp [h, Nat.add_comm]
+    grind
 
 private theorem signVariations_eq_switches (l : List SignType) :
     l.signVariations =
       switches (l.filterMap fun x => if x = 0 then none else some (decide (0 < x))) := by
   match l with
   | [] => rfl
-  | .zero :: l =>
-    have ih := signVariations_eq_switches l
-    simp only [SignType.zero_eq_zero] at ih ⊢
-    rw [List.signVariations_zero_cons, ih]
-    simp
   | [x] => cases x <;> rfl
-  | x :: .zero :: l =>
-    have ih := signVariations_eq_switches (x :: l)
-    simp only [SignType.zero_eq_zero] at ih ⊢
-    rw [List.signVariations_cons_zero_cons, ih]
-    cases x <;> simp
-  | .neg :: .neg :: l =>
-    have ih := signVariations_eq_switches (.neg :: l)
-    rw [List.signVariations_cons_cons_of_ne_zero _ (by decide) (by decide), ih]
-    simp [switches_cons]
-  | .neg :: .pos :: l =>
-    have ih := signVariations_eq_switches (.pos :: l)
-    rw [List.signVariations_cons_cons_of_ne_zero _ (by decide) (by decide), ih]
-    simp [switches_cons]
-    omega
-  | .pos :: .neg :: l =>
-    have ih := signVariations_eq_switches (.neg :: l)
-    rw [List.signVariations_cons_cons_of_ne_zero _ (by decide) (by decide), ih]
-    simp [switches_cons]
-    omega
-  | .pos :: .pos :: l =>
-    have ih := signVariations_eq_switches (.pos :: l)
-    rw [List.signVariations_cons_cons_of_ne_zero _ (by decide) (by decide), ih]
-    simp [switches_cons]
+  | x :: y :: l =>
+    have ih := signVariations_eq_switches (y :: l)
+    have ih' := signVariations_eq_switches (x :: l)
+    by_cases hx : x = 0
+    · subst hx
+      rw [List.signVariations_zero_cons, ih]
+      simp
+    by_cases hy : y = 0
+    · subst hy
+      rw [List.signVariations_cons_zero_cons, ih']
+      cases x <;> simp at hx ⊢
+    · rw [List.signVariations_cons_cons_of_ne_zero _ hx hy, ih]
+      cases x <;> cases y <;> simp_all [switches_cons, Nat.add_comm]
 termination_by l.length
 
 private theorem reversalCount_eq_switches (v : List β) :
@@ -346,97 +324,44 @@ private theorem switches_append_le (s t : List Bool) :
   | nil => simp [switches]
   | cons x s ih =>
     rw [List.cons_append, switches_cons, switches_cons]
-    cases s with
-    | nil =>
-      have : (match t.head? with
-          | none => 0
-          | some y => if x = y then 0 else 1) ≤ 1 := by
-        split
-        · omega
-        · split <;> omega
-      simp only [List.nil_append, List.head?_nil] at ih ⊢
-      simp only [switches] at ih ⊢
-      omega
-    | cons y s =>
-      simp only [List.cons_append, List.head?_cons] at ih ⊢
-      omega
+    cases s <;> grind
 
-private theorem switches_eq_zero_of_forall_eq (s : List Bool) (b : Bool)
-    (h : ∀ x ∈ s, x = b) : switches s = 0 := by
+-- Let `R` be a relation under which every strict change has the direction `d`: `R a b` and `a ≠ b`
+-- give `a < b` when `d` is `true` and `¬ a < b` when `d` is `false`. Then every `R`-chain has
+-- reversal count zero.
+private theorem reversalCount_eq_zero_of_isChain {R : β → β → Prop} {d : Bool}
+    (hR : ∀ a b, R a b → a ≠ b → decide (a < b) = d) {v : List β} (h : v.IsChain R) :
+    reversalCount v = 0 := by
+  have hd : ∀ x ∈ changeDirs v, x = d := by
+    induction h <;> grind [changeDirs_nil, changeDirs_singleton, changeDirs_cons_cons]
+  rw [reversalCount_eq_switches]
+  generalize changeDirs v = s at hd
   induction s with
   | nil => rfl
-  | cons x s ih =>
-    rw [switches_cons, ih fun y hy => h y (List.mem_cons_of_mem _ hy)]
-    cases s with
-    | nil => rfl
-    | cons y s =>
-      simp [h x List.mem_cons_self, h y (List.mem_cons_of_mem _ List.mem_cons_self)]
-
-private theorem forall_changeDirs_of_isChain_le {v : List β} (h : v.IsChain (· ≤ ·)) :
-    ∀ x ∈ changeDirs v, x = true := by
-  induction v with
-  | nil => simp [changeDirs_nil]
-  | cons a t ih =>
-    cases t with
-    | nil => simp [changeDirs_singleton]
-    | cons b t =>
-      rw [List.isChain_cons_cons] at h
-      rw [changeDirs_cons_cons]
-      intro x hx
-      rcases List.mem_append.1 hx with hx | hx
-      · split_ifs at hx with hab
-        · simp at hx
-        · simp only [List.mem_singleton] at hx
-          subst hx
-          exact decide_eq_true (lt_of_le_of_ne h.1 hab)
-      · exact ih h.2 x hx
-
-private theorem forall_changeDirs_of_isChain_ge {v : List β} (h : v.IsChain (· ≥ ·)) :
-    ∀ x ∈ changeDirs v, x = false := by
-  induction v with
-  | nil => simp [changeDirs_nil]
-  | cons a t ih =>
-    cases t with
-    | nil => simp [changeDirs_singleton]
-    | cons b t =>
-      rw [List.isChain_cons_cons] at h
-      rw [changeDirs_cons_cons]
-      intro x hx
-      rcases List.mem_append.1 hx with hx | hx
-      · split_ifs at hx with hab
-        · simp at hx
-        · simp only [List.mem_singleton] at hx
-          subst hx
-          exact decide_eq_false (not_lt.2 h.1)
-      · exact ih h.2 x hx
+  | cons x s ih => cases s <;> simp_all [switches]
 
 -- A sequence that never decreases switches direction zero times.
 theorem reversalCount_eq_zero_of_isChain_le {v : List β} (h : v.IsChain (· ≤ ·)) :
-    reversalCount v = 0 := by
-  rw [reversalCount_eq_switches]
-  exact switches_eq_zero_of_forall_eq _ true (forall_changeDirs_of_isChain_le h)
+    reversalCount v = 0 :=
+  reversalCount_eq_zero_of_isChain (d := true) (by grind) h
 
 -- A sequence that never increases switches direction zero times.
 theorem reversalCount_eq_zero_of_isChain_ge {v : List β} (h : v.IsChain (· ≥ ·)) :
-    reversalCount v = 0 := by
-  rw [reversalCount_eq_switches]
-  exact switches_eq_zero_of_forall_eq _ false (forall_changeDirs_of_isChain_ge h)
+    reversalCount v = 0 :=
+  reversalCount_eq_zero_of_isChain (d := false) (by grind) h
 
 -- Cutting a sequence at one of its entries, and keeping that entry in both parts, loses at most
 -- one switch.
 theorem reversalCount_append_cons_le (u : List β) (b : β) (w : List β) :
     reversalCount (u ++ b :: w) ≤ reversalCount (u ++ [b]) + reversalCount (b :: w) + 1 := by
-  rw [reversalCount_eq_switches, reversalCount_eq_switches, reversalCount_eq_switches,
-    changeDirs_append_cons u b w]
-  exact switches_append_le _ _
+  grind [reversalCount_eq_switches, changeDirs_append_cons, switches_append_le]
 
 -- A sequence that first never decreases and then never increases has reversal count at most one.
 theorem reversalCount_le_one_of_isChain {u : List β} {b : β} {w : List β}
     (hu : (u ++ [b]).IsChain (· ≤ ·)) (hw : (b :: w).IsChain (· ≥ ·)) :
     reversalCount (u ++ b :: w) ≤ 1 := by
-  have := reversalCount_append_cons_le u b w
-  rw [reversalCount_eq_zero_of_isChain_le hu, reversalCount_eq_zero_of_isChain_ge hw] at this
-  omega
+  grind [reversalCount_append_cons_le, reversalCount_eq_zero_of_isChain_ge,
+    reversalCount_eq_zero_of_isChain_le]
 
 -- Appending a value `y` after a last value `x` appends the direction of the change from `x` to `y`.
 private theorem changeDirs_concat {v : List β} {x : β} (hx : v.getLast? = some x) (y : β) :
@@ -455,11 +380,7 @@ private theorem switches_concat (s : List Bool) (d : Bool) :
   | nil => rfl
   | cons x s ih =>
     rw [List.cons_append, switches_cons, switches_cons, ih]
-    cases s with
-    | nil => simp [switches]
-    | cons y s =>
-      simp only [List.cons_append, List.head?_cons, List.getLast?_cons_cons]
-      omega
+    cases s <;> grind
 
 -- The direction of the last strict change of a list, if any.
 private def lastDir (v : List β) : Option Bool := (changeDirs v).getLast?
@@ -490,14 +411,7 @@ theorem reversalCount_le_reversalCount_append (v w : List β) :
   | nil => simp
   | append_singleton w y ih =>
     rw [← List.append_assoc]
-    cases h : (v ++ w).getLast? with
-    | none =>
-      rw [List.getLast?_eq_none_iff, List.append_eq_nil_iff] at h
-      obtain ⟨rfl, rfl⟩ := h
-      exact Nat.zero_le _
-    | some x =>
-      rw [reversalCount_concat h]
-      omega
+    cases h : (v ++ w).getLast? <;> grind [reversalCount, reversalCount_concat]
 
 -- A chain whose head is outside a phase that it can never re-enter, along which the values do not
 -- increase outside the phase, has nonincreasing values.
@@ -511,9 +425,7 @@ private theorem isChain_ge_of_phase {γ : Type*} {R : γ → γ → Prop} (P : �
     have hPx : ¬ P x := hx x rfl
     have hPy : ¬ P y := h₃ hl.1 hPx
     have ih := isChain_ge_of_phase P f h₂ h₃ hl.2 (by simpa using hPy)
-    rw [List.map_cons] at ih
-    rw [List.map_cons, List.map_cons, List.isChain_cons_cons]
-    exact ⟨h₂ hl.1 hPy, ih⟩
+    grind
 
 private theorem exists_unimodal_of_phase {γ : Type*} {R : γ → γ → Prop} (P : γ → Prop)
     (f : γ → β) (h₁ : ∀ ⦃x y⦄, R x y → P y → P x ∧ f x ≤ f y)
@@ -533,10 +445,7 @@ private theorem exists_unimodal_of_phase {γ : Type*} {R : γ → γ → Prop} (
         rw [heq] at this
         cases u <;> simpa using this
       rw [List.cons_append, List.isChain_cons]
-      refine ⟨fun z hz => ?_, hu⟩
-      rw [hhead, Option.mem_some_iff] at hz
-      subst hz
-      exact (h₁ hl.1 hy).2
+      grind
     · have hge := isChain_ge_of_phase P f h₂ h₃ hl.2 (by simpa using hy)
       refine ⟨[], f x, (y :: l).map f, rfl, List.isChain_singleton _, ?_⟩
       rw [List.map_cons] at hge ⊢
@@ -658,6 +567,26 @@ namespace OneWayCounterMachine
 
 variable {ι ι' Q α : Type*}
 
+-- The tape still to be read after a head move, when it was the symbol `a` followed by the list `t`.
+private def Move.tape (a : Option α) (t : List (Option α)) : Move → List (Option α)
+  | .stay => a :: t
+  | .right => t
+
+-- Both head moves at once: `c` steps to `c'` exactly when the tape of `c` is a symbol `a` followed
+-- by a list `t` and some transition `(c'.state, d, e)` of `M`, from the state of `c` on `a` and the
+-- zero tests of `c`, leaves the tape of `c'` after the move `d` and adds `e i` to each counter `i`.
+private theorem step_iff {M : OneWayCounterMachine ι Q α} {c c' : Config ι Q α} :
+    M.Step c c' ↔ ∃ a t d e, c.tape = a :: t ∧ c'.tape = Move.tape a t d ∧
+      (c'.state, d, e) ∈ M.trans c.state a (fun i => decide (c.counters i ≠ 0)) ∧
+      ∀ i, (c'.counters i : ℤ) = c.counters i + e i := by
+  constructor
+  · rintro (⟨h, hc⟩ | ⟨h, hc⟩) <;> exact ⟨_, _, _, _, rfl, rfl, h, hc⟩
+  · obtain ⟨q, u, C⟩ := c
+    obtain ⟨q', u', C'⟩ := c'
+    rintro ⟨a, t, d, e, rfl, rfl, h, hc⟩
+    cases d
+    exacts [.stay h hc, .right h hc]
+
 section reindex
 
 -- The machine `M` with its counters renamed along `σ`.
@@ -677,26 +606,15 @@ private def Config.reindex (σ : ι ≃ ι') (c : Config ι Q α) : Config ι' Q
 private theorem step_reindex {M : OneWayCounterMachine ι Q α} (σ : ι ≃ ι')
     {c d : Config ι Q α} (h : M.Step c d) :
     (M.reindex σ).Step (Config.reindex σ c) (Config.reindex σ d) := by
-  cases h with
-  | @stay q p a t c c' e h hc =>
-    refine Step.stay (e := e ∘ σ.symm) ?_ fun i => hc (σ.symm i)
-    change (p, Move.stay, e ∘ σ.symm ∘ σ) ∈
-      M.trans q a ((fun i => decide (c (σ.symm i) ≠ 0)) ∘ σ)
-    simpa [Function.comp_def] using h
-  | @right q p a t c c' e h hc =>
-    refine Step.right (e := e ∘ σ.symm) ?_ fun i => hc (σ.symm i)
-    change (p, Move.right, e ∘ σ.symm ∘ σ) ∈
-      M.trans q a ((fun i => decide (c (σ.symm i) ≠ 0)) ∘ σ)
-    simpa [Function.comp_def] using h
+  obtain ⟨a, t, d, e, h₁, h₂, h, hc⟩ := step_iff.1 h
+  refine step_iff.2 ⟨a, t, d, e ∘ σ.symm, h₁, h₂, ?_, fun i => hc (σ.symm i)⟩
+  simpa [OneWayCounterMachine.reindex, Config.reindex, Function.comp_def] using h
 
 private theorem step_of_step_reindex {M : OneWayCounterMachine ι Q α} (σ : ι ≃ ι')
     {c d : Config ι' Q α} (h : (M.reindex σ).Step c d) :
     M.Step (Config.reindex σ.symm c) (Config.reindex σ.symm d) := by
-  cases h with
-  | @stay q p a t c c' e h hc =>
-    exact Step.stay (e := e ∘ σ) h fun i => hc (σ i)
-  | @right q p a t c c' e h hc =>
-    exact Step.right (e := e ∘ σ) h fun i => hc (σ i)
+  obtain ⟨a, t, d, e, h₁, h₂, h, hc⟩ := step_iff.1 h
+  exact step_iff.2 ⟨a, t, d, e ∘ σ, h₁, h₂, h, fun i => hc (σ i)⟩
 
 private theorem language_reindex (M : OneWayCounterMachine ι Q α) (σ : ι ≃ ι') :
     Acceptor.language (M.reindex σ) = Acceptor.language M := by
@@ -802,14 +720,7 @@ private theorem sum_phaseStep {j : Fin (n + 1)} {down : Bool} {z : Fin (n + 1) �
     {s : SignType} {p : Fin (n + 1) × Bool} {f : Fin (n + 1) → SignType}
     (h : phaseStep j down z s = some (p, f)) : ∑ t, (f t : ℤ) = s := by
   rcases phaseStep_cases h with ⟨rfl, -, -, rfl⟩ | ⟨rfl, -, -, -, rfl⟩ | ⟨rfl, -, -, -, rfl⟩ |
-      ⟨rfl, -, -, t, -, -, rfl⟩
-  · simp
-  · rw [Finset.sum_eq_single p.1 (fun b _ hb => by simp [hb]) (by simp)]
-    simp
-  · rw [Finset.sum_eq_single j (fun b _ hb => by simp [hb]) (by simp)]
-    simp
-  · rw [Finset.sum_eq_single t (fun b _ hb => by simp [hb]) (by simp)]
-    simp
+      ⟨rfl, -, -, t, -, -, rfl⟩ <;> simp [Pi.single_apply, apply_ite]
 
 -- The simulating machine: each counter `i` of `M` becomes the `n + 1` counters `(i, t)`, each of
 -- which first only increases and then only decreases. The state records the phase of every counter.
@@ -823,27 +734,10 @@ private def oneReversal (M : OneWayCounterMachine ι Q α) (n : ℕ) :
   accept := {s | s.1 ∈ M.accept}
   nonneg_of_zero := by
     rintro ⟨q, ph⟩ a z ⟨p, ph'⟩ d e' ⟨e, -, he⟩ ⟨i, t⟩ hz
+    have h01 : (0 : SignType) ≤ 1 := by decide
     rcases phaseStep_cases (he i) with ⟨-, -, -, hf⟩ | ⟨-, -, -, -, hf⟩ | ⟨-, -, -, -, hf⟩ |
-        ⟨-, -, -, t₀, -, ht₀, hf⟩
-    · have := congrFun hf t
-      simp only at this
-      rw [this]
-      rfl
-    · have := congrFun hf t
-      simp only at this
-      rw [this, Pi.single_apply]
-      split_ifs <;> decide
-    · have := congrFun hf t
-      simp only at this
-      rw [this, Pi.single_apply]
-      split_ifs <;> decide
-    · have := congrFun hf t
-      simp only at this
-      rw [this, Pi.single_apply]
-      split_ifs with h
-      · subst h
-        simp_all
-      · decide
+        ⟨-, -, -, t₀, -, ht₀, hf⟩ <;>
+      have := congrFun hf t <;> simp only [Pi.single_apply, Pi.zero_apply] at this <;> grind
 
 private theorem decide_exists_ne_zero (C : ι × Fin (n + 1) → ℕ) (i : ι) :
     decide (∃ t, decide (C (i, t) ≠ 0) = true) = decide (∑ t, C (i, t) ≠ 0) := by
@@ -864,15 +758,9 @@ private theorem sum_counters_eq {C C' : ι × Fin (n + 1) → ℕ} {e' : ι × F
 private theorem step_proj {M : OneWayCounterMachine ι Q α}
     {c d : Config (ι × Fin (n + 1)) (Q × (ι → Fin (n + 1) × Bool)) α}
     (h : (M.oneReversal n).Step c d) : M.Step (proj c) (proj d) := by
-  cases h with
-  | @stay s p a t C C' e' h hc =>
-    obtain ⟨e, hmem, hph⟩ := h
-    refine Step.stay (e := e) ?_ fun i => sum_counters_eq hc (sum_phaseStep (hph i))
-    simpa [proj, decide_exists_ne_zero] using hmem
-  | @right s p a t C C' e' h hc =>
-    obtain ⟨e, hmem, hph⟩ := h
-    refine Step.right (e := e) ?_ fun i => sum_counters_eq hc (sum_phaseStep (hph i))
-    simpa [proj, decide_exists_ne_zero] using hmem
+  obtain ⟨a, t, d, e', h₁, h₂, ⟨e, hmem, hph⟩, hc⟩ := step_iff.1 h
+  refine step_iff.2 ⟨a, t, d, e, h₁, h₂, ?_, fun i => sum_counters_eq hc (sum_phaseStep (hph i))⟩
+  simpa [proj, decide_exists_ne_zero] using hmem
 
 private theorem language_oneReversal_subset (M : OneWayCounterMachine ι Q α) (n : ℕ) (w : List α)
     (hw : w ∈ Acceptor.language (M.oneReversal n)) : w ∈ Acceptor.language M := by
@@ -906,13 +794,8 @@ private theorem isReversalBounded_oneReversal (M : OneWayCounterMachine ι Q α)
         phaseStep (c.state.2 i).1 (c.state.2 i).2 (fun t => decide (c.counters (i, t) ≠ 0)) s =
           some (d.state.2 i, f) ∧ ∀ t, (d.counters (i, t) : ℤ) = c.counters (i, t) + f t := by
     intro c d h
-    cases h with
-    | @stay s p a t C C' e' h hc =>
-      obtain ⟨e, -, hph⟩ := h
-      exact ⟨e i, _, hph i, fun t => hc (i, t)⟩
-    | @right s p a t C C' e' h hc =>
-      obtain ⟨e, -, hph⟩ := h
-      exact ⟨e i, _, hph i, fun t => hc (i, t)⟩
+    obtain ⟨a, t, d, e', -, -, ⟨e, -, hph⟩, hc⟩ := step_iff.1 h
+    exact ⟨e i, _, hph i, fun t => hc (i, t)⟩
   refine reversalCount_map_le_one_of_phase
     (fun c => ((c.state.2 i).1 : ℕ) < t ∨ (((c.state.2 i).1 : ℕ) = t ∧ (c.state.2 i).2 = false))
     (fun c => c.counters (i, t)) ?_ ?_ ?_ hchain
@@ -920,54 +803,18 @@ private theorem isReversalBounded_oneReversal (M : OneWayCounterMachine ι Q α)
     obtain ⟨s, f, hps, hcnt⟩ := key h
     have hct := hcnt t
     rcases phaseStep_cases hps with ⟨-, hj, hd, rfl⟩ | ⟨-, hd, hj, hd', rfl⟩ |
-        ⟨-, hd, hj, hd', rfl⟩ | ⟨-, hj, hd', t₀, ht₀, -, rfl⟩
-    · rw [hj, hd] at hP
-      exact ⟨hP, by simp at hct; omega⟩
-    · rw [hd'] at hP
-      refine ⟨Or.inl (by omega), ?_⟩
-      rw [Pi.single_apply] at hct
-      split_ifs at hct <;> simp at hct <;> omega
-    · rw [hj, hd'] at hP
-      refine ⟨by rw [hd]; simpa using hP, ?_⟩
-      rw [Pi.single_apply] at hct
-      split_ifs at hct <;> simp at hct <;> omega
-    · rw [hj, hd'] at hP
-      have hlt : ((c.state.2 i).1 : ℕ) < t := by simpa using hP
-      refine ⟨Or.inl hlt, ?_⟩
-      have hne : t ≠ t₀ := by
-        rintro rfl
-        exact absurd ht₀ (not_le.2 (Fin.lt_def.2 hlt))
-      simp [hne] at hct
-      omega
+        ⟨-, hd, hj, hd', rfl⟩ | ⟨-, hj, hd', t₀, ht₀, -, rfl⟩ <;>
+      simp [Pi.single_apply, apply_ite] at hct <;> grind
   · intro c d h hP
     obtain ⟨s, f, hps, hcnt⟩ := key h
     have hct := hcnt t
     rcases phaseStep_cases hps with ⟨-, -, -, rfl⟩ | ⟨-, -, -, hd', rfl⟩ |
-        ⟨-, -, hj, hd', rfl⟩ | ⟨-, -, -, t₀, -, -, rfl⟩
-    · simp at hct
-      omega
-    · have hne : t ≠ (d.state.2 i).1 := fun h => hP (Or.inr ⟨by rw [h], hd'⟩)
-      simp [hne] at hct
-      omega
-    · have hne : t ≠ (c.state.2 i).1 := fun h => hP (Or.inr ⟨by rw [hj, h], hd'⟩)
-      simp [hne] at hct
-      omega
-    · rw [Pi.single_apply] at hct
-      split_ifs at hct <;> simp at hct <;> omega
+        ⟨-, -, hj, hd', rfl⟩ | ⟨-, -, -, t₀, -, -, rfl⟩ <;>
+      simp [Pi.single_apply, apply_ite] at hct <;> grind
   · intro c d h hP hP'
     obtain ⟨s, f, hps, -⟩ := key h
     rcases phaseStep_cases hps with ⟨-, hj, hd, -⟩ | ⟨-, hd, hj, hd', -⟩ |
-        ⟨-, hd, hj, hd', -⟩ | ⟨-, hj, hd', -⟩
-    · rw [hj, hd] at hP'
-      exact hP hP'
-    · rw [hd] at hP
-      rw [hd'] at hP'
-      exact hP (Or.inl (by omega))
-    · rw [hj, hd'] at hP'
-      rw [hd] at hP
-      exact hP (by simpa using hP')
-    · rw [hj, hd'] at hP'
-      exact hP (Or.inl (by simpa using hP'))
+        ⟨-, hd, hj, hd', -⟩ | ⟨-, hj, hd', -⟩ <;> grind
 
 -- The invariant tying the phase `(j, down)` and the simulating counters `C` of one counter of `M`
 -- to its value `x` and to the list `v` of its values so far.
@@ -1013,10 +860,7 @@ private theorem counterInv_step {l : ℕ} {j : Fin (l / 2 + 1)} {down : Bool}
   | zero =>
     have hxy : y = x := by simp at hy; omega
     subst hxy
-    refine ⟨(j, down), 0, rfl, C, fun t => by simp, hsum, hzero, ?_, ?_, ?_, by simp⟩
-    · simpa [hld] using hdown
-    · simpa [hrc] using hrev
-    · simpa [hld] using hnone
+    refine ⟨(j, down), 0, rfl, C, fun t => by simp, hsum, hzero, ?_, ?_, ?_, by simp⟩ <;> grind
   | pos =>
     have hxy : y = x + 1 := by simp at hy; omega
     subst hxy
@@ -1031,30 +875,15 @@ private theorem counterInv_step {l : ℕ} {j : Fin (l / 2 + 1)} {down : Bool}
       obtain ⟨C', hC', hsum'⟩ := mk _ (fun t => by
         rw [Pi.single_apply]; split_ifs <;> simp; omega) (sum_phaseStep hps)
       refine ⟨_, _, hps, C', hC', hsum', beyond C' _ 1 _ hC' le_rfl (by simp), ?_, ?_,
-        by simp [hld], by simp⟩
-      · simp [hld]
-      · simp at hrev
-        simp [hr]
-        omega
+        by simp [hld], by simp⟩ <;> grind
     | false =>
-      have hd : lastDir v ≠ some false := fun h => by simpa using hdown.2 h
-      have hr : reversalCount (v ++ [x + 1]) = reversalCount v := by
-        rw [hrc]
-        rcases h : lastDir v with _ | _ | _
-        · simp
-        · exact absurd h hd
-        · simp
       have hps : phaseStep j false (fun t => decide (C t ≠ 0)) .pos =
           some ((j, false), Pi.single j 1) := by
         simp only [phaseStep, Bool.false_eq_true, ↓reduceIte]
       obtain ⟨C', hC', hsum'⟩ := mk _ (fun t => by
         rw [Pi.single_apply]; split_ifs <;> simp; omega) (sum_phaseStep hps)
       refine ⟨_, _, hps, C', hC', hsum', beyond C' _ 1 _ hC' le_rfl le_rfl, ?_, ?_,
-        by simp [hld], by simp⟩
-      · simp [hld]
-      · simp at hrev
-        simp [hr]
-        omega
+        by simp [hld], by simp⟩ <;> grind
   | neg =>
     have hx : x ≠ 0 := fun h => absurd (hs h) (by decide)
     have hxy : y + 1 = x := by simp at hy; omega
@@ -1063,10 +892,7 @@ private theorem counterInv_step {l : ℕ} {j : Fin (l / 2 + 1)} {down : Bool}
       by_contra hcon
       simp only [not_exists, not_not] at hcon
       exact hx (by rw [← hsum]; exact Finset.sum_eq_zero fun t _ => hcon t)
-    have htj : t ≤ j := by
-      by_contra h
-      rw [not_le, Fin.lt_def] at h
-      exact ht (hzero t h)
+    have htj : t ≤ j := by grind
     obtain ⟨t₀, ht₀⟩ :=
       exists_firstNonzero (z := fun t => decide (C t ≠ 0)) htj (by simpa using ht)
     obtain ⟨ht₀j, ht₀C⟩ := firstNonzero_spec ht₀
@@ -1080,20 +906,7 @@ private theorem counterInv_step {l : ℕ} {j : Fin (l / 2 + 1)} {down : Bool}
       · subst h; simp; omega
       · simp) (sum_phaseStep hps)
     refine ⟨_, _, hps, C', hC', hsum', beyond C' _ (-1) _ hC' (Fin.le_def.1 ht₀j) le_rfl, ?_,
-      ?_, by simp [hld], by simp⟩
-    · simp [hld]
-    · have hr : reversalCount (v ++ [y]) = 2 * (j : ℕ) + 1 := by
-        rw [hrc, ← hrev]
-        rcases h : lastDir v with _ | _ | _
-        · exact absurd (hnone h) hx
-        · have : down = true := hdown.2 h
-          simp [this]
-        · have : down = false := by
-            cases down
-            · rfl
-            · simpa [h] using hdown.1 rfl
-          simp [this]
-      simp [hr]
+      ?_, by simp [hld], by simp⟩ <;> grind
 
 -- The invariant tying a configuration of the simulating machine to a configuration of `M` and to
 -- the lists of the values of the counters of `M` so far.
@@ -1109,33 +922,17 @@ private theorem exists_step_of_simInv {M : OneWayCounterMachine ι Q α} {l : �
     {c c' : Config ι Q α} {vs : ι → List ℕ} (hinv : SimInv D c vs) (h : M.Step c c')
     (hbound : ∀ i, reversalCount (vs i ++ [c'.counters i]) ≤ l) :
     ∃ D', (M.oneReversal (l / 2)).Step D D' ∧ SimInv D' c' fun i => vs i ++ [c'.counters i] := by
-  obtain ⟨⟨q₀, ph⟩, tape, C⟩ := D
   obtain ⟨hq, htape, hcnt⟩ := hinv
-  cases h with
-  | @stay q p a t cc cc' e h hc =>
-    simp only at hq htape hcnt
-    subst hq htape
-    have hside : ∀ i, cc i = 0 → 0 ≤ e i := fun i hi => M.nonneg_of_zero h i (by simp [hi])
-    choose pr f hps C' hC' hinv' using
-      fun i => counterInv_step (hcnt i) (hc i) (hside i) (hbound i)
-    have hz : (fun i => decide (∃ t, decide (C (i, t) ≠ 0) = true)) =
-        fun i => decide (cc i ≠ 0) := funext fun i => by
-      rw [decide_exists_ne_zero, (hcnt i).1]
-    exact ⟨⟨(p, pr), a :: t, fun x => C' x.1 x.2⟩,
-      Step.stay (e := fun x => f x.1 x.2) ⟨e, hz ▸ h, hps⟩ fun x => hC' x.1 x.2,
-      rfl, rfl, hinv'⟩
-  | @right q p a t cc cc' e h hc =>
-    simp only at hq htape hcnt
-    subst hq htape
-    have hside : ∀ i, cc i = 0 → 0 ≤ e i := fun i hi => M.nonneg_of_zero h i (by simp [hi])
-    choose pr f hps C' hC' hinv' using
-      fun i => counterInv_step (hcnt i) (hc i) (hside i) (hbound i)
-    have hz : (fun i => decide (∃ t, decide (C (i, t) ≠ 0) = true)) =
-        fun i => decide (cc i ≠ 0) := funext fun i => by
-      rw [decide_exists_ne_zero, (hcnt i).1]
-    exact ⟨⟨(p, pr), t, fun x => C' x.1 x.2⟩,
-      Step.right (e := fun x => f x.1 x.2) ⟨e, hz ▸ h, hps⟩ fun x => hC' x.1 x.2,
-      rfl, rfl, hinv'⟩
+  obtain ⟨a, t, d, e, h₁, h₂, h, hc⟩ := step_iff.1 h
+  have hside : ∀ i, c.counters i = 0 → 0 ≤ e i := fun i hi => M.nonneg_of_zero h i (by simp [hi])
+  choose pr f hps C' hC' hinv' using
+    fun i => counterInv_step (hcnt i) (hc i) (hside i) (hbound i)
+  have hz : (fun i => decide (∃ t, decide (D.counters (i, t) ≠ 0) = true)) =
+      fun i => decide (c.counters i ≠ 0) := funext fun i => by
+    rw [decide_exists_ne_zero, (hcnt i).1]
+  exact ⟨⟨(c'.state, pr), c'.tape, fun x => C' x.1 x.2⟩,
+    step_iff.2 ⟨a, t, d, fun x => f x.1 x.2, htape.trans h₁, h₂, ⟨e, by rwa [hz, hq], hps⟩,
+      fun x => hC' x.1 x.2⟩, rfl, rfl, hinv'⟩
 
 -- The initial configuration of `M` on the input `w`.
 private abbrev initCfg (M : OneWayCounterMachine ι Q α) (w : List α) : Config ι Q α :=
@@ -1167,11 +964,7 @@ private theorem exists_reach_of_isChain {M : OneWayCounterMachine ι Q α} {l : 
     obtain ⟨D', hstep', hinv'⟩ :=
       exists_step_of_simInv hinv hstep fun i => (hmap i).symm ▸ hbound i
     refine ⟨D', hreach.tail hstep', ?_⟩
-    have hl : (M.initCfg w :: (cs ++ [c'])).getLast (List.cons_ne_nil _ _) = c' := by simp
-    rw [hl]
-    convert hinv' using 1
-    funext i
-    exact hmap i
+    grind
 
 private theorem language_subset_oneReversal {M : OneWayCounterMachine ι Q α} {l : ℕ}
     (hM : M.IsReversalBounded l) (w : List α) (hw : w ∈ Acceptor.language M) :
