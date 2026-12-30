@@ -546,10 +546,6 @@ private lemma keep_card {s : Finset ℕ} (t : Tree s) (a : vertices s) :
 
 private def prob (s j : ℕ) : ℝ := (s : ℝ) / (((s - 1 : ℕ) : ℝ) * (j : ℝ) * (j + 1 : ℝ))
 
-private lemma den_pos {s : Finset ℕ} (size : 2 ≤ s.card) : 0 < (Fintype.card (Draw s) : ℝ) := by
-  rw [Fintype.card_prod, card_tree, Fintype.card_coe, card_vertices (card_pos.mp (by omega))]
-  exact_mod_cast Nat.mul_pos (Nat.factorial_pos _) (by omega : 0 < s.card - 1)
-
 private lemma coef {s j : ℕ} (sz : 2 ≤ s) (lo : 0 < j) (lt : j < s) :
     ((s.choose (j + 1) : ℝ) * ((s - j - 1).factorial : ℝ) * (j - 1).factorial) /
     (((s - 1).factorial : ℝ) * ((s - 1 : ℕ) : ℝ)) = prob s j := by

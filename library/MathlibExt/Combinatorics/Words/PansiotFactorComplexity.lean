@@ -648,16 +648,6 @@ private lemma component_le_flatMap {A : Type} (T : A → List A) (u : List A) {x
       simp only [List.flatMap_cons, List.length_append]
       omega
 
-private lemma bounded_closed {A : Type} {σ : A → List A} {x y : A}
-    (hx : ∃ C, ∀ n, (tile σ n x).length ≤ C) (hy : y ∈ σ x) :
-    ∃ C, ∀ n, (tile σ n y).length ≤ C := by
-  obtain ⟨C, hC⟩ := hx
-  refine ⟨C, fun n => ?_⟩
-  have he : tile σ (n + 1) x = (σ x).flatMap (tile σ n) := by
-    rw [tile_add σ n 1]
-    simp [tile]
-  exact (component_le_flatMap (tile σ n) (σ x) hy).trans (he ▸ hC (n + 1))
-
 private lemma bounded_eventually_periodic {A : Type} [Finite A] {σ : A → List A} {x : A}
     (hx : ∃ C, ∀ n, (tile σ n x).length ≤ C) :
     ∃ p N : ℕ, 0 < p ∧ ∀ n ≥ N, tile σ (n + p) x = tile σ n x := by

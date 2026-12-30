@@ -132,13 +132,6 @@ private def toHom (A : Lin m n) : Vec n →+ Vec m
   map_zero' := by have eq := calcZ A 0 (0 : Vec n); simpa only [zero_smul] using eq
   map_add' := calcAdd A
 
-private lemma valueKronecker (c : Fin n) (s : Row n) :
-    value (fun j => if j = c then 1 else 0) s =
-      s.foldr (fun z a => if z.1 = c then z.2 + a else a) 0 := by
-  induction s with
-  | nil => rfl
-  | cons z s ih => obtain ⟨j, g⟩ := z; by_cases h : j = c <;> simp [value, h, ih]
-
 private lemma valueTotal (v : Vec n) (s : Row n) :
     value v s = ∑ j : Fin n, value (fun k => if k = j then 1 else 0) s * v j := by
   induction s with

@@ -692,9 +692,6 @@ private lemma newest_count {n k h} (lk : k ≤ n + 1) :
     exact mul_comm ..
   · simp [small]
 
-private lemma positive_size {n r} (t : History n) (hr : r ≤ n) : 0 < (subtree t r).card :=
-    card_pos.mpr ⟨r, (mem_tree ..).mpr ⟨hr, anc_refl ..⟩⟩
-
 private lemma edge_coef (m r : ℕ) : (m + 1) * m.choose r + r * (m + 1).choose r = (m + 1) * (m +
     1).choose r := by
   cases r with
