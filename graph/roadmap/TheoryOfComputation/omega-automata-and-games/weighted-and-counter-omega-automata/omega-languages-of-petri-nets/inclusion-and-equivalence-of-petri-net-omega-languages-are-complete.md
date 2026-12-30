@@ -25,7 +25,7 @@ The source's claims beyond the statement above. The source states this result fo
 - [Inclusion and equality of blind-counter ω-languages lie in Π¹₂](inclusion-of-blind-counter-languages-is-pi12.md)
 - [Inclusion and equivalence of real-time Büchi one-counter automata are Π¹₂-complete](../omega-languages-of-one-counter-automata/inclusion-of-one-counter-omega-languages.md)
 - [The block coding of a one-counter language, joined with the exceptional language, is accepted with four blind counters](four-blind-counter-image-of-a-one-counter-language.md)
-- [The block coding preserves inclusion and equality of one-counter languages](block-coding-preserves-inclusion.md)
+- [Order reflection by adjoining the exceptional language](order-reflection-by-adjoining-the-exceptional-language.md)
 - [$\Pi^1_n$-hardness under injective reductions](../../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi-hard.md)
 
 ## Sources
