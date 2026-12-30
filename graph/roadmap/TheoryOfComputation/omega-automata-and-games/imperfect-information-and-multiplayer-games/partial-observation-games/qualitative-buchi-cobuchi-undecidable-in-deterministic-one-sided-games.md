@@ -34,6 +34,10 @@ The source's claims beyond the statement above. The source recalls that, when pl
 - [Probabilistic transitions can be removed from turn-based games in which player 2 has complete observation](probabilistic-states-removed-in-one-sided-turn-based-games.md)
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
+## Expansion
+
+The source derives this from its Corollary 1 and Theorem 5 (p. 22). A good expansion adds a page stating the form of the projected objective $\varphi'$ of the map on the page [removing probabilistic transitions](probabilistic-states-removed-in-one-sided-turn-based-games.md) when $\varphi$ is $\mathrm{Buchi}(T)$ or $\mathrm{coBuchi}(T)$: again a Büchi, respectively coBüchi, objective of $G'$ whose target set is computable from $G$ and $T$, and is a union of observations of player $1$ in $G'$ when $T$ is one in $G$. The source gives no argument for this last part.
+
 ## Sources
 
 - K. Chatterjee, L. Doyen, H. Gimbert and T. A. Henzinger, *Randomness for free*, Information and Computation 245:3–16, 2015, doi:10.1016/j.ic.2015.06.003; conference version in *Mathematical Foundations of Computer Science 2010*, Lecture Notes in Computer Science 6281, pp. 246–257, Springer, 2010, doi:10.1007/978-3-642-15155-2_23; read as arXiv:1006.0673v3, <https://arxiv.org/abs/1006.0673v3>, whose page numbers are used: §2, games of partial observation, strategies, objectives and qualitative winning (pp. 4–7); §4, Corollary 2 and the paragraph before it (p. 22).

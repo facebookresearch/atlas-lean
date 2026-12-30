@@ -20,17 +20,18 @@ With $\eta = 1$ and $\ge$, and with $\eta = 0$ and $\gt$, the map preserves the 
 
 ## Proof depends on
 
-None.
+- [Games of partial observation reduce to games with interaction separation](games-reduce-to-interaction-separation.md)
+- [Threshold-preserving reductions between games of partial observation](threshold-preserving-reductions.md)
+- [Turing computable equals recursive](../../../equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/computable-iff-nonempty-tm2-computable.md)
+- [Computable functions are closed under composition](../../../computability/computable-functions-are-closed-under-composition.md)
 
 ## Expansion
 
-The source proves this within its Theorem 5 for turn-based games with one-sided complete observation, building $G'$ so that player $2$ keeps complete observation (pp. 14–16), with the notion of a threshold-preserving reduction defined on p. 9. A good expansion states, as separate pages:
+A good expansion adds pages for two statements:
 
-1. the reduction of its Theorem 2 to games with interaction separation, in which the players choose only at deterministic states and every probabilistic state is independent of the actions (p. 10);
-2. the reduction of its Theorem 3 to games in which every probabilistic state moves to each of $n$ listed successors with probability $1/n$ (p. 12);
-3. a page defining the gadget of Theorem 5 for a game in which player $2$ has complete observation (pp. 15–16, Figure 7), and a page stating that replacing each probabilistic state by it is threshold-preserving (p. 15);
-4. the computability of the composed map, and the form of $\varphi'$ when $\varphi$ is a Büchi or coBüchi objective whose target set is a union of observations of player $1$, as the source uses it for its Corollary 2 (p. 22).
+1. there is a computable map $G \mapsto G'$ that sends each partial-observation stochastic game $G$ with [interaction separation](interaction-separation.md) in which player $2$ has complete observation, with state set $S$, to a partial-observation stochastic game $G'$ with deterministic transitions in which player $2$ has complete observation and whose state set contains $S$, such that the map is [threshold-preserving](threshold-preserving-reductions.md) and $G'$ is turn-based whenever $G$ is; the source states this as a case of its Theorem 5 (p. 15);
+2. the composite of two threshold-preserving maps is threshold-preserving, the projected objective of a projected objective being the projected objective of the first one.
 
 ## Sources
 
-- K. Chatterjee, L. Doyen, H. Gimbert and T. A. Henzinger, *Randomness for free*, Information and Computation 245:3–16, 2015, doi:10.1016/j.ic.2015.06.003; read as arXiv:1006.0673v3, <https://arxiv.org/abs/1006.0673v3>, whose page numbers are used: §3, reductions and threshold preservation (p. 9), Theorem 2 (p. 10), Theorem 3 (p. 12), and Theorem 5 with its proof and Figure 7 (pp. 14–16).
+- K. Chatterjee, L. Doyen, H. Gimbert and T. A. Henzinger, *Randomness for free*, Information and Computation 245:3–16, 2015, doi:10.1016/j.ic.2015.06.003 (not read; unverified); read in arXiv:1006.0673v3, <https://arxiv.org/abs/1006.0673v3>, whose page numbers are used: §3, reductions and threshold preservation (p. 9), Theorem 2 (p. 10) and Theorem 5 (p. 15).
