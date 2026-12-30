@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.Statistics.BernoulliMLE
 public import MathlibExt.Probability.Statistics.FisherInformation
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import MathlibExt.Probability.Statistics.FisherInformationIID
@@ -22,8 +23,8 @@ $p$ grows, and how much does it tell about $p$ compared with the $H$ separate pa
 
 Here the information is the Fisher information about $p$, at that $p$, of the family of laws indexed
 by $p$: for densities $f_q$ with respect to a measure $\nu$ it is $\int (\partial_q f_q(x))^2 /
-f_q(x)\, d\nu(x)$ at $q = p$, and for a score that is $1$ with probability $g(p)$ it is
-$g'(p)^2/(g(p)(1 - g(p)))$.
+f_q(x)\, d\nu(x)$ at $q = p$, and for a score that is $1$ with a differentiable Bernoulli success
+probability $0 < g(p) < 1$ it is $g'(p)^2/(g(p)(1 - g(p)))$.
 
 * `allOrNothingDensity`: the law of the score.
 * `partsDensity`: the law of the $H$ separate parts.
@@ -83,9 +84,9 @@ on each part, that gives $x$ the number $\prod_{k=1}^{H} r(x_k)$ with $r(\text{r
 $r(\text{wrong}) = 1 - p$. For $0 \le p \le 1$ it is the law of $H$ independent parts, each right
 with probability $p$.
 
-Source: introduced here. -/
-noncomputable def partsDensity (H : ℕ) (p : ℝ) (x : Fin H → Bool) : ℝ :=
-  ∏ k, if x k then p else 1 - p
+Source: notation for the Bernoulli likelihood `BernoulliMLE.bernoulliLikelihood`. -/
+noncomputable abbrev partsDensity (H : ℕ) (p : ℝ) (x : Fin H → Bool) : ℝ :=
+  BernoulliMLE.bernoulliLikelihood x p
 
 /-- **Share of the information kept.** For a natural number $H$ and a real number $p$,
 $$S_H(p) = \frac{H p^{H-1}}{1 + p + \dots + p^{H-1}},$$

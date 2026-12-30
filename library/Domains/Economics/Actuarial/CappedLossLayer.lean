@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Economics.Finance.OptionPayoffs
+public import MathlibExt.Probability.Decision.ExpectedImprovement
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
@@ -75,9 +76,10 @@ theorem retainedLoss_nonneg {d L ρ s : ℝ} (hd : 0 ≤ d) (hL : 0 ≤ L) (hρ�
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The stop-loss transform of `S` at retention `t`: the integral of its call payoff.
-For an integrable loss under a probability measure this is the expected excess over `t`. -/
-noncomputable def stopLossTransform (μ : Measure Ω) (S : Ω → ℝ) (t : ℝ) : ℝ :=
-  ∫ ω, europeanCallPayoff (S ω) t ∂μ
+For an integrable loss under a probability measure this is the expected excess over `t`.
+It is notation for the expected improvement of `S` over `t`. -/
+noncomputable abbrev stopLossTransform (μ : Measure Ω) (S : Ω → ℝ) (t : ℝ) : ℝ :=
+  MathlibExt.Probability.Decision.ExpectedImprovement.expectedImprovement μ S t
 
 variable {μ : Measure Ω} [IsFiniteMeasure μ] {S : Ω → ℝ}
 
@@ -102,8 +104,9 @@ When `μ` is a probability measure, this is the expected ceded payment. -/
 theorem integral_cededLoss (hS : Integrable S μ) (d : ℝ) {L : ℝ} (hL : 0 ≤ L) (ρ : ℝ) :
     ∫ ω, cededLoss d L ρ (S ω) ∂μ =
       ρ * (stopLossTransform μ S d - stopLossTransform μ S (d + L)) := by
-  simp only [cededLoss_eq_callSpread d hL, stopLossTransform, integral_const_mul,
+  simp only [cededLoss_eq_callSpread d hL, integral_const_mul,
     integral_sub (integrable_callPayoff hS d) (integrable_callPayoff hS (d + L))]
+  rfl
 
 /-- For a deductible `d ≥ 0`, limit `L > 0` and coinsurance share `ρ ∈ [0, 1]`, the loss
 ceded from any `s ≥ 0` is `ρ * min ((s - d)⁺) L`, the scaled difference of the calls at `d`

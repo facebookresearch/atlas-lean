@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.MachineLearning.EnergyBased.Hopfield
+public import MathlibExt.Probability.Decision.ExpectedImprovement
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.Function
@@ -79,9 +80,9 @@ noncomputable def parallelUpdate {n : ℕ} (T : Fin n → Fin n → ℝ) (U : Fi
     (w : Fin n → Bool) : Fin n → Bool :=
   fun i => decide (U i < Cslib.MachineLearning.Hopfield.localField T w i)
 
-/-- The law of one bit flip with probability `p`. -/
-noncomputable def flipLaw (p : ℝ) : Measure Bool :=
-  ENNReal.ofReal p • Measure.dirac true + ENNReal.ofReal (1 - p) • Measure.dirac false
+/-- The law of one bit flip with probability `p`: notation for the law of a coin. -/
+noncomputable abbrev flipLaw (p : ℝ) : Measure Bool :=
+  MathlibExt.Probability.Decision.ExpectedImprovement.coin p
 
 /-- The law of the independent flips of a `p`-corruption of an `n`-neuron state. -/
 noncomputable def corruptionLaw (n : ℕ) (p : ℝ) : Measure (Fin n → Bool) :=

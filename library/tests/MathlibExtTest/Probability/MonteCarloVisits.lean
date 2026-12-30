@@ -26,7 +26,7 @@ open MeasureTheory ProbabilityTheory Finset MathlibExt.Probability.MonteCarloVis
 namespace MathlibExtTest.Probability.MonteCarloVisits
 
 /-- The parameter `1/2` of the geometric law. -/
-noncomputable def half : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
+private noncomputable def half : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
 
 /-- `n` episodes: for each, the number of failures before the first success. -/
 noncomputable def P (n : ℕ) : Measure (Fin n → ℕ) := Measure.pi fun _ => geometricMeasure half

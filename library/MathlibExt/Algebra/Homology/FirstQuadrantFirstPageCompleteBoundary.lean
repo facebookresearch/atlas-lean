@@ -40,27 +40,25 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
     (ComplexShape.down ℕ))
 
 /-- The top-column inclusion with its codomain displayed as the corresponding
-filtered-complex object. -/
-noncomputable def horizontalFilteredTopInclusionComplex (p q : ℕ) :
-    (K.X p).X q ⟶ (horizontalFilteredTotalComplex K p).X (p + q) := by
-  change (K.X p).X q ⟶ horizontalFilteredTotalObj K p (p + q)
-  exact horizontalFilteredTopInclusion K p q
+filtered-complex object: another name for `horizontalFilteredTopInclusion`. -/
+noncomputable abbrev horizontalFilteredTopInclusionComplex (p q : ℕ) :
+    (K.X p).X q ⟶ (horizontalFilteredTotalComplex K p).X (p + q) :=
+  horizontalFilteredTopInclusion K p q
 
 /-- The filtered total differential with both objects displayed through the
-bundled filtered complex. -/
-noncomputable def horizontalFilteredTotalDComplex (k n m : ℕ) :
+bundled filtered complex: another name for `horizontalFilteredTotalD`. -/
+noncomputable abbrev horizontalFilteredTotalDComplex (k n m : ℕ) :
     (horizontalFilteredTotalComplex K k).X n ⟶
-      (horizontalFilteredTotalComplex K k).X m := by
-  change horizontalFilteredTotalObj K k n ⟶ horizontalFilteredTotalObj K k m
-  exact horizontalFilteredTotalD K k n m
+      (horizontalFilteredTotalComplex K k).X m :=
+  horizontalFilteredTotalD K k n m
 
 /-- The preceding-column inclusion with its codomain displayed as the
-corresponding filtered-complex object. -/
-noncomputable def horizontalFilteredPreviousColumnInclusionComplex
+corresponding filtered-complex object: another name for
+`horizontalFilteredPreviousColumnInclusion`. -/
+noncomputable abbrev horizontalFilteredPreviousColumnInclusionComplex
     (p q : ℕ) :
-    (K.X p).X q ⟶ (horizontalFilteredTotalComplex K (p + 1)).X (p + q) := by
-  change (K.X p).X q ⟶ horizontalFilteredTotalObj K (p + 1) (p + q)
-  exact horizontalFilteredPreviousColumnInclusion K p q
+    (K.X p).X q ⟶ (horizontalFilteredTotalComplex K (p + 1)).X (p + q) :=
+  horizontalFilteredPreviousColumnInclusion K p q
 
 /-- The finite-stage boundary formula in the bundled filtered-complex
 presentation used by the complete-stage comparisons. -/
@@ -69,18 +67,13 @@ theorem horizontalDirectColumnTopInclusionComplex_d_eq_previous
     (horizontalDirectColumnCochain K (p + 1)).iCycles
         (-((p + 1 : ℕ) : ℤ) - q) ≫
       (horizontalDirectColumnCochainXIso K (p + 1) q).hom ≫
-      horizontalFilteredTopInclusionComplex K (p + 1) q ≫
-      horizontalFilteredTotalDComplex K (p + 1) (p + 1 + q) (p + q) =
+      horizontalFilteredTopInclusion K (p + 1) q ≫
+      horizontalFilteredTotalD K (p + 1) (p + 1 + q) (p + q) =
     (horizontalDirectColumnCochain K (p + 1)).iCycles
         (-((p + 1 : ℕ) : ℤ) - q) ≫
       (horizontalDirectColumnCochainXIso K (p + 1) q).hom ≫
       (K.d (p + 1) p).f q ≫
-      horizontalFilteredPreviousColumnInclusionComplex K p q := by
-  change (horizontalDirectColumnCochain K (p + 1)).iCycles
-        (-((p + 1 : ℕ) : ℤ) - q) ≫
-      (horizontalDirectColumnCochainXIso K (p + 1) q).hom ≫
-      horizontalFilteredTopInclusion K (p + 1) q ≫
-      horizontalFilteredTotalD K (p + 1) (p + 1 + q) (p + q) = _
+      horizontalFilteredPreviousColumnInclusion K p q := by
   exact horizontalDirectColumnTopInclusion_d_eq_previous K p q
 
 /-- Commuting a positive-column complete-stage section past the cochain
@@ -95,8 +88,8 @@ theorem horizontalCompleteSuccSection_d_eq_filtered (p q : ℕ) :
     (horizontalDirectColumnCochain K (p + 1)).iCycles
         (-((p + 1 : ℕ) : ℤ) - q) ≫
       (horizontalDirectColumnCochainXIso K (p + 1) q).hom ≫
-      horizontalFilteredTopInclusionComplex K (p + 1) q ≫
-      horizontalFilteredTotalDComplex K (p + 1) (p + 1 + q) (p + q) ≫
+      horizontalFilteredTopInclusion K (p + 1) q ≫
+      horizontalFilteredTotalD K (p + 1) (p + 1 + q) (p + q) ≫
       ((horizontalFilteredTotalComplex K (p + 1)).extendXIso
         ComplexShape.embeddingDownNat
         (i := p + q) (i' := -(p : ℤ) - q)
@@ -119,13 +112,13 @@ theorem horizontalCompleteSuccSection_d_eq_filtered (p q : ℕ) :
   dsimp [horizontalCompleteSuccDirectColumnSection]
   simp only [Category.assoc]
   change (horizontalDirectColumnCochain K (p + 1)).iCycles n ≫
-    eD.hom ≫ horizontalFilteredTopInclusionComplex K (p + 1) q ≫ eEn.inv ≫
+    eD.hom ≫ horizontalFilteredTopInclusion K (p + 1) q ≫ eEn.inv ≫
     eN.inv.f n ≫ eM.inv.f n ≫
     ((horizontalCompleteFiltrationCochainDiagram K).obj
       (horizontalFirstPageUpperIndex (p + 1))).d n j =
     (horizontalDirectColumnCochain K (p + 1)).iCycles n ≫
-      eD.hom ≫ horizontalFilteredTopInclusionComplex K (p + 1) q ≫
-      horizontalFilteredTotalDComplex K (p + 1) (p + 1 + q) (p + q) ≫
+      eD.hom ≫ horizontalFilteredTopInclusion K (p + 1) q ≫
+      horizontalFilteredTotalD K (p + 1) (p + 1 + q) (p + q) ≫
       eEj.inv ≫ eN.inv.f j ≫ eM.inv.f j
   rw [eM.inv.comm n j]
   rw [reassoc_of% eN.inv.comm n j]
@@ -136,13 +129,13 @@ theorem horizontalCompleteSuccSection_d_eq_filtered (p q : ℕ) :
     (hj := by dsimp [j]; rw [ComplexShape.embeddingDownNat_f]; push_cast; omega)
   change ((horizontalFilteredTotalComplex K (p + 1)).extend
       ComplexShape.embeddingDownNat).d n j =
-    eEn.hom ≫ horizontalFilteredTotalDComplex K (p + 1)
+    eEn.hom ≫ horizontalFilteredTotalD K (p + 1)
       (p + 1 + q) (p + q) ≫ eEj.inv at hExt
   have hCancel : eEn.inv ≫
-      (eEn.hom ≫ horizontalFilteredTotalDComplex K (p + 1)
+      (eEn.hom ≫ horizontalFilteredTotalD K (p + 1)
         (p + 1 + q) (p + q) ≫ eEj.inv) ≫
       eN.inv.f j ≫ eM.inv.f j =
-    horizontalFilteredTotalDComplex K (p + 1) (p + 1 + q) (p + q) ≫
+    horizontalFilteredTotalD K (p + 1) (p + 1 + q) (p + q) ≫
       eEj.inv ≫ eN.inv.f j ≫ eM.inv.f j := by
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
   rw [hExt]
@@ -155,7 +148,7 @@ theorem horizontalCompleteSuccSection_nextMap_eq_filtered (p q : ℕ) :
       horizontalCompleteSuccDirectColumnSection K p q ≫
       (horizontalFirstPageNextFiltrationMap K (p + 1)).f
         (-((p + 1 : ℕ) : ℤ) - q) =
-    horizontalFilteredPreviousColumnInclusionComplex K (p + 1) q ≫
+    horizontalFilteredPreviousColumnInclusion K (p + 1) q ≫
       ((horizontalFilteredTotalComplex K (p + 2)).extendXIso
         ComplexShape.embeddingDownNat
         (i := p + 1 + q) (i' := -((p + 1 : ℕ) : ℤ) - q)
@@ -190,12 +183,12 @@ theorem horizontalCompleteSuccSection_nextMap_eq_filtered (p q : ℕ) :
   dsimp [t, horizontalCompleteSuccDirectColumnSection]
   rw [horizontalFirstPageNextFiltrationMap_eq_middle K (p + 1)]
   simp only [HomologicalComplex.comp_f, Category.assoc, Iso.inv_hom_id_assoc]
-  change horizontalFilteredTopInclusionComplex K (p + 1) q ≫
+  change horizontalFilteredTopInclusion K (p + 1) q ≫
       eEt.inv ≫ eNtX.inv ≫ eMtX.inv ≫
       (horizontalFirstPageMiddleStageIso K (p + 1)).hom.f j ≫
       (horizontalFirstPageFiltrationMap K (p + 2)).f j ≫
       eMsX.hom ≫ eNsX.hom ≫ eEs.hom =
-    horizontalFilteredPreviousColumnInclusionComplex K (p + 1) q ≫
+    horizontalFilteredPreviousColumnInclusion K (p + 1) q ≫
       eEs.inv ≫ eNsX.inv ≫ eMsX.inv ≫
       eMsX.hom ≫ eNsX.hom ≫ eEs.hom
   simp only [Iso.inv_hom_id_assoc]
@@ -210,7 +203,7 @@ theorem horizontalCompleteSuccSection_nextMap_eq_filtered (p q : ℕ) :
   rw [reassoc_of% hPage]
   have hMiddle : eMtX.inv ≫ eMidX.hom ≫ eLX.hom = 𝟙 _ := by
     exact horizontalFirstPageMiddleStageTriangle_f K p j
-  change horizontalFilteredTopInclusionComplex K (p + 1) q ≫
+  change horizontalFilteredTopInclusion K (p + 1) q ≫
       eEt.inv ≫ eNtX.inv ≫ eMtX.inv ≫ eMidX.hom ≫ eLX.hom ≫
       ((ComplexShape.embeddingDownNat.extendFunctor C).map
         ((horizontalTotalFiltration K).toMonoOver.map

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.RandomBernoulliMatrices.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
@@ -30,19 +31,23 @@ otherwise. $R$ and $W$ are the probabilities that the cheap judges are all right
 * `ruleRight_eq`: for $k \ge 1$ the rule is right with probability $R + (1 - R - W)a$ and asks the
   expensive judge with probability $1 - R - W$, for any joint law of the cheap verdicts; for
   independent judges $R = \prod_i p_i$ and $W = \prod_i (1 - p_i)$.
-* `ruleRight_gt_iff`: for independent judges the rule beats the expensive judge exactly when the sum
-  of the log-odds of the cheap judges exceeds its log-odds, and ties exactly at equality.
-* `equal_judges_needed`: with $k$ equal cheap judges right with probability $1/2 < p < 1$, the rule
-  is at least as good as the expensive judge exactly when
-  $k \ge \log\frac{a}{1 - a} \big/ \log\frac{p}{1 - p}$; for $p \le 1/2 < a$ no number is enough.
+* `ruleRight_gt_iff`: for $k \ge 1$ independent cheap judges and probabilities $0 < p_i < 1$ and
+  $0 < a < 1$, the rule beats the expensive judge exactly when the sum of the log-odds of the cheap
+  judges exceeds its log-odds, and ties exactly at equality.
+* `equal_judges_needed`: with $k \ge 1$ independent equal cheap judges right with probability
+  $1/2 < p < 1$ and an expensive judge right with probability $0 < a < 1$, the rule is at least as
+  good as the expensive judge exactly when
+  $k \ge \log\frac{a}{1 - a} \big/ \log\frac{p}{1 - p}$; for $0 \le p \le 1/2 < a \le 1$ no number
+  is enough.
 
-**Reading.** A unanimous verdict of independent cheap judges is worth one judge whose log-odds are
-the sum of theirs. Three cheap judges at $7/10$ and an expensive judge at $9/10$ give $91/100$,
-asking the expensive judge on $63/100$ of the questions; two cheap judges give $217/250 = 0.868$,
-asking on $21/50$. The comparison assumes that the expensive judge is as good on the questions where
-the cheap judges disagree as elsewhere, while these may be the hard ones: if it is right only $8/10$
-of the time there, three cheap judges give $847/1000 < 9/10$. The cost enters through the share
-$1 - R - W$ of the questions on which the expensive judge is asked.
+**Reading.** A unanimous verdict of $k \ge 1$ independent cheap judges, each right with a
+probability strictly between $0$ and $1$, is worth one judge whose log-odds are the sum of theirs.
+Three cheap judges at $7/10$ and an expensive judge at $9/10$ give $91/100$, asking the expensive
+judge on $63/100$ of the questions; two cheap judges give $217/250 = 0.868$, asking on $21/50$. The
+comparison assumes that the expensive judge is as good on the questions where the cheap judges
+disagree as elsewhere, while these may be the hard ones: if it is right only $8/10$ of the time
+there, three cheap judges give $847/1000 < 9/10$. The cost enters through the share $1 - R - W$ of
+the questions on which the expensive judge is asked.
 -/
 
 @[expose] public section
@@ -50,6 +55,7 @@ $1 - R - W$ of the questions on which the expensive judge is asked.
 namespace MathlibExt.GameTheory.SocialChoice.AskWhenTheyDisagree
 
 open Finset Real
+open MathlibExt.Probability.RandomBernoulliMatrices (wWeight)
 
 variable {k : ℕ}
 
@@ -109,9 +115,9 @@ verdicts of $k$ cheap judges gets the weight $\prod_i w_i(v_i)$, where $w_i(v_i)
 right verdict and $1 - p_i$ for a wrong one. For $0 \le p_i \le 1$ this is the law of independent
 judges, judge $i$ right with probability $p_i$.
 
-Source: introduced here. -/
-noncomputable def indepLaw (p : Fin k → ℝ) (v : Fin k → Bool) : ℝ :=
-  ∏ i, if v i then p i else 1 - p i
+Source: notation for the product weight `RandomBernoulliMatrices.wWeight`. -/
+noncomputable abbrev indepLaw (p : Fin k → ℝ) (v : Fin k → Bool) : ℝ :=
+  wWeight p v
 
 -- With at least one cheap judge, the verdicts cannot be all right and all wrong.
 private theorem not_all_both (hk : 1 ≤ k) (v : Fin k → Bool) :
@@ -146,7 +152,7 @@ private theorem sum_indep_all (p : Fin k → ℝ) (b : Bool) :
   have e : ∀ v : Fin k → Bool, indepLaw p v * (if ∀ i, v i = b then 1 else 0) =
       ∏ i, (if v i = b then (if v i then p i else 1 - p i) else 0) := by
     intro v
-    rw [indepLaw, prod_ite_zero]
+    rw [indepLaw, wWeight, prod_ite_zero]
     simp only [mem_univ, true_implies, mul_ite, mul_one, mul_zero]
   rw [sum_congr rfl fun v _ => e v, ← Fintype.prod_sum (fun (i : Fin k) (c : Bool) =>
     if c = b then (if c then p i else 1 - p i) else 0)]
@@ -204,7 +210,7 @@ theorem ruleRight_eq (hk : 1 ≤ k) (q : (Fin k → Bool) → ℝ) (a : ℝ) :
         ring
       · simp only [eq_false ht, eq_false hf, or_self, ↓reduceIte]
         ring
-  · simp only [indepLaw]
+  · simp only [indepLaw, wWeight]
     rw [← Fintype.prod_sum (fun (i : Fin k) (c : Bool) => if c then p i else 1 - p i)]
     simp
   · rw [allRight, sum_indep_all p true]
