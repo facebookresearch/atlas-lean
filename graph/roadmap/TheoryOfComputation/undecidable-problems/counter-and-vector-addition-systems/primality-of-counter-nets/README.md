@@ -20,4 +20,7 @@ Counter nets, finite automata with counters over the natural numbers and no zero
 - [The two-counter net $\mathcal P$ is prime](two-counter-net-p-is-prime.md)
 - [The reduction net of two one-counter nets](reduction-net-of-two-one-counter-nets.md)
 - [Under containment, the reduction net accepts a one-counter language](reduction-net-under-containment.md)
+- [One-counter preimages with a fixed prefix](one-counter-preimages-with-a-fixed-prefix.md)
+- [Recovering the block net by stretching letters](recovering-the-block-net-by-stretching-letters.md)
+- [Primality of the reduction net without containment](primality-of-the-reduction-net-without-containment.md)
 - [Primality and dimension-minimality of counter nets are undecidable](primality-and-dimension-minimality-are-undecidable.md)

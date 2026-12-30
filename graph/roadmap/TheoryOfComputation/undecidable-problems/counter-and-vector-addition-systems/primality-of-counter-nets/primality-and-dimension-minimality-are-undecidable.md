@@ -20,12 +20,13 @@ No algorithm decides whether a two-dimensional counter net is prime, that is, wh
 - [Trace inclusion and trace equivalence of one-counter nets are undecidable](../trace-equivalence-of-one-counter-nets/trace-inclusion-of-one-counter-nets-is-undecidable.md): undecidability of containment for one-counter nets.
 - [The reduction net of two one-counter nets](reduction-net-of-two-one-counter-nets.md): the reduction.
 - [Under containment, the reduction net accepts a one-counter language](reduction-net-under-containment.md): the case $L(\mathcal A)\subseteq L(\mathcal B)$.
+- [Primality of the reduction net without containment](primality-of-the-reduction-net-without-containment.md)
+- A trace problem from a given state and zero counter is a language problem with that state initial and every state accepting.
+- Decidable predicates are closed under complementation and precomposition by a computable map.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links the converse step of the
-source's proof of Theorem 2 (Section 5, p. 15): when $L(\mathcal A)\not\subseteq L(\mathcal B)$, the
-reduction net is prime. The source obtains it by adapting the arguments of the proof of its Lemma 5.
+Check the acceptance convention against the source. Apply the reduction to the all-accepting nets for zero-initial trace inclusion. In the noncontainment case recover the prime block language by a fixed prefix and a letter substitution. In the containment case use the one-counter presentation. Thus either decision procedure, with its answer negated, would decide trace inclusion.
 
 ## Remarks
 
