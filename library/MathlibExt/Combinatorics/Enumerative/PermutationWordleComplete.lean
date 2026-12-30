@@ -13,6 +13,7 @@ public import MathlibExt.Combinatorics.Enumerative.PermutationWordleFirstCorrect
 public import MathlibExt.Combinatorics.Enumerative.PermutationWordleFirstCorrectTwo
 public import MathlibExt.Combinatorics.Enumerative.PermutationWordleLeftShift
 import Mathlib.Data.Fintype.Powerset
+import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -57,45 +58,8 @@ private theorem finRotate_val_of_eq {n : ℕ} (k : Fin n) (hk : k.val + 1 = n) :
     rw [hlast, finRotate_last]; rfl
 
 private theorem finRotate_ne_self {n : ℕ} (hn : 2 ≤ n) (k : Fin n) : finRotate n k ≠ k := by
-  intro h
-  have hv := congrArg Fin.val h
-  by_cases hk : k.val + 1 < n
-  · rw [finRotate_val_of_lt k hk] at hv; omega
-  · rw [finRotate_val_of_eq k (by omega)] at hv; omega
-
-private theorem support_finRotate_eq_univ {n : ℕ} (hn : 2 ≤ n) :
-    (finRotate n).support = univ := by
-  ext i
-  simp only [Equiv.Perm.mem_support, mem_univ, iff_true]
-  exact finRotate_ne_self hn i
-
-private theorem finRotate_pow_val {n : ℕ} (hn : 1 ≤ n) (d : ℕ) (i : Fin n) :
-    ((finRotate n ^ d) i).val = (i.val + d) % n := by
-  induction d with
-  | zero => simp [Nat.mod_eq_of_lt i.isLt]
-  | succ d ih =>
-    rw [pow_succ', Equiv.Perm.mul_apply]
-    set j := (finRotate n ^ d) i
-    by_cases hj : j.val + 1 < n
-    · rw [finRotate_val_of_lt j hj, ih]
-      have hlt : (i.val + d) % n + 1 < n := by omega
-      rw [show i.val + (d + 1) = (i.val + d) + 1 by omega, Nat.add_mod (i.val + d) 1 n,
-        Nat.mod_eq_of_lt (show 1 < n by omega), Nat.mod_eq_of_lt hlt]
-    · rw [finRotate_val_of_eq j (by omega)]
-      have hmod : (i.val + d) % n = n - 1 := by omega
-      have hdiv : (i.val + (d + 1)) % n = 0 := by
-        rw [show i.val + (d + 1) = (i.val + d) + 1 by omega, Nat.add_mod, hmod]
-        by_cases hn1 : n = 1
-        · subst hn1; simp
-        · rw [Nat.mod_eq_of_lt (show 1 < n by omega), show n - 1 + 1 = n by omega, Nat.mod_self]
-      exact hdiv.symm
-
-private theorem isCycle_finRotate_eq {n : ℕ} (hn : 2 ≤ n) : (finRotate n).IsCycle := by
-  refine ⟨⟨0, by omega⟩, finRotate_ne_self hn ⟨0, by omega⟩, fun y _ => ?_⟩
-  refine ⟨y.val, ?_⟩
-  ext
-  rw [zpow_natCast, finRotate_pow_val (by omega)]
-  simp [Nat.mod_eq_of_lt y.isLt]
+  rw [← Equiv.Perm.mem_support, support_finRotate_of_le hn]
+  exact mem_univ k
 
 private def pShift {n : ℕ} (I : Finset (Fin n)) : Equiv.Perm (Fin n) :=
   (finRotate I.card).extendDomain (I.orderIsoOfFin rfl).toEquiv
@@ -264,65 +228,20 @@ private theorem cycle_apply_ne {n : ℕ} (σ : Equiv.Perm (Fin n)) (hsupp : σ.s
   have hi : i ∈ σ.support := by rw [hsupp]; exact mem_univ i
   exact Equiv.Perm.mem_support.mp hi
 
-private theorem cycle_orderOf {n : ℕ} (σ : Equiv.Perm (Fin n)) (hcyc : σ.IsCycle)
-    (hsupp : σ.support = univ) : orderOf σ = n := by
-  rw [hcyc.orderOf, hsupp, card_univ, Fintype.card_fin]
-
-private theorem cycle_pow_apply_ne {n : ℕ} (σ : Equiv.Perm (Fin n)) (hcyc : σ.IsCycle)
-    (hsupp : σ.support = univ) {k : ℕ} (hk0 : 0 < k) (hkn : k < n) (i : Fin n) :
-    (σ ^ k) i ≠ i := by
-  intro heq
-  have h1 : σ ^ k = 1 := by
-    have hsame : ∀ j : Fin n, σ.SameCycle i j := fun j =>
-      hcyc.sameCycle (cycle_apply_ne σ hsupp i) (cycle_apply_ne σ hsupp j)
-    ext j
-    obtain ⟨m, rfl⟩ := hsame j
-    rw [← Equiv.Perm.mul_apply, ← zpow_natCast, ← zpow_add, add_comm, zpow_add,
-      Equiv.Perm.mul_apply, zpow_natCast, heq, Equiv.Perm.one_apply]
-  have hdvd : orderOf σ ∣ k := orderOf_dvd_of_pow_eq_one h1
-  rw [cycle_orderOf σ hcyc hsupp] at hdvd
-  have hle : n ≤ k := Nat.le_of_dvd hk0 hdvd
-  omega
-
 private theorem cycle_sq_apply_ne {n : ℕ} (hn : 4 ≤ n) (σ : Equiv.Perm (Fin n))
     (hcyc : σ.IsCycle) (hsupp : σ.support = univ) (i : Fin n) : σ (σ i) ≠ i := by
-  simpa [sq] using cycle_pow_apply_ne σ hcyc hsupp (by omega : 0 < 2) (by omega : 2 < n) i
+  have hlt : 2 < orderOf σ := by
+    rw [hcyc.orderOf, hsupp, card_univ, Fintype.card_fin]
+    omega
+  have hsupp₂ := (hcyc.support_pow_of_pos_of_lt_orderOf (by decide) hlt).trans hsupp
+  simpa [sq] using cycle_apply_ne (σ ^ 2) hsupp₂ i
 
-private theorem exists_equiv_conj_finRotate {n : ℕ} (hn : 1 ≤ n) (σ : Equiv.Perm (Fin n))
+private theorem exists_equiv_conj_finRotate {n : ℕ} (hn : 2 ≤ n) (σ : Equiv.Perm (Fin n))
     (hcyc : σ.IsCycle) (hsupp : σ.support = univ) :
     ∃ e : Fin n ≃ Fin n, ∀ k : Fin n, e (finRotate n k) = σ (e k) := by
-  let x₀ : Fin n := ⟨0, by omega⟩
-  let f : Fin n → Fin n := fun k => (σ ^ k.val) x₀
-  have hfinj : Function.Injective f := by
-    intro a b hab
-    rcases lt_trichotomy a.val b.val with hlt | heq | hlt
-    · exfalso
-      have hdiff : (σ ^ (b.val - a.val)) x₀ = x₀ := by
-        apply (σ ^ a.val).injective
-        rw [← Equiv.Perm.mul_apply, ← pow_add, Nat.add_sub_of_le hlt.le]
-        exact hab.symm
-      exact cycle_pow_apply_ne σ hcyc hsupp (by omega) (by omega) x₀ hdiff
-    · exact Fin.ext heq
-    · exfalso
-      have hdiff : (σ ^ (a.val - b.val)) x₀ = x₀ := by
-        apply (σ ^ b.val).injective
-        rw [← Equiv.Perm.mul_apply, ← pow_add, Nat.add_sub_of_le hlt.le]
-        exact hab
-      exact cycle_pow_apply_ne σ hcyc hsupp (by omega) (by omega) x₀ hdiff
-  let e : Fin n ≃ Fin n := Equiv.ofBijective f (Finite.injective_iff_bijective.mp hfinj)
-  refine ⟨e, fun k => ?_⟩
-  change (σ ^ (finRotate n k).val) x₀ = σ ((σ ^ k.val) x₀)
-  by_cases hk : k.val + 1 < n
-  · rw [finRotate_val_of_lt k hk, pow_succ', Equiv.Perm.mul_apply]
-  · rw [finRotate_val_of_eq k (by omega)]
-    have hord : σ ^ n = 1 := by
-      have h := pow_orderOf_eq_one σ
-      rwa [cycle_orderOf σ hcyc hsupp] at h
-    have hk1 : k.val + 1 = n := by omega
-    have hpow : σ ((σ ^ k.val) x₀) = (σ ^ n) x₀ := by
-      have h1 : σ ^ (k.val + 1) = σ ^ n := congrArg (σ ^ ·) hk1
-      rw [← h1, pow_succ', Equiv.Perm.mul_apply]
-    rw [hpow, hord, pow_zero]
+  obtain ⟨e, he⟩ := (isCycle_finRotate_of_le hn).isConj hcyc
+    (by rw [support_finRotate_of_le hn, hsupp])
+  exact ⟨e.val, Equiv.congr_fun he.eq⟩
 
 private def validSubsets {n : ℕ} (σ : Equiv.Perm (Fin n)) : Finset (Finset (Fin n)) :=
   univ.filter fun I => 2 ≤ I.card ∧ I.card < n ∧ ∀ i ∈ I, pShift I i ≠ σ i
@@ -700,7 +619,7 @@ public theorem permWordleCoeff_three_lt_cyclicShift (n : ℕ) (hn : 4 ≤ n)
       PermWordleSolvedIn cyclicShiftStrategy π 3 ∧
         PermWordleFirstCorrectAt cyclicShiftStrategy π 3} = 1 :=
     card_solvedIn_three_firstCorrectAt_three n hn cyclicShiftStrategy
-      (isCycle_finRotate_eq (by omega)) (support_finRotate_eq_univ (by omega))
+      (isCycle_finRotate_of_le (by omega)) (support_finRotate_of_le (by omega))
   have h2C : Nat.card {π : Equiv.Perm (Fin n) //
       PermWordleSolvedIn cyclicShiftStrategy π 3 ∧
         PermWordleFirstCorrectAt cyclicShiftStrategy π 2} = 2 ^ n - 2 * n - 2 :=
@@ -730,9 +649,9 @@ public theorem card_firstCorrectAt_two_cyclicShiftLeft_lt (n : ℕ) (hn : 4 ≤ 
         PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 2} := by
   have hCSL : IsInductivePermWordleStrategy n (cyclicShiftLeftStrategy n) :=
     ⟨fun m hm => cyclicShiftLeftStrategy_of_ne hm.ne,
-      by rw [cyclicShiftLeftStrategy_self]; exact (isCycle_finRotate_eq (by omega)).inv,
+      by rw [cyclicShiftLeftStrategy_self]; exact (isCycle_finRotate_of_le (by omega)).inv,
       by rw [cyclicShiftLeftStrategy_self, support_symm_eq]
-         exact support_finRotate_eq_univ (by omega)⟩
+         exact support_finRotate_of_le (by omega)⟩
   rw [card_solvedIn_three_firstCorrectAt_two_eq_validSubsets n (cyclicShiftLeftStrategy n) hCSL,
     card_solvedIn_three_firstCorrectAt_two_eq_validSubsets n S hS,
     cyclicShiftLeftStrategy_self, Equiv.symm_symm]
@@ -833,9 +752,9 @@ public theorem permWordleCoeff_three_cyclicShiftLeft_lt (n : ℕ) (hn : 4 ≤ n)
       PermWordleSolvedIn (cyclicShiftLeftStrategy n) π 3 ∧
         PermWordleFirstCorrectAt (cyclicShiftLeftStrategy n) π 3} = 1 :=
     card_solvedIn_three_firstCorrectAt_three n hn (cyclicShiftLeftStrategy n)
-      (by rw [cyclicShiftLeftStrategy_self]; exact (isCycle_finRotate_eq (by omega)).inv)
+      (by rw [cyclicShiftLeftStrategy_self]; exact (isCycle_finRotate_of_le (by omega)).inv)
       (by rw [cyclicShiftLeftStrategy_self, support_symm_eq]
-          exact support_finRotate_eq_univ (by omega))
+          exact support_finRotate_of_le (by omega))
   have h3S : Nat.card {π : Equiv.Perm (Fin n) //
       PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 3} = 1 :=
     card_solvedIn_three_firstCorrectAt_three n hn S hS.2.1 hS.2.2
