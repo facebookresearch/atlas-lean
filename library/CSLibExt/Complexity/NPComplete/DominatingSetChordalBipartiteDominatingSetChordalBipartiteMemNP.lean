@@ -11,16 +11,10 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DominatingSetChordalBipartiteDefs
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Combinatorics.SimpleGraph.Metric
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 
 /-!
 # DOMINATING SET on chordal bipartite graphs belongs to NP
@@ -31,8 +25,9 @@ common neighbors of the ends. A shortest path surviving those deletions would cl
 an induced cycle of length at least six.
 
 The domination certificate lists the vertices omitted from the dominating set.
-An omitted vertex must be an edge endpoint, so the certificate size is polynomial
-even when the binary vertex count represents many isolated vertices.
+An omitted vertex must be an edge endpoint. The certificate that `complete` builds lists
+only edge endpoints, so its encoding has polynomial length even when the binary vertex
+count represents many isolated vertices.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.DominatingSetChordalBipartite
@@ -234,700 +229,274 @@ private theorem no_cycle_iff_separated {V : Type*} {G : SimpleGraph V}
           (Adj.reachable ⟨e, permitted j (by omega), permitted (j + 1) hj⟩)
     exact h x y z hxy hyz hxz (path (n - 2) le_rfl)
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+/-! ### The verifier -/
 
-private abbrev Bits := List Bool
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolyTimeKit
+open FrameLoop (polyDecodable_nat polyDecodable_prod polyDecodable_list)
+
 private abbrev Edge := ℕ × ℕ
-private abbrev Cut := ℕ × ℕ × ℕ × List ℕ
-private abbrev Certificate := List Edge × List ℕ × ℕ × List Cut
 
-/-! The verifier operates on frames. A projection or test carries its interpretation on
-any encoding that decodes, including noncanonical encodings of natural numbers. -/
-
-private structure Reader (A B : Type) [BitstringEncoding A] [BitstringEncoding B] where
-  get : A → B
-  run : Bits → Bits
-  poly : IsPolyTime run
-  decode {s a} : bitDecode s = some a → bitDecode (run s) = some (get a)
-
-private structure Check (A : Type) [BitstringEncoding A] where
-  accepts : A → Prop
-  run : Bits → Bool
-  poly : IsPolyTime run
-  spec {s a} : bitDecode s = some a → (run s = true ↔ accepts a)
-
-variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
-
-private theorem decode_packed (x w : Bits) :
-    bitDecode (α := A × B) (delimit x ++ w) =
-      (bitDecode (α := A) x).bind fun a => (bitDecode (α := B) w).map (a, ·) := by
-  simp only [bitDecode_prod_eq (α := A) (β := B), undelimit_delimit, Option.bind_some]
-
-private def Reader.input : Reader A A :=
-  ⟨id, id, polyFromRaw (polyBlocks [] (fun b => [b]) (fun _ => [])) unframeBits_encode, id⟩
-
-private def Reader.left (r : Reader A (B × C)) : Reader A B :=
-  ⟨fun a => (r.get a).1, firstFrame ∘ r.run, r.poly.comp polyFirstFrame,
-    fun h => (decode_pair_fields (r.decode h)).1⟩
-
-private def Reader.right (r : Reader A (B × C)) : Reader A C :=
-  ⟨fun a => (r.get a).2, afterFrame ∘ r.run, r.poly.comp polyAfterFrame,
-    fun h => (decode_pair_fields (r.decode h)).2⟩
-
-private def Reader.constant (b : B) : Reader A B :=
-  ⟨fun _ => b, fun _ => bitEncode b, polyConst _, fun _ => bitDecode_bitEncode _⟩
-
-private def Reader.pair (r : Reader A B) (t : Reader A C) : Reader A (B × C) :=
-  ⟨fun a => (r.get a, t.get a), fun s => delimit (r.run s) ++ t.run s, polyPack r.poly t.poly,
-    fun h => by
-      simp [decode_packed, r.decode h, t.decode h]⟩
-
-private def Reader.lift (r : Reader A B) : Reader (A × C) B :=
-  ⟨fun p => r.get p.1, r.run ∘ firstFrame, polyFirstFrame.comp r.poly,
-    fun h => r.decode (decode_pair_fields h).1⟩
-
-private def Reader.plus (r t : Reader A ℕ) : Reader A ℕ :=
-  ⟨fun a => r.get a + t.get a, fun s => encodeNat (decodeNat (r.run s) + decodeNat (t.run s)),
-    polyEncodeAdd r.poly t.poly, fun h => by
-      rw [Option.some.inj (r.decode h), Option.some.inj (t.decode h)]
-      exact bitDecode_bitEncode _⟩
-
-private def Check.and (p q : Check A) : Check A :=
-  ⟨fun a => p.accepts a ∧ q.accepts a, fun s => p.run s && q.run s,
-    IsPolyTime.combine Bool.and p.poly q.poly,
-    fun h => by rw [Bool.and_eq_true, p.spec h, q.spec h]⟩
-
-private def Check.or (p q : Check A) : Check A :=
-  ⟨fun a => p.accepts a ∨ q.accepts a, fun s => p.run s || q.run s,
-    IsPolyTime.combine Bool.or p.poly q.poly,
-    fun h => by rw [Bool.or_eq_true, p.spec h, q.spec h]⟩
-
-private def Check.not (p : Check A) : Check A :=
-  ⟨fun a => ¬ p.accepts a, fun s => !p.run s, polyNotB p.poly,
-    fun h => by rw [Bool.not_eq_true', ← Bool.not_eq_true, p.spec h]⟩
-
-private def Check.implies (p q : Check A) : Check A :=
-  { (p.not.or q) with
-    accepts := fun a => p.accepts a → q.accepts a
-    spec := by
-      classical
-      intro s a h
-      rw [(p.not.or q).spec h]
-      change (¬ p.accepts a ∨ q.accepts a) ↔ (p.accepts a → q.accepts a)
-      tauto }
-
-private def Check.iff (p q : Check A) : Check A :=
-  ⟨fun a => p.accepts a ↔ q.accepts a, fun s => p.run s == q.run s,
-    IsPolyTime.combine (fun a b : Bool => a == b) p.poly q.poly,
-    fun h => by rw [beq_iff_eq, Bool.eq_iff_iff, p.spec h, q.spec h]⟩
-
-private def Check.eq (r t : Reader A ℕ) : Check A :=
-  ⟨fun a => r.get a = t.get a, fun s => decide (decodeNat (r.run s) = decodeNat (t.run s)),
-    polyNatEq r.poly t.poly,
-    fun h => by simp only [decide_eq_true_eq, Option.some.inj (r.decode h),
-      Option.some.inj (t.decode h)]⟩
-
-private def Check.lt (r t : Reader A ℕ) : Check A :=
-  ⟨fun a => r.get a < t.get a, fun s => decide (decodeNat (r.run s) < decodeNat (t.run s)),
-    polyNatLt r.poly t.poly,
-    fun h => by simp only [decide_eq_true_eq, Option.some.inj (r.decode h),
-      Option.some.inj (t.decode h)]⟩
-
-private def Check.all (r : Reader A (List B)) (p : Check (A × B)) : Check A where
-  accepts a := ∀ b ∈ r.get a, p.accepts (a, b)
-  run s := allF (fun a b => p.run (delimit a ++ b)) s (r.run s)
-  poly := polyAllF ((polyPack polyFirstFrame polyAfterFrame).comp p.poly)
-    (Reader.input (A := Bits)).poly r.poly
-  spec := by
-    intro s a h
-    rw [allF_decode (r.decode h) (Q := fun b => p.run (bitEncode (a, b))) (fun b v hv => by
-      have hab : bitDecode (delimit s ++ b) = some (a, v) := by
-        simp [decode_packed, h, hv]
-      exact Bool.eq_iff_iff.mpr ((p.spec hab).trans (p.spec (bitDecode_bitEncode _)).symm))]
-    simp only [List.all_eq_true, p.spec (bitDecode_bitEncode _)]
-
-private def Check.any (r : Reader A (List B)) (p : Check (A × B)) : Check A where
-  accepts a := ∃ b ∈ r.get a, p.accepts (a, b)
-  run s := anyF (fun a b => p.run (delimit a ++ b)) s (r.run s)
-  poly := polyAnyF ((polyPack polyFirstFrame polyAfterFrame).comp p.poly)
-    (Reader.input (A := Bits)).poly r.poly
-  spec := by
-    intro s a h
-    rw [anyF_decode (r.decode h) (Q := fun b => p.run (bitEncode (a, b))) (fun b v hv => by
-      have hab : bitDecode (delimit s ++ b) = some (a, v) := by
-        simp [decode_packed, h, hv]
-      exact Bool.eq_iff_iff.mpr ((p.spec hab).trans (p.spec (bitDecode_bitEncode _)).symm))]
-    simp only [List.any_eq_true, p.spec (bitDecode_bitEncode _)]
-
-private def Check.member (vs : Reader A (List ℕ)) (v : Reader A ℕ) : Check A :=
-  { Check.any vs (Check.eq v.lift Reader.input.right) with
-    accepts := fun a => v.get a ∈ vs.get a
-    spec := fun h => by
-      rw [(Check.any vs (Check.eq v.lift Reader.input.right)).spec h]
-      change (∃ b ∈ vs.get _, v.get _ = b) ↔ v.get _ ∈ vs.get _
-      exact ⟨fun ⟨_, hm, he⟩ => he.symm ▸ hm, fun hm => ⟨_, hm, rfl⟩⟩ }
-
-private def Check.count (d : Reader A ℕ) (xs : Reader A (List B)) : Check A :=
-  ⟨fun a => (xs.get a).length = d.get a, fun s => frameCountEq (d.run s) (xs.run s),
-    polyFrameCountEq d.poly xs.poly, fun h => by
-      rw [frameCountEq_decode (xs.decode h), decide_eq_true_eq]
-      rw [show decodeNat (d.run _) = d.get _ from Option.some.inj (d.decode h)]⟩
-
-private def canonicalVertices : Bits → Bits :=
-  blocks [] (fun b => [true, b]) (fun b => if b = some false then [true, true, false] else [false])
-
-private theorem canonicalVertices_eq {s : Bits} {vs : List ℕ} (h : bitDecode s = some vs) :
-    canonicalVertices s = bitEncode vs := by
-  rw [decode_list_nat] at h
-  obtain ⟨ps, hp, rfl⟩ := Option.map_eq_some_iff.mp h
-  rw [blocks_decode_sound hp, encode_decoded_nat_blocks]
-  clear h hp
-  induction ps with
-  | nil => simp [canonicalVertices]
-  | cons p ps ih =>
-    have delimit_eq (b : Bits) : delimit b = b.flatMap (fun v => [true, v]) ++ [false] := by
-      induction b with
-      | nil => rfl
-      | cons v b ih => simp [delimit, ih]
-    simp only [List.map_cons, List.flatten_cons, canonicalVertices] at ih ⊢
-    rw [blocks_frame, ih, Cslib.Complexity.FramedCNF.normalizeNat, delimit_eq]
-    split <;> simp [List.flatMap_append, List.append_assoc]
-
-private def Check.nodup (xs : Reader A (List ℕ)) : Check A where
-  accepts a := (xs.get a).Nodup
-  run s := FrameCount.countCheck false (canonicalVertices (xs.run s)) [true, true]
-  poly := (polyPair (xs.poly.comp (polyBlocks _ _ _ : IsPolyTime canonicalVertices))
-    (polyConst _)).comp (FrameCount.isPolyTime_countCheck false)
-  spec := by
-    intro s a h
-    rw [canonicalVertices_eq (xs.decode h)]
-    let ns := xs.get a
-    change FrameCount.countCheck false (bitEncode ns) [true, true] = true ↔ ns.Nodup
-    have encodeInj : Function.Injective (bitEncode (α := ℕ)) :=
-      fun _ _ e => Option.some.inj ((bitDecode_bitEncode _).symm.trans
-        ((congrArg (bitDecode (α := ℕ)) e).trans (bitDecode_bitEncode _)))
-    have hblocks : undelimitBlocks (bitEncode ns) = some (ns.map bitEncode) :=
-      undelimitBlocks_flatten_delimit _
-    simp only [FrameCount.countCheck, hblocks, List.all_eq_true, beq_iff_eq,
-      decide_eq_false_iff_not, List.length_cons, List.length_nil]
-    rw [List.nodup_iff_count_eq_one]
-    constructor
-    · intro h v hv
-      have hn := h _ (List.mem_map_of_mem hv)
-      rw [List.count_map_of_injective _ _ encodeInj] at hn
-      have := List.count_pos_iff.mpr hv
-      omega
-    · intro h b hb
-      obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hb
-      rw [List.count_map_of_injective _ _ encodeInj, h v hv]
-      decide
-
-private def Check.colored (i : Reader A DominatingSetInstance) (colors : Reader A (List Edge)) :
-    Check A :=
-  let j := i.left.pair (i.right.left.pair (Reader.constant (2 : ℕ)))
-  ⟨fun a => GraphColoring.Verification.ok (i.get a).1 2 (i.get a).2.1 (colors.get a) = true,
-    fun s => GraphColoring.Verification.gcCheck (j.run s) (colors.run s),
-    (polyPair j.poly colors.poly).comp GraphColoring.Verification.isPolyTime_gcCheck,
-    fun h => by
-      simp only [GraphColoring.Verification.gcCheck, j.decode h, colors.decode h]
-      rfl⟩
-
-private def edgeBetween (es : List Edge) (a b : ℕ) : Prop :=
-  (a, b) ∈ es ∨ (b, a) ∈ es
-
-private def Check.edge (es : Reader A (List Edge)) (x y : Reader A ℕ) : Check A :=
-  let t : Reader (A × Edge) Edge := Reader.input.right
-  { Check.any es (((Check.eq x.lift t.left).and (Check.eq y.lift t.right)).or
-      ((Check.eq y.lift t.left).and (Check.eq x.lift t.right))) with
-    accepts := fun a => edgeBetween (es.get a) (x.get a) (y.get a)
-    spec := fun h => by
-      rw [Check.spec _ h]
-      change (∃ p ∈ es.get _, (x.get _ = p.1 ∧ y.get _ = p.2) ∨
-        (y.get _ = p.1 ∧ x.get _ = p.2)) ↔ _
-      simp only [edgeBetween]
-      constructor
-      · rintro ⟨⟨u, v⟩, hp, hh | hh⟩
-        · exact Or.inl (by simpa [hh.1, hh.2] using hp)
-        · exact Or.inr (by simpa [hh.1, hh.2] using hp)
-      · intro hp
-        rcases hp with hp | hp
-        · exact ⟨_, hp, Or.inl ⟨rfl, rfl⟩⟩
-        · exact ⟨_, hp, Or.inr ⟨rfl, rfl⟩⟩ }
-
-private def Check.allowed (es : Reader A (List Edge)) (x y z v : Reader A ℕ) : Check A :=
-  (Check.eq v x).or ((Check.eq v z).or
-    ((Check.eq v y).not.and ((Check.edge es y v).not.and
-      ((Check.edge es x v).and (Check.edge es z v)).not)))
-
-private def Check.closedCut (es : Reader A (List Edge)) (x y z : Reader A ℕ)
-    (side : Reader A (List ℕ)) : Check A :=
-  let e : Reader (A × Edge) Edge := Reader.input.right
-  ((Check.member side x).and (Check.member side z).not).and
-    (Check.all es
-      (((Check.allowed es.lift x.lift y.lift z.lift e.left).and
-        (Check.allowed es.lift x.lift y.lift z.lift e.right)).implies
-        ((Check.member side.lift e.left).iff (Check.member side.lift e.right))))
-
-private def Check.hasCut (es : Reader A (List Edge)) (cuts : Reader A (List Cut))
-    (x y z : Reader A ℕ) : Check A :=
-  let cut : Reader (A × Cut) Cut := Reader.input.right
-  ((((Check.edge es x y).and (Check.edge es y z)).and (Check.eq x z).not).implies
-    (Check.any cuts ((Check.eq x.lift cut.left).and ((Check.eq y.lift cut.right.left).and
-      ((Check.eq z.lift cut.right.right.left).and
-        (Check.closedCut es.lift x.lift y.lift z.lift cut.right.right.right))))))
-
--- All vertices that can take part in a two-edge path appear as endpoints.
-private def Check.everyEndpoint (es : Reader A (List Edge)) (p : Check (A × ℕ)) : Check A :=
-  let e : Reader (A × Edge) Edge := Reader.input.right
-  let read (r : Reader (A × Edge) ℕ) := (Reader.input.left : Reader (A × Edge) A).pair r
-  let atEnd (r : Reader (A × Edge) ℕ) : Check (A × Edge) :=
-    ⟨fun a => p.accepts ((read r).get a), p.run ∘ (read r).run, (read r).poly.comp p.poly,
-      fun h => p.spec ((read r).decode h)⟩
-  Check.all es ((atEnd e.left).and (atEnd e.right))
-
-private def Check.chordal (es : Reader A (List Edge)) (cuts : Reader A (List Cut)) : Check A :=
-  let vertex {D : Type} [BitstringEncoding D] : Reader (D × ℕ) ℕ := Reader.input.right
-  Check.everyEndpoint es (Check.everyEndpoint es.lift (Check.everyEndpoint es.lift.lift
-    (Check.hasCut es.lift.lift.lift cuts.lift.lift.lift vertex.lift.lift vertex.lift vertex)))
-
-private def Check.dominates (es : Reader A (List Edge)) (n : Reader A ℕ)
-    (omits : Reader A (List ℕ)) : Check A :=
-  let v : Reader (A × ℕ) ℕ := Reader.input.right
-  let e : Reader ((A × ℕ) × Edge) Edge := Reader.input.right
-  let neighbor (u w : Reader ((A × ℕ) × Edge) ℕ) :=
-    (Check.eq w v.lift).and (Check.member omits.lift.lift u).not
-  Check.all omits ((Check.lt v n.lift).and
-    (Check.any es.lift ((neighbor e.left e.right).or (neighbor e.right e.left))))
-
-private abbrev Data := DominatingSetInstance × Certificate
-
-private def certificateCheck : Check Data :=
-  let i : Reader Data DominatingSetInstance := Reader.input.left
-  let c : Reader Data Certificate := Reader.input.right
-  let es := i.right.left
-  let omits := c.right.left
-  let d := c.right.right.left
-  let k := i.right.right
-  (Check.colored i c.left).and
-    ((Check.lt (Reader.constant 0) k).and
-      ((Check.count d omits).and
-        ((Check.lt (k.plus d) i.left).not.and
-          ((Check.nodup omits).and
-            ((Check.dominates es i.left omits).and
-              (Check.chordal es c.right.right.right))))))
-
-private def verify (q : Bits × Bits) : Bool :=
-  let s := delimit q.1 ++ q.2
-  (bitDecode (α := Data) s).isSome && certificateCheck.run s
-
-private theorem polyVerify : IsPolyTime verify := by
-  have edge : PolyDecodable Edge := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have nat := polyDecodable_nat
-  have es := polyDecodable_list edge
-  have ns := polyDecodable_list nat
-  have cut := polyDecodable_prod nat (polyDecodable_prod nat (polyDecodable_prod nat ns))
-  have valid : PolyDecodable Data :=
-    polyDecodable_prod (polyDecodable_prod nat (polyDecodable_prod es nat))
-      (polyDecodable_prod es (polyDecodable_prod ns (polyDecodable_prod nat
-        (polyDecodable_list cut))))
-  have raw : IsPolyTime fun s => (bitDecode (α := Data) s).isSome && certificateCheck.run s :=
-    IsPolyTime.combine Bool.and (valid id (Reader.input (A := Data)).poly) certificateCheck.poly
-  have unpack : IsPolyTime fun s => delimit (unframeBits (firstFrame s)) ++
-      unframeBits (afterFrame s) :=
-    polyPack (polyFirstFrame.comp (polyBlocks _ _ _)) (polyAfterFrame.comp (polyBlocks _ _ _))
-  apply polyFromRaw (unpack.comp raw)
-  rintro ⟨x, w⟩
-  have hp : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp [Function.comp_apply, verify, hp, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode]
-
+/-- One color class of a two-coloring, the vertices omitted from the dominating set, and a list
+of vertex lists, the sides of the cuts. -/
+private abbrev Certificate := List ℕ × List ℕ × List (List ℕ)
 
 private def endpoints (es : List Edge) : List ℕ :=
   es.flatMap fun e => [e.1, e.2]
 
-private theorem endpoint_iff {es : List Edge} {v : ℕ} :
-    v ∈ endpoints es ↔ ∃ e ∈ es, v = e.1 ∨ v = e.2 := by
-  simp [endpoints]
+private def joined (es : List Edge) (u v : ℕ) : Bool :=
+  decide ((u, v) ∈ es) || decide ((v, u) ∈ es)
 
-private theorem left_endpoint {es : List Edge} {e : Edge} (h : e ∈ es) :
-    e.1 ∈ endpoints es := endpoint_iff.mpr ⟨e, h, Or.inl rfl⟩
+/-- The test of `allowed` on an edge list. -/
+private def allowedNum (es : List Edge) (x y z v : ℕ) : Bool :=
+  decide (v = x) || decide (v = z) ||
+    !decide (v = y) && !joined es y v && !(joined es x v && joined es z v)
 
-private theorem right_endpoint {es : List Edge} {e : Edge} (h : e ∈ es) :
-    e.2 ∈ endpoints es := endpoint_iff.mpr ⟨e, h, Or.inr rfl⟩
+/-- Whether `side` contains `x` but not `z`, and contains both or neither of the ends of every edge
+between two allowed vertices. -/
+private def cutOK (es : List Edge) (x y z : ℕ) (side : List ℕ) : Bool :=
+  decide (x ∈ side) && !decide (z ∈ side) && es.all fun e =>
+    !(allowedNum es x y z e.1 && allowedNum es x y z e.2) ||
+      decide (decide (e.1 ∈ side) = decide (e.2 ∈ side))
 
-private theorem everyEndpoint_spec (es : Reader A (List Edge)) (p : Check (A × ℕ)) (a : A) :
-    (Check.everyEndpoint es p).accepts a ↔ ∀ v ∈ endpoints (es.get a), p.accepts (a, v) := by
-  change (∀ e ∈ es.get a, p.accepts (a, e.1) ∧ p.accepts (a, e.2)) ↔ _
-  constructor
-  · intro h v hv
-    obtain ⟨e, he, rfl | rfl⟩ := endpoint_iff.mp hv
-    · exact (h e he).1
-    · exact (h e he).2
-  · exact fun h e he => ⟨h _ (left_endpoint he), h _ (right_endpoint he)⟩
+/-- The check of a certificate against an instance `(n, es, K)`. The list `es` has no repeated
+entry, and each of its edges joins two distinct vertices below `n` of different colors and is not
+listed in reverse. The bound `K` is positive, and `n` is at most `K` plus the number of distinct
+omitted vertices. Every omitted vertex is joined to an edge endpoint that is not omitted. For every
+two-edge path with distinct ends, one of the listed vertex lists is the side of a cut. -/
+private def verify (p : DominatingSetInstance × Certificate) : Bool :=
+  decide (p.1.2.1.dedup = p.1.2.1) &&
+    (p.1.2.1.all fun e => decide (e.1 < p.1.1) && decide (e.2 < p.1.1) && !decide (e.1 = e.2) &&
+      !decide ((e.2, e.1) ∈ p.1.2.1) && !decide (decide (e.1 ∈ p.2.1) = decide (e.2 ∈ p.2.1))) &&
+    decide (0 < p.1.2.2) && !decide (p.1.2.2 + p.2.2.1.dedup.length < p.1.1) &&
+    (p.2.2.1.all fun v => (endpoints p.1.2.1).any fun u =>
+      !decide (u ∈ p.2.2.1) && joined p.1.2.1 u v) &&
+    (endpoints p.1.2.1).all fun x => (endpoints p.1.2.1).all fun y =>
+      (endpoints p.1.2.1).all fun z =>
+        !(joined p.1.2.1 x y && joined p.1.2.1 y z && !decide (x = z)) ||
+          p.2.2.2.any (cutOK p.1.2.1 x y z)
 
-private def allowedNum (es : List Edge) (x y z v : ℕ) : Prop :=
-  v = x ∨ v = z ∨ v ≠ y ∧ ¬ edgeBetween es y v ∧ ¬ (edgeBetween es x v ∧ edgeBetween es z v)
+private theorem polyVerify : PolyRaw verify := by
+  unfold verify cutOK allowedNum joined endpoints
+  fun_prop
 
-private def cutOK (es : List Edge) (x y z : ℕ) (side : List ℕ) : Prop :=
-  (x ∈ side ∧ z ∉ side) ∧ ∀ e ∈ es,
-    allowedNum es x y z e.1 ∧ allowedNum es x y z e.2 → (e.1 ∈ side ↔ e.2 ∈ side)
+private theorem verify_iff {i : DominatingSetInstance} {c : Certificate} :
+    verify (i, c) = true ↔ DominatingSet.WellFormed i ∧
+      (∀ e ∈ i.2.1, ¬ (e.1 ∈ c.1 ↔ e.2 ∈ c.1)) ∧ 0 < i.2.2 ∧
+      i.1 ≤ i.2.2 + c.2.1.dedup.length ∧
+      (∀ v ∈ c.2.1, ∃ u ∈ endpoints i.2.1, u ∉ c.2.1 ∧ joined i.2.1 u v = true) ∧
+      ∀ x ∈ endpoints i.2.1, ∀ y ∈ endpoints i.2.1, ∀ z ∈ endpoints i.2.1,
+        joined i.2.1 x y = true → joined i.2.1 y z = true → x ≠ z →
+          ∃ side ∈ c.2.2, cutOK i.2.1 x y z side = true := by
+  simp [verify, DominatingSet.WellFormed, List.dedup_eq_self, and_assoc, or_iff_not_imp_left,
+    forall_and]
 
-private def coversPaths (es : List Edge) (cuts : List Cut) : Prop :=
-  ∀ x ∈ endpoints es, ∀ y ∈ endpoints es, ∀ z ∈ endpoints es,
-    (edgeBetween es x y ∧ edgeBetween es y z) ∧ x ≠ z →
-      ∃ t ∈ cuts, x = t.1 ∧ y = t.2.1 ∧ z = t.2.2.1 ∧ cutOK es x y z t.2.2.2
+/-! ### Edge lists and graphs -/
 
-private theorem chordal_spec (es : Reader A (List Edge)) (cuts : Reader A (List Cut)) (a : A) :
-    (Check.chordal es cuts).accepts a ↔ coversPaths (es.get a) (cuts.get a) := by
-  simp only [Check.chordal, everyEndpoint_spec]
-  rfl
+private theorem mem_endpoints {es : List Edge} {e : Edge} (he : e ∈ es) :
+    e.1 ∈ endpoints es ∧ e.2 ∈ endpoints es :=
+  ⟨List.mem_flatMap.2 ⟨e, he, by simp⟩, List.mem_flatMap.2 ⟨e, he, by simp⟩⟩
 
-private def domOK (i : DominatingSetInstance) (omits : List ℕ) : Prop :=
-  ∀ v ∈ omits, v < i.1 ∧ ∃ e ∈ i.2.1, (e.2 = v ∧ e.1 ∉ omits) ∨ (e.1 = v ∧ e.2 ∉ omits)
+private theorem joined_endpoints {es : List Edge} {u v : ℕ} (h : joined es u v = true) :
+    u ∈ endpoints es ∧ v ∈ endpoints es := by
+  simp only [joined, Bool.or_eq_true, decide_eq_true_eq] at h
+  exact h.elim mem_endpoints fun h => (mem_endpoints h).symm
 
-private theorem certificate_spec (i : DominatingSetInstance) (w : Certificate) :
-    certificateCheck.accepts (i, w) ↔
-      GraphColoring.Verification.ok i.1 2 i.2.1 w.1 = true ∧
-      0 < i.2.2 ∧ w.2.1.length = w.2.2.1 ∧ i.1 ≤ i.2.2 + w.2.2.1 ∧
-      w.2.1.Nodup ∧ domOK i w.2.1 ∧ coversPaths i.2.1 w.2.2.2 := by
-  change (_ ∧ _ ∧ _ ∧ ¬ (i.2.2 + w.2.2.1 < i.1) ∧ _ ∧ domOK i w.2.1 ∧
-    (Check.chordal _ _).accepts (i, w)) ↔ _
-  rw [chordal_spec, not_lt]
-  rfl
+private theorem lt_of_endpoint {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i) {v : ℕ}
+    (hv : v ∈ endpoints i.2.1) : v < i.1 := by
+  obtain ⟨e, he, hv⟩ := List.mem_flatMap.1 hv
+  have := hw.2 e he
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+  omega
 
-private theorem adj_iff {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i)
-    (u v : Fin i.1) : (Graph i).Adj u v ↔ edgeBetween i.2.1 u.val v.val := by
-  change (u ≠ v ∧ edgeBetween i.2.1 u.val v.val) ↔ _
-  refine ⟨And.right, fun h => ⟨?_, h⟩⟩
+private theorem joined_iff {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i)
+    {u v : Fin i.1} : joined i.2.1 u v = true ↔ (Graph i).Adj u v := by
+  simp only [joined, Bool.or_eq_true, decide_eq_true_eq]
+  refine ⟨fun h => ⟨?_, h⟩, And.right⟩
   rintro rfl
-  exact h.elim (fun h => (hw.2 _ h).2.2.1 rfl) (fun h => (hw.2 _ h).2.2.1 rfl)
+  exact h.elim (fun h => (hw.2 _ h).2.2.1 rfl) fun h => (hw.2 _ h).2.2.1 rfl
 
-private theorem allowed_iff {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i)
-    (x y z v : Fin i.1) :
-    allowed (Graph i) x y z v ↔ allowedNum i.2.1 x.val y.val z.val v.val := by
-  simp only [allowed, allowedNum, ne_eq, Fin.ext_iff, adj_iff hw]
+private theorem adj_of_mem {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i)
+    {u v : Fin i.1} (h : (u.val, v.val) ∈ i.2.1) : (Graph i).Adj u v :=
+  (joined_iff hw).1 (by simp [joined, h])
 
-private theorem adj_endpoint {i : DominatingSetInstance} {u v : Fin i.1}
-    (h : (Graph i).Adj u v) : u.val ∈ endpoints i.2.1 := by
-  rcases h.2 with h | h
-  · exact left_endpoint h
-  · exact right_endpoint h
+private theorem allowedNum_iff {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i)
+    {x y z v : Fin i.1} : allowedNum i.2.1 x y z v = true ↔ allowed (Graph i) x y z v := by
+  simp [allowedNum, allowed, ← joined_iff hw, Fin.ext_iff, or_assoc, and_assoc, imp_iff_not_or]
 
-private theorem bounds_of_endpoint {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i)
-    {v : ℕ} (hv : v ∈ endpoints i.2.1) : v < i.1 := by
-  obtain ⟨e, he, hv | hv⟩ := endpoint_iff.mp hv
-  · exact hv ▸ (hw.2 e he).1
-  · exact hv ▸ (hw.2 e he).2.1
+private theorem cutOK_iff {es : List Edge} {x y z : ℕ} {side : List ℕ} :
+    cutOK es x y z side = true ↔ (x ∈ side ∧ z ∉ side) ∧ ∀ e ∈ es,
+      allowedNum es x y z e.1 = true → allowedNum es x y z e.2 = true →
+        (e.1 ∈ side ↔ e.2 ∈ side) := by
+  simp [cutOK, or_iff_not_imp_left]
 
-private theorem cut_disconnected {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i)
-    {x y z : Fin i.1} {side : List ℕ} (hc : cutOK i.2.1 x.val y.val z.val side) :
+/-! ### Soundness -/
+
+private theorem not_reachable_of_cut {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i)
+    {x y z : Fin i.1} {side : List ℕ} (hc : cutOK i.2.1 x y z side = true) :
     ¬ (remaining (Graph i) x y z).Reachable x z := by
-  have same {u v : Fin i.1} (h : (remaining (Graph i) x y z).Adj u v) :
-      u.val ∈ side ↔ v.val ∈ side := by
-    have hu := (allowed_iff hw x y z u).mp h.2.1
-    have hv := (allowed_iff hw x y z v).mp h.2.2
-    rcases h.1.2 with he | he
-    · exact hc.2 _ he ⟨hu, hv⟩
-    · exact (hc.2 _ he ⟨hv, hu⟩).symm
+  obtain ⟨hxz, hc⟩ := cutOK_iff.1 hc
   have invariant {u v : Fin i.1} (p : (remaining (Graph i) x y z).Walk u v) :
       u.val ∈ side ↔ v.val ∈ side := by
     induction p with
     | nil => rfl
-    | cons e _ ih => exact (same e).trans ih
+    | cons e _ ih =>
+      have hu := (allowedNum_iff hw).2 e.2.1
+      have hv := (allowedNum_iff hw).2 e.2.2
+      exact (e.1.2.elim (fun h => hc _ h hu hv) fun h => (hc _ h hv hu).symm).trans ih
   rintro ⟨p⟩
-  exact hc.1.2 ((invariant p).mp hc.1.1)
+  exact hxz.2 ((invariant p).1 hxz.1)
 
-private theorem chordality_of_cuts {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i)
-    (c : (Graph i).Coloring (Fin 2)) {cuts : List Cut} (hc : coversPaths i.2.1 cuts) :
-    ∀ k, 6 ≤ k → ¬ (cycleGraph k).IsIndContained (Graph i) := by
-  apply (no_cycle_iff_separated c).mpr
-  intro x y z hxy hyz hxz
-  obtain ⟨t, _, _, _, _, hcut⟩ := hc _ (adj_endpoint hxy) _ (adj_endpoint hyz) _
-    (adj_endpoint hyz.symm)
-    ⟨⟨(adj_iff hw _ _).mp hxy, (adj_iff hw _ _).mp hyz⟩, fun e => hxz (Fin.ext e)⟩
-  exact cut_disconnected hw hcut
+/-- If all entries of a list `D` are below `n`, then the number of `v < n` in `D` is the number of
+distinct entries of `D`. -/
+private theorem card_filter_mem {n : ℕ} {D : List ℕ} (hD : ∀ v ∈ D, v < n) :
+    (Finset.univ.filter fun v : Fin n => v.val ∈ D).card = D.dedup.length := by
+  rw [← List.card_toFinset, ← Finset.card_image_of_injective _ Fin.val_injective]
+  congr 1
+  ext v
+  simpa [Fin.exists_iff] using hD v
 
-private theorem feasible_of_omissions {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i)
-    {D : List ℕ} (hd : domOK i D) (hnd : D.Nodup) (hk : i.1 ≤ i.2.2 + D.length) :
-    DominatingSetFeasible i := by
-  let S : Finset (Fin i.1) := Finset.univ.filter fun v => v.val ∉ D
-  have memS (v : Fin i.1) : v ∈ S ↔ v.val ∉ D := by simp [S]
-  have image : Sᶜ.image Fin.val = D.toFinset := by
-    ext v
-    simp only [Finset.mem_image, Finset.mem_compl, memS, not_not, List.mem_toFinset]
-    exact ⟨fun ⟨u, hu, he⟩ => he ▸ hu, fun hv => ⟨⟨v, (hd v hv).1⟩, hv, rfl⟩⟩
-  have hcard : Sᶜ.card = D.length := by
-    rw [← Finset.card_image_of_injective _ Fin.val_injective, image,
-      List.toFinset_card_of_nodup hnd]
-  have hsum := S.card_compl_add_card
-  rw [Fintype.card_fin, hcard] at hsum
-  refine ⟨S, by omega, fun v => ?_⟩
-  by_cases hv : v.val ∈ D
-  · right
-    obtain ⟨e, he, h | h⟩ := (hd _ hv).2
-    · exact ⟨⟨e.1, (hw.2 _ he).1⟩, (memS _).mpr h.2,
-        (adj_iff hw _ _).2 (Or.inl (h.1 ▸ he))⟩
-    · exact ⟨⟨e.2, (hw.2 _ he).2.1⟩, (memS _).mpr h.2,
-        (adj_iff hw _ _).2 (Or.inr (h.1 ▸ he))⟩
-  · exact Or.inl ((memS _).mpr hv)
+private theorem sound {i : DominatingSetInstance} {c : Certificate} (h : verify (i, c) = true) :
+    WellFormed i ∧ DominatingSetFeasible i := by
+  obtain ⟨hw, hcol, hK, hn, hD, hcut⟩ := verify_iff.1 h
+  let color : (Graph i).Coloring (Fin 2) := Coloring.mk (fun v => if v.val ∈ c.1 then 0 else 1)
+    fun {u v} huv => by
+      have := huv.2.elim (hcol _) fun h he => hcol _ h he.symm
+      by_cases hu : u.val ∈ c.1 <;> by_cases hv : v.val ∈ c.1 <;> simp_all
+  refine ⟨⟨hw, ⟨color⟩, (no_cycle_iff_separated color).2 fun x y z hxy hyz hxz => ?_, hK⟩, ?_⟩
+  · have hxy := (joined_iff hw).2 hxy
+    have hyz := (joined_iff hw).2 hyz
+    obtain ⟨side, -, hs⟩ := hcut _ (joined_endpoints hxy).1 _ (joined_endpoints hxy).2 _
+      (joined_endpoints hyz).2 hxy hyz (Fin.val_ne_of_ne hxz)
+    exact not_reachable_of_cut hw hs
+  · have hcard := card_filter_mem (n := i.1) (D := c.2.1) fun v hv => by
+      obtain ⟨u, -, -, h⟩ := hD v hv
+      exact lt_of_endpoint hw (joined_endpoints h).2
+    have hsum := Finset.card_add_card_compl (Finset.univ.filter fun v : Fin i.1 => v.val ∈ c.2.1)
+    rw [Fintype.card_fin] at hsum
+    refine ⟨(Finset.univ.filter fun v : Fin i.1 => v.val ∈ c.2.1)ᶜ, by omega,
+      fun v => (em (v.val ∈ c.2.1)).symm.imp (by simp) fun hv => ?_⟩
+    obtain ⟨u, hu, hu', h⟩ := hD _ hv
+    exact ⟨⟨u, lt_of_endpoint hw hu⟩, by simpa, (joined_iff hw).1 h⟩
 
-private theorem certificate_sound {i : DominatingSetInstance} {w : Certificate}
-    (h : certificateCheck.accepts (i, w)) : WellFormed i ∧ DominatingSetFeasible i := by
-  obtain ⟨hcol, hp, hl, hk, hnd, hd, hch⟩ := (certificate_spec i w).1 h
-  obtain ⟨hw, ⟨c⟩⟩ := GraphColoring.Verification.sound hcol
-  exact ⟨⟨hw, ⟨c⟩, chordality_of_cuts hw c hch, hp⟩,
-    feasible_of_omissions hw hd hnd (hl ▸ hk)⟩
+/-! ### Completeness -/
 
-private def activeVertices (i : DominatingSetInstance) : Finset (Fin i.1) :=
-  Finset.univ.filter fun v => v.val ∈ endpoints i.2.1
-
-private theorem mem_activeVertices {i : DominatingSetInstance} (v : Fin i.1) :
-    v ∈ activeVertices i ↔ v.val ∈ endpoints i.2.1 := by
-  simp [activeVertices]
-
-private theorem active_card (i : DominatingSetInstance) :
-    (activeVertices i).card ≤ 2 * i.2.1.length := by
-  have sub : (activeVertices i).image Fin.val ⊆ (endpoints i.2.1).toFinset := by
-    intro a ha
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp ha
-    exact List.mem_toFinset.mpr ((mem_activeVertices v).mp hv)
-  have le := (Finset.card_le_card sub).trans (List.toFinset_card_le _)
-  rw [Finset.card_image_of_injective _ Fin.val_injective] at le
-  simpa [endpoints, List.length_flatMap, List.map_const', List.sum_replicate, Nat.mul_comm] using le
-
-private noncomputable def omissions {i : DominatingSetInstance} (S : Finset (Fin i.1)) : List ℕ :=
-  Sᶜ.toList.map Fin.val
-
-private theorem mem_omissions {i : DominatingSetInstance} (S : Finset (Fin i.1)) (v : Fin i.1) :
-    v.val ∈ omissions S ↔ v ∉ S := by
-  simp [omissions, Fin.val_injective.eq_iff]
-
-private theorem omissions_ok {i : DominatingSetInstance} {S : Finset (Fin i.1)}
-    (hd : ∀ v : Fin i.1, v ∈ S ∨ ∃ u ∈ S, (Graph i).Adj u v) :
-    domOK i (omissions S) ∧ Sᶜ ⊆ activeVertices i := by
-  constructor
-  · intro v hv
-    obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hv
-    obtain ⟨u, hu, ha⟩ := (hd w).resolve_left (by simpa using hw)
-    refine ⟨w.isLt, ?_⟩
-    have hkeep : u.val ∉ omissions S := fun hh => (mem_omissions S u).mp hh hu
-    rcases ha.2 with he | he
-    · exact ⟨_, he, Or.inl ⟨rfl, hkeep⟩⟩
-    · exact ⟨_, he, Or.inr ⟨rfl, hkeep⟩⟩
-  · intro v hv
-    obtain ⟨u, _, ha⟩ := (hd v).resolve_left (Finset.mem_compl.mp hv)
-    exact (mem_activeVertices v).mpr (adj_endpoint ha.symm)
-
-private noncomputable def sideOf (i : DominatingSetInstance) (x y z : Fin i.1) : List ℕ :=
-  open Classical in
-  (((activeVertices i).filter ((remaining (Graph i) x y z).Reachable x)).toList.map Fin.val)
-
-private theorem mem_sideOf {i : DominatingSetInstance} (x y z v : Fin i.1)
-    (hv : v.val ∈ endpoints i.2.1) :
-    v.val ∈ sideOf i x y z ↔ (remaining (Graph i) x y z).Reachable x v := by
+private theorem exists_cut {i : DominatingSetInstance} (hw : WellFormed i) (x y z : ℕ) :
+    ∃ side : List ℕ, side.Sublist (endpoints i.2.1) ∧ (joined i.2.1 x y = true →
+      joined i.2.1 y z = true → x ≠ z → cutOK i.2.1 x y z side = true) := by
   classical
-  simp [sideOf, Fin.val_injective.eq_iff, mem_activeVertices, hv]
+  by_cases h : joined i.2.1 x y = true ∧ joined i.2.1 y z = true ∧ x ≠ z
+  swap
+  · exact ⟨[], List.nil_sublist _, fun h₁ h₂ h₃ => absurd ⟨h₁, h₂, h₃⟩ h⟩
+  obtain ⟨hxy, hyz, hxz⟩ := h
+  have hlt {v : ℕ} (hv : v ∈ endpoints i.2.1) := lt_of_endpoint hw.1 hv
+  have hx := (joined_endpoints hxy).1
+  have hz := (joined_endpoints hyz).2
+  lift x to Fin i.1 using hlt hx
+  lift y to Fin i.1 using hlt (joined_endpoints hxy).2
+  lift z to Fin i.1 using hlt hz
+  obtain ⟨⟨c⟩, hch, -⟩ := hw.2
+  have hn := (no_cycle_iff_separated c).1 hch x y z ((joined_iff hw.1).1 hxy)
+    ((joined_iff hw.1).1 hyz) (fun h => hxz (congrArg _ h))
+  let H := remaining (Graph i) x y z
+  have hside {v : Fin i.1} (hv : v.val ∈ endpoints i.2.1) :
+      v.val ∈ (endpoints i.2.1).filter (fun v => ∃ h : v < i.1, H.Reachable x ⟨v, h⟩) ↔
+        H.Reachable x v := by simp [hv]
+  refine ⟨_, List.filter_sublist, fun _ _ _ => cutOK_iff.2
+    ⟨⟨(hside hx).2 .rfl, fun h => hn ((hside hz).1 h)⟩, fun ⟨u, v⟩ he hu hv => ?_⟩⟩
+  lift u to Fin i.1 using (hw.1.2 _ he).1
+  lift v to Fin i.1 using (hw.1.2 _ he).2.1
+  have adj : H.Adj u v :=
+    ⟨adj_of_mem hw.1 he, (allowedNum_iff hw.1).1 hu, (allowedNum_iff hw.1).1 hv⟩
+  exact (hside (mem_endpoints he).1).trans (.trans ⟨fun h => h.trans adj.reachable,
+    fun h => h.trans adj.symm.reachable⟩ (hside (mem_endpoints he).2).symm)
 
-private theorem sideOf_ok {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i)
-    {x y z : Fin i.1} (hxy : (Graph i).Adj x y) (hyz : (Graph i).Adj y z)
-    (hn : ¬ (remaining (Graph i) x y z).Reachable x z) :
-    cutOK i.2.1 x.val y.val z.val (sideOf i x y z) := by
-  refine ⟨⟨(mem_sideOf x y z x (adj_endpoint hxy)).mpr Reachable.rfl,
-    fun h => hn ((mem_sideOf x y z z (adj_endpoint hyz.symm)).mp h)⟩, ?_⟩
-  intro e he ha
-  let u : Fin i.1 := ⟨e.1, (hw.2 e he).1⟩
-  let v : Fin i.1 := ⟨e.2, (hw.2 e he).2.1⟩
-  have adj : (remaining (Graph i) x y z).Adj u v :=
-    ⟨(adj_iff hw u v).mpr (Or.inl he), (allowed_iff hw x y z u).mpr ha.1,
-      (allowed_iff hw x y z v).mpr ha.2⟩
-  rw [mem_sideOf x y z u (left_endpoint he), mem_sideOf x y z v (right_endpoint he)]
-  exact ⟨fun h => h.trans adj.reachable, fun h => h.trans adj.symm.reachable⟩
-
-private noncomputable def cutsFor (i : DominatingSetInstance) : List Cut :=
-  let vs := (activeVertices i).toList
-  vs.flatMap fun x => vs.flatMap fun y => vs.map fun z =>
-    (x.val, y.val, z.val, sideOf i x y z)
-
-private theorem cutsFor_ok {i : DominatingSetInstance}
-    (hw : DominatingSet.WellFormed i) (c : (Graph i).Coloring (Fin 2))
-    (hch : ∀ k, 6 ≤ k → ¬ (cycleGraph k).IsIndContained (Graph i)) :
-    coversPaths i.2.1 (cutsFor i) := by
-  intro a ha b hb d hd ⟨⟨hab, hbd⟩, had⟩
-  let x : Fin i.1 := ⟨a, bounds_of_endpoint hw ha⟩
-  let y : Fin i.1 := ⟨b, bounds_of_endpoint hw hb⟩
-  let z : Fin i.1 := ⟨d, bounds_of_endpoint hw hd⟩
-  have hxy := (adj_iff hw x y).mpr hab
-  have hyz := (adj_iff hw y z).mpr hbd
-  have hn := (no_cycle_iff_separated c).mp hch x y z hxy hyz (fun h => had (congrArg Fin.val h))
-  refine ⟨(a, b, d, sideOf i x y z), ?_, rfl, rfl, rfl, sideOf_ok hw hxy hyz hn⟩
-  unfold cutsFor
-  exact List.mem_flatMap.mpr ⟨x, Finset.mem_toList.mpr ((mem_activeVertices x).mpr ha),
-    List.mem_flatMap.mpr ⟨y, Finset.mem_toList.mpr ((mem_activeVertices y).mpr hb),
-      List.mem_map.mpr ⟨z, Finset.mem_toList.mpr ((mem_activeVertices z).mpr hd), rfl⟩⟩⟩
-
-private theorem pair_length {B C : Type} [BitstringEncoding B] [BitstringEncoding C]
-    (b : B) (c : C) : (bitEncode (b, c)).length =
-      2 * (bitEncode b).length + 1 + (bitEncode c).length := by
-  change (delimit (bitEncode b) ++ bitEncode c).length = _
-  rw [List.length_append, length_delimit]
-
-private theorem list_length_bound {B : Type} [BitstringEncoding B]
-    (xs : List B) (k : ℕ) (h : ∀ x ∈ xs, (bitEncode x).length ≤ k) :
-    (bitEncode xs).length ≤ xs.length * (2 * k + 1) := by
-  induction xs with
-  | nil => exact Nat.zero_le _
-  | cons x xs ih =>
-    change (delimit (bitEncode x) ++ bitEncode xs).length ≤ (xs.length + 1) * (2 * k + 1)
-    rw [List.length_append, length_delimit, Nat.add_mul]
-    have h₁ := h x List.mem_cons_self
-    have h₂ := ih fun y hy => h y (List.mem_cons_of_mem _ hy)
+private theorem length_encode_endpoints_le (es : List Edge) :
+    (bitEncode (endpoints es)).length ≤ (bitEncode es).length := by
+  induction es with
+  | nil => rfl
+  | cons e es ih =>
+    simp only [endpoints, List.flatMap_cons, List.cons_append, List.nil_append,
+      length_bitEncode_cons, length_bitEncode_prod] at ih ⊢
     omega
 
-private theorem flatMap_length_bound {B C : Type} (xs : List B) (f : B → List C)
-    (k : ℕ) (h : ∀ x ∈ xs, (f x).length ≤ k) :
-    (xs.flatMap f).length ≤ xs.length * k := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-    simp only [List.flatMap_cons, List.length_append, List.length_cons, Nat.add_mul, Nat.one_mul]
-    simpa only [Nat.add_comm k] using
-      Nat.add_le_add (h x List.mem_cons_self) (ih fun y hy => h y (List.mem_cons_of_mem _ hy))
-
-private theorem cutLengths (i : DominatingSetInstance) (L : ℕ) (hL : 1 ≤ L)
-    (hv : (activeVertices i).card ≤ 2 * L) (hn : i.1.size ≤ L) :
-    (bitEncode (cutsFor i)).length ≤ 248 * L ^ 5 := by
-  let vs := (activeVertices i).toList
-  have len (x y z : Fin i.1) : (sideOf i x y z).length ≤ 2 * L := by
-    classical
-    simp only [sideOf, List.length_map, Finset.length_toList]
-    exact Finset.card_filter_le _ _ |>.trans hv
-  have bits (v : Fin i.1) : v.val.size ≤ L := (Nat.size_le_size v.isLt.le).trans hn
-  have sideBits (x y z : Fin i.1) : (bitEncode (sideOf i x y z)).length ≤ 6 * L ^ 2 := by
-    have h := list_nat_encode_length_le (sideOf i x y z) L fun w hw => by
-      unfold sideOf at hw
-      obtain ⟨v, _, rfl⟩ := List.mem_map.mp hw
-      exact bits v
-    refine h.trans ((Nat.mul_le_mul_right _ (len x y z)).trans ?_)
-    nlinarith
-  have oneCut (x y z : Fin i.1) :
-      (bitEncode (x.val, y.val, z.val, sideOf i x y z)).length ≤ 15 * L ^ 2 := by
-    rw [pair_length, pair_length, pair_length]
-    simp only [BinaryNatEncoding.length_bitEncode]
-    nlinarith [bits x, bits y, bits z, sideBits x y z, Nat.le_mul_self L]
-  have hl : vs.length ≤ 2 * L := by simpa [vs]
-  have num : (cutsFor i).length ≤ (2 * L) ^ 3 := by
-    unfold cutsFor
-    calc
-      _ ≤ vs.length * (2 * L * (2 * L)) := by
-        apply flatMap_length_bound
-        intro x _
-        refine (flatMap_length_bound vs _ (2 * L) (fun y _ => ?_)).trans
-          (Nat.mul_le_mul_right _ hl)
-        simpa only [List.length_map] using hl
-      _ ≤ (2 * L) * (2 * L * (2 * L)) := Nat.mul_le_mul_right _ hl
-      _ = (2 * L) ^ 3 := by ring
-  have hc : ∀ t ∈ cutsFor i, (bitEncode t).length ≤ 15 * L ^ 2 := by
-    intro t ht
-    unfold cutsFor at ht
-    obtain ⟨x, _, ht⟩ := List.mem_flatMap.mp ht
-    obtain ⟨y, _, ht⟩ := List.mem_flatMap.mp ht
-    obtain ⟨z, _, rfl⟩ := List.mem_map.mp ht
-    exact oneCut x y z
-  refine (list_length_bound _ _ hc).trans ((Nat.mul_le_mul_right _ num).trans ?_)
-  calc
-    (2 * L) ^ 3 * (2 * (15 * L ^ 2) + 1) ≤ (2 * L) ^ 3 * (31 * L ^ 2) := by
-      apply Nat.mul_le_mul_left
-      nlinarith [Nat.le_mul_self L]
-    _ = 248 * L ^ 5 := by ring
-
-private noncomputable def witnessBound : Polynomial ℕ := Polynomial.C 512 * (Polynomial.X + 1)^5
-
-private theorem certificate_complete {x : Bits} {i : DominatingSetInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hf : DominatingSetFeasible i) :
-    ∃ w : Certificate, (bitEncode w).length ≤ witnessBound.eval x.length ∧
-      certificateCheck.accepts (i, w) := by
+/-- A well-formed feasible instance of encoded length `N` has an accepted certificate of encoded
+length at most `2 N ^ 4 + N ^ 3 + 4 N + 2`. -/
+private theorem complete {i : DominatingSetInstance} (hw : WellFormed i)
+    (hf : DominatingSetFeasible i) : ∃ c : Certificate, verify (i, c) = true ∧
+      (bitEncode c).length ≤ 2 * (bitEncode i).length ^ 4 + (bitEncode i).length ^ 3 +
+        4 * (bitEncode i).length + 2 := by
+  classical
   obtain ⟨S, hS, hdom⟩ := hf
-  obtain ⟨hformat, ⟨c⟩, hch, hp⟩ := hw
-  obtain ⟨cs, hcs, hcl, hvalues⟩ :=
-    GraphColoring.Verification.complete (n := i.1) (K := 2) hformat ⟨c⟩
-  let D := omissions S
-  let L := x.length + 1
-  have hL : 1 ≤ L := by omega
-  have hE : i.2.1.length ≤ L := by
-    have h := decoded_middle_list_length_le (show bitDecode x = some (i.1, i.2.1, i.2.2) from hx)
+  have hlt {v : ℕ} (hv : v ∈ endpoints i.2.1) := lt_of_endpoint hw.1 hv
+  obtain ⟨color⟩ := hw.2.1
+  choose side hsub hside using exists_cut hw
+  let E := endpoints i.2.1
+  let A := E.filter fun v => ∃ h : v < i.1, color ⟨v, h⟩ = 0
+  let D := E.filter fun v => ∃ h : v < i.1, ⟨v, h⟩ ∉ S
+  let cuts := (E ×ˢ E ×ˢ E).map fun t => side t.1 t.2.1 t.2.2
+  have hmemD (v : Fin i.1) : v.val ∈ D ↔ v ∉ S := by
+    simp only [D, List.mem_filter, decide_eq_true_eq, Fin.eta, v.isLt, exists_true_left,
+      and_iff_right_iff_imp]
+    intro hv
+    obtain ⟨u, -, h⟩ := (hdom v).resolve_left hv
+    exact (joined_endpoints ((joined_iff hw.1).2 h)).2
+  refine ⟨(A, D, cuts), verify_iff.2 ⟨hw.1, fun ⟨u, v⟩ he => ?_, hw.2.2.2, ?_, fun v hv => ?_,
+    fun x hx y hy z hz hxy hyz hxz => ⟨side x y z, List.mem_map.2 ⟨(x, y, z), ?_, rfl⟩,
+      hside x y z hxy hyz hxz⟩⟩, ?_⟩
+  · lift u to Fin i.1 using (hw.1.2 _ he).1
+    lift v to Fin i.1 using (hw.1.2 _ he).2.1
+    have hne := color.valid (adj_of_mem hw.1 he)
+    simp only [A, E, List.mem_filter, mem_endpoints he, decide_eq_true_eq, Fin.eta, Fin.is_lt,
+      exists_true_left, true_and]
     omega
-  have hA : (activeVertices i).card ≤ 2 * L := (active_card i).trans (Nat.mul_le_mul_left 2 hE)
-  have hbits : i.1.size ≤ L := by
-    have hh := Cslib.Complexity.FramedCNF.length_normalizeNat_le (firstFrame x)
-    have hn : decodeNat (firstFrame x) = i.1 := Option.some.inj (decode_pair_fields hx).1
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, hn,
-      BinaryNatEncoding.length_encodeNat] at hh
-    have := length_frames x
+  · rw [← card_filter_mem fun v hv => hlt (List.mem_of_mem_filter hv)]
+    have hsum := S.card_add_card_compl
+    rw [Fintype.card_fin] at hsum
+    have : (Finset.univ.filter fun v : Fin i.1 => v.val ∈ D) = Sᶜ := by ext v; simp [hmemD]
+    rw [this]
     omega
-  have hdl : D.length = Sᶜ.card := by simp [D, omissions]
-  obtain ⟨hD, hsub⟩ := omissions_ok hdom
-  have hDlen : D.length ≤ 2 * L := by
-    rw [hdl]
-    exact (Finset.card_le_card hsub).trans hA
-  refine ⟨(cs, D, D.length, cutsFor i), ?_, (certificate_spec _ _).mpr ?_⟩
-  · have hcols : (bitEncode cs).length ≤ 15 * L ^ 2 := by
-      have h := GraphColoring.Verification.witness_length_le _ _ hvalues
-      rw [hcl] at h
-      have hb : 6 * (2 * i.2.1.length) + 3 ≤ 15 * L := by omega
-      refine h.trans ((Nat.mul_le_mul hE hb).trans ?_)
-      ring_nf
-      rfl
-    have hverts : (bitEncode D).length ≤ 6 * L ^ 2 := by
-      have hh := list_nat_encode_length_le D L (fun v hv =>
-        (Nat.size_le_size (hD v hv).1.le).trans hbits)
-      exact hh.trans ((Nat.mul_le_mul_right _ hDlen).trans (by nlinarith))
-    have hcount : (bitEncode D.length).length ≤ 2 * L := by
-      rw [BinaryNatEncoding.length_bitEncode]
-      exact (Nat.size_le.mpr Nat.lt_two_pow_self).trans hDlen
-    have hcuts := cutLengths i L hL hA hbits
-    have hmono : L ^ 2 ≤ L ^ 5 := Nat.pow_le_pow_right hL (by decide)
-    have hlin : L ≤ L ^ 5 := by simpa using Nat.pow_le_pow_right hL (show 1 ≤ 5 by decide)
-    rw [pair_length, pair_length, pair_length]
-    simp only [witnessBound, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-      Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-    change _ ≤ 512 * L ^ 5
+  · lift v to Fin i.1 using hlt (List.mem_of_mem_filter hv)
+    obtain ⟨u, hu, h⟩ := (hdom v).resolve_left ((hmemD v).1 hv)
+    have h := (joined_iff hw.1).2 h
+    exact ⟨u, (joined_endpoints h).1, fun h => (hmemD u).1 h hu, h⟩
+  · simp [E, hx, hy, hz]
+  · have hN : (bitEncode E).length ≤ (bitEncode i).length := by
+      have : (bitEncode E).length ≤ _ := length_encode_endpoints_le i.2.1
+      simp only [length_bitEncode_prod i, length_bitEncode_prod i.2]
+      omega
+    generalize (bitEncode i).length = N at hN ⊢
+    have hA : (bitEncode A).length ≤ _ := length_bitEncode_sublist List.filter_sublist
+    have hD : (bitEncode D).length ≤ _ := length_bitEncode_sublist List.filter_sublist
+    have hE := (length_le_length_bitEncode E).trans hN
+    have hC : (bitEncode cuts).length ≤ N * (N * N) * (2 * N + 1) := by
+      refine (length_bitEncode_list_le (m := N) fun s hs => ?_).trans
+        (Nat.mul_le_mul_right _ ?_)
+      · obtain ⟨t, -, rfl⟩ := List.mem_map.1 hs
+        exact (length_bitEncode_sublist (hsub _ _ _)).trans hN
+      · simp only [cuts, List.length_map, List.length_product]
+        gcongr
+    rw [length_bitEncode_prod, length_bitEncode_prod]
+    dsimp only
+    ring_nf at hC ⊢
     omega
-  · have hc := S.card_compl_add_card
-    rw [Fintype.card_fin, ← hdl] at hc
-    have hk : i.1 ≤ i.2.2 + D.length := by omega
-    exact ⟨hcs, hp, rfl, hk,
-      List.Nodup.map Fin.val_injective (Finset.nodup_toList _), hD, cutsFor_ok hformat c hch⟩
 
 /-- **DOMINATING SET on chordal bipartite graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem dominatingSetChordalBipartite_mem_NP :
     dominatingSetChordalBipartiteDec ∈ Cslib.Complexity.NP := by
-  refine ⟨witnessBound, verify, polyVerify, fun x => ?_⟩
-  simp only [dominatingSetChordalBipartiteDec]
-  cases hx : bitDecode (α := DominatingSetInstance) x with
-  | none =>
-    simp only [Bool.false_eq_true, false_iff, not_exists, not_and]
-    intro w _
-    unfold verify
-    simp [decode_packed, hx]
-  | some i =>
-    simp only [decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨w, hsize, hc⟩ := certificate_complete hx hw hf
-      have hd : bitDecode (α := Data) (delimit x ++ bitEncode w) = some (i, w) := by
-        simp [decode_packed, hx, bitDecode_bitEncode]
-      exact ⟨bitEncode w, hsize, by simpa [verify, hd] using (certificateCheck.spec hd).mpr hc⟩
-    · rintro ⟨w, _, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none =>
-        simp [verify, decode_packed, hx, hw] at hv
-      | some c =>
-        have hd : bitDecode (α := Data) (delimit x ++ w) = some (i, c) := by
-          simp [decode_packed, hx, hw]
-        exact certificate_sound ((certificateCheck.spec hd).mp (by simpa [verify, hd] using hv))
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ DominatingSetFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn cn)) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn dn)) dn))
+    (polyCanonical_prod (polyCanonical_list cn) (polyCanonical_prod (polyCanonical_list cn)
+      (polyCanonical_list (polyCanonical_list cn))))
+    (polyDecodable_prod (polyDecodable_list dn) (polyDecodable_prod (polyDecodable_list dn)
+      (polyDecodable_list (polyDecodable_list dn))))
+    (fun x => ?_) polyVerify (fun _ _ => sound) (2 * .X ^ 4 + .X ^ 3 + 4 * .X + 2) fun i h => ?_
+  · unfold dominatingSetChordalBipartiteDec
+    cases bitDecode (α := DominatingSetInstance) x <;> simp
+  · simpa using complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetChordalBipartite
