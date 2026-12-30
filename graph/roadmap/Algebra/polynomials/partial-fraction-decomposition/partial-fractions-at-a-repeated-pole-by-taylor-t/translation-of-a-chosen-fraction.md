@@ -19,12 +19,16 @@ The chosen factor is translated along with the rational function. The shift back
 
 ## Proof depends on
 
-- [Polynomial shift](../../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift.md)
+- [Splitting a fraction over two monic factors](../splitting-a-fraction-over-two-monic-factors.md): divide each factor by its leading coefficient and scale the dividend by the reciprocal of their product.
+- [Uniqueness of partial fractions over two monic factors](../uniqueness-for-two-monic-factors.md): with $D_1=aA$ and $E=cB$ for monic $A,B$, compare the numerators $U/a$ and $V/c$ over $A$ and $B$.
+- [Taylor shift of a polynomial equals composition with translation](../../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift-eq-taylor.md).
+- [A Taylor shift preserves polynomial degree](../../univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/degree-of-a-taylor-shift.md): both strict degree bounds survive translation, including when a numerator is zero.
+- [The inverse of a Taylor shift](../../univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/inverse-of-a-taylor-shift.md): the inverse substitution also acts on fractions, since nonzero denominators stay nonzero.
 - [Bézout’s identity for a greatest common divisor](../../../../RingTheory/factorization-domains/euclidean-domains/bezout.md), for preservation of coprimality under the substitution.
 
 ## Expansion
 
-Use the uniqueness of the decomposition for two prescribed coprime factors, as stated in Xin, Lemma 2-4.4 (p. 74), existence and uniqueness of the expansion over $K$ for pairwise coprime factors. Formalize Xin’s translation and inverse translation from Lemma 2-4.9 (pp. 78–79), including preservation of properness.
+Check the two-factor specialization of Xin, Lemma 2-4.4 (p. 74), with nonmonic factors and zero numerators. Formalize Xin’s translation and inverse translation from Lemma 2-4.9 (pp. 78–79), including preservation of properness.
 
 ## Sources
 

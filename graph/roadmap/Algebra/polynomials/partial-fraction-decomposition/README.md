@@ -17,6 +17,11 @@
 
 The two field-specific results above find suitable factors for a rational function. The results below instead start with specified monic factors and recover numerators of degree less than their respective factors. The algebra-valued formula uses inverses of those factors in the target.
 
+## Two prescribed monic factors
+
+- [Splitting a fraction over two monic factors](splitting-a-fraction-over-two-monic-factors.md)
+- [Uniqueness of partial fractions over two monic factors](uniqueness-for-two-monic-factors.md)
+
 ## After inverting the factors
 
 - [Partial fractions in an algebra where the factors are invertible](partial-fractions-in-an-algebra.md)
