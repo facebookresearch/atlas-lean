@@ -22,6 +22,7 @@ The intervals of a linear order are the pairs $\langle x, y\rangle$ with $x \le 
 - [The triples-to-cells function of a Turing machine](triples-to-cells-function.md)
 - [The triples-to-cells function determines the computation](triples-to-cells-function-determines-the-computation.md)
 - [The up-neighbour properties determine the enumeration of the octant grid](up-neighbours-determine-the-octant-enumeration.md)
+- [Removing boxes and conjunctions under modal operators from Horn formulas with fresh variables](removing-boxes-from-horn-formulas-with-fresh-variables.md), usable only once its two converse hypotheses are checked for every boxed label of the formulas; they fail for some semantics, so the extension to every semantics is still open
 
 ## Expansion
 
@@ -32,7 +33,7 @@ The source proves this in the proof of its Theorem 4.3 (i), first for the irrefl
 3. The formula $\varphi^r_{\mathit{enum}}$ of (57), which forces an infinite sequence of unit squares (Claim 4.11), and Claim 4.12 for orders with an infinite ascending chain unbounded above (pp. 27–28).
 4. The grid formula $\varphi^r_{\mathit{grid}}$, obtained from the formulas (31)–(40) (pp. 23–24) as described on p. 28, and the placement of its variables on the squares forced by $\varphi^r_{\mathit{enum}} \wedge \varphi^r_{\mathit{grid}}$, the analogue for squares of Claim 4.8 (pp. 24, 28), which rests on [The up-neighbour properties determine the enumeration of the octant grid](up-neighbours-determine-the-octant-enumeration.md).
 5. The formula $\Psi^r_{\mathcal A}$, with the clauses (41)–(46) (p. 25), whose transition clauses (45) use the [triples-to-cells function](triples-to-cells-function.md), and the formulas $\mathit{fill}[x]$ for the cell contents $x$ (p. 28); property 1 of this page from Claim 4.13 and [The triples-to-cells function determines the computation](triples-to-cells-function-determines-the-computation.md); property 2 from the model of Fig. 10 (p. 24), the construction in the proof of Claim 4.12 (p. 28) and the valuation (47) (p. 25), as the source indicates on p. 28.
-6. The translation of the abbreviations of §2 (p. 7), which put boxes on the right of clauses and conjunctions under diamonds, into formulas without box operators, with fresh variables; and the computability of the map $\mathcal A \mapsto \Psi^r_{\mathcal A}$.
+6. The translation of the abbreviations of §2 (p. 7), which put boxes on the right of clauses and conjunctions under diamonds, into formulas without box operators. A [general translation with fresh variables](removing-boxes-from-horn-formulas-with-fresh-variables.md) has a page. For a box $[R]$ it needs that $\bar R$ is the converse of $R$, which [fails for some semantics](converses-of-the-interval-relations.md): when $R$ and $\bar R$ have different tests, and for $A$ and $\bar A$ unless both have the weak tests. Since this page is about every semantics, compare the boxes in the formulas of items 1 to 5 with these conditions. The computability of the map $\mathcal A \mapsto \Psi^r_{\mathcal A}$ remains, too.
 
 ## Sources
 

@@ -9,6 +9,8 @@ The Halpern–Shoham logic of Allen's interval relations and its Horn fragments,
 - [The triples-to-cells function of a Turing machine](triples-to-cells-function.md)
 - [The triples-to-cells function determines the computation](triples-to-cells-function-determines-the-computation.md)
 - [The up-neighbour properties determine the enumeration of the octant grid](up-neighbours-determine-the-octant-enumeration.md)
+- [When the barred interval relation is the converse of an interval relation](converses-of-the-interval-relations.md)
+- [Removing boxes and conjunctions under modal operators from Horn formulas with fresh variables](removing-boxes-from-horn-formulas-with-fresh-variables.md)
 - [Halting of Turing machines with a left-end marker from the empty tape is undecidable](halting-from-the-empty-tape-is-undecidable.md)
 - [Non-halting reduces to diamond Horn satisfiability over orders with an ascending chain unbounded above](non-halting-reduces-to-diamond-horn-satisfiability.md)
 - [Non-halting reduces to diamond Horn satisfiability over orders with a descending chain unbounded below](non-halting-reduces-to-satisfiability-over-descending-chains.md)
