@@ -245,118 +245,20 @@ lemma radiatorRate_nonpos_at_max {C Krad Q Tmax : ℝ} (hC : 0 < C)
   unfold radiatorRate
   exact div_nonpos_of_nonpos_of_nonneg h (le_of_lt hC)
 
-private lemma exists_last_time_le {f : ℝ → ℝ} {B t : ℝ} (ht : 0 ≤ t)
-    (hB0 : f 0 ≤ B) (hcont : ∀ x ∈ Set.Icc 0 t, ContinuousWithinAt f (Set.Ici 0) x) :
-    ∃ s0 ∈ Set.Icc 0 t, f s0 ≤ B ∧ (∀ u ∈ Set.Icc 0 t, s0 < u → B < f u) ∧
-    (s0 < t → f s0 = B) := by
-  set G : Set ℝ := {s | s ∈ Set.Icc 0 t ∧ f s ≤ B} with hG
-  have memG : ∀ {s}, s ∈ G ↔ s ∈ Set.Icc 0 t ∧ f s ≤ B := fun {s} => Iff.rfl
-  have h0mem : 0 ∈ G := memG.mpr ⟨⟨le_refl 0, ht⟩, hB0⟩
-  have hne : G.Nonempty := ⟨0, h0mem⟩
-  have hbdd : BddAbove G := ⟨t, fun s hs => ((memG.mp hs).1).2⟩
-  set s0 : ℝ := sSup G with hs0
-  have hs0lo : 0 ≤ s0 := le_csSup hbdd h0mem
-  have hs0hi : s0 ≤ t := csSup_le hne (fun s hs => ((memG.mp hs).1).2)
-  have hs0mem : s0 ∈ Set.Icc 0 t := ⟨hs0lo, hs0hi⟩
-  have hle : f s0 ≤ B := by
-    by_cases hmem : s0 ∈ G
-    · exact (memG.mp hmem).2
-    · have hs0pos : 0 < s0 := by
-        have hne0 : s0 ≠ 0 := by
-          intro hcon
-          rw [hcon] at hmem
-          exact hmem h0mem
-        exact lt_of_le_of_ne hs0lo (Ne.symm hne0)
-      have hcat : ContinuousAt f s0 :=
-        (hcont s0 hs0mem).continuousAt (Ici_mem_nhds hs0pos)
-      by_contra hcon
-      have hcon' : B < f s0 := lt_of_not_ge hcon
-      have hev : ∀ᶠ y in nhds s0, B < f y := hcat.eventually (eventually_gt_nhds hcon')
-      obtain ⟨ε, hεpos, hε⟩ := Metric.eventually_nhds_iff_ball.mp hev
-      have hGb : ∃ b ∈ G, s0 - ε / 2 < b := by
-        by_contra hcon2
-        have hle2 : ∀ b ∈ G, b ≤ s0 - ε / 2 := by
-          intro b hb
-          by_contra hlt2
-          have hlt2' : s0 - ε / 2 < b := lt_of_not_ge hlt2
-          exact hcon2 ⟨b, hb, hlt2'⟩
-        have hle3 := csSup_le hne hle2
-        linarith
-      obtain ⟨b, hbG, hbb⟩ := hGb
-      have hb_le : b ≤ s0 := le_csSup hbdd hbG
-      have hb_ball : b ∈ Metric.ball s0 ε := by
-        rw [Metric.mem_ball, Real.dist_eq,
-          abs_of_nonpos (sub_nonpos.mpr hb_le)]
-        linarith [hbb, hεpos]
-      have hBlt := hε b hb_ball
-      have hBle := (memG.mp hbG).2
-      linarith
-  have hgt : ∀ u ∈ Set.Icc 0 t, s0 < u → B < f u := by
-    intro u hu hlt
-    by_contra hcon
-    have hcon' : f u ≤ B := le_of_not_gt hcon
-    have huG : u ∈ G := memG.mpr ⟨hu, hcon'⟩
-    have hleu := le_csSup hbdd huG
-    linarith
-  have heq : s0 < t → f s0 = B := by
-    intro hlt
-    apply le_antisymm hle
-    by_contra hcon
-    have hcon' : f s0 < B := lt_of_not_ge hcon
-    have hev2 : ∀ᶠ y in nhdsWithin s0 (Set.Ici 0), f y < B :=
-      (hcont s0 hs0mem).eventually (eventually_lt_nhds hcon')
-    rw [eventually_nhdsWithin_iff] at hev2
-    obtain ⟨ε, hεpos, hε2⟩ := Metric.eventually_nhds_iff_ball.mp hev2
-    set δ : ℝ := min (ε / 2) ((t - s0) / 2) with hδ
-    have hδpos : 0 < δ := lt_min (by linarith) (by linarith)
-    have hδle1 : δ ≤ ε / 2 := min_le_left _ _
-    have hδle2 : δ ≤ (t - s0) / 2 := min_le_right _ _
-    have hvball : s0 + δ ∈ Metric.ball s0 ε := by
-      rw [Metric.mem_ball, Real.dist_eq]
-      have hring : (s0 + δ) - s0 = δ := by ring
-      rw [hring, abs_of_pos hδpos]
-      linarith
-    have hvIci : s0 + δ ∈ Set.Ici 0 :=
-      le_trans hs0lo (le_add_of_nonneg_right (le_of_lt hδpos))
-    have hvIcc : s0 + δ ∈ Set.Icc 0 t := by
-      refine ⟨?_, ?_⟩
-      · exact le_trans hs0lo (le_add_of_nonneg_right (le_of_lt hδpos))
-      · linarith [hδle2, hs0hi]
-    have hfvB := hε2 (s0 + δ) hvball hvIci
-    have hBfv := hgt (s0 + δ) hvIcc (by linarith : s0 < s0 + δ)
-    linarith
-  exact ⟨s0, hs0mem, hle, hgt, heq⟩
-
-private lemma exists_last_time_ge {T : ℝ → ℝ} {B t : ℝ} (ht : 0 ≤ t)
-    (hB0 : B ≤ T 0) (hcont : ∀ x ∈ Set.Icc 0 t, ContinuousWithinAt T (Set.Ici 0) x) :
-    ∃ s0 ∈ Set.Icc 0 t, B ≤ T s0 ∧ (∀ u ∈ Set.Icc 0 t, s0 < u → T u < B) ∧
-    (s0 < t → T s0 = B) := by
-  have hcont' : ∀ x ∈ Set.Icc 0 t, ContinuousWithinAt (-T) (Set.Ici 0) x :=
-    fun x hx => (hcont x hx).neg
-  have hB0' : (-T) 0 ≤ -B := by
-    show -(T 0) ≤ -B
-    exact neg_le_neg hB0
-  obtain ⟨s0, hs0mem, hs0le, hs0gt, hs0eq⟩ :=
-    exists_last_time_le ht hB0' hcont'
-  refine ⟨s0, hs0mem, ?_, ?_, ?_⟩
-  · have hs0le' : -(T s0) ≤ -B := hs0le
-    exact neg_le_neg_iff.mp hs0le'
-  · intro u hu hlt
-    have h1 : -B < (-T) u := hs0gt u hu hlt
-    have h1' : -B < -(T u) := h1
-    exact neg_lt_neg_iff.mp h1'
-  · intro hlt
-    have h1 : (-T) s0 = -B := hs0eq hlt
-    have h1' : -(T s0) = -B := h1
-    exact neg_inj.mp h1'
-
 private lemma exists_last_downcrossing {T : ℝ → ℝ} {B t : ℝ} (ht : 0 ≤ t)
     (h0 : B ≤ T 0) (hlt : T t < B)
     (hcont : ∀ x ∈ Set.Icc 0 t, ContinuousWithinAt T (Set.Ici 0) x) :
     ∃ s ∈ Set.Ico 0 t, T s = B ∧ ∀ u ∈ Set.Icc 0 t, s < u → T u < B := by
-  obtain ⟨s, hs, hB, hafter, heq⟩ := exists_last_time_ge ht h0 hcont
+  have hc : ContinuousOn T (Set.Icc 0 t) := fun x hx => (hcont x hx).mono Set.Icc_subset_Ici_self
+  have hclosed := hc.preimage_isClosed_of_isClosed isClosed_Icc (isClosed_Ici (a := B))
+  obtain ⟨s, ⟨hs, hB⟩, hmax⟩ := (isCompact_Icc.of_isClosed_subset hclosed
+    Set.inter_subset_left).exists_isGreatest ⟨0, ⟨le_rfl, ht⟩, h0⟩
   have hst : s < t := hs.2.lt_of_ne (by rintro rfl; exact hlt.not_ge hB)
-  exact ⟨s, ⟨hs.1, hst⟩, heq hst, hafter⟩
+  obtain ⟨c, hcs, hcB⟩ := intermediate_value_Icc' hst.le
+    (hc.mono (Set.Icc_subset_Icc_left hs.1)) ⟨hlt.le, hB⟩
+  have hcs' : c = s := (hmax ⟨⟨hs.1.trans hcs.1, hcs.2⟩, hcB.ge⟩).antisymm hcs.1
+  exact ⟨s, ⟨hs.1, hst⟩, hcs' ▸ hcB, fun u hu hsu =>
+    lt_of_not_ge fun h => hsu.not_ge (hmax ⟨hu, h⟩)⟩
 
 private lemma exists_sub_eq_mul_rate {T rate : ℝ → ℝ} {a b : ℝ}
     (hT : ∀ s : ℝ, 0 ≤ s → HasDerivWithinAt T (rate s) (Set.Ici 0) s)
