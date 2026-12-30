@@ -12,7 +12,9 @@ The denominator in $\sigma(G)$ is $|G|^2$, not $\psi(C_{|G|})$.
 
 ## Depends on
 
+- [Sum of element orders](../sum-of-element-orders.md)
 - [Normalization by the square of the group order](../square-normalized-sum.md)
+- [Symmetric group](../../../automorphisms/automorphism-groups/symmetric-group.md): the group $S_3$.
 - [Nilpotent group](../../../commutators-and-engel-conditions/nilpotent-group.md)
 
 ## Proof depends on
@@ -22,13 +24,9 @@ The denominator in $\sigma(G)$ is $|G|^2$, not $\psi(C_{|G|})$.
 - [Dihedral quotient from an odd inversion factor](dihedral-quotient-from-an-odd-inversion-factor.md): a non-nilpotent group with a cyclic subgroup of index two has such a quotient.
 - [Normal quotient bound](../normal-quotient-bound.md)
 - [Sum of element orders of a dihedral group](order-sum-of-a-dihedral-group.md)
-
-## Expansion
-
-A good expansion starts by checking the statement, with its strict inequality, against Theorem 1.1(c) of the source below. With the pages listed above proved,
-only the deduction remains: $G$ is cyclic or has a cyclic subgroup of index two; it is nilpotent in the first case, and in the second a dihedral quotient of a
-group that is not nilpotent would contradict the quotient bound and the order sum.
+- [Trivial center of a dihedral group with odd rotation order](../../../characters-of-finite-groups/dihedral-group-representations/odd-center/center-odd-rotation-order.md): the center of $S_3\cong D_3$.
+- [A nontrivial nilpotent group has nontrivial centre](../../../commutators-and-engel-conditions/nilpotent-group-nontrivial-center.md)
 
 ## Sources
 
-- M. Tărnăuceanu, *Detecting structural properties of finite groups by the sum of element orders*, [arXiv:1904.03340](https://arxiv.org/abs/1904.03340), Theorem 1.1(c) (not read; unverified), for the criterion. The proof through a dihedral quotient is derived here.
+- M. Tărnăuceanu, *Detecting structural properties of finite groups by the sum of element orders*, [arXiv:1904.03340](https://arxiv.org/abs/1904.03340), Theorem 1.1(c). Published in Israel J. Math. **238** (2020), 629–637; the numbering here is that of the arXiv version.

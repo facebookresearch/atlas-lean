@@ -9,4 +9,4 @@ If the sum of the element orders of a finite group $G$ is larger than $\tfrac{13
 
 ## Sources
 
-- M. Tărnăuceanu, *Detecting structural properties of finite groups by the sum of element orders*, [arXiv:1904.03340](https://arxiv.org/abs/1904.03340), Theorem 1.1(c) (not read; unverified), for the criterion.
+- M. Tărnăuceanu, *Detecting structural properties of finite groups by the sum of element orders*, [arXiv:1904.03340](https://arxiv.org/abs/1904.03340), Theorem 1.1(c), for the criterion.
