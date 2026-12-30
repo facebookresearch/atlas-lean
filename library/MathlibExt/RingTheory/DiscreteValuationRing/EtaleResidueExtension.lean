@@ -51,53 +51,15 @@ import Mathlib.RingTheory.DiscreteValuationRing.TFAE
 import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
 import Mathlib.RingTheory.Smooth.Fiber
 import Mathlib.RingTheory.Unramified.LocalRing
+import MathlibExt.RingTheory.AdicCompletion.ModuleFinite
 import MathlibExt.RingTheory.LocalRing.Henselian
 
 universe u
 
-
-private theorem isAdicComplete_of_linearEquiv {A : Type*} [CommRing A] (I : Ideal A)
-    {M N : Type*} [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N]
-    (e : M ≃ₗ[A] N) [IsAdicComplete I M] : IsAdicComplete I N := by
-  rw [← AdicCompletion.of_bijective_iff]
-  have h : (AdicCompletion.of I N : N → AdicCompletion I N) =
-      AdicCompletion.congr I e ∘ AdicCompletion.of I M ∘ e.symm := by
-    funext x
-    simp only [Function.comp_apply, AdicCompletion.congr_apply, AdicCompletion.map_of,
-      LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
-  rw [h]
-  exact (LinearEquiv.bijective (AdicCompletion.congr I e)).comp
-    ((AdicCompletion.of_bijective I M).comp (LinearEquiv.bijective e.symm))
-
-private theorem isAdicComplete_pi_of_fintype {A : Type*} [CommRing A] (I : Ideal A)
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (M : ι → Type*)
-    [∀ i, AddCommGroup (M i)] [∀ i, Module A (M i)] [∀ i, IsAdicComplete I (M i)] :
-    IsAdicComplete I (∀ i, M i) := by
-  rw [← AdicCompletion.of_bijective_iff]
-  have h : (AdicCompletion.piEquivOfFintype I M : _ → _) ∘
-      AdicCompletion.of I (∀ i, M i) = Pi.map fun i => AdicCompletion.of I (M i) := by
-    funext x j
-    simp [AdicCompletion.pi, AdicCompletion.map_of]
-  have hb : Function.Bijective ((AdicCompletion.piEquivOfFintype I M : _ → _) ∘
-      AdicCompletion.of I (∀ i, M i)) := by
-    rw [h]
-    exact Function.Bijective.piMap fun i => AdicCompletion.of_bijective I (M i)
-  exact (Function.Bijective.of_comp_iff'
-    (LinearEquiv.bijective (AdicCompletion.piEquivOfFintype I M)) _).1 hb
-
-private theorem isAdicComplete_map_algebraMap_of_finite_free {A : Type*} [CommRing A]
-    (I : Ideal A) [IsAdicComplete I A] (R : Type*) [CommRing R] [Algebra A R]
-    [Module.Finite A R] [Module.Free A R] :
-    IsAdicComplete (I.map (algebraMap A R)) R := by
-  classical
-  rw [IsAdicComplete.map_algebraMap_iff]
-  haveI : IsAdicComplete I (Module.Free.ChooseBasisIndex A R → A) :=
-    isAdicComplete_pi_of_fintype I _
-  exact isAdicComplete_of_linearEquiv I (Module.Free.chooseBasis A R).equivFun.symm
-
 open Polynomial IsLocalRing in
 private theorem adjoinRoot_exists_isLocalRing_etale_residueField_algEquiv_of_isAdicComplete
-    (R : Type*) [CommRing R] [IsLocalRing R] [IsAdicComplete (maximalIdeal R) R]
+    (R : Type*) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
+    [IsAdicComplete (maximalIdeal R) R]
     (f : R[X]) (hfm : f.Monic) [Fact (Irreducible (f.map (residue R)))]
     [Algebra.IsSeparable (ResidueField R) (AdjoinRoot (f.map (residue R)))] :
     ∃ (_ : IsLocalRing (AdjoinRoot f)) (_ : IsLocalHom (algebraMap R (AdjoinRoot f))),
@@ -127,8 +89,8 @@ private theorem adjoinRoot_exists_isLocalRing_etale_residueField_algEquiv_of_isA
     Ideal.Quotient.maximal_of_isField _
       (MulEquiv.isField (Field.toIsField (AdjoinRoot g)) eJ.toMulEquiv)
   have hc : IsAdicComplete J W := by
-    have h := isAdicComplete_map_algebraMap_of_finite_free 𝔪 W
-    rwa [hσ] at h
+    rw [hJ, ← hσ, IsAdicComplete.map_algebraMap_iff]
+    exact IsAdicComplete.of_module_finite 𝔪
   haveI := hc
   haveI : IsLocalRing W := isLocalRing_of_isAdicComplete_maximal J
   have hmaxJ : maximalIdeal W = J := (IsLocalRing.eq_maximalIdeal hJmax).symm
