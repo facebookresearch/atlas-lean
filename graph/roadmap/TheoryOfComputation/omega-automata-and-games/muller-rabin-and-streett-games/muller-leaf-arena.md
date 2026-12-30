@@ -19,10 +19,8 @@ Eve wins exactly when the sequence of edge colors, omitting uncolored edges, sat
 - [Arenas, strategies and memory structures](arenas-strategies-and-memory-structures.md)
 - [Muller, Rabin and Streett objectives](muller-rabin-and-streett-objectives.md)
 - [Zielonka tree of a Muller condition](zielonka-tree-of-a-muller-condition.md)
-
-## Expansion
-
-- Source check: compare the tree and memory conventions with Definitions 3.1 and 3.2 of *Games on Graphs*, and the edge coloring convention with Theorem 3.9.
+- [Arena](arena.md)
+- [Play](play.md)
 
 ## Sources
 
