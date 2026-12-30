@@ -11,6 +11,7 @@ module
 public import Mathlib.Logic.Equiv.Basic
 public import Mathlib.Data.Set.Operations
 import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Piecewise
 
 /-!
 # Soundness of incorrectness logic
@@ -370,42 +371,79 @@ private theorem eval_update (e : Expr Var Val) {x : Var} (hx : x ∉ e.freeVars)
   have hyx : y ≠ x := fun he => hx (he ▸ hy)
   simp [update, hyx]
 
+private theorem piecewise_update {T : Set Var} [∀ x, Decidable (x ∈ T)] {x : Var} (hx : x ∈ T)
+    (σ ρ : State Var Val) (v : Val) :
+    T.piecewise (update σ x v) ρ = update (T.piecewise σ ρ) x v := by
+  funext z
+  by_cases hz : z = x
+  · subst z
+    simp [update, hx]
+  · by_cases hzT : z ∈ T <;> simp [update, hz, hzT]
+
+/-- **Overwriting variables that a command does not mention.** Let `T` be a set of variables
+containing every free variable of the command `C`, and let `ρ` be any state. If `C` has an
+execution with outcome `ε` from `σ` to `τ`, then it also has one between the two states obtained
+from `σ` and `τ` by giving every variable outside `T` its value in `ρ`. -/
+public theorem denote_piecewise (C : Command Var Val) {T : Set Var} [∀ x, Decidable (x ∈ T)]
+    (hT : C.freeVars ⊆ T) (ρ : State Var Val) {ε : Outcome} {σ τ : State Var Val}
+    (h : C.denote ε σ τ) : C.denote ε (T.piecewise σ ρ) (T.piecewise τ ρ) := by
+  classical
+  suffices key : ∀ (T : Set Var) [∀ x, Decidable (x ∈ T)], C.freeVars ⊆ T →
+      MapsRuns (fun s => T.piecewise s ρ) C.denote C.denote from key T hT h
+  clear h hT
+  have heval (e : Expr Var Val) (T : Set Var) [∀ x, Decidable (x ∈ T)] (he : e.freeVars ⊆ T)
+      (s : State Var Val) : e.eval (T.piecewise s ρ) = e.eval s :=
+    eval_congr e fun x hx => Set.piecewise_eq_of_mem _ _ _ (he hx)
+  induction C with
+  | skip | error => rintro T _ - ε σ τ ⟨rfl, rfl⟩; exact ⟨rfl, rfl⟩
+  | assume B =>
+    rintro T _ hT ε σ τ ⟨rfl, rfl, ht⟩
+    refine ⟨rfl, rfl, ?_⟩
+    unfold Test.eval at ht ⊢
+    simpa only [fun i => heval (B.args i) T (fun x hx => hT ⟨i, hx⟩) τ] using ht
+  | assign x e =>
+    rintro T _ hT ε σ τ ⟨rfl, rfl⟩
+    refine ⟨rfl, ?_⟩
+    rw [heval e T fun x hx => hT (Or.inr hx)]
+    exact piecewise_update (hT (Or.inl rfl)) ..
+  | nondet x =>
+    rintro T _ hT ε σ τ ⟨rfl, v, rfl⟩
+    exact ⟨rfl, v, piecewise_update (hT rfl) ..⟩
+  | seq C D ihC ihD =>
+    exact fun T _ hT => maps_sequence (ihC T fun x hx => hT (Or.inl hx))
+      (ihD T fun x hx => hT (Or.inr hx))
+  | choice C D ihC ihD =>
+    rintro T _ hT ε σ τ (h | h)
+    · exact Or.inl (ihC T (fun x hx => hT (Or.inl hx)) h)
+    · exact Or.inr (ihD T (fun x hx => hT (Or.inr hx)) h)
+  | star C ih =>
+    rintro T _ hT ε σ τ ⟨n, h⟩
+    exact ⟨n, maps_power (ih T hT) n h⟩
+  | localVar x C ih =>
+    -- The body may also mention the local variable, whose restored value is itself overwritten.
+    rintro T _ hT ε σ τ ⟨σ₀, τ₀, v, h, rfl, rfl⟩
+    have hup (s : State Var Val) : T.piecewise (update s x v) ρ =
+        update ((insert x T).piecewise s ρ) x (T.piecewise (fun _ => v) ρ x) := by
+      funext z
+      by_cases hz : z = x
+      · subst z
+        by_cases hx : x ∈ T <;> simp [update, hx]
+      · by_cases hzT : z ∈ T <;> simp [update, hz, hzT]
+    have hbody : C.freeVars ⊆ insert x T :=
+      fun z hz => or_iff_not_imp_left.mpr fun hne => hT ⟨hz, hne⟩
+    exact ⟨_, _, _, ih _ hbody h, hup σ₀, hup τ₀⟩
+
 -- A free-variable side condition permits the same update at both ends of an execution.
 private theorem denote_update (C : Command Var Val) {x : Var} (hx : x ∉ C.freeVars) (v : Val) :
     MapsRuns (fun s => update s x v) C.denote C.denote := by
   classical
-  induction C with
-  | skip | error => rintro ε σ τ ⟨rfl, rfl⟩; exact ⟨rfl, rfl⟩
-  | assume B =>
-    rintro ε σ τ ⟨rfl, rfl, ht⟩
-    refine ⟨rfl, rfl, ?_⟩
-    unfold Test.eval at ht ⊢
-    simpa only [fun i => eval_update (B.args i) (fun h => hx ⟨i, h⟩) τ v] using ht
-  | assign y e =>
-    have hxy : x ≠ y := fun he => hx (Or.inl he)
-    rintro ε σ τ ⟨rfl, rfl⟩
-    refine ⟨rfl, ?_⟩
-    rw [eval_update e (fun h => hx (Or.inr h))]
-    exact Function.update_comm hxy.symm _ _ _
-  | nondet y =>
-    rintro ε σ τ ⟨rfl, w, rfl⟩
-    exact ⟨rfl, w, Function.update_comm (Ne.symm hx) _ _ _⟩
-  | seq C D ihC ihD =>
-    exact maps_sequence (ihC fun h => hx (Or.inl h)) (ihD fun h => hx (Or.inr h))
-  | choice C D ihC ihD =>
-    rintro ε σ τ (h | h)
-    · exact Or.inl (ihC (fun hy => hx (Or.inl hy)) h)
-    · exact Or.inr (ihD (fun hy => hx (Or.inr hy)) h)
-  | star C ih =>
-    rintro ε σ τ ⟨n, h⟩
-    exact ⟨n, maps_power (ih hx) n h⟩
-  | localVar y C ih =>
-    rintro ε σ τ ⟨σ₀, τ₀, w, h, rfl, rfl⟩
-    by_cases he : x = y
-    · subst y
-      exact ⟨σ₀, τ₀, v, h, Function.update_idem .., Function.update_idem ..⟩
-    · exact ⟨_, _, w, ih (fun hy => hx ⟨hy, he⟩) h,
-        Function.update_comm (Ne.symm he) .., Function.update_comm (Ne.symm he) ..⟩
+  have hup (s : State Var Val) : update s x v = Set.piecewise {x}ᶜ s fun _ => v := by
+    rw [Set.piecewise_compl, Set.piecewise_singleton]
+    rfl
+  intro ε σ τ h
+  simp only [hup]
+  have hT : C.freeVars ⊆ {x}ᶜ := fun y hy he => hx (Set.mem_singleton_iff.mp he ▸ hy)
+  exact denote_piecewise C hT _ h
 
 -- A bijective change of coordinates preserves and reflects intermediate-state witnesses.
 private abbrev Reindexes (g : State Var Val ≃ State Var Val) (R' R : Semantics Var Val) :=
@@ -425,7 +463,11 @@ private theorem reindex_power {g : State Var Val ≃ State Var Val} {R' R : Sema
   | zero => simp [Reindexes, power, unitSemantics]
   | succ n ih => exact reindex_sequence h ih
 
-private theorem denote_rename (C : Command Var Val) (π : Var ≃ Var) (ε σ τ) :
+/-- **Renaming by a permutation of the variables.** Let `π` be a permutation of the variables.
+The command obtained from `C` by renaming every variable `x`, bound ones included, to `π x` has an
+execution with outcome `ε` from `σ` to `τ` exactly when `C` has one from `σ ∘ π` to `τ ∘ π`. -/
+public theorem denote_rename (C : Command Var Val) (π : Var ≃ Var) (ε : Outcome)
+    (σ τ : State Var Val) :
     (C.rename π).denote ε σ τ ↔ C.denote ε (σ ∘ π) (τ ∘ π) := by
   classical
   let g : State Var Val ≃ State Var Val := π.symm.arrowCongr (Equiv.refl Val)
