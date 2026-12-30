@@ -55,12 +55,13 @@ open scoped RealInnerProductSpace
 /-! ## A. Uniform stream -/
 
 /-- **Doppler shift of a dispersion relation in a uniform stream.** In a homogeneous fluid with
-constant laboratory velocity $U$, take a plane wave with nonzero wavevector $k$ in three dimensions.
+constant laboratory velocity $U$, take a wavevector $k \in \mathbb{R}^3$.
 Only the value $\Omega_0(k)$ of the chosen intrinsic dispersion branch enters. The fluid phase
 $k\cdot x'-\Omega_0(k)t'$ gives the laboratory phase by substitution of $x'=x-tU$, $t'=t$.
 Its spatial gradient is $k$ and the negative of its time derivative at fixed $x$ is the signed
-angular frequency $\Omega_0(k)+U\cdot k$. The restriction `_hk` selects the waves in the statement;
-the affine calculation does not need it. `HasGradientAt` and `HasDerivAt` assert existence, not
+angular frequency $\Omega_0(k)+U\cdot k$. Genuine plane waves have $k \ne 0$; the affine phase
+calculation holds without that restriction, including at $k = 0$. `HasGradientAt`
+and `HasDerivAt` assert existence, not
 just values of the total functions `gradient` and `deriv`, which return zero on failure.
 
 Derived here from phase invariance, without a restriction to any particular dispersion law.
@@ -71,7 +72,7 @@ Sources:
 - [G. M. Webb, G. P. Zank, E. Kh. Kaghashvili and R. E. Ratkiewicz, *Magnetohydrodynamic waves
   in non-uniform flows I: a variational approach* (2005, §4, (4.17) and the lines after it,
   p. 795)][webb2005nonuniform] (not read; unverified). -/
-theorem uniformStream_dopplerShift (U k : EuclideanSpace ℝ (Fin 3)) (_hk : k ≠ 0)
+theorem uniformStream_dopplerShift (U k : EuclideanSpace ℝ (Fin 3))
     (Ω₀ : EuclideanSpace ℝ (Fin 3) → ℝ) (x : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     let θ' := fun (y : EuclideanSpace ℝ (Fin 3)) (s : ℝ) => ⟪k, y⟫ - Ω₀ k * s
     let θ := fun y (s : ℝ) => θ' (y - s • U) s
@@ -90,19 +91,17 @@ theorem uniformStream_dopplerShift (U k : EuclideanSpace ℝ (Fin 3)) (_hk : k �
 
 /-! ## B. Approaching source -/
 
-/-- **Doppler shift for an approaching sound source.** In a stationary homogeneous medium in
-three dimensions with no dispersion, let sound travel at speed $c>0$. A point source of angular
-frequency $\omega_0>0$ approaches a fixed receiver directly at constant speed $0<V<c$. During a
-nonempty open interval $I$ of emission times the range is $d-V\tau>0$, with $d>0$. For direct
-propagation without reflections the arrival time is $T(\tau)=\tau+(d-V\tau)/c$. On $T(I)$ the
-received phase $\omega_0\tau_e(t)$, where $\tau_e$ inverts $T$ on $I$, has derivative
-$\omega_0/(1-V/c)$.
+/-- **Doppler shift for an approaching sound source.** Let $c > 0$, $V < c$, $\omega_0, d \in
+\mathbb{R}$, and let $I \subseteq \mathbb{R}$ be an open set of emission times. Set the arrival
+time map $T(\tau)=\tau+(d-V\tau)/c$ and let $\tau_e$ invert $T$ on $I$. Then at every
+$t \in T(I)$ the received phase $\omega_0\tau_e(t)$ has derivative $\omega_0/(1-V/c)$.
 
-`Function.invFunOn` chooses an arbitrary value off the image; openness of the emission interval
-and the nonzero slope make that choice irrelevant. Division by zero in Lean gives zero, but both
-denominators here are positive. `HasDerivAt` proves differentiability as well as the value.
-The underscored assumptions retain the physical restrictions; the local derivative calculation
-needs only openness, positive sound speed and the upper bound on source speed.
+`Function.invFunOn` chooses an arbitrary value off the image; openness of $I$ and the positive
+slope $1 - V / c$ make that choice irrelevant, and both denominators $c$ and $1 - V / c$ are
+positive. `HasDerivAt` proves differentiability as well as the value. The physical
+approaching-source regime takes $\omega_0, V, d > 0$ and a nonempty open interval $I$ with
+$d - V\tau > 0$; the proof holds for arbitrary real $\omega_0$ and $d$, any $V < c$, and any open
+set $I$.
 
 Derived here for the retarded phase, not for a pressure waveform.
 
@@ -114,9 +113,8 @@ Sources:
   §17.7, observer Y before (17.18) and (17.18))][moebs2016university] (not read; unverified).
 - For the setting only: [Lord Rayleigh, *The Theory of Sound*, vol. II (2nd ed., 1896, §298,
   pp. 154–156, especially p. 156)][rayleigh1896soundII] (not read; unverified). -/
-theorem approachingSource_dopplerShift {c ω₀ V d : ℝ} (hc : 0 < c) (_hω : 0 < ω₀)
-    (_hV : 0 < V) (hVc : V < c) (_hd : 0 < d) {I : Set ℝ} (_hne : I.Nonempty)
-    (hopen : IsOpen I) (_hinterval : I.OrdConnected) (_hR : ∀ τ ∈ I, 0 < d - V * τ) :
+theorem approachingSource_dopplerShift {c ω₀ V d : ℝ} (hc : 0 < c)
+    (hVc : V < c) {I : Set ℝ} (hopen : IsOpen I) :
     let T := fun τ => τ + (d - V * τ) / c
     let τₑ := Function.invFunOn T I
     ∀ t ∈ T '' I, HasDerivAt (fun s => ω₀ * τₑ s) (ω₀ / (1 - V / c)) t := by

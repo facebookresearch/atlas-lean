@@ -27,8 +27,7 @@ example (x : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     let θ := fun y (s : ℝ) => ⟪k, y - s • U⟫ - s
     gradient (fun y => θ y t) x = k ∧ -deriv (θ x) t = -1 := by
   intro k U θ
-  have hk : k ≠ 0 := by simp [k]
-  obtain ⟨hx, ht⟩ := uniformStream_dopplerShift U k hk (fun _ => 1) x t
+  obtain ⟨hx, ht⟩ := uniformStream_dopplerShift U k (fun _ => 1) x t
   constructor
   · simpa only [θ, one_mul] using hx.gradient
   · have hUk : ⟪U, k⟫ = -2 := by
@@ -42,13 +41,9 @@ example :
     let τₑ := Function.invFunOn T (Set.Ioo (-1) 2)
     deriv (fun s => 3 * τₑ s) 1 = 6 := by
   intro T τₑ
-  have hR : ∀ τ ∈ Set.Ioo (-1 : ℝ) 2, 0 < 2 - 1 * τ := by
-    intro τ hτ
-    simpa only [one_mul, lt_sub_iff_add_lt, zero_add] using hτ.2
   have ht : (1 : ℝ) ∈ T '' Set.Ioo (-1) 2 :=
     ⟨0, by norm_num, by norm_num [T]⟩
-  have h := approachingSource_dopplerShift (c := 2) (ω₀ := 3) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) ⟨0, by norm_num⟩ isOpen_Ioo
-    Set.ordConnected_Ioo hR 1 ht
+  have h := approachingSource_dopplerShift (c := 2) (ω₀ := 3) (V := 1) (d := 2)
+    (by norm_num) (by norm_num) isOpen_Ioo 1 ht
   rw [h.deriv]
   norm_num
