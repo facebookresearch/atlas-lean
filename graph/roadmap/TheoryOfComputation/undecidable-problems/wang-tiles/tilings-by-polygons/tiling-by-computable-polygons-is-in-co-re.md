@@ -27,15 +27,10 @@ co-RE-complete, and that even a single computable pentagon makes tiling
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion links pages for the carpets and neat carpets of Section 4.2, for Lemma 4.4 (a finite
-disjunction, or a recursively enumerable conjunction, of co-RE problems is again in co-RE), for Lemma 4.8 (whether an
-anchored carpet neat within a given computable radius exists is a co-RE question, and if none exists there is no tiling),
-for Lemma 4.12 (neat carpets of every radius give a tiling of the plane) and for the closure of computable numbers under the arithmetic operations, roots and the
-trigonometric functions (Theorem 4.2, cited from Brattka, Hertling and Weihrauch).
+- [Co-RE is closed under finite disjunction and recursively enumerable conjunction](co-re-closed-under-disjunction-and-re-conjunction.md) (Lemma 4.4)
+- [Existence of a neat anchored carpet for a computable radius is a co-RE question](neat-carpets-within-a-radius-is-co-re.md) (Lemma 4.8)
+- [Anchored carpets neat within every radius give a tiling of the plane](neat-carpets-of-every-radius-give-a-tiling.md) (Lemma 4.12)
+- [Arithmetic and elementary functions of computable real numbers are computable](computable-reals-closed-under-elementary-operations.md) (Theorem 4.2)
 
 ## Sources
 
