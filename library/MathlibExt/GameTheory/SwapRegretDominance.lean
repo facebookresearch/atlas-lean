@@ -152,6 +152,7 @@ finite cost-minimization game played for $T > 0$ rounds with mixed profiles $p^1
 and suppose player $i$ has swap regret at most $R$ against its realized expected-cost vectors. If
 every action in a set $D \subseteq S_i$ is $\varepsilon$-strictly dominated by a mixed strategy,
 with $\varepsilon > 0$, then
+
 $$\frac{1}{T} \sum_{t=1}^{T} \sum_{a \in D} p^t_i(a) \le \frac{R}{\varepsilon T}.$$
 
 Here the costs are the negated payoffs of $G$. The expected-cost vector of player $i$ in round $t$
