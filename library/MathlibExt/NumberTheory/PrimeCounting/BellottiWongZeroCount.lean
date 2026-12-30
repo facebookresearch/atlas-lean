@@ -109,15 +109,21 @@ private noncomputable def bwBound (T : ℝ) : ℝ :=
 
 /-! #### Helpers -/
 
+/-- `ξ(s) = s (s - 1) / 2 · Γℝ(s) ζ(s)` where `0 < re s` and `s ≠ 1`. -/
+private theorem riemannXi_eq_mul_riemannZeta {s : ℂ} (h0 : 0 < s.re) (h1 : s ≠ 1) :
+    RiemannXi.riemannXi s = s * (s - 1) / 2 * Gammaℝ s * riemannZeta s := by
+  have hs0 : s ≠ 0 := by rintro rfl; simp at h0
+  have hG : Gammaℝ s ≠ 0 := Gammaℝ_ne_zero_of_re_pos h0
+  rw [RiemannXi.riemannXi_eq_mul_completedRiemannZeta hs0 h1, riemannZeta_def_of_ne_zero hs0]
+  field_simp
+
 /-- For `0 < re s < 1`, `ξ(s) = 0` exactly when `ζ(s) = 0`. -/
 private theorem riemannXi_eq_zero_iff {s : ℂ} (h0 : 0 < s.re) (h1 : s.re < 1) :
     RiemannXi.riemannXi s = 0 ↔ riemannZeta s = 0 := by
   have hs0 : s ≠ 0 := by rintro rfl; simp at h0
   have hs1 : s ≠ 1 := by rintro rfl; simp at h1
-  have hG : Gammaℝ s ≠ 0 := Gammaℝ_ne_zero_of_re_pos h0
-  rw [RiemannXi.riemannXi_eq_mul_completedRiemannZeta hs0 hs1, riemannZeta_def_of_ne_zero hs0,
-    mul_eq_zero, div_eq_zero_iff]
-  simp [hs0, sub_ne_zero.mpr hs1, hG]
+  rw [riemannXi_eq_mul_riemannZeta h0 hs1]
+  simp [hs0, sub_ne_zero.mpr hs1, Gammaℝ_ne_zero_of_re_pos h0]
 
 /-- The zeros counted by `N(T)` form a finite set. -/
 private theorem zetaZeroSet_finite (T : ℝ) :
@@ -136,9 +142,7 @@ private theorem zetaZeroCount_eq_finsum (T : ℝ) :
 
 /-- `ζ` is analytic away from its pole. -/
 private theorem analyticAt_riemannZeta {s : ℂ} (hs : s ≠ 1) : AnalyticAt ℂ riemannZeta s :=
-  Complex.analyticAt_iff_eventually_differentiableAt.2 <|
-    Filter.eventually_of_mem (isOpen_compl_singleton.mem_nhds hs)
-      fun _ hx => differentiableAt_riemannZeta hx
+  analyticOn_riemannZeta s hs
 
 /-- `Γℝ` is analytic on the right half-plane. -/
 private theorem analyticAt_Gammaℝ {s : ℂ} (hs : 0 < s.re) : AnalyticAt ℂ Gammaℝ s := by
@@ -160,13 +164,7 @@ private theorem analyticOrderAt_riemannXi {ρ : ℂ} (h0 : 0 < ρ.re) (h1 : ρ.r
       ((isOpen_lt continuous_const Complex.continuous_re).inter
         (isOpen_lt Complex.continuous_re continuous_const)).mem_nhds ⟨h0, h1⟩
     filter_upwards [hU] with s hs
-    obtain ⟨hs0', hs1'⟩ := hs
-    have hs0 : s ≠ 0 := by rintro rfl; simp at hs0'
-    have hs1 : s ≠ 1 := by rintro rfl; simp at hs1'
-    have hG : Gammaℝ s ≠ 0 := Gammaℝ_ne_zero_of_re_pos hs0'
-    simp only [Pi.mul_apply]
-    rw [RiemannXi.riemannXi_eq_mul_completedRiemannZeta hs0 hs1, riemannZeta_def_of_ne_zero hs0]
-    field_simp
+    exact riemannXi_eq_mul_riemannZeta hs.1 (by rintro rfl; simp at hs)
   have hha : AnalyticAt ℂ (fun s : ℂ => s * (s - 1) / 2 * Gammaℝ s) ρ := by
     have : AnalyticAt ℂ (fun s : ℂ => s * (s - 1) / 2) ρ := by fun_prop
     exact this.mul (analyticAt_Gammaℝ h0)
@@ -218,11 +216,6 @@ private theorem analyticOrderAt_conj {f : ℂ → ℂ} (hsym : ∀ s, f (conj s)
     rw [hfw w, hw]
     simp [map_sub, map_pow]
 
-/-- Complex conjugation commutes with interval integrals. -/
-private theorem intervalIntegral_conj (f : ℝ → ℂ) (a b : ℝ) :
-    ∫ x in a..b, conj (f x) = conj (∫ x in a..b, f x) :=
-  Complex.conjLIE.toLinearIsometry.intervalIntegral_comp_comm f
-
 /-- `ξ` commutes with complex conjugation. -/
 private theorem riemannXi_conj (s : ℂ) :
     RiemannXi.riemannXi (conj s) = conj (RiemannXi.riemannXi s) := by
@@ -250,34 +243,44 @@ private theorem logDeriv_riemannXi_one_sub (s : ℂ) :
     rw [← deriv_comp_const_sub, hfun]
   rw [logDeriv_apply, logDeriv_apply, RiemannXi.riemannXi_one_sub, hd, neg_div, neg_neg]
 
-/-- `ξ'/ξ` commutes with complex conjugation. -/
-private theorem logDeriv_riemannXi_conj (s : ℂ) :
-    logDeriv RiemannXi.riemannXi (conj s) = conj (logDeriv RiemannXi.riemannXi s) := by
-  have hfun : (conj ∘ RiemannXi.riemannXi ∘ conj) = RiemannXi.riemannXi := by
+/-- A function commuting with conjugation has a logarithmic derivative commuting with it. -/
+private theorem logDeriv_conj_of_conj {G : ℂ → ℂ} (hG : ∀ s, G (conj s) = conj (G s)) (s : ℂ) :
+    logDeriv G (conj s) = conj (logDeriv G s) := by
+  have hfun : (conj ∘ G ∘ conj) = G := by
     funext x
-    simp [Function.comp, riemannXi_conj]
-  have hd : deriv RiemannXi.riemannXi (conj s) = conj (deriv RiemannXi.riemannXi s) := by
-    have h := congrFun (deriv_conj_conj (f := RiemannXi.riemannXi)) (conj s)
+    simp [Function.comp, hG]
+  have hd : deriv G (conj s) = conj (deriv G s) := by
+    have h := congrFun (deriv_conj_conj (f := G)) (conj s)
     rw [hfun] at h
     simpa using h
-  rw [logDeriv_apply, logDeriv_apply, hd, riemannXi_conj, map_div₀]
+  rw [logDeriv_apply, logDeriv_apply, hd, hG, map_div₀]
 
-/-- `ξ'/ξ` is continuous wherever `ξ` does not vanish. -/
-private theorem continuousAt_logDeriv_riemannXi {s : ℂ} (hs : RiemannXi.riemannXi s ≠ 0) :
-    ContinuousAt (logDeriv RiemannXi.riemannXi) s := by
-  have h : logDeriv RiemannXi.riemannXi =
-      fun x => deriv RiemannXi.riemannXi x / RiemannXi.riemannXi x :=
-    funext fun x => logDeriv_apply _ _
-  rw [h]
-  exact (RiemannXi.differentiable_riemannXi.deriv.continuous.continuousAt).div
-    RiemannXi.differentiable_riemannXi.continuous.continuousAt hs
+/-- A logarithmic derivative is differentiable where the function is analytic and nonzero. -/
+private theorem differentiableAt_logDeriv {g : ℂ → ℂ} {s : ℂ} (hg : AnalyticAt ℂ g s)
+    (hgs : g s ≠ 0) : DifferentiableAt ℂ (logDeriv g) s := by
+  rw [show logDeriv g = fun x => deriv g x / g x from funext fun x => logDeriv_apply _ _]
+  exact hg.deriv.differentiableAt.div hg.differentiableAt hgs
+
+/-- A logarithmic derivative is continuous where the function is analytic and nonzero. -/
+private theorem continuousAt_logDeriv {g : ℂ → ℂ} {s : ℂ} (hg : AnalyticAt ℂ g s)
+    (hgs : g s ≠ 0) : ContinuousAt (logDeriv g) s :=
+  (differentiableAt_logDeriv hg hgs).continuousAt
+
+/-- `F ∘ γ` is integrable on `[a, b]` when `γ` is continuous and `F` is continuous at every point
+`γ t` with `t ∈ [a, b]`. -/
+private theorem intervalIntegrable_comp_of_continuousAt {E : Type*} [hE : NormedAddCommGroup E]
+    {F : ℂ → E} {γ : ℝ → ℂ} (hγ : Continuous γ) {a b : ℝ}
+    (h : ∀ t ∈ uIcc a b, ContinuousAt F (γ t)) :
+    IntervalIntegrable (fun t => F (γ t)) volume a b :=
+  ContinuousOn.intervalIntegrable fun t ht =>
+    ((h t ht).comp hγ.continuousAt).continuousWithinAt
 
 /-- `ξ'/ξ` is integrable along a continuous path avoiding the zeros of `ξ`. -/
 private theorem intervalIntegrable_logDeriv_riemannXi {γ : ℝ → ℂ} (hγ : Continuous γ) {a b : ℝ}
     (hne : ∀ t ∈ uIcc a b, RiemannXi.riemannXi (γ t) ≠ 0) :
     IntervalIntegrable (fun t => logDeriv RiemannXi.riemannXi (γ t)) volume a b :=
-  ContinuousOn.intervalIntegrable fun t ht =>
-    ((continuousAt_logDeriv_riemannXi (hne t ht)).comp hγ.continuousAt).continuousWithinAt
+  intervalIntegrable_comp_of_continuousAt hγ fun t ht =>
+    continuousAt_logDeriv (RiemannXi.differentiable_riemannXi.analyticAt _) (hne t ht)
 
 /-- `ξ` does not vanish off the open critical strip. -/
 private theorem riemannXi_ne_zero_of_re {s : ℂ} (hs : s.re ≤ 0 ∨ 1 ≤ s.re) :
@@ -298,13 +301,6 @@ private theorem riemannXi_ne_zero_of_im {T : ℝ} (hT' : NotOrdinate T) {s : ℂ
       (by simpa using h1) ?_
     simp [h]
 
-/-- A logarithmic derivative is continuous where the function is analytic and nonzero. -/
-private theorem continuousAt_logDeriv {g : ℂ → ℂ} {s : ℂ} (hg : AnalyticAt ℂ g s)
-    (hgs : g s ≠ 0) : ContinuousAt (logDeriv g) s := by
-  have h : logDeriv g = fun x => deriv g x / g x := funext fun x => logDeriv_apply _ _
-  rw [h]
-  exact hg.deriv.continuousAt.div hg.continuousAt hgs
-
 /-- `F` is integrable along both segments of the path. -/
 private def PathIntegrable (F : ℂ → ℂ) (T : ℝ) : Prop :=
   IntervalIntegrable (fun t : ℝ => F (2 + t * I)) volume 0 T ∧
@@ -313,14 +309,8 @@ private def PathIntegrable (F : ℂ → ℂ) (T : ℝ) : Prop :=
 private theorem pathIntegrable_of_continuousAt {F : ℂ → ℂ} {T : ℝ}
     (h1 : ∀ t ∈ uIcc (0 : ℝ) T, ContinuousAt F (2 + t * I))
     (h2 : ∀ σ ∈ uIcc (1 / 2 : ℝ) 2, ContinuousAt F (σ + T * I)) : PathIntegrable F T :=
-  ⟨ContinuousOn.intervalIntegrable fun t ht =>
-      ((h1 t ht).comp (f := fun t : ℝ => (2 : ℂ) + (t : ℂ) * I) (x := t)
-        (by fun_prop : Continuous fun t : ℝ => (2 : ℂ) + (t : ℂ) * I).continuousAt
-        ).continuousWithinAt,
-    ContinuousOn.intervalIntegrable fun σ hσ =>
-      ((h2 σ hσ).comp (f := fun σ : ℝ => (σ : ℂ) + T * I) (x := σ)
-        (by fun_prop : Continuous fun σ : ℝ => (σ : ℂ) + T * I).continuousAt
-        ).continuousWithinAt⟩
+  ⟨intervalIntegrable_comp_of_continuousAt (by fun_prop) h1,
+    intervalIntegrable_comp_of_continuousAt (by fun_prop) h2⟩
 
 private theorem PathIntegrable.add {F G : ℂ → ℂ} {T : ℝ} (hF : PathIntegrable F T)
     (hG : PathIntegrable G T) : PathIntegrable (fun s => F s + G s) T :=
@@ -352,12 +342,7 @@ private theorem logDeriv_riemannXi_eq {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1)
     have hU : {x : ℂ | 0 < x.re ∧ x ≠ 1} ∈ 𝓝 s :=
       ((isOpen_lt continuous_const Complex.continuous_re).inter isOpen_ne).mem_nhds ⟨hs, hs1⟩
     filter_upwards [hU] with x hx
-    obtain ⟨hx0', hx1⟩ := hx
-    have hx0 : x ≠ 0 := by rintro rfl; simp at hx0'
-    have hGx : Gammaℝ x ≠ 0 := Gammaℝ_ne_zero_of_re_pos hx0'
-    simp only [Pi.mul_apply, hp]
-    rw [RiemannXi.riemannXi_eq_mul_completedRiemannZeta hx0 hx1, riemannZeta_def_of_ne_zero hx0]
-    field_simp
+    exact riemannXi_eq_mul_riemannZeta hx.1 hx.2
   have hp0 : p s ≠ 0 := div_ne_zero (mul_ne_zero hs0 (sub_ne_zero.mpr hs1)) two_ne_zero
   have hpd : DifferentiableAt ℂ p s := by fun_prop
   have hGd : DifferentiableAt ℂ Gammaℝ s := (analyticAt_Gammaℝ hs).differentiableAt
@@ -375,55 +360,61 @@ private theorem logDeriv_riemannXi_eq {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1)
     exact mul_ne_zero hp0 hG
   rw [hlog, logDeriv_mul s hpG hζ (hpd.mul hGd) hζd, logDeriv_mul s hp0 hG hpd hGd, hpl]
 
+/-- The integral of `d / γ` is `log γ(b) - log γ(a)` when `γ` has constant derivative `d` and stays
+in the slit plane. -/
+private theorem integral_div_eq_log_sub_log {γ : ℝ → ℂ} {d : ℂ} (hγ : ∀ t, HasDerivAt γ d t)
+    (hs : ∀ t, γ t ∈ slitPlane) (a b : ℝ) :
+    ∫ t in a..b, d / γ t = log (γ b) - log (γ a) :=
+  intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => (hγ t).clog_real (hs t))
+    ((continuous_const.div (continuous_iff_continuousAt.2 fun t => (hγ t).continuousAt)
+      fun t => slitPlane_ne_zero (hs t)).intervalIntegrable _ _)
+
+/-- The integral of `1 / (s - u)` along a horizontal segment at height `v ≠ im u`. -/
+private theorem integral_inv_sub_horizontal {u : ℂ} {v : ℝ} (hv : v ≠ u.im) (a b : ℝ) :
+    ∫ x in a..b, 1 / ((x : ℂ) + v * I - u) =
+      log ((b : ℂ) + v * I - u) - log ((a : ℂ) + v * I - u) :=
+  integral_div_eq_log_sub_log (γ := fun x : ℝ => (x : ℂ) + v * I - u)
+    (fun x => by
+      simpa using ((hasDerivAt_id x).ofReal_comp.add_const ((v : ℂ) * I)).sub_const u)
+    (fun x => mem_slitPlane_iff.2 (Or.inr (by simpa using sub_ne_zero.2 hv))) a b
+
+/-- The integral of `1 / (s - u)` along a vertical segment on the line `re s = c`, `re u < c`. -/
+private theorem integral_inv_sub_vertical {u : ℂ} {c : ℝ} (hc : u.re < c) (a b : ℝ) :
+    I * ∫ y in a..b, 1 / ((c : ℂ) + y * I - u) =
+      log ((c : ℂ) + b * I - u) - log ((c : ℂ) + a * I - u) := by
+  rw [← intervalIntegral.integral_const_mul]
+  simp only [mul_one_div]
+  exact integral_div_eq_log_sub_log (γ := fun y : ℝ => (c : ℂ) + y * I - u)
+    (fun y => by
+      simpa using (((hasDerivAt_id y).ofReal_comp.mul_const I).const_add (c : ℂ)).sub_const u)
+    (fun y => mem_slitPlane_iff.2 (Or.inl (by simpa using hc))) a b
+
+/-- For real `u < 2` and `T > 0`, `1 / (s - u)` is integrable along the path, with integral
+`log (1/2 + iT - u) - log (2 - u)`. -/
+private theorem pathIntegral_inv_sub {T u : ℝ} (hT : 0 < T) (hu : u < 2) :
+    PathIntegrable (fun s => 1 / (s - u)) T ∧ pathIntegral (fun s => 1 / (s - u)) T =
+      log (((1 / 2 : ℝ) : ℂ) + T * I - u) - log (2 - u) := by
+  have hc : ∀ s : ℂ, s ≠ u → ContinuousAt (fun s : ℂ => 1 / (s - u)) s := fun s hs => by
+    have := sub_ne_zero.2 hs
+    fun_prop (disch := assumption)
+  refine ⟨pathIntegrable_of_continuousAt
+    (fun t _ => hc _ fun h => hu.ne' (by simpa using congrArg re h))
+    (fun σ _ => hc _ fun h => hT.ne' (by simpa using congrArg im h)), ?_⟩
+  have hv := integral_inv_sub_vertical (u := u) (c := 2) (by simpa using hu) 0 T
+  have hh := integral_inv_sub_horizontal (u := u) (v := T) (by simpa using hT.ne') (1 / 2) 2
+  rw [ofReal_ofNat] at hv hh
+  rw [pathIntegral, hv, hh]
+  simp
+
 /-- `Im ∫ (1/s + 1/(s - 1)) ds = π` along the path. -/
 private theorem im_pathIntegral_inv_add_inv {T : ℝ} (hT : 0 < T) :
     (pathIntegral (fun s => 1 / s + 1 / (s - 1)) T).im = π := by
-  set L : ℂ → ℂ := fun s => log s + log (s - 1) with hL
-  have hslit1 : ∀ t : ℝ, (2 + t * I : ℂ) ∈ slitPlane ∧ (2 + t * I - 1 : ℂ) ∈ slitPlane := by
-    intro t
-    refine ⟨mem_slitPlane_iff.2 (Or.inl (by simp)), mem_slitPlane_iff.2 (Or.inl ?_)⟩
-    simp
-  have hslit2 : ∀ σ : ℝ, (σ + T * I : ℂ) ∈ slitPlane ∧ (σ + T * I - 1 : ℂ) ∈ slitPlane := by
-    intro σ
-    refine ⟨mem_slitPlane_iff.2 (Or.inr ?_), mem_slitPlane_iff.2 (Or.inr ?_)⟩ <;> simp [hT.ne']
-  have hv : ∫ t in (0 : ℝ)..T, I * (1 / (2 + t * I) + 1 / (2 + t * I - 1)) =
-      L (2 + T * I) - L (2 + (0 : ℝ) * I) := by
-    apply intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t : ℝ => L (2 + t * I))
-    · intro t _
-      have hγ : HasDerivAt (fun t : ℝ => (2 + t * I : ℂ)) I t := by
-        simpa using ((hasDerivAt_id t).ofReal_comp.mul_const I).const_add 2
-      have hγ' : HasDerivAt (fun t : ℝ => (2 + t * I - 1 : ℂ)) I t := hγ.sub_const 1
-      have h := (hγ.clog_real (hslit1 t).1).add (hγ'.clog_real (hslit1 t).2)
-      convert h using 1
-      ring
-    · apply ContinuousOn.intervalIntegrable
-      intro t _
-      have h0 : (2 + t * I : ℂ) ≠ 0 := slitPlane_ne_zero (hslit1 t).1
-      have h1 : (2 + t * I - 1 : ℂ) ≠ 0 := slitPlane_ne_zero (hslit1 t).2
-      apply ContinuousAt.continuousWithinAt
-      fun_prop (disch := assumption)
-  have hh : ∫ σ in (1 / 2 : ℝ)..2, (1 / (σ + T * I) + 1 / (σ + T * I - 1)) =
-      L (((2 : ℝ) : ℂ) + T * I) - L (((1 / 2 : ℝ) : ℂ) + T * I) := by
-    apply intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun σ : ℝ => L (σ + T * I))
-    · intro σ _
-      have hγ : HasDerivAt (fun σ : ℝ => (σ + T * I : ℂ)) 1 σ := by
-        simpa using (hasDerivAt_id σ).ofReal_comp.add_const ((T : ℂ) * I)
-      have hγ' : HasDerivAt (fun σ : ℝ => (σ + T * I - 1 : ℂ)) 1 σ := hγ.sub_const 1
-      have h := (hγ.clog_real (hslit2 σ).1).add (hγ'.clog_real (hslit2 σ).2)
-      convert h using 1
-    · apply ContinuousOn.intervalIntegrable
-      intro σ _
-      have h0 : (σ + T * I : ℂ) ≠ 0 := slitPlane_ne_zero (hslit2 σ).1
-      have h1 : (σ + T * I - 1 : ℂ) ≠ 0 := slitPlane_ne_zero (hslit2 σ).2
-      apply ContinuousAt.continuousWithinAt
-      fun_prop (disch := assumption)
-  have hpath : pathIntegral (fun s => 1 / s + 1 / (s - 1)) T =
-      L (((1 / 2 : ℝ) : ℂ) + T * I) - L (2 + (0 : ℝ) * I) := by
-    unfold pathIntegral
-    rw [← intervalIntegral.integral_const_mul, hv, hh]
-    norm_num
+  have h0 := pathIntegral_inv_sub (u := 0) hT two_pos
+  have h1 := pathIntegral_inv_sub (u := 1) hT one_lt_two
+  have hpath := pathIntegral_add h0.1 h1.1
+  rw [h0.2, h1.2] at hpath
+  simp only [ofReal_zero, ofReal_one, sub_zero] at hpath
   rw [hpath]
-  simp only [hL]
   have hz : (((1 / 2 : ℝ) : ℂ) + T * I - 1) = -conj (((1 / 2 : ℝ) : ℂ) + T * I) := by
     apply Complex.ext <;> simp; norm_num
   have harg : arg (((1 / 2 : ℝ) : ℂ) + T * I) ≠ π := by
@@ -464,22 +455,14 @@ private theorem rectIntegrable_of_continuousAt {F : ℂ → ℂ} {z w : ℂ} (hr
       ContinuousAt F s) : RectIntegrable F z w := by
   obtain ⟨h1, h2, h3, h4⟩ := rect_side_mem hre him
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact ContinuousOn.intervalIntegrable fun x hx =>
-      ((h _ (h1 x hx).1 (h1 x hx).2).comp (f := fun x : ℝ => (x : ℂ) + z.im * I) (x := x)
-        (by fun_prop : Continuous fun x : ℝ => (x : ℂ) + z.im * I).continuousAt
-        ).continuousWithinAt
-  · exact ContinuousOn.intervalIntegrable fun x hx =>
-      ((h _ (h2 x hx).1 (h2 x hx).2).comp (f := fun x : ℝ => (x : ℂ) + w.im * I) (x := x)
-        (by fun_prop : Continuous fun x : ℝ => (x : ℂ) + w.im * I).continuousAt
-        ).continuousWithinAt
-  · exact ContinuousOn.intervalIntegrable fun y hy =>
-      ((h _ (h3 y hy).1 (h3 y hy).2).comp (f := fun y : ℝ => (w.re : ℂ) + y * I) (x := y)
-        (by fun_prop : Continuous fun y : ℝ => (w.re : ℂ) + y * I).continuousAt
-        ).continuousWithinAt
-  · exact ContinuousOn.intervalIntegrable fun y hy =>
-      ((h _ (h4 y hy).1 (h4 y hy).2).comp (f := fun y : ℝ => (z.re : ℂ) + y * I) (x := y)
-        (by fun_prop : Continuous fun y : ℝ => (z.re : ℂ) + y * I).continuousAt
-        ).continuousWithinAt
+  · exact intervalIntegrable_comp_of_continuousAt (by fun_prop) fun x hx =>
+      h _ (h1 x hx).1 (h1 x hx).2
+  · exact intervalIntegrable_comp_of_continuousAt (by fun_prop) fun x hx =>
+      h _ (h2 x hx).1 (h2 x hx).2
+  · exact intervalIntegrable_comp_of_continuousAt (by fun_prop) fun y hy =>
+      h _ (h3 y hy).1 (h3 y hy).2
+  · exact intervalIntegrable_comp_of_continuousAt (by fun_prop) fun y hy =>
+      h _ (h4 y hy).1 (h4 y hy).2
 
 private theorem rectIntegral_congr {F G : ℂ → ℂ} {z w : ℂ} (hre : z.re ≤ w.re)
     (him : z.im ≤ w.im)
@@ -541,92 +524,22 @@ private theorem log_sub_log_neg_of_im_neg {x : ℂ} (h : x.im < 0) :
 private theorem rectIntegral_inv_sub {z w u : ℂ} (hu : u ∈ Ioo z.re w.re ×ℂ Ioo z.im w.im) :
     rectIntegral (fun s => 1 / (s - u)) z w = 2 * π * I := by
   obtain ⟨⟨hu1, hu2⟩, ⟨hu3, hu4⟩⟩ := hu
-  have hb : ∫ x in z.re..w.re, 1 / ((x : ℂ) + z.im * I - u) =
-      log ((w.re : ℂ) + z.im * I - u) - log ((z.re : ℂ) + z.im * I - u) := by
-    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (f := fun x : ℝ => log ((x : ℂ) + z.im * I - u))
-    · intro x _
-      have hγ : HasDerivAt (fun x : ℝ => (x : ℂ) + z.im * I - u) 1 x := by
-        simpa using ((hasDerivAt_id x).ofReal_comp.add_const ((z.im : ℂ) * I)).sub_const u
-      have hslit : ((x : ℂ) + z.im * I - u) ∈ slitPlane :=
-        mem_slitPlane_iff.2 (Or.inr (by simp; linarith))
-      simpa using hγ.clog_real hslit
-    · apply ContinuousOn.intervalIntegrable
-      intro x _
-      have hne : ((x : ℂ) + z.im * I - u) ≠ 0 := fun h => by
-        have := congrArg Complex.im h
-        simp at this
-        linarith
-      apply ContinuousAt.continuousWithinAt
-      fun_prop (disch := assumption)
-  have ht : ∫ x in z.re..w.re, 1 / ((x : ℂ) + w.im * I - u) =
-      log ((w.re : ℂ) + w.im * I - u) - log ((z.re : ℂ) + w.im * I - u) := by
-    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (f := fun x : ℝ => log ((x : ℂ) + w.im * I - u))
-    · intro x _
-      have hγ : HasDerivAt (fun x : ℝ => (x : ℂ) + w.im * I - u) 1 x := by
-        simpa using ((hasDerivAt_id x).ofReal_comp.add_const ((w.im : ℂ) * I)).sub_const u
-      have hslit : ((x : ℂ) + w.im * I - u) ∈ slitPlane :=
-        mem_slitPlane_iff.2 (Or.inr (by simp; linarith))
-      simpa using hγ.clog_real hslit
-    · apply ContinuousOn.intervalIntegrable
-      intro x _
-      have hne : ((x : ℂ) + w.im * I - u) ≠ 0 := fun h => by
-        have := congrArg Complex.im h
-        simp at this
-        linarith
-      apply ContinuousAt.continuousWithinAt
-      fun_prop (disch := assumption)
-  have hr : I * ∫ y in z.im..w.im, 1 / ((w.re : ℂ) + y * I - u) =
-      log ((w.re : ℂ) + w.im * I - u) - log ((w.re : ℂ) + z.im * I - u) := by
-    rw [← intervalIntegral.integral_const_mul]
-    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (f := fun y : ℝ => log ((w.re : ℂ) + y * I - u))
-    · intro y _
-      have hγ : HasDerivAt (fun y : ℝ => (w.re : ℂ) + y * I - u) I y := by
-        simpa using (((hasDerivAt_id y).ofReal_comp.mul_const I).const_add (w.re : ℂ)).sub_const u
-      have hslit : ((w.re : ℂ) + y * I - u) ∈ slitPlane :=
-        mem_slitPlane_iff.2 (Or.inl (by simp; linarith))
-      convert hγ.clog_real hslit using 1
-      ring
-    · apply ContinuousOn.intervalIntegrable
-      intro y _
-      have hne : ((w.re : ℂ) + y * I - u) ≠ 0 := fun h => by
-        have := congrArg Complex.re h
-        simp at this
-        linarith
-      apply ContinuousAt.continuousWithinAt
-      fun_prop (disch := assumption)
   have hl : I * ∫ y in z.im..w.im, 1 / ((z.re : ℂ) + y * I - u) =
       log (u - ((z.re : ℂ) + w.im * I)) - log (u - ((z.re : ℂ) + z.im * I)) := by
-    rw [← intervalIntegral.integral_const_mul]
-    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (f := fun y : ℝ => log (u - ((z.re : ℂ) + y * I)))
-    · intro y _
-      have hγ : HasDerivAt (fun y : ℝ => u - ((z.re : ℂ) + y * I)) (-I) y := by
-        simpa using (((hasDerivAt_id y).ofReal_comp.mul_const I).const_add (z.re : ℂ)).const_sub u
-      have hslit : (u - ((z.re : ℂ) + y * I)) ∈ slitPlane :=
-        mem_slitPlane_iff.2 (Or.inl (by simp; linarith))
-      have hne : ((z.re : ℂ) + y * I - u) ≠ 0 := fun h => by
-        have := congrArg Complex.re h
-        simp at this
-        linarith
-      have key : u - ((z.re : ℂ) + y * I) = -((z.re : ℂ) + y * I - u) := by ring
-      convert hγ.clog_real hslit using 1
-      rw [key, div_neg, neg_div, neg_neg, mul_one_div]
-    · apply ContinuousOn.intervalIntegrable
-      intro y _
-      have hne : ((z.re : ℂ) + y * I - u) ≠ 0 := fun h => by
-        have := congrArg Complex.re h
-        simp at this
-        linarith
-      apply ContinuousAt.continuousWithinAt
-      fun_prop (disch := assumption)
+    rw [← intervalIntegral.integral_const_mul,
+      ← integral_div_eq_log_sub_log (γ := fun y : ℝ => u - ((z.re : ℂ) + y * I)) (d := -I)
+        (fun y => by
+          simpa using
+            (((hasDerivAt_id y).ofReal_comp.mul_const I).const_add (z.re : ℂ)).const_sub u)
+        (fun y => mem_slitPlane_iff.2 (Or.inl (by simpa using hu1)))]
+    refine intervalIntegral.integral_congr fun y _ => ?_
+    rw [mul_one_div, ← neg_sub u, div_neg, neg_div]
   have hC : 0 < ((z.re : ℂ) + w.im * I - u).im := by simp; linarith
   have hZ : ((z.re : ℂ) + z.im * I - u).im < 0 := by simp; linarith
   unfold rectIntegral
   simp only []
-  rw [hb, ht, hr, hl]
+  rw [integral_inv_sub_horizontal hu3.ne, integral_inv_sub_horizontal hu4.ne',
+    integral_inv_sub_vertical hu2, hl]
   have e1 : u - ((z.re : ℂ) + w.im * I) = -((z.re : ℂ) + w.im * I - u) := by ring
   have e2 : u - ((z.re : ℂ) + z.im * I) = -((z.re : ℂ) + z.im * I - u) := by ring
   rw [e1, e2]
@@ -634,21 +547,22 @@ private theorem rectIntegral_inv_sub {z w u : ℂ} (hu : u ∈ Ioo z.re w.re ×�
 
 /-! #### The digamma integral -/
 
+/-- A point with positive real part is not a nonpositive integer. -/
+private theorem ne_neg_natCast_of_re_pos {z : ℂ} (hz : 0 < z.re) (m : ℕ) : z ≠ -m := fun h => by
+  rw [h, neg_re, natCast_re] at hz
+  linarith [Nat.cast_nonneg (α := ℝ) m]
+
 /-- `ψ` is continuous on the right half-plane. -/
 private theorem continuousAt_digamma_of_re_pos {z : ℂ} (hz : 0 < z.re) :
-    ContinuousAt digamma z := by
-  have hGa : AnalyticAt ℂ Gamma z := by
-    apply DifferentiableOn.analyticAt (s := {w : ℂ | 0 < w.re})
-    · intro w hw
-      apply (differentiableAt_Gamma w _).differentiableWithinAt
-      intro m hm
-      have := congrArg Complex.re hm
-      simp at this
-      have hw' : 0 < w.re := hw
-      linarith [(by positivity : (0 : ℝ) ≤ m)]
-    · exact (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hz
-  rw [digamma_def]
-  exact continuousAt_logDeriv hGa (Gamma_ne_zero_of_re_pos hz)
+    ContinuousAt digamma z :=
+  (analyticAt_digamma z (ne_neg_natCast_of_re_pos hz)).continuousAt
+
+/-- `Re ψ(a + it/2)` is integrable on `[0, T]` when `re a > 0`. -/
+private theorem intervalIntegrable_re_digamma {a : ℂ} (ha : 0 < a.re) (T : ℝ) :
+    IntervalIntegrable (fun t : ℝ => (digamma (a + t / 2 * I)).re) volume 0 T :=
+  intervalIntegrable_comp_of_continuousAt (F := fun z => (digamma z).re)
+    (γ := fun t : ℝ => a + t / 2 * I) (by fun_prop) fun t _ =>
+    Complex.continuous_re.continuousAt.comp (continuousAt_digamma_of_re_pos (by simpa using ha))
 
 /-- `Re (a + b i)⁻¹ = a / (a² + b²)`. -/
 private theorem re_inv_ofReal_add_mul_I (a b : ℝ) :
@@ -659,12 +573,7 @@ private theorem re_inv_ofReal_add_mul_I (a b : ℝ) :
 /-- `Re ψ(1/4 + it/2) = Re ψ(5/4 + it/2) - 4 / (1 + 4t²)`. -/
 private theorem re_digamma_quarter (t : ℝ) :
     (digamma (1 / 4 + t / 2 * I)).re = (digamma (5 / 4 + t / 2 * I)).re - 4 / (1 + 4 * t ^ 2) := by
-  have hs : ∀ m : ℕ, (1 / 4 + t / 2 * I : ℂ) ≠ -m := by
-    intro m h
-    have := congrArg Complex.re h
-    simp at this
-    linarith [(by positivity : (0 : ℝ) ≤ m)]
-  have h := digamma_apply_add_one (1 / 4 + t / 2 * I) hs
+  have h := digamma_apply_add_one (1 / 4 + t / 2 * I) (ne_neg_natCast_of_re_pos (by simp))
   have e : (1 / 4 + t / 2 * I : ℂ) + 1 = 5 / 4 + t / 2 * I := by ring
   rw [e] at h
   have e2 : (1 / 4 + t / 2 * I : ℂ) = (((1 / 4 : ℝ) : ℂ) + ((t / 2 : ℝ) : ℂ) * I) := by
@@ -770,12 +679,8 @@ private theorem hasSum_integral_re_digamma {T : ℝ} (hT : 0 ≤ T) :
     nlinarith [mul_nonneg hj0 hj0, mul_nonneg hj0 (sq_nonneg t), sq_nonneg t, ht2,
       mul_nonneg (mul_nonneg hj0 hj0) (sq_nonneg t), mul_nonneg hj0 (sq_nonneg T)]
   have hsumm : Summable (fun j : ℕ => (1 + T ^ 2) / ((j : ℝ) + 1) ^ 2) := by
-    have h := (Real.summable_one_div_nat_pow.2 (by norm_num : 1 < 2)).comp_injective
-      (Nat.succ_injective)
-    have h' : Summable (fun j : ℕ => 1 / ((j : ℝ) + 1) ^ 2) := by
-      refine h.congr fun j => ?_
-      simp [Function.comp]
-    simpa [div_eq_mul_one_div (1 + T ^ 2)] using h'.mul_left (1 + T ^ 2)
+    simpa [div_eq_mul_one_div (1 + T ^ 2)] using
+      Real.summable_one_div_add_nat_succ_sq.mul_left (1 + T ^ 2)
   have h := intervalIntegral.hasSum_integral_of_dominated_convergence (μ := volume) (a := 0)
     (b := T) (F := F)
     (f := fun t => (digamma (5 / 4 + t / 2 * I)).re + Real.eulerMascheroniConstant)
@@ -788,15 +693,8 @@ private theorem hasSum_integral_re_digamma {T : ℝ} (hT : 0 ≤ T) :
     (Eventually.of_forall fun _ _ => hsumm)
     intervalIntegrable_const
     (Eventually.of_forall fun t _ => hasSum_re_digamma t)
-  have hcont : IntervalIntegrable (fun t : ℝ => (digamma (5 / 4 + t / 2 * I)).re) volume 0 T :=
-    ContinuousOn.intervalIntegrable fun t _ =>
-      (Complex.continuous_re.continuousAt.comp
-        ((continuousAt_digamma_of_re_pos (by simp)).comp
-        (f := fun t : ℝ => (5 / 4 + t / 2 * I : ℂ)) (x := t)
-        (by fun_prop : Continuous fun t : ℝ => (5 / 4 + t / 2 * I : ℂ)).continuousAt)
-        ).continuousWithinAt
-  rw [intervalIntegral.integral_add hcont intervalIntegrable_const,
-    intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm] at h
+  rw [intervalIntegral.integral_add (intervalIntegrable_re_digamma (by simp) T)
+    intervalIntegrable_const, intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm] at h
   convert h using 1
   funext j
   exact (integral_digamma_term j T).symm
@@ -832,10 +730,19 @@ private noncomputable def gT2 (T x : ℝ) : ℝ :=
 private noncomputable def gT3 (T x : ℝ) : ℝ :=
   32 * T * (T ^ 2 - 3 * (2 * x + 5 / 2) ^ 2) / ((2 * x + 5 / 2) ^ 2 + T ^ 2) ^ 3
 
+/-- The derivative of `x ↦ 2x + 5/2` is `2`. -/
+private theorem hasDerivAt_two_mul_add (x : ℝ) :
+    HasDerivAt (fun x : ℝ => 2 * x + 5 / 2) 2 x := by
+  simpa using ((hasDerivAt_id x).const_mul 2).add_const (5 / 2 : ℝ)
+
+/-- The derivative of `x ↦ (2x + 5/2)² + T²`. -/
+private theorem hasDerivAt_two_mul_add_sq (T x : ℝ) :
+    HasDerivAt (fun x : ℝ => (2 * x + 5 / 2) ^ 2 + T ^ 2) (2 * (2 * x + 5 / 2) * 2) x := by
+  simpa using ((hasDerivAt_two_mul_add x).pow 2).add_const (T ^ 2)
+
 private theorem hasDerivAt_gT {T x : ℝ} (hT : 0 < T) (hx : 0 < 2 * x + 5 / 2) :
     HasDerivAt (gT T) (gT1 T x) x := by
-  have hu : HasDerivAt (fun x : ℝ => 2 * x + 5 / 2) 2 x := by
-    simpa using ((hasDerivAt_id x).const_mul 2).add_const (5 / 2 : ℝ)
+  have hu := hasDerivAt_two_mul_add x
   have h := (((hasDerivAt_const x T).div hu hx.ne').arctan).const_mul 2
   simp only [Pi.div_apply] at h
   unfold gT gT1
@@ -848,24 +755,17 @@ private theorem hasDerivAt_gT {T x : ℝ} (hT : 0 < T) (hx : 0 < 2 * x + 5 / 2) 
   ring
 
 private theorem hasDerivAt_gT1 {T : ℝ} (hT : 0 < T) (x : ℝ) : HasDerivAt (gT1 T) (gT2 T x) x := by
-  have hu : HasDerivAt (fun x : ℝ => (2 * x + 5 / 2) ^ 2 + T ^ 2) (2 * (2 * x + 5 / 2) * 2) x := by
-    have h1 : HasDerivAt (fun x : ℝ => 2 * x + 5 / 2) 2 x := by
-      simpa using ((hasDerivAt_id x).const_mul 2).add_const (5 / 2 : ℝ)
-    simpa using (h1.pow 2).add_const (T ^ 2)
   have hne : (2 * x + 5 / 2) ^ 2 + T ^ 2 ≠ 0 := by positivity
-  have h := (hasDerivAt_const x (-(4 * T))).div hu hne
+  have h := (hasDerivAt_const x (-(4 * T))).div (hasDerivAt_two_mul_add_sq T x) hne
   unfold gT1 gT2
   convert h using 1
   field_simp
   ring
 
 private theorem hasDerivAt_gT2 {T : ℝ} (hT : 0 < T) (x : ℝ) : HasDerivAt (gT2 T) (gT3 T x) x := by
-  have h1 : HasDerivAt (fun x : ℝ => 2 * x + 5 / 2) 2 x := by
-    simpa using ((hasDerivAt_id x).const_mul 2).add_const (5 / 2 : ℝ)
-  have h2 : HasDerivAt (fun x : ℝ => (2 * x + 5 / 2) ^ 2 + T ^ 2) (2 * (2 * x + 5 / 2) * 2) x := by
-    simpa using (h1.pow 2).add_const (T ^ 2)
+  have h2 := hasDerivAt_two_mul_add_sq T x
   have hne : ((2 * x + 5 / 2) ^ 2 + T ^ 2) * ((2 * x + 5 / 2) ^ 2 + T ^ 2) ≠ 0 := by positivity
-  have h := (h1.const_mul (16 * T)).div (h2.mul h2) hne
+  have h := ((hasDerivAt_two_mul_add x).const_mul (16 * T)).div (h2.mul h2) hne
   simp only [Pi.mul_apply] at h
   have hfun : gT2 T = fun y : ℝ => 16 * T * (2 * y + 5 / 2) /
       (((2 * y + 5 / 2) ^ 2 + T ^ 2) * ((2 * y + 5 / 2) ^ 2 + T ^ 2)) := by
@@ -878,6 +778,12 @@ private theorem hasDerivAt_gT2 {T : ℝ} (hT : 0 < T) (x : ℝ) : HasDerivAt (gT
   have hne' : (2 * x + 5 / 2) ^ 2 + T ^ 2 ≠ 0 := by positivity
   field_simp
   ring
+
+/-- For positive T, the rational function gT3 T is continuous on ℝ. -/
+private theorem continuous_gT3 {T : ℝ} (hT : 0 < T) : Continuous (gT3 T) := by
+  unfold gT3
+  have : ∀ x : ℝ, ((2 * x + 5 / 2) ^ 2 + T ^ 2) ^ 3 ≠ 0 := fun x => by positivity
+  fun_prop (disch := exact this _)
 
 private theorem contDiffAt_gT {T x : ℝ} (hx : 0 < 2 * x + 5 / 2) : ContDiffAt ℝ 3 (gT T) x := by
   unfold gT
@@ -1033,12 +939,8 @@ private theorem sum_gT_ge {T : ℝ} (hT : 0 < T) (N : ℕ) (hN : 1 ≤ N) :
     rw [(iteratedDerivWithin_gT hT hN' hx).2]
   rw [intervalIntegral.integral_congr hD3] at hEM
   have hint3 : ∫ x in (0 : ℝ)..N, |gT3 T x| ≤ 2 * (27 / (5 * T ^ 2)) := by
-    have hcont3 : Continuous (gT3 T) := by
-      unfold gT3
-      have : ∀ x : ℝ, ((2 * x + 5 / 2) ^ 2 + T ^ 2) ^ 3 ≠ 0 := fun x => by positivity
-      fun_prop (disch := exact this _)
     refine integral_abs_deriv_le (h := gT2 T) (c := (Real.sqrt (T ^ 2 / 3) - 5 / 2) / 2)
-      hN'.le (hasDerivAt_gT2 hT) hcont3 ?_ ?_ ?_ ?_
+      hN'.le (hasDerivAt_gT2 hT) (continuous_gT3 hT) ?_ ?_ ?_ ?_
     · intro x hx hxc
       unfold gT3
       have hu : 0 ≤ 2 * x + 5 / 2 := by linarith [hx.1]
@@ -1073,11 +975,7 @@ private theorem sum_gT_ge {T : ℝ} (hT : 0 < T) (N : ℕ) (hN : 1 ≤ N) :
       rw [intervalIntegral.integral_of_le hN'.le, intervalIntegral.integral_of_le hN'.le]
       apply integral_mono_of_nonneg
       · exact Eventually.of_forall fun x => abs_nonneg _
-      · have hcont3 : Continuous (gT3 T) := by
-          unfold gT3
-          have : ∀ x : ℝ, ((2 * x + 5 / 2) ^ 2 + T ^ 2) ^ 3 ≠ 0 := fun x => by positivity
-          fun_prop (disch := exact this _)
-        exact (continuous_const.mul hcont3.abs).integrableOn_Ioc
+      · exact (continuous_const.mul (continuous_gT3 hT).abs).integrableOn_Ioc
       · exact Eventually.of_forall fun x => by
           change |P 3 x * gT3 T x| ≤ 1 / 20 * |gT3 T x|
           rw [abs_mul]
@@ -1110,22 +1008,6 @@ private theorem nonneg_of_hasDerivAt_nonneg {f f' : ℝ → ℝ} (h0 : f 0 = 0)
       rw [(hd x (le_of_lt hx)).deriv]
       exact hpos x hx
   have := hmono (show (0 : ℝ) ∈ Ici 0 from le_rfl) hy hy
-  linarith
-
-/-- `arctan y ≤ y` for `y ≥ 0`. -/
-private theorem arctan_le_self_of_nonneg {y : ℝ} (hy : 0 ≤ y) : Real.arctan y ≤ y := by
-  have h := nonneg_of_hasDerivAt_nonneg (f := fun x => x - Real.arctan x)
-    (f' := fun x => 1 - 1 / (1 + x ^ 2)) (by simp)
-    (fun x _ => by
-      have h1 := (hasDerivAt_id x).sub (Real.hasDerivAt_arctan x)
-      refine (h1.congr_of_eventuallyEq (Eventually.of_forall fun y => ?_)).congr_deriv ?_
-      · rfl
-      · rfl)
-    (fun x _ => by
-      have : 1 / (1 + x ^ 2) ≤ 1 := by
-        rw [div_le_one (by positivity)]
-        nlinarith [sq_nonneg x]
-      linarith) hy
   linarith
 
 /-- `y - y³/3 + y⁵/5 - y⁷/7 ≤ arctan y` for `y ≥ 0`. -/
@@ -1179,19 +1061,17 @@ private noncomputable def bigPsi (T u : ℝ) : ℝ :=
 
 private theorem integral_gT {T : ℝ} (hT : 0 < T) {N : ℝ} (hN : 0 ≤ N) :
     ∫ x in (0 : ℝ)..N, gT T x = bigPsi T (2 * N + 5 / 2) - bigPsi T (5 / 2) := by
+  have hpos : ∀ x ∈ uIcc (0 : ℝ) N, 0 < 2 * x + 5 / 2 := fun x hx => by
+    rw [uIcc_of_le hN] at hx
+    linarith [hx.1]
   have hderiv : ∀ x ∈ uIcc (0 : ℝ) N,
       HasDerivAt (fun x => bigPsi T (2 * x + 5 / 2)) (gT T x) x := by
     intro x hx
-    rw [uIcc_of_le hN] at hx
-    have hx0 : 0 < 2 * x + 5 / 2 := by linarith [hx.1]
-    have hu : HasDerivAt (fun x : ℝ => 2 * x + 5 / 2) 2 x := by
-      simpa using ((hasDerivAt_id x).const_mul 2).add_const (5 / 2 : ℝ)
+    have hx0 := hpos x hx
+    have hu := hasDerivAt_two_mul_add x
     have harc := ((hasDerivAt_const x T).div hu hx0.ne').arctan
-    have hsq : HasDerivAt (fun x : ℝ => (2 * x + 5 / 2) ^ 2 + T ^ 2)
-        (2 * (2 * x + 5 / 2) * 2) x := by
-      simpa using (hu.pow 2).add_const (T ^ 2)
     have hne : (2 * x + 5 / 2) ^ 2 + T ^ 2 ≠ 0 := by positivity
-    have hlog := hsq.log hne
+    have hlog := (hasDerivAt_two_mul_add_sq T x).log hne
     have h := (hu.mul harc).add (hlog.const_mul (T / 2))
     simp only [Pi.div_apply] at h
     unfold bigPsi gT
@@ -1203,15 +1083,8 @@ private theorem integral_gT {T : ℝ} (hT : 0 < T) {N : ℝ} (hN : 0 ≤ N) :
     ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv]
   · simp
-  · apply ContinuousOn.intervalIntegrable
-    intro x hx
-    rw [uIcc_of_le hN] at hx
-    have hx0 : 0 < 2 * x + 5 / 2 := by linarith [hx.1]
-    unfold gT
-    have hc : ContinuousAt (fun x : ℝ => T / (2 * x + 5 / 2)) x :=
-      continuousAt_const.div (by fun_prop) hx0.ne'
-    exact (continuousAt_const.mul
-      (Real.continuous_arctan.continuousAt.comp hc)).continuousWithinAt
+  · exact ContinuousOn.intervalIntegrable fun x hx =>
+      (hasDerivAt_gT hT (hpos x hx)).continuousAt.continuousWithinAt
 
 /-- The closed form of the Euler–Maclaurin bound. -/
 private noncomputable def phiT (T : ℝ) : ℝ :=
@@ -1272,7 +1145,7 @@ private theorem hasSum_le_phiT {T : ℝ} (hT : 0 < T) {S : ℝ}
       convert h using 1
       field_simp
     · have hy : 0 ≤ T / u N := div_nonneg hT.le (hupos N).le
-      have h := mul_le_mul_of_nonneg_left (arctan_le_self_of_nonneg hy) (hupos N).le
+      have h := mul_le_mul_of_nonneg_left (Real.arctan_le_self hy) (hupos N).le
       have hu0 : u N ≠ 0 := (hupos N).ne'
       calc u N * Real.arctan (T / u N) ≤ u N * (T / u N) := h
         _ = T := by field_simp
@@ -1397,6 +1270,8 @@ private theorem rectIntegral_logDeriv_eq_sum_order {f : ℂ → ℂ} (hf : Diffe
   set S := hDfin.toFinset with hS
   have hmemS : ∀ u, u ∈ S ↔ D u ≠ 0 := fun u => by simp [hS]
   have hSO : ∀ u ∈ S, u ∈ O := fun u hu => (hDpos u ((hmemS u).1 hu)).1
+  have hsub : ∀ s ∉ O, ∀ u ∈ S, s - u ≠ 0 := fun s hsO u hu h =>
+    hsO (sub_eq_zero.1 h ▸ hSO u hu)
   set n : ℂ → ℕ := fun u => (D u).toNat with hn
   set P : ℂ → ℂ := fun x => ∏ u ∈ S, (x - u) ^ n u with hP
   have hPeq : ∀ x, (∏ᶠ u, (· - u) ^ D u : ℂ → ℂ) x = P x := by
@@ -1418,10 +1293,7 @@ private theorem rectIntegral_logDeriv_eq_sum_order {f : ℂ → ℂ} (hf : Diffe
   have hbdry : ∀ s ∈ R, s ∉ O →
       logDeriv f s = (∑ u ∈ S, (n u : ℂ) * (1 / (s - u))) + logDeriv g s := by
     intro s hsR hsO
-    have hsu : ∀ u ∈ S, s - u ≠ 0 := fun u hu h => hsO (by
-      rw [sub_eq_zero] at h
-      rw [h]
-      exact hSO u hu)
+    have hsu := hsub s hsO
     have hacc : ∃ᶠ x in 𝓝[≠] s, x ∈ R := by
       set c : ℂ := (((z.re + w.re) / 2 : ℝ) : ℂ) + (((z.im + w.im) / 2 : ℝ) : ℂ) * I with hc
       have hcre : c.re = (z.re + w.re) / 2 := by simp [hc]
@@ -1484,32 +1356,22 @@ private theorem rectIntegral_logDeriv_eq_sum_order {f : ℂ → ℂ} (hf : Diffe
     intro u hu
     apply rectIntegrable_of_continuousAt hre.le him.le
     intro s _ hsO
-    have hsu : s - u ≠ 0 := fun h => hsO (by
-      rw [sub_eq_zero] at h
-      rw [h]
-      exact hSO u hu)
+    have hsu := hsub s hsO u hu
     fun_prop (disch := assumption)
   have hsumint : RectIntegrable (fun s => ∑ u ∈ S, (n u : ℂ) * (1 / (s - u))) z w := by
     apply rectIntegrable_of_continuousAt hre.le him.le
     intro s _ hsO
     refine tendsto_finsetSum S fun u hu => ?_
-    have hsu : s - u ≠ 0 := fun h => hsO (by
-      rw [sub_eq_zero] at h
-      rw [h]
-      exact hSO u hu)
+    have hsu := hsub s hsO u hu
     have : ContinuousAt (fun s => (n u : ℂ) * (1 / (s - u))) s := by
       fun_prop (disch := assumption)
     exact this
   have hgint : RectIntegrable (logDeriv g) z w :=
     rectIntegrable_of_continuousAt hre.le him.le fun s hs _ =>
       continuousAt_logDeriv (hg s hs) (hg0 ⟨s, hs⟩)
-  have hcg : rectIntegral (logDeriv g) z w = 0 := by
-    apply rectIntegral_eq_zero_of_differentiableOn hre.le him.le
-    intro s hs
-    have h : logDeriv g = fun x => deriv g x / g x := funext fun x => logDeriv_apply _ _
-    rw [h]
-    exact ((hg s hs).deriv.differentiableAt.div (hg s hs).differentiableAt
-      (hg0 ⟨s, hs⟩)).differentiableWithinAt
+  have hcg : rectIntegral (logDeriv g) z w = 0 :=
+    rectIntegral_eq_zero_of_differentiableOn hre.le him.le fun s hs =>
+      (differentiableAt_logDeriv (hg s hs) (hg0 ⟨s, hs⟩)).differentiableWithinAt
   have hset : O ∩ f ⁻¹' {0} = (S : Set ℂ) := by
     ext u
     simp only [mem_inter_iff, mem_preimage, mem_singleton_iff, Finset.mem_coe, hmemS]
@@ -1540,7 +1402,7 @@ private theorem rectIntegral_logDeriv_riemannXi {T : ℝ} (hT' : NotOrdinate T) 
       4 * I * ((pathIntegral (logDeriv RiemannXi.riemannXi) T).im : ℂ) := by
   set F := logDeriv RiemannXi.riemannXi with hF
   have hF1 : ∀ s, F (1 - s) = -F s := logDeriv_riemannXi_one_sub
-  have hFc : ∀ s, F (conj s) = conj (F s) := logDeriv_riemannXi_conj
+  have hFc : ∀ s, F (conj s) = conj (F s) := logDeriv_conj_of_conj riemannXi_conj
   have hV1 : IntervalIntegrable (fun y : ℝ => F (2 + y * I)) volume (-T) 0 :=
     intervalIntegrable_logDeriv_riemannXi (by fun_prop) fun t _ =>
       riemannXi_ne_zero_of_re (Or.inr (by simp))
@@ -1561,7 +1423,7 @@ private theorem rectIntegral_logDeriv_riemannXi {T : ℝ} (hT' : NotOrdinate T) 
     have h1 : ∫ y in (-T)..0, F (2 + y * I) = ∫ y in (0 : ℝ)..T, F (2 + ((-y : ℝ) : ℂ) * I) := by
       rw [intervalIntegral.integral_comp_neg (fun y : ℝ => F (2 + y * I))]
       simp
-    rw [h1, ← intervalIntegral_conj]
+    rw [h1, ← intervalIntegral.intervalIntegral_conj]
     congr 1
     funext y
     rw [← hFc]
@@ -1573,8 +1435,8 @@ private theorem rectIntegral_logDeriv_riemannXi {T : ℝ} (hT' : NotOrdinate T) 
       rw [← hFc, ← hF1]
       congr 1
       apply Complex.ext <;> simp; norm_num
-    rw [h1, intervalIntegral.integral_neg, intervalIntegral_conj, hright, map_add, conj_conj,
-      add_comm]
+    rw [h1, intervalIntegral.integral_neg, intervalIntegral.intervalIntegral_conj, hright, map_add,
+      conj_conj, add_comm]
   have htop : ∫ x in (-1 : ℝ)..2, F (x + T * I) = -conj H + H := by
     rw [← intervalIntegral.integral_add_adjacent_intervals hH1 hH2]
     congr 1
@@ -1588,9 +1450,9 @@ private theorem rectIntegral_logDeriv_riemannXi {T : ℝ} (hT' : NotOrdinate T) 
       rw [← hFc, ← hF1]
       congr 1
       apply Complex.ext <;> simp
-    rw [h1, h2, intervalIntegral.integral_neg, intervalIntegral_conj]
+    rw [h1, h2, intervalIntegral.integral_neg, intervalIntegral.intervalIntegral_conj]
   have hbot : ∫ x in (-1 : ℝ)..2, F (x + ((-T : ℝ) : ℂ) * I) = conj (-conj H + H) := by
-    rw [← htop, ← intervalIntegral_conj]
+    rw [← htop, ← intervalIntegral.intervalIntegral_conj]
     congr 1
     funext x
     rw [← hFc]
@@ -1679,7 +1541,6 @@ private theorem riemannXi_ne_zero_of_mem_boundary {T : ℝ} (hT' : NotOrdinate T
     RiemannXi.riemannXi s ≠ 0 := by
   intro hξ
   obtain ⟨h0, h1⟩ := RiemannXi.riemannXi_mem_strip hξ
-  have hζ : riemannZeta s = 0 := (riemannXi_eq_zero_iff h0 h1).mp hξ
   simp only [mem_reProdIm, mem_Icc, mem_Ioo] at hs hs'
   norm_num at hs hs'
   have him : s.im = T ∨ s.im = -T := by
@@ -1688,11 +1549,7 @@ private theorem riemannXi_ne_zero_of_mem_boundary {T : ℝ} (hT' : NotOrdinate T
     have h₁ := hs' (by linarith) (by linarith) (lt_of_le_of_ne hs.2.1 (Ne.symm h.2))
     have h₂ := lt_of_le_of_ne hs.2.2 h.1
     linarith
-  rcases him with h | h
-  · exact hT' s hζ h0 h1 h
-  · refine hT' (starRingEnd ℂ s) (by rw [riemannZeta_conj, hζ, map_zero]) (by simpa using h0)
-      (by simpa using h1) ?_
-    simp [h]
+  exact riemannXi_ne_zero_of_im hT' him hξ
 
 /-- (B) `ξ'/ξ = 1/s + 1/(s - 1) + Γℝ'/Γℝ + ζ'/ζ` integrated along the path. -/
 private theorem im_pathIntegral_logDeriv_riemannXi {T : ℝ} (hT : 0 < T) (hT' : NotOrdinate T) :
@@ -1740,18 +1597,6 @@ private theorem im_pathIntegral_logDeriv_riemannXi {T : ℝ} (hT : 0 < T) (hT' :
   rw [hsplit, pathIntegral_add (hP.add hG) hZ, pathIntegral_add hP hG, add_im, add_im,
     im_pathIntegral_inv_add_inv hT]
 
-/-- A function commuting with conjugation has a logarithmic derivative commuting with it. -/
-private theorem logDeriv_conj_of_conj {G : ℂ → ℂ} (hG : ∀ s, G (conj s) = conj (G s)) (s : ℂ) :
-    logDeriv G (conj s) = conj (logDeriv G s) := by
-  have hfun : (conj ∘ G ∘ conj) = G := by
-    funext x
-    simp [Function.comp, hG]
-  have hd : deriv G (conj s) = conj (deriv G s) := by
-    have h := congrFun (deriv_conj_conj (f := G)) (conj s)
-    rw [hfun] at h
-    simpa using h
-  rw [logDeriv_apply, logDeriv_apply, hd, hG, map_div₀]
-
 /-- `Γℝ'/Γℝ = -(log π)/2 + ψ(s/2)/2` on the right half-plane. -/
 private theorem logDeriv_Gammaℝ_eq {s : ℂ} (hs : 0 < s.re) :
     logDeriv Gammaℝ s = -(1 / 2) * log π + (1 / 2) * digamma (s / 2) := by
@@ -1765,12 +1610,8 @@ private theorem logDeriv_Gammaℝ_eq {s : ℂ} (hs : 0 < s.re) :
       s := by
     have := ((hasDerivAt_id s).neg.div_const 2).const_cpow (c := (π : ℂ)) (Or.inl hπ)
     simpa [mul_comm, mul_assoc, mul_left_comm] using this
-  have hGd : DifferentiableAt ℂ Gamma (s / 2) := by
-    apply differentiableAt_Gamma
-    intro m hm
-    have := congrArg Complex.re hm
-    simp at this
-    linarith [hs2, (by positivity : (0 : ℝ) ≤ m)]
+  have hGd : DifferentiableAt ℂ Gamma (s / 2) :=
+    differentiableAt_Gamma _ (ne_neg_natCast_of_re_pos hs2)
   have hdiv : DifferentiableAt ℂ (fun x : ℂ => x / 2) s := by fun_prop
   have hG0 : (Gamma ∘ fun x : ℂ => x / 2) s ≠ 0 := by
     simpa using Gamma_ne_zero_of_re_pos hs2
@@ -1789,14 +1630,8 @@ private theorem im_pathIntegral_logDeriv_Gammaℝ {T : ℝ} (hT : 0 ≤ T) :
     (pathIntegral (logDeriv Gammaℝ) T).im =
       ∫ t in (0 : ℝ)..T, (logDeriv Gammaℝ (1 / 2 + t * I)).re := by
   set F := logDeriv Gammaℝ with hF
-  have hcont : ∀ s : ℂ, 0 < s.re → ContinuousAt F s := fun s hs =>
-    continuousAt_logDeriv (analyticAt_Gammaℝ hs) (Gammaℝ_ne_zero_of_re_pos hs)
-  have hdiffAt : ∀ s : ℂ, 0 < s.re → DifferentiableAt ℂ F s := by
-    intro s hs
-    have h : F = fun x => deriv Gammaℝ x / Gammaℝ x := funext fun x => logDeriv_apply _ _
-    rw [h]
-    exact ((analyticAt_Gammaℝ hs).deriv.differentiableAt).div
-      (analyticAt_Gammaℝ hs).differentiableAt (Gammaℝ_ne_zero_of_re_pos hs)
+  have hdiffAt : ∀ s : ℂ, 0 < s.re → DifferentiableAt ℂ F s := fun s hs =>
+    differentiableAt_logDeriv (analyticAt_Gammaℝ hs) (Gammaℝ_ne_zero_of_re_pos hs)
   have hz1 : ((1 / 2 : ℂ)).re < (2 + T * I).re := by norm_num
   have hz2 : ((1 / 2 : ℂ)).im ≤ (2 + T * I).im := by simpa using hT
   have hrect := rectIntegral_eq_zero_of_differentiableOn hz1.le hz2 (fun s hs =>
@@ -1816,16 +1651,12 @@ private theorem im_pathIntegral_logDeriv_Gammaℝ {T : ℝ} (hT : 0 ≤ T) :
     rw [conj_ofReal] at h
     exact conj_eq_iff_im.1 h.symm
   have hI1 : IntervalIntegrable (fun t : ℝ => F (1 / 2 + t * I)) volume 0 T :=
-    ContinuousOn.intervalIntegrable fun t _ =>
-      ((hcont _ (by simp)).comp (f := fun t : ℝ => (1 / 2 : ℂ) + t * I) (x := t)
-        (by fun_prop : Continuous fun t : ℝ => (1 / 2 : ℂ) + t * I).continuousAt
-        ).continuousWithinAt
+    intervalIntegrable_comp_of_continuousAt (by fun_prop) fun t _ =>
+      (hdiffAt _ (by simp)).continuousAt
   have hI2 : IntervalIntegrable (fun x : ℝ => F (x + (0 : ℝ) * I)) volume (1 / 2) 2 :=
-    ContinuousOn.intervalIntegrable fun x hx => by
+    intervalIntegrable_comp_of_continuousAt (by fun_prop) fun x hx => by
       rw [uIcc_of_le (by norm_num)] at hx
-      exact ((hcont _ (by simp; linarith [hx.1])).comp (f := fun x : ℝ => (x : ℂ) + (0 : ℝ) * I)
-        (x := x) (by fun_prop : Continuous fun x : ℝ => (x : ℂ) + (0 : ℝ) * I).continuousAt
-        ).continuousWithinAt
+      exact (hdiffAt _ (by simp; linarith [hx.1])).continuousAt
   have hpath : pathIntegral F T = I * (∫ t in (0 : ℝ)..T, F (((1 / 2 : ℝ) : ℂ) + t * I)) -
       ∫ x in (1 / 2 : ℝ)..2, F (x + (0 : ℝ) * I) := by
     unfold pathIntegral
@@ -1888,7 +1719,7 @@ private theorem phiT_bound {T : ℝ} (hT : Real.exp 1 ≤ T) :
       Real.log_exp]
     ring
   have b1 := arctan_ge_poly (show 0 ≤ 5 / (2 * T) by positivity)
-  have b2 := arctan_le_self_of_nonneg (show 0 ≤ 1 / (2 * T) by positivity)
+  have b2 := Real.arctan_le_self (show 0 ≤ 1 / (2 * T) by positivity)
   have b3 := mul_le_mul_of_nonneg_left (log_one_add_le_pade (show 0 ≤ 25 / (4 * T ^ 2) by
     positivity)) (show 0 ≤ T / 2 by positivity)
   have key : -(3 / 2) * (5 / (2 * T) - (5 / (2 * T)) ^ 3 / 3 + (5 / (2 * T)) ^ 5 / 5 -
@@ -1921,20 +1752,14 @@ private theorem integral_re_digamma_le {T : ℝ} (hT : Real.exp 1 ≤ T) :
       T * Real.log (T / (2 * Real.exp 1)) - π / 4 + 12 / (25 * T) := by
   have hT0 : 0 < T := (Real.exp_pos 1).trans_le hT
   have hle := hasSum_le_phiT hT0 (hasSum_integral_re_digamma hT0.le)
-  have hint1 : IntervalIntegrable (fun t : ℝ => (digamma (5 / 4 + t / 2 * I)).re) volume 0 T :=
-    ContinuousOn.intervalIntegrable fun t _ =>
-      (Complex.continuous_re.continuousAt.comp
-        ((continuousAt_digamma_of_re_pos (by simp)).comp
-        (f := fun t : ℝ => (5 / 4 + t / 2 * I : ℂ)) (x := t)
-        (by fun_prop : Continuous fun t : ℝ => (5 / 4 + t / 2 * I : ℂ)).continuousAt)
-        ).continuousWithinAt
   have hint2 : IntervalIntegrable (fun t : ℝ => 4 / (1 + 4 * t ^ 2)) volume 0 T := by
     apply Continuous.intervalIntegrable
     have : ∀ t : ℝ, 1 + 4 * t ^ 2 ≠ 0 := fun t => by positivity
     fun_prop (disch := exact this _)
   have h1 : ∫ t in (0 : ℝ)..T, (digamma (1 / 4 + t / 2 * I)).re =
       (∫ t in (0 : ℝ)..T, (digamma (5 / 4 + t / 2 * I)).re) - 2 * Real.arctan (2 * T) := by
-    rw [← integral_four_div T, ← intervalIntegral.integral_sub hint1 hint2]
+    rw [← integral_four_div T,
+      ← intervalIntegral.integral_sub (intervalIntegrable_re_digamma (by simp) T) hint2]
     congr 1
     funext t
     exact re_digamma_quarter t
@@ -1947,26 +1772,8 @@ private theorem im_pathIntegral_logDeriv_Gammaℝ_le {T : ℝ} (hT : Real.exp 1 
     (pathIntegral (logDeriv Gammaℝ) T).im ≤
       T / 2 * Real.log (T / (2 * π * Real.exp 1)) - π / 8 + 6 / (25 * T) := by
   have hT0 : 0 < T := (Real.exp_pos 1).trans_le hT
-  have hψc : ∀ z : ℂ, 0 < z.re → ContinuousAt digamma z := by
-    intro z hz
-    have hGa : AnalyticAt ℂ Gamma z := by
-      apply DifferentiableOn.analyticAt (s := {w : ℂ | 0 < w.re})
-      · intro w hw
-        apply (differentiableAt_Gamma w _).differentiableWithinAt
-        intro m hm
-        have := congrArg Complex.re hm
-        simp at this
-        have hw' : 0 < w.re := hw
-        linarith [(by positivity : (0 : ℝ) ≤ m)]
-      · exact (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hz
-    rw [digamma_def]
-    exact continuousAt_logDeriv hGa (Gamma_ne_zero_of_re_pos hz)
   have hψint : IntervalIntegrable (fun t : ℝ => (digamma (1 / 4 + t / 2 * I)).re) volume 0 T :=
-    ContinuousOn.intervalIntegrable fun t _ =>
-      (Complex.continuous_re.continuousAt.comp ((hψc _ (by simp)).comp
-        (f := fun t : ℝ => (1 / 4 + t / 2 * I : ℂ)) (x := t)
-        (by fun_prop : Continuous fun t : ℝ => (1 / 4 + t / 2 * I : ℂ)).continuousAt)
-        ).continuousWithinAt
+    intervalIntegrable_re_digamma (by simp) T
   rw [im_pathIntegral_logDeriv_Gammaℝ hT0.le]
   have hpt : ∀ t : ℝ, (logDeriv Gammaℝ (1 / 2 + t * I)).re =
       -(1 / 2) * Real.log π + (1 / 2) * (digamma (1 / 4 + t / 2 * I)).re := by
@@ -2182,6 +1989,19 @@ private theorem critical_line_bound {s : ℂ} (hs : 1 / 2 ≤ s.re) (ht : 1 ≤ 
     nlinarith [norm_nonneg s]
   exact (norm_riemannZeta_le_of_re_pos hs' hne).trans (by linarith)
 
+private theorem phi_differentiable {T : ℝ} : Differentiable ℂ (bwPhi T) := by
+  unfold bwPhi
+  have hd := RiemannXi.differentiable_riemannXi
+  fun_prop
+
+/-- The real part of the exponent in `bwPhi`. -/
+private theorem re_bwPhi_exponent (T : ℝ) (z : ℂ) :
+    (2 / (T : ℂ) * (z - 1 / 2) ^ 2 - π / 4 * I * (z - 1 / 2)).re =
+      2 / T * ((z.re - 1 / 2) ^ 2 - z.im ^ 2) + π / 4 * z.im := by
+  rw [show 2 / (T : ℂ) = ((2 / T : ℝ) : ℂ) by push_cast; rfl,
+    show (π : ℂ) / 4 = ((π / 4 : ℝ) : ℂ) by push_cast; rfl]
+  simp [sq, mul_re, mul_im]
+
 private theorem phi_bounded {T c u : ℝ} (hT : Real.exp 1 ≤ T) (hcu : IsStripPair c u)
     (hweak : ∀ s : ℂ, 1 / 2 ≤ s.re → 1 ≤ |s.im| → ‖riemannZeta s‖ ≤ 2 + 2 * ‖s‖) :
     ∃ M : ℝ, ∀ z : ℂ, z.re ∈ Icc (1 - c) u → ‖bwPhi T z‖ ≤ M := by
@@ -2195,7 +2015,6 @@ private theorem phi_bounded {T c u : ℝ} (hT : Real.exp 1 ≤ T) (hcu : IsStrip
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hGamma
   have hxi (s : ℂ) (hs : s.re ∈ Icc (1 / 2 : ℝ) 2) (ht : 1 ≤ |s.im|) :
       ‖RiemannXi.riemannXi s‖ ≤ |M| * Real.exp (6 + 4 * ‖s‖) := by
-    have hs0 : s ≠ 0 := by intro h; rw [h] at ht; norm_num at ht
     have hs1 : s ≠ 1 := by intro h; rw [h] at ht; norm_num at ht
     have h0 : 0 < s.re := by linarith [hs.1]
     have hg : ‖Gammaℝ s‖ ≤ |M| := by
@@ -2207,9 +2026,7 @@ private theorem phi_bounded {T c u : ℝ} (hT : Real.exp 1 ≤ T) (hcu : IsStrip
       exact (Real.le_norm_self _).trans ((hM _ (by simpa using
         (show s.re / 2 ∈ Icc (1 / 4 : ℝ) 1 from ⟨by linarith [hs.1], by linarith [hs.2]⟩))).trans
           (le_abs_self M))
-    have heq : RiemannXi.riemannXi s = s * (s - 1) / 2 * Gammaℝ s * riemannZeta s := by
-      rw [RiemannXi.riemannXi_eq_mul_completedRiemannZeta hs0 hs1, riemannZeta_def_of_ne_zero hs0]
-      field_simp [Gammaℝ_ne_zero_of_re_pos h0]
+    have heq := riemannXi_eq_mul_riemannZeta h0 hs1
     have hsub : ‖s - 1‖ ≤ Real.exp (1 + ‖s‖) := by
       apply (norm_sub_le _ _).trans
       rw [norm_one]
@@ -2226,13 +2043,9 @@ private theorem phi_bounded {T c u : ℝ} (hT : Real.exp 1 ≤ T) (hcu : IsStrip
       _ ≤ _ := by
         rw [show ‖s‖ + (1 + ‖s‖) + (5 + 2 * ‖s‖) = 6 + 4 * ‖s‖ by ring]
         exact half_le_self (by positivity)
-  have hd : Differentiable ℂ (bwPhi T) := by
-    unfold bwPhi
-    have hd := RiemannXi.differentiable_riemannXi
-    fun_prop
   obtain ⟨B, hB⟩ := (isCompact_Icc.reProdIm isCompact_Icc :
     IsCompact (Icc (1 - c) u ×ℂ Icc (-T - 1) (-T + 1))).exists_bound_of_continuousOn
-      hd.continuous.continuousOn
+      phi_differentiable.continuous.continuousOn
   refine ⟨max B (|M| * Real.exp (14 + 8 * T + 8 / T)), fun z hz => ?_⟩
   have hre : -1 ≤ z.re ∧ z.re ≤ 1.6 :=
     ⟨by linarith [hz.1, hcu.2.1], by linarith [hz.2, hcu.2.2.2]⟩
@@ -2262,11 +2075,7 @@ private theorem phi_bounded {T c u : ℝ} (hT : Real.exp 1 ≤ T) (hcu : IsStrip
   rw [mul_assoc, ← Real.exp_add]
   apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
   apply Real.exp_le_exp.2
-  rw [show 2 / (T : ℂ) = ((2 / T : ℝ) : ℂ) by push_cast; rfl,
-    show (π : ℂ) / 4 = ((π / 4 : ℝ) : ℂ) by push_cast; rfl]
-  simp only [sq, sub_re, mul_re, mul_im, I_im, I_re, zero_mul,
-    mul_zero, mul_one, sub_im, ofReal_re, ofReal_im]
-  norm_num
+  rw [re_bwPhi_exponent]
   have hlin : π / 4 * z.im ≤ |z.im| := by
     exact (mul_le_mul_of_nonneg_left (le_abs_self _) (by positivity : (0 : ℝ) ≤ π / 4)).trans
       (mul_le_of_le_one_left (abs_nonneg _) (by linarith))
@@ -2633,11 +2442,6 @@ private theorem strip_backlund {c u A B L : ℝ} (hcu : IsStripPair c u) (hL : 0
   linarith only [mul_le_mul_of_nonneg_right hB' hL.le,
     congrArg (· * π) hJ, mul_lt_mul_of_pos_right hN Real.pi_pos]
 
-private theorem phi_differentiable {T : ℝ} : Differentiable ℂ (bwPhi T) := by
-  unfold bwPhi
-  have hd := RiemannXi.differentiable_riemannXi
-  fun_prop
-
 private theorem phi_symm (T : ℝ) (z : ℂ) : bwPhi T (1 - z) = conj (bwPhi T (conj z)) := by
   unfold bwPhi
   rw [map_mul, ← riemannXi_conj, ← Complex.exp_conj]
@@ -2687,9 +2491,7 @@ private theorem digamma_im_bounds {z : ℂ} (hx : 0 < z.re) :
     (0 < z.im → π / 2 - z.re / z.im ≤ (digamma z).im ∧
       (digamma z).im ≤ π / 2 + 1 / z.im) := by
   let f : ℝ → ℝ := fun t => z.im / (t ^ 2 + z.im ^ 2)
-  have hrec := digamma_apply_add_one z (fun m h => by
-    rw [h, neg_re, natCast_re] at hx
-    linarith [Nat.cast_nonneg (α := ℝ) m])
+  have hrec := digamma_apply_add_one z (ne_neg_natCast_of_re_pos hx)
   have hs : HasSum (fun j : ℕ => f (z.re + ↑(j + 1))) ((digamma z).im - f z.re) := by
     have h := imCLM.hasSum (Complex.hasSum_digamma_series (z + 1) (by simp; linarith))
     simp only [imCLM_apply, hrec, add_im, ofReal_im, add_zero, inv_im, Complex.normSq_apply] at h
@@ -2811,9 +2613,7 @@ private theorem gamma_re_bound {s : ℂ} (hx : 1 ≤ s.re) (hx' : s.re ≤ 1.6) 
     have hlog := Real.log_le_log (by positivity : 0 < (n : ℝ) + 1)
       (show (n : ℝ) + 1 ≤ a + n by linarith)
     linarith [htel n]
-  have hrec := digamma_apply_add_one z (fun m h => by
-    rw [h, neg_re, natCast_re] at hzr
-    linarith [Nat.cast_nonneg (α := ℝ) m])
+  have hrec := digamma_apply_add_one z (ne_neg_natCast_of_re_pos hzr)
   have hd : (digamma z).re ≤ (digamma (z + 1)).re := by
     rw [hrec, add_re, inv_re]
     exact le_add_of_nonneg_right (div_nonneg hzr.le (normSq_nonneg _))
@@ -2977,14 +2777,7 @@ private theorem phi_edge {T c x : ℝ} (hT : Real.exp 1 ≤ T) (hc : 1 < c) (hcx
   have hζb : Real.log ‖riemannZeta w‖ ≤ bwZ x := by
     apply Real.log_le_log (norm_pos_iff.2 hζ)
     simpa [hw] using norm_zeta_bw (s := w) (by linarith)
-  have hxi : RiemannXi.riemannXi w = w * (w - 1) / 2 * Gammaℝ w * riemannZeta w := by
-    rw [RiemannXi.riemannXi_eq_mul_completedRiemannZeta hw0 hw1, riemannZeta_def_of_ne_zero hw0]
-    field_simp
-  have hre : (2 / (T : ℂ) * (z - 1 / 2) ^ 2 - π / 4 * I * (z - 1 / 2)).re =
-      2 / T * ((x - 1 / 2) ^ 2 - z.im ^ 2) + π / 4 * z.im := by
-    rw [show 2 / (T : ℂ) = ((2 / T : ℝ) : ℂ) by push_cast; rfl,
-      show (π : ℂ) / 4 = ((π / 4 : ℝ) : ℂ) by push_cast; rfl]
-    simp [sq, hz, mul_re, mul_im]
+  have hxi := riemannXi_eq_mul_riemannZeta (s := w) (by linarith) hw1
   have hlog (s : ℂ) (hs0 : s ≠ 0) (hs1 : s ≠ 1) (hG : Gammaℝ s ≠ 0) :
       Real.log ‖bwGammaFactor s‖ =
         Real.log ‖s‖ + Real.log ‖s - 1‖ - Real.log 2 + Real.log ‖Gammaℝ s‖ := by
@@ -2997,7 +2790,8 @@ private theorem phi_edge {T c x : ℝ} (hT : Real.exp 1 ≤ T) (hc : 1 < c) (hcx
     (mul_ne_zero hw0 (sub_ne_zero.2 hw1)) (by norm_num)) hg
   have hphi : ‖bwPhi T z‖ = ‖bwGammaFactor w‖ * ‖riemannZeta w‖ *
       Real.exp (2 / T * ((x - 1 / 2) ^ 2 - z.im ^ 2) + π / 4 * z.im) := by
-    rw [bwPhi, norm_mul, Complex.norm_exp, hre, show z + T * I = w from rfl, hxi, norm_mul]
+    rw [bwPhi, norm_mul, Complex.norm_exp, re_bwPhi_exponent, hz, show z + T * I = w from rfl, hxi,
+      norm_mul]
     rfl
   rw [hphi, ← Real.log_le_iff_le_exp (mul_pos (mul_pos (norm_pos_iff.2 hg0) (norm_pos_iff.2 hζ))
     (Real.exp_pos _)), Real.log_mul (mul_ne_zero (norm_ne_zero_iff.2 hg0) (norm_ne_zero_iff.2 hζ))
@@ -3132,14 +2926,9 @@ private theorem phi_centre {T c k q : ℝ} (hT : Real.exp 1 ≤ T) (hc : 1 < c) 
     refine hd.congr_deriv ?_
     rw [logDeriv_apply, hh.deriv, he.eq_of_nhds]
     field_simp [riemannZeta_ne_zero_of_one_le_re hs.le]
-  have hcont (s : ℂ) (hs : 1 < s.re) : ContinuousAt (logDeriv riemannZeta) s := by
-    have h1 : s ≠ 1 := by rintro rfl; simp at hs
-    have h0 : AnalyticAt ℂ riemannZeta s := Complex.analyticAt_iff_eventually_differentiableAt.2
-      (Filter.eventually_of_mem (isOpen_compl_singleton.mem_nhds h1)
-        (fun _ hx => differentiableAt_riemannZeta hx))
-    simp only [show logDeriv riemannZeta = fun z => deriv riemannZeta z / riemannZeta z from
-      funext (logDeriv_apply _)]
-    exact h0.deriv.continuousAt.div h0.continuousAt (riemannZeta_ne_zero_of_one_le_re hs.le)
+  have hcont (s : ℂ) (hs : 1 < s.re) : ContinuousAt (logDeriv riemannZeta) s :=
+    continuousAt_logDeriv (analyticAt_riemannZeta (by rintro rfl; simp at hs))
+      (riemannZeta_ne_zero_of_one_le_re hs.le)
   have hV : I * (∫ t in (0 : ℝ)..T, logDeriv riemannZeta (2 + t * I)) =
       g (2 + T * I) - g 2 := by
     rw [← intervalIntegral.integral_const_mul]
@@ -3223,10 +3012,8 @@ private theorem phi_centre {T c k q : ℝ} (hT : Real.exp 1 ≤ T) (hc : 1 < c) 
   have h1 : s ≠ 1 := by rintro he; rw [he] at hs1; norm_num at hs1
   have hG := Gammaℝ_ne_zero_of_re_pos (show 0 < s.re by linarith)
   have hfac : RiemannXi.riemannXi s = bwGammaFactor s * Complex.exp (g s) := by
-    rw [show Complex.exp (g s) = riemannZeta s from riemannZeta_eq_exp_LSeries hs1,
-      RiemannXi.riemannXi_eq_mul_completedRiemannZeta h0 h1, riemannZeta_def_of_ne_zero h0]
-    unfold bwGammaFactor
-    field_simp
+    rw [show Complex.exp (g s) = riemannZeta s from riemannZeta_eq_exp_LSeries hs1]
+    exact riemannXi_eq_mul_riemannZeta (by linarith) h1
   have hγ : bwGammaFactor s ≠ 0 := mul_ne_zero (div_ne_zero
     (mul_ne_zero h0 (sub_ne_zero.2 h1)) (by norm_num)) hG
   have hT0 : 0 < T := (Real.exp_pos 1).trans_le hT
@@ -3235,11 +3022,7 @@ private theorem phi_centre {T c k q : ℝ} (hT : Real.exp 1 ≤ T) (hc : 1 < c) 
       (Real.exp_pos _).ne') (Real.exp_pos _).ne', Real.log_mul (norm_ne_zero_iff.2 hγ)
       (Real.exp_pos _).ne', Real.log_exp, Real.log_exp]
   have hn : 0 ≤ (2 / (T : ℂ) * ((c : ℂ) - 1 / 2) ^ 2 - π / 4 * I * (c - 1 / 2)).re := by
-    rw [show 2 / (T : ℂ) = ((2 / T : ℝ) : ℂ) by push_cast; rfl,
-      show (π : ℂ) / 4 = ((π / 4 : ℝ) : ℂ) by push_cast; rfl,
-      show (c : ℂ) - 1 / 2 = ((c - 1 / 2 : ℝ) : ℂ) by push_cast; rfl, ← ofReal_pow]
-    simp only [sub_re, ofReal_re, mul_re, mul_im, I_re, I_im, ofReal_im, mul_zero,
-      zero_mul, sub_zero]
+    rw [re_bwPhi_exponent, ofReal_im, mul_zero, add_zero, zero_pow two_ne_zero, sub_zero]
     positivity
   change _ ≤ k * bwZ c - Real.log ‖bwGammaFactor s‖
   linarith only [hjoint, hn]
