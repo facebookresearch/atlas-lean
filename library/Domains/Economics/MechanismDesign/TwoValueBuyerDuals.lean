@@ -104,14 +104,6 @@ open MathlibExt.Analysis.Convex
 open MathlibExt.Economics.TwoValueBuyerCertificate
 open MathlibExt.GameTheory.MechanismDesign.FiniteSynthesisLP
 
-private theorem forall_fin_eight {P : Fin 8 → Prop} :
-    (∀ i, P i) ↔ P 0 ∧ P 1 ∧ P 2 ∧ P 3 ∧ P 4 ∧ P 5 ∧ P 6 ∧ P 7 := by
-  constructor
-  · intro h
-    exact ⟨h 0, h 1, h 2, h 3, h 4, h 5, h 6, h 7⟩
-  · rintro ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ i
-    fin_cases i <;> assumption
-
 /-! ### Part 1: The 8-row displayed LP -/
 
 /-- Constraint matrix of the 8-row displayed LP with columns
@@ -215,10 +207,10 @@ theorem isDisplayDualFeasible_iff (y : Fin 8 → ℝ) :
   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := display_mulVec_transpose y
   unfold IsDisplayDualFeasible
   refine and_congr_right fun _ => ?_
-  rw [forall_fin_eight]
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, displayObj, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val, Rat.cast_zero, Rat.cast_div, Rat.cast_one,
-    Rat.cast_ofNat, Rat.cast_neg]
+  simp only [Fin.forall_fin_succ, IsEmpty.forall_iff, and_true, Fin.succ_zero_eq_one,
+    Fin.succ_one_eq_two, Fin.reduceSucc, h0, h1, h2, h3, h4, h5, h6, h7, displayObj,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Rat.cast_zero, Rat.cast_div,
+    Rat.cast_one, Rat.cast_ofNat, Rat.cast_neg]
   constructor
   · rintro ⟨c0, c1, c2, c3, c4, c5, c6, c7⟩
     exact ⟨c0, c1, c2, c3, by linarith, by linarith⟩
@@ -412,12 +404,7 @@ def rL : Profile T1 := fun _ => 0
 def rH : Profile T1 := fun _ => 1
 
 private theorem profile_eq_rL_or_rH (r : Profile T1) : r = rL ∨ r = rH := by
-  have h : r 0 = 0 ∨ r 0 = 1 := by
-    rcases Fin.eq_zero_or_eq_succ (r 0) with h0 | ⟨k, hk⟩
-    · exact Or.inl h0
-    · fin_cases k
-      exact Or.inr hk
-  rcases h with h | h
+  rcases (by decide : ∀ a : Fin 2, a = 0 ∨ a = 1) (r 0) with h | h
   · left; funext i; fin_cases i; exact h
   · right; funext i; fin_cases i; exact h
 
@@ -714,18 +701,12 @@ sum over the 8 active rows. -/
 private theorem sum_buyerRow_of_inactive_zero (f : Row T1 (Fin 2) → ℝ)
     (h0 : ∀ j, activeRowIdx j = none → f j = 0) :
     ∑ j : Row T1 (Fin 2), f j = ∑ i : Fin 8, f (activeRow i) := by
-  classical
-  have hsub : Finset.univ.image (activeRow : Fin 8 → Row T1 (Fin 2)) ⊆ Finset.univ :=
-    Finset.subset_univ _
-  rw [← Finset.sum_subset hsub]
-  · rw [Finset.sum_image (fun a _ b _ hab => activeRow.injective hab)]
-  · intro j _ hj
-    cases hidx : activeRowIdx j with
-    | none => exact h0 j hidx
-    | some i =>
-        exfalso
-        exact hj (Finset.mem_image.2
-          ⟨i, Finset.mem_univ i, (eq_activeRow_of_activeRowIdx hidx).symm⟩)
+  symm
+  refine Fintype.sum_of_injective activeRow activeRow.injective _ _ ?_ (fun _ => rfl)
+  intro j hj
+  cases hidx : activeRowIdx j with
+  | none => exact h0 j hidx
+  | some i => exact (hj ⟨i, (eq_activeRow_of_activeRowIdx hidx).symm⟩).elim
 
 /-- **Transpose-product identity.** Under `colPerm`, the canonical `FiniteSynthesisLP` dual column
 sums equal the 8-row displayed dual column sums of `restrictCanonical y`. -/
