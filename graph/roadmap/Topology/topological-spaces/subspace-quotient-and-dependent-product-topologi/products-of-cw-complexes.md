@@ -12,19 +12,9 @@ product of their source disks viewed as a single disk.
 This is the ordinary product topology if one of the factors is locally
 compact or if each factor has at most countably many cells.
 
-## Depends on
+## Informally uses
 
-- [CW complexes](../../algebraic-topology/homotopy-theory/cw-complex.md)
-- [Product topology](product-topology.md)
-- [Compact subsets](../../compactness/compact-subsets/compact-subset.md)
 - [Local compactness](../../compactness/compact-neighbourhood-bases/fitting-a-compact-neighbourhood-inside-a-given-o.md)
-- [Countability](../../../SetTheory/sets-functions-relations/countable-types/definition-of-countable-types.md)
-
-## Proof depends on
-
-- [The compactly generated CW product topology](../../not-yet-classified/compactly-generated-prod-eq.md)
-- [A Hausdorff CW complex is compactly generated](../../not-yet-classified/u-compactly-generated-space-of-classical.md)
-- [Compact generation of a product with a locally compact Hausdorff factor](../../not-yet-classified/compactly-generated-product/u-compactly-generated-space-prod-of-loca-2.md)
 - [Finite CW complexes are compact](../../not-yet-classified/is-compact-of-finite.md)
 - [Generalized tube lemma](../../compactness/generalized-tube-lemma.md)
 
