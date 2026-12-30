@@ -4,7 +4,8 @@ Games on recursive game graphs in which strategies may use only what has happene
 
 - [Modular games on recursive game graphs](modular-games-on-recursive-game-graphs.md)
 - [Intersection emptiness and inclusion for real-time one-turn deterministic pushdown automata are undecidable](intersection-emptiness-of-real-time-one-turn-dpda-languages-is-undecidable.md)
-- [Intersection nonemptiness of pushdown languages reduces to pushdown modular games](intersection-nonemptiness-reduces-to-pushdown-modular-games.md)
+- [Tagged sum of two final-state pushdown automata](tagged-sum-of-two-final-state-pushdown-automata.md)
+- [Modular strategy criterion for the two tagged calls](modular-strategy-criterion-for-the-two-tagged-calls.md)
 - [Modular games with deterministic pushdown winning conditions are undecidable](the-deterministic-pushdown-modular-game-problem-is-undecidable.md)
 - [Visibly pushdown modular games](visibly-pushdown-modular-game-problem.md)
 - [Modular games with deterministic or universal Büchi or co-Büchi winning conditions are EXPTIME-complete](finite-state-modular-games-exptime-complete.md)
