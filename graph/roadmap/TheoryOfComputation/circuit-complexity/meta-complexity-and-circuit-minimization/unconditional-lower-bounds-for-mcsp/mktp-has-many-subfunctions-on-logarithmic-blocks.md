@@ -17,8 +17,8 @@ The source calls the constant $c$, takes $v=4\kappa\log n+4$, so that $\theta=n-
 
 - [Symmetry of information for Kolmogorov complexity](symmetry-of-information-for-kolmogorov-complexity.md)
 - [A repeated block lowers KT complexity](repeated-block-lowers-kt-complexity.md)
-- [Most strings are incompressible](../../../kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/card-compressible-lt.md)
-- [Optimality (the invariance theorem)](../../../kolmogorov-complexity/exists-k-le-of-partrec.md)
+- [Most strings are incompressible](../../../computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/card-compressible-lt.md)
+- [Optimality (the invariance theorem)](../../../computability/kolmogorov-complexity/exists-k-le-of-partrec.md)
 
 ## Sources
 

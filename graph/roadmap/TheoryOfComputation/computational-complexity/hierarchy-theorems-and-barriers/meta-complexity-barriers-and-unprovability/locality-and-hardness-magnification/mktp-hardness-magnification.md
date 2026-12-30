@@ -19,8 +19,8 @@ The proof is by contraposition. An error-correcting code is applied to the input
 
 ## Depends on
 
-- [The minimum Kt problem MKtP](../../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/the-minimum-kt-problem.md)
-- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
+- [The minimum Kt problem MKtP](../../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/the-minimum-kt-problem.md)
+- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
 - [Formula-XOR circuits and their local oracle extension](formula-xor-circuits.md)
 - [The class EXP](../../../../complexity-classes/time-and-space-complexity-classes/exp.md)
 - [Polynomial time with polynomial advice](../../../../complexity-classes/time-and-space-complexity-classes/ppoly.md)

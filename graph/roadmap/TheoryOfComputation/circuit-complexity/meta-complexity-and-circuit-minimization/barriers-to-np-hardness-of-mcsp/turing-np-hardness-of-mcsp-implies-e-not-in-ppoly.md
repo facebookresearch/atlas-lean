@@ -27,7 +27,7 @@ Every language in P reduces to MCSP under parametric honest Turing reductions, s
 - [Natural and parametric honest reductions to MCSP](natural-and-parametric-honest-reductions-to-mcsp.md)
 - [Minimum Circuit Size Problem and its gap version](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [Circuit complexity of a Boolean function and truth tables](../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
-- [The minimum Kt problem MKtP](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/the-minimum-kt-problem.md)
+- [The minimum Kt problem MKtP](../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/the-minimum-kt-problem.md)
 - [The class E](../../../complexity-classes/time-and-space-complexity-classes/e.md)
 - [Polynomial time with polynomial advice](../../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
@@ -44,7 +44,7 @@ Every language in P reduces to MCSP under parametric honest Turing reductions, s
 - [Deterministic time classes on multi-tape machines](../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dtime.md)
 - [There is an EXP language outside P (time-hierarchy separation)](../../../computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/p-ne-exp.md)
 - [$\mathsf{P}$-refuters](../../../computational-complexity/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/constructive-lower-bounds-and-refuters/is-prefuter.md)
-- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
+- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
 - [The logarithm grows more slowly than every positive power](../../../../Analysis/asymptotic-analysis/growth-rates-and-asymptotic-scales/logarithm-is-little-o-of-every-positive-power.md)
 
 ## Sources

@@ -30,8 +30,8 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 ## Depends on
 
 - [KT complexity and the minimum KT problem MKTP](kt-complexity-and-mktp.md)
-- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
-- [Kolmogorov complexity](../../../kolmogorov-complexity/k.md)
+- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
+- [Kolmogorov complexity](../../../computability/kolmogorov-complexity/k.md)
 - [The class EXP](../../../complexity-classes/time-and-space-complexity-classes/exp.md)
 - [PSPACE](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
 - [ZPP](../../../complexity-classes/time-and-space-complexity-classes/zpp.md)
@@ -40,7 +40,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-- [Distinguishers for the Nisan–Wigderson generator give short time-bounded descriptions](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/nisan-wigderson-reconstruction-gives-short-descriptions.md)
+- [Distinguishers for the Nisan–Wigderson generator give short time-bounded descriptions](../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/nisan-wigderson-reconstruction-gives-short-descriptions.md)
 - [TQBF is PSPACE-complete](../../../completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
 
 ## Sources

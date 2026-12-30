@@ -26,7 +26,6 @@ The boundaries are about the question, not the machine. A Turing-machine simulat
 - [Communication complexity](communication-complexity/README.md)
 - [Boolean circuit complexity](circuit-complexity/README.md)
 - [Algebraic complexity](algebraic-complexity/README.md)
-- [Kolmogorov complexity](kolmogorov-complexity/README.md)
 - [NP-completeness](np-completeness/README.md)
 - [Probabilistically checkable proofs and inapproximability](pcp-and-inapproximability/README.md)
 - [Completeness for other complexity classes](completeness-other-classes/README.md)

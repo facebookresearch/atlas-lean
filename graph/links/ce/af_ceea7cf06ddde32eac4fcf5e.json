@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/kolmogorov-complexity/pair-describe.md"}], "id": "af_ceea7cf06ddde32eac4fcf5e", "object": [{"location": {"declaration": "Cslib.Kolmogorov.pairDescribe"}}]}
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/kolmogorov-complexity/pair-describe.md"}], "id": "af_ceea7cf06ddde32eac4fcf5e", "object": [{"location": {"declaration": "Cslib.Kolmogorov.pairDescribe"}}]}

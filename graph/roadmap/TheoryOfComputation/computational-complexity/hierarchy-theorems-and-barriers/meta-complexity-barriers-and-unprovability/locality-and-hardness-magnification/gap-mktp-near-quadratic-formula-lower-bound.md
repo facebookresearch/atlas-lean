@@ -16,8 +16,8 @@ The proof adapts the Hirahara–Santhanam lower bound for MCSP. A formula of sub
 
 ## Depends on
 
-- [The minimum Kt problem MKtP](../../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/the-minimum-kt-problem.md)
-- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
+- [The minimum Kt problem MKtP](../../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/the-minimum-kt-problem.md)
+- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
 
 ## Proof depends on
 

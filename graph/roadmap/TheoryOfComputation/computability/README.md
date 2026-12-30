@@ -10,6 +10,7 @@ Recursive and recursively enumerable predicates and their closure properties, th
 - [Computable functions are closed under composition](computable-functions-are-closed-under-composition.md)
 - [Blum-Shub-Smale machine execution](blum-shub-smale-machine-execution/README.md)
 - [Busy beaver](busy-beaver/README.md)
+- [Kolmogorov complexity](kolmogorov-complexity/README.md)
 - [Decidable and recognizable predicates](decidable-and-recognizable-predicates/README.md)
 - [Enumerators](enumerators/README.md)
 - [Undecidable properties of programs](undecidable-properties-of-programs/README.md)

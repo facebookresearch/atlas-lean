@@ -16,7 +16,7 @@ The oracle is a fixed point: stage $n$ enumerates all pairs $(M, t)$ with $|M| +
 
 ## Depends on
 
-- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
+- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
 - [The class EXP](../../../../complexity-classes/time-and-space-complexity-classes/exp.md)
 - [ZPP](../../../../complexity-classes/time-and-space-complexity-classes/zpp.md)
 - [The complexity class P](../../../../complexity-classes/the-classes-p-np-and-conp/p.md)
