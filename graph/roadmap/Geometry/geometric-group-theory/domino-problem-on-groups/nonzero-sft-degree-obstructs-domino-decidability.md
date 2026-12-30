@@ -13,10 +13,11 @@ Let $G$ be finitely generated. If some **nonempty** subshift of finite type $X$ 
 - [Degree zero and computable configurations](degree-zero-and-computable-configurations.md): turn a computed configuration into a contradiction to the degree hypothesis.
 - [An unsolvable word problem rules out a domino decision procedure](word-problem-obstruction-to-domino-decidability.md): handle the case of an unsolvable word problem.
 - [Domino Problem iff carrier eq empty](domino-problem-iff-carrier-eq-empty.md): test nonemptiness by reversing the answer on well-formed inputs.
-
-## Expansion
-
-In the solvable word problem case use increasing word balls. At each radius choose an inclusion-minimal family of allowed patterns with nonempty subshift, restricting candidates to extensions of the preceding family. Separate the proof that every retained pattern extends from the algorithm that chooses a compatible sequence and computes a point of $X$.
+- [Solvable word problem](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/word-problem-solvable.md)
+- [Word balls of a finite generating family are finite](../growth-types-and-exponential-growth/generators-and-growth-functions/finite-word-length-le.md)
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
+- [Searching a computable list with a computable test is computable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/computable-list-any.md)
+- [Selection for r.e. relations](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/exists-partrec-choose.md)
 
 ## Sources
 
