@@ -208,55 +208,15 @@ private lemma tripleCmpR_assoc (w : (↥S ⊗[R] ↥S) ⊗[R] ↥S) :
 
 section Domain
 
-variable [IsDomain R] [IsFractionRing R K]
-
-omit S in
-private theorem exists_nonzero_smul_eq_one_tmul {M : Type*} [AddCommGroup M] [Module R M]
-    (x : K ⊗[R] M) :
-    ∃ (r : R) (m : M), r ≠ 0 ∧ (algebraMap R K r) • x = (1 : K) ⊗ₜ[R] m := by
-  induction x with
-  | tmul f g =>
-      obtain ⟨p, hs⟩ := IsLocalization.surj (nonZeroDivisors R) f
-      refine ⟨p.2, p.1 • g, nonZeroDivisors.coe_ne_zero p.2, ?_⟩
-      rw [TensorProduct.smul_tmul', smul_eq_mul, mul_comm, hs, TensorProduct.tmul_smul,
-        TensorProduct.smul_tmul', Algebra.algebraMap_eq_smul_one]
-  | add x y hx hy =>
-      obtain ⟨r₁, g₁, h₁, e₁⟩ := hx
-      obtain ⟨r₂, g₂, h₂, e₂⟩ := hy
-      refine ⟨r₁ * r₂, r₂ • g₁ + r₁ • g₂, mul_ne_zero h₁ h₂, ?_⟩
-      have hx' : (algebraMap R K (r₁ * r₂)) • x = (1 : K) ⊗ₜ[R] (r₂ • g₁) := by
-        rw [map_mul, mul_comm, mul_smul, e₁, TensorProduct.tmul_smul, algebraMap_smul]
-      have hy' : (algebraMap R K (r₁ * r₂)) • y = (1 : K) ⊗ₜ[R] (r₁ • g₂) := by
-        rw [map_mul, mul_smul, e₂, TensorProduct.tmul_smul, algebraMap_smul]
-      rw [smul_add, hx', hy', ← TensorProduct.tmul_add]
-
-omit S [IsDomain R] in
-private theorem one_tmul_injective {M : Type*} [AddCommGroup M] [Module R M] [Module.Flat R M] :
-    Function.Injective (fun m : M => (1 : K) ⊗ₜ[R] m) := by
-  have hRK : Function.Injective (algebraMap R K) := IsFractionRing.injective R K
-  have hfact : (fun m : M => (1 : K) ⊗ₜ[R] m) =
-      (LinearMap.rTensor M (Algebra.linearMap R K)) ∘ (TensorProduct.lid R M).symm := by
-    ext m; simp [TensorProduct.lid_symm_apply, Algebra.linearMap_apply]
-  rw [hfact]
-  exact (Module.Flat.rTensor_preserves_injective_linearMap _ hRK).comp
-    (TensorProduct.lid R M).symm.injective
+variable [IsFractionRing R K]
 
 private theorem baseChangeHom_injective : Function.Injective (baseChangeHom (K := K) S) := by
-  have key : ∀ z : K ⊗[R] ↥S, baseChangeHom S z = 0 → z = 0 := by
-    intro z hz
-    obtain ⟨r, h, hr, e⟩ := exists_nonzero_smul_eq_one_tmul (R := R) (K := K) z
-    have hru : (algebraMap R K r) ≠ 0 := fun hc =>
-      hr (IsFractionRing.injective R K (by rw [hc, map_zero]))
-    have h1 : baseChangeHom S ((algebraMap R K r) • z) = 0 := by
-      rw [map_smul, hz, smul_zero]
-    rw [e, baseChangeHom_one_tmul] at h1
-    have h2 : h = 0 := Subtype.ext h1
-    rw [h2, TensorProduct.tmul_zero] at e
-    have h3 := congrArg (fun w => (algebraMap R K r)⁻¹ • w) e
-    simpa only [smul_smul, inv_mul_cancel₀ hru, one_smul, smul_zero] using h3
-  intro x y hxy
-  have hsub : baseChangeHom S (x - y) = 0 := by rw [map_sub, hxy, sub_self]
-  exact sub_eq_zero.mp (key _ hsub)
+  refine IsLocalizedModule.injective_of_map_eq (nonZeroDivisors R) (TensorProduct.mk R K ↥S 1)
+    (g := (baseChangeHom (K := K) S).toLinearMap.restrictScalars R) ?_
+  intro x y h
+  apply congrArg _ (Subtype.ext ?_)
+  simpa only [LinearMap.restrictScalars_apply, AlgHom.toLinearMap_apply, TensorProduct.mk_apply,
+    baseChangeHom_one_tmul] using h
 
 private theorem doubleEval_injective : Function.Injective (doubleEval (K := K) S) :=
   (TensorProduct.map_injective_of_flat_flat (baseChangeHom (K := K) S).toLinearMap
@@ -264,14 +224,13 @@ private theorem doubleEval_injective : Function.Injective (doubleEval (K := K) S
     (baseChangeHom_injective S)).comp
       (TensorProduct.AlgebraTensorModule.distribBaseChange R K ↥S ↥S).injective
 
-private theorem doubleCmp_injective [Module.Flat R ↥S] :
-    Function.Injective (doubleCmp (K := K) S) := by
-  intro x y hxy
-  have h1 : Function.Injective (fun z : ↥S ⊗[R] ↥S => (1 : K) ⊗ₜ[R] z) :=
-    one_tmul_injective
-  exact h1 (doubleEval_injective S hxy)
+private theorem doubleCmp_injective [IsDomain R] [Module.IsTorsionFree R (↥S ⊗[R] ↥S)] :
+    Function.Injective (doubleCmp (K := K) S) :=
+  (doubleEval_injective (K := K) S).comp <|
+    (IsLocalizedModule.injective_iff_isRegular (nonZeroDivisors R) (TensorProduct.mk R K _ 1)).mpr
+      fun r => smul_right_injective _ (nonZeroDivisors.coe_ne_zero r)
 
-private theorem tensorSqHom_injective [Module.Flat R ↥S] :
+private theorem tensorSqHom_injective [IsDomain R] [Module.Flat R ↥S] :
     Function.Injective (tensorSqHom (K := K) S) := by
   intro x y h
   apply doubleCmp_injective (K := K) S
@@ -283,12 +242,8 @@ private theorem tripleEval_injective : Function.Injective (tripleEval (K := K) S
       (TensorProduct.AlgebraTensorModule.distribBaseChange R K ↥S (↥S ⊗[R] ↥S)).injective
 
 private theorem tripleCmpR_injective [Module.Flat R ↥S] :
-    Function.Injective (tripleCmpR (K := K) S) := by
-  intro x y hxy
-  have h1 : Function.Injective
-      (fun w : ↥S ⊗[R] (↥S ⊗[R] ↥S) => (1 : K) ⊗ₜ[R] w) :=
-    one_tmul_injective
-  exact h1 (tripleEval_injective S hxy)
+    Function.Injective (tripleCmpR (K := K) S) :=
+  (tripleEval_injective (K := K) S).comp (Module.Flat.tensorProduct_mk_injective R _ K)
 
 end Domain
 
