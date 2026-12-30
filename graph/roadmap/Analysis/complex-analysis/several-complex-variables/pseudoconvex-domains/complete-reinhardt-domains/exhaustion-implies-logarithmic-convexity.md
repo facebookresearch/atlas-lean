@@ -10,7 +10,7 @@ Let $U\subseteq\mathbb C^n$ be a complete Reinhardt domain. If $U$ admits a cont
 
 ## Proof depends on
 
-- [Torus maxima of continuous plurisubharmonic functions](torus-maxima.md): a rotation-invariant continuous plurisubharmonic exhaustion.
+- [Torus symmetrization of continuous plurisubharmonic exhaustions](torus-symmetrization-of-continuous-plurisubharmonic-exhaustions.md): a rotation-invariant continuous plurisubharmonic exhaustion.
 - [Convexity in logarithmic radii for invariant plurisubharmonic functions](convexity-in-logarithmic-radii.md): the convexity inequality on segments contained in the logarithmic image.
 - [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): boundedness above on a compact segment.
 - [Generalized tube lemma](../../../../../Topology/compactness/generalized-tube-lemma.md): product neighbourhoods of compact fibres.

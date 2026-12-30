@@ -1,14 +1,16 @@
-# Torus maxima of continuous plurisubharmonic functions
+# Torus symmetrization of continuous plurisubharmonic exhaustions
 
 Let $n\ge 1$ and let $U\subseteq\mathbb C^n$ be a Reinhardt domain, not necessarily complete. Write $T=\{\lambda\in\mathbb C^n:|\lambda_j|=1\text{ for all }j\}$ and $\lambda z=(\lambda_j z_j)_{j=1}^n$.
 
-For a continuous plurisubharmonic function $u:U\to\mathbb R$, the orbit maximum
+For every continuous plurisubharmonic function $u:U\to\mathbb R$, the orbit maximum
 
 $$
 M(z)=\max_{\lambda\in T}u(\lambda z)
 $$
 
-is continuous and plurisubharmonic on $U$, and $M(\lambda z)=M(z)$ for every $\lambda\in T$. If $u$ is an exhaustion, so is $M$: for every real $c$, the closure of $\{z\in U:M(z)<c\}$ in $\mathbb C^n$ is compact and contained in $U$.
+is continuous and plurisubharmonic on $U$, and $M(\mu z)=M(z)$ for all $z\in U$ and $\mu\in T$. Here plurisubharmonicity means the submean inequality on every complex line disc whose closure lies in $U$.
+
+If $u$ is an exhaustion, so is $M$: for every real $c$, the closure of $\{z\in U:M(z) < c\}$ in $\mathbb C^n$ is compact and contained in $U$.
 
 ## Depends on
 
@@ -18,15 +20,8 @@ is continuous and plurisubharmonic on $U$, and $M(\lambda z)=M(z)$ for every $\l
 
 ## Proof depends on
 
-- [Heine–Borel theorem](../../../../../Topology/metric-spaces/heine-borel.md): compactness of $T$.
-- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): attainment of the orbit maximum.
-- [Generalized tube lemma](../../../../../Topology/compactness/generalized-tube-lemma.md): product neighbourhoods of compact fibres.
-- [Monotonicity of the integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): comparison of angular means.
-- [A closed subset of a compact space is compact](../../../../../Topology/compactness/closed-subset-compact.md)
-
-## Expansion
-
-- Continuity of the maximum of a jointly continuous function over a fixed nonempty compact parameter space.
+- [Torus maxima of continuous functions on Reinhardt domains](torus-maxima-of-continuous-functions-on-reinhardt-domains.md)
+- [Monotonicity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): comparison of angular means.
 
 ## Sources
 
