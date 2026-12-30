@@ -13,14 +13,6 @@ $$
 s^*(p)=s_b \qquad\text{for every }p\in I.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 The source's claims beyond the statement above. Emanuel, Neelin and Bretherton formulate strict quasi-equilibrium in terms of a different quantity: their CAPE has approximately zero time derivative as seen by an observer moving horizontally with the air at the parcel's starting level (§4, pp. 1122–1123, (14)–(15)). They express $s_b$ using [equivalent potential temperature](equivalent-potential-temperature.md) (§4, p. 1123, after (17)).
