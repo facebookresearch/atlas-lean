@@ -22,7 +22,47 @@ provide Hilbert-module constructions used in operator K-theory.
 - [Invertible matrices over a C-star algebra deform to unitary matrices](unitary-picture-of-stable-invertible-matrices.md)
 - [Stable invertible homotopy K1](stable-invertible-homotopy-k1.md).
 - [Functoriality and homotopy invariance of operator K1](functoriality-and-homotopy-invariance-of-operator-k1.md)
-- [Kasparov stabilization](kasparov-stabilization.md).
+
+## Kasparov stabilization
+
+- [Absorption by the standard Hilbert module](kasparov-absorption.md).
+- [Degree-zero absorption by the graded standard module](kasparov-graded-absorption.md).
+- [Realization as the range of a graded projection](kasparov-graded-projection.md).
+
+Countable generation concerns the summand $E$, not the standard module
+$H_B$: the latter need not be countably generated when the coefficient
+algebra $B$ is not $\sigma$-unital. This distinction matters in the
+[unitization argument](../../../../../sources/functional-analysis-operator-k-foundations.md#stabilization-scope)
+for absorption.
+
+Work first over the forced unitization $B^+=\mathbb C\oplus B$, with
+$E$ carrying its original norm. Choose a bounded generating sequence
+$(\eta_j)_{j\in\mathbb N}$ for $E$ in which each term recurs infinitely
+often. For the coordinate vectors $\xi_j$ of $H_{B^+}$, the compact
+module operator to construct is
+
+$$
+T:H_{B^+}\longrightarrow E\oplus H_{B^+},\qquad
+T\xi_j=(2^{-j}\eta_j,4^{-j}\xi_j).
+$$
+
+The two density checks are for the range of $T$ in the direct sum and
+for the range of $T^*T$ in $H_{B^+}$. They allow the isometry
+$(T^*T)^{1/2}\xi\mapsto T\xi$ to extend to a unitary without assuming a
+polar decomposition for arbitrary Hilbert-module operators. To return
+to $B$, restrict both directions to the closed spans of products with
+the ideal $B$. These spans are $E$ in $E$ and $H_B$ in $H_{B^+}$,
+using the coordinatewise inclusion in the second case. The dense-range
+condition on the compact operator belongs to the construction over
+$B^+$, not to the conclusion over $B$.
+
+In the graded construction over $B^+$, the two copies of the standard
+module have opposite gradings. Matching the even and odd parts of the
+generators to the coordinate vectors in the first and second copies,
+respectively, keeps the [rank-one terms of degree zero](../../graded-c-star-algebras/module/rank-one-is-homogeneous-operator.md).
+For the graded unitary $U:E\oplus\widehat H_B\to\widehat H_B$ over $B$,
+the restriction $Vx=U(x,0)$ identifies the summand $E$ with the range
+of the projection $VV^*$.
 
 ## Unitization prerequisites
 
