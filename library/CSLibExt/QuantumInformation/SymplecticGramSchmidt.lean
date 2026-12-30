@@ -33,61 +33,6 @@ namespace MathlibExt.QuantumInformation.SymplecticGramSchmidtWanted
 
 open Cslib.CodingTheory.PauliGroup
 
-private theorem nondegenerate_complement (n : ℕ)
-    (V W : Submodule (ZMod 2) ((Fin n → ZMod 2) × (Fin n → ZMod 2)))
-    (hVW : Disjoint V W)
-    (hsup : V ⊔ W = (symplecticForm n).flip.orthogonal V) :
-    ((symplecticForm n).restrict W).Nondegenerate := by
-  let S := (symplecticForm n).flip.orthogonal V
-  have hAlt : (symplecticForm n).flip.IsAlt := fun v => isAlt_symplecticForm v
-  change V ⊔ W = S at hsup
-  have hWS : W ≤ S := hsup ▸ le_sup_right
-  apply (symplecticForm n).nondegenerate_restrict_of_disjoint_orthogonal
-    isAlt_symplecticForm.isRefl
-  rw [Submodule.disjoint_def]
-  intro w hw horth
-  have hwV : w ∈ V := by
-    rw [← (symplecticForm n).flip.orthogonal_orthogonal
-      nondegenerate_symplecticForm.flip hAlt.isRefl V]
-    intro u hu
-    change u ∈ S at hu
-    obtain ⟨v, hv, t, ht, rfl⟩ := Submodule.mem_sup.mp (hsup.symm ▸ hu)
-    change symplecticForm n w (v + t) = 0
-    have hzero : symplecticForm n w v = 0 := hWS hw v hv
-    rw [map_add, hzero,
-      isAlt_symplecticForm.isRefl t w (horth t ht), add_zero]
-  exact Submodule.disjoint_def.mp hVW w hwV hw
-
-private theorem basis_families {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
-    (B : LinearMap.BilinForm (ZMod 2) E) (k : ℕ) (W : Submodule (ZMod 2) E)
-    (b : Module.Basis (Fin k ⊕ Fin k) (ZMod 2) W)
-    (hb : (B.restrict W).IsSymplecticBasis b) :
-    ∃ z x : Fin k → E,
-      (∀ i, z i ∈ W) ∧ (∀ i, x i ∈ W) ∧
-      (∀ i j, B (z i) (z j) = 0) ∧ (∀ i j, B (x i) (x j) = 0) ∧
-      (∀ i j, B (z i) (x j) = if i = j then 1 else 0) ∧
-      Submodule.span (ZMod 2) (Set.range z ∪ Set.range x) = W := by
-  classical
-  let z : Fin k → E :=
-    fun i => b (Sum.inl i)
-  let x : Fin k → E :=
-    fun i => b (Sum.inr i)
-  refine ⟨z, x, (fun i => (b (Sum.inl i)).property),
-    (fun i => (b (Sum.inr i)).property), hb.inl_inl, hb.inr_inr, hb.inl_inr, ?_⟩
-  have hrange : Set.range z ∪ Set.range x = W.subtype '' Set.range b := by
-    ext v
-    constructor
-    · rintro (⟨i, rfl⟩ | ⟨i, rfl⟩)
-      · exact ⟨b (Sum.inl i), ⟨Sum.inl i, rfl⟩, rfl⟩
-      · exact ⟨b (Sum.inr i), ⟨Sum.inr i, rfl⟩, rfl⟩
-    · rintro ⟨_, ⟨i | i, rfl⟩, rfl⟩
-      · exact Or.inl ⟨i, rfl⟩
-      · exact Or.inr ⟨i, rfl⟩
-  have hspan : Submodule.span (ZMod 2) (Set.range z ∪ Set.range x) = W := by
-    rw [hrange, Submodule.span_image, b.span_eq, Submodule.map_top,
-      Submodule.range_subtype]
-  exact hspan
-
 /-- Symplectic Gram–Schmidt over `ZMod 2`: an isotropic subspace `V` of dimension
 `n - k` has a symplectic complement of dimension `n + k` containing `V`, with
 `k` pairs of vectors `z i`, `x i` spanning a direct complement to `V`. Each
@@ -138,17 +83,31 @@ public theorem symplectic_gram_schmidt (n k : ℕ) (hk : k ≤ n)
     have h := Submodule.finrank_sup_add_finrank_inf_eq V W
     rw [hsup, hVW.eq_bot, finrank_bot, hSdim, hdim] at h
     omega
-  have hN := nondegenerate_complement n V W hVW hsup
+  have hN : ((symplecticForm n).restrict W).Nondegenerate := by
+    apply (symplecticForm n).nondegenerate_restrict_of_disjoint_orthogonal
+      isAlt_symplecticForm.isRefl
+    rw [Submodule.disjoint_def]
+    intro w hw horth
+    refine Submodule.disjoint_def.mp hVW w ?_ hw
+    have hAlt : (symplecticForm n).flip.IsAlt := fun v => isAlt_symplecticForm v
+    rw [← (symplecticForm n).flip.orthogonal_orthogonal
+      nondegenerate_symplecticForm.flip hAlt.isRefl V]
+    change w ∈ S.orthogonalBilin (symplecticForm n).flip
+    rw [← hsup, Submodule.orthogonalBilin_sup]
+    exact ⟨hWS hw, fun t ht => isAlt_symplecticForm.isRefl t w (horth t ht)⟩
   have hAW : ((symplecticForm n).restrict W).IsAlt := by
     intro w
     exact isAlt_symplecticForm (n := n) w
   obtain ⟨b, hb⟩ := LinearMap.BilinForm.exists_isSymplecticBasis_of_finrank_eq
     (B := (symplecticForm n).restrict W) hAW hN hWdim
-  obtain ⟨z, x, hz, hx, hzz, hxx, hzx, hspan⟩ :=
-    basis_families (symplecticForm n) k W b hb
-  refine ⟨hVS, hSdim, z, x, (fun i => hWS (hz i)), (fun i => hWS (hx i)),
-    hzz, hxx, hzx, ?_⟩
-  rw [hspan]
+  let f := W.subtype ∘ b
+  refine ⟨hVS, hSdim, f ∘ Sum.inl, f ∘ Sum.inr,
+    fun i => hWS (b (Sum.inl i)).property, fun i => hWS (b (Sum.inr i)).property,
+    hb.inl_inl, hb.inr_inr, hb.inl_inr, ?_⟩
+  rw [Set.range_comp f, Set.range_comp f, ← Set.image_union,
+    Set.range_inl_union_range_inr, Set.image_univ]
+  rw [Set.range_comp W.subtype b, Submodule.span_image, b.span_eq, Submodule.map_top,
+    Submodule.range_subtype]
   exact ⟨hsup.symm, hVW⟩
 
 end MathlibExt.QuantumInformation.SymplecticGramSchmidtWanted
