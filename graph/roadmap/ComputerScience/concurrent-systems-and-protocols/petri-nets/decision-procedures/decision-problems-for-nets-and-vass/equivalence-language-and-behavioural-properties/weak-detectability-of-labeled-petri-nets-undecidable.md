@@ -16,7 +16,7 @@ The same paper shows that strong detectability is decidable for labeled Petri ne
 
 ## Proof depends on
 
-- [Trace equivalence of labeled Petri nets is undecidable](../trace-and-language-equivalence/equivalence-of-labeled-petri-nets.md)
+- [Trace equivalence of labeled Petri nets is undecidable](../trace-and-language-equivalence/trace-equivalence-is-undecidable.md)
 
 ## Expansion
 
