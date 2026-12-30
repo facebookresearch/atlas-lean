@@ -32,10 +32,9 @@ values at most `2`, and `b n = a n + n + 5` then gives the formula for `b`.
 
 The source proves its Theorem 14 with the software Walnut, for a sequence `g₄` that it obtains
 from a morphism and a coding (Section 3.3, pp. 14–15); the automaton and the argument here are
-different. The functions `read`, `coords` and `error` and the lemmas `coords_append`,
-`error_read` and `error_bounds` are adapted from the private ones of the same names in
-`MathlibExt.Combinatorics.WythoffTerminalPositionsIsFibonacciAutomaticKomakG`, which other
-modules cannot import.
+different. The digits are read with `fibValuePair` from
+`MathlibExt.Combinatorics.WythoffTerminalPositions`, and `floor_coords` follows from the bound
+`fibValuePair_snd_sub_goldenRatio_mul_fst_mem_Ioo` proved there.
 
 ## References
 
@@ -178,112 +177,16 @@ private theorem mex_rec {n k : ℕ} (hlo : k = 0 ∨ a (k - 1) ≤ n) (hhi : n <
 
 /-! ### Reading Fibonacci digits
 
-Reading the digits of `m` with `read` gives `(m, s)`, where `s` is the value of the same digits
-with the place values shifted by one; then `s = ⌊(m + 1)φ⌋ - 1`. -/
-
-private def read (p : ℕ × ℕ) (b : Bool) : ℕ × ℕ :=
-  (p.2 + if b then 1 else 0, p.1 + p.2 + if b then 2 else 0)
-
-private def coords (w : List Bool) : ℕ × ℕ := w.foldl read (0, 0)
-
-private noncomputable def error (p : ℕ × ℕ) : ℝ := p.2 - Real.goldenRatio * p.1
-
-private theorem coords_append (w : List Bool) (b : Bool) :
-    coords (w ++ [b]) = read (coords w) b := by
-  simp [coords, List.foldl_append]
-
-private theorem error_read (p : ℕ × ℕ) (b : Bool) :
-    error (read p b) =
-      (1 - Real.goldenRatio) * error p + if b then 2 - Real.goldenRatio else 0 := by
-  cases b <;> simp only [read, error, Bool.false_eq_true, ite_false, ite_true,
-    Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, add_zero]
-  all_goals linear_combination -(p.1 : ℝ) * Real.goldenRatio_sq
-
-private theorem error_bounds (w : List Bool) :
-    Real.goldenRatio - 2 < error (coords w) ∧ error (coords w) < Real.goldenRatio - 1 := by
-  induction w using List.reverseRecOn with
-  | nil =>
-    simp only [coords, List.foldl_nil, error, CharP.cast_eq_zero, mul_zero, sub_zero]
-    constructor <;> linarith [Real.goldenRatio_lt_two, Real.one_lt_goldenRatio]
-  | append_singleton w b ih =>
-    rw [coords_append, error_read]
-    have hd : 1 - Real.goldenRatio < 0 := by linarith [Real.one_lt_goldenRatio]
-    have hl := mul_lt_mul_of_neg_left ih.2 hd
-    have hu := mul_lt_mul_of_neg_left ih.1 hd
-    cases b <;> simp only [Bool.false_eq_true, ite_false, ite_true, add_zero] <;>
-      constructor <;> nlinarith [Real.goldenRatio_sq, Real.one_lt_goldenRatio,
-        Real.goldenRatio_lt_two]
+Reading the digits of `m` gives the pair `fibValuePair (fibRep m) = (m, s)`, where `s` is the
+value of the same digits with the place values shifted by one; then `s = ⌊(m + 1)φ⌋ - 1`. -/
 
 private theorem floor_coords (w : List Bool) :
-    ⌊(((coords w).1 + 1 : ℕ) : ℝ) * Real.goldenRatio⌋ = ((coords w).2 : ℤ) + 1 := by
-  obtain ⟨h1, h2⟩ := error_bounds w
-  simp only [error] at h1 h2
+    ⌊(((fibValuePair w).1 + 1 : ℕ) : ℝ) * Real.goldenRatio⌋ =
+      ((fibValuePair w).2 : ℤ) + 1 := by
+  obtain ⟨h1, h2⟩ := fibValuePair_snd_sub_goldenRatio_mul_fst_mem_Ioo w
   rw [Int.floor_eq_iff]
   push_cast
   constructor <;> linarith
-
-private theorem coords_cons (b : Bool) (w : List Bool) :
-    coords (b :: w) =
-      ((if b then Nat.fib (w.length + 2) else 0) + (coords w).1,
-        (if b then Nat.fib (w.length + 3) else 0) + (coords w).2) := by
-  induction w using List.reverseRecOn with
-  | nil => cases b <;> norm_num [coords, read, Nat.fib_add_two]
-  | append_singleton w c ih =>
-    rw [show b :: (w ++ [c]) = (b :: w) ++ [c] from rfl, coords_append, ih, coords_append]
-    cases b <;> cases c <;> simp [read, Nat.fib_add_two, Nat.add_assoc, Nat.add_comm,
-      Nat.add_left_comm]
-
-private theorem greedy_value (k n : ℕ) (hn : n < Nat.fib (k + 2)) :
-    (fibGreedyDigits k n).length = k ∧ (coords (fibGreedyDigits k n)).1 = n := by
-  induction k generalizing n with
-  | zero =>
-    have hn' : n = 0 := by simpa using hn
-    simp [fibGreedyDigits, coords, hn']
-  | succ k ih =>
-    simp only [fibGreedyDigits]
-    split_ifs with h
-    · have hr : n - Nat.fib (k + 2) < Nat.fib (k + 2) := by
-        have hf : Nat.fib (k + 3) = Nat.fib (k + 1) + Nat.fib (k + 2) := by
-          simpa [Nat.add_assoc] using Nat.fib_add_two (n := k + 1)
-        have hm : Nat.fib (k + 1) ≤ Nat.fib (k + 2) := Nat.fib_le_fib_succ
-        have hn' : n < Nat.fib (k + 3) := by simpa [Nat.add_assoc] using hn
-        omega
-      obtain ⟨hl, hv⟩ := ih _ hr
-      simp [coords_cons, hl, hv]
-      omega
-    · obtain ⟨hl, hv⟩ := ih n (by omega)
-      simp [coords_cons, hl, hv]
-
-private theorem trim_coords (w : List Bool) :
-    coords (w.dropWhile (!·)) = coords w := by
-  induction w with
-  | nil => rfl
-  | cons b w ih =>
-    cases b <;> simp only [List.dropWhile_cons, Bool.not_false, Bool.not_true, ite_true,
-      ite_false, coords_cons, Bool.false_eq_true, Nat.zero_add]
-    exact ih
-
-private theorem representation_value (n : ℕ) : (coords (fibRep n)).1 = n := by
-  have bound (fuel k : ℕ) (h : n < Nat.fib (k + fuel + 2)) :
-      n < Nat.fib (fibDigitCount n fuel k + 2) := by
-    induction fuel generalizing k with
-    | zero => exact h
-    | succ fuel ih =>
-      simp only [fibDigitCount]
-      split_ifs with hk
-      · exact hk
-      · exact ih (k + 1) (by simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using h)
-  have hn : n < Nat.fib (fibDigitCount n (n + 1) 0 + 2) := by
-    apply bound
-    have hf := Nat.le_fib_add_one (n + 3)
-    have hf' : n < Nat.fib (n + 3) := by omega
-    simpa [Nat.add_assoc] using hf'
-  have ht : (fun b : Bool => decide (b = false)) = (fun b => !b) := by
-    funext b
-    cases b <;> rfl
-  unfold fibRep
-  rw [ht, trim_coords]
-  exact (greedy_value _ n hn).2
 
 /-! ### The automaton
 
@@ -438,12 +341,12 @@ private theorem propagateE {g : ℕ} {O : List ℕ} {m s e : ℕ} (he : e ≤ 1)
     omega
 
 private theorem propagate {x : ℕ × List ℕ} {p : ℕ × ℕ} (b : Bool) (hx : Window x p)
-    (hs : side x b = true) : Window (next x b) (read p b) := by
+    (hs : side x b = true) : Window (next x b) (fibValuePairStep p b) := by
   obtain ⟨g, O⟩ := x
   obtain ⟨m, s⟩ := p
   cases b
-  · simpa [next, read] using propagateE (e := 0) (by norm_num) hx hs
-  · simpa [next, read] using propagateE (e := 1) (by norm_num) hx hs
+  · simpa [next, fibValuePairStep] using propagateE (e := 0) (by norm_num) hx hs
+  · simpa [next, fibValuePairStep] using propagateE (e := 1) (by norm_num) hx hs
 
 -- The states reachable from `(2, [0])`, the state of `m = 1`.
 private def reach : List (ℕ × List ℕ) := [(2, [0]), (2, [0, 1]), (1, [0, 1, 2]),
@@ -478,11 +381,11 @@ private def Spec : State → ℕ × ℕ → Prop
   | none, p => p = (0, 0)
   | some x, p => Window x.1 p
 
-private theorem state_spec (w : List Bool) : Spec (w.foldl delta none) (coords w) := by
+private theorem state_spec (w : List Bool) : Spec (w.foldl delta none) (fibValuePair w) := by
   induction w using List.reverseRecOn with
   | nil => rfl
   | append_singleton w b ih =>
-    rw [List.foldl_append, coords_append]
+    rw [List.foldl_append, fibValuePair_append_singleton]
     simp only [List.foldl_cons, List.foldl_nil]
     generalize w.foldl delta none = q at ih
     rcases q with _ | x
@@ -493,7 +396,7 @@ private theorem state_spec (w : List Bool) : Spec (w.foldl delta none) (coords w
       · refine ⟨by decide, by decide, Or.inl rfl, fun k hk => ?_⟩
         have hk0 : k = 0 := by simpa using hk
         subst hk0
-        simp [read, wythoffMexA_zero]
+        simp [fibValuePairStep, wythoffMexA_zero]
     · exact propagate b ih (reach_closed x.1 x.2 b).2
 
 end exists_fibonacciAutomatic_wythoffTerminal_four
@@ -527,10 +430,10 @@ public theorem exists_fibonacciAutomatic_wythoffTerminal_four :
       simp only [side, sideE, Bool.and_eq_true, decide_eq_true_eq] at this
       exact this.1.1.2
   · dsimp only
-    have hrep := representation_value (n + 1)
+    have hrep := fibValuePair_fibRep_fst (n + 1)
     have hspec := state_spec (fibRep (n + 1))
     have hfl : ⌊((n + 2 : ℕ) : ℝ) * Real.goldenRatio⌋ =
-        ((coords (fibRep (n + 1))).2 : ℤ) + 1 := by
+        ((fibValuePair (fibRep (n + 1))).2 : ℤ) + 1 := by
       have := floor_coords (fibRep (n + 1))
       rwa [hrep] at this
     have hfl2 : ⌊((n + 2 : ℕ) : ℝ) * Real.goldenRatio ^ 2⌋ =
@@ -549,7 +452,7 @@ public theorem exists_fibonacciAutomatic_wythoffTerminal_four :
       rw [getD_of_lt hlen1] at hside
       have hx0 : x.2[0] = 0 := hside.1.1.1
       rw [hrep, hx0] at h0
-      have ha : wythoffMexA 4 n = (coords (fibRep (n + 1))).2 + 1 + x.1 := by simpa using h0
+      have ha : wythoffMexA 4 n = (fibValuePair (fibRep (n + 1))).2 + 1 + x.1 := by simpa using h0
       simp only [output]
       rw [hfl2, hfl, wythoffMexB, ha]
       push_cast
