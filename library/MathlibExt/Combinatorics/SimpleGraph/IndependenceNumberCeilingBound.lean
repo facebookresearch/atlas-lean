@@ -26,6 +26,7 @@ public import Mathlib.Data.Fintype.Defs
 public import Mathlib.Tactic.IntervalCases
 public import MathlibExt.Combinatorics.SimpleGraph.DegreeL2Norm
 public import MathlibExt.Combinatorics.SimpleGraph.NeighborhoodIndependence
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 @[expose] public section
 
@@ -147,31 +148,12 @@ theorem conjecture100 (G : SimpleGraph α) [DecidableRel G.Adj] (h : G.Connected
       U.card ≤ indepNeighborsCard G v := hU.card_le_indepNum
       _ ≤ m := Finset.le_max' _ _ (Finset.mem_image.mpr ⟨v, Finset.mem_univ v, rfl⟩)
   have hcover : S.card ≤ T.card * m := by
-    have hone : ∀ s ∈ S, 1 ≤ (T.filter (G.Adj s)).card := by
-      intro s hs
-      have hd : 0 < G.degree s := h.preconnected.degree_pos_of_nontrivial s
-      rw [← G.card_neighborFinset_eq_degree, Finset.card_pos] at hd
-      obtain ⟨v, hv⟩ := hd
-      have hadj : G.Adj s v := (G.mem_neighborFinset s v).mp hv
-      have hvS : v ∉ S := by
-        intro hvS
-        exact (hS.isIndepSet hs hvS (G.ne_of_adj hadj)) hadj
-      apply Finset.card_pos.mpr
-      exact ⟨v, by simp [T, hvS, hadj]⟩
-    calc
-      S.card = ∑ s ∈ S, 1 := by simp
-      _ ≤ ∑ s ∈ S, (T.filter (G.Adj s)).card :=
-        Finset.sum_le_sum fun s hs => hone s hs
-      _ = ∑ v ∈ T, (S.filter (G.Adj v)).card := by
-        simp only [Finset.card_eq_sum_ones, Finset.sum_filter]
-        rw [Finset.sum_comm]
-        apply Finset.sum_congr rfl
-        intro v hv
-        apply Finset.sum_congr rfl
-        intro s hs
-        simp only [G.adj_comm]
-      _ ≤ ∑ v ∈ T, m := Finset.sum_le_sum fun v hv => hinter v
-      _ = T.card * m := by simp
+    rw [← mul_one S.card]
+    refine Finset.card_mul_le_card_mul' G.Adj ?_ fun v _ => hinter v
+    intro s hs
+    obtain ⟨v, hadj⟩ := h.preconnected.exists_adj_of_nontrivial s
+    have hvS : v ∉ S := fun hv => hS.isIndepSet hs hv hadj.ne hadj
+    exact Finset.card_pos.mpr ⟨v, by simp [T, hvS, hadj.symm]⟩
   have hkpos : 0 < S.card := by
     let x : α := Classical.choice (inferInstance : Nonempty α)
     have hsingle : G.IsIndepSet (({x} : Finset α) : Set α) := by simp
@@ -180,79 +162,43 @@ theorem conjecture100 (G : SimpleGraph α) [DecidableRel G.Adj] (h : G.Connected
     omega
   have hmpos : 0 < m := by
     nlinarith
-  have hdis : Disjoint S T := Finset.disjoint_sdiff
+  let dComplS (v : α) := (S.bipartiteAbove Gᶜ.Adj v).card
+  have hnon (v : α) (hv : v ∈ T) : S.card - m ≤ dComplS v := by
+    have heq : S.bipartiteAbove Gᶜ.Adj v = S.filter (fun s => ¬ G.Adj v s) := by
+      refine Finset.filter_congr fun s hs => ?_
+      have hne : v ≠ s := fun e => (Finset.mem_sdiff.mp hv).2 (e.symm ▸ hs)
+      simp [compl_adj, hne]
+    unfold dComplS
+    rw [heq]
+    have hp := Finset.card_filter_add_card_filter_not (s := S) (p := G.Adj v)
+    have ha := hinter v
+    omega
   have hdeg_sum :
       S.card * (S.card - 1) + T.card * (S.card - m)
         ≤ ∑ s ∈ S, Gᶜ.degree s := by
-    have hpoint : ∀ s ∈ S,
-        S.card - 1 + (T.filter (fun v => ¬ G.Adj s v)).card ≤ Gᶜ.degree s := by
-      intro s hs
-      rw [← Gᶜ.card_neighborFinset_eq_degree]
-      let U := (S.erase s) ∪ (T.filter (fun v => ¬ G.Adj s v))
-      have hsub : U ⊆ Gᶜ.neighborFinset s := by
-        intro v hv
-        simp only [U, Finset.mem_union, Finset.mem_erase, Finset.mem_filter] at hv
-        rw [Gᶜ.mem_neighborFinset]
-        simp only [compl_adj]
-        rcases hv with hv | hv
-        · exact ⟨hv.1.symm, hS.isIndepSet hs hv.2 hv.1.symm⟩
-        · have hsv : s ≠ v := by
-            intro e
-            subst e
-            exact Finset.disjoint_left.mp hdis hs hv.1
-          exact ⟨hsv, hv.2⟩
-      calc
-        S.card - 1 + (T.filter (fun v => ¬ G.Adj s v)).card = U.card := by
-          rw [Finset.card_union_of_disjoint]
-          · simp [U, hs]
-          · exact Finset.disjoint_of_subset_left (Finset.erase_subset _ _) <|
-              Finset.disjoint_of_subset_right (Finset.filter_subset _ _) hdis
-        _ ≤ (Gᶜ.neighborFinset s).card := Finset.card_le_card hsub
-    have hnon : ∀ v ∈ T,
-        S.card - m ≤ (S.filter (fun s => ¬ G.Adj v s)).card := by
+    have hinside (s : α) (hs : s ∈ S) : S.card - 1 ≤ dComplS s := by
+      rw [← Finset.card_erase_of_mem hs]
+      apply Finset.card_le_card
       intro v hv
-      have hp := Finset.card_filter_add_card_filter_not
-        (s := S) (p := G.Adj v)
-      have ha := hinter v
-      omega
+      obtain ⟨hne, hvS⟩ := Finset.mem_erase.mp hv
+      exact (Finset.mem_bipartiteAbove _).mpr
+        ⟨hvS, (G.isClique_compl.mpr hS.isIndepSet) hs hvS hne.symm⟩
     calc
-      S.card * (S.card - 1) + T.card * (S.card - m) =
-          (∑ s ∈ S, (S.card - 1)) + ∑ v ∈ T, (S.card - m) := by
-        simp [mul_comm]
-      _ ≤ (∑ s ∈ S, (S.card - 1)) +
-          ∑ v ∈ T, (S.filter (fun s => ¬ G.Adj v s)).card := by
-        gcongr with v hv
-        exact hnon v hv
-      _ = ∑ s ∈ S,
-          (S.card - 1 + (T.filter (fun v => ¬ G.Adj s v)).card) := by
-        rw [Finset.sum_add_distrib]
+      _ ≤ (∑ s ∈ S, dComplS s) + ∑ v ∈ T, dComplS v :=
+        Nat.add_le_add (S.card_nsmul_le_sum dComplS _ hinside) (T.card_nsmul_le_sum dComplS _ hnon)
+      _ = ∑ v, dComplS v := Finset.sum_add_sum_compl S dComplS
+      _ = ∑ s ∈ S, (Finset.univ.bipartiteBelow Gᶜ.Adj s).card :=
+        Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow Gᶜ.Adj
+      _ = ∑ s ∈ S, Gᶜ.degree s := by
+        refine Finset.sum_congr rfl fun s _ => ?_
+        rw [← Gᶜ.card_neighborFinset_eq_degree]
         congr 1
-        simp only [Finset.card_eq_sum_ones, Finset.sum_filter]
-        rw [Finset.sum_comm]
-        apply Finset.sum_congr rfl
-        intro v hv
-        apply Finset.sum_congr rfl
-        intro s hs
-        simp only [G.adj_comm]
-      _ ≤ ∑ s ∈ S, Gᶜ.degree s :=
-        Finset.sum_le_sum fun s hs => hpoint s hs
+        ext v
+        simp [Gᶜ.adj_comm]
   have houtside (v : α) (hv : v ∈ T) : S.card - m ≤ Gᶜ.degree v := by
-    have hnon : S.card - m ≤ (S.filter (fun s => ¬ G.Adj v s)).card := by
-      have hp := Finset.card_filter_add_card_filter_not
-        (s := S) (p := G.Adj v)
-      have ha := hinter v
-      omega
-    apply hnon.trans
-    rw [← Gᶜ.card_neighborFinset_eq_degree]
-    apply Finset.card_le_card
-    intro s hs
-    simp only [Finset.mem_filter] at hs
-    rw [Gᶜ.mem_neighborFinset]
-    simp only [compl_adj]
-    exact ⟨by
-      intro e
-      subst e
-      exact Finset.disjoint_left.mp hdis hs.1 hv, hs.2⟩
+    rw [degree, neighborFinset_eq_filter]
+    exact (hnon v hv).trans <| Finset.card_le_card <|
+      Finset.filter_subset_filter _ (Finset.subset_univ S)
   have hnorm_nonneg : 0 ≤ degreeL2Norm Gᶜ := by
     simp [degreeL2Norm]
   have hnorm_sq : (degreeL2Norm Gᶜ) ^ 2 =
