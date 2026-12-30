@@ -17,7 +17,7 @@ Thus the displayed set gives the excluded third degrees in the specified range $
 
 ## Proof depends on
 
-- [Two prime coordinate degrees of a tame polynomial automorphism](two-prime-coordinate-degrees.md) (Theorem 1, p. 1) identifies the admissible third degrees here with the elements of $3\mathbb Z_{\ge0}+q\mathbb Z_{\ge0}$ in the stated range.
+- [Two prime coordinate degrees of a tame polynomial automorphism](prime-pair-criterion-for-tame-multidegrees.md) (Theorem 1, p. 1) identifies the admissible third degrees here with the elements of $3\mathbb Z_{\ge0}+q\mathbb Z_{\ge0}$ in the stated range.
 - Sylvester’s two-generator bound (Theorem 2, p. 2, as recalled by Karaś) and the residue classes modulo three in the proof of Theorem 6 (p. 4) determine which gaps occur at or above $q$.
 
 ## Expansion
