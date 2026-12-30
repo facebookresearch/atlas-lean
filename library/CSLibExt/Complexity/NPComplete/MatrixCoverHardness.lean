@@ -13,9 +13,11 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Karp.EqualCardinalityPartition
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
-import CSLibExt.Computability.Complexity.Karp.SubsetSumDigits
 import CSLibExt.Computability.Complexity.Karp.VetoManipulationMembershipMap
 import CSLibExt.Computability.Complexity.MapFirst
+import CSLibExt.Computability.Complexity.PolyTime.Combinators
+import CSLibExt.Computability.Complexity.PolyTime.Fold
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import MathlibExt.Computability.TuringMachine.Composition
@@ -30,8 +32,8 @@ import Mathlib.Tactic.Ring
 For a PARTITION list `a`, take the outer product `a aᵀ` and bound zero. Its quadratic form
 is the square of the signed sum, so the matrix works even for repeated weights and zeros.
 We use the SAT to SUBSET-SUM reduction followed by the total map to canonical PARTITION
-instances. The matrix is written by two nested maps over frames; the same loop implements
-binary multiplication by emitting the shifted summands before adding them.
+instances. The matrix is written by two nested maps over frames, and each entry is
+computed as a product of two binary weights.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MatrixCover
@@ -39,49 +41,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.MatrixCover
 open ComplexityTheory BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polySize polyEncode)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polySize)
 open Cslib.Complexity.Karp.VetoManipulation (sumBits isPolyTime_sumBits sumBits_flatten)
 open Cslib.Complexity.Karp.EmitSS MetaMathlibExt.TM2Recursive
 
 /-! ### Mapping a polynomial-time operation over frames with a unary index -/
-
--- Consume one bit of each word until the first is exhausted.
-private def trimStep (s : Bits) : Bits :=
-  if (firstFrame s).isEmpty then s
-  else delimit (firstFrame s).tail ++ (afterFrame s).tail
-
-private theorem polyDrop {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime (fun s => (b s).drop (a s).length) := by
-  have hs : IsPolyTime trimStep :=
-    polyIte (polyFirstFrame.comp polyIsEmpty) ⟨Turing.idComputableInPolyTime bitEncode⟩
-      (polyPack (polyFirstFrame.comp polyTail) (polyAfterFrame.comp polyTail))
-  have hit := hs.iterate 3 fun s => by
-    have := length_frames s
-    simp only [length_bitEncode_bits, trimStep]
-    split
-    · omega
-    · simp only [List.length_append, length_delimit, List.length_tail]
-      omega
-  have run (u v : Bits) (k : ℕ) (hk : u.length ≤ k) :
-      afterFrame (trimStep^[k] (delimit u ++ v)) = v.drop u.length := by
-    induction u generalizing v k with
-    | nil =>
-      have fix : trimStep (delimit [] ++ v) = delimit [] ++ v := by simp [trimStep]
-      rw [Function.iterate_fixed fix]
-      simp
-    | cons b u ih =>
-      cases k with
-      | zero => simp at hk
-      | succ k =>
-        rw [Function.iterate_succ_apply]
-        simp only [trimStep, firstFrame_delimit, afterFrame_delimit, List.isEmpty_cons,
-          Bool.false_eq_true, ↓reduceIte, List.tail_cons, List.length_cons]
-        rw [ih _ _ (by simpa using hk), List.drop_tail]
-  convert ((polyPack ha hb).comp hit).comp polyAfterFrame using 2 with s
-  apply Eq.symm
-  apply run
-  simp only [length_bitEncode_bits, List.length_append, length_delimit]
-  omega
 
 private def buffer (c i xs out pad : Bits) : Bits :=
   delimit c ++ (delimit i ++ (delimit xs ++ (delimit out ++ pad)))
@@ -108,7 +72,7 @@ private theorem polyEmitStep {f : Bits → Bits} (hf : IsPolyTime f) : IsPolyTim
   have hi := ha.comp polyFirstFrame
   have hx := h₂.comp polyFirstFrame
   have hc := (polyPack polyFirstFrame (polyPack hi (hx.comp polyFirstFrame))).comp hf
-  have hr := polyDrop (hc.comp polyDelimit) (h₃.comp ha)
+  have hr := PolyTime.comp2 (hc.comp polyDelimit) (h₃.comp ha) PolyTime.dropU
   exact polyIte (hx.comp polyIsEmpty) hId (polyIte (hr.comp polyIsEmpty) hId
     (polyPack polyFirstFrame (polyPack (polyAppend (polyConst [false]) hi)
       (polyPack (hx.comp ha) (polyPack (polyAppend (h₃.comp polyFirstFrame) hc) hr)))))
@@ -239,69 +203,6 @@ private theorem mapEncoded {α β γ : Type} [BitstringEncoding α] [BitstringEn
       simpa only [chunks, Function.comp_apply, he, Nat.add_assoc, Nat.add_comm 1] using ih (i + 1)
   simpa using aux 0
 
-/-! ### Shift-and-add multiplication of binary weights -/
-
-private theorem addWeights (as : List ℕ) : sumBits (bitEncode as) = encodeNat as.sum := by
-  change sumBits (frames (as.map encodeNat)) = _
-  rw [frames, sumBits_flatten, List.map_map]
-  simp [Function.comp_def, decode_encodeNat]
-
-private def digitProduct (a i : ℕ) (b : Bool) := if b then 2 ^ i * a else 0
-
-private def shiftBits (s : Bits) : Bits :=
-  if (firstFrame s).isEmpty then [] else
-    if (afterFrame (afterFrame s)).headD false then
-      firstFrame (afterFrame s) ++ firstFrame s else []
-
-private theorem shift_correct (a i : ℕ) (b : Bool) :
-    shiftBits (delimit (bitEncode a) ++ (delimit (List.replicate i false) ++ bitEncode b)) =
-      bitEncode (digitProduct a i b) := by
-  have hb : bitEncode b = [b] := rfl
-  simp only [shiftBits, firstFrame_delimit, afterFrame_delimit, hb, List.headD_cons,
-    BinaryNatEncoding.bitEncode_nat, digitProduct]
-  by_cases h : encodeNat a = []
-  · have ha := bitsVal_encodeNat a
-    rw [h, bitsVal_nil] at ha
-    subst a
-    simp only [mul_zero, ite_self]
-    rfl
-  rw [List.isEmpty_eq_false_iff.mpr h]
-  cases b with
-  | false => rfl
-  | true =>
-    have he := encodeNat_bitsVal (List.replicate i false ++ encodeNat a) (by
-      rw [List.getLast?_append_of_ne_nil _ h]
-      exact encodeNat_getLast a)
-    rw [bitsVal_append, bitsVal_eq_zero (by simp), List.length_replicate,
-      bitsVal_encodeNat, zero_add] at he
-    exact he.symm
-
-private theorem sum_digits (a : ℕ) (bs : Bits) (i : ℕ) :
-    (bs.mapIdx (fun j => digitProduct a (i + j))).sum = 2 ^ i * a * bitsVal bs := by
-  induction bs generalizing i with
-  | nil => simp
-  | cons b bs ih =>
-    rw [List.mapIdx_cons, List.sum_cons, bitsVal_cons, Nat.add_zero]
-    have ht : (bs.mapIdx fun j => digitProduct a (i + (j + 1))).sum =
-        2 ^ (i + 1) * a * bitsVal bs := by
-      simpa only [Nat.add_assoc, Nat.add_comm 1] using ih (i + 1)
-    rw [ht, pow_succ]
-    cases b <;> simp [digitProduct] <;> ring
-
-private theorem multiplyWeights :
-    ∃ m : Bits → Bits, IsPolyTime m ∧ ∀ a b : ℕ,
-      m (delimit (bitEncode a) ++ bitEncode b) = bitEncode (a * b) := by
-  have hs : IsPolyTime shiftBits := polyIte (polyFirstFrame.comp polyIsEmpty) (polyConst [])
-    (polyIte (polyHead (polyAfterFrame.comp polyAfterFrame))
-      (polyAppend (polyAfterFrame.comp polyFirstFrame) polyFirstFrame) (polyConst []))
-  obtain ⟨g, hg, eq⟩ := mapEncoded digitProduct hs shift_correct
-  refine ⟨_, ((polyPack polyFirstFrame (polyAfterFrame.comp polyEncode)).comp hg).comp
-    isPolyTime_sumBits, fun a b => ?_⟩
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, eq, addWeights]
-  have h := sum_digits a (encodeNat b) 0
-  simp only [Nat.zero_add, pow_zero, one_mul, bitsVal_encodeNat] at h
-  exact congrArg encodeNat h
-
 /-! ### Writing the outer product and its dimension -/
 
 private def outer (as : List ℕ) : MatrixCoverInstance :=
@@ -312,12 +213,12 @@ private theorem writeOuter : ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ as : Li
   have ignoreIndex {α : Type} (g : ℕ → α) (as : List ℕ) :
       as.mapIdx (fun _ a => g a) = as.map g := by
     apply List.ext_getElem <;> simp
-  obtain ⟨m, hm, mul⟩ := multiplyWeights
   have ha := polyAfterFrame.comp polyAfterFrame
   obtain ⟨r, hr, row⟩ := mapEncoded (fun (a : ℕ) _ (b : ℕ) => a * b)
-    ((polyPack polyFirstFrame ha).comp hm) (by
+    (polyEncodeMul polyFirstFrame ha) (by
       intro a i b
-      simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, mul])
+      simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
+        BinaryNatEncoding.bitEncode_nat, decode_encodeNat])
   obtain ⟨t, ht, table⟩ := mapEncoded (fun (as : List ℕ) _ (a : ℕ) => as.map (a * ·))
     ((polyPack ha polyFirstFrame).comp hr) (by
       intro as i a

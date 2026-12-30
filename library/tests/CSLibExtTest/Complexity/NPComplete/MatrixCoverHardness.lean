@@ -35,11 +35,4 @@ example : matrixCoverDec (bitEncode (outer [1])) = false := by
   simp only [List.sum_cons, List.sum_nil] at h
   omega
 
--- The shifted operand must stay empty for zero rather than gain high zero bits.
-example : shiftBits (delimit (bitEncode (0 : ℕ)) ++ (delimit [false, false] ++ [true])) = [] :=
-  rfl
-
-example : shiftBits (delimit (bitEncode (5 : ℕ)) ++ (delimit [false, false] ++ [true])) =
-    bitEncode (20 : ℕ) := rfl
-
 end MetaMathlibExt.Complexity.NPComplete.MatrixCover
