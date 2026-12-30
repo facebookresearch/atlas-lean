@@ -9,7 +9,6 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
@@ -42,9 +41,8 @@ the virtual origin. Their equality and the expression for `Q` determine the spee
 
 ## iii. Table of contents
 
-- A. Matching balances on positive time
-- B. Recovering the positive speed
-- C. Rise of a thermal in homogeneous fluid
+- A. Recovering the positive speed
+- B. Rise of a thermal in homogeneous fluid
 
 ## iv. References
 
@@ -58,28 +56,7 @@ namespace PhyslibExt.EarthScience.ThermalSpeed
 
 open Filter Topology
 
-/-! ## A. Matching balances on positive time -/
-
-private lemma eq_of_equal_rates {f g d : ℝ → ℝ} {t : ℝ}
-    (hf : ∀ s : ℝ, 0 < s → HasDerivAt f (d s) s)
-    (hg : ∀ s : ℝ, 0 < s → HasDerivAt g (d s) s)
-    (hf₀ : Tendsto f (𝓝[>] 0) (𝓝 0)) (hg₀ : Tendsto g (𝓝[>] 0) (𝓝 0))
-    (ht : 0 < t) : f t = g t := by
-  have hd (s : ℝ) (hs : 0 < s) : HasDerivAt (f - g) 0 s :=
-    ((hf s hs).sub (hg s hs)).congr_deriv (sub_self _)
-  have heq : f - g =ᶠ[𝓝[>] 0] fun _ => (f - g) t := by
-    filter_upwards [self_mem_nhdsWithin] with s hs
-    exact isOpen_Ioi.is_const_of_deriv_eq_zero (f := f - g) isPreconnected_Ioi
-      (fun x hx => (hd x hx).differentiableAt.differentiableWithinAt)
-      (fun {x} hx => (hd x hx).deriv) hs ht
-  have hlim : Tendsto (f - g) (𝓝[>] 0) (𝓝 0) := by
-    have h := hf₀.sub hg₀
-    rw [sub_self] at h
-    exact h
-  have hzero : (f - g) t = 0 := tendsto_nhds_unique tendsto_const_nhds (hlim.congr' heq)
-  exact sub_eq_zero.mp hzero
-
-/-! ## B. Recovering the positive speed -/
+/-! ## A. Recovering the positive speed -/
 
 private lemma speed_of_balances {m a B r v t : ℝ}
     (hm : 0 < m) (ha : 0 < a) (hB : 0 < B) (hr : 0 < r) (hv : 0 < v) (ht : 0 < t)
@@ -109,15 +86,15 @@ private lemma speed_of_balances {m a B r v t : ℝ}
     div_mul_div_comm, eq_div_iff (by positivity), mul_comm]
   exact hv4
 
-/-! ## C. Rise of a thermal in homogeneous fluid -/
+/-! ## B. Rise of a thermal in homogeneous fluid -/
 
-/-- **Speed of an entraining thermal.** In an unbounded homogeneous fluid at rest,
-let the positive radius `R`, volume `V = m R³` and positive rise speed `w` satisfy the
-entrainment and added-mass momentum balances. The constant total buoyancy `B` equals
-volume times the mean buoyancy acceleration, recovered as `B / V` on positive time.
-If `V` and `V w` tend to zero from the right, the speed is proportional to
-`B^(1/4) / √t`. The right limits impose no values at time zero. The proof requires
-no independent regularity assumption on the radius or speed.
+/-- **Speed of an entraining thermal.** In an unbounded homogeneous fluid at rest, take
+a positive shape factor `m`, entrainment parameter `a > 0` and constant total buoyancy `B > 0`.
+For all `t > 0`, suppose `R > 0`, `w > 0`, `V = m R³`, `V′ = a R² w` and `((3/2) V w)′ = B`,
+with added mass equal to half the displaced mass. The mean buoyancy acceleration is `B / V`.
+If `V` and `V w` both tend to zero as `t ↓ 0`, then for every `t > 0`,
+`w(t) = (9 m² / (4 a³))^(1/4) B^(1/4) / √t`. The limits prescribe no values at zero.
+The law is derived here from the balances and limits. Neither `R` nor `w` is assumed differentiable.
 
 Source: [B. Cushman-Roisin, *Environmental Fluid Mechanics: Plumes & Thermals*
 (Spring 2026, p. 9)][cushman2026plumes] and [B. Cushman-Roisin, *Environmental
@@ -133,6 +110,20 @@ public theorem thermal_speed {m a B : ℝ} {R V w : ℝ → ℝ} {t : ℝ}
     (hQ₀ : Tendsto (fun s => V s * w s) (𝓝[>] 0) (𝓝 0)) (ht : 0 < t) :
     w t = (9 * m ^ 2 / (4 * a ^ 3)) ^ (1 / 4 : ℝ) *
       (B ^ (1 / 4 : ℝ) / Real.sqrt t) := by
+  have matchRates {f g d : ℝ → ℝ}
+      (hf : ∀ s : ℝ, 0 < s → HasDerivAt f (d s) s)
+      (hg : ∀ s : ℝ, 0 < s → HasDerivAt g (d s) s)
+      (hf₀ : Tendsto f (𝓝[>] 0) (𝓝 0)) (hg₀ : Tendsto g (𝓝[>] 0) (𝓝 0)) :
+      f t = g t := by
+    obtain ⟨c, hc⟩ := IsOpen.exists_eq_add_of_deriv_eq (s := Set.Ioi (0 : ℝ))
+      (f := f) (g := g) isOpen_Ioi isPreconnected_Ioi
+      (fun s hs => (hf s hs).differentiableAt.differentiableWithinAt)
+      (fun s hs => (hg s hs).differentiableAt.differentiableWithinAt)
+      (fun {s} hs => (hf s hs).deriv.trans (hg s hs).deriv.symm)
+    have hc₀ : c = 0 := by
+      simpa only [zero_add] using
+        (tendsto_nhds_unique_of_eventuallyEq hf₀ (hg₀.add_const c) hc.eventuallyEq_nhdsWithin).symm
+    simpa only [hc₀, add_zero] using hc ht
   let Q (s : ℝ) := V s * w s
   have hQ (s : ℝ) (hs : 0 < s) : HasDerivAt Q (2 / 3 * B) s := by
     have h := (hdQ s hs).const_mul (2 / 3 : ℝ)
@@ -142,8 +133,8 @@ public theorem thermal_speed {m a B : ℝ} {R V w : ℝ → ℝ} {t : ℝ}
       ring] at h
     exact h
   have hlinear : Q t = 2 / 3 * B * t := by
-    refine eq_of_equal_rates (d := fun _ => 2 / 3 * B) (g := fun s => 2 / 3 * B * s)
-      hQ (fun s _ => hasDerivAt_const_mul _) hQ₀ ?_ ht
+    refine matchRates (d := fun _ => 2 / 3 * B) (g := fun s => 2 / 3 * B * s)
+      hQ (fun s _ => hasDerivAt_const_mul _) hQ₀ ?_
     have hid : Tendsto (fun s : ℝ => s) (𝓝[>] 0) (𝓝 0) :=
       tendsto_id.mono_left nhdsWithin_le_nhds
     simpa using hid.const_mul (2 / 3 * B)
@@ -167,8 +158,8 @@ public theorem thermal_speed {m a B : ℝ} {R V w : ℝ → ℝ} {t : ℝ}
     simpa [F] using (hv₀.rpow_const_nhds_zero (by norm_num : (0 : ℝ) < 4 / 3)).const_mul
       (m ^ 2 * B)
   have hI : F t = a * Q t ^ 2 := by
-    refine eq_of_equal_rates (g := fun s => a * Q s ^ 2)
-      (d := fun s => 2 * a * Q s * (2 / 3 * B)) hF ?_ hF₀ ?_ ht
+    refine matchRates (g := fun s => a * Q s ^ 2)
+      (d := fun s => 2 * a * Q s * (2 / 3 * B)) hF ?_ hF₀ ?_
     · intro s hs
       refine (((hQ s hs).pow 2).const_mul a).congr_deriv ?_
       norm_num
