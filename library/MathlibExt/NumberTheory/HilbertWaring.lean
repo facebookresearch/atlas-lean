@@ -981,28 +981,10 @@ private lemma hw_packCenteredNonzero_injective (H M : ℕ) :
 
 private lemma hw_centeredFourNonzero_card_le (H M : ℕ) :
     #(hwCenteredFourNonzero H M) ≤ hwFourTermCount H M := by
-  let S := {p // p ∈ hwCenteredFourNonzero H M}
-  let f : S → hwPairData H M × hwPairData H M := hwPackCenteredNonzero H M
-  have himage : (Finset.univ : Finset S).image f ⊆
-      (Finset.univ : Finset (hwPairData H M × hwPairData H M)).filter fun q ↦
-        hwPairVal H M q.1 + hwPairVal H M q.2 = 0 := by
-    intro q hq
-    rcases Finset.mem_image.mp hq with ⟨p, _, rfl⟩
-    exact hw_packCenteredNonzero_mem H M p
-  calc
-    #(hwCenteredFourNonzero H M) = Fintype.card S := by
-      dsimp [S]
-      rw [Fintype.card_subtype]
-      simp
-    _ = #((Finset.univ : Finset S).image f) := by
-      calc
-        Fintype.card S = #(Finset.univ : Finset S) := by simp
-        _ = #((Finset.univ : Finset S).image f) :=
-          (Finset.card_image_of_injective Finset.univ
-            (hw_packCenteredNonzero_injective H M)).symm
-    _ ≤ #((Finset.univ : Finset (hwPairData H M × hwPairData H M)).filter fun q ↦
-        hwPairVal H M q.1 + hwPairVal H M q.2 = 0) := Finset.card_le_card himage
-    _ = hwFourTermCount H M := rfl
+  unfold hwFourTermCount
+  refine Finset.card_le_card_of_injective
+    (f := fun p ↦ ⟨hwPackCenteredNonzero H M p, hw_packCenteredNonzero_mem H M p⟩) ?_
+  exact fun _ _ h ↦ hw_packCenteredNonzero_injective H M (congrArg Subtype.val h)
 
 private lemma hw_centered_eq_zero_iff (H : ℕ) (x : Fin (2 * H + 1)) :
     hwCentered H x = 0 ↔ x = ⟨H, by omega⟩ := by
@@ -1128,6 +1110,18 @@ private lemma hw_pairVal_natAbs_le (H M : ℕ) (p : hwPairData H M) :
       · exact hw_centered_natAbs_le M p.2.2
     _ = 2 * H * M := by ring
 
+private lemma hw_card_matchedPairs {α : Type*} [inst : Fintype α] (v : α → ℤ)
+    {T : Finset ℤ} (hv : ∀ x ∈ univ, v x ∈ T) (g : ℤ → ℤ)
+    (P : ℤ → ℤ → Prop) [dec : DecidableRel P] (hP : ∀ x y, P x y ↔ y = g x) :
+    #{p : α × α | P (v p.1) (v p.2)} =
+      ∑ t ∈ T, #{x | v x = t} * #{y | v y = g t} := by
+  rw [Finset.card_filter, Fintype.sum_prod_type, ← Finset.sum_fiberwise_of_maps_to hv]
+  apply Finset.sum_congr rfl
+  intro t _
+  apply Finset.sum_const_nat
+  intro x hx
+  simp only [hP, (Finset.mem_filter.mp hx).2, Finset.card_filter]
+
 private lemma hw_fourTermCount_eq (H M : ℕ) :
     hwFourTermCount H M =
       ∑ n ∈ Finset.Icc (-(2 * H * M : ℕ) : ℤ) (2 * H * M : ℕ),
@@ -1139,28 +1133,8 @@ private lemma hw_fourTermCount_eq (H M : ℕ) :
     simp only [T, Finset.mem_Icc]
     have h := hw_pairVal_natAbs_le H M p
     omega
-  rw [hwFourTermCount, Finset.card_filter, Fintype.sum_prod_type]
-  change (∑ p ∈ D, ∑ q ∈ D,
-    if hwPairVal H M p + hwPairVal H M q = 0 then 1 else 0) = _
-  rw [← Finset.sum_fiberwise_of_maps_to hmap
-    (fun p ↦ ∑ q ∈ D, if hwPairVal H M p + hwPairVal H M q = 0 then 1 else 0)]
-  apply Finset.sum_congr rfl
-  intro n hn
-  calc
-    (∑ p ∈ D with hwPairVal H M p = n,
-        ∑ q ∈ D, if hwPairVal H M p + hwPairVal H M q = 0 then 1 else 0) =
-        ∑ _p ∈ D with hwPairVal H M _p = n, hwPairCount H M (-n) := by
-      apply Finset.sum_congr rfl
-      intro p hp
-      rw [(Finset.mem_filter.mp hp).2]
-      change (∑ q : hwPairData H M,
-        if n + hwPairVal H M q = 0 then 1 else 0) = hwPairCount H M (-n)
-      rw [hwPairCount, Finset.card_filter]
-      apply Finset.sum_congr rfl
-      intro q hq
-      split_ifs <;> omega
-    _ = hwPairCount H M n * hwPairCount H M (-n) := by
-      simp [hwPairCount, D]
+  exact hw_card_matchedPairs (hwPairVal H M) hmap (fun n ↦ -n)
+    (fun x y ↦ x + y = 0) (by intros; omega)
 
 private lemma hw_pairFiber_card_le_fin (M : ℕ) {h₁ h₂ n : ℤ} (hh₁ : h₁ ≠ 0) :
     #(hwPairFiber M h₁ h₂ n) ≤ 2 * M + 1 := by
@@ -1526,30 +1500,9 @@ private lemma hw_diffFiber_card_eq_sum (r N : ℕ) (f : ℕ → ℤ) (m : ℤ) :
     #(hwDiffFiber r N f m) =
       ∑ t ∈ hwTupleImage r N f,
         #(hwValueFiber r N f t) * #(hwValueFiber r N f (t - m)) := by
-  let X := (Finset.univ : Finset (Fin r → Fin (N + 1)))
-  have hmap : ∀ x ∈ X, hwTupleSum r N f x ∈ hwTupleImage r N f := by
-    intro x hx
-    exact Finset.mem_image.mpr ⟨x, hx, rfl⟩
-  rw [hwDiffFiber, Finset.card_filter, Fintype.sum_prod_type]
-  change (∑ x ∈ X, ∑ y ∈ X,
-    if hwTupleSum r N f x - hwTupleSum r N f y = m then 1 else 0) = _
-  rw [← Finset.sum_fiberwise_of_maps_to hmap
-    (fun x ↦ ∑ y ∈ X, if hwTupleSum r N f x - hwTupleSum r N f y = m then 1 else 0)]
-  apply Finset.sum_congr rfl
-  intro t _
-  calc
-    (∑ x ∈ X with hwTupleSum r N f x = t,
-        ∑ y ∈ X, if hwTupleSum r N f x - hwTupleSum r N f y = m then 1 else 0) =
-        ∑ _x ∈ X with hwTupleSum r N f _x = t, #(hwValueFiber r N f (t - m)) := by
-      apply Finset.sum_congr rfl
-      intro x hx
-      rw [(Finset.mem_filter.mp hx).2]
-      rw [hwValueFiber, Finset.card_filter]
-      apply Finset.sum_congr rfl
-      intro y _
-      split_ifs <;> omega
-    _ = #(hwValueFiber r N f t) * #(hwValueFiber r N f (t - m)) := by
-      simp [hwValueFiber, X]
+  exact hw_card_matchedPairs (hwTupleSum r N f) (T := hwTupleImage r N f)
+    (fun _ ↦ Finset.mem_image_of_mem _) (fun t ↦ t - m)
+    (fun x y ↦ x - y = m) (by intros; omega)
 
 private lemma hw_moment_card_eq_value_sq_sum (r N : ℕ) (f : ℕ → ℤ) :
     #(hwMomentFinset r N f) =
@@ -1570,37 +1523,28 @@ private lemma hw_valueFiber_ne_zero_mem_image (r N : ℕ) (f : ℕ → ℤ) {t :
   have hx' := (Finset.mem_filter.mp hx).2
   exact Finset.mem_image.mpr ⟨x, Finset.mem_univ _, hx'⟩
 
-private lemma hw_diffFiber_card_le_moment (r N : ℕ) (f : ℕ → ℤ) (m : ℤ) :
-    #(hwDiffFiber r N f m) ≤ #(hwMomentFinset r N f) := by
+private lemma hw_valueFiber_correlation_le_moment (r N : ℕ) (f : ℕ → ℤ)
+    (g : ℤ → ℤ) (hg : Function.Injective g) :
+    (∑ t ∈ hwTupleImage r N f, #(hwValueFiber r N f t) * #(hwValueFiber r N f (g t))) ≤
+      #(hwMomentFinset r N f) := by
   let T := hwTupleImage r N f
   let R : ℤ → ℕ := fun t ↦ #(hwValueFiber r N f t)
-  have hshift : (∑ t ∈ T, R (t - m) ^ 2) ≤ ∑ t ∈ T, R t ^ 2 := by
-    let S := T.image fun t ↦ t - m
-    have hinj : Set.InjOn (fun t : ℤ ↦ t - m) (↑T) :=
-      sub_left_injective.injOn
-    have hsum : (∑ t ∈ T, R (t - m) ^ 2) = ∑ u ∈ S, R u ^ 2 := by
-      dsimp only [S]
-      rw [Finset.sum_image hinj]
-    rw [hsum]
-    apply Finset.sum_le_sum_of_ne_zero
-    intro u hu hRu
-    apply hw_valueFiber_ne_zero_mem_image r N f
-    intro hzero
-    apply hRu
-    simp [R, hzero]
-  have hamgm :
-      2 * (∑ t ∈ T, R t * R (t - m)) ≤
-        (∑ t ∈ T, R t ^ 2) + ∑ t ∈ T, R (t - m) ^ 2 := by
-    rw [Finset.mul_sum]
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_le_sum
-    intro t _
-    simpa [mul_assoc] using two_mul_le_add_sq (R t) (R (t - m))
-  rw [hw_diffFiber_card_eq_sum, hw_moment_card_eq_value_sq_sum]
-  change (∑ t ∈ T, R t * R (t - m)) ≤ ∑ t ∈ T, R t ^ 2
-  apply Nat.le_of_mul_le_mul_left (c := 2)
-  · exact hamgm.trans (Nat.add_le_add_left hshift _ |>.trans_eq (by omega))
-  · omega
+  have hshift : (∑ t ∈ T, R (g t) ^ 2) ≤ ∑ t ∈ T, R t ^ 2 := by
+    calc
+      _ = ∑ u ∈ T.image g, R u ^ 2 := (Finset.sum_image hg.injOn).symm
+      _ ≤ _ := by
+        apply Finset.sum_le_sum_of_ne_zero
+        intro u _ hu
+        exact hw_valueFiber_ne_zero_mem_image r N f (fun h ↦ hu (by simp [R, h]))
+  rw [hw_moment_card_eq_value_sq_sum]
+  apply (sq_le_sq₀ (Nat.zero_le _) (Nat.zero_le _)).mp
+  exact (Finset.sum_mul_sq_le_sq_mul_sq T R (fun t ↦ R (g t))).trans
+    ((Nat.mul_le_mul_left _ hshift).trans_eq (sq _).symm)
+
+private lemma hw_diffFiber_card_le_moment (r N : ℕ) (f : ℕ → ℤ) (m : ℤ) :
+    #(hwDiffFiber r N f m) ≤ #(hwMomentFinset r N f) := by
+  rw [hw_diffFiber_card_eq_sum]
+  exact hw_valueFiber_correlation_le_moment r N f (fun t ↦ t - m) sub_left_injective
 
 private def hwSumFiber (r N : ℕ) (f : ℕ → ℤ) (m : ℤ) :
     Finset ((Fin r → Fin (N + 1)) × (Fin r → Fin (N + 1))) :=
@@ -1610,60 +1554,14 @@ private lemma hw_sumFiber_card_eq_sum (r N : ℕ) (f : ℕ → ℤ) (m : ℤ) :
     #(hwSumFiber r N f m) =
       ∑ t ∈ hwTupleImage r N f,
         #(hwValueFiber r N f t) * #(hwValueFiber r N f (m - t)) := by
-  let X := (Finset.univ : Finset (Fin r → Fin (N + 1)))
-  have hmap : ∀ x ∈ X, hwTupleSum r N f x ∈ hwTupleImage r N f := by
-    intro x hx
-    exact Finset.mem_image.mpr ⟨x, hx, rfl⟩
-  rw [hwSumFiber, Finset.card_filter, Fintype.sum_prod_type]
-  change (∑ x ∈ X, ∑ y ∈ X,
-    if hwTupleSum r N f x + hwTupleSum r N f y = m then 1 else 0) = _
-  rw [← Finset.sum_fiberwise_of_maps_to hmap
-    (fun x ↦ ∑ y ∈ X, if hwTupleSum r N f x + hwTupleSum r N f y = m then 1 else 0)]
-  apply Finset.sum_congr rfl
-  intro t _
-  calc
-    (∑ x ∈ X with hwTupleSum r N f x = t,
-        ∑ y ∈ X, if hwTupleSum r N f x + hwTupleSum r N f y = m then 1 else 0) =
-        ∑ _x ∈ X with hwTupleSum r N f _x = t, #(hwValueFiber r N f (m - t)) := by
-      apply Finset.sum_congr rfl
-      intro x hx
-      rw [(Finset.mem_filter.mp hx).2]
-      rw [hwValueFiber, Finset.card_filter]
-      apply Finset.sum_congr rfl
-      intro y _
-      split_ifs <;> omega
-    _ = #(hwValueFiber r N f t) * #(hwValueFiber r N f (m - t)) := by
-      simp [hwValueFiber, X]
+  exact hw_card_matchedPairs (hwTupleSum r N f) (T := hwTupleImage r N f)
+    (fun _ ↦ Finset.mem_image_of_mem _) (fun t ↦ m - t)
+    (fun x y ↦ x + y = m) (by intros; omega)
 
 private lemma hw_sumFiber_card_le_moment (r N : ℕ) (f : ℕ → ℤ) (m : ℤ) :
     #(hwSumFiber r N f m) ≤ #(hwMomentFinset r N f) := by
-  let T := hwTupleImage r N f
-  let R : ℤ → ℕ := fun t ↦ #(hwValueFiber r N f t)
-  have hshift : (∑ t ∈ T, R (m - t) ^ 2) ≤ ∑ t ∈ T, R t ^ 2 := by
-    let S := T.image fun t ↦ m - t
-    have hsum : (∑ t ∈ T, R (m - t) ^ 2) = ∑ u ∈ S, R u ^ 2 := by
-      dsimp only [S]
-      rw [Finset.sum_image sub_right_injective.injOn]
-    rw [hsum]
-    apply Finset.sum_le_sum_of_ne_zero
-    intro u hu hRu
-    apply hw_valueFiber_ne_zero_mem_image r N f
-    intro hzero
-    apply hRu
-    simp [R, hzero]
-  have hamgm :
-      2 * (∑ t ∈ T, R t * R (m - t)) ≤
-        (∑ t ∈ T, R t ^ 2) + ∑ t ∈ T, R (m - t) ^ 2 := by
-    rw [Finset.mul_sum]
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_le_sum
-    intro t _
-    simpa [mul_assoc] using two_mul_le_add_sq (R t) (R (m - t))
-  rw [hw_sumFiber_card_eq_sum, hw_moment_card_eq_value_sq_sum]
-  change (∑ t ∈ T, R t * R (m - t)) ≤ ∑ t ∈ T, R t ^ 2
-  apply Nat.le_of_mul_le_mul_left (c := 2)
-  · exact hamgm.trans (Nat.add_le_add_left hshift _ |>.trans_eq (by omega))
-  · omega
+  rw [hw_sumFiber_card_eq_sum]
+  exact hw_valueFiber_correlation_le_moment r N f (fun t ↦ m - t) sub_right_injective
 
 private def hwPolyEval (k : ℕ) (a : Fin (k + 1) → ℤ) (n : ℕ) : ℤ :=
   ∑ j, a j * (n : ℤ) ^ j.val
@@ -1755,51 +1653,20 @@ private lemma hw_quadraticMap_injective (c N : ℕ) (a : Fin 3 → ℤ)
     (ha : hwCoeffBound 2 c N a) (ha₂ : a 2 ≠ 0) :
     Function.Injective (hwQuadraticMap c N a ha) := by
   intro p q hpq
-  apply Subtype.ext
-  apply Prod.ext <;> funext i
-  · have hhenc := congrFun (congrArg Prod.fst hpq) i
-    have hmenc := congrFun (congrArg Prod.snd hpq) i
-    have hh := congrArg (hwCentered N) hhenc
-    have hm := congrArg (hwCentered (3 * c * N)) hmenc
+  have hcoords (i : Fin 4) : p.1.1 i = q.1.1 i ∧ p.1.2 i = q.1.2 i := by
+    have hh := congrArg (hwCentered N) (congrFun (congrArg Prod.fst hpq) i)
+    have hm := congrArg (hwCentered (3 * c * N)) (congrFun (congrArg Prod.snd hpq) i)
     simp only [hwQuadraticMap, hw_centered_toCentered] at hh hm
-    have hmul : a 2 * ((p.1.1 i).val + (p.1.2 i).val) =
-        a 2 * ((q.1.1 i).val + (q.1.2 i).val) := by linarith
-    have hs := Int.eq_of_mul_eq_mul_left ha₂ hmul
-    apply Fin.ext
+    have hs := Int.eq_of_mul_eq_mul_left ha₂ (add_right_cancel hm)
     omega
-  · have hhenc := congrFun (congrArg Prod.fst hpq) i
-    have hmenc := congrFun (congrArg Prod.snd hpq) i
-    have hh := congrArg (hwCentered N) hhenc
-    have hm := congrArg (hwCentered (3 * c * N)) hmenc
-    simp only [hwQuadraticMap, hw_centered_toCentered] at hh hm
-    have hmul : a 2 * ((p.1.1 i).val + (p.1.2 i).val) =
-        a 2 * ((q.1.1 i).val + (q.1.2 i).val) := by linarith
-    have hs := Int.eq_of_mul_eq_mul_left ha₂ hmul
-    apply Fin.ext
-    omega
+  exact Subtype.ext (Prod.ext (funext fun i ↦ (hcoords i).1) (funext fun i ↦ (hcoords i).2))
 
 private lemma hw_quadratic_moment_le_centered (c N : ℕ) (a : Fin 3 → ℤ)
     (ha : hwCoeffBound 2 c N a) (ha₂ : a 2 ≠ 0) :
     #(hwMomentFinset 4 N (hwPolyEval 2 a)) ≤ #(hwCenteredFourTerm N (3 * c * N)) := by
-  let S := {p // p ∈ hwMomentFinset 4 N (hwPolyEval 2 a)}
-  let f : S → (Fin 4 → Fin (2 * N + 1)) ×
-      (Fin 4 → Fin (2 * (3 * c * N) + 1)) := hwQuadraticMap c N a ha
-  have himage : (Finset.univ : Finset S).image f ⊆ hwCenteredFourTerm N (3 * c * N) := by
-    intro q hq
-    rcases Finset.mem_image.mp hq with ⟨p, _, rfl⟩
-    exact hw_quadraticMap_mem c N a ha p
-  calc
-    #(hwMomentFinset 4 N (hwPolyEval 2 a)) = Fintype.card S := by
-      dsimp [S]
-      rw [Fintype.card_subtype]
-      simp
-    _ = #((Finset.univ : Finset S).image f) := by
-      calc
-        Fintype.card S = #(Finset.univ : Finset S) := by simp
-        _ = #((Finset.univ : Finset S).image f) :=
-          (Finset.card_image_of_injective Finset.univ
-            (hw_quadraticMap_injective c N a ha ha₂)).symm
-    _ ≤ #(hwCenteredFourTerm N (3 * c * N)) := Finset.card_le_card himage
+  refine Finset.card_le_card_of_injective
+    (f := fun p ↦ ⟨hwQuadraticMap c N a ha p, hw_quadraticMap_mem c N a ha p⟩) ?_
+  exact fun _ _ h ↦ hw_quadraticMap_injective c N a ha ha₂ (congrArg Subtype.val h)
 
 private lemma hw_quadratic_moment_bound (c : ℕ) :
     ∃ C : ℕ, 0 < C ∧ ∀ (N : ℕ) (a : Fin 3 → ℤ), 0 < N →
@@ -2577,20 +2444,10 @@ private lemma hw_zeroQuadruples_card_le (k r N M A : ℕ) (hk : 0 < k)
       hwFourTermCount N M * A ^ 4 := by
   let S := hwZeroQuadruples (hwBlockChoiceFreq k r N hk a)
   let f := hwBlockQuadMap k r N M hk a hm
-  have hmap : Set.MapsTo f (↑S) (↑(S.image f)) := by
-    intro u hu
-    exact Finset.mem_image.mpr ⟨u, hu, rfl⟩
-  change #S ≤ _
-  rw [Finset.card_eq_sum_card_fiberwise hmap]
-  calc
-    (∑ b ∈ S.image f, #{u ∈ S | f u = b}) ≤
-        ∑ _b ∈ S.image f, A ^ 4 := by
-      gcongr with b
-      exact hw_blockQuadMap_fiber_card_le k r N M A hk a hm hA b
-    _ = #(S.image f) * A ^ 4 := by simp
-    _ ≤ hwFourTermCount N M * A ^ 4 := by
-      gcongr
-      exact hw_blockQuadMap_image_card_le k r N M hk a hm
+  rw [mul_comm]
+  exact (Finset.card_le_mul_card_image (f := f) S (A ^ 4)
+    (fun b _ ↦ hw_blockQuadMap_fiber_card_le k r N M A hk a hm hA b)).trans
+      (Nat.mul_le_mul_left _ (hw_blockQuadMap_image_card_le k r N M hk a hm))
 
 private lemma hw_real_character_moment_eq_card_of_lt (P r N V : ℕ) [NeZero P]
     (f : ℕ → ℤ) (hf : ∀ n ≤ N, (f n).natAbs ≤ V)
@@ -3277,18 +3134,8 @@ private lemma hw_card_le_card_image_mul_of_fiber_le {α β : Type*}
     [Fintype α] [DecidableEq β] (f : α → β) (R : ℕ)
     (hR : ∀ b, #{a ∈ (Finset.univ : Finset α) | f a = b} ≤ R) :
     Fintype.card α ≤ #((Finset.univ : Finset α).image f) * R := by
-  have hmap : Set.MapsTo f (↑(Finset.univ : Finset α))
-      (↑((Finset.univ : Finset α).image f)) := by
-    intro a ha
-    exact mem_image.2 ⟨a, ha, rfl⟩
-  rw [Fintype.card, card_eq_sum_card_fiberwise hmap]
-  calc
-    ∑ b ∈ (Finset.univ : Finset α).image f,
-        #{a ∈ (Finset.univ : Finset α) | f a = b} ≤
-        ∑ _b ∈ (Finset.univ : Finset α).image f, R := by
-      gcongr with b
-      exact hR b
-    _ = #((Finset.univ : Finset α).image f) * R := by simp
+  rw [Fintype.card, mul_comm]
+  exact Finset.card_le_mul_card_image (f := f) univ R (fun b _ ↦ hR b)
 
 private lemma hw_degree_le_moment {k : ℕ} (hk : 2 ≤ k) : k ≤ 8 ^ (k - 1) := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hk
