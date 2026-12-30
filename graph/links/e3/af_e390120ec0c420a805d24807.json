@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/profinite-and-topological-groups/conjugacy-separability/is-conjugacy-separable-semidirect-produc.md"}], "id": "af_e390120ec0c420a805d24807", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeGroup.isConjugacySeparable_semidirectProduct_of_pow_eq_conj"}}]}
