@@ -113,44 +113,51 @@ private theorem red_mod_four_three_odd_start (m j : ℕ) :
   simpa only [show 4 * m + 1 + 1 + 1 = 4 * m + 3 by omega,
     show 2 * j + 1 + 1 = 2 * (j + 1) by omega, paperfoldingSeq_odd] using hred
 
-private theorem rhoRed_paperfolding_four_mul_add_three (m : ℕ) :
-    rhoRed paperfoldingSeq (4 * m + 3) = 6 := by
-  rw [rhoRed, factorSet, ← Set.range_comp]
-  change (Set.range (fun i => redWord (factorList paperfoldingSeq (4 * m + 3) i))).ncard = 6
+/-- For length `n` and positive `base` (`hbase`), suppose reductions alternate from the first
+letter, with length `base + 1` at even starts (`heven`) and `base` plus two Boolean increments
+at odd starts (`hodd`). If each first letter occurs at lengths `base` and `base + 2`
+(`hextreme`), there are six distinct reductions. -/
+private theorem rhoRed_paperfolding_eq_six {n base : ℕ} (hbase : 1 ≤ base)
+    (heven : ∀ j, redWord (factorList paperfoldingSeq n (2 * j)) =
+      List.iterate Bool.not (paperfoldingSeq (2 * j)) (base + 1))
+    (hodd : ∀ j, ∃ b c : Bool, redWord (factorList paperfoldingSeq n (2 * j + 1)) =
+      List.iterate Bool.not (paperfoldingSeq j) (base + b.toNat + c.toNat))
+    (hextreme : ∀ a b : Bool, ∃ i, redWord (factorList paperfoldingSeq n i) =
+      List.iterate Bool.not a (base + 2 * b.toNat)) :
+    rhoRed paperfoldingSeq n = 6 := by
   have hrange :
-      Set.range (fun i => redWord (factorList paperfoldingSeq (4 * m + 3) i)) =
-        Set.range (fun p : Bool × Fin 3 => List.iterate Bool.not p.1 (2 * m + 1 + p.2.val)) := by
+      Set.range (fun i => redWord (factorList paperfoldingSeq n i)) =
+        Set.range (fun p : Bool × Fin 3 => List.iterate Bool.not p.1 (base + p.2.val)) := by
     ext w
     simp only [Set.mem_range]
     constructor
     · rintro ⟨i, rfl⟩
-      obtain ⟨j, rfl | rfl⟩ : ∃ j, i = 2 * j ∨ i = 2 * j + 1 := ⟨i / 2, by omega⟩
-      · refine ⟨⟨paperfoldingSeq (2 * j), ⟨1, by omega⟩⟩, ?_⟩
-        rw [red_mod_four_three_even_start]
-        rfl
-      · rw [red_mod_four_three_odd_start]
-        set d1 := (decide (paperfoldingSeq (2 * (j + 1)) ≠ paperfoldingSeq (j + 2 * m + 1))).toNat
-        set d2 := (decide (paperfoldingSeq j ≠ paperfoldingSeq (2 * (j + 1)))).toNat
-        have hd1 : d1 ≤ 1 := Bool.toNat_le _
-        have hd2 : d2 ≤ 1 := Bool.toNat_le _
-        refine ⟨⟨paperfoldingSeq j, ⟨d1 + d2, by omega⟩⟩, ?_⟩
-        simp only [Nat.add_assoc]
+      obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' i
+      · exact ⟨⟨paperfoldingSeq (2 * j), 1⟩, (heven j).symm⟩
+      · obtain ⟨b, c, hj⟩ := hodd j
+        have hbc : b.toNat + c.toNat < 3 :=
+          Nat.lt_succ_of_le (Nat.add_le_add b.toNat_le c.toNat_le)
+        exact ⟨⟨paperfoldingSeq j, ⟨_, hbc⟩⟩, by rw [hj, Nat.add_assoc]⟩
     · rintro ⟨⟨a, ⟨r, hr⟩⟩, rfl⟩
       rcases r with _ | _ | _ | r
-      · obtain ⟨j, hj, ha, hr'⟩ := equal_endpoints_mod_four_three m a a
-        refine ⟨2 * j + 1, ?_⟩
-        rw [red_mod_four_three_odd_start, hj, ha, hr']
-        simp
+      · exact hextreme a false
       · refine ⟨2 * a.toNat, ?_⟩
-        rw [red_mod_four_three_even_start, paperfoldingSeq_even]
+        rw [heven, paperfoldingSeq_even]
         cases a <;> simp
-      · obtain ⟨j, hj, ha, hr'⟩ := equal_endpoints_mod_four_three m (!a) a
-        refine ⟨2 * j + 1, ?_⟩
-        rw [red_mod_four_three_odd_start, hj, ha, hr']
-        cases a <;> simp
+      · exact hextreme a true
       · omega
-  rw [hrange, Set.ncard_range_of_injective (altWord_injective (2 * m + 1) (by omega))]
+  rw [rhoRed_eq_ncard_range, hrange, Set.ncard_range_of_injective (altWord_injective base hbase)]
   simp [Nat.card_eq_fintype_card]
+
+private theorem rhoRed_paperfolding_four_mul_add_three (m : ℕ) :
+    rhoRed paperfoldingSeq (4 * m + 3) = 6 := by
+  refine rhoRed_paperfolding_eq_six (base := 2 * m + 1) (by omega)
+    (red_mod_four_three_even_start m) (fun j => ⟨_, _, red_mod_four_three_odd_start m j⟩) ?_
+  intro a b
+  obtain ⟨j, hj, ha, hr⟩ := equal_endpoints_mod_four_three m (if b then !a else a) a
+  refine ⟨2 * j + 1, ?_⟩
+  rw [red_mod_four_three_odd_start, hj, ha, hr]
+  cases a <;> cases b <;> simp
 
 private theorem red_eight_mul_add_five_even_start (n j : ℕ) :
     redWord (factorList paperfoldingSeq (8 * n + 5) (2 * j)) =
@@ -171,54 +178,13 @@ private theorem red_eight_mul_add_five_odd_start (n j : ℕ) :
 
 private theorem exists_odd_pair_eight_mul_add_five (n : ℕ) (a : Bool) :
     ∃ t, paperfoldingSeq t = a ∧ paperfoldingSeq (t + (2 * n + 1)) = !a := by
-  by_cases hn : n % 2 = 0
-  · by_cases ha : a = false
-    · subst ha
-      refine ⟨2 * ((2 + 4 - n % 4) % 4), ?_, ?_⟩
-      · rw [paperfoldingSeq_even]
-        simp only [decide_eq_false_iff_not]; omega
-      · rw [show 2 * ((2 + 4 - n % 4) % 4) + (2 * n + 1) =
-            2 * ((2 + 4 - n % 4) % 4 + n) + 1 by omega,
-          paperfoldingSeq_odd,
-          show (2 + 4 - n % 4) % 4 + n = 2 * (((2 + 4 - n % 4) % 4 + n) / 2) by omega,
-          paperfoldingSeq_even]
-        simp only [Bool.not_false, decide_eq_true_eq]; omega
-    · have ha' : a = true := by cases a <;> simp_all
-      subst ha'
-      let u' : ℕ := 2 * (4 - (n / 2) % 4) + 1
-      refine ⟨2 * u', ?_, ?_⟩
-      · rw [paperfoldingSeq_even]; dsimp [u']
-        simp only [decide_eq_true_eq]; omega
-      · rw [show 2 * u' + (2 * n + 1) = 2 * (u' + n) + 1 by omega, paperfoldingSeq_odd,
-          show u' + n = 2 * (4 - (n / 2) % 4 + n / 2) + 1 by dsimp [u']; omega,
-          paperfoldingSeq_odd,
-          show 4 - (n / 2) % 4 + n / 2 = 2 * ((4 - (n / 2) % 4 + n / 2) / 2) by omega,
-          paperfoldingSeq_even]
-        simp only [Bool.not_true, decide_eq_false_iff_not]; omega
-  · by_cases ha : a = false
-    · subst ha
-      let u' : ℕ := 2 * ((2 + 4 - (n / 2) % 4) % 4)
-      refine ⟨2 * u', ?_, ?_⟩
-      · rw [paperfoldingSeq_even]; dsimp [u']
-        simp only [decide_eq_false_iff_not]; omega
-      · rw [show 2 * u' + (2 * n + 1) = 2 * (u' + n) + 1 by omega, paperfoldingSeq_odd,
-          show u' + n = 2 * ((2 + 4 - (n / 2) % 4) % 4 + n / 2) + 1 by dsimp [u']; omega,
-          paperfoldingSeq_odd,
-          show (2 + 4 - (n / 2) % 4) % 4 + n / 2 =
-            2 * (((2 + 4 - (n / 2) % 4) % 4 + n / 2) / 2) by omega,
-          paperfoldingSeq_even]
-        simp only [Bool.not_false, decide_eq_true_eq]; omega
-    · have ha' : a = true := by cases a <;> simp_all
-      subst ha'
-      let u' : ℕ := (4 - n % 4) % 4
-      refine ⟨2 * u', ?_, ?_⟩
-      · rw [paperfoldingSeq_even]; dsimp [u']
-        simp only [decide_eq_true_eq]; omega
-      · rw [show 2 * u' + (2 * n + 1) = 2 * (u' + n) + 1 by omega, paperfoldingSeq_odd,
-          show u' + n = 2 * ((u' + n) / 2) by dsimp [u']; omega,
-          paperfoldingSeq_even]
-        dsimp [u']
-        simp only [Bool.not_true, decide_eq_false_iff_not]; omega
+  -- Choose `i` with letter `!a` so that the parity of `i - n` gives the first letter `a`.
+  obtain ⟨i, hi, hp, ha⟩ := exists_letter_mod_two n (decide ((n + a.toNat) % 2 = 1)) (!a)
+  refine ⟨2 * (i - n), ?_, ?_⟩
+  · rw [paperfoldingSeq_even]
+    by_cases h : (n + a.toNat) % 2 = 1 <;> simp [h] at hp <;>
+      cases a <;> simp at h ⊢ <;> omega
+  · rwa [show 2 * (i - n) + (2 * n + 1) = 2 * i + 1 by omega, paperfoldingSeq_odd]
 
 /-- **Reduced complexity of the paperfolding word at lengths 8n + 3.** Let $f$ be the regular
 paperfolding sequence and let $\rho^{\mathrm{red}}_f(n)$ be the number of distinct reductions of
@@ -241,60 +207,25 @@ Rampersad, "Reduced Complexities for Sequences Over Finite
 Alphabets", Lemma 8. -/
 theorem rhoRed_paperfolding_eight_mul_add_five (n : ℕ) :
     rhoRed paperfoldingSeq (8 * n + 5) = 6 := by
-  rw [rhoRed, factorSet, ← Set.range_comp]
-  change (Set.range (fun i => redWord (factorList paperfoldingSeq (8 * n + 5) i))).ncard = 6
-  have hrange :
-      Set.range (fun i => redWord (factorList paperfoldingSeq (8 * n + 5) i)) =
-        Set.range (fun p : Bool × Fin 3 => List.iterate Bool.not p.1 (4 * n + 2 + p.2.val)) := by
-    ext w
-    simp only [Set.mem_range]
-    constructor
-    · rintro ⟨i, rfl⟩
-      obtain ⟨j, rfl | rfl⟩ : ∃ j, i = 2 * j ∨ i = 2 * j + 1 := ⟨i / 2, by omega⟩
-      · refine ⟨⟨paperfoldingSeq (2 * j), ⟨1, by omega⟩⟩, ?_⟩
-        rw [red_eight_mul_add_five_even_start]
-        rfl
-      · rw [red_eight_mul_add_five_odd_start]
-        set d1 := (decide (paperfoldingSeq (2 * j) ≠ paperfoldingSeq (j + 4 * n + 2))).toNat
-        set d2 := (decide (paperfoldingSeq j ≠ !paperfoldingSeq (2 * j))).toNat
-        have hd1 : d1 ≤ 1 := Bool.toNat_le _
-        have hd2 : d2 ≤ 1 := Bool.toNat_le _
-        refine ⟨⟨paperfoldingSeq j, ⟨d1 + d2, by omega⟩⟩, ?_⟩
-        simp only [Nat.add_assoc]
-    · rintro ⟨⟨a, ⟨r, hr⟩⟩, rfl⟩
-      rcases r with _ | _ | _ | r
-      · cases a
-        · obtain ⟨t, ht1, ht2⟩ := exists_odd_pair_eight_mul_add_five n false
-          refine ⟨2 * (2 * t + 1) + 1, ?_⟩
-          rw [red_eight_mul_add_five_odd_start, paperfoldingSeq_odd, ht1,
-            show 2 * t + 1 + 4 * n + 2 = 2 * (t + (2 * n + 1)) + 1 by omega,
-            paperfoldingSeq_odd, ht2, paperfoldingSeq_even]
-          simp [show (2 * t + 1) % 2 = 1 by omega]
-        · refine ⟨2 * 2 + 1, ?_⟩
-          have h2 : paperfoldingSeq 2 = true := by simpa using paperfoldingSeq_even 1
-          rw [red_eight_mul_add_five_odd_start,
-            show 2 + 4 * n + 2 = 2 * (2 * n + 2) by omega,
-            paperfoldingSeq_even, paperfoldingSeq_even, h2]
-          simp [show (2 * n + 2) % 2 = 0 by omega]
-      · refine ⟨2 * a.toNat, ?_⟩
-        rw [red_eight_mul_add_five_even_start, paperfoldingSeq_even]
-        cases a <;> simp
-      · cases a
-        · refine ⟨2 * 0 + 1, ?_⟩
-          have h0 : paperfoldingSeq 0 = false := by simpa using paperfoldingSeq_even 0
-          rw [red_eight_mul_add_five_odd_start,
-            show 0 + 4 * n + 2 = 2 * (2 * n + 1) by omega,
-            paperfoldingSeq_even, paperfoldingSeq_even, h0]
-          simp [show (2 * n + 1) % 2 = 1 by omega]
-        · obtain ⟨t, ht1, ht2⟩ := exists_odd_pair_eight_mul_add_five n true
-          refine ⟨2 * (2 * t + 1) + 1, ?_⟩
-          rw [red_eight_mul_add_five_odd_start, paperfoldingSeq_odd, ht1,
-            show 2 * t + 1 + 4 * n + 2 = 2 * (t + (2 * n + 1)) + 1 by omega,
-            paperfoldingSeq_odd, ht2, paperfoldingSeq_even]
-          simp [show (2 * t + 1) % 2 = 1 by omega]
-      · omega
-  rw [hrange, Set.ncard_range_of_injective (altWord_injective (4 * n + 2) (by omega))]
-  simp [Nat.card_eq_fintype_card]
+  refine rhoRed_paperfolding_eq_six (base := 4 * n + 2) (by omega)
+    (red_eight_mul_add_five_even_start n) (fun j => ⟨_, _, red_eight_mul_add_five_odd_start n j⟩) ?_
+  intro a b
+  by_cases hab : a = b
+  · subst b
+    obtain ⟨t, ht1, ht2⟩ := exists_odd_pair_eight_mul_add_five n a
+    refine ⟨2 * (2 * t + 1) + 1, ?_⟩
+    rw [red_eight_mul_add_five_odd_start, paperfoldingSeq_odd, ht1,
+      show 2 * t + 1 + 4 * n + 2 = 2 * (t + (2 * n + 1)) + 1 by omega,
+      paperfoldingSeq_odd, ht2, paperfoldingSeq_even]
+    cases a <;> simp [show (2 * t + 1) % 2 = 1 by omega]
+  · refine ⟨2 * (2 * a.toNat) + 1, ?_⟩
+    have h : paperfoldingSeq (2 * a.toNat + 4 * n + 2) = !a := by
+      rw [show 2 * a.toNat + 4 * n + 2 = 2 * (a.toNat + 2 * n + 1) by omega, paperfoldingSeq_even]
+      cases a <;> simp
+      omega
+    rw [red_eight_mul_add_five_odd_start, h, paperfoldingSeq_even, paperfoldingSeq_even,
+      Bool.eq_not_of_ne (Ne.symm hab)]
+    cases a <;> rfl
 
 /-- **Reduced complexity of the paperfolding word at lengths 8n + 7.** Let $f$ be the regular
 paperfolding sequence and let $\rho^{\mathrm{red}}_f(n)$ be the number of distinct reductions of
