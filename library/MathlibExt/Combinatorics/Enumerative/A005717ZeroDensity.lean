@@ -33,9 +33,10 @@ with $T_m \equiv T_{p-1} T_{m+1}$ and with $T_m \equiv T_{m+1} \pmod p$ respecti
   Proposition 6 (pp. 15–16).
 
 The proof reuses the A005717 difference identity and central trinomial recurrence from
-`GeneralizedMotzkinCentralTrinomial`, and the block digit law, nonvanishing criterion, and
-prime-index square formula from `GeneralizedMotzkinModP`. The zero set is squeezed between
-periodic sets whose densities are computed from cutoff counts.
+`GeneralizedMotzkinCentralTrinomial`, and the digit law, nonvanishing criterion, and prime-index
+square formula from `GeneralizedMotzkinModP`. Two results of `MathlibExt.Data.Set.Density` give
+the densities: `Nat.hasDensity_one_of_forall_add_mem`, applied to the zeros of $T_m$ modulo $p$,
+and `Nat.hasDensity_of_count_mul_eq`, applied to a counting recurrence at scale $p^2$.
 -/
 
 namespace MetaMathlibExt
@@ -74,22 +75,6 @@ private theorem res_mul_add (hp : p.Prime) (u d : ℕ) (hd : d < p) :
     res p (u * p + d) = res p u * res p d := by
   have h := centralTrinomial_append_digit 1 1 hp u d hd
   rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul] at h
-  exact h
-
-/-- Appending `K` base-`p` digits multiplies the residue by the residue of the appended number. -/
-private theorem res_mul_pow_add (hp : p.Prime) (K u v : ℕ) (hv : v < p ^ K) :
-    res p (u * p ^ K + v) = res p u * res p v := by
-  have h := digitAppend_mul_pow_add hp.pos (centralTrinomial_zero 1 1)
-    (centralTrinomial_append_digit 1 1 hp) K u v hv
-  rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul] at h
-  exact h
-
-/-- The residue of $T_{p^K - 1}$, whose base-`p` digits are all `p - 1`. -/
-private theorem res_pow_sub_one (hp : p.Prime) (K : ℕ) :
-    res p (p ^ K - 1) = res p (p - 1) ^ K := by
-  have h := digitAppend_pow_sub_one hp.pos (centralTrinomial_zero 1 1)
-    (centralTrinomial_append_digit 1 1 hp) K
-  rw [← ZMod.intCast_eq_intCast_iff, Int.cast_pow] at h
   exact h
 
 /-! ### The coefficient `T (p - 1)` modulo `p` -/
@@ -139,156 +124,56 @@ private theorem a005717_modEq_zero_iff (hp : p.Prime) (hp2 : p ≠ 2) (n : ℕ) 
     rw [h, sub_self] at key
     exact (mul_eq_zero.1 key).resolve_left h2
 
-/-! ### Densities of periodic sets -/
-
-/-- The normalized count below a cutoff is monotone in the set. -/
-private theorem cutoffCount_mono {S T : Set ℕ} (h : S ⊆ T) (N : ℕ) :
-    ((S ∩ Set.Iio N).ncard : ℝ) / N ≤ ((T ∩ Set.Iio N).ncard : ℝ) / N := by
-  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
-  exact_mod_cast Set.ncard_le_ncard (Set.inter_subset_inter_left _ h)
-    ((Set.finite_Iio N).subset Set.inter_subset_right)
-
-/-- A set squeezed between sets whose densities are arbitrarily close to `α` has density `α`. -/
-private theorem hasDensity_of_squeeze {S : Set ℕ} {α : ℝ}
-    (h : ∀ ε > 0, ∃ L U : Set ℕ, ∃ ℓ u : ℝ, L ⊆ S ∧ S ⊆ U ∧ L.HasDensity ℓ ∧ U.HasDensity u ∧
-      α - ε ≤ ℓ ∧ u ≤ α + ε) :
-    S.HasDensity α := by
-  simp only [Set.hasDensity_nat_iff, tendsto_order] at h ⊢
-  constructor
-  · intro a ha
-    obtain ⟨L, -, ℓ, -, hL, -, hLd, -, hℓ, -⟩ := h ((α - a) / 2) (by linarith)
-    filter_upwards [hLd.1 a (by linarith)] with N hN
-    exact hN.trans_le (cutoffCount_mono hL N)
-  · intro a ha
-    obtain ⟨-, U, -, u, -, hU, -, hUd, -, hu⟩ := h ((a - α) / 2) (by linarith)
-    filter_upwards [hUd.2 a (by linarith)] with N hN
-    exact (cutoffCount_mono hU N).trans_lt hN
-
-/-- Counts below `N` only depend on the predicate below `N`. -/
-private theorem count_congr {P Q : ℕ → Prop} [DecidablePred P] [DecidablePred Q] {N : ℕ}
-    (h : ∀ n < N, P n ↔ Q n) : Nat.count P N = Nat.count Q N := by
-  simp only [Nat.count_eq_card_filter_range]
-  exact congrArg Finset.card (Finset.filter_congr fun n hn => h n (Finset.mem_range.1 hn))
-
-/-- Splitting off the last number below a positive bound. -/
-private theorem count_eq_count_pred_add {P : ℕ → Prop} [DecidablePred P] {N : ℕ} (hN : 0 < N) :
-    Nat.count P N = Nat.count P (N - 1) + if P (N - 1) then 1 else 0 := by
-  conv_lhs => rw [show N = N - 1 + 1 by omega]
-  exact Nat.count_succ P (N - 1)
-
-/-- Counting below `m * L` block by block. -/
-private theorem count_mul_eq_sum (P : ℕ → Prop) [DecidablePred P] (L m : ℕ) :
-    Nat.count P (m * L) = ∑ d ∈ Finset.range m, Nat.count (fun w => P (d * L + w)) L := by
-  induction m with
-  | zero => simp
-  | succ m ih => rw [Finset.sum_range_succ, ← ih, add_mul, one_mul, Nat.count_add]
-
-/-- A set of natural numbers defined by a condition on the residue modulo `M` has density equal
-to the proportion of residues below `M` that satisfy the condition. -/
-private theorem hasDensity_mod {M : ℕ} (hM : 0 < M) (Q : ℕ → Prop) [DecidablePred Q] :
-    {n | Q (n % M)}.HasDensity ((Nat.count Q M : ℝ) / M) := by
-  set A := Nat.count Q M with hA
-  have hblock (k : ℕ) : Nat.count (fun n => Q (n % M)) (k * M) = k * A := by
-    rw [count_mul_eq_sum]
-    have hd : ∀ d ∈ Finset.range k, Nat.count (fun w => Q ((d * M + w) % M)) M = A := by
-      intro d _
-      rw [hA]
-      apply count_congr
-      intro w hw
-      rw [add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hw]
-    rw [Finset.sum_congr rfl hd, Finset.sum_const, Finset.card_range, smul_eq_mul]
-  have hcount (N : ℕ) : ({n | Q (n % M)} ∩ Set.Iio N).ncard =
-      Nat.count (fun n => Q (n % M)) N := by
-    rw [Nat.count_eq_card_filter_range, ← Set.ncard_coe_finset]
-    congr 1
-    ext n
-    simp [and_comm]
-  have hlow (N : ℕ) : N / M * A ≤ Nat.count (fun n => Q (n % M)) N := by
-    rw [← hblock]
-    exact Nat.count_monotone _ (Nat.div_mul_le_self N M)
-  have hup (N : ℕ) : Nat.count (fun n => Q (n % M)) N ≤ (N / M + 1) * A := by
-    rw [← hblock]
-    apply Nat.count_monotone
-    have h1 := Nat.div_add_mod' N M
-    have h2 := Nat.mod_lt N hM
-    rw [add_mul, one_mul]
-    omega
-  rw [Set.hasDensity_nat_iff]
-  simp only [hcount]
-  have hMr : (0 : ℝ) < M := by exact_mod_cast hM
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' (g := fun N : ℕ => (A : ℝ) / M - A / N)
-    (h := fun N : ℕ => (A : ℝ) / M + A / N)
-  · simpa using tendsto_const_nhds.sub (tendsto_const_div_atTop_nhds_zero_nat (A : ℝ))
-  · simpa using tendsto_const_nhds.add (tendsto_const_div_atTop_nhds_zero_nat (A : ℝ))
-  · filter_upwards [eventually_gt_atTop 0] with N hN
-    have hNr : (0 : ℝ) < N := by exact_mod_cast hN
-    have h1 : ((N / M : ℕ) : ℝ) * A ≤ Nat.count (fun n => Q (n % M)) N := by
-      exact_mod_cast hlow N
-    have h2 : (N : ℝ) / M - 1 ≤ (N / M : ℕ) := by
-      have e : (N : ℝ) = (N / M : ℕ) * M + (N % M : ℕ) := by
-        exact_mod_cast (Nat.div_add_mod' N M).symm
-      have e2 : ((N % M : ℕ) : ℝ) < M := by exact_mod_cast Nat.mod_lt N hM
-      rw [div_sub_one hMr.ne', div_le_iff₀ hMr]
-      linarith
-    have h3 : (A : ℝ) / M - A / N = (A * ((N : ℝ) / M - 1)) / N := by
-      field_simp
-    rw [h3]
-    apply div_le_div_of_nonneg_right _ hNr.le
-    calc (A : ℝ) * ((N : ℝ) / M - 1) ≤ A * (N / M : ℕ) :=
-          mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg _)
-      _ ≤ _ := (mul_comm _ _).trans_le h1
-  · filter_upwards [eventually_gt_atTop 0] with N hN
-    have hNr : (0 : ℝ) < N := by exact_mod_cast hN
-    have h1 : (Nat.count (fun n => Q (n % M)) N : ℝ) ≤ ((N / M : ℕ) + 1) * A := by
-      exact_mod_cast hup N
-    have h2 : ((N / M : ℕ) : ℝ) ≤ N / M := Nat.cast_div_le
-    have h3 : (A : ℝ) / M + A / N = (A * ((N : ℝ) / M + 1)) / N := by
-      field_simp
-    rw [h3]
-    apply div_le_div_of_nonneg_right _ hNr.le
-    calc _ ≤ ((N / M : ℕ) + 1) * (A : ℝ) := h1
-      _ ≤ ((N : ℝ) / M + 1) * A := by gcongr
-      _ = _ := by ring
-
 /-! ### Density one when some `T r` with `r < p` vanishes -/
 
-/-- If $T_r \equiv 0 \pmod p$ for a digit `r < p`, at most `(p - 1)^K` numbers below `p^K` have
-$T_v \not\equiv 0 \pmod p$. -/
-private theorem count_res_ne_zero_le (hp : p.Prime) {r : ℕ} (hr : r < p) (hr0 : res p r = 0)
-    (K : ℕ) : Nat.count (fun v => res p v ≠ 0) (p ^ K) ≤ (p - 1) ^ K := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hstep (m : ℕ) : Nat.count (fun v => res p v ≠ 0) (m * p) ≤
-      (p - 1) * Nat.count (fun v => res p v ≠ 0) m := by
+/-- Let `p` be prime and let `r < p` satisfy $T_r \equiv 0 \pmod p$. For every `K` there is a real
+number `C` such that, for every `N`, at least $(1 - ((p-1)/p)^K) N - C$ numbers `v < N` have
+$T_v \equiv 0 \pmod p$. -/
+private theorem le_count_res_eq_zero (hp : p.Prime) {r : ℕ} (hr : r < p) (hr0 : res p r = 0)
+    (K : ℕ) : ∃ C : ℝ, ∀ N : ℕ,
+      (1 - (((p : ℝ) - 1) / p) ^ K) * N - C ≤ Nat.count (fun v => res p v = 0) N := by
+  have hstep (m : ℕ) : (p - 1) * Nat.count (fun v => res p v = 0) m + m ≤
+      Nat.count (fun v => res p v = 0) (m * p) := by
     induction m with
     | zero => simp
     | succ m ih =>
-      rw [add_mul, one_mul, Nat.count_add, Nat.count_succ, mul_add]
-      refine add_le_add ih ?_
+      rw [add_mul, one_mul, Nat.count_add _ (m * p) p, Nat.count_succ, mul_add]
       by_cases hm : res p m = 0
-      · rw [ite_eq_right (not_not.2 hm), mul_zero, nonpos_iff_eq_zero, Nat.count_iff_forall_not]
-        intro d hd
-        simp [res_mul_add hp _ _ hd, hm]
-      · rw [ite_eq_left hm, mul_one]
-        have hlt : Nat.count (fun d => res p (m * p + d) ≠ 0) p < p := by
-          rw [Nat.count_eq_card_filter_range]
-          calc _ < (Finset.range p).card :=
-                Finset.card_lt_card (Finset.filter_ssubset.2
-                  ⟨r, Finset.mem_range.2 hr, by simp [res_mul_add hp _ _ hr, hr0]⟩)
-            _ = p := Finset.card_range p
+      · have : Nat.count (fun d => res p (m * p + d) = 0) p = p :=
+          Nat.count_iff_forall.2 fun d hd => by rw [res_mul_add hp _ _ hd, hm, zero_mul]
+        rw [ite_eq_left hm]
         omega
+      · have : Nat.count (fun d => res p (m * p + d) = 0) p ≠ 0 :=
+          Nat.count_ne_iff_exists.2 ⟨r, hr, by rw [res_mul_add hp _ _ hr, hr0, mul_zero]⟩
+        rw [ite_eq_right hm]
+        omega
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp.one_le
   induction K with
-  | zero =>
-    rw [pow_zero, pow_zero, Nat.count_one]
-    split_ifs <;> simp
+  | zero => exact ⟨0, fun N => by simp⟩
   | succ K ih =>
-    rw [pow_succ]
-    calc _ ≤ (p - 1) * Nat.count (fun v => res p v ≠ 0) (p ^ K) := hstep _
-      _ ≤ (p - 1) * (p - 1) ^ K := Nat.mul_le_mul_left _ ih
-      _ = (p - 1) ^ (K + 1) := by ring
+    obtain ⟨C, hC⟩ := ih
+    set q := ((p : ℝ) - 1) / p
+    have hpq : p * q = p - 1 := mul_div_cancel₀ _ hp0.ne'
+    have hq1 : q ^ (K + 1) ≤ 1 :=
+      pow_le_one₀ (div_nonneg (sub_nonneg.2 hp1) hp0.le) ((div_le_one hp0).2 (by linarith))
+    refine ⟨(1 - q ^ (K + 1)) * p + (p - 1) * C, fun N => ?_⟩
+    have h1 : ((p : ℝ) - 1) * Nat.count (fun v => res p v = 0) (N / p) + (N / p : ℕ) ≤
+        Nat.count (fun v => res p v = 0) N := by
+      have h := (hstep (N / p)).trans (Nat.count_monotone _ (Nat.div_mul_le_self N p))
+      rw [← Nat.cast_pred hp.pos]
+      exact_mod_cast h
+    have h2 : (N : ℝ) ≤ ((N / p : ℕ) + 1) * p := by
+      exact_mod_cast (Nat.lt_div_mul_add hp.pos).le.trans_eq (by ring)
+    have h3 := mul_le_mul_of_nonneg_left (hC (N / p)) (sub_nonneg.2 hp1)
+    have h4 := mul_le_mul_of_nonneg_left h2 (sub_nonneg.2 hq1)
+    have h5 : q ^ (K + 1) * p = q ^ K * (p - 1) := by rw [pow_succ, mul_assoc, mul_comm q, hpq]
+    linear_combination h1 + h3 + h4 - (N / p : ℕ) * h5
 
-/-- If $T_r \equiv 0 \pmod p$ for some `r < p`, the sequence vanishes modulo `p` with density one:
-for every `K`, both $T_n$ and $T_{n+1}$ vanish modulo `p` outside a set that is periodic modulo
-$p^K$ and has density at most $3((p-1)/p)^K$. -/
+/-- If `p` is prime and $T_r \equiv 0 \pmod p$ for some `r < p`, the set of `n` with
+`a005717 n` divisible by `p` has density one. The proof shows that the set of `n` with
+$T_n \equiv 0 \pmod p$ has density one; `p` divides `a005717 n` when `n` and `n + 1` both lie in
+that set. -/
 private theorem hasDensity_one (hp : p.Prime)
     (hzero : ∃ r < p, centralTrinomial 1 1 r ≡ 0 [ZMOD p]) :
     ({n | a005717 n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1 := by
@@ -299,69 +184,28 @@ private theorem hasDensity_one (hp : p.Prime)
     interval_cases r
     · simp [res_zero] at hr0
     · simp [res_one] at hr0
-  have hset : ({n | a005717 n ≡ 0 [ZMOD p]} : Set ℕ) = {n | res p (n + 1) = res p n} := by
-    ext n
-    exact a005717_modEq_zero_iff hp hp2 n
-  rw [hset]
-  apply hasDensity_of_squeeze
-  intro ε hε
-  have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
-  have hp0 : (0 : ℝ) < p := by linarith
-  obtain ⟨K, hK⟩ : ∃ K : ℕ, (((p : ℝ) - 1) / p) ^ K < ε / 3 :=
-    exists_pow_lt_of_lt_one (by positivity) (by rw [div_lt_one hp0]; linarith)
-  have hpK : 0 < p ^ K := pow_pos hp.pos K
-  let Q : ℕ → Prop := fun v => res p v = 0 ∧ res p ((v + 1) % p ^ K) = 0
-  refine ⟨{n | Q (n % p ^ K)}, Set.univ, (Nat.count Q (p ^ K) : ℝ) / (p ^ K : ℕ), 1, ?_,
-    Set.subset_univ _, hasDensity_mod hpK Q, Set.HasDensity.univ, ?_, by linarith⟩
-  · intro n hn
-    obtain ⟨h1, h2⟩ := hn
-    rw [Nat.mod_add_mod] at h2
-    have e1 : res p n = 0 := by
-      rw [← Nat.div_add_mod' n (p ^ K), res_mul_pow_add hp K _ _ (Nat.mod_lt _ hpK), h1,
-        mul_zero]
-    have e2 : res p (n + 1) = 0 := by
-      rw [← Nat.div_add_mod' (n + 1) (p ^ K), res_mul_pow_add hp K _ _ (Nat.mod_lt _ hpK), h2,
-        mul_zero]
-    change res p (n + 1) = res p n
-    rw [e1, e2]
-  · -- Count the residues where `T v` or `T (v + 1)` does not vanish.
-    have hB := count_res_ne_zero_le hp hr hr0 K
-    have hR : Nat.count (fun w => res p (w % p ^ K) ≠ 0) (p ^ K) =
-        Nat.count (fun v => res p v ≠ 0) (p ^ K) :=
-      count_congr fun w hw => by rw [Nat.mod_eq_of_lt hw]
-    have hshift : Nat.count (fun v => res p ((v + 1) % p ^ K) ≠ 0) (p ^ K) ≤
-        Nat.count (fun v => res p v ≠ 0) (p ^ K) + 1 := by
-      have h1 := Nat.count_succ' (fun w => res p (w % p ^ K) ≠ 0) (p ^ K)
-      have h2 := Nat.count_succ (fun w => res p (w % p ^ K) ≠ 0) (p ^ K)
-      split_ifs at h1 h2 <;> omega
-    have hsplit : p ^ K ≤ Nat.count Q (p ^ K) + Nat.count (fun v => res p v ≠ 0) (p ^ K) +
-        Nat.count (fun v => res p ((v + 1) % p ^ K) ≠ 0) (p ^ K) := by
-      have htot : Nat.count Q (p ^ K) + Nat.count (fun v => ¬Q v) (p ^ K) = p ^ K := by
-        simp only [Nat.count_eq_card_filter_range]
-        rw [Finset.card_filter_add_card_filter_not, Finset.card_range]
-      have hnot : Nat.count (fun v => ¬Q v) (p ^ K) ≤
-          Nat.count (fun v => res p v ≠ 0) (p ^ K) +
-            Nat.count (fun v => res p ((v + 1) % p ^ K) ≠ 0) (p ^ K) := by
-        simp only [Nat.count_eq_card_filter_range]
-        refine (Finset.card_le_card ?_).trans (Finset.card_union_le _ _)
-        intro v hv
-        simp only [Finset.mem_filter, Finset.mem_union, Q, not_and_or] at hv ⊢
-        tauto
-      omega
-    have hcount : (p ^ K : ℕ) ≤ Nat.count Q (p ^ K) + 2 * (p - 1) ^ K + 1 := by omega
-    have hcountR : (p : ℝ) ^ K - 2 * ((p : ℝ) - 1) ^ K - 1 ≤ Nat.count Q (p ^ K) := by
-      have h := (Nat.cast_le (α := ℝ)).2 hcount
-      push_cast [Nat.cast_sub hp.one_le] at h
-      linarith
-    have hone : (1 : ℝ) ≤ ((p : ℝ) - 1) ^ K := one_le_pow₀ (by
-      have : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
-      linarith)
-    have hpKr : (0 : ℝ) < (p : ℝ) ^ K := by positivity
-    have hrat : ((p : ℝ) - 1) ^ K = (((p : ℝ) - 1) / p) ^ K * (p : ℝ) ^ K := by
-      rw [div_pow, div_mul_cancel₀ _ hpKr.ne']
-    push_cast
-    rw [le_div_iff₀ hpKr]
-    nlinarith
+  have hS : {n | res p n = 0}.HasDensity 1 := by
+    have hcount (N : ℕ) : ({n | res p n = 0} ∩ Set.Iio N).ncard =
+        Nat.count (fun n => res p n = 0) N := by
+      rw [Nat.count_eq_card_filter_range, ← Set.ncard_coe_finset]
+      congr 1
+      ext n
+      simp [and_comm]
+    simp only [Set.hasDensity_nat_iff, hcount]
+    refine tendsto_order.2 ⟨fun a ha => ?_, fun a ha => .of_forall fun N =>
+      (div_le_one_of_le₀ (Nat.cast_le.2 (Nat.count_le _)) N.cast_nonneg).trans_lt ha⟩
+    have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+    obtain ⟨K, hK⟩ := exists_pow_lt_of_lt_one (sub_pos.2 ha)
+      (show ((p : ℝ) - 1) / p < 1 by rw [div_lt_one hp0]; linarith)
+    obtain ⟨C, hC⟩ := le_count_res_eq_zero hp hr hr0 K
+    have hlim := (tendsto_const_div_atTop_nhds_zero_nat C).const_sub (1 - (((p : ℝ) - 1) / p) ^ K)
+    filter_upwards [hlim.eventually_const_lt (show a < _ by linarith), eventually_gt_atTop 0]
+      with N h hN
+    refine h.trans_le ?_
+    rw [sub_div' (by positivity)]
+    exact div_le_div_of_nonneg_right (hC N) N.cast_nonneg
+  exact Nat.hasDensity_one_of_forall_add_mem hS (Finset.range 2) fun n h =>
+    (a005717_modEq_zero_iff hp hp2 n).2 ((h 1 (by simp)).trans (h 0 (by simp)).symm)
 
 /-! ### The density formula when no `T r` with `r < p` vanishes -/
 
@@ -369,141 +213,54 @@ private theorem hasDensity_one (hp : p.Prime)
 private noncomputable def digitCount (p : ℕ) (e : ZMod p) : ℕ :=
   ((Finset.range (p - 1)).filter (fun d => res p (d + 1) = e * res p d)).card
 
-/-- Splitting off the leading base-`p` digit: among the numbers `v < p^(K+1)` other than the last,
-those with $T_{v+1} \equiv T_v$ are counted by `p` copies of the count below `p^K` and by the
-carries into the leading digit. -/
-private theorem count_succ_pow (hp : p.Prime) (hne : ∀ n, res p n ≠ 0) (K : ℕ) :
-    Nat.count (fun v => v + 1 < p ^ (K + 1) ∧ res p (v + 1) = res p v) (p ^ (K + 1)) =
-      p * Nat.count (fun v => v + 1 < p ^ K ∧ res p (v + 1) = res p v) (p ^ K) +
-        digitCount p (res p (p - 1) ^ K) := by
+/-- Let `p` be prime and suppose that no $T_n$ vanishes modulo `p`. For every residue `e` and every
+`N`, the numbers `n < N * p` with $T_{n+1} \equiv e \, T_n \pmod p$ are counted by their last
+base-`p` digit: `N * digitCount p e` of them have last digit less than `p - 1`, and those with last
+digit `p - 1` correspond to the `u < N` with $T_{u+1} \equiv e \, T_{p-1} T_u \pmod p$. -/
+private theorem count_mul_prime (hp : p.Prime) (hne : ∀ n, res p n ≠ 0) (e : ZMod p) (N : ℕ) :
+    Nat.count (fun n => res p (n + 1) = e * res p n) (N * p) =
+      N * digitCount p e +
+        Nat.count (fun n => res p (n + 1) = e * res p (p - 1) * res p n) N := by
   have : Fact p.Prime := ⟨hp⟩
-  have hpK : 0 < p ^ K := pow_pos hp.pos K
-  set f := Nat.count (fun v => v + 1 < p ^ K ∧ res p (v + 1) = res p v) (p ^ K) with hf
-  have hf' : f = Nat.count (fun w => res p (w + 1) = res p w) (p ^ K - 1) := by
-    rw [hf, count_eq_count_pred_add hpK, ite_eq_right (by omega), add_zero]
-    exact count_congr fun w hw => ⟨fun h => h.2, fun h => ⟨by omega, h⟩⟩
-  have hblock (d : ℕ) (hd : d < p) :
-      Nat.count (fun w => d * p ^ K + w + 1 < p * p ^ K ∧
-          res p (d * p ^ K + w + 1) = res p (d * p ^ K + w)) (p ^ K) =
-        f + if d + 1 < p ∧ res p (d + 1) = res p (p - 1) ^ K * res p d then 1 else 0 := by
-    have hdK : (d + 1) * p ^ K ≤ p * p ^ K := Nat.mul_le_mul_right _ hd
-    rw [count_eq_count_pred_add hpK]
-    congr 1
-    · rw [hf']
-      apply count_congr
-      intro w hw
-      have hw' : w + 1 < p ^ K := by omega
-      have hlt : d * p ^ K + w + 1 < p * p ^ K := by nlinarith
-      rw [add_assoc, res_mul_pow_add hp K _ _ hw', res_mul_pow_add hp K _ _ (by omega)]
-      exact ⟨fun h => mul_left_cancel₀ (hne d) h.2, fun h => ⟨by rwa [← add_assoc], by rw [h]⟩⟩
-    · apply if_congr _ rfl rfl
-      have e1 : d * p ^ K + (p ^ K - 1) + 1 = (d + 1) * p ^ K := by
-        rw [add_assoc, Nat.sub_add_cancel hpK]
-        ring
-      rw [e1, res_mul_pow_add hp K _ _ (Nat.sub_lt hpK one_pos), res_pow_sub_one hp]
-      have e2 : res p ((d + 1) * p ^ K) = res p (d + 1) := by
-        simpa [res_zero] using res_mul_pow_add hp K (d + 1) 0 hpK
-      rw [e2, Nat.mul_lt_mul_right hpK, mul_comm (res p d)]
-  rw [pow_succ', count_mul_eq_sum, Finset.sum_congr rfl fun d hd => hblock d
-    (Finset.mem_range.1 hd), Finset.sum_add_distrib, Finset.sum_const, Finset.card_range,
-    smul_eq_mul, Finset.sum_boole, Nat.cast_id, digitCount]
-  congr 2
-  ext d
-  simp only [Finset.mem_filter, Finset.mem_range]
-  constructor
-  · rintro ⟨-, h1, h2⟩
-    exact ⟨by omega, h2⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨by omega, by omega, h2⟩
+  have hpred := Nat.sub_add_cancel hp.one_le
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    have hblock : Nat.count (fun d => res p (N * p + d + 1) = e * res p (N * p + d)) (p - 1 + 1) =
+        digitCount p e + if res p (N + 1) = e * res p (p - 1) * res p N then 1 else 0 := by
+      rw [Nat.count_succ, Nat.count_eq_card_filter_range, digitCount]
+      congr 2
+      · refine Finset.filter_congr fun d hd => ?_
+        have hd' := Finset.mem_range.1 hd
+        rw [add_assoc, res_mul_add hp _ _ (by omega), res_mul_add hp _ _ (by omega),
+          mul_left_comm, mul_right_inj' (hne N)]
+      · rw [show N * p + (p - 1) + 1 = (N + 1) * p + 0 by rw [add_assoc, hpred]; ring,
+          res_mul_add hp _ _ hp.pos, res_mul_add hp _ _ (by omega), res_zero, mul_one,
+          mul_assoc, mul_comm (res p N)]
+    rw [hpred] at hblock
+    rw [add_mul, one_mul, Nat.count_add, ih, hblock, Nat.count_succ]
+    ring
 
-/-- The count below an even power of `p`, in closed form. -/
-private theorem count_even_pow (hp : p.Prime) (hne : ∀ n, res p n ≠ 0)
-    (hτ : res p (p - 1) ^ 2 = 1) (J : ℕ) :
-    ((p : ℝ) ^ 2 - 1) *
-        (Nat.count (fun v => v + 1 < p ^ (2 * J) ∧ res p (v + 1) = res p v) (p ^ (2 * J)) : ℝ) =
-      ((digitCount p (res p (p - 1)) : ℝ) + p * digitCount p 1) * ((p : ℝ) ^ (2 * J) - 1) := by
-  induction J with
-  | zero => simp [Nat.count_one]
-  | succ J ih =>
-    have h1 : res p (p - 1) ^ (2 * J + 1) = res p (p - 1) := by
-      rw [pow_succ, pow_mul, hτ, one_pow, one_mul]
-    have h2 : res p (p - 1) ^ (2 * J) = 1 := by
-      rw [pow_mul, hτ, one_pow]
-    rw [show 2 * (J + 1) = 2 * J + 1 + 1 by ring, count_succ_pow hp hne,
-      count_succ_pow hp hne, h1, h2]
-    push_cast
-    rw [pow_succ, pow_succ]
-    linear_combination (p : ℝ) ^ 2 * ih
-
-/-- When no $T_n$ vanishes modulo `p` and $T_{p-1}^2 \equiv 1$, the set of `n` with
-$T_{n+1} \equiv T_n \pmod p$ has the density given by the digit counts. -/
+/-- When `p` is prime, no $T_n$ vanishes modulo `p` and $T_{p-1}^2 \equiv 1 \pmod p$, the set of
+`n` with $T_{n+1} \equiv T_n \pmod p$ has the density given by the digit counts. -/
 private theorem hasDensity_formula (hp : p.Prime) (hne : ∀ n, res p n ≠ 0)
     (hτ : res p (p - 1) ^ 2 = 1) :
     {n | res p (n + 1) = res p n}.HasDensity
       (((digitCount p (res p (p - 1)) : ℝ) + p * digitCount p 1) /
         (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ))) := by
-  have : Fact p.Prime := ⟨hp⟩
-  set D := ((digitCount p (res p (p - 1)) : ℝ) + p * digitCount p 1) /
-    (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ)) with hD
-  have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
-  have hden : ((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ) = (p : ℝ) ^ 2 - 1 := by
-    rw [Nat.cast_sub hp.one_le]
+  have h := Nat.hasDensity_of_count_mul_eq (P := fun n => res p (n + 1) = 1 * res p n)
+    (c := digitCount p (res p (p - 1)) + p * digitCount p 1)
+    (one_lt_pow₀ hp.one_lt two_ne_zero) fun N => by
+      rw [pow_two, ← mul_assoc, count_mul_prime hp hne, count_mul_prime hp hne, one_mul,
+        ← pow_two, hτ]
+      ring
+  simp only [one_mul] at h
+  convert h using 2
+  · push_cast
+    rfl
+  · rw [Nat.cast_pred hp.pos]
     push_cast
     ring
-  have hden0 : (0 : ℝ) < (p : ℝ) ^ 2 - 1 := by nlinarith
-  have hD0 : 0 ≤ D := by
-    rw [hD, hden]
-    positivity
-  apply hasDensity_of_squeeze
-  intro ε hε
-  obtain ⟨J, hJ⟩ := pow_unbounded_of_one_lt ((D + 1) / ε) (show (1 : ℝ) < (p : ℝ) ^ 2 by
-    nlinarith)
-  have hpK : 0 < p ^ (2 * J) := pow_pos hp.pos _
-  let H : ℕ → Prop := fun v => v + 1 < p ^ (2 * J) ∧ res p (v + 1) = res p v
-  have hcountU : Nat.count (fun v => H v ∨ v = p ^ (2 * J) - 1) (p ^ (2 * J)) =
-      Nat.count H (p ^ (2 * J)) + 1 := by
-    rw [count_eq_count_pred_add hpK, count_eq_count_pred_add (P := H) hpK,
-      ite_eq_left (Or.inr rfl), ite_eq_right (by simp only [H]; omega), add_zero]
-    congr 1
-    exact count_congr fun v hv => ⟨fun h => h.resolve_right (by omega), Or.inl⟩
-  have hP : (0 : ℝ) < (p : ℝ) ^ (2 * J) := by positivity
-  have hcount : (Nat.count H (p ^ (2 * J)) : ℝ) = D * ((p : ℝ) ^ (2 * J) - 1) := by
-    rw [hD, hden, div_mul_eq_mul_div, eq_div_iff hden0.ne']
-    linear_combination count_even_pow hp hne hτ J
-  have hJ' : D + 1 < (p : ℝ) ^ (2 * J) * ε := by
-    rw [← pow_mul] at hJ
-    exact (div_lt_iff₀ hε).1 hJ
-  refine ⟨{n | H (n % p ^ (2 * J))}, {n | H (n % p ^ (2 * J)) ∨ n % p ^ (2 * J) = p ^ (2 * J) - 1},
-    (Nat.count H (p ^ (2 * J)) : ℝ) / (p ^ (2 * J) : ℕ),
-    (Nat.count (fun v => H v ∨ v = p ^ (2 * J) - 1) (p ^ (2 * J)) : ℝ) / (p ^ (2 * J) : ℕ),
-    ?_, ?_, hasDensity_mod hpK H, hasDensity_mod hpK (fun v => H v ∨ v = p ^ (2 * J) - 1), ?_,
-    ?_⟩
-  · intro n hn
-    obtain ⟨h1, h2⟩ := hn
-    change res p (n + 1) = res p n
-    have hn' := Nat.div_add_mod' n (p ^ (2 * J))
-    rw [← hn', add_assoc, res_mul_pow_add hp _ _ _ h1,
-      res_mul_pow_add hp _ _ _ (Nat.mod_lt _ hpK), h2]
-  · intro n hn
-    change res p (n + 1) = res p n at hn
-    have hmod := Nat.mod_lt n hpK
-    by_cases h1 : n % p ^ (2 * J) + 1 < p ^ (2 * J)
-    · left
-      refine ⟨h1, ?_⟩
-      have hn' := Nat.div_add_mod' n (p ^ (2 * J))
-      rw [← hn', add_assoc, res_mul_pow_add hp _ _ _ h1,
-        res_mul_pow_add hp _ _ _ (Nat.mod_lt _ hpK)] at hn
-      exact mul_left_cancel₀ (hne _) hn
-    · right
-      show n % p ^ (2 * J) = p ^ (2 * J) - 1
-      omega
-  · push_cast
-    rw [hcount, le_div_iff₀ hP]
-    nlinarith
-  · rw [hcountU]
-    push_cast
-    rw [hcount, div_le_iff₀ hP]
-    nlinarith
 
 end a005717_zero_density
 
