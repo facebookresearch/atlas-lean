@@ -332,9 +332,24 @@ private theorem inv_quadratic_nonneg {V : Matrix ι ι ℝ} (hV : V.PosDef) (x :
     0 ≤ x ⬝ᵥ (V⁻¹ *ᵥ x) := by
   simpa using hV.inv.posSemidef.dotProduct_mulVec_nonneg x
 
-/- Sherman–Morrison for quadratic forms: with `w = Xᵀ V⁻¹ X` and `u = Xᵀ V⁻¹ S`, the quadratic
-form of `S + e X` in `(V + X Xᵀ)⁻¹` is `Sᵀ V⁻¹ S + (w e² + 2 u e - u²)/(1 + w)`. -/
-private theorem quadratic_add_vecMulVec {V : Matrix ι ι ℝ} (hV : V.PosDef) (X S : ι → ℝ) (e : ℝ) :
+/-- **For a positive definite matrix $V$, vectors $X, S$ and a real $e$, the quadratic form of
+$S + eX$ in $(V + XX^{\mathsf T})^{-1}$ is $S^{\mathsf T} V^{-1} S + (we^2 + 2ue - u^2)/(1 + w)$,
+with $w = X^{\mathsf T} V^{-1} X$ and $u = X^{\mathsf T} V^{-1} S$.** Let $V$ be a positive
+definite real matrix indexed by a finite set $\iota$, let $X, S \in \mathbb{R}^\iota$ and
+$e \in \mathbb{R}$, and write $w = X^{\mathsf T} V^{-1} X$ and $u = X^{\mathsf T} V^{-1} S$. The
+formula of Sherman and Morrison gives
+
+$$
+(S + eX)^{\mathsf T} (V + XX^{\mathsf T})^{-1} (S + eX)
+  = S^{\mathsf T} V^{-1} S + \frac{w e^2 + 2ue - u^2}{1 + w}.
+$$
+
+With $V$ the regularized Gram matrix of the first rounds, $X$ the next action, $S$ the sum of the
+noise terms times the actions and $e$ the next noise term, it is one step of the norm of the noise
+sum in the inverse Gram matrix.
+
+Source: derived here. -/
+theorem quadratic_add_vecMulVec {V : Matrix ι ι ℝ} (hV : V.PosDef) (X S : ι → ℝ) (e : ℝ) :
     (S + e • X) ⬝ᵥ ((V + Matrix.vecMulVec X X)⁻¹ *ᵥ (S + e • X)) =
       S ⬝ᵥ (V⁻¹ *ᵥ S) + ((X ⬝ᵥ (V⁻¹ *ᵥ X)) * e ^ 2 + 2 * (X ⬝ᵥ (V⁻¹ *ᵥ S)) * e -
         (X ⬝ᵥ (V⁻¹ *ᵥ S)) ^ 2) / (1 + X ⬝ᵥ (V⁻¹ *ᵥ X)) := by
