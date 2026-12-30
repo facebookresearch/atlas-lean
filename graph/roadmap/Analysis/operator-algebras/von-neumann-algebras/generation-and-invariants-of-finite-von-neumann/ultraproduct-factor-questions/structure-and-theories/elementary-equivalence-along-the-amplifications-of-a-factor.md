@@ -11,13 +11,10 @@ Let $M$ be a II$_1$ factor, and for real $r > 1$ let $M_r = M^{1 / \sqrt{r - 1}}
 
 2. If $M_r \equiv M_s$ for one pair $r \ne s$, then for every $r > 1$ there are $s > 1$ with $M_s \equiv M_r$ that are arbitrarily large, and others that are arbitrarily close to $1$.
 
-For $M = L(\mathbb F_2)$ and a noninteger $r$, the factor $M_r$ is the [interpolated free group factor](../../isomorphism-of-interpolated-free-group-factors.md) $L(\mathbb F_r)$.
-
 ## Depends on
 
 - [Conventions for tracial ultraproduct questions](../tracial-ultraproduct-conventions.md)
 - [The amplifications that are elementarily equivalent to a factor form a closed subgroup](../amplifications-elementarily-equivalent-to-a-factor.md)
-- [Normal tracial isomorphisms of interpolated free group factors](../../isomorphism-of-interpolated-free-group-factors.md), for the last sentence
 
 ## Proof depends on
 

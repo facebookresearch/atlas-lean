@@ -18,7 +18,7 @@ None.
 
 ## Expansion
 
-A good expansion realizes all $M^{t_i}$ as corners of one matrix algebra $\mathbb M_k(M)$, and identifies the ultraproduct of these corners with a corner of $\mathbb M_k(M^{\mathcal U})$.
+A good expansion takes an integer $k > t$, so that $t_i \le k$ for all $i$ in a set of $\mathcal U$, realizes the $M^{t_i}$ with $i$ in this set as corners of the one matrix algebra $\mathbb M_k(M)$, and identifies the ultraproduct of these corners with a corner of $\mathbb M_k(M^{\mathcal U})$. The other $t_i$ may be unbounded; the ultraproduct does not depend on them.
 
 ## Sources
 

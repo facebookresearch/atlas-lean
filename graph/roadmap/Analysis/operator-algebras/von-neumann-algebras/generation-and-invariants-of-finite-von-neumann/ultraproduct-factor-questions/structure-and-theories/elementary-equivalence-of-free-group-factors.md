@@ -30,7 +30,7 @@ No resolution of the question is assumed. The comparison of the finite ranks is 
 For the reading $n = 2, 3, \dots$ the linked page compares the factors $M_n = L(\mathbb F_2)^{1/\sqrt{n-1}}$. Three steps remain.
 
 - Identify $L(\mathbb F_n)$ with $M_n$ for the integers $n \ge 3$ (K. Dykema; F. Rădulescu). Then all $L(\mathbb F_n)$ with $n \ge 2$ are elementarily equivalent if and only if $L(\mathbb F_2)$, $L(\mathbb F_3)$ and $L(\mathbb F_4)$ are, and if and only if the closed subgroup $\mathcal E(L(\mathbb F_2))$ is $\mathbb R_{>0}$.
-- Decide which closed subgroup $\mathcal E(L(\mathbb F_2))$ is. This is the question itself. By the linked page on isomorphisms of the interpolated free group factors, once settled, it is all of $\mathbb R_{>0}$.
+- Decide which closed subgroup $\mathcal E(L(\mathbb F_2))$ is. This is the question itself. A positive answer to the stronger isomorphism question above would imply that it is all of $\mathbb R_{>0}$; a negative answer to that question would not decide it.
 - State the comparison with the factor $L(\mathbb F_\infty)$ of infinite rank separately; the linked page does not cover it.
 
 Keep elementary equivalence distinct from the stronger normal trace-preserving isomorphism question and from elementary equivalence in the $C^*$-algebra language.
