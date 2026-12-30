@@ -10,7 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Algebra.Homology.DGCategoryHochschildTrace
 public import MathlibExt.CategoryTheory.DGCoproductFunctor
-public import MathlibExt.CategoryTheory.DGModuleDiagramModels
+public import MathlibExt.CategoryTheory.DGProjectiveDiagramReplacement
 public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftedModuleMap
 public import MathlibExt.CategoryTheory.DGScalarTensorModule
 
@@ -98,11 +98,6 @@ def_wanted smooth_dg_duality_base_change (k : Type u) [Field k] (A B : DGCat k) 
 /-- The common category-level trace/dual construction data contain no Calabi-Yau condition. -/
 def_wanted dg_cy_category_data (k : Type u) [Field k] (S : NegativeTraceSystem k)
     (C : DGCat k) : CYCategoryData S C
-
-/-- The whole-diagram replacement is projective in the actual small diagram category. -/
-def_wanted dg_module_diagram_projective_replacement (k : Type u) [Field k]
-    (C : DGCat k) (J : Type u) [Category.{u} J] (D : J ⥤ RightModule k C) :
-  ProjectiveDiagramReplacement D
 
 /-- Construct the actual coherent source DG frames used by Morita mapping-space tests. -/
 def_wanted dg_category_frame_system (k : Type u) [Field k] : DGFrameSystem k
