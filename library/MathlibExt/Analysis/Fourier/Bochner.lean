@@ -743,19 +743,6 @@ private lemma bochnerApprox_isProbabilityMeasure_and_support {f : ℝ → ℂ}
     rw [hdirac, mul_zero]
   · simp
 
-/-- Integrability of the characteristic-function integrand on a finite measure. -/
-private lemma integrable_exp_ofReal_mul (μ : Measure ℝ) [IsFiniteMeasure μ]
-    (t : ℝ) :
-    Integrable (fun y : ℝ => cexp (↑t * ↑y * Complex.I)) μ := by
-  apply Integrable.of_bound (C := 1)
-  · exact ((Complex.continuous_exp.comp
-      ((continuous_const.mul continuous_ofReal).mul continuous_const)).aestronglyMeasurable)
-  · filter_upwards with y
-    rw [show (↑t * ↑y * Complex.I : ℂ) = ↑(t * y) * Complex.I by
-      push_cast
-      ring]
-    rw [Complex.norm_exp_ofReal_mul_I]
-
 /-- The characteristic-function integrand has norm 1. -/
 private lemma norm_cexp_ofReal_mul (a x : ℝ) :
     ‖cexp (↑a * ↑x * Complex.I)‖ = 1 := by
@@ -937,21 +924,6 @@ private lemma bochnerN_tendsto_atTop :
   unfold bochnerN
   refine Filter.Tendsto.atTop_pow ?_ (by norm_num : 0 < 2)
   exact Filter.tendsto_add_atTop_nat 1
-
-/-- Products `N_n * h_n = n+1` tend to infinity. -/
-private lemma bochnerHN_tendsto_atTop :
-    Filter.Tendsto (fun n => (bochnerN n : ℝ) * bochnerH n)
-      Filter.atTop Filter.atTop := by
-  have heq : (fun n => (bochnerN n : ℝ) * bochnerH n)
-      = (fun n : ℕ => (n : ℝ) + 1) := by
-    funext n
-    simp only [bochnerN, bochnerH]
-    push_cast
-    field_simp
-  rw [heq]
-  have hbase : Filter.Tendsto (fun n : ℕ => (n : ℝ)) Filter.atTop Filter.atTop :=
-    tendsto_natCast_atTop_atTop
-  exact Filter.tendsto_atTop_mono (fun n => by simp) hbase
 
 /-- Rounding error for the lattice index. -/
 private lemma bochnerM_round_le (t : ℝ) (n : ℕ) :

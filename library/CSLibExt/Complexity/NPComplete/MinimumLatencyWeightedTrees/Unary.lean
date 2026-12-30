@@ -87,8 +87,6 @@ namespace Fast
 
 variable {f : α → β} {g : β → γ}
 
-private theorem ident : Fast fun a : α => a := ⟨_, PolyRaw.id, fun _ => rfl⟩
-
 /-- Constant functions are fast. -/
 theorem const (b : β) : Fast fun _ : α => b := ⟨_, PolyRaw.const (pack b), fun _ => rfl⟩
 

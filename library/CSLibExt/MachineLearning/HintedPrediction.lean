@@ -296,13 +296,6 @@ private theorem abs_sub_one_add_abs (a : ℝ) : 1 ≤ |a - 1| + |a| := by
   rw [show a - (a - 1) = 1 by ring, abs_one] at h
   linarith
 
-private theorem natAbs_pos_add_one (m : ℕ) : ((m : ℤ) + 1 + 1).natAbs = m + 2 := by omega
-private theorem natAbs_pos (m : ℕ) : ((m : ℤ) + 1).natAbs = m + 1 := by omega
-private theorem natAbs_pos_sub_one (m : ℕ) : ((m : ℤ) + 1 + -1).natAbs = m := by omega
-private theorem natAbs_neg_add_one (m : ℕ) : (-((m : ℤ) + 1) + 1).natAbs = m := by omega
-private theorem natAbs_neg (m : ℕ) : (-((m : ℤ) + 1)).natAbs = m + 1 := by omega
-private theorem natAbs_neg_sub_one (m : ℕ) : (-((m : ℤ) + 1) + -1).natAbs = m + 2 := by omega
-
 
 -- The equalizing step: one round of the forecaster plus the value afterwards is the value.
 private theorem step_eq {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (k : ℕ) (d : ℤ) (y0 : Bool) :

@@ -211,14 +211,6 @@ theorem isApproxDP_groupPrivacy {n : ℕ} {X Output : Type*}
           (fun j => Real.exp ((j : ℝ) * ε))) := by
   exact isApproxDP_chain hM hchain s
 
-/-- PMF pure DP gives measure DP with `δ = 0` on the induced measures. -/
-private theorem isDP_toDifferentiallyPrivate {D Output : Type*} [MeasurableSpace Output]
-    {M : D → PMF Output} {adj : D → D → Prop} {ε : ℝ}
-    (hM : IsDP M adj ε) :
-    Cslib.Crypto.Privacy.DifferentiallyPrivate adj (fun d => (M d).toMeasure) ε 0 := by
-  have h := isApproxDP_toDifferentiallyPrivate (isApproxDP_zero_iff.mpr hM)
-  rwa [ENNReal.ofReal_zero] at h
-
 /-- Pure group privacy over exactly-`k` chains: factor `exp (k * ε)`. -/
 theorem isDP_groupPrivacy {n : ℕ} {X Output : Type*}
     {M : (Fin n → X) → PMF Output} {ε : ℝ}

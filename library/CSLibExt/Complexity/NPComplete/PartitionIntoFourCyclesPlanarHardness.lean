@@ -1045,17 +1045,6 @@ private theorem hex_inside :
     ∀ i, 0 ≤ (hex i).1 ∧ 0 ≤ (hex i).2 ∧ (hex i).1 + (hex i).2 ≤ 12 := by
   decide +kernel
 
-set_option maxHeartbeats 1000000 in
--- Check all pairs of disjointly indexed selector edges in the integer drawing.
-private theorem hex_clean {a b c d : Fin 10} (h : primitive .three a.val b.val)
-    (h' : primitive .three c.val d.val) (hne : (a, b) ≠ (c, d)) :
-    clean (realPt (hex a)) (realPt (hex b)) (realPt (hex c)) (realPt (hex d)) := by
-  have cert : (hexEdges.all fun e => hexEdges.all fun e' =>
-      e == e' || pairTest (hex e.1) (hex e.2) (hex e'.1) (hex e'.2)) = true := by decide +kernel
-  simp only [List.all_eq_true, Bool.or_eq_true, beq_iff_eq] at cert
-  exact clean_of_pairTest _ _ _ _ ((cert _ ((hex_edges _ _).mp h) _
-    ((hex_edges _ _).mp h')).resolve_left hne)
-
 private def checkedArms : List Arm → Bool
   | [] => true
   | a :: as => a.1 != a.2 && (as.all fun b => pairTest a.1 a.2 b.1 b.2) && checkedArms as
