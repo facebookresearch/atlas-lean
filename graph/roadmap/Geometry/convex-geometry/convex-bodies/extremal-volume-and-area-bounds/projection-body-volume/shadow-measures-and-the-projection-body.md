@@ -27,14 +27,15 @@ $$
 
 ## Proof depends on
 
+- [The measure of a shadow in its hyperplane is its ambient Hausdorff measure](hyperplane-measure-of-a-shadow-is-its-ambient-hausdorff-measure.md), for the equality of the two measures
+- [The projection body of a convex body is a convex body](the-projection-body-is-a-convex-body.md), for the convex-body property of $\Pi K$
 - [Hausdorff measure of an isometric image](../../../../euclidean-geometry/area-and-volume/euclidean-hausdorff-measure/measure-of-an-isometric-image.md)
 - [Volume in orthonormal coordinates](../../../../euclidean-geometry/area-and-volume/euclidean-hausdorff-measure/transporting-volume-to-an-affine-space.md)
 - Closedness and convexity of intersections of closed half-spaces.
 
 ## Expansion
 
-- Equality of the two measures of brightness.
-- The convex-body property of $\Pi K$.
+The equality of the two measures of brightness and the convex-body property of $\Pi K$ have pages, listed above. No further steps need pages.
 
 ## Sources
 
