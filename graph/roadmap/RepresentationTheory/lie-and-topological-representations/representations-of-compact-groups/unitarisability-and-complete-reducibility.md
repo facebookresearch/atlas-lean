@@ -33,21 +33,20 @@ subrepresentations, with the empty sum allowed for $V=0$.
 - [Haar measure](../../../MeasureTheory/haar-measure/is-haar-measure.md)
 - [Existence of Haar measure](../../../MeasureTheory/haar-measure/existence-and-uniqueness-of-haar-measure/is-haar-measure-haar-measure.md), taking the whole group as the normalising set
 - [Uniqueness of regular left-invariant measures up to a scalar](../../../MeasureTheory/haar-measure/existence-and-uniqueness-of-haar-measure/is-mul-left-invariant-eq-smul-of-regular.md), for right invariance after normalisation
+- [Transporting a measure along a function](../../../MeasureTheory/measures/measures-and-countable-additivity/pushforward-measures/transporting-a-measure-along-a-function.md), for the right translates of the Haar measure
+- [Continuous maps are Borel measurable](../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md), for the right translations
 - [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md), for the complex-valued averaged form
+- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md), for the sesquilinearity of the averaged form
 - [Continuity and compact support give integrability](../../../MeasureTheory/integration/bochner-integration-and-integrability/integrability-of-compactly-supported-continuous/continuity-and-compact-support-give-integrabilit.md)
+- [Linear maps on finite-dimensional spaces are continuous](../../../Topology/topological-modules/linear-maps-on-finite-dimensional-spaces-are-continuous.md), for the continuity of the integrand
+- [A closed subset of a compact space is compact](../../../Topology/compactness/closed-subset-compact.md), for the compact support of the integrand
+- [Passing a continuous linear map through a Bochner integral](../../../MeasureTheory/integration/bochner-integration-and-integrability/continuous-linear-maps-commute-with-integration/passing-a-continuous-linear-map-through-a-bochne.md), for the Hermitian symmetry and the real diagonal values of the averaged form
+- [Invariance of the Bochner integral under right multiplication](../../../MeasureTheory/haar-measure/integration-against-invariant-measures/integral-mul-right-eq-self.md), for the invariance of the averaged form
+- [A continuous function attains its minimum on a nonempty compact set](../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md), for positivity
+- [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md), for positivity
+- [Integral of a constant](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md), for positivity
 - [Finite-dimensional unitary representations are completely reducible](../../representations-of-groups/semisimple-representations/unitary-representation-completely-reducible.md)
-
-## Expansion
-
-For a positive definite Hermitian form $B$ and Haar probability measure $\mu$ on $G$,
-verify that the form
-
-$$
-(v,w)\longmapsto\int_G B(\rho(g)v,\rho(g)w)\,d\mu(g)
-$$
-
-is invariant under every $\rho(h)$ and strictly positive on $(v,v)$ for $v\ne 0$.
 
 ## Related pages
 
