@@ -7,6 +7,8 @@ Over an algebraically closed field of characteristic zero, write a rational func
 - [Term count of a chosen rational presentation](terms-in-a-rational-presentation.md)
 - [Coefficients after a power substitution](coefficients-after-power-substitution.md)
 - [Contracting a product with a polynomial in a power of the variable](contraction-of-a-product.md)
+- [Substitution of a transcendental element in a rational function](rational-substitution.md)
+- [Exceptional inner functions in the outer degree bound](exceptional-inner-function.md)
 - [The non-Laurent condition for a rational function](non-laurent-condition.md)
 
 ## Laurent inner function, coprime presentation
@@ -34,4 +36,11 @@ Over an algebraically closed field of characteristic zero, write a rational func
 ## Non-Laurent case and main theorem
 
 - [Degree bounds under the non-Laurent condition](bounds-under-the-non-laurent-condition.md)
+- [Laurent normalisation of a right factor](laurent-normalisation.md)
 - [Outer degree of a sparse rational composition](outer-degree-of-a-rational-composition.md)
+
+## Sources
+
+- [Clemens Fuchs and Umberto Zannier, *Composite rational functions expressible with few terms*][fuchs2012composite], *Journal of the European Mathematical Society* **14** (2012), no. 1, 175–208. Theorems 1.1–1.2 and Remark 1.3, p. 178; Theorems 1.4–1.5, p. 179; direct deduction of the Main Theorem without the preliminary polynomial and Laurent polynomial cases, p. 180 (not read; unverified).
+
+[fuchs2012composite]: https://ems.press/journals/jems/articles/4246
