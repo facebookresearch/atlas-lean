@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicGeometry.CoherentCohomologyFinite.SpanSheaf
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.AlgebraicGeometry.ValuativeCriterion
+import MathlibExt.AlgebraicGeometry.NisnevichResidueFieldModels
 import Mathlib.Tactic
 
 /-!
@@ -431,30 +432,6 @@ private lemma specMap_appLE_top {A B : CommRingCat.{u}} (φ : A ⟶ B)
   rw [← Scheme.ΓSpecIso_naturality, Scheme.Hom.appTop, Scheme.Hom.app_eq_appLE]
   rfl
 
-/-- Evaluation at a point is the pullback of functions to the spectrum of the residue field. -/
-private lemma fromSpecResidueField_appLE (ξ : X) {U : X.Opens} (h : ξ ∈ U)
-    (e : (⊤ : (Spec (X.residueField ξ)).Opens) ≤ X.fromSpecResidueField ξ ⁻¹ᵁ U) :
-    (X.fromSpecResidueField ξ).appLE U ⊤ e ≫ (Scheme.ΓSpecIso (X.residueField ξ)).hom =
-      X.evaluation U ξ h := by
-  have h1 : (⊤ : (Spec (X.presheaf.stalk ξ)).Opens) ≤ X.fromSpecStalk ξ ⁻¹ᵁ U := by
-    have h2 : X.fromSpecStalk ξ (IsLocalRing.closedPoint (X.presheaf.stalk ξ)) ∈ U := by
-      rw [Scheme.fromSpecStalk_closedPoint]; exact h
-    exact (Scheme.preimage_eq_top_of_closedPoint_mem _ h2).ge
-  have h3 : (X.fromSpecStalk ξ).appLE U ⊤ h1 =
-      X.presheaf.germ U ξ h ≫ (Scheme.ΓSpecIso (X.presheaf.stalk ξ)).inv := by
-    rw [Scheme.Hom.appLE, Scheme.fromSpecStalk_app h, Category.assoc, Category.assoc,
-      ← Functor.map_comp]
-    have h4 : ∀ i : op (⊤ : (Spec (X.presheaf.stalk ξ)).Opens) ⟶ op ⊤,
-        (Spec (X.presheaf.stalk ξ)).presheaf.map i = 𝟙 _ := fun i => by
-      rw [Subsingleton.elim i (𝟙 _)]
-      exact (Spec (X.presheaf.stalk ξ)).presheaf.map_id _
-    exact (congrArg (fun g => _ ≫ _ ≫ g) (h4 _)).trans (by rw [Category.comp_id])
-  have h5 : (X.fromSpecStalk ξ).appLE U ⊤ h1 ≫ (Spec.map (X.residue ξ)).appLE ⊤ ⊤
-      (top_le_preimage_top _) =
-      (X.fromSpecResidueField ξ).appLE U ⊤ e := Scheme.Hom.appLE_comp_appLE _ _ _ _ _ _ _
-  rw [← h5, Category.assoc, specMap_appLE_top, h3, Category.assoc, Iso.inv_hom_id_assoc]
-  rfl
-
 variable {𝕜 : Type u} [Field 𝕜] (f : X ⟶ Spec (.of 𝕜)) (ξ : X)
 
 /-- The map from the base field to the residue field at a point. -/
@@ -471,7 +448,8 @@ private lemma fromSpecResidueField_comp :
   apply ext_of_isAffine
   rw [Scheme.Hom.comp_appTop, ← Iso.cancel_iso_hom_right _ _ (Scheme.ΓSpecIso (X.residueField ξ)),
     Scheme.ΓSpecIso_naturality]
-  have h1 := fromSpecResidueField_appLE ξ (U := ⊤) trivial le_top
+  have h1 := (Iso.eq_comp_inv (Scheme.ΓSpecIso (X.residueField ξ))).mp
+    (Scheme.fromSpecResidueField_appLE ξ (V := ⊤) trivial le_top)
   have h2 : (X.fromSpecResidueField ξ).appLE ⊤ ⊤ le_top = (X.fromSpecResidueField ξ).appTop := by
     rw [Scheme.Hom.appTop, Scheme.Hom.app_eq_appLE]
     rfl
@@ -513,12 +491,9 @@ private theorem exists_valueSubring_le [IsProper f] {J : Type*} (U : J → X.Ope
     exact h2
   refine ⟨j, hξ, ?_⟩
   rintro _ ⟨r, rfl⟩
-  have e1 : (⊤ : (Spec (X.residueField ξ)).Opens) ≤ X.fromSpecResidueField ξ ⁻¹ᵁ U j := by
-    intro s _
-    change X.fromSpecResidueField ξ s ∈ U j
-    rw [Scheme.fromSpecResidueField_apply]
-    exact hξ
-  have h3 := fromSpecResidueField_appLE ξ hξ e1
+  have e1 := (Scheme.fromSpecResidueField_preimage_eq_top ξ hξ).ge
+  have h3 := (Iso.eq_comp_inv (Scheme.ΓSpecIso (X.residueField ξ))).mp
+    (Scheme.fromSpecResidueField_appLE ξ hξ e1)
   let v : V := (Scheme.ΓSpecIso (.of V)).hom (l.appLE (U j) ⊤ htop.ge r)
   have h4 : X.evaluation (U j) ξ hξ r = (v : X.residueField ξ) := by
     rw [← h3]

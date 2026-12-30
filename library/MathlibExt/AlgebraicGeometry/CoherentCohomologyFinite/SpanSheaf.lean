@@ -12,6 +12,7 @@ public import MathlibExt.AlgebraicGeometry.CoherentCohomologyFinite.Devissage
 public import MathlibExt.Topology.Sheaves.FlasqueAcyclic
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
+import MathlibExt.AlgebraicGeometry.CoherentEuler.EulerCharacteristic
 import MathlibExt.AlgebraicGeometry.Modules.FlasqueAcyclic
 import Mathlib.Tactic
 
@@ -130,21 +131,7 @@ variable {X Y : Scheme.{u}}
 scheme. -/
 abbrev CohomologyGroup (F : X.Modules) (n : ℕ) : Type u := Sheaf.H ((toAb X).obj F) n
 
-private lemma shortExact_pushforward (π : Y ⟶ X) {S : ShortComplex Y.Modules} (hS : S.ShortExact)
-    (h : ∀ W : X.Opens, IsAffineOpen W → Van 1 (π ⁻¹ᵁ W) S.X₁) :
-    (S.map (Scheme.Modules.pushforward π)).ShortExact := by
-  have := hS.mono_f
-  exact
-    { exact := hS.exact.map_of_mono_of_preservesKernel _ hS.mono_f inferInstance
-      mono_f := inferInstanceAs (Mono ((Scheme.Modules.pushforward π).map S.f))
-      epi_g := by
-        refine (Scheme.Modules.Hom.epi_iff_locallySurjective _).2 fun V s z hz => ?_
-        obtain ⟨_, ⟨W, hW, rfl⟩, hzW, hWV⟩ :=
-          (Scheme.isBasis_affineOpens X).exists_subset_of_mem_open hz V.2
-        obtain ⟨t, ht⟩ := surjective_of_van hS (h W hW)
-          (((Scheme.Modules.pushforward π).obj S.X₃).presheaf.map (homOfLE hWV).op s)
-        exact ⟨W, hWV, hzW, t, ht⟩ }
-
+open ModulesCohomology (shortExact_pushforward) in
 /-- **Cohomology of direct images.** Let `π : Y ⟶ X` be a morphism of schemes and `N` a module sheaf
 on `Y` that is acyclic over `Y` and over the preimage of every affine open subset of `X`. The
 cohomology of the direct image of `N` under `π` vanishes in every positive degree. -/
