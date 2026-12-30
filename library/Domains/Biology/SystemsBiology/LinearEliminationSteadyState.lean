@@ -323,8 +323,8 @@ theorem connectedComponentElimination {C I E : Type*} {V : I → Type*}
       cases i with
       | inl c => simp [n,d]
       | inr s => exact hu s
-    rw [hh, (h e y hd).2, div_eq_zero_iff]
-    simp [(h e y hd).1]
+    rw [hh, (h e y fun i _ => hd i).2, div_eq_zero_iff]
+    simp [(h e y fun i _ => hd i).1]
   constructor
   · rintro ⟨_, hbal, hP⟩
     have hu := fun s : Sigma V => ((hb s.1).2.2 _).1 (hbal s.1) s.2
