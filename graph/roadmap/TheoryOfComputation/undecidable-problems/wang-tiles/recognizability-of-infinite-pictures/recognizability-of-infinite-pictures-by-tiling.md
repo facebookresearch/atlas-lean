@@ -22,7 +22,8 @@ Hence these problems lie at the first and second levels of the [analytical hiera
 - [Acceptance of a coded run by a tiling system is arithmetical](accepting-runs-on-coded-pictures-are-arithmetical.md), for the Büchi and E cases of membership
 - [Decision problems about the ω-languages of Turing machines are highly undecidable](decision-problems-for-turing-machines-on-infinite-words.md), for hardness
 - [Injective reductions from Turing machines on infinite words to Büchi tiling systems](reductions-from-turing-machines-to-tiling-systems.md), for the reductions $K$ (item 1) and $H$ (the other items)
-- [Borel and analytic bounds on tiling-recognizable picture languages](topological-complexity-of-recognizable-picture-languages.md), for item 3
+- [E-recognized picture languages are countable unions of closed sets](e-recognized-languages-are-countable-unions-of-closed-sets.md), for item 3
+- [A-recognized picture languages are closed](a-recognized-languages-are-closed.md), for item 3
 - [Non-universal Turing machines give non-Borel Büchi-recognizable picture languages](non-borel-languages-from-non-universal-machines.md), for item 3 and the deterministic clause
 
 ## Expansion
