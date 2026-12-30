@@ -196,11 +196,7 @@ private theorem inDeg_add_le [DecidableRel G.Adj] (ht : IsTournament G) (W : Fin
     (huv : G.Adj u v) : inDeg G W u + #{z ∈ W | G.Adj u z ∧ G.Adj z v} ≤
       inDeg G W v + #{z ∈ W | G.Adj v z ∧ G.Adj z u} := by
   simp only [inDeg, card_filter, ← sum_add_distrib]
-  refine sum_le_sum fun z _ => ?_
-  have h₁ : G.Adj z u → ¬ G.Adj u z := not_adj_symm ht
-  have h₂ : G.Adj z u → ¬ G.Adj z v → G.Adj v z := fun h =>
-    (ht.2 v z fun e => not_adj_symm ht huv (e ▸ h)).2
-  split_ifs <;> first | omega | (exfalso; tauto)
+  exact sum_le_sum fun z _ => by grind [ht.1 z, ht.2 v z, ht.2 z u, not_adj_symm ht huv]
 
 private theorem sum_inDeg [DecidableRel G.Adj] (D : Finset V) :
     ∑ v ∈ D, inDeg G D v = ∑ v ∈ D, #{u ∈ D | G.Adj v u} :=
@@ -212,10 +208,7 @@ private theorem two_mul_sum_inDeg [DecidableRel G.Adj] (ht : IsTournament G) (D 
   have h : ∑ v ∈ D, (inDeg G D v + #{u ∈ D | G.Adj v u} + 1) = ∑ v ∈ D, #D := by
     refine sum_congr rfl fun v hv => ?_
     have h : ∀ u ∈ D, (if G.Adj u v then 1 else 0) + (if G.Adj v u then 1 else 0) +
-        (if v = u then 1 else 0) = 1 := fun u _ => by
-      rcases eq_or_ne v u with rfl | h
-      · simp [ht.1]
-      · by_cases h' : G.Adj u v <;> simp [h, h', ht.2 v u h]
+        (if v = u then 1 else 0) = 1 := fun u _ => by grind [ht.1 v, ht.2 v u]
     simpa [sum_add_distrib, hv, inDeg] using sum_congr (s₁ := D) rfl h
   simp only [sum_add_distrib, ← sum_inDeg, sum_const, smul_eq_mul, mul_one] at h
   omega
@@ -377,13 +370,9 @@ private theorem exists_maximal_not_clash (p : V → ℕ) (E : Finset (V × V)) :
   simp only [mem_filter, mem_powerset] at hF hmax
   refine ⟨F, hF.1, hF.2, fun x hx => ?_⟩
   by_contra! h
-  refine h x (hmax (y := insert x F) ⟨insert_subset hx hF.1, fun y hy z hz hyz => ?_⟩
+  refine h x (hmax (y := insert x F) ⟨insert_subset hx hF.1, ?_⟩
     (subset_insert _ _) (mem_insert_self _ _)) (.inl ⟨rfl, rfl⟩)
-  rcases mem_insert.1 hy with rfl | hy' <;> rcases mem_insert.1 hz with rfl | hz'
-  · rfl
-  · exact absurd hyz (h z hz')
-  · exact absurd (hyz.imp (fun h => ⟨h.1.symm, h.2.symm⟩) fun h => ⟨h.1.symm, h.2.symm⟩) (h y hy')
-  · exact hF.2 y hy' z hz' hyz
+  grind [Clash]
 
 /-- The pair `x = (v, w)` is spanned if `F` contains pairs `(v, c)`, `(v, c')`, `(b, w)` and
 `(b', w)` with `v, b, b', c, c', w` in increasing position. -/
@@ -430,8 +419,7 @@ private theorem card_spanned_le [DecidableRel G.Adj] (ht : IsTournament G)
     #{x ∈ F | Spanned p F x} ≤ m * K ^ 6 := by
   have hFW := fun x (hx : x ∈ F) => mem_backEdges.1 (hFE hx)
   rcases isEmpty_or_nonempty V with _ | _
-  · rw [eq_empty_of_isEmpty {x ∈ F | Spanned p F x}]
-    exact Nat.zero_le _
+  · simp [eq_empty_of_isEmpty F]
   choose! b b' c c' h using fun x (hx : x ∈ {x ∈ F | Spanned p F x}) => (mem_filter.1 hx).2
   let σ : V × V → ℕ × ℕ × ℕ × ℕ × ℕ × ℕ := fun x =>
     (p x.1, p (b x), p (b' x), p (c x), p (c' x), p x.2)
@@ -455,25 +443,20 @@ private theorem card_spanned_le [DecidableRel G.Adj] (ht : IsTournament G)
     hF x (hXF x hx).1 y (hXF y hy).1 (.inl ⟨e, (hXσ x hx y hy).2.2.2.2.2⟩)
   have hsnd : ∀ x ∈ X, ∀ y ∈ X, x.2 = y.2 → x = y := fun x hx y hy e =>
     hF x (hXF x hx).1 y (hXF y hy).1 (.inr ⟨e, (hXσ x hx y hy).1⟩)
-  have hP : ∀ i, Set.InjOn ((![Prod.fst, c, c'] : Fin 3 → V × V → V) i) X := by
-    intro i x hx y hy e
-    obtain ⟨⟨hx₁, hx₂, -⟩, -⟩ := h x (hXF x hx).2
-    obtain ⟨⟨hy₁, hy₂, -⟩, -⟩ := h y (hXF y hy).2
-    have hp := (hXσ x hx y hy).1
-    fin_cases i
+  have hPQ : ∀ i, Set.InjOn ((![Prod.fst, c, c'] : Fin 3 → V × V → V) i) X ∧
+      Set.InjOn ((![Prod.snd, b, b'] : Fin 3 → V × V → V) i) X := fun i => by
+    refine ⟨fun x hx y hy e => ?_, fun x hx y hy e => ?_⟩ <;>
+      obtain ⟨⟨hx₁, hx₂, hx₃, hx₄⟩, -⟩ := h x (hXF x hx).2 <;>
+      obtain ⟨⟨hy₁, hy₂, hy₃, hy₄⟩, -⟩ := h y (hXF y hy).2 <;>
+      obtain ⟨hp₁, -, -, -, -, hp₂⟩ := hXσ x hx y hy <;> fin_cases i
     · exact hfst x hx y hy e
-    · exact hfst x hx y hy (Prod.mk.inj (hF _ hx₁ _ hy₁ (.inr ⟨e, hp⟩))).1
-    · exact hfst x hx y hy (Prod.mk.inj (hF _ hx₂ _ hy₂ (.inr ⟨e, hp⟩))).1
-  have hQ : ∀ i, Set.InjOn ((![Prod.snd, b, b'] : Fin 3 → V × V → V) i) X := by
-    intro i x hx y hy e
-    obtain ⟨⟨-, -, hx₁, hx₂⟩, -⟩ := h x (hXF x hx).2
-    obtain ⟨⟨-, -, hy₁, hy₂⟩, -⟩ := h y (hXF y hy).2
-    have hp := (hXσ x hx y hy).2.2.2.2.2
-    fin_cases i
+    · exact hfst x hx y hy (Prod.mk.inj (hF _ hx₁ _ hy₁ (.inr ⟨e, hp₁⟩))).1
+    · exact hfst x hx y hy (Prod.mk.inj (hF _ hx₂ _ hy₂ (.inr ⟨e, hp₁⟩))).1
     · exact hsnd x hx y hy e
-    · exact hsnd x hx y hy (Prod.mk.inj (hF _ hx₁ _ hy₁ (.inl ⟨e, hp⟩))).2
-    · exact hsnd x hx y hy (Prod.mk.inj (hF _ hx₂ _ hy₂ (.inl ⟨e, hp⟩))).2
-  obtain ⟨x, hx, y, hy, hgood⟩ := exists_forall_notMem hP hQ (hE.trans_le (Nat.mul_le_mul hlt hlt))
+    · exact hsnd x hx y hy (Prod.mk.inj (hF _ hx₃ _ hy₃ (.inl ⟨e, hp₂⟩))).2
+    · exact hsnd x hx y hy (Prod.mk.inj (hF _ hx₄ _ hy₄ (.inl ⟨e, hp₂⟩))).2
+  obtain ⟨x, hx, y, hy, hgood⟩ := exists_forall_notMem (fun i => (hPQ i).1) (fun i => (hPQ i).2)
+    (hE.trans_le (Nat.mul_le_mul hlt hlt))
   have fwd : ∀ u ∈ W, ∀ v ∈ W, p u < p v → (u, v) ∉ backEdges G W p → G.Adj u v := by
     intro u hu v hv huv hnot
     refine (ht.2 u v fun e => huv.ne (congrArg p e)).2 fun h => hnot ?_
@@ -499,30 +482,24 @@ private theorem card_spanned_le [DecidableRel G.Adj] (ht : IsTournament G)
       fwd _ hbW' _ hcW h₃ (hgood 1 2).2, fwd _ hbW' _ hcW' (h₃.trans h₄) (hgood 2 2).2⟩
     ⟨hcx, fwd _ hcW _ hyW (h₄.trans h₅) (hgood 1 0).1, hcx', fwd _ hcW' _ hyW h₅ (hgood 2 0).1⟩)
 
-/-- If `g` separates each fibre of `f` on `C` and increases on no three of its elements, then `f` is
-at most two-to-one on `C`. -/
+open scoped Classical in
+/-- Let `f` map `C` into `t` and let `g` be injective on each fibre of `f` on `C`. Then at most
+`2 * #t` elements `x` of `C` are such that no `y, z` in `C` in the fibre of `x` satisfy
+`g y < g z < g x`. -/
 private theorem card_le_two_mul {β γ : Type*} [LinearOrder γ] {C : Finset β} {t : Finset V}
     (f : β → V) (g : β → γ) (hf : ∀ x ∈ C, f x ∈ t)
-    (hfg : ∀ x ∈ C, ∀ y ∈ C, f x = f y → g x = g y → x = y)
-    (h : ∀ x ∈ C, ∀ y ∈ C, ∀ z ∈ C, f y = f x → f z = f x → g y < g z → ¬ g z < g x) :
-    #C ≤ 2 * #t := by
-  classical
-  refine card_le_mul_card_image_of_maps_to hf 2 fun v _ => ?_
+    (hfg : ∀ x ∈ C, ∀ y ∈ C, f x = f y → g x = g y → x = y) :
+    #{x ∈ C | ∀ y ∈ C, ∀ z ∈ C, f y = f x → f z = f x → g y < g z → ¬ g z < g x} ≤ 2 * #t := by
+  refine card_le_mul_card_image_of_maps_to (fun x hx => hf x (mem_filter.1 hx).1) 2 fun v _ => ?_
+  rw [← card_image_of_injOn (f := g) fun x hx y hy => by
+    simp only [mem_coe, mem_filter] at hx hy
+    exact hfg x hx.1.1 y hy.1.1 (hx.2.trans hy.2.symm)]
   by_contra! hlt
-  obtain ⟨x, hx, hmax⟩ := exists_max_image {x ∈ C | f x = v} g (card_pos.1 (by omega))
-  obtain ⟨y, hy, z, hz, hyz⟩ := one_lt_card.1
-    (show 1 < #({x ∈ C | f x = v}.erase x) by rw [card_erase_of_mem hx]; omega)
-  obtain ⟨hyx, hy⟩ := mem_erase.1 hy
-  obtain ⟨hzx, hz⟩ := mem_erase.1 hz
-  rw [mem_filter] at hx hy hz
-  have hyx' := hy.2.trans hx.2.symm
-  have hzx' := hz.2.trans hx.2.symm
-  have hyx'' := (hmax y (mem_filter.2 hy)).lt_of_ne fun e => hyx (hfg y hy.1 x hx.1 hyx' e)
-  have hzx'' := (hmax z (mem_filter.2 hz)).lt_of_ne fun e => hzx (hfg z hz.1 x hx.1 hzx' e)
-  rcases lt_trichotomy (g y) (g z) with h' | h' | h'
-  · exact h x hx.1 y hy.1 z hz.1 hyx' hzx' h' hzx''
-  · exact hyz (hfg y hy.1 z hz.1 (hyx'.trans hzx'.symm) h')
-  · exact h x hx.1 z hz.1 y hy.1 hzx' hyx' h' hyx''
+  choose x hx hxe using fun i => mem_image.1 (orderEmbOfCardLe_mem _ hlt i)
+  simp only [mem_filter] at hx
+  refine ((hx 2).1.2 _ (hx 0).1.1 _ (hx 1).1.1 ((hx 0).2.trans (hx 2).2.symm)
+    ((hx 1).2.trans (hx 2).2.symm) ?_).not_gt ?_ <;>
+    rw [hxe, hxe] <;> exact OrderEmbedding.strictMono _ (by decide)
 
 /-- A set of pairwise non-clashing pairs, none of them spanned, has size at most `4 h |W|` if there
 are at most `2 ^ h` positions. -/
@@ -535,8 +512,7 @@ private theorem card_le_of_not_spanned {p : V → ℕ} {W : Finset V} {F : Finse
     {x ∈ F | p x.1 / 2 ^ l / 2 = p x.2 / 2 ^ l / 2 ∧ p x.1 / 2 ^ l < p x.2 / 2 ^ l}
   have hcover : F ⊆ (range h).biUnion C := fun x hx => by
     have hdiv : ∀ {l}, h ≤ l → p x.1 / 2 ^ l = p x.2 / 2 ^ l := fun hl => by
-      rw [Nat.div_eq_of_lt ((hp _).trans_le (Nat.pow_le_pow_right two_pos hl)),
-        Nat.div_eq_of_lt ((hp _).trans_le (Nat.pow_le_pow_right two_pos hl))]
+      simp only [Nat.div_eq_of_lt ((hp _).trans_le (Nat.pow_le_pow_right two_pos hl))]
     obtain ⟨l, hl, hl'⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists
       (p := fun l => p x.1 / 2 ^ l = p x.2 / 2 ^ l) (by simpa using (hFW x hx).2.ne)
       ⟨h, hdiv le_rfl⟩
@@ -567,15 +543,11 @@ private theorem card_le_of_not_spanned {p : V → ℕ} {W : Finset V} {F : Finse
     have := Nat.div_le_div_right (c := 2 ^ l) hle
     omega
   have hA : #A ≤ 2 * #W := card_le_two_mul Prod.fst (fun x => p x.2)
-    (fun x hx => (hFW x (hC (mem_filter.1 hx).1).1).1.1)
-    (fun x hx y hy h₁ h₂ => hF x (hC (mem_filter.1 hx).1).1 y (hC (mem_filter.1 hy).1).1
-      (.inl ⟨h₁, h₂⟩))
-    fun x hx y hy z hz => (mem_filter.1 hx).2 y (mem_filter.1 hy).1 z (mem_filter.1 hz).1
+    (fun x hx => (hFW x (hC hx).1).1.1)
+    fun x hx y hy h₁ h₂ => hF x (hC hx).1 y (hC hy).1 (.inl ⟨h₁, h₂⟩)
   have hB : #B ≤ 2 * #W := card_le_two_mul Prod.snd (fun x => OrderDual.toDual (p x.1))
-    (fun x hx => (hFW x (hC (mem_filter.1 hx).1).1).1.2)
-    (fun x hx y hy h₁ h₂ => hF x (hC (mem_filter.1 hx).1).1 y (hC (mem_filter.1 hy).1).1
-      (.inr ⟨h₁, h₂⟩))
-    fun x hx y hy z hz => (mem_filter.1 hx).2 y (mem_filter.1 hy).1 z (mem_filter.1 hz).1
+    (fun x hx => (hFW x (hC hx).1).1.2)
+    fun x hx y hy h₁ h₂ => hF x (hC hx).1 y (hC hy).1 (.inr ⟨h₁, h₂⟩)
   have := (card_le_card hsub).trans (card_union_le _ _)
   omega
 
@@ -595,11 +567,9 @@ private theorem exists_colouring {K q : ℕ} (hq : 0 < q) {p : V → ℕ} (hp : 
       (fun _ _ => mem_univ _) ?_)
     rintro ⟨c, χ⟩ h ⟨c', χ'⟩ h' he
     simp only [coe_product, Set.mem_prod, mem_coe, mem_filter, mem_univ, true_and] at h h' he
-    have hχ : ∀ k ≠ i, χ k = χ' k := fun k hk => by simpa [hk] using congrFun he k
-    refine Prod.ext (by simpa using congrFun he i) (funext fun k => ?_)
-    rcases eq_or_ne k i with rfl | hk
-    · exact h.trans ((hχ j hij.symm).trans h'.symm)
-    · exact hχ k hk
+    have hχ := congrFun he
+    simp only [Function.update_apply] at hχ
+    exact Prod.ext (by simpa using hχ i) (funext fun k => by grind)
   have hsum : ∑ χ : Fin K → Fin q, q * #{x ∈ F | χ (P x.1) = χ (P x.2)} ≤
       ∑ _χ : Fin K → Fin q, #F := by
     calc ∑ χ : Fin K → Fin q, q * #{x ∈ F | χ (P x.1) = χ (P x.2)}
@@ -704,13 +674,12 @@ private theorem exists_dominating_classes {h : ℕ} (hh : 0 < h) :
     by_contra hnot
     have hvu : G.Adj v u := (ht.2 v u fun e => huv.ne (congrArg p e).symm).2 hnot
     obtain ⟨y, hy, ⟨hy₁, hy₂⟩ | ⟨hy₁, hy₂⟩⟩ :=
-      hmax (u, v) (mem_backEdges.2 ⟨⟨huW, hvW⟩, huv, hvu⟩)
-    · refine huM (mem_union_left _ (mem_image.2 ⟨y, ?_, hy₁.symm⟩))
-      rw [hM, mem_filter, ← hy₁, ← hψ _ _ hy₂]
-      exact ⟨hy, hui.trans hvi.symm⟩
-    · refine hvM (mem_union_right _ (mem_image.2 ⟨y, ?_, hy₁.symm⟩))
-      rw [hM, mem_filter, ← hy₁, ← hψ _ _ hy₂]
-      exact ⟨hy, hui.trans hvi.symm⟩
+      hmax (u, v) (mem_backEdges.2 ⟨⟨huW, hvW⟩, huv, hvu⟩) <;>
+      have hyM : y ∈ M := by
+        rw [hM, mem_filter, ← hy₁, ← hψ _ _ hy₂]
+        exact ⟨hy, hui.trans hvi.symm⟩
+    · exact huM (mem_union_left _ (mem_image.2 ⟨y, hyM, hy₁.symm⟩))
+    · exact hvM (mem_union_right _ (mem_image.2 ⟨y, hyM, hy₁.symm⟩))
 
 /-- A set is transitive if it splits into transitive parts, each dominating the later ones. -/
 private theorem isTransitiveSet_of_fibers (ht : IsTournament G) {X : Set V} {p : V → ℕ}
@@ -726,9 +695,7 @@ private theorem isTransitiveSet_of_fibers (ht : IsTournament G) {X : Set V} {p :
   induction i using Fin.induction with
   | zero => rfl
   | succ i ih =>
-    have hrot : finRotate (k + 1) i.castSucc = i.succ := by
-      ext
-      rw [coe_finRotate_of_ne_last (Fin.castSucc_lt_last i).ne, Fin.val_castSucc, Fin.val_succ]
+    have hrot := (finRotate_apply i.castSucc).trans Fin.coeSucc_eq_succ
     exact (hrot ▸ heq i.castSucc (mem_univ _)).symm.trans ih
 
 /-- Transitive subsets of classes that each dominate the later ones combine to a transitive set. -/
@@ -764,10 +731,8 @@ private theorem exists_exponent {ε : ℝ} (hε : 0 < ε) :
     (gt_mem_nhds (show (0 : ℝ) < 1 / (160 * 9 ^ ε) by positivity))).and
       (Filter.eventually_ge_atTop 4)).exists
   refine ⟨h, h4, ?_⟩
-  have h₂ : ((2 : ℝ) ^ h) ^ ε = (2 ^ ε) ^ h := by
-    rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
-      ← Real.rpow_mul (by norm_num), mul_comm]
-  rw [Real.div_rpow (by positivity) (by norm_num), le_div_iff₀ (by positivity), h₂]
+  rw [Real.div_rpow (by positivity) (by norm_num), le_div_iff₀ (by positivity),
+    ← Real.rpow_pow_comm (by norm_num)]
   rw [pow_one, div_lt_div_iff₀ (by positivity) (by positivity)] at hlt
   linarith
 
