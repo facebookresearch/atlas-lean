@@ -39,85 +39,10 @@ public structure Road (I : Type) where
 
 namespace Road
 
-variable {I : Type} (Y : Road I) {x y z p a b : I} {n : ℕ}
-
-/- A set carrying shortest paths between each two of its elements. -/
-private structure Trace (S : Set I) : Prop where
-  split : ∀ x ∈ S, ∀ y ∈ S, ∀ i ≤ Y.D x y,
-    ∃ p ∈ S, Y.D x p = i ∧ Y.D p y = Y.D x y - i
+variable {I : Type} (Y : Road I)
 
 /-- The distance from a vertex to itself is zero. -/
 public theorem self (x : I) : Y.D x x = 0 := (Y.zero _ _).mpr rfl
-
-private theorem trace (x y : I) : ∃ S : Set I, Y.Trace S ∧ x ∈ S ∧ y ∈ S ∧
-    ∀ a ∈ S, Y.D x y = Y.D x a + Y.D a y := by
-  obtain ⟨v, h1, h2, h3⟩ := Y.walk x y
-  let n := Y.D x y
-  have aux (i j : ℕ) (h : i ≤ j) (hj : j ≤ n) : Y.D (v i) (v j) ≤ j - i := by
-    induction j, h using Nat.le_induction with
-    | base => simp [Y.self]
-    | succ j hij ih =>
-      have hh := (Y.tri _ (v j) _).trans (Nat.add_le_add (ih (by omega)) (h3 j hj))
-      omega
-  have exact_dist (i j : ℕ) (h : i ≤ j) (hj : j ≤ n) : Y.D (v i) (v j) = j - i := by
-    have h4 := aux 0 i (Nat.zero_le _) (h.trans hj)
-    have h5 := aux j n hj le_rfl
-    rw [h1] at h4
-    rw [show v n = y from h2] at h5
-    have h6 := Y.tri x (v i) y
-    have h7 := Y.tri (v i) (v j) y
-    have h8 := aux i j h hj
-    change n ≤ _ at h6
-    omega
-  refine ⟨v '' Set.Iic n, ⟨?_⟩, ⟨0, Nat.zero_le _, h1⟩, ⟨n, Set.mem_Iic.mpr le_rfl, h2⟩, ?_⟩
-  · rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩ k hk
-    change i ≤ n at hi
-    change j ≤ n at hj
-    rcases le_total i j with h | h
-    · rw [exact_dist i j h hj] at hk ⊢
-      refine ⟨v (i + k), ⟨_, show i + k ≤ n by omega, rfl⟩, ?_, ?_⟩
-      · rw [exact_dist i _ (by omega) (by omega)]; omega
-      · rw [exact_dist _ j (by omega) hj]; omega
-    · rw [Y.symm, exact_dist j i h hi] at hk
-      refine ⟨v (i - k), ⟨_, show i - k ≤ n by omega, rfl⟩, ?_, ?_⟩
-      · rw [Y.symm, exact_dist _ i (by omega) hi]; omega
-      · rw [Y.symm (v i) (v j), exact_dist j i h hi, Y.symm, exact_dist j _ (by omega) (by omega)]
-        omega
-  · rintro _ ⟨i, hi, rfl⟩
-    have h4 := exact_dist 0 i (Nat.zero_le _) hi
-    have h5 := exact_dist i n hi le_rfl
-    rw [h1] at h4
-    rw [show v n = y from h2] at h5
-    change i ≤ n at hi
-    change n = _
-    omega
-
-private theorem part (x y : I) (h : n ≤ Y.D x y) :
-    ∃ p, Y.D x p = n ∧ Y.D p y = Y.D x y - n := by
-  obtain ⟨S, hs, hx, hy, -⟩ := Y.trace x y
-  obtain ⟨p, -, hp⟩ := hs.split x hx y hy n h
-  exact ⟨p, hp⟩
-
-/- Bounds on the distance from a point of a geodesic to a third point. -/
-private def Tripod (c : ℕ) : Prop := ∀ x y z a : I, Y.D x z = Y.D x a + Y.D a z →
-    Y.D x a + Y.D a y ≤ Y.D x y + c ∨ Y.D a z + Y.D a y ≤ Y.D y z + c
-
-private theorem four_point {c : ℕ} (h : Y.Tripod c) : FourPoint Y.D (2 * c + 1) := by
-  intro x y z w
-  have h1 := Y.tri x z y
-  rw [Y.symm z y] at h1
-  have h2 := Y.tri y x z
-  rw [Y.symm y x] at h2
-  let i := (Y.D x z + Y.D x y - Y.D y z) / 2
-  obtain ⟨a, ha, hb⟩ := Y.part x z (n := i) (by unfold i; omega)
-  have hm : Y.D x z = Y.D x a + Y.D a z := by omega
-  have hy := h x y z a hm
-  have hw := h x w z a hm
-  have ht := Y.tri y a w
-  rw [Y.symm y a] at ht
-  rw [Y.symm z w, Y.symm w x]
-  unfold i at ha hb
-  omega
 
 /-- An integer geodesic metric together with a four-point bound. -/
 @[expose] public def toNet {δ : ℕ} (h : FourPoint Y.D δ) : Net I :=
@@ -211,6 +136,10 @@ private structure Ribbon (A : I → I → Set I) (B : ℕ) : Prop where
     (∃ q ∈ A x z, Y.D p q ≤ B) ∨ (∃ q ∈ A z y, Y.D p q ≤ B)
   cross : ∀ x y, ∀ i ≤ Y.D x y, ∃ p ∈ A x y, Y.D x p = i
 
+/- Bounds on the distance from a point of a geodesic to a third point. -/
+private def Tripod (c : ℕ) : Prop := ∀ x y z a : I, Y.D x z = Y.D x a + Y.D a z →
+    Y.D x a + Y.D a y ≤ Y.D x y + c ∨ Y.D a z + Y.D a y ≤ Y.D y z + c
+
 variable {Y} {A : I → I → Set I} {B i j k n : ℕ} {x y p : I} {v : ℕ → I}
 
 /-- The vertex at parameter `i` on a shortest path is at distance `i` from its start. -/
@@ -220,6 +149,27 @@ public theorem Line.initial (l : Y.Line x y v) (hi : i ≤ Y.D x y) : Y.D x (v i
 /-- The distance to the final vertex is the path length minus the current parameter. -/
 public theorem Line.final (l : Y.Line x y v) (hi : i ≤ Y.D x y) : Y.D (v i) y = Y.D x y - i := by
   simpa only [l.right] using l.dist i (Y.D x y) hi le_rfl
+
+private theorem four_point {c : ℕ} (h : Y.Tripod c) : System.FourPoint Y.D (2 * c + 1) := by
+  intro x y z w
+  have h1 := Y.tri x z y
+  rw [Y.symm z y] at h1
+  have h2 := Y.tri y x z
+  rw [Y.symm y x] at h2
+  let i := (Y.D x z + Y.D x y - Y.D y z) / 2
+  obtain ⟨v, l⟩ := Y.line x z
+  have hi : i ≤ Y.D x z := by unfold i; omega
+  have ha := l.initial hi
+  have hb := l.final hi
+  generalize v i = a at ha hb
+  have hm : Y.D x z = Y.D x a + Y.D a z := by omega
+  have hy := h x y z a hm
+  have hw := h x w z a hm
+  have ht := Y.tri y a w
+  rw [Y.symm y a] at ht
+  rw [Y.symm z w, Y.symm w x]
+  unfold i at ha hb
+  omega
 
 private theorem Line.segment (l : Y.Line x y v) (hij : i ≤ j) (hj : j ≤ Y.D x y) :
     Y.Line (v i) (v j) (fun k => v (i + k)) := by
@@ -457,7 +407,7 @@ private theorem tripods : Y.Tripod (6 * width B + 2 * B) := by
 
 include h in
 private theorem hyperbolic : FourPoint Y.D (2 * (6 * width B + 2 * B) + 1) :=
-  Y.four_point h.tripods
+  four_point h.tripods
 
 end Ribbon
 end MathlibExt.GroupTheory.MinimumConditionCountable.Rotations.Road
@@ -548,24 +498,6 @@ private theorem le (h : Steps V.E x n y) : V.len x y ≤ n := by
 
 private theorem edge (h : V.E x y) : V.len x y ≤ 1 := V.le (.edge h)
 
-private theorem iff_one : V.len x y = 1 ↔ V.E x y ∧ x ≠ y := by
-  have zero (x y : I) : V.len x y = 0 ↔ x = y := by
-    refine ⟨fun he => ?_, fun he => ?_⟩
-    · have hx := V.source x y
-      rw [he] at hx
-      cases hx
-      rfl
-    · subst y; exact Nat.eq_zero_of_le_zero (V.le .start)
-  constructor
-  · intro he
-    have hn : x ≠ y := fun h => by have := (zero _ _).mpr h; omega
-    have hh := V.source x y
-    rw [he] at hh
-    cases hh with
-    | step h he' => cases h; exact ⟨he', hn⟩
-  · rintro ⟨hh, hn⟩
-    exact le_antisymm (V.edge hh) (Nat.pos_of_ne_zero (mt (zero _ _).mp hn))
-
 /-- The integer path metric of a connected symmetric relation. -/
 public noncomputable def road : Road I where
   D := V.len
@@ -584,6 +516,17 @@ public noncomputable def road : Road I where
   walk x y := by
     obtain ⟨v, h0, hn, hv⟩ := (V.source x y).walk
     exact ⟨v, h0, hn, fun i hi => V.edge (hv i hi)⟩
+
+private theorem iff_one : V.len x y = 1 ↔ V.E x y ∧ x ≠ y := by
+  constructor
+  · intro he
+    have hn : x ≠ y := fun h => by have : V.len x y = 0 := (V.road.zero _ _).mpr h; omega
+    have hh := V.source x y
+    rw [he] at hh
+    cases hh with
+    | step h he' => cases h; exact ⟨he', hn⟩
+  · rintro ⟨hh, hn⟩
+    exact le_antisymm (V.edge hh) (Nat.pos_of_ne_zero (mt (V.road.zero _ _).mp hn))
 
 /-- A group action preserving the edge relation preserves the path metric. -/
 public theorem move {G : Type} [Group G] [MulAction G I]
