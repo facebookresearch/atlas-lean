@@ -9,18 +9,13 @@ The *$n$-th singular cohomology group of $X$ with coefficients in $G$* is the qu
 
 $$H^n(X; G) = \ker\bigl(\delta\colon C^n(X;G) \to C^{n+1}(X;G)\bigr) \big/ \operatorname{im}\bigl(\delta\colon C^{n-1}(X;G) \to C^n(X;G)\bigr).$$
 
-Here $C^{-1}(X; G) = 0$, so $H^0(X; G)$ is the kernel of $\delta$ on $C^0(X; G)$.
+Here $C^{-1}(X; G) = 0$, so $H^0(X; G)$ is the kernel of $\delta$ on $C^0(X; G)$. A continuous map $f\colon X\to Y$ induces $f^*\colon H^n(Y;G)\to H^n(X;G)$ by precomposition, so $H^n(-;G)$ is a contravariant functor from topological spaces to abelian groups.
 
 ## Depends on
 
-- [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
-- [Topological space](../../topological-spaces/topological-space.md)
-- [Integral singular chain groups and their boundary maps](singular-chain-complex-functor.md)
-- [The singular boundary squares to zero](singular-homology/singular-boundary-squared-zero.md)
-- [Kernel of a homomorphism from a group](../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
-- [Abelian group of additive homomorphisms into an abelian group](../../../GroupTheory/semigroups-and-monoids/hom-group-abelian.md)
-- [Image subgroup of a group homomorphism](../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
-- [Quotient group by a normal subgroup](../../../GroupTheory/group-basics/quotient-group.md)
+- [Bundled topological spaces](../../categorical-topology/category-of-topological-spaces/bundled-topological-spaces.md)
+- [Singular Integral Chain Functor](../../not-yet-classified/integral/singular-integral-chain-functor.md)
+- [Linear Hom Cochain Complex Functor](../../../Algebra/not-yet-classified/linear-hom-cochain-complex/linear-hom-cochain-complex-functor.md)
 
 ## Sources
 
