@@ -8,18 +8,23 @@ The **lcm-sequence** has first term $c_1=a_1$. For $n\ge2$ its term $c_n$ is the
 
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../rings-and-fields/domain.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../rings-and-fields/commutative-ring-with-identity.md)
+- [Divisibility in a semigroup](../divisibility-in-a-semigroup/statement.md)
+- [Association by a unit](../association-by-a-unit/statement.md)
 
 ## Proof depends on
 
-- None beyond the statement prerequisites; the quotient uses divisibility and cancellation in the domain.
+- [A finite lcm from complementary divisors](finite-lcm-from-complementary-divisors.md), for existence and nonvanishing of each prefix lcm.
+- [The least multiplier when appending a term](least-multiplier-when-appending-a-term.md), for the unique quotient and its change under new representatives.
 
 ## Expansion
 
-Define the successive lcm quotients using Nowicki, §1 (p. 3).
+Check the initial convention $L_1=c_1=a_1$ against Nowicki, §1, p. 3. For $n\ge2$
+specialize the multiplier test to $a_n\mid L_{n-1}t$ and verify that changing the
+representative of $L_{n-1}$ contributes the inverse unit to $c_n$.
 
 ## Related results
 
-- [Testing common multiples of a finite family](https://github.com/facebookresearch/atlas-lean/blob/1bba98a7ba73da6e8b99576cc09c9e87f14a0735/graph/roadmap/Algebra/divisibility-and-gcd/finite-lcms-and-rational-denominators/common-multiples.md)
+- [The universal property of a finite least common multiple](../the-universal-property-of-a-finite-least-common/statement.md), for a normalized choice of gcd and lcm.
 
 ## Sources
 

@@ -4,6 +4,8 @@ The lcm of the first $n$ terms records the common multiples of that prefix. For 
 
 - [The gcd of two positive indices](gcd-of-positive-indices.md)
 - [Strong divisibility in a gcd-domain](gcd-of-sequence-terms.md)
+- [A finite lcm from complementary divisors](finite-lcm-from-complementary-divisors.md)
+- [The least multiplier when appending a term](least-multiplier-when-appending-a-term.md)
 - [Successive quotients of prefix least common multiples](prefix-lcm-quotients.md)
 - [The unique divisor factors of a strong divisibility sequence](unique-divisor-factors.md)
 - [Relative primality at incomparable divisor indices](incomparable-indices.md)
