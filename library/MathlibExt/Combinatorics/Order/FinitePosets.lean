@@ -54,161 +54,6 @@ theorem isAntichainCoverFin_iff {α : Type*} [PartialOrder α] (C : Finset (Fins
     IsAntichainCoverFin C ↔ (∀ s ∈ C, IsAntichain (· ≤ ·) (s : Set α)) ∧ ∀ a : α, ∃ s ∈ C, a ∈ s :=
   Iff.rfl
 
--- Helpers for Mirsky's theorem: rank each element by the longest chain ending at it.
-
-open Classical in
-private noncomputable def chainHeightOf {α : Type*} [Fintype α]
-    [PartialOrder α] (a : α) : ℕ :=
-  ((Finset.univ : Finset α).powerset).sup fun s =>
-    if IsChain (· ≤ ·) (s : Set α) ∧ a ∈ (s : Set α) ∧ ∀ b ∈ (s : Set α), b ≤ a
-    then s.card else 0
-
-private theorem chainHeightOf_le_maxChainSize {α : Type*} [Fintype α]
-    [PartialOrder α] (a : α) : chainHeightOf (α := α) a ≤ maxChainSize α := by
-  classical
-  have hsup : ((Finset.univ : Finset α).powerset).sup
-      (fun s => if IsChain (· ≤ ·) (s : Set α) ∧ a ∈ (s : Set α) ∧
-        ∀ b ∈ (s : Set α), b ≤ a then s.card else 0) ≤ maxChainSize α := by
-    refine Finset.sup_le fun s _ => ?_
-    change (if IsChain (· ≤ ·) (s : Set α) ∧ a ∈ (s : Set α) ∧
-      ∀ b ∈ (s : Set α), b ≤ a then s.card else 0) ≤ _
-    by_cases h : IsChain (· ≤ ·) (s : Set α) ∧ a ∈ (s : Set α) ∧
-      ∀ b ∈ (s : Set α), b ≤ a
-    · rw [ite_eq_left h]
-      have hle : (if IsChain (· ≤ ·) (s : Set α) then s.card else 0) ≤ maxChainSize α :=
-        Finset.le_sup (f := fun (t : Finset α) => if IsChain (· ≤ ·) (t : Set α) then t.card else 0)
-          (Finset.mem_powerset.mpr (Finset.subset_univ s))
-      rwa [ite_eq_left h.1] at hle
-    · rw [ite_eq_right h]
-      exact Nat.zero_le _
-  exact hsup
-
-private theorem one_le_chainHeightOf {α : Type*} [Fintype α]
-    [PartialOrder α] (a : α) : 1 ≤ chainHeightOf (α := α) a := by
-  classical
-  have hmem : ({a} : Finset α) ∈ (Finset.univ : Finset α).powerset :=
-    Finset.mem_powerset.mpr (Finset.subset_univ _)
-  have hle : (if IsChain (· ≤ ·) (({a} : Finset α) : Set α) ∧ a ∈ (({a} : Finset α) : Set α) ∧
-    ∀ b ∈ (({a} : Finset α) : Set α), b ≤ a then ({a} : Finset α).card else 0) ≤
-    chainHeightOf (α := α) a :=
-    Finset.le_sup (f := fun (t : Finset α) => if IsChain (· ≤ ·) (t : Set α) ∧ a ∈ (t : Set α) ∧
-      ∀ b ∈ (t : Set α), b ≤ a then t.card else 0) hmem
-  have hchain : IsChain (· ≤ ·) ((({a} : Finset α)) : Set α) := by
-    rw [Finset.coe_singleton]
-    exact IsChain.singleton
-  have hmem' : a ∈ ((({a} : Finset α)) : Set α) := by
-    rw [Finset.coe_singleton]
-    exact Set.mem_singleton a
-  have hle' : ∀ b ∈ ((({a} : Finset α)) : Set α), b ≤ a := by
-    intro b hb
-    rw [Finset.coe_singleton, Set.mem_singleton_iff] at hb
-    subst hb
-    exact le_rfl
-  rw [ite_eq_left ⟨hchain, hmem', hle'⟩, Finset.card_singleton] at hle
-  exact hle
-
-private theorem exists_chain_card_chainHeightOf {α : Type*} [Fintype α]
-    [PartialOrder α] (a : α) : ∃ s : Finset α, IsChain (· ≤ ·) (s : Set α) ∧
-      a ∈ (s : Set α) ∧ (∀ b ∈ (s : Set α), b ≤ a) ∧
-      s.card = chainHeightOf (α := α) a := by
-  classical
-  obtain ⟨s, -, hseq⟩ := Finset.exists_mem_eq_sup ((Finset.univ : Finset α).powerset)
-    (Finset.powerset_nonempty _)
-    (fun t => if IsChain (· ≤ ·) (t : Set α) ∧ a ∈ (t : Set α) ∧
-      ∀ b ∈ (t : Set α), b ≤ a then t.card else 0)
-  by_cases hcon : IsChain (· ≤ ·) (s : Set α) ∧ a ∈ (s : Set α) ∧
-    ∀ b ∈ (s : Set α), b ≤ a
-  · have h2 : (if IsChain (· ≤ ·) (s : Set α) ∧ a ∈ (s : Set α) ∧
-      ∀ b ∈ (s : Set α), b ≤ a then s.card else 0) = chainHeightOf (α := α) a :=
-      hseq.symm
-    rw [ite_eq_left hcon] at h2
-    exact ⟨s, hcon.1, hcon.2.1, hcon.2.2, h2⟩
-  · have h2 : (if IsChain (· ≤ ·) (s : Set α) ∧ a ∈ (s : Set α) ∧
-      ∀ b ∈ (s : Set α), b ≤ a then s.card else 0) = chainHeightOf (α := α) a :=
-      hseq.symm
-    rw [ite_eq_right hcon] at h2
-    have h1 : 1 ≤ chainHeightOf (α := α) a := one_le_chainHeightOf (α := α) a
-    omega
-
-private theorem levelSet_isAntichain {α : Type*} [Fintype α]
-    [PartialOrder α] (i : ℕ) : IsAntichain (· ≤ ·)
-      ((Finset.univ.filter fun a => chainHeightOf (α := α) a = i : Finset α) : Set α) := by
-  classical
-  intro x hx y hy hne
-  change ¬ x ≤ y
-  intro hle
-  have hxi : chainHeightOf (α := α) x = i :=
-    (Finset.mem_filter.mp (Finset.mem_coe.mp hx)).2
-  have hyi : chainHeightOf (α := α) y = i :=
-    (Finset.mem_filter.mp (Finset.mem_coe.mp hy)).2
-  obtain ⟨s, hs_chain, _, hs_le, hs_card⟩ := exists_chain_card_chainHeightOf (α := α) x
-  have hy_not_mem : y ∉ s := by
-    intro hyin
-    have h1 : y ≤ x := hs_le y (Finset.mem_coe.mpr hyin)
-    exact hne (le_antisymm hle h1)
-  have ht_chain : IsChain (· ≤ ·) (((insert y s : Finset α)) : Set α) := by
-    intro u hu v hv huv
-    rw [Finset.coe_insert, Set.mem_insert_iff] at hu hv
-    rcases hu with rfl | hus
-    · rcases hv with rfl | hvs
-      · exact Or.inl le_rfl
-      · exact Or.inr (le_trans (hs_le v hvs) hle)
-    · rcases hv with rfl | hvs
-      · exact Or.inl (le_trans (hs_le u hus) hle)
-      · exact hs_chain hus hvs huv
-  have ht_mem : y ∈ (((insert y s : Finset α)) : Set α) := by
-    rw [Finset.coe_insert]
-    exact Set.mem_insert y _
-  have ht_le : ∀ b ∈ (((insert y s : Finset α)) : Set α), b ≤ y := by
-    intro b hb
-    rw [Finset.coe_insert, Set.mem_insert_iff] at hb
-    rcases hb with rfl | hbs
-    · exact le_rfl
-    · exact le_trans (hs_le b hbs) hle
-  have ht_card : (insert y s : Finset α).card = i + 1 := by
-    rw [Finset.card_insert_of_notMem hy_not_mem, hs_card, hxi]
-  have hge : (insert y s : Finset α).card ≤ chainHeightOf (α := α) y := by
-    have hmem : insert y s ∈ (Finset.univ : Finset α).powerset :=
-      Finset.mem_powerset.mpr (Finset.subset_univ _)
-    have hle2 : (if IsChain (· ≤ ·) (((insert y s : Finset α)) : Set α) ∧
-      y ∈ (((insert y s : Finset α)) : Set α) ∧
-      ∀ b ∈ (((insert y s : Finset α)) : Set α), b ≤ y then
-      (insert y s : Finset α).card else 0) ≤ chainHeightOf (α := α) y :=
-      Finset.le_sup (f := fun (t : Finset α) => if IsChain (· ≤ ·) (t : Set α) ∧ y ∈ (t : Set α) ∧
-        ∀ b ∈ (t : Set α), b ≤ y then t.card else 0) hmem
-    rw [ite_eq_left ⟨ht_chain, ht_mem, ht_le⟩] at hle2
-    exact hle2
-  omega
-
-private noncomputable def mirskyCover {α : Type*} [Fintype α] [DecidableEq α]
-    [PartialOrder α] : Finset (Finset α) :=
-  (Finset.Icc 1 (maxChainSize α)).image fun i =>
-    Finset.univ.filter fun a => chainHeightOf (α := α) a = i
-
-private theorem mirskyCover_valid {α : Type*} [Fintype α] [DecidableEq α]
-    [PartialOrder α] : IsAntichainCoverFin (α := α) (mirskyCover (α := α)) := by
-  refine ⟨?_, ?_⟩
-  · intro t ht
-    have ht' : t ∈ (Finset.Icc 1 (maxChainSize α)).image
-      (fun i => Finset.univ.filter fun a => chainHeightOf (α := α) a = i) := ht
-    obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp ht'
-    exact levelSet_isAntichain (α := α) i
-  · intro a
-    have hmem : a ∈ Finset.univ.filter
-      (fun x => chainHeightOf (α := α) x = chainHeightOf (α := α) a) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ a, rfl⟩
-    have himg : (Finset.univ.filter
-      (fun x => chainHeightOf (α := α) x = chainHeightOf (α := α) a)) ∈
-      mirskyCover (α := α) := by
-      change _ ∈ (Finset.Icc 1 (maxChainSize α)).image
-        (fun i => Finset.univ.filter fun x => chainHeightOf (α := α) x = i)
-      rw [Finset.mem_image]
-      exact ⟨chainHeightOf (α := α) a,
-        Finset.mem_Icc.mpr ⟨one_le_chainHeightOf (α := α) a,
-          chainHeightOf_le_maxChainSize (α := α) a⟩,
-        rfl⟩
-    exact ⟨_, himg, hmem⟩
-
 private theorem singletons_isAntichainCover {α : Type*} [Fintype α] [DecidableEq α]
     [PartialOrder α] : IsAntichainCoverFin (α := α)
       ((Finset.univ : Finset α).image fun a => ({a} : Finset α)) := by
@@ -226,105 +71,9 @@ private theorem chain_card_le_cover {α : Type*} [PartialOrder α] (s : Finset �
     (C : Finset (Finset α))
     (hs : IsChain (· ≤ ·) (s : Set α))
     (hC : IsAntichainCoverFin (α := α) C) : s.card ≤ C.card := by
-  obtain ⟨hCanti, hCcov⟩ := hC
-  have hex : ∀ x : α, ∃ A : Finset α,
-      x ∈ (s : Set α) → A ∈ C ∧ x ∈ A := by
-    intro x
-    by_cases hx : x ∈ (s : Set α)
-    · obtain ⟨A, hAC, hxA⟩ := hCcov x
-      exact ⟨A, fun _ => ⟨hAC, hxA⟩⟩
-    · exact ⟨∅, fun h => absurd h hx⟩
-  choose f hf using hex
-  refine Finset.card_le_card_of_injOn f
-    (by intro x hx; exact Finset.mem_coe.mpr (hf x hx).1) ?_
-  intro x hx y hy hxy
-  by_contra hne
-  have hcmp : x ≤ y ∨ y ≤ x := hs hx hy hne
-  have hanti : IsAntichain (· ≤ ·) (((f x : Finset α)) : Set α) :=
-    hCanti (f x) (hf x hx).1
-  have hxm : x ∈ (((f x : Finset α)) : Set α) := Finset.mem_coe.mpr (hf x hx).2
-  have hym : y ∈ (((f x : Finset α)) : Set α) := by
-    rw [hxy]
-    exact Finset.mem_coe.mpr (hf y hy).2
-  rcases hcmp with hle | hle
-  · exact hanti hxm hym hne hle
-  · exact hanti hym hxm (Ne.symm hne) hle
-
-private theorem minAntichainCoverSize_le_maxChainSize {α : Type*} [Fintype α]
-    [PartialOrder α] : minAntichainCoverSize α ≤ maxChainSize α := by
-  classical
-  have hCcard : (mirskyCover (α := α)).card ≤ maxChainSize α := by
-    have h1 : ((Finset.Icc 1 (maxChainSize α)).image
-      (fun i => Finset.univ.filter fun a => chainHeightOf (α := α) a = i)).card ≤
-      (Finset.Icc 1 (maxChainSize α)).card := Finset.card_image_le
-    have h2 : (Finset.Icc 1 (maxChainSize α)).card = maxChainSize α := by
-      rw [Nat.card_Icc]
-      exact Nat.add_sub_cancel _ _
-    have hCeq : (mirskyCover (α := α)).card = ((Finset.Icc 1 (maxChainSize α)).image
-      (fun i => Finset.univ.filter fun a => chainHeightOf (α := α) a = i)).card := rfl
-    rw [hCeq]
-    exact le_trans h1 (le_of_eq h2)
-  have hCmem : mirskyCover (α := α) ∈ ((((Finset.univ.powerset).powerset :
-      Finset (Finset (Finset α)))).filter fun C => IsAntichainCoverFin (α := α) C) := by
-    rw [Finset.mem_filter]
-    refine ⟨?_, mirskyCover_valid (α := α)⟩
-    show mirskyCover (α := α) ∈
-      (((Finset.univ.powerset).powerset : Finset (Finset (Finset α))))
-    rw [Finset.mem_powerset]
-    intro t ht
-    have ht' : t ∈ (Finset.Icc 1 (maxChainSize α)).image
-      (fun i => Finset.univ.filter fun a => chainHeightOf (α := α) a = i) := ht
-    obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp ht'
-    change (Finset.univ.filter (fun a => chainHeightOf (α := α) a = i)) ∈
-      ((Finset.univ : Finset α).powerset)
-    rw [Finset.mem_powerset]
-    exact Finset.filter_subset _ _
-  have hne : ((((Finset.univ.powerset).powerset :
-      Finset (Finset (Finset α)))).filter fun C => IsAntichainCoverFin (α := α) C).Nonempty :=
-    ⟨_, hCmem⟩
-  have heq : minAntichainCoverSize α = ((((Finset.univ.powerset).powerset :
-      Finset (Finset (Finset α)))).filter fun C => IsAntichainCoverFin (α := α) C).inf'
-      hne (fun C => C.card) := dite_eq_left hne
-  rw [heq]
-  exact le_trans (Finset.inf'_le _ hCmem) hCcard
-
-private theorem maxChainSize_le_minAntichainCoverSize {α : Type*} [Fintype α]
-    [PartialOrder α] : maxChainSize α ≤ minAntichainCoverSize α := by
-  classical
-  have hC₀ : IsAntichainCoverFin (α := α)
-      ((Finset.univ : Finset α).image fun a => ({a} : Finset α)) :=
-    singletons_isAntichainCover (α := α)
-  have hC₀mem : ((Finset.univ : Finset α).image fun a => ({a} : Finset α)) ∈
-      ((((Finset.univ.powerset).powerset : Finset (Finset (Finset α)))).filter
-        fun C => IsAntichainCoverFin (α := α) C) := by
-    rw [Finset.mem_filter]
-    refine ⟨?_, hC₀⟩
-    rw [Finset.mem_powerset]
-    intro t ht
-    obtain ⟨a, -, rfl⟩ := Finset.mem_image.mp ht
-    show (({a} : Finset α)) ∈ ((Finset.univ : Finset α).powerset)
-    rw [Finset.mem_powerset]
-    exact Finset.singleton_subset_iff.mpr (Finset.mem_univ a)
-  have hne : ((((Finset.univ.powerset).powerset : Finset (Finset (Finset α)))).filter
-      fun C => IsAntichainCoverFin (α := α) C).Nonempty := ⟨_, hC₀mem⟩
-  have heq : minAntichainCoverSize α = ((((Finset.univ.powerset).powerset :
-      Finset (Finset (Finset α)))).filter fun C => IsAntichainCoverFin (α := α) C).inf'
-      hne (fun C => C.card) := dite_eq_left hne
-  rw [heq]
-  refine Finset.le_inf' hne _ fun C hC => ?_
-  change maxChainSize α ≤ C.card
-  obtain ⟨-, hC⟩ := Finset.mem_filter.mp hC
-  obtain ⟨hCanti, hCcov⟩ := hC
-  have hsup : ((Finset.univ : Finset α).powerset).sup
-      (fun s => if IsChain (· ≤ ·) (s : Set α) then s.card else 0) ≤ C.card := by
-    refine Finset.sup_le fun s _ => ?_
-    change (if IsChain (· ≤ ·) (s : Set α) then s.card else 0) ≤ _
-    by_cases hs : IsChain (· ≤ ·) (s : Set α)
-    · rw [ite_eq_left hs]
-      exact chain_card_le_cover (α := α) s C hs ⟨hCanti, hCcov⟩
-    · rw [ite_eq_right hs]
-      exact Nat.zero_le _
-  exact hsup
+  choose f hfC hf using hC.2
+  exact Finset.card_le_card_of_injOn f (fun x _ => hfC x) fun x hx y hy hxy =>
+    inter_subsingleton_of_isChain_of_isAntichain hs (hC.1 _ (hfC x)) ⟨hx, hf x⟩ ⟨hy, hxy ▸ hf y⟩
 
 theorem card_le_maxChainSize {α : Type*} [Fintype α] [PartialOrder α]
     (s : Finset α) (hs : IsChain (· ≤ ·) (s : Set α)) : s.card ≤ maxChainSize α := by
@@ -381,14 +130,56 @@ theorem exists_antichainCover_card_eq_minAntichainCoverSize {α : Type*} [Fintyp
       hne (fun C => C.card) := dite_eq_left hne
   exact ⟨C, (Finset.mem_filter.mp hC).2, by rw [heq, hCeq]⟩
 
+-- Helpers for Mirsky's theorem: rank each element by the longest chain strictly below it.
+
+open Classical in
+private noncomputable def chainHeightOf {α : Type*} [Fintype α] [PartialOrder α] (a : α) : ℕ :=
+  ((Finset.univ : Finset α).powerset.filter fun s : Finset α =>
+    IsChain (· ≤ ·) (s : Set α) ∧ ∀ b ∈ s, b < a).sup Finset.card
+
+private theorem exists_chain_card_eq_chainHeightOf_add_one {α : Type*} [Fintype α]
+    [PartialOrder α] (a : α) : ∃ s : Finset α, IsChain (· ≤ ·) (s : Set α) ∧
+      (∀ b ∈ s, b ≤ a) ∧ s.card = chainHeightOf a + 1 := by
+  classical
+  obtain ⟨s, hs, hcard⟩ := Finset.exists_mem_eq_sup
+    ((Finset.univ : Finset α).powerset.filter fun s : Finset α =>
+      IsChain (· ≤ ·) (s : Set α) ∧ ∀ b ∈ s, b < a) ⟨∅, by simp⟩ Finset.card
+  obtain ⟨-, hs, hlt⟩ := Finset.mem_filter.mp hs
+  refine ⟨insert a s, ?_, ?_, ?_⟩
+  · rw [Finset.coe_insert]
+    exact hs.insert fun b hb _ => Or.inr (hlt b hb).le
+  · simpa using fun b hb => (hlt b hb).le
+  · rw [Finset.card_insert_of_notMem fun h => (hlt a h).false, chainHeightOf, hcard]
+
+private theorem chainHeightOf_lt {α : Type*} [Fintype α] [PartialOrder α] {a b : α}
+    (hab : a < b) : chainHeightOf a < chainHeightOf b := by
+  classical
+  obtain ⟨s, hs, hle, hcard⟩ := exists_chain_card_eq_chainHeightOf_add_one a
+  rw [← Nat.add_one_le_iff, ← hcard]
+  exact Finset.le_sup (f := Finset.card) (Finset.mem_filter.mpr
+    ⟨Finset.mem_powerset.mpr s.subset_univ, hs, fun c hc => (hle c hc).trans_lt hab⟩)
 
 /-- **Dual of Dilworth's theorem.** For every finite partially ordered set $\alpha$, the maximum
 chain size of $\alpha$ equals its minimum antichain cover size: the largest cardinality of a chain
 in $\alpha$ equals the smallest number of antichains whose union is $\alpha$. -/
 theorem mirsky_dual_general {α : Type*} [Fintype α] [PartialOrder α] :
     maxChainSize α = minAntichainCoverSize α := by
-  exact le_antisymm maxChainSize_le_minAntichainCoverSize
-    minAntichainCoverSize_le_maxChainSize
+  classical
+  apply le_antisymm
+  · obtain ⟨s, hs, hsc⟩ := exists_chain_card_eq_maxChainSize (α := α)
+    obtain ⟨C, hC, hCc⟩ := exists_antichainCover_card_eq_minAntichainCoverSize (α := α)
+    exact hsc ▸ hCc ▸ chain_card_le_cover s C hs hC
+  · refine (minAntichainCoverSize_le_card ((Finset.range (maxChainSize α)).image fun i =>
+      Finset.univ.filter fun a : α => chainHeightOf a = i) ⟨?_, fun a => ?_⟩).trans
+      (Finset.card_image_le.trans_eq (Finset.card_range _))
+    · intro t ht
+      obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp ht
+      intro x hx y hy hne hle
+      have hlt := chainHeightOf_lt (lt_of_le_of_ne hle hne)
+      simp_all
+    · obtain ⟨s, hs, -, hcard⟩ := exists_chain_card_eq_chainHeightOf_add_one a
+      have hlt : chainHeightOf a < maxChainSize α := hcard.symm.trans_le (card_le_maxChainSize s hs)
+      exact ⟨_, Finset.mem_image_of_mem _ (Finset.mem_range.mpr hlt), by simp⟩
 
 set_option linter.unusedDecidableInType false in
 /--
