@@ -17,6 +17,7 @@ import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.List.OfFn
@@ -43,6 +44,7 @@ section Helpers
 open BitstringEncoding ComplexityTheory Computability
 open Cslib.Complexity.PolynomialEncoding
 open FrameLoop StreamScan
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open ComplexityTheory.IsPolyTime (combine)
 
@@ -62,10 +64,8 @@ private theorem allFrames {α : Type} [BitstringEncoding α] {P : Bits → Bits 
     (e : ∀ b a, bitDecode b = some a → (P c b = true ↔ Q a)) :
     allF P c x = true ↔ ∀ a ∈ as, Q a := by
   classical
-  rw [allF_decode h (Q := fun a => decide (Q a)) (fun b a hb => by
-    apply Bool.eq_iff_iff.mpr
-    simpa only [decide_eq_true_eq] using e b a hb), List.all_eq_true]
-  simp only [decide_eq_true_eq]
+  rw [allF_decode h (Q := fun a => decide (Q a)) fun b a hb => by simp [← e b a hb]]
+  simp
 
 private theorem anyFrame {α : Type} [BitstringEncoding α] {P : Bits → Bits → Bool}
     {Q : α → Prop} {c x : Bits} {as : List α}
@@ -73,10 +73,8 @@ private theorem anyFrame {α : Type} [BitstringEncoding α] {P : Bits → Bits �
     (e : ∀ b a, bitDecode b = some a → (P c b = true ↔ Q a)) :
     anyF P c x = true ↔ ∃ a ∈ as, Q a := by
   classical
-  rw [anyF_decode h (Q := fun a => decide (Q a)) (fun b a hb => by
-    apply Bool.eq_iff_iff.mpr
-    simpa only [decide_eq_true_eq] using e b a hb), List.any_eq_true]
-  simp only [decide_eq_true_eq]
+  rw [anyF_decode h (Q := fun a => decide (Q a)) fun b a hb => by simp [← e b a hb]]
+  simp
 
 private theorem zipFrames {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {P : Bits → Bits → Bits → Bool} {Q : α → β → Prop}
@@ -85,21 +83,25 @@ private theorem zipFrames {α β : Type} [BitstringEncoding α] [BitstringEncodi
     (e : ∀ p q a b, bitDecode p = some a → bitDecode q = some b → (P c p q = true ↔ Q a b)) :
     all2 P c x y = true ↔ List.Forall₂ Q as bs := by
   classical
-  rw [all2_decode hx hy (Q := fun a b => decide (Q a b)) (fun p q a b hp hq => by
-    apply Bool.eq_iff_iff.mpr
-    simpa only [decide_eq_true_eq] using e p q a b hp hq)]
-  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-  clear hx hy
-  induction as generalizing bs with
-  | nil => cases bs <;> simp
-  | cons a as ih =>
-    cases bs with
-    | nil => simp
-    | cons b bs =>
-      simp only [List.length_cons, Nat.add_right_cancel_iff, List.zip_cons_cons,
-        List.forall_mem_cons, List.forall₂_cons]
-      rw [← ih]
-      tauto
+  rw [all2_decode hx hy (Q := fun a b => decide (Q a b)) fun p q a b hp hq => by
+    simp [← e p q a b hp hq]]
+  simp [List.forall₂_iff_zip]
+
+private theorem empty_decoded {α : Type} [BitstringEncoding α] {x : Bits} {as : List α}
+    (h : bitDecode x = some as) : x.isEmpty = true ↔ as = [] := by
+  rw [List.isEmpty_iff]
+  constructor
+  · rintro rfl
+    exact Option.some.inj h.symm
+  · intro he
+    subst as
+    have hd : (undelimitBlocks x).bind (List.mapM (bitDecode (α := α))) = some [] := h
+    obtain ⟨ps, hp, hm⟩ := Option.bind_eq_some_iff.mp hd
+    have hl := length_eq_of_mapM_eq_some bitDecode hm
+    have hx := blocks_decode_sound hp
+    have heps : ps = [] := List.eq_nil_of_length_eq_zero hl.symm
+    rw [heps] at hx
+    exact hx
 
 -- A scan emits one empty frame for each selected head. The selection predicate may inspect
 -- the unconsumed suffix, which also lets us check a relation on every pair of positions.
@@ -128,17 +130,7 @@ private theorem markStep_run {α : Type} [BitstringEncoding α]
   | zero =>
     have ha : as = [] := List.eq_nil_of_length_eq_zero (by omega)
     subst as
-    have hx : xs = [] := by
-      cases xs with
-      | nil => rfl
-      | cons b bs =>
-        change (undelimitBlocks (b :: bs)).bind (List.mapM bitDecode) = some [] at h
-        obtain ⟨ps, hp, hm⟩ := Option.bind_eq_some_iff.mp h
-        have hlen := length_eq_of_mapM_eq_some bitDecode hm
-        have he := blocks_decode_sound hp
-        have heps : ps = [] := List.eq_nil_of_length_eq_zero hlen.symm
-        rw [heps] at he
-        simp at he
+    have hx := List.isEmpty_iff.mp ((empty_decoded h).mpr rfl)
     subst xs
     rfl
   | succ k ih =>
@@ -433,22 +425,6 @@ private theorem polyVerify : IsPolyTime verify := by
   have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
   simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
     unframeBits_encode, verify]
-
-private theorem empty_decoded {α : Type} [BitstringEncoding α] {x : Bits} {as : List α}
-    (h : bitDecode x = some as) : x.isEmpty = true ↔ as = [] := by
-  rw [List.isEmpty_iff]
-  constructor
-  · rintro rfl
-    exact Option.some.inj h.symm
-  · intro he
-    subst as
-    have hd : (undelimitBlocks x).bind (List.mapM (bitDecode (α := α))) = some [] := h
-    obtain ⟨ps, hp, hm⟩ := Option.bind_eq_some_iff.mp hd
-    have hl := length_eq_of_mapM_eq_some bitDecode hm
-    have hx := blocks_decode_sound hp
-    have heps : ps = [] := List.eq_nil_of_length_eq_zero hl.symm
-    rw [heps] at hx
-    exact hx
 
 private theorem contains_spec {n x : Bits} {as : List ℕ} (h : bitDecode x = some as) :
     containsNat n x = true ↔ decodeNat n ∈ as := by
@@ -855,20 +831,6 @@ private theorem completion_mono {i : Instance} {σ τ : Times i} (h : ∀ j s, �
   unfold completionTime
   exact Finset.sup_mono_fun fun s _ => Nat.add_le_add_right (h j s) 1
 
-private theorem encode_list_le {α : Type} [BitstringEncoding α] (xs : List α) (b : ℕ)
-    (h : ∀ x ∈ xs, (bitEncode x).length ≤ b) :
-    (bitEncode xs).length ≤ xs.length * (2 * b + 1) := by
-  induction xs with
-  | nil =>
-    change 0 ≤ 0 * (2 * b + 1)
-    simp
-  | cons x xs ih =>
-    have hx := h x (by simp)
-    have ht := ih (fun y hy => h y (by simp [hy]))
-    change (delimit (bitEncode x) ++ bitEncode xs).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    omega
-
 private noncomputable def witnessBound : Polynomial ℕ :=
   Polynomial.C 64 * (Polynomial.X + 1) ^ 4
 
@@ -889,7 +851,8 @@ private theorem scheduleRows_bound {x : Bits} {i : Instance} (hx : bitDecode x =
     nlinarith
   have hrow (j : Job i) : (bitEncode (late j, List.ofFn fun s => (σ j s, (a j s).val))).length
       ≤ 3 + n * (4 * n ^ 2 + 5) := by
-    have h := encode_list_le (List.ofFn fun s => (σ j s, (a j s).val)) (2 * n ^ 2 + 2)
+    have h := length_bitEncode_list_le (l := List.ofFn fun s => (σ j s, (a j s).val))
+      (m := 2 * n ^ 2 + 2)
       (fun o ho => by obtain ⟨s, rfl⟩ := List.mem_ofFn.mp ho; exact hop j s)
     change (delimit [late j] ++ bitEncode (List.ofFn fun s => (σ j s, (a j s).val))).length ≤ _
     simp only [List.length_ofFn, List.length_append, length_delimit, List.length_cons,
@@ -899,7 +862,7 @@ private theorem scheduleRows_bound {x : Bits} {i : Instance} (hx : bitDecode x =
     have eq : 2 * (2 * n ^ 2 + 2) + 1 = 4 * n ^ 2 + 5 := by omega
     rw [eq] at h
     omega
-  have h := encode_list_le (scheduleRows i σ a late) (3 + n * (4 * n ^ 2 + 5))
+  have h := length_bitEncode_list_le (l := scheduleRows i σ a late) (m := 3 + n * (4 * n ^ 2 + 5))
     (fun r hr => by obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr; exact hrow j)
   simp only [scheduleRows, List.length_ofFn] at h
   refine h.trans ((Nat.mul_le_mul_right _ hn).trans ?_)
