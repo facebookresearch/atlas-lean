@@ -256,55 +256,27 @@ private theorem pass_copy (L : ℕ) : ∀ (a m : ℕ) (i : Fin 6) (u2 w2 c : Boo
     rw [ih _ _ 5 u2 w2 c (Or.inr rfl)]
     rfl
 
-private theorem pass_halveA (L : ℕ) : ∀ (a m : ℕ) (w1 w2 c : Bool), a < 2 ^ L →
-    scan (pairStep bPair) bFin (none, ⟨5, true, false, w1, w2, c⟩) (pe L a m) =
-      pe (L + 1) a (2 * m + if c then 1 else 0) := by
+-- In either halving mode, `x` is the quotient and the carried bit is the low bit of
+-- the unchanged number `y`. Its remaining bits encode `y / 2`.
+private theorem pass_halve (L : ℕ) (w1 w2 : Bool) : ∀ (x y : ℕ), x < 2 ^ L →
+    scan (pairStep bPair) bFin (none, ⟨5, true, false, w1, w2, decide (y % 2 = 1)⟩)
+        (pe L x (y / 2)) = pe (L + 1) x y ∧
+    scan (pairStep bPair) bFin (none, ⟨5, true, true, w1, w2, decide (y % 2 = 1)⟩)
+        (pe L (y / 2) x) = pe (L + 1) y x := by
   induction L with
   | zero =>
-    intro a m w1 w2 c ha
-    have ha0 : a = 0 := by simpa using ha
-    subst ha0
-    cases c <;> simp [pe, scan_nil, bFin]
+    intro x y hx
+    have hx0 : x = 0 := by simpa using hx
+    subst x
+    simp [pe, scan_nil, bFin]
   | succ L ih =>
-    intro a m w1 w2 c ha
-    rw [pe_succ, scan_pair, bPair_num _ (Or.inr rfl)]
+    intro x y hx
+    obtain ⟨hA, hM⟩ := ih (x / 2) (y / 2) (by rw [pow_succ] at hx; omega)
+    rw [pe_succ L x (y / 2), pe_succ L (y / 2) x, scan_pair, scan_pair,
+      bPair_num _ (Or.inr rfl), bPair_num _ (Or.inr rfl)]
     simp only [bNum, ↓reduceIte, Bool.false_eq_true, show ((5 : Fin 6) = 4) = False by decide]
-    rw [ih (a / 2) (m / 2) w1 w2 _ (by rw [pow_succ] at ha; omega), pe_succ (L + 1)]
-    have e1 : 2 * (m / 2) + (if decide (m % 2 = 1) = true then 1 else 0) = m := by
-      by_cases h : m % 2 = 1 <;> simp [h] <;> omega
-    have e2 : (2 * m + if c = true then 1 else 0) / 2 = m := by
-      cases c
-      · simp
-      · simp only [↓reduceIte]
-        omega
-    have e3 : decide ((2 * m + if c = true then 1 else 0) % 2 = 1) = c := by
-      cases c <;> simp
-    simp only [List.cons_append, List.nil_append, e1, e2, e3]
-
-private theorem pass_halveM (L : ℕ) : ∀ (a m : ℕ) (w1 w2 c : Bool), m < 2 ^ L →
-    scan (pairStep bPair) bFin (none, ⟨5, true, true, w1, w2, c⟩) (pe L a m) =
-      pe (L + 1) (2 * a + if c then 1 else 0) m := by
-  induction L with
-  | zero =>
-    intro a m w1 w2 c hm
-    have hm0 : m = 0 := by simpa using hm
-    subst hm0
-    cases c <;> simp [pe, scan_nil, bFin]
-  | succ L ih =>
-    intro a m w1 w2 c hm
-    rw [pe_succ, scan_pair, bPair_num _ (Or.inr rfl)]
-    simp only [bNum, ↓reduceIte, show ((5 : Fin 6) = 4) = False by decide]
-    rw [ih (a / 2) (m / 2) w1 w2 _ (by rw [pow_succ] at hm; omega), pe_succ (L + 1)]
-    have e1 : 2 * (a / 2) + (if decide (a % 2 = 1) = true then 1 else 0) = a := by
-      by_cases h : a % 2 = 1 <;> simp [h] <;> omega
-    have e2 : (2 * a + if c = true then 1 else 0) / 2 = a := by
-      cases c
-      · simp
-      · simp only [↓reduceIte]
-        omega
-    have e3 : decide ((2 * a + if c = true then 1 else 0) % 2 = 1) = c := by
-      cases c <;> simp
-    simp only [List.cons_append, List.nil_append, e1, e2, e3]
+    rw [hA, hM, pe_succ (L + 1), pe_succ (L + 1)]
+    exact ⟨rfl, rfl⟩
 
 /-- One bit of the subtraction `a - m - c`. -/
 private theorem sub_bit (a m : ℕ) (c : Bool) (h : m + (if c then 1 else 0) ≤ a) :
@@ -317,33 +289,23 @@ private theorem sub_bit (a m : ℕ) (c : Bool) (h : m + (if c then 1 else 0) ≤
     rcases Nat.mod_two_eq_zero_or_one m with hm | hm <;> cases c <;>
     simp [ha, hm, borrow] at h ⊢ <;> omega
 
-private theorem pass_subA (L : ℕ) : ∀ (a m : ℕ) (i : Fin 6) (u2 c : Bool), (i = 4 ∨ i = 5) →
-    m + (if c then 1 else 0) ≤ a →
+-- Both input orders give the same difference and propagate the same borrow.
+private theorem pass_sub (L : ℕ) (u2 : Bool) : ∀ (a m : ℕ) (i : Fin 6) (c : Bool),
+    (i = 4 ∨ i = 5) → m + (if c then 1 else 0) ≤ a →
     scan (pairStep bPair) bFin (none, ⟨i, false, u2, true, false, c⟩) (pe L a m) =
+      pe L (a - m - if c then 1 else 0) m ∧
+    scan (pairStep bPair) bFin (none, ⟨i, false, u2, true, true, c⟩) (pe L m a) =
       pe L (a - m - if c then 1 else 0) m := by
   induction L with
-  | zero => intro a m i u2 c _ _; simp [pe, scan_nil, bFin]
+  | zero => intro a m i c _ _; simp [pe, scan_nil, bFin]
   | succ L ih =>
-    intro a m i u2 c hi h
+    intro a m i c hi h
     obtain ⟨e1, e2, e3⟩ := sub_bit a m c h
-    rw [pe_succ, scan_pair, bPair_num _ hi]
+    obtain ⟨hA, hSwap⟩ := ih _ _ 5 _ (Or.inr rfl) e3
+    rw [pe_succ L a m, pe_succ L m a, scan_pair, scan_pair, bPair_num _ hi, bPair_num _ hi]
     simp only [bNum, Bool.false_eq_true, ↓reduceIte]
-    rw [ih _ _ 5 u2 _ (Or.inr rfl) e3, pe_succ, e1, e2]
-    rfl
-
-private theorem pass_subSwap (L : ℕ) : ∀ (a m : ℕ) (i : Fin 6) (u2 c : Bool), (i = 4 ∨ i = 5) →
-    a + (if c then 1 else 0) ≤ m →
-    scan (pairStep bPair) bFin (none, ⟨i, false, u2, true, true, c⟩) (pe L a m) =
-      pe L (m - a - if c then 1 else 0) a := by
-  induction L with
-  | zero => intro a m i u2 c _ _; simp [pe, scan_nil, bFin]
-  | succ L ih =>
-    intro a m i u2 c hi h
-    obtain ⟨e1, e2, e3⟩ := sub_bit m a c h
-    rw [pe_succ, scan_pair, bPair_num _ hi]
-    simp only [bNum, Bool.false_eq_true, ↓reduceIte]
-    rw [ih _ _ 5 u2 _ (Or.inr rfl) e3, pe_succ, e1, e2]
-    rfl
+    rw [hA, hSwap, pe_succ, e1, e2]
+    exact ⟨rfl, rfl⟩
 
 /-- The abstract effect of a mode on the pair of numbers. -/
 private def op (u1 u2 w1 w2 : Bool) (a m : ℕ) : ℕ × ℕ :=
@@ -359,19 +321,14 @@ private theorem pass_num (L a m : ℕ) (u1 u2 w1 w2 : Bool) (ha : a < 2 ^ (L + 1
   · cases w1
     · simpa [op] using pass_copy (L + 1) a m 4 u2 w2 false (Or.inl rfl)
     · cases w2
-      · simpa [op] using pass_subA (L + 1) a m 4 u2 false (Or.inl rfl) (by simpa using hs rfl rfl)
       · simpa [op] using
-          pass_subSwap (L + 1) a m 4 u2 false (Or.inl rfl) (by simpa using hs rfl rfl)
+          (pass_sub (L + 1) u2 a m 4 false (Or.inl rfl) (by simpa using hs rfl rfl)).1
+      · simpa [op] using
+          (pass_sub (L + 1) u2 m a 4 false (Or.inl rfl) (by simpa using hs rfl rfl)).2
   · rw [pe_succ, scan_pair, bPair_num _ (Or.inl rfl)]
     cases u2
-    · simp only [bNum, ↓reduceIte, Bool.false_eq_true, List.nil_append, op]
-      rw [pass_halveA L (a / 2) (m / 2) w1 w2 _ (by rw [pow_succ] at ha; omega)]
-      congr 1
-      by_cases h : m % 2 = 1 <;> simp [h] <;> omega
-    · simp only [bNum, ↓reduceIte, List.nil_append, op]
-      rw [pass_halveM L (a / 2) (m / 2) w1 w2 _ (by rw [pow_succ] at hm; omega)]
-      congr 1
-      by_cases h : a % 2 = 1 <;> simp [h] <;> omega
+    · exact (pass_halve L w1 w2 (a / 2) m (by rw [pow_succ] at ha; omega)).1
+    · exact (pass_halve L w1 w2 (m / 2) a (by rw [pow_succ] at hm; omega)).2
 
 /-- The pass reads the mode and the new sign, then applies the mode to the number pairs. -/
 private theorem pass_run (L a m : ℕ) (u1 u2 w1 w2 z' n' z n : Bool) (ha : a < 2 ^ (L + 1))
@@ -853,33 +810,18 @@ private theorem pe_zero_zero (k : ℕ) : pe k 0 0 = List.replicate (2 * k) false
   | zero => rfl
   | succ k ih => rw [pe_succ, ih, show 2 * (k + 1) = 2 * k + 1 + 1 by ring]; rfl
 
-private theorem spreadA_eq (r : List Bool) (k : ℕ) :
-    (r.flatMap fun b => [b, false]) ++ List.replicate (2 * k) false =
-      pe (r.length + k) (bv r) 0 := by
-  induction r with
-  | nil => simp [bv, pe_zero_zero]
-  | cons b r ih =>
-    rw [List.flatMap_cons, List.append_assoc, ih, show (b :: r).length + k = r.length + k + 1 by
-      simp; ring, pe_succ]
-    rcases b with _ | _
-    · simp [bv]
-    · simp [bv]
-      congr 1
-      omega
-
-private theorem spreadM_eq (l : List Bool) (k : ℕ) :
+private theorem spread_eq (l : List Bool) (k : ℕ) :
+    (l.flatMap fun b => [b, false]) ++ List.replicate (2 * k) false =
+      pe (l.length + k) (bv l) 0 ∧
     (l.flatMap fun b => [false, b]) ++ List.replicate (2 * k) false =
       pe (l.length + k) 0 (bv l) := by
   induction l with
   | nil => simp [bv, pe_zero_zero]
   | cons b l ih =>
-    rw [List.flatMap_cons, List.append_assoc, ih, show (b :: l).length + k = l.length + k + 1 by
-      simp; ring, pe_succ]
-    rcases b with _ | _
-    · simp [bv]
-    · simp [bv]
-      congr 1
-      omega
+    have hb : bv (b :: l) = Nat.bit b (bv l) := by cases b <;> simp [bv, add_comm]
+    rw [List.flatMap_cons, List.append_assoc, ih.1, List.flatMap_cons, List.append_assoc, ih.2,
+      List.length_cons, Nat.succ_add, pe_succ, pe_succ, hb]
+    simp
 
 private theorem zip_pe (L₁ : ℕ) : ∀ (L₂ a m : ℕ),
     List.zipWith xor (pe L₁ a 0) (pe L₂ 0 m) = pe (min L₁ L₂) a m := by
@@ -902,7 +844,7 @@ private theorem initS_eq (l r : List Bool) :
       encS (false, false, bv r, bv l)
         (min r.length l.length + (MetaMathlibExt.BitstringEncoding.delimit l ++ r).length) := by
   unfold initS
-  rw [hS_eq, uS_eq, vS_eq, zS_eq, spreadA_eq, spreadM_eq, zip_pe]
+  rw [hS_eq, uS_eq, vS_eq, zS_eq, (spread_eq r _).1, (spread_eq l _).2, zip_pe]
   simp only [encS, List.cons_append, List.nil_append]
   congr 3
   omega
