@@ -35,14 +35,12 @@ by every $\rho(g)$ are $0$ and $V$.
 
 - [Unitarisability and complete reducibility for compact groups](unitarisability-and-complete-reducibility.md), for decomposition into irreducibles
 - [Orthonormality of irreducible characters on a compact group](orthonormality-of-irreducible-characters.md)
-- Additivity of characters on direct sums (`CharacterTheory.character_prod`) and invariance under isomorphism (`Representation.char_iso`).
+- [Trace splits along a surjective intertwining map](../../../LinearAlgebra/linear-maps-and-duality/trace-on-invariant-subspaces/trace-eq-trace-restrict-ker-add-of-surje.md), for additivity of characters on direct sums; `CharacterTheory.character_prod` states it for two summands
+- [Trace and determinant are invariant under semiconjugacy](../../../LinearAlgebra/linear-maps-and-duality/similarity-invariants-of-linear-maps/trace-and-determinant/trace-eq-and-det-eq-of-semiconj.md), for invariance of characters under isomorphism, which is also Mathlib's `Representation.char_iso`
+- [Linear maps on finite-dimensional spaces are continuous](../../../Topology/topological-modules/linear-maps-on-finite-dimensional-spaces-are-continuous.md), for continuity of subrepresentations and characters
 - [Continuity and compact support give integrability](../../../MeasureTheory/integration/bochner-integration-and-integrability/integrability-of-compactly-supported-continuous/continuity-and-compact-support-give-integrabilit.md)
-
-## Expansion
-
-Complete the Haar averaging steps for Proposition 19.4 and Theorem 19.5 on the two linked
-pages. Then carry out the multiplicity calculation of Corollary 8.15 with Haar integration
-in place of the finite average, including the empty decomposition when $V=0$.
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md), for complex-valued integrands
+- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
 
 ## Related pages
 
