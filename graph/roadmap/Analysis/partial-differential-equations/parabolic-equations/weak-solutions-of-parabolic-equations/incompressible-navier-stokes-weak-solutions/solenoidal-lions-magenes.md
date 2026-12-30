@@ -27,6 +27,7 @@ $$
 
 ## Proof depends on
 
+- [The solenoidal dual primitive from the time average](dual-primitive-from-the-time-average.md)
 - [Smooth compactly supported functions are dense in $L^p$](../../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md)
 - [Riesz representation theorem for Hilbert spaces](../../../../hilbert-spaces/riesz-representation-hilbert.md)
 - [Passing a continuous linear map through a Bochner integral](../../../../../MeasureTheory/integration/bochner-integration-and-integrability/continuous-linear-maps-commute-with-integration/passing-a-continuous-linear-map-through-a-bochne.md)
@@ -40,7 +41,7 @@ $$
 
 ## Expansion
 
-The remaining results are the $V'$-valued primitive of the weak derivative and the endpoint trace theorem for the solenoidal triple $V\subseteq H\subseteq V'$.
+Show that the continuous $V'$-valued primitive takes values in the image of $H$ even at the endpoints, and that its lift is continuous in the $H$ norm. Establish the energy identity for this lift.
 
 ## Sources
 
