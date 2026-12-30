@@ -46,22 +46,12 @@ open scoped ComplexConjugate Topology
 noncomputable section
 
 private lemma odd_of_ne_one {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) : χ.Odd := by
-  have hcases : ∀ x : ZMod 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = -1 := by decide
-  have hnonunit : ¬ IsUnit (2 : ZMod 4) := by decide
-  have hneg : χ (-1) ≠ 1 := by
-    intro h
-    apply hχ
-    apply MulChar.ext'
-    intro x
-    rcases hcases x with rfl | rfl | rfl | rfl
-    · have h0 : ¬ IsUnit (0 : ZMod 4) := by decide
-      rw [χ.map_nonunit h0, (1 : DirichletCharacter ℂ 4).map_nonunit h0]
-    · exact (map_one χ).trans (map_one (1 : DirichletCharacter ℂ 4)).symm
-    · rw [χ.map_nonunit hnonunit, (1 : DirichletCharacter ℂ 4).map_nonunit hnonunit]
-    · rwa [MulChar.one_apply isUnit_neg_one]
-  have hs : χ (-1) * χ (-1) = 1 := by rw [← map_mul, neg_one_mul, neg_neg, map_one]
-  change χ (-1) = -1
-  exact (mul_self_eq_one_iff.mp hs).resolve_left hneg
+  refine χ.even_or_odd.resolve_left fun he => hχ (MulChar.ext fun x => ?_)
+  have hcases : ∀ a : ZMod 4, IsUnit a → a = 1 ∨ a = -1 := by decide
+  rw [MulChar.one_apply x.isUnit]
+  rcases hcases x x.isUnit with h | h
+  · rw [h, map_one]
+  · rw [h]; exact he
 
 private lemma primitive_of_ne_one {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) :
     χ.IsPrimitive := by
@@ -70,22 +60,13 @@ private lemma primitive_of_ne_one {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 
   have h4 : χ.conductor = 1 ∨ χ.conductor = 2 ∨ χ.conductor = 4 := by
     have hle : χ.conductor ≤ 4 := Nat.le_of_dvd (by decide) hd
     interval_cases χ.conductor <;> simp_all
-  have small (n : ℕ) (hn : n = 1 ∨ n = 2) (ψ : DirichletCharacter ℂ n) : ψ = 1 := by
-    rcases hn with rfl | rfl
-    · exact Subsingleton.elim _ _
-    · have hcases : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-      apply MulChar.ext'
-      intro x
-      rcases hcases x with rfl | rfl
-      · have h0 : ¬ IsUnit (0 : ZMod 2) := by decide
-        rw [ψ.map_nonunit h0, (1 : DirichletCharacter ℂ 2).map_nonunit h0]
-      · exact (map_one ψ).trans (map_one (1 : DirichletCharacter ℂ 2)).symm
-  rcases h4 with h | h | h
-  · exact (hχ (by simpa [small _ (.inl h) χ.primitiveCharacter]
-      using χ.changeLevel_primitiveCharacter.symm)).elim
-  · exact (hχ (by simpa [small _ (.inr h) χ.primitiveCharacter]
-      using χ.changeLevel_primitiveCharacter.symm)).elim
-  · exact h
+  refine (h4.resolve_left (mt χ.eq_one_iff_conductor_eq_one.mpr hχ)).resolve_left fun h => ?_
+  have small (n : ℕ) (hn : n = 2) (ψ : DirichletCharacter ℂ n) : ψ = 1 := by
+    subst n
+    have hunit : ∀ a : ZMod 2, IsUnit a → a = 1 := by decide
+    refine MulChar.ext fun x => ?_
+    rw [MulChar.one_apply x.isUnit, hunit x x.isUnit, map_one]
+  exact hχ (by simpa [small _ h χ.primitiveCharacter] using χ.changeLevel_primitiveCharacter.symm)
 
 private def line (σ t : ℝ) : ℂ := σ + t * I
 
@@ -101,18 +82,24 @@ private def openStrip : Set ℂ := {z | -1 < z.re ∧ z.re < 2}
 private lemma isOpen_openStrip : IsOpen openStrip :=
   (isOpen_Ioo (a := (-1 : ℝ)) (b := 2)).preimage continuous_re
 
+private lemma line_mem_openStrip {σ : ℝ} (hσ : -(1 / 2) ≤ σ ∧ σ ≤ 3 / 2) (t : ℝ) :
+    line σ t ∈ openStrip := by
+  change -1 < (line σ t).re ∧ (line σ t).re < 2
+  rw [line_re]
+  constructor <;> linarith [hσ.1, hσ.2]
+
+private lemma continuous_on_line {σ : ℝ} (hσ : -(1 / 2) ≤ σ ∧ σ ≤ 3 / 2) {G : ℂ → ℂ}
+    (hG : ContinuousOn G openStrip) : Continuous (fun t => G (line σ t)) :=
+  hG.comp_continuous (by unfold line; fun_prop) (line_mem_openStrip hσ)
+
 private lemma analytic_interval_product {F g : ℂ → ℂ} {a b : ℝ}
     (hF : DifferentiableOn ℂ F openStrip) (hg : DifferentiableOn ℂ g openStrip)
     {z : ℂ} (hz : z ∈ openStrip) :
     DifferentiableAt ℂ (fun w => ∫ t in a..b, F (w + t * I) * conj (g (line (1 / 2) t))) z := by
   let A (w : ℂ) (t : ℝ) := w + (t : ℂ) * I
   let G (t : ℝ) := conj (g (line (1 / 2) t))
-  have hG : Continuous G := by
-    have hc : Continuous (line (1 / 2)) := by unfold line; fun_prop
-    exact continuous_conj.comp (hg.continuousOn.comp_continuous hc (fun t => by
-      change -1 < (line (1 / 2) t).re ∧ (line (1 / 2) t).re < 2
-      rw [line_re]
-      norm_num))
+  have hG : Continuous G :=
+    continuous_conj.comp (continuous_on_line (σ := 1 / 2) (by norm_num) hg.continuousOn)
   have hA (w : ℂ) (hw : w ∈ openStrip) (t : ℝ) : A w t ∈ openStrip := by
     simpa [A, openStrip] using hw
   have hcont (w : ℂ) (hw : w ∈ openStrip) : Continuous (fun t => F (A w t) * G t) :=
@@ -177,8 +164,8 @@ private lemma integral_norm_sq_middle {F : ℂ → ℂ} (hF : DifferentiableOn �
   have hcenter : c ∈ strip := by change -(1 / 2) ≤ c.re ∧ c.re ≤ 3 / 2; norm_num [c]
   have hcont (z : ℂ) (hz : z ∈ openStrip) : Continuous (fun t : ℝ => F (z + t * I)) :=
     hF.continuousOn.comp_continuous (by fun_prop) (fun t => by simpa [openStrip] using hz)
-  have hcontc : Continuous (fun t => F (line (1 / 2) t)) := by
-    simpa [line, c] using hcont c (hstrip c hcenter)
+  have hcontc : Continuous (fun t => F (line (1 / 2) t)) :=
+    continuous_on_line (by norm_num) hF.continuousOn
   have hM : 0 ≤ M := intervalIntegral.integral_nonneg hab (fun _ _ => sq_nonneg _)
   have hMc : ‖H c‖ = M := by
     have he : H c = (M : ℂ) := by
@@ -335,10 +322,7 @@ private lemma polynomial_moment {d : ℕ → ℂ} (hd : ∀ n, ‖d n‖ ≤ n.d
         rw [← Finset.mul_sum]
         exact mul_le_mul_of_nonneg_left (by
           simpa using DirichletPolynomial.sum_divisor_pow_div_le 2 N) hA
-  have hlog : 0 ≤ Real.log (N : ℝ) := by
-    cases N with
-    | zero => simp
-    | succ n => exact Real.log_nonneg (by exact_mod_cast Nat.succ_pos n)
+  have hlog := Real.log_natCast_nonneg N
   have hmajor : b - a + 4 * N * (1 + Real.log N) ≤ 5 * N * (1 + Real.log N) := by
     nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) N) hlog]
   simp_rw [polynomial_eq_value]
@@ -393,10 +377,7 @@ private lemma tail_moment {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1) :
           polynomial 0 N (coefficient χ) (line (3 / 2) t)‖ ^ 2) ≤ K * (N : ℝ) ^ (δ - 1) := by
   let r : ℝ := 2 ^ ((δ - 1) / 2)
   have hr : 0 < r := by dsimp [r]; positivity
-  have hr1 : r < 1 := by
-    change (2 : ℝ) ^ ((δ - 1) / 2) < 1
-    rw [← Real.rpow_zero (2 : ℝ)]
-    exact Real.rpow_lt_rpow_of_exponent_lt (by norm_num) (by linarith)
+  have hr1 : r < 1 := Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
   let A : ℝ := 10 * (1 + 5 / δ) ^ 5 * (2 : ℝ) ^ δ
   have hA : 0 ≤ A := by dsimp [A]; positivity
   have hgeom : ∀ k : ℕ, ∑ j ∈ range k, r ^ j ≤ (1 - r)⁻¹ := by
@@ -509,24 +490,9 @@ private lemma tail_moment {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1) :
   have hpartial (m : ℕ) (t : ℝ) :
       polynomial 0 m d (line (3 / 2) t) =
         ∑ n ∈ range (m + 1), LSeries.term d (line (3 / 2) t) n := by
-    rw [Finset.sum_range_succ']
-    rw [LSeries.term_zero, add_zero]
-    unfold polynomial
-    apply Finset.sum_nbij (fun n => n - 1)
-    · intro n hn
-      simp only [Finset.mem_Ioc, Finset.mem_range] at hn ⊢
-      omega
-    · intro n hn m hm he
-      have hn' := Finset.mem_Ioc.mp (Finset.mem_coe.mp hn)
-      have hm' := Finset.mem_Ioc.mp (Finset.mem_coe.mp hm)
-      change n - 1 = m - 1 at he
-      omega
-    · intro n hn
-      refine ⟨n + 1, Finset.mem_coe.mpr (Finset.mem_Ioc.mpr ⟨by omega, ?_⟩), by simp⟩
-      have hn' := Finset.mem_range.mp (Finset.mem_coe.mp hn)
-      omega
-    · intro n hn
-      rw [Nat.sub_add_cancel (mem_Ioc.mp hn).1, term_eq _ _ (mem_Ioc.mp hn).1]
+    rw [Nat.range_succ_eq_Icc_zero, ← Finset.sum_erase _ (LSeries.term_zero d (line (3 / 2) t)),
+      Finset.Icc_erase_left]
+    exact Finset.sum_congr rfl fun n hn => (term_eq _ _ (mem_Ioc.mp hn).1).symm
   have hlim (t : ℝ) : Tendsto (fun k => S k t) atTop
       (𝓝 (χ.LFunction (line (3 / 2) t) ^ 2 - polynomial 0 N d (line (3 / 2) t))) := by
     have hsum := HasSum.tendsto_sum_nat
@@ -545,12 +511,8 @@ private lemma tail_moment {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1) :
   have hw0 (n : ℕ) : 0 ≤ w n := norm_nonneg _
   have hwn (n : ℕ) (hn : 0 < n) (t : ℝ) :
       ‖d n * Complex.exp (-(Real.log n : ℂ) * line (3 / 2) t)‖ = w n := by
-    dsimp only [w]
-    rw [term_eq _ _ hn, norm_mul, norm_mul, Complex.norm_exp, Complex.norm_exp]
-    congr 2
-    simp only [Complex.mul_re, line_re, line_im, ofReal_re, div_ofNat_re, neg_re, neg_im,
-      ofReal_im, neg_zero, zero_mul, sub_zero]
-    norm_num
+    rw [← term_eq _ _ hn, LSeries.norm_term_eq, line_re]
+    norm_num [w, LSeries.norm_term_eq]
   have hPnorm (l m : ℕ) (t : ℝ) : ‖polynomial l m d (line (3 / 2) t)‖ ≤ ∑' n, w n := by
     unfold polynomial
     refine (norm_sum_le _ _).trans ?_
@@ -656,50 +618,44 @@ private lemma gamma_step_norm (t : ℝ) :
     norm_num at this
   rw [he, Gamma_add_one _ hn, norm_mul, mul_comm]
 
+private lemma arch_norm_neg (σ t : ℝ) : ‖arch (line σ (-t))‖ = ‖arch (line σ t)‖ := by
+  rw [arch_norm, arch_norm, show -t / 2 = -(t / 2) by ring, norm_Gamma_line_neg]
+
+private lemma arch_ratio (t : ℝ) :
+    ‖arch (line (3 / 2) t)‖ / ‖arch (line (-(1 / 2)) t)‖ = ‖line (1 / 4) (t / 2)‖ / Real.pi := by
+  rw [arch_norm, arch_norm]
+  norm_num only [show (-(3 / 2 + 1) / 2 : ℝ) = -(5 / 4) by norm_num,
+    show (-( -(1 / 2) + 1) / 2 : ℝ) = -(1 / 4) by norm_num,
+    show ((3 / 2 + 1) / 2 : ℝ) = 5 / 4 by norm_num,
+    show ((-(1 / 2) + 1) / 2 : ℝ) = 1 / 4 by norm_num]
+  have hG : ‖Gamma (line (1 / 4) (t / 2))‖ ≠ 0 :=
+    norm_ne_zero_iff.mpr (Gamma_ne_zero_of_re_pos (by rw [line_re]; norm_num))
+  rw [gamma_step_norm, show (-(5 / 4) : ℝ) = -(1 / 4) - 1 by norm_num,
+    Real.rpow_sub Real.pi_pos, Real.rpow_one]
+  field_simp
+
 private lemma reflection_center (χ : DirichletCharacter ℂ 4) (t : ℝ) :
     ‖reflection χ (line (1 / 2) t)‖ = ‖χ.rootNumber‖ := by
   rw [reflection_norm, sub_self, Real.rpow_zero, one_mul]
   norm_num only [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num]
-  have he : ‖arch (line (1 / 2) (-t))‖ = ‖arch (line (1 / 2) t)‖ := by
-    rw [arch_norm, arch_norm, show -t / 2 = -(t / 2) by ring, norm_Gamma_line_neg]
-  rw [he, div_self (norm_ne_zero_iff.mpr (arch_ne_zero (by rw [line_re]; norm_num))), mul_one]
+  rw [arch_norm_neg, div_self (norm_ne_zero_iff.mpr (arch_ne_zero (by rw [line_re]; norm_num))),
+    mul_one]
 
 private lemma reflection_left (χ : DirichletCharacter ℂ 4) (t : ℝ) :
     ‖reflection χ (line (-(1 / 2)) t)‖ =
       (4 / Real.pi) * ‖χ.rootNumber‖ * ‖line (1 / 4) (t / 2)‖ := by
-  rw [reflection_norm, arch_norm, arch_norm]
-  norm_num only [show (1 / 2 - -(1 / 2) : ℝ) = 1 by norm_num, Real.rpow_one,
-    show (-(1 - -(1 / 2) + 1) / 2 : ℝ) = -(5 / 4) by norm_num,
-    show (-( -(1 / 2) + 1) / 2 : ℝ) = -(1 / 4) by norm_num,
-    show ((1 - -(1 / 2) + 1) / 2 : ℝ) = 5 / 4 by norm_num,
-    show ((-(1 / 2) + 1) / 2 : ℝ) = 1 / 4 by norm_num]
-  rw [neg_div, norm_Gamma_line_neg, gamma_step_norm]
-  have hG : ‖Gamma (line (1 / 4) (t / 2))‖ ≠ 0 :=
-    norm_ne_zero_iff.mpr (Gamma_ne_zero_of_re_pos (by rw [line_re]; norm_num))
-  rw [show (-(5 / 4) : ℝ) = -(1 / 4) - 1 by norm_num,
-    Real.rpow_sub Real.pi_pos, Real.rpow_one]
-  field_simp
+  rw [reflection_norm, arch_norm_neg, show (1 - -(1 / 2) : ℝ) = 3 / 2 by norm_num, arch_ratio,
+    show (1 / 2 - -(1 / 2) : ℝ) = 1 by norm_num, Real.rpow_one]
+  ring
 
 private lemma reflection_right (χ : DirichletCharacter ℂ 4) (t : ℝ) :
     ‖reflection χ (line (3 / 2) t)‖ =
       (Real.pi / 4) * ‖χ.rootNumber‖ / ‖line (1 / 4) (t / 2)‖ := by
-  rw [reflection_norm, arch_norm, arch_norm]
-  norm_num only [show (1 / 2 - 3 / 2 : ℝ) = -1 by norm_num, Real.rpow_neg_one,
-    show (-(1 - 3 / 2 + 1) / 2 : ℝ) = -(1 / 4) by norm_num,
-    show (-(3 / 2 + 1) / 2 : ℝ) = -(5 / 4) by norm_num,
-    show ((1 - 3 / 2 + 1) / 2 : ℝ) = 1 / 4 by norm_num,
-    show ((3 / 2 + 1) / 2 : ℝ) = 5 / 4 by norm_num]
-  rw [neg_div, norm_Gamma_line_neg, gamma_step_norm]
-  have hG : ‖Gamma (line (1 / 4) (t / 2))‖ ≠ 0 :=
-    norm_ne_zero_iff.mpr (Gamma_ne_zero_of_re_pos (by rw [line_re]; norm_num))
-  have ht : ‖line (1 / 4) (t / 2)‖ ≠ 0 := by
-    have h := abs_re_le_norm (line (1 / 4) (t / 2))
-    rw [line_re] at h
-    norm_num at h
-    exact (lt_of_lt_of_le (by norm_num) h).ne'
-  rw [show (-(5 / 4) : ℝ) = -(1 / 4) - 1 by norm_num,
-    Real.rpow_sub Real.pi_pos, Real.rpow_one]
-  field_simp
+  have h := congrArg Inv.inv (arch_ratio t)
+  rw [inv_div, inv_div] at h
+  rw [reflection_norm, arch_norm_neg, show (1 - 3 / 2 : ℝ) = -(1 / 2) by norm_num, h,
+    show (1 / 2 - 3 / 2 : ℝ) = -1 by norm_num, Real.rpow_neg_one]
+  ring
 
 -- The Gaussian controls growth at infinity. The quadratic factor offsets the denominator
 -- in the squared reflection factor on the right edge, even when the height is small.
@@ -744,6 +700,14 @@ private lemma weight_center_lower {X t : ℝ} (hX : 1 ≤ X)
   rw [div_eq_mul_inv, mul_comm]
   exact mul_le_mul (by simpa using hh) hE (by positivity) (by positivity)
 
+private lemma scaled_strip_bounds {σ X : ℝ} (hX : 1 ≤ X) (h1 : -(1 / 2) ≤ σ) (h2 : σ ≤ 3 / 2) :
+    (σ / X) ^ 2 ≤ 9 / 4 ∧ (σ + 1) ^ 2 / X ^ 2 ≤ 7 := by
+  have hX2 : 1 ≤ X ^ 2 := one_le_pow₀ hX
+  rw [div_pow, div_le_iff₀ (by positivity), div_le_iff₀ (by positivity)]
+  constructor
+  · nlinarith [mul_nonneg (by linarith : 0 ≤ 3 / 2 - σ) (by linarith : 0 ≤ 3 / 2 + σ)]
+  · linarith [pow_le_pow_left₀ (by linarith : 0 ≤ σ + 1) (by linarith : σ + 1 ≤ 5 / 2) 2]
+
 private lemma weight_boundary (χ : DirichletCharacter ℂ 4) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ X : ℝ, 1 ≤ X → ∀ t : ℝ,
       (‖weight X (line (- (1 / 2)) t)‖ ≤ D / X ∧
@@ -778,26 +742,16 @@ private lemma weight_boundary (χ : DirichletCharacter ℂ 4) :
     (mul_le_mul_of_nonneg_right (by nlinarith) (by positivity : 0 ≤ E)).trans huC
   have hE : E ≤ C := (le_mul_of_one_le_left (by positivity : 0 ≤ E) hu).trans huE
   have hExp {σ : ℝ} (h1 : -(1 / 2) ≤ σ) (h2 : σ ≤ 3 / 2) :
-      Real.exp ((σ / X) ^ 2 - (t / X) ^ 2) ≤ E := by
-    apply Real.exp_le_exp.mpr
-    have habs : |σ / X| ≤ 3 / 2 := by
-      rw [abs_div, abs_of_pos hX', div_le_iff₀ hX']
-      have : |σ| ≤ 3 / 2 := abs_le.mpr ⟨by linarith, h2⟩
-      nlinarith
-    have hh := pow_le_pow_left₀ (abs_nonneg _) habs 2
-    rw [sq_abs] at hh
-    change (σ / X) ^ 2 - (t / X) ^ 2 ≤ 9 / 4 - (t / X) ^ 2
-    linarith
-  have hpoly {σ : ℝ} (h1 : -(1 / 2) ≤ σ) (h2 : σ ≤ 3 / 2) :
-      ((σ + 1) ^ 2 + t ^ 2) / X ^ 2 ≤ 7 * u := by
-    have h0 : 0 ≤ σ + 1 := by linarith
-    have hσ : σ + 1 ≤ 5 / 2 := by linarith
-    have hsq := pow_le_pow_left₀ h0 hσ 2
-    have hX2 : 1 ≤ X ^ 2 := by nlinarith
-    have hh : (σ + 1) ^ 2 / X ^ 2 ≤ 7 := (div_le_iff₀ (by positivity)).mpr (by linarith)
+      Real.exp ((σ / X) ^ 2 - (t / X) ^ 2) ≤ E :=
+    Real.exp_le_exp.mpr (sub_le_sub (scaled_strip_bounds hX h1 h2).1 le_rfl)
+  have hW {σ : ℝ} (h1 : -(1 / 2) ≤ σ) (h2 : σ ≤ 3 / 2) :
+      ‖weight X (line σ t)‖ ≤ X ^ (σ - 1 / 2) * (7 * u) * E := by
+    rw [weight_norm hX']
+    refine mul_le_mul (mul_le_mul_of_nonneg_left ?_ (by positivity)) (hExp h1 h2)
+      (by positivity) (by positivity)
     rw [add_div, ← div_pow t X 2]
     dsimp [u]
-    nlinarith [sq_nonneg (t / X)]
+    linarith [(scaled_strip_bounds hX h1 h2).2, sq_nonneg (t / X)]
   have hq : ‖line (1 / 4) (t / 2)‖ ^ 2 ≤ X ^ 2 * u := by
     rw [norm_line_sq]
     have he : X ^ 2 * u = X ^ 2 + t ^ 2 := by dsimp [u]; field_simp
@@ -807,19 +761,10 @@ private lemma weight_boundary (χ : DirichletCharacter ℂ 4) :
     rw [norm_line_sq]
     nlinarith [sq_nonneg t]
   have hq0 : 0 < ‖line (1 / 4) (t / 2)‖ ^ 2 := by rw [norm_line_sq]; positivity
-  have hWL : ‖weight X (line (-(1 / 2)) t)‖ ≤ (1 / X) * (7 * u) * E := by
-    rw [weight_norm hX', show (-(1 / 2) - 1 / 2 : ℝ) = -1 by norm_num, Real.rpow_neg_one,
-      ← one_div X]
-    apply mul_le_mul _ (hExp (σ := -(1 / 2)) (by norm_num) (by norm_num))
-      (by positivity) (by positivity)
-    exact mul_le_mul_of_nonneg_left (hpoly (σ := -(1 / 2)) (by norm_num) (by norm_num))
-      (by positivity)
-  have hWR : ‖weight X (line (3 / 2) t)‖ ≤ X * (7 * u) * E := by
-    rw [weight_norm hX', show (3 / 2 - 1 / 2 : ℝ) = 1 by norm_num, Real.rpow_one]
-    apply mul_le_mul _ (hExp (σ := 3 / 2) (by norm_num) (by norm_num))
-      (by positivity) (by positivity)
-    exact mul_le_mul_of_nonneg_left (hpoly (σ := 3 / 2) (by norm_num) (by norm_num))
-      (by positivity)
+  have hWL := hW (σ := -(1 / 2)) (by norm_num) (by norm_num)
+  have hWR := hW (σ := 3 / 2) (by norm_num) (by norm_num)
+  rw [show (-(1 / 2) - 1 / 2 : ℝ) = -1 by norm_num, Real.rpow_neg_one, ← one_div X] at hWL
+  rw [show (3 / 2 - 1 / 2 : ℝ) = 1 by norm_num, Real.rpow_one] at hWR
   have hDl : 7 * C ≤ D := by dsimp [D]; nlinarith
   have hDl' : 7 * KL * C ≤ D := by dsimp [D]; nlinarith
   have hDr' : 100 * KR * C ≤ D := by dsimp [D]; nlinarith
@@ -905,6 +850,11 @@ private lemma mellin_norm_le {f : ℝ → ℂ} {a b : ℝ}
   exact (norm_integral_le_integral_norm _).trans
     (setIntegral_mono_on hi ((hG a ha).add (hG b hb)) measurableSet_Ioi hp)
 
+private lemma gamma_strip {s : ℂ} (h1 : -(1 / 2) ≤ s.re) (h2 : s.re ≤ 3 / 2) :
+    1 / 4 ≤ ((s + 1) / 2).re ∧ ((s + 1) / 2).re ≤ 5 / 4 := by
+  simp [div_ofNat_re]
+  constructor <;> linarith
+
 private lemma arch_bounds :
     ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧
       (∀ s : ℂ, -(1 / 2) ≤ s.re → s.re ≤ 3 / 2 → ‖arch s‖ ≤ A) ∧
@@ -919,8 +869,7 @@ private lemma arch_bounds :
   let P := Real.exp (|Real.log Real.pi| * (5 / 4))
   refine ⟨P * G, P * |B|, by positivity, by positivity, ?_, ?_⟩
   · intro s h1 h2
-    have ha : (1 / 4 : ℝ) ≤ ((s + 1) / 2).re := by simp [div_ofNat_re]; linarith
-    have hb : ((s + 1) / 2).re ≤ (5 / 4 : ℝ) := by simp [div_ofNat_re]; linarith
+    obtain ⟨ha, hb⟩ := gamma_strip h1 h2
     rw [arch, Complex.Gammaℝ_def, norm_mul, Complex.Gamma_eq_integral (by linarith),
       Complex.GammaIntegral_eq_mellin]
     gcongr
@@ -929,8 +878,7 @@ private lemma arch_bounds :
         exact hb)
     · exact hGb _ ha hb
   · intro s h1 h2 ht
-    have ha : (1 / 4 : ℝ) ≤ ((s + 1) / 2).re := by simp [div_ofNat_re]; linarith
-    have hb : ((s + 1) / 2).re ≤ (5 / 4 : ℝ) := by simp [div_ofNat_re]; linarith
+    obtain ⟨ha, hb⟩ := gamma_strip h1 h2
     have him : |((s + 1) / 2).im| = |s.im| / 2 := by simp [div_ofNat_im, abs_div]
     have hG' := hB ((s + 1) / 2) ha hb (by rw [him]; linarith)
     rw [him, ← mul_div_assoc] at hG'
@@ -952,8 +900,7 @@ private lemma hurwitz_odd_bounded (a : UnitAddCircle) :
   obtain ⟨C, hC, hCb⟩ := mellin_norm_le (hc (1 / 4)) (hc (5 / 4))
   refine ⟨(C + ‖P.f₀‖ + ‖P.ε‖ * ‖P.g₀‖) / 2, by positivity, fun s h1 h2 ht => ?_⟩
   let w : ℂ := (s + 1) / 2
-  have hw1 : (1 / 4 : ℝ) ≤ w.re := by dsimp [w]; simp [div_ofNat_re]; linarith
-  have hw2 : w.re ≤ (5 / 4 : ℝ) := by dsimp [w]; simp [div_ofNat_re]; linarith
+  obtain ⟨hw1, hw2⟩ := gamma_strip h1 h2
   have hwim : 1 ≤ |w.im| := by dsimp [w]; simp [div_ofNat_im, abs_div]; linarith
   have hwa := hwim.trans (abs_im_le_norm w)
   have hwb : 1 ≤ ‖(P.k : ℂ) - w‖ := hwim.trans (by
@@ -973,9 +920,7 @@ private lemma hurwitz_odd_bounded (a : UnitAddCircle) :
 private lemma completed_bounded {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℂ, -(1 / 2) ≤ s.re → s.re ≤ 3 / 2 → 2 ≤ |s.im| →
       ‖χ.completedLFunction s‖ ≤ C := by
-  have hOdd : Function.Odd (χ : ZMod 4 → ℂ) := by
-    intro a
-    rw [← neg_one_mul, map_mul, (show χ (-1) = -1 from odd_of_ne_one hχ), neg_one_mul]
+  have hOdd := (odd_of_ne_one hχ).to_fun
   choose C hC hCb using fun a : ZMod 4 => hurwitz_odd_bounded (ZMod.toAddCircle a)
   let M := Real.exp (|Real.log 4| * (3 / 2))
   refine ⟨M * ∑ j : ZMod 4, C j,
@@ -1079,9 +1024,7 @@ private lemma gaussian_bounded {F : ℂ → ℂ} (hF : ContinuousOn F openStrip)
   have hc : IsCompact rectangle := (isCompact_Icc.prod isCompact_Icc).image (by fun_prop)
   have hsub : rectangle ⊆ openStrip := by
     rintro _ ⟨⟨a, b⟩, ⟨ha, _⟩, rfl⟩
-    change -1 < (line a b).re ∧ (line a b).re < 2
-    rw [line_re]
-    constructor <;> linarith [ha.1, ha.2]
+    exact line_mem_openStrip ha b
   obtain ⟨C₀, hC₀⟩ := hc.exists_bound_of_continuousOn
     (((differentiable_weight hX0).continuous.continuousOn.mul hF).mono hsub)
   obtain ⟨A, B, hA, hB, hg⟩ := hg
@@ -1091,36 +1034,16 @@ private lemma gaussian_bounded {F : ℂ → ℂ} (hF : ContinuousOn F openStrip)
   by_cases ht : |s.im| ≤ 2
   · exact (hC₀ s ⟨(s.re, s.im), ⟨⟨h1, h2⟩, abs_le.mp ht⟩, hs⟩).trans (le_max_left _ _)
   · refine le_trans ?_ (le_max_right _ _)
-    have h₁ : X ^ (s.re - 1 / 2) ≤ X := by
-      calc
-        _ ≤ X ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hX (by linarith)
-        _ = _ := Real.rpow_one X
+    have h₁ : X ^ (s.re - 1 / 2) ≤ X := Real.rpow_le_self_of_one_le hX (by linarith)
+    obtain ⟨h₃, hp⟩ := scaled_strip_bounds hX h1 h2
     have h₂ : ((s.re + 1) ^ 2 + s.im ^ 2) / X ^ 2 ≤
         7 * Real.exp ((s.im / X) ^ 2 / 2) := by
-      have H : (s.re + 1) ^ 2 ≤ (5 / 2 : ℝ) ^ 2 :=
-        pow_le_pow_left₀ (by linarith) (by linarith) 2
-      have hX2 : 1 ≤ X ^ 2 := by nlinarith
-      have hp : (s.re + 1) ^ 2 / X ^ 2 ≤ 7 :=
-        (div_le_iff₀ (by positivity)).2 (by linarith)
       rw [add_div, ← div_pow s.im X 2]
       linarith [Real.add_one_le_exp ((s.im / X) ^ 2 / 2), sq_nonneg (s.im / X)]
-    have h₃ : (s.re / X) ^ 2 ≤ (9 / 4 : ℝ) := by
-      have ha : |s.re / X| ≤ 3 / 2 := by
-        rw [abs_div, abs_of_pos hX0, div_le_iff₀ hX0]
-        have : |s.re| ≤ 3 / 2 := abs_le.mpr ⟨by linarith, h2⟩
-        nlinarith
-      have hsq := pow_le_pow_left₀ (abs_nonneg _) ha 2
-      rw [sq_abs] at hsq
-      norm_num at hsq
-      linarith
-    have him : s.im / X = (|s.im| / X) ∨ s.im / X = -(|s.im| / X) := by
-      rcases le_total 0 s.im with h | h
-      · exact .inl (by rw [abs_of_nonneg h])
-      · exact .inr (by rw [abs_of_nonpos h]; ring)
     have hc : B * |s.im| - (s.im / X) ^ 2 / 2 ≤ (B * X) ^ 2 / 2 := by
       have he : (B * X) * (|s.im| / X) = B * |s.im| := by field_simp
-      rcases him with h | h <;> rw [h] <;>
-        nlinarith only [he, sq_nonneg ((B * X) - (|s.im| / X))]
+      rw [div_pow, ← sq_abs s.im, ← div_pow]
+      nlinarith only [he, sq_nonneg ((B * X) - (|s.im| / X))]
     rw [norm_mul, ← hs, weight_norm hX0, hs]
     calc
       _ ≤ (X * (7 * Real.exp ((s.im / X) ^ 2 / 2)) *
@@ -1178,6 +1101,12 @@ private lemma short_moment {δ : ℝ} (hδ : 0 < δ) (χ : DirichletCharacter �
   rw [Real.rpow_add hN', Real.rpow_one]
   ring
 
+private lemma moment_comp_neg {f : ℝ → ℂ} {X C : ℝ}
+    (h : ∀ {a b : ℝ}, a ≤ b → b - a ≤ X → (∫ t in a..b, ‖f t‖ ^ 2) ≤ C)
+    {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) : (∫ t in a..b, ‖f (-t)‖ ^ 2) ≤ C := by
+  rw [intervalIntegral.integral_comp_neg (f := fun t => ‖f t‖ ^ 2)]
+  exact h (neg_le_neg hab) (by rwa [neg_sub_neg])
+
 private lemma moment_on_scale {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1)
     {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ N : ℕ, 0 < N →
@@ -1228,145 +1157,86 @@ private lemma moment_on_scale {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1)
     exact ((hLg.mul hLg).sub hPg).sub ((hJg.mul hJg).mul hQg)
   have hFb := gaussian_bounded hR.continuousOn hRg hX
   have hc₁ (σ : ℝ) : Continuous (line σ) := by unfold line; fun_prop
-  have hσin {σ : ℝ} (hσ : -(1 / 2) ≤ σ ∧ σ ≤ 3 / 2) (t : ℝ) :
-      line σ t ∈ openStrip := by
-    change -1 < (line σ t).re ∧ (line σ t).re < 2
-    rw [line_re]
-    constructor <;> linarith [hσ.1, hσ.2]
-  have hℓ {σ : ℝ} (hσ : -(1 / 2) ≤ σ ∧ σ ≤ 3 / 2) {G : ℂ → ℂ}
-      (hG : ContinuousOn G openStrip) : Continuous (fun t => G (line σ t)) :=
-    hG.comp_continuous (hc₁ σ) (hσin hσ)
   have hcontF {σ : ℝ} (hσ : -(1 / 2) ≤ σ ∧ σ ≤ 3 / 2) :
-      Continuous (fun t => F (line σ t)) := hℓ hσ hF.continuousOn
+      Continuous (fun t => F (line σ t)) := continuous_on_line hσ hF.continuousOn
   have hcontR {σ : ℝ} (hσ : -(1 / 2) ≤ σ ∧ σ ≤ 3 / 2) :
-      Continuous (fun t => R (line σ t)) := hℓ hσ hR.continuousOn
-  have hJL : Continuous (fun t => J (line (-(1 / 2)) t)) :=
-    hℓ (by norm_num) hJ.continuousOn
-  have hJR : Continuous (fun t => J (line (3 / 2) t)) :=
-    hℓ (by norm_num) hJ.continuousOn
+      Continuous (fun t => R (line σ t)) := continuous_on_line hσ hR.continuousOn
   have hJC : Continuous (fun t => J (line (1 / 2) t)) :=
-    hℓ (by norm_num) hJ.continuousOn
-  have hW (σ : ℝ) : Continuous (fun t => weight X (line σ t)) :=
-    (differentiable_weight hX0).continuous.comp (hc₁ σ)
+    continuous_on_line (by norm_num) hJ.continuousOn
   have hz : X ^ (δ - 1) = Z / X ^ 2 := by
     dsimp only [Z]
     rw [← Real.rpow_two, ← Real.rpow_sub hX0]
     congr 1
     ring
-  have ht₁ {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) :
-      (∫ t in a..b, ‖L (line (3 / 2) t) ^ 2 - P (line (3 / 2) t)‖ ^ 2) ≤ K * Z / X ^ 2 := by
-    refine (htail χ N hN a b hab hlen).trans_eq ?_
+  have ht (ψ : DirichletCharacter ℂ 4) {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) :
+      (∫ t in a..b, ‖ψ.LFunction (line (3 / 2) t) ^ 2 -
+        polynomial 0 N (coefficient ψ) (line (3 / 2) t)‖ ^ 2) ≤ K * Z / X ^ 2 := by
+    refine (htail ψ N hN a b hab hlen).trans_eq ?_
     change K * X ^ (δ - 1) = _
-    rw [hz]
-    ring
-  have ht₂ {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) :
-      (∫ t in a..b, ‖L' (line (3 / 2) (-t)) ^ 2 - Q (line (3 / 2) (-t))‖ ^ 2) ≤ K * Z / X ^ 2 := by
-    rw [intervalIntegral.integral_comp_neg
-      (f := fun t => ‖L' (line (3 / 2) t) ^ 2 - Q (line (3 / 2) t)‖ ^ 2)]
-    refine (htail χ⁻¹ N hN (-b) (-a) (by linarith) (by linarith)).trans_eq ?_
-    change K * X ^ (δ - 1) = _
-    rw [hz]
-    ring
-  have hp₁ {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) :
-      (∫ t in a..b, ‖P (line (-(1 / 2)) t)‖ ^ 2) ≤ U * X ^ 2 * Z := by
-    refine (short_moment hδ χ hN (.inl rfl) hab hlen).trans_eq ?_
+    rw [hz, mul_div_assoc]
+  have hpLeft (ψ : DirichletCharacter ℂ 4) {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) :
+      (∫ t in a..b, ‖polynomial 0 N (coefficient ψ) (line (-(1 / 2)) t)‖ ^ 2) ≤ U * X ^ 2 * Z := by
+    refine (short_moment hδ ψ hN (.inl rfl) hab hlen).trans_eq ?_
     norm_num [U, Z, X, Real.rpow_two]
     ring
-  have hp₂ {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) :
-      (∫ t in a..b, ‖Q (line (-(1 / 2)) (-t))‖ ^ 2) ≤ U * X ^ 2 * Z := by
-    rw [intervalIntegral.integral_comp_neg (f := fun t => ‖Q (line (-(1 / 2)) t)‖ ^ 2)]
-    refine (short_moment hδ χ⁻¹ hN (.inl rfl) (a := -b) (b := -a) (by linarith)
-      (by linarith)).trans_eq ?_
-    norm_num [U, Z, X, Real.rpow_two]
-    ring
-  have hp₃ {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) :
-      (∫ t in a..b, ‖P (line (1 / 2) t)‖ ^ 2) ≤ U * Z := by
-    simpa [U, Z, X] using short_moment hδ χ hN (.inr rfl) hab hlen
-  have hp₄ {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) :
-      (∫ t in a..b, ‖Q (line (1 / 2) (-t))‖ ^ 2) ≤ U * Z := by
-    rw [intervalIntegral.integral_comp_neg (f := fun t => ‖Q (line (1 / 2) t)‖ ^ 2)]
-    simpa [U, Z, X] using
-      short_moment hδ χ⁻¹ hN (.inr rfl) (a := -b) (b := -a) (by linarith) (by linarith)
-  -- On the left edge the functional equation writes F as a weighted reflected tail
-  -- minus a weighted polynomial. The weights contribute factors X and 1/X respectively.
-  have hb₁ {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) :
-      (∫ t in a..b, ‖F (line (-(1 / 2)) t)‖ ^ 2) ≤ B * Z := by
-    let ℓ := line (-(1 / 2))
-    let p (t : ℝ) := P (ℓ t)
-    let q (t : ℝ) := L' (line (3 / 2) (-t)) ^ 2 - Q (line (3 / 2) (-t))
-    let f (t : ℝ) := weight X (ℓ t) * p t
-    let g (t : ℝ) := (weight X (ℓ t) * J (ℓ t) ^ 2) * q t
-    have hp : Continuous p := hP.continuous.comp (hc₁ _)
-    have hq : Continuous q :=
-      ((hL'.continuous.comp ((hc₁ _).comp continuous_neg)).pow 2).sub
-        (hQ.continuous.comp ((hc₁ _).comp continuous_neg))
-    have hf : Continuous f := (hW _).mul hp
-    have hg : Continuous g := ((hW _).mul (hJL.pow 2)).mul hq
-    have hfs := moment_le_of_norm_le hf hp hab (D := D / X) (fun t _ => by
-      dsimp [f]
-      rw [norm_mul]
-      exact mul_le_mul_of_nonneg_right (hweight X hX t).1.1 (norm_nonneg _))
-    have hgs := moment_le_of_norm_le hg hq hab (D := D * X) (fun t _ => by
-      dsimp [g]
-      rw [norm_mul, norm_mul, norm_pow]
-      exact mul_le_mul_of_nonneg_right (hweight X hX t).1.2 (norm_nonneg _))
-    have hnorm (t : ℝ) : ‖F (ℓ t)‖ ≤ ‖f t‖ + ‖g t‖ := by
-      have hEq : F (ℓ t) = g t - f t := by
-        dsimp [F, R, f, g, p, q, L, L', J]
-        rw [reflection_eq hχ (hσin (by norm_num : -(1 / 2 : ℝ) ≤ -(1 / 2) ∧
-          -(1 / 2 : ℝ) ≤ 3 / 2) t), reflect_line]
-        norm_num only [show (1 - -(1 / 2) : ℝ) = 3 / 2 by norm_num]
-        ring
-      rw [hEq, add_comm]
-      exact norm_sub_le _ _
-    refine (moment_le_two hf hg (hcontF (by norm_num)) hab (fun t _ => hnorm t)).trans ?_
-    have hp' := hfs.trans (mul_le_mul_of_nonneg_left (hp₁ hab hlen) (sq_nonneg _))
-    have hq' := hgs.trans (mul_le_mul_of_nonneg_left (ht₂ hab hlen) (sq_nonneg _))
-    refine (mul_le_mul_of_nonneg_left (add_le_add hp' hq') (by norm_num)).trans_eq ?_
-    dsimp [B]
-    field_simp
-    ring
-  -- On the right edge the tail comes from L² itself and the polynomial is reflected.
-  have hb₂ {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) :
-      (∫ t in a..b, ‖F (line (3 / 2) t)‖ ^ 2) ≤ B * Z := by
-    let ℓ := line (3 / 2)
-    let p (t : ℝ) := L (ℓ t) ^ 2 - P (ℓ t)
-    let q (t : ℝ) := Q (line (-(1 / 2)) (-t))
-    let f (t : ℝ) := weight X (ℓ t) * p t
-    let g (t : ℝ) := (weight X (ℓ t) * J (ℓ t) ^ 2) * q t
-    have hp : Continuous p := ((hL.continuous.comp (hc₁ _)).pow 2).sub (hP.continuous.comp (hc₁ _))
-    have hq : Continuous q := hQ.continuous.comp ((hc₁ _).comp continuous_neg)
-    have hf : Continuous f := (hW _).mul hp
-    have hg : Continuous g := ((hW _).mul (hJR.pow 2)).mul hq
-    have hfs := moment_le_of_norm_le hf hp hab (D := D * X) (fun t _ => by
-      dsimp [f]
-      rw [norm_mul]
-      exact mul_le_mul_of_nonneg_right (hweight X hX t).2.1 (norm_nonneg _))
-    have hgs := moment_le_of_norm_le hg hq hab (D := D / X) (fun t _ => by
-      dsimp [g]
-      rw [norm_mul, norm_mul, norm_pow]
-      exact mul_le_mul_of_nonneg_right (hweight X hX t).2.2 (norm_nonneg _))
-    have hnorm (t : ℝ) : ‖F (ℓ t)‖ ≤ ‖f t‖ + ‖g t‖ := by
-      have hEq : F (ℓ t) = f t - g t := by
-        dsimp [F, R, f, g, p, q]
-        rw [reflect_line]
-        norm_num only [show (1 - 3 / 2 : ℝ) = -(1 / 2) by norm_num]
-        ring
-      rw [hEq]
-      exact norm_sub_le _ _
-    refine (moment_le_two hf hg (hcontF (by norm_num)) hab (fun t _ => hnorm t)).trans ?_
-    have hp' := hfs.trans (mul_le_mul_of_nonneg_left (ht₁ hab hlen) (sq_nonneg _))
-    have hq' := hgs.trans (mul_le_mul_of_nonneg_left (hp₂ hab hlen) (sq_nonneg _))
-    refine (mul_le_mul_of_nonneg_left (add_le_add hp' hq') (by norm_num)).trans_eq ?_
-    dsimp [B]
-    field_simp
+  have hpCenter (ψ : DirichletCharacter ℂ 4) {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) :
+      (∫ t in a..b, ‖polynomial 0 N (coefficient ψ) (line (1 / 2) t)‖ ^ 2) ≤ U * Z := by
+    simpa [U, Z, X] using short_moment hδ ψ hN (.inr rfl) hab hlen
+  have hboundary {a b : ℝ} (hab : a ≤ b) (hlen : b - a ≤ X) (σ : ℝ)
+      (hσ : σ = -(1 / 2) ∨ σ = 3 / 2) : (∫ t in a..b, ‖F (line σ t)‖ ^ 2) ≤ B * Z := by
+    have hσ' : -(1 / 2) ≤ σ ∧ σ ≤ 3 / 2 := by rcases hσ with rfl | rfl <;> norm_num
+    -- On either edge, the weights offset the opposite powers of X in the two moments.
+    have edge {p q : ℝ → ℂ} (hp : Continuous p) (hq : Continuous q)
+        (htail : (∫ t in a..b, ‖p t‖ ^ 2) ≤ K * Z / X ^ 2)
+        (hpoly : (∫ t in a..b, ‖q t‖ ^ 2) ≤ U * X ^ 2 * Z)
+        (w v : ℝ → ℂ) (hw : ∀ t, ‖w t‖ ≤ D * X ∧ ‖v t‖ ≤ D / X)
+        (heq : ∀ t, F (line σ t) = w t * p t - v t * q t) :
+        (∫ t in a..b, ‖F (line σ t)‖ ^ 2) ≤ B * Z := by
+      have hw₀ : 0 ≤ D * X := by positivity
+      have hv₀ : 0 ≤ D / X := by positivity
+      have hm := moment_le_two (hp.const_smul (D * X)) (hq.const_smul (D / X))
+        (hcontF hσ') hab (fun t _ => by
+          simp only [heq, Pi.smul_apply, norm_smul, Real.norm_of_nonneg hw₀,
+            Real.norm_of_nonneg hv₀]
+          refine (norm_sub_le _ _).trans ?_
+          rw [norm_mul, norm_mul]
+          exact add_le_add (mul_le_mul_of_nonneg_right (hw t).1 (norm_nonneg _))
+            (mul_le_mul_of_nonneg_right (hw t).2 (norm_nonneg _)))
+      simp only [Pi.smul_apply, norm_smul, Real.norm_of_nonneg hw₀, Real.norm_of_nonneg hv₀,
+        mul_pow, intervalIntegral.integral_const_mul] at hm
+      refine hm.trans ((mul_le_mul_of_nonneg_left (add_le_add
+        (mul_le_mul_of_nonneg_left htail (by positivity))
+        (mul_le_mul_of_nonneg_left hpoly (by positivity))) (by norm_num)).trans_eq ?_)
+      dsimp [B]
+      field_simp
+    let W (t : ℝ) := weight X (line σ t)
+    let V (t : ℝ) := W t * J (line σ t) ^ 2
+    have hV (t : ℝ) : ‖V t‖ = ‖W t‖ * ‖J (line σ t)‖ ^ 2 := by simp only [V, norm_mul, norm_pow]
+    rcases hσ with rfl | rfl
+    · -- The functional equation reflects the tail on the left edge.
+      refine edge (((hL'.continuous.pow 2).sub hQ.continuous).comp
+        ((hc₁ (3 / 2)).comp continuous_neg)) (hP.continuous.comp (hc₁ (-(1 / 2))))
+        (moment_comp_neg (ht χ⁻¹) hab hlen) (hpLeft χ hab hlen) V W
+        (fun t => by rw [hV]; exact (hweight X hX t).1.symm) ?_
+      intro t
+      dsimp [F, R, V, W, L, L', J, Function.comp_def]
+      rw [reflection_eq hχ (line_mem_openStrip hσ' t), reflect_line,
+        show (1 - -(1 / 2) : ℝ) = 3 / 2 by norm_num]
+      ring
+    · -- On the right edge the polynomial is reflected instead.
+      refine edge (((hL.continuous.pow 2).sub hP.continuous).comp (hc₁ (3 / 2)))
+        (hQ.continuous.comp ((hc₁ (-(1 / 2))).comp continuous_neg))
+        (ht χ hab hlen) (moment_comp_neg (hpLeft χ⁻¹) hab hlen) W V
+        (fun t => by rw [hV]; exact (hweight X hX t).2) ?_
+      intro t
+      dsimp [F, R, V, W, Function.comp_def]
+      rw [reflect_line, show (1 - 3 / 2 : ℝ) = -(1 / 2) by norm_num]
+      ring
   have hhalf : X / 2 ≤ X := by linarith
   have hshort : X - X / 2 ≤ X := by linarith
   -- Interpolate on the strip, remove the weight on [X/2, X], then add back both polynomials.
-  have hmiddle := integral_norm_sq_middle hF hhalf hFb (B := B * Z) (by
-    rintro σ (rfl | rfl) v
-    · exact hb₁ (by linarith) (by linarith)
-    · exact hb₂ (by linarith) (by linarith))
+  have hmiddle := integral_norm_sq_middle hF hhalf hFb (B := B * Z)
+    (fun σ hσ v => hboundary (by linarith) (by linarith) σ hσ)
   let ℓ := line (1 / 2)
   let p (t : ℝ) := P (ℓ t)
   let q (t : ℝ) := Q (ℓ (-t))
@@ -1377,8 +1247,8 @@ private lemma moment_on_scale {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1)
   have hpq := moment_le_two hp hg (hp.add hg) hhalf (fun t _ => norm_add_le _ _)
   have hgb := moment_le_of_norm_le hg hq hhalf (D := ‖χ.rootNumber‖ ^ 2)
     (fun t _ => by dsimp [g, ℓ]; rw [norm_mul, norm_pow, reflection_center])
-  have hpb := hp₃ hhalf hshort
-  have hqb := hp₄ hhalf hshort
+  have hpb := hpCenter χ hhalf hshort
+  have hqb := moment_comp_neg (hpCenter χ⁻¹) hhalf hshort
   have hg' := hgb.trans (mul_le_mul_of_nonneg_left hqb (sq_nonneg _))
   have hPG := hpq.trans (mul_le_mul_of_nonneg_left (add_le_add hpb hg') (by norm_num))
   have hR' := moment_le_of_norm_le
@@ -1435,30 +1305,18 @@ private lemma moment_global {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1)
         (hc.intervalIntegrable _ ((2 : ℝ) ^ n)) (hc.intervalIntegrable _ _)]
       have hscale : 2 * ((2 : ℝ) ^ n) ^ (1 + δ) ≤ ((2 : ℝ) ^ (n + 1)) ^ (1 + δ) := by
         rw [pow_succ, Real.mul_rpow (by positivity) (by norm_num : 0 ≤ (2 : ℝ))]
-        have hbase : (2 : ℝ) ≤ (2 : ℝ) ^ (1 + δ) := by
-          calc
-            _ = (2 : ℝ) ^ (1 : ℝ) := (Real.rpow_one _).symm
-            _ ≤ _ := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+        have hbase : (2 : ℝ) ≤ (2 : ℝ) ^ (1 + δ) :=
+          Real.self_le_rpow_of_one_le (by norm_num) (by linarith)
         rw [mul_comm (2 : ℝ)]
         exact mul_le_mul_of_nonneg_left hbase (by positivity)
       nlinarith [mul_le_mul_of_nonneg_left hscale hA]
   refine ⟨2 * A * (2 : ℝ) ^ (1 + δ), fun T hT => ?_⟩
-  have hex : ∃ n : ℕ, T ≤ (2 : ℝ) ^ n := by
-    have htop := tendsto_pow_atTop_atTop_of_one_lt (by norm_num : 1 < (2 : ℝ))
-    exact ((htop.eventually_ge_atTop T).exists)
-  let n := Nat.find hex
-  have hn : T ≤ (2 : ℝ) ^ n := Nat.find_spec hex
-  have h2 : (2 : ℝ) ^ n ≤ 2 * T := by
-    cases hn' : n with
-    | zero => simp; linarith
-    | succ k =>
-      have hk : k < Nat.find hex := by change k < n; omega
-      have hh : ¬ T ≤ (2 : ℝ) ^ k := Nat.find_min hex hk
-      rw [pow_succ]
-      linarith
+  obtain ⟨k, hk, hn⟩ := exists_nat_pow_near hT (by norm_num : (1 : ℝ) < 2)
+  let n := k + 1
+  have h2 : (2 : ℝ) ^ n ≤ 2 * T := by rw [show n = k + 1 from rfl, pow_succ']; gcongr
   calc
     _ ≤ ∫ t in (1 : ℝ)..((2 : ℝ) ^ n), f t :=
-      intervalIntegral.integral_mono_interval le_rfl hT hn
+      intervalIntegral.integral_mono_interval le_rfl hT hn.le
         (Filter.Eventually.of_forall hf) (hc.intervalIntegrable _ _)
     _ ≤ 2 * A * ((2 : ℝ) ^ n) ^ (1 + δ) := hd n
     _ ≤ 2 * A * (2 * T) ^ (1 + δ) := by gcongr
