@@ -1,0 +1,39 @@
+name: Close landed pull requests
+
+# GitHub leaves a pull request open when its change lands on main as a new commit, or when main already had it.
+# scripts/landing/close_landed.py closes it, with a comment that says so. The list landed-prs.tsv beside it decides
+# which pull requests those are. Any value in the repository variable CLOSE_LANDED_STOP stops the job. Forks and re-runs
+# by hand always skip it.
+on:
+  schedule:
+    - cron: "11,26,41,56 * * * *" # Every 15 minutes, off the busy quarter hours and work-data.yml's minutes.
+
+permissions: {}
+
+jobs:
+  close:
+    name: close landed pull requests
+    if: github.repository == 'facebookresearch/atlas-lean' && github.run_attempt == 1 && vars.CLOSE_LANDED_STOP == ''
+    concurrency:
+      group: close-landed
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out the script and its list
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/landing/close_landed.py
+            /scripts/landing/landed-prs.tsv
+          sparse-checkout-cone-mode: false
+
+      - name: Close the pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/landing/close_landed.py

@@ -127,8 +127,10 @@ ask a maintainer to inspect the listed PRs.
 
 Moves `main` to the batch as a fast-forward or one merge (batch as second
 parent), keeping each PR's `Merge pull request #N from …` commit so GitHub
-marks it merged. Unmergeable history lands as `Squashes #N at <head>`, closing
-the PR with a note naming that commit.
+marks it merged. Unmergeable history lands as a new commit;
+[`close-landed.yml`](../../.github/workflows/close-landed.yml) closes the PR
+with a note naming that commit. It also closes PRs whose content `main` already
+had.
 
 ## Changes to `.github/`
 

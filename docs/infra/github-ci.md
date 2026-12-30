@@ -67,6 +67,7 @@ or action-required run gives no passing result.
 | `public-references.yml` (leak check: advisory on PRs, required in merge groups) | on a new head or a title or body edit; nothing once closed | no | yes | no |
 | `actionlint.yml` (workflow lint, advisory) | when `.github/` changes | no | no | by hand |
 | `work-data.yml` | no | yes, once its build passes: publishes the job list | no | every 15 minutes, and by hand: publishes the in-progress list ([Work in progress](work-in-progress.md)) |
+| `close-landed.yml` | no | no | no | every 15 minutes: closes PRs that landed as a new commit, or whose content `main` already had ([The push](merging.md#the-push)) |
 | `website.yml` | no | no | no | by hand: publishes `web/` from a data bundle |
 | `bump-pinned-release.yml` | no | no | no | weekly: opens a bump PR once every pinned library has tagged one final release |
 | `bump-cache.yml` | no | no | no | by hand: compiles a bump ahead of time, on a 64-core runner |

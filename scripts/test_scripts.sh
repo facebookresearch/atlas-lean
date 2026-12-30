@@ -1277,6 +1277,7 @@ if [[ "$tool_tests" == run ]]; then
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_bump_cache_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_heavy_modules.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_close_landed.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_graph_folder.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_fragments.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_control_board.py -v
