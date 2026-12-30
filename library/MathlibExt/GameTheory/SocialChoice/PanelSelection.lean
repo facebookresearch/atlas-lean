@@ -155,7 +155,17 @@ version read: the Supplementary Information file of the published article). -/
 def IsProbabilityAllocation (I : PanelInstance Person Feature) (p : Person → ℝ) : Prop :=
   ∃ D : PMF I.Panel, ∀ i, selectionProbability D i = p i
 
--- The probability allocation of the selection algorithm `A` on the instance `I`.
+/-- **Probability allocation of a selection algorithm.** For a selection algorithm $A$ and a panel
+selection instance $I$, the probability allocation of $A$ on $I$ is the probability allocation of
+$I$ realized by the distribution $A(I)$ on the panels of $I$: it gives each person $i$ of the pool
+the probability that a panel drawn from $A(I)$ contains $i$.
+
+Source: as defined on the repository page `is-probability-allocation.md` in the folder
+`panel-selection-by-sortition/` of
+`graph/roadmap/GameTheory/social-choice/computational-social-choice/`, which credits
+[B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, *Fair algorithms for selecting
+citizens' assemblies*][flanigan2021fair] ("Algorithmic framework", "Definitions", and
+Supplementary Information, §2) (not read; unverified). -/
 noncomputable def SelectionAlgorithm.allocation (A : SelectionAlgorithm Person Feature)
     (I : PanelInstance Person Feature) : {p : Person → ℝ // IsProbabilityAllocation I p} :=
   ⟨fun i => selectionProbability (A I) i, A I, fun _ => rfl⟩
