@@ -132,17 +132,9 @@ private theorem length_filter_range_eq (n t : ℕ) (g : ℕ → ℕ) :
     ((List.range n).filter (fun j => g j == t)).length =
       (univ.filter fun j : Fin n => g j = t).card := by
   rw [← List.toFinset_card_of_nodup (List.nodup_range.filter _), List.toFinset_filter,
-    List.toFinset_range]
-  symm
-  refine card_bij (fun j _ => j.val) ?_ ?_ ?_
-  · intro j hj
-    simp only [mem_filter, mem_univ, true_and] at hj
-    simp [hj]
-  · intro j _ j' _ h
-    exact Fin.ext h
-  · intro j hj
-    simp only [mem_filter, mem_range, beq_iff_eq] at hj
-    exact ⟨⟨j, hj.1⟩, by simp [hj.2], rfl⟩
+    List.toFinset_range, card_filter, card_filter]
+  simpa only [beq_iff_eq] using
+    (Fin.sum_univ_eq_sum_range (fun j => if g j = t then 1 else 0) n).symm
 
 private theorem sum_ite_range_eq (n t : ℕ) (g h : ℕ → ℕ) :
     (Finset.range n).sum (fun j => if g j = t then h j else 0) =
@@ -1038,57 +1030,25 @@ private theorem cnt_flatMap_range {β : Type} (n m : ℕ) (g : ℕ → ℕ → �
       sum_range_succ, List.flatMap_singleton, cnt_map_range]
 
 -- An injective family hits a value at most once.
-private theorem sum_ite_inj (m i : ℕ) (h : ℕ → ℕ)
-    (hinj : ∀ e e', e < m → e' < m → h e = h e' → e = e') :
-    (∑ e ∈ range m, if h e = i then 1 else 0) = if ∃ e < m, h e = i then 1 else 0 := by
-  split_ifs with hex
-  · obtain ⟨e₀, he₀, hh⟩ := hex
-    rw [sum_eq_single e₀]
-    · simp [hh]
-    · intro e he hne
-      rw [ite_eq_right]
-      intro hhe
-      exact hne (hinj e e₀ (mem_range.mp he) he₀ (hhe.trans hh.symm))
-    · intro h; exact absurd (mem_range.mpr he₀) h
-  · refine sum_eq_zero fun e he => ?_
-    rw [ite_eq_right]
-    intro hhe
-    exact hex ⟨e, mem_range.mp he, hhe⟩
-
-private theorem sum_sum_ite_inj (n m i : ℕ) (g : ℕ → ℕ → ℕ)
-    (hinj : ∀ v e v' e', v < n → e < m → v' < n → e' < m → g v e = g v' e' → v = v' ∧ e = e') :
-    (∑ v ∈ range n, ∑ e ∈ range m, if g v e = i then 1 else 0) =
-      if ∃ v < n, ∃ e < m, g v e = i then 1 else 0 := by
-  split_ifs with hex
-  · obtain ⟨v₀, hv₀, e₀, he₀, hg⟩ := hex
-    rw [sum_eq_single v₀]
-    · rw [sum_ite_inj m i (g v₀) fun e e' he he' h => (hinj v₀ e v₀ e' hv₀ he hv₀ he' h).2]
-      rw [ite_eq_left ⟨e₀, he₀, hg⟩]
-    · intro v hv hne
-      refine sum_eq_zero fun e he => ?_
-      rw [ite_eq_right]
-      intro hge
-      exact hne (hinj v e v₀ e₀ (mem_range.mp hv) (mem_range.mp he) hv₀ he₀ (hge.trans hg.symm)).1
-    · intro h; exact absurd (mem_range.mpr hv₀) h
-  · refine sum_eq_zero fun v hv => sum_eq_zero fun e he => ?_
-    rw [ite_eq_right]
-    intro hge
-    exact hex ⟨v, mem_range.mp hv, e, mem_range.mp he, hge⟩
-
 private theorem cnt_map_inj {α : Type} (m i : ℕ) (h : ℕ → α) (f : α → ℕ) (H : ℕ → ℕ)
     (hH : ∀ e, f (h e) = H e) (hinj : ∀ e e', e < m → e' < m → H e = H e' → e = e') :
     (((List.range m).map h).filter fun t => decide (f t = i)).length =
       if ∃ e < m, H e = i then 1 else 0 := by
-  rw [cnt_map_range, ← sum_ite_inj m i H hinj]
-  simp [hH]
+  rw [cnt_map_range]
+  simpa [hH, -sum_boole] using sum_ite_zero (range m) (fun e => H e = i) (fun e he e' he' h h' =>
+    hinj e e' (mem_range.mp he) (mem_range.mp he') (h.trans h'.symm)) 1
 
 private theorem cnt_flatMap_inj {α : Type} (n m i : ℕ) (g : ℕ → ℕ → α) (f : α → ℕ)
     (G : ℕ → ℕ → ℕ) (hG : ∀ v e, f (g v e) = G v e)
     (hinj : ∀ v e v' e', v < n → e < m → v' < n → e' < m → G v e = G v' e' → v = v' ∧ e = e') :
     ((((List.range n).flatMap fun v => (List.range m).map (g v))).filter
       fun t => decide (f t = i)).length = if ∃ v < n, ∃ e < m, G v e = i then 1 else 0 := by
-  rw [cnt_flatMap_range, ← sum_sum_ite_inj n m i G hinj]
-  simp [hG]
+  rw [cnt_flatMap_range, ← sum_product']
+  simpa [hG, and_assoc, -sum_boole] using sum_ite_zero (range n ×ˢ range m) (fun q => G q.1 q.2 = i)
+    (by
+      simp only [mem_product, mem_range]
+      exact fun q hq q' hq' h h' => Prod.ext_iff.2
+        (hinj _ _ _ _ hq.1 hq.2 hq'.1 hq'.2 (h.trans h'.symm))) 1
 
 -- Grid values `3 (e n + v) + c` and block values `3 n m + e (n + 1) + r`.
 private theorem grid_inj' {n v v' e e' c c' : ℕ} (hv : v < n) (hv' : v' < n) (hc : c < 3)
@@ -1427,15 +1387,6 @@ private theorem mult3 (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 ≤ n)
     · have : r₀ < n := by omega
       simp [h, this]
 
-private theorem succ_mod_inj {m e e' : ℕ} (he : e < m) (he' : e' < m)
-    (h : (e + 1) % m = (e' + 1) % m) : e = e' := by
-  rcases (show e + 1 < m ∨ e + 1 = m by omega) with h₁ | h₁ <;>
-    rcases (show e' + 1 < m ∨ e' + 1 = m by omega) with h₂ | h₂
-  · rw [Nat.mod_eq_of_lt h₁, Nat.mod_eq_of_lt h₂] at h; omega
-  · rw [Nat.mod_eq_of_lt h₁, h₂, Nat.mod_self] at h; omega
-  · rw [Nat.mod_eq_of_lt h₂, h₁, Nat.mod_self] at h; omega
-  · omega
-
 private theorem succ_mod_surj {m e₀ : ℕ} (he₀ : e₀ < m) : ∃ e < m, (e + 1) % m = e₀ := by
   rcases Nat.eq_zero_or_pos e₀ with rfl | h
   · exact ⟨m - 1, by omega, by rw [Nat.sub_add_cancel (by omega), Nat.mod_self]⟩
@@ -1536,7 +1487,8 @@ private theorem mult2 (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 ≤ n) (hm : 1 
     exact cnt_flatMap_inj n m i _ (fun t : ℕ × ℕ × ℕ => t.2.1)
       (fun v e => 3 * (((e + 1) % m) * n + v) + c) (fun v e => rfl)
       fun v e v' e' hv he hv' he' h =>
-        ⟨(grid_inj' hv hv' hc hc h).1, succ_mod_inj he he' (grid_inj' hv hv' hc hc h).2.1⟩
+        ⟨(grid_inj' hv hv' hc hc h).1, (Nat.ModEq.add_right_cancel' 1
+          (grid_inj' hv hv' hc hc h).2.1).eq_of_lt_of_lt he he'⟩
   have hport : ∀ c, ((portTriples n es c).filter fun t => decide (t.2.1 = i)).length =
       ∑ v ∈ range n, ∑ e ∈ range m,
         if 3 * n * m + e * (n + 1) + portR2 es c v e = i then 1 else 0 := fun c => by
