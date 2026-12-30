@@ -1,6 +1,8 @@
 # Conjunctive queries
 
-- [Answer multiplicity of a conjunctive query on a bag database](bag-answer-multiplicity.md)
+- [Contribution of a body assignment to the answer bag](contribution-of-a-body-assignment.md)
+- [Answer multiplicity of a conjunctive query on a bag database](output-multiplicity-on-a-bag-database.md)
+- [Answer multiplicity counts homomorphisms on databases without repeated facts](homomorphism-count-on-zero-one-inputs.md)
 - [Bag containment of conjunctive queries](bag-containment-of-conjunctive-queries.md)
 - [Bag equivalence of conjunctive queries](bag-equivalence-of-conjunctive-queries.md)
 - [Isomorphism of conjunctive queries with repeated atoms](isomorphism-of-conjunctive-queries-with-repetitions.md)

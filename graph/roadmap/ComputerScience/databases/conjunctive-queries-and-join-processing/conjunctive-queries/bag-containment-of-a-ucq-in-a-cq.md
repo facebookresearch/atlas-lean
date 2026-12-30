@@ -11,7 +11,7 @@ The restriction to non-trivial databases matters: on the one-element database in
 ## Depends on
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
-- [Answer multiplicity of a conjunctive query on a bag database](bag-answer-multiplicity.md), stated there for queries without constants; here the input fact multiplicities are zero and one, and assignments fix the constants.
+- [Answer multiplicity counts homomorphisms on databases without repeated facts](homomorphism-count-on-zero-one-inputs.md), stated for queries without constants. Here homomorphisms also fix the constants.
 - [Bag containment of conjunctive queries](bag-containment-of-conjunctive-queries.md), for the pointwise comparison of output multiplicities.
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

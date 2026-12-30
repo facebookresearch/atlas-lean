@@ -9,7 +9,7 @@ Let $Q$ and $Q'$ be conjunctive queries without constants and without inequaliti
 
 ## Proof depends on
 
-- [Answer multiplicity of a conjunctive query on a bag database](bag-answer-multiplicity.md)
+- [Answer multiplicity of a conjunctive query on a bag database](output-multiplicity-on-a-bag-database.md)
 - [Canon DB](conjunctive-queries-and-the-chandra-merlin-theor/canon-db.md), the canonical database of a query without constants
 - [A polynomial has at most as many roots as its degree](../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
 

@@ -11,7 +11,7 @@ for every such $D$ and every tuple $t$ of that arity. This quantifies over arbit
 ## Depends on
 
 - [CQ](conjunctive-queries-and-the-chandra-merlin-theor/cq.md), for conjunctive queries without constants
-- [Answer multiplicity of a conjunctive query on a bag database](bag-answer-multiplicity.md)
+- [Answer multiplicity of a conjunctive query on a bag database](output-multiplicity-on-a-bag-database.md)
 
 ## Proof depends on
 
