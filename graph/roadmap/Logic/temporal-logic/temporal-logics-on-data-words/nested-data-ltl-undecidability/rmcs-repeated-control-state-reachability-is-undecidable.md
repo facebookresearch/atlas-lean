@@ -9,6 +9,7 @@
 
 ## Proof depends on
 
+- [Operational semantics of reset multi-counter systems](operational-semantics-of-reset-multi-counter-systems.md), for item 1 below
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
@@ -18,7 +19,7 @@ Decker, Habermehl, Leucker and Thoma state the undecidability of repeated contro
 
 A good expansion establishes:
 
-1. Equivalence between the injection-based definition of [rMCS runs](reset-multi-counter-systems.md) starting with all counters at zero and standard operational counter semantics with increment, positive-guarded decrement, and reset-to-zero steps.
+1. Equivalence between the injection-based definition of [rMCS runs](reset-multi-counter-systems.md) starting with all counters at zero and standard operational counter semantics with increment, positive-guarded decrement, and reset-to-zero steps. This step now has a page, [Operational semantics of reset multi-counter systems](operational-semantics-of-reset-multi-counter-systems.md).
 2. A reduction from halting of deterministic two-counter machines started with zero counters ([Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)) to repeated control-state reachability in rMCS: either via Mayr's reduction to bounded-strongly-cyclic zero-initializing three-counter machines (Mayr 2003, Lemma 9, pp. 6-7), to existence of an infinite run from some initial capacity in strongly-cyclic input-bounded four-counter lossy counter machines under reset-lossiness (Section 2, p. 4; Theorem 10, pp. 7-8; Theorem 11, pp. 8-9), and simulation of reset-lossy steps by reset transitions (Section 5.3, Lemma 17, p. 14); or via Schnoebelen's budgeted-Minsky reduction for [Büchi acceptance of lossy counter machines](../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/buchi-acceptance-for-lossy-counter-machines-sigma01-complete.md) (Schnoebelen, RP 2010, Section 7.3, Proposition 7.3 and Corollary 7.4, pp. 16-17) combined with replacing zero tests by resets (Schnoebelen, MFCS 2010, Section 6.1, Lemma 6.1, p. 10).
 
 ## Sources
