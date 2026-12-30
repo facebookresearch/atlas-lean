@@ -88,7 +88,9 @@ private lemma trunc_zero (b : StdSimplex ℝ (Fin (k + 1))) : trunc l 0 b = b :=
   rw [trunc_apply]
   simp [factor]
 
-private lemma continuous_trunc :
+/-- For a standard simplex whose vertices have levels, the truncation of a point depends jointly
+continuously on the time and on the point. -/
+lemma continuous_trunc :
     Continuous fun p : I × StdSimplex ℝ (Fin (k + 1)) => trunc l p.1 p.2 := by
   rw [(StdSimplex.isEmbedding_toFun_comp_weights ℝ _).continuous_iff]
   refine continuous_pi fun i => ?_
@@ -260,7 +262,10 @@ at this point and lies over the path of truncations of its image. -/
 @[no_expose] def liftTrunc : C(toTop.obj F, C(I, toTop.obj F)) :=
   (L.exists_liftTrunc q).choose.hom
 
-private lemma liftTrunc_point {k : ℕ} (ξ : F _⦋k⦌) (c : StdSimplex ℝ (Fin (k + 1))) (t : I) :
+/-- The truncation homotopy of a Kan fibration `q` sends the point of a simplex `ξ` with barycentric
+coordinates `c` to the path of the images, under the connection of `q` over the image of `ξ`, of the
+pairs of the point `c` and its truncations. -/
+lemma liftTrunc_point {k : ℕ} (ξ : F _⦋k⦌) (c : StdSimplex ℝ (Fin (k + 1))) (t : I) :
     L.liftTrunc q (point ξ c) t = toTop.map (connAt q ξ) (ProductSimplex.pair k Δ[k]
       (⦋k⦌.toTopHomeo.symm c, trunc (L.lv (q.app _ ξ)) t c)) :=
   (L.exists_liftTrunc q).choose_spec ξ c t

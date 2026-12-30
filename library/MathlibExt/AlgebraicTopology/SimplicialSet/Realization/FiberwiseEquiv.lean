@@ -63,8 +63,9 @@ instance mono_toCofree (M : SSet.{u}) : Mono (toCofree M) := by
     rwa [Functor.map_id_apply, Functor.map_id_apply, Option.some_inj] at this
   exact NatTrans.mono_of_mono_app _
 
-/-- The constant section of the product with the cofree simplicial set. -/
-private def cofreeSection (N M : SSet.{u}) : N ⟶ N ⊗ cofree M :=
+/-- The section of the projection from the product of `N` with `cofree M` to `N` given by the added
+point. -/
+def cofreeSection (N M : SSet.{u}) : N ⟶ N ⊗ cofree M :=
   lift (𝟙 N) { app := fun k => ↾fun _ l _ => none }
 
 /-- The contraction of the product with the cofree simplicial set. -/
@@ -73,7 +74,8 @@ private def cofreeContraction (N M : SSet.{u}) : (N ⊗ cofree M) ⊗ Δ[1] ⟶ 
     { app := fun k => ↾fun x l α =>
         if (stdSimplex.objEquiv x.2).toOrderHom (α.toOrderHom 0) = 1 then x.1.2 l α else none }
 
-private lemma anodyne_cofreeSection (N M : SSet.{u}) : anodyneExtensions (cofreeSection N M) := by
+/-- The map `cofreeSection N M` is an anodyne extension. -/
+lemma anodyne_cofreeSection (N M : SSet.{u}) : anodyneExtensions (cofreeSection N M) := by
   refine anodyne_of_deformation _ (fst _ _) (cofreeContraction N M) (lift_fst _ _) ?_ 1 0 ?_ ?_
   · refine hom_ext_deg fun k x => ?_
     refine Prod.ext rfl (funext fun l => funext fun α => ?_)

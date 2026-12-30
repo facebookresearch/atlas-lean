@@ -34,7 +34,7 @@ variable {X Y : Scheme.{u}}
 
 /-- Let `f : Y ⟶ X` be an open immersion to a locally Noetherian scheme. The restriction along `f`
 of a sheaf of modules which is zero or finitely presented is zero or finitely presented. -/
-private theorem ZeroOrFP.restrict [IsLocallyNoetherian X] (f : Y ⟶ X) [IsOpenImmersion f]
+theorem ZeroOrFP.restrict [IsLocallyNoetherian X] (f : Y ⟶ X) [IsOpenImmersion f]
     {F : X.Modules} (hF : ZeroOrFP F) : ZeroOrFP (F.restrict f) := by
   have := isLocallyNoetherian_of_isOpenImmersion f
   refine Or.inr (isFinitePresentation_of_charts _ fun y => ?_)

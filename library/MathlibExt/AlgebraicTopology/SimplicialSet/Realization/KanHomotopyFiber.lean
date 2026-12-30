@@ -96,8 +96,12 @@ private lemma continuous_total (X₀ : Stage L q γ 0) : Continuous (total X₀)
         (continuous_clock.comp (continuous_snd.sub continuous_const)))).continuousOn
     exact this.congr fun p hp => total_eq X₀ i p.1 hp.1 hp.2
 
-/-- **Lifting truncated paths.** -/
-private theorem exists_pathLift (L : Levelling B) (q : F ⟶ B) [Fibration q]
+/-- **Lifting truncated paths.** Let `q` be a Kan fibration to a levelled simplicial set, `γ` a
+continuous family of paths in the realization of the base, and `x₀` a continuous family of points of
+the realization of the total space over the truncations at time one of the starting points of these
+paths. The truncations at time one of the points of these paths have a continuous family of lifts
+starting at `x₀`, and the lift is constant if the path is constant. -/
+theorem exists_pathLift (L : Levelling B) (q : F ⟶ B) [Fibration q]
     (γ : C(W, C(I, toTop.obj B)))
     (x₀ : C(W, toTop.obj F)) (h₀ : ∀ w, toTop.map q (x₀ w) = L.truncMap (γ w 0) 1) :
     ∃ H : C(W × I, toTop.obj F), (∀ w, H (w, 0) = x₀ w) ∧
