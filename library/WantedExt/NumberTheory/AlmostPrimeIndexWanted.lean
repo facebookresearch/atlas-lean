@@ -204,17 +204,6 @@ public theorem_wanted nth_almostPrimeIndexSet_pair_asymptotic {j k : ℕ} (hj : 
       =O[atTop] fun n : ℕ => n * Real.log n ^ 2 * ((j - 1).factorial * (k - 1).factorial) /
           Real.log (Real.log n) ^ (j + k - 2) / Real.log (Real.log n)
 
-/-- **Reciprocal sum of the primes of $k$-almost prime index.** For $k \ge 0$ let $N_{1k}$ be
-the set of primes $p_i$ (indexed from $p_1 = 2$) whose index $i$ is a $k$-almost prime, that is,
-has exactly $k$ prime factors counted with multiplicity. Then
-$\sum_{n \in N_{1k}} 1/n = 1 + O(e^{-k/2})$ as $k \to \infty$.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Theorem 7 (`integers-2024-A99-thm-7`). -/
-public theorem_wanted tsum_inv_primes_of_almostPrime_index_sub_one_isBigO :
-    (fun k : ℕ => (∑' n : almostPrimeIndexSet 1 [k], (1 : ℝ) / n) - 1)
-      =O[atTop] fun k : ℕ => Real.exp (-(k : ℝ) / 2)
-
 end
 
 end MetaMathlibExt

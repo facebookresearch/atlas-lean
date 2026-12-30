@@ -19,9 +19,9 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import MathlibExt.NumberTheory.PrimeCounting.LandauAlmostPrimeAsymptotic
-import MathlibExt.NumberTheory.PrimeCounting.AlmostPrimeUniformUpperBound
+public import MathlibExt.NumberTheory.PrimeCounting.AlmostPrimeUniformUpperBound
 import MathlibExt.NumberTheory.PrimeCounting.MertensSecondTheorem
 import MathlibExt.NumberTheory.PrimeCounting.PrimeReciprocalBounds
 import MathlibExt.NumberTheory.RobinKanekoLagariasExistsBoundMulProdSqLtExpEulerMascheroniMulLogLog
@@ -371,9 +371,21 @@ private lemma shell_sum_bound {f : ℕ → ℕ} (hf : Monotone f) {m : ℕ} (hm 
         Real.rpow_add hm']
       field_simp
 
-/-- Sum a finite selection of innermost indices by its dyadic shells. The counting estimate
-is uniform in the varying factor count; the growth threshold belongs to the two fixed indices. -/
-private lemma finite_sum_le {k m₀ : ℕ} (hk : 1 ≤ k) (hm₀ : m₀ ≤ k + 1)
+/-- **Reciprocal sum bound for a finite set of almost prime indices.**
+Let $k,m_0\in\mathbb N$ with $k\ge 1$ and $m_0\le k+1$. Let $f:\mathbb N\to\mathbb N$ be
+nondecreasing with $f(2^m)\ge 2^m(\log(2^m))^{15/8}$ for every integer $m\ge m_0$.
+Let $C>0$. Suppose that for every real $t\ge 1$, the number of positive integers at most
+$t$ with exactly $k+1$ prime factors counted with multiplicity is at most
+$C(k^4/2^k)t\log t$. For any finite set $S$ of positive integers with this factor count,
+
+$$
+\sum_{n\in S}\frac{1}{f(n)}\le
+\left(\frac{4(\log 2)Ck^4}{2^k}\right)^{4/5}
+(\log 2)^{-15/8}\sum_{m=1}^\infty m^{-43/40}.
+$$
+
+The term at $m=0$ in the formal series is zero by the division-by-zero convention. -/
+public lemma finite_sum_le {k m₀ : ℕ} (hk : 1 ≤ k) (hm₀ : m₀ ≤ k + 1)
     {f : ℕ → ℕ} (hf : Monotone f)
     (hg : ∀ m ≥ m₀, ((2 : ℕ) ^ m : ℝ) * Real.log ((2 : ℕ) ^ m) ^ (15 / 8 : ℝ) ≤ f (2 ^ m))
     {C : ℝ} (hC : 0 < C)
