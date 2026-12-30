@@ -33,8 +33,6 @@ $D,C,A$ commuting with $i,j,k,u$.
 ## Expansion
 
 - Exactness and functoriality of the derived couple in an arbitrary abelian category.
-- The identification of the $D$-terms after $t\ge0$ derivations with the images of
-  $D_q^n\to D_{q+t}^n$.
 
 ## Depends on
 
@@ -46,6 +44,7 @@ $D,C,A$ commuting with $i,j,k,u$.
 
 ## Proof depends on
 
+- [The D-terms of a derived couple as images of composites](iterated-images-of-the-transition-maps.md)
 - [The refinement test for epimorphisms](../../additive-and-abelian-categories/subobjects-images-and-serre-subcategories/the-refinement-test-for-epimorphisms/statement.md)
 - [Exactness of the image, cycles and homology sequence](../../homological-algebra/complexes-and-homology/short-complexes-and-their-homology/canonical-cycles-image-and-homology-sequences/image-cycles-homology-ses-short-exact.md)
 
