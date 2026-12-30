@@ -16,11 +16,13 @@ is an isomorphism onto the [group of the frame](group-of-a-four-frame.md). Moreo
 
 ## Proof depends on
 
-- [The group of a 4-frame in a modular lattice](group-of-a-four-frame.md): the partial composition and its associative law
+- [Modular lattice](../modularity-of-a-lattice/modular-lattice.md), for the modularity of $\mathrm L(V)$, with the sum as join and the intersection as meet
+- [Graphs of isomorphisms between copies of a module](graphs-of-isomorphisms-between-copies-of-a-module.md), for the elements of $G(\Phi)$ and their product
+- [The group of a 4-frame in a modular lattice](group-of-a-four-frame.md), for the group law of $G(\Phi)$
 
 ## Expansion
 
-A good expansion treats the graphs of linear maps between two copies of $U$ and their composition on a page of its own.
+The graphs of linear maps between two copies of $U$ and their composition have a page, listed above. It remains to compare the statement with the models in Section 9 of the article cited below.
 
 ## Sources
 
