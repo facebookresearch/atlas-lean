@@ -17,11 +17,11 @@ The account of the moves credited to Reidemeister and to Alexander and Briggs (n
 ## Proof depends on
 
 - [Oriented link diagram, crossing sign, and writhe](oriented-link-diagram-and-crossing-sign.md)
+- [Winding under a homotopy of closed paths](../../../Analysis/complex-analysis/cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/winding-under-homotopy.md), for the signed number of crossings of two arcs with fixed endpoints.
 
 ## Expansion
 
-- Sign-preserving correspondence of crossings outside the move disk.
-- Local crossing signs for each oriented Reidemeister move.
+- Check the crossing signs and the counts stated for R1, R2 and R3 against one of the sources below.
 
 ## Sources
 
