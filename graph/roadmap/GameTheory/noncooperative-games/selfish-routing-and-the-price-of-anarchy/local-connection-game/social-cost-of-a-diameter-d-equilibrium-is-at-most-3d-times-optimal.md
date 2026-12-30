@@ -8,7 +8,11 @@ Distance costs are at most $d\, n(n-1)$, and $n(n-1)$ is a lower bound on the di
 
 ## Depends on
 
-- [Local connection (network creation) game](local-connection-network-creation-game.md)
+- [Purchase profiles in the local connection game](purchase-profiles.md)
+- [The network formed by a purchase profile](network-formed-by-a-purchase-profile.md)
+- [Cost of a player in the local connection game](cost-of-a-player.md)
+- [Social cost in the local connection game](social-cost.md)
+- [Pure Nash equilibrium of the local connection game](../../../not-yet-classified/part-02/local-connection-diameter/is-nash-equilibrium.md)
 
 ## Sources
 
