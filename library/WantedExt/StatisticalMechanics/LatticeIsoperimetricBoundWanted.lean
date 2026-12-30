@@ -34,6 +34,7 @@ open MathlibExt.Combinatorics.LatticeExteriorBoundary
 /-- **Lattice isoperimetric bound for finite sets.** Let $d \ge 2$ and let $S$ be a finite
 subset of $\mathbb Z^d$. With the exterior boundary $\partial_{\mathrm{ex}} S$, the set of
 points outside $S$ at $\ell^\infty$ distance at most $1$ from $S$,
+
 $$|\partial_{\mathrm{ex}} S| \ge |S|^{(d - 1)/d}.$$
 
 Source: [S. Friedli and Y. Velenik, *Statistical Mechanics of Lattice Systems* (§7.4.1,
