@@ -423,37 +423,6 @@ lemma hca_field_covariance_sourcePair (β h : ℝ) (o z : V)
   exact hca_ghost_covariance_sourcePair G β h o S {z}
     (hcaFieldSource o z) (insert none (({z} : Finset V).map someEmb)) hrepS hrepZ hdiff hZne
 
-omit [Fintype V] in
-private lemma spin_mul_bond_eq_spinProd (o x y : V) (hxy : x ≠ y) :
-    (fun s : ConfigSpace V => Ising.spin s o * Ising.bond s s(x, y)) =
-      spinProd (({o} : Finset V) ∆ {x, y}) := by
-  funext s
-  rw [show Ising.spin s o = spinProd ({o} : Finset V) s by simp [spinProd],
-    show Ising.bond s s(x, y) = spinProd ({x, y} : Finset V) s by
-      rw [Ising.bond_mk, spinProd, Finset.prod_pair hxy],
-    Ising.spinProd_mul_self]
-
-omit [Fintype V] in
-private lemma bond_eq_spinProd (x y : V) (hxy : x ≠ y) :
-    (fun s : ConfigSpace V => Ising.bond s s(x, y)) = spinProd ({x, y} : Finset V) := by
-  funext s
-  rw [Ising.bond_mk, spinProd, Finset.prod_pair hxy]
-
-omit [Fintype V] in
-private lemma spin_mul_spin_eq_spinProd (o z : V) :
-    (fun s : ConfigSpace V => Ising.spin s o * Ising.spin s z) =
-      spinProd (({o} : Finset V) ∆ {z}) := by
-  funext s
-  rw [show Ising.spin s o = spinProd ({o} : Finset V) s by simp [spinProd],
-    show Ising.spin s z = spinProd ({z} : Finset V) s by simp [spinProd],
-    Ising.spinProd_mul_self]
-
-omit [Fintype V] [DecidableEq V] in
-private lemma spin_eq_spinProd (z : V) :
-    (fun s : ConfigSpace V => Ising.spin s z) = spinProd ({z} : Finset V) := by
-  funext s
-  simp [spinProd]
-
 lemma hca_bond_covariance_eq_delta (β h : ℝ) (o : V) (e : Sym2 V)
     (he : e ∈ G.edgeFinset)
     (hZne : currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅ ≠ 0) :
@@ -466,9 +435,9 @@ lemma hca_bond_covariance_eq_delta (β h : ℝ) (o : V) (e : Sym2 V)
   | _ x y =>
       have hadj : G.Adj x y := by simpa using (SimpleGraph.mem_edgeFinset.mp he)
       have hxy : x ≠ y := G.ne_of_adj hadj
-      rw [spin_mul_bond_eq_spinProd o x y hxy, bond_eq_spinProd x y hxy,
-        spin_eq_spinProd o]
-      exact hca_bond_covariance_sourcePair G β h o x y hxy hZne
+      simpa only [← funext (Ising.spinProd_mul_self {o} {x, y}), spinProd_singleton,
+        spinProd_pair x y hxy, Ising.bond_mk] using
+        hca_bond_covariance_sourcePair G β h o x y hxy hZne
 
 lemma hca_field_covariance_eq_delta (β h : ℝ) (o z : V)
     (hZne : currentSum (withGhost G) β (ghostCoupling h β (fun _ => 1)) ∅ ≠ 0) :
@@ -477,8 +446,8 @@ lemma hca_field_covariance_eq_delta (β h : ℝ) (o z : V)
             - isingExpectation G β h (fun s => Ising.spin s z)
               * isingExpectation G β h (fun s => Ising.spin s o))
       = hcaFieldDelta G β h o z := by
-  rw [spin_mul_spin_eq_spinProd o z, spin_eq_spinProd z, spin_eq_spinProd o]
-  exact hca_field_covariance_sourcePair G β h o z hZne
+  simpa only [← funext (Ising.spinProd_mul_self {o} {z}), spinProd_singleton] using
+    hca_field_covariance_sourcePair G β h o z hZne
 
 /-- The `β`-derivative of the magnetization in random-current form: `∂_β ⟨σ_o⟩_{β,h} = Z⁻² (∑_{e ∈
 E(G)} Δ_e + h ∑_z Δ_z)`, with `Z` the sourceless ghost-graph current sum. Reference: M. Aizenman, D.
