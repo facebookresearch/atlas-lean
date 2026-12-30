@@ -7,23 +7,27 @@ plane exactly when the Wang tiles tile it by rotated copies.
 [signed free Wang tiles](signed-free-wang-tiles.md) to three [nice polygons](polygon-tilings-and-computable-polygons.md),
 the *wheel*, the *staple* and the *shuriken*, such that, whether the polygons may be reflected or not, the three polygons
 tile the plane exactly when the Wang tiles tile the plane by rotated copies, that is, by their images under rotations by
-multiples of a right angle. The wheel depends on the Wang tiles, while the shuriken depends only on $n$.
+multiples of a right angle. The wheel depends on the Wang tiles, while the shuriken is determined by $n$ alone.
 
 ## Depends on
 
 - [Signed free Wang tiles](signed-free-wang-tiles.md)
 - [Polygon tilings and computable polygons](polygon-tilings-and-computable-polygons.md), for nice polygons, tilings and computable maps
+- [The wheel, the staple and the shuriken built from signed free Wang tiles](wheel-staple-and-shuriken.md), the three polygons
 
 ## Proof depends on
 
-None.
+- [A Wang tiling by rotated copies yields a tiling by the three polygons](wang-tilings-give-tilings-by-the-three-polygons.md), for one direction
+- [Every tiling by the three polygons is a grid of wheels that encodes a Wang tiling](tilings-by-the-three-polygons-are-grids-of-wheels.md), for the other
+- [Cosine of $\pi/2^{n+1}$ as a nested radical](../../../randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/cos-pi-over-two-pow.md), so that the edge lengths are radical expressions
+- [Sine of $\pi/2^{n+2}$ as a nested radical](../../../randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/sin-pi-over-two-pow-succ.md), for the same step
 
 ## Expansion
 
-A good expansion links pages for the construction of the wheel, the staple and the shuriken with their angles and edge
-lengths (Section 3.1 with Figures 2 to 5, Table 1 and Section 3.3), for Lemma 3.1 (a Wang tiling by rotated copies yields
-a tiling by the three polygons, p. 39:7) and for Lemma 3.5 (every tiling by the three polygons is a square grid of wheels
-that matches a Wang tiling, pp. 39:8–39:9).
+A good expansion links a page, from a source that proves it, stating that the wheel, the staple and the shuriken are simple
+polygons, that the edge lengths of the notches and of the staple, which the source gives only through its Figure 3, are
+radical expressions, and that the map sending the Wang tiles to the three polygons is computable (Section 3.5, p. 39:9,
+with Table 1 and Section 3.3).
 
 ## Sources
 
