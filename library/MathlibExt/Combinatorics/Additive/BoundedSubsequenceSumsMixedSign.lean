@@ -66,13 +66,13 @@ private theorem cons_append_eq_comp {A : Type*} {n p : ℕ} (a : A)
         (Fin.natAdd n j).castSucc from Nat.le_add_right n j.val)]
       simp only [Fin.succ_natAdd, Fin.append_right, Fin.cons_succ]
 
-/-- For strictly increasing negative and positive blocks with positive multiplicities totalling
-`h`, inserting zero between them with multiplicity `h - α - β` gives a strictly increasing
-tuple whose generalized `(h - β)`-fold sumset is the bounded subsequence sumset, provided
-`1 ≤ α` and `α + β < h`. -/
+/-- For strictly increasing negative and positive blocks with natural-number multiplicities
+totalling `h`, inserting zero between them with multiplicity `h - α - β` gives a strictly
+increasing tuple whose generalized `(h - β)`-fold sumset is the bounded subsequence sumset,
+provided `1 ≤ α` and `α + β < h`. -/
 public theorem mixedSign_padding {n p : ℕ} {c : Fin n → ℤ} {d : Fin p → ℤ}
     (hc : StrictMono c) (hcneg : ∀ i, c i < 0) (hd : StrictMono d) (hdpos : ∀ j, 0 < d j)
-    {tn : Fin n → ℕ} {tp : Fin p → ℕ} (_htn : ∀ i, 0 < tn i) (_htp : ∀ j, 0 < tp j)
+    {tn : Fin n → ℕ} {tp : Fin p → ℕ}
     {h α β : ℕ} (hh : h = ∑ i, tn i + ∑ j, tp j) (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ h) :
     StrictMono (Fin.append c (Fin.cons 0 d)) ∧
       boundedSubsequenceSums α β (repetitionSequence c tn + repetitionSequence d tp) =
@@ -130,7 +130,7 @@ public theorem card_boundedSubsequenceSums_ge_mixedSign {n p : ℕ} (hn : 1 ≤ 
     yangChen_card_generalizedHFoldSumset_ge r hr (h - β) (by omega) hcap
   constructor
   · intro c d hc hcneg hd hdpos
-    obtain ⟨hmono, he⟩ := mixedSign_padding hc hcneg hd hdpos htn htp hh hα hαβ
+    obtain ⟨hmono, he⟩ := mixedSign_padding hc hcneg hd hdpos hh hα hαβ
     rw [he]
     exact hlower _ hmono
   · let z := Fin.natAdd n (0 : Fin (p + 1))
@@ -152,7 +152,7 @@ public theorem card_boundedSubsequenceSums_ge_mixedSign {n p : ℕ} (hn : 1 ≤ 
         · simp [z]
         · simp [d]
     refine ⟨c, d, hc, hcneg, hd, hdpos, ?_⟩
-    rw [(mixedSign_padding hc hcneg hd hdpos htn htp hh hα hαβ).2, hshift,
+    rw [(mixedSign_padding hc hcneg hd hdpos hh hα hαβ).2, hshift,
       card_generalizedHFoldSumset_sub_const]
     exact heq
 

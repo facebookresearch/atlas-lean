@@ -207,7 +207,7 @@ public theorem boundedSubsequenceSums_inverse_mixedSign {n p : ℕ} (hn : 1 ≤ 
           yangChenBound (Fin.append tn (Fin.cons (h - α - β) tp)) (h - β) ↔
         ∃ e : ℤ, 0 < e ∧
           Finset.univ.image c ∪ Finset.univ.image d = e • (Finset.Icc (-(n : ℤ)) p).erase 0)) := by
-  obtain ⟨ha, hpad⟩ := mixedSign_padding hc hcneg hd hdpos htn htp hh hα hαβ
+  obtain ⟨ha, hpad⟩ := mixedSign_padding hc hcneg hd hdpos hh hα hαβ
   simp only [hpad]
   let r := Fin.append tn (Fin.cons (h - α - β) tp)
   have hr : ∀ i, 0 < r i := by

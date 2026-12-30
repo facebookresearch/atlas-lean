@@ -44,7 +44,7 @@ example (h : ∀ k, ∃ _ : (topThenBot G (k + 1)).Normal,
       (topThenBot G k).map (QuotientGroup.mk' (topThenBot G (k + 1))) ≤
         center (G ⧸ topThenBot G (k + 1)))
     (a b : G) : a * b = b * a := by
-  have hc := (descending_chain_isCentral_iff _ rfl topThenBot_antitone).mp h 0
+  have hc := (descending_chain_isCentral_iff _ topThenBot_antitone).mp h 0
   have h1 : ⁅a, b⁆ ∈ (⊥ : Subgroup G) :=
     commutator_le.mp hc a (mem_top a) b (mem_top b)
   exact commutatorElement_eq_one_iff_mul_comm.mp (mem_bot.mp h1)
@@ -53,7 +53,7 @@ example (h : ∀ k, ∃ _ : (topThenBot G (k + 1)).Normal,
 example {A : Type*} [CommGroup A] : ∀ k, ∃ _ : (topThenBot A (k + 1)).Normal,
     (topThenBot A k).map (QuotientGroup.mk' (topThenBot A (k + 1))) ≤
       center (A ⧸ topThenBot A (k + 1)) := by
-  refine (descending_chain_isCentral_iff _ rfl topThenBot_antitone).mpr fun k => ?_
+  refine (descending_chain_isCentral_iff _ topThenBot_antitone).mpr fun k => ?_
   refine commutator_le.mpr fun g _ h _ => ?_
   change ⁅g, h⁆ ∈ (⊥ : Subgroup A)
   rw [mem_bot, commutatorElement_eq_one_iff_mul_comm]

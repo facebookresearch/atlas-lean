@@ -23,19 +23,23 @@ import Mathlib.Tactic.Ring
 
 namespace WeierstrassCurve
 
-/-- **Affine image of the three-isogeny at a flex.** Let $K$ be a field of characteristic different
-from two and three. On $E:y^2=x^3+Ax+B$ with $4A^3+27B^2\ne0$ over $K$, take a point $Q=(r,s)$ with
-$s\ne0$ whose tangent slope $m$, given by $2sm=3r^2+A$, satisfies $m^2=3r$, so it is a flex. Set
-$t=3r^2+A$, $A'=A-10t$, $B'=B-14(2s^2+tr)$. For a point $(x,y)$ on $E$ with $u=x-r\ne0$, set
-$X=x+2t/u+4s^2/u^2$ and $Y=y(1-2t/u^2-8s^2/u^3)$. Then $4A'^3+27B'^2\ne0$ and $Y^2=X^3+A'X+B'$.
-The hypothesis $2\ne0$ is the source's standing assumption for curves $y^2=f(x)$ (footnote 1,
-p. 1); the proof does not use it.
+/-- **Vélu three-isogeny affine identity.** Let $K$ be a field in which $3 \ne 0$, and let
+$A, B, r, s, m, x, y \in K$ satisfy $4A^3+27B^2\ne0$, $s\ne0$, $2sm=3r^2+A$, $m^2=3r$,
+$s^2=r^3+Ar+B$, $y^2=x^3+Ax+B$, and $u=x-r\ne0$. Set $t=3r^2+A$, $A'=A-10t$,
+$B'=B-14(2s^2+tr)$, $X=x+2t/u+4s^2/u^2$, and $Y=y(1-2t/u^2-8s^2/u^3)$. Then
+$4A'^3+27B'^2\ne0$ and $Y^2=X^3+A'X+B'$.
+
+When $2 \ne 0$ (the source's standing assumption for short Weierstrass curves $y^2=f(x)$,
+footnote 1, p. 1), $E : y^2 = x^3 + Ax + B$ is an elliptic curve, $Q = (r, s)$ is a flex with
+tangent slope $m$, and $(x, y) \mapsto (X, Y)$ is the affine three-isogeny with kernel generated
+by $Q$. When $2 = 0$, the algebraic equations above still hold (for example with $Q$ a singular
+cusp), though the curve is not smooth and the map reduces to $(X, Y) = (x, y)$.
 
 Source: A. Sutherland,
 [*18.783 Elliptic Curves*, Lecture 5](https://math.mit.edu/classes/18.783/2025/LectureNotes5.pdf),
 Fall 2025, Theorem 5.15 and Remark 5.16, pp. 7–8. -/
 public theorem velu_three_affine_image {K : Type*} [Field K] {A B r s m x y : K}
-    (_h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) (hs : s ≠ 0) (hm : 2 * s * m = 3 * r ^ 2 + A)
+    (h3 : (3 : K) ≠ 0) (hs : s ≠ 0) (hm : 2 * s * m = 3 * r ^ 2 + A)
     (hf : m ^ 2 = 3 * r) (hQ : s ^ 2 = r ^ 3 + A * r + B) (hE : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
     (hP : y ^ 2 = x ^ 3 + A * x + B) (hx : x ≠ r) :
     let t := 3 * r ^ 2 + A

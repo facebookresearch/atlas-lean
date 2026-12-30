@@ -84,14 +84,15 @@ fraction field with $J\ne0$, `colonMulEquiv` sends $x\in(I:J)$ and $y\in J$ to $
     (colonMulEquiv R K I J hJ x y : K) = (x : K) * y := by
   rw [colonMulEquiv, LinearEquiv.ofBijective_apply]; rfl
 
-/-- **The ideal quotient represents linear maps between two nonzero fractional ideals.**
-Let $I,J$ be nonzero fractional ideals of a domain $R$ in its fraction field. There is an
+/-- **The ideal quotient represents linear maps from a nonzero fractional ideal.**
+Let $I$ and $J$ be fractional ideals of a domain $R$ in its fraction field with $J \ne 0$ (at
+$I = 0$, both $(0 : J)$ and $\operatorname{Hom}_R(J, 0)$ are zero). There is an
 $R$-linear equivalence from $(I:J)$ to the module of $R$-linear maps from $J$ to $I$ sending
 each $x$ to the map $y\mapsto xy$.
 
 Source: P. L. Clark, [*Commutative Algebra*](https://web.archive.org/web/20210107203100id_/http://math.uga.edu/~pete/integral2015.pdf),
 Chapter 19, Proposition 19.2, p. 326. The proof is assigned as Exercise 19.2 and derived here. -/
-public theorem fractional_ideal_hom_colon_multiplication (_hI : I ≠ 0) (hJ : J ≠ 0) :
+public theorem fractional_ideal_hom_colon_multiplication (hJ : J ≠ 0) :
     ∃ e : (I / J) ≃ₗ[R] (J →ₗ[R] I), ∀ x y, (e x y : K) = (x : K) * y :=
   ⟨colonMulEquiv R K I J hJ, colonMulEquiv_apply R K I J hJ⟩
 

@@ -244,34 +244,32 @@ theorem extraction [Fintype V] [Nonempty V] [Fintype A] [Nonempty A] [DecidableE
   rw [mul_left_comm, mul_sub, mul_one, mul_one_div, div_self hn.ne'] at H; exact H
 
 /-- **Constant spectral gap supplies a constant block length.** Corollary of
-`exists_pow_lt_of_lt_one`: any real contraction parameter $0\le\lambda<1$ admits a positive
-integer $h$ with $\lambda^h\le1/2$. This number need not depend on the input length or the
-positions of its free symbols. The hypothesis $0\le\lambda$ matches the contraction parameters
-of this module; the proof does not use it.
+`exists_pow_lt_of_lt_one`: any real $\lambda < 1$ (in particular any contraction parameter
+$0\le\lambda<1$) admits a positive integer $h$ with $\lambda^h\le1/2$. This number need not
+depend on the input length or the positions of its free symbols.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.4, Problem 6.11, pp. 208–209; the problem asks for asymptotic extraction parameters;
 existence of a constant h with λʰ ≤ 1/2 at fixed gap is a supporting lemma proved here. -/
-theorem halving_length {lam : ℝ} (_h₀ : 0 ≤ lam) (h₁ : lam < 1) :
+theorem halving_length {lam : ℝ} (h₁ : lam < 1) :
     ∃ h : ℕ, 0 < h ∧ lam^h ≤ 1/2 := by
   obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (by norm_num : (0:ℝ) < 1/2) h₁
   exact ⟨n, Nat.pos_of_ne_zero (by rintro rfl; norm_num at hn), hn.le⟩
 
 /-- **Conditional ternary-to-binary linear rate.**
 Given a ternary permutation graph on $m$-bit vertices with parameter $0\le\lambda\le1$, take a
-positive integer $h$ satisfying $\lambda^h\le1/2$. If at least $k$ input symbols are free and
+natural number $h$ satisfying $\lambda^h\le1/2$ (which already forces $h \ge 1$). If at least
+$k$ input symbols are free and
 $m\le\lfloor k/h\rfloor$, the output has TV at most $(\sqrt2/2)^{\lfloor k/h\rfloor}/2$. Thus a
 supplied fixed-gap family at $m=\lfloor k/h\rfloor$ produces linearly many bits with exponentially
 small error. No existence, explicitness or evaluation-time claim about that graph family is made.
-Positivity of $h$ is not used by the proof.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.4, Problem 6.11, pp. 208–209; asks for an explicit ternary extractor with m = Ω(k) and ε =
 2^{−Ω(k)}, hinting at a consistently labeled 3-regular expander. Here k counts free symbols: the
-halving-length rate is conditional on a supplied graph family, not a construction. The proof
-does not use h > 0. -/
+halving-length rate is conditional on a supplied graph family, not a construction. -/
 theorem ternary_rate (m : ℕ) (P : Fin 3 → Equiv.Perm (Fin m → Bool)) {lam : ℝ}
-    (hP : Spectral P lam) (hl : lam ≤ 1) {h k : ℕ} (_hh : 0 < h) (hhalf : lam ^ h ≤ 1 / 2)
+    (hP : Spectral P lam) (hl : lam ≤ 1) {h k : ℕ} (hhalf : lam ^ h ≤ 1 / 2)
     (hm : m ≤ k / h) (x : Fin m → Bool) {n : ℕ} (s : Fin n → Option (Fin 3))
     (hk : k ≤ freeCount s) :
     tvDist (output P x s) (fun _ ↦ 1 / (2:ℝ)^m) ≤ (sqrt 2/2)^(k/h)/2 := by
@@ -294,7 +292,7 @@ theorem ternary_rate (m : ℕ) (P : Fin 3 → Equiv.Perm (Fin m → Bool)) {lam 
   simpa only [← mul_pow, one_div, div_eq_inv_mul, mul_one] using hb
 
 /-- **Rate from a min-entropy promise in bits.** Suppose a length-$n$ ternary symbol-fixing
-law assigns each word mass at most $2^{-k}$. With a fixed positive halving length $h$ and a
+law assigns each word mass at most $2^{-k}$. With a halving length $h \in \mathbb{N}$ and a
 supplied ternary permutation graph of spectral parameter $0\le\lambda\le1$, $\lambda^h\le1/2$,
 on $m=\lfloor k/(2h)\rfloor$-bit vertices, the seedless endpoint has TV at most
 $(\sqrt{2}/2)^m/2$ from uniform. This conservative conversion uses $3\le4$ to distinguish
@@ -305,7 +303,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 2^{−Ω(k)}, hinting at a consistently labeled 3-regular expander. For k bits of min-entropy the
 conditional proof uses 3 ≤ 4 to obtain m = ⌊k/(2h)⌋ and TV ≤ (1/√2)ᵐ/2; it constructs no
 expander. -/
-theorem bit_entropy_rate (k h : ℕ) (hh : 0 < h) {n : ℕ} (s : Fin n → Option (Fin 3))
+theorem bit_entropy_rate (k h : ℕ) {n : ℕ} (s : Fin n → Option (Fin 3))
     (hs : ∀ w, source s w ≤ 1 / (2 : ℝ) ^ k) :
     let m := (k / 2) / h
     ∀ (P : Fin 3 → Equiv.Perm (Fin m → Bool)) {lam : ℝ}, Spectral P lam → lam ≤ 1 →
@@ -322,6 +320,6 @@ theorem bit_entropy_rate (k h : ℕ) (hh : 0 < h) {n : ℕ} (s : Fin n → Optio
   have hd : 2^k ≤ 2^(2*freeCount s) := hc.trans (by
     rw [pow_mul]; exact Nat.pow_le_pow_left (by decide) _)
   have he := (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp hd
-  exact ternary_rate m P hP hl hh hb le_rfl x s (by omega)
+  exact ternary_rate m P hP hl hb le_rfl x s (by omega)
 
 end MathlibExt.InformationTheory.SymbolFixingWalk

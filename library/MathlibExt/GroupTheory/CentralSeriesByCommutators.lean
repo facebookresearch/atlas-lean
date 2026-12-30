@@ -85,15 +85,14 @@ theorem ascending_chain_isCentral_iff (A : ℕ → Subgroup G) (h0 : A 0 = ⊥) 
       commutator_le.mp (hc k) g (mem_top g) x hx⟩
 
 /-- **Testing a central series by commutators: the descending case.** Let `B : ℕ → Subgroup G`
-be a descending chain (`Antitone B`) with `B 0 = ⊤`. It is central, meaning every `B k` is normal
-in `G` and the image of `B k` in `G ⧸ B (k + 1)` lies in the center of `G ⧸ B (k + 1)`, if and only
-if `⁅⊤, B k⁆ ≤ B (k + 1)` for every `k`. The normality of `B 0 = ⊤` is automatic, so the left side
-asks it only of the terms `B (k + 1)`; the hypothesis `B 0 = ⊤` is the source's and is not used in
-the proof.
+be a descending chain (`Antitone B`). Every `B (k + 1)` is normal in `G` with the image of `B k`
+in `G ⧸ B (k + 1)` lying in the center of `G ⧸ B (k + 1)` if and only if `⁅⊤, B k⁆ ≤ B (k + 1)`
+for every `k`. The source states this for central chains starting at `B 0 = ⊤` (whose normality is
+automatic); the equivalence holds for any descending chain `B`.
 
 Source: [K. Conrad, *Subgroup series I* (§4, Definition 4.1 and Theorem 4.3, p. 7)]
 [conrad-subgroup-series-1]. -/
-theorem descending_chain_isCentral_iff (B : ℕ → Subgroup G) (_h0 : B 0 = ⊤) (hB : Antitone B) :
+theorem descending_chain_isCentral_iff (B : ℕ → Subgroup G) (hB : Antitone B) :
     (∀ k, ∃ _ : (B (k + 1)).Normal,
         (B k).map (QuotientGroup.mk' (B (k + 1))) ≤ center (G ⧸ B (k + 1))) ↔
       ∀ k, ⁅(⊤ : Subgroup G), B k⁆ ≤ B (k + 1) := by

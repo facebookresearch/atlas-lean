@@ -111,7 +111,7 @@ private lemma range_iterate_eq_of_mem (F : S → S) {s u : S} (hs : s ∈ period
     change F^[k + (minimalPeriod F s * (a + 1) - a)] (F^[a] s) = F^[k] s
     rw [← iterate_add_apply, Nat.add_assoc, Nat.sub_add_cancel hle, iterate_add_apply, hper]
 
-/-- **Reversible deterministic laws on a finite state space.** Let `S` be a finite nonempty set
+/-- **Reversible deterministic laws on a finite state space.** Let `S` be a finite set
 of states and `F : S → S` a map, read as the discrete-time law `s_{k+1} = F s_k`. Call `F`
 reversible when every state `t` has exactly one predecessor, a state `s` with `F s = t`, and call
 `Q : S → ℝ` conserved when `Q ∘ F = Q`. Write `C(s)` for the orbit `{F^[k] s | k : ℕ}` of a
@@ -132,8 +132,7 @@ state `s`.
 4. If `F` is not injective, then some state has no predecessor, and two distinct states have a
    common successor.
 
-The hypothesis `_hS` that `S` is nonempty is kept from the statement of the planned page; the
-proof does not use it, since every clause also holds for the empty set of states.
+The planned page assumes `S` nonempty; every clause also holds for the empty set of states.
 
 Source: Y. Vorobets, MATH 433 Applied Algebra, Texas A&M University, Spring 2023, Lecture 17
 (every permutation of a finite set is a product of disjoint cycles, used in (2)) and Lecture 18
@@ -142,7 +141,7 @@ L. Susskind and G. Hrabovsky, *The Theoretical Minimum: What You Need to Know to
 Physics*, Basic Books, New York, 2013, Lecture 1 (state diagrams, determinism and reversibility,
 the conservation of information). The equivalences in (1), the description and the dimension of
 the conserved quantities in (3) and the statement (4) are derived here. -/
-theorem reversible_laws_finite_state_space [Fintype S] (_hS : Nonempty S) (F : S → S) :
+theorem reversible_laws_finite_state_space [Fintype S] (F : S → S) :
     [∀ t, ∃! s, F s = t, Injective F, Surjective F, Bijective F,
       ∀ A : Set S, (F ⁻¹' A).ncard = A.ncard].TFAE ∧
     (Bijective F →

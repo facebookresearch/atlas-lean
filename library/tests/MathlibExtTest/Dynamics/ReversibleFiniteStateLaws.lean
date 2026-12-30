@@ -37,7 +37,7 @@ private theorem range_notLaw (s : Bool) : (range fun k : ℕ => notLaw^[k] s) = 
 private theorem notLaw_one_cycle :
     (∀ s, (range fun k : ℕ => notLaw^[k] s).ncard = 2) ∧ notLaw^[2] = id ∧
       Module.finrank ℝ (conservedQuantities ℝ ℝ notLaw) = 1 := by
-  obtain ⟨-, h2, h3, -⟩ := reversible_laws_finite_state_space ⟨true⟩ notLaw
+  obtain ⟨-, h2, h3, -⟩ := reversible_laws_finite_state_space notLaw
   obtain ⟨-, -, -, -, hL⟩ := h2 notLaw_bijective
   have hcard (s : Bool) : (range fun k : ℕ => notLaw^[k] s).ncard = 2 := by
     rw [range_notLaw, ncard_univ, Nat.card_eq_fintype_card, Fintype.card_bool]
@@ -64,7 +64,7 @@ private theorem notLaw_integer_quantities :
 private theorem id_all_fixed :
     conservedQuantities ℝ ℝ (id : Fin 3 → Fin 3) = ⊤ ∧
       Module.finrank ℝ (conservedQuantities ℝ ℝ (id : Fin 3 → Fin 3)) = 3 := by
-  obtain ⟨-, -, h3, -⟩ := reversible_laws_finite_state_space ⟨0⟩ (id : Fin 3 → Fin 3)
+  obtain ⟨-, -, h3, -⟩ := reversible_laws_finite_state_space (id : Fin 3 → Fin 3)
   refine ⟨eq_top_iff.mpr fun Q _ => mem_conservedQuantities.mpr rfl, ?_⟩
   rw [(h3 bijective_id).2]
   have hfix (s : Fin 3) : (range fun k : ℕ => (id : Fin 3 → Fin 3)^[k] s) = {s} := by
@@ -93,7 +93,7 @@ private theorem twoThree_lcm :
     (∀ s, (range fun k : ℕ => twoThree^[k] s).ncard = if s.val < 2 then 2 else 3) ∧
       twoThree^[6] = id ∧ twoThree^[2] ≠ id ∧ twoThree^[3] ≠ id := by
   have hb : Bijective twoThree := by decide
-  obtain ⟨-, h2, -, -⟩ := reversible_laws_finite_state_space ⟨0⟩ twoThree
+  obtain ⟨-, h2, -, -⟩ := reversible_laws_finite_state_space twoThree
   obtain ⟨-, -, -, -, hL⟩ := h2 hb
   have hcard (s : Fin 5) :
       (range fun k : ℕ => twoThree^[k] s).ncard = if s.val < 2 then 2 else 3 := by
@@ -117,7 +117,7 @@ private def collapse : Bool → Bool := fun _ => false
 -- the counting measure is not invariant.
 private theorem collapse_irreversible :
     (∃ t, ∀ s, collapse s ≠ t) ∧ ¬∀ A : Set Bool, (collapse ⁻¹' A).ncard = A.ncard := by
-  obtain ⟨h1, -, -, h4⟩ := reversible_laws_finite_state_space ⟨true⟩ collapse
+  obtain ⟨h1, -, -, h4⟩ := reversible_laws_finite_state_space collapse
   have hni : ¬Injective collapse := fun h => Bool.false_ne_true (h rfl)
   exact ⟨(h4 hni).1, fun h => hni ((h1.out 2 5).mpr h)⟩
 

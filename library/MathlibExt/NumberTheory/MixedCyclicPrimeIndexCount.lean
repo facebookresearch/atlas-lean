@@ -130,18 +130,18 @@ private lemma horizontal {q t v : ℕ} (hv : 0 < v) (tq : t ∣ q) (r x : ℤ) :
     simpa [bz] using hh
   · intro h; exact ⟨0,by simp,by simpa using h⟩
 
--- The hypothesis `1 ≤ a` keeps the restriction of the source; the proof does not use it, so the
--- same argument also covers `a = 0`.
 /-- **The number of prime-power-index subgroups stabilizes in a mixed cyclic group.**
-Let `p` be a prime and let `a ≥ 1` and `m ≥ 0` be natural numbers. In
+Let `p` be a prime and let `a, m` be natural numbers. In
 $\mathbb Z/p^a\mathbb Z\times\mathbb Z$, the number of additive subgroups of index $p^m$
-is $1+p+\cdots+p^{\min(a,m)}$; for `m = 0` this is `1` (the whole group). This counts
+is $1+p+\cdots+p^{\min(a,m)}$; for `a = 0` (where $\mathbb Z/1\mathbb Z \times \mathbb Z \cong
+\mathbb Z$) or `m = 0`, this is `1`. Conrad states `a ≥ 1`; the case `a = 0` is included
+here. This counts
 subgroups, not isomorphism classes.
 
 Source: [K. Conrad, *Counting subgroups of ℤ/pᵃℤ × ℤ/pᵇℤ*
 (Corollary 7, p. 4)][conradCountSubgroups].
 The triangular parametrization proof is derived here. -/
-public theorem mixed_cyclic_prime_index_count (p a m : ℕ) (hp : p.Prime) (_ha : 1 ≤ a) :
+public theorem mixed_cyclic_prime_index_count (p a m : ℕ) (hp : p.Prime) :
     {H : AddSubgroup (ZMod (p ^ a) × ℤ) | H.index = p ^ m}.ncard =
       ∑ i ∈ Finset.range (min a m+1), p ^ i := by
   classical

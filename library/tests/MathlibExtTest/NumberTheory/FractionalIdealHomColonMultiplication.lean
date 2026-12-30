@@ -17,7 +17,7 @@ open scoped nonZeroDivisors
 
 example {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFractionRing R K]
     (J : FractionalIdeal R⁰ K) (h : J ≠ 0) : Nonempty ((J / J) ≃ₗ[R] (J →ₗ[R] J)) := by
-  obtain ⟨e, _⟩ := fractional_ideal_hom_colon_multiplication R K J J h h
+  obtain ⟨e, _⟩ := fractional_ideal_hom_colon_multiplication R K J J h
   exact ⟨e⟩
 
 -- The equivalence multiplies: with `J = 4ℤ` and `I = 6ℤ`, the multiplier `3/2` sends `4` to `6`.
