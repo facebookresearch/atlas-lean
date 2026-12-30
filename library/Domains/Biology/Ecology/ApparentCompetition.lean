@@ -1369,6 +1369,16 @@ private theorem prey_le_max {K u₀ : ℝ} {f g d : ℝ → ℝ} (hK : 0 < K)
       have h3 := hgd s hs
       nlinarith)
 
+-- Apply the scalar barrier to either Holling type II prey component.
+private theorem hollingII_prey_le_max {K γ h : ℝ} {x : ℝ → Fin 3 → ℝ} (i : Fin 3)
+    (hK : 0 < K) (hγ : 0 < γ) (hh : 0 ≤ h) (hpos : ∀ t, 0 ≤ t → ∀ j, 0 < x t j)
+    (hd : ∀ t, 0 ≤ t → HasDerivAt (fun s => x s i)
+      (x t i * (1 - x t i / K) - x t 2 * hollingII γ h (x t i)) t) :
+    ∀ t, 0 ≤ t → x t i ≤ max (x 0 i) K :=
+  prey_le_max (g := fun t => x t 2) (d := fun t => hollingII γ h (x t i)) hK hd rfl
+    (fun t ht => hpos t ht i)
+    (fun t ht => mul_nonneg (hpos t ht 2).le (hollingII_nonneg hγ hh (hpos t ht i).le))
+
 -- A Lipschitz bound in time from a bound on derivatives: the mean value inequality
 -- `Convex.norm_image_sub_le_of_norm_hasDerivWithin_le` on `[0, ∞)`, with absolute values.
 private theorem abs_sub_le_of_deriv {f f' : ℝ → ℝ} {M : ℝ}
@@ -1394,6 +1404,55 @@ private theorem li_nonneg {a x : ℝ} (ha : 0 < a) (hx : 0 < x) : 0 ≤ lyapunov
 private theorem li_hasDerivAt {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     HasDerivAt (lyapunovIntegral id a) (1 - a / x) x :=
   hasDerivAt_lyapunovIntegral li_hc li_hp ha hx
+
+-- A small sublevel of the Volterra function confines one positive density near its target.
+private theorem exists_li_barrier {a ε : ℝ} (ha : 0 < a) (hε : 0 < ε) :
+    ∃ m > 0, ∀ x > 0, lyapunovIntegral id a x < m → |x - a| < ε := by
+  let r := min ε (a / 2)
+  have hr : 0 < r := lt_min hε (half_pos ha)
+  have hra : r < a := (min_le_right _ _).trans_lt (half_lt_self ha)
+  refine ⟨min (lyapunovIntegral id a (a - r)) (lyapunovIntegral id a (a + r)),
+    lt_min (lyapunovIntegral_pos li_hc li_hp li_hm ha (sub_pos.mpr hra) (sub_lt_self a hr).ne)
+      (lyapunovIntegral_pos li_hc li_hp li_hm ha (add_pos ha hr) (lt_add_of_pos_right a hr).ne'),
+    fun x hx h => ?_⟩
+  obtain ⟨hl, hu⟩ := lt_min_iff.mp h
+  exact (abs_sub_lt_of_lyapunovIntegral_lt li_hc li_hp li_hm ha hr hra hx hl hu).trans_le
+    (min_le_left _ _)
+
+-- Each term of a nonnegative weighted sum lies below its own barrier.
+private theorem weighted_terms_lt {a b x y z l m n : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z)
+    (hs : a * x + b * y + z < min (min (a * l) (b * m)) n) : x < l ∧ y < m ∧ z < n := by
+  obtain ⟨h, hn⟩ := lt_min_iff.mp hs
+  obtain ⟨hl, hm⟩ := lt_min_iff.mp h
+  have hax := mul_nonneg ha.le hx
+  have hby := mul_nonneg hb.le hy
+  exact ⟨lt_of_mul_lt_mul_left (by linarith) ha.le, lt_of_mul_lt_mul_left (by linarith) hb.le,
+    by linarith⟩
+
+private theorem norm_sub_lt_of_components {y e : Fin 3 → ℝ} {ε : ℝ} (hε : 0 < ε)
+    (h₀ : |y 0 - e 0| < ε) (h₁ : |y 1 - e 1| < ε) (h₂ : |y 2 - e 2| < ε) : ‖y - e‖ < ε := by
+  rw [pi_norm_lt_iff hε]
+  intro i
+  rw [Pi.sub_apply, Real.norm_eq_abs]
+  fin_cases i
+  · exact h₀
+  · exact h₁
+  · exact h₂
+
+private theorem li_continuousAt_coord {e : Fin 3 → ℝ} {i : Fin 3} (hi : 0 < e i) :
+    ContinuousAt (fun y : Fin 3 → ℝ => lyapunovIntegral id (e i) (y i)) e :=
+  (li_hasDerivAt hi hi).continuousAt.comp (f := fun y : Fin 3 → ℝ => y i)
+    (continuous_apply i).continuousAt
+
+-- Starting close enough to `e` puts every positive state of no larger energy in the ε-ball.
+private theorem exists_stability_radius {V : (Fin 3 → ℝ) → ℝ} {e : Fin 3 → ℝ} {ε m : ℝ}
+    (hc : ContinuousAt V e) (hV : V e = 0) (hm : 0 < m)
+    (hclose : ∀ y, (∀ i, 0 < y i) → V y < m → ‖y - e‖ < ε) :
+    ∃ δ > 0, ∀ x y, ‖x - e‖ < δ → (∀ i, 0 < y i) → V y ≤ V x → ‖y - e‖ < ε := by
+  have hsmall : ∀ᶠ x in 𝓝 e, V x < m := hc.eventually (gt_mem_nhds (hV.trans_lt hm))
+  obtain ⟨δ, hδ, h⟩ := Metric.eventually_nhds_iff.mp hsmall
+  exact ⟨δ, hδ, fun x y hx hy hle => hclose y hy (hle.trans_lt (h (by rwa [dist_eq_norm])))⟩
 
 -- For `a > 0` and `x > 0`: `x / 2 - a log 2 ≤ g(a, x)` and `a e^{-(C + a) / a} ≤ x` whenever
 -- `g(a, x) ≤ C`, for the Volterra function `g(a, x) = x - a - a log (x / a)`; the second bound is
@@ -1669,14 +1728,8 @@ private theorem tendsto_predatorFree {K₁ K₂ β₁ β₂ θ γ₁ h₁ γ₂ 
     linarith
   have hwC : ∀ t, 0 ≤ t → x t 2 ≤ V 0 := fun t ht =>
     ((hbd t ht).2.2).trans (hanti (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 ht) ht)
-  have hub : ∀ t, 0 ≤ t → x t 0 ≤ max (x 0 0) K₁ :=
-    prey_le_max (g := fun t => x t 2) (d := fun t => hollingII γ₁ h₁ (x t 0)) hK₁
-      (fun t ht => hasDerivAt_component hx ht 0) rfl (fun t ht => hpos t ht 0)
-      (fun t ht => mul_nonneg (hpos t ht 2).le (hollingII_nonneg hγ₁ hh₁ (hpos t ht 0).le))
-  have hvb : ∀ t, 0 ≤ t → x t 1 ≤ max (x 0 1) K₂ :=
-    prey_le_max (g := fun t => x t 2) (d := fun t => hollingII γ₂ h₂ (x t 1)) hK₂
-      (fun t ht => hasDerivAt_component hx ht 1) rfl (fun t ht => hpos t ht 1)
-      (fun t ht => mul_nonneg (hpos t ht 2).le (hollingII_nonneg hγ₂ hh₂ (hpos t ht 1).le))
+  have hub := hollingII_prey_le_max 0 hK₁ hγ₁ hh₁ hpos (fun t ht => hasDerivAt_component hx ht 0)
+  have hvb := hollingII_prey_le_max 1 hK₂ hγ₂ hh₂ hpos (fun t ht => hasDerivAt_component hx ht 1)
   -- the prey densities converge to the carrying capacities
   have hlim₀ : Tendsto (fun t => x t 0) atTop (𝓝 K₁) :=
     tendsto_of_sq_dissipation (k := Γ₁ / K₁) (div_pos hΓ₁ hK₁) hVd hV0 (fun τ hτ => by
@@ -1760,97 +1813,33 @@ private theorem stable_predatorFree {K₁ K₂ β₁ β₂ θ γ₁ h₁ γ₂ h
   set Γ₂ := β₂ / (1 + γ₂ * h₂ * K₂) with hΓ₂def
   have hΓ₁ : 0 < Γ₁ := div_pos hβ₁ hA₁
   have hΓ₂ : 0 < Γ₂ := div_pos hβ₂ hA₂
-  set ε' := min ε (min K₁ K₂) / 2 with hε'def
-  have hmin : 0 < min ε (min K₁ K₂) := lt_min hε (lt_min hK₁ hK₂)
-  have hε' : 0 < ε' := by positivity
-  have hε'ε : ε' < ε := by
-    have := min_le_left ε (min K₁ K₂)
-    linarith
-  have hε'₁ : ε' < K₁ := by
-    have := (min_le_right ε (min K₁ K₂)).trans (min_le_left K₁ K₂)
-    linarith
-  have hε'₂ : ε' < K₂ := by
-    have := (min_le_right ε (min K₁ K₂)).trans (min_le_right K₁ K₂)
-    linarith
-  set m₁ := min (lyapunovIntegral id K₁ (K₁ - ε')) (lyapunovIntegral id K₁ (K₁ + ε'))
-  set m₂ := min (lyapunovIntegral id K₂ (K₂ - ε')) (lyapunovIntegral id K₂ (K₂ + ε'))
-  have hm₁ : 0 < m₁ := lt_min
-    (lyapunovIntegral_pos li_hc li_hp li_hm hK₁ (by linarith) (by linarith))
-    (lyapunovIntegral_pos li_hc li_hp li_hm hK₁ (by linarith) (by linarith))
-  have hm₂ : 0 < m₂ := lt_min
-    (lyapunovIntegral_pos li_hc li_hp li_hm hK₂ (by linarith) (by linarith))
-    (lyapunovIntegral_pos li_hc li_hp li_hm hK₂ (by linarith) (by linarith))
-  set m := min (min (Γ₁ * m₁) (Γ₂ * m₂)) ε' with hmdef
-  have hm : 0 < m := lt_min (lt_min (mul_pos hΓ₁ hm₁) (mul_pos hΓ₂ hm₂)) hε'
+  obtain ⟨m₁, hm₁, close₁⟩ := exists_li_barrier hK₁ hε
+  obtain ⟨m₂, hm₂, close₂⟩ := exists_li_barrier hK₂ hε
+  set m := min (min (Γ₁ * m₁) (Γ₂ * m₂)) ε
+  have hm : 0 < m := lt_min (lt_min (mul_pos hΓ₁ hm₁) (mul_pos hΓ₂ hm₂)) hε
   -- a small value of `V` at a positive state forces closeness to `E_uv`
   have hclose : ∀ y : Fin 3 → ℝ, (∀ i, 0 < y i) →
       lyapunovPredatorFree K₁ K₂ β₁ β₂ γ₁ h₁ γ₂ h₂ y < m →
         ‖y - predatorFreeEquilibrium K₁ K₂‖ < ε := by
     intro y hy hVy
-    obtain ⟨h1, h2, h3, h4, h5⟩ :=
-      lyapunovPredatorFree_bounds hK₁ hK₂ hβ₁ hβ₂ hγ₁ hh₁ hγ₂ hh₂ hy
-    have hm1 : m ≤ Γ₁ * m₁ := (min_le_left _ _).trans (min_le_left _ _)
-    have hm2 : m ≤ Γ₂ * m₂ := (min_le_left _ _).trans (min_le_right _ _)
-    have hm3 : m ≤ ε' := min_le_right _ _
-    have hl₁ : lyapunovIntegral id K₁ (y 0) < m₁ :=
-      lt_of_mul_lt_mul_left (h3.trans_lt (hVy.trans_le hm1)) hΓ₁.le
-    have hl₂ : lyapunovIntegral id K₂ (y 1) < m₂ :=
-      lt_of_mul_lt_mul_left (h4.trans_lt (hVy.trans_le hm2)) hΓ₂.le
-    have hy0 : |y 0 - K₁| < ε' := abs_sub_lt_of_lyapunovIntegral_lt li_hc li_hp li_hm hK₁ hε'
-      hε'₁ (hy 0) (hl₁.trans_le (min_le_left _ _)) (hl₁.trans_le (min_le_right _ _))
-    have hy1 : |y 1 - K₂| < ε' := abs_sub_lt_of_lyapunovIntegral_lt li_hc li_hp li_hm hK₂ hε'
-      hε'₂ (hy 1) (hl₂.trans_le (min_le_left _ _)) (hl₂.trans_le (min_le_right _ _))
-    have hy2 : |y 2| < ε' := by
-      rw [abs_of_pos (hy 2)]
-      linarith
-    rw [pi_norm_lt_iff hε]
-    intro i
-    fin_cases i
-    · change ‖y 0 - K₁‖ < ε
-      rw [Real.norm_eq_abs]
-      linarith
-    · change ‖y 1 - K₂‖ < ε
-      rw [Real.norm_eq_abs]
-      linarith
-    · change ‖y 2 - 0‖ < ε
-      rw [sub_zero, Real.norm_eq_abs]
-      linarith
-  -- `V` is small near `E_uv`
-  obtain ⟨δ₁, hδ₁, hδ₁'⟩ := Metric.continuousAt_iff.1 (li_hasDerivAt hK₁ hK₁).continuousAt
-    (m / (3 * Γ₁)) (by positivity)
-  obtain ⟨δ₂, hδ₂, hδ₂'⟩ := Metric.continuousAt_iff.1 (li_hasDerivAt hK₂ hK₂).continuousAt
-    (m / (3 * Γ₂)) (by positivity)
-  refine ⟨min (min δ₁ δ₂) (m / 3), by positivity, fun x hx hx0 hδ t ht => ?_⟩
+    obtain ⟨hu, hv, hw⟩ := weighted_terms_lt hΓ₁ hΓ₂ (li_nonneg hK₁ (hy 0))
+      (li_nonneg hK₂ (hy 1)) (hy 2).le hVy
+    refine norm_sub_lt_of_components hε (close₁ _ (hy 0) hu) (close₂ _ (hy 1) hv) ?_
+    change |y 2 - 0| < ε
+    rwa [sub_zero, abs_of_pos (hy 2)]
+  have hc : ContinuousAt (lyapunovPredatorFree K₁ K₂ β₁ β₂ γ₁ h₁ γ₂ h₂)
+      (predatorFreeEquilibrium K₁ K₂) := by
+    let e := predatorFreeEquilibrium K₁ K₂
+    have hu := li_continuousAt_coord (e := e) (i := 0) hK₁
+    have hv := li_continuousAt_coord (e := e) (i := 1) hK₂
+    exact ((hu.const_mul Γ₁).add (hv.const_mul Γ₂)).add (continuous_apply 2).continuousAt
+  obtain ⟨δ, hδ, hs⟩ := exists_stability_radius hc
+    (by simp [lyapunovPredatorFree, predatorFreeEquilibrium, lyapunovIntegral_self]) hm hclose
+  refine ⟨δ, hδ, fun x hx hx0 hδx t ht => ?_⟩
   have hx0' : ∀ i, 0 < x 0 i := hx0
-  have hc : ∀ i, |x 0 i - predatorFreeEquilibrium K₁ K₂ i| < min (min δ₁ δ₂) (m / 3) :=
-    fun i => (norm_le_pi_norm (x 0 - predatorFreeEquilibrium K₁ K₂) i).trans_lt hδ
-  have hc0 : |x 0 0 - K₁| < δ₁ :=
-    (hc 0).trans_le ((min_le_left _ _).trans (min_le_left _ _))
-  have hc1 : |x 0 1 - K₂| < δ₂ :=
-    (hc 1).trans_le ((min_le_left _ _).trans (min_le_right _ _))
-  have hc2 : |x 0 2 - 0| < m / 3 := (hc 2).trans_le (min_le_right _ _)
-  have hv0 := hδ₁' (x := x 0 0) (by rwa [Real.dist_eq])
-  have hv1 := hδ₂' (x := x 0 1) (by rwa [Real.dist_eq])
-  rw [lyapunovIntegral_self, Real.dist_eq, sub_zero] at hv0 hv1
-  have hVx0 : lyapunovPredatorFree K₁ K₂ β₁ β₂ γ₁ h₁ γ₂ h₂ (x 0) < m := by
-    have e1 : Γ₁ * (m / (3 * Γ₁)) = m / 3 := by
-      field_simp
-    have e2 : Γ₂ * (m / (3 * Γ₂)) = m / 3 := by
-      field_simp
-    have i1 : Γ₁ * lyapunovIntegral id K₁ (x 0 0) < m / 3 := by
-      rw [← e1]
-      exact mul_lt_mul_of_pos_left ((le_abs_self _).trans_lt hv0) hΓ₁
-    have i2 : Γ₂ * lyapunovIntegral id K₂ (x 0 1) < m / 3 := by
-      rw [← e2]
-      exact mul_lt_mul_of_pos_left ((le_abs_self _).trans_lt hv1) hΓ₂
-    have i3 : x 0 2 < m / 3 := by
-      rw [sub_zero] at hc2
-      exact (le_abs_self _).trans_lt hc2
-    simp only [lyapunovPredatorFree]
-    linarith
   have hanti := lyapunovPredatorFree_antitoneOn hK₁ hK₂ hβ₁ hβ₂ hγ₁ hh₁ hγ₂ hh₂ hθL hx hx0'
-  exact hclose (x t) (forwardSolution_pos hγ₁ hh₁ hγ₂ hh₂ hx hx0' ht)
-    ((hanti (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 ht) ht).trans_lt hVx0)
+  exact hs (x 0) (x t) hδx (forwardSolution_pos hγ₁ hh₁ hγ₂ hh₂ hx hx0' ht)
+    (hanti (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 ht) ht)
 
 end PredatorFree
 
@@ -2052,12 +2041,8 @@ private theorem coexistence_bounds {K₁ K₂ β₁ β₂ θ γ₁ h₁ γ₂ h�
     have h5 := li_lower (he 2) (hpos 0 le_rfl 2)
     have h6 := hpos 0 le_rfl 2
     linarith
-  · exact prey_le_max (g := fun t => x t 2) (d := fun t => hollingII γ₁ h₁ (x t 0)) hK₁
-      (fun t ht => hasDerivAt_component hx ht 0) rfl (fun t ht => hpos t ht 0)
-      (fun t ht => mul_nonneg (hpos t ht 2).le (hollingII_nonneg hγ₁ hh₁ (hpos t ht 0).le)) t ht
-  · exact prey_le_max (g := fun t => x t 2) (d := fun t => hollingII γ₂ h₂ (x t 1)) hK₂
-      (fun t ht => hasDerivAt_component hx ht 1) rfl (fun t ht => hpos t ht 1)
-      (fun t ht => mul_nonneg (hpos t ht 2).le (hollingII_nonneg hγ₂ hh₂ (hpos t ht 1).le)) t ht
+  · exact hollingII_prey_le_max 0 hK₁ hγ₁ hh₁ hpos (fun s hs => hasDerivAt_component hx hs 0) t ht
+  · exact hollingII_prey_le_max 1 hK₂ hγ₂ hh₂ hpos (fun s hs => hasDerivAt_component hx hs 1) t ht
   · obtain ⟨h1, h2, -, h4⟩ := hterms t ht
     have h5 := li_lower (he 2) (hpos t ht 2)
     linarith
@@ -2303,106 +2288,30 @@ private theorem stable_coexistence {K₁ K₂ β₁ β₂ θ γ₁ h₁ γ₂ h�
   set Γ₂ := β₂ / (1 + γ₂ * h₂ * e 1) with hΓ₂def
   have hΓ₁ : 0 < Γ₁ := div_pos hβ₁ (one_add_pos hγ₁ hh₁ (he 0).le)
   have hΓ₂ : 0 < Γ₂ := div_pos hβ₂ (one_add_pos hγ₂ hh₂ (he 1).le)
-  set ε' := min ε (min (min (e 0) (e 1)) (e 2)) / 2 with hε'def
-  have hmin : 0 < min ε (min (min (e 0) (e 1)) (e 2)) :=
-    lt_min hε (lt_min (lt_min (he 0) (he 1)) (he 2))
-  have hε' : 0 < ε' := by positivity
-  have hle : min ε (min (min (e 0) (e 1)) (e 2)) ≤ ε ∧
-      min ε (min (min (e 0) (e 1)) (e 2)) ≤ e 0 ∧
-      min ε (min (min (e 0) (e 1)) (e 2)) ≤ e 1 ∧
-      min ε (min (min (e 0) (e 1)) (e 2)) ≤ e 2 :=
-    ⟨min_le_left _ _, (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _)),
-      (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _)),
-      (min_le_right _ _).trans (min_le_right _ _)⟩
-  have hε'ε : ε' < ε := by linarith [hle.1]
-  have hε'₀ : ε' < e 0 := by linarith [hle.2.1]
-  have hε'₁ : ε' < e 1 := by linarith [hle.2.2.1]
-  have hε'₂ : ε' < e 2 := by linarith [hle.2.2.2]
-  set m₀ := min (lyapunovIntegral id (e 0) (e 0 - ε')) (lyapunovIntegral id (e 0) (e 0 + ε'))
-  set m₁ := min (lyapunovIntegral id (e 1) (e 1 - ε')) (lyapunovIntegral id (e 1) (e 1 + ε'))
-  set m₂ := min (lyapunovIntegral id (e 2) (e 2 - ε')) (lyapunovIntegral id (e 2) (e 2 + ε'))
-  have hm₀ : 0 < m₀ := lt_min
-    (lyapunovIntegral_pos li_hc li_hp li_hm (he 0) (by linarith) (by linarith))
-    (lyapunovIntegral_pos li_hc li_hp li_hm (he 0) (by linarith) (by linarith))
-  have hm₁ : 0 < m₁ := lt_min
-    (lyapunovIntegral_pos li_hc li_hp li_hm (he 1) (by linarith) (by linarith))
-    (lyapunovIntegral_pos li_hc li_hp li_hm (he 1) (by linarith) (by linarith))
-  have hm₂ : 0 < m₂ := lt_min
-    (lyapunovIntegral_pos li_hc li_hp li_hm (he 2) (by linarith) (by linarith))
-    (lyapunovIntegral_pos li_hc li_hp li_hm (he 2) (by linarith) (by linarith))
+  obtain ⟨m₀, hm₀, close₀⟩ := exists_li_barrier (he 0) hε
+  obtain ⟨m₁, hm₁, close₁⟩ := exists_li_barrier (he 1) hε
+  obtain ⟨m₂, hm₂, close₂⟩ := exists_li_barrier (he 2) hε
   set m := min (min (Γ₁ * m₀) (Γ₂ * m₁)) m₂ with hmdef
   have hm : 0 < m := lt_min (lt_min (mul_pos hΓ₁ hm₀) (mul_pos hΓ₂ hm₁)) hm₂
   -- a small value of `V` at a positive state forces closeness to `e`
   have hclose : ∀ y : Fin 3 → ℝ, (∀ i, 0 < y i) →
       lyapunovCoexistence β₁ β₂ γ₁ h₁ γ₂ h₂ e y < m → ‖y - e‖ < ε := by
     intro y hy hVy
-    have t0 := mul_nonneg hΓ₁.le (li_nonneg (he 0) (hy 0))
-    have t1 := mul_nonneg hΓ₂.le (li_nonneg (he 1) (hy 1))
-    have t2 := li_nonneg (he 2) (hy 2)
-    have hV : lyapunovCoexistence β₁ β₂ γ₁ h₁ γ₂ h₂ e y = Γ₁ * lyapunovIntegral id (e 0) (y 0) +
-        Γ₂ * lyapunovIntegral id (e 1) (y 1) + lyapunovIntegral id (e 2) (y 2) := rfl
-    have hm1 : m ≤ Γ₁ * m₀ := (min_le_left _ _).trans (min_le_left _ _)
-    have hm2 : m ≤ Γ₂ * m₁ := (min_le_left _ _).trans (min_le_right _ _)
-    have hm3 : m ≤ m₂ := min_le_right _ _
-    have hl₀ : lyapunovIntegral id (e 0) (y 0) < m₀ :=
-      lt_of_mul_lt_mul_left (by linarith) hΓ₁.le
-    have hl₁ : lyapunovIntegral id (e 1) (y 1) < m₁ :=
-      lt_of_mul_lt_mul_left (by linarith) hΓ₂.le
-    have hl₂ : lyapunovIntegral id (e 2) (y 2) < m₂ := by linarith
-    have hy0 : |y 0 - e 0| < ε' := abs_sub_lt_of_lyapunovIntegral_lt li_hc li_hp li_hm (he 0)
-      hε' hε'₀ (hy 0) (hl₀.trans_le (min_le_left _ _)) (hl₀.trans_le (min_le_right _ _))
-    have hy1 : |y 1 - e 1| < ε' := abs_sub_lt_of_lyapunovIntegral_lt li_hc li_hp li_hm (he 1)
-      hε' hε'₁ (hy 1) (hl₁.trans_le (min_le_left _ _)) (hl₁.trans_le (min_le_right _ _))
-    have hy2 : |y 2 - e 2| < ε' := abs_sub_lt_of_lyapunovIntegral_lt li_hc li_hp li_hm (he 2)
-      hε' hε'₂ (hy 2) (hl₂.trans_le (min_le_left _ _)) (hl₂.trans_le (min_le_right _ _))
-    rw [pi_norm_lt_iff hε]
-    intro i
-    fin_cases i
-    · change ‖y 0 - e 0‖ < ε
-      rw [Real.norm_eq_abs]
-      linarith
-    · change ‖y 1 - e 1‖ < ε
-      rw [Real.norm_eq_abs]
-      linarith
-    · change ‖y 2 - e 2‖ < ε
-      rw [Real.norm_eq_abs]
-      linarith
-  -- `V` is small near `e`
-  obtain ⟨δ₀, hδ₀, hδ₀'⟩ := Metric.continuousAt_iff.1 (li_hasDerivAt (he 0) (he 0)).continuousAt
-    (m / (3 * Γ₁)) (by positivity)
-  obtain ⟨δ₁, hδ₁, hδ₁'⟩ := Metric.continuousAt_iff.1 (li_hasDerivAt (he 1) (he 1)).continuousAt
-    (m / (3 * Γ₂)) (by positivity)
-  obtain ⟨δ₂, hδ₂, hδ₂'⟩ := Metric.continuousAt_iff.1 (li_hasDerivAt (he 2) (he 2)).continuousAt
-    (m / 3) (by positivity)
-  refine ⟨min (min δ₀ δ₁) δ₂, by positivity, fun x hx hx0 hδ t ht => ?_⟩
+    obtain ⟨hu, hv, hw⟩ := weighted_terms_lt hΓ₁ hΓ₂ (li_nonneg (he 0) (hy 0))
+      (li_nonneg (he 1) (hy 1)) (li_nonneg (he 2) (hy 2)) hVy
+    exact norm_sub_lt_of_components hε (close₀ _ (hy 0) hu) (close₁ _ (hy 1) hv)
+      (close₂ _ (hy 2) hw)
+  have hc : ContinuousAt (lyapunovCoexistence β₁ β₂ γ₁ h₁ γ₂ h₂ e) e :=
+    (((li_continuousAt_coord (he 0)).const_mul Γ₁).add
+      ((li_continuousAt_coord (he 1)).const_mul Γ₂)).add (li_continuousAt_coord (he 2))
+  obtain ⟨δ, hδ, hs⟩ := exists_stability_radius hc
+    (by simp [lyapunovCoexistence, lyapunovIntegral_self]) hm hclose
+  refine ⟨δ, hδ, fun x hx hx0 hδx t ht => ?_⟩
   have hx0' : ∀ i, 0 < x 0 i := hx0
-  have hc : ∀ i, |x 0 i - e i| < min (min δ₀ δ₁) δ₂ :=
-    fun i => (norm_le_pi_norm (x 0 - e) i).trans_lt hδ
-  have hv0 := hδ₀' (x := x 0 0) (by
-    rw [Real.dist_eq]; exact (hc 0).trans_le ((min_le_left _ _).trans (min_le_left _ _)))
-  have hv1 := hδ₁' (x := x 0 1) (by
-    rw [Real.dist_eq]; exact (hc 1).trans_le ((min_le_left _ _).trans (min_le_right _ _)))
-  have hv2 := hδ₂' (x := x 0 2) (by
-    rw [Real.dist_eq]; exact (hc 2).trans_le (min_le_right _ _))
-  rw [lyapunovIntegral_self, Real.dist_eq, sub_zero] at hv0 hv1 hv2
-  have hVx0 : lyapunovCoexistence β₁ β₂ γ₁ h₁ γ₂ h₂ e (x 0) < m := by
-    have e1 : Γ₁ * (m / (3 * Γ₁)) = m / 3 := by
-      field_simp
-    have e2 : Γ₂ * (m / (3 * Γ₂)) = m / 3 := by
-      field_simp
-    have i1 : Γ₁ * lyapunovIntegral id (e 0) (x 0 0) < m / 3 := by
-      rw [← e1]
-      exact mul_lt_mul_of_pos_left ((le_abs_self _).trans_lt hv0) hΓ₁
-    have i2 : Γ₂ * lyapunovIntegral id (e 1) (x 0 1) < m / 3 := by
-      rw [← e2]
-      exact mul_lt_mul_of_pos_left ((le_abs_self _).trans_lt hv1) hΓ₂
-    have i3 : lyapunovIntegral id (e 2) (x 0 2) < m / 3 := (le_abs_self _).trans_lt hv2
-    simp only [lyapunovCoexistence]
-    linarith
   have hanti := lyapunovCoexistence_antitoneOn hK₁ hK₂ hβ₁ hβ₂ hγ₁ hh₁ hγ₂ hh₂ he hfe hΛ₁ hΛ₂
     hx hx0'
-  exact hclose (x t) (forwardSolution_pos hγ₁ hh₁ hγ₂ hh₂ hx hx0' ht)
-    ((hanti (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 ht) ht).trans_lt hVx0)
+  exact hs (x 0) (x t) hδx (forwardSolution_pos hγ₁ hh₁ hγ₂ hh₂ hx hx0' ht)
+    (hanti (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 ht) ht)
 
 end Coexistence
 
@@ -2626,14 +2535,8 @@ private theorem tendsto_semiCoexistence_of_le {K₁ K₂ β₁ β₂ θ γ₁ h�
     simp only [hV, lyapunovSemiCoexistence]
     linarith
   -- bounds
-  have hub : ∀ t, 0 ≤ t → x t 0 ≤ max (x 0 0) K₁ :=
-    prey_le_max (g := fun t => x t 2) (d := fun t => hollingII γ₁ h₁ (x t 0)) hK₁
-      (fun t ht => hasDerivAt_component hx ht 0) rfl (fun t ht => hpos t ht 0)
-      (fun t ht => mul_nonneg (hpos t ht 2).le (hollingII_nonneg hγ₁ hh₁ (hpos t ht 0).le))
-  have hvb : ∀ t, 0 ≤ t → x t 1 ≤ max (x 0 1) K₂ :=
-    prey_le_max (g := fun t => x t 2) (d := fun t => hollingII γ₂ h₂ (x t 1)) hK₂
-      (fun t ht => hasDerivAt_component hx ht 1) rfl (fun t ht => hpos t ht 1)
-      (fun t ht => mul_nonneg (hpos t ht 2).le (hollingII_nonneg hγ₂ hh₂ (hpos t ht 1).le))
+  have hub := hollingII_prey_le_max 0 hK₁ hγ₁ hh₁ hpos (fun t ht => hasDerivAt_component hx ht 0)
+  have hvb := hollingII_prey_le_max 1 hK₂ hγ₂ hh₂ hpos (fun t ht => hasDerivAt_component hx ht 1)
   set B₁ := max (x 0 0) K₁
   set B₂ := max (x 0 1) K₂
   have hB₁ : 0 < B₁ := lt_max_of_lt_right hK₁
@@ -2761,99 +2664,37 @@ private theorem stable_semiCoexistence {K₁ K₂ β₁ β₂ θ γ₁ h₁ γ�
   intro ε hε
   set Γ₁ := β₁ / (1 + γ₁ * h₁ * e 0) with hΓ₁def
   have hΓ₁ : 0 < Γ₁ := div_pos hβ₁ (one_add_pos hγ₁ hh₁ he0.le)
-  set ε' := min ε (min (e 0) (e 2)) / 2 with hε'def
-  have hmin : 0 < min ε (min (e 0) (e 2)) := lt_min hε (lt_min he0 he2)
-  have hε' : 0 < ε' := by positivity
-  have hε'ε : ε' < ε := by linarith [min_le_left ε (min (e 0) (e 2))]
-  have hε'₀ : ε' < e 0 := by
-    linarith [(min_le_right ε (min (e 0) (e 2))).trans (min_le_left (e 0) (e 2))]
-  have hε'₂ : ε' < e 2 := by
-    linarith [(min_le_right ε (min (e 0) (e 2))).trans (min_le_right (e 0) (e 2))]
-  set m₀ := min (lyapunovIntegral id (e 0) (e 0 - ε')) (lyapunovIntegral id (e 0) (e 0 + ε'))
-  set m₂ := min (lyapunovIntegral id (e 2) (e 2 - ε')) (lyapunovIntegral id (e 2) (e 2 + ε'))
-  have hm₀ : 0 < m₀ := lt_min
-    (lyapunovIntegral_pos li_hc li_hp li_hm he0 (by linarith) (by linarith))
-    (lyapunovIntegral_pos li_hc li_hp li_hm he0 (by linarith) (by linarith))
-  have hm₂ : 0 < m₂ := lt_min
-    (lyapunovIntegral_pos li_hc li_hp li_hm he2 (by linarith) (by linarith))
-    (lyapunovIntegral_pos li_hc li_hp li_hm he2 (by linarith) (by linarith))
-  set m := min (min (Γ₁ * m₀) (β₂ * ε')) m₂ with hmdef
-  have hm : 0 < m := lt_min (lt_min (mul_pos hΓ₁ hm₀) (mul_pos hβ₂ hε')) hm₂
+  obtain ⟨m₀, hm₀, close₀⟩ := exists_li_barrier he0 hε
+  obtain ⟨m₂, hm₂, close₂⟩ := exists_li_barrier he2 hε
+  set m := min (min (Γ₁ * m₀) (β₂ * ε)) m₂
+  have hm : 0 < m := lt_min (lt_min (mul_pos hΓ₁ hm₀) (mul_pos hβ₂ hε)) hm₂
   have hclose : ∀ y : Fin 3 → ℝ, (∀ i, 0 < y i) →
       lyapunovSemiCoexistence β₁ β₂ γ₁ h₁ e y < m → ‖y - e‖ < ε := by
     intro y hy hVy
-    have t0 := mul_nonneg hΓ₁.le (li_nonneg he0 (hy 0))
-    have t1 := mul_pos hβ₂ (hy 1)
-    have t2 := li_nonneg he2 (hy 2)
-    have hV : lyapunovSemiCoexistence β₁ β₂ γ₁ h₁ e y = Γ₁ * lyapunovIntegral id (e 0) (y 0) +
-        β₂ * y 1 + lyapunovIntegral id (e 2) (y 2) := rfl
-    have hm1 : m ≤ Γ₁ * m₀ := (min_le_left _ _).trans (min_le_left _ _)
-    have hm2 : m ≤ β₂ * ε' := (min_le_left _ _).trans (min_le_right _ _)
-    have hm3 : m ≤ m₂ := min_le_right _ _
-    have hl₀ : lyapunovIntegral id (e 0) (y 0) < m₀ :=
-      lt_of_mul_lt_mul_left (by linarith) hΓ₁.le
-    have hl₁ : y 1 < ε' := lt_of_mul_lt_mul_left (by linarith) hβ₂.le
-    have hl₂ : lyapunovIntegral id (e 2) (y 2) < m₂ := by linarith
-    have hy0 : |y 0 - e 0| < ε' := abs_sub_lt_of_lyapunovIntegral_lt li_hc li_hp li_hm he0
-      hε' hε'₀ (hy 0) (hl₀.trans_le (min_le_left _ _)) (hl₀.trans_le (min_le_right _ _))
-    have hy2 : |y 2 - e 2| < ε' := abs_sub_lt_of_lyapunovIntegral_lt li_hc li_hp li_hm he2
-      hε' hε'₂ (hy 2) (hl₂.trans_le (min_le_left _ _)) (hl₂.trans_le (min_le_right _ _))
-    rw [pi_norm_lt_iff hε]
-    intro i
-    fin_cases i
-    · change ‖y 0 - e 0‖ < ε
-      rw [Real.norm_eq_abs]
-      linarith
-    · change ‖y 1 - e 1‖ < ε
-      rw [he1, sub_zero, Real.norm_eq_abs, abs_of_pos (hy 1)]
-      linarith
-    · change ‖y 2 - e 2‖ < ε
-      rw [Real.norm_eq_abs]
-      linarith
-  obtain ⟨δ₀, hδ₀, hδ₀'⟩ := Metric.continuousAt_iff.1 (li_hasDerivAt he0 he0).continuousAt
-    (m / (3 * Γ₁)) (by positivity)
-  obtain ⟨δ₂, hδ₂, hδ₂'⟩ := Metric.continuousAt_iff.1 (li_hasDerivAt he2 he2).continuousAt
-    (m / 3) (by positivity)
-  refine ⟨min (min (min δ₀ δ₂) (m / (3 * β₂))) K₂, by positivity,
-    fun x hx hx0 hδ t ht => ?_⟩
+    obtain ⟨hu, hv, hw⟩ := weighted_terms_lt hΓ₁ hβ₂ (li_nonneg he0 (hy 0)) (hy 1).le
+      (li_nonneg he2 (hy 2)) hVy
+    refine norm_sub_lt_of_components hε (close₀ _ (hy 0) hu) ?_ (close₂ _ (hy 2) hw)
+    rwa [he1, sub_zero, abs_of_pos (hy 1)]
+  have hc : ContinuousAt (lyapunovSemiCoexistence β₁ β₂ γ₁ h₁ e) e := by
+    have hv : ContinuousAt (fun y : Fin 3 → ℝ => y 1) e := (continuous_apply 1).continuousAt
+    exact (((li_continuousAt_coord he0).const_mul Γ₁).add (hv.const_mul β₂)).add
+      (li_continuousAt_coord he2)
+  obtain ⟨δ, hδ, hs⟩ := exists_stability_radius hc
+    (by simp [lyapunovSemiCoexistence, he1, lyapunovIntegral_self]) hm hclose
+  refine ⟨min δ K₂, lt_min hδ hK₂, fun x hx hx0 hδx t ht => ?_⟩
   have hx0' : ∀ i, 0 < x 0 i := hx0
-  have hc : ∀ i, |x 0 i - e i| < min (min (min δ₀ δ₂) (m / (3 * β₂))) K₂ :=
-    fun i => (norm_le_pi_norm (x 0 - e) i).trans_lt hδ
-  have hv0 := hδ₀' (x := x 0 0) (by
-    rw [Real.dist_eq]
-    exact (hc 0).trans_le ((min_le_left _ _).trans ((min_le_left _ _).trans (min_le_left _ _))))
-  have hv2 := hδ₂' (x := x 0 2) (by
-    rw [Real.dist_eq]
-    exact (hc 2).trans_le ((min_le_left _ _).trans ((min_le_left _ _).trans (min_le_right _ _))))
-  rw [lyapunovIntegral_self, Real.dist_eq, sub_zero] at hv0 hv2
-  have hc1 := hc 1
-  rw [he1, sub_zero, abs_of_pos (hx0' 1)] at hc1
-  have hv1 : x 0 1 < m / (3 * β₂) := hc1.trans_le ((min_le_left _ _).trans (min_le_right _ _))
-  have hvK : x 0 1 ≤ K₂ := hc1.le.trans (min_le_right _ _)
-  have hVx0 : lyapunovSemiCoexistence β₁ β₂ γ₁ h₁ e (x 0) < m := by
-    have e1 : Γ₁ * (m / (3 * Γ₁)) = m / 3 := by
-      field_simp
-    have e2 : β₂ * (m / (3 * β₂)) = m / 3 := by
-      field_simp
-    have i1 : Γ₁ * lyapunovIntegral id (e 0) (x 0 0) < m / 3 := by
-      rw [← e1]
-      exact mul_lt_mul_of_pos_left ((le_abs_self _).trans_lt hv0) hΓ₁
-    have i2 : β₂ * x 0 1 < m / 3 := by
-      rw [← e2]
-      exact mul_lt_mul_of_pos_left hv1 hβ₂
-    have i3 : lyapunovIntegral id (e 2) (x 0 2) < m / 3 := (le_abs_self _).trans_lt hv2
-    simp only [lyapunovSemiCoexistence]
-    linarith
+  have hvK : x 0 1 ≤ K₂ := by
+    have hv : |x 0 1 - e 1| < K₂ :=
+      (norm_le_pi_norm (x 0 - e) 1).trans_lt (hδx.trans_le (min_le_right _ _))
+    rw [he1, sub_zero, abs_of_pos (hx0' 1)] at hv
+    exact hv.le
   have hpos := fun t (ht : 0 ≤ t) => forwardSolution_pos hγ₁ hh₁ hγ₂ hh₂ hx hx0' ht
-  have hvb : ∀ t, 0 ≤ t → x t 1 ≤ K₂ := fun t ht => by
-    have := prey_le_max (g := fun t => x t 2) (d := fun t => hollingII γ₂ h₂ (x t 1)) hK₂
-      (fun t ht => hasDerivAt_component hx ht 1) rfl (fun t ht => hpos t ht 1)
-      (fun t ht => mul_nonneg (hpos t ht 2).le (hollingII_nonneg hγ₂ hh₂ (hpos t ht 1).le)) t ht
-    rwa [max_eq_right hvK] at this
+  have hvb := hollingII_prey_le_max 1 hK₂ hγ₂ hh₂ hpos (fun s hs => hasDerivAt_component hx hs 1)
+  rw [max_eq_right hvK] at hvb
   have hanti := lyapunovSemiCoexistence_antitoneOn hK₁ hK₂ hβ₁ hβ₂ hγ₁ hh₁ hγ₂ hh₂ he0 he1 he2
     hfe hΛ₁ hΛ₂ hx hx0' hvb
-  exact hclose (x t) (hpos t ht)
-    ((hanti (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 ht) ht).trans_lt hVx0)
+  exact hs (x 0) (x t) (hδx.trans_le (min_le_left _ _)) (hpos t ht)
+    (hanti (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 ht) ht)
 
 -- Every forward solution starting in `D` tends to the semi-coexistence equilibrium.
 private theorem tendsto_semiCoexistence {K₁ K₂ β₁ β₂ θ γ₁ h₁ γ₂ h₂ : ℝ} (hK₁ : 0 < K₁)
@@ -2866,10 +2707,7 @@ private theorem tendsto_semiCoexistence {K₁ K₂ β₁ β₂ θ γ₁ h₁ γ�
     (h0 : ∀ i, 0 < x 0 i) (hD : x 0 1 ≤ K₂ ∨ 1 + γ₂ * h₂ * K₂ < e 2 * γ₂ ∨ h₂ = 0) :
     Tendsto x atTop (𝓝 e) := by
   have hpos := fun t (ht : 0 ≤ t) => forwardSolution_pos hγ₁ hh₁ hγ₂ hh₂ hx h0 ht
-  have hvb : ∀ t, 0 ≤ t → x t 1 ≤ max (x 0 1) K₂ :=
-    prey_le_max (g := fun t => x t 2) (d := fun t => hollingII γ₂ h₂ (x t 1)) hK₂
-      (fun t ht => hasDerivAt_component hx ht 1) rfl (fun t ht => hpos t ht 1)
-      (fun t ht => mul_nonneg (hpos t ht 2).le (hollingII_nonneg hγ₂ hh₂ (hpos t ht 1).le))
+  have hvb := hollingII_prey_le_max 1 hK₂ hγ₂ hh₂ hpos (fun t ht => hasDerivAt_component hx ht 1)
   have hzero : h₂ = 0 → Tendsto x atTop (𝓝 e) := fun hh0 =>
     tendsto_semiCoexistence_of_le (M := max (x 0 1) K₂) hK₁ hK₂ hβ₁ hβ₂ hγ₁ hh₁ hγ₂ hh₂ he0 he1
       he2 hfe hΛ₁ (by rw [hh0] at hΛ₂ ⊢; simpa using hΛ₂) hx h0 hvb
