@@ -118,16 +118,7 @@ Source: introduced here. -/
 noncomputable def totalValue {ι : Type*} [Fintype ι] (w a t : ι → ℝ) : ℝ :=
   ∑ i, w i * (1 - Real.exp (-(a i * t i)))
 
--- The tangent line of `t ↦ e^{-a t}` at `s` lies below the curve.
-private lemma exp_tangent_le (a s t : ℝ) :
-    Real.exp (-(a * s)) * (1 - a * (t - s)) ≤ Real.exp (-(a * t)) := by
-  have h1 := Real.add_one_le_exp (-(a * (t - s)))
-  have h2 : Real.exp (-(a * t)) = Real.exp (-(a * s)) * Real.exp (-(a * (t - s))) := by
-    rw [← Real.exp_add]; ring_nf
-  rw [h2]
-  exact mul_le_mul_of_nonneg_left (by linarith) (Real.exp_pos _).le
-
--- The same, strictly away from the point of contact.
+-- For `a ≠ 0`, the tangent to `t ↦ e^{-a t}` at `s` lies strictly below the curve for `t ≠ s`.
 private lemma exp_tangent_lt {a s t : ℝ} (ha : a ≠ 0) (hst : t ≠ s) :
     Real.exp (-(a * s)) * (1 - a * (t - s)) < Real.exp (-(a * t)) := by
   have hx : -(a * (t - s)) ≠ 0 :=
@@ -516,33 +507,6 @@ private lemma continuousOn_bestTime {w a : ℝ} (hw : 0 < w) (ha : 0 < a) :
   · exact ne_of_gt hx
   · exact (div_pos (mul_pos hw ha) hx).ne'
 
--- Per question, the gain of the best time over another nonnegative time, with the price `λ`
--- of the time it uses.
-private lemma gain_nonneg {w a l t : ℝ} (hw : 0 < w) (ha : 0 < a) (hl : 0 < l) (ht : 0 ≤ t) :
-    0 ≤ w * (Real.exp (-(a * t)) - Real.exp (-(a * bestTime w a l))) +
-      l * (t - bestTime w a l) ∧
-    (t ≠ bestTime w a l → 0 < w * (Real.exp (-(a * t)) - Real.exp (-(a * bestTime w a l))) +
-      l * (t - bestTime w a l)) := by
-  set s := bestTime w a l with hs
-  -- the price term: `(λ - w a e^{-a s}) (t - s) ≥ 0`
-  have hm : 0 ≤ (l - w * a * Real.exp (-(a * s))) * (t - s) := by
-    have hs0 : 0 ≤ s := le_max_left _ _
-    rcases hs0.lt_or_eq with h | h
-    · rw [show w * a * Real.exp (-(a * s)) = l from marginal_of_pos hw ha hl h]
-      simp
-    · have := le_of_zero ha hl h.symm
-      rw [← h]
-      simp only [mul_zero, neg_zero, Real.exp_zero, mul_one]
-      exact mul_nonneg (by linarith) (by linarith)
-  have key : w * (Real.exp (-(a * t)) - Real.exp (-(a * s))) + l * (t - s) -
-      ((l - w * a * Real.exp (-(a * s))) * (t - s)) =
-      w * (Real.exp (-(a * t)) - Real.exp (-(a * s)) * (1 - a * (t - s))) := by ring
-  refine ⟨?_, fun hne => ?_⟩
-  · have := mul_le_mul_of_nonneg_left (exp_tangent_le a s t) hw.le
-    nlinarith
-  · have := mul_lt_mul_of_pos_left (exp_tangent_lt ha.ne' hne) hw
-    nlinarith
-
 /-- **For a nonempty finite set of questions with values $w_j > 0$ and rates $a_j > 0$, and
 $t_j(\lambda) = \max(0, \log(w_j a_j/\lambda)/a_j)$ for $\lambda > 0$: every question with
 $t_j(\lambda) > 0$ has the marginal value $w_j a_j e^{-a_j t_j(\lambda)} = \lambda$; for every
@@ -638,20 +602,18 @@ theorem time_budget {ι : Type*} [Fintype ι] [Nonempty ι] {w a : ι → ℝ}
       simp only [hS] at this hyS hlS
       linarith
   · obtain ⟨j, hj⟩ := Function.ne_iff.1 hne
-    set s : ι → ℝ := fun i => bestTime (w i) (a i) l with hs
-    have hpos : 0 < ∑ i, (w i * (Real.exp (-(a i * t i)) - Real.exp (-(a i * s i))) +
-        l * (t i - s i)) :=
-      Finset.sum_pos' (fun i _ => (gain_nonneg (hw i) (ha i) hl (ht i)).1)
-        ⟨j, Finset.mem_univ _, (gain_nonneg (hw j) (ha j) hl (ht j)).2 hj⟩
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib] at hpos
-    have hdiff : totalValue w a s - totalValue w a t =
-        ∑ i, w i * (Real.exp (-(a i * t i)) - Real.exp (-(a i * s i))) := by
-      simp only [totalValue]
-      rw [← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun i _ => by ring
-    have hlam : l * (∑ i, t i - ∑ i, s i) ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos hl.le (by simp only [hs]; linarith)
-    linarith
+    let s := fun i => bestTime (w i) (a i) l
+    -- At price `l`, each question does at least as well under `s`, and `j` does strictly better.
+    have hbest (i : ι) := (best_fixed_time (hw i) (ha i) hl).2.1 (t i) (ht i)
+    have hval : ∑ i, fixedValue (w i) (a i) l (t i) < ∑ i, fixedValue (w i) (a i) l (s i) := by
+      refine Finset.sum_lt_sum ?_ ⟨j, Finset.mem_univ _, hbest j hj⟩
+      intro i _
+      by_cases hi : t i = s i
+      · rw [hi]
+      exact (hbest i hi).le
+    simp only [fixedValue, Finset.sum_sub_distrib, ← Finset.mul_sum] at hval
+    have hcost := mul_le_mul_of_nonneg_left hsum hl.le
+    exact (sub_lt_sub_iff_right _).mp (hval.trans_le (sub_le_sub_left hcost _))
   · by_contra hge
     have := hanti l l' hl (le_of_not_gt hge)
     simp only [hS] at this
