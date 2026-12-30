@@ -16,7 +16,7 @@ The pressure decreases linearly from $P$ at the toe to zero at distance $b$ and 
 
 ## Proof depends on
 
-- [Integral quadratic](../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/definite-integrals-of-elementary-functions/integral-quadratic.md) for the force and first moment on the compressed interval.
+- [Resultant of a triangular pressure diagram](resultant-of-a-triangular-pressure-diagram.md) for the force and first moment on the compressed interval.
 
 ## Related results
 
@@ -25,7 +25,7 @@ The pressure decreases linearly from $P$ at the toe to zero at distance $b$ and 
 
 ## Expansion
 
-Separate the integration of the pressure diagram from the existence and uniqueness argument. The load resultant here is given. Determining uplift and its effect on the resultant requires a separate model. The pressure calculation does not give a bearing capacity; see [Bearing capacity by limit analysis](bearing-capacity-by-limit-analysis.md).
+With the two integrals given on their own page, what is left is to solve the two equilibrium equations for $b$ and $P$ and to check that the solution satisfies $0<b<B$ and $P>0$ exactly because $B/6<|e|<B/2$. The load resultant here is given. Determining uplift and its effect on the resultant requires a separate model. The pressure calculation does not give a bearing capacity; see [Bearing capacity by limit analysis](bearing-capacity-by-limit-analysis.md).
 
 ## Sources
 
