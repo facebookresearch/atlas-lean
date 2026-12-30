@@ -30,8 +30,11 @@ None.
 
 ## Sources
 
-- A. W. Roscoe, *The Theory and Practice of Concurrency*, Prentice Hall, 1997; author's online
-  version, revised to 2005, <https://www.cs.ox.ac.uk/bill.roscoe/publications/68b.pdf>,
-  Section 7.2, p. 155 (a labelled transition system as a set of nodes with a transition relation
-  for each label), and Section 7.4.1, p. 174 (the transition relation along a finite sequence of
-  labels, through intermediate nodes).
+- P. Jančar and S. Schmitz, "Bisimulation equivalence of first-order grammars is
+  ACKERMANN-complete", in *34th Annual ACM/IEEE Symposium on Logic in Computer Science (LICS
+  2019)*, 2019, pp. 1–12, doi:10.1109/LICS.2019.8785848 (not read; unverified); read in
+  arXiv:1901.07170v1 (<https://arxiv.org/abs/1901.07170v1>): Section 3.1, p. 5 (a labelled
+  transition system given by its states, its actions and one transition relation on the states for
+  each action), Section 2.3, p. 4 (the transition relations extended from actions to words), and
+  Section 6.1.2, p. 16 (a step along a word as a chain of states joined by transitions whose
+  actions spell the word, stated there for systems that may also have silent steps).

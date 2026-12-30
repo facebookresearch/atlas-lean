@@ -30,20 +30,18 @@ states alone does not determine the input word when two inputs give the same suc
 
 ## Proof depends on
 
-None.
+- [Discrete-time dynamical system (input-driven state-update map)](discrete-time-dynamical-system.md)
+- [Reachable sets, forward invariants and safety for discrete dynamics](reachable-sets-forward-invariants-and-safety-for-discrete-dy.md)
+- [Labelled transition systems and their labelled runs](../../../../ComputerScience/process-calculi/labelled-transition-systems/labelled-transition-system.md)
+
+## Expansion
+
+A good expansion adds a source that states this correspondence between deterministic discrete-time
+systems and labelled transition systems, with exact locators.
 
 ## Sources
 
+- The statement and its proof are derived here.
 - E. A. Lee and S. A. Seshia, *Introduction to Embedded Systems: A Cyber-Physical Systems
-  Approach*, second edition, version 2.2 (2017),
-  <https://ptolemy.berkeley.edu/books/leeseshia/releases/LeeSeshia_DigitalV2_2.pdf>:
-  Section 3.3.3, pp. 55–56, equation (3.1) (a state machine's update function and the sequence
-  of states it produces from an input sequence); Section 3.4, p. 63 (the definition of the
-  reachable states of a state machine), with Example 3.12, p. 64; Section 3.5.1, p. 66
-  (nondeterministic state machines and their update relation); Section 15.2.1, p. 407 (the state
-  graph, whose nodes are the states and whose edges are the transitions, and the states reached by
-  traversing it from the initial state).
-- A. W. Roscoe, *The Theory and Practice of Concurrency*, Prentice Hall, 1997; author's online
-  version, revised to 2005, <https://www.cs.ox.ac.uk/bill.roscoe/publications/68b.pdf>,
-  Section 7.2, p. 155, and Section 7.4.1, p. 174 (labelled transition systems and their
-  transitions along finite sequences of labels).
+  Approach*, second edition, 2017, for state machines, their update functions and their reachable
+  states (not read; unverified).
