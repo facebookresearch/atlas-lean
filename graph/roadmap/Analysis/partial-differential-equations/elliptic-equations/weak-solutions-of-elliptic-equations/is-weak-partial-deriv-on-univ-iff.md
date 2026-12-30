@@ -13,4 +13,4 @@ notion extends the whole-space one, and the two encodings agree where both apply
 
 ## Sources
 
-- J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, [Chapter 3 (Sobolev spaces)](https://www.math.ucdavis.edu/~hunter/pdes/ch3.pdf), Definition 3.1, with $\Omega = \mathbb{R}^n$.
+- J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3 (Sobolev spaces), Definition 3.1, with $\Omega = \mathbb{R}^n$.

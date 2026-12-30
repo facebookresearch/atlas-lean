@@ -36,7 +36,7 @@ If there is a barrier at every point of $\partial\Omega$, there is exactly one $
 ## Sources
 
 - Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UCSD lecture notes, June 9, 2003, §43.5, equation (43.44), p. 926; Definition 43.38 and Theorem 43.41, p. 928, with proof on pp. 928–930; §43.1, Corollaries 43.24–43.25, p. 913.
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis lecture notes, revision of June 18, 2014, §4.13, “Perron’s method,” p. 117 (overview).
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis lecture notes, revision of June 18, 2014, §4.13, “Perron’s method,” p. 117 (overview).
 
 ## Related topics
 

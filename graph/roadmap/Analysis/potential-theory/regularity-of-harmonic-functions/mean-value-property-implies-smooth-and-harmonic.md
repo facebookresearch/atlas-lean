@@ -31,4 +31,4 @@ $\Delta u = 0$ on $\Omega$.
 
 ## Sources
 
-- J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California, Davis (revised 2014), Theorem 2.2, §2.1, p. 21, with the mean-value property (2.3) of Theorem 2.1, p. 20, and the averages (1.3), [author's copy](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf).
+- J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California, Davis (revised 2014), Theorem 2.2, §2.1, p. 21, with the mean-value property (2.3) of Theorem 2.1, p. 20, and the averages (1.3).

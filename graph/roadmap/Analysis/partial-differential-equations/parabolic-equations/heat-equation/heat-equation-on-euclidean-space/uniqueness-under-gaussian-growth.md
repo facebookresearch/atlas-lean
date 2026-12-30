@@ -29,7 +29,7 @@ Prescribing $f$ determines at most one solution among those with at most Gaussia
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis lecture notes, June 18, 2014, §5.1, initial value problem (5.2), p. 127; §5.1.4, uniqueness criterion in the paragraph before Example 5.7, p. 133.
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis lecture notes, June 18, 2014, §5.1, initial value problem (5.2), p. 127; §5.1.4, uniqueness criterion in the paragraph before Example 5.7, p. 133.
 
 ## Related topics
 

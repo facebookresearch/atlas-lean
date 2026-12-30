@@ -12,4 +12,4 @@ For a bounded open set $U\subset\mathbb R^n$ and a nonnegative integer $k$, the 
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, June 18, 2014, §1.2, pp. 1–2, definition of the spaces of continuous functions and their derivatives.
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, June 18, 2014, §1.2, pp. 1–2, definition of the spaces of continuous functions and their derivatives.

@@ -20,4 +20,4 @@ variations, and $u \in L^2$.
 
 ## Sources
 
-- J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, [Chapter 3 (Sobolev spaces)](https://www.math.ucdavis.edu/~hunter/pdes/ch3.pdf), Definition 3.23 with $k = 1$, $p = 2$, $\Omega = \mathbb{R}^n$.
+- J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3 (Sobolev spaces), Definition 3.23 with $k = 1$, $p = 2$, $\Omega = \mathbb{R}^n$.

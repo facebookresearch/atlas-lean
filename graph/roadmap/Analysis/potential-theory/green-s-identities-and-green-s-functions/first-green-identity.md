@@ -40,4 +40,4 @@ $$
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, June 18, 2014, §1.10.3, p. 16 (outward unit normal in boundary graph coordinates); §2.5, Theorem 2.23, equation (2.10), p. 32; §1.12, Theorem 1.46, p. 17.
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, June 18, 2014, §1.10.3, p. 16 (outward unit normal in boundary graph coordinates); §2.5, Theorem 2.23, equation (2.10), p. 32; §1.12, Theorem 1.46, p. 17.

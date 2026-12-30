@@ -36,4 +36,4 @@ where $\nu$ is the outward unit normal. Then $u-v$ is a single real constant on 
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, June 18, 2014, §1.10.3, p. 16 (outward unit normal in boundary graph coordinates); Chapter 2, equation (2.2), p. 20; §2.5, Theorem 2.24 (Neumann assertion and proof), p. 32.
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, June 18, 2014, §1.10.3, p. 16 (outward unit normal in boundary graph coordinates); Chapter 2, equation (2.2), p. 20; §2.5, Theorem 2.24 (Neumann assertion and proof), p. 32.

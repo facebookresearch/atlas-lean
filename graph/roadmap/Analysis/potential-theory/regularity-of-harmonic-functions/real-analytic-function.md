@@ -14,4 +14,4 @@ The set of real-analytic functions on $\Omega$ is written $C^\omega(\Omega)$.
 
 ## Sources
 
-- J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California, Davis (revised 2014), §1.8, the paragraph defining real-analytic functions and $C^\omega(\Omega)$, p. 11, [author's copy](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf).
+- J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California, Davis (revised 2014), §1.8, the paragraph defining real-analytic functions and $C^\omega(\Omega)$, p. 11.

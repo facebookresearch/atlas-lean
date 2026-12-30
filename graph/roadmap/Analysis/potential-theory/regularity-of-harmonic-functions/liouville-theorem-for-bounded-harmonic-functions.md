@@ -18,4 +18,4 @@ Let $n \ge 1$ and let $u \in C^2(\mathbb{R}^n)$ be harmonic on $\mathbb{R}^n$ an
 
 ## Sources
 
-- J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California, Davis (revised 2014), Corollary 2.8, §2.2, p. 23, [author's copy](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf).
+- J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California, Davis (revised 2014), Corollary 2.8, §2.2, p. 23.
