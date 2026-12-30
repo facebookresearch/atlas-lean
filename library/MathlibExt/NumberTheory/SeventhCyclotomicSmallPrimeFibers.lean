@@ -420,12 +420,18 @@ private lemma chooseSmall {L : Type*} [Field L] [NumberField L] (I : Ideal (𝓞
   exact ⟨p,hp,(Nat.le_self_pow hn.ne' _).trans (eq ▸ b),hm⟩
 private lemma primeList {R : Type*} [CommRing R] (I : Ideal R) (pr : I.IsPrime)
     (l : List (Ideal R)) (h : l.prod ≤ I) (mx : ∀ Q ∈ l, Q.IsMaximal) : I ∈ l := by
-  induction l with
-  | nil => exact False.elim (pr.ne_top (top_unique (by simpa using h)))
-  | cons a l ih =>
-    rw [List.prod_cons] at h; rcases pr.mul_le.mp h with le|le
-    · exact List.mem_cons.mpr (Or.inl ((mx a (by simp)).eq_of_le pr.ne_top le).symm)
-    · exact List.mem_cons_of_mem _ (ih le (fun _ e => mx _ (List.mem_cons_of_mem _ e)))
+  rw [← Multiset.prod_coe, pr.multiset_prod_le] at h
+  obtain ⟨Q, hQ, le⟩ := h
+  rw [← (mx Q hQ).eq_of_le pr.ne_top le]
+  exact hQ
+
+/-- In a commutative ring, if a prime ideal contains a natural number `p` and `(p)` is
+the product of a list of maximal ideals, the prime ideal occurs in that list. -/
+private lemma memOfFiberProd {R : Type*} [ringR : CommRing R] {I : Ideal R} {p : ℕ}
+    {l : List (Ideal R)} (prod : l.prod = P p) (pr : I.IsPrime) (h : (p : R) ∈ I)
+    (mx : ∀ Q ∈ l, Q.IsMaximal) : I ∈ l :=
+  primeList I pr l (prod.le.trans ((span_singleton_le_iff_mem _).mpr h)) mx
+
 private noncomputable abbrev lineA (p r : ℕ) := J tO p (lin r)
 private noncomputable abbrev lineB (p r : ℕ) := J Z p (lin r)
 private noncomputable def smallA : List (Ideal O) :=
@@ -438,100 +444,64 @@ private lemma ps {p : ℕ} (hp : p.Prime) (b : p ≤ 30) :
   interval_cases p <;> first | decide | contradiction
 private lemma a7mem (I : Ideal O) (pr : I.IsPrime) (h : (7 : O) ∈ I) :
     I∈[lin 2,lin 2,lin 2].map (J tO 7) := by
-  apply primeList I pr _ (a7prod.le.trans ((span_singleton_le_iff_mem _).mpr h))
-  intro Q mem; simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-  rcases mem with rfl|rfl|rfl <;> first
-  | exact a7_2.1
+  apply memOfFiberProd a7prod pr h
+  simp [a7_2.1]
 private lemma a13mem (I : Ideal O) (pr : I.IsPrime) (h : (13 : O) ∈ I) :
     I∈[lin 7,lin 8,lin 10].map (J tO 13) := by
-  apply primeList I pr _ (a13prod.le.trans ((span_singleton_le_iff_mem _).mpr h))
-  intro Q mem; simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-  rcases mem with rfl|rfl|rfl <;> first
-  | exact a13_7.1
-  | exact a13_8.1
-  | exact a13_10.1
+  apply memOfFiberProd a13prod pr h
+  simp [a13_7.1, a13_8.1, a13_10.1]
 private lemma a29mem (I : Ideal O) (pr : I.IsPrime) (h : (29 : O) ∈ I) :
     I∈[lin 3,lin 7,lin 18].map (J tO 29) := by
-  apply primeList I pr _ (a29prod.le.trans ((span_singleton_le_iff_mem _).mpr h))
-  intro Q mem; simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-  rcases mem with rfl|rfl|rfl <;> first
-  | exact a29_3.1
-  | exact a29_7.1
-  | exact a29_18.1
+  apply memOfFiberProd a29prod pr h
+  simp [a29_3.1, a29_7.1, a29_18.1]
 private lemma classifyA (I : Ideal O) (pr : I.IsPrime) (nz : I ≠ ⊥) (b : I.absNorm ≤ 30) :
     I∈smallA := by
+  have inert (p : ℕ) [hp : Fact p.Prime] (h : (p : O) ∈ I)
+      (no : ∀ y : ZMod p, y^3+y^2-2*y-1 ≠ 0) : P p = I ∧ I.absNorm = p^3 := by
+    obtain ⟨mx, norm⟩ := inertA p no
+    have e := mx.eq_of_le pr.ne_top ((span_singleton_le_iff_mem _).mpr h)
+    exact ⟨e, e ▸ norm⟩
   obtain ⟨p,hp,bound,h⟩ := chooseSmall I pr nz b
   rcases ps hp bound with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · have H := inertA 2 (by decide +kernel)
-    have e := H.1.eq_of_le pr.ne_top ((span_singleton_le_iff_mem _).mpr h)
-    rw [←e]; simp [smallA]
-  · have H := inertA 3 (by decide +kernel)
-    have e := H.1.eq_of_le pr.ne_top ((span_singleton_le_iff_mem _).mpr h)
-    rw [←e]; simp [smallA]
-  · have H := inertA 5 (by decide +kernel)
-    have e := H.1.eq_of_le pr.ne_top ((span_singleton_le_iff_mem _).mpr h)
-    rw [←e,H.2] at b; contradiction
-  · have mem := a7mem I pr h
-    simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-    simp only [smallA,lineA,List.mem_cons,List.not_mem_nil,or_false]; tauto
-  · have H := inertA 11 (by decide +kernel)
-    have e := H.1.eq_of_le pr.ne_top ((span_singleton_le_iff_mem _).mpr h)
-    rw [←e,H.2] at b; contradiction
-  · have mem := a13mem I pr h
-    simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-    simp only [smallA,lineA,List.mem_cons,List.not_mem_nil,or_false]; tauto
-  · have H := inertA 17 (by decide +kernel)
-    have e := H.1.eq_of_le pr.ne_top ((span_singleton_le_iff_mem _).mpr h)
-    rw [←e,H.2] at b; contradiction
-  · have H := inertA 19 (by decide +kernel)
-    have e := H.1.eq_of_le pr.ne_top ((span_singleton_le_iff_mem _).mpr h)
-    rw [←e,H.2] at b; contradiction
-  · have H := inertA 23 (by decide +kernel)
-    have e := H.1.eq_of_le pr.ne_top ((span_singleton_le_iff_mem _).mpr h)
-    rw [←e,H.2] at b; contradiction
-  · have mem := a29mem I pr h
-    simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-    simp only [smallA,lineA,List.mem_cons,List.not_mem_nil,or_false]; tauto
+  · rw [← (inert 2 h (by decide +kernel)).1]; simp [smallA]
+  · rw [← (inert 3 h (by decide +kernel)).1]; simp [smallA]
+  · rw [(inert 5 h (by decide +kernel)).2] at b; contradiction
+  · refine List.subset_def.mp ?_ (a7mem I pr h)
+    simp [smallA, lineA]
+  · rw [(inert 11 h (by decide +kernel)).2] at b; contradiction
+  · refine List.subset_def.mp ?_ (a13mem I pr h)
+    simp [smallA, lineA]
+  · rw [(inert 17 h (by decide +kernel)).2] at b; contradiction
+  · rw [(inert 19 h (by decide +kernel)).2] at b; contradiction
+  · rw [(inert 23 h (by decide +kernel)).2] at b; contradiction
+  · refine List.subset_def.mp ?_ (a29mem I pr h)
+    simp [smallA, lineA]
 private lemma b2mem (I : Ideal B) (pr : I.IsPrime) (h : (2 : B) ∈ I) :
     I∈[c₁,c₂].map (J Z 2) := by
-  apply primeList I pr _ (b2prod.le.trans ((span_singleton_le_iff_mem _).mpr h))
-  intro Q mem; simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-  rcases mem with rfl|rfl <;> first
-  | exact b2_c1.1
-  | exact b2_c2.1
+  apply memOfFiberProd b2prod pr h
+  simp [b2_c1.1, b2_c2.1]
 private lemma b7mem (I : Ideal B) (pr : I.IsPrime) (h : (7 : B) ∈ I) :
     I∈[lin 1,lin 1,lin 1,lin 1,lin 1,lin 1].map (J Z 7) := by
-  apply primeList I pr _ (b7prod.le.trans ((span_singleton_le_iff_mem _).mpr h))
-  intro Q mem; simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-  rcases mem with rfl|rfl|rfl|rfl|rfl|rfl <;> first
-  | exact b7_1.1
+  apply memOfFiberProd b7prod pr h
+  simp [b7_1.1]
 private lemma b29mem (I : Ideal B) (pr : I.IsPrime) (h : (29 : B) ∈ I) :
     I∈[lin 7,lin 16,lin 20,lin 23,lin 24,lin 25].map (J Z 29) := by
-  apply primeList I pr _ (b29prod.le.trans ((span_singleton_le_iff_mem _).mpr h))
-  intro Q mem; simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-  rcases mem with rfl|rfl|rfl|rfl|rfl|rfl <;> first
-  | exact b29_7.1
-  | exact b29_16.1
-  | exact b29_20.1
-  | exact b29_23.1
-  | exact b29_24.1
-  | exact b29_25.1
+  apply memOfFiberProd b29prod pr h
+  simp [b29_7.1, b29_16.1, b29_20.1, b29_23.1, b29_24.1, b29_25.1]
 private lemma classifyB (I : Ideal B) (pr : I.IsPrime) (nz : I ≠ ⊥) (b : I.absNorm ≤ 30) :
     I∈smallB := by
   obtain ⟨p,hp,bound,h⟩ := chooseSmall I pr nz b
   rcases ps hp bound with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · have mem := b2mem I pr h
-    simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-    simp only [smallB,lineB,List.mem_cons,List.not_mem_nil,or_false]; tauto
+  · refine List.subset_def.mp ?_ (b2mem I pr h)
+    simp [smallB, lineB]
   · have e := bnorm (p:=3) (by decide) I pr h
     rw [e,degOrder ((3:ℕ):ZMod 7) 6 (by decide) (by decide +kernel) (by decide +kernel)] at b
     contradiction
   · have e := bnorm (p:=5) (by decide) I pr h
     rw [e,degOrder ((5:ℕ):ZMod 7) 6 (by decide) (by decide +kernel) (by decide +kernel)] at b
     contradiction
-  · have mem := b7mem I pr h
-    simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-    simp only [smallB,lineB,List.mem_cons,List.not_mem_nil,or_false]; tauto
+  · refine List.subset_def.mp ?_ (b7mem I pr h)
+    simp [smallB, lineB]
   · have e := bnorm (p:=11) (by decide) I pr h
     rw [e,degOrder ((11:ℕ):ZMod 7) 3 (by decide) (by decide +kernel) (by decide +kernel)] at b
     contradiction
@@ -547,9 +517,8 @@ private lemma classifyB (I : Ideal B) (pr : I.IsPrime) (nz : I ≠ ⊥) (b : I.a
   · have e := bnorm (p:=23) (by decide) I pr h
     rw [e,degOrder ((23:ℕ):ZMod 7) 3 (by decide) (by decide +kernel) (by decide +kernel)] at b
     contradiction
-  · have mem := b29mem I pr h
-    simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-    simp only [smallB,lineB,List.mem_cons,List.not_mem_nil,or_false]; tauto
+  · refine List.subset_def.mp ?_ (b29mem I pr h)
+    simp [smallB, lineB]
 
 private lemma zunit : IsUnit Z := ⟨⟨Z,Z^6,by rw [←pow_succ',zpow7],by rw [←pow_succ,zpow7]⟩,rfl⟩
 private lemma pairMap (p r : ℕ) : (lineA p r).map incl=J Z p (quad r) := by
@@ -639,17 +608,9 @@ private lemma i2 : (P 2 : Ideal O).IsMaximal ∧ (P 2 : Ideal O).absNorm=8 :=
 private lemma i3 : (P 3 : Ideal O).IsMaximal ∧ (P 3 : Ideal O).absNorm=27 :=
   inertA 3 (by decide +kernel)
 private lemma maxA (I : Ideal O) (h : I ∈ smallA) : I.IsMaximal := by
-  simp only [smallA,List.mem_cons,List.not_mem_nil,or_false] at h
-  rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact i2.1
-  · exact i3.1
-  · exact a7_2.1
-  · exact a13_7.1
-  · exact a13_8.1
-  · exact a13_10.1
-  · exact a29_3.1
-  · exact a29_7.1
-  · exact a29_18.1
+  revert I
+  simp [smallA, lineA, i2.1, i3.1, a7_2.1, a13_7.1, a13_8.1, a13_10.1,
+    a29_3.1, a29_7.1, a29_18.1]
 private lemma normsA : smallA.map (fun I => I.absNorm)=[8,27,7,13,13,13,29,29,29] := by
   simp only [smallA,lineA,List.map_cons,List.map_nil,
     i2.2,i3.2,a7_2.2,a13_7.2,a13_8.2,a13_10.2,a29_3.2,a29_7.2,a29_18.2]
@@ -697,17 +658,9 @@ private lemma nodupA : smallA.Nodup := by
   · exact different tO 29 3 18 a29_3.1 (by decide +kernel)
   · exact different tO 29 7 18 a29_7.1 (by decide +kernel)
 private lemma maxB (I : Ideal B) (h : I ∈ smallB) : I.IsMaximal := by
-  simp only [smallB,List.mem_cons,List.not_mem_nil,or_false] at h
-  rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact b2_c1.1
-  · exact b2_c2.1
-  · exact b7_1.1
-  · exact b29_7.1
-  · exact b29_16.1
-  · exact b29_20.1
-  · exact b29_23.1
-  · exact b29_24.1
-  · exact b29_25.1
+  revert I
+  simp [smallB, lineB, b2_c1.1, b2_c2.1, b7_1.1, b29_7.1, b29_16.1,
+    b29_20.1, b29_23.1, b29_24.1, b29_25.1]
 private lemma normsB : smallB.map (fun I => I.absNorm)=[8,8,7,29,29,29,29,29,29] := by
   simp only [smallB,lineB,List.map_cons,List.map_nil,
     b2_c1.2,b2_c2.2,b7_1.2,b29_7.2,b29_16.2,b29_20.2,b29_23.2,b29_24.2,b29_25.2]
