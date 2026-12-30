@@ -8,6 +8,9 @@ The Bézout matrix records coefficients of a bivariate polynomial built from two
 - [Changing polynomial basis gives a congruence of Bézout matrices](change-of-basis.md)
 - [Two basis changes in a bivariate polynomial expansion](two-basis-changes-in-a-bivariate-expansion.md)
 - [Common roots and their multiplicities span the Bézout kernel](common-root-kernel.md)
+- [Column space of the monomial Bézout matrix](column-space-of-the-monomial-bezout-matrix.md)
+- [Monomial Bézout kernel from vanishing derivatives](monomial-kernel-from-vanishing-derivatives.md)
+- [Changing basis in a derivative column](changing-basis-in-a-derivative-column.md)
 - [Recovering a simple common root from a Bézout null vector](simple-root.md)
 
 ## Several polynomials with a common divisor
