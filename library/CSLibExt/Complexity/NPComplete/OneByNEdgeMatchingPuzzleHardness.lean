@@ -14,7 +14,9 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.Karp.MonotoneThreeSat
+import CSLibExt.Computability.Complexity.PolyTimeKit.ListSlices
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.SatVerifierTM
 
 /-!
@@ -725,24 +727,10 @@ private theorem reduce_correct (x : List Bool) :
 
 section Poly
 
-open PolyRaw (pair fst snd snd_fst snd_snd natAdd natMul natEq natLt const singleton cons listMap
+open PolyRaw (pair fst snd snd_fst snd_snd natAdd natMul natEq const singleton cons listMap
   listFlatMap listFlatMapIdx)
-
-private theorem polyNot {α : Type} [BitstringEncoding α] {p : α → Bool} (hp : PolyRaw p) :
-    PolyRaw fun a => !p a :=
-  PolyRaw.boolOp (fun a _ => !a) hp hp
-
-private theorem polyAll {α δ : Type} [BitstringEncoding α] [BitstringEncoding δ] {h : α → List δ}
-    {p : α → δ → Bool} (hh : PolyRaw h) (hp : PolyRaw fun q : α × δ => p q.1 q.2) :
-    PolyRaw fun a => (h a).all (p a) := by
-  have h₁ : PolyRaw fun a => ((h a).flatMap fun d => if p a d then [] else [true]).length :=
-    (listFlatMap (f := fun a d => if p a d then [] else [true]) hh
-      (PolyRaw.ite hp PolyRaw.nil (const [true]))).comp PolyRaw.length
-  refine ((h₁.pair (const 0)).comp natEq).congr fun a => ?_
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, List.length_eq_zero_iff, List.flatMap_eq_nil_iff,
-    List.all_eq_true]
-  refine forall₂_congr fun d _ => ?_
-  cases p a d <;> simp
+open Cslib.Complexity (isPolyTime_id)
+open Cslib.Complexity.PolyTimeKit (polyDecodeThen polyListReverse)
 
 private theorem polyOcc : PolyRaw occ := by
   have h : PolyRaw fun p : CNF × (CNFClause × ℕ) => p.2.1.map fun l => (p.2.2, l) :=
@@ -751,35 +739,9 @@ private theorem polyOcc : PolyRaw occ := by
   exact listFlatMapIdx (h := fun φ : CNF => φ) (f := fun _ q => q.1.map fun l => (q.2, l))
     PolyRaw.id h
 
--- The distinct elements of a list are gathered by a left fold.
-private theorem polyDedup : PolyRaw fun l : List ℕ => l.reverse.dedup := by
-  let add (p : List ℕ × ℕ) : List ℕ :=
-    if p.1.all fun y => !decide (p.2 = y) then p.2 :: p.1 else p.1
-  have hadd : PolyRaw add :=
-    PolyRaw.ite (polyAll (h := fun p : List ℕ × ℕ => p.1) (p := fun p y => !decide (p.2 = y)) fst
-      (polyNot ((pair (fst.comp snd) snd).comp natEq))) (cons snd fst) fst
-  have hlen : ∀ l acc : List ℕ, (bitEncode (l.foldl (fun acc x => add (acc, x)) acc)).length ≤
-      (bitEncode acc).length + (bitEncode l).length := by
-    intro l
-    induction l with
-    | nil => exact fun acc => Nat.le_add_right _ _
-    | cons a l ih =>
-      intro acc
-      have h : (bitEncode (add (acc, a))).length ≤
-          (delimit (bitEncode a)).length + (bitEncode acc).length := by
-        dsimp only [add]
-        split
-        · rw [PolyRaw.encode_cons, List.length_append]
-        · exact Nat.le_add_left _ _
-      have := ih (add (acc, a))
-      rw [List.foldl_cons, PolyRaw.encode_cons, List.length_append]
-      omega
-  refine ((pair (const []) PolyRaw.id).comp (PolyRaw.foldl hadd Polynomial.X fun acc l => ?_)).congr
-    fun l => ?_
-  · have := hlen l acc
-    rw [Polynomial.eval_X, PolyRaw.encode_pair, List.length_append, length_delimit]
-    omega
-  · simp [add, List.dedup, List.pwFilter, List.foldr_reverse]
+private theorem polyDedup : PolyRaw fun l : List ℕ => l.reverse.dedup :=
+  PolyRaw.dedup_comp (PolyRaw.of_decoder (polyDecodeThen isPolyTime_id []) (by simp)
+    (polyListReverse isPolyTime_id))
 
 private theorem polyRoute : PolyRaw route := by
   have hv : PolyRaw vars := (listMap (h := occ) (f := fun _ (o : ℕ × ℕ × Bool) => o.2.1) polyOcc
@@ -816,18 +778,8 @@ private theorem polyPuzzle : PolyRaw puzzle := by
     (snd.comp ht)
 
 private theorem polyCheck : PolyRaw check := by
-  refine polyAll (h := fun i : MonotoneThreeSatInstance => i.2)
-    (p := fun i C => decide (C.length = 3) && (C.all (fun l => decide (l.1 < i.1)) &&
-      (C.all (fun l => l.2) || C.all fun l => !l.2))) snd ?_
-  refine PolyRaw.boolOp and ((pair (snd.comp PolyRaw.length) (const 3)).comp natEq)
-    (PolyRaw.boolOp and ?_ (PolyRaw.boolOp or ?_ ?_))
-  · exact polyAll (h := fun q : MonotoneThreeSatInstance × CNFClause => q.2)
-      (p := fun q l => decide (l.1 < q.1.1)) snd
-      ((pair snd_fst (fst.comp (fst.comp fst))).comp natLt)
-  · exact polyAll (h := fun q : MonotoneThreeSatInstance × CNFClause => q.2)
-      (p := fun _ l => l.2) snd snd_snd
-  · exact polyAll (h := fun q : MonotoneThreeSatInstance × CNFClause => q.2)
-      (p := fun _ l => !l.2) snd (polyNot snd_snd)
+  unfold check
+  fun_prop
 
 private theorem polyReduce : IsPolyTime fun x => bitEncode (reduce x) :=
   (PolyRaw.decodeElim (polyCanonical_prod polyCanonical_nat (polyCanonical_list
