@@ -12,20 +12,19 @@ set $A \subseteq \mathbb{C} \times S^1$, the set $B_t^{-1}(A)$ is $\mu$-measurab
 
 ## Proof depends on
 
+- [Phase points of a triangle with a given sequence of collisions up to a time](phase-points-with-a-given-sequence-of-collisions.md),
+  for the countably many sets on which $B_t$, $t > 0$, is a map that preserves area times $d\theta$
+- [A piecewise measure-preserving map with disjoint images preserves a finite measure](../../ergodic-theory/ergodic-theorems-and-averages/piecewise-measure-preserving-map-with-disjoint-images.md)
 - [Almost every phase point of a triangle has a regular billiard chain](existence-of-regular-chains.md)
-- [Unfolding a billiard chain into a straight line](unfolding-a-billiard-chain.md),
-  for $B_t$ on the set where the sequence of sides met between the times $0$ and $t$ is a given one
+- [A phase point has at most one regular billiard chain](uniqueness-of-regular-chains.md), for the reversed chain, which gives negative times
 - [Flow law for the billiard maps of a triangle](flow-law-of-the-billiard-maps.md),
   for the inverse $B_{-t}$ of $B_t$ outside a null set
 
 ## Expansion
 
-A good expansion starts by checking the statement against the [ergodicity page](../ergodicity-of-irrational-triangle-billiards.md) and against
-Chapter 6 of the book cited below, where the theorem and the page with the invariant measure are still to be identified. It then has pages for
-
-- the set of phase points whose sequence of sides met between the times $0$ and $t$ is a given one, its measurability, and the formula for $B_t$ on
-  it;
-- the invariance of area times $d\theta$ under that formula, and the passage from these countably many sets to $B_t$.
+The two steps of the proof have pages of their own, the first two listed under Proof depends on. What is left is to check the statement against the
+[ergodicity page](../ergodicity-of-irrational-triangle-billiards.md) and against Chapter 6 of the book cited below, where the theorem and the page with the
+invariant measure are still to be identified.
 
 ## Sources
 
