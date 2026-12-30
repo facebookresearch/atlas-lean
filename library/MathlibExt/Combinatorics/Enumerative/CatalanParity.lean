@@ -11,6 +11,7 @@ module
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import Mathlib.Data.Nat.EvenOddRec
 import Mathlib.Data.ZMod.Basic
 import MathlibExt.Data.Nat.Factorial.DoubleFactorial
 import Mathlib.Tactic.LinearCombination
@@ -44,16 +45,14 @@ private lemma digits_two_two_mul_sum (n : ℕ) :
 
 private lemma padicValNat_centralBinom_two (n : ℕ) :
     padicValNat 2 n.centralBinom = (Nat.digits 2 n).sum := by
-  have _hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.centralBinom_eq_two_mul_choose, Nat.padicValNat_def]
-  have hle : n ≤ 2 * n := Nat.le_mul_of_pos_left n (by norm_num)
-  have h := sub_one_mul_multiplicity_choose_eq_sub_sum_digits (p := 2) (k := n) (n := 2 * n) hle
-  simp only [show (2 : ℕ) - 1 = 1 from rfl, one_mul] at h
-  have hsub : 2 * n - n = n := by omega
-  rw [hsub] at h
-  have h2n : (Nat.digits 2 (2 * n)).sum = (Nat.digits 2 n).sum :=
-    digits_two_two_mul_sum n
+  have h := sub_one_mul_multiplicity_choose_eq_sub_sum_digits' (p := 2) (k := n) (n := n)
+  rw [← two_mul n, digits_two_two_mul_sum] at h
+  rw [Nat.centralBinom, Nat.padicValNat_def]
   omega
+
+private lemma pow_dvd_cbin (k n : ℕ) : 2^k ∣ n.centralBinom ↔ k ≤ (Nat.digits 2 n).sum := by
+  rw [← padicValNat_centralBinom_two, Nat.padicValNat_def,
+    multiplicity_dvd_iff_le n.centralBinom_ne_zero]
 
 /-- **Catalan numbers are nonzero.** At every natural index `n`, the Catalan number `catalan n`
 is nonzero, since multiplying it by `n + 1` yields the positive central binomial coefficient. -/
@@ -64,100 +63,49 @@ lemma catalan_ne_zero (n : ℕ) : catalan n ≠ 0 := by
   rw [hz, mul_zero] at h
   omega
 
-private lemma padicValNat_catalan_add (n : ℕ) :
-    padicValNat 2 (n + 1) + padicValNat 2 (catalan n) = (Nat.digits 2 n).sum := by
-  have _hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := succ_mul_catalan_eq_centralBinom n
-  have h1 : (n : ℕ) + 1 ≠ 0 := by omega
-  have h2 : catalan n ≠ 0 := catalan_ne_zero n
-  have hmul := Nat.multiplicity_mul (p := 2) (a := n + 1) (b := catalan n) h1 h2
-  simp only [← Nat.padicValNat_def] at hmul
-  rw [h, padicValNat_centralBinom_two n] at hmul
-  exact hmul.symm
+/-- **Exact binary valuation of Catalan numbers.** For all $n\ge0$, one plus the exponent of
+$2$ in $C_n$ is the number of ones in the binary expansion of $n+1$.
 
-private lemma odd_iff_padicValNat_two_eq_zero (m : ℕ) (hm : m ≠ 0) :
-    Odd m ↔ padicValNat 2 m = 0 := by
-  have _hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  constructor
-  · intro hod
-    rw [Nat.padicValNat_def]
-    apply multiplicity_eq_zero_of_not_dvd
-    intro hdvd
-    obtain ⟨k, hk⟩ := hod
-    obtain ⟨j, hj⟩ := hdvd
-    omega
-  · intro h0
-    rw [← Nat.not_even_iff_odd]
-    intro hev
-    rw [even_iff_two_dvd] at hev
-    have h1 := one_le_multiplicity_of_dvd hm hev
-    rw [Nat.padicValNat_def] at h0
-    omega
-
-private lemma digits_two_succ_add (n : ℕ) :
-    (Nat.digits 2 n).sum + 1
-      = (Nat.digits 2 (n + 1)).sum + padicValNat 2 (n + 1) := by
-  have _hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.padicValNat_def]
-  have h1 := Nat.prime_two.sub_one_mul_multiplicity_factorial (n := n)
-  have h2 := Nat.prime_two.sub_one_mul_multiplicity_factorial (n := n + 1)
-  simp only [show (2 : ℕ) - 1 = 1 from rfl, one_mul] at h1 h2
-  have hfact : (n + 1).factorial = (n + 1) * n.factorial := Nat.factorial_succ n
-  have hne1 : (n : ℕ) + 1 ≠ 0 := by omega
-  have hneF : n.factorial ≠ 0 := Nat.factorial_ne_zero n
-  have hmul := Nat.multiplicity_mul (p := 2) (a := n + 1) (b := n.factorial) hne1 hneF
-  rw [← hfact] at hmul
-  have hs1 := Nat.digit_sum_le 2 n
-  have hs2 := Nat.digit_sum_le 2 (n + 1)
+Source: E. Deutsch and B. E. Sagan, [*Congruences for Catalan and Motzkin numbers and related sequences*](https://arxiv.org/abs/math/0407326v1),
+§2, Theorem 2.1, p. 3. -/
+public theorem catalan_two_valuation (n : ℕ) :
+    padicValNat 2 (catalan n) + 1 = (Nat.digits 2 (n + 1)).sum := by
+  have h : (n + 1).centralBinom = 2 * ((2 * n + 1) * catalan n) := by
+    apply Nat.mul_left_cancel n.add_one_pos
+    rw [Nat.succ_mul_centralBinom_succ, ← succ_mul_catalan_eq_centralBinom]
+    ring
+  have hd : ¬2 ∣ 2 * n + 1 := by omega
+  rw [← padicValNat_centralBinom_two, h, Nat.padicValNat_def, Nat.padicValNat_def,
+    Nat.multiplicity_mul two_ne_zero (mul_ne_zero (by omega) (catalan_ne_zero n)),
+    Nat.multiplicity_mul (by omega) (catalan_ne_zero n), Nat.multiplicity_self one_lt_two,
+    multiplicity_eq_zero_of_not_dvd hd]
   omega
 
-private lemma ofDigits_two_eq_zero_of_sum_eq_zero (L : List ℕ) (hsum : L.sum = 0) :
-    Nat.ofDigits 2 L = 0 := by
-  induction L with
-  | nil => rfl
-  | cons hd tl ih =>
-    simp only [List.sum_cons] at hsum
-    have hd0 : hd = 0 := by omega
-    have htl : tl.sum = 0 := by omega
-    rw [Nat.ofDigits_cons, hd0, ih htl, Nat.zero_add, mul_zero]
+private lemma two_pow_dvd_catalan (k n : ℕ) :
+    2 ^ k ∣ catalan n ↔ k < (Nat.digits 2 (n + 1)).sum := by
+  rw [← catalan_two_valuation, Nat.lt_succ_iff, Nat.padicValNat_def,
+    multiplicity_dvd_iff_le (catalan_ne_zero n)]
 
-private lemma ofDigits_two_sum_eq_one_aux (L : List ℕ) :
-    (∀ d ∈ L, d < 2) → L.sum = 1 → ∃ k, Nat.ofDigits 2 L = 2 ^ k := by
-  induction L with
-  | nil => intro _ hsum; simp at hsum
-  | cons hd tl ih =>
-    intro hall hsum
-    simp only [List.sum_cons] at hsum
-    have hdlt : hd < 2 := hall hd (by simp)
-    have hall_tl : ∀ d ∈ tl, d < 2 := fun d hd' => hall d (List.mem_cons_of_mem hd hd')
-    have h01 : hd = 0 ∨ hd = 1 := by omega
-    rcases h01 with rfl | rfl
-    · have hsum_tl : tl.sum = 1 := by omega
-      obtain ⟨k, hk⟩ := ih hall_tl hsum_tl
-      exact ⟨k + 1, by rw [Nat.ofDigits_cons, hk]; ring⟩
-    · have hsum_tl : tl.sum = 0 := by omega
-      have h0 := ofDigits_two_eq_zero_of_sum_eq_zero tl hsum_tl
-      exact ⟨0, by rw [Nat.ofDigits_cons, h0]; simp⟩
-
-private lemma digits_two_sum_eq_one_of_pow (a : ℕ) :
-    (Nat.digits 2 (2 ^ a)).sum = 1 := by
-  have h1 : (1 : ℕ) < 2 := by norm_num
-  have h2 : (0 : ℕ) < 1 := by norm_num
-  have hdig1 : Nat.digits 2 1 = [1] := Nat.digits_of_lt 2 1 (by norm_num) (by norm_num)
-  have hdig : Nat.digits 2 (2 ^ a) = List.replicate a 0 ++ [1] := by
-    have hbase := Nat.digits_base_pow_mul (b := 2) (k := a) (m := 1) h1 h2
-    simp only [mul_one] at hbase
-    rw [hbase, hdig1]
-  rw [hdig, List.sum_append]
-  simp
-
-private lemma pow_two_of_digits_sum_eq_one (m : ℕ)
-    (hsum : (Nat.digits 2 m).sum = 1) : ∃ a, m = 2 ^ a := by
-  have hall : ∀ d ∈ Nat.digits 2 m, d < 2 :=
-    fun d hd => Nat.digits_lt_base (by norm_num) hd
-  obtain ⟨k, hk⟩ := ofDigits_two_sum_eq_one_aux (Nat.digits 2 m) hall hsum
-  rw [Nat.ofDigits_digits] at hk
-  exact ⟨k, hk⟩
+private lemma digits_two_sum_eq_one_iff (m : ℕ) :
+    (Nat.digits 2 m).sum = 1 ↔ ∃ a, m = 2 ^ a := by
+  constructor
+  · induction m using Nat.evenOddRec with
+    | h0 => simp
+    | h_even n ih =>
+      rw [digits_two_two_mul_sum]
+      intro h
+      obtain ⟨a, ha⟩ := ih h
+      exact ⟨a + 1, by rw [ha, pow_succ']⟩
+    | h_odd n ih =>
+      intro h
+      rw [add_comm, Nat.digits_add 2 one_lt_two 1 n one_lt_two (.inl one_ne_zero),
+        List.sum_cons] at h
+      have h0 := mt (pow_dvd_cbin 1 n).mp (by omega)
+      exact ⟨0, by have := mt Nat.two_dvd_centralBinom_of_one_le h0; omega⟩
+  · rintro ⟨a, rfl⟩
+    induction a with
+    | zero => simp
+    | succ a ih => rw [pow_succ', digits_two_two_mul_sum, ih]
 
 /-- **Parity of Catalan numbers.** For every natural number $n$, the $n$th Catalan number $C_n$
 is odd if and only if $n = 2^a - 1$ for some natural number $a$.
@@ -174,38 +122,12 @@ positive. No parallel Catalan definition is introduced.
 -/
 theorem catalan_odd_iff (n : ℕ) :
     Odd (catalan n) ↔ ∃ a : ℕ, n = 2 ^ a - 1 := by
-  have _hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hadd := padicValNat_catalan_add n
-  have hsucc := digits_two_succ_add n
-  have hcat := catalan_ne_zero n
-  rw [odd_iff_padicValNat_two_eq_zero _ hcat]
-  constructor
-  · intro h0
-    have hvn : padicValNat 2 (n + 1) = (Nat.digits 2 n).sum := by omega
-    have hs1 : (Nat.digits 2 (n + 1)).sum = 1 := by omega
-    obtain ⟨a, ha⟩ := pow_two_of_digits_sum_eq_one (n + 1) hs1
-    exact ⟨a, by omega⟩
-  · rintro ⟨a, rfl⟩
-    have hpos : 0 < 2 ^ a := Nat.pow_pos (by norm_num)
-    have hsucc_eq : 2 ^ a - 1 + 1 = 2 ^ a := by omega
-    have hs1 : (Nat.digits 2 (2 ^ a)).sum = 1 := digits_two_sum_eq_one_of_pow a
-    rw [hsucc_eq] at hadd hsucc
-    rw [hs1] at hsucc
-    omega
-
-
-/-- **Exact binary valuation of Catalan numbers.** For all $n\ge0$, one plus the exponent of
-$2$ in $C_n$ is the number of ones in the binary expansion of $n+1$.
-
-Source: E. Deutsch and B. E. Sagan, [*Congruences for Catalan and Motzkin numbers and related sequences*](https://arxiv.org/abs/math/0407326v1),
-§2, Theorem 2.1, p. 3. -/
-public theorem catalan_two_valuation (n : ℕ) :
-    padicValNat 2 (catalan n) + 1 = (Nat.digits 2 (n + 1)).sum := by
-  have := padicValNat_catalan_add n; have := digits_two_succ_add n; omega
-
-private lemma pow_dvd_cbin (k n : ℕ) : 2^k ∣ n.centralBinom ↔ k ≤ (Nat.digits 2 n).sum := by
-  rw [Nat.prime_two.pow_dvd_iff_le_factorization n.centralBinom_ne_zero,
-    Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def, padicValNat_centralBinom_two]
+  have hv := catalan_two_valuation n
+  have h : 2 ∣ catalan n ↔ _ := two_pow_dvd_catalan 1 n
+  rw [← Nat.not_even_iff_odd, even_iff_two_dvd, h,
+    show ¬1 < (Nat.digits 2 (n + 1)).sum ↔ (Nat.digits 2 (n + 1)).sum = 1 by omega,
+    digits_two_sum_eq_one_iff]
+  exact exists_congr fun a ↦ by have := Nat.two_pow_pos a; omega
 
 /-- **Divisibility by four of the central binomial coefficient.** For $n>0$, four fails to
 divide $\binom{2n}{n}$ exactly when $n$ is a power of two, including $n=1$.
@@ -215,10 +137,9 @@ Source: C. Pomerance, [*Divisors of the Middle Binomial Coefficient*](https://ma
 public theorem four_not_dvd_central_binom_iff {n : ℕ} (hn : 0 < n) :
     ¬ 4 ∣ n.centralBinom ↔ ∃ k : ℕ, n = 2^k := by
   change ¬ 2^2 ∣ n.centralBinom ↔ _
-  rw [pow_dvd_cbin]
+  rw [pow_dvd_cbin, ← digits_two_sum_eq_one_iff]
   have h := (pow_dvd_cbin 1 n).mp (Nat.two_dvd_centralBinom_of_one_le hn)
-  exact ⟨fun he ↦ pow_two_of_digits_sum_eq_one n (by omega), fun ⟨k,hk⟩ ↦ by
-    rw [hk,digits_two_sum_eq_one_of_pow]; decide⟩
+  omega
 
 -- P(n) is the product of the first n positive odd numbers.
 private def oddProduct (n : ℕ) : ℕ := Nat.doubleFactorial (2*n-1)
@@ -226,33 +147,19 @@ private def oddProduct (n : ℕ) : ℕ := Nat.doubleFactorial (2*n-1)
 private lemma oddProduct_succ (n : ℕ) : oddProduct (n+1) = (2*n+1)*oddProduct n :=
   Nat.doubleFactorial_two_mul_succ_sub_one n
 
-private lemma factorial_split (n : ℕ) :
-    (2*n).factorial = 2^n * n.factorial * oddProduct n := by
+private lemma double_cross (n : ℕ) :
+    (2*n).centralBinom * oddProduct n^2 = n.centralBinom * oddProduct (2*n) := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [show 2*(n+1) = 2*n+1+1 by omega, Nat.factorial_succ,Nat.factorial_succ,ih,
-      Nat.factorial_succ,oddProduct_succ,pow_succ]; ring
-
-private lemma binom_factor (n : ℕ) : n.centralBinom * n.factorial = 2^n * oddProduct n := by
-  apply Nat.mul_right_cancel (Nat.factorial_pos n)
-  have h := Nat.choose_mul_factorial_mul_factorial (n := 2*n) (k := n) (by omega)
-  rw [show 2*n-n=n by omega,factorial_split] at h
-  simpa only [Nat.centralBinom,mul_assoc,mul_comm,mul_left_comm] using h
-
-private lemma double_cross (n : ℕ) :
-    (2*n).centralBinom * oddProduct n^2 = n.centralBinom * oddProduct (2*n) := by
-  have h₁ := binom_factor (2*n)
-  rw [factorial_split,show 2*n=n+n by omega,pow_add] at h₁
-  have h₂ := binom_factor n
-  have hpos : 0 < 2^n * n.factorial := by positivity
-  apply Nat.mul_right_cancel hpos
-  calc
-    _ = ((2*n).centralBinom*(2^n*n.factorial*oddProduct n))*oddProduct n := by ring
-    _ = ((2^n*2^n)*oddProduct (2*n))*oddProduct n := by
-      simpa [two_mul] using congrArg (· * oddProduct n) h₁
-    _ = (n.centralBinom*n.factorial)*(2^n*oddProduct (2*n)) := by rw [h₂]; ring
-    _ = _ := by ring
+    have h₁ := Nat.succ_mul_centralBinom_succ (2*n)
+    have h₂ := Nat.succ_mul_centralBinom_succ (2*n+1)
+    have h₃ := Nat.succ_mul_centralBinom_succ n
+    apply Nat.mul_left_cancel (show 0 < (2*n+1)*(2*n+2) by positivity)
+    rw [show 2*(n+1) = 2*n+1+1 by omega, oddProduct_succ, oddProduct_succ, oddProduct_succ]
+    linear_combination (2*n+1)^3*oddProduct n^2*h₂ + 2*(4*n+3)*(2*n+1)^2*oddProduct n^2*h₁
+      + 4*(4*n+1)*(4*n+3)*(2*n+1)^2*ih
+      + 2*(2*n+1)*(4*n+1)*(4*n+3)*oddProduct (2*n)*h₃.symm
 
 private lemma odd_cross (n : ℕ) :
     (2*n+1)*catalan (2*n+1)*oddProduct n^2 = (4*n+1)*catalan n*oddProduct (2*n) := by
@@ -363,7 +270,7 @@ private lemma even_index_mod {b : ℕ} (hb : 0 < b) :
   rw [ite_eq_right h₁,even_cat_mod]
   by_cases hw : (Nat.digits 2 b).sum = 1
   · rw [ite_eq_left hw]
-    obtain ⟨a,ha⟩ := pow_two_of_digits_sum_eq_one b hw
+    obtain ⟨a,ha⟩ := (digits_two_sum_eq_one_iff b).mp hw
     rcases a with _|a
     · exact (h₁ (by simpa only [pow_zero] using ha)).elim
     rw [ha,binom_pow_mod,pow_succ' 2 a,three_even]; push_cast
@@ -423,11 +330,8 @@ public theorem catalan_mod_four (n : ℕ) : catalan n % 4 =
   have h₈ := catalan_mod_eight he
   have h₃ : catalan n % 4 ≠ 3 := by split_ifs at h₈ <;> omega
   have hv := catalan_two_valuation n
-  have H (k : ℕ) : 2^k ∣ catalan n ↔ k ≤ padicValNat 2 (catalan n) := by
-    rw [Nat.prime_two.pow_dvd_iff_le_factorization (catalan_ne_zero n),
-      Nat.factorization_def _ Nat.prime_two, Nat.padicValNat_def]
-  have h₂ : 2 ∣ catalan n ↔ 1 ≤ padicValNat 2 (catalan n) := H 1
-  have h₄ : 4 ∣ catalan n ↔ 2 ≤ padicValNat 2 (catalan n) := H 2
+  have h₂ : 2 ∣ catalan n ↔ _ := two_pow_dvd_catalan 1 n
+  have h₄ : 4 ∣ catalan n ↔ _ := two_pow_dvd_catalan 2 n
   split_ifs <;> omega
 
 end
