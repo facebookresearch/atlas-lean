@@ -52,115 +52,16 @@ section Factorisation
 variable {K : Type*} [Field K] {Ω : Type*} [CommRing Ω] [Algebra K Ω]
 variable {J : Type*} {A : J → Type*} [∀ j, CommRing (A j)] [∀ j, Algebra K (A j)]
 
-private theorem single_mul_single_one [DecidableEq J] {j j' : J} (h : j ≠ j') (a : A j) :
-    (Pi.single j a : Π j, A j) * Pi.single j' 1 = 0 := by
-  funext k
-  simp only [Pi.mul_apply, Pi.zero_apply]
-  rcases eq_or_ne k j' with rfl | hk
-  · rw [Pi.single_eq_of_ne (Ne.symm h), zero_mul]
-  · rw [Pi.single_eq_of_ne hk, mul_zero]
-
-private def factorComponent [DecidableEq J] (φ : (Π j, A j) →ₐ[K] Ω) (j : J)
-    (h1 : φ (Pi.single j 1) = 1) : A j →ₐ[K] Ω where
-  toFun x := φ (Pi.single j x)
-  map_one' := h1
-  map_mul' x y := by rw [Pi.single_mul, map_mul]
-  map_zero' := by rw [Pi.single_zero, map_zero]
-  map_add' x y := by rw [Pi.single_add, map_add]
-  commutes' r := by
-    rw [Algebra.algebraMap_eq_smul_one, Pi.single_smul, map_smul, h1]
-    exact (Algebra.algebraMap_eq_smul_one r).symm
-
-@[scoped simp] private theorem factorComponent_apply [DecidableEq J] (φ : (Π j, A j) →ₐ[K] Ω) (j : J)
-    (h1 : φ (Pi.single j 1) = 1) (x : A j) :
-    factorComponent φ j h1 x = φ (Pi.single j x) := rfl
-
 private theorem exists_factor_algHom [Finite J] [IsDomain Ω] (φ : (Π j, A j) →ₐ[K] Ω) :
     ∃ (j : J) (φ₀ : A j →ₐ[K] Ω), φ = φ₀.comp (Pi.evalAlgHom K A j) := by
-  cases nonempty_fintype J
-  classical
-  have hidem : ∀ j, φ (Pi.single j 1) = 0 ∨ φ (Pi.single j 1) = 1 := by
-    intro j
-    have h2 : φ (Pi.single j 1) * φ (Pi.single j 1) = φ (Pi.single j 1) := by
-      rw [← map_mul, ← Pi.single_mul, one_mul]
-    have h3 : φ (Pi.single j 1) * (φ (Pi.single j 1) - 1) = 0 := by
-      rw [mul_sub, h2, mul_one, sub_self]
-    rcases mul_eq_zero.mp h3 with h | h
-    · exact Or.inl h
-    · exact Or.inr (sub_eq_zero.mp h)
-  have hsum : (∑ j, φ (Pi.single j 1)) = 1 := by
-    rw [← map_sum]
-    have h1 : (∑ j, (Pi.single j 1 : Π j, A j)) = 1 := by
-      simpa using Finset.univ_sum_single (1 : Π j, A j)
-    rw [h1, map_one]
-  have hex : ∃ j, φ (Pi.single j 1) = 1 := by
-    by_contra hno
-    have hall : ∀ j ∈ Finset.univ, φ (Pi.single (M := A) j 1) = 0 :=
-      fun j _ => (hidem j).resolve_right fun h1 => hno ⟨j, h1⟩
-    rw [Finset.sum_eq_zero hall] at hsum
-    exact zero_ne_one hsum
-  obtain ⟨j₀, h1⟩ := hex
-  refine ⟨j₀, factorComponent φ j₀ h1, AlgHom.ext fun g => ?_⟩
-  have hg : φ g = ∑ j, φ (Pi.single j (g j)) := by
-    rw [← map_sum, Finset.univ_sum_single]
-  have hzero : ∀ j ∈ Finset.univ, j ≠ j₀ → φ (Pi.single j (g j)) = 0 := by
-    intro j _ hj
-    have horth : φ (Pi.single j (g j)) * φ (Pi.single j₀ 1) = 0 := by
-      rw [← map_mul, single_mul_single_one hj, map_zero]
-    rwa [h1, mul_one] at horth
-  calc φ g = ∑ j, φ (Pi.single j (g j)) := hg
-  _ = φ (Pi.single j₀ (g j₀)) :=
-      Finset.sum_eq_single j₀ hzero (fun h => absurd (Finset.mem_univ j₀) h)
-  _ = (factorComponent φ j₀ h1).comp (Pi.evalAlgHom K A j₀) g := rfl
-
-private theorem factor_index_unique [Nontrivial Ω] {j j' : J}
-    {φ₀ : A j →ₐ[K] Ω} {φ₁ : A j' →ₐ[K] Ω}
-    (h : φ₀.comp (Pi.evalAlgHom K A j) = φ₁.comp (Pi.evalAlgHom K A j')) : j = j' := by
-  classical
-  by_contra hne
-  have happ := DFunLike.congr_fun h (Pi.single j 1)
-  simp only [AlgHom.comp_apply, Pi.evalAlgHom_apply] at happ
-  rw [Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hne), map_one, map_zero] at happ
-  exact one_ne_zero happ
+  obtain ⟨j, q, hq⟩ := PrimeSpectrum.exists_comap_evalRingHom_eq
+    ⟨RingHom.ker φ.toRingHom, RingHom.ker_isPrime _⟩
+  have hker : RingHom.ker (Pi.evalAlgHom K A j).toRingHom ≤ RingHom.ker φ.toRingHom :=
+    (Ideal.comap_mono bot_le).trans (congrArg PrimeSpectrum.asIdeal hq).le
+  exact ⟨j, AlgHom.liftOfSurjective _ (Function.surjective_eval j) φ hker,
+    (AlgHom.liftOfSurjective_comp _ _ φ hker).symm⟩
 
 end Factorisation
-
-section SplitPoints
-
-variable (K : Type*) [Field K] (Ω : Type*) [CommRing Ω] [Algebra K Ω]
-variable {ι : Type*}
-
-private def piPoint (i : ι) : (ι → K) →ₐ[K] Ω :=
-  (Algebra.ofId K Ω).comp (Pi.evalAlgHom K (fun _ => K) i)
-
-@[scoped simp] private theorem piPoint_apply (i : ι) (g : ι → K) :
-    piPoint K Ω i g = algebraMap K Ω (g i) := rfl
-
-private theorem piPoint_injective [Nontrivial Ω] :
-    Function.Injective (piPoint K Ω (ι := ι)) := by
-  intro i i' h
-  exact factor_index_unique (A := fun _ : ι => K)
-    (φ₀ := Algebra.ofId K Ω) (φ₁ := Algebra.ofId K Ω) h
-
-private theorem algHom_pi_eq_piPoint [Finite ι] [IsDomain Ω] (φ : (ι → K) →ₐ[K] Ω) :
-    ∃ i, φ = piPoint K Ω i := by
-  obtain ⟨i, φ₀, hφ⟩ := exists_factor_algHom (A := fun _ : ι => K) φ
-  refine ⟨i, hφ.trans ?_⟩
-  congr 1
-  exact AlgHom.ext fun x => φ₀.commutes x
-
-private theorem existsUnique_piPoint_eq [Finite ι] [IsDomain Ω] (φ : (ι → K) →ₐ[K] Ω) :
-    ∃! i, φ = piPoint K Ω i := by
-  obtain ⟨i, hi⟩ := algHom_pi_eq_piPoint K Ω φ
-  exact ⟨i, hi, fun i' hi' => piPoint_injective K Ω (hi'.symm.trans hi)⟩
-
-private noncomputable def splitPointsEquiv [Finite ι] [IsDomain Ω] :
-    ι ≃ ((ι → K) →ₐ[K] Ω) :=
-  Equiv.ofBijective (piPoint K Ω)
-    ⟨piPoint_injective K Ω,
-     fun φ => (algHom_pi_eq_piPoint K Ω φ).imp fun _ h => h.symm⟩
-
-end SplitPoints
 
 section Faithfulness
 
