@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.PrimeCounting.CalzadoParitySieveCalzadoShiftedPrimesSiftedAsymp
 public import MathlibExt.NumberTheory.PrimeCounting.CalzadoSieveEulerProduct
 public import MathlibExt.NumberTheory.PrimeCounting.CalzadoTotientsFifthToHalf
 public import MathlibExt.NumberTheory.PrimeCounting.CalzadoTotientsNearSqrt
@@ -39,26 +40,6 @@ open Filter Topology
 namespace MetaMathlibExt
 
 @[expose] public section
-
-open Classical in
-/-- **Order of magnitude of the sifted shifted primes.** Let $a$ be a nonzero even integer, and
-for real $x$ let $S(x)$ be the number of primes $n \le x$ such that no prime $q < x^{1/5}$ divides
-$n + a$. There are constants $0 < C_1 < C_2$ such that
-$C_1 x / (\log x)^2 < S(x) < C_2 x / (\log x)^2$ for all sufficiently large $x$.
-
-Source: Angel Calzado, *A Bombieri-Vinogradov Result to Address the Parity
-Problem*, INTEGERS 26 (2026), Article A117, Lemma 6
-(`integers-2026-A117-lem-6`). -/
-public theorem_wanted calzado_shifted_primes_sifted_asymp (a : ℤ) (ha : Even a)
-    (ha0 : a ≠ 0) :
-    ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ C₁ < C₂ ∧ ∀ᶠ x : ℝ in atTop,
-      C₁ * x / Real.log x ^ 2 <
-          (((Finset.range (⌊x⌋₊ + 1)).filter (fun n : ℕ => n.Prime ∧
-            ∀ q : ℕ, q.Prime → (q : ℝ) < x ^ ((1 : ℝ) / 5) →
-              ¬ (q : ℤ) ∣ (n : ℤ) + a)).card : ℝ) ∧
-        (((Finset.range (⌊x⌋₊ + 1)).filter (fun n : ℕ => n.Prime ∧
-            ∀ q : ℕ, q.Prime → (q : ℝ) < x ^ ((1 : ℝ) / 5) →
-              ¬ (q : ℤ) ∣ (n : ℤ) + a)).card : ℝ) < C₂ * x / Real.log x ^ 2
 
 open Classical in
 /-- **Relative bound for sifted shifted primes divisible by a large prime.** Let $a$ be a nonzero
