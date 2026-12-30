@@ -10,15 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.DefectiveConcentratorDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Combinatorics.Hall.Finite
 import Mathlib.Data.List.Chain
 import MathlibExt.Combinatorics.Digraph.FiniteDAG
@@ -31,9 +25,10 @@ reserve itself (if unused) or its successor on a path; vertices of `S` cannot be
 there is no matching, a deficient set of vertices `R` and its boundary, including the inputs
 outside `R`, certify the failure. Only inputs and arc heads need appear in either set.
 
-The verifier checks the boundary one arc at a time. It also checks acyclicity by reading one
-rank per arc, increasing along consecutive arcs. Neither check enumerates the vertices below
-the binary vertex count.
+The verifier is a Boolean program on the decoded instance and certificate. It checks the boundary
+one arc at a time. It also checks acyclicity from ranks stored along the arcs: the rank of a vertex
+is the entry at the first arc leaving it, or `0` if there is none, and every arc must lower the
+rank. Neither check enumerates the vertices below the binary vertex count.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.DefectiveConcentrator
@@ -210,85 +205,94 @@ public theorem not_routing_iff_cut {E : List (ℕ × ℕ)} {S V : Finset ℕ} {O
 
 /-! ### Acyclicity on the arc list -/
 
-private def Ranked (E : Edges) (K : List ℕ) : Prop :=
-  E.length = K.length ∧ ∀ p ∈ E.zip K, ∀ q ∈ E.zip K, p.1.2 = q.1.1 → p.2 < q.2
+/-- The rank of `x` in a list `K` of ranks stored along the arcs of `E`: the entry of `K` at the
+position of the first arc leaving `x`, or `0` if there is no such entry. -/
+private def rank (E : Edges) (K : List ℕ) (x : ℕ) : ℕ := K.getD ((E.map Prod.fst).idxOf x) 0
 
-private theorem Ranked.acyclic {E : Edges} {K : List ℕ} (h : Ranked E K) :
-    ∀ v, ¬ TransGen (fun x y => (x, y) ∈ E) v v := by
-  have label (x y : ℕ) (he : (x, y) ∈ E) : ∃ i, ((x, y), i) ∈ E.zip K := by
-    rw [← List.map_fst_zip h.1.le, List.mem_map] at he
-    obtain ⟨⟨_, i⟩, hi, rfl⟩ := he
-    exact ⟨i, hi⟩
-  have first {x y} (path : TransGen (fun u v => (u, v) ∈ E) x y) :
-      ∃ p ∈ E.zip K, p.1.1 = x ∧ ∀ q ∈ E.zip K, y = q.1.1 → p.2 < q.2 := by
-    induction path with
-    | @single y he =>
-      obtain ⟨i, hi⟩ := label x y he
-      exact ⟨_, hi, rfl, h.2 _ hi⟩
-    | @tail y z _ he ih =>
-      obtain ⟨p, hp, hpx, hl⟩ := ih
-      obtain ⟨i, hi⟩ := label y z he
-      exact ⟨p, hp, hpx, fun q hq heq => (hl _ hi rfl).trans (h.2 _ hi q hq heq)⟩
-  intro v cycle
-  obtain ⟨p, hp, hv, hl⟩ := first cycle
-  exact (hl p hp hv.symm).false
+private theorem acyclic_of_rank {E : Edges} {K : List ℕ}
+    (h : ∀ e ∈ E, rank E K e.2 < rank E K e.1) (v : ℕ) :
+    ¬ TransGen (fun x y => (x, y) ∈ E) v v := fun cycle => by
+  have := cycle.lift (p := (· > ·)) (rank E K) fun _ _ he => h _ he
+  rw [Function.onFun, Relation.transGen_eq_self] at this
+  exact lt_irrefl _ this
 
-private theorem exists_ranked {E : Edges} {n : ℕ}
+private theorem exists_rank {E : Edges} {n : ℕ}
     (he : ∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
     (ac : ∀ v, ¬ TransGen (fun x y => (x, y) ∈ E) v v) :
-    ∃ K, Ranked E K ∧ ∀ i ∈ K, i < n := by
+    ∃ K : List ℕ, K.length = E.length ∧ (∀ i ∈ K, i ≤ n) ∧
+      ∀ e ∈ E, rank E K e.2 < rank E K e.1 := by
   let G : Digraph (Fin n) := ⟨fun x y => (x.val, y.val) ∈ E⟩
   have dag : G.IsAcyclic := fun v path => ac v.val (path.lift Fin.val (fun _ _ h => h))
   obtain ⟨σ, hσ⟩ := dag.exists_isTopologicalOrder
-  let k (x : ℕ) := if hx : x < n then (σ ⟨x, hx⟩).val else 0
-  have hk (x : ℕ) (hx : x < n) : k x = (σ ⟨x, hx⟩).val := dite_eq_left hx
-  refine ⟨E.map (fun e => k e.1), ⟨by simp, ?_⟩, ?_⟩
-  · intro p hp q hq
-    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hp
-    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hq
-    have hi' : i < E.length := by simpa using hi
-    obtain ⟨hx, hy, -⟩ := he _ (List.getElem_mem hi')
-    simp only [List.getElem_zip, List.getElem_map]
-    intro hf
-    rw [← hf, hk _ hx, hk _ hy]
-    exact hσ (u := ⟨E[i].1, hx⟩) (v := ⟨E[i].2, hy⟩) (List.getElem_mem hi')
-  · intro i hi
-    obtain ⟨e, ha, rfl⟩ := List.mem_map.mp hi
-    rw [hk _ (he e ha).1]
-    simpa using (σ ⟨e.1, (he e ha).1⟩).isLt
+  let k (x : ℕ) := if hx : x < n then n - (σ ⟨x, hx⟩).val else 0
+  have hk (x : ℕ) (hx : x < n) : k x = n - (σ ⟨x, hx⟩).val := dite_eq_left hx
+  have tail (x : ℕ) (hx : x ∈ E.map Prod.fst) : rank E (E.map fun e => k e.1) x = k x := by
+    have hi := List.idxOf_lt_length_of_mem hx
+    rw [rank, show (E.map fun e => k e.1) = (E.map Prod.fst).map k by simp,
+      List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, List.getElem_idxOf]
+  refine ⟨E.map fun e => k e.1, List.length_map _, ?_, fun e h => ?_⟩
+  · simp only [List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+    intro e h
+    rw [hk _ (he e h).1]
+    exact Nat.sub_le _ _
+  · obtain ⟨hx, hy, -⟩ := he e h
+    have hn : (σ ⟨e.1, hx⟩).val < n := by simpa using (σ ⟨e.1, hx⟩).isLt
+    rw [tail _ (List.mem_map_of_mem h), hk _ hx]
+    by_cases ht : e.2 ∈ E.map Prod.fst
+    · have := Fin.lt_def.mp (hσ (u := ⟨e.1, hx⟩) (v := ⟨e.2, hy⟩) h)
+      rw [tail _ ht, hk _ hy]
+      omega
+    · simp [rank, List.idxOf_of_notMem ht, hn]
 
-/-! ### The certificate on decoded values -/
+/-! ### The certificate check -/
 
-private abbrev Cert := List ℕ × List ℕ × List ℕ × List ℕ × ℕ × ℕ
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private def Pass (i : DefectiveSuperconcentratorInstance) (c : Cert) : Prop :=
-  let (n, E, I, O) := i
-  let (S, R, C, K, d, m) := c
-  E.Nodup ∧ (∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) ∧ Ranked E K ∧
-    I.Nodup ∧ O.Nodup ∧ (∀ v ∈ I, v < n) ∧ (∀ v ∈ O, v < n) ∧ (∀ v ∈ I, v ∉ O) ∧
-    S.Nodup ∧ S.length = d ∧ O.length = d ∧ C.length = m ∧ m < S.length ∧
-    (∀ v ∈ S, v ∈ I) ∧ (∀ v ∈ R, v ∉ O) ∧ (∀ v ∈ S, v ∈ R ∨ v ∈ C) ∧
-    ∀ e ∈ E, e.1 ∈ R → e.2 ∈ R ∨ e.2 ∈ C
+private abbrev Cert := List ℕ × List ℕ × List ℕ × List ℕ
 
-private theorem sound {i : DefectiveSuperconcentratorInstance} {c : Cert} (h : Pass i c) :
-    WellFormed i ∧ DefectiveConcentratorFeasible i := by
+/-- The test of a certificate `(S, R, C, K)` for the instance `(n, E, I, O)`: the lists `E`, `I`,
+`O` and `S` have no repeated entry; every arc joins two different vertices below `n`, lowers the
+rank given by `K` and, if it leaves `R`, ends in `R` or `C`; the entries of `I` and `O` are below
+`n`, and no entry of `I` is in `O`; `S` has as many entries as `O` and more than `C`, each of them
+in `I` and in `R` or `C`; and no entry of `R` is in `O`. -/
+private def check (z : DefectiveSuperconcentratorInstance × Cert) : Bool :=
+  let n := z.1.1; let E := z.1.2.1; let I := z.1.2.2.1; let O := z.1.2.2.2
+  let S := z.2.1; let R := z.2.2.1; let C := z.2.2.2.1; let K := z.2.2.2.2
+  decide (E.dedup = E) && decide (I.dedup = I) && decide (O.dedup = O) && decide (S.dedup = S) &&
+    E.all (fun e => decide (e.1 < n) && decide (e.2 < n) && !decide (e.1 = e.2) &&
+      decide (rank E K e.2 < rank E K e.1) &&
+      (!decide (e.1 ∈ R) || decide (e.2 ∈ R) || decide (e.2 ∈ C))) &&
+    I.all (fun v => decide (v < n) && !decide (v ∈ O)) && O.all (fun v => decide (v < n)) &&
+    decide (S.length = O.length) && decide (C.length < S.length) &&
+    S.all (fun v => decide (v ∈ I) && (decide (v ∈ R) || decide (v ∈ C))) &&
+    R.all fun v => !decide (v ∈ O)
+
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check rank
+  fun_prop
+
+private theorem sound {i : DefectiveSuperconcentratorInstance} {c : Cert}
+    (h : check (i, c) = true) : WellFormed i ∧ DefectiveConcentratorFeasible i := by
   obtain ⟨n, E, I, O⟩ := i
-  obtain ⟨S, R, C, K, d, m⟩ := c
-  simp only [Pass] at h
-  obtain ⟨hen, he, hk, hi, ho, hvi, hvo, hdis, hs, hsd, hod, hcm, hlt, hsi, hr, hsc, harc⟩ := h
+  obtain ⟨S, R, C, K⟩ := c
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.dedup_eq_self, List.all_eq_true,
+    Bool.not_eq_true', decide_eq_false_iff_not, Bool.or_eq_true, and_assoc, or_assoc] at h
+  obtain ⟨hen, hi, ho, hs, he, hvi, hvo, hsd, hlt, hsi, hr⟩ := h
+  have ac := acyclic_of_rank fun e h => (he e h).2.2.2.1
   have hcard := List.toFinset_card_of_nodup hs
   have sub : S.toFinset ⊆ I.toFinset := fun x hx => List.mem_toFinset.mpr
-    (hsi _ (List.mem_toFinset.mp hx))
+    (hsi _ (List.mem_toFinset.mp hx)).1
   have hle := (Finset.card_le_card sub).trans I.toFinset_card_le
-  refine ⟨⟨⟨hen, he⟩, hk.acyclic, hi, ho, hvi, hvo, fun _ => hdis _, ?_⟩, fun hroute => ?_⟩
+  refine ⟨⟨⟨hen, fun e h => ⟨(he e h).1, (he e h).2.1, (he e h).2.2.1⟩⟩, ac, hi, ho,
+    fun v h => (hvi v h).1, hvo, fun v h => (hvi v h).2, ?_⟩, fun hroute => ?_⟩
   · change O.length ≤ I.length
     omega
   · let V := S.toFinset ∪ R.toFinset ∪ C.toFinset ∪ (E.map Prod.snd).toFinset
     have hV : S.toFinset ⊆ V := by simp [V]
     have head : ∀ e ∈ E, e.2 ∈ V := fun e ha => Finset.mem_union_right _
       (List.mem_toFinset.mpr (List.mem_map_of_mem ha))
-    apply (not_routing_iff_cut (O := O) hV head hk.acyclic).mpr _
-      (hroute _ sub (hcard.trans (hsd.trans hod.symm)))
+    apply (not_routing_iff_cut (O := O) hV head ac).mpr _ (hroute _ sub (hcard.trans hsd))
     refine ⟨R.toFinset, C.toFinset, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro v hv
       simp [V, hv]
@@ -297,309 +301,78 @@ private theorem sound {i : DefectiveSuperconcentratorInstance} {c : Cert} (h : P
     · have := C.toFinset_card_le
       omega
     · simpa using hr
-    · simpa [Finset.subset_iff] using hsc
-    · simpa using harc
+    · simpa [Finset.subset_iff] using fun v h => (hsi v h).2
+    · simpa [imp_iff_not_or] using fun e h => (he e h).2.2.2.2
 
-private def Short (i : DefectiveSuperconcentratorInstance) (c : Cert) : Prop :=
-  let (n, E, I, _) := i
-  let (S, R, C, K, _, _) := c
-  R.length ≤ I.length + E.length ∧
-    (∀ v ∈ S, v < n) ∧ (∀ v ∈ R, v < n) ∧ (∀ v ∈ C, v < n) ∧ (∀ v ∈ K, v < n)
-
-private theorem complete {i : DefectiveSuperconcentratorInstance} (hw : WellFormed i)
-    (hf : DefectiveConcentratorFeasible i) : ∃ c, Pass i c ∧ Short i c := by
+private theorem complete {i : DefectiveSuperconcentratorInstance}
+    (hi : WellFormed i ∧ DefectiveConcentratorFeasible i) :
+    ∃ c : Cert, check (i, c) = true ∧
+      (bitEncode c).length ≤ 7 * (bitEncode i).length ^ 2 + 3 := by
   obtain ⟨n, E, I, O⟩ := i
-  obtain ⟨⟨hen, he⟩, ac, hi, ho, hvi, hvo, hdis, -⟩ := hw
+  obtain ⟨⟨⟨hen, he⟩, ac, hi, ho, hvi, hvo, hdis, -⟩, hf⟩ := hi
   simp only [DefectiveConcentratorFeasible, IsConcentrator, not_forall, exists_prop] at hf
   obtain ⟨S, hsi, hs, hn⟩ := hf
-  obtain ⟨K, hk, hkn⟩ := exists_ranked he ac
+  obtain ⟨K, hkl, hkn, hk⟩ := exists_rank (E := E) he ac
   let V := (I ++ E.map Prod.snd).toFinset
   have hV : S ⊆ V := fun x hx => List.mem_toFinset.mpr
     (List.mem_append_left _ (List.mem_toFinset.mp (hsi hx)))
   have head : ∀ e ∈ E, e.2 ∈ V := fun e ha => List.mem_toFinset.mpr
     (List.mem_append_right _ (List.mem_map_of_mem ha))
-  have bound : ∀ v ∈ V, v < n := by
+  have below : ∀ v ∈ V, v ≤ n := by
     intro v hv
     rcases List.mem_append.mp (List.mem_toFinset.mp hv) with h | h
-    · exact hvi _ h
+    · exact (hvi _ h).le
     · obtain ⟨e, ha, rfl⟩ := List.mem_map.mp h
-      exact (he _ ha).2.1
+      exact (he _ ha).2.1.le
   obtain ⟨R, C, hr, hc, hlt, hro, hsc, harc⟩ := (not_routing_iff_cut hV head ac).mp hn
-  refine ⟨(S.toList, R.toList, C.toList, K, O.length, C.card), ?_, ?_⟩
-  · simp only [Pass, Finset.nodup_toList, Finset.length_toList, Finset.mem_toList]
-    exact ⟨hen, he, hk, hi, ho, hvi, hvo, fun _ h => hdis h, trivial, hs, trivial, trivial, hlt,
-      fun _ h => List.mem_toFinset.mp (hsi h), hro, fun _ h => Finset.mem_union.mp (hsc h),
-      fun e h hx => Finset.mem_union.mp (harc e h hx)⟩
-  · simp only [Short, Finset.length_toList, Finset.mem_toList]
-    refine ⟨?_, fun _ h => bound _ (hV h), fun _ h => bound _ (hr h),
-      fun _ h => bound _ (hc h), hkn⟩
-    simpa using (Finset.card_le_card hr).trans (I ++ E.map Prod.snd).toFinset_card_le
-
-/-! ### Raw verifier -/
-
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open BanksWinner (nodupRaw nodupRaw_nat nodupRaw_pair polyNodupRaw)
-open MinimumEquivalentDigraph (arcOk arcOkRaw arcOkRaw_eq polyArcOkRaw)
-open ClosureCertificatesRaw (natMemRaw natMemRaw_eq polyNatMemRaw fdBelowRaw fdBelowRaw_eq
-  polyFdBelowRaw)
-
-private abbrev Bits := List Bool
-
-/-- Compare a stored arc head and rank with the tail and rank of the next candidate. -/
-private def rankStep (p e k : Bits) : Bool :=
-  !decide (decodeNat (firstFrame p) = decodeNat (firstFrame e)) ||
-    decide (decodeNat (afterFrame p) < decodeNat k)
-
-private def rankRow (table e k : Bits) : Bool :=
-  all2 rankStep (delimit (afterFrame e) ++ k) (firstFrame table) (afterFrame table)
-
-private theorem ranks_iff {a b : Bits} {E : Edges} {K : List ℕ}
-    (ha : bitDecode a = some E) (hb : bitDecode b = some K) :
-    all2 rankRow (delimit a ++ b) a b = true ↔ Ranked E K := by
-  let step (x i : ℕ) (e : ℕ × ℕ) (k : ℕ) := !decide (x = e.1) || decide (i < k)
-  let row (e : ℕ × ℕ) (i : ℕ) := decide (E.length = K.length) &&
-    (E.zip K).all fun q => step e.2 i q.1 q.2
-  have hr : ∀ d k e i, bitDecode d = some e → bitDecode k = some i →
-      rankRow (delimit a ++ b) d k = row e i := by
-    intro d k e i hd hk
-    rw [rankRow, firstFrame_delimit, afterFrame_delimit]
-    refine all2_decode (Q := step e.2 i) ha hb ?_
-    intro f j u v hf hj
-    simp only [rankStep, step, firstFrame_delimit, afterFrame_delimit,
-      Option.some.inj (decode_pair_fields hd).2, Option.some.inj (decode_pair_fields hf).1,
-      Option.some.inj hk, Option.some.inj hj]
-  rw [all2_decode (Q := row) ha hb hr]
-  simp only [Ranked, row, step, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
-    Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, or_iff_not_imp_left, not_not]
-  exact and_congr_right fun hl => by simp [hl]
-
-/-- `p` stores the reachable side and the cut. -/
-private def covered (p v : Bits) : Bool :=
-  natMemRaw (firstFrame p) v || natMemRaw (afterFrame p) v
-
-private def stays (p e : Bits) : Bool :=
-  !natMemRaw (firstFrame p) (firstFrame e) || covered p (afterFrame e)
-
-private def avoids (o v : Bits) : Bool := !natMemRaw o v
-
-private def graphCheck (n a io k : Bits) : Bool :=
-  nodupRaw false a && allF arcOkRaw n a && all2 rankRow (delimit a ++ k) a k &&
-    nodupRaw true (firstFrame io) && nodupRaw true (afterFrame io) && fdBelowRaw n io &&
-    allF avoids (afterFrame io) (firstFrame io)
-
-private def cutCheck (a i o s r c d m : Bits) : Bool :=
-  nodupRaw true s && frameCountEq d s && frameCountEq d o && frameCountEq m c && frameLt m s &&
-    allF natMemRaw i s && allF avoids o r && allF covered (delimit r ++ c) s &&
-    allF stays (delimit r ++ c) a
-
-private def check (x w : Bits) : Bool :=
-  let a := firstFrame (afterFrame x)
-  let io := afterFrame (afterFrame x)
-  let w₁ := afterFrame w
-  let w₂ := afterFrame w₁
-  let w₃ := afterFrame w₂
-  let dm := afterFrame w₃
-  graphCheck (firstFrame x) a io (firstFrame w₃) &&
-    cutCheck a (firstFrame io) (afterFrame io) (firstFrame w) (firstFrame w₁) (firstFrame w₂)
-      (firstFrame dm) (afterFrame dm)
-
-private def verify (z : Bits × Bits) : Bool :=
-  (bitDecode (α := DefectiveSuperconcentratorInstance) z.1).isSome &&
-    (bitDecode (α := Cert) z.2).isSome && check z.1 z.2
-
-private theorem avoids_iff {x y : Bits} {X Y : List ℕ}
-    (hx : bitDecode x = some X) (hy : bitDecode y = some Y) :
-    allF avoids y x = true ↔ ∀ v ∈ X, v ∉ Y := by
-  rw [allF_decode hx (Q := fun v => !Y.contains v)]
-  · simp [List.all_eq_true]
-  · intro b v hb
-    rw [avoids, natMemRaw_eq hy, Option.some.inj hb]
-
-private theorem graphCheck_iff {u a io k : Bits} {n : ℕ} {E : Edges} {I O K : List ℕ}
-    (hu : bitDecode u = some n) (ha : bitDecode a = some E) (hio : bitDecode io = some (I, O))
-    (hk : bitDecode k = some K) :
-    graphCheck u a io k = true ↔
-      E.Nodup ∧ (∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) ∧ Ranked E K ∧
-      I.Nodup ∧ O.Nodup ∧ (∀ v ∈ I, v < n) ∧ (∀ v ∈ O, v < n) ∧ (∀ v ∈ I, v ∉ O) := by
-  obtain ⟨hi, ho⟩ := decode_pair_fields hio
-  have arcs : allF arcOkRaw u a = E.all (arcOk (decodeNat u)) :=
-    allF_decode ha fun _ _ h => arcOkRaw_eq _ h
-  simp only [graphCheck, nodupRaw_pair ha, nodupRaw_nat hi, nodupRaw_nat ho, arcs,
-    fdBelowRaw_eq u hio, Bool.and_eq_true, ranks_iff ha hk, avoids_iff hi ho, List.all_eq_true,
-    arcOk, Option.some.inj hu, decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not,
-    and_assoc]
-
-private theorem cutCheck_iff {a i o s r c d m : Bits} {E : Edges} {I O S R C : List ℕ}
-    (ha : bitDecode a = some E) (hi : bitDecode i = some I) (ho : bitDecode o = some O)
-    (hs : bitDecode s = some S) (hr : bitDecode r = some R) (hc : bitDecode c = some C) :
-    cutCheck a i o s r c d m = true ↔
-      S.Nodup ∧ S.length = decodeNat d ∧ O.length = decodeNat d ∧ C.length = decodeNat m ∧
-      decodeNat m < S.length ∧ (∀ v ∈ S, v ∈ I) ∧ (∀ v ∈ R, v ∉ O) ∧
-      (∀ v ∈ S, v ∈ R ∨ v ∈ C) ∧ ∀ e ∈ E, e.1 ∈ R → e.2 ∈ R ∨ e.2 ∈ C := by
-  have sub : allF natMemRaw i s = S.all I.contains := by
-    refine allF_decode hs fun b v hb => ?_
-    rw [natMemRaw_eq hi, Option.some.inj hb]
-  have start : allF covered (delimit r ++ c) s = S.all fun v => R.contains v || C.contains v := by
-    refine allF_decode hs fun b v hb => ?_
-    rw [covered, firstFrame_delimit, afterFrame_delimit, natMemRaw_eq hr, natMemRaw_eq hc,
-      Option.some.inj hb]
-  have edge : allF stays (delimit r ++ c) a = E.all fun e =>
-      !R.contains e.1 || (R.contains e.2 || C.contains e.2) := by
-    refine allF_decode ha fun b e hb => ?_
-    obtain ⟨hx, hy⟩ := decode_pair_fields hb
-    simp only [stays, covered, firstFrame_delimit, afterFrame_delimit, natMemRaw_eq hr,
-      natMemRaw_eq hc, Option.some.inj hx, Option.some.inj hy]
-  simp only [cutCheck, nodupRaw_nat hs, frameCountEq_decode hs, frameCountEq_decode ho,
-    frameCountEq_decode hc, frameLt_decode hs, sub, start, edge, Bool.and_eq_true, avoids_iff hr ho,
-    decide_eq_true_eq, List.all_eq_true, List.contains_iff_mem, Bool.or_eq_true,
-    Bool.not_eq_true', Bool.eq_false_iff, or_iff_not_imp_left, not_not, and_assoc]
-
-private theorem check_iff {x w : Bits} {i : DefectiveSuperconcentratorInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    check x w = true ↔ Pass i c := by
-  obtain ⟨n, E, I, O⟩ := i
-  obtain ⟨S, R, C, K, d, m⟩ := c
-  obtain ⟨hn, hx'⟩ := decode_pair_fields hx
-  obtain ⟨he, hio⟩ := decode_pair_fields hx'
-  obtain ⟨hi, ho⟩ := decode_pair_fields hio
-  obtain ⟨hs, hw'⟩ := decode_pair_fields hw
-  obtain ⟨hr, hw''⟩ := decode_pair_fields hw'
-  obtain ⟨hc, hw'''⟩ := decode_pair_fields hw''
-  obtain ⟨hk, hdm⟩ := decode_pair_fields hw'''
-  obtain ⟨hd, hm⟩ := decode_pair_fields hdm
-  simp only [check, Bool.and_eq_true, graphCheck_iff hn he hio hk, cutCheck_iff he hi ho hs hr hc,
-    Option.some.inj hd, Option.some.inj hm, Pass, and_assoc]
-
-/-! ### Polynomial time on arbitrary bit strings -/
-
-private theorem polyGraph {n a io k : Bits → Bits} (hn : IsPolyTime n) (ha : IsPolyTime a)
-    (hio : IsPolyTime io) (hk : IsPolyTime k) :
-    IsPolyTime fun s => graphCheck (n s) (a s) (io s) (k s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have step : IsPolyTime fun s => rankStep (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    combine Bool.or (polyNotB (polyNatEq (F.comp F) ((A.comp F).comp F)))
-      (polyNatLt (F.comp A) (A.comp A))
-  have row : IsPolyTime fun s => rankRow (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyAll2 step (polyPack ((A.comp F).comp A) (A.comp A)) (F.comp F) (F.comp A)
-  have i := hio.comp F
-  have o := hio.comp A
-  have h₁ := combine Bool.and (polyNodupRaw false ha) (polyAllF polyArcOkRaw hn ha)
-  have h₂ := combine Bool.and h₁ (polyAll2 row (polyPack ha hk) ha hk)
-  have h₃ := combine Bool.and (combine Bool.and h₂ (polyNodupRaw true i)) (polyNodupRaw true o)
-  exact combine Bool.and (combine Bool.and h₃ (polyFdBelowRaw hn hio))
-    (polyAllF (P := avoids) (polyNotB (polyNatMemRaw F A)) o i)
-
-private theorem polyCut {a i o s r c d m : Bits → Bits}
-    (ha : IsPolyTime a) (hi : IsPolyTime i) (ho : IsPolyTime o) (hs : IsPolyTime s)
-    (hr : IsPolyTime r) (hc : IsPolyTime c) (hd : IsPolyTime d) (hm : IsPolyTime m) :
-    IsPolyTime fun z => cutCheck (a z) (i z) (o z) (s z) (r z) (c z) (d z) (m z) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have cov {v : Bits → Bits} (hv : IsPolyTime v) :
-      IsPolyTime fun z => covered (firstFrame z) (v z) :=
-    combine Bool.or (polyNatMemRaw (F.comp F) hv) (polyNatMemRaw (F.comp A) hv)
-  have edge : IsPolyTime fun z => stays (firstFrame z) (afterFrame z) :=
-    combine Bool.or (polyNotB (polyNatMemRaw (F.comp F) (A.comp F))) (cov (A.comp A))
-  have h₁ := combine Bool.and (polyNodupRaw true hs) (polyFrameCountEq hd hs)
-  have h₂ := combine Bool.and (combine Bool.and h₁ (polyFrameCountEq hd ho))
-    (polyFrameCountEq hm hc)
-  have h₃ := combine Bool.and (combine Bool.and h₂ (polyFrameLt hm hs))
-    (polyAllF (polyNatMemRaw F A) hi hs)
-  have h₄ := combine Bool.and h₃ (polyAllF (P := avoids) (polyNotB (polyNatMemRaw F A)) ho hr)
-  exact combine Bool.and (combine Bool.and h₄ (polyAllF (cov A) (polyPack hr hc) hs))
-    (polyAllF edge (polyPack hr hc) ha)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := F.comp hu
-  have w := A.comp hu
-  have a := (x.comp A).comp F
-  have io := (x.comp A).comp A
-  have w₁ := w.comp A
-  have w₂ := w₁.comp A
-  have w₃ := w₂.comp A
-  have dm := w₃.comp A
-  have n := polyDecodable_nat
-  have l := polyDecodable_list n
-  have inst : PolyDecodable DefectiveSuperconcentratorInstance :=
-    polyDecodable_prod n (polyDecodable_prod (polyDecodable_list (polyDecodable_prod n n))
-      (polyDecodable_prod l l))
-  have cert : PolyDecodable Cert := polyDecodable_prod l (polyDecodable_prod l
-    (polyDecodable_prod l (polyDecodable_prod l (polyDecodable_prod n n))))
-  have graph := polyGraph (x.comp F) a io (w₃.comp F)
-  have cut := polyCut a (io.comp F) (io.comp A) (w.comp F) (w₁.comp F) (w₂.comp F)
-    (dm.comp F) (dm.comp A)
-  have h := combine Bool.and (combine Bool.and (inst _ x) (cert _ w)) (combine Bool.and graph cut)
-  refine polyFromRaw h fun ⟨u, v⟩ => ?_
-  simp only [show bitEncode (u, v) = delimit (bitEncode u) ++ bitEncode v from rfl,
-    Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode, verify, check]
-
-/-! ### Polynomial size on yes-instances -/
-
-private theorem size_bound {x : Bits} {i : DefectiveSuperconcentratorInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hp : Pass i c) (hb : Short i c) :
-    (bitEncode c).length ≤ 32 * (x.length + 1) ^ 2 := by
-  obtain ⟨n, E, I, O⟩ := i
-  obtain ⟨S, R, C, K, d, m⟩ := c
-  simp only [Pass, Short] at hp hb
-  obtain ⟨-, -, hk, -, -, -, -, -, -, hs, ho, hc, hlt, -⟩ := hp
-  obtain ⟨hr, hsn, hrn, hcn, hkn⟩ := hb
-  have he := decoded_middle_list_length_le hx
-  have hio := (decode_pair_fields (decode_pair_fields hx).2).2
-  have hrest := (length_afterFrame_le (afterFrame x)).trans (length_afterFrame_le x)
-  have hi := (decoded_fst_list_length_le hio).trans hrest
-  have hd := (decoded_snd_list_length_le hio).trans hrest
-  have hn : n.size ≤ x.length := by
-    obtain ⟨p, t, rfl, hn, -⟩ := decoded_pair_parts hx
-    rw [← Option.some.inj hn, ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, List.length_append,
-      length_delimit]
-    have := Cslib.Complexity.FramedCNF.length_normalizeNat_le p
+  refine ⟨(S.toList, R.toList, C.toList, K), ?_, ?_⟩
+  · simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.dedup_eq_self, List.all_eq_true,
+      Bool.not_eq_true', decide_eq_false_iff_not, Bool.or_eq_true, and_assoc, or_assoc,
+      Finset.nodup_toList, Finset.length_toList, Finset.mem_toList]
+    exact ⟨hen, hi, ho, trivial, fun e h => ⟨(he e h).1, (he e h).2.1, (he e h).2.2, hk e h,
+      imp_iff_not_or.mp fun hx => Finset.mem_union.mp (harc e h hx)⟩, fun v h => ⟨hvi v h, hdis h⟩,
+      hvo, hs, hlt, fun v h => ⟨List.mem_toFinset.mp (hsi h), Finset.mem_union.mp (hsc h)⟩, hro⟩
+  · have hL : 2 * n.size + 1 + E.length + I.length + O.length ≤
+        (bitEncode ((n, E, I, O) : DefectiveSuperconcentratorInstance)).length := by
+      have h₁ := PolyRaw.length_le_encode_list E
+      have h₂ := PolyRaw.length_le_encode_list I
+      have h₃ := PolyRaw.length_le_encode_list O
+      simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
+      omega
+    have hrl : R.card ≤ I.length + E.length := by
+      simpa using (Finset.card_le_card hr).trans (I ++ E.map Prod.snd).toFinset_card_le
+    generalize (bitEncode ((n, E, I, O) : DefectiveSuperconcentratorInstance)).length = L at hL ⊢
+    have bound (l : List ℕ) (h : ∀ v ∈ l, v ≤ n) (hl : l.length ≤ L) :
+        (bitEncode l).length ≤ L ^ 2 :=
+      (PolyRaw.length_encode_list_le l n.size fun v hv =>
+        (BinaryNatEncoding.length_bitEncode v).trans_le (Nat.size_le_size (h v hv))).trans
+        ((Nat.mul_le_mul hl (by omega)).trans_eq (sq L).symm)
+    have bs := bound S.toList (fun v h => below v (hV (Finset.mem_toList.mp h))) (by simp; omega)
+    have br := bound R.toList (fun v h => below v (hr (Finset.mem_toList.mp h))) (by simp; omega)
+    have bc := bound C.toList (fun v h => below v (hc (Finset.mem_toList.mp h))) (by simp; omega)
+    have bk := bound K hkn (by omega)
+    simp only [PolyRaw.length_encode_prod]
     omega
-  have hlen := hk.1
-  have bound (L : List ℕ) (h : ∀ v ∈ L, v < n) (hl : L.length ≤ 2 * x.length) :
-      (bitEncode L).length ≤ 2 * x.length * (2 * x.length + 1) :=
-    (list_nat_encode_length_le L x.length fun v hv =>
-      (Nat.size_le_size (h v hv).le).trans hn).trans (Nat.mul_le_mul_right _ hl)
-  have bs := bound S hsn (by omega)
-  have br := bound R hrn (by omega)
-  have bc := bound C hcn (by omega)
-  have bk := bound K hkn (by omega)
-  have bd : d.size ≤ x.length := Nat.size_le.mpr (lt_of_le_of_lt (by omega) Nat.lt_two_pow_self)
-  have bm : m.size ≤ x.length := Nat.size_le.mpr (lt_of_le_of_lt (by omega) Nat.lt_two_pow_self)
-  change (delimit (bitEncode S) ++ (delimit (bitEncode R) ++ (delimit (bitEncode C) ++
-    (delimit (bitEncode K) ++ (delimit (bitEncode d) ++ bitEncode m))))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  nlinarith only [bs, br, bc, bk, bd, bm]
 
 /-- **DEFECTIVE CONCENTRATOR belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem defectiveConcentrator_mem_NP :
     defectiveConcentratorDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 32 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := DefectiveSuperconcentratorInstance) x with
-  | none => simp [defectiveConcentratorDec, hx, verify]
-  | some i =>
-    simp only [defectiveConcentratorDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hp, hb⟩ := complete hw hf
-      refine ⟨bitEncode c, by simpa using size_bound hx hp hb, ?_⟩
-      simp only [verify, hx, bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-      exact (check_iff hx (bitDecode_bitEncode c)).mpr hp
-    · rintro ⟨w, -, h⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at h
-      | some c =>
-        simp only [verify, hx, hw, Option.isSome_some, Bool.true_and] at h
-        exact sound ((check_iff hx hw).mp h)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cl := polyCanonical_list cn
+  have dl := polyDecodable_list dn
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn cn))
+      (polyCanonical_prod cl cl)))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn dn))
+      (polyDecodable_prod dl dl)))
+    (polyCanonical_prod cl (polyCanonical_prod cl (polyCanonical_prod cl cl)))
+    (polyDecodable_prod dl (polyDecodable_prod dl (polyDecodable_prod dl dl)))
+    (P := fun i => WellFormed i ∧ DefectiveConcentratorFeasible i) (fun x => ?_) polyRaw_check
+    (fun _ _ => sound) (Polynomial.C 7 * Polynomial.X ^ 2 + Polynomial.C 3)
+    fun i hi => by simpa using complete hi
+  unfold defectiveConcentratorDec
+  cases bitDecode (α := DefectiveSuperconcentratorInstance) x <;> simp
 
 end MetaMathlibExt.Complexity.NPComplete.DefectiveConcentrator
