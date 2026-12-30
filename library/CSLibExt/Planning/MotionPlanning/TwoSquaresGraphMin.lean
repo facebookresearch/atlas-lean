@@ -165,148 +165,14 @@ private def last? : List Vtx → Option Vtx
 private def IsWalk (l : List Vtx) : Prop :=
   l.head? = some .s ∧ last? l = some .t ∧ ChainAdj l
 
--- Coordinate computation infrastructure (via the coordinate projections).
-
-private lemma add_c0 (x y : plane) : (x + y) 0 = x 0 + y 0 := by
-  have h : (EuclideanSpace.proj (0 : Fin 2)) (x + y)
-      = (EuclideanSpace.proj (0 : Fin 2)) x + (EuclideanSpace.proj (0 : Fin 2)) y :=
-    map_add _ _ _
-  simpa only [EuclideanSpace.coe_proj] using h
-private lemma add_c1 (x y : plane) : (x + y) 1 = x 1 + y 1 := by
-  have h : (EuclideanSpace.proj (1 : Fin 2)) (x + y)
-      = (EuclideanSpace.proj (1 : Fin 2)) x + (EuclideanSpace.proj (1 : Fin 2)) y :=
-    map_add _ _ _
-  simpa only [EuclideanSpace.coe_proj] using h
-
-private lemma sub_c0 (x y : plane) : (x - y) 0 = x 0 - y 0 := by
-  have h : (EuclideanSpace.proj (0 : Fin 2)) (x - y)
-      = (EuclideanSpace.proj (0 : Fin 2)) x - (EuclideanSpace.proj (0 : Fin 2)) y :=
-    map_sub _ _ _
-  simpa only [EuclideanSpace.coe_proj] using h
-
-private lemma sub_c1 (x y : plane) : (x - y) 1 = x 1 - y 1 := by
-  have h : (EuclideanSpace.proj (1 : Fin 2)) (x - y)
-      = (EuclideanSpace.proj (1 : Fin 2)) x - (EuclideanSpace.proj (1 : Fin 2)) y :=
-    map_sub _ _ _
-  simpa only [EuclideanSpace.coe_proj] using h
-
-private lemma smul_c0 (r : ℝ) (x : plane) : (r • x) 0 = r * x 0 := by
-  have h : (EuclideanSpace.proj (0 : Fin 2)) (r • x)
-      = r • (EuclideanSpace.proj (0 : Fin 2)) x :=
-    map_smul _ _ _
-  simpa only [EuclideanSpace.coe_proj, smul_eq_mul] using h
-
-private lemma smul_c1 (r : ℝ) (x : plane) : (r • x) 1 = r * x 1 := by
-  have h : (EuclideanSpace.proj (1 : Fin 2)) (r • x)
-      = r • (EuclideanSpace.proj (1 : Fin 2)) x :=
-    map_smul _ _ _
-  simpa only [EuclideanSpace.coe_proj, smul_eq_mul] using h
-
-private lemma seg_c0 (t : ℝ) (a b : plane) :
-    ((1 - t) • a + t • b) 0 = (1 - t) * (a 0) + t * (b 0) := by
-  rw [add_c0, smul_c0, smul_c0]
-
-private lemma seg_c1 (t : ℝ) (a b : plane) :
-    ((1 - t) • a + t • b) 1 = (1 - t) * (a 1) + t * (b 1) := by
-  rw [add_c1, smul_c1, smul_c1]
-
--- Point coordinates.
-
-private lemma s0 : s 0 = -1 := by
-  simp only [s, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma s1 : s 1 = 1 / 2 := by
-  simp only [s, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma t0 : t 0 = 4 := by
-  simp only [t, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma t1 : t 1 = 1 / 2 := by
-  simp only [t, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma cBotL0 : cBotL 0 = 0 := by
-  simp only [cBotL, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma cBotL1 : cBotL 1 = 0 := by
-  simp only [cBotL, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma B0 : B 0 = 1 := by
-  simp only [B, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma B1 : B 1 = 0 := by
-  simp only [B, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma C0 : C 0 = 1 := by
-  simp only [C, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma C1 : C 1 = 1 := by
-  simp only [C, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma cTopL0 : cTopL 0 = 0 := by
-  simp only [cTopL, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma cTopL1 : cTopL 1 = 1 := by
-  simp only [cTopL, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma E0 : E 0 = 2 := by
-  simp only [E, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma E1 : E 1 = 0 := by
-  simp only [E, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma cBotR0 : cBotR 0 = 3 := by
-  simp only [cBotR, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma cBotR1 : cBotR 1 = 0 := by
-  simp only [cBotR, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma cTopR0 : cTopR 0 = 3 := by
-  simp only [cTopR, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma cTopR1 : cTopR 1 = 1 := by
-  simp only [cTopR, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma Q0 : Q 0 = 2 := by
-  simp only [Q, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
-private lemma Q1 : Q 1 = 1 := by
-  simp only [Q, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.tail_cons]
-
 -- The open squares lie in the interior of the union.
-
-private lemma hcont0 : Continuous fun p : plane => p 0 := by
-  have h := ContinuousLinearMap.continuous (EuclideanSpace.proj (0 : Fin 2) : plane →L[ℝ] ℝ)
-  simpa only [EuclideanSpace.coe_proj] using h
-
-private lemma hcont1 : Continuous fun p : plane => p 1 := by
-  have h := ContinuousLinearMap.continuous (EuclideanSpace.proj (1 : Fin 2) : plane →L[ℝ] ℝ)
-  simpa only [EuclideanSpace.coe_proj] using h
 
 /-- The open box `(a, b) × (c, d)` is an open subset of the plane. -/
 private lemma isOpen_box (a b c d : ℝ) :
-    IsOpen {p : plane | a < p 0 ∧ p 0 < b ∧ c < p 1 ∧ p 1 < d} :=
-  (isOpen_lt continuous_const hcont0).inter ((isOpen_lt hcont0 continuous_const).inter
-    ((isOpen_lt continuous_const hcont1).inter (isOpen_lt hcont1 continuous_const)))
+    IsOpen {p : plane | a < p 0 ∧ p 0 < b ∧ c < p 1 ∧ p 1 < d} := by
+  have hc (i : Fin 2) : Continuous fun p : plane => p i := PiLp.continuous_apply 2 _ i
+  exact (isOpen_lt continuous_const (hc 0)).inter ((isOpen_lt (hc 0) continuous_const).inter
+    ((isOpen_lt continuous_const (hc 1)).inter (isOpen_lt (hc 1) continuous_const)))
 
 private lemma open1_sub : open1 ⊆ interior (O1 ∪ O2) := by
   refine interior_maximal ?_ (isOpen_box 0 1 0 1)
@@ -383,17 +249,6 @@ private lemma HP : H .P = Real.sqrt 5 / 2 := by
   simp only [H, coord, cTopR, PiLp.toLp_apply, Matrix.cons_val_zero]
   ring
 
--- Norm bridge: x-displacement bound.
-
-private lemma abs_le_dist (p q : plane) : |p 0 - q 0| ≤ dist p q := by
-  have h2 : ‖p - q‖ ^ 2 = (p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2 := by
-    simp only [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two, sub_c0, sub_c1]
-  calc |p 0 - q 0| = Real.sqrt ((p 0 - q 0) ^ 2) := (Real.sqrt_sq_eq_abs _).symm
-    _ ≤ Real.sqrt (‖p - q‖ ^ 2) :=
-        Real.sqrt_le_sqrt (by rw [h2]; linarith [sq_nonneg (p 1 - q 1)])
-    _ = ‖p - q‖ := Real.sqrt_sq (norm_nonneg _)
-    _ = dist p q := (dist_eq_norm _ _).symm
-
 -- Positive adjacency facts (spot checks + upper-bound walk edges).
 
 theorem adj_s_D : VisAdj (coord .s) (coord .D) := by
@@ -431,188 +286,89 @@ private lemma not_visAdj_of_mem_open {a b : plane} (u : ℝ) (hu0 : 0 ≤ u) (hu
 
 theorem not_adj_s_B : ¬ VisAdj (coord .s) (coord .B) := by
   refine not_visAdj_of_mem_open (3/5) (by norm_num) (by norm_num) (Or.inl ?_)
-  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, B0, B1]
-  norm_num
+  norm_num [open1, coord, s, B]
 
 theorem not_adj_s_C : ¬ VisAdj (coord .s) (coord .C) := by
   refine not_visAdj_of_mem_open (3/5) (by norm_num) (by norm_num) (Or.inl ?_)
-  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, C0, C1]
-  norm_num
+  norm_num [open1, coord, s, C]
 
 theorem not_adj_s_E : ¬ VisAdj (coord .s) (coord .E) := by
   refine not_visAdj_of_mem_open (2/5) (by norm_num) (by norm_num) (Or.inl ?_)
-  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, E0, E1]
-  norm_num
+  norm_num [open1, coord, s, E]
 
 theorem not_adj_s_F : ¬ VisAdj (coord .s) (coord .F) := by
   refine not_visAdj_of_mem_open (3/10) (by norm_num) (by norm_num) (Or.inl ?_)
-  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, cBotR0, cBotR1]
-  norm_num
+  norm_num [open1, coord, s, cBotR]
 
 theorem not_adj_s_P : ¬ VisAdj (coord .s) (coord .P) := by
   refine not_visAdj_of_mem_open (3/10) (by norm_num) (by norm_num) (Or.inl ?_)
-  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, cTopR0, cTopR1]
-  norm_num
+  norm_num [open1, coord, s, cTopR]
 
 theorem not_adj_s_Q : ¬ VisAdj (coord .s) (coord .Q) := by
   refine not_visAdj_of_mem_open (2/5) (by norm_num) (by norm_num) (Or.inl ?_)
-  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, Q0, Q1]
-  norm_num
+  norm_num [open1, coord, s, Q]
 
 theorem not_adj_s_t : ¬ VisAdj (coord .s) (coord .t) := by
   refine not_visAdj_of_mem_open (3/10) (by norm_num) (by norm_num) (Or.inl ?_)
-  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, t0, t1]
-  norm_num
+  norm_num [open1, coord, s, t]
 
 theorem not_adj_A_t : ¬ VisAdj (coord .A) (coord .t) := by
   refine not_visAdj_of_mem_open (3/5) (by norm_num) (by norm_num) (Or.inr ?_)
-  simp only [open2, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, cBotL0, cBotL1, t0, t1]
-  norm_num
+  norm_num [open2, coord, cBotL, t]
 
 theorem not_adj_B_t : ¬ VisAdj (coord .B) (coord .t) := by
   refine not_visAdj_of_mem_open (1/2) (by norm_num) (by norm_num) (Or.inr ?_)
-  simp only [open2, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, B0, B1, t0, t1]
-  norm_num
+  norm_num [open2, coord, B, t]
 
 theorem not_adj_C_t : ¬ VisAdj (coord .C) (coord .t) := by
   refine not_visAdj_of_mem_open (1/2) (by norm_num) (by norm_num) (Or.inr ?_)
-  simp only [open2, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, C0, C1, t0, t1]
-  norm_num
+  norm_num [open2, coord, C, t]
 
 theorem not_adj_D_t : ¬ VisAdj (coord .D) (coord .t) := by
   refine not_visAdj_of_mem_open (3/5) (by norm_num) (by norm_num) (Or.inr ?_)
-  simp only [open2, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, cTopL0, cTopL1, t0, t1]
-  norm_num
+  norm_num [open2, coord, cTopL, t]
 
 theorem not_adj_E_t : ¬ VisAdj (coord .E) (coord .t) := by
   refine not_visAdj_of_mem_open (2/5) (by norm_num) (by norm_num) (Or.inr ?_)
-  simp only [open2, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, E0, E1, t0, t1]
-  norm_num
+  norm_num [open2, coord, E, t]
 
 theorem not_adj_Q_t : ¬ VisAdj (coord .Q) (coord .t) := by
   refine not_visAdj_of_mem_open (2/5) (by norm_num) (by norm_num) (Or.inr ?_)
-  simp only [open2, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, Q0, Q1, t0, t1]
-  norm_num
+  norm_num [open2, coord, Q, t]
 
 -- Per-step lower bound: potential drop plus bonus.
 
-private lemma step_mid (a b : Vtx) (ha : a ≠ .s) (hb : b ≠ .t)
-    (_hadj : VisAdj (coord a) (coord b)) :
+private lemma step_mid (a b : Vtx) (ha : a ≠ .s) (hb : b ≠ .t) :
     extra a b + (H a - H b) ≤ dist (coord a) (coord b) := by
-  have ho : outExtra a b = 0 := by
-    simp only [outExtra]
-    exact ite_eq_right (fun h => ha h.1)
-  have hi : inExtra a b = 0 := by
-    simp only [inExtra]
-    exact ite_eq_right (fun h => hb h.1)
-  have he : extra a b = 0 := by simp only [extra, ho, hi, add_zero]
-  have h1 : (coord b) 0 - (coord a) 0 ≤ dist (coord a) (coord b) := by
-    have h := le_trans (le_abs_self ((coord b) 0 - (coord a) 0))
-      (abs_le_dist (coord b) (coord a))
-    rwa [dist_comm] at h
-  have hHab : H a - H b = (coord b) 0 - (coord a) 0 := by
-    simp only [H]
-    ring
-  rw [he, zero_add, hHab]
-  exact h1
+  rw [dist_comm]
+  simpa [extra, outExtra, inExtra, ha, hb, H, sub_sub_sub_cancel_left] using
+    (Real.sub_le_dist _ _).trans (PiLp.dist_apply_le (coord b) (coord a) 0)
 
 private lemma step_s_row (b : Vtx) (hadj : VisAdj (coord .s) (coord b)) :
     extra .s b + (H .s - H b) ≤ dist (coord .s) (coord b) := by
-  cases b
-  · -- `.s`: trivial loop.
-    have ho : outExtra .s .s = 0 := by
-      simp only [outExtra]
-      exact ite_eq_right (by decide)
-    have hi : inExtra .s .s = 0 := by
-      simp only [inExtra]
-      exact ite_eq_right (by decide)
-    have he : extra .s .s = 0 := by simp only [extra, ho, hi, add_zero]
-    rw [he, sub_self, dist_self, zero_add]
-  · -- `.t`: not adjacent.
-    exact False.elim (not_adj_s_t hadj)
-  · -- `.A`: edge of length `√5/2`.
-    have ho : outExtra .s .A = c := by
-      simp only [outExtra]
-      exact ite_eq_left (by decide)
-    have hi : inExtra .s .A = 0 := by
-      simp only [inExtra]
-      exact ite_eq_right (by decide)
-    have he : extra .s .A = c := by simp only [extra, ho, hi, add_zero]
-    rw [he, Hs, HA, dist_sA]
-    simp only [c]
-    exact le_of_eq (by ring)
-  · -- `.B`: not adjacent.
-    exact False.elim (not_adj_s_B hadj)
-  · -- `.C`: not adjacent.
-    exact False.elim (not_adj_s_C hadj)
-  · -- `.D`: edge of length `√5/2`.
-    have ho : outExtra .s .D = c := by
-      simp only [outExtra]
-      exact ite_eq_left (by decide)
-    have hi : inExtra .s .D = 0 := by
-      simp only [inExtra]
-      exact ite_eq_right (by decide)
-    have he : extra .s .D = c := by simp only [extra, ho, hi, add_zero]
-    rw [he, Hs, HD, dist_sD]
-    simp only [c]
-    exact le_of_eq (by ring)
-  · -- `.E`: not adjacent.
-    exact False.elim (not_adj_s_E hadj)
-  · -- `.F`: not adjacent.
-    exact False.elim (not_adj_s_F hadj)
-  · -- `.P`: not adjacent.
-    exact False.elim (not_adj_s_P hadj)
-  · -- `.Q`: not adjacent.
-    exact False.elim (not_adj_s_Q hadj)
+  cases b with
+  | s => simp [extra, outExtra, inExtra]
+  | t => exact (not_adj_s_t hadj).elim
+  | A | D => norm_num [extra, outExtra, inExtra, c, Hs, HA, HD, dist_sA, dist_sD]
+  | B => exact (not_adj_s_B hadj).elim
+  | C => exact (not_adj_s_C hadj).elim
+  | E => exact (not_adj_s_E hadj).elim
+  | F => exact (not_adj_s_F hadj).elim
+  | P => exact (not_adj_s_P hadj).elim
+  | Q => exact (not_adj_s_Q hadj).elim
 
 private lemma step_col_t (a : Vtx) (ha : a ≠ .s) (hadj : VisAdj (coord a) (coord .t)) :
     extra a .t + (H a - H .t) ≤ dist (coord a) (coord .t) := by
-  cases a
-  · -- `.s`: excluded by hypothesis.
-    exact absurd rfl ha
-  · -- `.t`: trivial loop.
-    have ho : outExtra .t .t = 0 := by
-      simp only [outExtra]
-      exact ite_eq_right (by decide)
-    have hi : inExtra .t .t = 0 := by
-      simp only [inExtra]
-      exact ite_eq_right (by decide)
-    have he : extra .t .t = 0 := by simp only [extra, ho, hi, add_zero]
-    rw [he, sub_self, dist_self, zero_add]
-  · -- `.A`: not adjacent.
-    exact False.elim (not_adj_A_t hadj)
-  · -- `.B`: not adjacent.
-    exact False.elim (not_adj_B_t hadj)
-  · -- `.C`: not adjacent.
-    exact False.elim (not_adj_C_t hadj)
-  · -- `.D`: not adjacent.
-    exact False.elim (not_adj_D_t hadj)
-  · -- `.E`: not adjacent.
-    exact False.elim (not_adj_E_t hadj)
-  · -- `.F`: edge of length `√5/2`.
-    have ho : outExtra .F .t = 0 := by
-      simp only [outExtra]
-      exact ite_eq_right (by decide)
-    have hi : inExtra .F .t = c := by
-      simp only [inExtra]
-      exact ite_eq_left (by decide)
-    have he : extra .F .t = c := by simp only [extra, ho, hi, zero_add]
-    rw [he, HF, Ht, dist_Ft]
-    simp only [c]
-    exact le_of_eq (by ring)
-  · -- `.P`: edge of length `√5/2`.
-    have ho : outExtra .P .t = 0 := by
-      simp only [outExtra]
-      exact ite_eq_right (by decide)
-    have hi : inExtra .P .t = c := by
-      simp only [inExtra]
-      exact ite_eq_left (by decide)
-    have he : extra .P .t = c := by simp only [extra, ho, hi, zero_add]
-    rw [he, HP, Ht, dist_Pt]
-    simp only [c]
-    exact le_of_eq (by ring)
-  · -- `.Q`: not adjacent.
-    exact False.elim (not_adj_Q_t hadj)
+  cases a with
+  | s => exact absurd rfl ha
+  | t => simp [extra, outExtra, inExtra]
+  | A => exact (not_adj_A_t hadj).elim
+  | B => exact (not_adj_B_t hadj).elim
+  | C => exact (not_adj_C_t hadj).elim
+  | D => exact (not_adj_D_t hadj).elim
+  | E => exact (not_adj_E_t hadj).elim
+  | F | P => simp [extra, outExtra, inExtra, c, HF, HP, Ht, dist_Ft, dist_Pt]
+  | Q => exact (not_adj_Q_t hadj).elim
 
 private lemma step_le (a b : Vtx) (hadj : VisAdj (coord a) (coord b)) :
     extra a b + (H a - H b) ≤ dist (coord a) (coord b) := by
@@ -622,7 +378,7 @@ private lemma step_le (a b : Vtx) (hadj : VisAdj (coord a) (coord b)) :
   · by_cases hb : b = .t
     · subst hb
       exact step_col_t a ha hadj
-    · exact step_mid a b ha hb hadj
+    · exact step_mid a b ha hb
 
 -- Bonus bookkeeping along walks.
 
