@@ -206,47 +206,32 @@ theorem giantsAux_succ {q : Nat} [Fact (1 < q)] (fuel i m : Nat) (cur : Label q)
           else OracleComp.query (.inl (cur, gfactor)) fun nxt =>
             giantsAux fuel (i + 1) m nxt tab gfactor) := rfl
 
+/-- One giant-step check has query bound `t` if the query and the remaining steps after a table
+miss at `i + 1 ≠ m` do: a match, or a miss at `i + 1 = m`, returns without a query. -/
+private theorem isQueryBounded_giantsAux_step {q : Nat} [Fact (1 < q)] (t fuel i m : Nat)
+    (cur : Label q) (tab : List (Label q)) (gfactor : Label q)
+    (hstep : i + 1 ≠ m → FreeM.IsQueryBounded t
+      (OracleComp.query (.inl (cur, gfactor)) fun nxt =>
+        giantsAux fuel (i + 1) m nxt tab gfactor)) :
+    FreeM.IsQueryBounded t (giantsAux (fuel + 1) i m cur tab gfactor) := by
+  rw [giantsAux_succ]
+  cases findIdx cur tab 0 with
+  | some j => exact FreeM.isQueryBounded_pure _ _
+  | none =>
+    by_cases hi : i + 1 = m
+    · simpa only [ite_eq_left hi] using FreeM.isQueryBounded_pure _ _
+    · simpa only [ite_eq_right hi] using hstep hi
+
 /-- With `s + 1` checks left and the last check at `i = m - 1`, at most `s` steps remain. -/
 theorem isQueryBounded_giantsAux {q : Nat} [Fact (1 < q)] (s i m : Nat) (cur : Label q)
     (tab : List (Label q)) (gfactor : Label q) (hi : i + s + 1 = m) :
     FreeM.IsQueryBounded s (giantsAux (s + 1) i m cur tab gfactor) := by
   induction s generalizing i cur with
   | zero =>
-    simp only [giantsAux_succ]
-    by_cases hfind : ∃ j, findIdx cur tab 0 = some j
-    · obtain ⟨j, hfind⟩ := hfind
-      simp only [hfind]
-      show FreeM.IsQueryBounded 0 (.pure _)
-      exact FreeM.isQueryBounded_pure _ _
-    · have hnone : findIdx cur tab 0 = none := by
-        cases h : findIdx cur tab 0
-        · rfl
-        · exact (hfind ⟨_, h⟩).elim
-      simp only [hnone]
-      show FreeM.IsQueryBounded 0 (if i + 1 = m then .pure none else _)
-      by_cases hi' : i + 1 = m
-      · rw [ite_eq_left hi']
-        exact FreeM.isQueryBounded_pure _ _
-      · rw [ite_eq_right hi']
-        exact False.elim (by omega)
+    exact isQueryBounded_giantsAux_step 0 0 i m cur tab gfactor fun h => (h (by omega)).elim
   | succ s ih =>
-    simp only [giantsAux_succ]
-    by_cases hfind : ∃ j, findIdx cur tab 0 = some j
-    · obtain ⟨j, hfind⟩ := hfind
-      simp only [hfind]
-      show FreeM.IsQueryBounded (s + 1) (.pure _)
-      exact FreeM.IsQueryBounded.mono (Nat.zero_le _) (FreeM.isQueryBounded_pure _ _)
-    · have hnone : findIdx cur tab 0 = none := by
-        cases h : findIdx cur tab 0
-        · rfl
-        · exact (hfind ⟨_, h⟩).elim
-      simp only [hnone]
-      show FreeM.IsQueryBounded (s + 1) (if i + 1 = m then .pure none else _)
-      by_cases hi' : i + 1 = m
-      · rw [ite_eq_left hi']
-        exact FreeM.IsQueryBounded.mono (Nat.zero_le _) (FreeM.isQueryBounded_pure _ _)
-      · rw [ite_eq_right hi']
-        exact FreeM.isQueryBounded_liftBind fun b => ih _ _ (by omega)
+    refine isQueryBounded_giantsAux_step (s + 1) (s + 1) i m cur tab gfactor fun _ => ?_
+    exact FreeM.isQueryBounded_liftBind fun b => ih _ _ (by omega)
 
 /-- Baby steps use exactly the fuel as queries, leaving budget `t` for the continuation. -/
 theorem isQueryBoundedWith_babiesAux {q : Nat} [Fact (1 < q)] (f t : Nat) (cur g : Label q)
@@ -324,9 +309,8 @@ theorem run_giantsAux {q : Nat} [Fact (1 < q)] (enc : Equiv.Perm (ZMod q)) (x : 
     exact this.elim
   | succ fuel ih =>
     simp only [giantsAux_succ]
-    by_cases hfind : ∃ j, findIdx cur tab 0 = some j
-    · obtain ⟨j, hfind⟩ := hfind
-      simp only [hfind]
+    cases hfind : findIdx cur tab 0 with
+    | some j =>
       obtain ⟨-, hlt, hget⟩ := findIdx_some cur tab 0 j hfind
       rw [Nat.sub_zero] at hget
       rw [hlen] at hlt
@@ -344,17 +328,13 @@ theorem run_giantsAux {q : Nat} [Fact (1 < q)] (enc : Equiv.Perm (ZMod q)) (x : 
         linear_combination hinj
       show (some (((i * m + j : Nat)) : ZMod q)) = some x
       exact congrArg some hx
-    · have hnone : findIdx cur tab 0 = none := by
-        cases h : findIdx cur tab 0
-        · rfl
-        · exact (hfind ⟨_, h⟩).elim
-      simp only [hnone]
+    | none =>
       have hnotarget : i ≠ x.val / m := by
         intro heq
         rw [heq] at hcur
         rw [hdecomp] at hcur
         have htab0 := htab (x.val % m) hmod
-        have hne := findIdx_none cur tab 0 hnone (x.val % m)
+        have hne := findIdx_none cur tab 0 hfind (x.val % m)
         rw [hcur] at hne
         exact hne htab0
       show OracleComp.run (oracleOf enc) (if i + 1 = m then .pure none else _) = some x
@@ -405,26 +385,13 @@ theorem bsgs_isQueryBounded {q : Nat} [Fact (1 < q)] (e g h : Label q) :
     FreeM.IsQueryBounded (2 * bsgsM q) (bsgs e g h) := by
   have hm : 0 < bsgsM q := Nat.succ_pos _
   have hms : (bsgsM q - 1) + 1 = bsgsM q := by omega
-  have hG : ∀ p : List (Label q) × Label q,
-      FreeM.IsQueryBounded (bsgsM q)
-        ((fun p => OracleComp.query (.inr p.2) fun gfactor =>
-          giantsAux (bsgsM q) 0 (bsgsM q) h p.1 gfactor) p) := by
-    intro p
-    show FreeM.IsQueryBounded (bsgsM q)
-      (OracleComp.query (.inr p.2) fun gfactor =>
-        giantsAux (bsgsM q) 0 (bsgsM q) h p.1 gfactor)
-    refine FreeM.isQueryBounded_liftBind fun gfactor => ?_
-    have hgi := isQueryBounded_giantsAux (bsgsM q - 1) 0 (bsgsM q) h p.1 gfactor (by omega)
-    rw [hms] at hgi
-    exact hgi
-  have hbind : FreeM.IsQueryBounded (bsgsM q + bsgsM q)
-      (PFunctor.FreeM.bind (babiesAux (bsgsM q) e g [])
-        (fun p => OracleComp.query (.inr p.2) fun gfactor =>
-          giantsAux (bsgsM q) 0 (bsgsM q) h p.1 gfactor)) :=
-    FreeM.isQueryBounded_bind
-      (isQueryBoundedWith_babiesAux (bsgsM q) (bsgsM q) e g [] _ hG)
-  simp only [bsgs_eq]
-  exact FreeM.IsQueryBounded.mono (by omega) hbind
+  rw [bsgs_eq, two_mul]
+  refine FreeM.isQueryBounded_bind
+    (isQueryBoundedWith_babiesAux (bsgsM q) (bsgsM q) e g [] _ fun p => ?_)
+  refine FreeM.isQueryBounded_liftBind fun gfactor => ?_
+  have hgi := isQueryBounded_giantsAux (bsgsM q - 1) 0 (bsgsM q) h p.1 gfactor (by omega)
+  rw [hms] at hgi
+  exact hgi
 
 /-- The query transcript of a `bsgs` run has length at most `2 * bsgsM q`. -/
 theorem bsgs_length_queries_le {q : Nat} [Fact (1 < q)] (e g h : Label q)
