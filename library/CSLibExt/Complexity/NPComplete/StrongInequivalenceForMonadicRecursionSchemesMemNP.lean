@@ -10,12 +10,9 @@ module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.StrongInequivalenceForMonadicRecursionSchemesDefs
-import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsMemNP
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.PolyTime.Combinators
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Data.Finset.Option
@@ -28,23 +25,28 @@ import Mathlib.Data.List.Infix
 The problem and its sources are given in
 `CSLibExt.Complexity.NPComplete.StrongInequivalenceForMonadicRecursionSchemesDefs`.
 
-A certificate for an instance with the schemes `S₁` and `S₂` is a pair `(Z, V)`. The list `Z` holds
-the function symbols that one of the schemes applies, in this order, to compute `f₀(x₀)`. The list
-`V` holds, for each number `m` of symbols from `0` to the length of `Z`, the predicates that are
-true after `m` symbols have been applied. The verifier checks that the instance is well formed,
-runs each scheme as a stack machine on these truth values, and accepts when exactly one of the
-two schemes applies the symbols `Z` and then stops.
+A certificate for an instance with the schemes `S₁` and `S₂` is a list `V`. Its entry `m` holds the
+predicates that are true after `m` function symbols have been applied. The verifier checks that the
+instance is well formed and runs each scheme as a stack machine on these truth values, for a number
+of steps polynomial in the numbers of entries of `V` and of the scheme. The state consists of the
+stack and of the function symbols applied so far, of which there are never more than `V` has
+entries. The verifier accepts when the two final states differ and at least one of them has an empty
+stack.
 
 * `feasible_iff`: an instance is feasible exactly when, for some truth values that depend only on
   the number of symbols applied, one scheme applies some word and stops and the other does not
   apply this word.
-* `exists_short`: the length of this word can be bounded by a polynomial in the sizes of the two
-  schemes.
-* `check_iff`: on a well-formed instance the verifier accepts exactly such words, and `polyCheck`:
-  it runs in polynomial time.
+* `exists_short`: if every word of two schemes has at most one defined symbol, and for some truth
+  values one scheme applies some word and stops and the other does not apply this word, then this
+  also happens for some truth values and a word of length polynomial in the sizes of the schemes.
+* `check_iff`: on a well-formed instance the verifier accepts `V` exactly when, for the truth values
+  `V`, one scheme applies some word, no longer than `V`, and stops and the other does not apply this
+  word. `polyCheck`: the verifier runs in polynomial time.
+* `exists_certificate`: under the hypotheses of `exists_short`, there are such a list `V` and such a
+  word with `V` of polynomial encoded length.
 * `strongInequivalenceForMonadicRecursionSchemes_mem_NP`: the problem belongs to NP.
 
-The bound on the certificates is derived here.
+The bound on the encoded length of the list `V` that `exists_certificate` gives is derived here.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.StrongInequivalenceForMonadicRecursionSchemes
@@ -937,420 +939,208 @@ private theorem feasible_iff (i : StrongInequivalenceForMonadicRecursionSchemesI
         exact .inl ⟨w, _, hw, hv, fun he => hn (he ▸ hw)⟩
       · exact .inr (.inr ⟨hw, _, hv⟩)
 
-/-! ### Polynomial-time operations on lists -/
-
-open MetaMathlibExt BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.PolyTime (len_pair)
-open MaximumWeightConnectedSubgraph (length_encode_list_le size_decodeNat_le)
-
-section Lists
-
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-/-! The lemmas of this section close the raw polynomial-time maps `PolyRaw` under the list
-operations that the verifier uses. -/
-
-private theorem polyFirst {f : α → List β} {d : α → β} (hf : PolyRaw f) (hd : PolyRaw d) :
-    PolyRaw fun a => (f a).headD (d a) := by
-  obtain ⟨G, hG, he⟩ := hf.append (.singleton hd)
-  have hh (l : List β) (b : β) : firstFrame (bitEncode (l ++ [b])) = bitEncode (l.headD b) := by
-    cases l <;> exact firstFrame_delimit _ _
-  exact ⟨fun x => firstFrame (G x), hG.comp polyFirstFrame, fun a =>
-    (congrArg firstFrame (he a)).trans (hh _ _)⟩
-
-private theorem polyRest {f : α → List β} (hf : PolyRaw f) : PolyRaw fun a => (f a).tail :=
-  hf.comp (g := List.tail) ⟨afterFrame, polyAfterFrame, fun l => by
-    cases l with
-    | nil => rfl
-    | cons b l => exact afterFrame_delimit _ _⟩
-
-private theorem polyNull {f : α → List β} (hf : PolyRaw f) : PolyRaw fun a => (f a).isEmpty :=
-  (polyFirst (.listMap (f := fun _ _ => false) hf (.const false)) (.const true)).congr fun a => by
-    cases f a <;> rfl
-
-private theorem polyEntry {f : α → List β} {n : α → ℕ} {d : α → β} (hf : PolyRaw f)
-    (hn : PolyRaw n) (hd : PolyRaw d) : PolyRaw fun a => (f a).getD (n a) (d a) :=
-  (polyFirst ((hf.pair hn).comp .dropTakeOne) hd).congr fun a => by
-    rw [List.headD_eq_head?_getD, List.head?_take, List.head?_drop, List.getD_eq_getElem?_getD]
-    simp
-
-private theorem polyNot {p : α → Bool} (hp : PolyRaw p) : PolyRaw fun a => !p a :=
-  .boolOp (fun b _ => !b) hp hp
-
-private theorem polyForall {f : α → List β} {p : α × β → Bool} (hf : PolyRaw f)
-    (hp : PolyRaw p) : PolyRaw fun a => (f a).all fun b => p (a, b) :=
-  (polyNull (.listFlatMap (f := fun a b => if p (a, b) then [] else [b]) hf
-    (.ite hp .nil (.singleton .snd)))).congr fun a => by
-      rw [Bool.eq_iff_iff]
-      simp
-
-private theorem polyMem {f : α → List ℕ} {n : α → ℕ} (hf : PolyRaw f) (hn : PolyRaw n) :
-    PolyRaw fun a => decide (n a ∈ f a) :=
-  (polyNot (polyForall hf (p := fun q => !decide (n q.1 = q.2))
-    (polyNot (((PolyRaw.fst.comp hn).pair .snd).comp .natEq)))).congr fun a => by
-      rw [Bool.eq_iff_iff]
-      simp
-
-private theorem length_encode_reverse (l : List α) :
-    (bitEncode l.reverse).length = (bitEncode l).length :=
-  (((l.reverse_perm.map bitEncode).map delimit).flatten).length_eq
-
-private theorem length_encode_le_of_mem {l : List α} {a : α} (h : a ∈ l) :
-    (bitEncode a).length ≤ (bitEncode l).length := by
-  have h := (List.sublist_flatten_of_mem (List.mem_map_of_mem (f := delimit)
-    (List.mem_map_of_mem (f := bitEncode) h))).length_le
-  rw [length_delimit] at h
-  change _ ≤ ((l.map bitEncode).map delimit).flatten.length
-  omega
-
-private theorem length_encode_tail_le (l : List α) :
-    (bitEncode l.tail).length ≤ (bitEncode l).length :=
-  (((l.tail_sublist.map bitEncode).map delimit).flatten).length_le
-
-private theorem polyBackwards {f : α → List β} (hf : PolyRaw f) :
-    PolyRaw fun a => (f a).reverse := by
-  have he (c l : List β) : l.foldl (fun c b => b :: c) c = l.reverse ++ c := by
-    simp
-  have h := PolyRaw.foldl (f := fun p : List β × β => p.2 :: p.1) (.cons .snd .fst) .X
-    fun c l => by
-      change (bitEncode (l.foldl (fun c b => b :: c) c)).length ≤ _
-      rw [he, PolyRaw.encode_append, List.length_append, length_encode_reverse,
-        Polynomial.eval_X, PolyRaw.encode_pair, List.length_append, length_delimit]
-      omega
-  exact ((PolyRaw.nil.pair hf).comp h).congr fun a => by
-    change (f a).foldl (fun c b => b :: c) [] = _
-    rw [he, List.append_nil]
-
-end Lists
-
 /-! ### The verifier -/
 
-/-- A certificate: the letters applied by one scheme, and the true predicates after each number
-of letters. -/
-private abbrev Certificate := List ℕ × List (List ℕ)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding
+open FrameLoop (polyDecodable_nat polyDecodable_bool polyDecodable_prod polyDecodable_list)
 
-/-- The truth values listed by `V`. -/
+/-- The truth values listed by `V`: the predicates in its entry `m` are true after `m` letters. -/
 private def truth (V : List (List ℕ)) (m j : ℕ) : Bool := decide (j ∈ V.getD m [])
 
-/-- One step of the stack machine on a stack, the letters it still has to apply and the true
-predicates from the present number of letters on. It does not move when the next letter is not
-the expected one. -/
-private def step (S : RecursionScheme) (c : Stack × Certificate) : Stack × Certificate :=
+/-- One step of the stack machine on a stack and the letters applied so far. It does not move when
+the stack is empty, when a defined symbol without a defining statement is next, or when a letter is
+next and at least as many letters as `V` has entries have been applied. -/
+private def step (S : RecursionScheme) (V : List (List ℕ)) (c : Stack × List ℕ) :
+    Stack × List ℕ :=
   if c.1.isEmpty then c
   else if (c.1.headD (false, 0)).1 then
-    (branch (fun j => decide (j ∈ c.2.2.headD []))
-      (S.getD (c.1.headD (false, 0)).2 (0, [(true, (c.1.headD (false, 0)).2)],
-        [(true, (c.1.headD (false, 0)).2)])) ++ c.1.tail, c.2)
-  else if decide (c.2.1.headD ((c.1.headD (false, 0)).2 + 1) = (c.1.headD (false, 0)).2) then
-    (c.1.tail, c.2.1.tail, c.2.2.tail)
+    if (c.1.headD (false, 0)).2 < S.length then
+      (branch (truth V c.2.length) (S.getD (c.1.headD (false, 0)).2 (0, [], [])) ++ c.1.tail, c.2)
+    else c
+  else if c.2.length < V.length then (c.1.tail, c.2 ++ [(c.1.headD (false, 0)).2])
   else c
 
-private theorem polyStep :
-    PolyRaw fun c : RecursionScheme × (Stack × Certificate) => step c.1 c.2 := by
-  have hst : PolyRaw fun c : RecursionScheme × (Stack × Certificate) => c.2.1 :=
-    PolyRaw.snd.comp .fst
-  have hZ : PolyRaw fun c : RecursionScheme × (Stack × Certificate) => c.2.2.1 :=
-    (PolyRaw.snd.comp .snd).comp .fst
-  have hV : PolyRaw fun c : RecursionScheme × (Stack × Certificate) => c.2.2.2 :=
-    (PolyRaw.snd.comp .snd).comp .snd
-  have hs := polyFirst hst (.const (false, 0))
-  have hg := hs.comp .snd
-  have hw := PolyRaw.singleton ((PolyRaw.const true).pair hg)
-  have hd := polyEntry .fst hg ((PolyRaw.const 0).pair (hw.pair hw))
-  have hb := polyBackwards (.ite (polyMem (polyFirst hV (.const [])) (hd.comp .fst))
-    ((hd.comp .snd).comp .fst) ((hd.comp .snd).comp .snd))
-  exact .ite (polyNull hst) .snd (.ite (hs.comp .fst)
-    ((hb.append (polyRest hst)).pair (PolyRaw.snd.comp .snd))
-    (.ite (((polyFirst hZ (hg.comp .succ)).pair hg).comp .natEq)
-      ((polyRest hst).pair ((polyRest hZ).pair (polyRest hV))) .snd))
+/-- The state after `n` steps from the state `c`, as a fold over `n` copies of the scheme. -/
+private def run (S : RecursionScheme) (V : List (List ℕ)) (n : ℕ) (c : Stack × List ℕ) :
+    Stack × List ℕ := (List.replicate n S).foldl (fun c S => step S V c) c
 
-/-! ### The verifier follows the runs -/
+private theorem run_succ (S : RecursionScheme) (V : List (List ℕ)) (n : ℕ) (c : Stack × List ℕ) :
+    run S V (n + 1) c = run S V n (step S V c) := rfl
 
-private theorem step_letter (S : RecursionScheme) (a : ℕ) (r : Stack) (Z : List ℕ)
-    (V : List (List ℕ)) : step S ((false, a) :: r, a :: Z, V) = (r, Z, V.tail) := by
-  simp [step]
-
-private theorem step_replace {S : RecursionScheme} {g : ℕ} {s : ℕ × Stack × Stack}
-    (hs : S[g]? = some s) (r : Stack) (Z : List ℕ) (V : List (List ℕ)) (d : ℕ) :
-    step S ((true, g) :: r, Z, V.drop d) = (branch (truth V d) s ++ r, Z, V.drop d) := by
-  have hV : (V.drop d).headD [] = V.getD d [] := by
-    rw [List.headD_eq_head?_getD, List.head?_drop, List.getD_eq_getElem?_getD]
-  have hg : S.getD g (0, [(true, g)], [(true, g)]) = s := by
-    rw [List.getD_eq_getElem?_getD, hs]
-    rfl
-  simp only [step, List.isEmpty_cons, List.headD_cons, List.tail_cons, hV, hg]
-  rfl
-
-/-- The verifier stops with nothing left only after a run of the scheme. -/
-private theorem gen_of_iterate {S : RecursionScheme} {V V' : List (List ℕ)} (n : ℕ) {st : Stack}
-    {d : ℕ} {Z : List ℕ} (h : (step S)^[n] (st, Z, V.drop d) = ([], [], V')) :
-    Gen S (truth V) st d Z := by
-  induction n generalizing st d Z with
+/-- If the letters `Y` applied so far are no more than `V` has entries and `n` steps from the stack
+`st` end with an empty stack, then the letters added to `Y` are those of a run of the scheme from
+`st` with the truth values `V`, and the letters applied in the end are no more than `V` has entries
+either. -/
+private theorem gen_of_run {S : RecursionScheme} {V : List (List ℕ)} (n : ℕ) {st : Stack}
+    {Y Z : List ℕ} (hY : Y.length ≤ V.length) (h : run S V n (st, Y) = ([], Z)) :
+    Z.length ≤ V.length ∧ ∃ K, Gen S (truth V) st Y.length K ∧ Z = Y ++ K := by
+  induction n generalizing st Y with
   | zero =>
-    obtain ⟨rfl, h⟩ := Prod.ext_iff.mp h
-    obtain ⟨rfl, -⟩ := Prod.ext_iff.mp h
-    exact ⟨[], .nil d⟩
+    obtain ⟨rfl, hZ⟩ := Prod.ext_iff.mp h
+    obtain rfl : Y = Z := hZ
+    exact ⟨hY, [], ⟨[], .nil _⟩, (List.append_nil _).symm⟩
   | succ n ih =>
-    rw [Function.iterate_succ_apply] at h
+    rw [run_succ] at h
     rcases st with _ | ⟨⟨_ | _, a⟩, r⟩
-    · exact ih h
-    · by_cases ha : Z.headD (a + 1) = a
-      · cases Z with
-        | nil => simp at ha
-        | cons b Z =>
-          obtain rfl : b = a := ha
-          rw [step_letter, List.tail_drop] at h
-          obtain ⟨tr, h⟩ := ih h
-          exact ⟨tr, .letter h⟩
-      · have hs : step S ((false, a) :: r, Z, V.drop d) = ((false, a) :: r, Z, V.drop d) := by
-          simp only [step, List.isEmpty_cons, List.headD_cons, ha, decide_false,
-            Bool.false_eq_true, ↓reduceIte]
-        exact ih (hs ▸ h)
-    · cases hg : S[a]? with
-      | none =>
-        have hs : step S ((true, a) :: r, Z, V.drop d) = ((true, a) :: r, Z, V.drop d) := by
-          simp [step, branch, List.getD_eq_getElem?_getD, hg]
-        exact ih (hs ▸ h)
-      | some s =>
-        rw [step_replace hg] at h
-        obtain ⟨tr, h⟩ := ih h
-        exact ⟨_, .expand hg h⟩
+    · exact ih hY h
+    · by_cases ha : Y.length < V.length
+      · obtain ⟨hZ, K, ⟨tr, hK⟩, rfl⟩ := ih (st := r) (Y := Y ++ [a]) (by simpa using ha)
+          (by simpa [step, ha] using h)
+        rw [List.length_append] at hK
+        exact ⟨hZ, a :: K, ⟨tr, .letter hK⟩, by simp⟩
+      · exact ih hY (by simpa [step, ha] using h)
+    · by_cases ha : a < S.length
+      · obtain ⟨hZ, K, ⟨tr, hK⟩, rfl⟩ := ih (st := branch (truth V Y.length) S[a] ++ r) hY
+          (by simpa [step, ha] using h)
+        exact ⟨hZ, K, ⟨_, .expand (List.getElem?_eq_getElem ha) hK⟩, rfl⟩
+      · exact ih hY (by simpa [step, ha] using h)
 
-private theorem Emits.iterate {S : RecursionScheme} {V : List (List ℕ)} {st : Stack} {d : ℕ}
-    {Z : List ℕ} {tr : List (ℕ × ℕ)} (h : Emits S (truth V) st d Z tr) {n : ℕ}
-    (hn : Z.length + tr.length ≤ n) :
-    ∃ V', (step S)^[n] (st, Z, V.drop d) = ([], [], V') := by
-  induction h generalizing n with
-  | nil d => exact ⟨_, Function.iterate_fixed rfl n⟩
-  | letter _ ih =>
+private theorem Emits.run_eq {S : RecursionScheme} {V : List (List ℕ)} {st : Stack} {d : ℕ}
+    {K : List ℕ} {tr : List (ℕ × ℕ)} (h : Emits S (truth V) st d K tr) {n : ℕ}
+    (hn : K.length + tr.length ≤ n) {Y : List ℕ} (hd : Y.length = d)
+    (hV : d + K.length ≤ V.length) : run S V n (st, Y) = ([], Y ++ K) := by
+  induction h generalizing n Y with
+  | nil d =>
+    rw [List.append_nil]
+    clear hn
+    induction n with
+    | zero => rfl
+    | succ n ih => exact ih
+  | @letter a d r K tr _ ih =>
+    rw [List.length_cons] at hn hV
+    obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    have hs : step S V ((false, a) :: r, Y) = (r, Y ++ [a]) := by
+      simp [step, show Y.length < V.length by omega]
+    rw [run_succ, hs, ih (by omega) (by simp [hd]) (by omega), List.append_assoc]
+    rfl
+  | @expand g d r K tr s hs _ ih =>
     rw [List.length_cons] at hn
     obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    rw [Function.iterate_succ_apply, step_letter, List.tail_drop]
-    exact ih (by omega)
-  | expand hs _ ih =>
-    rw [List.length_cons] at hn
-    obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    rw [Function.iterate_succ_apply, step_replace hs]
-    exact ih (by omega)
+    obtain ⟨hg, rfl⟩ := List.getElem?_eq_some_iff.mp hs
+    have hs : step S V ((true, g) :: r, Y) = (branch (truth V d) S[g] ++ r, Y) := by
+      simp [step, hg, hd]
+    rw [run_succ, hs, ih (by omega) hd hV]
 
-/-- The steps of the verifier, one for each entry of the list `l`. -/
-private def run (c : RecursionScheme × (Stack × Certificate)) (l : List Bool) :
-    RecursionScheme × (Stack × Certificate) := l.foldl (fun c _ => (c.1, step c.1 c.2)) c
+/-- The state of the verifier after `(|V| + 1) (|S| + 1)` steps from `g_{k₀}`. If every word of `S`
+has at most one defined symbol, these are enough for every run from `g_{k₀}` that applies at most
+`|V|` letters. -/
+private def final (S : RecursionScheme) (k₀ : ℕ) (V : List (List ℕ)) : Stack × List ℕ :=
+  run S V ((V.length + 1) * (S.length + 1)) ([(true, k₀)], [])
 
-private theorem run_eq (S : RecursionScheme) (c : Stack × Certificate) (l : List Bool) :
-    run (S, c) l = (S, (step S)^[l.length] c) :=
-  (l.foldl_const (fun c => (c.1, step c.1 c.2)) (S, c)).trans
-    (Function.Semiconj.iterate_right (f := Prod.mk S) (fun _ => rfl) l.length c).symm
-
-/-- A list with one entry for each step that the verifier makes. -/
-private def clock (S : RecursionScheme) (Z : List ℕ) : List Bool :=
-  (true :: Z.map fun _ => true).flatMap fun _ => true :: S.map fun _ => true
-
-private theorem length_clock (S : RecursionScheme) (Z : List ℕ) :
-    (clock S Z).length = (Z.length + 1) * (S.length + 1) := by
-  rw [clock, List.length_flatMap, List.map_const', List.sum_replicate_nat]
-  simp only [List.length_cons, List.length_map]
-
-/-- Whether the scheme `S` applies the letters of the certificate to compute `g_{k₀}`. -/
-private def accepts (S : RecursionScheme) (k₀ : ℕ) (c : Certificate) : Bool :=
-  (run (S, [(true, k₀)], c) (clock S c.1)).2.1.isEmpty &&
-    (run (S, [(true, k₀)], c) (clock S c.1)).2.2.1.isEmpty
-
-private theorem accepts_iff {S : RecursionScheme} (hS : Linear S) (k₀ : ℕ) (c : Certificate) :
-    accepts S k₀ c = true ↔ Gen S (truth c.2) [(true, k₀)] 0 c.1 := by
-  obtain ⟨Z, V⟩ := c
-  rw [accepts, run_eq, length_clock, Bool.and_eq_true, List.isEmpty_iff, List.isEmpty_iff]
+private theorem final_eq_iff {S : RecursionScheme} (hS : Linear S) {k₀ : ℕ} {V : List (List ℕ)}
+    {Z : List ℕ} : final S k₀ V = ([], Z) ↔
+      Z.length ≤ V.length ∧ Gen S (truth V) [(true, k₀)] 0 Z := by
   constructor
-  · rintro ⟨h₁, h₂⟩
-    exact gen_of_iterate (V := V) (d := 0) ((Z.length + 1) * (S.length + 1))
-      (Prod.ext h₁ (Prod.ext h₂ rfl))
-  · rintro ⟨tr, h⟩
-    obtain ⟨V', h⟩ := h.iterate (h.steps_le hS)
-    rw [List.drop_zero] at h
-    simp only [h, and_self]
-
-/-! ### The verifier runs in polynomial time -/
-
-private theorem length_encode_step_le (S : RecursionScheme) (c : Stack × Certificate) :
-    (bitEncode (step S c)).length ≤ (bitEncode c).length + 2 * (bitEncode S).length := by
-  obtain ⟨st, Z, V⟩ := c
-  have h₁ := length_encode_tail_le st
-  have h₂ := length_encode_tail_le Z
-  have h₃ := length_encode_tail_le V
-  unfold step
-  split
-  · omega
-  split
-  · next hst hb =>
-    simp only [len_pair]
-    obtain ⟨s, r, rfl⟩ : ∃ s r, st = s :: r := by
-      cases st with
-      | nil => simp at hst
-      | cons s r => exact ⟨s, r, rfl⟩
-    obtain ⟨b, g⟩ := s
-    obtain rfl : b = true := hb
-    simp only [List.headD_cons, List.tail_cons] at h₁ ⊢
-    rw [List.getD_eq_getElem?_getD]
-    cases hg : S[g]? with
-    | none =>
-      have : ((bitEncode (branch (fun j => decide (j ∈ V.headD []))
-          (0, [(true, g)], [(true, g)]) ++ r)).length) = (bitEncode ((true, g) :: r)).length := by
-        simp [branch]
-      rw [Option.getD_none, this]
-      omega
-    | some s =>
-      have hs := length_encode_le_of_mem (List.mem_of_getElem? hg)
-      have hw : (bitEncode (branch (fun j => decide (j ∈ V.headD [])) s)).length ≤
-          (bitEncode s).length := by
-        obtain ⟨j, α, β⟩ := s
-        unfold branch
-        rw [length_encode_reverse, len_pair, len_pair]
-        split <;> dsimp only <;> omega
-      rw [Option.getD_some, PolyRaw.encode_append, List.length_append]
-      omega
-  · split
-    · simp only [len_pair]
-      omega
-    · omega
-
-private theorem polyRun :
-    PolyRaw fun p : (RecursionScheme × (Stack × Certificate)) × List Bool => run p.1 p.2 := by
-  refine PolyRaw.foldl (f := fun p : (RecursionScheme × (Stack × Certificate)) × Bool =>
-    (p.1.1, step p.1.1 p.1.2)) ((PolyRaw.fst.comp .fst).pair (PolyRaw.fst.comp polyStep))
-    (.X + .X * .X) fun c l => ?_
-  have h : (bitEncode (run c l)).length ≤
-      (bitEncode c).length + l.length * (2 * (bitEncode c.1).length) := by
-    obtain ⟨S, c⟩ := c
-    induction l generalizing c with
-    | nil => simp [run]
-    | cons b l ih =>
-      have h₁ := ih (step S c)
-      have h₂ := length_encode_step_le S c
-      have h₃ := len_pair S c
-      rw [len_pair S (step S c)] at h₁
-      change (bitEncode (run (S, step S c) l)).length ≤ _
-      rw [List.length_cons, Nat.add_mul, one_mul]
-      dsimp only at h₁ ⊢
-      omega
-  refine h.trans ?_
-  have hl := PolyRaw.length_le_encode_list l
-  have hp := len_pair c l
-  have hc : (bitEncode c).length = 2 * (bitEncode c.1).length + 1 + (bitEncode c.2).length :=
-    len_pair c.1 c.2
-  rw [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X]
-  exact Nat.add_le_add (by omega) (Nat.mul_le_mul (by omega) (by omega))
-
-private theorem polyClock {α : Type} [BitstringEncoding α] {S : α → RecursionScheme}
-    {Z : α → List ℕ} (hS : PolyRaw S) (hZ : PolyRaw Z) : PolyRaw fun a => clock (S a) (Z a) :=
-  .listFlatMap (h := fun a => true :: (Z a).map fun _ => true)
-    (f := fun a _ => true :: (S a).map fun _ => true)
-    (.cons (.const true) (.listMap (f := fun _ _ => true) hZ (.const true)))
-    (.cons (.const true) (.listMap (h := fun p : α × Bool => S p.1) (f := fun _ _ => true)
-      (PolyRaw.fst.comp hS) (.const true)))
-
-private theorem polyAccepts {α : Type} [BitstringEncoding α] {S : α → RecursionScheme}
-    {k₀ : α → ℕ} {c : α → Certificate} (hS : PolyRaw S) (hk : PolyRaw k₀) (hc : PolyRaw c) :
-    PolyRaw fun a => accepts (S a) (k₀ a) (c a) := by
-  have h := ((hS.pair ((PolyRaw.singleton ((PolyRaw.const true).pair hk)).pair hc)).pair
-    (polyClock hS (hc.comp .fst))).comp polyRun
-  exact .boolOp Bool.and (polyNull ((h.comp .snd).comp .fst))
-    (polyNull (((h.comp .snd).comp .snd).comp .fst))
-
-/-! ### The well-formedness test -/
-
-/-- The test for linear words. -/
-private def wordOk (nF nG : ℕ) (w : Stack) : Bool :=
-  (w.all fun s => if s.1 then decide (s.2 < nG) else decide (s.2 < nF)) &&
-    decide ((w.flatMap fun s => if s.1 then [true] else []).length < 2)
-
-private theorem wordOk_iff (nF nG : ℕ) (w : Stack) :
-    wordOk nF nG w = true ↔ IsLinearWord nF nG w := by
-  have h : (w.flatMap fun s => if s.1 then [true] else []).length = w.countP fun s => s.1 := by
-    induction w with
-    | nil => rfl
-    | cons s w ih => cases hs : s.1 <;> simp [hs, ih]
-  rw [wordOk, h, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, IsLinearWord,
-    Nat.lt_succ_iff]
-  refine and_congr_left fun _ => forall₂_congr fun s _ => ?_
-  cases s.1 <;> simp
-
-/-- The test for schemes. -/
-private def schemeOk (nF nP nG : ℕ) (S : RecursionScheme) : Bool :=
-  decide (S.length = nG) &&
-    S.all fun s => decide (s.1 < nP) && (wordOk nF nG s.2.1 && wordOk nF nG s.2.2)
-
-private theorem schemeOk_iff (nF nP nG : ℕ) (S : RecursionScheme) :
-    schemeOk nF nP nG S = true ↔ IsScheme nF nP nG S := by
-  simp [schemeOk, IsScheme, wordOk_iff]
-
-private theorem polyWordOk {α : Type} [BitstringEncoding α] {nF nG : α → ℕ} {w : α → Stack}
-    (hF : PolyRaw nF) (hG : PolyRaw nG) (hw : PolyRaw w) :
-    PolyRaw fun a => wordOk (nF a) (nG a) (w a) := by
-  have hk : PolyRaw fun q : α × (Bool × ℕ) => q.2.2 := PolyRaw.snd.comp .snd
-  have hb : PolyRaw fun q : α × (Bool × ℕ) => q.2.1 := PolyRaw.snd.comp .fst
-  exact .boolOp Bool.and
-    (polyForall hw (p := fun q : α × (Bool × ℕ) =>
-        if q.2.1 then decide (q.2.2 < nG q.1) else decide (q.2.2 < nF q.1))
-      (.ite hb ((hk.pair (PolyRaw.fst.comp hG)).comp .natLt)
-        ((hk.pair (PolyRaw.fst.comp hF)).comp .natLt)))
-    ((((PolyRaw.listFlatMap (f := fun _ s => if s.1 then [true] else []) hw
-      (.ite hb (.const [true]) .nil)).comp .length).pair (.const 2)).comp .natLt)
-
-private theorem polySchemeOk {α : Type} [BitstringEncoding α] {nF nP nG : α → ℕ}
-    {S : α → RecursionScheme} (hF : PolyRaw nF) (hP : PolyRaw nP) (hG : PolyRaw nG)
-    (hS : PolyRaw S) : PolyRaw fun a => schemeOk (nF a) (nP a) (nG a) (S a) := by
-  have hs : PolyRaw fun q : α × (ℕ × Stack × Stack) => q.2 := .snd
-  have hF' : PolyRaw fun q : α × (ℕ × Stack × Stack) => nF q.1 := PolyRaw.fst.comp hF
-  have hG' : PolyRaw fun q : α × (ℕ × Stack × Stack) => nG q.1 := PolyRaw.fst.comp hG
-  exact .boolOp Bool.and (((hS.comp .length).pair hG).comp .natEq)
-    (polyForall hS (p := fun q : α × (ℕ × Stack × Stack) => decide (q.2.1 < nP q.1) &&
-        (wordOk (nF q.1) (nG q.1) q.2.2.1 && wordOk (nF q.1) (nG q.1) q.2.2.2))
-      (.boolOp Bool.and (((hs.comp .fst).pair (PolyRaw.fst.comp hP)).comp .natLt)
-        (.boolOp Bool.and (polyWordOk hF' hG' ((hs.comp .snd).comp .fst))
-          (polyWordOk hF' hG' ((hs.comp .snd).comp .snd)))))
+  · intro h
+    obtain ⟨hZ, K, hK, rfl⟩ := gen_of_run _ (Nat.zero_le _) h
+    exact ⟨hZ, hK⟩
+  · rintro ⟨hZ, tr, h⟩
+    exact h.run_eq ((h.steps_le hS).trans (Nat.mul_le_mul_right _ (Nat.succ_le_succ hZ))) rfl
+      (by rwa [Nat.zero_add])
 
 private abbrev Instance := StrongInequivalenceForMonadicRecursionSchemesInstance
 
 /-- The test for well-formed instances. -/
 private def wellFormedOk (i : Instance) : Bool :=
-  decide (i.2.2.2.1 < i.2.2.1) && (schemeOk i.1 i.2.1 i.2.2.1 i.2.2.2.2.1 &&
-    schemeOk i.1 i.2.1 i.2.2.1 i.2.2.2.2.2)
+  decide (i.2.2.2.1 < i.2.2.1) && [i.2.2.2.2.1, i.2.2.2.2.2].all fun S =>
+    decide (S.length = i.2.2.1) && S.all fun s => decide (s.1 < i.2.1) &&
+      [s.2.1, s.2.2].all fun w => (w.all fun a => decide (a.2 < if a.1 then i.2.2.1 else i.1)) &&
+        decide ((w.filter fun a => a.1).length < 2)
 
 private theorem wellFormedOk_iff (i : Instance) : wellFormedOk i = true ↔ WellFormed i := by
-  simp only [wellFormedOk, WellFormed, Bool.and_eq_true, decide_eq_true_eq, schemeOk_iff]
+  have h (a : Bool × ℕ) : (a.2 < if a.1 then i.2.2.1 else i.1) ↔
+      (a.1 = false → a.2 < i.1) ∧ (a.1 = true → a.2 < i.2.2.1) := by
+    cases a.1 <;> simp
+  simp [wellFormedOk, WellFormed, IsScheme, IsLinearWord, h, List.countP_eq_length_filter]
 
-/-- The test of a certificate: the instance is well formed and, with the truth values of the
-certificate, exactly one of the two schemes applies its letters. -/
-private def check (i : Instance) (c : Certificate) : Bool :=
-  wellFormedOk i && (accepts i.2.2.2.2.1 i.2.2.2.1 c ^^ accepts i.2.2.2.2.2 i.2.2.2.1 c)
-
-private theorem polyCheck : PolyRaw fun p : Instance × Certificate => check p.1 p.2 := by
-  have h₁ : PolyRaw fun p : Instance × Certificate => p.1.2 := PolyRaw.fst.comp .snd
-  have h₂ := h₁.comp .snd
-  have h₃ := h₂.comp .snd
-  have h₄ := h₃.comp .snd
-  have hF : PolyRaw fun p : Instance × Certificate => p.1.1 := PolyRaw.fst.comp .fst
-  have hP := h₁.comp .fst
-  have hG := h₂.comp .fst
-  have hk := h₃.comp .fst
-  have hS := h₄.comp .fst
-  have hT := h₄.comp .snd
-  exact .boolOp Bool.and
-    (.boolOp Bool.and ((hk.pair hG).comp .natLt)
-      (.boolOp Bool.and (polySchemeOk hF hP hG hS) (polySchemeOk hF hP hG hT)))
-    (.boolOp Bool.xor (polyAccepts hS hk .snd) (polyAccepts hT hk .snd))
+/-- The test of a certificate `V`: the instance is well formed, and with the truth values `V` the
+verifier ends in different states for the two schemes, at least one of them with an empty stack. -/
+private def check (p : Instance × List (List ℕ)) : Bool :=
+  let c := final p.1.2.2.2.2.1 p.1.2.2.2.1 p.2
+  let c' := final p.1.2.2.2.2.2 p.1.2.2.2.1 p.2
+  wellFormedOk p.1 && (!decide (c = c') && (c.1.isEmpty || c'.1.isEmpty))
 
 private theorem IsScheme.linear {nF nP nG : ℕ} {S : RecursionScheme} (hS : IsScheme nF nP nG S) :
     Linear S := fun s hs => ⟨(hS.2 s hs).2.1.2, (hS.2 s hs).2.2.2⟩
 
-/-- On a well-formed instance the test accepts exactly the separating runs. -/
-private theorem check_iff {i : Instance} (hi : WellFormed i) (c : Certificate) :
-    check i c = true ↔ Separates i.2.2.2.2.1 i.2.2.2.2.2 i.2.2.2.1 (truth c.2) c.1 ∨
-      Separates i.2.2.2.2.2 i.2.2.2.2.1 i.2.2.2.1 (truth c.2) c.1 := by
-  rw [check, (wellFormedOk_iff i).mpr hi, Bool.true_and, Separates, Separates,
-    ← accepts_iff hi.2.1.linear, ← accepts_iff hi.2.2.linear]
-  cases accepts i.2.2.2.2.1 i.2.2.2.1 c <;> cases accepts i.2.2.2.2.2 i.2.2.2.1 c <;> simp
+/-- On a well-formed instance the test accepts `V` exactly when, with the truth values `V`, one
+scheme applies some letters, no more than `V` has entries, to compute `g_{k₀}`, and the other does
+not. -/
+private theorem check_iff {i : Instance} (hi : WellFormed i) (V : List (List ℕ)) :
+    check (i, V) = true ↔ ∃ Z, Z.length ≤ V.length ∧
+      (Separates i.2.2.2.2.1 i.2.2.2.2.2 i.2.2.2.1 (truth V) Z ∨
+        Separates i.2.2.2.2.2 i.2.2.2.2.1 i.2.2.2.1 (truth V) Z) := by
+  have h₁ (Z : List ℕ) := final_eq_iff hi.2.1.linear (k₀ := i.2.2.2.1) (V := V) (Z := Z)
+  have h₂ (Z : List ℕ) := final_eq_iff hi.2.2.linear (k₀ := i.2.2.2.1) (V := V) (Z := Z)
+  simp only [check, (wellFormedOk_iff i).mpr hi, Bool.true_and, Bool.and_eq_true, Bool.not_eq_true',
+    decide_eq_false_iff_not, Bool.or_eq_true, List.isEmpty_iff, Separates]
+  generalize final i.2.2.2.2.1 i.2.2.2.1 V = c at h₁ ⊢
+  generalize final i.2.2.2.2.2 i.2.2.2.1 V = c' at h₂ ⊢
+  obtain ⟨st, Y⟩ := c
+  obtain ⟨st', Y'⟩ := c'
+  constructor
+  · rintro ⟨hne, rfl | rfl⟩
+    · obtain ⟨hY, h⟩ := (h₁ Y).mp rfl
+      exact ⟨Y, hY, .inl ⟨h, fun h' => hne ((h₂ Y).mpr ⟨hY, h'⟩).symm⟩⟩
+    · obtain ⟨hY, h⟩ := (h₂ Y').mp rfl
+      exact ⟨Y', hY, .inr ⟨h, fun h' => hne ((h₁ Y').mpr ⟨hY, h'⟩)⟩⟩
+  · rintro ⟨Z, hZ, ⟨h, h'⟩ | ⟨h, h'⟩⟩
+    · have e := (h₁ Z).mpr ⟨hZ, h⟩
+      exact ⟨fun he => h' ((h₂ Z).mp (he ▸ e)).2, .inl (Prod.ext_iff.mp e).1⟩
+    · have e := (h₂ Z).mpr ⟨hZ, h⟩
+      exact ⟨fun he => h' ((h₁ Z).mp (he ▸ e)).2, .inr (Prod.ext_iff.mp e).1⟩
+
+/-! ### The verifier runs in polynomial time -/
+
+attribute [local fun_prop] PolyRaw.reverse PolyRaw.tail
+
+private theorem length_encode_step_le (S : RecursionScheme) (V : List (List ℕ))
+    (c : Stack × List ℕ) : (bitEncode (step S V c)).length ≤
+      (bitEncode c).length + (2 * (bitEncode S).length + 1) := by
+  have hr {α : Type} [BitstringEncoding α] (l : List α) :
+      (bitEncode l.reverse).length = (bitEncode l).length :=
+    (((l.reverse_perm.map bitEncode).map delimit).flatten).length_eq
+  obtain ⟨_ | ⟨⟨_ | _, a⟩, r⟩, Y⟩ := c
+  · exact Nat.le_add_right _ _
+  · by_cases ha : Y.length < V.length
+    · simp [step, ha, PolyRaw.length_encode_prod, PolyRaw.encode_cons, PolyRaw.encode_append,
+        length_delimit, PolyRaw.encode_nil]
+      omega
+    · simp [step, ha]
+  · by_cases ha : a < S.length
+    · have hs := PolyRaw.length_encode_mem_le (List.getElem_mem ha)
+      have hw : (bitEncode (branch (truth V Y.length) S[a])).length ≤ (bitEncode S[a]).length := by
+        rw [branch, hr, PolyRaw.length_encode_prod S[a], PolyRaw.length_encode_prod S[a].2]
+        split <;> omega
+      simp [step, ha, PolyRaw.length_encode_prod, PolyRaw.encode_cons, PolyRaw.encode_append,
+        length_delimit]
+      omega
+    · simp [step, ha]
+
+private theorem polyFinal {S : Instance × List (List ℕ) → RecursionScheme} (hS : PolyRaw S) :
+    PolyRaw fun p => final (S p) p.1.2.2.2.1 p.2 := by
+  have hs : PolyRaw fun q : (Instance × List (List ℕ)) × (Stack × List ℕ) × RecursionScheme =>
+      step q.2.2 q.1.2 q.2.1 := by
+    unfold step branch truth
+    fun_prop
+  refine (PolyRaw.foldl_delimit (c := fun p => ([(true, p.1.2.2.2.1)], []))
+    (l := fun p => ([] :: p.2).flatMap fun _ => S p :: (S p).map fun _ => S p) (by fun_prop)
+    (by fun_prop) hs fun p c S => length_encode_step_le S p.2 c).congr fun p => ?_
+  refine congrArg (List.foldl _ _) (List.eq_replicate_iff.mpr ⟨?_, ?_⟩)
+  · simp [List.map_const']
+    ring
+  · simp
+    tauto
+
+private theorem polyCheck : PolyRaw check := by
+  have h₁ := polyFinal (S := fun p => p.1.2.2.2.2.1) (by fun_prop)
+  have h₂ := polyFinal (S := fun p => p.1.2.2.2.2.2) (by fun_prop)
+  have h₃ : PolyRaw wellFormedOk := by
+    unfold wellFormedOk
+    fun_prop
+  exact .and_comp (.comp .fst h₃) (.and_comp (.not_comp (.decide_eq h₁ h₂))
+    (.or_comp h₁.fst_comp.isEmpty_comp h₂.fst_comp.isEmpty_comp))
 
 /-! ### Certificates of polynomial length -/
 
@@ -1368,125 +1158,55 @@ private theorem truth_listing {S T : RecursionScheme} {us : ℕ → ℕ → Bool
   rw [truth, h, Bool.eq_iff_iff, decide_eq_true_eq, List.mem_filter]
   exact and_iff_right hj
 
-private theorem Separates.listing {S T A B : RecursionScheme} {k₀ : ℕ} {us : ℕ → ℕ → Bool}
-    {Z : List ℕ} (h : Separates A B k₀ us Z) (hA : ∀ s ∈ A, s ∈ S ++ T)
-    (hB : ∀ s ∈ B, s ∈ S ++ T) :
-    Separates A B k₀ (truth (listing S T us Z.length)) Z :=
-  ⟨h.1.transfer fun m hm s hs => by rw [Nat.zero_add, truth_listing hm (hA s hs)],
-    fun hT => h.2 (hT.transfer fun m hm s hs => by
-      rw [Nat.zero_add, truth_listing hm (hB s hs)])⟩
+private theorem size_le (S : RecursionScheme) : size S ≤ (bitEncode S).length := by
+  induction S with
+  | nil => exact Nat.zero_le _
+  | cons s S ih =>
+    have h₁ := PolyRaw.length_le_encode_list s.2.1
+    have h₂ := PolyRaw.length_le_encode_list s.2.2
+    rw [PolyRaw.encode_cons, List.length_append, length_delimit, PolyRaw.length_encode_prod s,
+      PolyRaw.length_encode_prod s.2]
+    simp only [size, List.map_cons, List.sum_cons] at ih ⊢
+    omega
 
-/-- A well-formed scheme only applies letters of its alphabet. -/
-private theorem Emits.letters_lt {nF nP nG : ℕ} {S : RecursionScheme} (hS : IsScheme nF nP nG S)
-    {us : ℕ → ℕ → Bool} {st : Stack} {d : ℕ} {Z : List ℕ} {tr : List (ℕ × ℕ)}
-    (h : Emits S us st d Z tr) (hst : ∀ s ∈ st, s.1 = false → s.2 < nF) : ∀ a ∈ Z, a < nF := by
-  induction h with
-  | nil d => simp
-  | letter _ ih =>
-    rw [List.forall_mem_cons] at hst ⊢
-    exact ⟨hst.1 rfl, ih hst.2⟩
-  | expand hs _ ih =>
-    refine ih fun s' hs' hb => ?_
-    rcases List.mem_append.mp hs' with hs' | hs'
-    · have hw := (hS.2 _ (List.mem_of_getElem? hs)).2
-      unfold branch at hs'
-      rw [List.mem_reverse] at hs'
-      split at hs'
-      · exact (hw.1.1 s' hs').1 hb
-      · exact (hw.2.1 s' hs').1 hb
-    · exact hst s' (List.mem_cons_of_mem _ hs') hb
-
-private theorem parts_of_decode {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {x : List Bool} {p : α × β} (h : bitDecode x = some p) :
-    ∃ y z, bitDecode y = some p.1 ∧ bitDecode z = some p.2 ∧
-      2 * y.length + 1 + z.length = x.length := by
-  obtain ⟨y, z, rfl, hy, hz⟩ := decoded_pair_parts (a := p.1) (b := p.2) h
-  exact ⟨y, z, hy, hz, by rw [List.length_append, length_delimit]⟩
-
-private theorem size_le_of_decode {S : RecursionScheme} {x : List Bool}
-    (h : bitDecode x = some S) : size S ≤ x.length := by
-  refine sum_le_of_decode (fun s : ℕ × Stack × Stack => s.2.1.length + s.2.2.length)
-    (fun b s hb => ?_) h
-  obtain ⟨_, r, -, hr, h₁⟩ := parts_of_decode hb
-  obtain ⟨p, q, hp, hq, h₂⟩ := parts_of_decode hr
-  have h₃ := decoded_list_length_le hp
-  have h₄ := decoded_list_length_le hq
-  omega
-
-/-- A decoded instance is no larger than the bitstring it is read from. -/
-private theorem bounds_of_decode {i : Instance} {x : List Bool} (h : bitDecode x = some i) :
-    (i.1.size ≤ x.length + 1 ∧ i.2.1.size ≤ x.length + 1) ∧
-      (size i.2.2.2.2.1 ≤ x.length ∧ i.2.2.2.2.1.length ≤ x.length) ∧
-        size i.2.2.2.2.2 ≤ x.length ∧ i.2.2.2.2.2.length ≤ x.length := by
-  obtain ⟨y₁, z₁, h₁, h, l₁⟩ := parts_of_decode h
-  obtain ⟨y₂, z₂, h₂, h, l₂⟩ := parts_of_decode h
-  obtain ⟨_, z₃, -, h, l₃⟩ := parts_of_decode h
-  obtain ⟨_, z₄, -, h, l₄⟩ := parts_of_decode h
-  obtain ⟨y₅, z₅, h₅, h₆, l₅⟩ := parts_of_decode h
-  have b₁ : i.1.size ≤ y₁.length + 1 := Option.some.inj h₁ ▸ size_decodeNat_le y₁
-  have b₂ : i.2.1.size ≤ y₂.length + 1 := Option.some.inj h₂ ▸ size_decodeNat_le y₂
-  have b₃ := size_le_of_decode h₅
-  have b₄ := decoded_list_length_le h₅
-  have b₅ := size_le_of_decode h₆
-  have b₆ := decoded_list_length_le h₆
-  omega
-
-/-- The bound on the length of the certificates. -/
+/-- The bound on the encoded length of the list of truth values that `exists_certificate` gives. -/
 private noncomputable def certificateBound : Polynomial ℕ :=
-  let N := 1 + .X * (.X * ((.X + 1) * (.X + 2) * 2))
-  2 * (N * (2 * (.X + 1) + 1)) + 1 + (N + 1) * (2 * (2 * .X * (2 * (.X + 1) + 1)) + 1)
+  (1 + .X * (.X * ((.X + 1) * (.X + 2) * 2)) + 1) * (2 * (.X * (2 * .X + 1)) + 1)
 
-private theorem length_certificate_le {nF nP n : ℕ} {S T : RecursionScheme}
-    (hF : nF.size ≤ n + 1) (hP : nP.size ≤ n + 1) (hS : S.length ≤ n) (hT : T.length ≤ n)
-    (hp : ∀ s ∈ S ++ T, s.1 < nP) (us : ℕ → ℕ → Bool) {Z : List ℕ} (hZ : ∀ a ∈ Z, a < nF)
-    (hN : Z.length ≤ 1 + n * (n * ((n + 1) * (n + 2) * 2))) :
-    (bitEncode (Z, listing S T us Z.length)).length ≤ certificateBound.eval n := by
-  have h₁ := list_nat_encode_length_le Z (n + 1) fun a ha =>
-    (Nat.size_le_size (hZ a ha).le).trans hF
-  have h₂ : ∀ l ∈ listing S T us Z.length,
-      (bitEncode l).length ≤ 2 * n * (2 * (n + 1) + 1) := by
-    intro l hl
-    obtain ⟨m, -, rfl⟩ := List.mem_map.mp hl
-    refine (list_nat_encode_length_le _ (n + 1) fun j hj => ?_).trans
-      (Nat.mul_le_mul_right _ ?_)
-    · obtain ⟨s, hs, rfl⟩ := List.mem_map.mp (List.mem_filter.mp hj).1
-      exact (Nat.size_le_size (hp s hs).le).trans hP
-    · refine (List.length_filter_le _ _).trans ?_
-      rw [List.length_map, List.length_append]
-      omega
-  have h₃ := length_encode_list_le _ _ h₂
-  rw [listing, List.length_map, List.length_range, ← listing] at h₃
-  rw [len_pair]
-  have h₄ := h₁.trans (Nat.mul_le_mul_right _ hN)
-  have h₅ := h₃.trans (Nat.mul_le_mul_right _ (Nat.add_le_add_right hN 1))
+/-- Let every word of the schemes `S` and `T` have at most one defined symbol, and let their
+encodings together have length at most `n`. If they have a separating run, then a list `V` of
+encoded length at most `certificateBound` at `n` gives truth values with a separating run that
+applies no more letters than `V` has entries. -/
+private theorem exists_certificate {S T : RecursionScheme} (hS : Linear S) (hT : Linear T)
+    {k₀ n : ℕ} (hn : (bitEncode S).length + (bitEncode T).length ≤ n)
+    (h : ∃ us Z, Separates S T k₀ us Z) :
+    ∃ V Z, Z.length ≤ V.length ∧ Separates S T k₀ (truth V) Z ∧
+      (bitEncode V).length ≤ certificateBound.eval n := by
+  obtain ⟨us, Z, h, hl⟩ := exists_short hS hT h
+  have hu {A : RecursionScheme} (hA : ∀ s ∈ A, s ∈ S ++ T) : ∀ m ≤ Z.length, ∀ s ∈ A,
+      truth (listing S T us Z.length) (0 + m) s.1 = us (0 + m) s.1 := fun m hm s hs => by
+    rw [Nat.zero_add, truth_listing hm (hA s hs)]
+  refine ⟨listing S T us Z.length, Z, by simp [listing],
+    ⟨h.1.transfer (hu fun _ => List.mem_append_left _), fun hZ => h.2 (hZ.transfer
+      fun m hm s hs => (hu (fun _ => List.mem_append_right _) m hm s hs).symm)⟩, ?_⟩
+  have hST : (bitEncode (S ++ T)).length ≤ n := by
+    rwa [PolyRaw.encode_append, List.length_append]
+  have hc := PolyRaw.length_le_encode_list (S ++ T)
+  have hV := PolyRaw.length_encode_list_le (listing S T us Z.length) (n * (2 * n + 1))
+    fun l hl => by
+      obtain ⟨m, -, rfl⟩ := List.mem_map.mp hl
+      refine (PolyRaw.length_encode_list_le _ n fun j hj => ?_).trans (Nat.mul_le_mul_right _ ?_)
+      · obtain ⟨s, hs, rfl⟩ := List.mem_map.mp (List.mem_filter.mp hj).1
+        exact ((PolyRaw.length_encode_fst_le s).trans (PolyRaw.length_encode_mem_le hs)).trans hST
+      · exact (List.length_filter_le _ _).trans (by rw [List.length_map]; omega)
+  have h₁ : size S ≤ n := (size_le S).trans (by omega)
+  have h₂ : size T ≤ n := (size_le T).trans (by omega)
+  have h₃ : S.length ≤ n := (PolyRaw.length_le_encode_list S).trans (by omega)
+  rw [listing, List.length_map, List.length_range, ← listing] at hV
   simp only [certificateBound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
     Polynomial.eval_one, Polynomial.eval_ofNat]
-  omega
-
-/-- A yes-instance has a certificate of polynomial length. -/
-private theorem exists_certificate {i : Instance} {x : List Bool} (hx : bitDecode x = some i)
-    (hi : WellFormed i) (hf : StrongInequivalenceForMonadicRecursionSchemesFeasible i) :
-    ∃ c, check i c = true ∧ (bitEncode c).length ≤ certificateBound.eval x.length := by
-  obtain ⟨⟨hF, hP⟩, ⟨hS, hS'⟩, hT, hT'⟩ := bounds_of_decode hx
-  obtain ⟨-, wS, wT⟩ := id hi
-  have hp : ∀ s ∈ i.2.2.2.2.1 ++ i.2.2.2.2.2, s.1 < i.2.1 := fun s hs =>
-    (List.mem_append.mp hs).elim (fun h => (wS.2 s h).1) fun h => (wT.2 s h).1
-  have hk {A : RecursionScheme} (hA : IsScheme i.1 i.2.1 i.2.2.1 A) {us : ℕ → ℕ → Bool}
-      {Z : List ℕ} (h : Gen A us [(true, i.2.2.2.1)] 0 Z) : ∀ a ∈ Z, a < i.1 :=
-    h.choose_spec.letters_lt hA (by simp)
-  have hN {a b c : ℕ} (ha : a ≤ x.length) (hb : b ≤ x.length) (hc : c ≤ x.length) :
-      1 + a * (b * ((a + 1) * (c + 2) * 2)) ≤
-        1 + x.length * (x.length * ((x.length + 1) * (x.length + 2) * 2)) := by
-    gcongr
-  rcases (feasible_iff i).mp hf with h | h
-  · obtain ⟨us, Z, h, hl⟩ := exists_short wS.linear wT.linear h
-    exact ⟨_, (check_iff hi _).mpr (.inl (h.listing (fun _ => List.mem_append_left _)
-      fun _ => List.mem_append_right _)), length_certificate_le hF hP hS' hT' hp us (hk wS h.1)
-        (hl.trans (hN hS hS' hT))⟩
-  · obtain ⟨us, Z, h, hl⟩ := exists_short wT.linear wS.linear h
-    exact ⟨_, (check_iff hi _).mpr (.inr (h.listing (fun _ => List.mem_append_right _)
-      fun _ => List.mem_append_left _)), length_certificate_le hF hP hS' hT' hp us (hk wT h.1)
-        (hl.trans (hN hT hT' hS))⟩
+  refine hV.trans (Nat.mul_le_mul_right _ (Nat.succ_le_succ (hl.trans ?_)))
+  gcongr
 
 /-- **STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
@@ -1496,34 +1216,36 @@ public theorem strongInequivalenceForMonadicRecursionSchemes_mem_NP :
   have cS := polyCanonical_list (polyCanonical_prod polyCanonical_nat (polyCanonical_prod cw cw))
   have dw := polyDecodable_list (polyDecodable_prod polyDecodable_bool polyDecodable_nat)
   have dS := polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod dw dw))
-  obtain ⟨A, hA, eA⟩ : PolyCanonical Instance :=
-    polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat
-      (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat
-        (polyCanonical_prod cS cS))))
-  obtain ⟨B, hB, eB⟩ : PolyCanonical Certificate :=
-    polyCanonical_prod (polyCanonical_list polyCanonical_nat)
-      (polyCanonical_list (polyCanonical_list polyCanonical_nat))
-  obtain ⟨F, hF, eF⟩ := polyCheck
-  refine DirectedTwoDisjointConnectingPaths.mem_NP_of_check
+  refine mem_NP_of_polyRaw
     (P := fun i => WellFormed i ∧ StrongInequivalenceForMonadicRecursionSchemesFeasible i)
-    (fun x => ?_) (check := check) (R := fun x w => (F (delimit (A x) ++ B w)).headD false)
-    (fun hx hw => ?_)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat
+        (polyCanonical_prod cS cS)))))
     (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
       (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
         (polyDecodable_prod dS dS)))))
-    (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_list (polyDecodable_list polyDecodable_nat)))
-    (fun hX hW => polyHead ((polyPack (hX.comp hA) (hW.comp hB)).comp hF)) certificateBound
-    (fun i c h => ?_) fun x i hx hi => exists_certificate hx hi.1 hi.2
+    (polyCanonical_list (polyCanonical_list polyCanonical_nat))
+    (polyDecodable_list (polyDecodable_list polyDecodable_nat))
+    (fun x => ?_) polyCheck (fun i V h => ?_) certificateBound fun i hi => ?_
   · rw [strongInequivalenceForMonadicRecursionSchemesDec]
-    cases hx : bitDecode (α := StrongInequivalenceForMonadicRecursionSchemesInstance) x with
-    | none => simp
-    | some i => simp
-  · rw [eA _ _ hx, eB _ _ hw, ← PolyRaw.encode_pair, eF]
-    rfl
+    cases bitDecode (α := StrongInequivalenceForMonadicRecursionSchemesInstance) x <;> simp
   · have hw := (wellFormedOk_iff i).mp (Bool.and_eq_true_iff.mp h).1
-    refine ⟨hw, (feasible_iff i).mpr ?_⟩
-    rcases (check_iff hw c).mp h with h | h
-    exacts [.inl ⟨_, _, h⟩, .inr ⟨_, _, h⟩]
+    obtain ⟨Z, -, h⟩ := (check_iff hw V).mp h
+    exact ⟨hw, (feasible_iff i).mpr (h.imp (fun h => ⟨_, _, h⟩) fun h => ⟨_, _, h⟩)⟩
+  · obtain ⟨hw, hf⟩ := hi
+    have hn : (bitEncode i.2.2.2.2.1).length + (bitEncode i.2.2.2.2.2).length ≤
+        (bitEncode i).length := by
+      have h₁ := PolyRaw.length_encode_snd_le i
+      have h₂ := PolyRaw.length_encode_snd_le i.2
+      have h₃ := PolyRaw.length_encode_snd_le i.2.2
+      have h₄ := PolyRaw.length_encode_snd_le i.2.2.2
+      have h₅ := PolyRaw.length_encode_prod i.2.2.2.2
+      omega
+    rcases (feasible_iff i).mp hf with h | h
+    · obtain ⟨V, Z, hZ, h, hV⟩ := exists_certificate hw.2.1.linear hw.2.2.linear hn h
+      exact ⟨V, (check_iff hw V).mpr ⟨Z, hZ, .inl h⟩, hV⟩
+    · obtain ⟨V, Z, hZ, h, hV⟩ :=
+        exists_certificate hw.2.2.linear hw.2.1.linear ((Nat.add_comm _ _).trans_le hn) h
+      exact ⟨V, (check_iff hw V).mpr ⟨Z, hZ, .inr h⟩, hV⟩
 
 end MetaMathlibExt.Complexity.NPComplete.StrongInequivalenceForMonadicRecursionSchemes
