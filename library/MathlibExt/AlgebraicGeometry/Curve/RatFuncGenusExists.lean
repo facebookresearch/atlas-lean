@@ -353,33 +353,30 @@ open _root_.Submodule
 
 variable {K X : Type*} [Field K] [AddCommGroup X] [Module K X]
 
-private def nestedComapMapMkQEquiv {A B C : Submodule K X} (_hAB : A ≤ B) (hBC : B ≤ C) :
-    ((B.comap C.subtype).map (A.comap C.subtype).mkQ : Submodule K _)
-      ≃ₗ[K] B ⧸ A.comap B.subtype := by
-  set S := A.comap C.subtype with hS
-  set T := B.comap C.subtype with hT
-  let ψ : (T : Type _) →ₗ[K] (C ⧸ S) := S.mkQ ∘ₗ T.subtype
-  have hker : LinearMap.ker ψ = S.comap T.subtype := by
+/-- For subspaces $A \subseteq B$ of a vector space $M$ over a field $K$, if $M/B$ and $B/A$
+are finite-dimensional, then $M/A$ is finite-dimensional and
+$\dim_K(M/A) = \dim_K(M/B) + \dim_K(B/A)$. -/
+private theorem finrank_quotient_chain_top {M : Type*} [AddCommGroup M] [Module K M]
+    {A B : Submodule K M} (hAB : A ≤ B)
+    [hMB : Module.Finite K (M ⧸ B)] [hBA : Module.Finite K (B ⧸ A.comap B.subtype)] :
+    Module.Finite K (M ⧸ A) ∧
+      finrank K (M ⧸ A) = finrank K (M ⧸ B) + finrank K (B ⧸ A.comap B.subtype) := by
+  have e3 := Submodule.quotientQuotientEquivQuotient A B hAB
+  let ψ : (B : Type _) →ₗ[K] (M ⧸ A) := A.mkQ ∘ₗ B.subtype
+  have hker : LinearMap.ker ψ = A.comap B.subtype := by
     simp only [ψ, LinearMap.ker_comp, ker_mkQ]
-  have hran : LinearMap.range ψ = T.map S.mkQ := by
+  have hran : LinearMap.range ψ = B.map A.mkQ := by
     simp only [ψ, LinearMap.range_comp, range_subtype]
-  let e1 : (T ⧸ S.comap T.subtype) ≃ₗ[K] (T.map S.mkQ : Submodule K _) :=
-    (Submodule.Quotient.equiv _ (LinearMap.ker ψ) (LinearEquiv.refl K T)
-        (by rw [hker]; simp)).trans
+  let eK : (B ⧸ A.comap B.subtype) ≃ₗ[K] (B.map A.mkQ : Submodule K (M ⧸ A)) :=
+    (Submodule.quotEquivOfEq _ _ hker.symm).trans
       (ψ.quotKerEquivRange.trans (LinearEquiv.ofEq _ _ hran))
-  have hmap : (S.comap T.subtype).map
-      (Submodule.comapSubtypeEquivOfLe hBC : (T : Type _) →ₗ[K] B) = A.comap B.subtype := by
-    ext ⟨b, hb⟩
-    simp only [mem_map, mem_comap, Submodule.coe_subtype, hS]
-    constructor
-    · rintro ⟨⟨⟨x, hxC⟩, hxB⟩, hxA, hxeq⟩
-      have hx : x = b := congrArg Subtype.val hxeq
-      subst hx; exact hxA
-    · intro hbA
-      exact ⟨⟨⟨b, hBC hb⟩, hb⟩, hbA, rfl⟩
-  let e2 : (T ⧸ S.comap T.subtype) ≃ₗ[K] (B ⧸ A.comap B.subtype) :=
-    Submodule.Quotient.equiv _ _ (Submodule.comapSubtypeEquivOfLe hBC) hmap
-  exact e1.symm.trans e2
+  have : Module.Finite K (B.map A.mkQ : Submodule K (M ⧸ A)) := Module.Finite.equiv eK
+  have : Module.Finite K ((M ⧸ A) ⧸ B.map A.mkQ) := Module.Finite.equiv e3.symm
+  have hfin : Module.Finite K (M ⧸ A) := Module.Finite.of_submodule_quotient (B.map A.mkQ)
+  refine ⟨hfin, ?_⟩
+  have h := Submodule.finrank_quotient_add_finrank (R := K) (B.map A.mkQ)
+  rw [LinearEquiv.finrank_eq e3, ← LinearEquiv.finrank_eq eK] at h
+  exact h.symm
 
 private theorem finrank_quotient_chain {A B C : Submodule K X} (hAB : A ≤ B) (hBC : B ≤ C)
     [hCB : Module.Finite K (C ⧸ B.comap C.subtype)]
@@ -387,34 +384,15 @@ private theorem finrank_quotient_chain {A B C : Submodule K X} (hAB : A ≤ B) (
     Module.Finite K (C ⧸ A.comap C.subtype) ∧
       finrank K (C ⧸ A.comap C.subtype)
         = finrank K (C ⧸ B.comap C.subtype) + finrank K (B ⧸ A.comap B.subtype) := by
-  set S := A.comap C.subtype
-  set T := B.comap C.subtype
-  have hST : S ≤ T := comap_mono hAB
-  have e3 := Submodule.quotientQuotientEquivQuotient S T hST
-  have eK := nestedComapMapMkQEquiv (K := K) hAB hBC
-  have : Module.Finite K (T.map S.mkQ : Submodule K _) := Module.Finite.equiv eK.symm
-  have : Module.Finite K ((C ⧸ S) ⧸ T.map S.mkQ) := Module.Finite.equiv e3.symm
-  have hfin : Module.Finite K (C ⧸ S) := Module.Finite.of_submodule_quotient (T.map S.mkQ)
-  refine ⟨hfin, ?_⟩
-  have h := Submodule.finrank_quotient_add_finrank (R := K) (T.map S.mkQ)
-  rw [LinearEquiv.finrank_eq e3, LinearEquiv.finrank_eq eK] at h
-  omega
-
-private theorem finrank_quotient_chain' {A B C : Submodule K X} (hAB : A ≤ B) (hBC : B ≤ C)
-    [hCA : Module.Finite K (C ⧸ A.comap C.subtype)] :
-    Module.Finite K (C ⧸ B.comap C.subtype) ∧
-      finrank K (C ⧸ B.comap C.subtype)
-        = finrank K (C ⧸ A.comap C.subtype) - finrank K (B ⧸ A.comap B.subtype) := by
-  set S := A.comap C.subtype
-  set T := B.comap C.subtype
-  have hST : S ≤ T := comap_mono hAB
-  have e3 := Submodule.quotientQuotientEquivQuotient S T hST
-  have eK := nestedComapMapMkQEquiv (K := K) hAB hBC
-  have : Module.Finite K (C ⧸ T) := Module.Finite.equiv e3
-  refine ⟨this, ?_⟩
-  have h := Submodule.finrank_quotient_add_finrank (R := K) (T.map S.mkQ)
-  rw [LinearEquiv.finrank_eq e3, LinearEquiv.finrank_eq eK] at h
-  omega
+  let S := A.comap C.subtype
+  let T := B.comap C.subtype
+  let e := comapSubtypeEquivOfLe hBC
+  let eQ := Submodule.Quotient.equiv (S.comap T.subtype) (A.comap B.subtype) e
+    (map_comap_eq_of_surjective (f := e.toLinearMap) e.surjective (A.comap B.subtype))
+  have : Module.Finite K (T ⧸ S.comap T.subtype) := Module.Finite.equiv eQ.symm
+  obtain ⟨hfin, hdim⟩ := finrank_quotient_chain_top (show S ≤ T from comap_mono hAB)
+  rw [eQ.finrank_eq] at hdim
+  exact ⟨hfin, hdim⟩
 
 end Submodule
 
@@ -618,17 +596,6 @@ public theorem _root_.AlgebraicCurve.finrank_adeleBdd_quotient [IsCurveOver K F]
       push_cast
       linarith [hrank', hdegD₂']
 
-private theorem module_finite_adeleBdd_quotient [IsCurveOver K F] {D₁ D₂ : Divisor K F} (hD : D₁
-    ≤ D₂) :
-    Module.Finite K (adeleBdd D₂ ⧸ (adeleBdd D₁).comap (adeleBdd D₂).subtype) :=
-  (finrank_adeleBdd_quotient hD).1
-
-private theorem finrank_adeleBdd_quotient_eq [IsCurveOver K F] {D₁ D₂ : Divisor K F} (hD : D₁
-    ≤ D₂) :
-    (finrank K (adeleBdd D₂ ⧸ (adeleBdd D₁).comap (adeleBdd D₂).subtype) : ℤ)
-      = Divisor.degree D₂ - Divisor.degree D₁ :=
-  (finrank_adeleBdd_quotient hD).2
-
 private def lSpaceQuotientToAdeleBddQuotient {D₁ D₂ : Divisor K F} (_hD : D₁ ≤ D₂) :
     (LSpace D₂ ⧸ (LSpace D₁).comap (LSpace D₂).subtype)
       →ₗ[K] (adeleBdd D₂ ⧸ (adeleBdd D₁).comap (adeleBdd D₂).subtype) :=
@@ -652,25 +619,25 @@ private theorem lSpaceQuotientToAdeleBddQuotient_injective {D₁ D₂ : Divisor 
     Submodule.Quotient.mk_eq_zero, Submodule.mem_comap, Submodule.coe_subtype] at hx
   exact diagonal_mem_adeleBdd_iff.mp hx
 
+/-- For divisors $D_1 \le D_2$ over a field extension $F/K$ with $L(D_2)$ finite-dimensional
+over $K$, the dimension of $L(D_2)/L(D_1)$ is $\ell(D_2) - \ell(D_1)$. -/
+private theorem ell_sub_ell_eq_finrank_quotient {D₁ D₂ : Divisor K F} (hD : D₁ ≤ D₂)
+    [hL : FiniteDimensional K (LSpace D₂)] :
+    (ell D₂ : ℤ) - ell D₁ =
+      (finrank K (LSpace D₂ ⧸ (LSpace D₁).comap (LSpace D₂).subtype) : ℤ) := by
+  have h := Submodule.finrank_quotient_add_finrank ((LSpace D₁).comap (LSpace D₂).subtype)
+  rw [(Submodule.comapSubtypeEquivOfLe (lSpace_mono hD)).finrank_eq] at h
+  rw [sub_eq_iff_eq_add, ell, ell]
+  exact_mod_cast h.symm
+
 private theorem ell_sub_ell_le_degree_sub_degree [IsCurveOver K F] {D₁ D₂ : Divisor K F} (hD : D₁
     ≤ D₂)
     [FiniteDimensional K (LSpace D₂)] :
     (ell D₂ : ℤ) - (ell D₁ : ℤ) ≤ Divisor.degree D₂ - Divisor.degree D₁ := by
-  have := module_finite_adeleBdd_quotient hD
-  have hℓ₁ : ell D₁ = finrank K ((LSpace D₁).comap (LSpace D₂).subtype) :=
-    (LinearEquiv.finrank_eq (Submodule.comapSubtypeEquivOfLe (lSpace_mono hD))).symm
-  have hL : ell D₂
-      = finrank K (LSpace D₂ ⧸ (LSpace D₁).comap (LSpace D₂).subtype) + ell D₁ := by
-    rw [hℓ₁]; exact (Submodule.finrank_quotient_add_finrank _).symm
-  have hemb : finrank K (LSpace D₂ ⧸ (LSpace D₁).comap (LSpace D₂).subtype)
-      ≤ finrank K (adeleBdd D₂ ⧸ (adeleBdd D₁).comap (adeleBdd D₂).subtype) :=
-    LinearMap.finrank_le_finrank_of_injective (lSpaceQuotientToAdeleBddQuotient_injective hD)
-  have hloc := finrank_adeleBdd_quotient_eq hD
-  have : (ell D₂ : ℤ) - (ell D₁ : ℤ)
-      = (finrank K (LSpace D₂ ⧸ (LSpace D₁).comap (LSpace D₂).subtype) : ℤ) := by
-    rw [hL]; push_cast; ring
-  rw [this, ← hloc]
-  exact_mod_cast hemb
+  obtain ⟨hfin, hdim⟩ := finrank_adeleBdd_quotient hD
+  rw [ell_sub_ell_eq_finrank_quotient hD, ← hdim]
+  exact_mod_cast LinearMap.finrank_le_finrank_of_injective
+    (lSpaceQuotientToAdeleBddQuotient_injective hD)
 
 private theorem adeleBdd_inf_sup_globalSub {D₁ D₂ : Divisor K F} (hD : D₁ ≤ D₂) :
     adeleBdd D₂ ⊓ (adeleBdd D₁ ⊔ globalSub K F)
@@ -689,7 +656,7 @@ private theorem gate_finrank_adeleBdd_quotient_single_point [IsCurveOver K F] (P
   classical
   have h01 : (0 : Divisor K F) ≤ Finsupp.single P 1 := by
     intro v; rw [Finsupp.zero_apply, Finsupp.single_apply]; split_ifs <;> omega
-  have h := finrank_adeleBdd_quotient_eq (K := K) h01
+  have h := (finrank_adeleBdd_quotient h01).2
   rw [h, map_zero, sub_zero, Divisor.degree_single, one_mul]
 
 end AlgebraicCurve
@@ -711,28 +678,6 @@ private theorem comap_subtype_sup_of_le_of_le {S T C : Submodule K X} (hS : S �
   rw [Submodule.map_sup, Submodule.map_comap_subtype, Submodule.map_comap_subtype,
     Submodule.map_comap_subtype, inf_eq_right.mpr hS, inf_eq_right.mpr hT,
     inf_eq_right.mpr (sup_le hS hT)]
-
-private theorem finrank_quotient_chain_top {M : Type*} [AddCommGroup M] [Module K M]
-    {A B : Submodule K M} (hAB : A ≤ B)
-    [hMB : Module.Finite K (M ⧸ B)] [hBA : Module.Finite K (B ⧸ A.comap B.subtype)] :
-    Module.Finite K (M ⧸ A) ∧
-      finrank K (M ⧸ A) = finrank K (M ⧸ B) + finrank K (B ⧸ A.comap B.subtype) := by
-  have e3 := Submodule.quotientQuotientEquivQuotient A B hAB
-  let ψ : (B : Type _) →ₗ[K] (M ⧸ A) := A.mkQ ∘ₗ B.subtype
-  have hker : LinearMap.ker ψ = A.comap B.subtype := by
-    simp only [ψ, LinearMap.ker_comp, ker_mkQ]
-  have hran : LinearMap.range ψ = B.map A.mkQ := by
-    simp only [ψ, LinearMap.range_comp, range_subtype]
-  let eK : (B ⧸ A.comap B.subtype) ≃ₗ[K] (B.map A.mkQ : Submodule K (M ⧸ A)) :=
-    (Submodule.quotEquivOfEq _ _ hker.symm).trans
-      (ψ.quotKerEquivRange.trans (LinearEquiv.ofEq _ _ hran))
-  have : Module.Finite K (B.map A.mkQ : Submodule K (M ⧸ A)) := Module.Finite.equiv eK
-  have : Module.Finite K ((M ⧸ A) ⧸ B.map A.mkQ) := Module.Finite.equiv e3.symm
-  have hfin : Module.Finite K (M ⧸ A) := Module.Finite.of_submodule_quotient (B.map A.mkQ)
-  refine ⟨hfin, ?_⟩
-  have h := Submodule.finrank_quotient_add_finrank (R := K) (B.map A.mkQ)
-  rw [LinearEquiv.finrank_eq e3, ← LinearEquiv.finrank_eq eK] at h
-  omega
 
 end Submodule
 
@@ -772,7 +717,7 @@ public theorem _root_.AlgebraicCurve.finiteDimensional_lSpace
   suffices h : FiniteDimensional K (LSpace (D ⊔ 0)) by
     exact Module.Finite.of_injective (Submodule.inclusion (lSpace_mono hDD))
       (Submodule.inclusion_injective _)
-  have := module_finite_adeleBdd_quotient (K := K) h0D
+  have := (finrank_adeleBdd_quotient h0D).1
   have hfinQ : FiniteDimensional K
       (LSpace (D ⊔ 0) ⧸ (LSpace (0 : Divisor K F)).comap (LSpace (D ⊔ 0)).subtype) :=
     Module.Finite.of_injective _ (lSpaceQuotientToAdeleBddQuotient_injective h0D)
@@ -836,60 +781,26 @@ private theorem finrank_adeleBddSup_quotient [IsCurveOver K F]
   let B : Submodule K (adeleBdd D₂) :=
     (adeleBdd D₁ ⊔ globalSub K F).comap (adeleBdd D₂).subtype
   have hAB : A ≤ B := Submodule.comap_mono le_sup_left
-  have hfinA : Module.Finite K (adeleBdd D₂ ⧸ A) := module_finite_adeleBdd_quotient hD
-  have hdimA : (finrank K (adeleBdd D₂ ⧸ A) : ℤ) = Divisor.degree D₂ - Divisor.degree D₁ :=
-    finrank_adeleBdd_quotient_eq hD
+  obtain ⟨hfinA, hdimA⟩ := finrank_adeleBdd_quotient hD
   have hran : LinearMap.range (lSpaceQuotientToAdeleBddQuotient hD) = B.map A.mkQ :=
     range_lSpaceQuotientToAdeleBddQuotient hD
-  have hℓ₁ : ell D₁ = finrank K ((LSpace D₁).comap (LSpace D₂).subtype) :=
-    (LinearEquiv.finrank_eq (Submodule.comapSubtypeEquivOfLe (lSpace_mono hD))).symm
-  have hdimL : ell D₂
-      = finrank K (LSpace D₂ ⧸ (LSpace D₁).comap (LSpace D₂).subtype) + ell D₁ := by
-    have h := Submodule.finrank_quotient_add_finrank (R := K)
-      ((LSpace D₁).comap (LSpace D₂).subtype)
-    rw [← hℓ₁] at h; exact h.symm
-  have hdimB : ell D₂ = finrank K (B.map A.mkQ : Submodule K (adeleBdd D₂ ⧸ A)) + ell D₁ := by
-    rw [← hran, LinearMap.finrank_range_of_inj
-      (lSpaceQuotientToAdeleBddQuotient_injective hD)]
-    exact hdimL
+  have hdimB : (ell D₂ : ℤ) - ell D₁ = (finrank K (B.map A.mkQ : Submodule K _) : ℤ) := by
+    rw [← hran, LinearMap.finrank_range_of_inj (lSpaceQuotientToAdeleBddQuotient_injective hD)]
+    exact ell_sub_ell_eq_finrank_quotient hD
   have e3 := Submodule.quotientQuotientEquivQuotient A B hAB
   have hfinB : Module.Finite K (adeleBdd D₂ ⧸ B) := Module.Finite.equiv e3
-  have hdim2 : finrank K (adeleBdd D₂ ⧸ A)
-      = finrank K (adeleBdd D₂ ⧸ B) + finrank K (B.map A.mkQ : Submodule K _) := by
-    have h := Submodule.finrank_quotient_add_finrank (R := K) (M := adeleBdd D₂ ⧸ A)
-      (B.map A.mkQ)
-    rw [LinearEquiv.finrank_eq e3] at h; omega
+  have hdim := Submodule.finrank_quotient_add_finrank (B.map A.mkQ)
+  rw [e3.finrank_eq] at hdim
   have e2 := LinearMap.quotientInfEquivSupQuotient (R := K)
     (adeleBdd D₂) (adeleBdd D₁ ⊔ globalSub K F)
   have hsup : adeleBdd D₂ ⊔ (adeleBdd D₁ ⊔ globalSub K F) = adeleBdd D₂ ⊔ globalSub K F := by
     rw [← sup_assoc, sup_eq_left.mpr (adeleBdd_mono hD)]
-  have hB' : (adeleBdd D₂).comap (adeleBdd D₂).subtype ⊓
-      (adeleBdd D₁ ⊔ globalSub K F).comap (adeleBdd D₂).subtype = B := by
-    rw [Submodule.comap_subtype_self, top_inf_eq]
-  let eL : (adeleBdd D₂ ⧸ B) ≃ₗ[K]
-      (adeleBdd D₂ ⧸ ((adeleBdd D₂).comap (adeleBdd D₂).subtype ⊓
-        (adeleBdd D₁ ⊔ globalSub K F).comap (adeleBdd D₂).subtype)) :=
-    Submodule.quotEquivOfEq _ _ hB'.symm
-  have hfin_iso : Module.Finite K (↥(adeleBdd D₂ ⊔ (adeleBdd D₁ ⊔ globalSub K F)) ⧸
-        (adeleBdd D₁ ⊔ globalSub K F).comap
-          (adeleBdd D₂ ⊔ (adeleBdd D₁ ⊔ globalSub K F)).subtype) :=
-    Module.Finite.equiv (eL.trans e2)
-  have hdim_iso : finrank K (↥(adeleBdd D₂ ⊔ (adeleBdd D₁ ⊔ globalSub K F)) ⧸
-        (adeleBdd D₁ ⊔ globalSub K F).comap
-          (adeleBdd D₂ ⊔ (adeleBdd D₁ ⊔ globalSub K F)).subtype)
-      = finrank K (adeleBdd D₂ ⧸ B) :=
-    (LinearEquiv.finrank_eq (eL.trans e2)).symm
-  have hcast : (finrank K (adeleBdd D₂ ⧸ A) : ℤ)
-      = (finrank K (adeleBdd D₂ ⧸ B) : ℤ) + ((ell D₂ : ℤ) - (ell D₁ : ℤ)) := by
-    have hb : (ell D₂ : ℤ)
-        = (finrank K (B.map A.mkQ : Submodule K (adeleBdd D₂ ⧸ A)) : ℤ) + (ell D₁ : ℤ) := by
-      exact_mod_cast hdimB
-    push_cast [hdim2]; linarith
-  have hgoal : (finrank K (adeleBdd D₂ ⧸ B) : ℤ)
-      = Divisor.degree D₂ - ↑(ell D₂) - (Divisor.degree D₁ - ↑(ell D₁)) := by
-    linarith [hdimA, hcast]
-  clear_value eL
-  exact hsup ▸ ⟨hfin_iso, by rw [hdim_iso]; exact hgoal⟩
+  rw [Submodule.comap_subtype_self, top_inf_eq] at e2
+  rw [← hsup]
+  refine ⟨Module.Finite.equiv e2, ?_⟩
+  rw [← e2.finrank_eq]
+  dsimp only [A, B] at hdim hdimB
+  omega
 
 section Index
 
@@ -902,19 +813,9 @@ private theorem adeleBddSup_eq_of_degree_sub_ell_eq {D₁ D₂ : Divisor K F} (h
   obtain ⟨hfin, hdim⟩ := finrank_adeleBddSup_quotient hD
   rw [heq, sub_self] at hdim
   refine le_antisymm ?_ (sup_le_sup_right (adeleBdd_mono hD) _)
-  have := hfin
-  have hd0 : finrank K (↥(adeleBdd D₂ ⊔ globalSub K F)
-      ⧸ (adeleBdd D₁ ⊔ globalSub K F).comap (adeleBdd D₂ ⊔ globalSub K F).subtype) = 0 := by
-    exact_mod_cast hdim
-  have hsub : Subsingleton (↥(adeleBdd D₂ ⊔ globalSub K F)
-      ⧸ (adeleBdd D₁ ⊔ globalSub K F).comap (adeleBdd D₂ ⊔ globalSub K F).subtype) :=
-    Module.finrank_zero_iff.mp hd0
-  have htop := Submodule.Quotient.subsingleton_iff.mp hsub
-  intro x hx
-  have hxc : (⟨x, hx⟩ : ↥(adeleBdd D₂ ⊔ globalSub K F)) ∈
-      (adeleBdd D₁ ⊔ globalSub K F).comap (adeleBdd D₂ ⊔ globalSub K F).subtype := by
-    rw [htop]; exact Submodule.mem_top
-  exact hxc
+  rw [← Submodule.comap_subtype_eq_top, ← Submodule.Quotient.subsingleton_iff,
+    ← Module.finrank_zero_iff (R := K)]
+  exact_mod_cast hdim
 
 end Index
 
@@ -985,38 +886,9 @@ public theorem _root_.AlgebraicCurve.indexOfSpecialty_eq_of_genusReached [IsCurv
     refine le_antisymm ?_ (adeleBdd_sup_globalSub_le_adeleSpace _)
     rw [adeleSpace_eq_of_genusReached h]
     exact sup_le_sup_right (adeleBdd_mono hD0D') _
-  have hABsub : adeleBdd D ⊔ globalSub K F ≤ adeleBdd (D ⊔ D₀) ⊔ globalSub K F :=
-    sup_le_sup_right (adeleBdd_mono hDD') _
-  have hBCsub : adeleBdd (D ⊔ D₀) ⊔ globalSub K F ≤ adeleSpace K F :=
-    adeleBdd_sup_globalSub_le_adeleSpace _
-  have hCB : (adeleBdd (D ⊔ D₀) ⊔ globalSub K F).comap (adeleSpace K F).subtype = ⊤ := by
-    rw [← hsa, Submodule.comap_subtype_self]
-  have hfinCB : Module.Finite K (adeleSpace K F ⧸
-      (adeleBdd (D ⊔ D₀) ⊔ globalSub K F).comap (adeleSpace K F).subtype) := by
-    rw [hCB]
-    have : Subsingleton (adeleSpace K F ⧸ (⊤ : Submodule K (adeleSpace K F))) :=
-      Submodule.Quotient.subsingleton_iff.mpr rfl
-    exact Module.Finite.of_finite
-  have hdimCB : finrank K (adeleSpace K F ⧸
-      (adeleBdd (D ⊔ D₀) ⊔ globalSub K F).comap (adeleSpace K F).subtype) = 0 := by
-    rw [hCB]
-    have : Subsingleton (adeleSpace K F ⧸ (⊤ : Submodule K (adeleSpace K F))) :=
-      Submodule.Quotient.subsingleton_iff.mpr rfl
-    exact Module.finrank_zero_of_subsingleton
-  obtain ⟨hfinBA, hdimBA⟩ := finrank_adeleBddSup_quotient (K := K) hDD'
-  have := hfinBA
-  obtain ⟨hfinCA, hdimCA⟩ := Submodule.finrank_quotient_chain
-    (A := adeleBdd D ⊔ globalSub K F) (B := adeleBdd (D ⊔ D₀) ⊔ globalSub K F)
-    (C := adeleSpace K F) hABsub hBCsub
-  have hieq : indexOfSpecialty D
-      = finrank K (adeleSpace K F ⧸
-        (adeleBdd D ⊔ globalSub K F).comap (adeleSpace K F).subtype) := by
-    rw [indexOfSpecialty_eq, adeleBddPrincipal_eq_comap]
-  rw [adeleBddPrincipal_eq_comap]
-  refine ⟨hfinCA, ?_⟩
-  rw [hieq]
-  push_cast [hdimCA, hdimCB]
-  linarith [hdimBA, heqD']
+  rw [indexOfSpecialty_eq, adeleBddPrincipal_eq_comap, hsa]
+  obtain ⟨hfin, hdim⟩ := finrank_adeleBddSup_quotient hDD'
+  exact ⟨hfin, by rw [hdim, heqD']; ring⟩
 
 /-- **The genus is the maximum of `deg D - ℓ(D) + 1`.** On a curve over `K` with a place, whose
 constants are `K` (`ConstantsAreBase K F`), if `deg D - ℓ(D)` attains its maximum `γ - 1` at `D₀`
@@ -1371,42 +1243,16 @@ private theorem indexOfSpecialty_sub_of_ge [IsCurveOver K F]
     Module.Finite K (adeleSpace K F ⧸ adeleBddPrincipal K F D) ∧
       (Divisor.degree D - ell D) - (Divisor.degree D₀ - ell D₀)
         = (indexOfSpecialty D₀ : ℤ) - (indexOfSpecialty D : ℤ) := by
-  have hABsub : adeleBdd D₀ ⊔ globalSub K F ≤ adeleBdd D ⊔ globalSub K F :=
-    sup_le_sup_right (adeleBdd_mono hD) _
-  have hBCsub : adeleBdd D ⊔ globalSub K F ≤ adeleSpace K F :=
-    adeleBdd_sup_globalSub_le_adeleSpace _
-  obtain ⟨hfinBA, hdimBA⟩ := finrank_adeleBddSup_quotient (K := K) hD
-  have := hfinBA
-  have hfinCA : Module.Finite K (adeleSpace K F ⧸
-      (adeleBdd D₀ ⊔ globalSub K F).comap (adeleSpace K F).subtype) := by
-    rw [← adeleBddPrincipal_eq_comap]; exact hfin
-  obtain ⟨hfinCB, hdimCB⟩ := Submodule.finrank_quotient_chain'
-    (A := adeleBdd D₀ ⊔ globalSub K F) (B := adeleBdd D ⊔ globalSub K F)
-    (C := adeleSpace K F) hABsub hBCsub
-  have hi0 : indexOfSpecialty D₀
-      = finrank K (adeleSpace K F ⧸
-        (adeleBdd D₀ ⊔ globalSub K F).comap (adeleSpace K F).subtype) := by
-    rw [indexOfSpecialty_eq, adeleBddPrincipal_eq_comap]
-  have hiD : indexOfSpecialty D
-      = finrank K (adeleSpace K F ⧸
-        (adeleBdd D ⊔ globalSub K F).comap (adeleSpace K F).subtype) := by
-    rw [indexOfSpecialty_eq, adeleBddPrincipal_eq_comap]
-  have := hfinCB
+  have hfinD : Module.Finite K (adeleSpace K F ⧸ adeleBddPrincipal K F D) :=
+    Module.Finite.of_surjective _ (Submodule.factor_surjective (adeleBddPrincipal_mono hD))
+  refine ⟨hfinD, ?_⟩
+  rw [indexOfSpecialty_eq, indexOfSpecialty_eq, adeleBddPrincipal_eq_comap,
+    adeleBddPrincipal_eq_comap]
+  rw [adeleBddPrincipal_eq_comap] at hfinD
+  obtain ⟨hfinBA, hdimBA⟩ := finrank_adeleBddSup_quotient hD
   obtain ⟨_, hdimCA⟩ := Submodule.finrank_quotient_chain
-    (A := adeleBdd D₀ ⊔ globalSub K F) (B := adeleBdd D ⊔ globalSub K F)
-    (C := adeleSpace K F) hABsub hBCsub
-  refine ⟨?_, ?_⟩
-  · rw [show adeleBddPrincipal K F D
-        = (adeleBdd D ⊔ globalSub K F).comap (adeleSpace K F).subtype
-      from adeleBddPrincipal_eq_comap D]
-    exact hfinCB
-  · have hcast : (indexOfSpecialty D₀ : ℤ)
-        = (indexOfSpecialty D : ℤ)
-          + (finrank K (↥(adeleBdd D ⊔ globalSub K F)
-              ⧸ (adeleBdd D₀ ⊔ globalSub K F).comap
-                (adeleBdd D ⊔ globalSub K F).subtype) : ℤ) := by
-      rw [hiD, hi0]; exact_mod_cast hdimCA
-    linarith [hdimBA, hcast]
+    (sup_le_sup_right (adeleBdd_mono hD) (globalSub K F)) (adeleBdd_sup_globalSub_le_adeleSpace D)
+  rw [hdimCA, Nat.cast_add, add_sub_cancel_left, hdimBA]
 
 private theorem degreeSub_ell_le_of_indexFinite [IsCurveOver K F]
     [FiniteDimensional K (LSpace (0 : Divisor K F))]
