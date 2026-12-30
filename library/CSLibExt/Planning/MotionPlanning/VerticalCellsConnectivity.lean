@@ -67,34 +67,6 @@ theorem TrapDecomp.incidenceGraph_not_adj_inr_inr {F : Set plane} (D : TrapDecom
     (j j' : Fin D.k) : ¬ D.incidenceGraph.Adj (.inr j) (.inr j') :=
   fun h => h
 
-/-- Points of a convex set are joined in any larger set, via the segment. -/
-private theorem joinedIn_of_convex_subset {s t : Set plane} (hconv : Convex ℝ s)
-    (hsub : s ⊆ t) {p q : plane} (hp : p ∈ s) (hq : q ∈ s) : JoinedIn t p q := by
-  have hseg : segment ℝ p q ⊆ s := hconv.segment_subset hp hq
-  have hconn : IsPathConnected (segment ℝ p q) :=
-    (convex_segment p q).isPathConnected ⟨p, left_mem_segment ℝ p q⟩
-  exact (hconn.joinedIn p (left_mem_segment ℝ p q) q
-    (right_mem_segment ℝ p q)).mono (hseg.trans hsub)
-
-/-- The segment from a point of an open convex set to a point of its closure lies
-in the set except possibly at the far endpoint. -/
-private theorem segment_subset_union_of_mem_closure {s : Set plane} (hconv : Convex ℝ s)
-    (ho : IsOpen s) {x y : plane} (hx : x ∈ s) (hy : y ∈ closure s) :
-    segment ℝ x y ⊆ s ∪ {y} := by
-  have hinter : interior s = s := ho.interior_eq
-  have hx' : x ∈ interior s := by rwa [hinter]
-  rw [segment_subset_iff]
-  intro a b ha hb hab
-  by_cases ha0 : a = 0
-  · subst ha0
-    have hb1 : b = 1 := by linarith
-    subst hb1
-    exact Or.inr (by simp)
-  · have ha' : 0 < a := lt_of_le_of_ne ha (fun h => ha0 h.symm)
-    have hmem := hconv.combo_interior_closure_mem_interior hx' hy ha' hb hab
-    rw [hinter] at hmem
-    exact Or.inl hmem
-
 /-- A trapezoid point and a wall point of incident cells are joined in `F`: the
 segment to a wall point stays in the trap carrier (open convex, wall in its
 closure) except at its endpoint, which lies in the wall carrier. -/
@@ -103,25 +75,16 @@ theorem joinedIn_of_trap_wall {F : Set plane} (D : TrapDecomp F)
     (hadj : (D.trap i).HasOnRight (D.wall j) ∨ (D.trap i).HasOnLeft (D.wall j))
     {p q : plane} (hp : p ∈ (D.trap i).carrier) (hq : q ∈ (D.wall j).carrier) :
     JoinedIn F p q := by
-  obtain ⟨r, hr⟩ := (D.wall j).carrier_nonempty
-  have hsub_trap : (D.trap i).carrier ⊆ F := D.trap_carrier_subset i
-  have hsub_wall : (D.wall j).carrier ⊆ F := D.wall_carrier_subset j
   have hclo : (D.wall j).carrier ⊆ closure (D.trap i).carrier := by
     cases hadj with
     | inl hR => exact D.wall_subset_closure_of_hasOnRight hR
     | inr hL => exact D.wall_subset_closure_of_hasOnLeft hL
-  have hseg : segment ℝ p r ⊆ F :=
-    (segment_subset_union_of_mem_closure (D.trap i).convex_carrier
-      (D.trap i).isOpen_carrier hp (hclo hr)).trans
-      (Set.union_subset hsub_trap (Set.singleton_subset_iff.mpr (hsub_wall hr)))
-  have hconn : IsPathConnected (segment ℝ p r) :=
-    (convex_segment p r).isPathConnected ⟨p, left_mem_segment ℝ p r⟩
-  have hpr : JoinedIn F p r :=
-    (hconn.joinedIn p (left_mem_segment ℝ p r) r
-      (right_mem_segment ℝ p r)).mono hseg
-  have hrq : JoinedIn F r q :=
-    joinedIn_of_convex_subset (D.wall j).convex_carrier hsub_wall hr hq
-  exact hpr.trans hrq
+  apply JoinedIn.of_segment_subset
+  rw [← openSegment_subset_iff_segment_subset (D.trap_carrier_subset i hp)
+    (D.wall_carrier_subset j hq)]
+  have hp' : p ∈ interior (D.trap i).carrier := by rwa [(D.trap i).isOpen_carrier.interior_eq]
+  have hseg := (D.trap i).convex_carrier.openSegment_interior_closure_subset_interior hp' (hclo hq)
+  exact hseg.trans (interior_subset.trans (D.trap_carrier_subset i))
 
 /-- Points in adjacent cells are joined in `F`. Only the openness of the trap
 carrier is used; openness of `F` is not needed for this direction. -/
@@ -152,13 +115,11 @@ theorem TrapDecomp.carrier_subset {F : Set plane} (D : TrapDecomp F) (c : D.Cell
 theorem joinedIn_of_same_cell {F : Set plane} (D : TrapDecomp F)
     {c : D.Cell} {p q : plane} (hp : p ∈ D.carrier c) (hq : q ∈ D.carrier c) :
     JoinedIn F p q := by
-  cases c with
-  | inl i =>
-    exact joinedIn_of_convex_subset (D.trap i).convex_carrier
-      (D.trap_carrier_subset i) hp hq
-  | inr j =>
-    exact joinedIn_of_convex_subset (D.wall j).convex_carrier
-      (D.wall_carrier_subset j) hp hq
+  have hconv : Convex ℝ (D.carrier c) := by
+    cases c with
+    | inl i => exact (D.trap i).convex_carrier
+    | inr j => exact (D.wall j).convex_carrier
+  exact JoinedIn.of_segment_subset ((hconv.segment_subset hp hq).trans (D.carrier_subset c))
 
 /-- Points in reachable cells are joined in `F`, by induction on the walk.
 Openness of `F` is not needed for this direction. -/
@@ -316,62 +277,20 @@ theorem TrapDecomp.reachable_of_joinedIn {F : Set plane} (D : TrapDecomp F) (hF 
     {qI qG : plane} {cI cG : D.Cell}
     (hcI : qI ∈ D.carrier cI) (hcG : qG ∈ D.carrier cG)
     (h : JoinedIn F qI qG) : D.incidenceGraph.Reachable cI cG := by
-  have hG : qG ∈ F := D.carrier_subset _ hcG
-  have hS_open : IsOpen (D.reachUnion cI) := D.isOpen_reachUnion hF cI
-  have hqI_mem : qI ∈ D.reachUnion cI :=
-    D.mem_reachUnion cI cI (SimpleGraph.Reachable.refl _) hcI
-  have hqG_mem : qG ∈ D.reachUnion cI := by
-    by_contra hcon
-    obtain ⟨γ, hγF⟩ := h
-    have hA_open : IsOpen (⇑γ ⁻¹' D.reachUnion cI) := hS_open.preimage γ.continuous
-    have hB_open : IsOpen (⇑γ ⁻¹' (F \ D.reachUnion cI)) := by
-      rw [isOpen_iff_mem_nhds]
-      intro t ht
-      simp only [Set.mem_preimage] at ht
-      obtain ⟨U, hUmem, hUsub⟩ := D.exists_nhds_inter_subset_diff hF cI (γ t) ht
-      have hcont : ContinuousAt ⇑γ t := γ.continuous.continuousAt
-      have hpremem : ⇑γ ⁻¹' U ∈ 𝓝 t := hcont.preimage_mem_nhds hUmem
-      have hsub : ⇑γ ⁻¹' U ⊆ ⇑γ ⁻¹' (F \ D.reachUnion cI) := by
-        intro s hs
-        simp only [Set.mem_preimage] at hs ⊢
-        exact hUsub ⟨hs, hγF s⟩
-      exact Filter.mem_of_superset hpremem hsub
-    have hdisjS : Disjoint (D.reachUnion cI) (F \ D.reachUnion cI) := by
-      rw [Set.disjoint_left]
-      intro a ha1 ha2
-      exact ha2.2 ha1
-    have hdisj : Disjoint (⇑γ ⁻¹' D.reachUnion cI) (⇑γ ⁻¹' (F \ D.reachUnion cI)) :=
-      Disjoint.preimage _ hdisjS
-    have hcover : Set.univ ⊆ (⇑γ ⁻¹' D.reachUnion cI) ∪ (⇑γ ⁻¹' (F \ D.reachUnion cI)) := by
-      intro t _
-      simp only [Set.mem_union, Set.mem_preimage]
-      by_cases hmem : γ t ∈ D.reachUnion cI
-      · exact Or.inl hmem
-      · exact Or.inr ⟨hγF t, hmem⟩
-    have hpre : IsPreconnected (Set.univ : Set unitInterval) := isPreconnected_univ
-    have hsub :=
-      IsPreconnected.subset_or_subset hA_open hB_open hdisj hcover hpre
-    have h0A : (0 : unitInterval) ∈ ⇑γ ⁻¹' D.reachUnion cI := by
-      simp only [Set.mem_preimage]
-      rw [γ.source]
-      exact hqI_mem
-    have h1B : (1 : unitInterval) ∈ ⇑γ ⁻¹' (F \ D.reachUnion cI) := by
-      simp only [Set.mem_preimage]
-      rw [γ.target]
-      exact ⟨hG, hcon⟩
-    cases hsub with
-    | inl hsubA =>
-      have h1A : (1 : unitInterval) ∈ ⇑γ ⁻¹' D.reachUnion cI :=
-        hsubA (Set.mem_univ _)
-      exact (Set.disjoint_left.mp hdisj h1A h1B).elim
-    | inr hsubB =>
-      have h0B : (0 : unitInterval) ∈ ⇑γ ⁻¹' (F \ D.reachUnion cI) :=
-        hsubB (Set.mem_univ _)
-      exact (Set.disjoint_left.mp hdisj h0A h0B).elim
-  obtain ⟨c, hreach, hqc⟩ := hqG_mem
-  have heq : c = cG := D.eq_of_mem_carrier hG hqc hcG
-  subst heq
-  exact hreach
+  obtain ⟨γ, hγF⟩ := h
+  have hopen : IsOpen (F \ D.reachUnion cI) := by
+    rw [isOpen_iff_mem_nhds]
+    intro p hp
+    obtain ⟨U, hU, hsub⟩ := D.exists_nhds_inter_subset_diff hF cI p hp
+    exact Filter.mem_of_superset (Filter.inter_mem hU (hF.mem_nhds hp.1)) hsub
+  have hcover : Set.range γ ⊆ D.reachUnion cI ∪ (F \ D.reachUnion cI) := by
+    rw [Set.union_sdiff_cancel (D.reachUnion_subset cI)]
+    exact Set.range_subset_iff.mpr hγF
+  have hsub := (isPreconnected_range γ.continuous).subset_left_of_subset_union
+    (D.isOpen_reachUnion hF cI) hopen Set.disjoint_sdiff_right hcover
+    ⟨qI, γ.source_mem_range, D.mem_reachUnion cI cI (.refl _) hcI⟩
+  obtain ⟨c, hreach, hqc⟩ := hsub γ.target_mem_range
+  exact D.eq_of_mem_carrier (D.carrier_subset cG hcG) hqc hcG ▸ hreach
 
 /-- Pointwise equivalence between graph reachability and path connectivity.
 LaValle, Planning Algorithms, Sec. 6.2.2. -/
