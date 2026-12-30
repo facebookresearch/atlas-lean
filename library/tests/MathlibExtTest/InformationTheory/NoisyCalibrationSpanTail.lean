@@ -19,5 +19,5 @@ example : let T := fun k : ℝ =>
       ∫ u in max (-1:ℝ) (-1-1/k)..max (-1) (min 1 (-1+1/k)),1-|u|
     (∫ t in (4:ℝ)..8,T t)=1/16 := by
   intro T
-  have z := ((noisy_calibration_span_tail 1 (by norm_num)).2.1 rfl 4 (by norm_num)).2
+  have z := ((noisy_calibration_span_tail 1).2.1 rfl 4 (by norm_num)).2
   convert z using 1 <;> norm_num [T]

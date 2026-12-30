@@ -28,21 +28,18 @@ namespace MathlibExt.Geometry.Convex
 
 open Metric NormedSpace
 
-/-- **Extending norm bounds from a spherical net.** Let $k \ge 1$ and let $p$ be any
-norm on $\mathbb R^k$. Suppose $0 < \delta < 1$, $M > 0$ and $\gamma > 0$. Let $N$ be
-a finite subset of the Euclidean unit sphere such that every unit vector lies at
-Euclidean distance at most $\delta$ from some point of $N$. If
-$M(1-\gamma) \le p(\psi) \le M(1+\gamma)$ for every $\psi \in N$, then every
-Euclidean unit vector $\theta$ satisfies
+/-- **Extending seminorm bounds from a spherical net.** Let $k \in \mathbb{N}$ and let $p$ be a
+seminorm on $\mathbb R^k$. Suppose $0 < \delta < 1$ and $M, \gamma \in \mathbb{R}$. Let $N$ be
+a finite subset of $\mathbb R^k$ such that every Euclidean unit vector lies at Euclidean distance
+at most $\delta$ from some point of $N$. If $M(1-\gamma) \le p(\psi) \le M(1+\gamma)$ for
+every $\psi \in N$, then every Euclidean unit vector $\theta$ satisfies
 $$
 \frac{M(1-\gamma-2\delta)}{1-\delta} \le p(\theta) \le \frac{M(1+\gamma)}{1-\delta}.
 $$
 
-The norm is represented by a seminorm vanishing only at zero. Definiteness and
-the positivity of $M$ and $\gamma$ specify the setting of the estimate. Only the
-seminorm properties and the two bounds at the centers are needed from these data.
-The coverage condition suffices without using the unit lengths of the centers,
-and $\theta$ witnesses that the sphere is nonempty independently of $k \ge 1$.
+Ball states this for a norm on $\mathbb{R}^k$ ($k \ge 1$), $M, \gamma > 0$, and $N$ on the unit
+sphere; the proof here needs only the seminorm properties and the bounds on $N$ (and $\theta$
+witnesses nonemptiness of the sphere without $k \ge 1$).
 
 Source: [Keith Ball, *An Elementary Introduction to Modern Convex Geometry*
 (Lecture 9, Lemma 9.2 and proof, p. 49)][ball1997elementary] (not read; unverified).
@@ -50,10 +47,10 @@ Source: [Keith Ball, *An Elementary Introduction to Modern Convex Geometry*
 Source: [The mathlib Community, *Mathlib* (v4.36.0, continuity of the identity,
 `LinearMap.continuous_of_finiteDimensional`, Mathlib/Topology/Algebra/Module/FiniteDimension.lean,
 lines 287–289)][mathlib4v436] (not read; unverified). -/
-theorem norm_bounds_of_spherical_net {k : ℕ} (_hk : 1 ≤ k)
-    (p : Seminorm ℝ (EuclideanSpace ℝ (Fin k))) (_hdef : ∀ x, p x = 0 → x = 0)
-    {δ M γ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1) (_hM : 0 < M) (_hγ : 0 < γ)
-    (N : Finset (EuclideanSpace ℝ (Fin k))) (_hunit : ∀ ψ ∈ N, ‖ψ‖ = 1)
+theorem norm_bounds_of_spherical_net {k : ℕ}
+    (p : Seminorm ℝ (EuclideanSpace ℝ (Fin k)))
+    {δ M γ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1)
+    (N : Finset (EuclideanSpace ℝ (Fin k)))
     (hnet : ∀ x, ‖x‖ = 1 → ∃ ψ ∈ N, dist x ψ ≤ δ)
     (hbounds : ∀ ψ ∈ N, M * (1 - γ) ≤ p ψ ∧ p ψ ≤ M * (1 + γ))
     (θ : EuclideanSpace ℝ (Fin k)) (hθ : ‖θ‖ = 1) :

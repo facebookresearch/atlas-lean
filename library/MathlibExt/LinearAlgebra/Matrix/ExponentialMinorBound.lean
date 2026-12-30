@@ -24,19 +24,17 @@ open MathlibExt.LinearAlgebra.Matrix.HadamardDeterminant
 
 namespace Matrix
 
-/-- Let $A$ be an integer matrix with $m$ rows and $r\ge 1$ columns. If $c$ is the sum of the
-absolute values of all entries of $A$, then every minor of order $0\le k\le\min(m,r)$ has
-absolute value at most $\exp(c/e)$, where $e=\exp(1)$. The row and column selections are strictly
-increasing. Empty sums are zero and the empty determinant is one.
-
-The size bound `_hk` follows from the selections. The argument also works for zero columns,
-so it does not use the lower bound `_hr` on the number of columns.
+/-- Let $A$ be an integer matrix with $m$ rows and $r$ columns. If $c$ is the sum of the
+absolute values of all entries of $A$, then every minor of order $k$ given by strictly increasing
+row and column selections (which forces $k \le \min(m, r)$) has absolute value at most
+$\exp(c/e)$, where $e=\exp(1)$. Empty sums are zero and the empty determinant is one (including
+when $r = 0$, extending the cited lemma's $r \ge 1$).
 
 Source: [Artur Jeż, *Recompression: a simple and powerful technique for word equations*
 (arXiv:1203.3705v3, Section 8, proof of Lemma 36, determinant estimate for square submatrices of
 the coefficient matrix)][jez2014recompressionv3] (not read; unverified). -/
-lemma abs_det_submatrix_le_exp_sum_abs {m r : ℕ} (_hr : 1 ≤ r) (A : Matrix (Fin m) (Fin r) ℤ)
-    {k : ℕ} (_hk : k ≤ min m r) {row : Fin k → Fin m} {col : Fin k → Fin r}
+lemma abs_det_submatrix_le_exp_sum_abs {m r : ℕ} (A : Matrix (Fin m) (Fin r) ℤ)
+    {k : ℕ} {row : Fin k → Fin m} {col : Fin k → Fin r}
     (hrow : StrictMono row) (hcol : StrictMono col) :
     |((A.submatrix row col).det : ℝ)| ≤ exp ((∑ i, ∑ j, |(A i j : ℝ)|) / exp 1) := by
   rw [← Complex.norm_intCast, ← show ((A.map (Int.castRingHom ℂ)).submatrix row col).det =

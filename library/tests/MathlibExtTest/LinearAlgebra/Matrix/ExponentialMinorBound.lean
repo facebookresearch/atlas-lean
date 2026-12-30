@@ -23,14 +23,14 @@ example (A : Matrix (Fin 0) (Fin 1) ℤ) :
     |((A.submatrix id Fin.succ).det : ℝ)| ≤ exp (0 / exp 1) := by
   refine ⟨det_fin_zero, ?_⟩
   simpa only [Finset.univ_eq_empty, Finset.sum_empty] using
-    abs_det_submatrix_le_exp_sum_abs (by decide) A (k := 0) (by decide) strictMono_id
+    abs_det_submatrix_le_exp_sum_abs A (k := 0) strictMono_id
       Fin.strictMono_succ
 
 /-- Skip the middle row and column: the determinant is $-4$, but the sum counts all entries. -/
 example : (4 : ℝ) ≤ exp (10 / exp 1) := by
   let A : Matrix (Fin 3) (Fin 3) ℤ := !![1, 0, -2; 0, -3, 0; 0, 0, -4]
   let f := (1 : Fin 3).succAbove
-  have h := abs_det_submatrix_le_exp_sum_abs (by decide) A (k := 2) (by decide)
+  have h := abs_det_submatrix_le_exp_sum_abs A (k := 2)
     (Fin.strictMono_succAbove 1) (Fin.strictMono_succAbove 1)
   have hd : (A.submatrix f f).det = -4 := by rw [det_fin_two]; decide
   rw [hd] at h

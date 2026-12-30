@@ -23,8 +23,7 @@ example : ∀ᵐ x : E ∂volume,
       (closedBall 0 1).indicator (fun _ => (1 : ℝ)) x -
         (closedBall 0 2).indicator (fun _ => (1 : ℝ)) x := by
   simpa using signed_radial_shells_ae_eq_sum_sub_closedBall (d := 2) (n := 1)
-    le_rfl le_rfl (fun _ => 1) (fun _ => 2) (fun _ => -1) (by simp) (by norm_num)
-    (by simp) (fun i j h => (h (Subsingleton.elim i j)).elim)
+    (fun _ => 1) (fun _ => 2) (fun _ => -1) (by simp) (by norm_num)
 
 /-- At the inner radius the shell contains the point but the ball difference is zero. -/
 example :

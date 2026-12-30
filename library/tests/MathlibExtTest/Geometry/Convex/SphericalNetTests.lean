@@ -45,9 +45,8 @@ example :
       simp [e, EuclideanSpace.single, hn]
   have estimate (δ : ℝ) (hδ : 0 < δ) (hδ₁ : δ < 1)
       (x : EuclideanSpace ℝ (Fin 1)) (hx : ‖x‖ = 1) :=
-    norm_bounds_of_spherical_net (k := 1) (by decide) (normSeminorm ℝ _)
-      (fun _ h => norm_eq_zero.mp h) hδ hδ₁ (M := 1) (γ := 1 / 4) (by norm_num)
-      (by norm_num) N hunit (fun y hy => ⟨y, hmem y hy, by simpa using hδ.le⟩)
+    norm_bounds_of_spherical_net (k := 1) (normSeminorm ℝ _)
+      hδ hδ₁ (M := 1) (γ := 1 / 4) N (fun y hy => ⟨y, hmem y hy, by simpa using hδ.le⟩)
       (fun y hy => by rw [coe_normSeminorm, hunit y hy]; norm_num) x hx
   constructor
   · convert estimate (1 / 4) (by norm_num) (by norm_num) e he using 2 <;> norm_num

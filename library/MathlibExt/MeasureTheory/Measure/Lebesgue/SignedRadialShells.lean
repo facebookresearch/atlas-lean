@@ -17,23 +17,21 @@ open Metric
 
 namespace MeasureTheory
 
-/-- **Signed radial shell sums as differences of ball indicators.** In Euclidean dimension
-$d \ge 2$, take $n \ge 1$ pairwise disjoint closed intervals $[a_i,b_i]$ with
-$0 < a_i < b_i$ and signs $s_i \in \{-1,1\}$. For Lebesgue-almost every $x$, the signed sum
-of the indicators of $a_i \le \|x\|_2 \le b_i$ equals the sum with the same signs of the
-outer closed ball indicators minus the inner closed ball indicators, all centered at zero.
-The inner spheres are the exceptional boundaries. The dimension and count bounds,
-disjointness and sign restrictions specify the family of shells but are not needed for
-the termwise identity almost everywhere.
+/-- **Signed radial shell sums as differences of ball indicators.** In any Euclidean dimension
+$d \in \mathbb{N}$, take $n \in \mathbb{N}$ closed intervals $[a_i,b_i]$ with
+$0 < a_i < b_i$ and real weights $s_i \in \mathbb{R}$. For Lebesgue-almost every $x$, the
+weighted sum of the indicators of $a_i \le \|x\|_2 \le b_i$ equals the sum with the same
+weights of the outer closed ball indicators minus the inner closed ball indicators, all centered
+at zero. The inner spheres are the exceptional boundaries. The source uses $d \ge 2$, $n \ge 1$,
+pairwise disjoint shells, and signs $s_i \in \{-1, 1\}$; the termwise almost-everywhere
+identity holds without those restrictions.
 
 Source: I. Safran and O. Shamir, Depth-width tradeoffs in approximating natural functions with
 neural networks, Proceedings of the 34th International Conference on Machine Learning (ICML 2017),
 PMLR 70, 2979–2987, https://proceedings.mlr.press/v70/safran17a.html, Section 3, proof of
 Theorem 1, signed-shell decomposition following equation (4) (not read; unverified). -/
-public theorem signed_radial_shells_ae_eq_sum_sub_closedBall {d n : ℕ} (_hd : 2 ≤ d) (_hn : 1 ≤ n)
-    (a b s : Fin n → ℝ) (ha : ∀ i, 0 < a i) (hab : ∀ i, a i < b i)
-    (_sign : ∀ i, s i = 1 ∨ s i = -1)
-    (_sep : Pairwise fun i j => Disjoint (Set.Icc (a i) (b i)) (Set.Icc (a j) (b j))) :
+public theorem signed_radial_shells_ae_eq_sum_sub_closedBall {d n : ℕ}
+    (a b s : Fin n → ℝ) (ha : ∀ i, 0 < a i) (hab : ∀ i, a i < b i) :
     ∀ᵐ x : EuclideanSpace ℝ (Fin d) ∂volume,
       (∑ i, s i * (Set.Icc (a i) (b i)).indicator (fun _ => (1 : ℝ)) ‖x‖) =
         ∑ i, s i * ((closedBall 0 (b i)).indicator (fun _ => (1 : ℝ)) x -

@@ -15,7 +15,8 @@ namespace InformationTheory
 open Real MeasureTheory Set
 
 /-- **Inverse calibration has different overload tails at an interior pole and a support edge.**
-Two timing anchors have true separation $s>0$ in units of the jitter width. Independent
+Two timing anchors have real separation $s \in \mathbb{R}$ in units of the jitter width (for
+$s \le 0$ the three regime preconditions are vacuous; the physical model takes $s > 0$). Independent
 unit-uniform errors give the signed span triangular noise on $[-1,1]$. A reciprocal-gain
 readout overloads at threshold $k$ when the observed span magnitude is below $1/k$.
 For $s<1$ and large enough $k$ the overload probability is exactly $2(1-s)/k$. At $s=1$
@@ -28,7 +29,7 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, Exercise III.20, p. 334 (independent uniform readings).
 Proved here: the reciprocal-span overload probabilities and exact clipping increments.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem noisy_calibration_span_tail (s : ℝ) (_sp : 0 < s) :
+public theorem noisy_calibration_span_tail (s : ℝ) :
     let lo := fun e => max (-1) (-s-e); let hi := fun e => max (-1) (min 1 (-s+e))
     let T := fun k : ℝ => ∫ u in lo (1/k)..hi (1/k),1-|u|
     let inc := fun k : ℝ => ∫ t in k..2*k,T t
