@@ -6,7 +6,11 @@
 
 - [Projection-body volume from facet vectors](projection-body-volume-from-facet-vectors.md)
 
-- [Projection volume of the coordinate simplex](projection-volume-of-the-coordinate-simplex.md)
+- [Facets of the coordinate simplex](coordinate-simplex-facets.md)
+
+- [Outward area vectors of the coordinate simplex](coordinate-simplex-area-vectors.md)
+
+- [Projection volume of the coordinate simplex](coordinate-simplex-projection-ratio.md)
 
 - [Projection volume of the product of two ten-simplices](product-of-two-simplices.md)
 
