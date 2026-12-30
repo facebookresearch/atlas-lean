@@ -19,5 +19,7 @@ The guarded, two-variable guarded and fluted fragments of first-order logic and 
 - [Periodic tiling and failure to tile are recursively inseparable](periodic-tiling-and-failure-to-tile-are-inseparable.md)
 - [A domino criterion for conservative reduction classes](domino-criterion-for-conservative-reductions.md)
 - [Guarded tile constraints for a sentence characterizing grids](guarded-tile-constraints-for-grids.md)
+- [Periodic tilings on every common multiple torus](periodic-tilings-on-every-common-multiple-torus.md)
+- [Guarded labels on the endpoints of grid edges](guarded-labels-on-the-endpoints-of-grid-edges.md)
 - [Three guarded variables and one functional relation characterize grids](three-guarded-variables-characterize-grids.md)
 - [Grid tilings from square completion](grid-tilings-from-square-completion.md)

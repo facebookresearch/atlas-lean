@@ -27,10 +27,14 @@ Here $\chi_{\mathcal C}$ requires at most one tile label per element. Each $F$-e
 ## Proof depends on
 
 - [Domino systems on square tori](../../../modal-logic/undecidable-modal-logics/elementary-modal-logics/square-torus-domino-tiling.md)
+- [Periodic tilings on every common multiple torus](periodic-tilings-on-every-common-multiple-torus.md)
+- [Guarded labels on the endpoints of grid edges](guarded-labels-on-the-endpoints-of-grid-edges.md)
+- [Grid tilings from square completion](grid-tilings-from-square-completion.md), only the pullback assertion for a given grid map, applied on the set of edge endpoints.
+- A positive common multiple of two positive integers is given by their product. Interpreting fresh unary symbols leaves satisfaction of sentences in the old signature unchanged.
 
 ## Expansion
 
-The remaining prerequisites are the descent of a periodic tiling to every square torus whose side is divisible by both periods, and the transfer of edge-compatible labels along a grid homomorphism.
+Check the two-name block convention against the source. Use the product of the periods in the torus hypothesis. In the reverse direction restrict to the endpoints of edges before pulling back the labels: every grid image point has an outgoing horizontal edge, even when the grid map identifies points. No square completion assumption on the whole model is needed.
 
 ## Sources
 
