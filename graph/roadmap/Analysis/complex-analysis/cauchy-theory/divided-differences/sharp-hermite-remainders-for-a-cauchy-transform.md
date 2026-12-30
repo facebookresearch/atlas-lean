@@ -30,8 +30,14 @@ The lower bound is attained exactly by $M\delta_b$ and the upper bound exactly b
 
 ## Proof depends on
 
-- [Joint continuity of the divided difference](continuous-on-uncurry-dslope.md)
-- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
+- [Exact Newton remainder of $1/(t-z)$ at m complex nodes](newton-remainder-of-the-cauchy-kernel.md), integrated against $\mu$, for $F=P+\omega_mH$ off $[a,b]$.
+- [For a finite measure on a compact real interval and a bounded measurable weight, the integrals of the weight against $(t-z)^{-k}$ are holomorphic off the interval](holomorphy-of-cauchy-type-integrals-of-a-finite-measure-on-an-interval.md), with the weight $1$ and with the weight equal to $1/\omega_m$ on $[a,b]$ and $0$ elsewhere (a bounded Borel function, as the nodes lie off $[a,b]$), for holomorphy of $F$ and $H$ off $[a,b]$.
+- [Hermite interpolation at complex nodes with repetitions: exactly one polynomial of degree less than m matches a function holomorphic near the nodes](hermite-interpolation-at-repeated-complex-nodes.md), to identify $P$ as the Hermite interpolant: $F-P=\omega_mH$ vanishes to order at least $k_c$ at each node $c$.
+- [Product rule for holomorphic functions](../../../calculus-in-normed-spaces/frechet-derivatives/product-rule-holomorphic.md), for the derivatives of $\omega_mH$ at the nodes.
+- [Newton form and symmetry of Hermite interpolation at complex nodes with repetitions](newton-form-of-hermite-interpolation-at-repeated-complex-nodes.md), for the divided differences as the Newton coefficients and their symmetry.
+- [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md), for the two bounds.
+- [Integral of a nonnegative integrable function](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/of-real-integral-eq-lintegral-of-real.md) and [A nonnegative function with integral zero vanishes almost everywhere](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md), for the equality cases.
+- [Point mass on a measurable set](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md), for the extremal measures $M\delta_a$ and $M\delta_b$.
 
 ## Related topics
 
@@ -39,12 +45,7 @@ The lower bound is attained exactly by $M\delta_b$ and the upper bound exactly b
 
 ## Expansion
 
-A good expansion links:
-
-- Existence and uniqueness of the Hermite interpolant of degree less than $m$ at complex, possibly repeated nodes, for a function holomorphic near the nodes (no page yet); [Hermite interpolant in Lagrange form](../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/eval-hermite-interpolant.md) covers first-derivative data at distinct nodes.
-- Confluent divided differences at complex, possibly repeated nodes, and their symmetry in the nodes (no page yet), extending [Divided differences](../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/divided-differences.md) and [The divided difference is symmetric](dslope-comm.md).
-- Holomorphy off $[a,b]$ of the Cauchy transform of a finite measure on $[a,b]$, and of $z\mapsto\int g\,d\mu/(t-z)$ for bounded continuous $g$ (no page yet); [Cauchy-type integral of a continuous density](../winding-numbers-of-closed-piecewise-c1-paths/cauchy-type-integral-of-a-continuous-density.md) is the contour version.
-- The exact Newton-form remainder of $1/(t-z)$ at the nodes, $\frac{1}{t-z}=\sum_{j=1}^m\frac{\omega_{j-1}(z)}{\omega_j(t)}+\frac{\omega_m(z)}{(t-z)\omega_m(t)}$ (no page yet), with [Newton form of the interpolating polynomial](../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/newton-form-of-the-interpolating-polynomial.md).
+- Settle the four lemma pages linked first under `## Proof depends on`; they are own results whose derivations are given with the change that adds them.
 
 ## Sources
 
