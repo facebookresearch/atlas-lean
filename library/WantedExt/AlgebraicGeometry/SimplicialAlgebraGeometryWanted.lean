@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry
+public import MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry.ReplacementFunctor
 
 /-!
 # Wanted simplicial-algebra model adapters
@@ -26,10 +26,6 @@ arXiv:1111.3209v4, conventions.
 open MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry
 
 universe u
-
-/-- Choose the standard actual algebra replacement with augmentation. -/
-def_wanted simplicial_algebra_replacement_functor (k : Type u) [CommRing k] :
-  AlgebraReplacementFunctor k
 
 /-- Establish the derived-prestack conditions for the actual affine mapping functor. -/
 def_wanted derived_affine_prestack (k : Type u) [CommRing k]
