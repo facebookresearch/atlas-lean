@@ -907,42 +907,8 @@ noncomputable def wallList (W : Workspace) : List VSeg :=
 theorem mem_vertexWalls {W : Workspace} {v : plane} {s : VSeg} :
     s ∈ vertexWalls W v ↔ (∃ h : UpFree W v, s = upExt W v h) ∨
       (∃ h : DownFree W v, s = downExt W v h) := by
-  classical
-  simp only [vertexWalls]
-  by_cases hu : UpFree W v <;> by_cases hd : DownFree W v
-  · rw [dite_eq_left hu, dite_eq_left hd]
-    simp only [List.mem_append, List.mem_singleton]
-    constructor
-    · rintro (rfl | rfl)
-      · exact Or.inl ⟨hu, rfl⟩
-      · exact Or.inr ⟨hd, rfl⟩
-    · rintro (⟨_, rfl⟩ | ⟨_, rfl⟩)
-      · exact Or.inl rfl
-      · exact Or.inr rfl
-  · rw [dite_eq_left hu, dite_eq_right hd]
-    simp only [List.mem_append, List.mem_singleton, List.not_mem_nil, or_false]
-    constructor
-    · rintro rfl
-      exact Or.inl ⟨hu, rfl⟩
-    · rintro (⟨_, rfl⟩ | ⟨hd', _⟩)
-      · exact rfl
-      · exact absurd hd' hd
-  · rw [dite_eq_right hu, dite_eq_left hd]
-    simp only [List.mem_append, List.mem_singleton, List.not_mem_nil, false_or]
-    constructor
-    · rintro rfl
-      exact Or.inr ⟨hd, rfl⟩
-    · rintro (⟨hu', _⟩ | ⟨_, rfl⟩)
-      · exact absurd hu' hu
-      · exact rfl
-  · rw [dite_eq_right hu, dite_eq_right hd]
-    simp only [List.mem_append, List.not_mem_nil, or_false]
-    constructor
-    · intro hcon
-      exact False.elim hcon
-    · rintro (⟨hu', _⟩ | ⟨hd', _⟩)
-      · exact absurd hu' hu
-      · exact absurd hd' hd
+  rw [vertexWalls, List.mem_append]
+  apply or_congr <;> split <;> simp [*]
 
 /-- Extensions from `v` lie on the vertical line through `v`. -/
 theorem vertexWalls_mem_x {W : Workspace} {v : plane} {s : VSeg}
@@ -966,17 +932,8 @@ theorem mem_wallList_iff {W : Workspace} {s : VSeg} : s ∈ wallList W ↔ s ∈
       exact ⟨v, hv, mem_vertexWalls.mpr (Or.inr ⟨hd, IsDownExt.unique h (isDownExt_downExt hd)⟩)⟩
 
 theorem length_vertexWalls_le (W : Workspace) (v : plane) : (vertexWalls W v).length ≤ 2 := by
-  classical
-  simp only [vertexWalls]
-  by_cases hu : UpFree W v <;> by_cases hd : DownFree W v
-  · rw [dite_eq_left hu, dite_eq_left hd, List.length_append, List.length_singleton,
-      List.length_singleton]
-  · rw [dite_eq_left hu, dite_eq_right hd, List.append_nil, List.length_singleton]
-    decide
-  · rw [dite_eq_right hu, dite_eq_left hd, List.nil_append, List.length_singleton]
-    decide
-  · rw [dite_eq_right hu, dite_eq_right hd, List.append_nil]
-    decide
+  unfold vertexWalls
+  split <;> split <;> simp
 
 /-- The wall list has at most twice as many walls as vertices. -/
 theorem length_wallList_le (W : Workspace) : (wallList W).length ≤ 2 * W.vertexCount := by
@@ -996,50 +953,15 @@ theorem length_wallList_le (W : Workspace) : (wallList W).length ≤ 2 * W.verte
 theorem wallList_nodup {W : Workspace} (hGP : W.GeneralPosition) : (wallList W).Nodup := by
   rw [wallList, List.nodup_flatMap]
   constructor
-  · intro x hx
-    classical
-    simp only [vertexWalls]
-    by_cases hu : UpFree W x <;> by_cases hd : DownFree W x
-    · rw [dite_eq_left hu, dite_eq_left hd, List.singleton_append, List.nodup_cons]
-      constructor
-      · rw [List.mem_singleton]
-        intro heq
-        have h1 : (upExt W x hu).y₁ = (downExt W x hd).y₁ := congrArg VSeg.y₁ heq
-        have h2 : x 1 = downBot W x := h1
-        have h3 := downBot_lt hd
-        linarith
-      · exact List.nodup_singleton _
-    · rw [dite_eq_left hu, dite_eq_right hd, List.append_nil]
-      exact List.nodup_singleton _
-    · rw [dite_eq_right hu, dite_eq_left hd, List.nil_append]
-      exact List.nodup_singleton _
-    · rw [dite_eq_right hu, dite_eq_right hd, List.append_nil]
-      exact List.nodup_nil
-  · have hnodup := allVertices_nodup_of_gp hGP
-    have gen : ∀ l : List plane, l.Nodup → (∀ a ∈ l, a ∈ W.allVertices) →
-        List.Pairwise (Function.onFun List.Disjoint (vertexWalls W)) l := by
-      intro l
-      induction l with
-      | nil => intro _ _; exact List.Pairwise.nil
-      | cons a t ih =>
-        intro hnod hall
-        rw [List.nodup_cons] at hnod
-        rw [List.pairwise_cons]
-        constructor
-        · intro b hb
-          have haV : a ∈ W.allVertices := hall a (List.mem_cons.mpr (Or.inl rfl))
-          have hbV : b ∈ W.allVertices := hall b (List.mem_cons.mpr (Or.inr hb))
-          have hne : a ≠ b := by
-            intro heq
-            subst heq
-            exact hnod.1 hb
-          have hx : a 0 ≠ b 0 := fun heq => hne (eq_of_x_eq_of_gp hGP haV hbV heq)
-          intro s hsa hsb
-          have h1 := vertexWalls_mem_x hsa
-          have h2 := vertexWalls_mem_x hsb
-          exact hx (h1.symm.trans h2)
-        · exact ih hnod.2 (fun c hc => hall c (List.mem_cons.mpr (Or.inr hc)))
-    exact gen _ hnodup (fun a ha => ha)
+  · intro v _
+    have hne (hu : UpFree W v) (hd : DownFree W v) : upExt W v hu ≠ downExt W v hd :=
+      fun heq => (downBot_lt hd).ne' (congrArg VSeg.y₁ heq)
+    unfold vertexWalls
+    split <;> split <;> simp [hne]
+  · apply (allVertices_nodup_of_gp hGP).pairwise_of_forall_ne
+    intro a ha b hb hab s hsa hsb
+    refine hab (eq_of_x_eq_of_gp hGP ha hb ?_)
+    exact (vertexWalls_mem_x hsa).symm.trans (vertexWalls_mem_x hsb)
 
 /-- Wall carriers lie in free space. -/
 theorem wallSet_carrier_subset {W : Workspace} {s : VSeg} (hs : s ∈ wallSet W) :
