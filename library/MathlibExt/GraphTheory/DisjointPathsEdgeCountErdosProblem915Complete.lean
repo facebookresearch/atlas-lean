@@ -252,88 +252,53 @@ private lemma tree_neighbor_comps_disjoint {W : Type*} {T : SimpleGraph W}
     (hT : T.IsTree) {i₀ j₁ j₂ : W} (h1 : T.Adj i₀ j₁) (h2 : T.Adj i₀ j₂) (hne : j₁ ≠ j₂) :
     ∀ c : W, ¬((T.deleteEdges {s(j₁, i₀)}).Reachable j₁ c ∧
       (T.deleteEdges {s(j₂, i₀)}).Reachable j₂ c) := by
-  classical
-  rintro c ⟨⟨p1⟩, ⟨p2⟩⟩
-  have hnot_i0_1 : i₀ ∉ (p1.map (SimpleGraph.Hom.ofLE
-      (SimpleGraph.deleteEdges_le _))).support := by
-    intro hmem
-    have hreach : (T.deleteEdges {s(j₁, i₀)}).Reachable j₁ i₀ := by
-      have hm' : i₀ ∈ p1.support := by simpa using hmem
-      exact ⟨p1.takeUntil i₀ hm'⟩
-    have hbr := SimpleGraph.isBridge_iff.mp
-      ((SimpleGraph.isAcyclic_iff_forall_isBridge.mp hT.isAcyclic)
-        (show s(j₁, i₀) ∈ T.edgeSet from h1.symm))
-    exact hbr hreach
-  have hnot_i0_2 : i₀ ∉ (p2.map (SimpleGraph.Hom.ofLE
-      (SimpleGraph.deleteEdges_le _))).support := by
-    intro hmem
-    have hreach : (T.deleteEdges {s(j₂, i₀)}).Reachable j₂ i₀ := by
-      have hm' : i₀ ∈ p2.support := by simpa using hmem
-      exact ⟨p2.takeUntil i₀ hm'⟩
-    have hbr := SimpleGraph.isBridge_iff.mp
-      ((SimpleGraph.isAcyclic_iff_forall_isBridge.mp hT.isAcyclic)
-        (show s(j₂, i₀) ∈ T.edgeSet from h2.symm))
-    exact hbr hreach
-  let r1 := (p1.map (SimpleGraph.Hom.ofLE (SimpleGraph.deleteEdges_le _))).toPath
-  let r2 := (p2.map (SimpleGraph.Hom.ofLE (SimpleGraph.deleteEdges_le _))).toPath
-  have hr1_path : (SimpleGraph.Walk.cons h1 r1.1).IsPath := by
-    rw [SimpleGraph.Walk.cons_isPath_iff]
-    exact ⟨r1.2, fun hm => hnot_i0_1 (SimpleGraph.Walk.support_toPath_subset_support _ hm)⟩
-  have hr2_path : (SimpleGraph.Walk.cons h2 r2.1).IsPath := by
-    rw [SimpleGraph.Walk.cons_isPath_iff]
-    exact ⟨r2.2, fun hm => hnot_i0_2 (SimpleGraph.Walk.support_toPath_subset_support _ hm)⟩
-  have heq : (⟨_, hr1_path⟩ : T.Path i₀ c) = ⟨_, hr2_path⟩ :=
-    (hT.isAcyclic.subsingleton_path i₀ c).elim _ _
-  have hsup := congrArg (fun p => p.1.support) heq
-  simp only [SimpleGraph.Walk.support_cons, List.cons.injEq] at hsup
-  have hhead : j₁ = j₂ := by
-    have h1' := congrArg (fun l => l.head?) hsup.2
-    have hr1h : r1.1.support.head? = some j₁ := by
-      cases r1.1 <;> simp [SimpleGraph.Walk.support_cons]
-    have hr2h : r2.1.support.head? = some j₂ := by
-      cases r2.1 <;> simp [SimpleGraph.Walk.support_cons]
-    rw [hr1h, hr2h] at h1'
-    exact Option.some.inj h1'
-  exact hne hhead
+  rintro c ⟨⟨p⟩, hr⟩
+  have hbr := SimpleGraph.isAcyclic_iff_forall_adj_isBridge.mp hT.isAcyclic
+  have havoid : i₀ ∉ p.support := fun hm => SimpleGraph.isBridge_iff.mp (hbr h1.symm)
+    (SimpleGraph.Walk.reachable_of_mem_support p.start_mem_support hm)
+  have hreach : (T.deleteEdges {s(j₂, i₀)}).Reachable j₁ c := by
+    refine SimpleGraph.reachable_deleteEdges_iff_exists_walk.mpr
+      ⟨p.map (SimpleGraph.Hom.ofLE (SimpleGraph.deleteEdges_le _)), fun he => ?_⟩
+    exact havoid (by simpa using SimpleGraph.Walk.snd_mem_support_of_mem_edges _ he)
+  have hadj : (T.deleteEdges {s(j₂, i₀)}).Adj j₁ i₀ := by
+    rw [SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff, Sym2.eq_iff]
+    exact ⟨h1.symm, fun h => h.elim (fun h => hne h.1) (fun h => h1.ne h.1.symm)⟩
+  exact SimpleGraph.isBridge_iff.mp (hbr h2.symm) (hr.trans (hreach.symm.trans hadj.reachable))
 
 private lemma tree_deleteEdge_partition {W : Type*} {T : SimpleGraph W}
     (hT : T.IsTree) {a b : W} (hab : T.Adj a b) (c : W) :
     (T.deleteEdges {s(a, b)}).Reachable a c ∨ (T.deleteEdges {s(a, b)}).Reachable b c := by
-  classical
   obtain ⟨p, hp⟩ := (hT.existsUnique_path a c).exists
-  by_cases hmem : s(a, b) ∈ p.edges
-  · right
-    have hb_mem : b ∈ p.support :=
-      SimpleGraph.Walk.fst_mem_support_of_mem_edges p (by rwa [Sym2.eq_swap])
-    let q := p.dropUntil b hb_mem
-    have hq_not : s(a, b) ∉ q.edges := by
-      have hsub := SimpleGraph.Walk.take_spec p hb_mem
-      have ha_in_take : a ∈ (p.takeUntil b hb_mem).support := SimpleGraph.Walk.start_mem_support _
-      intro hq_mem
-      have ha_in_drop : a ∈ q.support := SimpleGraph.Walk.fst_mem_support_of_mem_edges q hq_mem
-      have hnd := hp.support_nodup
-      have hne_ab : a ≠ b := hab.ne
-      cases hq_def : q with
-      | nil => simp [hq_def] at hq_mem
-      | cons hbc q' =>
-        have htail : (p.takeUntil b hb_mem).support ++ q'.support = p.support := by
-          have h := congrArg SimpleGraph.Walk.support hsub
-          rw [SimpleGraph.Walk.support_append] at h
-          change (p.takeUntil b hb_mem).support ++ q.support.tail = p.support at h
-          rw [hq_def, SimpleGraph.Walk.support_cons, List.tail_cons] at h
-          exact h
-        rw [← htail, List.nodup_append] at hnd
-        have ha_q' : a ∈ q'.support := by
-          rw [hq_def, SimpleGraph.Walk.support_cons, List.mem_cons] at ha_in_drop
-          exact ha_in_drop.resolve_left hne_ab
-        exact hnd.2.2 a ha_in_take a ha_q' rfl
-    exact ⟨q.transfer (T.deleteEdges {s(a, b)}) fun e he => by
-      simp only [SimpleGraph.edgeSet_deleteEdges, Set.mem_sdiff, Set.mem_singleton_iff]
-      exact ⟨SimpleGraph.Walk.edges_subset_edgeSet q he, fun h => hq_not (h ▸ he)⟩⟩
-  · left
-    exact ⟨p.transfer (T.deleteEdges {s(a, b)}) fun e he => by
-      simp only [SimpleGraph.edgeSet_deleteEdges, Set.mem_sdiff, Set.mem_singleton_iff]
-      exact ⟨SimpleGraph.Walk.edges_subset_edgeSet p he, fun h => hmem (h ▸ he)⟩⟩
+  by_cases hbc : (T.deleteEdges {s(a, b)}).Reachable b c
+  · exact Or.inr hbc
+  have hab' := SimpleGraph.isBridge_iff.mp
+    (SimpleGraph.isAcyclic_iff_forall_adj_isBridge.mp hT.isAcyclic hab)
+  exact Or.inl (SimpleGraph.reachable_deleteEdges_iff_exists_walk.mpr
+    ⟨p, hp.isTrail.notMem_edges_of_not_reachable hab' (fun h => hbc h.symm)⟩)
+
+/-- Let $H$ and $G$ be simple graphs and $e$ an unordered pair of vertices of $H$. Suppose
+$\pi$ maps each edge of $H$ other than $e$ to an edge of $G$, and a lift recovers each endpoint
+from its image and the image of the opposite endpoint, in that order. If $uv$ is an edge of $H$
+other than $e$ and $xy$ is an edge other than $e$ after deleting $uv$, then $\pi(x)$ and $\pi(y)$
+are adjacent in $G$ after deleting the projection of $uv$. -/
+private lemma project_deleteEdges_adj {A B : Type*} {H : SimpleGraph A} {G : SimpleGraph B}
+    {π : A → B} {liftEnd : B → B → A} {e : Sym2 A}
+    (hproj : ∀ a b, H.Adj a b → s(a, b) ≠ e →
+      G.Adj (π a) (π b) ∧ liftEnd (π a) (π b) = a ∧ liftEnd (π b) (π a) = b)
+    {u v x y : A} (huv : H.Adj u v) (huv' : s(u, v) ≠ e)
+    (hxy : (H.deleteEdges {s(u, v)}).Adj x y) (hxy' : s(x, y) ≠ e) :
+    (G.deleteEdges {s(π u, π v)}).Adj (π x) (π y) := by
+  simp only [SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff] at hxy ⊢
+  obtain ⟨_, hu, hv⟩ := hproj u v huv huv'
+  obtain ⟨hadj, hx, hy⟩ := hproj x y hxy.1 hxy'
+  refine ⟨hadj, fun heq => hxy.2 ?_⟩
+  rcases Sym2.eq_iff.mp heq with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+  · rw [h₁, h₂, hu] at hx
+    rw [h₁, h₂, hv] at hy
+    rw [hx, hy]
+  · rw [h₁, h₂, hv] at hx
+    rw [h₁, h₂, hu] at hy
+    rw [hx, hy, Sym2.eq_swap]
 
 private lemma superTree_step (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
     (ST : SuperTree G k) (i₀ : Fin k) (hcard : 2 ≤ (ST.P i₀).card) :
@@ -513,18 +478,20 @@ private lemma superTree_step (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
       have heq := hjuniq j' ⟨hj'N, hj'j⟩
       have heq2 := hjuniq j ⟨hjN, hjj⟩
       rw [heq, ← heq2, hsj]
-  have hpi_adj : ∀ u v : Fin (k + 1), T'.Adj u v →
-      s(u, v) ≠ s(i₀.castSucc, Fin.last k) → ST.T.Adj (π u) (π v) := by
+  -- The other endpoint determines which copy of the split vertex to use.
+  let liftEnd (a b : Fin k) := if a = i₀ ∧ sideX b = false then Fin.last k else a.castSucc
+  have hpi_adj : ∀ u v : Fin (k + 1), T'.Adj u v → s(u, v) ≠ s(i₀.castSucc, Fin.last k) →
+      ST.T.Adj (π u) (π v) ∧ liftEnd (π u) (π v) = u ∧ liftEnd (π v) (π u) = v := by
     intro u v huv hne
-    rcases huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨a, b, _, _, hab, rfl, rfl⟩ |
-      ⟨j, hj, _, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ | ⟨j, hj, _, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+    rcases huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨a, b, ha, hb, hab, rfl, rfl⟩ |
+      ⟨j, hj, hsj, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ | ⟨j, hj, hsj, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
     · exact absurd rfl hne
     · exact absurd Sym2.eq_swap hne
-    · simpa [hpi_cast] using hab
-    · simpa [hpi_cast] using hj
-    · simpa [hpi_cast] using hj.symm
-    · simpa [hpi_last, hpi_cast] using hj
-    · simpa [hpi_last, hpi_cast] using hj.symm
+    · simp [liftEnd, hpi_cast, ha, hb, hab]
+    · simp [liftEnd, hpi_cast, hj, hj.ne.symm, hsj]
+    · simp [liftEnd, hpi_cast, hj.symm, hj.ne.symm, hsj]
+    · simp [liftEnd, hpi_last, hpi_cast, hj, hj.ne.symm, hsj]
+    · simp [liftEnd, hpi_last, hpi_cast, hj.symm, hj.ne.symm, hsj]
   have hT'_conn : T'.Connected := by
     refine ⟨fun u v => ?_⟩
     have hlift : ∀ a b : Fin k, ST.T.Adj a b → T'.Reachable a.castSucc b.castSucc := by
@@ -573,81 +540,15 @@ private lemma superTree_step (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
       rcases Sym2.eq_iff.mp hnew with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · simp [inX] at hcol
       · simp [inX] at hcol
-    · have hp_adj : ST.T.Adj (π u) (π v) := hpi_adj u v huv hnew
+    · have hp_adj : ST.T.Adj (π u) (π v) := (hpi_adj u v huv hnew).1
       let col : Fin (k + 1) → Bool := fun w =>
         decide ((ST.T.deleteEdges {s(π u, π v)}).Reachable (π u) (π w))
       have hcol := reachable_of_color col (fun x y hxy => by
-        simp only [SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff] at hxy
         by_cases hxy_new : s(x, y) = s(i₀.castSucc, Fin.last k)
         · rcases Sym2.eq_iff.mp hxy_new with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
           · simp [col, hpi_cast, hpi_last]
           · simp [col, hpi_cast, hpi_last]
-        · have hxy_pi : ST.T.Adj (π x) (π y) := hpi_adj x y hxy.1 hxy_new
-          have hxy_ne : s(π x, π y) ≠ s(π u, π v) := by
-            intro heq
-            apply hxy.2
-            have hpi_inj : ∀ w₁ w₂ : Fin (k + 1), T'.Adj w₁ w₂ →
-                s(w₁, w₂) ≠ s(i₀.castSucc, Fin.last k) →
-                s(π w₁, π w₂) = s(π u, π v) → s(w₁, w₂) = s(u, v) := by
-              intro w₁ w₂ hw hwn hpeq
-              have hside_eq : ∀ a : Fin k, a ≠ i₀ → ∀ w : Fin (k + 1),
-                  π w = a → w = a.castSucc := by
-                intro a ha w hw
-                refine Fin.lastCases ?_ (fun b hb => ?_) w hw
-                · rw [hpi_last]; intro h; exact absurd h.symm ha
-                · rw [hpi_cast] at hb; rw [hb]
-              have hunique_i0 : ∀ j : Fin k, ST.T.Adj i₀ j → ∀ w : Fin (k + 1),
-                  T'.Adj w j.castSucc → π w = i₀ →
-                  w = if sideX j = true then i₀.castSucc else Fin.last k := by
-                intro j hj_adj w hw hw_pi
-                rcases hw with ⟨rfl, h2⟩ | ⟨rfl, h2⟩ | ⟨a, b, ha, _, _, rfl, h2⟩ |
-                  ⟨j', _, hsj', ⟨rfl, h2⟩ | ⟨rfl, h2⟩⟩ | ⟨j', _, hsj', ⟨rfl, h2⟩ | ⟨rfl, h2⟩⟩
-                · exact absurd h2 (Fin.castSucc_ne_last j)
-                · exact absurd (Fin.castSucc_inj.mp h2).symm hj_adj.ne
-                · exact absurd (by simpa [hpi_cast] using hw_pi) ha
-                · rw [Fin.castSucc_inj.mp h2, hsj']; rfl
-                · exact absurd (Fin.castSucc_inj.mp h2).symm hj_adj.ne
-                · rw [Fin.castSucc_inj.mp h2, hsj']; rfl
-                · exact absurd h2 (Fin.castSucc_ne_last j)
-              rcases Sym2.eq_iff.mp hpeq with ⟨h1, h2⟩ | ⟨h1, h2⟩
-              · by_cases hu0 : π u = i₀
-                · have hv0 : π v ≠ i₀ := fun h => hp_adj.ne (hu0.trans h.symm)
-                  have hw2 : w₂ = (π v).castSucc := hside_eq (π v) hv0 w₂ h2
-                  have hv_eq : v = (π v).castSucc := hside_eq (π v) hv0 v rfl
-                  have hw1 := hunique_i0 (π v) (hu0 ▸ hp_adj) w₁ (hw2 ▸ hw) (h1.trans hu0)
-                  have hu_eq := hunique_i0 (π v) (hu0 ▸ hp_adj) u (hv_eq ▸ huv) hu0
-                  rw [hw1, ← hu_eq, hw2, ← hv_eq]
-                · by_cases hv0 : π v = i₀
-                  · have hw1 : w₁ = (π u).castSucc := hside_eq (π u) hu0 w₁ h1
-                    have hu_eq : u = (π u).castSucc := hside_eq (π u) hu0 u rfl
-                    have hw2 := hunique_i0 (π u) (hv0 ▸ hp_adj.symm) w₂
-                      (hw1 ▸ hw.symm) (h2.trans hv0)
-                    have hv_eq := hunique_i0 (π u) (hv0 ▸ hp_adj.symm) v
-                      (hu_eq ▸ huv.symm) hv0
-                    rw [hw1, ← hu_eq, hw2, ← hv_eq]
-                  · rw [hside_eq (π u) hu0 w₁ h1, ← hside_eq (π u) hu0 u rfl,
-                      hside_eq (π v) hv0 w₂ h2, ← hside_eq (π v) hv0 v rfl]
-              · by_cases hu0 : π u = i₀
-                · have hv0 : π v ≠ i₀ := fun h => hp_adj.ne (hu0.trans h.symm)
-                  have hw1 : w₁ = (π v).castSucc := hside_eq (π v) hv0 w₁ h1
-                  have hv_eq : v = (π v).castSucc := hside_eq (π v) hv0 v rfl
-                  have hw2 := hunique_i0 (π v) (hu0 ▸ hp_adj) w₂
-                    (hw1 ▸ hw.symm) (h2.trans hu0)
-                  have hu_eq := hunique_i0 (π v) (hu0 ▸ hp_adj) u (hv_eq ▸ huv) hu0
-                  rw [hw1, ← hv_eq, hw2, ← hu_eq, Sym2.eq_swap]
-                · by_cases hv0 : π v = i₀
-                  · have hw2 : w₂ = (π u).castSucc := hside_eq (π u) hu0 w₂ h2
-                    have hu_eq : u = (π u).castSucc := hside_eq (π u) hu0 u rfl
-                    have hw1 := hunique_i0 (π u) (hv0 ▸ hp_adj.symm) w₁
-                      (hw2 ▸ hw) (h1.trans hv0)
-                    have hv_eq := hunique_i0 (π u) (hv0 ▸ hp_adj.symm) v
-                      (hu_eq ▸ huv.symm) hv0
-                    rw [hw1, ← hv_eq, hw2, ← hu_eq, Sym2.eq_swap]
-                  · rw [hside_eq (π v) hv0 w₁ h1, ← hside_eq (π v) hv0 v rfl,
-                      hside_eq (π u) hu0 w₂ h2, ← hside_eq (π u) hu0 u rfl, Sym2.eq_swap]
-            exact hpi_inj x y hxy.1 hxy_new heq
-          have hdel : (ST.T.deleteEdges {s(π u, π v)}).Adj (π x) (π y) := by
-            simp [SimpleGraph.deleteEdges_adj, hxy_pi, hxy_ne]
+        · have hdel := project_deleteEdges_adj hpi_adj huv hnew hxy hxy_new
           simp only [col]
           exact decide_eq_decide.mpr
             ⟨fun h => h.trans hdel.reachable, fun h => h.trans hdel.symm.reachable⟩) hreach
@@ -657,17 +558,8 @@ private lemma superTree_step (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
       simp only [col, SimpleGraph.Reachable.refl, decide_true] at hcol
       exact hbr (of_decide_eq_true hcol.symm)
   have hT'_tree : T'.IsTree := ⟨hT'_conn, hT'_acyc⟩
-  refine ⟨⟨P', T', hT'_tree, ?_, ?_, ?_, ?_⟩⟩
-  · intro u
-    refine Fin.lastCases ?_ (fun a => ?_) u
-    · simp only [P', Fin.lastCases_last]
-      exact ⟨t, Finset.mem_sdiff.mpr ⟨ht, htX⟩⟩
-    · simp only [P', Fin.lastCases_castSucc]
-      split_ifs with ha
-      · subst ha; exact ⟨s, Finset.mem_inter.mpr ⟨hs, hsX⟩⟩
-      · exact ST.hnonempty a
-  · intro u v huv
-    revert huv
+  have hdisj_P' : Pairwise fun u v => Disjoint (P' u) (P' v) := by
+    intro u v
     refine Fin.lastCases ?_ (fun a => ?_) u <;> refine Fin.lastCases ?_ (fun b => ?_) v
     · intro huv; exact absurd rfl huv
     · intro _
@@ -693,6 +585,15 @@ private lemma superTree_step (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
         exact (ST.hdisj (hb ▸ hab)).mono_right Finset.inter_subset_left
       · simp only [ha, hb, ite_false]
         exact ST.hdisj hab
+  refine ⟨⟨P', T', hT'_tree, ?_, hdisj_P', ?_, ?_⟩⟩
+  · intro u
+    refine Fin.lastCases ?_ (fun a => ?_) u
+    · simp only [P', Fin.lastCases_last]
+      exact ⟨t, Finset.mem_sdiff.mpr ⟨ht, htX⟩⟩
+    · simp only [P', Fin.lastCases_castSucc]
+      split_ifs with ha
+      · subst ha; exact ⟨s, Finset.mem_inter.mpr ⟨hs, hsX⟩⟩
+      · exact ST.hnonempty a
   · intro v
     obtain ⟨a, ha⟩ := ST.hcover v
     by_cases hai : a = i₀
@@ -768,32 +669,7 @@ private lemma superTree_step (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
               change inX w = false at hw
               rw [hw'_t] at hw
               cases hw
-            have hdisj_P' : Disjoint (P' w) (P' w') := by
-              -- Use disjointness of P' proved directly
-              refine Fin.lastCases ?_ (fun a => ?_) w hne_w <;>
-                refine Fin.lastCases ?_ (fun b => ?_) w'
-              · intro h; exact absurd rfl h
-              · intro _; simp only [P', Fin.lastCases_last, Fin.lastCases_castSucc]
-                split_ifs with hb
-                · subst hb; exact Finset.disjoint_left.mpr fun z h1 h2 =>
-                    (Finset.mem_sdiff.mp h1).2 (Finset.mem_inter.mp h2).2
-                · exact (ST.hdisj (Ne.symm hb)).mono_left Finset.sdiff_subset
-              · intro _; simp only [P', Fin.lastCases_last, Fin.lastCases_castSucc]
-                split_ifs with ha
-                · subst ha; exact Finset.disjoint_left.mpr fun z h1 h2 =>
-                    (Finset.mem_sdiff.mp h2).2 (Finset.mem_inter.mp h1).2
-                · exact (ST.hdisj ha).mono_right Finset.sdiff_subset
-              · intro h; have hab : a ≠ b := fun h' => h (by rw [h'])
-                simp only [P', Fin.lastCases_castSucc]
-                by_cases ha : a = i₀ <;> by_cases hb : b = i₀
-                · exact absurd (ha.trans hb.symm) hab
-                · simp only [ha, hb, ite_true, ite_false]
-                  exact (ST.hdisj (ha ▸ hab)).mono_left Finset.inter_subset_left
-                · simp only [ha, hb, ite_true, ite_false]
-                  exact (ST.hdisj (hb ▸ hab)).mono_right Finset.inter_subset_left
-                · simp only [ha, hb, ite_false]
-                  exact ST.hdisj hab
-            exact Finset.disjoint_left.mp hdisj_P' hzw hzw'
+            exact Finset.disjoint_left.mp (hdisj_P' hne_w) hzw hzw'
           · intro hzX
             obtain ⟨a, hza⟩ := ST.hcover z
             by_cases hai : a = i₀
@@ -818,7 +694,7 @@ private lemma superTree_step (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
         rw [cutWeight_compl]
         have hcomp := hX_min.2.2 (Finset.univ \ W) (by simp [hw2]) (by simp [hw1])
         rwa [cutWeight_compl] at hcomp
-    · have hp_adj : ST.T.Adj (π u) (π v) := hpi_adj u v huv hnew
+    · have hp_adj : ST.T.Adj (π u) (π v) := (hpi_adj u v huv hnew).1
       obtain ⟨x, y, hxy⟩ := ST.hcut (π u) (π v) hp_adj
       refine ⟨x, y, ?_⟩
       have hreach_iff : ∀ w : Fin (k + 1),
@@ -830,71 +706,10 @@ private lemma superTree_step (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
         have hcol_inv : ∀ x y : Fin (k + 1), (T'.deleteEdges {s(u, v)}).Adj x y →
             col x = col y := by
           intro x y hxy_del
-          simp only [SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff] at hxy_del
           by_cases hxy_new : s(x, y) = s(i₀.castSucc, Fin.last k)
           · rcases Sym2.eq_iff.mp hxy_new with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
               simp [col, hpi_cast, hpi_last]
-          · have hxy_pi : ST.T.Adj (π x) (π y) := hpi_adj x y hxy_del.1 hxy_new
-            have hxy_ne : s(π x, π y) ≠ s(π u, π v) := by
-              intro heq
-              apply hxy_del.2
-              have hside_eq : ∀ a : Fin k, a ≠ i₀ → ∀ z : Fin (k + 1),
-                  π z = a → z = a.castSucc := by
-                intro a ha z hz
-                refine Fin.lastCases ?_ (fun b hb => ?_) z hz
-                · rw [hpi_last]; intro h; exact absurd h.symm ha
-                · rw [hpi_cast] at hb; rw [hb]
-              have hunique_i0 : ∀ j : Fin k, ST.T.Adj i₀ j → ∀ z : Fin (k + 1),
-                  T'.Adj z j.castSucc → π z = i₀ →
-                  z = if sideX j = true then i₀.castSucc else Fin.last k := by
-                intro j hj_adj z hz hz_pi
-                rcases hz with ⟨rfl, h2⟩ | ⟨rfl, h2⟩ | ⟨a, b, ha, _, _, rfl, h2⟩ |
-                  ⟨j', _, hsj', ⟨rfl, h2⟩ | ⟨rfl, h2⟩⟩ | ⟨j', _, hsj', ⟨rfl, h2⟩ | ⟨rfl, h2⟩⟩
-                · exact absurd h2 (Fin.castSucc_ne_last j)
-                · exact absurd (Fin.castSucc_inj.mp h2).symm hj_adj.ne
-                · exact absurd (by simpa [hpi_cast] using hz_pi) ha
-                · rw [Fin.castSucc_inj.mp h2, hsj']; rfl
-                · exact absurd (Fin.castSucc_inj.mp h2).symm hj_adj.ne
-                · rw [Fin.castSucc_inj.mp h2, hsj']; rfl
-                · exact absurd h2 (Fin.castSucc_ne_last j)
-              rcases Sym2.eq_iff.mp heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
-              · by_cases hu0 : π u = i₀
-                · have hv0 : π v ≠ i₀ := fun h => hp_adj.ne (hu0.trans h.symm)
-                  have hy2 : y = (π v).castSucc := hside_eq (π v) hv0 y h2
-                  have hv_eq : v = (π v).castSucc := hside_eq (π v) hv0 v rfl
-                  have hx1 := hunique_i0 (π v) (hu0 ▸ hp_adj) x (hy2 ▸ hxy_del.1) (h1.trans hu0)
-                  have hu_eq := hunique_i0 (π v) (hu0 ▸ hp_adj) u (hv_eq ▸ huv) hu0
-                  rw [hx1, ← hu_eq, hy2, ← hv_eq]
-                · by_cases hv0 : π v = i₀
-                  · have hx1 : x = (π u).castSucc := hside_eq (π u) hu0 x h1
-                    have hu_eq : u = (π u).castSucc := hside_eq (π u) hu0 u rfl
-                    have hy2 := hunique_i0 (π u) (hv0 ▸ hp_adj.symm) y
-                      (hx1 ▸ hxy_del.1.symm) (h2.trans hv0)
-                    have hv_eq := hunique_i0 (π u) (hv0 ▸ hp_adj.symm) v
-                      (hu_eq ▸ huv.symm) hv0
-                    rw [hx1, ← hu_eq, hy2, ← hv_eq]
-                  · rw [hside_eq (π u) hu0 x h1, ← hside_eq (π u) hu0 u rfl,
-                      hside_eq (π v) hv0 y h2, ← hside_eq (π v) hv0 v rfl]
-              · by_cases hu0 : π u = i₀
-                · have hv0 : π v ≠ i₀ := fun h => hp_adj.ne (hu0.trans h.symm)
-                  have hx1 : x = (π v).castSucc := hside_eq (π v) hv0 x h1
-                  have hv_eq : v = (π v).castSucc := hside_eq (π v) hv0 v rfl
-                  have hy2 := hunique_i0 (π v) (hu0 ▸ hp_adj) y
-                    (hx1 ▸ hxy_del.1.symm) (h2.trans hu0)
-                  have hu_eq := hunique_i0 (π v) (hu0 ▸ hp_adj) u (hv_eq ▸ huv) hu0
-                  rw [hx1, ← hv_eq, hy2, ← hu_eq, Sym2.eq_swap]
-                · by_cases hv0 : π v = i₀
-                  · have hy2 : y = (π u).castSucc := hside_eq (π u) hu0 y h2
-                    have hu_eq : u = (π u).castSucc := hside_eq (π u) hu0 u rfl
-                    have hx1 := hunique_i0 (π u) (hv0 ▸ hp_adj.symm) x
-                      (hy2 ▸ hxy_del.1) (h1.trans hv0)
-                    have hv_eq := hunique_i0 (π u) (hv0 ▸ hp_adj.symm) v
-                      (hu_eq ▸ huv.symm) hv0
-                    rw [hx1, ← hv_eq, hy2, ← hu_eq, Sym2.eq_swap]
-                  · rw [hside_eq (π v) hv0 x h1, ← hside_eq (π v) hv0 v rfl,
-                      hside_eq (π u) hu0 y h2, ← hside_eq (π u) hu0 u rfl, Sym2.eq_swap]
-            have hdel : (ST.T.deleteEdges {s(π u, π v)}).Adj (π x) (π y) := by
-              simp [SimpleGraph.deleteEdges_adj, hxy_pi, hxy_ne]
+          · have hdel := project_deleteEdges_adj hpi_adj huv hnew hxy_del hxy_new
             simp only [col]
             exact decide_eq_decide.mpr
               ⟨fun h => h.trans hdel.reachable, fun h => h.trans hdel.symm.reachable⟩
