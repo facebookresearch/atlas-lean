@@ -17,11 +17,11 @@ exists. The function $H:\mathbb C\to\mathbb C$ is entire.
 ## Proof depends on
 
 - [Modulus of a complex power of a positive real](../../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/perron-s-formula/norm-cpow-of-real.md): the modulus of the power depends only on the real part of the parameter.
+- [Derivative of the complex exponential](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivative with respect to $s$ of the exponential defining the power.
+- [Linear lower bound for the exponential](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md): the bound $\log x\le x-1$ for $x\ge 1$.
+- [Integrability of $e^{-x}x^n$ on $(0,\infty)$](../../elementary-transcendental-functions/exponential-integral/integrable-on-exp-neg-mul-pow.md): a common integrable majorant on the tail for the integrand and its parameter derivative on each bounded disk.
+- [Dominated convergence along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): convergence of the truncated integrals as $R\to\infty$.
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): differentiation in a complex parameter under a local integrable bound.
-
-## Expansion
-
-Attach the local integrable exponential majorants for the tail integrand and its parameter derivative that justify the all-parameter assertion in §14, proof of Theorem 31, p. 42.
 
 ## Sources
 
