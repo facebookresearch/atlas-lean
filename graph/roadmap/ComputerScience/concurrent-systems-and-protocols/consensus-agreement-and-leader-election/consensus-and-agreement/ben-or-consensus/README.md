@@ -12,4 +12,6 @@
 - [Adoption from a proposal in a Ben-Or round](ben-or-adoption.md)
 - [Lucky epochs in Ben-Or's protocol](ben-or-lucky-epoch.md)
 - [A lucky Ben-Or epoch locks a round](ben-or-lucky-lock.md)
+- [Fresh comparison bits for adaptively scheduled tosses](fresh-comparison-bits-for-adaptive-tosses.md)
+- [Independent events sufficient for lucky Ben-Or epochs](independent-events-for-lucky-ben-or-epochs.md)
 - [Correctness of Ben-Or's randomized consensus protocol](ben-or-correctness.md)
