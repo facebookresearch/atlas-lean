@@ -60,7 +60,8 @@ their entropy condition fails).
    with `Δ_0 = Δ_1 = 0`. `twoProb_maxAlignScore_le_second_order` is the explicit second-order
    case `1 - ∑ p_d ≤ P(M ≤ t) ≤ 1 - ∑ p_d + e_2(p) + Δ_2`.
 5. *Marginals* (proved from the one-sequence input): at `t = log (m n) / θ + x`, with
-   `log n / m → 0` and `log m / n → 0`, `∑_d p_d → K e^{-θ x}` (`tendsto_sum_exceedProb`;
+   `log n / m → 0` and `log m / n → 0`, `∑_d p_d → K e^{-θ x}` (`tendsto_sum_exceedProb`, from
+   `tendsto_sum_exceedProb_sub_of_abs_le`, which allows a bounded threshold-dependent `K`;
    diagonals of length at least `ℓ = max L₀ ⌈t / η⌉ = o(min m n)` use the one-sequence tail, the
    at most `2 ℓ` shorter ones the Cramér bound of `SingleSequence`) and `max_d p_d → 0`, so
    `e_k(p) → (K e^{-θ x})^k / k!` (`tendsto_elemSymm`).
@@ -1155,20 +1156,30 @@ theorem tendsto_threshold_div {θ : ℝ} {m n : ℕ → ℕ} (hm : Tendsto m atT
   rw [log_mul hm0.ne' hn0.ne']
   field_simp
 
-/-- **The expected number of exceeding diagonals**: at the threshold
-`t_N = log (m_N n_N) / θ + x`, `∑_d P(M_d > t_N) → K e^{-θ x}` as `m_N, n_N → ∞` with
-`log n_N / m_N → 0` and `log m_N / n_N → 0`. Diagonals shorter than
-`ℓ_N = max L₀ ⌈t_N / η⌉ = o(min m_N n_N)` are handled by the Cramér bound, the others by the
-one-sequence tail. -/
-theorem tendsto_sum_exceedProb (hp : IsDist p) (hq : IsDist q) {θ K : ℝ} (hθ : 0 < θ)
+/-- **The expected number of exceeding diagonals, for a one-sequence tail whose constant depends on
+the threshold.** Two independent iid sequences of lengths $m_N, n_N \to \infty$, with
+$\log n_N / m_N \to 0$ and $\log m_N / n_N \to 0$ and letter laws $p, q$, are scored by $s$. Let
+$\theta > 0$ satisfy $E e^{\theta s(A, B)} = 1$ for independent $A \sim p$ and $B \sim q$, and let
+$\kappa : \mathbb{R} \to \mathbb{R}$ satisfy $|\kappa(t)| \le C$ for all $t$. Suppose that the
+maximal segment score $M_L$ of $L$ iid copies of $s(A, B)$ satisfies
+$P(M_L > t) = (\kappa(t) + o(1)) L e^{-\theta t}$ uniformly as $L \to \infty$ and
+$L e^{-\theta t} \to 0$ over thresholds $t \le \eta L$ (`OneSequenceTail` with $\kappa(t)$ in place
+of $K$). Then $\sum_d P(M_d > t_N) - \kappa(t_N) e^{-\theta x} \to 0$ at
+$t_N = \log(m_N n_N) / \theta + x$, where $M_d$ is the maximal segment score along diagonal $d$. -/
+theorem tendsto_sum_exceedProb_sub_of_abs_le (hp : IsDist p) (hq : IsDist q) {θ C : ℝ}
+    {κ : ℝ → ℝ} (hθ : 0 < θ) (hκ : ∀ t, |κ t| ≤ C)
     (hroot : scoreMGF (pairLaw p q) (pairScore s) θ = 1)
-    (htail : OneSequenceTail (pairLaw p q) (pairScore s) θ K) {m n : ℕ → ℕ}
+    (htail : ∀ ε > 0, ∃ L₀ : ℕ, ∃ δ > 0, ∃ η > 0, ∀ L : ℕ, L₀ ≤ L → ∀ t : ℝ,
+      (L : ℝ) * exp (-θ * t) ≤ δ → t ≤ η * L →
+        |scoreProb (pairLaw p q) (pairScore s) L (fun l => t < maxSegScore l) -
+          κ t * L * exp (-θ * t)| ≤ ε * L * exp (-θ * t)) {m n : ℕ → ℕ}
     (hm : Tendsto m atTop atTop) (hn : Tendsto n atTop atTop)
     (hnm : Tendsto (fun N => log (n N) / m N) atTop (𝓝 0))
     (hmn' : Tendsto (fun N => log (m N) / n N) atTop (𝓝 0)) (x : ℝ) :
     Tendsto (fun N => ∑ d ∈ offsets (m N) (n N),
-        exceedProb p q s (m N) (n N) (log (m N * n N) / θ + x) d) atTop
-      (𝓝 (K * exp (-θ * x))) := by
+        exceedProb p q s (m N) (n N) (log (m N * n N) / θ + x) d -
+          κ (log (m N * n N) / θ + x) * exp (-θ * x)) atTop (𝓝 0) := by
+  have hC : 0 ≤ C := (abs_nonneg _).trans (hκ 0)
   set A := exp (-θ * x) with hA
   have hA0 : 0 < A := exp_pos _
   have hmR : Tendsto (fun N => (m N : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp hm
@@ -1180,7 +1191,7 @@ theorem tendsto_sum_exceedProb (hp : IsDist p) (hq : IsDist q) {θ K : ℝ} (hθ
   rw [Metric.tendsto_atTop]
   intro ε hε
   obtain ⟨L₀, δ, hδ, η, hη, hL⟩ := htail (ε / (2 * A)) (by positivity)
-  set c := 2 * (1 + |K|) * A with hc
+  set c := 2 * (1 + C) * A with hc
   have hc0 : 0 < c := by positivity
   set ρ := min 1 (ε / (4 * c)) with hρ
   have hρ0 : 0 < ρ := lt_min one_pos (by positivity)
@@ -1239,7 +1250,7 @@ theorem tendsto_sum_exceedProb (hp : IsDist p) (hq : IsDist q) {θ K : ℝ} (hθ
     rw [div_le_iff₀ hδ] at h3; linarith
   have htail' : ∀ L : ℕ, ℓ ≤ L → L ≤ n N →
       |scoreProb (pairLaw p q) (pairScore s) L (fun l => t < maxSegScore l) -
-        K * L * exp (-θ * t)| ≤ ε / (2 * A) * L * exp (-θ * t) := by
+        κ t * L * exp (-θ * t)| ≤ ε / (2 * A) * L * exp (-θ * t) := by
     intro L hLℓ hLn
     refine hL L ((le_max_left _ _).trans hLℓ) t ?_ ?_
     · exact le_trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hLn) (exp_pos _).le) hnδ
@@ -1247,11 +1258,14 @@ theorem tendsto_sum_exceedProb (hp : IsDist p) (hq : IsDist q) {θ K : ℝ} (hθ
       rwa [div_le_iff₀ hη, mul_comm] at h1
   have key := abs_sum_exceedProb_sub_le s hp hq hθ.le hroot htail' (by positivity) hℓm hℓn htpos
   rw [hEt] at key
-  rw [Real.dist_eq]
-  have e1 : K * M * (A / M) = K * A := by field_simp
+  rw [Real.dist_eq, sub_zero]
+  have e1 : κ t * M * (A / M) = κ t * A := by field_simp
   have e2 : ε / (2 * A) * M * (A / M) = ε / 2 := by field_simp
-  have e3 : 2 * (1 + |K|) * (ℓ : ℝ) ^ 2 * (A / M) = c * ((ℓ : ℝ) ^ 2 / M) := by rw [hc]; ring
-  rw [e1, e2, e3] at key
+  have e3 : 2 * (1 + |κ t|) * (ℓ : ℝ) ^ 2 * (A / M) ≤ c * ((ℓ : ℝ) ^ 2 / M) :=
+    calc 2 * (1 + |κ t|) * (ℓ : ℝ) ^ 2 * (A / M)
+        ≤ 2 * (1 + C) * (ℓ : ℝ) ^ 2 * (A / M) := by gcongr; exact hκ t
+      _ = c * ((ℓ : ℝ) ^ 2 / M) := by rw [hc]; ring
+  rw [e1, e2] at key
   have hℓ0 : (0 : ℝ) ≤ ℓ := Nat.cast_nonneg _
   have hsq : (ℓ : ℝ) ^ 2 / M ≤ ρ ^ 2 := by
     rw [div_le_iff₀ hM0, hM]
@@ -1260,6 +1274,23 @@ theorem tendsto_sum_exceedProb (hp : IsDist p) (hq : IsDist q) {θ K : ℝ} (hθ
     nlinarith
   have : c * ((ℓ : ℝ) ^ 2 / M) ≤ c * ρ ^ 2 := mul_le_mul_of_nonneg_left hsq hc0.le
   linarith
+
+/-- **The expected number of exceeding diagonals**: at the threshold
+`t_N = log (m_N n_N) / θ + x`, `∑_d P(M_d > t_N) → K e^{-θ x}` as `m_N, n_N → ∞` with
+`log n_N / m_N → 0` and `log m_N / n_N → 0`. Diagonals shorter than
+`ℓ_N = max L₀ ⌈t_N / η⌉ = o(min m_N n_N)` are handled by the Cramér bound, the others by the
+one-sequence tail. -/
+theorem tendsto_sum_exceedProb (hp : IsDist p) (hq : IsDist q) {θ K : ℝ} (hθ : 0 < θ)
+    (hroot : scoreMGF (pairLaw p q) (pairScore s) θ = 1)
+    (htail : OneSequenceTail (pairLaw p q) (pairScore s) θ K) {m n : ℕ → ℕ}
+    (hm : Tendsto m atTop atTop) (hn : Tendsto n atTop atTop)
+    (hnm : Tendsto (fun N => log (n N) / m N) atTop (𝓝 0))
+    (hmn' : Tendsto (fun N => log (m N) / n N) atTop (𝓝 0)) (x : ℝ) :
+    Tendsto (fun N => ∑ d ∈ offsets (m N) (n N),
+        exceedProb p q s (m N) (n N) (log (m N * n N) / θ + x) d) atTop
+      (𝓝 (K * exp (-θ * x))) := by
+  simpa using (tendsto_sum_exceedProb_sub_of_abs_le (κ := fun _ => K) s hp hq hθ (fun _ => le_rfl)
+    hroot htail hm hn hnm hmn' x).add_const (K * exp (-θ * x))
 
 end Marginal
 

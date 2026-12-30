@@ -46,7 +46,7 @@ first lattice point above `t`.
 
 The finite-size machinery of `TwoSequence` is reused unchanged: the Bonferroni sandwiches
 (`twoProb_maxAlignScore_le_le`, `le_twoProb_maxAlignScore_le`), the dependence coefficients
-`crossDep`, the finite-size marginal estimate `abs_sum_exceedProb_sub_le` (applied with the
+`crossDep`, the marginal limit `tendsto_sum_exceedProb_sub_of_abs_le` (applied with the
 threshold-dependent constant `K φ(t)`, since `e^{-θ t⁺} = φ(t) e^{-θ t}`), `tendsto_elemSymm` and
 `tendsto_of_bonferroni`. Because `φ(t_N)` oscillates, the Poisson step runs along subsequences:
 `φ(t_N)` lies in the compact `[e^{-θ h}, 1]`, so every subsequence has a further subsequence along
@@ -214,116 +214,18 @@ theorem tendsto_sum_exceedProb_sub_lattice (hp : IsDist p) (hq : IsDist q) {θ K
     Tendsto (fun N => ∑ d ∈ offsets (m N) (n N),
         exceedProb p q s (m N) (n N) (log (m N * n N) / θ + x) d -
           K * exp (-θ * x) * latticeCorr θ h (log (m N * n N) / θ + x)) atTop (𝓝 0) := by
-  set A := exp (-θ * x) with hA
-  have hA0 : 0 < A := exp_pos _
-  have hmR : Tendsto (fun N => (m N : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp hm
-  have hnR : Tendsto (fun N => (n N : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp hn
-  have hmn : Tendsto (fun N => (m N : ℝ) * n N) atTop atTop := hmR.atTop_mul_atTop₀ hnR
-  have htm := tendsto_threshold_div (θ := θ) hm hn hnm x
-  have htn : Tendsto (fun N => (log (m N * n N) / θ + x) / n N) atTop (𝓝 0) := by
-    simpa only [mul_comm (m _ : ℝ)] using tendsto_threshold_div (θ := θ) hn hm hmn' x
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨L₀, δ, hδ, η, hη, hL⟩ := htail (ε / (2 * A)) (by positivity)
-  set c := 2 * (1 + |K|) * A with hc
-  have hc0 : 0 < c := by positivity
-  set ρ := min 1 (ε / (4 * c)) with hρ
-  have hρ0 : 0 < ρ := lt_min one_pos (by positivity)
-  have hρ1 : ρ ≤ 1 := min_le_left _ _
-  have hcρ : c * ρ ^ 2 < ε / 2 := by
-    have h1 : ρ ^ 2 ≤ ρ := by nlinarith
-    have h2 : c * ρ ≤ ε / 4 :=
-      (mul_le_mul_of_nonneg_left (min_le_right 1 (ε / (4 * c))) hc0.le).trans_eq
-        (by field_simp)
-    nlinarith
-  have hr : ∀ k : ℕ → ℕ, Tendsto (fun N => (k N : ℝ)) atTop atTop →
-      Tendsto (fun N => (log (m N * n N) / θ + x) / k N) atTop (𝓝 0) →
-      Tendsto (fun N => (L₀ + 1 + (log (m N * n N) / θ + x) / η) / k N) atTop (𝓝 0) := by
-    intro k hk hkt
-    have := (hk.inv_tendsto_atTop.const_mul ((L₀ : ℝ) + 1)).add (hkt.div_const η)
-    simp only [mul_zero, zero_div, add_zero] at this
-    refine this.congr fun N => ?_
-    simp only [Pi.inv_apply]; ring
-  have hev : ∀ᶠ N in atTop, A / δ ≤ m N ∧ A + 1 ≤ (m N : ℝ) * n N ∧
-      (L₀ + 1 + (log (m N * n N) / θ + x) / η) / m N < ρ ∧
-      (L₀ + 1 + (log (m N * n N) / θ + x) / η) / n N < ρ ∧ (0 : ℝ) < m N ∧ (0 : ℝ) < n N :=
-    (hmR.eventually_ge_atTop _).and ((hmn.eventually_ge_atTop _).and
-      (((hr m hmR htm).eventually (gt_mem_nhds hρ0)).and
-        (((hr n hnR htn).eventually (gt_mem_nhds hρ0)).and
-          ((hmR.eventually_gt_atTop 0).and (hnR.eventually_gt_atTop 0)))))
-  obtain ⟨N₀, hN₀⟩ := eventually_atTop.1 hev
-  refine ⟨N₀, fun N hN => ?_⟩
-  obtain ⟨h3, h4, hrm, hrn, hmpos, hnpos⟩ := hN₀ N hN
-  set M := (m N : ℝ) * n N with hM
-  have hM0 : 0 < M := mul_pos hmpos hnpos
-  set t := log M / θ + x with ht
-  have hEt : exp (-θ * t) = A / M := exp_neg_mul_threshold hθ.ne' hM0 x
-  have htpos : 0 < t := by
-    have : -θ * t < 0 := by
-      rw [← Real.exp_lt_one_iff, hEt, div_lt_one hM0]; linarith
-    nlinarith
-  set r := (L₀ : ℝ) + 1 + t / η with hr_def
-  have hrm' : r < ρ * m N := (div_lt_iff₀ hmpos).1 hrm
-  have hrn' : r < ρ * n N := (div_lt_iff₀ hnpos).1 hrn
-  set ℓ := max L₀ ⌈t / η⌉₊ with hℓ
-  have htη : 0 ≤ t / η := by positivity
-  have hℓr : (ℓ : ℝ) ≤ r := by
-    rw [hℓ, Nat.cast_max]
-    refine max_le (by linarith) ?_
-    linarith [Nat.ceil_lt_add_one htη]
-  have hℓm : ℓ ≤ m N := by
-    have : (ℓ : ℝ) ≤ m N := by nlinarith
-    exact_mod_cast this
-  have hℓn : ℓ ≤ n N := by
-    have : (ℓ : ℝ) ≤ n N := by nlinarith
-    exact_mod_cast this
-  have hnδ : (n N : ℝ) * exp (-θ * t) ≤ δ := by
-    have hnA : (n N : ℝ) * (A / M) = A / m N := by rw [hM]; field_simp
-    rw [hEt, hnA, div_le_iff₀ hmpos]
-    rw [div_le_iff₀ hδ] at h3; linarith
-  set φ := latticeCorr θ h t with hφ
-  have hφ0 : 0 < φ := exp_pos _
-  have hφ1 : φ ≤ 1 := (latticeCorr_mem_Icc hθ.le hh t).2
-  have htail' : ∀ L : ℕ, ℓ ≤ L → L ≤ n N →
-      |scoreProb (pairLaw p q) (pairScore s) L (fun l => t < maxSegScore l) -
-        K * φ * L * exp (-θ * t)| ≤ ε / (2 * A) * φ * L * exp (-θ * t) := by
-    intro L hLℓ hLn
-    have h1 := hL L ((le_max_left _ _).trans hLℓ) t
-      (le_trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hLn) (exp_pos _).le) hnδ)
-      (by
-        have h1 : t / η ≤ L :=
-          (Nat.le_ceil _).trans (by exact_mod_cast (le_max_right _ _).trans hLℓ)
-        rwa [div_le_iff₀ hη, mul_comm] at h1)
+  refine (tendsto_sum_exceedProb_sub_of_abs_le (κ := fun t => K * latticeCorr θ h t) (C := |K|) s
+    hp hq hθ (fun t => ?_) hroot (fun ε hε => ?_) hm hn hnm hmn' x).congr fun N => by ring
+  · rw [abs_mul, abs_of_pos (a := latticeCorr θ h t) (exp_pos _)]
+    exact mul_le_of_le_one_right (abs_nonneg K) (latticeCorr_mem_Icc hθ.le hh t).2
+  · obtain ⟨L₀, δ, hδ, η, hη, hL⟩ := htail ε hε
+    refine ⟨L₀, δ, hδ, η, hη, fun L hL₀ t hδt hηt => ?_⟩
+    have h1 := hL L hL₀ t hδt hηt
     rw [exp_neg_mul_latticeAbove] at h1
-    rw [show K * φ * L * exp (-θ * t) = K * L * (φ * exp (-θ * t)) by ring,
-      show ε / (2 * A) * φ * L * exp (-θ * t) = ε / (2 * A) * L * (φ * exp (-θ * t)) by ring]
-    exact h1
-  have key := abs_sum_exceedProb_sub_le s hp hq hθ.le hroot htail' (by positivity) hℓm hℓn htpos
-  rw [hEt] at key
-  rw [Real.dist_eq, sub_zero]
-  have e1 : K * φ * M * (A / M) = K * A * φ := by field_simp
-  have e2 : ε / (2 * A) * φ * M * (A / M) = ε / 2 * φ := by field_simp
-  rw [e1, e2] at key
-  have hℓ0 : (0 : ℝ) ≤ ℓ := Nat.cast_nonneg _
-  have e3 : 2 * (1 + |K * φ|) * (ℓ : ℝ) ^ 2 * (A / M) ≤ c * ((ℓ : ℝ) ^ 2 / M) := by
-    rw [hc, abs_mul, abs_of_pos hφ0]
-    have hKφ : |K| * φ ≤ |K| := mul_le_of_le_one_right (abs_nonneg K) hφ1
-    have hq0 : 0 ≤ (ℓ : ℝ) ^ 2 * (A / M) := by positivity
-    calc 2 * (1 + |K| * φ) * (ℓ : ℝ) ^ 2 * (A / M)
-        = 2 * (1 + |K| * φ) * ((ℓ : ℝ) ^ 2 * (A / M)) := by ring
-      _ ≤ 2 * (1 + |K|) * ((ℓ : ℝ) ^ 2 * (A / M)) :=
-        mul_le_mul_of_nonneg_right (by linarith) hq0
-      _ = 2 * (1 + |K|) * A * ((ℓ : ℝ) ^ 2 / M) := by ring
-  have hsq : (ℓ : ℝ) ^ 2 / M ≤ ρ ^ 2 := by
-    rw [div_le_iff₀ hM0]
-    have h1 : (ℓ : ℝ) ≤ ρ * m N := by linarith
-    have h2 : (ℓ : ℝ) ≤ ρ * n N := by linarith
-    calc (ℓ : ℝ) ^ 2 = ℓ * ℓ := sq _
-      _ ≤ ρ * m N * (ρ * n N) := mul_le_mul h1 h2 hℓ0 (mul_pos hρ0 hmpos).le
-      _ = ρ ^ 2 * M := by rw [hM]; ring
-  have h5 : c * ((ℓ : ℝ) ^ 2 / M) ≤ c * ρ ^ 2 := mul_le_mul_of_nonneg_left hsq hc0.le
-  have h6 : ε / 2 * φ ≤ ε / 2 := mul_le_of_le_one_right (by positivity) hφ1
-  linarith
+    rw [show K * latticeCorr θ h t * L * exp (-θ * t) =
+      K * L * (latticeCorr θ h t * exp (-θ * t)) by ring]
+    exact h1.trans (mul_le_mul_of_nonneg_left
+      (mul_le_of_le_one_left (exp_pos _).le (latticeCorr_mem_Icc hθ.le hh t).2) (by positivity))
 
 /-- **Gumbel approximation with periodic correction for lattice scores**, conditional on the
 lattice one-sequence tail and asymptotic independence of diagonals.

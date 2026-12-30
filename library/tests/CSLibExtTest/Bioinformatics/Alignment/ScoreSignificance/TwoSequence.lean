@@ -28,6 +28,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 * Non-vacuity of the Gumbel theorem: a zero score matrix with `K = 0` satisfies every hypothesis.
   The zero score is lattice-valued, so `OneSequenceTail` does not exclude lattice scores; its
   intended regime is `K > 0`. No instance with `K ≠ 0` is constructed (that needs renewal theory).
+* The marginal limit for a tail constant `κ(t)` that depends on the threshold, at zero scores.
 * `alignScore` takes a length bound: windows running past the end of a sequence are truncated.
 -/
 
@@ -339,6 +340,32 @@ theorem oneSequenceTail_s0 : OneSequenceTail (pairLaw p₀ p₀) (pairScore s0) 
       (fun _ _ => le_rfl) L]
     exact scoreProb_mono _ (isDist_pairLaw hp₀ hp₀).1 fun l _ h => htpos.trans h
   rw [h0]; simp only [zero_mul, sub_zero, abs_zero]; positivity
+
+/-- The marginal limit with the nonconstant `κ(t) = min 1 e^{-t}`: for zero scores its tail
+hypothesis holds at `θ = 1`, since `P(M_L > t) = 0` for `t > 0` and `κ(t) ≤ L e^{-t}` for `L ≥ 1`. -/
+example (x : ℝ) : Tendsto (fun N : ℕ => ∑ d ∈ offsets (N + 1) (N + 1), exceedProb p₀ p₀ s0 (N + 1)
+      (N + 1) (log (((N + 1 : ℕ) : ℝ) * ((N + 1 : ℕ) : ℝ)) / 1 + x) d -
+    min 1 (exp (-1 * (log (((N + 1 : ℕ) : ℝ) * ((N + 1 : ℕ) : ℝ)) / 1 + x))) * exp (-1 * x))
+    atTop (𝓝 0) := by
+  have hN : Tendsto (fun N : ℕ => N + 1) atTop atTop := tendsto_add_atTop_nat 1
+  have hlog : Tendsto (fun N : ℕ => log ((N + 1 : ℕ) : ℝ) / ((N + 1 : ℕ) : ℝ)) atTop (𝓝 0) :=
+    ((tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp
+      (tendsto_natCast_atTop_atTop.comp hN)).congr fun N => by simp
+  have hκ (t : ℝ) : 0 < min 1 (exp (-1 * t)) := lt_min one_pos (exp_pos _)
+  refine tendsto_sum_exceedProb_sub_of_abs_le (κ := fun t => min 1 (exp (-1 * t))) s0 hp₀ hp₀ one_pos
+    (fun t => (abs_of_pos (hκ t)).trans_le (min_le_left _ _)) (scoreMGF_s0 1) (fun ε hε => ?_)
+    hN hN hlog hlog x
+  obtain ⟨L₀, δ, hδ, η, hη, hL⟩ := oneSequenceTail_s0 (ε / 2) (half_pos hε)
+  refine ⟨max L₀ 1, min δ (ε / 2), lt_min hδ (half_pos hε), η, hη, fun L hL₀ t ht hηt => ?_⟩
+  have h1 := hL L ((le_max_left _ _).trans hL₀) t (ht.trans (min_le_left _ _)) hηt
+  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast (le_max_right _ _).trans hL₀
+  have h2 : min 1 (exp (-1 * t)) ≤ ε / 2 := (min_le_right _ _).trans
+    ((le_mul_of_one_le_left (exp_pos _).le hL1).trans (ht.trans (min_le_right _ _)))
+  have h3 : min 1 (exp (-1 * t)) * L * exp (-1 * t) ≤ ε / 2 * L * exp (-1 * t) := by gcongr
+  rw [zero_mul, zero_mul, sub_zero] at h1
+  refine (abs_sub _ _).trans ?_
+  rw [abs_of_nonneg (mul_nonneg (mul_nonneg (hκ t).le L.cast_nonneg) (exp_pos _).le)]
+  linarith
 
 /-- For zero scores and `t > 0` no diagonal exceeds `t`, so every dependence coefficient is `0`. -/
 theorem crossDep_s0 (m n k : ℕ) {t : ℝ} (ht : 0 < t) : crossDep p₀ p₀ s0 m n t k = 0 := by
