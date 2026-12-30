@@ -14,6 +14,7 @@ public import Mathlib.GroupTheory.PGroup
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Module.ZMod
 import Mathlib.FieldTheory.Finiteness
+import Mathlib.GroupTheory.Nilpotent
 import Mathlib.GroupTheory.Sylow
 import Mathlib.LinearAlgebra.Dimension.DivisionRing
 import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -419,8 +420,7 @@ private theorem upper [Finite G] [Finite I] (e : Sign G A) (hg : IsPGroup 2 G)
     rw [sub_add_sub_comm, ← t, ← hz]; abel
   have bound := Nat.card_le_card_of_injective _ inj
   change Nat.card (I × Fin (2 ^ n)) ≤ Nat.card (Fin (2 ^ (n + 8)) × (G → Bit)) at bound
-  have hb' : Nat.card Bit = 2 := by rw [Nat.card_eq_fintype_card]; exact ZMod.card _
-  rw [Nat.card_prod, Nat.card_prod, Nat.card_fun, hb', Nat.card_fin, Nat.card_fin,
+  rw [Nat.card_prod, Nat.card_prod, Nat.card_fun, Nat.card_zmod, Nat.card_fin, Nat.card_fin,
     ← pow_add, show n + 8 + Nat.card G = Nat.card G + 8 + n by omega, pow_add _ _ n] at bound
   exact Nat.le_of_mul_le_mul_right bound (by positivity)
 
@@ -431,36 +431,22 @@ attribute [local instance] unitsAction
 variable (K L : Type) [Field K] [Field L] [Algebra K L] [CharZero L]
 
 private def fieldSign : Sign (L ≃ₐ[K] L) (Additive Lˣ) := by
-  let f (b : Bit) := ofMul (if b = 0 then (1 : Lˣ) else -1)
+  let f : Bit →+ Additive Lˣ :=
+    ZMod.lift 2 ⟨zmultiplesHom (Additive Lˣ) (ofMul (-1)), toMul.injective (by simp)⟩
   have cases' (b : Bit) : b = 0 ∨ b = 1 := by revert b; decide
-  have e0 : (f 0).toMul = 1 := by simp [f]
-  have e1 : (f 1).toMul = -1 := by simp [f]
-  have ha (x y : Bit) : f (x + y) = f x + f y := by
-    apply toMul.injective
-    rw [toMul_add]
-    rcases cases' x with rfl | rfl <;> rcases cases' y with rfl | rfl <;>
-      simp [show (1 : Bit) + 1 = 0 by decide, e0, e1]
-  refine ⟨⟨⟨f, toMul.injective e0⟩, ha⟩, ?_, ?_, ?_⟩
-  · intro x y h
-    have eq := congrArg (fun a : Additive Lˣ => (a.toMul : L)) (show f x = f y from h)
-    rcases cases' x with rfl | rfl <;> rcases cases' y with rfl | rfl <;>
-      first | rfl | norm_num [e0, e1] at eq
-  · intro g b
-    apply toMul.injective
-    apply Units.ext
-    change g ((f b).toMul : L) = ((f b).toMul : L)
-    rcases cases' b with rfl | rfl <;> simp [e0, e1]
-  · intro a h
-    have eq : (a.toMul : L) ^ 2 = 1 := by
-      rw [pow_two]
-      exact congrArg (fun a : Additive Lˣ => (a.toMul : L)) h
-    rcases sq_eq_one_iff.mp eq with e | e
-    · refine ⟨0, toMul.injective (Units.ext ?_)⟩
-      change ((f 0).toMul : L) = _
-      rw [e0, e, Units.val_one]
-    · refine ⟨1, toMul.injective (Units.ext ?_)⟩
-      change ((f 1).toMul : L) = _
-      rw [e1, e, Units.val_neg, Units.val_one]
+  have e1 : f 1 = ofMul (-1) := (ZMod.lift_coe 2 _ (1 : ℤ)).trans (one_zsmul _)
+  refine ⟨f, (injective_iff_map_eq_zero f).mpr fun b h => ?_, fun g b => ?_, fun a h => ?_⟩
+  · refine (cases' b).resolve_right ?_
+    rintro rfl
+    have eq := congrArg (fun a : Additive Lˣ => (a.toMul : L)) (e1.symm.trans h)
+    norm_num at eq
+  · rcases cases' b with rfl | rfl
+    · rw [map_zero, smul_zero]
+    · rw [e1]
+      exact congrArg ofMul (Units.ext (by simp))
+  · rcases (Units.inv_eq_self_iff a.toMul).mp (inv_eq_of_mul_eq_one_left h) with e | e
+    · exact ⟨0, (map_zero f).trans (congrArg ofMul e.symm)⟩
+    · exact ⟨1, e1.trans (congrArg ofMul e.symm)⟩
 
 end Bounds
 
@@ -747,103 +733,53 @@ private def chars (G : Type) [Group G] : Submodule Bit (V G) where
 private def number (G : Type) [Group G] := finrank Bit (chars G)
 
 omit [Group G] in
-private theorem coords [Finite G] (n : ℕ) (W : Submodule Bit (V G)) (hn : finrank Bit W = n) :
-    ∃ s : Fin n → G, ∀ f ∈ W, (∀ i, f (s i) = 0) → f = 0 := by
-  induction n generalizing W with
-  | zero =>
-    have : Subsingleton W := not_nontrivial_iff_subsingleton.mp (fun hh =>
-      (Module.finrank_pos_iff.mpr hh : 0 < finrank Bit W).ne' hn)
-    exact ⟨Fin.elim0, fun f hf _ => congrArg Subtype.val
-      (Subsingleton.elim (⟨f, hf⟩ : W) 0)⟩
-  | succ n ih =>
-    have hn' : Nontrivial W := Module.finrank_pos_iff.mp (by omega : 0 < finrank Bit W)
-    obtain ⟨w, hw⟩ := exists_ne (0 : W)
-    obtain ⟨x, hx⟩ : ∃ x, w.val x ≠ 0 := by
-      by_contra! h
-      exact hw (Subtype.ext (funext h))
-    let p : W →ₗ[Bit] Bit := (LinearMap.proj x).comp W.subtype
-    have hp : p ≠ 0 := fun e => hx (DFunLike.congr_fun e w)
-    have ht : finrank Bit ((LinearMap.ker p).map W.subtype) = n := by
-      rw [Submodule.finrank_map_subtype_eq]
-      have := Module.Dual.finrank_ker_add_one_of_ne_zero hp
-      omega
-    obtain ⟨s, hs⟩ := ih _ ht
-    refine ⟨Fin.cons x s, ?_⟩
-    intro f hf he
-    apply hs
-    · exact ⟨⟨f, hf⟩, LinearMap.mem_ker.mpr (by simpa [p] using he 0), rfl⟩
-    · intro i; simpa using he i.succ
+/-- A space `W` of `Bit`-valued functions on a finite type is separated from zero by evaluation at
+`finrank Bit W` points. -/
+private theorem coords [Finite G] (W : Submodule Bit (V G)) :
+    ∃ s : Fin (finrank Bit W) → G, ∀ f ∈ W, (∀ i, f (s i) = 0) → f = 0 := by
+  let e (x : G) : W →ₗ[Bit] Bit := (LinearMap.proj x).comp W.subtype
+  have htop : Submodule.span Bit (Set.range e) = ⊤ := by
+    refine Submodule.span_eq_top_of_ne_zero fun w hw => ?_
+    by_contra! h
+    exact hw (Subtype.ext (funext fun x => h _ ⟨x, rfl⟩))
+  have hex := Submodule.exists_fun_fin_finrank_span_eq Bit (Set.range e)
+  rw [htop, finrank_top, Subspace.dual_finrank_eq] at hex
+  obtain ⟨φ, hφ, hspan, -⟩ := hex
+  choose s hs using hφ
+  refine ⟨s, fun f hf h => funext fun x => ?_⟩
+  have hle : ⊤ ≤ LinearMap.ker (Dual.eval Bit W ⟨f, hf⟩) :=
+    hspan ▸ Submodule.span_le.mpr (by rintro _ ⟨i, rfl⟩; rw [← hs i]; exact h i)
+  exact hle (Submodule.mem_top (x := e x))
 
-private def testSpace (s : Fin d → G) : Submodule Bit (V G) :=
-  (LinearMap.ker (grad s)) ⊓ LinearMap.ker (LinearMap.proj 1)
-
-private def act (s : Fin d → G) (g : G) (u : testSpace s) : testSpace s := by
-  refine ⟨fun x => u.val (x * g) - u.val g, ?_, ?_⟩
-  · apply LinearMap.mem_ker.mpr
-    ext i x
-    have h : grad s u.val = 0 := u.prop.1
-    have he : u.val (s i * (x * g)) - u.val (x * g) = 0 := congrFun (congrFun h i) (x * g)
-    change (u.val (s i * x * g) - u.val g) - (u.val (x * g) - u.val g) = 0
-    rwa [mul_assoc, sub_sub_sub_cancel_right]
-  · change u.val (1 * g) - u.val g = 0
-    simp
-
-/-- A nonconstant function invariant under the chosen generators produces a
-nonzero character vanishing there, by the fixed point theorem for 2 - groups. -/
+/-- A family `s` in a finite 2-group is connected if zero is the only character vanishing at each
+`s i`: a proper subgroup lies in one of index two, the kernel of a nonzero character. -/
 private theorem connected_of_coords [Finite G] (hg : IsPGroup 2 G) (s : Fin d → G)
     (hs : ∀ f ∈ chars G, (∀ i, f (s i) = 0) → f = 0) : Connected s := by
-  let _ : MulAction G (testSpace s) :=
-    { smul := act s
-      one_smul := by
-        intro u
-        have h : u.val 1 = 0 := u.prop.2
-        exact Subtype.ext (funext fun x => by change u.val (x * 1) - u.val 1 = u.val x; simp [h])
-      mul_smul := by
-        intro g h u
-        apply Subtype.ext
-        ext x
-        change u.val (x * (g * h)) - u.val (g * h) =
-          (u.val (x * g * h) - u.val h) - (u.val (g * h) - u.val h)
-        rw [mul_assoc, sub_sub_sub_cancel_right] }
-  intro f hf
-  by_contra hn
-  let u : testSpace s := ⟨fun x => f x - f 1, by
-    constructor
-    · apply LinearMap.mem_ker.mpr
-      ext i x
-      change (f (s i * x) - f 1) - (f x - f 1) = 0
-      rw [sub_sub_sub_cancel_right]; exact congrFun (congrFun hf i) x
-    · change f 1 - f 1 = 0; simp⟩
-  have hu : u ≠ 0 := by
-    intro eq
-    exact hn (fun x => sub_eq_zero.mp (congrFun (congrArg Subtype.val eq) x))
-  have : Nontrivial (testSpace s) := ⟨u, 0, hu⟩
-  have hcard : 2 ∣ Nat.card (testSpace s) := by
-    let _ := Fintype.ofFinite (testSpace s)
-    rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := Bit), ZMod.card]
-    exact dvd_pow_self _ (Module.finrank_pos.ne')
-  have hz : (0 : testSpace s) ∈ MulAction.fixedPoints G (testSpace s) := by
-    intro g
-    apply Subtype.ext
-    ext x
-    exact sub_zero (0 : Bit)
-  obtain ⟨v, hv, hne⟩ :=
-    hg.exists_fixed_point_of_prime_dvd_card_of_fixed_point (testSpace s) hcard hz
-  apply hne.symm
-  apply Subtype.ext
-  apply hs v.val
-  · intro x y
-    have he : v.val (x * y) - v.val y = v.val x := congrFun (congrArg Subtype.val (hv y)) x
-    exact sub_eq_iff_eq_add.mp he
-  · intro i
-    have h : grad s v.val = 0 := v.prop.1
-    have hv1 : v.val 1 = 0 := v.prop.2
-    have he : v.val (s i * 1) - v.val 1 = 0 := congrFun (congrFun h i) 1
-    simpa [hv1] using he
+  classical
+  have htop : Subgroup.closure (Set.range s) = ⊤ := by
+    refine (eq_top_or_exists_le_coatom _).resolve_right ?_
+    rintro ⟨M, hM, hle⟩
+    have := hg.isNilpotent
+    have hi : M.index = 2 := hg.isCoatom_iff_index_eq_prime.mp hM
+    have hz := hs (fun x => if x ∈ M then 0 else 1) (fun x y => by
+      simp only [M.mul_mem_iff_of_index_two hi]
+      by_cases hx : x ∈ M <;> by_cases hy : y ∈ M <;>
+        simp [hx, hy, show (1 : Bit) + 1 = 0 by decide])
+      (fun i => ite_eq_left (hle (Subgroup.subset_closure ⟨i, rfl⟩)))
+    exact hM.1 ((Subgroup.eq_top_iff' M).mpr fun x => by simpa using congrFun hz x)
+  intro f hf x
+  have h (y : G) : f (x * y) = f y := by
+    induction (htop ▸ Subgroup.mem_top x : x ∈ Subgroup.closure (Set.range s))
+      using Subgroup.closure_induction generalizing y with
+    | mem _ h => obtain ⟨i, rfl⟩ := h; exact sub_eq_zero.mp (congrFun (congrFun hf i) y)
+    | one => rw [one_mul]
+    | mul a b _ _ ha hb => rw [mul_assoc, ha, hb]
+    | inv a _ ha => rw [← ha, mul_inv_cancel_left]
+  simpa using h 1
 
 private theorem gs_card [Finite G] (hg : IsPGroup 2 G) (hd : 8 ≤ number G)
     (hr : H2Bound G (number G + 8)) : False := by
-  obtain ⟨s, hs⟩ := coords (number G) (chars G) rfl
+  obtain ⟨s, hs⟩ := coords (chars G)
   have hc := connected_of_coords hg s hs
   apply gs s hd hc
   apply few_of_h2 hc _ hr
@@ -975,7 +911,6 @@ theorem false_of_radicands_of_norms_of_classes [CharZero L] [FiniteDimensional K
             (x p.1 : L) * algebraMap K L (s p.2) / (x q.1 * algebraMap K L (s q.2)) = z ^ 2) :
     False := by
   let G := L ≃ₐ[K] L
-  have hk : Nat.card Bit = 2 := by rw [Nat.card_eq_fintype_card]; exact ZMod.card _
   have hgenus' : Genus G (Additive Lˣ) := by
     obtain ⟨s, hs, hy⟩ := hgenus
     exact ⟨_, inside_separate hs, fun i => half (hy i).choose_spec⟩
@@ -1003,13 +938,13 @@ theorem false_of_radicands_of_norms_of_classes [CharZero L] [FiniteDimensional K
     obtain ⟨f, hf, hh⟩ := lower (fieldSign K L) hgenus'
     let q : Fin 256 → chars G := fun i => ⟨f i, hh i⟩
     have he := Nat.card_le_card_of_injective q (fun i j hij => hf (congrArg Subtype.val hij))
-    rw [Nat.card_fin, Module.natCard_eq_pow_finrank (K := Bit), hk] at he
+    rw [Nat.card_fin, Module.natCard_eq_pow_finrank (K := Bit), Nat.card_zmod] at he
     exact (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp he
   have hupp : Module.finrank Bit (cycles G) ≤ Nat.card G + 8 := by
     obtain ⟨v, hv⟩ := hnorm'
     have he := upper (fieldSign K L) hg hilbert hv hclass'
       (fun u : cycles G => u.val) Subtype.val_injective (fun u => u.prop)
-    rw [Module.natCard_eq_pow_finrank (K := Bit), hk] at he
+    rw [Module.natCard_eq_pow_finrank (K := Bit), Nat.card_zmod] at he
     exact (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp he
   exact (gs_cycles hg hlow).not_ge hupp
 
