@@ -75,29 +75,24 @@ private noncomputable def windowThreshold (ε : ℝ) (L p : ℕ) : ℕ :=
 private def oddPrimesBelow (x : ℕ) : Finset ℕ :=
   (Nat.primesBelow x).filter (fun p => p ≠ 2)
 
-private lemma card_oddPrimesBelow_le (x : ℕ) : (oddPrimesBelow x).card ≤ Nat.primeCounting x := by
-  rw [← Nat.primesLE_card_eq_primeCounting]
-  refine (Finset.card_filter_le _ _).trans (Finset.card_le_card fun p hp => ?_)
-  rw [Nat.mem_primesBelow] at hp
-  exact Nat.mem_primesLE.2 ⟨hp.1.le, hp.2⟩
+-- For `a < Q`, `π(x; Q, a)` counts every odd prime `p < x` with `p % Q = a`.
+private lemma card_class_le (x : ℕ) {Q a : ℕ} (haQ : a < Q) :
+    ((oddPrimesBelow x).filter (fun p => p % Q = a)).card ≤ Nat.primeCountingMod x Q a := by
+  refine Finset.card_le_card fun p hp => ?_
+  simp only [Finset.mem_filter, oddPrimesBelow, Nat.mem_primesBelow] at hp
+  simp only [Finset.mem_filter, Nat.mem_primesLE]
+  exact ⟨⟨hp.1.1.1.le, hp.1.1.2⟩, by rw [Nat.ModEq, hp.2, Nat.mod_eq_of_lt haQ]⟩
 
-private lemma primeCounting_le_card_oddPrimesBelow (x : ℕ) :
-    Nat.primeCounting x ≤ (oddPrimesBelow x).card + 2 := by
-  rw [← Nat.primesLE_card_eq_primeCounting]
-  calc (Nat.primesLE x).card ≤ (oddPrimesBelow x ∪ {2, x}).card := by
+-- For `a < Q`, the only other primes that `π(x; Q, a)` can count are `2` and `x`.
+private lemma primeCountingMod_le_card_class (x : ℕ) {Q a : ℕ} (haQ : a < Q) :
+    Nat.primeCountingMod x Q a ≤ ((oddPrimesBelow x).filter (fun p => p % Q = a)).card + 2 := by
+  calc _ ≤ ((oddPrimesBelow x).filter (fun p => p % Q = a) ∪ {2, x}).card := by
         refine Finset.card_le_card fun p hp => ?_
-        rw [Nat.mem_primesLE] at hp
-        simp only [Finset.mem_union, oddPrimesBelow, Finset.mem_filter, Nat.mem_primesBelow,
+        simp only [Finset.mem_filter, Nat.mem_primesLE, Nat.ModEq, Nat.mod_eq_of_lt haQ] at hp
+        simp only [Finset.mem_union, Finset.mem_filter, oddPrimesBelow, Nat.mem_primesBelow,
           Finset.mem_insert, Finset.mem_singleton]
-        by_cases h2 : p = 2
-        · exact Or.inr (Or.inl h2)
-        by_cases hx : p = x
-        · exact Or.inr (Or.inr hx)
-        exact Or.inl ⟨⟨lt_of_le_of_ne hp.1 hx, hp.2⟩, h2⟩
-    _ ≤ (oddPrimesBelow x).card + ({2, x} : Finset ℕ).card := Finset.card_union_le _ _
-    _ ≤ (oddPrimesBelow x).card + 2 := by
-        gcongr
-        exact (Finset.card_insert_le _ _).trans (by simp)
+        grind
+    _ ≤ _ := (Finset.card_union_le _ _).trans (Nat.add_le_add_left Finset.card_le_two _)
 
 -- A function within a bounded distance of `u` is equivalent to whatever `u` is equivalent to,
 -- provided that tends to infinity.
@@ -124,17 +119,37 @@ private lemma tendsto_div_log_atTop :
   primeCounting_isEquivalent.tendsto_atTop
     (tendsto_natCast_atTop_atTop.comp Nat.tendsto_primeCounting)
 
+-- The prime number theorem in progressions along `ℕ`: for `a < Q` coprime to `Q`, the number of odd
+-- primes `p < x` with `p % Q = a` is asymptotic to `x / (φ(Q) log x)`.
+private lemma card_class_isEquivalent {Q a : ℕ} (haQ : a < Q) (ha : a.Coprime Q) :
+    (fun x : ℕ => (((oddPrimesBelow x).filter (fun p => p % Q = a)).card : ℝ)) ~[atTop]
+      fun x => (x : ℝ) / (Nat.totient Q * Real.log x) := by
+  have : NeZero Q := ⟨by omega⟩
+  have hφ : (0 : ℝ) < Nat.totient Q := by exact_mod_cast Nat.totient_pos.2 (by omega)
+  have hM := (Nat.isEquivalent_card_prime_modEq ha).comp_tendsto tendsto_natCast_atTop_atTop
+  have hπ (x : ℕ) : (Finset.filter (fun p => p.Prime ∧ p ≡ a [MOD Q]) (Finset.Ioc 0 x)).card =
+      Nat.primeCountingMod x Q a := by
+    rw [Nat.primeCountingMod]
+    congr 1
+    ext p
+    simp only [Finset.mem_filter, Finset.mem_Ioc, Nat.mem_primesLE]
+    grind [Nat.Prime.pos]
+  simp only [Function.comp_def, Nat.floor_natCast, hπ] at hM
+  refine isEquivalent_of_abs_sub_le hM (tendsto_norm_atTop_atTop.comp
+    ((tendsto_div_log_atTop.const_mul_atTop (inv_pos.2 hφ)).congr fun x => by ring))
+    (B := 2) fun x => ?_
+  have h1 : (((oddPrimesBelow x).filter (fun p => p % Q = a)).card : ℝ) ≤
+      Nat.primeCountingMod x Q a := by exact_mod_cast card_class_le x haQ
+  have h2 : (Nat.primeCountingMod x Q a : ℝ) ≤
+      ((oddPrimesBelow x).filter (fun p => p % Q = a)).card + 2 := by
+    exact_mod_cast primeCountingMod_le_card_class x haQ
+  rw [abs_le]
+  constructor <;> linarith
+
 -- The prime number theorem for the odd primes below `x`, along `ℕ`.
 private lemma card_oddPrimesBelow_isEquivalent :
     (fun x : ℕ => ((oddPrimesBelow x).card : ℝ)) ~[atTop] fun x => (x : ℝ) / Real.log x := by
-  refine isEquivalent_of_abs_sub_le primeCounting_isEquivalent ?_ (B := 2) fun x => ?_
-  · exact tendsto_norm_atTop_atTop.comp tendsto_div_log_atTop
-  · have h1 : ((oddPrimesBelow x).card : ℝ) ≤ Nat.primeCounting x := by
-      exact_mod_cast card_oddPrimesBelow_le x
-    have h2 : (Nat.primeCounting x : ℝ) ≤ (oddPrimesBelow x).card + 2 := by
-      exact_mod_cast primeCounting_le_card_oddPrimesBelow x
-    rw [abs_le]
-    constructor <;> linarith
+  simpa [Nat.mod_one] using card_class_isEquivalent one_pos (Nat.coprime_one_right 0)
 
 private lemma card_oddPrimesBelow_tendsto :
     Tendsto (fun x : ℕ => ((oddPrimesBelow x).card : ℝ)) atTop atTop :=
@@ -144,50 +159,8 @@ private lemma card_oddPrimesBelow_tendsto :
 private lemma density_coprime {Q a : ℕ} (hQ : 0 < Q) (haQ : a < Q) (ha : a.Coprime Q) :
     Tendsto (fun x : ℕ => (((oddPrimesBelow x).filter (fun p => p % Q = a)).card : ℝ) /
       (oddPrimesBelow x).card) atTop (𝓝 (Nat.totient Q : ℝ)⁻¹) := by
-  have : NeZero Q := ⟨hQ.ne'⟩
   have hφ : (0 : ℝ) < Nat.totient Q := by exact_mod_cast Nat.totient_pos.2 hQ
-  have hM := (Nat.isEquivalent_card_prime_modEq ha).comp_tendsto tendsto_natCast_atTop_atTop
-  simp only [Function.comp_def, Nat.floor_natCast] at hM
-  have hv : Tendsto (fun x : ℕ => ‖(x : ℝ) / (Nat.totient Q * Real.log x)‖) atTop atTop := by
-    refine tendsto_norm_atTop_atTop.comp ?_
-    exact (tendsto_div_log_atTop.const_mul_atTop (inv_pos.2 hφ)).congr fun x => by ring
-  have hnum : (fun x : ℕ => (((oddPrimesBelow x).filter (fun p => p % Q = a)).card : ℝ)) ~[atTop]
-      fun x => (x : ℝ) / (Nat.totient Q * Real.log x) := by
-    refine isEquivalent_of_abs_sub_le hM hv (B := 2) fun x => ?_
-    have h1 : ((oddPrimesBelow x).filter (fun p => p % Q = a)).card ≤
-        (Finset.filter (fun p => p.Prime ∧ p ≡ a [MOD Q]) (Finset.Ioc 0 x)).card := by
-      refine Finset.card_le_card fun p hp => ?_
-      simp only [Finset.mem_filter, oddPrimesBelow, Nat.mem_primesBelow] at hp
-      simp only [Finset.mem_filter, Finset.mem_Ioc]
-      exact ⟨⟨hp.1.1.2.pos, hp.1.1.1.le⟩, hp.1.1.2, by rw [Nat.ModEq, hp.2, Nat.mod_eq_of_lt haQ]⟩
-    have h2 : (Finset.filter (fun p => p.Prime ∧ p ≡ a [MOD Q]) (Finset.Ioc 0 x)).card ≤
-        ((oddPrimesBelow x).filter (fun p => p % Q = a)).card + 2 := by
-      calc _ ≤ ((oddPrimesBelow x).filter (fun p => p % Q = a) ∪ {2, x}).card := by
-            refine Finset.card_le_card fun p hp => ?_
-            simp only [Finset.mem_filter, Finset.mem_Ioc] at hp
-            simp only [Finset.mem_union, Finset.mem_filter, oddPrimesBelow, Nat.mem_primesBelow,
-              Finset.mem_insert, Finset.mem_singleton]
-            by_cases h2 : p = 2
-            · exact Or.inr (Or.inl h2)
-            by_cases hx : p = x
-            · exact Or.inr (Or.inr hx)
-            refine Or.inl ⟨⟨⟨lt_of_le_of_ne hp.1.2 hx, hp.2.1⟩, h2⟩, ?_⟩
-            have := hp.2.2
-            rwa [Nat.ModEq, Nat.mod_eq_of_lt haQ] at this
-        _ ≤ ((oddPrimesBelow x).filter (fun p => p % Q = a)).card +
-            ({2, x} : Finset ℕ).card := Finset.card_union_le _ _
-        _ ≤ _ := by
-            gcongr
-            exact (Finset.card_insert_le _ _).trans (by simp)
-    have h1' : (((oddPrimesBelow x).filter (fun p => p % Q = a)).card : ℝ) ≤
-        (Finset.filter (fun p => p.Prime ∧ p ≡ a [MOD Q]) (Finset.Ioc 0 x)).card := by
-      exact_mod_cast h1
-    have h2' : ((Finset.filter (fun p => p.Prime ∧ p ≡ a [MOD Q]) (Finset.Ioc 0 x)).card : ℝ) ≤
-        ((oddPrimesBelow x).filter (fun p => p % Q = a)).card + 2 := by
-      exact_mod_cast h2
-    rw [abs_le]
-    constructor <;> linarith
-  have hdiv := hnum.div card_oddPrimesBelow_isEquivalent
+  have hdiv := (card_class_isEquivalent haQ ha).div card_oddPrimesBelow_isEquivalent
   refine (isEquivalent_const_iff_tendsto (inv_pos.2 hφ).ne').1 (hdiv.congr_right ?_)
   filter_upwards [eventually_gt_atTop 1] with x hx
   have hlog : 0 < Real.log x := Real.log_pos (by exact_mod_cast hx)
@@ -206,13 +179,7 @@ private lemma density_not_coprime {Q a : ℕ} (hQ : 0 < Q) (ha : ¬ a.Coprime Q)
           simp only [Finset.mem_filter, oddPrimesBelow, Nat.mem_primesBelow] at hp
           obtain ⟨⟨⟨-, hpp⟩, -⟩, hpa⟩ := hp
           have hdvd : p ∣ Q := by
-            by_contra hnd
-            apply ha
-            rw [← hpa]
-            have hc : p.Coprime Q := (Nat.Prime.coprime_iff_not_dvd hpp).2 hnd
-            change Nat.gcd (p % Q) Q = 1
-            rw [← Nat.gcd_rec, Nat.gcd_comm]
-            exact hc
+            rwa [← hpa, ZMod.coprime_mod_iff_coprime, hpp.coprime_iff_not_dvd, not_not] at ha
           exact Finset.mem_range.2 (Nat.lt_succ_of_le (Nat.le_of_dvd hQ hdvd))
       _ = Q + 1 := Finset.card_range _
   refine squeeze_zero (fun x => by positivity) (fun x => ?_)
@@ -286,25 +253,26 @@ private lemma window_average_tendsto (ε : ℝ) (L : ℕ) : ∃ μ : ℝ,
 private lemma jacobiSym_le_one (n : ℤ) (p : ℕ) : jacobiSym n p ≤ 1 := by
   rcases jacobiSym.trichotomy n p with h | h | h <;> simp [h]
 
--- A block of `p` consecutive values of `J(· | p)` sums to `0`.
+-- For `p ≠ 0`, a sum over `ZMod p` is the sum over the representatives `0 ≤ j < p`.
+private lemma sum_zmod_eq_sum_range {A : Type*} [AddCommMonoid A] (p : ℕ) [NeZero p]
+    (F : ZMod p → A) : ∑ a : ZMod p, F a = ∑ j ∈ Finset.range p, F (j : ZMod p) := by
+  refine (Finset.sum_nbij' (fun j : ℕ => (j : ZMod p)) (fun a => a.val)
+    (fun _ _ => Finset.mem_univ _) (fun a _ => Finset.mem_range.2 (ZMod.val_lt a))
+    (fun j hj => ?_) (fun a _ => ZMod.natCast_zmod_val a) (fun _ _ => rfl)).symm
+  exact ZMod.val_natCast_of_lt (Finset.mem_range.1 hj)
+
+-- For an odd prime `p`, a block of `p` consecutive values of `J(· | p)` sums to `0`.
 private lemma sum_range_jacobiSym_block {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (a : ℕ) :
     ∑ i ∈ Finset.range p, jacobiSym ((a + i : ℕ) : ℤ) p = 0 := by
   have := Fact.mk hp
-  have h1 : ∀ i : ℕ, jacobiSym ((a + i : ℕ) : ℤ) p =
-      quadraticChar (ZMod p) ((a + i : ℕ) : ZMod p) := by
-    intro i
+  have h1 (i : ℕ) : jacobiSym ((a + i : ℕ) : ℤ) p =
+      quadraticChar (ZMod p) (Equiv.addLeft (a : ZMod p) i) := by
     rw [← jacobiSym.legendreSym.to_jacobiSym]
     simp [legendreSym]
   simp_rw [h1]
-  rw [Finset.sum_range (fun i => quadraticChar (ZMod p) ((a + i : ℕ) : ZMod p))]
-  have hbij : Function.Bijective (fun i : Fin p => ((a + i : ℕ) : ZMod p)) := by
-    rw [Fintype.bijective_iff_injective_and_card]
-    refine ⟨fun i j hij => ?_, by simp [ZMod.card]⟩
-    simp only [ZMod.natCast_eq_natCast_iff'] at hij
-    have := Nat.ModEq.add_left_cancel' a hij
-    exact Fin.ext (by rwa [Nat.ModEq, Nat.mod_eq_of_lt i.2, Nat.mod_eq_of_lt j.2] at this)
-  rw [Fintype.sum_bijective _ hbij _ (fun x => quadraticChar (ZMod p) x) (fun _ => rfl)]
-  exact quadraticChar_sum_zero (by rw [ZMod.ringChar_zmod_n]; exact hp2)
+  rw [← sum_zmod_eq_sum_range p (fun c => quadraticChar (ZMod p) (Equiv.addLeft (a : ZMod p) c)),
+    Equiv.sum_comp]
+  exact quadraticChar_sum_zero (by rwa [ZMod.ringChar_zmod_n])
 
 private lemma sum_range_jacobiSym_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (N : ℕ) :
     ∑ n ∈ Finset.range N, jacobiSym (n : ℤ) p ≤ p := by
@@ -329,23 +297,17 @@ private lemma psum_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (N : ℕ) : psum 
   rw [h]
   exact_mod_cast sum_range_jacobiSym_le hp hp2 (N + 1)
 
--- For `ε > 0` and an odd prime `p`, some `m ≥ 1` has `psum p N < ε N` for every `N ≥ m`.
-private lemma threshold_set_nonempty {ε : ℝ} (hε : 0 < ε) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ∃ m : ℕ, 1 ≤ m ∧ ∀ N : ℕ, m ≤ N → psum p N < ε * N := by
-  refine ⟨⌈(p : ℝ) / ε⌉₊ + 1, by omega, fun N hN => ?_⟩
-  have h1 : (p : ℝ) / ε < N := by
-    have := Nat.le_ceil ((p : ℝ) / ε)
-    have : ((⌈(p : ℝ) / ε⌉₊ + 1 : ℕ) : ℝ) ≤ N := by exact_mod_cast hN
-    push_cast at this
-    linarith
-  have h2 : (p : ℝ) < ε * N := by rwa [div_lt_iff₀ hε, mul_comm] at h1
-  exact (psum_le hp hp2 N).trans_lt h2
+-- If `ε > 0` and `psum p N ≤ B` for every `N`, then `⌊B / ε⌋ + 1` lies in the set whose least
+-- element is `f_ε(p)`.
+private lemma floor_mem_threshold_set {ε B : ℝ} (hε : 0 < ε) {p : ℕ} (hB : ∀ N, psum p N ≤ B) :
+    ⌊B / ε⌋₊ + 1 ∈ {m : ℕ | 1 ≤ m ∧ ∀ N : ℕ, m ≤ N → psum p N < ε * N} :=
+  ⟨by omega, fun N hN => (hB N).trans_lt ((div_lt_iff₀' hε).1 (Nat.lt_of_floor_lt hN))⟩
 
 private lemma threshold_spec {ε : ℝ} (hε : 0 < ε) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     1 ≤ characterSumThreshold ε p ∧
-      ∀ N : ℕ, characterSumThreshold ε p ≤ N → psum p N < ε * N := by
-  obtain ⟨m, hm⟩ := threshold_set_nonempty hε hp hp2
-  exact Nat.sInf_mem (s := {m : ℕ | 1 ≤ m ∧ ∀ N : ℕ, m ≤ N → psum p N < ε * N}) ⟨m, hm⟩
+      ∀ N : ℕ, characterSumThreshold ε p ≤ N → psum p N < ε * N :=
+  Nat.sInf_mem (s := {m : ℕ | 1 ≤ m ∧ ∀ N : ℕ, m ≤ N → psum p N < ε * N})
+    ⟨_, floor_mem_threshold_set hε (psum_le hp hp2)⟩
 
 private lemma window_spec (ε : ℝ) (L p : ℕ) :
     1 ≤ windowThreshold ε L p ∧ ∀ N : ℕ, windowThreshold ε L p ≤ N → N ≤ L → psum p N < ε * N :=
@@ -504,12 +466,6 @@ private lemma count_le (ε : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ x : ℕ in atT
     have haQ : a < Q := by
       simp only [badSet, Finset.mem_filter, Finset.mem_range] at ha
       exact ha.1
-    have h1 : ((oddPrimesBelow x).filter (fun p => p % Q = a)).card ≤
-        Nat.primeCountingMod x Q a := by
-      refine Finset.card_le_card fun p hp => ?_
-      simp only [Finset.mem_filter, oddPrimesBelow, Nat.mem_primesBelow] at hp
-      simp only [Finset.mem_filter, Nat.mem_primesLE]
-      exact ⟨⟨hp.1.1.1.le, hp.1.1.2⟩, by rw [Nat.ModEq, hp.2, Nat.mod_eq_of_lt haQ]⟩
     have h2 := hBT x Q a (by omega) hQpos (by
       change (Q : ℝ) ≤ (x : ℝ) ^ ((1 : ℝ) / 2)
       rw [← Real.sqrt_eq_rpow]
@@ -524,7 +480,7 @@ private lemma count_le (ε : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ x : ℕ in atT
             rw [Real.log_sqrt hx0.le]
         _ ≤ Real.log ((x : ℝ) / Q) := Real.log_le_log (Real.sqrt_pos.2 hx0) this
     calc (((oddPrimesBelow x).filter (fun p => p % Q = a)).card : ℝ)
-        ≤ Nat.primeCountingMod x Q a := by exact_mod_cast h1
+        ≤ Nat.primeCountingMod x Q a := by exact_mod_cast card_class_le x haQ
       _ ≤ ξ * x / (Nat.totient Q * Real.log ((x : ℝ) / Q)) := h2.le
       _ ≤ ξ * x / (Nat.totient Q * (Real.log x / 2)) := by
           gcongr
@@ -545,12 +501,7 @@ private lemma count_le (ε : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ x : ℕ in atT
       rwa [← psum_mod hodd le_rfl]
     · refine Finset.mem_union_right _ ?_
       have hdvd : p ∣ Q := by
-        by_contra hnd
-        apply hc
-        have hcp : p.Coprime Q := (Nat.Prime.coprime_iff_not_dvd hpp).2 hnd
-        change Nat.gcd (p % Q) Q = 1
-        rw [← Nat.gcd_rec, Nat.gcd_comm]
-        exact hcp
+        rwa [ZMod.coprime_mod_iff_coprime, hpp.coprime_iff_not_dvd, not_not] at hc
       have hdvd' : p ∣ N.factorial := by
         have h4 : Nat.Coprime p 4 := by
           rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
@@ -772,12 +723,8 @@ private lemma prod_le_pow_of_mem {k N : ℕ} {x : Fin k → ℕ}
           Finset.prod_le_pow_card _ _ _ fun i _ => (Finset.mem_Icc.1 (hx i)).2
       _ = N ^ k := by simp
 
-private lemma odd_of_unit {a M : ℕ} (ha : a.Coprime (4 * M)) : Odd a := by
-  by_contra h
-  rw [Nat.not_odd_iff_even] at h
-  have h2 : 2 ∣ Nat.gcd a (4 * M) := Nat.dvd_gcd (even_iff_two_dvd.1 h) ⟨2 * M, by ring⟩
-  rw [ha] at h2
-  norm_num at h2
+private lemma odd_of_unit {a M : ℕ} (ha : a.Coprime (4 * M)) : Odd a :=
+  Nat.coprime_two_right.1 (ha.of_dvd_right ⟨2 * M, by ring⟩)
 
 -- Orthogonality over any collection of odd classes stable under multiplication by units.
 private lemma sum_jacobi_product_zero {M k : ℕ} (hM : 0 < M) (x : Fin k → ℕ)
@@ -828,10 +775,8 @@ private lemma sum_unitClasses_prod_eq_zero {N : ℕ} (x : Fin 10 → ℕ)
     exact ⟨ha.1, odd_of_unit ha.2⟩
   · intro b hb a ha
     simp only [unitClasses, Finset.mem_filter, Finset.mem_range] at ha ⊢
-    refine ⟨Nat.mod_lt _ (by positivity), ?_⟩
-    change Nat.gcd _ _ = 1
-    rw [← Nat.gcd_rec, Nat.gcd_comm]
-    exact Nat.Coprime.mul_left hb ha.2
+    exact ⟨Nat.mod_lt _ (by positivity),
+      (ZMod.coprime_mod_iff_coprime _ _).2 (Nat.Coprime.mul_left hb ha.2)⟩
 
 -- The tuples in `[1, N]^10` with square product.
 private def squareTuples (N : ℕ) : Finset (Fin 10 → ℕ) :=
@@ -870,47 +815,58 @@ private lemma tenth_moment_le (N : ℕ) (S : Finset ℕ) {D : ℤ} (hD : 0 ≤ D
   unfold psum
   exact_mod_cast h
 
+-- The number of ways to write `m` as a product of `k` numbers in `[1, N]`.
+private def repCount (k N m : ℕ) : ℕ :=
+  ((Fintype.piFinset (fun _ : Fin k => Finset.Icc 1 N)).filter (fun x => ∏ i, x i = m)).card
+
+-- For `m ≠ 0` there are at most `d(m)^k` of them, as each factor is one of the `d(m)` divisors.
+private lemma repCount_le {k N m : ℕ} (hm : m ≠ 0) : repCount k N m ≤ m.divisors.card ^ k := by
+  calc _ ≤ (Fintype.piFinset (fun _ : Fin k => m.divisors)).card := by
+        refine Finset.card_le_card fun x hx => ?_
+        simp only [Fintype.mem_piFinset, Nat.mem_divisors]
+        rw [← (Finset.mem_filter.1 hx).2] at hm ⊢
+        exact fun j => ⟨Finset.dvd_prod_of_mem _ (Finset.mem_univ _), hm⟩
+    _ = _ := by simp
+
+-- Sum a function of the product over the tuples in `[1, N]^k` by the value of the product.
+private lemma sum_repCount_mul {A : Type*} [Semiring A] (k N : ℕ) (F : ℕ → A) :
+    ∑ m ∈ Finset.range (N ^ k + 1), (repCount k N m : A) * F m =
+      ∑ x ∈ Fintype.piFinset (fun _ : Fin k => Finset.Icc 1 N), F (∏ i, x i) := by
+  rw [← Finset.sum_fiberwise_of_maps_to (g := fun x => ∏ i, x i) (t := Finset.range (N ^ k + 1))
+    (fun x hx => Finset.mem_range.2 (Nat.lt_succ_of_le (prod_le_pow_of_mem hx).2))]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [Finset.sum_congr rfl (fun x hx => by rw [(Finset.mem_filter.1 hx).2]), Finset.sum_const,
+    nsmul_eq_mul, repCount]
+
 -- Counting the tuples with square product through the square root of the product.
 private lemma card_squareTuples_le_sum (N : ℕ) :
     (squareTuples N).card ≤ ∑ k ∈ Finset.Icc 1 (N ^ 5), (k ^ 2).divisors.card ^ 10 := by
   rw [Finset.card_eq_sum_card_fiberwise (f := fun x => Nat.sqrt (∏ i, x i))
     (t := Finset.Icc 1 (N ^ 5)) (s := squareTuples N) ?maps]
-  · refine Finset.sum_le_sum fun k _ => ?_
-    have hprodk : ∀ x ∈ (squareTuples N).filter (fun x => Nat.sqrt (∏ i, x i) = k),
-        ∏ i, x i = k ^ 2 := by
-      intro x hx
-      simp only [squareTuples, Finset.mem_filter] at hx
-      obtain ⟨⟨-, r, hr⟩, hk⟩ := hx
-      rw [hr, Nat.sqrt_eq] at hk
-      rw [hr, hk, sq]
-    have hpos : ∀ x ∈ (squareTuples N).filter (fun x => Nat.sqrt (∏ i, x i) = k),
-        ∀ i, x i ≠ 0 := by
-      intro x hx i
-      simp only [squareTuples, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_Icc] at hx
-      have := (hx.1.1 i).1
-      omega
-    calc _ ≤ (Fintype.piFinset (fun _ : Fin 10 => (k ^ 2).divisors)).card := by
-          refine Finset.card_le_card fun x hx => ?_
-          simp only [Fintype.mem_piFinset, Nat.mem_divisors]
-          intro j
-          rw [← hprodk x hx]
-          exact ⟨Finset.dvd_prod_of_mem _ (Finset.mem_univ _),
-            Finset.prod_ne_zero_iff.2 fun i _ => hpos x hx i⟩
-      _ = (k ^ 2).divisors.card ^ 10 := by simp
+  · refine Finset.sum_le_sum fun k hk => ?_
+    have hk0 : k ^ 2 ≠ 0 := pow_ne_zero 2 (Nat.one_le_iff_ne_zero.1 (Finset.mem_Icc.1 hk).1)
+    refine le_trans (Finset.card_le_card fun x hx => ?_) (repCount_le (N := N) hk0)
+    simp only [squareTuples, Finset.mem_filter] at hx ⊢
+    obtain ⟨⟨hxN, r, hr⟩, hk⟩ := hx
+    rw [hr, Nat.sqrt_eq] at hk
+    exact ⟨hxN, by rw [hr, hk, sq]⟩
   · intro x hx
-    simp only [Finset.mem_coe, squareTuples, Finset.mem_filter, Fintype.mem_piFinset,
-      Finset.mem_Icc] at hx
-    simp only [Finset.mem_coe, Finset.mem_Icc]
-    have h1 : 1 ≤ ∏ i, x i := by
-      have : ∏ i, x i ≠ 0 :=
-        Finset.prod_ne_zero_iff.2 fun i _ => by have := (hx.1 i).1; omega
-      omega
-    have h2 : ∏ i, x i ≤ (N ^ 5) ^ 2 := by
-      calc ∏ i, x i ≤ N ^ (Finset.univ : Finset (Fin 10)).card :=
-            Finset.prod_le_pow_card _ _ _ fun i _ => (hx.1 i).2
-        _ = (N ^ 5) ^ 2 := by simp [← pow_mul]
-    exact ⟨Nat.le_sqrt.2 (by simpa using h1),
-      (Nat.sqrt_le_sqrt h2).trans (Nat.sqrt_eq' _).le⟩
+    obtain ⟨h1, h2⟩ := prod_le_pow_of_mem (Finset.mem_filter.1 (Finset.mem_coe.1 hx)).1
+    exact Finset.mem_coe.2 (Finset.mem_Icc.2 ⟨Nat.le_sqrt.2 (by simpa using h1),
+      (Nat.sqrt_le_sqrt (h2.trans_eq (pow_mul N 5 2))).trans (Nat.sqrt_eq' _).le⟩)
+
+-- The moments of the divisor function `d`: `∑_{n ≤ M} d(n)^k ≤ M (1 + log M)^(2^k)`.
+private lemma sum_card_divisors_pow_le (k M : ℕ) :
+    ∑ n ∈ Finset.Icc 1 M, (n.divisors.card : ℝ) ^ k ≤ M * (1 + Real.log M) ^ (2 ^ k) := by
+  calc _ ≤ ∑ n ∈ Finset.Icc 1 M, (M : ℝ) * ((n.divisors.card : ℝ) ^ k / n) := by
+        refine Finset.sum_le_sum fun n hn => ?_
+        obtain ⟨hn1, hnM⟩ := Finset.mem_Icc.1 hn
+        rw [mul_div_assoc', le_div_iff₀ (by exact_mod_cast hn1), mul_comm]
+        gcongr
+    _ ≤ _ := by
+        rw [← Finset.mul_sum]
+        exact mul_le_mul_of_nonneg_left
+          (MetaMathlibExt.DirichletPolynomial.sum_divisor_pow_div_le k M) (Nat.cast_nonneg _)
 
 private noncomputable def logWeight (N : ℕ) : ℝ :=
   (1 + Real.log ((N : ℝ) ^ 5)) ^ (2 ^ 20 : ℕ)
@@ -923,40 +879,23 @@ private lemma one_le_logWeight (N : ℕ) : 1 ≤ logWeight N := by
 
 private lemma card_squareTuples_le (N : ℕ) :
     ((squareTuples N).card : ℝ) ≤ (N : ℝ) ^ 5 * logWeight N := by
-  have h1 : ((squareTuples N).card : ℝ) ≤
-      ∑ k ∈ Finset.Icc 1 (N ^ 5), ((k.divisors.card : ℝ) ^ 20) := by
-    have := card_squareTuples_le_sum N
-    calc ((squareTuples N).card : ℝ)
-        ≤ ∑ k ∈ Finset.Icc 1 (N ^ 5), (((k ^ 2).divisors.card : ℕ) : ℝ) ^ 10 := by
-          exact_mod_cast this
-      _ ≤ _ := by
-          refine Finset.sum_le_sum fun k _ => ?_
-          have hd : (k ^ 2).divisors.card ≤ k.divisors.card * k.divisors.card := by
-            rw [sq]
-            exact MetaMathlibExt.DirichletPolynomial.card_divisors_mul_le k k
-          have hd' : (((k ^ 2).divisors.card : ℕ) : ℝ) ≤ (k.divisors.card : ℝ) ^ 2 := by
-            calc (((k ^ 2).divisors.card : ℕ) : ℝ) ≤ (k.divisors.card : ℝ) * k.divisors.card := by
-                  exact_mod_cast hd
-              _ = _ := (sq _).symm
-          calc (((k ^ 2).divisors.card : ℕ) : ℝ) ^ 10 ≤ ((k.divisors.card : ℝ) ^ 2) ^ 10 := by
-                gcongr
-            _ = (k.divisors.card : ℝ) ^ 20 := by rw [← pow_mul]
-  have h2 : ∑ k ∈ Finset.Icc 1 (N ^ 5), ((k.divisors.card : ℝ) ^ 20) ≤
-      ((N ^ 5 : ℕ) : ℝ) * ∑ k ∈ Finset.Icc 1 (N ^ 5), (k.divisors.card : ℝ) ^ 20 / k := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_le_sum fun k hk => ?_
-    have hk1 := (Finset.mem_Icc.1 hk)
-    have hkpos : (0 : ℝ) < k := by exact_mod_cast hk1.1
-    have hkM : (k : ℝ) ≤ ((N ^ 5 : ℕ) : ℝ) := by exact_mod_cast hk1.2
-    rw [mul_div_assoc']
-    rw [le_div_iff₀ hkpos]
-    have : (0 : ℝ) ≤ (k.divisors.card : ℝ) ^ 20 := by positivity
-    nlinarith
-  have h3 := MetaMathlibExt.DirichletPolynomial.sum_divisor_pow_div_le 20 (N ^ 5)
-  calc ((squareTuples N).card : ℝ) ≤ ((N ^ 5 : ℕ) : ℝ) *
-        ∑ k ∈ Finset.Icc 1 (N ^ 5), (k.divisors.card : ℝ) ^ 20 / k := h1.trans h2
-    _ ≤ ((N ^ 5 : ℕ) : ℝ) * (1 + Real.log ((N ^ 5 : ℕ) : ℝ)) ^ (2 ^ 20) := by gcongr
+  have hd (k : ℕ) : (k ^ 2).divisors.card ^ 10 ≤ k.divisors.card ^ 20 := by
+    rw [sq, pow_mul _ 2 10, sq]
+    exact Nat.pow_le_pow_left (MetaMathlibExt.DirichletPolynomial.card_divisors_mul_le k k) 10
+  calc ((squareTuples N).card : ℝ) ≤ ∑ k ∈ Finset.Icc 1 (N ^ 5), (k.divisors.card : ℝ) ^ 20 := by
+        exact_mod_cast (card_squareTuples_le_sum N).trans (Finset.sum_le_sum fun k _ => hd k)
+    _ ≤ ((N ^ 5 : ℕ) : ℝ) * (1 + Real.log ((N ^ 5 : ℕ) : ℝ)) ^ (2 ^ 20) :=
+        sum_card_divisors_pow_le 20 (N ^ 5)
     _ = _ := by rw [Nat.cast_pow]; rfl
+
+-- Markov's inequality for an even power of the partial sums: `#S c^k ≤ ∑_{p ∈ T} (psum p N)^k` for
+-- even `k`, if `S ⊆ T` and `psum p N ≥ c ≥ 0` on `S`.
+private lemma card_mul_pow_le_sum_psum {S T : Finset ℕ} {N k : ℕ} {c : ℝ} (hk : Even k)
+    (hc : 0 ≤ c) (hST : S ⊆ T) (hS : ∀ p ∈ S, c ≤ psum p N) :
+    (S.card : ℝ) * c ^ k ≤ ∑ p ∈ T, psum p N ^ k := by
+  rw [← nsmul_eq_mul]
+  exact (Finset.card_nsmul_le_sum _ _ _ fun p hp => pow_le_pow_left₀ hc (hS p hp) k).trans
+    (Finset.sum_le_sum_of_subset_of_nonneg hST fun _ _ _ => hk.pow_nonneg _)
 
 -- Markov's inequality with the tenth moment.
 private lemma badShare_le {ε : ℝ} (hε : 0 < ε) {N : ℕ} (hN : 1 ≤ N) :
@@ -973,15 +912,8 @@ private lemma badShare_le {ε : ℝ} (hε : 0 < ε) {N : ℕ} (hN : 1 ≤ N) :
     simp only [badSet, unitClasses, Finset.mem_filter] at ha ⊢
     exact ⟨ha.1, ha.2.1⟩
   have hmarkov : ((badSet ε N).card : ℝ) * (ε * N) ^ 10 ≤
-      ∑ a ∈ unitClasses N, psum a N ^ 10 := by
-    calc ((badSet ε N).card : ℝ) * (ε * N) ^ 10 = (badSet ε N).card • (ε * N) ^ 10 := by
-          rw [nsmul_eq_mul]
-      _ ≤ ∑ a ∈ badSet ε N, psum a N ^ 10 := by
-          refine Finset.card_nsmul_le_sum _ _ _ fun a ha => ?_
-          simp only [badSet, Finset.mem_filter] at ha
-          exact pow_le_pow_left₀ hεN.le ha.2.2 10
-      _ ≤ ∑ a ∈ unitClasses N, psum a N ^ 10 :=
-          Finset.sum_le_sum_of_subset_of_nonneg hsub fun a _ _ => by positivity
+      ∑ a ∈ unitClasses N, psum a N ^ 10 :=
+    card_mul_pow_le_sum_psum (by decide) hεN.le hsub fun a ha => (Finset.mem_filter.1 ha).2.2
   have hmoment : ∑ a ∈ unitClasses N, psum a N ^ 10 ≤
       ((squareTuples N).card : ℝ) * Nat.totient (4 * N.factorial) := by
     have h := tenth_moment_le N (unitClasses N) (D := 0) le_rfl (by
@@ -999,27 +931,29 @@ private noncomputable def majorant (N : ℕ) : ℝ :=
 private lemma majorant_nonneg (N : ℕ) : 0 ≤ majorant N :=
   div_nonneg (zero_le_one.trans (one_le_logWeight N)) (by positivity)
 
+private lemma one_le_log {x : ℝ} (hx : 3 ≤ x) : 1 ≤ Real.log x :=
+  (Real.le_log_iff_exp_le (by linarith)).2 (Real.exp_one_lt_three.le.trans hx)
+
+-- Any power of `log x` is eventually at most `c √x`, for `c > 0`.
+private lemma log_pow_le_sqrt (k : ℕ) {c : ℝ} (hc : 0 < c) :
+    ∀ᶠ x : ℕ in atTop, Real.log x ^ k ≤ c * Real.sqrt x := by
+  filter_upwards [((isLittleO_log_rpow_rpow_atTop (k : ℝ)
+    (by norm_num : (0 : ℝ) < 1 / 2)).comp_tendsto tendsto_natCast_atTop_atTop).bound hc] with x hx
+  simp only [Function.comp_apply, Real.rpow_natCast, ← Real.sqrt_eq_rpow] at hx
+  rw [Real.norm_of_nonneg (Real.sqrt_nonneg _)] at hx
+  exact (le_abs_self _).trans hx
+
 private lemma summable_majorant :
     Summable (fun N : ℕ => ((N : ℝ) + 1) * majorant N) := by
   obtain ⟨k, hk⟩ : ∃ k : ℕ, k = 2 ^ 20 := ⟨_, rfl⟩
-  have hlog : ∀ᶠ N : ℕ in atTop, Real.log N ^ k ≤ Real.sqrt N := by
-    have h := ((isLittleO_log_rpow_rpow_atTop (k : ℝ)
-      (by norm_num : (0 : ℝ) < 1 / 2)).comp_tendsto tendsto_natCast_atTop_atTop).bound
-      (show (0 : ℝ) < 1 by norm_num)
-    filter_upwards [h] with N hN
-    simp only [Function.comp_apply, Real.rpow_natCast, one_mul] at hN
-    rw [← Real.sqrt_eq_rpow] at hN
-    have hl0 := Real.log_natCast_nonneg N
-    rwa [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (Real.sqrt_nonneg _)] at hN
   refine summable_of_isBigO_nat (g := fun N : ℕ => ((N : ℝ) ^ (3 / 2 : ℝ))⁻¹)
     (Real.summable_nat_rpow_inv.2 (by norm_num)) ?_
   refine IsBigO.of_bound (2 * 6 ^ k) ?_
-  filter_upwards [hlog, eventually_ge_atTop 3] with N hlogN hN3
+  filter_upwards [log_pow_le_sqrt k one_pos, eventually_ge_atTop 3] with N hlogN hN3
+  rw [one_mul] at hlogN
   have hN : (3 : ℝ) ≤ N := by exact_mod_cast hN3
   have hNpos : (0 : ℝ) < N := by linarith only [hN]
-  have hlog1 : 1 ≤ Real.log N := by
-    rw [Real.le_log_iff_exp_le hNpos]
-    exact (Real.exp_one_lt_d9.le.trans (by norm_num)).trans hN
+  have hlog1 := one_le_log hN
   have hA : logWeight N ≤ 6 ^ k * Real.sqrt N := by
     unfold logWeight
     rw [Real.log_pow, ← hk]
@@ -1146,11 +1080,9 @@ private lemma count_mid {ε : ℝ} (hε : 0 < ε) : ∀ᶠ x : ℕ in atTop, ∀
     simp only [S, Finset.mem_filter, oddPrimesBelow, Nat.mem_primesBelow, Finset.mem_range] at hp' ⊢
     exact ⟨hp'.1.1.1, hp'.1.1.2.odd_of_ne_two hp'.1.2⟩
   refine le_of_mul_le_mul_right ?_ (show 0 < (ε * N) ^ 10 by positivity)
-  calc (S.card : ℝ) * (ε * N) ^ 10 = S.card • (ε * N) ^ 10 := by rw [nsmul_eq_mul]
-    _ ≤ ∑ p ∈ S, psum p N ^ 10 := Finset.card_nsmul_le_sum _ _ _ fun p hp' =>
-        pow_le_pow_left₀ (by positivity) (Finset.mem_filter.1 hp').2 _
-    _ ≤ ∑ a ∈ (Finset.range x).filter Odd, psum a N ^ 10 :=
-        Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity
+  calc (S.card : ℝ) * (ε * N) ^ 10 ≤ ∑ a ∈ (Finset.range x).filter Odd, psum a N ^ 10 :=
+        card_mul_pow_le_sum_psum (by decide) (by positivity) hsub
+          fun p hp' => (Finset.mem_filter.1 hp').2
     _ ≤ 5 * ((N : ℝ) ^ 5 * logWeight N) * x := odd_moment_le_of_le_pivot h1 hp
     _ ≤ 5 * ((N : ℝ) ^ 5 * logWeight N) * (8 * (N : ℝ) ^ 2 * (oddPrimesBelow x).card) :=
         mul_le_mul_of_nonneg_left (le_card_of_cut_lt hx hN hcard) (by positivity)
@@ -1185,19 +1117,11 @@ private lemma count_below {ε : ℝ} (hε : 0 < ε) : ∃ C : ℝ, 0 < C ∧ ∀
 
 private lemma sqrt_mul_log_pow_le {K : ℝ} (hK : 0 < K) (c : ℕ) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ x : ℕ in atTop, K * Real.sqrt x * Real.log x ^ c ≤ η * (oddPrimesBelow x).card := by
-  have h := ((isLittleO_log_rpow_rpow_atTop ((c + 1 : ℕ) : ℝ)
-    (by norm_num : (0 : ℝ) < 1 / 2)).comp_tendsto tendsto_natCast_atTop_atTop).bound
-    (show 0 < η / (2 * K) by positivity)
-  filter_upwards [h, div_log_le_two_card, eventually_ge_atTop 3] with x hx hcard hx3
+  filter_upwards [log_pow_le_sqrt (c + 1) (show 0 < η / (2 * K) by positivity),
+    div_log_le_two_card, eventually_ge_atTop 3] with x hx hcard hx3
   have hx3' : (3 : ℝ) ≤ x := by exact_mod_cast hx3
   have hx0 : (0 : ℝ) < x := by linarith
-  have hlog1 : 1 ≤ Real.log x := by
-    rw [Real.le_log_iff_exp_le hx0]
-    exact (Real.exp_one_lt_d9.le.trans (by norm_num)).trans hx3'
-  have hlogpos : 0 < Real.log x := by linarith
-  simp only [Function.comp_apply, Real.rpow_natCast] at hx
-  rw [← Real.sqrt_eq_rpow, Real.norm_of_nonneg (by positivity),
-    Real.norm_of_nonneg (Real.sqrt_nonneg _)] at hx
+  have hlogpos : 0 < Real.log x := one_pos.trans_le (one_le_log hx3')
   have hsq : Real.sqrt x * Real.sqrt x = x := Real.mul_self_sqrt hx0.le
   have hs0 : 0 ≤ Real.sqrt x := Real.sqrt_nonneg _
   calc K * Real.sqrt x * Real.log x ^ c
@@ -1302,44 +1226,33 @@ private lemma qchar_ne_one (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) : qchar p �
   rw [qchar, MulChar.ringHomComp_ne_one_iff Int.cast_injective]
   exact quadraticChar_ne_one (by rwa [ZMod.ringChar_zmod_n])
 
--- `χ(n) τ = ∑_a χ(a) ψ(a n)` for the quadratic character `χ` and its Gauss sum `τ`.
-private lemma qchar_mul_gaussSum (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (n : ZMod p) :
-    qchar p n * gaussSum (qchar p) ZMod.stdAddChar =
-      ∑ a : ZMod p, qchar p a * ZMod.stdAddChar (a * n) := by
-  by_cases hn : n = 0
-  · subst hn
-    simp only [MulChar.map_zero, zero_mul, mul_zero, AddChar.map_zero_eq_one, mul_one]
-    exact (MulChar.sum_eq_zero_of_ne_one (qchar_ne_one p hp2)).symm
-  · obtain ⟨u, rfl⟩ := Ne.isUnit hn
-    have h := gaussSum_mulShift (qchar p) ZMod.stdAddChar u
-    have hinv : qchar p u * qchar p ↑u⁻¹ = 1 := by
-      rw [← map_mul, Units.mul_inv, map_one]
-    have hsq : qchar p u * qchar p u = 1 := by
-      rcases (quadraticChar_isQuadratic (ZMod p)) u with h0 | h0 | h0
-      · exfalso
-        simp only [qchar, MulChar.ringHomComp_apply, h0, map_zero, zero_mul] at hinv
-        exact zero_ne_one hinv
-      · simp [qchar, MulChar.ringHomComp_apply, h0]
-      · simp [qchar, MulChar.ringHomComp_apply, h0]
-    rw [← h, ← mul_assoc, hsq, one_mul, gaussSum]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [AddChar.mulShift_apply, mul_comm (u : ZMod p) a]
+-- For an odd prime `p`, the quadratic character modulo `p` is primitive.
+private lemma qchar_isPrimitive (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
+    DirichletCharacter.IsPrimitive (qchar p) :=
+  ((Nat.dvd_prime Fact.out).1 (DirichletCharacter.conductor_dvd_level _)).resolve_left
+    fun h => qchar_ne_one p hp2 (DirichletCharacter.eq_one_iff_conductor_eq_one.2 h)
 
-private lemma norm_gaussSum_qchar (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
-    ‖gaussSum (qchar p) ZMod.stdAddChar‖ = Real.sqrt p := by
-  have h := gaussSum_sq (qchar_ne_one p hp2) ((quadraticChar_isQuadratic (ZMod p)).comp _)
-    (ZMod.isPrimitive_stdAddChar p)
-  have hm : ‖qchar p (-1)‖ = 1 := by
-    rcases (quadraticChar_isQuadratic (ZMod p)) (-1) with h0 | h0 | h0
-    · exfalso
-      have : quadraticChar (ZMod p) (-1) ≠ 0 :=
-        quadraticChar_eq_zero_iff.not.2 (neg_ne_zero.2 one_ne_zero)
-      exact this h0
-    · simp [qchar, MulChar.ringHomComp_apply, h0]
-    · simp [qchar, MulChar.ringHomComp_apply, h0]
-  have h2 : ‖gaussSum (qchar p) ZMod.stdAddChar‖ ^ 2 = p := by
-    rw [← norm_pow, h, norm_mul, hm, one_mul, ZMod.card, Complex.norm_natCast]
-  rw [← h2, Real.sqrt_sq (norm_nonneg _)]
+-- `τ ∑_{m ∈ s} a_m (m / p) = ∑_{1 ≤ b < p} χ(b) ∑_{m ∈ s} a_m ψ(b m)` for an odd prime `p`, the
+-- quadratic character `χ` modulo `p` and its Gauss sum `τ`.
+private lemma gaussSum_mul_char_sum (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (s : Finset ℕ)
+    (a : ℕ → ℂ) :
+    gaussSum (qchar p) ZMod.stdAddChar * ∑ m ∈ s, a m * (jacobiSym m p : ℂ) =
+      ∑ b ∈ Finset.Ico 1 p, qchar p b *
+        ∑ m ∈ s, a m * ZMod.stdAddChar ((b : ZMod p) * (m : ZMod p)) := by
+  have hτ (n : ZMod p) : gaussSum (qchar p) ZMod.stdAddChar * qchar p n =
+      ∑ c : ZMod p, qchar p c * ZMod.stdAddChar (c * n) := by
+    have h := gaussSum_mulShift_of_isPrimitive ZMod.stdAddChar (qchar_isPrimitive p hp2) n
+    have hquad : (qchar p).IsQuadratic := (quadraticChar_isQuadratic (ZMod p)).comp _
+    rw [hquad.inv] at h
+    rw [mul_comm, ← h]
+    simp only [gaussSum, AddChar.mulShift_apply, mul_comm n]
+  have h1 : gaussSum (qchar p) ZMod.stdAddChar * ∑ m ∈ s, a m * (jacobiSym m p : ℂ) =
+      ∑ c : ZMod p, qchar p c * ∑ m ∈ s, a m * ZMod.stdAddChar (c * (m : ZMod p)) := by
+    simp_rw [← qchar_natCast, Finset.mul_sum, mul_left_comm _ (a _), hτ, Finset.mul_sum]
+    exact Finset.sum_comm
+  rw [h1, sum_zmod_eq_sum_range p, Finset.range_eq_Ico,
+    Finset.sum_eq_sum_Ico_succ_bot (Fact.out : p.Prime).pos]
+  simp only [Nat.cast_zero, MulChar.map_zero, zero_mul, zero_add]
 
 private lemma norm_sum_Icc_pow_le {z : ℂ} (hz : ‖z‖ = 1) (hz1 : z ≠ 1) (N : ℕ) :
     ‖∑ n ∈ Finset.Icc 1 N, z ^ n‖ ≤ 2 / ‖1 - z‖ := by
@@ -1395,26 +1308,11 @@ private lemma abs_psum_le (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (N : ℕ) :
     |psum p N| ≤ Real.sqrt p * (1 + Real.log p) := by
   have := Fact.mk hp
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  have hS : ((psum p N : ℝ) : ℂ) = ∑ n ∈ Finset.Icc 1 N, qchar p n := by
-    simp only [psum, qchar_natCast]
-    push_cast
-    rfl
   have hexp : gaussSum (qchar p) ZMod.stdAddChar * ((psum p N : ℝ) : ℂ) =
-      ∑ a : ZMod p, qchar p a * ∑ n ∈ Finset.Icc 1 N, ZMod.stdAddChar a ^ n := by
-    rw [hS, Finset.mul_sum]
-    simp_rw [mul_comm (gaussSum (qchar p) ZMod.stdAddChar), qchar_mul_gaussSum p hp2,
-      Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun n _ => ?_
-    rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_comm (n : ZMod p) a]
-  -- reindex the sum over `ZMod p` by `0 ≤ j < p`
-  have hre : ∀ F : ZMod p → ℝ, ∑ a : ZMod p, F a = ∑ j ∈ Finset.range p, F (j : ZMod p) := by
-    intro F
-    refine (Finset.sum_nbij' (fun j : ℕ => (j : ZMod p)) (fun a => a.val)
-      (fun _ _ => Finset.mem_univ _) (fun a _ => Finset.mem_range.2 (ZMod.val_lt a))
-      (fun j hj => ?_) (fun a _ => ZMod.natCast_zmod_val a)
-      (fun _ _ => rfl)).symm
-    exact ZMod.val_natCast_of_lt (Finset.mem_range.1 hj)
+      ∑ j ∈ Finset.Ico 1 p, qchar p j *
+        ∑ n ∈ Finset.Icc 1 N, ZMod.stdAddChar (j : ZMod p) ^ n := by
+    simpa [psum, ← AddChar.map_nsmul_eq_pow, mul_comm] using
+      gaussSum_mul_char_sum p hp2 (Finset.Icc 1 N) 1
   have hterm : ∀ j ∈ Finset.Ico 1 p,
       ‖qchar p j * ∑ n ∈ Finset.Icc 1 N, ZMod.stdAddChar (j : ZMod p) ^ n‖ ≤
         (p : ℝ) / 2 * (1 / j + 1 / (p - j)) := by
@@ -1428,9 +1326,6 @@ private lemma abs_psum_le (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (N : ℕ) :
     have hne : ZMod.stdAddChar (j : ZMod p) ≠ 1 := by
       rw [← (ZMod.stdAddChar (N := p)).map_zero_eq_one, ZMod.injective_stdAddChar.ne_iff]
       exact hj0
-    have hχ : ‖qchar p j‖ ≤ 1 := by
-      rw [qchar_natCast]
-      rcases jacobiSym.trichotomy (j : ℤ) p with h | h | h <;> simp [h]
     have hlow := norm_one_sub_stdAddChar_ge p hj1 hjp
     have hjR : (1 : ℝ) ≤ j := by exact_mod_cast hj1
     have hjpR : (j : ℝ) < p := by exact_mod_cast hjp
@@ -1440,7 +1335,8 @@ private lemma abs_psum_le (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (N : ℕ) :
     calc ‖qchar p j * ∑ n ∈ Finset.Icc 1 N, ZMod.stdAddChar (j : ZMod p) ^ n‖
         ≤ 1 * (2 / ‖1 - ZMod.stdAddChar (j : ZMod p)‖) := by
           rw [norm_mul]
-          exact mul_le_mul hχ (norm_sum_Icc_pow_le hnorm hne N) (norm_nonneg _) zero_le_one
+          exact mul_le_mul (DirichletCharacter.norm_le_one _ _) (norm_sum_Icc_pow_le hnorm hne N)
+            (norm_nonneg _) zero_le_one
       _ ≤ 2 / (4 * j * (p - j) / (p : ℝ) ^ 2) := by
           rw [one_mul]
           exact div_le_div_of_nonneg_left (by norm_num) hpos hlow
@@ -1481,24 +1377,14 @@ private lemma abs_psum_le (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (N : ℕ) :
   have hbound : ‖gaussSum (qchar p) ZMod.stdAddChar * ((psum p N : ℝ) : ℂ)‖ ≤
       p * (1 + Real.log p) := by
     rw [hexp]
-    refine (norm_sum_le _ _).trans ?_
-    rw [hre (fun a => ‖qchar p a * ∑ n ∈ Finset.Icc 1 N, ZMod.stdAddChar a ^ n‖),
-      Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot hp.pos]
-    simp only [Nat.cast_zero, MulChar.map_zero, zero_mul, norm_zero, zero_add]
-    exact (Finset.sum_le_sum hterm).trans hsumj
-  rw [norm_mul, norm_gaussSum_qchar p hp2, Complex.norm_real, Real.norm_eq_abs] at hbound
+    exact (norm_sum_le _ _).trans ((Finset.sum_le_sum hterm).trans hsumj)
+  rw [norm_mul, DirichletCharacter.norm_gaussSum_stdAddChar (qchar_isPrimitive p hp2),
+    Complex.norm_real, Real.norm_eq_abs] at hbound
   have hsqrt : 0 < Real.sqrt p := Real.sqrt_pos.2 hp0
   have h3 : Real.sqrt p * |psum p N| ≤ Real.sqrt p * (Real.sqrt p * (1 + Real.log p)) := by
     calc Real.sqrt p * |psum p N| ≤ p * (1 + Real.log p) := hbound
       _ = _ := by rw [← mul_assoc, Real.mul_self_sqrt hp0.le]
   exact le_of_mul_le_mul_left h3 hsqrt
-
-private lemma sum_zmod_eq_sum_range {A : Type*} [AddCommMonoid A] (p : ℕ) [NeZero p]
-    (F : ZMod p → A) : ∑ a : ZMod p, F a = ∑ j ∈ Finset.range p, F (j : ZMod p) := by
-  refine (Finset.sum_nbij' (fun j : ℕ => (j : ZMod p)) (fun a => a.val)
-    (fun _ _ => Finset.mem_univ _) (fun a _ => Finset.mem_range.2 (ZMod.val_lt a))
-    (fun j hj => ?_) (fun a _ => ZMod.natCast_zmod_val a) (fun _ _ => rfl)).symm
-  exact ZMod.val_natCast_of_lt (Finset.mem_range.1 hj)
 
 -- The pairs `(p, b)` with `p ≤ Q` an odd prime and `1 ≤ b < p`.
 private def fareyPts (Q : ℕ) : Finset (ℕ × ℕ) :=
@@ -1581,41 +1467,15 @@ private lemma norm_sq_char_sum_le (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (M : 
   have hexp : gaussSum (qchar p) ZMod.stdAddChar *
       ∑ m ∈ Finset.range M, a m * (jacobiSym m p : ℂ) =
       ∑ b ∈ Finset.Ico 1 p, qchar p b * expSum M a ((b : ℝ) / p) := by
-    have h1 : gaussSum (qchar p) ZMod.stdAddChar *
-        ∑ m ∈ Finset.range M, a m * (jacobiSym m p : ℂ) =
-        ∑ c : ZMod p, qchar p c *
-          ∑ m ∈ Finset.range M, a m * ZMod.stdAddChar (c * (m : ZMod p)) := by
-      calc gaussSum (qchar p) ZMod.stdAddChar * ∑ m ∈ Finset.range M, a m * (jacobiSym m p : ℂ)
-          = ∑ m ∈ Finset.range M, a m * (qchar p m * gaussSum (qchar p) ZMod.stdAddChar) := by
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun m _ => ?_
-            rw [qchar_natCast]
-            ring
-        _ = ∑ m ∈ Finset.range M, a m *
-              ∑ c : ZMod p, qchar p c * ZMod.stdAddChar (c * (m : ZMod p)) := by
-            simp_rw [qchar_mul_gaussSum p hp2]
-        _ = _ := by
-            simp_rw [Finset.mul_sum]
-            rw [Finset.sum_comm]
-            exact Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun m _ => by ring
-    rw [h1, sum_zmod_eq_sum_range p, Finset.range_eq_Ico,
-      Finset.sum_eq_sum_Ico_succ_bot hp.pos]
-    simp only [Nat.cast_zero, MulChar.map_zero, zero_mul, zero_add]
-    refine Finset.sum_congr rfl fun b _ => ?_
-    simp only [expSum, hψ]
+    simpa only [expSum, ← hψ] using gaussSum_mul_char_sum p hp2 (Finset.range M) a
   have hnorm : ‖gaussSum (qchar p) ZMod.stdAddChar‖ *
       ‖∑ m ∈ Finset.range M, a m * (jacobiSym m p : ℂ)‖ ≤
       ∑ b ∈ Finset.Ico 1 p, ‖expSum M a ((b : ℝ) / p)‖ := by
     rw [← norm_mul, hexp]
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun b _ => ?_)
     rw [norm_mul]
-    have hχ : ‖qchar p b‖ ≤ 1 := by
-      rw [qchar_natCast]
-      rcases jacobiSym.trichotomy (b : ℤ) p with h | h | h <;> simp [h]
-    calc ‖qchar p b‖ * ‖expSum M a ((b : ℝ) / p)‖ ≤ 1 * ‖expSum M a ((b : ℝ) / p)‖ := by
-          gcongr
-      _ = _ := one_mul _
-  rw [norm_gaussSum_qchar p hp2] at hnorm
+    exact mul_le_of_le_one_left (norm_nonneg _) (DirichletCharacter.norm_le_one _ _)
+  rw [DirichletCharacter.norm_gaussSum_stdAddChar (qchar_isPrimitive p hp2)] at hnorm
   have hcs := sq_sum_le_card_mul_sum_sq (s := Finset.Ico 1 p)
     (f := fun b : ℕ => ‖expSum M a ((b : ℝ) / p)‖)
   rw [Nat.card_Ico] at hcs
@@ -1678,66 +1538,27 @@ private lemma card_divisors_prod_le {ι : Type*} (s : Finset ι) (f : ι → ℕ
     exact (MetaMathlibExt.DirichletPolynomial.card_divisors_mul_le _ _).trans
       (Nat.mul_le_mul_left _ ih)
 
--- The number of ways to write `m` as a product of `k` numbers in `[1, N]`.
-private def repCount (k N m : ℕ) : ℕ :=
-  ((Fintype.piFinset (fun _ : Fin k => Finset.Icc 1 N)).filter (fun x => ∏ i, x i = m)).card
-
 private lemma sum_repCount_mul_jacobiSym (k N p : ℕ) :
     ∑ m ∈ Finset.range (N ^ k + 1), (repCount k N m : ℂ) * (jacobiSym m p : ℂ) =
       ((psum p N : ℝ) : ℂ) ^ k := by
-  have hR : ((psum p N : ℝ) : ℂ) ^ k = ∑ x ∈ Fintype.piFinset (fun _ : Fin k => Finset.Icc 1 N),
-      (jacobiSym (∏ i, x i : ℕ) p : ℂ) := by
-    have h1 : ((psum p N : ℝ) : ℂ) = ∑ n ∈ Finset.Icc 1 N, (jacobiSym n p : ℂ) := by
-      simp [psum]
-    rw [h1, show (∑ n ∈ Finset.Icc 1 N, (jacobiSym n p : ℂ)) ^ k =
-      ∏ _i : Fin k, ∑ n ∈ Finset.Icc 1 N, (jacobiSym n p : ℂ) by simp,
-      Finset.prod_univ_sum]
-    refine Finset.sum_congr rfl fun x _ => ?_
-    rw [← prod_jacobiSym_eq x p]
-    push_cast
-    rfl
-  rw [hR, ← Finset.sum_fiberwise_of_maps_to (g := fun x => ∏ i, x i)
-    (t := Finset.range (N ^ k + 1))
-    (fun x hx => Finset.mem_range.2 (Nat.lt_succ_of_le (prod_le_pow_of_mem hx).2))]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  rw [Finset.sum_congr rfl (fun x hx => by rw [(Finset.mem_filter.1 hx).2]), Finset.sum_const,
-    nsmul_eq_mul, repCount]
+  have h1 : ((psum p N : ℝ) : ℂ) = ∑ n ∈ Finset.Icc 1 N, (jacobiSym n p : ℂ) := by simp [psum]
+  rw [sum_repCount_mul k N (fun m => (jacobiSym m p : ℂ)), h1,
+    show (∑ n ∈ Finset.Icc 1 N, (jacobiSym n p : ℂ)) ^ k =
+      ∏ _i : Fin k, ∑ n ∈ Finset.Icc 1 N, (jacobiSym n p : ℂ) by simp, Finset.prod_univ_sum]
+  exact Finset.sum_congr rfl fun x _ => by rw [← prod_jacobiSym_eq x p]; push_cast; rfl
 
 private lemma sum_repCount_sq_le (k N : ℕ) :
     ∑ m ∈ Finset.range (N ^ k + 1), ((repCount k N m : ℕ) : ℝ) ^ 2 ≤
       ((N : ℝ) * (1 + Real.log N) ^ (2 ^ k)) ^ k := by
   set X := Fintype.piFinset (fun _ : Fin k => Finset.Icc 1 N)
-  -- `r(m) ≤ d(m)^k` for `m = ∏ x_i`
-  have hr : ∀ x ∈ X, repCount k N (∏ i, x i) ≤ (∏ i, x i).divisors.card ^ k := by
-    intro x hx
-    have hm0 : ∏ i, x i ≠ 0 := by have := (prod_le_pow_of_mem hx).1; omega
-    calc repCount k N (∏ i, x i)
-        ≤ (Fintype.piFinset (fun _ : Fin k => (∏ i, x i).divisors)).card := by
-          refine Finset.card_le_card fun y hy => ?_
-          simp only [Finset.mem_filter] at hy
-          simp only [Fintype.mem_piFinset, Nat.mem_divisors]
-          intro j
-          refine ⟨?_, hm0⟩
-          rw [← hy.2]
-          exact Finset.dvd_prod_of_mem _ (Finset.mem_univ _)
-      _ = (∏ i, x i).divisors.card ^ k := by simp
-  have hsq : ∑ m ∈ Finset.range (N ^ k + 1), ((repCount k N m : ℕ) : ℝ) ^ 2 =
-      ∑ x ∈ X, ((repCount k N (∏ i, x i) : ℕ) : ℝ) := by
-    rw [← Finset.sum_fiberwise_of_maps_to (s := X) (g := fun x => ∏ i, x i)
-      (t := Finset.range (N ^ k + 1))
-      (fun x hx => Finset.mem_range.2 (Nat.lt_succ_of_le (prod_le_pow_of_mem hx).2))]
-    refine Finset.sum_congr rfl fun m _ => ?_
-    rw [Finset.sum_congr rfl (fun x hx => by rw [(Finset.mem_filter.1 hx).2]), Finset.sum_const,
-      nsmul_eq_mul, sq]
-    rfl
-  rw [hsq]
+  simp_rw [sq]
+  rw [sum_repCount_mul k N (fun m => (repCount k N m : ℝ))]
   calc ∑ x ∈ X, ((repCount k N (∏ i, x i) : ℕ) : ℝ)
       ≤ ∑ x ∈ X, ∏ i, ((x i).divisors.card : ℝ) ^ k := by
         refine Finset.sum_le_sum fun x hx => ?_
-        have h1 := hr x hx
-        have h2 := card_divisors_prod_le Finset.univ x
+        have hm0 : ∏ i, x i ≠ 0 := Nat.one_le_iff_ne_zero.1 (prod_le_pow_of_mem hx).1
         have h3 : repCount k N (∏ i, x i) ≤ (∏ i, (x i).divisors.card) ^ k :=
-          h1.trans (Nat.pow_le_pow_left h2 k)
+          (repCount_le hm0).trans (Nat.pow_le_pow_left (card_divisors_prod_le Finset.univ x) k)
         calc ((repCount k N (∏ i, x i) : ℕ) : ℝ)
             ≤ ((∏ i, (x i).divisors.card : ℕ) : ℝ) ^ k := by exact_mod_cast h3
           _ = ∏ i, ((x i).divisors.card : ℝ) ^ k := by
@@ -1748,22 +1569,9 @@ private lemma sum_repCount_sq_le (k N : ℕ) :
           ∏ _i : Fin k, ∑ n ∈ Finset.Icc 1 N, (n.divisors.card : ℝ) ^ k by
             rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin],
           Finset.prod_univ_sum]
-    _ ≤ ((N : ℝ) * (1 + Real.log N) ^ (2 ^ k)) ^ k := by
-        refine pow_le_pow_left₀ (Finset.sum_nonneg fun n _ => by positivity) ?_ k
-        calc ∑ n ∈ Finset.Icc 1 N, (n.divisors.card : ℝ) ^ k
-            ≤ ∑ n ∈ Finset.Icc 1 N, (N : ℝ) * ((n.divisors.card : ℝ) ^ k / n) := by
-              refine Finset.sum_le_sum fun n hn => ?_
-              have hn1 := Finset.mem_Icc.1 hn
-              have hnpos : (0 : ℝ) < n := by exact_mod_cast hn1.1
-              have hnN : (n : ℝ) ≤ N := by exact_mod_cast hn1.2
-              rw [mul_div_assoc', le_div_iff₀ hnpos]
-              have : (0 : ℝ) ≤ (n.divisors.card : ℝ) ^ k := by positivity
-              nlinarith
-          _ = (N : ℝ) * ∑ n ∈ Finset.Icc 1 N, (n.divisors.card : ℝ) ^ k / n := by
-              rw [Finset.mul_sum]
-          _ ≤ (N : ℝ) * (1 + Real.log N) ^ (2 ^ k) :=
-              mul_le_mul_of_nonneg_left
-                (MetaMathlibExt.DirichletPolynomial.sum_divisor_pow_div_le k N) (Nat.cast_nonneg _)
+    _ ≤ ((N : ℝ) * (1 + Real.log N) ^ (2 ^ k)) ^ k :=
+        pow_le_pow_left₀ (Finset.sum_nonneg fun n _ => by positivity)
+          (sum_card_divisors_pow_le k N) k
 
 -- Linnik's power trick: few odd primes `p ≤ Q` have `ε N ≤ ∑_{n ≤ N} (n / p)`.
 private lemma linnik_count (k N Q : ℕ) (hN : 1 ≤ N) (hQ : 1 ≤ Q) {ε : ℝ} (hε : 0 < ε) :
@@ -1773,48 +1581,26 @@ private lemma linnik_count (k N Q : ℕ) (hN : 1 ≤ N) (hQ : 1 ≤ Q) {ε : ℝ
         ((N : ℝ) * (1 + Real.log N) ^ (2 ^ k)) ^ k := by
   have hεN : 0 < ε * N := mul_pos hε (by exact_mod_cast hN)
   have hLS := quadratic_large_sieve Q (N ^ k + 1) hQ (fun m => (repCount k N m : ℂ))
-  simp only [sum_repCount_mul_jacobiSym] at hLS
-  have h1 : ((((Finset.range (Q + 1)).filter (fun p => p.Prime ∧ p ≠ 2)).filter
-        (fun p => ε * N ≤ psum p N)).card : ℝ) * (ε * N) ^ (2 * k) ≤
-      ∑ p ∈ (Finset.range (Q + 1)).filter (fun p => p.Prime ∧ p ≠ 2),
-        ‖((psum p N : ℝ) : ℂ) ^ k‖ ^ 2 := by
-    calc _ = (((Finset.range (Q + 1)).filter (fun p => p.Prime ∧ p ≠ 2)).filter
-          (fun p => ε * N ≤ psum p N)).card • (ε * N) ^ (2 * k) := by rw [nsmul_eq_mul]
-      _ ≤ ∑ p ∈ ((Finset.range (Q + 1)).filter (fun p => p.Prime ∧ p ≠ 2)).filter
-          (fun p => ε * N ≤ psum p N), ‖((psum p N : ℝ) : ℂ) ^ k‖ ^ 2 := by
-          refine Finset.card_nsmul_le_sum _ _ _ fun p hp => ?_
-          have hps := (Finset.mem_filter.1 hp).2
-          rw [norm_pow, Complex.norm_real, Real.norm_eq_abs, ← pow_mul,
-            abs_of_pos (hεN.trans_le hps), mul_comm k 2]
-          exact pow_le_pow_left₀ hεN.le hps _
-      _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-          fun _ _ _ => by positivity
+  have hpow (p : ℕ) : ‖((psum p N : ℝ) : ℂ) ^ k‖ ^ 2 = psum p N ^ (2 * k) := by
+    rw [norm_pow, Complex.norm_real, pow_right_comm, Real.norm_eq_abs, sq_abs, pow_mul]
+  simp only [sum_repCount_mul_jacobiSym, hpow] at hLS
   have h2 : ∑ m ∈ Finset.range (N ^ k + 1), ‖((repCount k N m : ℕ) : ℂ)‖ ^ 2 ≤
       ((N : ℝ) * (1 + Real.log N) ^ (2 ^ k)) ^ k := by
     simp only [Complex.norm_natCast]
     exact sum_repCount_sq_le k N
   have hc : ((N ^ k + 1 : ℕ) : ℝ) = (N : ℝ) ^ k + 1 := by push_cast; ring
   rw [hc] at hLS
-  calc _ ≤ _ := h1
+  calc _ ≤ _ := card_mul_pow_le_sum_psum (even_two_mul k) hεN.le (Finset.filter_subset _ _)
+        fun p hp => (Finset.mem_filter.1 hp).2
     _ ≤ _ := hLS
     _ ≤ _ := by gcongr
 
 -- From Pólya–Vinogradov: `f(p) ≤ √p (1 + log p) / ε + 1`.
 private lemma threshold_le_pv {ε : ℝ} (hε : 0 < ε) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     (characterSumThreshold ε p : ℝ) ≤ Real.sqrt p * (1 + Real.log p) / ε + 1 := by
-  set c := Real.sqrt p * (1 + Real.log p) / ε with hc
-  have hmem : ⌊c⌋₊ + 1 ∈ {m : ℕ | 1 ≤ m ∧ ∀ N : ℕ, m ≤ N → psum p N < ε * N} := by
-    refine ⟨by omega, fun N hN => ?_⟩
-    have h1 : c < N := by
-      have := Nat.lt_floor_add_one c
-      have : ((⌊c⌋₊ + 1 : ℕ) : ℝ) ≤ N := by exact_mod_cast hN
-      push_cast at this
-      linarith
-    have h2 : Real.sqrt p * (1 + Real.log p) < ε * N := by
-      rw [hc, div_lt_iff₀ hε] at h1
-      linarith
-    exact (le_abs_self _).trans_lt ((abs_psum_le p hp hp2 N).trans_lt h2)
-  have h := Nat.sInf_le hmem
+  set c := Real.sqrt p * (1 + Real.log p) / ε
+  have h := Nat.sInf_le (floor_mem_threshold_set hε fun N =>
+    (le_abs_self _).trans (abs_psum_le p hp hp2 N))
   change characterSumThreshold ε p ≤ ⌊c⌋₊ + 1 at h
   have hc0 : 0 ≤ c := by positivity
   calc (characterSumThreshold ε p : ℝ) ≤ ((⌊c⌋₊ + 1 : ℕ) : ℝ) := by exact_mod_cast h
@@ -1904,9 +1690,7 @@ private lemma count_high {e : ℝ} (he : 0 < e) {x N : ℕ} (hx : 3 ≤ x)
       (2 + 3 / 2 * 4 ^ 32) / (e / 2) ^ 64 * (4 * Real.log x) ^ (2 ^ 37) := by
   have hx3 : (3 : ℝ) ≤ x := by exact_mod_cast hx
   have hx0 : (0 : ℝ) < x := by linarith
-  have hlog1 : 1 ≤ Real.log x := by
-    rw [Real.le_log_iff_exp_le hx0]
-    exact (Real.exp_one_lt_d9.le.trans (by norm_num)).trans hx3
+  have hlog1 := one_le_log hx3
   have hNpos : (0 : ℝ) < N := lt_of_lt_of_le (by positivity) hN1
   have hN1' : 1 ≤ N := by
     have : 0 < N := by exact_mod_cast hNpos
@@ -1972,9 +1756,7 @@ private lemma high_sum_le {ε : ℝ} (hε : 0 < ε) : ∃ K : ℝ, 0 < K ∧ ∀
     with x hx hxε
   have hxR : (4294967296 : ℝ) ≤ x := by exact_mod_cast hx
   have hx0 : (0 : ℝ) < x := by linarith
-  have hlog1 : 1 ≤ Real.log x := by
-    rw [Real.le_log_iff_exp_le hx0]
-    exact (Real.exp_one_lt_d9.le.trans (by norm_num : (2.7182818286 : ℝ) ≤ 4294967296)).trans hxR
+  have hlog1 : 1 ≤ Real.log x := one_le_log (by linarith)
   have hinvε : 1 / ε ≤ (x : ℝ) / 2 := by
     have h1 : ((⌈2 / ε⌉₊ + 2 : ℕ) : ℝ) ≤ x := by exact_mod_cast hxε
     have h2 := Nat.le_ceil (2 / ε)
