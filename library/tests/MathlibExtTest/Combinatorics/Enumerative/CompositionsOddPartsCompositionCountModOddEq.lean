@@ -15,7 +15,8 @@ import Mathlib.Tactic.LinearCombination
 # Tests for odd-part composition formulas
 
 Checks all four formulas with zero and nonzero residues. At size six and residue zero modulo two,
-the circular correction is nonzero.
+the circular correction is nonzero. Two colors for every part test the circular count as a sum of
+power series coefficients.
 
 Source: Joshua P. Bowman, *Compositions with an Odd Number of Parts, and Other
 Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6, Theorem 13.
@@ -87,5 +88,25 @@ example : (∑ᶠ k ∈ compositionHalfIndexSet 5 3 4, (3 - k - 1).choose k) = 0
   have hc : compositionCountMod (setMultiplicity {a | Odd a}) 5 4 3 = 0 := by decide
   simpa only [hc] using
     (compositionCountMod_odd_eq (m := 5) (q := 4) (n := 3) (by decide) (by decide)).1.2.symm
+
+-- Two colors for every part. A single part `3` starts at any of `3` places and `1 + 1 + 1` has one
+-- cut set, so the odd lengths of `3` give `3 * 2 + 2 ^ 3`. The even length of `2` gives `2 ^ 2`.
+private theorem counts_two_colors :
+    circularCompositionCountMod (fun _ => 2) 2 1 3 = 14 ∧
+      circularCompositionCountMod (fun _ => 2) 2 0 2 = 4 := by
+  decide
+
+example : ∑ i ∈ Finset.range 4, (3 : ℚ) / (1 + 2 * i : ℕ) *
+    PowerSeries.coeff 3 (partSeries (fun _ => 2) ^ (1 + 2 * i)) = 14 := by
+  simpa only [counts_two_colors.1, Nat.cast_ofNat] using
+    (circularCompositionCountMod_eq_sum_coeff_partSeries_pow (fun _ => 2)
+      (m := 2) (q := 1) (n := 3) (by decide) (by decide)).symm
+
+-- In residue zero the term `i = 0` has exponent zero and contributes nothing.
+example : ∑ i ∈ Finset.range 3, (2 : ℚ) / (0 + 2 * i : ℕ) *
+    PowerSeries.coeff 2 (partSeries (fun _ => 2) ^ (0 + 2 * i)) = 4 := by
+  simpa only [counts_two_colors.2, Nat.cast_ofNat] using
+    (circularCompositionCountMod_eq_sum_coeff_partSeries_pow (fun _ => 2)
+      (m := 2) (q := 0) (n := 2) (by decide) (by decide)).symm
 
 end MathlibExtTest.Combinatorics.Enumerative.CompositionsOddPartsCompositionCountModOddEq

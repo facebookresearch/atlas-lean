@@ -95,7 +95,6 @@ private theorem id_count_eq_power_sum {m q n : ℕ} (hq : q < m) :
   rw [coeff_mk, coeff_geometric_product _ _ (by simp [constantCoeff_partSeries_id, hm])] at h
   simpa only [← pow_mul, ← pow_add] using h
 
--- The circular count, through the pointed series `x j'(x)`.
 /-- The circular count with `ν(a) = a` colors for a part `a`, as a sum of power
 coefficients: for `q < m` and `n ≥ 1`, `c(ℕ_[ν], m, q; n)` equals the sum over `j ≤ n` of
 `n / (q + m j)` times the coefficient of `xⁿ` in `j^ν(x)^{q + m j}` (a term with `q + m j = 0`
@@ -105,54 +104,8 @@ Derived here as a step toward `compositionCountMod_id_eq`. -/
 theorem id_circular_eq_power_sum {m q n : ℕ} (hq : q < m) (hn : 0 < n) :
     (circularCompositionCountMod id m q n : ℚ) =
       ∑ j ∈ Finset.range (n + 1),
-        (n : ℚ) / (q + m * j : ℕ) * coeff n (partSeries id ^ (q + m * j)) := by
-  let J := partSeries id
-  let f := fun t : ℕ => (n : ℚ) / t * coeff n (J ^ t)
-  have hm : 0 < m := by omega
-  have he : (if q = 0 then m - 1 else q - 1) < m := by split <;> omega
-  have h := congrArg (coeff n) (circularSeries_linear id hq)
-  rw [coeff_mk, linearSeries_eq id he, ← mul_assoc,
-    coeff_geometric_product _ _ (by simp [constantCoeff_partSeries_id, Nat.ne_of_gt hm])] at h
-  have hterms : (∑ j ∈ Finset.range (n + 1),
-      coeff n (X * derivative J * J ^ (if q = 0 then m - 1 else q - 1) * (J ^ m) ^ j)) =
-      ∑ j ∈ Finset.range (n + 1), f ((if q = 0 then m - 1 else q - 1) + m * j + 1) := by
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [← pow_mul]
-    have heq : X * derivative J * J ^ (if q = 0 then m - 1 else q - 1) * J ^ (m * j) =
-        X * J ^ ((if q = 0 then m - 1 else q - 1) + m * j) * derivative J := by
-      rw [pow_add]
-      ring
-    rw [heq, pointed_power_coeff]
-    simp only [f, Nat.cast_add, Nat.cast_one]
-  rw [hterms] at h
-  refine h.trans ?_
-  change (∑ j ∈ Finset.range (n + 1), f ((if q = 0 then m - 1 else q - 1) + m * j + 1)) =
-    ∑ j ∈ Finset.range (n + 1), f (q + m * j)
-  by_cases hq0 : q = 0
-  · have hf0 : f 0 = 0 := by simp [f]
-    have htail : f (m * (n + 1)) = 0 := by
-      have hmn : n < m * (n + 1) := by
-        have := Nat.le_mul_of_pos_left (n + 1) hm
-        omega
-      simp only [f, J, coeff_partSeries_id_pow_eq_zero hn (by omega : ¬(0 < m * (n + 1) ∧
-        m * (n + 1) ≤ n)), mul_zero]
-    have hshift := Finset.sum_range_succ' (fun j => f (m * j)) (n + 1)
-    rw [Finset.sum_range_succ] at hshift
-    simp only [Nat.mul_zero, hf0, htail, add_zero] at hshift
-    rw [hq0]
-    simp only [zero_add]
-    rw [hshift]
-    apply Finset.sum_congr rfl
-    intro j _
-    congr 1
-    simp only [↓reduceIte, Nat.mul_add, Nat.mul_one]
-    omega
-  · apply Finset.sum_congr rfl
-    intro j _
-    congr 1
-    rw [ite_eq_right hq0]
-    omega
+        (n : ℚ) / (q + m * j : ℕ) * coeff n (partSeries id ^ (q + m * j)) :=
+  circularCompositionCountMod_eq_sum_coeff_partSeries_pow id hq hn
 
 -- Membership in `T(m, n, q)` for `k < n`: the number of parts `n - k` is `q` modulo `m`.
 private theorem mem_compositionIndexSet_iff_mod {m q n k : ℕ} (hq : q < m) (hk : k < n) :
