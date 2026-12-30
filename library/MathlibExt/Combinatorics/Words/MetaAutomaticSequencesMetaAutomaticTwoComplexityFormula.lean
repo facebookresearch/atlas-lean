@@ -421,115 +421,6 @@ private theorem complexity_dyadic (k n : ℕ) (hk : 1 ≤ k)
         rw [pow_succ]
         omega
 
-private theorem value_low (k n : ℕ) (hn : n ≤ lowerCut k)
-    (hc : lowerCut k ≤ upperCut k) :
-    complexityValue k n = 2 * n + (baseOffset k : ℤ) - 2 := by
-  have hu : n ≤ upperCut k := hn.trans hc
-  simp only [complexityValue, Nat.sub_eq_zero_of_le hn, Nat.sub_eq_zero_of_le hu,
-    Nat.cast_zero, mul_zero, add_zero, sub_zero]
-
-private theorem value_middle (k n : ℕ) (hn : lowerCut k ≤ n) (hu : n ≤ upperCut k) :
-    complexityValue k n = 4 * n + (baseOffset k : ℤ) - 2 - 2 * (lowerCut k : ℤ) := by
-  simp only [complexityValue, Nat.sub_eq_zero_of_le hu, Nat.cast_sub hn,
-    Nat.cast_zero, mul_zero, sub_zero]
-  ring
-
-private theorem value_high (k n : ℕ) (hl : lowerCut k ≤ n) (hu : upperCut k ≤ n) :
-    complexityValue k n =
-      2 * n + (baseOffset k : ℤ) - 2 + 2 * (upperCut k : ℤ) - 2 * (lowerCut k : ℤ) := by
-  simp only [complexityValue, Nat.cast_sub hl, Nat.cast_sub hu]
-  ring
-
-private theorem value_residue_zero (k n : ℕ) (hk : 1 ≤ k) (hm : k % 3 = 0) :
-    (n ≤ 2 ^ k + 1 → complexityValue k n = 2 * n + (2 ^ (k - 1) - 2)) ∧
-      (2 ^ k + 1 ≤ n ∧ n ≤ 7 * 2 ^ (k - 2) + 1 →
-        complexityValue k n = 4 * n - (3 * 2 ^ (k - 1) + 4)) ∧
-      (7 * 2 ^ (k - 2) + 1 ≤ n →
-        complexityValue k n = 2 * n + (2 ^ (k + 1) - 2)) := by
-  have hk₃ : 3 ≤ k := by omega
-  have hp : (2 : ℕ) ^ k = 4 * 2 ^ (k - 2) := by
-    calc
-      _ = 2 ^ ((k - 2) + 2) := congrArg (fun j => (2 : ℕ) ^ j) (by omega)
-      _ = _ := by rw [pow_add]; norm_num; omega
-  have hc : lowerCut k ≤ upperCut k := by
-    simp only [lowerCut, upperCut, hm, ite_eq_left, hp]
-    omega
-  have h₁ : (2 : ℤ) ^ (k - 1) = 2 * 2 ^ (k - 2) := by
-    rw [show k - 1 = (k - 2) + 1 by omega, pow_succ]
-    ring
-  have h₂ : (2 : ℤ) ^ k = 2 * 2 ^ (k - 1) := by
-    calc
-      _ = 2 ^ ((k - 1) + 1) := congrArg (fun j => (2 : ℤ) ^ j) (by omega)
-      _ = _ := by rw [pow_succ]; ring
-  have h₃ : (2 : ℤ) ^ (k + 1) = 4 * 2 ^ (k - 1) := by rw [pow_succ, h₂]; ring
-  refine ⟨?_, ?_, ?_⟩
-  · intro hn
-    rw [value_low k n hn hc]
-    simp only [baseOffset, hm, ite_eq_left, Nat.cast_pow, Nat.cast_ofNat]
-    ring
-  · rintro ⟨hl, hu⟩
-    have hu' : n ≤ upperCut k := by simpa only [upperCut, hm, ite_eq_left] using hu
-    rw [value_middle k n hl hu']
-    simp only [baseOffset, lowerCut, hm, ite_eq_left, Nat.cast_add, Nat.cast_pow,
-      Nat.cast_ofNat, Nat.cast_one]
-    rw [h₂]
-    ring
-  · intro hu
-    have hu' : upperCut k ≤ n := by simpa only [upperCut, hm, ite_eq_left] using hu
-    rw [value_high k n (hc.trans hu') hu']
-    simp only [baseOffset, lowerCut, upperCut, hm, ite_eq_left, Nat.cast_add, Nat.cast_mul,
-      Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one]
-    rw [h₃, h₂, h₁]
-    ring
-
-private theorem value_residue_one (k n : ℕ) (hk : 1 ≤ k) (hm : k % 3 = 1) :
-    (n ≤ 2 ^ k + 1 → complexityValue k n = 2 * n + (2 ^ k - 2)) ∧
-      (2 ^ k + 1 ≤ n ∧ n ≤ 3 * 2 ^ (k - 1) + 1 →
-        complexityValue k n = 4 * n - (2 ^ k + 4)) ∧
-      (3 * 2 ^ (k - 1) + 1 ≤ n →
-        complexityValue k n = 2 * n + (2 ^ (k + 1) - 2)) := by
-  have hp : (2 : ℕ) ^ k = 2 * 2 ^ (k - 1) := by
-    calc
-      _ = 2 ^ ((k - 1) + 1) := congrArg (fun j => (2 : ℕ) ^ j) (by omega)
-      _ = _ := by rw [pow_succ]; omega
-  have hc : lowerCut k ≤ upperCut k := by
-    simp only [lowerCut, upperCut, hm, (by decide : (1 : ℕ) ≠ 0), ite_false, ite_eq_left, hp]
-    omega
-  have h₂ : (2 : ℤ) ^ k = 2 * 2 ^ (k - 1) := by
-    calc
-      _ = 2 ^ ((k - 1) + 1) := congrArg (fun j => (2 : ℤ) ^ j) (by omega)
-      _ = _ := by rw [pow_succ]; ring
-  have h₃ : (2 : ℤ) ^ (k + 1) = 4 * 2 ^ (k - 1) := by rw [pow_succ, h₂]; ring
-  refine ⟨?_, ?_, ?_⟩
-  · intro hn
-    rw [value_low k n hn hc]
-    simp only [baseOffset, hm, (by decide : (1 : ℕ) ≠ 0), ite_false, Nat.cast_pow, Nat.cast_ofNat]
-    ring
-  · rintro ⟨hl, hu⟩
-    have hu' : n ≤ upperCut k := by
-      simpa only [upperCut, hm, (by decide : (1 : ℕ) ≠ 0), ite_false, ite_eq_left] using hu
-    rw [value_middle k n hl hu']
-    simp only [baseOffset, lowerCut, hm, (by decide : (1 : ℕ) ≠ 0),
-      ite_false, Nat.cast_add, Nat.cast_pow,
-      Nat.cast_ofNat, Nat.cast_one]
-    ring
-  · intro hu
-    have hu' : upperCut k ≤ n := by
-      simpa only [upperCut, hm, (by decide : (1 : ℕ) ≠ 0), ite_false, ite_eq_left] using hu
-    rw [value_high k n (hc.trans hu') hu']
-    simp only [baseOffset, lowerCut, upperCut, hm, (by decide : (1 : ℕ) ≠ 0),
-      ite_false, ite_eq_left, Nat.cast_add,
-      Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one]
-    rw [h₃, h₂]
-    ring
-
-private theorem value_residue_two (k n : ℕ) (hm : k % 3 = 2) :
-    complexityValue k n = 2 * n + (2 ^ k - 2) := by
-  simp only [complexityValue, baseOffset, upperCut, hm, (by decide : (2 : ℕ) ≠ 0),
-        (by decide : (2 : ℕ) ≠ 1),
-      ite_false, Nat.cast_pow, Nat.cast_ofNat]
-  ring
-
 @[expose] public section
 
 /-- **Factor complexity of $\mathcal{M}_2$.** Let $p(n)$ be the factor complexity of the
@@ -571,16 +462,18 @@ public theorem metaAutomaticTwo_complexity_formula :
   · intro n hn
     have hlo : 2 ^ Nat.log 2 n ≤ n := Nat.pow_log_le_self 2 (by omega)
     have hhi : n < 2 ^ (Nat.log 2 n + 1) := Nat.lt_pow_succ_log_self (by decide) n
-    have hk : 1 ≤ Nat.log 2 n := by
-      by_contra h
-      have he : Nat.log 2 n = 0 := by omega
-      rw [he] at hhi
-      norm_num at hhi
+    have hk := Nat.log_pos (by decide) hn
+    rw [complexity_dyadic _ _ hk hlo (by omega)]
+    generalize Nat.log 2 n = k at hk ⊢
+    -- Keep the powers in ℕ so the cutoffs and the integer formulas share the same terms.
+    have hp := pow_sub_one_mul hk.ne' (2 : ℕ)
+    have hcast (j : ℕ) : (2 : ℤ) ^ j = ↑((2 : ℕ) ^ j) := (Int.natCast_pow 2 j).symm
+    simp only [complexityValue, baseOffset, upperCut, lowerCut, pow_succ, hcast]
+    refine ⟨?_, ?_, ?_⟩ <;> intro hm <;> simp +decide only [hm, ↓reduceIte]
+    · have hq : (2 : ℕ) ^ (k - 2) * 4 = 2 ^ k := pow_sub_mul_pow 2 (show 2 ≤ k by omega)
       omega
-    have h := complexity_dyadic (Nat.log 2 n) n hk hlo (by omega)
-    rw [h]
-    exact ⟨fun hm => value_residue_zero _ _ hk hm,
-      fun hm => value_residue_one _ _ hk hm, fun hm => value_residue_two _ _ hm⟩
+    · omega
+    · omega
 
 end
 
