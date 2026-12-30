@@ -16,12 +16,12 @@ In particular, every field extension $K/k$ is geometrically connected as a $k$-a
 ## Proof depends on
 
 - [Idempotents and clopen subsets of the prime spectrum](../../../../RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotents-and-clopen-subsets.md)
+- [Descent of idempotents over a separably closed field](descent-of-idempotents-over-a-separably-closed-field.md)
 
 ## Expansion
 
-The remaining input is descent of idempotents along $A \to A \otimes_k L$ for $k$ separably closed.
+Check the nonemptiness convention against Tags 037U and 0363. The zero algebra has empty spectrum and fails both connectedness conditions. For a nonzero algebra the descent result applies to every extension, not just algebraic ones.
 
 ## Sources
 
-- The Stacks Project, Lemma 10.48.4 (Tag 037U) and the proof of Lemma 33.7.6 (Tag 0363),
-  recorded as read online on 12 December 2026.
+- The Stacks Project, Lemma 10.48.4 (Tag 037U) and the proof of Lemma 33.7.6 (Tag 0363).
