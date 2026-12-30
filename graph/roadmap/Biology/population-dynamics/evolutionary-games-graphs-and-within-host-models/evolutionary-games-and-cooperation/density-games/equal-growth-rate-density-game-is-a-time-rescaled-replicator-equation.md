@@ -10,7 +10,7 @@ which is the replicator equation $\dot y_1 = y_1 y_2 (K_1 - K_2)$ with time resc
 
 $$\hat x_1 = \frac{(d - b)(ad - bc)}{(a - c + d - b)^2}, \qquad \hat x_2 = \frac{(a - c)(ad - bc)}{(a - c + d - b)^2}, \qquad \hat x_T = \frac{ad - bc}{a - c + d - b},$$
 
-with $\hat y_1 = (d - b)/(a - c + d - b)$. It is a global attractor if $a < c$ and $d < b$ (coexistence, e.g. Hawk–Dove), and the system is bistable if $a > c$ and $d > b$ (e.g. Stag Hunt).
+with $\hat y_1 = (d - b)/(a - c + d - b)$. It is a global attractor for initial states with $x_1(0)x_2(0) > 0$ if $a < c$ and $d < b$ (coexistence, e.g. Hawk–Dove), and the system is bistable if $a > c$ and $d > b$ (e.g. Stag Hunt).
 
 ## Proof sketch
 
