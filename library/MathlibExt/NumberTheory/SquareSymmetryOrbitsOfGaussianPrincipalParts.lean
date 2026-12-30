@@ -61,52 +61,41 @@ private lemma prim (q : Pt R) : IsCoprime (xy q).1 (xy q).2 :=
 private lemma rep (q : Pt R) : pt (xy q).1 (xy q).2 (prim q) = q :=
   Subtype.ext q.prop.choose_spec.choose_spec.2.symm
 
-private def turnH : R × R ≃+ R × R
-    where
-  toFun z := (-z.2, z.1)
-  invFun z := (z.2, -z.1)
-  left_inv z := by simp
-  right_inv z := by simp
-  map_add' z w := by ext <;> simp [add_comm]
+private def turnH : R × R ≃+ R × R :=
+  AddEquiv.prodComm.trans ((AddEquiv.neg R).prodCongr (AddEquiv.refl R))
 
-private def conjH : R × R ≃+ R × R
-    where
-  toFun z := (z.1, -z.2)
-  invFun z := (z.1, -z.2)
-  left_inv z := by simp
-  right_inv z := by simp
-  map_add' z w := by ext <;> simp [add_comm]
+private def conjH : R × R ≃+ R × R :=
+  (AddEquiv.refl R).prodCongr (AddEquiv.neg R)
+
+/-- If an additive automorphism `f` of `R × R` satisfies `f (t • (a, b)) = t • f (a, b)` for every
+`t`, then it sends the line `lin a b` through `(a, b)` to the line through `f (a, b)`. -/
+private lemma mapLin (f : R × R ≃+ R × R) (a b : R)
+    (H : ∀ t : R, f (t * a, t * b) = (t * (f (a, b)).1, t * (f (a, b)).2)) :
+    (lin a b).map f.toAddMonoidHom = lin (f (a, b)).1 (f (a, b)).2 := by
+  rw [lin, AddMonoidHom.map_range]
+  exact congrArg AddMonoidHom.range (AddMonoidHom.ext H)
+
+/-- The quarter turn sends the line through `(a, b)` to the line through `(-b, a)`. -/
+private lemma turnLin (a b : R) : (lin a b).map turnH.toAddMonoidHom = lin (-b) a :=
+  mapLin turnH a b fun t ↦ Prod.ext (mul_neg t b).symm rfl
+
+/-- Conjugation sends the line through `(a, b)` to the line through `(a, -b)`. -/
+private lemma conjLin (a b : R) : (lin a b).map conjH.toAddMonoidHom = lin a (-b) :=
+  mapLin conjH a b fun t ↦ Prod.ext rfl (mul_neg t b).symm
 
 private def r (q : Pt R) : Pt R :=
-  ⟨q.val.map turnH.toAddMonoidHom,
-    by
-    obtain ⟨a, b, P, E⟩ := q.prop; refine ⟨-b, a, P.symm.neg_left, ?_⟩; rw [E]; ext z;
-    constructor
-    · rintro ⟨_, ⟨t, rfl⟩, rfl⟩; use t;
-      apply Prod.ext <;> simp [turnH, AddMonoidHom.mulRight]
-    · rintro ⟨t, rfl⟩; refine ⟨(t * a, t * b), ⟨t, rfl⟩, ?_⟩;
-      apply Prod.ext <;> simp [turnH, AddMonoidHom.mulRight]⟩
+  ⟨q.val.map turnH.toAddMonoidHom, by
+    obtain ⟨a, b, P, E⟩ := q.prop; exact ⟨-b, a, P.symm.neg_left, E ▸ turnLin a b⟩⟩
 
 private def c (q : Pt R) : Pt R :=
-  ⟨q.val.map conjH.toAddMonoidHom,
-    by
-    obtain ⟨a, b, P, E⟩ := q.prop; refine ⟨a, -b, P.neg_right, ?_⟩; rw [E]; ext z; constructor
-    · rintro ⟨_, ⟨t, rfl⟩, rfl⟩; use t;
-      apply Prod.ext <;> simp [conjH, AddMonoidHom.mulRight]
-    · rintro ⟨t, rfl⟩; refine ⟨(t * a, t * b), ⟨t, rfl⟩, ?_⟩;
-      apply Prod.ext <;> simp [conjH, AddMonoidHom.mulRight]⟩
+  ⟨q.val.map conjH.toAddMonoidHom, by
+    obtain ⟨a, b, P, E⟩ := q.prop; exact ⟨a, -b, P.neg_right, E ▸ conjLin a b⟩⟩
 
-private lemma rp {a b : R} (P : IsCoprime a b) : r (pt a b P) = pt (-b) a P.symm.neg_left := by
-  apply Subtype.ext; change (lin a b).map _ = lin (-b) a; ext z; constructor
-  · rintro ⟨_, ⟨t, rfl⟩, rfl⟩; use t; apply Prod.ext <;> simp [turnH, AddMonoidHom.mulRight]
-  · rintro ⟨t, rfl⟩;
-    exact ⟨(t * a, t * b), ⟨t, rfl⟩, Prod.ext (by simp [turnH, AddMonoidHom.mulRight]) rfl⟩
+private lemma rp {a b : R} (P : IsCoprime a b) : r (pt a b P) = pt (-b) a P.symm.neg_left :=
+  Subtype.ext (turnLin a b)
 
-private lemma cp {a b : R} (P : IsCoprime a b) : c (pt a b P) = pt a (-b) P.neg_right := by
-  apply Subtype.ext; change (lin a b).map _ = lin a (-b); ext z; constructor
-  · rintro ⟨_, ⟨t, rfl⟩, rfl⟩; use t; apply Prod.ext <;> simp [conjH, AddMonoidHom.mulRight]
-  · rintro ⟨t, rfl⟩;
-    exact ⟨(t * a, t * b), ⟨t, rfl⟩, Prod.ext rfl (by simp [conjH, AddMonoidHom.mulRight])⟩
+private lemma cp {a b : R} (P : IsCoprime a b) : c (pt a b P) = pt a (-b) P.neg_right :=
+  Subtype.ext (conjLin a b)
 
 private lemma rr (q : Pt R) : r (r q) = q := by rw [← rep q, rp, rp, detEq]; ring
 
@@ -164,18 +153,14 @@ private lemma chart {R : Type*} [CommRing R]
       | inr b =>
         intro H; apply congrArg Sum.inr; apply Subtype.ext
         simpa using (detEq isCoprime_one_right isCoprime_one_right).mp H
-  · intro q; rw [← rep q]; let a := (xy q).1; let b := (xy q).2; by_cases U : IsUnit a
-    · refine ⟨.inl (↑U.unit⁻¹ * b), ?_⟩; apply (detEq isCoprime_one_left (prim q)).mpr;
-      change 1 * b = ↑U.unit⁻¹ * b * a;
-      calc
-        _ = b := one_mul _
-        _ = b * (↑U.unit⁻¹ * ↑U.unit) := by simp
-        _ = _ := by change _ = ↑U.unit⁻¹ * b * ↑U.unit; ring
-    · have V : IsUnit b := (localP a b (prim q)).resolve_left U;
-      have T : ¬IsUnit (a * ↑V.unit⁻¹) := fun H ↦ U (isUnit_of_mul_isUnit_left H);
-      refine ⟨.inr ⟨_, T⟩, ?_⟩; apply (detEq isCoprime_one_right (prim q)).mpr;
-      change a * ↑V.unit⁻¹ * b = 1 * a; change a * ↑V.unit⁻¹ * ↑V.unit = 1 * a;
-      rw [mul_assoc, Units.inv_mul, mul_one, one_mul]
+  · intro q; obtain ⟨a, b, P, h⟩ := q.prop; obtain rfl : q = pt a b P := Subtype.ext h
+    by_cases U : IsUnit a
+    · refine ⟨.inl (↑U.unit⁻¹ * b), (detEq isCoprime_one_left P).mpr ?_⟩
+      linear_combination -b * U.val_inv_mul
+    · have V : IsUnit b := (localP a b P).resolve_left U
+      have T : ¬IsUnit (a * ↑V.unit⁻¹) := fun H ↦ U (isUnit_of_mul_isUnit_left H)
+      refine ⟨.inr ⟨_, T⟩, (detEq isCoprime_one_right P).mpr ?_⟩
+      linear_combination a * V.val_inv_mul
 
 private abbrev Z (p e : ℕ) :=
   ZMod (p ^ e)
@@ -184,13 +169,8 @@ private abbrev kerPow {G : Type*} [CommGroup G] (k : ℕ) :=
   (powMonoidHom k : G →* G).ker
 
 private lemma equivKer {G H : Type*} [CommGroup G] [CommGroup H] (e : G ≃* H) (n : ℕ) :
-    Nat.card (kerPow (G := G) n) = Nat.card (kerPow (G := H) n) := by
-  apply Nat.card_congr;
-  exact
-    e.toEquiv.subtypeEquiv
-      (fun x ↦ by
-        change x ^ n = 1 ↔ e x ^ n = 1; rw [← map_pow, ← map_one e];
-        exact e.injective.eq_iff.symm)
+    Nat.card (kerPow (G := G) n) = Nat.card (kerPow (G := H) n) :=
+  Nat.card_congr (e.toEquiv.subtypeEquiv fun x ↦ by simp [MonoidHom.mem_ker, ← map_pow])
 
 private lemma prodKer {G H : Type*} [CommGroup G] [CommGroup H] [Finite G] [Finite H]
     (n : ℕ) :
@@ -236,45 +216,30 @@ private lemma dExact {p e : ℕ} (P : p.Prime) (E : 0 < e) (k : ℕ) :
 
 private lemma localLaw {p e : ℕ} (P : p.Prime) (E : 0 < e) (a b : Z p e) (H : IsCoprime a b) :
     IsUnit a ∨ IsUnit b := by
-  let red := ZMod.castHom (dvd_pow_self p E.ne') (ZMod p);
-  let nz : NeZero (p ^ e) := ⟨pow_ne_zero _ P.ne_zero⟩
-  have test (x : Z p e) : IsUnit x ↔ red x ≠ 0 := by
-    conv_lhs => rw [← ZMod.natCast_zmod_val x, ZMod.isUnit_iff_coprime]
-    conv_rhs => rw [← ZMod.natCast_zmod_val x, map_natCast]
-    rw [ne_eq, ZMod.natCast_eq_zero_iff]; constructor
-    · intro C d; exact P.not_dvd_one (C.gcd_eq_one ▸ Nat.dvd_gcd d (dvd_pow_self _ E.ne'))
-    · intro h; exact (P.coprime_iff_not_dvd.mpr h).symm.pow_right _
-  let primeP : Fact p.Prime := ⟨P⟩; rw [test, test]; by_contra! C; obtain ⟨i, j, I⟩ := H;
-  have W := congrArg red I; simp [C.1, C.2] at W
+  let primeP : Fact p.Prime := ⟨P⟩; let nz : NeZero e := ⟨E.ne'⟩; obtain ⟨i, j, I⟩ := H
+  exact (IsLocalRing.isUnit_or_isUnit_of_add_one I).imp
+    isUnit_of_mul_isUnit_right isUnit_of_mul_isUnit_right
 
 private lemma countNonunit {p e : ℕ} (P : p.Prime) (E : 0 < e) :
     Nat.card { a : Z p e // ¬IsUnit a } = p ^ (e - 1) := by
   classical
   let nz : NeZero (p ^ e) := ⟨pow_ne_zero _ P.ne_zero⟩;
-  let f : (Z p e)ˣ ≃ { a : Z p e // IsUnit a } :=
-    ⟨fun u ↦ ⟨u, u.isUnit⟩, fun u ↦ u.prop.unit, fun u ↦ Units.ext rfl, fun u ↦ rfl⟩
   have K := Nat.card_congr (Equiv.sumCompl (fun a : Z p e ↦ IsUnit a));
-  rw [Nat.card_sum, ← Nat.card_congr f, Nat.card_eq_fintype_card (α := (Z p e)ˣ),
-    ZMod.card_units_eq_totient, Nat.totient_prime_pow P E, Nat.card_zmod] at K
-  have c : p ^ e = p ^ (e - 1) * p := by rw [← pow_succ, show e - 1 + 1 = e by omega]
+  have F : Nat.card (Z p e)ˣ = Nat.card { a : Z p e // IsUnit a } :=
+    Nat.card_congr Submonoid.unitsTypeEquivIsUnitSubmonoid.toEquiv
+  rw [Nat.card_sum, ← F, Nat.card_eq_fintype_card (α := (Z p e)ˣ), ZMod.card_units_eq_totient,
+    Nat.totient_prime_pow P E, Nat.card_zmod] at K
   have W : p ^ (e - 1) * (p - 1) + p ^ (e - 1) = p ^ e := by
-    rw [mul_comm (p ^ (e - 1)) (p - 1), c, ← Nat.succ_mul,
-      show (p - 1).succ = p by have := P.pos; omega, mul_comm]
+    rw [← Nat.mul_succ, Nat.succ_eq_add_one, Nat.sub_add_cancel P.one_le, ← pow_succ,
+      Nat.sub_add_cancel E]
   omega
 
 private lemma toKer {R : Type*} [CommRing R] (n : ℕ) (H : 0 < n) :
-    Nat.card { a : R // a ^ n = 1 } = Nat.card (kerPow (G := Rˣ) n) := by
-  let e : { a : R // a ^ n = 1 } ≃ kerPow (G := Rˣ) n := by
-    let U (x : { a : R // a ^ n = 1 }) : IsUnit x.val :=
-      IsUnit.of_mul_eq_one (x.val ^ (n - 1))
-        (by rw [← pow_succ', show n - 1 + 1 = n by omega, x.prop])
-    exact
-      ⟨fun x ↦ ⟨(U x).unit, Units.ext (by simpa using x.prop)⟩, fun y ↦
-        ⟨y.val.val, by
-          have t := congrArg Units.val (show y.val ^ n = 1 from y.prop);
-          simpa using t⟩,
-        fun _ ↦ rfl, fun _ ↦ Subtype.ext (Units.ext rfl)⟩
-  exact Nat.card_congr e
+    Nat.card { a : R // a ^ n = 1 } = Nat.card (kerPow (G := Rˣ) n) :=
+  Nat.card_congr
+    ⟨fun x ↦ ⟨Units.ofPowEqOne x.val n x.prop H.ne', Units.pow_ofPowEqOne x.prop H.ne'⟩,
+      fun y ↦ ⟨y.val.val, congrArg Units.val y.prop⟩,
+      fun _ ↦ rfl, fun _ ↦ Subtype.ext (Units.ext rfl)⟩
 
 private def reflCount (p e : ℕ) : ℕ :=
   if p = 2 then if e = 1 then 1 else if e = 2 then 2 else 4 else 2
@@ -311,10 +276,7 @@ private lemma minusRoots {p e : ℕ} (P : p.Prime) (E : 0 < e) :
       (by decide +kernel : ∀ a : ZMod 4, a ^ 2 ≠ -1) (f x)
         (by rw [← map_pow, Y, map_neg, map_one])
   · have U : IsUnit (2 : Z p e) :=
-      (ZMod.isUnit_iff_coprime 2 _).mpr
-        ((Nat.prime_two.coprime_iff_not_dvd.mpr
-              ((P.odd_of_ne_two H).not_two_dvd_nat)).pow_right
-          _)
+      (ZMod.isUnit_iff_coprime 2 _).mpr (P.odd_of_ne_two H).pow.coprime_two_left
     have N : (1 : Z p e) ≠ -1 := by
       let nt : Fact (1 < p ^ e) := ⟨Nat.one_lt_pow E.ne' P.one_lt⟩; intro h;
       have Z : (2 : Z p e) = 0 := by linear_combination h
@@ -322,30 +284,15 @@ private lemma minusRoots {p e : ℕ} (P : p.Prime) (E : 0 < e) :
     have cut (a : Z p e) : a ^ 4 = 1 ↔ a ^ 2 = 1 ∨ a ^ 2 = -1 := by
       constructor
       · intro W; have V : (a ^ 2 - 1) * (a ^ 2 + 1) = 0 := by linear_combination W
-        have C : IsCoprime (a ^ 2 - 1) (a ^ 2 + 1) := by
-          refine ⟨-(↑U.unit⁻¹), ↑U.unit⁻¹, ?_⟩;
-          calc
-            _ = (↑U.unit⁻¹ : Z p e) * 2 := by ring
-            _ = 1 := U.unit.inv_mul
+        have C : IsCoprime (a ^ 2 - 1) (a ^ 2 + 1) :=
+          ⟨-(↑U.unit⁻¹), ↑U.unit⁻¹, by linear_combination U.val_inv_mul⟩
         rcases localLaw P E _ _ C with A | A
         · right; have Q := A.mul_left_cancel (V.trans (mul_zero _).symm); linear_combination Q
         · left; have Q := A.mul_right_cancel (V.trans (zero_mul _).symm); linear_combination Q
       · rintro (W | W) <;> rw [show 4 = 2 * 2 by decide, pow_mul, W] <;> norm_num
-    let S := { a : Z p e // a ^ 4 = 1 };
-    let q : S ≃ ({ a : Z p e // a ^ 2 = 1 } ⊕ { a : Z p e // a ^ 2 = -1 }) := by
-      let f (x : S) : { a : Z p e // a ^ 2 = 1 } ⊕ { a : Z p e // a ^ 2 = -1 } :=
-        if h : x.val ^ 2 = 1 then .inl ⟨x.val, h⟩
-        else .inr ⟨x.val, ((cut _).mp x.prop).resolve_left h⟩
-      exact
-        ⟨f,
-          Sum.elim (fun x ↦ ⟨x.val, (cut _).mpr (Or.inl x.prop)⟩)
-            (fun x ↦ ⟨x.val, (cut _).mpr (Or.inr x.prop)⟩),
-          by intro x; dsimp [f]; split <;> rfl,
-          by
-          rintro (x | x)
-          · simp [f, x.prop]
-          · simp [f, x.prop, N.symm]⟩
-    have W := Nat.card_congr q; change Nat.card { a : Z p e // a ^ 4 = 1 } = _ at W;
+    have D : Disjoint (fun a : Z p e ↦ a ^ 2 = 1) (fun a ↦ a ^ 2 = -1) :=
+      Pi.disjoint_iff.mpr fun a ↦ Prop.disjoint_iff.mpr fun h ↦ N (h.1.symm.trans h.2)
+    have W := Nat.card_congr ((Equiv.subtypeEquivRight cut).trans (subtypeOrEquiv _ _ D))
     rw [Nat.card_sum, toKer 4 (by decide), dExact P E, sqRoots P E] at W;
     replace W : Nat.gcd 4 ((p - 1) * p ^ (e - 1)) =
         2 + Nat.card { a : Z p e // a ^ 2 = -1 } := by
@@ -372,12 +319,6 @@ private def test (k : Fin 4) (a b : R) : Prop :=
 private def localCounts (p e : ℕ) (k : Fin 4) : ℕ :=
   ![p ^ e + p ^ (e - 1), rotCount p e, conjCount p e, reflCount p e] k
 
-private lemma unitNeg {x : R} (h : x ^ 2 = -1) : IsUnit x :=
-  IsUnit.of_mul_eq_one (-x) (by rw [mul_neg, ← sq, h, neg_neg])
-
-private lemma unitOne {x : R} (h : x ^ 2 = 1) : IsUnit x :=
-  IsUnit.of_mul_eq_one x (by rw [← sq, h])
-
 private lemma splitChart {p e : ℕ} (P : p.Prime) (E : 0 < e) (k : Fin 4) :
     Nat.card (fixes (Z p e) k) =
       Nat.card { x : Z p e // test k 1 x } +
@@ -396,30 +337,27 @@ private lemma splitChart {p e : ℕ} (P : p.Prime) (E : 0 < e) (k : Fin 4) :
     | inr x => exact (fixCond k x.val 1 isCoprime_one_right).symm
   rw [W, Nat.card_congr Equiv.subtypeSum, Nat.card_sum]
 
+/-- Let `p` be prime, `e > 0` and `u` a unit modulo `p ^ e`. Suppose that, for every `x`, the
+`k`-th fixed-line condition holds at `(1, x)` exactly when `x ^ 2 = u`, and at `(x, 1)` only when
+`x ^ 2 = u`. Then the `k`-th symmetry fixes as many lines as `u` has square roots. -/
+private lemma squareCount {p e : ℕ} (P : p.Prime) (E : 0 < e) {k : Fin 4} {u : Z p e}
+    (U : IsUnit u) (S : ∀ x : Z p e, test k 1 x ↔ x ^ 2 = u)
+    (T : ∀ x : Z p e, test k x 1 → x ^ 2 = u) :
+    Nat.card (fixes (Z p e) k) = Nat.card { x : Z p e // x ^ 2 = u } := by
+  have W : IsEmpty { x : { y : Z p e // ¬IsUnit y } // test k x.val 1 } :=
+    ⟨fun x ↦ x.val.prop ((isUnit_pow_iff two_ne_zero).mp (T _ x.prop ▸ U))⟩
+  rw [splitChart P E, Nat.card_eq_zero.mpr (.inl W), add_zero,
+    Nat.card_congr (.subtypeEquivRight S)]
+
 private lemma swapCount {p e : ℕ} (P : p.Prime) (E : 0 < e) (k : Fin 4) (K : k = 1 ∨ k = 3) :
     Nat.card (fixes (Z p e) k) = localCounts p e k := by
-  classical
-  let nz : NeZero (p ^ e) := ⟨pow_ne_zero _ P.ne_zero⟩; rw [splitChart P E];
   rcases K with rfl | rfl
-  · have T (x : Z p e) : test 1 1 x ↔ x ^ 2 = -1 := by
-      change 1 ^ 2 + x ^ 2 = 0 ↔ _;
-      rw [one_pow, add_comm]; exact add_eq_zero_iff_eq_neg
-    have W : Nat.card { x : { y : Z p e // ¬IsUnit y } // test 1 x.val 1 } = 0 := by
-      apply Nat.card_eq_zero.mpr; left; constructor; rintro ⟨⟨x, X⟩, V⟩; apply X;
-      apply unitNeg; change x ^ 2 + 1 ^ 2 = 0 at V; rw [one_pow] at V;
-      exact eq_neg_of_add_eq_zero_left V
-    rw [W, add_zero,
-      Nat.card_congr ((Equiv.refl _).subtypeEquiv (q := fun x : Z p e ↦ x ^ 2 = -1) T)];
-    exact minusRoots P E
-  · have T (x : Z p e) : test 3 1 x ↔ x ^ 2 = 1 := by
-      change 1 ^ 2 = x ^ 2 ↔ _; rw [one_pow];
-      exact eq_comm
-    have W : Nat.card { x : { y : Z p e // ¬IsUnit y } // test 3 x.val 1 } = 0 := by
-      apply Nat.card_eq_zero.mpr; left; constructor; rintro ⟨⟨x, X⟩, V⟩; apply X;
-      apply unitOne; change x ^ 2 = 1 ^ 2 at V; simpa using V
-    rw [W, add_zero,
-      Nat.card_congr ((Equiv.refl _).subtypeEquiv (q := fun x : Z p e ↦ x ^ 2 = 1) T)];
-    exact sqRoots P E
+  · refine (squareCount P E isUnit_one.neg (fun x ↦ ?_) (fun x h ↦ ?_)).trans (minusRoots P E)
+    · change 1 ^ 2 + x ^ 2 = 0 ↔ _; rw [one_pow, add_comm, add_eq_zero_iff_eq_neg]
+    · change x ^ 2 + 1 ^ 2 = 0 at h; rwa [one_pow, add_eq_zero_iff_eq_neg] at h
+  · refine (squareCount P E isUnit_one (fun x ↦ ?_) (fun x h ↦ ?_)).trans (sqRoots P E)
+    · change 1 ^ 2 = x ^ 2 ↔ _; rw [one_pow, eq_comm]
+    · exact h.trans (one_pow 2)
 
 private lemma loc {p e : ℕ} (P : p.Prime) (E : 0 < e) (k : Fin 4) :
     Nat.card (fixes (Z p e) k) = localCounts p e k := by
@@ -438,9 +376,7 @@ private lemma loc {p e : ℕ} (P : p.Prime) (E : 0 < e) (k : Fin 4) :
     have f (x : A) : test 2 1 x ↔ (2 : A) * x = 0 := by change 2 * 1 * x = 0 ↔ _; rw [mul_one]
     have g (x : { y : A // ¬IsUnit y }) : test 2 x.val 1 ↔ (2 : A) * x.val = 0 := by
       change 2 * x.val * 1 = 0 ↔ _; rw [mul_one]
-    rw [Nat.card_congr ((Equiv.refl _).subtypeEquiv (q := fun x : A ↦ 2 * x = 0) f),
-      Nat.card_congr
-        ((Equiv.refl _).subtypeEquiv (q := fun x : { y : A // ¬IsUnit y } ↦ 2 * x.val = 0) g)]
+    rw [Nat.card_congr (.subtypeEquivRight f), Nat.card_congr (.subtypeEquivRight g)]
     change
       Nat.card ann + Nat.card { x : { y : A // ¬IsUnit y } // (2 : A) * x.val = 0 } =
         conjCount p e
@@ -451,16 +387,9 @@ private lemma loc {p e : ℕ} (P : p.Prime) (E : 0 < e) (k : Fin 4) :
       rw [h, IsAddCyclic.card_nsmulAddMonoidHom_ker, Nat.card_zmod]
     by_cases L : p = 2 ∧ e = 1
     · obtain ⟨rfl, rfl⟩ := L; rw [cardAnn];
-      have h :
-        Nat.card { x : { y : Z 2 1 // ¬IsUnit y } // (2 : Z 2 1) * x.val = 0 } =
-          Nat.card { y : Z 2 1 // ¬IsUnit y } :=
-        by
-        apply Nat.card_congr;
-        exact
-          Equiv.subtypeUnivEquiv (p := fun x : { y : Z 2 1 // ¬IsUnit y } ↦
-            (2 : Z 2 1) * x.val = 0)
-            (by intro x; rw [show (2 : Z 2 1) = 0 by decide, zero_mul])
-      rw [h, countNonunit Nat.prime_two (by decide : 0 < 1)]; rfl
+      rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun x ↦ by
+          rw [show (2 : Z 2 1) = 0 by decide, zero_mul]),
+        countNonunit Nat.prime_two (by decide : 0 < 1)]; rfl
     · have M : 2 < p ^ e := by
         by_cases H : p = 2
         · subst p;
@@ -476,11 +405,7 @@ private lemma loc {p e : ℕ} (P : p.Prime) (E : 0 < e) (k : Fin 4) :
           fun _ ↦ rfl, fun _ ↦ rfl⟩
       rw [Nat.card_congr h, cardAnn, conjCount]; by_cases H : p = 2
       · subst p; rw [Nat.gcd_eq_right (dvd_pow_self _ E.ne')]; simp [show e ≠ 1 by tauto]
-      · have C :=
-          ((Nat.prime_two.coprime_iff_not_dvd.mpr
-                  (P.odd_of_ne_two H).not_two_dvd_nat).pow_right
-              e).symm;
-        rw [C.gcd_eq_one, ite_eq_right H]
+      · rw [(P.odd_of_ne_two H).pow.coprime_two_right.gcd_eq_one, ite_eq_right H]
   exact swapCount P E k (by fin_cases k <;> simp_all)
 
 private abbrev J (n : ℕ) :=
@@ -491,6 +416,11 @@ private abbrev B (n : ℕ) (p : J n) :=
 
 private def proj {n : ℕ} (N : n ≠ 0) (p : J n) : ZMod n →+* B n p :=
   (Pi.evalRingHom _ p).comp (ZMod.equivPi n N).toRingHom
+
+/-- For `n ≠ 0`, two residues modulo `n` agree exactly when all their prime-power components do. -/
+private lemma projExt {n : ℕ} (N : n ≠ 0) (x y : ZMod n) :
+    x = y ↔ ∀ p : J n, proj N p x = proj N p y :=
+  (ZMod.equivPi n N).injective.eq_iff.symm.trans funext_iff
 
 private def localPt {n : ℕ} (N : n ≠ 0) (q : Pt (ZMod n)) (p : J n) : Pt (B n p) :=
   pt (proj N p (xy q).1) (proj N p (xy q).2) ((prim q).map _)
@@ -503,17 +433,15 @@ private lemma localRep {n : ℕ} (N : n ≠ 0) (p : J n) (a b : ZMod n) (H : IsC
 private def crt {n : ℕ} (N : n ≠ 0) : Pt (ZMod n) ≃ ((p : J n) → Pt (B n p)) := by
   classical
   let E := ZMod.equivPi n N;
-  have eqn (x y : ZMod n) : x = y ↔ ∀ p : J n, proj N p x = proj N p y :=
-    E.injective.eq_iff.symm.trans funext_iff
   apply Equiv.ofBijective (localPt N); constructor
-  · intro u v H; rw [← rep u, ← rep v, detEq, eqn]; intro p; rw [map_mul, map_mul];
+  · intro u v H; rw [← rep u, ← rep v, detEq, projExt N]; intro p; rw [map_mul, map_mul];
     exact (detEq _ _).mp (congrFun H p)
   · intro f; let x := E.symm (fun p ↦ (xy (f p)).1); let y := E.symm (fun p ↦ (xy (f p)).2)
     have X (p : J n) : proj N p x = (xy (f p)).1 := congrFun (E.apply_symm_apply _) p
     have Y (p : J n) : proj N p y = (xy (f p)).2 := congrFun (E.apply_symm_apply _) p
     choose a b H using fun p ↦ prim (f p);
     have G : IsCoprime x y := by
-      refine ⟨E.symm a, E.symm b, (eqn _ _).mpr ?_⟩; intro p;
+      refine ⟨E.symm a, E.symm b, (projExt N _ _).mpr ?_⟩; intro p;
       rw [map_add, map_mul, map_mul, X, Y, map_one];
       change E (E.symm a) p * _ + E (E.symm b) p * _ = 1;
       rw [E.apply_symm_apply, E.apply_symm_apply]; exact H p
@@ -528,15 +456,13 @@ private lemma crtCnt {n : ℕ} (N : n ≠ 0) (k : Fin 4) :
     rw [fixCond]; change test k a b ↔ ∀ p, _;
     have R (p : J n) : E (pt a b P) p = pt (proj N p a) (proj N p b) (P.map _) := localRep ..;
     simp_rw [R, fixCond]
-    have eqn (x y : ZMod n) : x = y ↔ ∀ p : J n, proj N p x = proj N p y :=
-      (ZMod.equivPi n N).injective.eq_iff.symm.trans funext_iff
     fin_cases k
     · exact iff_of_true trivial (fun _ ↦ trivial)
-    · change a ^ 2 + b ^ 2 = 0 ↔ ∀ p, (proj N p a) ^ 2 + (proj N p b) ^ 2 = 0; rw [eqn];
+    · change a ^ 2 + b ^ 2 = 0 ↔ ∀ p, (proj N p a) ^ 2 + (proj N p b) ^ 2 = 0; rw [projExt N];
       simp only [map_add, map_pow, map_zero]
-    · change 2 * a * b = 0 ↔ ∀ p, 2 * proj N p a * proj N p b = 0; rw [eqn];
+    · change 2 * a * b = 0 ↔ ∀ p, 2 * proj N p a * proj N p b = 0; rw [projExt N];
       simp only [map_mul, map_ofNat, map_zero]
-    · change a ^ 2 = b ^ 2 ↔ ∀ p, (proj N p a) ^ 2 = (proj N p b) ^ 2; rw [eqn];
+    · change a ^ 2 = b ^ 2 ↔ ∀ p, (proj N p a) ^ 2 = (proj N p b) ^ 2; rw [projExt N];
       simp only [map_pow]
   let e : fixes (ZMod n) k ≃ ((p : J n) → fixes (B n p) k) :=
     (E.subtypeEquiv h).trans Equiv.subtypePiEquivPi
@@ -546,15 +472,12 @@ private lemma crtCnt {n : ℕ} (N : n ≠ 0) (k : Fin 4) :
       (Nat.pos_of_ne_zero (by simpa [← Nat.support_factorization] using p.prop)) k
 
 private lemma notBoth {n : ℕ} (N : 3 ≤ n) (q : Pt (ZMod n)) : ¬(r q = q ∧ c q = q) := by
-  intro H; let a := (xy q).1; let b := (xy q).2;
-  have R : a ^ 2 + b ^ 2 = 0 :=
-    (fixCond 1 a b (prim q)).mp (by change r (pt a b _) = pt a b _; rw [rep]; exact H.1)
-  have C : 2 * a * b = 0 :=
-    (fixCond 2 a b (prim q)).mp (by change c (pt a b _) = pt a b _; rw [rep]; exact H.2)
+  intro H; obtain ⟨a, b, P, h⟩ := q.prop; obtain rfl : q = pt a b P := Subtype.ext h
+  have R : a ^ 2 + b ^ 2 = 0 := (fixCond 1 a b P).mp H.1
+  have C : 2 * a * b = 0 := (fixCond 2 a b P).mp H.2
   have I : 2 * a ^ 3 = 0 := by linear_combination 2 * a * R - b * C
   have K : 2 * b ^ 3 = 0 := by linear_combination 2 * b * R - a * C
-  obtain ⟨u, v, T⟩ := ((prim q).pow_left (m := 3)).pow_right (n := 3);
-  change u * a ^ 3 + v * b ^ 3 = 1 at T
+  obtain ⟨u, v, T⟩ := (P.pow_left (m := 3)).pow_right (n := 3)
   have Z : (2 : ZMod n) = 0 := by linear_combination u * I + v * K - 2 * T
   exact
     (Nat.not_dvd_of_pos_of_lt (by decide) (by omega : 2 < n))
@@ -741,12 +664,8 @@ private lemma fractions {n : ℕ} (N : 0 < n) :
   let f :=
     ZMod.lift n ⟨h, by change (n : ℤ) • gen = 0; rw [← addOrderOf_dvd_iff_zsmul_eq_zero, T]⟩
   have fI (k : ℤ) : f (k : ZMod n) = h k := ZMod.lift_coe ..
-  have inj : Function.Injective f :=
-    (injective_iff_map_eq_zero _).mpr
-      (by
-        intro x; obtain ⟨k, rfl⟩ := ZMod.intCast_surjective x;
-        rw [fI, ZMod.intCast_zmod_eq_zero_iff_dvd]; change k • gen = 0 → _;
-        rw [← addOrderOf_dvd_iff_zsmul_eq_zero, T]; exact id)
+  have inj : Function.Injective f := (ZMod.lift_injective _).mpr fun k h ↦
+    (ZMod.intCast_zmod_eq_zero_iff_dvd k n).mpr (T ▸ addOrderOf_dvd_iff_zsmul_eq_zero.mpr h)
   let g :=
     f.codRestrict (tors n)
       (fun x ↦ by
