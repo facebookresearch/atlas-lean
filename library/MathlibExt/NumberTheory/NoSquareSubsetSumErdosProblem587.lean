@@ -1588,6 +1588,14 @@ private lemma kernel_weight {X m : ℕ} (hm : m ≤ X) (t : ZMod Q) :
     mul_le_mul_of_nonneg_left hprod (show 0 ≤ (X : ℝ) * Q by positivity),
     mul_le_mul_of_nonneg_right hk1 (show 0 ≤ (Q : ℝ) * ‖kernelSum t m‖ by positivity)]
 
+private lemma sum_inv_Icc_le_log (n : ℕ) : ∑ i ∈ Icc 1 n, (i : ℝ)⁻¹ ≤ 1 + Real.log n := by
+  simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] using
+    harmonic_le_one_add_log n
+
+private lemma sum_inv_subset_le_log {n : ℕ} {S : Finset ℕ} (hS : S ⊆ Icc 1 n) :
+    ∑ i ∈ S, (i : ℝ)⁻¹ ≤ 1 + Real.log n :=
+  (sum_le_sum_of_subset_of_nonneg hS (by intros; positivity)).trans (sum_inv_Icc_le_log n)
+
 private lemma kernel_weight_sum (X : ℕ) (u : ZMod Q) :
     ∑ j ∈ range X, ‖kernelSum (u * (j : ZMod Q)) (X - j)‖ ≤
       (2 : ℝ) * ((shortSteps X u).card + 1) * X * (1 + Real.log X) := by
@@ -1618,10 +1626,7 @@ private lemma kernel_weight_sum (X : ℕ) (u : ZMod Q) :
     omega
   refine (sum_le_sum fun j hj => kernel_weight (Nat.sub_le X j) (u * (j : ZMod Q))).trans ?_
   rw [← sum_fiberwise_of_maps_to' hmap (fun i => (X : ℝ) * (i : ℝ)⁻¹)]
-  have hsum : ∑ k ∈ Icc 1 X, (k : ℝ)⁻¹ ≤ 1 + Real.log X := by
-    simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] using
-      harmonic_le_one_add_log X
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left hsum (by positivity))
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (sum_inv_Icc_le_log X) (by positivity))
   rw [Finset.mul_sum]
   refine sum_le_sum fun k _ => ?_
   rw [sum_const, nsmul_eq_mul, mul_assoc (2 * _)]
@@ -1952,8 +1957,7 @@ private lemma tau_weight_bound {A : ℕ} (k : ℕ) :
   let S := Icc 1 A
   induction k with
   | zero =>
-    simpa only [tauWeight, pow_zero, one_mul, pow_one, harmonic_eq_sum_Icc, Rat.cast_sum,
-      Rat.cast_inv, Rat.cast_natCast] using harmonic_le_one_add_log A
+    simpa only [tauWeight, pow_zero, one_mul, pow_one] using sum_inv_Icc_le_log A
   | succ k ih =>
     rw [pow_succ, pow_mul]
     refine le_trans ?_ (pow_le_pow_left₀ (by unfold tauWeight; positivity) ih 2)
@@ -2271,35 +2275,38 @@ private lemma gsum_scale (m n c : ℕ) [NeZero m] [NeZero n] :
       Nat.cast_add, Nat.cast_mul, natCast_self, zero_mul, add_zero]
   simp_rw [he, sum_const, card_range, nsmul_eq_mul, Finset.mul_sum]
 
+private lemma sum_coprime_residues {m n : ℕ} (h : m.Coprime n) (f : ℕ → ℂ) :
+    ∑ x ∈ range (m * n), f x =
+      ∑ i ∈ range m ×ˢ range n, f ((n * i.1 + m * i.2) % (m * n)) := by
+  let g (i : ℕ × ℕ) := (n * i.1 + m * i.2) % (m * n)
+  have hi : Set.InjOn g (↑(range m ×ˢ range n)) := by
+    intro i hi j hj he
+    simp only [mem_coe, mem_product, mem_range] at hi hj
+    have ⟨h₁, h₂⟩ := (Nat.modEq_and_modEq_iff_modEq_mul h).mpr
+      (show n * i.1 + m * i.2 ≡ n * j.1 + m * j.2 [MOD m * n] from he)
+    simp only [Nat.add_modulus_mul_modEq_iff, Nat.modEq_add_modulus_mul_iff] at h₁
+    simp only [Nat.modulus_mul_add_modEq_iff, Nat.modEq_modulus_mul_add_iff] at h₂
+    exact Prod.ext ((h₁.cancel_left_of_coprime h).eq_of_lt_of_lt hi.1 hj.1)
+      ((h₂.cancel_left_of_coprime h.symm).eq_of_lt_of_lt hi.2 hj.2)
+  have hs : (range m ×ˢ range n).image g = range (m * n) := by
+    refine eq_of_subset_of_card_le (image_subset_iff.mpr fun i hi => ?_) ?_
+    · simp only [mem_product, mem_range] at hi
+      exact mem_range.mpr (Nat.mod_lt _ (Nat.mul_pos (Nat.zero_lt_of_lt hi.1)
+        (Nat.zero_lt_of_lt hi.2)))
+    · rw [card_image_iff.mpr hi]; simp
+  rw [← hs, sum_image hi]
+
 private lemma gsum_crt {m n : ℕ} [NeZero m] [NeZero n] (h : m.Coprime n) (c : ℕ) :
     gsum (m * n) c = gsum m (c * n) * gsum n (c * m) := by
-  let F (p : ZMod m × ZMod n) : ZMod (m * n) := n * (p.1.val : ZMod (m * n)) + m * p.2.val
-  have hmod (p : ZMod m × ZMod n) : chineseRemainder h (F p) =
-      ((n : ZMod m) * p.1, (m : ZMod n) * p.2) := by
-    simp only [F, map_add, map_mul, map_natCast, Prod.ext_iff, Prod.fst_add, Prod.fst_mul,
-      Prod.snd_add, Prod.snd_mul, Prod.fst_natCast, Prod.snd_natCast, natCast_zmod_val,
-      natCast_self, zero_mul, add_zero, zero_add, and_self]
-  have hi : Function.Injective F := by
-    intro p q hp
-    have := congrArg (chineseRemainder h) hp
-    rw [hmod, hmod, Prod.mk.injEq] at this
-    exact Prod.ext (((isUnit_iff_coprime _ _).mpr h.symm).mul_left_cancel this.1)
-      (((isUnit_iff_coprime _ _).mpr h).mul_left_cancel this.2)
-  have hb : Function.Bijective F :=
-    (Fintype.bijective_iff_injective_and_card F).mpr ⟨hi, by simp [ZMod.card]⟩
-  unfold gsum
-  rw [← Equiv.sum_comp (Equiv.ofBijective _ hb), Fintype.sum_prod_type, Fintype.sum_mul_sum]
-  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
-  change stdAddChar ((c : ZMod (m * n)) * F (i, j) ^ 2) = _
+  simp only [gsum, sum_zmod_cast]
+  rw [sum_coprime_residues h, sum_mul_sum, ← sum_product']
+  refine sum_congr rfl fun i _ => ?_
   have h₀ : (m : ZMod (m * n)) * n = 0 := by rw [← Nat.cast_mul, natCast_self]
-  have h₁ := char_scale m n (c * n * i.val ^ 2)
-  have h₂ : stdAddChar (↑(m * (c * m * j.val ^ 2)) : ZMod (m * n)) =
-      stdAddChar (↑(c * m * j.val ^ 2) : ZMod n) := char_scale_eq n m _ (mul_comm m n)
-  push_cast at h₁ h₂ ⊢
-  simp only [natCast_zmod_val] at h₁ h₂
-  rw [← h₁, ← h₂, ← AddChar.map_add_eq_mul]
-  congr 1; dsimp [F]
-  linear_combination 2 * (c : ZMod (m * n)) * i.val * j.val * h₀
+  simp only [ZMod.natCast_mod, ← Nat.cast_pow, ← Nat.cast_mul]
+  rw [← char_scale m n, ← char_scale_eq n m _ (mul_comm m n),
+    ← AddChar.map_add_eq_mul]
+  congr 1; push_cast
+  linear_combination 2 * (c : ZMod (m * n)) * i.1 * i.2 * h₀
 
 private lemma prime_gsum_char {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {c : ℕ} (hc : c.Coprime p) :
     gsum p c = ∑ y : ZMod p, (quadraticChar (ZMod p) y : ℂ) * stdAddChar ((c : ZMod p) * y) := by
@@ -2462,17 +2469,9 @@ private lemma gsum_unit_rule (n : ℕ) [hn : NeZero n] {c j k : ℕ} (hc : c.Cop
     by_cases hp2 : p = 2
     · subst p
       have hj' := Nat.coprime_two_right.mp hjp
-      have hk' := Nat.coprime_two_right.mp hkp
-      have hjk : jacobiSym j (2 ^ e) = jacobiSym k (2 ^ e) := by
-        have ht : jacobiSym j 2 = jacobiSym k 2 := by
-          apply jacobiSym.mod_left'
-          have := he.of_dvd (show 2 ∣ 8 by decide)
-          unfold Nat.ModEq at this; omega
-        clear hp' hc hj hk he0 hcp hn
-        induction e with
-        | zero => simp
-        | succ e ih => rw [pow_succ, jacobiSym.mul_right, jacobiSym.mul_right, ih, ht]
-      rw [hjk, gsum_two_power e c j k hj' he]
+      have ht : jacobiSym j 2 = jacobiSym k 2 :=
+        jacobiSym.mod_left' (Int.natCast_modEq_iff.mpr (he.of_dvd (by decide : 2 ∣ 8)))
+      rw [jacobiSym.pow_right, jacobiSym.pow_right, ht, gsum_two_power e c j k hj' he]
     have : Fact p.Prime := ⟨hp⟩
     exact (unit_gsum_odd_prime hp2 e hcp hjp).trans (unit_gsum_odd_prime hp2 e hcp hkp).symm
   | coprime a b ha hb hab iha ihb =>
@@ -2507,16 +2506,16 @@ private noncomputable def jFourier (n : ℕ) [NeZero n] (c : ℕ) :=
 private lemma jacobi_norm (n i : ℕ) : ‖(jacobiSym i n : ℂ)‖ ≤ 1 := by
   rcases jacobiSym.trichotomy i n with h|h|h <;> simp [h]
 
+private lemma jFourier_triv (n : ℕ) [NeZero n] (c : ℕ) : ‖jFourier n c‖ ≤ n := by
+  have h (i : ℕ) (_ : i ∈ range n) :
+      ‖(jacobiSym i n : ℂ) * stdAddChar (↑(c * i) : ZMod n)‖ ≤ 1 := by
+    rw [norm_mul, norm_char, mul_one]; exact jacobi_norm _ _
+  simpa [jFourier] using norm_sum_le_of_le _ h
+
 private lemma prime_jFourier {p : ℕ} [Fact p.Prime] (c : ℕ) :
     ‖jFourier p c‖ ^ 2 ≤ 2 * (p : ℝ) := by
   by_cases hp : p = 2
-  · have hb : ‖jFourier p c‖ ≤ (p : ℝ) := by
-      unfold jFourier
-      have h (i : ℕ) (_ : i ∈ range p) :
-          ‖(jacobiSym i p : ℂ) * stdAddChar (↑(c * i) : ZMod p)‖ ≤ 1 := by
-        rw [norm_mul, norm_char, mul_one]; exact jacobi_norm p i
-      simpa using norm_sum_le_of_le (range p) h
-    exact (pow_le_pow_left₀ (norm_nonneg _) hb 2).trans (by norm_num [hp])
+  · exact (pow_le_pow_left₀ (norm_nonneg _) (jFourier_triv p c) 2).trans (by norm_num [hp])
   have he : jFourier p c = ∑ y : ZMod p, (quadraticChar (ZMod p) y : ℂ) *
       stdAddChar ((c : ZMod p) * y) := by
     rw [sum_zmod_cast]; unfold jFourier
@@ -2535,73 +2534,36 @@ private lemma prime_jFourier {p : ℕ} [Fact p.Prime] (c : ℕ) :
 private lemma jacobi_product {m n : ℕ} [NeZero m] [NeZero n] (h : m.Coprime n) (c : ℕ) :
     ‖jFourier (m * n) c‖ ≤ ‖jFourier m c‖ * ‖jFourier n c‖ := by
   let f (i : ℕ × ℕ) := (n * i.1 + m * i.2) % (m * n)
-  let S := range m ×ˢ range n
-  have hm := NeZero.pos m
-  have hn := NeZero.pos n
-  have hm₁ (i : ℕ × ℕ) : f i ≡ n * i.1 [MOD m] :=
-    ((Nat.mod_modEq _ (m * n)).of_dvd (dvd_mul_right _ _)).trans
-      ((Nat.ModEq.refl _).add (Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right _ _))
-        |>.trans (by rw [add_zero]))
-  have hm₂ (i : ℕ × ℕ) : f i ≡ m * i.2 [MOD n] :=
-    ((Nat.mod_modEq _ (m * n)).of_dvd (dvd_mul_left _ _)).trans
-      ((Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right _ _)).add (Nat.ModEq.refl _)
-        |>.trans (by rw [zero_add]))
-  have hbi : range (m * n) = S.image f := by
-    symm
-    refine eq_of_subset_of_card_le (image_subset_iff.mpr fun i _ =>
-      mem_range.mpr (Nat.mod_lt _ (by positivity))) ?_
-    have hi : Set.InjOn f (↑S) := by
-      intro i hi j hj he
-      simp only [S, mem_coe, mem_product, mem_range] at hi hj
-      have h1 := (hm₁ i).symm.trans (he ▸ hm₁ j : f i ≡ n * j.1 [MOD m])
-      have h2 := (hm₂ i).symm.trans (he ▸ hm₂ j : f i ≡ m * j.2 [MOD n])
-      exact Prod.ext ((h1.cancel_left_of_coprime h).eq_of_lt_of_lt hi.1 hj.1)
-        ((h2.cancel_left_of_coprime h.symm).eq_of_lt_of_lt hi.2 hj.2)
-    rw [card_image_iff.mpr hi]; simp [S]
-  have hi : Set.InjOn f (↑S) := card_image_iff.mp (by rw [← hbi]; simp [S])
   have hjs (i : ℕ × ℕ) : (jacobiSym (f i) (m * n) : ℂ) =
       (jacobiSym n m : ℂ) * (jacobiSym m n : ℂ) *
         ((jacobiSym i.1 m : ℂ) * (jacobiSym i.2 n : ℂ)) := by
-    have hj₁ : jacobiSym (f i) m = jacobiSym (↑(n * i.1) : ℤ) m := by
-      apply jacobiSym.mod_left'
-      exact_mod_cast (hm₁ i : f i % m = n * i.1 % m)
-    have hj₂ : jacobiSym (f i) n = jacobiSym (↑(m * i.2) : ℤ) n := by
-      apply jacobiSym.mod_left'
-      exact_mod_cast (hm₂ i : f i % n = m * i.2 % n)
-    rw [jacobiSym.mul_right, hj₁, hj₂, Nat.cast_mul, Nat.cast_mul, jacobiSym.mul_left,
-      jacobiSym.mul_left, Int.cast_mul, Int.cast_mul, Int.cast_mul]; ring
+    have hj {d : ℕ} (hd : d ∣ m * n) (x : ℕ) (hx : n * i.1 + m * i.2 ≡ x [MOD d]) :
+        jacobiSym (f i) d = jacobiSym x d :=
+      jacobiSym.mod_left' (Int.natCast_modEq_iff.mpr (((Nat.mod_modEq _ _).of_dvd hd).trans hx))
+    rw [jacobiSym.mul_right, hj (dvd_mul_right m n) (n * i.1) (by simp),
+      hj (dvd_mul_left n m) (m * i.2) (by simp), Nat.cast_mul, Nat.cast_mul,
+      jacobiSym.mul_left, jacobiSym.mul_left, Int.cast_mul, Int.cast_mul, Int.cast_mul]
+    ring
   have hch (i : ℕ × ℕ) : stdAddChar (↑(c * f i) : ZMod (m * n)) =
       stdAddChar (↑(c * i.1) : ZMod m) * stdAddChar (↑(c * i.2) : ZMod n) := by
-    have hf : (f i : ZMod (m * n)) = ↑(n * i.1 + m * i.2) :=
-      (natCast_eq_natCast_iff _ _ _).mpr (Nat.mod_modEq _ _)
+    unfold f
     rw [← char_scale m n (c * i.1), ← char_scale_eq n m (c * i.2) (mul_comm m n),
-      ← AddChar.map_add_eq_mul, Nat.cast_mul, hf]
+      ← AddChar.map_add_eq_mul, Nat.cast_mul, ZMod.natCast_mod]
     congr 1; push_cast; ring
   have he : jFourier (m * n) c = (jacobiSym n m : ℂ) * (jacobiSym m n : ℂ) *
       (jFourier m c * jFourier n c) := by
     unfold jFourier
-    rw [hbi, sum_image hi, sum_mul_sum, ← sum_product', Finset.mul_sum]
+    rw [sum_coprime_residues h, sum_mul_sum, ← sum_product', Finset.mul_sum]
     refine sum_congr rfl fun i _ => ?_
     rw [hjs, hch]; ring
   rw [he, norm_mul, norm_mul, norm_mul]
   exact mul_le_of_le_one_left (by positivity) ((mul_le_of_le_one_left (norm_nonneg _)
     (jacobi_norm _ _)).trans (jacobi_norm _ _))
 
-private lemma jFourier_triv (n : ℕ) [NeZero n] (c : ℕ) : ‖jFourier n c‖ ≤ n := by
-  have h (i : ℕ) (_ : i ∈ range n) :
-      ‖(jacobiSym i n : ℂ) * stdAddChar (↑(c * i) : ZMod n)‖ ≤ 1 := by
-    rw [norm_mul, norm_char, mul_one]; exact jacobi_norm _ _
-  simpa [jFourier] using norm_sum_le_of_le _ h
-
 private lemma jacobi_factor (n : ℕ) [NeZero n] (i j : ℕ) :
     jacobiSym i (n ^ (2 * j + 1)) = jacobiSym i n := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [show 2 * (j + 1) + 1 = 2 * j + 1 + 1 + 1 by omega,
-      pow_succ n (2 * j + 1 + 1), pow_succ n (2 * j + 1),
-      jacobiSym.mul_right, jacobiSym.mul_right, ih]
-    rcases jacobiSym.trichotomy i n with h | h | h <;> simp [h]
+  rw [pow_succ, jacobiSym.mul_right, jacobiSym.pow_right, pow_mul]
+  rcases jacobiSym.trichotomy i n with h | h | h <;> simp [h]
 
 private lemma jFourier_prime_odd {p : ℕ} [Fact p.Prime] (c j : ℕ) :
     ‖jFourier (p ^ (2 * j + 1)) c‖ ^ 2 ≤
@@ -3031,9 +2993,7 @@ private lemma twist_bound {K D : ℕ} (hD : D ^ 4 ≤ K) (w : ℕ → ℂ) (x : 
     rw [inv_mul_cancel_left₀ (by positivity)]
   rw [sum_congr rfl he] at hcs
   simp only [inv_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)] at hcs
-  have hs : (∑ i ∈ Icc 1 K, (i : ℝ)⁻¹) ≤ L := by
-    simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] using
-      (harmonic_le_one_add_log K).trans hk
+  have hs := (sum_inv_Icc_le_log K).trans hk
   have hz : 0 ≤ Real.log (D * D : ℕ) := by
     rcases Nat.eq_zero_or_pos D with h|h
     · simp [h]
@@ -3320,10 +3280,7 @@ private lemma gsum_small_gcd {r c M G : ℕ} [NeZero r] (hc : c.Coprime r)
       _ = _ := by unfold B; ring
   have hG : G ≤ M := (Nat.le_self_pow (by decide) _).trans hg
   have ht : T ⊆ Icc 1 M := (filter_subset _ _).trans (Icc_subset_Icc le_rfl hG)
-  have hsum : (∑ t ∈ T, (t : ℝ)⁻¹) ≤ L := by
-    refine (sum_le_sum_of_subset_of_nonneg ht (by intros; positivity)).trans ?_
-    simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] using
-      harmonic_le_one_add_log M
+  have hsum := sum_inv_subset_le_log ht
   rw [reindex_layers]
   have hb := norm_sum_le_of_le T hbound
   rw [← Finset.mul_sum] at hb
@@ -3843,10 +3800,7 @@ private lemma regular_steps {M X A R k B c : ℕ} (a : ZMod Q) (hX : 0 < X) (hm 
       (filter_subset _ _) (fun _ hj => (mem_filter.mp hj).2)
     rw [← div_eq_mul_inv, le_div_iff₀ (by exact_mod_cast hh'.1 : (0 : ℝ) < h), mul_comm]
     exact_mod_cast h1
-  have hsum : (∑ h ∈ U, (h : ℝ)⁻¹) ≤ 1 + Real.log M := by
-    refine (sum_le_sum_of_subset_of_nonneg hu (by intros; positivity)).trans ?_
-    simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] using
-      harmonic_le_one_add_log M
+  have hsum := sum_inv_subset_le_log hu
   have hv' := sum_le_sum hv
   rw [← Finset.mul_sum] at hv'
   refine le_trans ?_ (add_le_add ht (hv'.trans (mul_le_mul_of_nonneg_left hsum (by positivity))))
@@ -4080,10 +4034,7 @@ private lemma reciprocal_sum (n : ℕ) [NeZero n] :
       exact natAbs_valMinAbs_eq_natAbs_valMinAbs.mp
         ((mem_filter.mp hj).2.trans (mem_filter.mp hk).2.symm)
     exact (card_le_card hsub).trans (by simpa using card_insert_le k ({ - k} : Finset (ZMod n)))
-  have ht : ∑ i ∈ Icc 1 n, (i : ℝ)⁻¹ ≤ 1 + Real.log n := by
-    simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] using
-      harmonic_le_one_add_log n
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left ht (by norm_num))
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (sum_inv_Icc_le_log n) (by norm_num))
   rw [Finset.mul_sum, ← sum_fiberwise_of_maps_to' hmap (fun i => (i : ℝ)⁻¹)]
   refine sum_le_sum fun i _ => ?_
   rw [sum_const, nsmul_eq_mul]
@@ -4415,9 +4366,7 @@ private lemma harmonic_abel {M : ℕ} (f : ℕ → ℂ) {B : ℝ} (hb : 0 ≤ B)
   have hh : ‖∑ i ∈ Ioc 0 (0 + M), (g i - g (i + 1)) * F (i + 1)‖ ≤ B * (1 + Real.log M) := by
     refine (norm_sum_le_of_le _ h3).trans ?_
     rw [← Finset.mul_sum, show Ioc 0 (0 + M) = Icc 1 M by ext; simp only [mem_Ioc, mem_Icc]; omega]
-    apply mul_le_mul_of_nonneg_left _ hb
-    simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] using
-      harmonic_le_one_add_log M
+    exact mul_le_mul_of_nonneg_left (sum_inv_Icc_le_log M) hb
   have ht : ‖g (0 + M + 1) * F (0 + M + 1)‖ ≤ B := by
     rw [norm_mul, zero_add]
     unfold g F
@@ -4624,10 +4573,7 @@ private lemma low_sum {r c s X K J : ℕ} [NeZero r] (hc : c.Coprime r) (b : ZMo
     ((Nat.pow_le_pow_left (hlo h hm) 5).trans hj) hl hphase (hsmall _ hm)
   have h := norm_sum_le_of_le _ hh
   rw [← Finset.mul_sum] at h
-  have hsum : ∑ h ∈ S, (h : ℝ)⁻¹ ≤ L := by
-    refine (sum_le_sum_of_subset_of_nonneg hsub (by intros; positivity)).trans ?_
-    simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] using
-      (harmonic_le_one_add_log K).trans hk
+  have hsum := (sum_inv_subset_le_log hsub).trans hk
   exact h.trans ((mul_le_mul_of_nonneg_left hsum (by positivity)).trans_eq (by field_simp))
 
 private lemma high_large {r c J N K M X s : ℕ} [NeZero r] (hc : c.Coprime r)
