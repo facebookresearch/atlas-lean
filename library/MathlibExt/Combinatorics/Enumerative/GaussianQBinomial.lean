@@ -26,58 +26,16 @@ private lemma partner_val (n : ℕ) (j : Fin n) :
       if j.val % 2 = 0 then (if j.val + 1 < n then j.val + 1 else j.val)
       else j.val - 1 := by
   unfold partner
-  by_cases he : j.val % 2 = 0 <;> simp only [he, dite_true, dite_false]
-  · by_cases h2 : j.val + 1 < n <;> simp only [h2, dite_true, dite_false]
-    · rfl
-    · rfl
-  · rfl
+  split_ifs <;> rfl
 
 private lemma partner_block (n : ℕ) (j : Fin n) : (partner n j).val / 2 = j.val / 2 := by
-  have h := partner_val n j
-  by_cases he : j.val % 2 = 0
-  · rw [h]
-    simp only [he, ite_true]
-    by_cases h2 : j.val + 1 < n
-    · simp only [h2, ite_true]; omega
-    · simp only [h2, ite_false]
-  · rw [h]
-    simp only [he, ite_false]
-    have hodd : j.val % 2 = 1 := by omega
-    omega
+  rw [partner_val]
+  split_ifs <;> omega
 
 private lemma partner_invol (n : ℕ) (j : Fin n) : partner n (partner n j) = j := by
   apply Fin.ext
-  have h1 := partner_val n (partner n j)
-  change (partner n (partner n j)).val = j.val
-  by_cases he : j.val % 2 = 0
-  · by_cases h2 : j.val + 1 < n
-    · have hval : (partner n j).val = j.val + 1 := by
-        have h := partner_val n j
-        rw [h]
-        simp only [he, ite_true, h2, ite_true]
-      rw [hval] at h1
-      have hne : ¬ (j.val + 1) % 2 = 0 := by omega
-      rw [h1]
-      simp only [hne, ite_false]
-      omega
-    · have hval : (partner n j).val = j.val := by
-        have h := partner_val n j
-        rw [h]
-        simp only [he, ite_true, h2, ite_false]
-      rw [hval] at h1
-      rw [h1]
-      simp only [he, ite_true, h2, ite_false]
-  · have hval : (partner n j).val = j.val - 1 := by
-      have h := partner_val n j
-      rw [h]
-      simp only [he, ite_false]
-    rw [hval] at h1
-    have hodd : j.val % 2 = 1 := by omega
-    have heven : (j.val - 1) % 2 = 0 := by omega
-    have h2' : j.val - 1 + 1 < n := by have hj := j.isLt; omega
-    rw [h1]
-    simp only [heven, ite_true, h2', ite_true]
-    omega
+  rw [partner_val, partner_val]
+  split_ifs <;> omega
 
 private lemma partner_succ (n : ℕ) (j : Fin n) (he : j.val % 2 = 0) (h2 : j.val + 1 < n) :
     (partner n j).val = j.val + 1 := by
@@ -90,55 +48,24 @@ private def bstart (n : ℕ) (j : Fin n) : Fin n :=
 private lemma bstart_val (n : ℕ) (j : Fin n) :
     (bstart n j).val = if j.val % 2 = 0 then j.val else j.val - 1 := by
   unfold bstart
-  by_cases he : j.val % 2 = 0 <;> simp only [he, dite_true, dite_false]
-  · rfl
-  · rfl
+  split_ifs <;> rfl
 
 private lemma bstart_block (n : ℕ) (j : Fin n) : (bstart n j).val / 2 = j.val / 2 := by
   rw [bstart_val]
-  by_cases he : j.val % 2 = 0
-  · simp only [he, ite_true]
-  · simp only [he, ite_false]
-    have hodd : j.val % 2 = 1 := by omega
-    omega
+  split_ifs <;> omega
 
 private lemma bstart_of_even (n : ℕ) (j : Fin n) (he : j.val % 2 = 0) :
     bstart n j = j := by
-  apply Fin.ext
-  rw [bstart_val]
-  simp only [he, ite_true]
-
-private lemma bstart_partner (n : ℕ) (j : Fin n) : bstart n (partner n j) = bstart n j := by
-  apply Fin.ext
-  rw [bstart_val, bstart_val]
-  have hp := partner_val n j
-  by_cases he : j.val % 2 = 0
-  · by_cases h2 : j.val + 1 < n
-    · have hval : (partner n j).val = j.val + 1 := by
-        rw [hp]; simp only [he, ite_true, h2, ite_true]
-      have hne : ¬ (j.val + 1) % 2 = 0 := by omega
-      have arith : j.val + 1 - 1 = j.val := by omega
-      rw [hval]
-      simp only [hne, ite_false, he, ite_true, arith]
-    · have hval : (partner n j).val = j.val := by
-        rw [hp]; simp only [he, ite_true, h2, ite_false]
-      rw [hval]
-  · have hval : (partner n j).val = j.val - 1 := by
-      rw [hp]; simp only [he, ite_false]
-    have hodd : j.val % 2 = 1 := by omega
-    have heven : (j.val - 1) % 2 = 0 := by omega
-    rw [hval]
-    simp only [heven, ite_true, he, ite_false]
+  simp [bstart, he]
 
 private lemma bstart_eq_of_block_eq (n : ℕ) (a b : Fin n) (h : a.val / 2 = b.val / 2) :
     bstart n a = bstart n b := by
   apply Fin.ext
   rw [bstart_val, bstart_val]
-  by_cases hea : a.val % 2 = 0 <;> by_cases heb : b.val % 2 = 0
-  · simp only [hea, heb, ite_true]; omega
-  · simp only [hea, heb, ite_true, ite_false]; omega
-  · simp only [hea, heb, ite_false, ite_true]; omega
-  · simp only [hea, heb, ite_false]; omega
+  split_ifs <;> omega
+
+private lemma bstart_partner (n : ℕ) (j : Fin n) : bstart n (partner n j) = bstart n j :=
+  bstart_eq_of_block_eq n _ _ (partner_block n j)
 
 private def sigmaPos (n : ℕ) (T : Finset (Fin n)) (j : Fin n) : Fin n :=
   if bstart n j ∈ T then partner n j else j
@@ -216,39 +143,27 @@ private def newSet (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2) :
 private def extraSet (n : ℕ) (T : Finset (Fin n)) : Finset (Fin n × Fin n) :=
   T.image (fun j => (partner n j, j))
 
+private lemma exists_partner_iff {n : ℕ} {j : Fin n} (he : j.val % 2 = 0) (P : Fin n → Prop) :
+    (∃ j' : Fin n, j'.val = j.val + 1 ∧ P j') ↔ j.val + 1 < n ∧ P (partner n j) := by
+  constructor
+  · rintro ⟨j', hj', hp⟩
+    have h2 : j.val + 1 < n := hj' ▸ j'.isLt
+    have h : j' = partner n j := Fin.ext (hj'.trans (partner_succ n j he h2).symm)
+    exact ⟨h2, h ▸ hp⟩
+  · rintro ⟨h2, hp⟩
+    exact ⟨partner n j, partner_succ n j he h2, hp⟩
+
 private lemma mem_asc (n : ℕ) (w : Fin n → Fin 2) (j : Fin n) :
     j ∈ ascSet n w ↔
       j.val % 2 = 0 ∧ j.val + 1 < n ∧ w j < w (partner n j) := by
-  unfold ascSet
-  simp only [mem_filter, mem_univ, true_and]
-  constructor
-  · rintro ⟨he, j', hj', hlt⟩
-    have h2 : j.val + 1 < n := by have hj := j'.isLt; omega
-    have hpeq : j' = partner n j := by
-      apply Fin.ext
-      have hps := partner_succ n j he h2
-      omega
-    refine ⟨he, h2, ?_⟩
-    rw [← hpeq]; exact hlt
-  · rintro ⟨he, h2, hlt⟩
-    exact ⟨he, partner n j, partner_succ n j he h2, hlt⟩
+  simp only [ascSet, mem_filter, mem_univ, true_and]
+  exact and_congr_right fun he => exists_partner_iff he (fun j' => w j < w j')
 
 private lemma mem_desc (n : ℕ) (w : Fin n → Fin 2) (j : Fin n) :
     j ∈ descSet n w ↔
       j.val % 2 = 0 ∧ j.val + 1 < n ∧ w (partner n j) < w j := by
-  unfold descSet
-  simp only [mem_filter, mem_univ, true_and]
-  constructor
-  · rintro ⟨he, j', hj', hlt⟩
-    have h2 : j.val + 1 < n := by have hj := j'.isLt; omega
-    have hpeq : j' = partner n j := by
-      apply Fin.ext
-      have hps := partner_succ n j he h2
-      omega
-    refine ⟨he, h2, ?_⟩
-    rw [← hpeq]; exact hlt
-  · rintro ⟨he, h2, hlt⟩
-    exact ⟨he, partner n j, partner_succ n j he h2, hlt⟩
+  simp only [descSet, mem_filter, mem_univ, true_and]
+  exact and_congr_right fun he => exists_partner_iff he (fun j' => w j' < w j)
 
 private lemma ps_empty_desc (n : ℕ) (w : Fin n → Fin 2) (h : psb n w = true) :
     descSet n w = ∅ := by
@@ -263,57 +178,20 @@ private lemma ps_empty_desc (n : ℕ) (w : Fin n → Fin 2) (h : psb n w = true)
 -- Step A: reindex inversion set of flipped word by sigma x sigma
 private lemma card_reindex (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2) :
     (invSet n (flip n T w)).card = (newSet n T w).card := by
-  apply Finset.card_bij'
-    (fun p _ => (sigmaPos n T p.1, sigmaPos n T p.2))
-    (fun p _ => (sigmaPos n T p.1, sigmaPos n T p.2))
-  · intro p hp
-    simp only [invSet, newSet, mem_filter, mem_univ, true_and] at hp ⊢
-    obtain ⟨hlt, hgt⟩ := hp
-    have g2 : w (sigmaPos n T p.1) > w (sigmaPos n T p.2) := hgt
-    have e1 := sigma_invol n T p.1
-    have e2 := sigma_invol n T p.2
-    change sigmaPos n T (sigmaPos n T p.1) < sigmaPos n T (sigmaPos n T p.2) ∧
-      w (sigmaPos n T p.1) > w (sigmaPos n T p.2)
-    rw [e1, e2]
-    exact ⟨hlt, g2⟩
-  · intro p hp
-    simp only [invSet, newSet, mem_filter, mem_univ, true_and] at hp ⊢
-    obtain ⟨hlt, hgt⟩ := hp
-    have g2 : flip n T w (sigmaPos n T p.1) > flip n T w (sigmaPos n T p.2) := by
-      change w (sigmaPos n T (sigmaPos n T p.1)) > w (sigmaPos n T (sigmaPos n T p.2))
-      rw [sigma_invol n T p.1, sigma_invol n T p.2]
-      exact hgt
-    exact ⟨hlt, g2⟩
-  · intro p hp
-    change (sigmaPos n T (sigmaPos n T p.1), sigmaPos n T (sigmaPos n T p.2)) = p
-    rw [sigma_invol n T p.1, sigma_invol n T p.2]
-  · intro p hp
-    change (sigmaPos n T (sigmaPos n T p.1), sigmaPos n T (sigmaPos n T p.2)) = p
-    rw [sigma_invol n T p.1, sigma_invol n T p.2]
-
-private lemma ones_flip (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2) :
-    (Finset.univ.filter (fun i => w (sigmaPos n T i) = (1 : Fin 2))).card =
-      (Finset.univ.filter (fun i => w i = (1 : Fin 2))).card := by
-  apply Finset.card_bij' (fun i _ => sigmaPos n T i) (fun i _ => sigmaPos n T i)
-  · intro a ha
-    simp only [mem_filter, mem_univ, true_and] at ha ⊢
-    exact ha
-  · intro b hb
-    simp only [mem_filter, mem_univ, true_and] at hb ⊢
-    rw [sigma_invol]; exact hb
-  · intro a ha
-    exact sigma_invol n T a
-  · intro a ha
-    exact sigma_invol n T a
+  let e := Function.Involutive.toPerm (sigmaPos n T) (sigma_invol n T)
+  apply Finset.card_equiv (e.prodCongr e)
+  intro p
+  change p ∈ invSet n (flip n T w) ↔ (sigmaPos n T p.1, sigmaPos n T p.2) ∈ newSet n T w
+  simp [invSet, newSet, flip, sigma_invol]
 
 private lemma flip_mem_words (n k : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
     (hw : w ∈ wordsSet n k) : flip n T w ∈ wordsSet n k := by
   simp only [wordsSet, mem_filter, mem_univ, true_and] at hw ⊢
-  have ho := ones_flip n T w
-  change (Finset.univ.filter (fun i => flip n T w i = (1 : Fin 2))).card = k
-  have heq : Finset.univ.filter (fun i => flip n T w i = (1 : Fin 2)) =
-      Finset.univ.filter (fun i => w (sigmaPos n T i) = (1 : Fin 2)) := rfl
-  rw [heq, ho]; exact hw
+  rw [← hw]
+  apply Finset.card_equiv (Function.Involutive.toPerm (sigmaPos n T) (sigma_invol n T))
+  intro i
+  simp only [mem_filter, mem_univ, true_and]
+  rfl
 
 -- Step B: the reindexed set is the disjoint union of old inversions and new pairs
 private lemma extra_card (n : ℕ) (T : Finset (Fin n)) :
@@ -534,49 +412,12 @@ private lemma flip_flip (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2) :
   change w (sigmaPos n T (sigmaPos n T i)) = w i
   rw [sigma_invol]
 
-private lemma expand_one_add {α : Type*} (s : Finset α) :
-    ((1 : Polynomial ℕ) + Polynomial.X) ^ s.card =
-      ∑ t ∈ s.powerset, (Polynomial.X : Polynomial ℕ) ^ t.card := by
-  classical
-  have h := Finset.prod_add (fun _ : α => (Polynomial.X : Polynomial ℕ))
-    (fun _ : α => (1 : Polynomial ℕ)) s
-  have hLHS : ∏ i ∈ s, ((fun _ : α => (Polynomial.X : Polynomial ℕ)) i +
-      (fun _ : α => (1 : Polynomial ℕ)) i)
-      = ((1 : Polynomial ℕ) + Polynomial.X) ^ s.card := by
-    have hterm : ∀ i ∈ s, ((fun _ : α => (Polynomial.X : Polynomial ℕ)) i +
-        (fun _ : α => (1 : Polynomial ℕ)) i)
-        = ((1 : Polynomial ℕ) + Polynomial.X) := by
-      intro i _
-      simp [add_comm]
-    rw [Finset.prod_congr rfl hterm, Finset.prod_const]
-  rw [← hLHS, h]
-  apply Finset.sum_congr rfl
-  intro t ht
-  simp [Finset.prod_const, Finset.prod_const_one]
-
 private theorem gaussian_pair_sorted_expansion_test (n k : ℕ) :
     Finset.sum (wordsSet n k)
         (fun v => (Polynomial.X : Polynomial ℕ) ^ (invSet n v).card) =
       Finset.sum ((wordsSet n k).filter (fun v => psb n v = true))
         (fun v => (Polynomial.X : Polynomial ℕ) ^ (invSet n v).card *
           ((1 : Polynomial ℕ) + Polynomial.X) ^ (ascSet n v).card) := by
-  have expand_w : ∀ w ∈ (wordsSet n k).filter (fun v => psb n v = true),
-      (Polynomial.X : Polynomial ℕ) ^ (invSet n w).card *
-        ((1 : Polynomial ℕ) + Polynomial.X) ^ (ascSet n w).card
-      = ∑ T ∈ (ascSet n w).powerset,
-          (Polynomial.X : Polynomial ℕ) ^ ((invSet n w).card + T.card) := by
-    intro w hw
-    rw [expand_one_add (ascSet n w), Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro T hT
-    rw [pow_add]
-  have hSigma : (∑ w ∈ (wordsSet n k).filter (fun v => psb n v = true),
-          ∑ T ∈ (ascSet n w).powerset,
-            (Polynomial.X : Polynomial ℕ) ^ ((invSet n w).card + T.card))
-      = ∑ x ∈ ((wordsSet n k).filter (fun v => psb n v = true)).sigma
-          (fun w => (ascSet n w).powerset),
-          (Polynomial.X : Polynomial ℕ) ^ ((invSet n x.1).card + x.2.card) :=
-    Finset.sum_sigma' _ _ _
   have hBij : (∑ x ∈ ((wordsSet n k).filter (fun v => psb n v = true)).sigma
           (fun w => (ascSet n w).powerset),
           (Polynomial.X : Polynomial ℕ) ^ ((invSet n x.1).card + x.2.card))
@@ -623,8 +464,10 @@ private theorem gaussian_pair_sorted_expansion_test (n k : ℕ) :
       have hsub : x.2 ⊆ ascSet n x.1 := Finset.mem_powerset.mp hx2
       have hw := weight_key n x.2 x.1 hsub
       rw [hw]
-  rw [← hBij, ← hSigma]
-  exact Finset.sum_congr rfl (fun w hw => (expand_w w hw).symm)
+  rw [← hBij, Finset.sum_sigma]
+  refine Finset.sum_congr rfl fun w _ => ?_
+  rw [add_comm (1 : Polynomial ℕ), ← Finset.sum_pow_mul_eq_add_pow, Finset.mul_sum]
+  simp only [one_pow, mul_one, pow_add]
 
 
 /--
