@@ -11,6 +11,7 @@
 - [Partitioned assemblies over a discrete combinatory object](partitioned-assemblies-over-a-dco.md)
 - [Local categories](local-categories.md)
 - [A local category is well-pointed exactly when its objects are separated](well-pointed-local-iff-separated.md)
+- [The units of a local category are dense](units-of-a-local-category-are-dense.md)
 - [Partitioned assemblies over shallow cartesian DCOs are the well-pointed local categories with a discrete generic object](partitioned-assemblies-over-shallow-cartesian-dcos.md)
 - [A weak exponential over the partial endofunctions gives a universal function](universal-function-from-a-weak-exponential-of-partitioned-assemblies.md)
 - [A cartesian DCO is functionally complete exactly when its partitioned assemblies are weakly locally cartesian closed](functional-completeness-iff-weakly-lcc.md)

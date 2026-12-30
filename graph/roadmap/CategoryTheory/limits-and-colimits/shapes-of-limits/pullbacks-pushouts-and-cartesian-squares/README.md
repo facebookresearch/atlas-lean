@@ -11,6 +11,7 @@ Pullbacks and pushouts and their chosen constructions, cartesian, cocartesian an
 - [Bicartesian squares](bicartesian-squares/README.md)
 - [Horizontal pasting of pullback squares](horizontal-pasting-of-pullback-squares/README.md)
 - [Monomorphisms and the self-pullback diagonal](monomorphisms-and-the-self-pullback-diagonal/README.md)
+- [The pullback of a monomorphism is a monomorphism](pullback-of-a-monomorphism-is-a-monomorphism.md)
 - [Pullbacks of cospans](pullbacks-of-cospans/README.md)
 - [Wide pullbacks of an indexed family](wide-pullbacks-of-an-indexed-family/README.md)
 - [The pullback condition for a commutative square](the-pullback-condition-for-a-commutative-square/README.md)

@@ -18,11 +18,12 @@ If $\mathcal C$ has a generic object $G$, they are also equivalent to:
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion adds pages for four facts. Three are facts of category theory, each available in Mathlib: faithful functors reflect monomorphisms ([`CategoryTheory.Functor.reflectsMonomorphisms_of_faithful`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/EpiMono.lean#L158 "CategoryTheory.Functor.reflectsMonomorphisms_of_faithful")); an adjunction's unit is a monomorphism at every object exactly when its left adjoint is faithful ([`CategoryTheory.Adjunction.unit_mono_of_L_faithful`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/FullyFaithful.lean#L54 "CategoryTheory.Adjunction.unit_mono_of_L_faithful") and [`CategoryTheory.Adjunction.faithful_L_of_mono_unit_app`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/FullyFaithful.lean#L121 "CategoryTheory.Adjunction.faithful_L_of_mono_unit_app")); and a pullback of a monomorphism is a monomorphism ([`CategoryTheory.Limits.pullback.snd_of_mono`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/Pullback/Mono.lean#L129 "CategoryTheory.Limits.pullback.snd_of_mono")). The fourth is that the unit $\eta_C\colon C \to \nabla\Gamma C$ of the adjunction $\Gamma \dashv \nabla$ is dense at every object $C$ (the remark before Definition 3.3, p. 8).
+- [A faithful functor reflects monomorphisms](../../categories-and-functors/functors-and-their-composition/faithful-functors-reflect-monomorphisms.md)
+- [Injective concrete morphisms are monomorphisms](../../examples-of-categories/injective-concrete-morphisms-are-monomorphisms/statement.md), for $\Gamma f$, a bijection of sets.
+- [The units of a local category are dense](units-of-a-local-category-are-dense.md)
+- [An adjunction's unit is monic when its left adjoint is faithful](../../adjunctions-and-kan-extensions/reflective-inclusions/unit-is-monic-when-the-left-adjoint-is-faithful.md)
+- [A left adjoint is faithful when its adjunction's unit is monic](../../adjunctions-and-kan-extensions/reflective-inclusions/left-adjoint-is-faithful-when-the-unit-is-monic.md)
+- [The pullback of a monomorphism is a monomorphism](../../limits-and-colimits/shapes-of-limits/pullbacks-pushouts-and-cartesian-squares/pullback-of-a-monomorphism-is-a-monomorphism.md)
 
 ## Sources
 
