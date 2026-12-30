@@ -960,54 +960,12 @@ private lemma park_zero_card : Fintype.card (Park 0) = 1 := by
       fun a => Subtype.ext (funext fun i => Fin.elim0 i)⟩
   exact @Fintype.card_unique _ huniq _
 
-private lemma park_card_eq_catalan_aux : ∀ n m, m ≤ n →
-    Fintype.card (Park m) = catalan m := by
-  intro n
-  induction n with
-  | zero =>
-    intro m hm
-    have hm0 : m = 0 := Nat.le_zero.mp hm
-    subst hm0
-    rw [park_zero_card, catalan_zero]
+private lemma park_card_eq_catalan (n : ℕ) : Fintype.card (Park n) = catalan n := by
+  induction n using Nat.case_strong_induction_on with
+  | zero => rw [park_zero_card, catalan_zero]
   | succ n ih =>
-    intro m hm
-    by_cases hmn : m ≤ n
-    · exact ih m hmn
-    · have hmeq : m = n + 1 := by omega
-      subst hmeq
-      have hPn : Fintype.card (Park n) = catalan n := ih n (Nat.le_refl n)
-      have hPsucc := park_succ_card n
-      have hM := marked_card_eq_fiber_sum n
-      have hMsum : Fintype.card (Marked n) =
-          ∑ i : Fin n, catalan i.val * catalan (n - i.val) := by
-        rw [hM]
-        apply Finset.sum_congr rfl
-        intro i _
-        have hi1 : i.val ≤ n := Nat.le_of_lt i.isLt
-        have hi2 : n - i.val ≤ n := Nat.sub_le n i.val
-        rw [ih _ hi1, ih _ hi2]
-      have hcat := catalan_succ n
-      have hsplit := Fin.sum_univ_castSucc
-        (fun i : Fin (n + 1) => catalan i.val * catalan (n - i.val))
-      have hcast_sum : (∑ i : Fin n,
-          catalan (i.castSucc).val * catalan (n - (i.castSucc).val)) =
-          ∑ i : Fin n, catalan i.val * catalan (n - i.val) :=
-        Finset.sum_congr rfl (fun i _ => rfl)
-      have hlast : catalan (Fin.last n).val *
-          catalan (n - (Fin.last n).val) =
-          catalan n := by
-        have hnn : n - n = 0 := by omega
-        have hdef : catalan (Fin.last n).val *
-            catalan (n - (Fin.last n).val) =
-            catalan n * catalan (n - n) := rfl
-        rw [hdef, hnn, catalan_zero, mul_one]
-      rw [hPsucc, hPn, hMsum]
-      rw [hcat, hsplit, hcast_sum, hlast]
-      exact add_comm _ _
-
-private lemma park_card_eq_catalan (n : ℕ) :
-    Fintype.card (Park n) = catalan n :=
-  park_card_eq_catalan_aux n n (Nat.le_refl n)
+    rw [park_succ_card, marked_card_eq_fiber_sum, catalan_succ, Fin.sum_univ_castSucc, add_comm]
+    simp [ih n le_rfl, ih _ (Fin.isLt _).le, ih _ (Nat.sub_le n _)]
 
 /-- The number of nondecreasing maps `f : Fin n → Fin n` with `f k ≤ k` for all `k` and
 `f i = i` is `catalan i.val * catalan (n - i.val)`. Split just before `i` and subtract `i`
@@ -1091,20 +1049,8 @@ theorem expected_lucky_spots_weakly_increasing_parking_functions
     rw [← Nat.cast_sum]
     exact congrArg Nat.cast (marked_card_eq_sum n).symm
   rw [hPCard, hMSum]
-  have hCpos : 0 < catalan n := by
-    have hcb := Nat.centralBinom_pos n
-    have h1 := succ_mul_catalan_eq_centralBinom n
-    have hpos : 0 < (n + 1) * catalan n := by
-      rw [h1]
-      exact hcb
-    have hne : catalan n ≠ 0 := by
-      intro hz
-      rw [hz, mul_zero] at hpos
-      exact lt_irrefl 0 hpos
-    exact Nat.pos_of_ne_zero hne
-  have hCn : 0 < Fintype.card (Park n) := by
-    rw [park_card_eq_catalan n]
-    exact hCpos
+  have hCn : 0 < Fintype.card (Park n) :=
+    Fintype.card_pos_iff.mpr ⟨id, monotone_id, fun _ => le_rfl⟩
   have h1 : (n + 1) * Fintype.card (Park n) = n.centralBinom := by
     rw [park_card_eq_catalan n]
     exact succ_mul_catalan_eq_centralBinom n
