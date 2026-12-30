@@ -29,19 +29,18 @@ In particular, $\hat{\beta}_{\mathrm{2SLS}}$ is **not consistent** for $\beta_0$
 - [Linear instrumental-variables model and two-stage least squares estimator](linear-iv-model-and-2sls-estimator.md): the equations and the estimator where its sample inverses exist, not a full-rank requirement at $C=0$.
 - [Positive definite matrix](../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md): the assumptions on $Q_{ZZ}$ and $\Sigma$.
 - [Multivariate normal distribution](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/multivariate-gaussian.md): the Gaussian score limit and its two standard marginals.
+- [Convergence in distribution](../../../Probability/convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/tendsto-in-distribution.md)
+- [Convergence in probability](../../../Probability/convergence-of-measures/convergence-in-probability/tendsto-in-measure-iff-tendsto-measure-a.md): apply the scalar criterion to the norm of the difference.
 
 ## Proof depends on
 
-- [The inverse of a positive definite matrix is positive definite](../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def-inv.md): positivity of the limiting inverse quadratic form on nonzero vectors.
+- [Two-stage least squares as a score map](two-stage-least-squares-as-a-score-map.md)
 - [Non-Dirac Gaussian measures vanish on singletons](../../../Probability/high-dimensional-probability/non-dirac-gaussian-measures-vanish-on-singletons.md): the exceptional event $z_v=-\lambda$ for the standard Gaussian vector.
-- [Continuous mapping theorem on a Polish space](../../../Probability/convergence-of-measures/continuous-mapping-on-polish-and-outer-approxima/tendsto-map-of-tendsto-of-ae-continuous-2.md): the score pair and the sample second-moment matrix as a single argument of the ratio map.
-- [The standard Gaussian has a density](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/std-gaussian-eq-with-density.md): control of the mass near a zero of the denominator when testing moments.
+- [Polynomial lower tail bound for the absolute weak-instrument ratio](tails-of-the-weak-instrument-ratio.md)
 
 ## Expansion
 
-- Attach the joint form of Slutsky's theorem for the two scores and the sample second-moment matrix. Write the estimator error as a ratio of quadratic and bilinear forms, derive the limit of $n^{-1/2}Z^\top X$ and check the null exceptional set for the mapping, including singular sample matrices.
-- Attach the independence criterion for jointly Gaussian vectors with zero cross-covariances. Apply it to $z_v$ and the standardized residual of $z_\varepsilon$ on $z_v$. Establish nondegeneracy and nonnormality of the ratio and deduce inconsistency.
-- At $\lambda=0$, identify the symmetry center and account for the absence of a mean with one instrument.
+Check the local sequence and scaling against Staiger and Stock, §3, Theorem 1. In the score map substitute $QC+W=\sigma_v Q^{1/2}(\lambda+z_v)$ with $Q=Q_{ZZ}$. To rule out consistency, test the error against $x\mapsto\min(1,|x|)$ and use the tail bound.
 
 ## Sources
 
