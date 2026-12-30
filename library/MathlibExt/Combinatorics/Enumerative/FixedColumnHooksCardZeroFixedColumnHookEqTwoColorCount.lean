@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooks
 import Mathlib.Data.Finset.Sym
-import Mathlib.RingTheory.Ideal.Quotient.Basic
 
 /-!
 # Zero-fixed hooks in column `m` and two-colored partitions
@@ -251,107 +250,29 @@ private theorem sum_box (r w : ℕ) :
   rw [box, sum_map]
   exact sum_sym_range_pow_sum_eq_gaussBinom X r w
 
-/-- Multisets of parts in `1, …, k`, each occurring at most `n` times. -/
-private def smalls (n : ℕ) : ℕ → Finset (Multiset ℕ)
-  | 0 => {0}
-  | k + 1 => ((range (n + 1)) ×ˢ smalls n k).image
-      (fun cp => Multiset.replicate cp.1 (k + 1) + cp.2)
+/-- Multisets of at most `n` parts in `1, …, k`, obtained by removing the zeros from a box. -/
+private def smalls (n k : ℕ) : Finset (Multiset ℕ) :=
+  (box n k).image (Multiset.filter (· ≠ 0))
 
 private theorem smalls_bound {n k : ℕ} {c : Multiset ℕ} (hc : c ∈ smalls n k) :
     ∀ x ∈ c, 1 ≤ x ∧ x ≤ k := by
-  induction k generalizing c with
-  | zero => simp [smalls] at hc; simp [hc]
-  | succ k ih =>
-    obtain ⟨⟨r, b⟩, h, rfl⟩ := mem_image.mp hc
-    have hb := ih (mem_product.mp h).2
-    intro x hx
-    rcases Multiset.mem_add.mp hx with hx | hx
-    · rw [Multiset.eq_of_mem_replicate hx]
-      omega
-    · have := hb x hx
-      omega
-
-private theorem smalls_inj {n k r r' : ℕ} {b b' : Multiset ℕ}
-    (hb : b ∈ smalls n k) (hb' : b' ∈ smalls n k)
-    (he : Multiset.replicate r (k + 1) + b = Multiset.replicate r' (k + 1) + b') :
-    r = r' ∧ b = b' := by
-  have hz : b.count (k + 1) = 0 := Multiset.count_eq_zero.mpr
-    (fun hx => by have := (smalls_bound hb _ hx).2; omega)
-  have hz' : b'.count (k + 1) = 0 := Multiset.count_eq_zero.mpr
-    (fun hx => by have := (smalls_bound hb' _ hx).2; omega)
-  have e := congrArg (Multiset.count (k + 1)) he
-  simp only [Multiset.count_add, Multiset.count_replicate_self, hz, hz', add_zero] at e
-  refine ⟨e, ?_⟩
-  subst r'
-  exact add_left_cancel he
-
-private theorem sum_smalls (n k : ℕ) :
-    ∑ c ∈ smalls n k, (X : ℚ⟦X⟧) ^ c.sum =
-      ∏ i ∈ range k, ∑ r ∈ range (n + 1), X ^ ((i + 1) * r) := by
-  induction k with
-  | zero => simp [smalls]
-  | succ k ih =>
-    rw [smalls, sum_image]
-    · simp only [sum_product, Multiset.sum_add, Multiset.sum_replicate, pow_add]
-      simp_rw [← mul_sum, ih]
-      rw [← sum_mul, prod_range_succ, mul_comm]
-      simp [Nat.mul_comm]
-    · rintro ⟨r, b⟩ h ⟨r', b'⟩ h' e
-      obtain ⟨er, eb⟩ := smalls_inj (mem_product.mp h).2 (mem_product.mp h').2 e
-      exact Prod.ext er eb
-
-/-- Through degree `n`, bounding multiplicities by `n` is invisible. -/
-private theorem coeff_smalls_stable (n k : ℕ) (f : ℚ⟦X⟧) :
-    coeff n (f * ∑ c ∈ smalls n k, X ^ c.sum) = coeff n (f * (qPochFin X k)⁻¹) := by
-  let I : Ideal ℚ⟦X⟧ := Ideal.span {(X : ℚ⟦X⟧) ^ (n + 1)}
-  let F := Ideal.Quotient.mk I
-  have hx : F X ^ (n + 1) = 0 := by
-    rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.subset_span (Set.mem_singleton _)
-  have factor (i : ℕ) :
-      F (∑ r ∈ range (n + 1), (X : ℚ⟦X⟧) ^ ((i + 1) * r)) * F (1 - X ^ (i + 1)) = 1 := by
-    rw [map_sum, map_sub, map_one]
-    simp_rw [map_pow, pow_mul]
-    rw [geom_sum_mul_neg, ← pow_mul,
-      pow_eq_zero_of_le (show n + 1 ≤ (i + 1) * (n + 1) by nlinarith) hx]
-    simp
-  have he : F (∑ c ∈ smalls n k, (X : ℚ⟦X⟧) ^ c.sum) = F ((qPochFin X k)⁻¹) := by
-    have hleft : F (∑ c ∈ smalls n k, (X : ℚ⟦X⟧) ^ c.sum) * F (qPochFin X k) = 1 := by
-      rw [sum_smalls, qPochFin, map_prod, map_prod, ← prod_mul_distrib]
-      simp_rw [factor]
-      simp
-    have hright := map_mul_eq_one F (PowerSeries.mul_inv_cancel (qPochFin (X : ℚ⟦X⟧) k)
-      (by simp [qPochFin, map_prod]))
-    exact left_inv_eq_right_inv hleft hright
-  have e : F (f * ∑ c ∈ smalls n k, X ^ c.sum) = F (f * (qPochFin X k)⁻¹) := by
-    rw [map_mul, map_mul, he]
-  have hd := Ideal.mem_span_singleton.mp (Ideal.Quotient.eq.mp e)
-  simpa only [map_sub, sub_eq_zero] using X_pow_dvd_iff.mp hd n (by omega)
+  obtain ⟨b, hb, rfl⟩ := mem_image.mp hc
+  intro x hx
+  obtain ⟨hx, hx0⟩ := Multiset.mem_filter.mp hx
+  exact ⟨Nat.pos_of_ne_zero hx0, (mem_box.mp hb).2 x hx⟩
 
 private theorem mem_smalls (n k : ℕ) (c : Multiset ℕ)
-    (hc : ∀ x ∈ c, 1 ≤ x ∧ x ≤ k) (hn : ∀ x, c.count x ≤ n) : c ∈ smalls n k := by
-  induction k generalizing c with
-  | zero =>
-    have e : c = 0 := Multiset.eq_zero_iff_forall_notMem.mpr
-      (fun x hx => by have := hc x hx; omega)
-    simp [smalls, e]
-  | succ k ih =>
-    let b := c.filter (· ≤ k)
-    have hb : b ∈ smalls n k := ih b
-      (fun x hx => ⟨(hc x (Multiset.mem_of_mem_filter hx)).1, (Multiset.mem_filter.mp hx).2⟩)
-      (fun x => (Multiset.count_le_of_le x (Multiset.filter_le _ _)).trans (hn x))
-    have he : c = Multiset.replicate (c.count (k + 1)) (k + 1) + b := by
-      rw [← Multiset.filter_eq']
-      have hfilter : c.filter (fun x => x = k + 1) = c.filter (fun x => ¬ x ≤ k) := by
-        apply Multiset.filter_congr
-        intro x hx
-        have := hc x hx
-        omega
-      rw [hfilter, add_comm]
-      exact (Multiset.filter_add_not (· ≤ k) c).symm
-    rw [smalls]
-    exact mem_image.mpr ⟨(c.count (k + 1), b),
-      mem_product.mpr ⟨mem_range.mpr (by have := hn (k + 1); omega), hb⟩, he.symm⟩
+    (hc : ∀ x ∈ c, 1 ≤ x ∧ x ≤ k) (hn : c.card ≤ n) : c ∈ smalls n k := by
+  refine mem_image.mpr ⟨c + Multiset.replicate (n - c.card) 0, mem_box.mpr ⟨?_, ?_⟩, ?_⟩
+  · rw [Multiset.card_add, Multiset.card_replicate, Nat.add_sub_of_le hn]
+  · intro x hx
+    rcases Multiset.mem_add.mp hx with hx | hx
+    · exact (hc x hx).2
+    · rw [Multiset.eq_of_mem_replicate hx]
+      exact Nat.zero_le _
+  · rw [Multiset.filter_add, Multiset.filter_eq_self.mpr (fun x hx => Nat.ne_of_gt (hc x hx).1),
+      Multiset.filter_eq_nil.mpr (fun _ hx => not_not.mpr (Multiset.eq_of_mem_replicate hx)),
+      add_zero]
 
 /-! ### Cutting a multiset at one value -/
 
@@ -789,9 +710,7 @@ private theorem card_pairs {m : ℕ} (hm : 1 ≤ m) (a : ℕ) :
         have := (Multiset.mem_filter.mp hx).2
         have := μ.parts_pos (Multiset.mem_of_mem_filter hx)
         omega
-      · intro x
-        exact (Multiset.count_le_of_le x (Multiset.filter_le _ _)).trans
-          ((Multiset.count_le_card x μ.parts).trans hcard)
+      · exact (Multiset.card_le_card (Multiset.filter_le _ _)).trans hcard
     have hasm : assembleR m ⟨(L, U.card), (U.map (· - (L + 2 * m - 1)), C)⟩ = μ.parts := by
       dsimp only [assembleR]
       rw [Multiset.map_map]
@@ -813,15 +732,37 @@ private theorem card_pairs {m : ℕ} (hm : 1 ≤ m) (a : ℕ) :
     · rw [hasm, μ.parts_sum]
     · exact Sigma.mk.inj_iff.mpr ⟨Nat.Partition.ext hasm, HEq.rfl⟩
 
+private theorem sum_smalls (n k : ℕ) :
+    ∑ c ∈ smalls n k, (X : ℚ⟦X⟧) ^ c.sum = gaussBinom X (k + n) n := by
+  have hinj : Set.InjOn (Multiset.filter (· ≠ 0)) ↑(box n k) := by
+    intro A hA B hB he
+    exact eq_of_filter_eq (c := 0) ((mem_box.mp hA).1.trans (mem_box.mp hB).1.symm) he
+      (fun _ _ h => not_not.mp h) (fun _ _ h => not_not.mp h)
+  rw [smalls, sum_image hinj]
+  calc
+    _ = ∑ b ∈ box n k, (X : ℚ⟦X⟧) ^ b.sum := by
+      refine sum_congr rfl fun b _ => ?_
+      exact congrArg (fun d : ℕ => (X : ℚ⟦X⟧) ^ d) (Nat.Partition.ofMultiset b).parts_sum
+    _ = gaussBinom X (n + k) k := sum_box n k
+    _ = gaussBinom X (k + n) n := by
+      have hu (i : ℕ) : IsUnit (qPochFin (X : ℚ⟦X⟧) i) :=
+        PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [qPochFin, map_prod])
+      have hk := gaussBinom_mul_qPochFin_mul_qPochFin (X : ℚ⟦X⟧) (n + k) k (by omega)
+      have hn := gaussBinom_mul_qPochFin_mul_qPochFin (X : ℚ⟦X⟧) (k + n) n (by omega)
+      rw [Nat.add_sub_cancel] at hk hn
+      apply (hu n).mul_right_cancel
+      apply (hu k).mul_right_cancel
+      rw [mul_right_comm, hk, hn, Nat.add_comm]
+
 private theorem weighted_shapesR (m a : ℕ) :
     ∑ t ∈ shapesR a, (X : ℚ⟦X⟧) ^ (assembleR m t).sum =
       ∑ lj ∈ Icc 1 a ×ˢ range (a + 1),
         X ^ (lj.2 * (lj.1 + 2 * m - 1) + lj.1 * (lj.1 + m - 1)) * gaussBinom X (lj.2 + a) a *
-          ∑ c ∈ smalls a (lj.1 - 1), X ^ c.sum := by
+          gaussBinom X (lj.1 - 1 + a) a := by
   rw [shapesR, sum_sigma]
   refine sum_congr rfl fun lj _ => ?_
   obtain ⟨l, j⟩ := lj
-  rw [← sum_box j a, mul_assoc, sum_mul_sum, mul_sum, sum_product]
+  rw [← sum_box j a, ← sum_smalls a (l - 1), mul_assoc, sum_mul_sum, mul_sum, sum_product]
   refine sum_congr rfl fun D hD => ?_
   rw [mul_sum]
   refine sum_congr rfl fun C _ => ?_
@@ -835,7 +776,7 @@ private theorem term_eq {m : ℕ} (hm : 1 ≤ m) (a l j : ℕ) (hl : 1 ≤ l) :
     coeff a ((X : ℚ⟦X⟧) ^ ((l + j) * (l + m - 1) + j * m) * gaussBinom X (l + j - 1 + a) a *
         gaussBinom X (j + (l - 1)) (l - 1)) =
       coeff a ((X : ℚ⟦X⟧) ^ (j * (l + 2 * m - 1) + l * (l + m - 1)) * gaussBinom X (j + a) a *
-        ∑ c ∈ smalls a (l - 1), X ^ c.sum) := by
+        gaussBinom X (l - 1 + a) a) := by
   have hE : (l + j) * (l + m - 1) + j * m = j * (l + 2 * m - 1) + l * (l + m - 1) := by
     obtain ⟨l, rfl⟩ : ∃ l', l = l' + 1 := ⟨l - 1, by omega⟩
     obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
@@ -861,25 +802,9 @@ private theorem term_eq {m : ℕ} (hm : 1 ≤ m) (a l j : ℕ) (hl : 1 ≤ l) :
         = gaussBinom X (j + (l - 1)) (l - 1) * ((qPochFin X (l - 1))⁻¹ * qPochFin X (l - 1)) *
             ((qPochFin X j)⁻¹ * qPochFin X j) := by rw [hinv, hinv, mul_one, mul_one]
       _ = _ := by ring
-  rw [hE]
-  calc coeff a ((X : ℚ⟦X⟧) ^ (j * (l + 2 * m - 1) + l * (l + m - 1)) *
-        gaussBinom X (l + j - 1 + a) a * gaussBinom X (j + (l - 1)) (l - 1))
-      = coeff a ((X ^ (j * (l + 2 * m - 1) + l * (l + m - 1)) *
-          gaussBinom X (j + (l - 1)) (l - 1)) * gaussBinom X (l + j - 1 + a) a) := by
-        rw [mul_right_comm]
-    _ = coeff a ((X ^ (j * (l + 2 * m - 1) + l * (l + m - 1)) *
-          gaussBinom X (j + (l - 1)) (l - 1)) * (qPochFin X (l + j - 1))⁻¹) :=
-        coeff_mul_gaussBinom_eq_coeff_mul_inv_qPochFin PowerSeries.constantCoeff_X _ _ _
-    _ = coeff a ((X ^ (j * (l + 2 * m - 1) + l * (l + m - 1)) * (qPochFin X j)⁻¹) *
-          (qPochFin X (l - 1))⁻¹) := by rw [mul_assoc, key, mul_assoc]
-    _ = coeff a ((X ^ (j * (l + 2 * m - 1) + l * (l + m - 1)) * (qPochFin X j)⁻¹) *
-          ∑ c ∈ smalls a (l - 1), X ^ c.sum) := (coeff_smalls_stable _ _ _).symm
-    _ = coeff a ((X ^ (j * (l + 2 * m - 1) + l * (l + m - 1)) *
-          ∑ c ∈ smalls a (l - 1), X ^ c.sum) * (qPochFin X j)⁻¹) := by rw [mul_right_comm]
-    _ = coeff a ((X ^ (j * (l + 2 * m - 1) + l * (l + m - 1)) *
-          ∑ c ∈ smalls a (l - 1), X ^ c.sum) * gaussBinom X (j + a) a) :=
-        (coeff_mul_gaussBinom_eq_coeff_mul_inv_qPochFin PowerSeries.constantCoeff_X _ _ _).symm
-    _ = _ := by rw [mul_right_comm]
+  have stable := coeff_mul_gaussBinom_eq_coeff_mul_inv_qPochFin PowerSeries.constantCoeff_X
+  conv_lhs => rw [hE, mul_right_comm, stable, mul_assoc, key]
+  conv_rhs => rw [stable, mul_right_comm, stable, mul_right_comm, mul_assoc]
 
 private theorem core {m : ℕ} (hm : 1 ≤ m) (a : ℕ) :
     (large m a).card = ∑ μ : a.Partition,
