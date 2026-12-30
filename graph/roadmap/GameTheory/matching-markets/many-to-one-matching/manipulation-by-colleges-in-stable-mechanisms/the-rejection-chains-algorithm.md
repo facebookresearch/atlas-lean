@@ -11,14 +11,6 @@ Fix a [college-admissions market](college-admissions-with-responsive-preferences
 
 The algorithm stops either at step 2 with $B^i_c = \varnothing$, when it *does not return to* $c$, or when some student would apply to $c$, when it *returns to* $c$.
 
-## Depends on
-
-- [The student-optimal stable mechanism](the-student-optimal-stable-mechanism.md)
-
-## Proof depends on
-
-None: a definition has no proof.
-
 ## Sources
 
 - Fuhito Kojima and Parag A. Pathak, "Incentives and stability in large two-sided matching markets", American Economic Review 99 (2009), 608–627, Appendix B.1.2, Algorithm 1; read in the published article as posted by MIT Economics and its online appendix on the American Economic Association site. <https://doi.org/10.1257/aer.99.3.608>
