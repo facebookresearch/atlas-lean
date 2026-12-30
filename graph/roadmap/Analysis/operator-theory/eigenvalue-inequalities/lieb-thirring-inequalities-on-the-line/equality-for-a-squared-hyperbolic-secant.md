@@ -12,12 +12,13 @@ $$
 
 ## Proof depends on
 
+- [Negative energies force the first-order equation](negative-energies-force-the-first-order-equation.md)
+- [Kernel of the hyperbolic tangent factor](kernel-of-the-hyperbolic-tangent-factor.md)
 - [One-eigenvector Lieb–Thirring bound on the line](one-eigenvector-bound-on-the-line.md)
-- [Integration by parts for two whole-line Sobolev functions](../../../distributions/distributional-derivatives/weak-differentiation-on-the-real-line/integration-by-parts-for-two-whole-line-sobolev-functions.md)
 
 ## Expansion
 
-A good expansion factorizes $-d^2/dx^2 - W_\gamma + 1$ as a product of the first-order operators $-d/dx + \tanh(r x)$ and $d/dx + \tanh(r x)$, and shows that the product in the other order is $-d^2/dx^2 + (r - 1) \operatorname{sech}^2(r x) + 1$.
+Use the reversed form estimate to force every negative eigenvector into the first-order kernel. The one-eigenvector bound supplies the nonzero profile and integral identity; normalize that profile for the lower bound on the moment.
 
 ## Sources
 
