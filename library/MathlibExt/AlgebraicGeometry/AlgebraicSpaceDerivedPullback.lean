@@ -525,7 +525,7 @@ lemma EtaleChart.exists_atlas_cover (V : EtaleChart Y) :
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, pullback.condition]⟩
 
 /-- The small étale site of an algebraic space has a small dense family of objects. -/
-lemma exists_small_dense (Y : SourceSpace.{u}) : ∃ (ι : Type u) (W : ι → EtaleChart Y),
+public lemma exists_small_dense (Y : SourceSpace.{u}) : ∃ (ι : Type u) (W : ι → EtaleChart Y),
     (Discrete.functor W).IsCoverDense (smallEtaleTopology Y) := by
   let A := Y.presentation.U.AffineEtale
   let m (s : SmallModel.{u} A) : Y.presentation.U.Etale :=

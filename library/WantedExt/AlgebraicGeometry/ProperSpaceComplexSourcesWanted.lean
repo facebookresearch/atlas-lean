@@ -75,10 +75,6 @@ theorem_wanted native_space_relative_perfect_criterion
     MathlibExt.AlgebraicGeometry.SpaceComplexAffinePresentations.IsRelativelyPerfect L J R D T E
 
 
-/-- Resolve this same actual geometric derived object in the native small étale module category. -/
-def_wanted native_space_kinjective_model (X : SourceSpace.{u}) [SiteSource X] (E : Derived X) :
-  KInjectiveSource E
-
 /-- A cofibrant whole test diagram has augmented native source and K-injective target pullback models. -/
 def_wanted native_space_test_dg_pullback [SourceTheory.{u}] (P : PullbackSystem.{u})
     (X Y : SourceSpace.{u}) (f : X ⟶ Y) (A : CommRingCat.{u})
