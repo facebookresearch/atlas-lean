@@ -5435,63 +5435,31 @@ private theorem divCC48 : ∀ t : Fin 1, validD (576 + t.val) := by
   unfold validD
   decide +kernel
 
+/-- If `P` holds for `m` consecutive naturals starting at `a` and for the next `n`
+starting at `a + m`, it holds on the combined block of length `m + n`. -/
+private theorem joinBlocks {P : ℕ → Prop} {a m n : ℕ}
+    (left : ∀ t : Fin m, P (a + t.val)) (right : ∀ t : Fin n, P (a + m + t.val)) :
+    ∀ t : Fin (m + n), P (a + t.val) := by
+  refine (Fin.forall_fin_add _).mpr ⟨left, fun t ↦ ?_⟩
+  change P (a + (m + t.val))
+  rw [← Nat.add_assoc]
+  exact right t
+
+local infixl:65 " ++ᵇ " => joinBlocks
+
 private theorem divC (n : ℕ) (hn : n ≤ 576) : validD n := by
-  by_cases high : 576 ≤ n
-  · let t : Fin 1 := ⟨n - 576, by omega⟩; have e : 576 + t.val = n := by dsimp [t]; omega
-    exact e ▸ divCC48 t
-  let b : Fin 48 := ⟨n / 12, by omega⟩; let t : Fin 12 := Fin.ofNat 12 n;
-  have h : ∀ b : Fin 48, validD (12 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact divCC0 t
-    · exact divCC1 t
-    · exact divCC2 t
-    · exact divCC3 t
-    · exact divCC4 t
-    · exact divCC5 t
-    · exact divCC6 t
-    · exact divCC7 t
-    · exact divCC8 t
-    · exact divCC9 t
-    · exact divCC10 t
-    · exact divCC11 t
-    · exact divCC12 t
-    · exact divCC13 t
-    · exact divCC14 t
-    · exact divCC15 t
-    · exact divCC16 t
-    · exact divCC17 t
-    · exact divCC18 t
-    · exact divCC19 t
-    · exact divCC20 t
-    · exact divCC21 t
-    · exact divCC22 t
-    · exact divCC23 t
-    · exact divCC24 t
-    · exact divCC25 t
-    · exact divCC26 t
-    · exact divCC27 t
-    · exact divCC28 t
-    · exact divCC29 t
-    · exact divCC30 t
-    · exact divCC31 t
-    · exact divCC32 t
-    · exact divCC33 t
-    · exact divCC34 t
-    · exact divCC35 t
-    · exact divCC36 t
-    · exact divCC37 t
-    · exact divCC38 t
-    · exact divCC39 t
-    · exact divCC40 t
-    · exact divCC41 t
-    · exact divCC42 t
-    · exact divCC43 t
-    · exact divCC44 t
-    · exact divCC45 t
-    · exact divCC46 t
-    · exact divCC47 t
-  have e : 12 * b.val + t.val = n := by change 12 * (n / 12) + n % 12 = n; omega
-  exact e ▸ h b
+  have h :=
+    divCC0 ++ᵇ divCC1 ++ᵇ divCC2 ++ᵇ divCC3 ++ᵇ divCC4 ++ᵇ divCC5 ++ᵇ
+    divCC6 ++ᵇ divCC7 ++ᵇ divCC8 ++ᵇ divCC9 ++ᵇ divCC10 ++ᵇ divCC11 ++ᵇ
+    divCC12 ++ᵇ divCC13 ++ᵇ divCC14 ++ᵇ divCC15 ++ᵇ divCC16 ++ᵇ divCC17 ++ᵇ
+    divCC18 ++ᵇ divCC19 ++ᵇ divCC20 ++ᵇ divCC21 ++ᵇ divCC22 ++ᵇ divCC23 ++ᵇ
+    divCC24 ++ᵇ divCC25 ++ᵇ divCC26 ++ᵇ divCC27 ++ᵇ divCC28 ++ᵇ divCC29 ++ᵇ
+    divCC30 ++ᵇ divCC31 ++ᵇ divCC32 ++ᵇ divCC33 ++ᵇ divCC34 ++ᵇ divCC35 ++ᵇ
+    divCC36 ++ᵇ divCC37 ++ᵇ divCC38 ++ᵇ divCC39 ++ᵇ divCC40 ++ᵇ divCC41 ++ᵇ
+    divCC42 ++ᵇ divCC43 ++ᵇ divCC44 ++ᵇ divCC45 ++ᵇ divCC46 ++ᵇ divCC47 ++ᵇ
+    divCC48
+  rw [← Nat.zero_add n]
+  exact h ⟨n, Nat.lt_succ_of_le hn⟩
 
 private def stepC (t : ℕ) : Prop :=
   ∀ k : Fin 2,
@@ -5626,75 +5594,20 @@ private theorem stepTC62 : ∀ t : Fin 8, stepC (496 + t.val) := by unfold stepC
 private theorem stepTC63 : ∀ t : Fin 8, stepC (504 + t.val) := by unfold stepC; decide +kernel
 
 private theorem stepT (n : ℕ) (hn : n ≤ 511) : stepC n := by
-  let b : Fin 64 := ⟨n / 8, by omega⟩; let t : Fin 8 := Fin.ofNat 8 n;
-  have h : ∀ b : Fin 64, stepC (8 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact stepTC0 t
-    · exact stepTC1 t
-    · exact stepTC2 t
-    · exact stepTC3 t
-    · exact stepTC4 t
-    · exact stepTC5 t
-    · exact stepTC6 t
-    · exact stepTC7 t
-    · exact stepTC8 t
-    · exact stepTC9 t
-    · exact stepTC10 t
-    · exact stepTC11 t
-    · exact stepTC12 t
-    · exact stepTC13 t
-    · exact stepTC14 t
-    · exact stepTC15 t
-    · exact stepTC16 t
-    · exact stepTC17 t
-    · exact stepTC18 t
-    · exact stepTC19 t
-    · exact stepTC20 t
-    · exact stepTC21 t
-    · exact stepTC22 t
-    · exact stepTC23 t
-    · exact stepTC24 t
-    · exact stepTC25 t
-    · exact stepTC26 t
-    · exact stepTC27 t
-    · exact stepTC28 t
-    · exact stepTC29 t
-    · exact stepTC30 t
-    · exact stepTC31 t
-    · exact stepTC32 t
-    · exact stepTC33 t
-    · exact stepTC34 t
-    · exact stepTC35 t
-    · exact stepTC36 t
-    · exact stepTC37 t
-    · exact stepTC38 t
-    · exact stepTC39 t
-    · exact stepTC40 t
-    · exact stepTC41 t
-    · exact stepTC42 t
-    · exact stepTC43 t
-    · exact stepTC44 t
-    · exact stepTC45 t
-    · exact stepTC46 t
-    · exact stepTC47 t
-    · exact stepTC48 t
-    · exact stepTC49 t
-    · exact stepTC50 t
-    · exact stepTC51 t
-    · exact stepTC52 t
-    · exact stepTC53 t
-    · exact stepTC54 t
-    · exact stepTC55 t
-    · exact stepTC56 t
-    · exact stepTC57 t
-    · exact stepTC58 t
-    · exact stepTC59 t
-    · exact stepTC60 t
-    · exact stepTC61 t
-    · exact stepTC62 t
-    · exact stepTC63 t
-  have e : 8 * b.val + t.val = n := by change 8 * (n / 8) + n % 8 = n; omega
-  exact e ▸ h b
+  have h :=
+    stepTC0 ++ᵇ stepTC1 ++ᵇ stepTC2 ++ᵇ stepTC3 ++ᵇ stepTC4 ++ᵇ stepTC5 ++ᵇ
+    stepTC6 ++ᵇ stepTC7 ++ᵇ stepTC8 ++ᵇ stepTC9 ++ᵇ stepTC10 ++ᵇ stepTC11 ++ᵇ
+    stepTC12 ++ᵇ stepTC13 ++ᵇ stepTC14 ++ᵇ stepTC15 ++ᵇ stepTC16 ++ᵇ stepTC17 ++ᵇ
+    stepTC18 ++ᵇ stepTC19 ++ᵇ stepTC20 ++ᵇ stepTC21 ++ᵇ stepTC22 ++ᵇ stepTC23 ++ᵇ
+    stepTC24 ++ᵇ stepTC25 ++ᵇ stepTC26 ++ᵇ stepTC27 ++ᵇ stepTC28 ++ᵇ stepTC29 ++ᵇ
+    stepTC30 ++ᵇ stepTC31 ++ᵇ stepTC32 ++ᵇ stepTC33 ++ᵇ stepTC34 ++ᵇ stepTC35 ++ᵇ
+    stepTC36 ++ᵇ stepTC37 ++ᵇ stepTC38 ++ᵇ stepTC39 ++ᵇ stepTC40 ++ᵇ stepTC41 ++ᵇ
+    stepTC42 ++ᵇ stepTC43 ++ᵇ stepTC44 ++ᵇ stepTC45 ++ᵇ stepTC46 ++ᵇ stepTC47 ++ᵇ
+    stepTC48 ++ᵇ stepTC49 ++ᵇ stepTC50 ++ᵇ stepTC51 ++ᵇ stepTC52 ++ᵇ stepTC53 ++ᵇ
+    stepTC54 ++ᵇ stepTC55 ++ᵇ stepTC56 ++ᵇ stepTC57 ++ᵇ stepTC58 ++ᵇ stepTC59 ++ᵇ
+    stepTC60 ++ᵇ stepTC61 ++ᵇ stepTC62 ++ᵇ stepTC63
+  rw [← Nat.zero_add n]
+  exact h ⟨n, Nat.lt_succ_of_le hn⟩
 
 private theorem score (n : ℕ) (hn : n ≤ 512) (k : Fin 2) (j : Fin 17) :
     corr k n j = tab n k j := by
@@ -5900,56 +5813,17 @@ private theorem winCC42 : ∀ t : Fin 9, reached (504 + t.val) := by
   decide +kernel
 
 private theorem winC (n : ℕ) (hn : n ≤ 512) : reached n := by
-  by_cases high : 504 ≤ n
-  · let t : Fin 9 := ⟨n - 504, by omega⟩; have e : 504 + t.val = n := by dsimp [t]; omega
-    exact e ▸ winCC42 t
-  let b : Fin 42 := ⟨n / 12, by omega⟩; let t : Fin 12 := Fin.ofNat 12 n;
-  have h : ∀ b : Fin 42, reached (12 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact winCC0 t
-    · exact winCC1 t
-    · exact winCC2 t
-    · exact winCC3 t
-    · exact winCC4 t
-    · exact winCC5 t
-    · exact winCC6 t
-    · exact winCC7 t
-    · exact winCC8 t
-    · exact winCC9 t
-    · exact winCC10 t
-    · exact winCC11 t
-    · exact winCC12 t
-    · exact winCC13 t
-    · exact winCC14 t
-    · exact winCC15 t
-    · exact winCC16 t
-    · exact winCC17 t
-    · exact winCC18 t
-    · exact winCC19 t
-    · exact winCC20 t
-    · exact winCC21 t
-    · exact winCC22 t
-    · exact winCC23 t
-    · exact winCC24 t
-    · exact winCC25 t
-    · exact winCC26 t
-    · exact winCC27 t
-    · exact winCC28 t
-    · exact winCC29 t
-    · exact winCC30 t
-    · exact winCC31 t
-    · exact winCC32 t
-    · exact winCC33 t
-    · exact winCC34 t
-    · exact winCC35 t
-    · exact winCC36 t
-    · exact winCC37 t
-    · exact winCC38 t
-    · exact winCC39 t
-    · exact winCC40 t
-    · exact winCC41 t
-  have e : 12 * b.val + t.val = n := by change 12 * (n / 12) + n % 12 = n; omega
-  exact e ▸ h b
+  have h :=
+    winCC0 ++ᵇ winCC1 ++ᵇ winCC2 ++ᵇ winCC3 ++ᵇ winCC4 ++ᵇ winCC5 ++ᵇ
+    winCC6 ++ᵇ winCC7 ++ᵇ winCC8 ++ᵇ winCC9 ++ᵇ winCC10 ++ᵇ winCC11 ++ᵇ
+    winCC12 ++ᵇ winCC13 ++ᵇ winCC14 ++ᵇ winCC15 ++ᵇ winCC16 ++ᵇ winCC17 ++ᵇ
+    winCC18 ++ᵇ winCC19 ++ᵇ winCC20 ++ᵇ winCC21 ++ᵇ winCC22 ++ᵇ winCC23 ++ᵇ
+    winCC24 ++ᵇ winCC25 ++ᵇ winCC26 ++ᵇ winCC27 ++ᵇ winCC28 ++ᵇ winCC29 ++ᵇ
+    winCC30 ++ᵇ winCC31 ++ᵇ winCC32 ++ᵇ winCC33 ++ᵇ winCC34 ++ᵇ winCC35 ++ᵇ
+    winCC36 ++ᵇ winCC37 ++ᵇ winCC38 ++ᵇ winCC39 ++ᵇ winCC40 ++ᵇ winCC41 ++ᵇ
+    winCC42
+  rw [← Nat.zero_add n]
+  exact h ⟨n, Nat.lt_succ_of_le hn⟩
 
 private def fastSet (k : Fin 2) (n : ℕ) : Finset ℕ :=
   (Finset.univ.filter (fun i : Fin 17 ↦ markC k n i = true)).image shift
@@ -6128,74 +6002,41 @@ private theorem rankCC41 : ∀ t : Fin 12, ranks (492 + t.val) := by
 private theorem rankCC42 : ∀ t : Fin 9, ranks (504 + t.val) := by unfold ranks; decide +kernel
 
 private theorem rankC (n : ℕ) (hn : n ≤ 512) : ranks n := by
-  by_cases high : 504 ≤ n
-  · let t : Fin 9 := ⟨n - 504, by omega⟩; have e : 504 + t.val = n := by dsimp [t]; omega
-    exact e ▸ rankCC42 t
-  let b : Fin 42 := ⟨n / 12, by omega⟩; let t : Fin 12 := Fin.ofNat 12 n;
-  have h : ∀ b : Fin 42, ranks (12 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact rankCC0 t
-    · exact rankCC1 t
-    · exact rankCC2 t
-    · exact rankCC3 t
-    · exact rankCC4 t
-    · exact rankCC5 t
-    · exact rankCC6 t
-    · exact rankCC7 t
-    · exact rankCC8 t
-    · exact rankCC9 t
-    · exact rankCC10 t
-    · exact rankCC11 t
-    · exact rankCC12 t
-    · exact rankCC13 t
-    · exact rankCC14 t
-    · exact rankCC15 t
-    · exact rankCC16 t
-    · exact rankCC17 t
-    · exact rankCC18 t
-    · exact rankCC19 t
-    · exact rankCC20 t
-    · exact rankCC21 t
-    · exact rankCC22 t
-    · exact rankCC23 t
-    · exact rankCC24 t
-    · exact rankCC25 t
-    · exact rankCC26 t
-    · exact rankCC27 t
-    · exact rankCC28 t
-    · exact rankCC29 t
-    · exact rankCC30 t
-    · exact rankCC31 t
-    · exact rankCC32 t
-    · exact rankCC33 t
-    · exact rankCC34 t
-    · exact rankCC35 t
-    · exact rankCC36 t
-    · exact rankCC37 t
-    · exact rankCC38 t
-    · exact rankCC39 t
-    · exact rankCC40 t
-    · exact rankCC41 t
-  have e : 12 * b.val + t.val = n := by change 12 * (n / 12) + n % 12 = n; omega
-  exact e ▸ h b
+  have h :=
+    rankCC0 ++ᵇ rankCC1 ++ᵇ rankCC2 ++ᵇ rankCC3 ++ᵇ rankCC4 ++ᵇ rankCC5 ++ᵇ
+    rankCC6 ++ᵇ rankCC7 ++ᵇ rankCC8 ++ᵇ rankCC9 ++ᵇ rankCC10 ++ᵇ rankCC11 ++ᵇ
+    rankCC12 ++ᵇ rankCC13 ++ᵇ rankCC14 ++ᵇ rankCC15 ++ᵇ rankCC16 ++ᵇ rankCC17 ++ᵇ
+    rankCC18 ++ᵇ rankCC19 ++ᵇ rankCC20 ++ᵇ rankCC21 ++ᵇ rankCC22 ++ᵇ rankCC23 ++ᵇ
+    rankCC24 ++ᵇ rankCC25 ++ᵇ rankCC26 ++ᵇ rankCC27 ++ᵇ rankCC28 ++ᵇ rankCC29 ++ᵇ
+    rankCC30 ++ᵇ rankCC31 ++ᵇ rankCC32 ++ᵇ rankCC33 ++ᵇ rankCC34 ++ᵇ rankCC35 ++ᵇ
+    rankCC36 ++ᵇ rankCC37 ++ᵇ rankCC38 ++ᵇ rankCC39 ++ᵇ rankCC40 ++ᵇ rankCC41 ++ᵇ
+    rankCC42
+  rw [← Nat.zero_add n]
+  exact h ⟨n, Nat.lt_succ_of_le hn⟩
+
+/-- For a decidable relation `R` on shift sets, suppose `s` lies in `[1, 512]` and
+`ranks n` implies that `R` on the two tabulated sets is equivalent to membership in `s`.
+Then filtering that interval by `R` on the actual winners gives `s`. -/
+private theorem filterWinners (R : Finset ℕ → Finset ℕ → Prop) [dec : DecidableRel R]
+    (s : Finset ℕ) (bounds : ∀ n ∈ s, 1 ≤ n ∧ n ≤ 512)
+    (test : ∀ n, ranks n → (R (fastSet 0 n) (fastSet 1 n) ↔ n ∈ s)) :
+    (Finset.Icc 1 512).filter (fun n ↦ R (winners 0 n) (winners 1 n)) = s := by
+  have hs : s ⊆ Finset.Icc 1 512 := fun n hn ↦ Finset.mem_Icc.mpr (bounds n hn)
+  refine Eq.trans (Finset.filter_congr ?_) (Finset.filter_mem_eq_of_subset hs)
+  intro n hn
+  have h := (Finset.mem_Icc.mp hn).2
+  rw [winnersC 0 n h, winnersC 1 n h]
+  exact test n (rankC n h)
 
 private theorem diffEq :
     (Finset.Icc 1 512).filter (fun n ↦ winners 0 n ≠ winners 1 n) = diffH := by
-  ext n; rw [Finset.mem_filter, Finset.mem_Icc]; constructor
-  · rintro ⟨⟨_, hn⟩, hw⟩; rw [winnersC 0 n hn, winnersC 1 n hn] at hw;
-    exact (rankC n hn).1.mp hw
-  · intro h; have b : ∀ n ∈ diffH, 1 ≤ n ∧ n ≤ 512 := by decide +kernel
-    have hn := b n h; refine ⟨hn, ?_⟩; rw [winnersC 0 n hn.2, winnersC 1 n hn.2];
-    exact (rankC n hn.2).1.mpr h
+  have b : ∀ n ∈ diffH, 1 ≤ n ∧ n ≤ 512 := by decide +kernel
+  exact filterWinners (· ≠ ·) diffH b (fun _ h ↦ h.1)
 
 private theorem sepEq :
     (Finset.Icc 1 512).filter (fun n ↦ Disjoint (winners 0 n) (winners 1 n)) = sepH := by
-  ext n; rw [Finset.mem_filter, Finset.mem_Icc]; constructor
-  · rintro ⟨⟨_, hn⟩, hw⟩; rw [winnersC 0 n hn, winnersC 1 n hn] at hw;
-    exact (rankC n hn).2.1.mp hw
-  · intro h; have b : ∀ n ∈ sepH, 1 ≤ n ∧ n ≤ 512 := by decide +kernel
-    have hn := b n h; refine ⟨hn, ?_⟩; rw [winnersC 0 n hn.2, winnersC 1 n hn.2];
-    exact (rankC n hn.2).2.1.mpr h
+  have b : ∀ n ∈ sepH, 1 ≤ n ∧ n ≤ 512 := by decide +kernel
+  exact filterWinners Disjoint sepH b (fun _ h ↦ h.2.1)
 
 private def stat (s : Finset ℕ) (c mi ma : ℕ) : Prop :=
   s.card = c ∧ s.min' = (fun _ ↦ mi) ∧ s.max' = (fun _ ↦ ma)
