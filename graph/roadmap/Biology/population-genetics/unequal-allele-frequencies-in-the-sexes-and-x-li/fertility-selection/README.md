@@ -6,7 +6,8 @@ out matings between opposite homozygotes.
 
 - [The fertility-weighted zygote law](zygote-law.md)
 - [Multiplicative fertility reduces to sex-differential viability selection](multiplicative-fertility.md)
-- [Opposite homozygotes, Hardy–Weinberg proportions and a fall in mean fertility](opposite-homozygotes.md)
+- [Opposite-homozygote fertility shifts the zygote law](opposite-homozygote-fertility-shifts-the-zygote-law.md)
+- [Exact one-generation decline in mean fertility](exact-one-generation-decline-in-mean-fertility.md)
 
 ## Sources
 
