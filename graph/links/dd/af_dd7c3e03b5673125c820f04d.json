@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/commitment-schemes/commitments-from-oblivious-transfer/diffie-hellman-prf.md"}], "id": "af_dd7c3e03b5673125c820f04d", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.OPRF.dhPRF"}}]}
