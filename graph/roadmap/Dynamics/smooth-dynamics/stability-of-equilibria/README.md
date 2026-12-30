@@ -32,6 +32,7 @@
 - [A local contraction towards a point gives local asymptotic stability](is-locally-asymptotically-stable-on-of-d.md)
 - [A Lyapunov stable point of `S` is a fixed point](is-fixed-pt.md)
 - [Derivative test for a fixed point of a real function](is-locally-asymptotically-stable-on-of-h.md)
+- [Stability of a fixed point from the spectral radius of the derivative](fixed-point-stability-from-the-spectral-radius-of-the-derivative.md)
 - [A map of the closed unit interval that raises every interior point attracts to `1`](is-locally-attracting-on-one-and-not-zer.md)
 - [Reflecting the closed unit interval preserves local attraction](is-locally-attracting-on-reflect-iff.md)
 - [Endpoints of equal stability force an interior fixed point](exists-is-fixed-pt-of-is-locally-attract.md)

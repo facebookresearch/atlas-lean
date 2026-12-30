@@ -23,10 +23,12 @@ If $\mathcal R_0 < 1$, then the disease-free periodic solution is asymptotically
 ## Proof depends on
 
 - [The periodic reproduction number and the Floquet multipliers of the infected subsystem](periodic-reproduction-number-by-floquet-multipliers.md)
+- [Monodromy matrix of a block triangular periodic system](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-of-a-block-triangular-system.md), for the linearization at $(0,z^0)$, where $\partial_zf_1(t,0,z^0(t))=0$
+- [Linearized stability of a periodic solution of a periodic equation](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/linearized-stability-along-periodic-orbits/linearized-stability-of-a-periodic-solution-of-a-periodic-equation.md), which also states the definitions of stability
 
 ## Expansion
 
-A good expansion first finds the locator of the stability theorem in the paper of Wang and Zhao and compares the assumptions on the splitting into new infections and transitions, then gives pages for the block triangular form of the monodromy matrix of the linearization and for the stability of a fixed point of a continuously differentiable map from the spectral radius of its derivative, applied to the map that sends an initial value at time $0$ to the value at time $T$.
+The two steps of the proof that do not concern the reproduction number have pages, listed above. It remains to find the locator of the stability theorem in the paper of Wang and Zhao and to compare the assumptions on the splitting into new infections and transitions.
 
 ## Sources
 
