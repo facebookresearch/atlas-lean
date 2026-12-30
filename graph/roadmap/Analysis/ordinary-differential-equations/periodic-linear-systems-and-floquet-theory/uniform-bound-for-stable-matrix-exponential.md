@@ -8,7 +8,9 @@ $$\|\exp(t A)\| \le C \qquad \text{for every } t \ge 0.$$
 
 - [Exponential of a complex square matrix](../../complex-analysis/differential-equations-in-the-complex-domain/matrix-exponential.md)
 - [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
-- [Characteristic polynomial of an operator](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
+- [Natural number rank of a module](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/module-finrank.md): the dimension of the eigenspace over $\mathbb C$.
+- [Characteristic polynomial of a square matrix](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/matrix-charpoly.md)
+- [Root multiplicity of a polynomial](../../../Algebra/zeros-of-polynomials/subspace-polynomials-over-finite-fields/root-multiplicity.md): the algebraic multiplicity of each eigenvalue.
 - [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
@@ -16,11 +18,15 @@ $$\|\exp(t A)\| \le C \qquad \text{for every } t \ge 0.$$
 
 - [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md)
 - [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md)
+- [Schur decomposition of a complex square matrix](../../../LinearAlgebra/matrix-decompositions/schur-decomposition/exists-unitary-group-is-upper-triangular.md): a triangular representation over $\mathbb C$.
+- [The determinant of a linear map is the determinant of its matrix in any basis](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det-to-matrix.md)
+- [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md): the diagonal factors of the characteristic polynomial in a triangular basis.
 - [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md)
-
-## Expansion
-
-- Prove that if $J$ is a [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md) of $A$, then for every Jordan block of $J$ whose eigenvalue $\alpha_j$ has $\operatorname{Re} \alpha_j < 0$, every entry of its matrix exponential $\exp(t J_j)$ is bounded on $[0, \infty)$ (stated without proof in Teschl, 2012, Section 3.2, the paragraph before Theorem 3.4, pp. 70–71).
+- [Entries of a Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block-apply.md): the diagonal and superdiagonal entries.
+- [Exponential decay bound for a Hurwitz matrix exponential](exponential-decay-bound-for-hurwitz-matrix-exponential.md): the bound at rate $0$ for each block with eigenvalue of strictly negative real part.
+- [Exponential of a time-scaled Jordan block](../one-parameter-groups-of-matrices/exponential-of-a-jordan-block.md): the scalar exponential on a block of size one.
+- [Modulus of the complex exponential](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
+- [Intertwining passes to the exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/exp-mul-eq-mul-exp-of-mul-eq.md): the block inclusions and the change of basis.
 
 ## Sources
 
