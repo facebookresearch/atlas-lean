@@ -7,16 +7,6 @@ Let $S$ be a finite set of $k$ states, $\sigma$ observed states, $\mathrm{ch}$ a
   $D(t, s) = D(l, a_l) + D(r, a_r) + c_l + c_r$, where $a_l$ and $a_r$ are the children's states in $\ell(t, s)$, $c_l = 1$ if $s \in F(l)$ and $c_l = 1 + k$ otherwise, and $c_r$ likewise.
 - The operation count is $W_F(t) = B(t) + k + D(t, \mathrm{ch}(F(t)))$, the middle term paying for the choice of the root state.
 
-## Depends on
-
-- [Rooted binary tree with transition weights](../felsenstein-s-pruning-algorithm/tree.md)
-- [Fitch's algorithm](fitch.md)
-- [Fitch's top-down labeling](fitch-labeling.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - *Algorithms for Phylogenetic Reconstructions*, lecture notes, Bielefeld University, summer 2019 version (prefaces by M. Vingron, J. Stoye, H. Luz and R. Wittler), <https://gi.cebitec.uni-bielefeld.de/_media/teaching/2019summer/phylogeny/phylogeny_ss19.pdf>, §5.2, pp. 28–29 (the two phases, a traversal of $O(n)$ steps with $O(k)$ time per node, $k$ the number of states, written $\sigma$ there). The exact cost model and the operation count are this page's convention.
