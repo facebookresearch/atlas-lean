@@ -17,13 +17,12 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Logic.Equiv.Fin.Basic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Logics.Propositional.CookReckhowProperties
-import MathlibExt.Computability.TuringMachine.Iteration
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 
 /-!
@@ -1068,189 +1067,29 @@ private theorem target_feasible {n m : ℕ} {s t : Fin m → Fin n}
 /-! ### Polynomial-time enumeration -/
 
 open MetaMathlibExt.BitstringEncoding Computability
-open Cslib.Complexity (IsPolyTime isPolyTime_id)
+open Cslib.Complexity (IsPolyTime isPolyTime_const isPolyTime_id)
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.FrameMap (frameMarks frameMarks_frames)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polySize polyLengthLe)
 open Cslib.Complexity.Karp (encodeE encodeE_eq)
 open GraphColoring.Transducer (convF isPolyTime_convF)
 open GraphColoring.Hardness (convF_encodeE)
 
-private def skipBit (w : Bits) : Bits :=
-  delimit (firstFrame w).tail ++
-    (if (firstFrame w).isEmpty then afterFrame w else (afterFrame w).tail)
-
-private theorem skipBit_iter (n : ℕ) (c w : Bits) (hn : c.length ≤ n) :
-    afterFrame (skipBit^[n] (delimit c ++ w)) = w.drop c.length := by
-  induction n generalizing c w with
-  | zero =>
-    have hc : c = [] := List.length_eq_zero_iff.mp (Nat.le_zero.mp hn)
-    simp [hc]
-  | succ n ih =>
-    rw [Function.iterate_succ_apply]
-    cases c with
-    | nil => simpa [skipBit] using ih [] w (Nat.zero_le n)
-    | cons b c =>
-      have hc : c.length ≤ n := Nat.le_of_succ_le_succ hn
-      simp only [skipBit, firstFrame_delimit, afterFrame_delimit, List.isEmpty_cons,
-        Bool.false_eq_true, ite_false, List.tail_cons, ih c w.tail hc, List.length_cons]
-      cases w <;> simp
-
-private theorem polySkip {count data : Bits → Bits}
-    (hc : IsPolyTime count) (hd : IsPolyTime data) :
-    IsPolyTime (fun w => (data w).drop (count w).length) := by
-  have hs : IsPolyTime skipBit := polyPack (polyFirstFrame.comp polyTail)
-    (polyIte (polyFirstFrame.comp polyIsEmpty) polyAfterFrame (polyAfterFrame.comp polyTail))
-  have hi := hs.iterate 3 (fun w => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have h := length_frames w
-    simp only [skipBit, List.length_append, length_delimit, List.length_tail]
-    split
-    · omega
-    · rw [List.length_tail]
-      omega)
-  convert ((polyPack hc hd).comp hi).comp polyAfterFrame using 2 with w
-  dsimp only [Function.comp_apply]
-  symm
-  apply skipBit_iter
-  simp only [length_bitEncode_bits, List.length_append, length_delimit]
-  omega
-
-private def emitStep (f : Bits → ℕ → Bits) (w : Bits) : Bits :=
-  let reserve := firstFrame w
-  let ctx := firstFrame (afterFrame w)
-  let rest := afterFrame (afterFrame w)
-  let clock := firstFrame rest
-  let block := f ctx clock.tail.length
-  if clock.isEmpty then w
-  else if decide (block.length ≤ reserve.length) then
-    delimit (reserve.drop block.length) ++
-      (delimit ctx ++ (delimit clock.tail ++ (block ++ afterFrame rest)))
-  else []
-
-private theorem polyEmitStep {f : Bits → ℕ → Bits}
-    (hf : IsPolyTime (fun w => f (firstFrame w) (afterFrame w).length)) :
-    IsPolyTime (emitStep f) := by
-  have hctx := polyAfterFrame.comp polyFirstFrame
-  have hr := polyAfterFrame.comp polyAfterFrame
-  have hclock := hr.comp polyFirstFrame
-  have htail := hclock.comp polyTail
-  have hblock : IsPolyTime (fun w =>
-      f (firstFrame (afterFrame w)) (firstFrame (afterFrame (afterFrame w))).tail.length) := by
-    simpa only [Function.comp_def, firstFrame_delimit, afterFrame_delimit] using
-      (polyPack hctx htail).comp hf
-  exact polyIte (hclock.comp polyIsEmpty) isPolyTime_id
-    (polyIte ((polyPair polyFirstFrame hblock).comp polyLengthLe)
-      (polyPack (polySkip hblock polyFirstFrame)
-        (polyPack hctx (polyPack htail (polyAppend hblock (hr.comp polyAfterFrame)))))
-      (polyConst []))
-
-private theorem emitStep_growth (f : Bits → ℕ → Bits) (w : Bits) :
-    (emitStep f w).length ≤ w.length + 3 := by
-  have h₀ := length_frames w
-  have h₁ := length_frames (afterFrame w)
-  have h₂ := length_frames (afterFrame (afterFrame w))
-  simp only [emitStep]
-  split
-  · omega
-  · split
-    · rename_i h
-      simp only [decide_eq_true_eq, List.length_tail] at h
-      simp only [List.length_append, List.length_drop, List.length_tail, length_delimit]
-      omega
-    · exact Nat.zero_le _
+private abbrev Bits := List Bool
 
 private def emitted (f : Bits → ℕ → Bits) (ctx : Bits) (n : ℕ) : Bits :=
   (List.range n).flatMap (f ctx)
 
-private theorem emitStep_iter (f : Bits → ℕ → Bits) (ctx : Bits) (steps : ℕ)
-    (r c o : Bits) (hc : c.length ≤ steps) (hr : (emitted f ctx c.length).length ≤ r.length) :
-    afterFrame (afterFrame (afterFrame ((emitStep f)^[steps]
-      (delimit r ++ (delimit ctx ++ (delimit c ++ o)))))) = emitted f ctx c.length ++ o := by
-  induction steps generalizing r c o with
-  | zero =>
-    have he : c = [] := List.length_eq_zero_iff.mp (Nat.le_zero.mp hc)
-    simp [he, emitted]
-  | succ steps ih =>
-    rw [Function.iterate_succ_apply]
-    cases c with
-    | nil =>
-      simpa [emitStep] using ih r [] o (Nat.zero_le _) (by simp [emitted])
-    | cons b c =>
-      have he : emitted f ctx (b :: c).length = emitted f ctx c.length ++ f ctx c.length := by
-        simp [emitted, List.range_succ]
-      have hstep : (f ctx c.length).length ≤ r.length := by
-        simp only [he, List.length_append] at hr
-        omega
-      have hs : (emitted f ctx c.length).length ≤ (r.drop (f ctx c.length).length).length := by
-        simp only [he, List.length_append] at hr
-        simp only [List.length_drop]
-        omega
-      have hc' : c.length ≤ steps := Nat.le_of_succ_le_succ hc
-      simp only [emitStep, firstFrame_delimit, afterFrame_delimit, List.isEmpty_cons,
-        Bool.false_eq_true, ite_false, List.tail_cons, hstep, decide_true, ite_true, he]
-      rw [ih _ _ _ hc' hs, List.append_assoc]
-
-private theorem polyEmitted {f : Bits → ℕ → Bits} {c : Bits → Bits}
-    (hf : IsPolyTime (fun w => f (firstFrame w) (afterFrame w).length))
-    (hc : IsPolyTime c) : IsPolyTime (fun w => emitted f w (c w).length) := by
-  obtain ⟨q, hq⟩ := ComplexityTheory.IsPolyTime.length_bound hf
-  let size (w : Bits) := (delimit w ++ c w).length
-  let pad (w : Bits) := List.replicate ((Polynomial.X * q).eval (size w)) false
-  have hp : IsPolyTime pad := (polyPack isPolyTime_id hc).comp (polySize _)
-  have init := polyPack hp (polyPack isPolyTime_id (polyPack hc (polyConst [])))
-  have hl := (polyEmitStep hf).iterate 9 fun w => by
-    simp only [length_bitEncode_bits]
-    have h := emitStep_growth f w
-    omega
-  have hb (w : Bits) : (emitted f w (c w).length).length ≤ (pad w).length := by
-    have h (i : ℕ) (hi : i ∈ List.range (c w).length) :
-        (f w i).length ≤ q.eval (size w) := by
-      have hi' := List.mem_range.mp hi
-      have hh := hq (delimit w ++ (c w).take i)
-      simp only [firstFrame_delimit, afterFrame_delimit, List.length_take, min_eq_left hi'.le] at hh
-      apply hh.trans (TM2Composition.eval_mono q ?_)
-      simp only [size, List.length_append, List.length_take, min_eq_left hi'.le]
-      omega
-    unfold emitted
-    rw [List.length_flatMap]
-    refine (List.sum_le_sum h).trans ?_
-    simp only [List.map_const', List.length_range, List.sum_replicate, smul_eq_mul,
-      pad, List.length_replicate, Polynomial.eval_mul, Polynomial.eval_X]
-    exact Nat.mul_le_mul_right _ (by simp [size])
-  convert (init.comp hl).comp ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame)
-    using 2 with w
-  dsimp only [Function.comp_apply]
-  symm
-  simpa only [List.append_nil, id_eq] using emitStep_iter f w _ (pad w) (c w) []
-    (by simp only [length_bitEncode_bits, List.length_append, length_delimit]; omega) (hb w)
-
 private theorem polyStatic {A : Type*} (as : List A) (f : A → Bits → Bits)
     (hf : ∀ a ∈ as, IsPolyTime (f a)) : IsPolyTime (fun w => as.flatMap fun a => f a w) := by
   induction as with
-  | nil => exact polyConst []
+  | nil => exact isPolyTime_const []
   | cons a as ih =>
     exact polyAppend (hf a (List.mem_cons_self ..))
       (ih (fun b hb => hf b (List.mem_cons_of_mem _ hb)))
 
-private theorem polyLen : IsPolyTime (fun w : Bits => encodeNat w.length) := by
-  let f : Bits → Bits := scan (fun (_ : Unit) _ => ((), [true])) (fun _ => [false]) ()
-  have hf : IsPolyTime f := polyScan _ _ _
-  have h (w : Bits) : f w = encodeE w.length [] := by
-    induction w with
-    | nil => rfl
-    | cons b w ih =>
-      have hstep : f (b :: w) = true :: f w := rfl
-      rw [hstep, ih, encodeE_eq, encodeE_eq, List.length_cons, List.replicate_succ]
-      rfl
-  convert (hf.comp isPolyTime_convF).comp polyFirstFrame using 2 with w
-  rw [Function.comp_apply, Function.comp_apply, h, convF_encodeE]
-  change encodeNat w.length = firstFrame (delimit (encodeNat (w.length + 3 * 0)) ++ _)
-  rw [firstFrame_delimit, Nat.mul_zero, Nat.add_zero]
-
 private theorem polyNatC (n : ℕ) : IsPolyTime (fun _ : Bits => encodeNat n) :=
-  polyConst _
+  isPolyTime_const _
 
 private theorem polyNatAdd {a b : Bits → ℕ}
     (ha : IsPolyTime (fun w => encodeNat (a w))) (hb : IsPolyTime (fun w => encodeNat (b w))) :
@@ -1295,7 +1134,7 @@ private theorem repeatWord_length (r : ℕ) (w : Bits) : (repeatWord r w).length
 private theorem polyRepeatWord (r : ℕ) {f : Bits → Bits} (hf : IsPolyTime f) :
     IsPolyTime (fun w => repeatWord r (f w)) := by
   induction r with
-  | zero => exact polyConst []
+  | zero => exact isPolyTime_const []
   | succ r ih =>
     simpa only [repeatWord, List.replicate_succ, List.flatten_cons] using polyAppend hf ih
 
@@ -1318,7 +1157,7 @@ private theorem polyEdgeClock : IsPolyTime edgeClock :=
 
 private theorem polyCopyClock : IsPolyTime copyClock :=
   polyAppend (polyRepeatWord 7 (polyAppend (polyRepeatWord 5 polyVertexClock)
-    (polyRepeatWord 12 polyEdgeClock))) (polyConst _)
+    (polyRepeatWord 12 polyEdgeClock))) (isPolyTime_const _)
 
 private def endpoint (w : Bits) (j : ℕ) (b : Fin 2) : ℕ :=
   let p := frameAt (encodeNat j) (edgeWord w)
@@ -1326,7 +1165,7 @@ private def endpoint (w : Bits) (j : ℕ) (b : Fin 2) : ℕ :=
 
 private theorem polyEndpoint (b : Fin 2) :
     IsPolyTime (fun w : Bits => encodeNat (endpoint (firstFrame w) (afterFrame w).length b)) := by
-  have h := polyFrameAt (polyAfterFrame.comp polyLen) (polyFirstFrame.comp polyEdgeWord)
+  have h := polyFrameAt (polyAfterFrame.comp polyLength) (polyFirstFrame.comp polyEdgeWord)
   by_cases hb : b = 0
   · simpa only [endpoint, hb, ite_true, Function.comp_def, normalizeNat_eq_encode_decode] using
       (h.comp polyFirstFrame).comp isPolyTime_normalizeNat
@@ -1369,11 +1208,11 @@ private theorem polyNumVertices {n m k : Bits → ℕ}
 
 private theorem polyBudget : IsPolyTime (fun w =>
     encodeNat (budget (vertexClock w).length (edgeClock w).length)) := by
-  have hn := polyVertexClock.comp polyLen
-  have hm := polyEdgeClock.comp polyLen
+  have hn := polyVertexClock.comp polyLength
+  have hm := polyEdgeClock.comp polyLength
   have hk : IsPolyTime (fun w =>
       encodeNat (copies (vertexClock w).length (edgeClock w).length)) := by
-    simpa only [Function.comp_def, length_copyClock] using polyCopyClock.comp polyLen
+    simpa only [Function.comp_def, length_copyClock] using polyCopyClock.comp polyLength
   exact polyNatAdd (polyNatMul hk (polyNatAdd (polyNatMul (polyNatC 8) hn)
     (polyNatMul (polyNatC 15) hm))) (polyNatAdd (polyNatMul (polyNatC 7)
       (polyNatAdd (polyNatMul (polyNatC 5) hn) (polyNatMul (polyNatC 12) hm))) (polyNatC 1))
@@ -1393,18 +1232,17 @@ private theorem polyBundleBits {x : Bits → Bits} {d a b : Bits → ℕ} (hx : 
     (hd : IsPolyTime (fun w => encodeNat (d w))) (ha : IsPolyTime (fun w => encodeNat (a w)))
     (hb : IsPolyTime (fun w => encodeNat (b w))) :
     IsPolyTime (fun w => bundleBits (x w) (d w) (a w) (b w)) := by
-  have hn := (polyFirstFrame.comp (hx.comp polyVertexClock)).comp polyLen
-  have hm := (polyFirstFrame.comp (hx.comp polyEdgeClock)).comp polyLen
-  have hk := (polyFirstFrame.comp (hx.comp polyCopyClock)).comp polyLen
-  have hj := polyAfterFrame.comp polyLen
+  have hn := (polyFirstFrame.comp (hx.comp polyVertexClock)).comp polyLength
+  have hm := (polyFirstFrame.comp (hx.comp polyEdgeClock)).comp polyLength
+  have hk := (polyFirstFrame.comp (hx.comp polyCopyClock)).comp polyLength
+  have hj := polyAfterFrame.comp polyLength
   have hp := polyInnerNum hn hm hk (polyFirstFrame.comp hd) hj 0
   have hq := polyInnerNum hn hm hk (polyFirstFrame.comp hd) hj 1
   have hstep := polyAppend (polyEncodeEdge (polyFirstFrame.comp ha) hp)
     (polyAppend (polyEncodeEdge hp hq) (polyEncodeEdge (polyFirstFrame.comp hb) hq))
-  have h := polyEmitted (f := fun w j => pathBits (vertexClock (x w)).length
+  exact polyRange (f := fun w j => pathBits (vertexClock (x w)).length
     (edgeClock (x w)).length (copyClock (x w)).length (d w) (a w) (b w) j)
-    hstep (hx.comp polyCopyClock)
-  simpa only [bundleBits, emitted, Function.comp_def] using h
+    hstep isPolyTime_id (hx.comp polyCopyClock)
 
 private def spokeBits (v : ℕ) : Bits :=
   (List.finRange 3).flatMap fun c => encodeEdge 0 (litNum v c.val)
@@ -1437,8 +1275,8 @@ private def demandBits (w : Bits) :=
     emitted clauseBundleBits w (edgeClock w).length
 
 private theorem coreBits_poly : IsPolyTime coreBits := by
-  have hj := polyAfterFrame.comp polyLen
-  have hn := (polyFirstFrame.comp polyVertexClock).comp polyLen
+  have hj := polyAfterFrame.comp polyLength
+  have hn := (polyFirstFrame.comp polyVertexClock).comp polyLength
   have h₁ : IsPolyTime (fun w : Bits => spokeBits (afterFrame w).length) :=
     polyStatic _ _ (fun c _ => polyEncodeEdge (polyNatC 0) (polyLitNum hj c.val))
   have h₂ : IsPolyTime (fun w : Bits => spineBits (afterFrame w).length) :=
@@ -1448,12 +1286,13 @@ private theorem coreBits_poly : IsPolyTime coreBits := by
       polyEncodeEdge (polyLitNum (polyEndpoint b) (anotherColor c i).val)
         (polyClauseNum hn hj c.val))))
   exact polyAppend
-    (polyAppend (polyEmitted h₁ polyVertexClock) (polyEmitted h₂ polyVertexClock))
-    (polyEmitted h₃ polyEdgeClock)
+    (polyAppend (polyRange (f := fun _ => spokeBits) h₁ isPolyTime_id polyVertexClock)
+      (polyRange (f := fun _ => spineBits) h₂ isPolyTime_id polyVertexClock))
+    (polyRange h₃ isPolyTime_id polyEdgeClock)
 
 private theorem demandBits_poly : IsPolyTime demandBits := by
-  have hj := polyAfterFrame.comp polyLen
-  have hn := (polyFirstFrame.comp polyVertexClock).comp polyLen
+  have hj := polyAfterFrame.comp polyLength
+  have hn := (polyFirstFrame.comp polyVertexClock).comp polyLength
   have h₄ : IsPolyTime (fun w : Bits => spineBundleBits (firstFrame w) (afterFrame w).length) :=
     polyStatic _ _ (fun i _ => polyBundleBits polyFirstFrame
       (polyNatAdd (polyNatC i.val) (polyNatMul (polyNatC 2) hj)) (polyLitNum hj i.val)
@@ -1464,7 +1303,8 @@ private theorem demandBits_poly : IsPolyTime demandBits := by
         (polyNatAdd (polyNatC c.val) (polyNatMul (polyNatC 3) hj)))
       (polyNatC 0)
       (polyClauseNum hn hj c.val))
-  exact polyAppend (polyEmitted h₄ polyVertexClock) (polyEmitted h₅ polyEdgeClock)
+  exact polyAppend (polyRange h₄ isPolyTime_id polyVertexClock)
+    (polyRange h₅ isPolyTime_id polyEdgeClock)
 
 private def assemble (w : Bits) : Bits :=
   let header := encodeNat (numVertices (vertexClock w).length (edgeClock w).length
@@ -1632,8 +1472,8 @@ public theorem satDec_polyManyOneRed_minimumCycleBasisSpanningTree :
       Cslib.CookLevin.satDec minimumCycleBasisSpanningTreeDec
     := by
   refine ⟨assemble ∘ reduceCol, isPolyTime_reduceCol.comp ?_, reduction_correct⟩
-  apply polyPack (polyNumVertices (polyVertexClock.comp polyLen)
-    (polyEdgeClock.comp polyLen) (polyCopyClock.comp polyLen))
+  apply polyPack (polyNumVertices (polyVertexClock.comp polyLength)
+    (polyEdgeClock.comp polyLength) (polyCopyClock.comp polyLength))
   exact polyPack (polyAppend coreBits_poly demandBits_poly) polyBudget
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumCycleBasisSpanningTree
