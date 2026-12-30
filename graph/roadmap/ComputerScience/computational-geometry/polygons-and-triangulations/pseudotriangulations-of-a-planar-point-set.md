@@ -28,7 +28,8 @@ First compare the definition with Section 2.1 of G. Rote, F. Santos and I. Strei
 
 ## Related topics
 
-- [Number of edges of a pseudotriangulation](number-of-edges-of-a-pseudotriangulation.md)
+- [Edge and face counts for pseudotriangulations](edge-and-face-counts-for-pseudotriangulations.md)
+- [Pseudotriangulations with the fewest edges](minimum-edge-pseudotriangulations.md)
 
 ## Sources
 
