@@ -121,12 +121,6 @@ private theorem walkFrom_eq_zero_of_lt {q : ProfileState × ℕ} (hq : L < q.2)
 
 end Semiring
 
-private theorem visitsFrom_append (q : ProfileState × ℕ) (u v : List ProfileState) :
-    visitsFrom q (u ++ v) = visitsFrom q u ++ visitsFrom (u.foldl next q) v := by
-  induction u generalizing q with
-  | nil => simp [visitsFrom]
-  | cons t u ih => simp [visitsFrom, ih]
-
 private theorem le_of_mem_visitsFrom {q r : ProfileState × ℕ} {w : List ProfileState}
     (hr : r ∈ visitsFrom q w) : q.2 ≤ r.2 := by
   induction w generalizing q with
@@ -435,16 +429,13 @@ private theorem tsum_walkFrom_I (g : ProfileHMM L α ℝ≥0∞) {k : ℕ} (hk :
       (g.trans k .I .M * ∑' w, g.walkFrom (.M, k + 1) w +
         g.trans k .I .D * ∑' w, g.walkFrom (.D, k + 1) w) := by
   rw [tsum_replicate_append .I]
-  have hrep : ∀ n v, g.walkFrom (.I, k) (List.replicate n .I ++ v) =
-      g.trans k .I .I ^ n * g.walkFrom (.I, k) v := by
-    intro n v; rw [walkFrom_append, prefixFrom_replicate_I, foldl_next_replicate_I]
   have hn : ∀ n, (∑' v : List ProfileState, if v.head? = some .I then 0 else
       g.walkFrom (.I, k) (List.replicate n .I ++ v)) = g.trans k .I .I ^ n *
         ∑' v : List ProfileState, if v.head? = some .I then 0 else g.walkFrom (.I, k) v := by
     intro n
     rw [← ENNReal.tsum_mul_left]
     refine tsum_congr fun v => ?_
-    split_ifs <;> simp [hrep]
+    simp [walkFrom_append, prefixFrom_replicate_I, foldl_next_replicate_I]
   simp only [hn, ENNReal.tsum_mul_right, ENNReal.tsum_geometric]
   rw [tsum_walkFrom_I_exit g hk]
 
@@ -784,10 +775,8 @@ private theorem tsum_ite_mem_mul_I (g : ProfileHMM L α ℝ≥0∞) (k : ℕ) :
 
 private theorem tsum_list_snoc (f : List ProfileState → ℝ≥0∞) :
     ∑' u, f u = f [] + (∑' u, f (u ++ [.M]) + ∑' u, f (u ++ [.I]) + ∑' u, f (u ++ [.D])) := by
-  let e : List ProfileState ≃ List ProfileState :=
-    ⟨List.reverse, List.reverse, List.reverse_reverse, List.reverse_reverse⟩
   have he : ∀ F : List ProfileState → ℝ≥0∞, ∑' u : List ProfileState, F u.reverse = ∑' u, F u :=
-    fun F => e.tsum_eq F
+    (List.reverse_involutive.toPerm _).tsum_eq
   rw [← he f, tsum_list_profileState]
   simp only [List.reverse_nil, List.reverse_cons]
   rw [he (fun u : List ProfileState => f (u ++ [ProfileState.M])),
@@ -808,51 +797,27 @@ private theorem fwd_succ (g : ProfileHMM L α ℝ≥0∞) {s : ProfileState} (hs
   have hsplit : ∀ t : ProfileState, ∑' u : List ProfileState,
       (if (u ++ [t]).foldl next (.M, 0) = (s, k + 1) then g.prefixFrom (.M, 0) (u ++ [t])
         else 0) =
-      if t = s then ∑' u : List ProfileState,
-        ((if u.foldl next (.M, 0) = (.M, k) then g.prefixFrom (.M, 0) u else 0) * g.trans k .M s +
-          (if u.foldl next (.M, 0) = (.I, k) then g.prefixFrom (.M, 0) u else 0) *
-            g.trans k .I s +
-          (if u.foldl next (.M, 0) = (.D, k) then g.prefixFrom (.M, 0) u else 0) *
-            g.trans k .D s)
-      else 0 := by
+      if t = s then g.fwd (.M, k) * g.trans k .M s + g.fwd (.I, k) * g.trans k .I s +
+        g.fwd (.D, k) * g.trans k .D s else 0 := by
     intro t
     split_ifs with hts
     · subst hts
+      simp only [fwd, ← ENNReal.tsum_mul_right, ← tsum_add, prefixFrom_append,
+        List.foldl_append, List.foldl_cons, List.foldl_nil, prefixFrom, mul_one]
       refine tsum_congr fun u => ?_
-      rw [prefixFrom_append, List.foldl_append]
-      simp only [List.foldl_cons, List.foldl_nil, prefixFrom, mul_one]
-      generalize u.foldl next (.M, 0) = q'
-      obtain ⟨s', k'⟩ := q'
+      obtain ⟨s', k'⟩ := u.foldl next (.M, 0)
       cases s' <;> by_cases hk : k' = k <;> simp [next, hs, hk]
-    · refine (tsum_congr fun u => ?_).trans tsum_zero
-      rw [List.foldl_append]
-      simp only [List.foldl_cons, List.foldl_nil, next, Prod.mk.injEq]
-      simp [hts]
-  have hX : ∑' u : List ProfileState,
-      ((if u.foldl next (.M, 0) = (.M, k) then g.prefixFrom (.M, 0) u else 0) * g.trans k .M s +
-        (if u.foldl next (.M, 0) = (.I, k) then g.prefixFrom (.M, 0) u else 0) * g.trans k .I s +
-        (if u.foldl next (.M, 0) = (.D, k) then g.prefixFrom (.M, 0) u else 0) * g.trans k .D s) =
-      g.fwd (.M, k) * g.trans k .M s + g.fwd (.I, k) * g.trans k .I s +
-        g.fwd (.D, k) * g.trans k .D s := by
-    rw [tsum_add, tsum_add, ENNReal.tsum_mul_right, ENNReal.tsum_mul_right,
-      ENNReal.tsum_mul_right]
-    rfl
-  conv_lhs => rw [fwd, tsum_list_snoc, hsplit, hsplit, hsplit]
-  rw [← hX]
-  cases s
-  · simp
-  · exact absurd rfl hs
-  · simp
+    · simp [List.foldl_append, next, hts]
+  rw [fwd, tsum_list_snoc, hsplit, hsplit, hsplit]
+  cases s <;> simp at hs ⊢
 
 /-! ### Insert states -/
 
 private theorem tsum_append_replicate {β : Type*} [DecidableEq β] (c : β) (f : List β → ℝ≥0∞) :
     ∑' u, f u = ∑' n : ℕ, ∑' u : List β,
       (if u.getLast? = some c then 0 else f (u ++ List.replicate n c)) := by
-  let e : List β ≃ List β :=
-    ⟨List.reverse, List.reverse, List.reverse_reverse, List.reverse_reverse⟩
   have he : ∀ F : List β → ℝ≥0∞, ∑' u : List β, F u.reverse = ∑' u, F u :=
-    fun F => e.tsum_eq F
+    (List.reverse_involutive.toPerm _).tsum_eq
   rw [← he f, tsum_replicate_append c (fun u => f u.reverse)]
   refine tsum_congr fun n => ?_
   conv_rhs => rw [← he]
@@ -911,15 +876,9 @@ private theorem fwd_I (g : ProfileHMM L α ℝ≥0∞) (k : ℕ) :
     rw [tsum_congr hterm, ENNReal.tsum_mul_left, tsum_add, ENNReal.tsum_mul_right,
       ENNReal.tsum_mul_right]
     rfl
-  have hshift : ∑' n, G n = ∑' m, G (m + 1) := by
-    refine (Nat.succ_injective.tsum_eq (f := G) ?_).symm
-    intro n hn
-    cases n with
-    | zero => exact absurd hG0 hn
-    | succ m => exact ⟨m, rfl⟩
   rw [fwd, tsum_append_replicate .I]
   change ∑' n, G n = _
-  rw [hshift]
+  rw [tsum_eq_zero_add' CompleteLattice.summable, hG0, zero_add]
   simp only [hGs, ENNReal.tsum_mul_right, ENNReal.tsum_geometric]
 
 /-! ### Visited states -/
@@ -1083,22 +1042,15 @@ private theorem tsum_mul_walkProb (c : List ProfileState → ℝ≥0∞) (hc : �
 
 private theorem hasSum_walkProb : HasSum h.walkProb 1 := by
   have h1 := tsum_walkFrom_eq_one hs (isState_begin (L := L))
-  have hsum : Summable fun w => (h.toENNReal.walkFrom (.M, 0) w).toReal :=
-    ENNReal.summable_toReal (by rw [h1]; exact ENNReal.one_ne_top)
-  rw [show h.walkProb = fun w => (h.toENNReal.walkFrom (.M, 0) w).toReal from
-    funext (walkProb_eq_toReal hs)]
-  refine hsum.hasSum_iff.mpr ?_
-  rw [← ENNReal.tsum_toReal_eq (walkFrom_begin_ne_top hs), h1, ENNReal.toReal_one]
+  have h2 := ENNReal.hasSum_toReal (h1.trans_ne ENNReal.one_ne_top)
+  rwa [← ENNReal.tsum_toReal_eq (walkFrom_begin_ne_top hs), h1, ENNReal.toReal_one,
+    ← funext (walkProb_eq_toReal hs)] at h2
 
 private theorem hit_eq_tsum (s : ProfileState) (i : ℕ) :
     h.hit s i = (∑' w, if (s, i) ∈ visitsFrom (.M, 0) w then
       h.toENNReal.walkFrom (.M, 0) w else 0).toReal := by
-  calc h.hit s i = ∑' w, ((if (s, i) ∈ visitsFrom (.M, 0) w then (1 : ℝ≥0∞) else 0)).toReal *
-        h.walkProb w := tsum_congr fun w => by split_ifs <;> simp
-    _ = (∑' w, (if (s, i) ∈ visitsFrom (.M, 0) w then (1 : ℝ≥0∞) else 0) *
-        h.toENNReal.walkFrom (.M, 0) w).toReal :=
-        tsum_mul_walkProb hs _ (fun w => by split_ifs <;> simp)
-    _ = _ := by congr 1; exact tsum_congr fun w => by split_ifs <;> simp
+  rw [ENNReal.tsum_toReal_eq fun w => by split_ifs <;> simp [walkFrom_begin_ne_top hs]]
+  exact tsum_congr fun w => by split_ifs <;> simp [walkProb_eq_toReal hs]
 
 private theorem contrib_eq_tsum (s : ProfileState) (i : ℕ) :
     h.contrib s i =
@@ -1173,10 +1125,6 @@ private theorem hit_I_eq_add {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
 private theorem contrib_M_eq {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) : h.contrib .M k = h.hit .M k := by
   rw [contrib_eq_fwd hs (by decide) (by simp only [ne_eq, Prod.mk.injEq, true_and]; omega)
     ⟨hkL, by omega, by simp⟩, hit_M_eq hs hk1 hkL]
-
-omit hs in
-private theorem contrib_D_eq (k : ℕ) : h.contrib .D k = 0 := by
-  simp [contrib, letters]
 
 private theorem contrib_I_eq {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     h.contrib .I k = h.hit .I k / (1 - h.trans k .I .I) := by
@@ -1260,27 +1208,14 @@ private theorem tsum_runLen (g : ProfileHMM L α ℝ≥0∞) (s : ProfileState) 
       g.trans k s .I * g.trans k .I .I ^ n *
         (g.trans k .I .M * ∑' w, g.walkFrom (.M, k + 1) w +
           g.trans k .I .D * ∑' w, g.walkFrom (.D, k + 1) w) := by
-  rw [tsum_replicate_append .I, ← tsum_walkFrom_I_exit g hk]
-  have hm : ∀ m, ∑' v : List ProfileState, (if v.head? = some .I then 0 else
-      (if runLen (List.replicate m .I ++ v) = n + 1 then (1 : ℝ≥0∞) else 0) *
-        g.walkFrom (s, k) (List.replicate m .I ++ v)) =
-      if m = n + 1 then g.trans k s .I * g.trans k .I .I ^ n *
-        ∑' v, (if v.head? = some .I then 0 else g.walkFrom (.I, k) v) else 0 := by
-    intro m
-    split_ifs with hmn
-    · subst hmn
-      rw [← ENNReal.tsum_mul_left]
-      refine tsum_congr fun v => ?_
-      by_cases hv : v.head? = some .I
-      · simp [hv]
-      · rw [runLen_replicate_append hv, walkFrom_append, prefixFrom_replicate_succ,
-          foldl_next_replicate_succ]
-        simp [hv]
-    · refine (tsum_congr fun v => ?_).trans tsum_zero
-      by_cases hv : v.head? = some .I
-      · simp [hv]
-      · simp [hv, runLen_replicate_append hv, hmn]
-  rw [tsum_congr hm, tsum_ite_eq]
+  rw [tsum_replicate_append .I, ← tsum_walkFrom_I_exit g hk, tsum_eq_single (n + 1),
+    ← ENNReal.tsum_mul_left]
+  · refine tsum_congr fun v => ?_
+    by_cases hv : v.head? = some .I <;> simp [hv, runLen_replicate_append, walkFrom_append,
+      prefixFrom_replicate_succ, foldl_next_replicate_succ]
+  · intro m hm
+    refine tsum_eq_zero_iff.mpr fun v => ?_
+    by_cases hv : v.head? = some .I <;> simp [hv, runLen_replicate_append, hm]
 
 section Stochastic
 
@@ -1316,15 +1251,12 @@ private theorem tsum_letters_I_eq_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) (n 
     ∑' w, (if letters .I k w = n + 1 then h.walkProb w else 0) =
       h.hit .I k * (1 - h.trans k .I .I) * h.trans k .I .I ^ n := by
   calc ∑' w, (if letters .I k w = n + 1 then h.walkProb w else 0)
-      = ∑' w, ((if (visitsFrom (.M, 0) w).count (.I, k) = n + 1 then (1 : ℝ≥0∞) else 0)).toReal *
-          h.walkProb w := tsum_congr fun w => by
-        simp only [letters, reduceCtorEq, ↓reduceIte]; split_ifs <;> simp
-    _ = (∑' w, (if (visitsFrom (.M, 0) w).count (.I, k) = n + 1 then (1 : ℝ≥0∞) else 0) *
-          h.toENNReal.walkFrom (.M, 0) w).toReal :=
-        tsum_mul_walkProb hs _ (fun w => by split_ifs <;> simp)
-    _ = (∑' w, (if (visitsFrom (.M, 0) w).count (.I, k) = n + 1 then
+      = (∑' w, (if (visitsFrom (.M, 0) w).count (.I, k) = n + 1 then
           h.toENNReal.walkFrom (.M, 0) w else 0)).toReal := by
-        congr 1; exact tsum_congr fun w => by split_ifs <;> simp
+        rw [ENNReal.tsum_toReal_eq fun w => by split_ifs <;> simp [walkFrom_begin_ne_top hs]]
+        exact tsum_congr fun w => by
+          simp only [letters, reduceCtorEq, ↓reduceIte]
+          split_ifs <;> simp [walkProb_eq_toReal hs]
     _ = _ := by
         rw [tsum_count_I_eq_succ hs hk0 hkL n, ENNReal.toReal_mul, ENNReal.toReal_mul,
           ← hit_I_eq hs hk0 hkL, ENNReal.toReal_pow,
