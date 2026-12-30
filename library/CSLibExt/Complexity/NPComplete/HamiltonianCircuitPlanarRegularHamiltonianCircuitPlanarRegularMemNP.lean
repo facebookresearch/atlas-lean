@@ -11,19 +11,17 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitPlanarRegularDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.Geometry
-import CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.RawArith
 import CSLibExt.Complexity.NPComplete.HamiltonianCircuitRegularMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolyTime.Combinators
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PairedCertificates
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Cslib.Foundations.Data.Polynomial.Monotone
 import CSLibExt.Complexity.IntegralWitness
 import MathlibExt.Combinatorics.Graph.FiveColorDrawing
 import MathlibExt.Analysis.Convex.BrouwerFixedPoint
+import Mathlib.Data.List.GetD
 
 /-!
 # NP membership for planar regular Hamiltonian circuits
@@ -37,379 +35,112 @@ abscissae have a solution with polynomially many bits per height.
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitPlanarRegular
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory
-open HamiltonianCycleUndirected (HamiltonianCycleUndirectedInstance Graph
-  HamiltonianCycleUndirectedFeasible)
+open HamiltonianCycleUndirected (HamiltonianCycleUndirectedInstance Graph)
 open HamiltonianCircuitRegular (hamiltonianCircuitRegularDec hamiltonianCircuitRegular_mem_NP)
-open MetaMathlibExt.ComplexityTheory (isPolyTime_swap)
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyBlocks polyCombinePair unframeBits
-  unframeBits_encode)
-open FlipDistancePointSetTriangulation.Internal.RawArith
+open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open FlipDistancePointSetTriangulation.Internal.Geometry
   (GeneralPosition Orient Crosses collinear_iff_cross_eq_zero
-    segmentsMeetAtEndpoints_iff_not_crosses orient_point_eq_int)
-open MetaMathlibExt.ComplexityTheory.PolyTime (polyId)
+    segmentsMeetAtEndpoints_iff_not_crosses)
+open Cslib.Algorithms.Lean.Geometry (cross Straddles)
 open ConstrainedTriangulation (point coord SegmentsMeetAtEndpoints)
-open Computability (decodeNat)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw polySize polyLengthLe)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
+private abbrev Grid := List (ℕ × ℕ)
 
-open Classical in
-private theorem framedCertificate {L : DecisionProblem} (hL : L ∈ NP)
-    {V : (List Bool) × (List Bool) → Bool} (hV : IsPolyTime V) (q : Polynomial ℕ) :
-    (fun x => L x && decide (∃ w : (List Bool), w.length ≤ q.eval x.length ∧ V (x, w))) ∈ NP := by
-  classical
-  obtain ⟨p, R, hR, hspec⟩ := hL
-  let bounded (p : Polynomial ℕ) (R : (List Bool) × (List Bool) → Bool)
-      (xw : (List Bool) × (List Bool)) :=
-    decide (xw.2.length ≤ p.eval xw.1.length) && R xw
-  have polynomial (p : Polynomial ℕ) {R : (List Bool) × (List Bool) → Bool} (hR : IsPolyTime R) :
-      IsPolyTime (bounded p R) := by
-    have hb := (polySize p).map_fst.comp polyLengthLe
-    exact polyCombinePair (by simpa [Function.comp_def] using hb) hR
-  let split (f : (List Bool) → (List Bool)) (xw : (List Bool) × (List Bool)) := (xw.1, f xw.2)
-  have polySplit {f : (List Bool) → (List Bool)} (hf : IsPolyTime f) : IsPolyTime (split f) :=
-    (isPolyTime_swap.comp hf.map_fst).comp isPolyTime_swap
-  let check (xw : (List Bool) × (List Bool)) :=
-    bounded p R (split firstFrame xw) && bounded q V (split afterFrame xw)
-  refine ⟨Polynomial.C 2 * p + q + 1, check,
-    polyCombinePair ((polySplit polyFirstFrame).comp (polynomial p hR))
-      ((polySplit polyAfterFrame).comp (polynomial q hV)), ?_⟩
-  intro x
-  simp only [Bool.and_eq_true, decide_eq_true_eq]
-  constructor
-  · rintro ⟨hx, v, hv, ha⟩
-    obtain ⟨w, hw, hr⟩ := (hspec x).mp hx
-    refine ⟨delimit w ++ v, ?_, ?_⟩
-    · simp only [List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-        Polynomial.eval_C, Polynomial.eval_one]
-      omega
-    · simp [check, bounded, split, firstFrame_delimit, afterFrame_delimit, hw, hv, hr, ha]
-  · rintro ⟨w, -, hw⟩
-    simp only [check, bounded, split, Bool.and_eq_true, decide_eq_true_eq] at hw
-    exact ⟨(hspec x).mpr ⟨firstFrame w, hw.1.1, hw.1.2⟩,
-      afterFrame w, hw.2.1, hw.2.2⟩
-
-private theorem memNP_of_drawingVerifier (k : ℕ) (hk : 4 ≤ k)
-    {V : (List Bool) × (List Bool) → Bool} (hV : IsPolyTime V) (q : Polynomial ℕ)
-    (spec : ∀ x (i : HamiltonianCycleUndirectedInstance), bitDecode x = some i →
-      HamiltonianCircuitRegular.WellFormed k i → HamiltonianCycleUndirectedFeasible i →
-      ((Graph i).IsPlanar ↔ ∃ w : (List Bool), w.length ≤ q.eval x.length ∧ V (x, w))) :
-    hamiltonianCircuitPlanarRegularDec k ∈ NP := by
-  classical
-  have heq : hamiltonianCircuitPlanarRegularDec k =
-      fun x => hamiltonianCircuitRegularDec k x &&
-        decide (∃ w : (List Bool), w.length ≤ q.eval x.length ∧ V (x, w)) := by
-    funext x
-    rw [Bool.eq_iff_iff]
-    cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x with
-    | none =>
-      simp [hamiltonianCircuitPlanarRegularDec, hamiltonianCircuitRegularDec, hx]
-    | some i =>
-      simp only [hamiltonianCircuitPlanarRegularDec, hamiltonianCircuitRegularDec, hx,
-        decide_eq_true_eq, Bool.and_eq_true]
-      constructor
-      · rintro ⟨⟨hw, hp, hr⟩, hf⟩
-        exact ⟨⟨⟨hw, hr⟩, hf⟩, (spec x i hx ⟨hw, hr⟩ hf).mp hp⟩
-      · rintro ⟨⟨hw, hf⟩, hdraw⟩
-        exact ⟨⟨hw.1, (spec x i hx hw hf).mpr hdraw, hw.2⟩, hf⟩
-  rw [heq]
-  exact framedCertificate (hamiltonianCircuitRegular_mem_NP k hk) hV q
-
-
-private abbrev pointInput (n : ℕ) (ps : List ((ℕ × ℕ) × (ℕ × ℕ))) :
+private abbrev pointInput (n : ℕ) (ps : Grid) :
     FlipDistancePointSetTriangulation.FlipDistancePointSetTriangulationInstance :=
-  (n, ps, [], [], 0)
+  (n, ps.map (fun p => ((p.1, 0), (p.2, 0))), [], [], 0)
 
-/-- An integer drawing in general position with one point for each vertex and segments meeting
-only at shared endpoints. Each coordinate is represented as a difference of two naturals. -/
-private def integerDrawing (i : HamiltonianCycleUndirectedInstance)
-    (ps : List ((ℕ × ℕ) × (ℕ × ℕ))) : Prop :=
-  let points : ConstrainedTriangulation.ConstrainedTriangulationInstance := (i.1, [], ps)
-  ps.length = i.1 ∧ GeneralPosition (point points) ∧ SegmentsMeetAtEndpoints points (Graph i)
-
-private theorem IsDrawing.planar {i : HamiltonianCycleUndirectedInstance}
-    {ps : List ((ℕ × ℕ) × (ℕ × ℕ))}
-    (h : integerDrawing i ps) : (Graph i).IsPlanar := by
-  let f := point (FlipDistancePointSetTriangulation.pointSet (pointInput i.1 ps))
-  refine Or.inr ⟨f, h.2.1.1, fun u v huv => h.2.1.1.ne ((Graph i).ne_of_adj huv), ?_⟩
-  intro a b c d hab hcd hne z hz
-  refine h.2.2 hab hcd (fun he => ?_) hz
-  rcases Sym2.eq_iff.mp he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact hne rfl
-  · exact hne (Set.pair_comm _ _)
-
-private theorem allFrames {α : Type} [BitstringEncoding α] {P : (List Bool) → (List Bool) → Bool}
-    {c xs : (List Bool)} {as : List α} (hx : bitDecode xs = some as)
-    {Q : ∀ a, a ∈ as → Prop}
-    (h : ∀ b a (ha : a ∈ as), bitDecode b = some a → (P c b = true ↔ Q a ha)) :
-    allF P c xs = true ↔ ∀ a (ha : a ∈ as), Q a ha := by
-  change (undelimitBlocks xs).bind (List.mapM bitDecode) = some as at hx
-  obtain ⟨bs, hbs, hm⟩ := Option.bind_eq_some_iff.mp hx
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  rw [allF, hbs, List.all_eq_true]
-  obtain ⟨hlen, hrel⟩ := List.forall₂_iff_get.mp hf
-  constructor
-  · intro hb a ha
-    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ha
-    have hi' : i < bs.length := hlen.symm ▸ hi
-    exact (h _ _ ha (hrel i hi' hi)).mp (hb _ (List.getElem_mem hi'))
-  · intro ha b hb
-    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hb
-    have hi' : i < as.length := hlen ▸ hi
-    exact (h _ _ (List.getElem_mem hi') (hrel i hi hi')).mpr (ha _ (List.getElem_mem hi'))
-
-private def distinctPoints (ps : (List Bool)) : Bool :=
-  allSuffixes (fun _ p tail => allF (fun p q => !coordEqRaw p q) p tail) [] ps
-
-private theorem polyDistinctPoints : IsPolyTime distinctPoints := by
-  apply polyAllSuffixes _ (polyConst []) polyId
-  exact polyAllF (polyNotB (polyCoordEq polyFirstFrame polyAfterFrame))
-    (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame)
-
-private theorem distinctPoints_iff {ps : (List Bool)} {cs : List ((ℕ × ℕ) × (ℕ × ℕ))}
-    (h : bitDecode ps = some cs) :
-    distinctPoints ps = true ↔ (cs.map coordOf).Nodup := by
-  rw [distinctPoints, allSuffixes_decode h
-    (Q := fun p tail => tail.all (fun q => !decide (coordOf p = coordOf q))) (by
-      intro p tail a as hp ht
-      exact allF_decode ht (fun q b hq => by rw [coordEqRaw_eq hp hq]))]
-  clear h
-  induction cs with
-  | nil => simp [listSuffixCheck]
-  | cons a as ih =>
-    simp only [listSuffixCheck, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true',
-      decide_eq_false_iff_not, List.map_cons, List.nodup_cons, ih, List.mem_map]
-    constructor
-    · rintro ⟨ha, hrest⟩
-      refine ⟨?_, hrest⟩
-      rintro ⟨b, hb, he⟩
-      exact ha b hb he.symm
-    · rintro ⟨ha, hrest⟩
-      exact ⟨fun b hb he => ha ⟨b, hb, he.symm⟩, hrest⟩
-
-private def tripleOK (ab c : (List Bool)) : Bool :=
-  let a := firstFrame ab
-  let b := afterFrame ab
-  coordEqRaw a b || coordEqRaw b c || coordEqRaw a c || !orientZeroRaw a b c
-
-private theorem polyTripleOK :
-    IsPolyTime (fun s => tripleOK (firstFrame s) (afterFrame s)) := by
-  have ha := polyFirstFrame.comp polyFirstFrame
-  have hb := polyFirstFrame.comp polyAfterFrame
-  have hc := polyAfterFrame
-  exact combine Bool.or
-    (combine Bool.or (combine Bool.or (polyCoordEq ha hb) (polyCoordEq hb hc))
-      (polyCoordEq ha hc)) (polyNotB (polyOrientZero ha hb hc))
-
-private def triplesOK (ps : (List Bool)) : Bool :=
-  allF (fun ps a =>
-    allF (fun c b => allF tripleOK (delimit (afterFrame c) ++ b) (firstFrame c))
-      (delimit ps ++ a) ps) ps ps
-
-private theorem polyTriplesOK : IsPolyTime triplesOK := by
-  unfold triplesOK
-  apply polyAllF ?_ polyId polyId
-  apply polyAllF ?_ (polyPack polyFirstFrame polyAfterFrame) polyFirstFrame
-  exact polyAllF polyTripleOK
-    (polyPack (polyFirstFrame.comp polyAfterFrame) polyAfterFrame)
-    (polyFirstFrame.comp polyFirstFrame)
-
-private theorem triplesOK_iff {ps : (List Bool)}
-    {cs : List ((ℕ × ℕ) × (ℕ × ℕ))} (h : bitDecode ps = some cs) :
-    triplesOK ps = true ↔ ∀ a ∈ cs, ∀ b ∈ cs, ∀ c ∈ cs,
-      coordOf a ≠ coordOf b → coordOf b ≠ coordOf c → coordOf a ≠ coordOf c →
-      orientInt (coordOf a) (coordOf b) (coordOf c) ≠ 0 := by
-  unfold triplesOK
-  apply allFrames h
-  intro a aa _ ha
-  apply allFrames h
-  intro b bb _ hb
-  simp only [firstFrame_delimit, afterFrame_delimit]
-  apply allFrames h
-  intro c cc _ hc
-  simp only [tripleOK, firstFrame_delimit, afterFrame_delimit, coordEqRaw_eq ha hb,
-    coordEqRaw_eq hb hc, coordEqRaw_eq ha hc, orientZeroRaw_eq ha hb hc]
-  simp only [Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, decide_eq_true_eq]
-  tauto
-
-private def noncrossingPair (s d : (List Bool)) : Bool :=
-  let ps := firstFrame s
-  let e := afterFrame s
-  !crossesRaw (frameAt (firstFrame e) ps) (frameAt (afterFrame e) ps)
-    (frameAt (firstFrame d) ps) (frameAt (afterFrame d) ps)
-
-set_option maxHeartbeats 1000000 in
--- Composing four frame lookups requires reducing the projections of the encoded edge pair.
-private theorem polyNoncrossingPair :
-    IsPolyTime (fun s => noncrossingPair (firstFrame s) (afterFrame s)) := by
-  have hp := polyFirstFrame.comp polyFirstFrame
-  have he := polyFirstFrame.comp polyAfterFrame
-  exact polyNotB (polyCrosses (polyFrameAt (he.comp polyFirstFrame) hp)
-    (polyFrameAt (he.comp polyAfterFrame) hp)
-    (polyFrameAt (polyAfterFrame.comp polyFirstFrame) hp)
-    (polyFrameAt (polyAfterFrame.comp polyAfterFrame) hp))
-
-private def noncrossing (es ps : (List Bool)) : Bool :=
-  allF (fun c e => allF noncrossingPair (delimit (afterFrame c) ++ e) (firstFrame c))
-    (delimit es ++ ps) es
-
-private theorem polyNoncrossing {es ps : (List Bool) → (List Bool)}
-    (he : IsPolyTime es) (hp : IsPolyTime ps) :
-    IsPolyTime fun s => noncrossing (es s) (ps s) := by
-  unfold noncrossing
-  apply polyAllF ?_ (polyPack he hp) he
-  exact polyAllF polyNoncrossingPair (polyPack (polyFirstFrame.comp polyAfterFrame)
-    polyAfterFrame) (polyFirstFrame.comp polyFirstFrame)
-
-private def drawingCheck (x w : (List Bool)) : Bool :=
-  let E := afterFrame x
-  frameCountEq (firstFrame x) w && distinctPoints w && triplesOK w && noncrossing E w
-
-private def verifyDrawing (q : (List Bool) × (List Bool)) : Bool :=
-  (bitDecode (α := List ((ℕ × ℕ) × (ℕ × ℕ))) q.2).isSome && drawingCheck q.1 q.2
-
-private theorem polyVerifyDrawing : IsPolyTime verifyDrawing := by
-  have hbits : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hbits
-  have hw := polyAfterFrame.comp hbits
-  have hnat := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hsyntax := polyDecodable_list (polyDecodable_prod hnat hnat)
-  have hcheck := combine Bool.and
-    (combine Bool.and (combine Bool.and (polyFrameCountEq (hx.comp polyFirstFrame) hw)
-      (hw.comp polyDistinctPoints)) (hw.comp polyTriplesOK))
-    (polyNoncrossing (hx.comp polyAfterFrame) hw)
-  refine polyFromRaw (combine Bool.and (hsyntax _ hw) hcheck) ?_
-  rintro ⟨x, w⟩
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, firstFrame_delimit, afterFrame_delimit, unframeBits_encode, Function.comp_apply,
-    verifyDrawing, drawingCheck]
-
-private abbrev drawingPoints (n : ℕ) (ps : List ((ℕ × ℕ) × (ℕ × ℕ))) :=
+private abbrev drawingPoints (n : ℕ) (ps : Grid) :=
   FlipDistancePointSetTriangulation.pointSet (pointInput n ps)
 
-private theorem coord_get {n : ℕ} {ps : List ((ℕ × ℕ) × (ℕ × ℕ))} (h : ps.length = n) (v : Fin n) :
-    coord (drawingPoints n ps) v = coordOf (ps.get ⟨v.val, h ▸ v.isLt⟩) := by
-  unfold coord
-  rw [List.getD_eq_getElem _ _ (h ▸ v.isLt)]
-  rfl
+private theorem point_get {n : ℕ} (ps : Grid) (a : Fin n) :
+    point (drawingPoints n ps) a =
+      (((ps.getD a.val (0, 0)).1 : ℝ), ((ps.getD a.val (0, 0)).2 : ℝ)) := by
+  have h := List.getD_map ps (0, 0) (n := a.val) (fun p => ((p.1, 0), (p.2, 0)))
+  simp only [point, coord, drawingPoints, FlipDistancePointSetTriangulation.pointSet, pointInput]
+  rw [h]
+  simp
 
-private theorem orient_get {n : ℕ} {ps : List ((ℕ × ℕ) × (ℕ × ℕ))} (a b c : Fin n) :
+-- Compare the two sums in the determinant without subtracting natural numbers.
+private def detParts (ps : Grid) (a b c : ℕ) : ℕ × ℕ :=
+  let u := ps.getD a (0, 0)
+  let v := ps.getD b (0, 0)
+  let w := ps.getD c (0, 0)
+  (u.1 * v.2 + v.1 * w.2 + w.1 * u.2, u.1 * w.2 + v.1 * u.2 + w.1 * v.2)
+
+private theorem orient_eq {n : ℕ} (ps : Grid) (a b c : Fin n) :
     Orient (point (drawingPoints n ps)) a b c =
-      (orientInt (coord (drawingPoints n ps) a) (coord (drawingPoints n ps) b)
-        (coord (drawingPoints n ps) c) : ℝ) := by
-  exact orient_point_eq_int (pointInput n ps) a b c
+      ((detParts ps a b c).1 : ℝ) - (detParts ps a b c).2 := by
+  simp only [Orient, point_get, cross, Prod.fst_sub, Prod.snd_sub, detParts]
+  push_cast
+  ring
 
-private theorem castPoint_iff {n : ℕ} {ps : List ((ℕ × ℕ) × (ℕ × ℕ))} (u v : Fin n) :
-    point (drawingPoints n ps) u = point (drawingPoints n ps) v ↔
-      coord (drawingPoints n ps) u = coord (drawingPoints n ps) v := by
-  simp [point, Prod.ext_iff]
+private def generalCheck (ps : Grid) : Bool :=
+  let vs := List.range ps.length
+  decide (ps.dedup = ps) && vs.all fun a => vs.all fun b => vs.all fun c =>
+    let t := detParts ps a b c
+    decide (a = b) || decide (b = c) || decide (a = c) || !decide (t.1 = t.2)
 
-private theorem generalPosition_iff {n : ℕ} {ps : List ((ℕ × ℕ) × (ℕ × ℕ))} (h : ps.length = n) :
-    GeneralPosition (point (drawingPoints n ps)) ↔
-      (ps.map coordOf).Nodup ∧ ∀ a ∈ ps, ∀ b ∈ ps, ∀ c ∈ ps,
-        coordOf a ≠ coordOf b → coordOf b ≠ coordOf c → coordOf a ≠ coordOf c →
-        orientInt (coordOf a) (coordOf b) (coordOf c) ≠ 0 := by
-  have hinj : Function.Injective (point (drawingPoints n ps)) ↔ (ps.map coordOf).Nodup := by
-    rw [List.nodup_iff_injective_getElem]
-    constructor
-    · intro hf a b hab
-      let a' : Fin n := ⟨a.val, by simpa [← h] using a.isLt⟩
-      let b' : Fin n := ⟨b.val, by simpa [← h] using b.isLt⟩
-      apply Fin.ext
-      apply congrArg Fin.val (hf (a₁ := a') (a₂ := b') ?_)
-      exact (castPoint_iff a' b').mpr (by simpa [coord_get h, a', b'] using hab)
-    · intro hf a b hab
-      let a' : Fin (ps.map coordOf).length := ⟨a.val, by simp [h]⟩
-      let b' : Fin (ps.map coordOf).length := ⟨b.val, by simp [h]⟩
-      apply Fin.ext
-      apply Fin.ext_iff.mp (hf (a₁ := a') (a₂ := b') ?_)
-      simpa [coord_get h, a', b'] using (castPoint_iff a b).mp hab
-  have hcol (a b c : Fin n) :
-      Collinear ℝ ({point (drawingPoints n ps) a, point (drawingPoints n ps) b,
-        point (drawingPoints n ps) c} : Set (ℝ × ℝ)) ↔
-      orientInt (coord (drawingPoints n ps) a) (coord (drawingPoints n ps) b)
-        (coord (drawingPoints n ps) c) = 0 := by
-    rw [collinear_iff_cross_eq_zero]
-    change Orient (point (drawingPoints n ps)) a b c = 0 ↔ _
-    rw [orient_get, Int.cast_eq_zero]
-  constructor
-  · intro hg
-    refine ⟨hinj.mp hg.1, ?_⟩
-    intro a ha b hb c hc hab hbc hac
-    obtain ⟨u, hu, rfl⟩ := List.getElem_of_mem ha
-    obtain ⟨v, hv, rfl⟩ := List.getElem_of_mem hb
-    obtain ⟨w, hw, rfl⟩ := List.getElem_of_mem hc
-    let u' : Fin n := ⟨u, h ▸ hu⟩
-    let v' : Fin n := ⟨v, h ▸ hv⟩
-    let w' : Fin n := ⟨w, h ▸ hw⟩
-    have hn (x y : Fin n) (hne : coord (drawingPoints n ps) x ≠
-        coord (drawingPoints n ps) y) : x ≠ y := fun e => hne (congrArg _ e)
-    have hnot := hg.2 u' v' w'
-      (hn _ _ (by simpa [List.get_eq_getElem, coord_get h, u', v'] using hab))
-      (hn _ _ (by simpa [List.get_eq_getElem, coord_get h, v', w'] using hbc))
-      (hn _ _ (by simpa [List.get_eq_getElem, coord_get h, u', w'] using hac))
-    intro he
-    apply hnot
-    apply (hcol u' v' w').mpr
-    simpa [List.get_eq_getElem, coord_get h, u', v', w'] using he
-  · rintro ⟨hd, ht⟩
-    refine ⟨hinj.mpr hd, fun a b c hab hbc hac hC => ?_⟩
-    have hn (u v : Fin n) (hne : u ≠ v) : coord (drawingPoints n ps) u ≠
-        coord (drawingPoints n ps) v := fun he => hne (hinj.mpr hd ((castPoint_iff u v).mpr he))
-    have hzero := (hcol a b c).mp hC
-    rw [coord_get h, coord_get h, coord_get h] at hzero
-    exact ht _ (List.getElem_mem _) _ (List.getElem_mem _) _ (List.getElem_mem _)
-      (by simpa only [List.get_eq_getElem, coord_get h] using hn a b hab)
-      (by simpa only [List.get_eq_getElem, coord_get h] using hn b c hbc)
-      (by simpa only [List.get_eq_getElem, coord_get h] using hn a c hac)
-      (by simpa only [List.get_eq_getElem] using hzero)
+private theorem generalCheck_iff {n : ℕ} {ps : Grid} (h : ps.length = n) :
+    generalCheck ps = true ↔ GeneralPosition (point (drawingPoints n ps)) := by
+  subst n
+  have all (f : ℕ → Bool) : (List.range ps.length).all f = true ↔
+      ∀ a : Fin ps.length, f a.val = true := by
+    simp only [List.all_eq_true, List.mem_range, Fin.forall_iff]
+  have inj : ps.Nodup ↔ Function.Injective (point (drawingPoints ps.length ps)) := by
+    simp only [List.nodup_iff_injective_getElem, Function.Injective, point_get,
+      List.getD_eq_getElem _ _ (Fin.isLt _), Prod.ext_iff, Nat.cast_inj]
+  simp only [generalCheck, Bool.and_eq_true, decide_eq_true_eq, List.dedup_eq_self, inj, all,
+    Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, ← Fin.ext_iff, GeneralPosition]
+  refine and_congr_right fun _ => forall_congr' fun a => forall_congr' fun b =>
+    forall_congr' fun c => ?_
+  rw [collinear_iff_cross_eq_zero]
+  change _ ↔ a ≠ b → b ≠ c → a ≠ c → Orient _ a b c ≠ 0
+  simp only [orient_eq, ne_eq, sub_eq_zero, Nat.cast_inj]
+  tauto
 
-private theorem crossesInt_iff {n : ℕ} {ps : List ((ℕ × ℕ) × (ℕ × ℕ))} (a b c d : Fin n) :
-    crossesInt (coord (drawingPoints n ps) a) (coord (drawingPoints n ps) b)
-      (coord (drawingPoints n ps) c) (coord (drawingPoints n ps) d) = true ↔
-    Crosses (point (drawingPoints n ps)) a b c d := by
-  simp only [crossesInt, Crosses, Cslib.Algorithms.Lean.Geometry.Straddles, Bool.and_eq_true,
-    Bool.or_eq_true, decide_eq_true_eq, orient_get, Int.cast_pos, Int.cast_lt_zero]
+private def opposite (ps : Grid) (a b c d : ℕ) : Bool :=
+  let u := detParts ps a b c
+  let v := detParts ps a b d
+  (decide (u.2 < u.1) && decide (v.1 < v.2)) || (decide (u.1 < u.2) && decide (v.2 < v.1))
 
-private theorem noncrossing_iff {i : HamiltonianCycleUndirectedInstance} {es w : (List Bool)}
-    {ps : List ((ℕ × ℕ) × (ℕ × ℕ))} (he : bitDecode es = some i.2) (hw : bitDecode w = some ps)
-    (h : ps.length = i.1) (hi : HamiltonianCycleUndirected.WellFormed i) :
-    noncrossing es w = true ↔ ∀ a b c d : Fin i.1, (Graph i).Adj a b → (Graph i).Adj c d →
+private theorem opposite_iff {n : ℕ} (ps : Grid) (a b c d : Fin n) :
+    opposite ps a.val b.val c.val d.val = true ↔
+      Straddles (Orient (point (drawingPoints n ps)) a b c)
+        (Orient (point (drawingPoints n ps)) a b d) := by
+  simp only [opposite, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, Straddles,
+    orient_eq, sub_pos, sub_neg, Nat.cast_lt]
+
+private def noncrossing (es : List (ℕ × ℕ)) (ps : Grid) : Bool :=
+  es.all fun e => es.all fun d =>
+    !(opposite ps d.1 d.2 e.1 e.2 && opposite ps e.1 e.2 d.1 d.2)
+
+private def drawingCheck (z : HamiltonianCycleUndirectedInstance × Grid) : Bool :=
+  let i := z.1
+  let ps := z.2
+  decide (0 < i.1) && decide (i.1 ≤ 2 * i.2.length) && decide (i.2.dedup = i.2) &&
+    (i.2.all fun e => decide (e.1 < i.1) && decide (e.2 < i.1) && !decide (e.1 = e.2) &&
+      !decide ((e.2, e.1) ∈ i.2)) &&
+    decide (ps.length = i.1) && generalCheck ps && noncrossing i.2 ps
+
+attribute [local fun_prop] PolyRaw.le
+
+private theorem polyDrawingCheck : PolyRaw drawingCheck := by
+  unfold drawingCheck generalCheck noncrossing opposite detParts
+  fun_prop
+
+private theorem noncrossing_iff {i : HamiltonianCycleUndirectedInstance} {ps : Grid}
+    (hi : HamiltonianCycleUndirected.WellFormed i) :
+    noncrossing i.2 ps = true ↔ ∀ a b c d : Fin i.1, (Graph i).Adj a b → (Graph i).Adj c d →
       ¬ Crosses (point (drawingPoints i.1 ps)) a b c d := by
-  have vertex (e : (ℕ × ℕ)) (hm : e ∈ i.2) : e.1 < i.1 ∧ e.2 < i.1 :=
+  have vertex (e : ℕ × ℕ) (hm : e ∈ i.2) : e.1 < i.1 ∧ e.2 < i.1 :=
     ⟨(hi.2.2 e hm).1, (hi.2.2 e hm).2.1⟩
-  have hpair {p q : (List Bool)} {e d : (ℕ × ℕ)}
-      (hp : bitDecode p = some e) (hq : bitDecode q = some d)
-      (hE : e ∈ i.2) (hD : d ∈ i.2) :
-      noncrossingPair (delimit w ++ p) q = true ↔
-        ¬ Crosses (point (drawingPoints i.1 ps))
-          ⟨e.1, (vertex e hE).1⟩ ⟨e.2, (vertex e hE).2⟩
-          ⟨d.1, (vertex d hD).1⟩ ⟨d.2, (vertex d hD).2⟩ := by
-    obtain ⟨hp1, hp2⟩ := decode_pair_fields hp
-    obtain ⟨hq1, hq2⟩ := decode_pair_fields hq
-    have frame {r : (List Bool)} {a : ℕ} (hr : bitDecode r = some a) (ha : a < i.1) :
-        bitDecode (frameAt r w) = some (ps.get ⟨a, h ▸ ha⟩) := by
-      have ea : decodeNat r = a := Option.some.inj hr
-      have hlt : decodeNat r < ps.length := by rw [ea, h]; exact ha
-      have hh := frameAt_decode hw hlt
-      simpa [ea, List.get_eq_getElem] using hh
-    simp only [noncrossingPair, firstFrame_delimit, afterFrame_delimit, Bool.not_eq_true',
-      ← Bool.not_eq_true, crossesRaw_eq (frame hp1 (vertex e hE).1) (frame hp2 (vertex e hE).2)
-        (frame hq1 (vertex d hD).1) (frame hq2 (vertex d hD).2)]
-    simpa only [coord_get h] using not_congr (crossesInt_iff (ps := ps)
-      (⟨e.1, (vertex e hE).1⟩ : Fin i.1) ⟨e.2, (vertex e hE).2⟩
-      ⟨d.1, (vertex d hD).1⟩ ⟨d.2, (vertex d hD).2⟩)
-  have hr : noncrossing es w = true ↔ ∀ e (hE : e ∈ i.2), ∀ d (hD : d ∈ i.2),
+  have hr : noncrossing i.2 ps = true ↔ ∀ e (hE : e ∈ i.2), ∀ d (hD : d ∈ i.2),
       ¬ Crosses (point (drawingPoints i.1 ps))
         ⟨e.1, (vertex e hE).1⟩ ⟨e.2, (vertex e hE).2⟩
         ⟨d.1, (vertex d hD).1⟩ ⟨d.2, (vertex d hD).2⟩ := by
-    unfold noncrossing
-    apply allFrames he
-    intro p e hE hp
-    simp only [firstFrame_delimit, afterFrame_delimit]
-    exact allFrames he (fun q d hD hq => hpair hp hq hE hD)
+    simp only [noncrossing, List.all_eq_true, Bool.not_eq_true', ← Bool.not_eq_true,
+      Bool.and_eq_true, Crosses, ← opposite_iff]
   rw [hr]
   constructor
   · intro hc a b c d ha hb hcross
@@ -424,26 +155,37 @@ private theorem noncrossing_iff {i : HamiltonianCycleUndirectedInstance} {es w :
     exact hc _ _ _ _ ⟨fun he => (hi.2.2 e hE).2.2.1 (congrArg Fin.val he), Or.inl hE⟩
       ⟨fun he => (hi.2.2 d hD).2.2.1 (congrArg Fin.val he), Or.inl hD⟩ hcross
 
-private theorem drawingCheck_iff {i : HamiltonianCycleUndirectedInstance} {x w : (List Bool)}
-    {ps : List ((ℕ × ℕ) × (ℕ × ℕ))} (hx : bitDecode x = some i) (hw : bitDecode w = some ps)
-    (hi : HamiltonianCycleUndirected.WellFormed i) :
-    verifyDrawing (x, w) = true ↔ integerDrawing i ps := by
-  obtain ⟨hn, he⟩ := decode_pair_fields (a := i.1) (b := i.2) hx
-  have hn' : decodeNat (firstFrame x) = i.1 := Option.some.inj hn
-  simp only [verifyDrawing, drawingCheck, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-    frameCountEq_decode hw, hn', decide_eq_true_eq, distinctPoints_iff hw, triplesOK_iff hw]
-  unfold integerDrawing
+/-- One point with natural coordinates per vertex, in general position, with the segments of
+distinct edges meeting only at shared endpoints. -/
+private def integerDrawing (i : HamiltonianCycleUndirectedInstance) (ps : Grid) : Prop :=
+  let points := drawingPoints i.1 ps
+  ps.length = i.1 ∧ GeneralPosition (point points) ∧ SegmentsMeetAtEndpoints points (Graph i)
+
+private theorem drawingCheck_iff (i : HamiltonianCycleUndirectedInstance) (ps : Grid) :
+    drawingCheck (i, ps) = true ↔ HamiltonianCycleUndirected.WellFormed i ∧
+      i.1 ≤ 2 * i.2.length ∧ integerDrawing i ps := by
+  simp only [drawingCheck, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
+    List.dedup_eq_self, Bool.not_eq_true', decide_eq_false_iff_not, and_assoc]
   constructor
-  · rintro ⟨⟨⟨hl, hd⟩, ht⟩, hc⟩
-    have hp := (generalPosition_iff hl).mpr ⟨hd, ht⟩
-    exact ⟨hl, hp, (segmentsMeetAtEndpoints_iff_not_crosses
-      (i := pointInput i.1 ps) hp (Graph i)).mpr
-      ((noncrossing_iff he hw hl hi).mp hc)⟩
-  · rintro ⟨hl, hp, hc⟩
-    have ⟨hd, ht⟩ := (generalPosition_iff hl).mp hp
-    exact ⟨⟨⟨hl, hd⟩, ht⟩, (noncrossing_iff he hw hl hi).mpr
-      ((segmentsMeetAtEndpoints_iff_not_crosses
-      (i := pointInput i.1 ps) hp (Graph i)).mp hc)⟩
+  · rintro ⟨hn, hb, hd, he, hl, hg, hc⟩
+    have hw : HamiltonianCycleUndirected.WellFormed i := ⟨hn, hd, he⟩
+    have hp := (generalCheck_iff hl).mp hg
+    exact ⟨hw, hb, hl, hp, (segmentsMeetAtEndpoints_iff_not_crosses
+      (i := pointInput i.1 ps) hp (Graph i)).mpr ((noncrossing_iff hw).mp hc)⟩
+  · rintro ⟨hw, hb, hl, hp, hc⟩
+    exact ⟨hw.1, hb, hw.2.1, hw.2.2, hl, (generalCheck_iff hl).mpr hp,
+      (noncrossing_iff hw).mpr ((segmentsMeetAtEndpoints_iff_not_crosses
+        (i := pointInput i.1 ps) hp (Graph i)).mp hc)⟩
+
+private theorem IsDrawing.planar {i : HamiltonianCycleUndirectedInstance} {ps : Grid}
+    (h : integerDrawing i ps) : (Graph i).IsPlanar := by
+  let f := point (drawingPoints i.1 ps)
+  refine Or.inr ⟨f, h.2.1.1, fun u v huv => h.2.1.1.ne ((Graph i).ne_of_adj huv), ?_⟩
+  intro a b c d hab hcd hne z hz
+  refine h.2.2 hab hcd (fun he => ?_) hz
+  rcases Sym2.eq_iff.mp he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact hne rfl
+  · exact hne (Set.pair_comm _ _)
 
 open Classical in
 private theorem vertexCount_le {i : HamiltonianCycleUndirectedInstance} {k : ℕ}
@@ -469,65 +211,68 @@ private theorem vertexCount_le {i : HamiltonianCycleUndirectedInstance} {k : ℕ
   rw [Finset.card_range] at hVertices
   omega
 
-private def pointSize (p : ((ℕ × ℕ) × (ℕ × ℕ))) : ℕ :=
-  max (max p.1.1.size p.1.2.size) (max p.2.1.size p.2.2.size)
+-- Positive regular degree ensures that every vertex occurs in the edge list. Include the
+-- resulting count bound in the drawing language: the vertex count itself is encoded in binary.
+private def drawable (i : HamiltonianCycleUndirectedInstance) : Prop :=
+  HamiltonianCycleUndirected.WellFormed i ∧ i.1 ≤ 2 * i.2.length ∧ (Graph i).IsPlanar
 
-private theorem length_drawing {ps : List ((ℕ × ℕ) × (ℕ × ℕ))} {m : ℕ}
-    (hp : ∀ p ∈ ps, pointSize p ≤ m) :
-    (bitEncode ps).length ≤ ps.length * (18 * m + 9) := by
-  induction ps with
-  | nil => exact Nat.zero_le _
-  | cons a as ih =>
-    have ha := hp a (List.mem_cons_self ..)
-    simp only [pointSize, max_le_iff] at ha
-    have ht := ih (fun p hm => hp p (List.mem_cons_of_mem _ hm))
-    change (delimit (bitEncode a) ++ bitEncode as).length ≤ (as.length + 1) * (18 * m + 9)
-    have ha' : (bitEncode a).length ≤ 9 * m + 4 := by
-      change (delimit (bitEncode a.1) ++ bitEncode a.2).length ≤ _
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length]
-      omega
-    simp only [List.length_append, length_delimit, Nat.add_mul, Nat.one_mul]
-    omega
-
-/-- The planar regular Hamiltonian circuit language belongs to NP if every yes-instance has
-a general-position integer drawing whose coordinate bits are bounded by a polynomial in the
-number of vertices. -/
+/-- For `k ≥ 4`, the planar regular Hamiltonian circuit language lies in NP if every instance
+with a positive vertex count `n` and a planar graph has a straight-line drawing in general
+position where distinct edges meet only at shared endpoints and each coordinate is a natural
+number of at most `q(n)` bits, for a fixed polynomial `q` with natural coefficients. -/
 private theorem hamiltonianCircuitPlanarRegular_mem_NP_of_bounded_drawing (k : ℕ) (hk : 4 ≤ k)
     (q : Polynomial ℕ)
-    (shortDrawing : ∀ i : HamiltonianCycleUndirectedInstance,
-      WellFormed k i → HamiltonianCycleUndirectedFeasible i →
-      ∃ ps : List ((ℕ × ℕ) × (ℕ × ℕ)), integerDrawing i ps ∧
-        ∀ p ∈ ps, max (max p.1.1.size p.1.2.size) (max p.2.1.size p.2.2.size) ≤ q.eval i.1) :
+    (shortDrawing : ∀ i : HamiltonianCycleUndirectedInstance, 0 < i.1 → (Graph i).IsPlanar →
+      ∃ ps : Grid, integerDrawing i ps ∧ ∀ p ∈ ps, max p.1.size p.2.size ≤ q.eval i.1) :
     hamiltonianCircuitPlanarRegularDec k ∈ Cslib.Complexity.NP := by
   classical
-  let P : Polynomial ℕ := Polynomial.C 2 * Polynomial.X
-  apply memNP_of_drawingVerifier k hk polyVerifyDrawing
-    (P * (Polynomial.C 18 * q.comp P + Polynomial.C 9))
-  intro x i hx hi hf
-  constructor
-  · intro hp
-    obtain ⟨ps, hd, hb⟩ := shortDrawing i ⟨hi.1, hp, hi.2⟩ hf
-    refine ⟨bitEncode ps, ?_, (drawingCheck_iff hx (bitDecode_bitEncode ps) hi.1).mpr hd⟩
-    have hn := (vertexCount_le (by omega : 0 < k) hi.2).trans
-      (Nat.mul_le_mul_left 2
-        (Cslib.Complexity.PolynomialEncoding.decoded_snd_list_length_le hx))
-    have hq := Polynomial.eval_mono q hn
-    calc
-      (bitEncode ps).length ≤ ps.length * (18 * q.eval i.1 + 9) := length_drawing hb
-      _ = i.1 * (18 * q.eval i.1 + 9) :=
-        congrArg (fun n => n * (18 * q.eval i.1 + 9)) hd.1
-      _ ≤ (2 * x.length) * (18 * q.eval (2 * x.length) + 9) :=
-        Nat.mul_le_mul hn (Nat.add_le_add_right (Nat.mul_le_mul_left _ hq) _)
-      _ = _ := by simp only [P, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-        Polynomial.eval_add, Polynomial.eval_comp]
-  · rintro ⟨w, -, hw⟩
-    cases hd : bitDecode (α := List ((ℕ × ℕ) × (ℕ × ℕ))) w with
-    | none => simp [verifyDrawing, hd] at hw
-    | some ps => exact IsDrawing.planar ((drawingCheck_iff hx hd hi.1).mp hw)
+  let D : DecisionProblem := fun x => decide (∃ i, bitDecode x = some i ∧ drawable i)
+  have heq : hamiltonianCircuitPlanarRegularDec k =
+      fun x => hamiltonianCircuitRegularDec k x && D x := by
+    funext x
+    rw [Bool.eq_iff_iff]
+    cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x with
+    | none => simp [hamiltonianCircuitPlanarRegularDec, hamiltonianCircuitRegularDec, hx]
+    | some i =>
+      simp only [hamiltonianCircuitPlanarRegularDec, hamiltonianCircuitRegularDec, D, hx,
+        decide_eq_true_eq, Bool.and_eq_true, Option.some.injEq, exists_eq_left']
+      constructor
+      · rintro ⟨⟨hw, hp, hr⟩, hf⟩
+        exact ⟨⟨⟨hw, hr⟩, hf⟩, hw, vertexCount_le (by omega : 0 < k) hr, hp⟩
+      · rintro ⟨⟨hw, hf⟩, _, _, hp⟩
+        exact ⟨⟨hw.1, hp, hw.2⟩, hf⟩
+  rw [heq]
+  apply Cslib.Complexity.and_mem_NP (hamiltonianCircuitRegular_mem_NP k hk)
+  have hc := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hd := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  let N : Polynomial ℕ := Polynomial.C 2 * Polynomial.X
+  refine mem_NP_of_polyRaw (P := drawable) (polyCanonical_prod polyCanonical_nat hc)
+    (polyDecodable_prod polyDecodable_nat hd) hc hd (by intro x; simp [D])
+    polyDrawingCheck ?_ (N * (2 * (3 * q.comp N + 1) + 1)) ?_
+  · intro i ps h
+    obtain ⟨hw, hn, hp⟩ := (drawingCheck_iff i ps).mp h
+    exact ⟨hw, hn, IsDrawing.planar hp⟩
+  · rintro i ⟨hw, hn, hp⟩
+    obtain ⟨ps, hps, hb⟩ := shortDrawing i hw.1 hp
+    refine ⟨ps, (drawingCheck_iff i ps).mpr ⟨hw, hn, hps⟩, ?_⟩
+    have hN : i.1 ≤ N.eval (bitEncode i).length := by
+      simp only [N, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
+        PolyRaw.length_encode_prod]
+      have := PolyRaw.length_le_encode_list i.2
+      omega
+    have hq := Polynomial.eval_mono q hN
+    simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_comp, Polynomial.eval_one,
+      Polynomial.eval_ofNat]
+    refine (PolyRaw.length_encode_list_le ps (3 * q.eval i.1 + 1) ?_).trans ?_
+    · intro p hm
+      have ⟨hx, hy⟩ := max_le_iff.mp (hb p hm)
+      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+      omega
+    · rw [hps.1]
+      exact Nat.mul_le_mul hN (by omega)
 
 open Filter Set
 open scoped Topology
-open Cslib.Algorithms.Lean.Geometry (cross Straddles)
 open FlipDistancePointSetTriangulation.Internal.Geometry
   (orient_ne_zero orient_swap_bc segment_inter_nonempty_iff_crosses)
 
@@ -716,8 +461,8 @@ private theorem common_scale {n : ℕ} (v : Fin n → ℚ) :
 private theorem bounded_at_levels {i : HamiltonianCycleUndirectedInstance}
     (l : Fin i.1 → Fin i.1) (hl : Function.Injective l) (y : Fin i.1 → ℝ)
     (hs : Separated (Graph i) (atLevels (fun v => (l v).val) y)) :
-    ∃ ps : List ((ℕ × ℕ) × (ℕ × ℕ)), integerDrawing i ps ∧
-      ∀ p ∈ ps, pointSize p ≤ i.1 + heightBits i.1 := by
+    ∃ ps : Grid, integerDrawing i ps ∧
+      ∀ p ∈ ps, max p.1.size p.2.size ≤ i.1 + heightBits i.1 := by
   classical
   let n := i.1
   let xr (v : Fin n) : ℝ := (l v).val
@@ -731,14 +476,13 @@ private theorem bounded_at_levels {i : HamiltonianCycleUndirectedInstance}
   obtain ⟨q, hq, hnon⟩ := perturb_height (Graph i) hx hs
   obtain ⟨D, Y, hD, hY⟩ := common_scale q
   obtain ⟨z, hbits, hz⟩ := compress_heights l Y
-  let pack (v : Fin n) : ((ℕ × ℕ) × (ℕ × ℕ)) := (((l v).val, 0), (z v, 0))
+  let pack (v : Fin n) := ((l v).val, z v)
   let ps := List.ofFn pack
   let p := point (drawingPoints n ps)
-  have coordP (v : Fin n) : coord (drawingPoints n ps) v = (xi v, (z v : ℤ)) := by
-    rw [coord_get (by simp [ps])]
-    simp [ps, pack, coordOf, xi]
   have pEq (v : Fin n) : p v = (xr v, (z v : ℝ)) := by
-    simp [p, point, coordP, xr, xi]
+    have hv : v.val < ps.length := by simp [ps]
+    rw [show p v = _ from point_get ps v, List.getD_eq_getElem _ _ hv]
+    simp [ps, pack, xr]
   let r := atLevels xr (fun v => (q v : ℝ))
   have eqY (a b c : Fin n) : ((area xi Y a b c : ℤ) : ℝ) = D * Orient r a b c := by
     simp only [r, orient_atLevels, area, Int.cast_sub, Int.cast_mul, hY, xi, xr,
@@ -785,9 +529,7 @@ private theorem bounded_at_levels {i : HamiltonianCycleUndirectedInstance}
     obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hc
     have hv := (l v).isLt
     have hxsize := (Nat.size_le.mpr (hv.trans_le Nat.lt_two_pow_self.le))
-    simp only [pack, pointSize, max_le_iff, Nat.size_zero]
-    exact ⟨⟨hxsize.trans (Nat.le_add_right ..), Nat.zero_le _⟩,
-      (hbits v).trans (Nat.le_add_left ..), Nat.zero_le _⟩
+    exact max_le (hxsize.trans (Nat.le_add_right ..)) ((hbits v).trans (Nat.le_add_left ..))
 
 section Sweep
 
@@ -1289,10 +1031,10 @@ public theorem hamiltonianCircuitPlanarRegular_mem_NP (k : ℕ) (_hk : k = 4 ∨
   let T := X * (X * X)
   let q := X + (2 * ((X + T + 1) * (3 * X + 1)) + 1) * T
   apply hamiltonianCircuitPlanarRegular_mem_NP_of_bounded_drawing k (by omega) q
-  intro i hw _
-  obtain ⟨l, y, hl, hy⟩ := planar_at_levels hw.1.1 hw.2.1
+  intro i hn hp
+  obtain ⟨l, y, hl, hy⟩ := planar_at_levels hn hp
   obtain ⟨ps, hd, hb⟩ := bounded_at_levels l hl y hy
   refine ⟨ps, hd, fun c hc => ?_⟩
-  simpa [q, X, T, pointSize, heightBits, Polynomial.eval_add, Polynomial.eval_mul] using hb c hc
+  simpa [q, X, T, heightBits, Polynomial.eval_add, Polynomial.eval_mul] using hb c hc
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitPlanarRegular
