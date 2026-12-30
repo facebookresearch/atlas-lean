@@ -74,13 +74,6 @@ theorem_wanted native_space_relative_perfect_criterion
   MathlibExt.AlgebraicGeometry.SpaceComplexAffinePresentations.IsCanonicalRelativelyPerfect L J R D T E ↔
     MathlibExt.AlgebraicGeometry.SpaceComplexAffinePresentations.IsRelativelyPerfect L J R D T E
 
-/-- The general scheme source is preserved without an absolute-perfect restriction. -/
-theorem_wanted native_scheme_complexes_pullback_preserves
-    (O : ∀ S : Scheme.{u}, EtaleStructureSource S) (L : EtalePullbackSystem O)
-    (J : ∀ A : CommRingCat.{u}, AffineEtaleModuleSource O A)
-    (D : ProperComplexesSituation.{u}) (T T' : MathlibExt.AlgebraicGeometry.ProperComplexFamilySources.FamilyTest D) (h : T ⟶ T') :
-  MathlibExt.AlgebraicGeometry.ProperComplexFamilySources.ComplexesPullbackSource L J h
-
 
 /-- Resolve this same actual geometric derived object in the native small étale module category. -/
 def_wanted native_space_kinjective_model (X : SourceSpace.{u}) [SiteSource X] (E : Derived X) :
