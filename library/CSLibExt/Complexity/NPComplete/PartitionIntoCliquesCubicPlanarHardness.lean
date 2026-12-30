@@ -35,14 +35,13 @@ open DominatingSetPartialGrid.Construction (paddedBits)
 open DominatingSetPartialGrid.PadDense
 open Cslib.Complexity Cslib.Complexity.DenseSAT Cslib.Complexity.Karp
 
-/-- **SAT reduces to PARTITION INTO CLIQUES on planar cubic graphs.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Cerioli, Faria, Ferreira, Martinhon, Protti and Reed
-(2008); Garey and Johnson (1979), [GT15]. -/
-public theorem satDec_polyManyOneRed_partitionIntoCliquesCubicPlanar :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec partitionIntoCliquesCubicPlanarDec := by
+/-- SAT reduces in polynomial time to any bitstring decision problem that accepts the
+canonical encoding of each well-formed cubic planar clique partition instance exactly when
+its vertices can be partitioned into at most the given number of cliques. -/
+public theorem satDec_polyManyOneRed_of_feasible (L : DecisionProblem)
+    (hL : ∀ i, WellFormed i → (L (bitEncode i) = true ↔
+      PartitionIntoCliques.PartitionIntoCliquesFeasible i)) :
+    PolyManyOneRed Cslib.CookLevin.satDec L := by
   classical
   refine satDec_polyManyOneRed_sat3Dec.trans ?_
   refine (Cslib.Complexity.CookLevin.Hardness.denseSatDec_npHard
@@ -50,11 +49,10 @@ public theorem satDec_polyManyOneRed_partitionIntoCliquesCubicPlanar :
   obtain ⟨emit, hp, hnil, he⟩ := exists_emitter
   refine ⟨emit ∘ padDense, isPolyTime_padDense.comp hp, fun w => ?_⟩
   rw [Bool.eq_iff_iff, denseSatDec, decide_eq_true_eq]
-  change (∃ a, cnfSat (decodeCNF w) a) ↔ partitionIntoCliquesCubicPlanarDec (emit (padDense w))
+  change (∃ a, cnfSat (decodeCNF w) a) ↔ L (emit (padDense w))
   by_cases h : decodeCNF w = []
-  · rw [show padDense w = [] by simp [padDense, h], hnil, partitionIntoCliquesCubicPlanarDec,
-      bitDecode_bitEncode, decide_eq_true_eq]
-    exact ⟨fun _ => yes_spec, fun _ => ⟨[], by simp [cnfSat, h]⟩⟩
+  · rw [show padDense w = [] by simp [padDense, h], hnil, hL yes yes_spec.1]
+    exact ⟨fun _ => yes_spec.2, fun _ => ⟨[], by simp [cnfSat, h]⟩⟩
   obtain ⟨hm, hn⟩ := decodeCNF_nonempty_length (w := w) (by simp [h])
   let m := (decodeCNF w).length
   let n := w.length / 2
@@ -71,8 +69,21 @@ public theorem satDec_polyManyOneRed_partitionIntoCliquesCubicPlanar :
     exact Nat.mul_le_mul_left _ (by decide)
   have hpadded : padDense w = List.replicate n true ++ false ::
       (List.replicate m true ++ false :: bits) := by simp [padDense, h, m, n, bits]
-  rw [hpadded, hout, partitionIntoCliquesCubicPlanarDec, bitDecode_bitEncode, decide_eq_true_eq,
-    and_iff_right hi, feasible_iff a hk e hb, tiled_iff,
+  rw [hpadded, hout, hL i hi, feasible_iff a hk e hb, tiled_iff,
     accepts_iff hm hn (decodeCNF_clause_length_le w)]
+
+/-- **SAT reduces to PARTITION INTO CLIQUES on planar cubic graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cerioli, Faria, Ferreira, Martinhon, Protti and Reed
+(2008); Garey and Johnson (1979), [GT15]. -/
+public theorem satDec_polyManyOneRed_partitionIntoCliquesCubicPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoCliquesCubicPlanarDec := by
+  classical
+  apply satDec_polyManyOneRed_of_feasible
+  intro i hi
+  rw [partitionIntoCliquesCubicPlanarDec, bitDecode_bitEncode, decide_eq_true_eq,
+    and_iff_right hi]
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesCubicPlanar
