@@ -137,7 +137,8 @@ monomorphism $A \to R\Gamma(\mathcal{O}_X)$ in the bounded-below derived categor
 $A$-modules.
 
 Source: see manifest Via leanprover/lean-eval@38361be, problem `direct_summand`. -/
-public theorem_wanted derived_direct_summand [HasDerivedCategory (ModuleCat A)]
+public theorem_wanted derived_direct_summand (A : Type*) [CommRing A] [IsRegularRing A]
+    [HasDerivedCategory (ModuleCat A)]
     (X : Scheme) (f : X ⟶ Spec (.of A)) [IsProper f] (surj : Function.Surjective f)
     [HasDerivedCategory (SheafOfModules X.ringCatSheaf)] :
     let φ : A →+* Γ(X, ⊤) := ((ΓSpec.adjunction.homEquiv _ _).symm f).unop.hom
