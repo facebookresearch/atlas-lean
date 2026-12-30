@@ -14,7 +14,7 @@ public import CSLibExt.MachineLearning.KLCoefficientDial
 
 Two answers, a uniform reference and the rewards `0` and `log 2`:
 
-* the answer of largest reward has probability `1/2`, so the largest level is `log 2`, and each
+* the answer of largest reward has probability `1/2`, so the limiting level is `log 2`, and each
   level in `(0, log 2)` is reached by exactly one positive coefficient;
 * the optimal policy at the coefficient `1/2` is `(1/5, 4/5)`, and it is the interpolation with
   exponent `2` of the optimal policy at the coefficient `1`.

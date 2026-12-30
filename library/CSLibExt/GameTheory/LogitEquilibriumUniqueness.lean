@@ -112,12 +112,12 @@ noncomputable def interaction (A : X → Y → ℝ) : ℝ :=
 /-- **Logit response.** For finite sets $X$ and $Y$, a payoff matrix $A : X \times Y \to
 \mathbb{R}$, a temperature $\beta$ and a vector $q$ of weights on $Y$, the logit response is the
 vector on $X$ $$\mathrm{softmax}(Aq/\beta)(x) = \frac{e^{(Aq)(x)/\beta}}{\sum_{x'}
-e^{(Aq)(x')/\beta}}, \qquad (Aq)(x) = \sum_y A(x, y) q(y).$$ For $\beta = 0$ the quotients
-$(Aq)(x)/\beta$ are read as $0$, and the response is uniform. For $\beta > 0$ and a mixed action
-$q$, it chooses each action with a probability proportional to the exponential of its mean payoff
-divided by $\beta$. Source: the logit response of the logit quantal response equilibria of R. D.
-McKelvey and T. R. Palfrey, *Quantal response equilibria for normal form games*, Games and Economic
-Behavior 10 (1995), 6–38 (not read; unverified). -/
+e^{(Aq)(x')/\beta}}, \qquad (Aq)(x) = \sum_y A(x, y) q(y).$$ At $\beta = 0$ all logits are read as
+zero. For nonempty $X$ the response is then uniform, and for $\beta > 0$ and a mixed action $q$ it
+gives probabilities proportional to the exponentials of mean payoff divided by $\beta$; for empty
+$X$ it is the empty vector. Source: the logit response of the logit quantal response equilibria of
+R. D. McKelvey and T. R. Palfrey, *Quantal response equilibria for normal form games*, Games and
+Economic Behavior 10 (1995), 6–38 (not read; unverified). -/
 noncomputable def logitResponse [Fintype X] [Fintype Y] (A : X → Y → ℝ) (β : ℝ) (q : Y → ℝ) :
     X → ℝ :=
   softmax fun x => (∑ y, A x y * q y) / β

@@ -15,11 +15,11 @@ import CSLibExt.MachineLearning.VerifiableRewards.UnfinishedAnswers
 * Every answer finishes (`f = 1`): the mean update over the finished answers is the gradient
   `π(y)(r(y) - S)` of the mean reward, for every baseline.
 * One answer: both mean updates are `0`.
-* An answer that never finishes: its coordinate of the mean update over the finished answers is
-  `-(A - b) π(y)`.
+* For `Z > 0`, an answer that never finishes: its coordinate of the mean update over the finished
+  answers is `-(A - b) π(y)`.
 * Two answers with `f = (1, 1/20)`, `r = (1/2, 1)` at the uniform policy: `A = 11/21`,
   `S = 11/40`, `∇A = (-10/441, 10/441)` and `∇S = (9/80, -9/80)`.
-* The same reward `1` for every answer: `A = 1` and `∇A = 0`, but `∇S = ∇Z`.
+* For `Z > 0`, the same reward `1` for every answer: `A = 1` and `∇A = 0`, but `∇S = ∇Z`.
 -/
 
 namespace CSLibExtTest.UnfinishedAnswers
@@ -51,7 +51,7 @@ example (z f r : Fin 1 → ℝ) (hf : 0 < f 0) (b : ℝ) :
     field_simp
     ring
 
--- An answer that never finishes: its coordinate is `-(A - b) π(y)`.
+-- For `Z > 0`, an answer that never finishes: its coordinate is `-(A - b) π(y)`.
 example {Y : Type*} [Fintype Y] [DecidableEq Y] [Nonempty Y] (z f r : Y → ℝ)
     (hZ : 0 < finishProb z f) (b : ℝ) (y : Y) (hy : f y = 0) :
     finishedUpdate z f r b y = -((finishedMean z f r - b) * softmax z y) := by
@@ -84,7 +84,7 @@ example :
   · rw [hS, hs]
     fin_cases y <;> norm_num
 
--- The same reward `1` for every answer: `A = 1` and `∇A = 0`, but `∇S = ∇Z`.
+-- For `Z > 0`, the same reward `1` for every answer: `A = 1` and `∇A = 0`, but `∇S = ∇Z`.
 example {Y : Type*} [Fintype Y] [Nonempty Y] (z f : Y → ℝ) (hZ : 0 < finishProb z f) :
     finishedMean z f 1 = 1 ∧
     (∀ y, softmax z y * f y * ((1 : Y → ℝ) y - finishedMean z f 1) / finishProb z f = 0) ∧

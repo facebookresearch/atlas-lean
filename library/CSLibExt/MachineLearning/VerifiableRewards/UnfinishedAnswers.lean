@@ -24,7 +24,8 @@ $\log \pi(y)$ in the logits, the score, is $e_y - \pi$. For a number $b$, the ba
 update over the finished answers is the mean of $(\text{reward} - b)(e_y - \pi)$ for an answer drawn
 from $\pi$ given that it finishes, that is $\sum_y q(y)(r(y) - b)(e_y - \pi)$ with
 $q(y) = \pi(y) f(y)/Z$; the mean update that keeps the unfinished answers with reward $0$ is
-$\sum_y \pi(y)(f(y) r(y) - b)(e_y - \pi)$.
+$\sum_y \pi(y)(f(y) r(y) - b)(e_y - \pi)$. For conditional means, finished-only updates and
+derivatives involving $\log Z$ or $S/Z$ assume $Z > 0$.
 
 * `finishProb`, `zeroCountedReward`, `finishedMean`: the numbers $Z$, $S$ and $A$.
 * `finishedUpdate`, `keptUpdate`: the two mean updates.
@@ -494,8 +495,9 @@ $f \ge 0$, $Z = \sum_y \pi(y) f(y)$, $S = \sum_y \pi(y) f(y) r(y)$ and $A = S/Z$
 2. for every $y_0$ with $f(y_0) > 0$, at the softmax policy of the logits $z + t\, e_{y_0}$, $A$
    tends to $r(y_0)$ and $S$ tends to $f(y_0) r(y_0)$ as $t \to \infty$.
 
-So the largest value of $r$ on the answers with $f > 0$ bounds $A$ and is approached by softmax
-policies, whatever $f$ is on those answers, while $S$ is then near $f(y_0) r(y_0)$.
+If some answer has positive finishing probability, the largest value of $r$ on the answers with
+$f > 0$ bounds $A$ and is approached by softmax policies, whatever $f$ is on those answers, while
+$S$ is then near $f(y_0) r(y_0)$.
 
 Source: derived here. -/
 theorem finishedMean_le_and_tendsto (z f r : Y → ℝ) (hf : ∀ y, 0 ≤ f y) :

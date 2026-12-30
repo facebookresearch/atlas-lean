@@ -17,8 +17,8 @@ import Mathlib.Tactic.NormNum.Ineq
 * Two prompts of rates `0` and `1/2`, one attempt to estimate (`n = 1`) from two attempts per
   prompt (`b = 2`): the success is `1/2`, the stratified estimate has mean `1/2`, the pooled one
   `11/24 < 1/2`.
-* One prompt: the mean of the pass@n estimator in the model of the attempts is the integral of
-  `passAtKEstimator` against the binomial law, both equal to pass@n.
+* One prompt, for `n ≤ b`: the mean of the pass@n estimator in the model of the attempts is the
+  integral of `passAtKEstimator` against the binomial law, both equal to pass@n.
 -/
 
 @[expose] public section

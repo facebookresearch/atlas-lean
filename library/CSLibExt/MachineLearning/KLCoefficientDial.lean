@@ -16,8 +16,9 @@ public import Mathlib.Topology.Order.IntermediateValue
 # The coefficient of the divergence penalty as a dial
 
 A model is tuned with a reward $r$ and a penalty $\beta \mathrm{KL}(\pi \parallel q)$ to a reference
-distribution $q$; the optimal policy is $\pi_\beta(y) = q(y)\, e^{r(y)/\beta} / \sum_{y'} q(y')\,
-e^{r(y')/\beta}$. Instead of a coefficient $\beta$, one may have a level of divergence in mind. This
+distribution $q$; for $\beta > 0$ the optimal policy is
+$\pi_\beta(y) = q(y)\, e^{r(y)/\beta} / \sum_{y'} q(y')\, e^{r(y')/\beta}$, and $\pi_0 = q$ by
+convention. Instead of a coefficient $\beta$, one may have a level of divergence in mind. This
 module shows that the coefficient is a dial for that level, and that it can be turned after
 training.
 
@@ -352,12 +353,13 @@ private theorem tendsto_nhdsGT (r : X × Y → ℝ) (πref : X → PMF Y) (x : X
 
 /-! ### The theorems -/
 
-/-- **For a coefficient $\beta \ge 0$, the optimal policy of the penalized objective is the only
-best policy among those whose divergence is at most its own.** Let $X$ be a type of prompts, $x \in
-X$, $Y$ a finite set of answers, $q = \pi_{\mathrm{ref}}(\cdot \mid x)$ a reference distribution on
-$Y$ and $r(x, y)$ a reward. For a coefficient $b$, the optimal policy of KL-regularized reward
-maximization is $\pi_b(y) = q(y)\, e^{r(x, y)/b} / \sum_{y'} q(y')\, e^{r(x, y')/b}$, with $r/0 =
-0$, so that $\pi_0 = q$. The relative entropy $\mathrm{KL}(p \parallel q)$ takes values in $[0,
+/-- **For a coefficient $\beta \ge 0$, the exponential tilt $\pi_\beta$, with $\pi_0 = q$ by
+convention, is the only best policy among those whose divergence is at most its own.** Let $X$ be a
+type of prompts, $x \in X$, $Y$ a finite set of answers, $q = \pi_{\mathrm{ref}}(\cdot \mid x)$ a
+reference distribution on $Y$ and $r(x, y)$ a reward. For a coefficient $b$, the exponential tilt is
+$\pi_b(y) = q(y)\, e^{r(x, y)/b} / \sum_{y'} q(y')\, e^{r(x, y')/b}$, with $r/0 = 0$, so that
+$\pi_0 = q$; for $b > 0$ it is the optimal policy of KL-regularized reward maximization. The
+relative entropy $\mathrm{KL}(p \parallel q)$ takes values in $[0,
 \infty]$. Let $\beta \ge 0$ and let $\pi$ be a distribution on $Y$ with $\mathrm{KL}(\pi \parallel
 q) \le \mathrm{KL}(\pi_\beta \parallel q)$. Then:
 
@@ -388,8 +390,8 @@ theorem expectedReward_le_of_klDiv_le (r : X × Y → ℝ) (πref : X → PMF Y)
 
 /-- **The divergence of the optimal policy at the two ends of the coefficient.** Let $X$ be a type
 of prompts, $x \in X$, $Y$ a finite set of answers, $q = \pi_{\mathrm{ref}}(\cdot \mid x)$ a
-reference distribution on $Y$ and $r(x, y)$ a reward. For a coefficient $b$, the optimal policy of
-KL-regularized reward maximization is
+reference distribution on $Y$ and $r(x, y)$ a reward. For a coefficient $b > 0$, the optimal policy
+of KL-regularized reward maximization is
 $\pi_b(y) = q(y)\, e^{r(x, y)/b} / \sum_{y'} q(y')\, e^{r(x, y')/b}$. Let
 $k(b) = \mathrm{KL}(\pi_b \parallel q)$, a real number, and let $\kappa_{\max}$ be minus the
 logarithm of the probability that $q$ gives to the answers of largest reward on its support, that
@@ -409,7 +411,7 @@ theorem tendsto_klDiv_optimalPolicy (r : X × Y → ℝ) (πref : X → PMF Y) (
 /-- **When the reward is not constant on the support of the reference, each level of divergence
 reached by a positive coefficient is reached by exactly one.** Let $X$ be a type of prompts, $x \in
 X$, $Y$ a finite set of answers, $q = \pi_{\mathrm{ref}}(\cdot \mid x)$ a reference distribution on
-$Y$ and $r(x, y)$ a reward. For a coefficient $b$, the optimal policy of KL-regularized reward
+$Y$ and $r(x, y)$ a reward. For a coefficient $b > 0$, the optimal policy of KL-regularized reward
 maximization is $\pi_b(y) = q(y)\, e^{r(x, y)/b} / \sum_{y'} q(y')\, e^{r(x, y')/b}$. Let $k(b) =
 \mathrm{KL}(\pi_b \parallel q)$, let $\kappa_{\max}$ be minus the logarithm of the probability that
 $q$ gives to the answers of largest reward on its support, and assume that the reward is not
@@ -494,7 +496,7 @@ theorem klDiv_optimalPolicy_level (r : X × Y → ℝ) (πref : X → PMF Y) (x 
 omit [MeasurableSpace Y] [MeasurableSingletonClass Y] in
 /-- **Changing the coefficient by interpolating with the reference.** Let $X$ be a type of prompts,
 $x \in X$, $Y$ a finite set of answers, $q = \pi_{\mathrm{ref}}(\cdot \mid x)$ a reference
-distribution on $Y$ and $r(x, y)$ a reward. For a coefficient $b$, the optimal policy of
+distribution on $Y$ and $r(x, y)$ a reward. For a coefficient $b > 0$, the optimal policy of
 KL-regularized reward maximization is
 $\pi_b(y) = q(y)\, e^{r(x, y)/b} / \sum_{y'} q(y')\, e^{r(x, y')/b}$. For $\alpha > 0$ and
 $\beta > 0$, the distribution proportional to $q^{1-\alpha} \pi_\beta^\alpha$ on the support of $q$

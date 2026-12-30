@@ -42,9 +42,9 @@ answer there. Without a wrong answer `J = 1`, the odds are `0` by the convention
   `W(θ₀, T) ≥ (1 - 1/e)/x₀` once `T J₀ ≥ 1`: no step size does better than a constant times `1/x₀`
   once `T ≥ 1/J₀`.
 
- The upper bound uses `1 - J = 1/(1 + x)`: while `x_j < 1`,
-`x_{j+1} ≥ x_j e^{η/2}`, a geometric sum of the inverse odds; once `x_j ≥ 1`,
-`x_{j+1} ≥ x_j + η/2`, a harmonic sum.
+ When at least one wrong answer exists, the upper bound uses `1 - J = 1/(1 + x)`; otherwise `W = 0`
+ directly. While `x_j < 1`, `x_{j+1} ≥ x_j e^{η/2}`, a geometric sum of the inverse odds; once
+ `x_j ≥ 1`, `x_{j+1} ≥ x_j + η/2`, a harmonic sum.
 
 ## References
 

@@ -48,9 +48,9 @@ noises are uncorrelated with the value errors.
   `λ`-return with some `λ` in `(0, 1)` has, in the limit of a long trajectory, a smaller mean
   squared error than every `n`-step return with `n ≥ 1`.
 
-In a random environment the one-step noise is a martingale difference, so the noises are
-uncorrelated; equal variances, and value errors uncorrelated with each other and with the noises,
-are the assumption here.
+If `E[r_t + γ V(s_{t+1})]` given the history through `s_t` is `V(s_t)`, the one-step noise is a
+martingale difference, so the noises are uncorrelated; equal variances, and value errors
+uncorrelated with each other and with the noises, are the assumption here.
 
 The mean square of `c + ∑ a_k ε_k + ∑ b_k δ_k` is `c² + w ∑ a_k² + v ∑ b_k²`. For the intermediate
 `λ`, the derivative of `M` is `-2γ² (B² (1 - γ) + v) < 0` at `0` and `2wγ²/(1 - γ²)² > 0` at `1`, so

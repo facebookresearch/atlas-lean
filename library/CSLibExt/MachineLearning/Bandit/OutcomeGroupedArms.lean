@@ -40,11 +40,11 @@ So in these lower bounds, observing the outcome replaces `K / (s Δ)` by `Δ K /
 which is smaller by the factor `Δ²`.
 
 Both proofs average over the `K` cyclic blocks `{j, j + 1, …, j + s - 1}` of arms (modulo `K`),
-in each of which every arm lies `s` times, so that some block is played at most `s n / K` times in
-expectation in `n` rounds when no arm is better than another. For the first bound, the canonical
-laws of `groupBandit P Q A` and `groupBandit P Q ∅` agree on the histories that play no arm of
-`A` (`canonicalLaw_restrict_eq`), and such histories have probability at least `1/2` over the first
-`min (T, ⌊K / (2s)⌋)` rounds. For the second, the divergence decomposition
+among which each arm belongs to exactly `s` blocks, so that some block is played at most `s n / K`
+times in expectation in `n` rounds when no arm is better than another. For the first bound, the
+canonical laws of `groupBandit P Q A` and `groupBandit P Q ∅` agree on the histories that play no
+arm of `A` (`canonicalLaw_restrict_eq`), and such histories have probability at least `1/2` over the
+first `min (T, ⌊K / (2s)⌋)` rounds. For the second, the divergence decomposition
 (`klDiv_canonicalLaw_eq_sum`) and Pinsker's inequality bound the change in the expected number of
 plays of `A` when `A` becomes better.
 

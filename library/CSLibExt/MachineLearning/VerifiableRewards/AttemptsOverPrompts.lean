@@ -16,9 +16,10 @@ import Mathlib.Analysis.MeanInequalities
 # Splitting attempts over several prompts
 
 A question can be attempted with several prompts, for instance hints or concepts, each of which
-gives right answers with its own probability $p_j$. If $k = M n$ attempts are split over $M \ge 1$
-prompts with rates in $[0, 1)$, $n$ attempts each, some attempt is right with probability $1 -
-\prod_j (1 - p_j)^n = 1 - (1 - p_{\mathrm{eff}})^{M n}$, where the effective rate
+gives right answers with its own probability $p_j$. All attempts are independent, including across
+prompts. If $k = M n$ attempts are split over $M \ge 1$ prompts with rates in $[0, 1)$, $n$ attempts
+each, some attempt is right with probability
+$1 - \prod_j (1 - p_j)^n = 1 - (1 - p_{\mathrm{eff}})^{M n}$, where the effective rate
 $p_{\mathrm{eff}} = 1 - (\prod_j (1 - p_j))^{1/M}$ lies between the mean rate and the largest one.
 For $n \ge 1$, splitting beats $k$ attempts with one prompt of rate $p_0 \in [0, 1)$ exactly when
 the mean yield $\frac{1}{M} \sum_j \lambda(p_j)$ exceeds $\lambda(p_0)$, where $\lambda(p) =
@@ -27,12 +28,12 @@ $M n = (M + 1) n'$, helps exactly when the yield of the new prompt exceeds the m
 others.
 
 To estimate the success of $n$ attempts per prompt from $b \ge n$ attempts per prompt, the
-stratified estimate $1 - \prod_j \binom{b - S_j}{n} / \binom{b}{n}$, with $S_j$ the number of right
-attempts with the prompt $j$, is unbiased for rates in $[0, 1]$, while the mean of the pooled
-estimate $1 - \binom{M b - S}{M n} / \binom{M b}{M n}$, with $S = \sum_j S_j$, is at most the
-success, and equal to it when all the rates are equal. For instance, with two prompts of rates $0$
-and $1/2$, $n = 1$ and $b = 2$, the success is $1/2$, the stratified estimate has mean $1/2$ and the
-pooled one $11/24$.
+stratified estimate $1 - \prod_j \bigl(\binom{b - S_j}{n} / \binom{b}{n}\bigr)$, with $S_j$ the
+number of right attempts with the prompt $j$, is unbiased for rates in $[0, 1]$, while the mean of
+the pooled estimate $1 - \binom{M b - S}{M n} / \binom{M b}{M n}$, with $S = \sum_j S_j$, is at most
+the success, and equal to it when all the rates are equal. For instance, with two prompts of rates
+$0$ and $1/2$, $n = 1$ and $b = 2$, the success is $1/2$, the stratified estimate has mean $1/2$ and
+the pooled one $11/24$.
 
 ## Results
 
@@ -191,8 +192,8 @@ $\omega$ of $b$ attempts with each of $M$ prompts says, for every prompt $j \in 
 every $l < b$, whether the $l$-th attempt with the prompt $j$ is right. Let $S_j$ be the number of
 right attempts with the prompt $j$, and $n \in \mathbb{N}$. The stratified estimate of the
 probability that some of $n$ attempts with each prompt is right is $$1 - \prod_{j = 1}^{M}
-\binom{b - S_j}{n} \Big/ \binom{b}{n},$$ with $\binom{m}{k} = 0$ for $k > m$ and a division by $0$
-equal to $0$.
+\Bigl(\binom{b - S_j}{n} \Big/ \binom{b}{n}\Bigr),$$
+with $\binom{m}{k} = 0$ for $k > m$ and a division by $0$ equal to $0$.
 
 Source: [I. Labiad, M. Kowalski, M. Schoenauer, R. Munos and J. Kempe, *Beyond Repeated Sampling:
 Learning Search Policies for LLM Reasoning*, arXiv:2609.26704v1, 2026 (read: Appendix
@@ -236,7 +237,7 @@ private lemma card_wrong (ω : Fin M × Fin b → Bool) :
 
 /-- **Yield of a prompt.** For a rate $p \in \mathbb{R}$, the yield is $\lambda(p) = -\log(1 - p)$,
 with $\log$ the natural logarithm, $\log 0 = 0$ and $\log x = \log |x|$ for $x < 0$. For $p \in [0,
-1)$, $n$ attempts at the rate $p$ all fail with probability $e^{-n \lambda(p)}$.
+1)$, $n$ independent attempts at the rate $p$ all fail with probability $e^{-n \lambda(p)}$.
 
 Source: introduced here as notation. -/
 noncomputable def yield (p : ℝ) : ℝ := -Real.log (1 - p)
@@ -246,7 +247,7 @@ the effective rate is $$p_{\mathrm{eff}} = 1 - \Bigl(\prod_{j = 1}^{M} (1 - p_j)
 where $x^{1/M}$ is the real power: $0^{1/M} = 0$ for $M \ge 1$, $x^{1/M} = |x|^{1/M} \cos(\pi / M)$
 for $x < 0$, and $1/0 = 0$, so that $p_{\mathrm{eff}} = 0$ for $M = 0$. For $M \ge 1$ and rates in
 $[0, 1)$, $M n$ attempts at the rate $p_{\mathrm{eff}}$ all fail with the probability that $n$
-attempts with each prompt all fail.
+attempts with each prompt all fail. All attempts are independent, including across prompts.
 
 Source: [I. Labiad, M. Kowalski, M. Schoenauer, R. Munos and J. Kempe, *Beyond Repeated Sampling:
 Learning Search Policies for LLM Reasoning*, arXiv:2609.26704v1, 2026 (read: Appendix
@@ -423,7 +424,7 @@ private lemma mean_choose (p : Fin M → ℝ) (k : ℕ) :
 concepts) for one question give right answers with the probabilities $p_1, \dots, p_M \in [0, 1]$,
 and make $b$ attempts with each prompt, all independent. Let $S_j$ be the number of right attempts
 with the prompt $j$ and $S = \sum_j S_j$. For $n \ge 0$, the stratified estimate is
-$1 - \prod_j \binom{b - S_j}{n} \big/ \binom{b}{n}$ and the pooled estimate is
+$1 - \prod_j \bigl(\binom{b - S_j}{n} \big/ \binom{b}{n}\bigr)$ and the pooled estimate is
 $1 - \binom{M b - S}{M n} \big/ \binom{M b}{M n}$, with $\binom{m}{k} = 0$ for $k > m$ and a
 division by $0$ equal to $0$. Then:
 

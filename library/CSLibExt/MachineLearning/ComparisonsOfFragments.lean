@@ -38,11 +38,11 @@ discount $\gamma$.
   $\gamma = 0$.
 
 **Reading.** Pieces of behaviour that start and end in the same places determine the reward up to a
-potential $\varphi$ and a constant; to see the potential, compare pieces with different ends. This
-needs steps between all pairs of states: if steps are possible only along a chain
-$0 \to 1 \to 2 \to \cdots$, two fragments with the same start and length are equal, and comparing
-them says nothing. Nothing is claimed on noisy or partial comparisons, or on the best infinite
-paths.
+potential $\varphi$ and a constant; for $\gamma \ne 0$, comparisons with different ends can reveal
+the potential. This needs steps between all pairs of states: if steps are possible only along a
+chain $0 \to 1 \to 2 \to \cdots$, two fragments with the same start and length are equal, and
+comparing them says nothing. Nothing is claimed on noisy or partial comparisons, or on the best
+infinite paths.
 
 ## Implementation notes
 

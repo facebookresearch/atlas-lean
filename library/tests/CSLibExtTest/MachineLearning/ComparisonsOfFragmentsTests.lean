@@ -26,7 +26,8 @@ import Mathlib.Tactic.NormNum
 * The chain: fragments that always move to the next state are equal when they have the same start
   and length, so any two rewards agree on them.
 
-Every hypothesis of the statements is proved.
+`gamma_zero` assumes a common start; `chain` assumes a common start and successor steps on both
+paths.
 -/
 
 open Finset Cslib.MachineLearning.ComparisonsOfFragments

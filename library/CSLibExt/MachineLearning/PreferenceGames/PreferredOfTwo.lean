@@ -14,14 +14,14 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Keeping the preferred of two answers, again and again
 
-A model improves itself with preferences: it samples two answers, keeps the preferred one, and
-is trained to imitate what was kept. With exact imitation, the policy `π` on a finite set of
-answers becomes `π⁺(y) = 2 π(y) q_π(y)`, where `q_π(y) = ∑_z π(z) P(y, z)` is the probability
+A model improves itself with preferences: it samples two independent answers, keeps the preferred
+one, and is trained to imitate what was kept. With exact imitation, the policy `π` on a finite set
+of answers becomes `π⁺(y) = 2 π(y) q_π(y)`, where `q_π(y) = ∑_z π(z) P(y, z)` is the probability
 that `y` is preferred to a draw of `π`; this is a discrete replicator map. The preferences
 satisfy `P(y, z) ≥ 0` and `P(y, z) + P(z, y) = 1`. Then:
 
-* for a probability vector `π`, `π⁺` is a probability vector, and a draw of `π⁺` is preferred
-  to a draw of `π` with probability `1/2 + 2 Var_π(q_π) ≥ 1/2`, with equality exactly when
+* for a probability vector `π`, `π⁺` is a probability vector, and a draw of `π⁺` is preferred to an
+  independent draw of `π` with probability `1/2 + 2 Var_π(q_π) ≥ 1/2`, with equality exactly when
   `q_π = 1/2` wherever `π > 0`;
 * if an answer `c` is preferred to every other answer with probability at least `1/2 + δ`,
   `δ > -1/2`, and the starting probability vector charges `c`, the odds
@@ -112,8 +112,8 @@ independent draws of $\pi$. Let $\pi$ be a probability vector. Then:
 2. $\pi^+$ is a probability vector: $\pi^+ \ge 0$ and $\sum_y \pi^+(y) = 1$;
 3. $\sum_y \pi(y) q_\pi(y) = 1/2$;
 4. $\sum_y \pi^+(y) q_\pi(y) = 1/2 + 2 \sum_y \pi(y) (q_\pi(y) - 1/2)^2$: a draw of $\pi^+$ is
-   preferred to a draw of $\pi$ with probability $1/2$ plus twice the variance of $q_\pi$ under
-   $\pi$;
+   preferred to an independent draw of $\pi$ with probability $1/2$ plus twice the variance of
+   $q_\pi$ under $\pi$;
 5. this probability equals $1/2$ if and only if $q_\pi(y) = 1/2$ for every $y$ with $\pi(y) > 0$.
 
 Source: derived here. The map is a discrete-time replicator map; replicator dynamics are a subject

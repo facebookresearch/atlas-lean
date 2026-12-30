@@ -637,10 +637,11 @@ under the canonical bandit model of $\nu$ and $\pi$:
    $R_n = n \mu^* - \mathbb{E}[\text{total reward of the first } n \text{ rounds}]$ satisfies
    $R_n \le \sum_i (\mu^* - \mu_i)(1 + 4/\Delta^2)$.
 
-Source: for two arms and sub-Gaussian rewards, a regret at most $\Delta + 16/\Delta$ for another
-rule that knows the best mean and a lower bound $\Delta$ of the gap is Theorem 1 in Section 2 of S.
-Bubeck, V. Perchet and P. Rigollet, *Bounded regret in stochastic multi-armed bandits*, COLT 2013,
-arXiv:1302.1611 (not read; unverified), and a version for $k$ arms that sweeps the arms is remarked
+Source: for two arms with $1$-sub-Gaussian rewards, writing $g$ for the actual gap and $\Delta$ for
+the known lower bound, the comparison here concerns the matched case $g = \Delta$, with a regret at
+most $\Delta + 16/\Delta$ for another rule that knows the best mean; see S. Bubeck, V. Perchet and
+P. Rigollet, *Bounded regret in stochastic multi-armed bandits*, COLT 2013, arXiv:1302.1611, Section
+2, Theorem 1 (not read; unverified). A version for $k$ arms that sweeps the arms is remarked
 after it, without proof (not read; unverified). Derived here: the statement for $k$ arms, the
 policies that sweep the arms and the bound $1 + 4/\Delta^2$, with their proofs. -/
 theorem integral_pullCount_le_and_regret_le [NeZero k] {ν : StochasticBandit k}

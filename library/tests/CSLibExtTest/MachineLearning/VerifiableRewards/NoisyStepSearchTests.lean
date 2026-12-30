@@ -67,8 +67,9 @@ theorem one_check :
   norm_num
 
 /-- **The error after `T` checks.** With checks wrong with probability `1/5` on two positions,
-there is a balanced rule, and with it the probability that a largest weight after `T` checks is
-not at the position is at most `(9/10)^T`; after `44` checks it is at most `1/100`. -/
+there is a rule with which the probability that a largest weight after `T` checks is not at the
+position is at most `(9/10)^T`; after `44` checks it is at most `1/100`. The proof chooses a
+balanced rule; balance is not part of the statement. -/
 theorem error_two_positions :
     ∃ (K : (Fin 2 → ℝ) → ℕ) (M : (Fin 2 → ℝ) → ℝ), ∀ s : Fin 2,
       (∀ T : ℕ, meanAfter (1 / 5) s K M T (fun w => if ∃ q, q ≠ s ∧ ∀ j, w j ≤ w q then 1 else 0)

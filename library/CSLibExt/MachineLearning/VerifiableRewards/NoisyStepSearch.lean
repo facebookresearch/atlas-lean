@@ -18,8 +18,9 @@ public import Mathlib.Algebra.BigOperators.Field
 A solution of $H$ steps is right up to its first wrong step, or entirely right. Let $n = H + 1$;
 the unknown position $s \in \{0, \dots, n - 1\}$ is the index of the first wrong step, $s = H$
 meaning that no step is wrong. A check at $k \in \{0, \dots, n\}$ asks whether $s < k$, that is,
-whether one of the first $k$ steps is wrong. Its reply is right with probability $1 - \varepsilon$
-and wrong with probability $\varepsilon$, independently at each check.
+whether one of the first $k$ steps is wrong when $k \le H$; at $k = H + 1$ the answer is always yes.
+Its reply is right with probability $1 - \varepsilon$ and wrong with probability $\varepsilon$,
+independently at each check.
 
 The searcher keeps weights $w(i) \ge 0$ of sum one on the positions, uniform at the start. With
 $A_k = \sum_{i < k} w(i)$, it chooses $k$ and $\mu \in [0, 1]$ with
@@ -38,8 +39,9 @@ odds against the true position, read as $0$ when $w(s) = 0$.
   $(S + 2 \sqrt{\varepsilon (1 - \varepsilon)} (1 - S)) / w(s) - 1$, where $S$ is the weight of
   the positions on the same side of $k$ as $s$.
 * `splitMean_odds_le`: for $0 \le \varepsilon \le 1$, nonnegative weights of sum one, every $k$
-  and every real $\mu$ with $\mu A_k + (1 - \mu) A_{k+1} = 1/2$, the mean of $U$ after the
-  check at $k$ with probability $\mu$ and at $k + 1$ otherwise is at most $\rho U$.
+  and every real $\mu$ with $\mu A_k + (1 - \mu) A_{k+1} = 1/2$, the affine combination
+  $\mu\, E_k U + (1 - \mu)\, E_{k+1} U$ of the means of $U$ after a check at $k$ and at $k + 1$ (a
+  randomized mean when $0 \le \mu \le 1$) is at most $\rho U$.
 * `exists_balanced_rule`: there is a rule that gives, for all nonnegative weights of sum one, a
   $k < n$ and a $\mu \in [0, 1]$ with $\mu A_k + (1 - \mu) A_{k+1} = 1/2$.
 * `noisy_search`: for $0 \le \varepsilon \le 1$ and every rule that gives, for all nonnegative
