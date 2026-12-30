@@ -49,6 +49,8 @@ to maximizing (`ω_δ > 0`) or minimizing (`ω_δ < 0`) the total dose.
 
 ## Main results
 
+* `optimal_fractionation`: all four regimes, including permutation invariance, ties and
+  exclusion of every other optimal fraction count when `ω_δ ≠ 0`.
 * `tumorEffect_eq`: the identity relating `E_T`, `E_OAR` and `ω_δ`.
 * `sum_le_mul_equalDose`, `eq_equalDose_of_mul_le_sum`: under the budget, the total dose is at
   most `N d̄₀(N)`, with equality only for the equal schedule (Theorem 4).
@@ -400,6 +402,22 @@ private lemma oarEffect_const (n : ℕ) (c : ℝ) :
     P.oarEffect n (fun _ => c) = n * P.phi0 c := by
   rw [P.oarEffect_eq_sum, sum_const_fin]
 
+private lemma Feasible.eq_constMax_of_le {P : Params} {M N : ℕ} {d : Fin M → ℝ}
+    (hf : P.Feasible M d) (hMN : M ≤ N)
+    (h : P.tumorEffect N (fun _ => P.dmax) ≤ P.tumorEffect M d) :
+    M = N ∧ ∀ i, d i = P.dmax := by
+  rw [P.tumorEffect_const] at h
+  have hNM := le_of_mul_le_mul_right (h.trans hf.tumorEffect_le) (P.phiT_pos P.dmax_pos)
+  obtain rfl := le_antisymm hMN (Nat.cast_le.mp hNM)
+  refine ⟨rfl, fun i => ?_⟩
+  have hle : ∀ j ∈ (univ : Finset (Fin M)), P.phiT (d j) ≤ P.phiT P.dmax :=
+    fun j _ => P.phiT_le_phiT (hf.nonneg j) (hf.2.1 j).2
+  have hsum : ∑ j, P.phiT (d j) = ∑ _j : Fin M, P.phiT P.dmax := by
+    rw [sum_const_fin, ← P.tumorEffect_eq_sum]
+    exact le_antisymm hf.tumorEffect_le h
+  have hi := (sum_eq_sum_iff_of_le hle).1 hsum i (mem_univ _)
+  exact (hf.2.1 i).2.eq_of_not_lt fun hlt => (P.phiT_lt_phiT (hf.nonneg i) hlt).ne hi
+
 /-! ### Theorem 6: `⌊λ₀⌋ = ⌊ρ₀⌋` -/
 
 /-- **All doses at the maximum when few fractions are feasible.** Let
@@ -431,25 +449,7 @@ theorem isOptimal_iff_of_floor_eq (hρ : 2 ≤ P.rho0) (hfl : ⌊P.lambda0⌋₊
     exact h.tumorEffect_le.trans (mul_le_mul_of_nonneg_right this hphiT.le)
   constructor
   · rintro ⟨hf, hopt⟩
-    have h1 := hopt _ _ hfeas
-    rw [P.tumorEffect_const] at h1
-    have h2 := hf.tumorEffect_le
-    have hNn : N ≤ ⌊P.lambda0⌋₊ := hf.le_floor_rho0.trans hfl.symm.le
-    have hNeq : N = ⌊P.lambda0⌋₊ := by
-      by_contra hne
-      have : (N : ℝ) + 1 ≤ ⌊P.lambda0⌋₊ := by exact_mod_cast (lt_of_le_of_ne hNn hne)
-      nlinarith
-    refine ⟨hNeq, ?_⟩
-    subst hNeq
-    have hle : ∀ i ∈ (univ : Finset (Fin ⌊P.lambda0⌋₊)), P.phiT (d i) ≤ P.phiT P.dmax :=
-      fun i _ => P.phiT_le_phiT (hf.nonneg i) (hf.2.1 i).2
-    have hsum : ∑ i, P.phiT (d i) = ∑ _i : Fin ⌊P.lambda0⌋₊, P.phiT P.dmax := by
-      refine le_antisymm (sum_le_sum hle) ?_
-      rw [sum_const_fin, ← P.tumorEffect_eq_sum]; exact h1
-    intro i
-    have hi := (sum_eq_sum_iff_of_le hle).1 hsum i (mem_univ _)
-    refine le_antisymm (hf.2.1 i).2 (not_lt.1 fun hlt => ?_)
-    exact absurd hi (P.phiT_lt_phiT (hf.nonneg i) hlt).ne
+    exact hf.eq_constMax_of_le (hf.le_floor_rho0.trans hfl.symm.le) (hopt _ _ hfeas)
   · rintro ⟨rfl, hd⟩
     obtain rfl : d = fun _ => P.dmax := funext hd
     exact ⟨hfeas, hbound⟩
@@ -724,7 +724,7 @@ private lemma phiT_sub_eq_slope {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) :
   ring
 
 private lemma cross_of_omega_neg (hω : P.omega < 0) :
-    P.αT * (P.β0 * P.δ ^ 2) ≤ P.βT * (P.α0 * P.δ) := by
+    P.αT * (P.β0 * P.δ ^ 2) < P.βT * (P.α0 * P.δ) := by
   have h := sub_neg.1 hω
   rw [div_lt_div_iff₀ P.βT_pos (mul_pos P.β0_pos P.δ_pos)] at h
   nlinarith [mul_lt_mul_of_pos_left h P.δ_pos]
@@ -918,23 +918,11 @@ theorem intermediateDose_eq_dmax {N : ℕ}
       ((N : ℝ) - P.minDoseCount N - 1) * P.phi0 P.dmax = P.phi0 P.dmax := by linarith
   rw [intermediateDose, hR, P.phi0Inv_phi0 P.dmax_pos.le]
 
-/-- **The hypofractionated schedule beats every treatment with at least as many fractions.** Let
-`ω_δ = α_T / β_T - α₀ / (β₀ δ)` and `φ₀ r = α₀ δ r + β₀ δ² r²`. If `ω_δ < 0` and `N` satisfies
-`N φ₀ d_min ≤ γ_OAR ≤ N φ₀ d_max`, every feasible treatment of `M ≥ N` fractions has tumor effect
-`E_T = α_T ∑ dᵢ + β_T ∑ dᵢ²` at most that of `hypoSchedule N`:
-`K = ⌊(N φ₀ d_max - γ_OAR) / (φ₀ d_max - φ₀ d_min)⌋` (`minDoseCount N`) doses `d_min`, one dose `d*`
-with `φ₀ d* = γ_OAR - K φ₀ d_min - (N - K - 1) φ₀ d_max` (`intermediateDose N`) and `N - K - 1`
-doses `d_max`, all `d_min` when `K ≥ N`. With `M = N` this bounds every feasible treatment of `N`
-fractions; the feasibility of `hypoSchedule N` is not part of this statement
-(`feasible_hypoSchedule` proves it for `N = ⌈λ₀⌉`). For `M > N` it is the monotonicity in `N`
-behind the hypofractionation theorem.
-
-Source: Fernández and Fernández, arXiv:2102.08237, Theorem 5 with Proposition 1 ii), and Appendix 1,
-(43). -/
-theorem tumorEffect_le_hypoSchedule (hω : P.omega < 0) {N : ℕ}
+private lemma hypoSchedule_bound (hω : P.omega < 0) {N : ℕ}
     (h1 : (N : ℝ) * P.phi0 P.dmin ≤ P.γ) (h2 : P.γ ≤ N * P.phi0 P.dmax) {M : ℕ}
     {e : Fin M → ℝ} (he : P.Feasible M e) (hNM : N ≤ M) :
-    P.tumorEffect M e ≤ P.tumorEffect N (P.hypoSchedule N) := by
+    P.tumorEffect M e ≤ P.tumorEffect N (P.hypoSchedule N) ∧
+      (N < M → P.tumorEffect M e < P.tumorEffect N (P.hypoSchedule N)) := by
   have hκ := P.cross_of_omega_neg hω
   have hm := P.dmin_pos.le
   have hMN : (N : ℝ) ≤ M := by exact_mod_cast hNM
@@ -951,7 +939,7 @@ theorem tumorEffect_le_hypoSchedule (hω : P.omega < 0) {N : ℕ}
     set s2 := P.slope (ds + P.dmax) with hs2
     have hpc : ∀ i, P.phiT (e i) ≤ P.phiT P.dmin + s1 * (P.phi0 (e i) - P.phi0 P.dmin) +
         (s2 - s1) * max (P.phi0 (e i) - R) 0 := fun i => by
-      rw [← hds]; exact P.phiT_le_chords hκ hds1.le hds2 (he.2.1 i).1 (he.2.1 i).2
+      rw [← hds]; exact P.phiT_le_chords hκ.le hds1.le hds2 (he.2.1 i).1 (he.2.1 i).2
     have hsum1 : P.tumorEffect M e ≤ M * P.phiT P.dmin +
         s1 * (∑ i, P.phi0 (e i) - M * P.phi0 P.dmin) +
         (s2 - s1) * ∑ i, max (P.phi0 (e i) - R) 0 := by
@@ -964,14 +952,18 @@ theorem tumorEffect_le_hypoSchedule (hω : P.omega < 0) {N : ℕ}
         (fun i => P.phi0_le_phi0 (he.nonneg i) (he.2.1 i).2) (P.phi0_pos P.dmin_pos).le hRm.le
         hRx (by omega) hNM (by rw [hR]; linarith)
     have hs10 : 0 ≤ s1 := P.slope_nonneg (by positivity)
-    have hθ : 0 ≤ s2 - s1 := sub_nonneg.2 (P.slope_mono hκ (by positivity) (by linarith))
-    have hm0 : P.phiT P.dmin - s1 * P.phi0 P.dmin ≤ 0 := by
+    have hθ : 0 ≤ s2 - s1 := sub_nonneg.2 (P.slope_mono hκ.le (by positivity) (by linarith))
+    -- Each extra fraction contributes the strictly negative intercept of the first chord.
+    have hm0 : P.phiT P.dmin - s1 * P.phi0 P.dmin < 0 := by
       have k := P.phiT_sub_eq_slope le_rfl hm
-      have k' : P.slope (0 + P.dmin) ≤ s1 := P.slope_mono hκ (by positivity) (by linarith)
+      have k' : P.slope (0 + P.dmin) < s1 := by
+        rw [hs1, slope, slope, div_lt_div_iff₀ (P.denom_pos (by positivity))
+          (P.denom_pos (by positivity))]
+        linarith only [mul_pos (P.dmin_pos.trans hds1) (sub_pos.2 hκ)]
       have hz : P.phiT 0 = 0 ∧ P.phi0 0 = 0 := by simp [phiT, phi0]
       rw [hz.1, hz.2, sub_zero, sub_zero] at k
       rw [k]
-      nlinarith [mul_le_mul_of_nonneg_right k' (P.phi0_pos P.dmin_pos).le]
+      exact sub_neg.2 (mul_lt_mul_of_pos_right k' (P.phi0_pos P.dmin_pos))
     have hk1 := P.phiT_sub_eq_slope hm hds0
     have hk2 := P.phiT_sub_eq_slope hds0 P.dmax_pos.le
     rw [hds] at hk1 hk2
@@ -982,13 +974,17 @@ theorem tumorEffect_le_hypoSchedule (hω : P.omega < 0) {N : ℕ}
     have hpds : P.phiT ds = P.phiT P.dmin + s1 * (R - P.phi0 P.dmin) := by linarith
     have hpx : P.phiT P.dmax =
         P.phiT P.dmin + s1 * (R - P.phi0 P.dmin) + s2 * (P.phi0 P.dmax - R) := by linarith
-    calc P.tumorEffect M e ≤ _ := hsum1
-      _ ≤ N * (P.phiT P.dmin - s1 * P.phi0 P.dmin) + s1 * P.γ +
-          (s2 - s1) * (((N : ℝ) - K - 1) * (P.phi0 P.dmax - R)) := by
-        nlinarith [mul_le_mul_of_nonneg_left hcount hθ, mul_le_mul_of_nonneg_left hU hs10,
-          mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hMN) hm0]
-      _ = K * P.phiT P.dmin + P.phiT ds + ((N : ℝ) - K - 1) * P.phiT P.dmax := by
-        rw [hpx, hpds, hR]; ring
+    have hbound : P.tumorEffect M e ≤
+        K * P.phiT P.dmin + P.phiT ds + ((N : ℝ) - K - 1) * P.phiT P.dmax +
+          ((M : ℝ) - N) * (P.phiT P.dmin - s1 * P.phi0 P.dmin) := by
+      refine hsum1.trans ?_
+      rw [hpx, hpds, hR]
+      rw [hR] at hcount
+      linarith only [mul_le_mul_of_nonneg_left hcount hθ, mul_le_mul_of_nonneg_left hU hs10]
+    constructor
+    · linarith only [hbound, mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hMN) hm0.le]
+    · intro hlt
+      linarith only [hbound, mul_neg_of_pos_of_neg (sub_pos.2 (Nat.cast_lt.mpr hlt)) hm0]
   · have hγ : P.γ = N * P.phi0 P.dmin := by rw [hK] at k1; nlinarith
     have hpos := P.phi0_pos P.dmin_pos
     have hMle : (M : ℝ) * P.phi0 P.dmin ≤ N * P.phi0 P.dmin := hγ ▸ he.mul_phi0_dmin_le
@@ -1000,8 +996,28 @@ theorem tumorEffect_le_hypoSchedule (hω : P.omega < 0) {N : ℕ}
       rw [sum_const_fin, hMeq, ← hγ]; exact hU
     have heq : ∀ i, e i = P.dmin := fun i => le_antisymm
       (P.le_of_phi0_le hm ((sum_eq_sum_iff_of_le hle).1 hsum i (mem_univ _)).ge) (he.2.1 i).1
+    refine ⟨?_, fun hlt => ((Nat.cast_lt.mpr hlt).ne hMeq.symm).elim⟩
     rw [P.tumorEffect_eq_sum, P.tumorEffect_eq_sum, P.sum_hypoSchedule_all _ hK.ge]
     simp only [heq, sum_const_fin, hMeq, le_refl]
+
+/-- **The hypofractionated schedule beats every treatment with at least as many fractions.** Let
+`ω_δ = α_T / β_T - α₀ / (β₀ δ)` and `φ₀ r = α₀ δ r + β₀ δ² r²`. If `ω_δ < 0` and `N` satisfies
+`N φ₀ d_min ≤ γ_OAR ≤ N φ₀ d_max`, every feasible treatment of `M ≥ N` fractions has tumor effect
+`E_T = α_T ∑ dᵢ + β_T ∑ dᵢ²` at most that of `hypoSchedule N`:
+`K = ⌊(N φ₀ d_max - γ_OAR) / (φ₀ d_max - φ₀ d_min)⌋` (`minDoseCount N`) doses `d_min`, one dose `d*`
+with `φ₀ d* = γ_OAR - K φ₀ d_min - (N - K - 1) φ₀ d_max` (`intermediateDose N`) and `N - K - 1`
+doses `d_max`, all `d_min` when `K ≥ N`. With `M = N` this bounds every feasible treatment of `N`
+fractions; the feasibility of `hypoSchedule N` is not part of this statement
+(`feasible_hypoSchedule` proves it for `N = ⌈λ₀⌉`). For `M > N` it is the monotonicity in `N`
+behind the hypofractionation theorem.
+
+Source: Fernández and Fernández, arXiv:2102.08237, Theorem 5 with Proposition 1 ii), and Appendix 1,
+(43). -/
+theorem tumorEffect_le_hypoSchedule (hω : P.omega < 0) {N : ℕ}
+    (h1 : (N : ℝ) * P.phi0 P.dmin ≤ P.γ) (h2 : P.γ ≤ N * P.phi0 P.dmax) {M : ℕ}
+    {e : Fin M → ℝ} (he : P.Feasible M e) (hNM : N ≤ M) :
+    P.tumorEffect M e ≤ P.tumorEffect N (P.hypoSchedule N) :=
+  (P.hypoSchedule_bound hω h1 h2 he hNM).1
 
 /-- Facts on `N = ⌈λ₀⌉` when `⌊λ₀⌋ < ⌊ρ₀⌋`: `1 ≤ N` and `N φ₀ d_min ≤ γ_OAR ≤ N φ₀ d_max`. -/
 private lemma ceil_lambda0_facts (hfl : ⌊P.lambda0⌋₊ < ⌊P.rho0⌋₊) :
@@ -1156,6 +1172,137 @@ theorem floor_ceil_lambda0_mono {P Q : Params} (hγ : P.γ ≤ Q.γ) (hα0 : Q.�
     max_le_max le_rfl (div_le_div₀ Q.γ_pos.le hγ (Q.phi0_pos Q.dmax_pos)
       (phi0_le_of hα0 hβ0 hδ Q.dmax_pos.le hd))
   exact ⟨Nat.floor_mono h, Nat.ceil_mono h⟩
+
+/-! ### Optimal schedules and their fraction counts -/
+
+/-- Permuting the fractions of an optimal treatment preserves optimality. -/
+private lemma IsOptimal.perm {P : Params} {N : ℕ} {d : Fin N → ℝ} (h : P.IsOptimal N d)
+    (σ : Equiv.Perm (Fin N)) : P.IsOptimal N (d ∘ σ) := by
+  refine ⟨⟨h.1.1, fun i => h.1.2.1 (σ i), ?_⟩, fun M e he => ?_⟩
+  · simpa only [oarEffect_eq_sum, Function.comp_apply, Equiv.sum_comp σ (fun i => P.phi0 (d i))]
+      using h.1.2.2
+  · simpa only [tumorEffect_eq_sum, Function.comp_apply, Equiv.sum_comp σ (fun i => P.phiT (d i))]
+      using h.2 M e he
+
+private lemma feasible_floor (h : 1 ≤ P.γ / P.phi0 P.dmax) :
+    P.Feasible ⌊P.lambda0⌋₊ (fun _ => P.dmax) := by
+  apply P.constMax_feasible P.one_le_floor_lambda0
+  rw [← le_div_iff₀ (P.phi0_pos P.dmax_pos), ← show P.lambda0 = _ from max_eq_right h]
+  exact Nat.floor_le P.lambda0_nonneg
+
+private lemma optimal_candidates (hfl : ⌊P.lambda0⌋₊ < ⌊P.rho0⌋₊) (hω : P.omega < 0)
+    {M : ℕ} {d : Fin M → ℝ} (h : P.IsOptimal M d) :
+    (M = ⌊P.lambda0⌋₊ ∧ P.IsOptimal ⌊P.lambda0⌋₊ (fun _ => P.dmax)) ∨
+    (M = ⌈P.lambda0⌉₊ ∧ P.IsOptimal ⌈P.lambda0⌉₊ (P.hypoSchedule ⌈P.lambda0⌉₊)) := by
+  rcases lt_or_ge M ⌈P.lambda0⌉₊ with hM | hM
+  · have hm : (1 : ℝ) ≤ M := by exact_mod_cast h.1.1
+    have hlt := Nat.lt_ceil.mp hM
+    have hf := P.feasible_floor (hm.trans (lt_max_iff.mp hlt |>.resolve_left hm.not_gt).le)
+    obtain ⟨rfl, hd⟩ := h.1.eq_constMax_of_le (Nat.le_floor hlt.le) (h.2 _ _ hf)
+    exact Or.inl ⟨rfl, (show d = fun _ => P.dmax from funext hd) ▸ h⟩
+  · obtain ⟨-, hmin, hmax⟩ := P.ceil_lambda0_facts hfl
+    obtain ⟨hle, hlt⟩ := P.hypoSchedule_bound hω hmin hmax h.1 hM
+    have hc := (P.feasible_hypoSchedule hfl).1
+    have heq := hM.eq_of_not_lt fun hlt' => (hlt hlt').not_ge (h.2 _ _ hc)
+    exact Or.inr ⟨heq.symm, hc, fun n e he => (h.2 n e he).trans hle⟩
+
+private lemma floor_feasible_of_tie (hfl : ⌊P.lambda0⌋₊ < ⌊P.rho0⌋₊)
+    (ht : P.tumorEffect ⌊P.lambda0⌋₊ (fun _ => P.dmax) =
+      P.tumorEffect ⌈P.lambda0⌉₊ (P.hypoSchedule ⌈P.lambda0⌉₊)) :
+    P.Feasible ⌊P.lambda0⌋₊ (fun _ => P.dmax) := by
+  rcases le_total 1 (P.γ / P.phi0 P.dmax) with h | h
+  · exact P.feasible_floor h
+  have hc := (P.feasible_hypoSchedule hfl).1
+  have hl : P.lambda0 = 1 := max_eq_left h
+  rw [hl, Nat.floor_one, Nat.ceil_one] at ht
+  rw [hl, Nat.ceil_one] at hc
+  have he : P.hypoSchedule 1 = fun _ => P.dmax :=
+    funext (hc.eq_constMax_of_le le_rfl ht.le).2
+  rwa [hl, Nat.floor_one, ← he]
+
+/-- **Optimal fractionation under dose bounds.** For positive radiosensitivities, sparing factor
+`0 < δ ≤ 1`, bounds `0 < d_min < d_max` and `ρ₀ = γ / φ₀(d_min) ≥ 2`, two minimal doses fit the
+OAR budget and a tumor-effect maximizer exists. Put `L = ⌊λ₀⌋`, `C = ⌈λ₀⌉`, `R = ⌊ρ₀⌋`, where
+`λ₀ = max 1 (γ / φ₀(d_max))`. The proof only needs the lower bound on `δ`.
+
+* For `L = R` the unique maximizer uses `L` maximal doses. For `L < R` and `ω > 0` it uses
+  `R` equal doses exhausting the budget, again uniquely.
+* For `L < R` and `ω < 0`, compare `L` maximal doses (only if feasible) with the budget-exhausting
+  `C`-fraction schedule: `K = ⌊(C φ₀(d_max) - γ) / (φ₀(d_max) - φ₀(d_min))⌋` minimal doses,
+  at most one residual dose `d*` and the rest maximal. A permutation of this schedule is optimal
+  exactly when the maximal doses are infeasible or score no higher. Both win on a tie.
+* At `ω = 0` every feasible treatment exhausting the budget is optimal.
+* For `ω > 0` every optimal count is `R`, nondecreasing in `γ` and nonincreasing in `α₀`, `β₀`,
+  `δ` and `d_min`, independently of `α_T`, `β_T` and `d_max`. For `ω < 0` every optimal count
+  belongs to a winning candidate, `L` or `C`. Which wins can depend on the tumor parameters.
+
+The strict exclusion of other counts and permutation invariance are derived here.
+
+Source: L. A. Fernández and L. Fernández, *Analytical solution to the radiotherapy fractionation
+problem including dose bound constraints*, Operations Research Forum 3 (2022), 40,
+arXiv:2102.08237, Section 2, Theorems 4–8, Proposition 3 and Corollary 1 (not read; unverified). -/
+theorem optimal_fractionation (_hδ : P.δ ≤ 1) (hρ : 2 ≤ P.rho0) :
+    let L := ⌊P.lambda0⌋₊
+    let C := ⌈P.lambda0⌉₊
+    let R := ⌊P.rho0⌋₊
+    let f : Fin L → ℝ := fun _ => P.dmax
+    let s := P.hypoSchedule C
+    P.Feasible 2 (fun _ => P.dmin) ∧ (∃ N d, P.IsOptimal N d) ∧
+    (L = R → ∀ {N d}, P.IsOptimal N d ↔ N = L ∧ ∀ i, d i = P.dmax) ∧
+    (L < R → 0 < P.omega → P.oarEffect R (fun _ => P.equalDose R) = P.γ ∧
+      ∀ {N d}, P.IsOptimal N d ↔ N = R ∧ ∀ i, d i = P.equalDose R) ∧
+    (L < R → P.omega < 0 →
+      P.Feasible C s ∧ P.oarEffect C s = P.γ ∧ P.minDoseCount C ≤ C ∧
+      P.phi0 (P.intermediateDose C) = P.γ - P.minDoseCount C * P.phi0 P.dmin -
+        ((C : ℝ) - P.minDoseCount C - 1) * P.phi0 P.dmax ∧
+      P.dmin < P.intermediateDose C ∧ P.intermediateDose C ≤ P.dmax ∧
+      (P.IsOptimal L f ↔ P.Feasible L f ∧ P.tumorEffect C s ≤ P.tumorEffect L f) ∧
+      (∀ σ : Equiv.Perm (Fin C), P.IsOptimal C (s ∘ σ) ↔
+        (P.Feasible L f → P.tumorEffect L f ≤ P.tumorEffect C s)) ∧
+      (P.tumorEffect L f = P.tumorEffect C s → P.IsOptimal L f ∧ P.IsOptimal C s)) ∧
+    (P.omega = 0 → ∀ {N d}, P.Feasible N d → P.oarEffect N d = P.γ → P.IsOptimal N d) ∧
+    (0 < P.omega → (∀ {N d}, P.IsOptimal N d → N = R) ∧
+      ∀ Q : Params, P.γ ≤ Q.γ → Q.α0 ≤ P.α0 → Q.β0 ≤ P.β0 → Q.δ ≤ P.δ → Q.dmin ≤ P.dmin →
+        R ≤ ⌊Q.rho0⌋₊) ∧
+    (P.omega < 0 → ∀ {N d}, P.IsOptimal N d →
+      (N = L ∧ P.IsOptimal L f) ∨ (N = C ∧ P.IsOptimal C s)) := by
+  have hle : ⌊P.lambda0⌋₊ ≤ ⌊P.rho0⌋₊ := by
+    apply Nat.floor_mono
+    exact max_le (by linarith) (div_le_div_of_nonneg_left P.γ_pos.le
+      (P.phi0_pos P.dmin_pos) (P.phi0_le_phi0 P.dmin_pos.le P.dmin_lt_dmax.le))
+  refine ⟨⟨by decide, fun _ => ⟨le_rfl, P.dmin_lt_dmax.le⟩, ?_⟩, ?_,
+    fun hfl _ _ => P.isOptimal_iff_of_floor_eq hρ hfl,
+    fun hfl hω => ⟨(P.oarEffect_const _ _).trans (P.mul_phi0_equalDose (P.floor_rho0_facts hfl).1),
+      fun {N d} => P.isOptimal_iff_of_omega_pos hfl hω⟩, ?_,
+    fun hω _ _ => P.isOptimal_of_omega_eq_zero hω, ?_, ?_⟩
+  · rw [P.oarEffect_const]
+    exact P.le_rho0_iff.mp (by exact_mod_cast hρ)
+  · rcases hle.eq_or_lt with hfl | hfl
+    · exact ⟨_, _, (P.isOptimal_iff_of_floor_eq hρ hfl).2 ⟨rfl, fun _ => rfl⟩⟩
+    rcases lt_trichotomy P.omega 0 with hω | hω | hω
+    · rcases P.isOptimal_floor_or_hypoSchedule_of_omega_neg hfl hω with h | h <;> exact ⟨_, _, h⟩
+    · exact ⟨_, _, P.isOptimal_equalDose_of_omega_eq_zero hω
+        ((Nat.ceil_le_floor_add_one _).trans hfl) le_rfl⟩
+    · exact ⟨_, _, (P.isOptimal_iff_of_omega_pos hfl hω).2 ⟨rfl, fun _ => rfl⟩⟩
+  · intro hfl hω
+    obtain ⟨hc, he, hd, hmin, hmax⟩ := P.feasible_hypoSchedule hfl
+    obtain ⟨-, h₁, h₂⟩ := P.ceil_lambda0_facts hfl
+    refine ⟨hc, he, (P.minDoseCount_facts h₁ h₂).2.2, hd, hmin, hmax,
+      ⟨fun h => ⟨h.1, h.2 _ _ hc⟩, fun h => P.isOptimal_floor_of_omega_neg hfl hω h.1 h.2⟩,
+      fun σ => ⟨fun h hf => ?_, fun h => (P.isOptimal_hypoSchedule_of_omega_neg hfl hω h).perm σ⟩,
+      fun ht => ⟨P.isOptimal_floor_of_omega_neg hfl hω (P.floor_feasible_of_tie hfl ht) ht.ge,
+        P.isOptimal_hypoSchedule_of_omega_neg hfl hω fun _ => ht.le⟩⟩
+    simpa [Function.comp_def] using (h.perm σ.symm).2 _ _ hf
+  · intro hω
+    refine ⟨fun {N d} h => ?_, fun _ => floor_rho0_mono⟩
+    rcases hle.eq_or_lt with hfl | hfl
+    · exact ((P.isOptimal_iff_of_floor_eq hρ hfl).mp h).1.trans hfl
+    · exact ((P.isOptimal_iff_of_omega_pos hfl hω).mp h).1
+  · intro hω N d h
+    rcases hle.eq_or_lt with hfl | hfl
+    · exact Or.inl ⟨((P.isOptimal_iff_of_floor_eq hρ hfl).mp h).1,
+        (P.isOptimal_iff_of_floor_eq hρ hfl).mpr ⟨rfl, fun _ => rfl⟩⟩
+    · exact P.optimal_candidates hfl hω h
 
 end Params
 
