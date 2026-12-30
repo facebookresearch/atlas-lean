@@ -68,11 +68,8 @@ private def good (K E : Type) [Field K] [Field E] [NumberField K] [NumberField E
   __ := (admissible K E).map ClassGroup.mk0
   inv_mem' := by
     intro x hx
-    have he : x⁻¹ = x ^ (Nat.card (ClassGroup (𝓞 K)) - 1) := by
-      apply mul_left_cancel (a := x)
-      rw [mul_inv_cancel, ← pow_succ', Nat.sub_add_cancel Nat.card_pos]
-      exact pow_card_eq_one'.symm
-    rw [he]; exact Submonoid.pow_mem _ hx _
+    exact Submonoid.powers_le.mpr hx
+      (mem_powers_iff_mem_zpowers.mpr (inv_mem (Subgroup.mem_zpowers x)))
 
 private def IndexBound (K E : Type) [Field K] [Field E] [NumberField K] [NumberField E]
     [Algebra K E] :=
@@ -99,14 +96,17 @@ private theorem at_squarefree (P : PrimeAt K) (U : Finset (PrimeAt K)) :
     · subst Q; simp [h]
     simp [he]
 
+/-- A nonzero ideal of `𝓞 K` that is principal has a nonzero generator. -/
+private theorem exists_generator (I : Ids K) (h : Submodule.IsPrincipal I.val) :
+    ∃ a : 𝓞 K, a ≠ 0 ∧ Ideal.span {a} = I.val := by
+  obtain ⟨a, ha⟩ := h.principal
+  refine ⟨a, ?_, ha.symm⟩
+  rintro rfl
+  exact nonZeroDivisors.ne_zero I.prop (ha.trans (Ideal.span_singleton_eq_bot.mpr rfl))
+
 private theorem gen (I : Ids K) (h : ClassGroup.mk0 I = 1) :
     ∃ x : Kˣ, ∀ P, ord P x = mult P I := by
-  have hp := (ClassGroup.mk0_eq_one_iff I.prop).mp h
-  let a := Submodule.IsPrincipal.generator I.val
-  have he : Ideal.span {a} = I.val := Submodule.IsPrincipal.span_singleton_generator _
-  have ha : a ≠ 0 := by
-    intro e; rw [e, Ideal.span_singleton_eq_bot.mpr rfl] at he
-    exact nonZeroDivisors.ne_zero I.prop he.symm
+  obtain ⟨a, ha, he⟩ := exists_generator I ((ClassGroup.mk0_eq_one_iff I.prop).mp h)
   let x := Units.mk0 (a : K) (by exact fun h => ha (Subtype.ext h))
   refine ⟨x, fun P => ?_⟩
   have hv : WithZero.exp (-ord P x) = P.intValuation a := by
@@ -139,10 +139,8 @@ private theorem first_of_index (hi : IndexBound K E) : First K E := by
   let f (A : Finset (PrimeAt K)) := q (ClassGroup.mk0 (squarefree A))
   obtain ⟨c, _, hc'⟩ : ∃ c ∈ (univ : Finset G), W.powerset.card ≤ Fintype.card G *
       (W.powerset.filter (fun A => f A = c)).card := by
-    by_contra! h
-    have hl := sum_lt_sum_of_nonempty (univ_nonempty (α := G)) h
-    rw [← mul_sum, sum_card_fiberwise_eq_card_filter, sum_const, card_univ, smul_eq_mul] at hl
-    simp at hl
+    apply exists_le_of_sum_le univ_nonempty
+    rw [← mul_sum, sum_card_fiberwise_eq_card_filter]; simp
   let X := W.powerset.filter (fun A => f A = c)
   let e := (Fintype.equivFin X).symm
   let B := c.out⁻¹
@@ -201,6 +199,11 @@ private theorem w_mul (s : ℝ) (I J : Ids K) : weight s (I * J) = weight s I * 
   simp only [weight, Submonoid.coe_mul, map_mul, Nat.cast_mul]
   exact Real.mul_rpow (by positivity) (by positivity)
 
+/-- Only finitely many nonzero ideals of `𝓞 K` have norm `n`. -/
+private theorem finite_norm_fiber (K : Type) [Field K] [NumberField K] (n : ℕ) :
+    Finite {J : Ids K // Ideal.absNorm J.val = n} :=
+  ((Ring.HasFiniteQuotients.finite_absNorm_eq n).preimage Subtype.val_injective.injOn).to_subtype
+
 private theorem by_norm (K : Type) [Field K] [NumberField K] (s : ℝ) (n : ℕ) :
     (↑(∑' I : {J : Ids K // Ideal.absNorm J.val = n}, weight s I.val) : ℂ) =
       LSeries.term (fun k => (Nat.card {I : Ideal (𝓞 K) // Ideal.absNorm I = k} : ℂ)) s n := by
@@ -211,15 +214,10 @@ private theorem by_norm (K : Type) [Field K] [NumberField K] (s : ℝ) (n : ℕ)
       ⟨fun J => (Ideal.absNorm_pos_of_nonZeroDivisors J.val).ne' J.prop⟩
     simp
   rw [ite_eq_right hn]
-  have hI : Finite {J : Ideal (𝓞 K) // Ideal.absNorm J = n} :=
-    Ring.HasFiniteQuotients.finite_absNorm_eq n
-  let e : {J : Ids K // Ideal.absNorm J.val = n} ≃ {I : Ideal (𝓞 K) // Ideal.absNorm I = n} := {
-    toFun := fun x => ⟨x.val.val, x.prop⟩
-    invFun := fun x => ⟨⟨x.val, mem_nonZeroDivisors_of_ne_zero (by
-      intro h; have he := x.prop; rw [h, map_zero] at he; exact hn he.symm)⟩, x.prop⟩
-    left_inv := fun _ => rfl
-    right_inv := fun _ => rfl }
-  have _ := Finite.of_injective _ e.injective
+  let e : {J : Ids K // Ideal.absNorm J.val = n} ≃ {I : Ideal (𝓞 K) // Ideal.absNorm I = n} :=
+    Equiv.subtypeSubtypeEquivSubtype (q := fun I => Ideal.absNorm I = n) fun h =>
+      mem_nonZeroDivisors_of_ne_zero fun h0 => hn (by rw [← h, h0, map_zero])
+  have _ := finite_norm_fiber K n
   simp only [weight, show ∀ I : {J : Ids K // Ideal.absNorm J.val = n},
       Ideal.absNorm I.val.val = n from
     fun I => I.prop, tsum_const, nsmul_eq_mul, Nat.card_congr e, Real.rpow_neg (Nat.cast_nonneg n),
@@ -239,16 +237,10 @@ private theorem zsum (K : Type) [Field K] [NumberField K] {s : ℝ} (h : dedekin
     by_contra hn
     rw [hz, tsum_eq_zero_of_not_summable hn, Complex.ofReal_zero] at h
     exact h rfl
-  have hi (n) : Finite {J // f J = n} := by
-    have _ : Finite {J : Ideal (𝓞 K) // Ideal.absNorm J = n} :=
-        Ring.HasFiniteQuotients.finite_absNorm_eq n
-    exact Finite.of_injective
-      (fun I : {J // f J = n} => (⟨I.val.val, I.prop⟩ : {J : Ideal (𝓞 K) // Ideal.absNorm J = n}))
-      (fun i j hij => Subtype.ext (Subtype.ext (congrArg (fun x : {J : Ideal
-          (𝓞 K) // Ideal.absNorm J = n} => x.val) hij)))
-      (α := {J // f J = n}) (β := {J : Ideal (𝓞 K) // Ideal.absNorm J = n})
   have he : Summable (weight s ∘ e) := (summable_sigma_of_nonneg
-    (fun i => (w_pos s (e i)).le)).mpr ⟨fun n => by have _ := hi n; exact Summable.of_finite, ha⟩
+    (fun i => (w_pos s (e i)).le)).mpr ⟨fun n =>
+      have : Finite {J // f J = n} := finite_norm_fiber K n
+      Summable.of_finite, ha⟩
   refine ⟨e.summable_iff.mp he, ?_⟩
   rw [hz, Z, ← e.tsum_eq]
   exact congrArg Complex.ofReal he.tsum_sigma
@@ -288,13 +280,7 @@ private theorem mask_formula {f : Ids K → ℝ} (hf : Summable f) (hm : ∀ x y
       · obtain ⟨J, hj⟩ := hp
         have hj' : J ≠ 0 := fun h => nonZeroDivisors.ne_zero I.prop (by rw [hj, h, mul_zero])
         exact ⟨⟨J, mem_nonZeroDivisors_of_ne_zero hj'⟩, Subtype.ext hj.symm⟩
-      · exfalso
-        apply hI
-        have h : away (insert P S) I ↔ away S I := by simp [away, hp]
-        unfold d mask
-        by_cases h' : away S I
-        · rw [ite_eq_left h', ite_eq_left (h.mpr h'), sub_self]
-        · rw [ite_eq_right h', ite_eq_right (mt h.mp h'), sub_self]
+      · exact absurd (sub_eq_zero.mpr (if_congr (by simp [away, hp]) rfl rfl)) hI
     have he (I : Ids K) : d (p * I) = f p * mask f S I := by
       have hp : ¬away (insert P S) (p * I) := fun h => h P (mem_insert_self _ _) (dvd_mul_right _ _)
       have hh : away S (p * I) ↔ away S I := by
@@ -353,12 +339,9 @@ private theorem euler_twist {s : ℝ} (h : Summable (weight (K := K) s)) (f : Ch
   · simp [twist, w_one]
 
 private theorem prime_lt (P : PrimeAt K) {s : ℝ} (hs : 0 < s) : weight s (pId P) < 1 := by
-  have hh : 1 < Ideal.absNorm P.asIdeal := by
-    have hh := Ideal.absNorm_pos_of_nonZeroDivisors (pId P)
-    have hn := mt Ideal.absNorm_eq_one_iff.mp P.isPrime.ne_top
-    change 0 < Ideal.absNorm P.asIdeal at hh; omega
-  exact Real.rpow_lt_one_of_one_lt_of_neg
-      (by change (1 : ℝ) < (Ideal.absNorm P.asIdeal : ℝ); exact_mod_cast hh) (neg_neg_of_pos hs)
+  refine Real.rpow_lt_one_of_one_lt_of_neg (Nat.one_lt_cast.mpr ?_) (neg_neg_of_pos hs)
+  exact Nat.one_lt_iff_ne_zero_and_ne_one.mpr
+    ⟨mt Ideal.absNorm_eq_zero_iff.mp P.ne_bot, mt Ideal.absNorm_eq_one_iff.mp P.isPrime.ne_top⟩
 
 private theorem pos_factor {s : ℝ} (hs : 0 < s) (f : Char K)
     (hf : ∀ c, f c = 1 ∨ f c = -1) (P : PrimeAt K) : 0 < 1 - twist f s (pId P) := by
@@ -373,13 +356,19 @@ private theorem pos_L {s : ℝ} (hs : 0 < s) (h : Summable (weight (K := K) s))
           (show (0 : ℝ) < 1 by norm_num))))
   exact pos_of_mul_pos_right hS (prod_nonneg fun p _ => (pos_factor hs f hf p).le)
 
+omit [NumberField K] [NumberField E] in
+/-- A prime `Q` of `E` restricts to `P` exactly when its ideal is one of the primes over `P`. -/
+private theorem under_eq_iff {P : PrimeAt K} {Q : PrimeAt E} :
+    Q.under (𝓞 K) = P ↔ Q.asIdeal ∈ P.asIdeal.primesOver (𝓞 E) :=
+  ⟨fun h => ⟨Q.isPrime, (Ideal.liesOver_iff _ _).mpr (congrArg HeightOneSpectrum.asIdeal h.symm)⟩,
+    fun h => HeightOneSpectrum.ext ((Ideal.liesOver_iff _ _).mp h.2).symm⟩
+
 private theorem cases_of_lies_over {P : PrimeAt K} {Q : PrimeAt E} (e : Q.under (𝓞 K) = P)
     [IsGalois K E] (hd : Module.finrank K E = 2) (hu : Unram K E) :
     let d := (P.asIdeal.primesOver (𝓞 E)).ncard
     (d = 1 ∧ Inert E P ∧ Ideal.absNorm Q.asIdeal = (Ideal.absNorm P.asIdeal) ^ 2) ∨
     (d = 2 ∧ ¬Inert E P ∧ Ideal.absNorm Q.asIdeal = Ideal.absNorm P.asIdeal) := by
-  have _ : Q.asIdeal.LiesOver P.asIdeal := (Ideal.liesOver_iff _ _).mpr
-    (congrArg HeightOneSpectrum.asIdeal e.symm)
+  have _ := (under_eq_iff.mp e).2
   have _ := hu Q
   let D := P.asIdeal.primesOver (𝓞 E)
   have eq := Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn P.asIdeal (𝓞 E)
@@ -389,32 +378,20 @@ private theorem cases_of_lies_over {P : PrimeAt K} {Q : PrimeAt E} (e : Q.under 
     IsGalois.card_aut_eq_finrank, hd] at eq
   have hen := Ideal.absNorm_eq_pow_inertiaDeg'_of_liesOver Q.asIdeal P.asIdeal P.isPrime P.ne_bot
   rw [Ideal.inertiaDeg'_eq_inertiaDeg] at hen
-  have he : Inert E P ↔ D.ncard = 1 := by
-    constructor
-    · intro h
-      have hd' : D = {Q.asIdeal} := by
-        ext R
-        change (R.IsPrime ∧ R.LiesOver P.asIdeal) ↔ R = Q.asIdeal
-        constructor
-        · rintro ⟨hr, hr'⟩
-          have _ := Ideal.IsMaximal.of_liesOver_isMaximal R P.asIdeal
-          let T : PrimeAt E := ⟨R, hr, Ideal.IsMaximal.ne_bot_of_isIntegral_int R⟩
-          exact congrArg HeightOneSpectrum.asIdeal (h T Q (HeightOneSpectrum.ext
-            ((Ideal.liesOver_iff _ _).mp hr').symm) e)
-        · rintro rfl; exact ⟨inferInstance, inferInstance⟩
-      rw [hd', Set.ncard_singleton]
-    · intro h R T hR hT
-      obtain ⟨I, hI⟩ := Set.ncard_eq_one.mp h
-      have h' (R : PrimeAt E) (hR : R.under (𝓞 K) = P) : R.asIdeal = I := by
-        have hm : R.asIdeal ∈ D := ⟨R.isPrime, (Ideal.liesOver_iff _ _).mpr
-          (congrArg HeightOneSpectrum.asIdeal hR.symm)⟩
-        rw [hI] at hm; exact hm
-      exact HeightOneSpectrum.ext ((h' R hR).trans (h' T hT).symm)
   have dv : D.ncard ∣ 2 := ⟨_, eq.symm⟩
+  have he : Inert E P ↔ D.ncard ≤ 1 := by
+    rw [Set.ncard_le_one (Set.finite_of_ncard_ne_zero (ne_zero_of_dvd_ne_zero two_ne_zero dv))]
+    refine ⟨fun h I hI J hJ => ?_, fun h R T hR hT => HeightOneSpectrum.ext
+      (h _ (under_eq_iff.mp hR) _ (under_eq_iff.mp hT))⟩
+    have hb {I} (hI : I ∈ D) : I ≠ ⊥ :=
+      have _ := hI.2
+      Ideal.ne_bot_of_liesOver_of_ne_bot P.ne_bot I
+    exact congrArg HeightOneSpectrum.asIdeal (h ⟨I, hI.1, hb hI⟩ ⟨J, hJ.1, hb hJ⟩
+      (under_eq_iff.mpr hI) (under_eq_iff.mpr hJ))
   change D.ncard * _ = _ at eq
   rcases (Nat.dvd_prime Nat.prime_two).mp dv with h | h
   · rw [h, one_mul] at eq
-    exact Or.inl ⟨h, he.mpr h, by rw [hen, eq]⟩
+    exact Or.inl ⟨h, he.mpr h.le, by rw [hen, eq]⟩
   · rw [h] at eq
     have h1 : Q.asIdeal.inertiaDeg (𝓞 K) = 1 := by omega
     exact Or.inr ⟨h, mt he.mp (by omega), by rw [hen, h1, pow_one]⟩
@@ -430,17 +407,9 @@ private theorem factor_ineq {s : ℝ} (hs : 0 < s) (f g : Char K) (hf : Ok E f) 
   obtain ⟨Q, hQ, e⟩ := mem_image.mp hp
   have hmem : Q ∈ T := mem_filter.mpr ⟨hQ, e⟩
   have hcard (hh : 0 < D.ncard) : T.card ≤ D.ncard := by
-    let W := T.image HeightOneSpectrum.asIdeal
-    have hW : (W : Set (Ideal (𝓞 E))) ⊆ D := by
-      intro R hr
-      obtain ⟨x, hx, rfl⟩ := mem_image.mp hr
-      exact ⟨x.isPrime,
-          (Ideal.liesOver_iff _ _).mpr (congrArg HeightOneSpectrum.asIdeal
-              (mem_filter.mp hx).2.symm)⟩
-    have he := Set.ncard_le_ncard hW (Set.finite_of_ncard_ne_zero hh.ne')
-    rw [Set.ncard_coe_finset, show W = _ from rfl,
-        card_image_of_injective _ (fun _ _ h => HeightOneSpectrum.ext h)] at he
-    exact he
+    rw [← Set.ncard_coe_finset]
+    exact Set.ncard_le_ncard_of_injOn _ (fun R hR => under_eq_iff.mp (mem_filter.mp hR).2)
+      (fun _ _ _ _ => HeightOneSpectrum.ext) (Set.finite_of_ncard_ne_zero hh.ne')
   let x := weight s (pId P)
   have hx : 0 < x := w_pos _ _
   have hx' : x < 1 := prime_lt _ hs
@@ -495,8 +464,7 @@ private theorem compare [IsGalois K E] (hd : Module.finrank K E = 2) (hu : Unram
     intro P
     obtain ⟨Q, hQ, hp⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral P.asIdeal (S := 𝓞 E)
     let R : PrimeAt E := ⟨Q, hQ.isPrime, Ideal.IsMaximal.ne_bot_of_isIntegral_int Q⟩
-    exact ⟨{R}, mem_image.mpr ⟨R, mem_singleton_self _,
-        HeightOneSpectrum.ext ((Ideal.liesOver_iff _ _).mp hp).symm⟩⟩
+    exact ⟨{R}, mem_image.mpr ⟨R, mem_singleton_self _, under_eq_iff.mpr ⟨hQ.isPrime, hp⟩⟩⟩
   have h1 (J : Type) [Field J] [NumberField J] (c : ClassGroup (𝓞 J)) :
       (1 : Char J) c = 1 ∨ (1 : Char J) c = -1 := Or.inl rfl
   have hh := signs_mul f g hf hg
@@ -591,30 +559,20 @@ private theorem cap_units (K : Type) [Field K] [NumberField K] [IsTotallyReal K]
     rw [← loc_unit]
     exact (le_abs_self _).trans ((norm_le_pi_norm (loc u.val) w).trans hu)
   exact ⟨h.toFinset, fun _ hu => h.mem_toFinset.mpr hu⟩
+omit [IsTotallyReal K] in
+/-- The bump of radius `R` vanishes at `v + l` once `‖l‖` exceeds `R + ‖v‖`. -/
+private theorem bump_eq_zero {v l : V K} (h : R + ‖v‖ < ‖l‖) : bump R (v + l) = 0 := by
+  have := norm_sub_le (v + l) v
+  rw [add_sub_cancel_left] at this
+  exact max_eq_left (by linarith)
 private theorem total_eq (R : ℝ) (v : V K) {U : Finset (𝓞 K)ˣ}
     (hU : ∀ u : (𝓞 K)ˣ, ‖loc u.val‖ ≤ R + ‖v‖ → u ∈ U) :
-    total R v = ∑ u ∈ U, bump R (v + loc u.val) := by
-  apply tsum_eq_sum
-  intro u hu
-  apply max_eq_left
-  apply sub_nonpos.mpr
-  by_contra! e
-  apply hu; apply hU
-  have h := norm_sub_le (v + loc u.val) v
-  rw [add_sub_cancel_left] at h
-  linarith
+    total R v = ∑ u ∈ U, bump R (v + loc u.val) :=
+  tsum_eq_sum fun u hu => bump_eq_zero (not_le.mp (mt (hU u) hu))
 private theorem bump_sum (R : ℝ) (v : V K) : Summable (fun u : (𝓞 K)ˣ => bump R
     (v + loc u.val)) := by
   obtain ⟨U, hU⟩ := cap_units K (R + ‖v‖)
-  refine summable_of_ne_finset_zero (s := U) ?_
-  intro u hu
-  apply max_eq_left
-  apply sub_nonpos.mpr
-  by_contra! e
-  apply hu; apply hU
-  have h := norm_sub_le (v + loc u.val) v
-  rw [add_sub_cancel_left] at h
-  linarith
+  exact summable_of_ne_finset_zero (s := U) fun u hu => bump_eq_zero (not_le.mp (mt (hU u) hu))
 private theorem tot_ge (hR : CoversR K R) {x : 𝓞 K} (hx : x ≠ 0) : 1 ≤ total R (loc x) := by
   obtain ⟨u, hu⟩ := hR.2 x hx
   rw [loc_mul hx] at hu
@@ -871,12 +829,7 @@ private theorem one_ideal (hR : CoversR K R) (s : ℝ) (J I : Ids K) :
     change _ ↔ ClassGroup.mk0 (J * I) = 1
     rw [map_mul, eq_inv_iff_mul_eq_one, mul_comm]
   split_ifs with h
-  · have hp := he.mp h
-    let a := Submodule.IsPrincipal.generator (J * I).val
-    have ha : Ideal.span {a} = (J * I).val := Submodule.IsPrincipal.span_singleton_generator _
-    have ha0 : a ≠ 0 := by
-      intro e; rw [e, Ideal.span_singleton_eq_bot.mpr rfl] at ha
-      exact nonZeroDivisors.ne_zero (J * I).prop ha.symm
+  · obtain ⟨a, ha0, ha⟩ := exists_generator (J * I) (he.mp h)
     let g : (𝓞 K)ˣ → 𝓞 K := fun u => a * u.val
     have hg : Function.Injective g := fun _ _ h => Units.ext (mul_left_cancel₀ ha0 h)
     rw [← w_mul, ← hg.hasSum_iff]
@@ -1030,13 +983,7 @@ private theorem slice_diff (c : ClassGroup (𝓞 K)) :
 private theorem done (K : Type) [Field K] [NumberField K] [IsTotallyReal K] : BoundedL K := by
   intro f hf hne
   letI := Fintype.ofFinite (ClassGroup (𝓞 K))
-  have hs : ∑ c, f c = 0 := by
-    obtain ⟨c, hc⟩ : ∃ c, f c ≠ 1 := by
-      by_contra! h; exact hne (MonoidHom.ext fun x => h x)
-    have hh := Equiv.sum_comp (Equiv.mulLeft c) f
-    change ∑ x, f (c * x) = ∑ x, f x at hh
-    simp only [map_mul, ← mul_sum, (hf c).resolve_left hc] at hh
-    linarith
+  have hs : ∑ c, f c = 0 := sum_hom_units_eq_zero f hne
   choose b hb using (slice_diff (K := K))
   refine ⟨∑ c, b c, ?_⟩
   filter_upwards [(pole K).1, Filter.eventually_all.mpr hb] with s h hB
