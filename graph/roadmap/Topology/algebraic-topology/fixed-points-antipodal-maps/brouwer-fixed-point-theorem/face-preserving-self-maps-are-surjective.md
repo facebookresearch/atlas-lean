@@ -8,15 +8,15 @@ In other words, a continuous self-map of $P$ that maps each face of $P$ into its
 
 ## Depends on
 
-None.
+- [Faces of a convex polytope](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/faces.md), for the second formulation
 
 ## Proof depends on
 
-- [Brouwer's fixed-point theorem for products of simplices](exists-fixed-point-pi.md)
+- [Continuous self-maps of a convex polytope that preserve the faces are surjective](face-preserving-self-maps-of-a-convex-polytope.md)
 
 ## Expansion
 
-A good expansion states the result for all compact convex polytopes and compares it with the lemma of Knaster, Kuratowski and Mazurkiewicz.
+What is left is to describe the faces of $P$: each nonempty face is the set of the points of $P$ at which the coordinates in some set are $0$. The [linked page](face-preserving-self-maps-of-a-convex-polytope.md) has the general case and the comparison with the lemma of Knaster, Kuratowski and Mazurkiewicz.
 
 ## Sources
 
