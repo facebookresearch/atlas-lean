@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/active-module-identification/expected-auc-at-fixed-module-size.md"}], "id": "af_77aa61abccda005b096bd7db", "object": [{"location": {"declaration": "ProbabilityTheory.RankedAUC.expected_eq_rank_sum_of_fixed_size"}}]}

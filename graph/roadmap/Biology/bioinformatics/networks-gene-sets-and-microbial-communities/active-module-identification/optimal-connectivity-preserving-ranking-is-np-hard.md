@@ -1,10 +1,10 @@
 # Optimal connectivity-preserving ranking is NP-hard
 
-A ranking $v_1, \dots, v_n$ of the vertices of a graph $G$ is connectivity preserving if for every $k$ the subgraph induced by $\{v_1, \dots, v_k\}$ is connected. The optimal connectivity-preserving ranking problem takes $G$ and probabilities $p_i$ on its vertices and asks for a connectivity-preserving ranking maximizing the [expected AUC](expected-auc-of-a-ranking-under-posterior-membership-probabilities.md), equivalently minimizing $\sum_i i\,p_{v_i}$. This problem is NP-hard: its decision version (is there a connectivity-preserving ranking with $\sum_i i\,p_{v_i} \le k$?) has a yes-answer exactly when a corresponding instance of exact cover by 3-sets has an exact cover.
+A ranking $v_1, \dots, v_n$ of the vertices of a graph $G$ is connectivity preserving if for every $k$ the subgraph induced by $\{v_1, \dots, v_k\}$ is connected. The optimal connectivity-preserving ranking problem takes $G$ and probabilities $p_i$ on its vertices and asks for a connectivity-preserving ranking maximizing the [expected AUC](expected-auc-at-fixed-module-size.md), equivalently minimizing $\sum_i i\,p_{v_i}$. This problem is NP-hard: its decision version (is there a connectivity-preserving ranking with $\sum_i i\,p_{v_i} \le k$?) has a yes-answer exactly when a corresponding instance of exact cover by 3-sets has an exact cover.
 
 ## Depends on
 
-- [Expected AUC of a ranking under posterior membership probabilities](expected-auc-of-a-ranking-under-posterior-membership-probabilities.md)
+- [Expected AUC at fixed module size](expected-auc-at-fixed-module-size.md)
 
 ## Expansion
 
