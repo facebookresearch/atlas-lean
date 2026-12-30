@@ -52,12 +52,14 @@ section HomEq
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasBinaryBiproducts C]
 
-/-- Equality of cochain maps induces the corresponding equality isomorphism
-of mapping cones. -/
+omit [HasBinaryBiproducts C] in
+/-- Equality of cochain maps f = g, each having a homotopy cofiber, induces the
+corresponding equality isomorphism of mapping cones. -/
 noncomputable def isoOfHomEq
-    {K L : CochainComplex C ℤ} {f g : K ⟶ L} (h : f = g) :
+    {K L : CochainComplex C ℤ} {f g : K ⟶ L} (h : f = g)
+    [HomologicalComplex.HasHomotopyCofiber f] [HomologicalComplex.HasHomotopyCofiber g] :
     mappingCone f ≅ mappingCone g :=
-  eqToIso (congrArg (fun z : K ⟶ L => mappingCone z) h)
+  eqToIso (by subst h; rfl)
 
 /-- A map of cones whose target map is replaced by an equal map commutes with
 the equality isomorphism on mapping cones. -/
