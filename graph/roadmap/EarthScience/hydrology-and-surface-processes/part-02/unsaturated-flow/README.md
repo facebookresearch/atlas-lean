@@ -8,6 +8,8 @@ Extending the step to drier states is a separate problem.
 
 - [Linearized CLM5 soil water flux on admissible inputs](clm5-linearized-soil-water-flux.md)
 - [Tridiagonal form of the interior Richards balance](clm5-richards-interior-equations.md)
+- [Liquid contents satisfying both hydraulic bounds](liquid-contents-satisfying-both-hydraulic-bounds.md)
+- [Unique solvability of the affine Richards column balance](unique-solvability-of-the-affine-column.md)
 - [Dry-limit regularization of a Richards step](dry-limit-richards-step.md)
 
 ## Related topics
