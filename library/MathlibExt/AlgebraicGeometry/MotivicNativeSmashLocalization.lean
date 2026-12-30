@@ -14,8 +14,9 @@ import Mathlib.CategoryTheory.Adhesive.PushoutProduct
 import Mathlib.CategoryTheory.Monoidal.Closed.FunctorCategory.Basic
 import MathlibExt.AlgebraicGeometry.SimplicialWeakCobase
 import MathlibExt.AlgebraicTopology.Quasicategory.EquivalenceHomotopy
-import MathlibExt.AlgebraicTopology.SimplicialSet.Realization.BoundaryEmbedding
 import MathlibExt.AlgebraicTopology.SimplicialSet.Realization.CylinderHomotopy
+import MathlibExt.AlgebraicTopology.SimplicialSet.Realization.PathLifting
+import MathlibExt.AlgebraicTopology.SimplicialSet.RealizationPresentation
 import MathlibExt.AlgebraicTopology.SimplicialSet.RealizationProduct.ProductMaps
 import MathlibExt.AlgebraicTopology.SimplicialSet.StdSimplexFirstContraction
 import MathlibExt.CategoryTheory.Monoidal.Closed.CoefficientShuffle
@@ -47,13 +48,6 @@ open Topology CategoryTheory.MonoidalCategory CategoryTheory.CartesianMonoidalCa
 attribute [local instance] SSet.preservesFiniteLimits_toTop_comp_forget
 variable {X Y Z : SSet.{1}}
 
-lemma covers (p : SSet.toTop.obj X) :
-    ∃ (n : ℕ) (f : Δ[n] ⟶ X) (q : SSet.toTop.obj (Δ[n] : SSet.{1})), SSet.toTop.map f q = p := by
-  obtain ⟨j, t, h⟩ := Types.jointly_surjective_of_isColimit
-    (isColimitOfPreserves (SSet.toTop ⋙ forget TopCat)
-      (Functor.Elements.isColimitUliftYonedaCocone.{1} X)) p
-  exact ⟨j.unop.obj.unop.len, uliftYonedaEquiv.{1}.symm j.unop.val, t, h⟩
-
 theorem chartClosed (S : Set (SSet.toTop.obj X))
     (h : ∀ (n : ℕ) (f : Δ[n] ⟶ X), IsClosed (SSet.toTop.map f ⁻¹' S)) : IsClosed S := by
   apply (TopCat.isClosed_iff_of_isColimit _
@@ -62,21 +56,9 @@ theorem chartClosed (S : Set (SSet.toTop.obj X))
   exact h j.unop.obj.unop.len (uliftYonedaEquiv.{1}.symm j.unop.val)
 
 lemma finiteCompact (X : SSet.{1}) [X.Finite] : CompactSpace (SSet.toTop.obj X) := by
-  let occ (s : X.N) := Set.range (SSet.toTop.map (SSet.yonedaEquiv.symm s.simplex))
-  have h : Set.univ = ⋃ s, occ s := by
-    refine Set.eq_univ_of_forall (s := ⋃ s, occ s) ?_ |>.symm
-    intro p
-    obtain ⟨n, f, q, rfl⟩ := covers p
-    obtain ⟨m, g, _, y, he⟩ := X.exists_nonDegenerate (SSet.yonedaEquiv f)
-    have hh : f = SSet.stdSimplex.map g ≫ SSet.yonedaEquiv.symm y.1 := by
-      rw [SSet.yonedaEquiv_symm_naturality_left, ← he, Equiv.symm_apply_apply]
-    rw [hh, Functor.map_comp]
-    exact Set.mem_iUnion.mpr ⟨SSet.N.mk y.1 y.2, SSet.toTop.map (SSet.stdSimplex.map g) q, rfl⟩
   constructor
-  rw [h]
-  apply isCompact_iUnion
-  intro s
-  exact isCompact_range (SSet.toTop.map (SSet.yonedaEquiv.symm s.simplex)).hom.continuous
+  rw [← (SSet.surjective_sigmaToTop X).range_eq]
+  exact isCompact_range (SSet.isQuotientMap_sigmaToTop X).continuous
 
 lemma preimage_real (f : X ⟶ Z) (g : Y ⟶ Z) (C : Set (SSet.toTop.obj X)) :
     SSet.toTop.map g ⁻¹' (SSet.toTop.map f '' C) =
@@ -92,31 +74,18 @@ lemma preimage_real (f : X ⟶ Z) (g : Y ⟶ Z) (C : Set (SSet.toTop.obj X)) :
   · rintro ⟨w, hw, rfl⟩
     exact ⟨_, hw, ConcreteCategory.congr_hom h.1 w⟩
 
-lemma closedReal (f : X ⟶ Z) (hp : ∀ (n : ℕ) (g : Δ[n] ⟶ Z), (pullback f g).Finite) :
-    IsClosedMap (SSet.toTop.map f) := by
-  intro C hC
-  apply chartClosed
-  intro n g
-  have := hp n g
-  have := finiteCompact (pullback f g)
-  rw [preimage_real]
-  exact ((hC.preimage (SSet.toTop.map (pullback.fst f g)).hom.continuous).isCompact.image
-    (SSet.toTop.map (pullback.snd f g)).hom.continuous).isClosed
-
-lemma realInj (f : X ⟶ Y) [Mono f] : Function.Injective (SSet.toTop.map f) :=
-  (mono_iff_injective ((SSet.toTop ⋙ forget TopCat).map f)).mp (by infer_instance)
-
-lemma embedding (f : X ⟶ Y) [Mono f] : IsClosedEmbedding (SSet.toTop.map f) := by
-  have h := closedReal f (fun _ g => SSet.finite_of_mono (pullback.snd f g))
-  exact IsClosedEmbedding.of_continuous_injective_isClosedMap
-    (SSet.toTop.map f).hom.continuous (realInj f) h
-
 lemma realT1 (X : SSet.{1}) : T1Space (SSet.toTop.obj X) := by
   constructor
   intro p
-  obtain ⟨n, f, x, rfl⟩ := covers p
+  obtain ⟨n, s, _, x, rfl⟩ := SSet.exists_nonDegenerate_toTop_presentation X p
   rw [← Set.image_singleton]
-  exact closedReal f (fun _ _ => inferInstance) _ isClosed_singleton
+  apply chartClosed
+  intro m g
+  have := finiteCompact (pullback (SSet.yonedaEquiv.symm s) g)
+  rw [preimage_real]
+  exact ((isClosed_singleton.preimage (SSet.toTop.map
+    (pullback.fst _ g)).hom.continuous).isCompact.image
+      (SSet.toTop.map (pullback.snd _ g)).hom.continuous).isClosed
 
 lemma finite_sub (X : SSet.{1}) [X.Finite] : Finite X.Subcomplex := by
   apply Finite.of_injective (fun A : X.Subcomplex => Set.ofPred (fun s : X.N => s.subcomplex ≤ A))
@@ -153,8 +122,8 @@ lemma region_pre (f : Y ⟶ X) (A : X.Subcomplex) :
 
 lemma region_cover (p : SSet.toTop.obj X) :
     ∃ A : X.Subcomplex, A.toSSet.Finite ∧ p ∈ region A := by
-  obtain ⟨n, f, x, rfl⟩ := covers p
-  refine ⟨SSet.Subcomplex.range f, by infer_instance, ?_⟩
+  obtain ⟨n, s, _, x, rfl⟩ := SSet.exists_nonDegenerate_toTop_presentation X p
+  refine ⟨SSet.Subcomplex.range (SSet.yonedaEquiv.symm s), by infer_instance, ?_⟩
   rw [real_range]
   exact Set.mem_range_self x
 
@@ -218,7 +187,7 @@ lemma finite_cover {K : Set (SSet.toTop.obj X)} (hK : IsCompact K) :
   · exact l
   · exact (hsep _ _ l (show p i ∈ region (u j).2 from e.symm ▸ (hu j).2.2)).elim
 
-open MathlibExt.AlgebraicGeometry.SimplicialDerivedModels
+open MathlibExt.AlgebraicGeometry.SimplicialDerivedModels HomotopyGroup
 
 /- Every compact pair factors, as a square, through a weak equivalence. -/
 def CompactApprox {U V : TopCat.{1}} (f : U ⟶ V) : Prop :=
@@ -229,47 +198,28 @@ def CompactApprox {U V : TopCat.{1}} (f : U ⟶ V) : Prop :=
       (r : C ⟶ U) (s : D ⟶ V), IsWeakHomotopyEquivalence h ∧
         p ≫ h = g ≫ q ∧ p ≫ r = a ∧ q ≫ s = b ∧ r ≫ f = h ≫ s
 
-lemma pairStage {J : Type 1} [SmallCategory J] [IsFiltered J] {F G : J ⥤ SSet.{1}}
-    (m : F ⟶ G) {c : Cocone F} {d : Cocone G} (hc : IsColimit c) (hd : IsColimit d)
-    (f : c.pt ⟶ d.pt) (hf : ∀ j, c.ι.app j ≫ f = m.app j ≫ d.ι.app j)
-    {A B : SSet.{1}} [A.Finite] [B.Finite] (a : A ⟶ c.pt) (b : B ⟶ d.pt)
-    (g : A ⟶ B) (e : a ≫ f = g ≫ b) :
-    ∃ (i : J) (p : A ⟶ F.obj i) (q : B ⟶ G.obj i),
-      p ≫ m.app i = g ≫ q ∧ p ≫ c.ι.app i = a ∧ q ≫ d.ι.app i = b := by
-  obtain ⟨i, p, rfl⟩ := IsFinitelyPresentable.exists_hom_of_isColimit hc a
-  obtain ⟨j, q, rfl⟩ := IsFinitelyPresentable.exists_hom_of_isColimit hd b
-  rw [Category.assoc, hf, ← Category.assoc, ← Category.assoc g] at e
-  obtain ⟨k, u, v, h⟩ := IsFinitelyPresentable.exists_eq_of_isColimit hd _ _ e
-  refine ⟨k, p ≫ F.map u, q ≫ G.map v, ?_, ?_, ?_⟩
-  · rw [Category.assoc, m.naturality, ← Category.assoc, h, Category.assoc]
-  · rw [Category.assoc, c.w]
-  · rw [Category.assoc, d.w]
-
-lemma compactApprox {J : Type 1} [SmallCategory J] [IsFiltered J] {F G : J ⥤ SSet.{1}}
+lemma compactApprox {J : Type 1} [Category.{0} J] [IsFiltered J] {F G : J ⥤ SSet.{1}}
     (m : F ⟶ G) {c : Cocone F} {d : Cocone G} (hc : IsColimit c) (hd : IsColimit d)
     (f : c.pt ⟶ d.pt) (hf : ∀ j, c.ι.app j ≫ f = m.app j ≫ d.ι.app j)
     (hw : ∀ i, WeakEquivalence (m.app i)) : CompactApprox (SSet.toTop.map f) := by
   intro K L hK hL
   obtain ⟨A, hA, eA⟩ := finite_cover hK
   obtain ⟨B, hB, eB⟩ := finite_cover hL
-  let R := SSet.Subcomplex.range (A.ι ≫ f)
-  let T : d.pt.Subcomplex := B ⊔ R
+  let T : d.pt.Subcomplex := B ⊔ SSet.Subcomplex.range (A.ι ≫ f)
   have ht : T.toSSet.Finite := by
-    let U : Bool → d.pt.Subcomplex := fun i => if i then R else B
-    have e : T = ⨆ i, U i := by simp [T, U, iSup_bool_eq, sup_comm]
-    rw [e, SSet.finite_iSup_iff]
-    intro i; cases i
-    · exact hB
-    · exact SSet.finite_range _
-  let g := SSet.Subcomplex.toRange (A.ι ≫ f) ≫
-    SSet.Subcomplex.homOfLE (show R ≤ T from le_sup_right)
-  have e : A.ι ≫ f = g ≫ T.ι := by
-    unfold g
-    rw [Category.assoc, SSet.Subcomplex.homOfLE_ι]
-    exact (SSet.Subcomplex.toRange_ι _).symm
-  obtain ⟨i, p, q, h₁, h₂, h₃⟩ := pairStage m hc hd f hf A.ι T.ι g e
-  refine ⟨_, _, SSet.toTop.map A.ι, SSet.toTop.map T.ι, SSet.toTop.map g,
-    (embedding A.ι).toIsEmbedding, (embedding T.ι).toIsEmbedding, eA,
+    unfold T
+    rw [sup_eq_iSup, SSet.finite_iSup_iff]
+    rintro (_ | _)
+    exacts [SSet.finite_range _, hB]
+  let g : A.toSSet ⟶ T.toSSet := SSet.Subcomplex.lift (A.ι ≫ f) le_sup_right
+  have e : A.ι ≫ f = g ≫ T.ι := rfl
+  have := Cardinal.fact_isRegular_aleph0.{1}
+  have := (isCardinalFiltered_aleph0_iff.{1} J).mpr ‹_›
+  obtain ⟨i, p, q, h₂, h₃, ⟨h₁⟩⟩ := IsCardinalPresentable.exists_commSq_of_isColimit.{1}
+    Cardinal.aleph0 m hc hd f hf ⟨e.symm⟩
+  have emb {Z : SSet.{1}} (S : Z.Subcomplex) : IsEmbedding (SSet.toTop.map S.ι) :=
+    (ContinuousMap.IsHurewiczCofibration.iff_range.mp (SSet.isHurewiczCofibration_of_mono S.ι)).1
+  refine ⟨_, _, SSet.toTop.map A.ι, SSet.toTop.map T.ι, SSet.toTop.map g, emb A, emb T, eA,
     eB.trans (region_mono le_sup_left), ?_, _, _, SSet.toTop.map (m.app i),
     SSet.toTop.map p, SSet.toTop.map q, SSet.toTop.map (c.ι.app i),
     SSet.toTop.map (d.ι.app i), hw i, ?_, ?_, ?_, ?_⟩
@@ -297,114 +247,85 @@ lemma liftRel {b : B ⟶ V} (hb : IsEmbedding b) {u v : C(D, V)} {S : Set D}
   · intro z; exact hb.injective ((e 1 z).trans (H.apply_one z))
   · intro t z hz; exact hb.injective ((e t z).trans (H.eq_fst t hz))
 
-lemma eqLoop (n : ℕ) (x : U) (u v : GenLoop (Fin n) U x) :
-    loopClass n x u = loopClass n x v ↔ u.val.HomotopicRel v.val (Cube.boundary _) :=
-  Quotient.eq
+/-- A loop in `U` based at `u` whose range lies in the range of an embedding `a : A ⟶ U` with
+`a x = u` is the image under `a` of a loop in `A` based at `x`. -/
+lemma liftLoop {a : A ⟶ U} (ha : IsEmbedding a) {n : ℕ} {x : A} {u : U} (hx : a x = u)
+    (z : GenLoop (Fin n) U u) (hz : Set.range z.val ⊆ Set.range a) :
+    ∃ l : GenLoop (Fin n) A x, GenLoop.mapOfEq a.hom hx l = z := by
+  obtain ⟨w, hw⟩ := liftCont ha z.val hz
+  exact ⟨⟨w, fun t ht => ha.injective ((DFunLike.congr_fun hw t).trans
+    ((z.property t ht).trans hx.symm))⟩, Subtype.ext hw⟩
 
-lemma approxSurj {f : U ⟶ V} (hc : CompactApprox f) (n : ℕ) (hn : 0 < n) (x : U)
-    (z : GenLoop (Fin n) V (f x)) : ∃ w : GenLoop (Fin n) U x,
-      loopClass n (f x) (mapLoop f n x w) = loopClass n (f x) z := by
+/-- If `a ≫ f = k`, `a x = u`, `f u = v` and `k x = v`, then on `n`-dimensional homotopy classes
+the map induced by `a` followed by the map induced by `f` is the map induced by `k`. -/
+lemma pi_comp {a : A ⟶ U} {f : U ⟶ V} {k : A ⟶ V} (e : a ≫ f = k) {n : ℕ} {x : A} {u : U} {v : V}
+    (ha : a x = u) (hf : f u = v) (hk : k x = v) (c : HomotopyGroup (Fin n) A x) :
+    mapOfEq f.hom hf (mapOfEq a.hom ha c) = mapOfEq k.hom hk c := by
+  subst e
+  induction c using Quotient.inductionOn
+  rfl
+
+/-- If `f` satisfies `CompactApprox`, then at every base point `x` the map which it induces on
+`n`-dimensional homotopy classes is surjective. -/
+lemma approxSurj {f : U ⟶ V} (hc : CompactApprox f) (n : ℕ) (x : U) :
+    Function.Surjective (mapOfEq (N := Fin n) f.hom (x := x) rfl) := by
+  rintro ⟨z⟩
   obtain ⟨A, B, a, b, g, _, hb, ka, kb, ab, C, D, h, p, q, r, s, hh, ph, pr, qs, rf⟩ :=
     hc {x} (Set.range z.val) isCompact_singleton (isCompact_range z.val.continuous)
-  obtain ⟨x', hx⟩ := ka (Set.mem_singleton x)
-  have he : b (g x') = f x := (ConcreteCategory.congr_hom ab x').symm.trans (congrArg f hx)
-  obtain ⟨l, hl⟩ := liftCont hb z.val kb
-  let z' : GenLoop (Fin n) D (h (p x')) := ⟨q.hom.comp l, by
-    intro t ht
-    have ht' : l t = g x' := hb.injective ((DFunLike.congr_fun hl t).trans
-      ((z.property t ht).trans he.symm))
-    exact (congrArg q ht').trans (ConcreteCategory.congr_hom ph x').symm⟩
-  obtain ⟨w, hw⟩ := (hh.2.2 n hn (p x')).1 z'
-  have er : r (p x') = x := (ConcreteCategory.congr_hom pr x').trans hx
-  let w' : GenLoop (Fin n) U x := ⟨r.hom.comp w.val, fun t ht =>
-    (congrArg r (w.property t ht)).trans er⟩
-  refine ⟨w', (eqLoop ..).mpr ?_⟩
-  have ht := ((eqLoop ..).mp hw).comp_continuousMap s.hom
-  have eq₁ : s.hom.comp (mapLoop h n (p x') w).val = (mapLoop f n x w').val := by
-    ext t; exact (ConcreteCategory.congr_hom rf (w.val t)).symm
-  have eq₂ : s.hom.comp z'.val = z.val := by
-    ext t; exact (ConcreteCategory.congr_hom qs (l t)).trans (DFunLike.congr_fun hl t)
-  rwa [eq₁, eq₂] at ht
+  obtain ⟨x, rfl⟩ := ka (Set.mem_singleton x)
+  obtain ⟨l, rfl⟩ := liftLoop hb (ConcreteCategory.congr_hom ab x).symm z kb
+  have : Nonempty C := ⟨p x⟩
+  obtain ⟨w, hw⟩ := ((isWeakHomotopyEquivalence_iff_forall_pi h).mp hh (p x) n).2
+    (mapOfEq q.hom (ConcreteCategory.congr_hom ph x).symm ⟦l⟧)
+  have er : r (p x) = a x := ConcreteCategory.congr_hom pr x
+  have es : s (h (p x)) = f (a x) :=
+    (ConcreteCategory.congr_hom rf (p x)).symm.trans (congrArg f er)
+  refine ⟨mapOfEq r.hom er w, ?_⟩
+  rw [pi_comp rf er rfl es, ← pi_comp rfl rfl es, hw, pi_comp qs]
+  rfl
 
-lemma approxInj {f : U ⟶ V} (hc : CompactApprox f) (n : ℕ) (hn : 0 < n) (x : U)
-    (z w : GenLoop (Fin n) U x)
-    (hw : loopClass n (f x) (mapLoop f n x z) = loopClass n (f x) (mapLoop f n x w)) :
-    loopClass n x z = loopClass n x w := by
-  obtain ⟨H⟩ := (eqLoop ..).mp hw
+/-- If `f` satisfies `CompactApprox`, then at every base point `x` the map which it induces on
+`n`-dimensional homotopy classes is injective. -/
+lemma approxInj {f : U ⟶ V} (hc : CompactApprox f) (n : ℕ) (x : U) :
+    Function.Injective (mapOfEq (N := Fin n) f.hom (x := x) rfl) := by
+  rintro ⟨z⟩ ⟨w⟩ hw
+  obtain ⟨H⟩ := Quotient.exact hw
   obtain ⟨A, B, a, b, g, ha, hb, ka, kb, ab, C, D, h, p, q, r, s, hh, ph, pr, _, _⟩ :=
     hc ({x} ∪ Set.range z.val ∪ Set.range w.val) (Set.range H)
       ((isCompact_singleton.union (isCompact_range z.val.continuous)).union
         (isCompact_range w.val.continuous)) (isCompact_range H.continuous)
-  obtain ⟨x', hx⟩ := ka (Or.inl (Or.inl (Set.mem_singleton x)))
-  obtain ⟨u, hu⟩ := liftCont ha z.val (fun _ hy => ka (Or.inl (Or.inr hy)))
-  obtain ⟨v, hv⟩ := liftCont ha w.val (fun _ hy => ka (Or.inr hy))
-  let z' : GenLoop (Fin n) C (p x') := ⟨p.hom.comp u, fun t ht => congrArg p (ha.injective
-    ((DFunLike.congr_fun hu t).trans ((z.property t ht).trans hx.symm)))⟩
-  let w' : GenLoop (Fin n) C (p x') := ⟨p.hom.comp v, fun t ht => congrArg p (ha.injective
-    ((DFunLike.congr_fun hv t).trans ((w.property t ht).trans hx.symm)))⟩
-  have eq₁ : b.hom.comp (g.hom.comp u) = (mapLoop f n x z).val := by
-    ext t
-    exact (ConcreteCategory.congr_hom ab (u t)).symm.trans (congrArg f (DFunLike.congr_fun hu t))
-  have eq₂ : b.hom.comp (g.hom.comp v) = (mapLoop f n x w).val := by
-    ext t
-    exact (ConcreteCategory.congr_hom ab (v t)).symm.trans (congrArg f (DFunLike.congr_fun hv t))
-  have l := (liftRel hb H kb eq₁ eq₂).comp_continuousMap q.hom
-  have e₁ : q.hom.comp (g.hom.comp u) = (mapLoop h n (p x') z').val := by
-    ext t; exact (ConcreteCategory.congr_hom ph (u t)).symm
-  have e₂ : q.hom.comp (g.hom.comp v) = (mapLoop h n (p x') w').val := by
-    ext t; exact (ConcreteCategory.congr_hom ph (v t)).symm
-  rw [e₁, e₂] at l
-  have j := (hh.2.2 n hn (p x')).2 z' w' ((eqLoop ..).mpr l)
-  have k := ((eqLoop ..).mp j).comp_continuousMap r.hom
-  have f₁ : r.hom.comp z'.val = z.val := by
-    ext t; exact (ConcreteCategory.congr_hom pr (u t)).trans (DFunLike.congr_fun hu t)
-  have f₂ : r.hom.comp w'.val = w.val := by
-    ext t; exact (ConcreteCategory.congr_hom pr (v t)).trans (DFunLike.congr_fun hv t)
-  rw [f₁, f₂] at k
-  exact (eqLoop ..).mpr k
+  obtain ⟨x, rfl⟩ := ka (Or.inl (Or.inl (Set.mem_singleton x)))
+  obtain ⟨u, rfl⟩ := liftLoop ha rfl z (fun _ hy => ka (Or.inl (Or.inr hy)))
+  obtain ⟨v, rfl⟩ := liftLoop ha rfl w (fun _ hy => ka (Or.inr hy))
+  have l : mapOfEq g.hom rfl ⟦u⟧ = mapOfEq g.hom rfl ⟦v⟧ := Quotient.sound (liftRel hb H kb
+    (ContinuousMap.ext fun t => (ConcreteCategory.congr_hom ab (u t)).symm)
+    (ContinuousMap.ext fun t => (ConcreteCategory.congr_hom ab (v t)).symm))
+  have : Nonempty C := ⟨p x⟩
+  have e : q (g x) = h (p x) := (ConcreteCategory.congr_hom ph x).symm
+  have j := ((isWeakHomotopyEquivalence_iff_forall_pi h).mp hh (p x) n).1
+    (a₁ := mapOfEq p.hom rfl ⟦u⟧) (a₂ := mapOfEq p.hom rfl ⟦v⟧) (by
+      rw [pi_comp ph rfl rfl e, pi_comp ph rfl rfl e, ← pi_comp rfl rfl e, l, pi_comp rfl])
+  have k := congrArg (mapOfEq r.hom (ConcreteCategory.congr_hom pr x)) j
+  rw [pi_comp pr _ _ rfl, pi_comp pr _ _ rfl] at k
+  exact k
 
 theorem approxWeak {f : U ⟶ V} (hc : CompactApprox f) : IsWeakHomotopyEquivalence f := by
-  refine ⟨?_, ?_, fun n hn x => ⟨approxSurj hc n hn x, approxInj hc n hn x⟩⟩
-  · intro y
-    obtain ⟨A, B, a, b, g, _, _, _, kb, _, C, D, h, p, q, r, s, hh, _, _, qs, rf⟩ :=
+  rcases isEmpty_or_nonempty U with _ | _
+  · refine (isWeakHomotopyEquivalence_iff_isEmpty f).mpr ⟨fun y => ?_⟩
+    obtain ⟨A, B, a, b, g, _, _, _, kb, _, C, D, h, p, q, r, s, hh, _⟩ :=
       hc ∅ {y} isCompact_empty isCompact_singleton
-    obtain ⟨z, hz⟩ := kb (Set.mem_singleton y)
-    obtain ⟨w, hw⟩ := hh.1 (q z)
-    have h₁ : f (r w) = s (h w) := ConcreteCategory.congr_hom rf w
-    have h₂ : s (q z) = y := (ConcreteCategory.congr_hom qs z).trans hz
-    exact ⟨r w, h₁.symm ▸ h₂ ▸ hw.map s.hom.continuous⟩
-  · rintro x y ⟨H⟩
-    obtain ⟨A, B, a, b, g, _, hb, ka, kb, ab, C, D, h, p, q, r, s, hh, ph, pr, _, _⟩ :=
-      hc {x, y} (Set.range H) (Set.finite_singleton y |>.insert x).isCompact
-        (isCompact_range H.continuous)
-    obtain ⟨x', hx⟩ := ka (Set.mem_insert x _)
-    obtain ⟨y', hy⟩ := ka (Set.mem_insert_of_mem x (Set.mem_singleton y))
-    obtain ⟨l, hl⟩ := liftCont hb H.toContinuousMap kb
-    have e₁ : b (g x') = f x := (ConcreteCategory.congr_hom ab x').symm.trans (congrArg f hx)
-    have e₂ : b (g y') = f y := (ConcreteCategory.congr_hom ab y').symm.trans (congrArg f hy)
-    have hL : Joined (g x') (g y') := ⟨⟨l,
-      hb.injective ((DFunLike.congr_fun hl 0).trans (H.source.trans e₁.symm)),
-      hb.injective ((DFunLike.congr_fun hl 1).trans (H.target.trans e₂.symm))⟩⟩
-    have hh' := hL.map q.hom.continuous
-    have e₃ : h (p x') = q (g x') := ConcreteCategory.congr_hom ph x'
-    have e₄ : h (p y') = q (g y') := ConcreteCategory.congr_hom ph y'
-    have j : Joined (h (p x')) (h (p y')) := by rw [e₃, e₄]; exact hh'
-    have e₅ : r (p x') = x := (ConcreteCategory.congr_hom pr x').trans hx
-    have e₆ : r (p y') = y := (ConcreteCategory.congr_hom pr y').trans hy
-    rw [← e₅, ← e₆]
-    exact (hh.2.1 _ _ j).map r.hom.continuous
+    obtain ⟨z, _⟩ := kb (Set.mem_singleton y)
+    exact isEmptyElim (r (hh.1 (q z)).choose)
+  · exact (isWeakHomotopyEquivalence_iff_forall_pi f).mpr fun x n =>
+      ⟨approxInj hc n x, approxSurj hc n x⟩
 
 end CompactPairs
 
 theorem realization_filtered {J : Type 1} [Category.{0} J] [IsFiltered J]
     [HasColimitsOfShape J SSet.{1}] {F G : J ⥤ SSet.{1}} (f : F ⟶ G)
-    (h : ∀ j, WeakEquivalence (f.app j)) : WeakEquivalence (colim.map f) := by
-  have : FinallySmall.{1} J := finallySmall_of_essentiallySmall _
-  let u := FinallySmall.fromFilteredFinalModel.{1} J
-  have hc := (Functor.Final.isColimitWhiskerEquiv u (colimit.cocone F)).symm (colimit.isColimit F)
-  have hd := (Functor.Final.isColimitWhiskerEquiv u (colimit.cocone G)).symm (colimit.isColimit G)
-  exact approxWeak (compactApprox (Functor.whiskerLeft u f) hc hd (colim.map f)
-    (fun j => colimit.ι_map f (u.obj j)) (fun j => h (u.obj j)))
+    (h : ∀ j, WeakEquivalence (f.app j)) : WeakEquivalence (colim.map f) :=
+  approxWeak (compactApprox f (colimit.isColimit F) (colimit.isColimit G) (colim.map f)
+    (colimit.ι_map f) h)
 
 end RealPoint
 
@@ -612,27 +533,29 @@ def swapProd (W X : PointedSpaces (k := k)) : W.right ⊗ X.right ≅ prod X.rig
 def q (W X : PointedSpaces (k := k)) : W.right ⊗ X.right ⟶ (smash X W).right :=
   (swapProd W X).hom ≫ smashQuotient X W
 
+/-- Every map `i` into the wedge of `X` and `W`, followed by the inclusion into the product and by
+the quotient map to the smash product, is constant at the base point. -/
+lemma wedge_quotient (i : V ⟶ wedge X W) :
+    i ≫ wedgeToProduct X W ≫ smashQuotient X W = base (smash X W) _ :=
+  (congrArg (i ≫ ·) pushout.condition).trans (comp_base i (smash X W))
+
 lemma q_left (W X : PointedSpaces (k := k)) :
     W.hom ▷ X.right ≫ q W X = base (smash X W) _ := by
   have e : W.hom ▷ X.right ≫ (swapProd W X).hom =
-      snd _ _ ≫ pushout.inl X.hom W.hom ≫ wedgeToProduct X W := by
+      (snd _ _ ≫ pushout.inl X.hom W.hom) ≫ wedgeToProduct X W := by
     apply prod.hom_ext <;> simp [swapProd, wedgeToProduct]
     rfl
-  unfold q smashQuotient base
-  rw [← Category.assoc, e, Category.assoc, Category.assoc, pushout.condition,
-    ← Category.assoc, ← Category.assoc]
-  exact congrArg (· ≫ (smash X W).hom) (isTerminalTensorUnit.hom_ext _ _)
+  rw [q, ← Category.assoc, e, Category.assoc]
+  exact wedge_quotient _
 
 lemma q_right (W X : PointedSpaces (k := k)) :
     W.right ◁ X.hom ≫ q W X = base (smash X W) _ := by
   have e : W.right ◁ X.hom ≫ (swapProd W X).hom =
-      fst _ _ ≫ pushout.inr X.hom W.hom ≫ wedgeToProduct X W := by
+      (fst _ _ ≫ pushout.inr X.hom W.hom) ≫ wedgeToProduct X W := by
     apply prod.hom_ext <;> simp [swapProd, wedgeToProduct]
     rfl
-  unfold q smashQuotient base
-  rw [← Category.assoc, e, Category.assoc, Category.assoc, pushout.condition,
-    ← Category.assoc, ← Category.assoc]
-  exact congrArg (· ≫ (smash X W).hom) (isTerminalTensorUnit.hom_ext _ _)
+  rw [q, ← Category.assoc, e, Category.assoc]
+  exact wedge_quotient _
 
 lemma q_nat (W : PointedSpaces (k := k)) (f : X ⟶ Y) :
     q W X ≫ (smashMap f (𝟙 W)).right = W.right ◁ f.right ≫ q W Y := by
@@ -661,27 +584,22 @@ lemma smash_lift (a : (W.right ⊗ X.right) ⊗ V ⟶ Z.right)
     ∃ b : (smash X W).right ⊗ V ⟶ Z.right,
       (smash X W).hom ▷ V ≫ b = base Z _ ∧ q W X ▷ V ≫ b = a := by
   let c := (swapProd W X).inv ▷ V ≫ a
+  have axis {B D : Spaces (k := k)} (i : D ⟶ wedge X W) (v : D ⟶ B) (t : B ⟶ W.right ⊗ X.right)
+      (e : i ≫ wedgeToProduct X W ≫ (swapProd W X).inv = v ≫ t) (ht : t ▷ V ≫ a = base Z _) :
+      i ▷ V ≫ wedgeToProduct X W ▷ V ≫ c =
+        i ▷ V ≫ isTerminalTensorUnit.from (wedge X W) ▷ V ≫ base Z _ := by
+    unfold c
+    rw [← comp_whiskerRight_assoc, ← comp_whiskerRight_assoc, Category.assoc, e,
+      comp_whiskerRight_assoc, ht, comp_base, comp_base, comp_base]
   have h : wedgeToProduct X W ▷ V ≫ c =
       isTerminalTensorUnit.from (wedge X W) ▷ V ≫ base Z _ := by
     apply ((IsPushout.of_hasPushout X.hom W.hom).map (tensorRight V)).hom_ext
-    · have e : pushout.inl X.hom W.hom ≫ wedgeToProduct X W ≫ (swapProd W X).inv =
-          (λ_ X.right).inv ≫ W.hom ▷ X.right := by
-        ext <;> simp [swapProd, wedgeToProduct]
-        rfl
-      change pushout.inl X.hom W.hom ▷ V ≫ _ = pushout.inl X.hom W.hom ▷ V ≫ _
-      unfold c
-      rw [← comp_whiskerRight_assoc, ← comp_whiskerRight_assoc, Category.assoc, e,
-        comp_whiskerRight_assoc, hw, comp_base, comp_base]
-      exact (comp_base _ _).symm
-    · have e : pushout.inr X.hom W.hom ≫ wedgeToProduct X W ≫ (swapProd W X).inv =
-          (ρ_ W.right).inv ≫ W.right ◁ X.hom := by
-        ext <;> simp [swapProd, wedgeToProduct]
-        rfl
-      change pushout.inr X.hom W.hom ▷ V ≫ _ = pushout.inr X.hom W.hom ▷ V ≫ _
-      unfold c
-      rw [← comp_whiskerRight_assoc, ← comp_whiskerRight_assoc, Category.assoc, e,
-        comp_whiskerRight_assoc, hx, comp_base, comp_base]
-      exact (comp_base _ _).symm
+    · refine axis (pushout.inl X.hom W.hom) (λ_ X.right).inv _ ?_ hw
+      ext <;> simp [swapProd, wedgeToProduct]
+      rfl
+    · refine axis (pushout.inr X.hom W.hom) (ρ_ W.right).inv _ ?_ hx
+      ext <;> simp [swapProd, wedgeToProduct]
+      rfl
   refine ⟨(smash_square W X V).desc c (base Z _) h, (smash_square W X V).inr_desc _ _ _, ?_⟩
   rw [q, comp_whiskerRight_assoc, (smash_square W X V).inl_desc]
   unfold c
@@ -769,12 +687,28 @@ theorem adjNat (f : X ⟶ Y) (W Z : PointedSpaces (k := k)) :
     ← comp_whiskerRight_assoc, q_nat, comp_whiskerRight_assoc,
     associator_inv_naturality_middle_assoc]
 
-/- The pushout-product statement for the weak equivalence defined using `SSet.toTop`. -/
-def SimplicialCorner : Prop :=
-  ∀ {U V L R B : SSet.{1}} (j : U ⟶ V) (i : L ⟶ R) [Mono i],
-    WeakEquivalence i → ∀ (l : V ⊗ L ⟶ B) (r : U ⊗ R ⟶ B),
-    IsPushout (j ▷ L) (U ◁ i) l r → ∀ (a : B ⟶ V ⊗ R),
-    l ≫ a = V ◁ i → WeakEquivalence a
+/-- Let `i : L ⟶ R` be a monomorphism of simplicial sets which is a weak equivalence and let
+`j : U ⟶ V` be any map. If `B` is the pushout of `j ▷ L` and `U ◁ i`, with legs `l` and `r`, then
+every map `a : B ⟶ V ⊗ R` with `l ≫ a = V ◁ i` is a weak equivalence. -/
+theorem cornerLaw {U V L R B : SSet.{1}} (j : U ⟶ V) (i : L ⟶ R) [Mono i]
+    (hi : WeakEquivalence i) (l : V ⊗ L ⟶ B) (r : U ⊗ R ⟶ B)
+    (hp : IsPushout (j ▷ L) (U ◁ i) l r) (a : B ⟶ V ⊗ R) (hl : l ≫ a = V ◁ i) :
+    WeakEquivalence a := by
+  have tensorWeak (T : SSet.{1}) : WeakEquivalence (T ◁ i) := by
+    rw [← id_tensorHom]
+    refine SSet.weakEquivalence_tensorHom ?_ hi
+    unfold WeakEquivalence
+    rw [SSet.toTop.map_id]
+    exact IsWeakHomotopyEquivalence.ofEquiv (.refl (SSet.toTop.obj T))
+  have : Mono (U ◁ i) := (tensorLeft U).map_mono i
+  obtain ⟨e, he⟩ := realizesEquiv_of_pushout hp.flip (tensorWeak U)
+  have hw : IsWeakHomotopyEquivalence (TopCat.ofHom e.invFun ≫ SSet.toTop.map (V ◁ i)) :=
+    (IsWeakHomotopyEquivalence.comp_weak_iff _ (tensorWeak V)).mpr (.ofEquiv e.symm)
+  refine (IsWeakHomotopyEquivalence.homotopic_iff ?_).mpr hw
+  rw [← hl, Functor.map_comp]
+  have h := (ContinuousMap.Homotopic.refl (SSet.toTop.map a).hom).comp e.right_inv
+  rw [he] at h
+  exact h.symm
 
 local instance ssetAB : AB5OfSize.{1, 1} SSet.{1} where
   ofShape _ _ _ := inferInstanceAs (HasExactColimitsOfShape _ (SimplexCategoryᵒᵖ ⥤ Type 1))
@@ -798,7 +732,7 @@ lemma corner_mono [Mono j] [Mono i] : Mono (corner j i) := by
   have : Mono b.hom := ‹Mono i›
   exact inferInstanceAs (Mono (((MonoidalCategory.Arrow.pushoutProduct.obj a).obj b).hom))
 
-lemma corner_weak (sc : SimplicialCorner) [Mono i] (hi : NisWeakEquivalence i) :
+lemma corner_weak [Mono i] (hi : NisWeakEquivalence i) :
     NisWeakEquivalence (corner j i) := by
   intro x
   let G := x.presheafFiber (A := SSet.{1})
@@ -813,36 +747,51 @@ lemma corner_weak (sc : SimplicialCorner) [Mono i] (hi : NisWeakEquivalence i) :
     · simp only [l, Iso.refl_hom, Category.comp_id, Iso.hom_inv_id_assoc]
     · simp only [r, Iso.refl_hom, Category.comp_id, Iso.hom_inv_id_assoc]
   have hm : WeakEquivalence (G.map (corner j i) ≫ (e V R).hom) := by
-    refine sc (G.map j) (G.map i) (hi x) l r hp _ ?_
+    refine cornerLaw (G.map j) (G.map i) (hi x) l r hp _ ?_
     unfold l
     rw [Category.assoc, ← G.map_comp_assoc, inl_corner, Iso.inv_comp_eq]
     exact prodComparison_natural_whiskerLeft _ _
   exact SSet.weakEquivalence_of_iso_square _ _ (Iso.refl _) (e V R) (Category.id_comp _).symm hm
 
-lemma extendCorner (sc : SimplicialCorner) [Mono j] [Mono i] (hi : NisWeakEquivalence i)
-    {T : Spaces (k := k)} (hT : IsNisFibrant T) (a : V ⊗ L ⟶ T) (b : U ⊗ R ⟶ T)
-    (hab : j ▷ L ≫ a = U ◁ i ≫ b) :
-    ∃ c : V ⊗ R ⟶ T, V ◁ i ≫ c = a ∧ j ▷ R ≫ c = b := by
+/-- Suppose that `r : T ⟶ S` has the right lifting property against the corner map of `j : U ⟶ V`
+and `i : L ⟶ R`. If `a : V ⊗ L ⟶ T`, `b : U ⊗ R ⟶ T` and `t : V ⊗ R ⟶ S` satisfy
+`j ▷ L ≫ a = U ◁ i ≫ b`, `a ≫ r = V ◁ i ≫ t` and `b ≫ r = j ▷ R ≫ t`, then some `c : V ⊗ R ⟶ T`
+restricts to `a` and to `b` and lifts `t`. -/
+lemma cornerLift {T S : Spaces (k := k)} {r : T ⟶ S} (h : HasLiftingProperty (corner j i) r)
+    {a : V ⊗ L ⟶ T} {b : U ⊗ R ⟶ T} {t : V ⊗ R ⟶ S} (hab : j ▷ L ≫ a = U ◁ i ≫ b)
+    (ha : a ≫ r = V ◁ i ≫ t) (hb : b ≫ r = j ▷ R ≫ t) :
+    ∃ c : V ⊗ R ⟶ T, V ◁ i ≫ c = a ∧ j ▷ R ≫ c = b ∧ c ≫ r = t := by
+  have s : CommSq (pushout.desc a b hab) (corner j i) r t := ⟨by
+    apply pushout.hom_ext
+    · rw [pushout.inl_desc_assoc, inl_corner_assoc, ha]
+    · rw [pushout.inr_desc_assoc, inr_corner_assoc, hb]⟩
+  refine ⟨s.lift, ?_, ?_, s.fac_right⟩
+  · rw [← inl_corner_assoc, s.fac_left, pushout.inl_desc]
+  · rw [← inr_corner_assoc, s.fac_left, pushout.inr_desc]
+
+def boxExt (T : Spaces (k := k)) : Prop :=
+  ∀ (a : V ⊗ L ⟶ T) (b : U ⊗ R ⟶ T), j ▷ L ≫ a = U ◁ i ≫ b →
+    ∃ c : V ⊗ R ⟶ T, V ◁ i ≫ c = a ∧ j ▷ R ≫ c = b
+
+lemma extendCorner [Mono j] [Mono i] (hi : NisWeakEquivalence i) {T : Spaces (k := k)}
+    (hT : IsNisFibrant T) : boxExt j i T := by
+  intro a b hab
   have := corner_mono j i
-  have := hT _ _ (corner j i) (fun _ => by infer_instance) (corner_weak j i sc hi)
-  have s : CommSq (pushout.desc a b hab) (corner j i) (terminal.from T) (terminal.from _) :=
-    ⟨terminalIsTerminal.hom_ext _ _⟩
-  refine ⟨s.lift, ?_, ?_⟩
-  · simpa only [inl_corner_assoc, pushout.inl_desc] using
-      (pushout.inl (j ▷ L) (U ◁ i) ≫= s.fac_left)
-  · simpa only [inr_corner_assoc, pushout.inr_desc] using
-      (pushout.inr (j ▷ L) (U ◁ i) ≫= s.fac_left)
+  obtain ⟨c, hc, hc', _⟩ := cornerLift j i
+    (hT _ _ (corner j i) (fun _ => by infer_instance) (corner_weak j i hi)) hab
+    (t := terminal.from _) (terminalIsTerminal.hom_ext _ _) (terminalIsTerminal.hom_ext _ _)
+  exact ⟨c, hc, hc'⟩
 
 end Corner
 
-lemma expNis (sc : SimplicialCorner) (W Z : PointedSpaces (k := k))
-    (hz : IsNisFibrant Z.right) : IsNisFibrant (pointedExp W Z).right := by
+lemma expNis (W Z : PointedSpaces (k := k)) (hz : IsNisFibrant Z.right) :
+    IsNisFibrant (pointedExp W Z).right := by
   intro L R i im iw
   have : Mono i := NatTrans.mono_of_mono_app i
   have : Mono W.hom := isTerminalTensorUnit.mono_from _
   constructor
   intro a b s
-  obtain ⟨c, hc, hc'⟩ := extendCorner W.hom i sc iw hz (out a) (base Z _)
+  obtain ⟨c, hc, hc'⟩ := extendCorner W.hom i iw hz (out a) (base Z _)
     (by rw [out_based, comp_base])
   refine ⟨⟨place c hc', ?_, terminalIsTerminal.hom_ext _ _⟩⟩
   apply out_inj
@@ -850,10 +799,6 @@ lemma expNis (sc : SimplicialCorner) (W Z : PointedSpaces (k := k))
 
 section Box
 variable {U V L R D D' : Spaces (k := k)}
-
-def boxExt (j : U ⟶ V) (i : L ⟶ R) (T : Spaces (k := k)) : Prop :=
-  ∀ (a : V ⊗ L ⟶ T) (b : U ⊗ R ⟶ T), j ▷ L ≫ a = U ◁ i ≫ b →
-    ∃ c : V ⊗ R ⟶ T, V ◁ i ≫ c = a ∧ j ▷ R ≫ c = b
 
 open CoefficientShuffle (naturality_first)
 
@@ -942,6 +887,28 @@ lemma coord_ext {T U H : SmoothScheme k} (f g : T ⟶ P.obj U H)
   · rw [Category.assoc, Category.assoc]
     exact congrArg (fun f : T ⟶ H => f.left) h₂
 
+/-- A map `a : L ⟶ T` of motivic spaces commutes with the restrictions along `f`, on simplices. -/
+lemma nat_app {L T : Spaces (k := k)} (a : L ⟶ T) {U V : (SmoothScheme k)ᵒᵖ} (f : U ⟶ V)
+    (n : SimplexCategoryᵒᵖ) (x : (L.obj U).obj n) :
+    (a.app V).app n ((L.map f).app n x) = (T.map f).app n ((a.app U).app n x) :=
+  ConcreteCategory.congr_hom (NatTrans.congr_app (a.naturality f) n) x
+
+/-- If `f ≫ g = h`, restricting a simplex of `T` along `g` and then along `f` is restricting it
+along `h`. -/
+lemma map_app (T : Spaces (k := k)) {U V W : SmoothScheme k} {f : U ⟶ V} {g : V ⟶ W} {h : U ⟶ W}
+    (e : f ≫ g = h) (n : SimplexCategoryᵒᵖ) (x : (T.obj (op W)).obj n) :
+    (T.map f.op).app n ((T.map g.op).app n x) = (T.map h.op).app n x := by
+  rw [← e, op_comp, T.map_comp]
+  rfl
+
+/-- If `f ≫ g` is an identity, restricting a simplex of `T` along `g` and then along `f` does not
+change it. -/
+lemma map_app_id (T : Spaces (k := k)) {U V : SmoothScheme k} {f : U ⟶ V} {g : V ⟶ U}
+    (e : f ≫ g = 𝟙 U) (n : SimplexCategoryᵒᵖ) (x : (T.obj (op U)).obj n) :
+    (T.map f.op).app n ((T.map g.op).app n x) = x := by
+  rw [map_app T e, op_id, T.map_id]
+  rfl
+
 abbrev sh (T : Spaces (k := k)) : Spaces (k := k) := (P.tensor.flip.obj H).op ⋙ T
 
 lemma pfst {U V : SmoothScheme k} (f : U ⟶ V) :
@@ -994,23 +961,15 @@ def unc (a : L ⟶ sh P H T) : rep H ⊗ L ⟶ T where
           (T.map (productLift P (𝟙 U.unop) x.1.down).op).app n (a.app U |>.app n <| x.2)
       naturality n m f := by
         ext x
-        change (T.map (productLift P (𝟙 U.unop) x.1.down).op).app m
-          ((a.app U).app m ((L.obj U).map f x.2)) = _
-        rw [(a.app U).naturality_apply]
-        exact (T.map (productLift P (𝟙 U.unop) x.1.down).op).naturality_apply f _ }
+        exact (congrArg _ ((a.app U).naturality_apply f x.2)).trans
+          ((T.map (productLift P (𝟙 U.unop) x.1.down).op).naturality_apply f _) }
   naturality U V f := by
     ext n x
-    have e := NatTrans.congr_app (a.naturality f) n
-    have e' : (a.app V).app n ((L.map f).app n x.2) =
-        (T.map ((P.tensor.map f.unop).app H).op).app n ((a.app U).app n x.2) :=
-      ConcreteCategory.congr_hom e x.2
     change (T.map (productLift P (𝟙 V.unop) (f.unop ≫ x.1.down)).op).app n
-        ((a.app V).app n ((L.map f).app n x.2)) = (T.map f).app n
+        ((a.app V).app n ((L.map f).app n x.2)) = (T.map f.unop.op).app n
         ((T.map (productLift P (𝟙 U.unop) x.1.down).op).app n ((a.app U).app n x.2))
-    rw [e']
-    have h := congrArg (fun z => T.map z.op) (lift_nat (P := P) f.unop x.1.down)
-    rw [op_comp, op_comp, Functor.map_comp, Functor.map_comp] at h
-    exact ConcreteCategory.congr_hom (NatTrans.congr_app h n) ((a.app U).app n x.2)
+    rw [nat_app, map_app T rfl]
+    exact map_app T (lift_nat f.unop x.1.down) n _
 
 variable (P H) in
 def cur (a : rep H ⊗ L ⟶ T) : L ⟶ sh P H T where
@@ -1028,41 +987,26 @@ def cur (a : rep H ⊗ L ⟶ T) : L ⟶ sh P H T where
             (ULift.up (P.geometry U.unop H).snd, (L.map (P.geometry U.unop H).fst.op).app n x)) }
   naturality U V f := by
     ext n x
-    let g := (P.tensor.map f.unop).app H
-    have e := ConcreteCategory.congr_hom (NatTrans.congr_app (a.naturality g.op) n)
-      (show ((rep H ⊗ L).obj (op (P.obj U.unop H))).obj n from
-        (ULift.up (P.geometry U.unop H).snd, (L.map (P.geometry U.unop H).fst.op).app n x))
-    have ee : (L.map g.op).app n ((L.map (P.geometry U.unop H).fst.op).app n x) =
-        (L.map (P.geometry V.unop H).fst.op).app n ((L.map f).app n x) := by
-      have h := congrArg (fun z => L.map z.op) (pfst P H f.unop)
-      rw [op_comp, op_comp, L.map_comp, L.map_comp] at h
-      exact ConcreteCategory.congr_hom (NatTrans.congr_app h n) x
-    change (a.app (op (P.obj V.unop H))).app n
-      (ULift.up (g ≫ (P.geometry U.unop H).snd),
-        (L.map g.op).app n ((L.map (P.geometry U.unop H).fst.op).app n x)) = _ at e
-    rw [ee, show g ≫ _ = _ from psnd P H f.unop] at e
-    exact e
+    exact (congrArg ((a.app (op (P.obj V.unop H))).app n) (Prod.ext
+      (congrArg ULift.up (psnd P H f.unop).symm) ((map_app L rfl n x).trans
+        (map_app L (pfst P H f.unop) n x).symm))).trans
+      (nat_app a ((P.tensor.map f.unop).app H).op n
+        (show ((rep H ⊗ L).obj (op (P.obj U.unop H))).obj n from
+          (ULift.up (P.geometry U.unop H).snd, (L.map (P.geometry U.unop H).fst.op).app n x)))
 
 lemma unc_cur (a : rep H ⊗ L ⟶ T) : unc P H (cur P H a) = a := by
   ext U n x
-  let g := productLift P (𝟙 U.unop) x.1.down
-  have e := ConcreteCategory.congr_hom (NatTrans.congr_app (a.naturality g.op) n)
+  exact (nat_app a (productLift P (𝟙 U.unop) x.1.down).op n
     (show ((rep H ⊗ L).obj (op (P.obj U.unop H))).obj n from
-      (ULift.up (P.geometry U.unop H).snd, (L.map (P.geometry U.unop H).fst.op).app n x.2))
-  have ee : (L.map g.op).app n ((L.map (P.geometry U.unop H).fst.op).app n x.2) = x.2 := by
-    have h := congrArg (fun z => L.map z.op) (productLift_fst P (𝟙 U.unop) x.1.down)
-    rw [op_comp, L.map_comp, op_id, L.map_id] at h
-    exact ConcreteCategory.congr_hom (NatTrans.congr_app h n) x.2
-  change (a.app U).app n (ULift.up (g ≫ (P.geometry U.unop H).snd),
-    (L.map g.op).app n ((L.map (P.geometry U.unop H).fst.op).app n x.2)) = _ at e
-  rw [ee, show g ≫ _ = _ from productLift_snd P (𝟙 U.unop) x.1.down] at e
-  exact e.symm
+      (ULift.up (P.geometry U.unop H).snd,
+        (L.map (P.geometry U.unop H).fst.op).app n x.2))).symm.trans
+    (congrArg ((a.app U).app n) (Prod.ext (congrArg ULift.up (productLift_snd P _ _))
+      (map_app_id L (productLift_fst P _ _) n x.2)))
 
 lemma cur_unc (a : L ⟶ sh P H T) : cur P H (unc P H a) = a := by
   ext U n x
   let f := (P.geometry U.unop H).fst
-  let g := (P.geometry U.unop H).snd
-  let t := productLift P (𝟙 (P.obj U.unop H)) g
+  let t := productLift P (𝟙 (P.obj U.unop H)) (P.geometry U.unop H).snd
   have he : t ≫ (P.tensor.map f).app H = 𝟙 _ := by
     apply coord_ext P
     · rw [Category.assoc, pfst, ← Category.assoc, Category.id_comp]
@@ -1070,14 +1014,7 @@ lemma cur_unc (a : L ⟶ sh P H T) : cur P H (unc P H a) = a := by
       rw [productLift_fst, Category.id_comp]
     · rw [Category.assoc, psnd, Category.id_comp]
       exact productLift_snd _ _ _
-  have e : (a.app (op (P.obj U.unop H))).app n ((L.map f.op).app n x) =
-      (T.map ((P.tensor.map f).app H).op).app n ((a.app U).app n x) :=
-    ConcreteCategory.congr_hom (NatTrans.congr_app (a.naturality f.op) n) x
-  change (T.map t.op).app n ((a.app (op (P.obj U.unop H))).app n ((L.map f.op).app n x)) = _
-  rw [e]
-  have h := congrArg (fun z => T.map z.op) he
-  erw [op_comp, T.map_comp, op_id, T.map_id] at h
-  exact ConcreteCategory.congr_hom (NatTrans.congr_app h n) ((a.app U).app n x)
+  exact (congrArg ((T.map t.op).app n) (nat_app a f.op n x)).trans (map_app_id T he n _)
 
 lemma unc_natural (i : L ⟶ R) (a : R ⟶ sh P H T) : unc P H (i ≫ a) = rep H ◁ i ≫ unc P H a := by
   ext; rfl
@@ -1088,9 +1025,7 @@ lemma unc_inj : Function.Injective (unc (L := L) (T := T) P H) := by
 
 lemma unc_pi : unc P H (piMap P H T) = snd _ _ := by
   ext U n x
-  have h := congrArg (fun z => T.map z.op) (productLift_fst P (𝟙 U.unop) x.1.down)
-  erw [op_comp, T.map_comp, op_id, T.map_id] at h
-  exact ConcreteCategory.congr_hom (NatTrans.congr_app h n) x.2
+  exact map_app_id T (productLift_fst P (𝟙 U.unop) x.1.down) n x.2
 
 variable {A : StandardSchemes P}
 
@@ -1138,36 +1073,6 @@ lemma line_RLP (A : StandardSchemes P) (T : Spaces (k := k)) (i : L ⟶ R) :
       rw [← atZero_spec, unc_cur, hd']
 
 end Line
-
-/- A split injective fibration whose section is a weak equivalence on every object. -/
-def SplitCriterion (k : Type) [Field k] : Prop :=
-  ∀ {X Y : Spaces (k := k)} (r : Y ⟶ X) (s : X ⟶ Y), s ≫ r = 𝟙 X →
-    (∀ {L R : Spaces (k := k)} (i : L ⟶ R) [Mono i],
-      NisWeakEquivalence i → HasLiftingProperty i r) →
-    ((∀ U, WeakEquivalence (s.app U)) ↔
-      ∀ {L R : Spaces (k := k)} (i : L ⟶ R) [Mono i], HasLiftingProperty i r)
-
-theorem lineCriterion (sc : SimplicialCorner) (lc : SplitCriterion k)
-    (A : StandardSchemes P) (T : Spaces (k := k)) (h : IsNisFibrant T) :
-    (∀ U : SmoothScheme k, WeakEquivalence (T.map (P.geometry U (A.affine 1)).fst.op)) ↔
-      ∀ {L R : Spaces (k := k)} (i : L ⟶ R) [Mono i], boxExt (origin A) i T := by
-  have e := lc _ _ (pi_zero A T) (fun i _ hi => (line_RLP A T i).mpr
-    (extendCorner (origin A) i sc hi h))
-  constructor
-  · intro ha L R i mi
-    exact (line_RLP A T i).mp (e.mp (fun U => ha U.unop) i)
-  · intro ha U
-    exact e.mpr (fun i _ => (line_RLP A T i).mpr (ha i)) (op U)
-
-theorem expFibrantOf (sc : SimplicialCorner) (lc : SplitCriterion k)
-    (W Z : PointedSpaces (k := k)) (h : IsMotivicFibrant A Z.right) :
-    IsMotivicFibrant A (pointedExp W Z).right := by
-  have hz := expNis sc W Z h.1
-  refine ⟨hz, (lineCriterion sc lc A _ hz).mpr ?_⟩
-  intro L R i mi
-  have : Mono W.hom := isTerminalTensorUnit.mono_from _
-  have := corner_mono W.hom i
-  exact boxExp _ _ ((lineCriterion sc lc A _ h.1).mp h.2 (corner W.hom i))
 
 section Cylinder
 open scoped Simplicial
@@ -1253,19 +1158,10 @@ lemma splitHomotopy (r : Y ⟶ X) (s : X ⟶ Y) (e : s ≫ r = 𝟙 _)
         whiskerLeft_snd_assoc, Category.comp_id]
     · rw [← Category.assoc s, e, Category.id_comp]
     · rw [whiskerLeft_snd]
-  let d := pushout.desc (snd (segS k) X ≫ s) b e₁
-  have h : CommSq d (corner (endMap k) s) r (snd (segS k) Y ≫ r) := by
-    constructor
-    unfold d
-    apply pushout.hom_ext
-    · simp [inl_corner_assoc, e]
-    · rw [pushout.inr_desc_assoc, inr_corner_assoc]
-      unfold b
-      apply face_ext <;> simp [facePair_left_assoc, facePair_right_assoc, e]
-  have hd : endMap k ▷ Y ≫ h.lift = b := by
-    simpa only [d, inr_corner_assoc, pushout.inr_desc] using
-      (pushout.inr (endMap k ▷ X) (endsS k ◁ s) ≫= h.fac_left)
-  refine ⟨h.lift, ?_, ?_, h.fac_right⟩
+  obtain ⟨H, _, hd, hH⟩ := cornerLift (endMap k) s hr (t := snd _ _ ≫ r) e₁ (by simp [e]) (by
+    unfold b
+    apply face_ext <;> simp [facePair_left_assoc, facePair_right_assoc, e])
+  refine ⟨H, ?_, ?_, hH⟩
   · rw [show vert k false = pickFace k false ≫ endMap k from rfl, comp_whiskerRight_assoc, hd]
     exact facePair_left _ _
   · rw [show vert k true = pickFace k true ≫ endMap k from rfl, comp_whiskerRight_assoc, hd]
@@ -1288,47 +1184,47 @@ lemma liftWithHomotopy {L R : Spaces (k := k)} (r : Y ⟶ X) (s : X ⟶ Y)
     unfold f
     rw [eg, h₀, whiskerRight_fst_assoc, whiskerLeft_snd_assoc,
       braiding_hom_snd_assoc, sq.w_assoc]
-  let d := pushout.desc f g hfg
-  have z : CommSq d (corner i (vert k false)) r (fst R (segS k) ≫ b) := by
-    constructor
-    unfold d
-    apply pushout.hom_ext
-    · simp [inl_corner_assoc, f, e]
-    · simp [inr_corner_assoc, g, hp, sq.w]
-  have hzi : i ▷ segS k ≫ z.lift = g := by
-    simpa only [d, inr_corner_assoc, pushout.inr_desc] using
-      (pushout.inr (i ▷ 𝟙_ _) (L ◁ vert k false) ≫= z.fac_left)
-  refine ⟨⟨(ρ_ R).inv ≫ R ◁ vert k true ≫ z.lift, ?_, ?_⟩⟩
+  obtain ⟨z, _, hzi, hz⟩ := cornerLift i (vert k false) hr (t := fst R (segS k) ≫ b) hfg
+    (by simp [f, e]) (by simp [g, hp, sq.w])
+  refine ⟨⟨(ρ_ R).inv ≫ R ◁ vert k true ≫ z, ?_, ?_⟩⟩
   · rw [rightUnitor_inv_naturality_assoc, ← whisker_exchange_assoc, hzi, eg, h₁]
     simp
-  · rw [Category.assoc, Category.assoc, z.fac_right]
+  · rw [Category.assoc, Category.assoc, hz]
     simp
 
 end Cylinder
 
-/- Stability under the filtered colimits used in a point fibre. -/
-def FilteredLaw : Prop :=
-  ∀ {J : Type 1} [Category.{0} J] [IsFiltered J]
-    [HasColimitsOfShape J SSet.{1}] {F G : J ⥤ SSet.{1}} (f : F ⟶ G),
-    (∀ j, WeakEquivalence (f.app j)) → WeakEquivalence (colim.map f)
+/-- Let `r : Y ⟶ X` and `s : X ⟶ Y` be maps of simplicial sets with `s ≫ r = 𝟙 X`. If `H` is a
+simplicial homotopy from `r ≫ s` to the identity of `Y`, then `s` is a weak equivalence. -/
+theorem retractLaw {X Y : SSet.{1}} (r : Y ⟶ X) (s : X ⟶ Y) (e : s ≫ r = 𝟙 _)
+    (H : Y ⊗ seg ⟶ Y) (h₀ : SSet.ι₀ ≫ H = r ≫ s) (h₁ : SSet.ι₁ ≫ H = 𝟙 _) :
+    WeakEquivalence s := by
+  have h := SSet.Realization.realizingHomotopic (r ≫ s) (𝟙 Y) H h₀ h₁
+  rw [Functor.map_comp, SSet.toTop.map_id] at h
+  refine IsWeakHomotopyEquivalence.ofEquiv
+    ⟨(SSet.toTop.map s).hom, (SSet.toTop.map r).hom, ?_, h⟩
+  rw [← TopCat.hom_comp, ← Functor.map_comp, e, SSet.toTop.map_id]
+  exact .refl _
 
-/- Weak equivalence of a section with a simplicial homotopy inverse. -/
-def RetractLaw : Prop :=
-  ∀ {X Y : SSet.{1}} (r : Y ⟶ X) (s : X ⟶ Y), s ≫ r = 𝟙 _ →
-    ∀ H : Y ⊗ seg ⟶ Y, SSet.ι₀ ≫ H = r ≫ s → SSet.ι₁ ≫ H = 𝟙 _ → WeakEquivalence s
-
-lemma vertex_weak (ht : RetractLaw) : WeakEquivalence (vertex false) := by
+lemma vertex_weak : WeakEquivalence (vertex false) := by
   let H := SSet.stdSimplex.homotopyConstFirstId.{1} 1
-  exact ht (isTerminalTensorUnit.from seg) _ (isTerminalTensorUnit.hom_ext _ _) H.h H.h₀ H.h₁
+  exact retractLaw (isTerminalTensorUnit.from seg) _ (isTerminalTensorUnit.hom_ext _ _)
+    H.h H.h₀ H.h₁
 
-lemma nis_of_objectwise {X Y : Spaces (k := k)} (hc : FilteredLaw) (s : X ⟶ Y)
+lemma nis_of_objectwise {X Y : Spaces (k := k)} (s : X ⟶ Y)
     (h : ∀ U, WeakEquivalence (s.app U)) : NisWeakEquivalence s := by
   intro x
-  exact hc (Functor.whiskerLeft (Functor.Elements.π x.fiber).op s) (fun j => h _)
+  exact RealPoint.realization_filtered (Functor.whiskerLeft (Functor.Elements.π x.fiber).op s)
+    (fun j => h _)
 
-lemma splitOf (sc : SimplicialCorner) (hc : FilteredLaw) (ht : RetractLaw) :
-    SplitCriterion k := by
-  intro X Y r s e hr
+/-- Let `r : Y ⟶ X` have the right lifting property against every monomorphism which is a Nisnevich
+weak equivalence, and let `s` be a section of `r`. Then `s` is a weak equivalence over every smooth
+scheme if and only if `r` has the right lifting property against every monomorphism. -/
+lemma splitCriterion {X Y : Spaces (k := k)} (r : Y ⟶ X) (s : X ⟶ Y) (e : s ≫ r = 𝟙 X)
+    (hr : ∀ {L R : Spaces (k := k)} (i : L ⟶ R) [Mono i],
+      NisWeakEquivalence i → HasLiftingProperty i r) :
+    (∀ U, WeakEquivalence (s.app U)) ↔
+      ∀ {L R : Spaces (k := k)} (i : L ⟶ R) [Mono i], HasLiftingProperty i r := by
   have ms : Mono s := ⟨fun f g h => by
     simpa only [Category.assoc, e, Category.comp_id] using (h =≫ r)⟩
   have : Mono (corner (endMap k) s) := corner_mono _ _
@@ -1336,61 +1232,45 @@ lemma splitOf (sc : SimplicialCorner) (hc : FilteredLaw) (ht : RetractLaw) :
   · intro hs L R i mi
     have : Mono (vert k false) := isTerminalTensorUnit.mono_from _
     have := corner_mono i (vert k false)
-    have hw := nis_of_objectwise hc (vert k false) (fun _ => vertex_weak ht)
+    have hw := nis_of_objectwise (vert k false) (fun _ => vertex_weak)
     obtain ⟨H, h₀, h₁, hp⟩ := splitHomotopy r s e
-      (hr _ (corner_weak _ _ sc (nis_of_objectwise hc s hs)))
-    exact liftWithHomotopy r s e i (hr _ (corner_weak _ _ sc hw)) H h₀ h₁ hp
+      (hr _ (corner_weak _ _ (nis_of_objectwise s hs)))
+    exact liftWithHomotopy r s e i (hr _ (corner_weak _ _ hw)) H h₀ h₁ hp
   · intro hh U
     obtain ⟨H, h₀, h₁, _⟩ := splitHomotopy r s e (hh _)
-    refine ht (r.app U) (s.app U) (NatTrans.congr_app e U)
+    refine retractLaw (r.app U) (s.app U) (NatTrans.congr_app e U)
       ((β_ (Y.obj U) seg).hom ≫ H.app U) ?_ ?_
     · have h := NatTrans.congr_app ((λ_ Y).inv ≫= h₀) U
       exact h
     · have h := NatTrans.congr_app ((λ_ Y).inv ≫= h₁) U
       exact h
 
-theorem retractLaw : RetractLaw := by
-  intro X Y r s e H h₀ h₁
-  have h := SSet.Realization.realizingHomotopic (r ≫ s) (𝟙 Y) H h₀ h₁
-  rw [Functor.map_comp, SSet.toTop.map_id] at h
-  refine IsWeakHomotopyEquivalence.ofEquiv
-    { toFun := (SSet.toTop.map s).hom
-      invFun := (SSet.toTop.map r).hom
-      left_inv := ?_
-      right_inv := h }
-  have hs : SSet.toTop.map s ≫ SSet.toTop.map r = 𝟙 _ := by
-    rw [← Functor.map_comp, e, SSet.toTop.map_id]
-  rw [show (SSet.toTop.map r).hom.comp (SSet.toTop.map s).hom = ContinuousMap.id _ from
-    congrArg (fun f => f.hom) hs]
+theorem lineCriterion (A : StandardSchemes P) (T : Spaces (k := k)) (h : IsNisFibrant T) :
+    (∀ U : SmoothScheme k, WeakEquivalence (T.map (P.geometry U (A.affine 1)).fst.op)) ↔
+      ∀ {L R : Spaces (k := k)} (i : L ⟶ R) [Mono i], boxExt (origin A) i T := by
+  have e := splitCriterion _ _ (pi_zero A T) (fun i _ hi => (line_RLP A T i).mpr
+    (extendCorner (origin A) i hi h))
+  constructor
+  · intro ha L R i mi
+    exact (line_RLP A T i).mp (e.mp (fun U => ha U.unop) i)
+  · intro ha U
+    exact e.mpr (fun i _ => (line_RLP A T i).mpr (ha i)) (op U)
 
-theorem cornerLaw : SimplicialCorner := by
-  intro U V L R B j i _ hi l r hp a hl
-  have tensorWeak (T : SSet.{1}) : WeakEquivalence (T ◁ i) := by
-    rw [← id_tensorHom]
-    refine SSet.weakEquivalence_tensorHom ?_ hi
-    unfold WeakEquivalence
-    rw [SSet.toTop.map_id]
-    exact IsWeakHomotopyEquivalence.ofEquiv (.refl (SSet.toTop.obj T))
-  have : Mono (U ◁ i) := (tensorLeft U).map_mono i
-  obtain ⟨e, he⟩ := realizesEquiv_of_pushout hp.flip (tensorWeak U)
-  have hw : IsWeakHomotopyEquivalence (TopCat.ofHom e.invFun ≫ SSet.toTop.map (V ◁ i)) :=
-    (IsWeakHomotopyEquivalence.comp_weak_iff _ (tensorWeak V)).mpr (.ofEquiv e.symm)
-  refine (IsWeakHomotopyEquivalence.homotopic_iff ?_).mpr hw
-  rw [← hl, Functor.map_comp]
-  have h := (ContinuousMap.Homotopic.refl (SSet.toTop.map a).hom).comp e.right_inv
-  rw [he] at h
-  exact h.symm
+theorem expFibrantOf (W Z : PointedSpaces (k := k)) (h : IsMotivicFibrant A Z.right) :
+    IsMotivicFibrant A (pointedExp W Z).right := by
+  have hz := expNis W Z h.1
+  refine ⟨hz, (lineCriterion A _ hz).mpr ?_⟩
+  intro L R i mi
+  have : Mono W.hom := isTerminalTensorUnit.mono_from _
+  have := corner_mono W.hom i
+  exact boxExp _ _ ((lineCriterion A _ h.1).mp h.2 (corner W.hom i))
 
-theorem localizationOf (sc : SimplicialCorner) (hc : FilteredLaw)
-    (W : PointedSpaces (k := k)) : SmashLocalizationSource A W := by
-  have lc : SplitCriterion k := splitOf sc hc retractLaw
+theorem localizationOf (W : PointedSpaces (k := k)) : SmashLocalizationSource A W := by
   intro X Y f hf
   refine Localization.inverts (motivicQ A) (motivicWeakMaps A) (smashMap f (𝟙 W)) ?_
   intro Z hZ
   exact SSet.weakEquivalence_of_iso_square _ _ _ _ (adjNat f W Z)
-    (hf _ (expFibrantOf sc lc W Z hZ))
-
-theorem filteredLaw : FilteredLaw := fun f h => RealPoint.realization_filtered f h
+    (hf _ (expFibrantOf W Z hZ))
 
 end SmashProof
 
@@ -1402,7 +1282,7 @@ by localization to the motivic homotopy category inverts motivic weak equivalenc
 (`SmashLocalizationSource A W`). -/
 theorem nativeSmashLocalization [PerfectField k] (W : PointedSpaces (k := k)) :
     SmashLocalizationSource A W := by
-  exact SmashProof.localizationOf SmashProof.cornerLaw SmashProof.filteredLaw W
+  exact SmashProof.localizationOf W
 
 end
 
