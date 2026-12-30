@@ -25,6 +25,7 @@ The group definitions also allow any additive abelian group of sites with decida
 - [Injectivity and reversibility for moving-tape machines](moving-tape-injectivity-criterion.md)
 - [Injectivity and surjectivity coincide for moving-head machines](moving-head-injectivity-criterion.md)
 - [The two machine models are isomorphic for a nontrivial full shift](moving-head-and-moving-tape-isomorphism.md)
+- [Head displacement of a composite of reversible machines](displacement-of-a-composite-machine.md)
 - [Average movement is a homomorphism on reversible machines](average-movement-homomorphism.md)
 - [The average movement of a reversible machine lies in the expected subgroup](average-movement-lies-in-the-expected-subgroup.md)
 - [The image of average movement for reversible machines](image-of-average-movement.md)
