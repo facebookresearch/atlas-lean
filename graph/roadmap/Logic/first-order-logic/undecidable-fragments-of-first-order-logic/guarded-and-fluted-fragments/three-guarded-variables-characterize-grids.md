@@ -36,11 +36,7 @@ The map need not be injective. Functionality is a condition on the models, not a
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The remaining prerequisite is a grid homomorphism lemma under three local conditions: some point has successors of both kinds, each $R$-edge extends by another $R$-edge for $R\in\{F,G\}$, and for every pair $F(a,b),G(a,c)$ there is a $d$ with $G(b,d)$ and $F(c,d)$.
+- [A grid map in the region reachable from a point with both successors](grid-map-from-a-point-with-both-successors.md)
 
 ## Sources
 

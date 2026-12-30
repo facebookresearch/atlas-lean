@@ -22,4 +22,5 @@ The guarded, two-variable guarded and fluted fragments of first-order logic and 
 - [Periodic tilings on every common multiple torus](periodic-tilings-on-every-common-multiple-torus.md)
 - [Guarded labels on the endpoints of grid edges](guarded-labels-on-the-endpoints-of-grid-edges.md)
 - [Three guarded variables and one functional relation characterize grids](three-guarded-variables-characterize-grids.md)
+- [A grid map in the region reachable from a point with both successors](grid-map-from-a-point-with-both-successors.md)
 - [Grid tilings from square completion](grid-tilings-from-square-completion.md)
