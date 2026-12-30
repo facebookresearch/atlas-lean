@@ -13,15 +13,3 @@ Kowalik, Socała and Sornat (2017).
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
 The proof has two independent parts: [MINIMAX APPROVAL VOTING belongs to NP](minimax-approval-voting-mem-np.md), and [VERTEX COVER reduces to MINIMAX APPROVAL VOTING](vertex-cover-dec-poly-many-one-red-minim.md), a reduction in the direction from VERTEX COVER to this problem. Since VERTEX COVER is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
-
-## Depends on
-
-- [The decision problem MINIMAX APPROVAL VOTING](minimax-approval-voting-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [MINIMAX APPROVAL VOTING belongs to NP](minimax-approval-voting-mem-np.md)
-- [VERTEX COVER reduces to MINIMAX APPROVAL VOTING](vertex-cover-dec-poly-many-one-red-minim.md)
-- [VERTEX-COVER (exact size $k$) is NP-complete](../../../graph-covering-and-domination/cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-08/vertex-cover-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
