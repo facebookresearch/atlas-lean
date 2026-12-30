@@ -20,10 +20,12 @@ Here $S$ runs over $K$-groups of multiplicative type up to isomorphism and $\lam
 - [Realizing torsor types from Brauer orthogonality](realization-of-torsor-types.md)
 - [Descent through the twists of a given torsor](fixed-type-descent-criterion.md)
 - [Hochschild–Serre algebraic Brauer isomorphism](../hasse-principle-and-brauer-groups/hochschild-serre-algebraic-brauer-isomorphism.md)
+- [First Galois cohomology comes from finitely generated submodules](first-cohomology-from-finitely-generated-submodules.md)
+- [A group of multiplicative type with a given character module](group-of-multiplicative-type-with-given-characters.md)
 
 ## Expansion
 
-Separate the identification of geometric descent data with equivariant types from the reduction of each first cohomology class of the geometric Picard group to a finitely generated Galois submodule. Use the dual group of that submodule, allowing torsion in the character group.
+The reduction of each class of $H^1(K,\operatorname{Pic}(\bar X))$ to a finitely generated Galois submodule and the group of multiplicative type dual to that submodule have pages, linked above. The geometric descent data of the source are replaced here by the equivariant types that define the loci. It remains to compare the statement with Theorem 4.9 of the article cited below.
 
 ## Sources
 

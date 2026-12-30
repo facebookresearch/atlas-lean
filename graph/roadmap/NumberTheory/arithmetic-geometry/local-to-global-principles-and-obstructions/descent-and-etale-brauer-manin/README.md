@@ -29,4 +29,6 @@ Colliot-Thélène–Sansuc torsor descent sets, comparison of universal torsors 
 - [The elementary obstruction and existence of universal torsors](existence-of-universal-torsors.md)
 - [Adelic images of universal torsors and the algebraic Brauer–Manin set](universal-torsor-images.md)
 - [Adelic descent locus of a geometric type](locus-of-a-geometric-type.md)
+- [First Galois cohomology comes from finitely generated submodules](first-cohomology-from-finitely-generated-submodules.md)
+- [A group of multiplicative type with a given character module](group-of-multiplicative-type-with-given-characters.md)
 - [Algebraic Brauer–Manin as an intersection over multiplicative types](multiplicative-type-descent.md)
