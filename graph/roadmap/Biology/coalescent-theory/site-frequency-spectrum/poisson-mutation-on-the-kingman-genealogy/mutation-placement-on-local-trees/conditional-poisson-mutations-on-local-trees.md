@@ -29,12 +29,18 @@ $$
 - [Measurability of the counting measure in the points](../../../../../Probability/point-processes/poisson-point-processes/measurable-counting-measure.md)
 - [Measurability of the Poisson law in its mean](../../../../../Probability/distributions/discrete/poisson-laws-and-binomial-thinning/moments-kernels-and-identifiability-of-the-poiss/measurable-poisson-measure.md)
 - [Point counts of a Poisson point process are Poisson](../../../../../Probability/point-processes/poisson-point-processes/map-apply-eq-poisson-measure.md)
+- [Branch distance on a breakpoint cell](branch-distance-on-a-breakpoint-cell.md)
+- [The Poisson point process law as a kernel of its intensity](../../../../../Probability/point-processes/poisson-point-processes/kernel-from-a-finite-intensity.md)
+- [Distinct coordinates of a finite Poisson point process](../../../../../Probability/point-processes/poisson-point-processes/distinct-projected-coordinates.md)
+- [Restriction theorem](../../../../../Probability/point-processes/poisson-point-processes/map-restrict-pi.md)
+- Measurability of nonnegative parameter integrals for the intensity of each measurable set.
 
 ## Expansion
 
-1. On the finite partition by breakpoints, identify the branch pieces for each descendant set. Relate mutation times on edges to distances along local branches and account for the choice of endpoints.
-2. Establish measurability of the intensity on each measurable set and finiteness of its total mass. Construct the probability kernel on configurations, including the case of zero intensity.
-3. For two samples, identify the two branch lengths at each position. Check that distinct mutations have distinct positions almost surely before identifying sites with points.
+Check the edge convention against the continuous placement law and the restriction to
+branches below the local root. Verify the kernel on exceptional graph outcomes and the
+zero-mass cases $n=1$ and $\theta=0$. For two samples, check that the infinite-sites
+convention counts each distinct point position once.
 
 ## Sources
 

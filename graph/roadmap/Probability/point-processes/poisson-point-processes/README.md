@@ -20,3 +20,5 @@
 - [Restriction theorem](map-restrict-pi.md)
 - [Thinned Poisson Point Process](thinned-poisson-point-process.md)
 - [Thinning with a position-dependent retention probability](thinning-with-position-dependent-retention.md)
+- [The Poisson point process law as a kernel of its intensity](kernel-from-a-finite-intensity.md)
+- [Distinct coordinates of a finite Poisson point process](distinct-projected-coordinates.md)
