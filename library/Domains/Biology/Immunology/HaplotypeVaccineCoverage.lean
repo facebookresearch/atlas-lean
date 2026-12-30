@@ -81,6 +81,10 @@ required display level `N` is the tail `∑_{k ≥ N} hitCountDist e G k` of tha
   of gametes, are the products of equation (1).
 * `hitCountDist_eq_toReal_map_iidGenotype`: for a haplotype law `G`, the hit-count distribution
   is the law of `hitCount e` under that genotype law.
+* `offspring_hitCountDist_and_populationCoverage`: for a parental generation whose haplotype
+  frequencies are `G`, the offspring genotype law under random union of gametes gives the
+  individual `g` the frequency `G g.1 * G g.2` of equation (1), the hit count has the
+  distribution of equation (3) under it, and the coverage is that distribution's tail.
 * `populationCoverage_eq_tsum_hitCountDist`: equation (4), the coverage at the display level `N`
   is the tail `∑_{k ≥ N}` of the hit-count distribution. The coverage is
   `Domains.Biology.Immunology.PeptideVaccineCoverage.populationCoverage` of the three-locus
@@ -292,5 +296,46 @@ theorem hitCountDist_eq_toReal_map_iidGenotype (e : A ⊕ B ⊕ C → ℕ) (G : 
   by_cases hk : hitCount e g = k
   · simp [hk, toReal_iidGenotype_apply]
   · simp [hk, Ne.symm hk]
+
+/-- **Haplotype-based population coverage of a peptide vaccine** (Liu et al., 2020, equations
+(1)–(4)). Take three loci with finite allele types `A`, `B` and `C` with decidable equality, so
+that the haplotypes are the triples `A × B × C`, a candidate peptide set `V`, a prediction
+`displays` of which alleles display which peptides, and a required display level `N`. Let
+`parents` be a law on the pairs of haplotypes of a parental generation whose haplotype
+frequencies, the masses of its gamete law, are `G`, and let the population be its offspring
+generation under random union of gametes, `HardyWeinberg.offspring parents`. Then:
+
+* the frequency of the individual formed by the haplotypes `g.1` and `g.2` is `G g.1 * G g.2`,
+  the two inherited haplotypes being independent (equation (1));
+* the law of the hit count `hitCount (peptideHits displays V)` under that genotype law is the
+  hit-count distribution `hitCountDist (peptideHits displays V) G` of equations (2) and (3), the
+  frequency of the individuals with exactly `k` hits;
+* the coverage of `V` at the display level `N`, the frequency of the individuals with at least
+  `N` hits, is the tail `∑_{k ≥ N}` of that distribution (equation (4)).
+
+Every haplotype law arises this way: the gamete law of `HardyWeinberg.iidGenotype G` is `G`
+(`HardyWeinberg.gamete_iidGenotype`), so a population of independently drawn haplotypes is such
+an offspring generation. The coverage is a prediction, conditional on the binding prediction
+behind `displays` and on the estimated haplotype frequencies.
+
+Source: G. Liu, B. Carter, T. Bricken, S. Jain, M. Viard, M. Carrington and D. K. Gifford,
+*Computationally optimized SARS-CoV-2 MHC class I and II vaccine formulations predicted to target
+human haplotype distributions*, Cell Systems 11 (2020), 131–144, STAR Methods, equations (1)–(4),
+with the genotype frequencies of equation (1) those of G. H. Hardy, *Mendelian proportions in a
+mixed population*, Science 28 (1908), 49–50. -/
+theorem offspring_hitCountDist_and_populationCoverage
+    {parents : PMF ((A × B × C) × (A × B × C))} {G : A × B × C → ℝ}
+    (hG : ∀ h, (HardyWeinberg.gamete parents h).toReal = G h)
+    (displays : Peptide → A ⊕ B ⊕ C → Bool) (V : Finset Peptide) (N : ℕ) :
+    (∀ g : (A × B × C) × (A × B × C),
+        (HardyWeinberg.offspring parents g).toReal = G g.1 * G g.2) ∧
+      (∀ k, ((HardyWeinberg.offspring parents).map (hitCount (peptideHits displays V)) k).toReal =
+        hitCountDist (peptideHits displays V) G k) ∧
+      populationCoverage haplotypeAlleles displays G V N =
+        ∑' k : Set.Ici N, hitCountDist (peptideHits displays V) G k := by
+  refine ⟨fun g => ?_, fun k => ?_, populationCoverage_eq_tsum_hitCountDist displays G V N⟩
+  · rw [show g = (g.1, g.2) from rfl, HardyWeinberg.offspring_apply, ENNReal.toReal_mul, hG, hG]
+  · rw [← funext hG, hitCountDist_eq_toReal_map_iidGenotype,
+      HardyWeinberg.offspring_eq_iidGenotype]
 
 end Domains.Biology.Immunology.HaplotypeVaccineCoverage

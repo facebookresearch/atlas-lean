@@ -21,11 +21,6 @@ $$P(n = k) = \sum_{i_1, j_1, k_1} \sum_{i_2, j_2, k_2} F_{i_1 j_1 k_1 i_2 j_2 k_
 and the coverage of the peptide set at a required display level $N$ is
 $P(n \ge N) = \sum_{k \ge N} P(n = k)$.
 
-## Depends on
-
-- [Offspring genotype law under random union of gametes](../offspring.md)
-- [Hardy–Weinberg proportions](../offspring-apply.md)
-
 ## Expansion
 
 Computing coverage from allele frequencies locus by locus assumes independence between the loci and

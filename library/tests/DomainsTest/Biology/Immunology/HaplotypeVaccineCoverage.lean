@@ -221,4 +221,30 @@ example : (HardyWeinberg.iidGenotype Gpmf ((0, 0, 0), (0, 0, 0))).toReal = 1 / 4
   rw [toReal_iidGenotype_apply, toReal_Gpmf]
   norm_num [G]
 
+/-! ### The population as an offspring generation under random union of gametes -/
+
+/-- Random union of the haplotypes of `Gpmf` gives a parental generation whose haplotype
+frequencies are those of the linked population. -/
+theorem toReal_gamete_iidGenotype_Gpmf (h : Haplotype) :
+    (HardyWeinberg.gamete (HardyWeinberg.iidGenotype Gpmf) h).toReal = G h := by
+  rw [HardyWeinberg.gamete_iidGenotype, toReal_Gpmf]
+
+/-- Equations (1), (3) and (4) on the linked population, read off its offspring generation under
+random union of gametes: the genotype of two `A₀B₀C₀` haplotypes has frequency `1/4`, half of the
+individuals have three hits, and the tail of the distribution at the display level `3`, which is
+the coverage there, is `1/2`. -/
+example :
+    (HardyWeinberg.offspring (HardyWeinberg.iidGenotype Gpmf) ((0, 0, 0), (0, 0, 0))).toReal =
+        1 / 4 ∧
+      ((HardyWeinberg.offspring (HardyWeinberg.iidGenotype Gpmf)).map
+        (hitCount (peptideHits displays V)) 3).toReal = 1 / 2 ∧
+      ∑' k : Set.Ici 3, hitCountDist (peptideHits displays V) G k = 1 / 2 := by
+  obtain ⟨h₁, h₃, h₄⟩ :=
+    offspring_hitCountDist_and_populationCoverage toReal_gamete_iidGenotype_Gpmf displays V 3
+  refine ⟨?_, ?_, ?_⟩
+  · rw [h₁]
+    norm_num [G]
+  · rw [h₃, hitCountDist_G_three]
+  · rw [← h₄, populationCoverage_G_three]
+
 end DomainsTest.Biology.Immunology.HaplotypeVaccineCoverage
