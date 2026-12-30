@@ -17,19 +17,19 @@ Both numerical factors are best possible. In particular, $T-D$ is compact if and
 ## Proof depends on
 
 - [Compact operators as a closed star ideal](../calkin/compact-endomorphism-closed-star-ideal.md): commutators of a sign with a compact operator are compact.
-- [Finite-rank approximation of compact operators](../finite-rank-approximation-of-compact-operators/exists-finite-rank-approx.md): tail compressions of a compact operator tend to zero in norm.
-- [The unit vectors form a Schauder basis of ℓᵖ](../../../banach-spaces/sequence-spaces/schauder-basis-of-p/lp-schauder-basis.md): density of finitely supported vectors, for the choice of coordinate blocks.
-- [Coordinates of a diagonal operator on ℓ²](../../integral-and-multiplication/diagonal-operators/diagonal-clm-apply.md): signs act coordinatewise, for the sign averaging on each block.
-- [Operator norm of a diagonal operator](../../integral-and-multiplication/diagonal-operators/norm-diagonal-clm.md): sharpness of the lower factor.
-- [The unilateral shift operator](../../shift-toeplitz-hankel/unilateral-shift/shift-clm.md): sharpness of the upper factor.
+- [The unit vectors form a Schauder basis of ℓᵖ](../../../banach-spaces/sequence-spaces/schauder-basis-of-p/lp-schauder-basis.md): density of finitely supported vectors in $\ell^2$.
+- [Coordinates of a diagonal operator on ℓ²](../../integral-and-multiplication/diagonal-operators/diagonal-clm-apply.md): coordinatewise action of $D$, $S$ and coordinate projections.
+- [Operator norm of a diagonal operator](../../integral-and-multiplication/diagonal-operators/norm-diagonal-clm.md): a diagonal sign has norm $1$.
+- [The essential norm from orthonormal coordinate tails](../finite-rank-approximation-of-compact-operators/essential-norm-from-orthonormal-coordinate-tails.md): $\|Q_nXQ_n\|$ is nonincreasing with limit $\|X\|_{\rm ess}$.
+- [A diagonal sign whose commutator dominates a zero-diagonal matrix](../../../../LinearAlgebra/determinants-and-matrix-identities/commutators-and-small-matrix-identities/a-diagonal-sign-whose-commutator-dominates-a-zero-diagonal-matrix.md): the sign chosen on each coordinate block.
+- [Finite-rank operators are compact](../../spectral-theory/spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md): compactness of the finite-rank commutator with the finitely supported part of the sign.
+- The norm of a block-diagonal operator is the supremum of the norms of its blocks (plain text).
+- For real vectors $x,y$, the matrix $xy^{\mathsf T}-yx^{\mathsf T}$ has norm $\sqrt{|x|^2|y|^2-(x\cdot y)^2}$ (plain text).
+- [The unilateral shift operator](../../shift-toeplitz-hankel/unilateral-shift/shift-clm.md): sharpness of the upper factor with alternating signs.
 
 ## Expansion
 
-A good expansion links:
-
-- Tail compressions of a compact operator on $\ell^2(\mathbb N)$ tend to zero in norm, $\|Q_nK\|\to0$ for the projections $Q_n$ onto the coordinates after the first $n$ (a special case of Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.2, Lemma 6.9, printed pp. 162–163).
-- The essential norm of a bounded operator on $\ell^2(\mathbb N)$ is the limit of the norms of its tail compressions, $\|B\|_{\rm ess}=\lim_n\|Q_nBQ_n\|$.
-- For an operator $B$ with zero diagonal on a finite coordinate block, some diagonal sign $U$ on that block satisfies $\|BU-UB\|\ge\|B\|$.
+- Formalize the statement, derived here.
 
 ## Sources
 
