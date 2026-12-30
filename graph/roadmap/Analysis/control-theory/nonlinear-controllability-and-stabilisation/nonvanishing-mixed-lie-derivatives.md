@@ -14,7 +14,7 @@ The following conditions are equivalent:
 
 ## Proof depends on
 
-- [Vanishing iterated Lie derivatives](vanishing-iterated-lie-derivatives.md)
+- [Boundary and interior vanishing in the Lie triangle](boundary-and-interior-vanishing-in-the-lie-triangle.md)
 
 ## Sources
 
