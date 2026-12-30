@@ -7,6 +7,7 @@ Start with the hom and core constructions. The minimal Γ-operations and actual 
 ## Hom, core and functor semantics
 
 - [Recursive hom objects and parallel cells](recursive-hom-objects.md)
+- [Recursive hom objects and parallel cells](hom-objects-and-parallel-cells/README.md)
 - [Homotopy bicategories of complete two-fold Segal objects](homotopy-bicategory.md)
 - [Constant diagrams are left adjoint to evaluation at a terminal object](constant-diagrams-and-zero-evaluation.md)
 - [Constant diagrams and zero evaluation form a Quillen adjunction](zero-evaluation-is-right-quillen.md)

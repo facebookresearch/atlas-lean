@@ -6,7 +6,8 @@ At height zero, tensor-invertibility remains a separate Picard condition when co
 
 ## Depends on
 
-- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
+- [Parallel cells with a fixed boundary](hom-objects-and-parallel-cells/parallel-cell-boundaries.md)
+- [Identities and composition in a Segal direction](hom-objects-and-parallel-cells/segal-cell-composition.md)
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
 - [Existence of a left adjoint of a one-cell](../bicategorical-prerequisites/existence-of-a-left-adjoint-of-a-one-cell.md)

@@ -4,7 +4,8 @@ The coherent nerve and rigidification form a Quillen equivalence between the Ber
 
 ## Depends on
 
-- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
+- [The hom object as an endpoint fibre](hom-objects-and-parallel-cells/endpoint-hom-fibre.md)
+- [Precomposition and postcomposition on Segal mapping spaces](hom-objects-and-parallel-cells/mapping-space-whiskering.md)
 - [Homotopy bicategories of complete two-fold Segal objects](homotopy-bicategory.md)
 - [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
 - [Functors from a Kan complex into the core of a quasicategory](functors-from-kan-complexes-to-quasicategory-cores.md)

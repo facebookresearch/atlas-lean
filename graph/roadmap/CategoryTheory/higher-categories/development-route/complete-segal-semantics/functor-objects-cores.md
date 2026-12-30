@@ -4,7 +4,9 @@ In Rezk's complete Segal-space model, the internal exponential Y^X of complete S
 
 ## Depends on
 
-- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
+- [The hom object as an endpoint fibre](hom-objects-and-parallel-cells/endpoint-hom-fibre.md)
+- [Parallel cells with a fixed boundary](hom-objects-and-parallel-cells/parallel-cell-boundaries.md)
+- [Identities and composition in a Segal direction](hom-objects-and-parallel-cells/segal-cell-composition.md)
 - [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
 - [Enriched categories and full functor mapping objects](../../../enriched-categories/development-route/enriched-functor-mapping.md)
 - [Enriched Yoneda, weighted limits and Kan extension](../../../enriched-categories/development-route/enriched-yoneda-kan.md)

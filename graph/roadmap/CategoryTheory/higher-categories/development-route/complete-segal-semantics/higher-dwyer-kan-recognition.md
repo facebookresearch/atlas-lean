@@ -4,7 +4,8 @@ For each finite n ≥ 1, a map between complete fibrant n-fold Segal spaces sati
 
 ## Depends on
 
-- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
+- [The hom object as an endpoint fibre](hom-objects-and-parallel-cells/endpoint-hom-fibre.md)
+- [Completeness of lower-height hom objects](hom-objects-and-parallel-cells/hom-completeness.md)
 - [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
 - [Segal and complete Segal-space presentations](../../../../Topology/simplicial-homotopy-theory/development-route/complete-segal-presentations.md)
 - [Essential image of a functor](../../../categories-and-functors/isomorphisms-equivalences-and-transport/essential-image-of-a-functor/statement.md)

@@ -20,7 +20,7 @@ For $n>1$, the arrows from $x$ to $y$ are the **isomorphism classes of objects**
 - [Diagram model structures and realization](../../../../../Topology/homotopical-algebra/model-category-development/diagram-models-realization.md)
 - [Segal and complete Segal-space presentations](../../../../../Topology/simplicial-homotopy-theory/development-route/complete-segal-presentations.md)
 - [Complete multi-fold Segal model structures](../../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
-- [Recursive hom objects and parallel cells](../recursive-hom-objects.md)
+- [The hom object as an endpoint fibre](../hom-objects-and-parallel-cells/endpoint-hom-fibre.md)
 
 ## References
 

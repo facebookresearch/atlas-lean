@@ -21,7 +21,7 @@ must be the respective identities $1_d$ and $1_x$. In a symmetric monoidal categ
 ## Depends on
 
 - [Complete multi-fold Segal model structures](../../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
-- [Recursive hom objects and parallel cells](../recursive-hom-objects.md)
+- [The hom object as an endpoint fibre](../hom-objects-and-parallel-cells/endpoint-hom-fibre.md)
 - [The homotopy category of an n-fold Segal space](segal-homotopy-category.md)
 - [Exact pairing in a monoidal category](../../../../monoidal-categories/additive-rigid-and-fusion-categories/exact-pairings-of-objects/statement.md)
 

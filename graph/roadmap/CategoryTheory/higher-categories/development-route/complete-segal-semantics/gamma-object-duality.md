@@ -5,7 +5,9 @@ For a fibrant special covariant finite-pointed-set diagram of complete Segal tar
 ## Depends on
 
 - [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
-- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
+- [Parallel cells with a fixed boundary](hom-objects-and-parallel-cells/parallel-cell-boundaries.md)
+- [Identities and composition in a Segal direction](hom-objects-and-parallel-cells/segal-cell-composition.md)
+- [Transport of hom objects along endpoint paths](hom-objects-and-parallel-cells/hom-endpoint-transport.md)
 - [Homotopy bicategories of complete two-fold Segal objects](homotopy-bicategory.md)
 - [Enriched monoidal functors and Day convolution](../../../enriched-categories/development-route/enriched-day-monoidal.md)
 - [The nullary unit of a symmetric monoidal n-fold Segal space](duality-data/gamma-unit.md)

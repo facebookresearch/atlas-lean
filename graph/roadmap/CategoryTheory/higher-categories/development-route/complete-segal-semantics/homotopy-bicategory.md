@@ -7,7 +7,7 @@ Different permitted choices in this Tamsamani reflection give comparison bicateg
 ## Depends on
 
 - [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
-- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
+- [The hom category at height two](hom-objects-and-parallel-cells/two-fold-hom-category.md)
 - [Quillen adjunctions](../../../../Topology/homotopical-algebra/quillen-adjunctions-and-quillen-functors/is-quillen-adjunction.md)
 - [Quasi-categories and inner horn fillers](../../../../Topology/simplicial-homotopy-theory/quasi-category.md)
 - [The homotopy category functor on simplicial sets](../../../../Topology/simplicial-homotopy-theory/development-route/homotopy-category-functor.md)
