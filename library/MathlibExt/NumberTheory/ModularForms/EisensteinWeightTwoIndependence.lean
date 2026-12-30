@@ -51,6 +51,7 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.DirichletCharacter.Basic
 public import Mathlib.RingTheory.PowerSeries.Expand
 public import MathlibExt.NumberTheory.ModularForms.FormalHeckeReduction
+import Mathlib.Data.Int.CardIntervalMod
 import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.NumberTheory.ModularForms.Bounds
 import MathlibExt.NumberTheory.ModularForms.QCoeffExt
@@ -164,10 +165,7 @@ theorem coeff_eq_zero_of_sum_smul_mem {K ι P M : Type*} [Field K] [AddCommGroup
         push Not at h
         exact hne (funext h)
       set s' := s.filter (fun i => lam i p ≠ lam j p) with hs'
-      have hs's : s' ⊂ s := by
-        refine Finset.ssubset_iff_subset_ne.mpr ⟨Finset.filter_subset _ _, fun h => ?_⟩
-        have : j ∈ s' := h ▸ hj
-        exact (Finset.mem_filter.mp this).2 rfl
+      have hs's : s' ⊂ s := Finset.filter_ssubset.mpr ⟨j, hj, not_not.mpr rfl⟩
       -- apply `T p - lam j p`
       have happ : ∑ i ∈ s', (g i * (lam i p - lam j p)) • e i ∈ V := by
         have h1 : T p (∑ i ∈ s, g i • e i) - lam j p • ∑ i ∈ s, g i • e i ∈ V :=
@@ -181,12 +179,8 @@ theorem coeff_eq_zero_of_sum_smul_mem {K ι P M : Type*} [Field K] [AddCommGroup
           ring
         have h3 : ∑ i ∈ s, (g i * (lam i p - lam j p)) • e i =
             ∑ i ∈ s', (g i * (lam i p - lam j p)) • e i := by
-          rw [hs', Finset.sum_filter]
-          refine Finset.sum_congr rfl fun i _ => ?_
-          split_ifs with h
-          · rfl
-          · push Not at h
-            rw [h, sub_self, mul_zero, zero_smul]
+          rw [hs', Finset.sum_filter_of_ne]
+          exact fun i _ h0 h => h0 (by rw [h, sub_self, mul_zero, zero_smul])
         rw [← h3, ← h2]
         exact h1
       have hzero' : ∀ i ∈ s', g i = 0 := by
@@ -195,17 +189,12 @@ theorem coeff_eq_zero_of_sum_smul_mem {K ι P M : Type*} [Field K] [AddCommGroup
         exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr (Finset.mem_filter.mp hi).2)
       -- the remaining indices
       set s'' := s.filter (fun i => lam i p = lam j p) with hs''
-      have hs''s : s'' ⊂ s := by
-        refine Finset.ssubset_iff_subset_ne.mpr ⟨Finset.filter_subset _ _, fun h => ?_⟩
-        have : j' ∈ s'' := h ▸ hj'
-        exact hp ((Finset.mem_filter.mp this).2).symm
+      have hs''s : s'' ⊂ s := Finset.filter_ssubset.mpr ⟨j', hj', hp.symm⟩
       have hrest : ∑ i ∈ s'', g i • e i ∈ V := by
-        have hsplit : ∑ i ∈ s, g i • e i = ∑ i ∈ s'', g i • e i + ∑ i ∈ s', g i • e i := by
-          rw [hs'', hs', Finset.sum_filter_add_sum_filter_not]
         have hz : ∑ i ∈ s', g i • e i = 0 :=
           Finset.sum_eq_zero fun i hi => by rw [hzero' i hi, zero_smul]
-        rw [hsplit, hz, add_zero] at hsum
-        exact hsum
+        rwa [← Finset.sum_filter_add_sum_filter_not s (fun i => lam i p = lam j p), ← hs', hz,
+          add_zero] at hsum
       intro i hi
       by_cases h : lam i p = lam j p
       · exact ih s'' hs''s g hrest i (Finset.mem_filter.mpr ⟨hi, h⟩)
@@ -242,6 +231,17 @@ private theorem mul_apply_of_changeLevel_mul {N u v : ℕ} (ψ : DirichletCharac
   rw [← hχ, MulChar.mul_apply, changeLevel_apply_natCast_of_coprime hu ψ hp,
     changeLevel_apply_natCast_of_coprime hv φ hp]
 
+/-- Primitive Dirichlet characters `ψ` modulo `u` and `ψ'` modulo `u'`, where `u` and `u'` divide
+`N ≠ 0` (`[NeZero N]`), that induce the same character modulo `N` have the same level and are
+equal, as a heterogeneous equality: the level is the common conductor. -/
+private theorem eq_and_heq_of_changeLevel_eq {N u u' : ℕ} [NeZero N] {ψ : DirichletCharacter ℂ u}
+    {ψ' : DirichletCharacter ℂ u'} (hu : u ∣ N) (hu' : u' ∣ N) (hψ : ψ.IsPrimitive)
+    (hψ' : ψ'.IsPrimitive) (h : changeLevel hu ψ = changeLevel hu' ψ') : u = u' ∧ HEq ψ ψ' := by
+  obtain rfl : u = u' :=
+    hψ.symm.trans <| (conductor_changeLevel ψ hu).symm.trans <|
+      (congrArg conductor h).trans <| (conductor_changeLevel ψ' hu').trans hψ'
+  exact ⟨rfl, heq_of_eq (changeLevel_injective hu h)⟩
+
 /-- **The numbers `ψ(p) + φ(p) p` determine a pair of primitive characters.** Let `N ≠ 0`
 (`[NeZero N]`), and let `ψ`, `φ`, `ψ'`, `φ'` be primitive Dirichlet characters modulo `u`, `v`,
 `u'`, `v'`, where `u`, `v`, `u'`, `v'` divide `N`. If `ψ(p) + φ(p) p = ψ'(p) + φ'(p) p` for every
@@ -260,20 +260,14 @@ theorem eq_and_heq_of_forall_prime_add_mul_eq {N : ℕ} [NeZero N] {u v u' v' : 
       changeLevel hv φ a = changeLevel hv' φ' a := by
     intro a
     obtain ⟨p₁, p₂, hp₁, hp₂, hne, h₁, h₂⟩ := Nat.exists_two_primes_natCast_eq a.isUnit
-    have hc₁ : p₁.Coprime N := (ZMod.isUnit_iff_coprime p₁ N).mp (h₁ ▸ a.isUnit)
-    have hc₂ : p₂.Coprime N := (ZMod.isUnit_iff_coprime p₂ N).mp (h₂ ▸ a.isUnit)
-    have hn₁ : ¬ p₁ ∣ N := fun hd => hp₁.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hc₁ hd)
-    have hn₂ : ¬ p₂ ∣ N := fun hd => hp₂.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hc₂ hd)
-    have e₁ := h p₁ hp₁ hn₁
-    have e₂ := h p₂ hp₂ hn₂
-    rw [← changeLevel_apply_natCast_of_coprime hu ψ hc₁,
-      ← changeLevel_apply_natCast_of_coprime hv φ hc₁,
-      ← changeLevel_apply_natCast_of_coprime hu' ψ' hc₁,
-      ← changeLevel_apply_natCast_of_coprime hv' φ' hc₁, h₁] at e₁
-    rw [← changeLevel_apply_natCast_of_coprime hu ψ hc₂,
-      ← changeLevel_apply_natCast_of_coprime hv φ hc₂,
-      ← changeLevel_apply_natCast_of_coprime hu' ψ' hc₂,
-      ← changeLevel_apply_natCast_of_coprime hv' φ' hc₂, h₂] at e₂
+    have hval : ∀ p : ℕ, p.Prime → (p : ZMod N) = a → changeLevel hu ψ a +
+        changeLevel hv φ a * p = changeLevel hu' ψ' a + changeLevel hv' φ' a * p := by
+      intro p hp hpa
+      have hc : p.Coprime N := (ZMod.isUnit_iff_coprime p N).mp (hpa ▸ a.isUnit)
+      simp only [← hpa, changeLevel_apply_natCast_of_coprime _ _ hc]
+      exact h p hp (hp.coprime_iff_not_dvd.mp hc)
+    have e₁ := hval p₁ hp₁ h₁
+    have e₂ := hval p₂ hp₂ h₂
     have hdiff : (changeLevel hv φ a - changeLevel hv' φ' a) * ((p₁ : ℂ) - p₂) = 0 := by
       linear_combination e₁ - e₂
     have hp : (p₁ : ℂ) - p₂ ≠ 0 := sub_ne_zero.mpr (Nat.cast_injective.ne hne)
@@ -282,22 +276,9 @@ theorem eq_and_heq_of_forall_prime_add_mul_eq {N : ℕ} [NeZero N] {u v u' v' : 
     refine ⟨?_, hB⟩
     rw [hB] at e₁
     exact add_right_cancel e₁
-  have hψψ : changeLevel hu ψ = changeLevel hu' ψ' := MulChar.ext fun a => (key a).1
-  have hφφ : changeLevel hv φ = changeLevel hv' φ' := MulChar.ext fun a => (key a).2
-  -- the levels agree: they are the common conductor
-  have huu : u = u' := by
-    have h1 := conductor_changeLevel ψ hu
-    have h2 := conductor_changeLevel ψ' hu'
-    rw [hψψ, h2, (isPrimitive_def ψ').mp hψ', (isPrimitive_def ψ).mp hψ] at h1
-    exact h1.symm
-  have hvv : v = v' := by
-    have h1 := conductor_changeLevel φ hv
-    have h2 := conductor_changeLevel φ' hv'
-    rw [hφφ, h2, (isPrimitive_def φ').mp hφ', (isPrimitive_def φ).mp hφ] at h1
-    exact h1.symm
-  subst huu hvv
-  exact ⟨rfl, rfl, heq_of_eq (changeLevel_injective hu hψψ),
-    heq_of_eq (changeLevel_injective hv hφφ)⟩
+  obtain ⟨huu, hψψ⟩ := eq_and_heq_of_changeLevel_eq hu hu' hψ hψ' (MulChar.ext fun a => (key a).1)
+  obtain ⟨hvv, hφφ⟩ := eq_and_heq_of_changeLevel_eq hv hv' hφ hφ' (MulChar.ext fun a => (key a).2)
+  exact ⟨huu, hvv, hψψ, hφφ⟩
 
 end DirichletCharacter
 
@@ -305,93 +286,39 @@ end DirichletCharacter
 
 namespace ArithmeticFunction
 
-/-- A finite set of naturals in `[X, 2X)` whose members are pairwise congruent modulo `k`
-has at most `X / k + 1` elements. -/
-private lemma card_le_of_modEq (X k : ℕ) (hk : 0 < k) (S : Finset ℕ)
-    (hS : ∀ m ∈ S, X ≤ m ∧ m < 2 * X) (hmod : ∀ m ∈ S, ∀ m' ∈ S, m ≡ m' [MOD k]) :
-    S.card ≤ X / k + 1 := by
-  have key : S.card ≤ (range (X / k + 1)).card := by
-    refine Finset.card_le_card_of_injOn (fun m => (m - X) / k) ?_ ?_
-    · intro m hm
-      have h1 := hS m hm
-      have h2 : (m - X) / k ≤ X / k := Nat.div_le_div_right (by omega)
-      simp only [coe_range, Set.mem_Iio]
-      omega
-    · intro m hm m' hm' h
-      have h1 := hS m hm
-      have h2 := hS m' hm'
-      have hq : (m - X) / k = (m' - X) / k := h
-      have hr : (m - X) ≡ (m' - X) [MOD k] :=
-        Nat.ModEq.add_right_cancel' X (by
-          rw [Nat.sub_add_cancel h1.1, Nat.sub_add_cancel h2.1]
-          exact hmod m hm m' hm')
-      have e1 := Nat.div_add_mod (m - X) k
-      have e2 := Nat.div_add_mod (m' - X) k
-      rw [hq, show (m - X) % k = (m' - X) % k from hr] at e1
-      have h3 : m - X = m' - X := e1.symm.trans e2
-      have := hk
-      omega
-  simpa using key
-
-/-- At least `X / N - 2` integers in `[X, 2X)` are congruent to `1` modulo `N`. -/
-private lemma card_progression_ge (N X : ℕ) (hN : 0 < N) :
-    X ≤ N * (((Ico X (2 * X)).filter (fun m => m % N = 1 % N)).card + 2) := by
-  have hsub : (Ico (X / N + 1) ((2 * X - 1) / N)).image (fun q => N * q + 1) ⊆
-      (Ico X (2 * X)).filter (fun m => m % N = 1 % N) := by
-    intro m hm
-    simp only [mem_image, mem_Ico] at hm
-    obtain ⟨q, ⟨hq1, hq2⟩, rfl⟩ := hm
-    simp only [mem_filter, mem_Ico]
-    have a1 := Nat.lt_mul_div_succ X hN
-    rw [mul_add, mul_one] at a1
-    have a2 := Nat.mul_le_mul_left N hq1
-    rw [mul_add, mul_one] at a2
-    have a3 := Nat.mul_le_mul_left N (Nat.succ_le_of_lt hq2)
-    rw [Nat.mul_succ] at a3
-    have a4 := Nat.mul_div_le (2 * X - 1) N
-    refine ⟨⟨by omega, by omega⟩, ?_⟩
-    rw [Nat.mul_add_mod]
-  have hinj : Function.Injective (fun q : ℕ => N * q + 1) := by
-    intro a b h
-    have h' : N * a = N * b := by simp only at h; omega
-    exact Nat.eq_of_mul_eq_mul_left hN h'
-  have hcard := Finset.card_le_card hsub
-  rw [Finset.card_image_of_injective _ hinj, Nat.card_Ico] at hcard
-  have b1 : (2 * X - 1) / N ≤
-      ((Ico X (2 * X)).filter (fun m => m % N = 1 % N)).card + X / N + 1 := by omega
-  have b2 := Nat.mul_le_mul_left N b1
-  rw [mul_add, mul_add, mul_one] at b2
-  have b3 := Nat.lt_mul_div_succ (2 * X - 1) hN
-  rw [mul_add, mul_one] at b3
-  have b4 := Nat.mul_div_le X N
-  rw [mul_add]
-  omega
+/-- For `r > 0`, the number of `m ∈ [X, 2X)` with `m ≡ v (mod r)` differs from `X / r` by at
+most `1`. -/
+private lemma abs_card_filter_modEq_sub_le (X v : ℕ) {r : ℕ} (hr : 0 < r) :
+    |(((Ico X (2 * X)).filter (fun m => m ≡ v [MOD r])).card : ℝ) - X / r| ≤ 1 := by
+  have h := congrArg (Int.cast : ℤ → ℚ) (Nat.Ico_filter_modEq_card X (2 * X) hr v)
+  have hsplit : (((2 * X : ℕ) : ℚ) - v) / r = ((X : ℚ) - v) / r + X / r := by
+    push_cast
+    ring
+  have hXr : (0 : ℚ) ≤ (X : ℚ) / r := by positivity
+  rw [hsplit, Int.cast_natCast, Int.cast_max, Int.cast_sub, Int.cast_zero] at h
+  have h1 := Int.le_ceil (((X : ℚ) - v) / r)
+  have h2 := Int.ceil_lt_add_one (((X : ℚ) - v) / r)
+  have h3 := Int.le_ceil (((X : ℚ) - v) / r + X / r)
+  have h4 := Int.ceil_lt_add_one (((X : ℚ) - v) / r + X / r)
+  have key : |(((Ico X (2 * X)).filter (fun m => m ≡ v [MOD r])).card : ℚ) - X / r| ≤ 1 := by
+    rw [h, max_def, abs_le]
+    split_ifs <;> constructor <;> linarith
+  simpa using (Rat.cast_le (K := ℝ)).mpr key
 
 /-- `∑_{e < M} 1 / e² ≤ 7 / 4` (the `e = 0` term is `0`). -/
 private lemma sum_inv_sq_le (M : ℕ) : ∑ e ∈ range M, (1 : ℝ) / (e : ℝ) ^ 2 ≤ 7 / 4 := by
-  have key : ∀ n : ℕ,
-      ∑ e ∈ range (n + 3), (1 : ℝ) / (e : ℝ) ^ 2 ≤ 7 / 4 - 1 / ((n : ℝ) + 2) := by
-    intro n
-    induction n with
-    | zero => norm_num [Finset.sum_range_succ]
-    | succ n ih =>
-      rw [show n + 1 + 3 = (n + 3) + 1 by ring, Finset.sum_range_succ]
-      have h1 : (1 : ℝ) / ((n : ℝ) + 3) ^ 2 ≤ 1 / ((n : ℝ) + 2) - 1 / ((n : ℝ) + 3) := by
-        rw [div_sub_div _ _ (by positivity) (by positivity),
-          div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith
-      have h2 : ((n + 3 : ℕ) : ℝ) = (n : ℝ) + 3 := by push_cast; ring
-      have h3 : ((n + 1 : ℕ) : ℝ) + 2 = (n : ℝ) + 3 := by push_cast; ring
-      rw [h2, h3]
-      linarith
-  calc ∑ e ∈ range M, (1 : ℝ) / (e : ℝ) ^ 2
-      ≤ ∑ e ∈ range (M + 3), (1 : ℝ) / (e : ℝ) ^ 2 :=
-        Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega))
-          (fun _ _ _ => by positivity)
-    _ ≤ 7 / 4 - 1 / ((M : ℝ) + 2) := key M
-    _ ≤ 7 / 4 := by
-        have : (0 : ℝ) ≤ 1 / ((M : ℝ) + 2) := by positivity
-        linarith
+  have hsub : range M ⊆ range 3 ∪ Ioc 2 (M + 2) := fun e he => by
+    simp only [mem_union, mem_range, mem_Ioc] at he ⊢
+    omega
+  have hdisj : Disjoint (range 3) (Ioc 2 (M + 2)) := Finset.disjoint_left.mpr fun e he he' => by
+    simp only [mem_range, mem_Ioc] at he he'
+    omega
+  refine (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity).trans ?_
+  have h := sum_Ioc_inv_sq_le_sub (α := ℝ) two_ne_zero (Nat.le_add_left 2 M)
+  have h0 : (0 : ℝ) ≤ ((M : ℝ) + 2)⁻¹ := by positivity
+  simp only [one_div, Finset.sum_union hdisj, Finset.sum_range_succ, Finset.sum_range_zero]
+  norm_num at h ⊢
+  linarith
 
 /-- A crude bound for the harmonic sum: `∑_{e < M} 1 / e ≤ K + M / K` for any `K > 0`. -/
 private lemma harmonic_le (M K : ℕ) (hK : 0 < K) :
@@ -400,23 +327,15 @@ private lemma harmonic_le (M K : ℕ) (hK : 0 < K) :
   have h1 : ∀ e ∈ range M, (1 : ℝ) / e ≤ 1 / K + (if e < K then 1 else 0) := by
     intro e _
     split_ifs with h
-    · have h2 : (1 : ℝ) / e ≤ 1 := by
-        rcases Nat.eq_zero_or_pos e with rfl | he
-        · simp
-        · rw [div_le_one (by exact_mod_cast he)]
-          exact_mod_cast he
+    · have h2 : (1 : ℝ) / e ≤ 1 := by simpa using Nat.cast_inv_le_one (α := ℝ) e
       have h3 : (0 : ℝ) ≤ 1 / K := by positivity
       linarith
     · have h2 : (1 : ℝ) / e ≤ 1 / K :=
         one_div_le_one_div_of_le hK' (by exact_mod_cast not_lt.mp h)
       linarith
-  have hc : ((range M).filter (fun e => e < K)).card ≤ K := by
-    calc ((range M).filter (fun e => e < K)).card ≤ (range K).card :=
-          Finset.card_le_card (fun e he => by
-            simp only [mem_filter, mem_range] at he ⊢
-            exact he.2)
-      _ = K := Finset.card_range K
-  have hc' : (((range M).filter (fun e => e < K)).card : ℝ) ≤ K := by exact_mod_cast hc
+  have hc : (((range M).filter (fun e => e < K)).card : ℝ) ≤ K := by
+    exact_mod_cast (Finset.card_le_card fun e he =>
+      mem_range.mpr (mem_filter.mp he).2).trans_eq (Finset.card_range K)
   calc ∑ e ∈ range M, (1 : ℝ) / e
       ≤ ∑ e ∈ range M, ((1 : ℝ) / K + (if e < K then 1 else 0)) := Finset.sum_le_sum h1
     _ = M * (1 / K) + ((range M).filter (fun e => e < K)).card := by
@@ -466,28 +385,26 @@ private lemma sum_divisors_inv_le (N X : ℕ) (hN : 0 < N) (hX : 0 < X) :
     rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
     rcases Nat.eq_zero_or_pos e with rfl | he
     · simp
-    · have hc : (A.filter (fun m => e ∣ m)).card ≤ X / (e * N) + 1 := by
-        apply card_le_of_modEq X (e * N) (Nat.mul_pos he hN)
-        · intro m hm
-          obtain ⟨a, b, -⟩ := hmemA m (Finset.mem_filter.mp hm).1
-          exact ⟨a, b⟩
-        · intro m hm m' hm'
+    · have hc' : ((A.filter (fun m => e ∣ m)).card : ℝ) ≤ (X : ℝ) / (e * N) + 1 := by
+        obtain h0 | ⟨m', hm'⟩ := (A.filter (fun m => e ∣ m)).eq_empty_or_nonempty
+        · rw [h0, card_empty, Nat.cast_zero]
+          positivity
+        obtain ⟨hmA', hem'⟩ := Finset.mem_filter.mp hm'
+        have hsub : A.filter (fun m => e ∣ m) ⊆
+            (Ico X (2 * X)).filter (fun m => m ≡ m' [MOD e * N]) := by
+          intro m hm
           obtain ⟨hmA, hem⟩ := Finset.mem_filter.mp hm
-          obtain ⟨hmA', hem'⟩ := Finset.mem_filter.mp hm'
-          obtain ⟨-, -, hmN⟩ := hmemA m hmA
-          obtain ⟨-, -, hmN'⟩ := hmemA m' hmA'
-          have hg : Nat.gcd m N = Nat.gcd 1 N := Nat.ModEq.gcd_eq hmN
-          have hmc : Nat.Coprime m N := hg.trans (Nat.gcd_one_left N)
+          obtain ⟨hXm, hm2X, hmN⟩ := hmemA m hmA
+          have hmc : Nat.Coprime m N := (Nat.ModEq.gcd_eq hmN).trans (Nat.gcd_one_left N)
           have hcop : Nat.Coprime e N := Nat.Coprime.coprime_dvd_left hem hmc
-          have hNm : m ≡ m' [MOD N] := hmN.trans hmN'.symm
           have hem2 : m ≡ m' [MOD e] :=
             (Nat.modEq_zero_iff_dvd.mpr hem).trans (Nat.modEq_zero_iff_dvd.mpr hem').symm
-          exact (Nat.modEq_and_modEq_iff_modEq_mul hcop).mp ⟨hem2, hNm⟩
-      have h3 : ((A.filter (fun m => e ∣ m)).card : ℝ) ≤ ((X / (e * N) : ℕ) : ℝ) + 1 := by
-        exact_mod_cast hc
-      have h4 := Nat.cast_div_le (α := ℝ) (m := X) (n := e * N)
-      push_cast at h4
-      have hc' : ((A.filter (fun m => e ∣ m)).card : ℝ) ≤ (X : ℝ) / (e * N) + 1 := by
+          exact mem_filter.mpr ⟨mem_Ico.mpr ⟨hXm, hm2X⟩, (Nat.modEq_and_modEq_iff_modEq_mul
+            hcop).mp ⟨hem2, hmN.trans (hmemA m' hmA').2.2.symm⟩⟩
+        have h3 := (abs_le.mp (abs_card_filter_modEq_sub_le X m' (Nat.mul_pos he hN))).2
+        have h4 : ((A.filter (fun m => e ∣ m)).card : ℝ) ≤ _ :=
+          Nat.cast_le.mpr (Finset.card_le_card hsub)
+        push_cast at h3
         linarith
       have he' : (0 : ℝ) < e := by exact_mod_cast he
       have he0 : (e : ℝ) ≠ 0 := he'.ne'
@@ -519,7 +436,6 @@ theorem exists_le_card_filter_sigma_le (N : ℕ) (hN : 0 < N) : ∃ X₀ : ℕ, 
   have hN2 : 0 < 34000 * N ^ 2 := by positivity
   have hX0 : 0 < X := by omega
   have hup := sum_divisors_inv_le N X hN hX0
-  have hA2 := card_progression_ge N X hN
   have hH := harmonic_le (2 * X) (256 * N) (by omega)
   set A := (Ico X (2 * X)).filter (fun m => m % N = 1 % N) with hA
   set T := (Ico X (2 * X)).filter
@@ -558,14 +474,13 @@ theorem exists_le_card_filter_sigma_le (N : ℕ) (hN : 0 < N) : ∃ X₀ : ℕ, 
   have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
   have hNr : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hXr : (34000 : ℝ) * N ^ 2 ≤ X := by exact_mod_cast hX
-  have hAr : (X : ℝ) ≤ N * ((A.card : ℝ) + 2) := by exact_mod_cast hA2
   set y : ℝ := (X : ℝ) / N with hy_def
   have hy : (X : ℝ) = N * y := by
     rw [hy_def]
     field_simp
-  have hy1 : y ≤ A.card + 2 := by
-    have h : (N : ℝ) * y ≤ N * ((A.card : ℝ) + 2) := by rw [← hy]; exact hAr
-    exact le_of_mul_le_mul_left h hNpos
+  have hy1 : y ≤ A.card + 1 := by
+    have h : -1 ≤ (A.card : ℝ) - y := (abs_le.mp (abs_card_filter_modEq_sub_le X 1 hN)).1
+    linarith
   have hy2 : 34000 * (N : ℝ) ≤ y := by
     have h : (N : ℝ) * (34000 * N) ≤ N * y := by rw [← hy]; nlinarith
     exact le_of_mul_le_mul_left h hNpos
@@ -732,30 +647,16 @@ private theorem heckeU_heckeV_comm {p t : ℕ} (ht : t ≠ 0) (hpt : p.Coprime t
   · have h1 : ¬ t ∣ p * n := fun h => htn ((Nat.Coprime.dvd_mul_left hpt.symm).mp h)
     simp only [h1, htn, ↓reduceIte]
 
-/-- The coefficients of `V_p (V_t f)`. -/
-private theorem coeff_heckeV_heckeV (p t : ℕ) (f : PowerSeries ℂ) (n : ℕ) :
-    coeff n (heckeV p (heckeV t f)) = if p * t ∣ n then coeff (n / (p * t)) f else 0 := by
-  simp only [coeff_heckeV]
-  by_cases hpn : p ∣ n
-  · simp only [hpn, ↓reduceIte, Nat.div_div_eq_div_mul]
-    by_cases h : p * t ∣ n
-    · simp only [(Nat.dvd_div_iff_mul_dvd hpn).mpr h, h, ↓reduceIte]
-    · have h' : ¬ t ∣ n / p := fun h' => h ((Nat.dvd_div_iff_mul_dvd hpn).mp h')
-      simp only [h', h, ↓reduceIte]
-  · have h' : ¬ p * t ∣ n := fun h => hpn (dvd_trans (dvd_mul_right p t) h)
-    simp only [hpn, h', ↓reduceIte]
-
-/-- `V_p` and `V_t` commute. -/
-private theorem heckeV_heckeV_comm (p t : ℕ) (f : PowerSeries ℂ) :
-    heckeV p (heckeV t f) = heckeV t (heckeV p f) := by
-  ext n
-  rw [coeff_heckeV_heckeV, coeff_heckeV_heckeV, mul_comm p t]
-
 /-- For `t ≠ 0`, Mathlib's substitution `X ↦ X ^ t` is `V_t`. -/
 private theorem expand_eq_heckeV {t : ℕ} (ht : t ≠ 0) (f : PowerSeries ℂ) :
     expand t ht f = heckeV t f := by
   ext n
   rw [coeff_expand, coeff_heckeV]
+
+/-- `V_p` and `V_t` commute, for `p ≠ 0` and `t ≠ 0`. -/
+private theorem heckeV_heckeV_comm {p t : ℕ} (hp : p ≠ 0) (ht : t ≠ 0) (f : PowerSeries ℂ) :
+    heckeV p (heckeV t f) = heckeV t (heckeV p f) := by
+  simp only [← expand_eq_heckeV hp, ← expand_eq_heckeV ht, ← expand_mul, mul_comm p t]
 
 /-- The weight-two Hecke operator `U_p + c p V_p` on power series. -/
 private def heckeOp (c : ℂ) (p : ℕ) : PowerSeries ℂ →ₗ[ℂ] PowerSeries ℂ :=
@@ -765,10 +666,10 @@ private theorem heckeOp_apply (c : ℂ) (p : ℕ) (f : PowerSeries ℂ) :
     heckeOp c p f = heckeU p f + (c * p) • heckeV p f :=
   rfl
 
-/-- `U_p + c p V_p` commutes with `V_t` when `p` and `t` are coprime and `t ≠ 0`. -/
-private theorem heckeOp_heckeV (c : ℂ) {p t : ℕ} (ht : t ≠ 0) (hpt : p.Coprime t)
+/-- `U_p + c p V_p` commutes with `V_t` when `p` and `t` are coprime, `p ≠ 0` and `t ≠ 0`. -/
+private theorem heckeOp_heckeV (c : ℂ) {p t : ℕ} (hp : p ≠ 0) (ht : t ≠ 0) (hpt : p.Coprime t)
     (f : PowerSeries ℂ) : heckeOp c p (heckeV t f) = heckeV t (heckeOp c p f) := by
-  rw [heckeOp_apply, heckeOp_apply, heckeU_heckeV_comm ht hpt, heckeV_heckeV_comm, map_add,
+  rw [heckeOp_apply, heckeOp_apply, heckeU_heckeV_comm ht hpt, heckeV_heckeV_comm hp ht, map_add,
     map_smul]
 
 /-- `∑ σ₁^{ψ,φ}(n) qⁿ` is an eigenvector of `U_p + ψ(p) φ(p) p V_p` with eigenvalue
@@ -797,12 +698,8 @@ private theorem msSum_nonneg (f : PowerSeries ℂ) (M : ℕ) : 0 ≤ msSum f M :
 
 /-- `‖x + y‖ ^ 2 ≤ 2 ‖x‖ ^ 2 + 2 ‖y‖ ^ 2`. -/
 private theorem norm_add_sq_le_two (x y : ℂ) : ‖x + y‖ ^ 2 ≤ 2 * ‖x‖ ^ 2 + 2 * ‖y‖ ^ 2 := by
-  have h := norm_add_le x y
-  have hx := norm_nonneg x
-  have hy := norm_nonneg y
-  have hxy := norm_nonneg (x + y)
-  have h2 : ‖x + y‖ ^ 2 ≤ (‖x‖ + ‖y‖) ^ 2 := pow_le_pow_left₀ hxy h 2
-  nlinarith [sq_nonneg (‖x‖ - ‖y‖)]
+  have h := pow_le_pow_left₀ (norm_nonneg _) (norm_add_le x y) 2
+  linarith [add_sq_le (a := ‖x‖) (b := ‖y‖)]
 
 private theorem isBigO_msSum_add {f g : PowerSeries ℂ}
     (hf : msSum f =O[Filter.atTop] fun M : ℕ => (M : ℝ) ^ 2)
@@ -838,23 +735,29 @@ private def meanSquareTwo : Submodule ℂ (PowerSeries ℂ) where
     rw [msSum_smul]
     exact Asymptotics.IsBigO.const_mul_left hf _
 
+/-- Let `a_n` be the coefficients of `f`, and let `e` be injective on the finite set `s` with
+`e n < M` for `n ∈ s`. Then `∑_{n ∈ s} ‖a_{e n}‖ ^ 2 ≤ ∑_{n < M} ‖a_n‖ ^ 2`. -/
+private theorem sum_comp_le_msSum (f : PowerSeries ℂ) {s : Finset ℕ} {e : ℕ → ℕ} {M : ℕ}
+    (he : Set.InjOn e s) (hM : ∀ n ∈ s, e n < M) : ∑ n ∈ s, ‖coeff (e n) f‖ ^ 2 ≤ msSum f M :=
+  sum_le_sum_of_injOn e he (image_subset_iff.mpr fun n hn => mem_range.mpr (hM n hn))
+    (fun _ _ => le_rfl) fun _ _ _ => by positivity
+
+/-- If `msSum g M ≤ F M` for all `M` and `F` is `O(M ^ 2)`, then `g` lies in `meanSquareTwo`. -/
+private theorem mem_meanSquareTwo_of_le {g : PowerSeries ℂ} {F : ℕ → ℝ}
+    (hle : ∀ M, msSum g M ≤ F M) (hF : F =O[Filter.atTop] fun M : ℕ => (M : ℝ) ^ 2) :
+    g ∈ meanSquareTwo :=
+  (Asymptotics.IsBigO.of_norm_le fun M =>
+    (Real.norm_of_nonneg (msSum_nonneg g M)).trans_le (hle M)).trans hF
+
 /-- `meanSquareTwo` is stable under `U_p` for `p ≠ 0`. -/
 private theorem heckeU_mem {p : ℕ} (hp : p ≠ 0) {f : PowerSeries ℂ} (hf : f ∈ meanSquareTwo) :
     heckeU p f ∈ meanSquareTwo := by
   have hf' : msSum f =O[Filter.atTop] fun M : ℕ => (M : ℝ) ^ 2 := hf
   have hp' : 0 < p := Nat.pos_of_ne_zero hp
-  have hle : ∀ M : ℕ, msSum (heckeU p f) M ≤ msSum f (p * M) := by
-    intro M
-    have hinj : Set.InjOn (fun n => p * n) (range M : Set ℕ) := fun x _ y _ hxy =>
-      Nat.eq_of_mul_eq_mul_left hp' hxy
-    have hsub : (range M).image (fun n => p * n) ⊆ range (p * M) := by
-      intro x hx
-      obtain ⟨n, hn, rfl⟩ := mem_image.mp hx
-      exact mem_range.mpr (Nat.mul_lt_mul_of_pos_left (mem_range.mp hn) hp')
-    calc msSum (heckeU p f) M = ∑ x ∈ (range M).image (fun n => p * n), ‖coeff x f‖ ^ 2 := by
-          rw [sum_image (f := fun x => ‖coeff x f‖ ^ 2) hinj]
-          simp only [msSum, coeff_heckeU]
-      _ ≤ msSum f (p * M) := sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity
+  have hle : ∀ M : ℕ, msSum (heckeU p f) M ≤ msSum f (p * M) := fun M => by
+    simp only [msSum, coeff_heckeU]
+    exact sum_comp_le_msSum f (fun x _ y _ hxy => Nat.eq_of_mul_eq_mul_left hp' hxy) fun n hn =>
+      Nat.mul_lt_mul_of_pos_left (mem_range.mp hn) hp'
   have htend : Filter.Tendsto (fun M : ℕ => p * M) Filter.atTop Filter.atTop :=
     Filter.tendsto_atTop_mono (fun M => Nat.le_mul_of_pos_left M hp') Filter.tendsto_id
   have h1 : (fun M : ℕ => msSum f (p * M)) =O[Filter.atTop]
@@ -862,44 +765,22 @@ private theorem heckeU_mem {p : ℕ} (hp : p ≠ 0) {f : PowerSeries ℂ} (hf : 
     hf'.comp_tendsto htend
   have h2 : (fun M : ℕ => ((p * M : ℕ) : ℝ) ^ 2) =O[Filter.atTop]
       fun M : ℕ => (M : ℝ) ^ 2 := by
-    refine Asymptotics.IsBigO.of_bound ((p : ℝ) ^ 2) (Filter.Eventually.of_forall fun M => ?_)
-    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-    exact le_of_eq (by push_cast; ring)
-  change msSum (heckeU p f) =O[Filter.atTop] _
-  refine Asymptotics.IsBigO.trans ?_ (h1.trans h2)
-  refine Asymptotics.IsBigO.of_bound 1 (Filter.Eventually.of_forall fun M => ?_)
-  rw [one_mul, Real.norm_of_nonneg (msSum_nonneg _ _), Real.norm_of_nonneg (msSum_nonneg _ _)]
-  exact hle M
+    simpa only [Nat.cast_mul, mul_pow] using Asymptotics.isBigO_const_mul_self ((p : ℝ) ^ 2) _ _
+  exact mem_meanSquareTwo_of_le hle (h1.trans h2)
 
 /-- `meanSquareTwo` is stable under `V_p`. -/
 private theorem heckeV_mem (p : ℕ) {f : PowerSeries ℂ} (hf : f ∈ meanSquareTwo) :
     heckeV p f ∈ meanSquareTwo := by
-  have hf' : msSum f =O[Filter.atTop] fun M : ℕ => (M : ℝ) ^ 2 := hf
-  have hle : ∀ M : ℕ, msSum (heckeV p f) M ≤ msSum f M := by
-    intro M
-    have h1 : msSum (heckeV p f) M =
-        ∑ n ∈ (range M).filter (fun n => p ∣ n), ‖coeff (n / p) f‖ ^ 2 := by
-      rw [msSum, sum_filter]
-      refine sum_congr rfl fun n _ => ?_
-      by_cases h : p ∣ n <;> simp [coeff_heckeV, h]
-    have hinj : Set.InjOn (fun n => n / p) ((range M).filter (fun n => p ∣ n) : Set ℕ) := by
-      intro x hx y hy hxy
-      have hx' := (mem_filter.mp hx).2
-      have hy' := (mem_filter.mp hy).2
-      simp only at hxy
-      rw [← Nat.div_mul_cancel hx', ← Nat.div_mul_cancel hy', hxy]
-    have hsub : ((range M).filter (fun n => p ∣ n)).image (fun n => n / p) ⊆ range M := by
-      intro x hx
-      obtain ⟨n, hn, rfl⟩ := mem_image.mp hx
-      exact mem_range.mpr
-        (lt_of_le_of_lt (Nat.div_le_self n p) (mem_range.mp (mem_filter.mp hn).1))
-    rw [h1, ← sum_image (f := fun x => ‖coeff x f‖ ^ 2) hinj]
-    exact sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity
-  change msSum (heckeV p f) =O[Filter.atTop] _
-  refine Asymptotics.IsBigO.trans ?_ hf'
-  refine Asymptotics.IsBigO.of_bound 1 (Filter.Eventually.of_forall fun M => ?_)
-  rw [one_mul, Real.norm_of_nonneg (msSum_nonneg _ _), Real.norm_of_nonneg (msSum_nonneg _ _)]
-  exact hle M
+  refine mem_meanSquareTwo_of_le (fun M => ?_) hf
+  have h1 : msSum (heckeV p f) M =
+      ∑ n ∈ (range M).filter (fun n => p ∣ n), ‖coeff (n / p) f‖ ^ 2 := by
+    rw [msSum, sum_filter]
+    refine sum_congr rfl fun n _ => ?_
+    by_cases h : p ∣ n <;> simp [coeff_heckeV, h]
+  rw [h1]
+  refine sum_comp_le_msSum f (fun x hx y hy hxy => ?_) fun n hn =>
+    (Nat.div_le_self n p).trans_lt (mem_range.mp (mem_filter.mp hn).1)
+  exact (Nat.div_left_inj (mem_filter.mp hx).2 (mem_filter.mp hy).2).mp hxy
 
 /-- `meanSquareTwo` is stable under `U_p + c p V_p` for `p ≠ 0`. -/
 private theorem heckeOp_mem (c : ℂ) {p : ℕ} (hp : p ≠ 0) {f : PowerSeries ℂ}
@@ -1010,17 +891,9 @@ private theorem coeff_eq_zero_of_mem_meanSquareTwo {N u v : ℕ} [NeZero N]
     ArithmeticFunction.exists_le_card_filter_sigma_le N (Nat.pos_of_ne_zero hN0)
   set κ : ℝ := ‖c s₀‖ ^ 2 with hκ
   have hκpos : 0 < κ := by positivity
-  set B : ℝ := 2048 * N * C * (s₀ : ℝ) ^ 2 / κ with hB
-  set X : ℕ := max (max X₀ M₀) (max 1 (⌈B⌉₊ + 1)) with hXdef
-  have hX₀X : X₀ ≤ X := le_trans (le_max_left _ _) (le_max_left _ _)
-  have hM₀X : M₀ ≤ X := le_trans (le_max_right _ _) (le_max_left _ _)
-  have hX1 : 1 ≤ X := le_trans (le_max_left _ _) (le_max_right _ _)
-  have hXB : B < (X : ℝ) := by
-    have h1 : B ≤ (⌈B⌉₊ : ℝ) := Nat.le_ceil B
-    have h2 : (⌈B⌉₊ : ℝ) + 1 ≤ (X : ℝ) := by
-      have : ⌈B⌉₊ + 1 ≤ X := le_trans (le_max_right _ _) (le_max_right _ _)
-      exact_mod_cast this
-    linarith
+  obtain ⟨n, hn⟩ := exists_nat_gt (2048 * N * C * (s₀ : ℝ) ^ 2 / κ)
+  obtain ⟨X, hX₀X, hM₀X, hX1, hnX⟩ : ∃ X, X₀ ≤ X ∧ M₀ ≤ X ∧ 1 ≤ X ∧ n ≤ X :=
+    ⟨X₀ + M₀ + 1 + n, by omega, by omega, by omega, by omega⟩
   set A := (Ico X (2 * X)).filter
     (fun m => m % N = 1 % N ∧ 8 * ArithmeticFunction.sigma 1 m ≤ 15 * m) with hA
   have hcard : (X : ℝ) ≤ 8 * N * A.card := by exact_mod_cast hX₀ X hX₀X
@@ -1041,24 +914,13 @@ private theorem coeff_eq_zero_of_mem_meanSquareTwo {N u v : ℕ} [NeZero N]
     have := pow_le_pow_left₀ hX8 hfm 2
     exact mul_le_mul_of_nonneg_left this hκpos.le
   -- the image of `A` under `m ↦ s₀ m` lies in `[0, 2 s₀ X)`
-  have hinj : Set.InjOn (fun m => s₀ * m) (A : Set ℕ) := fun x _ y _ hxy =>
-    Nat.eq_of_mul_eq_mul_left hs₀pos hxy
-  have hsub : A.image (fun m => s₀ * m) ⊆ range (2 * s₀ * X) := by
-    intro n hn
-    obtain ⟨m, hm, rfl⟩ := mem_image.mp hn
-    obtain ⟨hmI, -⟩ := mem_filter.mp hm
-    obtain ⟨-, hm2X⟩ := mem_Ico.mp hmI
-    refine mem_range.mpr ?_
-    calc s₀ * m < s₀ * (2 * X) := Nat.mul_lt_mul_of_pos_left hm2X hs₀pos
-      _ = 2 * s₀ * X := by ring
   have hlower : (A.card : ℝ) * (κ * ((X : ℝ) / 8) ^ 2) ≤ msSum F (2 * s₀ * X) := by
-    calc (A.card : ℝ) * (κ * ((X : ℝ) / 8) ^ 2) = ∑ m ∈ A, κ * ((X : ℝ) / 8) ^ 2 := by
-          rw [sum_const, nsmul_eq_mul]
-      _ ≤ ∑ m ∈ A, ‖coeff (s₀ * m) F‖ ^ 2 := sum_le_sum hterm
-      _ = ∑ n ∈ A.image (fun m => s₀ * m), ‖coeff n F‖ ^ 2 :=
-          (sum_image (f := fun n => ‖coeff n F‖ ^ 2) hinj).symm
-      _ ≤ msSum F (2 * s₀ * X) :=
-          sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity
+    rw [← nsmul_eq_mul, ← sum_const]
+    refine (sum_le_sum hterm).trans (sum_comp_le_msSum F
+      (fun x _ y _ hxy => Nat.eq_of_mul_eq_mul_left hs₀pos hxy) fun m hm => ?_)
+    calc s₀ * m < s₀ * (2 * X) :=
+          Nat.mul_lt_mul_of_pos_left (mem_Ico.mp (mem_filter.mp hm).1).2 hs₀pos
+      _ = 2 * s₀ * X := by ring
   have hupper : msSum F (2 * s₀ * X) ≤ C * ((2 * s₀ * X : ℕ) : ℝ) ^ 2 := by
     have hle : M₀ ≤ 2 * s₀ * X :=
       le_trans hM₀X (Nat.le_mul_of_pos_left X (Nat.mul_pos two_pos hs₀pos))
@@ -1084,11 +946,7 @@ private theorem coeff_eq_zero_of_mem_meanSquareTwo {N u v : ℕ} [NeZero N]
     have : κ * (X : ℝ) * (X : ℝ) ^ 2 ≤ 2048 * N * C * (s₀ : ℝ) ^ 2 * (X : ℝ) ^ 2 := by
       nlinarith
     exact le_of_mul_le_mul_right this hX2
-  have hBX : B * κ = 2048 * N * C * (s₀ : ℝ) ^ 2 := by
-    rw [hB]
-    field_simp
-  have : (X : ℝ) * κ ≤ B * κ := by rw [hBX]; linarith
-  have := le_of_mul_le_mul_right this hκpos
+  have := (div_lt_iff₀ hκpos).mp (hn.trans_le (Nat.cast_le.mpr hnX))
   linarith
 
 /-! ### The triples `(ψ, φ, t)` and the main results -/
@@ -1170,32 +1028,8 @@ private theorem heckeOp_seriesV (T : CharacterTriple N χ) {p : ℕ} (hp : p.Pri
     (hpN : p.Coprime N) : heckeOp (χ (p : ZMod N)) p (seriesV T) = eig T p • seriesV T := by
   have hpt : p.Coprime T.t := Nat.Coprime.coprime_dvd_right T.t_dvd hpN
   rw [seriesV, ← DirichletCharacter.mul_apply_of_changeLevel_mul T.ψ T.φ T.u_dvd T.v_dvd
-    T.changeLevel_mul_changeLevel hpN, heckeOp_heckeV _ T.t_ne_zero hpt,
+    T.changeLevel_mul_changeLevel hpN, heckeOp_heckeV _ hp.ne_zero T.t_ne_zero hpt,
     heckeOp_mk_sigmaChar _ _ hp, map_smul, eig]
-
-private theorem filter_eq_singleton_of_injOn {ι : Type*} {s : Finset ι}
-    {τ : ι → ℕ} (hτ : Set.InjOn τ s) {k : ι} (hk : k ∈ s) :
-    s.filter (fun k' => τ k' = τ k) = {k} := by
-  ext k'
-  simp only [mem_filter, mem_singleton]
-  constructor
-  · rintro ⟨hk', h⟩
-    exact hτ hk' hk h
-  · rintro rfl
-    exact ⟨hk, rfl⟩
-
-private theorem sum_reindex {ι : Type*} (s : Finset ι) (τ : ι → ℕ)
-    (hτ : Set.InjOn τ s) (D : ℕ → PowerSeries ℂ) (e : ι → PowerSeries ℂ)
-    (he : ∀ k ∈ s, e k = D (τ k)) (g : ι → ℂ) :
-    ∑ k ∈ s, g k • e k = ∑ t ∈ s.image τ, (∑ k ∈ s.filter (fun k' => τ k' = t), g k) • D t := by
-  rw [sum_image hτ]
-  refine sum_congr rfl fun k hk => ?_
-  rw [filter_eq_singleton_of_injOn hτ hk, sum_singleton, he k hk]
-
-private theorem sum_filter_eq_of_injOn {ι : Type*} {s : Finset ι} {τ : ι → ℕ}
-    (hτ : Set.InjOn τ s) (g : ι → ℂ) {k : ι} (hk : k ∈ s) :
-    ∑ k' ∈ s.filter (fun k' => τ k' = τ k), g k' = g k := by
-  rw [filter_eq_singleton_of_injOn hτ hk, sum_singleton]
 
 /-- **One system of eigenvalues**: a combination in `meanSquareTwo` of the series of triples with
 the same eigenvalues at the primes `p ∤ N` is the trivial combination. -/
@@ -1225,15 +1059,17 @@ private theorem block [NeZero N] (s : Finset (CharacterTriple N χ))
     obtain ⟨h1', h2', h3', h4'⟩ := hsame k' hk'
     exact CharacterTriple.ext_of_heq (h1.trans h1'.symm) (h2.trans h2'.symm) hkk
       (h3.trans h3'.symm) (h4.trans h4'.symm)
-  have hre := sum_reindex s CharacterTriple.t hinj
-    (fun t => heckeV t (mk (sigmaChar 1 i₀.ψ i₀.φ))) seriesV he g
-  rw [hre] at h
+  have : Nonempty (CharacterTriple N χ) := ⟨i₀⟩
+  have hinv := hinj.leftInvOn_invFunOn
+  have h' : ∑ t ∈ s.image CharacterTriple.t, g (Function.invFunOn CharacterTriple.t s t) •
+      heckeV t (mk (sigmaChar 1 i₀.ψ i₀.φ)) ∈ meanSquareTwo := by
+    rwa [sum_image hinj, sum_congr rfl fun k hk => by rw [hinv hk, ← he k hk]]
   have hzero := coeff_eq_zero_of_mem_meanSquareTwo i₀.ψ i₀.φ i₀.v_dvd (s.image CharacterTriple.t)
     (fun t ht => by
       obtain ⟨k, -, rfl⟩ := mem_image.mp ht
-      exact k.t_dvd) _ h
+      exact k.t_dvd) _ h'
   intro k hk
-  rw [← sum_filter_eq_of_injOn hinj g hk]
+  rw [← hinv hk]
   exact hzero _ (mem_image_of_mem _ hk)
 
 /-- A combination in `meanSquareTwo` of the series of the triples is the trivial combination. -/
