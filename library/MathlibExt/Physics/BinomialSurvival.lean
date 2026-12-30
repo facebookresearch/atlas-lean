@@ -140,50 +140,29 @@ private theorem countLaw {Ω : Type*} [MeasurableSpace Ω]
     (k : ℕ) (hk : 0 < μ {ω | (F ω).card = k}) :
     HasLaw g (binomial k q) (cond μ {ω | (F ω).card = k}) := by
   classical
-  let C := {ω | (F ω).card = k}
-  have hC : MeasurableSet C :=
-    ((Measurable.of_discrete : Measurable (fun A : Finset (Fin n) => A.card)).comp hF)
-      (measurableSet_singleton k)
-  let ν := cond μ C
-  have := cond_isProbabilityMeasure (μ := μ) hk.ne'
-  have htotal := sum_meas_smul_cond_fiber hF ν
+  let K : Set (Finset (Fin n)) := {A | A.card = k}
+  have hC : MeasurableSet (F ⁻¹' K) := hF .of_discrete
+  let ν := cond μ (F ⁻¹' K)
+  have : IsProbabilityMeasure ν := cond_isProbabilityMeasure hk.ne'
   have hterm (A : Finset (Fin n)) :
-      ν (F ⁻¹' {A}) • (cond ν (F ⁻¹' {A})).map g =
-        ν (F ⁻¹' {A}) • binomial k q := by
+      (ν (F ⁻¹' {A}) • cond ν (F ⁻¹' {A})).map g = ν (F ⁻¹' {A}) • binomial k q := by
+    rw [Measure.map_smul _ hg.aemeasurable]
     by_cases h0 : ν (F ⁻¹' {A}) = 0
     · simp only [h0, zero_smul]
-    have hAk : A.card = k := by
-      by_contra hAk
-      have heq : C ∩ (F ⁻¹' {A}) = ∅ := by
-        ext ω
-        simp only [mem_inter_iff, mem_preimage, mem_singleton_iff, mem_empty_iff_false,
-          iff_false, not_and]
-        intro hω hFA
-        exact hAk (hFA ▸ hω)
-      exact h0 (by rw [cond_apply hC, heq]; simp)
-    have hA : μ (F ⁻¹' {A}) ≠ 0 := fun h => h0 (cond_absolutelyContinuous h)
-    have heq : C ∩ (F ⁻¹' {A}) = F ⁻¹' {A} := by
-      apply inter_eq_right.2
-      intro ω hω
-      change (F ω).card = k
-      simpa only [mem_preimage, mem_singleton_iff] using hω ▸ hAk
-    have hc : cond ν (F ⁻¹' {A}) = cond μ (F ⁻¹' {A}) := by
-      rw [cond_cond_eq_cond_inter hC (hF (measurableSet_singleton A)) μ, heq]
-    rw [hc, (hL A hA).map_eq, hAk]
+    have hAk : A ∈ K := by
+      by_contra h
+      exact h0 (by rw [cond_apply hC, ← preimage_inter, inter_singleton_of_notMem h]; simp)
+    rw [cond_cond_eq_cond_inter hC (hF (measurableSet_singleton A)) μ, ← preimage_inter,
+      inter_singleton_of_mem hAk, (hL A fun h => h0 (cond_absolutelyContinuous h)).map_eq,
+      show A.card = k from hAk]
   have hw : ∑ A : Finset (Fin n), ν (F ⁻¹' {A}) = 1 := by
     simpa only [Finset.coe_univ, preimage_univ, measure_univ] using
       (sum_measure_preimage_singleton (μ := ν) Finset.univ
         (fun A _ => hF (measurableSet_singleton A)))
   refine ⟨hg.aemeasurable, ?_⟩
-  calc
-    ν.map g = (∑ A : Finset (Fin n), ν (F ⁻¹' {A}) • cond ν (F ⁻¹' {A})).map g :=
-      congrArg (fun m : Measure Ω => m.map g) htotal.symm
-    _ = ∑ A : Finset (Fin n), ν (F ⁻¹' {A}) • (cond ν (F ⁻¹' {A})).map g := by
-      rw [Measure.map_finset_sum hg.aemeasurable]
-      exact Finset.sum_congr rfl fun A _ => Measure.map_smul _ hg.aemeasurable
-    _ = ∑ A : Finset (Fin n), ν (F ⁻¹' {A}) • binomial k q :=
-      Finset.sum_congr rfl fun A _ => hterm A
-    _ = binomial k q := by rw [← Finset.sum_smul, hw, one_smul]
+  change ν.map g = _
+  rw [← sum_meas_smul_cond_fiber hF ν, Measure.map_finset_sum hg.aemeasurable,
+    Finset.sum_congr rfl fun A _ => hterm A, ← Finset.sum_smul, hw, one_smul]
 
 /-- Let `N₀ ≥ 1` atoms have measurable, mutually independent exponential lifetimes of rate
 `rate > 0` on a measure space (their independence makes it a probability space), and let `S(t)`
@@ -339,27 +318,10 @@ public theorem binomial_survival {Ω : Type*} [MeasurableSpace Ω]
       have hCF (A : Finset (Fin N₀)) :
           (⋂ i, T i ⁻¹' (if i ∈ A then Ioi s else Iic s)) = F ⁻¹' {A} := by
         ext ω
-        simp only [mem_iInter, mem_preimage, mem_singleton_iff]
-        rw [Finset.ext_iff]
-        constructor
-        · intro h i
-          by_cases hi : i ∈ A
-          · have hu := h i
-            rw [ite_eq_left hi] at hu
-            simpa only [F, Finset.mem_filter, Finset.mem_univ, true_and, hi,
-              mem_Ioi, iff_true] using hu
-          · have hu := h i
-            rw [ite_eq_right hi] at hu
-            simpa only [F, Finset.mem_filter, Finset.mem_univ, true_and, hi,
-              mem_Iic, iff_false, not_lt] using hu
-        · intro h i
-          by_cases hi : i ∈ A
-          · have hiF := (h i).2 hi
-            simpa only [F, Finset.mem_filter, Finset.mem_univ, true_and,
-              ite_eq_left hi, mem_Ioi] using hiF
-          · have hiF : ¬ i ∈ F ω := fun hω => hi ((h i).1 hω)
-            simpa only [F, Finset.mem_filter, Finset.mem_univ, true_and,
-              ite_eq_right hi, mem_Iic, not_lt] using hiF
+        simp only [mem_iInter, mem_preimage, mem_singleton_iff, Finset.ext_iff, F,
+          Finset.mem_filter, Finset.mem_univ, true_and]
+        refine forall_congr' fun i => ?_
+        by_cases hi : i ∈ A <;> simp [hi]
       have hF : Measurable F := measurable_to_countable' fun A => by
         rw [← hCF A]
         exact .iInter fun i => (hMeas i) (by
@@ -380,25 +342,16 @@ public theorem binomial_survival {Ω : Type*} [MeasurableSpace Ω]
         (hlaw t (hs.trans hst)).integrable_fun_comp (integrable_binomial fun n => (n : ℝ))
       have hce := condExp_ae_eq_integral_condDistrib (hmeas s) (hmeas t).aemeasurable
         (Measurable.of_discrete : Measurable (Nat.cast : ℕ → ℝ)).stronglyMeasurable hint
-      have hpos : ∀ᵐ ω ∂μ, μ {ω' | survivingAtoms T s ω' = survivingAtoms T s ω} ≠ 0 := by
-        have hall (k : ℕ) : ∀ᵐ ω ∂μ, survivingAtoms T s ω = k →
-            μ {ω' | survivingAtoms T s ω' = k} ≠ 0 := by
-          by_cases hk : μ {ω' | survivingAtoms T s ω' = k} = 0
-          · have hn : ∀ᵐ ω ∂μ, survivingAtoms T s ω ≠ k := by
-              simpa only [ae_iff, not_not] using hk
-            filter_upwards [hn] with ω hω heq
-            exact (hω heq).elim
-          · exact Filter.Eventually.of_forall fun _ _ => hk
-        filter_upwards [ae_all_iff.2 hall] with ω hω
-        exact hω (survivingAtoms T s ω) rfl
+      have hpos : ∀ᵐ ω ∂μ, μ.map (survivingAtoms T s) {survivingAtoms T s ω} ≠ 0 :=
+        ae_of_ae_map (hmeas s).aemeasurable (ae_iff_of_countable.2 fun _ h => h)
       filter_upwards [hce, hpos] with ω hω hωpos
-      obtain ⟨hq, hL⟩ := hclaw (survivingAtoms T s ω) (pos_iff_ne_zero.2 hωpos)
+      obtain ⟨hq, hL⟩ := hclaw (survivingAtoms T s ω) (pos_iff_ne_zero.2 (by
+        rwa [Measure.map_apply (hmeas s) (measurableSet_singleton _)] at hωpos))
       have hcd : condDistrib (survivingAtoms T t) (survivingAtoms T s) μ
           (survivingAtoms T s ω) = binomial (survivingAtoms T s ω) ⟨_, hq⟩ := by
         ext A hA
-        rw [condDistrib_apply_of_ne_zero (hmeas s) (hmeas t) _ (by
-          rwa [Measure.map_apply (hmeas s) (measurableSet_singleton _)])]
-        rw [← hL.map_eq, Measure.map_apply (hmeas t) hA,
+        rw [condDistrib_apply_of_ne_zero (hmeas s) (hmeas t) _ hωpos,
+          ← hL.map_eq, Measure.map_apply (hmeas t) hA,
           cond_apply (show MeasurableSet {ω' | survivingAtoms T s ω' =
             survivingAtoms T s ω} from (hmeas s) (measurableSet_singleton _)),
           Measure.map_apply (hmeas s) (measurableSet_singleton _),
