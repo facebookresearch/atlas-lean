@@ -17,7 +17,6 @@ import Mathlib.LinearAlgebra.Eigenspace.Matrix
 public import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.Convex.Topology
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
-import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -107,19 +106,14 @@ private lemma opt_ip (D : H d) : inner ℝ (HermitianMat.projLE 0 D) D = D⁺.tr
   nth_rw 2 [← D.cfc_id]
   rw [← HermitianMat.mat_cfc_mul_apply]; congr 2; funext x; split <;> simp_all
 
-private lemma trEigen (ρ τ : MState d) :
-    TrDistance ρ τ = (1/2 : ℝ)*∑ i, |(ρ.M-τ.M).H.eigenvalues i| := by
-  unfold TrDistance
-  rw [Matrix.traceNorm_Hermitian_eq_sum_abs_eigenvalues (ρ.Hermitian.sub τ.Hermitian)]
-  rfl
-
 private lemma helstrom (ρ τ : MState d) :
     IsGreatest (Set.range (equalPriorSuccess ρ τ)) ((1+TrDistance ρ τ)/2) := by
   let D := ρ.M - τ.M
   have hT : D.trace = 0 := by simp [D, HermitianMat.trace_sub]
   have hpos : D⁺.trace = TrDistance ρ τ := by
-    rw [trEigen ρ τ]; change _ = (1/2 : ℝ)*∑ i, |D.H.eigenvalues i|
-    rw [HermitianMat.posPart_eq_cfc_max, HermitianMat.trace_cfc_eq]
+    rw [TrDistance, show (ρ.m - τ.m).traceNorm = ∑ i, |D.H.eigenvalues i| from
+      Matrix.traceNorm_Hermitian_eq_sum_abs_eigenvalues D.H,
+      HermitianMat.posPart_eq_cfc_max, HermitianMat.trace_cfc_eq]
     have e : ∀ i, max (D.H.eigenvalues i) 0 = (|D.H.eigenvalues i|+ D.H.eigenvalues i)/2 := by
       intro i; cases le_total 0 (D.H.eigenvalues i) <;> simp_all [abs_of_nonneg, abs_of_nonpos]
     simp_rw [e]; rw [← Finset.sum_div, Finset.sum_add_distrib, D.sum_eigenvalues_eq_trace, hT]; ring
@@ -143,55 +137,35 @@ private lemma compress (ψ : Ket d) (A : M d) :
 private lemma trpure (ψ φ : Ket d) :
     TrDistance (MState.pure ψ) (MState.pure φ) =
       √(1 - inner ℝ (MState.pure ψ).M (MState.pure φ).M) := by
-  let P := MState.pure ψ; let Q := MState.pure φ; let D := P.M - Q.M; let s := inner ℝ P.M Q.M
+  let P := MState.pure ψ; let Q := MState.pure φ; let D := P.m - Q.m
+  let s := inner ℝ P.M Q.M; let t := √(1 - s)
   have hs : s ≤ 1 := by simpa [s] using HermitianMat.inner_le_mul_trace P.nonneg Q.nonneg
+  have ht : (t : ℂ) ^ 2 = 1 - s := mod_cast Real.sq_sqrt (sub_nonneg.mpr hs)
   have hPQ : (P.m * Q.m).trace = (s : ℂ) := (HermitianMat.inner_eq_trace_rc P.M Q.M).symm
   have hQP : (Q.m * P.m).trace = (s : ℂ) := (Matrix.trace_mul_comm ..).trans hPQ
   have hP : P.m * P.m = P.m := MState.pure_mul_self _
   have hQ : Q.m * Q.m = Q.m := MState.pure_mul_self _
-  have hpqp : P.m * Q.m * P.m = (s : ℂ) • P.m := by rw [← hPQ]; exact compress _ _
-  have hqpq : Q.m * P.m * Q.m = (s : ℂ) • Q.m := by rw [← hQP]; exact compress _ _
-  -- For rank-one inputs the only possible nonzero eigenvalues of the difference are ±t.
-  have h3 : D^(3 : ℕ) = (1-s) • D := by
-    apply Subtype.ext
-    change (D^(3 : ℕ)).mat = ((1-s) • D).mat
-    rw [HermitianMat.mat_pow, HermitianMat.mat_smul]
-    change (P.m-Q.m)^3 = (1-s) • (P.m-Q.m)
-    calc
-      _ = P.m*P.m*P.m - P.m*P.m*Q.m - P.m*Q.m*P.m + P.m*(Q.m*Q.m) -
-          Q.m*(P.m*P.m) + Q.m*P.m*Q.m + Q.m*Q.m*P.m - Q.m*Q.m*Q.m := by noncomm_ring
-      _ = _ := by rw [hpqp, hqpq]; simp_rw [hP, hQ]; ext i j; simp [Matrix.smul_apply,
-        Complex.real_smul]; ring
-  have h2 : (D^(2 : ℕ)).trace = 2*(1-s) := by
-    rw [HermitianMat.trace_eq_re_trace, HermitianMat.mat_pow]; change ((P.m-Q.m)^2).trace.re = _
-    rw [sq, sub_mul, mul_sub, mul_sub, hP, hQ]
-    simp only [Matrix.trace_sub, hPQ, hQP, P.tr', Q.tr']
-    simp
-    ring
-  have ev (i : d) : (D.H.eigenvalues i)^3 = (1-s)*D.H.eigenvalues i := by
-    rw [← HermitianMat.cfc_pow, ← HermitianMat.cfc_const_mul_id] at h3
-    apply ((D.cfc_eq_cfc_iff_eqOn _ _).mp h3)
-    rw [D.H.spectrum_real_eq_range_eigenvalues]
-    exact Set.mem_range_self _
-  let t := √(1-s)
-  have ht : t^2 = 1-s := Real.sq_sqrt (by linarith)
-  have hval (i : d) : |D.H.eigenvalues i| * t = (D.H.eigenvalues i)^2 := by
-    have h := ev i; rw [← ht] at h; by_cases hz : D.H.eigenvalues i = 0
-    · simp [hz]
-    · have hh : (D.H.eigenvalues i)^2 = t^2 := by apply (mul_right_cancel₀ hz); nlinarith only [h]
-      have he := abs_eq_abs.mpr (sq_eq_sq_iff_eq_or_eq_neg.mp hh)
-      rw [abs_of_nonneg (show 0 ≤ t from Real.sqrt_nonneg _)] at he
-      rw [he, hh, sq]
-  rw [trEigen (MState.pure ψ) (MState.pure φ)]; change (1/2 : ℝ)*∑ i, |D.H.eigenvalues i| = t
+  have hpqp : P.m * Q.m * P.m = (s : ℂ) • P.m := hPQ ▸ compress ψ Q.m
+  have hqpq : Q.m * P.m * Q.m = (s : ℂ) • Q.m := hQP ▸ compress φ P.m
+  have hD : Dᴴ = D := (P.Hermitian.sub Q.Hermitian).eq
+  have h2 : (Dᴴ * D).trace = 2 * (t : ℂ) ^ 2 := by
+    rw [hD, ht]; simp [D, sub_mul, mul_sub, hP, hQ, hPQ, hQP, P.tr', Q.tr']; ring
+  have h3 : D * D * D = (t : ℂ) ^ 2 • D := by
+    simp only [ht, D, sub_mul, mul_sub, hP, hQ, hpqp, hqpq, mul_assoc _ Q.m Q.m,
+      mul_assoc _ P.m P.m]
+    module
+  -- Since `(t • D) ^ 2 = (D ^ 2) ^ 2`, the absolute value of `t • D` is `D ^ 2`.
+  have hsq : ((t : ℂ) • D)ᴴ * ((t : ℂ) • D) = (Dᴴ * D) * (Dᴴ * D) := by
+    simp [hD, ← mul_assoc, h3, smul_smul, sq, -Complex.coe_smul]
+  have h := Matrix.traceNorm_smul D (t : ℂ)
+  open MatrixOrder in
+  rw [Matrix.traceNorm, hsq, CFC.sqrt_mul_self _ (posSemidef_conjTranspose_mul_self D).nonneg, h2,
+    Complex.norm_of_nonneg (Real.sqrt_nonneg _ : 0 ≤ t)] at h
+  change 1 / 2 * D.traceNorm = t
   by_cases hz : t = 0
-  · have h0 (i : d) : D.H.eigenvalues i = 0 := by
-      have a := hval i; rw [hz, mul_zero] at a; nlinarith
-    simp [h0, hz]
-  · apply mul_right_cancel₀ hz
-    rw [mul_assoc, Finset.sum_mul]
-    simp_rw [hval]
-    rw [← HermitianMat.cfc_pow, HermitianMat.trace_cfc_eq] at h2
-    nlinarith
+  · have : D = 0 := Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp (by simp [h2, hz])
+    simp [this, hz]
+  · apply mul_left_cancel₀ hz; simp [sq] at h; linarith
 
 /-! ## B. Convex combinations of the relative unitary's eigenvalues -/
 
@@ -209,13 +183,12 @@ private lemma convex_iff (v : d → ℂ) (z : ℂ) : z ∈ convexHull ℝ (Set.r
     ∃ w : d → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i = 1) ∧ (∑ i, (w i : ℂ)*v i) = z := by
   classical
   rw [convexHull_range_eq_exists_affineCombination]; constructor
-  · rintro ⟨s, w, hw, hs, h⟩; let p i := if i ∈ s then w i else 0
-    refine ⟨p, fun i ↦ by dsimp [p]; split <;> simp_all, ?_, ?_⟩
-    · simpa [p, Finset.sum_ite_mem] using hs
-    · rw [← h, Finset.affineCombination_eq_linear_combination _ _ _ hs]
-      simp [p, apply_ite, ite_mul, Complex.real_smul, Finset.sum_ite_mem]
-  · rintro ⟨w, hw, hs, rfl⟩; refine ⟨Finset.univ, w, fun i _ ↦ hw i, hs, ?_⟩
-    rw [Finset.affineCombination_eq_linear_combination _ _ _ hs]; simp [Complex.real_smul]
+  · rintro ⟨s, w, hw, hs, h⟩
+    refine ⟨fun i ↦ if i ∈ s then w i else 0, fun i ↦ by dsimp only; split <;> simp_all,
+      by simpa using hs, ?_⟩
+    simpa [Finset.affineCombination_eq_linear_combination _ _ _ hs, apply_ite, ite_mul] using h
+  · rintro ⟨w, hw, hs, h⟩; rw [← convexHull_range_eq_exists_affineCombination]
+    exact mem_convexHull_of_exists_fintype w v hw hs Set.mem_range_self (by simpa using h)
 
 private lemma weights (ρ : MState d) : (∀ i, 0 ≤ (ρ.m i i).re) ∧ ∑ i, (ρ.m i i).re = 1 := by
   refine ⟨fun i ↦ (Complex.nonneg_iff.mp (ρ.psd.diag_nonneg (i := i))).1, ?_⟩
@@ -290,17 +263,13 @@ private def rel (U V : Matrix.unitaryGroup d ℂ) := star U * V
 private lemma overlap (ψ : Ket d) (U V : Matrix.unitaryGroup d ℂ) :
     inner ℝ ((MState.pure ψ).uConj U).M ((MState.pure ψ).uConj V).M =
       ‖((MState.pure ψ).m * (rel U V).val).trace‖ ^ 2 := by
-  let P := (MState.pure ψ).m; let W := U.valᴴ * V.val
+  let P := (MState.pure ψ).m; let W := (rel U V).val
   have hP : Pᴴ = P := (MState.pure ψ).Hermitian.eq
   have cyc : ((U.val * P * U.valᴴ) * (V.val * P * V.valᴴ)).trace = (P * W * P * Wᴴ).trace := by
-    simp only [W, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-    rw [Matrix.trace_mul_comm U.val]
-    simp only [Matrix.mul_assoc]
-  have hconj : (P * Wᴴ).trace = star ((P * W).trace) := by
-    calc
-      _ = (Wᴴ * P).trace := Matrix.trace_mul_comm ..
-      _ = (P*W)ᴴ.trace := by rw [Matrix.conjTranspose_mul P W, hP]
-      _ = _ := Matrix.trace_conjTranspose _
+    rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.trace_mul_comm U.val]
+    simp [W, rel, Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
+  have hconj : (P * Wᴴ).trace = star (P * W).trace := by
+    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, hP, Matrix.trace_mul_comm]
   rw [HermitianMat.inner_eq_re_trace]
   change ((U.val * P * U.valᴴ) * (V.val * P * V.valᴴ)).trace.re = ‖(P * W).trace‖ ^ 2
   rw [cyc, show P * W * P = (P * W).trace • P from compress _ _, Matrix.smul_mul,
@@ -323,46 +292,29 @@ private lemma orbit (U V : Matrix.unitaryGroup d ℂ) (ψ : Ket d) :
   simpa only [eq, payoff] using helstrom (P.uConj U) (P.uConj V)
 
 private def liftU (U : Matrix.unitaryGroup d ℂ) (k : Type*) [Fintype k] [DecidableEq k] :
-    Matrix.unitaryGroup (d × k) ℂ :=
-  ⟨U.val ⊗ₖ (1 : M k), by constructor <;> simp [← Matrix.mul_kronecker_mul]⟩
+    Matrix.unitaryGroup (d × k) ℂ := Matrix.unitary_kron U 1
 
 private lemma lift_rel (U V : Matrix.unitaryGroup d ℂ) :
     (rel (liftU U k) (liftU V k)).val = (rel U V).val ⊗ₖ (1:M k) := by
   change (U.val ⊗ₖ (1 : M k))ᴴ * (V.val ⊗ₖ (1 : M k)) = (U.valᴴ * V.val) ⊗ₖ (1 : M k)
   rw [Matrix.kroneckerMap_conjTranspose, ← Matrix.mul_kronecker_mul]; simp
 
-private lemma tr_reduce (ρ : MState (d × k)) (W : M d) :
-    (ρ.m * (W ⊗ₖ (1:M k))).trace = (ρ.traceRight.m * W).trace := by
-  change _ = (ρ.m.traceRight * W).trace
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fintype.sum_prod_type,
-    Matrix.kronecker_apply, Matrix.one_apply, Matrix.traceRight, Matrix.of_apply, Finset.sum_mul]
-  simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  apply Finset.sum_congr rfl; intro i _; rw [Finset.sum_comm]
-
 private lemma lift_channel (U : Matrix.unitaryGroup d ℂ) (ρ : MState (d × k)) :
     ((CPTPMap.ofUnitary U).prod (CPTPMap.id (dIn := k))) ρ = (CPTPMap.ofUnitary (liftU U k)) ρ := by
   apply MState.ext_m
-  change ((MatrixMap.conj U.val).kron (LinearMap.id : MatrixMap k k ℂ)) ρ.m = _
-  have h : (LinearMap.id : MatrixMap k k ℂ) = MatrixMap.conj 1 := by
-    ext X i j; simp [MatrixMap.conj]
-  rw [h, MatrixMap.conj_kron]; rfl
+  change ((MatrixMap.conj U.val).kron (MatrixMap.id k ℂ)) ρ.m = _
+  rw [← MatrixMap.congruence_one_eq_id, MatrixMap.conj_kron]; rfl
 
 private lemma pure_bound (U V : Matrix.unitaryGroup d ℂ) (ψ : Ket (d × k))
     (P : POVM Bool (d × k)) :
     valNoAnc (liftU U k) (liftU V k) (MState.pure ψ) P ≤ payoff (delta (rel U V)) := by
-  let ρ := MState.pure ψ; let W := rel U V
   have hh := (orbit (liftU U k) (liftU V k) ψ).2 ⟨P, rfl⟩
-  rw [lift_rel, tr_reduce] at hh
-  apply le_trans hh
-  unfold payoff
-  apply div_le_div_of_nonneg_right _ (by norm_num)
-  apply add_le_add_right
-  apply Real.sqrt_le_sqrt
-  apply sub_le_sub_left
-  have hz := (geometry W).1 ρ.traceRight
-  have hmin := Metric.infDist_le_dist_of_mem (x := (0 : ℂ)) hz
+  rw [lift_rel, Matrix.trace_mul_kron_one_right] at hh
+  have hmin := Metric.infDist_le_dist_of_mem (x := (0 : ℂ))
+    ((geometry (rel U V)).1 (MState.pure ψ).traceRight)
   rw [dist_zero_left] at hmin
-  exact pow_le_pow_left₀ Metric.infDist_nonneg hmin 2
+  apply hh.trans; unfold payoff delta; gcongr
+  exacts [Metric.infDist_nonneg, hmin]
 
 private lemma linear_score (U V : Matrix.unitaryGroup d ℂ) (P : POVM Bool d) :
     ∃ L : M d →ₗ[ℝ] ℝ,
@@ -420,22 +372,18 @@ private lemma withAnc [Nonempty d] [Nonempty k] (U V : Matrix.unitaryGroup d ℂ
     have hprod : MState.pure ξ = (MState.pure ψ).prod (MState.pure χ) := MState.pure_prod_pure ψ χ
     obtain ⟨D, hD⟩ := (orbit (liftU U k) (liftU V k) ξ).1
     refine ⟨MState.pure ξ, D, (eq _ _).trans (hD.trans ?_)⟩
-    rw [lift_rel, tr_reduce, hprod, MState.traceRight_prod_eq, hψ]
+    rw [lift_rel, Matrix.trace_mul_kron_one_right, hprod]
+    change payoff ‖(((MState.pure ψ).prod (MState.pure χ)).traceRight.m * _).trace‖ = _
+    rw [MState.traceRight_prod_eq, hψ]
   · rintro _ ⟨ρ, P, rfl⟩; rw [eq]; exact mixed_bound ..
 
 private lemma perfect [Nonempty d] (U V : Matrix.unitaryGroup d ℂ) :
     payoff (delta (rel U V)) = 1 ↔ (0 : ℂ) ∈ hull (rel U V) := by
-  let W := rel U V
-  have hc := (geometry W).2.2.isClosed
-  have hne := Set.nonempty_of_mem ((geometry W).1 (MState.uniform : MState d))
-  rw [hc.mem_iff_infDist_zero hne]; change payoff (delta W) = 1 ↔ delta W = 0
-  constructor
-  · intro h; unfold payoff at h
-    have he : √(1 - (delta W)^2) = 1 := by linarith
-    have hg : 0 ≤ 1-(delta W)^2 := by
-      by_contra! hc; rw [Real.sqrt_eq_zero_of_nonpos hc.le] at he; norm_num at he
-    nlinarith [Real.sq_sqrt hg]
-  · rintro h; rw [h]; norm_num [payoff]
+  have hne := Set.nonempty_of_mem ((geometry (rel U V)).1 (MState.uniform : MState d))
+  rw [(geometry (rel U V)).2.2.isClosed.mem_iff_infDist_zero hne, ← delta, payoff,
+    div_eq_iff two_ne_zero, ← eq_sub_iff_add_eq']
+  norm_num
+
 /-! ## D. The attained overlap and discrimination optima -/
 
 /-- **Spectral-hull distance for two unitary channels.** This is the distance from zero to the
