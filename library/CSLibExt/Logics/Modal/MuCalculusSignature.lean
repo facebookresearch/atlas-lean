@@ -119,146 +119,8 @@ $\mu\psi$.
 Source: derived here. -/
 theorem mem_muBinders_iff (φ : MuFormula Atom) (p : List ℕ) (χ : MuFormula Atom) :
     (p, χ) ∈ muBinders φ ↔ subformulaAt φ p = some χ ∧ ∃ ψ, χ = mu ψ := by
-  induction φ generalizing p χ with
-  | atom a =>
-    rcases p with _ | ⟨k, p⟩
-    · constructor
-      · simp [muBinders]
-      · rintro ⟨h, ψ, rfl⟩
-        simp [subformulaAt] at h
-    · simp [muBinders, subformulaAt]
-  | natom a =>
-    rcases p with _ | ⟨k, p⟩
-    · constructor
-      · simp [muBinders]
-      · rintro ⟨h, ψ, rfl⟩
-        simp [subformulaAt] at h
-    · simp [muBinders, subformulaAt]
-  | var n =>
-    rcases p with _ | ⟨k, p⟩
-    · constructor
-      · simp [muBinders]
-      · rintro ⟨h, ψ, rfl⟩
-        simp [subformulaAt] at h
-    · simp [muBinders, subformulaAt]
-  | bot =>
-    rcases p with _ | ⟨k, p⟩
-    · constructor
-      · simp [muBinders]
-      · rintro ⟨h, ψ, rfl⟩
-        simp [subformulaAt] at h
-    · simp [muBinders, subformulaAt]
-  | top =>
-    rcases p with _ | ⟨k, p⟩
-    · constructor
-      · simp [muBinders]
-      · rintro ⟨h, ψ, rfl⟩
-        simp [subformulaAt] at h
-    · simp [muBinders, subformulaAt]
-  | and φ ψ ihφ ihψ =>
-    rcases p with _ | ⟨k, p⟩
-    · constructor
-      · simp [muBinders]
-      · rintro ⟨h, ψ, rfl⟩
-        simp [subformulaAt] at h
-    · rcases k with _ | _ | k
-      · simp [muBinders, subformulaAt, ← ihφ]
-      · simp [muBinders, subformulaAt, ← ihψ]
-      · simp [muBinders, subformulaAt]
-  | or φ ψ ihφ ihψ =>
-    rcases p with _ | ⟨k, p⟩
-    · constructor
-      · simp [muBinders]
-      · rintro ⟨h, ψ, rfl⟩
-        simp [subformulaAt] at h
-    · rcases k with _ | _ | k
-      · simp [muBinders, subformulaAt, ← ihφ]
-      · simp [muBinders, subformulaAt, ← ihψ]
-      · simp [muBinders, subformulaAt]
-  | box φ ih =>
-    rcases p with _ | ⟨k, p⟩
-    · constructor
-      · simp [muBinders]
-      · rintro ⟨h, ψ, rfl⟩
-        simp [subformulaAt] at h
-    · rcases k with _ | k
-      · simp [muBinders, subformulaAt, ← ih]
-      · simp [muBinders, subformulaAt]
-  | dia φ ih =>
-    rcases p with _ | ⟨k, p⟩
-    · constructor
-      · simp [muBinders]
-      · rintro ⟨h, ψ, rfl⟩
-        simp [subformulaAt] at h
-    · rcases k with _ | k
-      · simp [muBinders, subformulaAt, ← ih]
-      · simp [muBinders, subformulaAt]
-  | mu φ ih =>
-    rcases p with _ | ⟨k, p⟩
-    · simp only [muBinders, subformulaAt, List.mem_cons, List.mem_map, Prod.mk.injEq,
-        Option.some.injEq, true_and]
-      constructor
-      · rintro (rfl | ⟨_, -, h, -⟩)
-        · exact ⟨rfl, φ, rfl⟩
-        · exact absurd h (List.cons_ne_nil _ _)
-      · rintro ⟨rfl, -⟩
-        exact Or.inl rfl
-    · rcases k with _ | k
-      · simp [muBinders, subformulaAt, ← ih]
-      · simp [muBinders, subformulaAt]
-  | nu φ ih =>
-    rcases p with _ | ⟨k, p⟩
-    · constructor
-      · simp [muBinders]
-      · rintro ⟨h, ψ, rfl⟩
-        simp [subformulaAt] at h
-    · rcases k with _ | k
-      · simp [muBinders, subformulaAt, ← ih]
-      · simp [muBinders, subformulaAt]
-
-/-- **Each μ-binder is listed once.** For a μ-calculus formula $\varphi$, the positions in the
-list of μ-binders of $\varphi$ are pairwise distinct.
-
-Source: derived here. -/
-theorem nodup_muBinders (φ : MuFormula Atom) : ((muBinders φ).map Prod.fst).Nodup := by
-  have hinj : ∀ k : ℕ, Function.Injective (List.cons k) := fun k _ _ h => List.cons_injective h
-  have hmap : ∀ (k : ℕ) (L : List (List ℕ × MuFormula Atom)),
-      (L.map fun o => (k :: o.1, o.2)).map Prod.fst = (L.map Prod.fst).map (List.cons k) := by
-    intro k L
-    rw [List.map_map, List.map_map]
-    rfl
-  have hdisj : ∀ (L L' : List (List ℕ × MuFormula Atom)), ∀ a ∈ (L.map Prod.fst).map (List.cons 0),
-      ∀ b ∈ (L'.map Prod.fst).map (List.cons 1), a ≠ b := by
-    intro L L' a ha b hb hab
-    simp only [List.mem_map] at ha hb
-    obtain ⟨x, -, rfl⟩ := ha
-    obtain ⟨y, -, rfl⟩ := hb
-    simp at hab
-  induction φ with
-  | atom a => simp [muBinders]
-  | natom a => simp [muBinders]
-  | var n => simp [muBinders]
-  | bot => simp [muBinders]
-  | top => simp [muBinders]
-  | and φ ψ ihφ ihψ =>
-    simp only [muBinders, List.map_append, hmap]
-    exact List.nodup_append.2 ⟨ihφ.map (hinj 0), ihψ.map (hinj 1), hdisj _ _⟩
-  | or φ ψ ihφ ihψ =>
-    simp only [muBinders, List.map_append, hmap]
-    exact List.nodup_append.2 ⟨ihφ.map (hinj 0), ihψ.map (hinj 1), hdisj _ _⟩
-  | box φ ih =>
-    simp only [muBinders, hmap]
-    exact ih.map (hinj 0)
-  | dia φ ih =>
-    simp only [muBinders, hmap]
-    exact ih.map (hinj 0)
-  | mu φ ih =>
-    simp only [muBinders, List.map_cons, hmap]
-    refine List.nodup_cons.2 ⟨?_, ih.map (hinj 0)⟩
-    simp
-  | nu φ ih =>
-    simp only [muBinders, hmap]
-    exact ih.map (hinj 0)
+  induction φ generalizing p χ <;> rcases p with _ | ⟨_ | _ | k, p⟩ <;>
+    simp [muBinders, subformulaAt, *] <;> grind
 
 /-- **No listed binder encloses an earlier one.** For a μ-calculus formula $\varphi$, if a
 μ-binder occurrence comes before another in the list of μ-binders of $\varphi$, then the
@@ -268,44 +130,16 @@ neither encloses nor coincides with an earlier one.
 Source: derived here. -/
 theorem pairwise_muBinders (φ : MuFormula Atom) :
     (muBinders φ).Pairwise (fun a b => ¬b.1 <+: a.1) := by
-  induction φ with
-  | atom a => simp [muBinders]
-  | natom a => simp [muBinders]
-  | var n => simp [muBinders]
-  | bot => simp [muBinders]
-  | top => simp [muBinders]
-  | and φ ψ ihφ ihψ =>
-    simp only [muBinders]
-    refine List.pairwise_append.2 ⟨?_, ?_, ?_⟩
-    · exact List.pairwise_map.2 (ihφ.imp fun h hp => h (by simpa using hp))
-    · exact List.pairwise_map.2 (ihψ.imp fun h hp => h (by simpa using hp))
-    · intro a ha b hb hp
-      simp only [List.mem_map] at ha hb
-      obtain ⟨x, -, rfl⟩ := ha
-      obtain ⟨y, -, rfl⟩ := hb
-      simp at hp
-  | or φ ψ ihφ ihψ =>
-    simp only [muBinders]
-    refine List.pairwise_append.2 ⟨?_, ?_, ?_⟩
-    · exact List.pairwise_map.2 (ihφ.imp fun h hp => h (by simpa using hp))
-    · exact List.pairwise_map.2 (ihψ.imp fun h hp => h (by simpa using hp))
-    · intro a ha b hb hp
-      simp only [List.mem_map] at ha hb
-      obtain ⟨x, -, rfl⟩ := ha
-      obtain ⟨y, -, rfl⟩ := hb
-      simp at hp
-  | box φ ih =>
-    exact List.pairwise_map.2 (ih.imp fun h hp => h (by simpa using hp))
-  | dia φ ih =>
-    exact List.pairwise_map.2 (ih.imp fun h hp => h (by simpa using hp))
-  | mu φ ih =>
-    refine List.pairwise_cons.2 ⟨fun b hb hp => ?_,
-      List.pairwise_map.2 (ih.imp fun h hp => h (by simpa using hp))⟩
-    simp only [List.mem_map] at hb
-    obtain ⟨y, -, rfl⟩ := hb
-    simp at hp
-  | nu φ ih =>
-    exact List.pairwise_map.2 (ih.imp fun h hp => h (by simpa using hp))
+  induction φ <;> simp only [muBinders, List.pairwise_append, List.pairwise_map,
+    List.pairwise_cons, List.forall_mem_map] <;> simp [*]
+
+/-- **Each μ-binder is listed once.** For a μ-calculus formula $\varphi$, the positions in the
+list of μ-binders of $\varphi$ are pairwise distinct.
+
+Source: derived here. -/
+theorem nodup_muBinders (φ : MuFormula Atom) : ((muBinders φ).map Prod.fst).Nodup := by
+  refine List.pairwise_map.2 <| (pairwise_muBinders φ).imp fun h hab => h ?_
+  rw [hab]
 
 /-- **The listing condition for μ-binders.** For a μ-calculus formula $\varphi$, number its
 μ-binder occurrences $\mu\psi_1, \dots, \mu\psi_n$ in the order of its list of μ-binders. If
