@@ -35,7 +35,8 @@ universe u v
 
 variable {D : Type u} [Category.{v} D] [Abelian D]
 
-/-- The finite page bound for a cohomological position with column p, row q and lower bound a. -/
+/-- The finite page bound for a cohomological position with column p, row q and lower bound a. It
+is used for columns p ≥ 0. -/
 def cohomologicalEndpointRadius (a p q : ℤ) : ℤ :=
   max 2 (max (p + 1) (q - a + 2))
 
@@ -61,7 +62,8 @@ structure HasCohomologicalEndpointBounds (Y : SpectralObject D EInt) (a : ℤ) :
 
 variable {Y : SpectralObject D EInt} {a : ℤ}
 
-/-- The omitted endpoint terms of the actual page-r window vanish from the explicit bound. -/
+/-- For columns p ≥ 0, the omitted endpoint terms of the actual page-r window vanish from the
+explicit bound. -/
 theorem HasCohomologicalEndpointBounds.windowEndpoints
     (h : HasCohomologicalEndpointBounds Y a) {p q r : ℤ} (hp : 0 ≤ p)
     (hr : cohomologicalEndpointRadius a p q ≤ r) :

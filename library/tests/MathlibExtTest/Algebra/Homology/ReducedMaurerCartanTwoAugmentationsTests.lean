@@ -29,11 +29,11 @@ import Mathlib.Tactic.NormNum
 /-!
 # A primitive integer cochain with two augmentations
 
-The primitive coalgebra is I ⊞ ℤ[-1], using the published unit-biproduct construction.
-The native product of two unit monoids gives the coefficient algebra ℤ×ℤ in degree zero.
-The raw degree-one cochain sends the primitive input to (0,1). Its coaugmentation and
-first-augmentation composites vanish, and its Maurer–Cartan equation follows from the
-actual degree support. The algebra swap sends that value to (1,0).
+The primitive coalgebra is I ⊞ ℤ with ℤ in degree −1, using the published unit-biproduct
+construction. The native product of two unit monoids gives the coefficient algebra ℤ×ℤ in degree
+zero. The raw degree-one cochain sends the primitive input to (0,1). Its coaugmentation and
+first-augmentation composites vanish, and its Maurer–Cartan equation follows from the actual degree
+support. The algebra swap sends that value to (1,0).
 
 The coefficient (0,1) is nonzero and idempotent. Its native kernel lift retains the same
 input and coefficient product. The generic raw-cochain lift preserves coaugmentation

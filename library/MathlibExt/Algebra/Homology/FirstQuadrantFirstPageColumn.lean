@@ -21,7 +21,7 @@ quasi-isomorphically to their direct-column cokernel.  After removing the
 constant totalization sign, the resulting homology object is the ordinary
 vertical homology of that column.  This identifies every object on the first
 page of the first-quadrant spectral sequence.  Compatibility with the actual
-first-page differential is proved in `FirstQuadrantFirstPageDifferential`.
+first-page differential is a separate question.
 -/
 
 @[expose] public section

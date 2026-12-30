@@ -140,8 +140,8 @@ theorem augmentationKernelConv_comp_ι
   rw [hmul_ofHom, ← HomComplex.Cochain.comp_assoc_of_second_is_zero_cochain,
     HomComplex.Cochain.tensor_comp_ofHom_tensorHom]
 
-/-- A homogeneous cochain vanishing on the original coaugmentation has a kernel
-lift that vanishes on that same coaugmentation. -/
+/-- A degree-one cochain annihilated by the augmentation and vanishing on the coaugmentation
+lifts to a kernel cochain still vanishing on the coaugmentation. -/
 theorem augmentationKernelLift_coaug
     (ε : A ⟶ 𝟙_ (CochainComplex (ModuleCat R) ℤ)) [IsMonHom ε]
     (η : 𝟙_ (CochainComplex (ModuleCat R) ℤ) ⟶ C)
