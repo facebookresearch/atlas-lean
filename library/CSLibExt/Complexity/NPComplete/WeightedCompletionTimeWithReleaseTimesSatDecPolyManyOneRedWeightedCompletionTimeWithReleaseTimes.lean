@@ -12,11 +12,9 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.WeightedCompletionTimeWithReleaseTimesDefs
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.SatVerifierTM
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Logics.Propositional.CookReckhowProperties
-import MathlibExt.Computability.TuringMachine.Iteration
 import MathlibExt.Data.List.SublistSum
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Finset.Max
@@ -277,218 +275,19 @@ private theorem target_correct (xs : List ℕ) :
     change (∑ t ∈ univ.filter (fun t => σ t < σ 0), l t) = s at hz
     rwa [sum_filter, Fin.sum_univ_succ, ite_eq_right (lt_irrefl _), zero_add, ← sum_filter] at hz
 
-open BitstringEncoding ComplexityTheory Computability
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyLengthLe)
-open Cslib.Complexity (isPolyTime_id)
+open BitstringEncoding ComplexityTheory Cslib.Complexity.PolynomialEncoding
 
-private def jobChunk (a : ℕ) : Bits :=
-  if a = 0 then [] else
-    delimit (delimit (encodeNat (2 * a)) ++ (delimit (encodeNat 0) ++ encodeNat (2 * a)))
+-- `Reads.total` gives a bit string decoding to the sum, and `polyCanonical_nat` its encoding.
+@[local fun_prop]
+private theorem polySum : PolyRaw fun xs : List ℕ => xs.sum := by
+  obtain ⟨F, hF, hFe⟩ := (Decoded.source (α := List ℕ)).total
+  obtain ⟨C, hC, hCe⟩ := polyCanonical_nat
+  exact ⟨_, hF.comp hC, fun xs => hCe _ _ (hFe _ xs (bitDecode_bitEncode xs))⟩
 
-private theorem polyJobChunk : IsPolyTime (fun p => jobChunk (decodeNat p)) := by
-  have hd := polyEncodeAdd isPolyTime_id isPolyTime_id
-  have hp := ((polyPack hd (polyPack (polyConst (encodeNat 0)) hd)).comp polyDelimit)
-  have hz := polyNatEq isPolyTime_id (polyConst (encodeNat 0))
-  simpa only [jobChunk, id_eq, Computability.decode_encodeNat, decide_eq_true_eq,
-    two_mul, Function.comp_apply] using polyIte hz (polyConst []) hp
-
--- The extra framing on the unread input pays for growth of the three accumulators.
-private def pad (p : Bits) : Bits := delimit (delimit p ++ []) ++ []
-
-private def state (p u q j : Bits) : Bits := delimit (pad p) ++ (delimit u ++ (delimit q ++ j))
-
-private def pending (b : Bits) : Bits := firstFrame (firstFrame (firstFrame b))
-
-private def sumBits (b : Bits) : Bits := firstFrame (afterFrame b)
-
-private def squareBits (b : Bits) : Bits := firstFrame (afterFrame (afterFrame b))
-
-private def jobBits (b : Bits) : Bits := afterFrame (afterFrame (afterFrame b))
-
-private theorem polyState {p u q j : Bits → Bits} (hp : IsPolyTime p) (hu : IsPolyTime u)
-    (hq : IsPolyTime q) (hj : IsPolyTime j) :
-    IsPolyTime (fun b => state (p b) (u b) (q b) (j b)) :=
-  polyPack (polyPack (polyPack hp (polyConst [])) (polyConst [])) (polyPack hu (polyPack hq hj))
-
-private def next (b : Bits) : Bits :=
-  let a := decodeNat (firstFrame (pending b))
-  state (afterFrame (pending b)) (encodeNat (decodeNat (sumBits b) + a))
-    (encodeNat (decodeNat (squareBits b) + a * a)) (jobBits b ++ jobChunk a)
-
-private theorem polyPending : IsPolyTime pending :=
-  (polyFirstFrame.comp polyFirstFrame).comp polyFirstFrame
-
-private theorem polyNext : IsPolyTime next := by
-  have ha := polyPending.comp polyFirstFrame
-  have hu : IsPolyTime sumBits := polyAfterFrame.comp polyFirstFrame
-  have hq : IsPolyTime squareBits := (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
-  have hj : IsPolyTime jobBits := (polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame
-  unfold next
-  simpa only [Function.comp_apply, decode_encodeNat] using
-    polyState (polyPending.comp polyAfterFrame) (polyEncodeAdd hu ha)
-      (polyEncodeAdd hq (polyEncodeMul ha ha)) (polyAppend hj (ha.comp polyJobChunk))
-
-private def headroom (b : Bits) : Bits := b ++ List.replicate 24 false
-
--- The length check bounds the iterator even when supplied an arbitrary, malformed state.
-private def step (b : Bits) : Bits :=
-  if (pending b).isEmpty then b else
-    if decide ((next b).length ≤ (headroom b).length) then next b else b
-
-private theorem polyStep : IsPolyTime step :=
-  polyIte (polyPending.comp polyIsEmpty) isPolyTime_id
-    (polyIte ((polyPair (polyAppend isPolyTime_id (polyConst (List.replicate 24 false)))
-      polyNext).comp polyLengthLe) polyNext isPolyTime_id)
-
-private theorem step_length (b : Bits) : (step b).length ≤ b.length + 24 := by
-  unfold step
-  split
-  · omega
-  · split
-    · rename_i h
-      simpa [headroom] using h
-    · omega
-
-private theorem size_add_bound (a b : ℕ) : (a + b).size ≤ a.size + b.size + 1 := by
-  have h (a b : ℕ) : a < 2 ^ a.size * 2 ^ b.size :=
-    (Nat.lt_size_self a).trans_le (by
-      calc
-        2 ^ a.size = 2 ^ a.size * 1 := by simp
-        _ ≤ _ := Nat.mul_le_mul_left _ (Nat.succ_le_iff.mpr (Nat.two_pow_pos _)))
-  rw [Nat.size_le, pow_succ, pow_add]
-  have h' := h b a
-  rw [mul_comm] at h'
-  have h'' := h a b
-  omega
-
-private theorem size_square_bound (a : ℕ) : (a * a).size ≤ 2 * a.size := by
-  rw [two_mul, Nat.size_le, pow_add]
-  exact Nat.mul_self_lt_mul_self (Nat.lt_size_self a)
-
-private theorem chunk_length (a : ℕ) : (jobChunk a).length ≤ 6 * a.size + 11 := by
-  have hd : (2 * a).size ≤ a.size + 1 := by
-    rw [Nat.size_le, pow_succ]
-    have := Nat.lt_size_self a
-    omega
-  unfold jobChunk
-  split
-  · simp
-  · change (delimit (delimit (encodeNat (2 * a)) ++
-      (delimit (encodeNat 0) ++ encodeNat (2 * a)))).length ≤ _
-    simp only [length_delimit, List.length_append,
-      MetaMathlibExt.BinaryNatEncoding.length_encodeNat, Nat.size_zero]
-    omega
-
-private theorem step_cons (x : ℕ) (xs : List ℕ) (u q : ℕ) (j : Bits) :
-    step (state (bitEncode (x :: xs)) (encodeNat u) (encodeNat q) j) =
-      state (bitEncode xs) (encodeNat (u + x)) (encodeNat (q + x * x)) (j ++ jobChunk x) := by
-  change step (state (delimit (encodeNat x) ++ bitEncode xs) (encodeNat u) (encodeNat q) j) = _
-  have hp : (delimit (encodeNat x) ++ bitEncode xs).isEmpty = false := by
-    cases encodeNat x <;> simp [delimit]
-  have hn :
-      next (state (delimit (encodeNat x) ++ bitEncode xs) (encodeNat u) (encodeNat q) j) =
-        state (bitEncode xs) (encodeNat (u + x)) (encodeNat (q + x * x)) (j ++ jobChunk x) := by
-    simp only [next, pending, state, pad, sumBits, squareBits, jobBits, firstFrame_delimit,
-      afterFrame_delimit, decode_encodeNat]
-  have hlen :
-      (next (state (delimit (encodeNat x) ++ bitEncode xs) (encodeNat u) (encodeNat q) j)).length ≤
-        (headroom (state (delimit (encodeNat x) ++ bitEncode xs)
-          (encodeNat u) (encodeNat q) j)).length := by
-    rw [hn]
-    simp only [headroom, state, pad, List.length_append, length_delimit, List.length_nil,
-      List.length_replicate, MetaMathlibExt.BinaryNatEncoding.length_encodeNat]
-    have hu := size_add_bound u x
-    have hq := size_add_bound q (x * x)
-    have hs := size_square_bound x
-    have hj := chunk_length x
-    omega
-  have hem :
-      (pending (state (delimit (encodeNat x) ++ bitEncode xs)
-        (encodeNat u) (encodeNat q) j)).isEmpty = false := by
-    simpa only [pending, state, pad, firstFrame_delimit] using hp
-  simpa [step, hem, hlen] using hn
-
-private theorem jobChunks (x : ℕ) (xs : List ℕ) :
-    bitEncode ((lengths (x :: xs)).map regularJob) =
-      jobChunk x ++ bitEncode ((lengths xs).map regularJob) := by
-  rw [lengths_cons]
-  by_cases hx : x = 0
-  · simp [hx, jobChunk]
-  · rw [ite_eq_right hx, jobChunk, ite_eq_right hx]
-    rfl
-
-private theorem step_iterate (xs : List ℕ) (u q : ℕ) (j : Bits) (k : ℕ) (hk : xs.length ≤ k) :
-    step^[k] (state (bitEncode xs) (encodeNat u) (encodeNat q) j) =
-      state [] (encodeNat (u + xs.sum)) (encodeNat (q + (xs.map (· ^ 2)).sum))
-        (j ++ bitEncode ((lengths xs).map regularJob)) := by
-  induction xs generalizing u q j k with
-  | nil =>
-    have hfix : step (state [] (encodeNat u) (encodeNat q) j) =
-        state [] (encodeNat u) (encodeNat q) j := by
-      simp only [step, pending, state, pad, firstFrame_delimit, List.isEmpty_nil, ite_true]
-    change step^[k] (state [] (encodeNat u) (encodeNat q) j) =
-      state [] (encodeNat u) (encodeNat q) (j ++ [])
-    rw [Function.iterate_fixed hfix, List.append_nil]
-  | cons x xs ih =>
-    cases k with
-    | zero => simp at hk
-    | succ k =>
-      rw [Function.iterate_succ_apply, step_cons, ih _ _ _ _ (by simpa using hk), jobChunks]
-      simp only [List.sum_cons, List.map_cons, List.append_assoc, Nat.add_assoc, pow_two]
-
-private def finish (b : Bits) : Bits :=
-  let separator := delimit (encodeNat 1) ++ (delimit (sumBits b) ++ encodeNat 2)
-  delimit (delimit separator ++ jobBits b) ++
-    encodeNat (bound (decodeNat (sumBits b)) (decodeNat (squareBits b)))
-
-private theorem polyFinish : IsPolyTime finish := by
-  have hu : IsPolyTime sumBits := polyAfterFrame.comp polyFirstFrame
-  have hq : IsPolyTime squareBits := (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
-  have hj : IsPolyTime jobBits := (polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame
-  have hTwo := polyConst (encodeNat 2)
-  have hThree := polyConst (encodeNat 3)
-  have hOne := polyConst (encodeNat 1)
-  have hu2 := polyEncodeMul hTwo hu
-  have hk := polyEncodeAdd
-    (polyEncodeMul hu (polyEncodeAdd hu2 hThree))
-    (polyEncodeMul hTwo (polyEncodeAdd hq hOne))
-  have hbound : IsPolyTime (fun b => encodeNat (bound (decodeNat (sumBits b))
-      (decodeNat (squareBits b)))) := by
-    convert hk using 2 with b
-    simp only [bound, decode_encodeNat]
-    apply congrArg encodeNat
-    ring
-  exact polyPack (polyPack (polyPack hOne (polyPack hu hTwo)) hj) hbound
-
-private theorem target_machine : ∃ f : Bits → Bits, IsPolyTime f ∧
-    ∀ xs, f (bitEncode xs) = bitEncode (target xs) := by
-  have hi := polyStep.iterate 72 fun b => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := step_length b
-    omega
-  let init (b : Bits) := state b (encodeNat 0) (encodeNat 0) []
-  have hinit : IsPolyTime init :=
-    polyState isPolyTime_id (polyConst (encodeNat 0)) (polyConst (encodeNat 0)) (polyConst [])
-  refine ⟨_, (hinit.comp hi).comp polyFinish, fun xs => ?_⟩
-  have hlen : xs.length ≤ (bitEncode xs).length := by
-    induction xs with
-    | nil => simp
-    | cons x xs ih =>
-      change xs.length + 1 ≤ (delimit (encodeNat x) ++ bitEncode xs).length
-      simp only [List.length_append, length_delimit]
-      omega
-  change finish (step^[(bitEncode (init (bitEncode xs))).length + 1] (init (bitEncode xs))) = _
-  rw [step_iterate xs 0 0 [] _ (by
-    simp only [init, length_bitEncode_bits, state, pad, length_delimit, List.length_append]
-    omega)]
-  simp only [Nat.zero_add, List.nil_append, finish, sumBits, squareBits, jobBits, state,
-    afterFrame_delimit, firstFrame_delimit, decode_encodeNat]
-  have encodeJobs (a r w k : ℕ) (jobs : List (ℕ × ℕ × ℕ)) :
-      delimit (delimit (delimit (encodeNat a) ++ (delimit (encodeNat r) ++ encodeNat w)) ++
-        bitEncode jobs) ++ encodeNat k = bitEncode ((a, r, w) :: jobs, k) := rfl
-  exact encodeJobs 1 xs.sum 2 _ _
+private theorem polyTarget : PolyRaw target := by
+  unfold target lengths regularJob bound
+  simp only [pow_two, bne, beq_eq_decide]
+  fun_prop
 
 /-- **SAT reduces to SEQUENCING WITH RELEASE TIMES TO MINIMIZE WEIGHTED COMPLETION TIME.** The
 reduction is polynomial-time and preserves the decision on every bit string.
@@ -500,8 +299,8 @@ public theorem satDec_polyManyOneRed_weightedCompletionTimeWithReleaseTimes :
       Cslib.CookLevin.satDec weightedCompletionTimeWithReleaseTimesDec := by
   obtain ⟨g, hg, eg⟩ := Cslib.Complexity.Karp.subsetSumDec_npHard _
     Cslib.Complexity.SatVerifier.Machine.satDec_mem_NP
-  obtain ⟨f, hf, ef⟩ := target_machine
-  have canon (x : Bits) : ∃ xs : List ℕ, reduceFromSubsetSum x = bitEncode xs := by
+  obtain ⟨f, hf, ef⟩ := polyTarget
+  have canon (x : List Bool) : ∃ xs : List ℕ, reduceFromSubsetSum x = bitEncode xs := by
     unfold reduceFromSubsetSum
     split <;> exact ⟨_, rfl⟩
   refine ⟨fun x => f (reduceFromSubsetSum (g x)),
