@@ -171,4 +171,18 @@ example : ∃ γ₀ : ℝ, γ₀ < 1 ∧ ∃ B : Finset (Fin 2 → Unit), ∀ σ
     exists_blackwell_optimal_policies oneAction_stochastic
   exact ⟨γ₀, hγ₀1, B, fun σ ↦ Subsingleton.elim σ₀ σ ▸ hσ₀⟩
 
+/-! ### One policy for every discount factor close to one -/
+
+-- Neither a distinguished state nor a decidable equality on states is needed here.
+example {S A : Type*} [instS : Fintype S] [instA : Fintype A] [hA : Nonempty A]
+    {M : MDP S A ℝ} (hM : M.Stochastic) :
+    ∃ (π : S → A) (γ₀ : ℝ) (h₀ : 0 ≤ γ₀), γ₀ < 1 ∧
+      ∀ (γ : ℝ) (hγ : γ₀ < γ) (hγ1 : γ < 1) (σ : S → A),
+        policyValue M γ hM (h₀.trans hγ.le) hγ1 σ ≤ policyValue M γ hM (h₀.trans hγ.le) hγ1 π := by
+  obtain ⟨π, γ₀, h₀, h₁, hπ⟩ := exists_blackwell_optimal_policy hM
+  refine ⟨π, γ₀, h₀, h₁, ?_⟩
+  intro γ hγ hγ1 σ
+  rw [hπ γ hγ hγ1]
+  exact policyValue_le_optimalValue hM _ _ σ
+
 end CSLibExtTest.Algorithms.Lean.MDP.BlackwellOptimalityTests

@@ -336,3 +336,28 @@ theorem exists_blackwell_optimal_policies :
       hdec _ γ (hγ₀0.trans hγ₁.le) h h1 (fun x hx ↦ (hno _ hγ₁ _ x hx).1) σ⟩
 
 end Cslib.Algorithms.Lean.MarkovDecision
+
+/-! ### One policy for every discount factor close to one -/
+
+namespace Cslib.Algorithms.Lean.MarkovDecision
+
+variable {S A : Type*} [instS : Fintype S] {M : MDP S A ℝ}
+
+/-- **Blackwell optimality.** Let $M$ be a Markov decision process with a finite set of states
+$S$, a finite nonempty set of actions $A$ available in every state, real rewards $r(s,a)$ and
+nonnegative transition probabilities $P(s,a,t)$ summing to one over $t$. There are a deterministic
+stationary policy $\pi : S \to A$ and a threshold $0 \le \gamma_0 < 1$ such that for every
+$\gamma_0 < \gamma < 1$ the discounted value of $\pi$ equals the optimal value in every state.
+Here the policy value solves $V(s) = r(s,\pi(s)) + \gamma\sum_t P(s,\pi(s),t)V(t)$ and the optimal
+value solves $V(s) = \max_a (r(s,a) + \gamma\sum_t P(s,a,t)V(t))$.
+
+Source: derived here. -/
+theorem exists_blackwell_optimal_policy [instA : Fintype A] [hA : Nonempty A]
+    (hM : M.Stochastic) :
+    ∃ (π : S → A) (γ₀ : ℝ) (h₀ : 0 ≤ γ₀), γ₀ < 1 ∧
+      ∀ (γ : ℝ) (hγ : γ₀ < γ) (hγ1 : γ < 1),
+        policyValue M γ hM (h₀.trans hγ.le) hγ1 π = optimalValue M γ hM (h₀.trans hγ.le) hγ1 := by
+  obtain ⟨-, -, -, -, -, γ₀, h₀, h₁, B, ⟨π, hπ⟩, -, hB⟩ := exists_blackwell_optimal_policies hM
+  exact ⟨π, γ₀, h₀, h₁, fun γ hγ hγ1 => (hB γ hγ hγ1 π).mp hπ⟩
+
+end Cslib.Algorithms.Lean.MarkovDecision
