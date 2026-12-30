@@ -24,6 +24,7 @@ namespace below with its own docstring. The proof is ATLAS's. lean-eval ships no
 module
 
 public import CSLibExt.Languages.LambdaCalculus.CoC.Typing
+import CSLibExt.Languages.LambdaCalculus.CoC.SubjectReduction
 import CSLibExt.Languages.LambdaCalculus.LocallyNameless.Untyped.GraphModel
 import Mathlib.Logic.Relation
 import Mathlib.Logic.Small.Set
@@ -805,86 +806,6 @@ private def substAll (σ : Subst) : Tm → Tm
 $i$. -/
 private def single (a : Tm) : Subst := push a Tm.var
 
-/-- Renaming by $f$ and then by $g$ is renaming by $i \mapsto g(f(i))$. -/
-private theorem rename_rename (t : Tm) (f g : Nat → Nat) :
-    rename g (rename f t) = rename (fun i => g (f i)) t := by
-  have h (f g : Nat → Nat) : (fun i => liftRen g (liftRen f i)) = liftRen (fun i => g (f i)) := by
-    funext i
-    cases i <;> rfl
-  induction t generalizing f g <;> simp [rename, *]
-
-/-- Renaming by $f$ and then substituting $\sigma$ is substituting $i \mapsto \sigma(f(i))$. -/
-private theorem substAll_rename (t : Tm) (f : Nat → Nat) (σ : Subst) :
-    substAll σ (rename f t) = substAll (fun i => σ (f i)) t := by
-  have h (f : Nat → Nat) (σ : Subst) :
-      (fun i => liftSubst σ (liftRen f i)) = liftSubst (fun i => σ (f i)) := by
-    funext i
-    cases i <;> rfl
-  induction t generalizing f σ <;> simp [rename, substAll, *]
-
-/-- Substituting $\sigma$ and then renaming by $f$ is substituting the terms $\sigma(i)$ renamed by
-$f$. -/
-private theorem rename_substAll (t : Tm) (σ : Subst) (f : Nat → Nat) :
-    rename f (substAll σ t) = substAll (fun i => rename f (σ i)) t := by
-  have h (σ : Subst) (f : Nat → Nat) :
-      (fun i => rename (liftRen f) (liftSubst σ i)) = liftSubst (fun i => rename f (σ i)) := by
-    funext i
-    cases i with
-    | zero => rfl
-    | succ i =>
-      change rename _ (rename _ _) = rename _ (rename _ _)
-      rw [rename_rename, rename_rename]
-      rfl
-  induction t generalizing σ f <;> simp [rename, substAll, *]
-
-/-- Substituting $\sigma$ and then $\tau$ is substituting the terms $\sigma(i)$ in which $\tau$ is
-substituted. -/
-private theorem substAll_substAll (t : Tm) (σ τ : Subst) :
-    substAll τ (substAll σ t) = substAll (fun i => substAll τ (σ i)) t := by
-  have h (σ τ : Subst) :
-      (fun i => substAll (liftSubst τ) (liftSubst σ i)) =
-        liftSubst (fun i => substAll τ (σ i)) := by
-    funext i
-    cases i with
-    | zero => rfl
-    | succ i =>
-      change substAll _ (rename _ _) = rename _ (substAll _ _)
-      rw [substAll_rename, rename_substAll]
-      rfl
-  induction t generalizing σ τ <;> simp [substAll, *]
-
-/-- Substituting every variable for itself does not change a term. -/
-@[simp] private theorem substAll_var (t : Tm) : substAll Tm.var t = t := by
-  have h : liftSubst Tm.var = Tm.var := by
-    funext i
-    cases i <;> rfl
-  induction t <;> simp [substAll, *]
-
-/-- Substituting $a$ for the variable $0$ of $b$ and then substituting $\sigma$ is substituting, for
-the variable $0$ of $b$ with $\sigma$ substituted under a binder, the term $a$ with $\sigma$
-substituted. -/
-private theorem substAll_single (σ : Subst) (a b : Tm) :
-    substAll σ (substAll (single a) b) =
-      substAll (single (substAll σ a)) (substAll (liftSubst σ) b) := by
-  rw [substAll_substAll, substAll_substAll]
-  congr 1
-  funext i
-  cases i with
-  | zero => rfl
-  | succ i =>
-    change substAll σ (.var i) = substAll _ (rename _ _)
-    rw [substAll_rename]
-    exact (substAll_var _).symm
-
-/-- Substituting $a$ for the variable $0$ of $b$ and then renaming by $f$ is substituting, for the
-variable $0$ of $b$ renamed by $f$ under a binder, the term $a$ renamed by $f$. -/
-private theorem rename_single (f : Nat → Nat) (a b : Tm) :
-    rename f (substAll (single a) b) = substAll (single (rename f a)) (rename (liftRen f) b) := by
-  rw [rename_substAll, substAll_rename]
-  congr 1
-  funext i
-  cases i <;> rfl
-
 /-- Shifting by $k$ above the cutoff $c$ is the renaming that fixes every $i < c$ and sends every
 other $i$ to $i + k$. -/
 private theorem lift_eq_rename (t : Tm) (k c : Nat) :
@@ -915,21 +836,17 @@ private theorem subst_eq_substAll (a t : Tm) : subst 0 a t = substAll (single a)
       · simp [liftSubst, push, σ, h1, rename]
       by_cases h2 : i = k
       · subst i
-        simp [liftSubst, push, σ, lift_eq_rename, rename_rename, Nat.add_assoc]
+        simpa [liftSubst, push, σ, lift_eq_rename] using
+          lift_lift k 1 a (Nat.le_refl 0) (Nat.zero_le _)
       · simp [liftSubst, push, σ, h1, h2, rename, Nat.sub_add_cancel (show 1 ≤ i by omega)]
   have he (k : Nat) : subst k a t = substAll (σ k) t := by
     induction t generalizing k with
     | var i => rfl
     | _ => simp [subst, substAll, *]
-  have hr (u : Tm) : rename id u = u := by
-    have hh : liftRen id = id := by
-      funext i
-      cases i <;> rfl
-    induction u <;> simp [rename, *]
   have hi : σ 0 = single a := by
     funext i
     cases i with
-    | zero => exact (lift_eq_rename a 0 0).trans (hr a)
+    | zero => exact lift_zero 0 a
     | succ i => rfl
   rw [he, hi]
 
@@ -976,145 +893,7 @@ private theorem code_substAll_single (a b : Tm) (ρ : CodeEnv) :
 
 /-! ### Parallel reduction -/
 
-/-- Parallel beta reduction: any set of the beta redexes of a term is contracted at once. -/
-private inductive Par : Tm → Tm → Prop
-  | var (i : Nat) : Par (.var i) (.var i)
-  | srt (s : Srt) : Par (.srt s) (.srt s)
-  | app {a b c d : Tm} : Par a c → Par b d → Par (.app a b) (.app c d)
-  | lam {a b c d : Tm} : Par a c → Par b d → Par (.lam a b) (.lam c d)
-  | pi {a b c d : Tm} : Par a c → Par b d → Par (.pi a b) (.pi c d)
-  | beta {A b a c d : Tm} : Par b c → Par a d → Par (.app (.lam A b) a) (substAll (single d) c)
-
-variable {p q r : Tm}
-
-/-- Every term reduces to itself by parallel reduction. -/
-private theorem Par.refl (t : Tm) : Par t t := by
-  induction t with
-  | var => exact .var _
-  | srt => exact .srt _
-  | app _ _ i j => exact .app i j
-  | lam _ _ i j => exact .lam i j
-  | pi _ _ i j => exact .pi i j
-
-/-- If $p$ reduces to $q$ by parallel reduction, then $p$ renamed by $f$ reduces to $q$ renamed by
-$f$ by parallel reduction. -/
-private theorem Par.map_rename (h : Par p q) (f : Nat → Nat) : Par (rename f p) (rename f q) := by
-  induction h generalizing f with
-  | var => exact .var _
-  | srt => exact .srt _
-  | app _ _ i j => exact .app (i f) (j f)
-  | lam _ _ i j => exact .lam (i f) (j (liftRen f))
-  | pi _ _ i j => exact .pi (i f) (j (liftRen f))
-  | beta _ _ i j =>
-    rw [rename_single]
-    exact .beta (i (liftRen f)) (j f)
-
-/-- If $p$ reduces to $q$, and $\sigma(i)$ to $\tau(i)$ for all $i$, by parallel reduction, then $p$
-with $\sigma$ substituted reduces to $q$ with $\tau$ substituted by parallel reduction. -/
-private theorem Par.map_substAll (h : Par p q) {σ τ : Subst} (g : ∀ i, Par (σ i) (τ i)) :
-    Par (substAll σ p) (substAll τ q) := by
-  have liftg {σ τ : Subst} (g : ∀ i, Par (σ i) (τ i)) (i : Nat) :
-      Par (liftSubst σ i) (liftSubst τ i) := by
-    cases i with
-    | zero => exact .var _
-    | succ i => exact (g i).map_rename _
-  induction h generalizing σ τ with
-  | var => exact g _
-  | srt => exact .srt _
-  | app _ _ i j => exact .app (i g) (j g)
-  | lam _ _ i j => exact .lam (i g) (j (liftg g))
-  | pi _ _ i j => exact .pi (i g) (j (liftg g))
-  | beta _ _ i j =>
-    rw [substAll_single]
-    exact .beta (i (liftg g)) (j g)
-
-/-- If $p$ reduces to $q$ and $a$ to $b$ by parallel reduction, then $p$ with $a$ substituted for
-the variable $0$ reduces to $q$ with $b$ substituted for it by parallel reduction. -/
-private theorem Par.map_single {a b : Tm} (h : Par p q) (g : Par a b) :
-    Par (substAll (single a) p) (substAll (single b) q) :=
-  h.map_substAll fun i => by
-    cases i with
-    | zero => exact g
-    | succ => exact .var _
-
-/-- If $p$ reduces to $q$ and to $r$ by parallel reduction, then $q$ and $r$ both reduce to some
-term $z$ by parallel reduction. -/
-private theorem Par.diamond (h : Par p q) (g : Par p r) : ∃ z, Par q z ∧ Par r z := by
-  induction h generalizing r with
-  | var =>
-    cases g
-    exact ⟨_, .var _, .var _⟩
-  | srt =>
-    cases g
-    exact ⟨_, .srt _, .srt _⟩
-  | lam _ _ i j =>
-    cases g with
-    | lam a b =>
-      obtain ⟨_, l, m⟩ := i a
-      obtain ⟨_, n, o⟩ := j b
-      exact ⟨_, .lam l n, .lam m o⟩
-  | pi _ _ i j =>
-    cases g with
-    | pi a b =>
-      obtain ⟨_, l, m⟩ := i a
-      obtain ⟨_, n, o⟩ := j b
-      exact ⟨_, .pi l n, .pi m o⟩
-  | app h _ i j =>
-    cases g with
-    | app a b =>
-      obtain ⟨_, l, m⟩ := i a
-      obtain ⟨_, n, o⟩ := j b
-      exact ⟨_, .app l n, .app m o⟩
-    | @beta A _ _ _ _ hb ha =>
-      obtain ⟨_, l, m⟩ := i (.lam (.refl A) hb)
-      obtain ⟨_, n, o⟩ := j ha
-      cases h
-      cases m with
-      | lam _ hm =>
-        cases l with
-        | lam _ hl => exact ⟨_, .beta hl n, hm.map_single o⟩
-  | beta _ _ i j =>
-    cases g with
-    | app a b =>
-      cases a with
-      | lam _ c =>
-        obtain ⟨_, l, m⟩ := i c
-        obtain ⟨_, n, o⟩ := j b
-        exact ⟨_, l.map_single n, .beta m o⟩
-    | beta a b =>
-      obtain ⟨_, l, m⟩ := i a
-      obtain ⟨_, n, o⟩ := j b
-      exact ⟨_, l.map_single n, m.map_single o⟩
-
-/-- A step of beta reduction is a parallel reduction. -/
-private theorem Step.par (h : Step p q) : Par p q := by
-  induction h with
-  | beta =>
-    rw [subst_eq_substAll]
-    exact .beta (.refl _) (.refl _)
-  | appFun _ _ i => exact .app i (.refl _)
-  | appArg _ _ i => exact .app (.refl _) i
-  | lamTy _ _ i => exact .lam i (.refl _)
-  | lamBody _ _ i => exact .lam (.refl _) i
-  | piDom _ _ i => exact .pi i (.refl _)
-  | piCod _ _ i => exact .pi (.refl _) i
-
-/-- Convertible terms reduce to a common term by repeated parallel reduction. -/
-private theorem Conv.join (h : Conv p q) : Relation.Join (Relation.ReflTransGen Par) p q := by
-  induction h with
-  | refl => exact ⟨_, .refl, .refl⟩
-  | bwd _ h ih =>
-    obtain ⟨z, l, m⟩ := ih
-    exact ⟨z, l, m.head h.par⟩
-  | fwd _ h ih =>
-    obtain ⟨z, l, m⟩ := ih
-    have hd : ∀ a b c, Par a b → Par a c →
-        ∃ d, Relation.ReflGen Par b d ∧ Relation.ReflTransGen Par c d := by
-      intro a b c i j
-      obtain ⟨d, l, r⟩ := i.diamond j
-      exact ⟨d, .single l, .single r⟩
-    obtain ⟨w, f, g⟩ := Relation.church_rosser hd m (.single h.par)
-    exact ⟨w, l.trans f, g⟩
+variable {p q : Tm}
 
 /-- If $p$ reduces to $q$ by parallel reduction, then both have the same code under every
 valuation. -/
@@ -1126,14 +905,13 @@ private theorem Par.code_eq (h : Par p q) : code p = code q := by
     simp only [code, i, j]
   | beta _ _ i j =>
     funext ρ
-    simp only [code, code_substAll_single, app_graph_code, i, j]
+    simp only [code, subst_eq_substAll, code_substAll_single, app_graph_code, i, j]
 
 /-- Convertible terms have the same code under every valuation. -/
 private theorem Conv.code_eq (h : Conv p q) : code p = code q := by
-  induction h with
-  | refl => rfl
-  | fwd _ s ih => exact ih.trans s.par.code_eq
-  | bwd _ s ih => exact ih.trans s.par.code_eq.symm
+  have sameCode : Equivalence (fun a b => code a = code b) := ⟨fun _ => rfl, Eq.symm, Eq.trans⟩
+  exact Relation.join_le_of_equivalence_of_le sameCode
+    (Relation.reflTransGen_le_of_equivalence_of_le sameCode fun _ _ s => s.code_eq) p q h.join
 
 /-! ### Typing in the interpretation by codes -/
 
@@ -1532,7 +1310,7 @@ private theorem Eval.par (g : Par p q) (e : Eval ρ p v) : Eval ρ q v := by
       cases ef with
       | lam _ eb =>
         obtain ⟨rfl, hfg⟩ := mkFn_inj he
-        rw [hfg x hx]
+        rw [hfg x hx, subst_eq_substAll]
         exact (i (eb x hx)).map_substAll
           (matches_single ((congrFun ha.code_eq _).symm.trans ex) fun h => j (eh h))
 
