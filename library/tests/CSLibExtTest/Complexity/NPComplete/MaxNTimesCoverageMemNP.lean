@@ -13,8 +13,8 @@ import all CSLibExt.Complexity.NPComplete.MaxNTimesCoverageMemNP
 /-!
 # MAXIMUM n-TIMES COVERAGE belongs to NP: tests
 
-The theorem in the form stated for the problem; the check of certificates on small instances; and
-the verifier on encoded instances and certificates, through `verify_of_decode`.
+The theorem in the form stated for the problem and the check on small instances, both directly
+and after decoding an encoded instance-certificate pair.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MaxNTimesCoverageMemNP
@@ -56,13 +56,19 @@ example : check (2, [[1], [1, 1]], [5, 3], 2, 5) ([true, true], 2, [0], [[1, 1]]
     false := by
   decide
 
--- The verifier on encodings computes the check.
-example : verify (bitEncode (inst 2 5), bitEncode firstTwo) = true := by
-  rw [verify_of_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+-- All three overlays cover both elements twice, but listing just the first suffices.
+example : check (inst 3 5) ([true, true, true], 3, [0], [[1, 1, 0]], [2], [5], 5) = true := by
   decide
 
-example : verify (bitEncode (inst 2 6), bitEncode firstTwo) = false := by
-  rw [verify_of_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+-- Decode the pair before running the typed check.
+example : (bitDecode (α := Instance × Certificate) (bitEncode (inst 2 5, firstTwo))).elim false
+    (fun z => check z.1 z.2) = true := by
+  rw [bitDecode_bitEncode]
+  decide
+
+example : (bitDecode (α := Instance × Certificate) (bitEncode (inst 2 6, firstTwo))).elim false
+    (fun z => check z.1 z.2) = false := by
+  rw [bitDecode_bitEncode]
   decide
 
 end CSLibExtTest.Complexity.NPComplete.MaxNTimesCoverageMemNP
