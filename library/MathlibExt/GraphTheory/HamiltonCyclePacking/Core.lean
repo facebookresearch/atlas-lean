@@ -109,6 +109,26 @@ theorem hasHamPacking_of_labelled_leave {n h t d : ℕ} (hh : 0 < h) (F G : Simp
     simp only [nsmul_eq_mul]; push_cast; ring
   -- lower bounds on the sizes
   have hsize (c) : ∑ x ∈ M, (2 - dg (L c) x) ≤ 2 * (d + 1 + 2 * t) := by
+    have hpairs (P : Fin n → Fin n → Prop) [decP : DecidableRel P] :
+        ∑ x ∈ M, (#{y | P x y} : ℤ) ≤ #{p : Fin n × Fin n | P p.1 p.2} := by
+      rw [← Nat.cast_sum, Nat.cast_le]
+      refine (sum_le_sum_of_subset (subset_univ _)).trans_eq ?_
+      simp only [card_filter, Fintype.sum_prod_type]
+    have hcover {α : Type} (s : Finset α) (J D : α → ℕ) (hJ : ∀ a ∈ s, J a < h)
+        (P : Fin n → Fin n → Prop) [decP : DecidableRel P]
+        (hP : ∀ x y, P x y → ∃ a ∈ s, x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧
+          cls h x y = J a ∧ ds x y = D a) :
+        ∑ x ∈ M, (#{y | P x y} : ℤ) ≤ 4 * #s := by
+      let pairs (a : α) : Finset (Fin n × Fin n) := {p | p.1 ≠ p.2 ∧ p.1.val < 2 * h ∧
+        p.2.val < 2 * h ∧ cls h p.1 p.2 = J a ∧ ds p.1 p.2 = D a}
+      refine (hpairs P).trans ?_
+      norm_cast
+      rw [mul_comm]
+      refine (card_le_card ?_).trans (card_biUnion_le_card_mul s pairs 4
+        fun a ha => card_cls_ds_le (hJ a ha))
+      rintro ⟨x, y⟩ hxy
+      obtain ⟨a, ha, hp⟩ := hP x y (mem_filter.mp hxy).2
+      exact mem_biUnion.mpr ⟨a, ha, mem_filter.mpr ⟨mem_univ _, hp⟩⟩
     rcases Nat.lt_or_ge c.val h with hc | hc
     · -- sum classes
       set j := c.val with hj
@@ -191,42 +211,13 @@ theorem hasHamPacking_of_labelled_leave {n h t d : ℕ} (hh : 0 < h) (F G : Simp
           · exact .inl (Fin.ext h1)
           · exact .inr (Fin.ext h1)
         exact_mod_cast (card_le_card this).trans card_le_two
-      have hs2 : ∑ x ∈ M, (#{y : Fin n | F.Adj x y ∧ cls h x y = j} : ℤ) ≤
-          #{a : Fin n × Fin n | F.Adj a.1 a.2 ∧ cls h a.1 a.2 = j} := by
-        have h1 : #{a : Fin n × Fin n | F.Adj a.1 a.2 ∧ cls h a.1 a.2 = j} =
-            ∑ x, #{y : Fin n | F.Adj x y ∧ cls h x y = j} := by
-          rw [card_filter, Fintype.sum_prod_type]
-          simp only [card_filter]
-        rw [h1]
-        push_cast
-        exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun _ _ _ => by positivity
-      have hs3 : ∑ x ∈ M, (#{y : Fin n | (x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧
-          cls h x y = j) ∧ ∃ i, dl i = ds x y ∧ i ∉ I j} : ℤ) ≤ 4 * (t - #(I j) : ℕ) := by
-        have h1 : ∀ x : Fin n, #{y : Fin n | (x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧
-            cls h x y = j) ∧ ∃ i, dl i = ds x y ∧ i ∉ I j} ≤ ∑ i ∈ (I j)ᶜ,
-            #{y : Fin n | x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧ cls h x y = j ∧
-              ds x y = dl i} := by
-          intro x
-          refine (card_le_card ?_).trans card_biUnion_le
-          intro y hy
-          simp only [mem_filter, mem_univ, true_and] at hy
-          obtain ⟨⟨a1, a2, a3, a4⟩, i, a5, a6⟩ := hy
-          simp only [mem_biUnion, mem_compl, mem_filter, mem_univ, true_and]
-          exact ⟨i, a6, a1, a2, a3, a4, a5.symm⟩
-        have h2 : ∑ x ∈ M, #{y : Fin n | (x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧
-            cls h x y = j) ∧ ∃ i, dl i = ds x y ∧ i ∉ I j} ≤ ∑ i ∈ (I j)ᶜ, 4 := by
-          calc _ ≤ ∑ x, ∑ i ∈ (I j)ᶜ, #{y : Fin n | x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧
-                cls h x y = j ∧ ds x y = dl i} :=
-                (sum_le_sum_of_subset (subset_univ _)).trans (sum_le_sum fun x _ => h1 x)
-            _ = ∑ i ∈ (I j)ᶜ, ∑ x, #{y : Fin n | x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧
-                cls h x y = j ∧ ds x y = dl i} := sum_comm
-            _ ≤ _ := by
-                refine sum_le_sum fun i _ => ?_
-                have h3 := card_cls_ds_le (n := n) (δ := dl i) hc
-                rw [card_filter, Fintype.sum_prod_type] at h3
-                simpa only [card_filter] using h3
-        rw [sum_const, card_compl, Fintype.card_fin, smul_eq_mul, mul_comm _ 4] at h2
-        exact_mod_cast h2
+      have hs2 := hpairs fun x y => F.Adj x y ∧ cls h x y = j
+      have hs3 := hcover (I j)ᶜ (fun _ => j) dl (fun _ _ => hc)
+        (fun x y => (x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧ cls h x y = j) ∧
+          ∃ i, dl i = ds x y ∧ i ∉ I j) (by
+          rintro x y ⟨⟨hne, hx, hy, hcls⟩, i, hd, hi⟩
+          exact ⟨i, mem_compl.mpr hi, hne, hx, hy, hcls, hd.symm⟩)
+      rw [card_compl, Fintype.card_fin] at hs3
       have h4 := sum_le_sum hpt
       rw [sum_add_distrib, sum_add_distrib, sum_add_distrib] at h4
       have h5 : ((#{a : Fin n × Fin n | F.Adj a.1 a.2 ∧ cls h a.1 a.2 = j} +
@@ -335,43 +326,13 @@ theorem hasHamPacking_of_labelled_leave {n h t d : ℕ} (hh : 0 < h) (F G : Simp
         intro a ha h'; simp only [one_ne_zero, ite_false, mem_Ico]; omega)
       have hs1' := hval (fun a => a < dl i) 0 (by
         intro a ha h'; simpa using h')
-      have hs2 : ∑ x ∈ M, (#{y : Fin n | F.Adj x y ∧ ds x y = dl i} : ℤ) ≤
-          #{a : Fin n × Fin n | F.Adj a.1 a.2 ∧ ds a.1 a.2 = dl i} := by
-        have h1 : #{a : Fin n × Fin n | F.Adj a.1 a.2 ∧ ds a.1 a.2 = dl i} =
-            ∑ x, #{y : Fin n | F.Adj x y ∧ ds x y = dl i} := by
-          rw [card_filter, Fintype.sum_prod_type]
-          simp only [card_filter]
-        rw [h1]
-        push_cast
-        exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun _ _ _ => by positivity
-      have hs3 : ∑ x ∈ M, (#{y : Fin n | (x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧
-          ds x y = dl i) ∧ i ∈ I (cls h x y)} : ℤ) ≤ 4 * #{j ∈ range h | i ∈ I j} := by
-        have h1 : ∀ x : Fin n, #{y : Fin n | (x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧
-            ds x y = dl i) ∧ i ∈ I (cls h x y)} ≤ ∑ j ∈ range h with i ∈ I j,
-            #{y : Fin n | x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧ cls h x y = j ∧
-              ds x y = dl i} := by
-          intro x
-          refine (card_le_card ?_).trans card_biUnion_le
-          intro y hy
-          simp only [mem_filter, mem_univ, true_and] at hy
-          obtain ⟨⟨a1, a2, a3, a4⟩, a5⟩ := hy
-          simp only [mem_biUnion, mem_filter, mem_univ, true_and, mem_range]
-          exact ⟨cls h x y, ⟨cls_lt hh, a5⟩, a1, a2, a3, rfl, a4⟩
-        have h2 : ∑ x ∈ M, #{y : Fin n | (x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧
-            ds x y = dl i) ∧ i ∈ I (cls h x y)} ≤ ∑ j ∈ range h with i ∈ I j, 4 := by
-          calc _ ≤ ∑ x, ∑ j ∈ range h with i ∈ I j, #{y : Fin n | x ≠ y ∧ x.val < 2 * h ∧
-                y.val < 2 * h ∧ cls h x y = j ∧ ds x y = dl i} :=
-                (sum_le_sum_of_subset (subset_univ _)).trans (sum_le_sum fun x _ => h1 x)
-            _ = ∑ j ∈ range h with i ∈ I j, ∑ x, #{y : Fin n | x ≠ y ∧ x.val < 2 * h ∧
-                y.val < 2 * h ∧ cls h x y = j ∧ ds x y = dl i} := sum_comm
-            _ ≤ _ := by
-                refine sum_le_sum fun j hj => ?_
-                have hj' := mem_range.mp (mem_filter.mp hj).1
-                have h3 := card_cls_ds_le (n := n) (δ := dl i) hj'
-                rw [card_filter, Fintype.sum_prod_type] at h3
-                simpa only [card_filter] using h3
-        rw [sum_const, smul_eq_mul, mul_comm _ 4] at h2
-        exact_mod_cast h2
+      have hs2 := hpairs fun x y => F.Adj x y ∧ ds x y = dl i
+      have hs3 := hcover {j ∈ range h | i ∈ I j} id (fun _ => dl i)
+        (fun _ hj => mem_range.mp (mem_filter.mp hj).1)
+        (fun x y => (x ≠ y ∧ x.val < 2 * h ∧ y.val < 2 * h ∧ ds x y = dl i) ∧
+          i ∈ I (cls h x y)) (by
+          rintro x y ⟨⟨hne, hx, hy, hd⟩, hI⟩
+          exact ⟨cls h x y, mem_filter.mpr ⟨mem_range.mpr (cls_lt hh), hI⟩, hne, hx, hy, rfl, hd⟩)
       have h4 := sum_le_sum hpt
       rw [sum_add_distrib, sum_add_distrib, sum_add_distrib, sum_add_distrib] at h4
       have h5 : ((2 * dl i + #{a : Fin n × Fin n | F.Adj a.1 a.2 ∧ ds a.1 a.2 = dl i} +
