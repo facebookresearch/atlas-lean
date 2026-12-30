@@ -8,15 +8,6 @@ $$
 
 Brackets extract the coefficient of the indicated monomial, including the constant coefficient for $n=0$.
 
-## Depends on
-
-- [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Admissible families of formal power series](../coefficientwise-substitution-of-power-series/admissible-families.md), for coefficients indexed by exponent vectors.
-
-## Proof depends on
-
-None; this is a definition.
-
 ## Related results
 
 - [Directional diagonal of a formal power series](../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/formal-diagonals/directional-diagonal.md), for general directions over the complex numbers.
