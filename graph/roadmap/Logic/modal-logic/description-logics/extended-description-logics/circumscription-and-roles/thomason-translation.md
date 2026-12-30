@@ -16,7 +16,7 @@ The left side ranges over unrestricted structures; the right side is consequence
 ## Proof depends on
 
 - [Frames of several roles that carry the monadic second-order theory of a binary relation](frames-carrying-a-monadic-second-order-theory.md)
-- [Frame consequence for several roles reduces to frame consequence for one role](frame-consequence-from-several-roles-to-one.md)
+- [Realizing a finite role signature inside one relation](realizing-a-finite-role-signature-inside-one-relation.md)
 
 ## Sources
 
