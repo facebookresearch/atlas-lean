@@ -185,18 +185,16 @@ public theorem coset_folding_of_field {F : Type*} [Field F] (a N : ℕ)
   have hω0 : ω ≠ 0 := hω.ne_zero haN.ne'
   have hωa : IsPrimitiveRoot (ω ^ a) N := hω.pow haN rfl
   have hωN : IsPrimitiveRoot (ω ^ N) a := hω.pow haN (mul_comm a N)
-  have hωaN : ω ^ (a * N) = 1 := hω.pow_eq_one
-  have hmodN (n : ℕ) : (ω ^ a) ^ n = (ω ^ a) ^ (n % N) := by
-    conv_lhs => rw [← Nat.div_add_mod n N, pow_add, pow_mul, hωa.pow_eq_one, one_pow, one_mul]
-  have hmoda (n : ℕ) : (ω ^ N) ^ n = (ω ^ N) ^ (n % a) := by
-    conv_lhs => rw [← Nat.div_add_mod n a, pow_add, pow_mul, hωN.pow_eq_one, one_pow, one_mul]
-  have hmodaN (n : ℕ) : ω ^ n = ω ^ (n % (a * N)) := by
-    conv_lhs => rw [← Nat.div_add_mod n (a * N), pow_add, pow_mul, hωaN, one_pow, one_mul]
+  have : NeZero a := ⟨ha.ne'⟩
   have hβ' (i : Fin N) : β i = g ^ a * (ω ^ a) ^ i.val := by
-    rw [hβ, mul_pow, ← pow_mul, ← pow_mul, mul_comm a i.val]
-  have hαa (i : Fin (a * N)) : α i ^ a = g ^ a * (ω ^ a) ^ i.val := by
-    rw [hα, mul_pow, ← pow_mul, ← pow_mul, mul_comm a i.val]
-  have hpowN (j : ℕ) : ω ^ (j * N) = (ω ^ N) ^ j := by rw [← pow_mul, mul_comm]
+    rw [hβ, mul_pow, pow_right_comm]
+  have hfiber (y : F) (j : ℕ) : (y * (ω ^ N) ^ j) ^ a = y ^ a := by
+    rw [mul_pow, pow_right_comm (ω ^ N), hωN.pow_eq_one, one_pow, mul_one]
+  have hx (j : Fin a) (i : Fin N) :
+      α (finProdFinEquiv (j, i)) = (g * ω ^ i.val) * (ω ^ N) ^ j.val := by
+    rw [hα, finProdFinEquiv_apply_val, pow_add, pow_mul, mul_assoc]
+  have hxa (j : Fin a) (i : Fin N) : α (finProdFinEquiv (j, i)) ^ a = β i := by
+    rw [hx, hfiber, hβ]
   have h1 : Function.Injective α := by
     intro i j h
     rw [hα, hα] at h
@@ -209,47 +207,29 @@ public theorem coset_folding_of_field {F : Type*} [Field F] (a N : ℕ)
     ext x
     constructor
     · rintro ⟨i, rfl⟩
-      refine ⟨α ⟨i.val, lt_of_lt_of_le i.isLt (Nat.le_mul_of_pos_left N ha)⟩, ⟨_, rfl⟩, ?_⟩
-      simp only [hα, hβ]
-    · rintro ⟨_, ⟨i, rfl⟩, rfl⟩
-      refine ⟨⟨i.val % N, Nat.mod_lt _ hN⟩, ?_⟩
-      simp only [hβ', hαa]
-      rw [← hmodN]
+      exact ⟨_, ⟨finProdFinEquiv (0, i), rfl⟩, hxa 0 i⟩
+    · rintro ⟨_, ⟨l, rfl⟩, rfl⟩
+      obtain ⟨⟨j, i⟩, rfl⟩ := finProdFinEquiv.surjective l
+      exact ⟨i, (hxa j i).symm⟩
   refine ⟨h1, ?_, h3, h4, ?_, ?_, ?_, ?_⟩
   · rw [Set.ncard_range_of_injective h1, Nat.card_eq_fintype_card, Fintype.card_fin]
   · rw [Set.ncard_range_of_injective h3, Nat.card_eq_fintype_card, Fintype.card_fin]
   · rintro y ⟨i₀, rfl⟩
     have hy : α i₀ ≠ 0 := by rw [hα]; exact mul_ne_zero hg (pow_ne_zero _ hω0)
     refine ⟨fun j j' h => ?_, ?_⟩
-    · simp only [hpowN] at h
+    · simp only [pow_mul' ω] at h
       exact Fin.ext (hωN.pow_inj j.isLt j'.isLt (mul_left_cancel₀ hy h))
     ext x
     constructor
-    · rintro ⟨⟨i, rfl⟩, hx⟩
-      have hi₀ : i₀.val ≤ i.val + a * N := by have := i₀.isLt; omega
-      obtain ⟨e, he⟩ : ∃ e, e = i.val + a * N - i₀.val := ⟨_, rfl⟩
-      have hsplit : ω ^ i.val = ω ^ i₀.val * ω ^ e := by
-        rw [← pow_add, he, Nat.add_sub_cancel' hi₀, pow_add, hωaN, mul_one]
-      have hea : (ω ^ e) ^ a = 1 := by
-        have hx' : (ω ^ i.val) ^ a = (ω ^ i₀.val) ^ a := by
-          rw [hα, hα, mul_pow, mul_pow] at hx
-          exact mul_left_cancel₀ (pow_ne_zero a hg) hx
-        have h' : (ω ^ i₀.val) ^ a * (ω ^ e) ^ a = (ω ^ i₀.val) ^ a * 1 := by
-          rw [← mul_pow, ← hsplit, mul_one, hx']
-        exact mul_left_cancel₀ (pow_ne_zero a (pow_ne_zero _ hω0)) h'
-      rw [← pow_mul, hω.pow_eq_one_iff_dvd, mul_comm e a] at hea
-      obtain ⟨t, ht⟩ := Nat.dvd_of_mul_dvd_mul_left ha hea
-      refine ⟨⟨t % a, Nat.mod_lt _ ha⟩, ?_⟩
-      change α i₀ * ω ^ ((t % a) * N) = α i
-      rw [hpowN, ← hmoda, ← pow_mul, ← ht, hα, hα, hsplit, mul_assoc]
+    · rintro ⟨-, heq⟩
+      have hdiv : (x / α i₀) ^ a = 1 := by rw [div_pow, heq, div_self (pow_ne_zero a hy)]
+      obtain ⟨j, hj, hroot⟩ := hωN.eq_pow_of_pow_eq_one hdiv
+      refine ⟨⟨j, hj⟩, ?_⟩
+      simp only [pow_mul' ω, hroot, mul_div_cancel₀ _ hy]
     · rintro ⟨j, rfl⟩
       refine ⟨⟨⟨(i₀.val + j.val * N) % (a * N), Nat.mod_lt _ haN⟩, ?_⟩, ?_⟩
-      · change α ⟨_, _⟩ = α i₀ * ω ^ (j.val * N)
-        simp only [hα]
-        rw [← hmodaN, pow_add, mul_assoc]
-      · change (α i₀ * ω ^ (j.val * N)) ^ a = α i₀ ^ a
-        rw [mul_pow, ← pow_mul, show j.val * N * a = a * N * j.val by ring, pow_mul, hωaN,
-          one_pow, mul_one]
+      · simp only [hα, hω.eq_orderOf, pow_mod_orderOf, pow_add, mul_assoc]
+      · simp only [pow_mul' ω, hfiber]
   · intro k hk
     exact ⟨finrank_code h1 (Nat.mul_le_mul_left a hk), finrank_code h3 hk⟩
   · intro f c
@@ -270,25 +250,17 @@ public theorem coset_folding_of_field {F : Type*} [Field F] (a N : ℕ)
       exact (assemble_components ha _).symm
     have hdecomp (i : Fin (a * N)) : f i = ∑ r : Fin a, α i ^ r.val * (c r).eval (α i ^ a) := by
       rw [← hPeval, hPc, eval_assemble]
-    have ha0 : (a : F) ≠ 0 := by
-      have : NeZero a := ⟨ha.ne'⟩
-      exact hωN.neZero'.out
-    refine ⟨fun r => ?_, hdecomp, fun i r => ?_, fun q hq hfq => ?_, fun k hk hf => ?_⟩
-    · rw [hc, degree_lt_iff_coeff_zero]
+    have hdeg {k : ℕ} (h : (Lagrange.interpolate Finset.univ α f).degree < (a * k : ℕ))
+        (r : Fin a) : (c r).degree < k := by
+      rw [degree_lt_iff_coeff_zero] at h ⊢
       intro m hm
-      rw [coeff_contract ha.ne', coeff_divByMonic_X_pow]
-      refine coeff_eq_zero_of_degree_lt (hPdeg.trans_le ?_)
-      have : a * N ≤ m * a + r.val :=
-        Nat.le_add_right_of_le (by rw [mul_comm m a]; exact Nat.mul_le_mul_left a hm)
-      exact_mod_cast this
+      rw [← coeff_assemble, ← hPc]
+      exact h _ (Nat.le_add_right_of_le (Nat.mul_le_mul_left a hm))
+    refine ⟨hdeg hPdeg, hdecomp, fun i r => ?_, fun q hq hfq => ?_, fun k hk hf => ?_⟩
     · -- The inverse DFT: expand `f` on the fiber `g * ω ^ i * (ω ^ N) ^ j` by the decomposition
       -- and sum over `j`, using the orthogonality of the powers of the primitive `a`-th root
       -- `ω ^ N`.
-      have hx (j : Fin a) : α (finProdFinEquiv (j, i)) = (g * ω ^ i.val) * (ω ^ N) ^ j.val := by
-        rw [hα, finProdFinEquiv_apply_val, pow_add, ← hpowN, mul_comm N j.val, mul_assoc]
-      have hxa (j : Fin a) : α (finProdFinEquiv (j, i)) ^ a = β i := by
-        rw [hx, mul_pow, ← pow_mul, mul_comm j.val a, pow_mul, hωN.pow_eq_one, one_pow, mul_one,
-          hβ]
+      have ha0 : (a : F) ≠ 0 := hωN.neZero'.out
       have hrw (j : Fin a) :
           (α (finProdFinEquiv (j, i)) ^ r.val)⁻¹ * f (finProdFinEquiv (j, i)) =
             ∑ s : Fin a, (c s).eval (β i) *
@@ -315,14 +287,8 @@ public theorem coset_folding_of_field {F : Type*} [Field F] (a N : ℕ)
           exact hp.trans_le (by exact_mod_cast Nat.mul_le_mul_left a hk)
         · rw [← hpf]
           rfl
-      have hck (r : Fin a) : (c r).degree < k := by
-        rw [hc, ← hpP, degree_lt_iff_coeff_zero]
-        intro m hm
-        rw [coeff_contract ha.ne', coeff_divByMonic_X_pow]
-        refine coeff_eq_zero_of_degree_lt (hp.trans_le ?_)
-        have : a * k ≤ m * a + r.val :=
-          Nat.le_add_right_of_le (by rw [mul_comm m a]; exact Nat.mul_le_mul_left a hm)
-        exact_mod_cast this
+      rw [hpP] at hp
+      have hck := hdeg hp
       refine ⟨hck, fun z => mem_code.mpr ⟨∑ r : Fin a, C (z ^ r.val) * c r, ?_, ?_⟩⟩
       · have hmem : ∑ r : Fin a, C (z ^ r.val) * c r ∈ degreeLT F k :=
           Submodule.sum_mem _ fun r _ => by
