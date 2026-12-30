@@ -516,34 +516,6 @@ theorem iCycles_homogenizeCycles (A : Rep k G) (n : ℕ)
   simp only [TopModuleCat.hom_ofHom,
     ContinuousLinearMap.toSpanSingleton_apply, one_smul]
 
-omit [DiscreteTopology k] in
-set_option backward.isDefEq.respectTransparency false in
-private theorem forget_mapCyclesIso_homologyπ
-    (K : CochainComplex (TopModuleCat k) ℕ) (n : ℕ) :
-    ((K.sc n).mapCyclesIso
-        (forget₂ (TopModuleCat k) (ModuleCat k))).hom ≫
-      (forget₂ (TopModuleCat k) (ModuleCat k)).map (K.homologyπ n) =
-    (((forget₂ (TopModuleCat k) (ModuleCat k)).mapHomologicalComplex
-        (ComplexShape.up ℕ)).obj K).homologyπ n ≫
-      ((HomologicalComplex.mapHomologyFunctorIso n
-        (forget₂ (TopModuleCat k) (ModuleCat k))).app K).hom := by
-  let S := K.sc n
-  let F := forget₂ (TopModuleCat k) (ModuleCat k)
-  let h := S.homologyData.left
-  change (S.mapCyclesIso F).hom ≫ F.map S.homologyπ =
-    (S.map F).homologyπ ≫ (S.mapHomologyIso F).hom
-  rw [h.mapCyclesIso_eq F, h.mapHomologyIso_eq F]
-  simp only [Iso.trans_hom]
-  change (h.map F).cyclesIso.hom ≫ F.map h.cyclesIso.inv ≫
-      F.map S.homologyπ =
-    (S.map F).homologyπ ≫ (h.map F).homologyIso.hom ≫
-      F.map h.homologyIso.inv
-  rw [← F.map_comp, ← h.π_comp_homologyIso_inv, F.map_comp]
-  conv_rhs =>
-    rw [← Category.assoc,
-      (h.map F).homologyπ_comp_homologyIso_hom]
-  rfl
-
 /-- The homogeneous continuous cochain complex after forgetting topology. -/
 noncomputable abbrev finiteDiscreteHomogeneousCochains (A : Rep k G) :
     CochainComplex (ModuleCat k) ℕ :=
@@ -800,18 +772,9 @@ theorem finiteDiscreteCohomologyLinearEquiv_π
   have hπ :
       ((HomologicalComplex.mapHomologyFunctorIso n F).app K).hom
           (((K.sc n).map F).homologyπ z) =
-        (F.map (K.homologyπ n)).hom (((K.sc n).mapCyclesIso F).hom z) := by
-    change ((HomologicalComplex.mapHomologyFunctorIso n
-        (forget₂ (TopModuleCat k) (ModuleCat k))).app K).hom
-          (((((forget₂ (TopModuleCat k) (ModuleCat k)).mapHomologicalComplex
-            (ComplexShape.up ℕ)).obj K).homologyπ n) z) =
-      ((forget₂ (TopModuleCat k) (ModuleCat k)).map
-          (K.homologyπ n)).hom
-        (((K.sc n).mapCyclesIso
-          (forget₂ (TopModuleCat k) (ModuleCat k))).hom z)
-    have h := ConcreteCategory.congr_hom
-      (forget_mapCyclesIso_homologyπ K n) z
-    convert h.symm using 1
+        (F.map (K.homologyπ n)).hom (((K.sc n).mapCyclesIso F).hom z) :=
+    ConcreteCategory.congr_hom
+      (ShortComplex.homologyπ_comp_mapHomologyIso_hom (K.sc n) F) z
   rw [hπ, mapCyclesIso_homogenizeCycles]
   rfl
 
