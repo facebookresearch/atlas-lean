@@ -11,14 +11,6 @@ In an additive model with intercept, condition and batch, suppose the condition 
 
 The exact kernels, ranks and minor here are calculations for the exercise. They concern the mean $X(\alpha,\beta,\gamma)^\top$, not causal effects or precision.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None (the two identical columns are linearly dependent).
-
 ## Sources
 
 - Love, Anders and Huber, [DESeq2 1.46.0, “Model matrix not full rank,” subsection “Linear combinations”](https://bioconductor.org/packages/3.20/bioc/vignettes/DESeq2/inst/doc/DESeq2.html#model-matrix-not-full-rank), give the identical batch and condition columns and state that their separate effects cannot be fit.
