@@ -114,20 +114,11 @@ private lemma abs_sw_le (T t : ℝ) : |sw T t| ≤ 1 := by
   unfold sw
   split_ifs <;> norm_num
 
--- The product of a bounded measurable reference with an integrable input is integrable.
-private lemma intervalIntegrable_mul_of_bdd {r V : ℝ → ℝ} {a b C : ℝ} (hr : Measurable r)
-    (hC : ∀ t, |r t| ≤ C) (hV : IntervalIntegrable V volume a b) :
-    IntervalIntegrable (fun t => r t * V t) volume a b := by
-  refine (hV.norm.const_mul C).mono_fun'
-    (hr.aestronglyMeasurable.mul hV.def'.aestronglyMeasurable) ?_
-  refine Filter.Eventually.of_forall fun t => ?_
-  simp only [norm_mul, Real.norm_eq_abs]
-  exact mul_le_mul_of_nonneg_right (hC t) (abs_nonneg _)
-
 private lemma intervalIntegrable_sw_mul {T : ℝ} {V : ℝ → ℝ} {a b : ℝ}
     (hV : IntervalIntegrable V volume a b) :
     IntervalIntegrable (fun t => sw T t * V t) volume a b :=
-  intervalIntegrable_mul_of_bdd (measurable_sw T) (abs_sw_le T) hV
+  intervalIntegrable_iff.mpr (Integrable.bdd_mul hV.def' (measurable_sw T).aestronglyMeasurable
+    (Filter.Eventually.of_forall (abs_sw_le T)))
 
 /-! ## B. Averages against the square wave -/
 
