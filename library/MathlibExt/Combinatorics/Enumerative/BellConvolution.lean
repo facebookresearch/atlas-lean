@@ -11,7 +11,6 @@ module
 public import Mathlib.Combinatorics.Enumerative.Bell
 public import Mathlib.Combinatorics.Enumerative.Stirling
 import Mathlib.Algebra.CharP.Defs
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 @[expose] public section
@@ -23,31 +22,10 @@ namespace MetaMathlibExt
 private lemma bell_range (j : ℕ) :
     (Nat.bell (j + 1) : ℤ) =
       ∑ t ∈ Finset.range (j + 1), ((Nat.choose j t : ℕ) : ℤ) * (Nat.bell t : ℤ) := by
-  have h := Nat.bell_succ' j
-  have h2 : (Nat.bell (j + 1) : ℤ) =
-      ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal j,
-        (((Nat.choose j ij.1 : ℕ)) : ℤ) * ((Nat.bell ij.2 : ℕ) : ℤ) := by
-    calc ((Nat.bell (j + 1) : ℕ) : ℤ)
-        = (((∑ ij ∈ Finset.HasAntidiagonal.antidiagonal j,
-          Nat.choose j ij.1 * Nat.bell ij.2 : ℕ)) : ℤ) := by rw [h]
-      _ = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal j,
-          (((Nat.choose j ij.1 : ℕ)) : ℤ) * ((Nat.bell ij.2 : ℕ) : ℤ) := by
-            rw [Nat.cast_sum]
-            apply Finset.sum_congr rfl
-            intro x _
-            rw [Nat.cast_mul]
-  have h3 := Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-    (fun a b => (((Nat.choose j a : ℕ)) : ℤ) * ((Nat.bell b : ℕ) : ℤ)) j
-  rw [h2, h3]
-  have hrefl := Finset.sum_range_reflect
-    (fun t => (((Nat.choose j t : ℕ)) : ℤ) * ((Nat.bell t : ℕ) : ℤ)) (j + 1)
-  rw [← hrefl]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hkj : k ≤ j := by
-    simp [Finset.mem_range] at hk
-    omega
-  rw [show j + 1 - 1 - k = j - k from by omega, Nat.choose_symm hkj]
+  rw [← Finset.sum_range_reflect, Nat.bell_succ, ← Nat.range_succ_eq_Iic]
+  push_cast
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Nat.choose_symm (Nat.le_of_lt_succ (Finset.mem_range.mp hi))]
 
 -- Recurrence for the inner Stirling-weighted sum, from `stirlingFirst_succ_succ`.
 private lemma inner_rec (n p : ℕ) :
@@ -57,207 +35,37 @@ private lemma inner_rec (n p : ℕ) :
         ((Nat.bell (n + 1 + m) : ℤ) * ((-1 : ℤ) ^ (p - m) * (Nat.stirlingFirst p m : ℤ))))
       - (p : ℤ) * (∑ m ∈ Finset.range (p + 1),
         ((Nat.bell (n + m) : ℤ) * ((-1 : ℤ) ^ (p - m) * (Nat.stirlingFirst p m : ℤ)))) := by
-  have hz0 : Nat.stirlingFirst (p + 1) 0 = 0 := Nat.stirlingFirst_succ_zero p
-  have hrec : ∀ j : ℕ, Nat.stirlingFirst (p + 1) (j + 1)
-      = p * Nat.stirlingFirst p (j + 1) + Nat.stirlingFirst p j :=
-    fun j => Nat.stirlingFirst_succ_succ p j
-  have e1 : (∑ m ∈ Finset.range (p + 1 + 1),
-        ((Nat.bell (n + m) : ℤ) * ((-1 : ℤ) ^ (p + 1 - m) * (Nat.stirlingFirst (p + 1) m : ℤ))))
-      = (∑ j ∈ Finset.range (p + 1),
-        ((Nat.bell (n + (j + 1)) : ℤ) *
-            ((-1 : ℤ) ^ (p + 1 - (j + 1)) * (Nat.stirlingFirst (p + 1) (j + 1) : ℤ))))
-        + ((Nat.bell (n + 0) : ℤ) * ((-1 : ℤ) ^ (p + 1 - 0) * (Nat.stirlingFirst (p + 1) 0 : ℤ))) :=
-    Finset.sum_range_succ' _ (p + 1)
-  have e2 : ((Nat.bell (n + 0) : ℤ) *
-      ((-1 : ℤ) ^ (p + 1 - 0) * (Nat.stirlingFirst (p + 1) 0 : ℤ))) = 0 := by
-    rw [hz0]; simp
-  have hterm : ∀ j ∈ Finset.range (p + 1),
-      ((Nat.bell (n + (j + 1)) : ℤ) *
-          ((-1 : ℤ) ^ (p + 1 - (j + 1)) * (Nat.stirlingFirst (p + 1) (j + 1) : ℤ)))
-      = ((Nat.bell (n + 1 + j) : ℤ) * ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p j : ℤ)))
-        + (p : ℤ) * (((Nat.bell (n + 1 + j) : ℤ) *
-            ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p (j + 1) : ℤ)))) := by
-    intro j _
-    have hexp : p + 1 - (j + 1) = p - j := by omega
-    have hn : n + (j + 1) = n + 1 + j := by omega
-    rw [hexp, hn, hrec j]
-    push_cast
+  -- Shift the subtracted sum by one. The factor `p` kills the lower endpoint even for `p = 0`.
+  let f (m : ℕ) := (p : ℤ) * ((Nat.bell (n + m) : ℤ) *
+    ((-1 : ℤ) ^ (p - m) * (Nat.stirlingFirst p m : ℤ)))
+  have shift : (∑ m ∈ Finset.range (p + 1), f m) =
+      ∑ m ∈ Finset.range (p + 1), f (m + 1) := by
+    have h₀ : f 0 = 0 := by cases p <;> simp [f]
+    have htop : f (p + 1) = 0 := by
+      simp [f, Nat.stirlingFirst_eq_zero_of_lt (Nat.lt_succ_self p)]
+    rw [Finset.sum_range_succ' f p, Finset.sum_range_succ (fun m => f (m + 1)) p, h₀, htop]
+  rw [Finset.sum_range_succ' _ (p + 1), Nat.stirlingFirst_succ_zero, Nat.cast_zero, mul_zero,
+    mul_zero, add_zero, Finset.mul_sum, shift, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun m hm => ?_
+  dsimp only [f]
+  rw [Nat.stirlingFirst_succ_succ, Nat.succ_sub_succ_eq_sub, Nat.add_right_comm n 1 m,
+    Nat.add_assoc n m 1]
+  push_cast
+  rcases lt_or_eq_of_le (Nat.le_of_lt_succ (Finset.mem_range.mp hm)) with h | rfl
+  · rw [show p - m = p - (m + 1) + 1 by omega, pow_succ]
     ring
-  have e3 : (∑ j ∈ Finset.range (p + 1),
-        ((Nat.bell (n + (j + 1)) : ℤ) *
-            ((-1 : ℤ) ^ (p + 1 - (j + 1)) * (Nat.stirlingFirst (p + 1) (j + 1) : ℤ))))
-      = (∑ j ∈ Finset.range (p + 1),
-        ((Nat.bell (n + 1 + j) : ℤ) * ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p j : ℤ))))
-        + (p : ℤ) * (∑ j ∈ Finset.range (p + 1),
-        ((Nat.bell (n + 1 + j) : ℤ) *
-            ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p (j + 1) : ℤ)))) := by
-    have hstep : ∀ j ∈ Finset.range (p + 1),
-        ((Nat.bell (n + (j + 1)) : ℤ) *
-            ((-1 : ℤ) ^ (p + 1 - (j + 1)) * (Nat.stirlingFirst (p + 1) (j + 1) : ℤ)))
-        = (((Nat.bell (n + 1 + j) : ℤ) * ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p j : ℤ)))
-          + (p : ℤ) * (((Nat.bell (n + 1 + j) : ℤ) *
-              ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p (j + 1) : ℤ))))) :=
-      hterm
-    calc (∑ j ∈ Finset.range (p + 1),
-          ((Nat.bell (n + (j + 1)) : ℤ) *
-              ((-1 : ℤ) ^ (p + 1 - (j + 1)) * (Nat.stirlingFirst (p + 1) (j + 1) : ℤ))))
-        = ∑ j ∈ Finset.range (p + 1),
-          ((((Nat.bell (n + 1 + j) : ℤ) * ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p j : ℤ)))
-            + (p : ℤ) * (((Nat.bell (n + 1 + j) : ℤ) *
-                ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p (j + 1) : ℤ)))))) :=
-          Finset.sum_congr rfl hstep
-      _ = (∑ j ∈ Finset.range (p + 1),
-          ((Nat.bell (n + 1 + j) : ℤ) * ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p j : ℤ))))
-          + (∑ j ∈ Finset.range (p + 1),
-          ((p : ℤ) * (((Nat.bell (n + 1 + j) : ℤ) *
-              ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p (j + 1) : ℤ)))))) :=
-          Finset.sum_add_distrib
-      _ = (∑ j ∈ Finset.range (p + 1),
-          ((Nat.bell (n + 1 + j) : ℤ) * ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p j : ℤ))))
-          + (p : ℤ) * (∑ j ∈ Finset.range (p + 1),
-          ((Nat.bell (n + 1 + j) : ℤ) *
-              ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p (j + 1) : ℤ)))) := by
-          rw [Finset.mul_sum]
-  have hclt : Nat.stirlingFirst p (p + 1) = 0 :=
-    Nat.stirlingFirst_eq_zero_of_lt (Nat.lt_succ_self p)
-  have eKp : ((Nat.bell (n + 1 + p) : ℤ) *
-      ((-1 : ℤ) ^ (p - p) * (Nat.stirlingFirst p (p + 1) : ℤ))) = 0 := by
-    rw [hclt]; simp
-  have eKpeel : (∑ j ∈ Finset.range (p + 1),
-        ((Nat.bell (n + 1 + j) : ℤ) * ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p (j + 1) : ℤ))))
-      = (∑ j ∈ Finset.range p,
-        ((Nat.bell (n + 1 + j) : ℤ) * ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p (j + 1) : ℤ))))
-        + ((Nat.bell (n + 1 + p) : ℤ) * ((-1 : ℤ) ^ (p - p) * (Nat.stirlingFirst p (p + 1) : ℤ))) :=
-    Finset.sum_range_succ _ p
-  have eKneg : ∀ j ∈ Finset.range p,
-      ((Nat.bell (n + 1 + j) : ℤ) * ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p (j + 1) : ℤ)))
-      = -(((Nat.bell (n + (j + 1)) : ℤ) *
-          ((-1 : ℤ) ^ (p - (j + 1)) * (Nat.stirlingFirst p (j + 1) : ℤ)))) := by
-    intro j hj
-    have hjp : j < p := Finset.mem_range.mp hj
-    have hexp : p - j = (p - (j + 1)) + 1 := by omega
-    have hn : n + 1 + j = n + (j + 1) := by omega
-    rw [hexp, hn, pow_succ]
-    ring
-  have eApeel : (∑ m ∈ Finset.range (p + 1),
-        ((Nat.bell (n + m) : ℤ) * ((-1 : ℤ) ^ (p - m) * (Nat.stirlingFirst p m : ℤ))))
-      = (∑ j ∈ Finset.range p,
-        ((Nat.bell (n + (j + 1)) : ℤ) *
-            ((-1 : ℤ) ^ (p - (j + 1)) * (Nat.stirlingFirst p (j + 1) : ℤ))))
-        + ((Nat.bell (n + 0) : ℤ) * ((-1 : ℤ) ^ (p - 0) * (Nat.stirlingFirst p 0 : ℤ))) :=
-    Finset.sum_range_succ' _ p
-  have e5 : (∑ j ∈ Finset.range (p + 1),
-        ((Nat.bell (n + 1 + j) : ℤ) * ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p (j + 1) : ℤ))))
-      = -((∑ m ∈ Finset.range (p + 1),
-        ((Nat.bell (n + m) : ℤ) * ((-1 : ℤ) ^ (p - m) * (Nat.stirlingFirst p m : ℤ))))
-        - ((Nat.bell (n + 0) : ℤ) * ((-1 : ℤ) ^ (p - 0) * (Nat.stirlingFirst p 0 : ℤ)))) := by
-    have hneg : (∑ j ∈ Finset.range p,
-          ((Nat.bell (n + 1 + j) : ℤ) * ((-1 : ℤ) ^ (p - j) * (Nat.stirlingFirst p (j + 1) : ℤ))))
-        = ∑ j ∈ Finset.range p,
-          (-(((Nat.bell (n + (j + 1)) : ℤ) *
-              ((-1 : ℤ) ^ (p - (j + 1)) * (Nat.stirlingFirst p (j + 1) : ℤ))))) :=
-      Finset.sum_congr rfl eKneg
-    rw [eKpeel, eKp, add_zero, eApeel, hneg, Finset.sum_neg_distrib, add_sub_cancel_right]
-  have hp0 : (p : ℤ) * (Nat.stirlingFirst p 0 : ℤ) = 0 := by
-    by_cases hp : p = 0
-    · subst hp; simp
-    · have h0 : Nat.stirlingFirst p 0 = 0 := by
-        obtain ⟨q, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp
-        exact Nat.stirlingFirst_succ_zero q
-      rw [h0]; simp
-  have e6 : (p : ℤ) * ((Nat.bell (n + 0) : ℤ) *
-      ((-1 : ℤ) ^ (p - 0) * (Nat.stirlingFirst p 0 : ℤ))) = 0 := by
-    have hrr : (p : ℤ) * ((Nat.bell (n + 0) : ℤ) *
-        ((-1 : ℤ) ^ (p - 0) * (Nat.stirlingFirst p 0 : ℤ)))
-        = ((Nat.bell (n + 0) : ℤ) * (-1 : ℤ) ^ (p - 0)) * ((p : ℤ) *
-            (Nat.stirlingFirst p 0 : ℤ)) := by ring
-    rw [hrr, hp0, mul_zero]
-  rw [e1, e2, add_zero, e3, e5]
-  linear_combination e6
-
+  · simp [Nat.stirlingFirst_eq_zero_of_lt (Nat.lt_succ_self _)]
 
 -- Binomial inversion kernel: choose_mul + binomial theorem.
 private lemma choose_pow_mul (n t : ℕ) (a b : ℤ) (ht : t ≤ n) :
-    (∑ k ∈ Finset.range (n + 1),
+    (∑ k ∈ Finset.Ico t (n + 1),
       (((Nat.choose n k : ℕ) : ℤ) * a ^ (n - k) * (((Nat.choose k t : ℕ) : ℤ) * b ^ (k - t))))
     = ((Nat.choose n t : ℕ) : ℤ) * (a + b) ^ (n - t) := by
-  have htn1 : t ≤ n + 1 := by omega
-  have hsplit := Finset.sum_range_add_sum_Ico
-    (fun k => (((Nat.choose n k : ℕ) : ℤ) * a ^ (n - k) *
-        (((Nat.choose k t : ℕ) : ℤ) * b ^ (k - t)))) htn1
-  have hvan : (∑ k ∈ Finset.range t,
-      (((Nat.choose n k : ℕ) : ℤ) * a ^ (n - k) *
-          (((Nat.choose k t : ℕ) : ℤ) * b ^ (k - t)))) = 0 := by
-    apply Finset.sum_eq_zero
-    intro k hk
-    have hkt : k < t := Finset.mem_range.mp hk
-    rw [Nat.choose_eq_zero_of_lt hkt]; simp
-  have hIco : (∑ k ∈ Finset.range (n + 1),
-      (((Nat.choose n k : ℕ) : ℤ) * a ^ (n - k) * (((Nat.choose k t : ℕ) : ℤ) * b ^ (k - t))))
-      = ∑ k ∈ Finset.Ico t (n + 1),
-      (((Nat.choose n k : ℕ) : ℤ) * a ^ (n - k) * (((Nat.choose k t : ℕ) : ℤ) * b ^ (k - t))) := by
-    rw [← hsplit, hvan, zero_add]
-  have hIco2 : (∑ k ∈ Finset.Ico t (n + 1),
-      (((Nat.choose n k : ℕ) : ℤ) * a ^ (n - k) * (((Nat.choose k t : ℕ) : ℤ) * b ^ (k - t))))
-      = ∑ i ∈ Finset.range (n + 1 - t),
-      (((Nat.choose n (t + i) : ℕ) : ℤ) * a ^ (n - (t + i)) *
-          (((Nat.choose (t + i) t : ℕ) : ℤ) * b ^ (t + i - t))) :=
-    Finset.sum_Ico_eq_sum_range _ t (n + 1)
-  have hrange : n + 1 - t = (n - t) + 1 := by omega
-  have hterm : ∀ i ∈ Finset.range ((n - t) + 1),
-      (((Nat.choose n (t + i) : ℕ) : ℤ) * a ^ (n - (t + i)) *
-          (((Nat.choose (t + i) t : ℕ) : ℤ) * b ^ (t + i - t)))
-      = ((Nat.choose n t : ℕ) : ℤ) * (((Nat.choose (n - t) i : ℕ) : ℤ) * a ^ ((n - t) - i) *
-          b ^ i) := by
-    intro i hi
-    have hi2 : i ≤ n - t := by
-      have := Finset.mem_range.mp hi
-      omega
-    have hti : t ≤ t + i := Nat.le_add_right t i
-    have htin : t + i ≤ n := by omega
-    have hcm : Nat.choose n (t + i) * Nat.choose (t + i) t
-        = Nat.choose n t * Nat.choose (n - t) ((t + i) - t) :=
-      Nat.choose_mul (n := n) (k := t + i) (s := t) hti
-    have hsub : (t + i) - t = i := by omega
-    have hchoose : Nat.choose n (t + i) * Nat.choose (t + i) t
-        = Nat.choose n t * Nat.choose (n - t) i := by
-      rw [hsub] at hcm
-      exact hcm
-    have hexp1 : n - (t + i) = (n - t) - i := by omega
-    have hexp2 : t + i - t = i := by omega
-    rw [hexp1, hexp2]
-    have hcast : ((((Nat.choose n (t + i) : ℕ)) : ℤ) * (((Nat.choose (t + i) t : ℕ)) : ℤ))
-        = (((Nat.choose n t : ℕ)) : ℤ) * (((Nat.choose (n - t) i : ℕ)) : ℤ) := by
-      exact_mod_cast hchoose
-    calc (((Nat.choose n (t + i) : ℕ) : ℤ) * a ^ ((n - t) - i) *
-        (((Nat.choose (t + i) t : ℕ) : ℤ) * b ^ i))
-        = ((((Nat.choose n (t + i) : ℕ)) : ℤ) * (((Nat.choose (t + i) t : ℕ)) : ℤ))
-          * (a ^ ((n - t) - i) * b ^ i) := by ring
-      _ = ((((Nat.choose n t : ℕ)) : ℤ) * (((Nat.choose (n - t) i : ℕ)) : ℤ))
-          * (a ^ ((n - t) - i) * b ^ i) := by rw [hcast]
-      _ = ((Nat.choose n t : ℕ) : ℤ) * (((Nat.choose (n - t) i : ℕ) : ℤ) * a ^ ((n - t) - i) *
-          b ^ i) := by ring
-  have hbin := add_pow b a (n - t)
-  rw [hIco, hIco2, hrange]
-  have hsum : (∑ i ∈ Finset.range ((n - t) + 1),
-      (((Nat.choose n (t + i) : ℕ) : ℤ) * a ^ (n - (t + i)) *
-          (((Nat.choose (t + i) t : ℕ) : ℤ) * b ^ (t + i - t))))
-      = ∑ i ∈ Finset.range ((n - t) + 1),
-        ((Nat.choose n t : ℕ) : ℤ) * (((Nat.choose (n - t) i : ℕ) : ℤ) * a ^ ((n - t) - i) *
-            b ^ i) :=
-    Finset.sum_congr rfl hterm
-  rw [hsum, ← Finset.mul_sum]
-  have hterm2 : ∀ i ∈ Finset.range ((n - t) + 1),
-      (((Nat.choose (n - t) i : ℕ) : ℤ) * a ^ ((n - t) - i) * b ^ i)
-      = b ^ i * a ^ ((n - t) - i) * ((Nat.choose (n - t) i : ℕ) : ℤ) := by
-    intro i _
-    ring
-  have hsum2 : (∑ i ∈ Finset.range ((n - t) + 1),
-      (((Nat.choose (n - t) i : ℕ) : ℤ) * a ^ ((n - t) - i) * b ^ i))
-      = ∑ m ∈ Finset.range ((n - t) + 1), (b ^ m * a ^ ((n - t) - m) *
-          ((Nat.choose (n - t) m : ℕ) : ℤ)) :=
-    Finset.sum_congr rfl hterm2
-  rw [hsum2, ← hbin, add_comm b a]
+  rw [Finset.sum_Ico_eq_sum_range, Nat.succ_sub ht, add_comm a b, add_pow, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [mul_mul_mul_comm, ← Nat.cast_mul, Nat.choose_mul (Nat.le_add_right t i), Nat.cast_mul,
+    Nat.add_sub_cancel_left, ← Nat.sub_sub]
+  ac_rfl
 
 /-- For integers `a`, `b` and any `f : ℕ → ℤ`, the iterated binomial sum
 $\sum_{k=0}^{n} \binom{n}{k} a^{n-k} \sum_{t=0}^{k} \binom{k}{t} b^{k-t} f(t)$ equals
@@ -266,45 +74,11 @@ private lemma choose_pow_mul_sum (n : ℕ) (a b : ℤ) (f : ℕ → ℤ) :
     (∑ k ∈ Finset.range (n + 1), ((Nat.choose n k : ℕ) : ℤ) * a ^ (n - k) *
       ∑ t ∈ Finset.range (k + 1), ((Nat.choose k t : ℕ) : ℤ) * b ^ (k - t) * f t)
     = ∑ t ∈ Finset.range (n + 1), ((Nat.choose n t : ℕ) : ℤ) * (a + b) ^ (n - t) * f t := by
-  have hextend : ∀ k ∈ Finset.range (n + 1),
-      (∑ t ∈ Finset.range (k + 1), ((Nat.choose k t : ℕ) : ℤ) * b ^ (k - t) * f t)
-      = ∑ t ∈ Finset.range (n + 1), ((Nat.choose k t : ℕ) : ℤ) * b ^ (k - t) * f t := by
-    intro k hk
-    have hkn : k ≤ n := by
-      have hmem := Finset.mem_range.mp hk
-      omega
-    apply Finset.sum_subset (Finset.range_mono (by omega : k + 1 ≤ n + 1))
-    intro t ht hnt
-    have hkt : k < t := by
-      have ht1 := Finset.mem_range.mp ht
-      rw [Finset.mem_range] at hnt
-      omega
-    rw [Nat.choose_eq_zero_of_lt hkt]; simp
-  calc (∑ k ∈ Finset.range (n + 1), ((Nat.choose n k : ℕ) : ℤ) * a ^ (n - k) *
-        ∑ t ∈ Finset.range (k + 1), ((Nat.choose k t : ℕ) : ℤ) * b ^ (k - t) * f t)
-      = ∑ k ∈ Finset.range (n + 1), ∑ t ∈ Finset.range (n + 1),
-        ((Nat.choose n k : ℕ) : ℤ) * a ^ (n - k) *
-          (((Nat.choose k t : ℕ) : ℤ) * b ^ (k - t) * f t) := by
-        apply Finset.sum_congr rfl
-        intro k hk
-        rw [hextend k hk, Finset.mul_sum]
-    _ = ∑ t ∈ Finset.range (n + 1), (∑ k ∈ Finset.range (n + 1),
-        ((Nat.choose n k : ℕ) : ℤ) * a ^ (n - k) * (((Nat.choose k t : ℕ) : ℤ) * b ^ (k - t)))
-          * f t := by
-        rw [Finset.sum_comm]
-        apply Finset.sum_congr rfl
-        intro t _
-        rw [Finset.sum_mul]
-        apply Finset.sum_congr rfl
-        intro k _
-        ring
-    _ = ∑ t ∈ Finset.range (n + 1), ((Nat.choose n t : ℕ) : ℤ) * (a + b) ^ (n - t) * f t := by
-        apply Finset.sum_congr rfl
-        intro t ht
-        have htn : t ≤ n := by
-          have hmem := Finset.mem_range.mp ht
-          omega
-        rw [choose_pow_mul n t a b htn]
+  simp only [Finset.mul_sum, ← Nat.Ico_zero_eq_range]
+  rw [← Finset.sum_Ico_Ico_comm]
+  refine Finset.sum_congr rfl fun t ht => ?_
+  rw [← choose_pow_mul n t a b (Nat.le_of_lt_succ (Finset.mem_Ico.mp ht).2), Finset.sum_mul]
+  simp only [mul_assoc]
 
 -- Expand the Bell recurrence inside the outer sum and swap summation order.
 private lemma outer_expand (n p : ℕ) :
