@@ -200,6 +200,20 @@ example : ¬ ConditionalSign (equiprob 3) oneHot := by
     rw [negAtom_mass]; norm_num
   · intro u hu; fin_cases u <;> norm_num [oneHot, Fin.sum_univ_succ] at *
 
+-- The complements have mean 2/3. On the same atom the other two sum to 1, below their mean 4/3,
+-- and the omitted one is 1, so the sign fails with the constant one and a negative atom.
+example : ¬ ConditionalSign (equiprob 3) (fun i u => 1 - oneHot i u) := by
+  have hatom : {u | (∑ j, (1 - oneHot j u)) - (1 - oneHot 0 u) -
+      ((Fintype.card (Fin 3) : ℝ) - 1) * (2 / 3) = -1 / 3} = negAtom := by
+    ext u; fin_cases u <;> norm_num [negAtom, oneHot, Fin.sum_univ_succ]
+  apply not_conditionalSign_of_const_on_atom (equiprob 3) _ 0 (2 / 3) 1 (-1 / 3)
+  · exact fun _ => measurable_of_countable _
+  · intro i u; unfold oneHot; split <;> simp
+  · intro i; rw [integral_uniform]; fin_cases i <;> norm_num [oneHot, Fin.sum_univ_succ]
+  · norm_num
+  · rw [hatom, negAtom_mass]; norm_num
+  · intro u hu; fin_cases u <;> norm_num [oneHot, Fin.sum_univ_succ] at *
+
 end
 
 end MathlibExtTest.Probability.FiniteFamilySums

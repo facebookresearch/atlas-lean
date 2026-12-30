@@ -40,4 +40,16 @@ example : ¬ ConditionalSign (law 8)
   exact not_conditionalSign_right (blockEmbedding (n := 4) (ℓ := 2) 1)
     (by decide) one_pos one_pos (by norm_num)
 
+-- With five leaves the sign also fails at `N * w = 1 / 100`, far below the bound `1 / (5 - 1)`.
+example : ¬ ConditionalSign (law 5) (hit .right 1 (1 / 100)) := by
+  have h := not_conditionalSign_right_of_five_le (Function.Embedding.refl (Fin 5)) (N := 1)
+    (w := 1 / 100) le_rfl one_pos (by norm_num)
+  simpa [liftPair] using h
+
+-- The same for a block of five leaves of a common ten-leaf outcome.
+example : ¬ ConditionalSign (law 10)
+    (fun s : LineagePair 5 => hit .right 1 (1 / 100) (blockPair (ℓ := 2) 1 s)) :=
+  not_conditionalSign_right_of_five_le (blockEmbedding (n := 5) (ℓ := 2) 1) le_rfl one_pos
+    (by norm_num)
+
 end DomainsTest.Biology.PopulationGenetics.Coalescent.DetectableIBDRight

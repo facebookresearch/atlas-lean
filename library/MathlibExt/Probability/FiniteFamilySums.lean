@@ -60,14 +60,25 @@ theorem variance_sum_eq_sumVariance_add [DecidableEq ι] (μ : Measure Ω) [IsPr
   rw [← covariance_self (hX i).aemeasurable, add_comm]
   exact (sum_erase_add _ _ (mem_univ i)).symm
 
-/-- For binary variables of common positive mean `p`, the conditional sign fails if a
-positive atom of the other centered count forces the omitted variable to vanish. -/
-theorem not_conditionalSign_of_zero_on_positive_atom {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : ι → Ω → ℝ) (i : ι) (p v : ℝ)
+/-- **A criterion for the failure of the sign condition.** Let $X_j$, for $j$ in a finite set, be
+measurable functions with values in $\{0, 1\}$ on a probability space, all with the same mean $p$.
+For each $j$ let $R_j$ be the sum of $X_k - p$ over all $k \ne j$. Let $i$ be an index and let $c$
+and $v$ be real numbers with $(c - p) v < 0$. If $R_i = v$ has positive probability, and $X_i = c$
+at every outcome with $R_i = v$, then the family violates the sign condition: it is not true that
+$\mathbb{E}[(X_j - p) R_j \mid R_j] \ge 0$ almost surely for every $j$.
+
+This criterion is derived here. The sign condition is condition 3 of Theorem 3.1 of Temple and
+Thompson, stated for an arbitrary finite family.
+
+Source: S. D. Temple and E. A. Thompson, *Identity-by-descent segments in large samples*,
+Theoretical Population Biology (2025), Section 3 (condition 3 of Theorem 3.1),
+<https://doi.org/10.1016/j.tpb.2025.06.003>. -/
+theorem not_conditionalSign_of_const_on_atom {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : ι → Ω → ℝ) (i : ι) (p c v : ℝ)
     (hm : ∀ j, Measurable (X j)) (hbin : ∀ j u, X j u = 0 ∨ X j u = 1)
-    (hp : ∀ j, (∫ u, X j u ∂μ) = p) (hp0 : 0 < p) (hv : 0 < v)
+    (hp : ∀ j, (∫ u, X j u ∂μ) = p) (hcv : (c - p) * v < 0)
     (hA : 0 < μ.real {u | (∑ j, X j u) - X i u - (Fintype.card ι - 1 : ℝ) * p = v})
-    (hzero : ∀ u, (∑ j, X j u) - X i u - (Fintype.card ι - 1 : ℝ) * p = v → X i u = 0) :
+    (hc : ∀ u, (∑ j, X j u) - X i u - (Fintype.card ι - 1 : ℝ) * p = v → X i u = c) :
     ¬ ConditionalSign μ X := by
   let z := centered μ X i
   let rest := fun u => (∑ j, centered μ X j u) - z u
@@ -91,10 +102,21 @@ theorem not_conditionalSign_of_zero_on_positive_atom {Ω ι : Type*} [Measurable
   have hle : MeasurableSpace.comap rest (borel ℝ) ≤ ‹MeasurableSpace Ω› := hR.comap_le
   have hInt : Integrable (fun x => z x * rest x) μ := (h2 i).integrable_mul hr2
   rw [setIntegral_condExp hle hInt hAm,
-    setIntegral_congr_fun hAm' (g := fun _ => -p * v) (fun u hu => by
+    setIntegral_congr_fun hAm' (g := fun _ => (c - p) * v) (fun u hu => by
       have hu' : rest u = v := hu
-      rw [hu', show z u = -p by simp [z, centered, hp, hzero u ((hr u).symm.trans hu')]]),
+      rw [hu', show z u = c - p by simp [z, centered, hp, hc u ((hr u).symm.trans hu')]]),
     setIntegral_const, smul_eq_mul] at hnon
-  exact (mul_neg_of_pos_of_neg hpos (mul_neg_of_neg_of_pos (neg_neg_of_pos hp0) hv)).not_ge hnon
+  exact (mul_neg_of_pos_of_neg hpos hcv).not_ge hnon
+
+/-- For binary variables of common positive mean `p`, the conditional sign fails if a
+positive atom of the other centered count forces the omitted variable to vanish. -/
+theorem not_conditionalSign_of_zero_on_positive_atom {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : ι → Ω → ℝ) (i : ι) (p v : ℝ)
+    (hm : ∀ j, Measurable (X j)) (hbin : ∀ j u, X j u = 0 ∨ X j u = 1)
+    (hp : ∀ j, (∫ u, X j u ∂μ) = p) (hp0 : 0 < p) (hv : 0 < v)
+    (hA : 0 < μ.real {u | (∑ j, X j u) - X i u - (Fintype.card ι - 1 : ℝ) * p = v})
+    (hzero : ∀ u, (∑ j, X j u) - X i u - (Fintype.card ι - 1 : ℝ) * p = v → X i u = 0) :
+    ¬ ConditionalSign μ X :=
+  not_conditionalSign_of_const_on_atom μ X i p 0 v hm hbin hp (by nlinarith) hA hzero
 
 end ProbabilityTheory.FiniteFamily

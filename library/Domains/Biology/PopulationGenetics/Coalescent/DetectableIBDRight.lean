@@ -21,7 +21,8 @@ probabilities and with the conditional expectation given the other centered coun
 
 The source uses `N` haploid gene copies (`2D` for `D` diploid individuals), `N` generations per
 coalescent unit, and `w` Morgans. Section 3 attributes a three-leaf failure of its one-sided
-sign condition to Lemma A.6. The cut argument below covers every `n ≥ 3`.
+sign condition to Lemma A.6. The cut argument below covers every `n ≥ 3` above the bound
+`N * w = 1 / (n - 1)`, and every `n ≥ 5` without a bound.
 
 Source of the model and the conditional sign convention: S. D. Temple and E. A. Thompson,
 *Identity-by-descent segments in large samples* (2025), Sections 2–3,
@@ -169,17 +170,65 @@ private theorem sum_hits {n m : ℕ} (f : Fin n ↪ Fin m) (N w : ℝ) (ω : Out
       split <;> norm_num
     _ = _ := by rw [sum_boole]; rfl
 
-private theorem choose_split (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
-    a.choose 2 + b.choose 2 ≤ (a + b - 1).choose 2 := by
-  obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero ha.ne'
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hb.ne'
-  have H (t : ℕ) : 2 * (t + 1).choose 2 = (t + 1) * t := by
-    rw [Nat.choose_two_right, Nat.add_sub_cancel, mul_comm]
-    exact Nat.div_mul_cancel (by rw [mul_comm]; exact (Nat.even_mul_succ_self t).two_dvd)
-  have h0 : i.succ + j.succ - 1 = (i + j) + 1 := by omega
-  rw [h0]
-  have h := H (i + j)
-  nlinarith [H i, H j, Nat.zero_le (i * j)]
+private theorem choose_split {r a b : ℕ} (ha : r ≤ a) (hb : r ≤ b) :
+    a.choose 2 + b.choose 2 ≤ (a + b - r).choose 2 + r.choose 2 := by
+  obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le ha
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hb
+  rw [show r + i + (r + j) - r = r + i + j by omega, ← Nat.cast_le (α := ℝ)]
+  push_cast [Nat.cast_choose_two]
+  linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) i) (Nat.cast_nonneg (α := ℝ) j)]
+
+private theorem card_pair_subset {n : ℕ} (A : Finset (Fin n)) :
+    (univ.filter fun s : LineagePair n => s.val ⊆ A).card = A.card.choose 2 := by
+  rw [← card_powersetCard, ← card_map (.subtype _)]
+  congr 1
+  ext t
+  simp [mem_powersetCard, and_comm]
+
+private theorem card_pairs_le {n r : ℕ} {S : Finset (LineagePair n)} {B C : Finset (Fin n)}
+    (hS : ∀ s ∈ S, s.val ⊆ B ∨ s.val ⊆ C) (hB : r ≤ B.card) (hC : r ≤ C.card) :
+    S.card ≤ (B.card + C.card - r).choose 2 + r.choose 2 :=
+  calc
+    _ ≤ (univ.filter (·.val ⊆ B) ∪ univ.filter (·.val ⊆ C)).card :=
+      card_le_card fun s hs => by simpa using hS s hs
+    _ ≤ _ := card_union_le _ _
+    _ ≤ _ := by simpa only [card_pair_subset] using choose_split hB hC
+
+-- A set `B` of labels, those below a branch with a short clock, separates a missed pair but no
+-- detected pair.
+private theorem exists_cut {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ} (hw : 0 < w) {ω : Outcome m}
+    {s : LineagePair n} (hs : s ∉ hits f N w ω) :
+    ∃ B : Finset (Fin n), (s.val ∩ B).Nonempty ∧ (s.val ∩ Bᶜ).Nonempty ∧
+      ∀ j ∈ hits f N w ω, j.val ⊆ B ∨ j.val ⊆ Bᶜ := by
+  have hmiss : ¬ (hit .right N w (liftPair f s) ω = 1) := by simpa [hits] using hs
+  rw [right_iff hw] at hmiss
+  push Not at hmiss
+  obtain ⟨b, hb, ht, hshort⟩ := hmiss
+  let B := univ.filter fun j => f j ∈ branchBlock ω.1.2 b
+  have hsep : (s.val ∩ B).card = 1 := (card_cross f s _).symm.trans (mem_filter.mp hb).2
+  refine ⟨B, card_pos.mp (by omega), card_pos.mp ?_, fun j hj => ?_⟩
+  · have := card_inter_add_card_sdiff s.val B
+    rw [s.property] at this
+    rw [← sdiff_eq_inter_compl]
+    omega
+  · have H := (right_iff hw (liftPair f j) ω).mp (mem_filter.mp hj).2
+    have Hnot : (j.val ∩ B).card ≠ 1 := fun he =>
+      hshort.not_ge (H b (mem_filter.mpr ⟨mem_univ _, (card_cross f j _).trans he⟩) ht)
+    obtain ⟨x, y, hxy, hjxy⟩ := Finset.card_eq_two.mp j.property
+    rw [hjxy] at Hnot ⊢
+    by_cases hx : x ∈ B <;> by_cases hy : y ∈ B <;>
+      simp_all [Finset.insert_inter_of_mem, Finset.insert_inter_of_notMem,
+        Finset.insert_subset_iff]
+
+private theorem card_hits_le_of_miss {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ} (hw : 0 < w)
+    {ω : Outcome m} {A : Finset (Fin n)} (hA : ∀ j ∈ hits f N w ω, j.val ⊆ A)
+    {s : LineagePair n} (hs : s ∉ hits f N w ω) (hsA : s.val ⊆ A) :
+    (hits f N w ω).card ≤ (A.card - 1).choose 2 := by
+  obtain ⟨B, hB, hBc, hcut⟩ := exists_cut f hw hs
+  simpa [← sdiff_eq_inter_compl, card_inter_add_card_sdiff] using card_pairs_le (r := 1)
+    (fun j hj => (hcut j hj).imp (subset_inter (hA j hj)) (subset_inter (hA j hj)))
+    (hB.mono (inter_subset_inter_right hsA)).card_pos
+    (hBc.mono (inter_subset_inter_right hsA)).card_pos
 
 /-- If any right-sided pair misses, a cut separates two nonempty sets of leaves. Every
 surviving pair lies entirely on one side, so at most `(n - 1).choose 2` pairs survive. -/
@@ -187,37 +236,42 @@ theorem right_count_le_of_miss {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ} (hw
     (ω : Outcome m)
     (s : LineagePair n) (hmiss : hit .right N w (liftPair f s) ω ≠ 1) :
     (∑ j, hit .right N w (liftPair f j) ω) ≤ ((n - 1).choose 2 : ℝ) := by
-  classical
   rw [sum_hits]; apply Nat.cast_le.mpr
-  change ¬ (hit .right N w (liftPair f s) ω = 1) at hmiss
-  rw [right_iff hw] at hmiss
-  push Not at hmiss
-  obtain ⟨b, hb, ht, hshort⟩ := hmiss
-  let B := univ.filter fun j => f j ∈ branchBlock ω.1.2 b
-  have hsep : (s.val ∩ B).card = 1 := (card_cross f s _).symm.trans ((mem_filter.mp hb).2)
-  have hB : 0 < B.card := by
-    have := card_le_card (inter_subset_right (s₁ := s.val) (s₂ := B))
-    omega
-  have hBc : 0 < Bᶜ.card := by
-    by_contra! h
-    have hz : Bᶜ = ∅ := card_eq_zero.mp (by omega)
-    have hu : B = univ := by simpa using congrArg (fun A : Finset (Fin n) => Aᶜ) hz
-    rw [hu, inter_univ, s.property] at hsep; omega
-  have bound : (hits f N w ω).card ≤ (B.powersetCard 2 ∪ Bᶜ.powersetCard 2).card := by
-    refine card_le_card_of_injOn Subtype.val (fun j hj => ?_) (fun _ _ _ _ h => Subtype.ext h)
-    have H := (right_iff hw (liftPair f j) ω).mp (mem_filter.mp hj).2
-    have Hnot : (j.val ∩ B).card ≠ 1 := fun he =>
-      hshort.not_ge (H b (mem_filter.mpr ⟨mem_univ _, (card_cross f j _).trans he⟩) ht)
-    obtain ⟨x, y, hxy, hjxy⟩ := Finset.card_eq_two.mp j.property
-    rw [hjxy] at Hnot ⊢
-    by_cases hx : x ∈ B <;> by_cases hy : y ∈ B <;>
-      simp_all [Finset.mem_powersetCard, Finset.insert_inter_of_mem, Finset.insert_inter_of_notMem,
-        Finset.insert_subset_iff]
-  calc
-    _ ≤ _ := bound
-    _ ≤ _ := card_union_le _ _
-    _ = B.card.choose 2 + Bᶜ.card.choose 2 := by simp [card_powersetCard]
-    _ ≤ _ := by simpa using choose_split B.card Bᶜ.card hB hBc
+  simpa using card_hits_le_of_miss f hw (fun _ _ => subset_univ _)
+    (show s ∉ hits f N w ω by simpa [hits] using hmiss) (subset_univ _)
+
+-- If a pair is missed, then either exactly `(n - 1).choose 2` pairs are detected, namely those that
+-- avoid one label, or at most `(n - 2).choose 2 + 1`. In the second case a cut leaves two or more
+-- labels on both sides, or cuts off one label and a second cut follows.
+private theorem card_hits_eq_or_le_of_miss {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ} (hw : 0 < w)
+    {ω : Outcome m} {s : LineagePair n} (hs : s ∉ hits f N w ω) :
+    (hits f N w ω).card = (n - 1).choose 2 ∨
+      (hits f N w ω).card ≤ (n - 2).choose 2 + 1 := by
+  obtain ⟨B, hB, hBc, hcut⟩ := exists_cut f hw hs
+  replace hB := hB.mono inter_subset_right
+  replace hBc := hBc.mono inter_subset_right
+  wlog hle : B.card ≤ Bᶜ.card generalizing B
+  · exact this Bᶜ (by simpa [or_comm] using hcut) hBc (by simpa using hB)
+      (by rw [compl_compl]; omega)
+  have hn : B.card + Bᶜ.card = n := by simp
+  obtain h1 | h2 := (one_le_card.mpr hB).eq_or_lt
+  · have hc : Bᶜ.card = n - 1 := by omega
+    have hsub : ∀ j ∈ hits f N w ω, j.val ⊆ Bᶜ := fun j hj =>
+      (hcut j hj).resolve_left fun h => by
+        have := card_le_card h
+        rw [j.property] at this
+        omega
+    by_cases hall : ∀ j : LineagePair n, j.val ⊆ Bᶜ → j ∈ hits f N w ω
+    · left
+      rw [← hc, ← card_pair_subset]
+      exact congrArg card (by ext j; simpa using ⟨hsub j, hall j⟩)
+    · push Not at hall
+      obtain ⟨j, hj, hjs⟩ := hall
+      have h := card_hits_le_of_miss f hw hsub hjs hj
+      rw [hc, Nat.sub_sub] at h
+      exact .inr (h.trans (Nat.le_succ _))
+  · right
+    simpa [hn] using card_pairs_le hcut h2 (h2.trans_le hle)
 
 private def terminal {n : ℕ} (hn : 2 ≤ n) (a : Fin n) : KingmanBranch n :=
   ⟨⟨n, mem_Icc.mpr ⟨hn, le_rfl⟩⟩, a⟩
@@ -288,18 +342,18 @@ private theorem box_hit {n : ℕ} {N w : ℝ} (hN : 0 < N) (hw : 0 < w) (hn : 2 
 
 private theorem count_avoiding {n : ℕ} (a : Fin n) :
     (∑ j : LineagePair n, if a ∈ j.val then (0 : ℝ) else 1) = ((n - 1).choose 2 : ℝ) := by
-  classical
-  simp_rw [← ite_not (a ∈ _) (1 : ℝ) 0]
-  rw [sum_boole]; apply congrArg Nat.cast
-  calc
-    _ = ((univ.erase a).powersetCard 2).card := by
-      refine card_bij (fun s _ => s.val) (fun s h => ?_) (fun _ _ _ _ h => Subtype.ext h) ?_
-      · refine mem_powersetCard.mpr ⟨fun j hj => mem_erase.mpr ⟨?_, mem_univ _⟩, s.2⟩
-        exact fun he => (mem_filter.mp h).2 (he ▸ hj)
-      · intro B hB
-        obtain ⟨hsub, hc⟩ := mem_powersetCard.mp hB
-        exact ⟨⟨B, hc⟩, mem_filter.mpr ⟨mem_univ _, fun ha => (mem_erase.mp (hsub ha)).1 rfl⟩, rfl⟩
-    _ = _ := by simp [card_powersetCard, card_erase_of_mem]
+  have h := card_pair_subset ({a}ᶜ : Finset (Fin n))
+  rw [card_compl, Fintype.card_fin, card_singleton] at h
+  simp [← h, ← sum_boole, ite_not]
+
+private theorem missed_only_pos {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ} (hN : 0 < N) (hw : 0 < w)
+    (hn : 2 ≤ n) (a : Fin n) :
+    0 < (law m).real {ω | ∀ j : LineagePair n,
+      hit .right N w (liftPair f j) ω = if a ∈ j.val then 0 else 1} := by
+  have hm : 2 ≤ m := hn.trans (by simpa using Fintype.card_le_of_embedding f)
+  exact ENNReal.toReal_pos (ne_of_gt ((box_pos hm (f a) (mul_pos hN hw)).trans_le
+    (measure_mono fun ω hω j => by
+      simpa [liftPair] using box_hit hN hw hm (f a) hω (liftPair f j)))) (measure_ne_top _ _)
 
 private theorem sign_obstruction {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ}
     (hn : 3 ≤ n) (hN : 0 < N) (hw : 0 < w)
@@ -311,8 +365,6 @@ private theorem sign_obstruction {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ}
   have hab : a ≠ b := by simp [a, b, Fin.ext_iff]
   let i : LineagePair n := ⟨{a, b}, by simp [hab]⟩
   have hai : a ∈ i.val := mem_insert_self _ _
-  have hnm : n ≤ m := by simpa using Fintype.card_le_of_embedding f
-  have hm : 2 ≤ m := by omega
   have hc : (n.choose 2 : ℝ) = ((n - 1).choose 2 : ℝ) + ((n : ℝ) - 1) := by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show n ≠ 0 by omega)
     simp [Nat.choose_succ_succ]; ring
@@ -322,12 +374,9 @@ private theorem sign_obstruction {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ}
     (fun _ => measurable_hit ..)
     (fun j u => by unfold hit; split <;> simp) (fun j => integral_hit_right (liftPair f j) hN hw)
     (by positivity) hgap
-  · apply ENNReal.toReal_pos (ne_of_gt ((box_pos hm (f a) (mul_pos hN hw)).trans_le
-      (measure_mono (fun ω hω => ?_)))) (measure_ne_top _ _)
-    change _ - _ - _ = _
-    simp_rw [box_hit hN hw hm (f a) hω]
-    simpa [liftPair, hai, card_lineagePair] using
-      congrArg (fun z : ℝ => z - ((n.choose 2 : ℝ) - 1) * (1 + 2 * N * w)⁻¹) (count_avoiding a)
+  · refine (missed_only_pos f hN hw (by omega) a).trans_le (measureReal_mono fun ω hω => ?_)
+    rw [Set.mem_ofPred_eq] at hω ⊢
+    simp_rw [hω, count_avoiding, card_lineagePair, ite_eq_left hai, sub_zero]
   · intro ω hω
     rw [card_lineagePair] at hω
     by_cases hall : ∀ j, hit .right N w (liftPair f j) ω = 1
@@ -357,6 +406,65 @@ theorem not_conditionalSign_right {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ} 
     Nat.cast_choose_two, Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
   nlinarith [mul_pos (show 0 < (n : ℝ) - 2 by linarith) (sub_pos.mpr H)]
 
+/-- **The right-sided sign condition fails for five or more copies.** Let $N > 0$ and $w > 0$ be
+real numbers. Sample $m$ haploid gene copies from a population of $N$ haploid gene copies ($2D$ for
+$D$ diploid individuals). Their genealogy at a fixed locus is a Kingman tree, in which one unit of
+time is $N$ generations. Given the tree, crossovers occur on its branches independently, at rate $1$
+per Morgan and generation. Fix $n \ge 5$ of the $m$ copies. For a pair $i$ of them let $X_i = 1$ if
+the nearest crossover to the right of the locus, on the path between the two copies in the tree, is
+at least $w$ Morgans away, and $X_i = 0$ otherwise. Let $R_i$ be the sum of $X_j - \mathbb{E} X_j$
+over the other pairs $j$ of the $n$ copies.
+
+The sign condition of Temple and Thompson for these right-sided indicators asks that
+$\mathbb{E}[(X_i - \mathbb{E} X_i) R_i \mid R_i] \ge 0$ almost surely for every pair $i$. It fails
+for all such $m$, $n$, $N$ and $w$ and every choice of the $n$ copies: for some pair $i$ this
+conditional expectation is negative with positive probability.
+
+This result is derived here. It does not cover the same condition for the whole stretch between the
+nearest crossovers on the left and on the right of the locus.
+
+Source claims: The sign condition is a hypothesis of the normal limit law that Temple and Thompson
+prove for the centered and scaled sum of the $X_i$ (Section 3, Theorem 3.1), which the ATLAS page
+*Asymptotic normality of the detectable IBD rate at a locus* states. From a simulation in their
+Appendix A.2 (not read; unverified) they conclude in Section 3 that the condition probably holds
+for large $n$. The statement above rules this out, but it does not decide whether the sum has this
+limit.
+
+Source: S. D. Temple and E. A. Thompson, *Identity-by-descent segments in large samples*,
+Theoretical Population Biology (2025), Sections 2.1–2.3 (model and indicators) and Section 3
+(condition 3 of Theorem 3.1), <https://doi.org/10.1016/j.tpb.2025.06.003>. -/
+theorem not_conditionalSign_right_of_five_le {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ} (hn : 5 ≤ n)
+    (hN : 0 < N) (hw : 0 < w) :
+    ¬ ConditionalSign (law m) (fun s => hit .right N w (liftPair f s)) := by
+  by_cases hgap : 0 < ((n - 1).choose 2 : ℝ) - ((n.choose 2 : ℝ) - 1) * (1 + 2 * N * w)⁻¹
+  · exact sign_obstruction f (by omega) hN hw hgap
+  -- Otherwise use a pair `i` without the label `a`. If exactly the pairs with `a` are missed, then
+  -- `i` is detected, but fewer of the other pairs are detected than on average.
+  have hp : (1 + 2 * N * w)⁻¹ < 1 := inv_lt_one_of_one_lt₀ (by linarith [mul_pos hN hw])
+  let a : Fin n := ⟨0, by omega⟩
+  let i : LineagePair n := ⟨{⟨1, by omega⟩, ⟨2, by omega⟩}, card_pair (by simp [Fin.ext_iff])⟩
+  have hai : a ∉ i.val := by simp [a, i]
+  refine not_conditionalSign_of_const_on_atom (law m) (fun j => hit .right N w (liftPair f j)) i
+    (1 + 2 * N * w)⁻¹ 1
+    (((n - 1).choose 2 : ℝ) - 1 - ((n.choose 2 : ℝ) - 1) * (1 + 2 * N * w)⁻¹)
+    (fun _ => measurable_hit ..) (fun j u => by unfold hit; split <;> simp)
+    (fun j => integral_hit_right (liftPair f j) hN hw)
+    (mul_neg_of_pos_of_neg (by linarith) (by linarith)) ?_ fun ω hω => ?_
+  · refine (missed_only_pos f hN hw (by omega) a).trans_le (measureReal_mono fun ω hω => ?_)
+    rw [Set.mem_ofPred_eq] at hω ⊢
+    simp_rw [hω, count_avoiding, card_lineagePair, ite_eq_right hai]
+  · -- If `i` were missed, exactly `(n - 1).choose 2 - 1` pairs would be detected.
+    by_contra hi
+    have hzero : hit .right N w (liftPair f i) ω = 0 := by
+      unfold hit at hi ⊢; split <;> simp_all
+    rw [card_lineagePair, hzero, sum_hits] at hω
+    have hcount : (hits f N w ω).card + 1 = (n - 1).choose 2 := by
+      exact_mod_cast (by linarith : ((hits f N w ω).card : ℝ) + 1 = ((n - 1).choose 2 : ℝ))
+    have hchoose : (n - 1).choose 2 = (n - 2) + (n - 2).choose 2 := by
+      rw [show n - 1 = n - 2 + 1 by omega, Nat.choose_succ_succ', Nat.choose_one_right]
+    have := card_hits_eq_or_le_of_miss f hw (show i ∉ hits f N w ω by simpa [hits] using hi)
+    omega
+
 /-- The right-sided sign cannot hold eventually along the regime of the scalar CLT,
 or in any embedded block of the row. The obstruction concerns this sufficient condition,
 not convergence in law. -/
@@ -364,12 +472,8 @@ theorem Regime.eventually_not_conditionalSign_right {n m : ℕ → ℕ} {N w : �
     (h : Regime n N w) (f : (k : ℕ) → Fin (n k) ↪ Fin (m k)) :
     ∀ᶠ k in atTop, ¬ ConditionalSign (law (m k))
       (fun s => hit .right (N k) (w k) (liftPair (f k) s)) := by
-  filter_upwards [h.sample_increases.eventually (eventually_ge_atTop 3),
-    h.scaled_increases.eventually (eventually_gt_atTop 1)] with k hn hx
-  apply not_conditionalSign_right (f k) hn (h.population_pos _) (h.threshold_pos _)
-  have hnR : (3 : ℝ) ≤ n k := by exact_mod_cast hn
-  exact lt_trans ((div_lt_iff₀ (by linarith : 0 < (n k : ℝ) - 1)).mpr (by linarith) :
-    1 / ((n k : ℝ) - 1) < 1) hx
+  filter_upwards [h.sample_increases.eventually_ge_atTop 5] with k hn
+  exact not_conditionalSign_right_of_five_le (f k) hn (h.population_pos k) (h.threshold_pos k)
 
 /-- On a single tree the right-sided eventual sign assumption is incompatible with the
 scaling regime. This leaves the distributional limit without that assumption open. -/
