@@ -8,18 +8,22 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Condensed.PerfectoidIntegralVSites
+import MathlibExt.AlgebraicGeometry.PerfectoidCompletionPair
+import MathlibExt.AlgebraicGeometry.PerfectoidSpaCompact
+import MathlibExt.AlgebraicGeometry.PerfectoidSpaFunctions
+import MathlibExt.RingTheory.UniformTatePair
+import MathlibExt.RingTheory.Valuation.CommonExtension
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Algebra.Order.GroupWithZero.Canonical
 import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Order.Filter.Finite
 import Mathlib.Order.Filter.Ultrafilter.Defs
 import Mathlib.RingTheory.AdicCompletion.Basic
-import Mathlib.RingTheory.AdicCompletion.Topology
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.RingTheory.Ideal.MinimalPrime.Localization
 import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
 import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 import Mathlib.RingTheory.Localization.Away.Basic
@@ -34,9 +38,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
-import Mathlib.Topology.Algebra.Nonarchimedean.AdicTopology
 import Mathlib.Topology.Algebra.Nonarchimedean.Bases
-import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.UniformSpace.Cauchy
 
 /-!
@@ -219,19 +221,6 @@ private theorem tmul_left_injective {O O₁ O₂ : Type*} [CommRing O] [CommRing
   | tmul x y => simp
   | add x y hx hy => simp only [mul_add, map_add, hx, hy]
 
-/-- Multiplication by `1 ⊗ a` is injective on `O₁ ⊗ O₂` for a nonzero `a` in a domain `O₂` and a
-flat algebra `O₁`. -/
-private theorem tmul_right_injective {O O₁ O₂ : Type*} [CommRing O] [CommRing O₁] [CommRing O₂]
-    [IsDomain O₂] [Algebra O O₁] [Algebra O O₂] [Module.Flat O O₁] {a : O₂} (ha : a ≠ 0) :
-    Function.Injective (fun c : O₁ ⊗[O] O₂ ↦ ((1 : O₁) ⊗ₜ[O] a) * c) := by
-  have h : Function.Injective (LinearMap.mulLeft O a) := mul_right_injective₀ ha
-  have := Module.Flat.lTensor_preserves_injective_linearMap (M := O₁) _ h
-  convert this using 1
-  ext c
-  induction c with
-  | tmul x y => simp
-  | add x y hx hy => simp only [mul_add, map_add, hx, hy]
-
 /-- The tensor product of two local rings over a local ring, along local homomorphisms, has a prime
 ideal that contains the images of all non-units of both factors. -/
 private theorem exists_prime_residue {O O₁ O₂ : Type*} [CommRing O] [IsLocalRing O] [CommRing O₁]
@@ -279,68 +268,6 @@ private theorem exists_prime_residue {O O₁ O₂ : Type*} [CommRing O] [IsLocal
     change f₂ a = 0
     simp [f₂, h1]
 
-/-- Two domains `O₁` and `O₂` that are local rings and contain a valuation ring `O`, with local
-inclusions, embed into a valuation subring of a field, compatibly on `O` and such that non-units
-stay non-units. -/
-private theorem exists_tensor_point {O O₁ O₂ : Type u} [CommRing O] [IsDomain O] [ValuationRing O]
-    [CommRing O₁] [IsDomain O₁] [IsLocalRing O₁] [CommRing O₂] [IsDomain O₂] [IsLocalRing O₂]
-    [Algebra O O₁] [Algebra O O₂] (h₁ : Function.Injective (algebraMap O O₁))
-    (h₂ : Function.Injective (algebraMap O O₂))
-    [IsLocalHom (algebraMap O O₁)] [IsLocalHom (algebraMap O O₂)] :
-    ∃ (K : Type u) (_ : Field K) (V : ValuationSubring K) (φ : O₁ ⊗[O] O₂ →+* K),
-      (∀ c, φ c ∈ V) ∧ (∀ a : O₁, a ≠ 0 → φ (a ⊗ₜ 1) ≠ 0) ∧ (∀ a : O₂, a ≠ 0 → φ (1 ⊗ₜ a) ≠ 0) ∧
-      (∀ a : O₁, a ≠ 0 → (φ (a ⊗ₜ 1))⁻¹ ∈ V → IsUnit a) ∧
-      (∀ a : O₂, a ≠ 0 → (φ (1 ⊗ₜ a))⁻¹ ∈ V → IsUnit a) ∧
-      ∀ n : ℕ, n ≠ 0 → Function.Surjective (fun s : O₁ ⊗[O] O₂ ↦ s ^ n) →
-        Function.Surjective (fun s : K ↦ s ^ n) := by
-  have := flat_of_injective h₁
-  have := flat_of_injective h₂
-  obtain ⟨m, hm, hm₁, hm₂⟩ := exists_prime_residue (O := O) (O₁ := O₁) (O₂ := O₂)
-  obtain ⟨q, hq, hqm⟩ := Ideal.exists_minimalPrimes_le (bot_le : ⊥ ≤ m)
-  have hqp : q.IsPrime := hq.1.1
-  have hreg : ∀ c : O₁ ⊗[O] O₂, Function.Injective (fun x ↦ c * x) → c ∉ q := by
-    intro c hc hcq
-    refine Set.disjoint_left.1 (Ideal.disjoint_nonZeroDivisors_of_mem_minimalPrimes hq) hcq
-      (mem_nonZeroDivisors_iff_right.2 fun x hx ↦ hc ?_)
-    simpa [mul_comm] using hx
-  let D := (O₁ ⊗[O] O₂) ⧸ q
-  let K := FractionRing D
-  let φ : O₁ ⊗[O] O₂ →+* K := (algebraMap D K).comp (Ideal.Quotient.mk q)
-  have hker : ∀ s, φ s = 0 → s ∈ q := by
-    intro s hs
-    refine Ideal.Quotient.eq_zero_iff_mem.1 (IsFractionRing.injective D K ?_)
-    rw [map_zero]
-    exact hs
-  let I : Ideal φ.range := m.map φ.rangeRestrict
-  have hI : I ≠ ⊤ := by
-    intro hI
-    rw [Ideal.eq_top_iff_one, Ideal.mem_map_iff_of_surjective _ φ.rangeRestrict_surjective] at hI
-    obtain ⟨x, hx, hx1⟩ := hI
-    have h1 : φ (x - 1) = 0 := by
-      have h2 := congrArg Subtype.val hx1
-      simp only [RingHom.coe_rangeRestrict, OneMemClass.coe_one] at h2
-      rw [map_sub, h2, map_one, sub_self]
-    apply hm.ne_top
-    rw [Ideal.eq_top_iff_one]
-    simpa using m.sub_mem hx (hqm (hker _ h1))
-  obtain ⟨V, hV, hVI⟩ := Ideal.image_subset_nonunits_valuationSubring I hI
-  have hVm : ∀ x ∈ m, φ x ∈ V.nonunits := fun x hx ↦
-    hVI ⟨φ.rangeRestrict x, Ideal.mem_map_of_mem _ hx, rfl⟩
-  have hne₁ : ∀ a : O₁, a ≠ 0 → φ (a ⊗ₜ 1) ≠ 0 := fun a ha h ↦
-    hreg _ (tmul_left_injective ha) (hker _ h)
-  have hne₂ : ∀ a : O₂, a ≠ 0 → φ (1 ⊗ₜ a) ≠ 0 := fun a ha h ↦
-    hreg _ (tmul_right_injective ha) (hker _ h)
-  refine ⟨K, inferInstance, V, φ, fun c ↦ hV ⟨c, rfl⟩, hne₁, hne₂, fun a ha hinv ↦ ?_,
-    fun a ha hinv ↦ ?_, fun n hn h ↦ surjective_pow_fractionRing q hn h⟩
-  · by_contra hu
-    have h1 := hVm _ (hm₁ a hu)
-    rw [ValuationSubring.mem_nonunits_iff_or] at h1
-    exact h1.elim (hne₁ a ha) (fun h ↦ h hinv)
-  · by_contra hu
-    have h1 := hVm _ (hm₂ a hu)
-    rw [ValuationSubring.mem_nonunits_iff_or] at h1
-    exact h1.elim (hne₂ a ha) (fun h ↦ h hinv)
-
 /-- The tensor product of two rings of characteristic `p` in which every element is a `p`-th power
 has the same property. -/
 private theorem surjective_pow_tensor {O O₁ O₂ : Type*} [CommRing O] [CommRing O₁] [CommRing O₂]
@@ -386,41 +313,21 @@ private theorem isLocalHom_restrict {F K : Type*} [Field F] [Field K] {O : Valua
     exact y.2
   exact isUnit_iff_exists_inv.2 ⟨⟨_, hmem⟩, Subtype.ext (mul_inv_cancel₀ hx0)⟩
 
-/-- A map of fields that sends a valuation subring `V₁` into `V`, and no inverse of a non-unit of
-`V₁`, pulls `V` back to `V₁`. -/
-private theorem comap_eq_of_isUnit {K₁ K : Type*} [Field K₁] [Field K] (V₁ : ValuationSubring K₁)
-    (V : ValuationSubring K) (g : K₁ →+* K) (h : ∀ a : V₁, g a ∈ V)
-    (hu : ∀ a : V₁, a ≠ 0 → (g a)⁻¹ ∈ V → IsUnit a) : V.comap g = V₁ := by
-  ext z
-  rw [ValuationSubring.mem_comap]
-  refine ⟨fun hz ↦ ?_, fun hz ↦ h ⟨z, hz⟩⟩
-  by_contra hzV
-  have hz' := (V₁.mem_or_inv_mem z).resolve_left hzV
-  have hz0 : z ≠ 0 := fun h0 ↦ hzV (h0 ▸ V₁.zero_mem)
-  have ha0 : (⟨z⁻¹, hz'⟩ : V₁) ≠ 0 := fun h0 ↦ inv_ne_zero hz0 (congrArg Subtype.val h0)
-  obtain ⟨y, hy⟩ := isUnit_iff_exists_inv.1 (hu ⟨z⁻¹, hz'⟩ ha0 (by simpa using hz))
-  have hy' : z⁻¹ * y = 1 := congrArg Subtype.val hy
-  apply hzV
-  rw [← inv_inv z, ← eq_inv_of_mul_eq_one_right hy']
-  exact y.2
-
 /-- Let $R$ be a commutative ring with ring homomorphisms $\psi_1$ and $\psi_2$ to fields $K_1$ and
 $K_2$ with valuation subrings $V_1$ and $V_2$, and suppose that the two valuations induce the same
 preorder on $R$: $|\psi_1(r)| \le |\psi_1(s)|$ if and only if $|\psi_2(r)| \le |\psi_2(s)|$. Then
 there are a field $K$, a valuation subring $V$ of $K$ and ring homomorphisms $g_i : K_i \to K$ with
-$g_1 \circ \psi_1 = g_2 \circ \psi_2$ and $g_i^{-1}(V) = V_i$. Moreover, for every prime $p$ that is
-zero in $K_1$, if every element of $K_1$ and of $K_2$ is a $p$-th power, then so is every element of
-$K$. -/
+$g_1 \circ \psi_1 = g_2 \circ \psi_2$ and $g_i^{-1}(V) = V_i$. Moreover, for every $n > 0$, every
+element of $K$ is an $n$-th power. -/
 private theorem exists_common_extension {R K₁ K₂ : Type u} [CommRing R] [Field K₁] [Field K₂]
     (V₁ : ValuationSubring K₁) (V₂ : ValuationSubring K₂) (ψ₁ : R →+* K₁) (ψ₂ : R →+* K₂)
     (h : ∀ r s, V₁.valuation (ψ₁ r) ≤ V₁.valuation (ψ₁ s) ↔
       V₂.valuation (ψ₂ r) ≤ V₂.valuation (ψ₂ s)) :
     ∃ (K : Type u) (_ : Field K) (V : ValuationSubring K) (g₁ : K₁ →+* K) (g₂ : K₂ →+* K),
       g₁.comp ψ₁ = g₂.comp ψ₂ ∧ V.comap g₁ = V₁ ∧ V.comap g₂ = V₂ ∧
-      ∀ p : ℕ, p.Prime → (p : K₁) = 0 → Function.Surjective (fun s : K₁ ↦ s ^ p) →
-        Function.Surjective (fun s : K₂ ↦ s ^ p) → Function.Surjective (fun s : K ↦ s ^ p) := by
+      ∀ n : ℕ, 0 < n → Function.Surjective (fun s : K ↦ s ^ n) := by
   have hker : ∀ r, ψ₁ r = 0 ↔ ψ₂ r = 0 := fun r ↦ by simpa using h r 0
-  -- the common residue field `F` of the point of `R`, with its valuation subring `O`
+  -- the common residue field `F` of the point of `R`, on which the valuation subrings agree
   let P := RingHom.ker ψ₁
   have hP : P.IsPrime := RingHom.ker_isPrime ψ₁
   let F := FractionRing (R ⧸ P)
@@ -441,61 +348,29 @@ private theorem exists_common_extension {R K₁ K₂ : Type u} [CommRing R] [Fie
   let q : R →+* F := (algebraMap (R ⧸ P) F).comp (Ideal.Quotient.mk P)
   have hj₁ : ∀ r, j₁ (q r) = ψ₁ r := fun r ↦ IsFractionRing.lift_algebraMap hi₁ _
   have hj₂ : ∀ r, j₂ (q r) = ψ₂ r := fun r ↦ IsFractionRing.lift_algebraMap hi₂ _
-  let O := V₁.comap j₁
-  have hO : ∀ z : F, j₂ z ∈ V₂ ↔ z ∈ O := by
-    intro z
+  have hF : V₁.comap j₁ = V₂.comap j₂ := by
+    ext z
     obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective (A := R ⧸ P) z
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
-    change j₂ (q a / q b) ∈ V₂ ↔ j₁ (q a / q b) ∈ V₁
+    change j₁ (q a / q b) ∈ V₁ ↔ j₂ (q a / q b) ∈ V₂
     rw [map_div₀, map_div₀, hj₁, hj₁, hj₂, hj₂]
     by_cases hb : ψ₁ b = 0
     · rw [hb, (hker b).1 hb]
       simp [V₁.zero_mem, V₂.zero_mem]
     · rw [div_mem_iff _ hb, div_mem_iff _ (fun h0 ↦ hb ((hker b).2 h0)), h]
-  let e₁ : O →+* V₁ := j₁.restrict O V₁ fun z hz ↦ hz
-  let e₂ : O →+* V₂ := j₂.restrict O V₂ fun z hz ↦ (hO z).2 hz
-  let _ : Algebra O V₁ := e₁.toAlgebra
-  let _ : Algebra O V₂ := e₂.toAlgebra
-  have hinj₁ : Function.Injective (algebraMap O V₁) := fun x y hxy ↦
-    Subtype.ext (j₁.injective (congrArg Subtype.val hxy))
-  have hinj₂ : Function.Injective (algebraMap O V₂) := fun x y hxy ↦
-    Subtype.ext (j₂.injective (congrArg Subtype.val hxy))
-  have hloc₁ : IsLocalHom (algebraMap O V₁) := isLocalHom_restrict j₁ fun z ↦ Iff.rfl
-  have hloc₂ : IsLocalHom (algebraMap O V₂) := isLocalHom_restrict j₂ hO
-  -- the two fields embed into a residue field of the tensor product of the valuation rings
-  obtain ⟨K, _, V, φ, hφ, hne₁, hne₂, hu₁, hu₂, hperf⟩ := exists_tensor_point hinj₁ hinj₂
-  let φ₁ : V₁ →+* K := φ.comp Algebra.TensorProduct.includeLeftRingHom
-  let φ₂ : V₂ →+* K := φ.comp Algebra.TensorProduct.includeRight.toRingHom
-  have hφ₁ : Function.Injective φ₁ := (injective_iff_map_eq_zero φ₁).2 fun a ha ↦
-    not_not.1 fun h0 ↦ hne₁ a h0 ha
-  have hφ₂ : Function.Injective φ₂ := (injective_iff_map_eq_zero φ₂).2 fun a ha ↦
-    not_not.1 fun h0 ↦ hne₂ a h0 ha
-  let g₁ : K₁ →+* K := IsFractionRing.lift hφ₁
-  let g₂ : K₂ →+* K := IsFractionRing.lift hφ₂
-  have hg₁ : ∀ a : V₁, g₁ a = φ (a ⊗ₜ 1) := fun a ↦ IsFractionRing.lift_algebraMap hφ₁ a
-  have hg₂ : ∀ a : V₂, g₂ a = φ (1 ⊗ₜ a) := fun a ↦ IsFractionRing.lift_algebraMap hφ₂ a
-  have hcomp : g₁.comp j₁ = g₂.comp j₂ := by
-    apply IsLocalization.ringHom_ext O⁰
-    ext x
-    have h1 : e₁ x = x • (1 : V₁) := by rw [Algebra.smul_def, mul_one]; rfl
-    have h2 : e₂ x = x • (1 : V₂) := by rw [Algebra.smul_def, mul_one]; rfl
-    change g₁ (e₁ x) = g₂ (e₂ x)
-    rw [hg₁, hg₂, h1, h2, TensorProduct.smul_tmul]
-  refine ⟨K, inferInstance, V, g₁, g₂, ?_, ?_, ?_, fun p hp h0 h₁ h₂ ↦ ?_⟩
+  let _ : Algebra F K₁ := j₁.toAlgebra
+  let _ : Algebra F K₂ := j₂.toAlgebra
+  obtain ⟨E, _, i, j, W, hij, hi, hj⟩ := ValuationSubring.exists_common_extension V₁ V₂ hF
+  -- an algebraic closure contains all `n`-th roots
+  obtain ⟨V, hV⟩ := W.exists_comap_eq (algebraMap E (AlgebraicClosure E))
+  refine ⟨AlgebraicClosure E, inferInstance, V, (algebraMap E _).comp i, (algebraMap E _).comp j,
+    ?_, ?_, ?_, fun n hn s ↦ IsAlgClosed.exists_pow_nat_eq s hn⟩
   · ext r
-    rw [RingHom.comp_apply, RingHom.comp_apply, ← hj₁, ← hj₂]
-    exact RingHom.congr_fun hcomp (q r)
-  · refine comap_eq_of_isUnit V₁ V g₁ (fun a ↦ ?_) fun a ha hinv ↦ hu₁ a ha ?_
-    · rw [hg₁]; exact hφ _
-    · rwa [← hg₁]
-  · refine comap_eq_of_isUnit V₂ V g₂ (fun a ↦ ?_) fun a ha hinv ↦ hu₂ a ha ?_
-    · rw [hg₂]; exact hφ _
-    · rwa [← hg₂]
-  · have : Nontrivial (V₁ ⊗[O] V₂) := φ.domain_nontrivial
-    exact hperf p hp.ne_zero (surjective_pow_tensor hp (Subtype.ext (by simpa using h0))
-      (surjective_pow_valuationSubring V₁ hp.ne_zero h₁)
-      (surjective_pow_valuationSubring V₂ hp.ne_zero h₂))
+    simp only [RingHom.comp_apply, ← hj₁, ← hj₂]
+    exact congrArg _ (RingHom.congr_fun hij (q r))
+  · rw [← ValuationSubring.comap_comap, hV, hi]
+  · rw [← ValuationSubring.comap_comap, hV, hj]
 
 /-- The elements `z` such that `x * z ^ n` lies in `V` for all `n`. -/
 private def bounded {K : Type*} [Field K] (V : ValuationSubring K) (x : K) (hx : x ∈ V) :
@@ -678,8 +553,8 @@ $|\psi_i(\varpi)| < 1$ and that every nonzero element of $K_i$ has at least the 
 of $\psi_i(\varpi)$. If for every $f \in R$ the values $|\psi_1(f)|$ and $|\psi_2(f)|$ are both at
 most one or both at least one, then there are a field $K$, a valuation subring $V$ of $K$ and ring
 homomorphisms $g_i : K_i \to K$ with $g_1 \circ \psi_1 = g_2 \circ \psi_2$, $g_i(V_i) \subseteq V$
-and $g_1(\psi_1(\varpi))^{-1} \notin V$. Moreover, for every prime $p$ that is zero in $K_1$, if
-every element of $K_1$ and of $K_2$ is a $p$-th power, then so is every element of $K$. -/
+and $g_1(\psi_1(\varpi))^{-1} \notin V$. Moreover, for every $n > 0$, every element of $K$ is an
+$n$-th power. -/
 private theorem exists_common_extension_of_comparison {R K₁ K₂ : Type u} [CommRing R] [Field K₁]
     [Field K₂] (V₁ : ValuationSubring K₁) (V₂ : ValuationSubring K₂) (ψ₁ : R →+* K₁)
     (ψ₂ : R →+* K₂) (ϖ : R) (hu : IsUnit ϖ) (h₁ : V₁.valuation (ψ₁ ϖ) < 1)
@@ -690,9 +565,7 @@ private theorem exists_common_extension_of_comparison {R K₁ K₂ : Type u} [Co
       (1 ≤ V₁.valuation (ψ₁ f) ∧ 1 ≤ V₂.valuation (ψ₂ f))) :
     ∃ (K : Type u) (_ : Field K) (V : ValuationSubring K) (g₁ : K₁ →+* K) (g₂ : K₂ →+* K),
       g₁.comp ψ₁ = g₂.comp ψ₂ ∧ (∀ z ∈ V₁, g₁ z ∈ V) ∧ (∀ z ∈ V₂, g₂ z ∈ V) ∧
-      (g₁ (ψ₁ ϖ))⁻¹ ∉ V ∧
-      ∀ p : ℕ, p.Prime → (p : K₁) = 0 → Function.Surjective (fun s : K₁ ↦ s ^ p) →
-        Function.Surjective (fun s : K₂ ↦ s ^ p) → Function.Surjective (fun s : K ↦ s ^ p) := by
+      (g₁ (ψ₁ ϖ))⁻¹ ∉ V ∧ ∀ n : ℕ, 0 < n → Function.Surjective (fun s : K ↦ s ^ n) := by
   have hbd₁ := exists_pow_mul_le_one V₁ ψ₁ ϖ hsep₁
   have hbd₂ := exists_pow_mul_le_one V₂ ψ₂ ϖ hsep₂
   have hm₁ : ψ₁ ϖ ∈ V₁ := (V₁.valuation_le_one_iff _).1 h₁.le
@@ -2004,8 +1877,7 @@ private theorem Points.exists_forall_sub_le (P : Points A ϖ p)
   obtain ⟨K', _, V', g₁, g₂, hg12, hV₁, hV₂, hϖ', hperf⟩ :=
     exists_common_extension_of_comparison (P.V x) (P.V y) (P.ψ x) (P.ψ y) ϖ P.unit (P.lt x) (P.lt y)
       (P.sep x) (P.sep y) hcmp
-  have hc := P.compat x y K' V' g₁ g₂ (hperf p P.prime (hcharK x) (P.surj x) (P.surj y)) hV₁ hV₂
-    hg12 hϖ'
+  have hc := P.compat x y K' V' g₁ g₂ (hperf p P.prime.pos) hV₁ hV₂ hg12 hϖ'
   have hgr : ∀ r, g₂ (P.ψ y r) = g₁ (P.ψ x r) := fun r ↦ (RingHom.congr_fun hg12 r).symm
   set w := V'.valuation with hw
   have hπ0 : 0 < w (g₁ (P.ψ x π)) :=
@@ -2219,78 +2091,6 @@ private theorem mem_modelBasis_zero {x : Localization.Away ϖ} :
   · rintro ⟨c, rfl⟩
     exact ⟨c, by rw [pow_zero, one_mul]⟩
 
-/-- A sequence of successive `p`-th roots of `ϖ`. -/
-private theorem exists_roots (h : IsPerfectModel p ϖ) :
-    ∃ ρ : ℕ → C, ρ 0 = ϖ ∧ ∀ n, ρ (n + 1) ^ p = ρ n := by
-  choose r hr using h.surj
-  refine ⟨fun n ↦ r^[n] ϖ, rfl, fun n ↦ ?_⟩
-  change (r^[n + 1] ϖ) ^ p = _
-  rw [Function.iterate_succ_apply']
-  exact hr _
-
-private theorem roots_pow {ρ : ℕ → C} (h0 : ρ 0 = ϖ) (h1 : ∀ n, ρ (n + 1) ^ p = ρ n) (n : ℕ) :
-    ρ n ^ p ^ n = ϖ := by
-  induction n with
-  | zero => simpa using h0
-  | succ n ih => rw [pow_succ', pow_mul, h1, ih]
-
-/-- The elements `x` of `C[1/ϖ]` such that `ρ x` lies in `C` for all roots `ρ` of `ϖ`. -/
-private def modelBounded (hp : p.Prime) (ρ : ℕ → C) (h1 : ∀ n, ρ (n + 1) ^ p = ρ n) :
-    Subring (Localization.Away ϖ) where
-  carrier := {x | ∀ n, algebraMap C _ (ρ n) * x ∈ (algebraMap C (Localization.Away ϖ)).range}
-  zero_mem' n := by rw [mul_zero]; exact zero_mem _
-  one_mem' n := by rw [mul_one]; exact ⟨_, rfl⟩
-  add_mem' hx hy n := by rw [mul_add]; exact add_mem (hx n) (hy n)
-  neg_mem' hx n := by rw [mul_neg]; exact neg_mem (hx n)
-  mul_mem' := by
-    intro x y hx hy n
-    have h2 : p = p - 2 + 1 + 1 := by have := hp.two_le; omega
-    have e : algebraMap C (Localization.Away ϖ) (ρ n) * (x * y) =
-        algebraMap C _ (ρ (n + 1) ^ (p - 2)) * ((algebraMap C _ (ρ (n + 1)) * x) *
-          (algebraMap C _ (ρ (n + 1)) * y)) := by
-      conv_lhs => rw [← h1 n, h2, pow_succ, pow_succ, map_mul, map_mul]
-      ring
-    rw [e]
-    exact mul_mem ⟨_, rfl⟩ (mul_mem (hx _) (hy _))
-
-private theorem model_bounded_iff (h : IsPerfectModel p ϖ) (hp : p.Prime) {ρ : ℕ → C} (h0 : ρ 0 = ϖ)
-    (h1 : ∀ n, ρ (n + 1) ^ p = ρ n) (x : Localization.Away ϖ) :
-    x ∈ modelBounded hp ρ h1 ↔ @IsPowerBounded (Localization.Away ϖ) _ (modelTopology ϖ) x := by
-  let _ := modelTopology ϖ
-  set j := algebraMap C (Localization.Away ϖ) with hj
-  constructor
-  · intro hx U hU
-    obtain ⟨m, -, hm⟩ := modelTopology_nhds.mem_iff.1 hU
-    refine ⟨modelBasis ϖ (m + 1), modelTopology_nhds.mem_of_mem trivial, ?_⟩
-    rintro _ ⟨c, rfl⟩ _ ⟨k, rfl⟩
-    apply hm
-    have hk : k ≤ p ^ k := (Nat.lt_pow_self hp.one_lt).le
-    obtain ⟨d, hd⟩ := pow_mem (hx k) k
-    refine ⟨c * ρ k ^ (p ^ k - k) * d, ?_⟩
-    simp only
-    have e2 : j ϖ = j (ρ k) ^ (p ^ k - k) * j (ρ k) ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hk, ← map_pow, roots_pow h0 h1 k]
-    rw [← hj]
-    simp only [map_mul, map_pow]
-    rw [hd]
-    linear_combination (j ϖ ^ m * j c * x ^ k) * e2
-  · intro hx n
-    obtain ⟨V, hV, hVx⟩ := hx (modelBasis ϖ 0) (modelTopology_nhds.mem_of_mem trivial)
-    obtain ⟨N, -, hN⟩ := modelTopology_nhds.mem_iff.1 hV
-    have hNp : N ≤ p ^ N := (Nat.lt_pow_self hp.one_lt).le
-    apply h.closed
-    refine IsIntegral.of_pow (n := p ^ (n + N)) (pow_pos hp.pos _) ?_
-    have h2 : j ϖ ^ N * x ^ p ^ (n + N) ∈ j.range := by
-      rw [← mem_modelBasis_zero]
-      exact hVx _ (hN ⟨1, by rw [mul_one, map_pow]⟩) _ ⟨_, rfl⟩
-    obtain ⟨d, hd⟩ := h2
-    have h3 : (j (ρ n) * x) ^ p ^ (n + N) = j (ϖ ^ (p ^ N - N) * d) := by
-      rw [map_mul, hd, map_pow, ← mul_assoc, ← pow_add, Nat.sub_add_cancel hNp, mul_pow]
-      congr 1
-      rw [pow_add, pow_mul, ← map_pow j (ρ n), roots_pow h0 h1 n]
-    rw [h3]
-    exact isIntegral_algebraMap (R := j.range) (x := ⟨_, ⟨_, rfl⟩⟩)
-
 private theorem model_range_isOpen :
     @IsOpen _ (modelTopology ϖ) ((algebraMap C (Localization.Away ϖ)).range :
       Set (Localization.Away ϖ)) := by
@@ -2311,172 +2111,33 @@ private theorem model_nilpotent :
   filter_upwards [eventually_ge_atTop i] with n hn
   exact modelBasis_anti hn ⟨1, by rw [mul_one, map_pow]⟩
 
-variable (ϖ) in
-/-- The element `ϖ` of the image of `C` in `C[1/ϖ]`. -/
-private def modelParameter : (algebraMap C (Localization.Away ϖ)).range :=
-  ⟨algebraMap C (Localization.Away ϖ) ϖ, ⟨ϖ, rfl⟩⟩
-
-private theorem coe_modelParameter :
-    (modelParameter ϖ : Localization.Away ϖ) = algebraMap C _ ϖ := rfl
-
-private theorem model_isAdic :
-    @IsAdic (algebraMap C (Localization.Away ϖ)).range _
-      (@instTopologicalSpaceSubtype _ _ (modelTopology ϖ)) (Ideal.span {modelParameter ϖ}) := by
-  let _ := modelTopology ϖ
-  have := modelTopology_isTopologicalRing (ϖ := ϖ)
-  have key : ∀ n : ℕ, (((Ideal.span {modelParameter ϖ}) ^ n : Ideal _) :
-        Set (algebraMap C (Localization.Away ϖ)).range) =
-      Subtype.val ⁻¹' (modelBasis ϖ n : Set (Localization.Away ϖ)) := by
-    intro n
-    ext x
-    rw [SetLike.mem_coe, Ideal.span_singleton_pow, Ideal.mem_span_singleton]
-    constructor
-    · rintro ⟨⟨_, c, rfl⟩, rfl⟩
-      exact ⟨c, by simp [coe_modelParameter]⟩
-    · rintro ⟨c, hc⟩
-      exact ⟨⟨_, c, rfl⟩, Subtype.ext (by simp [hc, coe_modelParameter])⟩
-  rw [isAdic_iff]
-  constructor
-  · intro n
-    rw [key]
-    exact (modelBasis_isOpen n).preimage continuous_subtype_val
-  · intro s hs
-    rw [nhds_subtype_eq_comap, mem_comap] at hs
-    obtain ⟨t, ht, hts⟩ := hs
-    obtain ⟨n, -, hn⟩ := modelTopology_nhds.mem_iff.1 ht
-    refine ⟨n, ?_⟩
-    rw [key]
-    exact fun x hx ↦ hts (hn hx)
-
-private theorem model_uniform (hp : p.Prime) {ρ : ℕ → C} (h0 : ρ 0 = ϖ)
-    (h1 : ∀ n, ρ (n + 1) ^ p = ρ n) :
+private theorem model_isBoundedSet :
     @IsBoundedSet (Localization.Away ϖ) _ (modelTopology ϖ)
-      ((modelBounded hp ρ h1 : Subring (Localization.Away ϖ)) : Set (Localization.Away ϖ)) := by
+      ((algebraMap C (Localization.Away ϖ)).range : Set (Localization.Away ϖ)) := by
   let _ := modelTopology ϖ
   intro U hU
   obtain ⟨m, -, hm⟩ := modelTopology_nhds.mem_iff.1 hU
-  refine ⟨modelBasis ϖ (m + 1), modelTopology_nhds.mem_of_mem trivial, ?_⟩
-  rintro _ ⟨c, rfl⟩ s hs
-  obtain ⟨d, hd⟩ := hs 0
-  rw [h0] at hd
-  exact hm ⟨c * d, by
-    simp only [map_mul, map_pow] at hd ⊢
-    rw [hd]; ring⟩
-
-private theorem range_le_modelBounded (hp : p.Prime) {ρ : ℕ → C} (h1 : ∀ n, ρ (n + 1) ^ p = ρ n) :
-    (algebraMap C (Localization.Away ϖ)).range ≤ modelBounded hp ρ h1 := by
-  rintro _ ⟨c, rfl⟩ n
-  exact mul_mem ⟨_, rfl⟩ ⟨_, rfl⟩
+  refine ⟨modelBasis ϖ m, modelTopology_nhds.mem_of_mem trivial, ?_⟩
+  rintro _ ⟨c, rfl⟩ _ ⟨d, rfl⟩
+  exact hm ⟨c * d, by rw [← map_mul, mul_assoc]⟩
 
 variable (ϖ) in
 /-- The unit `ϖ` of `C[1/ϖ]`. -/
 private def modelUnit : (Localization.Away ϖ)ˣ := (IsLocalization.Away.algebraMap_isUnit ϖ).unit
 
 variable (ϖ) in
-/-- The ring of definition `C` of `C[1/ϖ]`, with ideal of definition `(ϖ)`. -/
-private def modelDefinition : @PairOfDefinition (Localization.Away ϖ) _ (modelTopology ϖ) :=
-  letI := modelTopology ϖ
-  { ring := (algebraMap C (Localization.Away ϖ)).range
-    open_ring := model_range_isOpen
-    ideal := Ideal.span {modelParameter ϖ}
-    finite := ⟨{modelParameter ϖ}, by simp⟩
-    adic := model_isAdic }
-
-variable (ϖ) in
-/-- The uniform complete Huber pair `(C[1/ϖ], C)`. -/
-private def toHuberPair (h : IsPerfectModel p ϖ) (hp : p.Prime) (ρ : ℕ → C) (h0 : ρ 0 = ϖ)
-    (h1 : ∀ n, ρ (n + 1) ^ p = ρ n) : HuberPair :=
+/-- The affinoid perfectoid pair `(C[1/ϖ], C)` of characteristic `p`. -/
+private def toPair (p : ℕ) [hp : Fact p.Prime] (h : IsPerfectModel p ϖ) : CharPPerfectoidPair p :=
   letI := modelUniform ϖ
   haveI := modelUniform_isUniformAddGroup (ϖ := ϖ)
   haveI := modelTopology_isTopologicalRing (ϖ := ϖ)
-  { ring := CommRingCat.of (Localization.Away ϖ)
-    uniformSpace := modelUniform ϖ
-    uniformAdd := modelUniform_isUniformAddGroup
-    topologicalRing := modelTopology_isTopologicalRing
-    complete := model_complete h
-    hausdorff := model_t2 h
-    definition := modelDefinition ϖ
-    powerbounded := modelBounded hp ρ h1
-    powerbounded_mem := model_bounded_iff h hp h0 h1
-    uniform := model_uniform hp h0 h1
-    plus := (algebraMap C (Localization.Away ϖ)).range
-    plus_open := model_range_isOpen
-    plus_integral := Subring.isIntegrallyClosedIn_iff.2 fun x hx ↦ h.closed x hx
-    plus_bound := range_le_modelBounded hp h1
-    parameter := modelUnit ϖ
-    parameter_nilpotent := model_nilpotent }
-
-private theorem model_natCast (h : IsPerfectModel p ϖ) : ((p : ℕ) : Localization.Away ϖ) = 0 := by
-  have := h.char
-  rw [← map_natCast (algebraMap C (Localization.Away ϖ)), CharP.cast_eq_zero, map_zero]
-
-private theorem model_nontrivial (h : IsPerfectModel p ϖ) (hp : p.Prime) :
-    Nontrivial (Localization.Away ϖ) := by
-  have := h.char
-  have : Nontrivial C := CharP.nontrivial_of_char_ne_one (R := C) hp.ne_one
-  exact (model_injective h).nontrivial
-
-private theorem model_charP (h : IsPerfectModel p ϖ) (hp : p.Prime) :
-    CharP (Localization.Away ϖ) p := by
-  have := model_nontrivial h hp
-  exact (CharP.charP_iff_prime_eq_zero hp).2 (model_natCast h)
-
-private theorem model_frobenius (h : IsPerfectModel p ϖ) (hp : p.Prime) {ρ : ℕ → C}
-    (h1 : ∀ n, ρ (n + 1) ^ p = ρ n) (x : modelBounded (ϖ := ϖ) hp ρ h1) :
-    ∃ y : modelBounded (ϖ := ϖ) hp ρ h1, y ^ p = x := by
-  obtain ⟨y, hy⟩ := surjective_pow_of_isLocalization (Submonoid.powers ϖ) hp.ne_zero h.surj
-    (x : Localization.Away ϖ)
-  simp only at hy
-  have h2 : ∀ n, algebraMap C _ (ρ (n + 1)) * y ∈ (algebraMap C (Localization.Away ϖ)).range := by
-    intro n
-    apply h.closed
-    refine IsIntegral.of_pow hp.pos ?_
-    rw [mul_pow, hy, ← map_pow, h1]
-    exact isIntegral_algebraMap (R := (algebraMap C (Localization.Away ϖ)).range)
-      (x := ⟨_, x.2 n⟩)
-  have h3 : y ∈ modelBounded (ϖ := ϖ) hp ρ h1 := by
-    intro n
-    have e : algebraMap C (Localization.Away ϖ) (ρ n) * y =
-        algebraMap C _ (ρ (n + 1) ^ (p - 1)) * (algebraMap C _ (ρ (n + 1)) * y) := by
-      rw [← mul_assoc, ← map_mul, ← pow_succ, Nat.sub_add_cancel hp.one_le, h1]
-    rw [e]
-    exact mul_mem ⟨_, rfl⟩ (h2 n)
-  exact ⟨⟨y, h3⟩, Subtype.ext hy⟩
-
-private theorem model_residue (h : IsPerfectModel p ϖ) (hp : p.Prime) {ρ : ℕ → C}
-    (h1 : ∀ n, ρ (n + 1) ^ p = ρ n) :
-    Function.Surjective (fun a : modelBounded (ϖ := ϖ) hp ρ h1 ⧸
-      Ideal.span {((p : ℕ) : modelBounded (ϖ := ϖ) hp ρ h1)} ↦ a ^ p) := by
-  intro z
-  obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective z
-  obtain ⟨y, hy⟩ := model_frobenius h hp h1 x
-  exact ⟨Ideal.Quotient.mk _ y, by simp only; rw [← map_pow, hy]⟩
-
-variable (ϖ) in
-/-- The affinoid perfectoid pair `(C[1/ϖ], C)` of characteristic `p`. -/
-private def toPair (p : ℕ) [hp : Fact p.Prime] (h : IsPerfectModel p ϖ) : CharPPerfectoidPair p :=
-  let ρ := (exists_roots h).choose
-  have h0 : ρ 0 = ϖ := (exists_roots h).choose_spec.1
-  have h1 : ∀ n, ρ (n + 1) ^ p = ρ n := (exists_roots h).choose_spec.2
-  letI := modelUniform ϖ
-  { toHuberPair ϖ h hp.out ρ h0 h1 with
-    p_nilpotent := by
-      have e := model_natCast h
-      change @IsTopologicallyNilpotent (Localization.Away ϖ) _ (modelTopology ϖ)
-        ((p : ℕ) : Localization.Away ϖ)
-      rw [e]
-      exact @IsTopologicallyNilpotent.zero (Localization.Away ϖ) (modelTopology ϖ) _
-    pseudoUniformizer := modelUnit ϖ
-    pseudoUniformizer_bound := range_le_modelBounded hp.out h1 ⟨ϖ, rfl⟩
-    pseudoUniformizer_nilpotent := model_nilpotent
-    pseudoUniformizer_divides := by
-      have e : ((p : ℕ) : modelBounded (ϖ := ϖ) hp.out ρ h1) = 0 :=
-        Subtype.ext (by simpa using model_natCast h)
-      change _ ∣ ((p : ℕ) : modelBounded (ϖ := ϖ) hp.out ρ h1)
-      rw [e]
-      exact dvd_zero _
-    frobenius_surjective := model_residue h hp.out h1
-    characteristic := model_charP h hp.out }
+  haveI := model_complete h
+  haveI := model_t2 h
+  haveI := h.char
+  haveI := charP_of_injective_algebraMap (model_injective h) p
+  .ofBounded (algebraMap C (Localization.Away ϖ)).range (modelUnit ϖ) model_range_isOpen
+    (Subring.isIntegrallyClosedIn_iff.2 fun x hx ↦ h.closed x hx) model_isBoundedSet
+    model_nilpotent p (surjective_pow_of_isLocalization (Submonoid.powers ϖ) hp.out.ne_zero h.surj)
 
 /-- The inclusion of `C` into the ring of the pair `(C[1/ϖ], C)`. -/
 private def toPairMap (p : ℕ) [Fact p.Prime] (h : IsPerfectModel p ϖ) :
@@ -2583,10 +2244,8 @@ private theorem isPerfectModel_pi {p : ℕ} (hp : p.Prime) {I : Type} [Nonempty 
 section Pair
 
 private theorem exists_pow_mul_mem_plus {P : HuberPair} {ϖ : P.ring}
-    (hn : IsTopologicallyNilpotent ϖ) (x : P.ring) : ∃ n : ℕ, ϖ ^ n * x ∈ P.plus := by
-  have h1 : Tendsto (fun n : ℕ ↦ ϖ ^ n * x) atTop (𝓝 0) := by
-    simpa using Filter.Tendsto.mul_const x hn
-  exact (h1.eventually (P.plus_open.mem_nhds P.plus.zero_mem)).exists
+    (hn : IsTopologicallyNilpotent ϖ) (x : P.ring) : ∃ n : ℕ, ϖ ^ n * x ∈ P.plus :=
+  (P.eventually_pow_mul_mem hn x).exists
 
 private theorem mem_plus_of_isIntegral {P : HuberPair} {x : P.ring} (hx : IsIntegral P.plus x) :
     x ∈ P.plus := Subring.isIntegrallyClosedIn_iff.1 P.plus_integral hx
@@ -2595,12 +2254,6 @@ private theorem mem_plus_of_pow {P : HuberPair} {x : P.ring} {n : ℕ} (hn : 0 <
     (hx : x ^ n ∈ P.plus) : x ∈ P.plus :=
   mem_plus_of_isIntegral (IsIntegral.of_pow hn (isIntegral_algebraMap (R := P.plus)
     (x := ⟨_, hx⟩)))
-
-private theorem mem_plus_of_nilpotent {P : HuberPair} {x : P.ring}
-    (hn : IsTopologicallyNilpotent x) : x ∈ P.plus := by
-  obtain ⟨n, hn, hn0⟩ := ((hn.eventually (P.plus_open.mem_nhds P.plus.zero_mem)).and
-    (eventually_gt_atTop 0)).exists
-  exact mem_plus_of_pow hn0 hn
 
 /-- The set `ϖ ^ n P⁺` is a neighbourhood of zero for a unit `ϖ`. -/
 private theorem scaled_mem_nhds {P : HuberPair} {ϖ : P.ring} (hu : IsUnit ϖ) (n : ℕ) :
@@ -2629,52 +2282,6 @@ private theorem eq_zero_of_forall_scaled {P : HuberPair} {ϖ : P.ring}
     (isOpen_compl_singleton.mem_nhds (Ne.symm h0))
   obtain ⟨a, ha, hxa⟩ := hx n
   exact hn a ha hxa.symm
-
-private theorem eq_zero_of_pow (P : HuberPair) {x : P.ring} {n : ℕ} (hn0 : 0 < n) (hx : x ^ n = 0) :
-    x = 0 := by
-  obtain ⟨v, hv⟩ := isUnit_iff_exists_inv.1 P.parameter.isUnit
-  apply eq_zero_of_forall_scaled P.parameter_nilpotent
-  intro m
-  refine ⟨v ^ m * x, mem_plus_of_pow hn0 (by
-    rw [mul_pow, hx, mul_zero]; exact P.plus.zero_mem), ?_⟩
-  rw [← mul_assoc, ← mul_pow, hv, one_pow, one_mul]
-
-section CharP
-
-variable {p : ℕ} [hp : Fact p.Prime] (P : CharPPerfectoidPair p)
-
-private theorem surjective_pow_ring : Function.Surjective (fun x : P.ring ↦ x ^ p) := by
-  intro x
-  have hu : IsUnit (P.pseudoUniformizer : P.ring) := P.pseudoUniformizer.isUnit
-  have hn := P.pseudoUniformizer_nilpotent
-  obtain ⟨n, hn⟩ := exists_pow_mul_mem_plus (P := P.toHuberPair) hn x
-  set ϖ := (P.pseudoUniformizer : P.ring) with hϖ
-  have h1 : ϖ ^ (p * n) * x ∈ P.powerbounded := by
-    have : ϖ ^ (p * n) * x = ϖ ^ ((p - 1) * n) * (ϖ ^ n * x) := by
-      rw [← mul_assoc, ← pow_add]
-      congr 2
-      conv_lhs => rw [← Nat.sub_add_cancel hp.out.one_le]
-      ring
-    rw [this]
-    exact mul_mem (pow_mem P.pseudoUniformizer_bound _) (P.plus_bound hn)
-  obtain ⟨z, hz⟩ := P.frobenius_surjective (Ideal.Quotient.mk _ ⟨_, h1⟩)
-  obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective z
-  simp only at hz
-  rw [← map_pow, Ideal.Quotient.eq, Ideal.mem_span_singleton] at hz
-  obtain ⟨c, hc⟩ := hz
-  have h2 : (y : P.ring) ^ p = ϖ ^ (p * n) * x := by
-    have := congrArg Subtype.val hc
-    simp only [AddSubgroupClass.coe_sub, SubmonoidClass.coe_pow, MulMemClass.coe_mul,
-      Subring.coe_natCast, CharP.cast_eq_zero P.ring p, zero_mul] at this
-    exact sub_eq_zero.1 this
-  obtain ⟨v, hv⟩ := isUnit_iff_exists_inv.1 hu
-  refine ⟨y * v ^ n, ?_⟩
-  simp only
-  rw [mul_pow, h2]
-  calc ϖ ^ (p * n) * x * (v ^ n) ^ p = x * (ϖ * v) ^ (p * n) := by ring
-    _ = x := by rw [hv, one_pow, mul_one]
-
-end CharP
 
 section Points
 
@@ -2714,166 +2321,19 @@ private theorem exists_point_of_field {P : HuberPair} {ϖ : P.ring} (hu : IsUnit
     (hlt : V.valuation (ψ ϖ) < 1)
     (hsep : ∀ z : K, z ≠ 0 → ∃ n : ℕ, V.valuation (ψ ϖ ^ n) ≤ V.valuation z) :
     ∃ x : P.Space, ∀ r s, x.1.relation.vle r s ↔ V.valuation (ψ r) ≤ V.valuation (ψ s) := by
-  let v : Valuation P.ring _ := V.valuation.comap ψ
-  let rel := ValuativeRel.ofValuation v
-  have hrel : ∀ r s, rel.vle r s ↔ V.valuation (ψ r) ≤ V.valuation (ψ s) := fun _ _ ↦ Iff.rfl
-  refine ⟨⟨⟨rel⟩, fun b ↦ ?_, fun a ha ↦ ?_⟩, hrel⟩
-  · change IsOpen {a : P.ring | ¬ rel.vle b a}
-    simp only [hrel, not_le]
-    by_cases hb : ψ b = 0
-    · simp [hb]
-    · obtain ⟨n, hn⟩ := hsep _ hb
-      rw [isOpen_iff_mem_nhds]
-      intro a ha
-      have h1 : {x : P.ring | ∃ c ∈ P.plus, x = ϖ ^ (n + 1) * c} ∈ 𝓝 (0 : P.ring) :=
-        scaled_mem_nhds hu (n + 1)
-      have h2 : Tendsto (fun x : P.ring ↦ x - a) (𝓝 a) (𝓝 0) := by
-        have : Continuous (fun x : P.ring ↦ x - a) := continuous_id.sub continuous_const
-        simpa using this.tendsto a
-      filter_upwards [h2 h1] with x hx
-      obtain ⟨c, hc, hxc⟩ := hx
-      simp only at hxc
-      have h3 : V.valuation (ψ (x - a)) < V.valuation (ψ b) := by
-        rw [hxc, map_mul, map_mul, map_pow, map_pow, pow_succ, mul_assoc]
-        have h0 : V.valuation (ψ ϖ) ^ n ≠ 0 :=
-          pow_ne_zero _ ((Valuation.ne_zero_iff _).2 (hu.map ψ).ne_zero)
-        calc _ < V.valuation (ψ ϖ) ^ n * 1 := by
-              refine mul_lt_mul_of_pos_left ?_ (zero_lt_iff.2 h0)
-              exact (mul_le_of_le_one_right' ((V.valuation_le_one_iff _).2 (hP c hc))).trans_lt hlt
-          _ ≤ _ := by rw [mul_one, ← map_pow]; exact hn
-      have h4 : ψ x = ψ (x - a) + ψ a := by rw [map_sub]; ring
-      change V.valuation (ψ x) < _
-      rw [h4]
-      exact Valuation.map_add_lt _ h3 ha
-  · rw [hrel, map_one, map_one]
-    exact (V.valuation_le_one_iff _).2 (hP a ha)
-
-/-- A topologically nilpotent element has value less than one at every point. -/
-private theorem not_vle_one {P : HuberPair} {ϖ : P.ring} (hn : IsTopologicallyNilpotent ϖ)
-    (x : P.Space) : ¬ x.1.relation.vle 1 ϖ := by
-  intro h
-  have h1 : {a : P.ring | x.1.relation.vlt a 1} ∈ 𝓝 (0 : P.ring) :=
-    (x.2.1 1).mem_nhds x.1.relation.not_vle_one_zero
-  obtain ⟨n, hn⟩ := (hn.eventually h1).exists
-  apply hn
-  clear hn
-  induction n with
-  | zero => rw [pow_zero]; exact (x.1.relation.vle_total 1 1).elim id id
-  | succ n ih =>
-    have h2 := x.1.relation.mul_vle_mul_left ih ϖ
-    rw [one_mul, ← pow_succ] at h2
-    exact x.1.relation.vle_trans h h2
-
-/-- The adic spectrum of a Huber pair is quasicompact. -/
-private theorem isCompact_univ (P : HuberPair) : IsCompact (Set.univ : Set P.Space) := by
-  rw [isCompact_iff_ultrafilter_le_nhds]
-  intro U _
-  obtain ⟨ϖ, hu, hn⟩ : ∃ ϖ : P.ring, IsUnit ϖ ∧ IsTopologicallyNilpotent ϖ :=
-    ⟨P.parameter, P.parameter.isUnit, P.parameter_nilpotent⟩
-  have hϖP : ϖ ∈ P.plus := mem_plus_of_nilpotent hn
-  choose K _ V ψ hψ _ using fun x : P.Space ↦ exists_field_of_point x
-  have hV : ∀ x, ∀ a ∈ P.plus, ψ x a ∈ V x := by
-    intro x a ha
-    rw [← (V x).valuation_le_one_iff, ← map_one (V x).valuation, ← map_one (ψ x), ← hψ]
-    exact x.2.2 a ha
-  have hlt : ∀ x, (V x).valuation (ψ x ϖ) < 1 := by
-    intro x
-    rw [← map_one (V x).valuation, ← map_one (ψ x), ← not_le, ← hψ]
-    exact not_vle_one hn x
-  let φ : P.plus →+* ∀ x, V x := RingHom.pi fun x ↦ (ψ x).restrict P.plus (V x) (hV x)
-  obtain ⟨L, _, W, θ, h1, h2, h3, h4, -, -⟩ := exists_ultraproduct U V (φ ⟨ϖ, hϖP⟩)
-    (fun x h ↦ (hu.map (ψ x)).ne_zero (congrArg Subtype.val h)) hlt
-  obtain ⟨Ψ, hΨ⟩ := exists_extend P.plus ϖ hϖP hu (exists_pow_mul_mem_plus hn)
-    (W.subtype.comp (θ.comp φ)) h3.isUnit
-  have hΨ' : ∀ a (ha : a ∈ P.plus), Ψ a = θ (φ ⟨a, ha⟩) := fun a ha ↦ hΨ ⟨a, ha⟩
-  have hϖ1 : W.valuation (Ψ ϖ) < 1 := by
-    rw [hΨ' ϖ hϖP]
-    have := h2 (φ ⟨ϖ, hϖP⟩) 1 (Eventually.of_forall fun x ↦ by
-      rw [Pi.one_apply, OneMemClass.coe_one, map_one]; exact hlt x) (by simp)
-    simpa using this
-  obtain ⟨y, hy⟩ := exists_point_of_field hu W Ψ (fun a ha ↦ by rw [hΨ' a ha]; exact (θ _).2)
-    hϖ1 (fun z hz ↦ by rw [hΨ' ϖ hϖP]; exact h4 z hz)
-  refine ⟨y, Set.mem_univ _, ?_⟩
-  -- scale two elements into the plus ring
-  have hscale : ∀ a b : P.ring, ∃ (v : P.ring) (a' b' : P.plus), IsUnit v ∧ v * a = a' ∧
-      v * b = b' := by
-    intro a b
-    obtain ⟨n, hn1⟩ := exists_pow_mul_mem_plus hn a
-    obtain ⟨m, hm1⟩ := exists_pow_mul_mem_plus hn b
-    refine ⟨ϖ ^ (n + m), ⟨_, mul_mem (pow_mem hϖP m) hn1⟩, ⟨_, mul_mem (pow_mem hϖP n) hm1⟩,
-      hu.pow _, ?_, ?_⟩
-    · simp only; ring
-    · simp only; ring
-  have hcancel : ∀ {F : Type} [Field F] (V' : ValuationSubring F) (f : P.ring →+* F)
-      (v a b : P.ring), IsUnit v → (V'.valuation (f (v * a)) ≤ V'.valuation (f (v * b)) ↔
-        V'.valuation (f a) ≤ V'.valuation (f b)) := by
-    intro F _ V' f v a b hv
-    have h0 : 0 < V'.valuation (f v) :=
-      zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 (hv.map f).ne_zero)
-    rw [map_mul, map_mul, map_mul, map_mul, mul_le_mul_iff_right₀ h0]
-  have key1 : ∀ a b : P.ring, (∀ᶠ x : P.Space in (U : Filter P.Space), x.1.relation.vle a b) →
-      y.1.relation.vle a b := by
-    intro a b hab
-    obtain ⟨v, a', b', hv, ha', hb'⟩ := hscale a b
-    rw [hy, ← hcancel W Ψ v a b hv, ha', hb', hΨ' _ a'.2, hΨ' _ b'.2]
-    apply h1
-    filter_upwards [hab] with x hx
-    rw [hψ, ← hcancel (V x) (ψ x) v a b hv, ha', hb'] at hx
-    exact hx
-  have key2 : ∀ a b : P.ring, (∀ᶠ x : P.Space in (U : Filter P.Space), ¬ x.1.relation.vle a b) →
-      ¬ y.1.relation.vle a 0 → ¬ y.1.relation.vle a b := by
-    intro a b hab ha0
-    obtain ⟨v, a', b', hv, ha', hb'⟩ := hscale a b
-    rw [hy, ← hcancel W Ψ v a b hv, ha', hb', hΨ' _ a'.2, hΨ' _ b'.2, not_le]
-    apply h2
-    · filter_upwards [hab] with x hx
-      rw [hψ, ← hcancel (V x) (ψ x) v a b hv, ha', hb', not_le] at hx
-      exact hx
-    · intro h0
-      apply ha0
-      rw [← hΨ' _ a'.2, ← ha', map_mul] at h0
-      have h5 := (mul_eq_zero.1 h0).resolve_left (hv.map Ψ).ne_zero
-      rw [hy, h5, map_zero Ψ]
-  rw [nhds_subtype_eq_comap, ← map_le_iff_le_comap]
-  change _ ≤ @nhds _ (TopologicalSpace.generateFrom _) _
-  rw [TopologicalSpace.nhds_generateFrom]
-  refine le_iInf₂ fun s hs ↦ ?_
-  obtain ⟨hys, a, b, rfl⟩ := hs
-  rw [le_principal_iff, mem_map]
-  by_contra hcon
-  have hcon' : ∀ᶠ x : P.Space in (U : Filter P.Space), ¬ (x.1.relation.vle a b ∧
-    ¬ x.1.relation.vle b 0) := Ultrafilter.eventually_not.2 hcon
-  have h5 : ∀ᶠ x : P.Space in (U : Filter P.Space), ¬ x.1.relation.vle a b ∨
-      x.1.relation.vle b 0 := by
-    filter_upwards [hcon'] with x hx
-    by_contra! h6
-    exact hx ⟨h6.1, h6.2⟩
-  rw [Ultrafilter.eventually_or] at h5
-  rcases h5 with h5 | h5
-  · refine key2 a b h5 (fun h6 ↦ hys.2 ?_) hys.1
-    refine y.1.relation.vle_trans (key1 b a ?_) h6
-    filter_upwards [h5] with x hx
-    exact (x.1.relation.vle_total _ _).resolve_left hx
-  · exact hys.2 (key1 b 0 h5)
+  let v := ValuativeRel.ofValuation (V.valuation.comap ψ)
+  have hv : ∀ r s, v.vle r s ↔ V.valuation (ψ r) ≤ V.valuation (ψ s) := fun _ _ ↦ Iff.rfl
+  obtain ⟨x, hx⟩ := P.exists_space_eq v (s := hu.unit)
+    (fun a ha ↦ by rw [hv, map_one, map_one]; exact (V.valuation_le_one_iff _).2 (hP a ha))
+    (by rw [hv, map_one, map_one, not_le]; exact hlt)
+    (fun a ha ↦ by
+      obtain ⟨n, hn⟩ := hsep (ψ a) fun h ↦ ha (by rw [hv, h, map_zero ψ])
+      exact ⟨hu.unit ^ n, by rwa [hv, Units.val_pow_eq_pow_val, map_pow ψ]⟩)
+  exact ⟨x, fun r s ↦ by rw [hx]; exact hv r s⟩
 
 end Points
 
 section Homs
-
-/-- A map to `C[1/ϖ]` that sends the plus ring into `C`, and a unit to `ϖ`, is continuous. -/
-private theorem continuous_toPair {P : HuberPair} {ϖP : P.ring} (hu : IsUnit ϖP)
-    {C : Type} [CommRing C] {ϖ : C} (g : P.ring →+* Localization.Away ϖ)
-    (hg : ∀ a ∈ P.plus, g a ∈ (algebraMap C (Localization.Away ϖ)).range)
-    (hϖ : g ϖP = algebraMap C _ ϖ) : @Continuous _ _ _ (modelTopology ϖ) g := by
-  let _ := modelTopology ϖ
-  have := modelTopology_isTopologicalRing (ϖ := ϖ)
-  apply continuous_of_continuousAt_zero g
-  rw [ContinuousAt, map_zero, modelTopology_nhds.tendsto_right_iff]
-  intro n _
-  filter_upwards [scaled_mem_nhds hu n] with x hx
-  obtain ⟨a, ha, rfl⟩ := hx
-  obtain ⟨c, hc⟩ := hg a ha
-  exact ⟨c, by rw [map_mul, map_pow, hϖ, ← hc, map_mul, map_pow]⟩
 
 /-- A ring homomorphism from the plus ring of `P` to `C` that sends a topologically nilpotent unit
 to `ϖ` gives a morphism of pairs from `(C[1/ϖ], C)` to `P`. -/
@@ -2887,8 +2347,10 @@ private theorem exists_hom {p : ℕ} [Fact p.Prime] (P : CharPPerfectoidPair p) 
       exact IsLocalization.Away.algebraMap_isUnit ϖ)
   have hg' : ∀ a ∈ P.plus, g a ∈ (algebraMap C (Localization.Away ϖ)).range := fun a ha ↦
     ⟨_, (hg ⟨a, ha⟩).symm⟩
-  exact ⟨⟨g, continuous_toPair hu g hg' ((hg ⟨ϖP, hϖP⟩).trans
-    (congrArg (algebraMap C (Localization.Away ϖ)) hφ)), hg'⟩, hg⟩
+  have hϖ : g ϖP = algebraMap C (Localization.Away ϖ) ϖ :=
+    (hg ⟨ϖP, hϖP⟩).trans (congrArg (algebraMap C (Localization.Away ϖ)) hφ)
+  exact ⟨⟨g, HuberPair.continuous_of_map_plus (Q := (toPair ϖ p h).toHuberPair) g hg' hu.unit
+    (hϖ ▸ model_nilpotent), hg'⟩, hg⟩
 
 /-- Morphisms to `P` are equal if they agree on the plus ring of `P`. -/
 private theorem hom_ext {p : ℕ} [Fact p.Prime] {P Q : CharPPerfectoidPair p} {ϖP : P.ring}
@@ -3009,7 +2471,8 @@ private theorem exists_valuationSubring_of_notMem_plus {p : ℕ} [hp : Fact p.Pr
         Function.Surjective (fun s : K ↦ s ^ p) := by
   obtain ⟨K, _, V, ψ, h1, h2, h3, h4⟩ := exists_valuationSubring_of_not_isIntegral P.plus ϖ hu
     (exists_pow_mul_mem_plus hn) (fun h ↦ hy (mem_plus_of_isIntegral h))
-  exact ⟨K, inferInstance, V, ψ, h1, h2, h3, h4 p hp.out.ne_zero (surjective_pow_ring P)⟩
+  exact ⟨K, inferInstance, V, ψ, h1, h2, h3,
+    h4 p hp.out.ne_zero P.perfectRing.bijective_frobenius.2⟩
 
 section Descent
 
@@ -3081,7 +2544,7 @@ private theorem exists_goodPoint (hϖ : ϖ ∈ T₀.plus) (hu : IsUnit ϖ)
   have hTu : IsUnit (f.hom ϖ) := hu.map f.hom
   have hTn : IsTopologicallyNilpotent (f.hom ϖ) := hn.map f.continuous
   set ϖT : T.plus := ⟨f.hom ϖ, f.plus ϖ hϖ⟩ with hϖT
-  obtain ⟨L₁, _, W₁, j₁, h1, h2, h3, h4, h5, h6⟩ :=
+  obtain ⟨L₁, _, W₁, j₁, h1, h2, h3, -, h5, -⟩ :=
     exists_completion V (φ ϖT) h0 hlt hp.out (natCast_eq_zero_of_plus φ) hK
   obtain ⟨ψ₁, hψ₁⟩ := exists_extend T.plus (f.hom ϖ) ϖT.2 hTu (exists_pow_mul_mem_plus hTn)
     (W₁.subtype.comp (j₁.comp φ)) h2.isUnit
@@ -3091,7 +2554,7 @@ private theorem exists_goodPoint (hϖ : ϖ ∈ T₀.plus) (hu : IsUnit ϖ)
     (fun c hc ↦ by rw [hψ₁' c hc]; exact (j₁ _).2) h7
     (fun z hz ↦ by rw [hψ₁' _ ϖT.2]; exact h3 z hz)
   obtain ⟨i, hi, z, hz⟩ := hJ (spaceMap p f x)
-  obtain ⟨Kz, _, Vz, ψz, hψz, hKz⟩ := exists_field_of_point z
+  obtain ⟨Kz, _, Vz, ψz, hψz, -⟩ := exists_field_of_point z
   obtain ⟨K₃, _, V₃, g₁, g₂, hg, hV₁, hV₂, hK₃⟩ := exists_common_extension W₁ Vz (ψ₁.comp f.hom)
     (ψz.comp (a i).hom) (fun r s ↦ by
       rw [RingHom.comp_apply, RingHom.comp_apply, RingHom.comp_apply, RingHom.comp_apply, ← hx,
@@ -3118,8 +2581,7 @@ private theorem exists_goodPoint (hϖ : ϖ ∈ T₀.plus) (hu : IsUnit ϖ)
     have := congrArg g₁ h5
     simpa using this
   obtain ⟨L, _, W, j, h11, h12, h13, h14, h15, h16⟩ :=
-    exists_completion V₃ (r₁ (j₁ (φ ϖT))) h8 h9 hp.out h10
-      (hK₃ p hp.out h5 h6 (hKz p hp.out.ne_zero (surjective_pow_ring (U i))))
+    exists_completion V₃ (r₁ (j₁ (φ ϖT))) h8 h9 hp.out h10 (hK₃ p hp.out.pos)
   refine ⟨i, hi, ⟨L, W, j.comp (r₁.comp (j₁.comp φ)), j.comp (r₂.comp u), fun c ↦ ?_, h12,
     h11 _ h9, h13, h14, h16⟩, j.comp (r₁.comp j₁),
     fun v hv ↦ h11 _ (lt_one_of_comap hV₁ (h1 _ hv)), fun c ↦ rfl⟩
@@ -3469,8 +2931,9 @@ private theorem ApproxFamily.exists_approx (hϖ : ϖ ∈ T₀.plus) (hu : IsUnit
     (hπ : π ^ p ^ 2 = f.hom ϖ) :
     ∃ c : T.ring, ∀ (Z : CharPPerfectoidPair p) (h : Z ⟶ T) (hh : InSieve f a h),
       ∃ t ∈ Z.plus, β.val h hh - h.hom c = h.hom π * t := by
-  obtain ⟨c, hc⟩ := (goodPoints hϖ hu hn β hJ).exists_forall_sub_le (surjective_pow_ring T)
-    (fun s hs ↦ eq_zero_of_pow T.toHuberPair hp.out.pos hs) (CharP.cast_eq_zero T.ring p) π hπ
+  obtain ⟨c, hc⟩ := (goodPoints hϖ hu hn β hJ).exists_forall_sub_le
+    T.perfectRing.bijective_frobenius.2 (fun s hs ↦ T.isReduced.eq_zero s ⟨p, hs⟩)
+    (CharP.cast_eq_zero T.ring p) π hπ
   refine ⟨c, fun Z h hh ↦ ?_⟩
   have hπu : IsUnit (h.hom π) := by
     have : IsUnit (h.hom π ^ p ^ 2) := by rw [← map_pow, hπ]; exact (hu.map f.hom).map h.hom
@@ -3554,32 +3017,6 @@ end Descent
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
-/-- An element with value at most one at every point lies in the plus ring. -/
-private theorem mem_plus_of_forall_point (P : CharPPerfectoidPair p) {r : P.ring}
-    (h : ∀ x : P.toHuberPair.Space, x.1.relation.vle r 1) : r ∈ P.plus := by
-  by_contra hr
-  have hu : IsUnit (P.pseudoUniformizer : P.ring) := P.pseudoUniformizer.isUnit
-  have hn := P.pseudoUniformizer_nilpotent
-  have hm : (P.pseudoUniformizer : P.ring) ∈ P.plus := mem_plus_of_nilpotent hn
-  obtain ⟨K, _, V, ψ, h1, h2, h3, h4⟩ := exists_valuationSubring_of_notMem_plus P hu hn hr
-  let φ := ψ.restrict P.plus V h1
-  have h0 : φ ⟨_, hm⟩ ≠ 0 := fun h0 ↦ (hu.map ψ).ne_zero (congrArg Subtype.val h0)
-  obtain ⟨L, _, W, j, h5, h6, h7, h8, h9, h10⟩ := exists_completion V (φ ⟨_, hm⟩) h0
-    (valuation_lt_one_of_inv_notMem V h2) hp.out (natCast_eq_zero_of_plus φ) h4
-  obtain ⟨Ψ, hΨ⟩ := exists_extend P.plus _ hm hu (exists_pow_mul_mem_plus hn)
-    (W.subtype.comp (j.comp φ)) h6.isUnit
-  have hΨ' : ∀ c (hc : c ∈ P.plus), Ψ c = j (φ ⟨c, hc⟩) := fun c hc ↦ hΨ ⟨c, hc⟩
-  obtain ⟨x, hx⟩ := exists_point_of_field (P := P.toHuberPair) hu W Ψ
-    (fun c hc ↦ by rw [hΨ' c hc]; exact (j _).2)
-    (by rw [hΨ' _ hm]; exact h5 _ (valuation_lt_one_of_inv_notMem V h2))
-    (fun z hz ↦ by rw [hΨ' _ hm]; exact h7 z hz)
-  have h11 : Ψ r ∈ W := by
-    have := (hx r 1).1 (h x)
-    rwa [map_one, map_one, W.valuation_le_one_iff] at this
-  have := isLocalHom_of_lt j h5
-  exact h3 (mem_of_isLocalHom P.plus _ hm hu (exists_pow_mul_mem_plus hn) V W ψ Ψ h1 j
-    (fun d hd ↦ hΨ ⟨d, hd⟩) _ h11)
-
 section
 
 variable {T T₀ : CharPPerfectoidPair p} {f : T ⟶ T₀} {ι : Type 1}
@@ -3608,12 +3045,12 @@ private theorem exists_finite_detecting (hϖ : ϖ ∈ T₀.plus) (hu : IsUnit ϖ
       exact x.2.2 c hc
     have h4 : V.valuation (ψ (f.hom ϖ)) < 1 := by
       rw [← map_one V.valuation, ← map_one ψ, ← not_le, ← h1]
-      exact not_vle_one hTn x
+      exact T.not_one_vle hTn x
     let φ := ψ.restrict T.plus V h3
     have h0 : φ ⟨f.hom ϖ, f.plus ϖ hϖ⟩ ≠ 0 := fun h0 ↦
       (hTu.map ψ).ne_zero (congrArg Subtype.val h0)
     obtain ⟨i, hi, y, k, hk, hy⟩ := exists_goodPoint f a ϖ hϖ hu hn hJ V φ h0 h4
-      (h2 p hp.out.ne_zero (surjective_pow_ring T))
+      (h2 p hp.out.ne_zero T.perfectRing.bijective_frobenius.2)
     refine ⟨i, hi, y, fun r hr ↦ ?_⟩
     have := isLocalHom_of_lt k hk
     have h5 := mem_of_isLocalHom T.plus _ hTp hTu (exists_pow_mul_mem_plus hTn) V y.V ψ
@@ -3660,7 +3097,7 @@ private theorem exists_finite_detecting (hϖ : ϖ ∈ T₀.plus) (hu : IsUnit ϖ
     rw [h4]
     exact (c k).2
   choose Z h hh hZ using hN
-  exact ⟨N, inferInstance, Z, h, hh, fun r hr ↦ mem_plus_of_forall_point T fun x ↦
+  exact ⟨N, inferInstance, Z, h, hh, fun r hr ↦ (T.mem_plus_iff r).2 fun x ↦
     hZ ⟨⟨i x, hi x⟩, x, rfl⟩ r (hr _) x rfl⟩
 
 end
@@ -3822,7 +3259,7 @@ private theorem eq_zero_of_sharp {a : IntegralRing p P} (h : sharp p P (D := D) 
   intro n
   change PreTilt.coeff n a = PreTilt.coeff n 0
   have h1 : sharp p P (D := D) (root P n a) = 0 :=
-    eq_zero_of_pow P.toHuberPair (pow_pos hp.out.pos n) (by rw [sharp_root_pow, h])
+    P.isReduced.eq_zero _ ⟨p ^ n, by rw [sharp_root_pow, h]⟩
   have h2 : PreTilt.untilt (root P n a) = (0 : P.powerbounded) := Subtype.ext h1
   have h3 := PreTilt.mk_untilt_eq_coeff_zero (root P n a)
   rw [h2, RingHom.map_zero, root, PreTilt.coeff_iterate_frobeniusEquiv_symm, zero_add] at h3
@@ -3885,7 +3322,7 @@ private theorem exists_sharp_uniformizer {τ : Q.ring} (hu : IsUnit τ)
     (hn : IsTopologicallyNilpotent τ) :
     ∃ ω : IntegralRing p P, chart P M e ω = τ ∧ IsUnit (sharp p P (D := D) ω) ∧
       IsTopologicallyNilpotent (sharp p P (D := D) ω) := by
-  obtain ⟨ω, hω, hωp⟩ := exists_chart P M e (mem_plus_of_nilpotent hn)
+  obtain ⟨ω, hω, hωp⟩ := exists_chart P M e (Q.mem_plus_of_isTopologicallyNilpotent hn)
   set ρ := rootElement p P (D := D) with hρ
   refine ⟨ω, hω, ?_, ?_⟩
   · obtain ⟨v, hv⟩ := isUnit_iff_exists_inv.1 hu
@@ -3922,7 +3359,7 @@ private theorem exists_dvd_p {ω : IntegralRing p P} (hu : IsUnit (sharp p P (D 
   set Ω := sharp p P (D := D) (root P m ω) with hΩ
   have hpow : Ω ^ p ^ m = sharp p P (D := D) ω := sharp_root_pow P m ω
   have hΩu : IsUnit Ω := (isUnit_pow_iff (pow_ne_zero m hp.out.ne_zero)).1 (hpow ▸ hu)
-  have hωp : sharp p P (D := D) ω ∈ P.plus := mem_plus_of_nilpotent hn
+  have hωp : sharp p P (D := D) ω ∈ P.plus := P.mem_plus_of_isTopologicallyNilpotent hn
   have hΩp : Ω ∈ P.plus := mem_plus_of_pow (pow_pos hp.out.pos m) (hpow ▸ hωp)
   have hΩn : IsTopologicallyNilpotent Ω := nilpotent_of_pow (pow_pos hp.out.pos m) hΩp hn
     P.powerbounded.one_mem (by rw [mul_one, hpow])
@@ -3930,7 +3367,7 @@ private theorem exists_dvd_p {ω : IntegralRing p P} (hu : IsUnit (sharp p P (D 
   have hVpow : V ^ p ^ m = v := by
     apply hu.mul_left_cancel
     rw [hv, ← hpow, ← mul_pow, hV, one_pow]
-  have hup : u ∈ P.plus := mem_plus_of_nilpotent P.pseudoUniformizer_nilpotent
+  have hup : u ∈ P.plus := P.mem_plus_of_isTopologicallyNilpotent P.pseudoUniformizer_nilpotent
   have hd : u ^ p * V ^ 3 ∈ P.plus := by
     apply mem_plus_of_pow (pow_pos hp.out.pos m)
     have hmp : m ≤ p * p ^ m := (Nat.lt_pow_self hp.out.one_lt).le.trans
@@ -4076,17 +3513,17 @@ private theorem exists_constants (T T₀ : AffineTest p F) (f : T ⟶ T₀) :
   obtain ⟨ω, h1, h2, h3⟩ := exists_sharp_uniformizer (D.pair T) (D.tilt T) (D.identification T)
     (hτu.map f.left.hom) (hτn.map f.left.continuous)
   obtain ⟨k, h4, h5, c, hc, h6⟩ := exists_dvd_p (D.pair T) h2 h3
-  obtain ⟨ϖ, hϖ⟩ := surjective_pow_pow
-    (surjective_pow_ring T₀.left) k τ
+  obtain ⟨ϖ, hϖ⟩ := surjective_pow_pow T₀.left.perfectRing.bijective_frobenius.2 k τ
   simp only at hϖ
   have hpk : 0 < p ^ k := pow_pos hp.out.pos k
-  have hϖp : ϖ ∈ T₀.left.plus := mem_plus_of_pow hpk (hϖ ▸ mem_plus_of_nilpotent hτn)
+  have hϖp : ϖ ∈ T₀.left.plus :=
+    mem_plus_of_pow hpk (hϖ ▸ T₀.left.mem_plus_of_isTopologicallyNilpotent hτn)
   refine ⟨⟨ϖ, (isUnit_pow_iff hpk.ne').1 (hϖ ▸ hτu), nilpotent_of_pow hpk hϖp hτn
     T₀.left.powerbounded.one_mem (by rw [hϖ, mul_one]), root (D.pair T) k ω, ?_, h4, h5, c, hc, h6⟩⟩
   have h7 : (testChart D T (root (D.pair T) k ω) - f.left.hom ϖ) ^ p ^ k = 0 := by
     rw [sub_pow_char_pow, ← map_pow, root_pow, ← map_pow, hϖ, sub_eq_zero]
     exact h1
-  exact sub_eq_zero.1 (eq_zero_of_pow T.left.toHuberPair hpk h7)
+  exact sub_eq_zero.1 (T.left.isReduced.eq_zero _ ⟨p ^ k, h7⟩)
 
 namespace Constants
 
@@ -4102,7 +3539,8 @@ private theorem sharp_step_unit : IsUnit (sharp p (D.pair T) K.step) :=
   (isUnit_pow_iff (pow_ne_zero 2 hp.out.ne_zero)).1 (K.sharp_step_pow ▸ K.sharp_unit)
 
 private theorem sharp_step_mem : sharp p (D.pair T) K.step ∈ (D.pair T).plus :=
-  mem_plus_of_pow (pow_pos hp.out.pos 2) (K.sharp_step_pow ▸ mem_plus_of_nilpotent K.sharp_nilp)
+  mem_plus_of_pow (pow_pos hp.out.pos 2)
+    (K.sharp_step_pow ▸ (D.pair T).mem_plus_of_isTopologicallyNilpotent K.sharp_nilp)
 
 private theorem sharp_step_nilp : IsTopologicallyNilpotent (sharp p (D.pair T) K.step) :=
   nilpotent_of_pow (pow_pos hp.out.pos 2) K.sharp_step_mem K.sharp_nilp
@@ -4153,7 +3591,8 @@ private theorem UntiltFamily.exists_lift {Z : Affine p} (g : Z ⟶ T.left)
       res D (pullMap T g) (sharp p (D.pair T) K.ω) * t := by
     rw [← h2, ← h1]; ring
   rw [h3]
-  exact sub_mem hx (mul_mem (res_plus D _ (mem_plus_of_nilpotent K.sharp_nilp)) ht)
+  exact sub_mem hx
+    (mul_mem (res_plus D _ ((D.pair T).mem_plus_of_isTopologicallyNilpotent K.sharp_nilp)) ht)
 
 /-- An element of the integral tilt ring whose sharp is congruent to a member of the family. -/
 private def UntiltFamily.lift {Z : Affine p} (g : Z ⟶ T.left)
@@ -4221,7 +3660,7 @@ private theorem UntiltFamily.exists_step {J : Finset ι}
     ∃ y ∈ (D.pair T).plus, ∀ (V : AffineTest p F) (h : V ⟶ T)
       (hh : ((Sieve.ofArrows U a).pullback f) h), ∃ t ∈ (D.pair V).plus,
         x.val h hh - res D h y = res D h (sharp p (D.pair T) K.step) * t := by
-  have hϖ : K.ϖ ∈ T₀.left.plus := mem_plus_of_nilpotent K.nilp
+  have hϖ : K.ϖ ∈ T₀.left.plus := T₀.left.mem_plus_of_isTopologicallyNilpotent K.nilp
   let π : T.left.ring := testChart D T K.step
   have hπ : π ^ p ^ 2 = f.left.hom K.ϖ := by
     rw [← map_pow, ← K.chart_ω]
@@ -4325,7 +3764,7 @@ private theorem exists_limit {ϖ : P.ring} (hn : IsTopologicallyNilpotent ϖ) (y
     (hy : ∀ n, y n ∈ P.plus) :
     ∃ z ∈ P.plus, Tendsto (fun n ↦ ∑ k ∈ Finset.range n, ϖ ^ k * y k) atTop (𝓝 z) := by
   have := nonarchimedean P
-  have hϖ : ϖ ∈ P.plus := mem_plus_of_nilpotent hn
+  have hϖ : ϖ ∈ P.plus := P.mem_plus_of_isTopologicallyNilpotent hn
   have hc : CauchySeq (fun n ↦ ∑ k ∈ Finset.range n, ϖ ^ k * y k) := by
     apply NonarchimedeanAddGroup.cauchySeq_of_tendsto_sub_nhds_zero
     intro N hN
@@ -4345,7 +3784,7 @@ private theorem exists_limit {ϖ : P.ring} (hn : IsTopologicallyNilpotent ϖ) (y
 /-- Multiples of the powers of a topologically nilpotent element tend to zero. -/
 private theorem tendsto_pow_mul {ϖ : P.ring} (hn : IsTopologicallyNilpotent ϖ) (y : ℕ → P.ring)
     (hy : ∀ n, y n ∈ P.plus) : Tendsto (fun n ↦ ϖ ^ n * y n) atTop (𝓝 0) := by
-  have hϖ : ϖ ∈ P.plus := mem_plus_of_nilpotent hn
+  have hϖ : ϖ ∈ P.plus := P.mem_plus_of_isTopologicallyNilpotent hn
   intro N hN
   obtain ⟨n₀, hn₀⟩ := exists_scaled_subset hn hN
   rw [mem_map, mem_atTop_sets]
@@ -4404,7 +3843,8 @@ private theorem Constants.exists_eq_step_mul (K : Constants D T T₀ f) {N : Typ
   obtain ⟨α, c, hc, h1⟩ := exists_sharp (D.pair T) ((D.pair T).plus_bound hy)
   have hω : sharp p (D.pair T) K.ω = Ω * Ω ^ (p ^ 2 - 1) := by
     rw [← pow_succ', Nat.sub_add_cancel (Nat.one_le_pow _ _ hp.out.pos), K.sharp_step_pow]
-  have hωp : sharp p (D.pair T) K.ω ∈ (D.pair T).plus := mem_plus_of_nilpotent K.sharp_nilp
+  have hωp : sharp p (D.pair T) K.ω ∈ (D.pair T).plus :=
+    (D.pair T).mem_plus_of_isTopologicallyNilpotent K.sharp_nilp
   let t₁ : (D.pair T).ring := Ω ^ (p ^ 2 - 1) * (sharp p (D.pair T) K.ω * c * K.c)
   have ht₁ : t₁ ∈ (D.pair T).plus :=
     mul_mem (pow_mem K.sharp_step_mem _) (mul_mem (mul_mem_plus K.sharp_nilp hc) K.c_mem)
@@ -4482,7 +3922,7 @@ private theorem exists_finset
     (hcov : IsVCover p T₀.left (fun i ↦ (U i).left) (fun i ↦ (a i).left)) :
     ∃ J : Finset ι, ∀ z : T₀.left.toHuberPair.Space,
       ∃ i ∈ J, ∃ y, spaceMap p (a i).left y = z := by
-  obtain ⟨J, V, -, h⟩ := hcov ⊤ (by simpa using isCompact_univ T₀.left.toHuberPair)
+  obtain ⟨J, V, -, h⟩ := hcov ⊤ (by simpa using T₀.left.isCompact_space)
   refine ⟨J, fun z ↦ ?_⟩
   have hz : z ∈ ((⊤ : Opens (Space p T₀.left)) : Set (Space p T₀.left)) := trivial
   rw [h] at hz
@@ -4607,7 +4047,8 @@ private theorem isSheafFor_vcover {I : Type 1} {T₀ T : AffineTest p F} {U : I 
   obtain ⟨J, hJ⟩ := exists_finset hcov
   obtain ⟨K⟩ := exists_constants D T T₀ q.1
   obtain ⟨N, _, Z, g, hg, hdet⟩ := exists_finite_detecting (f := q.1.left)
-    (a := fun i ↦ (a i).left) (mem_plus_of_nilpotent K.nilp) K.unit K.nilp hJ
+    (a := fun i ↦ (a i).left) (T₀.left.mem_plus_of_isTopologicallyNilpotent K.nilp) K.unit K.nilp
+    hJ
   have hgR : ∀ n, R' (pullMap T (g n)) := fun n ↦ mem_pullback_of_inSieve q.1 a (hg n)
   -- an element of the untilt of `T` with restriction zero to the detecting family vanishes
   have hsep : ∀ y ∈ (D.pair T).plus, (∀ n, res D (pullMap T (g n)) y = 0) → y = 0 := by
