@@ -79,35 +79,6 @@ private theorem cnt_eq_sum [Finite F] (κ : F[X] → ℕ) (S : Finset (Irr F)) (
   rw [cnt, Finset.natCast_card_filter]
   exact Finset.sum_congr rfl fun v _ => by congr 1
 
-/-- Peeling off the case `i = 0` and inducting on `a`. -/
-private theorem ind_split (a : ℕ) : ∀ k b : ℕ, (if k ≤ a + b then (1 : ℝ) else 0) =
-    (∑ i ∈ Finset.range (k + 1), if i ≤ a ∧ k - i ≤ b then (1 : ℝ) else 0) -
-      ∑ i ∈ Finset.range k, if i + 1 ≤ a ∧ k - i ≤ b then (1 : ℝ) else 0 := by
-  induction a with
-  | zero =>
-    intro k b
-    rw [Finset.sum_range_succ', Finset.sum_eq_zero fun i _ => ite_eq_right (by omega),
-      Finset.sum_eq_zero fun i _ => ite_eq_right (by omega)]
-    simp
-  | succ a ih =>
-    intro k b
-    cases k with
-    | zero =>
-      rw [Finset.sum_range_one, Finset.sum_range_zero]
-      simp
-    | succ k =>
-      have e₁ (i : ℕ) : (i + 1 ≤ a + 1 ∧ k + 1 - (i + 1) ≤ b) = (i ≤ a ∧ k - i ≤ b) :=
-        propext (by omega)
-      have e₂ (i : ℕ) : (i + 1 + 1 ≤ a + 1 ∧ k + 1 - (i + 1) ≤ b) = (i + 1 ≤ a ∧ k - i ≤ b) :=
-        propext (by omega)
-      have e₃ : (k + 1 ≤ a + 1 + b) = (k ≤ a + b) := propext (by omega)
-      rw [Finset.sum_range_succ',
-        Finset.sum_range_succ' (fun i => if i + 1 ≤ a + 1 ∧ k + 1 - i ≤ b then (1 : ℝ) else 0) k]
-      simp only [e₁, e₂, e₃]
-      simp only [zero_add, Nat.zero_le, true_and, Nat.sub_zero, le_add_iff_nonneg_left]
-      rw [ih k b]
-      ring
-
 open Classical in
 private noncomputable def val (P : Irr F) (f : F[X]) : ℕ := (normalizedFactors f).count P.val
 
@@ -123,14 +94,16 @@ private theorem val_mul (P : Irr F) {f g : F[X]} (hf : f ≠ 0) (hg : g ≠ 0) :
     val P (f * g) = val P f + val P g := by
   simp only [val, normalizedFactors_mul hf hg, Multiset.count_add]
 
+private theorem irr_coprime {P Q : Irr F} (h : P ≠ Q) : IsCoprime P.val Q.val :=
+  (P.property.2.isCoprime_or_dvd Q.val).resolve_right fun hd => h (Subtype.ext
+    (eq_of_monic_of_associated P.property.1 Q.property.1
+      (P.property.2.associated_of_dvd Q.property.2 hd)))
+
 private theorem avoids_pow_mul (κ : F[X] → ℕ) {S : Finset (Irr F)} {P : Irr F} (hP : P ∉ S)
     (e : ℕ) (f : F[X]) : avoids κ S (P.val ^ e * f) ↔ avoids κ S f := by
   refine forall₂_congr fun Q hQ => not_congr ?_
-  have hne : Q.val ≠ P.val := fun h => hP (Subtype.ext h ▸ hQ)
-  have hcop : IsCoprime (Q.val ^ κ Q) (P.val ^ e) := by
-    refine IsCoprime.pow ((Q.property.2.isCoprime_or_dvd P.val).resolve_right fun hd => hne ?_)
-    exact eq_of_monic_of_associated Q.property.1 P.property.1
-      (Q.property.2.associated_of_dvd P.property.2 hd)
+  have hcop : IsCoprime (Q.val ^ κ Q) (P.val ^ e) :=
+    (irr_coprime (ne_of_mem_of_not_mem hQ hP)).pow
   exact ⟨hcop.dvd_of_dvd_mul_left, fun h => h.mul_left _⟩
 
 open Classical in
@@ -218,7 +191,7 @@ private theorem cnt_insert [Finite F] (κ : F[X] → ℕ) (S : Finset (Irr F)) (
       simp only [avoids, Finset.forall_mem_insert, prod2] at h ⊢
       rw [h]
     by_cases hA : avoids κ S (prod2 v) ∧ R (prod2 v)
-    · have key := ind_split (val P v.1.val) (κ P) (val P v.2.val)
+    · have key := bad_pair_indicator (κ P) (val P v.1.val) (val P v.2.val)
       have hcond : (avoids κ (insert P S) (prod2 v) ∧ R (prod2 v)) ↔
           ¬ (κ P ≤ val P v.1.val + val P v.2.val) := by
         rw [hins]
@@ -371,19 +344,6 @@ private theorem err_bound [Fintype F] (κ : F[X] → ℕ) (G : Irr F → Prop)
 
 /-! ### The base cases -/
 
-private theorem exists_poly_geom_bound {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ((n : ℝ) + 1) ^ 2 * r ^ n ≤ C := by
-  have h₂ := summable_pow_mul_geometric_of_norm_lt_one 2
-    (by rwa [Real.norm_of_nonneg hr0.le] : ‖r‖ < 1)
-  have hgeom : Summable fun n : ℕ => ((n : ℝ) + 1) ^ 2 * r ^ n := by
-    refine (((summable_nat_add_iff 1).mpr h₂).mul_left r⁻¹).congr fun n => ?_
-    have hrr : r⁻¹ * r = 1 := inv_mul_cancel₀ hr0.ne'
-    calc r⁻¹ * (((n + 1 : ℕ) : ℝ) ^ 2 * r ^ (n + 1)) = ((n : ℝ) + 1) ^ 2 * r ^ n * (r⁻¹ * r) := by
-          push_cast
-          ring
-      _ = _ := by rw [hrr, mul_one]
-  exact ⟨_, tsum_nonneg fun n => by positivity, fun n => hgeom.le_tsum n fun j _ => by positivity⟩
-
 /-- Pairs by the degree of the first factor. -/
 private theorem card_box [Fintype F] (N : ℕ) :
     ((box (F := F) (N : ℤ)).card : ℝ) = ∑ i ∈ Finset.range (N + 1),
@@ -442,8 +402,8 @@ private theorem base_all [Fintype F] (κ : F[X] → ℕ) {s : ℝ} (hs : 0 < s) 
   have hq0 : 0 < q := by linarith
   have hq1 : 0 < q - 1 := by linarith
   have hden : 1 - 1 / q = (q - 1) / q := by field_simp
-  obtain ⟨C, hC0, hC⟩ := exists_poly_geom_bound (r := q ^ (s - 1))
-    (Real.rpow_pos_of_pos hq0 _) (Real.rpow_lt_one_of_one_lt_of_neg (by linarith) (by linarith))
+  obtain ⟨C, hC0, hC⟩ := poly_geom_bound (r := q ^ (s - 1))
+    (Real.rpow_nonneg hq0.le _) (Real.rpow_lt_one_of_one_lt_of_neg (by linarith) (by linarith))
   refine ⟨1 / (q - 1) ^ 2 + C * (q / (q - 1)), by positivity, fun n => ?_⟩
   have hmt : mt q 1 0 κ ∅ n = q / (q - 1) * q ^ n * ((n : ℝ) + 1 - 1 / (q - 1)) := by
     simp only [mt, eul, cor, Finset.prod_empty, Finset.sum_empty, hden]
@@ -553,14 +513,13 @@ private theorem one_lt_fqNorm [Fintype F] (P : Irr F) : 1 < fqNorm P.val := by
   exact one_lt_pow₀ (by exact_mod_cast Fintype.one_lt_card (α := F))
     P.property.2.natDegree_pos.ne'
 
+/-- Over a finite field, `1 - 1 / |P|` is positive for every monic irreducible `P`. -/
+private theorem one_sub_inv_fqNorm_pos [Fintype F] (P : Irr F) : 0 < 1 - 1 / fqNorm P.val :=
+  sub_pos.mpr ((div_lt_one (one_pos.trans (one_lt_fqNorm P))).mpr (one_lt_fqNorm P))
+
 /-- The number of residues modulo `m` coprime to `m`. -/
 private noncomputable def totient (m : F[X]) : ℕ :=
   Nat.card {r : F[X] // r.degree < m.degree ∧ IsCoprime r m}
-
-private theorem irr_coprime {P Q : Irr F} (h : P ≠ Q) : IsCoprime P.val Q.val :=
-  (P.property.2.isCoprime_or_dvd Q.val).resolve_right fun hd => h (Subtype.ext
-    (eq_of_monic_of_associated P.property.1 Q.property.1
-      (P.property.2.associated_of_dvd Q.property.2 hd)))
 
 /-- A polynomial is coprime to `m` when no monic irreducible divisor of `m` divides it. -/
 private theorem coprime_iff_avoid [Fintype F] {m : F[X]} (hm : m ≠ 0) (f : F[X]) :
@@ -572,6 +531,13 @@ private theorem coprime_iff_avoid [Fintype F] {m : F[X]} (hm : m ≠ 0) (f : F[X
     refine isCoprime_of_dvd f m (fun h' => hm h'.2) fun z hz hz0 hzf hzm => ?_
     obtain ⟨P, hPm, hP, hPz⟩ := exists_monic_irreducible_factor z hz
     exact h ⟨P, hPm, hP⟩ ((mem_divs hm _).mpr (hPz.trans hzm)) (hPz.trans hzf)
+
+/-- A polynomial congruent modulo `m` to one coprime to `m` is itself coprime to `m`. -/
+private theorem coprime_of_dvd_sub {m f g : F[X]} (h : m ∣ f - g) (hg : IsCoprime g m) :
+    IsCoprime f m := by
+  obtain ⟨c, hc⟩ := h
+  rw [show f = g + m * c by linear_combination hc]
+  exact hg.add_mul_left_left c
 
 private theorem finite_degreeLT [Finite F] (k : ℕ) : {r : F[X] | r.degree < k}.Finite := by
   have : Finite (degreeLT F k) := Finite.of_injective _ (degreeLTEquiv F k).injective
@@ -596,9 +562,7 @@ private theorem res_insert [Finite F] {T : Finset (Irr F)} {P : Irr F} (hP : P �
       norm_cast
       omega
   have hfree (r : F[X]) : (∀ Q ∈ T, ¬ Q.val ∣ P.val * r) ↔ ∀ Q ∈ T, ¬ Q.val ∣ r := by
-    refine forall₂_congr fun Q hQ => not_congr ⟨fun h => ?_, fun h => h.mul_left _⟩
-    have hne : Q ≠ P := fun h => hP (h ▸ hQ)
-    exact (irr_coprime hne).dvd_of_dvd_mul_left h
+    simpa only [avoids, pow_one] using avoids_pow_mul (fun _ => 1) hP 1 r
   have h₁ : res (insert P T) k = (((finite_degreeLT (F := F) k).toFinset.filter
       fun r => ∀ Q ∈ T, ¬ Q.val ∣ r).filter fun r => ¬ P.val ∣ r).card := by
     rw [res, Finset.filter_filter]
@@ -686,10 +650,8 @@ private theorem totient_eq [Fintype F] {m : F[X]} (hm : m ≠ 0) :
 private theorem totient_pos [Finite F] {m : F[X]} (hm : m ≠ 0) : (0 : ℝ) < totient m := by
   have := Fintype.ofFinite F
   rw [totient_eq hm, finprod_divs hm]
-  refine mul_pos (by simp only [fqNorm, hm, ite_false]; positivity) (Finset.prod_pos fun P _ => ?_)
-  have := one_lt_fqNorm P
-  rw [sub_pos, div_lt_one (by linarith)]
-  exact this
+  exact mul_pos (by simp only [fqNorm, hm, ite_false]; positivity)
+    (Finset.prod_pos fun P _ => one_sub_inv_fqNorm_pos P)
 
 /-- Replace the residue of `f` modulo `M` by that of `u * f`, keeping the higher coefficients. -/
 private noncomputable def shiftRes (M u f : F[X]) : F[X] := f + ((u * f) %ₘ M - f %ₘ M)
@@ -700,9 +662,9 @@ private theorem shiftRes_degree_lt {M : F[X]} (hM : M.Monic) (u f : F[X]) :
 
 private theorem shiftRes_dvd (M u f : F[X]) :
     M ∣ shiftRes M u f - u * f := by
-  have h₁ := modByMonic_add_div f M
-  have h₂ := modByMonic_add_div (u * f) M
-  exact ⟨f /ₘ M - (u * f) /ₘ M, by unfold shiftRes; linear_combination h₂ - h₁⟩
+  convert dvd_sub (dvd_modByMonic_sub (u * f) M) (dvd_modByMonic_sub f M) using 1
+  unfold shiftRes
+  ring
 
 private theorem shiftRes_inj {M u : F[X]} (hM : M.Monic) (hu : IsCoprime u M) {f g : F[X]}
     (h : shiftRes M u f = shiftRes M u g) : f = g := by
@@ -766,31 +728,19 @@ private theorem shiftPair_spec {M : F[X]} (hM : M.Monic) (u : F[X]) {v : Duo F}
 
 private theorem shiftPair_injOn {M u : F[X]} (hM : M.Monic) (hu : IsCoprime u M) {v w : Duo F}
     (hv : high M v) (hw : high M w) (h : shiftPair hM u v = shiftPair hM u w) : v = w := by
-  have hv' : M.natDegree ≤ v.2.val.natDegree ∨
-      (¬ M.natDegree ≤ v.2.val.natDegree ∧ M.natDegree ≤ v.1.val.natDegree) := by
-    unfold high at hv
-    tauto
-  have hw' : M.natDegree ≤ w.2.val.natDegree ∨
-      (¬ M.natDegree ≤ w.2.val.natDegree ∧ M.natDegree ≤ w.1.val.natDegree) := by
-    unfold high at hw
-    tauto
-  rcases hv' with hv₂ | ⟨hv₂, hv₁⟩ <;> rcases hw' with hw₂ | ⟨hw₂, hw₁⟩
-  · simp only [shiftPair, dite_eq_left hv₂, dite_eq_left hw₂, Prod.mk.injEq, Subtype.mk.injEq] at h
+  have hsnd (x : Duo F) : (shiftPair hM u x).2.val.natDegree = x.2.val.natDegree := by
+    unfold shiftPair
+    split_ifs with h₂
+    exacts [(shiftRes_monic hM u x.2.property h₂).2, rfl, rfl]
+  have hdeg : v.2.val.natDegree = w.2.val.natDegree := by rw [← hsnd v, h, hsnd w]
+  by_cases hv₂ : M.natDegree ≤ v.2.val.natDegree
+  · simp only [shiftPair, dite_eq_left hv₂, dite_eq_left (hdeg ▸ hv₂), Prod.mk.injEq,
+      Subtype.mk.injEq] at h
     exact Prod.ext h.1 (Subtype.ext (shiftRes_inj hM hu h.2))
-  · simp only [shiftPair, dite_eq_left hv₂, dite_eq_right hw₂, dite_eq_left hw₁,
-      Prod.mk.injEq] at h
-    have : M.natDegree ≤ w.2.val.natDegree := by
-      rw [← h.2, (shiftRes_monic hM u v.2.property hv₂).2]
-      exact hv₂
-    exact absurd this hw₂
-  · simp only [shiftPair, dite_eq_right hv₂, dite_eq_left hv₁, dite_eq_left hw₂,
-      Prod.mk.injEq] at h
-    have : M.natDegree ≤ v.2.val.natDegree := by
-      rw [h.2, (shiftRes_monic hM u w.2.property hw₂).2]
-      exact hw₂
-    exact absurd this hv₂
-  · simp only [shiftPair, dite_eq_right hv₂, dite_eq_left hv₁, dite_eq_right hw₂,
-      dite_eq_left hw₁, Prod.mk.injEq, Subtype.mk.injEq] at h
+  · have hw₂ := hdeg ▸ hv₂
+    simp only [shiftPair, dite_eq_right hv₂, dite_eq_left (hv.resolve_right hv₂),
+      dite_eq_right hw₂, dite_eq_left (hw.resolve_right hw₂), Prod.mk.injEq,
+      Subtype.mk.injEq] at h
     exact Prod.ext (Subtype.ext (shiftRes_inj hM hu h.1)) h.2
 
 open Classical in
@@ -879,13 +829,8 @@ private theorem equidist [Fintype F] (κ : F[X] → ℕ) {m : F[X]} (hm : m ≠ 
     have hrd : r.degree < M.degree := by
       rw [degree_eq_natDegree hM.ne_zero, hMd]
       exact ((hmemRes r).mp hr).1
-    rw [← normalize_dvd_iff]
-    constructor
-    · intro h
-      exact (modByMonic_eq_of_dvd_sub hM h).trans ((modByMonic_eq_self_iff hM).mpr hrd)
-    · intro h
-      have := modByMonic_add_div f M
-      exact ⟨f /ₘ M, by rw [← h]; linear_combination -this⟩
+    rw [← normalize_dvd_iff, ← modByMonic_eq_zero_iff_dvd hM, sub_modByMonic,
+      (modByMonic_eq_self_iff hM).mpr hrd, sub_eq_zero]
   -- The pairs coprime to `m`, sorted by the residue of their product.
   have hQ : cnt (fun _ => 1) (divs m) n (fun _ => True) =
       ∑ r ∈ Res, cnt κ ∅ n (fun f => m ∣ f - r) := by
@@ -907,24 +852,14 @@ private theorem equidist [Fintype F] (κ : F[X] → ℕ) {m : F[X]} (hm : m ≠ 
       · rintro ⟨⟨h₁, -⟩, h₃⟩
         exact ⟨h₁, fun P hP => absurd hP (Finset.notMem_empty P), h₃⟩
       · rintro ⟨h₁, -, h₃⟩
-        refine ⟨⟨h₁, ?_⟩, h₃⟩
-        obtain ⟨c, hc⟩ := h₃
-        have e : prod2 v = r + m * c := by linear_combination hc
-        rw [e]
-        exact ((hmemRes r).mp hr).2.add_mul_left_left c
+        exact ⟨⟨h₁, coprime_of_dvd_sub h₃ ((hmemRes r).mp hr).2⟩, h₃⟩
     · have hv' := (Finset.mem_filter.mp hv).2
       change prod2 v %ₘ M ∈ (Res : Set F[X])
       rw [Finset.mem_coe, hmemRes]
       refine ⟨?_, ?_⟩
       · have := degree_modByMonic_lt (prod2 v) hM
         rwa [degree_eq_natDegree hM.ne_zero, hMd] at this
-      · obtain ⟨c, hc⟩ : m ∣ prod2 v %ₘ M - prod2 v := by
-          rw [← normalize_dvd_iff]
-          have := modByMonic_add_div (prod2 v) M
-          exact ⟨-(prod2 v /ₘ M), by linear_combination this⟩
-        have e : prod2 v %ₘ M = prod2 v + m * c := by linear_combination hc
-        rw [e]
-        exact hv'.add_mul_left_left c
+      · exact coprime_of_dvd_sub (normalize_dvd_iff.mp (dvd_modByMonic_sub _ _)) hv'
   -- Average the pairwise comparison over the reduced residues.
   have hcard : (0 : ℝ) < Res.card := by
     rw [← hφ]
@@ -1268,9 +1203,8 @@ private theorem modulus_constants [Fintype F] {m : F[X]} (hm : m ≠ 0) :
     field_simp
     ring
   refine ⟨?_, Finset.sum_congr rfl fun P _ => hmom P⟩
-  have hA : ∏ P ∈ divs m, (1 - 1 / fqNorm P.val) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun P _ => by
-    have := one_lt_fqNorm P
-    exact (sub_pos.mpr ((div_lt_one (by linarith)).mpr this)).ne'
+  have hA : ∏ P ∈ divs m, (1 - 1 / fqNorm P.val) ≠ 0 :=
+    (Finset.prod_pos fun P _ => one_sub_inv_fqNorm_pos P).ne'
   have hm0 : fqNorm m ≠ 0 := by simp [fqNorm, hm]
   simp only [hfac, Finset.prod_pow]
   rw [totient_eq hm, finprod_divs hm]
