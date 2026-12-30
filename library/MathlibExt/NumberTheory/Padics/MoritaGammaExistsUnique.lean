@@ -144,47 +144,6 @@ private lemma coe_unitOfNotDvd (p s k : ℕ) [Fact p.Prime] (hk : ¬ p ∣ k) :
   unfold unitOfNotDvd
   exact IsUnit.unit_spec _
 
-/-- Wilson over a range: product of `k < p ^ (s+1)` prime to `p`, in `ZMod`. -/
-private lemma prod_range_filter_prime_pow (p s : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
-    ∏ k ∈ (Finset.range (p ^ (s + 1))).filter (fun k => ¬ p ∣ k),
-      (k : ZMod (p ^ (s + 1))) = -1 := by
-  have hpos : 0 < s + 1 := Nat.succ_pos s
-  have h1lt : 1 < p ^ (s + 1) := by
-    have h2le := (Fact.out : p.Prime).two_le
-    calc 1 < 2 := by norm_num
-      _ ≤ p := h2le
-      _ ≤ p ^ (s + 1) := Nat.le_self_pow (Nat.succ_ne_zero s) p
-  have : Fact (1 < p ^ (s + 1)) := ⟨h1lt⟩
-  have : NeZero (p ^ (s + 1)) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
-  rw [← prod_units_zmod_prime_pow p s hp2]
-  apply Finset.prod_bij (fun k hk => unitOfNotDvd p s k (Finset.mem_filter.mp hk).2)
-  · intro a _
-    exact Finset.mem_univ _
-  · intro a1 ha1 a2 ha2 heq
-    have h1 : a1 ∈ Finset.range (p ^ (s + 1)) := (Finset.mem_filter.mp ha1).1
-    have h2 : a2 ∈ Finset.range (p ^ (s + 1)) := (Finset.mem_filter.mp ha2).1
-    have hce : (a1 : ZMod (p ^ (s + 1))) = (a2 : ZMod (p ^ (s + 1))) := by
-      have hcon := congrArg (fun u : (ZMod (p ^ (s + 1)))ˣ => (u : ZMod (p ^ (s + 1)))) heq
-      rwa [coe_unitOfNotDvd, coe_unitOfNotDvd] at hcon
-    have hmod : a1 ≡ a2 [MOD p ^ (s + 1)] :=
-      (ZMod.natCast_eq_natCast_iff _ _ _).mp hce
-    exact Nat.ModEq.eq_of_lt_of_lt hmod (Finset.mem_range.mp h1) (Finset.mem_range.mp h2)
-  · intro b _
-    set a : ℕ := ZMod.val (b : ZMod (p ^ (s + 1))) with ha_def
-    have hlt : a < p ^ (s + 1) := ha_def ▸ ZMod.val_lt _
-    have hcast : (a : ZMod (p ^ (s + 1))) = (b : ZMod (p ^ (s + 1))) := by
-      rw [ha_def, ZMod.natCast_val, ZMod.cast_id]
-    have hunit : IsUnit (a : ZMod (p ^ (s + 1))) := hcast.symm ▸ b.isUnit
-    have hndvd : ¬ p ∣ a :=
-      (ZMod.isUnit_natCast_iff_not_dvd_pow (p := p) (d := s + 1) (a := a) Fact.out
-        hpos).mp hunit
-    refine ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hlt, hndvd⟩, ?_⟩
-    apply Units.ext
-    rw [coe_unitOfNotDvd]
-    exact hcast
-  · intro a ha
-    exact (coe_unitOfNotDvd p s a (Finset.mem_filter.mp ha).2).symm
-
 /-- Product over a shifted complete residue system mod `p ^ (s+1)`. -/
 private lemma prod_Ico_filter_prime_pow (p s m : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
     ∏ k ∈ (Finset.Ico m (m + p ^ (s + 1))).filter (fun k => ¬ p ∣ k),

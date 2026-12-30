@@ -212,21 +212,6 @@ private lemma inner_eq_radius_of_incircle
       rw [hyv, inner_sub_left, real_inner_smul_left, hnn, mul_one]
     linarith
 
-/-- Triangle hull lies in half-space, with hull vertices possibly permuted. -/
-private lemma hull_subset_halfspace_of_mem
-    (A B C P Q R : EuclideanSpace ℝ (Fin 2))
-    (n : EuclideanSpace ℝ (Fin 2))
-    (hperp : inner (𝕜 := ℝ) (R -ᵥ Q) n = 0)
-    (hin : 0 ≤ inner (𝕜 := ℝ) (P -ᵥ Q) n)
-    (hAmem : A ∈ ({P, Q, R} : Set (EuclideanSpace ℝ (Fin 2))))
-    (hBmem : B ∈ ({P, Q, R} : Set (EuclideanSpace ℝ (Fin 2))))
-    (hCmem : C ∈ ({P, Q, R} : Set (EuclideanSpace ℝ (Fin 2)))) :
-    convexHull ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) ⊆
-      {p : EuclideanSpace ℝ (Fin 2) | 0 ≤ inner (𝕜 := ℝ) (p -ᵥ Q) n} := by
-  have hABC : ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) ⊆ {P, Q, R} :=
-    Set.insert_subset hAmem (Set.insert_subset hBmem (Set.singleton_subset_iff.mpr hCmem))
-  exact (convexHull_mono hABC).trans (hull_subset_halfspace P Q R n hperp hin)
-
 /-- Incircle signed distance, with hull vertices possibly permuted. -/
 private lemma inner_eq_radius_of_incircle_of_mem
     (A B C P Q R I : EuclideanSpace ℝ (Fin 2)) (r : ℝ) (hr : 0 < r)

@@ -109,12 +109,6 @@ private noncomputable def diagSeq (next : ℕ → ℕ → ℕ) : ℕ → ℕ × 
   | 0 => (next 0 0, 0)
   | (k + 1) => (next (k + 1) (diagSeq next k).1, k + 1)
 
-/-- The second coordinate of `diagSeq next j` is `j`. -/
-private theorem diagSeq_snd (next : ℕ → ℕ → ℕ) (j : ℕ) : (diagSeq next j).2 = j := by
-  induction j with
-  | zero => rfl
-  | succ k _ => rfl
-
 /-- The first coordinate of `diagSeq next (k + 1)` is the chosen index
 `next (k + 1)` applied to the previous first coordinate. -/
 private theorem diagSeq_fst_succ (next : ℕ → ℕ → ℕ) (k : ℕ) :

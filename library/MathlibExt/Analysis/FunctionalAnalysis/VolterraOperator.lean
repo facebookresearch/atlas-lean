@@ -338,12 +338,6 @@ private theorem tendsto_neumann_terms (z : ℝ) (g : VolterraSpace) :
 private noncomputable def volterraNeumann (z : ℝ) (g : VolterraSpace) : VolterraSpace :=
   ∑' n, (z⁻¹ : ℝ) ^ (n + 1) • (volterraOperator ^ n) g
 
-/-- Pointwise norm bound for the shifted Neumann-series terms. -/
-private theorem norm_neumann_term_succ_le (n : ℕ) (z : ℝ) (g : VolterraSpace) :
-    ‖(z⁻¹ : ℝ) ^ (n + 1) • (volterraOperator ^ n) g‖
-      ≤ (|z|⁻¹) ^ (n + 1) / (Nat.factorial n : ℝ) * ‖g‖ :=
-  norm_smul_pow_volterraOperator_le (n + 1) n z g
-
 /-- The Neumann series is summable. -/
 private theorem summable_volterraNeumann (z : ℝ) (g : VolterraSpace) :
     Summable (fun n => (z⁻¹ : ℝ) ^ (n + 1) • (volterraOperator ^ n) g) := by
