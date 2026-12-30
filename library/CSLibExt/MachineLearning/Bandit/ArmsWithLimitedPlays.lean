@@ -186,36 +186,6 @@ private theorem continuous_gain (L : ℕ) (c : ℝ) : Continuous (gain L c) := b
   unfold gain
   fun_prop
 
--- The gain of an integrable reward is integrable.
-private theorem integrable_gain {ν : Measure ℝ} [IsFiniteMeasure ν] (hν : Integrable id ν)
-    {L : ℕ} (hL : 1 ≤ L) (c : ℝ) : Integrable (gain L c) ν := by
-  refine Integrable.mono' ((hν.norm.add (integrable_const |c|)).const_mul (L : ℝ))
-    (continuous_gain L c).aestronglyMeasurable (Filter.Eventually.of_forall fun x => ?_)
-  have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hL
-  simp only [Real.norm_eq_abs, id, Pi.add_apply]
-  unfold gain
-  have h1 : |max (x - c) 0| ≤ |x - c| := by
-    rcases le_total (x - c) 0 with h | h
-    · rw [max_eq_right h]; simp
-    · rw [max_eq_left h]
-  have h2 : |x - c| ≤ |x| + |c| := abs_sub _ _
-  calc |x - c + ((L : ℝ) - 1) * max (x - c) 0| ≤ |x - c| + ((L : ℝ) - 1) * |max (x - c) 0| := by
-        refine (abs_add_le _ _).trans ?_
-        rw [abs_mul, abs_of_nonneg (show (0 : ℝ) ≤ (L : ℝ) - 1 by linarith)]
-    _ ≤ |x - c| + ((L : ℝ) - 1) * |x - c| := by
-        gcongr
-    _ = L * |x - c| := by ring
-    _ ≤ L * (|x| + |c|) := by gcongr
-
--- A larger rate lowers the gain by at least the difference.
-private theorem gain_le_of_le {L : ℕ} (hL : 1 ≤ L) {c c' : ℝ} (h : c ≤ c') (x : ℝ) :
-    gain L c' x ≤ gain L c x - (c' - c) := by
-  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast hL
-  have hL' : (0 : ℝ) ≤ L - 1 := by linarith
-  unfold gain
-  have : max (x - c') 0 ≤ max (x - c) 0 := max_le_max (by linarith) le_rfl
-  nlinarith
-
 -- The gain moves by at most `L` times the change of the rate.
 private theorem abs_gain_diff_le {L : ℕ} (hL : 1 ≤ L) (c c' x : ℝ) :
     |gain L c x - gain L c' x| ≤ L * |c - c'| := by
@@ -233,6 +203,23 @@ private theorem abs_gain_diff_le {L : ℕ} (hL : 1 ≤ L) (c c' x : ℝ) :
         rw [abs_sub_comm]
         gcongr
     _ = L * |c - c'| := by ring
+
+-- The gain of an integrable reward is integrable.
+private theorem integrable_gain {ν : Measure ℝ} [IsFiniteMeasure ν] (hν : Integrable id ν)
+    {L : ℕ} (hL : 1 ≤ L) (c : ℝ) : Integrable (gain L c) ν := by
+  refine Integrable.mono' ((hν.sub (integrable_const c)).norm.const_mul (L : ℝ))
+    (continuous_gain L c).aestronglyMeasurable (Filter.Eventually.of_forall fun x => ?_)
+  have := abs_gain_diff_le hL c x x
+  rwa [abs_sub_comm c, show gain L x x = 0 by simp [gain], sub_zero] at this
+
+-- A larger rate lowers the gain by at least the difference.
+private theorem gain_le_of_le {L : ℕ} (hL : 1 ≤ L) {c c' : ℝ} (h : c ≤ c') (x : ℝ) :
+    gain L c' x ≤ gain L c x - (c' - c) := by
+  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast hL
+  have hL' : (0 : ℝ) ≤ L - 1 := by linarith
+  unfold gain
+  have : max (x - c') 0 ≤ max (x - c) 0 := max_le_max (by linarith) le_rfl
+  nlinarith
 
 -- A larger rate lowers the mean gain by at least the difference.
 private theorem integral_gain_le_of_le {ν : Measure ℝ} [IsProbabilityMeasure ν]
@@ -285,23 +272,14 @@ private theorem bestRate_char {ν : Measure ℝ} [IsProbabilityMeasure ν] (hν 
   have hset : {c | 0 ≤ F c} = Set.Iic r := by
     ext c
     simp only [Set.mem_ofPred_eq, Set.mem_Iic]
-    constructor
-    · intro hc
-      by_contra hlt
-      push Not at hlt
-      have := hanti r c hlt.le
-      linarith
-    · intro hc
-      have := hanti c r hc
-      linarith
+    refine ⟨fun hc => le_of_not_gt fun hlt => ?_, fun hc => ?_⟩
+    · linarith [hanti r c hlt.le]
+    · linarith [hanti c r hc]
   have hbr : bestRate ν L = r := by
     change sSup {c | 0 ≤ F c} = r
     rw [hset, csSup_Iic]
-  refine ⟨fun c => ?_, ?_⟩
-  · rw [hbr]
-    exact Set.ext_iff.1 hset c
-  · rw [hbr]
-    exact hFr
+  rw [hbr]
+  exact ⟨Set.ext_iff.1 hset, hFr⟩
 
 /-- **For a law of finite mean and $L \ge 1$, the equation
 $E[(X - c) + (L - 1)\max(X - c, 0)] = 0$ has exactly one root $\lambda$; it satisfies
@@ -329,41 +307,16 @@ theorem bestRate_spec (ν : Measure ℝ) [IsProbabilityMeasure ν] (hν : Integr
     bestRate ν 1 = ∫ x, x ∂ν := by
   obtain ⟨hchar, hroot⟩ := bestRate_char hν hL
   set b := bestRate ν L
-  have hiff : ∀ c, ∫ x, gain L c x ∂ν = 0 ↔ c = b := by
-    intro c
-    constructor
-    · intro hc
-      have hcb : c ≤ b := (hchar c).1 hc.ge
-      by_contra hne
-      have hlt : c < b := lt_of_le_of_ne hcb hne
-      have := integral_gain_le_of_le hν hL hlt.le
-      rw [hc, hroot] at this
-      linarith
-    · rintro rfl
-      exact hroot
-  have hmean : ∀ c, ∫ x, gain 1 c x ∂ν = ∫ x, x ∂ν - c := by
-    intro c
-    have hν' : Integrable (fun x : ℝ => x) ν := hν
-    simp only [gain, Nat.cast_one, sub_self, zero_mul, add_zero]
-    rw [integral_sub hν' (integrable_const c)]
-    simp
+  have hiff : ∀ c, ∫ x, gain L c x ∂ν = 0 ↔ c = b := fun c => by
+    refine ⟨fun hc => ?_, by rintro rfl; exact hroot⟩
+    have hcb : c ≤ b := (hchar c).1 hc.ge
+    linarith [integral_gain_le_of_le hν hL hcb]
   refine ⟨hroot, hiff, ?_, fun h1 => ?_, fun L' hLL' => ?_, ?_⟩
   · exact (hchar _).1 (integral_gain_mean_nonneg hν hL)
-  · by_contra hgt
-    push Not at hgt
-    have hν' : Integrable (fun x : ℝ => x) ν := hν
-    have h1' : ∫ x, gain L 1 x ∂ν = ∫ x, x ∂ν - 1 := by
-      rw [show ∫ x, gain L 1 x ∂ν = ∫ x, (x - 1) ∂ν from integral_congr_ae (by
-        filter_upwards [h1] with x hx
-        simp [gain, max_eq_right (by linarith : x - 1 ≤ 0)])]
-      rw [integral_sub hν' (integrable_const (1 : ℝ))]
-      simp
-    have hm1 : ∫ x, x ∂ν ≤ 1 := by
-      have := integral_mono_ae hν' (integrable_const (1 : ℝ)) h1
-      simpa using this
-    have := integral_gain_le_of_le hν hL hgt.le
-    rw [hroot, h1'] at this
-    linarith
+  · refine le_of_not_gt fun hgt => hgt.ne ((hiff 1).1 ?_)
+    refine le_antisymm (integral_nonpos_of_ae ?_) ((hchar 1).2 hgt.le)
+    filter_upwards [h1] with x hx
+    simp [gain, hx]
   · obtain ⟨hchar', -⟩ := bestRate_char hν (hL.trans hLL')
     refine (hchar' b).1 ?_
     rw [← hroot]
@@ -374,9 +327,11 @@ theorem bestRate_spec (ν : Measure ℝ) [IsProbabilityMeasure ν] (hν : Integr
       linarith
     simp only [gain]
     nlinarith [le_max_right (x - b) 0]
-  · obtain ⟨-, hroot1⟩ := bestRate_char hν le_rfl
-    rw [hmean] at hroot1
-    linarith
+  · have hroot1 := (bestRate_char hν (le_refl 1)).2
+    have hν' : Integrable (fun x : ℝ => x) ν := hν
+    simp only [gain, Nat.cast_one, sub_self, zero_mul, add_zero] at hroot1
+    rw [integral_sub hν' (integrable_const _), integral_const, probReal_univ, one_smul] at hroot1
+    exact (sub_eq_zero.mp hroot1).symm
 
 /-! ### The run of a policy -/
 
@@ -440,38 +395,7 @@ private theorem run_invariant (L : ℕ) (hL : 1 ≤ L) (π : Policy) (μ : ℕ �
   induction t with
   | zero => simp [triedAt, playsAt]
   | succ t ih =>
-    obtain ⟨h1, h2, h3⟩ := ih
-    rw [triedAt_succ]
-    rcases armAt_cases L π μ t with ⟨ha, hp⟩ | ha
-    · rw [max_eq_left (by omega)]
-      refine ⟨by omega, fun a => ?_, fun a => ?_⟩
-      · rw [playsAt_succ]
-        split_ifs with h
-        · subst h; omega
-        · simpa using h2 a
-      · rw [playsAt_succ, ← h3 a]
-        split_ifs with h
-        · subst h
-          have := (h3 _).2 ha
-          omega
-        · simp
-    · rw [max_eq_right (by omega)]
-      have h0 : playsAt L π μ t (triedAt L π μ t) = 0 := by
-        by_contra hne
-        have := (h3 _).1 (Nat.pos_of_ne_zero hne)
-        omega
-      refine ⟨by omega, fun a => ?_, fun a => ?_⟩
-      · rw [playsAt_succ]
-        split_ifs with h
-        · rw [← h, ha, h0]; omega
-        · simpa using h2 a
-      · rw [playsAt_succ, ha]
-        split_ifs with h
-        · subst h
-          rw [h0]
-          omega
-        · rw [add_zero, h3 a]
-          omega
+    grind only [triedAt_succ, !armAt_cases, playsAt_succ, = max_def]
 
 -- Every arm of the first `n` plays is below `n`.
 private theorem armAt_lt (L : ℕ) (hL : 1 ≤ L) (π : Policy) (μ : ℕ → ℝ) {t n : ℕ}
@@ -564,29 +488,26 @@ private theorem triedAt_congr (L : ℕ) (π : Policy) {μ μ' : ℕ → ℝ} {k 
   unfold triedAt
   exact Finset.sup_congr rfl fun j hj => by rw [armAt_congr L π h n hn j (mem_range.1 hj)]
 
--- The run is measurable in the rewards.
+-- For any policy, the arm and observed reward of each play are jointly measurable in the rewards.
 private theorem measurable_armAt (L : ℕ) (π : Policy) (t : ℕ) :
-    Measurable fun μ : ℕ → ℝ => armAt L π μ t := by
+    Measurable fun μ : ℕ → ℝ => (armAt L π μ t, μ (armAt L π μ t)) := by
   induction t using Nat.strong_induction_on with
   | _ t ih =>
     have hhist : Measurable fun μ : ℕ → ℝ =>
-        fun j : Fin t => (armAt L π μ j, μ (armAt L π μ j)) := by
-      refine Measurable.of_eval fun j => (ih j j.2).prodMk ?_
-      have hev : Measurable fun p : (ℕ → ℝ) × ℕ => p.1 p.2 :=
-        measurable_from_prod_countable_left fun a => measurable_pi_apply a
-      exact hev.comp (measurable_id.prodMk (ih j j.2))
+        fun j : Fin t => (armAt L π μ j, μ (armAt L π μ j)) :=
+      Measurable.of_eval fun j => ih j j.2
     have hnext : Measurable (nextArm L π t) := by
       have hG : Measurable fun p : ℕ × (Fin t → ℕ) =>
           if p.1 < tried p.2 ∧ plays p.2 p.1 < L then p.1 else tried p.2 :=
         measurable_of_countable _
       exact hG.comp ((π.measurable_choose t).prodMk
         (Measurable.of_eval fun j => measurable_fst.comp (measurable_pi_apply j)))
-    have : (fun μ : ℕ → ℝ => armAt L π μ t) =
-        fun μ => nextArm L π t fun j : Fin t => (armAt L π μ j, μ (armAt L π μ j)) := by
-      funext μ
-      exact armAt.eq_1 L π μ t
-    rw [this]
-    exact hnext.comp hhist
+    have ha : Measurable fun μ : ℕ → ℝ => armAt L π μ t := by
+      conv => arg 1; ext μ; rw [armAt.eq_1]
+      exact hnext.comp hhist
+    have hev : Measurable fun p : (ℕ → ℝ) × ℕ => p.1 p.2 :=
+      measurable_from_prod_countable_left fun a => measurable_pi_apply a
+    exact ha.prodMk (hev.comp (measurable_id.prodMk ha))
 
 -- The number of arms tried is measurable in the rewards.
 private theorem measurable_triedAt (L : ℕ) (π : Policy) (n : ℕ) :
@@ -597,14 +518,7 @@ private theorem measurable_triedAt (L : ℕ) (π : Policy) (n : ℕ) :
     exact (tried_prefix (fun j => armAt L π μ j) n).symm
   rw [this]
   exact (measurable_of_countable (tried (t := n))).comp
-    (Measurable.of_eval fun j => measurable_armAt L π j)
-
--- The reward of a play is measurable in the rewards.
-private theorem measurable_reward_armAt (L : ℕ) (π : Policy) (t : ℕ) :
-    Measurable fun μ : ℕ → ℝ => μ (armAt L π μ t) := by
-  have hev : Measurable fun p : (ℕ → ℝ) × ℕ => p.1 p.2 :=
-    measurable_from_prod_countable_left fun a => measurable_pi_apply a
-  exact hev.comp (measurable_id.prodMk (measurable_armAt L π t))
+    (Measurable.of_eval fun j => (measurable_armAt L π j).fst)
 
 -- The number of arms tried is a stopping time of the observations.
 private theorem isStoppingTime_triedAt (L : ℕ) (π : Policy) (n : ℕ) :
@@ -615,17 +529,7 @@ private theorem isStoppingTime_triedAt (L : ℕ) (π : Policy) (n : ℕ) :
         ((fun μ : ℕ → ℝ => triedAt L π μ n) ⁻¹' Set.Iic k) := by
     ext μ
     simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_Iic, Nat.cast_le]
-    have hagree : ∀ j < k, μ j = (fun j => if j < k then μ j else 0) j := fun j hj => by
-      simp [hj]
-    have hagree' : ∀ j < k, (fun j => if j < k then μ j else 0) j = μ j := fun j hj => by
-      simp [hj]
-    constructor
-    · intro h
-      rw [triedAt_congr L π hagree h]
-      exact h
-    · intro h
-      rw [triedAt_congr L π hagree' h]
-      exact h
+    grind only [triedAt_congr]
   change MeasurableSet[(observationFiltration ℝ) k]
     {μ : ℕ → ℝ | (triedAt L π μ n : WithTop ℕ) ≤ k}
   rw [hset]
@@ -702,7 +606,7 @@ private theorem integrable_totalReward (ν : Measure ℝ) [IsProbabilityMeasure 
       (g := id) hν
   refine integrable_finsetSum _ fun t ht => ?_
   refine Integrable.mono' (integrable_finsetSum (range n) fun a _ => (hcoord a).abs)
-    (measurable_reward_armAt L π t).aestronglyMeasurable (Filter.Eventually.of_forall fun μ => ?_)
+    (measurable_armAt L π t).snd.aestronglyMeasurable (Filter.Eventually.of_forall fun μ => ?_)
   rw [Real.norm_eq_abs]
   exact single_le_sum (f := fun a => |μ a|) (fun a _ => abs_nonneg _)
     (mem_range.2 (armAt_lt L hL π μ (mem_range.1 ht)))
@@ -788,56 +692,7 @@ private theorem threshold_invariant (L : ℕ) (hL : 1 ≤ L) (c : ℝ) (μ : ℕ
   | succ t ih =>
     obtain ⟨hlast, hold, hone⟩ := ih
     obtain ⟨-, hle, hiff⟩ := run_invariant L hL π μ (t + 1)
-    set m := armAt L π μ t
-    have hstep : armAt L π μ (t + 1) =
-        if c ≤ μ m ∧ m < triedAt L π μ (t + 1) ∧ playsAt L π μ (t + 1) m < L then m
-        else triedAt L π μ (t + 1) :=
-      armAt_thresholdPolicy_succ L c μ t
-    by_cases hA : c ≤ μ m ∧ playsAt L π μ (t + 1) m < L
-    · have hnext : armAt L π μ (t + 1) = m := by
-        rw [hstep]
-        split_ifs with h
-        · rfl
-        · exact absurd ⟨hA.1, by omega, hA.2⟩ h
-      have htried : triedAt L π μ (t + 2) = m + 1 := by
-        rw [triedAt_succ, hnext]
-        omega
-      rw [hnext, htried]
-      refine ⟨rfl, fun a ha => ?_, fun h => absurd hA.1 (not_le.2 h)⟩
-      have ham : armAt L π μ (t + 1) ≠ a := by omega
-      rw [playsAt_succ]
-      simp only [ham, ↓reduceIte, add_zero]
-      exact hold a (by omega)
-    · have hnext : armAt L π μ (t + 1) = m + 1 := by
-        rw [hstep]
-        split_ifs with h
-        · exact absurd ⟨h.1, h.2.2⟩ hA
-        · omega
-      have htried : triedAt L π μ (t + 2) = m + 2 := by
-        rw [triedAt_succ, hnext]
-        omega
-      have hk0 : playsAt L π μ (t + 1) (m + 1) = 0 := by
-        by_contra hne
-        have := (hiff _).1 (Nat.pos_of_ne_zero hne)
-        omega
-      rw [hnext, htried]
-      refine ⟨rfl, fun a ha => ?_, fun _ => ?_⟩
-      · have ham : armAt L π μ (t + 1) ≠ a := by omega
-        rw [playsAt_succ]
-        simp only [ham, ↓reduceIte, add_zero]
-        rcases Nat.lt_or_ge (a + 1) (m + 1) with h | h
-        · exact hold a (by omega)
-        · have ham' : a = m := by omega
-          rw [ham']
-          by_cases hc : c ≤ μ m
-          · simp only [hc, ↓reduceIte]
-            have := hle m
-            have : ¬ playsAt L π μ (t + 1) m < L := fun h => hA ⟨hc, h⟩
-            omega
-          · simp only [hc, ↓reduceIte]
-            exact hone (not_le.1 hc)
-      · rw [playsAt_succ, hnext, hk0]
-        simp
+    grind only [armAt_thresholdPolicy_succ, triedAt_succ, playsAt_succ, = max_def]
 
 -- The threshold policy loses, against the gains of the arms tried, at most what the last arm
 -- loses by being cut off.
