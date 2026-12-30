@@ -26,3 +26,10 @@
 ## Formal eigensystems with nebentypus `χ₋₃`
 
 - [Three dvd coeff hecke T bridge Product sub smul](three-dvd-coeff-hecke-t-bridge-product-s.md)
+
+## From formal eigensystems to cusp forms
+
+- [Eigensystems with prescribed values at the primes, and their reduction](eigensystems-with-prescribed-values-at-the-primes.md)
+- [The Hecke recurrence of the coefficients implies the transformation law for the given character](nebentypus-of-a-cusp-form-from-the-hecke-recurrence.md)
+- [The weight-one Eisenstein series of the quadratic character modulo three is a modular form](weight-one-eisenstein-series-for-chi-neg-three.md)
+- [Cusp forms with coefficients in $\mathbb Z[\sqrt{-2}]$ and their reduction modulo three](cusp-forms-with-coefficients-in-the-integers-with-root-minus-two.md)

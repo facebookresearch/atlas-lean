@@ -21,9 +21,13 @@ $$\left(\sum_{n\ge0}a_nX^n\right)\left(1+6\sum_{m\ge1}\left(\sum_{d\mid m}\chi(d
 - [Product with the Eisenstein series](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-algebras-and-deformation-rings/formal-hecke-operators-and-reduction-modulo-3-of/bridge-product.md)
 - [Realization in the integral lattice](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-algebras-and-deformation-rings/formal-hecke-operators-and-reduction-modulo-3-of/is-lattice-realized.md)
 
-## Expansion
+## Proof depends on
 
-Separate the transformation law deduced from the recurrence, multiplication by the weight-one Eisenstein series, and descent to the integral lattice. For the integer sequence, distinguish choosing integer lifts at primes from extending them by the recurrence and checking the reduction at every index.
+- [The Hecke recurrence of the coefficients implies the transformation law for the given character](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-algebras-and-deformation-rings/formal-hecke-operators-and-reduction-modulo-3-of/nebentypus-of-a-cusp-form-from-the-hecke-recurrence.md), for the transformation law of the weight-one form
+- [The weight-one Eisenstein series of the quadratic character modulo three is a modular form](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-algebras-and-deformation-rings/formal-hecke-operators-and-reduction-modulo-3-of/weight-one-eisenstein-series-for-chi-neg-three.md), for the product of weight two
+- [Cusp forms with coefficients in $\mathbb Z[\sqrt{-2}]$ and their reduction modulo three](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-algebras-and-deformation-rings/formal-hecke-operators-and-reduction-modulo-3-of/cusp-forms-with-coefficients-in-the-integers-with-root-minus-two.md), for the descent to integer coefficients
+- [Eigensystems with prescribed values at the primes, and their reduction](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-algebras-and-deformation-rings/formal-hecke-operators-and-reduction-modulo-3-of/eigensystems-with-prescribed-values-at-the-primes.md), for the integer sequence and its reduction at every index
+- [Membership in the integral lattice of cusp forms](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/fourier-expansions-of-modular-forms/mem-int-lattice-iff.md)
 
 ## Sources
 
