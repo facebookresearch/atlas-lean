@@ -33,8 +33,9 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
   {H : Type u'} [Category.{v'} H] (L : C ⥤ H) [L.IsLocalization (weakEquivalences C)]
 
 private theorem weakEquivalence_of_isIso_map_of_fibration
-    {X Y : C} [IsCofibrant X] [IsFibrant X] [IsCofibrant Y] [IsFibrant Y]
+    {X Y : C} [IsCofibrant X] [IsCofibrant Y] [IsFibrant Y]
     (p : X ⟶ Y) [Fibration p] [IsIso (L.map p)] : WeakEquivalence p := by
+  have : IsFibrant X := isFibrant_of_fibration p
   obtain ⟨g, hg⟩ := map_surjective_of_isLocalization L Y X (inv (L.map p))
   have h : LeftHomotopyRel (g ≫ p) (𝟙 Y) := by
     rw [LeftHomotopyRel.iff_map_eq L, L.map_comp, L.map_id, hg, IsIso.inv_hom_id]
@@ -60,14 +61,13 @@ private theorem weakEquivalence_of_isIso_map_of_fibration
   exact (weakEquivalence_iff _).mpr ((weakEquivalences C).of_retract retract WeakEquivalence.mem)
 
 private theorem weakEquivalence_of_isIso_map_of_bifibrant
-    {X Y : C} [IsCofibrant X] [IsFibrant X] [IsCofibrant Y] [IsFibrant Y]
+    {X Y : C} [IsCofibrant X] [IsCofibrant Y] [IsFibrant Y]
     (f : X ⟶ Y) [IsIso (L.map f)] : WeakEquivalence f := by
   let d := factorizationData (trivialCofibrations C) (fibrations C) f
   have : Cofibration d.i := (cofibration_iff _).mpr d.hi.1
   have : WeakEquivalence d.i := (weakEquivalence_iff _).mpr d.hi.2
   have : Fibration d.p := (fibration_iff _).mpr d.hp
   have : IsCofibrant d.Z := isCofibrant_of_cofibration d.i
-  have : IsFibrant d.Z := isFibrant_of_fibration d.p
   have : IsIso (L.map d.i) := Localization.inverts L (weakEquivalences C) d.i d.hi.2
   have : IsIso (L.map d.p) := IsIso.of_isIso_fac_left (by rw [← L.map_comp, d.fac]
     : L.map d.i ≫ L.map d.p = L.map f)

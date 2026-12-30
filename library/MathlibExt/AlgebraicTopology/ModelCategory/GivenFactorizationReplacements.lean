@@ -23,8 +23,10 @@ maps are the given natural factor maps. No existential factor getter or
 default initial or terminal object is used.
 
 The model-specific conclusions use an explicit model dictionary and records
-classified for that dictionary. The same underlying replacement functions
-can therefore be compared between two model-keyed carriers.
+classified for that dictionary. Each conclusion constrains only the factor
+class it uses; the other class of the record is arbitrary. The same
+underlying replacement functions can therefore be compared between two
+model-keyed carriers.
 -/
 
 @[expose] public section
@@ -177,11 +179,11 @@ section Model
 
 variable (m : ModelCategory C)
 
-/-- The given I factor makes every selected initial replacement object cofibrant. -/
+/-- The given I factor makes every selected initial replacement object cofibrant.
+Only the cofibration class of the left factor is used, so the right class `Q` is arbitrary;
+the I factor with right class `fibrations ⊓ weakEquivalences` is a special case. -/
 theorem initialReplacement_isCofibrant
-    (data : FunctorialFactorizationData m.categoryWithCofibrations.cofibrations
-      (m.categoryWithFibrations.fibrations ⊓
-        m.categoryWithWeakEquivalences.weakEquivalences))
+    (data : FunctorialFactorizationData m.categoryWithCofibrations.cofibrations Q)
     (Z : C) (hZ : IsInitial Z) (X : C) :
     let : ModelCategory C := m
     IsCofibrant ((initialReplacement data Z hZ).obj X) := by
@@ -189,9 +191,11 @@ theorem initialReplacement_isCofibrant
   apply (isCofibrant_iff_of_isInitial (data.i.app (Arrow.mk (hZ.to X))) hZ).2
   exact (cofibration_iff _).2 (data.hi _)
 
-/-- The given I projection is weak in exactly the supplied model dictionary. -/
+/-- The given I projection is weak in exactly the supplied model dictionary.
+Only the right class `fibrations ⊓ weakEquivalences` is used, so the left class `P` is
+arbitrary; the I factor with left class `cofibrations` is a special case. -/
 theorem initialProjection_weak
-    (data : FunctorialFactorizationData m.categoryWithCofibrations.cofibrations
+    (data : FunctorialFactorizationData P
       (m.categoryWithFibrations.fibrations ⊓
         m.categoryWithWeakEquivalences.weakEquivalences))
     (Z : C) (hZ : IsInitial Z) (X : C) :
@@ -200,9 +204,11 @@ theorem initialProjection_weak
   let : ModelCategory C := m
   exact (weakEquivalence_iff _).2 (data.hp _).2
 
-/-- The same given I projection is a fibration in that actual model. -/
+/-- The same given I projection is a fibration in that actual model.
+Only the right class `fibrations ⊓ weakEquivalences` is used, so the left class `P` is
+arbitrary; the I factor with left class `cofibrations` is a special case. -/
 theorem initialProjection_fibration
-    (data : FunctorialFactorizationData m.categoryWithCofibrations.cofibrations
+    (data : FunctorialFactorizationData P
       (m.categoryWithFibrations.fibrations ⊓
         m.categoryWithWeakEquivalences.weakEquivalences))
     (Z : C) (hZ : IsInitial Z) (X : C) :
@@ -211,12 +217,11 @@ theorem initialProjection_fibration
   let : ModelCategory C := m
   exact (fibration_iff _).2 (data.hp _).1
 
-/-- The given K factor makes every selected terminal replacement object fibrant. -/
+/-- The given K factor makes every selected terminal replacement object fibrant.
+Only the fibration class of the right factor is used, so the left class `P` is arbitrary;
+the K factor with left class `cofibrations ⊓ weakEquivalences` is a special case. -/
 theorem terminalReplacement_isFibrant
-    (data : FunctorialFactorizationData
-      (m.categoryWithCofibrations.cofibrations ⊓
-        m.categoryWithWeakEquivalences.weakEquivalences)
-      m.categoryWithFibrations.fibrations)
+    (data : FunctorialFactorizationData P m.categoryWithFibrations.fibrations)
     (Z : C) (hZ : IsTerminal Z) (X : C) :
     let : ModelCategory C := m
     IsFibrant ((terminalReplacement data Z hZ).obj X) := by
@@ -224,24 +229,26 @@ theorem terminalReplacement_isFibrant
   apply (isFibrant_iff_of_isTerminal (data.p.app (Arrow.mk (hZ.from X))) hZ).2
   exact (fibration_iff _).2 (data.hp _)
 
-/-- The original K unit is weak for every coefficient, with no cofibrancy hypothesis. -/
+/-- The original K unit is weak for every coefficient, with no cofibrancy hypothesis.
+Only the left class `cofibrations ⊓ weakEquivalences` is used, so the right class `Q` is
+arbitrary; the K factor with right class `fibrations` is a special case. -/
 theorem terminalUnit_weak
     (data : FunctorialFactorizationData
       (m.categoryWithCofibrations.cofibrations ⊓
-        m.categoryWithWeakEquivalences.weakEquivalences)
-      m.categoryWithFibrations.fibrations)
+        m.categoryWithWeakEquivalences.weakEquivalences) Q)
     (Z : C) (hZ : IsTerminal Z) (X : C) :
     let : ModelCategory C := m
     WeakEquivalence ((terminalUnit data Z hZ).app X) := by
   let : ModelCategory C := m
   exact (weakEquivalence_iff _).2 (data.hi _).2
 
-/-- The same original K unit is a cofibration in that actual model. -/
+/-- The same original K unit is a cofibration in that actual model.
+Only the left class `cofibrations ⊓ weakEquivalences` is used, so the right class `Q` is
+arbitrary; the K factor with right class `fibrations` is a special case. -/
 theorem terminalUnit_cofibration
     (data : FunctorialFactorizationData
       (m.categoryWithCofibrations.cofibrations ⊓
-        m.categoryWithWeakEquivalences.weakEquivalences)
-      m.categoryWithFibrations.fibrations)
+        m.categoryWithWeakEquivalences.weakEquivalences) Q)
     (Z : C) (hZ : IsTerminal Z) (X : C) :
     let : ModelCategory C := m
     Cofibration ((terminalUnit data Z hZ).app X) := by
