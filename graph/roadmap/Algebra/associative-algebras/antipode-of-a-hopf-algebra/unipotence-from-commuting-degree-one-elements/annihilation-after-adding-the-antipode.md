@@ -15,7 +15,7 @@ $$
 ## Proof depends on
 
 - [The antipode square in degree two](antipode-square-in-degree-two.md)
-- [Bounds from an initial range of fixed degrees](bounds-from-initial-degrees.md)
+- [Initial homogeneous vanishing gives three graded bounds](initial-homogeneous-vanishing-gives-three-graded-bounds.md), with $p=2$.
 
 ## Sources
 
