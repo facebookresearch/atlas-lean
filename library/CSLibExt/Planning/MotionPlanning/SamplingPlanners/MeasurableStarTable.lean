@@ -94,27 +94,8 @@ private theorem measurable_ccAdd_pair :
 
 /-- Projecting cost tables to vertices is measurable. -/
 private theorem measurable_map_fst {S : Type} [MeasurableSpace S] :
-    Measurable (fun acc : List (S × (Int × Nat)) => acc.map Prod.fst) := by
-  have hF : Measurable (fun r : Unit × (S × (Int × Nat)) => r.2.1) :=
-    measurable_fst.comp measurable_snd
-  have hMap : Measurable (fun p : Unit × List (S × (Int × Nat)) =>
-      p.2.map (fun a => (fun r : Unit × (S × (Int × Nat)) => r.2.1) (p.1, a))) :=
-    measurable_list_map hF
-  have hPair : Measurable (fun acc : List (S × (Int × Nat)) => ((), acc)) :=
-    measurable_const.prodMk measurable_id
-  have hComp : Measurable
-      ((fun p : Unit × List (S × (Int × Nat)) =>
-        p.2.map (fun a => (fun r : Unit × (S × (Int × Nat)) => r.2.1) (p.1, a))) ∘
-        (fun acc : List (S × (Int × Nat)) => ((), acc))) :=
-    hMap.comp hPair
-  have hEq : (fun acc : List (S × (Int × Nat)) => acc.map Prod.fst) =
-      (fun p : Unit × List (S × (Int × Nat)) =>
-        p.2.map (fun a => (fun r : Unit × (S × (Int × Nat)) => r.2.1) (p.1, a))) ∘
-        (fun acc : List (S × (Int × Nat)) => ((), acc)) := by
-    funext acc
-    simp
-  rw [hEq]
-  exact hComp
+    Measurable (fun acc : List (S × (Int × Nat)) => acc.map Prod.fst) :=
+  (measurable_list_map (δ := Unit) measurable_snd.fst).comp (measurable_prodMk_left (x := ()))
 
 /-- Boolean conjunction is measurable. -/
 private theorem measurable_bool_and :
@@ -131,49 +112,11 @@ private theorem measurable_filter_pred {S : Type} [DecidableEq S]
     Measurable
       (fun q : (S × List (S × (Int × Nat))) × (S × S) =>
         decide (q.2.1 = q.1.1 ∧ q.2.2 ∉ (q.1.2).map Prod.fst)) := by
-  have hEqProj : Measurable
-      (fun q : (S × List (S × (Int × Nat))) × (S × S) => (q.2.1, q.1.1)) :=
-    (measurable_fst.comp measurable_snd).prodMk
-      (measurable_fst.comp measurable_fst)
-  have hDecEq : Measurable
-      (fun q : (S × List (S × (Int × Nat))) × (S × S) =>
-        decide (q.2.1 = q.1.1)) :=
-    measurable_decide_eq.comp hEqProj
-  have hE2 : Measurable
-      (fun q : (S × List (S × (Int × Nat))) × (S × S) => q.2.2) :=
-    measurable_snd.comp measurable_snd
-  have hAccMap : Measurable
-      (fun q : (S × List (S × (Int × Nat))) × (S × S) =>
-        (q.1.2).map Prod.fst) :=
-    measurable_map_fst.comp (measurable_snd.comp measurable_fst)
-  have hPairMem : Measurable
-      (fun q : (S × List (S × (Int × Nat))) × (S × S) =>
-        (q.2.2, (q.1.2).map Prod.fst)) :=
-    hE2.prodMk hAccMap
-  have hDecMem : Measurable
-      (fun q : (S × List (S × (Int × Nat))) × (S × S) =>
-        decide (q.2.2 ∈ (q.1.2).map Prod.fst)) :=
-    measurable_list_mem.comp hPairMem
-  have hNotMem : Measurable
-      (fun q : (S × List (S × (Int × Nat))) × (S × S) =>
-        (!decide (q.2.2 ∈ (q.1.2).map Prod.fst))) :=
-    measurable_bool_not.comp hDecMem
-  have hPairAnd : Measurable
-      (fun q : (S × List (S × (Int × Nat))) × (S × S) =>
-        (decide (q.2.1 = q.1.1), !decide (q.2.2 ∈ (q.1.2).map Prod.fst))) :=
-    hDecEq.prodMk hNotMem
-  have hAnd : Measurable
-      (fun q : (S × List (S × (Int × Nat))) × (S × S) =>
-        (decide (q.2.1 = q.1.1) && !decide (q.2.2 ∈ (q.1.2).map Prod.fst))) :=
-    measurable_bool_and.comp hPairAnd
-  have hEq : (fun q : (S × List (S × (Int × Nat))) × (S × S) =>
-      decide (q.2.1 = q.1.1 ∧ q.2.2 ∉ (q.1.2).map Prod.fst)) =
-      (fun q : (S × List (S × (Int × Nat))) × (S × S) =>
-        (decide (q.2.1 = q.1.1) && !decide (q.2.2 ∈ (q.1.2).map Prod.fst))) := by
-    funext q
-    simp
-  rw [hEq]
-  exact hAnd
+  have hq : Measurable (fun q : (S × List (S × (Int × Nat))) × (S × S) => q) := measurable_id
+  have hEq := measurable_decide_eq.comp (hq.snd.fst.prodMk hq.fst.fst)
+  have hMem := measurable_list_mem.comp (hq.snd.snd.prodMk (measurable_map_fst.comp hq.fst.snd))
+  simp only [Bool.decide_and, decide_not]
+  exact measurable_bool_and.comp (hEq.prodMk (measurable_bool_not.comp hMem))
 
 /-- The cost-table child map function is measurable. -/
 private theorem measurable_children_map {S : Type}
@@ -181,24 +124,9 @@ private theorem measurable_children_map {S : Type}
     (hO : OraclesMeasurable O) :
     Measurable (fun q : (S × (Int × Nat)) × (S × S) =>
       (q.2.2, ccAdd q.1.2 (O.cost q.1.1 q.2.2))) := by
-  have hE2 : Measurable (fun q : (S × (Int × Nat)) × (S × S) => q.2.2) :=
-    measurable_snd.comp measurable_snd
-  have hCu : Measurable (fun q : (S × (Int × Nat)) × (S × S) => q.1.2) :=
-    measurable_snd.comp measurable_fst
-  have hPairCost : Measurable
-      (fun q : (S × (Int × Nat)) × (S × S) => (q.1.1, q.2.2)) :=
-    (measurable_fst.comp measurable_fst).prodMk
-      (measurable_snd.comp measurable_snd)
-  have hCost : Measurable
-      (fun q : (S × (Int × Nat)) × (S × S) => O.cost q.1.1 q.2.2) :=
-    hO.cost.comp hPairCost
-  have hPairCC : Measurable
-      (fun q : (S × (Int × Nat)) × (S × S) => (q.1.2, O.cost q.1.1 q.2.2)) :=
-    hCu.prodMk hCost
-  have hCC : Measurable
-      (fun q : (S × (Int × Nat)) × (S × S) => ccAdd q.1.2 (O.cost q.1.1 q.2.2)) :=
-    measurable_ccAdd_pair.comp hPairCC
-  exact hE2.prodMk hCC
+  have hq : Measurable (fun q : (S × (Int × Nat)) × (S × S) => q) := measurable_id
+  have hCost := hO.cost.comp (hq.fst.fst.prodMk hq.snd.snd)
+  exact hq.snd.snd.prodMk (measurable_ccAdd_pair.comp (hq.fst.snd.prodMk hCost))
 
 /-- Filtering then mapping children equals the filter-map form. -/
 private theorem filterMap_eq_filter_map {S : Type} [DecidableEq S] {O : Oracles S}
