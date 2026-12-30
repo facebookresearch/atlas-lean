@@ -35,6 +35,7 @@ $B=1$ and $k=0$.
 
 ## Proof depends on
 
+- [One generation of neutral haploid sampling](one-generation-of-neutral-haploid-sampling.md), applied to the conditional law of each generation given the history
 - [Probability of sampling from the marked set](../../../../Probability/distributions/discrete/discrete-uniform-distribution/to-measure-uniform-fintype-apply.md)
 - [Independence of functions of the parent choices](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-comp.md)
 - [Binomial law of a sum of independent Bernoulli variables with the same parameter](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf-iid.md)
@@ -49,11 +50,7 @@ $B=1$ and $k=0$.
 
 ## Expansion
 
-The one-generation statements to separate are the conditional binomial law
-of the marked count with parameters $M_{v+1}$ and $X_v$, the martingale
-identity for the frequency, and the uniform lower bound $B^{-B}$ on the
-conditional probability that every offspring chooses a specified parent.
-The two generation sizes need not agree.
+The one-generation statements, the binomial law of the marked count, the mean of the frequency and the lower bound $B^{-B}$ on the probability that every offspring chooses a specified parent, have [a page of their own](one-generation-of-neutral-haploid-sampling.md). No further steps need pages.
 
 ## Sources
 
