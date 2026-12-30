@@ -11,6 +11,7 @@ Follow two threads. Curvature and matter are related by the field equation; its 
 - [Lowering the output index commutes with the Levi-Civita derivative](lowering-the-output-index.md)
 - [Covariant differentiation commutes with metric contraction](differentiating-a-metric-contraction.md)
 - [Covariant divergence of a two-tensor](covariant-divergence-of-a-two-tensor.md)
+- [Algebraic symmetries of the curvature of a metric of any signature](algebraic-symmetries-of-the-curvature-of-a-metric.md)
 - [Pair symmetry of Lorentzian curvature](lorentzian-curvature-pair-exchange.md)
 - [Differential Bianchi identity for Lorentzian curvature](differential-bianchi-identity.md)
 - [Twice-contracted Bianchi identity for the Ricci tensor](twice-contracted-bianchi-identity.md)
