@@ -33,6 +33,8 @@ Use the worked first-reading comparison to check your method: subject 1 gives (5
 
 - [A difference-versus-mean plot for two clinical devices](paired-device-differences.md)
 
+- [Estimated limits of agreement for paired devices](device-agreement-limits.md)
+
 - [The reflectance vanishes exactly at an impedance match](intensity-reflectance-eq-zero-iff.md)
 
 - [The reflectance of positive impedances is a fraction below one](intensity-reflectance-mem-ico.md)
