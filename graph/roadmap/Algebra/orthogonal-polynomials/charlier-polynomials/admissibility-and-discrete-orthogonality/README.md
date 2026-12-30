@@ -2,6 +2,7 @@
 
 A finite set of positive integers selects the rows of a determinant of shifted Charlier polynomials. Its consecutive runs control the sign of a shifted measure. A different measure, with two adjacent determinant values in the denominator, gives orthogonality of the transformed polynomials.
 
+- [Even runs and the sign of a product over a finite set](even-runs-and-the-sign-of-a-shifted-product.md)
 - [Even runs characterize positivity of the shifted Charlier measure](even-runs-and-the-casorati-sign.md)
 - [Charlier determinants are orthogonal for the reciprocal determinant weight](orthogonality-for-the-reciprocal-determinant-weight.md)
 

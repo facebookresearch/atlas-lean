@@ -28,12 +28,12 @@ The third condition is strict and tests adjacent values, not just whether the de
 
 ## Proof depends on
 
-- Durán, proof of Lemma 4.3 (v3, pp. 23–24): the sign of $\prod_{f\in F}(x-f)$ on the nonnegative integers detects the parity of the consecutive runs.
+- [Even runs and the sign of a product over a finite set](even-runs-and-the-sign-of-a-shifted-product.md), for the equivalence of 1 and 2
 - Durán, Lemmas 2.7–2.8 (p. 11), duality (3.14) and norm formula (4.1): the signs of the norms for the modified Charlier measure translate into signs of consecutive Casorati determinants. For the reverse implication, the moment-determinacy argument uses the entire Fourier transform of $\rho_a^F$ (pp. 23–24).
 
 ## Expansion
 
-Formalize Definition 4.2 and the three equivalent conditions in Lemma 4.3, arXiv:1309.1175v3, p. 23. Keep the shift by $u_F$ in the measure and the unshifted nonnegative lattice in the determinant condition.
+The equivalence of 1 and 2 has [its page](even-runs-and-the-sign-of-a-shifted-product.md). What is left is the equivalence with 3, through the steps from Durán listed under Proof depends on, arXiv:1309.1175v3, Lemma 4.3, p. 23. Keep the shift by $u_F$ in the measure and the unshifted nonnegative lattice in the determinant condition.
 
 ## Sources
 
