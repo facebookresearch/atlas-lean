@@ -2958,7 +2958,8 @@ private theorem monotoneFeasible {n : ℕ} {φ : CNF}
     rwa [List.getD_eq_getElem?_getD, List.getElem?_ofFn, dite_eq_left hvar]
 
 private theorem monotoneToGrid_correct (s : List Bool) :
-    monotoneThreeSatDec s = independentSetBZeroCPGDec (monotoneToGrid s) := by
+    monotoneThreeSatDec s = independentSetBZeroCPGDec (monotoneToGrid s) ∧
+      (monotoneToGrid s = [] ∨ ∃ i, WellFormed i ∧ monotoneToGrid s = bitEncode i) := by
   classical
   have hnil : independentSetBZeroCPGDec [] = false := rfl
   cases h : bitDecode (α := MonotoneThreeSatInstance) s with
@@ -2972,10 +2973,23 @@ private theorem monotoneToGrid_correct (s : List Bool) :
       have hlen : ∀ C ∈ φ, List.length C ≤ 3 := fun C hC => (hw C hC).1.le
       simp only [monotoneThreeSatDec, monotoneToGrid, h, (validMonotone_correct h).2 hw,
         ite_true, hs, encodeRecordGraph_correct]
+      refine ⟨?_, .inr ⟨_, gridInstance_wellFormed φ, rfl⟩⟩
       rw [Bool.eq_iff_iff, decide_eq_true_eq, gridInstance_accepts_iff _ hlen,
         and_iff_right hw, monotoneFeasible hw]
     · have he := Bool.eq_false_iff.mpr (mt (validMonotone_correct h).1 hw)
       simp [monotoneThreeSatDec, monotoneToGrid, h, he, hnil, hw]
+
+/-- A polynomial-time reduction from SAT to independent set on B₀-CPG graphs whose output
+on every bit string is either empty or the encoding of a well-formed instance. -/
+public theorem exists_sat_reduction :
+    ∃ f : List Bool → List Bool, IsPolyTime f ∧
+      (∀ x, satDec x = independentSetBZeroCPGDec (f x)) ∧
+      ∀ x, f x = [] ∨ ∃ i, WellFormed i ∧ f x = bitEncode i := by
+  obtain ⟨g, hg, h⟩ := monotoneThreeSat_npComplete.2 satDec
+    Cslib.Complexity.SatVerifier.Machine.satDec_mem_NP
+  exact ⟨monotoneToGrid ∘ g, hg.comp polyMonotoneToGrid,
+    fun x => (h x).trans (monotoneToGrid_correct (g x)).1,
+    fun x => (monotoneToGrid_correct (g x)).2⟩
 
 /-- **SAT reduces to INDEPENDENT SET on B₀-CPG graphs.** The reduction is polynomial-time and
 preserves the decision on every bit string.
@@ -2986,8 +3000,7 @@ public theorem satDec_polyManyOneRed_independentSetBZeroCPG :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec independentSetBZeroCPGDec
     := by
-  exact (monotoneThreeSat_npComplete.2 satDec
-    Cslib.Complexity.SatVerifier.Machine.satDec_mem_NP).trans
-    ⟨monotoneToGrid, polyMonotoneToGrid, monotoneToGrid_correct⟩
+  obtain ⟨f, hf, h, _⟩ := exists_sat_reduction
+  exact ⟨f, hf, h⟩
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetBZeroCPG

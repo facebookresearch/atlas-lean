@@ -108,6 +108,29 @@ private theorem bounds_asSeg {p : Box ℕ} (hp : Proper p) :
   simp [bounds, toPoint, asSeg, Prod.map, point, toInt, ← Nat.cast_min, ← Nat.cast_max,
     min_eq_left h.1, min_eq_left h.2, max_eq_right h.1, max_eq_right h.2]
 
+/-- A graph on `Fin n` is 2-DIR if its vertices have nondegenerate horizontal or vertical
+segments with ordered natural endpoints and two distinct vertices are adjacent exactly when
+their segments have a common lattice point. -/
+public theorem isTwoDir_of_gridSegments {n : ℕ} {G : SimpleGraph (Fin n)}
+    (P : Fin n → (ℕ × ℕ) × (ℕ × ℕ))
+    (proper : ∀ v, (P v).1 < (P v).2 ∧
+      ((P v).1.1 = (P v).2.1 ∨ (P v).1.2 = (P v).2.2))
+    (adj : ∀ u v, u ≠ v → (G.Adj u v ↔
+      (Set.Icc (P u).1 (P u).2 ∩ Set.Icc (P v).1 (P v).2).Nonempty)) :
+    IsTwoDir G := by
+  let p (v : Fin n) : Box ℕ := (((P v).1.1, (P v).2.1), ((P v).1.2, (P v).2.2))
+  have hp (v) : Proper (p v) := by
+    have h := proper v
+    rw [Prod.lt_iff] at h
+    dsimp [Proper, p]
+    omega
+  refine ⟨fun v => asSeg (p v), fun v => axis_asSeg (hp v), fun u v huv => ?_⟩
+  rw [adj u v huv, meet_iff (axis_asSeg (hp u)) (axis_asSeg (hp v)),
+    bounds_asSeg (hp u), bounds_asSeg (hp v), Set.Icc_inter_Icc, Set.nonempty_Icc,
+    sup_le_iff, le_inf_iff, le_inf_iff, and_iff_right (proper u).1.le, and_iff_left (proper v).1.le]
+  simp only [Prod.le_def, Hit, p, Nat.cast_le]
+  exact and_and_and_comm
+
 /-! ### A sparse table of natural boxes -/
 
 private def label (r : Bits) := decodeNat (firstFrame r)

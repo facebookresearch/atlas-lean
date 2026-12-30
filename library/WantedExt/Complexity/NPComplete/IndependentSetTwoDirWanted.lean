@@ -22,19 +22,11 @@ set": NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted
-public import WantedExt.Complexity.NPComplete.TwoDirRecognitionWanted
+public import CSLibExt.Complexity.NPComplete.IndependentSetTwoDirHardness
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.IndependentSetTwoDir
-
-open TriangleFreeIndependentSet (TriangleFreeIndependentSetInstance Graph
-  TriangleFreeIndependentSetFeasible)
 
 /-!
 # INDEPENDENT SET on 2-DIR graphs is NP-complete
@@ -46,14 +38,12 @@ with `|V'| ≥ K` such that no two vertices of `V'` are joined by an edge in `E`
 
 This is INDEPENDENT SET ([GT20]) on the ISGCI class `gc_864`, with Kratochvíl and Nešetřil's
 definition of 2-DIR. The class is `TwoDirRecognition.IsTwoDir` from
-`WantedExt.Complexity.NPComplete.TwoDirRecognitionWanted` (one non-degenerate horizontal or
+`CSLibExt.Complexity.NPComplete.TwoDirRecognitionDefs` (one non-degenerate horizontal or
 vertical segment with integer endpoints per vertex, two distinct vertices adjacent exactly when
-their segments share a point; that module explains why these representations give exactly the
-2-DIR graphs). The instance type (vertex count `n`, edge list, bound `K`), the graph
+their segments share a point). The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the edge-list
-INDEPENDENT SET statement `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`,
-whose triangle-free restriction lives only in its `WellFormed`, which this module does not use.
+INDEPENDENT SET definitions in `CSLibExt.Complexity.NPComplete.IndependentSetDefs`.
 `WellFormed` here asks for the simple edge list of `TwoDirRecognition.WellFormed`, the class, and
 `0 < K ≤ |V|` ([GT20]'s instance class).
 
@@ -68,38 +58,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The reduction from SAT is proved in `CSLibExt.Complexity.NPComplete.IndependentSetTwoDirHardness`.
+Only membership in NP remains wanted here.
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`
-(`TwoDirRecognition.WellFormed`), the graph is a 2-DIR graph, and `0 < K ≤ n`. -/
-def WellFormed (i : TriangleFreeIndependentSetInstance) : Prop :=
-  TwoDirRecognition.WellFormed (i.1, i.2.1) ∧ TwoDirRecognition.IsTwoDir (Graph i) ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- INDEPENDENT SET on 2-DIR graphs as a decision problem over bitstrings. -/
-noncomputable def independentSetTwoDirDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TriangleFreeIndependentSetInstance) x with
-  | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
-  | none => false
 
 /-- **INDEPENDENT SET on 2-DIR graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem_wanted independentSetTwoDir_mem_NP :
     independentSetTwoDirDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to INDEPENDENT SET on 2-DIR graphs.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Kratochvíl and Nešetřil (1990), Theorem 1; ISGCI
-(`gc_864`); Garey and Johnson (1979), [GT20] (parent problem). -/
-public theorem_wanted satDec_polyManyOneRed_independentSetTwoDir :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec independentSetTwoDirDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetTwoDir
