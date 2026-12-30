@@ -22,6 +22,7 @@ Operators defined on a subspace of a complex Hilbert space: symmetric operators 
 - [From the defect phase to the quasiperiodic boundary phase of an interval derivative](defect-phase-and-endpoint-phase-for-the-derivative.md)
 - [The inverse of an injective self-adjoint operator is self-adjoint](inverse-of-an-injective-self-adjoint-operator.md)
 - [A densely defined operator is bounded exactly when its adjoint is bounded and everywhere defined](bounded-iff-adjoint-bounded.md)
+- [A scalar operator $cI$ is the resolvent at $z$ of a self-adjoint operator exactly when $c\ne0$ and $z+1/c$ is real](scalar-resolvents-of-self-adjoint-operators.md)
 
 ## Related topics
 

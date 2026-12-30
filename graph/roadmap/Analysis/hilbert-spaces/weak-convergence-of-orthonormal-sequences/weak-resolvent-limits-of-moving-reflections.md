@@ -18,22 +18,18 @@ Thus even weak convergence of all the nonreal resolvents does not by itself give
 
 - [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Strong operator convergence characterized by weak operator convergence](../../operator-theory/bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md)
+- [First resolvent identity for a closed operator](../../operator-theory/spectral-theory/partial-hilbert-operators/first-resolvent-identity-for-a-closed-operator.md): the resolvent $(A-zI)^{-1}$.
+- [Testing weak operator convergence against two vectors](../../operator-theory/bounded-operators/weak-operator-convergence-by-matrix-coefficients/testing-weak-operator-convergence-against-two-ve.md): convergence in the weak operator topology.
 
 ## Proof depends on
 
-- [An orthonormal sequence tends weakly to $0$](tendsto-apply-at-top-zero.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
+- [The reflections $e_k\mapsto e_{n-k}$ of $\ell^2(\mathbb Z)$ tend to $0$ in the weak operator topology](reflections-of-l2-z-tend-weakly-to-zero.md): the $A_n$ are unitary self-adjoint involutions with $A_n\to0$ weakly.
+- [Exact gap pollution for Ritz values of a self-adjoint involution](../../operator-theory/eigenvalue-inequalities/ritz-pollution-for-a-self-adjoint-involution.md): the inverse formula for a self-adjoint involution.
+- [A scalar operator $cI$ is the resolvent at $z$ of a self-adjoint operator exactly when $c\ne0$ and $z+1/c$ is real](../../operator-theory/symmetric-and-closed-unbounded-operators/scalar-resolvents-of-self-adjoint-operators.md): the criterion for a scalar resolvent.
 
 ## Expansion
 
-A good expansion links:
-
-- a page defining the resolvent $(A-zI)^{-1}$ of a self-adjoint operator at a nonreal $z$;
-- a page defining convergence of bounded operators in the weak operator topology;
-- a page for the resolvent of a bounded self-adjoint involution $U$: $(U-zI)^{-1}=(U+zI)/(1-z^2)$ for $z^2\ne1$;
-- a page showing that the reflections $A_n$ tend to $0$ in the weak operator topology, in the spirit of [An orthonormal sequence tends weakly to $0$](tendsto-apply-at-top-zero.md);
-- a page showing that a nonzero scalar operator is not the resolvent of a self-adjoint operator at a nonreal point;
-- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md), for the self-adjointness of $A_n$.
+- Check the setting against Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.6, Lemma 6.37, printed p. 181, and §1.6, the example following (1.49), p. 55.
 
 ## Sources
 
