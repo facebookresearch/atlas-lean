@@ -109,8 +109,8 @@ marginal vector of $e$ is a core allocation of $v$ (its entries add up to $v(N)$
 the players of each coalition $S$ to at least $v(S)$), then $v$ is convex:
 $v(S) + v(T) \le v(S \cup T) + v(S \cap T)$ for all coalitions $S, T \subseteq N$.
 
-Source: Derived here from the repository page [A game whose marginal vectors are all core
-allocations is convex](https://github.com/facebookresearch/atlas-lean/blob/0400680878d0e6a9dc821c54d24b46cc51be8085/graph/roadmap/GameTheory/cooperative-games/shapley-value/convex-of-marginal-vectors-in-core.md). -/
+Source: Derived here from the repository page
+`graph/roadmap/GameTheory/cooperative-games/shapley-value/convex-of-marginal-vectors-in-core.md`. -/
 public theorem isConvex_of_forall_isCoreAllocation_marginalVector {v : CoopGame Player}
     (hcore : ∀ e : Fin (Fintype.card Player) ≃ Player, IsCoreAllocation v (marginalVector v e)) :
     v.IsConvex := by

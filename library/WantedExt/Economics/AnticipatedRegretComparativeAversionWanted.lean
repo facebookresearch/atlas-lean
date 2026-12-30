@@ -67,7 +67,8 @@ Theorem 6; not read; unverified) states that $\succsim_1$ is more regret averse 
 if and only if there is $\alpha > 0$ with $v_2 = \alpha v_1$ and $r_2(A) \le \alpha\, r_1(A)$ for
 every menu $A$.
 
-Source: as stated on the repository page [More regret averse if and only if regret is larger at a common scale](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/Economics/choice-and-utility/menu-preferences-and-temptation/anticipated-regret/more-regret-averse-iff-scaled-regret-dominates.md),
+Source: as stated on the repository page `more-regret-averse-iff-scaled-regret-dominates.md` under
+`graph/roadmap/Economics/choice-and-utility/menu-preferences-and-temptation/anticipated-regret`,
 which credits [T. Sarver, *Anticipating regret: why fewer options may be better* (Section 3.3,
 Definition 4 and Theorem 6, and Appendix C.5)][sarver2008anticipating] (not read; unverified). -/
 public theorem_wanted moreRegretAverse_iff_scaled_regret_dominates

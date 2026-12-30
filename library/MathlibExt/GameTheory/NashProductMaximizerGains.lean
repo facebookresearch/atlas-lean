@@ -43,7 +43,9 @@ $H(s) = (s_1 - d_1)(s_2 - d_2)$ for every point $s$ of the plane. If a point $z 
 $S_d$ satisfies $H(s) \le H(z)$ for every $s \in S_d$, then $z_1 > d_1$ and $z_2 > d_2$. The set
 $S$ need not be compact or convex, and $d$ need not lie in $S$.
 
-Source: Derived here from the [statement that both players gain strictly at a maximizer of the Nash product](https://github.com/facebookresearch/atlas-lean/blob/375620d87b547d005b3c2380b9c382d42b6efbd1/graph/roadmap/GameTheory/cooperative-games/nash-bargaining-solution/maximizers-of-the-nash-product-improve-on-disagreement.md). -/
+Source: Derived here from the repository page
+`maximizers-of-the-nash-product-improve-on-disagreement.md` under
+`graph/roadmap/GameTheory/cooperative-games/nash-bargaining-solution`. -/
 theorem fst_lt_fst_and_snd_lt_snd_of_isMaxOn_of_exists_lt {S : Set (ℝ × ℝ)} {d : ℝ × ℝ}
     (hstrict : ∃ s ∈ S, d.1 < s.1 ∧ d.2 < s.2) {z : ℝ × ℝ}
     (hz : z ∈ {s ∈ S | d.1 ≤ s.1 ∧ d.2 ≤ s.2})

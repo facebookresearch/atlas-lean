@@ -211,7 +211,8 @@ This is `averageWeight_dominated_le_of_swapRegret_le`, whose domination hypothes
 alone.
 
 Source: as stated on the repository page
-[Swap regret bounds the time-averaged weight on ε-strictly dominated actions](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/GameTheory/noncooperative-games/nash-s-theorem/dominance-and-iterated-deletion/swap-regret-bounds-the-time-averaged-weight-on-strictly-dominated-actions.md),
+`swap-regret-bounds-the-time-averaged-weight-on-strictly-dominated-actions.md` under
+`graph/roadmap/GameTheory/noncooperative-games/nash-s-theorem/dominance-and-iterated-deletion`,
 which credits Avrim Blum and Yishay Mansour, "Learning, Regret Minimization, and
 Equilibria", *Algorithmic Game Theory*, Cambridge University Press, 2007 (not read; unverified). -/
 theorem averageWeight_strictlyDominated_le_of_swapRegret_le (G : StrategicGame ι S)
