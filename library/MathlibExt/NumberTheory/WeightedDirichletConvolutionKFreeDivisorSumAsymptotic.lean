@@ -26,6 +26,7 @@ import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Analysis.PSeries
 import Mathlib.Data.Nat.Factorization.PrimePow
 import Mathlib.Data.Nat.Log
+import Mathlib.Data.ZMod.Units
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.NumberTheory.EulerProduct.Basic
@@ -228,6 +229,14 @@ private lemma correction_summable {k : ℕ} (hk : 2 ≤ k) {s : ℝ}
   · rw [ite_eq_right h₁, ite_eq_right h₂, ite_eq_right (not_or_intro h₁ h₂),
       norm_zero, zero_mul, mul_zero]
 
+private lemma one_div_natCast_lt_one {k : ℕ} (hk : 2 ≤ k) : 1 / (k : ℝ) < 1 :=
+  (div_lt_one (by norm_cast; omega)).mpr (by exact_mod_cast hk)
+
+private lemma summable_norm_correction_div {k : ℕ} (hk : 2 ≤ k) :
+    Summable fun n : ℕ => ‖divisorCorrection k n / n‖ :=
+  (correction_summable hk (one_div_natCast_lt_one hk)).congr fun n => by
+    rw [norm_div, Real.norm_of_nonneg (Nat.cast_nonneg n), Real.rpow_neg_one, div_eq_mul_inv]
+
 private noncomputable def leadingCoefficient (k : ℕ) : ℝ :=
   ∏' p : Nat.Primes, (1 - (k + 1) / (p : ℝ) ^ k + k / (p : ℝ) ^ (k + 1))
 
@@ -235,16 +244,11 @@ private lemma correction_dirichlet_at_one {k : ℕ} (hk : 2 ≤ k) :
     (∑' n : ℕ, divisorCorrection k n / n) = leadingCoefficient k := by
   classical
   let f := (divisorCorrection k).pmul (weight (zero_lt_one : (0 : ℝ) < 1))
-  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have hs : 1 / (k : ℝ) < 1 := (div_lt_iff₀ (by linarith)).2 (by linarith)
   have hf (n : ℕ) : f n = divisorCorrection k n / n := by
     change divisorCorrection k n * (n : ℝ) ^ (-(1 : ℝ)) = _
     rw [Real.rpow_neg_one, div_eq_mul_inv]
-  have hsum : Summable (fun n => ‖f n‖) := by
-    refine (correction_summable hk hs).congr fun n => ?_
-    rw [hf, norm_div, Real.norm_of_nonneg (Nat.cast_nonneg n), Real.rpow_neg_one, div_eq_mul_inv]
   have hmult : f.IsMultiplicative := (divisorCorrection_mult hk).pmul (weight_mult zero_lt_one)
-  have heuler := hmult.eulerProduct_tprod hsum
+  have heuler := hmult.eulerProduct_tprod (by simpa only [hf] using summable_norm_correction_div hk)
   rw [← funext hf, ← heuler]
   apply tprod_congr
   intro p
@@ -314,23 +318,12 @@ private lemma divisorError_uniform {s : ℝ} (hs₀ : 0 ≤ s) (hs₁ : s < 1)
       using hB x hx₁ : ‖divisorError x‖ ≤ B * Real.sqrt x).trans
         (hc.trans (le_mul_of_one_le_right hC hr))
   have hf : ⌊x⌋₊ = 0 := Nat.floor_eq_zero.mpr (lt_of_not_ge hx₁)
-  have hl : Real.log x ≤ 0 := Real.log_nonpos hx.le (le_of_not_ge hx₁)
   have hlog : x * |Real.log x| ≤ (1 - s)⁻¹ * x ^ s := by
-    rw [abs_of_nonpos hl]
-    calc
-      _ ≤ x * (x ^ (-(1 - s)) / (1 - s)) := by
-        gcongr
-        exact neg_le.mp (by simpa only [neg_div] using
-          Real.neg_rpow_div_le_log hx.le (sub_pos.mpr hs₁))
-      _ = _ := by
-        have hp : x * x ^ (-(1 - s)) = x ^ s := by
-          conv_lhs => arg 1; rw [← Real.rpow_one x]
-          rw [← Real.rpow_add hx]
-          ring_nf
-        rw [← mul_div_assoc, hp, div_eq_mul_inv, mul_comm]
-  have hxpow : x ≤ x ^ s := by
-    conv_lhs => rw [← Real.rpow_one x]
-    exact Real.rpow_le_rpow_of_exponent_ge hx (le_of_not_ge hx₁) hs₁.le
+    have hl := (Real.abs_log_mul_self_rpow_lt x _ hx (le_of_not_ge hx₁) (sub_pos.mpr hs₁)).le
+    rw [abs_mul, abs_of_nonneg (Real.rpow_nonneg hx.le _), one_div] at hl
+    refine le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_right hl hxs)
+    rw [mul_assoc, ← Real.rpow_add hx, sub_add_cancel, Real.rpow_one, mul_comm]
+  have hxpow : x ≤ x ^ s := Real.self_le_rpow_of_le_one hx.le (le_of_not_ge hx₁) hs₁.le
   simp only [divisorError, divisorTotal, hf, Icc_eq_empty_of_lt Nat.zero_lt_one,
     sum_empty, zero_sub, Real.norm_eq_abs]
   calc
@@ -350,15 +343,8 @@ private noncomputable abbrev logMoment (k n : ℕ) : ℝ :=
 
 private lemma summable_moments {k : ℕ} (hk : 2 ≤ k) :
     Summable (firstMoment k) ∧ Summable (logMoment k) := by
-  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have hk₀ : (0 : ℝ) < k := by linarith
-  have hs : 1 / (k : ℝ) < 1 := (div_lt_iff₀ hk₀).mpr (by linarith)
-  have ha : Summable (firstMoment k) := by
-    apply Summable.of_norm
-    change Summable (fun n : ℕ => ‖divisorCorrection k n / (n : ℝ)‖)
-    refine (correction_summable hk hs).congr fun n => ?_
-    rw [norm_div, Real.norm_of_nonneg (Nat.cast_nonneg n), Real.rpow_neg_one, div_eq_mul_inv]
-  obtain ⟨s, hs₀, hs₁⟩ := exists_between hs
+  have ha : Summable (firstMoment k) := (summable_norm_correction_div hk).of_norm
+  obtain ⟨s, hs₀, hs₁⟩ := exists_between (one_div_natCast_lt_one hk)
   have hl : Summable (fun n : ℕ => firstMoment k n * Real.log n) := by
     apply Summable.of_norm
     let C := (1 - s)⁻¹
@@ -449,6 +435,18 @@ private lemma transfer_divisor_error {k : ℕ} (hk : 2 ≤ k) {s : ℝ}
     _ ≤ ∑' n, (C * x ^ s) * w n := he.tsum_le_tsum hbound (hw.mul_left _)
     _ = _ := by rw [hw.tsum_mul_left]; ring
 
+-- Choose an exponent strictly between `η` and `min 1 (η + ε)`.
+private lemma kFree_error_of_divisorError {k : ℕ} (hk : 2 ≤ k) {η ε : ℝ}
+    (hη : 1 / (k : ℝ) ≤ η) (hη₁ : η < 1) (hε : 0 < ε)
+    (h : ∀ s : ℝ, η < s → divisorError =O[atTop] fun x : ℝ => x ^ s) :
+    (fun x : ℝ => (∑ n ∈ Icc 1 ⌊x⌋₊, (bFreeIndicator (fun _ => k) n : ℝ) * n.divisors.card) -
+        leadingCoefficient k * x * Real.log x - (∑' n, logMoment k n) * x)
+      =O[atTop] fun x => x ^ (η + ε) := by
+  obtain ⟨s, hs, hs'⟩ := exists_between (lt_min hη₁ (lt_add_of_pos_right η hε))
+  simpa only [restrictedCount, pmul_apply, intCoe_apply, natCoe_apply, sigma_zero_apply] using
+    (transfer_divisor_error hk (hη.trans_lt hs) (hs'.trans_le (min_le_left ..)) (h s hs)).trans
+      (rpow_majorant (hs'.le.trans (min_le_right ..)))
+
 private noncomputable abbrev centeredFract (u : ℝ) := Int.fract u - 1 / 2
 
 private lemma abs_centeredFract (u : ℝ) : |centeredFract u| ≤ 1 / 2 := by
@@ -477,53 +475,39 @@ private lemma abs_sum_centeredFract_regular (a : ℝ) {q : ℕ} (hq : 0 < q) :
 private lemma abs_sum_centeredFract_rat (a : ℝ) (r : ℚ) :
     |∑ j ∈ range r.den, centeredFract (a + (j : ℝ) * r)| ≤ 1 / 2 := by
   let q := r.den
-  let t (j : ℕ) : ℤ := (r.num * j) % q
-  let u (j : ℕ) : ℕ := (t j).toNat
-  have hq : (0 : ℤ) < q := Int.natCast_pos.mpr r.pos
-  have ht (j : ℕ) : 0 ≤ t j := Int.emod_nonneg _ hq.ne'
-  have hcast (j : ℕ) : (u j : ℤ) = t j := Int.toNat_of_nonneg (ht j)
-  have hmem : ∀ j : ℕ, u j ∈ range q := fun j =>
-    mem_range.mpr (by exact_mod_cast (show (u j : ℤ) < q by
-      rw [hcast]; exact Int.emod_lt_of_pos _ hq))
-  have hinj : Set.InjOn u (range q : Finset ℕ) := by
-    intro i hi j hj hij
-    have hh : t i = t j := by rw [← hcast, ← hcast, hij]
-    have hh' : r.num * (i : ℤ) ≡ r.num * (j : ℤ) [ZMOD (q : ℤ)] := hh
-    have hc : Int.gcd (q : ℤ) r.num = 1 := by
-      rw [Int.gcd_def, Int.natAbs_natCast, Nat.gcd_comm]
-      exact r.reduced
-    have he := hh'.cancel_left_div_gcd hq
-    rw [hc, Nat.cast_one, Int.ediv_one] at he
-    have hi' : (i : ℤ) < q := by exact_mod_cast mem_range.mp hi
-    have hj' : (j : ℤ) < q := by exact_mod_cast mem_range.mp hj
-    change (i : ℤ) % q = (j : ℤ) % q at he
-    rw [Int.emod_eq_of_lt (by positivity) hi', Int.emod_eq_of_lt (by positivity) hj'] at he
-    exact_mod_cast he
-  have himage : (range q).image u = range q := by
-    apply eq_of_subset_of_card_le (image_subset_iff.mpr fun j _ => hmem j)
-    rw [card_image_of_injOn hinj]
-  have hterm (j : ℕ) : centeredFract (a + (j : ℝ) * r) =
-      centeredFract (a + (u j : ℝ) / q) := by
-    have ht' : ((r.num * (j : ℤ) : ℤ) : ℝ) =
-        ((u j : ℤ) : ℝ) + (q : ℝ) * ((r.num * (j : ℤ) / q : ℤ) : ℝ) := by
-      have hZ : r.num * (j : ℤ) = (u j : ℤ) + q * (r.num * j / q) := by
-        rw [hcast]
-        exact (Int.emod_add_mul_ediv _ _).symm
+  have : NeZero q := ⟨r.pos.ne'⟩
+  let φ (z : ZMod q) := centeredFract (a + (z.val : ℝ) / q)
+  have hterm (j : ℕ) : centeredFract (a + (j : ℝ) * r) = φ (r.num * j) := by
+    have hZ : r.num * (j : ℤ) = ((r.num * j : ZMod q).val : ℤ) + q * (r.num * j / q) := by
+      have hv := ZMod.val_intCast (n := q) (r.num * j)
+      rw [Int.cast_mul, Int.cast_natCast] at hv
+      rw [hv, Int.emod_add_mul_ediv]
+    have hZ' : (r.num : ℝ) * j = (r.num * j : ZMod q).val + q * (r.num * j / q : ℤ) := by
       exact_mod_cast hZ
-    push_cast at ht'
+    refine congrArg (· - 1 / 2) (Int.fract_eq_fract.mpr ⟨r.num * j / q, ?_⟩)
     have hqR : (0 : ℝ) < q := Nat.cast_pos.mpr r.pos
-    have hEq : a + (j : ℝ) * (r : ℝ) = a + (u j : ℝ) / q +
-        ((r.num * (j : ℤ) / q : ℤ) : ℝ) := by
-      rw [Rat.cast_def]
-      change a + (j : ℝ) * ((r.num : ℝ) / q) = _
-      field_simp
-      linarith only [ht']
-    rw [hEq]
-    simp [Int.fract_add_intCast]
+    rw [Rat.cast_def]
+    change a + (j : ℝ) * ((r.num : ℝ) / q) - _ = _
+    field_simp
+    linarith only [hZ']
+  have hsum (g : ZMod q → ℝ) : ∑ j ∈ range q, g j = ∑ z, g z :=
+    sum_nbij' (fun j => (j : ZMod q)) ZMod.val (fun _ _ => mem_univ _)
+      (fun z _ => mem_range.mpr z.val_lt) (fun _ hj => ZMod.val_cast_of_lt (mem_range.mp hj))
+      (fun z _ => ZMod.natCast_zmod_val z) fun _ _ => rfl
+  have hunit : IsUnit (r.num : ZMod q) :=
+    (ZMod.isUnit_intCast_iff_isCoprime _ _).mpr r.isCoprime_num_den.symm
   simp only [hterm]
-  change |∑ j ∈ range q, centeredFract (a + (u j : ℝ) / q)| ≤ 1 / 2
-  rw [← sum_image hinj (f := fun j : ℕ => centeredFract (a + (j : ℝ) / q)), himage]
+  rw [hsum fun z => φ (r.num * z),
+    (IsUnit.isUnit_iff_mulLeft_bijective.mp hunit).sum_comp φ, ← hsum,
+    sum_congr rfl fun j hj => congrArg (fun n : ℕ => centeredFract (a + (n : ℝ) / q))
+      (ZMod.val_cast_of_lt (mem_range.mp hj))]
   exact abs_sum_centeredFract_regular a r.pos
+
+private lemma centeredFract_sub_le {u v : ℝ} (h : u ≤ v) :
+    centeredFract v - centeredFract u ≤ v - u := by
+  have hf : (⌊u⌋ : ℝ) ≤ ⌊v⌋ := by exact_mod_cast Int.floor_mono h
+  simp only [centeredFract, Int.fract]
+  linarith
 
 -- Shift the rational progression both ways to control the jumps of the fractional part.
 private lemma abs_sum_centeredFract_approx {f : ℕ → ℝ} (a : ℝ) (r : ℚ) {δ : ℝ}
@@ -532,17 +516,11 @@ private lemma abs_sum_centeredFract_approx {f : ℕ → ℝ} (a : ℝ) (r : ℚ)
   have hl (j : ℕ) (hj : j ∈ range r.den) :
       centeredFract (a + δ + (j : ℝ) * r) - 2 * δ ≤ centeredFract (f j) := by
     obtain ⟨h₁, h₂⟩ := abs_le.mp (h j (mem_range.mp hj))
-    have hf : (⌊f j⌋ : ℝ) ≤ ⌊a + δ + (j : ℝ) * r⌋ := by
-      exact_mod_cast Int.floor_mono (by linarith : f j ≤ a + δ + (j : ℝ) * r)
-    simp only [centeredFract, Int.fract]
-    linarith
+    linarith [centeredFract_sub_le (by linarith : f j ≤ a + δ + (j : ℝ) * r)]
   have hu (j : ℕ) (hj : j ∈ range r.den) :
       centeredFract (f j) ≤ centeredFract (a - δ + (j : ℝ) * r) + 2 * δ := by
     obtain ⟨h₁, h₂⟩ := abs_le.mp (h j (mem_range.mp hj))
-    have hf : (⌊a - δ + (j : ℝ) * r⌋ : ℝ) ≤ ⌊f j⌋ := by
-      exact_mod_cast Int.floor_mono (by linarith : a - δ + (j : ℝ) * r ≤ f j)
-    simp only [centeredFract, Int.fract]
-    linarith
+    linarith [centeredFract_sub_le (by linarith : a - δ + (j : ℝ) * r ≤ f j)]
   have hL := sum_le_sum hl
   have hU := sum_le_sum hu
   rw [sum_sub_distrib, sum_const, card_range, nsmul_eq_mul] at hL
@@ -550,6 +528,11 @@ private lemma abs_sum_centeredFract_approx {f : ℕ → ℝ} (a : ℝ) (r : ℚ)
   have h₁ := (abs_le.mp (abs_sum_centeredFract_rat (a + δ) r)).1
   have h₂ := (abs_le.mp (abs_sum_centeredFract_rat (a - δ) r)).2
   exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+private lemma abs_sum_le_half_card (s : Finset ℕ) {v : ℕ → ℝ} (hv : ∀ n, |v n| ≤ 1 / 2) :
+    |∑ n ∈ s, v n| ≤ s.card / 2 :=
+  (abs_sum_le_sum_abs v s).trans ((sum_le_card_nsmul s _ _ fun n _ => hv n).trans_eq
+    (by rw [nsmul_eq_mul, mul_one_div]))
 
 private lemma bounded_blocks (v : ℕ → ℝ) (q : ℕ → ℕ) (Q a b : ℕ) (hab : a ≤ b)
     (hq : ∀ n ∈ Ico a b, 0 < q n ∧ q n ≤ Q)
@@ -594,14 +577,10 @@ private lemma bounded_blocks (v : ℕ → ℝ) (q : ℕ → ℕ) (Q a b : ℕ) (
         · have hqa := (hq a (mem_Ico.mpr ⟨le_rfl, ha⟩)).2
           omega
         · omega
-      simp only [card_empty, Nat.cast_zero, mul_zero, zero_add]
-      calc
-        _ ≤ ∑ n ∈ Ico a b, |v n| := abs_sum_le_sum_abs _ _
-        _ ≤ ∑ _ ∈ Ico a b, (1 / 2 : ℝ) := sum_le_sum fun n _ => hv n
-        _ ≤ _ := by
-          simp only [sum_const, Nat.card_Ico, nsmul_eq_mul]
-          have hr : ((b - a : ℕ) : ℝ) ≤ Q := by exact_mod_cast hlen
-          linarith
+      have hr : ((b - a : ℕ) : ℝ) ≤ Q := by exact_mod_cast hlen
+      refine (abs_sum_le_half_card _ hv).trans ?_
+      simp only [card_empty, Nat.cast_zero, mul_zero, zero_add, Nat.card_Ico]
+      linarith
 
 private lemma spaced_card_le {q : ℕ} (hq : 0 < q) (S : Finset ℕ) (D : ℝ) (hD : 0 ≤ D)
     (hsep : ∀ i ∈ S, ∀ j ∈ S, i < j → i + q ≤ j)
@@ -611,63 +590,37 @@ private lemma spaced_card_le {q : ℕ} (hq : 0 < q) (S : Finset ℕ) (D : ℝ) (
   · simp only [card_empty, Nat.cast_zero]
     positivity
   let a := S.min' hS
-  let b := S.max' hS
-  have ha := min'_mem S hS
-  have hb := max'_mem S hS
-  have hsub : S.image (fun n => n / q) ⊆ Icc (a / q) (b / q) := by
-    intro z hz
-    obtain ⟨n, hn, rfl⟩ := mem_image.mp hz
-    exact mem_Icc.mpr ⟨Nat.div_le_div_right (min'_le _ _ hn),
-      Nat.div_le_div_right (le_max' _ _ hn)⟩
-  have hinj : Set.InjOn (fun n : ℕ => n / q) (S : Set ℕ) := by
-    intro i hi j hj he
-    have hlt (i j : ℕ) (hi : i ∈ S) (hj : j ∈ S) (hij : i < j) : i / q < j / q := by
-      have hp := Nat.div_le_div_right (c := q) (hsep i hi j hj hij)
-      rw [Nat.add_div_right _ hq] at hp
-      omega
-    exact le_antisymm (le_of_not_gt fun h => (hlt j i hj hi h).ne he.symm)
-      (le_of_not_gt fun h => (hlt i j hi hj h).ne he)
-  have hcard₀ := card_le_card hsub
-  rw [card_image_of_injOn hinj, Nat.card_Icc] at hcard₀
-  have hab : a ≤ b := min'_le S b hb
-  have hdiv : a / q ≤ b / q := Nat.div_le_div_right hab
-  have hcard : (S.card : ℝ) + ((a / q : ℕ) : ℝ) ≤ ((b / q : ℕ) : ℝ) + 1 := by
-    exact_mod_cast (Nat.le_sub_iff_add_le (by omega : a / q ≤ b / q + 1)).mp hcard₀
-  have h₁ : ((b / q : ℕ) : ℝ) ≤ (b : ℝ) / q := Nat.cast_div_le
-  have h₂ : (a : ℝ) / q < ((a / q : ℕ) : ℝ) + 1 := by
-    simpa only [Nat.floor_div_eq_div] using Nat.lt_floor_add_one ((a : ℝ) / q)
-  have hq' : (0 : ℝ) < q := by exact_mod_cast hq
-  have h₃ : (b : ℝ) / q - (a : ℝ) / q ≤ D / q := by
-    rw [← sub_div]
-    exact div_le_div_of_nonneg_right (hdiam a ha b hb hab) hq'.le
-  linarith
+  have hcard : S.card ≤ (range (⌊D / q⌋₊ + 1)).card := by
+    apply card_le_card_of_injOn (fun n => (n - a) / q)
+    · intro n hn
+      have han : a ≤ n := min'_le S n hn
+      have h := hdiam a (min'_mem S hS) n hn han
+      rw [← Nat.cast_sub han] at h
+      exact mem_coe.mpr (mem_range_succ_iff.mpr
+        (Nat.le_floor (Nat.cast_div_le.trans (by gcongr))))
+    · refine StrictMonoOn.injOn fun i hi j hj hij => ?_
+      have hai : a ≤ i := min'_le S i hi
+      have hij' := hsep i hi j hj hij
+      have hp := Nat.div_le_div_right (c := q) (by omega : i - a + q ≤ j - a)
+      rwa [Nat.add_div_right _ hq] at hp
+  rw [card_range] at hcard
+  have hcard' : (S.card : ℝ) ≤ ⌊D / q⌋₊ + 1 := by exact_mod_cast hcard
+  linarith [Nat.floor_le (by positivity : 0 ≤ D / q)]
 
 private lemma count_rationals {s : Finset ℚ} {d : ℕ} {L : ℝ} (hL : 0 ≤ L)
     (h : ∀ r ∈ s, r.den = d ∧ -(d : ℝ) * L - 1 ≤ r.num ∧ (r.num : ℝ) ≤ 1) :
     (s.card : ℝ) ≤ d * L + 3 := by
-  have hsub : s.image Rat.num ⊆ Icc ⌈-(d : ℝ) * L - 1⌉ (1 : ℤ) := by
-    intro m hm
-    obtain ⟨r, hr, rfl⟩ := mem_image.mp hm
-    exact mem_Icc.mpr ⟨Int.ceil_le.mpr (h r hr).2.1, by exact_mod_cast (h r hr).2.2⟩
-  have hinj : Set.InjOn Rat.num (s : Set ℚ) := by
-    intro r hr t ht he
-    exact Rat.ext he ((h r hr).1.trans (h t ht).1.symm)
-  have hcard := card_le_card hsub
-  rw [card_image_of_injOn hinj] at hcard
-  have hceil : ⌈-(d : ℝ) * L - 1⌉ ≤ (2 : ℤ) :=
-    Int.ceil_le.mpr (by
-      rw [neg_mul, Int.cast_ofNat]
-      linarith only [mul_nonneg (Nat.cast_nonneg (α := ℝ) d) hL])
-  have hI : ((Icc ⌈-(d : ℝ) * L - 1⌉ (1 : ℤ)).card : ℝ) =
-      2 - (⌈-(d : ℝ) * L - 1⌉ : ℝ) := by
-    let z : ℤ := ⌈-(d : ℝ) * L - 1⌉
-    change ((Icc z (1 : ℤ)).card : ℝ) = 2 - (z : ℝ)
-    have he : ((Icc z (1 : ℤ)).card : ℤ) = 2 - z := Int.card_Icc_of_le z 1 hceil
-    exact_mod_cast he
-  have hleft := Int.le_ceil (-(d : ℝ) * L - 1)
-  have hcard' : (s.card : ℝ) ≤ ((Icc ⌈-(d : ℝ) * L - 1⌉ (1 : ℤ)).card : ℝ) := by
-    exact_mod_cast hcard
-  linarith
+  let z := ⌈-(d : ℝ) * L - 1⌉
+  have hcard : s.card ≤ (Icc z (1 : ℤ)).card := card_le_card_of_injOn Rat.num
+    (fun r hr => mem_coe.mpr (mem_Icc.mpr
+      ⟨Int.ceil_le.mpr (h r hr).2.1, by exact_mod_cast (h r hr).2.2⟩))
+    fun r hr t ht he => Rat.ext he ((h r hr).1.trans (h t ht).1.symm)
+  have hz : z ≤ 1 + 1 := Int.ceil_le.mpr (by
+    push_cast
+    linarith only [mul_nonneg (Nat.cast_nonneg (α := ℝ) d) hL])
+  have hI := Int.card_Icc_of_le z 1 hz
+  have hcard' : (s.card : ℝ) ≤ 2 - z := by exact_mod_cast (by omega : (s.card : ℤ) ≤ 2 - z)
+  linarith [Int.le_ceil (-(d : ℝ) * L - 1)]
 
 private lemma reciprocal_slope_separation {x : ℝ} (hx : 0 ≤ x) {N i j : ℕ}
     (hN : 0 < N) (hi : N ≤ i) (hij : i ≤ j) (hj : j ≤ 2 * N) :
@@ -983,14 +936,10 @@ private lemma reciprocal_fract_bound {x : ℝ} (hx : 1 ≤ x) (B : ℕ)
     induction j generalizing B with
     | zero =>
       simp only [pow_zero, mul_one] at h
-      calc
-        _ ≤ ∑ n ∈ Icc 1 B, |centeredFract (x / (n : ℝ))| := abs_sum_le_sum_abs _ _
-        _ ≤ ∑ _ ∈ Icc 1 B, (1 / 2 : ℝ) := sum_le_sum fun n _ => abs_centeredFract _
-        _ ≤ _ := by
-          simp only [sum_const, Nat.card_Icc, add_tsub_cancel_right, nsmul_eq_mul,
-            Nat.cast_zero, mul_zero, add_zero]
-          have hh : (B : ℝ) ≤ H := by exact_mod_cast h.le
-          linarith
+      have hh : (B : ℝ) ≤ H := by exact_mod_cast h.le
+      refine (abs_sum_le_half_card _ fun n => abs_centeredFract _).trans ?_
+      simp only [Nat.card_Icc, add_tsub_cancel_right, Nat.cast_zero, mul_zero, add_zero]
+      linarith
     | succ j ih =>
       let N := H * 2 ^ j
       by_cases hBN : B < N
@@ -1069,35 +1018,28 @@ private lemma divisorTotal_hyperbola (x : ℝ) (B : ℕ)
       · exact fun h => ⟨h.1.1, h.2⟩
       · exact fun h => ⟨⟨h.1, (Nat.le_mul_of_pos_left j hi).trans h.2⟩, h.2⟩
     simp only [c, ← card_filter, he, Nat.card_Icc, Nat.add_sub_cancel]
-  have hLL (i : ℕ) (hi : i ∈ L) : ∑ j ∈ L, c i j = 0 := by
-    refine sum_eq_zero fun j hj => ite_eq_right (not_le.mpr ?_)
-    exact hN.trans_le (Nat.mul_le_mul (mem_Ioc.mp hi).1 (mem_Ioc.mp hj).1)
-  have hAA (i : ℕ) (hi : i ∈ A) : ∑ j ∈ A, c i j = B := by
-    have h (j : ℕ) (hj : j ∈ A) : c i j = 1 :=
-      ite_eq_left ((Nat.mul_le_mul (mem_Icc.mp hi).2 (mem_Icc.mp hj).2).trans hB)
-    simp [sum_congr rfl h, A]
-  have hcross : ∑ i ∈ L, ∑ j ∈ A, c i j = ∑ j ∈ A, ∑ i ∈ L, c j i := by
+  have hrows {s : Finset ℕ} (hs : s ⊆ T) :
+      ∑ i ∈ s, N / i = ∑ i ∈ s, ∑ j ∈ A, c i j + ∑ i ∈ s, ∑ j ∈ L, c i j := by
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun i hi => ?_
+    rw [← hrow i (mem_Icc.mp (hs hi)).1, hsplit, sum_union hd]
+  have hLL : ∑ i ∈ L, ∑ j ∈ L, c i j = 0 :=
+    sum_eq_zero fun i hi => sum_eq_zero fun j hj => ite_eq_right (not_le.mpr
+      (hN.trans_le (Nat.mul_le_mul (mem_Ioc.mp hi).1 (mem_Ioc.mp hj).1)))
+  have hAA : ∑ i ∈ A, ∑ j ∈ A, c i j = B * B := by
+    rw [sum_congr rfl fun i hi => sum_congr rfl fun j hj => ite_eq_left
+      ((Nat.mul_le_mul (mem_Icc.mp hi).2 (mem_Icc.mp hj).2).trans hB)]
+    simp
+  have hcross : ∑ i ∈ L, ∑ j ∈ A, c i j = ∑ i ∈ A, ∑ j ∈ L, c i j := by
     rw [sum_comm]
     simp only [c, mul_comm]
-  have hshort : ∑ i ∈ A, N / i = B * B + ∑ i ∈ A, ∑ j ∈ L, c i j := by
-    calc
-      _ = ∑ i ∈ A, ∑ j ∈ T, c i j :=
-        sum_congr rfl fun i hi => (hrow i (mem_Icc.mp hi).1).symm
-      _ = _ := by
-        rw [hsplit]
-        simp_rw [sum_union hd, sum_add_distrib]
-        rw [sum_congr rfl hAA]
-        simp [A]
-  have hlarge : ∑ i ∈ L, N / i = ∑ j ∈ A, ∑ i ∈ L, c j i := by
-    rw [← hcross]
-    refine sum_congr rfl fun i hi => ?_
-    rw [← hrow i (Nat.zero_le B |>.trans_lt (mem_Ioc.mp hi).1), hsplit, sum_union hd, hLL i hi,
-      add_zero]
   have htot : ∑ i ∈ T, i.divisors.card = ∑ i ∈ T, N / i := by
     have ht : T = Ioc 0 N := Icc_add_one_left_eq_Ioc 0 N
     simpa only [ht, sigma_zero_apply] using sum_Ioc_sigma0_eq_sum_div N
   have he : (∑ i ∈ T, i.divisors.card) + B * B = 2 * ∑ i ∈ A, N / i := by
-    rw [htot, hsplit, sum_union hd, hlarge]
+    have hA := hrows (hsplit ▸ subset_union_left : A ⊆ T)
+    have hL := hrows (hsplit ▸ subset_union_right : L ⊆ T)
+    rw [htot, hsplit, sum_union hd]
     omega
   simp only [divisorTotal, Nat.floor_div_natCast, pow_two]
   exact_mod_cast he
@@ -1250,46 +1192,18 @@ public theorem kFree_divisor_sum_asymptotic {k : ℕ} (hk : 2 ≤ k) :
           ((fun x : ℝ => (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n.divisors.card : ℝ)) - x * Real.log x -
               (2 * Real.eulerMascheroniConstant - 1) * x) =O[atTop] fun x => x ^ η) →
             ∀ ε : ℝ, 0 < ε → err =O[atTop] fun x => x ^ (η + ε)) := by
-  refine ⟨∑' n, logMoment k n, ?_⟩
-  let E (x : ℝ) := (∑ n ∈ Icc 1 ⌊x⌋₊, restrictedCount k n) -
-    leadingCoefficient k * x * Real.log x - (∑' n, logMoment k n) * x
-  have hE (s : ℝ) (hs : 1 / (k : ℝ) < s) (hs₁ : s < 1)
-      (h : divisorError =O[atTop] fun x : ℝ => x ^ s) :
-      E =O[atTop] fun x : ℝ => x ^ s := transfer_divisor_error hk hs hs₁ h
-  have hrewrite (s : ℝ) (h : E =O[atTop] fun x : ℝ => x ^ s) :
-      (fun x : ℝ =>
-        (∑ n ∈ Icc 1 ⌊x⌋₊, (bFreeIndicator (fun _ => k) n : ℝ) * n.divisors.card) -
-          leadingCoefficient k * x * Real.log x - (∑' n, logMoment k n) * x)
-        =O[atTop] fun x : ℝ => x ^ s := by
-    simpa only [E, restrictedCount, pmul_apply, intCoe_apply, natCoe_apply, sigma_zero_apply]
-      using h
-  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have hhalf : 1 / (k : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hk'
-  have huncond (ε : ℝ) (hε : 0 < ε) : E =O[atTop] fun x : ℝ => x ^ (1 / 2 + ε) := by
-    obtain ⟨s, hs, hs'⟩ : ∃ s : ℝ, 1 / 2 < s ∧ s < min 1 (1 / 2 + ε) :=
-      exists_between (lt_min (by norm_num) (by linarith))
-    exact (hE s (hhalf.trans_lt hs) (lt_of_lt_of_le hs' (min_le_left ..))
-      (divisorError_half.trans (rpow_majorant hs.le))).trans
-        (rpow_majorant (hs'.le.trans (min_le_right ..)))
-  constructor
-  · intro hk₃ ε hε
+  have hhalf : 1 / (k : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le two_pos (by exact_mod_cast hk)
+  refine ⟨∑' n, logMoment k n, fun hk₃ ε hε => ?_, fun hk₄ η hη₄ h ε hε => ?_⟩
+  · refine kFree_error_of_divisorError hk le_rfl (hhalf.trans_lt (by norm_num)) hε fun s hs => ?_
     have hthird : 1 / (3 : ℝ) ≤ 1 / (k : ℝ) :=
-      one_div_le_one_div_of_le (by linarith) (by exact_mod_cast hk₃)
-    obtain ⟨s, hs, hs'⟩ : ∃ s : ℝ, 1 / (k : ℝ) < s ∧ s < min 1 (1 / (k : ℝ) + ε) :=
-      exists_between (lt_min (by linarith) (by linarith))
-    exact hrewrite _ ((hE s hs (hs'.trans_le (min_le_left ..))
-      (divisorError_third (hthird.trans_lt hs))).trans
-      (rpow_majorant (hs'.le.trans (min_le_right ..))))
-  intro hk₄ η hη₄ h ε hε
-  apply hrewrite
-  have hη : 1 / (k : ℝ) ≤ η :=
-    (one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 4) (by exact_mod_cast hk₄)).trans hη₄
+      one_div_le_one_div_of_le (by positivity) (by exact_mod_cast hk₃)
+    exact divisorError_third (hthird.trans_lt hs)
   by_cases hη₁ : η < 1
-  · obtain ⟨s, hs, hs'⟩ : ∃ s : ℝ, η < s ∧ s < min 1 (η + ε) :=
-      exists_between (lt_min hη₁ (by linarith))
-    exact (hE s (hη.trans_lt hs) (lt_of_lt_of_le hs' (min_le_left ..))
-      (h.trans (rpow_majorant hs.le))).trans
-        (rpow_majorant (hs'.le.trans (min_le_right ..)))
-  · exact (huncond ε hε).trans (rpow_majorant (by linarith [le_of_not_gt hη₁]))
+  · have hη : 1 / (k : ℝ) ≤ η :=
+      (one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 4) (by exact_mod_cast hk₄)).trans hη₄
+    exact kFree_error_of_divisorError hk hη hη₁ hε fun s hs => h.trans (rpow_majorant hs.le)
+  · exact (kFree_error_of_divisorError hk hhalf (by norm_num) hε fun s hs =>
+      divisorError_half.trans (rpow_majorant hs.le)).trans
+        (rpow_majorant (by linarith [le_of_not_gt hη₁]))
 
 end MetaMathlibExt
