@@ -25,16 +25,21 @@ import Mathlib.Tactic
 /-!
 # Logarithmic differentials of line bundles and degrees on curves
 
-Let `X` be an integral smooth scheme over a field `k`, with function field `K`. Rational functions
-that express local generators of a line bundle on `X` in terms of one of them have logarithmic
-differentials in `Ω[K⁄k]` that are locally constant modulo regular differentials. A linear relation
-over `k` between these families, for several line bundles, modulo the constant families holds in `k`
-between the degrees of the pullbacks of the line bundles to any integral proper curve over `X`.
+Let `X` be an integral scheme, locally of finite presentation over a field `k`, with function field
+`K`. Rational functions that express local generators of a line bundle on `X` in terms of one of
+them have logarithmic differentials in `Ω[K⁄k]` that are locally constant modulo regular
+differentials. A linear relation over `k` between these families, for several line bundles, modulo
+the constant families holds in `k` between the degrees of the pullbacks of the line bundles to any
+integral proper curve over `X` whose generic point maps into the smooth locus of `X` over `k`, hence
+to every integral proper curve over `X` when `X` is smooth over `k`.
 
 ## Main results
 
-* `MathlibExt.AlgebraicGeometry.exists_isLocallyConstantModRegular_lineBundle`: the existence of
-  families of differentials with these two properties.
+* `MathlibExt.AlgebraicGeometry.exists_isLocallyConstantModRegular_lineBundle_of_mem_smoothLocus`:
+  the existence of families of differentials with these two properties, for the curves whose
+  generic point maps into the smooth locus.
+* `MathlibExt.AlgebraicGeometry.exists_isLocallyConstantModRegular_lineBundle`: the same for a
+  smooth `X` and every integral proper curve.
 -/
 
 open CategoryTheory AlgebraicGeometry TopologicalSpace KaehlerDifferential Module Opposite
@@ -437,13 +442,12 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} [IsIntegral X] [Algebra k X.fun
   (hf : ∀ c : k, algebraMap k X.functionField c = X.germToFunctionField ⊤ (globalScalarMap f c))
 
 omit [IsIntegral X] [Algebra k X.functionField] in
-/-- The stalks of a smooth scheme over a field are formally smooth. -/
-theorem formallySmooth_stalk [Smooth f] (x : X) :
+/-- The stalk at a point in the smooth locus over a field is formally smooth. -/
+theorem formallySmooth_stalk [LocallyOfFinitePresentation f] (x : X) (hx : x ∈ f.smoothLocus) :
     letI := stalkAlgebra f x
     Algebra.FormallySmooth k (X.presheaf.stalk x) := by
   let := stalkAlgebra f x
-  have h1 : (f.stalkMap x).hom.FormallySmooth :=
-    f.mem_smoothLocus.mp (by rw [f.smoothLocus_eq_top]; trivial)
+  have h1 : (f.stalkMap x).hom.FormallySmooth := f.mem_smoothLocus.mp hx
   let ψ : k →+* (Spec (.of k)).presheaf.stalk (f x) :=
     ((Spec (.of k)).presheaf.germ ⊤ (f x) trivial).hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom
   have h2 : ψ.FormallySmooth := by
@@ -459,13 +463,13 @@ theorem formallySmooth_stalk [Smooth f] (x : X) :
   rw [← h3] at h4
   exact RingHom.formallySmooth_algebraMap.mp h4
 
-/-- The differentials of the local ring at a point of an integral smooth scheme over a field embed
-in those of the function field. -/
-theorem injective_mapForms_stalk [Smooth f] (x : X) :
+/-- At a point in the smooth locus of an integral scheme over a field, the differentials of the
+local ring embed in those of the function field. -/
+theorem injective_mapForms_stalk [LocallyOfFinitePresentation f] (x : X) (hx : x ∈ f.smoothLocus) :
     letI := stalkAlgebra f x
     Function.Injective (mapForms (stalkToFunctionField hf x)) := by
   let := stalkAlgebra f x
-  have := formallySmooth_stalk (f := f) x
+  have := formallySmooth_stalk (f := f) x hx
   exact injective_mapForms_of_formallySmooth (stalkToFunctionField hf x)
     (inferInstanceAs (IsFractionRing (X.presheaf.stalk x) X.functionField))
 
@@ -476,6 +480,28 @@ section Main
 variable {k : Type u} [Field k] {X : Scheme.{u}} [IsIntegral X] [Algebra k X.functionField]
   {f : X ⟶ Spec (.of k)}
   (hf : ∀ c : k, algebraMap k X.functionField c = X.germToFunctionField ⊤ (globalScalarMap f c))
+
+/-- Let `X` be an integral scheme, locally of finite presentation over a field `k`, with function
+field `K`. To every line bundle `L` on `X` one can attach a family `p L` of differentials of `K`
+over `k`, indexed by the points of `X` and locally constant modulo regular differentials, with the
+following property. If a combination of the families `p (L j)` with coefficients `c j` in `k` is
+constant modulo the differentials regular at each point of `X`, then, for every morphism `γ` to `X`
+from an integral proper curve over `k` whose generic point maps into the smooth locus of `X` over
+`k`, the same combination of the degrees of the pullbacks of the `L j` along `γ` is zero in `k`. -/
+public theorem exists_isLocallyConstantModRegular_lineBundle_of_mem_smoothLocus
+    [LocallyOfFinitePresentation f] :
+    ∃ p : LineBundle X → X → Ω[X.functionField⁄k],
+      (∀ L, IsLocallyConstantModRegular hf (p L)) ∧
+      ∀ {n : ℕ} (c : Fin n → k) (L : Fin n → LineBundle X) (w : Ω[X.functionField⁄k]),
+        (∀ x, ∑ j, c j • p (L j) x - w ∈ regularForms (localRings hf x)) →
+        ∀ {S : Scheme.{u}} [IsIntegral S] (γ : S ⟶ X) [IsProperCurve (γ ≫ f)],
+          γ (genericPoint S) ∈ f.smoothLocus →
+          ∑ j, c j * (degree (γ ≫ f) ((Scheme.Modules.pullback γ).obj (L j).val)
+            ((L j).2.pullback γ) : k) = 0 := by
+  let G : ∀ L : LineBundle X, LocalGenerators L.val := fun L ↦ (nonempty_localGenerators L.2).some
+  exact ⟨fun L x ↦ dlog k ((G L).ratio x), fun L ↦ (G L).isLocallyConstantModRegular hf,
+    fun c L w hw S _ γ _ hγ ↦ sum_mul_degree_pullback_eq_zero hf Finset.univ c (fun j ↦ (L j).2)
+      (fun j ↦ G (L j)) hw (injective_mapForms_stalk hf _ hγ)⟩
 
 /-- Let `X` be an integral smooth scheme over a field `k`, with function field `K`. To every line
 bundle `L` on `X` one can attach a family `p L` of differentials of `K` over `k`, indexed by the
@@ -492,10 +518,8 @@ public theorem exists_isLocallyConstantModRegular_lineBundle [Smooth f] :
         ∀ {S : Scheme.{u}} [IsIntegral S] (γ : S ⟶ X) [IsProperCurve (γ ≫ f)],
           ∑ j, c j * (degree (γ ≫ f) ((Scheme.Modules.pullback γ).obj (L j).val)
             ((L j).2.pullback γ) : k) = 0 := by
-  let G : ∀ L : LineBundle X, LocalGenerators L.val := fun L ↦ (nonempty_localGenerators L.2).some
-  exact ⟨fun L x ↦ dlog k ((G L).ratio x), fun L ↦ (G L).isLocallyConstantModRegular hf,
-    fun c L w hw S _ γ _ ↦ sum_mul_degree_pullback_eq_zero hf Finset.univ c (fun j ↦ (L j).2)
-      (fun j ↦ G (L j)) hw (injective_mapForms_stalk hf _)⟩
+  obtain ⟨p, hp, hdeg⟩ := exists_isLocallyConstantModRegular_lineBundle_of_mem_smoothLocus hf
+  exact ⟨p, hp, fun c L w hw S _ γ _ ↦ hdeg c L w hw γ (by rw [f.smoothLocus_eq_top]; trivial)⟩
 
 end Main
 
