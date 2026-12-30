@@ -38,6 +38,7 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 - [Initial-label map for the inviscid Burgers equation](initial-label-map-for-inviscid-burgers.md)
 - [Reconstruction along classical Burgers characteristics](reconstruction-along-classical-burgers-characteristics.md)
 - [Decreasing initial velocities obstruct global classical Burgers flow](negative-slope-obstruction-to-global-classical-burgers-flow.md)
+- [First breaking time of C¹ periodic Burgers data](first-breaking-time-of-periodic-burgers-data.md)
 - [Initial slopes from probed Burgers breaking times](initial-slopes-from-probed-burgers-breaking-times.md)
 
 ## Related topics
