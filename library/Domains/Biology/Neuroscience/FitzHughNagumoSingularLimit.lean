@@ -245,6 +245,10 @@ def eqX (p : ℝ) : ℝ := gIso.symm p
 
 @[simp] lemma g_eqX (p : ℝ) : g (eqX p) = p := gIso.apply_symm_apply p
 
+/-- At the equilibrium for `p`, the cubic takes the value `eqX p - p`. -/
+private lemma f_eqX (p : ℝ) : f (eqX p) = eqX p - p := by
+  simpa only [g, sub_sub_cancel] using congrArg (eqX p - ·) (g_eqX p)
+
 @[simp] lemma eqX_g (x : ℝ) : eqX (g x) = x := gIso.symm_apply_apply x
 
 lemma continuous_eqX : Continuous eqX := gIso.symm.continuous
@@ -658,18 +662,19 @@ lemma neg_f_add_eq {p y a m b : ℝ} (h1 : a + m + b = 11 / 10)
   simp only [f]
   linear_combination X ^ 2 * h1 - X * h2 + h3
 
-lemma exists_front {s p y a m b : ℝ} (hab : a < b) (h1 : a + m + b = 11 / 10)
+/-- If `a, m, b` have sum `11/10`, pairwise product sum `1/10` and product `p - y`,
+then `κ² = 1/10`, `κ (b - a) > 0` and `s = 5 κ (a + b - 2 m)` give a heteroclinic orbit
+from `(a, 0)` to `(b, 0)` in the fast subsystem. -/
+private lemma exists_sigmoid_orbit {s p y a m b κ : ℝ} (hκ2 : κ ^ 2 = 1 / 10)
+    (hr : 0 < κ * (b - a)) (h1 : a + m + b = 11 / 10)
     (h2 : a * m + a * b + m * b = 1 / 10) (h3 : y - p = -(a * m * b))
-    (hs : s = √10 / 2 * (a + b - 2 * m)) :
+    (hs : s = 5 * κ * (a + b - 2 * m)) :
     ∃ γ, IsHeteroclinic s p y (a, 0) (b, 0) γ := by
-  set κ := √10 / 10 with hκ_def
-  have hκ2 : κ ^ 2 = 1 / 10 := sqrt10_div_sq
-  have hκ : 0 < κ := by positivity
-  have hs' : s = 5 * κ * (a + b - 2 * m) := by rw [hs, hκ_def]; ring
   set r := κ * (b - a) with hr_def
-  have hr : 0 < r := mul_pos hκ (by linarith)
   set σ : ℝ → ℝ := fun t => Real.sigmoid (r * t) with hσ_def
-  refine ⟨fun t => (a + (b - a) * σ t, κ * (b - a) ^ 2 * (σ t * (1 - σ t))), ?_, ?_, ?_⟩
+  let profile := fun x : ℝ => (a + (b - a) * x, κ * (b - a) ^ 2 * (x * (1 - x)))
+  have hprofile : Continuous profile := by unfold profile; fun_prop
+  refine ⟨profile ∘ σ, ?_, ?_, ?_⟩
   · intro t
     have hσt : HasDerivAt σ (r * σ t * (1 - σ t)) t :=
       ((Real.hasDerivAt_sigmoid (r * t)).comp t ((hasDerivAt_id' t).const_mul r)).congr_deriv
@@ -685,66 +690,34 @@ lemma exists_front {s p y a m b : ℝ} (hab : a < b) (h1 : a + m + b = 11 / 10)
     refine HasDerivAt.congr_deriv (hX.prodMk hY) ?_
     have hc := neg_f_add_eq h1 h2 h3 (a + (b - a) * σ t)
     rw [Prod.ext_iff]
-    simp only [fastField]
+    simp only [fastField, Function.comp_apply, profile]
     constructor
     · rw [hr_def]; ring
-    · rw [hs', hr_def]
+    · rw [hs, hr_def]
       linear_combination (-1 / 5 : ℝ) * hc +
         (b - a) ^ 2 * σ t * (1 - σ t) * ((b - a) * (1 - 2 * σ t) - (a + b - 2 * m)) * hκ2
   · have hσ0 : Tendsto σ atBot (𝓝 0) :=
       Real.tendsto_sigmoid_atBot.comp (tendsto_id.const_mul_atBot hr)
-    have := ((tendsto_const_nhds (x := a)).add (hσ0.const_mul (b - a))).prodMk_nhds
-      ((hσ0.mul ((tendsto_const_nhds (x := (1 : ℝ))).sub hσ0)).const_mul (κ * (b - a) ^ 2))
-    simpa using this
+    simpa [profile] using hprofile.tendsto 0 |>.comp hσ0
   · have hσ1 : Tendsto σ atTop (𝓝 1) :=
       Real.tendsto_sigmoid_atTop.comp (tendsto_id.const_mul_atTop hr)
-    have := ((tendsto_const_nhds (x := a)).add (hσ1.const_mul (b - a))).prodMk_nhds
-      ((hσ1.mul ((tendsto_const_nhds (x := (1 : ℝ))).sub hσ1)).const_mul (κ * (b - a) ^ 2))
-    simpa using this
+    simpa [profile] using hprofile.tendsto 1 |>.comp hσ1
+
+lemma exists_front {s p y a m b : ℝ} (hab : a < b) (h1 : a + m + b = 11 / 10)
+    (h2 : a * m + a * b + m * b = 1 / 10) (h3 : y - p = -(a * m * b))
+    (hs : s = √10 / 2 * (a + b - 2 * m)) :
+    ∃ γ, IsHeteroclinic s p y (a, 0) (b, 0) γ := by
+  exact exists_sigmoid_orbit sqrt10_div_sq (mul_pos (by positivity) (sub_pos.mpr hab))
+    h1 h2 h3 (by rw [hs]; ring)
 
 lemma exists_back {s p y a m b : ℝ} (hab : a < b) (h1 : a + m + b = 11 / 10)
     (h2 : a * m + a * b + m * b = 1 / 10) (h3 : y - p = -(a * m * b))
     (hs : s = √10 / 2 * (2 * m - a - b)) :
     ∃ γ, IsHeteroclinic s p y (b, 0) (a, 0) γ := by
-  set κ := √10 / 10 with hκ_def
-  have hκ2 : κ ^ 2 = 1 / 10 := sqrt10_div_sq
-  have hκ : 0 < κ := by positivity
-  have hs' : s = 5 * κ * (2 * m - a - b) := by rw [hs, hκ_def]; ring
-  set r := κ * (b - a) with hr_def
-  have hr : 0 < r := mul_pos hκ (by linarith)
-  set σ : ℝ → ℝ := fun t => Real.sigmoid (r * t) with hσ_def
-  refine ⟨fun t => (b - (b - a) * σ t, -(κ * (b - a) ^ 2 * (σ t * (1 - σ t)))), ?_, ?_, ?_⟩
-  · intro t
-    have hσt : HasDerivAt σ (r * σ t * (1 - σ t)) t :=
-      ((Real.hasDerivAt_sigmoid (r * t)).comp t ((hasDerivAt_id' t).const_mul r)).congr_deriv
-        (by simp only [hσ_def]; ring)
-    have hX : HasDerivAt (fun t => b - (b - a) * σ t) (0 - (b - a) * (r * σ t * (1 - σ t))) t :=
-      (hasDerivAt_const t b).sub (hσt.const_mul (b - a))
-    have h1σ : HasDerivAt (fun t => 1 - σ t) (0 - r * σ t * (1 - σ t)) t :=
-      (hasDerivAt_const t (1 : ℝ)).sub hσt
-    have hY : HasDerivAt (fun t => -(κ * (b - a) ^ 2 * (σ t * (1 - σ t))))
-        (-(κ * (b - a) ^ 2 * (r * σ t * (1 - σ t) * (1 - σ t) +
-          σ t * (0 - r * σ t * (1 - σ t))))) t :=
-      ((hσt.mul h1σ).const_mul (κ * (b - a) ^ 2)).neg
-    refine HasDerivAt.congr_deriv (hX.prodMk hY) ?_
-    have hc := neg_f_add_eq h1 h2 h3 (b - (b - a) * σ t)
-    rw [Prod.ext_iff]
-    simp only [fastField]
-    constructor
-    · rw [hr_def]; ring
-    · rw [hs', hr_def]
-      linear_combination (-1 / 5 : ℝ) * hc +
-        -(b - a) ^ 2 * σ t * (1 - σ t) * ((b - a) * (1 - 2 * σ t) + (a + b - 2 * m)) * hκ2
-  · have hσ0 : Tendsto σ atBot (𝓝 0) :=
-      Real.tendsto_sigmoid_atBot.comp (tendsto_id.const_mul_atBot hr)
-    have := ((tendsto_const_nhds (x := b)).sub (hσ0.const_mul (b - a))).prodMk_nhds
-      ((hσ0.mul ((tendsto_const_nhds (x := (1 : ℝ))).sub hσ0)).const_mul (κ * (b - a) ^ 2)).neg
-    simpa using this
-  · have hσ1 : Tendsto σ atTop (𝓝 1) :=
-      Real.tendsto_sigmoid_atTop.comp (tendsto_id.const_mul_atTop hr)
-    have := ((tendsto_const_nhds (x := b)).sub (hσ1.const_mul (b - a))).prodMk_nhds
-      ((hσ1.mul ((tendsto_const_nhds (x := (1 : ℝ))).sub hσ1)).const_mul (κ * (b - a) ^ 2)).neg
-    simpa using this
+  refine exists_sigmoid_orbit (κ := -(√10 / 10)) (m := m) (by rw [neg_sq, sqrt10_div_sq])
+    (mul_pos_of_neg_of_neg (neg_neg_of_pos (by positivity)) (sub_neg.mpr hab))
+    (by linarith only [h1]) (by linarith only [h2]) (by linarith only [h3]) ?_
+  rw [hs]; ring
 
 /-- The energy `E(x₁, x₂) = x₂² / 2 - Φ(x₁) / 5` of the fast subsystem, with
 `Φ(x) = x⁴/4 - 11 x³/30 + x²/20 + (y - p) x`; it is the source's Hamiltonian (13) with `p̄ = p - y`.
@@ -811,16 +784,9 @@ lemma heteroclinic_energy_lt {s p y : ℝ} (hs : 0 < s) {a b : ℝ × ℝ} (hab 
     simpa [Function.comp_def, fastField, h2 t] using hasFDerivAt_fst.comp_hasDerivAt t (hγ t)
   have hc := is_const_of_deriv_eq_zero (fun t => (h1 t).differentiableAt)
     (fun t => (h1 t).deriv)
-  have hfst : ∀ t, (γ t).1 = (γ 0).1 := fun t => hc t 0
-  have ha1 : a.1 = (γ 0).1 := tendsto_nhds_unique (hbot.fst_nhds)
-    (by simp only [hfst]; exact tendsto_const_nhds)
-  have hb1 : b.1 = (γ 0).1 := tendsto_nhds_unique (htop.fst_nhds)
-    (by simp only [hfst]; exact tendsto_const_nhds)
-  have ha2 : a.2 = 0 := tendsto_nhds_unique (hbot.snd_nhds)
-    (by simp only [h2]; exact tendsto_const_nhds)
-  have hb2 : b.2 = 0 := tendsto_nhds_unique (htop.snd_nhds)
-    (by simp only [h2]; exact tendsto_const_nhds)
-  exact Prod.ext (ha1.trans hb1.symm) (ha2.trans hb2.symm)
+  have hconst : ∀ t, γ t = ((γ 0).1, 0) := fun t => Prod.ext (hc t 0) (h2 t)
+  exact (tendsto_nhds_unique_of_forall hbot tendsto_const_nhds hconst).trans
+    (tendsto_nhds_unique_of_forall htop tendsto_const_nhds hconst).symm
 
 lemma heteroclinic_energy_eq {p y : ℝ} {a b : ℝ × ℝ} {γ : ℝ → ℝ × ℝ}
     (h : IsHeteroclinic 0 p y a b γ) : energy p y a = energy p y b := by
@@ -832,11 +798,9 @@ lemma heteroclinic_energy_eq {p y : ℝ} {a b : ℝ × ℝ} {γ : ℝ → ℝ ×
     ((continuous_energy p y).tendsto a).comp hbot
   have hlt : Tendsto (fun t => energy p y (γ t)) atTop (𝓝 (energy p y b)) :=
     ((continuous_energy p y).tendsto b).comp htop
-  have e1 : energy p y a = energy p y (γ 0) :=
-    tendsto_nhds_unique hlb (by simp only [fun t => hc t 0]; exact tendsto_const_nhds)
-  have e2 : energy p y b = energy p y (γ 0) :=
-    tendsto_nhds_unique hlt (by simp only [fun t => hc t 0]; exact tendsto_const_nhds)
-  rw [e1, e2]
+  have hconst := fun t => hc t 0
+  exact (tendsto_nhds_unique_of_forall hlb tendsto_const_nhds hconst).trans
+    (tendsto_nhds_unique_of_forall hlt tendsto_const_nhds hconst).symm
 
 lemma energy_roots {u v K : ℝ} (hu : f u = K) (hv : f v = K) :
     (v ^ 4 / 4 - 11 / 30 * v ^ 3 + v ^ 2 / 20 + K * v) -
@@ -844,6 +808,15 @@ lemma energy_roots {u v K : ℝ} (hu : f u = K) (hv : f v = K) :
       -(((u + v) / 2 - (11 / 10 - u - v)) * (v - u) ^ 3 / 6) := by
   simp only [f] at hu hv
   linear_combination (-(v - u) / 2) * hu + (-(v - u) / 2) * hv
+
+/-- Distinct `u` and `v` with `f u = f v = K` satisfy the quadratic left after
+cancelling `u - v` in the difference of the two cubics. -/
+private lemma quadratic_of_f_eq {u v K : ℝ} (huv : u ≠ v) (hu : f u = K) (hv : f v = K) :
+    10 * u ^ 2 + 10 * u * v - 11 * u + 10 * v ^ 2 - 11 * v + 1 = 0 := by
+  apply mul_left_cancel₀ (sub_ne_zero.mpr huv)
+  rw [mul_zero]
+  simp only [f] at hu hv
+  linear_combination (-10 : ℝ) * hu + 10 * hv
 
 lemma sum_eq_of_energy_eq {u v K : ℝ} (huv : u ≠ v) (hu : f u = K) (hv : f v = K)
     (hE : u ^ 4 / 4 - 11 / 30 * u ^ 3 + u ^ 2 / 20 + K * u =
@@ -856,11 +829,7 @@ lemma sum_eq_of_energy_eq {u v K : ℝ} (huv : u ≠ v) (hu : f u = K) (hv : f v
     rcases mul_eq_zero.1 h0 with h | h
     · linarith
     · exact absurd (pow_eq_zero_iff (n := 3) (by norm_num) |>.1 h) hvu
-  have hP : (u - v) * (10 * u ^ 2 + 10 * u * v - 11 * u + 10 * v ^ 2 - 11 * v + 1) = 0 := by
-    simp only [f] at hu hv
-    linear_combination (-10 : ℝ) * hu + 10 * hv
-  have hP1 : 10 * u ^ 2 + 10 * u * v - 11 * u + 10 * v ^ 2 - 11 * v + 1 = 0 :=
-    (mul_eq_zero.1 hP).resolve_left (sub_ne_zero.2 huv)
+  have hP1 := quadratic_of_f_eq huv hu hv
   refine ⟨hsum, ?_⟩
   have hv' : v = 11 / 15 - u := by linarith
   subst hv'
@@ -913,6 +882,21 @@ lemma double_explicit {p y : ℝ} (hK : y - p = 209 / 3375) :
   · rw [fastField_eq_zero_iff]
     exact ⟨rfl, by have := neg_f_add_eq h1 h2 h3 xHetRight; simp at this; linarith⟩
 
+/-- At speed zero a heteroclinic between distinct fast equilibria `a` and `b` in
+plane `y` forces distinct first coordinates with sum `11/15` and `y - p = 209/3375`. -/
+private lemma stationary_root_relations {p y : ℝ} {a b : ℝ × ℝ} {γ : ℝ → ℝ × ℝ}
+    (hab : a ≠ b) (ha : fastField 0 p y a = 0) (hb : fastField 0 p y b = 0)
+    (hγ : IsHeteroclinic 0 p y a b γ) :
+    a.1 ≠ b.1 ∧ a.1 + b.1 = 11 / 15 ∧ y - p = 209 / 3375 := by
+  obtain ⟨ha2, ha1⟩ := (fastField_eq_zero_iff 0 p y a).1 ha
+  obtain ⟨hb2, hb1⟩ := (fastField_eq_zero_iff 0 p y b).1 hb
+  have hne : a.1 ≠ b.1 := fun h => hab (Prod.ext h (ha2.trans hb2.symm))
+  have hE := heteroclinic_energy_eq hγ
+  have ea : a = (a.1, 0) := Prod.ext rfl ha2
+  have eb : b = (b.1, 0) := Prod.ext rfl hb2
+  rw [ea, eb, energy_eq_iff_of_eq, energy_eq_iff_of_eq] at hE
+  exact ⟨hne, sum_eq_of_energy_eq hne ha1 hb1 (by linarith)⟩
+
 /-- **Proposition 1 of the source.** For `s = 0` the fast subsystem in the plane `y = y₀` has a
 double heteroclinic connection iff `p = p̄* + y₀`, with `p̄* = -209/3375`.
 
@@ -924,14 +908,7 @@ theorem hasDoubleHeteroclinic_iff (p y : ℝ) :
     HasDoubleHeteroclinic 0 p y ↔ p = pBarStar + y := by
   constructor
   · rintro ⟨a, b, hab, ha, hb, ⟨γ, hγ⟩, -⟩
-    obtain ⟨ha2, ha1⟩ := (fastField_eq_zero_iff 0 p y a).1 ha
-    obtain ⟨hb2, hb1⟩ := (fastField_eq_zero_iff 0 p y b).1 hb
-    have hne : a.1 ≠ b.1 := fun h => hab (Prod.ext h (ha2.trans hb2.symm))
-    have hE := heteroclinic_energy_eq hγ
-    have ea : a = (a.1, 0) := Prod.ext rfl ha2
-    have eb : b = (b.1, 0) := Prod.ext rfl hb2
-    rw [ea, eb, energy_eq_iff_of_eq, energy_eq_iff_of_eq] at hE
-    have := (sum_eq_of_energy_eq hne ha1 hb1 (by linarith)).2
+    have := (stationary_root_relations hab ha hb hγ).2.2
     simp only [pBarStar]; linarith
   · intro hp
     have hK : y - p = 209 / 3375 := by simp only [pBarStar] at hp; linarith
@@ -993,14 +970,10 @@ theorem hasSingularDoubleHeteroclinic_iff (p : ℝ) :
     HasSingularDoubleHeteroclinic p ↔ p = pStar ∨ p = pStar' := by
   constructor
   · rintro ⟨b, hne, hb, ⟨γ, hγ⟩, -⟩
-    obtain ⟨hb2, hb1⟩ := (fastField_eq_zero_iff 0 p (eqX p) b).1 hb
     set u := eqX p with hu_def
-    have hfu : f u = u - p := by have := g_eqX p; simp only [g] at this; linarith
-    have hne1 : u ≠ b.1 := fun h => hne (Prod.ext h hb2.symm)
-    have hE := heteroclinic_energy_eq hγ
-    have eb : b = (b.1, 0) := Prod.ext rfl hb2
-    rw [eb, energy_eq_iff_of_eq, energy_eq_iff_of_eq] at hE
-    obtain ⟨hsum, hK⟩ := sum_eq_of_energy_eq hne1 hfu hb1 (by linarith)
+    have hfu : f u = u - p := f_eqX p
+    have ha : fastField 0 p u (u, 0) = 0 := (fastField_eq_zero_iff ..).2 ⟨rfl, hfu⟩
+    obtain ⟨hne1, hsum, hK⟩ := stationary_root_relations hne ha hb hγ
     have hu0 : 30 * u - 11 ≠ 0 := by
       intro h
       apply hne1
@@ -1121,50 +1094,21 @@ theorem slow_flow_directions {p x : ℝ} :
       (x < xFoldMinus → eqX p < c p x → x < c p x) := by
   constructor
   · intro hp hx
-    have hm := xFoldMinus_mem
-    have hpl := xFoldPlus_mem
-    have hpm : pMinus < 1 / 10 := by
-      rw [pMinus_eq]; linarith [lt_sqrt91]
-    have hfx : f x ≤ f xFoldPlus := by
-      have := f_sub_f xFoldPlus x
-      have hmid : df ((xFoldPlus + x) / 2) ≤ 0 := by
-        rw [df_eq]
-        have : xFoldPlus ≤ (xFoldPlus + x) / 2 := by linarith
-        nlinarith [xFoldMinus_lt_xFoldPlus]
-      have hid : (df xFoldPlus + df x) / 2 + (xFoldPlus - x) ^ 2 / 2 =
-          df ((xFoldPlus + x) / 2) - (xFoldPlus - x) ^ 2 / 4 := by simp only [df]; ring
-      rw [hid] at this
-      have h0 : 0 ≤ x - xFoldPlus := by linarith
-      nlinarith [sq_nonneg (xFoldPlus - x)]
-    have hfp : f xFoldPlus < 1 / 5 := by
-      simp only [f]
-      have h1 : 0 < 1 - xFoldPlus := by linarith
-      have h2 : 0 < xFoldPlus - 1 / 10 := by linarith
-      have : xFoldPlus * (1 - xFoldPlus) < 7 / 10 * (1 / 3) := by nlinarith
-      nlinarith
-    simp only [c]; linarith
-  · intro hx hq
-    have hu : eqX p - f (eqX p) = p := g_eqX p
-    by_contra hxc
-    push Not at hxc
-    -- `c` is decreasing on the left branch, so `x < eqX p`
-    have hxu : x < eqX p := by
-      by_contra hxu
-      push Not at hxu
-      have hle : eqX p ≤ x := hxu
-      have := f_sub_f (eqX p) x
-      have hmid : df ((eqX p + x) / 2) ≤ 0 := by
-        rw [df_eq]
-        have : (eqX p + x) / 2 ≤ xFoldMinus := by linarith
-        nlinarith [xFoldMinus_lt_xFoldPlus]
-      have hid : (df (eqX p) + df x) / 2 + (eqX p - x) ^ 2 / 2 =
-          df ((eqX p + x) / 2) - (eqX p - x) ^ 2 / 4 := by simp only [df]; ring
-      rw [hid] at this
-      have : f x - f (eqX p) ≤ 0 := by
-        rw [this]; nlinarith [sq_nonneg (eqX p - x)]
-      simp only [c] at hq; linarith
-    simp only [c] at hq hxc
+    have hpx : p < g x := hp.trans (g_strictMono (xFoldMinus_lt_xFoldPlus.trans hx))
+    unfold g at hpx
+    unfold c
     linarith
+  · intro hx hq
+    have hanti : AntitoneOn f (Set.Iic xFoldMinus) := by
+      refine antitoneOn_of_deriv_nonpos (convex_Iic _) (by unfold f; fun_prop)
+        (fun t _ => (hasDerivAt_f t).differentiableAt.differentiableWithinAt) ?_
+      intro t ht
+      rw [(hasDerivAt_f t).deriv, ← not_lt, df_pos_iff]
+      exact fun h => h.1.not_ge (Set.mem_Iic.mp (interior_subset ht))
+    refine lt_trans (lt_of_not_ge fun h => ?_) hq
+    have hle := hanti (h.trans hx.le) hx.le h
+    unfold c at hq
+    linarith [f_eqX p]
 
 lemma hasSingularHomoclinic_bounds {p s : ℝ} (h : HasSingularHomoclinic p s) :
     pStar < p ∧ p < pMinus := by
@@ -1174,7 +1118,7 @@ lemma hasSingularHomoclinic_bounds {p s : ℝ} (h : HasSingularHomoclinic p s) :
   have hpl := xFoldPlus_mem
   refine ⟨?_, eqX_strictMono.lt_iff_lt.1 (hu.trans_eq eqX_pMinus.symm)⟩
   obtain ⟨-, hb1⟩ := (fastField_eq_zero_iff s p u (b, 0)).1 hbeq
-  have hfu : f u = u - p := by have := g_eqX p; simp only [g] at this; linarith
+  have hfu : f u = u - p := f_eqX p
   have hub : u < b := by linarith
   have hne : ((u, 0) : ℝ × ℝ) ≠ (b, 0) := fun h => hub.ne (congrArg Prod.fst h)
   have hE := heteroclinic_energy_lt hs hne hγ
@@ -1183,12 +1127,7 @@ lemma hasSingularHomoclinic_bounds {p s : ℝ} (h : HasSingularHomoclinic p s) :
   have hpos : 0 < ((u + b) / 2 - (11 / 10 - u - b)) * (b - u) ^ 3 := by linarith
   have hc : 0 < (u + b) / 2 - (11 / 10 - u - b) :=
     pos_of_mul_pos_left hpos (by positivity)
-  have hP : (u - b) * (10 * u ^ 2 + 10 * u * b - 11 * u + 10 * b ^ 2 - 11 * b + 1) = 0 := by
-    have h1 := hfu
-    have h2 := hb1
-    simp only [f] at h1 h2
-    linear_combination (-10 : ℝ) * h1 + 10 * h2
-  have hP1 := (mul_eq_zero.1 hP).resolve_left (sub_ne_zero.2 hub.ne)
+  have hP1 := quadratic_of_f_eq hub.ne hfu hb1
   have hq : u ^ 2 - 11 / 15 * u - 38 / 225 < 0 := by
     have hkey : u ^ 2 - 11 / 15 * u - 38 / 225 =
         (11 / 30 - b) * (u + b - 11 / 15) +
@@ -1206,6 +1145,13 @@ lemma hasSingularHomoclinic_bounds {p s : ℝ} (h : HasSingularHomoclinic p s) :
   rw [← g_eqX p]
   exact g_strictMono hL
 
+/-- At a root `x` of `30 x² - 22 x + 1 = 0`, the difference between `disc u` and
+`(11/10 - u - 2 x)²` factors as `4 (u - x) (11/10 - u - 2 x)`. -/
+private lemma disc_sub_fold_sq {x : ℝ} (hx : 30 * x ^ 2 - 22 * x + 1 = 0) (u : ℝ) :
+    disc u - (11 / 10 - u - 2 * x) ^ 2 = 4 * ((u - x) * (11 / 10 - u - 2 * x)) := by
+  unfold disc
+  linear_combination (-2 / 5 : ℝ) * hx
+
 lemma exists_back_level {p s m : ℝ} (hm1 : xFoldMinus < m) (hm2 : m < 11 / 30)
     (hs : s = √10 / 2 * (11 / 10 - 3 * m)) :
     ∃ y₁ a₁ b₁, f m + p < y₁ ∧ y₁ < c p xFoldPlus ∧ a₁ < xFoldMinus ∧ xFoldPlus < b₁ ∧
@@ -1214,28 +1160,17 @@ lemma exists_back_level {p s m : ℝ} (hm1 : xFoldMinus < m) (hm2 : m < 11 / 30)
   have hm := xFoldMinus_mem
   have hpl := xFoldPlus_mem
   have hsum := xFold_sum
-  have hfr := fold_relation_minus
-  have hfr' := fold_relation_plus
   set m₁ := 11 / 15 - m with hm₁_def
   have hm₁lo : 11 / 30 < m₁ := by simp only [m₁]; linarith
   have hm₁hi : m₁ < xFoldPlus := by simp only [m₁]; linarith
   have hr1 : 0 < 11 / 10 - m₁ - 2 * xFoldMinus := by linarith
   have hD1 : (11 / 10 - m₁ - 2 * xFoldMinus) ^ 2 < disc m₁ := by
-    have hid : disc m₁ - (11 / 10 - m₁ - 2 * xFoldMinus) ^ 2 =
-        4 * ((m₁ - xFoldMinus) * ((11 / 10 - 2 * xFoldMinus) - m₁)) := by
-      simp only [disc]; linear_combination (-2 / 5 : ℝ) * hfr
-    have hA : 0 < m₁ - xFoldMinus := by linarith
-    have hB : 0 < (11 / 10 - 2 * xFoldMinus) - m₁ := by linarith
-    have := mul_pos hA hB
-    linarith
+    rw [← sub_pos, disc_sub_fold_sq fold_relation_minus]
+    exact mul_pos (by norm_num) (mul_pos (by linarith) hr1)
   have hD2 : (2 * xFoldPlus - 11 / 10 + m₁) ^ 2 < disc m₁ := by
-    have hid : disc m₁ - (2 * xFoldPlus - 11 / 10 + m₁) ^ 2 =
-        4 * ((xFoldPlus - m₁) * (m₁ - (11 / 10 - 2 * xFoldPlus))) := by
-      simp only [disc]; linear_combination (-2 / 5 : ℝ) * hfr'
-    have hA : 0 < xFoldPlus - m₁ := by linarith
-    have hB : 0 < m₁ - (11 / 10 - 2 * xFoldPlus) := by linarith
-    have := mul_pos hA hB
-    linarith
+    rw [show 2 * xFoldPlus - 11 / 10 + m₁ = -(11 / 10 - m₁ - 2 * xFoldPlus) by ring,
+      neg_sq, ← sub_pos, disc_sub_fold_sq fold_relation_plus]
+    exact mul_pos (by norm_num) (mul_pos_of_neg_of_neg (sub_neg.mpr hm₁hi) (by linarith))
   set w₁ := √(disc m₁) with hw₁_def
   have hw₁2 : w₁ ^ 2 = disc m₁ := Real.sq_sqrt ((sq_nonneg _).trans hD1.le)
   have hw₁0 : 0 ≤ w₁ := Real.sqrt_nonneg _
@@ -1253,22 +1188,14 @@ lemma exists_back_level {p s m : ℝ} (hm1 : xFoldMinus < m) (hm2 : m < 11 / 30)
     simp only [y₁, a₁, b₁, f]; simp only [disc] at hw₁2
     linear_combination (-m₁ / 4 : ℝ) * hw₁2
   have hab₁ : a₁ < b₁ := by simp only [a₁, b₁]; linarith
-  have hdfm : 0 < df m := (df_pos_iff m).2 ⟨hm1, by linarith⟩
-  have hdfm₁ : 0 < df m₁ := (df_pos_iff m₁).2 ⟨by linarith, hm₁hi⟩
+  have hmono : StrictMonoOn f (Set.Icc xFoldMinus xFoldPlus) := by
+    refine strictMonoOn_of_deriv_pos (convex_Icc ..) (by unfold f; fun_prop) ?_
+    rw [interior_Icc]
+    exact fun x hx => (hasDerivAt_f x).deriv.symm ▸ (df_pos_iff x).2 hx
+  have hmem : m₁ ∈ Set.Icc xFoldMinus xFoldPlus := ⟨by linarith, hm₁hi.le⟩
   refine ⟨y₁, a₁, b₁, ?_, ?_, ?_, ?_, ?_, ?_, exists_back hab₁ g1 g2 g3 ?_⟩
-  · have := f_sub_f m m₁
-    have hpos : 0 < (m₁ - m) * ((df m + df m₁) / 2 + (m - m₁) ^ 2 / 2) := by
-      have : 0 < m₁ - m := by linarith
-      positivity
-    simp only [y₁]; linarith
-  · have := f_sub_f m₁ xFoldPlus
-    have hd : df xFoldPlus = 0 := by rw [df_eq]; ring
-    have hpos : 0 < (xFoldPlus - m₁) *
-        ((df m₁ + df xFoldPlus) / 2 + (m₁ - xFoldPlus) ^ 2 / 2) := by
-      rw [hd]
-      have : 0 < xFoldPlus - m₁ := by linarith
-      positivity
-    simp only [y₁, c]; linarith
+  · exact add_lt_add_left (hmono ⟨hm1.le, by linarith⟩ hmem (hm2.trans hm₁lo)) p
+  · exact add_lt_add_left (hmono hmem (Set.right_mem_Icc.mpr xFoldMinus_lt_xFoldPlus.le) hm₁hi) p
   · simp only [a₁]; linarith
   · simp only [b₁]; linarith
   · rw [fastField_eq_zero_iff]
@@ -1284,7 +1211,7 @@ lemma hasSingularHomoclinic_frontSpeed {p : ℝ} (h1 : pStar < p) (h2 : p < pMin
   have hu : u < xFoldMinus := by rw [← eqX_pMinus]; exact eqX_strictMono h2
   have hm := xFoldMinus_mem
   have hLlow : -0.18410 < xHetLeft := by simp only [xHetLeft]; linarith [sqrt273_lt]
-  have hfu : f u = u - p := by have := g_eqX p; simp only [g] at this; linarith
+  have hfu : f u = u - p := f_eqX p
   set w := √(disc u) with hw_def
   have hD : 3 / 10 < disc u := by
     have hA : 0 < u + 0.1845 := by linarith
@@ -1322,16 +1249,10 @@ lemma hasSingularHomoclinic_frontSpeed {p : ℝ} (h1 : pStar < p) (h2 : p < pMin
     simp only [b, xFoldPlus]; linarith [sqrt91_lt]
   have hmlt : m < 11 / 30 := by simp only [m]; linarith
   have hmgt : xFoldMinus < m := by
-    have hfr := fold_relation_minus
     have hrhs : 0 < 11 / 10 - u - 2 * xFoldMinus := by linarith
     have hsq : disc u < (11 / 10 - u - 2 * xFoldMinus) ^ 2 := by
-      have hid : (11 / 10 - u - 2 * xFoldMinus) ^ 2 - disc u =
-          4 * ((xFoldMinus - u) * ((11 / 10 - 2 * xFoldMinus) - u)) := by
-        simp only [disc]; linear_combination (2 / 5 : ℝ) * hfr
-      have hA : 0 < xFoldMinus - u := by linarith
-      have hB : 0 < (11 / 10 - 2 * xFoldMinus) - u := by linarith
-      have := mul_pos hA hB
-      linarith
+      rw [← sub_neg, disc_sub_fold_sq fold_relation_minus]
+      exact mul_neg_of_pos_of_neg (by norm_num) (mul_neg_of_neg_of_pos (sub_neg.mpr hu) hrhs)
     have : w < 11 / 10 - u - 2 * xFoldMinus :=
       lt_of_pow_lt_pow_left₀ 2 hrhs.le (by rw [hw2]; exact hsq)
     simp only [m]; linarith
