@@ -17,13 +17,18 @@ This is one gcd across all four coordinates. It does not require every edge to b
 
 ## Proof depends on
 
-- [Primitive directions and the edge sequence of a lattice polygon](oriented-lattice-edges.md)
-- [Integral summands from closed selections of edge vectors](closed-edge-selections.md)
-- [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md)
+- [Summands of a cone over a point or segment](summands-of-a-cone-over-a-point-or-segment.md), with apex $u$ and direction vectors from $u$ to the other vertices.
+- [Integral scales of a lattice cone over a point or segment](integral-scales-of-a-lattice-cone.md), to decide whether a scale strictly between zero and one is available.
 
 ## Expansion
 
-Specialize Gao’s cone construction (Gao–Lauder, Theorem 7, p. 8) to a point base for the segment and a segment base for the triangle.
+Compare the two specializations with Gao–Lauder, Theorem 7, p. 8. In the triangle
+case check the joint gcd condition when an individual edge is not primitive, for
+example for vertices $(0,0),(2,0),(0,3)$.
+
+## Related results
+
+- [Integral summands from closed selections of edge vectors](closed-edge-selections.md), for the alternative polygon test in dimension two.
 
 ## Sources
 

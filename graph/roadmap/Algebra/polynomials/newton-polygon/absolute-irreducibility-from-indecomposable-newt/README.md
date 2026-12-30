@@ -14,6 +14,8 @@ The Newton polygon of a product is the sum of the factors’ Newton polygons. If
 
 - [Primitive directions and the edge sequence of a lattice polygon](oriented-lattice-edges.md)
 - [Integral summands from closed selections of edge vectors](closed-edge-selections.md)
+- [Summands of a cone over a point or segment](summands-of-a-cone-over-a-point-or-segment.md)
+- [Integral scales of a lattice cone over a point or segment](integral-scales-of-a-lattice-cone.md)
 - [Gcd tests for lattice segments and triangles](segments-and-triangles.md)
 
 ## Related results
