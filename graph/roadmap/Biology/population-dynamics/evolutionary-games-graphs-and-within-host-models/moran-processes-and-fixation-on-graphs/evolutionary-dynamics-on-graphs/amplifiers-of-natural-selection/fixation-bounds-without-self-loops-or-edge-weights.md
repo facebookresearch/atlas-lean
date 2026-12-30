@@ -18,8 +18,15 @@ Each bound is uniform in $N$, so no family lacking self-loops, or lacking edge w
 
 ## Depends on
 
-- [Amplifiers, strong amplifiers and initialization schemes](amplifiers-strong-amplifiers-and-initialization-schemes.md)
+- [Fixation probability under uniform initialization](fixation-probability-under-uniform-initialization.md)
+- [Fixation probability under temperature initialization](fixation-probability-under-temperature-initialization.md)
+- [Strong uniform amplifier](strong-uniform-amplifier.md)
+- [Strong temperature amplifier](strong-temperature-amplifier.md)
 - [Strong amplifiers from weighted graphs with self-loops](strong-amplifiers-from-weighted-graphs-with-self-loops.md)
+
+## Proof depends on
+
+- [The temperatures of a graph sum to its number of vertices](temperatures-sum-to-the-number-of-vertices.md)
 
 ## Proof sketch
 

@@ -12,7 +12,8 @@ Thus no strong amplifier fixes on the logarithmic timescale of a well-mixed popu
 
 ## Depends on
 
-- [Amplifiers, strong amplifiers and initialization schemes](amplifiers-strong-amplifiers-and-initialization-schemes.md)
+- [Strong uniform amplifier](strong-uniform-amplifier.md)
+- [Strong temperature amplifier](strong-temperature-amplifier.md)
 
 ## Proof sketch
 

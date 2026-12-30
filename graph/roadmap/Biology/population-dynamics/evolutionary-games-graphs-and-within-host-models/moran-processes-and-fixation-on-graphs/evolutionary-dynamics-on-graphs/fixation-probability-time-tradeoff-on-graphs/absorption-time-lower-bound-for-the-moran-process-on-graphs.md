@@ -13,7 +13,14 @@ In particular $T(G,r) \ge \frac{\rho(G,r)}{r}N\log N$ for every $N \ge 2$, and $
 ## Depends on
 
 - [Moran Fixation](../../../../isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation.md)
-- [Amplifiers, strong amplifiers and initialization schemes](../amplifiers-of-natural-selection/amplifiers-strong-amplifiers-and-initialization-schemes.md)
+- [Fixation probability under uniform initialization](../amplifiers-of-natural-selection/fixation-probability-under-uniform-initialization.md)
+- [Fixation probability under temperature initialization](../amplifiers-of-natural-selection/fixation-probability-under-temperature-initialization.md)
+- [Uniform amplifier](../amplifiers-of-natural-selection/uniform-amplifier.md)
+- [Temperature amplifier](../amplifiers-of-natural-selection/temperature-amplifier.md)
+
+## Proof depends on
+
+- [Fixation probability on the complete graph under both initializations](../amplifiers-of-natural-selection/fixation-probability-on-the-complete-graph.md)
 
 ## Proof sketch
 

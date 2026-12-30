@@ -8,7 +8,8 @@ The theorem is stated only for undirected graphs, whose edge set is symmetric ($
 
 ## Depends on
 
-- [Amplifiers, strong amplifiers and initialization schemes](amplifiers-strong-amplifiers-and-initialization-schemes.md)
+- [Strong uniform amplifier](strong-uniform-amplifier.md)
+- [Strong temperature amplifier](strong-temperature-amplifier.md)
 
 ## Proof sketch
 
