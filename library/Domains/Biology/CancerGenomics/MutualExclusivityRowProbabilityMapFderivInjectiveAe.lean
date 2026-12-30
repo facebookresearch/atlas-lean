@@ -6,6 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file (`poly_ae`) are adapted from:
+
+`library/MathlibExt/MeasureTheory/Polynomial.lean`:
+Copyright 2026 Anthropic, PBC.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+-/
+
 module
 
 public import Domains.Biology.CancerGenomics.MutualExclusivity
@@ -13,7 +21,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import MathlibExt.Analysis.Calculus.MvPolynomial
-import MathlibExt.MeasureTheory.Polynomial
+import Mathlib.Algebra.MvPolynomial.Equiv
+import Mathlib.Topology.Algebra.MvPolynomial
 import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
@@ -46,10 +55,33 @@ open Domains.Biology.CancerGenomics.MutualExclusivity
 
 namespace Domains.Biology.CancerGenomics.MutualExclusivityRowProbabilityMapFderivInjectiveAe
 
+/-- A nonzero real polynomial `p` in `m` variables is nonzero at Lebesgue-almost every point.
+The proof is by induction on `m`: for almost every value of the other variables, `p` is a
+nonzero polynomial in the first variable alone, so it has finitely many roots.
+Adapted from the proof of `MvPolynomial.measure_setOf_eval_eq_zero_of_ne_zero` in
+`MathlibExt.MeasureTheory.Polynomial`. -/
 private theorem poly_ae (m : ℕ) (p : MvPolynomial (Fin m) ℝ) (hp : p ≠ 0) :
-    ∀ᵐ x ∂(volume : Measure (Fin m → ℝ)), eval x p ≠ 0 :=
-  measure_eq_zero_iff_ae_notMem.mp (measure_setOf_eval_eq_zero_of_ne_zero ℝ
-    (fun _ => not_isOpen_singleton (0 : ℝ) (isOpen_discrete _)) (Fin m) p hp volume)
+    ∀ᵐ x ∂(volume : Measure (Fin m → ℝ)), eval x p ≠ 0 := by
+  induction m with
+  | zero =>
+    refine ae_of_all _ fun x hx => hp ?_
+    rw [eq_C_of_isEmpty p, eval_C] at hx
+    rw [eq_C_of_isEmpty p, hx, C_0]
+  | succ m ih =>
+    have hP : finSuccEquiv ℝ m p ≠ 0 := by simpa using hp
+    have hm : MeasurableSet {z : ℝ × (Fin m → ℝ) | eval (Fin.cons z.1 z.2) p ≠ 0} :=
+      (isOpen_ne.preimage ((continuous_eval p).comp
+        (continuous_fst.finCons continuous_snd))).measurableSet
+    have key : ∀ᵐ z : ℝ × (Fin m → ℝ), eval (Fin.cons z.1 z.2) p ≠ 0 := by
+      refine (Measure.ae_prod_iff_ae_ae hm).mpr ((Measure.ae_ae_comm hm).mpr ?_)
+      filter_upwards [ih _ (Polynomial.leadingCoeff_ne_zero.mpr hP)] with y hy
+      have hQ : (finSuccEquiv ℝ m p).map (eval y) ≠ 0 := fun h => hy (by
+        simpa using congrArg (fun q => q.coeff (finSuccEquiv ℝ m p).natDegree) h)
+      simpa [ae_iff, eval_eq_eval_mv_eval'] using
+        (Polynomial.finite_setOfPred_isRoot hQ).measure_zero volume
+    filter_upwards [(volume_preserving_piFinSuccAbove
+      (fun _ : Fin (m + 1) => ℝ) 0).quasiMeasurePreserving.ae key] with x hx
+    simpa using hx
 
 private noncomputable def polyD (m : ℕ) (p : MvPolynomial (Fin m) ℝ)
     (x : Fin m → ℝ) : (Fin m → ℝ) →L[ℝ] ℝ :=
