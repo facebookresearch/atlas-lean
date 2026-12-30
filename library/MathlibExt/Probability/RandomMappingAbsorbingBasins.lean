@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.BranchingProcess.TotalProgeny
 public import Mathlib.Data.Fintype.Powerset
 import MathlibExt.Probability.BinomialPoissonLimit
+public import MathlibExt.Probability.RandomMappingLeavesAndCore
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Tactic.FieldSimp
@@ -56,6 +57,8 @@ here. -/
 noncomputable section
 open Finset Equiv Function Filter Topology MeasureTheory
 namespace MathlibExt.Probability.RandomMappingAbsorbingBasins
+open MathlibExt.Probability.RandomMappingLeavesAndCore (FirstHit FirstHit.map
+  FirstHit.exists_iterate_mem RootedForest card_rootedForest_mul_card)
 
 open scoped Classical in
 /-- **Basin of the target labels.** A vertex is captured on its first visit to the
@@ -63,37 +66,13 @@ set. Time zero counts; the targets' original outgoing arcs need not be loops.
 
 Source: the uniform endofunction model is Frieze–Karoński, *Introduction to Random Graphs*,
 Cambridge University Press, 2015, §21.2 (not read; unverified); the basin law is derived here. -/
-public def basin {V} [Fintype V] (R : Finset V) (f : V → V) :=
+@[expose] public def basin {V} [Fintype V] (R : Finset V) (f : V → V) :=
   univ.filter (fun x ↦ ∃ k : ℕ, f^[k] x ∈ R)
 
-private inductive Route {V : Type*} (R : Finset V) (f : V → V) : V → V → Prop where
-  | stop {v} : v ∈ R → Route R f v v
-  | step {v z} : v ∉ R → Route R f (f v) z → Route R f v z
-
-private lemma terminal {V R f} {x z : V} (h : Route R f x z) : z ∈ R := by
-  induction h with
-  | stop hx =>
-    exact hx
-  | step _ _ ih =>
-    exact ih
-
-private lemma unique_end {V R f} {x z w : V} (a : Route R f x z) (b : Route R f x w) : z = w := by
-  induction a with
-  | stop h =>
-    cases b with
-    | stop =>
-      rfl
-    | step t =>
-      contradiction
-  | step h _ ih =>
-    cases b with
-         | stop t =>
-           contradiction
-         | step _ s =>
-           exact ih s
-
-private lemma mem_basin {V} [Fintype V] (R : Finset V) (f : V → V) (x : V) :
-    x ∈ basin R f ↔ ∃ z, Route R f x z := by
+/-- **Basin membership through first entries.** A label $x$ lies in the basin of $R$ under $f$ if
+and only if there is a label $z$ at which the orbit $x, f(x), f(f(x)), \ldots$ first meets $R$. -/
+public theorem mem_basin_iff_exists_firstHit {V} [Fintype V] (R : Finset V) (f : V → V)
+    (x : V) : x ∈ basin R f ↔ ∃ z, FirstHit R f x z := by
   classical
   simp only [basin, mem_filter, mem_univ, true_and]
   constructor
@@ -114,189 +93,9 @@ private lemma mem_basin {V} [Fintype V] (R : Finset V) (f : V → V) (x : V) :
       obtain ⟨k, hk⟩ := ih
       exact ⟨k + 1, by simpa only [iterate_succ_apply] using hk⟩
 
-private abbrev All {V} (R : Finset V) (f : V → V) := ∀ x, ∃ z, Route R f x z
-
-private lemma route_map {V W} {R : Finset V} {S : Finset W} {f g} (e : V → W) (pres : ∀ x, e x ∈ S ↔
-    x ∈ R) (comm : ∀ x, x ∉ R → e (f x) = g (e x)) {x z} (path :
-    Route R f x z) : Route S g (e x) (e z) := by
-  induction path with
-  | stop h =>
-    exact .stop ((pres _).mpr h)
-  | step h _ ih =>
-    exact .step (mt (pres _).mp h) (comm _ h ▸ ih)
-
-private lemma route_iter {V R f} {x z : V} (p : Route R f x z) : ∃ k : ℕ, f^[k] x ∈ R := by
-  induction p with
-  | stop h =>
-    exact ⟨0, h⟩
-  | step _ _ ih =>
-    obtain ⟨k, hk⟩ := ih
-    exact ⟨k + 1, by simpa only [iterate_succ_apply] using hk⟩
-
-private lemma change_targets {V} [DecidableEq V] (R : Finset V) (a : V) (fresh : a ∉ R) (f : V →
-    V) : All R f ↔ All (insert a R) f ∧ ¬ Route (insert a R) f (f a) a := by
-  classical
-  let S := insert a R
-  have trunc {x z} (p : Route R f x z) : ∃ w, Route S f x w := by
-    induction p with
-    | stop h =>
-      exact ⟨_, .stop (mem_insert_of_mem h)⟩
-    | @step v z hn _ ih =>
-      by_cases e : v = a
-      · subst v
-        exact ⟨_, .stop (mem_insert_self ..)⟩
-      · obtain ⟨w, hw⟩ := ih
-        exact ⟨w, .step (by simp [S, e, hn]) hw⟩
-  constructor
-  · intro all
-    refine ⟨fun x ↦ (all x).elim (fun _ p ↦ trunc p), ?_⟩
-    intro loop
-    have hits (y : V) : ∃ k : ℕ, f^[k] y ∈ R := route_iter (all y).choose_spec
-    let D (y : V) := Nat.find (hits y)
-    have drop (y) (hy : y ∉ R) : D (f y) < D y := by
-      have spec : f^[D y] y ∈ R := Nat.find_spec (hits y)
-      cases e : D y with
-      | zero =>
-        rw [e] at spec
-        exact (hy spec).elim
-      | succ t =>
-        rw [e, iterate_succ_apply] at spec
-        exact Nat.lt_succ_of_le (Nat.find_min' _ spec)
-    have decrease {v t} (w : Route S f v t) : D t ≤ D v := by
-      induction w with
-      | stop =>
-        rfl
-      | step h _ ih =>
-        exact ih.trans (drop _ (fun hy ↦ h (mem_insert_of_mem hy))).le
-    exact (not_le_of_gt (drop a fresh)) (decrease loop)
-  · rintro ⟨all, good⟩
-    obtain ⟨t, pt⟩ := all (f a)
-    have lift {x y} (p : Route S f x y) (endOK : y ≠ a) : Route R f x y := by
-      induction p with
-      | stop h =>
-        exact .stop ((mem_insert.mp h).resolve_left endOK)
-      | step h _ ih =>
-        exact .step (fun hy ↦ h (mem_insert_of_mem hy)) (ih endOK)
-    have fromA := Route.step fresh (lift pt (fun eq ↦ good (eq ▸ pt)))
-    have extend {x y} (q : Route S f x y) : ∃ z, Route R f x z := by
-      induction q with
-      | @stop y h =>
-        rcases mem_insert.mp h with e | e
-        · subst y
-          exact ⟨t, fromA⟩
-        · exact ⟨y, .stop e⟩
-      | step h _ ih =>
-        obtain ⟨z, hz⟩ := ih
-        exact ⟨z, .step (fun hy ↦ h (mem_insert_of_mem hy)) hz⟩
-    exact fun v ↦ extend (all v).choose_spec
-
-open scoped Classical in
-private def counts {V} [Fintype V] [DecidableEq V] (R : Finset V) :=
-    (univ.filter (fun f : V → V ↦ All R f)).card
--- Swap two possible first targets, transporting the forest while keeping the
--- domain index of the distinguished outgoing target edge fixed.
-
-private lemma count_step {V} [Fintype V] [DecidableEq V] (R : Finset V) (a : V) (fresh : a ∉ R) :
-    counts R * (R.card + 1) = counts (insert a R) * R.card := by
-  classical
-  let S := insert a R
-  have ha : a ∈ S := mem_insert_self ..
-  let dest (f : V → V) := if h : All S f then (h (f a)).choose else a
-  have endp (f : V → V) (h : All S f) : Route S f (f a) (dest f) := by
-    simpa only [dest, dite_eq_left h] using (h (f a)).choose_spec
-  let U := univ.filter (fun f : V → V ↦ All S f)
-  let B (j : V) := (U.filter (fun f ↦ dest f = j)).card
-  have same (j : V) (hj : j ∈ S) : B a = B j := by
-    let e := Equiv.swap a j
-    have pres (x) : e x ∈ S ↔ x ∈ S := by
-      by_cases b : x = a <;> by_cases c : x = j <;> simp [e, Equiv.swap_apply_def, b, c, hj, ha]
-    let F (f : V → V) (x : V) := if x ∈ S then e (f x) else e (f (e x))
-    have inv : Involutive F := by
-      intro f
-      funext x
-      by_cases h : x ∈ S <;> simp [F, h, pres, e]
-    have rm (f : V → V) {x z} (p : Route S f x z) : Route S (F f) (e x) (e z) :=
-        route_map e pres (fun v hv ↦ by simp [F, pres, hv, e]) p
-    have fw (f : V → V) (h : All S f) : All S (F f) := by
-      intro y
-      obtain ⟨x, rfl⟩ := e.surjective y
-      exact ⟨_, rm f (h x).choose_spec⟩
-    have all (f : V → V) : All S (F f) ↔ All S f := ⟨fun h ↦ inv f ▸ fw (F f) h, fw f⟩
-    have endF (f : V → V) (h : All S f) : dest (F f) = e (dest f) := by
-      apply unique_end (endp _ (fw f h))
-      have he := rm f (endp f h)
-      simpa [F, ha] using he
-    unfold B U
-    rw [filter_filter, filter_filter, card_filter, card_filter, ← Equiv.sum_comp (inv.toPerm F)
-      (fun f ↦ if All S f ∧ dest f = j then 1 else 0)]
-    apply sum_congr rfl
-    intro f _
-    change _ = (if All S (F f) ∧ dest (F f) = j then 1 else 0)
-    by_cases h : All S f
-    · have cmp := e.injective.eq_iff (a := dest f) (b := a)
-      rw [show e a = j from Equiv.swap_apply_left .., ← endF f h] at cmp
-      split_ifs <;> tauto
-    · simp only [h, mt (all f).mp h, false_and, ite_false]
-  have sum : (∑ j ∈ S, B j) = counts S := by
-    unfold B
-    rw [sum_card_fiberwise_eq_card_filter]
-    have eq : U.filter (fun f ↦ dest f ∈ S) = U :=
-        filter_eq_self.mpr (fun f hf ↦ terminal (endp f (mem_filter.mp hf).2))
-    rw [eq]
-    rfl
-  rw [sum_congr rfl (g := fun _ ↦ B a) (fun j hj ↦ (same j hj).symm), sum_const,
-    nsmul_eq_mul] at sum
-  have sz : S.card = R.card + 1 := card_insert_of_notMem fresh
-  rw [sz] at sum
-  have eq : U.filter (fun f ↦ dest f ≠ a) = univ.filter (fun f : V → V ↦ All R f) := by
-    ext f
-    simp only [U, mem_filter, mem_univ, true_and, change_targets R a fresh]
-    apply and_congr_right
-    intro h
-    exact not_congr ⟨fun e ↦ by have z := endp f h; simpa only [e] using z, fun p ↦
-        unique_end (endp f h) p⟩
-  have ct := card_filter_add_card_filter_not (s := U) (p := fun f ↦ dest f = a)
-  rw [eq] at ct
-  have cR : (univ.filter (fun f : V → V ↦ All R f)).card = counts R := rfl
-  have cS : U.card = counts S := rfl
-  rw [cR, cS] at ct
-  change B a + counts R = counts S at ct
-  nlinarith only [sum, ct, congrArg (·*(R.card + 1)) ct]
-
-private lemma count_all {V} [Fintype V] [DecidableEq V] (R : Finset V) :
-    counts R * Fintype.card V = R.card * (Fintype.card V) ^ (Fintype.card V) := by
-  classical
-  generalize eq : Fintype.card V - R.card = k
-  induction k using Nat.strong_induction_on generalizing R with
-  | ind k ih =>
-    by_cases full : R = univ
-    · subst R
-      have yes (f : V → V) : All univ f := fun x ↦ ⟨x, .stop (mem_univ _)⟩
-      unfold counts
-      rw [filter_true_of_mem (fun f _ ↦ yes f), card_univ, card_univ, Fintype.card_fun, mul_comm]
-    obtain ⟨a, ha⟩ : ∃ a, a ∉ R := by
-      by_contra! h
-      exact full (eq_univ_of_forall h)
-    have sz := card_insert_of_notMem ha
-    have le := card_le_univ (insert a R)
-    rw [sz] at le
-    have z := ih (Fintype.card V - (R.card + 1)) (by omega) (insert a R) (by rw [sz])
-    rw [sz] at z
-    have st := count_step R a ha
-    apply Nat.eq_of_mul_eq_mul_right (by omega : 0 < R.card + 1)
-    calc
-      _ = (counts R * (R.card + 1)) * Fintype.card V := by
-        ring
-      _ = (counts (insert a R) * Fintype.card V) * R.card := by
-        rw [st]
-        ring
-      _ = _ := by
-        rw [z]
-        ring
-
 private lemma pull {V W} {R : Finset V} {S : Finset W} {f g} (e : V → W) (pres : ∀ x, e x ∈ S ↔
     x ∈ R) (comm : ∀ x, x ∉ R → e (f x) = g (e x)) {v z} (p :
-    Route S g v z) : ∀ x, e x = v → ∃ t, Route R f x t ∧ e t = z := by
+    FirstHit S g v z) : ∀ x, e x = v → ∃ t, FirstHit R f x t ∧ e t = z := by
   induction p with
   | stop h =>
     rintro x rfl
@@ -307,72 +106,8 @@ private lemma pull {V W} {R : Finset V} {S : Finset W} {f g} (e : V → W) (pres
     obtain ⟨t, q, eq⟩ := ih (f x) (comm x out)
     exact ⟨t, .step out q, eq⟩
 
-private abbrev Forest {V} (R : Finset V) := {g : V → V // (∀ x ∈ R, g x = x) ∧ All R g}
-
-private def freeze {V} [DecidableEq V] (R : Finset V) (f : V → V) :=
-    fun x ↦ if x ∈ R then x else f x
-
-private lemma modify {V} {R : Finset V} {f g : V → V} (eq : ∀ x, x ∉ R → f x = g x) :
-    All R f → All R g := fun h x ↦ ⟨_, route_map id (fun _ ↦ Iff.rfl) eq (h x).choose_spec⟩
-
-private def freezeEq {V} [DecidableEq V] (R : Finset V) :
-    {f : V → V // All R f} ≃ Forest R × (R → V) where
-  toFun f := (⟨freeze R f.val, fun x h ↦ by simp [freeze, h], modify (fun x h ↦ by simp [freeze,
-      h]) f.2⟩, fun x ↦ f.val x)
-  invFun z := ⟨fun x ↦ if h : x ∈ R then z.2 ⟨x, h⟩ else z.1.val x, modify (fun x h ↦
-      by simp [h]) z.1.2.2⟩
-  left_inv f := by
-    apply Subtype.ext
-    funext x
-    by_cases h : x ∈ R <;> simp [freeze, h]
-  right_inv := by
-    rintro ⟨g, b⟩
-    apply Prod.ext
-    · apply Subtype.ext
-      funext x
-      by_cases h : x ∈ R <;> simp [freeze, h, g.2.1]
-    · funext x
-      simp [x.2]
-
-private lemma forest_law {V} [Fintype V] (R : Finset V) (pos : 0 < Fintype.card V) :
-    (Nat.card (Forest R) : ℝ) * (Fintype.card V : ℝ) = (R.card : ℝ) * (Fintype.card V : ℝ) ^
-    (Fintype.card V - R.card) := by
-  classical
-  have count : Nat.card {f : V → V // All R f} = counts R := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    rfl
-  rw [Nat.card_congr (freezeEq R), Nat.card_prod, Nat.card_fun, Nat.card_eq_fintype_card (α := V),
-    Nat.card_eq_fintype_card (α := R), Fintype.card_coe] at count
-  have z := count_all R
-  rw [← count] at z
-  have e : ((Nat.card (Forest R) : ℝ) * (Fintype.card V : ℝ) ^ R.card) * (Fintype.card V : ℝ) =
-      (R.card : ℝ) * (Fintype.card V : ℝ) ^ (Fintype.card V) := by
-    exact_mod_cast z
-  have pow : (Fintype.card V : ℝ) ^ (Fintype.card V) = (Fintype.card V : ℝ) ^
-      (Fintype.card V - R.card) * (Fintype.card V : ℝ) ^ R.card := by
-    rw [← pow_add, Nat.sub_add_cancel (card_le_univ R)]
-  apply (mul_left_inj' (pow_ne_zero R.card (Nat.cast_ne_zero.mpr pos.ne') :
-      (Fintype.card V : ℝ) ^ R.card ≠ 0)).mp
-  rw [pow] at e
-  linear_combination e
-
-private def onSet {V} [DecidableEq V] (R S : Finset V) := S.attach.filter (fun x ↦ x.val ∈ R)
-
-private lemma mem_on {V} [DecidableEq V] (R S : Finset V) (x : S) : x ∈ onSet R S ↔ x.val ∈ R := by
-  simp [onSet]
-
-private lemma card_on {V} [DecidableEq V] {R S : Finset V} (sub : R ⊆ S) :
-    (onSet R S).card = R.card := by
-  apply card_bij (fun x _ ↦ x.val)
-  · intro x h
-    exact (mem_on ..).mp h
-  · intro x _ y _
-    exact Subtype.ext
-  · intro y h
-    exact ⟨⟨y, sub h⟩, (mem_on ..).mpr h, rfl⟩
-
 private abbrev Code {V} [Fintype V] [DecidableEq V] (R S : Finset V) :=
-    Forest (onSet R S) × (R → V) × ((Sᶜ : Finset V) → (Sᶜ : Finset V))
+    RootedForest (R.subtype (· ∈ S)) × (R → V) × ((Sᶜ : Finset V) → (Sᶜ : Finset V))
 
 private def draw {V} [Fintype V] [DecidableEq V] {R S : Finset V} (z : Code R S) (x : V) := if h :
     x ∈ R then z.2.1 ⟨x, h⟩ else if i :
@@ -381,7 +116,7 @@ private def draw {V} [Fintype V] [DecidableEq V] {R S : Finset V} (z : Code R S)
 private lemma basin_draw {V} [Fintype V] [DecidableEq V] {R S : Finset V} (sub : R ⊆ S)
     (z : Code R S) : basin R (draw z) = S := by
   ext x
-  rw [mem_basin]
+  rw [mem_basin_iff_exists_firstHit]
   constructor
   · rintro ⟨t, h⟩
     induction h with
@@ -394,15 +129,15 @@ private lemma basin_draw {V} [Fintype V] [DecidableEq V] {R S : Finset V} (sub :
   · intro hx
     let v : S := ⟨x, hx⟩
     obtain ⟨t, h⟩ := z.1.2.2 v
-    exact ⟨_, route_map Subtype.val (fun i ↦ (mem_on R S i).symm) (fun i hi ↦ by simp [draw, i.2,
-        mt (mem_on ..).mpr hi]) h⟩
+    exact ⟨_, FirstHit.map Subtype.val (fun i ↦ mem_subtype.symm) (fun i hi ↦ by simp [draw, i.2,
+        mt mem_subtype.mpr hi]) h⟩
 
 private lemma root_subset {V} [Fintype V] (R : Finset V) (f : V → V) : R ⊆ basin R f :=
-    fun x h ↦ (mem_basin ..).mpr ⟨x, .stop h⟩
+    fun x h ↦ (mem_basin_iff_exists_firstHit ..).mpr ⟨x, .stop h⟩
 
 private lemma forward {V} [Fintype V] {R : Finset V} (f : V → V) (x : V) (h : x ∉ R) :
     f x ∈ basin R f ↔ x ∈ basin R f := by
-  rw [mem_basin, mem_basin]
+  rw [mem_basin_iff_exists_firstHit, mem_basin_iff_exists_firstHit]
   constructor
   · rintro ⟨t, q⟩
     exact ⟨t, .step h q⟩
@@ -419,14 +154,14 @@ private def split {V} [Fintype V] [DecidableEq V] {R S : Finset V} (sub : R ⊆ 
   have cl (x) (hx : x ∉ R) : f.val x ∈ S ↔ x ∈ S := by
     simpa only [f.2] using forward f.val x hx
   let g (x : S) : S := if h : x.val ∈ R then x else ⟨f.val x, (cl x h).mpr x.2⟩
-  have comm (x : S) (h : x ∉ onSet R S) : (g x).val = f.val x := by
-    simp [g, mt (mem_on ..).mpr h]
-  have all (x : S) : ∃ z, Route (onSet R S) g x z := by
-    have b := (mem_basin R f.val x).mp (by rw [f.2]; exact x.2)
+  have comm (x : S) (h : x ∉ R.subtype (· ∈ S)) : (g x).val = f.val x := by
+    simp [g, mt mem_subtype.mpr h]
+  have all (x : S) : ∃ z, FirstHit (R.subtype (· ∈ S)) g x z := by
+    have b := (mem_basin_iff_exists_firstHit R f.val x).mp (by rw [f.2]; exact x.2)
     obtain ⟨z, h⟩ := b
-    obtain ⟨t, q, _⟩ := pull Subtype.val (fun x ↦ (mem_on ..).symm) comm h x rfl
+    obtain ⟨t, q, _⟩ := pull Subtype.val (fun x ↦ mem_subtype.symm) comm h x rfl
     exact ⟨t, q⟩
-  exact (⟨g, fun x h ↦ by simp [g, (mem_on ..).mp h], all⟩, fun x ↦ f.val x, fun x ↦ ⟨f.val x,
+  exact (⟨g, fun x h ↦ by simp [g, mem_subtype.mp h], all⟩, fun x ↦ f.val x, fun x ↦ ⟨f.val x,
       mem_compl.mpr (mt (cl x (fun h ↦ (mem_compl.mp x.2) (sub h))).mp (mem_compl.mp x.2))⟩)
 
 private def splitEquiv {V} [Fintype V] [DecidableEq V] {R S : Finset V} (sub : R ⊆ S) :
@@ -444,7 +179,7 @@ private def splitEquiv {V} [Fintype V] [DecidableEq V] {R S : Finset V} (sub : R
       funext x
       apply Subtype.ext
       by_cases h : x.val ∈ R
-      · simpa [split, draw, h] using (g.2.1 x ((mem_on ..).mpr h)).symm
+      · simpa [split, draw, h] using (g.2.1 x (mem_subtype.mpr h)).symm
       · simp [split, draw, h]
     · apply Prod.ext
       · funext x
@@ -473,7 +208,10 @@ private lemma card_map {V} [Fintype V] :
     Nat.card (V → V) = (Fintype.card V) ^ (Fintype.card V) := by
   rw [Nat.card_fun, Nat.card_eq_fintype_card]
 
-private lemma pr_sum {V} [Fintype V] (P : V → Prop) [DecidablePred P] :
+/-- **Uniform probability as an average of indicators.** For a decidable predicate $P$ on a finite
+type $V$, the uniform probability of $P$ equals $\frac{1}{|V|} \sum_{v \in V} \mathbf{1}_{P(v)}$,
+where $\mathbf{1}_{P(v)}$ is $1$ if $P(v)$ holds and $0$ otherwise. -/
+public theorem uniform_eq_sum_ite_div_card {V} [Fintype V] (P : V → Prop) [DecidablePred P] :
     uniform P = (∑ v, if P v then 1 else 0) / (Fintype.card V : ℝ) := by
   classical
   simp only [uniform_card]
@@ -500,10 +238,11 @@ private lemma spec {V} [Fintype V] {R S : Finset V} (sub : R ⊆ S) (hs : S.None
     exact_mod_cast card_pos.mpr hs
   have hn : (0 : ℝ) < n := by
     exact_mod_cast (lt_of_lt_of_le (card_pos.mpr hs) tn)
-  have f := forest_law (onSet R S) (by simpa using card_pos.mpr hs)
-  rw [Fintype.card_coe, card_on sub] at f
+  have f := card_rootedForest_mul_card (R.subtype (· ∈ S)) (by simpa using card_pos.mpr hs)
+  rw [Fintype.card_coe, card_subtype, filter_true_of_mem (fun _ hx ↦ sub hx)] at f
   have c := Nat.card_congr (splitEquiv sub)
-  change _ = Nat.card (Forest (onSet R S) × (R → V) × ((Sᶜ : Finset V) → (Sᶜ : Finset V))) at c
+  change _ = Nat.card (RootedForest (R.subtype (· ∈ S)) × (R → V) ×
+    ((Sᶜ : Finset V) → (Sᶜ : Finset V))) at c
   simp only [Nat.card_prod, Nat.card_fun, Nat.card_eq_fintype_card (α := V),
     Nat.card_eq_fintype_card (α := R), Nat.card_eq_fintype_card (α := ↥(Sᶜ : Finset V)),
     Fintype.card_coe, card_compl] at c
@@ -511,14 +250,14 @@ private lemma spec {V} [Fintype V] {R S : Finset V} (sub : R ⊆ S) (hs : S.None
   rw [card_map, c]
   push_cast
   change _ / (n : ℝ) ^ n = (r : ℝ) / t * ((t : ℝ) / n) ^ (t - r) * ((q : ℝ) / n) ^ q
-  have ff : (Nat.card (Forest (onSet R S)) : ℝ) * t = (r : ℝ) * (t : ℝ) ^ (t - r) := f
+  have ff : (Nat.card (RootedForest (R.subtype (· ∈ S))) : ℝ) * t = (r : ℝ) * (t : ℝ) ^ (t - r) := f
   have power : (n : ℝ) ^ n = (n : ℝ) ^ r * ((n : ℝ) ^ (t - r) * (n : ℝ) ^ q) := by
     rw [← pow_add, ← pow_add]
     congr 1
     dsimp only [q]
     omega
   rw [power, div_pow, div_pow]
-  change (Nat.card (Forest (onSet R S)) : ℝ) * ((n : ℝ) ^ r * (q : ℝ) ^ q) / _ = _
+  change (Nat.card (RootedForest (R.subtype (· ∈ S))) : ℝ) * ((n : ℝ) ^ r * (q : ℝ) ^ q) / _ = _
   field_simp
   linear_combination ff
 
@@ -529,7 +268,7 @@ private lemma add_sets {V} [Fintype V] [DecidableEq V] (R : Finset V) (k : ℕ) 
   classical
   let T := (Rᶜ : Finset _).powersetCard k
   rw [← sum_congr rfl h]
-  simp_rw [pr_sum]
+  simp_rw [uniform_eq_sum_ite_div_card]
   rw [← sum_div, sum_comm]
   congr 1
   apply sum_congr rfl
@@ -770,17 +509,17 @@ public abbrev BasinForest {V} (R S : Finset V) :=
     {g : S → S // (∀ x : S, x.val ∈ R → g x = x) ∧ ∀ x : S, ∃ k : ℕ, (g^[k] x).val ∈ R}
 
 private def forestEq {V} [DecidableEq V] (R S : Finset V) :
-    Forest (onSet R S) ≃ BasinForest R S := Equiv.subtypeEquivRight (fun g ↦ by
+    RootedForest (R.subtype (· ∈ S)) ≃ BasinForest R S := Equiv.subtypeEquivRight (fun g ↦ by
   constructor
   · rintro ⟨fix, all⟩
-    refine ⟨fun x h ↦ fix x ((mem_on ..).mpr h), fun x ↦ ?_⟩
-    obtain ⟨k, h⟩ := route_iter (all x).choose_spec
-    exact ⟨k, (mem_on ..).mp h⟩
+    refine ⟨fun x h ↦ fix x (mem_subtype.mpr h), fun x ↦ ?_⟩
+    obtain ⟨k, h⟩ := FirstHit.exists_iterate_mem (all x).choose_spec
+    exact ⟨k, mem_subtype.mp h⟩
   · rintro ⟨fix, all⟩
-    refine ⟨fun x h ↦ fix x ((mem_on ..).mp h), fun x ↦ ?_⟩
-    apply (mem_basin ..).mp
+    refine ⟨fun x h ↦ fix x (mem_subtype.mp h), fun x ↦ ?_⟩
+    apply (mem_basin_iff_exists_firstHit ..).mp
     obtain ⟨k, h⟩ := all x
-    classical exact mem_filter.mpr ⟨mem_univ _, ⟨k, (mem_on ..).mpr h⟩⟩)
+    classical exact mem_filter.mpr ⟨mem_univ _, ⟨k, mem_subtype.mpr h⟩⟩)
 
 /-- **Coordinates on a specified basin.** Record the forest with target images
 frozen, the original target images in the entire label set, and the endofunction
@@ -1206,7 +945,7 @@ public theorem mean_exact {n : ℕ} (hn : 0 < n) (R : Finset (Fin n)) :
 private lemma markov {n} (R : Finset (Fin n)) (b : ℕ) :
     (b : ℝ) * uniform (fun f : Fin n → Fin n ↦ b ≤ missed R f) ≤ meanMissed R := by
   classical
-  rw [pr_sum]
+  rw [uniform_eq_sum_ite_div_card]
   unfold meanMissed
   rw [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, ← mul_div_assoc, mul_sum]
   apply div_le_div_of_nonneg_right _ (by positivity)
@@ -1237,7 +976,7 @@ private lemma sum_tail {n} (R : Finset (Fin n)) (b : ℕ) :
     (∑ j ∈ range b, uniform (fun f : Fin n → Fin n ↦ missed R f = j)) + uniform (fun f : Fin n →
     Fin n ↦ b ≤ missed R f) = 1 := by
   classical
-  simp_rw [pr_sum]
+  simp_rw [uniform_eq_sum_ite_div_card]
   rw [← sum_div, sum_comm, ← add_div, ← sum_add_distrib]
   have row (f : Fin n → Fin n) : (∑ j ∈ range b, if missed R f = j then (1 : ℝ) else 0) + (if b ≤
       missed R f then 1 else 0) = 1 := by

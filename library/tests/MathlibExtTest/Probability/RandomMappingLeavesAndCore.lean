@@ -98,4 +98,9 @@ example : (∫ y in Set.Ici (0 : ℝ), if gridIndex 2 y = 0 then (1 : ℝ) else 
   simpa using integral_gridIndex 2 two_pos 1 (fun j ↦ if j = 0 then (1 : ℝ) else 0)
     (fun j hj ↦ by simp; omega)
 
+-- Under the constant map to `0`, the orbit of `3` first meets `{0}` at `0`, so some iterate of
+-- `3` lies in `{0}`.
+example : ∃ k : ℕ, (fun _ : V ↦ (0 : V))^[k] 3 ∈ ({0} : Finset V) :=
+  FirstHit.exists_iterate_mem (z := 0) (.step (by decide) (.stop (by decide)))
+
 end MathlibExtTest.RandomMappingLeavesAndCore

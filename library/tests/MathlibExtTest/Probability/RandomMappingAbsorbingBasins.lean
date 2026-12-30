@@ -51,4 +51,14 @@ example : missed roots (fun _ ↦ (4 : V)) = 3 := by
   have e := correct (fun _ ↦ (4 : V)); have h : (outside (fun _ ↦ (4 : V))).card = 3 := by decide
   rw [e, card_compl] at h; exact h
 
+-- Under the identity map the missed label `4` never reaches the targets: no first entry exists.
+example : ¬ ∃ z, MathlibExt.Probability.RandomMappingLeavesAndCore.FirstHit roots id (4 : V) z := by
+  rw [← mem_basin_iff_exists_firstHit]
+  simp [basin, roots]
+
+-- The uniform probability that a label of `Fin 5` is a target is two fifths.
+example : uniform (fun v : V ↦ v ∈ roots) = 2 / 5 := by
+  rw [uniform_eq_sum_ite_div_card, Fin.sum_univ_five]
+  norm_num [roots]
+
 end MathlibExtTest.RandomMappingAbsorbingBasins

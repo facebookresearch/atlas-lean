@@ -160,7 +160,10 @@ public theorem FirstHit.map {V W} {R : Finset V} {S : Finset W} {f g} (e : V →
   | step h _ ih =>
     exact .step (mt (pres _).mp h) (comm _ h ▸ ih)
 
-private lemma route_iter {V R f} {x z : V} (p : FirstHit R f x z) : ∃ k : ℕ, f^[k] x ∈ R := by
+/-- **A first entry is reached by an iterate.** If the orbit $x, f(x), f(f(x)), \ldots$ first
+meets $R$ at $z$, then $f^{k}(x) \in R$ for some natural number $k$. -/
+public theorem FirstHit.exists_iterate_mem {V R f} {x z : V} (p : FirstHit R f x z) :
+    ∃ k : ℕ, f^[k] x ∈ R := by
   induction p with
   | stop h =>
     exact ⟨0, h⟩
@@ -186,7 +189,7 @@ private lemma change_targets {V} [DecidableEq V] (R : Finset V) (a : V) (fresh :
   · intro all
     refine ⟨fun x ↦ (all x).elim (fun _ p ↦ trunc p), ?_⟩
     intro loop
-    have hits (y : V) : ∃ k : ℕ, f^[k] y ∈ R := route_iter (all y).choose_spec
+    have hits (y : V) : ∃ k : ℕ, f^[k] y ∈ R := FirstHit.exists_iterate_mem (all y).choose_spec
     let D (y : V) := Nat.find (hits y)
     have drop (y) (hy : y ∉ R) : D (f y) < D y := by
       have spec : f^[D y] y ∈ R := Nat.find_spec (hits y)
@@ -422,7 +425,7 @@ private lemma join_ok {V} [Fintype V] [DecidableEq V] {C : Finset V} (g : Rooted
   rw [inCore]
   constructor
   · intro cyc
-    have cap := route_iter (all x).choose_spec
+    have cap := FirstHit.exists_iterate_mem (all x).choose_spec
     obtain ⟨j, hj⟩ := cap
     obtain ⟨d, dp, ret⟩ := mem_periodicPts.mp cyc
     have hit := (closed.iterate (j * d - j)) hj
