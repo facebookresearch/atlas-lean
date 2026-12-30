@@ -23,8 +23,9 @@ import Mathlib.Data.Finset.Prod
 This file proves the padded form of Boucher, Bowe, Gagie, Puglisi and Sadakane's
 variable-order reduction (DCC 2015; arXiv:1411.2718v2, §§3–4). Terminal rows keep
 nodes represented but do not supply sentinel-labelled edges. Complete chains of
-prefix dummies supply the missing ordinary connections. The zero-order graph is
-treated separately, because its one possible node has no last character.
+prefix dummies supply the missing ordinary connections. The last-character identity
+is stated only at positive orders, because the one possible node of the zero-order
+graph has no last character.
 
 The model and its theorem retain their original declaration names so that the
 existing graph pages keep their links. No succinct representation or running
@@ -314,9 +315,9 @@ private theorem source_at_max {α : Type*} {K : ℕ} {w : List α}
   exact shorter_self _
 
 open Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn
-  (IsBOSSMatrix RowLT IsNode HasEdge HasTargets HasSources IsMaxlen IsMaxlenFn firstMaxlen
+  (IsBOSSMatrix RowLT IsNode HasEdge HasTargets IsMaxlen IsMaxlenFn firstMaxlen
     isMaxlenFn_firstMaxlen exists_interval_of_isNode forward_eq_bind_maxlen
-    lastchar_eq_bind_maxlen backward_eq_image_maxlen)
+    lastchar_eq_bind_maxlen)
 
 private theorem isBOSSMatrix_rowMatrix {α : Type*} [LinearOrder α] {K : ℕ}
     {rows : List (List α)} (sentinel : α)
@@ -352,16 +353,6 @@ private theorem length_of_mem_nodes {α : Type*} [DecidableEq α] {K k : ℕ}
   obtain ⟨w, hw, rfl⟩ := (mem_nodes hlength).mp hu
   rw [length_shorter, source_length (hlength w hw), Nat.min_eq_left hk]
 
-private theorem padded_longer_eq {α : Type*} [LinearOrder α] {K k : ℕ}
-    {rows : List (List α)} (hlength : ∀ w ∈ rows, w.length = K + 1)
-    (sentinel : α) (u : List α) :
-    longer K rows u k = Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn.longer
-      (rowMatrix sentinel rows) u k := by
-  ext β
-  rw [mem_padded_longer hlength]
-  simp [Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn.longer, rowMatrix, shorter,
-    Function.comp_def]
-
 private theorem hasTargets_rowMatrix {α : Type*} [LinearOrder α] {K : ℕ} {rows : List (List α)}
     (hlength : ∀ w ∈ rows, w.length = K + 1) {sentinel a : α}
     (hpadding : SentinelPadding K sentinel rows) (ha : a ≠ sentinel) :
@@ -374,22 +365,6 @@ private theorem hasTargets_rowMatrix {α : Type*} [LinearOrder α] {K : ℕ} {ro
   refine ⟨(z.dropLast, z.getLastD sentinel), List.mem_map.mpr ⟨z, hz, rfl⟩, ?_⟩
   change z.dropLast = (w.dropLast ++ [a]).drop 1
   rw [← hra, row_split sentinel hwne, hzt, List.drop_one]
-
-private theorem hasSources_rowMatrix {α : Type*} [LinearOrder α] {K : ℕ} {rows : List (List α)}
-    (hlength : ∀ w ∈ rows, w.length = K + 1) {sentinel a : α} {u : List α}
-    (hpadding : SentinelPadding K sentinel rows) (ha : a ≠ sentinel)
-    (hu : u.getLast? = some a) : HasSources (rowMatrix sentinel rows) u := by
-  intro r hr hur
-  obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hr
-  change u <:+ w.dropLast at hur
-  obtain ⟨p, hp⟩ := hur
-  have hlast : w.dropLast.getLast? = some a := by
-    rw [← hp, List.getLast?_append, hu]
-    rfl
-  obtain ⟨z, hz, hzt, _⟩ := hpadding.source hw ha hlast
-  refine ⟨(z.dropLast, z.getLastD sentinel), List.mem_map.mpr ⟨z, hz, rfl⟩, ?_⟩
-  change (z.dropLast ++ [z.getLastD sentinel]).drop 1 = w.dropLast
-  rw [row_split sentinel (row_ne_nil (hlength z hz)), List.drop_one, hzt]
 
 private theorem padded_hasEdge_eq {α : Type*} [LinearOrder α] {K : ℕ}
     {rows : List (List α)} (hlength : ∀ w ∈ rows, w.length = K + 1)
@@ -598,44 +573,6 @@ private theorem last_of_suffix {α : Type*} {u v : List α} {a : α}
   rw [← hp, List.getLast?_append, ha]
   rfl
 
-private theorem padded_backward_eq_of_ordinary {α : Type*} [LinearOrder α] {K : ℕ}
-    {rows : List (List α)} (hlength : ∀ w ∈ rows, w.length = K + 1)
-    {sentinel a : α} {u : List α} (hk : u.length ≤ K) (ha : a ≠ sentinel)
-    (hu : u.getLast? = some a) :
-    backward K sentinel rows u = Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn.backward
-      (rowMatrix sentinel rows) u := by
-  ext y
-  rw [mem_padded_backward hlength]
-  simp only [Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn.backward, rowMatrix,
-    List.mem_toFinset, List.mem_map, List.mem_filter, decide_eq_true_eq]
-  constructor
-  · rintro ⟨w, hw, _, hv, hy⟩
-    refine ⟨_, ⟨⟨w, hw, rfl⟩, ?_⟩, hy⟩
-    change shorter (w.dropLast ++ [w.getLastD sentinel]) u.length = u
-    rw [row_split sentinel (row_ne_nil (hlength w hw)),
-      ← shorter_tail (by rw [hlength w hw]; omega)]
-    exact hv
-  · rintro ⟨r, ⟨hr, hv⟩, hy⟩
-    obtain ⟨w, hw, rfl⟩ := hr
-    change shorter (w.dropLast ++ [w.getLastD sentinel]) u.length = u at hv
-    rw [row_split sentinel (row_ne_nil (hlength w hw)),
-      ← shorter_tail (by rw [hlength w hw]; omega)] at hv
-    have hs : u <:+ w := (suffix_iff_shorter.mpr hv).trans
-      (by simpa only [List.drop_one] using List.drop_suffix 1 w)
-    refine ⟨w, hw, ?_, hv, hy⟩
-    rw [last_of_suffix hs hu]
-    simpa using ha
-
-private theorem padded_backward_empty_of_sentinel {α : Type*} [DecidableEq α] {K : ℕ}
-    {rows : List (List α)} (hlength : ∀ w ∈ rows, w.length = K + 1)
-    {sentinel : α} {u : List α} (hu : u.getLast? = some sentinel) :
-    backward K sentinel rows u = ∅ := by
-  refine Finset.eq_empty_iff_forall_notMem.mpr fun y hy => ?_
-  obtain ⟨w, _, hlast, hcut, _⟩ := (mem_padded_backward hlength).mp hy
-  have hs : u <:+ w := (suffix_iff_shorter.mpr hcut).trans
-    (by simpa only [List.drop_one] using List.drop_suffix 1 w)
-  exact hlast (last_of_suffix hs hu)
-
 private theorem wildcard_isMaxlen {α : Type*} [LinearOrder α] {K : ℕ}
     {rows : List (List α)} {sentinel : α} {choose : Finset (List α) → Option (List α)}
     (hmx : IsMaxlenFn (rowMatrix sentinel rows) (compatibleMaxlen K sentinel rows choose))
@@ -678,54 +615,6 @@ private theorem mem_backwardViaLift {α : Type*} [DecidableEq α] {K k : ℕ} {s
   intro v
   cases h : maxlen K sentinel rows choose v none <;> simp [Finset.mem_image]
 
-private theorem padded_backward_order_zero {α : Type*} [LinearOrder α] {K : ℕ}
-    {rows : List (List α)} {sentinel : α} (hlength : ∀ w ∈ rows, w.length = K + 1)
-    (hpadding : SentinelPadding K sentinel rows) (hK : 0 < K)
-    (hM : IsBOSSMatrix K (rowMatrix sentinel rows))
-    {choose : Finset (List α) → Option (List α)}
-    (hmx : IsMaxlenFn (rowMatrix sentinel rows) (compatibleMaxlen K sentinel rows choose)) :
-    backward K sentinel rows [] = backwardViaLift K 0 sentinel rows choose [] := by
-  ext y
-  rw [mem_padded_backward hlength, mem_backwardViaLift]
-  constructor
-  · rintro ⟨w, hw, ho, _, hy⟩
-    have hwne := row_ne_nil (hlength w hw)
-    let a := w.getLastD sentinel
-    have hwa : w.getLast? = some a := row_last sentinel hwne
-    have ha : a ≠ sentinel := fun h => ho (hwa.trans (congrArg some h))
-    obtain ⟨z, hz, hz'⟩ := hpadding.target hw ho
-    have hlast : z.dropLast.getLast? = some a := by
-      rw [hz', List.getLast?_tail, hlength w hw, ite_eq_right (by omega), hwa]
-    obtain ⟨p, hp⟩ := List.getLast?_eq_some_iff.mp hlast
-    have hvs : [a] <:+ z.dropLast := ⟨p, hp.symm⟩
-    have hvl : [a] ∈ longer K rows [] (0 + 1) :=
-      (mem_padded_longer hlength).mpr
-        ⟨⟨z, hz, suffix_iff_shorter.mp hvs⟩, List.nil_suffix⟩
-    have hm : IsMaxlen (rowMatrix sentinel rows) [a] none z.dropLast := by
-      exact ⟨hvs, (z.dropLast, z.getLastD sentinel), List.mem_map.mpr ⟨z, hz, rfl⟩, rfl,
-        fun _ h => (Option.not_mem_none _ h).elim⟩
-    obtain ⟨β, hβ⟩ := wildcard_some_of_isMaxlen hmx hm
-    have hmβ := wildcard_isMaxlen hmx hβ
-    have hbl := length_of_isMaxlen hM hmβ
-    obtain ⟨hbs, r, hr, hrv, _⟩ := hmβ
-    obtain ⟨z', hzM, rfl⟩ := List.mem_map.mp hr
-    change z'.dropLast = β at hrv
-    have hl : z'.dropLast.getLast? = some a := by
-      rw [hrv]
-      exact last_of_suffix hbs (by simp)
-    obtain ⟨t, htM, htv, hta⟩ := hpadding.source hzM ha hl
-    have htl : t.dropLast.length = K := source_length (hlength t htM)
-    have hmem : t.dropLast ∈ backward K sentinel rows β := by
-      refine (mem_padded_backward hlength).mpr ⟨t, htM, ?_, ?_, ?_⟩
-      · rw [hta]
-        simpa using ha
-      · rw [htv, hrv, shorter_self]
-      · rw [hbl, ← htl, shorter_self]
-    exact ⟨[a], hvl, β, hβ, t.dropLast, hmem, by simpa [shorter] using hy⟩
-  · rintro ⟨v, _, β, _, p, hp, hy⟩
-    obtain ⟨w, hw, ho, _, _⟩ := (mem_padded_backward hlength).mp hp
-    exact ⟨w, hw, ho, by simp [shorter], by simpa [shorter] using hy⟩
-
 private theorem padded_backward_reduction {α : Type*} [LinearOrder α] {K : ℕ}
     {rows : List (List α)} {sentinel : α} (hlength : ∀ w ∈ rows, w.length = K + 1)
     (hpadding : SentinelPadding K sentinel rows) (hM : IsBOSSMatrix K (rowMatrix sentinel rows))
@@ -733,47 +622,50 @@ private theorem padded_backward_reduction {α : Type*} [LinearOrder α] {K : ℕ
     (hmx : IsMaxlenFn (rowMatrix sentinel rows) (compatibleMaxlen K sentinel rows choose))
     {u : List α} (hk : u.length < K) :
     backward K sentinel rows u = backwardViaLift K u.length sentinel rows choose u := by
-  classical
-  cases hlast : u.getLast? with
-  | none =>
-    have he := List.getLast?_eq_none_iff.mp hlast
-    subst u
-    exact padded_backward_order_zero hlength hpadding hk hM hmx
-  | some a =>
-    by_cases ha : a = sentinel
-    · subst a
-      rw [padded_backward_empty_of_sentinel hlength hlast, eq_comm]
-      refine Finset.eq_empty_iff_forall_notMem.mpr fun y hy => ?_
-      obtain ⟨v, hv, β, hβ, p, hp, _⟩ := mem_backwardViaLift.mp hy
-      have hvs := ((mem_padded_longer hlength).mp hv).2
-      have hbs := (wildcard_isMaxlen hmx hβ).1
-      have hb := last_of_suffix (hvs.trans hbs) hlast
-      rw [padded_backward_empty_of_sentinel hlength hb] at hp
-      exact Finset.notMem_empty _ hp
-    · have hne : u ≠ [] := by
-        intro he
-        simp [he] at hlast
-      have ha' : u.getLast hne = a :=
-        Option.some.inj ((List.getLast?_eq_some_getLast hne).symm.trans hlast)
-      rw [padded_backward_eq_of_ordinary hlength hk.le ha hlast,
-        backward_eq_image_maxlen hM hne hk (ha' ▸ hasTargets_rowMatrix hlength hpadding ha)
-          (hasSources_rowMatrix hlength hpadding ha hlast) hmx,
-        Finset.biUnion_image]
-      unfold backwardViaLift
-      apply Finset.biUnion_congr (padded_longer_eq hlength sentinel u).symm
-      intro w hw
-      have hw' : w ∈ longer K rows u (u.length + 1) :=
-        (padded_longer_eq hlength sentinel u) ▸ hw
-      have hwu := ((mem_padded_longer hlength).mp hw').2
-      cases hβ : maxlen K sentinel rows choose w none with
-      | none => simp [compatibleMaxlen, hβ]
-      | some β =>
-        have hspec := wildcard_isMaxlen hmx hβ
-        have hlen := length_of_isMaxlen hM hspec
-        have hl := last_of_suffix (hwu.trans hspec.1) hlast
-        simp only [compatibleMaxlen, reduceCtorEq, ite_false, hβ, Option.map_some,
-          Option.getD_some]
-        rw [padded_backward_eq_of_ordinary hlength hlen.le ha hl]
+  have hcut {w : List α} {a : α} (h : w.getLast? = some a) :
+      shorter w (u.length + 1) = shorter w.dropLast u.length ++ [a] := by
+    obtain ⟨p, rfl⟩ := List.getLast?_eq_some_iff.mp h
+    simp only [shorter, List.rtake_concat_succ, List.dropLast_concat]
+  ext y
+  rw [mem_padded_backward hlength, mem_backwardViaLift]
+  constructor
+  · rintro ⟨w, hw, ho, hu, rfl⟩
+    have hwl := hlength w hw
+    have hwa := row_last sentinel (row_ne_nil hwl)
+    have ha : w.getLastD sentinel ≠ sentinel := fun h => ho (hwa.trans (congrArg some h))
+    obtain ⟨z, hz, hzw⟩ := hpadding.target hw ho
+    -- The lifted suffix consists of the predecessor followed by the edge label.
+    have hv : shorter z.dropLast (u.length + 1) =
+        shorter w.dropLast u.length ++ [w.getLastD sentinel] := by
+      rw [hzw, shorter_tail (by omega), hcut hwa]
+    have hvz : shorter w.dropLast u.length ++ [w.getLastD sentinel] <:+ z.dropLast :=
+      hv ▸ List.drop_suffix _ _
+    have huv : u <:+ shorter w.dropLast u.length ++ [w.getLastD sentinel] :=
+      List.suffix_of_suffix_length_le (hzw ▸ suffix_iff_shorter.mpr hu) hvz (by
+        rw [List.length_append, length_shorter, source_length hwl, List.length_singleton]
+        omega)
+    obtain ⟨β, hβ⟩ := wildcard_some_of_isMaxlen hmx
+      ⟨hvz, _, List.mem_map.mpr ⟨z, hz, rfl⟩, rfl, fun _ h => (Option.not_mem_none _ h).elim⟩
+    obtain ⟨hvβ, r, hr, hrβ, _⟩ := wildcard_isMaxlen hmx hβ
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hr
+    obtain rfl : x.dropLast = β := hrβ
+    obtain ⟨t, ht, htx, hta⟩ := hpadding.source hx ha (last_of_suffix hvβ (by simp))
+    refine ⟨_, (mem_padded_longer hlength).mpr ⟨⟨z, hz, hv⟩, huv⟩, _, hβ, t.dropLast,
+      (mem_padded_backward hlength).mpr ⟨t, ht, ?_, ?_, ?_⟩, ?_⟩
+    · simpa [hta] using ha
+    · rw [htx, shorter_self]
+    · rw [source_length (hlength x hx), source_at_max (hlength t ht)]
+    · -- Removing the edge label from the lifted suffix recovers the predecessor.
+      apply List.append_cancel_right (bs := [w.getLastD sentinel])
+      rw [← hcut hta, ← shorter_tail (by rw [hlength t ht]; omega), htx]
+      simpa [length_shorter, source_length hwl, hk.le] using suffix_iff_shorter.mp hvβ
+  · rintro ⟨v, hv, β, hβ, p, hp, rfl⟩
+    have hmax := wildcard_isMaxlen hmx hβ
+    obtain ⟨w, hw, ho, hwβ, rfl⟩ := (mem_padded_backward hlength).mp hp
+    refine ⟨w, hw, ho, suffix_iff_shorter.mp ?_, ?_⟩
+    · exact ((mem_padded_longer hlength).mp hv).2.trans
+        (hmax.1.trans (suffix_iff_shorter.mpr hwβ))
+    · rw [length_of_isMaxlen hM hmax, source_at_max (hlength w hw)]
 
 /-! ### The full padded reduction -/
 
