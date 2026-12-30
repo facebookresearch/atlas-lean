@@ -15,6 +15,7 @@ public import MathlibExt.Analysis.SpecialFunctions.Elliptic.WeierstrassCurveUnif
 
 import MathlibExt.Analysis.WeierstrassAdditionTheorem
 import MathlibExt.Analysis.SpecialFunctions.Elliptic.WeierstrassPValues
+import MathlibExt.Analysis.SpecialFunctions.Elliptic.WeierstrassParametrizationHolomorphic
 
 /-!
 # The Weierstrass parametrization is a group isomorphism
@@ -218,37 +219,6 @@ private theorem Phi_surjective (L : PeriodPair) : Function.Surjective (Phi L) :=
       rw [L.derivWeierstrassP_neg]
       exact hy
 
-/-- The second derivative at `z ∉ Λ` where `℘'(z) ≠ 0`. -/
-private theorem deriv_derivWeierstrassP (L : PeriodPair) (z : ℂ) (hz : z ∉ L.lattice)
-    (hne : L.derivWeierstrassP z ≠ 0) :
-    deriv ℘'[L] z = 6 * (℘[L] z) ^ 2 - L.g₂ / 2 := by
-  have hopen : IsOpen ((L.lattice : Set ℂ)ᶜ) := L.isClosed_lattice.isOpen_compl
-  have heq : (fun u => (℘'[L] u) ^ 2) =ᶠ[𝓝 z]
-      (fun u => 4 * (℘[L] u) ^ 3 - L.g₂ * ℘[L] u - L.g₃) := by
-    filter_upwards [hopen.mem_nhds hz] with u hu
-    exact L.derivWeierstrassP_sq u hu
-  have hderiv := heq.deriv_eq
-  have hL : DifferentiableAt ℂ ℘'[L] z :=
-    (L.analyticOnNhd_derivWeierstrassP z hz).differentiableAt
-  have hP : DifferentiableAt ℂ ℘[L] z :=
-    (L.analyticOnNhd_weierstrassP z hz).differentiableAt
-  have hP' : deriv ℘[L] z = ℘'[L] z := congrFun L.deriv_weierstrassP z
-  have dPow3 : DifferentiableAt ℂ (fun u => (℘[L] u) ^ 3) z := hP.fun_pow 3
-  have d4 : DifferentiableAt ℂ (fun u => 4 * (℘[L] u) ^ 3) z := dPow3.const_mul 4
-  have dG : DifferentiableAt ℂ (fun u => L.g₂ * ℘[L] u) z := hP.const_mul _
-  have dF : DifferentiableAt ℂ (fun u => 4 * (℘[L] u) ^ 3 - L.g₂ * ℘[L] u) z :=
-    d4.sub dG
-  have dC : DifferentiableAt ℂ (fun _ => L.g₃) z := differentiableAt_const _
-  rw [deriv_fun_pow hL 2, deriv_fun_sub dF dC, deriv_fun_sub d4 dG,
-    deriv_const_mul_field 4, deriv_fun_pow hP 3, deriv_const_mul_field _, hP',
-    deriv_const] at hderiv
-  have key : 2 * L.derivWeierstrassP z *
-      (deriv ℘'[L] z - (6 * (℘[L] z) ^ 2 - L.g₂ / 2)) = 0 := by
-    linear_combination hderiv
-  have hq0 : 2 * L.derivWeierstrassP z ≠ 0 := mul_ne_zero two_ne_zero hne
-  have hsub := (mul_eq_zero.mp key).resolve_left hq0
-  exact sub_eq_zero.1 hsub
-
 /-- Distinct `℘`-values for the chord case. -/
 private theorem weierstrassP_ne (L : PeriodPair) (z w : ℂ)
     (hw : w ∉ L.lattice) (hz : z ∉ L.lattice)
@@ -264,11 +234,10 @@ private theorem weierstrassP_ne (L : PeriodPair) (z w : ℂ)
     rw [add_comm]
     exact h
 
-/-- The `Y`-coordinate of the chord addition formula, when `℘'(w) ≠ 0`. -/
-private theorem derivWeierstrassP_add_of_ne (L : PeriodPair) (z w : ℂ)
+/-- The `Y`-coordinate of the chord addition formula. -/
+private theorem derivWeierstrassP_add (L : PeriodPair) (z w : ℂ)
     (hw : w ∉ L.lattice) (hz : z ∉ L.lattice)
-    (hadd : z + w ∉ L.lattice) (hsub : z - w ∉ L.lattice)
-    (hne : L.derivWeierstrassP w ≠ 0) :
+    (hadd : z + w ∉ L.lattice) (hsub : z - w ∉ L.lattice) :
     L.derivWeierstrassP (z + w) =
       -(((℘'[L] z - ℘'[L] w) / (℘[L] z - ℘[L] w)) * ℘[L] (z + w) +
         (℘'[L] z - ((℘'[L] z - ℘'[L] w) / (℘[L] z - ℘[L] w)) * ℘[L] z)) := by
@@ -291,7 +260,7 @@ private theorem derivWeierstrassP_add_of_ne (L : PeriodPair) (z w : ℂ)
   have hNderiv : deriv (fun v => ℘'[L] z - ℘'[L] v) w =
       -(6 * (℘[L] w) ^ 2 - L.g₂ / 2) := by
     rw [deriv_fun_sub (differentiableAt_const _) hLw, deriv_const,
-      deriv_derivWeierstrassP L w hw hne]
+      L.deriv_derivWeierstrassP hw]
     ring
   have hP'w : deriv ℘[L] w = ℘'[L] w := congrFun L.deriv_weierstrassP w
   have hDderiv : deriv (fun v => ℘[L] z - ℘[L] v) w = -℘'[L] w := by
@@ -385,50 +354,6 @@ private theorem derivWeierstrassP_add_of_ne (L : PeriodPair) (z w : ℂ)
     (mul_eq_zero.mp hmain).resolve_left (mul_ne_zero (by norm_num) hPw)
   linear_combination hcancel
 
-/-- The `Y`-coordinate of the chord addition formula. -/
-private theorem derivWeierstrassP_add (L : PeriodPair) (z w : ℂ)
-    (hw : w ∉ L.lattice) (hz : z ∉ L.lattice)
-    (hadd : z + w ∉ L.lattice) (hsub : z - w ∉ L.lattice) :
-    L.derivWeierstrassP (z + w) =
-      -(((℘'[L] z - ℘'[L] w) / (℘[L] z - ℘[L] w)) * ℘[L] (z + w) +
-        (℘'[L] z - ((℘'[L] z - ℘'[L] w) / (℘[L] z - ℘[L] w)) * ℘[L] z)) := by
-  by_cases hnew : L.derivWeierstrassP w ≠ 0
-  · exact derivWeierstrassP_add_of_ne L z w hw hz hadd hsub hnew
-  · push Not at hnew
-    by_cases hnez : L.derivWeierstrassP z ≠ 0
-    · have hsub' : w - z ∉ L.lattice := by
-        intro hm
-        apply hsub
-        have e : z - w = -(w - z) := by ring
-        rw [e]
-        exact neg_mem hm
-      have hadd' : w + z ∉ L.lattice := by
-        rw [add_comm]
-        exact hadd
-      have hswap := derivWeierstrassP_add_of_ne L w z hz hw hadd' hsub' hnez
-      have ha : (℘'[L] w - ℘'[L] z) / (℘[L] w - ℘[L] z) =
-          (℘'[L] z - ℘'[L] w) / (℘[L] z - ℘[L] w) := by
-        rw [show ℘'[L] w - ℘'[L] z = -((℘'[L] z - ℘'[L] w)) by ring,
-          show ℘[L] w - ℘[L] z = -((℘[L] z - ℘[L] w)) by ring, neg_div_neg_eq]
-      rw [add_comm w z, ha] at hswap
-      have h1 : ((℘'[L] z - ℘'[L] w) / (℘[L] z - ℘[L] w)) * (℘[L] z - ℘[L] w) =
-          ℘'[L] z - ℘'[L] w :=
-        div_mul_cancel₀ _ (weierstrassP_ne L z w hw hz hadd hsub)
-      linear_combination hswap - h1
-    · push Not at hnez
-      have hPw := weierstrassP_ne L z w hw hz hadd hsub
-      have ha0 : (℘'[L] z - ℘'[L] w) / (℘[L] z - ℘[L] w) = 0 := by
-        simp [hnez, hnew]
-      have h2z : 2 * z ∈ L.lattice := (L.derivWeierstrassP_eq_zero_iff hz).1 hnez
-      have h2w : 2 * w ∈ L.lattice := (L.derivWeierstrassP_eq_zero_iff hw).1 hnew
-      have h0 : L.derivWeierstrassP (z + w) = 0 := by
-        apply (L.derivWeierstrassP_eq_zero_iff hadd).2
-        have e : 2 * (z + w) = 2 * z + 2 * w := by ring
-        rw [e]
-        exact add_mem h2z h2w
-      rw [ha0, hnez]
-      linear_combination h0
-
 /-- The derivative is nonzero off the lattice when doubling stays off the lattice. -/
 private theorem derivWeierstrassP_ne_zero (L : PeriodPair) (z : ℂ)
     (hz : z ∉ L.lattice) (h2z : z + z ∉ L.lattice) : ℘'[L] z ≠ 0 := by
@@ -449,7 +374,7 @@ private theorem weierstrassP_double (L : PeriodPair) (z : ℂ)
     (L.analyticOnNhd_weierstrassP z hz).differentiableAt
   have hP'z : deriv ℘[L] z = ℘'[L] z := congrFun L.deriv_weierstrassP z
   have hP'' : deriv ℘'[L] z = 6 * (℘[L] z) ^ 2 - L.g₂ / 2 :=
-    deriv_derivWeierstrassP L z hz hne
+    L.deriv_derivWeierstrassP hz
   have h1 : HasDerivAt ℘'[L] (deriv ℘'[L] z) z := hLz.hasDerivAt
   have h2 : HasDerivAt ℘[L] (℘'[L] z) z := by
     have hh := hPz.hasDerivAt
@@ -540,7 +465,7 @@ private theorem derivWeierstrassP_double (L : PeriodPair) (z : ℂ)
     (L.analyticOnNhd_weierstrassP z hz).differentiableAt
   have hP'z : deriv ℘[L] z = ℘'[L] z := congrFun L.deriv_weierstrassP z
   have hP'' : deriv ℘'[L] z = 6 * (℘[L] z) ^ 2 - L.g₂ / 2 :=
-    deriv_derivWeierstrassP L z hz hne
+    L.deriv_derivWeierstrassP hz
   have dN : DifferentiableAt ℂ (fun u => 6 * (℘[L] u) ^ 2 - L.g₂ / 2) z :=
     ((hPz.fun_pow 2).const_mul 6).sub_const _
   have dD : DifferentiableAt ℂ ℘'[L] z := hLz
