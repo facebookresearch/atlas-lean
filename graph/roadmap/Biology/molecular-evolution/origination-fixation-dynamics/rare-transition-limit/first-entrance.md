@@ -25,22 +25,18 @@ the empty square matrix is invertible and there are no entrance rows to evaluate
 
 ## Proof depends on
 
-- [Jump matrix](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-jump-matrix.md)
-- [Law of one step](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-step-measure.md)
-- [Holding times](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-holding-time.md)
-- [First step and remaining steps](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-map-first.md)
-- [First-jump decomposition](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path-eq-ite.md)
-- [Non-explosion](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ae-tendsto-ctmc-jump-time.md)
-- [Backward equations for the mean hitting time](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time-backward.md)
+- [Invertible blocks of a rate matrix and reachability](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/invertible-blocks-and-reachability.md), for the inverse and its signs
+- [Almost sure entrance into a set and reachability](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/almost-sure-entrance-and-reachability.md), for the criterion, with states of zero exit rate included
+- [First-step equation for the entrance location](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/first-step-equation-for-the-entrance-location.md), for the boundary problem of the entrance location
+- [Backward equations for the mean hitting time](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time-backward.md), for the boundary problem of the mean time
 
 ## Expansion
 
-Separate the criterion for invertibility from the two boundary problems, one for
-the entrance location and one for the mean time. Include states of zero exit rate
-in the criterion.
+The criterion and the two boundary problems have pages of their own. It remains to compare the formulas for $A$ and $m$ with a published account of absorbing continuous-time chains.
 
 ## Sources
 
+- J. R. Norris, *Markov Chains*, Cambridge Series in Statistical and Probabilistic Mathematics 2, Cambridge University Press, 1997, Section 3.3: background, for hitting probabilities and mean hitting times.
 - Derived here. The path and hitting-time conventions are those of ATLAS,
   `ProbabilityTheory.ctmcPath`, `ProbabilityTheory.ctmcInputMeasure` and
   `ProbabilityTheory.ctmcHittingTime`.
