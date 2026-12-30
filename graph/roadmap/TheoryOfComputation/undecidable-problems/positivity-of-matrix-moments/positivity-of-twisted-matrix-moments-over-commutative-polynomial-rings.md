@@ -16,16 +16,12 @@ The source's claims beyond the statement above. Theorem 20 shows that positivity
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A full expansion needs two pages:
-
-- The undecidability of matrix mortality for products of the form $A_1^{n_1} \cdots A_d^{n_d} = 0$, with the allowed range of the exponents $n_i$ and the pairs $(s,d)$ of matrix size and number of matrices for which undecidability is proved.
-- The reduction from this version of matrix mortality to the twisted moment problem.
+- [Polynomial values as coefficients of twisted matrix moments](polynomial-values-as-coefficients-of-twisted-matrix-moments.md): the fixed matrix $M$, and a matrix $A$ whose twisted moments list the values of a given polynomial on $\mathbb N^d$.
+- [Nonnegativity of integer polynomials on the natural numbers is undecidable in bounded degree](../diophantine-sets-and-hilbert-s-tenth-problem/nonnegativity-of-polynomials-on-natural-numbers-is-undecidable.md), with the number of variables and the degree fixed.
 
 ## Sources
 
 - Bell, Halava, Harju, Karhumäki and Potapov, *International Journal of Algebra and Computation* 18:1231–1241, 2008 (not read; unverified).
 - G. De les Coves, J. Graf, A. Klingler and T. Netzer, "Positive moments forever: Undecidable and decidable cases", *Linear Algebra and its Applications* 722:255–275, 2025, doi:[10.1016/j.laa.2025.05.015](https://doi.org/10.1016/j.laa.2025.05.015); read as arXiv:2404.15053v2 ([arXiv](https://arxiv.org/abs/2404.15053v2)), whose numbering is used (one global counter): the moment membership problem of Section 2, Lemma 16, Theorems 20, 22 and 24 in Section 4, and the conclusion.
+
+The two steps linked under Proof depends on are derived here, from the undecidability of Hilbert's tenth problem.
