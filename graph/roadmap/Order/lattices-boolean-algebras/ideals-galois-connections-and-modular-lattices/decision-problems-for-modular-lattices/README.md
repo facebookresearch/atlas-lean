@@ -23,6 +23,7 @@ Algorithmic questions about equations in modular lattices and in lattices of sub
 - [Reduction of a von Neumann frame](von-neumann-frame-reduction.md)
 - [The group of a 4-frame in a modular lattice](group-of-a-four-frame.md)
 - [The general linear group as the group of a frame of subspaces](general-linear-group-as-the-group-of-a-frame.md)
+- [A 4-frame is given by four elements](four-frame-from-four-elements.md)
 - [A 4-frame with two elements of its group is given by five elements](four-frame-with-two-group-elements-from-five-elements.md)
 - [Group elements give units of the canonical 4-frame](group-elements-as-frame-units.md)
 - [Group-ring submodule lattices embed into subspace lattices](group-ring-submodule-embedding.md)

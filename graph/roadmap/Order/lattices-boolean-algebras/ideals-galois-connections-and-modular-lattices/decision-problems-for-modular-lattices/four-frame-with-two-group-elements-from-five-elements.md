@@ -29,11 +29,12 @@ and that $g\vee a_i=a_1\vee a_2$, $g\wedge a_i=a_\bot$ for $i=1,2$ and $h'\vee a
 
 ## Proof depends on
 
+- [A 4-frame is given by four elements](four-frame-from-four-elements.md), for the frame, which needs only $p,q,r,s$
 - [The group of a 4-frame in a modular lattice](group-of-a-four-frame.md): the partial composition and its associative law
 
 ## Expansion
 
-First compare the five elements with those of the cited section. A good expansion treats the frame, which needs only $p,q,r,s$, on a page of its own.
+The frame, which needs only $p,q,r,s$, has a page of its own, listed first under Proof depends on. What is left is the part on $x$: the two elements $g$ and $h$ of the group, and that every pair of elements of the group arises. A source check compares the five elements with those of the cited section.
 
 ## Sources
 
