@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Additive.RealProgressionFinsetFacts
+import Mathlib.Algebra.Order.Group.Pointwise.Interval
 import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -44,35 +45,18 @@ private theorem ap_mem_ge (c : ℝ) (x m d : ℕ)
   obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hc
   exact le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg i) (Nat.cast_nonneg d))
 
+private theorem coe_realIntervalSet (n : ℕ) :
+    (realIntervalSet n : Set ℝ) = Int.castAddHom ℝ '' Set.Icc 0 ((n : ℤ) - 1) := by
+  rw [← Finset.coe_Icc, Int.Icc_eq_finset_map, Finset.coe_map, Set.image_image]
+  simp [realIntervalSet]
+
 private theorem interval_add_interval (n : ℕ) (hn : 1 ≤ n) :
     realIntervalSet n + realIntervalSet n = realIntervalSet (2 * n - 1) := by
-  ext z
-  constructor
-  · intro h
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp h
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp ha
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hb
-    rw [Finset.mem_range] at hi hj
-    refine Finset.mem_image.mpr ⟨i + j, Finset.mem_range.mpr (by omega), ?_⟩
-    push_cast
-    ring
-  · intro h
-    obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp h
-    rw [Finset.mem_range] at hk
-    by_cases hkn : k < n
-    · refine Finset.mem_add.mpr ⟨(k : ℝ),
-        Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr hkn, rfl⟩, (0 : ℝ),
-        Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (by omega), by simp⟩, ?_⟩
-      simp
-    · push Not at hkn
-      refine Finset.mem_add.mpr ⟨((n - 1 : ℕ) : ℝ),
-        Finset.mem_image.mpr ⟨n - 1, Finset.mem_range.mpr (by omega), rfl⟩,
-        ((k - (n - 1) : ℕ) : ℝ),
-        Finset.mem_image.mpr ⟨k - (n - 1), Finset.mem_range.mpr (by omega), rfl⟩, ?_⟩
-      have h2 : (((k - (n - 1) : ℕ)) : ℝ) = (k : ℝ) - (((n - 1 : ℕ)) : ℝ) :=
-        Nat.cast_sub (by omega : n - 1 ≤ k)
-      rw [h2]
-      ring
+  have h : (0 : ℤ) ≤ n - 1 := by omega
+  have htop : (n : ℤ) - 1 + (n - 1) = ↑(2 * n - 1 : ℕ) - 1 := by omega
+  apply Finset.coe_injective
+  rw [Finset.coe_add, coe_realIntervalSet, coe_realIntervalSet, ← Set.image_add,
+    Set.Icc_add_Icc h h, zero_add, htop]
 
 private theorem card_interval_add (n : ℕ) (hn : 1 ≤ n) :
     (realIntervalSet n + realIntervalSet n).card = 2 * n - 1 := by
@@ -81,41 +65,10 @@ private theorem card_interval_add (n : ℕ) (hn : 1 ≤ n) :
 private theorem interval_sub_interval (n : ℕ) (hn : 1 ≤ n) :
     realIntervalSet n - realIntervalSet n =
       (Finset.Icc (-((n : ℤ) - 1)) ((n : ℤ) - 1)).image (fun t : ℤ => (t : ℝ)) := by
-  ext z
-  constructor
-  · intro h
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_sub.mp h
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp ha
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hb
-    rw [Finset.mem_range] at hi hj
-    refine Finset.mem_image.mpr ⟨(i : ℤ) - (j : ℤ),
-      Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_⟩
-    push_cast
-    ring
-  · intro h
-    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp h
-    rw [Finset.mem_Icc] at ht
-    by_cases ht0 : 0 ≤ t
-    · have htn : (t.toNat : ℤ) = t := Int.toNat_of_nonneg ht0
-      have hlt : (t.toNat : ℤ) < (n : ℤ) := by omega
-      have hmem : t.toNat < n := by exact_mod_cast hlt
-      have htnR : ((t.toNat : ℕ) : ℝ) = (t : ℝ) := by rw [← Int.cast_natCast, htn]
-      refine Finset.mem_sub.mpr ⟨((t.toNat : ℕ) : ℝ),
-        Finset.mem_image.mpr ⟨t.toNat, Finset.mem_range.mpr hmem, rfl⟩, (0 : ℝ),
-        Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (by omega), by simp⟩, ?_⟩
-      rw [htnR, sub_zero]
-    · push Not at ht0
-      have hnt : ((-t).toNat : ℤ) = -t := Int.toNat_of_nonneg (by omega : 0 ≤ -t)
-      have hlt : ((-t).toNat : ℤ) < (n : ℤ) := by omega
-      have hmem : (-t).toNat < n := by exact_mod_cast hlt
-      have hntR : (((-t).toNat : ℕ) : ℝ) = -(t : ℝ) := by
-        rw [← Int.cast_natCast, hnt, Int.cast_neg]
-      refine Finset.mem_sub.mpr ⟨(0 : ℝ),
-        Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (by omega), by simp⟩,
-        (((-t).toNat : ℕ) : ℝ),
-        Finset.mem_image.mpr ⟨(-t).toNat, Finset.mem_range.mpr hmem, rfl⟩, ?_⟩
-      rw [hntR]
-      ring
+  have h : (0 : ℤ) ≤ n - 1 := by omega
+  apply Finset.coe_injective
+  rw [Finset.coe_sub, coe_realIntervalSet, ← Set.image_sub, Set.Icc_sub_Icc h h, zero_sub,
+    sub_zero, Finset.coe_image, Finset.coe_Icc, Int.coe_castAddHom]
 
 private theorem card_interval_sub (n : ℕ) (hn : 1 ≤ n) :
     (realIntervalSet n - realIntervalSet n).card = 2 * n - 1 := by
