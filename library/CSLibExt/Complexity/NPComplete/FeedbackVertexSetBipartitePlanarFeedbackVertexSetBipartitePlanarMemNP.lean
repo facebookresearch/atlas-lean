@@ -15,15 +15,10 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartiteDefs
 public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanarDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartite
-import CSLibExt.Complexity.NPComplete.GeodeticSetMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Finset.Max
 import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Tactic.FieldSimp
@@ -788,22 +783,7 @@ private def Valid (es : List (ℕ × ℕ)) (rs : List Row) : Prop :=
     ¬ c.1 = a.1 → ¬ c.1 = b.1 →
     Above (fun r : Row => r.2.1) (fun r => r.2.2.1) (fun r => r.2.2.2) a b c
 
-open GeodeticSet (Tests Reads) in
-private theorem validTest : Tests (fun p : FeedbackVertexSetInstance × List Row =>
-    Valid p.1.2.1 p.2) := by
-  unfold Valid Above
-  repeat' first
-    | apply Tests.all
-    | apply Tests.any
-    | apply Tests.and
-    | apply Tests.or
-    | apply Tests.not
-    | apply Tests.imp
-    | apply Tests.eq
-    | apply Tests.lt
-    | exact Reads.input
-    | apply Reads.fst
-    | apply Reads.snd
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le)
 
 section Edges
 
@@ -886,28 +866,9 @@ private theorem validPlanar {rs : List Row} (h : Valid es rs) :
     simp only [X, ite_eq_right ha, ite_eq_right hc]
     exact ⟨ac, ac⟩
 
-private theorem tableLength (vs : List (Fin n)) (x y z : Fin n → ℕ)
-    (hx : ∀ a, x a ≤ n) (hy : ∀ a, y a ≤ n) (hz : ∀ a, z a ≤ n) :
-    (bitEncode (vs.map fun a => (a.val, x a, y a, z a))).length ≤
-      vs.length * (14 * n.size + 7) := by
-  induction vs with
-  | nil => rw [List.length_nil, Nat.zero_mul]; exact le_rfl
-  | cons a vs ih =>
-    let rs := vs.map fun v => (v.val, x v, y v, z v)
-    change (delimit (delimit (bitEncode a.val) ++ (delimit (bitEncode (x a)) ++
-      (delimit (bitEncode (y a)) ++ bitEncode (z a)))) ++ bitEncode rs).length ≤ _
-    change (bitEncode rs).length ≤ _ at ih
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      List.length_cons, Nat.add_mul, one_mul]
-    have := Nat.size_le_size a.isLt.le
-    have := Nat.size_le_size (hx a)
-    have := Nat.size_le_size (hy a)
-    have := Nat.size_le_size (hz a)
-    omega
-
-private theorem shortTable {w : List Bool} (hw : bitDecode w = some (n, es, K))
-    (wf : FeedbackVertexSet.WellFormed (n, es, K)) (hp : (Graph (n, es, K)).IsPlanar) :
-    ∃ rs, Valid es rs ∧ (bitEncode rs).length ≤ 64 * (w.length + 1) ^ 2 := by
+private theorem shortTable (wf : FeedbackVertexSet.WellFormed (n, es, K))
+    (hp : (Graph (n, es, K)).IsPlanar) :
+    ∃ rs, Valid es rs ∧ (bitEncode rs).length ≤ 7 * (bitEncode (n, es, K)).length ^ 2 := by
   obtain ⟨x, y, z, sep⟩ := ranksOfPlanar hp
   obtain ⟨X, hx, lx⟩ := compress Finset.univ x
   obtain ⟨Y, hy, ly⟩ := compress Finset.univ y
@@ -934,99 +895,82 @@ private theorem shortTable {w : List Bool} (hw : bitDecode w = some (n, es, K))
     · exact Or.inl ⟨lx i k (Finset.mem_univ _) a, lx j k (Finset.mem_univ _) b⟩
     · exact Or.inr (.inl ⟨ly i k (Finset.mem_univ _) a, ly j k (Finset.mem_univ _) b⟩)
     · exact Or.inr (.inr ⟨lz i k (Finset.mem_univ _) a, lz j k (Finset.mem_univ _) b⟩)
-  · refine (tableLength vs X Y Z hx hy hz).trans ?_
-    have vl : vs.length = es.length + es.length := by simp [vs]
-    have el := decoded_middle_list_length_le hw
-    have ns : n.size ≤ w.length + 1 := by
-      obtain ⟨p, r, eq, hd, _⟩ := decoded_pair_parts hw
-      have hs := MinimumEquivalentDigraph.size_decodeNat_le p
-      rw [show Computability.decodeNat p = n from Option.some.inj hd] at hs
-      rw [eq, List.length_append, length_delimit]
+  · refine (length_bitEncode_list_le (m := 7 * n.size + 3) ?_).trans ?_
+    · intro r hr
+      obtain ⟨a, _, rfl⟩ := List.mem_map.mp hr
+      simp only [R, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      have := Nat.size_le_size a.isLt.le
+      have := Nat.size_le_size (hx a)
+      have := Nat.size_le_size (hy a)
+      have := Nat.size_le_size (hz a)
       omega
-    have h := Nat.mul_le_mul (show vs.length ≤ 2 * w.length by omega)
-      (show 14 * n.size + 7 ≤ 21 * (w.length + 1) by omega)
-    nlinarith
+    · have := PolyRaw.length_le_encode_list es
+      rw [sq, mul_left_comm 7]
+      simp only [vs, List.length_map, List.length_append, List.length_attach,
+        length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      apply Nat.mul_le_mul <;> omega
 
 end Edges
 
 /-! ## Combining the two certificates -/
 
-open FrameLoop StreamScan
-
--- The bipartite witness occupies the first frame. The remaining bits must decode
--- to the rank table, which is checked against the same input as the first witness.
-private theorem combined :
-    ∃ f : List Bool × List Bool → Bool, IsPolyTime f ∧
-      (∀ x, feedbackVertexSetBipartitePlanarDec x →
-        ∃ w, List.length w ≤ 193 * (x.length + 1) ^ 2 ∧ f (x, w)) ∧
-      ∀ x w, f (x, w) → feedbackVertexSetBipartitePlanarDec x := by
-  classical
-  obtain ⟨v, hv, vc, vs⟩ := FeedbackVertexSetBipartite.exists_verifier
-  obtain ⟨g, hg, test⟩ := validTest
-  let f (p : List Bool × List Bool) :=
-    v (p.1, firstFrame p.2) && (bitDecode (α := List Row) (afterFrame p.2)).isSome &&
-      g (delimit p.1 ++ afterFrame p.2)
-  have check {x y : List Bool} {i : FeedbackVertexSetInstance} {rs : List Row}
-      (hx : bitDecode x = some i) (hy : bitDecode y = some rs) :
-      g (delimit x ++ y) = true ↔ Valid i.2.1 rs := by
-    have h : bitDecode (delimit x ++ y) = some (i, rs) := by
-      rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-      simp only [Option.bind_some, hx, hy, Option.map_some]
-    exact test h
-  refine ⟨f, ?_, ?_, ?_⟩
-  · have u : IsPolyTime unframeBits := polyBlocks _ _ _
-    have a := polyFirstFrame.comp u
-    have b := polyAfterFrame.comp u
-    have c := b.comp polyAfterFrame
-    have d : PolyDecodable (List Row) := polyDecodable_list
-      (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
-        (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
-    have h := IsPolyTime.combine Bool.and
-      (IsPolyTime.combine Bool.and ((polyPair a (b.comp polyFirstFrame)).comp hv) (d _ c))
-      ((polyPack a c).comp hg)
-    refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun ⟨x, w⟩ => ?_
-    have e : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [f, Function.comp_apply, e, firstFrame_delimit, afterFrame_delimit,
-      unframeBits_encode]
-  · intro x h
-    cases hx : bitDecode (α := FeedbackVertexSetInstance) x with
-    | none => simp [feedbackVertexSetBipartitePlanarDec, hx] at h
-    | some i =>
-      obtain ⟨n, es, K⟩ := i
-      simp only [feedbackVertexSetBipartitePlanarDec, hx, decide_eq_true_eq] at h
-      obtain ⟨rs, hr, hl⟩ := shortTable hx h.1.1.1 h.1.2
-      obtain ⟨w, hw, ok⟩ := vc x (by
-        simp only [FeedbackVertexSetBipartite.feedbackVertexSetBipartiteDec, hx, decide_eq_true_eq]
-        exact ⟨h.1.1, h.2⟩)
-      refine ⟨delimit w ++ bitEncode rs, ?_, ?_⟩
-      · rw [List.length_append, length_delimit]
-        have hpos : 0 < (x.length + 1) ^ 2 := by positivity
-        omega
-      · have accepted := (check hx (bitDecode_bitEncode rs)).mpr hr
-        simp [f, ok, accepted]
-  · intro x w h
-    simp only [f, Bool.and_eq_true] at h
-    have h₁ := vs x _ h.1.1
-    obtain ⟨rs, hr⟩ := Option.isSome_iff_exists.mp h.1.2
-    cases hx : bitDecode (α := FeedbackVertexSetInstance) x with
-    | none => simp [FeedbackVertexSetBipartite.feedbackVertexSetBipartiteDec, hx] at h₁
-    | some i =>
-      obtain ⟨n, es, K⟩ := i
-      simp only [FeedbackVertexSetBipartite.feedbackVertexSetBipartiteDec, hx,
-        decide_eq_true_eq] at h₁
-      simp only [feedbackVertexSetBipartitePlanarDec, hx, decide_eq_true_eq]
-      exact ⟨⟨h₁.1, validPlanar ((check hx hr).mp h.2)⟩, h₁.2⟩
+open FrameLoop Polynomial
 
 /-- **FEEDBACK VERTEX SET on planar bipartite graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem feedbackVertexSetBipartitePlanar_mem_NP :
     feedbackVertexSetBipartitePlanarDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨f, hf, complete, sound⟩ := combined
-  refine ⟨Polynomial.C 193 * (Polynomial.X + 1) ^ 2, f, hf, fun x => ?_⟩
-  constructor
-  · intro h
-    simpa using complete x h
-  · rintro ⟨w, _, hw⟩
-    exact sound x w hw
+  classical
+  obtain ⟨v, hv, complete, sound⟩ := FeedbackVertexSetBipartite.exists_verifier
+  let check (p : FeedbackVertexSetInstance × List Row × List Bool) :=
+    v (bitEncode p.1, p.2.2) && decide (Valid p.1.2.1 p.2.1)
+  have hcheck : PolyRaw check := by
+    unfold check
+    apply PolyRaw.and_comp
+    · have hv' := PolyRaw.of_bitsPair hv
+      -- The raw input already encodes the instance. Re-encode those bits as a list for `v`.
+      have enc : PolyRaw (fun i : FeedbackVertexSetInstance => bitEncode i) := by
+        refine ⟨fun bs => bitEncode bs, PolyRaw.isPolyTime ?_, fun _ => rfl⟩
+        simp only [PolyRaw.encode_list, List.map_map, Function.comp_def, PolyRaw.encode_bool,
+          delimit]
+        fun_prop
+      fun_prop
+    · unfold Valid Above
+      simp only [List.decide_forall_mem, Bool.decide_and]
+      simp only [imp_iff_not_or, List.decide_exists_mem, Bool.decide_and, Bool.decide_or,
+        decide_not]
+      fun_prop
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_prod cn cn
+  have dp := polyDecodable_prod dn dn
+  -- Framing doubles the table's bit length and adds one; each bit of `w` takes three bits.
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ FeedbackVertexSetFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cp) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dp) dn))
+    (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cp)))
+      (polyCanonical_list polyCanonical_bool))
+    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dp)))
+      (polyDecodable_list polyDecodable_bool))
+    ?_ hcheck ?_ (C 14 * X ^ 2 + 1 + C 192 * (X + 1) ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := FeedbackVertexSetInstance) x <;>
+      simp [feedbackVertexSetBipartitePlanarDec, hx]
+  · rintro ⟨n, es, K⟩ ⟨rs, w⟩ h
+    simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
+    have hb := sound _ _ h.1
+    simp only [FeedbackVertexSetBipartite.feedbackVertexSetBipartiteDec, bitDecode_bitEncode,
+      decide_eq_true_eq] at hb
+    exact ⟨⟨hb.1, validPlanar h.2⟩, hb.2⟩
+  · rintro ⟨n, es, K⟩ h
+    obtain ⟨rs, hr, hl⟩ := shortTable h.1.1.1 h.1.2
+    obtain ⟨w, hw, ok⟩ := complete (bitEncode (n, es, K)) (by
+      simp only [FeedbackVertexSetBipartite.feedbackVertexSetBipartiteDec, bitDecode_bitEncode,
+        decide_eq_true_eq]
+      exact ⟨h.1.1, h.2⟩)
+    refine ⟨(rs, w), by simp [check, ok, hr], ?_⟩
+    rw [length_bitEncode_prod]
+    simp only [length_bitEncode_bits, eval_mul, eval_C, eval_pow, eval_add, eval_X, eval_one]
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanar
