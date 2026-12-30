@@ -29,8 +29,6 @@ public import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 public import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
 public import Mathlib.Order.MinMax
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Push
 
 /-!
 # Converting a list into a Braun tree (linear time)
@@ -110,17 +108,10 @@ theorem take_nths_2_cons (x : α) (xs : List α) :
     take_nths (i + j) k xs`. -/
 theorem take_nths_drop (i k : ℕ) : ∀ (j : ℕ) (xs : List α),
     take_nths i k (xs.drop j) = take_nths (i + j) k xs := by
-  intro j
-  induction j with
-  | zero => intro xs; simp
-  | succ j ih =>
-    intro xs
-    cases xs with
-    | nil => simp [take_nths]
-    | cons x xs =>
-      have e1 : (x :: xs).drop (j + 1) = xs.drop j := rfl
-      have e2 : i + (j + 1) = (i + j) + 1 := by omega
-      rw [e1, e2, take_nths_succ_cons, ih xs]
+  intro j xs
+  induction j generalizing xs with
+  | zero => simp
+  | succ j ih => cases xs <;> simp [take_nths, ih]
 
 /-- (11.8) `take_nths_00`: `take_nths 0 0 xs = xs`. -/
 theorem take_nths_00 (xs : List α) : take_nths 0 0 xs = xs := by
@@ -133,144 +124,64 @@ theorem take_nths_00 (xs : List α) : take_nths 0 0 xs = xs := by
 /-- (11.9) `take_nths_01_interleave`: interleaving the even and
     odd subsequences recovers the list. -/
 theorem take_nths_01_interleave (xs : List α) :
-    List.interleave (take_nths 0 1 xs) (take_nths 1 1 xs) = xs := by
-  have key : ∀ (n : ℕ) (xs : List α), xs.length = n →
-      List.interleave (take_nths 0 1 xs) (take_nths 1 1 xs) = xs := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | _ n ih =>
-      intro xs hlen
-      cases xs with
-      | nil => simp [take_nths]
-      | cons x xs' =>
-        cases xs' with
-        | nil => simp [take_nths]
-        | cons y xs'' =>
-          have h := ih xs''.length (by simp only [List.length_cons] at hlen; omega) xs'' rfl
-          rw [take_nths_0_cons_cons, take_nths_1_cons_cons]
-          simp only [List.interleave]
-          rw [h]
-  exact key _ xs rfl
+    List.interleave (take_nths 0 1 xs) (take_nths 1 1 xs) = xs :=
+  match xs with
+  | [] => by simp [take_nths]
+  | [_] => by simp [take_nths]
+  | x :: y :: xs => by
+    rw [take_nths_0_cons_cons, take_nths_1_cons_cons]
+    simp only [List.interleave, take_nths_01_interleave xs]
 
 /-- `take_nths` of a non-empty block is non-empty. -/
 theorem take_nths_ne_nil {i k : ℕ} {xs : List α} (h : i < xs.length) :
     take_nths i k xs ≠ [] := by
-  induction xs generalizing i with
-  | nil => simp at h
-  | cons x xs ih =>
-    cases i with
-    | zero => simp [take_nths]
-    | succ j =>
-      have hj : j < xs.length := by
-        have hlen : (x :: xs).length = xs.length + 1 := rfl; omega
-      have h' := ih (i := j) hj
-      rw [take_nths_succ_cons]
-      exact h'
+  induction xs generalizing i <;> cases i <;> simp_all [take_nths]
 
 /-- `take_nths` past the end of the list is empty. -/
 theorem take_nths_eq_nil {i k : ℕ} {xs : List α} (h : xs.length ≤ i) :
     take_nths i k xs = [] := by
-  induction xs generalizing i with
-  | nil => rfl
-  | cons x xs ih =>
-    cases i with
-    | zero => simp at h
-    | succ j =>
-      have hj : xs.length ≤ j := by
-        have hlen : (x :: xs).length = xs.length + 1 := rfl; omega
-      rw [take_nths_succ_cons]
-      exact ih (i := j) hj
+  induction xs generalizing i <;> cases i <;> simp_all [take_nths]
 
 /-- (11.11) `take_nths_empty`: `take_nths i k xs = [] ↔
     xs.length ≤ i`. -/
 theorem take_nths_empty (i k : ℕ) (xs : List α) :
-    take_nths i k xs = [] ↔ xs.length ≤ i := by
-  constructor
-  · intro h
-    by_contra hcon
-    push Not at hcon
-    exact take_nths_ne_nil hcon h
-  · intro h
-    exact take_nths_eq_nil h
+    take_nths i k xs = [] ↔ xs.length ≤ i :=
+  ⟨fun h => not_lt.1 fun hlt => take_nths_ne_nil hlt h, take_nths_eq_nil⟩
 
 /-- (11.14) `length_take_nths`: the even and odd halves differ by
     at most one: their lengths are equal, or the even half has one
     more. -/
 theorem length_take_nths (xs : List α) :
     (take_nths 0 1 xs).length = (take_nths 1 1 xs).length ∨
-    (take_nths 0 1 xs).length = (take_nths 1 1 xs).length + 1 := by
-  have key : ∀ (n : ℕ) (xs : List α), xs.length = n →
-      (take_nths 0 1 xs).length = (take_nths 1 1 xs).length ∨
-      (take_nths 0 1 xs).length = (take_nths 1 1 xs).length + 1 := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | _ n ih =>
-      intro xs hlen
-      cases xs with
-      | nil => left; rfl
-      | cons x xs' =>
-        cases xs' with
-        | nil =>
-          right
-          show (take_nths 0 1 [x]).length = (take_nths 1 1 [x]).length + 1
-          simp [take_nths]
-        | cons y xs'' =>
-          have h := ih xs''.length (by simp only [List.length_cons] at hlen; omega) xs'' rfl
-          rw [take_nths_0_cons_cons, take_nths_1_cons_cons]
-          simp only [List.length_cons]
-          omega
-  exact key _ xs rfl
+    (take_nths 0 1 xs).length = (take_nths 1 1 xs).length + 1 :=
+  match xs with
+  | [] => by simp [take_nths]
+  | [_] => by simp [take_nths]
+  | x :: y :: xs => by
+    simpa [take_nths_0_cons_cons, take_nths_1_cons_cons] using length_take_nths xs
 
 /-- (11.10) `take_nths_take_nths`: `take_nths i m (take_nths j n
     xs) = take_nths (i * 2 ^ n + j) (m + n) xs`. -/
 theorem take_nths_take_nths (i m j n : ℕ) (xs : List α) :
     take_nths i m (take_nths j n xs) = take_nths (i * 2 ^ n + j) (m + n) xs := by
-  have hp : (2 : ℕ) ^ m * 2 ^ n = 2 ^ (m + n) := (pow_add 2 m n).symm
-  have hm : 0 < 2 ^ m := pow_pos (by norm_num) m
-  have hn : 0 < 2 ^ n := pow_pos (by norm_num) n
-  have hge : 2 ^ n ≤ 2 ^ (m + n) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hge2 : 2 ^ m ≤ 2 ^ (m + n) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have hm := Nat.two_pow_pos m
+  have hn := Nat.two_pow_pos n
   induction xs generalizing i j with
   | nil => rfl
   | cons x xs ih =>
-    cases i with
+    cases j with
+    | succ j => exact ih i j
     | zero =>
-      cases j with
+      cases i with
       | zero =>
-        rw [show 0 * 2 ^ n + 0 = 0 from by omega]
-        change x :: take_nths (2 ^ m - 1) m (take_nths (2 ^ n - 1) n xs)
-          = x :: take_nths (2 ^ (m + n) - 1) (m + n) xs
-        rw [ih (2 ^ m - 1) (2 ^ n - 1)]
-        congr 1
-        have h1 : (2 ^ m - 1) * 2 ^ n = 2 ^ m * 2 ^ n - 2 ^ n := by
-          rw [Nat.sub_mul, one_mul]
-        congr 1
+        simp only [Nat.zero_mul, Nat.add_zero, take_nths, ih, Nat.pow_add, Nat.sub_mul, one_mul]
+        have := Nat.le_mul_of_pos_left (2 ^ n) hm
+        congr 2
         omega
-      | succ j' =>
-        change take_nths 0 m (take_nths j' n xs)
-          = take_nths ((0 * 2 ^ n + (j' + 1)) - 1) (m + n) xs
-        rw [show 0 * 2 ^ n + (j' + 1) - 1 = j' from by omega]
-        have h0 := ih 0 j'
-        -- h0 : take_nths 0 m (take_nths j' n xs) = take_nths (0 * 2 ^ n + j') (m + n) xs
-        rw [h0]
-        congr 1
-        omega
-    | succ i' =>
-      cases j with
-      | zero =>
-        have hA : 0 < (i' + 1) * 2 ^ n := Nat.mul_pos (by omega) hn
-        rw [show (i' + 1) * 2 ^ n + 0 = ((i' + 1) * 2 ^ n - 1) + 1 from by omega]
-        change take_nths i' m (take_nths (2 ^ n - 1) n xs)
-          = take_nths (((i' + 1) * 2 ^ n) - 1) (m + n) xs
-        rw [ih i' (2 ^ n - 1)]
-        congr 1
-        have h2 : (i' + 1) * 2 ^ n = i' * 2 ^ n + 2 ^ n := by ring
-        omega
-      | succ j' =>
-        change take_nths (i' + 1) m (take_nths j' n xs)
-          = take_nths ((i' + 1) * 2 ^ n + (j' + 1) - 1) (m + n) xs
-        rw [show (i' + 1) * 2 ^ n + (j' + 1) - 1 = (i' + 1) * 2 ^ n + j' from by omega]
-        exact ih (i' + 1) j'
+      | succ i =>
+        simp only [take_nths, ih, Nat.add_mul, one_mul, Nat.add_zero]
+        rw [show i * 2 ^ n + 2 ^ n = (i * 2 ^ n + (2 ^ n - 1)) + 1 by omega]
+        rfl
 
 /-- (11.13) `take_nths_01_interleave'`: `take_nths` inverts `List.interleave`
 (for the length condition of Braun siblings). -/
@@ -283,22 +194,11 @@ theorem take_nths_01_interleave' {xs ys : List α}
     take_nths 0 1 (List.interleave xs ys) = xs
       ∧ take_nths 1 1 (List.interleave xs ys) = ys) ?_ ?_ xs ys h
   · intro ys h
-    have hy : ys = [] := by
-      have hnil : ([ ] : List α).length = 0 := rfl
-      rcases h with h | h
-      · exact List.eq_nil_of_length_eq_zero (by omega)
-      · omega
-    subst hy; simp [take_nths]
+    obtain rfl : ys = [] := List.eq_nil_of_length_eq_zero (by simp at h; omega)
+    simp [take_nths]
   · intro a xs ys ih h
-    have h' : ys.length = xs.length ∨ ys.length = xs.length + 1 := by
-      have hlen : (a :: xs).length = xs.length + 1 := rfl; omega
-    obtain ⟨h1, h2⟩ := ih h'
-    constructor
-    · simp only [List.interleave]
-      rw [take_nths_0_cons]
-      rw [show (2 : ℕ) ^ 1 - 1 = 1 from by norm_num, h2]
-    · simp only [List.interleave]
-      rw [take_nths_1_cons, h1]
+    obtain ⟨h1, h2⟩ := ih (by simp only [List.length_cons] at h; omega)
+    simp [take_nths, h1, h2]
 
 /-- `braun_list t xs`: `t` is the Braun tree with list `xs`
 (book §11.5.3). `Leaf` relates only to `[]`; a node relates to a
@@ -320,63 +220,35 @@ theorem braun_list_leaf {xs : List α} : braun_list (Leaf : BinaryTree α) xs �
 theorem braun_list_eq {t : BinaryTree α} {xs : List α} (h : braun_list t xs) :
     braun t ∧ xs = list t := by
   induction t generalizing xs with
-  | nil =>
-    refine ⟨braun_leaf, ?_⟩
-    have h' : xs = [] := h
-    exact h'.trans rfl
+  | nil => exact ⟨braun_leaf, h⟩
   | node a l r ihl ihr =>
-    obtain ⟨hne, hhead, hbl, hbr⟩ := h
+    obtain ⟨_, hhead, hbl, hbr⟩ := h
+    obtain ⟨xs, rfl⟩ := List.head?_eq_some_iff.1 hhead
     obtain ⟨hb1, hl1⟩ := ihl hbl
     obtain ⟨hb2, hl2⟩ := ihr hbr
-    have hxs : xs = a :: xs.tail := by
-      cases xs with
-      | nil => exact absurd rfl hne
-      | cons y ys =>
-        have : y = a := by
-          have := hhead
-          simp only [List.head?_cons] at this
-          exact Option.some.inj this
-        subst this; rfl
-    have htake1 : take_nths 1 1 xs = take_nths 0 1 xs.tail := by
-      conv_lhs => rw [hxs, take_nths_1_cons]
-    have htake2 : take_nths 2 1 xs = take_nths 1 1 xs.tail := by
-      conv_lhs => rw [hxs, take_nths_2_cons]
-    have hlen : (take_nths 0 1 xs.tail).length = (take_nths 1 1 xs.tail).length ∨
-        (take_nths 0 1 xs.tail).length = (take_nths 1 1 xs.tail).length + 1 :=
-      length_take_nths xs.tail
-    refine ⟨?_, ?_⟩
-    · exact braun_node.mpr ⟨by
-        rw [← list_length, ← list_length, ← hl1, ← hl2, htake1, htake2]
-        exact hlen, hb1, hb2⟩
-    · change xs = a :: List.interleave (list l) (list r)
-      rw [hxs, ← hl1, ← hl2, htake1, htake2, take_nths_01_interleave]
+    rw [take_nths_1_cons] at hl1
+    rw [take_nths_2_cons] at hl2
+    refine ⟨⟨?_, hb1, hb2⟩, ?_⟩
+    · rw [← list_length, ← list_length, ← hl1, ← hl2]
+      exact length_take_nths xs
+    · rw [list, ← hl1, ← hl2, take_nths_01_interleave]
 
 /-- Converse of Lemma 11.4: a Braun tree with list `xs` satisfies
 `braun_list`. -/
 theorem braun_list_of_braun {t : BinaryTree α} (h : braun t) {ys : List α}
     (hys : list t = ys) : braun_list t ys := by
-  induction t generalizing ys with
-  | nil =>
-    rw [braun_list_leaf]
-    exact hys.symm
+  subst hys
+  induction t with
+  | nil => rfl
   | node a l r ihl ihr =>
-    obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
-    have hcond : (list l).length = (list r).length ∨ (list l).length = (list r).length + 1 := by
-      rw [list_length, list_length]; exact hsz
-    obtain ⟨h1, h2⟩ := take_nths_01_interleave' hcond
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · intro hys'; rw [← hys] at hys'; simp [list] at hys'
-    · have e : ys = a :: List.interleave (list l) (list r) := by rw [← hys]; rfl
-      rw [e]; simp [List.head?_cons]
-    · apply ihl hbl
-      -- list l = take_nths 1 1 ys
-      have e : ys = a :: List.interleave (list l) (list r) := by rw [← hys]; rfl
-      rw [e, take_nths_1_cons]
-      exact h1.symm
-    · apply ihr hbr
-      have e : ys = a :: List.interleave (list l) (list r) := by rw [← hys]; rfl
-      rw [e, take_nths_2_cons]
-      exact h2.symm
+    obtain ⟨hsz, hbl, hbr⟩ := h
+    rw [← list_length (t := l), ← list_length (t := r)] at hsz
+    obtain ⟨h1, h2⟩ := take_nths_01_interleave' hsz
+    refine ⟨by simp [list], by simp [list], ?_, ?_⟩
+    · rw [list, take_nths_1_cons, h1]
+      exact ihl hbl
+    · rw [list, take_nths_2_cons, h2]
+      exact ihr hbr
 
 /-- `nodes ls xs rs`: the list of trees obtained by zipping `ls`,
 `xs`, `rs` (book §11.5.3), padding a missing left or right child
@@ -390,11 +262,7 @@ def nodes : List (BinaryTree α) → List α → List (BinaryTree α) → List (
 /-- (11.15) `(nodes ls xs rs).length = xs.length`. -/
 theorem length_nodes (ls : List (BinaryTree α)) (xs : List α) (rs : List (BinaryTree α)) :
     (nodes ls xs rs).length = xs.length := by
-  induction xs generalizing ls rs with
-  | nil => rfl
-  | cons x xs ih =>
-    change (nodes ls.tail xs rs.tail).length + 1 = xs.length + 1
-    rw [ih]
+  induction xs generalizing ls rs <;> simp_all [nodes]
 
 /-- `nthOrLeaf ts i`: the `i`-th tree of `ts`, or `Leaf` if out of
 range: `(ts[i]?).getD Leaf`. -/
@@ -411,26 +279,7 @@ theorem nth_nodes (ls : List (BinaryTree α)) (xs : List α) (rs : List (BinaryT
       = (xs[i]?).map (fun x => Node (nthOrLeaf ls i) x (nthOrLeaf rs i)) := by
   induction xs generalizing ls rs i with
   | nil => simp [nodes]
-  | cons x xs ih =>
-    cases i with
-    | zero =>
-      have hls : ls.head? = ls[0]? := by cases ls <;> rfl
-      have hrs : rs.head? = rs[0]? := by cases rs <;> rfl
-      simp [nodes, nthOrLeaf, hls, hrs]
-    | succ j =>
-      have hA : nthOrLeaf ls.tail j = nthOrLeaf ls (j + 1) := by
-        change ((ls.tail)[j]?).getD Leaf = ((ls[j + 1]?).getD Leaf)
-        cases ls with
-        | nil => rfl
-        | cons y ls' => simp [List.getElem?_cons_succ]
-      have hB : nthOrLeaf rs.tail j = nthOrLeaf rs (j + 1) := by
-        change ((rs.tail)[j]?).getD Leaf = ((rs[j + 1]?).getD Leaf)
-        cases rs with
-        | nil => rfl
-        | cons y rs' => simp [List.getElem?_cons_succ]
-      have h1 : (nodes ls (x :: xs) rs)[j + 1]? = (nodes ls.tail xs rs.tail)[j]? := by
-        simp [nodes, List.getElem?_cons_succ]
-      rw [h1, ih, List.getElem?_cons_succ, hA, hB]
+  | cons x xs ih => cases i <;> simp [nodes, nthOrLeaf, ih, List.head?_eq_getElem?]
 
 /-- `brauns k xs`: the Braun trees on level `k` (book §11.5.3). Chops off
 a prefix `ys` of length `min xs.length (2 ^ k)` from the input list,
@@ -455,206 +304,46 @@ decreasing_by
     min xs.length (2 ^ k)`. -/
 theorem brauns_length (k : ℕ) (xs : List α) :
     (brauns k xs).length = min xs.length (2 ^ k) := by
-  have key : ∀ (n : ℕ) {k : ℕ} {xs : List α}, xs.length = n →
-      (brauns k xs).length = min xs.length (2 ^ k) := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | _ n ih =>
-      intro k xs hxs
-      cases xs with
-      | nil =>
-        simp only [brauns, List.length_nil, Nat.min_eq_left (Nat.zero_le _)]
-      | cons x xs' =>
-        have hdrop : ((x :: xs').drop (2 ^ k)).length < n := by
-          rw [← hxs, List.length_drop]
-          have hpos : 0 < 2 ^ k := pow_pos (by norm_num) k
-          simp only [List.length_cons]
-          omega
-        have h1 := ih _ hdrop (k := k + 1) (xs := (x :: xs').drop (2 ^ k)) rfl
-        simp only [brauns, length_nodes, List.length_take]
-        rcases le_total (2 ^ k) (x :: xs').length with hle | hle
-        · rw [Nat.min_eq_left hle, Nat.min_eq_right hle]
-        · rw [Nat.min_eq_right hle, Nat.min_eq_left hle]
-  exact key xs.length rfl
+  cases xs <;> simp [brauns, length_nodes, Nat.min_comm]
 
 /-- (11.12) `hd_take_nths`: the head of the `i`-th block is `xs[i]` (needed
 for Theorem 11.5 below, so it is proved here rather than in §11.5.4). -/
 theorem head_take_nths {i k : ℕ} {xs : List α} (h : i < xs.length) :
     (take_nths i k xs).head? = xs[i]? := by
-  induction xs generalizing i with
-  | nil => simp at h
-  | cons x xs ih =>
-    cases i with
-    | zero => simp [take_nths]
-    | succ j =>
-      have hj : j < xs.length := by
-        have hlen : (x :: xs).length = xs.length + 1 := rfl; omega
-      have h' := ih (i := j) hj
-      change (take_nths j k xs).head? = (x :: xs)[j + 1]?
-      rw [h', List.getElem?_cons_succ]
+  induction xs generalizing i <;> cases i <;> simp_all [take_nths]
 
-/-- **Theorem 11.5** (`brauns_correct` in `Array_Braun.thy`), by the book's
-induction on `|xs|` (using (11.10), (11.11), (11.12), (11.16), (11.17)):
-For `i < min xs.length (2 ^ k)`, the forest `brauns k xs` has an `i`-th
-tree `t` satisfying `braun_list t (take_nths i k xs)`. -/
-private theorem brauns_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List α}, xs.length = n →
-    ∀ {i : ℕ}, i < min xs.length (2 ^ k) →
-    ∃ t, (brauns k xs)[i]? = some t ∧ braun_list t (take_nths i k xs) := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro k xs hxs i hi
-    cases xs with
-    | nil =>
-      have h0 : min ([] : List α).length (2 ^ k) = 0 := by
-        simp only [List.length_nil, Nat.min_eq_left (Nat.zero_le _)]
-      rw [h0] at hi
-      omega
-    | cons x xs' =>
-      have hpos : 0 < 2 ^ k := pow_pos (by norm_num) k
-      have hi2 : i < 2 ^ k := (lt_min_iff.mp hi).2
-      have hix : i < (x :: xs').length := (lt_min_iff.mp hi).1
-      have hzs : ((x :: xs').drop (2 ^ k)).length < n := by
-        rw [← hxs, List.length_drop]
-        simp only [List.length_cons]
-        omega
-      have hts_len : (brauns (k + 1) ((x :: xs').drop (2 ^ k))).length
-          = min ((x :: xs').drop (2 ^ k)).length (2 ^ (k + 1)) := brauns_length _ _
-      have hnod : (brauns k (x :: xs'))[i]?
-          = (((x :: xs').take (2 ^ k))[i]?).map (fun y =>
-              Node
-                (nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) i) y
-                (nthOrLeaf ((brauns (k + 1) ((x :: xs').drop (2 ^ k))).drop (2 ^ k)) i)) := by
-        simp only [brauns]
-        exact nth_nodes _ _ _ _
-      have hys_take : ((x :: xs').take (2 ^ k))[i]? = (x :: xs')[i]? := by
-        simp only [List.getElem?_take, ite_eq_left hi2]
-      have hnode : (brauns k (x :: xs'))[i]?
-          = some (Node
-              (nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) i) (x :: xs')[i]
-              (nthOrLeaf ((brauns (k + 1) ((x :: xs').drop (2 ^ k))).drop (2 ^ k)) i)) := by
-        rw [hnod, hys_take, List.getElem?_eq_getElem hix]
-        rfl
-      refine ⟨Node
-        (nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) i) (x :: xs')[i]
-        (nthOrLeaf ((brauns (k + 1) ((x :: xs').drop (2 ^ k))).drop (2 ^ k)) i),
-        hnode, ?_⟩
-      have hhead : (take_nths i k (x :: xs')).head? = some (x :: xs')[i] := by
-        rw [head_take_nths hix, List.getElem?_eq_getElem hix]
-      have hne : take_nths i k (x :: xs') ≠ [] := take_nths_ne_nil hix
-      have hblock1 : take_nths 1 1 (take_nths i k (x :: xs'))
-          = take_nths (i + 2 ^ k) (k + 1) (x :: xs') := by
-        rw [take_nths_take_nths]
-        congr 1 <;> omega
-      have hblock2 : take_nths 2 1 (take_nths i k (x :: xs'))
-          = take_nths (i + 2 * 2 ^ k) (k + 1) (x :: xs') := by
-        rw [take_nths_take_nths]
-        congr 1 <;> omega
-      refine ⟨hne, hhead, ?_, ?_⟩
-      · -- Left child: `ts[i]`, or `Leaf` when `i` is out of range.
-        rw [hblock1]
-        by_cases hlt : i < (brauns (k + 1) ((x :: xs').drop (2 ^ k))).length
-        · have hlt' : i < min ((x :: xs').drop (2 ^ k)).length (2 ^ (k + 1)) := by
-            rw [← hts_len]; exact hlt
-          obtain ⟨t, ht, hbl⟩ := ih _ hzs (k := k + 1)
-            (xs := (x :: xs').drop (2 ^ k)) rfl hlt'
-          have hnth : nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) i = t := by
-            change ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[i]?).getD Leaf = t
-            rw [ht]
-            rfl
-          rw [hnth]
-          have hdrop : take_nths i (k + 1) ((x :: xs').drop (2 ^ k))
-              = take_nths (i + 2 ^ k) (k + 1) (x :: xs') :=
-            take_nths_drop i (k + 1) (2 ^ k) (x :: xs')
-          rw [← hdrop]
-          exact hbl
-        · have hleaf : nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) i
-              = Leaf := by
-            change ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[i]?).getD Leaf = Leaf
-            rw [List.getElem?_eq_none_iff.mpr
-              (by omega : (brauns (k + 1) ((x :: xs').drop (2 ^ k))).length ≤ i)]
-            rfl
-          rw [hleaf]
-          have hempty : take_nths (i + 2 ^ k) (k + 1) (x :: xs') = [] := by
-            apply (take_nths_empty _ _ _).mpr
-            have hge : ((x :: xs').drop (2 ^ k)).length ≤ i := by
-              by_contra hc
-              push Not at hc
-              have hlt2 : i < 2 ^ (k + 1) := by
-                have hpow : 2 ^ (k + 1) = 2 * 2 ^ k := by rw [pow_succ']
-                omega
-              have h1 : i < min ((x :: xs').drop (2 ^ k)).length (2 ^ (k + 1)) :=
-                lt_min_iff.mpr ⟨hc, hlt2⟩
-              rw [← hts_len] at h1
-              omega
-            have hzd : ((x :: xs').drop (2 ^ k)).length
-                = (x :: xs').length - 2 ^ k := by
-              rw [List.length_drop]
-            omega
-          rw [hempty]
-          exact braun_list_leaf.mpr rfl
-      · -- Right child: `ts[i + 2^k]`, or `Leaf` when out of range.
-        rw [hblock2]
-        have hdrop_nth : nthOrLeaf
-            ((brauns (k + 1) ((x :: xs').drop (2 ^ k))).drop (2 ^ k)) i
-            = nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) (2 ^ k + i) := by
-          change (((brauns (k + 1) ((x :: xs').drop (2 ^ k))).drop (2 ^ k))[i]?).getD Leaf
-              = ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[2 ^ k + i]?).getD Leaf
-          rw [List.getElem?_drop]
-        rw [hdrop_nth]
-        by_cases hlt : 2 ^ k + i < (brauns (k + 1) ((x :: xs').drop (2 ^ k))).length
-        · have hlt' : 2 ^ k + i < min ((x :: xs').drop (2 ^ k)).length (2 ^ (k + 1)) := by
-            rw [← hts_len]; exact hlt
-          obtain ⟨t, ht, hbl⟩ := ih _ hzs (k := k + 1)
-            (xs := (x :: xs').drop (2 ^ k)) rfl hlt'
-          have hnth : nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) (2 ^ k + i)
-              = t := by
-            change ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[2 ^ k + i]?).getD Leaf = t
-            rw [ht]
-            rfl
-          rw [hnth]
-          have hdrop : take_nths (2 ^ k + i) (k + 1) ((x :: xs').drop (2 ^ k))
-              = take_nths (i + 2 * 2 ^ k) (k + 1) (x :: xs') := by
-            have h0 := take_nths_drop (2 ^ k + i) (k + 1) (2 ^ k) (x :: xs')
-            rw [show (2 ^ k + i) + 2 ^ k = i + 2 * 2 ^ k from by omega] at h0
-            exact h0
-          rw [← hdrop]
-          exact hbl
-        · have hleaf : nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) (2 ^ k + i)
-              = Leaf := by
-            change ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[2 ^ k + i]?).getD Leaf
-                = Leaf
-            rw [List.getElem?_eq_none_iff.mpr
-              (by omega : (brauns (k + 1) ((x :: xs').drop (2 ^ k))).length ≤ 2 ^ k + i)]
-            rfl
-          rw [hleaf]
-          have hempty : take_nths (i + 2 * 2 ^ k) (k + 1) (x :: xs') = [] := by
-            apply (take_nths_empty _ _ _).mpr
-            have hge : ((x :: xs').drop (2 ^ k)).length ≤ 2 ^ k + i := by
-              by_contra hc
-              push Not at hc
-              have hlt2 : 2 ^ k + i < 2 ^ (k + 1) := by
-                by_contra hc2
-                push Not at hc2
-                have hpow : 2 ^ (k + 1) = 2 * 2 ^ k := by rw [pow_succ']
-                omega
-              have h1 : 2 ^ k + i < min ((x :: xs').drop (2 ^ k)).length (2 ^ (k + 1)) :=
-                lt_min_iff.mpr ⟨hc, hlt2⟩
-              rw [← hts_len] at h1
-              omega
-            have hzd : ((x :: xs').drop (2 ^ k)).length
-                = (x :: xs').length - 2 ^ k := by
-              rw [List.length_drop]
-            omega
-          rw [hempty]
-          exact braun_list_leaf.mpr rfl
+-- Every slot i < 2^k has the same specification, even past the end of xs:
+-- the missing tree is a leaf and its subsequence is empty.
+private theorem braun_list_brauns (k : ℕ) (xs : List α) (i : ℕ) (hi : i < 2 ^ k) :
+    braun_list (nthOrLeaf (brauns k xs) i) (take_nths i k xs) := by
+  cases xs with
+  | nil => simp [brauns, nthOrLeaf, take_nths, braun_list_leaf]
+  | cons x xs =>
+    rw [brauns, nthOrLeaf, nth_nodes, List.getElem?_take_of_lt hi]
+    by_cases hx : i < (x :: xs).length
+    · have ih := braun_list_brauns (k + 1) ((x :: xs).drop (2 ^ k))
+      have hl := ih i (by rw [pow_succ]; omega)
+      have hr := ih (2 ^ k + i) (by rw [pow_succ]; omega)
+      rw [take_nths_drop] at hl hr
+      rw [List.getElem?_eq_getElem hx]
+      refine ⟨take_nths_ne_nil hx, ?_, ?_, ?_⟩
+      · rw [head_take_nths hx, List.getElem?_eq_getElem hx]
+      · rwa [take_nths_take_nths, show 1 * 2 ^ k + i = i + 2 ^ k by omega, Nat.add_comm 1 k]
+      · rw [take_nths_take_nths, show 2 * 2 ^ k + i = 2 ^ k + i + 2 ^ k by omega, Nat.add_comm 1 k]
+        simpa only [nthOrLeaf, List.getElem?_drop] using hr
+    · rw [List.getElem?_eq_none (not_lt.mp hx), take_nths_eq_nil (not_lt.mp hx)]
+      rfl
+termination_by xs.length
 
 /-- **Theorem 11.5.** `i < min |xs| 2^k ⟹ ∃ t, (brauns k xs)[i]? = some t ∧
 braun_list t (take_nths i k xs)` (`brauns_correct` in `Array_Braun.thy`). -/
 theorem brauns_correct {xs : List α} {k : ℕ} {i : ℕ}
     (hi : i < min xs.length (2 ^ k)) :
-    ∃ t, (brauns k xs)[i]? = some t ∧ braun_list t (take_nths i k xs) :=
-  brauns_correct_aux xs.length rfl hi
+    ∃ t, (brauns k xs)[i]? = some t ∧ braun_list t (take_nths i k xs) := by
+  have h := braun_list_brauns k xs i (lt_min_iff.mp hi).2
+  have hlt : i < (brauns k xs).length := by rwa [brauns_length]
+  rw [nthOrLeaf, List.getElem?_eq_getElem hlt] at h
+  exact ⟨_, List.getElem?_eq_getElem hlt, h⟩
 
 /-- `brauns1 xs`: the Braun tree with list `xs`
 (called `brauns1` in the book). -/
@@ -664,38 +353,9 @@ def brauns1 (xs : List α) : BinaryTree α := (brauns 0 xs).head?.getD Leaf
 (from Theorem 11.5 with `i = k = 0`, Lemma 11.4, and (11.8)). -/
 theorem brauns1_correct (xs : List α) :
     braun (brauns1 xs) ∧ list (brauns1 xs) = xs := by
-  cases xs with
-  | nil =>
-    have h0 : brauns 0 ([] : List α) = [] := by simp [brauns]
-    refine ⟨?_, ?_⟩
-    · change braun ((brauns 0 ([] : List α)).head?.getD Leaf)
-      rw [h0]
-      exact braun_leaf
-    · change list ((brauns 0 ([] : List α)).head?.getD Leaf) = []
-      rw [h0]
-      rfl
-  | cons x xs' =>
-    have h0 : (0 : ℕ) < min (x :: xs').length (2 ^ 0) := by
-      have hlen : (x :: xs').length = xs'.length + 1 := rfl
-      simp
-    obtain ⟨t, ht, hbl⟩ := brauns_correct (xs := x :: xs') (k := 0) (i := 0) h0
-    have hbl' : braun_list t (x :: xs') := by
-      rw [take_nths_00] at hbl
-      exact hbl
-    obtain ⟨hb, hl⟩ := braun_list_eq hbl'
-    have hhead : (brauns 0 (x :: xs')).head?.getD Leaf = t := by
-      have h0 : (brauns 0 (x :: xs')).head? = (brauns 0 (x :: xs'))[0]? := by
-        cases l : brauns 0 (x :: xs') with
-        | nil => rfl
-        | cons y ys => rfl
-      rw [h0, ht]
-      rfl
-    refine ⟨?_, ?_⟩
-    · change braun ((brauns 0 (x :: xs')).head?.getD Leaf)
-      rw [hhead]
-      exact hb
-    · change list ((brauns 0 (x :: xs')).head?.getD Leaf) = (x :: xs')
-      rw [hhead, ← hl]
+  have h := braun_list_eq (braun_list_brauns 0 xs 0 one_pos)
+  rw [take_nths_00, nthOrLeaf, ← List.head?_eq_getElem?] at h
+  exact ⟨h.1, h.2.symm⟩
 
 /-- Running time of `List.take`: one unit per element traversed, plus one
 for the call itself (the book's cost model, Appendix B.4). -/
@@ -713,12 +373,7 @@ def Tnodes : List (BinaryTree α) → List α → List (BinaryTree α) → ℕ
 /-- **(11.18)** `Tnodes ls xs rs = |xs| + 1`. -/
 theorem Tnodes_eq (ls : List (BinaryTree α)) (xs : List α) (rs : List (BinaryTree α)) :
     Tnodes ls xs rs = xs.length + 1 := by
-  induction xs generalizing ls rs with
-  | nil => rfl
-  | cons _ xs ih =>
-    have h := ih (ls := ls.tail) (rs := rs.tail)
-    simp only [Tnodes, List.length_cons]
-    omega
+  induction xs generalizing ls rs <;> simp_all [Tnodes, Nat.add_comm]
 
 /-- `Tbrauns k xs`: running time of `brauns k xs` (book §11.5.3.2). The
 trailing `+ 1` is the cost of the dispatch itself. The recursive result
@@ -744,50 +399,15 @@ Unfolding gives `3A + B + Tbrauns (k+1) zs + 5` with `A = min 2^k |xs|`
 and `B = min 2^k |zs| ≤ A`; the cases `2^k ≤ |xs|` / `|xs| ≤ 2^k` then
 close by arithmetic (`|zs| = |xs| - 2^k`, `|zs| = 0` respectively). -/
 theorem Tbrauns_le (k : ℕ) (xs : List α) : Tbrauns k xs ≤ 9 * (xs.length + 1) := by
-  have key : ∀ (n : ℕ) {k : ℕ} {xs : List α}, xs.length = n →
-      Tbrauns k xs ≤ 9 * (xs.length + 1) := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | _ n ih =>
-      intro k xs hxs
-      cases xs with
-      | nil => simp [Tbrauns]
-      | cons x xs' =>
-        have hzs : ((x :: xs').drop (2 ^ k)).length < n := by
-          rw [← hxs, List.length_drop]
-          simp only [List.length_cons]
-          have hpos : 0 < 2 ^ k := pow_pos (by norm_num) k
-          omega
-        have hIH := ih _ hzs (k := k + 1) (xs := (x :: xs').drop (2 ^ k)) rfl
-        have hZ : ((x :: xs').drop (2 ^ k)).length
-            = (x :: xs').length - 2 ^ k := by rw [List.length_drop]
-        have hX : 1 ≤ (x :: xs').length := by
-          have hlen : (x :: xs').length = xs'.length + 1 := rfl; omega
-        have hpow : 0 < 2 ^ k := pow_pos (by norm_num) k
-        have hle : min (2 ^ k) ((x :: xs').drop (2 ^ k)).length ≤ 2 ^ (k + 1) := by
-          calc min (2 ^ k) ((x :: xs').drop (2 ^ k)).length ≤ 2 ^ k :=
-                Nat.min_le_left _ _
-            _ ≤ 2 ^ (k + 1) := by
-                rw [pow_succ']
-                have hpos : 0 < 2 ^ k := pow_pos (by norm_num) k
-                omega
-        have hmin : min (2 ^ k)
-            (min ((x :: xs').drop (2 ^ k)).length (2 ^ (k + 1)))
-            = min (2 ^ k) ((x :: xs').drop (2 ^ k)).length := by
-          rw [← min_assoc, Nat.min_eq_left hle]
-        simp only [Tbrauns, Ttake, Tdrop, Tnodes_eq, List.length_take, brauns_length, hmin]
-        rcases le_total (2 ^ k) (x :: xs').length with hle | hle
-        · rw [Nat.min_eq_left hle]
-          have hB : min (2 ^ k) ((x :: xs').drop (2 ^ k)).length ≤ 2 ^ k :=
-            Nat.min_le_left _ _
-          omega
-        · rw [Nat.min_eq_right hle]
-          have hZ0 : ((x :: xs').drop (2 ^ k)).length = 0 := by omega
-          have hB : min (2 ^ k) ((x :: xs').drop (2 ^ k)).length = 0 := by
-            rw [hZ0]; exact Nat.min_eq_right (Nat.zero_le _)
-          rw [hB]
-          omega
-  exact key xs.length rfl
+  cases xs with
+  | nil => simp [Tbrauns]
+  | cons x xs =>
+    have hpow := Nat.two_pow_pos k
+    have ih := Tbrauns_le (k + 1) ((x :: xs).drop (2 ^ k))
+    simp only [Tbrauns, Ttake, Tdrop, Tnodes_eq, List.length_take, brauns_length,
+      List.length_drop, List.length_cons] at ih ⊢
+    omega
+termination_by xs.length
 
 end BraunTree
 end Cslib.Algorithms.Lean
