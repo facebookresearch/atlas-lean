@@ -12,14 +12,10 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DodgsonScoreDefs
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Range
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.MapFirst
-import CSLibExt.Computability.Complexity.PairProjection
-import MathlibExt.Computability.TuringMachine.Iteration
 import MathlibExt.GameTheory.Matching.StableMechanism
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 
@@ -787,7 +783,7 @@ private theorem cover_iff {n k : ℕ} {bits : List Bool}
 
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyLengthLe polySize)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.DenseSAT.Converter (bitEncode_eq_flatMap)
 open Cslib.Complexity.PolynomialEncoding.StreamScan
@@ -795,209 +791,6 @@ open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Computability (decodeNat encodeNat)
 
 private abbrev Word := List Bool
-
-private theorem polyId : IsPolyTime (id : Word → Word) :=
-  isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst
-
-private def limitGrowth (f : Word → Word) (w : Word) : Word :=
-  if (f w).length ≤ w.length then f w else w
-
-private theorem polyLimitGrowth {f : Word → Word} (hf : IsPolyTime f) :
-    IsPolyTime (limitGrowth f) := by
-  have h := (polyPair polyId hf).comp polyLengthLe
-  unfold limitGrowth
-  simpa only [Function.comp_def, id_eq, decide_eq_true_eq] using polyIte h hf polyId
-
-private theorem limitGrowth_length (f : Word → Word) (s : Word) :
-    (bitEncode (limitGrowth f s)).length ≤ (bitEncode s).length + 0 := by
-  simp only [length_bitEncode_bits, limitGrowth, Nat.add_zero]
-  split <;> omega
-
-private def dropPass (s : Word) : Word :=
-  if (firstFrame s).isEmpty then s else delimit (firstFrame s).tail ++ (afterFrame s).tail
-
-private theorem polyDrop {a b : Word → Word} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime (fun w => (b w).drop (a w).length) := by
-  have hp : IsPolyTime dropPass :=
-    polyIte (polyFirstFrame.comp polyIsEmpty) polyId
-      (polyPack (polyFirstFrame.comp polyTail) (polyAfterFrame.comp polyTail))
-  let step := limitGrowth dropPass
-  have hloop := IsPolyTime.iterate (polyLimitGrowth hp) 0 (limitGrowth_length dropPass)
-  have hspec (c w : Word) (fuel : ℕ) (hle : c.length ≤ fuel) :
-      step^[fuel] (delimit c ++ w) = delimit [] ++ w.drop c.length := by
-    induction c generalizing w fuel with
-    | nil =>
-      have he : step (delimit [] ++ w) = delimit [] ++ w := by simp [step, limitGrowth, dropPass]
-      simpa using Function.iterate_fixed he fuel
-    | cons b c ih =>
-      cases fuel with
-      | zero => simp at hle
-      | succ fuel =>
-        have hs : step (delimit (b :: c) ++ w) = delimit c ++ w.tail := by
-          have hw : w.tail.length ≤ w.length := by cases w <;> simp
-          simp only [step, limitGrowth, dropPass, firstFrame_delimit, afterFrame_delimit,
-            List.isEmpty_cons, Bool.false_eq_true, ite_false, List.tail_cons, List.length_append,
-            length_delimit, List.length_cons]
-          exact ite_eq_left (by omega)
-        rw [Function.iterate_succ_apply, hs, ih _ _ (by simpa using hle)]
-        cases w <;> simp
-  convert ((polyPack ha hb).comp hloop).comp polyAfterFrame using 2 with w
-  simp only [Function.comp_apply, length_bitEncode_bits]
-  rw [hspec _ _ _ (by simp [length_delimit]; omega), afterFrame_delimit]
-
--- Each step prepends one row and spends one reserved bit per emitted bit. As the reservation
--- is framed, spending these bits frees at least as much space as the row occupies.
-private def loopPass (body : Word → Word) (s : Word) : Word :=
-  let input := firstFrame (afterFrame s)
-  let remaining := firstFrame input
-  if remaining.isEmpty then s
-  else
-    let next := delimit remaining.tail ++ afterFrame input
-    let out := body next
-    delimit ((firstFrame s).drop out.length) ++
-      (delimit next ++ (out ++ afterFrame (afterFrame s)))
-
-private theorem polyLoopPass {body : Word → Word} (hb : IsPolyTime body) :
-    IsPolyTime (loopPass body) := by
-  have hin := polyAfterFrame.comp polyFirstFrame
-  have hrem := hin.comp polyFirstFrame
-  have hnext := polyPack (hrem.comp polyTail) (hin.comp polyAfterFrame)
-  have hout := hnext.comp hb
-  exact polyIte (hrem.comp polyIsEmpty) polyId (polyPack (polyDrop hout polyFirstFrame)
-    (polyPack hnext (polyAppend hout (polyAfterFrame.comp polyAfterFrame))))
-
-private theorem loop_run (body : Word → Word) (q : Polynomial ℕ)
-    (hq : ∀ w, (body w).length ≤ q.eval w.length) (ctx : Word) (Q : ℕ)
-    (i fuel room : ℕ) (acc : Word) (hf : i ≤ fuel) (hr : i * Q ≤ room)
-    (hQ : q.eval (2 * i + 1 + ctx.length) ≤ Q) :
-    ∃ r, (limitGrowth (loopPass body))^[fuel]
-        (delimit (List.replicate room false) ++
-          (delimit (delimit (List.replicate i false) ++ ctx) ++ acc)) =
-      delimit (List.replicate r false) ++ (delimit (delimit [] ++ ctx) ++
-        ((List.range i).flatMap (fun j => body (delimit (List.replicate j false) ++ ctx)) ++
-          acc)) := by
-  induction i generalizing fuel room acc with
-  | zero =>
-    refine ⟨room, ?_⟩
-    have hfix : limitGrowth (loopPass body)
-        (delimit (List.replicate room false) ++ (delimit (delimit [] ++ ctx) ++ acc)) =
-        delimit (List.replicate room false) ++ (delimit (delimit [] ++ ctx) ++ acc) := by
-      simp [limitGrowth, loopPass]
-    simpa using Function.iterate_fixed hfix fuel
-  | succ i ih =>
-    cases fuel with
-    | zero => omega
-    | succ fuel =>
-      rw [Nat.succ_mul] at hr
-      let next := delimit (List.replicate i false) ++ ctx
-      let out := body next
-      have hQi : q.eval (2 * i + 1 + ctx.length) ≤ Q :=
-        (TM2Composition.eval_mono q (by omega)).trans hQ
-      have hout : out.length ≤ Q := by
-        apply (hq next).trans
-        simpa [next, length_delimit] using hQi
-      have hroom : i * Q ≤ room - out.length := by omega
-      have hstep : limitGrowth (loopPass body)
-          (delimit (List.replicate room false) ++
-            (delimit (delimit (List.replicate (i + 1) false) ++ ctx) ++ acc)) =
-          delimit (List.replicate (room - out.length) false) ++ (delimit next ++ (out ++ acc)) := by
-        have hp : loopPass body
-            (delimit (List.replicate room false) ++
-              (delimit (delimit (List.replicate (i + 1) false) ++ ctx) ++ acc)) =
-            delimit (List.replicate (room - out.length) false) ++
-              (delimit next ++ (out ++ acc)) := by
-          simp [loopPass, next, out, List.replicate_succ, List.drop_replicate]
-        rw [limitGrowth, hp]
-        apply ite_eq_left
-        have hlen : next.length = 2 * i + 1 + ctx.length := by simp [next, length_delimit]
-        simp only [List.length_append, length_delimit, List.length_replicate, hlen]
-        have hle : out.length ≤ room := by omega
-        omega
-      rw [Function.iterate_succ_apply, hstep]
-      obtain ⟨r, he⟩ := ih fuel (room - out.length) (out ++ acc) (by omega) hroom hQi
-      refine ⟨r, ?_⟩
-      rw [he]
-      simp [List.range_succ, next, out, List.flatMap_append, List.append_assoc]
-
-private theorem polyEnumerate {c a : Word → Word} (hc : IsPolyTime c) (ha : IsPolyTime a)
-    {f : Word → ℕ → Word}
-    (hf : IsPolyTime fun w => f (afterFrame w) (firstFrame w).length) :
-    IsPolyTime fun w => (List.range (a w).length).flatMap (f (c w)) := by
-  let body := fun w => f (afterFrame w) (firstFrame w).length
-  obtain ⟨q, hq⟩ := IsPolyTime.length_bound hf
-  let input := fun w => delimit (List.replicate (a w).length false) ++ c w
-  have hcount : IsPolyTime (fun w => List.replicate (a w).length false) := by
-    simpa only [Function.comp_def, Polynomial.eval_X] using ha.comp (polySize Polynomial.X)
-  have hi : IsPolyTime input := polyPack hcount hc
-  let step := limitGrowth (loopPass body)
-  let ini := fun w =>
-    delimit (List.replicate ((input w).length * q.eval (input w).length) false) ++
-      (delimit (input w) ++ [])
-  have hroom : IsPolyTime (fun w => List.replicate ((input w).length * q.eval (input w).length)
-      false) := by
-    have hsize := hi.comp (polySize (Polynomial.X * q))
-    change IsPolyTime (fun w => List.replicate ((Polynomial.X * q).eval (input w).length)
-      false) at hsize
-    simpa only [Polynomial.eval_mul, Polynomial.eval_X] using hsize
-  have hinit : IsPolyTime ini := polyPack hroom (polyPack hi (polyConst []))
-  have hr := IsPolyTime.iterate (polyLimitGrowth (polyLoopPass hf)) 0
-    (limitGrowth_length (loopPass body))
-  convert (hinit.comp hr).comp (polyAfterFrame.comp polyAfterFrame) using 2 with w
-  have hlen : (input w).length = 2 * (a w).length + 1 + (c w).length := by
-    simp [input, length_delimit]
-  have hnum : (a w).length ≤ (input w).length := by omega
-  have hfuel : (a w).length ≤ (bitEncode (ini w)).length + 1 := by
-    simp only [ini, length_bitEncode_bits, List.length_append, length_delimit]
-    omega
-  obtain ⟨r, he⟩ := loop_run body q hq (c w) (q.eval (input w).length) (a w).length
-    ((bitEncode (ini w)).length + 1) ((input w).length * q.eval (input w).length) []
-    hfuel (Nat.mul_le_mul_right _ hnum) (by rw [hlen])
-  change _ = afterFrame (afterFrame (step^[((bitEncode (ini w)).length + 1)] (ini w)))
-  rw [he]
-  simp [body]
-
-private theorem polyBinaryLength : IsPolyTime (fun w : Word => encodeNat w.length) := by
-  exact Host.isPolyTime_reduction (c := UnaryNat.component false) (cX := .A) (cO := .O)
-    (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done) (Equiv.refl Bool) _
-    (Polynomial.C 710 * Polynomial.X + Polynomial.C 306) rfl fun w => by
-      let stores := Function.update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k))) .A
-        (w.map fun _ => EmitSS.U)
-      obtain ⟨flag, result, run, output, -⟩ := UnaryNat.run_raw w.length [] false stores
-        (by simp [stores, TM2Program.cnt]) (by simp [stores]) (by simp [stores]) (by simp [stores])
-        (by simp [stores])
-      exact ⟨flag, result, by simpa [stores] using run, by simpa using output⟩
-
-private def UnaryLength (f : Word → ℕ) : Prop := IsPolyTime (fun w => List.replicate (f w) false)
-
-private theorem polyWordLength {f : Word → Word} (hf : IsPolyTime f) :
-    UnaryLength (fun x => (f x).length) := by
-  unfold UnaryLength
-  simpa only [Function.comp_def, Polynomial.eval_X] using hf.comp (polySize Polynomial.X)
-
-private theorem UnaryLength.add {a b : Word → ℕ} (ha : UnaryLength a) (hb : UnaryLength b) :
-    UnaryLength fun w => a w + b w := by
-  simpa only [UnaryLength, List.replicate_add] using polyAppend ha hb
-
-private theorem UnaryLength.mul {a b : Word → ℕ} (ha : UnaryLength a) (hb : UnaryLength b) :
-    UnaryLength fun w => a w * b w := by
-  have h := polyEnumerate polyId ha (f := fun w _ => List.replicate (b w) false)
-    (polyAfterFrame.comp hb)
-  have he (w : Word) (m : ℕ) :
-      (List.range m).flatMap (fun _ => List.replicate (b w) false) =
-        List.replicate (m * b w) false := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, ih, Nat.succ_mul,
-        List.replicate_add]
-  unfold UnaryLength
-  simpa only [List.length_replicate, id_eq, he] using h
-
-private theorem UnaryLength.binary {a : Word → ℕ} (ha : UnaryLength a) :
-    IsPolyTime (fun w => encodeNat (a w)) :=
-  by simpa only [Function.comp_def, List.length_replicate] using ha.comp polyBinaryLength
-
-private theorem UnaryLength.const (n : ℕ) : UnaryLength (fun _ => n) := polyConst _
 
 private def numberField (head : Bool) : Word → Word :=
   scan (fun q b => (q && b, if (if head then q && b else !q) then [b] else []))
@@ -1030,17 +823,17 @@ private def sourceEdges (w : Word) : Word := firstFrame (afterFrame (cliqueToDen
 
 private def sourceE (w : Word) : ℕ := (marks [false] (sourceEdges w)).length
 
-private theorem unaryK : UnaryLength sourceK := polyWordLength (polyNumberField true)
+private theorem unaryK : PolyCount sourceK := .length (polyNumberField true)
 
-private theorem unaryN : UnaryLength sourceN :=
-  polyWordLength ((polyNumberField false).comp (polyNumberField true))
+private theorem unaryN : PolyCount sourceN :=
+  .length ((polyNumberField false).comp (polyNumberField true))
 
 private theorem polySourceEdges : IsPolyTime sourceEdges :=
   (DensestKSubgraph.Internal.CliqueReduction.isPolyTime_cliqueToDensest.comp polyAfterFrame).comp
     polyFirstFrame
 
-private theorem unaryE : UnaryLength sourceE := polyWordLength (polySourceEdges.comp (polyBlocks
-  [] (fun _ => []) (fun _ => [false])))
+private theorem unaryE : PolyCount sourceE :=
+  .length (polySourceEdges.comp (polyBlocks [] (fun _ => []) (fun _ => [false])))
 
 private theorem source_spec (k n : ℕ) (bits : Word) (h : bits.length = (pairs n).length) :
     let w := encodeKG k n bits
@@ -1062,18 +855,12 @@ private theorem source_spec (k n : ℕ) (bits : Word) (h : bits.length = (pairs 
   exact ⟨by simp [sourceK, encodeKG, numberField_spec],
     by simp [sourceN, encodeKG, numberField_spec], he, by rw [sourceE, he, hl]⟩
 
-private theorem polyEncodeRange {a b : Word → ℕ} (ha : UnaryLength a) (hb : UnaryLength b) :
+private theorem polyEncodeRange {a b : Word → ℕ} (ha : PolyCount a) (hb : PolyCount b) :
     IsPolyTime (fun w => bitEncode (List.range' (a w) (b w))) := by
-  have hc := ha.binary
-  have hn := polyFirstFrame.comp polyBinaryLength
-  have hf := (polyEncodeAdd (polyAfterFrame.comp hc) hn).comp polyDelimit
-  have hcomp :
-      IsPolyTime (fun s => delimit (encodeNat (a (afterFrame s) + (firstFrame s).length))) := by
-    simpa only [Function.comp_def, Computability.decode_encodeNat] using hf
-  have hr := polyEnumerate polyId hb
-    (f := fun s j => delimit (encodeNat (a s + j))) hcomp
-  convert hr using 2 with w
-  rw [bitEncode_eq_flatMap, List.range'_eq_map_range, List.flatMap_map, List.length_replicate]
+  have hc : PolyCount (fun s => a (afterFrame s)) := polyAfterFrame.comp ha
+  convert polyFlatMapRange (f := fun s j => delimit (encodeNat (a s + j))) hb
+    ((hc.add (.length polyFirstFrame)).binary.comp polyDelimit) using 2 with w
+  rw [bitEncode_eq_flatMap, List.range'_eq_map_range, List.flatMap_map]
   simp [Nat.add_comm]
 
 private def rawIncident (es : Word) (v q : ℕ) : Bool :=
@@ -1081,7 +868,7 @@ private def rawIncident (es : Word) (v q : ℕ) : Bool :=
   (decodeNat (firstFrame row) == v) || (decodeNat (afterFrame row) == v)
 
 private theorem polyRawIncident {es : Word → Word} {v q : Word → ℕ}
-    (hes : IsPolyTime es) (hv : UnaryLength v) (hq : UnaryLength q) :
+    (hes : IsPolyTime es) (hv : PolyCount v) (hq : PolyCount q) :
     IsPolyTime (fun w => rawIncident (es w) (v w) (q w)) := by
   have hr := polyFrameAt hq.binary hes
   have ha := polyNatEq (hr.comp polyFirstFrame) hv.binary
@@ -1089,8 +876,8 @@ private theorem polyRawIncident {es : Word → Word} {v q : Word → ℕ}
   have h : IsPolyTime (fun w =>
       (decide (decodeNat (firstFrame (frameAt (encodeNat (q w)) (es w))) = v w)) ||
       decide (decodeNat (afterFrame (frameAt (encodeNat (q w)) (es w))) = v w)) := by
-    simpa only [Function.comp_def, Computability.decode_encodeNat] using
-      IsPolyTime.combine Bool.or ha hb
+    simpa only [Function.comp_def, BinaryNatEncoding.bitEncode_nat,
+      Computability.decode_encodeNat] using IsPolyTime.combine Bool.or ha hb
   simpa only [rawIncident, beq_eq_decide] using h
 
 private theorem rawIncident_spec (es : List (ℕ × ℕ)) (v q : ℕ) (h : q < es.length) :
@@ -1109,29 +896,20 @@ private def emitEdges (above : Bool) (es : Word) (v : ℕ) : Word :=
     if rawIncident es v q = above then delimit (encodeNat (q + 1)) else []
 
 private theorem polyEmitEdges (above : Bool) {es : Word → Word} {v : Word → ℕ}
-    (hes : IsPolyTime es) (hv : UnaryLength v) :
+    (hes : IsPolyTime es) (hv : PolyCount v) :
     IsPolyTime (fun w => emitEdges above (es w) (v w)) := by
-  let ctx := fun w => delimit (es w) ++ List.replicate (v w) false
-  have hctx : IsPolyTime ctx := polyPack hes hv
-  have hidx := polyWordLength polyFirstFrame
-  have hvertex := polyWordLength (polyAfterFrame.comp polyAfterFrame)
-  have hr := polyRawIncident (polyAfterFrame.comp polyFirstFrame) hvertex hidx
-  have hc : IsPolyTime (fun w =>
-      if rawIncident (firstFrame (afterFrame w)) (afterFrame (afterFrame w)).length
-          (firstFrame w).length = above
-      then delimit (encodeNat ((firstFrame w).length + 1)) else []) := by
-    have hn := (polyEncodeAdd hidx.binary (polyConst (encodeNat 1))).comp polyDelimit
-    have hout : IsPolyTime (fun w => delimit (encodeNat ((firstFrame w).length + 1))) := by
-      simpa only [Function.comp_def, Computability.decode_encodeNat] using hn
-    cases above
-    · simpa only [Bool.not_eq_true', Function.comp_def] using
-        polyIte (polyNotB hr) hout (polyConst [])
-    · exact polyIte hr hout (polyConst [])
-  have hrun := polyEnumerate hctx (hes.comp (polyBlocks [] (fun _ => []) (fun _ => [false])))
-    (f := fun c q => if rawIncident (firstFrame c) (afterFrame c).length q = above
-      then delimit (encodeNat (q + 1)) else []) hc
-  convert hrun using 2 with w
-  simp [emitEdges, ctx, marks]
+  have hidx := PolyCount.length polyFirstFrame
+  have hr := polyRawIncident (v := fun w => v (afterFrame w)) (polyAfterFrame.comp hes)
+    (polyAfterFrame.comp hv) hidx
+  have hout : IsPolyTime (fun w => delimit (encodeNat ((firstFrame w).length + 1))) :=
+    (hidx.add (.const 1)).binary.comp polyDelimit
+  refine polyFlatMapRange (f := fun w q => if rawIncident (es w) (v w) q = above
+    then delimit (encodeNat (q + 1)) else [])
+    (.length (hes.comp (polyBlocks [] (fun _ => []) (fun _ => [false])))) ?_
+  cases above
+  · simpa only [Bool.not_eq_true', Function.comp_def] using
+      polyIte (polyNotB hr) hout (polyConst [])
+  · exact polyIte hr hout (polyConst [])
 
 private theorem emitEdges_spec (above : Bool) (es : List (ℕ × ℕ)) (v : ℕ) :
     emitEdges above (bitEncode es) v =
@@ -1159,14 +937,14 @@ private theorem emitEdges_spec (above : Bool) (es : List (ℕ × ℕ)) (v : ℕ)
   simpa [Nat.add_comm 1] using go (List.range es.length)
     (fun q hq => List.mem_range.1 hq)
 
-private theorem unaryPadding : UnaryLength (fun w => padding (sourceK w) (sourceE w)) :=
-  (unaryK.add (UnaryLength.const 1)).mul (unaryE.add (UnaryLength.const 1))
+private theorem unaryPadding : PolyCount (fun w => padding (sourceK w) (sourceE w)) :=
+  (unaryK.add (PolyCount.const 1)).mul (unaryE.add (PolyCount.const 1))
 
-private theorem unaryBudget : UnaryLength (fun w => budget (sourceK w) (sourceE w)) :=
-  (unaryK.mul (unaryPadding.add unaryE)).add (UnaryLength.const 1)
+private theorem unaryBudget : PolyCount (fun w => budget (sourceK w) (sourceE w)) :=
+  (unaryK.mul (unaryPadding.add unaryE)).add (PolyCount.const 1)
 
-private theorem unaryCandidates : UnaryLength (fun w => candidateCount (sourceK w) (sourceE w)) :=
-  (((UnaryLength.const 1).add unaryE).add unaryPadding).add (unaryBudget.add (UnaryLength.const 1))
+private theorem unaryCandidates : PolyCount (fun w => candidateCount (sourceK w) (sourceE w)) :=
+  (((PolyCount.const 1).add unaryE).add unaryPadding).add (unaryBudget.add (PolyCount.const 1))
 
 private def emitBallot (w : Word) (v : ℕ) : Word :=
   let k := sourceK w
@@ -1181,23 +959,24 @@ private def emitBallot (w : Word) (v : ℕ) : Word :=
 
 private theorem polyBallot :
     IsPolyTime (fun w => emitBallot (afterFrame w) (firstFrame w).length) := by
-  have pull {f : Word → ℕ} (hf : UnaryLength f) : UnaryLength (fun w => f (afterFrame w)) :=
+  have pull {f : Word → ℕ} (hf : PolyCount f) : PolyCount (fun w => f (afterFrame w)) :=
     polyAfterFrame.comp hf
-  have hv := polyWordLength polyFirstFrame
+  have hv := PolyCount.length polyFirstFrame
   have hen := polyAfterFrame.comp polySourceEdges
-  have hp := polyAfterFrame.comp (polyEncodeRange ((UnaryLength.const 1).add unaryE) unaryPadding)
-  have hs := polyAfterFrame.comp (polyEncodeRange (((UnaryLength.const 1).add unaryE).add
-    unaryPadding) (unaryBudget.add (UnaryLength.const 1)))
-  have hnames := polyAfterFrame.comp (polyEncodeRange (UnaryLength.const 1) unaryE)
-  have hfull := polyAfterFrame.comp (polyEncodeRange (UnaryLength.const 0) unaryCandidates)
+  have hp := polyAfterFrame.comp (polyEncodeRange ((PolyCount.const 1).add unaryE) unaryPadding)
+  have hs := polyAfterFrame.comp (polyEncodeRange (((PolyCount.const 1).add unaryE).add
+    unaryPadding) (unaryBudget.add (PolyCount.const 1)))
+  have hnames := polyAfterFrame.comp (polyEncodeRange (PolyCount.const 1) unaryE)
+  have hfull := polyAfterFrame.comp (polyEncodeRange (PolyCount.const 0) unaryCandidates)
   have hn := polyNatLt hv.binary (pull unaryN).binary
-  have hn4 := polyNatLt hv.binary (pull (unaryN.add (UnaryLength.const 4))).binary
+  have hn4 := polyNatLt hv.binary (pull (unaryN.add (PolyCount.const 4))).binary
   have part1 := polyAppend (polyEmitEdges true hen hv) (polyAppend hp
     (polyAppend (polyConst (delimit (encodeNat 0))) (polyAppend (polyEmitEdges false hen hv) hs)))
   have part3 := polyAppend hnames
     (polyAppend hs (polyAppend (polyConst (delimit (encodeNat 0))) hp))
-  simpa only [emitBallot, Function.comp_def, Computability.decode_encodeNat, decide_eq_true_eq,
-    paddingNames, shieldNames, edgeNames, ← List.range_eq_range'] using
+  simpa only [emitBallot, Function.comp_def, BinaryNatEncoding.bitEncode_nat,
+    Computability.decode_encodeNat, decide_eq_true_eq, paddingNames, shieldNames, edgeNames,
+    ← List.range_eq_range'] using
     polyIte hn part1 (polyIte hn4 hfull part3)
 
 private theorem emitBallot_spec {w : Word} {k n : ℕ} {es : List (ℕ × ℕ)} {v : ℕ}
@@ -1222,13 +1001,10 @@ private def emitElection (w : Word) : Word :=
       encodeNat (budget k e)))
 
 private theorem polyEmitElection : IsPolyTime emitElection := by
-  have hn : UnaryLength (fun w => 2 * sourceN w + 5) :=
-    ((UnaryLength.const 2).mul unaryN).add (UnaryLength.const 5)
-  have hV := polyEnumerate polyId hn
-    (f := fun w i => delimit (emitBallot w i)) (polyBallot.comp polyDelimit)
-  have hlist : IsPolyTime
-      (fun w => (List.range (2 * sourceN w + 5)).flatMap fun i => delimit (emitBallot w i)) := by
-    simpa only [List.length_replicate, id_eq] using hV
+  have hn : PolyCount (fun w => 2 * sourceN w + 5) :=
+    ((PolyCount.const 2).mul unaryN).add (PolyCount.const 5)
+  have hlist := polyFlatMapRange (f := fun w i => delimit (emitBallot w i)) hn
+    (polyBallot.comp polyDelimit)
   exact polyPack unaryCandidates.binary
     (polyPack (polyConst (encodeNat 0)) (polyPack hlist unaryBudget.binary))
 
@@ -1253,12 +1029,10 @@ private def convertGraph (w : Word) : Word :=
   else if sourceK w ≤ sourceN w then emitElection w else []
 
 private theorem polyConvertGraph : IsPolyTime convertGraph := by
-  have hk := (polyPair ((polyNumberField false).comp (polyNumberField true))
-    (polyNumberField true)).comp polyLengthLe
-  unfold convertGraph sourceK sourceN
+  unfold convertGraph
   simpa only [Function.comp_def, decide_eq_true_eq] using
     polyIte (DensestKSubgraph.Internal.CliqueReduction.isPolyTime_cliqueToDensest.comp
-      polyIsEmpty) (polyConst []) (polyIte hk polyEmitElection (polyConst []))
+      polyIsEmpty) (polyConst []) (polyIte (unaryK.le unaryN) polyEmitElection (polyConst []))
 
 private theorem convertGraph_correct (w : Word) :
     vertexCoverDec w = dodgsonScoreDec (convertGraph w) := by
