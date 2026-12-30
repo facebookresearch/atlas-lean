@@ -60,7 +60,19 @@
 
 The delete-one-block jackknife covariance of $B \ge 2$ block values is [a scaled sample covariance](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/jack-cov-eq.md) of the blocks, so it is $0$ exactly when all block values are equal; for independent, identically distributed blocks, $B$ times it is [strongly consistent](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/ae-tendsto-card-smul-jack-cov.md) for their covariance. Neither statement covers dependent blocks.
 
-- [Averages with summable autocovariances converge in mean square](consistency-of-mean-genetic-summaries-under-summ.md)
+**Means over linked loci.** Let $Z_i$ be the real summary at locus $i\ge 0$ on a common
+probability space. Suppose the summaries are square-integrable with common mean $m$ and
+$\operatorname{Cov}(Z_i,Z_{i+h})=\gamma(h)=\operatorname{Cov}(Z_0,Z_h)$ for all integers
+$i,h\ge 0$. If $\sum_{h=0}^{\infty}|\gamma(h)|<\infty$, the genome average consistently estimates
+$m$. For a vector of summaries the scalar conclusions apply to each coordinate satisfying
+these hypotheses. This gives consistency, not a central limit theorem. Using a mixing
+assumption here requires a separate argument for the covariance bound.
+
+- [Variance bound for a mean with summable autocovariances](variance-mean-le.md)
+- [Mean-square consistency under summable autocovariances](tendsto-integral-sq-mean-sub.md)
+- [Consistency in probability under summable autocovariances](tendsto-in-measure-mean.md)
+- [Joint consistency of finitely many sample means under summable autocovariances](tendsto-in-measure-mean-pi.md)
+
 - [Consistency, delta variance and weak-denominator behavior of the f4 ratio](statistical-behavior-of-the-f4-ratio-estimate.md)
 
 - [Genome-wide f-statistics at linked loci and their standard errors](genome-wide-f-statistics-and-their-standard-errors.md)

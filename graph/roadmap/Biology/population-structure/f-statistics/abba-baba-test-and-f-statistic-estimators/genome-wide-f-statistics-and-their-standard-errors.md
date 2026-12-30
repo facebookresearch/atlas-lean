@@ -24,7 +24,7 @@ The statements 2 and 4 do not follow from an arbitrary mixing condition. All blo
 - [Unbiased f2 estimator under binomial sampling](integral-f2-hat.md)
 - [Unbiased f3 estimator under binomial sampling](integral-f3-hat.md)
 - [Unbiased f4 estimator under binomial sampling](integral-f4-hat.md)
-- [Averages with summable autocovariances converge in mean square](consistency-of-mean-genetic-summaries-under-summ.md)
+- [Averages with summable autocovariances converge in mean square](tendsto-integral-sq-mean-sub.md)
 - [Strong law of large numbers](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md), for the block means
 - [Strong consistency of the scaled block jackknife covariance](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/ae-tendsto-card-smul-jack-cov.md)
 - [Covariance of averages of a stationary M-dependent sequence](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/covariance-of-averages-of-m-dependent-stationary-sequences.md)
