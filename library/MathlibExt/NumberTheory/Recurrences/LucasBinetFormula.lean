@@ -11,7 +11,6 @@ module
 public import MathlibExt.NumberTheory.LucasSequence
 import Mathlib.Data.Nat.Fib.Basic
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 @[expose] public section
@@ -19,12 +18,21 @@ import Mathlib.Tactic.Ring
 namespace MetaMathlibExt
 
 section
-/-- `m * alpha ^ (m - 1) * alpha = m * alpha ^ m`; at `m = 0` both sides vanish. -/
-private theorem lucas_binet_aux_mul_pow_pred {K : Type*} [Field K] (alpha : K) (m : ℕ) :
-    (m : K) * alpha ^ (m - 1) * alpha = (m : K) * alpha ^ m := by
-  cases m with
-  | zero => simp
-  | succ m => rw [Nat.add_sub_cancel]; ring
+/-- The initial values and common recurrence determine both Lucas sequences after casting. -/
+private theorem lucas_eq_of_recurrence {K : Type*} [R : Ring K]
+    (params : LucasSequenceParams) (u v : ℕ → K)
+    (h0 : u 0 = 0 ∧ v 0 = 2) (h1 : u 1 = 1 ∧ v 1 = params.p)
+    (step : ∀ n, u (n + 2) = params.p * u (n + 1) - params.q * u n ∧
+      v (n + 2) = params.p * v (n + 1) - params.q * v n) (n : ℕ) :
+    (lucasU params n : K) = u n ∧ (lucasV params n : K) = v n := by
+  induction n using Nat.twoStepInduction with
+  | zero => simp [lucasU_zero, lucasV_zero, h0]
+  | one => simp [lucasU_one, lucasV_one, h1]
+  | more n ih0 ih1 =>
+    rw [lucasU_add_two, lucasV_add_two]
+    push_cast
+    rw [ih0.1, ih0.2, ih1.1, ih1.2]
+    exact ⟨(step n).1.symm, (step n).2.symm⟩
 
 /-- **Binet formulas for Lucas sequences over any field.** Let $P$ and $Q$ be integers with
 $Q \ne 0$, let $U_n = U_n(P, Q)$ and $V_n = V_n(P, Q)$ be the associated Lucas sequences, and let
@@ -49,73 +57,30 @@ theorem lucas_binet_formulas_of_field
       (lucasU params n : K) = (n : K) * alpha ^ (n - 1) ∧
       (lucasV params n : K) = 2 * alpha ^ n) := by
   constructor
-  · intro hne n
-    have hsub : alpha - beta ≠ 0 := sub_ne_zero.mpr hne
-    induction n using Nat.twoStepInduction with
-    | zero =>
+  · intro hne
+    have hsub := sub_ne_zero.mpr hne
+    refine lucas_eq_of_recurrence params (fun n => (alpha ^ n - beta ^ n) / (alpha - beta))
+      (fun n => alpha ^ n + beta ^ n) ?_ ?_ ?_
+    · simp [one_add_one_eq_two]
+    · simp [div_self hsub, hsum]
+    · intro n
+      rw [← hsum, ← hprod]
       constructor
-      · simp [lucasU]
-      · simp [lucasV, pow_zero, one_add_one_eq_two]
-    | one =>
-      constructor
-      · simp [lucasU, pow_one, div_self hsub]
-      · simp [lucasV, ← hsum, pow_one]
-    | more n ih1 ih2 =>
-      obtain ⟨ihU0, ihV0⟩ := ih1
-      obtain ⟨ihU1, ihV1⟩ := ih2
-      have hU : (lucasU params (n + 2) : K)
-          = (params.p : K) * (lucasU params (n + 1) : K)
-            - (params.q : K) * (lucasU params n : K) := by
-        simp [lucasU, Int.cast_sub, Int.cast_mul]
-      have hV : (lucasV params (n + 2) : K)
-          = (params.p : K) * (lucasV params (n + 1) : K)
-            - (params.q : K) * (lucasV params n : K) := by
-        simp [lucasV, Int.cast_sub, Int.cast_mul]
-      rw [← hsum, ← hprod] at hU hV
-      constructor
-      · rw [hU, ihU1, ihU0]
-        field_simp
+      · field_simp
         ring
-      · rw [hV, ihV1, ihV0]
-        ring
-  · intro hbeta n
-    have hP : (params.p : K) = 2 * alpha := by rw [← hsum, hbeta]; ring
-    have hQ : (params.q : K) = alpha ^ 2 := by rw [← hprod, hbeta]; ring
-    induction n using Nat.twoStepInduction with
-    | zero =>
+      · ring
+  · intro hbeta
+    subst beta
+    refine lucas_eq_of_recurrence params (fun n => (n : K) * alpha ^ (n - 1))
+      (fun n => 2 * alpha ^ n) ?_ ?_ ?_
+    · simp
+    · simp [two_mul, hsum]
+    · intro n
+      rw [← hsum, ← hprod]
       constructor
-      · simp [lucasU]
-      · simp [lucasV, pow_zero]
-    | one =>
-      constructor
-      · simp [lucasU]
-      · simp [lucasV, hP, pow_one]
-    | more n ih1 ih2 =>
-      obtain ⟨ihU0, ihV0⟩ := ih1
-      obtain ⟨ihU1, ihV1⟩ := ih2
-      have hU : (lucasU params (n + 2) : K)
-          = (params.p : K) * (lucasU params (n + 1) : K)
-            - (params.q : K) * (lucasU params n : K) := by
-        simp [lucasU, Int.cast_sub, Int.cast_mul]
-      have hV : (lucasV params (n + 2) : K)
-          = (params.p : K) * (lucasV params (n + 1) : K)
-            - (params.q : K) * (lucasV params n : K) := by
-        simp [lucasV, Int.cast_sub, Int.cast_mul]
-      rw [hP, hQ] at hU hV
-      have e1 : n + 1 - 1 = n := by omega
-      have e2 : n + 2 - 1 = n + 1 := by omega
-      rw [e1] at ihU1
-      have hpow : alpha ^ 2 * ((n : K) * alpha ^ (n - 1))
-          = alpha * ((n : K) * alpha ^ n) := by
-        have h := lucas_binet_aux_mul_pow_pred alpha n
-        rw [pow_two]
-        linear_combination alpha * h
-      constructor
-      · rw [hU, ihU1, ihU0, e2, hpow]
-        push_cast
-        ring
-      · rw [hV, ihV1, ihV0]
-        ring
+      · rw [show n + 2 - 1 = n + 1 from rfl, Nat.add_sub_cancel]
+        cases n <;> simp <;> ring
+      · ring
 
 /-- **Binet formulas for Lucas sequences.** Let $P$ and $Q$ be integers with $Q \ne 0$, let
 $U_n = U_n(P, Q)$ and $V_n = V_n(P, Q)$ be the associated Lucas sequences, and let $\alpha$ and
