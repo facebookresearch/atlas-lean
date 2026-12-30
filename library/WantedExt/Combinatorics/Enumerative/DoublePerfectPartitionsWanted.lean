@@ -44,26 +44,6 @@ public theorem_wanted typeADoublePerfect_ncard (r N : ℕ) (hr : 1 ≤ r) (hN : 
             orderedFactorizationCount ((N - r) / (r + 1))
       else orderedFactorizationCount (N - r)
 
-/-- **Number of Type-B double-perfect partitions.** Let $f(n)$ be the number of ordered
-factorizations of $n$ into factors greater than $1$. Let $r \ge 1$ and $N \ge 3r + 4$, that is,
-$1 \le r \le \lfloor (N-4)/3 \rfloor$, and put $M = 2(r+1)$ and $c = f(M) - 1 - f(r+1)$. The
-number $e_r(N)$ of Type-B double-perfect partitions of $N$ of order $r$, that is, of
-double-perfect partitions of $N$ of order $r$ that are not of Type A, is
-$c\,(f((N-r)/(r+1)) - f((N-r)/M))$ if $N \equiv r \pmod M$, $c\, f((N-r)/(r+1))$ if
-$N \equiv -1 \pmod M$, and $0$ otherwise.
-
-Source: Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025),
-Article A109, Theorem 6, display (27) (`integers-2025-A109-thm-6`). -/
-public theorem_wanted typeBDoublePerfect_ncard (r N : ℕ) (hr : 1 ≤ r) (hN : 3 * r + 4 ≤ N) :
-    ({l | IsDoublePerfectOfOrder r N l ∧ ¬ IsTypeADoublePerfect r N l}.ncard : ℤ) =
-      if N % (2 * (r + 1)) = r then
-        ((orderedFactorizationCount (2 * (r + 1)) : ℤ) - 1 - orderedFactorizationCount (r + 1)) *
-          ((orderedFactorizationCount ((N - r) / (r + 1)) : ℤ) -
-            orderedFactorizationCount ((N - r) / (2 * (r + 1))))
-      else if N % (2 * (r + 1)) = 2 * (r + 1) - 1 then
-        ((orderedFactorizationCount (2 * (r + 1)) : ℤ) - 1 - orderedFactorizationCount (r + 1)) *
-          orderedFactorizationCount ((N - r) / (r + 1))
-      else 0
 
 /-- **Number of double-perfect partitions of higher order.** Let $f(m)$ be the number of ordered
 factorizations of $m$ into factors greater than $1$. Let $r \ge 1$ and $N \ge 2(r+1)$
