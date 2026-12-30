@@ -11,18 +11,21 @@ The integral is the limit with lower endpoint $\varepsilon\downarrow0$; the sum 
 ## Depends on
 
 - [Real logarithm](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): the logarithm used for powers of positive real integration variables.
+- [A single-valued power for complex arguments](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/complex-powers-on-the-principal-branch/a-single-valued-power-for-complex-arguments.md)
+- [The recursive factorial function](../../../../Combinatorics/elementary-enumeration/factorials-and-factorial-powers/the-recursive-factorial-function.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the truncated integrals are taken over oriented real intervals.
 
 ## Proof depends on
 
-- [Power series of the exponential function](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): expand $e^{-x}$ on the integration interval.
-- [Modulus of a complex power of a positive real](../../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/perron-s-formula/norm-cpow-of-real.md): control the complex power at zero using its real exponent.
+- [Power series of the exponential function](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
+- [Modulus of a complex power of a positive real](../../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/perron-s-formula/norm-cpow-of-real.md)
 - [Derivatives and integrals of power laws](../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): integrability at zero of the real power that bounds the Taylor partial sums.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): pass from finite Taylor polynomials to the integral of their limit.
-
-## Expansion
-
-Attach the evaluation $\int_0^1 x^{s+n-1}\,dx=1/(s+n)$ for $\operatorname{Re}s>0$, which the integration of the exponential series uses in §14, p. 42.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the limits in the lower endpoint and the partial sums.
+- [Interval integral of a finite sum](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/interval-integral-of-a-finite-sum.md)
+- [Continuous linear maps commute with interval integrals](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md): multiplication by a complex constant.
+- [Addition law for the complex exponential](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
+- [Natural powers of the complex exponential](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/natural-powers-of-the-complex-exponential.md)
+- [Interval integral of a complex power](interval-integral-of-a-complex-power.md): endpoints $0,1$ and exponent $s+n-1$ for $n\ge0$.
 
 ## Sources
 
