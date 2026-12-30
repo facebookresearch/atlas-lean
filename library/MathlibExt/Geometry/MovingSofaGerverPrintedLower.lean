@@ -58,20 +58,14 @@ private theorem mix_le {t a b c d : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) (h₁ : a 
 private theorem mix_self_real (t a : ℝ) : mix t a a = a := by rw [mix_real]; ring
 
 private theorem mix_mem {t x y a b : ℝ} (ht : t ∈ Icc (0 : ℝ) 1)
-    (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) : mix t x y ∈ Icc a b := by
-  exact ⟨(mix_self_real t a).symm.trans_le (mix_le ht hx.1 hy.1),
-    (mix_le ht hx.2 hy.2).trans_eq (mix_self_real t b)⟩
+    (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) : mix t x y ∈ Icc a b :=
+  convex_Icc a b hx hy (sub_nonneg.mpr ht.2) ht.1 (sub_add_cancel 1 t)
 
 private theorem exists_mix {a b x : ℝ} (hx : x ∈ Icc a b) :
     ∃ t ∈ Icc (0 : ℝ) 1, x = mix t a b := by
-  rcases eq_or_lt_of_le (hx.1.trans hx.2) with h | h
-  · exact ⟨0, ⟨le_rfl, zero_le_one⟩, by simpa using le_antisymm (hx.2.trans_eq h.symm) hx.1⟩
-  · have hd : 0 < b - a := sub_pos.mpr h
-    refine ⟨(x - a) / (b - a), ⟨div_nonneg (sub_nonneg.mpr hx.1) hd.le, ?_⟩, ?_⟩
-    · exact (div_le_one hd).2 (sub_le_sub_right hx.2 a)
-    · rw [mix_real]
-      field_simp
-      ring
+  rw [← segment_eq_Icc (hx.1.trans hx.2), segment_eq_image] at hx
+  obtain ⟨t, ht, rfl⟩ := hx
+  exact ⟨t, ht, rfl⟩
 
 private structure SectionPoint where
   x : ℤ
@@ -107,24 +101,32 @@ private theorem Band.interpolate_affine (e : Band) (a b x y t : ℝ) :
 
 private theorem Band.interpolate_left {e : Band} (he : e.Valid) (a b : ℝ) :
     e.interpolate a b e.left.x = a := by
-  have hn := (e.width_pos he).ne'
-  simp only [Band.interpolate, sub_self, zero_mul, add_zero]
-  change e.width * a / e.width = a
-  field_simp
+  rw [Band.interpolate, sub_self, zero_mul, add_zero]
+  exact mul_div_cancel_left₀ a (e.width_pos he).ne'
 
 private theorem Band.interpolate_right {e : Band} (he : e.Valid) (a b : ℝ) :
     e.interpolate a b e.right.x = b := by
-  have hn := (e.width_pos he).ne'
-  simp only [Band.interpolate, sub_self, zero_mul, zero_add]
-  change e.width * b / e.width = b
-  field_simp
+  rw [Band.interpolate, sub_self, zero_mul, zero_add]
+  exact mul_div_cancel_left₀ b (e.width_pos he).ne'
+
+/-- For a valid band and `x` between its endpoints, interpolation at `x` is monotone in the pair
+of endpoint values: `a ≤ c` and `b ≤ d` bound the interpolant of `a, b` by that of `c, d`. -/
+private theorem Band.interpolate_mono {e : Band} (he : e.Valid) {a b c d x : ℝ}
+    (hx : x ∈ Icc (e.left.x : ℝ) e.right.x) (hac : a ≤ c) (hbd : b ≤ d) :
+    e.interpolate a b x ≤ e.interpolate c d x :=
+  div_le_div_of_nonneg_right (add_le_add (mul_le_mul_of_nonneg_left hac (sub_nonneg.mpr hx.2))
+    (mul_le_mul_of_nonneg_left hbd (sub_nonneg.mpr hx.1))) (e.width_pos he).le
+
+/-- For every band and all endpoint values `a` and `b`, the interpolant is continuous. -/
+@[fun_prop]
+private theorem Band.continuous_interpolate (e : Band) (a b : ℝ) :
+    Continuous (e.interpolate a b) := by
+  unfold Band.interpolate
+  fun_prop
 
 private theorem Band.lower_le_upper {e : Band} (he : e.Valid) {x : ℝ}
-    (hx : x ∈ Icc (e.left.x : ℝ) e.right.x) : e.lower x ≤ e.upper x := by
-  obtain ⟨t, ht, rfl⟩ := exists_mix hx
-  simp only [Band.lower, Band.upper, Band.interpolate_affine, e.interpolate_left he,
-    e.interpolate_right he]
-  exact mix_le ht (by exact_mod_cast he.2.1) (by exact_mod_cast he.2.2)
+    (hx : x ∈ Icc (e.left.x : ℝ) e.right.x) : e.lower x ≤ e.upper x :=
+  e.interpolate_mono he hx (by exact_mod_cast he.2.1) (by exact_mod_cast he.2.2)
 
 private def Band.contains (e : Band) (x y : ℝ) : Prop :=
   x ∈ Icc (e.left.x : ℝ) e.right.x ∧ y ∈ Icc (e.lower x) (e.upper x)
@@ -134,47 +136,33 @@ private def Band.shape (e : Band) : Set ℂ :=
 
 private theorem Band.mem_left {e : Band} (he : e.Valid) :
     (⟨e.left.x / scale, -e.left.low / scale⟩ : ℂ) ∈ e.shape := by
-  have hx : (e.left.x : ℝ) ≤ e.right.x := by exact_mod_cast he.1.le
-  have hy : (e.left.low : ℝ) ≤ e.left.high := by exact_mod_cast he.2.1
-  dsimp [Band.shape, Band.contains]
-  rw [mul_div_cancel₀, mul_div_cancel₀, neg_neg, Band.lower, Band.upper,
-    e.interpolate_left he, e.interpolate_left he]
-  · exact ⟨⟨le_rfl, hx⟩, ⟨le_rfl, hy⟩⟩
-  all_goals exact scale_pos.ne'
+  simp [Band.shape, Band.contains, Band.lower, Band.upper, mul_div_cancel₀ _ scale_pos.ne',
+    e.interpolate_left he, he.1.le, he.2.1]
 
 private theorem Band.mem_right {e : Band} (he : e.Valid) :
     (⟨e.right.x / scale, -e.right.low / scale⟩ : ℂ) ∈ e.shape := by
-  have hx : (e.left.x : ℝ) ≤ e.right.x := by exact_mod_cast he.1.le
-  have hy : (e.right.low : ℝ) ≤ e.right.high := by exact_mod_cast he.2.2
-  dsimp [Band.shape, Band.contains]
-  rw [mul_div_cancel₀, mul_div_cancel₀, neg_neg, Band.lower, Band.upper,
-    e.interpolate_right he, e.interpolate_right he]
-  · exact ⟨⟨hx, le_rfl⟩, ⟨le_rfl, hy⟩⟩
-  all_goals exact scale_pos.ne'
+  simp [Band.shape, Band.contains, Band.lower, Band.upper, mul_div_cancel₀ _ scale_pos.ne',
+    e.interpolate_right he, he.1.le, he.2.2]
 
 private theorem Band.isClosed (e : Band) : IsClosed e.shape := by
   change IsClosed
     ({z : ℂ | scale * z.re ∈ Icc (e.left.x : ℝ) e.right.x} ∩
     ({z : ℂ | e.lower (scale * z.re) ≤ -(scale * z.im)} ∩
       {z : ℂ | -(scale * z.im) ≤ e.upper (scale * z.re)}))
-  refine (isClosed_Icc.preimage (by fun_prop)).inter
-    ((isClosed_le ?_ (by fun_prop)).inter (isClosed_le (by fun_prop) ?_))
-  · unfold Band.lower Band.interpolate
-    fun_prop
-  · unfold Band.upper Band.interpolate
-    fun_prop
+  unfold Band.lower Band.upper
+  exact (isClosed_Icc.preimage (by fun_prop)).inter
+    ((isClosed_le (by fun_prop) (by fun_prop)).inter (isClosed_le (by fun_prop) (by fun_prop)))
 
 private theorem Band.convex (e : Band) : Convex ℝ e.shape := by
   intro z hz w hw a b ha hb hab
   have hz' : e.contains (scale * z.re) (-(scale * z.im)) := hz
   have hw' : e.contains (scale * w.re) (-(scale * w.im)) := hw
   have ht : b ∈ Icc (0 : ℝ) 1 := ⟨hb, by linarith⟩
-  have h₁ : scale * (a • z + b • w).re = mix b (scale * z.re) (scale * w.re) := by
-    rw [show a = 1 - b by linarith]
+  obtain rfl : a = 1 - b := by linarith
+  have h₁ : scale * ((1 - b) • z + b • w).re = mix b (scale * z.re) (scale * w.re) := by
     simp only [Complex.add_re, Complex.smul_re, smul_eq_mul, mix_real]
     ring
-  have h₂ : -(scale * (a • z + b • w).im) = mix b (-(scale * z.im)) (-(scale * w.im)) := by
-    rw [show a = 1 - b by linarith]
+  have h₂ : -(scale * ((1 - b) • z + b • w).im) = mix b (-(scale * z.im)) (-(scale * w.im)) := by
     simp only [Complex.add_im, Complex.smul_im, smul_eq_mul, mix_real]
     ring
   change e.contains _ _
@@ -250,13 +238,8 @@ private theorem Band.openShape_subset (e : Band) : e.openShape ⊆ e.shape := by
       by linarith [(div_lt_iff₀ scale_pos).mp h₁]⟩⟩
 
 private theorem Band.openShape_measurable (e : Band) : MeasurableSet e.openShape := by
-  have h₁ : Continuous fun x : ℝ ↦ -e.upper (scale * x) / scale := by
-    unfold Band.upper Band.interpolate
-    fun_prop
-  have h₂ : Continuous fun x : ℝ ↦ -e.lower (scale * x) / scale := by
-    unfold Band.lower Band.interpolate
-    fun_prop
-  exact (measurableSet_regionBetween h₁.measurable h₂.measurable measurableSet_Ioc).preimage
+  unfold Band.openShape Band.lower Band.upper
+  exact (measurableSet_regionBetween (by fun_prop) (by fun_prop) measurableSet_Ioc).preimage
     Complex.measurableEquivRealProd.measurable
 
 private def Band.twiceArea (e : Band) : ℤ :=
@@ -272,8 +255,8 @@ private theorem Band.openShape_volume {e : Band} (he : e.Valid) :
   let b : ℝ := e.right.x / scale
   let f (x : ℝ) := -e.upper (scale * x) / scale
   let g (x : ℝ) := -e.lower (scale * x) / scale
-  have hf : Continuous f := by unfold f Band.upper Band.interpolate; fun_prop
-  have hg : Continuous g := by unfold g Band.lower Band.interpolate; fun_prop
+  have hf : Continuous f := by unfold f Band.upper; fun_prop
+  have hg : Continuous g := by unfold g Band.lower; fun_prop
   have hab : a ≤ b := div_le_div_of_nonneg_right (by exact_mod_cast he.1.le) scale_pos.le
   have hfg (x : ℝ) (hx : x ∈ Ioc a b) : f x ≤ g x := by
     have hx' : scale * x ∈ Icc (e.left.x : ℝ) e.right.x := by
@@ -438,17 +421,28 @@ private def Rule.value (r : Rule) (x y : ℝ) : ℝ := r.q * y - (r.m * x + r.k)
 private def Rule.checkEnds (lo hi : ℤ) (check : ℤ → Bool) : Bool :=
   if hi < lo then true else check lo && check hi
 
-private theorem Rule.soundEnds {lo hi : ℤ} {check : ℤ → Bool} {f : ℝ → ℝ}
-    (h : Rule.checkEnds lo hi check = true)
-    (hs : ∀ j : ℤ, check j = true → 0 ≤ f j)
-    (hf : ∀ t x y : ℝ, f (mix t x y) = mix t (f x) (f y))
-    {x : ℝ} (hx : x ∈ Icc (lo : ℝ) hi) : 0 ≤ f x := by
-  have hn : ¬ hi < lo := by
-    exact_mod_cast (not_lt_of_ge (hx.1.trans hx.2))
+/-- Suppose `r.q ≥ 0` and the end check passes on `[r.xmin, r.xmax]` clipped to `[l, u]`, where a
+passed check at `j` gives `0 ≤ r.value j (f j)`. If `f` preserves convex combinations, `x` lies in
+both intervals and `f x ≤ y`, then `0 ≤ r.value x y`. -/
+private theorem Rule.soundEnds {r : Rule} {l u : ℤ} {check : ℤ → Bool} {f : ℝ → ℝ} {x y : ℝ}
+    (hq : 0 ≤ r.q) (h : Rule.checkEnds (max r.xmin l) (min r.xmax u) check = true)
+    (hs : ∀ j : ℤ, check j = true → 0 ≤ r.value j (f j))
+    (hf : ∀ a b t : ℝ, f (mix t a b) = mix t (f a) (f b))
+    (hx : x ∈ Icc (r.xmin : ℝ) r.xmax) (hlu : x ∈ Icc (l : ℝ) u) (hy : f x ≤ y) :
+    0 ≤ r.value x y := by
+  have hclip : x ∈ Icc ((max r.xmin l : ℤ) : ℝ) (min r.xmax u : ℤ) := by
+    push_cast
+    exact ⟨max_le hx.1 hlu.1, le_min hx.2 hlu.2⟩
+  have hn : ¬ min r.xmax u < max r.xmin l := by
+    exact_mod_cast (not_lt_of_ge (hclip.1.trans hclip.2))
   rw [Rule.checkEnds, ite_eq_right hn, Bool.and_eq_true] at h
-  obtain ⟨t, ht, rfl⟩ := exists_mix hx
+  have hq' : (0 : ℝ) ≤ r.q := by exact_mod_cast hq
+  refine le_trans ?_ (sub_le_sub_right (mul_le_mul_of_nonneg_left hy hq') _)
+  obtain ⟨t, ht, rfl⟩ := exists_mix hclip
+  refine (mix_nonneg ht (hs _ h.1) (hs _ h.2)).trans_eq ?_
   rw [hf]
-  exact mix_nonneg ht (hs lo h.1) (hs hi h.2)
+  simp only [Rule.value, mix_real]
+  ring
 
 private def Rule.checkBand (r : Rule) (e : Band) : Bool :=
   Rule.checkEnds (max r.xmin e.left.x) (min r.xmax e.right.x) fun x ↦
@@ -478,25 +472,14 @@ private theorem Rule.soundBand {r : Rule} {e : Band} {x y : ℝ}
     (he : e.Valid) (hq : 0 ≤ r.q) (hh : e.contains x y)
     (hx : x ∈ Icc (r.xmin : ℝ) r.xmax) (hc : r.checkBand e = true) :
     0 ≤ r.value x (signed r.roof y) := by
-  have hclip : x ∈ Icc ((max r.xmin e.left.x : ℤ) : ℝ) (min r.xmax e.right.x : ℤ) := by
-    push_cast
-    exact ⟨max_le hx.1 hh.1.1, le_min hx.2 hh.1.2⟩
-  have hedge := Rule.soundEnds hc
-    (f := fun x ↦ r.value x (e.interpolate (r.edge e.left) (r.edge e.right) x)) ?_ ?_ hclip
-  · have hq' : (0 : ℝ) ≤ r.q := by exact_mod_cast hq
-    exact hedge.trans (sub_le_sub_right (mul_le_mul_of_nonneg_left (r.edge_le hh) hq') _)
-  · intro i hi
-    simp only [decide_eq_true_eq, ge_iff_le] at hi
-    have hi' : ((r.m : ℝ) * i + r.k) * e.width ≤
-        r.q * ((e.right.x - (i : ℝ)) * r.edge e.left + (i - (e.left.x : ℝ)) * r.edge e.right) := by
-      unfold Band.width
-      exact_mod_cast hi
-    rw [Rule.value, sub_nonneg, Band.interpolate, ← mul_div_assoc, le_div_iff₀ (e.width_pos he)]
-    exact hi'
-  · intro t u v
-    rw [e.interpolate_affine]
-    simp only [Rule.value, mix_real]
-    ring
+  refine Rule.soundEnds hq hc (fun i hi ↦ ?_) (e.interpolate_affine _ _) hx hh.1 (r.edge_le hh)
+  simp only [decide_eq_true_eq, ge_iff_le] at hi
+  have hi' : ((r.m : ℝ) * i + r.k) * e.width ≤
+      r.q * ((e.right.x - (i : ℝ)) * r.edge e.left + (i - (e.left.x : ℝ)) * r.edge e.right) := by
+    unfold Band.width
+    exact_mod_cast hi
+  rw [Rule.value, sub_nonneg, Band.interpolate, ← mul_div_assoc, le_div_iff₀ (e.width_pos he)]
+  exact hi'
 
 private theorem Rule.soundEnvelope {r : Rule} {b : Envelope} {e : Band} {x y : ℝ}
     (he : e.Valid) (hq : 0 ≤ r.q) (hh : e.contains x y)
@@ -515,11 +498,8 @@ private theorem Rule.soundEnvelope {r : Rule} {b : Envelope} {e : Band} {x y : �
       exact_mod_cast hp.2.2.2
   have hu := hpoint e.left hl
   have hv := hpoint e.right hr
-  have hclip : x ∈ Icc ((max r.xmin b.xmin : ℤ) : ℝ) (min r.xmax b.xmax : ℤ) := by
-    push_cast
-    exact ⟨max_le hx.1 (hu.1.trans hh.1.1), le_min hx.2 (hh.1.2.trans hv.2.1)⟩
   let f (x : ℝ) := ((r.envelopeSlope b : ℝ) * x + r.envelopeOffset b) / 10000
-  have hf (t a b : ℝ) : f (mix t a b) = mix t (f a) (f b) := by
+  have hf (a c t : ℝ) : f (mix t a c) = mix t (f a) (f c) := by
     simp only [f, mix_real]
     ring
   have hfloor : f x ≤ signed r.roof y := by
@@ -529,19 +509,13 @@ private theorem Rule.soundEnvelope {r : Rule} {b : Envelope} {e : Band} {x y : �
     exact mix_le ht ((div_le_iff₀ (by norm_num)).mpr (by linarith only [hu.2.2]))
       ((div_le_iff₀ (by norm_num)).mpr (by linarith only [hv.2.2]))
   unfold Rule.checkEnvelope at hc
-  have h := Rule.soundEnds hc (f := fun x ↦ r.value x (f x)) ?_ ?_ hclip
-  · have hq' : (0 : ℝ) ≤ r.q := by exact_mod_cast hq
-    exact h.trans (sub_le_sub_right (mul_le_mul_of_nonneg_left hfloor hq') _)
-  · intro i hi
-    simp only [decide_eq_true_eq] at hi
-    have hi' : (0 : ℝ) ≤ ((r.q : ℝ) * r.envelopeSlope b - 10000 * r.m) * i +
-        ((r.q : ℝ) * r.envelopeOffset b - 10000 * r.k) := by exact_mod_cast hi
-    simp only [Rule.value, f]
-    linarith only [hi']
-  · intro t u v
-    rw [hf]
-    simp only [Rule.value, mix_real]
-    ring
+  refine Rule.soundEnds hq hc (fun i hi ↦ ?_) hf hx
+    ⟨hu.1.trans hh.1.1, hh.1.2.trans hv.2.1⟩ hfloor
+  simp only [decide_eq_true_eq] at hi
+  have hi' : (0 : ℝ) ≤ ((r.q : ℝ) * r.envelopeSlope b - 10000 * r.m) * i +
+      ((r.q : ℝ) * r.envelopeOffset b - 10000 * r.k) := by exact_mod_cast hi
+  simp only [Rule.value, f]
+  linarith only [hi']
 
 private theorem Rule.sound {r : Rule} {outline : Profile} {e : Band} {x y : ℝ}
     (ho : outline.valid = true) (hc : r.check outline = true)
@@ -724,9 +698,8 @@ private theorem raw_bounds {blocks : Profile} {e : Band} {x y : ℝ}
   have h₁ : (-3000000000 : ℝ) ≤ e.left.x := by exact_mod_cast hv.1
   have h₂ : (e.right.x : ℝ) ≤ 3000000000 := by exact_mod_cast hv.2.1
   refine ⟨⟨h₁.trans hz.1.1, hz.1.2.trans h₂⟩, le_trans ?_ hz.2.1⟩
-  obtain ⟨t, ht, rfl⟩ := exists_mix hz.1
-  rw [Band.lower, e.interpolate_affine, e.interpolate_left hev, e.interpolate_right hev]
-  exact mix_nonneg ht (by exact_mod_cast hv.2.2.1) (by exact_mod_cast hv.2.2.2)
+  exact (by simp [Band.interpolate] : 0 = e.interpolate 0 0 x).trans_le
+    (e.interpolate_mono hev hz.1 (by exact_mod_cast hv.2.2.1) (by exact_mod_cast hv.2.2.2))
 
 private theorem norm_sq (z : ℂ) : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
   rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
@@ -774,15 +747,14 @@ private def actualCorner (f : ℂ × ℂ) : ℂ := f.2 / star f.1
 private theorem projection_corner {f : ℂ × ℂ} (hn : f.1 ≠ 0) (z : ℂ) :
     projection f z = star f.1 * (z - actualCorner f) := by
   have hs : star f.1 ≠ 0 := by simpa
-  rw [projection, actualCorner, mul_sub, mul_comm (star f.1) (_ / _), div_mul_cancel₀ _ hs]
+  rw [projection, actualCorner, mul_sub, mul_div_cancel₀ _ hs]
 
 private theorem corner_error_identity (p q : Pose) (t : ℝ) (hf : (mix t p.frame q.frame).1 ≠ 0) :
     star (mix t p.frame q.frame).1 *
         (actualCorner (mix t p.frame q.frame) - mix t p.corner q.corner) =
       ((t * (1 - t) : ℝ) : ℂ) * star (p.direction - q.direction) * (p.corner - q.corner) := by
   have hs : star (mix t p.frame q.frame).1 ≠ 0 := by simpa
-  rw [actualCorner, mul_sub, mul_comm (star (mix t p.frame q.frame).1) (_ / _),
-    div_mul_cancel₀ _ hs]
+  rw [actualCorner, mul_sub, mul_div_cancel₀ _ hs]
   apply Complex.ext <;>
     simp only [mix_fst, mix_snd, Pose.frame, re_mix, im_mix, mix_real, Complex.mul_re,
       Complex.mul_im, Complex.star_def, Complex.conj_re, Complex.conj_im, Complex.ofReal_re,
@@ -813,9 +785,8 @@ private theorem mix_assoc_real (t x y a b : ℝ) :
   ring
 
 private theorem mix_neg {t a b : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) (ha : a < 0) (hb : b < 0) :
-    mix t a b < 0 := by
-  exact ((mix_le ht (le_max_left a b) (le_max_right a b)).trans_eq
-    (mix_self_real ..)).trans_lt (max_lt ha hb)
+    mix t a b < 0 :=
+  convex_Iio (0 : ℝ) ha hb (sub_nonneg.mpr ht.2) ht.1 (sub_add_cancel 1 t)
 
 private theorem negative_edge {a b c d t : ℝ}
     (h₀ : 0 ≤ a ∨ 0 ≤ c) (h₁ : 0 ≤ b ∨ 0 ≤ d) (ht : t ∈ Icc (0 : ℝ) 1)
@@ -900,51 +871,45 @@ private theorem between_passage {p q : Pose} {blocks : Profile} {e : Band} {z : 
     let S (s : ℝ) := mix s (p.s : ℝ) q.s
     have hC : Continuous C := by unfold C mix; fun_prop
     have hS : Continuous S := by unfold S mix; fun_prop
-    refine safe_between hC hS (fun s hs ↦ mix_nonneg hs ?_ ?_)
-      (fun s hs ↦ mix_nonneg hs ?_ ?_) pInner qInner ?_ ht
-    · exact_mod_cast pvalid.1
-    · exact_mod_cast qvalid.1
-    · exact_mod_cast pvalid.2.1
-    · exact_mod_cast qvalid.2.1
-    · intro s hs hzero
-      let f := mix s p.frame q.frame
-      have hnr : 0 < ‖f.1‖ := by linarith [hn hs]
-      have hf : f.1 ≠ 0 := norm_pos_iff.mp hnr
-      have hc : f.1.re = C s := by exact re_mix s p.direction q.direction
-      have hd : f.1.im = S s := by exact im_mix s p.direction q.direction
-      have hcross : f.1.re * (projection f z).re - f.1.im * (projection f z).im = 0 := by
-        simpa only [f, hc, hd, projection_mix, re_mix, im_mix] using hzero
-      have hcross' : ‖f.1‖ ^ 2 * (z.re - (actualCorner f).re) = 0 := by
-        rw [projection_corner hf] at hcross
-        simp only [Complex.mul_re, Complex.mul_im, Complex.star_def, Complex.conj_re,
-          Complex.conj_im, Complex.sub_re, Complex.sub_im] at hcross
-        rw [norm_sq]
-        linear_combination hcross
-      have hxe := sub_eq_zero.mp ((mul_eq_zero.mp hcross').resolve_left (pow_ne_zero _ hnr.ne'))
-      have hclose := corner_error hs hpair (hn hs)
-      have hre := (Complex.abs_re_le_norm
-        (actualCorner f - mix s p.corner q.corner)).trans hclose
-      have him := (Complex.abs_im_le_norm
-        (actualCorner f - mix s p.corner q.corner)).trans hclose
-      rw [Complex.sub_re, re_mix, ← hxe] at hre
-      rw [Complex.sub_im, im_mix] at him
-      have hy := cornerRule_sound hblocks hpq he hev hz hs hre
-      have hy' : 0 ≤ z.im - (actualCorner f).im := by
-        have h := (abs_le.mp him).2
-        change (actualCorner f).im - mix s (p.b : ℝ) q.b ≤ 1000 at h
-        linarith
-      have hre' : 0 ≤ f.1.re := hc ▸ mix_nonneg hs (by exact_mod_cast pvalid.1)
-        (by exact_mod_cast qvalid.1)
-      have him' : 0 ≤ f.1.im := hd ▸ mix_nonneg hs (by exact_mod_cast pvalid.2.1)
-        (by exact_mod_cast qvalid.2.1)
-      have hπ := projection_corner hf z
-      have hxy : 0 ≤ (projection f z).re ∧ 0 ≤ (projection f z).im := by
-        rw [hπ]
-        simp only [Complex.mul_re, Complex.mul_im, Complex.star_def, Complex.conj_re,
-          Complex.conj_im, Complex.sub_re, Complex.sub_im, hxe, sub_self, mul_zero, zero_add,
-          sub_neg_eq_add, add_zero, neg_mul]
-        exact ⟨mul_nonneg him' hy', mul_nonneg hre' hy'⟩
-      simpa only [f, projection_mix, re_mix, im_mix] using hxy
+    have hC₀ (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : 0 ≤ C s :=
+      mix_nonneg hs (by exact_mod_cast pvalid.1) (by exact_mod_cast qvalid.1)
+    have hS₀ (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : 0 ≤ S s :=
+      mix_nonneg hs (by exact_mod_cast pvalid.2.1) (by exact_mod_cast qvalid.2.1)
+    refine safe_between hC hS hC₀ hS₀ pInner qInner ?_ ht
+    intro s hs hzero
+    let f := mix s p.frame q.frame
+    have hnr : 0 < ‖f.1‖ := by linarith [hn hs]
+    have hf : f.1 ≠ 0 := norm_pos_iff.mp hnr
+    have hc : f.1.re = C s := by exact re_mix s p.direction q.direction
+    have hd : f.1.im = S s := by exact im_mix s p.direction q.direction
+    have hcross : f.1.re * (projection f z).re - f.1.im * (projection f z).im = 0 := by
+      simpa only [f, hc, hd, projection_mix, re_mix, im_mix] using hzero
+    have hcross' : ‖f.1‖ ^ 2 * (z.re - (actualCorner f).re) = 0 := by
+      rw [projection_corner hf] at hcross
+      simp only [Complex.mul_re, Complex.mul_im, Complex.star_def, Complex.conj_re,
+        Complex.conj_im, Complex.sub_re, Complex.sub_im] at hcross
+      rw [norm_sq]
+      linear_combination hcross
+    have hxe := sub_eq_zero.mp ((mul_eq_zero.mp hcross').resolve_left (pow_ne_zero _ hnr.ne'))
+    have hclose := corner_error hs hpair (hn hs)
+    have hre := (Complex.abs_re_le_norm
+      (actualCorner f - mix s p.corner q.corner)).trans hclose
+    have him := (Complex.abs_im_le_norm
+      (actualCorner f - mix s p.corner q.corner)).trans hclose
+    rw [Complex.sub_re, re_mix, ← hxe] at hre
+    rw [Complex.sub_im, im_mix] at him
+    have hy := cornerRule_sound hblocks hpq he hev hz hs hre
+    have hy' : 0 ≤ z.im - (actualCorner f).im := by
+      have h := (abs_le.mp him).2
+      change (actualCorner f).im - mix s (p.b : ℝ) q.b ≤ 1000 at h
+      linarith
+    have hxy : 0 ≤ (projection f z).re ∧ 0 ≤ (projection f z).im := by
+      rw [projection_corner hf]
+      simp only [Complex.mul_re, Complex.mul_im, Complex.star_def, Complex.conj_re,
+        Complex.conj_im, Complex.sub_re, Complex.sub_im, hxe, sub_self, mul_zero, zero_add,
+        sub_neg_eq_add, add_zero, neg_mul]
+      exact ⟨mul_nonneg (hd ▸ hS₀ s hs) hy', mul_nonneg (hc ▸ hC₀ s hs) hy'⟩
+    simpa only [f, projection_mix, re_mix, im_mix] using hxy
 
 private def clamp (t : ℝ) : ℝ := max 0 (min 1 t)
 
@@ -1044,13 +1009,6 @@ private theorem timed_after {p : Pose} {ps : List Pose} {t : unitInterval}
     timedFrame p ps t = (lastPose p ps).frame :=
   trace_after _ _ (le_mul_of_one_le_right (Nat.cast_nonneg _) ht)
 
-private theorem timed_zero (p : Pose) (ps : List Pose) : timedFrame p ps 0 = p.frame :=
-  timed_before (by norm_num [motionTime])
-
-private theorem timed_one (p : Pose) (ps : List Pose) :
-    timedFrame p ps 1 = (lastPose p ps).frame :=
-  timed_after (by norm_num [motionTime])
-
 private def raw (z : ℂ) : ℂ := ⟨scale * z.re, -(scale * z.im)⟩
 
 private def denominator (f : ℂ × ℂ) : ℝ := scale * ‖f.1‖
@@ -1145,82 +1103,55 @@ private theorem passage_of_checks {blocks : Profile} {ps : List Pose}
     have h := (hall t hseed).1.1
     linarith
   let m := passage firstPose ps hnorm
-  have firstY {z : ℂ} (hz : 0 ≤ (raw z).im) :
-      0 ≤ (projection firstPose.frame (raw z)).im := by
-    rw [projection_im]
-    norm_num [firstPose]
-    positivity
-  have lastX {z : ℂ} (hz : 0 ≤ (raw z).im) :
-      0 ≤ (projection (lastPose firstPose ps).frame (raw z)).re := by
-    rw [projection_re, hend.1, hend.2.1, hend.2.2]
-    norm_cast
-    linarith
-  have hpos (t : unitInterval) (z : ℂ) := position_coordinates firstPose ps hnorm t z
+  -- Normalized coordinates in the turning frame, with the sign facts for the two straight legs.
+  have hpos (t : unitInterval) {z : ℂ} (hz : z ∈ polygon (blocks.bands)) :
+      ∃ X Y : ℝ, X ≤ 1 ∧ Y ≤ 1 ∧ (0 ≤ X ∨ 0 ≤ Y) ∧ (motionTime t ≤ 0 → 0 ≤ Y) ∧
+        (1 ≤ motionTime t → 0 ≤ X) ∧ (m.position t z).re = X + min (motionTime t) 0 ∧
+        (m.position t z).im = 1 - Y + max (motionTime t - 1) 0 := by
+    obtain ⟨⟨hd, hX, hY, hcut⟩, hy⟩ := hall t hz
+    have hdpos := denominator_pos (hnorm t)
+    refine ⟨_, _, (div_le_one hdpos).mpr (hX.trans (denominator_bound hd)),
+      (div_le_one hdpos).mpr (hY.trans (denominator_bound hd)),
+      hcut.imp (div_nonneg · hdpos.le) (div_nonneg · hdpos.le),
+      fun ht ↦ div_nonneg ?_ hdpos.le, fun ht ↦ div_nonneg ?_ hdpos.le,
+      position_coordinates firstPose ps hnorm t z⟩
+    · rw [timed_before ht, projection_im]
+      norm_num [firstPose]
+      positivity
+    · rw [timed_after ht, projection_re, hend.1, hend.2.1, hend.2.2]
+      norm_cast
+      linarith
   refine ⟨m, ?_, ?_, ?_⟩
   · rintro _ ⟨z, hz, rfl⟩
-    obtain ⟨⟨hd, hX, hY, _⟩, hy⟩ := hall 0 hz
-    have hdpos := denominator_pos (hnorm 0)
-    have hX' := (div_le_one hdpos).mpr (hX.trans (denominator_bound hd))
-    have hY' := (div_le_one hdpos).mpr (hY.trans (denominator_bound hd))
-    have hy' : 0 ≤ (projection (timedFrame firstPose ps 0) (raw z)).im /
-        denominator (timedFrame firstPose ps 0) := by
-      apply div_nonneg _ hdpos.le
-      rw [timed_zero]
-      exact firstY hy
-    obtain ⟨hr, hi⟩ := hpos 0 z
+    obtain ⟨X, Y, hX, hY, -, hy, -, hr, hi⟩ := hpos 0 hz
+    have hy := hy (by norm_num [motionTime])
     norm_num [motionTime] at hr hi
     change (m.position 0 z).re ≤ 0 ∧ 0 ≤ (m.position 0 z).im ∧ (m.position 0 z).im ≤ 1
     rw [hr, hi]
     exact ⟨by linarith, by linarith, by linarith⟩
   · rintro _ ⟨z, hz, rfl⟩
-    obtain ⟨⟨hd, hX, hY, _⟩, hy⟩ := hall 1 hz
-    have hdpos := denominator_pos (hnorm 1)
-    have hX' := (div_le_one hdpos).mpr (hX.trans (denominator_bound hd))
-    have hY' := (div_le_one hdpos).mpr (hY.trans (denominator_bound hd))
-    have hx' : 0 ≤ (projection (timedFrame firstPose ps 1) (raw z)).re /
-        denominator (timedFrame firstPose ps 1) := by
-      apply div_nonneg _ hdpos.le
-      rw [timed_one]
-      exact lastX hy
-    obtain ⟨hr, hi⟩ := hpos 1 z
+    obtain ⟨X, Y, hX, hY, -, -, hx, hr, hi⟩ := hpos 1 hz
+    have hx := hx (by norm_num [motionTime])
     norm_num [motionTime] at hr hi
     change 0 ≤ (m.position 1 z).re ∧ (m.position 1 z).re ≤ 1 ∧ 1 ≤ (m.position 1 z).im
     rw [hr, hi]
     exact ⟨by linarith, by linarith, by linarith⟩
   · intro t
     rintro _ ⟨z, hz, rfl⟩
-    obtain ⟨⟨hd, hX, hY, hcut⟩, hy⟩ := hall t hz
-    have hdpos := denominator_pos (hnorm t)
-    have hX' := (div_le_one hdpos).mpr (hX.trans (denominator_bound hd))
-    have hY' := (div_le_one hdpos).mpr (hY.trans (denominator_bound hd))
-    obtain ⟨hr, hi⟩ := hpos t z
+    obtain ⟨X, Y, hX, hY, hcut, hy, hx, hr, hi⟩ := hpos t hz
     change ((m.position t z).re ≤ 1 ∧ 0 ≤ (m.position t z).im ∧ (m.position t z).im ≤ 1) ∨
       (0 ≤ (m.position t z).re ∧ (m.position t z).re ≤ 1 ∧ 0 ≤ (m.position t z).im)
     rw [hr, hi]
     by_cases ht₀ : motionTime t ≤ 0
-    · rw [min_eq_left ht₀, max_eq_right (by linarith : motionTime t - 1 ≤ 0), add_zero]
-      have hy' : 0 ≤ (projection (timedFrame firstPose ps t) (raw z)).im /
-          denominator (timedFrame firstPose ps t) := by
-        apply div_nonneg _ hdpos.le
-        rw [timed_before ht₀]
-        exact firstY hy
-      exact Or.inl ⟨by linarith, by linarith, by linarith⟩
+    · have hy := hy ht₀
+      rw [max_eq_right (by linarith : motionTime t - 1 ≤ 0)]
+      exact Or.inl ⟨by linarith [min_le_right (motionTime t) 0], by linarith, by linarith⟩
+    rw [min_eq_right (le_of_not_ge ht₀), add_zero]
     by_cases ht₁ : 1 ≤ motionTime t
-    · rw [min_eq_right (by linarith : 0 ≤ motionTime t), add_zero,
-        max_eq_left (sub_nonneg.mpr ht₁)]
-      have hx' : 0 ≤ (projection (timedFrame firstPose ps t) (raw z)).re /
-          denominator (timedFrame firstPose ps t) := by
-        apply div_nonneg _ hdpos.le
-        rw [timed_after ht₁]
-        exact lastX hy
-      exact Or.inr ⟨by linarith, by linarith, by linarith⟩
-    rw [min_eq_right (le_of_not_ge ht₀), max_eq_right (sub_nonpos.mpr (le_of_not_ge ht₁)),
-      add_zero]
-    rcases hcut with h | h
-    · have hx' := div_nonneg h hdpos.le
-      exact Or.inr ⟨by linarith, by linarith, by linarith⟩
-    · have hy' := div_nonneg h hdpos.le
-      exact Or.inl ⟨by linarith, by linarith, by linarith⟩
+    · have hmax := le_max_right (motionTime t - 1) 0
+      exact Or.inr ⟨hx ht₁, hX, by linarith⟩
+    rw [max_eq_right (sub_nonpos.mpr (le_of_not_ge ht₁)), add_zero]
+    exact hcut.symm.imp (fun h ↦ ⟨hX, by linarith, by linarith⟩) fun h ↦ ⟨h, hX, by linarith⟩
 
 private structure RouteChunk where
   start : Pose
