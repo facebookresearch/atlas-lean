@@ -113,8 +113,6 @@ private def side (j : Fin 8) : Bool := decide (j.val ≠ 0 ∧ j.val ≠ 5 ∧ j
 @[irreducible] private def foot (x : Fin 367) : Option Bool :=
   if ∃ j, Near (aux x) (endpoint false j) then some false
   else if ∃ j, Near (aux x) (endpoint true j) then some true else none
-private theorem core_sep : ∀ i j, Near (core i) (core j) → i = j := by decide +kernel
-private theorem aux_sep : ∀ i j, Near (aux i) (aux j) → i = j := by decide +kernel
 private theorem core_port : ∀ i c j, ¬ Near (core i) (endpoint c j) := by decide +kernel
 private theorem ports_sep : ∀ f : Option Bool, ∀ i j,
     Near (endpoint (f.getD (side i)) i) (endpoint (f.getD (side j)) j) → i = j := by
@@ -128,6 +126,31 @@ private theorem near_symm (a b : Word) (h : Near a b) : Near b a := by
   · exact Or.inl h.symm
   · exact Or.inr (Or.inr h)
   · exact Or.inr (Or.inl h)
+/-- Whether the five lowest base-seven digits of `a` and `b` are equal or adjacent modulo seven.
+The kernel evaluates this on natural numbers with far less memory than `Near` on words. -/
+private def digitsNear (a b : ℕ) : Bool :=
+  (List.range 5).all fun i ↦ (a / 7 ^ i + 6 * (b / 7 ^ i) + 1) % 7 ≤ 2
+private theorem digitsNear_of_near {a b : ℕ} (h : Near (rowWord a) (rowWord b)) :
+    digitsNear a b := by
+  refine List.all_eq_true.mpr fun i hi ↦ decide_eq_true ?_
+  have h' := h ⟨i, List.mem_range.mp hi⟩
+  simp only [rowWord, ← Nat.cast_succ, ZMod.natCast_eq_natCast_iff'] at h'
+  omega
+private theorem index_eq_of_near {rows : Array ℕ} {n : ℕ} (hn : rows.size = n)
+    (hrows : rows.toList.Pairwise fun a b ↦ ¬digitsNear a b) (i j : Fin n)
+    (h : Near (rowWord (rows.getD i.val 0)) (rowWord (rows.getD j.val 0))) : i = j := by
+  subst hn
+  by_contra hij
+  wlog hlt : i < j generalizing i j
+  · exact this j i (near_symm _ _ h) (Ne.symm hij) (lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm hij))
+  apply List.pairwise_iff_getElem.mp hrows i j i.isLt j.isLt hlt
+  simpa using digitsNear_of_near h
+private theorem core_sep : ∀ i j, Near (core i) (core j) → i = j := by
+  unfold core
+  exact index_eq_of_near (by decide +kernel) (by decide +kernel)
+private theorem aux_sep : ∀ i j, Near (aux i) (aux j) → i = j := by
+  unfold aux
+  exact index_eq_of_near (by decide +kernel) (by decide +kernel)
 private theorem label_opposition (f g : Option Bool) (a b : Bool)
     (hf : f = some ((g.map not).getD a)) (hg : g = some (f.getD b)) : False := by
   cases f with
