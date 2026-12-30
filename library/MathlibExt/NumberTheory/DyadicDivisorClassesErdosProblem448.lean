@@ -18,6 +18,7 @@ import Mathlib.Analysis.PSeries
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import MathlibExt.NumberTheory.PrimeCounting.PrimeReciprocalBounds
 
 /-!
 # Divisors in dyadic intervals
@@ -329,62 +330,6 @@ private lemma weight_eq_sum (P : Finset ℕ) :
   simp only [subsetMean, divisorMean_const, mul_one] at h
   simpa [weight] using ((div_eq_iff (weight_pos P).ne').mp h).symm
 
-private lemma prime_log_weight_le (x : ℕ) :
-    (∑ p ∈ Nat.primesLE x, Real.log p / (p : ℝ)) ≤ 8 * Real.log x := by
-  have hstep (k : ℕ) :
-      (∑ p ∈ Nat.primesLE (2 ^ (k + 1)) \ Nat.primesLE (2 ^ k),
-        Real.log p / (p : ℝ)) ≤ 4 * Real.log 2 := by
-    let S := Nat.primesLE (2 ^ (k + 1)) \ Nat.primesLE (2 ^ k)
-    have ht : 0 < (2 : ℝ) ^ k := by positivity
-    apply le_of_mul_le_mul_left _ ht
-    calc
-      (2 : ℝ) ^ k * ∑ p ∈ S, Real.log p / (p : ℝ) ≤ ∑ p ∈ S, Real.log p := by
-        rw [mul_sum]
-        refine sum_le_sum fun p hp => ?_
-        obtain ⟨hp, hpn⟩ := mem_sdiff.mp hp
-        have hp0 : (0 : ℝ) < p := by exact_mod_cast (Nat.prime_of_mem_primesLE hp).pos
-        have hl : 2 ^ k ≤ p := le_of_lt (lt_of_not_ge fun hh =>
-          hpn (Nat.mem_primesLE.mpr ⟨hh, Nat.prime_of_mem_primesLE hp⟩))
-        rw [← mul_div_assoc, div_le_iff₀ hp0, mul_comm (Real.log p)]
-        exact mul_le_mul_of_nonneg_right (by exact_mod_cast hl) (Real.log_natCast_nonneg p)
-      _ ≤ Chebyshev.theta (↑(2 ^ (k + 1) : ℕ)) := by
-        rw [Chebyshev.theta_eq_sum_primesLE_log]
-        exact sum_le_sum_of_subset_of_nonneg sdiff_subset (fun p _ _ => Real.log_natCast_nonneg p)
-      _ ≤ Real.log 4 * (↑(2 ^ (k + 1) : ℕ)) := Chebyshev.theta_le_log4_mul_x (by positivity)
-      _ = _ := by
-        rw [show Real.log (4 : ℝ) = 2 * Real.log 2 by
-          rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num,
-          Nat.cast_pow, Nat.cast_ofNat, pow_succ]
-        ring
-  have hdy (k : ℕ) : (∑ p ∈ Nat.primesLE (2 ^ k), Real.log p / (p : ℝ)) ≤
-      4 * Real.log 2 * k := by
-    induction k with
-    | zero => norm_num
-    | succ k ih =>
-      have hsub : Nat.primesLE (2 ^ k) ⊆ Nat.primesLE (2 ^ (k + 1)) :=
-        Nat.primesLE_mono (by gcongr; omega)
-      have h := sum_sdiff (f := fun p : ℕ => Real.log p / (p : ℝ)) hsub
-      push_cast
-      rw [← h]
-      linarith [hstep k]
-  by_cases hx : 2 ≤ x
-  · let k := Nat.log 2 x
-    have hk : 1 ≤ k := Nat.le_log_of_pow_le (by decide) (by simpa using hx)
-    have hpow : 2 ^ k ≤ x := Nat.pow_log_le_self 2 (by omega)
-    have hu : x ≤ 2 ^ (k + 1) := (Nat.lt_pow_succ_log_self (by decide) x).le
-    have hlog := Real.log_le_log (by positivity : 0 < (2 : ℝ) ^ k)
-      (by exact_mod_cast hpow : (2 : ℝ) ^ k ≤ x)
-    rw [Real.log_pow] at hlog
-    have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
-    have h₀ : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-    calc
-      _ ≤ ∑ p ∈ Nat.primesLE (2 ^ (k + 1)), Real.log p / (p : ℝ) :=
-        sum_le_sum_of_subset_of_nonneg (Nat.primesLE_mono hu) (fun p _ _ => by positivity)
-      _ ≤ _ := (hdy (k + 1)).trans (by push_cast; nlinarith)
-  · obtain rfl | rfl : x = 0 ∨ x = 1 := by omega
-    · simp
-    · simp
-
 private lemma subsetMean_log_le {P : Finset ℕ} {x : ℕ} (hP : P ⊆ Nat.primesLE x) :
     subsetMean P (fun A _ => Real.log (primeProduct A : ℝ)) ≤ 8 * Real.log x := by
   have h (A : Finset ℕ) (ha : A ⊆ P) : Real.log (primeProduct A : ℝ) =
@@ -414,7 +359,7 @@ private lemma subsetMean_log_le {P : Finset ℕ} {x : ℕ} (hP : P ⊆ Nat.prime
       exact (subsetMean_mono (fun A _ _ _ => flag_le_one (p ∉ A))).trans_eq
         (subsetMean_const P 1)
     _ ≤ _ := (sum_le_sum_of_subset_of_nonneg hP (fun p _ _ => by positivity)).trans
-      (prime_log_weight_le x)
+      (Nat.sum_primesLE_log_div_le x)
 
 private lemma subsetMean_large_product {P : Finset ℕ} {x : ℕ} (hx : 2 ≤ x)
     (hP : P ⊆ Nat.primesLE x) (k : ℕ) (hk : k ≠ 0) :
