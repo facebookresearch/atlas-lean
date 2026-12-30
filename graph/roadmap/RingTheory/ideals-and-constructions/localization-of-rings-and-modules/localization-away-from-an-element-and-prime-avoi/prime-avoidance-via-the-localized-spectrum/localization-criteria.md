@@ -31,8 +31,11 @@ Both equalities compare sets of prime ideals in $R$. In the second condition it 
 
 ## Proof depends on
 
-- [Ideals maximal among those disjoint from a multiplicative subset are prime](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/ideals-maximal-disjoint-from-multiplicative-set.md) supplies a maximal $W$-disjoint prime above any ideal missing $W$; under avoidance each such maximal prime lies in $\Lambda$ and these primes are exactly $\Lambda_{\max}$ (v1, pp. 1, 4).
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../localization-of-ideals-and-submodules/localization-prime-correspondence.md) identifies the two orders by contraction: since [Every proper ideal of a commutative ring lies in a maximal ideal](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md), the maximal-ideal equality gives the full-spectrum equality, and the latter puts each maximal $W$-disjoint prime below a member of $\Lambda$, recovering avoidance (v1, pp. 3–4).
+An ideal of $R$ is contained in $U$ if and only if it is disjoint from $W$.
+
+- [Maximal ideals of a localization correspond to the ideals maximal among those disjoint from the inverted set](../../localization-of-ideals-and-submodules/maximal-ideals-of-a-localization.md): the left side of condition 2 is the set of the ideals maximal among those disjoint from $W$ (v1, p. 4).
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../localization-of-ideals-and-submodules/localization-prime-correspondence.md): the left side of condition 3 is the set of the prime ideals disjoint from $W$ (v1, pp. 3–4).
+- [Ideals maximal among those disjoint from a multiplicative subset are prime](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/ideals-maximal-disjoint-from-multiplicative-set.md), which also gives such an ideal above every ideal disjoint from $W$ (v1, pp. 1, 4).
 
 ## Related results
 
