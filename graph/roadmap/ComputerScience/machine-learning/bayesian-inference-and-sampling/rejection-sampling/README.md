@@ -13,7 +13,8 @@
 - [One round of rejection ABC with a metric on summaries](abc-metric-summary-round.md)
 - [Rejection ABC returns the tolerance-conditioned posterior](abc-rejection-target-law-and-zero-tolerance-disc.md)
 
-- [Exactness of kernel-weighted ABC adjustment at a fixed slope](abc-fixed-slope-exactness.md)
+- [A positive finite mixture of translates cannot fix a law nontrivially](a-positive-finite-mixture-of-translates-cannot-fix-a-law-nontrivially.md)
+- [When fixed-slope kernel adjustment gives the target law](when-fixed-slope-kernel-adjustment-gives-the-target-law.md)
 - [Finite-sample bias of ABC adjustment for three summary values](abc-three-point-adjustment-bias.md)
 - [Local-linear regression adjustment in approximate Bayesian computation](abc-local-linear-regression-adjustment-beaumont.md)
 - [Rejection ABC weights from a difference of distribution function values](abc-cdf-weights.md)

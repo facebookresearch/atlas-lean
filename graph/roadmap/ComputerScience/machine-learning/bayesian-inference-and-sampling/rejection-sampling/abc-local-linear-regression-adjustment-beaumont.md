@@ -24,7 +24,7 @@ Exactness with the true slope: suppose that, for $s$ in the window $\{\lVert s-s
 - [Least squares and the normal equations](../../supervised-learning/least-squares-ridge-and-lasso-regression/rss-le-iff-normal.md)
 - [Positive definiteness of weighted Gram matrices](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/pos-def-mul-diagonal-mul-transpose-iff.md)
 - [Existence and uniqueness of the least-squares solution](../../../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/linear-least-squares/exists-unique-rss-le.md)
-- [Exactness of kernel-weighted ABC adjustment at a fixed slope](abc-fixed-slope-exactness.md): zero slope and the affine location model
+- [When fixed-slope kernel adjustment gives the target law](when-fixed-slope-kernel-adjustment-gives-the-target-law.md): zero slope and the affine location model
 - [Finite-sample bias of ABC adjustment for three summary values](abc-three-point-adjustment-bias.md): nonlinear conditional means
 
 ## Sources
