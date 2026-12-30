@@ -17,7 +17,8 @@ The lower bound also holds if arbitrary sets of traces are allowed as models, by
 - [The Σ¹₁ upper bound for HyperLTL over ultimately periodic traces](periodic-hyperltl-sigma-1-1-upper-bound.md)
 - [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 - [Recurring computations of two-counter machines as models of HyperLTL sentences](recurring-computations-as-hyperltl-models.md)
-- [HyperLTL over one proposition expresses HyperLTL over every finite alphabet](hyperltl-over-one-proposition.md)
+- [Recognizing and decoding synchronized one-proposition trace blocks](recognizing-and-decoding-synchronized-one-proposition-trace-blocks.md)
+- [Exact trace-set translation of HyperLTL to one active proposition](exact-trace-set-translation-of-hyperltl-to-one-active-proposition.md)
 
 ## Expansion
 
