@@ -22,11 +22,8 @@ $$
 ## Proof depends on
 
 - [Factorization over the minimal regular model](factorization-over-the-minimal-regular-model.md)
+- [Separated scheme morphisms](../../../schemes-and-morphisms/properties-of-morphisms/finiteness-presentation-and-separatedness/separated-scheme-morphisms/statement.md)
 - [Section pairing under one blow-up of an arithmetic surface](section-pairing-under-one-blow-up.md)
-
-## Expansion
-
-Compatibility of the sections induced by one generic point throughout a finite factorization, and the comparison of the endpoint pairings with the common field-degree normalization.
 
 ## Sources
 
