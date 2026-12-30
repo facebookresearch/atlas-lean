@@ -23,6 +23,7 @@ doi:10.1016/j.dam.2021.05.021, Table 1 and Section 2.
 -/
 module
 
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesClawFreeSatDecPolyManyOneRedPartitionIntoCliquesClawFree
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
@@ -73,14 +74,5 @@ This module states the polynomial-time many-one reduction from SAT (`Cslib.CookL
 Membership in `Cslib.Complexity.NP` is proved in
 `CSLibExt.Complexity.NPComplete.PartitionIntoCliquesClawFreeMemNP`.
 -/
-
-/-- **SAT reduces to PARTITION INTO CLIQUES for claw-free graphs.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT15]; Maffray and Preissmann
-(1996); de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
-public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesClawFree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec partitionIntoCliquesClawFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesClawFree
