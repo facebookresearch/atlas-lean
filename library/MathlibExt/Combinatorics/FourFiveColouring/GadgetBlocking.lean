@@ -117,59 +117,6 @@ theorem card_atEdge {V C : Type*} [Fintype V] [Fintype C] [DecidableEq V] [Decid
   · have h := Nat.add_le_add (Nat.mul_le_mul_right (6 * n) hR) (Nat.mul_le_mul_right (6 * n ^ 2) hP)
     nlinarith only [h]
 
-/- For a given first label, take blockers with a colour at `y` from the first palette. All
-vertex orders and both colours on the first triangle are admitted to give an upper cover. -/
-private def secondLabels {V C : Type*} [Fintype V] [Fintype C] [DecidableEq V] [DecidableEq C]
-    (F : V → V → Option C) (y : V) (e : Label V C) : Finset (Label V C) :=
-  e.1.1.biUnion fun a => e.1.1.biUnion fun b => e.1.2.biUnion fun i =>
-    e.1.2.biUnion fun L => atCopy F a b i y L
-
-/- Ordered pairs in the incompatibility upper cover at two fixed anchor vertices. -/
-private def pairCover {V C : Type*} [Fintype V] [Fintype C] [DecidableEq V] [DecidableEq C]
-    (F : V → V → Option C) (x y : V) : Finset (Label V C × Label V C) :=
-  (pinned {x} (∅ : Finset C)).biUnion fun e => (secondLabels F y e).image (e, ·)
-
-/- With at most `n` colours and old colour degrees at most two, the two-anchor ordered
-incompatibility cover has at most `36288 n⁶` pairs of marked gadget labels. -/
-private theorem card_pairCover {V C : Type*} [Fintype V] [Fintype C] [DecidableEq V] [DecidableEq C]
-    {F : V → V → Option C} (hd : ∀ u j, (nbr F u j).card ≤ 2) (hk : Fintype.card C ≤ Fintype.card V)
-    (x y : V) : (pairCover F x y).card ≤ 36288 * Fintype.card V ^ 6 := by
-  let n := Fintype.card V
-  have hroot : (pinned {x} (∅ : Finset C)).card ≤ 6 * n ^ 4 := by
-    have h := card_pinned {x} (∅ : Finset C)
-    simp only [card_singleton, card_empty, Nat.sub_zero] at h
-    calc
-      _ ≤ 6 * n ^ 2 * Fintype.card C ^ 2 := h
-      _ ≤ 6 * n ^ 2 * n ^ 2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hk 2)
-      _ = _ := by ring
-  unfold pairCover
-  refine (card_biUnion_le_card_mul _ _ (6048 * n ^ 2) ?_).trans ?_
-  · intro e he
-    obtain ⟨t,ht,hm⟩ := mem_biUnion.mp he
-    obtain ⟨p,_,rfl⟩ := mem_image.mp hm
-    obtain ⟨hv,hc⟩ := mem_product.mp ht
-    have hv' := (mem_powersetCard.mp (mem_filter.mp hv).1).2
-    have hc' := (mem_powersetCard.mp (mem_filter.mp hc).1).2
-    apply card_image_le.trans
-    unfold secondLabels
-    apply (card_biUnion_le_card_mul _ _ _ (fun a _ => card_biUnion_le_card_mul _ _ _
-      (fun b _ => card_biUnion_le_card_mul _ _ _ (fun i _ => card_biUnion_le_card_mul _ _ _
-        (fun L _ => card_atCopy hd hk a b i y L))))).trans
-    dsimp only
-    rw [hv', hc']; dsimp [n]; omega
-  · exact (Nat.mul_le_mul_right _ hroot).trans_eq (by ring)
-
-/- A pinned candidate containing a two-vertex request at the common colour pin lies in the
-ordered pair cover, when the first candidate is rooted at `x` and supplies the proposed edge. -/
-private theorem mem_pairCover {V C : Type*} [Fintype V] [Fintype C] [DecidableEq V] [DecidableEq C]
-    (F : V → V → Option C) {x y a b : V} {i L : C} {e f : Label V C} {r : Finset V × C}
-    (he : e ∈ pinned {x} (∅ : Finset C)) (ha : a ∈ e.1.1) (hb : b ∈ e.1.1)
-    (hi : i ∈ e.1.2) (hL : L ∈ e.1.2) (hr : r ∈ requests F a b i) (hcard : r.1.card = 2)
-    (hf : f ∈ pinned (insert y r.1) {L,r.2}) : (e,f) ∈ pairCover F x y := by
-  refine mem_biUnion.mpr ⟨e, he, mem_image.mpr ⟨f, ?_, rfl⟩⟩
-  exact mem_biUnion.mpr ⟨a, ha, mem_biUnion.mpr ⟨b, hb, mem_biUnion.mpr ⟨i, hi,
-    mem_biUnion.mpr ⟨L, hL, mem_biUnion.mpr ⟨r, mem_filter.mpr ⟨hr,hcard⟩, hf⟩⟩⟩⟩⟩
-
 end GadgetBlocking
 
 end FourFiveColouring

@@ -97,30 +97,6 @@ theorem direct_via {V C : Type*} [Fintype V] [Fintype C] [DecidableEq V] [Decida
     exact mem_biUnion.mpr ⟨v,hv,mem_filter.mpr ⟨hr,hb'⟩⟩
   · rw [show (G.support e).card = 8 from sup8 e]; ring
 
-private theorem spread {E : Type*} [DecidableEq E] (a b c d : Finset E) :
-    (a ∪ b) ∩ (c ∪ d) ⊆ ((a ∩ c ∪ a ∩ d) ∪ (c ∩ b)) ∪ (b ∩ d) := by
-  intro x hx
-  simp only [mem_inter,mem_union] at hx ⊢
-  tauto
-
-/- For two disjoint labels, all common hits other than the double-conflict term account
-for at most `24576n²` possible blockers per tuple. -/
-private theorem joint_le {V C : Type*} [Fintype V] [Fintype C] [DecidableEq V] [DecidableEq C]
-    {F : V → V → Option C} (hd : ∀ x j, (nbr F x j).card ≤ 2) (hs : ∀ x y, F x y = F y x)
-    (hk : Fintype.card C ≤ Fintype.card V) (H : Finset (Label V C)) {e f : Label V C}
-    (hdis : Disjoint ((chart V C).support e) ((chart V C).support f)) :
-    (blockers F H e ∩ blockers F H f).card ≤
-      24576 * Fintype.card V ^ 2 + (via F H e ∩ via F H f).card := by
-  classical
-  let D := direct H
-  let A := via F H
-  have hsub := spread (D e) (A e) (D f) (A f)
-  refine (card_le_card hsub).trans ((card_union_le ..).trans (Nat.add_le_add_right ?_ _))
-  refine (card_union_le ..).trans ((Nat.add_le_add ((card_union_le ..).trans
-    (Nat.add_le_add (both_direct H hk hdis) (direct_via hd hs hk H e f)))
-    (direct_via hd hs hk H f e)).trans_eq ?_)
-  ring
-
 /- Every direct-blocker list has at most eight times the available support capacity. -/
 private theorem direct_size {V C : Type*} [DecidableEq V] [DecidableEq C] (H : Finset (Label V C))
     (e : Label V C) {d : ℕ} (hD : (chart V C).Cap H d) : (direct H e).card ≤ 8 * d := by
@@ -146,16 +122,6 @@ theorem blockers_size {V C : Type*} [Fintype V] [Fintype C] [DecidableEq V] [Dec
   refine (card_union_le ..).trans ((Nat.add_le_add (direct_size H e (full_capacity H hk))
     (row_size hd hk H e)).trans_eq ?_)
   ring
-
-/- Within the available family, the blocker cover is symmetric. -/
-private theorem blockers_reverse {V C : Type*} [Fintype V] [Fintype C] [DecidableEq V]
-    [DecidableEq C]
-    (F : V → V → Option C) {H : Finset (Label V C)} {e f : Label V C} (he : e ∈ H)
-    (hf : f ∈ blockers F H e) : e ∈ blockers F H f := by
-  classical
-  rcases mem_union.mp hf with h | h
-  · exact mem_union_left _ (mem_filter.mpr ⟨he,fun d => (mem_filter.mp h).2 d.symm⟩)
-  · exact mem_union_right _ (reverse F he h)
 
 end JointOverlap
 

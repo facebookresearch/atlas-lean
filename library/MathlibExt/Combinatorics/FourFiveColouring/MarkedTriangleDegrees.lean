@@ -102,48 +102,6 @@ theorem card_gadgetSupport {V C : Type*} [DecidableEq V] [DecidableEq C]
   rw [gadgetSupport, card_disjSum, card_powersetCard, kept_card hT ha hij, hT]
   decide
 
-private def slice {V C : Type*} [DecidableEq V] [DecidableEq C] (S : Finset (V × C)) (i : C) :=
-  (S.image Prod.fst).filter fun v => (v,i) ∈ S
-
-private theorem kept_slice {V C : Type*} [DecidableEq V] [DecidableEq C]
-    (T : Finset V) (a : V) {i j : C} (hij : i ≠ j) (q : C) :
-    slice (keptCopies T a i j) q = if q = i then T else if q = j then T.erase a else ∅ := by
-  ext v
-  have hm (S : Finset (V × C)) : v ∈ slice S q ↔ (v,q) ∈ S := by
-    simp only [slice, mem_filter]
-    exact ⟨And.right, fun h => ⟨mem_image.mpr ⟨(v,q), h, rfl⟩,h⟩⟩
-  rw [hm]
-  simp only [keptCopies, mem_union, mem_product, mem_singleton]
-  split_ifs <;> grind only [notMem_empty]
-
-/- The support of a valid gadget uniquely determines the triangle, its mark, and both colours. -/
-private theorem gadgetSupport_identifies {V C : Type*} [DecidableEq V] [DecidableEq C]
-    {T U : Finset V} {a b : V} {i j g h : C} (hT : T.card = 3) (hU : U.card = 3)
-    (ha : a ∈ T) (hb : b ∈ U) (hij : i ≠ j) (hgh : g ≠ h)
-    (hs : gadgetSupport T a i j = gadgetSupport U b g h) : T = U ∧ a = b ∧ i = g ∧ j = h := by
-  have hk := (disjSum_inj.mp hs).2
-  have hf (q : C) := congrArg (slice · q) hk
-  simp only [kept_slice _ _ hij, kept_slice _ _ hgh] at hf
-  have hi : i = g := by
-    by_contra hn
-    have hc := congrArg card (hf i)
-    simp only [ite_true, ite_eq_right hn] at hc
-    by_cases hih : i = h
-    · rw [ite_eq_left hih, hT, card_erase_of_mem hb, hU] at hc
-      contradiction
-    · rw [ite_eq_right hih, hT, card_empty] at hc
-      contradiction
-  subst g
-  have hTU : T = U := by simpa using hf i
-  subst U
-  have hj : j = h := by
-    by_contra hn
-    have hc := congrArg card (hf j)
-    simp [Ne.symm hij, hn, card_erase_of_mem ha, hT] at hc
-  subst h
-  have he : T.erase a = T.erase b := by simpa [Ne.symm hij] using hf j
-  exact ⟨rfl, (erase_inj T ha).mp he, rfl, rfl⟩
-
 /-- **Initial degree probe for a graph edge.** For a vertex set $B$, sum the retention indicators
 over choices $w\notin B$, marks $a\in B\cup\{w\}$, and ordered distinct colours $i,j$. Each
 indicator requires all specified copies on $B\cup\{w\}$ and excludes $(a,j)$.
