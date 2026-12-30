@@ -8,6 +8,8 @@
 - [A surjective mod-three representation matching the good traces](surjective-mod-three-representation-with-good-traces.md)
 - [Tame inertia away from three for a representation matching the curve](tame-inertia-away-from-three-for-matching-traces.md)
 - [A nonzero inertia-fixed point forces an inertia image of order two](inertia-image-at-three-from-a-fixed-point.md)
+- [Short words for invertible matrices over the field of three elements](short-words-for-invertible-matrices-modulo-three.md)
+- [Reduction distinguishes the 48 elements of the explicit lift monoid](reduction-distinguishes-the-explicit-lift-monoid.md)
 - [A section of reduction for two-by-two matrices over the field of three elements](explicit-section-of-reduction-modulo-three.md)
 - [The characteristic-zero lift of a surjective mod-three representation](characteristic-zero-lift-of-a-surjective-mod-three-representation.md)
 - [Weight-one traces at a level free of prime cubes away from three](weight-one-traces-at-a-tame-level.md)
