@@ -32,10 +32,9 @@ $$
 - [Dimension theorem for Noetherian local rings](../graduate-commutative-algebra/filtrations-and-hilbert-functions/dimension-theorem.md)
 - [Quotients and local dimensions when maximal prime chains have uniform length](../krull-dimension/equicodimensional-rings-and-prime-ideals.md), for the dimension formula.
 - [The height of a prime ideal of a commutative ring equals the Krull dimension of the localization at it](../height-equals-dimension-localization.md).
-
-## Expansion
-
-A good expansion adds pages, with these locators, for: the fact that, for a Noetherian local ring $R$ and a quotient ring $S$ of $R$, whether a finite $S$-module is Cohen–Macaulay does not depend on viewing it over $S$ or over $R$ (Lemma 10.103.6, tag 0AAD, which the Stacks Project states with its proof omitted); and Lemma 10.72.8 (tag 0CN5): over a local Noetherian ring $(R, \mathfrak m)$, if $N$ is a finite $R$-module, $y \in \mathfrak m$, $\mathfrak p$ is an associated prime of $N$ and $\mathfrak q$ is a prime minimal over $\mathfrak p + (y)$, then $\mathfrak q$ is an associated prime of $N/y^k N$ for some $k \ge 1$.
+- [A prime minimal over an associated prime and an element is associated to a quotient by a power of it](associated-primes-and-change-of-rings/primes-minimal-over-an-associated-prime-and-an-element.md)
+- [Being Cohen–Macaulay does not depend on the base along a surjection of Noetherian local rings](associated-primes-and-change-of-rings/cohen-macaulay-over-a-quotient-ring.md), for the quotient of $R$ by one element.
+- [Depth drops by one modulo a nonzerodivisor](depth-quot-smul-top.md), for the depth of $M/xM$.
 
 ## Sources
 

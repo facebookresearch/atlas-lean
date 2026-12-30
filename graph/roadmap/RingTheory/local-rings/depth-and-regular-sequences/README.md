@@ -12,6 +12,7 @@
 - [Good elements and cutting down the support of a Cohen–Macaulay module](good-elements-and-cutting-the-support/README.md)
 - [Associated primes of a Cohen–Macaulay module are minimal of full dimension](associated-primes-of-a-cohen-macaulay-module.md)
 - [Maximal chains of primes under a Cohen–Macaulay module of full support](maximal-prime-chains-under-a-full-support-cm-module.md)
+- [Associated primes and change of rings for Cohen–Macaulay modules](associated-primes-and-change-of-rings/README.md)
 - [Gorenstein local ring](gorenstein-local-ring.md)
 - [A Gorenstein local ring is Cohen–Macaulay](gorenstein-cohen-macaulay.md)
 - [Complete intersection local ring](complete-intersection-local-ring.md)

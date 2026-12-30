@@ -14,13 +14,13 @@ Throughout, $(R, \mathfrak m)$ denotes a Noetherian local ring, and $M$ a finite
 
 ## Proof depends on
 
+- [The quotient by an associated prime has dimension at least the depth](associated-primes-and-change-of-rings/associated-primes-have-dimension-at-least-the-depth.md)
 - [Support is the union of the closed sets of the associated primes](../../noetherian-and-artinian-rings/associated-primes-of-modules/support-and-nilpotence-via-associated-primes/support-union.md), for associated primes lying in the support.
 - [Minimal primes over the annihilator of a finitely generated module over a Noetherian ring are associated primes](../../noetherian-and-artinian-rings/associated-primes-of-modules/minimal-primes-associated.md)
 - [The annihilator cuts out the support of a finite module](../graduate-commutative-algebra/supports-and-annihilators/finite-module.md), for $V(\mathfrak p) \subseteq \operatorname{Supp}(M)$.
-
-## Expansion
-
-A good expansion adds a page, with this locator, for Lemma 10.72.9 (tag 0BK4): over a local Noetherian ring, every associated prime $\mathfrak p$ of a finite module $M$ satisfies $\dim R/\mathfrak p \ge \operatorname{depth}(M)$.
+- [The support dimension of a quotient ring as a module](../krull-dimension/krull-dimension-of-the-support-of-a-module/dimension-of-a-cyclic-quotient.md), for $\dim R/\mathfrak p \le \dim \operatorname{Supp}(M)$.
+- [The Krull dimension of a Noetherian local ring is at most the number of generators of its maximal ideal](../noetherian-local-dimension-bound.md)
+- [Module support dimension is bounded by ring dimension](../krull-dimension/krull-dimension-of-the-support-of-a-module/bound-by-the-ring-dimension.md)
 
 ## Sources
 
