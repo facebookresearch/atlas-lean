@@ -10,10 +10,7 @@ No algorithm decides, given a [reachability game over $\mathbb Z^2$](reachabilit
 ## Proof depends on
 
 - [Two-dimensional robot games are undecidable](../../infinite-state-games/robot-games/two-dimensional-robot-games-are-undecidable.md)
-
-## Expansion
-
-A good expansion adds a page for a computable reduction from two-dimensional robot games to reachability games over $\mathbb Z^2$ that preserves the winner.
+- [Robot games as reachability games over the integer plane](robot-games-as-reachability-games-over-the-integer-plane.md), for the computable reduction that preserves the winner
 
 ## Sources
 
