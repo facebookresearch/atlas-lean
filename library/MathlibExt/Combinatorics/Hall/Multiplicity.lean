@@ -39,47 +39,11 @@ theorem exists_injective_sigma_of_sum_le_card_biUnion {ι α : Type*} [Decidable
     ∃ f : (i : ι) → Fin (a i) → α,
       (∀ i k, f i k ∈ S i) ∧ Function.Injective (fun x : Σ i, Fin (a i) => f x.1 x.2) := by
   classical
-  let T : (Σ i, Fin (a i)) → Finset α := fun x => S x.1
-  have hall :
-      ∀ U : Finset (Σ i, Fin (a i)), U.card ≤ (U.biUnion T).card := by
-    intro U
-    let J : Finset ι := U.image Sigma.fst
-    have hsub :
-        U ⊆ J.sigma (fun i => (Finset.univ : Finset (Fin (a i)))) := by
-      intro x hx
-      rw [Finset.mem_sigma]
-      constructor
-      · exact Finset.mem_image.mpr ⟨x, hx, rfl⟩
-      · exact Finset.mem_univ x.2
-    have hcard : U.card ≤ ∑ i ∈ J, a i := by
-      calc
-        U.card ≤
-            (J.sigma (fun i => (Finset.univ : Finset (Fin (a i))))).card :=
-          Finset.card_le_card hsub
-        _ = ∑ i ∈ J, a i := by simp
-    have hunion : J.biUnion S = U.biUnion T := by
-      ext y
-      constructor
-      · intro hy
-        rcases Finset.mem_biUnion.mp hy with ⟨i, hi, hyi⟩
-        rcases Finset.mem_image.mp hi with ⟨x, hx, hxi⟩
-        subst i
-        exact Finset.mem_biUnion.mpr ⟨x, hx, by simpa [T] using hyi⟩
-      · intro hy
-        rcases Finset.mem_biUnion.mp hy with ⟨x, hx, hyx⟩
-        exact Finset.mem_biUnion.mpr
-          ⟨x.1, Finset.mem_image.mpr ⟨x, hx, rfl⟩, by simpa [T] using hyx⟩
-    calc
-      U.card ≤ ∑ i ∈ J, a i := hcard
-      _ ≤ (J.biUnion S).card := h J
-      _ = (U.biUnion T).card := by rw [hunion]
-  obtain ⟨g, hg_inj, hg_mem⟩ :=
-    (Finset.all_card_le_biUnion_card_iff_exists_injective T).mp hall
-  refine ⟨fun i k => g ⟨i, k⟩, ?_, ?_⟩
-  · intro i k
-    simpa [T] using hg_mem ⟨i, k⟩
-  · intro x y hxy
-    apply hg_inj
-    simpa using hxy
+  obtain ⟨g, hg, hgS⟩ := (all_card_le_biUnion_card_iff_exists_injective
+      fun x : Σ i, Fin (a i) => S x.1).mp fun U => calc
+    #U ≤ #((U.image Sigma.fst).sigma fun i => (univ : Finset (Fin (a i)))) :=
+      card_le_card fun x hx => mem_sigma.mpr ⟨mem_image_of_mem _ hx, mem_univ _⟩
+    _ ≤ #(U.biUnion fun x => S x.1) := by simpa [image_biUnion] using h (U.image Sigma.fst)
+  exact ⟨fun i k => g ⟨i, k⟩, fun i k => hgS ⟨i, k⟩, hg⟩
 
 end Finset
