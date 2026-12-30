@@ -24,8 +24,8 @@ with polynomial-time decoding, `UPoly` is closed under constants, addition, trun
 multiplication, division and remainder, `max` and conditionals, and comparisons of `UPoly`
 functions are polynomial-time. Lengths of polynomial-time lists are `UPoly`, and so are the value
 `MetaMathlibExt.TM2Recursive.bitsVal` of a bit string (least significant bit first) modulo a
-`UPoly` number and that value capped at a `UPoly` bound. A binary natural number capped at a
-`UPoly` bound is `UPoly` (`upoly_min_nat`).
+positive `UPoly` number and that value capped at a `UPoly` bound. A binary natural number capped at
+a `UPoly` bound is `UPoly` (`upoly_min_nat`).
 -/
 
 @[expose] public section
