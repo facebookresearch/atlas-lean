@@ -19,11 +19,14 @@ The source's claims beyond the statement above. The inequality $n_{t_1}(\pi) + n
 
 ## Proof depends on
 
-- [Occurrence in the stable range and Kudla's persistence principle](stable-range-occurrence-and-persistence.md)
+- [Upper bound for paired first occurrences](upper-bound-for-paired-first-occurrences.md)
+- [Lower bound for first occurrences of a representation and its contragredient](lower-bound-for-contragredient-first-occurrences.md)
+- [Smooth and admissible representations of p-adic groups](../../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md), for irreducibility of the smooth dual and the bidual isomorphism.
+- The anti-split tower has order dividing two, and dimension modulo two is additive on Witt towers.
 
 ## Expansion
 
-A good expansion adds, as separate pages, the source's two inequalities for $t_1 - t_2 = t^\circ_U$ and $\pi$ genuine with respect to $t_1$, with $\pi^\vee$ the contragredient of $\pi$: the upper bound $n_{t_1}(\pi) + n_{t_2}(\pi) \le 2 \dim U + d_{D,\epsilon}$ (Corollary 5.7) and the lower bound $n_{t_1}(\pi) + n_{-t_2}(\pi^\vee) \ge 2 \dim U + d_{D,\epsilon}$ (Proposition 6.2).
+Check the two bounds against Corollary 5.7 and Proposition 6.2 and the equality against Theorem 1.10. In the lower bound the second occurrence is for the contragredient in the inverse tower.
 
 ## Sources
 
