@@ -595,9 +595,6 @@ private def negligible (𝔪 : Ideal A) [𝔪.IsPrime] (V : Type*) [LieRing V] [
     rintro x u ⟨t, ht, hu⟩
     exact ⟨t, ht, by rw [← lie_smul, hu, lie_zero]⟩
 
-private lemma mem_negligible {𝔪 : Ideal A} [𝔪.IsPrime] {w : V} :
-    w ∈ negligible 𝔪 V ↔ ∃ t ∉ 𝔪, t • w = 0 := Iff.rfl
-
 /-- The projection modulo negligible elements. -/
 private abbrev proj (𝔪 : Ideal A) [𝔪.IsPrime] (V : Type*) [LieRing V] [LieAlgebra A V] :
     V →ₗ[A] V ⧸ negligible 𝔪 V := (negligible 𝔪 V : Submodule A V).mkQ

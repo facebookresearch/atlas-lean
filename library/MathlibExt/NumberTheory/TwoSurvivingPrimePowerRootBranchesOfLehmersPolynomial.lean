@@ -354,12 +354,6 @@ private theorem factorG {A : Type*} [CommRing A] (x : A) (h : (36497 : A) = 0) :
           (-10000761499865682328) * x ^ 0) *
       h
 
-private theorem fieldF (x : K) :
-    x ^ 10 + x ^ 9 - x ^ 7 - x ^ 6 - x ^ 5 - x ^ 4 - x ^ 3 + x + 1 =
-      (x + 14347) * (x - 13045) * (x + 9989) ^ 2 * (x - 4421) ^ 2 * (x * x + 9258 * x + 1) *
-        (x * x + 14802 * x + 1) :=
-  by simpa only [pow_two] using factorG x (by decide +kernel)
-
 private theorem roots1 (x : ℤ) :
     (36497 : ℤ) ∣ f x ↔
       x % 36497 = 4421 ∨ x % 36497 = 13045 ∨ x % 36497 = 22150 ∨ x % 36497 = 26508 := by

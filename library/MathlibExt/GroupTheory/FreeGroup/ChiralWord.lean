@@ -113,13 +113,6 @@ private theorem comm_t (x y : Q63) : (comm x y).t = 0 := by
   simp only [comm, mul_t, inv_t]
   ring
 
-private theorem comm_a (x y : Q63) :
-    (comm x y).a = x.a + act x.t * y.a - act y.t * x.a - y.a := by
-  have h1 := act_mul_act_neg x.t
-  have h2 := act_mul_act_neg y.t
-  simp only [comm, mul_a, mul_t, inv_a, inv_t, act_add]
-  linear_combination (-act y.t * x.a - y.a * act y.t * act (-y.t)) * h1 - y.a * h2
-
 private theorem val_t (x y : Q63) : (val x y).t = 3 * x.t := by
   simp only [val, mul_t, inv_t, comm_t]
   ring

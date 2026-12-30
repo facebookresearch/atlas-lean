@@ -80,10 +80,6 @@ namespace GlobalPullback
 
 variable {X Y Z : Scheme.{u}}
 
-private lemma unit_apply (f : X ⟶ Y) (M : Y.Modules) (x : Γ(M, ⊤)) :
-    globalPullbackUnit f M x =
-      ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).app ⊤ x := rfl
-
 private lemma app_top_congr {M N : X.Modules} {f g : M ⟶ N} (h : f = g) (x : Γ(M, ⊤)) :
     f.app ⊤ x = g.app ⊤ x := by rw [h]
 
