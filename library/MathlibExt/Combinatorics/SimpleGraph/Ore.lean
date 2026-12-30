@@ -42,153 +42,51 @@ private theorem hamiltonian_of_cyclic {W : Type*} [Fintype W] [DecidableEq W]
   · exact (hadj j).symm
   · exact hadj i
 
-private theorem hamiltonian_of_complete {W : Type*} [Fintype W] [DecidableEq W]
-    (G : SimpleGraph W)
-    (hN : 3 ≤ Fintype.card W)
-    (hcomp : ∀ u v : W, u ≠ v → G.Adj u v) :
-    G.IsHamiltonian := by
-  rw [SimpleGraph.eq_top_iff_forall_ne_adj.mpr hcomp]
-  exact SimpleGraph.isHamiltonian_top hN
-
-private theorem transfer_hampath {W : Type*} [DecidableEq W]
-    (G G' : SimpleGraph W)
-    {x y : W} (Q : G'.Walk x y) (hpath : Q.IsPath) (hham : Q.IsHamiltonian)
-    (hprem : ∀ e ∈ Q.edges, e ∈ G.edgeSet) :
-    ∃ P : G.Walk x y, P.IsPath ∧ P.IsHamiltonian := by
-  classical
-  refine ⟨Q.transfer G hprem, ?_, ?_⟩
-  · exact (SimpleGraph.Walk.isPath_transfer hprem).mpr hpath
-  · intro w
-    have hsupp := SimpleGraph.Walk.support_transfer Q hprem
-    rw [hsupp]
-    exact hham w
-
+/-- **Path splicing.** A graph on at least three vertices is Hamiltonian if it has a Hamiltonian
+path `p` from `a` to `b` and the degrees of `a` and `b` sum to at least the number of vertices. -/
 private theorem ore_splice {W : Type*} [Fintype W] [DecidableEq W]
     (G : SimpleGraph W) [DecidableRel G.Adj]
-    {a b : W} (p : G.Walk a b) (hp_path : p.IsPath) (hp_ham : p.IsHamiltonian)
+    {a b : W} (p : G.Walk a b) (hp_ham : p.IsHamiltonian)
     (hN : 3 ≤ Fintype.card W)
-    (_hne : a ≠ b) (_hnadj : ¬G.Adj a b)
     (hdeg : Fintype.card W ≤ G.degree a + G.degree b) :
     G.IsHamiltonian := by
   have : NeZero (Fintype.card W) := ⟨by omega⟩
-  have hlen : p.length = Fintype.card W - 1 :=
-    (SimpleGraph.Walk.isHamiltonian_iff_isPath_and_length_eq.mp hp_ham).2
-  have hsupplen : p.support.length = Fintype.card W := hp_ham.length_support
+  have hlen : p.length = Fintype.card W - 1 := hp_ham.length_eq
   have gv_inj : ∀ x y : ℕ, x < Fintype.card W → y < Fintype.card W →
       p.getVert x = p.getVert y → x = y := by
     intro x y hx hy h
-    exact hp_path.getVert_injOn (show x ≤ p.length from by omega)
+    exact hp_ham.isPath.getVert_injOn (show x ≤ p.length from by omega)
       (show y ≤ p.length from by omega) h
   have gv0 : p.getVert 0 = a := p.getVert_zero
-  have gvL : p.getVert (Fintype.card W - 1) = b := by
-    rw [show Fintype.card W - 1 = p.length from by omega]
-    exact p.getVert_length
+  have gvL : p.getVert (Fintype.card W - 1) = b := hlen ▸ p.getVert_length
   set S' : Finset ℕ := (Finset.range (Fintype.card W - 1)).filter
     (fun j => G.Adj a (p.getVert (j + 1))) with hS'def
   set T : Finset ℕ := (Finset.range (Fintype.card W - 1)).filter
     (fun j => G.Adj (p.getVert j) b) with hT'def
-  have hidx : ∀ j : ℕ, j < Fintype.card W → p.support.idxOf (p.getVert j) = j := by
-    intro j hj
-    have hmem : p.getVert j ∈ p.support := p.getVert_mem_support j
-    have hm : p.support.idxOf (p.getVert j) < Fintype.card W := by
-      have h3 := List.idxOf_lt_length_of_mem hmem
-      rwa [hsupplen] at h3
-    have heq := p.getVert_support_idxOf hmem
-    exact gv_inj _ _ hm hj heq
-  have hidx_ne : ∀ w : W, G.Adj a w → p.support.idxOf w ≠ 0 := by
-    intro w hwa h0
-    have hmem : w ∈ p.support := hp_ham.mem_support w
-    have heq := p.getVert_support_idxOf hmem
-    rw [h0, gv0] at heq
-    exact hwa.ne heq
-  have hidx_ne' : ∀ w : W, G.Adj w b → p.support.idxOf w ≠ Fintype.card W - 1 := by
-    intro w hwb h0
-    have hmem : w ∈ p.support := hp_ham.mem_support w
-    have heq := p.getVert_support_idxOf hmem
-    rw [h0, gvL] at heq
-    exact hwb.ne heq.symm
-  have hcardS : S'.card = G.degree a := by
-    rw [← SimpleGraph.card_neighborFinset_eq_degree, eq_comm]
-    apply Finset.card_bij (fun w _ => p.support.idxOf w - 1)
-    · intro w hw
-      have hwa : G.Adj a w := (SimpleGraph.mem_neighborFinset G a w).mp hw
-      have hmem : w ∈ p.support := hp_ham.mem_support w
-      have hjN : p.support.idxOf w < Fintype.card W := by
-        have h3 := List.idxOf_lt_length_of_mem hmem
-        rwa [hsupplen] at h3
-      have hj0 := hidx_ne w hwa
-      have hmemS : p.support.idxOf w - 1 ∈ S' := by
-        rw [hS'def, Finset.mem_filter, Finset.mem_range]
-        refine ⟨by omega, ?_⟩
-        have h1 : p.support.idxOf w - 1 + 1 = p.support.idxOf w := by omega
-        rw [h1]
-        have heq := p.getVert_support_idxOf hmem
-        rw [heq]
-        exact hwa
-      exact hmemS
-    · intro w1 hw1 w2 hw2 h12
-      have hwa1 := (SimpleGraph.mem_neighborFinset G a w1).mp hw1
-      have hwa2 := (SimpleGraph.mem_neighborFinset G a w2).mp hw2
-      have e12 : p.support.idxOf w1 = p.support.idxOf w2 := by
-        have n1 := hidx_ne w1 hwa1
-        have n2 := hidx_ne w2 hwa2
-        omega
-      have m1 := hp_ham.mem_support w1
-      have m2 := hp_ham.mem_support w2
-      have g1 := p.getVert_support_idxOf m1
-      have g2 := p.getVert_support_idxOf m2
-      rw [e12] at g1
-      exact g1.symm.trans g2
-    · intro k hk
-      rw [hS'def, Finset.mem_filter, Finset.mem_range] at hk
-      obtain ⟨hkR, hkA⟩ := hk
-      have hk1 : k + 1 < Fintype.card W := by omega
-      refine ⟨p.getVert (k + 1),
-        (SimpleGraph.mem_neighborFinset G a _).mpr hkA, ?_⟩
-      have hkk := hidx (k + 1) hk1
-      change p.support.idxOf (p.getVert (k + 1)) - 1 = k
-      omega
-  have hcardT : T.card = G.degree b := by
-    rw [← SimpleGraph.card_neighborFinset_eq_degree, eq_comm]
-    apply Finset.card_bij (fun w _ => p.support.idxOf w)
-    · intro w hw
-      have hwb : G.Adj w b :=
-        ((SimpleGraph.mem_neighborFinset G b w).mp hw).symm
-      have hmem : w ∈ p.support := hp_ham.mem_support w
-      have hjN : p.support.idxOf w < Fintype.card W := by
-        have h3 := List.idxOf_lt_length_of_mem hmem
-        rwa [hsupplen] at h3
-      have hjN1 := hidx_ne' w hwb
-      have hmemT : p.support.idxOf w ∈ T := by
-        rw [hT'def, Finset.mem_filter, Finset.mem_range]
-        refine ⟨by omega, ?_⟩
-        have heq := p.getVert_support_idxOf hmem
-        rw [heq]
-        exact hwb
-      exact hmemT
-    · intro w1 hw1 w2 hw2 h12
-      have m1 := hp_ham.mem_support w1
-      have m2 := hp_ham.mem_support w2
-      have g1 := p.getVert_support_idxOf m1
-      have g2 := p.getVert_support_idxOf m2
-      rw [h12] at g1
-      exact g1.symm.trans g2
-    · intro k hk
-      rw [hT'def, Finset.mem_filter, Finset.mem_range] at hk
-      obtain ⟨hkR, hkA⟩ := hk
-      have hk1 : k < Fintype.card W := by omega
-      refine ⟨p.getVert k, (SimpleGraph.mem_neighborFinset G b _).mpr hkA.symm, ?_⟩
-      have hkk := hidx k hk1
-      change p.support.idxOf (p.getVert k) = k
-      omega
+  have hcardS : G.degree a ≤ S'.card := by
+    rw [← SimpleGraph.card_neighborFinset_eq_degree]
+    refine (Finset.card_le_card fun w hw => ?_).trans
+      (Finset.card_image_le (f := fun j => p.getVert (j + 1)))
+    rw [SimpleGraph.mem_neighborFinset] at hw
+    obtain ⟨_ | j, rfl, hj⟩ :=
+      SimpleGraph.Walk.mem_support_iff_exists_getVert.mp (hp_ham.mem_support w)
+    · exact (hw.ne gv0.symm).elim
+    · exact Finset.mem_image_of_mem _
+        (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hw⟩)
+  have hcardT : G.degree b ≤ T.card := by
+    rw [← SimpleGraph.card_neighborFinset_eq_degree]
+    refine (Finset.card_le_card fun w hw => ?_).trans (Finset.card_image_le (f := p.getVert))
+    rw [SimpleGraph.mem_neighborFinset] at hw
+    obtain ⟨j, rfl, hj⟩ :=
+      SimpleGraph.Walk.mem_support_iff_exists_getVert.mp (hp_ham.mem_support w)
+    have hjL : j ≠ Fintype.card W - 1 := fun h => hw.ne (h ▸ gvL.symm)
+    exact Finset.mem_image_of_mem _
+      (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hw.symm⟩)
   have hsub : S' ∪ T ⊆ Finset.range (Fintype.card W - 1) :=
-    Finset.union_subset
-      (by simp [hS'def])
-      (by simp [hT'def])
+    Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _)
   have hle : (S' ∪ T).card ≤ Fintype.card W - 1 :=
     le_trans (Finset.card_le_card hsub) (by simp)
   have hunion := Finset.card_union_add_card_inter S' T
-  rw [hcardS, hcardT] at hunion
   have hinter : 0 < (S' ∩ T).card := by omega
   obtain ⟨k, hk⟩ := Finset.card_pos.mp hinter
   obtain ⟨hkS, hkT⟩ := Finset.mem_inter.mp hk
@@ -311,10 +209,8 @@ theorem _root_.SimpleGraph.isHamiltonian_sup_edge_iff_of_degree_sum {W : Type*} 
             rw [SimpleGraph.Walk.edges_tail] at he
             exact (classify (p.edges_subset_edgeSet (List.mem_of_mem_tail he))).resolve_right
               (fun eq => no (eq ▸ he))
-          obtain ⟨path, isPath, ham⟩ := transfer_hampath G _ p.tail
-            hp.isHamiltonian_tail.isPath hp.isHamiltonian_tail allG
-          exact ore_splice G path isPath ham hcard (by rw [← first]; exact hne.symm)
-            (by rw [← first]; exact fun e => hnadj e.symm) (by rw [← first]; omega)
+          exact ore_splice G _ (hp.isHamiltonian_tail.transfer allG) hcard
+            (by rw [← first]; omega)
         rcases hq.isHamiltonian_tail.isPath.eq_snd_or_eq_penultimate_of_end_mem_edges used with
           a | a
         · exact along hq a
@@ -323,98 +219,6 @@ theorem _root_.SimpleGraph.isHamiltonian_sup_edge_iff_of_degree_sum {W : Type*} 
           (classify (q.edges_subset_edgeSet he)).resolve_right (fun eq => used (eq ▸ he))
         exact (hq.transfer (H := G) allG).isHamiltonian
   · exact SimpleGraph.IsHamiltonian.mono le_sup_left
-
-private theorem ore_aux {W : Type*} [Fintype W] [DecidableEq W] :
-    ∀ (m : ℕ) (G : SimpleGraph W) [DecidableRel G.Adj],
-    3 ≤ Fintype.card W →
-    (∀ u v : W, u ≠ v → ¬G.Adj u v → Fintype.card W ≤ G.degree u + G.degree v) →
-    ((⊤ : SimpleGraph W).edgeFinset.filter (fun e => e ∉ G.edgeSet)).card ≤ m →
-    G.IsHamiltonian := by
-  intro m
-  induction m with
-  | zero =>
-    intro G _ hcard hdeg hmiss
-    have hempty : (⊤ : SimpleGraph W).edgeFinset.filter (fun e => e ∉ G.edgeSet)
-        = ∅ := Finset.card_eq_zero.mp (by omega)
-    have hcomp : ∀ u v : W, u ≠ v → G.Adj u v := by
-      intro u v hne
-      have heTop : s(u, v) ∈ (⊤ : SimpleGraph W).edgeFinset :=
-        (SimpleGraph.mem_edgeFinset).mpr
-          ((SimpleGraph.mem_edgeSet _).mpr ((SimpleGraph.top_adj u v).mpr hne))
-      have hnotin : s(u, v) ∉ (⊤ : SimpleGraph W).edgeFinset.filter
-          (fun e => e ∉ G.edgeSet) := by
-        rw [hempty]; exact Finset.notMem_empty _
-      rw [Finset.mem_filter] at hnotin
-      push Not at hnotin
-      have hG : s(u, v) ∈ G.edgeSet := hnotin heTop
-      exact (SimpleGraph.mem_edgeSet G).mp hG
-    exact hamiltonian_of_complete G hcard hcomp
-  | succ m ih =>
-    intro G _ hcard hdeg hmiss
-    by_cases hcomp : ∀ u v : W, u ≠ v → G.Adj u v
-    · exact hamiltonian_of_complete G hcard hcomp
-    · push Not at hcomp
-      obtain ⟨u, v, hne, hnadj⟩ := hcomp
-      have hmem_top : s(u, v) ∈ (⊤ : SimpleGraph W).edgeFinset :=
-        (SimpleGraph.mem_edgeFinset).mpr
-          ((SimpleGraph.mem_edgeSet _).mpr ((SimpleGraph.top_adj u v).mpr hne))
-      have hmem_notG : s(u, v) ∉ G.edgeSet := by
-        intro hc
-        exact hnadj ((SimpleGraph.mem_edgeSet G).mp hc)
-      have hmem_F : s(u, v) ∈ (SimpleGraph.fromEdgeSet {s(u, v)}).edgeSet :=
-        (SimpleGraph.mem_edgeSet _).mpr
-          ((SimpleGraph.fromEdgeSet_adj _).mpr ⟨(Set.mem_singleton_iff).mpr rfl, hne⟩)
-      have hmem_G' : s(u, v) ∈ (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}).edgeSet := by
-        rw [SimpleGraph.edgeSet_sup]
-        exact Or.inr hmem_F
-      have hsub : (⊤ : SimpleGraph W).edgeFinset.filter
-            (fun e => e ∉ (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}).edgeSet) ⊆
-          (⊤ : SimpleGraph W).edgeFinset.filter (fun e => e ∉ G.edgeSet) := by
-        intro e he
-        rw [Finset.mem_filter] at he ⊢
-        obtain ⟨heT, heG'⟩ := he
-        refine ⟨heT, ?_⟩
-        intro heG
-        have hle : G ≤ G ⊔ SimpleGraph.fromEdgeSet {s(u, v)} := le_sup_left
-        exact heG' ((SimpleGraph.edgeSet_mono hle) heG)
-      have h1mem : s(u, v) ∈ (⊤ : SimpleGraph W).edgeFinset.filter
-          (fun e => e ∉ G.edgeSet) :=
-        Finset.mem_filter.mpr ⟨hmem_top, hmem_notG⟩
-      have h1not : s(u, v) ∉ (⊤ : SimpleGraph W).edgeFinset.filter
-          (fun e => e ∉ (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}).edgeSet) := by
-        intro hcon
-        have h2 := (Finset.mem_filter.mp hcon).2
-        exact h2 hmem_G'
-      have hne_set : (⊤ : SimpleGraph W).edgeFinset.filter
-            (fun e => e ∉ (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}).edgeSet) ≠
-          (⊤ : SimpleGraph W).edgeFinset.filter (fun e => e ∉ G.edgeSet) := by
-        intro hcon
-        exact h1not (hcon ▸ h1mem)
-      have hss : (⊤ : SimpleGraph W).edgeFinset.filter
-            (fun e => e ∉ (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}).edgeSet) ⊂
-          (⊤ : SimpleGraph W).edgeFinset.filter (fun e => e ∉ G.edgeSet) :=
-        Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hne_set⟩
-      have hlt := Finset.card_lt_card hss
-      have hmiss' : ((⊤ : SimpleGraph W).edgeFinset.filter
-          (fun e => e ∉ (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}).edgeSet)).card
-          ≤ m := by omega
-      have hdeg' : ∀ u1 v1 : W, u1 ≠ v1 →
-          ¬(G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}).Adj u1 v1 →
-          Fintype.card W ≤ (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}).degree u1 +
-            (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}).degree v1 := by
-        intro u1 v1 hne1 hnadj1
-        have hle : G ≤ G ⊔ SimpleGraph.fromEdgeSet {s(u, v)} := le_sup_left
-        have hnG : ¬G.Adj u1 v1 := fun h =>
-          hnadj1 ((SimpleGraph.mem_edgeSet _).mp
-            ((SimpleGraph.edgeSet_mono hle) ((SimpleGraph.mem_edgeSet G).mpr h)))
-        have hdo := hdeg u1 v1 hne1 hnG
-        have hle_deg := Nat.add_le_add
-          (SimpleGraph.degree_le_of_le (v := u1) hle)
-          (SimpleGraph.degree_le_of_le (v := v1) hle)
-        omega
-      have hG'Ham := ih (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}) hcard hdeg' hmiss'
-      exact (G.isHamiltonian_sup_edge_iff_of_degree_sum hcard hne
-        (hdeg u v hne hnadj)).mp hG'Ham
 
 /--
 **Ore's theorem.** Let $G$ be a simple graph on a finite vertex set $V$ with $|V| \ge 3$. If
@@ -431,7 +235,16 @@ theorem ore {V : Type*} [Fintype V] [DecidableEq V]
     (hdeg : ∀ u v : V, u ≠ v → ¬G.Adj u v →
       Fintype.card V ≤ G.degree u + G.degree v) :
     G.IsHamiltonian := by
-  exact ore_aux ((⊤ : SimpleGraph V).edgeFinset.filter (fun e => e ∉ G.edgeSet)).card
-    G hcard hdeg le_rfl
+  induction G using WellFoundedGT.induction generalizing ‹DecidableRel G.Adj› with
+  | ind G ih =>
+    by_cases hcomp : ∀ u v : V, u ≠ v → G.Adj u v
+    · rw [SimpleGraph.eq_top_iff_forall_ne_adj.mpr hcomp]
+      exact SimpleGraph.isHamiltonian_top hcard
+    push Not at hcomp
+    obtain ⟨u, v, hne, hnadj⟩ := hcomp
+    refine (G.isHamiltonian_sup_edge_iff_of_degree_sum hcard hne (hdeg u v hne hnadj)).mp
+      (ih _ (G.lt_sup_edge u v hne hnadj) fun x y hxy h => ?_)
+    exact (hdeg x y hxy fun h' => h (Or.inl h')).trans (Nat.add_le_add
+      (SimpleGraph.degree_le_of_le le_sup_left) (SimpleGraph.degree_le_of_le le_sup_left))
 
 end MathlibExt.Combinatorics.SimpleGraph.OreWanted
