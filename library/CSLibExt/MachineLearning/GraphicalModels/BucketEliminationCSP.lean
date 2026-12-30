@@ -234,68 +234,6 @@ theorem fullMarginal_eq_sum_prod {R : Type*} [CommSemiring R]
           (arcFactor (R := R) P dom e).fn x).prod) := by
   simp only [fullMarginal, cspFactors, List.map_map, Function.comp_def]
 
-/-- **Natural solution count.** The natural-valued full marginal of the
-factors compiled from `P` is the cardinality of the total
-domain-respecting assignments whose projected values solve `P`. The exact
-count identity is derived here. -/
-theorem nat_fullMarginal_eq_card_solutions
-    (P : BinaryCSP X D) (dom : X → Finset D) :
-    fullMarginal (cspFactors (R := ℕ) P dom) =
-      Nat.card { x : (∀ v, Dom dom v) //
-        IsSolution P dom (fun v => (x v).val) } := by
-  classical
-  rw [fullMarginal_eq_sum_prod]
-  have hfn : ∀ (x : ∀ v, Dom dom v) (e : X × X),
-    (arcFactor (R := ℕ) P dom e).fn x =
-      (if P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) then (1 : ℕ) else 0) := by
-    intro x e
-    rfl
-  have hprod : ∀ (x : ∀ v, Dom dom v),
-    ((P.arcs.map fun e => (arcFactor (R := ℕ) P dom e).fn x).prod) =
-      (if IsSolution P dom (fun v => (x v).val) then (1 : ℕ) else 0) := by
-    intro x
-    have hdom : ∀ v, (x v).val ∈ dom v := fun v => (x v).property
-    have haux : ∀ L : List (X × X),
-      ((L.map fun e => (arcFactor (R := ℕ) P dom e).fn x).prod) =
-        (if (∀ e ∈ L, P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) = true)
-          then (1 : ℕ) else 0) := by
-      intro L
-      induction L with
-      | nil =>
-        simp
-      | cons hd tl ih =>
-        simp only [List.map_cons, List.prod_cons]
-        rw [hfn x hd, ih]
-        by_cases hall : P.allowed hd.1 hd.2 ((x hd.1).val) ((x hd.2).val) = true
-        · by_cases htl : ∀ e ∈ tl, P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) = true
-          · have hallL : ∀ e ∈ hd :: tl, P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) = true := by
-              intro e he
-              simp only [List.mem_cons] at he
-              rcases he with rfl | hmem
-              · exact hall
-              · exact htl e hmem
-            simp [hall, htl, hallL]
-          · have hallL : ¬ ∀ e ∈ hd :: tl, P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) = true := by
-              intro hallL
-              exact htl (fun e he => hallL e (List.mem_cons_of_mem hd he))
-            simp [hall, htl, hallL]
-        · have hallL : ¬ ∀ e ∈ hd :: tl, P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) = true := by
-            intro hallL
-            exact hall (hallL hd (List.mem_cons_self))
-          simp [hall, hallL]
-    rw [haux P.arcs]
-    have hiff : (∀ e ∈ P.arcs, P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) = true) ↔
-      IsSolution P dom (fun v => (x v).val) := by
-      constructor
-      · intro hall
-        exact ⟨hdom, hall⟩
-      · intro h e he
-        exact (h.2 e he)
-    simp only [hiff]
-  simp only [hprod]
-  rw [Finset.sum_boole, Nat.cast_id]
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
 /-- **Cast solution count.** For every commutative semiring `R`, the full
 marginal of `P`'s compiled factors is the number of total
 domain-respecting assignments whose projections solve the original binary
@@ -306,30 +244,35 @@ theorem fullMarginal_eq_card_solutions_cast {R : Type*} [CommSemiring R]
       ((Nat.card { x : (∀ v, Dom dom v) //
         IsSolution P dom (fun v => (x v).val) } : ℕ) : R) := by
   classical
-  have hfn : ∀ (x : ∀ v, Dom dom v) (e : X × X),
-    (arcFactor (R := R) P dom e).fn x =
-      (((arcFactor (R := ℕ) P dom e).fn x : ℕ) : R) := by
-    intro x e
-    show (if P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) then (1 : R) else 0) =
-      (((if P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) then (1 : ℕ) else 0 : ℕ)) : R)
-    by_cases h : P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) = true
-    · simp [h]
-    · simp [h]
-  have hcast : ∀ (x : ∀ v, Dom dom v),
-    (P.arcs.map fun e => (arcFactor (R := R) P dom e).fn x).prod =
-      (((P.arcs.map fun e => (arcFactor (R := ℕ) P dom e).fn x).prod : ℕ) : R) := by
+  have hprod : ∀ x : ∀ v, Dom dom v,
+      (P.arcs.map fun e => (arcFactor (R := R) P dom e).fn x).prod =
+        if IsSolution P dom (fun v => (x v).val) then 1 else 0 := by
     intro x
-    induction P.arcs with
-    | nil =>
-      simp
-    | cons hd tl ih =>
-      simp only [List.map_cons, List.prod_cons]
-      rw [hfn x hd, ih, Nat.cast_mul]
-  have hnat := nat_fullMarginal_eq_card_solutions P dom
-  rw [fullMarginal_eq_sum_prod] at hnat
+    have haux : ∀ L : List (X × X), (L.map fun e => (arcFactor (R := R) P dom e).fn x).prod =
+        if ∀ e ∈ L, P.allowed e.1 e.2 (x e.1).val (x e.2).val = true then 1 else 0 := by
+      intro L
+      induction L with
+      | nil => simp
+      | cons e L ih =>
+        rw [List.map_cons, List.prod_cons, ih]
+        change (if P.allowed e.1 e.2 (x e.1).val (x e.2).val then 1 else 0) * _ = _
+        by_cases h : P.allowed e.1 e.2 (x e.1).val (x e.2).val = true <;> simp [h]
+    rw [haux]
+    exact if_congr ⟨fun h => ⟨fun v => (x v).2, h⟩, fun h => h.2⟩ rfl rfl
   rw [fullMarginal_eq_sum_prod]
-  simp only [hcast]
-  rw [← Nat.cast_sum, hnat]
+  simp only [hprod]
+  rw [Finset.sum_boole, Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+/-- **Natural solution count.** The natural-valued full marginal of the
+factors compiled from `P` is the cardinality of the total
+domain-respecting assignments whose projected values solve `P`. The exact
+count identity is derived here. -/
+theorem nat_fullMarginal_eq_card_solutions
+    (P : BinaryCSP X D) (dom : X → Finset D) :
+    fullMarginal (cspFactors (R := ℕ) P dom) =
+      Nat.card { x : (∀ v, Dom dom v) //
+        IsSolution P dom (fun v => (x v).val) } :=
+  fullMarginal_eq_card_solutions_cast P dom
 
 /-- **Boolean satisfiability test.** The OR/AND full marginal is one iff
 there is a free solution, an assignment `σ : X → D` meeting the domains
@@ -341,57 +284,21 @@ theorem bool_fullMarginal_eq_one_iff (P : BinaryCSP X D) (dom : X → Finset D) 
     fullMarginal (cspFactors (R := BoolSemiring) P dom) = 1 ↔
       ∃ σ : X → D, IsSolution P dom σ := by
   classical
-  rw [fullMarginal_eq_card_solutions_cast]
-  have hcast : ∀ n : ℕ, (n : BoolSemiring) = (if n = 0 then (0 : BoolSemiring) else 1) := by
-    intro n
-    induction n with
-    | zero =>
-      simp
-    | succ k ih =>
-      have h1 : ((k + 1 : ℕ) : BoolSemiring) = (k : BoolSemiring) + 1 := Nat.cast_succ k
-      have hk1 : k + 1 ≠ 0 := Nat.succ_ne_zero k
-      rw [h1, ih]
-      by_cases hk : k = 0
-      · simp [hk, hk1, BoolSemiring.zero_add]
-      · simp [hk, hk1, BoolSemiring.one_add_one]
-  rw [hcast]
-  have hequiv : Nonempty { x : (∀ v, Dom dom v) // IsSolution P dom (fun v => (x v).val) } ↔ ∃ σ : X → D, IsSolution P dom σ := by
-    constructor
-    · rintro ⟨x, hx⟩
-      exact ⟨fun v => (x v).val, hx⟩
-    · rintro ⟨σ, hσ⟩
-      refine ⟨⟨fun v => ⟨σ v, hσ.1 v⟩, ?_⟩⟩
-      simpa using hσ
-  have hcard : 0 < Nat.card { x : (∀ v, Dom dom v) // IsSolution P dom (fun v => (x v).val) } ↔ Nonempty { x : (∀ v, Dom dom v) // IsSolution P dom (fun v => (x v).val) } := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_pos_iff]
-  have h01 : (0 : BoolSemiring) ≠ 1 := by decide
-  by_cases h0 : Nat.card { x : (∀ v, Dom dom v) // IsSolution P dom (fun v => (x v).val) } = 0
-  · rw [if_pos h0]
-    constructor
-    · intro hcontra
-      exact absurd hcontra h01
-    · intro hcon
-      have hne : Nonempty { x : (∀ v, Dom dom v) // IsSolution P dom (fun v => (x v).val) } := hequiv.mpr hcon
-      have hpos : 0 < Nat.card { x : (∀ v, Dom dom v) // IsSolution P dom (fun v => (x v).val) } := hcard.mpr hne
-      omega
-  · have hpos : 0 < Nat.card { x : (∀ v, Dom dom v) // IsSolution P dom (fun v => (x v).val) } := Nat.pos_of_ne_zero h0
-    rw [if_neg h0]
-    simpa using hequiv.mp (hcard.mp hpos)
+  rw [fullMarginal_eq_card_solutions_cast, Nat.card_eq_fintype_card]
+  change (if _ = 0 then BoolSemiring.zero else BoolSemiring.one) = BoolSemiring.one ↔ _
+  split_ifs with h
+  · refine iff_of_false (by decide) fun ⟨σ, hσ⟩ => ?_
+    exact (Fintype.card_eq_zero_iff.1 h).false ⟨fun v => ⟨σ v, hσ.1 v⟩, hσ⟩
+  · obtain ⟨x, hx⟩ := Fintype.card_pos_iff.1 (Nat.pos_of_ne_zero h)
+    exact iff_of_true rfl ⟨_, hx⟩
 
 /-- **Empty domain forces zero.** If some variable has empty domain, the
 Boolean full marginal equals zero. -/
 theorem fullMarginal_zero_of_empty_domain (P : BinaryCSP X D)
     (dom : X → Finset D) (x₀ : X) (hempty : dom x₀ = ∅) :
     fullMarginal (cspFactors (R := BoolSemiring) P dom) = 0 := by
-  have hcon : ∀ x : (∀ v, Dom dom v), False := fun x => by
-    obtain ⟨d, hd⟩ := x x₀
-    rw [hempty] at hd
-    exact Finset.notMem_empty d hd
-  haveI : IsEmpty (∀ v, Dom dom v) := ⟨hcon⟩
-  unfold fullMarginal
-  apply Finset.sum_eq_zero
-  intro x _
-  exact (hcon x).elim
+  have : IsEmpty (∀ v, Dom dom v) := ⟨fun x => by simpa [hempty] using (x x₀).2⟩
+  exact Finset.sum_eq_zero fun x _ => isEmptyElim x
 
 /-- **Bucket evaluation equals the marginal.** Over a commutative semiring
 `R`, for every elimination order and every total domain-respecting
@@ -437,39 +344,20 @@ theorem mem_bucket_of_original_mem {W : Type*} {E : W → Type*} {S : Type*}
     (hmem : f ∈ F) (hscope : v ∈ f.scope)
     (hmax : ∀ w ∈ f.scope, (order w).val ≤ (order v).val) :
     f ∈ bucket order F v := by
-  unfold bucket
-  rw [List.mem_filter]
-  refine ⟨?_, by simpa only [decide_eq_true_eq] using hscope⟩
-  unfold pendingAt
-  have hall : ∀ i ∈ (List.finRange n).reverse.filter (fun i => order v < i), order v < i := by
-    intro i hi
-    exact of_decide_eq_true (List.mem_filter.mp hi).2
-  have key : ∀ (L : List (Fin n)), (∀ i ∈ L, order v < i) → ∀ (P : List (Factor E S)), f ∈ P → f ∈ L.foldl (fun P i => eliminate (order.symm i) P) P := by
+  refine List.mem_filter.2 ⟨?_, decide_eq_true hscope⟩
+  have key : ∀ L : List (Fin n), (∀ i ∈ L, order v < i) → ∀ P : List (Factor E S), f ∈ P →
+      f ∈ L.foldl (fun P i => eliminate (order.symm i) P) P := by
     intro L
     induction L with
-    | nil =>
-      intro _ P hP
-      simpa using hP
+    | nil => exact fun _ P hP => hP
     | cons hd tl ih =>
       intro hL P hP
-      have hhd : order v < hd := hL hd List.mem_cons_self
-      have htl : ∀ i ∈ tl, order v < i := fun i hi => hL i (List.mem_cons_of_mem hd hi)
-      simp only [List.foldl_cons]
-      apply ih htl
-      unfold eliminate
-      rw [List.mem_append]
-      apply Or.inl
-      rw [List.mem_filter]
-      refine ⟨hP, ?_⟩
-      have hnot : order.symm hd ∉ f.scope := by
-        intro hmemScope
-        have hle := hmax _ hmemScope
-        have heq : order (order.symm hd) = hd := order.apply_symm_apply hd
-        have heqV : (order (order.symm hd)).val = hd.val := congrArg Fin.val heq
-        have hltV : (order v).val < hd.val := hhd
-        omega
-      exact decide_eq_true hnot
-  exact key _ hall F hmem
+      refine ih (fun i hi => hL i (List.mem_cons_of_mem _ hi)) _ (List.mem_append_left _
+        (List.mem_filter.2 ⟨hP, decide_eq_true fun h => ?_⟩))
+      have hle := hmax _ h
+      rw [order.apply_symm_apply] at hle
+      exact absurd (hL hd List.mem_cons_self) (not_lt.2 hle)
+  exact key _ (fun i hi => of_decide_eq_true (List.mem_filter.1 hi).2) F hmem
 
 /-- Generic prefix-satisfiability predicate for arbitrary well-scoped
 OR/AND factors: every stored bucket of rank `< j` evaluates to one at `x`. -/
@@ -484,6 +372,14 @@ def GenericPrefixSat {W : Type*} {E : W → Type*}
 private theorem BoolSemiring.eq_zero_or_eq_one (b : BoolSemiring) : b = 0 ∨ b = 1 := by
   rcases b with ⟨bv⟩
   exact (Bool.dichotomy bv).imp (congrArg BoolSemiring.mk) (congrArg BoolSemiring.mk)
+
+/-- If the product of a list of OR/AND semiring elements is `1`, then every
+element of the list is `1`. -/
+private theorem BoolSemiring.eq_one_of_mem_of_prod_eq_one {L : List BoolSemiring}
+    {b : BoolSemiring} (h : L.prod = 1) (hb : b ∈ L) : b = 1 := by
+  refine b.eq_zero_or_eq_one.resolve_left fun h0 => ?_
+  rw [List.prod_eq_zero (h0 ▸ hb)] at h
+  exact absurd h (by decide)
 
 /-- **Generic one-step extension.** Given well-scoped OR/AND factors with
 full marginal one, an order, a variable `v`, and a total assignment
@@ -500,198 +396,76 @@ theorem exists_update_generic_prefix {W : Type*} {E : W → Type*}
     (hpre : GenericPrefixSat n order F x (order v).val) :
     ∃ y : E v, GenericPrefixSat n order F (Function.update x v y)
       ((order v).val + 1) := by
-  have hSplitRank : ∀ (A B : List (Fin n)) (i : Fin n),
-      (List.finRange n).reverse = A ++ i :: B →
-        A = ((List.finRange n).reverse.filter fun j => i < j) := by
-    classical
-    intro A B i hsplit
-    have hlt : List.Pairwise (fun a b : Fin n => a < b) (List.finRange n) := List.pairwise_lt_finRange n
-    have hdesc : List.Pairwise (fun a b : Fin n => b < a) ((List.finRange n).reverse) := List.pairwise_reverse.mpr hlt
-    rw [hsplit] at hdesc
-    have happ := (List.pairwise_append.mp hdesc)
-    obtain ⟨hA, htail, hAB⟩ := happ
-    have hAi : ∀ a ∈ A, decide (i < a) = true := by
-      intro a ha
-      rw [decide_eq_true_eq]
-      exact hAB a ha i List.mem_cons_self
-    have hBi : ∀ b ∈ B, b < i := (List.pairwise_cons.mp htail).1
-    have hBi' : ∀ b ∈ B, decide (i < b) ≠ true := by
-      intro b hb hcon
-      have hbi := hBi b hb
-      have hlt2 := of_decide_eq_true hcon
-      exact absurd hlt2 (not_lt_of_ge (le_of_lt hbi))
-    have hfilt : ((A ++ i :: B).filter fun j => decide (i < j)) = A := by
-      rw [List.filter_append]
-      simp only [List.filter_cons]
-      have hAself : List.filter (fun j => decide (i < j)) A = A := List.filter_eq_self.mpr hAi
-      have hii : decide (i < i) = false := decide_eq_false (lt_irrefl i)
-      have hBnil : List.filter (fun j => decide (i < j)) B = [] := List.filter_eq_nil_iff.mpr hBi'
-      simp [hAself, hii, hBnil]
-    rw [← hsplit] at hfilt
-    exact hfilt.symm
   have hPendingWell : ∀ (u : W) (f : Factor E BoolSemiring),
       f ∈ pendingAt order F u → f.WellScoped := by
-    classical
-    intro u f hf
-    have hstep : ∀ (w : W) (P : List (Factor E BoolSemiring)), (∀ g ∈ P, g.WellScoped) → ∀ g ∈ eliminate w P, g.WellScoped := by
-      intro w P hP g hg
-      unfold eliminate at hg
-      rw [List.mem_append] at hg
-      rcases hg with hg | hg
-      · exact hP g (List.mem_of_mem_filter hg)
-      · simp only [List.mem_singleton] at hg
-        subst hg
-        exact wellScoped_message w (fun g hg => hP g (List.mem_of_mem_filter hg))
-    have hall : ∀ (L : List (Fin n)) (P : List (Factor E BoolSemiring)), (∀ g ∈ P, g.WellScoped) → ∀ g ∈ L.foldl (fun P i => eliminate (order.symm i) P) P, g.WellScoped := by
+    have hall : ∀ (L : List (Fin n)) (P : List (Factor E BoolSemiring)),
+        (∀ g ∈ P, g.WellScoped) →
+        ∀ g ∈ L.foldl (fun P i => eliminate (order.symm i) P) P, g.WellScoped := by
       intro L
       induction L with
-      | nil =>
-        intro P hP g hg
-        simpa using hP g hg
+      | nil => exact fun P hP => hP
       | cons hd tl ih =>
-        intro P hP g hg
-        simp only [List.foldl_cons] at hg
-        exact ih _ (hstep _ _ hP) g hg
-    unfold pendingAt at hf
-    exact hall _ F hwell f hf
-  have hFinalFactors : ∀ f ∈ (List.finRange n).reverse.foldl
-      (fun P i => eliminate (order.symm i) P) F, f.fn x = 1 := by
-    classical
-    let Fin : List (Factor E BoolSemiring) := (List.finRange n).reverse.foldl (fun P i => eliminate (order.symm i) P) F
-    have hprod : ((Fin.map fun f => f.fn x).prod) = 1 := by
-      have heq := bucketElim_eq_fullMarginal order hwell x
-      unfold bucketElim at heq
-      rw [hsucc] at heq
-      exact heq
-    have hmem : ∀ (L : List BoolSemiring), L.prod = 1 → ∀ b ∈ L, b = 1 := by
-      intro L hL b hb
-      rcases BoolSemiring.eq_zero_or_eq_one b with hb0 | hb1
-      · have h0mem : (0 : BoolSemiring) ∈ L := hb0 ▸ hb
-        have hzero : L.prod = 0 := List.prod_eq_zero h0mem
-        have hne : (0 : BoolSemiring) ≠ 1 := by decide
-        rw [hzero] at hL
-        exact absurd hL hne
-      · exact hb1
-    intro f hf
-    have hmap : (f.fn x) ∈ (Fin.map fun g => g.fn x) := List.mem_map.mpr ⟨f, hf, rfl⟩
-    exact hmem _ hprod _ hmap
+        refine fun P hP => ih _ fun g hg => ?_
+        rcases List.mem_append.1 hg with hg | hg
+        · exact hP g (List.mem_of_mem_filter hg)
+        · rw [List.mem_singleton.1 hg]
+          exact wellScoped_message _ fun g hg => hP g (List.mem_of_mem_filter hg)
+    exact fun u => hall _ F hwell
+  let step : List (Factor E BoolSemiring) → Fin n → List (Factor E BoolSemiring) :=
+    fun P i => eliminate (order.symm i) P
   have hAfterStep : ∀ f ∈ eliminate v (pendingAt order F v), f.fn x = 1 := by
-    classical
-    let L : List (Fin n) := (List.finRange n).reverse
-    let step : List (Factor E BoolSemiring) → Fin n → List (Factor E BoolSemiring) :=
-      fun P i => eliminate (order.symm i) P
-    have hTrav : ∀ (S A : List (Fin n)), L = A ++ S →
-        (∀ i ∈ S, i < order v) →
-        ∀ f ∈ A.foldl step F, f.fn x = 1 := by
-      intro S
-      induction S with
-      | nil =>
-        intro A hLA _ f hf
-        have hAL : A = L := by simpa using hLA.symm
-        have hfold : A.foldl step F =
-            (List.finRange n).reverse.foldl (fun P i => eliminate (order.symm i) P) F := by
-          rw [hAL]
-        rw [hfold] at hf
-        exact hFinalFactors f hf
-      | cons i B ih =>
-        intro A hLAB hlt f hf
-        have hmemB : ∀ j ∈ B, j < order v :=
-          fun j hj => hlt j (List.mem_cons_of_mem i hj)
-        have hA'eq : L = (A ++ [i]) ++ B := by
-          simpa [List.append_assoc] using hLAB
-        have hIH := ih (A ++ [i]) hA'eq hmemB
-        have hfoldA' : (A ++ [i]).foldl step F =
-            eliminate (order.symm i) (A.foldl step F) := by
-          simp only [List.foldl_append, List.foldl_cons, List.foldl_nil, step]
-        rw [hfoldA'] at hIH
-        by_cases hscope : order.symm i ∈ f.scope
-        · have hsplit : (List.finRange n).reverse = A ++ i :: B := hLAB
-          have hAeq : A = ((List.finRange n).reverse.filter fun j => i < j) :=
-            hSplitRank A B i hsplit
-          have hord : order (order.symm i) = i := order.apply_symm_apply i
-          have hpend : A.foldl step F = pendingAt order F (order.symm i) := by
-            unfold pendingAt
-            have hfilter : (List.finRange n).reverse.filter
-                (fun j => order (order.symm i) < j) =
-                (List.finRange n).reverse.filter (fun j => i < j) := by
-              rw [hord]
-            rw [hfilter, ← hAeq]
-          rw [hpend] at hf
-          have hbuck : f ∈ bucket order F (order.symm i) := by
-            unfold bucket
-            exact List.mem_filter.mpr ⟨hf, by simpa only [decide_eq_true_eq] using hscope⟩
-          have hi_lt : i < order v := hlt i List.mem_cons_self
-          have hval : (order (order.symm i)).val < (order v).val := by
-            rw [hord]
-            exact hi_lt
-          exact hpre (order.symm i) hval f hbuck
-        · have hsurv : f ∈ eliminate (order.symm i) (A.foldl step F) := by
-            unfold eliminate
-            rw [List.mem_append]
-            exact Or.inl (List.mem_filter.mpr ⟨hf, decide_eq_true hscope⟩)
-          exact hIH f hsurv
-    have hmemL : order v ∈ L :=
-      List.mem_reverse.mpr (List.mem_finRange (order v))
-    obtain ⟨A, B, hABB⟩ := List.mem_iff_append.mp hmemL
-    have hLAB : L = A ++ (order v) :: B := hABB
-    have hdesc : List.Pairwise (fun a b : Fin n => b < a) L :=
-      List.pairwise_reverse.mpr (List.pairwise_lt_finRange n)
-    have hBall : ∀ j ∈ B, j < order v := by
-      rw [hLAB] at hdesc
-      have happ := List.pairwise_append.mp hdesc
-      have htail : List.Pairwise (fun a b : Fin n => b < a) ((order v) :: B) :=
-        happ.2.1
-      have hBi := (List.pairwise_cons.mp htail).1
-      intro j hj
-      exact hBi j hj
-    have hAp : L = (A ++ [order v]) ++ B := by
-      simpa [List.append_assoc] using hLAB
-    have hTravApp := hTrav B (A ++ [order v]) hAp hBall
-    have hfoldAp : (A ++ [order v]).foldl step F =
-        eliminate v (pendingAt order F v) := by
-      have hsingle : (A ++ [order v]).foldl step F =
-          step (A.foldl step F) (order v) := by
-        simp only [List.foldl_append, List.foldl_cons, List.foldl_nil, step]
-      have hAeq : A = ((List.finRange n).reverse.filter fun j => order v < j) :=
-        hSplitRank A B (order v) hLAB
-      have hpend : A.foldl step F = pendingAt order F v := by
-        unfold pendingAt
-        rw [← hAeq]
-      have hsymm : order.symm (order v) = v := order.symm_apply_apply v
-      have hstepv : step (A.foldl step F) (order v) =
-          eliminate v (pendingAt order F v) := by
-        have h1 : step (A.foldl step F) (order v) =
-            eliminate (order.symm (order v)) (A.foldl step F) := rfl
-        rw [h1, hpend, hsymm]
-      rw [hsingle, hstepv]
-    rw [hfoldAp] at hTravApp
-    exact hTravApp
+    -- A factor pending at some stage is in a later bucket or survives to the end.
+    have key : ∀ (l : List (Fin n)) (P : List (Factor E BoolSemiring)), l.Pairwise (· > ·) →
+        (∀ f ∈ l.foldl step P, f.fn x = 1) →
+        (∀ i ∈ l, ∀ f ∈ (l.filter fun j => i < j).foldl step P,
+          order.symm i ∈ f.scope → f.fn x = 1) → ∀ f ∈ P, f.fn x = 1 := by
+      intro l
+      induction l with
+      | nil => exact fun P _ h _ => h
+      | cons a l ih =>
+        intro P hp hfin hb f hf
+        rw [List.pairwise_cons] at hp
+        by_cases hs : order.symm a ∈ f.scope
+        · refine hb a List.mem_cons_self f ?_ hs
+          rwa [List.filter_eq_nil_iff.2]
+          simp only [List.mem_cons, decide_eq_true_eq, not_lt]
+          rintro i (rfl | hi)
+          exacts [le_rfl, (hp.1 i hi).le]
+        · refine ih (step P a) hp.2 hfin (fun i hi g hg => hb i (List.mem_cons_of_mem _ hi) g ?_) f
+            (List.mem_append_left _ (List.mem_filter.2 ⟨hf, decide_eq_true hs⟩))
+          rwa [List.filter_cons_of_pos (by simpa using hp.1 i hi), List.foldl_cons]
+    obtain ⟨A, B, hAB⟩ := List.append_of_mem
+      (List.mem_reverse.2 (List.mem_finRange (order v)))
+    have hdesc : (List.finRange n).reverse.Pairwise (· > ·) :=
+      List.pairwise_reverse.2 (List.pairwise_lt_finRange n)
+    rw [hAB, List.pairwise_append, List.pairwise_cons] at hdesc
+    obtain ⟨-, ⟨hB, hBp⟩, hA⟩ := hdesc
+    have hP : pendingAt order F v = A.foldl step F := by
+      unfold pendingAt
+      rw [hAB, List.filter_append, List.filter_cons_of_neg (by simp),
+        List.filter_eq_self.2 fun a ha => decide_eq_true (hA a ha _ List.mem_cons_self),
+        List.filter_eq_nil_iff.2 fun b hb => by simpa using (hB b hb).le, List.append_nil]
+    refine key B _ hBp (fun f hf => ?_) fun i hi f hf hs => ?_
+    · have heq := bucketElim_eq_fullMarginal order hwell x
+      rw [hsucc] at heq
+      refine BoolSemiring.eq_one_of_mem_of_prod_eq_one heq (List.mem_map_of_mem ?_)
+      change f ∈ (List.finRange n).reverse.foldl step F
+      rw [hAB, List.foldl_append, List.foldl_cons, ← hP]
+      simpa only [step, order.symm_apply_apply] using hf
+    · refine hpre (order.symm i) (by simpa using hB i hi) f
+        (List.mem_filter.2 ⟨?_, decide_eq_true hs⟩)
+      change f ∈ ((List.finRange n).reverse.filter fun j => order (order.symm i) < j).foldl step F
+      rw [order.apply_symm_apply, hAB, List.filter_append,
+        List.filter_cons_of_pos (by simpa using hB i hi), List.filter_eq_self.2 fun a ha =>
+          decide_eq_true (hA a ha i (List.mem_cons_of_mem _ hi)), List.foldl_append,
+        List.foldl_cons, ← hP]
+      simpa only [step, order.symm_apply_apply] using hf
   have hWitness : ∀ (B : List (Factor E BoolSemiring)) (u : W) (y : ∀ v, E v),
       (message u B).fn y = 1 → ∃ a : E u, ∀ f ∈ B, f.fn (Function.update y u a) = 1 := by
-    classical
     intro B u y h1
-    by_contra hcon
-    have hne01 : (0 : BoolSemiring) ≠ 1 := by decide
-    have hneg : ∀ a : E u, ¬ ∀ f ∈ B, f.fn (Function.update y u a) = 1 := by
-      intro a ha
-      exact hcon ⟨a, ha⟩
-    have hzero : ∀ a : E u, (B.map fun f => f.fn (Function.update y u a)).prod = 0 := by
-      intro a
-      have hbad := hneg a
-      simp only [not_forall, not_imp] at hbad
-      obtain ⟨f, hf, hfn⟩ := hbad
-      have hf0 : f.fn (Function.update y u a) = 0 := by
-        rcases BoolSemiring.eq_zero_or_eq_one (f.fn (Function.update y u a)) with h0 | h1
-        · exact h0
-        · exact absurd h1 hfn
-      have hmem : f.fn (Function.update y u a) ∈ (B.map fun g => g.fn (Function.update y u a)) := List.mem_map.mpr ⟨f, hf, rfl⟩
-      have hmem0 : (0 : BoolSemiring) ∈ (B.map fun g => g.fn (Function.update y u a)) := hf0 ▸ hmem
-      exact List.prod_eq_zero hmem0
-    have hsum : (message u B).fn y = 0 := by
-      simp only [message]
-      exact Finset.sum_eq_zero (fun a _ => hzero a)
-    rw [h1] at hsum
-    exact hne01 hsum.symm
+    obtain ⟨a, -, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero (h1.trans_ne (by decide))
+    exact ⟨a, fun f hf => BoolSemiring.eq_one_of_mem_of_prod_eq_one
+      ((BoolSemiring.eq_zero_or_eq_one _).resolve_left ha) (List.mem_map_of_mem hf)⟩
   have hmsg_mem : message v (bucket order F v) ∈ eliminate v (pendingAt order F v) := by
     unfold eliminate bucket
     simp
