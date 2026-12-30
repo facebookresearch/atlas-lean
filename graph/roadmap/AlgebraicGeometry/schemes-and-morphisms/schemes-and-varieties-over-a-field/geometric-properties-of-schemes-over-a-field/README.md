@@ -13,5 +13,6 @@
 - [Algebraic coefficients of an idempotent after scalar extension](algebraic-coefficients-of-a-scalar-extended-idempotent.md)
 - [Descent of idempotents over a separably closed field](descent-of-idempotents-over-a-separably-closed-field.md)
 - [Geometric connectedness of algebras over a separably closed field](algebras-over-a-separably-closed-field.md)
+- [Connected components under an open geometrically connected morphism](connected-components-under-an-open-geometrically-connected-morphism.md)
 - [Connected components of a product with a geometrically connected scheme](product-connected-components.md)
 - [A connected scheme over a separably closed field is geometrically connected](connected-scheme-over-separably-closed-field.md)

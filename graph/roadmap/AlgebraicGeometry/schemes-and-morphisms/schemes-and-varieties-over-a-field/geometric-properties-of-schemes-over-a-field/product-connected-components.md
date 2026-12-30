@@ -20,15 +20,10 @@ There is no connectedness or nonemptiness assumption on $X$.
 ## Proof depends on
 
 - [Openness after every base change](../../immersions-proper-and-quasi-finite-morphisms/universally-open-morphisms/openness-after-every-base-change.md), for universal openness
-
-## Expansion
-
-Two Mathlib inputs remain to be linked:
-
-- Universal openness of morphisms to the spectrum of a field
-  (`AlgebraicGeometry.instUniversallyOpenOfIsIntegralOfSubsingletonCarrierCarrierCommRingCat`).
-- The homeomorphism on connected components induced by an open geometrically connected morphism
-  (`AlgebraicGeometry.Scheme.Hom.connectedComponentsHomeomorph`).
+- [Morphisms to the spectrum of a field are universally open](../morphisms-to-the-spectrum-of-a-field-are-universally-open.md),
+  for $Z \to \operatorname{Spec} k$ and its base change to $X$
+- [Connected components under an open geometrically connected morphism](connected-components-under-an-open-geometrically-connected-morphism.md),
+  for the projection $Z \times_k X \to X$
 
 ## Sources
 
