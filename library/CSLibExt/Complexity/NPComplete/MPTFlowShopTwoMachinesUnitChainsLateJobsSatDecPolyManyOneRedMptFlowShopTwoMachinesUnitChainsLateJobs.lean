@@ -15,13 +15,11 @@ public import CSLibExt.Complexity.NPComplete.MPTFlowShopTwoMachinesUnitChainsLat
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Logics.Propositional.CookReckhowProperties
-import MathlibExt.Computability.TuringMachine.Iteration
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ZipXor
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Fintype.Prod
@@ -562,16 +560,9 @@ private theorem jobIndex_arc {hit : ℕ → ℕ → Bool} {n m k : ℕ} (a b : C
 
 private theorem strictMono_chain {L : ℕ} {f : Fin L → ℕ}
     (h : ∀ i j, i.val + 1 = j.val → f i < f j) : StrictMono f := by
-  intro i j hij
-  have H (b : ℕ) (hb : b < L) (hi : i.val < b) : f i < f ⟨b, hb⟩ := by
-    induction b with
-    | zero => omega
-    | succ b ih =>
-      by_cases he : i.val = b
-      · exact h _ _ (by simp [he])
-      · have hprev : b < L := by omega
-        exact (ih hprev (by omega)).trans (h ⟨b, hprev⟩ _ rfl)
-  exact H j.val j.isLt hij
+  cases L with
+  | zero => exact fun i => i.elim0
+  | succ _ => exact Fin.strictMono_iff_lt_succ.mpr fun i => h i.castSucc i.succ rfl
 
 private theorem one_stage_completion {n : ℕ} (f : Fin n → Fin 1 → ℕ) (j : Fin n) :
     completionTime (fun _ _ => 1) f j = f j 0 + 1 := by
@@ -696,139 +687,15 @@ private theorem Count.zeros {n : Bits → ℕ} (hn : Count n) :
   obtain ⟨w, hw, h⟩ := hn
   simpa [Function.comp_def, h] using hw.comp (polySize Polynomial.X)
 
--- Zipping with a word of zeros preserves the payload bits up to the shorter length.
-private theorem polyPrefix {w limit : Bits → Bits} (hw : IsPolyTime w)
-    (hl : IsPolyTime limit) : IsPolyTime fun s => (w s).take (limit s).length := by
-  have zip (n : ℕ) (v : Bits) :
-      List.zipWith xor v (List.replicate n false) = v.take n := by
-    induction n generalizing v with
-    | zero => simp
-    | succ n ih => cases v <;> simp [List.replicate_succ, ih]
-  simpa only [Function.comp_def, zip] using
-    (polyPair hw (Count.ofWord hl).zeros).comp ZipXor.isPolyTime_zipWith_xor
-
--- Overwrite a fixed-width field. The old field supplies filler after the new frame.
-private def overwrite (payload field : Bits) : Bits :=
-  (delimit payload ++ field).take field.length
-
-private theorem width_overwrite (payload field : Bits) :
-    (overwrite payload field).length = field.length := by
-  simp [overwrite]
-
-private theorem read_overwrite {payload field : Bits}
-    (h : (delimit payload).length ≤ field.length) :
-    firstFrame (overwrite payload field) = payload := by
-  simp [overwrite, List.take_append, List.take_of_length_le h]
-
-private def collectStep (f : Bits → ℕ → Bits) (s : Bits) : Bits :=
-  let counter := firstFrame s
-  let input := firstFrame (afterFrame s)
-  let field := afterFrame (afterFrame s)
-  if counter.isEmpty then s else
-    delimit counter.tail ++ (delimit input ++
-      overwrite (f input counter.tail.length ++ firstFrame field) field)
-
-private theorem collectStep_poly {f : Bits → ℕ → Bits}
-    (h : IsPolyTime fun s => f (afterFrame s) (firstFrame s).length) :
-    IsPolyTime (collectStep f) := by
-  have count := polyFirstFrame.comp polyTail
-  have input := polyAfterFrame.comp polyFirstFrame
-  have field := polyAfterFrame.comp polyAfterFrame
-  have block := (polyPack count input).comp h
-  have payload := polyAppend block (field.comp polyFirstFrame)
-  have replace := polyPrefix (polyPack payload field) field
-  apply polyIte (polyFirstFrame.comp polyIsEmpty) isPolyTime_id
-  simpa only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, overwrite] using
-    polyPack count (polyPack input replace)
-
-private theorem collectStep_width (f : Bits → ℕ → Bits) (s : Bits) :
-    (bitEncode (collectStep f s)).length ≤ (bitEncode s).length + 6 := by
-  have := length_frames s
-  have := length_frames (afterFrame s)
-  simp only [length_bitEncode_bits, collectStep]
-  split
-  · omega
-  · simp only [List.length_append, length_delimit, width_overwrite, List.length_tail]
-    omega
-
--- The field keeps its initial width while the counter shrinks. Reading it after the last
--- iteration gives all blocks in increasing index order, followed by the original payload.
-private theorem collect_from (f : Bits → ℕ → Bits) (x : Bits) (i : ℕ) (field : Bits)
-    (room : (delimit ((List.range i).flatMap (f x) ++ firstFrame field)).length ≤ field.length)
-    (steps : ℕ) (enough : i ≤ steps) :
-    let initial := delimit (List.replicate i false) ++ (delimit x ++ field)
-    firstFrame (afterFrame (afterFrame ((collectStep f)^[steps] initial))) =
-      (List.range i).flatMap (f x) ++ firstFrame field := by
-  dsimp only
-  induction i generalizing field steps with
-  | zero =>
-    have fixed : collectStep f (delimit [] ++ (delimit x ++ field)) =
-        delimit [] ++ (delimit x ++ field) := by simp [collectStep]
-    simp [Function.iterate_fixed fixed]
-  | succ i ih =>
-    obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : steps ≠ 0)
-    let newField := overwrite (f x i ++ firstFrame field) field
-    simp only [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.append_assoc]
-      at room ⊢
-    have fits : (delimit (f x i ++ firstFrame field)).length ≤ field.length := by
-      simp only [length_delimit, List.length_append] at room ⊢
-      omega
-    have read : firstFrame newField = f x i ++ firstFrame field := read_overwrite fits
-    have next := ih newField (by simpa only [read, newField, width_overwrite] using room) t
-      (by omega)
-    have step : collectStep f (delimit (List.replicate (i + 1) false) ++ (delimit x ++ field)) =
-        delimit (List.replicate i false) ++ (delimit x ++ newField) := by
-      simp [collectStep, List.replicate_succ, newField]
-    rw [Function.iterate_succ_apply, step]
-    simpa only [read] using next
-
 private theorem collect_range {n : Bits → ℕ} {f : Bits → ℕ → Bits} (hn : Count n)
     (hf : IsPolyTime fun s => f (afterFrame s) (firstFrame s).length) :
     IsPolyTime fun x => (List.range (n x)).flatMap (f x) := by
-  obtain ⟨p, hp⟩ := hf.length_bound
-  let addr (x : Bits) := delimit (List.replicate (n x) false) ++ x
-  let budget := Polynomial.C 2 * Polynomial.X * p
-  let field (x : Bits) := false :: List.replicate (budget.eval (addr x).length) false
-  let start (x : Bits) := delimit (List.replicate (n x) false) ++ (delimit x ++ field x)
-  have haddr : IsPolyTime addr := polyPack hn.zeros isPolyTime_id
-  have hstart : IsPolyTime start := polyPack hn.zeros (polyPack isPolyTime_id
-    (polyAppend (polyConst [false]) (haddr.comp (polySize budget))))
-  have loop := (collectStep_poly hf).iterate 6 (collectStep_width f)
-  have out := (hstart.comp loop).comp ((polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame)
-  convert out using 2 with x
-  have bound (js : List ℕ) (valid : ∀ j ∈ js, j ≤ n x) :
-      (js.flatMap (f x)).length ≤ js.length * p.eval (addr x).length := by
-    induction js with
-    | nil => simp
-    | cons j js ih =>
-      have tail := ih (fun k hk => valid k (List.mem_cons_of_mem _ hk))
-      have hj := valid j List.mem_cons_self
-      have raw := hp (delimit (List.replicate j false) ++ x)
-      simp only [firstFrame_delimit, afterFrame_delimit, List.length_replicate] at raw
-      have mono := TM2Composition.eval_mono p (show
-          (delimit (List.replicate j false) ++ x).length ≤ (addr x).length by
-        simp only [addr, List.length_append, length_delimit, List.length_replicate]; omega)
-      simp only [List.flatMap_cons, List.length_append, List.length_cons, Nat.succ_mul]
-      omega
-  have size := bound (List.range (n x)) (fun _ hj => (List.mem_range.mp hj).le)
-  rw [List.length_range] at size
-  have nle : n x ≤ (addr x).length := by
-    simp [addr, length_delimit]; omega
-  have width := Nat.mul_le_mul_left 2 (size.trans (Nat.mul_le_mul_right _ nle))
-  have read : firstFrame (field x) = [] := firstFrame_delimit [] _
-  have room : (delimit ((List.range (n x)).flatMap (f x) ++ firstFrame (field x))).length ≤
-      (field x).length := by
-    rw [read, List.append_nil]
-    simp only [length_delimit, field, List.length_cons,
-      List.length_replicate, budget, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_X, Nat.mul_assoc]
-    omega
-  have htime : n x ≤ (bitEncode (start x)).length + 1 := by
-    simp only [start, length_bitEncode_bits, List.length_append, length_delimit,
-      List.length_replicate]
-    omega
-  simpa only [Function.comp_apply, start, read, List.append_nil] using
-    (collect_from f x (n x) (field x) room _ htime).symm
+  obtain ⟨w, hw, hlen⟩ := hn
+  -- The range combinator frames the context first, whereas `hf` frames the index first.
+  have hblock : IsPolyTime fun s => f (firstFrame s) (afterFrame s).length := by
+    simpa only [Function.comp_def, firstFrame_delimit, afterFrame_delimit] using
+      (polyPack polyAfterFrame polyFirstFrame).comp hf
+  simpa only [id_eq, hlen] using FrameLoop.polyRange (f := f) hblock isPolyTime_id hw
 
 namespace Count
 
@@ -867,22 +734,9 @@ private theorem sub {a b : Bits → ℕ} (ha : Count a) (hb : Count b) :
     by_cases h : b s ≤ k <;> simp [mark, h] <;> omega
 
 private theorem binary {a : Bits → ℕ} (ha : Count a) : IsPolyTime fun s => bitEncode (a s) := by
-  have hp : IsPolyTime (fun x : Bits => encodeNat x.length) := by
-    apply Host.isPolyTime_reduction (c := UnaryNat.component false) (cX := EmitSS.K.A)
-      (cO := EmitSS.K.O) (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done)
-      (Equiv.refl Bool) _ (Polynomial.C 710 * Polynomial.X + Polynomial.C 306) rfl
-    intro x
-    let init := Function.update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k))) EmitSS.K.A
-      (x.map fun _ => EmitSS.U)
-    obtain ⟨w, S, run, output, _⟩ := UnaryNat.run_raw x.length [] false init
-      (by simp [init, TM2Program.cnt]) (by simp [init]) (by simp [init]) (by simp [init])
-      (by simp [init])
-    refine ⟨w, S, ?_, ?_⟩
-    · simpa [UnaryNat.component, init] using run
-    · change S .O = List.map id _
-      simpa using output
-  simpa only [Function.comp_def, List.length_replicate, BinaryNatEncoding.bitEncode_nat]
-    using IsPolyTime.comp ha.zeros hp
+  obtain ⟨w, hw, hlen⟩ := ha
+  simpa only [Function.comp_def, hlen, BinaryNatEncoding.bitEncode_nat] using
+    hw.comp FrameLoop.polyLength
 
 end Count
 
