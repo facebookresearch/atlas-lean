@@ -18,6 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
+import MathlibExt.Probability.BrownianHittingTime
 
 /-!
 # A single lineage in a recessive sweep
@@ -68,96 +69,38 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-! ### Measurability -/
 
-private theorem measurableSet_hit {X : ℝ≥0 → Ω → ℝ} (hc : ∀ ω, Continuous fun t => X t ω)
-    (hm : ∀ t, Measurable (X t)) (c : ℝ≥0) :
-    MeasurableSet {ω | ∃ s ≤ c, X s ω = 1} := by
-  have heq : {ω | ∃ s ≤ c, X s ω = 1} = ⋂ k : ℕ, ⋃ q : ℚ,
-      {ω | |X (min c (Real.toNNReal q)) ω - 1| < 1 / ((k : ℝ) + 1)} := by
-    ext ω
-    simp only [mem_ofPred_eq, mem_iInter, mem_iUnion]
-    constructor
-    · rintro ⟨s, hsc, hs⟩ k
-      have hk : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
-      obtain ⟨δ, hδ, hδs⟩ := Metric.continuousAt_iff.1 ((hc ω).continuousAt (x := s)) _ hk
-      obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (show (s : ℝ) < s + δ by linarith)
-      refine ⟨q, ?_⟩
-      have hq0 : (0 : ℝ) ≤ q := le_trans s.2 hq1.le
-      have hd : dist (min c (Real.toNNReal q)) s < δ := by
-        rw [NNReal.dist_eq, NNReal.coe_min, Real.coe_toNNReal _ hq0, abs_lt]
-        have h1 : (s : ℝ) ≤ min (c : ℝ) q := le_min (by exact_mod_cast hsc) hq1.le
-        have h2 : min (c : ℝ) q ≤ q := min_le_right _ _
-        constructor <;> linarith
-      have := hδs hd
-      rwa [Real.dist_eq, hs] at this
-    · intro h
-      obtain ⟨s₀, hs₀, hmin⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := c)).exists_isMinOn
-        ⟨0, left_mem_Icc.2 bot_le⟩
-        (show Continuous fun t => |X t ω - 1| from
-          continuous_abs.comp ((hc ω).sub continuous_const)).continuousOn
-      refine ⟨s₀, hs₀.2, ?_⟩
-      by_contra hne
-      have hpos : 0 < |X s₀ ω - 1| := abs_pos.2 (sub_ne_zero.2 hne)
-      obtain ⟨k, hk⟩ := exists_nat_one_div_lt hpos
-      obtain ⟨q, hq⟩ := h k
-      have := isMinOn_iff.1 hmin _
-        (show min c (Real.toNNReal q) ∈ Icc 0 c from ⟨bot_le, min_le_left _ _⟩)
-      linarith
-  rw [heq]
-  exact MeasurableSet.iInter fun k => MeasurableSet.iUnion fun q =>
-    measurableSet_lt (continuous_abs.measurable.comp ((hm _).sub measurable_const))
-      measurable_const
-
 private theorem measurable_fixationTime {X : ℝ≥0 → Ω → ℝ}
     (hc : ∀ ω, Continuous fun t => X t ω) (hm : ∀ t, Measurable (X t)) :
     Measurable (fixationTime X) := by
+  have hit (c : ℝ≥0) := measurableSet_exists_le_eq_of_continuous 1 c (fun s _ => hm s) hc
   refine measurable_of_Iic fun c => ?_
-  have heq : fixationTime X ⁻¹' Iic c =
-      {ω | ∃ s ≤ c, X s ω = 1} ∪ (⋃ n : ℕ, {ω | ∃ s ≤ (n : ℝ≥0), X s ω = 1})ᶜ := by
-    ext ω
-    simp only [mem_preimage, mem_Iic, mem_union, mem_ofPred_eq, mem_compl_iff, mem_iUnion,
-      not_exists]
-    by_cases hZ : ∃ t, X t ω = 1
-    · obtain ⟨t, ht⟩ := hZ
-      have hcl : IsClosed {t | X t ω = 1} := isClosed_eq (hc ω) continuous_const
-      have hmem : X (fixationTime X ω) ω = 1 := hcl.csInf_mem ⟨t, ht⟩ (OrderBot.bddBelow _)
-      constructor
-      · exact fun h => Or.inl ⟨_, h, hmem⟩
-      · rintro (⟨s, hs, h1⟩ | h)
-        · exact (csInf_le (OrderBot.bddBelow _) h1).trans hs
-        · exact (h ⌈t⌉₊ t ⟨Nat.le_ceil t, ht⟩).elim
-    · have hempty : {t | X t ω = 1} = ∅ := eq_empty_iff_forall_notMem.2 fun t ht => hZ ⟨t, ht⟩
-      have h0 : fixationTime X ω = 0 := by
-        simp only [fixationTime, hempty, NNReal.sInf_empty]
-      refine ⟨fun _ => Or.inr fun n s hs => hZ ⟨s, hs.2⟩, fun _ => ?_⟩
-      rw [h0]
-      exact bot_le
-  rw [heq]
-  exact (measurableSet_hit hc hm c).union
-    (MeasurableSet.iUnion fun n => measurableSet_hit hc hm _).compl
+  convert! (hit c).union (MeasurableSet.iUnion fun n : ℕ => hit n).compl using 1
+  ext ω
+  simp only [mem_preimage, mem_Iic, mem_union, mem_ofPred_eq, mem_compl_iff, mem_iUnion]
+  by_cases hZ : ∃ t, X t ω = 1
+  · obtain ⟨t, ht⟩ := hZ
+    exact ⟨fun h => Or.inl ⟨_, h, (isClosed_eq (hc ω) continuous_const).csInf_mem ⟨t, ht⟩
+      (OrderBot.bddBelow _)⟩, fun h => h.elim
+        (fun ⟨s, hs, h1⟩ => (csInf_le (OrderBot.bddBelow _) h1).trans hs)
+        fun h => (h ⟨⌈t⌉₊, t, Nat.le_ceil t, ht⟩).elim⟩
+  · have h0 : fixationTime X ω = 0 := by
+      simp only [fixationTime, not_exists.1 hZ, ofPred_false, NNReal.sInf_empty]
+    exact ⟨fun _ => Or.inr fun ⟨_, s, _, hs⟩ => hZ ⟨s, hs⟩, fun _ => h0.trans_le bot_le⟩
 
 private theorem measurable_intervalIntegral {h : ℝ → Ω → ℝ}
     (hh : Measurable fun p : ℝ × Ω => h p.1 p.2) {τ : Ω → ℝ} (hτ : Measurable τ)
     (hτ0 : ∀ ω, 0 ≤ τ ω) : Measurable fun ω => ∫ s in (0 : ℝ)..τ ω, h s ω := by
-  have heq : (fun ω => ∫ s in (0 : ℝ)..τ ω, h s ω) = fun ω =>
-      ∫ s, {p : Ω × ℝ | p.2 ∈ Ioc 0 (τ p.1)}.indicator (fun p => h p.2 p.1) (ω, s) := by
-    funext ω
-    rw [intervalIntegral.integral_of_le (hτ0 ω), ← integral_indicator measurableSet_Ioc]
-    congr 1
-  rw [heq]
-  have hm : StronglyMeasurable
-      ({p : Ω × ℝ | p.2 ∈ Ioc 0 (τ p.1)}.indicator fun p => h p.2 p.1) := by
-    refine StronglyMeasurable.indicator ?_ ?_
-    · exact (hh.comp (measurable_snd.prodMk measurable_fst)).stronglyMeasurable
-    · exact (measurableSet_lt measurable_const measurable_snd).inter
-        (measurableSet_le measurable_snd (hτ.comp measurable_fst))
-  exact (hm.integral_prod_right' (ν := volume)).measurable
+  have hm := ((hh.comp measurable_swap).indicator
+    ((measurableSet_lt (measurable_const (a := (0 : ℝ))) measurable_snd).inter
+      (measurableSet_le measurable_snd (hτ.comp measurable_fst)))).stronglyMeasurable
+  have hm := (hm.integral_prod_right' (ν := volume)).measurable
+  refine (congrArg Measurable (funext fun ω => ?_)).mpr hm
+  rw [intervalIntegral.integral_of_le (hτ0 ω), ← integral_indicator measurableSet_Ioc]
+  rfl
 
 private theorem intervalIntegrable_of_bounded {g : ℝ → ℝ} (hg : Measurable g) {B : ℝ}
     (hB : ∀ s, |g s| ≤ B) (a c : ℝ) : IntervalIntegrable g volume a c :=
-  ⟨Measure.integrableOn_of_bounded measure_Ioc_lt_top.ne hg.aestronglyMeasurable
-      (ae_of_all _ fun s => by simpa [Real.norm_eq_abs] using hB s),
-    Measure.integrableOn_of_bounded measure_Ioc_lt_top.ne hg.aestronglyMeasurable
-      (ae_of_all _ fun s => by simpa [Real.norm_eq_abs] using hB s)⟩
+  intervalIntegrable_const.mono_fun' hg.aestronglyMeasurable (ae_of_all _ hB)
 
 /-! ### Fatou's lemma and Dynkin's formula -/
 
@@ -171,20 +114,13 @@ private theorem integrable_and_integral_le_of_tendsto {μ : Measure Ω} {g : ℕ
     aestronglyMeasurable_of_tendsto_ae atTop (fun n => (hg n).aestronglyMeasurable)
       (ae_of_all _ hlim)
   have hlin : ∫⁻ ω, ENNReal.ofReal (G ω) ∂μ ≤ ENNReal.ofReal M := by
-    calc ∫⁻ ω, ENNReal.ofReal (G ω) ∂μ
-        = ∫⁻ ω, liminf (fun n => ENNReal.ofReal (g n ω)) atTop ∂μ :=
-          lintegral_congr fun ω =>
-            (((ENNReal.continuous_ofReal.tendsto _).comp (hlim ω)).liminf_eq).symm
-      _ ≤ liminf (fun n => ∫⁻ ω, ENNReal.ofReal (g n ω) ∂μ) atTop :=
-          lintegral_liminf_le' fun n => (hg n).aemeasurable.ennreal_ofReal
-      _ ≤ ENNReal.ofReal M := by
-          refine liminf_le_of_frequently_le' (Frequently.of_forall fun n => ?_)
-          rw [← ofReal_integral_eq_lintegral_ofReal (hg n) (ae_of_all _ (hg0 n))]
-          exact ENNReal.ofReal_le_ofReal (hgM n)
-  have hGi : Integrable G μ :=
-    ⟨hGm, (hasFiniteIntegral_iff_ofReal (ae_of_all _ hG0)).2
-      (hlin.trans_lt ENNReal.ofReal_lt_top)⟩
-  refine ⟨hGi, ?_⟩
+    rw [← lintegral_congr fun ω => ((ENNReal.continuous_ofReal.tendsto _).comp (hlim ω)).liminf_eq]
+    refine (lintegral_liminf_le' fun n => (hg n).aemeasurable.ennreal_ofReal).trans
+      (liminf_le_of_frequently_le' (Frequently.of_forall fun n => ?_))
+    rw [← ofReal_integral_eq_lintegral_ofReal (hg n) (ae_of_all _ (hg0 n))]
+    exact ENNReal.ofReal_le_ofReal (hgM n)
+  refine ⟨⟨hGm, (hasFiniteIntegral_iff_ofReal (ae_of_all _ hG0)).2
+    (hlin.trans_lt ENNReal.ofReal_lt_top)⟩, ?_⟩
   rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hG0) hGm]
   exact ENNReal.toReal_le_of_le_ofReal hM0 hlin
 
@@ -207,17 +143,11 @@ private theorem integral_generator_le {b : ℝ → ℝ} {ℱ : Filtration ℝ≥
   simp only [setIntegral_univ, NNReal.coe_zero, intervalIntegral.integral_same, sub_self,
     integral_zero] at h0
   have hd : Integrable (fun ω => f (X t ω) - f (X 0 ω)) μ := (hint t).sub (hint 0)
-  have hMt := hM'.integrable t
-  have heq : (fun ω => ∫ s in (0 : ℝ)..(t : ℝ),
-      diffusionGenerator b (fun x => x * (1 - x)) f (X (Real.toNNReal s) ω)) =
-      fun ω => (f (X t ω) - f (X 0 ω)) - (f (X t ω) - f (X 0 ω) -
-        ∫ s in (0 : ℝ)..(t : ℝ),
-          diffusionGenerator b (fun x => x * (1 - x)) f (X (Real.toNNReal s) ω)) := by
-    funext ω; ring
-  rw [heq]
-  refine ⟨hd.sub hMt, ?_⟩
-  rw [integral_sub hd hMt, ← h0, sub_zero]
-  calc ∫ ω, (f (X t ω) - f (X 0 ω)) ∂μ ≤ ∫ _ω, M ∂μ :=
+  have hI := (hd.sub (hM'.integrable t)).congr (ae_of_all _ fun ω => sub_sub_cancel _ _)
+  refine ⟨hI, ?_⟩
+  rw [integral_sub hd hI] at h0
+  calc _ = ∫ ω, (f (X t ω) - f (X 0 ω)) ∂μ := (sub_eq_zero.1 h0.symm).symm
+    _ ≤ ∫ _ω, M ∂μ :=
         integral_mono hd (integrable_const _) fun ω => hM _ (hX.1 t ω) _ (hX.1 0 ω)
     _ = M := by simp
 
@@ -234,35 +164,30 @@ private theorem generator_bounded {b : ℝ → ℝ} (hb : Measurable b) {B : ℝ
       (hb.mul hd.measurable)
   obtain ⟨K₁, hK₁⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (hd.continuousOn (s := Icc (0 : ℝ) 1))
-  obtain ⟨K₂, hK₂⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (hdd.continuousOn (s := Icc (0 : ℝ) 1))
-  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hbB 0 ⟨le_rfl, zero_le_one⟩)
-  refine ⟨K₂ + B * K₁, fun x hx => ?_⟩
-  have e1 := hK₁ x hx
-  have e2 := hK₂ x hx
-  rw [Real.norm_eq_abs] at e1 e2
-  have ha : |x * (1 - x) / 2| ≤ 1 := by
-    rw [abs_le]; constructor <;> nlinarith [hx.1, hx.2]
-  unfold diffusionGenerator
-  calc |x * (1 - x) / 2 * deriv (deriv f) x + b x * deriv f x|
-      ≤ |x * (1 - x) / 2| * |deriv (deriv f) x| + |b x| * |deriv f x| := by
-        rw [← abs_mul, ← abs_mul]; exact abs_add_le _ _
-    _ ≤ 1 * K₂ + B * K₁ := by
-        gcongr
-        · exact hbB x hx
-    _ = K₂ + B * K₁ := by ring
+  obtain ⟨K₂, hK₂⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc (0 : ℝ) 1)
+    (f := fun x => x * (1 - x) / 2 * deriv (deriv f) x) (by fun_prop)
+  exact ⟨K₂ + B * K₁, fun x hx => (abs_add_le _ _).trans (add_le_add (hK₂ x hx)
+    ((abs_mul _ _).trans_le (mul_le_mul (hbB x hx) (hK₁ x hx) (abs_nonneg _)
+      ((abs_nonneg _).trans (hbB x hx)))))⟩
 
 private theorem lt_one_of_lt_fixationTime {X : ℝ≥0 → Ω → ℝ}
     (hX01 : ∀ t ω, X t ω ∈ Icc (0 : ℝ) 1) {ω : Ω} {s : ℝ} (hs0 : 0 ≤ s)
     (hs : s < fixationTime X ω) : X (Real.toNNReal s) ω < 1 := by
-  refine lt_of_le_of_ne (hX01 _ ω).2 fun h => ?_
-  have h1 : fixationTime X ω ≤ Real.toNNReal s := csInf_le (OrderBot.bddBelow _) h
-  have h2 : ((fixationTime X ω : ℝ≥0) : ℝ) ≤ s := by
-    have := NNReal.coe_le_coe.2 h1
-    rwa [Real.coe_toNNReal _ hs0] at this
-  linarith
+  refine (hX01 _ ω).2.lt_of_ne fun h => hs.not_ge ?_
+  rw [← Real.coe_toNNReal s hs0]
+  exact NNReal.coe_le_coe.2 (csInf_le (OrderBot.bddBelow _) h)
 
 /-! ### The occupation bound -/
+
+private theorem measurable_of_solution {b : ℝ → ℝ} {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω}
+    {X : ℝ≥0 → Ω → ℝ} (hX : IsWrightFisherDriftSolution b ℱ μ X) :
+    Measurable (fun p : ℝ × Ω => X (Real.toNNReal p.1) p.2) ∧
+      Measurable fun ω => (fixationTime X ω : ℝ) :=
+  ⟨(stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable hX.2.1
+      fun t => (hX.2.2.1 t).mono (ℱ.le t)).measurable.comp
+      (measurable_real_toNNReal.prodMap measurable_id),
+    measurable_coe_nnreal_real.comp (measurable_fixationTime hX.2.1
+      fun t => ((hX.2.2.1 t).mono (ℱ.le t)).measurable)⟩
 
 private theorem occupation_bound {b : ℝ → ℝ} {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {X : ℝ≥0 → Ω → ℝ} (hX : IsWrightFisherDriftSolution b ℱ μ X)
@@ -277,15 +202,9 @@ private theorem occupation_bound {b : ℝ → ℝ} {ℱ : Filtration ℝ≥0 mΩ
     Integrable (fun ω => ∫ s in (0 : ℝ)..(fixationTime X ω : ℝ),
         W (X (Real.toNNReal s) ω)) μ ∧
       ∫ ω, (∫ s in (0 : ℝ)..(fixationTime X ω : ℝ), W (X (Real.toNNReal s) ω)) ∂μ ≤ M := by
-  have hmeas : ∀ t, Measurable (X t) := fun t => ((hX.2.2.1 t).mono (ℱ.le t)).measurable
-  have hjoint : Measurable fun p : ℝ × Ω => X (Real.toNNReal p.1) p.2 :=
-    (stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable hX.2.1
-      fun t => (hX.2.2.1 t).mono (ℱ.le t)).measurable.comp
-      (measurable_real_toNNReal.prodMap measurable_id)
+  obtain ⟨hjoint, hT⟩ := measurable_of_solution hX
   have hpath : ∀ ω, Continuous fun s : ℝ => X (Real.toNNReal s) ω := fun ω =>
     (hX.2.1 ω).comp continuous_real_toNNReal
-  have hT : Measurable fun ω => (fixationTime X ω : ℝ) :=
-    measurable_coe_nnreal_real.comp (measurable_fixationTime hX.2.1 hmeas)
   have hC0 : 0 ≤ C := (hw0 0 0 ⟨le_rfl, zero_le_one⟩).trans (hwC 0 0 ⟨le_rfl, zero_le_one⟩)
   have hwX : ∀ n ω s, w n (X (Real.toNNReal s) ω) ∈ Icc 0 C := fun n ω s =>
     ⟨hw0 n _ (hX.1 _ ω), hwC n _ (hX.1 _ ω)⟩
@@ -295,10 +214,6 @@ private theorem occupation_bound {b : ℝ → ℝ} {ℱ : Filtration ℝ≥0 mΩ
       (fun s => by
         simp only [Function.comp_apply]
         rw [abs_of_nonneg (hwX n ω s).1]; exact (hwX n ω s).2) a c
-  have hmI : ∀ n (τ : Ω → ℝ), Measurable τ → (∀ ω, 0 ≤ τ ω) →
-      Measurable fun ω => ∫ s in (0 : ℝ)..τ ω, w n (X (Real.toNNReal s) ω) :=
-    fun n τ hτ hτ0 => measurable_intervalIntegral (h := fun s ω => w n (X (Real.toNNReal s) ω))
-      ((hw n).comp hjoint) hτ hτ0
   have hbnd : ∀ n ω (τ : ℝ), 0 ≤ τ →
       0 ≤ ∫ s in (0 : ℝ)..τ, w n (X (Real.toNNReal s) ω) ∧
         ∫ s in (0 : ℝ)..τ, w n (X (Real.toNNReal s) ω) ≤ C * τ := by
@@ -309,27 +224,25 @@ private theorem occupation_bound {b : ℝ → ℝ} {ℱ : Filtration ℝ≥0 mΩ
         rw [Real.norm_eq_abs, abs_of_nonneg (hwX n ω s).1]; exact (hwX n ω s).2
     rw [sub_zero, abs_of_nonneg hτ] at this
     exact (le_abs_self _).trans this
+  have hint : ∀ (n : ℕ) (τ : Ω → ℝ), Measurable τ → (∀ ω, 0 ≤ τ ω) → (∀ ω, τ ω ≤ n) →
+      Integrable (fun ω => ∫ s in (0 : ℝ)..τ ω, w n (X (Real.toNNReal s) ω)) μ := by
+    intro n τ hτ hτ0 hτn
+    refine Integrable.of_bound (measurable_intervalIntegral
+      (h := fun s ω => w n (X (Real.toNNReal s) ω)) ((hw n).comp hjoint) hτ
+        hτ0).aestronglyMeasurable (C * n) (ae_of_all _ fun ω => ?_)
+    obtain ⟨h1, h2⟩ := hbnd n ω _ (hτ0 ω)
+    rw [Real.norm_eq_abs, abs_of_nonneg h1]
+    exact h2.trans (mul_le_mul_of_nonneg_left (hτn ω) hC0)
   set g : ℕ → Ω → ℝ := fun n ω =>
     ∫ s in (0 : ℝ)..min (n : ℝ) (fixationTime X ω : ℝ), w n (X (Real.toNNReal s) ω) with hg
   have hτn : ∀ (n : ℕ) ω, 0 ≤ min (n : ℝ) (fixationTime X ω : ℝ) := fun n ω =>
     le_min n.cast_nonneg (fixationTime X ω).2
-  have hgi : ∀ n, Integrable (g n) μ := by
-    intro n
-    refine Integrable.of_bound (hmI n _ (measurable_const.min hT) (hτn n)).aestronglyMeasurable
-      (C * n) (ae_of_all _ fun ω => ?_)
-    obtain ⟨h1, h2⟩ := hbnd n ω _ (hτn n ω)
-    rw [Real.norm_eq_abs, abs_of_nonneg h1]
-    exact h2.trans (mul_le_mul_of_nonneg_left (min_le_left _ _) hC0)
+  have hgi : ∀ n, Integrable (g n) μ := fun n =>
+    hint n _ (measurable_const.min hT) (hτn n) fun ω => min_le_left _ _
   have hg0 : ∀ n ω, 0 ≤ g n ω := fun n ω => (hbnd n ω _ (hτn n ω)).1
   have hgM : ∀ n, ∫ ω, g n ω ∂μ ≤ M := by
     intro n
-    have hhi : Integrable (fun ω => ∫ s in (0 : ℝ)..(n : ℝ), w n (X (Real.toNNReal s) ω)) μ := by
-      refine Integrable.of_bound
-        (hmI n _ measurable_const fun _ => n.cast_nonneg).aestronglyMeasurable (C * n)
-        (ae_of_all _ fun ω => ?_)
-      obtain ⟨h1, h2⟩ := hbnd n ω _ n.cast_nonneg
-      rw [Real.norm_eq_abs, abs_of_nonneg h1]
-      exact h2
+    have hhi := hint n (fun _ => n) measurable_const (fun _ => n.cast_nonneg) fun _ => le_rfl
     obtain ⟨hLm, K, hK⟩ := generator_bounded hb hbB (hf n)
     obtain ⟨hDi, hD⟩ := integral_generator_le hX (hf n) (hM n) (n : ℝ≥0)
     simp only [NNReal.coe_natCast] at hDi hD
@@ -360,15 +273,6 @@ private theorem occupation_bound {b : ℝ → ℝ} {ℱ : Filtration ℝ≥0 mΩ
   change _ = ∫ s in (0 : ℝ)..min (n : ℝ) (fixationTime X ω : ℝ), w n (X (Real.toNNReal s) ω)
   rw [min_eq_right ((Nat.le_ceil _).trans (by exact_mod_cast hn))]
 
-
-private theorem measurable_of_solution {b : ℝ → ℝ} {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω}
-    {X : ℝ≥0 → Ω → ℝ} (hX : IsWrightFisherDriftSolution b ℱ μ X) :
-    Measurable (fun p : ℝ≥0 × Ω => X p.1 p.2) ∧ Measurable fun ω => (fixationTime X ω : ℝ) :=
-  ⟨(stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable hX.2.1
-      fun t => (hX.2.2.1 t).mono (ℱ.le t)).measurable,
-    measurable_coe_nnreal_real.comp (measurable_fixationTime hX.2.1
-      fun t => ((hX.2.2.1 t).mono (ℱ.le t)).measurable)⟩
-
 /-! ### The conditioned recessive drift -/
 
 private theorem sweepScaleDensity_zero (α y : ℝ) :
@@ -390,7 +294,7 @@ private theorem sweepScale_zero_bounds {α x : ℝ} (hα : 0 < α) (hx : 0 < x) 
   · have := intervalIntegral.integral_mono_on hx.le (hc.intervalIntegrable 0 x)
       (intervalIntegrable_const (μ := volume) (c := (1 : ℝ))) fun y _ => by
         rw [sweepScaleDensity_zero]
-        exact (exp_le_exp.2 (by nlinarith [sq_nonneg y] : -(α * y ^ 2) ≤ 0)).trans_eq exp_zero
+        exact exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
     simpa [sweepScale] using this
 
 private theorem conditionedSweepDrift_zero_bounds {α x : ℝ} (hα : 0 < α)
@@ -402,9 +306,8 @@ private theorem conditionedSweepDrift_zero_bounds {α x : ℝ} (hα : 0 < α)
     simp only [conditionedSweepDrift, ↓reduceIte]
     constructor <;> nlinarith
   · obtain ⟨hl, hu⟩ := sweepScale_zero_bounds hα hpos
-    have hS : 0 < sweepScale α 0 x := lt_of_lt_of_le (mul_pos hpos (exp_pos _)) hl
-    have hE1 : 1 - α * x ^ 2 ≤ exp (-(α * x ^ 2)) := by
-      have := add_one_le_exp (-(α * x ^ 2)); linarith
+    have hS := sweepScale_pos α 0 hpos
+    have hE1 := one_sub_le_exp_neg (α * x ^ 2)
     obtain ⟨r, hr⟩ : ∃ r, r = x * exp (-(α * x ^ 2)) / sweepScale α 0 x := ⟨_, rfl⟩
     have hr0 : 0 ≤ r := by rw [hr]; positivity
     have hrE : exp (-(α * x ^ 2)) ≤ r := by
@@ -579,11 +482,12 @@ private theorem contDiff_cutoff (ε : ℝ) : ContDiff ℝ 2 (cutoff ε) := by
 private theorem quarterRoot_pos {ε y : ℝ} (hy : y < 1 + ε) : 0 < quarterRoot ε y :=
   sqrt_pos.2 (sqrt_pos.2 (by linarith))
 
+private theorem sqrt_sqrt_pow_four {x : ℝ} (hx : 0 ≤ x) : √(√x) ^ 4 = x := by
+  rw [show 4 = 2 * 2 from rfl, pow_mul, sq_sqrt (sqrt_nonneg _), sq_sqrt hx]
+
 private theorem quarterRoot_pow_four {ε y : ℝ} (hy : y ≤ 1 + ε) :
-    quarterRoot ε y ^ 4 = 1 + ε - y := by
-  have h1 : quarterRoot ε y ^ 2 = √(1 + ε - y) := sq_sqrt (sqrt_nonneg _)
-  calc quarterRoot ε y ^ 4 = (quarterRoot ε y ^ 2) ^ 2 := by ring
-    _ = 1 + ε - y := by rw [h1, sq_sqrt (by linarith)]
+    quarterRoot ε y ^ 4 = 1 + ε - y :=
+  sqrt_sqrt_pow_four (by linarith)
 
 private theorem hasDerivAt_quarterRoot {ε y : ℝ} (hy : y < 1 + ε) :
     HasDerivAt (quarterRoot ε) (-1 / (4 * quarterRoot ε y ^ 3)) y := by
@@ -708,10 +612,6 @@ private theorem rootTest_generator_ge {u ε x : ℝ} (hu : 0 < u) (hε : 0 < ε)
 
 /-! ### Moment bounds for the fixation time -/
 
-private theorem sqrt_sqrt_pow_four {x : ℝ} (hx : 0 ≤ x) : √(√x) ^ 4 = x := by
-  calc √(√x) ^ 4 = (√(√x) ^ 2) ^ 2 := by ring
-    _ = x := by rw [sq_sqrt (sqrt_nonneg _), sq_sqrt hx]
-
 private theorem log_one_add_le {α : ℝ} (hα : 1 ≤ α) : log (1 + α) ≤ 8 * √(√α) := by
   have hv0 : 0 < √(√(1 + α)) := sqrt_pos.2 (sqrt_pos.2 (by linarith))
   have hv4 := sqrt_sqrt_pow_four (x := 1 + α) (by linarith)
@@ -782,41 +682,29 @@ private theorem fixation_estimates {α : ℝ} (hα : 1 ≤ α) {ℱ : Filtration
       · rw [indicator_of_mem hm]; exact g1 hm.1 hm.2
       · rw [indicator_of_notMem hm]; exact g0)
     (fun x hx => by
-      refine tendsto_const_nhds.congr' ?_
+      rw [tendsto_indicator_const_apply_iff_eventually]
       rcases lt_or_ge x 1 with hx1 | hx1
       · obtain ⟨N, hN⟩ := exists_nat_one_div_lt (sub_pos.2 hx1)
         filter_upwards [eventually_ge_atTop N] with n hn
         have hNn : (N : ℝ) ≤ n := by exact_mod_cast hn
         have h1 : 1 / ((n : ℝ) + 2) ≤ 1 / ((N : ℝ) + 1) :=
           one_div_le_one_div_of_le (by positivity) (by linarith)
-        by_cases hx2 : 1 / 2 ≤ x
-        · rw [indicator_of_mem (show x ∈ Ico (1 / 2 : ℝ) 1 from ⟨hx2, hx1⟩),
-            indicator_of_mem (show x ∈ Icc (1 / 2 : ℝ) (1 - 1 / ((n : ℝ) + 2)) from
-              ⟨hx2, by linarith⟩)]
-        · rw [indicator_of_notMem (show x ∉ Ico (1 / 2 : ℝ) 1 from fun h => hx2 h.1),
-            indicator_of_notMem (show x ∉ Icc (1 / 2 : ℝ) (1 - 1 / ((n : ℝ) + 2)) from
-              fun h => hx2 h.1)]
-      · filter_upwards with n
-        have hpos := (hεn n).1
-        rw [indicator_of_notMem (show x ∉ Ico (1 / 2 : ℝ) 1 from fun h => by linarith [h.2]),
-          indicator_of_notMem (show x ∉ Icc (1 / 2 : ℝ) (1 - 1 / ((n : ℝ) + 2)) from
-            fun h => by linarith [h.2])])
+        exact ⟨fun h => ⟨h.1, hx1⟩, fun h => ⟨h.1, by linarith⟩⟩
+      · exact Eventually.of_forall fun n =>
+          ⟨fun h => by linarith [h.2, (hεn n).1], fun h => (hx1.not_gt h.2).elim⟩)
   -- the integral of the path up to the fixation time
   obtain ⟨hj, hT⟩ := measurable_of_solution hX
-  have hjr : Measurable fun p : ℝ × Ω => X (Real.toNNReal p.1) p.2 :=
-    hj.comp (measurable_real_toNNReal.prodMap measurable_id)
   have hpath : ∀ ω, Continuous fun s : ℝ => X (Real.toNNReal s) ω := fun ω =>
     (hX.2.1 ω).comp continuous_real_toNNReal
-  have hQm : Measurable fun ω => ∫ s in (0 : ℝ)..(fixationTime X ω : ℝ), X (Real.toNNReal s) ω :=
-    measurable_intervalIntegral (h := fun s ω => X (Real.toNNReal s) ω) hjr hT
+  let I (w : ℝ → ℝ) (ω : Ω) : ℝ :=
+    ∫ s in (0 : ℝ)..(fixationTime X ω : ℝ), w (X (Real.toNNReal s) ω)
+  have hQm : Measurable (I id) :=
+    measurable_intervalIntegral (h := fun s ω => X (Real.toNNReal s) ω) hj hT
       fun ω => (fixationTime X ω).2
-  have hQ0 : ∀ ω, 0 ≤ ∫ s in (0 : ℝ)..(fixationTime X ω : ℝ), X (Real.toNNReal s) ω :=
+  have hQ0 : ∀ ω, 0 ≤ I id ω :=
     fun ω => intervalIntegral.integral_nonneg (fixationTime X ω).2 fun s _ => (hX.1 _ ω).1
-  have hQle : ∀ ω, ∫ s in (0 : ℝ)..(fixationTime X ω : ℝ), X (Real.toNNReal s) ω ≤
-      2 * (∫ s in (0 : ℝ)..(fixationTime X ω : ℝ),
-        X (Real.toNNReal s) ω * (1 - X (Real.toNNReal s) ω)) +
-      ∫ s in (0 : ℝ)..(fixationTime X ω : ℝ),
-        (Ico (1 / 2 : ℝ) 1).indicator (fun _ => (1 : ℝ)) (X (Real.toNNReal s) ω) := by
+  have hQle : ∀ ω, I id ω ≤ 2 * I (fun x => x * (1 - x)) ω +
+      I ((Ico (1 / 2 : ℝ) 1).indicator fun _ => (1 : ℝ)) ω := by
     intro ω
     have hT0 : (0 : ℝ) ≤ fixationTime X ω := (fixationTime X ω).2
     have i1 : IntervalIntegrable (fun s => X (Real.toNNReal s) ω) volume 0
@@ -837,8 +725,7 @@ private theorem fixation_estimates {α : ℝ} (hα : 1 ≤ α) {ℱ : Filtration
           · exact indicator_apply_le' (fun _ => le_rfl) (fun _ => zero_le_one)) _ _
     have hne : ∀ᵐ s ∂(volume : Measure ℝ), s ∉ ({(fixationTime X ω : ℝ)} : Set ℝ) :=
       measure_eq_zero_iff_ae_notMem.1 (measure_singleton _)
-    calc ∫ s in (0 : ℝ)..(fixationTime X ω : ℝ), X (Real.toNNReal s) ω
-        ≤ ∫ s in (0 : ℝ)..(fixationTime X ω : ℝ),
+    calc I id ω ≤ ∫ s in (0 : ℝ)..(fixationTime X ω : ℝ),
           (2 * (X (Real.toNNReal s) ω * (1 - X (Real.toNNReal s) ω)) +
             (Ico (1 / 2 : ℝ) 1).indicator (fun _ => (1 : ℝ)) (X (Real.toNNReal s) ω)) := by
           refine intervalIntegral.integral_mono_ae_restrict hT0 i1 ((i2.const_mul 2).add i3) ?_
@@ -848,26 +735,22 @@ private theorem fixation_estimates {α : ℝ} (hα : 1 ≤ α) {ℱ : Filtration
           have hX0 := (hX.1 (Real.toNNReal s) ω).1
           by_cases h2 : 1 / 2 ≤ X (Real.toNNReal s) ω
           · rw [indicator_of_mem (show X (Real.toNNReal s) ω ∈ Ico (1 / 2 : ℝ) 1 from ⟨h2, hX1⟩)]
+            simp only [id]
             nlinarith
           · rw [indicator_of_notMem (show X (Real.toNNReal s) ω ∉ Ico (1 / 2 : ℝ) 1 from
               fun h => h2 h.1)]
+            simp only [id]
             nlinarith
       _ = _ := by
           rw [intervalIntegral.integral_add (i2.const_mul 2) i3,
             intervalIntegral.integral_const_mul]
-  have hTeq : ∀ ω, (fixationTime X ω : ℝ) =
-      (∫ s in (0 : ℝ)..(fixationTime X ω : ℝ), (1 - X (Real.toNNReal s) ω)) +
-        ∫ s in (0 : ℝ)..(fixationTime X ω : ℝ), X (Real.toNNReal s) ω := by
+  have hTeq : ∀ ω, (fixationTime X ω : ℝ) = I (fun x => 1 - x) ω + I id ω := by
     intro ω
-    have i1 : IntervalIntegrable (fun s => 1 - X (Real.toNNReal s) ω) volume 0
-        (fixationTime X ω : ℝ) := (continuous_const.sub (hpath ω)).intervalIntegrable _ _
-    have i2 : IntervalIntegrable (fun s => X (Real.toNNReal s) ω) volume 0
-        (fixationTime X ω : ℝ) := (hpath ω).intervalIntegrable _ _
-    rw [← intervalIntegral.integral_add i1 i2]
+    simp only [I, id]
+    rw [intervalIntegral.integral_sub intervalIntegrable_const ((hpath ω).intervalIntegrable _ _)]
     simp
   have hdom := (hGb.const_mul 2).add hGc
-  have hQi : Integrable (fun ω => ∫ s in (0 : ℝ)..(fixationTime X ω : ℝ),
-      X (Real.toNNReal s) ω) μ :=
+  have hQi : Integrable (I id) μ :=
     Integrable.mono' hdom hQm.aestronglyMeasurable (ae_of_all _ fun ω => by
       rw [Real.norm_eq_abs, abs_of_nonneg (hQ0 ω)]; exact hQle ω)
   have hTi : Integrable (fun ω => (fixationTime X ω : ℝ)) μ :=
@@ -876,17 +759,11 @@ private theorem fixation_estimates {α : ℝ} (hα : 1 ≤ α) {ℱ : Filtration
   have hb2 : 2 * log (1 + α) / α ≤ 16 / u ^ 3 := by
     rw [div_le_div_iff₀ hα0 (by positivity)]
     nlinarith [mul_le_mul_of_nonneg_right hlog (by positivity : (0 : ℝ) ≤ u ^ 3)]
-  have hEQ : ∫ ω, (∫ s in (0 : ℝ)..(fixationTime X ω : ℝ), X (Real.toNNReal s) ω) ∂μ ≤
-      160 / u ^ 3 := by
-    calc _ ≤ ∫ ω, (2 * (∫ s in (0 : ℝ)..(fixationTime X ω : ℝ),
-            X (Real.toNNReal s) ω * (1 - X (Real.toNNReal s) ω)) +
-          ∫ s in (0 : ℝ)..(fixationTime X ω : ℝ),
-            (Ico (1 / 2 : ℝ) 1).indicator (fun _ => (1 : ℝ)) (X (Real.toNNReal s) ω)) ∂μ :=
-          integral_mono hQi hdom hQle
-      _ = 2 * (∫ ω, (∫ s in (0 : ℝ)..(fixationTime X ω : ℝ),
-            X (Real.toNNReal s) ω * (1 - X (Real.toNNReal s) ω)) ∂μ) +
-          ∫ ω, (∫ s in (0 : ℝ)..(fixationTime X ω : ℝ),
-            (Ico (1 / 2 : ℝ) 1).indicator (fun _ => (1 : ℝ)) (X (Real.toNNReal s) ω)) ∂μ := by
+  have hEQ : ∫ ω, I id ω ∂μ ≤ 160 / u ^ 3 := by
+    calc _ ≤ ∫ ω, (2 * I (fun x => x * (1 - x)) ω +
+          I ((Ico (1 / 2 : ℝ) 1).indicator fun _ => (1 : ℝ)) ω) ∂μ := integral_mono hQi hdom hQle
+      _ = 2 * (∫ ω, I (fun x => x * (1 - x)) ω ∂μ) +
+          ∫ ω, I ((Ico (1 / 2 : ℝ) 1).indicator fun _ => (1 : ℝ)) ω ∂μ := by
           rw [integral_add (hGb.const_mul 2) hGc, integral_const_mul]
       _ ≤ 2 * (16 / u ^ 3) + 128 / u ^ 3 := by linarith
       _ = 160 / u ^ 3 := by ring
@@ -912,7 +789,7 @@ private theorem lineageBeneficialProb_bounds {ρ T : ℝ} (hρ : 0 ≤ ρ) (hT :
             fun r hr => ?_
           have h1 : exp (-(ρ * T)) * exp (ρ * r) ≤ 1 := by
             rw [← exp_add]
-            exact (exp_le_exp.2 (by nlinarith [hr.2] : -(ρ * T) + ρ * r ≤ 0)).trans_eq exp_zero
+            exact exp_le_one_iff.2 (by nlinarith [hr.2])
           calc exp (-(ρ * T)) * (exp (ρ * r) * x (T - r))
               = (exp (-(ρ * T)) * exp (ρ * r)) * x (T - r) := by ring
             _ ≤ 1 * x (T - r) := mul_le_mul_of_nonneg_right h1 (hx0 _)
@@ -928,44 +805,25 @@ private theorem lineageBeneficialProb_bounds {ρ T : ℝ} (hρ : 0 ≤ ρ) (hT :
 
 private theorem abs_exp_neg_mul_sub_le {c₁ c₂ t : ℝ} (hc₂ : 0 < c₂) (hc₁ : c₂ / 2 ≤ c₁)
     (ht : 0 ≤ t) : |exp (-(c₁ * t)) - exp (-(c₂ * t))| ≤ 2 * |c₁ - c₂| / c₂ := by
-  have key : ∀ c d : ℝ, 0 < c → c ≤ d →
-      exp (-(c * t)) - exp (-(d * t)) ≤ (d - c) / c ∧ 0 ≤ exp (-(c * t)) - exp (-(d * t)) := by
+  have key : ∀ c d : ℝ, c₂ / 2 ≤ c → c ≤ d →
+      |exp (-(c * t)) - exp (-(d * t))| ≤ 2 * (d - c) / c₂ := by
     intro c d hc hcd
     have h1 : exp (-(d * t)) = exp (-(c * t)) * exp (-((d - c) * t)) := by
       rw [← exp_add]; ring_nf
-    have h2 : 1 - (d - c) * t ≤ exp (-((d - c) * t)) := by
-      have := add_one_le_exp (-((d - c) * t)); linarith
-    have h3 : exp (-((d - c) * t)) ≤ 1 :=
-      (exp_le_exp.2 (by nlinarith : -((d - c) * t) ≤ 0)).trans_eq exp_zero
-    have h4 : c * t ≤ exp (c * t) := by have := add_one_le_exp (c * t); linarith
-    have h5 : t * exp (-(c * t)) ≤ 1 / c := by
-      rw [le_div_iff₀ hc]
-      have h6 : exp (-(c * t)) * exp (c * t) = 1 := by rw [← exp_add]; simp
-      nlinarith [mul_le_mul_of_nonneg_left h4 (exp_pos (-(c * t))).le]
-    constructor
-    · rw [h1]
-      calc exp (-(c * t)) - exp (-(c * t)) * exp (-((d - c) * t))
-          = exp (-(c * t)) * (1 - exp (-((d - c) * t))) := by ring
-        _ ≤ exp (-(c * t)) * ((d - c) * t) :=
-          mul_le_mul_of_nonneg_left (by linarith) (exp_pos _).le
-        _ = (d - c) * (t * exp (-(c * t))) := by ring
-        _ ≤ (d - c) * (1 / c) := mul_le_mul_of_nonneg_left h5 (by linarith)
-        _ = (d - c) / c := by ring
-    · rw [h1]
-      nlinarith [exp_pos (-(c * t))]
+    have h2 := one_sub_le_exp_neg ((d - c) * t)
+    have h3 : exp (-(d * t)) ≤ exp (-(c * t)) := exp_le_exp.2 (by nlinarith)
+    have h4 : c * t * exp (-(c * t)) ≤ 1 :=
+      (mul_exp_neg_le_exp_neg_one _).trans (exp_le_one_iff.2 (by norm_num))
+    have h5 : c₂ * (t * exp (-(c * t))) ≤ 2 := by
+      nlinarith [mul_nonneg ht (exp_pos (-(c * t))).le]
+    rw [abs_of_nonneg (sub_nonneg.2 h3), h1, le_div_iff₀ hc₂]
+    nlinarith [mul_le_mul_of_nonneg_left h5 (sub_nonneg.2 hcd),
+      mul_le_mul_of_nonneg_left h2 (mul_pos hc₂ (exp_pos (-(c * t)))).le]
   rcases le_total c₁ c₂ with h | h
-  · obtain ⟨k1, k2⟩ := key c₁ c₂ (by linarith) h
-    rw [abs_of_nonneg k2, abs_of_nonpos (by linarith)]
-    calc _ ≤ (c₂ - c₁) / c₁ := k1
-      _ ≤ 2 * -(c₁ - c₂) / c₂ := by
-          rw [div_le_div_iff₀ (by linarith) hc₂]
-          nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ c₂ - c₁)
-            (by linarith : (0 : ℝ) ≤ 2 * c₁ - c₂)]
-  · obtain ⟨k1, k2⟩ := key c₂ c₁ hc₂ h
-    rw [abs_of_nonpos (by linarith), abs_of_nonneg (by linarith)]
-    calc _ = exp (-(c₂ * t)) - exp (-(c₁ * t)) := by ring
-      _ ≤ (c₁ - c₂) / c₂ := k1
-      _ ≤ 2 * (c₁ - c₂) / c₂ := (div_le_div_iff_of_pos_right hc₂).2 (by linarith)
+  · rw [abs_sub_comm c₁, abs_of_nonneg (sub_nonneg.2 h)]
+    exact key c₁ c₂ hc₁ h
+  · rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.2 h)]
+    exact key c₂ c₁ (by linarith) h
 
 private theorem exp_neg_ge (K y : ℝ) : exp (-K) * (1 + K - y) ≤ exp (-y) := by
   have h := add_one_le_exp (K - y)
@@ -981,8 +839,7 @@ private theorem measurable_lineage {b : ℝ → ℝ} {ℱ : Filtration ℝ≥0 m
   have hh : Measurable fun p : ℝ × Ω =>
       exp (ρ * p.1) * X (Real.toNNReal ((fixationTime X p.2 : ℝ) - p.1)) p.2 :=
     (measurable_const.mul measurable_fst).exp.mul (hj.comp
-      ((measurable_real_toNNReal.comp ((hT.comp measurable_snd).sub measurable_fst)).prodMk
-        measurable_snd))
+      (((hT.comp measurable_snd).sub measurable_fst).prodMk measurable_snd))
   have hI := measurable_intervalIntegral
     (h := fun r ω => exp (ρ * r) * X (Real.toNNReal ((fixationTime X ω : ℝ) - r)) ω) hh hT
     fun ω => (fixationTime X ω).2
@@ -1013,14 +870,14 @@ public theorem lineageBeneficialProb_recessive (κ : ℝ) (hκ : 0 < κ) (ρ : �
     (fun α => ∫ ω, lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
         (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω) ∂μ α) ~[atTop]
       fun α => ∫ ω, exp (-(κ * (√α * fixationTime (X α) ω))) ∂μ α := by
+  let L (α : ℝ) (ω : Ω) : ℝ := lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
+    (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω)
+  let E (α : ℝ) (ω : Ω) : ℝ := exp (-(κ * (√α * fixationTime (X α) ω)))
+  change (fun α => ∫ ω, L α ω ∂μ α) ~[atTop] fun α => ∫ ω, E α ω ∂μ α
   have hu : Tendsto (fun α : ℝ => √(√α)) atTop atTop :=
     tendsto_sqrt_atTop.comp tendsto_sqrt_atTop
-  have key : ∀ᶠ α in atTop,
-      |(∫ ω, lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
-          (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω) ∂μ α) -
-        ∫ ω, exp (-(κ * (√α * fixationTime (X α) ω))) ∂μ α| ≤
-          320 * κ / √(√α) + 2 * |ρ α / √α - κ| / κ ∧
-        exp (-(10 * κ)) ≤ ∫ ω, exp (-(κ * (√α * fixationTime (X α) ω))) ∂μ α := by
+  have key : ∀ᶠ α in atTop, |(∫ ω, L α ω ∂μ α) - ∫ ω, E α ω ∂μ α| ≤
+      320 * κ / √(√α) + 2 * |ρ α / √α - κ| / κ ∧ exp (-(10 * κ)) ≤ ∫ ω, E α ω ∂μ α := by
     filter_upwards [eventually_ge_atTop 1, hu.eventually_ge_atTop 160,
       hρ.eventually (le_mem_nhds (by linarith : κ / 2 < κ)),
       hρ.eventually (ge_mem_nhds (by linarith : κ < 2 * κ))] with α hα1 hu160 hρ1 hρ2
@@ -1039,80 +896,57 @@ public theorem lineageBeneficialProb_recessive (κ : ℝ) (hκ : 0 < κ) (ρ : �
     have hρ3 : ρ α ≤ 2 * κ * √α := (div_le_iff₀ hs0).1 hρ2
     have hc₂ : 0 < κ * √α := mul_pos hκ hs0
     have hρpos : 0 ≤ ρ α := le_trans (by positivity) hρ0
-    obtain ⟨hj, hT⟩ := measurable_of_solution hXα
-    have hpt : ∀ ω,
-        |lineageBeneficialProb (ρ α) (fixationTime (X α) ω) (fun t => X α (Real.toNNReal t) ω)
-            (fixationTime (X α) ω) - exp (-(κ * (√α * fixationTime (X α) ω)))| ≤
-          ρ α * (∫ s in (0 : ℝ)..(fixationTime (X α) ω : ℝ), X α (Real.toNNReal s) ω) +
-            2 * |ρ α - κ * √α| / (κ * √α) ∧
-        0 ≤ lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
-          (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω) ∧
-        lineageBeneficialProb (ρ α) (fixationTime (X α) ω) (fun t => X α (Real.toNNReal t) ω)
-            (fixationTime (X α) ω) ≤
-          1 + ρ α * (∫ s in (0 : ℝ)..(fixationTime (X α) ω : ℝ), X α (Real.toNNReal s) ω) := by
+    have hT := (measurable_of_solution hXα).2
+    let Q (ω : Ω) : ℝ := ∫ s in (0 : ℝ)..(fixationTime (X α) ω : ℝ), X α (Real.toNNReal s) ω
+    have hE1 : ∀ c ω, 0 ≤ c → exp (-(c * fixationTime (X α) ω)) ≤ 1 := fun c ω hc =>
+      exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg hc (fixationTime (X α) ω).2))
+    have hE : ∀ ω, E α ω = exp (-(κ * √α * fixationTime (X α) ω)) := fun ω => by
+      simp only [E, mul_assoc]
+    have hpt : ∀ ω, |L α ω - E α ω| ≤ ρ α * Q ω + 2 * |ρ α - κ * √α| / (κ * √α) ∧
+        0 ≤ L α ω ∧ L α ω ≤ 1 + ρ α * Q ω := by
       intro ω
       have hT0 : (0 : ℝ) ≤ fixationTime (X α) ω := (fixationTime (X α) ω).2
-      obtain ⟨l1, l2⟩ := lineageBeneficialProb_bounds (x := fun t => X α (Real.toNNReal t) ω)
-        hρpos hT0 ((hXα.2.1 ω).comp continuous_real_toNNReal) (fun s => (hXα.1 _ ω).1)
-      have l2' : lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
-          (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω) ≤
-          exp (-(ρ α * fixationTime (X α) ω)) +
-            ρ α * ∫ s in (0 : ℝ)..(fixationTime (X α) ω : ℝ), X α (Real.toNNReal s) ω := l2
-      have e1 := abs_exp_neg_mul_sub_le hc₂ hρ0 hT0
-      have hG : exp (-(κ * (√α * fixationTime (X α) ω))) =
-          exp (-(κ * √α * fixationTime (X α) ω)) := by ring_nf
-      have hE1 : exp (-(ρ α * fixationTime (X α) ω)) ≤ 1 :=
-        (exp_le_exp.2 (neg_nonpos.2 (mul_nonneg hρpos hT0))).trans_eq exp_zero
-      refine ⟨?_, (exp_pos _).le.trans l1, by linarith⟩
-      rw [hG]
-      calc _ = |(lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
-              (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω) -
-                exp (-(ρ α * fixationTime (X α) ω))) +
-              (exp (-(ρ α * fixationTime (X α) ω)) -
-                exp (-(κ * √α * fixationTime (X α) ω)))| := by ring_nf
-        _ ≤ _ := abs_add_le _ _
-        _ ≤ _ := add_le_add (by rw [abs_of_nonneg (by linarith)]; linarith) e1
-    have hFi : Integrable (fun ω => lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
-        (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω)) (μ α) :=
+      obtain ⟨l1, l2⟩ : exp (-(ρ α * fixationTime (X α) ω)) ≤ L α ω ∧
+          L α ω ≤ exp (-(ρ α * fixationTime (X α) ω)) + ρ α * Q ω :=
+        lineageBeneficialProb_bounds hρpos hT0 ((hXα.2.1 ω).comp continuous_real_toNNReal)
+          fun s => (hXα.1 _ ω).1
+      refine ⟨?_, (exp_pos _).le.trans l1, by linarith [hE1 _ ω hρpos]⟩
+      rw [hE]
+      refine (abs_sub_le _ (exp (-(ρ α * fixationTime (X α) ω))) _).trans
+        (add_le_add ?_ (abs_exp_neg_mul_sub_le hc₂ hρ0 hT0))
+      rw [abs_of_nonneg (sub_nonneg.2 l1)]
+      linarith
+    have hFi : Integrable (L α) (μ α) :=
       Integrable.mono' ((integrable_const 1).add (hQi.const_mul (ρ α)))
         (measurable_lineage hXα (ρ α)).aestronglyMeasurable (ae_of_all _ fun ω => by
           rw [Real.norm_eq_abs, abs_of_nonneg (hpt ω).2.1]; exact (hpt ω).2.2)
-    have hGi : Integrable (fun ω => exp (-(κ * (√α * fixationTime (X α) ω)))) (μ α) :=
+    have hGi : Integrable (E α) (μ α) :=
       Integrable.of_bound ((hT.const_mul √α).const_mul κ).neg.exp.aestronglyMeasurable 1
         (ae_of_all _ fun ω => by
-          rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]
-          exact (exp_le_exp.2 (neg_nonpos.2 (by positivity))).trans_eq exp_zero)
-    have hEQ0 : 0 ≤ ∫ ω, (∫ s in (0 : ℝ)..(fixationTime (X α) ω : ℝ),
-        X α (Real.toNNReal s) ω) ∂μ α :=
-      integral_nonneg fun ω => intervalIntegral.integral_nonneg (fixationTime (X α) ω).2
-        fun s _ => (hXα.1 _ ω).1
+          rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]; exact (hE ω).trans_le (hE1 _ ω hc₂.le))
+    have hEQ0 : 0 ≤ ∫ ω, Q ω ∂μ α := integral_nonneg fun ω =>
+      intervalIntegral.integral_nonneg (fixationTime (X α) ω).2 fun s _ => (hXα.1 _ ω).1
     have hD : 2 * |ρ α - κ * √α| / (κ * √α) = 2 * |ρ α / √α - κ| / κ := by
       have : ρ α - κ * √α = √α * (ρ α / √α - κ) := by field_simp
       rw [this, abs_mul, abs_of_pos hs0]
       field_simp
     constructor
     · rw [← integral_sub hFi hGi]
-      calc _ ≤ ∫ ω, |lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
-              (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω) -
-                exp (-(κ * (√α * fixationTime (X α) ω)))| ∂μ α :=
-            abs_integral_le_integral_abs
-        _ ≤ ∫ ω, (ρ α * (∫ s in (0 : ℝ)..(fixationTime (X α) ω : ℝ),
-              X α (Real.toNNReal s) ω) + 2 * |ρ α - κ * √α| / (κ * √α)) ∂μ α :=
+      calc _ ≤ ∫ ω, |L α ω - E α ω| ∂μ α := abs_integral_le_integral_abs
+        _ ≤ ∫ ω, (ρ α * Q ω + 2 * |ρ α - κ * √α| / (κ * √α)) ∂μ α :=
             integral_mono (hFi.sub hGi).abs ((hQi.const_mul _).add (integrable_const _))
               fun ω => (hpt ω).1
-        _ = ρ α * (∫ ω, (∫ s in (0 : ℝ)..(fixationTime (X α) ω : ℝ),
-              X α (Real.toNNReal s) ω) ∂μ α) + 2 * |ρ α - κ * √α| / (κ * √α) := by
+        _ = ρ α * (∫ ω, Q ω ∂μ α) + 2 * |ρ α - κ * √α| / (κ * √α) := by
             rw [integral_add (hQi.const_mul _) (integrable_const _), integral_const_mul]
-            simp
+            simp [Q]
         _ ≤ 2 * κ * √α * (160 / u ^ 3) + 2 * |ρ α / √α - κ| / κ := by
             rw [hD]
             have := mul_le_mul hρ3 hEQ hEQ0 (by positivity)
             linarith
         _ = 320 * κ / u + 2 * |ρ α / √α - κ| / κ := by
             rw [hsq]; field_simp; ring
-    · have hK : ∀ ω, exp (-(10 * κ)) * (1 + 10 * κ - κ * (√α * fixationTime (X α) ω)) ≤
-          exp (-(κ * (√α * fixationTime (X α) ω))) := fun ω =>
-        exp_neg_ge (10 * κ) (κ * (√α * fixationTime (X α) ω))
+    · have hK : ∀ ω, exp (-(10 * κ)) * (1 + 10 * κ - κ * (√α * fixationTime (X α) ω)) ≤ E α ω :=
+        fun ω => exp_neg_ge (10 * κ) _
       have hpi := pi_le_four
       have hET' : κ * (√α * ∫ ω, (fixationTime (X α) ω : ℝ) ∂μ α) ≤ 10 * κ := by
         have h1 : √α * ∫ ω, (fixationTime (X α) ω : ℝ) ∂μ α ≤ 2 * π + 160 / u := by
@@ -1136,9 +970,7 @@ public theorem lineageBeneficialProb_recessive (κ : ℝ) (hκ : 0 < κ) (ρ : �
             ((hTi.const_mul _).const_mul _), integral_const_mul, integral_const_mul]
           simp
         _ ≤ _ := integral_mono hlin hGi hK
-  have hdiff : Tendsto (fun α => (∫ ω, lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
-      (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω) ∂μ α) -
-        ∫ ω, exp (-(κ * (√α * fixationTime (X α) ω))) ∂μ α) atTop (𝓝 0) := by
+  have hdiff : Tendsto (fun α => (∫ ω, L α ω ∂μ α) - ∫ ω, E α ω ∂μ α) atTop (𝓝 0) := by
     refine squeeze_zero_norm' (key.mono fun α h => (Real.norm_eq_abs _).trans_le h.1) ?_
     have h1 : Tendsto (fun α : ℝ => 320 * κ / √(√α)) atTop (𝓝 0) :=
       tendsto_const_nhds.div_atTop hu
