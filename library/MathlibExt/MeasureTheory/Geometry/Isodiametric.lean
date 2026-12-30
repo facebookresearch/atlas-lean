@@ -244,30 +244,6 @@ private def axisFiber {n : ℕ} (K : Set (EuclideanSpace ℝ (Fin (n + 1)))) (i 
     (y : Fin n → ℝ) : Set ℝ :=
   {x | (WithLp.toLp 2 (i.insertNth x y) : EuclideanSpace ℝ (Fin (n + 1))) ∈ K}
 
-private theorem agree_off_iff {n : ℕ} (i : Fin (n + 1)) (a b : Fin (n + 1) → ℝ) :
-    (∀ j, j ≠ i → a j = b j) ↔ i.removeNth a = i.removeNth b := by
-  constructor
-  · intro h
-    funext k
-    exact h _ (Fin.succAbove_ne i k)
-  · intro h j hj
-    obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hj
-    exact congrFun h k
-
-private theorem toLp_insertNth_self {n : ℕ} (i : Fin (n + 1))
-    (p : EuclideanSpace ℝ (Fin (n + 1))) :
-    WithLp.toLp 2 (i.insertNth (p i) (fun j => p (i.succAbove j))) = p := by
-  apply WithLp.ofLp_injective 2
-  change i.insertNth (p i) (fun j => p (i.succAbove j)) = WithLp.ofLp p
-  exact Fin.insertNth_eq_iff.mpr ⟨rfl, rfl⟩
-
-/-- If `p ∈ K` has coordinates `y` off the `i`-th axis, then `p i` lies in `axisFiber K i y`. -/
-private theorem mem_axisFiber_of_mem {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin (n + 1)))}
-    (i : Fin (n + 1)) {p : EuclideanSpace ℝ (Fin (n + 1))} (hp : p ∈ K) {y : Fin n → ℝ}
-    (hy : (fun j => p (i.succAbove j)) = y) : p i ∈ axisFiber K i y := by
-  rw [← hy, axisFiber, Set.mem_ofPred_eq, toLp_insertNth_self]
-  exact hp
-
 private theorem axisFiber_halfDiffSymm {n : ℕ} (K : Set (EuclideanSpace ℝ (Fin (n + 1))))
     (i : Fin (n + 1)) (y : Fin n → ℝ) :
     axisFiber (halfDiffSymm i K) i y = (1 / 2 : ℝ) • (axisFiber K i y - axisFiber K i y) := by
@@ -283,10 +259,10 @@ private theorem axisFiber_halfDiffSymm {n : ℕ} (K : Set (EuclideanSpace ℝ (F
       simpa [Fin.succAbove_ne i k, Fin.removeNth] using this
     have hyb : y = i.removeNth (WithLp.ofLp b) := by
       rw [hy]
-      exact (agree_off_iff i (WithLp.ofLp a) (WithLp.ofLp b)).mp hab
+      exact funext fun k => hab _ (Fin.succAbove_ne i k)
     refine ⟨a i - b i, ⟨a i, ?_, b i, ?_, rfl⟩, ?_⟩
-    · exact mem_axisFiber_of_mem i ha hy.symm
-    · exact mem_axisFiber_of_mem i hb hyb.symm
+    · simpa only [axisFiber, Set.mem_ofPred_eq, hy, Fin.insertNth_self_removeNth] using ha
+    · simpa only [axisFiber, Set.mem_ofPred_eq, hyb, Fin.insertNth_self_removeNth] using hb
     · change (1 / 2 : ℝ) * (a i - b i) = x
       rw [hx]; ring
   · rintro ⟨z, ⟨u, hu, v, hv, rfl⟩, rfl⟩
@@ -299,31 +275,6 @@ private theorem axisFiber_halfDiffSymm {n : ℕ} (K : Set (EuclideanSpace ℝ (F
       · subst hj; simp [smul_eq_mul]; ring
       · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hj
         simp [hj]
-
-private theorem isCompact_axisFiber {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin (n + 1)))}
-    (hK : IsCompact K) (i : Fin (n + 1)) (y : Fin n → ℝ) : IsCompact (axisFiber K i y) := by
-  let slice : Set (EuclideanSpace ℝ (Fin (n + 1))) := {p | ∀ j : Fin n, p (i.succAbove j) = y j}
-  have hslice : IsClosed slice := by
-    have heq : slice = ⋂ j : Fin n, {p : EuclideanSpace ℝ (Fin (n + 1)) |
-        p (i.succAbove j) = y j} := by
-      ext p; simp [slice]
-    rw [heq]
-    exact isClosed_iInter (fun j => isClosed_eq (by fun_prop) continuous_const)
-  have hfiber :
-      axisFiber K i y = (fun p : EuclideanSpace ℝ (Fin (n + 1)) => p i) '' (K ∩ slice) := by
-    ext x
-    constructor
-    · intro hx
-      refine ⟨WithLp.toLp 2 (i.insertNth x y), ⟨hx, ?_⟩, ?_⟩
-      · intro j
-        simpa only [slice, WithLp.ofLp_toLp] using
-          (Fin.insertNth_apply_succAbove (α := fun _ : Fin (n + 1) => ℝ) i x y j)
-      · simpa only [WithLp.ofLp_toLp] using
-          (Fin.insertNth_apply_same (α := fun _ : Fin (n + 1) => ℝ) i x y)
-    · rintro ⟨p, ⟨hp, hy⟩, rfl⟩
-      exact mem_axisFiber_of_mem i hp (funext hy)
-  rw [hfiber]
-  exact (hK.inter_right hslice).image (by fun_prop)
 
 private theorem convex_axisFiber {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin (n + 1)))}
     (hK : Convex ℝ K) (i : Fin (n + 1)) (y : Fin n → ℝ) : Convex ℝ (axisFiber K i y) := by
@@ -371,27 +322,6 @@ private theorem measurePreserving_axisCoordinates {n : ℕ} (i : Fin (n + 1)) :
   (PiLp.volume_preserving_ofLp (Fin (n + 1))).trans
     (volume_preserving_piFinSuccAbove (fun _ : Fin (n + 1) => ℝ) i)
 
-private theorem axisCoordinates_apply {n : ℕ} (i : Fin (n + 1))
-    (p : EuclideanSpace ℝ (Fin (n + 1))) :
-    axisCoordinates i p = (p i, fun j => p (i.succAbove j)) := by
-  rw [axisCoordinates, MeasurableEquiv.trans_apply, MeasurableEquiv.toLp_symm_apply,
-    MeasurableEquiv.piFinSuccAbove_apply, Fin.insertNthEquiv_symm_apply]
-  rfl
-
-private theorem preimage_axisCoordinates_image {n : ℕ} (K : Set (EuclideanSpace ℝ (Fin (n + 1))))
-    (i : Fin (n + 1)) (y : Fin n → ℝ) :
-    (fun x : ℝ => (x, y)) ⁻¹' (axisCoordinates i '' K) = axisFiber K i y := by
-  ext x
-  constructor
-  · rintro ⟨p, hp, hcoord⟩
-    rw [axisCoordinates_apply] at hcoord
-    obtain ⟨rfl, hy⟩ := Prod.mk.inj hcoord
-    exact mem_axisFiber_of_mem i hp hy
-  · intro hx
-    refine ⟨WithLp.toLp 2 (i.insertNth x y), hx, ?_⟩
-    rw [axisCoordinates_apply]
-    simp only [Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]
-
 /-- Fubini along the `i`-th axis: the volume of a measurable set is the integral of the lengths of
 its fibres. -/
 private theorem volume_eq_lintegral_axisFiber {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin (n + 1)))}
@@ -407,8 +337,8 @@ private theorem volume_eq_lintegral_axisFiber {n : ℕ} {K : Set (EuclideanSpace
   rw [← hmap]
   change ((volume : Measure ℝ).prod (volume : Measure (Fin n → ℝ)))
     (axisCoordinates i '' K) = _
-  rw [Measure.prod_apply_symm himage]
-  exact lintegral_congr fun y => by rw [preimage_axisCoordinates_image]
+  rw [Measure.prod_apply_symm himage, MeasurableEquiv.image_eq_preimage_symm]
+  rfl
 
 private theorem volume_halfDiffSymm_succ {n : ℕ} (i : Fin (n + 1))
     {K : Set (EuclideanSpace ℝ (Fin (n + 1)))} (hK : IsCompact K) (hK' : Convex ℝ K) :
@@ -417,7 +347,12 @@ private theorem volume_halfDiffSymm_succ {n : ℕ} (i : Fin (n + 1))
     volume_eq_lintegral_axisFiber hK.isClosed.measurableSet i]
   refine lintegral_congr fun y => ?_
   rw [axisFiber_halfDiffSymm]
-  exact volume_half_sub_self (isCompact_axisFiber hK i y) (convex_axisFiber hK' i y)
+  have hi : Isometry (fun x : ℝ => (i.insertNth x y : Fin (n + 1) → ℝ)) :=
+    Isometry.of_dist_eq fun x z => by simp
+  let e := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin (n + 1) => ℝ)).symm.toHomeomorph
+  have hcompact : IsCompact (axisFiber K i y) :=
+    hi.isClosedEmbedding.isCompact_preimage (e.isClosedEmbedding.isCompact_preimage hK)
+  exact volume_half_sub_self hcompact (convex_axisFiber hK' i y)
 
 /-- Half-difference symmetrisation along an axis preserves the volume of a compact convex
 set. -/
@@ -544,33 +479,6 @@ private theorem volume_halfDiffSymmAll_le {K : Set (EuclideanSpace ℝ (Fin d))}
     _ = _ := by
         rw [Measure.addHaar_closedBall volume _ (by linarith), finrank_euclideanSpace_fin]
 
-private theorem closedConvexHull_subset_closedBall {n : ℕ}
-    {s : Set (EuclideanSpace ℝ (Fin n))} {D : ℝ} (hs : ∀ x ∈ s, ∀ y ∈ s, dist x y ≤ D)
-    {c : EuclideanSpace ℝ (Fin n)} (hc : c ∈ s) : closedConvexHull ℝ s ⊆ closedBall c D :=
-  closedConvexHull_min (fun x hx => hs x hx c hc) (convex_closedBall c D) isClosed_closedBall
-
-private theorem dist_le_of_mem_closedConvexHull {n : ℕ} {s : Set (EuclideanSpace ℝ (Fin n))}
-    {D : ℝ} (hs : ∀ x ∈ s, ∀ y ∈ s, dist x y ≤ D) :
-    ∀ x ∈ closedConvexHull ℝ s, ∀ y ∈ closedConvexHull ℝ s, dist x y ≤ D := by
-  intro x hx y hy
-  have hsub : s ⊆ closedBall x D := by
-    intro z hz
-    have h := closedConvexHull_subset_closedBall hs hz hx
-    simpa only [mem_closedBall, dist_comm] using h
-  have hhull := closedConvexHull_min hsub (convex_closedBall x D) isClosed_closedBall
-  simpa only [mem_closedBall, dist_comm] using hhull hy
-
-private theorem isCompact_closedConvexHull_of_dist_le {n : ℕ}
-    {s : Set (EuclideanSpace ℝ (Fin n))} {D : ℝ} (hs : ∀ x ∈ s, ∀ y ∈ s, dist x y ≤ D) :
-    IsCompact (closedConvexHull ℝ s) := by
-  rcases s.eq_empty_or_nonempty with rfl | ⟨c, hc⟩
-  · have hsub : closedConvexHull ℝ (∅ : Set (EuclideanSpace ℝ (Fin n))) ⊆ ∅ :=
-      closedConvexHull_min (by simp) convex_empty isClosed_empty
-    rw [Set.subset_empty_iff.mp hsub]
-    exact isCompact_empty
-  · exact (isCompact_closedBall c D).of_isClosed_subset isClosed_closedConvexHull
-      (closedConvexHull_subset_closedBall hs hc)
-
 /-- **Isodiametric inequality for a distance bound.** If all points of a set `s ⊆ ℝᵈ` are
 pairwise at distance at most `D`, then the (outer) volume of `s` is at most
 `ENNReal.ofReal ((D / 2) ^ d)` times the volume of the unit ball. If `D < 0`, then `s` is empty
@@ -582,20 +490,19 @@ theorem volume_le_of_dist_le (s : Set (EuclideanSpace ℝ (Fin d))) {D : ℝ}
   rcases s.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
   · simp
   have hD : 0 ≤ D := by simpa using hs x hx x hx
+  have hb : Bornology.IsBounded s := Metric.isBounded_iff.mpr ⟨D, fun x hx y hy => hs x hx y hy⟩
+  have hc : IsCompact (closedConvexHull ℝ s) := by
+    rw [closedConvexHull_eq_closure_convexHull]
+    exact (isBounded_convexHull.mpr hb).isCompact_closure
+  have hdist : ∀ x ∈ closedConvexHull ℝ s, ∀ y ∈ closedConvexHull ℝ s, dist x y ≤ D := by
+    intro x hx y hy
+    refine (Metric.dist_le_diam_of_mem hc.isBounded hx hy).trans ?_
+    rw [closedConvexHull_eq_closure_convexHull, Metric.diam_closure, convexHull_diam]
+    exact Metric.diam_le_of_forall_dist_le hD hs
   calc volume s ≤ volume (closedConvexHull ℝ s) := measure_mono subset_closedConvexHull
     _ = volume (halfDiffSymmAll (closedConvexHull ℝ s)) :=
-        (volume_halfDiffSymmAll (isCompact_closedConvexHull_of_dist_le hs)
-          convex_closedConvexHull).symm
-    _ ≤ _ := volume_halfDiffSymmAll_le hD (dist_le_of_mem_closedConvexHull hs)
-
-private theorem ball_zero_one_eq_univ_of_fin_zero :
-    ball (0 : EuclideanSpace ℝ (Fin 0)) 1 = Set.univ := by
-  ext p
-  have hp : p = 0 := by
-    ext i
-    exact Fin.elim0 i
-  subst p
-  simp
+        (volume_halfDiffSymmAll hc convex_closedConvexHull).symm
+    _ ≤ _ := volume_halfDiffSymmAll_le hD hdist
 
 /-- **Isodiametric inequality.** For every set `s ⊆ ℝᵈ`, with no measurability or boundedness
 assumption, the (outer) volume of `s` is at most `ω_d / 2 ^ d · (diam s) ^ d`, where `ω_d` is the
@@ -607,7 +514,8 @@ theorem isodiametric_inequality (s : Set (EuclideanSpace ℝ (Fin d))) :
       volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) / 2 ^ d * ediam s ^ d := by
   cases d with
   | zero =>
-    rw [pow_zero, pow_zero, div_one, mul_one, ball_zero_one_eq_univ_of_fin_zero]
+    rw [pow_zero, pow_zero, div_one, mul_one,
+      Subsingleton.eq_univ_of_nonempty (Metric.nonempty_ball.mpr one_pos)]
     exact measure_mono (Set.subset_univ s)
   | succ n =>
     by_cases hinf : ediam s = ⊤
