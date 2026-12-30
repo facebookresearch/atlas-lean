@@ -129,6 +129,17 @@ theorem powerloopNatLoop_result_le (fuel n : Nat) (state : PowerloopNatState) :
           have hstep := powerloopNatStep_result n state hstopped
           omega
 
+private theorem powerloopNatLoop_stops_of_gap (fuel n : Nat) (state : PowerloopNatState)
+    (hstopped : state.stopped = false) (hbounds : PowerloopNatBounds n state)
+    (hgap : 2 * n ≤ 2 ^ fuel * (state.b - state.a)) :
+    (powerloopNatLoop fuel n state).stopped = true := by
+  cases hout : (powerloopNatLoop fuel n state).stopped with
+  | true => rfl
+  | false =>
+      obtain ⟨⟨_, _, hbn⟩, _, houtGap⟩ :=
+        powerloopNatLoop_unstopped_gap fuel n state hstopped hbounds hout
+      omega
+
 /-- Sixty iterations suffice for doubled midpoints whose initial gap is at least two. -/
 theorem powerloopNatLoop_stops_by_sixty (n : Nat) (state : PowerloopNatState)
     (hstopped : state.stopped = false)
@@ -136,17 +147,9 @@ theorem powerloopNatLoop_stops_by_sixty (n : Nat) (state : PowerloopNatState)
     (hgap : 2 ≤ state.b - state.a)
     (hnmax : n ≤ PY_LIST_MAX) :
     (powerloopNatLoop 60 n state).stopped = true := by
-  by_contra hnot
-  have houtFalse : (powerloopNatLoop 60 n state).stopped = false := by
-    cases h : (powerloopNatLoop 60 n state).stopped <;> simp_all
-  have hrun := powerloopNatLoop_unstopped_gap 60 n state hstopped hbounds houtFalse
-  rcases hrun with ⟨houtBounds, _, houtGap⟩
-  rcases houtBounds with ⟨_, houtAB, houtBN⟩
+  apply powerloopNatLoop_stops_of_gap 60 n state hstopped hbounds
   rw [pyListMax_eq] at hnmax
-  norm_num at houtGap hnmax
-  have hgapUpper :
-      (powerloopNatLoop 60 n state).b - (powerloopNatLoop 60 n state).a < 2 * n := by
-    omega
+  norm_num at hnmax ⊢
   omega
 
 private theorem pySSize_nonnegative_of_double_lt (x : PySSize)
@@ -343,62 +346,37 @@ theorem powerloopNatQuotientInvariant_step (a b n : Nat) (state : PowerloopNatSt
     (hbounds : PowerloopNatBounds n state)
     (hinvariant : PowerloopNatQuotientInvariant a b n state) :
     PowerloopNatQuotientInvariant a b n (powerloopNatStep n state) := by
-  rcases hbounds with ⟨hn, hab, hbn⟩
-  simp only [PowerloopNatQuotientInvariant, hstopped, Bool.false_eq_true, if_false] at hinvariant
+  rcases hbounds with ⟨hn, hab, _⟩
+  simp only [PowerloopNatQuotientInvariant, hstopped, Bool.false_eq_true, ite_false] at hinvariant
   rcases hinvariant with ⟨k, hresult, haState, hbState, hprior⟩
-  by_cases hna : n ≤ state.a
-  · have hnb : n ≤ state.b := le_trans hna hab.le
-    have haBit : powerloopQuotientBit a n k = 1 := by
-      rw [powerloopQuotientBit_eq_one_iff a n k hn]
-      rwa [← haState]
-    have hbBit : powerloopQuotientBit b n k = 1 := by
-      rw [powerloopQuotientBit_eq_one_iff b n k hn]
-      rwa [← hbState]
-    have haNext := powerloopResidue_succ_of_ge a n k hn (by rwa [← haState])
-    have hbNext := powerloopResidue_succ_of_ge b n k hn (by rwa [← hbState])
-    simp only [powerloopNatStep, hstopped, Bool.false_eq_true, if_false, hna, if_true]
-    simp only [PowerloopNatQuotientInvariant, Bool.false_eq_true, if_false]
-    refine ⟨k + 1, by omega, ?_, ?_, ?_⟩
-    · simpa [haState] using haNext.symm
-    · simpa [hbState] using hbNext.symm
-    · intro j hj
-      by_cases hjk : j < k
-      · exact hprior j hjk
-      · have hjEq : j = k := by omega
-        subst j
-        rw [haBit, hbBit]
-  · by_cases hnb : n ≤ state.b
-    · have haBit : powerloopQuotientBit a n k = 0 := by
-        rw [powerloopQuotientBit_eq_zero_iff a n k hn]
-        rw [← haState]
-        omega
-      have hbBit : powerloopQuotientBit b n k = 1 := by
-        rw [powerloopQuotientBit_eq_one_iff b n k hn]
-        rwa [← hbState]
-      simp only [powerloopNatStep, hstopped, Bool.false_eq_true, if_false, hna, hnb,
-        if_true, PowerloopNatQuotientInvariant]
-      exact ⟨k, by omega, haBit, hbBit, hprior⟩
-    · have haBit : powerloopQuotientBit a n k = 0 := by
-        rw [powerloopQuotientBit_eq_zero_iff a n k hn]
-        rw [← haState]
-        omega
-      have hbBit : powerloopQuotientBit b n k = 0 := by
-        rw [powerloopQuotientBit_eq_zero_iff b n k hn]
-        rw [← hbState]
-        omega
-      have haNext := powerloopResidue_succ_of_lt a n k (by rw [← haState]; omega)
-      have hbNext := powerloopResidue_succ_of_lt b n k (by rw [← hbState]; omega)
-      simp only [powerloopNatStep, hstopped, Bool.false_eq_true, if_false, hna, hnb]
-      simp only [PowerloopNatQuotientInvariant, Bool.false_eq_true, if_false]
-      refine ⟨k + 1, by omega, ?_, ?_, ?_⟩
-      · simpa [haState] using haNext.symm
-      · simpa [hbState] using hbNext.symm
-      · intro j hj
-        by_cases hjk : j < k
-        · exact hprior j hjk
-        · have hjEq : j = k := by omega
-          subst j
-          rw [haBit, hbBit]
+  have hcontinue {x y : Nat} (hx : powerloopResidue a n (k + 1) = x)
+      (hy : powerloopResidue b n (k + 1) = y)
+      (hbit : powerloopQuotientBit a n k = powerloopQuotientBit b n k) :
+      PowerloopNatQuotientInvariant a b n
+        { result := state.result + 1, a := x, b := y, stopped := false } := by
+    refine ⟨k + 1, congrArg Nat.succ hresult, hx.symm, hy.symm, ?_⟩
+    intro j hj
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hjk | rfl
+    · exact hprior j hjk
+    · exact hbit
+  rw [haState, hbState] at hab
+  simp only [powerloopNatStep, hstopped, Bool.false_eq_true, ite_false, haState, hbState]
+  by_cases hna : n ≤ powerloopResidue a n k
+  · have hnb := hna.trans hab.le
+    have haBit := (powerloopQuotientBit_eq_one_iff a n k hn).mpr hna
+    have hbBit := (powerloopQuotientBit_eq_one_iff b n k hn).mpr hnb
+    simp only [hna, ite_true, Bool.false_eq_true, ite_false]
+    exact hcontinue (powerloopResidue_succ_of_ge a n k hn hna)
+      (powerloopResidue_succ_of_ge b n k hn hnb) (haBit.trans hbBit.symm)
+  · have haBit := (powerloopQuotientBit_eq_zero_iff a n k hn).mpr (lt_of_not_ge hna)
+    by_cases hnb : n ≤ powerloopResidue b n k
+    · have hbBit := (powerloopQuotientBit_eq_one_iff b n k hn).mpr hnb
+      simp only [hna, hnb, ite_false, ite_true, PowerloopNatQuotientInvariant]
+      exact ⟨k, congrArg Nat.succ hresult, haBit, hbBit, hprior⟩
+    · have hbBit := (powerloopQuotientBit_eq_zero_iff b n k hn).mpr (lt_of_not_ge hnb)
+      simp only [hna, hnb, ite_false, Bool.false_eq_true]
+      exact hcontinue (powerloopResidue_succ_of_lt a n k (lt_of_not_ge hna))
+        (powerloopResidue_succ_of_lt b n k (lt_of_not_ge hnb)) (haBit.trans hbBit.symm)
 
 /-- Iteration preserves the quotient-bit invariant as long as the interval invariant is supplied. -/
 theorem powerloopNatQuotientInvariant_loop (fuel a b n : Nat)
@@ -436,6 +414,23 @@ theorem powerloopNatLoop_add (first second n : Nat) (state : PowerloopNatState) 
           simp only [Nat.succ_add, powerloopNatLoop, hstopped, Bool.false_eq_true, if_false]
           exact ih (powerloopNatStep n state)
 
+private theorem powerloopNatResult_of_stopped (a b n fuel : Nat)
+    (hn : 0 < n) (hab : a < b) (hbn : b < 2 * n) (hfuel : fuel ≤ 64) :
+    let initial : PowerloopNatState := { result := 0, a := a, b := b, stopped := false }
+    (powerloopNatLoop fuel n initial).stopped = true →
+    let out := powerloopNatLoop 64 n initial
+    out.stopped = true ∧
+      ∃ k < fuel, out.result = k + 1 ∧ IsFirstDifferingQuotientBit a b n k := by
+  intro initial hstop
+  rw [← Nat.add_sub_of_le hfuel, powerloopNatLoop_add, powerloopNatLoop_of_stopped _ _ _ hstop]
+  have hinv := powerloopNatQuotientInvariant_loop fuel a b n initial rfl ⟨hn, hab, hbn⟩
+    (powerloopNatQuotientInvariant_init a b n (hab.trans hbn) hbn)
+  rw [PowerloopNatQuotientInvariant, ite_eq_left hstop] at hinv
+  obtain ⟨k, hresult, hfirst⟩ := hinv
+  have hle := powerloopNatLoop_result_le fuel n initial
+  rw [hresult] at hle
+  exact ⟨hstop, k, by simpa [initial] using hle, hresult, hfirst⟩
+
 /-- The arbitrary-precision recurrence for exact run midpoints stops within 60 steps and returns
 one plus the first zero-based quotient-bit position where they differ. -/
 theorem powerloopNatResult_of_gap_two (a b n : Nat)
@@ -449,33 +444,8 @@ theorem powerloopNatResult_of_gap_two (a b n : Nat)
     let out := powerloopNatLoop 64 n initial
     out.stopped = true ∧
       ∃ k < 60, out.result = k + 1 ∧ IsFirstDifferingQuotientBit a b n k := by
-  let initial : PowerloopNatState :=
-    { result := 0, a := a, b := b, stopped := false }
-  have hbounds : PowerloopNatBounds n initial := ⟨hn, hab, hbn⟩
-  have hstop60 := powerloopNatLoop_stops_by_sixty n initial rfl hbounds hgap hnmax
-  have houtEq : powerloopNatLoop 64 n initial = powerloopNatLoop 60 n initial := by
-    calc
-      powerloopNatLoop 64 n initial = powerloopNatLoop (60 + 4) n initial := by norm_num
-      _ = powerloopNatLoop 4 n (powerloopNatLoop 60 n initial) :=
-        powerloopNatLoop_add 60 4 n initial
-      _ = powerloopNatLoop 60 n initial :=
-        powerloopNatLoop_of_stopped 4 n _ hstop60
-  have hstop64 : (powerloopNatLoop 64 n initial).stopped = true := by
-    rw [houtEq]
-    exact hstop60
-  have hinitialInvariant : PowerloopNatQuotientInvariant a b n initial := by
-    exact powerloopNatQuotientInvariant_init a b n (by omega) hbn
-  have houtInvariant := powerloopNatQuotientInvariant_loop 64 a b n initial
-    rfl hbounds hinitialInvariant
-  have hexists : ∃ k,
-      (powerloopNatLoop 64 n initial).result = k + 1 ∧
-        IsFirstDifferingQuotientBit a b n k := by
-    simpa [PowerloopNatQuotientInvariant, hstop64] using houtInvariant
-  rcases hexists with ⟨k, hresult, hfirst⟩
-  have hresultLe60 : (powerloopNatLoop 64 n initial).result ≤ 60 := by
-    rw [houtEq]
-    simpa [initial] using powerloopNatLoop_result_le 60 n initial
-  exact ⟨hstop64, k, by omega, hresult, hfirst⟩
+  apply powerloopNatResult_of_stopped a b n 60 hn hab hbn (by decide)
+  exact powerloopNatLoop_stops_by_sixty n _ rfl ⟨hn, hab, hbn⟩ hgap hnmax
 
 /-- Arbitrary points `a < b < 2*n` stop within the 64-step bound and return one plus their first
 differing quotient-bit position. -/
@@ -489,49 +459,11 @@ theorem powerloopNatResult (a b n : Nat)
     let out := powerloopNatLoop 64 n initial
     out.stopped = true ∧
       ∃ k < 61, out.result = k + 1 ∧ IsFirstDifferingQuotientBit a b n k := by
-  let initial : PowerloopNatState :=
-    { result := 0, a := a, b := b, stopped := false }
-  have hbounds : PowerloopNatBounds n initial := ⟨hn, hab, hbn⟩
-  have hstop61 : (powerloopNatLoop 61 n initial).stopped = true := by
-    by_contra hnot
-    have houtFalse : (powerloopNatLoop 61 n initial).stopped = false := by
-      cases h : (powerloopNatLoop 61 n initial).stopped <;> simp_all
-    have hrun := powerloopNatLoop_unstopped_gap 61 n initial rfl hbounds houtFalse
-    rcases hrun with ⟨houtBounds, _, houtGap⟩
-    rcases houtBounds with ⟨_, houtAB, houtBN⟩
-    rw [pyListMax_eq] at hnmax
-    norm_num at houtGap hnmax
-    have hgapInitial : 1 ≤ initial.b - initial.a := by
-      simp [initial]
-      omega
-    have hgapUpper :
-        (powerloopNatLoop 61 n initial).b - (powerloopNatLoop 61 n initial).a <
-          2 * n := by
-      omega
-    omega
-  have houtEq : powerloopNatLoop 64 n initial = powerloopNatLoop 61 n initial := by
-    calc
-      powerloopNatLoop 64 n initial = powerloopNatLoop (61 + 3) n initial := by norm_num
-      _ = powerloopNatLoop 3 n (powerloopNatLoop 61 n initial) :=
-        powerloopNatLoop_add 61 3 n initial
-      _ = powerloopNatLoop 61 n initial :=
-        powerloopNatLoop_of_stopped 3 n _ hstop61
-  have hstop64 : (powerloopNatLoop 64 n initial).stopped = true := by
-    rw [houtEq]
-    exact hstop61
-  have hinitialInvariant : PowerloopNatQuotientInvariant a b n initial :=
-    powerloopNatQuotientInvariant_init a b n (by omega) hbn
-  have houtInvariant := powerloopNatQuotientInvariant_loop 64 a b n initial
-    rfl hbounds hinitialInvariant
-  have hexists : ∃ k,
-      (powerloopNatLoop 64 n initial).result = k + 1 ∧
-        IsFirstDifferingQuotientBit a b n k := by
-    simpa [PowerloopNatQuotientInvariant, hstop64] using houtInvariant
-  rcases hexists with ⟨k, hresult, hfirst⟩
-  have hresultLe61 : (powerloopNatLoop 64 n initial).result ≤ 61 := by
-    rw [houtEq]
-    simpa [initial] using powerloopNatLoop_result_le 61 n initial
-  exact ⟨hstop64, k, by omega, hresult, hfirst⟩
+  apply powerloopNatResult_of_stopped a b n 61 hn hab hbn (by decide)
+  apply powerloopNatLoop_stops_of_gap 61 n _ rfl ⟨hn, hab, hbn⟩
+  rw [pyListMax_eq] at hnmax
+  norm_num at hnmax ⊢
+  omega
 
 /-- The complete 64-bit transcription terminates and has the mathematical quotient-bit result. -/
 theorem powerloopResult (s1 n1 n2 n : PySSize)
