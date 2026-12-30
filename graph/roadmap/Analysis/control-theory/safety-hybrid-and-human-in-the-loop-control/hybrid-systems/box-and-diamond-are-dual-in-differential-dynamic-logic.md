@@ -8,10 +8,6 @@ exactly the same states.
 $\langle \alpha \rangle P$ holds at $s$ iff some $\alpha$-successor of $s$ satisfies $P$, iff not every $\alpha$-successor satisfies $\neg P$, iff
 $[\alpha] \neg P$ fails at $s$.
 
-## Depends on
-
-- [Hybrid programs and differential dynamic logic semantics](hybrid-programs-and-differential-dynamic-logic-semantics.md)
-
 ## Sources
 
 - A. Platzer, *Logical Foundations of Cyber-Physical Systems*, Springer, 2018. Background reference.
