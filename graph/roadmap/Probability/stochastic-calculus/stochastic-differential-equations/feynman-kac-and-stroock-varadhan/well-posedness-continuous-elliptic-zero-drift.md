@@ -9,7 +9,7 @@ Fix $d \ge 1$ and use the notation of the [Stroock–Varadhan martingale problem
 ## Proof depends on
 
 - [Existence for the Stroock–Varadhan martingale problem with bounded continuous coefficients](existence-for-continuous-coefficients-by-approximation.md)
-- [Uniqueness for diffusion matrices uniformly close to a constant positive definite matrix](uniqueness-near-a-constant-diffusion-matrix.md)
+- [Uniqueness for diffusion matrices uniformly close to a constant positive definite matrix](uniqueness-of-the-law-for-nearly-constant-diffusions.md)
 - [Regular conditional laws of a martingale-problem solution at a stopping time](../../../markov-chains/martingale-problems/regular-conditional-laws-of-a-martingale-problem.md)
 
 ## Expansion
@@ -17,7 +17,7 @@ Fix $d \ge 1$ and use the notation of the [Stroock–Varadhan martingale problem
 This node is still high-level. Existence is the [approximation theorem](existence-for-continuous-coefficients-by-approximation.md) with $b = 0$. A good expansion of uniqueness adds planned pages for:
 
 - **Localization.** If two coefficient pairs agree on an open set $U$ of space-time, and uniqueness holds for one of them from every starting point, then any two solutions of the other started in $U$ agree on $\mathcal B_\tau$, where $\tau$ is the exit time from $U$ (uniqueness is determined locally).
-- **Local perturbation.** Fix $T$ and $\ell$. By uniform continuity of $a$ on $[0, T] \times \{|y| \le \ell\}$ and the bounds $\lambda I \le a \le \Lambda I$, every point $(t_0, y_0)$ there has a space-time neighbourhood on which $a$ is within the perturbation range $\varepsilon(d, \lambda, \Lambda)$ of $C = a(t_0, y_0)$; outside it, $a$ can be replaced by a coefficient within $\varepsilon$ of $C$ everywhere, for which [uniqueness near a constant matrix](uniqueness-near-a-constant-diffusion-matrix.md) holds.
+- **Local perturbation.** Fix $T$ and $\ell$. By uniform continuity of $a$ on $[0, T] \times \{|y| \le \ell\}$ and the bounds $\lambda I \le a \le \Lambda I$, every point $(t_0, y_0)$ there has a space-time neighbourhood on which $a$ is within the perturbation range $\varepsilon(d, \lambda, \Lambda)$ of $C = a(t_0, y_0)$; outside it, $a$ can be replaced by a coefficient within $\varepsilon$ of $C$ everywhere, for which [uniqueness near a constant matrix](uniqueness-of-the-law-for-nearly-constant-diffusions.md) holds.
 - **Pasting.** Two solutions from $(s, x)$ agree on $\mathcal B_{\tau_1}$ at the first exit time $\tau_1$ from such a neighbourhood; their [regular conditional laws](../../../markov-chains/martingale-problems/regular-conditional-laws-of-a-martingale-problem.md) given $\mathcal B_{\tau_1}$ solve the martingale problem from $(\tau_1, X_{\tau_1})$, so they agree up to the next exit time $\tau_2$, and by induction on $\mathcal B_{\tau_n}$ for every $n$; this gives agreement up to the exit time from $[0, T] \times \{|y| \le \ell\}$, and then on all of $\mathcal B_\infty$ by letting $T, \ell \to \infty$.
 
 ## Remarks
