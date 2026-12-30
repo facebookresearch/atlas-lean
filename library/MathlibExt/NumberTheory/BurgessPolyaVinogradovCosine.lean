@@ -84,7 +84,11 @@ private theorem shift_term {p : ℕ} (hp : p.Prime) {α y : ℝ} (hα : 0 < α)
   field_simp
   linarith
 
-private theorem sum_shift {α : ℝ} (hα : 0 < α) (F : ℕ → ℝ) (hF : ∀ n, 0 ≤ F n)
+namespace PrimeCosineSum.Internal
+
+-- Shared with `MathlibExt.NumberTheory.BurgessPolyaVinogradovCosineDoubleLog`: the change of
+-- weights when the prime sum is smoothed at real part `1 + α / 2`.
+public theorem sum_shift {α : ℝ} (hα : 0 < α) (F : ℕ → ℝ) (hF : ∀ n, 0 ≤ F n)
     (hF' : ∀ n, F n ≤ 1.34) {M : ℝ} (hm : HasSum (fun n => weight (α / 2) n * F n) M) :
     ∑ p ∈ (Iic ⌊exp (1 / α)⌋₊).filter Nat.Prime, F p / p ≤
       M + 1.34 * (1 + α * 1.39) / 2 := by
@@ -107,7 +111,8 @@ private theorem sum_shift {α : ℝ} (hα : 0 < α) (F : ℕ → ℝ) (hF : ∀ 
   apply (mul_le_mul_of_nonneg_left hh (by positivity : 0 ≤ 1.34 * (α / 2))).trans
   exact le_of_eq (by field_simp)
 
-private theorem smooth_main {α A : ℝ} (hα : 0 < α) (hA : α ≤ A) (hA' : A ≤ 1) :
+-- Shared with the same module: the bound for `log ‖ζ(1 + α / 2)‖`.
+public theorem smooth_main {α A : ℝ} (hα : 0 < α) (hA : α ≤ A) (hA' : A ≤ 1) :
     log ‖riemannZeta (↑(1 + α / 2 : ℝ))‖ ≤ log (1 / α) + log (2 + 3 * A) := by
   have hz := norm_pos_iff.mpr (riemannZeta_ne_zero_of_one_lt_re
     (s := ↑(1 + α / 2 : ℝ)) (by rw [Complex.ofReal_re]; linarith))
@@ -117,6 +122,10 @@ private theorem smooth_main {α A : ℝ} (hα : 0 < α) (hA : α ≤ A) (hA' : A
   refine (real_upper (by positivity : 0 < α / 2) (by linarith)).trans ?_
   field_simp
   linarith
+
+end PrimeCosineSum.Internal
+
+open PrimeCosineSum.Internal
 
 private theorem crude {k α : ℝ} (hk : 0.32 ≤ k) (hk' : k ≤ 0.34)
     (ha : 0.02 ≤ α) (ha' : α ≤ 1) (t : ℝ) :
