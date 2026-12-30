@@ -103,33 +103,20 @@ private theorem mass_eq_one (S : Finset ℕ) (L : ℕ) (hL : 0 < L)
   have h2 : c < 2 := by exact_mod_cast hlt
   rw [show c = 1 by omega, Nat.cast_one]
 
+private theorem abs_pi_mul_le_half_pi {t : ℝ} (ht : |t| ≤ 1 / 2) :
+    |Real.pi * t| ≤ Real.pi / 2 := by
+  rw [abs_mul, abs_of_pos Real.pi_pos]
+  simpa only [mul_one_div] using mul_le_mul_of_nonneg_left ht Real.pi_pos.le
+
+private theorem cos_pi_mul_nonneg {t : ℝ} (ht : |t| ≤ 1 / 2) : 0 ≤ Real.cos (Real.pi * t) :=
+  Real.cos_nonneg_of_mem_Icc (Set.mem_Icc.mpr (abs_le.mp (abs_pi_mul_le_half_pi ht)))
+
 /-- `cos (π t) ≤ 1 - 2 t ^ 2` for `|t| ≤ 1 / 2`. -/
 private theorem cos_pi_mul_le (t : ℝ) (ht : |t| ≤ 1 / 2) :
     Real.cos (Real.pi * t) ≤ 1 - 2 * t ^ 2 := by
-  have h1 : Real.cos (Real.pi * t) = Real.cos (Real.pi * |t|) := by
-    rcases abs_cases t with ⟨h, _⟩ | ⟨h, _⟩
-    · rw [h]
-    · rw [h, mul_neg, Real.cos_neg]
-  rw [h1]
-  set u := Real.pi * |t| / 2 with hudef
-  have hpi := Real.pi_pos
-  have hu0 : 0 ≤ u := by positivity
-  have hu1 : u ≤ Real.pi / 2 := by
-    rw [hudef]
-    have := abs_nonneg t
-    nlinarith
-  have hsin : |t| ≤ Real.sin u := by
-    have := Real.mul_le_sin hu0 hu1
-    calc |t| = 2 / Real.pi * u := by rw [hudef]; field_simp
-      _ ≤ _ := this
-  have hcos : Real.cos (Real.pi * |t|) = 1 - 2 * Real.sin u ^ 2 := by
-    rw [show Real.pi * |t| = 2 * u by rw [hudef]; ring, Real.cos_two_mul, Real.cos_sq']
-    ring
-  rw [hcos]
-  have : t ^ 2 ≤ Real.sin u ^ 2 := by
-    rw [← sq_abs t]
-    exact pow_le_pow_left₀ (abs_nonneg t) hsin 2
-  linarith
+  have h := (abs_pi_mul_le_half_pi ht).trans (half_le_self Real.pi_pos.le)
+  refine (Real.cos_le_one_sub_mul_cos_sq h).trans_eq ?_
+  rw [mul_pow, ← mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ Real.pi_pos.ne')]
 
 /-- `1 + exp (2πix) = 2 cos (πx) exp (πix)`. -/
 private theorem one_add_exp_eq (x : ℝ) :
@@ -159,19 +146,9 @@ private theorem norm_one_add_exp_le (x : ℝ) :
     rw [one_add_exp_eq t, mul_comm, Complex.ofReal_mul]
   rw [hfac, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, ← Complex.ofReal_cos, norm_mul,
     Complex.norm_real, Real.norm_eq_abs]
-  have hpi := Real.pi_pos
-  have hc0 : 0 ≤ Real.cos (Real.pi * t) := by
-    apply Real.cos_nonneg_of_neg_pi_div_two_le_of_le
-    · have := neg_abs_le t
-      nlinarith
-    · have := le_abs_self t
-      nlinarith
-  rw [abs_of_nonneg hc0]
-  have h2 : ‖(2 : ℂ)‖ = 2 := by simp
-  rw [h2]
-  have := cos_pi_mul_le t ht
-  have := Real.add_one_le_exp (-2 * t ^ 2)
-  nlinarith
+  rw [abs_of_nonneg (cos_pi_mul_nonneg ht), show ‖(2 : ℂ)‖ = 2 by simp]
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
+  exact (cos_pi_mul_le t ht).trans (by linarith [Real.add_one_le_exp (-2 * t ^ 2)])
 
 /-- With `ζ = exp (2πi / L)`, `L > 0` and `n` a positive divisor of `L`,
 `ζ ^ (h * (L / n)) = exp (2πi h / n)`. -/
@@ -270,17 +247,13 @@ private theorem central_nonneg (B : Finset ℕ) (L h K : ℕ) (k : ℤ) (hL : 0 
     (hK : ∀ n ∈ B, 2 * K ≤ n) (hθ : 8 * ((K : ℝ) * |mass B / 2 - 1|) ≤ 1) :
     0 ≤ (∏ n ∈ B, (1 + Complex.exp (2 * Real.pi * Complex.I / L) ^ (h * (L / n)))).re := by
   rw [central_term_eq B L h k hL hB hk, re_two_pow_mul_exp]
-  have hpi := Real.pi_pos
-  have hcos (x : ℝ) (hx : |x| ≤ 1 / 2) : 0 ≤ Real.cos (Real.pi * x) := by
-    apply Real.cos_nonneg_of_neg_pi_div_two_le_of_le
-    · nlinarith [(abs_le.mp hx).1]
-    · nlinarith [(abs_le.mp hx).2]
-  refine mul_nonneg (mul_nonneg (by positivity) (Finset.prod_nonneg fun n hn => hcos _ ?_)) ?_
+  refine mul_nonneg (mul_nonneg (by positivity)
+    (Finset.prod_nonneg fun n hn => cos_pi_mul_nonneg ?_)) ?_
   · have hn0 : (0 : ℝ) < n := by exact_mod_cast (hB n hn).1
     rw [abs_div, abs_of_pos hn0, div_le_iff₀ hn0]
     linarith [show 2 * (K : ℝ) ≤ n by exact_mod_cast hK n hn]
   · rw [mul_comm 2 Real.pi, mul_assoc]
-    apply hcos
+    apply cos_pi_mul_nonneg
     rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     nlinarith [mul_le_mul_of_nonneg_right hkK (abs_nonneg (mass B / 2 - 1))]
 
@@ -424,29 +397,16 @@ private theorem energy_of_misses (B M : Finset ℕ) (R K h : ℕ) (hM : M ⊆ B)
   obtain ⟨hn0, hnR, hmiss⟩ := hB n hn
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn0
   have hnR' : (n : ℝ) ≤ R := by exact_mod_cast hnR
-  let r := round ((h : ℝ) / n)
-  have hr : 0 ≤ r := by
-    by_contra! hneg
-    have hr' : (r : ℝ) ≤ -1 := by exact_mod_cast (show r ≤ -1 by omega)
-    have hdist : |(h : ℝ) / n - r| ≤ 1 / 2 := abs_sub_round _
-    linarith [(abs_le.mp hdist).2, show 0 ≤ (h : ℝ) / n by positivity]
-  have hdist : (K : ℝ) / R ≤ |(h : ℝ) / n - r| := by
-    apply le_trans (div_le_div_of_nonneg_left (Nat.cast_nonneg K) hn' hnR')
-    rw [show (h : ℝ) / n - r = (h - (r : ℝ) * n) / n by field_simp,
-      abs_div, abs_of_pos hn', div_le_div_iff_of_pos_right hn']
-    by_contra! hlt
-    apply hmiss
-    refine ⟨r.toNat * n, ?_, ?_, dvd_mul_left _ _⟩ <;>
-      have hrn : (r.toNat : ℝ) = r := by exact_mod_cast Int.toNat_of_nonneg hr
-    · have h1 := (abs_lt.mp hlt).2
-      have : (h : ℝ) ≤ r.toNat * (n : ℝ) + K := by
-        rw [hrn]; linarith
-      exact_mod_cast this
-    · have h1 := (abs_lt.mp hlt).1
-      have : (r.toNat : ℝ) * n ≤ h + (K : ℝ) := by
-        rw [hrn]; linarith
-      exact_mod_cast this
-  simpa only [sq_abs] using pow_le_pow_left₀ (by positivity) hdist 2
+  have hdist : K ≤ min (h % n) (n - h % n) := by
+    have := Nat.mod_add_div h n
+    have := Nat.mod_lt h hn0
+    refine le_min (le_of_not_gt fun hlt => hmiss ?_) (le_of_not_gt fun hlt => hmiss ?_)
+    · exact ⟨n * (h / n), by omega, by omega, dvd_mul_right _ _⟩
+    · exact ⟨n * (h / n) + n, by omega, by omega, dvd_add (dvd_mul_right _ _) dvd_rfl⟩
+  rw [← sq_abs ((h : ℝ) / n - _), abs_sub_round_div_natCast_eq]
+  apply pow_le_pow_left₀ (by positivity)
+  exact (div_le_div_of_nonneg_left (Nat.cast_nonneg K) hn' hnR').trans
+    (div_le_div_of_nonneg_right (Nat.cast_le.mpr hdist) hn'.le)
 
 private def fibre (F : ℕ → Finset ℕ) (S : Finset ℕ) (q : ℕ) := S.filter fun n => q ∈ F n
 
@@ -680,8 +640,12 @@ private theorem mass_le_log (S : Finset ℕ) (x : ℝ) (hx : 1 ≤ x)
   simp only [one_div]
   exact le_trans (Finset.sum_le_sum_of_subset_of_nonneg hs (fun _ _ _ => by positivity)) h
 
+private theorem mass_Icc_le_log {N : ℕ} (hN : 0 < N) : mass (Finset.Icc 1 N) ≤ 1 + Real.log N :=
+  mass_le_log _ _ (by exact_mod_cast hN) fun _ hn =>
+    ⟨(Finset.mem_Icc.mp hn).1, Nat.cast_le.mpr (Finset.mem_Icc.mp hn).2⟩
+
 private theorem divisor_pos {d n : ℕ} (h : d ∈ n.divisors) : 0 < d :=
-  Nat.pos_of_dvd_of_pos (Nat.mem_divisors.mp h).1 (Nat.pos_of_ne_zero (Nat.mem_divisors.mp h).2)
+  Nat.pos_of_mem_divisors h
 
 private theorem divisor_pairs_le (S U V : Finset ℕ) (f : ℕ → ℕ → ℝ)
     (hf : ∀ a b, 0 ≤ f a b)
@@ -702,6 +666,10 @@ private theorem divisor_pairs_le (S U V : Finset ℕ) (f : ℕ → ℕ → ℝ)
     obtain ⟨hn, ha⟩ := Finset.mem_sigma.mp hna
     exact Finset.mem_product.mpr (hp n hn a ha)
 
+private theorem mass_mul_mass (A B : Finset ℕ) :
+    mass A * mass B = ∑ p ∈ A ×ˢ B, (1 : ℝ) / ↑(p.1 * p.2) := by
+  simp only [mass, Finset.sum_mul_sum, Finset.sum_product, Nat.cast_mul, div_mul_div_comm, one_mul]
+
 private def smallDivs (j R : ℕ) := j.divisors.filter (· ≤ R)
 
 private theorem mass_product_le (j k R : ℕ) (hR : 0 < R) :
@@ -719,20 +687,10 @@ private theorem mass_product_le (j k R : ℕ) (hR : 0 < R) :
   have he (p : ℕ × ℕ) (hp : p ∈ S) : (e p).1 * (e p).2 = p.1 * p.2 := by
     change g p * (p.1 * (p.2 / g p)) = _
     rw [mul_left_comm, Nat.mul_div_cancel' (hg p hp).2.1]
-  have hm (U V : Finset ℕ) : mass U * mass V = ∑ p ∈ U ×ˢ V, (1 : ℝ) / ↑(p.1 * p.2) := by
-    unfold mass
-    rw [Finset.sum_product, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun b _ => ?_
-    push_cast; ring
-  let I := Finset.Icc 1 (R ^ 2)
-  have hi : mass I ≤ 1 + Real.log ((R : ℝ) ^ 2) := by
-    apply mass_le_log I _ (one_le_pow₀ (by exact_mod_cast hR))
-    intro n hn
-    exact ⟨(Finset.mem_Icc.mp hn).1, by exact_mod_cast (Finset.mem_Icc.mp hn).2⟩
+  have hi := mass_Icc_le_log (pow_pos hR 2)
+  rw [Nat.cast_pow] at hi
   refine le_trans ?_ (mul_le_mul_of_nonneg_left hi (mass_nonneg _))
-  rw [hm, hm]
+  rw [mass_mul_mass, mass_mul_mass]
   refine Finset.sum_le_sum_of_injOn e ?_ ?_ (fun p hp => by rw [he p hp])
     (fun _ _ _ => by positivity)
   · intro p hp q hq heq
@@ -1026,14 +984,8 @@ private theorem mass_multiply_le (A B S : Finset ℕ) (hA : ∀ a ∈ A, 0 < a)
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hx
     obtain ⟨ha, hb⟩ := Finset.mem_product.mp hp
     exact hS _ ha _ hb
-  unfold mass
-  rw [Finset.sum_mul]
-  simp_rw [Finset.mul_sum]
-  rw [← Finset.sum_product A B (fun p => (1 : ℝ) / p.1 * (1 / p.2))]
-  refine Finset.sum_le_sum_of_injOn f hi hs (fun p _ => ?_) (fun _ _ _ => by positivity)
-  unfold f
-  rw [Nat.cast_mul]
-  exact le_of_eq (by ring)
+  rw [mass_mul_mass]
+  exact Finset.sum_le_sum_of_injOn f hi hs (fun _ _ => le_rfl) (fun _ _ _ => by positivity)
 
 private theorem mass_dvd_ge_one (n : ℕ) (hn : 0 < n) : 1 ≤ mass n.divisors := by
   have h := Finset.single_le_sum (f := fun d : ℕ => (1 : ℝ) / d)
@@ -1178,29 +1130,20 @@ private theorem mass_roughSet (N : ℕ) (u : ℝ) (hu : 0 < u) (hN : 0 < N) :
     (fun r h => (hr r h).1) hcop (fun r h a ha => Finset.mem_Icc.mpr
       ⟨Nat.mul_pos (hr r h).1 (Finset.mem_Icc.mp ha).1,
         Nat.mul_le_mul (hr r h).2 (Finset.mem_Icc.mp ha).2⟩)
-  have hs := mass_le_log (Finset.Icc 1 (N * W)) ((N * W : ℕ) : ℝ)
-    (by exact_mod_cast Nat.mul_pos hN hw') (fun n hn =>
-      ⟨(Finset.mem_Icc.mp hn).1, by exact_mod_cast (Finset.mem_Icc.mp hn).2⟩)
+  have hs := mass_Icc_le_log (Nat.mul_pos hN hw')
   rw [Nat.cast_mul, Real.log_mul (by positivity) (by positivity)] at hs
   linarith [mul_le_mul_of_nonneg_left hw (mass_nonneg (roughSet N u))]
 
 private def products (A B : Finset ℕ) := (A ×ˢ B).image fun p => p.1 * p.2
 
 private theorem mass_products (A B : Finset ℕ) : mass (products A B) ≤ mass A * mass B := by
+  rw [mass_mul_mass]
   unfold products mass
-  refine le_trans (Finset.sum_image_le_of_nonneg (fun _ _ => by positivity)) ?_
-  rw [Finset.sum_product, Finset.sum_mul]
-  refine Finset.sum_le_sum fun a _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_le_sum fun b _ => ?_
-  push_cast; exact le_of_eq (by ring)
+  exact Finset.sum_image_le_of_nonneg (fun _ _ => by positivity)
 
 private theorem pp_subset (N n : ℕ) (hn : n ≤ N) : pp n ⊆ primePowersUpTo N := by
-  intro q hq
-  obtain ⟨hd, hp⟩ := Finset.mem_filter.mp hq
-  have hqn := Nat.mem_divisors.mp hd
-  exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨divisor_pos hd,
-    (Nat.le_of_dvd (Nat.pos_of_ne_zero hqn.2) hqn.1).trans hn⟩, hp⟩
+  exact Finset.filter_subset_filter IsPrimePow fun _ hd =>
+    Finset.mem_Icc.mpr ⟨divisor_pos hd, (Nat.divisor_le hd).trans hn⟩
 
 private theorem pp_mean (S : Finset ℕ) (N : ℕ) (hs : S ⊆ Finset.Icc 1 N) :
     ∑ n ∈ S, (pp n).card * ((1 : ℝ) / n) ≤ mass (primePowersUpTo N) * mass (Finset.Icc 1 N) := by
@@ -1231,11 +1174,8 @@ private theorem pp_mean (S : Finset ℕ) (N : ℕ) (hs : S ⊆ Finset.Icc 1 N) :
 private theorem smooth_log_le (n b : ℕ) (u : ℝ) (hn : 0 < n) (hb : b ∣ n)
     (hs : ∀ p : ℕ, p.Prime → p ∣ b → Real.log p ≤ u) (hu : 0 ≤ u) :
     Real.log b ≤ (pp n).card * u := by
-  have hsub : pp b ⊆ pp n := by
-    intro d hd
-    obtain ⟨hd', hp⟩ := Finset.mem_filter.mp hd
-    exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr
-      ⟨(Nat.mem_divisors.mp hd').1.trans hb, hn.ne'⟩, hp⟩
+  have hsub : pp b ⊆ pp n :=
+    Finset.filter_subset_filter IsPrimePow (Nat.divisors_subset_of_dvd hn.ne' hb)
   calc
     Real.log b = ∑ d ∈ pp b, Λ d := by
       rw [← ArithmeticFunction.vonMangoldt_sum, pp, Finset.sum_filter_of_ne
@@ -1321,8 +1261,7 @@ private theorem sift_mass (A : Finset ℕ) (N : ℕ) (t : ℝ) (hA : A ⊆ Finse
   let D := products Q (products R (initial (t ^ 24)))
   have ht0 : 0 < t := zero_lt_one.trans_le ht
   have hv : mass V ≤ 2 * t ^ 31 := by
-    have hi := mass_le_log (Finset.Icc 1 N) N (by exact_mod_cast hN)
-      (fun n hn => ⟨(Finset.mem_Icc.mp hn).1, by exact_mod_cast (Finset.mem_Icc.mp hn).2⟩)
+    have hi := mass_Icc_le_log hN
     rw [htN] at hi
     apply le_of_mul_le_mul_left _ (show 0 < t ^ 2 by positivity)
     calc
@@ -1705,8 +1644,7 @@ private theorem concentrated_window_exists : ∀ δ : ℝ, 0 < δ → ∃ N₀ :
     intro q hq
     obtain ⟨n, hn, hqn⟩ := Finset.mem_biUnion.mp hq
     have hd := (Finset.mem_filter.mp hqn).1
-    refine ⟨divisor_pos hd, (Nat.le_of_dvd (hs n hn).1 (Nat.mem_divisors.mp hd).1).trans
-      (hs' n hn).2, ?_⟩
+    refine ⟨divisor_pos hd, (Nat.divisor_le hd).trans (hs' n hn).2, ?_⟩
     rw [← exp_pow_scale]
     push_cast
     exact ((hs n hn).2.2.2.2 q hqn).1.trans (Nat.cast_le.mpr (hs' n hn).2)
