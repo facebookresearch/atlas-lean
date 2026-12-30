@@ -58,34 +58,15 @@ variable {B G : Type*} [Fintype B] [Fintype G]
 private theorem hasDerivAt_nonpos_of_eventually_le {f : ℝ → ℝ} {f' : ℝ}
     {δ : ℝ} (hderiv : HasDerivAt f f' 0) (hδ : 0 < δ)
     (hle : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, f ε ≤ f 0) : f' ≤ 0 := by
-  have hlim : Filter.Tendsto (fun t : ℝ => t⁻¹ • (f (0 + t) - f 0))
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds f') :=
-    hderiv.tendsto_slope_zero_right
-  have hev : ∀ᶠ t in nhdsWithin (0 : ℝ) (Set.Ioi 0),
-      t⁻¹ • (f (0 + t) - f 0) ≤ 0 := by
-    filter_upwards [self_mem_nhdsWithin, Ioc_mem_nhdsGT hδ] with t htgt htIoc
-    have ht0 : (0 : ℝ) < t := htgt
-    have hft : f t ≤ f 0 := hle t htIoc
-    rw [zero_add, smul_eq_mul]
-    exact mul_nonpos_of_nonneg_of_nonpos (le_of_lt (inv_pos.mpr ht0))
-      (sub_nonpos.mpr hft)
-  exact le_of_tendsto hlim hev
+  refine le_of_tendsto hderiv.tendsto_slope_zero_right ?_
+  filter_upwards [Ioc_mem_nhdsGT hδ] with t ht
+  rw [zero_add, smul_eq_mul]
+  exact mul_nonpos_of_nonneg_of_nonpos (inv_pos.mpr ht.1).le (sub_nonpos.mpr (hle t ht))
 
 private theorem hasDerivAt_budget_log_add (c u v : ℝ) (hu : u ≠ 0) :
     HasDerivAt (fun ε : ℝ => c * Real.log (u + ε * v)) (c * (v / u)) 0 := by
-  have h1 : HasDerivAt (fun ε : ℝ => ε * v) (1 * v) 0 :=
-    (hasDerivAt_id 0).mul_const v
-  have h2 : HasDerivAt (fun ε : ℝ => u + ε * v) (0 + 1 * v) 0 :=
-    (hasDerivAt_const 0 u).add h1
-  have h3 : HasDerivAt (fun ε : ℝ => Real.log (u + ε * v))
-      ((0 + 1 * v) / (u + 0 * v)) 0 :=
-    h2.log (by simpa using hu)
-  have h4 : HasDerivAt (fun ε : ℝ => c * Real.log (u + ε * v))
-      (c * ((0 + 1 * v) / (u + 0 * v))) 0 :=
-    HasDerivAt.const_mul c h3
-  have e : c * ((0 + 1 * v) / (u + 0 * v)) = c * (v / u) := by
-    rw [show (0 : ℝ) + 1 * v = v by ring, show u + 0 * v = u by ring]
-  rwa [e] at h4
+  have h := ((hasDerivAt_id (0 : ℝ)).mul_const v).const_add u
+  simpa using (h.log (by simpa using hu)).const_mul c
 
 /-- **First-order condition at an Eisenberg–Gale optimum.** Let `x` be an optimal solution, `v`
 a direction and `δ > 0`, such that for every `ε ∈ (0, δ]` the allocation `x + ε • v` is
@@ -187,23 +168,7 @@ private theorem transfer_rate_le {x : B → G → ℝ}
           le_trans hεδ (by rw [hδdef]; exact min_le_right _ _)
         have hv1 : (0 : ℝ) < M.utility i' j + 1 :=
           add_pos_of_nonneg_of_pos (M.utility_nonneg i' j) zero_lt_one
-        have h1 : ε * M.utility i' j
-            ≤ (M.utility i' ⬝ᵥ x i' / (M.utility i' j + 1))
-              * M.utility i' j :=
-          mul_le_mul_of_nonneg_right hεδ' (M.utility_nonneg i' j)
-        have h2 : (M.utility i' ⬝ᵥ x i' / (M.utility i' j + 1))
-            * M.utility i' j < M.utility i' ⬝ᵥ x i' := by
-          have hfrac : M.utility i' j / (M.utility i' j + 1) < 1 := by
-            rw [div_lt_one hv1]
-            exact lt_add_one _
-          have hlt := mul_lt_mul_of_pos_left hfrac hui'
-          rw [mul_one] at hlt
-          have heq : (M.utility i' ⬝ᵥ x i' / (M.utility i' j + 1))
-              * M.utility i' j = M.utility i' ⬝ᵥ x i'
-              * (M.utility i' j / (M.utility i' j + 1)) := by
-            ring
-          rwa [heq]
-        linarith [h1, h2]
+        linarith only [hε0, (le_div_iff₀ hv1).mp hεδ']
       · rw [hvo i'' hii'' hii''', dotProduct_zero, mul_zero, add_zero]
         exact hpos i''
   have hrate := sum_budget_mul_div_nonpos_of_optimal
@@ -270,61 +235,18 @@ theorem IsEisenbergGaleOptimal.exists_price_ratio_le {x : B → G → ℝ}
       (∀ i j, M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i) ≤ p j) ∧
       (∀ i j, 0 < x i j → M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i) = p j) ∧
       (∀ j, ∑ i, x i j = 1) := by
-  classical
-  have hxc := hx
-  obtain ⟨⟨hnn, hsupply⟩, hpos, hopt⟩ := hx
-  have hfull : ∀ j : G, ∑ i : B, x i j = 1 := by
-    intro j
-    by_contra hne
-    have hlt : ∑ i : B, x i j < 1 := lt_of_le_of_ne (hsupply j) hne
-    have hzero : ∀ i : B, M.utility i j = 0 := by
-      intro i
-      have hr := increase_rate_le (i := i) hxc hlt
-      have hc := M.budget_pos i
-      have hu := hpos i
-      have h2 : M.utility i j ≤ 0 := by
-        by_contra hcon
-        push Not at hcon
-        have hcv : (0 : ℝ) < M.budget i * M.utility i j :=
-          mul_pos hc hcon
-        have hdiv : (0 : ℝ)
-            < M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i) :=
-          div_pos hcv hu
-        exact absurd hdiv (not_lt_of_ge hr)
-      exact le_antisymm h2 (M.utility_nonneg i j)
+  let rate (j : G) (i : B) := M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i)
+  choose buyer _ hmax using fun j => Finset.exists_max_image Finset.univ (rate j)
+    ((M.exists_valuing_buyer j).elim fun i _ => ⟨i, Finset.mem_univ i⟩)
+  have hle (i : B) (j : G) : rate j i ≤ rate j (buyer j) := hmax j i (Finset.mem_univ i)
+  have hprice (j : G) : 0 < rate j (buyer j) := by
     obtain ⟨i, hi⟩ := M.exists_valuing_buyer j
-    rw [hzero i] at hi
-    exact lt_irrefl _ hi
-  have hne : ∀ j, (Finset.univ.image fun i =>
-      M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i)).Nonempty := fun j =>
-    (M.exists_valuing_buyer j).elim fun i _ => ⟨_, Finset.mem_image_of_mem _ (Finset.mem_univ i)⟩
-  set p : G → ℝ := fun j => Finset.max'
-    (Finset.univ.image
-      (fun i => M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i)))
-    (hne j) with hpdef
-  have hle : ∀ i j,
-      M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i) ≤ p j := by
-    intro i j
-    simp only [hpdef]
-    exact Finset.le_max' _ _
-      (Finset.mem_image_of_mem
-        (fun i => M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i))
-        (Finset.mem_univ i))
-  have hmem : ∀ j : G, p j ∈ Finset.univ.image
-      (fun i => M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i)) := by
-    intro j
-    simp only [hpdef]
-    exact Finset.max'_mem _ _
-  refine ⟨p, ?_, hle, ?_, hfull⟩
-  · intro j
-    obtain ⟨i, hi⟩ := M.exists_valuing_buyer j
-    exact lt_of_lt_of_le
-      (div_pos (mul_pos (M.budget_pos i) hi) (hpos i)) (hle i j)
+    exact (div_pos (mul_pos (M.budget_pos i) hi) (hx.2.1 i)).trans_le (hle i j)
+  refine ⟨fun j => rate j (buyer j), hprice, hle, ?_, ?_⟩
   · intro i j hxij
-    apply le_antisymm (hle i j)
-    obtain ⟨i₀, -, hi₀⟩ := Finset.mem_image.mp (hmem j)
-    rw [← hi₀]
-    exact transfer_rate_le hxc hxij
+    exact (hle i j).antisymm (transfer_rate_le hx hxij)
+  · intro j
+    exact (hx.1.2 j).eq_of_not_lt fun hlt => (hprice j).not_ge (increase_rate_le hx hlt)
 
 /-- An optimal solution `x` of the Eisenberg–Gale program satisfies, for some prices `p`, the
 three equilibrium conditions of Chakrabarty, Devanur and Vazirani: every positively priced good
