@@ -11,12 +11,13 @@ Here generic means that $Q$ is in general position, has distinct first coordinat
 ## Proof depends on
 
 - [Orientation signs determine the planar halving count](planar-orientation-signs-determine-halving-count.md)
-- Continuity of the orientation determinants and density of the complement of finitely many zero sets of nonzero real polynomials.
+- [Planar configurations off one polynomial hypersurface are generic](generic-planar-configurations-avoid-one-polynomial.md), for a generic configuration in every neighbourhood of $P$
 
 ## Expansion
 
-Use continuity of pairwise distances and orientation determinants to fix a sign-preserving open neighborhood of $P$, then avoid the zero sets of the nonzero polynomials encoding equal first coordinates, equal pair slopes, and three-line concurrency for triples of disjoint pairs.
+The statement and its proof are derived here. What is left beyond the pages under Proof depends on is that the orientation determinants, as continuous functions of the configuration that do not vanish at $P$, keep their signs in a neighborhood of $P$.
 
 ## Sources
 
+- J. Matoušek, *Lectures on Discrete Geometry*, Springer GTM 212 (2002), Ch. 1, §1.1, [DOI: 10.1007/978-1-4613-0039-7](https://doi.org/10.1007/978-1-4613-0039-7), for the background on general position only, not for the halving count (not read; unverified).
 - Derived here from the linked definitions; see also OpenAI, *Power savings for planar halving lines and k-sets* (2026) (not read; unverified).
