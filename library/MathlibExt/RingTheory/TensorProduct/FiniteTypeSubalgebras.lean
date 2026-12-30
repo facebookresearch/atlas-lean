@@ -35,14 +35,6 @@ namespace Algebra.TensorProduct
 
 variable {k R S : Type*} [Field k] [CommRing R] [CommRing S] [Algebra k R] [Algebra k S]
 
--- Over a field, tensoring two inclusions of subalgebras gives an injective map.
-private theorem injective_map_val (R' : Subalgebra k R) (S' : Subalgebra k S) :
-    Function.Injective (Algebra.TensorProduct.map R'.val S'.val) := by
-  change Function.Injective (_root_.TensorProduct.map R'.val.toLinearMap S'.val.toLinearMap)
-  rw [← LinearMap.rTensor_comp_lTensor]
-  exact (Module.Flat.rTensor_preserves_injective_linearMap _ Subtype.val_injective).comp
-    (Module.Flat.lTensor_preserves_injective_linearMap _ Subtype.val_injective)
-
 -- The image of `R' ⊗ S'` grows with `R'` and `S'`.
 private theorem range_map_val_mono {R₁ R₂ : Subalgebra k R} {S₁ S₂ : Subalgebra k S}
     (hR : R₁ ≤ R₂) (hS : S₁ ≤ S₂) :
@@ -88,7 +80,10 @@ theorem injective_map_val_and_exists_fg_subset_range :
       ∃ (R' : Subalgebra k R) (S' : Subalgebra k S), R'.FG ∧ S'.FG ∧
         ∃ e' : R' ⊗[k] S', IsIdempotentElem e' ∧
           Algebra.TensorProduct.map R'.val S'.val e' = e := by
-  refine ⟨injective_map_val, fun s => ?_, fun e he => ?_⟩
+  have hinj (R' : Subalgebra k R) (S' : Subalgebra k S) :
+      Function.Injective (Algebra.TensorProduct.map R'.val S'.val) :=
+    TensorProduct.map_injective_of_flat_flat _ _ Subtype.val_injective Subtype.val_injective
+  refine ⟨hinj, fun s => ?_, fun e he => ?_⟩
   · classical
     induction s using Finset.induction_on with
     | empty => exact ⟨⊥, ⊥, Subalgebra.fg_bot, Subalgebra.fg_bot, by simp⟩
@@ -100,7 +95,7 @@ theorem injective_map_val_and_exists_fg_subset_range :
       exact ⟨range_map_val_mono le_sup_right le_sup_right hx,
         hs.trans (range_map_val_mono le_sup_left le_sup_left)⟩
   · obtain ⟨R', S', hR', hS', e', rfl⟩ := exists_fg_mem_range e
-    refine ⟨R', S', hR', hS', e', injective_map_val R' S' ?_, rfl⟩
+    refine ⟨R', S', hR', hS', e', hinj R' S' ?_, rfl⟩
     rw [map_mul]
     exact he
 
