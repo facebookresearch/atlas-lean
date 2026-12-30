@@ -195,73 +195,62 @@ end Cslib.Algorithms.Lean.TimeM
 namespace Cslib.Algorithms.Lean.TimeM
 universe u
 variable {α : Type u}
-private theorem ret_timedStep [BEq α] (table : Array.PrefixTable α) (x : α)
-    (state : Fin (table.size + 1)) :
-    (timedStep table x state).ret = table.step x state := by
-  induction hstate : state.val using Nat.strong_induction_on generalizing state with
-  | ind k ih =>
-      obtain ⟨state, hstateSize⟩ := state
-      simp only at hstate
-      subst k
-      rw [timedStep.eq_def, Array.PrefixTable.step.eq_def]
-      by_cases hsize : state < table.size
-      · simp only [hsize, ↓reduceDIte, TimeM.ret_bind]
-        by_cases heq : (x == table.toArray[state].1) = true
-        · simp only [heq, ite_true, TimeM.ret_pure]
-        · simp only [heq]
-          cases state with
-          | zero => rfl
-          | succ k =>
-              have hindex : k < table.size := Nat.lt_of_succ_lt_succ hstateSize
-              let next := (table.toArray[k]'hindex).2
-              have hnext : next < k + 1 := Nat.lt_succ_of_le (table.valid hindex)
-              exact ih next hnext ⟨next, hnext.trans hstateSize⟩ rfl
-      · simp only [hsize, ↓reduceDIte]
-        cases state with
-        | zero => rfl
-        | succ k =>
-            have hindex : k < table.size := Nat.lt_of_succ_lt_succ hstateSize
-            let next := (table.toArray[k]'hindex).2
-            have hnext : next < k + 1 := Nat.lt_succ_of_le (table.valid hindex)
-            exact ih next hnext ⟨next, hnext.trans hstateSize⟩ rfl
+
+/-- The failure length in the last entry of a prefix table, or zero if the table is empty. -/
+private def failurePotential (table : Array.PrefixTable α) : Nat :=
+  (table.toArray.back?.map Prod.snd).getD 0
+
+-- The scan charges against the current state. Building the table starts at its full size,
+-- where the first fallback is free, so it can charge against the last failure length instead.
+private theorem timedStep_spec [BEq α] (table : Array.PrefixTable α) (x : α) :
+    ∀ (k : Nat) (hk : k < table.size + 1),
+      (timedStep table x ⟨k, hk⟩).ret = table.step x ⟨k, hk⟩ ∧
+        (timedStep table x ⟨k, hk⟩).time + (table.step x ⟨k, hk⟩).val ≤ k + 2 ∧
+        (k = table.size →
+          (timedStep table x ⟨k, hk⟩).time + (table.step x ⟨k, hk⟩).val ≤
+            failurePotential table + 2)
+  | 0, hk => by
+      rw [timedStep, Array.PrefixTable.step]
+      split
+      · simp only [ret_bind, time_bind, time_tick]
+        split <;> simp
+      · simp
+  | k + 1, hk => by
+      have hk' : k < table.size := by omega
+      have hle := table.valid hk'
+      obtain ⟨hret, htime, -⟩ := timedStep_spec table x (table.toArray[k]).2 (by omega)
+      rw [timedStep, Array.PrefixTable.step]
+      split
+      · simp only [ret_bind, time_bind, time_tick]
+        split <;> simp [hret] <;> omega
+      · refine ⟨hret, htime.trans (by omega), fun he => htime.trans ?_⟩
+        simp [failurePotential, Array.back?_eq_getElem?, ← he]
+termination_by k => k
+
 private theorem ret_timedBuildFrom [BEq α] (table : Array.PrefixTable α) (xs : List α) :
     (timedBuildFrom table xs).ret = xs.foldl (·.extend) table := by
   induction xs generalizing table with
   | nil => rfl
   | cons x xs ih =>
-      rw [timedBuildFrom.eq_def, List.foldl_cons]
-      simpa [extendWith, Array.PrefixTable.extend, ret_timedStep] using ih (table.extend x)
+      simpa [timedBuildFrom, extendWith, Array.PrefixTable.extend, (timedStep_spec table x _ _).1]
+        using ih (table.extend x)
+
 private theorem ret_timedBuild [BEq α] (pattern : List α) :
     (timedBuildFrom default pattern).ret = Array.mkPrefixTable pattern.toArray := by
-  rw [ret_timedBuildFrom]
-  simp only [Array.mkPrefixTable, List.foldl_toArray]
-private theorem prefixTable_extend_size [BEq α] (table : Array.PrefixTable α) (x : α) :
-    (table.extend x).size = table.size + 1 := by
-  change (table.toArray.push _).size = table.toArray.size + 1
-  exact Array.size_push _
+  simp only [ret_timedBuildFrom, Array.mkPrefixTable, List.foldl_toArray]
+
 private theorem prefixTable_extend_symbols [BEq α] (table : Array.PrefixTable α) (x : α) :
     (table.extend x).toArray.toList.map Prod.fst =
       table.toArray.toList.map Prod.fst ++ [x] := by
-  change (table.toArray.push _).toList.map Prod.fst = _
-  rw [Array.toList_push, List.map_append]
-  rfl
-private theorem prefixTable_fold_size [BEq α] (table : Array.PrefixTable α) (xs : List α) :
-    (xs.foldl (·.extend) table).size = table.size + xs.length := by
-  induction xs generalizing table with
-  | nil => simp
-  | cons x xs ih =>
-      rw [List.foldl_cons, ih, prefixTable_extend_size]
-      simp only [List.length_cons]
-      omega
+  simp [Array.PrefixTable.extend]
+
 private theorem prefixTable_fold_symbols [BEq α] (table : Array.PrefixTable α)
     (xs : List α) :
     (xs.foldl (·.extend) table).toArray.toList.map Prod.fst =
       table.toArray.toList.map Prod.fst ++ xs := by
   induction xs generalizing table with
   | nil => simp
-  | cons x xs ih =>
-      rw [List.foldl_cons, ih, prefixTable_extend_symbols]
-      simp only [List.append_assoc, List.cons_append, List.nil_append]
+  | cons x xs ih => simp [ih, prefixTable_extend_symbols]
 
 end Cslib.Algorithms.Lean.TimeM
 
@@ -275,11 +264,8 @@ exactly as many entries as $p$ has symbols, one for each symbol of $p$. -/
 theorem mkPrefixTable_size {α : Type u} [BEq α] (pattern : List α) :
     (mkPrefixTable pattern.toArray).size = pattern.length := by
   rw [mkPrefixTable, List.foldl_toArray]
-  have h := Cslib.Algorithms.Lean.TimeM.prefixTable_fold_size
-    (default : PrefixTable α) pattern
-  have hdefault : (default : PrefixTable α).size = 0 := by rfl
-  rw [hdefault, Nat.zero_add] at h
-  exact h
+  simpa [show (default : PrefixTable α).toArray = #[] from rfl] using congrArg List.length
+    (Cslib.Algorithms.Lean.TimeM.prefixTable_fold_symbols (default : PrefixTable α) pattern)
 
 /-- **The KMP prefix table stores the pattern.** Each entry of the Knuth–Morris–Pratt prefix
 table is a pair consisting of a symbol and a failure length. For every type with a Boolean
@@ -287,14 +273,8 @@ equality test and every list $p$ over it, the list of first components of the en
 prefix table built from $p$, read in order, equals $p$. -/
 theorem mkPrefixTable_symbols {α : Type u} [BEq α] (pattern : List α) :
     (mkPrefixTable pattern.toArray).toArray.toList.map Prod.fst = pattern := by
-  rw [mkPrefixTable, List.foldl_toArray]
-  have h := Cslib.Algorithms.Lean.TimeM.prefixTable_fold_symbols
-    (default : PrefixTable α) pattern
-  have hdefault : (default : PrefixTable α).toArray.toList.map Prod.fst = [] := by
-    change (#[] : Array (α × Nat)).toList.map Prod.fst = []
-    rfl
-  rw [hdefault, List.nil_append] at h
-  exact h
+  rw [mkPrefixTable, List.foldl_toArray, Cslib.Algorithms.Lean.TimeM.prefixTable_fold_symbols]
+  rfl
 
 end Array
 
@@ -303,29 +283,26 @@ namespace Cslib.Algorithms.Lean.TimeM
 universe u
 
 variable {α : Type u}
+
+/-- For lists `pattern` and `consumed`, the natural number `k` is the length of the longest
+prefix of `pattern` that is a suffix of `consumed`. -/
+private def IsState (pattern consumed : List α) (k : Nat) : Prop :=
+  k ≤ pattern.length ∧ (pattern.take k).IsSuffix consumed ∧
+    ∀ j, j ≤ pattern.length → (pattern.take j).IsSuffix consumed → j ≤ k
+
 private def IsPrefixTable (pattern : List α) (table : Array.PrefixTable α) : Prop :=
-  table.size = pattern.length ∧
-    table.toArray.toList.map Prod.fst = pattern ∧
+  table.toArray.toList.map Prod.fst = pattern ∧
     ∀ q (hq : q < table.size),
       let failure := table.toArray[q].2
       failure ≤ q ∧
         (pattern.take failure).IsSuffix (pattern.take (q + 1)) ∧
         ∀ k, k ≤ q →
           (pattern.take k).IsSuffix (pattern.take (q + 1)) → k ≤ failure
-private lemma prefixTable_get_fst {pattern : List α} {table : Array.PrefixTable α}
-    (hsize : table.size = pattern.length)
-    (hsymbols : table.toArray.toList.map Prod.fst = pattern) (q : Nat)
-    (hq : q < table.size) : table.toArray[q].1 = pattern[q]'(by omega) := by
-  have hqList : q < table.toArray.toList.length := by simpa using hq
-  have hqMap : q < (table.toArray.toList.map Prod.fst).length := by simpa using hqList
-  have hqPattern : q < pattern.length := by omega
-  calc
-    table.toArray[q].1 = (table.toArray.toList[q]'hqList).1 := by rw [Array.getElem_toList]
-    _ = (table.toArray.toList.map Prod.fst)[q]'hqMap := by rw [List.getElem_map]
-    _ = pattern[q]'hqPattern := by
-      have h := congrArg (fun xs : List α => xs[q]?) hsymbols
-      rw [List.getElem?_eq_getElem hqMap, List.getElem?_eq_getElem hqPattern] at h
-      exact Option.some.inj h
+
+private lemma IsPrefixTable.size_eq {pattern : List α} {table : Array.PrefixTable α}
+    (h : IsPrefixTable pattern table) : table.size = pattern.length := by
+  simp [← h.1]
+
 private lemma suffix_take_add_one_iff {pattern consumed : List α} {x : α} {k : Nat}
     (hk : k < pattern.length) :
     (pattern.take (k + 1)).IsSuffix (consumed ++ [x]) ↔
@@ -334,411 +311,164 @@ private lemma suffix_take_add_one_iff {pattern consumed : List α} {x : α} {k :
   constructor
   · rintro ⟨head, h⟩
     rw [← List.append_assoc, List.append_singleton_inj] at h
-    exact ⟨List.suffix_iff_exists_append_eq.mpr ⟨head, h.1⟩, h.2⟩
-  · rintro ⟨hsuffix, heq⟩
-    obtain ⟨head, rfl⟩ := List.suffix_iff_exists_append_eq.mp hsuffix
-    exact ⟨head, by simp only [List.append_assoc, heq]⟩
-/-- Suppose every prefix of `pattern` that is a suffix of `consumed ++ [x]` has length at most
-`C`, and every prefix of length `r < pattern.length` with `r + 1 ≤ C` that is a suffix of
-`consumed` has length at most `B`. Then every prefix of `pattern` that is a suffix of
-`consumed ++ [x]` has length at most `B + 1`. -/
-private lemma take_suffix_append_le_succ {pattern consumed : List α} {x : α} {C B : Nat}
-    (hC : ∀ k, k ≤ pattern.length → (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ C)
-    (hB : ∀ r, r < pattern.length → r + 1 ≤ C → (pattern.take r).IsSuffix consumed → r ≤ B) :
-    ∀ k, k ≤ pattern.length → (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ B + 1 := by
-  intro k hk hsuffix
-  by_cases hkzero : k = 0
-  · omega
-  · obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hkzero
-    have hrLength : r < pattern.length := by omega
-    have hrSuffix := (suffix_take_add_one_iff (k := r) hrLength).mp hsuffix |>.1
-    have hrBound := hB r hrLength (hC (r + 1) hk hsuffix) hrSuffix
-    omega
+    exact ⟨⟨head, h.1⟩, h.2⟩
+  · rintro ⟨⟨head, rfl⟩, rfl⟩
+    exact ⟨head, by simp⟩
+
 private lemma step_spec_aux [BEq α] [LawfulBEq α]
     {pattern consumed : List α} {table : Array.PrefixTable α} (x : α)
-    (htable : IsPrefixTable pattern table) (state : Fin (table.size + 1))
-    (hsuffix : (pattern.take state.val).IsSuffix consumed)
-    (hupper : ∀ k, k ≤ pattern.length →
-      (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ state.val + 1) :
-    let next := table.step x state
-    (pattern.take next.val).IsSuffix (consumed ++ [x]) ∧
-      ∀ k, k ≤ pattern.length →
-        (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ next.val := by
-  induction hstate : state.val using Nat.strong_induction_on generalizing state consumed with
-  | ind stateValue ih =>
-      obtain ⟨state, hstateSize⟩ := state
-      simp only at hstate
-      subst stateValue
-      obtain ⟨htableSize, hsymbols, hfailures⟩ := htable
-      rw [Array.PrefixTable.step.eq_def]
-      by_cases hmatch : ∃ hsize : state < table.size, (x == table.toArray[state].1) = true
-      · obtain ⟨hsize, heq⟩ := hmatch
-        simp only [hsize, heq, ↓reduceDIte, ite_true]
-        have hentry := prefixTable_get_fst htableSize hsymbols state hsize
-        have hx : x = pattern[state] := (beq_iff_eq.mp heq).trans hentry
-        constructor
-        · rw [List.take_succ_eq_append_getElem (by omega), ← hx]
-          exact List.suffix_append_self_iff.2 hsuffix
-        · intro k hk hsuffix'
-          exact hupper k hk hsuffix'
-      have hcandidate : ∀ k, k ≤ pattern.length →
-          (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ state := by
-        intro k hk hsuffix'
-        have hle := hupper k hk hsuffix'
-        change k ≤ state + 1 at hle
-        by_contra hnot
-        have hkeq : k = state + 1 := by omega
-        subst k
-        have hsize : state < table.size := by omega
-        have hentry := prefixTable_get_fst htableSize hsymbols state hsize
-        have hparts := (suffix_take_add_one_iff (k := state) (by omega)).mp hsuffix'
-        exact hmatch ⟨hsize, beq_iff_eq.mpr (hparts.2.symm.trans hentry.symm)⟩
-      simp +contextual only [not_exists.mp hmatch, Bool.false_eq_true, ↓reduceIte,
-        dite_eq_ite, ite_self]
-      cases state with
-      | zero =>
-          constructor
-          · simp
-          · exact hcandidate
-      | succ q =>
-          have hindex : q < table.size := Nat.lt_of_succ_lt_succ hstateSize
-          let failure := table.toArray[q].2
-          have hfailureLt : failure < q + 1 :=
-            Nat.lt_succ_of_le (table.valid hindex)
-          have hfailureSpec := hfailures q hindex
-          have hfailureSuffix : (pattern.take failure).IsSuffix consumed :=
-            hfailureSpec.2.1.trans (by simpa using hsuffix)
-          have hfailureUpper := take_suffix_append_le_succ (B := failure) hcandidate
-            (fun r _ hrq hrSuffix => by
-              have hrTake : (pattern.take r).IsSuffix (pattern.take (q + 1)) := by
-                apply List.suffix_of_suffix_length_le hrSuffix (by simpa using hsuffix)
-                simp only [List.length_take]
-                omega
-              exact hfailureSpec.2.2 r (by omega) hrTake)
-          exact ih failure hfailureLt ⟨failure, hfailureLt.trans hstateSize⟩
-            hfailureSuffix hfailureUpper rfl
+    (htable : IsPrefixTable pattern table) (k : Nat) (hk : k < table.size + 1)
+    (hsuffix : (pattern.take k).IsSuffix consumed)
+    (hupper : ∀ j, j ≤ pattern.length →
+      (pattern.take j).IsSuffix (consumed ++ [x]) → j ≤ k + 1) :
+    IsState pattern (consumed ++ [x]) (table.step x ⟨k, hk⟩).val := by
+  have hsize := htable.size_eq
+  have hentry (hk : k < table.size) :
+      ((x == table.toArray[k].1) = true ↔ pattern[k]'(by omega) = x) := by
+    have he : pattern[k]'(by omega) = table.toArray[k].1 :=
+      (List.getElem_of_eq htable.1.symm _).trans (by simp)
+    rw [beq_iff_eq, he, eq_comm]
+  by_cases hmatch : ∃ hk : k < table.size, (x == table.toArray[k].1) = true
+  · obtain ⟨hk, heq⟩ := hmatch
+    rw [Array.PrefixTable.step.eq_def]
+    simp only [hk, heq, ↓reduceDIte, ite_true]
+    exact ⟨by omega, (suffix_take_add_one_iff (by omega)).2 ⟨hsuffix, (hentry hk).1 heq⟩, hupper⟩
+  have hle (j : Nat) (hj : j ≤ pattern.length)
+      (h : (pattern.take j).IsSuffix (consumed ++ [x])) : j ≤ k := by
+    by_contra hnot
+    obtain rfl : j = k + 1 := by have := hupper j hj h; omega
+    exact hmatch ⟨by omega, (hentry (by omega)).2 ((suffix_take_add_one_iff (by omega)).1 h).2⟩
+  rw [Array.PrefixTable.step.eq_def]
+  simp +contextual only [not_exists.mp hmatch, Bool.false_eq_true, ↓reduceIte,
+    dite_eq_ite, ite_self]
+  cases k with
+  | zero => exact ⟨by omega, by simp, hle⟩
+  | succ q =>
+      -- After a mismatch, any remaining nonempty candidate loses its last symbol
+      -- to give a proper border of the current prefix. The failure entry bounds that border.
+      obtain ⟨hf, hfs, hfu⟩ := htable.2 q (by omega)
+      refine step_spec_aux x htable _ (by omega) (hfs.trans hsuffix) fun j hj h => ?_
+      rcases j with _ | r
+      · omega
+      have hr := Nat.le_of_succ_le_succ (hle _ hj h)
+      have hborder := List.suffix_of_suffix_length_le ((suffix_take_add_one_iff (by omega)).1 h).1
+        hsuffix (by simp; omega)
+      exact Nat.succ_le_succ (hfu r hr hborder)
+termination_by k
+
 private lemma step_spec [BEq α] [LawfulBEq α]
     {pattern consumed : List α} {table : Array.PrefixTable α}
     (htable : IsPrefixTable pattern table) (x : α)
-    (state : Fin (table.size + 1))
-    (hstate : state.val ≤ pattern.length ∧
-      (pattern.take state.val).IsSuffix consumed ∧
-      ∀ k, k ≤ pattern.length →
-        (pattern.take k).IsSuffix consumed → k ≤ state.val) :
-    let next := table.step x state
-    next.val ≤ pattern.length ∧
-      (pattern.take next.val).IsSuffix (consumed ++ [x]) ∧
-      ∀ k, k ≤ pattern.length →
-        (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ next.val := by
-  have hupper : ∀ k, k ≤ pattern.length →
-      (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ state.val + 1 :=
-    take_suffix_append_le_succ (C := pattern.length) (fun _ hk _ => hk)
-      (fun r hr _ hrSuffix => hstate.2.2 r hr.le hrSuffix)
-  have hstep := step_spec_aux x htable state hstate.2.1 hupper
-  have hnext := (table.step x state).isLt
-  have htableSize : table.size = pattern.length := htable.1
-  have hnextLe : (table.step x state).val ≤ pattern.length := by omega
-  exact ⟨hnextLe, hstep⟩
-private lemma isPrefixTable_default :
-    IsPrefixTable ([] : List α) default := by
-  refine ⟨rfl, rfl, ?_⟩
-  intro q hq
-  change q < 0 at hq
-  omega
+    (state : Fin (table.size + 1)) (hstate : IsState pattern consumed state.val) :
+    IsState pattern (consumed ++ [x]) (table.step x state).val := by
+  refine step_spec_aux x htable state.val state.isLt hstate.2.1 fun j hj h => ?_
+  rcases j with _ | r
+  · omega
+  · exact Nat.succ_le_succ (hstate.2.2 r (by omega) ((suffix_take_add_one_iff (by omega)).1 h).1)
+
 private lemma isPrefixTable_extend [BEq α] [LawfulBEq α]
     {pattern : List α} {table : Array.PrefixTable α} (x : α)
     (htable : IsPrefixTable pattern table) :
     IsPrefixTable (pattern ++ [x]) (table.extend x) := by
-  obtain ⟨htableSize, hsymbols, hfailures⟩ := htable
-  refine ⟨by simp [prefixTable_extend_size, htableSize],
-    by simpa [hsymbols] using prefixTable_extend_symbols table x, ?_⟩
-  intro q hq
-  by_cases hqOld : q < table.size
-  · have hfailure := hfailures q hqOld
-    have hentry : (table.extend x).toArray[q].2 = table.toArray[q].2 := by
-      let entry := (x, (table.step x ⟨table.size, Nat.lt_succ_self _⟩).val)
-      have hqPush : q < (table.toArray.push entry).size := by
-        rw [Array.size_push]
-        exact Nat.lt_succ_of_lt hqOld
-      have hget : (table.toArray.push entry)[q]'hqPush = table.toArray[q]'hqOld := by
-        simp only [Array.getElem_push, hqOld, ↓reduceDIte]
-      exact congrArg Prod.snd hget
-    rw [hentry]
-    refine ⟨hfailure.1, ?_, ?_⟩
-    · rw [List.take_append_of_le_length (by omega),
-        List.take_append_of_le_length (by omega)]
-      exact hfailure.2.1
-    · intro k hk hsuffix
-      rw [List.take_append_of_le_length (by omega),
-        List.take_append_of_le_length (by omega)] at hsuffix
-      exact hfailure.2.2 k hk hsuffix
-  · have hqEq : q = table.size := by
-      rw [prefixTable_extend_size] at hq
-      omega
-    subst q
-    let state : Fin (table.size + 1) := ⟨table.size, Nat.lt_succ_self _⟩
-    have hstate : state.val ≤ pattern.length ∧
-        (pattern.take state.val).IsSuffix pattern ∧
-        ∀ k, k ≤ pattern.length → (pattern.take k).IsSuffix pattern → k ≤ state.val := by
-      refine ⟨by simp [state, htableSize], ?_, ?_⟩
-      · simp [state, htableSize]
-      · intro k hk _
-        simpa [state, htableSize] using hk
-    have hstep := step_spec ⟨htableSize, hsymbols, hfailures⟩ x state hstate
-    have hentry : (table.extend x).toArray[table.size].2 = (table.step x state).val := by
-      let entry := (x, (table.step x state).val)
-      have hqPush : table.size < (table.toArray.push entry).size := by
-        rw [Array.size_push]
-        exact Nat.lt_succ_self _
-      have hget : (table.toArray.push entry)[table.size]'hqPush = entry := by
-        simp only [Array.getElem_push, Nat.lt_irrefl, ↓reduceDIte]
-      exact congrArg Prod.snd hget
-    have hfull : (pattern ++ [x]).take (table.size + 1) = pattern ++ [x] := by
-      rw [htableSize]
-      have hlength : pattern.length + 1 = (pattern ++ [x]).length := by simp
-      rw [hlength, List.take_length]
-    rw [hentry]
-    refine ⟨by simpa [htableSize] using hstep.1, ?_, ?_⟩
-    · rw [List.take_append_of_le_length hstep.1]
-      rw [hfull]
-      simpa [state] using hstep.2.1
-    · intro k hk hsuffix
-      rw [List.take_append_of_le_length (l₁ := pattern) (l₂ := [x]) (by omega),
-        hfull] at hsuffix
-      exact hstep.2.2 k (by omega) hsuffix
-private lemma isPrefixTable_fold [BEq α] [LawfulBEq α]
-    (built xs : List α) (table : Array.PrefixTable α)
-    (htable : IsPrefixTable built table) :
-    IsPrefixTable (built ++ xs) (xs.foldl (·.extend) table) := by
-  induction xs generalizing built table with
-  | nil => simpa using htable
-  | cons x xs ih =>
-      rw [List.foldl_cons]
-      have hextend := isPrefixTable_extend x htable
-      simpa only [List.append_assoc, List.singleton_append] using
-        ih (built ++ [x]) (table.extend x) hextend
+  have hsize := htable.size_eq
+  refine ⟨by rw [prefixTable_extend_symbols, htable.1], fun q hq => ?_⟩
+  have hq' : q < table.size + 1 := hq.trans_eq (Array.size_push _)
+  by_cases hold : q < table.size
+  · have hentry : (table.extend x).toArray[q].2 = table.toArray[q].2 := by
+      simp [Array.PrefixTable.extend, Array.getElem_push, hold]
+    obtain ⟨h1, h2, h3⟩ := htable.2 q hold
+    simp only [hentry]
+    refine ⟨h1, ?_, fun k hk => ?_⟩ <;>
+      rw [List.take_append_of_le_length (by omega), List.take_append_of_le_length (by omega)]
+    exacts [h2, h3 k hk]
+  · obtain rfl : q = table.size := by omega
+    obtain ⟨h1, h2, h3⟩ := step_spec (consumed := pattern) htable x ⟨table.size, by omega⟩
+      ⟨by simp [hsize], by simp [hsize], fun k hk _ => by simpa [hsize] using hk⟩
+    have hentry : (table.extend x).toArray[table.size].2 =
+        (table.step x ⟨table.size, by omega⟩).val := by
+      simp [Array.PrefixTable.extend]
+    have hfull : (pattern ++ [x]).take (table.size + 1) = pattern ++ [x] :=
+      List.take_of_length_le (by simp [hsize])
+    simp only [hentry, hfull]
+    refine ⟨by omega, ?_, fun k hk => ?_⟩ <;> rw [List.take_append_of_le_length (by omega)]
+    exacts [h2, h3 k (by omega)]
+
 private theorem isPrefixTable_mkPrefixTable [BEq α] [LawfulBEq α]
     (pattern : List α) : IsPrefixTable pattern (Array.mkPrefixTable pattern.toArray) := by
+  have h (xs built : List α) (table : Array.PrefixTable α) (htable : IsPrefixTable built table) :
+      IsPrefixTable (built ++ xs) (xs.foldl (·.extend) table) := by
+    induction xs generalizing built table with
+    | nil => simpa using htable
+    | cons x xs ih => simpa using ih _ _ (isPrefixTable_extend x htable)
   rw [Array.mkPrefixTable, List.foldl_toArray]
-  simpa using isPrefixTable_fold ([] : List α) pattern default isPrefixTable_default
-private theorem prefixTable_failure_spec_internal [BEq α] [LawfulBEq α]
-    (pattern : List α) (q : Nat) (hq : q < pattern.length) :
-    let table := Array.mkPrefixTable pattern.toArray
-    let failure := table.toArray[q]'(by
-      change q < (Array.mkPrefixTable pattern.toArray).size
-      rw [Array.mkPrefixTable_size]
-      exact hq) |>.2
-    failure ≤ q ∧
-      (pattern.take failure).IsSuffix (pattern.take (q + 1)) ∧
-      ∀ k, k ≤ q → (pattern.take k).IsSuffix (pattern.take (q + 1)) → k ≤ failure := by
-  have htable := isPrefixTable_mkPrefixTable pattern
-  exact htable.2.2 q (by simpa [htable.1] using hq)
-private theorem prefixTable_step_spec_internal [BEq α] [LawfulBEq α]
-    (pattern consumed : List α) (x : α)
-    (state : Fin ((Array.mkPrefixTable pattern.toArray).size + 1))
-    (hstate : state.val ≤ pattern.length ∧
-      (pattern.take state.val).IsSuffix consumed ∧
-      ∀ k, k ≤ pattern.length → (pattern.take k).IsSuffix consumed → k ≤ state.val) :
-    let table := Array.mkPrefixTable pattern.toArray
-    let next := table.step x state
-    next.val ≤ pattern.length ∧
-      (pattern.take next.val).IsSuffix (consumed ++ [x]) ∧
-      ∀ k, k ≤ pattern.length →
-        (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ next.val :=
-  step_spec (isPrefixTable_mkPrefixTable pattern) x state hstate
-private def FirstEnd (pattern text : List α) (endOffset : Nat) : Prop :=
-  endOffset ≤ text.length ∧
-    pattern.IsSuffix (text.take endOffset) ∧
-    ∀ earlier < endOffset, ¬pattern.IsSuffix (text.take earlier)
-private lemma matchAt_suffix_take_add {pattern text : List α} {offset : Nat}
-    (hmatch : Cslib.Algorithms.Lean.StringMatching.MatchAt pattern text offset) :
-    offset + pattern.length ≤ text.length ∧
-      pattern.IsSuffix (text.take (offset + pattern.length)) := by
-  obtain ⟨hoffset, hprefix⟩ := hmatch
-  have hlength := hprefix.length_le
-  simp only [List.length_drop] at hlength
-  constructor
-  · omega
-  · rw [List.take_add, ← List.prefix_iff_eq_take.mp hprefix]
-    exact List.suffix_append _ _
-private lemma matchAt_of_suffix_take {pattern text : List α} {endOffset : Nat}
-    (hend : endOffset ≤ text.length) (hsuffix : pattern.IsSuffix (text.take endOffset)) :
-    Cslib.Algorithms.Lean.StringMatching.MatchAt pattern text
-      (endOffset - pattern.length) := by
-  obtain ⟨head, hhead⟩ := List.suffix_iff_exists_append_eq.mp hsuffix
-  have htakeLength : (text.take endOffset).length = endOffset := by
-    simp [List.length_take, Nat.min_eq_left hend]
-  have hheadLength : head.length + pattern.length = endOffset := by
-    rw [← hhead] at htakeLength
-    simpa using htakeLength
-  have hoffset : endOffset - pattern.length = head.length := by omega
-  have htext : text = head ++ pattern ++ text.drop endOffset := by
-    calc
-      text = text.take endOffset ++ text.drop endOffset :=
-        (List.take_append_drop endOffset text).symm
-      _ = (head ++ pattern) ++ text.drop endOffset := by rw [hhead]
-      _ = head ++ pattern ++ text.drop endOffset := by rw [List.append_assoc]
-  rw [Cslib.Algorithms.Lean.StringMatching.MatchAt, hoffset, htext]
-  constructor
-  · simp
-  · simp
-private lemma firstEnd_matchAt {pattern text : List α} {endOffset : Nat}
-    (hfirst : FirstEnd pattern text endOffset) :
-    Cslib.Algorithms.Lean.StringMatching.MatchAt pattern text
-        (endOffset - pattern.length) ∧
-      ∀ earlier < endOffset - pattern.length,
-        ¬Cslib.Algorithms.Lean.StringMatching.MatchAt pattern text earlier := by
-  refine ⟨matchAt_of_suffix_take hfirst.1 hfirst.2.1, ?_⟩
-  intro earlier hearlier hmatch
-  have hsuffix := matchAt_suffix_take_add hmatch
-  have hpatternLength := hfirst.2.1.length_le
-  have htakeLength : (text.take endOffset).length = endOffset := by
-    simp [List.length_take, Nat.min_eq_left hfirst.1]
-  have hmle : pattern.length ≤ endOffset := by omega
-  exact hfirst.2.2 (earlier + pattern.length) (by omega) hsuffix.2
+  exact h pattern [] default ⟨rfl, fun q hq => absurd hq (Nat.not_lt_zero q)⟩
+
+open Cslib.Algorithms.Lean.StringMatching
+
 private theorem timedScan_correct [BEq α] [LawfulBEq α]
     {pattern consumed : List α} {table : Array.PrefixTable α}
-    (htable : IsPrefixTable pattern table)
-    (offset : Nat) (state : Fin (table.size + 1))
-    (hoffset : offset = consumed.length)
-    (hstate : state.val ≤ pattern.length ∧
-      (pattern.take state.val).IsSuffix consumed ∧
-      ∀ k, k ≤ pattern.length → (pattern.take k).IsSuffix consumed → k ≤ state.val)
-    (hno : ∀ endOffset, endOffset ≤ consumed.length →
-      ¬pattern.IsSuffix (consumed.take endOffset)) (remaining : List α) :
-    (∀ start,
-      (timedScan table offset state remaining).ret = some start →
-        ∃ endOffset, FirstEnd pattern (consumed ++ remaining) endOffset ∧
-          start = endOffset - pattern.length) ∧
-    ((timedScan table offset state remaining).ret = none →
-      ∀ endOffset, endOffset ≤ (consumed ++ remaining).length →
-        ¬pattern.IsSuffix ((consumed ++ remaining).take endOffset)) := by
-  induction remaining generalizing consumed offset state with
-  | nil =>
-      rw [timedScan.eq_def]
-      constructor
-      · intro start h
-        simp at h
-      · intro _ endOffset hend
-        simpa using hno endOffset (by simpa using hend)
+    (htable : IsPrefixTable pattern table) (state : Fin (table.size + 1))
+    (hstate : IsState pattern consumed state.val)
+    (hno : ∀ o, ¬MatchAt pattern consumed o) (remaining : List α) :
+    match (timedScan table consumed.length state remaining).ret with
+    | some start => MatchAt pattern (consumed ++ remaining) start ∧
+        ∀ earlier < start, ¬MatchAt pattern (consumed ++ remaining) earlier
+    | none => ∀ o, ¬MatchAt pattern (consumed ++ remaining) o := by
+  induction remaining generalizing consumed state with
+  | nil => simpa [timedScan] using hno
   | cons x xs ih =>
-      rw [timedScan.eq_def, ret_bind, ret_timedStep]
-      let next := table.step x state
-      have hnext := step_spec htable x state hstate
-      by_cases hfound : next.val = table.size
-      · simp only [next, hfound, ite_true, ret_pure]
+      obtain ⟨state, hlt⟩ := state
+      have hsize := htable.size_eq
+      have hnext := step_spec htable x ⟨state, hlt⟩ hstate
+      -- Every match in an extension must end strictly beyond the part already scanned.
+      have hnew (rest : List α) (o : Nat) (h : MatchAt pattern (consumed ++ rest) o) :
+          consumed.length < o + pattern.length := by
+        by_contra! ho
+        rw [matchAt_iff_suffix_take, List.take_append_of_le_length ho] at h
+        exact hno o ((matchAt_iff_suffix_take ..).2 ⟨ho, h.2⟩)
+      rw [timedScan, ret_bind, (timedStep_spec table x _ _).1,
+        show consumed ++ x :: xs = consumed ++ [x] ++ xs by simp]
+      split_ifs with hfound
+      · have hs : pattern.IsSuffix (consumed ++ [x]) := by
+          simpa [hfound, hsize] using hnext.2.1
+        have hlen := hs.length_le
+        simp only [List.length_append, List.length_singleton] at hlen
+        have hend : consumed.length + 1 - table.size + pattern.length =
+            (consumed ++ [x]).length := by simp; omega
         constructor
-        · intro start hstart
-          injection hstart with hstart
-          subst start
-          refine ⟨consumed.length + 1, ?_, ?_⟩
-          · refine ⟨by simp, ?_, ?_⟩
-            · have htake :
-                  (consumed ++ x :: xs).take (consumed.length + 1) = consumed ++ [x] := by
-                rw [show consumed ++ x :: xs = (consumed ++ [x]) ++ xs by simp]
-                rw [List.take_append_of_le_length (by simp)]
-                have hlength : consumed.length + 1 = (consumed ++ [x]).length := by simp
-                rw [hlength, List.take_length]
-              have htableSize : table.size = pattern.length := htable.1
-              have hnextEq : next.val = pattern.length := by omega
-              have htpattern : pattern.take next.val = pattern := by
-                rw [hnextEq, List.take_length]
-              rw [htake, ← htpattern]
-              exact hnext.2.1
-            · intro earlier hearlier hsuffix
-              have hearlierLe : earlier ≤ consumed.length := by omega
-              have htake : (consumed ++ x :: xs).take earlier = consumed.take earlier := by
-                exact List.take_append_of_le_length hearlierLe
-              exact hno earlier hearlierLe (by simpa [htake] using hsuffix)
-          · rw [hoffset, htable.1]
-        · intro hnone
-          contradiction
-      · simp only [next, hfound, ite_false]
-        have hnoNext : ∀ endOffset, endOffset ≤ (consumed ++ [x]).length →
-            ¬pattern.IsSuffix ((consumed ++ [x]).take endOffset) := by
-          intro endOffset hend hsuffix
-          by_cases hold : endOffset ≤ consumed.length
-          · rw [List.take_append_of_le_length hold] at hsuffix
-            exact hno endOffset hold hsuffix
-          · have hendEq : endOffset = consumed.length + 1 := by simp at hend; omega
-            subst endOffset
-            have hfull : (consumed ++ [x]).take (consumed.length + 1) = consumed ++ [x] := by
-              have hlength : consumed.length + 1 = (consumed ++ [x]).length := by simp
-              rw [hlength, List.take_length]
-            rw [hfull] at hsuffix
-            have htableSize : table.size = pattern.length := htable.1
-            have hmax := hnext.2.2 pattern.length (Nat.le_refl _) (by
-              simpa [List.take_length] using hsuffix)
-            have hnextLe := hnext.1
-            have : next.val = table.size := by omega
-            exact hfound this
-        have hrec := ih (offset + 1) next (by simp [hoffset]) hnext hnoNext
-        simpa only [List.append_assoc, List.singleton_append] using hrec
-private theorem timedScan_initial_correct [BEq α] [LawfulBEq α]
-    {pattern : List α} (table : Array.PrefixTable α)
-    (htable : IsPrefixTable pattern table) (text : List α) (hpattern : pattern ≠ []) :
-    (∀ start, (timedScan table 0 0 text).ret = some start →
-      ∃ endOffset, FirstEnd pattern text endOffset ∧
-        start = endOffset - pattern.length) ∧
-    ((timedScan table 0 0 text).ret = none →
-      ∀ endOffset, endOffset ≤ text.length →
-        ¬pattern.IsSuffix (text.take endOffset)) := by
-  have hstate : (0 : Fin (table.size + 1)).val ≤ pattern.length ∧
-      (pattern.take (0 : Fin (table.size + 1)).val).IsSuffix [] ∧
-      ∀ k, k ≤ pattern.length → (pattern.take k).IsSuffix [] →
-        k ≤ (0 : Fin (table.size + 1)).val := by
-    refine ⟨by simp, by simp, ?_⟩
-    intro k hk hsuffix
-    have hlength := hsuffix.length_le
-    simp [List.length_take, Nat.min_eq_left hk] at hlength
-    omega
-  have hno : ∀ endOffset, endOffset ≤ ([] : List α).length →
-      ¬pattern.IsSuffix ([].take endOffset) := by
-    intro endOffset hend hsuffix
-    have hendZero : endOffset = 0 := by simpa using hend
-    subst endOffset
-    exact hpattern (List.suffix_nil.mp (by simpa using hsuffix))
-  simpa using timedScan_correct htable 0 0 rfl hstate hno text
-private theorem kmpSearch_cons_correct [BEq α] [LawfulBEq α]
-    (head : α) (tail text : List α) :
-    (∀ start, (kmpSearch (head :: tail) text).ret = some start →
-      ∃ endOffset, FirstEnd (head :: tail) text endOffset ∧
-        start = endOffset - (head :: tail).length) ∧
-    ((kmpSearch (head :: tail) text).ret = none →
-      ∀ endOffset, endOffset ≤ text.length →
-        ¬(head :: tail).IsSuffix (text.take endOffset)) := by
-  let build := timedBuildFrom (default : Array.PrefixTable α) (head :: tail)
-  have htable : IsPrefixTable (head :: tail) build.ret := by
-    rw [ret_timedBuild]
-    exact isPrefixTable_mkPrefixTable (head :: tail)
-  have hscan := timedScan_initial_correct build.ret htable text (by simp)
-  simpa [kmpSearch, build] using hscan
-private theorem kmpSearch_some_sound [BEq α] [LawfulBEq α]
-    (pattern text : List α) (start : Nat)
-    (hresult : (kmpSearch pattern text).ret = some start) :
-    Cslib.Algorithms.Lean.StringMatching.MatchAt pattern text start ∧
-      ∀ earlier < start,
-        ¬Cslib.Algorithms.Lean.StringMatching.MatchAt pattern text earlier := by
+        · rw [matchAt_iff_suffix_take, hend, List.take_append_of_le_length le_rfl, List.take_length]
+          exact ⟨by simp, hs⟩
+        · intro earlier he h
+          rw [List.append_assoc] at h
+          have := hnew _ earlier h
+          omega
+      · have hnoNext (o : Nat) (h : MatchAt pattern (consumed ++ [x]) o) : False := by
+          have hlo := hnew _ o h
+          obtain ⟨hhi, hs⟩ := (matchAt_iff_suffix_take ..).1 h
+          have hend : o + pattern.length = (consumed ++ [x]).length := by
+            simp only [List.length_append, List.length_singleton] at hhi ⊢
+            omega
+          rw [hend, List.take_length] at hs
+          have hmax := hnext.2.2 pattern.length le_rfl (by simpa using hs)
+          have hbound := hnext.1
+          omega
+        simpa using ih _ hnext hnoNext
+
+private theorem kmpSearch_spec [BEq α] [LawfulBEq α] (pattern text : List α) :
+    match (kmpSearch pattern text).ret with
+    | some start => MatchAt pattern text start ∧ ∀ earlier < start, ¬MatchAt pattern text earlier
+    | none => ∀ o, ¬MatchAt pattern text o := by
   cases pattern with
-  | nil =>
-      simp [kmpSearch] at hresult
-      subst start
-      simp [Cslib.Algorithms.Lean.StringMatching.MatchAt]
+  | nil => simp [kmpSearch, MatchAt]
   | cons head tail =>
-      obtain ⟨endOffset, hfirst, hstart⟩ :=
-        (kmpSearch_cons_correct head tail text).1 start hresult
-      have hmatch := firstEnd_matchAt hfirst
-      rwa [hstart]
-private theorem kmpSearch_none_sound [BEq α] [LawfulBEq α]
-    (pattern text : List α) (hresult : (kmpSearch pattern text).ret = none) :
-    ∀ offset, ¬Cslib.Algorithms.Lean.StringMatching.MatchAt pattern text offset := by
-  cases pattern with
-  | nil => simp [kmpSearch] at hresult
-  | cons head tail =>
-      intro offset hmatch
-      have hsuffix := matchAt_suffix_take_add hmatch
-      exact (kmpSearch_cons_correct head tail text).2 hresult
-        (offset + (head :: tail).length) hsuffix.1 hsuffix.2
+      have htable := isPrefixTable_mkPrefixTable (head :: tail)
+      rw [← ret_timedBuild] at htable
+      refine timedScan_correct (consumed := []) htable 0 ⟨by simp, by simp, fun k hk h => ?_⟩
+        (by simp [MatchAt]) text
+      have := h.length_le
+      simp only [List.length_take, List.length_nil] at this
+      simp only [Fin.val_zero]
+      omega
 
 /-- **KMP returns the first match.** Let $p$ and $t$ be lists over a type with a lawful boolean
 equality, and write $|t|$ for the length of $t$. For every natural number $i$, KMP search for
@@ -751,20 +481,12 @@ theorem kmpSearch_eq_some_iff [BEq α] [LawfulBEq α]
       Cslib.Algorithms.Lean.StringMatching.MatchAt pattern text offset ∧
         ∀ earlier < offset,
           ¬Cslib.Algorithms.Lean.StringMatching.MatchAt pattern text earlier := by
-  constructor
-  · exact kmpSearch_some_sound pattern text offset
-  · rintro ⟨hmatch, hleast⟩
-    cases hresult : (kmpSearch pattern text).ret with
-    | none => exact False.elim (kmpSearch_none_sound pattern text hresult offset hmatch)
-    | some found =>
-        have hfound := kmpSearch_some_sound pattern text found hresult
-        have heq : found = offset := by
-          by_contra hne
-          rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
-          · exact hleast found hlt hfound.1
-          · exact hfound.2 offset hgt hmatch
-        subst found
-        rfl
+  have h := kmpSearch_spec pattern text
+  split at h <;> rename_i hr
+  · rw [hr, Option.some.injEq]
+    exact ⟨fun he => he ▸ h, fun h' => le_antisymm (not_lt.1 fun hlt => h.2 _ hlt h'.1)
+      (not_lt.1 fun hlt => h'.2 _ hlt h.1)⟩
+  · simp [hr, h]
 
 /-- **KMP finds no match exactly when no offset matches.** For lists $p$ and $t$ over a type
 with a lawful boolean equality, write $|t|$ for the length of $t$. KMP search for $p$ in $t$
@@ -775,13 +497,10 @@ theorem kmpSearch_eq_none_iff [BEq α] [LawfulBEq α]
     (pattern text : List α) :
     (kmpSearch pattern text).ret = none ↔
       ∀ offset, ¬Cslib.Algorithms.Lean.StringMatching.MatchAt pattern text offset := by
-  constructor
-  · exact kmpSearch_none_sound pattern text
-  · intro hnone
-    cases hresult : (kmpSearch pattern text).ret with
-    | none => rfl
-    | some offset =>
-        exact False.elim (hnone offset (kmpSearch_some_sound pattern text offset hresult).1)
+  have h := kmpSearch_spec pattern text
+  split at h <;> rename_i hr
+  · simpa [hr] using ⟨_, h.1⟩
+  · simp [hr, h]
 
 /-- **KMP finds no match exactly when the pattern does not occur.** For lists $p$ (the pattern)
 and $t$ (the text) over a type with a lawful boolean equality, KMP search for $p$ in $t$ returns
@@ -790,18 +509,8 @@ $u$, $v$ with $t = u \, p \, v$ (concatenation). -/
 theorem kmpSearch_eq_none_iff_not_isInfix [BEq α] [LawfulBEq α]
     (pattern text : List α) :
     (kmpSearch pattern text).ret = none ↔ ¬pattern.IsInfix text := by
-  rw [kmpSearch_eq_none_iff]
-  constructor
-  · intro hnone hinfix
-    obtain ⟨offset, hmatch⟩ :=
-      (Cslib.Algorithms.Lean.StringMatching.exists_matchAt_iff_isInfix pattern text).mpr hinfix
-    exact hnone offset hmatch
-  · intro hnot offset hmatch
-    exact hnot <|
-      (Cslib.Algorithms.Lean.StringMatching.exists_matchAt_iff_isInfix pattern text).mp
-        ⟨offset, hmatch⟩
+  rw [kmpSearch_eq_none_iff, ← exists_matchAt_iff_isInfix, not_exists]
 
-open Cslib.Algorithms.Lean.StringMatching
 private theorem dropInfix?_map_length_eq_some_iff [BEq α] [LawfulBEq α]
     (pattern text : List α) (offset : Nat) :
     (List.dropInfix? text pattern).map (fun result => result.1.length) = some offset ↔
@@ -863,145 +572,33 @@ theorem kmpSearch_eq_dropInfix?_map_length [BEq α] [LawfulBEq α]
       apply Option.ext
       intro offset
       rw [kmpSearch_eq_some_iff, dropInfix?_map_length_eq_some_iff]
-private theorem timedStep_time_add_ret_le [BEq α]
-    (table : Array.PrefixTable α) (x : α) (state : Fin (table.size + 1)) :
-    (timedStep table x state).time +
-        (timedStep table x state).ret.val ≤ state.val + 2 := by
-  induction hstate : state.val using Nat.strong_induction_on generalizing state with
-  | ind stateValue ih =>
-      obtain ⟨state, hstateSize⟩ := state
-      simp only at hstate
-      subst stateValue
-      rw [timedStep.eq_def]
-      by_cases hsize : state < table.size
-      · simp only [hsize, ↓reduceDIte, time_bind, time_tick]
-        by_cases heq : (x == table.toArray[state].1) = true
-        · simp only [heq, ite_true, time_pure, ret_bind, ret_pure]
-          omega
-        · simp only [heq, Bool.false_eq_true, ↓reduceIte, ret_bind]
-          cases state with
-          | zero => simp
-          | succ q =>
-              have hindex : q < table.size := Nat.lt_of_succ_lt_succ hstateSize
-              let failure := table.toArray[q].2
-              have hfailureLt : failure < q + 1 :=
-                Nat.lt_succ_of_le (table.valid hindex)
-              change 1 +
-                  (timedStep table x
-                    ⟨failure, hfailureLt.trans hstateSize⟩).time +
-                  (timedStep table x
-                    ⟨failure, hfailureLt.trans hstateSize⟩).ret.val ≤ (q + 1) + 2
-              have hrec := ih failure hfailureLt
-                ⟨failure, hfailureLt.trans hstateSize⟩ rfl
-              have hrec' : 1 +
-                  (timedStep table x
-                    ⟨failure, hfailureLt.trans hstateSize⟩).time +
-                  (timedStep table x
-                    ⟨failure, hfailureLt.trans hstateSize⟩).ret.val ≤
-                  1 + (failure + 2) := by
-                simpa only [Nat.add_assoc] using Nat.add_le_add_left hrec 1
-              have hbound : 1 + (failure + 2) ≤ (q + 1) + 2 := by omega
-              exact Nat.le_trans hrec' hbound
-      · simp only [hsize, ↓reduceDIte]
-        cases state with
-        | zero => simp
-        | succ q =>
-            have hindex : q < table.size := Nat.lt_of_succ_lt_succ hstateSize
-            let failure := table.toArray[q].2
-            have hfailureLt : failure < q + 1 :=
-              Nat.lt_succ_of_le (table.valid hindex)
-            have hrec := ih failure hfailureLt
-              ⟨failure, hfailureLt.trans hstateSize⟩ rfl
-            exact Nat.le_trans hrec (by omega)
+
 private theorem timedScan_time_le [BEq α] (table : Array.PrefixTable α)
     (offset : Nat) (state : Fin (table.size + 1)) (text : List α) :
-    (timedScan table offset state text).time ≤
-      2 * text.length + state.val := by
+    (timedScan table offset state text).time ≤ 2 * text.length + state.val := by
   induction text generalizing offset state with
-  | nil => simp [timedScan.eq_def]
+  | nil => simp [timedScan]
   | cons x xs ih =>
-      rw [timedScan.eq_def, time_bind, ret_timedStep]
-      let next := table.step x state
-      have hstep := timedStep_time_add_ret_le table x state
-      have hret := congrArg Fin.val (ret_timedStep table x state)
-      have hstepNext : (timedStep table x state).time + next.val ≤
-          state.val + 2 := by omega
-      by_cases hfound : next.val = table.size
-      · simp only [next, hfound, ite_true, time_pure, List.length_cons]
-        have hnonneg : 0 ≤ next.val := Nat.zero_le _
-        omega
-      · simp only [next, hfound, ite_false, List.length_cons]
-        have hrest := ih (offset + 1) next
-        have hsum : (timedStep table x state).time +
-              (2 * xs.length + next.val) ≤ 2 * (xs.length + 1) + state.val := by
-          omega
-        exact Nat.le_trans (Nat.add_le_add_left hrest _) hsum
-private def failurePotential (table : Array.PrefixTable α) : Nat :=
-  (table.toArray.back?.map Prod.snd).getD 0
-private lemma failurePotential_eq_last (table : Array.PrefixTable α)
-    (hsize : table.size ≠ 0) :
-    failurePotential table = (table.toArray[table.size - 1]'(by
-      have hpos := Nat.pos_of_ne_zero hsize
-      exact Nat.sub_lt hpos Nat.zero_lt_one)).2 := by
-  have hpos := Nat.pos_of_ne_zero hsize
-  have hindex : table.size - 1 < table.size := Nat.sub_lt hpos Nat.zero_lt_one
-  rw [failurePotential, Array.back?_eq_getElem?, Array.getElem?_eq_getElem hindex]
-  rfl
-private lemma timedStep_at_size_time_add_ret_le [BEq α]
-    (table : Array.PrefixTable α) (x : α) (state : Fin (table.size + 1))
-    (hstate : state.val = table.size) :
-    (timedStep table x state).time +
-        (timedStep table x state).ret.val ≤
-      failurePotential table + 2 := by
-  obtain ⟨state, hstateSize⟩ := state
-  simp only at hstate
-  rw [timedStep.eq_def]
-  simp only [show ¬state < table.size by omega, ↓reduceDIte]
-  cases state with
-  | zero =>
-      have hsize : table.size = 0 := by omega
-      simp [failurePotential, Array.back?_eq_getElem?, hsize]
-  | succ q =>
-      have hindex : q < table.size := by omega
-      let failure := table.toArray[q].2
-      have hfailureLt : failure < q + 1 := Nat.lt_succ_of_le (table.valid hindex)
-      have hpotential : failurePotential table = failure := by
-        rw [failurePotential_eq_last table (by omega)]
-        congr 2
-        omega
-      have hstep := timedStep_time_add_ret_le table x
-        ⟨failure, hfailureLt.trans hstateSize⟩
-      simpa [hpotential] using hstep
+      obtain ⟨state, hlt⟩ := state
+      obtain ⟨hret, htime, -⟩ := timedStep_spec table x state hlt
+      rw [timedScan, time_bind, hret]
+      have hrest := ih (offset + 1) (table.step x ⟨state, hlt⟩)
+      split <;> simp only [time_pure, List.length_cons] <;> omega
 
 private theorem timedBuild_time_add_potential_le [BEq α]
     (table : Array.PrefixTable α) (xs : List α) :
-    (timedBuildFrom table xs).time +
-        failurePotential (timedBuildFrom table xs).ret ≤
+    (timedBuildFrom table xs).time + failurePotential (timedBuildFrom table xs).ret ≤
       failurePotential table + 2 * xs.length := by
   induction xs generalizing table with
-  | nil => simp [timedBuildFrom.eq_def]
+  | nil => simp [timedBuildFrom]
   | cons x xs ih =>
-      rw [timedBuildFrom.eq_def]
-      let step := timedStep table x ⟨table.size, Nat.lt_succ_self _⟩
-      let nextTable := extendWith table x step.ret
-      let rest := timedBuildFrom nextTable xs
-      have hstep := timedStep_at_size_time_add_ret_le table x
-        ⟨table.size, Nat.lt_succ_self _⟩ rfl
-      have hrest := ih nextTable
-      have hpotential : failurePotential nextTable = step.ret.val := by
-        simp [nextTable, failurePotential, extendWith, Array.back?_push]
-      change step.time + rest.time + failurePotential rest.ret ≤
-        failurePotential table + 2 * (xs.length + 1)
-      dsimp only [step, nextTable, rest] at hrest hpotential ⊢
+      obtain ⟨hret, -, hfull⟩ := timedStep_spec table x table.size (Nat.lt_succ_self _)
+      have hrest := ih (extendWith table x (table.step x ⟨table.size, Nat.lt_succ_self _⟩))
+      have hstep := hfull rfl
+      simp only [timedBuildFrom, hret, List.length_cons]
+      simp only [failurePotential, extendWith, Array.back?_push, Option.map_some,
+        Option.getD_some] at hrest hstep ⊢
       omega
-
-private theorem timedBuild_time_le [BEq α] (pattern : List α) :
-    (timedBuildFrom (default : Array.PrefixTable α) pattern).time ≤
-      2 * pattern.length := by
-  have hbound := timedBuild_time_add_potential_le
-    (default : Array.PrefixTable α) pattern
-  have hdefault : failurePotential (default : Array.PrefixTable α) = 0 := rfl
-  omega
 
 /-- **KMP search makes linearly many comparisons.** For any pattern $p$ and text $t$, lists over
 a type with a boolean equality, KMP search for $p$ in $t$ makes at most $2|p| + 2|t|$ symbol
@@ -1012,16 +609,10 @@ theorem kmpSearch_time_le [BEq α] (pattern text : List α) :
   cases pattern with
   | nil => simp [kmpSearch]
   | cons head tail =>
-      rw [kmpSearch]
-      dsimp only
-      let build := timedBuildFrom (default : Array.PrefixTable α) (head :: tail)
-      have hbuild := timedBuild_time_le (α := α) (head :: tail)
-      have hscan := timedScan_time_le build.ret 0 0 text
-      have hscan' : (timedScan build.ret 0 0 text).time ≤
-          2 * text.length := by simpa using hscan
-      change build.time + (timedScan build.ret 0 0 text).time ≤
-        2 * (head :: tail).length + 2 * text.length
-      dsimp only [build] at hscan' ⊢
+      have hbuild := timedBuild_time_add_potential_le (default : Array.PrefixTable α) (head :: tail)
+      have hscan := timedScan_time_le (timedBuildFrom default (head :: tail)).ret 0 0 text
+      have hdefault : failurePotential (default : Array.PrefixTable α) = 0 := rfl
+      simp only [kmpSearch, Fin.val_zero] at hscan ⊢
       omega
 
 end Cslib.Algorithms.Lean.TimeM
@@ -1046,7 +637,7 @@ theorem mkPrefixTable_failure_spec {α : Type u} [BEq α] [LawfulBEq α]
     failure ≤ q ∧
       (pattern.take failure).IsSuffix (pattern.take (q + 1)) ∧
       ∀ k, k ≤ q → (pattern.take k).IsSuffix (pattern.take (q + 1)) → k ≤ failure :=
-  Cslib.Algorithms.Lean.TimeM.prefixTable_failure_spec_internal pattern q hq
+  (Cslib.Algorithms.Lean.TimeM.isPrefixTable_mkPrefixTable pattern).2 q (by simpa using hq)
 
 /-- **Correctness of the KMP transition.** Let $p$ be a pattern of length $n$ over a type with
 a lawful boolean equality, and write $p_{<k}$ for its prefix of length $k$. Let $c$ be a list,
@@ -1068,8 +659,8 @@ theorem mkPrefixTable_step_spec {α : Type u} [BEq α] [LawfulBEq α]
       (pattern.take next.val).IsSuffix (consumed ++ [x]) ∧
       ∀ k, k ≤ pattern.length →
         (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ next.val :=
-  Cslib.Algorithms.Lean.TimeM.prefixTable_step_spec_internal
-    pattern consumed x state hstate
+  Cslib.Algorithms.Lean.TimeM.step_spec
+    (Cslib.Algorithms.Lean.TimeM.isPrefixTable_mkPrefixTable pattern) x state hstate
 
 end Array
 
