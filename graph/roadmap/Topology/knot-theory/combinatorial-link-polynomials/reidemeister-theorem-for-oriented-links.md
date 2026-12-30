@@ -18,10 +18,11 @@ Use the same component correspondence on both sides: for labeled links preserve 
 
 - [Oriented link diagram, crossing sign, and writhe](oriented-link-diagram-and-crossing-sign.md)
 - [Isotopy of parametrized links](../knots-links-and-ambient-isotopy/isotopic-2.md)
+- [Links with the same oriented diagram are ambient isotopic](links-with-the-same-diagram-are-isotopic.md)
 
 ## Expansion
 
-- Smooth ambient isotopy of any two oriented links with the same diagram.
+- Smooth ambient isotopy of any two oriented links with the same diagram: [its page](links-with-the-same-diagram-are-isotopic.md).
 - Realization of planar isotopies and oriented Reidemeister moves by smooth ambient isotopies.
 - Piecewise-linear approximation of a smooth ambient isotopy of oriented links, preserving the endpoint diagrams up to planar isotopy.
 - Equivalence of piecewise-linear ambient isotopy of polygonal links and finite sequences of elementary triangle moves.
