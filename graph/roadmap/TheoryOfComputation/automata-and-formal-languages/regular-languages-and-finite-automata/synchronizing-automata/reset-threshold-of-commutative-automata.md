@@ -10,7 +10,9 @@ $i \cdot a = \max(i - 1, 0)$.
 
 ## Expansion
 
-A good expansion credits the known bound to a source with its exact location, and treats the larger classes of automata for which a linear bound is known, each with its source.
+Two other classes with the bound $n - 1$ have their own pages: [weakly acyclic automata](reset-threshold-of-weakly-acyclic-automata.md) and
+[automata in which every long word is a reset word](reset-words-of-definite-automata.md). A good expansion credits the known bound for commutative
+automata to a source with its exact location, and treats the larger classes of automata for which a linear bound is known, each with its source.
 
 ## Depends on
 

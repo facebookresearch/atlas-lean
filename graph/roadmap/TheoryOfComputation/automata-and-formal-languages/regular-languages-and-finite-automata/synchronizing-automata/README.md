@@ -12,6 +12,8 @@ best upper bounds known are cubic.
 - [The Černý conjecture](the-cerny-conjecture.md)
 - [Reset threshold of an automaton with a zero state](reset-threshold-with-a-zero-state.md)
 - [Reset threshold of commutative automata](reset-threshold-of-commutative-automata.md)
+- [Reset threshold of weakly acyclic automata](reset-threshold-of-weakly-acyclic-automata.md)
+- [Automata in which every long word is a reset word](reset-words-of-definite-automata.md)
 - [Reset threshold of automata with balanced transitions](reset-threshold-of-eulerian-automata.md)
 - [Synchronizability of deterministic one-counter automata is undecidable](synchronizability-of-deterministic-one-counter.md)
 - [Real-time deterministic one-counter automaton](real-time-deterministic-one-counter-automaton.md)
