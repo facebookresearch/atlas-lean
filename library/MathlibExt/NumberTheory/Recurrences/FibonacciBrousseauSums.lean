@@ -12,7 +12,6 @@ public import MathlibExt.NumberTheory.Recurrences.KFibonacciBrousseauSums
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.NumberTheory.Recurrences.Internal.BrousseauSum
-import MathlibExt.NumberTheory.Recurrences.SubsequenceSecondOrderRecurrence
 
 /-!
 # Brousseau sums of Fibonacci numbers
@@ -67,13 +66,17 @@ public theorem fibonacci_brousseau_sum_mul_odd (m : ℕ) (hm : Odd m) (n p : ℕ
         k * ((n : ℚ) + 1) ^ p := by
       simpa only [C, add_sub_cancel_right] using BrousseauSum.coeff_shift k hk p ((n : ℚ) + 1)
     have hF : F (n + 2) = k * F (n + 1) + F n := by
-      have h := (subsequence_secondOrderRecurrence fibonacciLucasParams
-        (lucasU fibonacciLucasParams) (lucasU_add_two _) m 0).1 n
-      simp only [lucasU_fibonacciLucasParams, lucasV_fibonacciLucasParams, add_zero,
-        show fibonacciLucasParams.q ^ m = -1 from hm.neg_one_pow, neg_one_mul, sub_neg_eq_add] at h
-      change (Nat.fib (m * (n + 2)) : ℚ) =
-        lucasNumber m * Nat.fib (m * (n + 1)) + Nat.fib (m * n)
-      exact_mod_cast h
+      obtain ⟨j, rfl⟩ := Nat.exists_eq_add_one.mpr hm.pos
+      have hj : Even j := by simpa [parity_simps] using hm
+      have h := congrArg (Int.cast : ℤ → ℚ) (lucasU_cassini fibonacciLucasParams j)
+      change (Nat.fib ((j + 1) * (n + 2)) : ℚ) =
+        lucasNumber (j + 1) * Nat.fib ((j + 1) * (n + 1)) + Nat.fib ((j + 1) * n)
+      rw [show (j + 1) * (n + 2) = (j + 1) * n + (2 * j + 1) + 1 by ring, Nat.fib_add,
+        mul_add_one _ n, ← add_assoc, Nat.fib_add _ j]
+      push_cast [lucasU_fibonacciLucasParams, lucasNumber_add_one_eq_fib_add_fib, add_assoc,
+        Nat.reduceAdd, Nat.fib_two_mul_add_one, Nat.fib_two_mul_add_two, Nat.fib_add_two,
+        show fibonacciLucasParams.q = -1 from rfl, hj.neg_one_pow] at h ⊢
+      linear_combination Nat.fib ((j + 1) * n) * h
     simp only [Nat.cast_add_one]
     rw [hF]
     linear_combination -F (n + 1) * hC

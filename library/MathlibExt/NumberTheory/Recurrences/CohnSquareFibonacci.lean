@@ -19,7 +19,6 @@ import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.Recurrences.CohnTwiceSquareLucas
 import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
 import MathlibExt.NumberTheory.Recurrences.SquareFibonacciLucas
-import MathlibExt.NumberTheory.Recurrences.SubsequenceSecondOrderRecurrence
 
 @[expose] public section
 
@@ -57,18 +56,25 @@ takes `(hn : 0 < n)` to formalize the intended positive-natural-index form.
 repository's canonical Lucas-number sequence; no parallel `Fₙ₋₁ + Fₙ₊₁`
 encoding is used. -/
 
+/-- Fibonacci and Lucas numbers satisfy $F_{m+2k} = L_k F_{m+k} - (-1)^k F_m$ for $m, k \ge 0$. -/
+private theorem fib_add_two_mul (m : ℕ) : ∀ k : ℕ, (Nat.fib (m + 2 * k) : ℤ) =
+    lucasNumber k * Nat.fib (m + k) - (-1) ^ k * Nat.fib m
+  | 0 => by simp [lucasNumber]; ring
+  | k + 1 => by
+    have hC : _ = (-1 : ℤ) ^ k := lucasU_cassini fibonacciLucasParams k
+    rw [show m + 2 * (k + 1) = m + (2 * k + 1) + 1 by ring, Nat.fib_add, ← add_assoc, Nat.fib_add m]
+    push_cast [lucasU_fibonacciLucasParams, lucasNumber_add_one_eq_fib_add_fib, add_assoc,
+      Nat.reduceAdd, Nat.fib_two_mul_add_one, Nat.fib_two_mul_add_two, Nat.fib_add_two] at hC ⊢
+    linear_combination Nat.fib m * hC
+
 private theorem lucasNumber_dvd_fib_add_two_mul_mul_sub (k : ℕ) (hk : Even k) (m j : ℕ) :
     ((lucasNumber k : ℤ)) ∣ (Nat.fib (m + 2 * k * j) : ℤ) - (-1 : ℤ) ^ j * (Nat.fib m : ℤ) := by
   induction j with
   | zero => simp
   | succ j ih =>
-    have h := (subsequence_secondOrderRecurrence fibonacciLucasParams
-      (lucasU fibonacciLucasParams) (lucasU_add_two _) k (m + 2 * k * j)).1 0
-    simp only [lucasU_fibonacciLucasParams, lucasV_fibonacciLucasParams, mul_zero, zero_add,
-      show fibonacciLucasParams.q ^ k = 1 from hk.neg_one_pow] at h
-    rw [show k * 2 + (m + 2 * k * j) = m + 2 * k * (j + 1) by ring] at h
-    convert dvd_sub (dvd_mul_right (lucasNumber k : ℤ)
-      (Nat.fib (k * 1 + (m + 2 * k * j)))) ih using 1
+    have h := fib_add_two_mul (m + 2 * k * j) k
+    rw [hk.neg_one_pow, add_assoc, ← mul_add_one] at h
+    convert dvd_sub (dvd_mul_right (lucasNumber k : ℤ) (Nat.fib (m + 2 * k * j + k))) ih using 1
     linear_combination h
 
 private theorem exists_eq_three_pow_mul_even_not_dvd (s : ℕ) (hs0 : s ≠ 0) (hseven : Even s) :
