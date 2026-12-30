@@ -5,6 +5,12 @@ Bringmann's construction of two planar polygonal curves from a CNF formula, whos
 - [Discrete Fréchet distance with simultaneous steps](discrete-frechet-distance-with-simultaneous-steps.md)
 - [The Fréchet distance is at most the discrete Fréchet distance with simultaneous steps](frechet-distance-is-at-most-the-discrete-distance-with-simultaneous-steps.md)
 - [CNF-SAT reduces to the Fréchet distance with a constant gap](cnf-sat-reduces-to-the-frechet-distance-with-a-gap.md)
+- [Clause gadgets of Bringmann's reduction](clause-gadgets-of-bringmanns-reduction.md)
+- [Assignment gadgets of Bringmann's reduction](assignment-gadgets-of-bringmanns-reduction.md)
+- [Curves of Bringmann's reduction and their close vertex pairs](curves-of-bringmanns-reduction-and-their-close-vertex-pairs.md)
+- [Discrete Fréchet distance of the curves of Bringmann's reduction](discrete-frechet-distance-of-the-curves-of-bringmanns-reduction.md)
+- [Symmetric points of two assignment gadgets of Bringmann's reduction](symmetric-points-of-two-assignment-gadgets-of-bringmanns-reduction.md)
+- [Fréchet distance of the curves of Bringmann's reduction](frechet-distance-of-the-curves-of-bringmanns-reduction.md)
 - [No strongly subquadratic Fréchet algorithm under the strong exponential time hypothesis](no-strongly-subquadratic-frechet-algorithm-under-seth.md)
 
 ## Sources
