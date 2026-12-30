@@ -16,6 +16,9 @@ A multiplicative generator need not give a normal basis. Here the Frobenius conj
 
 - [Frobenius annihilators and the dimension of a conjugate span](frobenius-annihilator.md)
 - [Character sums on a Frobenius hyperplane with selected factors excluded](hyperplane-character-bound.md)
+- [Frobenius coordinates of the trace hyperplane](frobenius-coordinates-of-the-trace-hyperplane.md)
+- [Excluded-factor weights as averages of additive characters](excluded-factor-weights-as-averages-of-additive-characters.md)
+- [A Gauss sum bound on an additive subgroup](gauss-sum-bound-on-an-additive-subgroup.md)
 - [A joint sieve for primitive elements with a prescribed Frobenius annihilator](primitive-hyperplane-sieve.md)
 - [Primitive 1-normal elements for the exceptional pairs of the sieve](witnesses-for-the-exceptional-pairs.md)
 

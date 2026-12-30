@@ -31,15 +31,18 @@ $$
 
 ## Proof depends on
 
-- [Frobenius generates the Galois group](../../../structure-of-finite-fields/galois-group-is-generated-by-frobenius.md)
-- [Normal basis theorem](../../../../galois-theory/finite-galois-extensions/normal-basis-theorem.md)
-- [Frobenius rotates normal basis coordinates](../../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/normal-basis-map-bijective-frobenius.md)
-- [Polynomial division](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/euclidean-division-over-a-field.md) and [quotient rings](../../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
-- [Chinese remainder theorem](../../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/chinese-remainder-theorem-for-rings.md)
+- [Frobenius coordinates of the trace hyperplane](frobenius-coordinates-of-the-trace-hyperplane.md): $V\cong F[X]/(D)$ through $\sigma$, so $\dim_FV=n-1$, with jointly surjective residue maps $\pi_P$.
+- [Excluded-factor weights as averages of additive characters](excluded-factor-weights-as-averages-of-additive-characters.md): $w_T$ as a signed combination of averages of additive characters of $V$, nontrivial except for $S=\varnothing$.
+- [A Gauss sum bound on an additive subgroup](gauss-sum-bound-on-an-additive-subgroup.md): $|\sum_{x\in V}\chi(x)\psi(x)|\le|E|^{1/2}$ for nontrivial $\chi$ and any additive character $\psi$ of $V$.
+- The sum of a nontrivial additive character over a finite abelian group is zero (Mathlib, `AddChar.sum_eq_ite`).
+- The norm of a finite sum is at most the sum of the norms (Mathlib, `norm_sum_le`).
+- Two finite sums can be exchanged (Mathlib, `Finset.sum_comm`).
+- A finite set with $m$ elements has $2^m$ subsets (Mathlib, `Finset.card_powerset`).
+- [Size of a finite vector space](../../../../../Algebra/zeros-of-polynomials/trinomial-root-counts-over-finite-fields/size-of-a-finite-vector-space.md): a vector space of dimension $n-1$ over $\mathbb F_q$ has $q^{n-1}$ elements.
 
 ## Expansion
 
-Separate the coordinates of $V$ modulo $D$, the additive characters of the residue fields for $P\in T$, and the Gauss sum estimate for a character extended from $V$ to $E$.
+- Formalize the statement, derived here.
 
 ## Related results
 
