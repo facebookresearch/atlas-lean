@@ -19,17 +19,13 @@ $$
 
 ## Proof depends on
 
-- [Order of a meromorphic function as a local factorisation](meromorphic-order-eq-int-iff.md)
-- [A function analytic at each point of a set is differentiable on it](../../../../calculus-in-normed-spaces/smooth-maps/analytic-on-nhd-differentiable-on.md)
+- [Removing the order difference from a quotient](removing-the-order-difference-from-a-quotient.md)
+- [A fixed annulus detects equal orders](a-fixed-annulus-detects-equal-orders.md)
 - [Holomorphic functions are continuous](../../cauchy-riemann-equations/holomorphic-implies-continuous.md)
-- [Complex derivative at a point](../../cauchy-riemann-equations/complex-derivative.md)
-- [Product rule for holomorphic functions](../../../../calculus-in-normed-spaces/frechet-derivatives/product-rule-holomorphic.md)
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 
 ## Expansion
 
-- Existence of a holomorphic extension with nonzero central value for equal finite orders.
-- Equality of the orders whenever such an extension exists.
+For equal orders take the unit itself as the extension. Conversely, use continuity at $a$ to trap the extension in the annulus with radii $|H(a)|/2$ and $2|H(a)|$ on a smaller disc. Only the punctured agreement is needed there.
 
 ## Sources
 
