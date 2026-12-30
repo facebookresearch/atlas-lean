@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapy
+public import Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapyMaximalRegularSolutionGlobal
 public import Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapyWeakSolutionBoundedHolder
 
 /-!
@@ -17,16 +18,19 @@ public import Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapyWeakSolu
 
 Fornoni's theorems on the non-local Cahn–Hilliard tumour model of
 `Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapy`: local maximal `Lᵖ_ρ` regularity
-with a blow-up alternative (Theorem 3.10), global maximal regularity (Theorem 4.7), strong
-well-posedness and Lipschitz dependence on the data (Theorems 4.8 and 4.11), existence of an
-optimal therapy (Theorem 5.2), Fréchet differentiability of the control-to-state map (Theorems 5.3
-and 5.5), well-posedness of the adjoint system (Theorem 5.7) and the first-order variational
-inequality (Theorem 5.9). Its explicit projection form is proved in the model's module
-(`ControlProblem.optimalityVI_iff_projection`).
+with a blow-up alternative (Theorem 3.10), strong well-posedness and Lipschitz dependence on the
+data (Theorems 4.8 and 4.11), existence of an optimal therapy (Theorem 5.2), Fréchet
+differentiability of the control-to-state map (Theorems 5.3 and 5.5), and the first-order
+variational inequality (Theorem 5.9), whose explicit projection form is proved in the
+model's module (`ControlProblem.optimalityVI_iff_projection`). Well-posedness of the adjoint
+system (Theorem 5.7) is proved in `NonlocalTherapyAdjoint.Terminal`
+(`exists_unique_adjoint`).
 
 Boundedness and Hölder continuity of weak solutions, `weak_solution_bounded_holder`
 (Propositions 4.1, 4.4 and 4.5), is proved in
 `Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapyWeakSolutionBoundedHolder`.
+Global maximal regularity, `maximal_regular_solution_global` (Theorem 4.7), is proved in
+`Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapyMaximalRegularSolutionGlobal`.
 
 Throughout, `Ω = {ρΩ < 0}` is a bounded connected `C²` domain of `ℝᴺ`, `N ∈ {2, 3}`, and
 `T > 0`. Solutions are encoded variationally (`Model.IsStateSolution`), with the Neumann
@@ -38,7 +42,7 @@ data" is quantified before the solutions it bounds.
 
 * M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard tumour
   growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, Theorems
-  3.10, 4.7, 4.8, 4.11, 5.2, 5.3, 5.5, 5.7 and 5.9.
+  3.10, 4.8, 4.11, 5.2, 5.3, 5.5 and 5.9.
 -/
 
 open MeasureTheory Set Filter Topology Function
@@ -81,25 +85,6 @@ public theorem_wanted exists_unique_maximal_regular_solution (M : Model N) (ρΩ
           ∀ᵐ z ∂(cylinder M.Ω τ), φ'.val z.1 z.2 = φ.val z.1 z.2 ∧ σ'.val z.1 z.2 = σ.val z.1 z.2) ∧
       (tplus = M.T ∨ (tplus < M.T ∧ Tendsto (fun t => wspNorm s p M.Ω (φ.val t) (φ.grad t) +
         wspNorm s p M.Ω (σ.val t) (σ.grad t)) (𝓝[<] tplus) (𝓝 ⊤)))
-
-/-- **Global maximal regularity** (Fornoni, Theorem 4.7). Assume `N ∈ {2, 3}`,
-`Ω = {ρΩ < 0}` is a bounded connected `C²` domain, `T > 0`, hypotheses A1–A7, B1, B2, B3–B4,
-B7, no chemotaxis (`χ = 0`), controls `u, v ∈ L^∞(Q_T)`, `p > N + 2`, `s = 2 - 2/p`, and initial
-data `(φ₀, σ₀) ∈ M^{s,p}` with gradients `Gφ₀, Gσ₀`. Then the maximal regular solution with
-`ρ = 1` exists on all of `[0, T)`: there is a maximal regular solution `(φ, σ)` on `[0, T)`
-(`Model.IsMaxRegSolution` with `τ = T`), so its maximal time is `t⁺ = T`.
-
-Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
-tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-Theorem 4.7. -/
-public theorem_wanted maximal_regular_solution_global (M : Model N) (ρΩ : (ℝ^N) → ℝ)
-    (hN : N = 2 ∨ N = 3) (hΩ : IsC2Domain M.Ω ρΩ) (hT : 0 < M.T)
-    (hM : M.StandingHypotheses) (hB1 : M.B1) (hB2 : M.B2) (hB34 : M.B34) (hB7 : M.B7)
-    (hχ : M.χ = 0) {p s : ℝ} (hp : (N : ℝ) + 2 < p) (hs : s = 2 - 2 / p)
-    {u v : ℝ → (ℝ^N) → ℝ} (hu : MemLp (uncurry u) ⊤ (cylinder M.Ω M.T))
-    (hv : MemLp (uncurry v) ⊤ (cylinder M.Ω M.T)) {φ₀ σ₀ : (ℝ^N) → ℝ} {Gφ₀ Gσ₀ : (ℝ^N) → ℝ^N}
-    (h₀ : M.IsCompatibleWsp ρΩ s p φ₀ σ₀ Gφ₀ Gσ₀) :
-    ∃ φ σ : SpaceTimeField N, M.IsMaxRegSolution ρΩ p 1 s M.T u v φ₀ σ₀ φ σ
 
 /-- **Strong well-posedness** (Fornoni, Theorem 4.8). Assume `N ∈ {2, 3}`, `Ω = {ρΩ < 0}` is a
 bounded connected `C²` domain, `T > 0`, hypotheses A1–A7, B1, B2, B3–B4, B7, no chemotaxis
