@@ -15,6 +15,7 @@ public import Mathlib.LinearAlgebra.Quotient.Defs
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Field.ZMod
+import Mathlib.Data.Fin.Tuple.Reflection
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Nat.Factorial.NatCast
 import Mathlib.FieldTheory.Finite.Basic
@@ -22,7 +23,6 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Quotient.Basic
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -109,63 +109,34 @@ private lemma reflect_reflect (x y z : ZMod p) :
   change 2 * z - (2 * y - x) = 2 * (2 * z - y) - (2 * z - x)
   ring
 
+-- Expanding the faces makes their entries compute definitionally on tuple literals.
+private lemma boundary_gen {m : ℕ} (x : Fin (m + 1) → ZMod p) :
+    rackBoundary p m (gen x) = ∑ j : Fin m, (-1 : ℤ) ^ j.val •
+      (gen (FinVec.etaExpand (rackFaceDelete x j.succ)) -
+        gen (FinVec.etaExpand (rackFaceAct x j.succ))) := by
+  simp [rackBoundary, Fin.sum_univ_succ, pow_succ]
+
 private lemma boundary₃ (x y z : ZMod p) :
     rackBoundary p 2 (gen ![x, y, z]) =
       (gen ![x, z] - gen ![x ◁ y, z]) - (gen ![x, y] - gen ![x ◁ z, y ◁ z]) := by
-  have d1 : rackFaceDelete ![x, y, z] ((0 : Fin 2).succ) = ![x, z] := by
-    funext i
-    fin_cases i <;> rfl
-  have a1 : rackFaceAct ![x, y, z] ((0 : Fin 2).succ) = ![x ◁ y, z] := by
-    funext i
-    fin_cases i <;> rfl
-  have d2 : rackFaceDelete ![x, y, z] ((0 : Fin 1).succ.succ) = ![x, y] := by
-    funext i
-    fin_cases i <;> rfl
-  have a2 : rackFaceAct ![x, y, z] ((0 : Fin 1).succ.succ) = ![x ◁ z, y ◁ z] := by
-    funext i
-    fin_cases i <;> rfl
-  simp only [rackBoundary, Finsupp.linearCombination_single, one_smul, Fin.sum_univ_succ,
-    Fin.sum_univ_zero, add_zero, Fin.val_zero, Fin.val_succ]
-  rw [d1, a1, d2, a2]
-  norm_num
-  abel
+  norm_num only [boundary_gen, Fin.sum_univ_two, Fin.val_zero, Fin.val_one, one_smul,
+    neg_one_smul, ← sub_eq_add_neg]
+  rfl
 
 private lemma boundary₄ (x y z w : ZMod p) :
     rackBoundary p 3 (gen ![x, y, z, w]) =
       (gen ![x, z, w] - gen ![x ◁ y, z, w]) -
       (gen ![x, y, w] - gen ![x ◁ z, y ◁ z, w]) +
       (gen ![x, y, z] - gen ![x ◁ w, y ◁ w, z ◁ w]) := by
-  have d1 : rackFaceDelete ![x, y, z, w] ((0 : Fin 3).succ) = ![x, z, w] := by
-    funext i
-    fin_cases i <;> rfl
-  have a1 : rackFaceAct ![x, y, z, w] ((0 : Fin 3).succ) = ![x ◁ y, z, w] := by
-    funext i
-    fin_cases i <;> rfl
-  have d2 : rackFaceDelete ![x, y, z, w] ((0 : Fin 2).succ.succ) = ![x, y, w] := by
-    funext i
-    fin_cases i <;> rfl
-  have a2 : rackFaceAct ![x, y, z, w] ((0 : Fin 2).succ.succ) = ![x ◁ z, y ◁ z, w] := by
-    funext i
-    fin_cases i <;> rfl
-  have d3 : rackFaceDelete ![x, y, z, w] ((0 : Fin 1).succ.succ.succ) = ![x, y, z] := by
-    funext i
-    fin_cases i <;> rfl
-  have a3 : rackFaceAct ![x, y, z, w] ((0 : Fin 1).succ.succ.succ) = ![x ◁ w, y ◁ w, z ◁ w] := by
-    funext i
-    fin_cases i <;> rfl
-  simp only [rackBoundary, Finsupp.linearCombination_single, one_smul, Fin.sum_univ_succ,
-    Fin.sum_univ_zero, add_zero, Fin.val_zero, Fin.val_succ]
-  rw [d1, a1, d2, a2, d3, a3]
-  norm_num
-  abel
+  norm_num only [boundary_gen, Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two,
+    one_smul, neg_one_smul, ← sub_eq_add_neg]
+  rfl
 
-private lemma tuple_eq_triple {A : Type*} (x : Fin 3 → A) : ![x 0, x 1, x 2] = x := by
-  funext i
-  fin_cases i <;> rfl
+private lemma tuple_eq_triple {A : Type*} (x : Fin 3 → A) : ![x 0, x 1, x 2] = x :=
+  FinVec.etaExpand_eq x
 
-private lemma tuple_eq_quadruple {A : Type*} (x : Fin 4 → A) : ![x 0, x 1, x 2, x 3] = x := by
-  funext i
-  fin_cases i <;> rfl
+private lemma tuple_eq_quadruple {A : Type*} (x : Fin 4 → A) : ![x 0, x 1, x 2, x 3] = x :=
+  FinVec.etaExpand_eq x
 
 private lemma boundary_sq (c : RackChain p 4) :
     rackBoundary p 2 (rackBoundary p 3 c) = 0 := by
@@ -314,6 +285,12 @@ private def twoCuts (q d a b : ℕ) : Prop :=
 private def threeCuts (q d a b c : ℕ) : Prop :=
   a ≤ b ∧ b ≤ c ∧ c ≤ d ∧ a ≤ q ∧ b - a ≤ q ∧ c - b ≤ q ∧ d - c ≤ q
 
+private lemma twoCuts.append {q d a b c : ℕ} (h : twoCuts q d a b) (hbc : b ≤ c) (hcd : c ≤ d) :
+    threeCuts q d a b c := by
+  unfold twoCuts at h
+  unfold threeCuts
+  omega
+
 /-- The factor arising from reflection of a prefix of degree `a`. -/
 private def paritySign {R : Type*} [Zero R] [One R] (a : ℕ) : R :=
   if a % 2 = 0 then 0 else 1
@@ -349,81 +326,47 @@ private lemma cut_exact {R : Type*} [CommRing R] {q d : ℕ} (hq : 2 ≤ q) (he 
       simp [ha, hb, h₀ hz]
     let H : ℕ → R := fun a => if a = 0 then -F 0 1 else F 1 a
     have hH (a : ℕ) (ha : ¬oneCut q d a) : H a = 0 := by
+      unfold oneCut at ha
       by_cases ha0 : a = 0
       · subst a
-        have hn : ¬twoCuts q d 0 1 := by
-          unfold oneCut at ha
-          unfold twoCuts
-          omega
-        simp [H, hF _ _ hn]
+        simp [H, hF 0 1 (by unfold twoCuts; omega)]
+      simp only [H, ite_eq_right ha0]
       by_cases hn : twoCuts q d 1 a
-      · have ha' : a = q + 1 := by
-          unfold oneCut at ha
-          unfold twoCuts at hn
-          omega
+      · have ha' : a = q + 1 := by unfold twoCuts at hn; omega
         subst a
         by_cases hd' : d = q + 2
-        · simp [H, h₁ hd']
-        · have ht : threeCuts q d 1 (q + 1) (q + 3) := by
-            unfold threeCuts
-            unfold twoCuts at hn
-            omega
-          have hna : ¬twoCuts q d (q + 1) (q + 3) := by
-            unfold twoCuts
-            omega
-          have hnb : ¬twoCuts q d 1 (q + 3) := by
-            unfold twoCuts
-            omega
-          have ho₁ : (q + 1) % 2 ≠ 0 := by omega
-          have ho₃ : (q + 3) % 2 ≠ 0 := by omega
-          have hh := hδ _ _ _ ht
-          simp [paritySign, ho₁, ho₃, hF _ _ hna, hF _ _ hnb] at hh
-          simp [H, hh]
-      · simp [H, ha0, hF _ _ hn]
+        · exact h₁ hd'
+        have hle := hn.2.1
+        have ht := hn.append (c := q + 3) (by omega) (by omega)
+        have ho₃ : (q + 3) % 2 ≠ 0 := by omega
+        simpa [paritySign, ho₃, hF (q + 1) (q + 3) (by unfold twoCuts; omega),
+          hF 1 (q + 3) (by unfold twoCuts; omega)] using hδ _ _ _ ht
+      · exact hF _ _ hn
     refine ⟨H, hH, ?_⟩
     intro a b hab
     by_cases ha : a = 0
     · subst a
       by_cases hb : b = 0
       · subst b
-        have ht : threeCuts q d 0 0 1 := by
-          unfold twoCuts at hab
-          unfold threeCuts
-          omega
-        simpa [paritySign] using hδ _ _ _ ht
-      · have ht : threeCuts q d 0 1 b := by
-          unfold twoCuts at hab
-          unfold threeCuts
-          omega
-        have hh := hδ _ _ _ ht
+        simpa [paritySign] using hδ 0 0 1 (hab.append (by decide) (by omega))
+      · unfold twoCuts at hab
+        have hh := hδ 0 1 b (by unfold threeCuts; omega)
         simp only [paritySign_zero, paritySign_one, zero_mul, one_mul, zero_sub] at hh
         simp [H, mul_neg]
         linear_combination -hh
-    · have hb : b ≠ 0 := by
-        unfold twoCuts at hab
-        omega
-      have ht : threeCuts q d 1 a b := by
-        unfold twoCuts at hab
-        unfold threeCuts
-        omega
-      have hh := hδ _ _ _ ht
+    · unfold twoCuts at hab
+      have hb : b ≠ 0 := by omega
+      have hh := hδ 1 a b (by unfold threeCuts; omega)
       rw [paritySign_one, one_mul] at hh
       simp [H, ha, hb]
       linear_combination hh
   · let G : ℕ → R := fun a => -F a d
     refine ⟨G, ?_, ?_⟩
     · intro a ha
-      have hn : ¬twoCuts q d a d := by
-        unfold oneCut at ha
-        unfold twoCuts
-        omega
-      simp [G, hF _ _ hn]
+      unfold oneCut at ha
+      simp [G, hF a d (by unfold twoCuts; omega)]
     · intro a b hab
-      have ht : threeCuts q d a b d := by
-        unfold twoCuts at hab
-        unfold threeCuts
-        omega
-      have hh := hδ _ _ _ ht
+      have hh := hδ a b d (hab.append hab.2.1 le_rfl)
       have hsign : (paritySign d : R) = 1 := by simp [paritySign, hd]
       rw [hsign, one_mul] at hh
       simp only [G, mul_neg]
@@ -986,36 +929,15 @@ private def differences₃ (x : Fin 3 → ZMod p) : Fin 3 → ZMod p :=
 private lemma cochain_boundary₃ [Fact p.Prime] (f : (Fin 2 → ZMod p) → ZMod p) (a b c : ZMod p) :
     cochain (fun t => f (differences₂ t)) (rackBoundary p 2 (gen ![a, b, c])) =
       coboundary₂ f (a - b) (b - c) c := by
-  rw [boundary₃]
-  simp only [map_sub, cochain_gen]
-  change f ![a - c, c] - f ![2 * b - a - c, c] -
-    (f ![a - b, b] - f ![2 * c - a - (2 * c - b), 2 * c - b]) = _
-  have h₁ : a - b + (b - c) = a - c := by ring
-  have h₂ : -(a - b) + (b - c) = 2 * b - a - c := by ring
-  have h₃ : b - c + c = b := by ring
-  have h₄ : 2 * c - a - (2 * c - b) = -(a - b) := by ring
-  have h₅ : -(b - c) + c = 2 * c - b := by ring
-  simp only [coboundary₂, h₁, h₂, h₃, h₄, h₅]
+  simp only [boundary₃, map_sub, cochain_gen, differences₂, Matrix.cons_val, reflect, coboundary₂]
+  ring_nf
 
 private lemma cochain_boundary₄ [Fact p.Prime] (f : (Fin 3 → ZMod p) → ZMod p) (a b c d : ZMod p) :
     cochain (fun t => f (differences₃ t)) (rackBoundary p 3 (gen ![a, b, c, d])) =
       coboundary₃ f (a - b) (b - c) (c - d) d := by
-  rw [boundary₄]
-  simp only [map_sub, map_add, cochain_gen]
-  change f ![a - c, c - d, d] - f ![2 * b - a - c, c - d, d] -
-    (f ![a - b, b - d, d] - f ![2 * c - a - (2 * c - b), 2 * c - b - d, d]) +
-    (f ![a - b, b - c, c] -
-      f ![2 * d - a - (2 * d - b), 2 * d - b - (2 * d - c), 2 * d - c]) = _
-  have h₁ : a - b + (b - c) = a - c := by ring
-  have h₂ : -(a - b) + (b - c) = 2 * b - a - c := by ring
-  have h₃ : b - c + (c - d) = b - d := by ring
-  have h₄ : 2 * c - a - (2 * c - b) = -(a - b) := by ring
-  have h₅ : -(b - c) + (c - d) = 2 * c - b - d := by ring
-  have h₆ : c - d + d = c := by ring
-  have h₇ : 2 * d - a - (2 * d - b) = -(a - b) := by ring
-  have h₈ : 2 * d - b - (2 * d - c) = -(b - c) := by ring
-  have h₉ : -(c - d) + d = 2 * d - c := by ring
-  simp only [coboundary₃, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉]
+  simp only [boundary₄, map_sub, map_add, cochain_gen, differences₃, Matrix.cons_val, reflect,
+    coboundary₃]
+  ring_nf
 
 /-- Evaluate the torsion cocycle on integer chains. -/
 private noncomputable def torsionEvaluation [Fact p.Prime] : RackChain p 3 →ₗ[ℤ] ZMod p :=
@@ -1299,27 +1221,12 @@ private lemma torsionEvaluation_consecutive (hp : p ≠ 2) :
     change evaluate 3 torsionCoeffs ![0 - t, t - (t + 1), t + 1] = _
     rw [zero_sub, show t - (t + 1) = -1 by ring, evaluate_torsion_cycle hp]
   simp_rw [ht]
-  have hswap : (∑ t : ZMod p, (∑ i : Fin p, (∑ j : Fin p, cycleTerm t i j))) =
-      ∑ i : Fin p, (∑ j : Fin p, (∑ t : ZMod p, cycleTerm t i j)) := by
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-  rw [hswap]
-  have hterm (i j : Fin p) : (∑ t : ZMod p, cycleTerm t i j) =
-      if i = a then if j = b then
-        (i.val.factorial : ZMod p)⁻¹ * (j.val.factorial : ZMod p)⁻¹ else 0 else 0 := by
-    have ha : i.val = p - 2 ↔ i = a := ⟨fun h => Fin.ext h, fun h => congrArg Fin.val h⟩
-    have hb : j.val = 2 ↔ j = b := ⟨fun h => Fin.ext h, fun h => congrArg Fin.val h⟩
-    rw [sum_cycleTerm hp]
-    simp only [ha, hb]
-    by_cases h : i = a <;> simp [h]
-  simp_rw [hterm]
-  have hj (i : Fin p) :
-      (∑ j : Fin p, (if i = a then if j = b then
-        (i.val.factorial : ZMod p)⁻¹ * (j.val.factorial : ZMod p)⁻¹ else 0 else 0)) =
-        if i = a then (i.val.factorial : ZMod p)⁻¹ * (b.val.factorial : ZMod p)⁻¹ else 0 := by
-    by_cases h : i = a <;> simp [h]
-  simp_rw [hj]
-  simpa using mul_ne_zero (inv_ne_zero (factorial_ne_zero a.isLt))
+  rw [← Finset.sum_comm_cycle]
+  have ha (i : Fin p) : i.val = p - 2 ↔ i = a := (Fin.ext_iff (b := a)).symm
+  have hb (j : Fin p) : j.val = 2 ↔ j = b := (Fin.ext_iff (b := b)).symm
+  simp only [sum_cycleTerm hp, ha, hb, ite_and, Finset.sum_ite_irrel, Finset.sum_const_zero,
+    Fintype.sum_ite_eq']
+  exact mul_ne_zero (inv_ne_zero (factorial_ne_zero a.isLt))
     (inv_ne_zero (factorial_ne_zero b.isLt))
 
 end Cycle
