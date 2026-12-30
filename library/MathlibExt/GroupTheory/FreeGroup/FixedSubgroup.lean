@@ -244,6 +244,26 @@ private theorem prefixCosets_finite [Finite ι] [DecidableEq ι] (H : Subgroup (
     (by unfold Shared; omega) (P := fun v => v ∈ H) H.one_mem (hL x hx)
   exact ⟨y⁻¹ * z, hd, QuotientGroup.eq.mpr (by simpa [mul_assoc] using H.inv_mem hz)⟩
 
+/-- **Reduced loops for a finitely generated subgroup of a free group of finite rank visit only
+finitely many right cosets.** Let $F$ be free on a finite basis $X$ and $H$ a finitely generated
+subgroup. For each $h \in H$ write $a_1 \cdots a_n$ for its reduced word in the basis and its
+inverses. The right cosets $H a_1 \cdots a_i$, as $h$ ranges over $H$ and $0 \le i \le n$, form
+a finite set. Each loop starts and ends at $H$, since the empty prefix represents the identity
+and the full word represents $h$. The empty word visits only $H$, also when $X$ is empty.
+The formal statement uses decidable equality on the finite basis to compute reduced words.
+
+See also I. Kapovich and A. Myasnikov, Stallings foldings and subgroups of free groups,
+Journal of Algebra 248 (2002), 608–668; arXiv:math/0202285v1 (not read; unverified).
+This formalization makes no claim of independence or priority. -/
+public theorem FreeGroup.finite_rightCosets_of_prefixes [Finite ι] [DecidableEq ι]
+    (H : Subgroup (FreeGroup ι)) [Group.FG H] :
+    {q : Quotient (QuotientGroup.rightRel H) | ∃ h ∈ H, ∃ i ≤ h.toWord.length,
+      Quotient.mk (QuotientGroup.rightRel H) (FreeGroup.mk (h.toWord.take i)) = q}.Finite := by
+  let e := QuotientGroup.quotientRightRelEquivQuotientLeftRel H
+  apply ((prefixCosets_finite H).preimage e.injective.injOn).subset
+  rintro _ ⟨h, hh, i, _, rfl⟩
+  exact ⟨h, hh, _, along_pref h i, rfl⟩
+
 private theorem fg_inf_of_finite [Finite ι] (H K : Subgroup (FreeGroup ι)) [Group.FG H]
     [Group.FG K] : Group.FG (H ⊓ K : Subgroup (FreeGroup ι)) := by
   classical
