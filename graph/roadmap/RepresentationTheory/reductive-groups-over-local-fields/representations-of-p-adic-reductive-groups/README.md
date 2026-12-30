@@ -19,6 +19,7 @@ Smooth and admissible representations of the groups of points of connected reduc
 - [Simple modules of an idempotent corner](simple-modules-of-an-idempotent-corner.md)
 - [Comaximality with a finite intersection of two-sided ideals](comaximality-with-a-finite-intersection.md)
 - [Hecke-algebra corners of smooth representations and independence of their characters](hecke-algebra-corners-and-character-independence.md)
+- [Harish-Chandra's regularity theorem for characters of p-adic reductive groups](harish-chandra-regularity-theorem-for-characters.md)
 - [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](cartan-decomposition-and-satake-isomorphism.md)
 - [ℓ-space](l-space.md)
 - [ℓ-sheaf](l-sheaf.md)

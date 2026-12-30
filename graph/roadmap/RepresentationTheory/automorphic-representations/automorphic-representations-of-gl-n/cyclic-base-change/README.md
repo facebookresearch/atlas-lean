@@ -26,7 +26,11 @@ concerns all spherical Hecke functions.
 - [Smooth transfer for cyclic base change on GLₙ](smooth-transfer-for-cyclic-base-change-on-gl-n.md)
 - [The fundamental lemma for the unit elements in cyclic base change](fundamental-lemma-for-the-unit-elements.md)
 - [The fundamental lemma for spherical Hecke functions on GLₙ](spherical-fundamental-lemma.md)
+- [Twisted characters of GLₙ are locally integrable functions](regularity-of-twisted-characters.md)
 - [Shintani's local lifting condition](shintani-lifting.md)
+- [A representation of GLₙ over a local field has at most one lift](uniqueness-of-local-lifts.md)
+- [Central characters of local lifts](central-characters-of-local-lifts.md)
+- [Local lifts and field automorphisms](local-lifts-and-field-automorphisms.md)
 - [Local base change for tempered representations of GLₙ](local-tempered-base-change.md)
 
 ## Comparison of trace formulas
