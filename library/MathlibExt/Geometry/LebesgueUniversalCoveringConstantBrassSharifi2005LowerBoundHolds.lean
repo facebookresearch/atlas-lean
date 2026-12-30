@@ -26,9 +26,11 @@ import Mathlib.Analysis.Complex.Isometry
 import Mathlib.Analysis.Convex.Measure
 import Mathlib.Analysis.Normed.Affine.MazurUlam
 import Mathlib.Analysis.Normed.Module.Convex
+import Mathlib.Geometry.Euclidean.Volume.Measure
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 import Mathlib.MeasureTheory.Measure.Real
+import Mathlib.RingTheory.Complex
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -127,16 +129,7 @@ private lemma volume_add_horizontal {K : Set (ℝ × ℝ)} (hK : IsCompact K)
   · exact (add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos hs (by linarith))).trans
       (measureReal_mono hKL hL.measure_lt_top.ne)
 
-private lemma volume_image_eq {E F : Type*} [MeasureSpace E] [MeasureSpace F]
-    (f : E ≃ᵐ F) (hf : MeasurePreserving f)
-    (s : Set E) : volume (f '' s) = volume s := by
-  rw [← hf.map_eq, f.map_apply, f.injective.preimage_image]
-
 private def cross (v z : ℂ) : ℝ := v.re * z.im - v.im * z.re
-
-private lemma cross_sub (v z w : ℂ) : cross v (z - w) = cross v z - cross v w := by
-  simp only [cross, Complex.sub_re, Complex.sub_im]
-  ring
 
 private lemma volume_add_segment {K : Set ℂ} (hK : IsCompact K) (hc : Convex ℝ K)
     {p q : ℂ} (hp : p ∈ K) (hq : q ∈ K) (v : ℂ) {s : ℝ} (hs : 0 ≤ s) :
@@ -144,68 +137,34 @@ private lemma volume_add_segment {K : Set ℂ} (hK : IsCompact K) (hc : Convex �
       volume.real (K + segment ℝ 0 (s • v)) := by
   by_cases hv : v = 0
   · simp [hv, cross]
-  have hnv : ‖v‖ ≠ 0 := norm_ne_zero_iff.mpr hv
-  let u : Circle := ⟨v / (‖v‖ : ℂ), by
-    apply mem_sphere_zero_iff_norm.mpr
-    simp [hnv]⟩
-  let r := (rotation u).symm
-  let f := r.toContinuousLinearEquiv.trans Complex.equivRealProdCLM
-  have hf : MeasurePreserving f :=
-    Complex.volume_preserving_equiv_real_prod.comp r.measurePreserving
-  have hvol (A : Set ℂ) : volume.real (f '' A) = volume.real A :=
-    congrArg ENNReal.toReal (volume_image_eq f.toHomeomorph.toMeasurableEquiv hf A)
-  have hr (z : ℂ) : r z = conj (u : ℂ) * z := by
-    change (rotation u).symm z = conj (u : ℂ) * z
-    rw [rotation_symm, rotation_apply, Circle.coe_inv_eq_conj]
-  have hvu : v = ‖v‖ • (u : ℂ) := by
-    rw [Complex.real_smul]
-    change v = (‖v‖ : ℂ) * (v / (‖v‖ : ℂ))
-    have h : (‖v‖ : ℂ) ≠ 0 := by exact_mod_cast hnv
-    field_simp
-  have hru : r (u : ℂ) = 1 := by
-    change (rotation u).symm (u : ℂ) = 1
-    rw [← (rotation u).symm_apply_apply 1, rotation_apply, mul_one]
-  have hvf : f v = (‖v‖, 0) := by
-    change Complex.equivRealProdCLM (r v) = _
-    have hrv : r v = ‖v‖ • (1 : ℂ) := by
-      conv_lhs => rw [hvu]
-      rw [map_smul, hru]
-    simp [hrv]
-  have hcross (z : ℂ) : ‖v‖ * (f z).2 = cross v z := by
-    have hcz : (f z).2 = (r z).im := rfl
-    rw [hcz, hr]
-    change ‖v‖ * (conj (v / (‖v‖ : ℂ)) * z).im = cross v z
-    simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.div_ofReal_re,
-      Complex.div_ofReal_im, cross]
-    field_simp
+  have hn : 0 < Complex.normSq v := Complex.normSq_pos.mpr hv
+  let m : ℂ →ₗ[ℝ] ℂ := LinearMap.mulLeft ℝ (conj v)
+  let f : ℂ →L[ℝ] ℝ × ℝ := Complex.equivRealProdCLM.toContinuousLinearMap ∘L m.toContinuousLinearMap
+  have hvol (A : Set ℂ) : volume.real (f '' A) = Complex.normSq v * volume.real A := by
+    have h : f '' A = Complex.measurableEquivRealProd.symm ⁻¹' (m '' A) := by
+      rw [← MeasurableEquiv.image_eq_preimage_symm, image_image]
+      rfl
+    have hdet : LinearMap.det m = Complex.normSq v := by
+      rw [← Complex.normSq_conj, ← Algebra.norm_complex_apply]
+      rfl
+    rw [measureReal_def, h, Complex.volume_preserving_equiv_real_prod.symm.measure_preimage_equiv,
+      Measure.addHaar_image_linearMap, hdet, abs_of_pos hn, ENNReal.toReal_mul,
+      ENNReal.toReal_ofReal hn.le, measureReal_def]
+  have hf (z : ℂ) : f z = (v.re * z.re + v.im * z.im, cross v z) := by
+    ext <;> simp [f, m, cross]
     ring
-  have hseg : f '' segment ℝ 0 (s • v) = horizontal (s * ‖v‖) := by
-    change f.toLinearEquiv.toLinearMap.toAffineMap '' _ = _
-    rw [image_segment]
+  have hseg : f '' segment ℝ 0 (s • v) = horizontal (s * Complex.normSq v) := by
+    change f.toLinearMap.toAffineMap '' _ = _
+    rw [image_segment, horizontal, prod_singleton, ← segment_eq_Icc (by positivity),
+      Prod.image_mk_segment_left]
     change segment ℝ (f 0) (f (s • v)) = _
-    rw [map_zero, map_smul, hvf]
-    change segment ℝ 0 (s * ‖v‖, s * 0) = _
-    rw [mul_zero]
-    let g : ℝ →ₗ[ℝ] ℝ × ℝ := LinearMap.inl ℝ ℝ ℝ
-    calc
-      _ = g.toAffineMap '' segment ℝ 0 (s * ‖v‖) := by
-        rw [image_segment]
-        rfl
-      _ = _ := by
-        rw [segment_eq_Icc (by positivity)]
-        ext x
-        simp [horizontal, g, Prod.ext_iff, and_comm, eq_comm]
-  have hadd :
-      f '' (K + segment ℝ 0 (s • v)) = f '' K + horizontal (s * ‖v‖) := by
-    rw [← hseg]
-    exact image_add f
-  have h := volume_add_horizontal (hK.image f.continuous)
-    (hc.linear_image f.toLinearEquiv.toLinearMap)
-    (mem_image_of_mem f hp) (mem_image_of_mem f hq) (mul_nonneg hs (norm_nonneg v))
-  change volume.real (f '' K) + (s * ‖v‖) * ((f p).2 - (f q).2) ≤
-    volume.real (f '' K + horizontal (s * ‖v‖)) at h
-  rw [hvol, ← hadd, hvol] at h
-  rwa [mul_assoc, mul_sub, hcross, hcross] at h
+    rw [map_zero, map_smul, hf, Complex.normSq_apply]
+    simp [cross, mul_comm, Prod.zero_eq_mk]
+  have h := volume_add_horizontal (hK.image f.continuous) (hc.linear_image f.toLinearMap)
+    (mem_image_of_mem f hp) (mem_image_of_mem f hq) (mul_nonneg hs hn.le)
+  change volume.real (f '' K) + _ * ((f p).2 - (f q).2) ≤ volume.real (f '' K + _) at h
+  rw [← hseg, ← image_add f, hvol, hvol, hf, hf] at h
+  exact le_of_mul_le_mul_left (by linarith only [h]) hn
 
 private def symmetricSegment (s : ℝ) (v : ℂ) : Set ℂ :=
   segment ℝ (-(s / 2) • v) ((s / 2) • v)
@@ -221,11 +180,7 @@ private lemma volume_add_symmetricSegment {K : Set ℂ} (hK : IsCompact K) (hc :
     rw [← add_smul]
     congr 2
     ring
-  rw [hseg]
-  change _ ≤ volume.real (K + ((b + ·) '' segment ℝ 0 (s • v)))
-  rw [← singleton_add, ← add_assoc, add_comm K ({b} : Set ℂ), add_assoc, singleton_add,
-    image_add_left, measureReal_def (s := (fun x => -b + x) ⁻¹' (K + segment ℝ 0 (s • v))),
-    measure_preimage_add]
+  rw [hseg, add_vadd_comm, measureReal_def (s := b +ᵥ _), measure_vadd]
   exact volume_add_segment hK hc hp hq v hs
 
 private def segmentSum (v : ℕ → ℂ) (s : ℝ) (n : ℕ) : Set ℂ :=
@@ -250,21 +205,11 @@ private lemma segmentSum_properties (v : ℕ → ℂ) (s : ℝ) (n : ℕ) :
 
 private lemma segmentSum_smul (v : ℕ → ℂ) (s : ℝ) (n : ℕ) :
     segmentSum v s n = s • segmentSum v 1 n := by
-  induction n with
-  | zero =>
-    change ({0} : Set ℂ) = s • ({0} : Set ℂ)
-    simp
-  | succ n ih =>
-    simp only [segmentSum, Finset.sum_range_succ] at ih ⊢
-    rw [smul_add, ← ih]
-    congr 1
-    let f : ℂ →ₗ[ℝ] ℂ := s • LinearMap.id
-    change symmetricSegment s (v n) = f.toAffineMap '' symmetricSegment 1 (v n)
-    rw [symmetricSegment, symmetricSegment, image_segment]
-    change segment ℝ (-(s / 2) • v n) ((s / 2) • v n) =
-      segment ℝ (s • ((-(1 / 2 : ℝ)) • v n)) (s • ((1 / 2 : ℝ) • v n))
-    simp only [smul_smul]
-    congr 2 <;> ring
+  rw [segmentSum, segmentSum, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  change _ = (s • (LinearMap.id : ℂ →ₗ[ℝ] ℂ)).toAffineMap '' _
+  rw [symmetricSegment, symmetricSegment, image_segment]
+  congr 1 <;> simp [div_eq_mul_inv, mul_assoc]
 
 private lemma volume_add_segmentSum {K : Set ℂ} (hK : IsCompact K) (hc : Convex ℝ K)
     (v p q : ℕ → ℂ) {s : ℝ} (hs : 0 ≤ s) {n : ℕ}
@@ -293,15 +238,8 @@ private lemma width_sum_le_twice_area {K : Set ℂ} (hK : IsCompact K) (hc : Con
     (∑ i ∈ Finset.range n, (cross (v i) (p i) - cross (v i) (q i))) ≤
       2 * volume.real K := by
   have hscale {s : ℝ} (hs : 0 < s) : K + segmentSum v s n ⊆ (1 + s) • K := by
-    rw [segmentSum_smul]
-    rintro _ ⟨x, hx, _, ⟨z, hz, rfl⟩, rfl⟩
-    have hs' : 0 < 1 + s := by positivity
-    refine ⟨(1 / (1 + s)) • x + (s / (1 + s)) • z,
-      hc hx (hZ hz) (by positivity) (by positivity) ?_, ?_⟩
-    · rw [← add_div, div_self hs'.ne']
-    · have hmul (a : ℝ) : (1 + s) * (a / (1 + s)) = a := by field_simp
-      change (1 + s) • ((1 / (1 + s)) • x + (s / (1 + s)) • z) = x + s • z
-      rw [smul_add, smul_smul, smul_smul, hmul, hmul, one_smul]
+    rw [segmentSum_smul, hc.add_smul zero_le_one hs.le, one_smul]
+    exact add_subset_add_left (smul_set_mono hZ)
   have hbound (s : ℝ) (hs : 0 < s) :
       (∑ i ∈ Finset.range n, (cross (v i) (p i) - cross (v i) (q i))) ≤
         (2 + s) * volume.real K := by
@@ -319,46 +257,20 @@ private lemma width_sum_le_twice_area {K : Set ℂ} (hK : IsCompact K) (hc : Con
   have hlim := (hcont.continuousWithinAt (s := Ioi (0 : ℝ)) (x := 0)).tendsto
   simpa using ge_of_tendsto hlim (eventually_mem_nhdsWithin.mono fun s hs => hbound s hs)
 
-private def dot (u z : ℂ) : ℝ := u.re * z.re + u.im * z.im
-
-private lemma dot_inner (u z : ℂ) : dot u z = inner ℝ u z := by
-  simp only [dot, Complex.inner, Complex.mul_re, Complex.conj_re, Complex.conj_im]
-  ring
-
-private lemma dot_sub (u z w : ℂ) : dot u (z - w) = dot u z - dot u w := by
-  simp [dot_inner, inner_sub_right]
-
-private lemma dot_neg_left (u z : ℂ) : dot (-u) z = -dot u z := by
-  simp [dot_inner, inner_neg_left]
-
-private lemma dot_neg_right (u z : ℂ) : dot u (-z) = -dot u z := by
-  simp [dot_inner, inner_neg_right]
-
-private lemma dot_segmentSum_le (v : ℕ → ℂ) (u : ℂ) {n : ℕ} {z : ℂ}
+/-- If `z` lies in the sum, over `i < n`, of the segments from `-(v i) / 2` to `(v i) / 2`, then the
+real inner product of `u` with `z` is at most half the sum, over `i < n`, of the absolute values of
+the inner products of `u` with `v i`. -/
+private lemma inner_segmentSum_le (v : ℕ → ℂ) (u : ℂ) {n : ℕ} {z : ℂ}
     (hz : z ∈ segmentSum v 1 n) :
-    dot u z ≤ (∑ i ∈ Finset.range n, |dot u (v i)|) / 2 := by
-  induction n generalizing z with
-  | zero =>
-    have h : z = 0 := hz
-    simp [h, dot_inner]
-  | succ n ih =>
-    rw [segmentSum, Finset.sum_range_succ, ← segmentSum] at hz
-    rcases hz with ⟨x, hx, y, hy, rfl⟩
-    have hf : dot u (x + y) = dot u x + dot u y := by simp [dot_inner, inner_add_right]
-    have hy' : dot u y ≤ |dot u (v n)| / 2 := by
-      let f : ℂ →ₗ[ℝ] ℝ := innerₗ ℂ u
-      have hmem := mem_image_of_mem f.toAffineMap hy
-      rw [symmetricSegment, image_segment] at hmem
-      have h : dot u y ∈ segment ℝ (-(dot u (v n) / 2)) (dot u (v n) / 2) := by
-        change inner ℝ u y ∈ segment ℝ (inner ℝ u ((-(1 / 2 : ℝ)) • v n))
-          (inner ℝ u ((1 / 2 : ℝ) • v n)) at hmem
-        simpa only [dot_inner, inner_smul_right, neg_mul, div_mul_eq_mul_div, one_mul]
-          using hmem
-      rw [segment_eq_Icc'] at h
-      exact h.2.trans (max_le (by linarith [neg_le_abs (dot u (v n))])
-        (by linarith [le_abs_self (dot u (v n))]))
-    rw [hf, Finset.sum_range_succ]
-    linarith [ih hx]
+    inner ℝ u z ≤ (∑ i ∈ Finset.range n, |inner ℝ u (v i)|) / 2 := by
+  obtain ⟨g, hg, rfl⟩ := (Set.mem_finsetSum _ _ _).1 hz
+  rw [inner_sum, Finset.sum_div]
+  refine Finset.sum_le_sum fun i hi => ?_
+  refine (convex_halfSpace_le (innerₗ ℂ u).isLinear (|inner ℝ u (v i)| / 2)).segment_subset
+    ?_ ?_ (hg hi)
+  all_goals
+    rw [mem_ofPred_eq, innerₗ_apply_apply, inner_smul_right]
+    linarith [neg_abs_le (inner ℝ u (v i)), le_abs_self (inner ℝ u (v i))]
 
 private def rationalArc (i : ℕ) : ℚ × ℚ :=
   let t : ℚ := i / 40 - 1
@@ -414,30 +326,32 @@ private lemma chordSlope_le {i j : ℕ} (hij : i ≤ j) (hj : j < 80) :
       have h' := h ⟨j, by omega⟩
       exact_mod_cast h' )
 
-private lemma abs_dot_chord_sum_le (u : ℂ) :
-    (∑ i ∈ Finset.range 80, |dot u (chord i)|) ≤ ‖u‖ := by
+private lemma abs_inner_chord_sum_le (u : ℂ) :
+    (∑ i ∈ Finset.range 80, |inner ℝ u (chord i)|) ≤ ‖u‖ := by
   suffices h : ∀ w : ℂ, 0 ≤ w.im →
-      (∑ i ∈ Finset.range 80, |dot w (chord i)|) ≤ ‖w‖ by
+      (∑ i ∈ Finset.range 80, |inner ℝ w (chord i)|) ≤ ‖w‖ by
     by_cases hu : 0 ≤ u.im
     · exact h u hu
-    · simpa [dot_neg_left] using h (-u) (by simpa using le_of_lt (lt_of_not_ge hu))
+    · simpa only [inner_neg_left, abs_neg, norm_neg] using
+        h (-u) (by simpa using le_of_lt (lt_of_not_ge hu))
   intro w hw
-  let f (i : ℕ) : ℝ := dot w (arc i)
-  have hdiff (i : ℕ) : f (i + 1) - f i = dot w (chord i) := by
-    rw [chord_eq, dot_sub]
+  let f (i : ℕ) : ℝ := inner ℝ w (arc i)
+  have hdiff (i : ℕ) : f (i + 1) - f i = inner ℝ w (chord i) := by
+    rw [chord_eq, inner_sub_right]
   have hsign (i : ℕ) (hi : i < 80) :
-      0 ≤ dot w (chord i) ↔ 0 ≤ w.re + w.im * chordSlope i := by
-    have hf : dot w (chord i) = (chord i).re * (w.re + w.im * chordSlope i) := by
-      simp only [dot, chordSlope]
+      0 ≤ inner ℝ w (chord i) ↔ 0 ≤ w.re + w.im * chordSlope i := by
+    have hf : inner ℝ w (chord i) = (chord i).re * (w.re + w.im * chordSlope i) := by
+      simp only [Complex.inner, Complex.mul_re, Complex.conj_re, Complex.conj_im, chordSlope]
       field_simp [(chord_re_pos hi).ne']
+      ring
     rw [hf, mul_nonneg_iff_of_pos_left (chord_re_pos hi)]
   classical
-  let P (i : ℕ) : Prop := 80 ≤ i ∨ 0 ≤ dot w (chord i)
+  let P (i : ℕ) : Prop := 80 ≤ i ∨ 0 ≤ inner ℝ w (chord i)
   have hne : ∃ i, P i := ⟨80, Or.inl le_rfl⟩
   let k := Nat.find hne
   have hk : k ≤ 80 := Nat.find_min' hne (Or.inl le_rfl)
   have hs (i : ℕ) (hi : i < 80) :
-      (i < k → dot w (chord i) ≤ 0) ∧ (k ≤ i → 0 ≤ dot w (chord i)) := by
+      (i < k → inner ℝ w (chord i) ≤ 0) ∧ (k ≤ i → 0 ≤ inner ℝ w (chord i)) := by
     refine ⟨fun hik => ?_, fun hki => ?_⟩
     · have hlt : ¬ P i := Nat.find_min hne hik
       exact le_of_lt (lt_of_not_ge fun h => hlt (.inr h))
@@ -447,7 +361,7 @@ private lemma abs_dot_chord_sum_le (u : ℂ) :
       exact (hsign i hi).mpr <| hkpos.trans (add_le_add_right
         (mul_le_mul_of_nonneg_left (chordSlope_le hki hi) hw) _)
   let g (i : ℕ) : ℝ := if i ≤ k then -f i else f i - 2 * f k
-  have hsum : (∑ i ∈ Finset.range 80, |dot w (chord i)|) =
+  have hsum : (∑ i ∈ Finset.range 80, |inner ℝ w (chord i)|) =
       ∑ i ∈ Finset.range 80, (g (i + 1) - g i) := by
     apply Finset.sum_congr rfl
     intro i hi
@@ -469,18 +383,18 @@ private lemma abs_dot_chord_sum_le (u : ℂ) :
       simp [g, he]
       ring
     · simp [g, h]
-  have hf0 : f 80 = -f 0 := by simp [f, opposite_arc, dot_neg_right]
+  have hf0 : f 80 = -f 0 := by simp only [f, opposite_arc, inner_neg_right]
   have hg0 : g 0 = -f 0 := by simp [g]
   rw [hsum, Finset.sum_range_sub, hg, hg0, hf0]
   have h := abs_real_inner_le_norm w (arc k)
-  rw [← dot_inner, arc_norm] at h
+  rw [arc_norm] at h
   linarith [(neg_le_abs (f k)).trans h]
 
 private lemma segmentSum_chord_subset_halfDisk : segmentSum chord 1 80 ⊆ halfDisk := by
   intro z hz
-  have h := (dot_segmentSum_le chord z hz).trans
-    (div_le_div_of_nonneg_right (abs_dot_chord_sum_le z) (by norm_num))
-  rw [dot_inner, real_inner_self_eq_norm_sq] at h
+  have h := (inner_segmentSum_le chord z hz).trans
+    (div_le_div_of_nonneg_right (abs_inner_chord_sum_le z) (by norm_num))
+  rw [real_inner_self_eq_norm_sq] at h
   change dist z 0 ≤ 1 / 2
   rw [dist_zero_right]
   nlinarith [norm_nonneg z, sq_nonneg (‖z‖ - (1 / 2 : ℝ))]
@@ -533,29 +447,17 @@ private lemma pentagon_unit : IsUnitDiameterConvexSet (testPolygon pentagonVerti
 private lemma pentagon_conj (i : Fin 5) :
     ∃ j : Fin 5, conj (ratComplex (pentagonVertices i)) =
       ratComplex (pentagonVertices j) := by
-  fin_cases i
-  · exact ⟨0, by apply Complex.ext <;> norm_num [pentagonVertices, ratComplex]⟩
-  · exact ⟨4, by apply Complex.ext <;> norm_num [pentagonVertices, ratComplex]⟩
-  · exact ⟨3, by apply Complex.ext <;> norm_num [pentagonVertices, ratComplex]⟩
-  · exact ⟨2, by apply Complex.ext <;> norm_num [pentagonVertices, ratComplex]⟩
-  · exact ⟨1, by apply Complex.ext <;> norm_num [pentagonVertices, ratComplex]⟩
+  refine ⟨![0, 4, 3, 2, 1] i, ?_⟩
+  fin_cases i <;> apply Complex.ext <;> norm_num [pentagonVertices, ratComplex]
 
-private lemma convexHull_closure_volume_le {S L : Set ℂ} (hL : Convex ℝ L) (hSL : S ⊆ L) :
-    volume (closure (convexHull ℝ S)) ≤ volume L := by
-  refine (measure_mono (closure_mono (convexHull_min hSL hL))).trans ?_
-  rw [← union_sdiff_cancel interior_subset_closure]
-  exact (measure_union_le _ _).trans (by
-    change volume (interior L) + volume (frontier L) ≤ _
-    rw [hL.addHaar_frontier volume, add_zero]
-    exact measure_mono interior_subset)
-
-private lemma isometry_measurePreserving (e : Plane ≃ᵢ ℂ) : MeasurePreserving e := by
-  have he : (e : Plane → ℂ) = fun x => e.toRealLinearIsometryEquiv x + e 0 := by
-    funext x
-    simp [IsometryEquiv.toRealLinearIsometryEquiv_apply]
-  rw [he]
-  exact (measurePreserving_add_right volume (e 0)).comp
-    e.toRealLinearIsometryEquiv.measurePreserving
+/-- An isometry `e` from the Euclidean plane onto the complex plane preserves the area of every
+set `s`. -/
+private lemma volume_isometry_image (e : Plane ≃ᵢ ℂ) (s : Set Plane) :
+    volume (e '' s) = volume s := by
+  have h := e.isometry.euclideanHausdorffMeasure_image (d := 2) s
+  have hC : (Measure.euclideanHausdorffMeasure 2 : Measure ℂ) = volume := by
+    rw [← Complex.finrank_real_complex, InnerProductSpace.euclideanHausdorffMeasure_eq_volume]
+  rwa [hC, EuclideanSpace.euclideanHausdorffMeasure_eq_volume] at h
 
 private structure Placement where
   triangleOffset : ℂ
@@ -630,10 +532,11 @@ private lemma exists_test_placement {Ω : Set Plane} (hΩ : IsUniversalConvexCov
   · exact fun z hz => hSK (Or.inl (Or.inl hz))
   · exact fun i => hSK (Or.inl (Or.inr (mem_range_self i)))
   · exact fun i => hSK (Or.inr (mem_range_self i))
-  · refine (convexHull_closure_volume_le hL ?_).trans_eq ?_
+  · refine (measure_mono (closure_mono (convexHull_min ?_ hL))).trans_eq ?_
     · exact union_subset (union_subset hDisk (range_subset_iff.mpr hTriangle))
         (range_subset_iff.mpr hPentagon)
-    · exact volume_image_eq e.toHomeomorph.toMeasurableEquiv (isometry_measurePreserving e) Ω
+    · exact (measure_closure_of_null_frontier (hL.addHaar_frontier volume)).trans
+        (volume_isometry_image e Ω)
 
 -- Each row gives the two polygon-vertex weights in successive directions, with
 -- the disk point receiving the remaining weight. Equal consecutive entries share a count.
@@ -1230,15 +1133,11 @@ private def pentagonWeight (b : Blend) : ℚ := pentagonUnits b / 100000
 private def diskWeight (b : Blend) : ℚ := 1 - triangleWeight b - pentagonWeight b
 
 private lemma diskWeight_nonneg (b : Blend) : 0 ≤ diskWeight b := by
-  have h : min b.triangleUnits 100000 +
-      min b.pentagonUnits (100000 - min b.triangleUnits 100000) ≤ 100000 := by
-    have h₁ := min_le_right b.triangleUnits 100000
-    have h₂ := min_le_right b.pentagonUnits (100000 - min b.triangleUnits 100000)
+  have h : triangleUnits b + pentagonUnits b ≤ 100000 := by
+    unfold pentagonUnits triangleUnits
     omega
-  have h' : ((min b.triangleUnits 100000 : ℕ) : ℚ) +
-      ((min b.pentagonUnits (100000 - min b.triangleUnits 100000) : ℕ) : ℚ) ≤ 100000 := by
-    exact_mod_cast h
-  simp only [diskWeight, triangleWeight, pentagonWeight, triangleUnits, pentagonUnits]
+  have h' : (triangleUnits b : ℚ) + pentagonUnits b ≤ 100000 := by exact_mod_cast h
+  simp only [diskWeight, triangleWeight, pentagonWeight]
   linarith
 
 private def signedChord (i : ℕ) : ℚ × ℚ :=
@@ -1506,79 +1405,48 @@ private lemma quadratic_nonneg_on {a b c l u x : ℝ}
   change 0 ≤ f x
   linarith
 
+/-- If a complex number `z` has norm one and nonnegative real part, then some real `t` satisfies
+`z.re * (1 + t ^ 2) = 1 - t ^ 2` and `z.im * (1 + t ^ 2) = 2 * t`, and `t` lies in one of the forty
+consecutive closed intervals of length `1 / 20` that cover `[-1, 1]`. -/
+private lemma exists_half_rotation_interval {z : ℂ} (hz : ‖z‖ = 1) (hre : 0 ≤ z.re) :
+    ∃ (m : ℕ) (t : ℝ), m < 40 ∧ (m : ℝ) / 20 - 1 ≤ t ∧ t ≤ (m : ℝ) / 20 - 1 + 1 / 20 ∧
+      z.re * (1 + t ^ 2) = 1 - t ^ 2 ∧ z.im * (1 + t ^ 2) = 2 * t := by
+  have hunit : z.re ^ 2 + z.im ^ 2 = 1 := by
+    rw [pow_two, pow_two, ← Complex.normSq_apply, Complex.normSq_eq_norm_sq, hz, one_pow]
+  have hd : 1 + z.re ≠ 0 := by positivity
+  obtain ⟨t, ht⟩ : ∃ t, t * (1 + z.re) = z.im := ⟨_, div_mul_cancel₀ _ hd⟩
+  have hform : (1 + t ^ 2) * (1 + z.re) = 2 := mul_right_cancel₀ hd <| by
+    linear_combination (t * (1 + z.re) + z.im) * ht + hunit
+  have hcos : z.re * (1 + t ^ 2) = 1 - t ^ 2 := by linear_combination hform
+  have hsin : z.im * (1 + t ^ 2) = 2 * t := by linear_combination t * hform - (1 + t ^ 2) * ht
+  have hsq : t ^ 2 ≤ 1 := by linarith [mul_nonneg hre (by positivity : 0 ≤ 1 + t ^ 2)]
+  obtain ⟨hl, hu⟩ := abs_le.mp ((sq_le_one_iff_abs_le_one t).mp hsq)
+  rcases hu.eq_or_lt with rfl | hu
+  · exact ⟨39, 1, by norm_num, by norm_num, by norm_num, hcos, hsin⟩
+  · have hy : 0 ≤ (t + 1) * 20 := by linarith
+    refine ⟨⌊(t + 1) * 20⌋₊, t, (Nat.floor_lt hy).mpr (by norm_num; linarith), ?_, ?_, hcos, hsin⟩
+    · linarith [Nat.floor_le hy]
+    · linarith [Nat.lt_floor_add_one ((t + 1) * 20)]
+
 private lemma exists_rotation_interval {z : ℂ} (hz : ‖z‖ = 1) :
     ∃ (k : Fin 80) (t : ℝ), (intervalLeft k : ℝ) ≤ t ∧ t ≤ (intervalRight k : ℝ) ∧
       z.re * (1 + t ^ 2) = (rotationSign k : ℝ) * (1 - t ^ 2) ∧
       z.im * (1 + t ^ 2) = (rotationSign k : ℝ) * (2 * t) := by
-  let ε : ℝ := if 0 ≤ z.re then 1 else -1
-  let c := ε * z.re
-  let s := ε * z.im
-  have hε : ε * ε = 1 := by by_cases h : 0 ≤ z.re <;> simp [ε, h]
-  have hc : 0 ≤ c := by
-    by_cases h : 0 ≤ z.re
-    · simp [c, ε, h]
-    · simpa [c, ε, h] using (le_of_lt (lt_of_not_ge h))
-  have hunit : z.re ^ 2 + z.im ^ 2 = 1 := by
-    rw [pow_two, pow_two, ← Complex.normSq_apply, Complex.normSq_eq_norm_sq, hz, one_pow]
-  have hsquare : c ^ 2 + s ^ 2 = 1 := by
-    change (ε * z.re) ^ 2 + (ε * z.im) ^ 2 = 1
-    rw [mul_pow, mul_pow, ← mul_add, hunit, pow_two, hε, mul_one]
-  have hd : 0 < 1 + c := by linarith
-  let t := s / (1 + c)
-  have hs : |s| ≤ 1 := by
-    apply (sq_le_sq₀ (abs_nonneg _) zero_le_one).mp
-    rw [sq_abs]
-    nlinarith only [hsquare, sq_nonneg c]
-  have ht : |t| ≤ 1 := by
-    dsimp [t]
-    rw [abs_div, abs_of_pos hd, div_le_one₀ hd]
-    linarith
-  have hform : 1 + t ^ 2 = 2 / (1 + c) := by
-    dsimp [t]
-    field_simp
-    nlinarith only [hsquare]
-  have hcform : c * (1 + t ^ 2) = 1 - t ^ 2 := by
-    calc
-      _ = 2 - (1 + t ^ 2) := by rw [hform]; field_simp; ring
-      _ = _ := by ring
-  have hsform : s * (1 + t ^ 2) = 2 * t := by rw [hform]; dsimp [t]; ring
-  let y := (t + 1) * 20
-  have hy₀ : 0 ≤ y := by dsimp [y]; linarith [(abs_le.mp ht).1]
-  have hy₁ : y ≤ 40 := by dsimp [y]; linarith [(abs_le.mp ht).2]
-  let m := min ⌊y⌋₊ 39
-  have hm : m < 40 := Nat.lt_of_le_of_lt (min_le_right _ _) (by decide)
-  have hlow : (m : ℝ) ≤ y :=
-    (Nat.cast_le.mpr (min_le_left _ _)).trans (Nat.floor_le hy₀)
-  have hupp : y ≤ (m : ℝ) + 1 := by
-    by_cases h : ⌊y⌋₊ ≤ 39
-    · simpa only [m, min_eq_left h] using (Nat.lt_floor_add_one y).le
-    · have he : (m : ℝ) + 1 = 40 := by
-        norm_num [m, min_eq_right (by omega : 39 ≤ ⌊y⌋₊)]
-      exact he ▸ hy₁
-  let k : Fin 80 := ⟨if 0 ≤ z.re then m else 40 + m, by split <;> omega⟩
-  have hmod : (k : ℕ) % 40 = m := by
-    by_cases h : 0 ≤ z.re
-    · simp [k, h, Nat.mod_eq_of_lt hm]
-    · simp [k, h, Nat.mod_eq_of_lt hm]
-  have hkε : (rotationSign k : ℝ) = ε := by
-    by_cases h : 0 ≤ z.re
-    · simp [k, rotationSign, h, hm, ε]
-    · simp [k, rotationSign, h, ε, not_lt_of_ge (Nat.le_add_right 40 m)]
-  have hleft : (intervalLeft k : ℝ) = (m : ℝ) / 20 - 1 := by
-    simp [intervalLeft, hmod]
-  have hright : (intervalRight k : ℝ) = (m : ℝ) / 20 - 1 + 1 / 20 := by
-    simp [intervalRight, hleft]
-  refine ⟨k, t, ?_, ?_, ?_, ?_⟩
-  · rw [hleft]
-    linarith only [hlow]
-  · rw [hright]
-    linarith only [hupp]
-  · rw [hkε, ← hcform, ← mul_assoc]
-    change _ = (ε * (ε * z.re)) * _
-    rw [← mul_assoc ε, hε, one_mul]
-  · rw [hkε, ← hsform, ← mul_assoc]
-    change _ = (ε * (ε * z.im)) * _
-    rw [← mul_assoc ε, hε, one_mul]
+  rcases le_total 0 z.re with h | h
+  · obtain ⟨m, t, hm, hl, hu, hcos, hsin⟩ := exists_half_rotation_interval hz h
+    refine ⟨⟨m, by omega⟩, t, ?_⟩
+    simp only [intervalRight, intervalLeft, rotationSign, Nat.mod_eq_of_lt hm, ite_eq_left hm]
+    push_cast
+    exact ⟨hl, hu, by linarith, by linarith⟩
+  · obtain ⟨m, t, hm, hl, hu, hcos, hsin⟩ :=
+      exists_half_rotation_interval (z := -z) (by simpa using hz) (by simpa using h)
+    rw [Complex.neg_re] at hcos
+    rw [Complex.neg_im] at hsin
+    refine ⟨⟨40 + m, by omega⟩, t, ?_⟩
+    simp only [intervalRight, intervalLeft, rotationSign, Nat.add_mod_left, Nat.mod_eq_of_lt hm,
+      ite_eq_right (Nat.not_lt.mpr (Nat.le_add_right 40 m))]
+    push_cast
+    exact ⟨hl, hu, by linarith, by linarith⟩
 
 private lemma mul_ge_neg_two_abs (a x : ℝ) (hx : |x| ≤ 2) : -(2 * |a|) ≤ a * x := by
   have h : |a * x| ≤ 2 * |a| := by
