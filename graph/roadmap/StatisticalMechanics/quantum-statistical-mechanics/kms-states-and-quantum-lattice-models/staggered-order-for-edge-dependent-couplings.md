@@ -23,10 +23,6 @@ One has $m_L(\beta, J) \ge 0$, since the double sum is the expectation of the sq
 
 - [Quantum Heisenberg and Fermi–Hubbard lattice Hamiltonians](quantum-spin-and-hubbard-lattice-hamiltonians.md)
 
-## Expansion
-
-A good expansion adds the convergence of $m_L(\beta, J)$ to $m_L(\infty, J)$ as $\beta \to \infty$.
-
 ## Sources
 
 - The order parameter for general couplings is defined here.
