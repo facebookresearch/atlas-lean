@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/level-pool-routing/storage-indication-function.md"}], "id": "af_84ba19197a1089a9e9db3132", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/level-pool-routing/storage-indication-function.md"}], "id": "af_84ba19197a1089a9e9db3132", "object": [{"location": {"declaration": "EarthScience.storageIndication"}}]}

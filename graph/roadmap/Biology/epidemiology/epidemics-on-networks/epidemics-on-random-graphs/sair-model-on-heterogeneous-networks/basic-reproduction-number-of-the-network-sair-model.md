@@ -19,9 +19,6 @@ $$R_0 = \left( \frac{\alpha\beta_1}{m + \gamma_1} + \frac{\alpha\, m\, \beta_2}{
 
 The three terms are the expected transmissions per contact-weighted infection from the asymptomatic stage, from asymptomatic individuals who later become symptomatic, and from directly symptomatic infections. The disease-free equilibrium is unstable for every $\tau \ge 0$ when $R_0 > 1$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 ## Expansion
 
 Let $P$ be the $n \times n$ matrix $P_{ij} = k_i k_j p(k_j)/\langle k\rangle$, which has rank one and unique non-zero eigenvalue $\operatorname{tr}P = \langle k^2\rangle/\langle k \rangle$. Ordering infected compartments as $(A_k)_k, (I_k)_k$, the new-infection and transition matrices are

@@ -6,14 +6,6 @@ $$\lim_{N\to\infty}\int_{-N}^N\bigl(K(r,z)-K(1,z)\bigr)\,dz=\frac{\log r}{2\pi}.
 
 The subtraction fixes the additive constant by making the result zero at $r=1$.
 
-## Depends on
-
-- [Real logarithm](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): only positive radii enter the real logarithm.
-
-## Proof depends on
-
-- [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): for any $a>0$ the function $L_a(z)=\log((z+\sqrt{a^2+z^2})/a)$ is zero at $z=0$ and has derivative $1/\sqrt{a^2+z^2}$. Thus $L_a(N)$ is the integral on $[0,N]$ and grows without bound. Evenness makes the subtracted integral on $[-N,N]$ equal to $(L_1(N)-L_r(N))/(2\pi)$. In the difference of logarithms the argument is $r(N+\sqrt{1+N^2})/(N+\sqrt{r^2+N^2})$, tending to $r$ after division of both numerator and denominator by $N$. This gives the claimed sign and coefficient. The difference also converges absolutely: rationalizing the difference of inverse square roots gives a numerator $|r^2-1|$ and a denominator at least $2|z|^3$ for $z\ne0$, while both kernels are bounded near $z=0$.
-
 ## Related topics
 
 - [The Newton potential is harmonic away from the origin](newton-potential-harmonic.md): harmonicity of the three-dimensional input away from the pole.
