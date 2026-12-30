@@ -75,38 +75,6 @@ lemma sequentialActualMiddleFiberImage_eq_of_kernelImage_eq
   let c : @Quiver.Hom (OrderDual ℕ) inferInstance tt rr :=
     @homOfLE (OrderDual ℕ) _ tt rr (Nat.le_trans hrN hNt)
   have hc : a ≫ b = c := Subsingleton.elim _ _
-  have evaluationZero (j : OrderDual ℕ) :
-      ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj j).PreservesZeroMorphisms := by
-    refine ⟨?_⟩
-    intro X Y
-    change (0 : X ⟶ Y).app j = (0 : X.obj j ⟶ Y.obj j)
-    rfl
-  letI : ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj tt).PreservesZeroMorphisms :=
-    evaluationZero tt
-  letI : ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj nn).PreservesZeroMorphisms :=
-    evaluationZero nn
-  letI : ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj rr).PreservesZeroMorphisms :=
-    evaluationZero rr
-  have evaluationFiniteLimits (j : OrderDual ℕ) :
-      PreservesFiniteLimits ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj j) := by
-    refine ⟨?_⟩
-    intro J _ _
-    exact evaluation_preservesLimitsOfShape (J := J) (K := OrderDual ℕ)
-      (C := ModuleCat.{u} R) j
-  have evaluationFiniteColimits (j : OrderDual ℕ) :
-      PreservesFiniteColimits ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj j) := by
-    refine ⟨?_⟩
-    intro J _ _
-    exact evaluation_preservesColimitsOfShape (J := J) (K := OrderDual ℕ)
-      (C := ModuleCat.{u} R) j
-  letI : PreservesFiniteLimits ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj tt) :=
-    evaluationFiniteLimits tt
-  letI : PreservesFiniteColimits ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj tt) :=
-    evaluationFiniteColimits tt
-  letI : PreservesFiniteLimits ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj nn) :=
-    evaluationFiniteLimits nn
-  letI : PreservesFiniteColimits ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj nn) :=
-    evaluationFiniteColimits nn
   let α := S.mapNatTrans ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).map a)
   let β := S.mapNatTrans ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).map b)
   have ht := hS.map_of_exact ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj tt)

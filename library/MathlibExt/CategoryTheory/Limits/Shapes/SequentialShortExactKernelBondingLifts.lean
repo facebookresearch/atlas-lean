@@ -54,21 +54,6 @@ include hS in
 private lemma evaluatedShortExact (j : OrderDual ℕ) :
     (ShortComplex.mk (S.f.app j) (S.g.app j) (by
       exact congrArg (fun f : S.X₁ ⟶ S.X₃ => f.app j) S.zero)).ShortExact := by
-  letI : ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj j).PreservesZeroMorphisms := by
-    refine ⟨?_⟩
-    intro X Y
-    change (0 : X ⟶ Y).app j = (0 : X.obj j ⟶ Y.obj j)
-    rfl
-  letI : PreservesFiniteLimits ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj j) := by
-    refine ⟨?_⟩
-    intro J _ _
-    exact evaluation_preservesLimitsOfShape (J := J) (K := OrderDual ℕ)
-      (C := ModuleCat.{u} R) j
-  letI : PreservesFiniteColimits ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj j) := by
-    refine ⟨?_⟩
-    intro J _ _
-    exact evaluation_preservesColimitsOfShape (J := J) (K := OrderDual ℕ)
-      (C := ModuleCat.{u} R) j
   exact hS.map_of_exact ((evaluation (OrderDual ℕ) (ModuleCat.{u} R)).obj j)
 
 include hS in
