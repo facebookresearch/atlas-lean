@@ -1375,4 +1375,22 @@ public theorem satDec_polyManyOneRed_planarDegreeFourThreeColorability :
   rw [Cslib.Complexity.Karp.satDec_eq_col3Dec_reduceCol, Function.comp_apply, he]
   exact (convert_correct hb).symm
 
+-- The instances that the reduction produces are well formed even when SAT rejects the input, and
+-- have at least three vertices.
+public theorem Internal.exists_satDec_reduction_wellFormed :
+    ∃ f : List Bool → PlanarDegreeFourThreeColorabilityInstance, IsPolyTime f ∧ ∀ x,
+      WellFormed (f x) ∧ 3 ≤ (f x).1 ∧
+        (Cslib.CookLevin.satDec x = true ↔ PlanarDegreeFourThreeColorabilityFeasible (f x)) := by
+  let y := Cslib.Complexity.Karp.reduceCol
+  refine ⟨fun x => target (adjacency (y x)) (y x).length,
+    polyDecode (Cslib.Complexity.Karp.isPolyTime_reduceCol.comp polyConvert), fun x => ?_⟩
+  have hw := target_wellFormed (adjacency (y x)) (y x).length
+  refine ⟨hw, (by decide : 3 ≤ 2 ^ 2).trans (Nat.pow_le_pow_right two_pos (Nat.le_add_left ..)), ?_⟩
+  obtain ⟨n, es, he, hb⟩ := GraphColoring.Hardness.reduceCol_range x
+  have h := convert_correct hb
+  rw [← he, ← Cslib.Complexity.Karp.satDec_eq_col3Dec_reduceCol] at h
+  simp only [← h, convert, planarDegreeFourThreeColorabilityDec, bitDecode_bitEncode,
+    decide_eq_true_eq]
+  exact and_iff_right hw
+
 end MetaMathlibExt.Complexity.NPComplete.PlanarDegreeFourThreeColorability
