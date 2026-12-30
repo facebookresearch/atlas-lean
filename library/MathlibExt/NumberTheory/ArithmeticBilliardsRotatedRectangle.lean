@@ -150,36 +150,18 @@ private theorem not_mem_interior_of_boundary (p m : ℕ) (c : ℝ)
       (m : ℝ) ≤ r.1 + r.2 ∧ r.1 + r.2 ≤ (p : ℝ) - m ∧ -(m : ℝ) ≤ r.1 - r.2 ∧
         r.1 - r.2 ≤ (m : ℝ) := by
     intro r hr
-    have hr' : r ∈ Metric.ball q ε := Metric.mem_ball.mpr hr
-    have hr'' := hball hr'
-    simpa only [Set.mem_ofPred_eq] using hr''
-  have hdist : ∀ a b : ℝ, dist (q.1 + a, q.2 + b) q = max |a| |b| := by
-    intro a b
-    rw [Prod.dist_eq]
-    simp only [Real.dist_eq]
-    rw [show q.1 + a - q.1 = a by ring, show q.2 + b - q.2 = b by ring]
-  have hlt : max (ε / 2) (ε / 2) < ε := by rw [max_self]; linarith
+    simpa only [Set.mem_ofPred_eq] using hball (Metric.mem_ball.mpr hr)
+  have hshift : ∀ a b : ℝ, |a| < ε → |b| < ε →
+      (m : ℝ) ≤ (q.1 + a) + (q.2 + b) ∧ (q.1 + a) + (q.2 + b) ≤ (p : ℝ) - m ∧
+        -(m : ℝ) ≤ (q.1 + a) - (q.2 + b) ∧ (q.1 + a) - (q.2 + b) ≤ (m : ℝ) := fun a b ha hb =>
+    hball' (q.1 + a, q.2 + b) (by simpa [Prod.dist_eq, Real.dist_eq] using ⟨ha, hb⟩)
+  have hpos : |ε / 2| < ε := by rw [abs_of_pos (half_pos hε)]; linarith
+  have hneg : |-(ε / 2)| < ε := by rwa [abs_neg]
   rcases hbd with hs | hs | hd | hd
-  · have hpt := hball' (q.1 + -(ε / 2), q.2 + -(ε / 2)) (by
-      rw [hdist, abs_neg, abs_of_pos (half_pos hε)]; exact hlt)
-    obtain ⟨hlo, -, -, -⟩ := hpt
-    have hsum : (q.1 + -(ε / 2)) + (q.2 + -(ε / 2)) = (m : ℝ) - ε := by linarith [hs]
-    linarith
-  · have hpt := hball' (q.1 + ε / 2, q.2 + ε / 2) (by
-      rw [hdist, abs_of_pos (half_pos hε)]; exact hlt)
-    obtain ⟨-, hhi, -, -⟩ := hpt
-    have hsum : (q.1 + ε / 2) + (q.2 + ε / 2) = ((p : ℝ) - m) + ε := by linarith [hs]
-    linarith
-  · have hpt := hball' (q.1 + ε / 2, q.2 + -(ε / 2)) (by
-      rw [hdist, abs_neg, abs_of_pos (half_pos hε)]; exact hlt)
-    obtain ⟨-, -, -, hhi⟩ := hpt
-    have hdiff : (q.1 + ε / 2) - (q.2 + -(ε / 2)) = (m : ℝ) + ε := by linarith [hd]
-    linarith
-  · have hpt := hball' (q.1 + -(ε / 2), q.2 + ε / 2) (by
-      rw [hdist, abs_neg, abs_of_pos (half_pos hε)]; exact hlt)
-    obtain ⟨-, -, hlo, -⟩ := hpt
-    have hdiff : (q.1 + -(ε / 2)) - (q.2 + ε / 2) = -(m : ℝ) - ε := by linarith [hd]
-    linarith
+  · linarith [(hshift _ _ hneg hneg).1]
+  · linarith [(hshift _ _ hpos hpos).2.1]
+  · linarith [(hshift _ _ hpos hneg).2.2.2]
+  · linarith [(hshift _ _ hneg hpos).2.2.1]
 
 /-- Membership in the frontier of the tilted rectangle, in coordinates. -/
 private theorem mem_frontier_iff (p m : ℕ) (c : ℝ)
@@ -196,91 +178,28 @@ private theorem mem_frontier_iff (p m : ℕ) (c : ℝ)
     (Set.Finite.insert _ (Set.Finite.insert _
       (Set.Finite.insert _ (Set.finite_singleton _)))).isClosed_convexHull ℝ
   have hrect := convexHull_eq_rectangle p m c hm h2m hc
-  have hInt : interior (convexHull ℝ ({((0 : ℝ), (m : ℝ)), ((m : ℝ), (0 : ℝ)),
-      ((p : ℝ) / 2, c), (c, (p : ℝ) / 2)} : Set (ℝ × ℝ))) =
-      {q : ℝ × ℝ | (m : ℝ) < q.1 + q.2 ∧ q.1 + q.2 < (p : ℝ) - m ∧
-        -(m : ℝ) < q.1 - q.2 ∧ q.1 - q.2 < (m : ℝ)} := by
-    apply le_antisymm
-    · intro q hq
-      rw [hrect] at hq
-      have hb : q ∈ {q : ℝ × ℝ | (m : ℝ) ≤ q.1 + q.2 ∧ q.1 + q.2 ≤ (p : ℝ) - m ∧
-          -(m : ℝ) ≤ q.1 - q.2 ∧ q.1 - q.2 ≤ (m : ℝ)} := interior_subset hq
-      simp only [Set.mem_ofPred_eq] at hb
-      obtain ⟨hb1, hb2, hb3, hb4⟩ := hb
-      simp only [Set.mem_ofPred_eq]
-      by_cases hs : q.1 + q.2 = (m : ℝ)
-      · exfalso
-        exact not_mem_interior_of_boundary p m c hm h2m hc q (Or.inl hs)
-          (by rw [hrect]; exact hq)
-      · by_cases hs2 : q.1 + q.2 = (p : ℝ) - m
-        · exfalso
-          exact not_mem_interior_of_boundary p m c hm h2m hc q (Or.inr (Or.inl hs2))
-            (by rw [hrect]; exact hq)
-        · by_cases hd : q.1 - q.2 = (m : ℝ)
-          · exfalso
-            exact not_mem_interior_of_boundary p m c hm h2m hc q
-              (Or.inr (Or.inr (Or.inl hd))) (by rw [hrect]; exact hq)
-          · by_cases hd2 : q.1 - q.2 = -(m : ℝ)
-            · exfalso
-              exact not_mem_interior_of_boundary p m c hm h2m hc q
-                (Or.inr (Or.inr (Or.inr hd2))) (by rw [hrect]; exact hq)
-            · exact ⟨lt_of_le_of_ne hb1 (Ne.symm hs), lt_of_le_of_ne hb2 hs2,
-                lt_of_le_of_ne hb3 (Ne.symm hd2), lt_of_le_of_ne hb4 hd⟩
-    · intro q hq
-      simp only [Set.mem_ofPred_eq] at hq
-      obtain ⟨hq1, hq2, hq3, hq4⟩ := hq
-      have hopen : IsOpen {q : ℝ × ℝ | (m : ℝ) < q.1 + q.2 ∧ q.1 + q.2 < (p : ℝ) - m ∧
-          -(m : ℝ) < q.1 - q.2 ∧ q.1 - q.2 < (m : ℝ)} := by
-        have h1 : IsOpen {q : ℝ × ℝ | (m : ℝ) < q.1 + q.2} :=
-          isOpen_lt continuous_const (continuous_fst.add continuous_snd)
-        have h2 : IsOpen {q : ℝ × ℝ | q.1 + q.2 < (p : ℝ) - m} :=
-          isOpen_lt (continuous_fst.add continuous_snd) continuous_const
-        have h3 : IsOpen {q : ℝ × ℝ | -(m : ℝ) < q.1 - q.2} :=
-          isOpen_lt continuous_const (continuous_fst.sub continuous_snd)
-        have h4 : IsOpen {q : ℝ × ℝ | q.1 - q.2 < (m : ℝ)} :=
-          isOpen_lt (continuous_fst.sub continuous_snd) continuous_const
-        have hset : {q : ℝ × ℝ | (m : ℝ) < q.1 + q.2 ∧ q.1 + q.2 < (p : ℝ) - m ∧
-            -(m : ℝ) < q.1 - q.2 ∧ q.1 - q.2 < (m : ℝ)}
-            = {q : ℝ × ℝ | (m : ℝ) < q.1 + q.2} ∩ {q : ℝ × ℝ | q.1 + q.2 < (p : ℝ) - m} ∩
-              {q : ℝ × ℝ | -(m : ℝ) < q.1 - q.2} ∩ {q : ℝ × ℝ | q.1 - q.2 < (m : ℝ)} := by
-          ext r; simp only [Set.mem_ofPred_eq, Set.mem_inter_iff]; tauto
-        rw [hset]
-        exact ((h1.inter h2).inter h3).inter h4
-      refine mem_interior.mpr ⟨_, ?_, hopen, ⟨hq1, hq2, hq3, hq4⟩⟩
-      intro r hr
-      simp only [Set.mem_ofPred_eq] at hr
-      obtain ⟨hr1, hr2, hr3, hr4⟩ := hr
-      rw [hrect]
-      simp only [Set.mem_ofPred_eq]
-      exact ⟨hr1.le, hr2.le, hr3.le, hr4.le⟩
-  have hInt' : interior {q : ℝ × ℝ | (m : ℝ) ≤ q.1 + q.2 ∧ q.1 + q.2 ≤ (p : ℝ) - m ∧
-      -(m : ℝ) ≤ q.1 - q.2 ∧ q.1 - q.2 ≤ (m : ℝ)} =
-      {q : ℝ × ℝ | (m : ℝ) < q.1 + q.2 ∧ q.1 + q.2 < (p : ℝ) - m ∧
-        -(m : ℝ) < q.1 - q.2 ∧ q.1 - q.2 < (m : ℝ)} := by
-    rw [← hrect]; exact hInt
-  rw [IsClosed.frontier_eq hclosed, hrect, hInt']
-  simp only [Set.mem_sdiff, Set.mem_ofPred_eq]
+  have hopen : IsOpen {q : ℝ × ℝ | (m : ℝ) < q.1 + q.2 ∧ q.1 + q.2 < (p : ℝ) - m ∧
+      -(m : ℝ) < q.1 - q.2 ∧ q.1 - q.2 < (m : ℝ)} :=
+    (isOpen_lt continuous_const (continuous_fst.add continuous_snd)).and <|
+      (isOpen_lt (continuous_fst.add continuous_snd) continuous_const).and <|
+        (isOpen_lt continuous_const (continuous_fst.sub continuous_snd)).and
+          (isOpen_lt (continuous_fst.sub continuous_snd) continuous_const)
+  rw [hclosed.frontier_eq]
   constructor
-  · rintro ⟨⟨hb1, hb2, hb3, hb4⟩, hnot⟩
-    refine ⟨hb1, hb2, hb3, hb4, ?_⟩
-    by_cases hs : q.1 + q.2 = (m : ℝ)
-    · exact Or.inl hs
-    · by_cases hs2 : q.1 + q.2 = (p : ℝ) - m
-      · exact Or.inr (Or.inl hs2)
-      · by_cases hd : q.1 - q.2 = (m : ℝ)
-        · exact Or.inr (Or.inr (Or.inl hd))
-        · by_cases hd2 : q.1 - q.2 = -(m : ℝ)
-          · exact Or.inr (Or.inr (Or.inr hd2))
-          · exfalso
-            exact hnot ⟨lt_of_le_of_ne hb1 (Ne.symm hs), lt_of_le_of_ne hb2 hs2,
-              lt_of_le_of_ne hb3 (Ne.symm hd2), lt_of_le_of_ne hb4 hd⟩
+  · rintro ⟨hq, hnot⟩
+    rw [hrect] at hq
+    obtain ⟨hb1, hb2, hb3, hb4⟩ := hq
+    refine ⟨hb1, hb2, hb3, hb4, by_contra fun hbd => hnot ?_⟩
+    simp only [not_or] at hbd
+    obtain ⟨hs, hs2, hd, hd2⟩ := hbd
+    rw [hrect]
+    refine mem_interior.mpr ⟨_, ?_, hopen,
+      lt_of_le_of_ne hb1 (Ne.symm hs), lt_of_le_of_ne hb2 hs2,
+      lt_of_le_of_ne hb3 (Ne.symm hd2), lt_of_le_of_ne hb4 hd⟩
+    rintro r ⟨h1, h2, h3, h4⟩
+    exact ⟨h1.le, h2.le, h3.le, h4.le⟩
   · rintro ⟨hb1, hb2, hb3, hb4, hbd⟩
-    refine ⟨⟨hb1, hb2, hb3, hb4⟩, ?_⟩
-    intro hstrict
-    have hmem : q ∈ interior (convexHull ℝ ({((0 : ℝ), (m : ℝ)), ((m : ℝ), (0 : ℝ)),
-        ((p : ℝ) / 2, c), (c, (p : ℝ) / 2)} : Set (ℝ × ℝ))) := by
-      rw [hInt]; exact hstrict
-    exact not_mem_interior_of_boundary p m c hm h2m hc q hbd hmem
+    exact ⟨hrect ▸ ⟨hb1, hb2, hb3, hb4⟩, not_mem_interior_of_boundary p m c hm h2m hc q hbd⟩
 
 /-- Membership in the frontier for integer points, in integer coordinates. -/
 private theorem mem_frontier_int_iff (p m : ℕ) (c : ℝ)
@@ -295,16 +214,17 @@ private theorem mem_frontier_int_iff (p m : ℕ) (c : ℝ)
     exact ⟨by exact_mod_cast h1, by exact_mod_cast h2, by exact_mod_cast h3,
       by exact_mod_cast h4, by exact_mod_cast h5⟩
 
-/-- The horizontal partner of a boundary point is a boundary point. -/
-private theorem horizPartner_bdry (p m : ℕ) (q : ℤ × ℤ) (hq : bdry p m q) :
-    bdry p m (horizPartner p m q) := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := hq
-  have e1 : (horizPartner p m q).1 =
-      max (m : ℤ) (2 * q.2 - m) + min ((p : ℤ) - m) (2 * q.2 + m) - (q.1 + q.2) - q.2 := rfl
-  have e2 : (horizPartner p m q).2 = q.2 := rfl
+/-- Swapping coordinates exchanges boundary points. -/
+private theorem bdry_swap (p m : ℕ) (q : ℤ × ℤ) : bdry p m q.swap ↔ bdry p m q := by
   unfold bdry
-  simp only [e1, e2]
-  constructor <;> omega
+  simp only [Prod.swap]
+  constructor <;> intro h <;> obtain ⟨h1, h2, h3, h4, h5⟩ := h <;>
+    exact ⟨by omega, by omega, by omega, by omega, by omega⟩
+
+/-- Swapping coordinates exchanges the two partners. -/
+private theorem swap_horizPartner (p m : ℕ) (q : ℤ × ℤ) :
+    (horizPartner p m q).swap = vertPartner p m q.swap := by
+  ext <;> simp [horizPartner, vertPartner, Prod.swap, add_comm]
 
 /-- The vertical partner of a boundary point is a boundary point. -/
 private theorem vertPartner_bdry (p m : ℕ) (q : ℤ × ℤ) (hq : bdry p m q) :
@@ -317,33 +237,11 @@ private theorem vertPartner_bdry (p m : ℕ) (q : ℤ × ℤ) (hq : bdry p m q) 
   simp only [e1, e2]
   constructor <;> omega
 
-/-- Uniqueness of the horizontal partner: any other boundary point sharing the second
-coordinate is the horizontal partner. -/
-private theorem horizPartner_unique (p m : ℕ) (q r : ℤ × ℤ) (hq : bdry p m q)
-    (hr : bdry p m r) (h2 : r.2 = q.2) (hne : r ≠ q) : r = horizPartner p m q := by
-  obtain ⟨hq1, hq2, hq3, hq4, hq5⟩ := hq
-  obtain ⟨hr1, hr2, hr3, hr4, hr5⟩ := hr
-  have hne1 : r.1 ≠ q.1 := fun h => hne (Prod.ext h h2)
-  have e1 : (horizPartner p m q).1 =
-      max (m : ℤ) (2 * q.2 - m) + min ((p : ℤ) - m) (2 * q.2 + m) - (q.1 + q.2) - q.2 := rfl
-  have e2 : (horizPartner p m q).2 = q.2 := rfl
-  apply Prod.ext
-  · omega
-  · omega
-
-/-- Uniqueness of the vertical partner: any other boundary point sharing the first
-coordinate is the vertical partner. -/
-private theorem vertPartner_unique (p m : ℕ) (q r : ℤ × ℤ) (hq : bdry p m q)
-    (hr : bdry p m r) (h1 : r.1 = q.1) (hne : r ≠ q) : r = vertPartner p m q := by
-  obtain ⟨h1', h2, h3, h4, h5⟩ := hq
-  obtain ⟨g1, g2, g3, g4, g5⟩ := hr
-  have hne2 : r.2 ≠ q.2 := fun h => hne (Prod.ext h1 h)
-  have e1 : (vertPartner p m q).1 = q.1 := rfl
-  have e2 : (vertPartner p m q).2 =
-      max (m : ℤ) (2 * q.1 - m) + min ((p : ℤ) - m) (2 * q.1 + m) - (q.1 + q.2) - q.1 := rfl
-  apply Prod.ext
-  · omega
-  · omega
+/-- The horizontal partner of a boundary point is a boundary point. -/
+private theorem horizPartner_bdry (p m : ℕ) (q : ℤ × ℤ) (hq : bdry p m q) :
+    bdry p m (horizPartner p m q) := by
+  rw [← bdry_swap, swap_horizPartner]
+  exact vertPartner_bdry p m _ ((bdry_swap p m q).mpr hq)
 
 /-- A boundary point sharing the first coordinate with `q` is either `q` or its
 vertical partner. -/
@@ -364,74 +262,20 @@ private theorem vertPartner_or_eq (p m : ℕ) (q r : ℤ × ℤ) (hq : bdry p m 
   · right; apply Prod.ext <;> omega
   · left; apply Prod.ext <;> omega
 
-/-- The horizontal partner is an involution. -/
-private theorem horizPartner_involutive (p m : ℕ) (q : ℤ × ℤ) :
-    horizPartner p m (horizPartner p m q) = q := by
-  apply Prod.ext
-  · have e2 : (horizPartner p m q).2 = q.2 := rfl
-    have e1 : (horizPartner p m q).1 =
-        max (m : ℤ) (2 * q.2 - m) + min ((p : ℤ) - m) (2 * q.2 + m) - (q.1 + q.2) - q.2 := rfl
-    have e3 : (horizPartner p m (horizPartner p m q)).1 =
-        max (m : ℤ) (2 * (horizPartner p m q).2 - m) +
-        min ((p : ℤ) - m) (2 * (horizPartner p m q).2 + m) -
-        ((horizPartner p m q).1 + (horizPartner p m q).2) - (horizPartner p m q).2 := rfl
-    rw [e3]; omega
-  · rfl
+/-- Uniqueness of the vertical partner: any other boundary point sharing the first
+coordinate is the vertical partner. -/
+private theorem vertPartner_unique (p m : ℕ) (q r : ℤ × ℤ) (hq : bdry p m q)
+    (hr : bdry p m r) (h1 : r.1 = q.1) (hne : r ≠ q) : r = vertPartner p m q :=
+  (vertPartner_or_eq p m q r hq hr h1).resolve_left hne
 
-/-- The vertical partner is an involution. -/
-private theorem vertPartner_involutive (p m : ℕ) (q : ℤ × ℤ) :
-    vertPartner p m (vertPartner p m q) = q := by
-  apply Prod.ext
-  · rfl
-  · have e1 : (vertPartner p m q).1 = q.1 := rfl
-    have e2 : (vertPartner p m q).2 =
-        max (m : ℤ) (2 * q.1 - m) + min ((p : ℤ) - m) (2 * q.1 + m) - (q.1 + q.2) - q.1 := rfl
-    have e3 : (vertPartner p m (vertPartner p m q)).2 =
-        max (m : ℤ) (2 * (vertPartner p m q).1 - m) +
-        min ((p : ℤ) - m) (2 * (vertPartner p m q).1 + m) -
-        ((vertPartner p m q).1 + (vertPartner p m q).2) - (vertPartner p m q).1 := rfl
-    rw [e3]; omega
-
-/-- The horizontal partner differs from the point, except at `(m, 0)`. -/
-private theorem horizPartner_ne (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
-    (q : ℤ × ℤ) (hq : bdry p m q) (hne : q ≠ ((m : ℤ), 0)) :
-    horizPartner p m q ≠ q := by
-  intro hEq
-  have h1 : (horizPartner p m q).1 = q.1 := congrArg Prod.fst hEq
-  have hHP1 : (horizPartner p m q).1 =
-      max (m : ℤ) (2 * q.2 - m) + min ((p : ℤ) - m) (2 * q.2 + m) - (q.1 + q.2) - q.2 := rfl
-  obtain ⟨h2', h3, h4, h5, h6⟩ := hq
-  have hqeq : q = ((m : ℤ), 0) := by apply Prod.ext <;> omega
-  exact hne hqeq
-
-/-- The vertical partner differs from the point, except at `(0, m)`. -/
-private theorem vertPartner_ne (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
-    (q : ℤ × ℤ) (hq : bdry p m q) (hne : q ≠ ((0 : ℤ), (m : ℤ))) :
-    vertPartner p m q ≠ q := by
-  intro hEq
-  have h2 : (vertPartner p m q).2 = q.2 := congrArg Prod.snd hEq
-  have hVP2 : (vertPartner p m q).2 =
-      max (m : ℤ) (2 * q.1 - m) + min ((p : ℤ) - m) (2 * q.1 + m) - (q.1 + q.2) - q.1 := rfl
-  obtain ⟨h2', h3, h4, h5, h6⟩ := hq
-  have hqeq : q = ((0 : ℤ), (m : ℤ)) := by apply Prod.ext <;> omega
-  exact hne hqeq
-
-/-- Swapping coordinates exchanges boundary points. -/
-private theorem bdry_swap (p m : ℕ) (q : ℤ × ℤ) : bdry p m q.swap ↔ bdry p m q := by
-  unfold bdry
-  simp only [Prod.swap]
-  constructor <;> intro h <;> obtain ⟨h1, h2, h3, h4, h5⟩ := h <;>
-    exact ⟨by omega, by omega, by omega, by omega, by omega⟩
-
-/-- Swapping coordinates exchanges the two partners. -/
-private theorem swap_horizPartner (p m : ℕ) (q : ℤ × ℤ) :
-    (horizPartner p m q).swap = vertPartner p m q.swap := by
-  ext <;> simp [horizPartner, vertPartner, Prod.swap, add_comm]
-
-/-- Swapping coordinates exchanges the two partners. -/
-private theorem swap_vertPartner (p m : ℕ) (q : ℤ × ℤ) :
-    (vertPartner p m q).swap = horizPartner p m q.swap := by
-  ext <;> simp [horizPartner, vertPartner, Prod.swap, add_comm]
+/-- Uniqueness of the horizontal partner: any other boundary point sharing the second
+coordinate is the horizontal partner. -/
+private theorem horizPartner_unique (p m : ℕ) (q r : ℤ × ℤ) (hq : bdry p m q)
+    (hr : bdry p m r) (h2 : r.2 = q.2) (hne : r ≠ q) : r = horizPartner p m q :=
+  Prod.swap_injective <| by
+    rw [swap_horizPartner]
+    exact vertPartner_unique p m _ _ ((bdry_swap p m q).mpr hq) ((bdry_swap p m r).mpr hr) h2
+      (Prod.swap_injective.ne hne)
 
 /-- The sign is `-1` on the left and top edges. -/
 private theorem sgn_eq_neg {m : ℕ} {r : ℤ × ℤ}
@@ -443,46 +287,23 @@ private theorem sgn_eq_one {m : ℕ} {r : ℤ × ℤ}
     (h : ¬ (r.1 + r.2 = (m : ℤ) ∨ r.1 - r.2 = (m : ℤ))) : sgn m r = 1 := by
   simp [sgn, h]
 
+/-- For every integer point, either it lies on one of the lines `x + y = m` and `x - y = m`
+(the left and top edges) and its sign is `-1`, or it lies on neither and its sign is `1`. -/
+private theorem sgn_cases_edge (m : ℕ) (r : ℤ × ℤ) :
+    ((r.1 + r.2 = (m : ℤ) ∨ r.1 - r.2 = (m : ℤ)) ∧ sgn m r = -1) ∨
+      (¬ (r.1 + r.2 = (m : ℤ) ∨ r.1 - r.2 = (m : ℤ)) ∧ sgn m r = 1) := by
+  by_cases h : r.1 + r.2 = (m : ℤ) ∨ r.1 - r.2 = (m : ℤ)
+  · exact Or.inl ⟨h, sgn_eq_neg h⟩
+  · exact Or.inr ⟨h, sgn_eq_one h⟩
+
 /-- The vertical partner flips the signed coordinate: `sgn * x` changes sign. -/
 private theorem sgn_vertPartner (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
     (q : ℤ × ℤ) (hq : bdry p m q) :
     sgn m (vertPartner p m q) * (vertPartner p m q).1 = -(sgn m q * q.1) := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := hq
-  have hVP1 : (vertPartner p m q).1 = q.1 := rfl
-  set lo : ℤ := max (m : ℤ) (2 * q.1 - m) with hlo_def
-  set hi : ℤ := min ((p : ℤ) - m) (2 * q.1 + m) with hhi_def
-  have hlo : lo = (m : ℤ) ∨ lo = 2 * q.1 - (m : ℤ) := by rw [hlo_def]; omega
-  have hhi : hi = (p : ℤ) - (m : ℤ) ∨ hi = 2 * q.1 + (m : ℤ) := by rw [hhi_def]; omega
-  have hlo_le : lo ≤ q.1 + q.2 := by rw [hlo_def]; omega
-  have hhi_ge : q.1 + q.2 ≤ hi := by rw [hhi_def]; omega
-  have hlo_ge1 : (m : ℤ) ≤ lo := by rw [hlo_def]; omega
-  have hlo_ge2 : 2 * q.1 - (m : ℤ) ≤ lo := by rw [hlo_def]; omega
-  have hhi_le1 : hi ≤ (p : ℤ) - (m : ℤ) := by rw [hhi_def]; omega
-  have hhi_le2 : hi ≤ 2 * q.1 + (m : ℤ) := by rw [hhi_def]; omega
-  have hVP2 : (vertPartner p m q).2 = lo + hi - (q.1 + q.2) - q.1 := by
-    change max (m : ℤ) (2 * q.1 - m) + min ((p : ℤ) - m) (2 * q.1 + m) - (q.1 + q.2) - q.1
-      = lo + hi - (q.1 + q.2) - q.1
-    rw [hlo_def, hhi_def]
-  have hvp : (vertPartner p m q).1 + (vertPartner p m q).2 = lo + hi - (q.1 + q.2) := by omega
-  have hend : q.1 + q.2 = lo ∨ q.1 + q.2 = hi := by omega
-  have hendVP : (vertPartner p m q).1 + (vertPartner p m q).2 = lo ∨
-      (vertPartner p m q).1 + (vertPartner p m q).2 = hi := by omega
-  by_cases hdeg : lo = hi
-  · have hx0 : q.1 = 0 := by omega
-    have hVPeq : vertPartner p m q = q := by apply Prod.ext <;> omega
-    rw [hVPeq, hx0]; simp
-  · have hlt : lo < hi := lt_of_le_of_ne (le_trans hlo_le hhi_ge) hdeg
-    rcases hend with hs | hs <;> rcases hendVP with ht | ht
-    · exfalso; omega
-    · have hVP : ¬ ((vertPartner p m q).1 + (vertPartner p m q).2 = (m : ℤ) ∨
-          (vertPartner p m q).1 - (vertPartner p m q).2 = (m : ℤ)) := by omega
-      have hq' : q.1 + q.2 = (m : ℤ) ∨ q.1 - q.2 = (m : ℤ) := by omega
-      rw [sgn_eq_one hVP, sgn_eq_neg hq', hVP1]; omega
-    · have hVP : (vertPartner p m q).1 + (vertPartner p m q).2 = (m : ℤ) ∨
-          (vertPartner p m q).1 - (vertPartner p m q).2 = (m : ℤ) := by omega
-      have hq' : ¬ (q.1 + q.2 = (m : ℤ) ∨ q.1 - q.2 = (m : ℤ)) := by omega
-      rw [sgn_eq_neg hVP, sgn_eq_one hq', hVP1]; omega
-    · exfalso; omega
+  rcases sgn_cases_edge m (vertPartner p m q) with ⟨hr, hs⟩ | ⟨hr, hs⟩ <;>
+    rcases sgn_cases_edge m q with ⟨hq, hs'⟩ | ⟨hq, hs'⟩ <;>
+    rw [hs, hs'] <;> simp only [vertPartner] at hr ⊢ <;> omega
 
 /-- The horizontal partner shifts the signed coordinate by `-2m` modulo `p`: as integers,
 the sum `sgn * x' + sgn * x + 2m` is `0`, `p`, `-p` or `2p`. -/
@@ -496,55 +317,9 @@ private theorem horizPartner_sgn_sum (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
       sgn m (horizPartner p m q) * (horizPartner p m q).1 + sgn m q * q.1 + 2 * (m : ℤ) =
         2 * (p : ℤ) := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := hq
-  have hHP2 : (horizPartner p m q).2 = q.2 := rfl
-  set lo : ℤ := max (m : ℤ) (2 * q.2 - m) with hlo_def
-  set hi : ℤ := min ((p : ℤ) - m) (2 * q.2 + m) with hhi_def
-  have hlo : lo = (m : ℤ) ∨ lo = 2 * q.2 - (m : ℤ) := by rw [hlo_def]; omega
-  have hhi : hi = (p : ℤ) - (m : ℤ) ∨ hi = 2 * q.2 + (m : ℤ) := by rw [hhi_def]; omega
-  have hlo_le : lo ≤ q.1 + q.2 := by rw [hlo_def]; omega
-  have hhi_ge : q.1 + q.2 ≤ hi := by rw [hhi_def]; omega
-  have hlo_ge1 : (m : ℤ) ≤ lo := by rw [hlo_def]; omega
-  have hlo_ge2 : 2 * q.2 - (m : ℤ) ≤ lo := by rw [hlo_def]; omega
-  have hhi_le1 : hi ≤ (p : ℤ) - (m : ℤ) := by rw [hhi_def]; omega
-  have hhi_le2 : hi ≤ 2 * q.2 + (m : ℤ) := by rw [hhi_def]; omega
-  have hHP1 : (horizPartner p m q).1 = lo + hi - (q.1 + q.2) - q.2 := by
-    change max (m : ℤ) (2 * q.2 - m) + min ((p : ℤ) - m) (2 * q.2 + m) - (q.1 + q.2) - q.2
-      = lo + hi - (q.1 + q.2) - q.2
-    rw [hlo_def, hhi_def]
-  have hhp : (horizPartner p m q).1 + (horizPartner p m q).2 = lo + hi - (q.1 + q.2) := by omega
-  have hend : q.1 + q.2 = lo ∨ q.1 + q.2 = hi := by omega
-  have hendHP : (horizPartner p m q).1 + (horizPartner p m q).2 = lo ∨
-      (horizPartner p m q).1 + (horizPartner p m q).2 = hi := by omega
-  by_cases hdeg : lo = hi
-  · have hqeq : horizPartner p m q = q := by apply Prod.ext <;> omega
-    by_cases hHPc : (horizPartner p m q).1 + (horizPartner p m q).2 = (m : ℤ) ∨
-        (horizPartner p m q).1 - (horizPartner p m q).2 = (m : ℤ)
-    · by_cases hqc : q.1 + q.2 = (m : ℤ) ∨ q.1 - q.2 = (m : ℤ)
-      · rw [sgn_eq_neg hHPc, sgn_eq_neg hqc, hqeq]; omega
-      · rw [sgn_eq_neg hHPc, sgn_eq_one hqc, hqeq]; omega
-    · by_cases hqc : q.1 + q.2 = (m : ℤ) ∨ q.1 - q.2 = (m : ℤ)
-      · rw [sgn_eq_one hHPc, sgn_eq_neg hqc, hqeq]; omega
-      · rw [sgn_eq_one hHPc, sgn_eq_one hqc, hqeq]; omega
-  · have hlt : lo < hi := lt_of_le_of_ne (le_trans hlo_le hhi_ge) hdeg
-    rcases hend with hs | hs <;> rcases hendHP with ht | ht
-    · exfalso; omega
-    · by_cases hHPc : (horizPartner p m q).1 + (horizPartner p m q).2 = (m : ℤ) ∨
-        (horizPartner p m q).1 - (horizPartner p m q).2 = (m : ℤ)
-      · by_cases hqc : q.1 + q.2 = (m : ℤ) ∨ q.1 - q.2 = (m : ℤ)
-        · rw [sgn_eq_neg hHPc, sgn_eq_neg hqc]; omega
-        · rw [sgn_eq_neg hHPc, sgn_eq_one hqc]; omega
-      · by_cases hqc : q.1 + q.2 = (m : ℤ) ∨ q.1 - q.2 = (m : ℤ)
-        · rw [sgn_eq_one hHPc, sgn_eq_neg hqc]; omega
-        · rw [sgn_eq_one hHPc, sgn_eq_one hqc]; omega
-    · by_cases hHPc : (horizPartner p m q).1 + (horizPartner p m q).2 = (m : ℤ) ∨
-        (horizPartner p m q).1 - (horizPartner p m q).2 = (m : ℤ)
-      · by_cases hqc : q.1 + q.2 = (m : ℤ) ∨ q.1 - q.2 = (m : ℤ)
-        · rw [sgn_eq_neg hHPc, sgn_eq_neg hqc]; omega
-        · rw [sgn_eq_neg hHPc, sgn_eq_one hqc]; omega
-      · by_cases hqc : q.1 + q.2 = (m : ℤ) ∨ q.1 - q.2 = (m : ℤ)
-        · rw [sgn_eq_one hHPc, sgn_eq_neg hqc]; omega
-        · rw [sgn_eq_one hHPc, sgn_eq_one hqc]; omega
-    · exfalso; omega
+  rcases sgn_cases_edge m (horizPartner p m q) with ⟨hr, hs⟩ | ⟨hr, hs⟩ <;>
+    rcases sgn_cases_edge m q with ⟨hq, hs'⟩ | ⟨hq, hs'⟩ <;>
+    rw [hs, hs'] <;> simp only [horizPartner] at hr ⊢ <;> omega
 
 /-- The signed coordinate of a boundary point, in `ZMod p`: the sign times the first
 coordinate, taken modulo `p`. -/
@@ -595,6 +370,24 @@ private theorem billiardPath_succ (p m : ℕ) (n : ℕ) :
     billiardPath p m (n + 1) = if Even n then horizPartner p m (billiardPath p m n)
       else vertPartner p m (billiardPath p m n) := rfl
 
+/-- The step from an even index of the billiard path is horizontal. -/
+private theorem billiardPath_two_mul_add_one (p m j : ℕ) :
+    billiardPath p m (2 * j + 1) = horizPartner p m (billiardPath p m (2 * j)) :=
+  ite_eq_left (even_two_mul j)
+
+/-- The step from an odd index of the billiard path is vertical. -/
+private theorem billiardPath_two_mul_add_two (p m j : ℕ) :
+    billiardPath p m (2 * j + 2) = vertPartner p m (billiardPath p m (2 * j + 1)) :=
+  ite_eq_right (Nat.not_even_two_mul_add_one j)
+
+/-- Consecutive points of the billiard path share the second coordinate after an even
+index and the first coordinate after an odd index. -/
+private theorem billiardPath_coord (p m i : ℕ) :
+    if Even i then (billiardPath p m (i + 1)).2 = (billiardPath p m i).2
+      else (billiardPath p m (i + 1)).1 = (billiardPath p m i).1 := by
+  rw [billiardPath_succ]
+  split_ifs <;> rfl
+
 /-- Every point of the billiard path is a boundary point. -/
 private theorem billiardPath_bdry (p m : ℕ) (hm : 0 < m) (h2m : 2 * m < p) (n : ℕ) :
     bdry p m (billiardPath p m n) := by
@@ -617,15 +410,9 @@ private theorem kval_billiardPath_even (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m
   | zero =>
     simp [billiardPath_zero, kval]
   | succ j ih =>
-    have h1 : billiardPath p m (2 * (j + 1)) =
-        vertPartner p m (horizPartner p m (billiardPath p m (2 * j))) := by
-      rw [show 2 * (j + 1) = (2 * j + 1) + 1 by ring, billiardPath_succ]
-      have hne : ¬ Even (2 * j + 1) := by
-        intro hEv; obtain ⟨k, hk⟩ := hEv; omega
-      rw [ite_eq_right hne, billiardPath_succ]
-      have hev : Even (2 * j) := ⟨j, by ring⟩
-      rw [ite_eq_left hev]
-    rw [h1, kval_twoStep p m hp4 hm h2m _ (billiardPath_bdry p m hm h2m (2 * j)), ih]
+    rw [show 2 * (j + 1) = 2 * j + 2 by ring, billiardPath_two_mul_add_two,
+      billiardPath_two_mul_add_one,
+      kval_twoStep p m hp4 hm h2m _ (billiardPath_bdry p m hm h2m (2 * j)), ih]
     push_cast
     ring
 
@@ -634,20 +421,9 @@ private theorem kval_billiardPath_odd (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
     (h2m : 2 * m < p) (j : ℕ) :
     kval p m (billiardPath p m (2 * j + 1)) =
       -((j + 1 : ℕ) : ZMod p) * (2 * (m : ZMod p)) := by
-  have h1 : billiardPath p m (2 * j + 1) =
-      vertPartner p m (billiardPath p m (2 * (j + 1))) := by
-    have h2 : billiardPath p m (2 * (j + 1)) =
-        vertPartner p m (billiardPath p m (2 * j + 1)) := by
-      rw [show 2 * (j + 1) = (2 * j + 1) + 1 by ring, billiardPath_succ]
-      have hne : ¬ Even (2 * j + 1) := by
-        intro hEv; obtain ⟨k, hk⟩ := hEv; omega
-      rw [ite_eq_right hne]
-    have h3 : vertPartner p m (billiardPath p m (2 * (j + 1))) =
-        billiardPath p m (2 * j + 1) := by
-      rw [h2, vertPartner_involutive]
-    exact h3.symm
-  rw [h1, kval_vertPartner p m hp4 hm _ (billiardPath_bdry p m hm h2m (2 * (j + 1))),
-    kval_billiardPath_even p m hp4 hm h2m (j + 1)]
+  rw [billiardPath_two_mul_add_one,
+    kval_horizPartner p m hp4 hm h2m _ (billiardPath_bdry p m hm h2m (2 * j)),
+    kval_billiardPath_even p m hp4 hm h2m j]
   push_cast
   ring
 
@@ -655,20 +431,9 @@ private theorem kval_billiardPath_odd (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
 and `p`, then they are equal. -/
 private theorem int_eq_of_zmod_eq {p : ℕ} {a b : ℤ} (h : (a : ZMod p) = (b : ZMod p))
     (hb : -(p : ℤ) < a - b) (hb2 : a - b < (p : ℤ)) : a = b := by
-  have hmod : a ≡ b [ZMOD (p : ℤ)] := (ZMod.intCast_eq_intCast_iff a b p).mp h
-  have hdvd : (p : ℤ) ∣ (b - a) := (Int.modEq_iff_dvd).mp hmod
-  have hna : (b - a).natAbs < ((p : ℤ)).natAbs := by
-    rw [Int.natAbs_natCast]
-    omega
-  have h0 : b - a = 0 := Int.eq_zero_of_dvd_of_natAbs_lt_natAbs hdvd hna
+  have hdvd : (p : ℤ) ∣ b - a := (ZMod.intCast_eq_intCast_iff_dvd_sub a b p).mp h
+  have h0 : b - a = 0 := Int.eq_zero_of_dvd_of_natAbs_lt_natAbs hdvd (by omega)
   omega
-
-/-- An integer whose cast to `ZMod p` is zero and whose absolute value is below `p`
-is zero. -/
-private theorem int_eq_zero_of_zmod_eq_zero {p : ℕ} {a : ℤ} (h : (a : ZMod p) = 0)
-    (hb : a.natAbs < p) : a = 0 := by
-  rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h
-  exact Int.eq_zero_of_dvd_of_natAbs_lt_natAbs h (by simpa using hb)
 
 /-- Bounds on the first coordinate of a boundary point. -/
 private theorem bdry_first_bounds (p m : ℕ) (hp4 : p % 4 = 1) (q : ℤ × ℤ) (hq : bdry p m q) :
@@ -676,64 +441,30 @@ private theorem bdry_first_bounds (p m : ℕ) (hp4 : p % 4 = 1) (q : ℤ × ℤ)
   obtain ⟨h1, h2, h3, h4, h5⟩ := hq
   constructor <;> omega
 
-/-- Bounds on the second coordinate of a boundary point. -/
-private theorem bdry_second_bounds (p m : ℕ) (hp4 : p % 4 = 1) (q : ℤ × ℤ) (hq : bdry p m q) :
-    0 ≤ q.2 ∧ 2 * q.2 ≤ (p : ℤ) - 1 := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := hq
-  constructor <;> omega
-
 /-- The sign of a boundary point is `-1` or `1`. -/
-private theorem sgn_cases (m : ℕ) (r : ℤ × ℤ) : sgn m r = -1 ∨ sgn m r = 1 := by
-  by_cases h : r.1 + r.2 = (m : ℤ) ∨ r.1 - r.2 = (m : ℤ)
-  · exact Or.inl (sgn_eq_neg h)
-  · exact Or.inr (sgn_eq_one h)
+private theorem sgn_cases (m : ℕ) (r : ℤ × ℤ) : sgn m r = -1 ∨ sgn m r = 1 :=
+  (sgn_cases_edge m r).imp And.right And.right
 
-/-- The signed coordinate of the starting point is zero. -/
-private theorem kval_start (p m : ℕ) : kval p m (0, (m : ℤ)) = 0 := by
-  simp [kval]
-
-/-- The signed coordinate of the final point is `-m`. -/
-private theorem kval_final (p m : ℕ) : kval p m ((m : ℤ), 0) = -(m : ZMod p) := by
-  change ((sgn m ((m : ℤ), 0) * (m : ℤ) : ℤ) : ZMod p) = -(m : ZMod p)
-  rw [sgn_eq_neg (Or.inl (by simp))]
-  push_cast
-  ring
+/-- For `p ≡ 1 (mod 4)`, twice the signed coordinate of a boundary point, as an integer, lies
+strictly between `-p` and `p`. -/
+private theorem sgn_mul_bounds (p m : ℕ) (hp4 : p % 4 = 1) (q : ℤ × ℤ) (hq : bdry p m q) :
+    -(p : ℤ) < 2 * (sgn m q * q.1) ∧ 2 * (sgn m q * q.1) < (p : ℤ) := by
+  have hb := bdry_first_bounds p m hp4 q hq
+  rcases sgn_cases m q with hs | hs <;> rw [hs] <;> omega
 
 /-- A boundary point whose signed coordinate is `-m` is the final point `(m, 0)`. -/
 private theorem eq_of_kval_eq_neg (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
     (q : ℤ × ℤ) (hq : bdry p m q) (hqk : kval p m q = -(m : ZMod p)) :
     q = ((m : ℤ), 0) := by
-  have hb1 := (bdry_first_bounds p m hp4 q hq).1
-  have hb2 := (bdry_first_bounds p m hp4 q hq).2
-  obtain ⟨hq1, hq2, hq3, hq4, hq5⟩ := hq
+  have hb := sgn_mul_bounds p m hp4 q hq
   have hcast : ((sgn m q * q.1 : ℤ) : ZMod p) = ((-(m : ℤ) : ℤ) : ZMod p) := by
-    change kval p m q = ((-(m : ℤ) : ℤ) : ZMod p)
-    rw [hqk]
-    push_cast
-    ring
-  have heq : sgn m q * q.1 = -(m : ℤ) := by
-    rcases sgn_cases m q with hs | hs <;> rw [hs] <;> rw [hs] at hcast <;>
-      apply int_eq_of_zmod_eq hcast <;> omega
-  have hsgn : sgn m q = -1 := by
-    rcases sgn_cases m q with hs | hs
-    · exact hs
-    · exfalso; rw [hs] at heq; omega
-  have hx : q.1 = (m : ℤ) := by rw [hsgn] at heq; omega
-  have hcond : q.1 + q.2 = (m : ℤ) ∨ q.1 - q.2 = (m : ℤ) := by
-    by_contra h
-    have h1 := sgn_eq_one h
-    omega
-  apply Prod.ext hx
-  rcases hcond with h | h <;> omega
-
-/-- The horizontal partner of the final point is itself. -/
-private theorem horizPartner_self_final (p m : ℕ) (hm : 0 < m) (h2m : 2 * m < p) :
-    horizPartner p m ((m : ℤ), 0) = ((m : ℤ), 0) := by
-  apply Prod.ext
-  · change max (m : ℤ) (2 * (0 : ℤ) - m) + min ((p : ℤ) - m) (2 * (0 : ℤ) + m) -
-      ((m : ℤ) + 0) - 0 = (m : ℤ)
-    omega
-  · rfl
+    rw [Int.cast_neg, Int.cast_natCast]
+    exact hqk
+  obtain ⟨hq1, hq2, hq3, hq4, hq5⟩ := hq
+  have heq : sgn m q * q.1 = -(m : ℤ) := int_eq_of_zmod_eq hcast (by omega) (by omega)
+  rcases sgn_cases_edge m q with ⟨hcond, hs⟩ | ⟨-, hs⟩ <;> rw [hs] at heq
+  · apply Prod.ext <;> dsimp only <;> omega
+  · omega
 
 /-- A natural number below a prime is nonzero in `ZMod p`. -/
 private theorem cast_ne_zero_of_lt (p : ℕ) (a : ℕ) (ha0 : 0 < a) (hap : a < p) :
@@ -744,311 +475,17 @@ private theorem cast_ne_zero_of_lt (p : ℕ) (a : ℕ) (ha0 : 0 < a) (hap : a < 
 /-- The step `2m` is nonzero in `ZMod p`. -/
 private theorem two_mul_cast_ne_zero (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
     (hm : 0 < m) (h2m : 2 * m < p) : (2 : ZMod p) * (m : ZMod p) ≠ 0 := by
-  haveI : Fact p.Prime := ⟨hp⟩
+  have : Fact p.Prime := ⟨hp⟩
   have hp2 : 2 < p := by
-    rcases hp.eq_two_or_odd with h | h
-    · omega
-    · have h1 := hp.one_lt
-      omega
+    have h1 := hp.two_le
+    omega
   apply mul_ne_zero
   · simpa using cast_ne_zero_of_lt p 2 (by omega) hp2
   · exact cast_ne_zero_of_lt p m hm (by omega)
 
-/-- The horizontal partner of the final point is itself, via the vertical
-involution applied to the final step. -/
-private theorem billiardPath_ne_final_even (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
-    (hm : 0 < m) (h2m : 2 * m < p) (j : ℕ) (hj : 2 * j < p - 1) :
-    billiardPath p m (2 * j) ≠ ((m : ℤ), 0) := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  intro hEq
-  have hK := kval_billiardPath_even p m hp4 hm h2m j
-  rw [hEq, kval_final] at hK
-  have h0 : (((2 * j + 1 : ℕ) : ZMod p) * (m : ZMod p)) = 0 := by
-    push_cast
-    linear_combination -hK
-  rcases mul_eq_zero.mp h0 with h' | h'
-  · rw [ZMod.natCast_eq_zero_iff] at h'
-    have hle := Nat.le_of_dvd (by omega : 0 < 2 * j + 1) h'
-    omega
-  · exact cast_ne_zero_of_lt p m hm (by omega) h'
-
-/-- No point of the billiard path before the last is the final point. -/
-private theorem billiardPath_ne_final (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
-    (hm : 0 < m) (h2m : 2 * m < p) (i : ℕ) (hi : i < p - 1) :
-    billiardPath p m i ≠ ((m : ℤ), 0) := by
-  rcases Nat.even_or_odd i with ⟨j, hj⟩ | ⟨j, hj⟩
-  · have hi2 : i = 2 * j := by omega
-    rw [hi2]
-    exact billiardPath_ne_final_even p m hp hp4 hm h2m j (by omega)
-  · have hi2 : i = 2 * j + 1 := by omega
-    rw [hi2]
-    intro hEq
-    have hstep : billiardPath p m (2 * j + 1) =
-        horizPartner p m (billiardPath p m (2 * j)) := by
-      rw [billiardPath_succ, ite_eq_left ⟨j, by ring⟩]
-    have hprev : billiardPath p m (2 * j) = ((m : ℤ), 0) := by
-      have h1 : horizPartner p m (billiardPath p m (2 * j + 1)) =
-          billiardPath p m (2 * j) := by
-        rw [hstep, horizPartner_involutive]
-      rw [hEq, horizPartner_self_final p m hm h2m] at h1
-      exact h1.symm
-    exact billiardPath_ne_final_even p m hp hp4 hm h2m j (by omega) hprev
-
-/-- A positive even point of the billiard path is not the starting point. -/
-private theorem billiardPath_ne_start_even (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
-    (hm : 0 < m) (h2m : 2 * m < p) (j : ℕ) (hj : 0 < j) (hj2 : 2 * j < p - 1) :
-    billiardPath p m (2 * j) ≠ (0, (m : ℤ)) := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  intro hEq
-  have hK := kval_billiardPath_even p m hp4 hm h2m j
-  rw [hEq, kval_start] at hK
-  have h0 : (j : ZMod p) = 0 := by
-    rcases mul_eq_zero.mp hK.symm with h' | h'
-    · exact h'
-    · exact absurd h' (two_mul_cast_ne_zero p m hp hp4 hm h2m)
-  rw [ZMod.natCast_eq_zero_iff] at h0
-  have hle := Nat.le_of_dvd hj h0
-  omega
-
-/-- No positive point of the billiard path before the last is the starting point. -/
-private theorem billiardPath_ne_start (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
-    (hm : 0 < m) (h2m : 2 * m < p) (i : ℕ) (hi0 : 0 < i) (hi : i < p - 1) :
-    billiardPath p m i ≠ (0, (m : ℤ)) := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  rcases Nat.even_or_odd i with ⟨j, hj⟩ | ⟨j, hj⟩
-  · have hi2 : i = 2 * j := by omega
-    rw [hi2]
-    exact billiardPath_ne_start_even p m hp hp4 hm h2m j (by omega) (by omega)
-  · have hi2 : i = 2 * j + 1 := by omega
-    rw [hi2]
-    intro hEq
-    have hstep : billiardPath p m (2 * j + 1) =
-        horizPartner p m (billiardPath p m (2 * j)) := by
-      rw [billiardPath_succ, ite_eq_left ⟨j, by ring⟩]
-    have hbd : bdry p m (0, (m : ℤ)) := by
-      rw [← billiardPath_zero]
-      exact billiardPath_bdry p m hm h2m 0
-    have hprevK : kval p m (billiardPath p m (2 * j)) = -(2 * (m : ZMod p)) := by
-      have h1 : horizPartner p m (billiardPath p m (2 * j + 1)) =
-          billiardPath p m (2 * j) := by
-        rw [hstep, horizPartner_involutive]
-      have h2 : billiardPath p m (2 * j) = horizPartner p m (0, (m : ℤ)) := by
-        rw [← h1, hEq]
-      rw [h2, kval_horizPartner p m hp4 hm h2m _ hbd, kval_start]
-      ring
-    have hK := kval_billiardPath_even p m hp4 hm h2m j
-    rw [hprevK] at hK
-    have h0 : (((j + 1 : ℕ) : ZMod p) * (2 * (m : ZMod p))) = 0 := by
-      push_cast
-      linear_combination -hK
-    rcases mul_eq_zero.mp h0 with h' | h'
-    · rw [ZMod.natCast_eq_zero_iff] at h'
-      have hle := Nat.le_of_dvd (by omega : 0 < j + 1) h'
-      omega
-    · exact absurd h' (two_mul_cast_ne_zero p m hp hp4 hm h2m)
-
-/-- The last point of the billiard path is the final point. -/
-private theorem billiardPath_final (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
-    (hm : 0 < m) (h2m : 2 * m < p) :
-    billiardPath p m (p - 1) = ((m : ℤ), 0) := by
-  obtain ⟨t, ht⟩ := hp.odd_of_ne_two (by omega)
-  have hpj : p - 1 = 2 * t := by omega
-  rw [hpj]
-  apply eq_of_kval_eq_neg p m hp4 hm _ (billiardPath_bdry p m hm h2m (2 * t))
-  rw [kval_billiardPath_even p m hp4 hm h2m t]
-  have h2t : ((2 * t : ℕ) : ZMod p) = -1 := by
-    rw [show (2 * t : ℕ) = p - 1 by omega, Nat.cast_sub (by omega : 1 ≤ p)]
-    simp
-  have hcast : (t : ZMod p) * (2 * (m : ZMod p)) =
-      ((2 * t : ℕ) : ZMod p) * (m : ZMod p) := by
-    push_cast
-    ring
-  rw [hcast, h2t]
-  ring
-
-/-- Determinism: any sequence satisfying the billiard step conditions agrees with
-the billiard path up to index `p - 1`. -/
-private theorem eq_billiardPath_of (p m : ℕ) (_hp4 : p % 4 = 1) (hm : 0 < m)
-    (h2m : 2 * m < p) (Q : ℕ → ℤ × ℤ) (h0 : Q 0 = (0, (m : ℤ)))
-    (hstep : ∀ i < p - 1, bdry p m (Q (i + 1)) ∧ Q (i + 1) ≠ Q i ∧
-      (if Even i then (Q (i + 1)).2 = (Q i).2 else (Q (i + 1)).1 = (Q i).1)) :
-    ∀ i ≤ p - 1, Q i = billiardPath p m i := by
-  intro i
-  induction i with
-  | zero => intro _; rw [h0, billiardPath_zero]
-  | succ i ih =>
-    intro hi
-    have hi' : i ≤ p - 1 := by omega
-    have hQi := ih hi'
-    obtain ⟨hbd, hne, hcoord⟩ := hstep i (by omega)
-    have hQbd : bdry p m (Q i) := by rw [hQi]; exact billiardPath_bdry p m hm h2m i
-    rw [billiardPath_succ]
-    by_cases hEv : Even i
-    · have hcoord' : (Q (i + 1)).2 = (Q i).2 := by
-        rw [ite_eq_left hEv] at hcoord; exact hcoord
-      rw [ite_eq_left hEv, ← hQi]
-      exact horizPartner_unique p m (Q i) (Q (i + 1)) hQbd hbd hcoord' hne
-    · have hcoord' : (Q (i + 1)).1 = (Q i).1 := by
-        rw [ite_eq_right hEv] at hcoord; exact hcoord
-      rw [ite_eq_right hEv, ← hQi]
-      exact vertPartner_unique p m (Q i) (Q (i + 1)) hQbd hbd hcoord' hne
-
-/-- The billiard path is symmetric under swapping coordinates. -/
-private theorem billiardPath_symm (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
-    (hm : 0 < m) (h2m : 2 * m < p) (i : ℕ) (hi : i ≤ p - 1) :
-    billiardPath p m (p - 1 - i) = (billiardPath p m i).swap := by
-  obtain ⟨t, ht⟩ := hp.odd_of_ne_two (by omega)
-  have hdet := eq_billiardPath_of p m hp4 hm h2m
-    (fun n => (billiardPath p m (p - 1 - n)).swap)
-    (by
-      show (billiardPath p m (p - 1 - 0)).swap = (0, (m : ℤ))
-      rw [show p - 1 - 0 = p - 1 by omega, billiardPath_final p m hp hp4 hm h2m]
-      rfl)
-    (by
-      intro n hn
-      show bdry p m (billiardPath p m (p - 1 - (n + 1))).swap ∧
-        (billiardPath p m (p - 1 - (n + 1))).swap ≠
-          (billiardPath p m (p - 1 - n)).swap ∧
-        (if Even n then ((billiardPath p m (p - 1 - (n + 1))).swap).2 =
-          ((billiardPath p m (p - 1 - n)).swap).2
-        else ((billiardPath p m (p - 1 - (n + 1))).swap).1 =
-          ((billiardPath p m (p - 1 - n)).swap).1)
-      have e1 : p - 1 - (n + 1) = p - 2 - n := by omega
-      have e2 : p - 1 - n = (p - 2 - n) + 1 := by omega
-      rw [e1, e2]
-      have hbd : bdry p m (billiardPath p m (p - 2 - n)) :=
-        billiardPath_bdry p m hm h2m (p - 2 - n)
-      have hbd' : bdry p m (billiardPath p m ((p - 2 - n) + 1)) :=
-        billiardPath_bdry p m hm h2m ((p - 2 - n) + 1)
-      have hne : billiardPath p m ((p - 2 - n) + 1) ≠ billiardPath p m (p - 2 - n) := by
-        rw [billiardPath_succ]
-        by_cases hEv : Even (p - 2 - n)
-        · rw [ite_eq_left hEv]
-          exact horizPartner_ne p m hp4 hm _ hbd
-            (billiardPath_ne_final p m hp hp4 hm h2m (p - 2 - n) (by omega))
-        · rw [ite_eq_right hEv]
-          exact vertPartner_ne p m hp4 hm _ hbd
-            (billiardPath_ne_start p m hp hp4 hm h2m (p - 2 - n)
-              (by
-                have h0 : p - 2 - n ≠ 0 := by
-                  intro h0
-                  rw [h0] at hEv
-                  exact hEv ⟨0, rfl⟩
-                omega) (by omega))
-      have hstep : billiardPath p m ((p - 2 - n) + 1) =
-          if Even (p - 2 - n) then horizPartner p m (billiardPath p m (p - 2 - n))
-          else vertPartner p m (billiardPath p m (p - 2 - n)) := billiardPath_succ _ _ _
-      have hpar : Even (p - 2 - n) ↔ ¬ Even n := by
-        simp only [Nat.even_iff]
-        omega
-      refine ⟨(bdry_swap p m _).mpr hbd, ?_, ?_⟩
-      · intro hEq
-        apply hne
-        have := Prod.swap_injective hEq
-        exact this.symm
-      · by_cases hEv : Even n
-        · have hnj : ¬ Even (p - 2 - n) := fun h => (hpar.mp h) hEv
-          rw [ite_eq_left hEv, Prod.swap, Prod.swap]
-          change (billiardPath p m (p - 2 - n)).1 =
-            (billiardPath p m ((p - 2 - n) + 1)).1
-          rw [hstep, ite_eq_right hnj]
-          rfl
-        · have hj : Even (p - 2 - n) := hpar.mpr hEv
-          rw [ite_eq_right hEv, Prod.swap, Prod.swap]
-          change (billiardPath p m (p - 2 - n)).2 =
-            (billiardPath p m ((p - 2 - n) + 1)).2
-          rw [hstep, ite_eq_left hj]
-          rfl)
-  have h := hdet (p - 1 - i) (by omega)
-  change (billiardPath p m (p - 1 - (p - 1 - i))).swap = billiardPath p m (p - 1 - i) at h
-  rw [show p - 1 - (p - 1 - i) = i by omega] at h
-  exact h.symm
-
-/-- A boundary point whose signed coordinate is zero is the starting point. -/
-private theorem eq_start_of_kval_eq_zero (p m : ℕ) (hp4 : p % 4 = 1) (_hm : 0 < m)
-    (_h2m : 2 * m < p) (q : ℤ × ℤ) (hq : bdry p m q) (hqk : kval p m q = 0) :
-    q = (0, (m : ℤ)) := by
-  have hcast0 : ((sgn m q * q.1 : ℤ) : ZMod p) = 0 := hqk
-  have hb1 := (bdry_first_bounds p m hp4 q hq).1
-  have hb2 := (bdry_first_bounds p m hp4 q hq).2
-  have hna : (sgn m q * q.1).natAbs < p := by
-    have hsgn_abs : ((sgn m q * q.1).natAbs : ℤ) = (q.1.natAbs : ℤ) := by
-      rcases sgn_cases m q with hs | hs <;> rw [hs] <;> simp
-    have hlt : (q.1.natAbs : ℤ) < (p : ℤ) := by
-      rw [Int.natAbs_of_nonneg hb1]
-      omega
-    have hlt' : ((sgn m q * q.1).natAbs : ℤ) < ((p : ℕ) : ℤ) := by
-      rw [hsgn_abs]
-      exact_mod_cast hlt
-    exact_mod_cast hlt'
-  have hprod0 := int_eq_zero_of_zmod_eq_zero hcast0 hna
-  have hx0 : q.1 = 0 := by
-    rcases sgn_cases m q with hs | hs <;> rw [hs] at hprod0 <;> omega
-  obtain ⟨hq1, hq2, hq3, hq4, hq5⟩ := hq
-  apply Prod.ext hx0
-  omega
-
-/-- Two boundary points with the same signed coordinate coincide, unless the first
-is the starting point. -/
-private theorem eq_of_kval_eq (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1) (hm : 0 < m)
-    (h2m : 2 * m < p) (q r : ℤ × ℤ) (hq : bdry p m q) (hr : bdry p m r)
-    (hk : kval p m q = kval p m r) (hqA : q ≠ (0, (m : ℤ))) : q = r := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  obtain ⟨hq1, hq2, hq3, hq4, hq5⟩ := hq
-  obtain ⟨hr1, hr2, hr3, hr4, hr5⟩ := hr
-  have hbq1 : 0 ≤ q.1 := by omega
-  have hbq2 : 2 * q.1 ≤ (p : ℤ) - 1 := by omega
-  have hbr1 : 0 ≤ r.1 := by omega
-  have hbr2 : 2 * r.1 ≤ (p : ℤ) - 1 := by omega
-  have hcast : ((sgn m q * q.1 : ℤ) : ZMod p) = ((sgn m r * r.1 : ℤ) : ZMod p) := hk
-  have heq : sgn m q * q.1 = sgn m r * r.1 := by
-    rcases sgn_cases m q with hs | hs <;> rcases sgn_cases m r with hs' | hs' <;>
-      rw [hs, hs'] <;> rw [hs, hs'] at hcast <;>
-      apply int_eq_of_zmod_eq hcast <;> omega
-  have hcases : (q.1 = r.1) ∨ (q.1 = 0 ∧ r.1 = 0) := by
-    rcases sgn_cases m q with hs | hs <;> rcases sgn_cases m r with hs' | hs' <;>
-      rw [hs, hs'] at heq <;> omega
-  rcases hcases with h | ⟨h0q, h0r⟩
-  · rcases vertPartner_or_eq p m q r ⟨hq1, hq2, hq3, hq4, hq5⟩
-      ⟨hr1, hr2, hr3, hr4, hr5⟩ h.symm with h' | h'
-    · exact h'.symm
-    · exfalso
-      have hkv : kval p m r = -kval p m q := by
-        rw [h']
-        exact kval_vertPartner p m hp4 hm q ⟨hq1, hq2, hq3, hq4, hq5⟩
-      have h2ne : (2 : ZMod p) ≠ 0 := by
-        have hp2 : 2 < p := by
-          rcases hp.eq_two_or_odd with hh | hh
-          · omega
-          · have h1 := hp.one_lt
-            omega
-        simpa using cast_ne_zero_of_lt p 2 (by omega) hp2
-      have h2 : (2 : ZMod p) * kval p m q = 0 := by linear_combination hk + hkv
-      rcases mul_eq_zero.mp h2 with h2' | h2'
-      · exact absurd h2' h2ne
-      · have h0 : kval p m q = 0 := h2'
-        exact hqA (eq_start_of_kval_eq_zero p m hp4 hm h2m q
-          ⟨hq1, hq2, hq3, hq4, hq5⟩ h0)
-  · exfalso
-    apply hqA
-    apply Prod.ext h0q
-    omega
-
 /-- The signed index of a step: `j` for step `2 * j` and `-(j + 1)` for step
 `2 * j + 1`. -/
 private def eIndex (i : ℕ) : ℤ := if Even i then (i / 2 : ℤ) else -(((i + 1) / 2 : ℕ) : ℤ)
-
-/-- The signed index is bounded by half the step number. -/
-private theorem eIndex_range (i : ℕ) :
-    -(((i + 1) / 2 : ℕ) : ℤ) ≤ eIndex i ∧ eIndex i ≤ (((i + 1) / 2 : ℕ) : ℤ) := by
-  unfold eIndex
-  split_ifs with hEv
-  · have h0 : (0 : ℤ) ≤ ((i / 2 : ℕ) : ℤ) := by positivity
-    have hle : ((i / 2 : ℕ) : ℤ) ≤ (((i + 1) / 2 : ℕ) : ℤ) := by
-      exact_mod_cast Nat.div_le_div_right (by omega : i ≤ i + 1)
-    constructor <;> omega
-  · have h0 : (0 : ℤ) ≤ (((i + 1) / 2 : ℕ) : ℤ) := by positivity
-    constructor <;> omega
 
 /-- The signed index of the even step `2 * j` is `j`. -/
 private theorem eIndex_two_mul (j : ℕ) : eIndex (2 * j) = (j : ℤ) := by
@@ -1082,33 +519,141 @@ private theorem kval_billiardPath (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
 private theorem billiardPath_injective (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
     (hm : 0 < m) (h2m : 2 * m < p) {i i' : ℕ} (hi : i ≤ p - 1) (hi' : i' ≤ p - 1)
     (h : billiardPath p m i = billiardPath p m i') : i = i' := by
-  haveI : Fact p.Prime := ⟨hp⟩
+  have : Fact p.Prime := ⟨hp⟩
   obtain ⟨t, ht⟩ := hp.odd_of_ne_two (by omega)
   have hK : kval p m (billiardPath p m i) = kval p m (billiardPath p m i') := by rw [h]
   rw [kval_billiardPath p m hp4 hm h2m i, kval_billiardPath p m hp4 hm h2m i'] at hK
-  have h2m0 := two_mul_cast_ne_zero p m hp hp4 hm h2m
   have he : ((eIndex i : ℤ) : ZMod p) = ((eIndex i' : ℤ) : ZMod p) :=
-    mul_left_cancel₀ h2m0 hK
-  have hei : eIndex i = eIndex i' := by
-    apply int_eq_of_zmod_eq he
-    all_goals
-      have hr1 := eIndex_range i
-      have hr2 := eIndex_range i'
-      have h1i : i + 1 ≤ 2 * t + 1 := by omega
-      have h1i' : i' + 1 ≤ 2 * t + 1 := by omega
-      have ht2 : ((i + 1) / 2 : ℕ) ≤ t := by omega
-      have ht2' : ((i' + 1) / 2 : ℕ) ≤ t := by omega
-      omega
+    mul_left_cancel₀ (two_mul_cast_ne_zero p m hp hp4 hm h2m) hK
   obtain ⟨a, rfl | rfl⟩ := Nat.even_or_odd' i <;>
-    obtain ⟨b, rfl | rfl⟩ := Nat.even_or_odd' i'
-  · rw [eIndex_two_mul, eIndex_two_mul] at hei
+    obtain ⟨b, rfl | rfl⟩ := Nat.even_or_odd' i' <;>
+    simp only [eIndex_two_mul, eIndex_two_mul_add_one] at he
+  all_goals
+    have hei := int_eq_of_zmod_eq he (by omega) (by omega)
     omega
-  · rw [eIndex_two_mul, eIndex_two_mul_add_one] at hei
-    omega
-  · rw [eIndex_two_mul_add_one, eIndex_two_mul] at hei
-    omega
-  · rw [eIndex_two_mul_add_one, eIndex_two_mul_add_one] at hei
-    omega
+
+/-- The last point of the billiard path is the final point. -/
+private theorem billiardPath_final (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
+    (hm : 0 < m) (h2m : 2 * m < p) :
+    billiardPath p m (p - 1) = ((m : ℤ), 0) := by
+  obtain ⟨t, ht⟩ := hp.odd_of_ne_two (by omega)
+  have hpj : p - 1 = 2 * t := by omega
+  rw [hpj]
+  apply eq_of_kval_eq_neg p m hp4 hm _ (billiardPath_bdry p m hm h2m (2 * t))
+  rw [kval_billiardPath_even p m hp4 hm h2m t]
+  have h2t : ((2 * t : ℕ) : ZMod p) = -1 := by
+    rw [show (2 * t : ℕ) = p - 1 by omega, Nat.cast_sub (by omega : 1 ≤ p)]
+    simp
+  have hcast : (t : ZMod p) * (2 * (m : ZMod p)) =
+      ((2 * t : ℕ) : ZMod p) * (m : ZMod p) := by
+    push_cast
+    ring
+  rw [hcast, h2t]
+  ring
+
+/-- No point of the billiard path before the last is the final point. -/
+private theorem billiardPath_ne_final (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
+    (hm : 0 < m) (h2m : 2 * m < p) (i : ℕ) (hi : i < p - 1) :
+    billiardPath p m i ≠ ((m : ℤ), 0) := by
+  intro hEq
+  have h := billiardPath_injective p m hp hp4 hm h2m hi.le le_rfl
+    (hEq.trans (billiardPath_final p m hp hp4 hm h2m).symm)
+  omega
+
+/-- No positive point of the billiard path before the last is the starting point. -/
+private theorem billiardPath_ne_start (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
+    (hm : 0 < m) (h2m : 2 * m < p) (i : ℕ) (hi0 : 0 < i) (hi : i < p - 1) :
+    billiardPath p m i ≠ (0, (m : ℤ)) :=
+  fun hEq => hi0.ne' (billiardPath_injective p m hp hp4 hm h2m hi.le (Nat.zero_le _) hEq)
+
+/-- Determinism: any sequence satisfying the billiard step conditions agrees with
+the billiard path up to index `p - 1`. -/
+private theorem eq_billiardPath_of (p m : ℕ) (_hp4 : p % 4 = 1) (hm : 0 < m)
+    (h2m : 2 * m < p) (Q : ℕ → ℤ × ℤ) (h0 : Q 0 = (0, (m : ℤ)))
+    (hstep : ∀ i < p - 1, bdry p m (Q (i + 1)) ∧ Q (i + 1) ≠ Q i ∧
+      (if Even i then (Q (i + 1)).2 = (Q i).2 else (Q (i + 1)).1 = (Q i).1)) :
+    ∀ i ≤ p - 1, Q i = billiardPath p m i := by
+  intro i
+  induction i with
+  | zero => intro _; rw [h0, billiardPath_zero]
+  | succ i ih =>
+    intro hi
+    have hi' : i ≤ p - 1 := by omega
+    have hQi := ih hi'
+    obtain ⟨hbd, hne, hcoord⟩ := hstep i (by omega)
+    have hQbd : bdry p m (Q i) := by rw [hQi]; exact billiardPath_bdry p m hm h2m i
+    rw [billiardPath_succ]
+    by_cases hEv : Even i
+    · have hcoord' : (Q (i + 1)).2 = (Q i).2 := by
+        rw [ite_eq_left hEv] at hcoord; exact hcoord
+      rw [ite_eq_left hEv, ← hQi]
+      exact horizPartner_unique p m (Q i) (Q (i + 1)) hQbd hbd hcoord' hne
+    · have hcoord' : (Q (i + 1)).1 = (Q i).1 := by
+        rw [ite_eq_right hEv] at hcoord; exact hcoord
+      rw [ite_eq_right hEv, ← hQi]
+      exact vertPartner_unique p m (Q i) (Q (i + 1)) hQbd hbd hcoord' hne
+
+/-- The billiard path is symmetric under swapping coordinates. -/
+private theorem billiardPath_symm (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
+    (hm : 0 < m) (h2m : 2 * m < p) (i : ℕ) (hi : i ≤ p - 1) :
+    billiardPath p m (p - 1 - i) = (billiardPath p m i).swap := by
+  have hdet := eq_billiardPath_of p m hp4 hm h2m
+    (fun n => (billiardPath p m (p - 1 - n)).swap)
+    (congrArg Prod.swap (billiardPath_final p m hp hp4 hm h2m))
+    (by
+      intro n hn
+      obtain ⟨k, hk⟩ : ∃ k, p - 1 - n = k + 1 := ⟨p - 2 - n, by omega⟩
+      have hpar : Even k ↔ ¬ Even n := by
+        simp only [Nat.even_iff]
+        omega
+      have hcoord := billiardPath_coord p m k
+      simp only [show p - 1 - (n + 1) = k by omega, hk]
+      refine ⟨(bdry_swap p m _).mpr (billiardPath_bdry p m hm h2m k), fun hEq => ?_, ?_⟩
+      · have h := billiardPath_injective p m hp hp4 hm h2m (by omega) (by omega)
+          (Prod.swap_injective hEq)
+        omega
+      · by_cases hEv : Even n <;> simp only [hpar, hEv, not_true, not_false_iff, ite_true,
+          ite_false] at hcoord ⊢ <;> exact hcoord.symm)
+  have h := hdet (p - 1 - i) (by omega)
+  change (billiardPath p m (p - 1 - (p - 1 - i))).swap = billiardPath p m (p - 1 - i) at h
+  rw [show p - 1 - (p - 1 - i) = i by omega] at h
+  exact h.symm
+
+/-- A boundary point whose signed coordinate is zero is the starting point. -/
+private theorem eq_start_of_kval_eq_zero (p m : ℕ) (hp4 : p % 4 = 1) (_hm : 0 < m)
+    (_h2m : 2 * m < p) (q : ℤ × ℤ) (hq : bdry p m q) (hqk : kval p m q = 0) :
+    q = (0, (m : ℤ)) := by
+  have hb := sgn_mul_bounds p m hp4 q hq
+  have hprod0 : sgn m q * q.1 = 0 :=
+    int_eq_of_zmod_eq (hqk.trans Int.cast_zero.symm) (by omega) (by omega)
+  have hx0 : q.1 = 0 := by
+    rcases sgn_cases m q with hs | hs <;> rw [hs] at hprod0 <;> omega
+  obtain ⟨hq1, hq2, hq3, hq4, hq5⟩ := hq
+  apply Prod.ext hx0
+  omega
+
+/-- Two boundary points with the same signed coordinate coincide, unless the first
+is the starting point. -/
+private theorem eq_of_kval_eq (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1) (hm : 0 < m)
+    (h2m : 2 * m < p) (q r : ℤ × ℤ) (hq : bdry p m q) (hr : bdry p m r)
+    (hk : kval p m q = kval p m r) (hqA : q ≠ (0, (m : ℤ))) : q = r := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hbq := sgn_mul_bounds p m hp4 q hq
+  have hbr := sgn_mul_bounds p m hp4 r hr
+  have heq : sgn m q * q.1 = sgn m r * r.1 := int_eq_of_zmod_eq hk (by omega) (by omega)
+  have hx : q.1 = r.1 := by
+    have hq0 := bdry_first_bounds p m hp4 q hq
+    have hr0 := bdry_first_bounds p m hp4 r hr
+    rcases sgn_cases m q with hs | hs <;> rcases sgn_cases m r with hs' | hs' <;>
+      rw [hs, hs'] at heq <;> omega
+  refine ((vertPartner_or_eq p m q r hq hr hx.symm).resolve_right fun h' => ?_).symm
+  have hkv : kval p m r = -kval p m q := by
+    rw [h']
+    exact kval_vertPartner p m hp4 hm q hq
+  have h2 : (2 : ZMod p) * kval p m q = 0 := by linear_combination hk + hkv
+  have h2ne : (2 : ZMod p) ≠ 0 := left_ne_zero_of_mul (two_mul_cast_ne_zero p m hp hp4 hm h2m)
+  exact hqA (eq_start_of_kval_eq_zero p m hp4 hm h2m q hq
+    ((mul_eq_zero.mp h2).resolve_left h2ne))
 
 /-- Every boundary point other than the two corners is visited by the billiard
 path before the last index. -/
@@ -1116,59 +661,28 @@ private theorem billiardPath_surj (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
     (hm : 0 < m) (h2m : 2 * m < p) (q : ℤ × ℤ) (hq : bdry p m q)
     (hqA : q ≠ (0, (m : ℤ))) (hqF : q ≠ ((m : ℤ), 0)) :
     ∃ i, 1 ≤ i ∧ i ≤ p - 2 ∧ billiardPath p m i = q := by
-  haveI : Fact p.Prime := ⟨hp⟩
+  have : Fact p.Prime := ⟨hp⟩
   obtain ⟨t, ht⟩ := hp.odd_of_ne_two (by omega)
-  haveI : NeZero p := ⟨by omega⟩
+  have : NeZero p := ⟨by omega⟩
   set a : ZMod p := 2 * (m : ZMod p) with ha_def
   have ha0 : a ≠ 0 := two_mul_cast_ne_zero p m hp hp4 hm h2m
-  set v : ZMod p := kval p m q with hv_def
-  set j0 : ℕ := (v * a⁻¹).val with hj0_def
-  have hj0lt : j0 < p := by rw [hj0_def]; exact ZMod.val_lt (v * a⁻¹)
-  have hj0eq : ((j0 : ℕ) : ZMod p) * a = v := by
-    have hval : ((j0 : ℕ) : ZMod p) = v * a⁻¹ := by
-      rw [hj0_def]
-      exact ZMod.natCast_zmod_val (v * a⁻¹)
-    rw [hval, mul_assoc, inv_mul_cancel₀ ha0, mul_one]
+  have hvisit : ∀ i, kval p m (billiardPath p m i) = kval p m q → billiardPath p m i = q :=
+    fun i h => (eq_of_kval_eq p m hp hp4 hm h2m q _ hq (billiardPath_bdry p m hm h2m i)
+      h.symm hqA).symm
+  set j0 : ℕ := (kval p m q * a⁻¹).val with hj0_def
+  have hj0lt : j0 < p := ZMod.val_lt _
+  have hj0eq : ((j0 : ℕ) : ZMod p) * a = kval p m q := by
+    rw [hj0_def, ZMod.natCast_zmod_val, inv_mul_cancel_right₀ ha0]
   by_cases hjle : j0 ≤ t
-  · have hj0ne : j0 ≠ 0 := by
-      intro h0
-      rw [h0] at hj0eq
-      simp at hj0eq
-      exact hqA (eq_start_of_kval_eq_zero p m hp4 hm h2m q hq
-        (by rw [← hv_def]; exact hj0eq.symm))
-    refine ⟨2 * j0, by omega, ?_, ?_⟩
-    · rcases lt_or_ge (p - 2) (2 * j0) with h | h
-      · exfalso
-        have hfin : billiardPath p m (2 * j0) = ((m : ℤ), 0) := by
-          have h2j : 2 * j0 = p - 1 := by omega
-          rw [h2j]
-          exact billiardPath_final p m hp hp4 hm h2m
-        have hkv : kval p m (billiardPath p m (2 * j0)) = -(m : ZMod p) := by
-          rw [hfin, kval_final]
-        rw [kval_billiardPath_even p m hp4 hm h2m j0] at hkv
-        have hqk : kval p m q = -(m : ZMod p) := by
-          rw [← hv_def, ← hj0eq]
-          exact hkv
-        exact hqF (eq_of_kval_eq_neg p m hp4 hm q hq hqk)
-      · exact h
-    · apply (eq_of_kval_eq p m hp hp4 hm h2m q (billiardPath p m (2 * j0)) hq
-        (billiardPath_bdry p m hm h2m (2 * j0)) ?_ hqA).symm
-      rw [← hv_def, kval_billiardPath_even p m hp4 hm h2m j0]
-      exact hj0eq.symm
-  · have hjgt : t < j0 := by omega
-    set j1 : ℕ := p - 1 - j0 with hj1_def
-    have hj1lt : j1 < t := by omega
-    refine ⟨2 * j1 + 1, by omega, ?_, ?_⟩
-    · omega
-    · apply (eq_of_kval_eq p m hp hp4 hm h2m q (billiardPath p m (2 * j1 + 1)) hq
-        (billiardPath_bdry p m hm h2m (2 * j1 + 1)) ?_ hqA).symm
-      rw [← hv_def, kval_billiardPath_odd p m hp4 hm h2m j1]
-      have hcast : (((j1 + 1 : ℕ) : ZMod p)) = -((j0 : ℕ) : ZMod p) := by
-        have hsum : j1 + 1 = p - j0 := by omega
-        rw [hsum, Nat.cast_sub (by omega : j0 ≤ p)]
-        simp
-      rw [hcast, neg_neg]
-      exact hj0eq.symm
+  · have hj := hvisit (2 * j0) ((kval_billiardPath_even p m hp4 hm h2m j0).trans hj0eq)
+    have hj0ne : j0 ≠ 0 := fun h0 => hqA (by rw [← hj, h0]; rfl)
+    have hjne : 2 * j0 ≠ p - 1 := fun h =>
+      hqF (by rw [← hj, h, billiardPath_final p m hp hp4 hm h2m])
+    exact ⟨2 * j0, by omega, by omega, hj⟩
+  · refine ⟨2 * (p - 1 - j0) + 1, by omega, by omega, hvisit _ ?_⟩
+    rw [kval_billiardPath_odd p m hp4 hm h2m, show p - 1 - j0 + 1 = p - j0 by omega,
+      Nat.cast_sub hj0lt.le]
+    simpa using hj0eq
 
 end ArithmeticBilliardsRotatedRectangle
 
@@ -1233,24 +747,11 @@ public theorem arithmetic_billiards_rotated_rectangle (p l : ℕ) (hp : p.Prime)
       ArithmeticBilliardsRotatedRectangle.billiardPath_zero p m, fun i hi => ?_⟩
     refine ⟨(hfront _).mpr
       (ArithmeticBilliardsRotatedRectangle.billiardPath_bdry p m hm0 h2m (i + 1)), ?_, ?_⟩
-    · rw [ArithmeticBilliardsRotatedRectangle.billiardPath_succ]
-      by_cases hEv : Even i
-      · rw [ite_eq_left hEv]
-        exact ArithmeticBilliardsRotatedRectangle.horizPartner_ne p m hp4 hm0 _
-          (ArithmeticBilliardsRotatedRectangle.billiardPath_bdry p m hm0 h2m i)
-          (ArithmeticBilliardsRotatedRectangle.billiardPath_ne_final p m hp hp4 hm0 h2m i hi)
-      · rw [ite_eq_right hEv]
-        exact ArithmeticBilliardsRotatedRectangle.vertPartner_ne p m hp4 hm0 _
-          (ArithmeticBilliardsRotatedRectangle.billiardPath_bdry p m hm0 h2m i)
-          (ArithmeticBilliardsRotatedRectangle.billiardPath_ne_start p m hp hp4 hm0 h2m i
-            (by
-              have hi0 : i ≠ 0 := by
-                intro h0
-                rw [h0] at hEv
-                exact hEv ⟨0, rfl⟩
-              omega) hi)
-    · rw [ArithmeticBilliardsRotatedRectangle.billiardPath_succ]
-      split_ifs with hEv <;> rfl
+    · intro hEq
+      have h := ArithmeticBilliardsRotatedRectangle.billiardPath_injective p m hp hp4 hm0 h2m
+        (by omega) (by omega) hEq
+      omega
+    · exact ArithmeticBilliardsRotatedRectangle.billiardPath_coord p m i
   · intro P hP
     obtain ⟨hP0, hPstep⟩ := hP
     have hdet : ∀ i ≤ p - 1, P i = ArithmeticBilliardsRotatedRectangle.billiardPath p m i := by
