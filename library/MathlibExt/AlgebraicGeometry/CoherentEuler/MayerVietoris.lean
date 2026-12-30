@@ -42,36 +42,50 @@ variable {X : Scheme.{u}}
 
 section MV
 
--- Restriction of cohomology classes to a smaller open subset.
-private def resOn {V U : X.Opens} (i : V ≤ U) {F : X.Modules} {n : ℕ} (x : HOn U F n) :
+/-- **Restriction of cohomology classes.** Let `V ≤ U` be open subsets of a scheme `X` and `F` a
+sheaf of modules on `X`. The restriction to `V` of a cohomology class of `F` over `U` (`HOn`), in
+any degree. -/
+def resOn {V U : X.Opens} (i : V ≤ U) {F : X.Modules} {n : ℕ} (x : HOn U F n) :
     HOn V F n := (Ext.mk₀ (resZ i)).comp x (zero_add n)
 
 private theorem resOn_comp {V U : X.Opens} (i : V ≤ U) {F G : X.Modules} {n m k : ℕ} (x : HOn U F n)
     (y : Ext F G m) (h : n + m = k) : resOn i (x.comp y h) = (resOn i x).comp y h :=
   (Ext.comp_assoc _ _ _ _ _ (by lia)).symm
 
-private theorem resOn_resOn {W V U : X.Opens} (j : W ≤ V) (i : V ≤ U) {F : X.Modules} {n : ℕ}
+/-- **Transitivity of the restriction of cohomology classes.** Let `W ≤ V ≤ U` be open subsets of a
+scheme `X` and `F` a sheaf of modules on `X`. Restricting a cohomology class of `F` over `U` to `V`,
+and then to `W`, is restricting it to `W`. -/
+theorem resOn_resOn {W V U : X.Opens} (j : W ≤ V) (i : V ≤ U) {F : X.Modules} {n : ℕ}
     (x : HOn U F n) : resOn j (resOn i x) = resOn (j.trans i) x := by
   rw [resOn, resOn, resOn, ← resZ_comp j i, Ext.mk₀_comp_mk₀_assoc]
 
-private theorem resOn_zero {V U : X.Opens} (i : V ≤ U) {F : X.Modules} {n : ℕ} :
+/-- **Restriction of the zero class.** Let `V ≤ U` be open subsets of a scheme `X` and `F` a sheaf
+of modules on `X`. The zero cohomology class of `F` over `U` restricts to zero on `V`. -/
+theorem resOn_zero {V U : X.Opens} (i : V ≤ U) {F : X.Modules} {n : ℕ} :
     resOn i (0 : HOn U F n) = 0 := Ext.comp_zero _ _ _ _ _
 
 variable {U V : X.Opens} {F : X.Modules} {n : ℕ}
 
-private theorem resOn_sub (i : V ≤ U) (x y : HOn U F n) :
+/-- **Restriction of a difference of cohomology classes.** Let `V ≤ U` be open subsets of a scheme
+`X` and `F` a sheaf of modules on `X`. For cohomology classes `x` and `y` of `F` over `U` in the
+same degree, the restriction of `x - y` to `V` is the difference of the restrictions. -/
+theorem resOn_sub (i : V ≤ U) (x y : HOn U F n) :
     resOn i (x - y) = resOn i x - resOn i y := by
   have h (x y : HOn U F n) : resOn i (x + y) = resOn i x + resOn i y := Ext.comp_add _ _ _ _
   rw [eq_sub_iff_add_eq, ← h, sub_add_cancel]
 
--- Restriction to the first open subset.
-private abbrev resL (U V : X.Opens) (x : HOn (U ⊔ V) F n) : HOn U F n := resOn le_sup_left x
+/-- **Restriction to the first open subset.** Let `U` and `V` be open subsets of a scheme `X` and
+`F` a sheaf of modules on `X`. The restriction to `U` of a cohomology class of `F` over `U ⊔ V`. -/
+abbrev resL (U V : X.Opens) (x : HOn (U ⊔ V) F n) : HOn U F n := resOn le_sup_left x
 
--- Restriction to the second open subset.
-private abbrev resR (U V : X.Opens) (x : HOn (U ⊔ V) F n) : HOn V F n := resOn le_sup_right x
+/-- **Restriction to the second open subset.** Let `U` and `V` be open subsets of a scheme `X` and
+`F` a sheaf of modules on `X`. The restriction to `V` of a cohomology class of `F` over `U ⊔ V`. -/
+abbrev resR (U V : X.Opens) (x : HOn (U ⊔ V) F n) : HOn V F n := resOn le_sup_right x
 
--- The difference of the restrictions to the intersection.
-private def mvDiff (a : HOn U F n) (b : HOn V F n) : HOn (U ⊓ V) F n :=
+/-- **Difference of the restrictions to the intersection.** Let `U` and `V` be open subsets of a
+scheme `X` and `F` a sheaf of modules on `X`. For a cohomology class `a` of `F` over `U` and a class
+`b` over `V` in the same degree, the restriction of `a` to `U ⊓ V` minus that of `b`. -/
+def mvDiff (a : HOn U F n) (b : HOn V F n) : HOn (U ⊓ V) F n :=
   resOn inf_le_left a - resOn inf_le_right b
 
 variable (U V) in
@@ -109,25 +123,38 @@ private theorem exists_pair (a : HOn U F n) (b : HOn V F n) : ∃ z : Ext (Zf U 
   obtain ⟨z, hz⟩ := Ext.biprodAddEquiv.surjective (a, b)
   exact ⟨z, congrArg Prod.fst hz, congrArg Prod.snd hz⟩
 
--- Classes agreeing on the intersection glue.
-private theorem exists_resOn_eq (a : HOn U F n) (b : HOn V F n) (h : mvDiff a b = 0) :
+/-- **Gluing of cohomology classes.** Let `U` and `V` be open subsets of a scheme `X` and `F` a
+sheaf of modules on `X`. Let `a` be a cohomology class of `F` over `U` and `b` a class over `V` in
+the same degree. If they have the same restriction to `U ⊓ V`, then `a` and `b` are the restrictions
+of a class over `U ⊔ V`. -/
+theorem exists_resOn_eq (a : HOn U F n) (b : HOn V F n) (h : mvDiff a b = 0) :
     ∃ x : HOn (U ⊔ V) F n, resL U V x = a ∧ resR U V x = b := by
   obtain ⟨z, rfl, rfl⟩ := exists_pair a b
   obtain ⟨x, rfl⟩ := Ext.contravariant_sequence_exact₂
     (mvSC_shortExact (U₁ := U) (U₂ := V) rfl rfl) F z ((mv_f_comp z).trans h)
   exact ⟨x, (inl_mv_g_comp x).symm, (inr_mv_g_comp x).symm⟩
 
--- The connecting map of the Mayer-Vietoris sequence.
-private def mvδ (U V : X.Opens) (x : HOn (U ⊓ V) F n) : HOn (U ⊔ V) F (n + 1) :=
+/-- **Connecting map of the Mayer-Vietoris sequence.** Let `U` and `V` be open subsets of a scheme
+`X` and `F` a sheaf of modules on `X`. The connecting map sends a cohomology class of `F` over
+`U ⊓ V` in degree `n` to a class over `U ⊔ V` in degree `n + 1`. -/
+def mvδ (U V : X.Opens) (x : HOn (U ⊓ V) F n) : HOn (U ⊔ V) F (n + 1) :=
   (mvSC_shortExact (U₁ := U) (U₂ := V) rfl rfl).extClass.comp x (add_comm 1 n)
 
-private theorem exists_mvδ_eq (x : HOn (U ⊔ V) F (n + 1)) (hU : resL U V x = 0)
+/-- **Exactness of the Mayer-Vietoris sequence at the union.** Let `U` and `V` be open subsets of a
+scheme `X` and `F` a sheaf of modules on `X`. A cohomology class of `F` over `U ⊔ V` in a positive
+degree `n + 1` which restricts to zero on `U` and on `V` is the image under the connecting map of a
+class over `U ⊓ V` in degree `n`. -/
+theorem exists_mvδ_eq (x : HOn (U ⊔ V) F (n + 1)) (hU : resL U V x = 0)
     (hV : resR U V x = 0) : ∃ y : HOn (U ⊓ V) F n, mvδ U V y = x :=
   Ext.contravariant_sequence_exact₃ (mvSC_shortExact (U₁ := U) (U₂ := V) rfl rfl) F x
     (Ext.biprod_ext ((inl_mv_g_comp x).trans (hU.trans (Ext.comp_zero _ _ _ _ _).symm))
       ((inr_mv_g_comp x).trans (hV.trans (Ext.comp_zero _ _ _ _ _).symm))) (add_comm 1 n)
 
-private theorem mvδ_eq_zero_iff (y : HOn (U ⊓ V) F n) :
+/-- **Exactness of the Mayer-Vietoris sequence at the intersection.** Let `U` and `V` be open
+subsets of a scheme `X` and `F` a sheaf of modules on `X`. The connecting map sends a cohomology
+class of `F` over `U ⊓ V` to zero if and only if this class is the difference of the restrictions of
+a class over `U` and of a class over `V`. -/
+theorem mvδ_eq_zero_iff (y : HOn (U ⊓ V) F n) :
     mvδ U V y = 0 ↔ ∃ (a : HOn U F n) (b : HOn V F n), mvDiff a b = y := by
   constructor
   · intro h
@@ -141,7 +168,10 @@ private theorem mvδ_eq_zero_iff (y : HOn (U ⊓ V) F n) :
 
 private theorem mvδ_zero : mvδ U V (0 : HOn (U ⊓ V) F n) = 0 := Ext.comp_zero _ _ _ _ _
 
-private theorem eq_zero_of_resOn_zero (x : HOn (U ⊔ V) F 0) (hU : resL U V x = 0)
+/-- **Classes of degree zero on a union.** Let `U` and `V` be open subsets of a scheme `X` and `F` a
+sheaf of modules on `X`. A cohomology class of `F` over `U ⊔ V` in degree zero which restricts to
+zero on `U` and on `V` is zero. -/
+theorem eq_zero_of_resOn_zero (x : HOn (U ⊔ V) F 0) (hU : resL U V x = 0)
     (hV : resR U V x = 0) : x = 0 := by
   obtain ⟨φ, rfl⟩ := (Ext.mk₀_bijective _ _).2 x
   have h (W : X.Opens) (i : W ≤ U ⊔ V) (h : resOn i (Ext.mk₀ φ) = 0) : resZ i ≫ φ = 0 := by
@@ -200,7 +230,11 @@ theorem IsQC.exists_bound (hX : AffInf X) [CompactSpace X] {F : X.Modules} (hF :
 
 /-! ### Localization of cohomology -/
 
-private theorem secEquiv_zero (U : X.Opens) (F : X.Modules) :
+/-- **The zero morphism and the zero section.** Let `U` be an open subset of a scheme `X` and `F` a
+sheaf of modules on `X`. Under the bijection `secEquiv` from the morphisms `Zf U ⟶ F` to the
+sections of `F` over `U`, where `Zf U` is the sheaf of modules that represents the sections over
+`U`, the zero morphism corresponds to the zero section. -/
+theorem secEquiv_zero (U : X.Opens) (F : X.Modules) :
     secEquiv U F (0 : Zf U ⟶ F) = 0 := by
   rw [secEquiv_eq]
   rfl
@@ -223,15 +257,27 @@ theorem post_comp {F G E : X.Modules} (φ : F ⟶ G) (ψ : G ⟶ E) (U : X.Opens
 theorem post_id {F : X.Modules} (U : X.Opens) (n : ℕ) (x : HOn U F n) :
     post (𝟙 F) U n x = x := Ext.comp_mk₀_id x
 
-private theorem resOn_post {F G : X.Modules} (φ : F ⟶ G) {V U : X.Opens} (i : V ≤ U) {n : ℕ}
+/-- **Restriction of cohomology classes and morphisms of sheaves.** Let `φ : F ⟶ G` be a morphism of
+sheaves of modules on a scheme `X`, and `V ≤ U` open subsets of `X`. The maps induced by `φ` on the
+cohomology over `U` and over `V` (`post`) commute with the restriction from `U` to `V`. -/
+theorem resOn_post {F G : X.Modules} (φ : F ⟶ G) {V U : X.Opens} (i : V ≤ U) {n : ℕ}
     (x : HOn U F n) : resOn i (post φ U n x) = post φ V n (resOn i x) :=
   resOn_comp i x _ (add_zero n)
 
-private theorem mvδ_post {F G : X.Modules} (φ : F ⟶ G) {U V : X.Opens} {n : ℕ}
+/-- **The connecting map and morphisms of sheaves.** Let `φ : F ⟶ G` be a morphism of sheaves of
+modules on a scheme `X`, and `U` and `V` open subsets of `X`. The maps induced by `φ` on the
+cohomology over `U ⊓ V` in degree `n` and over `U ⊔ V` in degree `n + 1` (`post`) commute with the
+connecting maps for `F` and for `G`. -/
+theorem mvδ_post {F G : X.Modules} (φ : F ⟶ G) {U V : X.Opens} {n : ℕ}
     (y : HOn (U ⊓ V) F n) : mvδ U V (post φ _ n y) = post φ _ (n + 1) (mvδ U V y) :=
   (Ext.comp_assoc _ _ _ (add_comm 1 n) (add_zero n) (by lia)).symm
 
-private theorem mvDiff_post {F G : X.Modules} (φ : F ⟶ G) {U V : X.Opens} {n : ℕ} (a : HOn U F n)
+/-- **Differences of restrictions and morphisms of sheaves.** Let `φ : F ⟶ G` be a morphism of
+sheaves of modules on a scheme `X`, and `U` and `V` open subsets of `X`. Let `a` be a cohomology
+class of `F` over `U` and `b` a class over `V` in the same degree. The map induced by `φ` on the
+cohomology over `U ⊓ V` (`post`) sends the difference of the restrictions of `a` and `b` to that of
+their images. -/
+theorem mvDiff_post {F G : X.Modules} (φ : F ⟶ G) {U V : X.Opens} {n : ℕ} (a : HOn U F n)
     (b : HOn V F n) : mvDiff (post φ _ n a) (post φ _ n b) = post φ _ n (mvDiff a b) := by
   rw [mvDiff, mvDiff, resOn_post, resOn_post, map_sub]
 

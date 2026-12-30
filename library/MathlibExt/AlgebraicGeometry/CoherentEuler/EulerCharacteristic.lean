@@ -61,8 +61,10 @@ instance instModuleH (F : X.Modules) (n : ℕ) : Module K (H f F n) :=
 
 variable {f}
 
--- Functoriality of the cohomology in the sheaf.
-private def H.map {F G : X.Modules} (φ : F ⟶ G) (n : ℕ) : H f F n →ₗ[K] H f G n where
+/-- **Linear map on cohomology induced by a morphism.** Let `f : X ⟶ Spec K` be a morphism of
+schemes with `K` a field, and `φ : F ⟶ G` a morphism of sheaves of modules on `X`. The `K`-linear
+map induced by `φ` from the cohomology of `F` in degree `n` (`H`) to that of `G`. -/
+def H.map {F G : X.Modules} (φ : F ⟶ G) (n : ℕ) : H f F n →ₗ[K] H f G n where
   toFun x := Ext.comp (X := Zf (⊤ : X.Opens)) x (Ext.mk₀ φ) (add_zero n)
   map_add' x y := Ext.add_comp _ _ _ _
   map_smul' c x := by
