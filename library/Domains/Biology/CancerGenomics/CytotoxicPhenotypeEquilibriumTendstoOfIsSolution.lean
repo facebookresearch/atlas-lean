@@ -82,9 +82,7 @@ private lemma exists_cutoff : ∃ χ χ₁ χ₂ : ℝ → ℝ, (∀ y, HasDeriv
   have key : ∀ (f : ℝ → ℝ) (U : Set ℝ) (c : ℝ), IsOpen U → (∀ y ∈ U, f y = c) →
       ∀ y ∈ U, deriv f y = 0 := by
     intro f U c hU hf y hy
-    have : f =ᶠ[𝓝 y] fun _ => c := Filter.eventually_of_mem (hU.mem_nhds hy) hf
-    rw [this.deriv_eq]
-    simp
+    exact (Filter.eventuallyEq_of_mem (hU.mem_nhds hy) hf).deriv_eq.trans (deriv_const y c)
   have hU₁ : IsOpen {y : ℝ | |y| < 1} := isOpen_lt continuous_abs continuous_const
   have hU₂ : IsOpen {y : ℝ | 2 < |y|} := isOpen_lt continuous_const continuous_abs
   have h₁ : ∀ y ∈ {y : ℝ | |y| < 1}, b y = 1 := fun y hy =>
@@ -102,13 +100,7 @@ private lemma exists_cutoff : ∃ χ χ₁ χ₂ : ℝ → ℝ, (∀ y, HasDeriv
   have hcs : ∀ f : ℝ → ℝ, (∀ y ∈ {y : ℝ | 2 < |y|}, f y = 0) → HasCompactSupport f := by
     intro f hf
     refine HasCompactSupport.intro (isCompact_Icc (a := -2) (b := 2)) fun y hy => hf y ?_
-    simp only [mem_Icc, not_and_or, not_le] at hy
-    change 2 < |y|
-    rcases hy with hy | hy
-    · rw [abs_of_neg (by linarith)]
-      linarith
-    · rw [abs_of_pos (by linarith)]
-      exact hy
+    rwa [mem_Icc, ← abs_le, not_le] at hy
   obtain ⟨K₁, hK₁⟩ := hb1.continuous.bounded_above_of_compact_support (hcs _ h₂')
   obtain ⟨K₂, hK₂⟩ := hb2.continuous.bounded_above_of_compact_support (hcs _ h₂'')
   refine ⟨b, deriv b, deriv (deriv b), fun y => ?_, fun y => ?_, hb2.continuous,
@@ -118,6 +110,19 @@ private lemma exists_cutoff : ∃ χ χ₁ χ₂ : ℝ → ℝ, (∀ y, HasDeriv
   · exact ((hb1.differentiable (by simp)) y).hasDerivAt
   · exact (hK₁ y).trans (le_max_left _ _)
   · exact (hK₂ y).trans (le_max_right _ _)
+
+/-- A polynomial `a + b z + c z^2` whose coefficients are at most `A` in absolute value is at most
+`A (2 + 2 z^2)` in absolute value. -/
+private lemma abs_quadratic_le {A a b c : ℝ} (ha : |a| ≤ A) (hb : |b| ≤ A) (hc : |c| ≤ A) (z : ℝ) :
+    |a + b * z + c * z ^ 2| ≤ A * (2 + 2 * z ^ 2) := by
+  have hz : |z| ≤ 1 + z ^ 2 := by nlinarith [abs_nonneg z, sq_abs z]
+  have e1 : |b * z| ≤ A * (1 + z ^ 2) := by
+    rw [abs_mul]
+    exact mul_le_mul hb hz (abs_nonneg _) ((abs_nonneg _).trans ha)
+  have e2 : |c * z ^ 2| ≤ A * z ^ 2 := by
+    rw [abs_mul, abs_of_nonneg (sq_nonneg z)]
+    exact mul_le_mul_of_nonneg_right hc (sq_nonneg z)
+  linarith [abs_add_le (a + b * z) (c * z ^ 2), abs_add_le a (b * z)]
 
 /-- A polynomial of degree at most three times a Gaussian is bounded. -/
 private lemma cubic_gauss_le {A κ₀ κ c₀ c₁ c₂ c₃ : ℝ} (hκ₀ : 0 < κ₀) (hκ : κ₀ ≤ κ)
@@ -137,24 +142,13 @@ private lemma cubic_gauss_le {A κ₀ κ c₀ c₁ c₂ c₃ : ℝ} (hκ₀ : 0 
   have h2 : u ^ 2 * exp (-u) ≤ 2 := by
     rw [exp_neg, mul_inv_le_iff₀ (exp_pos u)]
     nlinarith [quadratic_le_exp_of_nonneg hu0]
-  have hz1 : |z| ≤ 1 + z ^ 2 := by nlinarith [abs_nonneg z, sq_abs z]
   have hz3 : |z| ^ 3 ≤ z ^ 2 + z ^ 4 := by
-    have h := sq_abs z
-    rcases le_total (|z|) 1 with h' | h'
-    · nlinarith [abs_nonneg z, sq_nonneg z]
-    · nlinarith [abs_nonneg z, sq_nonneg z]
+    rw [pow_succ', sq_abs]
+    nlinarith [sq_nonneg (|z| - z ^ 2), sq_abs z, sq_nonneg z, sq_nonneg (z ^ 2)]
   have hP : |c₀ + c₁ * z + c₂ * z ^ 2 + c₃ * z ^ 3| ≤ A * (2 + 3 * z ^ 2 + z ^ 4) := by
-    have e1 : |c₁ * z| ≤ A * (1 + z ^ 2) := by
-      rw [abs_mul]; exact mul_le_mul h₁ hz1 (abs_nonneg _) hA
-    have e2 : |c₂ * z ^ 2| ≤ A * z ^ 2 := by
-      rw [abs_mul, abs_of_nonneg (sq_nonneg z)]
-      exact mul_le_mul_of_nonneg_right h₂ (sq_nonneg z)
     have e3 : |c₃ * z ^ 3| ≤ A * (z ^ 2 + z ^ 4) := by
       rw [abs_mul, abs_pow]; exact mul_le_mul h₃ hz3 (by positivity) hA
-    calc _ ≤ |c₀| + |c₁ * z| + |c₂ * z ^ 2| + |c₃ * z ^ 3| := by
-            linarith [abs_add_le (c₀ + c₁ * z + c₂ * z ^ 2) (c₃ * z ^ 3),
-              abs_add_le (c₀ + c₁ * z) (c₂ * z ^ 2), abs_add_le c₀ (c₁ * z)]
-      _ ≤ A * (2 + 3 * z ^ 2 + z ^ 4) := by nlinarith
+    linarith [abs_add_le (c₀ + c₁ * z + c₂ * z ^ 2) (c₃ * z ^ 3), abs_quadratic_le h₀ h₁ h₂ z]
   have hzu : z ^ 2 = u / κ₀ := by rw [hu]; field_simp
   calc _ = |c₀ + c₁ * z + c₂ * z ^ 2 + c₃ * z ^ 3| * exp (-(κ * z ^ 2)) := by
           rw [abs_mul, abs_of_pos (exp_pos _)]
@@ -208,6 +202,29 @@ private lemma gauss_bounds {A κ₀ a b c κ θ : ℝ} (hκ₀ : 0 < κ₀) (hκ
     convert this using 3
     ring
 
+/-- Let the coefficients `a`, `b`, `c`, the precision `κ` and the log-amplitude `θ` be continuous in
+a parameter, and let `κ` be positive on a compact set `K` of parameters. Then the Gaussian test
+functions `(a + b z + c z^2) exp(θ - κ z^2)` and their derivatives in `z` are bounded uniformly over
+`K` and `z`. -/
+private lemma exists_gauss_bound {X : Type*} [TopologicalSpace X] {K : Set X} (hK : IsCompact K)
+    {a b c κ θ : X → ℝ} (ha : Continuous a) (hb : Continuous b) (hc : Continuous c)
+    (hκ : Continuous κ) (hθ : Continuous θ) (hκpos : ∀ p ∈ K, 0 < κ p) :
+    ∃ B, ∀ p ∈ K, ∀ z : ℝ,
+      |(a p + b p * z + c p * z ^ 2) * exp (θ p - κ p * z ^ 2)| ≤ B ∧
+      |(b p + 2 * c p * z - 2 * κ p * z * (a p + b p * z + c p * z ^ 2)) *
+        exp (θ p - κ p * z ^ 2)| ≤ B := by
+  rcases K.eq_empty_or_nonempty with rfl | hne
+  · simp
+  obtain ⟨A, hA⟩ := hK.exists_bound_of_continuousOn
+    (f := fun p => |a p| + |b p| + |c p| + |κ p| + exp (θ p)) (by fun_prop)
+  obtain ⟨p₀, hp₀, hmin⟩ := hK.exists_isMinOn hne hκ.continuousOn
+  refine ⟨_, fun p hp z => gauss_bounds (hκpos p₀ hp₀) (isMinOn_iff.1 hmin p hp)
+    (A := A) ?_ ?_ ?_ ?_ ?_ z⟩ <;>
+  · have h := hA p hp
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)] at h
+    linarith [abs_nonneg (a p), abs_nonneg (b p), abs_nonneg (c p), abs_nonneg (κ p),
+      exp_pos (θ p)]
+
 /-- **Duality identity.** If `m ≥ 0` solves `∂ₜ m = β ∂ₓₓ m + (g - η_C (x - x̄)^2) m` with
 integrable time slices of continuous mass, and `ψ = (a + b z + c z^2) exp(θ - κ z^2)`,
 `z = x - x̄`, solves the adjoint equation with `κ > 0`, then `∫ m ψ` is constant in time. -/
@@ -258,13 +275,7 @@ private lemma conservation {β ηC g xb : ℝ} (hβ : 0 < β)
   -- derivatives of the test function
   have hz2 : ∀ y : ℝ, HasDerivAt (fun y : ℝ => (y - xb) ^ 2) (2 * (y - xb)) y := by
     intro y
-    have h := ((hasDerivAt_id y).sub_const xb).mul ((hasDerivAt_id y).sub_const xb)
-    convert h using 1
-    · funext y
-      simp only [id, Pi.mul_apply]
-      ring
-    · simp only [id]
-      ring
+    simpa using ((hasDerivAt_id' y).sub_const xb).fun_pow 2
   have hψ_t : ∀ y s, HasDerivAt (fun s => ψ y s) (ψt y s) s := by
     subst hψ hψt
     intro y s
@@ -335,13 +346,10 @@ private lemma conservation {β ηC g xb : ℝ} (hβ : 0 < β)
       χ (y / R) = 0 ∧ χ₁ (y / R) = 0 ∧ χ₂ (y / R) = 0 := by
     intro R hR y hy
     apply hχout
-    rw [abs_div, abs_of_pos hR, lt_div_iff₀ hR]
-    simp only [mem_Icc, not_and_or, not_le] at hy
-    rcases hy with hy | hy
-    · rw [abs_of_neg (by linarith)]
-      linarith
-    · rw [abs_of_pos (by linarith)]
-      linarith
+    rwa [abs_div, abs_of_pos hR, lt_div_iff₀ hR, ← not_le, abs_le]
+  have hcs : ∀ {R : ℝ} {f : ℝ → ℝ}, Continuous f → (∀ y ∉ Icc (-(2 * R)) (2 * R), f y = 0) →
+      Integrable f := fun hf h0 =>
+    hf.integrable_of_hasCompactSupport (HasCompactSupport.intro isCompact_Icc h0)
   have hin : ∀ R, 0 < R → ∀ y, |y| < R → χ (y / R) = 1 ∧ χ₁ (y / R) = 0 ∧ χ₂ (y / R) = 0 := by
     intro R hR y hy
     apply hχin
@@ -358,29 +366,10 @@ private lemma conservation {β ηC g xb : ℝ} (hβ : 0 < β)
     refine (((hχ₂ (y / R)).comp y ((hasDerivAt_id' y).div_const R)).div_const R).congr_deriv ?_
     ring
   -- bounds on the test function
-  obtain ⟨A, hA⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc s₁ s₂)
-    (f := fun s => |a s| + |b s| + |c s| + |κ s| + exp (θ s))
-    (by fun_prop : Continuous fun s => |a s| + |b s| + |c s| + |κ s| + exp (θ s)).continuousOn
-  obtain ⟨s₀, hs₀, hmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.2 hs) hcκ.continuousOn
-  have hκ₀ : 0 < κ s₀ := hκpos s₀ hs₀
-  have hAb : ∀ s ∈ Icc s₁ s₂,
-      |a s| ≤ A ∧ |b s| ≤ A ∧ |c s| ≤ A ∧ |κ s| ≤ A ∧ exp (θ s) ≤ A := by
-    intro s hs'
-    have h := hA s hs'
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)] at h
-    have := abs_nonneg (a s)
-    have := abs_nonneg (b s)
-    have := abs_nonneg (c s)
-    have := abs_nonneg (κ s)
-    have := exp_pos (θ s)
-    exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith⟩
-  obtain ⟨B, hBdef⟩ : ∃ B : ℝ, B = A * ((2 * A + 2 * A ^ 2) * (2 + 3 / κ s₀ + 2 / κ s₀ ^ 2)) :=
-    ⟨_, rfl⟩
+  obtain ⟨B, hB⟩ := exists_gauss_bound isCompact_Icc hca hcb hcc hcκ hcθ hκpos
   have hψB : ∀ y, ∀ s ∈ Icc s₁ s₂, |ψ y s| ≤ B ∧ |ψy y s| ≤ B := by
-    intro y s hs'
-    obtain ⟨h1, h2, h3, h4, h5⟩ := hAb s hs'
-    subst hψ hψy hBdef
-    exact gauss_bounds hκ₀ (isMinOn_iff.1 hmin s hs') h1 h2 h3 h4 h5 (y - xb)
+    subst hψ hψy
+    exact fun y s hs' => hB s hs' (y - xb)
   have hB0 : 0 ≤ B := (abs_nonneg _).trans (hψB xb s₁ ⟨le_rfl, hs⟩).1
   have hpos : ∀ s ∈ Icc s₁ s₂, 0 < s := fun s hs' => lt_of_lt_of_le hs₁ hs'.1
   obtain ⟨Mb, hMb⟩ := isCompact_Icc.exists_bound_of_continuousOn
@@ -445,12 +434,9 @@ private lemma conservation {β ηC g xb : ℝ} (hβ : 0 < β)
       filter_upwards [Ioi_mem_nhds hs] with s' hs'
       exact (((hmsl s' hs').mul (hslice hψc s')).mul
         (hχc.comp (continuous_id.div_const R))).aestronglyMeasurable
-    have hF_int : Integrable (fun y => m y s * ψ y s * χ (y / R)) := by
-      have hc : Continuous fun y => m y s * ψ y s * χ (y / R) :=
-        ((hmsl s hs).mul (hslice hψc s)).mul (hχc.comp (continuous_id.div_const R))
-      refine hc.integrable_of_hasCompactSupport ?_
-      exact HasCompactSupport.intro (isCompact_Icc (a := -(2 * R)) (b := 2 * R)) fun y hy => by
-        rw [(hout R hR y hy).1, mul_zero]
+    have hF_int : Integrable (fun y => m y s * ψ y s * χ (y / R)) :=
+      hcs (((hmsl s hs).mul (hslice hψc s)).mul (hχc.comp (continuous_id.div_const R)))
+        fun y hy => by rw [(hout R hR y hy).1, mul_zero]
     have hF'_meas : AEStronglyMeasurable
         (fun y => (mt y s * ψ y s + m y s * ψt y s) * χ (y / R)) volume :=
       ((((hmtsl s hs).mul (hslice hψc s)).add ((hmsl s hs).mul (hslice hψtc s))).mul
@@ -501,8 +487,7 @@ private lemma conservation {β ηC g xb : ℝ} (hβ : 0 < β)
       have := hψyysl s
       have := hmsl s hs
       have := hmyysl s hs
-      refine Continuous.integrable_of_hasCompactSupport (by subst hG'; fun_prop) ?_
-      refine HasCompactSupport.intro (isCompact_Icc (a := -(2 * R)) (b := 2 * R)) fun y hy => ?_
+      refine hcs (R := R) (by subst hG'; fun_prop) fun y hy => ?_
       obtain ⟨h1, h2, h3⟩ := hout R hR y hy
       subst hG'
       simp [h1, h2, h3]
@@ -511,16 +496,14 @@ private lemma conservation {β ηC g xb : ℝ} (hβ : 0 < β)
       have := hslice hψyc s
       have := hmsl s hs
       have := hmysl s hs
-      refine Continuous.integrable_of_hasCompactSupport (by subst hG; fun_prop) ?_
-      refine HasCompactSupport.intro (isCompact_Icc (a := -(2 * R)) (b := 2 * R)) fun y hy => ?_
+      refine hcs (R := R) (by subst hG; fun_prop) fun y hy => ?_
       obtain ⟨h1, h2, h3⟩ := hout R hR y hy
       subst hG
       simp [h1, h2]
     have hEint : Integrable fun y => β * (m y s * err R y s) := by
       have := herrc R s
       have := hmsl s hs
-      refine Continuous.integrable_of_hasCompactSupport (by fun_prop) ?_
-      refine HasCompactSupport.intro (isCompact_Icc (a := -(2 * R)) (b := 2 * R)) fun y hy => ?_
+      refine hcs (R := R) (by fun_prop) fun y hy => ?_
       obtain ⟨h1, h2, h3⟩ := hout R hR y hy
       simp [herr, h2, h3]
     have h0 : ∫ y, G' y = 0 := integral_eq_zero_of_hasDerivAt_of_integrable hGd hG'int hGint
@@ -749,6 +732,15 @@ private lemma κf_nonneg {β k T s : ℝ} (hβ : 0 < β) (hk : 0 < k) (hs : s �
     unfold κf Pf qf
     norm_num
 
+/-- For `β, k > 0` and `s ≤ T` the constant coefficient `a₂f` is nonnegative. -/
+private lemma a₂f_nonneg {β k T s : ℝ} (hβ : 0 < β) (hk : 0 < k) (hs : s ≤ T) :
+    0 ≤ a₂f β k T s :=
+  div_nonneg (nonneg_of_mul_nonneg_right (κf_nonneg hβ hk hs) hk) (by positivity)
+
+/-- The quadratic coefficient `c₂f` is nonnegative. -/
+private lemma c₂f_nonneg (β k T s : ℝ) : 0 ≤ c₂f β k T s :=
+  mul_nonneg (mul_nonneg (by norm_num) (qf_pos β k T s).le) (sq_nonneg _)
+
 private lemma qf_self (β k T : ℝ) : qf β k T T = 1 := by simp [qf]
 
 private lemma Pf_self (β k T : ℝ) : Pf β k T T = 1 / 2 := by
@@ -767,6 +759,11 @@ private lemma θf_self (β k g T : ℝ) : θf β k g T T = 0 := by
 private noncomputable def testFn (β k g xb : ℝ) (A B Cc : ℝ → ℝ → ℝ) (T s y : ℝ) : ℝ :=
   (A T s + B T s * (y - xb) + Cc T s * (y - xb) ^ 2) *
     exp (θf β k g T s - κf β k T s * (y - xb) ^ 2)
+
+private lemma continuous_testFn_y {β k g xb : ℝ} {A B Cc : ℝ → ℝ → ℝ} (T s : ℝ) :
+    Continuous fun y => testFn β k g xb A B Cc T s y := by
+  unfold testFn
+  fun_prop
 
 /-! ### Calculus along a solution -/
 
@@ -849,20 +846,10 @@ private lemma tendsto_integral_mul_zero {n₀ : ℝ → ℝ} {n : ℝ → ℝ �
 private lemma testFn_bound_unif {β k g xb : ℝ} {A B Cc : ℝ → ℝ → ℝ}
     (hA : Continuous fun p : ℝ × ℝ => A p.1 p.2) (hB : Continuous fun p : ℝ × ℝ => B p.1 p.2)
     (hC : Continuous fun p : ℝ × ℝ => Cc p.1 p.2) {K : Set (ℝ × ℝ)} (hK : IsCompact K)
-    (hne : K.Nonempty) (hκ : ∀ p ∈ K, 0 < κf β k p.1 p.2) :
+    (hκ : ∀ p ∈ K, 0 < κf β k p.1 p.2) :
     ∃ Bd, ∀ p ∈ K, ∀ y, |testFn β k g xb A B Cc p.1 p.2 y| ≤ Bd := by
-  have hκc := continuous_κf β k
-  have hθc := continuous_θf β k g
-  obtain ⟨A₀, hA₀⟩ := hK.exists_bound_of_continuousOn
-    (f := fun p : ℝ × ℝ => |A p.1 p.2| + |B p.1 p.2| + |Cc p.1 p.2| + |κf β k p.1 p.2| +
-      exp (θf β k g p.1 p.2)) (by fun_prop)
-  obtain ⟨p₀, hp₀, hmin⟩ := hK.exists_isMinOn hne hκc.continuousOn
-  refine ⟨_, fun p hp y => (gauss_bounds (hκ p₀ hp₀) (isMinOn_iff.1 hmin p hp)
-    (A := A₀) ?_ ?_ ?_ ?_ ?_ (y - xb)).1⟩ <;>
-  · have h := hA₀ p hp
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)] at h
-    linarith [abs_nonneg (A p.1 p.2), abs_nonneg (B p.1 p.2), abs_nonneg (Cc p.1 p.2),
-      abs_nonneg (κf β k p.1 p.2), exp_pos (θf β k g p.1 p.2)]
+  obtain ⟨Bd, hBd⟩ := exists_gauss_bound hK hA hB hC (continuous_κf β k) (continuous_θf β k g) hκ
+  exact ⟨Bd, fun p hp y => (hBd p hp (y - xb)).1⟩
 
 /-- A bound for one test function with `κ > 0`. -/
 private lemma testFn_bound {β k g xb : ℝ} {A B Cc : ℝ → ℝ → ℝ} {T s : ℝ}
@@ -877,6 +864,11 @@ private def IsFam (β k : ℝ) (A B Cc : ℝ → ℝ → ℝ) : Prop :=
   ∀ T, (∀ s, HasDerivAt (A T) (-(2 * β * Cc T s)) s) ∧
     (∀ s, HasDerivAt (B T) (4 * β * κf β k T s * B T s) s) ∧
     (∀ s, HasDerivAt (Cc T) (8 * β * κf β k T s * Cc T s) s)
+
+private lemma isFam_zero (β k : ℝ) : IsFam β k (fun _ _ => 1) (fun _ _ => 0) (fun _ _ => 0) :=
+  fun _ => ⟨fun s => by simpa using hasDerivAt_const s (1 : ℝ),
+    fun s => by simpa using hasDerivAt_const s (0 : ℝ),
+    fun s => by simpa using hasDerivAt_const s (0 : ℝ)⟩
 
 /-- **Duality identities.** Along a solution, the time slices paired with the explicit adjoint
 solutions are expressed through the initial datum, up to the factor `exp(d ∫ ρ)`. -/
@@ -901,8 +893,7 @@ private lemma pre_identities {β γ η d C k : ℝ} (hβ : 0 < β) (hηC : 0 < �
   have hF : ∀ t, 0 < t → HasDerivAt (fun t => ∫ s in (1 : ℝ)..t, ρ s) (ρ t) t := by
     intro t ht
     apply intervalIntegral.integral_hasDerivAt_right
-    · refine (hρc.mono fun x hx => ?_).intervalIntegrable
-      exact lt_of_lt_of_le (lt_inf_iff.2 ⟨one_pos, ht⟩) hx.1
+    · exact (hρc.mono (ordConnected_Ioi.uIcc_subset one_pos ht)).intervalIntegrable
     · exact hρc.stronglyMeasurableAtFilter isOpen_Ioi t ht
     · exact hρc.continuousAt (Ioi_mem_nhds ht)
   set E : ℝ → ℝ := fun t => exp (d * ∫ s in (1 : ℝ)..t, ρ s) with hEdef
@@ -950,41 +941,29 @@ private lemma pre_identities {β γ η d C k : ℝ} (hβ : 0 < β) (hηC : 0 < �
       (fun s hs' => κf_pos hβ hk (lt_of_le_of_lt hs'.2 hs₂))
     rw [← hEint, ← hEint]
     exact key
-  -- continuity of the test functions
-  have hψc : ∀ A B Cc : ℝ → ℝ → ℝ, IsFam β k A B Cc → ∀ T,
-      (Continuous (A T) ∧ Continuous (B T) ∧ Continuous (Cc T)) ∧
-      (∀ y, Continuous fun s => testFn β k g xb A B Cc T s y) ∧
-      (∀ s, Continuous fun y => testFn β k g xb A B Cc T s y) := by
-    intro A B Cc hfam T
-    obtain ⟨hA, hB, hC⟩ := hfam T
-    have hAc : Continuous (A T) := continuous_iff_continuousAt.2 fun s => (hA s).continuousAt
-    have hBc : Continuous (B T) := continuous_iff_continuousAt.2 fun s => (hB s).continuousAt
-    have hCc : Continuous (Cc T) := continuous_iff_continuousAt.2 fun s => (hC s).continuousAt
-    have hκc : Continuous fun s => κf β k T s :=
-      (continuous_κf β k).comp (continuous_const.prodMk continuous_id)
-    have hθc : Continuous fun s => θf β k g T s :=
-      (continuous_θf β k g).comp (continuous_const.prodMk continuous_id)
-    refine ⟨⟨hAc, hBc, hCc⟩, fun y => ?_, fun s => ?_⟩ <;> unfold testFn <;> fun_prop
   -- pairing with the initial datum
   have hzero : ∀ A B Cc : ℝ → ℝ → ℝ, IsFam β k A B Cc → ∀ T s₂, 0 < s₂ → s₂ < T →
       Tendsto (fun s => ∫ y, n y s * testFn β k g xb A B Cc T s y) (𝓝[>] 0)
         (𝓝 (∫ y, n₀ y * testFn β k g xb A B Cc T 0 y)) := by
     intro A B Cc hfam T s₂ hs₂ hs₂T
-    obtain ⟨⟨hAc, hBc, hCc⟩, hs, hy⟩ := hψc A B Cc hfam T
+    obtain ⟨hA, hB, hC⟩ := hfam T
+    have hAc : Continuous (A T) := continuous_iff_continuousAt.2 fun s => (hA s).continuousAt
+    have hBc : Continuous (B T) := continuous_iff_continuousAt.2 fun s => (hB s).continuousAt
+    have hCc : Continuous (Cc T) := continuous_iff_continuousAt.2 fun s => (hC s).continuousAt
+    have hκc := continuous_κf β k
+    have hθc := continuous_θf β k g
     obtain ⟨Bd, hBd⟩ := testFn_bound_unif (g := g) (xb := xb) (A := fun _ s => A T s)
       (B := fun _ s => B T s) (Cc := fun _ s => Cc T s) (hAc.comp continuous_snd)
       (hBc.comp continuous_snd) (hCc.comp continuous_snd)
-      (isCompact_singleton.prod isCompact_Icc) ⟨(T, 0), rfl, ⟨le_rfl, hs₂.le⟩⟩
+      (isCompact_singleton.prod isCompact_Icc)
       (fun p hp => by
         rw [mem_singleton_iff.1 hp.1]
         exact κf_pos hβ hk (lt_of_le_of_lt hp.2.2 hs₂T))
     exact tendsto_integral_mul_zero h₀ hint hL1 (ψ := fun y s => testFn β k g xb A B Cc T s y)
-      hs hy hs₂ fun y s hs' => hBd (T, s) ⟨rfl, hs'⟩ y
+      (fun y => by unfold testFn; fun_prop) (continuous_testFn_y T) hs₂
+      fun y s hs' => hBd (T, s) ⟨rfl, hs'⟩ y
   -- the limit of `E` at `0`
-  have hfam0 : IsFam β k (fun _ _ => 1) (fun _ _ => 0) (fun _ _ => 0) := fun _ =>
-    ⟨fun s => by simpa using hasDerivAt_const s (1 : ℝ),
-      fun s => by simpa using hasDerivAt_const s (0 : ℝ),
-      fun s => by simpa using hasDerivAt_const s (0 : ℝ)⟩
+  have hfam0 := isFam_zero β k
   set I : ℝ → ℝ := fun s => ∫ y, n y s *
     testFn β k g xb (fun _ _ => 1) (fun _ _ => 0) (fun _ _ => 0) 2 s y with hIdef
   set I₀ := ∫ y, n₀ y * testFn β k g xb (fun _ _ => 1) (fun _ _ => 0) (fun _ _ => 0) 2 0 y
@@ -992,7 +971,7 @@ private lemma pre_identities {β γ η d C k : ℝ} (hβ : 0 < β) (hηC : 0 < �
   have hI : Tendsto I (𝓝[>] 0) (𝓝 I₀) := hzero _ _ _ hfam0 2 1 one_pos one_lt_two
   have hI₀ : 0 < I₀ := by
     apply hpos
-    · exact (hψc _ _ _ hfam0 2).2.2 0
+    · exact continuous_testFn_y 2 0
     · intro y
       unfold testFn
       simp only [zero_mul, add_zero]
@@ -1030,31 +1009,15 @@ private lemma tendsto_seq (T : ℝ) :
   simpa using (tendsto_const_nhds (x := T)).add tendsto_one_div_add_atTop_nhds_zero_nat
 
 private lemma seq_mem (T : ℝ) (j : ℕ) : T + 1 / ((j : ℝ) + 1) ∈ Ioc T (T + 1) := by
-  have h : (1 : ℝ) ≤ (j : ℝ) + 1 := by linarith [j.cast_nonneg (α := ℝ)]
-  constructor
-  · have : 0 < 1 / ((j : ℝ) + 1) := by positivity
-    linarith
-  · have : 1 / ((j : ℝ) + 1) ≤ 1 := by
-      rw [div_le_one (by positivity)]
-      exact h
-    linarith
+  have h : 1 / ((j : ℝ) + 1) ≤ 1 := by simpa using Nat.one_div_le_one_div (α := ℝ) j.zero_le
+  exact ⟨lt_add_of_pos_right T Nat.one_div_pos_of_nat, by linarith⟩
 
 private lemma continuous_testFn_T {β k g xb : ℝ} {A B Cc : ℝ → ℝ → ℝ}
     (hA : Continuous fun p : ℝ × ℝ => A p.1 p.2) (hB : Continuous fun p : ℝ × ℝ => B p.1 p.2)
     (hC : Continuous fun p : ℝ × ℝ => Cc p.1 p.2) (s y : ℝ) :
     Continuous fun T => testFn β k g xb A B Cc T s y := by
-  have h1 : Continuous fun T => A T s := hA.comp (continuous_id.prodMk continuous_const)
-  have h2 : Continuous fun T => B T s := hB.comp (continuous_id.prodMk continuous_const)
-  have h3 : Continuous fun T => Cc T s := hC.comp (continuous_id.prodMk continuous_const)
-  have h4 : Continuous fun T => κf β k T s :=
-    (continuous_κf β k).comp (continuous_id.prodMk continuous_const)
-  have h5 : Continuous fun T => θf β k g T s :=
-    (continuous_θf β k g).comp (continuous_id.prodMk continuous_const)
-  unfold testFn
-  fun_prop
-
-private lemma continuous_testFn_y {β k g xb : ℝ} {A B Cc : ℝ → ℝ → ℝ} (T s : ℝ) :
-    Continuous fun y => testFn β k g xb A B Cc T s y := by
+  have h4 := continuous_κf β k
+  have h5 := continuous_θf β k g
   unfold testFn
   fun_prop
 
@@ -1071,7 +1034,7 @@ private lemma tendsto_rhs {β k g xb : ℝ} (hβ : 0 < β) (hk : 0 < k) {A B Cc 
     Tendsto (fun j : ℕ => ∫ y, n₀ y * testFn β k g xb A B Cc (T + 1 / ((j : ℝ) + 1)) 0 y)
       atTop (𝓝 (∫ y, n₀ y * testFn β k g xb A B Cc T 0 y)) := by
   obtain ⟨Bd, hBd⟩ := testFn_bound_unif (g := g) (xb := xb) (K := Icc T (T + 1) ×ˢ {0}) hA hB
-    hC (isCompact_Icc.prod isCompact_singleton) ⟨(T, 0), ⟨le_rfl, by linarith⟩, rfl⟩
+    hC (isCompact_Icc.prod isCompact_singleton)
     (fun p hp => by
       rw [mem_singleton_iff.1 hp.2]
       exact κf_pos hβ hk (by linarith [hp.1.1]))
@@ -1091,11 +1054,7 @@ private lemma tendsto_lhs {β k g xb : ℝ} (hβ : 0 < β) (hk : 0 < k) {A B Cc 
     (hf2 : Integrable fun y => f y * (y - xb) ^ 2) (T : ℝ) :
     Tendsto (fun j : ℕ => ∫ y, f y * testFn β k g xb A B Cc (T + 1 / ((j : ℝ) + 1)) T y)
       atTop (𝓝 (∫ y, f y * (A T T + B T T * (y - xb) + Cc T T * (y - xb) ^ 2))) := by
-  have h1 : Continuous fun p => A p T := hA.comp (continuous_id.prodMk continuous_const)
-  have h2 : Continuous fun p => B p T := hB.comp (continuous_id.prodMk continuous_const)
-  have h3 : Continuous fun p => Cc p T := hC.comp (continuous_id.prodMk continuous_const)
-  have h5 : Continuous fun p => θf β k g p T :=
-    (continuous_θf β k g).comp (continuous_id.prodMk continuous_const)
+  have h5 := continuous_θf β k g
   obtain ⟨A₀, hA₀⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc T (T + 1))
     (f := fun p => |A p T| + |B p T| + |Cc p T| + exp (θf β k g p T))
     (by fun_prop : Continuous fun p => |A p T| + |B p T| + |Cc p T| +
@@ -1110,22 +1069,10 @@ private lemma tendsto_lhs {β k g xb : ℝ} (hβ : 0 < β) (hk : 0 < k) {A B Cc 
     have hb := abs_nonneg (B p T)
     have hc := abs_nonneg (Cc p T)
     have hθ := exp_pos (θf β k g p T)
-    have hz1 : |y - xb| ≤ 1 + (y - xb) ^ 2 := by
-      nlinarith [abs_nonneg (y - xb), sq_abs (y - xb)]
     have he : exp (θf β k g p T - κf β k p T * (y - xb) ^ 2) ≤ exp (θf β k g p T) :=
       exp_le_exp.2 (by nlinarith [sq_nonneg (y - xb)])
-    have hq : |A p T + B p T * (y - xb) + Cc p T * (y - xb) ^ 2| ≤
-        A₀ * (2 + 2 * (y - xb) ^ 2) := by
-      have e1 : |B p T * (y - xb)| ≤ A₀ * (1 + (y - xb) ^ 2) := by
-        rw [abs_mul]
-        exact mul_le_mul (by linarith) hz1 (abs_nonneg _) (by linarith)
-      have e2 : |Cc p T * (y - xb) ^ 2| ≤ A₀ * (y - xb) ^ 2 := by
-        rw [abs_mul, abs_of_nonneg (sq_nonneg (y - xb))]
-        exact mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
-      calc _ ≤ |A p T| + |B p T * (y - xb)| + |Cc p T * (y - xb) ^ 2| := by
-            linarith [abs_add_le (A p T + B p T * (y - xb)) (Cc p T * (y - xb) ^ 2),
-              abs_add_le (A p T) (B p T * (y - xb))]
-        _ ≤ A₀ * (2 + 2 * (y - xb) ^ 2) := by linarith
+    have hq := abs_quadratic_le (A := A₀) (a := A p T) (b := B p T) (c := Cc p T)
+      (by linarith) (by linarith) (by linarith) (y - xb)
     unfold testFn
     rw [abs_mul, abs_of_pos (exp_pos _)]
     calc _ ≤ A₀ * (2 + 2 * (y - xb) ^ 2) * exp (θf β k g p T) :=
@@ -1149,11 +1096,6 @@ private lemma tendsto_lhs {β k g xb : ℝ} (hβ : 0 < β) (hk : 0 < k) {A B Cc 
     (Eventually.of_forall fun y =>
       (((continuous_testFn_T hA hB hC T y).tendsto T).comp (tendsto_seq T)).const_mul (f y))
   simpa only [testFn_self] using hlim
-
-private lemma isFam_zero (β k : ℝ) : IsFam β k (fun _ _ => 1) (fun _ _ => 0) (fun _ _ => 0) :=
-  fun _ => ⟨fun s => by simpa using hasDerivAt_const s (1 : ℝ),
-    fun s => by simpa using hasDerivAt_const s (0 : ℝ),
-    fun s => by simpa using hasDerivAt_const s (0 : ℝ)⟩
 
 private lemma isFam_one (β k : ℝ) : IsFam β k (fun _ _ => 0) (b₁f β k) (fun _ _ => 0) :=
   fun T => ⟨fun s => by simpa using hasDerivAt_const s (0 : ℝ), fun s => hasDerivAt_b₁f β k T s,
@@ -1233,16 +1175,8 @@ private lemma moment_identities {β γ η d C k : ℝ} (hβ : 0 < β) (hηC : 0 
       ⟨_, rfl⟩
     have hGnn : ∀ j y, 0 ≤ G j y := by
       intro j y
-      have hκ := κf_nonneg (k := k) (β := β) hβ hk (seq_mem T j).1.le
-      have ha : 0 ≤ a₂f β k (T + 1 / ((j : ℝ) + 1)) T := by
-        unfold κf at hκ
-        unfold a₂f
-        apply div_nonneg _ (by positivity)
-        nlinarith
-      have hc : 0 ≤ c₂f β k (T + 1 / ((j : ℝ) + 1)) T := by
-        have := qf_pos β k (T + 1 / ((j : ℝ) + 1)) T
-        unfold c₂f
-        positivity
+      have ha := a₂f_nonneg hβ hk (seq_mem T j).1.le
+      have hc := c₂f_nonneg β k (T + 1 / ((j : ℝ) + 1)) T
       rw [hG]
       unfold testFn
       exact mul_nonneg (hnn y) (mul_nonneg (by nlinarith [sq_nonneg (y - xb)]) (exp_pos _).le)
@@ -1353,14 +1287,10 @@ private lemma tendsto_ratio {lam h Hb c d : ℝ} (hc : 0 < c) (hd : 0 < d) (hh :
       (c + d * ∫ s in (1 : ℝ)..T, exp (lam * s) * H s)) atTop (𝓝 0)) ∧
     (0 < lam → Tendsto (fun T => exp (lam * T) * H T /
       (c + d * ∫ s in (1 : ℝ)..T, exp (lam * s) * H s)) atTop (𝓝 (lam / d))) := by
-  have hsub1 : ∀ T : ℝ, 1 ≤ T → uIcc 1 T ⊆ Ioi 0 := fun T hT x hx => by
-    rw [uIcc_of_le hT] at hx
-    exact lt_of_lt_of_le one_pos hx.1
-  have hintH : ∀ T : ℝ, 1 ≤ T → IntervalIntegrable H volume 1 T := fun T hT =>
-    (hHc.mono (hsub1 T hT)).intervalIntegrable
+  have hintH : ∀ {S T : ℝ}, 0 < S → 0 < T → IntervalIntegrable H volume S T := fun hS hT =>
+    (hHc.mono (ordConnected_Ioi.uIcc_subset hS hT)).intervalIntegrable
   have hintE : ∀ T : ℝ, 1 ≤ T → IntervalIntegrable (fun s => exp (lam * s) * H s) volume 1 T :=
-    fun T hT =>
-      ((Continuous.continuousOn (by fun_prop)).mul (hHc.mono (hsub1 T hT))).intervalIntegrable
+    fun T hT => (hintH one_pos (by linarith)).continuousOn_mul (by fun_prop)
   have hJnn : ∀ T : ℝ, 1 ≤ T → 0 ≤ ∫ s in (1 : ℝ)..T, exp (lam * s) * H s := fun T hT =>
     intervalIntegral.integral_nonneg hT fun s hs =>
       mul_nonneg (exp_pos _).le (hHb s (lt_of_lt_of_le one_pos hs.1)).1
@@ -1373,20 +1303,16 @@ private lemma tendsto_ratio {lam h Hb c d : ℝ} (hc : 0 < c) (hd : 0 < d) (hh :
     obtain ⟨S, hS⟩ := eventually_atTop.1 (hH.eventually (lt_mem_nhds (half_lt_self hh)))
     set S' := max S 1 with hS'
     have hS'1 : 1 ≤ S' := le_max_right _ _
+    have hS'0 : 0 < S' := by linarith
     have hlow : ∀ T, S' ≤ T → h / 2 * (T - S') ≤ ∫ s in (1 : ℝ)..T, H s := by
       intro T hT
-      rw [← intervalIntegral.integral_add_adjacent_intervals (hintH S' hS'1)
-        ((hHc.mono fun x hx => by
-          rw [uIcc_of_le hT] at hx
-          exact lt_of_lt_of_le (lt_of_lt_of_le one_pos hS'1) hx.1).intervalIntegrable)]
+      rw [← intervalIntegral.integral_add_adjacent_intervals (hintH one_pos hS'0)
+        (hintH hS'0 (by linarith))]
       have h1 : 0 ≤ ∫ s in (1 : ℝ)..S', H s := intervalIntegral.integral_nonneg hS'1
         fun s hs => (hHb s (lt_of_lt_of_le one_pos hs.1)).1
       have h2 : ∫ s in S'..T, h / 2 ≤ ∫ s in S'..T, H s := by
         refine intervalIntegral.integral_mono_on hT intervalIntegrable_const
-          ((hHc.mono fun x hx => by
-            rw [uIcc_of_le hT] at hx
-            exact lt_of_lt_of_le (lt_of_lt_of_le one_pos hS'1) hx.1).intervalIntegrable)
-          fun s hs => (hS s (le_trans (le_max_left _ _) hs.1)).le
+          (hintH hS'0 (by linarith)) fun s hs => (hS s (le_trans (le_max_left _ _) hs.1)).le
       rw [intervalIntegral.integral_const, smul_eq_mul] at h2
       nlinarith
     have hlin : Tendsto (fun T : ℝ => h / 2 * (T - S')) atTop atTop :=
@@ -1406,8 +1332,8 @@ private lemma tendsto_ratio {lam h Hb c d : ℝ} (hc : 0 < c) (hd : 0 < d) (hh :
       have hJ : exp (lam * T) * ∫ s in (1 : ℝ)..T, H s ≤
           ∫ s in (1 : ℝ)..T, exp (lam * s) * H s := by
         rw [← intervalIntegral.integral_const_mul]
-        refine intervalIntegral.integral_mono_on hT ((hintH T hT).const_mul _) (hintE T hT)
-          fun s hs => ?_
+        refine intervalIntegral.integral_mono_on hT ((hintH one_pos (by linarith)).const_mul _)
+          (hintE T hT) fun s hs => ?_
         exact mul_le_mul_of_nonneg_right (exp_le_exp.2 (by nlinarith [hs.2]))
           (hHb s (lt_of_lt_of_le one_pos hs.1)).1
       have hHT := hHb T (by linarith)
@@ -1638,19 +1564,17 @@ public theorem tendsto_of_isSolution {β γ η d C : ℝ} (hβ : 0 < β) (hγ : 
     simp only [hY₀, hY, zero_mul, add_zero, one_mul]
     exact hposw _ (by fun_prop) (fun y => exp_pos _)
       ⟨1, fun y => exp_le_one_iff.2 (by nlinarith [sq_nonneg (y - xb)])⟩
-  have hY₀lim : Tendsto Y₀ atTop (𝓝 Z) := by
-    have h := tendsto_pairing (xb := xb) hβ hk h₀i (a := fun _ => 1) (b := fun _ => 0)
-      (c := fun _ => 0) tendsto_const_nhds tendsto_const_nhds tendsto_const_nhds (M := 1)
-      (fun T _ => by norm_num)
-    have hL : ∫ y, n₀ y * ((1 + 0 * (y - xb) + 0 * (y - xb) ^ 2) *
-        exp (-(k * (y - xb) ^ 2))) = Z := by
-      rw [hZdef]
-      congr 1
-      funext y
-      ring
-    rw [hL] at h
-    rw [hY₀, hY]
+  have hYlim : ∀ {a b c : ℝ → ℝ} {a' M : ℝ}, Tendsto a atTop (𝓝 a') → Tendsto b atTop (𝓝 0) →
+      Tendsto c atTop (𝓝 0) → (∀ T, 1 ≤ T → |a T| ≤ M ∧ |b T| ≤ M ∧ |c T| ≤ M) →
+      Tendsto (Y a b c) atTop (𝓝 (a' * Z)) := by
+    intro a b c a' M ha hb hc hM
+    have h := tendsto_pairing (xb := xb) hβ hk h₀i ha hb hc hM
+    simp only [zero_mul, add_zero, mul_left_comm _ a', integral_const_mul] at h
+    rw [hY]
     exact h
+  have hY₀lim : Tendsto Y₀ atTop (𝓝 Z) := by
+    simpa using hYlim (M := 1) (tendsto_const_nhds (x := 1)) tendsto_const_nhds
+      tendsto_const_nhds fun T _ => by norm_num
   have hY₁lim : Tendsto Y₁ atTop (𝓝 0) := by
     have hb : ∀ T : ℝ, 1 ≤ T → |b₁f β k T 0| ≤ 2 := by
       intro T hT
@@ -1664,54 +1588,27 @@ public theorem tendsto_of_isSolution {β γ η d C : ℝ} (hβ : 0 < β) (hγ : 
       rw [abs_of_pos hpos]
       unfold b₁f
       nlinarith
-    have h := tendsto_pairing (xb := xb) hβ hk h₀i (a := fun _ => 0)
-      (b := fun T => b₁f β k T 0) (c := fun _ => 0) tendsto_const_nhds (tendsto_b₁f β k hβk)
-      tendsto_const_nhds (M := 2) (fun T hT => ⟨by norm_num, hb T hT, by norm_num⟩)
-    have hL : ∫ y, n₀ y * ((0 + 0 * (y - xb) + 0 * (y - xb) ^ 2) *
-        exp (-(k * (y - xb) ^ 2))) = 0 := by simp
-    rw [hL] at h
-    rw [hY₁, hY]
-    exact h
+    simpa using hYlim (tendsto_const_nhds (x := 0)) (tendsto_b₁f β k hβk) tendsto_const_nhds
+      fun T hT => ⟨by norm_num, hb T hT, by norm_num⟩
   have hY₂lim : Tendsto Y₂ atTop (𝓝 (1 / (2 * k) * Z)) := by
     have hb : ∀ T : ℝ, 1 ≤ T → |a₂f β k T 0| ≤ 1 / (2 * k) + 4 ∧
         |c₂f β k T 0| ≤ 1 / (2 * k) + 4 := by
       intro T hT
       have hP := Pf_pos β k T 0
       have hP1 := Pf_le_one β k T 0
-      have hκ := κf_nonneg (β := β) (k := k) hβ hk (by linarith : (0 : ℝ) ≤ T)
       have hq : qf β k T 0 ≤ 1 := exp_le_one_iff.2 (by nlinarith)
       have hq0 := qf_pos β k T 0
       have h2k : 0 < 1 / (2 * k) := by positivity
+      rw [abs_of_nonneg (a₂f_nonneg hβ hk (by linarith)), abs_of_nonneg (c₂f_nonneg β k T 0)]
+      unfold a₂f c₂f
       constructor
-      · have h2P : 0 ≤ 2 * Pf β k T 0 - 1 := by
-          unfold κf at hκ
-          nlinarith
-        have ha0 : 0 ≤ a₂f β k T 0 := div_nonneg h2P (by positivity)
-        rw [abs_of_nonneg ha0]
-        unfold a₂f
-        have : (2 * Pf β k T 0 - 1) / (2 * k) ≤ 1 / (2 * k) :=
+      · have : (2 * Pf β k T 0 - 1) / (2 * k) ≤ 1 / (2 * k) :=
           div_le_div_of_nonneg_right (by linarith) (by positivity)
         linarith
-      · have hc0 : 0 ≤ c₂f β k T 0 := by
-          unfold c₂f
-          positivity
-        rw [abs_of_nonneg hc0]
-        unfold c₂f
-        have : Pf β k T 0 ^ 2 ≤ 1 := by nlinarith
+      · have : Pf β k T 0 ^ 2 ≤ 1 := by nlinarith
         nlinarith
-    have h := tendsto_pairing (xb := xb) hβ hk h₀i (a := fun T => a₂f β k T 0)
-      (b := fun _ => 0) (c := fun T => c₂f β k T 0) (tendsto_a₂f β k hβk) tendsto_const_nhds
-      (tendsto_c₂f β k hβk) (M := 1 / (2 * k) + 4)
-      (fun T hT => ⟨(hb T hT).1, by simp only [abs_zero]; positivity, (hb T hT).2⟩)
-    have hL : ∫ y, n₀ y * ((1 / (2 * k) + 0 * (y - xb) + 0 * (y - xb) ^ 2) *
-        exp (-(k * (y - xb) ^ 2))) = 1 / (2 * k) * Z := by
-      rw [hZdef, ← integral_const_mul]
-      congr 1
-      funext y
-      ring
-    rw [hL] at h
-    rw [hY₂, hY]
-    exact h
+    exact hYlim (tendsto_a₂f β k hβk) tendsto_const_nhds (tendsto_c₂f β k hβk)
+      fun T hT => ⟨(hb T hT).1, by simp only [abs_zero]; positivity, (hb T hT).2⟩
   have hr₁ : Tendsto (fun T => Y₁ T / Y₀ T) atTop (𝓝 0) := by
     have h := hY₁lim.div hY₀lim hZ.ne'
     rw [zero_div] at h
@@ -1728,17 +1625,10 @@ public theorem tendsto_of_isSolution {β γ η d C : ℝ} (hβ : 0 < β) (hγ : 
     have hET := hEpos T hT
     have hY0 := hY₀pos T hT
     have hexp := exp_pos (θf β k g T 0)
-    have hN0 : ∫ y, n y T = E₀ * (exp (θf β k g T 0) * Y₀ T) / E T :=
-      eq_div_of_mul_eq hET.ne' (by rw [mul_comm]; exact h0)
-    have hN1 : ∫ y, n y T * (y - xb) = E₀ * (exp (θf β k g T 0) * Y₁ T) / E T :=
-      eq_div_of_mul_eq hET.ne' (by rw [mul_comm]; exact h1)
-    have hN2 : ∫ y, n y T * (y - xb) ^ 2 = E₀ * (exp (θf β k g T 0) * Y₂ T) / E T :=
-      eq_div_of_mul_eq hET.ne' (by rw [mul_comm]; exact h2)
-    refine ⟨by rw [hN0]; positivity, ?_, ?_⟩
-    · rw [hN0, hN1]
-      field_simp
-    · rw [hN0, hN2]
-      field_simp
+    have hdiv : ∀ {M r : ℝ}, E T * M = r → M = r / E T := fun h =>
+      eq_div_of_mul_eq hET.ne' ((mul_comm _ _).trans h)
+    rw [hdiv h0, hdiv h1, hdiv h2]
+    exact ⟨by positivity, by field_simp, by field_simp⟩
   have hint1 : ∀ T, 0 < T → Integrable (fun y => n y T * (y - xb)) := by
     intro T hT
     refine Integrable.mono' ((hint T hT).abs.add (hm T hT).1.abs)
@@ -1835,9 +1725,7 @@ public theorem tendsto_of_isSolution {β γ η d C : ℝ} (hβ : 0 < β) (hγ : 
     mul_pos (mul_pos hE₀ (exp_pos _)) hZ
   have hEformula : ∀ T, 1 ≤ T → E T = E 1 + d * ∫ s in (1 : ℝ)..T, exp (lam * s) * H s := by
     intro T hT
-    have hsub : uIcc 1 T ⊆ Ioi 0 := fun x hx => by
-      rw [uIcc_of_le hT] at hx
-      exact lt_of_lt_of_le one_pos hx.1
+    have hsub : uIcc 1 T ⊆ Ioi 0 := ordConnected_Ioi.uIcc_subset one_pos (one_pos.trans_le hT)
     have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt (f := E)
       (f' := fun s => d * (∫ y, n y s) * E s) (fun s hs => hE s (hsub hs))
       (((continuousOn_const.mul hρc).mul hEc).mono hsub).intervalIntegrable
