@@ -130,6 +130,16 @@ private theorem grows (F : List (Face V)) (f : Face V) : net F ≤ net (f :: F) 
   exact ⟨hn, g, List.mem_cons_of_mem _ hg, e⟩
 
 omit [Fintype V] in
+/-- For all vertices `a x b i j` and every list `F` of faces, `i` and `j` are adjacent in the net
+of `(a, x, b) :: F` if and only if they are adjacent in the net of `F`, or they are distinct and
+each is one of `a`, `x`, `b`. -/
+private theorem netCons {a x b i j : V} {F : List (Face V)} :
+    (net ((a, x, b) :: F)).Adj i j ↔ (net F).Adj i j ∨
+      i ≠ j ∧ (i = a ∨ i = x ∨ i = b) ∧ (j = a ∨ j = x ∨ j = b) := by
+  simp only [net, corners, List.mem_cons, exists_eq_or_imp, mem_insert, mem_singleton]
+  exact and_or_left.trans or_comm
+
+omit [Fintype V] in
 private theorem rimMem {r : V} {s : Finset V} {l : List V} {F : List (Face V)}
     (h : Shell r s l F) : ∀ x ∈ l, x ∈ s := by
   induction h with
@@ -311,18 +321,13 @@ private theorem sweepStep [Finite V] {G : SimpleGraph V} {D : Drawing G} {s : Fi
     unfold tag
     split_ifs <;> grind
   obtain ⟨p, m, q, el, hp, hm, hq⟩ := splitBlock tag l ord
-  have low (e) (he : e ∈ p) : e.2 ≠ x ∧ z e < D.y x := by
-    have := hp e he
-    unfold tag at this
-    split_ifs at this <;> grind
-  have high (e) (he : e ∈ q) : e.2 ≠ x ∧ D.y x ≤ z e := by
-    have := hq e he
-    unfold tag at this
-    split_ifs at this <;> grind
-  have hit (e) (he : e ∈ m) : e.2 = x := by
-    have := hm e he
-    unfold tag at this
-    split_ifs at this <;> grind
+  have tagged (e : V × V) : (tag e < 1 → e.2 ≠ x ∧ z e < D.y x) ∧ (tag e = 1 → e.2 = x) ∧
+      (1 < tag e → e.2 ≠ x ∧ D.y x ≤ z e) := by
+    unfold tag
+    split_ifs <;> grind
+  have low (e) (he : e ∈ p) := (tagged e).1 (hp e he)
+  have high (e) (he : e ∈ q) := (tagged e).2.2 (hq e he)
+  have hit (e) (he : e ∈ m) := (tagged e).2.1 (hm e he)
   obtain ⟨w, hw, hw'⟩ := outgoing D x
   have nw (e : V × V) (he : e ∈ w) : e.1 = x ∧ D.x x < D.x e.2 ∧ G.Adj x e.2 :=
     (hw _ _).mp he
@@ -413,9 +418,8 @@ private theorem sweep {G : SimpleGraph V} [Nonempty V] (D : Drawing G) :
     · rw [hl]
       simpa using repeatRim [] [r] (Shell.start (r := r)) n
     · simp
-  obtain ⟨s, hs, hmax⟩ := exists_max_image (univ.filter ok) Finset.card
-    ⟨{r}, mem_filter.mpr ⟨mem_univ _, start⟩⟩
-  obtain ⟨hs', l, F, h, hf, edges⟩ := (mem_filter.mp hs).2
+  obtain ⟨s, ⟨hs', l, F, h, hf, edges⟩, hmax⟩ :=
+    (Set.toFinite {s | ok s}).exists_maximal ⟨{r}, start⟩
   by_cases he : s = univ
   · subst s
     have el : l = [] := by
@@ -424,24 +428,16 @@ private theorem sweep {G : SimpleGraph V} [Nonempty V] (D : Drawing G) :
       | cons e l => exact ((h.active e.1 e.2).mp List.mem_cons_self).2.1.elim (mem_univ _)
     subst l
     exact ⟨r, F, hf, fun _ _ hab ↦ edges _ (mem_univ _) _ (mem_univ _) hab⟩
-  have hn : (univ.filter fun a ↦ a ∉ s).Nonempty := by
-    by_contra! e
-    apply he
-    ext a
-    simp only [mem_univ, iff_true]
-    by_contra ha
-    exact (not_nonempty_iff_eq_empty.mpr e) ⟨a, mem_filter.mpr ⟨mem_univ _, ha⟩⟩
-  obtain ⟨x, hx, hm⟩ := exists_min_image _ D.x hn
-  have hx' := (mem_filter.mp hx).2
-  have hmin (b : V) (hb : b ∉ s) := hm b (mem_filter.mpr ⟨mem_univ _, hb⟩)
+  obtain ⟨x, hx, hm⟩ := exists_min_image sᶜ D.x
+    (nonempty_iff_ne_empty.mpr (compl_eq_empty_iff s |>.not.mpr he))
+  have hx' := mem_compl.mp hx
+  have hmin (b : V) (hb : b ∉ s) := hm b (mem_compl.mpr hb)
   obtain ⟨p, m, q, l', n, el, hmid, el', h'⟩ := sweepStep h x hx'
     (fun a ha ↦ hs' _ ha x hx') hmin
   rw [el] at hf
   obtain ⟨F', hf', hle, hedge⟩ := fan p m q hf hx' n
-  exfalso
-  apply (card_lt_card (ssubset_insert hx')).not_ge
-  apply hmax
-  refine mem_filter.mpr ⟨mem_univ _, ?_, l', F', h', by rw [el']; exact hf', ?_⟩
+  refine (hx' (hmax (y := insert x s) ⟨?_, l', F', h', by rw [el']; exact hf', ?_⟩
+    (subset_insert _ _) (mem_insert_self _ _))).elim
   · intro a ha b hb
     simp only [mem_insert, not_or] at ha hb
     rcases ha with rfl | ha
@@ -517,59 +513,29 @@ private theorem costSplit (k : V → V → ℕ) (r a b : V) (l u : List V) :
 private theorem costZero {r : V} {s : Finset V} {l : List V} {F : List (Face V)}
     (h : Shell r s l F) (k : V → V → ℕ) (hk : ∀ a, k a a = 0)
     (he : ∀ a b, (net F).Adj a b → k a b = 0) : walkCost k r l r = 0 := by
-  have localZero (a x b : V) (T : List (Face V))
-      (hg : ∀ i j, (net ((a, x, b) :: T)).Adj i j → k i j = 0) :
-      k a x = 0 ∧ k x b = 0 ∧ k a b = 0 := by
-    have hh (i j : V) (hi : i ∈ corners (a, x, b)) (hj : j ∈ corners (a, x, b)) : k i j = 0 := by
-      by_cases h' : i = j
-      · subst j; exact hk i
-      exact hg i j ⟨h', _, List.mem_cons_self, hi, hj⟩
-    exact ⟨hh a x (by simp [corners]) (by simp [corners]),
-      hh x b (by simp [corners]) (by simp [corners]),
-      hh a b (by simp [corners]) (by simp [corners])⟩
   induction h with
   | start => simp [walkCost, hk]
-  | @push s l u a b x T hs hx ih =>
-    obtain ⟨e, f, g⟩ := localZero a x b T he
-    have h' := ih fun i j h' ↦ he i j (grows _ _ h')
-    simpa only [costSplit, walkCost, e, f, g, zero_add] using h'
-  | @pop s l u a b x T hs ih =>
-    obtain ⟨e, f, g⟩ := localZero a x b T he
-    have h' := ih fun i j h' ↦ he i j (grows _ _ h')
-    simpa only [costSplit, walkCost, e, f, g, zero_add] using h'
+  | @push _ _ _ a b x _ _ _ ih | @pop _ _ _ a b x _ _ ih =>
+    simp only [netCons] at he
+    have e : k a x = 0 := by grind
+    have f : k x b = 0 := by grind
+    have g : k a b = 0 := by grind
+    simpa only [costSplit, walkCost, e, f, g, zero_add] using ih fun i j h ↦ he i j (.inl h)
   | copy _ ih => simpa only [costSplit, walkCost, hk, zero_add] using ih he
 
 private theorem edgeIn {r : V} {s : Finset V} {l : List V} {F : List (Face V)}
     (h : Shell r s l F) {a b : V} (he : (net F).Adj a b) : a ∈ s := by
-  classical
-  induction h with
+  induction h generalizing a b with
   | start => simp [net] at he
-  | @push s l u v w x T hs hx ih =>
-    obtain ⟨hn, f, hf, ha, hb⟩ := he
-    rcases List.mem_cons.mp hf with rfl|hf
-    · have := rimMem hs v (by simp)
-      have := rimMem hs w (by simp)
-      simp [corners] at ha
-      grind
-    exact mem_insert_of_mem (ih ⟨hn, f, hf, ha, hb⟩)
-  | @pop s l u v w x T hs ih =>
-    obtain ⟨hn, f, hf, ha, hb⟩ := he
-    rcases List.mem_cons.mp hf with rfl|hf
-    · apply rimMem hs
-      simp [corners] at ha
-      simp only [List.mem_append, List.mem_cons]; grind
-    exact ih ⟨hn, f, hf, ha, hb⟩
+  | push h _ ih => have := rimMem h; simp only [mem_insert]; grind [netCons]
+  | pop h ih => have := rimMem h; grind [netCons]
   | copy _ ih => exact ih he
 
 private theorem faceExtend {R : V → V → Prop}
     (hs : ∀ a b, R a b → R b a) {a x b : V} {F : List (Face V)}
     (hold : ∀ i j, (net F).Adj i j → R i j) (hax : R a x) (hxb : R x b) (hab : R a b) :
     ∀ i j, (net ((a, x, b) :: F)).Adj i j → R i j := by
-  rintro i j ⟨hne, f, hf, hi, hj⟩
-  rcases List.mem_cons.mp hf with rfl | hf
-  · simp [corners] at hi hj
-    grind
-  exact hold i j ⟨hne, f, hf, hi, hj⟩
+  grind [netCons]
 
 private def changeCost (c : V → Fin 4) (a b : V) := if c a = c b then 0 else 1
 
@@ -605,6 +571,10 @@ private theorem colorCharge {r : V} {s : Finset V} {l : List V} {F : List (Face 
     (h : Shell r s l F) (c : V → Fin 4) :
     ∃ g : V → V, (∀ a ∈ s, g a ∈ s) ∧ (∀ a b, (net F).Adj a b → c a = c b → g a = g b) ∧
       budget (s.image g).card (colorful F c) (walkCost (changeCost c) r l r) := by
+  have flat (g : V → V) {S : Finset V} {L : List V} {T : List (Face V)} (hs : Shell r S L T)
+      (he : ∀ a b, (net T).Adj a b → c a = c b → g a = g b) :
+      walkCost (mismatch c g) r L r = 0 :=
+    costZero hs _ (by simp [mismatch]) fun i j hij ↦ by simpa [mismatch] using he i j hij
   induction h with
   | start => exact ⟨id, by simp, by simp [net], by simp [budget, colorful, walkCost, changeCost]⟩
   | copy _ ih =>
@@ -615,8 +585,7 @@ private theorem colorCharge {r : V} {s : Finset V} {l : List V} {F : List (Face 
     obtain ⟨g, hg, he, hb⟩ := ih
     have ha := rimMem hs a (by simp)
     have hb' := rimMem hs b (by simp)
-    have hz := costZero hs (mismatch c g) (by simp [mismatch]) (by
-      intro i j hij; simpa [mismatch] using he i j hij)
+    have hz := flat g hs he
     rw [costSplit, walkCost] at hz
     have hab : c a = c b → g a = g b := by
       have hm : mismatch c g a b = 0 := by omega
@@ -654,8 +623,7 @@ private theorem colorCharge {r : V} {s : Finset V} {l : List V} {F : List (Face 
     obtain ⟨g, hg, he, hb⟩ := ih
     have ha := rimMem hs a (by simp)
     have hb' := rimMem hs b (by simp)
-    have hz := costZero hs (mismatch c g) (by simp [mismatch]) (by
-      intro i j hij; simpa [mismatch] using he i j hij)
+    have hz := flat g hs he
     rw [costSplit, walkCost, walkCost] at hz
     have hax : c a = c x → g a = g x := by
       have hm : mismatch c g a x = 0 := by omega
@@ -743,16 +711,9 @@ private theorem pairParity {r : V} {s : Finset V} {l : List V} {F : List (Face V
   induction h with
   | start => simp [walkCost, zero]
   | copy _ ih => simpa only [costSplit, walkCost, zero, zero_add] using ih
-  | @push s l u a b x F hs hx ih =>
-    rw [costSplit, walkCost] at ih
-    rw [List.countP_cons, costSplit, walkCost, walkCost]
-    simp only [corners, image_insert, image_singleton] at ih ⊢
-    have := pairLocal i j (c a) (c x) (c b) hij
-    omega
-  | @pop s l u a b x F hs ih =>
-    rw [costSplit, walkCost, walkCost] at ih
-    rw [List.countP_cons, costSplit, walkCost]
-    simp only [corners, image_insert, image_singleton] at ih ⊢
+  | @push _ _ _ a b x _ _ _ ih | @pop _ _ _ a b x _ _ ih =>
+    simp only [List.countP_cons, costSplit, walkCost, corners, image_insert,
+      image_singleton] at ih ⊢
     have := pairLocal i j (c a) (c x) (c b) hij
     omega
 
@@ -943,13 +904,6 @@ private theorem linked.add (ha : linked H A) {x y : V} (hy : y ∈ A) (he : H.Ad
     linked H (insert x A) := by
   simpa using (oneLinked x).union ha ⟨x, mem_singleton_self _, y, hy, .inr he.symm⟩
 
-private theorem connectedInduction (h : H.Connected) (p : V → Prop) {x : V} (hx : p x)
-    (step : ∀ a b, H.Adj a b → p a → p b) (y : V) : p y := by
-  obtain ⟨w⟩ := h x y
-  induction w with
-  | nil => exact hx
-  | cons ha _ ih => exact ih (step _ _ ha hx)
-
 private theorem model.unique {ι : Type} {A : ι → Finset V} (h : model H A)
     {x : V} {i j : ι} (hx : x ∈ A i) (hy : x ∈ A j) : i = j := by
   by_contra hn
@@ -962,19 +916,17 @@ private theorem extendModel [Finite V] {ι : Type} [Finite ι] [Nonempty ι] {H 
     (h : H.Connected) {A : ι → Finset V} (ha : model H A) :
     ∃ B, model H B ∧ (∀ i, A i ⊆ B i) ∧ ∀ v, ∃ i, v ∈ B i := by
   classical
-  let _ := Fintype.ofFinite V
-  let _ := Fintype.ofFinite ι
   let ok (B : ι → Finset V) := model H B ∧ ∀ i, A i ⊆ B i
-  let cover (B : ι → Finset V) := univ.biUnion B
-  obtain ⟨B, hb, hmax⟩ := exists_max_image (univ.filter ok) (fun B ↦ (cover B).card)
-    ⟨A, mem_filter.mpr ⟨mem_univ _, ha, fun _ ↦ Subset.rfl⟩⟩
-  obtain ⟨hm, hsub⟩ := (mem_filter.mp hb).2
-  refine ⟨B, hm, hsub, ?_⟩
+  obtain ⟨B, ⟨hm, hsub⟩, hmax⟩ :=
+    (Set.toFinite {B | ok B}).exists_maximal ⟨A, ha, fun _ ↦ Subset.rfl⟩
+  refine ⟨B, hm, hsub, fun v ↦ ?_⟩
+  by_contra hv
   let i₀ := Classical.arbitrary ι
   obtain ⟨x, hx⟩ := (hm.1 i₀).1
-  apply connectedInduction h (fun v ↦ ∃ i, v ∈ B i) (x := x) ⟨i₀, hx⟩
-  rintro a b he ⟨i, hi⟩
-  by_contra! hn
+  obtain ⟨w⟩ := h x v
+  obtain ⟨⟨⟨a, b⟩, he⟩, _, ⟨i, hi⟩, hb⟩ :=
+    w.exists_boundary_dart {v | ∃ i, v ∈ B i} ⟨i₀, hx⟩ hv
+  have hn (j : ι) : b ∉ B j := fun e ↦ hb ⟨j, e⟩
   let D (j : ι) := if j = i then insert b (B j) else B j
   have inc (j : ι) : B j ⊆ D j := by unfold D; split <;> simp
   have hd : ok D := by
@@ -989,16 +941,7 @@ private theorem extendModel [Finite V] {ι : Type} [Finite ι] [Nonempty ι] {H 
     simp only [disjoint_left, D] at this ⊢
     intro v hv hv'
     split_ifs at hv hv' <;> grind
-  have hlt : cover B ⊂ cover D := by
-    constructor
-    · intro y hy
-      obtain ⟨j, hj, e⟩ := mem_biUnion.mp hy
-      exact mem_biUnion.mpr ⟨j, hj, inc _ e⟩
-    intro e
-    have hbd : b ∈ cover D := mem_biUnion.mpr ⟨i, mem_univ _, by simp [D]⟩
-    obtain ⟨j, _, hj⟩ := mem_biUnion.mp (e hbd)
-    exact hn j hj
-  exact (card_lt_card hlt).not_ge (hmax D (mem_filter.mpr ⟨mem_univ _, hd⟩))
+  exact hn i (hmax hd inc i (by simp [D]))
 
 private theorem coarsen {ι : Type} {H : SimpleGraph V} {A : ι → Finset V}
     (h : model H A) {c : V → ι} (hc : ∀ v, v ∈ A (c v))
@@ -1443,29 +1386,25 @@ private theorem decompose {r : V} {F : List (Face V)} (h : Shell r univ [r, r] F
     · intro C _ _ A ha B hb hn
       exact (hn ((mem_singleton.mp (mem_filter.mp ha).1).trans
         (mem_singleton.mp (mem_filter.mp hb).1).symm)).elim
-  obtain ⟨P, hp, hmax⟩ := exists_max_image (univ.filter ok) Finset.card
-    ⟨{{r}}, mem_filter.mpr ⟨mem_univ _, start⟩⟩
-  obtain ⟨hr, o, hp⟩ := (mem_filter.mp hp).2
+  obtain ⟨P, ⟨hr, o, hp⟩, hmax⟩ := (Set.toFinite {P | ok P}).exists_maximal ⟨{{r}}, start⟩
   refine ⟨P, o, hp, ?_⟩
   intro x
   by_contra! hn
   let free (D : Finset V) := linked (net F) D ∧ outside P D
   have init : free {x} := ⟨oneLinked _, fun B hb ↦ by simpa using hn B hb⟩
-  obtain ⟨C, hc, hbig⟩ := exists_max_image (univ.filter free) Finset.card
-    ⟨{x}, mem_filter.mpr ⟨mem_univ _, init⟩⟩
-  obtain ⟨hc, ho⟩ := (mem_filter.mp hc).2
+  obtain ⟨C, ⟨hc, ho⟩, hbig⟩ := (Set.toFinite {D | free D}).exists_maximal ⟨{x}, init⟩
   have hm (v : V) (hv : v ∉ C) (he : ∃ y ∈ C, (net F).Adj v y) : ∃ A ∈ P, v ∈ A := by
     obtain ⟨y, hy, hyv⟩ := he
     by_contra! hnv
     have e : free (insert v C) := by
       refine ⟨hc.add hy hyv.symm, fun A ha ↦ ?_⟩
       exact disjoint_insert_left.mpr ⟨hnv A ha, ho A ha⟩
-    exact (card_lt_card (ssubset_insert hv)).not_ge (hbig _ (mem_filter.mpr ⟨mem_univ _, e⟩))
+    exact hv (hbig e (subset_insert _ _) (mem_insert_self _ _))
   obtain ⟨Z, hz, hZ, ht, hh⟩ := tripod h hp hr C hc ho hm
   obtain ⟨nz, a, ha⟩ := insertPiece hp hc ho hm (boundarySize h hp hc ho) hz hZ ht hh
   obtain ⟨B, hb, hbr⟩ := hr
   have e : ok (insert Z P) := ⟨⟨B, mem_insert_of_mem hb, hbr⟩, a, ha⟩
-  exact (card_lt_card (ssubset_insert nz)).not_ge (hmax _ (mem_filter.mpr ⟨mem_univ _, e⟩))
+  exact nz (hmax e (subset_insert _ _) (mem_insert_self _ _))
 
 /-! ### Orders without reversals
 
@@ -1576,19 +1515,16 @@ private theorem stratify {H : SimpleGraph V} {k : ℕ} {o : V → ℕ} (h : narr
         have hz' := (bound y z hzy).1
         exact ⟨fun e ↦ ((ih y (before x y hy)).2.2 z hzy).1 (ez.trans e.symm) |>.symm,
           fun hlt ↦ (by omega)⟩
-  refine ⟨d, S, ⟨?_, ?_, ?_, fun x ↦ (shadow x).1, fun x ↦ (shadow x).2.1⟩, h.1, ?_⟩
-  · intro x y hxy
-    rcases lt_or_gt_of_ne (h.1.ne hxy.ne) with hlt|hlt
-    · exact (bound y x ((pm y x).mpr ⟨hxy, hlt⟩)).1.trans (Nat.le_succ _)
-    · exact (bound x y ((pm x y).mpr ⟨hxy.symm, hlt⟩)).2
-  · intro x y hxy e
-    rcases lt_or_gt_of_ne (h.1.ne hxy.ne) with hlt|hlt
-    · exact ((shadow y).2.2 x ((pm y x).mpr ⟨hxy, hlt⟩)).1 e
-    · exact (((shadow x).2.2 y ((pm x y).mpr ⟨hxy.symm, hlt⟩)).1 e.symm).symm
-  · intro x y hxy hdxy
-    rcases lt_or_gt_of_ne (h.1.ne hxy.ne) with hlt|hlt
-    · exact ((shadow y).2.2 x ((pm y x).mpr ⟨hxy, hlt⟩)).2 hdxy
-    · exact (hdxy.not_ge (bound x y ((pm x y).mpr ⟨hxy.symm, hlt⟩)).1).elim
+  have edge {x y : V} (hxy : H.Adj x y) :
+      d x ≤ d y + 1 ∧ (d x = d y → S x = S y) ∧ (d x < d y → x ∈ S y) := by
+    rcases lt_or_gt_of_ne (h.1.ne hxy.ne) with hlt | hlt
+    · have hp := (pm y x).mpr ⟨hxy, hlt⟩
+      exact ⟨(bound y x hp).1.trans (Nat.le_succ _), (shadow y).2.2 x hp⟩
+    · have hp := (pm x y).mpr ⟨hxy.symm, hlt⟩
+      exact ⟨(bound x y hp).2, fun e ↦ (((shadow x).2.2 y hp).1 e.symm).symm,
+        fun e ↦ (e.not_ge (bound x y hp).1).elim⟩
+  refine ⟨d, S, ⟨fun _ _ e ↦ (edge e).1, fun _ _ e ↦ (edge e).2.1, fun _ _ e ↦ (edge e).2.2,
+    fun x ↦ (shadow x).1, fun x ↦ (shadow x).2.1⟩, h.1, ?_⟩
   · intro x
     have eq : (univ.filter fun y ↦ (layers H d).Adj y x ∧ o y < o x) = Q x := by
       ext y
@@ -1674,11 +1610,10 @@ private theorem shadowOrder {ι : Type} {H : SimpleGraph V} {d : V → ℕ} {S :
     exact by_contra fun hn ↦ L.proper (clique w a ha b hb hn) hab
   have eq (w : V) : ∃ f : ι → ℕ, (∀ a ∈ S w, f (c a) = r a) ∧
       ∑ i ∈ (S w).image c, f i = ∑ a ∈ S w, r a := by
-    let f (i : ι) := if hi : ∃ a ∈ S w, c a = i then r hi.choose else 0
-    have hf (a : V) (ha : a ∈ S w) : f (c a) = r a := by
-      have he' : ∃ b ∈ S w, c b = c a := ⟨a, ha, rfl⟩
-      unfold f
-      rw [dite_eq_left he', inj w he'.choose_spec.1 ha he'.choose_spec.2]
+    have : Nonempty V := ⟨x⟩
+    let f (i : ι) := r (Function.invFunOn c ↑(S w) i)
+    have hf (a : V) (ha : a ∈ S w) : f (c a) = r a :=
+      congrArg r ((inj w).leftInvOn_invFunOn ha)
     exact ⟨f, hf, (sum_image (f := f) (inj w)).trans (sum_congr rfl hf)⟩
   obtain ⟨f, hf, ef⟩ := eq y
   obtain ⟨g, hg, eg⟩ := eq v
@@ -1912,24 +1847,21 @@ private theorem liftIndependent {t : ℕ} (a : Fin 4 → Fin t) (j : Fin 4 → �
     change _ = ((M i k : ℤ) : ℝ)
     fin_cases k <;> simp [M, b]
   rw [hreal]
-  by_contra h
-  have hz := Matrix.det_eq_zero_of_not_linearIndependent_rows h
-  rw [← RingHom.map_det] at hz
-  exact (Int.cast_ne_zero.mpr hdet : (M.det : ℝ) ≠ 0) hz
+  apply Matrix.linearIndependent_rows_of_det_ne_zero
+  rw [← RingHom.map_det]
+  exact Int.cast_ne_zero.mpr hdet
 
 private def chord (p q : Fin 3 → ℝ) (s : ℝ) := (1 - s) • p + s • q
 
-private theorem onChord {p q z : Fin 3 → ℝ} (h : z ∈ segment ℝ p q) :
-    ∃ s : ℝ, 0 ≤ s ∧ s ≤ 1 ∧ chord p q s = z := by
-  rw [segment_eq_image_lineMap] at h
-  obtain ⟨s, ⟨h₀, h₁⟩, rfl⟩ := h
-  exact ⟨s, h₀, h₁, (AffineMap.lineMap_apply_module p q s).symm⟩
-
-private theorem chordEnds {p q z : Fin 3 → ℝ} {s : ℝ} (hs : 0 ≤ s) (hs' : s ≤ 1)
-    (h : chord p q s = z) (hn : z ∉ ({p, q} : Set (Fin 3 → ℝ))) : 0 < s ∧ s < 1 := by
-  subst z
-  exact ⟨hs.lt_of_ne (by rintro rfl; simp [chord] at hn),
-    hs'.lt_of_ne (by rintro rfl; simp [chord] at hn)⟩
+/-- If `z` lies on the segment from `p` to `q` and is neither `p` nor `q`, then
+`z = (1 - s) • p + s • q` for some real `s` with `0 < s < 1`. -/
+private theorem onChord {p q z : Fin 3 → ℝ} (h : z ∈ segment ℝ p q)
+    (hn : z ∉ ({p, q} : Set (Fin 3 → ℝ))) : ∃ s : ℝ, 0 < s ∧ s < 1 ∧ chord p q s = z := by
+  have ho := mem_openSegment_of_ne_left_right (fun e ↦ hn (.inl e.symm))
+    (fun e ↦ hn (.inr e.symm)) h
+  rw [openSegment_eq_image] at ho
+  obtain ⟨s, hs, he⟩ := ho
+  exact ⟨s, hs.1, hs.2, he⟩
 
 private def pos {t : ℕ} (c : V → Fin t) (j : V → ℕ) (x : V) := toReal (point c j x)
 
@@ -1946,8 +1878,7 @@ private theorem parabola {t : ℕ} {c : V → Fin t} {j : V → ℕ} {x y w : V}
     (hxy : c x ≠ c y) (h : pos c j w ∈ segment ℝ (pos c j x) (pos c j y)) :
     pos c j w ∈ ({pos c j x, pos c j y} : Set (Fin 3 → ℝ)) := by
   by_contra hn
-  obtain ⟨s, hs, hs', he⟩ := onChord h
-  obtain ⟨hs₀, hs₁⟩ := chordEnds hs hs' he hn
+  obtain ⟨s, hs₀, hs₁, he⟩ := onChord h hn
   have hx := congrFun he 0
   have hy := congrFun he 1
   simp only [chord, coord, Matrix.smul_cons, smul_eq_mul, Matrix.smul_empty, Fin.isValue,
@@ -2015,17 +1946,15 @@ private theorem throughCommon {G : SimpleGraph V} {t : ℕ} {c : V → Fin t} {j
   have hsum : (1 - s) * (j x : ℝ) + s * j y = (1 - s) * (j u : ℝ) + s * j v := by
     apply mul_left_cancel₀ P.ne'
     linarith only [hz]
+  have apart {a b p q : ℕ} (h : a < b) (h' : p ≤ q) :
+      (1 - s) * (a : ℝ) + s * p < (1 - s) * (b : ℝ) + s * q :=
+    add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left (by exact_mod_cast h) (sub_pos.mpr hs'))
+      (mul_le_mul_of_nonneg_left (by exact_mod_cast h') hs.le)
   have hje : j x = j u := by
-    rcases lt_trichotomy (j x) (j u) with h|h|h
-    · have h' := L.monotone hxy huv hxu hyv h
-      exact False.elim ((ne_of_lt (add_lt_add_of_lt_of_le
-        (mul_lt_mul_of_pos_left (by exact_mod_cast h) (sub_pos.mpr hs'))
-        (mul_le_mul_of_nonneg_left (by exact_mod_cast h') hs.le))) hsum)
+    rcases lt_trichotomy (j x) (j u) with h | h | h
+    · exact ((apart h (L.monotone hxy huv hxu hyv h)).ne hsum).elim
     · exact h
-    · have h' := L.monotone huv hxy hxu.symm hyv.symm h
-      exact False.elim ((ne_of_lt (add_lt_add_of_lt_of_le
-        (mul_lt_mul_of_pos_left (by exact_mod_cast h) (sub_pos.mpr hs'))
-        (mul_le_mul_of_nonneg_left (by exact_mod_cast h') hs.le))) hsum.symm)
+    · exact ((apart h (L.monotone huv hxy hxu.symm hyv.symm h)).ne' hsum).elim
   rw [hje] at hsum
   have hje' : (j y : ℝ) = j v := mul_left_cancel₀ hs.ne' (add_left_cancel hsum)
   exact ⟨L.inj hje, L.inj (by exact_mod_cast hje')⟩
@@ -2077,10 +2006,8 @@ private theorem drawing {G : SimpleGraph V} {t : ℕ} {c : V → Fin t} {j : V �
   · exact ⟨h₁, pass x y u v huv hz.2 h₁⟩
   by_cases h₂ : z ∈ ({pos c j u, pos c j v} : Set (Fin 3 → ℝ))
   · exact ⟨pass u v x y hxy hz.1 h₂, h₂⟩
-  obtain ⟨s, hs, hs', he⟩ := onChord hz.1
-  obtain ⟨r, hr, hr', hf⟩ := onChord hz.2
-  obtain ⟨hs₀, hs₁⟩ := chordEnds hs hs' he h₁
-  obtain ⟨hr₀, hr₁⟩ := chordEnds hr hr' hf h₂
+  obtain ⟨s, hs₀, hs₁, he⟩ := onChord hz.1 h₁
+  obtain ⟨r, hr₀, hr₁, hf⟩ := onChord hz.2 h₂
   exact (hne (chordMeeting L hxy huv hs₀ hs₁ hr₀ hr₁ (he.trans hf.symm))).elim
 
 end
