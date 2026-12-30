@@ -13,6 +13,7 @@ module
 
 public import MathlibExt.Algebra.Homology.HomologicalComplex.SplitHomology
 public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
+import MathlibExt.CategoryTheory.Preadditive.GeneralizedInversePreservation
 
 /-!
 # Additive functors and the represented homology of split complexes
@@ -38,77 +39,6 @@ universe u v w uD vD
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   {D : Type uD} [Category.{vD} D] [Preadditive D]
 
-private def mapKernelForkOfGeneralizedInverse {X Y : C} {f : X ⟶ Y}
-    (c : KernelFork f) (hc : IsLimit c)
-    (s : Y ⟶ X) (hs : f ≫ s ≫ f = f)
-    (F : C ⥤ D) [F.Additive] : IsLimit (c.map F) := by
-  let p := 𝟙 X - f ≫ s
-  have hp : p ≫ f = 0 := by
-    simp only [p, Preadditive.sub_comp, Category.id_comp, Category.assoc, hs, sub_self]
-  let r := hc.lift (KernelFork.ofι p hp)
-  have hr : r ≫ c.ι = p := hc.fac _ WalkingParallelPair.zero
-  have hir : c.ι ≫ r = 𝟙 c.pt := by
-    apply Fork.IsLimit.hom_ext hc
-    rw [Category.assoc, hr, Category.id_comp]
-    simp only [p, Preadditive.comp_sub, Category.comp_id, ← Category.assoc,
-      c.condition, zero_comp, sub_zero]
-  exact KernelFork.IsLimit.ofι (F.map c.ι) (c.map_condition F)
-    (fun {_} k _ => k ≫ F.map r)
-    (fun {_} k hk => by
-      calc
-        _ = k ≫ F.map p := by rw [Category.assoc, ← F.map_comp, hr]
-        _ = k := by
-          simp only [p, F.map_sub, F.map_id, F.map_comp, Preadditive.comp_sub,
-            Category.comp_id, ← Category.assoc, hk, zero_comp, sub_zero])
-    (fun {_} k _ m hm => by
-      calc
-        m = (m ≫ F.map c.ι) ≫ F.map r := by
-          rw [Category.assoc, ← F.map_comp, hir, F.map_id, Category.comp_id]
-        _ = k ≫ F.map r := by rw [hm])
-
-private def mapCokernelCoforkOfGeneralizedInverse {X Y : C} {f : X ⟶ Y}
-    (c : CokernelCofork f) (hc : IsColimit c)
-    (s : Y ⟶ X) (hs : f ≫ s ≫ f = f)
-    (F : C ⥤ D) [F.Additive] : IsColimit (c.map F) := by
-  let p := 𝟙 Y - s ≫ f
-  have hp : f ≫ p = 0 := by
-    simp only [p, Preadditive.comp_sub, Category.comp_id, hs, sub_self]
-  let r := hc.desc (CokernelCofork.ofπ p hp)
-  have hr : c.π ≫ r = p := hc.fac _ WalkingParallelPair.one
-  have hir : r ≫ c.π = 𝟙 c.pt := by
-    apply Cofork.IsColimit.hom_ext hc
-    rw [← Category.assoc, hr, Category.comp_id]
-    simp only [p, Preadditive.sub_comp, Category.id_comp, Category.assoc,
-      c.condition, comp_zero, sub_zero]
-  exact CokernelCofork.IsColimit.ofπ (F.map c.π) (c.map_condition F)
-    (fun {_} k _ => F.map r ≫ k)
-    (fun {_} k hk => by
-      calc
-        _ = F.map p ≫ k := by rw [← Category.assoc, ← F.map_comp, hr]
-        _ = k := by
-          simp only [p, F.map_sub, F.map_id, F.map_comp, Preadditive.sub_comp,
-            Category.id_comp, Category.assoc, hk, comp_zero, sub_zero])
-    (fun {_} k _ m hm => by
-      calc
-        m = F.map r ≫ (F.map c.π ≫ m) := by
-          rw [← Category.assoc, ← F.map_comp, hir, F.map_id, Category.id_comp]
-        _ = F.map r ≫ k := by rw [hm])
-
-private theorem preservesKernelOfGeneralizedInverse {X Y : C} {f : X ⟶ Y}
-    (c : KernelFork f) (hc : IsLimit c)
-    (s : Y ⟶ X) (hs : f ≫ s ≫ f = f)
-    (F : C ⥤ D) [F.Additive] : PreservesLimit (parallelPair f 0) F :=
-  preservesLimit_of_preserves_limit_cone hc
-    ((c.isLimitMapConeEquiv F).symm (mapKernelForkOfGeneralizedInverse c hc s hs F))
-
-private theorem preservesCokernelOfGeneralizedInverse {X Y : C} {f : X ⟶ Y}
-    (c : CokernelCofork f) (hc : IsColimit c)
-    (s : Y ⟶ X) (hs : f ≫ s ≫ f = f)
-    (F : C ⥤ D) [F.Additive] : PreservesColimit (parallelPair f 0) F :=
-  preservesColimit_of_preserves_colimit_cocone hc
-    ((c.isColimitMapCoconeEquiv F).symm
-      (mapCokernelCoforkOfGeneralizedInverse c hc s hs F))
-
 variable {ι : Type w} {c : ComplexShape ι} {K L : HomologicalComplex C c}
 
 /-- An additive functor preserves every represented left homology data of
@@ -129,10 +59,8 @@ theorem Splitting.preservesLeftHomologyOf
       _ = (K.sc i).f := by rw [h.f'_i, hf]
       _ = h.f' ≫ h.i := h.f'_i.symm
   exact {
-    g := preservesKernelOfGeneralizedInverse (KernelFork.ofι h.i h.wi) h.hi
-      (s.hom (c.next i) i) hg F
-    f' := preservesCokernelOfGeneralizedInverse (CokernelCofork.ofπ h.π h.wπ) h.hπ
-      (h.i ≫ s.hom i (c.prev i)) hf' F }
+    g := F.preservesKernel_of_generalizedInverse (K.sc i).g (s.hom (c.next i) i) hg
+    f' := F.preservesCokernel_of_generalizedInverse h.f' (h.i ≫ s.hom i (c.prev i)) hf' }
 
 /-- An additive functor preserves every represented right homology data of
 a split complex at the indicated degree. -/
@@ -152,10 +80,8 @@ theorem Splitting.preservesRightHomologyOf
       _ = (K.sc i).g := by rw [h.p_g', hg]
       _ = h.p ≫ h.g' := h.p_g'.symm
   exact {
-    f := preservesCokernelOfGeneralizedInverse (CokernelCofork.ofπ h.p h.wp) h.hp
-      (s.hom i (c.prev i)) hf F
-    g' := preservesKernelOfGeneralizedInverse (KernelFork.ofι h.ι h.wι) h.hι
-      (s.hom (c.next i) i ≫ h.p) hg' F }
+    f := F.preservesCokernel_of_generalizedInverse (K.sc i).f (s.hom i (c.prev i)) hf
+    g' := F.preservesKernel_of_generalizedInverse h.g' (s.hom (c.next i) i ≫ h.p) hg' }
 
 /-- An additive functor maps the represented homology data of a split source
 complex with homology in the chosen degree to genuine target homology data. -/
