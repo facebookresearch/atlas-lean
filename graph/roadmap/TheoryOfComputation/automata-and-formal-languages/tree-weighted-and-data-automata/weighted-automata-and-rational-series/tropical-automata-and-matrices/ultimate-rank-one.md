@@ -36,16 +36,19 @@ The published MFCS 2017 version states undecidability already for two matrices
 
 - [Semirings for weighted automata](../part-01/semirings-for-weighted-automata.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Directed cycle of a digraph](../../../../../GraphTheory/directed-graphs/erd-s-p-sa-property-for-directed-cycles/is-directed-cycle.md): positive lengths, including loops.
+- [Strongly connected vertex set](../../../../../GraphTheory/directed-graphs/tournaments/highly-connected-tournaments/is-strongly-connected-on.md): components are maximal such nonempty sets.
 
 ## Proof depends on
 
 - [Nonnegativity of the lower joint spectral radius of tropical matrices is undecidable](lower-joint-spectral-radius-threshold.md)
+- [Duplicating blocks for ultimate rank one](duplicating-blocks-for-ultimate-rank-one.md)
+- [Decidability transfers along mapping reductions](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../../computability/decidable-and-recognizable-predicates/not.md)
 
 ## Expansion
 
-For $S = \{-\infty,-1,0,1\}$, the missing prerequisite is an effective reduction from
-$\mathrm{JSR}_3(S)$ to $\mathrm{UR}_3(S)$, including the correspondence between the two
-answers and the guarantee that the output still consists of three matrices over $S$.
+Check the threshold conventions against Theorems 3 and 4 in §4. A decider for ultimate rank one on the three enlarged matrices would decide nonnegativity by reversing its Boolean answer. The added loop prevents ultimate rank zero even if an input product has no cycle.
 
 ## Sources
 
