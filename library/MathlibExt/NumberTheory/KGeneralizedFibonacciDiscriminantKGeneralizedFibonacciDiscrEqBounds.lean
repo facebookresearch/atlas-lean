@@ -271,6 +271,29 @@ private lemma log_interval {x e : ℝ} (hx : 0 ≤ x) (he : x ≤ e) (he' : e �
   nlinarith only [hx, he, he', mul_nonneg (sub_nonneg.mpr (hx.trans he))
     (show 0 ≤ 1 - 2 * x by linarith)]
 
+/-- For natural numbers `k` and `m` with `100 < k` and `k < 2 ^ m`, the main term
+`(k * log k - 2 * log (k - 1)) / log 2` of the index bounds is at least `4 * (k - 2)` and less
+than `m * k`. -/
+private lemma log_quotient_bounds {k m : ℕ} (hk : 100 < k) (hm : k < 2 ^ m) :
+    4 * ((k : ℝ) - 2) ≤ ((k : ℝ) * Real.log k - 2 * Real.log ((k : ℝ) - 1)) / Real.log 2 ∧
+      ((k : ℝ) * Real.log k - 2 * Real.log ((k : ℝ) - 1)) / Real.log 2 < (m : ℝ) * k := by
+  have hkR : (100 : ℝ) < k := by exact_mod_cast hk
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlow : ((4 : ℕ) : ℝ) * Real.log 2 ≤ Real.log k := by
+    rw [← Real.log_pow]
+    exact Real.log_le_log (by norm_num) (by norm_num; omega)
+  have hup : Real.log k < (m : ℝ) * Real.log 2 := by
+    rw [← Real.log_pow]
+    exact Real.log_lt_log (by linarith) (by exact_mod_cast hm)
+  have hmon := Real.log_le_log (by linarith : 0 < (k : ℝ) - 1) (by linarith : (k : ℝ) - 1 ≤ k)
+  rw [le_div_iff₀ hlog2, div_lt_iff₀ hlog2]
+  constructor
+  · have h := mul_le_mul_of_nonneg_left hlow (by linarith : 0 ≤ (k : ℝ) - 2)
+    push_cast at h
+    linarith only [h, hmon]
+  · have h := mul_lt_mul_of_pos_left hup (by linarith : 0 < (k : ℝ))
+    linarith only [h, Real.log_nonneg (by linarith : 1 ≤ (k : ℝ) - 1)]
+
 -- Both sides of the equation are within a small relative error of their leading terms.
 private lemma log_solution (k : ℕ) (hk : 100 < k)
     (F : ℤ → ℤ) (hFzero : ∀ t : ℤ, 2 - (k : ℤ) ≤ t → t < 1 → F t = 0) (hFone : F 1 = 1)
@@ -283,30 +306,12 @@ private lemma log_solution (k : ℕ) (hk : 100 < k)
   have hkpos : 0 < (k : ℝ) := by positivity
   have hk₁ : 1 < (k : ℝ) - 1 := by linarith
   have hl := kGeneralizedFibonacci_discr_eq_index_bounds k hk F hFzero hFone hFrec n h7
-  have hlog2 : (1 / 2 : ℝ) ≤ Real.log 2 := by
-    have h := Real.one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 2)
-    norm_num at h
-    exact h
-  have hlog2pos : 0 < Real.log 2 := by linarith
-  have hnum : 0 ≤ (k : ℝ) * Real.log k - 2 * Real.log ((k : ℝ) - 1) := by
-    have hmon := Real.log_le_log (by linarith : 0 < (k : ℝ) - 1)
-      (by linarith : (k : ℝ) - 1 ≤ k)
-    have hmul := mul_le_mul_of_nonneg_right (by linarith : (2 : ℝ) ≤ k)
-      (Real.log_nonneg (by linarith : (1 : ℝ) ≤ k))
-    linarith only [hmon, hmul]
+  have hQ := log_quotient_bounds hk (Nat.lt_two_pow_self (n := k))
   have hn : 2 ≤ n := by
-    have hn' : (2 : ℝ) < n := by
-      linarith only [hl.1, hkR, div_nonneg hnum hlog2pos.le]
+    have hn' : (2 : ℝ) < n := by linarith only [hl.1, hkR, hQ.1]
     exact_mod_cast hn'.le
   have hnupper : (n : ℝ) < 3 * (k : ℝ) ^ 2 := by
-    have hb : ((k : ℝ) * Real.log k - 2 * Real.log ((k : ℝ) - 1)) / Real.log 2 ≤
-        2 * (k : ℝ) * (k : ℝ) := by
-      apply (div_le_iff₀ hlog2pos).2
-      have hlog := Real.log_le_sub_one_of_pos hkpos
-      have hmul := mul_le_mul_of_nonneg_left hlog hkpos.le
-      have hmul' := mul_le_mul_of_nonneg_left hlog2 (by positivity : 0 ≤ 2 * (k : ℝ) * k)
-      nlinarith only [hmul, hmul', hkpos, Real.log_nonneg hk₁.le]
-    nlinarith only [hb, hl.2, hkR, mul_nonneg (show (0 : ℝ) ≤ (k : ℝ) - 100 by linarith) hkpos.le]
+    nlinarith only [hQ.2, hl.2, hkR]
   let m := n - 2
   have hm : ((m : ℕ) : ℤ) + 2 = n := by dsimp [m]; omega
   have hmR : (m : ℝ) = (n : ℝ) - 2 := by
@@ -393,35 +398,14 @@ private lemma solution_near_block (k : ℕ) (hk : 100 < k)
       |s| ≤ ((Nat.log 2 k : ℤ) + 4) * ((Nat.log 2 k : ℤ) + 1) ∧
       (k = 2 ^ a → 1 ≤ s) := by
   let L := Nat.log 2 k
-  have hk₁ : 1 < (k : ℝ) - 1 := by exact_mod_cast (show (1 : ℤ) < (k : ℤ) - 1 by omega)
   have hkR : (100 : ℝ) < k := by exact_mod_cast hk
   have hL : 6 ≤ L := (Nat.le_log_iff_pow_le (by decide) (by omega)).2 (by norm_num; omega)
   have hLpow : k < 2 ^ (L + 1) := Nat.lt_pow_succ_log_self (by decide) k
-  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hlogUp : Real.log k < ((L : ℝ) + 1) * Real.log 2 := by
-    have h := Real.log_lt_log (by positivity : 0 < (k : ℝ))
-      (show (k : ℝ) < (2 : ℝ) ^ (L + 1) by exact_mod_cast hLpow)
-    rwa [Real.log_pow, Nat.cast_add, Nat.cast_one] at h
-  have hlogDown : 4 * Real.log 2 ≤ Real.log k := by
-    have h := Real.log_le_log (by positivity : 0 < (2 : ℝ) ^ (4 : ℕ))
-      (show (2 : ℝ) ^ (4 : ℕ) ≤ (k : ℝ) by norm_num; linarith)
-    rw [Real.log_pow] at h
-    exact_mod_cast h
   have hb := kGeneralizedFibonacci_discr_eq_index_bounds k hk F hFzero hFone hFrec n h7
-  have hdivUp := (div_lt_iff₀ hlog2).2 (show
-      (k : ℝ) * Real.log k - 2 * Real.log ((k : ℝ) - 1) <
-        (k * (L + 1) : ℝ) * Real.log 2 by
-    have h := mul_lt_mul_of_pos_left hlogUp (by positivity : 0 < (k : ℝ))
-    linarith only [h, Real.log_nonneg hk₁.le])
-  have hdivDown := (le_div_iff₀ hlog2).2 (show
-      (4 * ((k : ℝ) - 2)) * Real.log 2 ≤ (k : ℝ) * Real.log k -
-        2 * Real.log ((k : ℝ) - 1) by
-    have hm := mul_le_mul_of_nonneg_left hlogDown (by linarith : 0 ≤ (k : ℝ) - 2)
-    have hl := Real.log_le_log (by linarith : 0 < (k : ℝ) - 1) (by linarith : (k : ℝ) - 1 ≤ k)
-    linarith only [hm, hl])
+  have hQ := log_quotient_bounds hk hLpow
   have hnDown : 2 * (k + 1) < n - 1 := by
     have hnR : (2 : ℝ) * ((k : ℝ) + 1) < (n : ℝ) - 1 := by
-      linarith only [hdivDown, hb.1, hkR]
+      linarith only [hQ.1, hb.1, hkR]
     have hn₁ : 1 ≤ n := by
       have : (1 : ℝ) ≤ n := by linarith
       exact_mod_cast this
@@ -429,7 +413,9 @@ private lemma solution_near_block (k : ℕ) (hk : 100 < k)
   have hnUp : n < (L + 2) * (k + 1) := by
     have hLR : (6 : ℝ) ≤ L := by exact_mod_cast hL
     have hnR : (n : ℝ) < ((L : ℝ) + 2) * ((k : ℝ) + 1) := by
-      linarith only [hdivUp, hb.2, hLR]
+      have hup := hQ.2
+      push_cast at hup
+      linarith only [hup, hb.2, hLR]
     exact_mod_cast hnR
   let q := (n - 1) / (k + 1)
   let r := (n - 1) % (k + 1)
@@ -486,9 +472,8 @@ private lemma solution_near_block (k : ℕ) (hk : 100 < k)
       · exact (pow_dvd_pow _ (by omega : k ≤ k + 1)).trans (pow_dvd_pow_of_dvd hplus _)
     have hprod : (2 : ℤ) ^ k ∣ blockResidue q r * ((k : ℤ) - 1) ^ 2 :=
       ((hmod.of_dvd (pow_dvd_pow _ (by omega))).mul_right _).dvd_iff.mp hv
-    have hunit (z : ℤ) (h : (2 : ℤ) ^ k ∣ (-1 : ℤ) ^ q * z) : (2 : ℤ) ^ k ∣ z := by
-      have hh := dvd_mul_of_dvd_right h ((-1 : ℤ) ^ q)
-      rwa [← mul_assoc, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_mul] at hh
+    have hunit (z : ℤ) (h : (2 : ℤ) ^ k ∣ (-1 : ℤ) ^ q * z) : (2 : ℤ) ^ k ∣ z :=
+      (isUnit_neg_one.pow q).dvd_mul_left.mp h
     have hrBound : k - r ≤ (L + 4) * (L + 1) := by
       have hsq : ((k : ℤ) - 1) ^ 2 < 2 ^ (2 * (L + 1)) := by
         rw [mul_comm 2 (L + 1), pow_mul]
@@ -513,20 +498,16 @@ private lemma solution_near_block (k : ℕ) (hk : 100 < k)
           rw [← pow_add, Nat.add_sub_of_le hj]
         rw [hf] at hd
         have hd' := (mul_dvd_mul_iff_left (pow_ne_zero j (by decide : (2 : ℤ) ≠ 0))).mp hd
-        have hmon := Nat.choose_le_choose q (by omega : q + j ≤ q + j + 1)
+        have hmon : ((q + j).choose q : ℤ) ≤ ((q + j + 1).choose q : ℤ) := by
+          exact_mod_cast Nat.choose_le_choose q (by omega)
         have hc : 0 < ((q + j + 1).choose q : ℤ) := by
           exact_mod_cast Nat.choose_pos (by omega : q ≤ q + j + 1)
         have hw : 0 < blockWeight q j := by
           unfold blockWeight
-          have hmon' : ((q + j).choose q : ℤ) ≤ ((q + j + 1).choose q : ℤ) := by
-            exact_mod_cast hmon
           omega
         have hwUp : blockWeight q j ≤ 2 * ((2 : ℤ) ^ (L + 2)) ^ q := by
           have hjq : q + j + 1 ≤ 2 ^ (L + 2) := by
-            have hLk : L + 1 ≤ k := by
-              have h := Nat.pow_log_le_self 2 (by omega : k ≠ 0)
-              have hg : L + 1 ≤ 2 ^ L := Nat.lt_two_pow_self
-              exact hg.trans h
+            have hLk : L < k := Nat.log_lt_self 2 (by omega)
             rw [pow_succ]
             omega
           have hb := (Nat.choose_le_pow (q + j + 1) q).trans
@@ -627,10 +608,7 @@ private lemma reduce_to_log_two {k a : ℕ} {n : ℕ} {s : ℤ} (hlarge : 2 ^ 54
     constructor <;> linarith only [hlog.1, hlog.2, hsmall.1, hsmall.2,
       (by positivity : (0 : ℝ) ≤ 1 / k)]
   have hl2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  have hl2' : Real.log 2 ≤ 1 := by
-    have H := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
-    norm_num at H
-    exact H
+  have hl2' : Real.log 2 ≤ 1 := (Real.log_two_lt_d9.trans (by norm_num)).le
   have hxmul : |((k : ℝ) - 2) * x| ≤ 2 * U := by
     have hjmul : |(j : ℝ) * Real.log 2| ≤ U := by
       rw [abs_mul, abs_of_nonneg hl2]
@@ -724,16 +702,8 @@ private lemma reduce_to_log_two {k a : ℕ} {n : ℕ} {s : ℤ} (hlarge : 2 ^ 54
       have hpos : 0 < ((L : ℝ) + 5) ^ (4 : ℕ) := by positivity
       linarith only [hpos, h, hpowL]
     rw [hj0, Int.cast_zero, zero_mul, sub_zero] at hfinal
-    have hb0 : b = 0 := by
-      have hb' := hfinal.trans_lt hsm
-      have hb'' : |b| < 1 := by exact_mod_cast hb'
-      exact abs_eq_zero.mp (le_antisymm (by omega) (abs_nonneg b))
-    have hkeq : k = 2 ^ a := by
-      have he : (k : ℤ) = (2 : ℤ) ^ a := by
-        dsimp [b] at hb0
-        omega
-      exact_mod_cast he
-    have := hsign hkeq
+    have hb0 : b = 0 := Int.abs_lt_one_iff.mp (by exact_mod_cast hfinal.trans_lt hsm)
+    have := hsign (by exact_mod_cast sub_eq_zero.mp hb0)
     dsimp [j] at hj0
     omega
   refine ⟨j, b, hne, ?_, ?_⟩
@@ -806,23 +776,15 @@ private lemma log_integral_bounds (m : ℕ) :
         rw [mul_assoc]
         exact mul_le_of_le_one_right (by positivity) (by linarith)
       _ ≤ _ := pow_le_pow_left₀ (by norm_num) hgeom _
-  have h1 := intervalIntegral.integral_nonneg (μ := MeasureTheory.volume) (f := f)
-    (a := 1) (b := 4 / 3) (by norm_num)
-    (fun x hx => hnonneg x ⟨hx.1, hx.2.trans (by norm_num)⟩)
-  have h2 := intervalIntegral.integral_nonneg (μ := MeasureTheory.volume) (f := f)
-    (a := 3 / 2) (b := 2) (by norm_num)
-    (fun x hx => hnonneg x ⟨(by norm_num : (1 : ℝ) ≤ 3 / 2).trans hx.1, hx.2⟩)
-  have hsplit := intervalIntegral.integral_add_adjacent_intervals
-    (hf 1 (4 / 3) le_rfl (by norm_num) (by norm_num))
-    ((hf (4 / 3) (3 / 2) (by norm_num) (by norm_num) (by norm_num)).trans
-      (hf (3 / 2) 2 (by norm_num) (by norm_num) le_rfl))
-  have hsplit' := intervalIntegral.integral_add_adjacent_intervals
-    (hf (4 / 3) (3 / 2) (by norm_num) (by norm_num) (by norm_num))
-    (hf (3 / 2) 2 (by norm_num) (by norm_num) le_rfl)
+  have hsub : (∫ x in (4 / 3 : ℝ)..(3 / 2 : ℝ), f x) ≤ ∫ x in (1 : ℝ)..2, f x :=
+    intervalIntegral.integral_mono_interval (by norm_num) (by norm_num) (by norm_num)
+      (MeasureTheory.ae_restrict_of_forall_mem measurableSet_Ioc
+        fun x hx => hnonneg x (Set.Ioc_subset_Icc_self hx))
+      (hf _ _ le_rfl (by norm_num) le_rfl)
   norm_num only [intervalIntegral.integral_const, smul_eq_mul] at hm hu
   constructor
   · change _ ≤ ∫ x in (1 : ℝ)..2, f x
-    linarith only [hm, h1, h2, hsplit, hsplit']
+    linarith only [hm, hsub]
   · linarith only [hu]
 
 private lemma lcm_bound {m : ℕ} (hm : 2560000 ≤ m) :
@@ -1058,15 +1020,11 @@ private lemma integral_separation {m : ℕ} (hm : 2560000 ≤ m) (b j : ℤ) (hj
     have h := abs_add_le ((A : ℝ) * E) ((j : ℝ) * (d * logIntegral m))
     rw [hcross] at h
     have h' : |((A * b + j * B : ℤ) : ℝ)| < 1 := by linarith only [h, habs1, habs2]
-    have h'' : |A * b + j * B| < 1 := by exact_mod_cast h'
-    exact abs_eq_zero.mp (le_antisymm (by omega) (abs_nonneg _))
+    exact Int.abs_lt_one_iff.mp (by exact_mod_cast h')
   rw [hz, Int.cast_zero, add_eq_zero_iff_eq_neg] at hcross
   have hEqAbs := congrArg abs hcross
   rw [abs_neg, abs_mul, abs_mul, abs_of_pos (mul_pos hd hp)] at hEqAbs
-  have hj1 : (1 : ℝ) ≤ |(j : ℝ)| := by
-    exact_mod_cast (show (1 : ℤ) ≤ |j| from lt_of_le_of_ne (abs_nonneg _) (Ne.symm (by
-      intro h
-      exact hj (abs_eq_zero.mp h))) |> Int.add_one_le_iff.mpr)
+  have hj1 : (1 : ℝ) ≤ |(j : ℝ)| := by exact_mod_cast Int.one_le_abs hj
   have hmain : logIntegral m ≤ (6 : ℝ) ^ m * |E| := by
     have hsmall := mul_le_mul_of_nonneg_right hA (abs_nonneg E)
     rw [hEqAbs] at hsmall
@@ -1094,19 +1052,13 @@ private lemma rational_separation {p q u v : ℤ} {b j : ℤ} {δ ε : ℝ}
     (hε : |Real.log 2 - (p : ℝ) / (q : ℝ)| ≤ ε)
     (h : (q : ℝ) * (δ + |(j : ℝ)| * ε) < 1) : False := by
   have hqR : (0 : ℝ) < q := by exact_mod_cast hq
-  have hjne : j ≠ 0 := by simpa [abs_pos] using hj
   have hn : q * b - p * j ≠ 0 := by
     intro he
     have hdiv : q ∣ j := by
       refine ⟨u * b + v * j, ?_⟩
       linear_combination -j * hbezout - u * he
-    have hle := Int.natAbs_le_of_dvd_ne_zero hdiv hjne
-    have hle' : q ≤ |j| := by
-      simpa [Int.natCast_natAbs, abs_of_pos hq] using (Int.ofNat_le.mpr hle)
-    omega
-  have h₁ : (1 : ℝ) ≤ |((q * b - p * j : ℤ) : ℝ)| := by
-    have hh : (1 : ℤ) ≤ |q * b - p * j| := Int.add_one_le_iff.mpr (abs_pos.mpr hn)
-    exact_mod_cast hh
+    exact hj'.not_ge (Int.le_of_dvd hj ((dvd_abs q j).mpr hdiv))
+  have h₁ : (1 : ℝ) ≤ |((q * b - p * j : ℤ) : ℝ)| := by exact_mod_cast Int.one_le_abs hn
   have h₂ : ((q * b - p * j : ℤ) : ℝ) =
       (q : ℝ) * (((b : ℝ) - (j : ℝ) * Real.log 2) +
         (j : ℝ) * (Real.log 2 - (p : ℝ) / (q : ℝ))) := by
@@ -1148,21 +1100,18 @@ private lemma log_two_separation {L : ℕ} (hL : 54 ≤ L) (b j : ℤ)
     have h := polynomial_dyadic (d := 4) (by decide) ht (by positivity) hinit L htL
     rwa [div_mul_eq_mul_div, div_le_iff₀ hc, mul_comm (2 ^ L)] at h
   by_cases hsmall : L < 140
-  · have hXR : X ≤ 144 := by dsimp [X]; exact_mod_cast (show L + 5 ≤ 144 by omega)
-    have hjb := hjR.trans (pow_le_pow_left₀ hX hXR 2)
-    have hjb' : |j| < 414355 := by
-      exact_mod_cast (hjb.trans_lt (by norm_num : (144 : ℝ) ^ 2 < 414355))
-    refine rational_separation (u := 36744) (v := -25469) (by norm_num) (by norm_num) hj hjb'
+  · have hjZ : |j| ≤ 144 ^ 2 := hbound.trans (pow_le_pow_left₀ (by omega) (by omega) 2)
+    have hjb : |(j : ℝ)| ≤ 144 ^ 2 := by exact_mod_cast hjZ
+    refine rational_separation (u := 36744) (v := -25469) (by norm_num) (by norm_num) hj
+      (hjZ.trans_lt (by norm_num))
       (herror (t := 54) le_rfl hL (by norm_num : 0 < (1 : ℝ) / 10 ^ 7) (by norm_num))
       Real.log_two_near_10 ?_
     nlinarith only [hjb]
   by_cases hmid : L < 100000000
-  · have hXR : X ≤ 100000004 := by dsimp [X]; exact_mod_cast (show L + 5 ≤ 100000004 by omega)
-    have hjb := hjR.trans (pow_le_pow_left₀ hX hXR 2)
-    have hjb' : |j| < 406534415799078269 := by
-      exact_mod_cast (hjb.trans_lt (by norm_num : (100000004 : ℝ) ^ 2 < 406534415799078269))
+  · have hjZ : |j| ≤ 100000004 ^ 2 := hbound.trans (pow_le_pow_left₀ (by omega) (by omega) 2)
+    have hjb : |(j : ℝ)| ≤ 100000004 ^ 2 := by exact_mod_cast hjZ
     refine rational_separation (u := 34064805653815253) (v := -23611923995264527)
-      (by norm_num) (by norm_num) hj hjb'
+      (by norm_num) (by norm_num) hj (hjZ.trans_lt (by norm_num))
       (herror (t := 140) (by decide) (by omega) (by norm_num : 0 < (1 : ℝ) / 10 ^ 20)
         (by norm_num)) log_two_near_rational ?_
     nlinarith only [hjb]
@@ -1219,19 +1168,9 @@ private lemma index_cutoff (k : ℕ) (hk : 100 < k) (hkmax : k < 2 * 10 ^ 16)
     (h7 : F n * ((k : ℤ) - 1) ^ 2 = 2 ^ (k + 1) * (k : ℤ) ^ k - ((k : ℤ) + 1) ^ (k + 1)) :
     2 * n < 3 * 10 ^ 18 := by
   have hu := (kGeneralizedFibonacci_discr_eq_index_bounds k hk F hFzero hFone hFrec n h7).2
-  have hkR : (100 : ℝ) < k := by exact_mod_cast hk
   have hmax : (k : ℝ) < 2 * 10 ^ 16 := by exact_mod_cast hkmax
-  have hpow : (k : ℝ) < 2 ^ (55 : ℕ) := hmax.trans (by norm_num)
-  have hlog := Real.log_lt_log (by positivity) hpow
-  rw [Real.log_pow] at hlog
-  have hpred := Real.log_nonneg (by linarith : 1 ≤ (k : ℝ) - 1)
-  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hquot : ((k : ℝ) * Real.log k - 2 * Real.log ((k : ℝ) - 1)) / Real.log 2 <
-      55 * (k : ℝ) := by
-    apply (div_lt_iff₀ hlog2).2
-    have hmul := mul_lt_mul_of_pos_left hlog (by positivity : (0 : ℝ) < k)
-    norm_num at hmul
-    linarith only [hmul, hpred]
+  have hquot := (log_quotient_bounds (m := 55) hk (by omega)).2
+  norm_num only [Nat.cast_ofNat] at hquot
   have hfinal : 2 * (n : ℝ) < 3 * 10 ^ 18 := by linarith only [hu, hquot, hmax]
   exact_mod_cast hfinal
 
