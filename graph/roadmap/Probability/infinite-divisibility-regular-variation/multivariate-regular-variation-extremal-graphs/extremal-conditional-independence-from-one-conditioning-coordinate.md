@@ -10,10 +10,6 @@ Let $Y$ be a [multivariate Pareto vector](multivariate-pareto-distribution.md) o
 
     $$\lambda(y) = \frac{\lambda_{A \cup C}(y_{A \cup C})\, \lambda_{B \cup C}(y_{B \cup C})}{\lambda_C(y_C)}.$$
 
-## Expansion
-
-Pages needed: the density of $Y^{(k)}$, which equals $\lambda$ on $\{y \in \mathcal L : y_k \gt 1\}$, and its marginals, which equal $\lambda_I$ there when $k \in I$ (§3, pp. 7–8); the homogeneity of $\lambda_I$ of order $-(|I| + 1)$ (§2.2, p. 4); and the criterion under which a positive density on a product space is a product of a function of $y_{A \cup C}$ and a function of $y_{B \cup C}$ exactly when it makes the coordinates in $A$ and $B$ conditionally independent given those in $C$, which the source cites from Lauritzen, *Graphical models*, Oxford University Press, 1996, Chapter 3 (not read; unverified).
-
 ## Depends on
 
 - [Multivariate Pareto distribution and threshold stability](multivariate-pareto-distribution.md)
@@ -21,7 +17,9 @@ Pages needed: the density of $Y^{(k)}$, which equals $\lambda$ on $\{y \in \math
 
 ## Proof depends on
 
-None.
+- [Density of a coordinate exceedance of a multivariate Pareto vector](density-of-a-coordinate-exceedance-of-a-multivariate-pareto-vector.md): for the density of $Y^{(k)}$ on $\{y_k \gt 1\}$ and its marginals.
+- [Homogeneity of the marginals of an exponent measure density](homogeneity-of-the-marginals-of-an-exponent-measure-density.md): to pass from $\{y_k \gt 1\}$ to every point with positive coordinates.
+- [Conditional independence of a positive density factorizes](conditional-independence-for-positive-densities-factorizes.md): to turn conditional independence of $Y^{(k)}$ into a factorization of its density and back.
 
 ## Sources
 
