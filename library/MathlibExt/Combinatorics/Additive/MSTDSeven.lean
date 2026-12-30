@@ -234,30 +234,10 @@ private theorem three_le_card_pos_of_subset_add {C : Finset ℝ} (hne : C.Nonemp
 private theorem three_le_card_neg_of_subset_add {C : Finset ℝ} (hne : C.Nonempty)
     (hC : C ⊆ C + C) (h0 : (0 : ℝ) ∉ C + C) :
     3 ≤ (C.filter (· < 0)).card := by
-  classical
-  let D := C.image Neg.neg
-  have hd : D.Nonempty := hne.image _
-  have hs : D ⊆ D + D := by
-    intro d hdmem
-    obtain ⟨a, ha, rfl⟩ := mem_image.mp hdmem
-    obtain ⟨b, hb, c, hc, h⟩ := mem_add.mp (hC ha)
-    exact mem_add.mpr ⟨-b, mem_image_of_mem _ hb, -c, mem_image_of_mem _ hc, by linarith⟩
-  have hz : (0 : ℝ) ∉ D + D := by
-    intro hx
-    rcases mem_add.mp hx with ⟨a, ha, b, hb, hab⟩
-    obtain ⟨a', ha', rfl⟩ := mem_image.mp ha
-    obtain ⟨b', hb', rfl⟩ := mem_image.mp hb
-    exact h0 (mem_add.mpr ⟨a', ha', b', hb', by linarith⟩)
-  have hfilter : D.filter (0 < ·) = (C.filter (· < 0)).image Neg.neg := by
-    ext y
-    simp only [D, mem_filter, mem_image]
-    constructor
-    · rintro ⟨⟨z, hz, rfl⟩, hy⟩
-      exact ⟨z, ⟨hz, by linarith⟩, rfl⟩
-    · rintro ⟨z, ⟨hz, hz'⟩, rfl⟩
-      exact ⟨⟨z, hz, rfl⟩, by linarith⟩
-  have hb := three_le_card_pos_of_subset_add hd hs hz
-  simpa only [hfilter, card_image_of_injective _ neg_injective] using hb
+  have hs : -C ⊆ -C + -C := by simpa only [neg_add] using neg_subset_neg hC
+  have hz : (0 : ℝ) ∉ -C + -C := by rwa [← neg_add, mem_neg', neg_zero]
+  rw [← card_neg, neg_filter]
+  simpa only [neg_lt_zero] using three_le_card_pos_of_subset_add hne.neg hs hz
 
 -- For a six-point set with no opposite pair, the positive and negative elements
 -- must each occur in a triple. Reflection across -t/2 pairs the two triples.
@@ -500,20 +480,7 @@ private noncomputable def diffRep (A : Finset ℝ) (d : ℝ) : ℕ :=
 
 private theorem sumRep_eq_card_filter (A : Finset ℝ) (s : ℝ) :
     sumRep A s = (A.filter fun a => s - a ∈ A).card := by
-  unfold sumRep
-  apply card_nbij' Prod.fst (fun a => (a, s - a))
-  · intro p hp
-    simp only [mem_coe, mem_filter, mem_product] at hp ⊢
-    have h : s - p.1 = p.2 := by linarith [hp.2]
-    exact ⟨hp.1.1, h ▸ hp.1.2⟩
-  · intro a ha
-    simp only [mem_coe, mem_filter, mem_product] at ha ⊢
-    exact ⟨⟨ha.1, ha.2⟩, by ring⟩
-  · intro p hp
-    simp only [mem_coe, mem_filter, mem_product] at hp
-    exact Prod.ext rfl (show s - p.1 = p.2 by linarith [hp.2])
-  · intro a _
-    rfl
+  simp only [sumRep, card_filter, sum_product, ← eq_sub_iff_add_eq', sum_ite_eq']
 
 private theorem one_le_sumRep {A : Finset ℝ} {s : ℝ} (hs : s ∈ A + A) : 1 ≤ sumRep A s := by
   obtain ⟨a, ha, b, hb, rfl⟩ := mem_add.mp hs
@@ -535,108 +502,41 @@ private theorem sum_diffRep (A : Finset ℝ) : ∑ d ∈ A - A, diffRep A d = A.
     sub_mem_sub (mem_product.mp hp).1 (mem_product.mp hp).2).symm
 
 private theorem diffRep_zero (A : Finset ℝ) : diffRep A 0 = A.card := by
-  unfold diffRep
-  apply card_nbij' Prod.fst (fun a => (a, a))
-  · intro p hp
-    simp only [mem_coe, mem_filter, mem_product] at hp ⊢
-    exact hp.1.1
-  · intro a ha
-    simp only [mem_coe, mem_filter, mem_product] at ha ⊢
-    exact ⟨⟨ha, ha⟩, sub_self a⟩
-  · intro p hp
-    simp only [mem_coe, mem_filter, mem_product] at hp
-    exact Prod.ext rfl (show p.1 = p.2 by linarith [hp.2])
-  · intro a _
-    rfl
+  simp only [diffRep, sub_eq_zero, ← diag_eq_filter, diag_card]
 
 private theorem diffRep_neg (A : Finset ℝ) (d : ℝ) : diffRep A (-d) = diffRep A d := by
   unfold diffRep
-  apply card_nbij' Prod.swap Prod.swap
-  · intro p hp
-    simp only [mem_coe, mem_filter, mem_product, Prod.fst_swap, Prod.snd_swap] at hp ⊢
-    exact ⟨⟨hp.1.2, hp.1.1⟩, by linarith [hp.2]⟩
-  · intro p hp
-    simp only [mem_coe, mem_filter, mem_product, Prod.fst_swap, Prod.snd_swap] at hp ⊢
-    exact ⟨⟨hp.1.2, hp.1.1⟩, by linarith [hp.2]⟩
-  · intro p _
-    exact Prod.swap_swap p
-  · intro p _
-    exact Prod.swap_swap p
+  exact card_equiv (.prodComm _ _) (by simp [← neg_eq_iff_eq_neg, and_comm])
 
 /-- The additive energy of `A` counted through differences. -/
 private theorem addEnergy_eq_sum_sq_diffRep (A : Finset ℝ) :
     A.addEnergy A = ∑ d ∈ A - A, diffRep A d ^ 2 := by
   have h : A.addEnergy A = A.addEnergy (-A) := by
     unfold addEnergy
-    apply card_nbij' (fun x => (x.1, -x.2.2, -x.2.1)) (fun x => (x.1, -x.2.2, -x.2.1))
-    · intro x hx
-      simp only [mem_coe, mem_filter, mem_product, mem_neg', neg_neg] at hx ⊢
-      exact ⟨⟨hx.1.1, hx.1.2.2, hx.1.2.1⟩, by linarith [hx.2]⟩
-    · intro x hx
-      simp only [mem_coe, mem_filter, mem_product, mem_neg'] at hx ⊢
-      exact ⟨⟨hx.1.1, hx.1.2.2, hx.1.2.1⟩, by linarith [hx.2]⟩
-    · intro x _
-      simp
-    · intro x _
-      simp
+    refine card_equiv (.prodCongr (.refl _) ((Equiv.prodComm _ _).trans (.neg _))) ?_
+    simp [add_neg_eq_add_neg_iff_add_eq_add, and_comm]
   rw [h, addEnergy_eq_sum_sq', ← sub_eq_add_neg]
   refine sum_congr rfl fun d _ => ?_
   congr 1
-  apply card_nbij' (fun p => (p.1, -p.2)) (fun p => (p.1, -p.2))
-  · intro p hp
-    simp only [mem_coe, mem_filter, mem_product, mem_neg'] at hp ⊢
-    exact ⟨⟨hp.1.1, hp.1.2⟩, by linarith [hp.2]⟩
-  · intro p hp
-    simp only [mem_coe, mem_filter, mem_product, mem_neg', neg_neg] at hp ⊢
-    exact ⟨⟨hp.1.1, hp.1.2⟩, by linarith [hp.2]⟩
-  · intro p _
-    simp
-  · intro p _
-    simp
+  unfold diffRep
+  exact card_equiv (.prodCongr (.refl _) (.neg _)) (by simp [sub_eq_add_neg])
 
 private theorem sumRep_split (A : Finset ℝ) (s : ℝ) :
     sumRep A s = 2 * ((A ×ˢ A).filter fun p => p.1 + p.2 = s ∧ p.1 < p.2).card +
       (A.filter fun a => a + a = s).card := by
-  unfold sumRep
-  set F := (A ×ˢ A).filter fun p => p.1 + p.2 = s with hF
-  have h₁ := card_filter_add_card_filter_not (s := F) (fun p : ℝ × ℝ => p.1 < p.2)
-  have h₂ := card_filter_add_card_filter_not (s := F.filter fun p => ¬ p.1 < p.2)
-    (fun p : ℝ × ℝ => p.2 < p.1)
-  have h₃ : ((F.filter fun p => ¬ p.1 < p.2).filter fun p => p.2 < p.1).card =
-      (F.filter fun p => p.1 < p.2).card := by
-    apply card_nbij' Prod.swap Prod.swap
-    · intro p hp
-      simp only [hF, mem_coe, mem_filter, mem_product, Prod.fst_swap, Prod.snd_swap] at hp ⊢
-      exact ⟨⟨⟨hp.1.1.1.2, hp.1.1.1.1⟩, by linarith [hp.1.1.2]⟩, hp.2⟩
-    · intro p hp
-      simp only [hF, mem_coe, mem_filter, mem_product, Prod.fst_swap, Prod.snd_swap] at hp ⊢
-      exact ⟨⟨⟨⟨hp.1.1.2, hp.1.1.1⟩, by linarith [hp.1.2]⟩, not_lt.mpr hp.2.le⟩, hp.2⟩
-    · intro p _
-      exact Prod.swap_swap p
-    · intro p _
-      exact Prod.swap_swap p
-  have h₄ : ((F.filter fun p => ¬ p.1 < p.2).filter fun p => ¬ p.2 < p.1).card =
-      (A.filter fun a => a + a = s).card := by
-    apply card_nbij' Prod.fst (fun a => (a, a))
-    · intro p hp
-      simp only [hF, mem_coe, mem_filter, mem_product, not_lt] at hp ⊢
-      have h : p.1 = p.2 := le_antisymm hp.2 hp.1.2
-      exact ⟨hp.1.1.1.1, by rw [← hp.1.1.2, ← h]⟩
-    · intro a ha
-      simp only [hF, mem_coe, mem_filter, mem_product, lt_irrefl, not_false_eq_true,
-        and_true] at ha ⊢
-      exact ⟨⟨ha.1, ha.1⟩, ha.2⟩
-    · intro p hp
-      simp only [hF, mem_coe, mem_filter, mem_product, not_lt] at hp
-      exact Prod.ext rfl (le_antisymm hp.2 hp.1.2)
-    · intro a _
-      rfl
-  have h₅ : ((A ×ˢ A).filter fun p => p.1 + p.2 = s ∧ p.1 < p.2) =
-      F.filter fun p => p.1 < p.2 := by
-    rw [hF, filter_filter]
-  beta_reduce at h₁ h₂
-  rw [h₅]
-  omega
+  let F := (A ×ˢ A).filter fun p => p.1 + p.2 = s
+  have hswap : (F.filter fun p => p.2 < p.1).card = (F.filter fun p => p.1 < p.2).card :=
+    card_equiv (.prodComm _ _) (by simp [F, add_comm, and_comm])
+  have hdiag : (F.filter fun p => p.2 = p.1) = (A.filter fun a => a + a = s).diag := by
+    ext ⟨a, b⟩
+    rcases eq_or_ne a b with rfl | h
+    · simp [F]
+    · simp [h, h.symm]
+  have h := card_filter_add_card_filter_not (s := F) (fun p => p.1 < p.2)
+  simp only [not_lt, le_iff_lt_or_eq, filter_or] at h
+  rw [card_union_of_disjoint (disjoint_filter.mpr fun _ _ hlt => hlt.ne), hswap, hdiag,
+    diag_card, ← add_assoc, ← two_mul] at h
+  simpa only [F, filter_filter, sumRep] using h.symm
 
 private theorem card_double_le_one (A : Finset ℝ) (s : ℝ) :
     (A.filter fun a => a + a = s).card ≤ 1 :=
@@ -824,85 +724,59 @@ section Sorted
 /-! The lemmas of this section concern a set `A` with seven elements `a₀ < ⋯ < a₆`. -/
 
 variable {A : Finset ℝ} {a₀ a₁ a₂ a₃ a₄ a₅ a₆ : ℝ}
+  (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
+  (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
+
+include hs hmem
 
 /-- The largest positive difference has one representation. -/
-private theorem diffRep_top
-    (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
-    (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆) :
-    diffRep A (a₆ - a₀) ≤ 1 := by
-  obtain ⟨_, _, _, _, _, _⟩ := hs
-  exact diffRep_le_one (a₆, a₀) (by pair_cases hmem)
+private theorem diffRep_top : diffRep A (a₆ - a₀) ≤ 1 :=
+  diffRep_le_one (a₆, a₀) (by pair_cases hmem)
 
 /-- The second largest positive difference is the larger of `a₆ - a₁` and `a₅ - a₀`; when they
 differ, it has one representation. -/
 private theorem diffRep_second_left
-    (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
-    (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
-    (h : a₅ - a₀ < a₆ - a₁) : diffRep A (a₆ - a₁) ≤ 1 := by
-  obtain ⟨_, _, _, _, _, _⟩ := hs
-  exact diffRep_le_one (a₆, a₁) (by pair_cases hmem)
+    (h : a₅ - a₀ < a₆ - a₁) : diffRep A (a₆ - a₁) ≤ 1 :=
+  diffRep_le_one (a₆, a₁) (by pair_cases hmem)
 
 private theorem diffRep_second_right
-    (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
-    (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
-    (h : a₆ - a₁ < a₅ - a₀) : diffRep A (a₅ - a₀) ≤ 1 := by
-  obtain ⟨_, _, _, _, _, _⟩ := hs
-  exact diffRep_le_one (a₅, a₀) (by pair_cases hmem)
+    (h : a₆ - a₁ < a₅ - a₀) : diffRep A (a₅ - a₀) ≤ 1 :=
+  diffRep_le_one (a₅, a₀) (by pair_cases hmem)
 
 private theorem diffRep_second_eq
-    (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
-    (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
-    (h : a₅ - a₀ = a₆ - a₁) : diffRep A (a₅ - a₀) ≤ 2 := by
-  obtain ⟨_, _, _, _, _, _⟩ := hs
-  exact diffRep_le_two (a₆, a₁) (a₅, a₀) (by pair_cases hmem)
+    (h : a₅ - a₀ = a₆ - a₁) : diffRep A (a₅ - a₀) ≤ 2 :=
+  diffRep_le_two (a₆, a₁) (a₅, a₀) (by pair_cases hmem)
 
 /-- When `a₅ - a₀ = a₆ - a₁`, the third largest positive difference is the largest of
 `a₆ - a₂`, `a₅ - a₁` and `a₄ - a₀`; it has one representation when only one of them attains it.
 The two lemmas after these treat a tie. -/
 private theorem diffRep_third_left
-    (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
-    (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
     (h : a₅ - a₀ = a₆ - a₁) (h₂ : a₅ - a₁ < a₆ - a₂) (h₃ : a₄ - a₀ < a₆ - a₂) :
-    diffRep A (a₆ - a₂) ≤ 1 := by
-  obtain ⟨_, _, _, _, _, _⟩ := hs
-  exact diffRep_le_one (a₆, a₂) (by pair_cases hmem)
+    diffRep A (a₆ - a₂) ≤ 1 :=
+  diffRep_le_one (a₆, a₂) (by pair_cases hmem)
 
 private theorem diffRep_third_middle
-    (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
-    (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
     (h : a₅ - a₀ = a₆ - a₁) (h₁ : a₆ - a₂ < a₅ - a₁) (h₃ : a₄ - a₀ < a₅ - a₁) :
-    diffRep A (a₅ - a₁) ≤ 1 := by
-  obtain ⟨_, _, _, _, _, _⟩ := hs
-  exact diffRep_le_one (a₅, a₁) (by pair_cases hmem)
+    diffRep A (a₅ - a₁) ≤ 1 :=
+  diffRep_le_one (a₅, a₁) (by pair_cases hmem)
 
 private theorem diffRep_third_right
-    (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
-    (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
     (h : a₅ - a₀ = a₆ - a₁) (h₁ : a₆ - a₂ < a₄ - a₀) (h₂ : a₅ - a₁ < a₄ - a₀) :
-    diffRep A (a₄ - a₀) ≤ 1 := by
-  obtain ⟨_, _, _, _, _, _⟩ := hs
-  exact diffRep_le_one (a₄, a₀) (by pair_cases hmem)
+    diffRep A (a₄ - a₀) ≤ 1 :=
+  diffRep_le_one (a₄, a₀) (by pair_cases hmem)
 
 private theorem diffRep_third_eq_left
-    (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
-    (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
     (h : a₅ - a₀ = a₆ - a₁) (h₂ : a₅ - a₁ = a₆ - a₂) (h₃ : a₄ - a₀ < a₆ - a₂) :
-    diffRep A (a₆ - a₂) ≤ 2 := by
-  obtain ⟨_, _, _, _, _, _⟩ := hs
-  exact diffRep_le_two (a₆, a₂) (a₅, a₁) (by pair_cases hmem)
+    diffRep A (a₆ - a₂) ≤ 2 :=
+  diffRep_le_two (a₆, a₂) (a₅, a₁) (by pair_cases hmem)
 
 private theorem diffRep_third_eq_right
-    (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
-    (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
     (h : a₅ - a₀ = a₆ - a₁) (h₂ : a₅ - a₁ = a₄ - a₀) (h₁ : a₆ - a₂ < a₄ - a₀) :
-    diffRep A (a₄ - a₀) ≤ 2 := by
-  obtain ⟨_, _, _, _, _, _⟩ := hs
-  exact diffRep_le_two (a₅, a₁) (a₄, a₀) (by pair_cases hmem)
+    diffRep A (a₄ - a₀) ≤ 2 :=
+  diffRep_le_two (a₅, a₁) (a₄, a₀) (by pair_cases hmem)
 
 /-- If `a₀, a₁, a₂` are in arithmetic progression, `2 a₁` has three ordered representations. -/
 private theorem sumRep_bottom
-    (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
-    (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
     (h : a₁ - a₀ = a₂ - a₁) : sumRep A (a₁ + a₁) = 3 := by
   obtain ⟨h₀₁, h₁₂, _, _, _, _⟩ := hs
   have mem (x : ℝ) (hx : x = a₀ ∨ x = a₁ ∨ x = a₂) : x ∈ A := (hmem x).mpr (by tauto)
@@ -912,8 +786,6 @@ private theorem sumRep_bottom
 
 /-- If `a₄, a₅, a₆` are in arithmetic progression, `2 a₅` has three ordered representations. -/
 private theorem sumRep_top
-    (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
-    (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
     (h : a₅ - a₄ = a₆ - a₅) : sumRep A (a₅ + a₅) = 3 := by
   obtain ⟨_, _, _, _, h₄₅, h₅₆⟩ := hs
   have mem (x : ℝ) (hx : x = a₄ ∨ x = a₅ ∨ x = a₆) : x ∈ A := (hmem x).mpr (by tauto)
@@ -924,8 +796,6 @@ private theorem sumRep_top
 /-- **Do–Nguyen, Proposition 4.1**, for a seven-element set listed in increasing order, in which
 no sum has more than five ordered representations. -/
 private theorem not_isMSTDSet_of_sorted
-    (hs : a₀ < a₁ ∧ a₁ < a₂ ∧ a₂ < a₃ ∧ a₃ < a₄ ∧ a₄ < a₅ ∧ a₅ < a₆)
-    (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
     (hA : A.card = 7) (hr : ∀ s, sumRep A s ≤ 5) : ¬ IsMSTDSet A := by
   intro hM
   have ⟨h₀₁, h₁₂, h₂₃, h₃₄, h₄₅, h₅₆⟩ := hs
