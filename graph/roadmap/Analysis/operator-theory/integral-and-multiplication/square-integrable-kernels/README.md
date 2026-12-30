@@ -10,6 +10,9 @@ A measurable kernel on a product of two σ-finite measure spaces need not have a
 - [Hilbert–Schmidt kernel criterion on a separable $L^2$ space](hilbert-schmidt-kernel-criterion.md): which operators admit a square-integrable kernel.
 - [Exact Hilbert–Schmidt norm of a weighted interval Dirichlet inverse](hilbert-schmidt-norm-of-a-weighted-dirichlet-inverse.md)
 - [Rectangle tests for a positivity-preserving integral operator](rectangle-tests-for-positivity-of-an-integral-kernel.md)
+- [For a positivity-preserving bounded operator on $L^2(\mathbb R^n)$ represented by a locally integrable kernel on bounded compactly supported inputs, the kernel has a real nonnegative integral over every product of bounded measurable sets](positivity-preservation-gives-nonnegative-rectangle-integrals.md)
+- [A locally integrable function on $\mathbb R^n\times\mathbb R^n$ with a real nonnegative integral over every product of bounded measurable sets is real and nonnegative almost everywhere](nonnegative-rectangle-integrals-give-a-nonnegative-kernel.md)
+- [A bounded operator on $L^2(\mathbb R^n)$ represented on bounded compactly supported inputs by an almost everywhere nonnegative locally integrable kernel preserves positivity](a-nonnegative-kernel-gives-positivity-preservation.md)
 - [Composition through the shared measure space](composition-through-the-shared-space.md): the product kernel, its norm estimate, and its action on an input function.
 - [Resolvent kernel of the periodic momentum operator](resolvent-kernel-of-the-periodic-momentum-operator.md)
 - [Diagonal Green kernel tests](diagonal-green-kernel-tests/README.md)

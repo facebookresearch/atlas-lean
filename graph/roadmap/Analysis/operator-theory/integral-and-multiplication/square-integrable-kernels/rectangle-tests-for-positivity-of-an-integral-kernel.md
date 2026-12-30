@@ -17,20 +17,15 @@ This applies in particular to square-integrable kernels. Positivity here means p
 
 ## Proof depends on
 
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
-- [Lebesgue differentiation theorem for doubling measures](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md)
+- [For a positivity-preserving bounded operator on $L^2(\mathbb R^n)$ represented by a locally integrable kernel on bounded compactly supported inputs, the kernel has a real nonnegative integral over every product of bounded measurable sets](positivity-preservation-gives-nonnegative-rectangle-integrals.md), for the implication from (1) to (2).
+- [A locally integrable function on $\mathbb R^n\times\mathbb R^n$ with a real nonnegative integral over every product of bounded measurable sets is real and nonnegative almost everywhere](nonnegative-rectangle-integrals-give-a-nonnegative-kernel.md), for the implication from (2) to (3).
+- [A bounded operator on $L^2(\mathbb R^n)$ represented on bounded compactly supported inputs by an almost everywhere nonnegative locally integrable kernel preserves positivity](a-nonnegative-kernel-gives-positivity-preservation.md), for the implication from (3) to (1).
+- [$L^q \subseteq L^p$ for a finite measure and $p \le q$](../../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/mono-exponent.md), for local integrability of a square-integrable kernel.
 
 ## Expansion
 
-A good expansion links:
-
-- the implication from (1) to (2), by applying $T$ to indicators of bounded sets;
-- the implication from (2) to (3), by the Lebesgue differentiation theorem along products of cubes;
-- the implication from (3) to (1), by truncating a nonnegative input and passing to an $L^2$ limit;
-- the fact that a square-integrable kernel defines a bounded operator on $L^2(\mathbb R^n)$ with norm at most $\|K\|_{L^2}$, represented by its kernel on bounded compactly supported inputs;
-- [Operators determined by square-integrable kernels](operators-and-kernel-norms.md);
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md);
-- [Lebesgue differentiation theorem for doubling measures](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md).
+- Settle the three lemma pages linked under `## Proof depends on`, then formalize the statement.
+- Check the equivalence against Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., §10.5, Problem 10.12, printed p. 274.
 
 ## Sources
 
