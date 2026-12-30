@@ -16,10 +16,6 @@ $$S_{AB} = -\log\big(1 - F_{\mathrm{Pois}}(X_{AB}; \lambda_{AB})\big), \qquad \l
 
 the Poisson approximation, for large studies, of a hypergeometric tail under random choice of partners in proportion to their observed number of interactions.
 
-## Depends on
-
-- [Poisson distribution function as a function of the mean](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/poisson-gamma-duality/poisson-gamma-duality-identity/poisson-cdf.md)
-
 ## Remarks
 
 The probability $q_{ij}$ is the chance that at least one of $n_{ij}$ independent spectra, each genuine with probability $p$, is genuine, so low-count observations (counts of $1$ or $2$ make up nearly half of the positive entries in a large Drosophila data set) are often dropped in a realization while high-count observations are almost always kept. Because each realization has the same format as the binary input of an existing method, the method is used without modification, and the ensemble mean averages over the uncertainty of low-count observations; scores with unbounded negative values are truncated at $0$ before averaging. The null intensity $\lambda_{AB} = N_A N_B / N$ is a rank-one matrix, so the Hart score, and related scores such as HGSCore and SAINT, can be read as decomposing observations into a rank-one background plus sparse true interactions. In benchmarks, about $120$ realizations sufficed for stable rankings.
