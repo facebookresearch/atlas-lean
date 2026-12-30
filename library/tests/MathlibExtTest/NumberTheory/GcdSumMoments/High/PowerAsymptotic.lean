@@ -23,3 +23,11 @@ example (k : ℕ) (hk : 5 ≤ k) : ∃ P : ℝ[X], ∀ ε : ℝ, 0 < ε →
     (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, gcdSumMean n ^ k - x * P.eval (Real.log x))
       =O[atTop] fun x => x ^ (1 + 2 * ε - 42 / (13 * 2 ^ k - 9)) :=
   sum_gcdSumMean_pow_asymptotic k hk
+
+-- Taking ε = 11/995 gives an error of order x^(4/5) for the fourth moment.
+example : ∃ P : ℝ[X],
+    (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, gcdSumMean n ^ 4 - x * P.eval (Real.log x))
+      =O[atTop] fun x => x ^ (4 / 5 : ℝ) := by
+  obtain ⟨P, hP⟩ := sum_gcdSumMean_pow_four_asymptotic
+  rw [show (4 / 5 : ℝ) = 157 / 199 + 11 / 995 by norm_num]
+  exact ⟨P, hP (11 / 995) (by norm_num)⟩

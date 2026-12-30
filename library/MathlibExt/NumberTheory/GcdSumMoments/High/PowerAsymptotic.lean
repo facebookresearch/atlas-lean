@@ -133,4 +133,21 @@ public theorem sum_gcdSumMean_pow_asymptotic (k : ℕ) (hk : 5 ≤ k) :
   unfold b
   linarith
 
+/-- **Asymptotic formula for the fourth moment of the mean gcd-sum function.** For $n \ge 1$ let
+$A(n) = \frac{1}{n} \sum_{j=1}^{n} \gcd(j, n)$ be the mean gcd-sum function. There is a real
+polynomial $P$ such that for every $\varepsilon > 0$, as $x \to \infty$,
+
+$$\sum_{1 \le n \le x} A(n)^4 = x P(\log x) + O_\varepsilon\left(x^{157/199 + \varepsilon}\right).$$
+
+Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
+Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Theorem 3 (`integers-2026-A70-thm-3`). -/
+public theorem sum_gcdSumMean_pow_four_asymptotic :
+    ∃ P : ℝ[X], ∀ ε : ℝ, 0 < ε →
+      (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, gcdSumMean n ^ 4 - x * P.eval (Real.log x))
+        =O[atTop] fun x => x ^ (157 / 199 + ε) := by
+  obtain ⟨P, A, ha, h⟩ := exists_gcdSumMean_pow_half_integer_bound 4 (by decide)
+    (b := 11 / 14) (by norm_num) (by norm_num) (by norm_num)
+  refine ⟨P, fun ε he => transfer_half_integer ha (by norm_num : (0 : ℝ) < 11 / 14) he ?_ h⟩
+  linarith
+
 end MetaMathlibExt
