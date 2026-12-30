@@ -22,7 +22,7 @@ $$
 
 where $\rho^i_y$ is the $\mu$-exponent of the size of type $y$ at the $i$-th invasion and $\mathbf{x}^i$ is the support of the Lotka–Volterra equilibrium of $\mathbf{x}^{i-1} \cup \{y^i_*\}$.
 
-**Theorem.** Let $\xi^\mu_0\in\mathrm{IC}(\mathbf{x}^0,\eta,\bar c)$ with $\eta$ small enough, and assume (A) and (B$_{\mathbf{x}^{i-1} \cup y^i_*}$) for $1 \le i < I$, where $I$ is the first step at which the minimizer $y^i_*$ is not unique or some type in $(\mathbf{x}^{i-1} \cup y^i_*) \setminus \mathbf{x}^i$ has $f_{y,\mathbf{x}^i} \ge 0$ ($I = \infty$ if neither happens). Then for every $t \in [0, T_I)$ other than the $T_i$,
+**Theorem.** Let $\xi^\mu_0\in\mathrm{IC}(\mathbf{x}^0,\eta,\bar c)$ with $\eta$ small enough, and assume (A), (B$_{\mathbf{x}^0}$) and (B$_{\mathbf{x}^{i-1} \cup y^i_*}$) for $1 \le i < I$, where $I$ is the first step at which the minimizer $y^i_*$ is not unique or some type in $(\mathbf{x}^{i-1} \cup y^i_*) \setminus \mathbf{x}^i$ has $f_{y,\mathbf{x}^i} \ge 0$ ($I = \infty$ if neither happens). Then for every $t \in [0, T_I)$ other than the $T_i$,
 
 $$
 \lim_{\mu \to 0} \xi^\mu_{t \ln(1/\mu)} = \sum_{i=0}^{I-1} \mathbf{1}_{T_i \le t < T_{i+1}} \sum_{x \in \mathbf{x}^i} \bar\xi_{\mathbf{x}^i}(x)\, \delta_x.
