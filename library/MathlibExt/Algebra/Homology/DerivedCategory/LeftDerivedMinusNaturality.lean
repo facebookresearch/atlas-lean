@@ -31,13 +31,14 @@ universe uC vC uD vD wC wD
 
 namespace DerivedCategory.LeftDerivedMinus
 
-variable {C : Type uC} [Category.{vC} C] [Abelian C]
+variable {C : Type uC} [Category.{vC} C] [Preadditive C]
   {D : Type uD} [Category.{vD} D] [Abelian D] [HasDerivedCategory.{wD} D]
   {F₁ F₂ : C ⥤ D} [F₁.Additive] [F₂.Additive]
 
-/-- For additive functors between abelian `C,D` and a chosen derived category of `D`,
-the induced termwise transformation of bounded-above complexes (`CochainComplex.Minus C`)
-followed by localization. -/
+/-- For additive functors from a preadditive `C` to an abelian `D` with a chosen derived
+category of `D`, the induced termwise transformation of bounded-above complexes
+(`CochainComplex.Minus C`) followed by localization. Additive functors between abelian
+categories are a special case. -/
 @[implicit_reducible]
 def underivedMap (τ : F₁ ⟶ F₂) : underived F₁ ⟶ underived F₂ :=
   Functor.whiskerRight τ.mapCochainComplexMinus (DerivedCategory.Minus.Q D)
