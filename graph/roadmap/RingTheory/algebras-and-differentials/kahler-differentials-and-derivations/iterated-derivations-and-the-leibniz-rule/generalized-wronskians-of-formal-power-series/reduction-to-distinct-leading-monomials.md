@@ -26,14 +26,14 @@ $$
 
 ## Proof depends on
 
+- [Independent power series have a basis with increasing leading exponents](independent-series-with-increasing-leading-exponents.md), for the lexicographic order
+- [Leading terms and the determinant of derivatives](leading-terms-and-the-determinant-of-derivatives.md), for the lexicographic order and the series $g_j$
 - [Iterated partial derivative of a multivariate power series](../../../../formal-power-series/partial-derivatives-of-multivariate-power-series/iterated-pderiv.md), for linearity over $K$.
 - [Determinant of a linear map](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md), for the change of columns. The matrix product formula over $R$ is `Matrix.det_mul` in Mathlib.
-- [Factorial-weighted coefficient of an iterated partial derivative](../../../../formal-power-series/partial-derivatives-of-multivariate-power-series/factorial-smul-coeff-iterated-pderiv.md), for the shift in exponents in each row.
-- [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for comparing products of terms. In Mathlib, `MvPowerSeries.lexOrder_mul` and `MvPowerSeries.coeff_mul_of_add_lexOrder` concern the least exponent and its coefficient in a product.
 
 ## Expansion
 
-Separate column elimination at the least occupied exponents from the comparison for fixed rows. In the comparison, account for entries where the derivative kills the leading monomial but not the whole series.
+The column elimination and the comparison for fixed rows have pages, listed above, for every monomial order and in every characteristic. It remains to compare the statement with the proof of Theorem 3 in the article cited below.
 
 ## Sources
 
