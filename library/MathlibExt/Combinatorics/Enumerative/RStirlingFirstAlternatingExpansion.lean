@@ -12,7 +12,6 @@ public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.Polynomial.Eval.Coeff
-import Mathlib.Tactic.LinearCombination
 
 /-! Broder's expansion formula for r-Stirling numbers of the first kind.
 
@@ -43,132 +42,40 @@ private theorem stirlingFirst_step (n j : ℕ) (hn : 1 ≤ n) :
     rw [Nat.stirlingFirst_succ_succ, Nat.add_sub_cancel]
     ring
 
-private theorem shifted_stirling_sum (N : ℕ) (F : ℕ → ℤ) :
-    ∑ j ∈ Finset.range (N + 1), (Nat.stirlingFirst N (j + 1) : ℤ) * (-1 : ℤ) ^ j * F (j + 1) =
-      (Nat.stirlingFirst N 0 : ℤ) * F 0 -
-        ∑ i ∈ Finset.range (N + 1), (Nat.stirlingFirst N i : ℤ) * (-1 : ℤ) ^ i * F i := by
-  have e1 : ∑ i ∈ Finset.range (N + 2), (Nat.stirlingFirst N i : ℤ) * (-1 : ℤ) ^ i * F i =
-      -(∑ j ∈ Finset.range (N + 1), (Nat.stirlingFirst N (j + 1) : ℤ) * (-1 : ℤ) ^ j * F (j + 1)) +
-        (Nat.stirlingFirst N 0 : ℤ) * F 0 := by
-    rw [Finset.sum_range_succ', ← Finset.sum_neg_distrib]
-    congr 1
-    · apply Finset.sum_congr rfl
-      intro j _
-      rw [pow_succ]
-      ring
-    · simp
-  have e2 : ∑ i ∈ Finset.range (N + 2), (Nat.stirlingFirst N i : ℤ) * (-1 : ℤ) ^ i * F i =
-      (∑ i ∈ Finset.range (N + 1), (Nat.stirlingFirst N i : ℤ) * (-1 : ℤ) ^ i * F i) := by
-    rw [Finset.sum_range_succ]
-    simp [Nat.stirlingFirst_eq_zero_of_lt (Nat.lt_succ_self N)]
-  linear_combination e1 - e2
+private theorem stirling_sum_succ (N : ℕ) (f : ℕ → ℤ) :
+    ∑ j ∈ Finset.range (N + 2), (Nat.stirlingFirst (N + 1) j : ℤ) * (-1) ^ j * f j =
+      N * (∑ j ∈ Finset.range (N + 1), (Nat.stirlingFirst N j : ℤ) * (-1) ^ j * f j) -
+        ∑ j ∈ Finset.range (N + 1), (Nat.stirlingFirst N j : ℤ) * (-1) ^ j * f (j + 1) := by
+  -- Including the factor N makes both endpoints vanish even when N = 0.
+  let g (j : ℕ) := (N : ℤ) * ((Nat.stirlingFirst N j : ℤ) * (-1) ^ j * f j)
+  have shift : ∑ j ∈ Finset.range (N + 1), g (j + 1) = ∑ j ∈ Finset.range (N + 1), g j := by
+    rw [← sub_eq_zero, ← Finset.sum_sub_distrib, Finset.sum_range_sub]
+    cases N <;> simp [g, Nat.stirlingFirst_eq_zero_of_lt (Nat.lt_succ_self _)]
+  rw [Finset.sum_range_succ', Nat.stirlingFirst_succ_zero, Nat.cast_zero, zero_mul, zero_mul,
+    add_zero, Finset.mul_sum, ← shift, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  dsimp only [g]
+  rw [Nat.stirlingFirst_succ_succ, Nat.cast_add, Nat.cast_mul, pow_succ]
+  ring
 
-private theorem vanish_stirling_sum : ∀ (N t s : ℕ), t < N →
+private theorem vanish_stirling_sum (N t s : ℕ) (ht : t < N) :
     ∑ j ∈ Finset.range (N + 1), (Nat.stirlingFirst N j : ℤ) * (-1 : ℤ) ^ j *
       (Nat.stirlingSecond (j + s) t : ℤ) = 0 := by
-  intro N
-  induction N with
-  | zero =>
-    intro t s ht
-    exact absurd ht (Nat.not_lt_zero t)
+  induction N generalizing t with
+  | zero => omega
   | succ N ih =>
-    intro t s ht
-    rw [Finset.sum_range_succ']
-    have hf0 : (Nat.stirlingFirst (N + 1) 0 : ℤ) * (-1 : ℤ) ^ 0 *
-        (Nat.stirlingSecond (0 + s) t : ℤ) = 0 := by simp
-    rw [hf0, add_zero]
     by_cases ht0 : t = 0
-    · subst ht0
-      apply Finset.sum_eq_zero
-      intro j _
-      have e : (j + 1) + s = (j + s) + 1 := by omega
-      rw [e]
-      simp
-    · obtain ⟨t', rfl⟩ := Nat.exists_eq_succ_of_ne_zero ht0
-      by_cases hN0 : N = 0
-      · subst hN0
-        omega
-      · obtain ⟨N', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN0
-        have hc0 : (Nat.stirlingFirst (N' + 1) 0 : ℤ) = 0 := by simp
-        have hC0 : (∑ j ∈ Finset.range (N' + 1 + 1),
-            (Nat.stirlingFirst (N' + 1) j : ℤ) * (-1 : ℤ) ^ j *
-              (Nat.stirlingSecond (j + s) t' : ℤ)) = 0 :=
-          ih t' s (by omega)
-        have term : ∀ j : ℕ,
-            (Nat.stirlingFirst (N' + 1 + 1) (j + 1) : ℤ) * (-1 : ℤ) ^ (j + 1) *
-              (Nat.stirlingSecond ((j + 1) + s) (t' + 1) : ℤ) =
-              -((N' + 1 : ℤ) *
-                ((Nat.stirlingFirst (N' + 1) (j + 1) : ℤ) * (-1 : ℤ) ^ j *
-                  (Nat.stirlingSecond ((j + 1) + s) (t' + 1) : ℤ)) +
-                (Nat.stirlingFirst (N' + 1) j : ℤ) * (-1 : ℤ) ^ j *
-                  (Nat.stirlingSecond ((j + 1) + s) (t' + 1) : ℤ)) := by
-          intro j
-          rw [Nat.stirlingFirst_succ_succ]
-          push_cast
-          rw [pow_succ]
-          ring
-        have hsum : (∑ j ∈ Finset.range (N' + 1 + 1),
-              (Nat.stirlingFirst (N' + 1 + 1) (j + 1) : ℤ) * (-1 : ℤ) ^ (j + 1) *
-                (Nat.stirlingSecond ((j + 1) + s) (t' + 1) : ℤ)) =
-            -((N' + 1 : ℤ) *
-              (∑ j ∈ Finset.range (N' + 1 + 1),
-                (Nat.stirlingFirst (N' + 1) (j + 1) : ℤ) * (-1 : ℤ) ^ j *
-                  (Nat.stirlingSecond ((j + 1) + s) (t' + 1) : ℤ)) +
-              (∑ j ∈ Finset.range (N' + 1 + 1),
-                (Nat.stirlingFirst (N' + 1) j : ℤ) * (-1 : ℤ) ^ j *
-                  (Nat.stirlingSecond ((j + 1) + s) (t' + 1) : ℤ))) := by
-          have hcongr := Finset.sum_congr (s₁ := Finset.range (N' + 1 + 1)) rfl
-            (fun j _ => term j)
-          rw [hcongr, Finset.sum_neg_distrib, Finset.sum_add_distrib,
-            ← Finset.mul_sum]
-        have hA1 : (∑ j ∈ Finset.range (N' + 1 + 1),
-              (Nat.stirlingFirst (N' + 1) (j + 1) : ℤ) * (-1 : ℤ) ^ j *
-                (Nat.stirlingSecond ((j + 1) + s) (t' + 1) : ℤ)) =
-            (Nat.stirlingFirst (N' + 1) 0 : ℤ) *
-              (Nat.stirlingSecond (0 + s) (t' + 1) : ℤ) -
-              (∑ j ∈ Finset.range (N' + 1 + 1),
-                (Nat.stirlingFirst (N' + 1) j : ℤ) * (-1 : ℤ) ^ j *
-                  (Nat.stirlingSecond (j + s) (t' + 1) : ℤ)) :=
-          shifted_stirling_sum (N' + 1)
-            (fun i => (Nat.stirlingSecond (i + s) (t' + 1) : ℤ))
-        have esh : ∀ j, (j + 1) + s = (j + s) + 1 := fun j => by omega
-        have srec : ∀ j : ℕ,
-            (Nat.stirlingSecond ((j + 1) + s) (t' + 1) : ℤ) =
-              (t' + 1 : ℤ) * (Nat.stirlingSecond (j + s) (t' + 1) : ℤ) +
-                (Nat.stirlingSecond (j + s) t' : ℤ) := by
-          intro j
-          rw [esh j, Nat.stirlingSecond_succ_succ]
-          push_cast
-          ring
-        have hA0 : (∑ j ∈ Finset.range (N' + 1 + 1),
-              (Nat.stirlingFirst (N' + 1) j : ℤ) * (-1 : ℤ) ^ j *
-                (Nat.stirlingSecond ((j + 1) + s) (t' + 1) : ℤ)) =
-            (t' + 1 : ℤ) *
-              (∑ j ∈ Finset.range (N' + 1 + 1),
-                (Nat.stirlingFirst (N' + 1) j : ℤ) * (-1 : ℤ) ^ j *
-                  (Nat.stirlingSecond (j + s) (t' + 1) : ℤ)) +
-              (∑ j ∈ Finset.range (N' + 1 + 1),
-                (Nat.stirlingFirst (N' + 1) j : ℤ) * (-1 : ℤ) ^ j *
-                  (Nat.stirlingSecond (j + s) t' : ℤ)) := by
-          rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl (fun j _ => ?_)
-          rw [srec j]
-          ring
-        have hD1 : (Nat.stirlingFirst (N' + 1) 0 : ℤ) *
-            (Nat.stirlingSecond (0 + s) (t' + 1) : ℤ) = 0 := by
-          rw [hc0, zero_mul]
-        rw [hsum, hA1, hA0, hD1, hC0]
-        by_cases hlt : t' + 1 < N' + 1
-        · have hB0 : (∑ j ∈ Finset.range (N' + 1 + 1),
-              (Nat.stirlingFirst (N' + 1) j : ℤ) * (-1 : ℤ) ^ j *
-                (Nat.stirlingSecond (j + s) (t' + 1) : ℤ)) = 0 :=
-            ih (t' + 1) s hlt
-          rw [hB0]
-          ring
-        · have hNT : (↑N' + 1 : ℤ) = (↑t' + 1 : ℤ) := by
-            exact_mod_cast (by omega : N' + 1 = t' + 1)
-          rw [hNT]
-          ring
+    · subst t
+      rw [Finset.sum_range_succ']
+      simp [Nat.add_right_comm _ 1 s]
+    rw [stirling_sum_succ N (fun j => Nat.stirlingSecond (j + s) t)]
+    simp only [Nat.add_right_comm _ 1 s, Nat.stirlingSecond_succ_left _ _ ht0, Nat.cast_add,
+      Nat.cast_mul, mul_add, mul_left_comm _ (t : ℤ), Finset.sum_add_distrib, ← Finset.mul_sum,
+      ih (t - 1) (by omega), add_zero]
+    -- At t = N the coefficients cancel; for t < N the remaining sum vanishes.
+    rcases (Nat.le_of_lt_succ ht).eq_or_lt with rfl | h
+    · exact sub_self _
+    · simp [ih t h]
 
 /-- **Unsigned r-Stirling numbers of the first kind.** For natural numbers $n$, $m$ and $r$, the
 unsigned $r$-Stirling number of the first kind $[n, m]_r$ is the coefficient of $x^m$ in the
@@ -215,48 +122,12 @@ $[n, 0]_r$. -/
 theorem rStirlingFirst_succ (n m r : ℕ) (hr : 1 ≤ r) (hrn : r ≤ n) :
     rStirlingFirst (n + 1) m r =
       rStirlingFirst n (m - 1) r + n * rStirlingFirst n m r := by
-  have hprod : (∏ k ∈ Finset.Ico r (n + 1),
-        ((Polynomial.X : Polynomial ℕ) + Polynomial.C k)) =
-      (∏ k ∈ Finset.Ico r n,
-        ((Polynomial.X : Polynomial ℕ) + Polynomial.C k)) *
-        ((Polynomial.X : Polynomial ℕ) + Polynomial.C n) :=
-    Finset.prod_Ico_succ_top hrn _
-  have hP : ((Polynomial.X : Polynomial ℕ) ^ r *
-      ∏ k ∈ Finset.Ico r (n + 1),
-        ((Polynomial.X : Polynomial ℕ) + Polynomial.C k)) =
-      ((Polynomial.X : Polynomial ℕ) ^ r *
-        ∏ k ∈ Finset.Ico r n,
-          ((Polynomial.X : Polynomial ℕ) + Polynomial.C k)) *
-        ((Polynomial.X : Polynomial ℕ) + Polynomial.C n) := by
-    rw [hprod]
-    ring
-  have hLHS : rStirlingFirst (n + 1) m r =
-      (((Polynomial.X : Polynomial ℕ) ^ r *
-        ∏ k ∈ Finset.Ico r n,
-          ((Polynomial.X : Polynomial ℕ) + Polynomial.C k)) *
-        ((Polynomial.X : Polynomial ℕ) + Polynomial.C n)).coeff m := by
-    unfold rStirlingFirst
-    rw [hP]
-  rw [hLHS, mul_add, Polynomial.coeff_add, Polynomial.coeff_mul_C]
-  unfold rStirlingFirst
   cases m with
-  | zero =>
-    rw [show (0 : ℕ) - 1 = 0 from rfl]
-    have hQX0 : ((((Polynomial.X : Polynomial ℕ) ^ r *
-        ∏ k ∈ Finset.Ico r n,
-          ((Polynomial.X : Polynomial ℕ) + Polynomial.C k)) *
-        Polynomial.X)).coeff 0 = 0 := by
-      rw [Polynomial.coeff_zero_eq_eval_zero]
-      simp
-    have hQ0 : (((Polynomial.X : Polynomial ℕ) ^ r *
-        ∏ k ∈ Finset.Ico r n,
-          ((Polynomial.X : Polynomial ℕ) + Polynomial.C k))).coeff 0 = 0 :=
-      rStirlingFirst_zero_of_pos n r hr
-    rw [hQX0, hQ0]
-    ring
-  | succ m' =>
-    rw [Nat.add_sub_cancel, Polynomial.coeff_mul_X]
-    ring
+  | zero => simp [rStirlingFirst_zero_of_pos _ r hr]
+  | succ m =>
+    unfold rStirlingFirst
+    rw [Finset.prod_Ico_succ_top hrn, ← mul_assoc, mul_add, Polynomial.coeff_add,
+      Polynomial.coeff_mul_X, Polynomial.coeff_mul_C, Nat.add_sub_cancel, mul_comm _ n]
 
 /-- For natural numbers $N$, $m$ and $r$ with $m < r \le N$, the alternating sum
 $$\sum_{k=r}^{N+r-m} [N, m+k-r] \, \lbrace k-1, r-1 \rbrace \, (-1)^k$$
