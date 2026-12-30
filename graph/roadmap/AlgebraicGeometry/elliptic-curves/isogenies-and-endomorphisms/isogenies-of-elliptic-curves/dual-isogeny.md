@@ -25,6 +25,10 @@ Moreover $\varphi\circ\hat\varphi=[m]_{E'}$, $\deg\hat\varphi=m$, and $\hat\varp
 - [The kernel of a nonzero isogeny has order its separable degree](kernel-order-equals-separable-degree.md), for the kernel of a separable isogeny of prime degree
 - [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../../../GroupTheory/group-basics/lagrange-theorem.md), for the fact that a group of order $\ell$ is killed by $\ell$
 - [Multiplication by p factors through the Frobenius](multiplication-by-p-factors-through-frobenius.md)
+- [The principal polarization of an elliptic curve](../../principal-polarization-of-an-elliptic-curve.md), its item 1, for $E$ and $E'$ as abelian varieties of dimension $1$ over $k$
+- [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), its item 1, for $\varphi$ as a homomorphism of abelian varieties over $k$
+- [Characterizations of isogenies of abelian varieties](../../../abelian-varieties/rigidity-line-bundles-and-duality/isogenies-over-a-field/characterizations-of-isogenies.md), for $\varphi$ finite, flat and surjective over $k$
+- [Universal effective epimorphisms for fpqc coverings](../../../algebraic-stacks/flat-descent/fpqc-universal-effective-epimorphisms.md), for the descent of $\hat\varphi$ to $k$, which need not be perfect
 
 ## Sources
 
