@@ -59,6 +59,20 @@ private lemma rel {I J : Ideal (R K)} (h : I.absNorm.Coprime J.absNorm) :
 private lemma normRat (rk : finrank ℚ K = 2) (n : ℕ) : (pr K n).absNorm = n ^ 2 := by
   rw [absNorm_span_natCast, RingOfIntegers.rank, rk]
 
+/-- For a number field `K` and positive `n`, every ideal in `prim K n` is nonzero. -/
+private lemma primNeZero {n : ℕ} (hn : 0 < n) (I : prim K n) : I.val ≠ 0 := by
+  apply Ideal.absNorm_eq_zero_iff.not.mp
+  rw [I.property.1]
+  exact pow_ne_zero 2 hn.ne'
+
+/-- In a quadratic number field `K`, if `p` and `n` are coprime, the ideal `(p)` is
+relatively prime to every ideal in `prim K n`. -/
+private lemma relRatPrim (rk : finrank ℚ K = 2) {p n : ℕ} (co : p.Coprime n)
+    (I : prim K n) : IsRelPrime (pr K p) I.val := by
+  apply rel
+  rw [normRat rk, I.property.1]
+  exact (co.pow_left _).pow_right _
+
 private lemma tensorPrim (rk : finrank ℚ K = 2) {a b : ℕ} (co : a.Coprime b) (ap : 0 < a)
     (_bp : 0 < b) :
     ∃ e : prim K a × prim K b ≃ prim K (a * b), ∀ t, (e t).val = t.1.val * t.2.val := by
@@ -69,20 +83,10 @@ private lemma tensorPrim (rk : finrank ℚ K = 2) {a b : ℕ} (co : a.Coprime b)
   have primProd (x : prim K a) (y : prim K b) (p : ℕ) (hp : p.Prime)
     (dv : pr K p ∣ x.val * y.val) : False := by
     by_cases hd : p ∣ b
-    · have pc : p.Coprime a := (co.symm.of_dvd_left hd); apply y.property.2 p hp
-      exact
-        (rel
-              (by
-                rw [normRat rk, dA]
-                exact (pc.pow_left _).pow_right _)).dvd_of_dvd_mul_left
-          dv
-    · have pc := hp.coprime_iff_not_dvd.mpr hd; apply x.property.2 p hp
-      exact
-        (rel
-              (by
-                rw [normRat rk, dB]
-                exact (pc.pow_left _).pow_right _)).dvd_of_dvd_mul_right
-          dv
+    · apply y.property.2 p hp
+      exact (relRatPrim rk (co.symm.of_dvd_left hd) x).dvd_of_dvd_mul_left dv
+    · apply x.property.2 p hp
+      exact (relRatPrim rk (hp.coprime_iff_not_dvd.mpr hd) y).dvd_of_dvd_mul_right dv
   let f (t : prim K a × prim K b) : prim K (a * b) :=
     ⟨t.1.val * t.2.val, by rw [map_mul, dA, dB, mul_pow], primProd t.1 t.2⟩
   have inj : Function.Injective f := by
@@ -93,10 +97,7 @@ private lemma tensorPrim (rk : finrank ℚ K = 2) {a b : ℕ} (co : a.Coprime b)
       (rel (by rw [dA, dB]; exact cop)).dvd_of_dvd_mul_right (e ▸ dvd_mul_right ..)
     have xeq : x = u := Subtype.ext (dvd_antisymm (le x u y v h) (le u x v y h.symm))
     subst u
-    have xn : x.val ≠ 0 := by
-      intro z; have h := dA x; rw [z, map_zero] at h
-      exact (pow_ne_zero 2 ap.ne') h.symm
-    exact Prod.ext rfl (Subtype.ext (mul_left_cancel₀ xn h))
+    exact Prod.ext rfl (Subtype.ext (mul_left_cancel₀ (primNeZero ap x) h))
   have sur : Function.Surjective f := by
     intro I; have dvd := idDvd I; simp only [mul_pow, pmul] at dvd
     obtain ⟨x, y, dx, dy, eq⟩ := exists_dvd_and_dvd_of_dvd_mul dvd
@@ -401,9 +402,9 @@ private noncomputable def fibers (n : ℕ) (np : 0 < n) :
   have chooseGen (I : G) : ∃ a : R K, I.val.val = Ideal.span { a } := I.property.principal
   choose g hg using chooseGen
   have non (I : G) : g I ≠ 0 := by
-    intro z; have h := I.val.property.1
-    rw [hg, z, Ideal.span_singleton_zero, Ideal.absNorm_bot] at h
-    exact (pow_ne_zero 2 np.ne') h.symm
+    intro z
+    apply primNeZero np I.val
+    rw [hg, z, Ideal.span_singleton_zero]; rfl
   let J (x : nums K n) : G :=
     ⟨⟨Ideal.span { x.val }, x.property.1, fun p hp dv =>
         x.property.2 p hp (Ideal.span_singleton_dvd_span_singleton_iff_dvd.mp dv)⟩,
@@ -465,6 +466,16 @@ private lemma cPow {I : Ideal (R K)} (hi : I ≠ 0) (a : ℕ) : cls (I ^ a) = cl
 private lemma cOne {I : Ideal (R K)} (hi : I ≠ 0) : cls I = 1 ↔ I.IsPrincipal := by
   rw [cls, dite_eq_left (mem_nonZeroDivisors_of_ne_zero hi)]
   exact ClassGroup.mk0_eq_one_iff _
+
+/-- If a rational prime `p` factors in the integers of a number field as `(p) = P * Q`
+with `P ≠ Q` and both absolute norms equal to `p`, their classes are inverses. -/
+private lemma clsInvOfPair {p : ℕ} (hp : p.Prime) {P Q : Ideal (R K)}
+    (pair : goodPair K p P Q) : cls Q = (cls P)⁻¹ := by
+  have pn := (idPrime hp pair.2.1).ne_zero
+  have qn := (idPrime hp pair.2.2.1).ne_zero
+  apply eq_inv_of_mul_eq_one_right
+  rw [← cMul pn qn, cOne (mul_ne_zero pn qn), ← pair.2.2.2]
+  exact ⟨_, rfl⟩
 
 private lemma signData (rk : finrank ℚ K = 2) (n : ℕ) (np : 0 < n) :
     (Nonempty (prim K n) →
@@ -548,12 +559,7 @@ private lemma signData (rk : finrank ℚ K = 2) (n : ℕ) (np : 0 < n) :
         ih]
   rw [mapProd]; apply Fintype.prod_congr; intro p
   rw [show powI b p = (pick b p) ^ (2 * n.factorization p.val) from rfl, cPow (pn p)]
-  have hp := pair p; have nonP := (idPrime (pf p) hp.2.1).ne_zero
-  have nonQ := (idPrime (pf p) hp.2.2.1).ne_zero
-  have inv : cls (Q p) = (cls (P p))⁻¹ := by
-    apply eq_inv_of_mul_eq_one_right
-    rw [← cMul nonP nonQ, ← hp.2.2.2]
-    apply (cOne (by rw [hp.2.2.2]; exact mul_ne_zero nonP nonQ)).mpr; exact ⟨_, rfl⟩
+  have inv := clsInvOfPair (pf p) (pair p)
   unfold pick; split <;> simp_all [← zpow_natCast]
 
 private lemma globalCount [IsTotallyComplex K] (rk : finrank ℚ K = 2) (n : ℕ)
@@ -580,8 +586,7 @@ private lemma globalCount [IsTotallyComplex K] (rk : finrank ℚ K = 2) (n : ℕ
   · rintro ⟨p, hp, h⟩; exact ⟨fun z => h (spl ⟨(e z).1.val⟩ p hp)⟩
   · intro P Q pair; obtain ⟨iso, form⟩ := eq P Q pair; rw [card]; congr 1
     apply Nat.card_congr; apply Equiv.symm; apply Equiv.subtypeEquiv iso; intro b
-    rw [← form, cOne]; intro z; have h := (iso b).property.1
-    simp only [z, map_zero] at h; exact (pow_ne_zero 2 np.ne') h.symm
+    rw [← form, cOne (primNeZero np (iso b))]
 
 private lemma primaryCount [IsTotallyComplex K] (rk : finrank ℚ K = 2) {p k : ℕ}
     (hp : p.Prime) (hk : 0 < k) {P Q : Ideal (R K)} (pair : goodPair K p P Q)
@@ -591,15 +596,9 @@ private lemma primaryCount [IsTotallyComplex K] (rk : finrank ℚ K = 2) {p k : 
   have count := (globalCount rk (p ^ k) (pow_pos hp.pos _)).1; rw [count]
   obtain ⟨iso, form⟩ := localEquiv rk hp hk pair
   have pn := (idPrime hp pair.2.1).ne_zero; have qn := (idPrime hp pair.2.2.1).ne_zero
-  have inv : cls Q = (cls P)⁻¹ := by
-    apply eq_inv_of_mul_eq_one_right
-    rw [← cMul pn qn, ← pair.2.2.2]
-    apply (cOne (by rw [pair.2.2.2]; exact mul_ne_zero pn qn)).mpr; exact ⟨_, rfl⟩
+  have inv := clsInvOfPair hp pair
   have rule (b : Bool) : (iso b).val.IsPrincipal ↔ 5 ∣ k := by
-    have zero : (iso b).val ≠ 0 := by
-      rw [form]
-      split <;> exact pow_ne_zero _ (by assumption)
-    rw [← cOne zero, form]
+    rw [← cOne (primNeZero (pow_pos hp.pos _) (iso b)), form]
     cases b <;>
       simp only [Bool.false_eq_true, ite_false, ite_true, cPow pn, cPow qn, inv, inv_pow,
         inv_eq_one, ← orderOf_dvd_iff_pow_eq_one, ord]
@@ -666,18 +665,13 @@ private lemma basis47 (rk : finrank ℚ K = 2) (θ : K) (root : θ ^ 2 = -47) :
     Finsupp.add_apply, Finsupp.smul_apply, Module.Basis.repr_self_apply]
   norm_num; ring
 
-private lemma spanDiv (T : Type*) [CommRing T] [IsDedekindDomain T] (u v : T)
-    (rel : u * v = 2 ^ 5) : span { u } ∣ (Ideal.span ({ 2, u } : Set T)) ^ 5 := by
-  let J := Ideal.span ({ u } : Set T); let f := Ideal.Quotient.mk J
-  have hu : f u = 0 :=
-    Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _))
-  have h2 : (f 2) ^ 5 = 0 := by rw [← map_pow, ← rel, map_mul, hu, zero_mul]
-  have eq : ((Ideal.span ({ 2, u } : Set T)) ^ 5).map f = ⊥ := by
-    rw [Ideal.map_pow, Ideal.map_span, Set.image_insert_eq, Set.image_singleton, hu,
-      Ideal.span_insert, Ideal.span_singleton_zero, sup_bot_eq, Ideal.span_singleton_pow,
-      h2, Ideal.span_singleton_zero]
-  have le := (Ideal.map_eq_bot_iff_le_ker f).mp eq
-  exact Ideal.dvd_iff_le.mpr (by simpa [f] using le)
+/-- In a commutative ring, if `x + y = 9`, the ideals `(x)` and `(2, y)` are coprime. -/
+private lemma dyadicCoprime {T : Type*} [inst : CommRing T] {x y : T} (h : x + y = 9) :
+    IsCoprime (Ideal.span {x}) (Ideal.span {2, y}) := by
+  refine Ideal.isCoprime_iff_exists.mpr ⟨x, Ideal.subset_span rfl, y - 4 * 2, ?_, ?_⟩
+  · exact sub_mem (Ideal.subset_span (Set.mem_insert_of_mem _ rfl))
+      (Ideal.mul_mem_left _ _ (Ideal.subset_span (Set.mem_insert ..)))
+  · rw [← add_sub_assoc, h]; norm_num
 
 private lemma smallNorm (a b : ℤ) (h : a ^ 2 + a * b + 12 * b ^ 2 ≤ 2) : b = 0 := by
   by_contra non; have bp := sq_pos_of_ne_zero non; have bb : 1 ≤ b ^ 2 := by omega
@@ -697,61 +691,32 @@ private lemma special [IsTotallyComplex K] (rk : finrank ℚ K = 2) (θ : K)
   let u := 4 + w; let v := 5 - w; let Q := Ideal.span ({ 2, v } : Set (R K))
   let J := Ideal.span ({ u } : Set (R K)); let H := Ideal.span ({ v } : Set (R K))
   have uv : u * v = 2 ^ 5 := by dsimp [u, v]; linear_combination -sq
-  have Pu : P = Ideal.span { 2, u } := by
-    have m {a : R K} : (2 : R K) ∈ Ideal.span ({ 2, a } : Set (R K)) :=
-      Ideal.subset_span (Set.mem_insert ..)
-    have m' (a : R K) : a ∈ Ideal.span ({ 2, a } : Set (R K)) :=
-      Ideal.subset_span (Set.mem_insert_of_mem _ rfl)
-    apply le_antisymm <;> apply Ideal.span_le.mpr <;> intro x hx
-    · rcases hx with h | h
-      · simpa [h] using (m (a := u))
-      · have hxw : x = w := Set.mem_singleton_iff.mp h; subst x
-        have four := (Ideal.span ({ 2, u } : Set (R K))).mul_mem_left 2 m
-        change w ∈ Ideal.span { 2, u }; rw [show w = u - 2 * 2 by
-        dsimp [u]; ring]
-        exact sub_mem (m' u) four
-    · rcases hx with h | h
-      · simpa [h, P] using (m (a := w))
-      · obtain rfl := Set.mem_singleton_iff.mp h
-        have four := P.mul_mem_left 2 (m (a := w)); change u ∈ P
-        rw [show u = 2 * 2 + w by dsimp [u]; ring]; exact add_mem four (m' w)
-  have d : P * Q = pr K 2 := by
-    rw [Pu]; change Ideal.span { 2, u } * Ideal.span { 2, v } = Ideal.span {(2 : R K)}
-    rw [Ideal.span_insert, Ideal.span_insert (2 : R K) { v }, Ideal.sup_mul,
-      Ideal.mul_sup, Ideal.mul_sup]
-    simp only [Ideal.span_singleton_mul_span_singleton]
-    apply le_antisymm
-    · simp only [sup_le_iff, Ideal.span_singleton_le_iff_mem, Ideal.mem_span_singleton]
-      exact
-        ⟨⟨dvd_mul_right .., dvd_mul_right ..⟩, dvd_mul_left ..,
-          uv ▸ dvd_pow_self _ (by decide : 5 ≠ 0)⟩
-    · apply (Ideal.span_singleton_le_iff_mem _).mpr
-      let Z : Ideal (R K) :=
-        (Ideal.span {2 * 2} ⊔ Ideal.span {2 * v}) ⊔
-          (Ideal.span {u * 2} ⊔ Ideal.span {u * v})
-      change (2 : R K) ∈ Z
-      have m1 : (2 * 2 : R K) ∈ Z :=
-        (le_sup_left.trans le_sup_left : Ideal.span {2 * 2} ≤ Z) (Ideal.subset_span rfl)
-      have m2 : 2 * v ∈ Z :=
-        (le_sup_right.trans le_sup_left : Ideal.span {2 * v} ≤ Z) (Ideal.subset_span rfl)
-      have m3 : u * 2 ∈ Z :=
-        (le_sup_left.trans le_sup_right : Ideal.span {u * 2} ≤ Z) (Ideal.subset_span rfl)
-      convert sub_mem (add_mem m2 m3) (Z.mul_mem_left 4 m1) using 1; dsimp [u, v]; ring
+  have Pu : P = Ideal.span {2, u} := by
+    rw [show u = 2 * 2 + w by dsimp [u]; ring, Ideal.span_pair_left_mul_add]
+  have sum : u + v = 9 := by dsimp [u, v]; ring
+  have jq : IsCoprime J Q := dyadicCoprime sum
+  have ph : IsCoprime P H := by
+    rw [Pu]
+    exact (dyadicCoprime ((add_comm v u).trans sum)).symm
+  have pq : IsCoprime P Q := by
+    apply jq.of_isCoprime_of_dvd_left
+    rw [Ideal.dvd_iff_le, Pu, Ideal.span_insert]
+    exact le_sup_right
   have tot : J * H = (pr K 2) ^ 5 := by
     rw [Ideal.span_singleton_mul_span_singleton, Ideal.span_singleton_pow]
     exact congrArg (fun x : R K => Ideal.span { x }) uv
-  obtain ⟨A, ha⟩ : J ∣ P ^ 5 := Pu ▸ spanDiv (R K) u v uv
-  obtain ⟨B, hb⟩ : H ∣ Q ^ 5 := spanDiv (R K) v u ((mul_comm ..).trans uv)
-  have jnz : J * H ≠ 0 := by rw [tot]; exact pow_ne_zero _ (by simp [pr])
-  have ab : A * B = 1 := by
-    apply mul_left_cancel₀ jnz
-    calc
-      J * H * (A * B) = J * A * (H * B) := by ring
-      _ = P ^ 5 * Q ^ 5 := by rw [ha, hb]
-      _ = J * H * 1 := by rw [← mul_pow, d, tot, mul_one]
-  have eqA : A = 1 :=
-    Ideal.isUnit_iff.mp (isUnit_of_dvd_one ⟨B, ab.symm⟩) |>.trans Ideal.one_eq_top.symm
-  have fifth : P ^ 5 = J := by rw [ha, eqA, mul_one]
+  have d : P * Q = pr K 2 := by
+    have pSup : P = pr K 2 ⊔ J := by rw [Pu, Ideal.span_insert]; rfl
+    have qSup : Q = pr K 2 ⊔ H := by unfold Q; rw [Ideal.span_insert]; rfl
+    apply le_antisymm
+    · rw [pSup, Ideal.sup_mul, qSup, Ideal.mul_sup J, tot]
+      exact sup_le Ideal.mul_le_left (sup_le Ideal.mul_le_right (Ideal.pow_le_self (by decide)))
+    · rw [Ideal.mul_eq_inf_of_isCoprime pq, pSup, qSup]
+      exact le_inf le_sup_left le_sup_left
+  have fifth : P ^ 5 = J := by
+    rw [← d, mul_pow] at tot
+    exact dvd_antisymm (ph.pow_left.dvd_of_dvd_mul_right (tot ▸ dvd_mul_right ..))
+      (jq.pow_right.dvd_of_dvd_mul_right (tot ▸ dvd_mul_right ..))
   have nu : J.absNorm = 32 := by
     rw [Ideal.absNorm_span_singleton]; have h := N 4 1
     norm_num at h; change (norm ℤ (4 + w)).natAbs = 32; rw [h]; decide
@@ -762,12 +727,10 @@ private lemma special [IsTotallyComplex K] (rk : finrank ℚ K = 2) (θ : K)
     have h := congrArg Ideal.absNorm d
     rw [map_mul, pn, normRat rk] at h; omega
   have ne : P ≠ Q := by
-    intro same; have vu : v ∈ P := same ▸ Ideal.subset_span (Set.mem_insert_of_mem _ rfl)
-    have uu : u ∈ P := Pu ▸ Ideal.subset_span (Set.mem_insert_of_mem _ rfl)
-    have two : (2 : R K) ∈ P := Ideal.subset_span (Set.mem_insert ..)
-    have one : (1 : R K) ∈ P := by
-      convert sub_mem (add_mem uu vu) (P.mul_mem_left 4 two) using 1; dsimp [u, v]; ring
-    rw [Ideal.eq_top_of_isUnit_mem P one isUnit_one, Ideal.absNorm_top] at pn
+    intro same
+    have top := pq.sup_eq
+    rw [← same, sup_idem] at top
+    rw [top, Ideal.absNorm_top] at pn
     contradiction
   have no : cls P ≠ 1 := by
     intro h; obtain ⟨x, hx⟩ := ((cOne (idPrime Nat.prime_two pn).ne_zero).mp h).principal
