@@ -934,106 +934,6 @@ def liftPhysicalSet (A : Finset (Fin 9)) : Finset (Fin 10) :=
 lemma q5Logical_injective : Function.Injective q5Logical := by
   decide +revert
 
-set_option maxHeartbeats 600000 in
--- The case analysis and character sums over `ZMod 5` take about 300000 heartbeats.
-lemma quinary_phase_physical_sum (A : Finset (Fin 9)) (hA : A.card = 4)
-    (a b : Fin 2 → ZMod 2) (x y : A → ZMod 5) :
-    (∑ z : {i : Fin 9 // i ∉ A} → ZMod 5,
-      ZMod.stdAddChar (quinaryPhase a (paste(A, x, z))) *
-        star (ZMod.stdAddChar (quinaryPhase b (paste(A, y, z))))) =
-      if a = b ∧ x = y then (5 ^ 5 : ℂ) else 0 := by
-  let d : Fin 10 → ZMod 5 :=
-    quinaryWord a (paste(A, x, 0)) - quinaryWord b (paste(A, y, 0))
-  let c : {i : Fin 9 // i ∉ A} → ZMod 5 :=
-    fun i => ∑ j, q5Graph (Fin.succ i.1) j * d j
-  let e : ZMod 5 := graphPhase q5Graph d +
-    q5Logical b * (∑ j, q5Graph 0 j * d j) +
-    ∑ i ∈ A.attach, y i * ∑ j, q5Graph (Fin.succ i.1) j * d j
-  have hd (z : {i : Fin 9 // i ∉ A} → ZMod 5) :
-      quinaryWord a (paste(A, x, z)) - quinaryWord b (paste(A, y, z)) = d := by
-    funext i
-    refine Fin.cases ?_ (fun k => ?_) i
-    · simp [d]
-    · by_cases hk : k ∈ A <;> simp [d, Equiv.piEquivPiSubtypeProd_symm_apply, hk]
-  have hform (z : {i : Fin 9 // i ∉ A} → ZMod 5) :
-      quinaryPhase a (paste(A, x, z)) - quinaryPhase b (paste(A, y, z)) =
-        e + ∑ i, c i * z i := by
-    unfold quinaryPhase
-    rw [q5Phase_sub]
-    have hdj (j : Fin 10) :
-        quinaryWord a (paste(A, x, z)) j - quinaryWord b (paste(A, y, z)) j = d j :=
-      congrFun (hd z) j
-    simp_rw [hdj]
-    have hsplit :
-        (∑ i : Fin 10, quinaryWord b (paste(A, y, z)) i *
-          ∑ j, q5Graph i j * d j) =
-        q5Logical b * (∑ j, q5Graph 0 j * d j) +
-          ∑ i : Fin 9, paste(A, y, z) i *
-            ∑ j, q5Graph (Fin.succ i) j * d j := by
-      rw [Fin.sum_univ_succ]
-      simp only [quinaryWord_zero, quinaryWord_succ]
-    rw [hsplit]
-    have hg := congrArg (graphPhase q5Graph) (hd z)
-    rw [hg]
-    rw [sum_paste_mul A y z]
-    dsimp only [e, c]
-    have ht :
-        (∑ i : {i : Fin 9 // i ∉ A}, z i *
-          ∑ j, q5Graph (Fin.succ i.1) j * d j) =
-        ∑ i : {i : Fin 9 // i ∉ A},
-          (∑ j, q5Graph (Fin.succ i.1) j * d j) * z i := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      ac_rfl
-    rw [ht]
-    ring
-  simp_rw [stdAddChar_mul_star, hform, sum_stdAddChar_affine]
-  have hcard : Fintype.card {i : Fin 9 // i ∉ A} = 5 := by
-    rw [Fintype.card_subtype_compl (fun i : Fin 9 => i ∈ A)]
-    simpa [hA] using (show Fintype.card (Fin 9) - A.card = 5 by simp [hA])
-  have hc : c = 0 ↔ a = b ∧ x = y := by
-    constructor
-    · intro hc0
-      have hd0 : d = 0 := by
-        apply q5Graph_zero_of_supported (liftPhysicalSet A) (by simp [hA])
-        · intro i hi
-          have hi0 : i ≠ 0 := by
-            intro hiEq
-            subst i
-            exact hi (liftPhysicalSet_zero A)
-          obtain ⟨k, rfl⟩ := Fin.eq_succ_of_ne_zero hi0
-          have hk : k ∉ A := by simpa using hi
-          simp [d, Equiv.piEquivPiSubtypeProd_symm_apply, hk]
-        · intro i hi
-          have hi0 : i ≠ 0 := by
-            intro hiEq
-            subst i
-            exact hi (liftPhysicalSet_zero A)
-          obtain ⟨k, rfl⟩ := Fin.eq_succ_of_ne_zero hi0
-          have hk : k ∉ A := by simpa using hi
-          exact congrFun hc0 ⟨k, hk⟩
-      constructor
-      · apply q5Logical_injective
-        have hz := congrFun hd0 0
-        exact sub_eq_zero.mp (by simpa [d] using hz)
-      · funext i
-        have hi := congrFun hd0 (Fin.succ i.1)
-        exact sub_eq_zero.mp (by simpa [d, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using hi)
-    · rintro ⟨rfl, rfl⟩
-      funext i
-      simp [c, d]
-  by_cases h : a = b ∧ x = y
-  · have hc0 := hc.mpr h
-    rw [ite_eq_left hc0, ite_eq_left h]
-    simp only [hcard]
-    rcases h with ⟨rfl, rfl⟩
-    have hd0 : d = 0 := by
-      funext i
-      simp [d]
-    simp [hd0, e, graphPhase]
-  · have hc0 : c ≠ 0 := fun hc0 => h (hc.mp hc0)
-    simp [hc0, h]
-
 lemma q5_phase_paste_affine (A : Finset (Fin 10))
     (x y : A → ZMod 5) (z : {i : Fin 10 // i ∉ A} → ZMod 5) :
     let d := paste(A, x, 0) - paste(A, y, 0)
@@ -1104,6 +1004,44 @@ lemma q5_phase_paste_sum (A : Finset (Fin 10)) (hA : A.card = 5)
     simp [d, b, graphPhase, hcard]
   · have hc0 : c ≠ 0 := fun hc0 => hxy (hc.mp hc0)
     simp [hc0, hxy]
+
+lemma quinary_phase_physical_sum (A : Finset (Fin 9)) (hA : A.card = 4)
+    (a b : Fin 2 → ZMod 2) (x y : A → ZMod 5) :
+    (∑ z : {i : Fin 9 // i ∉ A} → ZMod 5,
+      ZMod.stdAddChar (quinaryPhase a (paste(A, x, z))) *
+        star (ZMod.stdAddChar (quinaryPhase b (paste(A, y, z))))) =
+      if a = b ∧ x = y then (5 ^ 5 : ℂ) else 0 := by
+  let e : {i : Fin 9 // i ∉ A} ≃ {j : Fin 10 // j ∉ liftPhysicalSet A} :=
+    Equiv.ofBijective (fun i => ⟨i.1.succ, by simpa using i.2⟩) (by
+      constructor
+      · intro i j h
+        exact Subtype.ext (Fin.succ_injective 9 (congrArg Subtype.val h))
+      · rintro ⟨j, hj⟩
+        obtain ⟨i, rfl⟩ := Fin.eq_succ_of_ne_zero (show j ≠ 0 by rintro rfl; simp at hj)
+        exact ⟨⟨i, by simpa using hj⟩, rfl⟩)
+  let reindex := e.symm.arrowCongr (Equiv.refl (ZMod 5))
+  -- Restricting to the logical vertex and the shifted vertices of A discards the zero padding.
+  let fixed (u : Fin 2 → ZMod 2) (v : A → ZMod 5) : liftPhysicalSet A → ZMod 5 :=
+    fun i => quinaryWord u (paste(A, v, 0)) i.1
+  have hword (u : Fin 2 → ZMod 2) (v : A → ZMod 5)
+      (z : {j : Fin 10 // j ∉ liftPhysicalSet A} → ZMod 5) :
+      quinaryWord u (paste(A, v, reindex z)) = paste(liftPhysicalSet A, fixed u v, z) := by
+    funext j
+    refine Fin.cases ?_ (fun i => ?_) j
+    · simp [fixed, Equiv.piEquivPiSubtypeProd_symm_apply]
+    · by_cases hi : i ∈ A <;> simp [fixed, Equiv.piEquivPiSubtypeProd_symm_apply, hi]
+      rfl
+  have heq : fixed a x = fixed b y ↔ a = b ∧ x = y := by
+    constructor
+    · intro h
+      refine ⟨q5Logical_injective (congrFun h ⟨0, liftPhysicalSet_zero A⟩), ?_⟩
+      funext i
+      simpa [fixed, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using
+        congrFun h ⟨i.1.succ, (liftPhysicalSet_succ A _).mpr i.2⟩
+    · rintro ⟨rfl, rfl⟩
+      rfl
+  rw [← reindex.sum_comp]
+  simp only [quinaryPhase, hword, q5_phase_paste_sum (liftPhysicalSet A) (by simp [hA]), heq]
 
 /-- For an arbitrary index type `ι`, a function `ι → Fin 10` is the same thing as a pair of
 functions `ι → ZMod 2` and `ι → ZMod 5`, split pointwise by `bitPart` and `quintPart`. -/
