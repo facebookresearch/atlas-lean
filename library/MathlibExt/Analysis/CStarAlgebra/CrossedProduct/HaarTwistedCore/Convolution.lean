@@ -23,11 +23,13 @@ public import Mathlib.MeasureTheory.Group.Integral
 /-!
 # Haar twisted convolution of compact coefficients
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. For core coefficients
-f,h, write (f*h)(s)=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ. The convolution is continuous and compactly
-supported, with tsupport(f*h)⊆tsupport(f)*tsupport(h). It is associative and complex-bilinear
-on the coefficient core, with zero coefficient as an absorbing element.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets, A a nonunital complex C-star algebra and α a point-norm action of G on A. For
+core coefficients f,h, write (f*h)(s)=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ. The convolution is
+continuous and compactly supported, with tsupport(f*h)⊆tsupport(f)*tsupport(h). It is
+complex-bilinear on the coefficient core, with zero coefficient as an absorbing element. If G
+carries its Borel measurable structure and μ is left invariant, the convolution is associative.
+A regular left Haar measure on a locally compact Borel topological group is a special case.
 -/
 
 @[expose] public section
@@ -45,8 +47,12 @@ noncomputable section
 universe uG uA
 
 variable {G : Type uG} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [MeasurableSpace G]
 variable {A : Type uA} [NonUnitalCStarAlgebra A]
+
+section OpensMeasurable
+
+variable [OpensMeasurableSpace G]
 
 /-- **Kernel of twisted convolution.**
 
@@ -57,7 +63,7 @@ function kernel α f h s t is K(s,t).
 def kernel (α : PointNormCStarAction G A) (f g : C_c(G, A)) (s t : G) : A :=
   f t * α t (g (t⁻¹ * s))
 
-omit [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G] in
+omit [MeasurableSpace G] [OpensMeasurableSpace G] in
 /-- **Joint continuity of the convolution kernel.**
 
 Let G be a topological group, A a nonunital complex C-star algebra and α a point-norm action.
@@ -70,7 +76,7 @@ theorem continuous_kernel (α : PointNormCStarAction G A) (f g : C_c(G, A)) :
     (α.continuous_apply continuous_snd
       ((map_continuous g).comp (continuous_snd.inv.mul continuous_fst)))
 
-omit [IsTopologicalGroup G] [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G] in
+omit [IsTopologicalGroup G] [MeasurableSpace G] [OpensMeasurableSpace G] in
 /-- **The kernel vanishes outside the first coefficient support.**
 
 Let G be a group with a topology, A a nonunital complex C-star algebra and α a point-norm
@@ -81,14 +87,14 @@ theorem kernel_zero_of_notMem_tsupport_left (α : PointNormCStarAction G A)
     (f g : C_c(G, A)) (s t : G) (ht : t ∉ tsupport f) : kernel α f g s t = 0 := by
   rw [kernel, image_eq_zero_of_notMem_tsupport ht, zero_mul]
 
-variable (μ : Measure G) [μ.IsHaarMeasure] [μ.Regular]
+variable (μ : Measure G) [IsFiniteMeasureOnCompacts μ]
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Integrability of each convolution kernel.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For compactly supported continuous f,h:G→A,
-define K(s,t)=f(t)*α_t(h(t⁻¹*s)). For every s∈G, t↦K(s,t) is μ-integrable.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For compactly supported continuous
+f,h:G→A, define K(s,t)=f(t)*α_t(h(t⁻¹*s)). For every s∈G, t↦K(s,t) is μ-integrable.
 -/
 theorem integrable_kernel (α : PointNormCStarAction G A) (f g : C_c(G, A)) (s : G) :
     Integrable (kernel α f g s) μ := by
@@ -110,8 +116,7 @@ def convolutionValue (α : PointNormCStarAction G A) (f g : C_c(G, A)) (s : G) :
   letI : NormedSpace ℝ A := NormedSpace.restrictScalars ℝ ℂ A
   ∫ t : G, kernel α f g s t ∂μ
 
-omit [IsTopologicalGroup G] [LocallyCompactSpace G] [BorelSpace G]
-  [μ.IsHaarMeasure] [μ.Regular] in
+omit [IsTopologicalGroup G] [OpensMeasurableSpace G] [IsFiniteMeasureOnCompacts μ] in
 /-- **Convolution vanishes outside the product of supports.**
 
 Let G be a group with a topology and measurable structure, μ any measure on G, A a nonunital
@@ -134,12 +139,13 @@ theorem convolutionValue_zero_of_notMem_product (α : PointNormCStarAction G A)
       rw [kernel, image_eq_zero_of_notMem_tsupport hg, α.apply_zero, mul_zero]
     · exact kernel_zero_of_notMem_tsupport_left α f g s t ht
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Continuity of the convolution coefficient.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For compactly supported continuous f,h:G→A,
-define K(s,t)=f(t)*α_t(h(t⁻¹*s)). The coefficient function s↦∫ t:G, K(s,t) ∂μ is continuous.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For compactly supported continuous
+f,h:G→A, define K(s,t)=f(t)*α_t(h(t⁻¹*s)). The coefficient function s↦∫ t:G, K(s,t) ∂μ is
+continuous.
 -/
 theorem continuous_convolutionValue (α : PointNormCStarAction G A) (f g : C_c(G, A)) :
     Continuous (convolutionValue μ α f g) := by
@@ -162,7 +168,7 @@ theorem continuous_convolutionValue (α : PointNormCStarAction G A) (f g : C_c(G
   rw [hfun] at hc
   exact continuousOn_univ.mp hc
 
-omit [LocallyCompactSpace G] [BorelSpace G] [μ.IsHaarMeasure] [μ.Regular] in
+omit [OpensMeasurableSpace G] [IsFiniteMeasureOnCompacts μ] in
 /-- **Support bound for twisted convolution.**
 
 Let G be a topological group with a measurable structure, μ a measure on G, A a nonunital
@@ -180,9 +186,10 @@ theorem tsupport_convolutionValue_subset (α : PointNormCStarAction G A) (f g : 
 
 /-- **Compactly supported continuous convolution.**
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. For f,h∈C_c(G,A),
-ccConvolution μ α f h is the compactly supported continuous function s↦∫ t:G,
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a regular left Haar measure on a locally compact Borel topological
+group), A a nonunital complex C-star algebra and α a point-norm action of G on A. For
+f,h∈C_c(G,A), ccConvolution μ α f h is the compactly supported continuous function s↦∫ t:G,
 f(t)*α_t(h(t⁻¹*s)) ∂μ.
 -/
 def ccConvolution (α : PointNormCStarAction G A) (f g : C_c(G, A)) : C_c(G, A) where
@@ -192,12 +199,12 @@ def ccConvolution (α : PointNormCStarAction G A) (f g : C_c(G, A)) : C_c(G, A) 
     (f.hasCompactSupport.mul g.hasCompactSupport).of_isClosed_subset
       (isClosed_tsupport _) (tsupport_convolutionValue_subset μ α f g)
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Evaluation of compactly supported convolution.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For f,h∈C_c(G,A) and s∈G, ccConvolution μ α f h
-s=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For f,h∈C_c(G,A) and s∈G,
+ccConvolution μ α f h s=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ.
 -/
 theorem ccConvolution_apply (α : PointNormCStarAction G A) (f g : C_c(G, A)) (s : G) :
     ccConvolution μ α f g s =
@@ -207,20 +214,22 @@ theorem ccConvolution_apply (α : PointNormCStarAction G A) (f g : C_c(G, A)) (s
 
 /-- **Convolution on the measure-indexed coefficient core.**
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. For core coefficients
-f,h, write (f*h)(s)=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ. The map convolution μ α sends f,h∈Carrier μ
-α to the core element f*h with these compactly supported continuous coefficient values.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a regular left Haar measure on a locally compact Borel topological
+group), A a nonunital complex C-star algebra and α a point-norm action of G on A. For core
+coefficients f,h, write (f*h)(s)=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ. The map convolution μ α sends
+f,h∈Carrier μ α to the core element f*h with these compactly supported continuous coefficient
+values.
 -/
 def convolution (α : PointNormCStarAction G A) (f g : Carrier μ α) : Carrier μ α :=
   fromCc μ α (ccConvolution μ α (toCc μ α f) (toCc μ α g))
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Evaluation of a core convolution.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For f,h∈Carrier μ α and s∈G, convolution μ α f h
-s=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For f,h∈Carrier μ α and s∈G,
+convolution μ α f h s=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ.
 -/
 theorem convolution_apply (α : PointNormCStarAction G A) (f g : Carrier μ α) (s : G) :
     convolution μ α f g s =
@@ -228,12 +237,12 @@ theorem convolution_apply (α : PointNormCStarAction G A) (f g : Carrier μ α) 
       ∫ t : G, f t * α t (g (t⁻¹ * s)) ∂μ :=
   rfl
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Zero in the first convolution factor.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For core coefficients f,h, write (f*h)(s)=∫ t:G,
-f(t)*α_t(h(t⁻¹*s)) ∂μ. For every h∈Carrier μ α, convolution μ α 0 h=0.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For core coefficients f,h, write
+(f*h)(s)=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ. For every h∈Carrier μ α, convolution μ α 0 h=0.
 -/
 theorem convolution_zero_left (α : PointNormCStarAction G A) (g : Carrier μ α) :
     convolution μ α 0 g = 0 := by
@@ -243,12 +252,12 @@ theorem convolution_zero_left (α : PointNormCStarAction G A) (g : Carrier μ α
   rw [convolution_apply]
   simp only [toCc_zero, CompactlySupportedContinuousMap.zero_apply, zero_mul, integral_zero]
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Zero in the second convolution factor.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For core coefficients f,h, write (f*h)(s)=∫ t:G,
-f(t)*α_t(h(t⁻¹*s)) ∂μ. For every f∈Carrier μ α, convolution μ α f 0=0.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For core coefficients f,h, write
+(f*h)(s)=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ. For every f∈Carrier μ α, convolution μ α f 0=0.
 -/
 theorem convolution_zero_right (α : PointNormCStarAction G A) (f : Carrier μ α) :
     convolution μ α f 0 = 0 := by
@@ -259,12 +268,12 @@ theorem convolution_zero_right (α : PointNormCStarAction G A) (f : Carrier μ �
   simp only [toCc_zero, CompactlySupportedContinuousMap.zero_apply,
     α.apply_zero, mul_zero, integral_zero]
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Additivity in the first convolution factor.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For core coefficients f,h, write (f*h)(s)=∫ t:G,
-f(t)*α_t(h(t⁻¹*s)) ∂μ. For f,h,k∈Carrier μ α, (f+h)*k=f*k+h*k.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For core coefficients f,h, write
+(f*h)(s)=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ. For f,h,k∈Carrier μ α, (f+h)*k=f*k+h*k.
 -/
 theorem convolution_add_left (α : PointNormCStarAction G A) (f g h : Carrier μ α) :
     convolution μ α (f + g) h = convolution μ α f h + convolution μ α g h := by
@@ -281,12 +290,12 @@ theorem convolution_add_left (α : PointNormCStarAction G A) (f g h : Carrier μ
   exact integral_add (integrable_kernel μ α (toCc μ α f) (toCc μ α h) s)
     (integrable_kernel μ α (toCc μ α g) (toCc μ α h) s)
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Additivity in the second convolution factor.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For core coefficients f,h, write (f*h)(s)=∫ t:G,
-f(t)*α_t(h(t⁻¹*s)) ∂μ. For f,h,k∈Carrier μ α, f*(h+k)=f*h+f*k.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For core coefficients f,h, write
+(f*h)(s)=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ. For f,h,k∈Carrier μ α, f*(h+k)=f*h+f*k.
 -/
 theorem convolution_add_right (α : PointNormCStarAction G A) (f g h : Carrier μ α) :
     convolution μ α f (g + h) = convolution μ α f g + convolution μ α f h := by
@@ -303,12 +312,12 @@ theorem convolution_add_right (α : PointNormCStarAction G A) (f g h : Carrier �
   exact integral_add (integrable_kernel μ α (toCc μ α f) (toCc μ α g) s)
     (integrable_kernel μ α (toCc μ α f) (toCc μ α h) s)
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Complex scaling in the first convolution factor.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For core coefficients f,h, write (f*h)(s)=∫ t:G,
-f(t)*α_t(h(t⁻¹*s)) ∂μ. For c∈ℂ and f,h∈Carrier μ α, (c•f)*h=c•(f*h).
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For core coefficients f,h, write
+(f*h)(s)=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ. For c∈ℂ and f,h∈Carrier μ α, (c•f)*h=c•(f*h).
 -/
 theorem convolution_smul_left (α : PointNormCStarAction G A) (c : ℂ) (f g : Carrier μ α) :
     convolution μ α (c • f) g = c • convolution μ α f g := by
@@ -328,12 +337,12 @@ theorem convolution_smul_left (α : PointNormCStarAction G A) (c : ℂ) (f g : C
   simpa only [hL, kernel] using
     L.integral_comp_comm (integrable_kernel μ α (toCc μ α f) (toCc μ α g) s)
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Complex scaling in the second convolution factor.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For core coefficients f,h, write (f*h)(s)=∫ t:G,
-f(t)*α_t(h(t⁻¹*s)) ∂μ. For c∈ℂ and f,h∈Carrier μ α, f*(c•h)=c•(f*h).
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For core coefficients f,h, write
+(f*h)(s)=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ. For c∈ℂ and f,h∈Carrier μ α, f*(c•h)=c•(f*h).
 -/
 theorem convolution_smul_right (α : PointNormCStarAction G A) (c : ℂ) (f g : Carrier μ α) :
     convolution μ α f (c • g) = c • convolution μ α f g := by
@@ -352,13 +361,19 @@ theorem convolution_smul_right (α : PointNormCStarAction G A) (c : ℂ) (f g : 
   simpa only [hL, kernel] using
     L.integral_comp_comm (integrable_kernel μ α (toCc μ α f) (toCc μ α g) s)
 
-omit [LocallyCompactSpace G] [μ.Regular] in
+end OpensMeasurable
+
+section Associativity
+
+variable [BorelSpace G] (μ : Measure G) [IsFiniteMeasureOnCompacts μ] [μ.IsMulLeftInvariant]
+
 /-- **Associativity at each convolution coefficient.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For core coefficients f,h, write (f*h)(s)=∫ t:G,
-f(t)*α_t(h(t⁻¹*s)) ∂μ. For f,h,k∈C_c(G,A) and s∈G, convolutionValue μ α (ccConvolution μ α f
-h) k s=convolutionValue μ α f (ccConvolution μ α h k) s.
+Let G be a Borel topological group, μ a left-invariant measure on G finite on compact sets
+(for instance a left Haar measure), A a nonunital complex C-star algebra and α a point-norm
+action of G on A. For core coefficients f,h, write (f*h)(s)=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ. For
+f,h,k∈C_c(G,A) and s∈G, convolutionValue μ α (ccConvolution μ α f h) k s=convolutionValue μ α
+f (ccConvolution μ α h k) s.
 -/
 theorem convolutionValue_assoc (α : PointNormCStarAction G A) (f g h : C_c(G, A)) (s : G) :
     convolutionValue μ α (ccConvolution μ α f g) h s =
@@ -428,12 +443,12 @@ theorem convolutionValue_assoc (α : PointNormCStarAction G A) (f g h : C_c(G, A
           rfl
   exact hLeft.trans (hSwap.trans hRight)
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Associativity of Haar twisted convolution.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For core coefficients f,h, write (f*h)(s)=∫ t:G,
-f(t)*α_t(h(t⁻¹*s)) ∂μ. For all f,h,k∈Carrier μ α, (f*h)*k=f*(h*k).
+Let G be a Borel topological group, μ a left-invariant measure on G finite on compact sets
+(for instance a left Haar measure), A a nonunital complex C-star algebra and α a point-norm
+action of G on A. For core coefficients f,h, write (f*h)(s)=∫ t:G, f(t)*α_t(h(t⁻¹*s)) ∂μ. For
+all f,h,k∈Carrier μ α, (f*h)*k=f*(h*k).
 -/
 theorem convolution_assoc (α : PointNormCStarAction G A) (f g h : Carrier μ α) :
     convolution μ α (convolution μ α f g) h = convolution μ α f (convolution μ α g h) := by
@@ -444,6 +459,8 @@ theorem convolution_assoc (α : PointNormCStarAction G A) (f g h : Carrier μ α
     convolutionValue μ α (toCc μ α f)
       (ccConvolution μ α (toCc μ α g) (toCc μ α h)) s
   exact convolutionValue_assoc μ α (toCc μ α f) (toCc μ α g) (toCc μ α h) s
+
+end Associativity
 
 end
 

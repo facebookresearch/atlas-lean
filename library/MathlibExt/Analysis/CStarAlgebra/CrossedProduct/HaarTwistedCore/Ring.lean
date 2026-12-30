@@ -18,11 +18,12 @@ public import Mathlib.Algebra.Group.Action.Defs
 /-!
 # The nonunital Haar twisted convolution algebra
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. For core coefficients
+Let G be a Borel topological group, μ a left-invariant measure on G finite on compact sets, A
+a nonunital complex C-star algebra and α a point-norm action of G on A. For core coefficients
 f,h:G→A, twisted convolution is (f*h)(x)=∫ s:G, f(s)*α_s(h(s⁻¹*x)) ∂μ. The core Carrier μ α is
 a nonunital complex algebra with pointwise addition and scalar multiplication and the
-associative product *. Complex scaling satisfies (c•f)*h=c•(f*h)=f*(c•h).
+associative product *. Complex scaling satisfies (c•f)*h=c•(f*h)=f*(c•h). A regular left Haar
+measure on a locally compact Borel topological group is a special case.
 -/
 
 @[expose] public section
@@ -39,14 +40,16 @@ noncomputable section
 universe uG uA
 
 variable {G : Type uG} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [MeasurableSpace G] [BorelSpace G]
 variable {A : Type uA} [NonUnitalCStarAlgebra A]
-variable (μ : Measure G) [μ.IsHaarMeasure] [μ.Regular] (α : PointNormCStarAction G A)
+variable (μ : Measure G) [IsFiniteMeasureOnCompacts μ] [μ.IsMulLeftInvariant]
+  (α : PointNormCStarAction G A)
 
 /-- **Haar twisted convolution multiplication.**
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. For core coefficients
+Let G be a Borel topological group, μ a measure on G finite on compact sets (for instance a
+regular left Haar measure on a locally compact Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For core coefficients
 f,h:G→A, twisted convolution is (f*h)(x)=∫ s:G, f(s)*α_s(h(s⁻¹*x)) ∂μ. This integral is the
 product on Carrier μ α.
 -/
@@ -55,7 +58,8 @@ instance instMulCarrier : Mul (Carrier μ α) :=
 
 /-- **Nonunital ring of twisted core coefficients.**
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
+Let G be a Borel topological group, μ a left-invariant measure on G finite on compact sets
+(for instance a regular left Haar measure on a locally compact Borel topological group), A a
 nonunital complex C-star algebra and α a point-norm action of G on A. For core coefficients
 f,h:G→A, twisted convolution is (f*h)(x)=∫ s:G, f(s)*α_s(h(s⁻¹*x)) ∂μ. The core Carrier μ α is
 a nonunital ring: its addition is pointwise, the product is associative and distributive, and
@@ -72,8 +76,9 @@ instance instNonUnitalRingCarrier : NonUnitalRing (Carrier μ α) where
 
 /-- **Scalar compatibility in the first convolution factor.**
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. For core coefficients
+Let G be a Borel topological group, μ a measure on G finite on compact sets (for instance a
+regular left Haar measure on a locally compact Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For core coefficients
 f,h:G→A, twisted convolution is (f*h)(x)=∫ s:G, f(s)*α_s(h(s⁻¹*x)) ∂μ. For c∈ℂ and core
 coefficients f,h, (c•f)*h=c•(f*h).
 -/
@@ -82,8 +87,9 @@ instance instIsScalarTowerCarrier : IsScalarTower ℂ (Carrier μ α) (Carrier �
 
 /-- **Scalar compatibility in the second convolution factor.**
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. For core coefficients
+Let G be a Borel topological group, μ a measure on G finite on compact sets (for instance a
+regular left Haar measure on a locally compact Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For core coefficients
 f,h:G→A, twisted convolution is (f*h)(x)=∫ s:G, f(s)*α_s(h(s⁻¹*x)) ∂μ. For c∈ℂ and core
 coefficients f,h, f*(c•h)=c•(f*h).
 -/
