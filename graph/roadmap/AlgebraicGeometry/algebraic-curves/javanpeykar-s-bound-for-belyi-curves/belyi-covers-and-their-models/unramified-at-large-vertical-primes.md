@@ -18,18 +18,17 @@ its ramification index is one and $\kappa(\xi)/\kappa(\eta)$ is separable.
 - [Flat morphism of schemes](../../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
 - [Vertical prime divisors on a regular arithmetic surface](../../../arithmetic-geometry/arakelov-surfaces-and-bogomolov/arakelov-surfaces-and-pairing/regular-arithmetic-surface.md)
 - [Residue separability at a prime](../../../../RingTheory/ramification/tame-and-wild-ramification/is-residue-separable-at.md)
+- [Discrete valuation rings](../../../../RingTheory/valuation-rings/discrete-valuation-rings/discrete-valuation-ring.md)
 
 ## Proof depends on
 
 - [The discrete valuation ring at a height-one prime](../../../../RingTheory/valuation-rings/discrete-valuation-rings-at-height-one-primes/is-discrete-valuation-ring-of-height-eq.md)
-- [The fundamental identity for extensions of discrete valuation rings](../../../../RingTheory/dedekind-domains/extensions-of-discrete-valuation-rings/sum-ramification-idx-mul-inertia-deg-eq.md)
-- [Characterization of tame ramification](../../../../RingTheory/ramification/tame-and-wild-ramification/is-tamely-ramified-at-iff.md)
+- [Vertical multiplicity over a smooth relative curve](vertical-multiplicity-over-a-smooth-base-curve.md)
+- [Tameness above the extension degree](tameness-above-the-extension-degree.md)
 
 ## Expansion
 
-A good expansion includes the equality of the vertical ramification index with the multiplicity
-of the corresponding fibre component, and tameness at divisors of residue characteristic
-larger than the degree of the cover.
+Check the normalization and reduced-fibre hypotheses in the proof of Theorem 4.3.2. Identify the localized normalization at the generic point of the base fibre with the integral closure before selecting a prime above it.
 
 ## Sources
 
