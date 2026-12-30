@@ -45,74 +45,8 @@ private def flags (p : ℕ) (j : J) : Bool :=
     0,0,112,0,0,0,0,0,0,0,0,0,42,0,0,0,0,0,127,0,0,0,0,0,0,0,0,0,0,0,0,0,112,0,0,0,0,0,
       0] : Array ℕ).getD p 0).testBit j.val
 private def countUp (j : J) := ((primeSet 199).filter fun p => flags p j).card
-private def ref (p : ℕ) := ∀ j : J, allowed p → splits p j = flags p j
-private instance decRef (p : ℕ) : Decidable (ref p) := by unfold ref; infer_instance
-private lemma allRootsAt0 : ∀ u : Fin 10, ref (0 + u.val) := by decide +kernel
-private lemma allRootsAt10 : ∀ u : Fin 10, ref (10 + u.val) := by decide +kernel
-private lemma allRootsAt20 : ∀ u : Fin 10, ref (20 + u.val) := by decide +kernel
-private lemma allRootsAt30 : ∀ u : Fin 10, ref (30 + u.val) := by decide +kernel
-private lemma allRootsAt40 : ∀ u : Fin 10, ref (40 + u.val) := by decide +kernel
-private lemma allRootsAt50 : ∀ u : Fin 10, ref (50 + u.val) := by decide +kernel
-private lemma allRootsAt60 : ∀ u : Fin 10, ref (60 + u.val) := by decide +kernel
-private lemma allRootsAt70 : ∀ u : Fin 10, ref (70 + u.val) := by decide +kernel
-private lemma allRootsAt80 : ∀ u : Fin 10, ref (80 + u.val) := by decide +kernel
-private lemma allRootsAt90 : ∀ u : Fin 10, ref (90 + u.val) := by decide +kernel
-private lemma allRootsAt100 : ∀ u : Fin 10, ref (100 + u.val) := by decide +kernel
-private lemma allRootsAt110 : ∀ u : Fin 10, ref (110 + u.val) := by decide +kernel
-private lemma allRootsAt120 : ∀ u : Fin 10, ref (120 + u.val) := by decide +kernel
-private lemma allRootsAt130 : ∀ u : Fin 10, ref (130 + u.val) := by decide +kernel
-private lemma allRootsAt140 : ∀ u : Fin 10, ref (140 + u.val) := by decide +kernel
-private lemma allRootsAt150 : ∀ u : Fin 10, ref (150 + u.val) := by decide +kernel
-private lemma allRootsAt160 : ∀ u : Fin 10, ref (160 + u.val) := by decide +kernel
-private lemma allRootsAt170 : ∀ u : Fin 10, ref (170 + u.val) := by decide +kernel
-private lemma allRootsAt180 : ∀ u : Fin 10, ref (180 + u.val) := by decide +kernel
-private lemma allRootsAt190 : ∀ u : Fin 10, ref (190 + u.val) := by decide +kernel
-private lemma allRootsFrom0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 120) : ref n := by
-  by_cases h0 : n < 10
-  · exact (show 0 + (n-0) = n by omega) ▸ allRootsAt0 ⟨n - 0, by omega⟩
-  by_cases h10 : n < 20
-  · exact (show 10 + (n-10) = n by omega) ▸ allRootsAt10 ⟨n - 10, by omega⟩
-  by_cases h20 : n < 30
-  · exact (show 20 + (n-20) = n by omega) ▸ allRootsAt20 ⟨n - 20, by omega⟩
-  by_cases h30 : n < 40
-  · exact (show 30 + (n-30) = n by omega) ▸ allRootsAt30 ⟨n - 30, by omega⟩
-  by_cases h40 : n < 50
-  · exact (show 40 + (n-40) = n by omega) ▸ allRootsAt40 ⟨n - 40, by omega⟩
-  by_cases h50 : n < 60
-  · exact (show 50 + (n-50) = n by omega) ▸ allRootsAt50 ⟨n - 50, by omega⟩
-  by_cases h60 : n < 70
-  · exact (show 60 + (n-60) = n by omega) ▸ allRootsAt60 ⟨n - 60, by omega⟩
-  by_cases h70 : n < 80
-  · exact (show 70 + (n-70) = n by omega) ▸ allRootsAt70 ⟨n - 70, by omega⟩
-  by_cases h80 : n < 90
-  · exact (show 80 + (n-80) = n by omega) ▸ allRootsAt80 ⟨n - 80, by omega⟩
-  by_cases h90 : n < 100
-  · exact (show 90 + (n-90) = n by omega) ▸ allRootsAt90 ⟨n - 90, by omega⟩
-  by_cases h100 : n < 110
-  · exact (show 100 + (n-100) = n by omega) ▸ allRootsAt100 ⟨n - 100, by omega⟩
-  exact (show 110 + (n-110) = n by omega) ▸ allRootsAt110 ⟨n - 110, by omega⟩
-private lemma allRootsFrom120 (n : ℕ) (lo : 120 ≤ n) (hi : n < 200) : ref n := by
-  by_cases h120 : n < 130
-  · exact (show 120 + (n-120) = n by omega) ▸ allRootsAt120 ⟨n - 120, by omega⟩
-  by_cases h130 : n < 140
-  · exact (show 130 + (n-130) = n by omega) ▸ allRootsAt130 ⟨n - 130, by omega⟩
-  by_cases h140 : n < 150
-  · exact (show 140 + (n-140) = n by omega) ▸ allRootsAt140 ⟨n - 140, by omega⟩
-  by_cases h150 : n < 160
-  · exact (show 150 + (n-150) = n by omega) ▸ allRootsAt150 ⟨n - 150, by omega⟩
-  by_cases h160 : n < 170
-  · exact (show 160 + (n-160) = n by omega) ▸ allRootsAt160 ⟨n - 160, by omega⟩
-  by_cases h170 : n < 180
-  · exact (show 170 + (n-170) = n by omega) ▸ allRootsAt170 ⟨n - 170, by omega⟩
-  by_cases h180 : n < 190
-  · exact (show 180 + (n-180) = n by omega) ▸ allRootsAt180 ⟨n - 180, by omega⟩
-  exact (show 190 + (n-190) = n by omega) ▸ allRootsAt190 ⟨n - 190, by omega⟩
-private lemma allRoots (n : ℕ) (lo : 0 ≤ n) (hi : n < 200) : ref n := by
-  by_cases h0 : n < 120
-  · exact allRootsFrom0 n (by omega) (by omega)
-  exact allRootsFrom120 n (by omega) (by omega)
-private lemma known (p : ℕ) (h : p ≤ 199) (a : allowed p) (j : J) :
-    splits p j = flags p j := allRoots p (by omega) (by omega) j a
+private lemma known : ∀ p ≤ 199, allowed p → ∀ j : J, splits p j = flags p j := by
+  decide +kernel
 private lemma pset (n p : ℕ) : p ∈ primeSet n ↔ p ≤ n ∧ allowed p := by
   simp only [primeSet,Finset.mem_filter,Finset.mem_range,Nat.lt_succ_iff]
 private lemma counts (j : J) : ((primeSet 199).filter fun p => splits p j).card =
