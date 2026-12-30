@@ -175,51 +175,6 @@ theorem properTwoEquiv_symm_apply (P : NoncrossingPartition 2) (hP : P ≠ indis
 ### Arity three – two-block constructor and classification
 -/
 
-private lemma univ_ne_bot_fin_three :
-    (Finset.univ : Finset (Fin 3)) ≠ (⊥ : Finset (Fin 3)) := by
-  intro h
-  have h_mem : (0 : Fin 3) ∈ (Finset.univ : Finset (Fin 3)) := mem_univ _
-  rw [h] at h_mem
-  simp at h_mem
-
-private lemma sum_card_parts_three (P : NoncrossingPartition 3) :
-    ∑ B ∈ P.val.parts, B.card = 3 := by
-  have h_sum := P.val.sum_card_parts
-  rw [Finset.card_fin] at h_sum
-  exact h_sum
-
-private lemma one_le_card_of_mem_parts_three {P : NoncrossingPartition 3}
-    {B : Finset (Fin 3)} (hB : B ∈ P.val.parts) : 1 ≤ B.card := by
-  have h_nonempty : B.Nonempty := P.val.nonempty_of_mem_parts hB
-  exact one_le_card.mpr h_nonempty
-
-private lemma card_erase_fin_three (a : Fin 3) :
-    (Finset.univ.erase a).card = 2 := by
-  rw [Finset.card_erase_of_mem (mem_univ a), Finset.card_fin]
-
-private lemma erase_nonempty_fin_three (a : Fin 3) : (Finset.univ.erase a).Nonempty := by
-  rw [Finset.nonempty_iff_ne_empty]
-  intro h_eq
-  have h_card : (Finset.univ.erase a).card = 0 := by rw [h_eq]; simp
-  rw [card_erase_fin_three] at h_card
-  omega
-
-private lemma card_twoBlockParts (a : Fin 3) :
-    ({ {a}, Finset.univ.erase a } : Finset (Finset (Fin 3))).card = 2 := by
-  have h_ne : ({a} : Finset (Fin 3)) ≠ Finset.univ.erase a := by
-    intro h_eq
-    have h1 : ({a} : Finset (Fin 3)).card = 1 := by simp
-    have h2 : (Finset.univ.erase a).card = 2 := card_erase_fin_three a
-    have h : ({a} : Finset (Fin 3)).card = (Finset.univ.erase a).card := by rw [h_eq]
-    omega
-  have h_notMem : ({a} : Finset (Fin 3)) ∉
-      ({Finset.univ.erase a} : Finset (Finset (Fin 3))) := by
-    rw [mem_singleton]
-    exact h_ne
-  have h_eq : ({ {a}, Finset.univ.erase a } : Finset (Finset (Fin 3))) =
-      insert {a} {Finset.univ.erase a} := rfl
-  rw [h_eq, card_insert_of_notMem h_notMem, card_singleton]
-
 /-- **Two-block partition of three points.** For $a \in \{0, 1, 2\}$, this is the noncrossing
 partition of $\{0, 1, 2\}$ whose blocks are $\{a\}$ and $\{0, 1, 2\} \setminus \{a\}$. -/
 def twoBlockPartition (a : Fin 3) : NoncrossingPartition 3 :=
@@ -229,182 +184,42 @@ def twoBlockPartition (a : Fin 3) : NoncrossingPartition 3 :=
 @[simp]
 theorem twoBlockPartition_parts (a : Fin 3) :
     (twoBlockPartition a).val.parts = { {a}, Finset.univ.erase a } := by
-  have hB_sub : ({a} : Finset (Fin 3)) ⊆ Finset.univ := by
-    intro x _
-    exact mem_univ x
-  have hB_ne : ({a} : Finset (Fin 3)).Nonempty := ⟨a, mem_singleton_self a⟩
-  have h_sdiff_eq_erase :
-      Finset.univ \ ({a} : Finset (Fin 3)) = Finset.univ.erase a :=
-    Finset.sdiff_singleton_eq_erase a _
-  have h_compl : (Finset.univ \ ({a} : Finset (Fin 3))).Nonempty := by
-    rw [h_sdiff_eq_erase]
-    exact erase_nonempty_fin_three a
-  have h_def : (twoBlockPartition a).val =
-      Finpartition.atomise Finset.univ ({ {a} } : Finset (Finset (Fin 3))) := rfl
-  have h_atom := Finpartition.atomise_singleton_parts hB_sub hB_ne h_compl
-  rw [h_def, h_atom, h_sdiff_eq_erase]
+  simpa only [twoBlockPartition, sdiff_singleton_eq_erase] using
+    Finpartition.atomise_singleton_parts (subset_univ {a}) (singleton_nonempty a)
+      univ_nontrivial.sdiff_singleton_nonempty
 
 @[simp]
 theorem twoBlockPartition_parts_card (a : Fin 3) :
     (twoBlockPartition a).val.parts.card = 2 := by
   rw [twoBlockPartition_parts]
-  exact card_twoBlockParts a
-
-private lemma biUnion_two_eq_union (B1 B2 : Finset (Fin 3)) :
-    (insert B1 {B2} : Finset (Finset (Fin 3))).biUnion id = B1 ∪ B2 := by
-  ext x
-  constructor
-  · intro hx
-    rw [mem_biUnion] at hx
-    obtain ⟨y, hy_mem, hx_in_y⟩ := hx
-    rw [mem_insert, mem_singleton] at hy_mem
-    rcases hy_mem with rfl | rfl
-    · exact mem_union_left _ hx_in_y
-    · exact mem_union_right _ hx_in_y
-  · intro hx
-    rw [mem_biUnion]
-    rw [mem_union] at hx
-    rcases hx with hx_B1 | hx_B2
-    · exact ⟨B1, mem_insert_self B1 {B2}, hx_B1⟩
-    · exact ⟨B2, mem_insert_of_mem (mem_singleton_self B2), hx_B2⟩
-
-private lemma union_two_blocks_eq_univ (P : NoncrossingPartition 3)
-    (B1 B2 : Finset (Fin 3)) (h_eq : P.val.parts = insert B1 {B2}) :
-    B1 ∪ B2 = Finset.univ := by
-  have h_biUnion : P.val.parts.biUnion id = Finset.univ := P.val.biUnion_parts
-  rw [h_eq] at h_biUnion
-  rw [biUnion_two_eq_union B1 B2] at h_biUnion
-  exact h_biUnion
-
-private lemma erase_eq_of_singleton_union_disjoint (B1 B2 : Finset (Fin 3))
-    (a : Fin 3) (h_B1_eq : B1 = {a})
-    (h_union : B1 ∪ B2 = Finset.univ) (h_disj : Disjoint B1 B2) :
-    B2 = Finset.univ.erase a := by
-  ext x
-  constructor
-  · intro hx
-    rw [mem_erase]
-    constructor
-    · intro h_x_eq_a
-      have h_x_in_B1 : x ∈ B1 := by rw [h_B1_eq, mem_singleton]; exact h_x_eq_a
-      have h_not_disj : ¬ Disjoint B1 B2 := by
-        rw [Finset.not_disjoint_iff]
-        exact ⟨x, h_x_in_B1, hx⟩
-      exact absurd h_disj h_not_disj
-    · have h_B2_sub : B2 ⊆ B1 ∪ B2 := subset_union_right
-      have h_mem : x ∈ B1 ∪ B2 := h_B2_sub hx
-      rw [h_union] at h_mem
-      exact h_mem
-  · intro hx
-    rw [mem_erase] at hx
-    obtain ⟨h_ne_a, h_mem_univ⟩ := hx
-    have h_x_not_in_B1 : x ∉ B1 := by
-      rw [h_B1_eq, mem_singleton]
-      exact h_ne_a
-    have h_x_in_union : x ∈ B1 ∪ B2 := h_union ▸ h_mem_univ
-    rw [mem_union] at h_x_in_union
-    rcases h_x_in_union with h_in_B1 | h_in_B2
-    · exact absurd h_in_B1 h_x_not_in_B1
-    · exact h_in_B2
-
-private lemma erase_eq_of_singleton_union_disjoint' (B1 B2 : Finset (Fin 3))
-    (a : Fin 3) (h_B2_eq : B2 = {a})
-    (h_union : B1 ∪ B2 = Finset.univ) (h_disj : Disjoint B1 B2) :
-    B1 = Finset.univ.erase a := by
-  rw [union_comm] at h_union
-  exact erase_eq_of_singleton_union_disjoint B2 B1 a h_B2_eq h_union h_disj.symm
-
-private lemma exists_block_card_one_of_card_two_three (P : NoncrossingPartition 3)
-    (h_card : P.val.parts.card = 2) :
-    ∃ B ∈ P.val.parts, B.card = 1 := by
-  have h_sum : ∑ B ∈ P.val.parts, B.card = 3 := sum_card_parts_three P
-  obtain ⟨B1, B2, h_ne, h_eq_parts⟩ := Finset.card_eq_two.mp h_card
-  have h_B1_mem : B1 ∈ P.val.parts := by rw [h_eq_parts]; simp
-  have h_B2_mem : B2 ∈ P.val.parts := by rw [h_eq_parts]; simp
-  have h_one_le_B1 : 1 ≤ B1.card := one_le_card_of_mem_parts_three h_B1_mem
-  have h_one_le_B2 : 1 ≤ B2.card := one_le_card_of_mem_parts_three h_B2_mem
-  have h_notMem : B1 ∉ ({B2} : Finset (Finset (Fin 3))) := by
-    rw [mem_singleton]
-    exact h_ne
-  have h_sum_pair : B1.card + B2.card = 3 := by
-    calc B1.card + B2.card
-        = B1.card + ∑ B ∈ ({B2} : Finset _), B.card := by rw [sum_singleton]
-      _ = ∑ B ∈ insert B1 {B2}, B.card := (sum_insert h_notMem).symm
-      _ = ∑ B ∈ P.val.parts, B.card := by rw [h_eq_parts]
-      _ = 3 := h_sum
-  by_cases h_B1_one : B1.card = 1
-  · exact ⟨B1, h_B1_mem, h_B1_one⟩
-  · have h_B2_one : B2.card = 1 := by omega
-    exact ⟨B2, h_B2_mem, h_B2_one⟩
-
-private lemma parts_eq_twoBlock_imp_eq_twoBlock (P : NoncrossingPartition 3)
-    (a : Fin 3) (h_parts : P.val.parts = { {a}, Finset.univ.erase a }) :
-    P = twoBlockPartition a := by
-  have h_val : P.val = (twoBlockPartition a).val := by
-    apply Finpartition.ext
-    rw [h_parts, twoBlockPartition_parts]
-  exact ext h_val
+  exact card_pair (by decide +revert)
 
 private lemma twoBlockPartition_injective :
     Function.Injective (twoBlockPartition : Fin 3 → NoncrossingPartition 3) := by
-  intro a b h_eq
-  have h_val_eq : (twoBlockPartition a).val = (twoBlockPartition b).val := by
-    rw [h_eq]
-  have h_parts_eq : ({ {a}, Finset.univ.erase a } : Finset (Finset (Fin 3))) =
-      { {b}, Finset.univ.erase b } := by
-    calc { {a}, Finset.univ.erase a } = (twoBlockPartition a).val.parts := by
-          rw [twoBlockPartition_parts]
-      _ = (twoBlockPartition b).val.parts := by rw [h_val_eq]
-      _ = { {b}, Finset.univ.erase b } := by rw [twoBlockPartition_parts]
-  have h_mem_a : ({a} : Finset (Fin 3)) ∈
-      ({ {a}, Finset.univ.erase a } : Finset (Finset (Fin 3))) := by simp
-  have h_mem_a_in_b : ({a} : Finset (Fin 3)) ∈
-      ({ {b}, Finset.univ.erase b } : Finset (Finset (Fin 3))) := by
-    rw [← h_parts_eq]
-    exact h_mem_a
-  rw [mem_insert, mem_singleton] at h_mem_a_in_b
-  rcases h_mem_a_in_b with h_eq_singleton | h_eq_erase
-  · have h_a_mem_b : a ∈ ({b} : Finset (Fin 3)) := by
-      rw [← h_eq_singleton]
-      exact mem_singleton_self a
-    rw [mem_singleton] at h_a_mem_b
-    exact h_a_mem_b
-  · exfalso
-    have h_card_left : ({a} : Finset (Fin 3)).card = 1 := by simp
-    have h_card_right : (Finset.univ.erase b).card = 2 := card_erase_fin_three b
-    have h_card_eq : ({a} : Finset (Fin 3)).card = (Finset.univ.erase b).card := by
-      rw [h_eq_erase]
-    omega
+  apply Function.Injective.of_comp (f := fun P : NoncrossingPartition 3 => P.val.parts)
+  simp only [Function.Injective, Function.comp_apply, twoBlockPartition_parts]
+  decide
 
 private lemma twoBlockPartition_surjective_on_two_blocks (P : NoncrossingPartition 3)
     (h_card : P.val.parts.card = 2) : ∃ a, P = twoBlockPartition a := by
-  have h_exists := exists_block_card_one_of_card_two_three P h_card
-  obtain ⟨B, hB_mem, hB_card_one⟩ := h_exists
-  obtain ⟨a, hBa⟩ := card_eq_one.mp hB_card_one
-  have h_B_eq_singleton : B = {a} := hBa
-  obtain ⟨B1, B2, h_ne, h_eq_parts⟩ := Finset.card_eq_two.mp h_card
-  have h_B1_mem : B1 ∈ P.val.parts := by rw [h_eq_parts]; simp
-  have h_B2_mem : B2 ∈ P.val.parts := by rw [h_eq_parts]; simp
-  have h_disj : Disjoint B1 B2 := P.val.disjoint h_B1_mem h_B2_mem h_ne
-  have h_union : B1 ∪ B2 = Finset.univ :=
-    union_two_blocks_eq_univ P B1 B2 h_eq_parts
-  have h_B_eq : B = B1 ∨ B = B2 := by
-    rw [h_eq_parts] at hB_mem
-    simp only [mem_insert, mem_singleton] at hB_mem
-    rcases hB_mem with rfl | rfl
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  have h_parts_eq : P.val.parts = { {a}, Finset.univ.erase a } := by
-    rcases h_B_eq with h_eq_B1 | h_eq_B2
-    · have h_B1_singleton : B1 = {a} := by rw [← h_eq_B1]; exact h_B_eq_singleton
-      have h_B2_erase : B2 = Finset.univ.erase a :=
-        erase_eq_of_singleton_union_disjoint B1 B2 a h_B1_singleton h_union h_disj
-      rw [h_eq_parts, h_B1_singleton, h_B2_erase]
-    · have h_B2_singleton : B2 = {a} := by rw [← h_eq_B2]; exact h_B_eq_singleton
-      have h_B1_erase : B1 = Finset.univ.erase a :=
-        erase_eq_of_singleton_union_disjoint' B1 B2 a h_B2_singleton h_union h_disj
-      rw [h_eq_parts, h_B1_erase, h_B2_singleton, pair_comm]
-  exact ⟨a, parts_eq_twoBlock_imp_eq_twoBlock P a h_parts_eq⟩
+  obtain ⟨B, C, hne, hparts⟩ := card_eq_two.mp h_card
+  have hB : B ∈ P.val.parts := by simp [hparts]
+  have hC : C ∈ P.val.parts := by simp [hparts]
+  have hd : Disjoint B C := P.val.disjoint hB hC hne
+  have hu : B ∪ C = univ := by simpa [hparts] using P.val.biUnion_parts
+  have hsingle : ∃ a, B = {a} ∨ C = {a} := by
+    rw [exists_or, ← card_eq_one, ← card_eq_one]
+    have hsum : B.card + C.card = 3 := by
+      rw [← card_union_of_disjoint hd, hu, card_fin]
+    have hBpos := P.val.one_le_card_of_mem_parts hB
+    have hCpos := P.val.one_le_card_of_mem_parts hC
+    omega
+  obtain ⟨a, ha⟩ := hsingle
+  refine ⟨a, ext (Finpartition.ext ?_)⟩
+  rw [hparts, twoBlockPartition_parts, ← sdiff_singleton_eq_erase, ← hu]
+  rcases ha with h | h
+  · rw [← h, union_sdiff_cancel_left hd]
+  · rw [← h, union_sdiff_cancel_right hd, pair_comm]
 
 /-- **Noncrossing partitions of three points have one, two or three blocks.** Every noncrossing
 partition of $\{0, 1, 2\}$ has one, two, or three blocks. -/
@@ -595,37 +410,14 @@ theorem properThreeEquiv_some (a : Fin 3) :
 @[simp]
 theorem properThreeEquiv_symm_discrete :
     properThreeEquiv.symm ⟨discrete 3, discrete_three_ne_indiscrete_three⟩ = none := by
-  have h_apply : properThreeEquiv (properThreeEquiv.symm
-      ⟨discrete 3, discrete_three_ne_indiscrete_three⟩) =
-      ⟨discrete 3, discrete_three_ne_indiscrete_three⟩ := by
-    simp [Equiv.apply_symm_apply]
-  have h_none : properThreeEquiv none =
-      (⟨discrete 3, discrete_three_ne_indiscrete_three⟩ :
-        { P : NoncrossingPartition 3 // P ≠ indiscrete 3 }) :=
-    properThreeEquiv_none
-  have h_eq : properThreeEquiv (properThreeEquiv.symm
-      ⟨discrete 3, discrete_three_ne_indiscrete_three⟩) = properThreeEquiv none := by
-    rw [h_apply, h_none]
-  exact properThreeEquiv.injective h_eq
+  exact properThreeEquiv.symm_apply_eq.mpr properThreeEquiv_none.symm
 
 @[simp]
 theorem properThreeEquiv_symm_twoBlock (a : Fin 3) :
     properThreeEquiv.symm
         ⟨twoBlockPartition a, twoBlockPartition_ne_indiscrete_three a⟩ =
       some a := by
-  have h_apply : properThreeEquiv (properThreeEquiv.symm
-      ⟨twoBlockPartition a, twoBlockPartition_ne_indiscrete_three a⟩) =
-      ⟨twoBlockPartition a, twoBlockPartition_ne_indiscrete_three a⟩ := by
-    simp [Equiv.apply_symm_apply]
-  have h_some : properThreeEquiv (some a) =
-      (⟨twoBlockPartition a, twoBlockPartition_ne_indiscrete_three a⟩ :
-        { P : NoncrossingPartition 3 // P ≠ indiscrete 3 }) :=
-    properThreeEquiv_some a
-  have h_eq : properThreeEquiv (properThreeEquiv.symm
-      ⟨twoBlockPartition a, twoBlockPartition_ne_indiscrete_three a⟩) =
-      properThreeEquiv (some a) := by
-    rw [h_apply, h_some]
-  exact properThreeEquiv.injective h_eq
+  exact properThreeEquiv.symm_apply_eq.mpr (properThreeEquiv_some a).symm
 
 /-- **Noncrossing partitions of a three-element set.** There are exactly five noncrossing
 partitions of $\{0, 1, 2\}$. -/
