@@ -83,36 +83,18 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E
 
 -- Every point of a compact set is below its support function, in the direction `y`.
 private theorem inner_le_suppFunc (hK : IsCompact K) {x : E} (hx : x ∈ K) (y : E) :
-    inner ℝ x y ≤ suppFunc K (innerSL ℝ y) := by
-  have h := le_csSup ((hK.image (innerSL ℝ y).continuous).bddAbove) ⟨x, hx, rfl⟩
-  rw [innerSL_apply_apply, real_inner_comm] at h
-  exact h
+    inner ℝ x y ≤ suppFunc K (innerSL ℝ y) :=
+  real_inner_comm x y ▸ le_csSup (hK.image (innerSL ℝ y).continuous).bddAbove ⟨x, hx, rfl⟩
 
 -- The support function of a nonempty set is the least upper bound of the inner products.
 private theorem suppFunc_le_of_inner_le (hne : K.Nonempty) {y : E} {c : ℝ}
     (h : ∀ x ∈ K, inner ℝ x y ≤ c) : suppFunc K (innerSL ℝ y) ≤ c :=
-  csSup_le (hne.image _) (by
-    rintro _ ⟨x, hx, rfl⟩
-    change (innerSL ℝ y) x ≤ c
-    rw [innerSL_apply_apply, real_inner_comm]
-    exact h x hx)
+  csSup_le (hne.image _) (forall_mem_image.2 fun x hx => (real_inner_comm x y).trans_le (h x hx))
 
 -- The support function is positively homogeneous.
-private theorem suppFunc_innerSL_smul (hK : IsCompact K) (hne : K.Nonempty) {t : ℝ} (ht : 0 < t)
-    (y : E) : suppFunc K (innerSL ℝ (t • y)) = t * suppFunc K (innerSL ℝ y) := by
-  apply le_antisymm
-  · refine suppFunc_le_of_inner_le hne fun x hx => ?_
-    rw [real_inner_smul_right]
-    exact mul_le_mul_of_nonneg_left (inner_le_suppFunc hK hx y) ht.le
-  · have h := suppFunc_le_of_inner_le hne (y := y) (c := t⁻¹ * suppFunc K (innerSL ℝ (t • y)))
-      fun x hx => by
-        have := inner_le_suppFunc hK hx (t • y)
-        rw [real_inner_smul_right] at this
-        rw [mul_comm, ← div_eq_mul_inv, le_div_iff₀ ht, mul_comm]
-        exact this
-    calc t * suppFunc K (innerSL ℝ y)
-        ≤ t * (t⁻¹ * suppFunc K (innerSL ℝ (t • y))) := mul_le_mul_of_nonneg_left h ht.le
-      _ = suppFunc K (innerSL ℝ (t • y)) := by field_simp
+private theorem suppFunc_innerSL_smul (K : Set E) {t : ℝ} (ht : 0 < t) (y : E) :
+    suppFunc K (innerSL ℝ (t • y)) = t * suppFunc K (innerSL ℝ y) := by
+  simp [suppFunc, ← smul_eq_mul, ← Real.sSup_smul_of_nonneg ht.le, ← image_smul, image_image]
 
 -- The support function is subadditive.
 private theorem suppFunc_innerSL_add_le (hK : IsCompact K) (hne : K.Nonempty) (y₁ y₂ : E) :
@@ -130,13 +112,6 @@ private theorem continuous_suppFunc_innerSL (hK : IsCompact K) :
     exact continuous_const
   · exact (suppFunc_continuous hK hne).comp (innerSL ℝ : E →L[ℝ] StrongDual ℝ E).continuous
 
--- The support function at the origin is zero.
-private theorem suppFunc_innerSL_zero (hK : IsCompact K) (hne : K.Nonempty) :
-    suppFunc K (innerSL ℝ (0 : E)) = 0 := by
-  have h := suppFunc_innerSL_smul hK hne (t := 2) two_pos (0 : E)
-  rw [smul_zero] at h
-  linarith
-
 -- A set inside the closed ball of radius `R` has support function at most `R * ‖y‖`.
 private theorem suppFunc_innerSL_le_mul_norm (hne : K.Nonempty) {R : ℝ}
     (hR : K ⊆ closedBall 0 R) (y : E) : suppFunc K (innerSL ℝ y) ≤ R * ‖y‖ :=
@@ -151,8 +126,7 @@ private theorem mul_norm_le_suppFunc_innerSL_sub (hK : IsCompact K) {z : E} {r :
     r * ‖y‖ ≤ suppFunc K (innerSL ℝ y) - inner ℝ z y := by
   by_cases hy : y = 0
   · subst hy
-    simp only [norm_zero, mul_zero, inner_zero_right, sub_zero]
-    rw [suppFunc_innerSL_zero hK ⟨z, hball (mem_closedBall_self hr)⟩]
+    simp [suppFunc, Nonempty.image_const ⟨z, hball (mem_closedBall_self hr)⟩]
   · have hn : 0 < ‖y‖ := norm_pos_iff.mpr hy
     have hmem : z + (r / ‖y‖) • y ∈ closedBall z r := by
       rw [mem_closedBall_iff_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
@@ -195,10 +169,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E
 private noncomputable def gaugeAt (K : Set E) (z y : E) : ℝ :=
   suppFunc K (innerSL ℝ y) - inner ℝ z y
 
-private theorem gaugeAt_smul (hK : IsCompact K) (hne : K.Nonempty) (z : E) {t : ℝ} (ht : 0 < t)
-    (y : E) : gaugeAt K z (t • y) = t * gaugeAt K z y := by
+private theorem gaugeAt_smul (z : E) {t : ℝ} (ht : 0 < t) (y : E) :
+    gaugeAt K z (t • y) = t * gaugeAt K z y := by
   unfold gaugeAt
-  rw [suppFunc_innerSL_smul hK hne ht, real_inner_smul_right]; ring
+  rw [suppFunc_innerSL_smul K ht, real_inner_smul_right]; ring
 
 private theorem gaugeAt_nonneg (hK : IsCompact K) {z : E} (hz : z ∈ K) (y : E) :
     0 ≤ gaugeAt K z y := by
@@ -224,15 +198,6 @@ private theorem gaugeAt_le {z : E} {R : ℝ} (hne : K.Nonempty) (hR : K ⊆ clos
     have := abs_real_inner_le_norm z y
     linarith [neg_abs_le (inner ℝ z y)]
   nlinarith
-
-omit [InnerProductSpace ℝ E] in
-private theorem exists_ball_subset {z : E} (hz : z ∈ interior K) :
-    ∃ r : ℝ, 0 < r ∧ closedBall z r ⊆ K := by
-  obtain ⟨ε, hε, h⟩ := Metric.isOpen_iff.mp isOpen_interior z hz
-  refine ⟨ε / 2, half_pos hε, fun x hx => interior_subset (h ?_)⟩
-  rw [mem_closedBall] at hx
-  rw [mem_ball]
-  linarith
 
 end Gauge
 
@@ -267,14 +232,14 @@ private theorem lintegral_exp_sub_suppFunc (hK : IsCompact K) (hne : K.Nonempty)
     ∫⁻ y, ENNReal.ofReal (Real.exp (inner ℝ z y - suppFunc K (innerSL ℝ y))) =
       (finrank ℝ E).factorial * volume (polarSet ((fun x => x - z) '' K)) := by
   have h := lintegral_exp_neg_of_homogeneous volume (measurable_gaugeAt hK z)
-    (gaugeAt_nonneg hK hz) (fun t ht y => gaugeAt_smul hK hne z ht y)
+    (gaugeAt_nonneg hK hz) (fun t ht y => gaugeAt_smul z ht y)
   rw [sublevel_gaugeAt hK hne] at h
   simp only [gaugeAt, neg_sub] at h
   exact h
 
 private theorem measure_polar_lt_top (hK : IsCompact K) {z : E} (hz : z ∈ interior K) :
     volume (polarSet ((fun x => x - z) '' K)) < ⊤ := by
-  obtain ⟨r, hr, hball⟩ := exists_ball_subset hz
+  obtain ⟨r, hr, hball⟩ := Metric.nhds_basis_closedBall.mem_iff.mp (mem_interior_iff_mem_nhds.mp hz)
   have hne : K.Nonempty := ⟨z, interior_subset hz⟩
   refine lt_of_le_of_lt (measure_mono (t := closedBall 0 (1 / r)) ?_) measure_closedBall_lt_top
   intro y hy
@@ -332,18 +297,11 @@ private theorem santaloFunction_eq (hK : IsCompact K) {z : E} (hz : z ∈ interi
 -- Two different points `z`, `z'` give a null set of directions with `⟪z, y⟫ = ⟪z', y⟫`.
 private theorem volume_inner_eq_zero {z z' : E} (h : z ≠ z') :
     volume {y : E | inner ℝ z y = inner ℝ z' y} = 0 := by
-  have hsub : {y : E | inner ℝ z y = inner ℝ z' y} = (LinearMap.ker
-      ((innerSL ℝ (z - z') : E →L[ℝ] ℝ) : E →ₗ[ℝ] ℝ) : Set E) := by
-    ext y
+  convert Measure.addHaar_submodule volume (innerSL ℝ (z - z')).ker ?_ using 2
+  · ext y
     simp [sub_eq_zero]
-  rw [hsub]
-  refine Measure.addHaar_submodule volume _ ?_
-  intro htop
-  have h1 : (z - z') ∈ LinearMap.ker ((innerSL ℝ (z - z') : E →L[ℝ] ℝ) : E →ₗ[ℝ] ℝ) := by
-    rw [htop]; trivial
-  have h2 : inner ℝ (z - z') (z - z') = 0 := by
-    simpa only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, innerSL_apply_apply] using h1
-  exact h (sub_eq_zero.mp (inner_self_eq_zero.mp h2))
+  · exact fun htop => h (sub_eq_zero.mp (inner_self_eq_zero.mp
+      (LinearMap.congr_fun (LinearMap.ker_eq_top.mp htop) (z - z'))))
 
 /-- **`Φ_K` is strictly convex on the interior.** For a compact convex set `K` in a
 finite-dimensional real inner product space, the volume of the polar of the translate `K - z` is a
@@ -474,7 +432,7 @@ private theorem measure_polar_frontier (hK : IsCompact K) (hconv : Convex ℝ K)
     linarith
   have hg0 : gaugeAt K w 0 = 0 := by
     unfold gaugeAt
-    rw [suppFunc_innerSL_zero hK hne]; simp
+    simp [suppFunc, hne.image_const]
   obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall (0 : E)
   set C : ℝ := max R 0 + ‖w‖ + 1 with hC
   have hCpos : 0 < C := by positivity
@@ -490,7 +448,7 @@ private theorem measure_polar_frontier (hK : IsCompact K) (hconv : Convex ℝ K)
     have h1 : gaugeAt K w (t • u) = 0 := by
       rcases ht.eq_or_lt with h | h
       · rw [← h, zero_smul]; exact hg0
-      · rw [gaugeAt_smul hK hne w h, hgu, mul_zero]
+      · rw [gaugeAt_smul w h, hgu, mul_zero]
     have h2 : gaugeAt K w (y - t • u) ≤ C * ‖y - t • u‖ := hgC _
     have h3 : ‖y - t • u‖ < ρ := by simpa [dist_eq_norm] using hy
     have h4 : C * ‖y - t • u‖ < 1 := by
@@ -702,17 +660,6 @@ private theorem santaloFunction_neg (hsymm : -K = K) (z : E) :
     Measure.addHaar_preimage_smul volume (by norm_num : (-1 : ℝ) ≠ 0)]
   simp
 
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private theorem neg_mem_interior (hsymm : -K = K) {z : E} (hz : z ∈ interior K) :
-    -z ∈ interior K := by
-  have hopen : IsOpen ((fun x : E => -x) ⁻¹' interior K) := isOpen_interior.preimage continuous_neg
-  have hsub : (fun x : E => -x) ⁻¹' interior K ⊆ K := fun p hp => by
-    have hp' : -p ∈ K := interior_subset hp
-    rw [← hsymm]
-    simpa using Set.neg_mem_neg.mpr hp'
-  have := interior_maximal hsub hopen
-  exact this (by simpa using hz)
-
 /-- **The Santaló point of a centrally symmetric body is the center.** If a compact convex set
 `K` with nonempty interior in a finite-dimensional real inner product space satisfies `-K = K`,
 then the origin is its Santaló point.
@@ -724,10 +671,12 @@ not read here. -/
 theorem isSantaloPoint_zero_of_neg_eq (hK : IsCompact K) (hconv : Convex ℝ K)
     (hint : (interior K).Nonempty) (hsymm : -K = K) : IsSantaloPoint K 0 := by
   obtain ⟨s, hs⟩ := exists_isSantaloPoint hK hconv hint
+  have hsymm' : -interior K = interior K :=
+    ((Homeomorph.neg E).preimage_interior K).trans (congrArg interior hsymm)
   have hs' : IsSantaloPoint K (-s) := by
-    refine ⟨neg_mem_interior hsymm hs.1, isMinOn_iff.mpr fun z hz => ?_⟩
+    refine ⟨hsymm' ▸ neg_mem_neg.2 hs.1, isMinOn_iff.mpr fun z hz => ?_⟩
     rw [santaloFunction_neg hsymm]
-    have := isMinOn_iff.mp hs.2 (-z) (neg_mem_interior hsymm hz)
+    have := isMinOn_iff.mp hs.2 (-z) (hsymm' ▸ neg_mem_neg.2 hz)
     rwa [santaloFunction_neg hsymm] at this
   have hneg : -s = s := hs'.unique hK hconv hs
   have h0 : s = 0 := by
