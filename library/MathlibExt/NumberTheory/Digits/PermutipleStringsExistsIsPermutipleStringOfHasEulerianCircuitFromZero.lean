@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.Digits.PermutipleStrings
-import Mathlib.GroupTheory.Perm.Fin
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -127,47 +127,6 @@ private theorem mother_of_mem_cycleUnion {n b : ℕ} {cs : Multiset (List ℕ)}
   have hcycle := hcs vs hvs
   rw [Multiset.mem_coe] at hevs
   exact hcycle.2.2 e hevs
-
-/-- Permutation-equivalent enumerations differ by a permutation of indices. -/
-private theorem exists_perm_of_ofFn_perm {n : ℕ} (f g : Fin n → ℕ)
-    (h : List.Perm (List.ofFn f) (List.ofFn g)) :
-    ∃ σ : Equiv.Perm (Fin n), g = f ∘ σ := by
-  induction n with
-  | zero =>
-    refine ⟨1, ?_⟩
-    funext i
-    exact i.elim0
-  | succ n ih =>
-    have hmem : g 0 ∈ List.ofFn f := h.mem_iff.mpr (List.mem_ofFn.mpr ⟨0, rfl⟩)
-    obtain ⟨i0, hi0⟩ := List.mem_ofFn.mp hmem
-    let σ₁ : Equiv.Perm (Fin (n + 1)) := Equiv.swap 0 i0
-    let f₁ : Fin (n + 1) → ℕ := f ∘ σ₁
-    have hf₁0 : f₁ 0 = g 0 := by
-      simp [f₁, σ₁, hi0]
-    have hperm1 : List.Perm (List.ofFn f₁) (List.ofFn f) := Equiv.Perm.ofFn_comp_perm σ₁ f
-    have hperm2 : List.Perm (List.ofFn f₁) (List.ofFn g) := hperm1.trans h
-    rw [List.ofFn_succ (f := f₁), List.ofFn_succ (f := g)] at hperm2
-    rw [hf₁0] at hperm2
-    have htail : List.Perm (List.ofFn (fun i : Fin n => f₁ i.succ))
-        (List.ofFn (fun i : Fin n => g i.succ)) :=
-      List.Perm.cons_inv hperm2
-    obtain ⟨τ, hτ⟩ := ih _ _ htail
-    let σ₂ : Equiv.Perm (Fin (n + 1)) := Equiv.Perm.decomposeFin.symm (0, τ)
-    have hσ₂0 : σ₂ 0 = 0 := Equiv.Perm.decomposeFin_symm_apply_zero 0 τ
-    have hσ₂succ (x : Fin n) : σ₂ x.succ = (τ x).succ := by
-      simp [σ₂]
-    refine ⟨σ₁ * σ₂, ?_⟩
-    funext j
-    cases j using Fin.cases with
-    | zero =>
-      change g 0 = f ((σ₁ * σ₂) 0)
-      rw [Equiv.Perm.mul_apply, hσ₂0]
-      exact hf₁0.symm
-    | succ x =>
-      change g x.succ = f ((σ₁ * σ₂) x.succ)
-      rw [Equiv.Perm.mul_apply, hσ₂succ]
-      have hτx : g x.succ = f₁ (τ x).succ := congrFun hτ x
-      exact hτx
 
 /-- Weighted digit differences of a run, least significant first. -/
 private def weightSum (n b : ℕ) : List (ℕ × ℕ) → ℤ
@@ -301,22 +260,17 @@ public theorem exists_isPermutipleString_of_hasEulerianCircuitFromZero (n b : �
   let dh : Fin (rest.length + 1) → ℕ := fun j => ((e0 :: rest).get j).2
   have hs_ofFn : (e0 :: rest) = List.ofFn fun j : Fin (rest.length + 1) => (d j, dh j) := by
     simp [d, dh]
-  have h_ofFn_fst : List.ofFn d = (e0 :: rest).map Prod.fst := by
-    simp [d]
-  have h_ofFn_snd : List.ofFn dh = (e0 :: rest).map Prod.snd := by
-    simp [dh]
-  have hperm : List.Perm (List.ofFn d) (List.ofFn dh) := by
-    rw [h_ofFn_fst, h_ofFn_snd]
-    have hcoe : (((e0 :: rest).map Prod.fst : List ℕ) : Multiset ℕ) =
-        (((e0 :: rest).map Prod.snd : List ℕ) : Multiset ℕ) := by
-      have h1 : (((e0 :: rest : List (ℕ × ℕ)) : Multiset (ℕ × ℕ)).map Prod.fst : Multiset ℕ) =
-          ((((e0 :: rest).map Prod.fst : List ℕ)) : Multiset ℕ) := rfl
-      have h2 : (((e0 :: rest : List (ℕ × ℕ)) : Multiset (ℕ × ℕ)).map Prod.snd : Multiset ℕ) =
-          ((((e0 :: rest).map Prod.snd : List ℕ)) : Multiset ℕ) := rfl
-      rw [← h1, ← h2]
-      exact hfst_snd
-    exact Multiset.coe_eq_coe.mp hcoe
-  obtain ⟨σ, hσ⟩ := exists_perm_of_ofFn_perm d dh hperm
+  have hperm : List.Perm (List.ofFn dh) (List.ofFn d) :=
+    Multiset.coe_eq_coe.mp (by simpa [d, dh] using hfst_snd.symm)
+  -- Both rows have the same sorted form, so sorting one and unsorting the other matches them.
+  have hsort : dh ∘ Tuple.sort dh = d ∘ Tuple.sort d :=
+    List.ofFn_injective <| List.Perm.eq_of_sortedLE (Tuple.monotone_sort dh).sortedLE_ofFn
+      (Tuple.monotone_sort d).sortedLE_ofFn (((Equiv.Perm.ofFn_comp_perm _ _).trans hperm).trans
+        (Equiv.Perm.ofFn_comp_perm _ _).symm)
+  let σ : Equiv.Perm (Fin (rest.length + 1)) := (Tuple.sort dh).symm.trans (Tuple.sort d)
+  have hσ : d ∘ σ = dh := by
+    funext i
+    simpa [σ] using (congrFun hsort ((Tuple.sort dh).symm i)).symm
   have hbound : ∀ j, d j < b := by
     intro j
     have hmem : (e0 :: rest).get j ∈ (e0 :: rest) := List.get_mem _ _
@@ -331,10 +285,10 @@ public theorem exists_isPermutipleString_of_hasEulerianCircuitFromZero (n b : �
     rw [hweight0] at h
     exact h.symm
   have hperm_eq : ∑ j, d j * b ^ (j : ℕ) = n * ∑ j, d (σ j) * b ^ (j : ℕ) :=
-    sum_eq_of_weight_zero d dh σ hσ hsum0
+    sum_eq_of_weight_zero d dh σ hσ.symm hsum0
   have hperm : IsPermutiple n b d σ := ⟨hbound, hperm_eq⟩
   have hs_eq_ofFn : (e0 :: rest) = List.ofFn fun j : Fin (rest.length + 1) => (d j, d (σ j)) := by
-    rw [hs_ofFn, hσ]
+    rw [hs_ofFn, ← hσ]
     rfl
   exact ⟨e0 :: rest, hs_eq, hrun, rest.length, d, σ, hperm, hs_eq_ofFn⟩
 
