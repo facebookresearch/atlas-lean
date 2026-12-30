@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Algebra.Homology.DGCyclicHodgeConvergence.Layers
 public import MathlibExt.CategoryTheory.DGBimoduleEnvelopingModels
+import MathlibExt.CategoryTheory.DGPerfectExtension.Representables
 
 /-!
 # Cohomology bounds from a perfect DG module
@@ -24,7 +25,7 @@ then have cohomology bounded above.
 namespace MathlibExt.Algebra.Homology.DGCyclicHodgeConvergence
 
 open _root_.CategoryTheory Limits Opposite CochainComplex.HomComplex
-open MathlibExt.DGSource
+open MathlibExt.DGSource MathlibExt.DGPerfectExtension
 open MathlibExt.CategoryTheory.DGModelContracts
 open MathlibExt.CategoryTheory.DGQuasiFunctorModels
 open MathlibExt.CategoryTheory.PerfectDGModuleModels
@@ -36,90 +37,12 @@ universe u
 
 variable {k : Type u} [CommRing k] {E : DGCat k}
 
-private abbrev twistedModule (A : TwistedCells E) : RightModule k E :=
-  ⟨(rawCellEmbedding E).op.comp (Cochains k) (dgRepresentable k A)⟩
-
-private def twistedMap {A B : TwistedCells E} (n : ℤ) :
-    DGHom k n A B →ₗ[k] DGHom k n (twistedModule A) (twistedModule B) :=
-  (DGFunctor.dgHomEquiv k _ _ n).symm.toLinearMap ∘ₗ
-    LinearMap.codRestrict (DGFunctor.natTransSubmodule (twistedModule A) (twistedModule B) n)
-      (LinearMap.pi fun x : Eᵒᵖ ↦ dgPostcomp k ((rawCellEmbedding E).op.obj x) n)
-      (by
-        intro f
-        rw [DGFunctor.mem_natTransSubmodule, DGFunctor.isNatural_def]
-        intro x y p m g h₁ h₂
-        simp only [twistedModule, EnrichedFunctor.comp_dgMap]
-        exact dgComp_dgMap_dgPostcomp k ((rawCellEmbedding E).op.dgMap p g) f h₁ h₂)
-
-private lemma twistedMap_app {A B : TwistedCells E} {n : ℤ} (f : DGHom k n A B) (x : Eᵒᵖ) :
-    DGFunctor.dgApp k n x (twistedMap n f) = dgPostcomp k ((rawCellEmbedding E).op.obj x) n f :=
-  DGFunctor.dgApp_dgHomEquiv_symm_apply k _ x
-
-private def twistedYoneda (E : DGCat k) :
-    EnrichedFunctor (Cochains k) (TwistedCells E) (RightModule k E) :=
-  EnrichedFunctor.ofDGMap twistedModule (fun n ↦ twistedMap n)
-    (fun n f ↦ DGFunctor.dgHom_ext k fun x ↦ by
-      rw [DGFunctor.dgApp_dgDifferential, twistedMap_app, twistedMap_app,
-        dgPostcomp_dgDifferential]
-      rfl)
-    (fun A ↦ DGFunctor.dgHom_ext k fun x ↦ by
-      rw [DGFunctor.dgApp_dgId, twistedMap_app, dgPostcomp_dgId]
-      rfl)
-    (fun f g h ↦ DGFunctor.dgHom_ext k fun x ↦ by
-      rw [DGFunctor.dgApp_dgComp, twistedMap_app, twistedMap_app, twistedMap_app,
-        dgPostcomp_dgComp])
-
-private lemma twistedModule_eq (P : FiniteCellDG E) :
-    twistedModule P.obj = cellModule P := by
-  apply congrArg DGFunctor.mk
-  refine EnrichedFunctor.ext (Cochains k) (fun _ ↦ rfl) ?_
-  intro x y
-  simp only [eqToHom_refl, Category.comp_id]
-  ext n a
-  change ((twistedModule P.obj).toEnrichedFunctor.map x y).f n a =
-    ((cellModule P).toEnrichedFunctor.map x y).f n a
-  rw [← EnrichedFunctor.dgMap_apply, ← EnrichedFunctor.dgMap_apply]
-  cases x
-  cases y
-  simp only [twistedModule, cellModule, EnrichedFunctor.comp_dgMap,
-    EnrichedFunctor.op_dgMap]
-  erw [dgRepresentable_dgMap k P.obj ((rawCellEmbedding E).dgMap n a),
-    dgRepresentable_dgMap k P ((cellEmbedding E).dgMap n a)]
-  apply Cochain.ext
-  intro i j h
-  ext z
-  erw [dgPrecomp_v, dgPrecomp_v, DGFullSubcategory.dgComp_eq]
-  erw [EnrichedFunctor.dgMap_apply (cellEmbedding E),
-    EnrichedFunctor.dgMap_apply (rawCellEmbedding E)]
-  rfl
-
-private lemma raw_isIso (x y : E) : IsIso ((rawCellEmbedding E).map x y) := by
-  unfold rawCellEmbedding
-  simp only [EnrichedFunctor.comp_map]
-  infer_instance
-
-private def representableMap (x : E) :
-    (⟨dgRepresentable k x⟩ : RightModule k E) ⟶
-      twistedModule ((rawCellEmbedding E).obj x) :=
-  (dgYonedaEquiv x _).symm
-    ⟨dgId k ((rawCellEmbedding E).obj x), dgDifferential_dgId k _⟩
-
-private lemma representableMap_component (x y : E) :
-    moduleComponent (representableMap x) (op y) = (rawCellEmbedding E).map y x := by
-  ext n a
-  unfold moduleComponent representableMap
-  erw [dgApp_dgYonedaEquiv_symm_v x _ _ (show DGHom k n y x from a)]
-  simp only [twistedModule, EnrichedFunctor.comp_dgMap, EnrichedFunctor.op_dgMap]
-  erw [dgRepresentable_dgMap k _ ((rawCellEmbedding E).dgMap n a), dgPrecomp_v,
-    dgComp_dgId, EnrichedFunctor.dgMap_apply]
-  rfl
-
-private lemma representableMap_weak (x : E) :
-    moduleWeakEquivalences (fun y ↦ canonicalEvaluation y) (representableMap x) := by
+private lemma intoCell_weak (x : E) :
+    moduleWeakEquivalences (fun y ↦ canonicalEvaluation y) (intoCell x) := by
   rintro ⟨y⟩
-  change QuasiIso (moduleComponent (representableMap x) (op y))
-  rw [representableMap_component]
-  have := raw_isIso y x
+  change QuasiIso (moduleComponent (intoCell x) (op y))
+  rw [intoCell_component]
+  have := embedding_iso y x
   infer_instance
 
 variable (T : EnrichedFunctor (Cochains k) (RightModule k E) (Cochains k))
@@ -163,18 +86,18 @@ lemma bounded_perfect
     (V : RightModule k E) (hv : IsPerfectModule E V) :
     ∃ b : ℤ, ∀ n : ℤ, b < n → IsZero ((T.obj V).homology n) := by
   obtain ⟨P, i, r, hir⟩ := hv
-  let F := (twistedYoneda E).comp (Cochains k) T
+  let F := (realize (rawCellEmbedding E)).comp (Cochains k) T
   let H (n : ℤ) := HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (.up ℤ) n
   have generators (x : E) :
       ∃ b : ℤ, ∀ n : ℤ, b < n → IsZero ((F.obj ((rawCellEmbedding E).obj x)).homology n) := by
     obtain ⟨b, hb⟩ := base x
     refine ⟨b, fun n hn ↦ ?_⟩
-    have := hT _ (representableMap_weak x)
+    have := hT _ (intoCell_weak x)
     exact (hb n hn).of_iso
-      (asIso (HomologicalComplex.homologyMap (onClosed T (representableMap x)) n)).symm
+      (asIso (HomologicalComplex.homologyMap (onClosed T (intoCell x)) n)).symm
   have hc := bounded_twisted F generators P.obj P.property
-  change ∃ b : ℤ, ∀ n : ℤ, b < n → IsZero ((T.obj (twistedModule P.obj)).homology n) at hc
-  rw [twistedModule_eq] at hc
+  change ∃ b : ℤ, ∀ n : ℤ, b < n → IsZero ((T.obj (realization _ P.obj)).homology n) at hc
+  rw [← cellModule_realization] at hc
   obtain ⟨b, hb⟩ := hc
   refine ⟨b, fun n hn ↦ ?_⟩
   let W := moduleWeakEquivalences (k := k) (C := E) (fun x ↦ canonicalEvaluation x)

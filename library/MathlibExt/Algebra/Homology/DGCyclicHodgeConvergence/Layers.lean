@@ -10,6 +10,7 @@ module
 public import MathlibExt.CategoryTheory.PerfectDGModuleModels
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+import MathlibExt.CategoryTheory.DGPerfectExtension.CellRealization
 
 /-!
 # Upper cohomological bounds for one-sided twisted objects
@@ -152,45 +153,13 @@ private lemma bounded_single (base : ∀ x : E, boundedHom k U (F.obj ((rawCellE
       (DGShiftClosure.dgComp_fromShift_toShift k ⟨x, 0⟩ t) (base x)
 
 private lemma bounded_cell (base : ∀ x : E, boundedHom k U (F.obj ((rawCellEmbedding E).obj x)))
-    (A : TwistedCells E) (ha : A.IsOneSided) : boundedHom k U (F.obj A) := by
-  classical
-  induction A using WellFounded.induction
-      (measure (fun X : TwistedCells E ↦ Fintype.card X.obj.ι)).wf with
-  | h A ih =>
-    obtain ⟨l, hl⟩ := (isOneSided_iff A).mp ha
-    rcases isEmpty_or_nonempty A.obj.ι with he | hn
-    · have hz : A.twist = 0 := DGAdditiveClosure.dgHom_ext k fun i ↦ isEmptyElim i
-      rw [eq_ofObj_of_twist_eq_zero k hz]
-      exact bounded_single F base _
-    obtain ⟨a, _, ha⟩ := Finset.exists_max_image Finset.univ l Finset.univ_nonempty
-    let low (i : A.obj.ι) := i ≠ a
-    have cut : ∀ i j, low i → ¬low j → DGAdditiveClosure.dgHomEquiv k _ _ 1 A.twist i j = 0 := by
-      intro i j _ hj
-      obtain rfl : j = a := not_not.mp hj
-      exact hl i j (ha i (Finset.mem_univ _))
-    let L := A.restrict low (dgComp_twist_eq_zero_left cut)
-    let H := A.restrict (fun i ↦ ¬low i) (dgComp_twist_eq_zero_right cut)
-    have hL : boundedHom k U (F.obj L) := by
-      apply ih L (Fintype.card_subtype_lt (p := low) (x := a) (fun h ↦ h rfl))
-      refine (isOneSided_iff L).mpr ⟨fun i ↦ l i, fun i j hij ↦ ?_⟩
-      unfold L
-      rw [dgHomEquiv_twist_restrict]
-      exact hl i j hij
-    have hH : boundedHom k U (F.obj H) := by
-      have : Subsingleton H.obj.ι := ⟨fun i j ↦
-        Subtype.ext ((not_not.mp i.property).trans (not_not.mp j.property).symm)⟩
-      have hz : H.twist = 0 := by
-        apply DGAdditiveClosure.dgHom_ext k
-        intro i j
-        rw [Subsingleton.elim i j, map_zero, Pi.zero_apply, Pi.zero_apply]
-        unfold H
-        rw [dgHomEquiv_twist_restrict]
-        exact hl j j le_rfl
-      rw [eq_ofObj_of_twist_eq_zero k hz]
-      exact bounded_single F base _
-    exact boundedHom.retract F (dgDifferential_toExtensionRestrict cut)
-      (dgDifferential_ofExtensionRestrict cut) (dgComp_toExtensionRestrict_ofExtensionRestrict cut)
-      (bounded_extension F (dgDifferential_restrictHom cut) hL hH)
+    (P : FiniteCellDG E) : boundedHom k U (F.obj P.obj) := by
+  refine DGPerfectExtension.finiteCellInduction (fun A ↦ boundedHom k U (F.obj A))
+    (fun A _ ↦ ?_) (fun A _ ↦ bounded_single F base A) (fun _ hg ↦ bounded_extension F hg)
+    (fun _ _ ha hb hab _ ↦ boundedHom.retract F ha hb hab) P
+  have hz : A.twist = 0 := DGAdditiveClosure.dgHom_ext k fun i ↦ isEmptyElim i
+  rw [eq_ofObj_of_twist_eq_zero k hz]
+  exact bounded_single F base _
 
 end Cells
 
@@ -244,6 +213,6 @@ lemma bounded_twisted {E : DGCat k} (F : EnrichedFunctor (Cochains k) (TwistedCe
       IsZero ((F.obj ((rawCellEmbedding E).obj x)).homology n))
     (A : TwistedCells E) (ha : A.IsOneSided) :
     ∃ b : ℤ, ∀ n : ℤ, b < n → IsZero ((F.obj A).homology n) :=
-  (boundedHom_iff _).mp (bounded_cell F (fun x ↦ (boundedHom_iff _).mpr (base x)) A ha)
+  (boundedHom_iff _).mp (bounded_cell F (fun x ↦ (boundedHom_iff _).mpr (base x)) ⟨A, ha⟩)
 
 end MathlibExt.Algebra.Homology.DGCyclicHodgeConvergence
