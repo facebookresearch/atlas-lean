@@ -14,6 +14,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Exp
 import MathlibExt.Analysis.Convex.BrouwerFixedPoint
+import MathlibExt.Analysis.Convex.StdSimplexHull
 import MathlibExt.Analysis.SpecialFunctions.SoftmaxLimits
 import MathlibExt.InformationTheory.Pinsker
 
@@ -69,7 +70,7 @@ Csiszár–Kullback–Pinsker inequality,
 
 namespace MathlibExt.GameTheory.RegularizedReplicator
 
-open Finset Filter Topology
+open Finset Filter Topology Convexity.StdSimplex MathlibExt.Analysis.Convex.StdSimplexHull
 
 variable {M N : Type*} [Fintype M] [Fintype N]
 
@@ -276,42 +277,6 @@ private theorem tendsto_of_sq_sum_abs_le {ι : Type*} [Fintype ι] {z : ℝ → 
   exact (single_le_sum (fun i _ => abs_nonneg (z t i - zs i)) (mem_univ k)).trans
     ((le_abs_self _).trans (Real.abs_le_sqrt (hz t ht)))
 
--- A finite type carrying a vector with entries summing to `1` is nonempty.
-private theorem nonempty_of_sum_eq_one {ι : Type*} [Fintype ι] {p : ι → ℝ}
-    (hp : ∑ i, p i = 1) : Nonempty ι := by
-  by_contra h
-  rw [not_nonempty_iff] at h
-  simp at hp
-
--- The probability vectors indexed by a finite type form a compact convex set, which is nonempty
--- when the type is.
-private theorem isCompact_convex_nonempty_simplex {ι : Type*} [Fintype ι] [Nonempty ι] :
-    IsCompact {p : ι → ℝ | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1} ∧
-      Convex ℝ {p : ι → ℝ | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1} ∧
-        {p : ι → ℝ | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1}.Nonempty := by
-  have hcard : (0 : ℝ) < Fintype.card ι := Nat.cast_pos.2 Fintype.card_pos
-  refine ⟨?_, ?_, ⟨fun _ => (Fintype.card ι : ℝ)⁻¹, fun _ => by positivity, ?_⟩⟩
-  · have hclosed : IsClosed {p : ι → ℝ | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1} := by
-      have h : {p : ι → ℝ | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1} =
-          (⋂ i, {p : ι → ℝ | 0 ≤ p i}) ∩ {p | ∑ i, p i = 1} := by
-        ext p
-        simp
-      rw [h]
-      exact (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)).inter
-        (isClosed_eq (by fun_prop) continuous_const)
-    refine (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).of_isClosed_subset hclosed
-      fun p hp => ⟨hp.1, fun i => ?_⟩
-    change p i ≤ 1
-    rw [← hp.2]
-    exact single_le_sum (fun j _ => hp.1 j) (mem_univ i)
-  · intro p hp q hq a b ha hb hab
-    refine ⟨fun i => ?_, ?_⟩
-    · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      exact add_nonneg (mul_nonneg ha (hp.1 i)) (mul_nonneg hb (hq.1 i))
-    · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, sum_add_distrib, ← mul_sum, hp.2,
-        hq.2, mul_one, hab]
-  · simp [Finset.card_univ, hcard.ne']
-
 /-- **The entropy-regularized zero-sum game has exactly one equilibrium.** Let $M$ and $N$ be
 nonempty finite sets, $A$ a real $M \times N$ matrix, $\mu$ and $\nu$ vectors with positive entries
 indexed by $M$ and $N$, and $\eta > 0$. There is exactly one pair $(x^*, y^*)$ of vectors indexed
@@ -354,16 +319,16 @@ theorem existsUnique_isEquilibrium [Nonempty M] [Nonempty N] (A : Matrix M N ℝ
     rw [← sum_div, div_self (hZa y).ne']
   have hsum_b : ∀ x, ∑ j, b x j / ∑ l, b x l = 1 := fun x => by
     rw [← sum_div, div_self (hZb x).ne']
-  obtain ⟨hcM, hvM, hnM⟩ := isCompact_convex_nonempty_simplex (ι := M)
-  obtain ⟨hcN, hvN, hnN⟩ := isCompact_convex_nonempty_simplex (ι := N)
-  have hmaps : Set.MapsTo F ({p : M → ℝ | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1} ×ˢ
-      {q : N → ℝ | (∀ j, 0 ≤ q j) ∧ ∑ j, q j = 1})
-      ({p : M → ℝ | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1} ×ˢ
-        {q : N → ℝ | (∀ j, 0 ≤ q j) ∧ ∑ j, q j = 1}) := fun z _ =>
-    ⟨⟨fun i => (div_pos (ha0 _ i) (hZa _)).le, hsum_a _⟩,
-      ⟨fun j => (div_pos (hb0 _ j) (hZb _)).le, hsum_b _⟩⟩
+  let S := Set.range fun p : Convexity.StdSimplex ℝ M => ⇑p.weights
+  let T := Set.range fun p : Convexity.StdSimplex ℝ N => ⇑p.weights
+  have hmaps : Set.MapsTo F (S ×ˢ T) (S ×ˢ T) := fun z _ =>
+    ⟨mem_range_weights_iff.mpr ⟨fun i => (div_pos (ha0 _ i) (hZa _)).le, hsum_a _⟩,
+      mem_range_weights_iff.mpr ⟨fun j => (div_pos (hb0 _ j) (hZb _)).le, hsum_b _⟩⟩
   obtain ⟨⟨xs, ys⟩, -, hfix⟩ := MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint
-    (hcM.prod hcN) (hvM.prod hvN) (hnM.prod hnN) hFc.continuousOn hmaps
+    ((isCompact_range (isEmbedding_toFun_comp_weights ℝ M).continuous).prod
+      (isCompact_range (isEmbedding_toFun_comp_weights ℝ N).continuous))
+    (convex_range_weights.prod convex_range_weights)
+    ((Set.range_nonempty _).prod (Set.range_nonempty _)) hFc.continuousOn hmaps
   have hx : ∀ i, xs i = a ys i / ∑ k, a ys k := fun i => (congrFun (congrArg Prod.fst hfix) i).symm
   have hy : ∀ j, ys j = b xs j / ∑ l, b xs l := fun j => (congrFun (congrArg Prod.snd hfix) j).symm
   -- a fixed point has positive entries and constant regularized payoffs
@@ -492,8 +457,8 @@ theorem regularizedReplicator_convergence {A : Matrix M N ℝ} {μ : M → ℝ} 
       (∑ i, |x t i - xs i|) ^ 2 + (∑ j, |y t j - ys j|) ^ 2 ≤ 2 * H t := by
     intro t ht
     obtain ⟨⟨hx, hx1, -⟩, ⟨hy, hy1, -⟩⟩ := hs t ht
-    have := nonempty_of_sum_eq_one hx1
-    have := nonempty_of_sum_eq_one hy1
+    have := (nonempty_of_sum_ne_zero (hx1.trans_ne one_ne_zero)).to_type
+    have := (nonempty_of_sum_ne_zero (hy1.trans_ne one_ne_zero)).to_type
     have a := InformationTheory.Pinsker.csiszar_kullback_pinsker xs (x t) hxs hx hxs1 hx1
     have b := InformationTheory.Pinsker.csiszar_kullback_pinsker ys (y t) hys hy hys1 hy1
     simp only [abs_sub_comm (xs _), abs_sub_comm (ys _)] at a b
