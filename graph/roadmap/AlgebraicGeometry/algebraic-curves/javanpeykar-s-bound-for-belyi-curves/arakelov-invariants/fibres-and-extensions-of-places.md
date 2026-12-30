@@ -23,6 +23,7 @@ $$
 - [Places of a function field](../../divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/place/place.md)
 - [Order at a place](../../divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/place/ord.md)
 - [Uniformizer at a place](../../divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/uniformizer.md)
+- [Pulling back a valuation subring along a field homomorphism](../../../../RingTheory/valuation-rings/valuation-subrings-of-field-extensions/restrict-a-valuation-subring.md): the restriction of a place
 
 ## Proof depends on
 
@@ -33,6 +34,10 @@ $$
 - [Membership in a valuation ring by order](../../divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/place/mem-iff-ord-nonneg.md)
 - [Rationality of places over an algebraically closed field](../../divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/is-rational-of-is-curve-over.md)
 - [Rationality and residue degree one](../../divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/evaluation-at-rational-places/is-rational-iff-deg-eq-one.md)
+- [Stalks of smooth schemes over a regular ring are regular](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/is-regular-local-ring-stalk-of-smooth.md)
+- [Dimension of a scheme smooth of relative dimension $n$](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/topological-krull-dim-le.md)
+- [Equivalent conditions for a Noetherian local domain to be a DVR](../../../../RingTheory/valuation-rings/discrete-valuation-rings/dimension-one-characterizations.md): the local rings at the closed points
+- [Separability of algebraic extensions of a perfect field](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/algebraic-extensions-of-perfect-fields.md)
 
 ## Sources
 
