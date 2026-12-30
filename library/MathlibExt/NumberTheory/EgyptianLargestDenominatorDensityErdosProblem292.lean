@@ -99,6 +99,11 @@ private theorem exists_binary (a : ℕ) : ∀ c : ℕ, c < 2 ^ (a + 1) →
         · exact ⟨(hT t ht).1.trans (pow_dvd_pow 2 (Nat.le_succ a)), (hT t ht).2⟩
       · rw [Finset.sum_insert hnot, hsum, pow_succ]; push_cast; field_simp; ring
 
+/-- The binary representation interval reaches one for every natural exponent `a`. -/
+private theorem one_le_binary_upper (a : ℕ) : (1 : ℚ) ≤ (2 ^ (a + 1) - 1) / 2 ^ a := by
+  rw [le_div_iff₀ (by positivity), pow_succ]
+  linarith [one_le_pow₀ (n := a) (by norm_num : (1 : ℚ) ≤ 2)]
+
 private theorem rep_two_pow {a N : ℕ} (hN : 2 ^ a ≤ N) :
     Rep (2 ^ a) N 0 ((2 ^ (a + 1) - 1) / 2 ^ a) := by
   intro c _ h2
@@ -257,16 +262,8 @@ private theorem rep_mul_prime_pow {q D E N j₀ F : ℕ} {α β : ℚ} (hq : q.P
         rw [← mul_add, h3]
         apply mul_le_mul_of_nonneg_left _ (by positivity)
         set x := (q : ℚ) ^ (f + 1)
-        have hx : 0 < x := hqpow
-        rw [div_le_iff₀ (by positivity)] at h4
-        have e1 : 2 / x = 2 * (1 / x) := by ring
-        have e2 : 2 / (x * q) = (2 / q) * (1 / x) := by field_simp
-        rw [e1, e2]
-        have hq0 : (0 : ℚ) < q := by linarith
-        have : (2 / q) * (1 / x) ≤ 1 / x := by
-          rw [div_mul_div_comm, div_le_div_iff₀ (by positivity) hx]
-          nlinarith
-        linarith
+        have : 2 / x = 2 * (1 / x) := by ring
+        linarith only [this, h4]
       rw [hrw]
       linarith
   refine (key F le_rfl).mono le_rfl ?_ le_rfl
@@ -275,6 +272,20 @@ private theorem rep_mul_prime_pow {q D E N j₀ F : ℕ} {α β : ℚ} (hq : q.P
     have : ((j₀ : ℚ) + q) / E * (2 / q) = 2 * (j₀ + q) / (q * E) := by field_simp
     nlinarith [mul_nonneg (by positivity : (0 : ℚ) ≤ ((j₀ : ℚ) + q) / E) h0]
   linarith
+
+/-- For distinct primes `p` and `q`, `p` divides no natural power of `q`. -/
+private theorem not_dvd_prime_pow_of_ne {p q e : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) :
+    ¬ p ∣ q ^ e :=
+  fun h => hne ((Nat.prime_dvd_prime_iff_eq hp hq).mp (hp.dvd_of_dvd_pow h))
+
+/-- A prime `p` not dividing `D` still does not divide it after multiplication by powers
+of primes from a finite set `s` not containing `p`. -/
+private theorem not_dvd_mul_prod_prime_pow {p D : ℕ} {s : Finset ℕ} (f : ℕ → ℕ)
+    (hp : p.Prime) (hpD : ¬ p ∣ D) (hs : ∀ q ∈ s, q.Prime) (hps : p ∉ s) :
+    ¬ p ∣ D * ∏ q ∈ s, q ^ f q := by
+  refine hp.not_dvd_mul hpD fun h => ?_
+  obtain ⟨q, hq, hdvd⟩ := (Prime.dvd_finsetProd_iff hp.prime _).mp h
+  exact not_dvd_prime_pow_of_ne hp (hs q hq) (fun heq => hps (heq ▸ hq)) hdvd
 
 /-- Peeling a finite set of prime powers with a fixed helper denominator `E ∣ D`. -/
 private theorem rep_mul_prod {D N E : ℕ} {α β : ℚ} (s : Finset ℕ) (f j₀ : ℕ → ℕ)
@@ -293,13 +304,7 @@ private theorem rep_mul_prod {D N E : ℕ} {α β : ℚ} (s : Finset ℕ) (f j�
     have hap : a.Prime := hs a (Finset.mem_insert_self a s)
     have hprod0 : 0 < ∏ q ∈ s, q ^ f q :=
       Finset.prod_pos fun q hq => pow_pos (hs' q hq).pos _
-    have hnd : ¬ a ∣ D * ∏ q ∈ s, q ^ f q := by
-      intro h
-      rcases (Nat.Prime.dvd_mul hap).mp h with h | h
-      · exact hsD a (Finset.mem_insert_self a s) h
-      · obtain ⟨q, hq, hdq⟩ := (Prime.dvd_finsetProd_iff hap.prime _).mp h
-        have := (Nat.prime_dvd_prime_iff_eq hap (hs' q hq)).mp (hap.dvd_of_dvd_pow hdq)
-        exact ha (this ▸ hq)
+    have hnd := not_dvd_mul_prod_prime_pow f hap (hsD a (Finset.mem_insert_self a s)) hs' ha
     have hstep := rep_mul_prime_pow (q := a) (F := f a) (j₀ := j₀ a) hap hnd
       (hE.trans (Dvd.intro _ rfl)) (Nat.mul_pos hD0 hprod0)
       (add_nonneg hα (Finset.sum_nonneg fun q hq => by
@@ -370,21 +375,12 @@ private theorem exists_helper {a m : ℕ} (ha : 20 ≤ a) (hm : 2 ^ (3 * a) ≤ 
       have : 2 ^ a ≤ 2 ^ a * 2 ^ 3 := Nat.le_mul_of_pos_right _ (by norm_num)
       omega
     have hcard : ((Finset.Icc 1 (a - 4)).image g).card = a - 4 := by
-      rw [Finset.card_image_of_injOn]
-      · simp
-      · intro k hk l hl hkl
-        have hk' := Finset.mem_Icc.mp hk
-        have hl' := Finset.mem_Icc.mp hl
-        obtain ⟨_, hk1, hk2⟩ := hg k
-        obtain ⟨_, hl1, hl2⟩ := hg l
-        by_contra hne
-        rcases Nat.lt_or_gt_of_ne hne with h | h
-        · have : 2 * 2 ^ k ≤ 2 ^ l := by
-            rw [← pow_succ']; exact Nat.pow_le_pow_right (by norm_num) h
-          omega
-        · have : 2 * 2 ^ l ≤ 2 ^ k := by
-            rw [← pow_succ']; exact Nat.pow_le_pow_right (by norm_num) h
-          omega
+      have hgmono : StrictMono g := strictMono_nat_of_lt_succ fun k => by
+        apply (hg k).2.2.trans_lt
+        rw [← pow_succ']
+        exact (hg (k + 1)).2.1
+      rw [Finset.card_image_of_injective _ hgmono.injective]
+      simp
     have := Finset.pow_card_le_prod _ _ _ hlow
     rw [hcard, ← pow_mul] at this
     calc 2 ^ (a * (a - 3)) = 2 ^ a * 2 ^ (a * (a - 4)) := by
@@ -402,25 +398,31 @@ private theorem small_binary {a q F N : ℕ} (hq : q ≤ 2 ^ (a + 1)) (hN : q ^ 
   refine ⟨T, fun t ht => ⟨(hT t ht).1, (hT t ht).2, ?_⟩, by rw [hsum]; push_cast; ring⟩
   exact le_trans (Nat.mul_le_mul_left _ (Nat.le_of_dvd (by positivity) (hT t ht).1)) hN
 
+/-- For `a ≤ A` and `2 ^ A ≤ M`, adjoining powers of odd primes `q ≤ 2 ^ (a + 1)`
+with `q ^ e q * 2 ^ a ≤ M` costs `2 / 2 ^ a` per prime in the binary representation interval. -/
+private theorem rep_binary_prod {a A M : ℕ} (Q : Finset ℕ) (e : ℕ → ℕ) (haA : a ≤ A)
+    (h2A : 2 ^ A ≤ M) (hQ : ∀ q ∈ Q, q.Prime ∧ q ≠ 2 ∧ q ≤ 2 ^ (a + 1))
+    (hQe : ∀ q ∈ Q, q ^ e q * 2 ^ a ≤ M) :
+    Rep (2 ^ A * ∏ q ∈ Q, q ^ e q) M (Q.card * (2 / 2 ^ a)) ((2 ^ (A + 1) - 1) / 2 ^ A) := by
+  have hrep := rep_mul_prod (D := 2 ^ A) (E := 2 ^ a) (N := M) Q e (fun _ => 0)
+    (fun q hq => (hQ q hq).1)
+    (fun q hq => not_dvd_prime_pow_of_ne (hQ q hq).1 Nat.prime_two (hQ q hq).2.1)
+    (pow_dvd_pow 2 haA) (by positivity) le_rfl
+    (fun q hq j _ hj => small_binary (hQ q hq).2.2 (hQe q hq) j (by omega)) (rep_two_pow h2A)
+  refine hrep.mono le_rfl (le_of_eq ?_) le_rfl
+  rw [zero_add, Finset.sum_congr rfl (g := fun _ => (2 : ℚ) / 2 ^ a), Finset.sum_const,
+    nsmul_eq_mul]
+  intro q hq
+  have : (q : ℚ) ≠ 0 := by exact_mod_cast (hQ q hq).1.ne_zero
+  push_cast; rw [zero_add]; field_simp
+
 /-- The helper denominator represents every multiple of its reciprocal in a long interval. -/
 private theorem rep_helper {a M : ℕ} (Q : Finset ℕ) (e : ℕ → ℕ) (h2a : 2 ^ a ≤ M)
     (hQ : ∀ q ∈ Q, q.Prime ∧ 2 < q ∧ q ≤ 2 ^ (a + 1)) (hQe : ∀ q ∈ Q, q ^ e q * 2 ^ a ≤ M) :
     Rep (2 ^ a * ∏ q ∈ Q, q ^ e q) M (2 * Q.card / 2 ^ a) ((2 ^ (a + 1) - 1) / 2 ^ a) := by
-  have hrep := rep_mul_prod (D := 2 ^ a) (E := 2 ^ a) (N := M) Q e (fun _ => 0)
-    (fun q hq => (hQ q hq).1)
-    (fun q hq h => by
-      have := (Nat.prime_dvd_prime_iff_eq (hQ q hq).1 Nat.prime_two).mp
-        ((hQ q hq).1.dvd_of_dvd_pow h)
-      have := (hQ q hq).2.1; omega)
-    dvd_rfl (by positivity) le_rfl
-    (fun q hq j _ hj => small_binary (hQ q hq).2.2 (hQe q hq) j (by omega))
-    (rep_two_pow h2a)
-  refine hrep.mono le_rfl (le_of_eq ?_) le_rfl
-  rw [zero_add, Finset.sum_congr rfl (g := fun _ => (2 : ℚ) / 2 ^ a)]
-  · simp [Finset.sum_const, nsmul_eq_mul]; ring
-  · intro q hq
-    have : (q : ℚ) ≠ 0 := by exact_mod_cast (hQ q hq).1.ne_zero
-    push_cast; rw [zero_add]; field_simp
+  rw [mul_comm (2 : ℚ), mul_div_assoc]
+  exact rep_binary_prod Q e le_rfl h2a
+    (fun q hq => ⟨(hQ q hq).1, (hQ q hq).2.1.ne', (hQ q hq).2.2⟩) hQe
 
 /-- The number of distinct prime factors of `n` is at most `log₂ n`. -/
 private theorem card_primeFactors_le_log (n : ℕ) : n.primeFactors.card ≤ Nat.log 2 n := by
@@ -444,15 +446,10 @@ private theorem pow_two_ge_mul_sq {a : ℕ} (ha : 20 ≤ a) : 1000 * a ^ 2 ≤ 2
 
 private theorem dvd_of_forall_prime_pow_dvd {n L : ℕ} (hn : n ≠ 0) (hL : L ≠ 0)
     (h : ∀ q, q.Prime → q ∣ n → q ^ n.factorization q ∣ L) : n ∣ L := by
-  rw [← Nat.factorization_le_iff_dvd hn hL, Finsupp.le_def]
-  intro q
-  by_cases hq : q.Prime ∧ q ∣ n
-  · exact (hq.1.pow_dvd_iff_le_factorization hL).mp (h q hq.1 hq.2)
-  · have : n.factorization q = 0 := by
-      by_cases hq' : q.Prime
-      · exact Nat.factorization_eq_zero_of_not_dvd (fun h' => hq ⟨hq', h'⟩)
-      · exact Nat.factorization_eq_zero_of_not_prime n hq'
-    simp [this]
+  refine (Nat.factorization_prime_le_iff_dvd hn hL).mp fun q hq => ?_
+  by_cases hqn : q ∣ n
+  · exact (hq.pow_dvd_iff_le_factorization hL).mp (h q hq hqn)
+  · simp [Nat.factorization_eq_zero_of_not_dvd hqn]
 
 private theorem factorization_le_one_of_not_sq_dvd {n q : ℕ} (hq : q.Prime) (hn : n ≠ 0)
     (h : ¬ q ^ 2 ∣ n) : n.factorization q ≤ 1 := by
@@ -584,14 +581,10 @@ private theorem mem_of_good {n p a z₀ : ℕ} (hp : p.Prime) (hpn : p ∣ n)
   -- the base
   set A := max a (n.factorization 2) with hA_def
   have h2A : 2 ^ A ≤ n - 1 := by
-    rw [hA_def]
-    rcases le_total a (n.factorization 2) with h | h
-    · rw [max_eq_right h]
-      have h1 := hsmall 2 Nat.prime_two hz₀
-      have h2 := Nat.sqrt_lt_self (n := n) (by omega)
-      omega
-    · rw [max_eq_left h]; omega
-  have R0 := rep_two_pow h2A
+    rw [hA_def, (pow_right_strictMono₀ Nat.prime_two.one_lt).monotone.map_max]
+    have h1 := hsmall 2 Nat.prime_two hz₀
+    have h2 := Nat.sqrt_lt_self (n := n) (by omega)
+    omega
   -- phase 1: odd primes up to `2 ^ (a + 1)`
   set s₁ := Q ∪ n.primeFactors.filter (fun q => q ≠ 2 ∧ q ≤ 2 ^ (a + 1)) with hs₁_def
   set e' : ℕ → ℕ := fun q => if q ∈ Q then e q else 0 with he'_def
@@ -605,12 +598,7 @@ private theorem mem_of_good {n p a z₀ : ℕ} (hp : p.Prime) (hpn : p ∣ n)
   have hbound₁ : ∀ q ∈ s₁, q ^ f₁ q * 2 ^ a ≤ n - 1 := by
     intro q hq
     obtain ⟨hqp, hq2, hqa⟩ := hs₁ q hq
-    have hmax' : q ^ f₁ q = max (q ^ e' q) (q ^ n.factorization q) := by
-      simp only [hf₁_def]
-      rcases le_total (e' q) (n.factorization q) with h | h
-      · rw [max_eq_right h, max_eq_right (Nat.pow_le_pow_right hqp.pos h)]
-      · rw [max_eq_left h, max_eq_left (Nat.pow_le_pow_right hqp.pos h)]
-    rw [hmax', ← max_mul_mul_right]
+    rw [hf₁_def, (pow_right_strictMono₀ hqp.one_lt).monotone.map_max, ← max_mul_mul_right]
     refine max_le ?_ ?_
     · simp only [he'_def]
       split_ifs with hQq
@@ -627,12 +615,7 @@ private theorem mem_of_good {n p a z₀ : ℕ} (hp : p.Prime) (hpn : p ∣ n)
             have : 2 ^ (2 * a + 1) < 2 ^ (2 * a + 2) :=
               Nat.pow_lt_pow_right (by norm_num) (by omega)
             omega
-  have R1 := rep_mul_prod (D := 2 ^ A) (E := 2 ^ a) (N := n - 1) s₁ f₁ (fun _ => 0)
-    (fun q hq => (hs₁ q hq).1)
-    (fun q hq h => (hs₁ q hq).2.1
-      ((Nat.prime_dvd_prime_iff_eq (hs₁ q hq).1 Nat.prime_two).mp ((hs₁ q hq).1.dvd_of_dvd_pow h)))
-    (pow_dvd_pow 2 (le_max_left _ _)) (by positivity) le_rfl
-    (fun q hq j _ hj => small_binary (hs₁ q hq).2.2 (hbound₁ q hq) j (by omega)) R0
+  have R1 := rep_binary_prod s₁ f₁ (le_max_left a _) h2A hs₁ hbound₁
   -- phase 2: the primes above `2 ^ (a + 1)`, each to the first power
   set s₂ := n.primeFactors.filter (fun q => 2 ^ (a + 1) < q) with hs₂_def
   set D₂ := 2 ^ A * ∏ q ∈ s₁, q ^ f₁ q with hD₂_def
@@ -657,15 +640,10 @@ private theorem mem_of_good {n p a z₀ : ℕ} (hp : p.Prime) (hpn : p ∣ n)
   set j₀ := ⌈α₁ * D₁⌉₊ with hj₀_def
   have hD₁q : (0 : ℚ) < D₁ := by exact_mod_cast hD₁0
   have hj₀le : (j₀ : ℚ) ≤ α₁ * D₁ + 1 := (Nat.ceil_lt_add_one (by positivity)).le
-  have hj₀ge : α₁ * D₁ ≤ j₀ := Nat.le_ceil _
   have hs₂ : ∀ q ∈ s₂, q.Prime ∧ q ∣ n ∧ 2 ^ (a + 1) < q := by
     intro q hq
     rw [Finset.mem_filter] at hq
     exact ⟨Nat.prime_of_mem_primeFactors hq.1, Nat.dvd_of_mem_primeFactors hq.1, hq.2⟩
-  have hβ₀ : (1 : ℚ) ≤ (2 ^ (a + 1) - 1) / 2 ^ a := by
-    rw [le_div_iff₀ h2a0, pow_succ]
-    have : (1 : ℚ) ≤ 2 ^ a := one_le_pow₀ (by norm_num)
-    linarith
   have hsmall₂ : ∀ q ∈ s₂, ∀ j, j₀ ≤ j → j < j₀ + q → ∃ U : Finset ℕ,
       (∀ u ∈ U, u ∣ D₁ ∧ 0 < u ∧ q ^ 1 * u ≤ n - 1) ∧ ∑ u ∈ U, (1 : ℚ) / u = j / D₁ := by
     intro q hq j hj1 hj2
@@ -676,35 +654,21 @@ private theorem mem_of_good {n p a z₀ : ℕ} (hp : p.Prime) (hpn : p ∣ n)
       have h2 : (2 * q : ℚ) ≤ D₁ := by exact_mod_cast (by omega : 2 * q ≤ D₁)
       nlinarith
     obtain ⟨T, hT, hsum⟩ := hD₁rep j
-      (by
-        rw [le_div_iff₀ hD₁q]
-        have : (j₀ : ℚ) ≤ j := by exact_mod_cast hj1
-        linarith)
-      (by
-        rw [div_le_iff₀ hD₁q]
-        have : (j : ℚ) ≤ 1 * D₁ := by linarith
-        nlinarith)
+      ((le_div_iff₀ hD₁q).mpr (Nat.le_of_ceil_le hj1))
+      (((div_le_one hD₁q).mpr hjq).trans (one_le_binary_upper a))
     refine ⟨T, fun u hu => ⟨(hT u hu).1, (hT u hu).2.1, ?_⟩, hsum⟩
     rw [pow_one]
     calc q * u ≤ p * (m - 1) := Nat.mul_le_mul hqle (hT u hu).2.2
       _ = n - p := by rw [hnm, Nat.mul_sub_one]
       _ ≤ n - 1 := by omega
   have hnd₂ : ∀ q ∈ s₂, ¬ q ∣ D₂ := by
-    intro q hq h
+    intro q hq
     obtain ⟨hqp, _, hqa⟩ := hs₂ q hq
-    rcases (Nat.Prime.dvd_mul hqp).mp h with h | h
-    · have := (Nat.prime_dvd_prime_iff_eq hqp Nat.prime_two).mp (hqp.dvd_of_dvd_pow h)
-      have : 2 ≤ 2 ^ (a + 1) := Nat.le_self_pow (by omega) 2
-      omega
-    · obtain ⟨r, hr, hdr⟩ := (Prime.dvd_finsetProd_iff hqp.prime _).mp h
-      have := (Nat.prime_dvd_prime_iff_eq hqp (hs₁ r hr).1).mp (hqp.dvd_of_dvd_pow hdr)
-      have := (hs₁ r hr).2.2
-      omega
+    have hq2 : q ≠ 2 := ((Nat.le_self_pow (by omega) 2).trans_lt hqa).ne'
+    exact not_dvd_mul_prod_prime_pow f₁ hqp (not_dvd_prime_pow_of_ne hqp Nat.prime_two hq2)
+      (fun r hr => (hs₁ r hr).1) (fun h => hqa.not_ge (hs₁ q h).2.2)
   have R2 := rep_mul_prod (D := D₂) (E := D₁) (N := n - 1) s₂ (fun _ => 1) (fun _ => j₀)
-    (fun q hq => (hs₂ q hq).1) hnd₂ hD₁D₂ hD₂0
-    (add_nonneg le_rfl (Finset.sum_nonneg fun q hq => by
-      have := (hs₁ q hq).1.pos; positivity))
-    hsmall₂ R1
+    (fun q hq => (hs₂ q hq).1) hnd₂ hD₁D₂ hD₂0 (by positivity) hsmall₂ R1
   -- the full denominator and the target `(n - 1) / n`
   set L := D₂ * ∏ q ∈ s₂, q ^ 1 with hL_def
   have hL0 : L ≠ 0 := Nat.ne_of_gt (Nat.mul_pos hD₂0
@@ -740,12 +704,6 @@ private theorem mem_of_good {n p a z₀ : ℕ} (hp : p.Prime) (hpn : p ∣ n)
     have : 2 ^ a ≤ D₁ := Nat.le_mul_of_pos_right _
       (Finset.prod_pos fun q hq => pow_pos (hQ q hq).1.pos _)
     exact_mod_cast this
-  have hcost₁ : ∑ q ∈ s₁, 2 * (((fun _ => 0) q : ℕ) + (q : ℚ)) / (q * ((2 ^ a : ℕ) : ℚ)) =
-      s₁.card * (2 / 2 ^ a) := by
-    rw [Finset.sum_congr rfl (g := fun _ => (2 : ℚ) / 2 ^ a), Finset.sum_const, nsmul_eq_mul]
-    intro q hq
-    have : (q : ℚ) ≠ 0 := by exact_mod_cast (hs₁ q hq).1.ne_zero
-    push_cast; rw [zero_add]; field_simp
   have hcost₂ : ∑ q ∈ s₂, 2 * (((fun _ => j₀) q : ℕ) + (q : ℚ)) / (q * D₁) ≤
       s₂.card * (6 / 2 ^ a) := by
     rw [← nsmul_eq_mul, ← Finset.sum_const]
@@ -756,20 +714,9 @@ private theorem mem_of_good {n p a z₀ : ℕ} (hp : p.Prime) (hpn : p ∣ n)
       have : 2 ^ a ≤ q := (Nat.pow_le_pow_right (by norm_num) (by omega)).trans hqa.le
       exact_mod_cast this
     exact cost_term_le hq0 hD₁2a (by linarith) hj₀le
-  have htot : (0 : ℚ) + ∑ q ∈ s₁, 2 * (((fun _ => 0) q : ℕ) + (q : ℚ)) / (q * ((2 ^ a : ℕ) : ℚ)) +
-      ∑ q ∈ s₂, 2 * (((fun _ => j₀) q : ℕ) + (q : ℚ)) / (q * D₁) ≤ 1 / 2 := by
-    rw [hcost₁]
-    have h1 : (s₁.card : ℚ) * (2 / 2 ^ a) ≤ (a + (a ^ 2 + 1)) * (2 / 2 ^ a) :=
-      mul_le_mul_of_nonneg_right hcard₁ (by positivity)
-    have h2 : (s₂.card : ℚ) * (6 / 2 ^ a) ≤ (a ^ 2 + 1) * (6 / 2 ^ a) :=
-      mul_le_mul_of_nonneg_right hcard₂ (by positivity)
-    have h3 := total_cost_le ha
-    linarith
-  have hA1 : (1 : ℚ) ≤ (2 ^ (A + 1) - 1) / 2 ^ A := by
-    rw [le_div_iff₀ (by positivity), pow_succ]
-    have : (1 : ℚ) ≤ 2 ^ A := one_le_pow₀ (by norm_num)
-    linarith
-  exact mem_of_rep (by omega) hnL hL0 htot hA1 R2
+  refine mem_of_rep (by omega) hnL hL0 ?_ (one_le_binary_upper A) R2
+  exact (add_le_add (mul_le_mul_of_nonneg_right hcard₁ (by positivity))
+    (hcost₂.trans (mul_le_mul_of_nonneg_right hcard₂ (by positivity)))).trans (total_cost_le ha)
 
 /-- Integers whose `q`-part exceeds their square root are few. -/
 private theorem card_large_part_le (q N : ℕ) (hq : 2 ≤ q) :
@@ -1143,10 +1090,7 @@ private theorem eventually_card_bad_le (ε : ℝ) (hε : 0 < ε) :
   have hδ : 0 < δ := by positivity
   set z₀ := ⌈3 / ε⌉₊ + 2 with hz₀_def
   have hz₀ : 2 ≤ z₀ := by omega
-  have hz₀q : (3 / ε : ℝ) ≤ z₀ := by
-    have := Nat.le_ceil (3 / ε)
-    have : ((⌈3 / ε⌉₊ : ℕ) : ℝ) ≤ z₀ := by exact_mod_cast (by omega : ⌈3 / ε⌉₊ ≤ z₀)
-    linarith
+  have hz₀q : (3 / ε : ℝ) ≤ z₀ := Nat.le_of_ceil_le (by omega)
   have hz₀pos : (0 : ℝ) < z₀ := by exact_mod_cast (by omega : 0 < z₀)
   have hz₀δ : (1 : ℝ) / z₀ ≤ δ := by
     rw [div_le_iff₀ hz₀pos, hδ_def]
@@ -1176,10 +1120,7 @@ private theorem eventually_card_bad_le (ε : ℝ) (hε : 0 < ε) :
   have hcard := card_bad_le N z₀ b hz₀ hb20 hbz hbN
   -- the three bounds
   have hsℓR : (M₀ : ℝ) ≤ sℓ := by exact_mod_cast hsℓ
-  have hKK : K + K' ≤ (M₀ : ℝ) := by
-    have := Nat.le_ceil (K + K')
-    have : ((⌈K + K'⌉₊ : ℕ) : ℝ) ≤ M₀ := by exact_mod_cast (by omega : ⌈K + K'⌉₊ ≤ M₀)
-    linarith
+  have hKK : K + K' ≤ (M₀ : ℝ) := Nat.le_of_ceil_le (by omega)
   have hK'0 : 0 ≤ K' := by positivity
   have hsq : (sℓ : ℝ) * sℓ ≤ ℓ := by exact_mod_cast hsℓsq
   have hbCR : (b : ℝ) ≤ sℓ + C₀ := by exact_mod_cast hbC
@@ -1209,18 +1150,9 @@ private theorem eventually_card_bad_le (ε : ℝ) (hε : 0 < ε) :
   have hT3 : ((∑ _q ∈ Finset.Icc 2 z₀, (Nat.log 2 N + 1) * (Nat.sqrt N + 1) : ℕ) : ℝ) ≤
       δ * N := by
     rw [Finset.sum_const, smul_eq_mul, Nat.card_Icc]
-    have hk : 20 ≤ Nat.log 2 N / 2 := by
-      have : 42 ≤ M₀ := by omega
-      have : M₀ ≤ M₀ * M₀ := Nat.le_mul_self M₀
-      omega
-    have hk' : (z₀ : ℝ) / δ ≤ (Nat.log 2 N / 2 : ℕ) := by
-      have h1 := Nat.le_ceil ((z₀ : ℝ) / δ)
-      have h2 : 2 * ⌈(z₀ : ℝ) / δ⌉₊ + 2 ≤ Nat.log 2 N := by
-        have : M₀ ≤ M₀ * M₀ := Nat.le_mul_self M₀
-        omega
-      have h3 : ⌈(z₀ : ℝ) / δ⌉₊ ≤ Nat.log 2 N / 2 := by omega
-      have : ((⌈(z₀ : ℝ) / δ⌉₊ : ℕ) : ℝ) ≤ (Nat.log 2 N / 2 : ℕ) := by exact_mod_cast h3
-      linarith
+    have hMℓ : M₀ ≤ ℓ := (Nat.le_mul_self M₀).trans hℓ
+    have hk : 20 ≤ Nat.log 2 N / 2 := by omega
+    have hk' : (z₀ : ℝ) / δ ≤ (Nat.log 2 N / 2 : ℕ) := Nat.le_of_ceil_le (by omega)
     have := large_part_bound (N := N) (z₀ := z₀) hδ hk hk'
     have hle : ((z₀ + 1 - 2 : ℕ) : ℝ) ≤ z₀ := by exact_mod_cast (by omega : z₀ + 1 - 2 ≤ z₀)
     push_cast at this ⊢
