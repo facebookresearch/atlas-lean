@@ -31,14 +31,12 @@ $$
 
 ## Proof depends on
 
-- Lemma 3.1 makes $c_i=\operatorname{Tr}_{m/d_i}(\gamma)$ a normal basis generator of $K_{d_i}$, so each target has the form $a_i=L_{h_i}(c_i)$ for a unit class $h_i$ modulo $X^{d_i}-1$.
-- For $\alpha=L_f(\gamma)$, the proof of Theorem 3.6 follows the congruence argument of Reis (Theorem 4.1 as cited there): compatibility of the traces makes $f\equiv h_i\pmod{X^{d_i}-1}$ a consistent system selecting a single unit class modulo $g$.
-- Lemma 3.3 says that reduction modulo $g$ maps the units of $\mathbb F_q[X]/(X^m-1)$ onto those of $\mathbb F_q[X]/(g)$ (both rings use the [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md) construction), so the selected class has $\Phi(X^m-1)/\Phi(g)$ unit lifts, one per normal element with the required traces.
-
-## Expansion
-
-Formalize the relative trace constraints in Frobenius coordinates, allowing the polynomials $X^{d_i}-1$ to have common factors, then count the unit classes in the resulting fiber.
+- [Normal elements of a finite field correspond to units modulo $X^m-1$](normal-elements-as-units-modulo-x-pow-m-minus-one.md)
+- [Relative traces map normal elements onto normal generators of the intermediate fields](relative-traces-of-normal-elements.md)
+- [The greatest common divisor of $X^a-1$ and $X^b-1$](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/gcd-of-x-pow-a-minus-one-and-x-pow-b-minus-one.md), so that the compatibility of the traces is one of congruences
+- [Compatible congruences with moduli that need not be coprime](../../../../RingTheory/commutative-rings/congruences-and-the-chinese-remainder-theorem/compatible-congruences-in-a-principal-ideal-domain.md), for the class modulo $g$
+- [Units modulo a divisor lift to units in a principal ideal domain](../../../../RingTheory/commutative-rings/congruences-and-the-chinese-remainder-theorem/units-modulo-a-divisor-lift-to-units.md), for the number of lifts
 
 ## Sources
 
-- Arpan Chandra Mazumder, Giorgos Kapetanakis and Dhiren Kumar Basnet, *Normal and primitive normal elements with prescribed traces in intermediate extensions of finite fields*, Finite Fields and Their Applications **110** (2026), article 102745, DOI `10.1016/j.ffa.2025.102745`. Locators in [arXiv:2510.14840v1](https://arxiv.org/abs/2510.14840v1): normal elements and relative traces on p. 1; Propositions 2.2 and 2.4 on p. 3; polynomial $\Phi$ on pp. 3–4; Definition 2.5 on p. 4; the standing assumptions of Section 3 and Lemma 3.1 on p. 5; Definition 3.2, Lemma 3.3 and Theorem 3.6 on p. 6, with the proof on p. 7.
+- Arpan Chandra Mazumder, Giorgos Kapetanakis and Dhiren Kumar Basnet, *Normal and primitive normal elements with prescribed traces in intermediate extensions of finite fields*, Finite Fields and Their Applications **110** (2026), article 102745, DOI `10.1016/j.ffa.2025.102745`. Locators in [arXiv:2510.14840v1](https://arxiv.org/abs/2510.14840v1): normal elements and relative traces on p. 1; Propositions 2.2 and 2.4 on p. 3; polynomial $\Phi$ on pp. 3–4; Definition 2.5 on p. 4; the standing assumptions of Section 3 and Lemma 3.1 on p. 5; Definition 3.2, Lemma 3.3 and Theorem 3.6 on p. 6, with the proof on p. 7. For the steps of the proof: Lemma 3.1 for the traces of a normal element; Lemma 3.3 for the reduction of the units modulo $g$; the proof of Theorem 3.6 for the congruences, where it follows Theorem 4.1 of Reis, as cited there.
