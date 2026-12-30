@@ -11,6 +11,7 @@ module
 public import Cslib.Crypto.Protocols.SecretSharing.Scheme
 public import Cslib.Probability.PMF
 public import Mathlib.Algebra.BigOperators.Fin
+import CSLibExt.Crypto.Framework.Presampling
 import Mathlib.Logic.Equiv.Prod
 
 /-!
@@ -33,7 +34,7 @@ open scoped BigOperators
 
 namespace Cslib.Crypto.Protocols.SecretSharing
 
-open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_map_equiv uniformOfFintype_prod)
+open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_map_equiv)
 
 variable {G : Type*} [AddCommGroup G] {m : ℕ}
 
@@ -55,15 +56,6 @@ private def completeShares (z : G) (j : Fin (m + 1)) :
       rw [Fin.sum_univ_succAbove _ j] at h
       simpa using (eq_sub_iff_add_eq.mpr h).symm
     · simp
-
-private theorem uniform_map_fst (α β : Type*) [Fintype α] [Fintype β]
-    [Nonempty α] [Nonempty β] :
-    (uniformOfFintype (α × β)).map Prod.fst = uniformOfFintype α := by
-  rw [← uniformOfFintype_prod, PMF.map_bind]
-  simp only [PMF.map_comp]
-  change (uniformOfFintype α).bind
-    (fun a => (uniformOfFintype β).map (Function.const β a)) = _
-  simp [PMF.bind_pure]
 
 /-- **Additive $n$-out-of-$n$ secret sharing.** Let $G$ be a finite abelian group and let
 $m \in \mathbb{N}$, so there are $n = m + 1 \ge 1$ parties. To share $z \in G$, take $m$ seed
@@ -114,6 +106,6 @@ theorem additive_sharing_spec [Fintype G] (z : G) :
         Fin.insertNth (α := fun _ => G) (Fin.last m) (z - ∑ k, r k) r (j.succAbove (eS.symm i))
       rw [hi, Fin.insertNth_last']
     rw [viewDistOf, hview, ← PMF.map_comp, uniformOfFintype_map_equiv]
-    exact uniform_map_fst _ _
+    exact (Framework.uniformOfFintype_map_fst id).trans (PMF.map_id _)
 
 end Cslib.Crypto.Protocols.SecretSharing
