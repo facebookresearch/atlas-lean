@@ -30,12 +30,12 @@ import MathlibExt.GroupTheory.TorsionFreeThreeClassesIndexTwoKourovka11Problem42
 /-!
 # Finitely generated groups with two conjugacy classes (Kourovka Notebook Problem 9.10)
 
-Kourovka Notebook, Archive of Solved Problems, Problem 9.10 (V. S. Guba): do there exist finitely
-generated groups different from `ℤ/2ℤ` which have precisely two conjugacy classes?
+Kourovka Notebook, Problem 9.10 (V. S. Guba): do there exist finitely generated groups different
+from `ℤ/2ℤ` which have precisely two conjugacy classes?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue (2026), Archive of Solved Problems, Problem 9.10 (V. S.
-Guba). UnsolvedMath record UM-00700545 (`KOU-9.10`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+Notebook, Problem 9.10 (V. S. Guba). UnsolvedMath record UM-00700545 (`KOU-9.10`), dataset
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "Different from `ℤ/2ℤ`" is "not isomorphic to `ℤ/2ℤ`"; two conjugacy classes is `Nat.card
 (ConjClasses G) = 2`.
@@ -44,12 +44,14 @@ Guba). UnsolvedMath record UM-00700545 (`KOU-9.10`), dataset ulamai/UnsolvedMath
 
 The theorem `existsFGTwoConjugacyClasses_holds` says that such groups exist. The proof below does
 not use relatively hyperbolic groups. It works with projections to the cosets of cyclic subgroups.
+The group that it constructs is moreover torsion-free (`exists_fg_torsionFree_isConj`).
 
-1. *Limit* (`by_quotients`, `of_fillings`). Start with a finitely generated torsion-free group and
-   an element `a ≠ 1` of it. Go through the elements of the group one by one. Each time pass to a
-   torsion-free quotient in which `a` is still not `1` and the element at hand becomes `1` or a
-   conjugate of `a`. The quotient by the union of the increasing kernels is finitely generated. In
-   it every element other than `1` is conjugate to `a`, and `a ^ 2 ≠ 1`, so it is not `ℤ/2ℤ`.
+1. *Limit* (`by_quotients`, `torsionFree_of_fillings`). Start with a finitely generated
+   torsion-free group and an element `a ≠ 1` of it. Go through the elements of the group one by one.
+   Each time pass to a torsion-free quotient in which `a` is still not `1` and the element at hand
+   becomes `1` or a conjugate of `a`. The quotient by the union of the increasing kernels is
+   finitely generated and torsion-free. In it every element other than `1` is conjugate to `a`, and
+   `a ^ 2 ≠ 1`, so it is not `ℤ/2ℤ`.
 2. *One step* (`fill_step`). Let `G` be the group reached so far. It is finitely generated and
    torsion-free and has an axis (step 3). Let `x` and `a` be elements of `G` other than `1`. The
    HNN extension `J` of `G` whose stable letter `t` conjugates `x` to `a` is torsion-free by
@@ -2945,6 +2947,11 @@ section Limit
 
 variable {F : Type} [Group F]
 
+lemma isMulTorsionFree_iff {G : Type} [Group G] :
+    IsMulTorsionFree G ↔ ∀ g : G, IsOfFinOrder g → g = 1 := by
+  rw [isMulTorsionFree_iff_not_isOfFinOrder]
+  exact forall_congr' fun g => ⟨fun h hg => by_contra fun ne => h ne hg, fun h ne hg => ne (h hg)⟩
+
 /-- A quotient of `F` with the generating map remembered. -/
 structure Mark (F : Type) [Group F] where
   G : Type
@@ -2977,14 +2984,17 @@ lemma conclude {G : Type} [Group G] [Group.FG G] (a : G) (ha : a ^ 2 ≠ 1)
     rw [pow_two]
     exact congrArg Multiplicative.ofAdd (allsq (e a).toAdd)
 
-/-- Suppose that `P` holds for one marked quotient of `F` and that `a ^ 2 ≠ 1` in all marked
-quotients with `P`. If, for each `x`, every marked quotient with `P` has a further quotient with `P`
-in which `x` is `1` or conjugate to `a`, then the quotient of `F` by the union of a chain of such
-kernels has the required properties. -/
+/-- Let `F` be a finitely generated countable group. Suppose that `P` holds for one marked quotient
+of `F` and that all marked quotients with `P` are torsion-free and have `a ≠ 1`. If, for each `x`,
+every marked quotient with `P` has a further quotient with `P` in which `x` is `1` or conjugate to
+`a`, then the quotient of `F` by the union of a chain of such kernels is finitely generated and
+torsion-free, and in it `a ≠ 1` and every element other than `1` is conjugate to `a`. -/
 lemma by_quotients [Group.FG F] [Countable F] (a : F) (P : Mark F → Prop)
-    (s : Mark F) (hs : P s) (keep : ∀ S, P S → S.q (a ^ 2) ≠ 1)
+    (s : Mark F) (hs : P s) (keep : ∀ S, P S → S.q a ≠ 1) (tf : ∀ S, P S → IsMulTorsionFree S.G)
     (step : ∀ S, P S → ∀ x : F, ∃ T, P T ∧ S.q.ker ≤ T.q.ker ∧
-      (T.q x = 1 ∨ IsConj (T.q x) (T.q a))) : existsFGTwoConjugacyClasses := by
+      (T.q x = 1 ∨ IsConj (T.q x) (T.q a))) :
+    ∃ (G : Type) (_ : Group G), Group.FG G ∧ IsMulTorsionFree G ∧
+      ∃ a : G, a ≠ 1 ∧ ∀ x : G, x ≠ 1 → IsConj x a := by
   classical
   obtain ⟨w, hw⟩ := exists_surjective_nat F
   let next (i : ℕ) (S : Subtype P) : Subtype P :=
@@ -3001,12 +3011,20 @@ lemma by_quotients [Group.FG F] [Countable F] (a : F) (P : Mark F → Prop)
     rw [← div_eq_one, ← map_div]
     exact (QuotientGroup.eq_one_iff _).mpr ((le_iSup (fun j => (f j).ker) i : (f i).ker ≤ N)
       (show x / y ∈ (f i).ker by simp [MonoidHom.mem_ker, e]))
-  apply conclude (q a)
-  · rw [← map_pow]
-    intro he
-    have hm : a ^ 2 ∈ N := (QuotientGroup.eq_one_iff _).mp he
-    rw [show N = _ from rfl, Subgroup.mem_iSup_of_directed mono.directed_le] at hm
-    obtain ⟨i, hi⟩ := hm
+  have stage (x : F) (h : q x = 1) : ∃ i, f i x = 1 := by
+    have hm : x ∈ N := (QuotientGroup.eq_one_iff _).mp h
+    rwa [show N = _ from rfl, Subgroup.mem_iSup_of_directed mono.directed_le] at hm
+  refine ⟨F ⧸ N, inferInstance, inferInstance, ?_, q a, ?_, ?_⟩
+  · refine isMulTorsionFree_iff.mpr fun y hy => ?_
+    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective N y
+    obtain ⟨n, hn, he⟩ := hy.exists_pow_eq_one
+    obtain ⟨i, hi⟩ := stage (x ^ n) (by rw [map_pow]; exact he)
+    rw [map_pow] at hi
+    have h1 := isMulTorsionFree_iff.mp (tf _ (seq i).property) _
+      (isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, hi⟩)
+    exact (desc i x 1 (h1.trans (map_one _).symm)).trans (map_one _)
+  · intro h
+    obtain ⟨i, hi⟩ := stage _ h
     exact keep _ (seq i).property hi
   · intro b hb
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective N b
@@ -3026,10 +3044,6 @@ end Limit
 section Filling
 
 variable {G : Type} [Group G]
-
-lemma isMulTorsionFree_iff : IsMulTorsionFree G ↔ ∀ g : G, IsOfFinOrder g → g = 1 := by
-  rw [isMulTorsionFree_iff_not_isOfFinOrder]
-  exact forall_congr' fun g => ⟨fun h hg => by_contra fun ne => h ne hg, fun h ne hg => ne (h hg)⟩
 
 noncomputable abbrev pairIso (x a : G) (hx : ¬ IsOfFinOrder x) (ha : ¬ IsOfFinOrder a) :=
   (cyclicIso x hx).symm.trans (cyclicIso a ha)
@@ -3118,15 +3132,13 @@ def HasFillings : Prop :=
     ∀ (G : Type) [Group G] [Group.FG G], P G → IsMulTorsionFree G → ∀ x a : G,
       ∀ hx : ¬ IsOfFinOrder x, ∀ ha : ¬ IsOfFinOrder a, Nonempty (Filling P x a hx ha)
 
-lemma of_fillings (h : HasFillings) : existsFGTwoConjugacyClasses := by
+lemma torsionFree_of_fillings (h : HasFillings) :
+    ∃ (G : Type) (_ : Group G), Group.FG G ∧ IsMulTorsionFree G ∧
+      ∃ a : G, a ≠ 1 ∧ ∀ x : G, x ≠ 1 → IsConj x a := by
   obtain ⟨P, ⟨G, inst, fg, cnt, hp, ht, a, ha⟩, step⟩ := h
   let C (S : Mark G) := P S.G ∧ IsMulTorsionFree S.G ∧ S.q a ≠ 1
   let I : Mark G := ⟨G, MonoidHom.id _, Function.surjective_id⟩
-  apply by_quotients a C I ⟨hp, ht, ha⟩
-  · intro S hS he
-    rw [map_pow] at he
-    exact hS.2.2 (isMulTorsionFree_iff.mp hS.2.1 _
-      (isOfFinOrder_iff_pow_eq_one.mpr ⟨2, by decide, he⟩))
+  apply by_quotients a C I ⟨hp, ht, ha⟩ (fun S hS => hS.2.2) (fun S hS => hS.2.1)
   · intro S hS x
     by_cases he : S.q x = 1
     · exact ⟨S, hS, le_rfl, .inl he⟩
@@ -3141,6 +3153,11 @@ lemma of_fillings (h : HasFillings) : existsFGTwoConjugacyClasses := by
       change F.q (of (S.q g)) = 1
       rw [hg, map_one, map_one]
     · exact F.q.map_isConj (joins _ _ hx ha')
+
+lemma of_fillings (h : HasFillings) : existsFGTwoConjugacyClasses := by
+  obtain ⟨G, _, _, tf, a, ha, hconj⟩ := torsionFree_of_fillings h
+  exact conclude a (fun he => ha (isMulTorsionFree_iff.mp tf _
+    (isOfFinOrder_iff_pow_eq_one.mpr ⟨2, by decide, he⟩))) hconj
 
 end Filling
 
@@ -3281,17 +3298,25 @@ lemma all_fillings : HasFillings := by
 
 end Build
 
+/-- **A finitely generated torsion-free group with two conjugacy classes.** There is a finitely
+generated torsion-free group with an element `a ≠ 1` to which every element other than `1` is
+conjugate. This strengthens `existsFGTwoConjugacyClasses_holds`, whose docstring credits the problem
+and its answer. -/
+public theorem exists_fg_torsionFree_isConj :
+    ∃ (G : Type) (_ : Group G), Group.FG G ∧ IsMulTorsionFree G ∧
+      ∃ a : G, a ≠ 1 ∧ ∀ x : G, x ≠ 1 → IsConj x a :=
+  torsionFree_of_fillings all_fillings
+
 /--
 Resolved true: Osin constructs infinite finitely generated groups with exactly `n` conjugacy classes
 for every `n ≥ 2`, in particular a finitely generated group other than `ℤ/2ℤ` all of whose
-non-trivial elements are conjugate; the Kourovka Archive answers 9.10 "Yes, there do". Source: E. I.
-Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st
-issue (2026), Archive of Solved Problems, Problem 9.10 (V. S. Guba); resolution:
+non-trivial elements are conjugate. Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved
+Problems in Group Theory: The Kourovka Notebook, Problem 9.10 (V. S. Guba); resolution:
 D. Osin, Small cancellations over relatively hyperbolic groups and embedding theorems, Ann. of Math.
 172 (2010), 1-39, abstract: infinite finitely generated groups with exactly n conjugacy classes for
 every n ≥ 2, in particular an affirmative answer to the question of a finitely generated group other
-than ℤ/2ℤ all of whose non-trivial elements are conjugate; Kourovka Archive of Solved Problems,
-Problem 9.10: Yes, there do, https://doi.org/10.4007/annals.2010.172.1.
+than ℤ/2ℤ all of whose non-trivial elements are conjugate,
+https://doi.org/10.4007/annals.2010.172.1.
 -/
 public theorem existsFGTwoConjugacyClasses_holds : existsFGTwoConjugacyClasses := by
   exact of_fillings all_fillings
