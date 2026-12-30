@@ -48,7 +48,7 @@ To preview work in progress, start at `render` and leave out `--require-declarat
 then only warns about a Lean name that does not exist yet, where `check --lean-root .` fails.
 
 [The graph's data](reference/site.md) says what `render` writes, and
-[the website's README](../../web/README.md#graph-data) how ATLAS's website reads it.
+[Rendering the graph](../../docs/graph/data.md#rendering-the-graph) how ATLAS runs it.
 
 ### check
 

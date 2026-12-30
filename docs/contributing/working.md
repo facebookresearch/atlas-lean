@@ -123,7 +123,7 @@ a new placement in `graph/taxonomy/`, makes it a graph PR in full. A graph PR:
   [The data files](../graph/data.md#the-data-files) says: a new page's row
   comes from `python3 -I scripts/graph/fragments.py new links PAGE`;
 - runs `autoform check graph --lean-root .` from the
-  [documented checkout](../../web/README.md#graph-data) (read warnings and
+  [documented checkout](../graph/data.md#rendering-the-graph) (read warnings and
   failures), plus touched card checks or Lean tests;
 - states what changed, from which sources, and what you ran or could not run.
 

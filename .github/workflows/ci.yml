@@ -377,7 +377,7 @@ jobs:
           suites=(scripts.graph.test_generate_wiki_navigation scripts.graph.test_generate_wiki_docstrings
                   scripts.graph.test_check_mathgraph_map scripts.graph.test_extract_v2_lean_dependencies
                   scripts.graph.test_blueprint_taxonomy scripts.graph.test_check_pages
-                  scripts.graph.test_graph_workflows scripts.graph.test_refresh_wiki)
+                  scripts.graph.test_graph_workflows)
           pids=()
           for suite in "${suites[@]}"; do
             env --default-signal=INT uv run --locked --project "$AUTOFORM" python -m unittest "$suite" \

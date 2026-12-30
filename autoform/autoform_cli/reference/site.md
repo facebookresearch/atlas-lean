@@ -3,9 +3,9 @@
 `autoform render` turns a blueprint into the data a website reads: a map of the project and a
 catalog of its articles. This page says what the data holds. The
 [CLI reference](../README.md#publishing) gives the commands,
-[the website's README](../../../web/README.md#graph-data) says how ATLAS's website reads the
-data, and the [publication contract](runtime-and-publication.md#publication-contract) says
-which inputs render refuses and when it replaces an existing output.
+[Rendering the graph](../../../docs/graph/data.md#rendering-the-graph) says how ATLAS makes it,
+and the [publication contract](runtime-and-publication.md#publication-contract) says which
+inputs render refuses and when it replaces an existing output.
 
 ## Files render writes
 

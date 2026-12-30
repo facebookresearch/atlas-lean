@@ -4,7 +4,8 @@ Each result in the ATLAS graph has a page that states it in words, and an *annot
 JSON row that links the page to Lean. Separate small files say which folder a Lean module's
 pages go in and describe each work cited. Editors write all of these; the tools write what
 they derive from the Lean. This guide says [which file to edit](#the-data-files) for each
-change and [what to leave to the tools](#what-the-tools-own).
+change, [what to leave to the tools](#what-the-tools-own) and
+[how to render the graph](#rendering-the-graph) for the website.
 
 ## Source ownership
 
@@ -98,6 +99,45 @@ nothing.
 
 Merges that touch these files have checks of their own:
 [Merges](maintaining.md#merges).
+
+## Rendering the graph
+
+`autoform render` writes the data that the website shows: the map, in `dependencies/map/data/`,
+and the dependency catalog, `dependencies/index.json`
+([what each holds](../../autoform/autoform_cli/reference/site.md#files-render-writes)). To
+make them at a commit X, use a dedicated checkout of X, because `lean-facts` rewrites pages and
+annotations ([What the tools own](#what-the-tools-own)). You need Python 3.11 to 3.14, uv and
+the toolchain in `lean-toolchain`. In Bash:
+
+```sh
+(
+set -euo pipefail
+uv venv .venv
+. .venv/bin/activate
+uv sync --locked --project autoform --active
+lake exe cache get
+lake build MathlibExt.Combinatorics.Enumerative.Nontrivial1234_3412Classes
+lake build MathlibExt.Combinatorics.Words.TernaryAbelianCubeFreeLowerBound
+lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt
+
+scripts/checks/list_v2_modules.sh v2-modules.txt
+python scripts/graph/sync_wiki.py mathlib-names build/mathlib-names.txt
+lake env lean --run scripts/graph/dump_v2_dependencies.lean v2-modules.txt \
+  build/mathlib-names.txt > v2-dependencies.jsonl
+python scripts/graph/extract_v2_lean_dependencies.py \
+  v2-dependencies.jsonl build/lean-dependencies.json \
+  --registry build/mathlib-registry.json --names build/mathlib-names.txt
+python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json \
+  --registry build/mathlib-registry.json
+autoform check graph --lean-root .
+python scripts/graph/cards.py moves build/card-moves.json
+autoform render graph --output site-src --lean-root . \
+  --require-declarations --ileans .lake/build/lib/lean
+)
+```
+
+The data is then in `site-src/`. `cards.py moves` checks the move ledger and writes the receipt
+without which render keeps no moved address in the map ([Move ledger](cards.md#move-ledger)).
 
 ## Counterparts
 

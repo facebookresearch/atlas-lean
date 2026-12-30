@@ -54,9 +54,9 @@ ENGINE_TEST_INPUTS = (
     "docs/contributing/reviewing.md",
     "docs/contributing/workflow.md",
     "docs/contributing/working.md",
+    "docs/graph/data.md",  # autoform/autoform_cli/README.md links its rendering-the-graph section, which a test checks
     "docs/infra/merging.md",
     "docs/infra/work-in-progress.md",
-    "web/README.md",  # autoform/autoform_cli/README.md links its `graph-data` section, which the link tests check
 )
 
 
