@@ -3,6 +3,7 @@
 Can a machine with exact real arithmetic and comparisons decide from the parameters of a map whether it exhibits chaotic behavior? Carleson and Smale raised the motivating question. The five parts of Arbieto and Matheus's Theorem A concern the quadratic and Hénon families. Section 4 of the source leaves decidability of positive topological entropy for Hénon maps open.
 
 - [A positive Lyapunov exponent is undecidable in the quadratic family](positive-lyapunov-exponent-quadratic.md)
+- [Vertical exponent on the degenerate Hénon slice](vertical-exponent-on-the-degenerate-henon-slice.md)
 - [A positive Lyapunov exponent is undecidable in the Hénon family](positive-lyapunov-exponent-henon.md)
 - [Existence of an SRB measure is undecidable in the quadratic family](srb-measure-quadratic.md)
 - [Existence of an SRB measure is undecidable in the Hénon family](srb-measure-henon.md)

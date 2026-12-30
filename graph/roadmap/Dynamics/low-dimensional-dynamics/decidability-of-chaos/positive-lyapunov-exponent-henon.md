@@ -23,12 +23,17 @@ where $D H_{a,b}^n$ is the derivative of the $n$th iterate and $\log 0 = -\infty
 
 ## Proof depends on
 
+- [Vertical exponent on the degenerate Hénon slice](vertical-exponent-on-the-degenerate-henon-slice.md)
 - [A positive Lyapunov exponent is undecidable in the quadratic family](positive-lyapunov-exponent-quadratic.md)
 - [Real intervals are Blum–Shub–Smale decidable](real-intervals-are-decidable.md)
 
 ## Expansion
 
-The critical-point convention needs to specify $z_0$ also for the degenerate map at $b=0$. The required comparison is $(a,0) \in \exp^+(H) \iff a \in \exp^+(Q)$ for $a \in (0,2]$, where $\exp^+(Q)$ is the positive-exponent set for $Q_a(x)=1-a x^2$. Section 2(a) explicitly gives only the implication from Hénon positivity to quadratic positivity.
+Check the critical-point convention in the cited source at $b=0$. The linked comparison
+uses $z_0=(0,0)$, or more generally any point mapped to $(1,0)$. To use it for the stated
+parameter set, establish that the chosen critical point has this property, or justify a
+separate comparison for that choice. The implication from Hénon positivity to quadratic
+positivity alone does not identify the slice.
 
 ## Sources
 
