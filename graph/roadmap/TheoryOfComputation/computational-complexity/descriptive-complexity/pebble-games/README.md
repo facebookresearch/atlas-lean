@@ -31,7 +31,7 @@ player II must first commit to a bijection. Both games use the same local-isomor
 
 The [isomorphism relaxations](../isomorphism-relaxations/README.md) compare games on finite
 simple undirected graphs with systems of equations. Start with
-[vertex color refinement and fractional isomorphism](../isomorphism-relaxations/color-refinement.md)
+[vertex color refinement and fractional isomorphism](../isomorphism-relaxations/fractional-graph-isomorphism-from-stable-vertex-counts.md)
 and the [two-pebble correspondences](../isomorphism-relaxations/two-pebble-correspondences/README.md).
 
 For $k\ge 2$, the [Sherali–Adams level $k-1$](../isomorphism-relaxations/real-levels.md)
