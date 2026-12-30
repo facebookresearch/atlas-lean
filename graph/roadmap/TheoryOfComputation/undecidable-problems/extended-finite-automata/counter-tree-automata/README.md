@@ -6,3 +6,4 @@ Tree automata equipped with a counter shared along the whole traversal of the in
 - [Global one-counter tree automata](global-one-counter-tree-automaton.md)
 - [Indexed counter grammars with R-mode derivations](indexed-counter-grammar-r-mode.md)
 - [Global one-counter tree automata for the derivations of an indexed counter grammar](gocta-for-indexed-counter-grammar-derivations.md)
+- [Emptiness of indexed counter grammars under R-mode derivation](emptiness-of-r-mode-indexed-counter-grammars.md)

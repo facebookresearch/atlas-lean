@@ -13,7 +13,7 @@ The source's claims beyond the statement above.
 
 ## Expansion
 
-A good expansion adds a page, from a source that proves it, for the undecidability of emptiness for [indexed counter grammars](indexed-counter-grammar-r-mode.md) under R-mode derivation whose words $\beta_i$ in its (T1) and (T2) productions are all powers of $\gamma$. The source draws the undecidability of emptiness from the Turing-completeness of indexed counter grammars under R-mode derivation, which it attributes to Theorem 5.1 of Duske, Middendorf and Parchmann (Section 5.1, p. 10).
+The undecidability of emptiness for [indexed counter grammars](indexed-counter-grammar-r-mode.md) under R-mode derivation whose words $\beta_i$ in its (T1) and (T2) productions are all powers of $\gamma$ has [a page of its own](emptiness-of-r-mode-indexed-counter-grammars.md), stated as a goal. It remains to check whether Theorem 5.1 of Duske, Middendorf and Parchmann covers the grammars with these restricted (T1) and (T2) productions, and whether it gives an effective reduction to their emptiness problem; the theorem on this page rests on that check. The source draws the undecidability of emptiness from the Turing-completeness of indexed counter grammars under R-mode derivation, which it attributes to Theorem 5.1 of Duske, Middendorf and Parchmann (Section 5.1, p. 10).
 
 ## Depends on
 
@@ -25,7 +25,7 @@ A good expansion adds a page, from a source that proves it, for the undecidabili
 - [Global one-counter tree automata for the derivations of an indexed counter grammar](gocta-for-indexed-counter-grammar-derivations.md): the reduction (Lemma 8) for that class.
 - [Mapping reductions are computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md): turns the computation of Lemma 8 into a many-one reduction.
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md): transfer along the reduction.
-- The undecidability of emptiness for the class of indexed counter grammars named in `## Expansion`, a distinct prerequisite with no page here.
+- [Emptiness of indexed counter grammars under R-mode derivation](emptiness-of-r-mode-indexed-counter-grammars.md), for the class of the reduction; that page is a goal until its source is checked.
 
 ## Sources
 
