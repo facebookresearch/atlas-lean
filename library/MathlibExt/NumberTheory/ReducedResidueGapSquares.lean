@@ -19,6 +19,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Nat.Totient
 import Mathlib.Analysis.PSeries
+import MathlibExt.Data.Finset.PeriodicCount
 import MathlibExt.NumberTheory.DuffinSchaeffer.Overlap.Mertens
 
 @[expose] public section
@@ -121,12 +122,16 @@ private lemma sum_blocks (f : ℕ → ℝ) (p n : ℕ) :
   | zero => simp
   | succ n ih => rw [Nat.mul_succ, sum_range_add, ih, sum_range_succ]
 
-private lemma sum_repeat (f : ℕ → ℝ) (p n : ℕ) (hf : ∀ m, f (m % n) = f m) :
-    ∑ m ∈ range (p * n), f m = p * ∑ m ∈ range n, f m := by
-  rw [Nat.mul_comm, sum_blocks]
-  simp_rw [show ∀ a b, f (n * b + a) = f a from fun a b => by
-    rw [← hf (n * b + a), Nat.mul_add_mod, hf]]
-  simp [nsmul_eq_mul, ← mul_sum]
+/-- If `p ∣ n`, summing any real function of the length-`h` window count for `p * n`
+over starts below `p * n` gives `p` times the corresponding sum for `n` over starts below `n`. -/
+private lemma sum_windows_repeat {p n : ℕ} (hd : p ∣ n) (h : ℕ) (F : ℕ → ℝ) :
+    ∑ m ∈ range (p * n), F (windowCount (p * n) h m) =
+      p * ∑ m ∈ range n, F (windowCount n h m) := by
+  simp_rw [windowCount_repeat hd]
+  rw [Nat.mul_comm, ← nsmul_eq_mul]
+  apply ModularCurve.CupPairing.OrbitSum.sum_range_mul_of_periodic
+  intro m
+  rw [← windowCount_mod n h (m + n), Nat.add_mod_right, windowCount_mod]
 
 private lemma sum_affine (f : ℕ → ℝ) {p n : ℕ} (hn : 0 < n) (hc : p.Coprime n) (a : ℕ)
     (hf : ∀ m, f (m % n) = f m) :
@@ -148,24 +153,13 @@ private lemma sum_affine (f : ℕ → ℝ) {p n : ℕ} (hn : 0 < n) (hc : p.Copr
 
 private lemma sum_hits {p : ℕ} (hp : 0 < p) (n h m : ℕ) :
     ∑ a ∈ range p, hits n p h a m = windowCount n h m := by
+  let hp' : NeZero p := ⟨hp.ne'⟩
   unfold hits windowCount
-  conv_rhs => rw [card_eq_sum_ones]
-  simp only [card_filter]
-  rw [sum_comm]
-  refine sum_congr rfl fun j _ => ?_
-  let a := (p - j % p) % p
-  have ha : a < p := Nat.mod_lt _ hp
-  have hd : p ∣ a + j := by
-    rw [← Nat.modEq_zero_iff_dvd]
-    have he : (p - j % p) + j % p = p := Nat.sub_add_cancel (Nat.mod_lt j hp).le
-    calc a + j ≡ (p - j % p) + j % p [MOD p] :=
-          (Nat.mod_modEq _ _).add (Nat.mod_modEq _ _).symm
-      _ ≡ 0 [MOD p] := by rw [he, Nat.modEq_zero_iff_dvd]
-  rw [sum_eq_single_of_mem a (mem_range.mpr ha), ite_eq_left hd]
-  intro b hb hba
-  exact ite_eq_right fun hbj => hba <| (Nat.ModEq.add_right_cancel (Nat.ModEq.refl j)
-    ((Nat.modEq_zero_iff_dvd.mpr hbj).trans (Nat.modEq_zero_iff_dvd.mpr hd).symm)).eq_of_lt_of_lt
-      (mem_range.mp hb) ha
+  rw [card_eq_sum_card_fiberwise (f := fun j : ℕ => (-(j : ZMod p)).val) (t := range p)
+    (fun _ _ => mem_range.mpr (ZMod.val_lt _))]
+  refine sum_congr rfl fun a ha => congrArg card (filter_congr fun j _ => ?_)
+  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_add, ← eq_neg_iff_add_eq_zero,
+    ← (ZMod.val_injective p).eq_iff, ZMod.val_natCast_of_lt (mem_range.mp ha), eq_comm]
 
 private lemma aligned_hits {p n : ℕ} (hp : 0 < p) (hc : p.Coprime n) (h a b : ℕ) (ha : a < p) :
     hits n p h a (p * b + a) = windowCount n ((h + a) / p) b := by
@@ -248,11 +242,6 @@ end Windows
 
 section FourthMoment
 
-private lemma fourth_add (x y : ℝ) : (x + y) ^ 4 ≤ 8 * (x ^ 4 + y ^ 4) := by
-  calc (x + y) ^ 4 = ((x + y) ^ 2) ^ 2 := by ring
-    _ ≤ (2 * (x ^ 2 + y ^ 2)) ^ 2 := by gcongr; nlinarith [sq_nonneg (x - y)]
-    _ ≤ _ := by nlinarith [sq_nonneg (x ^ 2 - y ^ 2)]
-
 private lemma fourth_sub (x y : ℝ) : (x - y) ^ 4 ≤
     x ^ 4 - 4 * x ^ 3 * y + (8 * (x ^ 2 * y ^ 2) + 3 * y ^ 4) := by
   nlinarith [sq_nonneg (x * y + y ^ 2)]
@@ -304,7 +293,9 @@ private lemma loss_fourth {p n : ℕ} (hn : 0 < n) (hp : 0 < p) (hc : p.Coprime 
       have he : (windowCount n k b : ℝ) - h / (p : ℝ) * density n =
           dev n k b + ((k : ℝ) - h / (p : ℝ)) * density n := by unfold dev; ring
       rw [he]
-      exact (fourth_add _ _).trans (by gcongr)
+      refine (Even.add_pow_le (show Even 4 from ⟨2, rfl⟩)).trans ?_
+      norm_num
+      gcongr
     _ = 8 * ((∑ b ∈ range n, dev n k b ^ 4) + n * z ^ 2) := by
       rw [← mul_sum, sum_add_distrib, sum_const, card_range, nsmul_eq_mul]
     _ ≤ 8 * (M * z ^ 2 + M * z ^ 2) := by
@@ -403,10 +394,8 @@ private lemma fourth_moment_bound (n h : ℕ) (hn : 0 < n) :
     have hn' : 0 < n := Nat.pos_of_mul_pos_left hn
     have hi := fun k => ih n (lt_mul_of_one_lt_left hn' hp.one_lt) k hn'
     by_cases hd : p ∣ n
-    · have he (m : ℕ) : dev (p * n) h m = dev n h m := by
-        rw [dev, dev, density_repeat hp hd, windowCount_repeat hd]
-      simp_rw [he]
-      rw [sum_repeat _ p n (fun m => by simp only [dev, windowCount_mod]), density_repeat hp hd,
+    · unfold dev
+      rw [density_repeat hp hd, sum_windows_repeat hd h (fun c => ((c : ℝ) - h * density n) ^ 4),
         Nat.cast_mul, mul_assoc (p : ℝ) (n : ℝ), mul_assoc (p : ℝ)]
       exact mul_le_mul_of_nonneg_left (hi h) (by positivity)
     have hc := hp.coprime_iff_not_dvd.mpr hd
@@ -488,19 +477,6 @@ private lemma hits_small {p h : ℕ} (hh : h < p) (n a m : ℕ) : hits n p h a m
   exact (Nat.ModEq.add_left_cancel (Nat.ModEq.refl a) (hi.2.trans hj.2.symm)).eq_of_lt_of_lt
     (by omega) (by omega)
 
-private lemma pow_tangent {w u : ℝ} (hw : 0 ≤ w) (hu : 0 ≤ u) (k : ℕ) :
-    w ^ (k + 1) + (k + 1 : ℝ) * u * w ^ k ≤ (w + u) ^ (k + 1) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    calc
-      _ ≤ (w ^ (k + 1) + (k + 1 : ℝ) * u * w ^ k) * (w + u) := by
-        push_cast
-        rw [pow_succ w (k + 1), pow_succ w k]
-        nlinarith [show 0 ≤ ((k : ℝ) + 1) * u ^ 2 * w ^ k by positivity]
-      _ ≤ (w + u) ^ (k + 1) * (w + u) := mul_le_mul_of_nonneg_right ih (by positivity)
-      _ = _ := (pow_succ ..).symm
-
 private lemma generating_step {p n h : ℕ} (hn : 0 < n) (hp : p.Prime) (hc : p.Coprime n)
     (hph : h < p) (t : ℝ) (ht : 0 < t) (ht' : t ≤ 1) :
     ∑ m ∈ range (p * n), (1 - t) ^ windowCount (p * n) h m ≤
@@ -523,7 +499,9 @@ private lemma generating_step {p n h : ℕ} (hn : 0 < n) (hp : p.Prime) (hc : p.
     simp_rw [ha]
     rw [sum_add_distrib, sum_const, card_range, nsmul_eq_mul, ← sum_mul, ← Nat.cast_sum,
       hs, he, Nat.cast_succ]
-    have hmul := pow_tangent (show 0 ≤ 1 - t by linarith) (show 0 ≤ t / p by positivity) k
+    have hw := sub_nonneg.mpr ht'
+    have hmul := pow_add_mul_le_add_pow (b := t / p) hw (by positivity) (k + 1)
+    rw [Nat.cast_succ, Nat.add_sub_cancel] at hmul
     rw [show 1 - (1 - 1 / (p : ℝ)) * t = (1 - t) + t / p by ring]
     refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left hmul (Nat.cast_nonneg p))
     field_simp
@@ -585,8 +563,7 @@ private lemma generating_bound {A : ℝ} {h : ℕ} (hh : 2 ≤ h)
     have hn' : 0 < n := Nat.pos_of_mul_pos_left hn
     have hi := ih n (lt_mul_of_one_lt_left hn' hp.one_lt) hn'
     by_cases hd : p ∣ n
-    · simp_rw [windowCount_repeat hd]
-      rw [sum_repeat _ p n (fun m => by simp only [windowCount_mod]), density_repeat hp hd,
+    · rw [sum_windows_repeat hd h (fun c => (1 - t) ^ c), density_repeat hp hd,
         Nat.cast_mul, mul_assoc]
       exact mul_le_mul_of_nonneg_left (hi t ht ht') (by positivity)
     have hc := hp.coprime_iff_not_dvd.mpr hd
@@ -665,68 +642,43 @@ private lemma sumSquaredGaps_le_of_chain (w : ℕ → ℕ) (N : ℕ) :
 private lemma isChain_gap (L : List ℕ) :
     ∀ (l : List ℕ), l.Pairwise (· < ·) → (∀ x ∈ l, x ∈ L) →
       (∀ x ∈ L, x ∈ l ∨ ∀ y ∈ l, x < y) →
-      l.IsChain (fun a b => a ∈ L ∧ b ∈ L ∧ ∀ x ∈ L, x ≤ a ∨ b ≤ x)
-  | [], _, _, _ => by simp
-  | [a], _, _, _ => by simp
-  | a :: b :: l, hp, hsub, hL => by
-    rw [List.isChain_cons_cons]
-    have hpa := List.pairwise_cons.mp hp
-    refine ⟨⟨hsub a (by simp), hsub b (by simp), fun x hx => ?_⟩, ?_⟩
-    · rcases hL x hx with hx' | hx'
-      · simp only [List.mem_cons] at hx'
-        rcases hx' with rfl | rfl | hx'
-        · left; exact le_rfl
-        · right; exact le_rfl
-        · right; exact ((List.pairwise_cons.mp hpa.2).1 x hx').le
-      · left; exact (hx' a (by simp)).le
-    · refine isChain_gap L (b :: l) hpa.2 (fun x hx => hsub x (List.mem_cons_of_mem _ hx))
-        (fun x hx => ?_)
-      rcases hL x hx with hx' | hx'
-      · rcases List.mem_cons.mp hx' with rfl | hx''
-        · right; intro y hy; exact hpa.1 y hy
-        · left; exact hx''
-      · right; intro y hy; exact hx' y (List.mem_cons_of_mem _ hy)
+      l.IsChain (fun a b => a ∈ L ∧ b ∈ L ∧ ∀ x ∈ L, x ≤ a ∨ b ≤ x) := by
+  intro l hp hsub hL
+  refine List.isChain_iff_getElem.mpr fun i hi =>
+    ⟨hsub _ (List.getElem_mem ..), hsub _ (List.getElem_mem ..), fun x hx => ?_⟩
+  rcases hL x hx with hmem | hlt
+  · obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hmem
+    rw [hp.sortedLT.getElem_le_getElem_iff, hp.sortedLT.getElem_le_getElem_iff]
+    exact le_or_gt j i
+  · exact Or.inl (hlt _ (List.getElem_mem ..)).le
+
+/-- Membership in `sortedTotatives n` means lying in `[1, n)` and being coprime to `n`. -/
+private lemma mem_sortedTotatives {n x : ℕ} :
+    x ∈ sortedTotatives n ↔ (1 ≤ x ∧ x < n) ∧ x.Coprime n := by
+  rw [sortedTotatives, Finset.mem_sort, mem_filter, mem_Ico]
 
 private lemma sumSquaredGaps_le (n : ℕ) :
     sumSquaredGaps (sortedTotatives n) ≤ 2 * ∑ m ∈ range n, waitTime n m := by
-  set s := (Ico 1 n).filter (fun m => Nat.Coprime m n) with hs
-  have hl : sortedTotatives n = s.sort (· ≤ ·) := rfl
-  have hsorted : (s.sort (· ≤ ·)).Pairwise (· < ·) := (Finset.sortedLT_sort s).pairwise
-  have hgap := isChain_gap (s.sort (· ≤ ·)) _ hsorted (fun x hx => hx) (fun x hx => Or.inl hx)
-  have hle : sumSquaredGaps (s.sort (· ≤ ·)) ≤
-      2 * ∑ m ∈ Ico ((s.sort (· ≤ ·)).headD 0) n, waitTime n m := by
-    apply sumSquaredGaps_le_of_chain
-    · exact hsorted.isChain
-    · refine hgap.imp ?_
-      rintro a b ⟨ha, hb, hab⟩ m hm
-      rw [Finset.mem_sort] at ha hb
-      simp only [hs, mem_filter, mem_Ico] at ha hb
-      simp only [mem_Ico] at hm
-      have hsub : range (b - m) ⊆ (range n).filter (fun h => windowCount n h m = 0) := by
-        intro h hh
-        simp only [mem_range] at hh
-        simp only [mem_filter, mem_range]
-        refine ⟨by omega, ?_⟩
-        simp only [windowCount, card_eq_zero, filter_eq_empty_iff, mem_Icc]
-        intro j hj hcop
-        have hmem : m + j ∈ s.sort (· ≤ ·) := by
-          rw [Finset.mem_sort]
-          simp only [hs, mem_filter, mem_Ico]
-          exact ⟨⟨by omega, by omega⟩, hcop⟩
-        rcases hab (m + j) hmem with h' | h' <;> omega
-      have := card_le_card hsub
-      simp only [card_range] at this
-      exact this
-    · intro x hx
-      rw [Finset.mem_sort] at hx
-      simp only [hs, mem_filter, mem_Ico] at hx
-      omega
-  rw [hl]
-  refine hle.trans ?_
-  gcongr
-  · intro x hx
-    simp only [mem_Ico, mem_range] at hx ⊢
-    omega
+  have hsorted : (sortedTotatives n).Pairwise (· < ·) := (Finset.sortedLT_sort _).pairwise
+  have hgap := isChain_gap (sortedTotatives n) _ hsorted (fun _ hx => hx) (fun _ hx => Or.inl hx)
+  refine (sumSquaredGaps_le_of_chain (waitTime n) n _ hsorted.isChain ?_ ?_).trans ?_
+  · refine hgap.imp ?_
+    rintro a b ⟨_, hb, hab⟩ m hm
+    have hbn := (mem_sortedTotatives.mp hb).1.2
+    rw [mem_Ico] at hm
+    have hsub : range (b - m) ⊆ (range n).filter (fun h => windowCount n h m = 0) := by
+      intro h hh
+      rw [mem_range] at hh
+      refine mem_filter.mpr ⟨mem_range.mpr (by omega), ?_⟩
+      simp only [windowCount, card_eq_zero, filter_eq_empty_iff, mem_Icc]
+      intro j hj hcop
+      have hmem : m + j ∈ sortedTotatives n :=
+        mem_sortedTotatives.mpr ⟨⟨by omega, by omega⟩, hcop⟩
+      rcases hab (m + j) hmem with h' | h' <;> omega
+    simpa only [waitTime, card_range] using card_le_card hsub
+  · exact fun _ hx => (mem_sortedTotatives.mp hx).1.2.le
+  · gcongr
+    exact fun _ hx => mem_range.mpr (mem_Ico.mp hx).2
 
 private lemma coveredCount_le (n h : ℕ) : coveredCount n h ≤ n := by
   unfold coveredCount
