@@ -1,3 +1,5 @@
 # Monoidal Enhancement
 
-Global tensor/monoidal data realize exactly the same full source section tensor.
+A monoidal enhancement realizes the tensor on global sections and equips the category of
+closed morphisms with a symmetric monoidal structure. Its braiding is the one supplied by
+that symmetric structure.
