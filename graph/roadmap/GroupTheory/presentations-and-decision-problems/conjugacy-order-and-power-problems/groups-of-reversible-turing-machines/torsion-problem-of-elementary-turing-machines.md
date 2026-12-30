@@ -22,7 +22,7 @@ Conventions: groups of machines and their generators are as in the linked defini
 ## Proof depends on
 
 - [Local rules of moving-head Turing machines can be composed, compared and inverted effectively](reversible-turing-machine-local-rule-computability.md)
-- [Which groups of reversible Turing machines are finitely generated](reversible-turing-machine-group-generation.md)
+- [Elementary Turing machines on the line form a finitely generated group](elementary-machine-finite-generation.md)
 - [A reversible classical machine is a state-symbol permutation followed by a shift](classical-reversible-machine-factorization.md)
 - [Stationary moves can be removed without changing whether a machine has finite order](remove-stationary-machine-steps.md)
 - [Two involutions simulate a classical machine on a fixed alphabet and preserve finite order](fixed-alphabet-two-involution-simulation.md)
