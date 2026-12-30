@@ -22,6 +22,10 @@ Error analysis of interpolation: divided differences and Newton's form of the in
 - [Error of Hermite interpolation](hermite-interpolation-error.md)
 - [Second-order knot allocation for weighted spline integration](second-order-node-allocation-for-weighted-spline-integration.md)
 
+## Values at the nodes
+
+- [A linear functional on polynomials of degree below s is a unique combination of values at s distinct nodes](linear-functionals-as-combinations-of-values-at-nodes.md)
+
 ## Barycentric interpolation
 
 - [Barycentric interpolation](barycentric-interpolation/README.md)

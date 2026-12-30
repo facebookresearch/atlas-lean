@@ -16,12 +16,12 @@ This is the [collocation method](collocation-method.md) with these nodes.
 
 ## Proof depends on
 
-- [Lagrange interpolant](../../../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-interpolant.md) and [Polynomial equality from agreement at distinct nodes](../../../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/rational-interpolation-at-distinct-nodes-by-subr/polynomial-equality-at-distinct-nodes.md): interpolation at the $s$ nodes reproduces the polynomials of degree at most $s-1$.
-- [Vandermonde determinant](../../../../../Algebra/zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/graph-products-of-root-distances/vandermonde-determinant.md): the conditions are a linear system for each row of $A$ and for $b$, whose matrix is invertible because the nodes are distinct.
+- [A linear functional on polynomials of degree below s is a unique combination of values at s distinct nodes](../../../quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/linear-functionals-as-combinations-of-values-at-nodes.md): the conditions $C(s)$ and $B(s)$ are the linear systems of its item 2 for the functionals $r\mapsto\int_0^{c_i}r(x)\,dx$ and $r\mapsto\int_0^1r(x)\,dx$.
+- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the integral of $x^{k-1}$ from $0$ to $c$ is $c^k/k$.
 
 ## Expansion
 
-A good expansion checks the statement against a source on collocation methods, with an exact theorem and page. It gives a page to the linear system that the conditions $C(s)$ and $B(s)$ form for each row of $A$ and for $b$, and one to the conditions for the integrals of the Lagrange basis polynomials.
+The linear systems and their solution by the Lagrange basis polynomials have a page of their own, listed first above. What is left is to check the statement against a source on collocation methods, with an exact theorem and page.
 
 ## Sources
 
