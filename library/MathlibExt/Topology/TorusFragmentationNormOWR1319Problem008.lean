@@ -11,6 +11,7 @@ module
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import Mathlib.Geometry.Manifold.Sheaf.Basic
 
+import Mathlib.Algebra.AddConstMap.Basic
 import Mathlib.Analysis.Complex.CoveringMap
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
@@ -244,8 +245,6 @@ private def lat (n : ℤ × ℤ) : ℝ × ℝ := (n.1, n.2)
 
 private lemma lat_add (m n : ℤ × ℤ) : lat (m + n) = lat m + lat n := by simp [lat]
 
-private lemma lat_sub (m n : ℤ × ℤ) : lat (m - n) = lat m - lat n := by simp [lat]
-
 private lemma lat_zero : lat 0 = 0 := by simp [lat]
 
 private lemma lat_injective : Function.Injective lat := fun m n h => by
@@ -273,9 +272,6 @@ private def hti (s : ℕ) (n : ℤ × ℤ) : ℤ :=
 private def slo : ℤ × ℤ := (1, -1)
 
 private lemma ht_add (s : ℕ) (p q : ℝ × ℝ) : ht s (p + q) = ht s p + ht s q := by
-  unfold ht; split_ifs <;> simp; ring
-
-private lemma ht_sub (s : ℕ) (p q : ℝ × ℝ) : ht s (p - q) = ht s p - ht s q := by
   unfold ht; split_ifs <;> simp; ring
 
 private lemma ht_smul (s : ℕ) (c : ℝ) (p : ℝ × ℝ) : ht s (c • p) = c * ht s p := by
@@ -482,22 +478,8 @@ private lemma IsCurve.comp {Φ : ℝ × ℝ ≃ₜ ℝ × ℝ} (h : Equi Φ) {z 
 
 private lemma per_int {P : ℝ → ℝ × ℝ} {w : ℤ × ℤ} (h : ∀ t, P (t + 1) = P t + lat w) (m : ℤ)
     (t : ℝ) : P (t + m) = P t + lat (m • w) := by
-  induction m using Int.induction_on with
-  | zero => simp [lat]
-  | succ i ih =>
-    have h1 := h (t + (i : ℤ))
-    rw [ih] at h1
-    have h2 : t + ((i : ℤ) + 1 : ℤ) = t + (i : ℤ) + 1 := by push_cast; ring
-    rw [h2, h1, add_assoc, ← lat_add]
-    congr 2
-    rw [add_smul, one_smul]
-  | pred i ih =>
-    have h1 := h (t + ((-i - 1 : ℤ) : ℝ))
-    have h2 : t + ((-i - 1 : ℤ) : ℝ) + 1 = t + (-i : ℤ) := by push_cast; ring
-    rw [h2, ih] at h1
-    have h3 : P (t + ((-i - 1 : ℤ) : ℝ)) = P t + (lat ((-i : ℤ) • w) - lat w) := by
-      rw [← add_sub_assoc, h1, add_sub_cancel_right]
-    rw [h3, ← lat_sub, sub_smul, one_smul]
+  rw [show lat (m • w) = m • lat w by simp [lat]]
+  exact AddConstMapClass.map_add_int' (AddConstMap.mk P h) t m
 
 /-- A path that is periodic up to a lattice vector transverse to `dir s` crosses the strip of
 index `s` within a parameter interval of length at most one. -/
@@ -850,35 +832,22 @@ private lemma Wall.Lt.side {W V : Wall} (h : W.Lt V) {z₀ : ℝ → ℝ × ℝ}
     (hn : ∀ z, IsCurve z → (∀ a b d, Crosses W.s (W.Φ ∘ z) a b d → |d - β| ≤ 3) ∨
       ∀ a b d, Crosses V.s (V.Φ ∘ z) a b d → |d - α| ≤ 3) :
     W.t + 10 ≤ β ∧ α ≤ V.t + 10 := by
-  constructor
-  · by_contra! hβ
-    obtain ⟨z, hz, a, b, hc⟩ := exists_curve_crosses W.equi W.s hz₀ (W.t + 15)
-    have h1 : ¬ W.hi z := fun hh => by linarith [W.le_of_hi hz hh hc]
-    obtain ⟨a', b', d', h2, h3⟩ := (h z hz).resolve_left h1
-    have h4 : α ≤ V.t + 3 := by
-      rcases hn z hz with h5 | h5
-      · linarith [(abs_le.1 (h5 _ _ _ hc)).2]
-      · linarith [(abs_le.1 (h5 _ _ _ h2)).1]
-    obtain ⟨y, hy, c, e, hd⟩ := exists_curve_crosses V.equi V.s hz₀ (V.t + 15)
-    have h6 : ¬ V.lo y := fun hh => by linarith [V.le_of_lo hy hh hd]
-    obtain ⟨c', e', d'', h7, h8⟩ := (h y hy).resolve_right h6
-    rcases hn y hy with h5 | h5
-    · linarith [(abs_le.1 (h5 _ _ _ h7)).2]
-    · linarith [(abs_le.1 (h5 _ _ _ hd)).2]
-  · by_contra! hα
-    obtain ⟨y, hy, c, e, hd⟩ := exists_curve_crosses V.equi V.s hz₀ (V.t + 5)
-    have h6 : ¬ V.lo y := fun hh => by linarith [V.le_of_lo hy hh hd]
-    obtain ⟨c', e', d'', h7, h8⟩ := (h y hy).resolve_right h6
-    have h4 : W.t + 17 ≤ β := by
-      rcases hn y hy with h5 | h5
-      · linarith [(abs_le.1 (h5 _ _ _ h7)).2]
-      · linarith [(abs_le.1 (h5 _ _ _ hd)).1]
-    obtain ⟨z, hz, a, b, hc⟩ := exists_curve_crosses W.equi W.s hz₀ (W.t + 5)
-    have h1 : ¬ W.hi z := fun hh => by linarith [W.le_of_hi hz hh hc]
-    obtain ⟨a', b', d', h2, h3⟩ := (h z hz).resolve_left h1
-    rcases hn z hz with h5 | h5
-    · linarith [(abs_le.1 (h5 _ _ _ hc)).1]
-    · linarith [(abs_le.1 (h5 _ _ _ h2)).1]
+  have h1 : ∀ r < 18, |W.t + r - β| ≤ 3 ∨ α ≤ V.t + 3 := fun r hr => by
+    obtain ⟨z, hz, a, b, hc⟩ := exists_curve_crosses W.equi W.s hz₀ (W.t + r)
+    obtain ⟨a', b', d', hd, hd'⟩ := (h z hz).resolve_left fun hh => by
+      linarith [W.le_of_hi hz hh hc]
+    exact (hn z hz).imp (fun hz => hz _ _ _ hc) fun hz => by linarith [(abs_le.1 (hz _ _ _ hd)).1]
+  have h2 : ∀ r > 2, W.t + 17 ≤ β ∨ |V.t + r - α| ≤ 3 := fun r hr => by
+    obtain ⟨z, hz, a, b, hc⟩ := exists_curve_crosses V.equi V.s hz₀ (V.t + r)
+    obtain ⟨a', b', d', hd, hd'⟩ := (h z hz).resolve_right fun hh => by
+      linarith [V.le_of_lo hz hh hc]
+    exact (hn z hz).imp (fun hz => by linarith [(abs_le.1 (hz _ _ _ hd)).2]) fun hz => hz _ _ _ hc
+  simp only [abs_le] at h1 h2
+  constructor <;> by_contra! hcon
+  · rcases h1 15 (by norm_num) with ⟨h3, h4⟩ | h3 <;>
+      rcases h2 15 (by norm_num) with h5 | ⟨h5, h6⟩ <;> linarith
+  · rcases h1 5 (by norm_num) with ⟨h3, h4⟩ | h3 <;>
+      rcases h2 5 (by norm_num) with h5 | ⟨h5, h6⟩ <;> linarith
 
 /-- The core of a strip crosses the image of a strip of different residue modulo three. -/
 private lemma core_crosses {Φ Ψ : ℝ × ℝ ≃ₜ ℝ × ℝ} (hΦ : Equi Φ) (hΨ : Equi Ψ) {s j : ℕ}
@@ -1180,24 +1149,15 @@ private lemma bal_symm (a b : ℝ → ℝ × ℝ) : bal b a = -bal a b := by
 
 private lemma bal_add {a b c : ℝ → ℝ × ℝ} (ha : IsCurve a) (hb : IsCurve b) (hc : IsCurve c) :
     |bal a b + bal b c - bal a c| ≤ 15 := by
-  have h1 := cnt_le ha hb hc
-  have h1' := le_cnt_add ha hb hc
-  have h2 := cnt_le hb hc ha
-  have h2' := le_cnt_add hb hc ha
-  have h3 := cnt_le hc ha hb
-  have h3' := le_cnt_add hc ha hb
-  have h4 := cnt_le hb ha hc
-  have h4' := le_cnt_add hb ha hc
-  have h5 := cnt_le hc hb ha
-  have h5' := le_cnt_add hc hb ha
-  have h6 := cnt_le ha hc hb
-  have h6' := le_cnt_add ha hc hb
-  rw [Set.pair_comm c a, Set.pair_comm b a] at h2 h2'
-  rw [Set.pair_comm c b] at h3 h3'
-  rw [Set.pair_comm b a, Set.pair_comm c a] at h5 h5'
-  rw [Set.pair_comm c b] at h6 h6'
-  unfold bal
-  rw [abs_le]
+  have h1 := And.intro (cnt_le ha hb hc) (le_cnt_add ha hb hc)
+  have h2 := And.intro (cnt_le hb hc ha) (le_cnt_add hb hc ha)
+  have h3 := And.intro (cnt_le hc ha hb) (le_cnt_add hc ha hb)
+  have h4 := And.intro (cnt_le hb ha hc) (le_cnt_add hb ha hc)
+  have h5 := And.intro (cnt_le hc hb ha) (le_cnt_add hc hb ha)
+  have h6 := And.intro (cnt_le ha hc hb) (le_cnt_add ha hc hb)
+  rw [Set.pair_comm c a, Set.pair_comm b a] at h2 h5
+  rw [Set.pair_comm c b] at h3 h6
+  rw [bal, bal, bal, abs_le]
   constructor <;> omega
 
 private lemma HasChain.of_comp {h : ℝ × ℝ ≃ₜ ℝ × ℝ} (hh : Equi h) {a b : ℝ → ℝ × ℝ} {n : ℕ}
@@ -1233,15 +1193,6 @@ private lemma bal_fixed {h : ℝ × ℝ ≃ₜ ℝ × ℝ} (hh : Equi h) {y z : 
   rw [hfix] at h2
   rw [h2, bal_symm z y, add_neg_cancel, zero_sub, abs_neg] at h1
   exact h1
-
-private lemma IsCurve.add_lat {z : ℝ → ℝ × ℝ} (hz : IsCurve z) (n : ℤ × ℤ) :
-    IsCurve fun t => z t + lat n where
-  cont := hz.cont.add continuous_const
-  per t := by rw [hz.per]; abel
-  simple s t m h := by
-    refine hz.simple s t m ?_
-    rw [add_right_comm] at h
-    exact add_right_cancel h
 
 private lemma crosses_add_lat {Φ : ℝ × ℝ ≃ₜ ℝ × ℝ} (hΦ : Equi Φ) {s : ℕ} {z : ℝ → ℝ × ℝ}
     (n : ℤ × ℤ) {a b d : ℝ} (h : Crosses s (Φ ∘ fun t => z t + lat n) a b d) :
@@ -1294,11 +1245,14 @@ private lemma isCurve_base : IsCurve base where
     have h1 := congrArg Prod.fst h
     simpa [base, lat, slo] using h1
 
-/-- Straight lines with nonzero transverse drift `hti s w ≠ 0` and bounded longitudinal
-component `|pos s (lat w)| ≤ 1` cross strips with displacement at most `1 / 2`. -/
-private lemma straight {s : ℕ} {w : ℤ × ℤ} {c : ℝ × ℝ} {a b d : ℝ} (hw : hti s w ≠ 0)
-    (hp : |pos s (lat w)| ≤ 1) (h : Crosses s (fun t => t • lat w + c) a b d) :
-    |d| ≤ 1 / 2 := by
+/-- For nonzero transverse drift `hti s w ≠ 0` and longitudinal component `|pos s (lat w)| ≤ 1`,
+every straight line `t ↦ t • lat w + c` has a crossing of the strip of index `s` with displacement
+at most `1 / 2` in absolute value. -/
+private lemma exists_straight {s : ℕ} {w : ℤ × ℤ} (hw : hti s w ≠ 0) (hp : |pos s (lat w)| ≤ 1)
+    (c : ℝ × ℝ) : ∃ a b d, Crosses s (fun t => t • lat w + c) a b d ∧ |d| ≤ 1 / 2 := by
+  obtain ⟨a, b, d, -, h⟩ := exists_crosses (P := fun t : ℝ => t • lat w + c) (by fun_prop)
+    (fun t => by rw [add_smul, one_smul]; abel) hw
+  refine ⟨a, b, d, h, ?_⟩
   obtain ⟨k, h1, h2, -, h4⟩ := h
   simp only [ht_add, ht_smul, ht_lat, pos_add, pos_smul] at h1 h2 h4
   have h5 : (b - a) * hti s w = 1 / 2 := by linarith
@@ -1340,43 +1294,24 @@ private lemma isCurve_zz (i : ℕ) : IsCurve (zz i) := isCurve_base.comp (equi_g
 private noncomputable def ww (i : ℕ) : Wall := ⟨(gg i).symm, (equi_gg i).symm, i, 4⟩
 
 private lemma ww_lo (i : ℕ) : (ww i).lo (zz i) := by
-  obtain ⟨a, b, d, -, h⟩ := isCurve_base.exists_crosses (Φ := Homeomorph.refl _)
-    (fun _ _ => rfl) i
-  have h1 : (ww i).Φ ∘ zz i = base := by funext t; simp [ww, zz]
-  refine ⟨a, b, d, ?_, ?_⟩
-  · rw [h1]; exact h
-  · have h2 : Crosses i (fun t => t • lat slo + 0) a b d := by
-      simp only [add_zero]
-      exact h
-    have := (abs_le.1 (straight (hti_slo_ne i) (pos_slo i) h2)).2
-    simp only [ww]
-    linarith
+  obtain ⟨a, b, d, h, hd⟩ := exists_straight (hti_slo_ne i) (pos_slo i) 0
+  have h1 : (ww i).Φ ∘ zz i = fun t => t • lat slo + 0 := by funext t; simp [ww, zz, base]
+  exact ⟨a, b, d, by rwa [h1], by simp only [ww]; linarith [(abs_le.1 hd).2]⟩
 
 private lemma ww_hi (i : ℕ) : (ww i).hi (zz (i + 1)) := by
-  obtain ⟨a, b, d, -, h⟩ := isCurve_base.exists_crosses (Φ := Homeomorph.refl _)
-    (fun _ _ => rfl) i
-  have h1 : (ww i).Φ ∘ zz (i + 1) = shr i 27 ∘ base := by
-    funext t; simp [ww, zz, gg_succ]
-  refine ⟨a, b, d + 27, ?_, ?_⟩
-  · rw [h1]; exact Crosses.shifted h 27
-  · have h2 : Crosses i (fun t => t • lat slo + 0) a b d := by
-      simp only [add_zero]
-      exact h
-    have := (abs_le.1 (straight (hti_slo_ne i) (pos_slo i) h2)).1
-    simp only [ww]
-    linarith
+  obtain ⟨a, b, d, h, hd⟩ := exists_straight (hti_slo_ne i) (pos_slo i) 0
+  have h1 : (ww i).Φ ∘ zz (i + 1) = shr i 27 ∘ fun t => t • lat slo + 0 := by
+    funext t; simp [ww, zz, base, gg_succ]
+  exact ⟨a, b, d + 27, by rw [h1]; exact h.shifted 27,
+    by simp only [ww]; linarith [(abs_le.1 hd).1]⟩
 
 private lemma ww_lt (i : ℕ) : (ww i).Lt (ww (i + 1)) := by
   have hs : i % 3 ≠ (i + 1) % 3 := by omega
-  have line : ∀ (s j : ℕ), s % 3 ≠ j % 3 → ∀ c : ℝ × ℝ, ∃ a b d,
-      Crosses s (fun t => t • lat (dir j) + c) a b d ∧ |d| ≤ 1 / 2 := by
-    intro s j hsj c
-    obtain ⟨a, b, d, -, h⟩ := exists_crosses (P := fun t : ℝ => t • lat (dir j) + c) (w := dir j)
-      (s := s) (by fun_prop) (fun t => by rw [add_smul, one_smul]; abel) (hti_dir_ne_zero hsj)
-    exact ⟨a, b, d, h, straight (hti_dir_ne_zero hsj) (pos_dir_le s j) h⟩
-  obtain ⟨a, b, d, h1, h2⟩ := line i (i + 1) hs ((0 : ℝ) • lat (tra (i + 1)))
-  obtain ⟨a', b', d', h3, h4⟩ := line (i + 1) i (Ne.symm hs) ((3 / 4 : ℝ) • lat (tra i) +
-    (-27 * Real.sin (Real.pi * (3 / 4)) ^ 2) • lat (dir i))
+  obtain ⟨a, b, d, h1, h2⟩ := exists_straight (hti_dir_ne_zero hs) (pos_dir_le i (i + 1))
+    ((0 : ℝ) • lat (tra (i + 1)))
+  obtain ⟨a', b', d', h3, h4⟩ := exists_straight (hti_dir_ne_zero (Ne.symm hs))
+    (pos_dir_le (i + 1) i) ((3 / 4 : ℝ) • lat (tra i) +
+      (-27 * Real.sin (Real.pi * (3 / 4)) ^ 2) • lat (dir i))
   have e1 : (gg i).symm ∘ core (gg (i + 1)).symm (i + 1) 0 =
       shr i 27 ∘ fun t => t • lat (dir (i + 1)) + (0 : ℝ) • lat (tra (i + 1)) := by
     funext t
@@ -1446,17 +1381,11 @@ private lemma base_near_line {Ψ : ℝ × ℝ ≃ₜ ℝ × ℝ} (hΨ : Equi Ψ)
     unfold hti; split_ifs <;> simp
   rw [h4] at e₀
   rw [h3] at e₂
-  have h5 : ∃ m : ℤ, m ≠ 0 ∧ σ₂ = σ₀ + m := by
+  have h5 : 2 * hti l (dir s) / hti l slo ≠ 0 ∧
+      σ₂ = σ₀ + (2 * hti l (dir s) / hti l slo : ℤ) := by
     rcases hti_dir_ne (Ne.symm hsl) with h6 | h6 <;> rcases hti_slo l with h7 | h7 | h7 <;>
-      rw [h6, h7] at e₂ <;> rw [h7] at e₀ <;> push_cast at e₀ e₂
-    · exact ⟨-2, by norm_num, by push_cast; linarith⟩
-    · exact ⟨2, by norm_num, by push_cast; linarith⟩
-    · exact ⟨1, by norm_num, by push_cast; linarith⟩
-    · exact ⟨2, by norm_num, by push_cast; linarith⟩
-    · exact ⟨-2, by norm_num, by push_cast; linarith⟩
-    · exact ⟨-1, by norm_num, by push_cast; linarith⟩
-  obtain ⟨m, hm, hm'⟩ := h5
-  exact hm (h1.eq_zero_of_add (isCurve_base.comp hΨ).per (hti_slo_ne s) hσ₂ hσ₀ hm')
+      rw [h6, h7] at e₂ ⊢ <;> rw [h7] at e₀ <;> norm_num at e₀ e₂ ⊢ <;> linarith
+  exact h5.1 (h1.eq_zero_of_add (isCurve_base.comp hΨ).per (hti_slo_ne s) hσ₂ hσ₀ h5.2)
 
 private lemma step_small (V : Wall) {i : ℕ} (hi : V.s % 3 ≠ i % 3) {a b d a' b' d' : ℝ}
     (h1 : Crosses V.s (V.Φ ∘ zz i) a b d) (h2 : Crosses V.s (V.Φ ∘ zz (i + 1)) a' b' d') :
@@ -1606,25 +1535,15 @@ private lemma cov_add (x y : ℝ × ℝ) : cov (x + y) = cov x * cov y := by
   simp only [cov, Prod.fst_add, Prod.snd_add, mul_add, Circle.exp_add, Prod.mk_mul_mk]
 
 private lemma cov_lat (n : ℤ × ℤ) : cov (lat n) = 1 := by
-  have h : ∀ m : ℤ, Circle.exp (2 * Real.pi * m) = 1 := fun m => by
-    rw [← Circle.exp_zero, Circle.exp_eq_exp]
-    exact ⟨m, by ring⟩
-  simp only [cov, lat, h, Prod.mk_one_one]
+  simp only [cov, lat, Circle.exp_two_pi_mul_int, Prod.mk_one_one]
 
 private lemma exists_of_cov_eq {x y : ℝ × ℝ} (h : cov x = cov y) : ∃ n, x = y + lat n := by
-  have h1 := congrArg Prod.fst h
-  have h2 := congrArg Prod.snd h
-  simp only [cov, Circle.exp_eq_exp] at h1 h2
-  obtain ⟨m, hm⟩ := h1
-  obtain ⟨n, hn⟩ := h2
-  have hpi := Real.pi_pos
-  refine ⟨(m, n), Prod.ext ?_ ?_⟩
-  · simp only [lat, Prod.fst_add]
-    have : 2 * Real.pi * (x.1 - (y.1 + m)) = 0 := by linarith
-    rcases mul_eq_zero.1 this with h | h <;> linarith
-  · simp only [lat, Prod.snd_add]
-    have : 2 * Real.pi * (x.2 - (y.2 + n)) = 0 := by linarith
-    rcases mul_eq_zero.1 this with h | h <;> linarith
+  obtain ⟨m, hm⟩ := Circle.exp_eq_exp.1 (congrArg Prod.fst h)
+  obtain ⟨n, hn⟩ := Circle.exp_eq_exp.1 (congrArg Prod.snd h)
+  have hpi := Real.two_pi_pos.ne'
+  refine ⟨(m, n), Prod.ext (mul_left_cancel₀ hpi ?_) (mul_left_cancel₀ hpi ?_)⟩
+  · simp only [lat, Prod.fst_add]; linarith
+  · simp only [lat, Prod.snd_add]; linarith
 
 private lemma cov_sub_eq {x a b : ℝ × ℝ} (h : cov x = cov a) : cov (x + (b - a)) = cov b := by
   have h1 : cov (x + (b - a)) * cov a = cov b * cov a := by
@@ -1636,17 +1555,9 @@ private abbrev Pl := EuclideanSpace ℝ (Fin 2)
 
 private lemma lift_circle {f : Pl → Circle} (hf : Continuous f) :
     ∃ g : Pl → ℝ, Continuous g ∧ ∀ v, Circle.exp (g v) = f v := by
-  let D : C(Pl, {z : ℂ // z ≠ 0}) := ⟨fun v => ⟨f v, Circle.coe_ne_zero _⟩, by fun_prop⟩
-  obtain ⟨F, ⟨-, hF⟩, -⟩ := Complex.isCoveringMap_exp.existsUnique_continuousMap_lifts D 0
-    (Complex.log (f 0)) (Subtype.ext (Complex.exp_log (Circle.coe_ne_zero _)))
-  have h1 : ∀ v, Complex.exp (F v) = f v := fun v => congrArg Subtype.val (congrFun hF v)
-  refine ⟨fun v => (F v).im, by fun_prop, fun v => Circle.ext ?_⟩
-  have h2 : Real.exp (F v).re = 1 := by
-    rw [← Complex.norm_exp, h1, Circle.norm_coe]
-  have h3 : (F v).re = 0 := by rwa [Real.exp_eq_one_iff] at h2
-  rw [Circle.coe_exp, ← h1]
-  congr 1
-  apply Complex.ext <;> simp [h3]
+  obtain ⟨F, ⟨-, hF⟩, -⟩ := Circle.isCoveringMap_exp.existsUnique_continuousMap_lifts ⟨f, hf⟩ 0 _
+    (Circle.exp_arg _)
+  exact ⟨F, F.continuous, congrFun hF⟩
 
 private lemma exists_section {e : Pl → Circle × Circle} (he : Continuous e) :
     ∃ s : Pl → ℝ × ℝ, Continuous s ∧ ∀ v, cov (s v) = e v := by
@@ -1908,15 +1819,6 @@ private lemma exists_curve_avoid {e : Pl → Circle × Circle} (he : Topology.Is
 
 /-! ### Lifts of elementary diffeomorphisms -/
 
-private lemma mapsTo_of_support {U : Set (Circle × Circle)} (h : Circle × Circle ≃ₜ Circle × Circle)
-    (hU : ∀ q, h q ≠ q → q ∈ U) {q : Circle × Circle} (hq : q ∈ U) : h q ∈ U := by
-  by_contra hcon
-  have h1 : h (h q) = h q := by
-    by_contra h2
-    exact hcon (hU _ h2)
-  rw [h.injective h1] at hcon
-  exact hcon hq
-
 /-- An elementary diffeomorphism of the torus lifts to a homeomorphism of the plane that commutes
 with the lattice and fixes a curve pointwise. -/
 private lemma exists_lift_of_isElementary
@@ -1929,40 +1831,16 @@ private lemma exists_lift_of_isElementary
   let e : Pl → Circle × Circle := fun v => (θ.symm v : Circle × Circle)
   have he : Topology.IsOpenEmbedding e :=
     U.isOpen.isOpenEmbedding_subtypeVal.comp θ.symm.isOpenEmbedding
-  have hrange : ∀ q, q ∈ range e ↔ q ∈ (U : Set (Circle × Circle)) := fun q => by
-    constructor
-    · rintro ⟨v, rfl⟩
-      exact (θ.symm v).2
-    · intro hq
-      exact ⟨θ ⟨q, hq⟩, by simp [e]⟩
-  have hU : ∀ q, h.toHomeomorph q ≠ q → q ∈ (U : Set (Circle × Circle)) := fun q hq =>
-    hsupp (subset_closure hq)
-  have hU' : ∀ q, h.toHomeomorph.symm q ≠ q → q ∈ (U : Set (Circle × Circle)) := fun q hq =>
-    hU q fun h1 => hq (by rw [Homeomorph.symm_apply_eq, h1])
-  have hm : ∀ v, h.toHomeomorph (e v) ∈ (U : Set (Circle × Circle)) := fun v =>
-    mapsTo_of_support _ hU (θ.symm v).2
-  have hm' : ∀ v, h.toHomeomorph.symm (e v) ∈ (U : Set (Circle × Circle)) := fun v =>
-    mapsTo_of_support _ hU' (θ.symm v).2
-  have hθe : ∀ (q : Circle × Circle) (hq : q ∈ (U : Set (Circle × Circle))), e (θ ⟨q, hq⟩) = q :=
-    fun q hq => by simp [e]
-  have heθ : ∀ (v : Pl) (hq : e v ∈ (U : Set (Circle × Circle))), θ ⟨e v, hq⟩ = v :=
-    fun v hq => by simp [e]
-  let Q : Pl ≃ₜ Pl :=
-    { toFun := fun v => θ ⟨h.toHomeomorph (e v), hm v⟩
-      invFun := fun v => θ ⟨h.toHomeomorph.symm (e v), hm' v⟩
-      left_inv := fun v => by
-        apply he.injective
-        rw [hθe, hθe, Homeomorph.symm_apply_apply]
-      right_inv := fun v => by
-        apply he.injective
-        rw [hθe, hθe, Homeomorph.apply_symm_apply]
-      continuous_toFun := θ.continuous.comp
-        ((h.toHomeomorph.continuous.comp he.continuous).subtype_mk _)
-      continuous_invFun := θ.continuous.comp
-        ((h.toHomeomorph.symm.continuous.comp he.continuous).subtype_mk _) }
-  have hQ : ∀ v, e (Q v) = h (e v) := fun v => hθe _ _
+  have hrange : range e = U := (θ.symm.surjective.range_comp _).trans Subtype.range_coe
+  have hU : ∀ q, h.toHomeomorph q ≠ q → q ∈ U := fun q hq => hsupp (subset_closure hq)
+  have hiff : ∀ q, q ∈ U ↔ h.toHomeomorph q ∈ U := fun q => by
+    by_cases hq : h.toHomeomorph q = q
+    · rw [hq]
+    · exact iff_of_true (hU q hq) (hU _ fun h1 => hq (h.toHomeomorph.injective h1))
+  let Q : Pl ≃ₜ Pl := (θ.symm.trans (h.toHomeomorph.subtype hiff)).trans θ
+  have hQ : ∀ v, e (Q v) = h (e v) := fun v => by simp [e, Q]
   have hcomp : IsCompact (e ⁻¹' closure {x | h x ≠ x}) :=
-    (he.isInducing.isCompact_preimage_iff fun q hq => (hrange q).2 (hsupp hq)).2
+    (he.isInducing.isCompact_preimage_iff (hsupp.trans hrange.ge)).2
       isClosed_closure.isCompact
   obtain ⟨R, hR⟩ := hcomp.isBounded.subset_closedBall 0
   have hQR : ∀ v, R < ‖v‖ → Q v = v := fun v hv => by
@@ -1988,7 +1866,7 @@ private lemma exists_lift_of_isElementary
       rw [h2 _ v hv.symm, cov_sub_eq (by rw [hes, hv]), hes, hQ, hv]
     · rw [h1 _ h4]
       by_contra hne
-      exact h4 ((hrange _).2 (hU _ (Ne.symm hne)))
+      exact h4 (hrange ▸ hU _ (Ne.symm hne))
 
 private lemma exists_lifts
     (l : List (Diffeomorph torusModel torusModel (Circle × Circle) (Circle × Circle) ∞))
@@ -2140,44 +2018,14 @@ private lemma isIsotopicToId_ff (n : ℕ) : IsIsotopicToId (ff n) := by
 
 /-! ### Conclusion -/
 
-private lemma int_valued_const {u : ℝ → ℝ} (hu : Continuous u) (h : ∀ t, ∃ m : ℤ, u t = m)
-    (t : ℝ) : u t = u 0 := by
-  obtain ⟨m, hm⟩ := h t
-  obtain ⟨k, hk⟩ := h 0
-  by_contra hne
-  have h1 : m ≠ k := fun h' => hne (by rw [hm, hk, h'])
-  have h2 : ∃ j : ℤ, ((j : ℝ) + 1 / 2) ∈ range u := by
-    rcases lt_or_gt_of_ne h1 with h3 | h3
-    · have h4 : (m : ℝ) + 1 ≤ k := by exact_mod_cast h3
-      exact ⟨m, mem_range_of_exists_le_of_exists_ge hu ⟨t, by rw [hm]; linarith⟩
-        ⟨0, by rw [hk]; linarith⟩⟩
-    · have h4 : (k : ℝ) + 1 ≤ m := by exact_mod_cast h3
-      exact ⟨k, mem_range_of_exists_le_of_exists_ge hu ⟨0, by rw [hk]; linarith⟩
-        ⟨t, by rw [hm]; linarith⟩⟩
-  obtain ⟨j, x, hx⟩ := h2
-  obtain ⟨i, hi⟩ := h x
-  rw [hi] at hx
-  have h5 : (2 * i : ℝ) = 2 * j + 1 := by linarith
-  have h6 : 2 * i = 2 * j + 1 := by exact_mod_cast h5
-  omega
-
 private lemma exists_const_lat {P P' : ℝ → ℝ × ℝ} (hP : Continuous P) (hP' : Continuous P')
     (h : ∀ t, cov (P t) = cov (P' t)) : ∃ c, ∀ t, P t = P' t + lat c := by
-  have h1 : ∀ t, ∃ n, P t = P' t + lat n := fun t => exists_of_cov_eq (h t)
-  obtain ⟨c, hc⟩ := h1 0
-  refine ⟨c, fun t => ?_⟩
-  have e1 := int_valued_const (u := fun t => (P t).1 - (P' t).1) (by fun_prop) (fun t => by
-    obtain ⟨n, hn⟩ := h1 t
-    exact ⟨n.1, by simp [hn, lat]⟩) t
-  have e2 := int_valued_const (u := fun t => (P t).2 - (P' t).2) (by fun_prop) (fun t => by
-    obtain ⟨n, hn⟩ := h1 t
-    exact ⟨n.2, by simp [hn, lat]⟩) t
-  have e3 := congrArg Prod.fst hc
-  have e4 := congrArg Prod.snd hc
-  simp only [Prod.fst_add, Prod.snd_add] at e1 e2 e3 e4
-  refine Prod.ext ?_ ?_
-  · simp only [Prod.fst_add]; linarith
-  · simp only [Prod.snd_add]; linarith
+  choose n hn using fun t => exists_of_cov_eq (h t)
+  have hlat : Topology.IsEmbedding lat :=
+    Int.isClosedEmbedding_coe_real.isEmbedding.prodMap Int.isClosedEmbedding_coe_real.isEmbedding
+  have h1 : lat ∘ n = fun t => P t - P' t := funext fun t => by simp [hn t]
+  have h2 : Continuous n := hlat.continuous_iff.2 (by rw [h1]; fun_prop)
+  exact ⟨n 0, fun t => by rw [hn t, h2.isConst_of_preconnectedSpace t 0]⟩
 
 /--
 Resolved false: Bowden, Hensel and Webb prove that for every genus `g ≥ 1` the identity component
