@@ -5,6 +5,7 @@
 - [Quaternion conjugation in coordinates](conjugation-in-coordinates.md)
 - [Quaternion conjugation identifies the algebra with its opposite](conjugation-to-the-opposite-algebra.md)
 - [A quaternion times its conjugate has no imaginary component](product-with-conjugate-is-scalar.md)
+- [Real part of a Hamilton quaternion product](real-part-of-a-hamilton-quaternion-product.md)
 
 ## Norm and invertibility
 
