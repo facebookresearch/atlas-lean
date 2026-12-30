@@ -27,6 +27,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.PDE.SpaceTimeCalculus
 import MathlibExt.Probability.Diffusion.FokkerPlanckFreeEnergy
 
 /-!
@@ -106,6 +107,7 @@ Existence for other data, uniqueness, stability and boundary-layer limits are no
   Physlib's `FluidDynamics.navier_stokes_iff_convective_navier_stokes`.
 -/
 
+open MathlibExt.Analysis.PDE.SpaceTimeCalculus (hasDerivAt_slice_x hasDerivAt_slice_t)
 open MathlibExt.Probability.FokkerPlanck (integral_hasDerivAt)
 
 @[expose] public section
@@ -170,14 +172,6 @@ private lemma contDiff_slice_time {U : ℝ → ℝ → ℝ} (hU : ContDiff ℝ 2
     (y : ℝ) : ContDiff ℝ 2 (fun s => U s y) :=
   hU.comp (contDiff_id.prodMk contDiff_const)
 
-private lemma hasDerivAt_slice {U : ℝ → ℝ → ℝ} (hU : ContDiff ℝ 2 (Function.uncurry U))
-    (τ y : ℝ) : HasDerivAt (U τ) (deriv (U τ) y) y :=
-  ((contDiff_slice hU τ).differentiable (by norm_num) y).hasDerivAt
-
-private lemma hasDerivAt_slice_time {U : ℝ → ℝ → ℝ} (hU : ContDiff ℝ 2 (Function.uncurry U))
-    (τ y : ℝ) : HasDerivAt (fun s => U s y) (deriv (fun s => U s y) τ) τ :=
-  ((contDiff_slice_time hU y).differentiable (by norm_num) τ).hasDerivAt
-
 private lemma hasDerivAt_deriv_slice {U : ℝ → ℝ → ℝ} (hU : ContDiff ℝ 2 (Function.uncurry U))
     (τ y : ℝ) : HasDerivAt (deriv (U τ)) (iteratedDeriv 2 (U τ) y) y := by
   have h := (contDiff_slice hU τ).differentiable_iteratedDeriv 1 (by norm_num) y
@@ -209,7 +203,7 @@ private lemma deriv_shearVelocity {U : ℝ → ℝ → ℝ} (hU : ContDiff ℝ 2
     ∂[j] (fun x' => shearVelocity U t x' i) x =
       if i = 0 ∧ j = 1 then deriv (U t.val) (x 1) else 0 := by
   fin_cases i
-  · have h := deriv_comp_coord 1 j (hasDerivAt_slice hU t.val (x 1))
+  · have h := deriv_comp_coord 1 j (hasDerivAt_slice_x hU two_ne_zero t.val (x 1))
     simp only [Fin.zero_eta, Fin.isValue, true_and]
     rw [← h]
     rfl
@@ -221,18 +215,6 @@ private lemma div_shearVelocity {U : ℝ → ℝ → ℝ} (hU : ContDiff ℝ 2 (
   unfold Space.div
   simp [Fin.sum_univ_three, deriv_shearVelocity hU]
 
-private lemma div_smul_shearVelocity {U : ℝ → ℝ → ℝ} (hU : ContDiff ℝ 2 (Function.uncurry U))
-    (ρ : ℝ) (t : Time) (x : Space) : (∇ ⬝ fun x' => ρ • shearVelocity U t x') x = 0 := by
-  have hd0 := shearVelocity_differentiable hU t
-  have hd : Differentiable ℝ (fun x' => ρ • shearVelocity U t x') := hd0.const_smul ρ
-  have h : ∀ i, ∂[i] (fun x' => ρ • shearVelocity U t x') x = ρ • ∂[i] (shearVelocity U t) x := by
-    intro i
-    change fderiv ℝ (ρ • shearVelocity U t) x (basis i) = _
-    rw [fderiv_const_smul (hd0 x), _root_.smul_apply, ← Space.deriv_eq]
-  unfold Space.div
-  simp only [deriv_euclid hd, h, Fin.sum_univ_three]
-  simp [← deriv_euclid hd0, deriv_shearVelocity hU]
-
 private lemma timeDeriv_shearVelocity {U : ℝ → ℝ → ℝ} (hU : ContDiff ℝ 2 (Function.uncurry U))
     (t : Time) (x : Space) :
     Time.deriv (fun s => shearVelocity U s x) t =
@@ -242,7 +224,7 @@ private lemma timeDeriv_shearVelocity {U : ℝ → ℝ → ℝ} (hU : ContDiff �
   rw [show (Time.deriv (fun s => shearVelocity U s x) t).ofLp k =
       Time.deriv (fun s => shearVelocity U s x k) t from (Time.deriv_euclid hd t).symm]
   fin_cases k
-  · exact Time.deriv_eq_of_hasDerivAt (hasDerivAt_slice_time hU t.val (x 1))
+  · exact Time.deriv_eq_of_hasDerivAt (hasDerivAt_slice_t hU two_ne_zero t.val (x 1))
   · simp [shearVelocity]
   · simp [shearVelocity]
 
@@ -287,7 +269,8 @@ lemma shearFlow_navierStokes_iff {ρ : ℝ} (hρ : 0 < ρ) (μ lam : ℝ) (p : T
         fun t x => ?_⟩
     simp only [FluidFlow.continuityResidual, shearFlow, shearFluid]
     rw [Time.deriv_const, zero_add]
-    exact div_smul_shearVelocity hU ρ t x
+    refine (congrFun (Space.div_smul _ ρ (shearVelocity_differentiable hU t)) x).trans ?_
+    simp [div_shearVelocity hU]
   have hmom : ∀ t x,
       ((shearFlow ρ μ lam p U).rho t x •
           FluidFlow.materialAcceleration 3 (shearFlow ρ μ lam p U).toFluidFlow t x =
@@ -395,7 +378,7 @@ lemma shearFlow_kineticEnergy_hasDerivAt {ρ L : ℝ} (hρ : 0 < ρ) (hL : 0 ≤
   have hI := ConductionPorts.heatEnergy_hasDerivAt (D := μ / ρ) (src := fun _ _ => 0) hL
     (u := U) (ut := fun τ y => deriv (fun s => U s y) τ) (ux := fun τ y => deriv (U τ) y)
     (uxx := fun τ y => iteratedDeriv 2 (U τ) y) (t := t)
-    (fun y _ => hasDerivAt_slice hU t y)
+    (fun y _ => hasDerivAt_slice_x hU two_ne_zero t y)
     (fun y _ => hasDerivAt_deriv_slice hU t y) (fun y _ => by rw [hheat t y, add_zero])
     (contDiff_slice hU t).continuous.continuousOn hcux.continuousOn hcuxx.continuousOn hE hint
   have hK : shearKineticEnergy ρ L U = fun τ => ρ * ∫ y in (0 : ℝ)..L, U τ y ^ 2 / 2 := by
