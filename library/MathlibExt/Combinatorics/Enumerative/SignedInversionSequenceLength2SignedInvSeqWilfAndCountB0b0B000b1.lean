@@ -197,49 +197,13 @@ private abbrev CBarTail (n : ℕ) :=
   {e : Fin n → Entry // (∀ i, (e i).1 ≤ i.val + 1) ∧ Pairwise CAllowed e ∧
     ∀ i, (e i).2 = true}
 
-private instance bUnbarTailFinite (n : ℕ) : Finite (BUnbarTail n) :=
-  Finite.of_injective
-    (fun (e : BUnbarTail n) (i : Fin n) =>
-      ((⟨(e.val i).1, Nat.lt_succ_of_le (e.property.1 i)⟩ : Fin (i.val + 1 + 1)),
-        (e.val i).2))
-    (by
-      intro e f hef
-      apply Subtype.ext
-      funext i
-      exact Prod.ext (congrArg (fun a => (a i).1.val) hef) (congrArg (fun a => (a i).2) hef))
-
-private instance bBarTailFinite (n : ℕ) : Finite (BBarTail n) :=
-  Finite.of_injective
-    (fun (e : BBarTail n) (i : Fin n) =>
-      ((⟨(e.val i).1, Nat.lt_succ_of_le (e.property.1 i)⟩ : Fin (i.val + 1 + 1)),
-        (e.val i).2))
-    (by
-      intro e f hef
-      apply Subtype.ext
-      funext i
-      exact Prod.ext (congrArg (fun a => (a i).1.val) hef) (congrArg (fun a => (a i).2) hef))
-
-private instance cUnbarTailFinite (n : ℕ) : Finite (CUnbarTail n) :=
-  Finite.of_injective
-    (fun (e : CUnbarTail n) (i : Fin n) =>
-      ((⟨(e.val i).1, Nat.lt_succ_of_le (e.property.1 i)⟩ : Fin (i.val + 1 + 1)),
-        (e.val i).2))
-    (by
-      intro e f hef
-      apply Subtype.ext
-      funext i
-      exact Prod.ext (congrArg (fun a => (a i).1.val) hef) (congrArg (fun a => (a i).2) hef))
-
-private instance cBarTailFinite (n : ℕ) : Finite (CBarTail n) :=
-  Finite.of_injective
-    (fun (e : CBarTail n) (i : Fin n) =>
-      ((⟨(e.val i).1, Nat.lt_succ_of_le (e.property.1 i)⟩ : Fin (i.val + 1 + 1)),
-        (e.val i).2))
-    (by
-      intro e f hef
-      apply Subtype.ext
-      funext i
-      exact Prod.ext (congrArg (fun a => (a i).1.val) hef) (congrArg (fun a => (a i).2) hef))
+-- Words whose `i`-th magnitude is at most `i + 1`, under any further condition, are
+-- finitely many.
+private instance finite_tail {n : ℕ} (P : (Fin n → Entry) → Prop) :
+    Finite {e : Fin n → Entry // (∀ i, (e i).1 ≤ i.val + 1) ∧ P e} := by
+  change Set.Finite {e : Fin n → Entry | (∀ i, (e i).1 ≤ i.val + 1) ∧ P e}
+  exact (Set.Finite.pi' fun i : Fin n => (Set.finite_Iic (i.val + 1)).prod Set.finite_univ).subset
+    fun _ h i => ⟨h.1 i, trivial⟩
 
 private abbrev Unbarred {n : ℕ} (e : Fin n → Entry) : Prop := ∀ i, (e i).2 = false
 
@@ -394,12 +358,6 @@ private noncomputable def bPointedEquiv (n : ℕ) :
           · exact ((hpair k i hgt).1 hk) (by rw [hk0, hi0])
         exact Prod.ext rfl (by rw [hfalse]; exact decide_eq_false hi)
 
-private def subOneEquiv (t : ℕ) : {m : Fin (t + 2) // m.val ≠ 0} ≃ Fin (t + 1) where
-  toFun m := ⟨m.val.val - 1, by have h := m.val.isLt; omega⟩
-  invFun m := ⟨⟨m.val + 1, by have h := m.isLt; omega⟩, by change m.val + 1 ≠ 0; omega⟩
-  left_inv m := Subtype.ext (Fin.ext (Nat.sub_add_cancel (Nat.pos_of_ne_zero m.property)))
-  right_inv m := Fin.ext (Nat.add_sub_cancel _ _)
-
 private theorem fiber_card {n : ℕ} (k i : Fin n) :
     Nat.card {m : Fin (i.val + 2) // OneBarPred k i m} =
       (if i.val < k.val then i.val + 2 else if i.val = k.val then 1 else i.val + 1) := by
@@ -424,11 +382,12 @@ private theorem fiber_card {n : ℕ} (k i : Fin n) :
         fun hcon => ((not_lt.mpr heq.le) (Fin.lt_def.mp hcon)).elim⟩⟩
   · have hik : i ≠ k := fun hcon => hgt.ne' (congrArg Fin.val hcon)
     have hki : k < i := Fin.lt_def.mpr hgt
-    have hiff : ∀ m : Fin (i.val + 2), OneBarPred k i m ↔ m.val ≠ 0 :=
-      fun m => ⟨fun h => h.2 hki, fun h => ⟨fun hcon => (hik hcon).elim, fun _ => h⟩⟩
+    have hiff : ∀ m : Fin (i.val + 2), OneBarPred k i m ↔ m ≠ 0 :=
+      fun m => ⟨fun h => Fin.val_ne_zero_iff.mp (h.2 hki),
+        fun h => ⟨fun hcon => (hik hcon).elim, fun _ => Fin.val_ne_zero_iff.mpr h⟩⟩
     rw [ite_eq_right (not_lt.mpr hgt.le), ite_eq_right (ne_of_gt hgt),
       Nat.card_congr (Equiv.subtypeEquivRight hiff),
-      Nat.card_congr (subOneEquiv i.val), Nat.card_fin]
+      Nat.card_congr (finSuccAboveEquiv 0).symm, Nat.card_fin]
 
 private theorem prod_oneBar_fiber (k n : ℕ) (hk : k + 1 ≤ n) :
     (∏ i ∈ Finset.range n,
