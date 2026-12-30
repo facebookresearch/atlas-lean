@@ -55,7 +55,7 @@ continuous, so they vanish at $(0, w_0)$, which would put $(0, w_0)$ in $X$.
 ## References
 
 * [J. Lebl, *Tasty Bits of Several Complex Variables* (§6.5, Example 6.5.3, p. 183;
-  Definition 6.5.1, p. 182)][lebl2026scv] (not read; unverified)
+  Definition 6.5.1, p. 182)][lebl2026scv]
 -/
 
 @[expose] public section
@@ -76,7 +76,7 @@ same set $X$ is not an analytic subvariety of $V$: some point of $V$ has no open
 in $V$ with finitely many functions holomorphic on $W$ whose common zero set in $W$ is $X \cap W$.
 
 Source: [J. Lebl, *Tasty Bits of Several Complex Variables* (§6.5, Example 6.5.3, p. 183;
-Definition 6.5.1, p. 182)][lebl2026scv] (not read; unverified). The proof is derived here. -/
+Definition 6.5.1, p. 182)][lebl2026scv]. The proof is derived here. -/
 theorem isAnalyticSet_expInvGraph_and_not_of_ssubset {U : Opens (Coordinates 2)}
     (hU : (U : Set (Coordinates 2)) = {p | p 0 ≠ 0}) :
     IsAnalyticSet 2 U
