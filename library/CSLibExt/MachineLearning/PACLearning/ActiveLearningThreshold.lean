@@ -118,11 +118,7 @@ private theorem card_prefix_first (m : ℕ) (i : Fin m) :
     intro L hL hk
     subst hL
     simp only [Fin.cast_eq_self] at hk
-    have hf : (L.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero L
-    rw [eq_div_iff (by positivity)]
-    push_cast at hk
-    field_simp at hk
-    linarith
+    grind
   exact key _ hlen h
 
 variable {n : ℕ}
@@ -204,14 +200,7 @@ def calQueries (k : ℕ) (σ : Equiv.Perm (Fin n)) : ℕ := #{t | calAsks k σ t
 -- Splitting the earlier times at the last one.
 private theorem forall_lt_succ {t : ℕ} (ht : t < n) (P : Fin n → Prop) :
     (∀ s : Fin n, (s : ℕ) < t + 1 → P s) ↔ (∀ s : Fin n, (s : ℕ) < t → P s) ∧ P ⟨t, ht⟩ := by
-  constructor
-  · intro h
-    exact ⟨fun s hs ↦ h s (by omega), h _ (by simp)⟩
-  · rintro ⟨h, h'⟩ s hs
-    rcases Nat.lt_succ_iff_lt_or_eq.mp hs with hs | hs
-    · exact h s hs
-    · have : s = ⟨t, ht⟩ := Fin.ext hs
-      exact this ▸ h'
+  grind
 
 -- The state before time `t`: the interval of thresholds consistent with the earlier labels.
 private theorem calState_spec (k : ℕ) (σ : Equiv.Perm (Fin n)) :
@@ -226,56 +215,15 @@ private theorem calState_spec (k : ℕ) (σ : Equiv.Perm (Fin n)) :
     obtain ⟨ih1, ih2⟩ := calState_spec k σ t ht'.le
     set a := (calState k σ t).1
     set b := (calState k σ t).2
-    set i : ℕ := (σ ⟨t, ht'⟩ : ℕ) with hi
-    have hin : i < n := (σ ⟨t, ht'⟩).isLt
+    set i : ℕ := (σ ⟨t, ht'⟩ : ℕ)
     have hst : calState k σ (t + 1) = calStep k (a, b) i := by
       simp only [calState, ht', ↓reduceDIte, a, b, i]
     rw [hst]
     refine ⟨fun x ↦ ?_, fun x ↦ ?_⟩
     · rw [forall_lt_succ ht' (fun s ↦ (σ s : ℕ) < k → (σ s : ℕ) < x), ← ih1]
-      by_cases hask : a ≤ i ∧ i < b
-      · by_cases hki : k ≤ i
-        · simp only [calStep, hask, hki, and_self, ↓reduceIte]
-          constructor
-          · exact fun h ↦ ⟨h, fun h' ↦ absurd h' (by omega)⟩
-          · exact fun h ↦ h.1
-        · simp only [calStep, hask, hki, and_self, ↓reduceIte]
-          constructor
-          · intro h; exact ⟨by omega, fun _ ↦ by omega⟩
-          · intro h; have := h.2 (by omega); omega
-      · simp only [calStep, hask, ↓reduceIte]
-        by_cases hki : k ≤ i
-        · exact ⟨fun h ↦ ⟨h, fun h' ↦ absurd h' (by omega)⟩, fun h ↦ h.1⟩
-        · -- the point lies below every known positive point, so it lies below `a`
-          have hia : i < a := by
-            by_contra hai
-            have hib : ¬ i < b := fun h ↦ hask ⟨by omega, h⟩
-            rw [ih2] at hib
-            push Not at hib
-            obtain ⟨s, hs, hks, hsi⟩ := hib hin
-            omega
-          exact ⟨fun h ↦ ⟨h, fun _ ↦ by omega⟩, fun h ↦ h.1⟩
+      by_cases hask : a ≤ i ∧ i < b <;> by_cases hki : k ≤ i <;> grind [calStep]
     · rw [forall_lt_succ ht' (fun s ↦ k ≤ (σ s : ℕ) → x < (σ s : ℕ)), ← and_assoc, ← ih2]
-      by_cases hask : a ≤ i ∧ i < b
-      · by_cases hki : k ≤ i
-        · simp only [calStep, hask, hki, and_self, ↓reduceIte]
-          constructor
-          · intro h; exact ⟨by omega, fun _ ↦ h⟩
-          · intro h; exact h.2 hki
-        · simp only [calStep, hask, hki, and_self, ↓reduceIte]
-          exact ⟨fun h ↦ ⟨h, fun h' ↦ absurd h' hki⟩, fun h ↦ h.1⟩
-      · simp only [calStep, hask, ↓reduceIte]
-        by_cases hki : k ≤ i
-        · -- the point lies above every known negative point, so it lies at or above `b`
-          have hbi : b ≤ i := by
-            by_contra hbi
-            have hai : ¬ a ≤ i := fun h ↦ hask ⟨h, by omega⟩
-            rw [ih1] at hai
-            push Not at hai
-            obtain ⟨s, hs, hsk, hsi⟩ := hai
-            omega
-          exact ⟨fun h ↦ ⟨h, fun _ ↦ by omega⟩, fun h ↦ h.1⟩
-        · exact ⟨fun h ↦ ⟨h, fun h' ↦ absurd h' hki⟩, fun h ↦ h.1⟩
+      by_cases hask : a ≤ i ∧ i < b <;> by_cases hki : k ≤ i <;> grind [calStep]
 
 /-- **For every threshold and every order of arrival, the learner outputs the label of every point,
 and it asks for the label of a point exactly when every earlier point below the threshold lies below
@@ -304,36 +252,7 @@ theorem cal_spec (k : ℕ) (σ : Equiv.Perm (Fin n)) (t : Fin n) :
     (calAsks k σ t = true ↔
       ∀ s : Fin n, s < t → ((σ s : ℕ) < k → σ s < σ t) ∧ (k ≤ (σ s : ℕ) → σ t < σ s)) := by
   obtain ⟨h1, h2⟩ := calState_spec k σ t t.isLt.le
-  have hin : ((σ t : ℕ)) < n := (σ t).isLt
-  have hask : calAsks k σ t = true ↔
-      ∀ s : Fin n, s < t → ((σ s : ℕ) < k → σ s < σ t) ∧ (k ≤ (σ s : ℕ) → σ t < σ s) := by
-    simp only [calAsks, decide_eq_true_eq, h1, h2, hin, true_and, Fin.lt_def]
-    constructor
-    · rintro ⟨ha, hb⟩ s hs
-      exact ⟨ha s hs, hb s hs⟩
-    · intro h
-      exact ⟨fun s hs ↦ (h s hs).1, fun s hs ↦ (h s hs).2⟩
-  refine ⟨?_, hask⟩
-  unfold calAnswer
-  split_ifs with hq
-  · rfl
-  · simp only [thresholdLabel, decide_eq_decide]
-    simp only [calAsks, decide_eq_true_eq, not_and_or, not_le, not_lt] at hq
-    constructor
-    · intro hb
-      by_contra hk
-      push Not at hk
-      have : (σ t : ℕ) < (calState k σ t).2 := (h2 _).mpr ⟨hin, fun s' hs' hks' ↦ by omega⟩
-      omega
-    · intro hk
-      rcases hq with ha | hb
-      · exfalso
-        have ha' : ¬ (calState k σ t).1 ≤ (σ t : ℕ) := by omega
-        rw [h1] at ha'
-        push Not at ha'
-        obtain ⟨s, hs, hsk, hsi⟩ := ha'
-        omega
-      · exact hb
+  grind [calAnswer, thresholdLabel, calAsks]
 
 /-! ### The average number of labels -/
 
@@ -350,42 +269,10 @@ private theorem calAsks_symm_iff (k : ℕ) (σ : Equiv.Perm (Fin n)) (x : Fin n)
   have hre : (∀ s : Fin n, s < σ.symm x →
       ((σ s : ℕ) < k → σ s < x) ∧ (k ≤ (σ s : ℕ) → x < σ s)) ↔
       ∀ y : Fin n, σ.symm y < σ.symm x → ((y : ℕ) < k → y < x) ∧ (k ≤ (y : ℕ) → x < y) := by
-    constructor
-    · intro h y hy
-      simpa using h (σ.symm y) hy
-    · intro h s hs
-      simpa using h (σ s) (by simpa using hs)
+    grind
   rw [hre]
   unfold FirstOnSide
-  split_ifs with hx
-  · constructor
-    · intro h y hxy hyk
-      by_contra hc
-      push Not at hc
-      have hne : σ.symm y ≠ σ.symm x := fun he ↦ (ne_of_gt hxy) (σ.symm.injective he)
-      have := (h y (lt_of_le_of_ne hc hne)).1 hyk
-      exact absurd hxy (not_lt.mpr this.le)
-    · intro h y hy
-      refine ⟨fun hyk ↦ ?_, fun hky ↦ ?_⟩
-      · rcases lt_trichotomy y x with hyx | hyx | hyx
-        · exact hyx
-        · exact absurd (hyx ▸ hy) (lt_irrefl _)
-        · exact absurd (h y hyx hyk) (not_lt.mpr hy.le)
-      · rw [Fin.lt_def]; omega
-  · constructor
-    · intro h y hky hyx
-      by_contra hc
-      push Not at hc
-      have hne : σ.symm y ≠ σ.symm x := fun he ↦ (ne_of_lt hyx) (σ.symm.injective he)
-      have := (h y (lt_of_le_of_ne hc hne)).2 hky
-      exact absurd hyx (not_lt.mpr this.le)
-    · intro h y hy
-      refine ⟨fun hyk ↦ ?_, fun hky ↦ ?_⟩
-      · rw [Fin.lt_def]; omega
-      · rcases lt_trichotomy y x with hyx | hyx | hyx
-        · exact absurd (h y hky hyx) (not_lt.mpr hy.le)
-        · exact absurd (hyx ▸ hy) (lt_irrefl _)
-        · exact hyx
+  grind
 
 -- The map of `Fin n` that reverses the points below `k`.
 private def revBelowFun (k : ℕ) (hk : k ≤ n) (j : Fin n) : Fin n :=
@@ -395,19 +282,18 @@ private def revBelowFun (k : ℕ) (hk : k ≤ n) (j : Fin n) : Fin n :=
 private theorem revBelowFun_invol (k : ℕ) (hk : k ≤ n) (j : Fin n) :
     revBelowFun k hk (revBelowFun k hk j) = j := by
   unfold revBelowFun
-  by_cases h : (j : ℕ) < k
-  · have h' : k - 1 - (j : ℕ) < k := by omega
-    ext
-    simp only [h, ↓reduceDIte, h']
-    omega
-  · simp [h]
+  grind
 
 -- The involution of `Fin n` that reverses the points below `k`.
-private def revBelow (k : ℕ) (hk : k ≤ n) : Equiv.Perm (Fin n) where
-  toFun := revBelowFun k hk
-  invFun := revBelowFun k hk
-  left_inv := revBelowFun_invol k hk
-  right_inv := revBelowFun_invol k hk
+private def revBelow (k : ℕ) (hk : k ≤ n) : Equiv.Perm (Fin n) :=
+  Function.Involutive.toPerm (revBelowFun k hk) (revBelowFun_invol k hk)
+
+-- For a fixed permutation `ρ`, as many permutations `τ` satisfy `P (τ * ρ)` as satisfy `P τ`.
+private theorem card_filter_mul_right (ρ : Equiv.Perm (Fin n)) (P : Equiv.Perm (Fin n) → Prop)
+    [DecidablePred P] [DecidablePred fun τ ↦ P (τ * ρ)] :
+    #{τ : Equiv.Perm (Fin n) | P (τ * ρ)} = #{τ : Equiv.Perm (Fin n) | P τ} :=
+  Finset.card_equiv (Equiv.mulRight ρ) fun τ ↦ by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Equiv.coe_mulRight]
 
 -- Below the threshold, a point arrives first among the points from it up to the threshold in
 -- `n! / (k - x)` orders.
@@ -418,7 +304,8 @@ private theorem card_first_below {k : ℕ} (hk : k ≤ n) (x : Fin n) (hx : (x :
   set ρ := revBelow k hk
   set i₀ : Fin n := ⟨k - 1 - x, by omega⟩
   have hρ : ∀ j : Fin n, (j : ℕ) < k → (ρ j : ℕ) = k - 1 - j := fun j hj ↦ by
-    simp [ρ, revBelow, revBelowFun, hj]
+    change (revBelowFun k hk j : ℕ) = _
+    simp [revBelowFun, hj]
   have hρi : ρ i₀ = x := Fin.ext (by rw [hρ i₀ (by simp [i₀]; omega)]; simp [i₀]; omega)
   have hE : ∀ τ : Equiv.Perm (Fin n), (∀ y : Fin n, x < y → (y : ℕ) < k → τ x < τ y) ↔
       ∀ j : Fin n, j < i₀ → (τ * ρ) i₀ < (τ * ρ) j := by
@@ -427,24 +314,13 @@ private theorem card_first_below {k : ℕ} (hk : k ≤ n) (x : Fin n) (hx : (x :
     constructor
     · intro h j hj
       have hj' : (j : ℕ) < k := by simp [Fin.lt_def, i₀] at hj; omega
-      apply h
-      · rw [Fin.lt_def, hρ j hj']; simp [Fin.lt_def, i₀] at hj; omega
-      · rw [hρ j hj']; omega
+      apply h <;> grind
     · intro h y hxy hyk
-      have hj : ((ρ y : Fin n) : ℕ) < k := by rw [hρ y hyk]; omega
-      have hyy : ρ (ρ y) = y := Fin.ext (by rw [hρ _ hj, hρ y hyk]; omega)
-      have := h (ρ y) (by rw [Fin.lt_def, hρ y hyk]; simp [i₀]; rw [Fin.lt_def] at hxy; omega)
-      rwa [hyy] at this
-  have hcount : (#{τ : Equiv.Perm (Fin n) | ∀ y : Fin n, x < y → (y : ℕ) < k → τ x < τ y} : ℝ) =
-      #{τ : Equiv.Perm (Fin n) | ∀ j : Fin n, j < i₀ → τ i₀ < τ j} := by
-    rw [Finset.filter_congr fun τ _ ↦ hE τ]
-    have := Finset.card_equiv (Equiv.mulRight ρ)
-      (s := univ.filter fun τ : Equiv.Perm (Fin n) ↦ ∀ j : Fin n, j < i₀ → (τ * ρ) i₀ < (τ * ρ) j)
-      (t := univ.filter fun τ : Equiv.Perm (Fin n) ↦ ∀ j : Fin n, j < i₀ → τ i₀ < τ j)
-      (fun τ ↦ by simp only [Finset.mem_filter, Finset.mem_univ, true_and, Equiv.coe_mulRight])
-    exact_mod_cast this
+      have hyy : ρ (ρ y) = y := revBelowFun_invol k hk y
+      simpa only [hyy] using h (ρ y) (by grind)
   have hi₀ : (i₀ : ℕ) + 1 = k - x := by simp only [i₀]; omega
-  rw [hcount, card_prefix_first, ← hi₀]
+  rw [Finset.filter_congr fun τ _ ↦ hE τ,
+    card_filter_mul_right ρ fun τ ↦ ∀ j : Fin n, j < i₀ → τ i₀ < τ j, card_prefix_first, ← hi₀]
   push_cast
   ring
 
@@ -462,31 +338,9 @@ private theorem card_first_above {k : ℕ} (hk : k ≤ n) (x : Fin n) (hx : k �
         (τ * ρ) (Fin.rev x) < (τ * ρ) y := by
     intro τ
     simp only [Equiv.Perm.mul_apply, hρ, Fin.revPerm_apply, Fin.rev_rev]
-    constructor
-    · intro h' y hxy hyk
-      apply h'
-      · rw [Fin.val_rev]; omega
-      · rw [Fin.lt_def, Fin.val_rev]; rw [Fin.lt_def, Fin.val_rev] at hxy; omega
-    · intro h' y hky hyx
-      have h1 : Fin.rev x < Fin.rev y := by
-        rw [Fin.lt_def, Fin.val_rev, Fin.val_rev]
-        rw [Fin.lt_def] at hyx
-        omega
-      have h2 : ((Fin.rev y : Fin n) : ℕ) < n - k := by rw [Fin.val_rev]; omega
-      have := h' (Fin.rev y) h1 h2
-      rwa [Fin.rev_rev] at this
-  have hcount : (#{τ : Equiv.Perm (Fin n) | ∀ y : Fin n, k ≤ (y : ℕ) → y < x → τ x < τ y} : ℝ) =
-      #{τ : Equiv.Perm (Fin n) | ∀ y : Fin n, Fin.rev x < y → (y : ℕ) < n - k →
-        τ (Fin.rev x) < τ y} := by
-    rw [Finset.filter_congr fun τ _ ↦ hE τ]
-    have := Finset.card_equiv (Equiv.mulRight ρ)
-      (s := univ.filter fun τ : Equiv.Perm (Fin n) ↦ ∀ y : Fin n, Fin.rev x < y →
-        (y : ℕ) < n - k → (τ * ρ) (Fin.rev x) < (τ * ρ) y)
-      (t := univ.filter fun τ : Equiv.Perm (Fin n) ↦ ∀ y : Fin n, Fin.rev x < y →
-        (y : ℕ) < n - k → τ (Fin.rev x) < τ y)
-      (fun τ ↦ by simp only [Finset.mem_filter, Finset.mem_univ, true_and, Equiv.coe_mulRight])
-    exact_mod_cast this
-  rw [hcount, h]
+    grind
+  rw [Finset.filter_congr fun τ _ ↦ hE τ, card_filter_mul_right ρ fun τ ↦
+    ∀ y : Fin n, Fin.rev x < y → (y : ℕ) < n - k → τ (Fin.rev x) < τ y, h]
   congr 2
   rw [Fin.val_rev]
   omega
@@ -566,11 +420,7 @@ theorem sum_calQueries {k : ℕ} (hk : k ≤ n) :
       congr 3
       omega
     · rw [sum_Ico_eq_sum_range]
-      refine sum_congr rfl fun j _ ↦ ?_
-      have hc : ¬ k + j < k := by omega
-      simp only [hc, ↓reduceIte]
-      congr 3
-      omega
+      simp_all
   refine ⟨hval, fun hn ↦ ?_⟩
   rw [hval]
   have hlog : ∀ m : ℕ, m ≤ n → (harmonic m : ℝ) ≤ 1 + Real.log n := by
@@ -642,11 +492,7 @@ private theorem eval_eq_of_agree (T : LabelTree n) (f g : Fin n → Bool)
   induction T with
   | done out => rfl
   | ask i t₀ t₁ ih₀ ih₁ =>
-    have hi : g i = f i := h i (by simp [asked_ask])
-    simp only [eval_ask, hi]
-    split_ifs with hf
-    · exact ih₁ fun j hj ↦ h j (by simp [asked_ask, hf, hj])
-    · exact ih₀ fun j hj ↦ h j (by simp [asked_ask, hf, hj])
+    grind [asked_ask, eval_ask]
 
 -- A tree that outputs every target of a class, with at most `d` labels each, has at most
 -- `2 ^ d` targets in the class.
@@ -667,30 +513,11 @@ private theorem card_le_two_pow (T : LabelTree n) :
       simp only [cost_ask] at this
       exact ⟨d - 1, by omega⟩
     have h₀ := ih₀ (C.filter fun f ↦ f i = false) d
-      (fun f hf ↦ by
-        rw [mem_filter] at hf
-        have := hC f hf.1
-        simpa [eval_ask, hf.2] using this)
-      (fun f hf ↦ by
-        rw [mem_filter] at hf
-        have := hd f hf.1
-        simp only [cost_ask, hf.2] at this
-        simp at this
-        omega)
+      (by grind [eval_ask]) (by grind [cost_ask])
     have h₁ := ih₁ (C.filter fun f ↦ f i = true) d
-      (fun f hf ↦ by
-        rw [mem_filter] at hf
-        have := hC f hf.1
-        simpa [eval_ask, hf.2] using this)
-      (fun f hf ↦ by
-        rw [mem_filter] at hf
-        have := hd f hf.1
-        simp only [cost_ask, hf.2, ↓reduceIte] at this
-        omega)
+      (by grind [eval_ask]) (by grind [cost_ask])
     have hsplit := card_filter_add_card_filter_not (s := C) (fun f ↦ f i = true)
-    simp only [Bool.not_eq_true] at hsplit
-    rw [pow_succ]
-    omega
+    grind
 
 end LabelTree
 
