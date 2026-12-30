@@ -9,41 +9,40 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.UndirectedPathGraphHamiltonianCircuitDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
 public import CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitClawFreeMemNP
 public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
-import MathlibExt.Combinatorics.SimpleGraph.HamiltonianCycle
 
 /-!
 # HAMILTONIAN CIRCUIT IN UNDIRECTED PATH GRAPHS belongs to NP
 
-A certificate for an instance `(n, E)` is a tuple `(c, m, R, Q, V)`. The check `check` asks that
+A certificate for an instance `(n, E)` is a triple `(R, Q, V)`. The check `check` asks that
 
-* `3 ≤ n`, and the GRAPH COLORING check `GraphColoring.Verification.ok` accepts the instance
-  `(n, E, n)` with `c`. Every graph on `n` vertices is `n`-colorable, so this says that the edge
-  list is simple, which is the parent's well-formedness except for `0 < n`;
-* there are `m` node records `(w, d, p)` of a host tree, with strictly increasing nodes `w` below
-  `m`, so each node `0, …, m - 1` has one; the record `(w, d, p)` of each node `w ≠ 0` names a
-  parent `p` whose own record has a depth below `d`. Joining each node `w ≠ 0` to its parent gives
-  a tree (`isTree_of_parent`);
-* there are `n` path records `(v, L)`, with strictly increasing vertices `v` below `n`: `L` lists
-  distinct nodes below `m`, each joined in the tree to the next, so they are the nodes of a path;
-  and two distinct vertices are adjacent exactly when their lists share a node;
-* the circuit `V` has `n` entries, every vertex is among them, and each entry is joined to the
-  next and the last to the first.
+* `3 ≤ n`, and the edge list is simple: its entries are distinct, each joins two distinct numbers
+  below `n`, and none is the reversal of another. This is the parent's well-formedness except for
+  `0 < n`;
+* `R` consists of `m ≥ 1` node records `(w, d, p)` of a host tree, with strictly increasing nodes
+  `w` below `m`, so each node `0, …, m - 1` has one; the record `(w, d, p)` of each node `w ≠ 0`
+  names a parent `p` whose own record has a depth below `d`. Joining each node `w ≠ 0` to its
+  parent gives a tree (`isTree_of_parent`);
+* `Q` consists of `n` path records `(v, L)`, with strictly increasing vertices `v` below `n`: `L`
+  lists distinct nodes below `m`, each joined in the tree to the next, so they are the nodes of a
+  path; and two distinct vertices are adjacent exactly when their lists share a node;
+* the circuit `V` lists `n` distinct vertices below `n`, and each entry is joined to the next and
+  the last to the first.
 
 The definition `DominatingSetUndirectedPathGraphs.IsUndirectedPathGraph` allows host trees of any
 size, so the certificate needs a small one: by `exists_small_host`, an undirected path graph on
@@ -56,13 +55,17 @@ at most `2 |E|` vertices, since every vertex lies on an edge of the circuit, so 
 count does not make the certificate long.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed feasible instance,
-  and a well-formed feasible instance has a passing certificate of at most `2000 (|x| + 1)³`
-  bits on an encoding `x`.
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`; `verify_of_decode` relates it to
-  `check`.
+  and a well-formed feasible instance has a passing certificate whose length is at most a cubic
+  polynomial in the number of edges.
+* `polyRaw_check`: the check is a raw polynomial-time map
+  (`Cslib.Complexity.PolynomialEncoding.PolyRaw`) of the instance and the certificate.
 * `undirectedPathGraphHamiltonianCircuit_mem_NP`: HAMILTONIAN CIRCUIT IN UNDIRECTED PATH GRAPHS
-  belongs to NP.
+  belongs to NP, by `Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw`.
+
+The tests `recOkRaw` and `pathOkRaw` compute `recOk` and `pathOk`, and `rowRaw` computes `cellOk`
+against every path record, all on raw bit strings with the polynomial-time loops over frames of
+`Cslib.Complexity.PolynomialEncoding.FrameLoop`. The proof here does not use them; they serve other
+proofs about undirected path graphs.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.UndirectedPathGraphHamiltonianCircuit
@@ -71,6 +74,8 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open HamiltonianCycleUndirected (Graph HamiltonianCycleUndirectedInstance
   HamiltonianCycleUndirectedFeasible)
 open MaximumLeafSpanningTree (ascending ascending_iff mem_of_pairwise)
+open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
+open PolyRaw (length_encode_list_le length_encode_prod)
 open HamiltonianCircuitClawFree (Bits Edges adjacent adjacent_eq linked linked_iff polyAdjacent
   vertices_le)
 
@@ -516,9 +521,9 @@ public abbrev NRec := ℕ × ℕ × ℕ
 -- A path record `(v, L)`: the vertex `v` and the host-tree nodes `L` of its path, in order.
 public abbrev PRec := ℕ × List ℕ
 
-/-- A certificate `(c, m, R, Q, V)`: a GRAPH COLORING certificate `c`, the number `m` of host-tree
-nodes, the node records `R`, the path records `Q` and the circuit `V`. -/
-private abbrev Certificate := Edges × ℕ × List NRec × List PRec × List ℕ
+/-- A certificate `(R, Q, V)`: the node records `R` of a host tree, the path records `Q` and the
+circuit `V`. -/
+private abbrev Certificate := List NRec × List PRec × List ℕ
 
 -- The record `ρ` is that of the root `0`, or some record of `R` is that of its parent and has
 -- smaller depth.
@@ -545,21 +550,15 @@ private abbrev Certificate := Edges × ℕ × List NRec × List PRec × List ℕ
 @[expose] public def cellOk (es : Edges) (P Q : PRec) : Bool :=
   decide (P.1 = Q.1) || (linked es P.1 Q.1 == meets P.2 Q.2)
 
-/-- The circuit `V`: each entry is joined to the next, and the last to the first. -/
-private def cyc (es : Edges) (vs : List ℕ) : Bool :=
-  decide (vs.length = (vs.tail ++ [vs.headD 0]).length) &&
+/-- The check of a certificate `(R, Q, V)` against an instance `(n, E)`. -/
+private def check (n : ℕ) (es : Edges) (R : List NRec) (Ps : List PRec) (vs : List ℕ) : Bool :=
+  decide (2 < n) && decide (es.Nodup ∧
+      ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ es) &&
+    ascending (·.1) R (R.length, 0, 0) && R.all (recOk R) &&
+    decide (Ps.length = n) && ascending (·.1) Ps (n, []) && Ps.all (pathOk R.length R) &&
+    Ps.all (fun P => Ps.all (cellOk es P)) &&
+    decide (vs.length = n) && decide vs.Nodup && vs.all (fun a => decide (a < n)) &&
     (vs.zip (vs.tail ++ [vs.headD 0])).all fun q => linked es q.1 q.2
-
-/-- The check of a certificate against an instance `(n, E)`. -/
-private def check (i : HamiltonianCycleUndirectedInstance) (c : Certificate) : Bool :=
-  GraphColoring.Verification.ok i.1 i.1 i.2 c.1 && decide (2 < i.1) &&
-    decide (c.2.2.1.length = c.2.1) && ascending (·.1) c.2.2.1 (c.2.1, 0, 0) &&
-    c.2.2.1.all (recOk c.2.2.1) &&
-    decide (c.2.2.2.1.length = i.1) && ascending (·.1) c.2.2.2.1 (i.1, []) &&
-    c.2.2.2.1.all (pathOk c.2.1 c.2.2.1) &&
-    c.2.2.2.1.all (fun P => c.2.2.2.1.all (cellOk i.2 P)) &&
-    decide (c.2.2.2.2.length = i.1) && c.2.2.2.1.all (fun P => c.2.2.2.2.contains P.1) &&
-    cyc i.2 c.2.2.2.2
 
 -- Records with strictly increasing keys below `k`, `k` of them, have every key below `k` and are
 -- determined by their keys.
@@ -576,25 +575,6 @@ public theorem keys_of_ascending {β : Type} {l : List (ℕ × β)} {s : ℕ × 
     exact ⟨ρ, hρ, rfl⟩
   · exact List.inj_on_of_nodup_map (hp.imp ne_of_lt) hρ hσ he
 
-/-- A list of numbers below `m`, read in `Fin m`. -/
-private def toFin (m : ℕ) (L : List ℕ) (h : ∀ a ∈ L, a < m) : List (Fin m) := L.pmap Fin.mk h
-
-private theorem map_val_toFin {m : ℕ} {L : List ℕ} (h : ∀ a ∈ L, a < m) :
-    (toFin m L h).map Fin.val = L := by
-  simp [toFin, List.map_pmap]
-
-private theorem mem_toFin {m : ℕ} {L : List ℕ} (h : ∀ a ∈ L, a < m) (w : Fin m) :
-    w ∈ toFin m L h ↔ w.val ∈ L := by
-  have he := map_val_toFin h
-  constructor
-  · intro hw
-    rw [← he]
-    exact List.mem_map_of_mem hw
-  · intro hw
-    rw [← he, List.mem_map] at hw
-    obtain ⟨w', hw', hww⟩ := hw
-    exact Fin.ext hww ▸ hw'
-
 -- A chain whose last step may go to a sentinel `s` gives a chain of the list.
 public theorem isChain_of_zip {R : ℕ → ℕ → Prop} {L : List ℕ} {s : ℕ} (hne : L ≠ [])
     (h : ∀ q ∈ L.zip (L.tail ++ [s]), R q.1 q.2) : L.IsChain R := by
@@ -604,21 +584,35 @@ public theorem isChain_of_zip {R : ℕ → ℕ → Prop} {L : List ℕ} {s : ℕ
     exact ⟨by simp, fun {x y} hq => h (x, y) hq⟩
   exact this.left_of_append
 
+/-- Let `L` be a nonempty list of distinct numbers below `m`, each related by `R` to the next, and
+let `R`-related numbers below `m` be adjacent in the graph `G` on `Fin m`. Then `L` lists the
+vertices of a path of `G` from its first entry to its last. -/
+private theorem exists_isPath {m : ℕ} {G : SimpleGraph (Fin m)} {R : ℕ → ℕ → Prop} {L : List ℕ}
+    (hne : L ≠ []) (hlt : ∀ a ∈ L, a < m) (hnd : L.Nodup) (hL : L.IsChain R)
+    (hR : ∀ a b (ha : a < m) (hb : b < m), R a b → G.Adj ⟨a, ha⟩ ⟨b, hb⟩) :
+    ∃ p : G.Walk ⟨L.head hne, hlt _ (L.head_mem hne)⟩ ⟨L.getLast hne, hlt _ (L.getLast_mem hne)⟩,
+      p.IsPath ∧ p.support.map Fin.val = L := by
+  refine ⟨(SimpleGraph.Walk.ofSupport (L.pmap Fin.mk hlt) (by simpa using hne)
+    (List.isChain_pmap_of_isChain hR hL hlt)).copy (List.head_pmap ..) (List.getLast_pmap ..),
+    ?_, ?_⟩
+  · rw [SimpleGraph.Walk.isPath_copy, SimpleGraph.Walk.isPath_def,
+      SimpleGraph.Walk.support_ofSupport]
+    exact hnd.pmap fun _ _ _ _ h => Fin.mk.inj h
+  · simp [SimpleGraph.Walk.support_ofSupport, List.map_pmap]
+
 /-- **Soundness.** A passing certificate gives a well-formed instance with a Hamiltonian
 circuit. -/
-private theorem check_sound {n : ℕ} {es : Edges} {c : Certificate} (h : check (n, es) c = true) :
+private theorem check_sound {n : ℕ} {es : Edges} {R : List NRec} {Ps : List PRec} {vs : List ℕ}
+    (h : check n es R Ps vs = true) :
     WellFormed (n, es) ∧ HamiltonianCycleUndirectedFeasible (n, es) := by
   classical
-  obtain ⟨gc, m, R, Ps, vs⟩ := c
-  simp only [check, cyc, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hgc, hn⟩, hRlen⟩, hRasc⟩, hRok⟩, hPlen⟩, hPasc⟩, hPok⟩, hcell⟩, hvlen⟩,
-    hvmem⟩, -, hcyc⟩ := h
-  have hwf := (GraphColoring.Verification.sound hgc).1
-  obtain ⟨hRkey, hRuniq, hRne, hRlt⟩ := keys_of_ascending hRasc hRlen
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hn, hwf⟩, hRasc⟩, hRok⟩, hPlen⟩, hPasc⟩, hPok⟩, hcell⟩, hvlen⟩, hvnd⟩, hvlt⟩,
+    hcyc⟩ := h
+  obtain ⟨hRkey, hRuniq, hRne, hRlt⟩ := keys_of_ascending hRasc rfl
   obtain ⟨hPkey, -, -, -⟩ := keys_of_ascending hPasc hPlen
-  have hm : 0 < m := by
-    rw [← hRlen]
-    exact List.length_pos_of_ne_nil hRne
+  set m := R.length
+  have hm : 0 < m := List.length_pos_of_ne_nil hRne
   choose! ρ hρR hρkey using hRkey
   have hparent : ∀ j < m, j ≠ 0 → (ρ j).2.2 < m ∧ (ρ (ρ j).2.2).2.1 < (ρ j).2.1 := by
     intro j hj hj0
@@ -653,86 +647,42 @@ private theorem check_sound {n : ℕ} {es : Edges} {c : Certificate} (h : check 
     have := hdep a har
     rw [hpa, ← hab] at this
     exact lt_irrefl _ this
-  have hadj : ∀ (a b : ℕ) (ha : a < m) (hb : b < m), treeAdj R a b = true →
+  have hadj : ∀ (a b : ℕ) (ha : a < m) (hb : b < m), b = m ∨ treeAdj R a b = true →
       T.Adj ⟨a, ha⟩ ⟨b, hb⟩ := by
     intro a b ha hb h
-    simp only [treeAdj, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+    simp only [hb.ne, false_or, treeAdj, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
       Bool.or_eq_true] at h
     obtain ⟨σ, hσ, hσ0, (⟨hσa, hσb⟩ | ⟨hσb, hσa⟩)⟩ := h
     · exact hadj₁ ⟨a, ha⟩ ⟨b, hb⟩ σ hσ hσ0 hσa hσb
     · exact (hadj₁ ⟨b, hb⟩ ⟨a, ha⟩ σ hσ hσ0 hσb hσa).symm
   choose! Q hQP hQkey using hPkey
-  have hpath : ∀ v : Fin n, ∃ h : ∀ a ∈ (Q v).2, a < m, toFin m _ h ≠ [] ∧
-      (toFin m _ h).IsChain T.Adj ∧ (toFin m _ h).Nodup := by
-    intro v
-    have hok := hPok (Q v) (hQP v v.2)
-    simp only [pathOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
-      Bool.or_eq_true] at hok
-    obtain ⟨⟨hnd, hlt⟩, hlen, hch⟩ := hok
-    have hne : (Q v).2 ≠ [] := by
-      intro h
-      rw [h] at hlen
-      simp at hlen
-    refine ⟨hlt, by simp [toFin, hne], ?_, hnd.pmap fun a b _ _ h => Fin.mk.inj h⟩
-    refine List.isChain_pmap_of_isChain (R := fun a b => b = m ∨ treeAdj R a b = true)
-      (fun a b ha hb hab => hadj a b ha hb (hab.resolve_left (ne_of_lt hb))) ?_ hlt
-    exact isChain_of_zip hne fun q hq => hch q hq
-  choose hlt hLne hLchain hLnd using hpath
-  let L : Fin n → List (Fin m) := fun v => toFin m _ (hlt v)
-  have hn0 : 0 < n := by omega
-  refine ⟨⟨⟨hn0, hwf⟩, m, T, hT, fun v => (L v).toFinset, fun v => ⟨_, _,
-    SimpleGraph.Walk.ofSupport (L v) (hLne v) (hLchain v), ?_, ?_⟩, fun u v huv => ?_⟩,
-    (by omega : 3 ≤ n), ?_⟩
-  · rw [SimpleGraph.Walk.isPath_def, SimpleGraph.Walk.support_ofSupport]
-    exact hLnd v
-  · rw [SimpleGraph.Walk.support_ofSupport]
+  simp only [pathOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true] at hPok
+  refine ⟨⟨⟨by omega, hwf⟩, m, T, hT, fun v => {w | w.val ∈ (Q v).2}, fun v => ?_,
+    fun u v huv => ?_⟩, hn, ?_⟩
+  · obtain ⟨⟨hnd, hlt⟩, hlen, hch⟩ := hPok (Q v) (hQP v v.2)
+    have hne : (Q v).2 ≠ [] := fun h => by simp [h] at hlen
+    obtain ⟨p, hp, hs⟩ := exists_isPath hne hlt hnd (isChain_of_zip hne hch) hadj
+    exact ⟨_, _, p, hp, by ext w; simp [← hs, Fin.val_inj]⟩
   · have hc := hcell (Q u) (hQP u u.2) (Q v) (hQP v v.2)
     simp only [cellOk, Bool.or_eq_true, decide_eq_true_eq, beq_iff_eq, hQkey u u.2,
       hQkey v v.2] at hc
     rw [← linked_iff, hc.resolve_left (fun h => huv (Fin.ext h))]
-    simp only [meets, List.any_eq_true, List.contains_iff_mem, Finset.Nonempty,
-      Finset.mem_inter, List.mem_toFinset, L, mem_toFin]
-    constructor
-    · rintro ⟨a, hau, hav⟩
-      exact ⟨⟨a, hlt u a hau⟩, hau, hav⟩
-    · rintro ⟨w, hwu, hwv⟩
-      exact ⟨w.val, hwu, hwv⟩
-  · -- the circuit
-    have hall : ∀ j < n, j ∈ vs := fun j hj => by
-      have := hvmem (Q j) (hQP j hj)
-      rw [List.contains_iff_mem, hQkey j hj] at this
-      exact this
-    have hperm : (List.range n).Perm vs :=
-      (List.subperm_of_subset List.nodup_range fun j hj =>
-        hall j (List.mem_range.1 hj)).perm_of_length_le (by simp [hvlen])
-    have hvlt : ∀ a ∈ vs, a < n := fun a ha => List.mem_range.1 (hperm.mem_iff.2 ha)
-    have hvnd : vs.Nodup := hperm.nodup_iff.1 List.nodup_range
-    have hvne : vs ≠ [] := List.ne_nil_of_length_pos (by omega)
-    obtain ⟨a, rest, hvs⟩ := List.exists_cons_of_ne_nil hvne
-    subst hvs
-    have hcl : (a :: rest ++ [a]).IsChain fun x y => linked es x y = true := by
+    simp only [meets, List.any_eq_true, List.contains_iff_mem, Finset.Nonempty, Finset.mem_inter,
+      Finset.mem_filter_univ]
+    exact ⟨fun ⟨a, hu, hv⟩ => ⟨⟨a, (hPok _ (hQP u u.2)).1.2 a hu⟩, hu, hv⟩,
+      fun ⟨w, hw⟩ => ⟨w.val, hw⟩⟩
+  · obtain ⟨a, l, rfl⟩ := List.exists_cons_of_ne_nil (l := vs) (by rintro rfl; simp at hvlen; omega)
+    have hcl : (a :: l ++ [a]).IsChain fun x y => linked es x y = true := by
       rw [List.isChain_cons_append_singleton_iff_forall₂, List.forall₂_iff_zip]
       exact ⟨by simp, fun {x y} hq => hcyc (x, y) (by simpa using hq)⟩
-    have hlt' : ∀ x ∈ a :: rest ++ [a], x < n := fun x hx => by
-      rcases List.mem_append.1 hx with hx | hx
-      · exact hvlt x hx
-      · rw [List.mem_singleton.1 hx]
-        exact hvlt a (by simp)
-    let l := toFin n _ hlt'
-    have hlmap : l.map Fin.val = a :: rest ++ [a] := map_val_toFin hlt'
-    have hlne : l ≠ [] := by simp [l, toFin]
-    refine SimpleGraph.IsHamiltonian.of_cyclic_list _ l hlne ?_ ?_ ?_ ?_ ?_
-    · simp [l, toFin]
-    · refine List.isChain_pmap_of_isChain (R := fun x y => linked es x y = true)
-        (fun x y hx hy hxy => (linked_iff (a := ⟨x, hx⟩) (b := ⟨y, hy⟩)).1 hxy) hcl hlt'
-    · rw [← List.nodup_map_iff Fin.val_injective, List.map_tail, hlmap]
-      simpa using (List.perm_append_singleton a rest).nodup_iff.2 hvnd
-    · intro w
-      rw [← List.mem_map_of_injective Fin.val_injective, List.map_tail, hlmap]
-      simpa using (List.perm_append_singleton a rest).mem_iff.2 (hall w w.2)
-    · rw [← List.length_map Fin.val, hlmap]
-      simp only [List.length_append, List.length_cons] at hvlen ⊢
-      omega
+    obtain ⟨p, hp, hs⟩ := exists_isPath (G := Graph (n, es)) (List.cons_ne_nil a l) hvlt hvnd
+      hcl.left_of_append fun x y hx hy => (linked_iff (a := ⟨x, hx⟩) (b := ⟨y, hy⟩)).1
+    have hlen : p.length + 1 = n := by
+      rw [← p.length_support, ← List.length_map Fin.val, hs, hvlen]
+    refine (SimpleGraph.Walk.isHamiltonian_iff_isPath_and_length_eq.2
+      ⟨hp, by rw [Fintype.card_fin]; omega⟩).isHamiltonian_of_adj ?_ (by omega)
+    exact (linked_iff.1 (hcl.rel_getLast_head_of_append (List.cons_ne_nil a l)
+      (List.cons_ne_nil a []))).symm
 
 -- A chain of a list followed by a sentinel `s` gives the test on consecutive pairs.
 public theorem zip_of_isChain {R : ℕ → ℕ → Prop} {L : List ℕ} {s : ℕ} (hne : L ≠ [])
@@ -755,21 +705,25 @@ public theorem length_encode_nrec_le (ρ : NRec) {M : ℕ} (h₁ : ρ.1 < M) (h�
   have := hs _ h₃
   omega
 
-/-- **Completeness.** A well-formed feasible instance passes a certificate of at most
-`2000 (|x| + 1)³` bits on an encoding `x`. -/
-private theorem check_complete {x : List Bool} {n : ℕ} {es : Edges}
-    (hx : bitDecode x = some ((n, es) : HamiltonianCycleUndirectedInstance))
-    (hw : WellFormed (n, es)) (hf : HamiltonianCycleUndirectedFeasible (n, es)) :
-    ∃ c : Certificate, check (n, es) c = true ∧
-      (bitEncode c).length ≤ 2000 * (x.length + 1) ^ 3 := by
+/-- A list of records with the keys `0, …, k - 1` in order, where `k > 0` is the key of `s`, ascends
+towards `s`. -/
+private theorem ascending_range {β : Type} {l : List (ℕ × β)} {s : ℕ × β} (hs : 0 < s.1)
+    (h : l.map (·.1) = List.range s.1) : ascending (·.1) l s = true :=
+  ascending_iff.2 ⟨by rintro rfl; simp at h; omega, h ▸ List.pairwise_lt_range,
+    fun _ ha => List.mem_range.1 (h ▸ List.mem_map_of_mem ha)⟩
+
+/-- **Completeness.** For every `M` that is at least eight times the number of edges, a well-formed
+feasible instance passes a certificate whose length is at most the stated cubic polynomial in
+`M`. -/
+private theorem check_complete {n M : ℕ} {es : Edges} (hw : WellFormed (n, es))
+    (hf : HamiltonianCycleUndirectedFeasible (n, es)) (hM : 8 * es.length ≤ M) :
+    ∃ c : Certificate, check n es c.1 c.2.1 c.2.2 = true ∧ (bitEncode c).length ≤
+      2 * (M * (2 * (5 * M + 2) + 1)) + 1 +
+        (2 * (M * (2 * (2 * M + 1 + M * (2 * M + 1)) + 1)) + 1 + M * (2 * M + 1)) := by
   classical
   obtain ⟨hn3, hg⟩ := hf
   change 3 ≤ n at hn3
   obtain ⟨⟨hn0, hgc⟩, hupg⟩ := hw
-  have hcol : GraphColoring.GraphColoringFeasible (n, es, n) := by
-    simpa [GraphColoring.GraphColoringFeasible, GraphColoring.Graph] using
-      (Cslib.Complexity.Karp.edgeGraph n es).colorable_of_fintype
-  obtain ⟨gc, hgcok, hgclen, hgcb⟩ := GraphColoring.Verification.complete (K := n) hgc hcol
   obtain ⟨m, hm4, T₀, hT₀, P, hp, hG⟩ := exists_small_host (by omega) hupg
   choose a b p hpath hsupp using hp
   have : Nonempty (Fin m) := hT₀.connected.nonempty
@@ -777,18 +731,12 @@ private theorem check_complete {x : List Bool} {n : ℕ} {es : Edges}
   let r : Fin m := ⟨0, hm⟩
   have hex : ∀ w : Fin m, w ≠ r → ∃ q, T₀.Adj w q ∧ T₀.dist r q + 1 = T₀.dist r w :=
     fun w hw => SimpleGraph.exists_parent hT₀.connected hw
-  let par : Fin m → Fin m := fun w => if hw : w = r then r else Classical.choose (hex w hw)
-  have hpar : ∀ w, w ≠ r → T₀.Adj w (par w) ∧ T₀.dist r (par w) + 1 = T₀.dist r w := by
-    intro w hw
-    simp only [par, hw, ↓reduceDIte]
-    exact Classical.choose_spec (hex w hw)
-  let dep : Fin m → ℕ := fun w => T₀.dist r w
-  have hdep : ∀ w, w ≠ r → dep (par w) < dep w := fun w hw => by
+  choose! par hpar using hex
+  have hdep : ∀ w, w ≠ r → T₀.dist r (par w) < T₀.dist r w := fun w hw => by
     have := (hpar w hw).2
-    simp only [dep]
     omega
   let Trec := SimpleGraph.fromRel fun a b => a ≠ r ∧ par a = b
-  have hTrec : Trec.IsTree := isTree_of_parent r par dep hdep
+  have hTrec : Trec.IsTree := isTree_of_parent r par (T₀.dist r) hdep
   have hle : Trec ≤ T₀ := by
     intro u v huv
     rw [SimpleGraph.fromRel_adj] at huv
@@ -797,7 +745,7 @@ private theorem check_complete {x : List Bool} {n : ℕ} {es : Edges}
     · exact (hpar v hv).1.symm
   have hge : T₀ ≤ Trec := (SimpleGraph.isTree_iff_minimal_connected.1 hT₀).2 hTrec.connected hle
   -- The certificate.
-  let R : List NRec := (List.finRange m).map fun w : Fin m => (w.val, dep w, (par w).val)
+  let R : List NRec := (List.finRange m).map fun w : Fin m => (w.val, T₀.dist r w, (par w).val)
   let L : Fin n → List ℕ := fun v => (p v).support.map Fin.val
   let Ps : List PRec := (List.finRange n).map fun v : Fin n => (v.val, L v)
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 (by omega)
@@ -805,14 +753,10 @@ private theorem check_complete {x : List Bool} {n : ℕ} {es : Edges}
     SimpleGraph.isHamiltonian_iff_exists_adj_and_isHamiltonian.1 hg
   let vs : List ℕ := q.support.map Fin.val
   have hvslen : vs.length = n := by simp [vs, hq.length_support]
-  refine ⟨(gc, m, R, Ps, vs), ?_, ?_⟩
-  · have hRkeys : R.map (·.1) = List.range m := by
-      simp only [R, List.map_map, Function.comp_def]
-      exact List.map_coe_finRange_eq_range
-    have hPkeys : Ps.map (·.1) = List.range n := by
-      simp only [Ps, List.map_map, Function.comp_def]
-      exact List.map_coe_finRange_eq_range
-    have hmemR : ∀ w : Fin m, (w.val, dep w, (par w).val) ∈ R := fun w =>
+  have hvslt : ∀ a ∈ vs, a < n := by simp [vs]
+  have hRlen : R.length = m := by simp [R]
+  refine ⟨(R, Ps, vs), ?_, ?_⟩
+  · have hmemR : ∀ w : Fin m, (w.val, T₀.dist r w, (par w).val) ∈ R := fun w =>
       List.mem_map.2 ⟨w, List.mem_finRange w, rfl⟩
     have htree : ∀ u v : Fin m, T₀.Adj u v → treeAdj R u v = true := by
       intro u v huv
@@ -822,36 +766,23 @@ private theorem check_complete {x : List Bool} {n : ℕ} {es : Edges}
       rcases h.2 with ⟨hu, rfl⟩ | ⟨hv, rfl⟩
       · exact ⟨_, hmemR u, fun h => hu (Fin.ext h), Or.inl ⟨rfl, rfl⟩⟩
       · exact ⟨_, hmemR v, fun h => hv (Fin.ext h), Or.inr ⟨rfl, rfl⟩⟩
-    simp only [check, cyc, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-    refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hgcok, by omega⟩, by simp [R]⟩, ?_⟩, ?_⟩, by simp [Ps]⟩, ?_⟩, ?_⟩, ?_⟩,
-      hvslen⟩, ?_⟩, ?_, ?_⟩
-    · refine ascending_iff.2 ⟨by simp [R, hm.ne'], ?_, ?_⟩
-      · rw [hRkeys]
-        exact List.pairwise_lt_range
-      · intro ρ hρ
-        obtain ⟨w, -, rfl⟩ := List.mem_map.1 hρ
-        exact w.2
+    simp only [check, hRlen, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
+    refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hn3, hgc⟩, ascending_range hm ?_⟩, ?_⟩, by simp [Ps]⟩,
+      ascending_range hn0 ?_⟩, ?_⟩, ?_⟩, hvslen⟩,
+      hq.isPath.support_nodup.map Fin.val_injective⟩, hvslt⟩, ?_⟩
+    · simp [R, Function.comp_def]
     · intro ρ hρ
       obtain ⟨w, -, rfl⟩ := List.mem_map.1 hρ
       simp only [recOk, Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true, Bool.and_eq_true]
       by_cases hw : w = r
       · exact Or.inl (by rw [hw])
       · exact Or.inr ⟨_, hmemR (par w), rfl, hdep w hw⟩
-    · refine ascending_iff.2 ⟨by simp [Ps]; omega, ?_, ?_⟩
-      · rw [hPkeys]
-        exact List.pairwise_lt_range
-      · intro P hP
-        obtain ⟨v, -, rfl⟩ := List.mem_map.1 hP
-        exact v.2
+    · simp [Ps, Function.comp_def]
     · intro P hP
       obtain ⟨v, -, rfl⟩ := List.mem_map.1 hP
       have hLne : L v ≠ [] := by simp [L]
       simp only [pathOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true]
-      refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-      · exact (hpath v).support_nodup.map Fin.val_injective
-      · intro a ha
-        obtain ⟨w, -, rfl⟩ := List.mem_map.1 ha
-        exact w.2
+      refine ⟨⟨(hpath v).support_nodup.map Fin.val_injective, by simp [L]⟩, ?_, ?_⟩
       · have := List.length_pos_of_ne_nil hLne
         simp only [List.length_append, List.length_tail, List.length_singleton]
         omega
@@ -868,117 +799,65 @@ private theorem check_complete {x : List Bool} {n : ℕ} {es : Edges}
       · exact Or.inl (by rw [huv])
       refine Or.inr (Bool.eq_iff_iff.2 ?_)
       rw [linked_iff, hG u v huv]
-      simp only [meets, List.any_eq_true, List.contains_iff_mem, L, List.mem_map,
-        Finset.Nonempty, Finset.mem_inter, ← hsupp, List.mem_toFinset]
-      constructor
-      · rintro ⟨w, hwu, hwv⟩
-        exact ⟨_, ⟨w, hwu, rfl⟩, ⟨w, hwv, rfl⟩⟩
-      · rintro ⟨_, ⟨w, hwu, rfl⟩, ⟨w', hwv, he⟩⟩
-        exact ⟨w, hwu, Fin.ext he ▸ hwv⟩
-    · intro P hP
-      obtain ⟨v, -, rfl⟩ := List.mem_map.1 hP
-      rw [List.contains_iff_mem]
-      exact List.mem_map.2 ⟨v, hq.mem_support v, rfl⟩
-    · have : 0 < vs.length := by omega
-      simp only [List.length_append, List.length_tail, List.length_singleton]
-      omega
-    · have hne : vs ≠ [] := by simp [vs]
-      have hhead : vs.headD 0 = u₀ := by
-        change (q.support.map Fin.val).headD 0 = u₀
-        rw [← q.cons_tail_support]
-        rfl
-      have hvlast : vs.getLast? = some w₀.val := by
-        simp only [vs, List.getLast?_map, List.getLast?_eq_some_getLast q.support_ne_nil,
-          q.getLast_support, Option.map_some]
-      rw [hhead]
-      refine zip_of_isChain (R := fun a b => linked es a b = true) hne ?_
-      refine List.isChain_append.2 ⟨?_, .singleton _, fun x hx y hy => ?_⟩
-      · rw [List.isChain_map]
-        exact q.isChain_adj_support.imp fun u w huw => (linked_iff (a := u) (b := w)).2 huw
-      · rw [hvlast, Option.mem_def, Option.some.injEq] at hx
-        simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hy
-        subst hx
-        subst hy
-        exact (linked_iff (a := w₀) (b := u₀)).2 hadj₀.symm
+      simp [meets, L, Finset.Nonempty, ← hsupp, Fin.val_inj]
+    · have hclosed : vs ++ [vs.headD 0] = (q.concat hadj₀.symm).support.map Fin.val := by
+        simp [vs, List.headD_eq_head?_getD, List.head?_eq_some_head,
+          SimpleGraph.Walk.support_concat]
+      refine zip_of_isChain (R := fun a b => linked es a b = true) (by simp [vs]) ?_
+      rw [hclosed, List.isChain_map]
+      exact (q.concat hadj₀.symm).isChain_adj_support.imp fun _ _ => linked_iff.2
   · -- The size of the certificate.
-    have hes : es.length ≤ x.length :=
-      Cslib.Complexity.PolynomialEncoding.decoded_snd_list_length_le hx
-    have hnN : n ≤ 2 * x.length := (vertices_le hn3 hg).trans (by omega)
-    have hm8 : m ≤ 8 * x.length := by
-      have : m ≤ 4 * n := hm4
-      omega
-    have hsz : ∀ a k : ℕ, a < k → a.size ≤ k := fun a k ha =>
-      Nat.size_le.2 (ha.trans Nat.lt_two_pow_self)
-    have hdist : ∀ w : Fin m, dep w < m := fun w => by
+    have hn2 : n ≤ 2 * es.length := vertices_le hn3 hg
+    have hnM : n ≤ M := by omega
+    have hmM : m ≤ M := (show m ≤ 4 * n from hm4).trans (by omega)
+    have hdist : ∀ w : Fin m, T₀.dist r w < M := fun w => by
       obtain ⟨q', hq', hlen⟩ := hT₀.connected.exists_path_of_dist r w
       have := hq'.length_lt
-      simp only [dep]
-      rw [← hlen]
-      simpa using this
-    have h₁ := GraphColoring.Verification.witness_length_le gc (2 * es.length) hgcb
-    have h₂ : (bitEncode m).length ≤ m := by
-      rw [BinaryNatEncoding.length_bitEncode]
-      exact Nat.size_le.2 Nat.lt_two_pow_self
-    have h₃ : (bitEncode R).length ≤ R.length * (2 * (5 * m + 2) + 1) := by
-      refine MaximumLeafSpanningTree.length_encode_list_le R fun ρ hρ => ?_
+      rw [Fintype.card_fin, hlen] at this
+      exact this.trans_le hmM
+    rw [length_encode_prod, length_encode_prod]
+    have h₁ : (bitEncode R).length ≤ M * (2 * (5 * M + 2) + 1) := by
+      refine (length_encode_list_le R _ fun ρ hρ => ?_).trans
+        (Nat.mul_le_mul_right _ (hRlen.trans_le hmM))
       obtain ⟨w, -, rfl⟩ := List.mem_map.1 hρ
-      exact length_encode_nrec_le _ w.2 (hdist w) (par w).2
-    have h₄ : (bitEncode Ps).length ≤ Ps.length * (2 * (2 * n + 1 + m * (2 * m + 1)) + 1) := by
-      refine MaximumLeafSpanningTree.length_encode_list_le Ps fun P hP => ?_
+      exact length_encode_nrec_le _ (w.2.trans_le hmM) (hdist w) ((par w).2.trans_le hmM)
+    have h₂ : (bitEncode Ps).length ≤ M * (2 * (2 * M + 1 + M * (2 * M + 1)) + 1) := by
+      refine (length_encode_list_le Ps _ fun P hP => ?_).trans
+        (Nat.mul_le_mul_right _ (by simpa [Ps] using hnM))
       obtain ⟨v, -, rfl⟩ := List.mem_map.1 hP
-      have hL := Cslib.Complexity.PolynomialEncoding.bounded_nat_list_encode_length_le (L v) m
-        (by
-          have := ((hpath v).support_nodup).length_le_card
-          simpa [L] using this)
-        (fun a ha => by
-          obtain ⟨w, -, rfl⟩ := List.mem_map.1 ha
-          exact w.2)
-      change (delimit (bitEncode v.val) ++ bitEncode (L v)).length ≤ _
-      rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-      have := hsz v.val n v.2
+      have hL := bounded_nat_list_encode_length_le (L v) M
+        (by simpa [L] using (hpath v).support_nodup.length_le_card.trans (by simpa using hmM))
+        (by simpa [L] using fun (w : Fin m) _ => w.2.trans_le hmM)
+      have := Nat.size_le.2 ((v.2.trans_le hnM).trans Nat.lt_two_pow_self)
+      simp only [length_encode_prod, BinaryNatEncoding.length_bitEncode]
       omega
-    have h₅ := Cslib.Complexity.PolynomialEncoding.bounded_nat_list_encode_length_le vs n
-      hvslen.le (fun a ha => by
-        obtain ⟨w, -, rfl⟩ := List.mem_map.1 ha
-        exact w.2)
-    have hRl : R.length = m := by simp [R]
-    have hPl : Ps.length = n := by simp [Ps]
-    rw [hRl] at h₃
-    rw [hPl] at h₄
-    rw [hgclen] at h₁
-    change (delimit (bitEncode gc) ++ (delimit (bitEncode m) ++ (delimit (bitEncode R) ++
-      (delimit (bitEncode Ps) ++ bitEncode vs)))).length ≤ _
-    simp only [List.length_append, length_delimit]
-    set N := x.length
-    have e₁ : (bitEncode gc).length ≤ 12 * (N * N) + 3 * N :=
-      calc (bitEncode gc).length ≤ es.length * (6 * (2 * es.length) + 3) := h₁
-        _ ≤ N * (6 * (2 * N) + 3) := Nat.mul_le_mul hes (by omega)
-        _ = 12 * (N * N) + 3 * N := by ring
-    have e₃ : (bitEncode R).length ≤ 640 * (N * N) + 40 * N :=
-      calc (bitEncode R).length ≤ m * (2 * (5 * m + 2) + 1) := h₃
-        _ ≤ (8 * N) * (2 * (5 * (8 * N) + 2) + 1) := Nat.mul_le_mul hm8 (by omega)
-        _ = 640 * (N * N) + 40 * N := by ring
-    have e₄' : m * (2 * m + 1) ≤ (8 * N) * (2 * (8 * N) + 1) := Nat.mul_le_mul hm8 (by omega)
-    have e₄ : (bitEncode Ps).length ≤ 512 * (N * N * N) + 48 * (N * N) + 6 * N :=
-      calc (bitEncode Ps).length ≤ n * (2 * (2 * n + 1 + m * (2 * m + 1)) + 1) := h₄
-        _ ≤ (2 * N) * (2 * (2 * (2 * N) + 1 + (8 * N) * (2 * (8 * N) + 1)) + 1) :=
-          Nat.mul_le_mul hnN (by omega)
-        _ = 512 * (N * N * N) + 48 * (N * N) + 6 * N := by ring
-    have e₅ : (bitEncode vs).length ≤ 8 * (N * N) + 2 * N :=
-      calc (bitEncode vs).length ≤ n * (2 * n + 1) := h₅
-        _ ≤ (2 * N) * (2 * (2 * N) + 1) := Nat.mul_le_mul hnN (by omega)
-        _ = 8 * (N * N) + 2 * N := by ring
-    have hcube : 2000 * (N + 1) ^ 3 = 2000 * (N * N * N) + 6000 * (N * N) + 6000 * N + 2000 := by
-      ring
-    rw [hcube]
-    have := h₂.trans hm8
-    linarith
+    have h₃ := bounded_nat_list_encode_length_le vs M (hvslen.trans_le hnM)
+      fun a ha => (hvslt a ha).trans_le hnM
+    dsimp only
+    omega
 
+/-! ### The check is polynomial-time -/
 
-/-! ### The check on raw bit strings -/
+/-- `linked es a b` tests that `a ≠ b` and that `(a, b)` or `(b, a)` is in the edge list `es`. -/
+private theorem linked_eq (es : Edges) (a b : ℕ) : linked es a b =
+    (!decide (a = b) && (decide ((a, b) ∈ es) || decide ((b, a) ∈ es))) := by
+  have h := linked_iff (n := max a b + 1) (es := es) (a := ⟨a, by omega⟩) (b := ⟨b, by omega⟩)
+  change _ ↔ _ ≠ _ ∧ ((a, b) ∈ es ∨ (b, a) ∈ es) at h
+  rw [Bool.eq_iff_iff, h]
+  simp
 
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MaximumLeafSpanningTree (gcInst gcCheck_eq decode_shift keyLtRaw)
+attribute [local fun_prop] PolyRaw.tail PolyRaw.zip in
+/-- The check is a raw polynomial-time map of the instance and the certificate. -/
+private theorem polyRaw_check : PolyRaw fun z : HamiltonianCycleUndirectedInstance × Certificate =>
+    check z.1.1 z.1.2 z.2.1 z.2.2.1 z.2.2.2 := by
+  unfold check ascending recOk pathOk treeAdj cellOk meets
+  simp only [linked_eq, ← List.dedup_eq_self, List.contains_eq_mem, _root_.beq_eq_decide,
+    Bool.decide_and, List.decide_forall_mem, decide_not, ne_eq]
+  fun_prop
+
+/-! ### The tests on raw bit strings -/
+
+open MaximumLeafSpanningTree (decode_shift keyLtRaw)
 open ClosureCertificatesRaw (natMemRaw natMemRaw_eq polyNatMemRaw)
 open BanksWinner (nodupRaw nodupRaw_nat polyNodupRaw)
 
@@ -1029,33 +908,7 @@ private def cellRaw (c Q : Bits) : Bool :=
 -- `cellOk` against every raw path record, read on `delimit (delimit E ++ Ps) ++ P`.
 public def rowRaw (c P : Bits) : Bool := allF cellRaw (delimit (firstFrame c) ++ P) (afterFrame c)
 
-/-- The vertex of a raw path record occurs in the raw circuit `V`, read on `delimit V ++ P`. -/
-private def memRaw (V P : Bits) : Bool := natMemRaw V (firstFrame P)
-
-/-- The check on the raw fields `N`, `E` of an instance and `C`, `M`, `R`, `P`, `V` of a
-certificate. -/
-private def fields (N E C M R P V : Bits) : Bool :=
-  GraphColoring.Verification.gcCheck (gcInst N E) C &&
-    decide (decodeNat (bitEncode (2 : ℕ)) < decodeNat N) &&
-    frameCountEq M R && all2 keyLtRaw [] R (afterFrame R ++ delimit (delimit M ++ [false])) &&
-    allF recOkRaw R R &&
-    frameCountEq N P && all2 keyLtRaw [] P (afterFrame P ++ delimit (delimit N)) &&
-    allF pathOkRaw (delimit M ++ R) P &&
-    allF rowRaw (delimit E ++ P) P &&
-    frameCountEq N V && allF memRaw V P &&
-    all2 adjacent E V (afterFrame V ++ delimit (frameAt [] V))
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes on the raw
-fields `N`, `E` of the instance and `C`, `M`, `R`, `P`, `V` of the certificate. -/
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := HamiltonianCycleUndirectedInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome &&
-    fields (firstFrame q.1) (afterFrame q.1) (firstFrame q.2) (firstFrame (afterFrame q.2))
-      (firstFrame (afterFrame (afterFrame q.2)))
-      (firstFrame (afterFrame (afterFrame (afterFrame q.2))))
-      (afterFrame (afterFrame (afterFrame (afterFrame q.2))))
-
-/-! ### The raw check reads the decoded instance -/
+/-! ### The raw tests read the decoded values -/
 
 private theorem isEmpty_eq {p : Bits} {a : ℕ} (h : bitDecode (α := ℕ) p = some a) :
     p.isEmpty = decide (a = 0) := by
@@ -1123,28 +976,6 @@ public theorem rowRaw_eq {Ew Pw Qw : Bits} {es : Edges} {Ps : List PRec} {P : PR
     adjacent_eq hE (Option.some.inj h₁) (Option.some.inj g₁), meetsRaw_eq h₂ g₂,
     Option.some.inj h₁, Option.some.inj g₁, cellOk]
 
-/-- The raw test of the circuit computes `cyc`, the empty circuit included. -/
-private theorem tourRaw_eq {Ew Vw : Bits} {es : Edges} {vs : List ℕ}
-    (hE : bitDecode Ew = some es) (hV : bitDecode Vw = some vs) :
-    all2 adjacent Ew Vw (afterFrame Vw ++ delimit (frameAt [] Vw)) = cyc es vs := by
-  cases vs with
-  | nil =>
-    obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hV
-    have hbs : bs = [] := by
-      cases List.mapM_eq_some_iff_forall₂.mp hm
-      rfl
-    subst hbs
-    have hV₀ : Vw = [] := by simpa using Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb
-    subst hV₀
-    rfl
-  | cons a rest =>
-    have hf : bitDecode (α := ℕ) (frameAt [] Vw) = some a :=
-      frameAt_decode hV (j := []) (by change 0 < _; simp)
-    rw [all2_decode hV (decode_shift hV hf) (Q := fun x y => linked es x y)]
-    · rfl
-    · intro x y u v hx hy
-      exact adjacent_eq hE (Option.some.inj hx) (Option.some.inj hy)
-
 public theorem decode_nrecSentinel (M : Bits) :
     bitDecode (α := NRec) (delimit M ++ [false]) = some (decodeNat M, 0, 0) := by
   rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
@@ -1156,34 +987,9 @@ public theorem decode_precSentinel (N : Bits) :
     show delimit N = delimit N ++ [] by simp, undelimit_delimit]
   rfl
 
-/-- On a decoded instance and certificate the verifier computes `check`. -/
-private theorem verify_of_decode {x w : Bits} {n : ℕ} {es : Edges} {c : Certificate}
-    (hx : bitDecode x = some ((n, es) : HamiltonianCycleUndirectedInstance))
-    (hw : bitDecode w = some c) : verify (x, w) = check (n, es) c := by
-  obtain ⟨gc, m, R, Ps, vs⟩ := c
-  obtain ⟨hN, hE⟩ := decode_pair_fields hx
-  obtain ⟨hC, hw₁⟩ := decode_pair_fields hw
-  obtain ⟨hM, hw₂⟩ := decode_pair_fields hw₁
-  obtain ⟨hR, hw₃⟩ := decode_pair_fields hw₂
-  obtain ⟨hP, hV⟩ := decode_pair_fields hw₃
-  have htwo : decodeNat (bitEncode (2 : ℕ)) = 2 := rfl
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and]
-  rw [fields, gcCheck_eq hN hE hC, frameCountEq_decode hR,
-    ascRaw_eq hR (decode_nrecSentinel _),
-    allF_decode hR (Q := recOk R) (fun ρw ρ hρ => recOkRaw_eq hR hρ), frameCountEq_decode hP,
-    ascRaw_eq hP (decode_precSentinel _),
-    allF_decode hP (Q := pathOk m R) (fun Pw P hPw => pathOkRaw_eq hM hR hPw),
-    allF_decode hP (Q := fun P => Ps.all (cellOk es P)) (fun Pw P hPw => rowRaw_eq hE hP hPw),
-    frameCountEq_decode hV,
-    allF_decode hP (Q := fun P => vs.contains P.1) (fun Pw P hPw => by
-      rw [memRaw, natMemRaw_eq hV, Option.some.inj (decode_pair_fields hPw).1]),
-    tourRaw_eq hE hV, Option.some.inj hN, Option.some.inj hM, htwo]
-  rfl
+/-! ### The raw tests are polynomial-time -/
 
-/-! ### The verifier is polynomial-time -/
-
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit polyPair)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 public theorem polyRecOk : IsPolyTime fun s => recOkRaw (firstFrame s) (afterFrame s) := by
@@ -1230,90 +1036,31 @@ public theorem polyRow : IsPolyTime fun s => rowRaw (firstFrame s) (afterFrame s
         (polyAnyF hMem (hA.comp hA) ((hF.comp hA).comp hA)))
   exact polyAllF hCell (polyPack (hF.comp hF) hA) (hF.comp hA)
 
-/-- The check on raw fields is polynomial-time. -/
-private theorem polyFields {N E C M R P V : Bits → Bits} (hN : IsPolyTime N)
-    (hE : IsPolyTime E) (hC : IsPolyTime C) (hM : IsPolyTime M) (hR : IsPolyTime R)
-    (hP : IsPolyTime P) (hV : IsPolyTime V) :
-    IsPolyTime fun s => fields (N s) (E s) (C s) (M s) (R s) (P s) (V s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hKey : IsPolyTime fun s => keyLtRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyNatLt ((hA.comp hF).comp hF) ((hA.comp hA).comp hF)
-  have g₁ := (polyPair (polyAppend (polyAppend (hN.comp polyDelimit) (hE.comp polyDelimit)) hN)
-    hC).comp GraphColoring.Verification.isPolyTime_gcCheck
-  have g₂ := polyNatLt (polyConst (bitEncode (2 : ℕ))) hN
-  have g₃ := polyFrameCountEq hM hR
-  have g₄ := polyAll2 hKey (polyConst []) hR
-    (polyAppend (hR.comp hA) ((polyPack hM (polyConst [false])).comp polyDelimit))
-  have g₅ := polyAllF polyRecOk hR hR
-  have g₆ := polyFrameCountEq hN hP
-  have g₇ := polyAll2 hKey (polyConst []) hP
-    (polyAppend (hP.comp hA) ((hN.comp polyDelimit).comp polyDelimit))
-  have g₈ := polyAllF polyPathOk (polyPack hM hR) hP
-  have g₉ := polyAllF polyRow (polyPack hE hP) hP
-  have g₁₀ := polyFrameCountEq hN hV
-  have hMem : IsPolyTime fun s => memRaw (firstFrame s) (afterFrame s) :=
-    polyNatMemRaw hF (hA.comp hF)
-  have g₁₁ := polyAllF hMem hV hP
-  have g₁₂ := polyAll2 (polyAdjacent hF (hA.comp hF) (hA.comp hA)) hE hV
-    (polyAppend (hV.comp hA) ((polyFrameAt (polyConst []) hV).comp polyDelimit))
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (combine Bool.and (combine Bool.and (combine Bool.and g₁ g₂) g₃) g₄) g₅) g₆) g₇) g₈) g₉)
-        g₁₀) g₁₁) g₁₂
-
-/-- The verifier is polynomial-time. -/
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hX := hF.comp hu
-  have hW := hA.comp hu
-  have hpair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hinst : PolyDecodable HamiltonianCycleUndirectedInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_list hpair)
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list hpair) (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat hpair))
-        (polyDecodable_prod
-          (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-            (polyDecodable_list polyDecodable_nat)))
-          (polyDecodable_list polyDecodable_nat))))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW))
-    (polyFields (hX.comp hF) (hX.comp hA) (hW.comp hF) ((hW.comp hA).comp hF)
-      (((hW.comp hA).comp hA).comp hF) ((((hW.comp hA).comp hA).comp hA).comp hF)
-      ((((hW.comp hA).comp hA).comp hA).comp hA))
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+/-! ### Membership in NP -/
 
 /-- **HAMILTONIAN CIRCUIT IN UNDIRECTED PATH GRAPHS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem undirectedPathGraphHamiltonianCircuit_mem_NP :
     undirectedPathGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 2000 * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x with
-  | none => simp [undirectedPathGraphHamiltonianCircuitDec, hx, verify]
-  | some i =>
-    obtain ⟨n, es⟩ := i
-    simp only [undirectedPathGraphHamiltonianCircuitDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hlen⟩ := check_complete hx hw hf
-      refine ⟨bitEncode c, ?_, ?_⟩
-      · simpa using hlen
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact hc
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  let M : Polynomial ℕ := 8 * Polynomial.X
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
+    (polyCanonical_prod hn (polyCanonical_list (polyCanonical_prod hn hn)))
+    (polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn dn)))
+    (polyCanonical_prod (polyCanonical_list (polyCanonical_prod hn (polyCanonical_prod hn hn)))
+      (polyCanonical_prod (polyCanonical_list (polyCanonical_prod hn (polyCanonical_list hn)))
+        (polyCanonical_list hn)))
+    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dn)))
+      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn (polyDecodable_list dn)))
+        (polyDecodable_list dn)))
+    (fun x => ?_) polyRaw_check (fun _ _ => check_sound)
+    (2 * (M * (2 * (5 * M + 2) + 1)) + 1 +
+      (2 * (M * (2 * (2 * M + 1 + M * (2 * M + 1)) + 1)) + 1 + M * (2 * M + 1))) fun i h => ?_
+  · cases h : bitDecode (α := HamiltonianCycleUndirectedInstance) x <;>
+      simp [undirectedPathGraphHamiltonianCircuitDec, h]
+  · have hl := (PolyRaw.length_le_encode_list i.2).trans (PolyRaw.length_encode_snd_le i)
+    simpa [M] using check_complete h.1 h.2 (Nat.mul_le_mul_left 8 hl)
 
 end MetaMathlibExt.Complexity.NPComplete.UndirectedPathGraphHamiltonianCircuit
