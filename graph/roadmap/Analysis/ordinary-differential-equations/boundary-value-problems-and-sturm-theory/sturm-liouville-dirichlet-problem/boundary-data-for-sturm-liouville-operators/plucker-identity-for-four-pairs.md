@@ -15,7 +15,11 @@ $$
 
 ## Proof depends on
 
-None.
+- [A relation among three pairs and their signed minors](three-pairs-and-their-signed-minors.md)
+
+## Expansion
+
+Apply the relation to columns $2,3,4$ in that order. Multiply its second coordinate by $u_1$ and subtract $v_1$ times its first coordinate. Check the middle coefficient $D_{42}$ rather than $D_{24}$. No minor needs to be invertible.
 
 ## Sources
 

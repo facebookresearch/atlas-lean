@@ -17,6 +17,7 @@ The pages here define the Sturm–Liouville expression with locally integrable c
 - [Prescribing maximal-domain data at a regular endpoint](prescribing-data-at-a-regular-endpoint.md)
 - [Wronskian at a regular Sturm–Liouville endpoint](wronskian-at-a-regular-endpoint.md)
 - [A regular endpoint is limit circle](regular-endpoints-are-limit-circle.md)
+- [A relation among three pairs and their signed minors](three-pairs-and-their-signed-minors.md)
 - [Plücker identity for four pairs of boundary data](plucker-identity-for-four-pairs.md)
 - [Plücker relation for interior and left endpoint Wronskians](plucker-relation-for-interior-and-left-endpoint-wronskians.md)
 - [One Wronskian test and the boundary pairing](boundary-condition-from-one-wronskian-test.md)
