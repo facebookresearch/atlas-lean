@@ -237,95 +237,6 @@ lemma apply_eq_label_of_linkExitTime_eq (N0 : ℝ≥0) (A D : ℝ≥0 → ℝ≥
       exact absurd hle_i (not_le_of_gt hie)
     exact le_antisymm hge hle
 
-private theorem coe_nnreal_sInf {S : Set ℝ≥0} (hne : S.Nonempty) :
-    ((sInf S : ℝ≥0) : ℝ≥0∞) = sInf ((fun x : ℝ≥0 => (x : ℝ≥0∞)) '' S) := by
-  apply le_antisymm
-  · apply le_sInf
-    rintro y ⟨x, hx, rfl⟩
-    rw [ENNReal.coe_le_coe]
-    exact csInf_le ⟨0, fun _ _ => zero_le⟩ hx
-  · apply le_of_not_gt
-    intro hlt
-    obtain ⟨z, haz, hzt⟩ := exists_between hlt
-    have hz_top : z ≠ ⊤ := by
-      rintro rfl
-      exact not_top_lt hzt
-    obtain ⟨r, rfl⟩ := WithTop.ne_top_iff_exists.mp hz_top
-    have har : sInf S < r := ENNReal.coe_lt_coe.mp haz
-    have hrlb : ∀ x ∈ S, r ≤ x := by
-      intro x hx
-      by_contra hle
-      push Not at hle
-      have hmem : (↑x : ℝ≥0∞) ∈ (fun x : ℝ≥0 => (↑x : ℝ≥0∞)) '' S := ⟨x, hx, rfl⟩
-      have hle2 : sInf ((fun x : ℝ≥0 => (↑x : ℝ≥0∞)) '' S) ≤ ↑x := sInf_le hmem
-      have hlt2 : (↑x : ℝ≥0∞) < ↑r := ENNReal.coe_lt_coe.mpr hle
-      exact lt_irrefl _ (lt_of_le_of_lt hle2 (lt_trans hlt2 hzt))
-    have hra : r ≤ sInf S := le_csInf hne hrlb
-    exact absurd hra (not_le_of_gt har)
-
-private theorem delay_eq_coe_sInf (R D : ℝ≥0 → ℝ≥0) (t : ℝ≥0)
-    (hne : {τ : ℝ≥0 | R t ≤ D (t + τ)}.Nonempty) :
-    Cslib.Algorithms.Networking.NetworkCalculus.delay R D t =
-      ((sInf {τ : ℝ≥0 | R t ≤ D (t + τ)} : ℝ≥0) : ℝ≥0∞) := by
-  unfold Cslib.Algorithms.Networking.NetworkCalculus.delay
-  have hrange : Set.range (fun u : Subtype (fun τ => R t ≤ D (t + τ)) => (↑u.val : ℝ≥0∞)) =
-      (fun x : ℝ≥0 => (↑x : ℝ≥0∞)) '' {τ : ℝ≥0 | R t ≤ D (t + τ)} := by
-    ext y
-    simp only [Set.mem_range, Set.mem_image, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨u, rfl⟩
-      exact ⟨u.val, u.property, rfl⟩
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, hx⟩, rfl⟩
-  have h1 : (⨅ u : Subtype (fun τ => R t ≤ D (t + τ)), (↑u.val : ℝ≥0∞)) =
-      sInf (Set.range (fun u : Subtype (fun τ => R t ≤ D (t + τ)) => (↑u.val : ℝ≥0∞))) := rfl
-  rw [h1, hrange]
-  exact (coe_nnreal_sInf hne).symm
-
-private theorem shift_sInf_eq (t : ℝ≥0) (c : ℝ≥0) (D : ℝ≥0 → ℝ≥0)
-    (hne : {j : ℝ≥0 | t ≤ j ∧ c ≤ D j}.Nonempty) :
-    t + sInf {τ : ℝ≥0 | c ≤ D (t + τ)} = sInf {j : ℝ≥0 | t ≤ j ∧ c ≤ D j} := by
-  have himg : {j : ℝ≥0 | t ≤ j ∧ c ≤ D j} = (fun τ => t + τ) '' {τ : ℝ≥0 | c ≤ D (t + τ)} := by
-    ext j
-    simp only [Set.mem_ofPred_eq, Set.mem_image]
-    constructor
-    · rintro ⟨htj, hDj⟩
-      refine ⟨j - t, ?_, add_tsub_cancel_of_le htj⟩
-      rwa [add_tsub_cancel_of_le htj]
-    · rintro ⟨τ, hτ, rfl⟩
-      exact ⟨le_add_right le_rfl, hτ⟩
-  have hneS : {τ : ℝ≥0 | c ≤ D (t + τ)}.Nonempty := by
-    obtain ⟨j, htj, hDj⟩ := hne
-    refine ⟨j - t, ?_⟩
-    show c ≤ D (t + (j - t))
-    rwa [add_tsub_cancel_of_le htj]
-  rw [himg]
-  apply le_antisymm
-  · apply le_csInf (hneS.image _)
-    rintro x ⟨τ, hτ, rfl⟩
-    exact add_le_add_right (csInf_le ⟨0, fun _ _ => zero_le⟩ hτ) t
-  · apply le_of_not_gt
-    intro hlt
-    obtain ⟨r, htr, hrs⟩ := exists_between hlt
-    have htz : t ≤ r := le_trans (le_add_right le_rfl) htr.le
-    have hbdd : BddBelow ((fun τ => t + τ) '' {τ : ℝ≥0 | c ≤ D (t + τ)}) := by
-      refine ⟨t, fun x hx => ?_⟩
-      obtain ⟨τ, _, rfl⟩ := hx
-      exact le_add_right le_rfl
-    have hmem : ∀ τ ∈ {τ : ℝ≥0 | c ≤ D (t + τ)}, r - t ≤ τ := by
-      intro τ hτ
-      by_contra hle
-      push Not at hle
-      have h1 : t + τ < r := by
-        calc t + τ < t + (r - t) := add_lt_add_right hle t
-          _ = r := add_tsub_cancel_of_le htz
-      have h2 : r < t + τ := lt_of_lt_of_le hrs (csInf_le hbdd ⟨τ, hτ, rfl⟩)
-      exact lt_irrefl _ (lt_trans h2 h1)
-    have hle3 : r - t ≤ sInf {τ : ℝ≥0 | c ≤ D (t + τ)} := le_csInf hneS hmem
-    have hle4 : t + (r - t) ≤ t + sInf {τ : ℝ≥0 | c ≤ D (t + τ)} := add_le_add_right hle3 t
-    rw [add_tsub_cancel_of_le htz] at hle4
-    exact absurd hle4 (not_le_of_gt htr)
-
 /-! ## C. Network-calculus delay -/
 
 /-- **Physical-to-canonical bridge.** The exit time of the vehicle that enters at `t` equals
@@ -340,15 +251,22 @@ theorem linkExitTime_eq_add_delay (N0 : ℝ≥0) (A D : ℝ≥0 → ℝ≥0) (t 
         Cslib.Algorithms.Networking.NetworkCalculus.delay (fun s => N0 + A s) D t := by
   by_cases hH : ∃ j, t ≤ j ∧ N0 + A t ≤ D j
   · have hHne : {j : ℝ≥0 | t ≤ j ∧ N0 + A t ≤ D j}.Nonempty := hH
-    have hSeq := shift_sInf_eq t (N0 + A t) D hHne
     have hneS : {τ : ℝ≥0 | (fun s => N0 + A s) t ≤ D (t + τ)}.Nonempty := by
       obtain ⟨j, htj, hDj⟩ := hHne
       refine ⟨j - t, ?_⟩
       show N0 + A t ≤ D (t + (j - t))
       rwa [add_tsub_cancel_of_le htj]
+    have hSeq : t + sInf {τ : ℝ≥0 | N0 + A t ≤ D (t + τ)} =
+        sInf {j : ℝ≥0 | t ≤ j ∧ N0 + A t ≤ D j} := by
+      refine (Monotone.map_csInf_of_continuousAt (f := (t + ·)) (by fun_prop)
+        (monotone_const.add monotone_id) hneS).trans (congrArg sInf ?_)
+      refine (Set.image_preimage_eq_inter_range (f := (t + ·))
+        (t := {j | N0 + A t ≤ D j})).trans ?_
+      ext j
+      simp [le_iff_exists_add, and_comm, eq_comm]
     have hdelay : Cslib.Algorithms.Networking.NetworkCalculus.delay (fun s => N0 + A s) D t =
         ((sInf {τ : ℝ≥0 | N0 + A t ≤ D (t + τ)} : ℝ≥0) : ℝ≥0∞) :=
-      delay_eq_coe_sInf (fun s => N0 + A s) D t hneS
+      ((WithTop.coe_sInf' hneS (OrderBot.bddBelow _)).trans sInf_image').symm
     rw [hdelay, ← ENNReal.coe_add, hSeq]
     exact linkExitTime_eq_coe_sInf hH
   · have htop : linkExitTime N0 A D t = ⊤ := by
