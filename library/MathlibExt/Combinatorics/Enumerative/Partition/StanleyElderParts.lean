@@ -41,55 +41,6 @@ open scoped PowerSeries.WithPiTopology
 namespace MetaMathlibExt
 
 open Finset in
-/-- **Stanley's theorem.** For every natural number $n$, the total number of parts equal to $1$,
-counted with multiplicity, over all partitions of $n$ equals the sum, over all partitions
-$\lambda$ of $n$, of the number of distinct parts of $\lambda$.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Theorem 1 (Stanley's theorem). -/
-public theorem sum_count_one_eq_sum_card_toFinset (n : ℕ) :
-    ∑ p : Nat.Partition n, p.parts.count 1 = ∑ p : Nat.Partition n, p.parts.toFinset.card := by
-  have ones (p : Nat.Partition n) :
-      ((Icc 1 n).filter (· ≤ p.parts.count 1)).card = p.parts.count 1 := by
-    have hcard : p.parts.card ≤ n := by
-      simpa [p.parts_sum] using
-        (Multiset.card_nsmul_le_sum (a := (1 : ℕ)) fun _ hi => p.parts_pos hi)
-    have hcount := (Multiset.count_le_card 1 p.parts).trans hcard
-    have h : (Icc 1 n).filter (· ≤ p.parts.count 1) = Icc 1 (p.parts.count 1) := by
-      ext m
-      simp only [mem_filter, mem_Icc]
-      exact ⟨fun hm => ⟨hm.1.1, hm.2⟩, fun hm => ⟨⟨hm.1, hm.2.trans hcount⟩, hm.2⟩⟩
-    rw [h, Nat.card_Icc, Nat.add_sub_cancel]
-  have distinctParts (p : Nat.Partition n) :
-      (Icc 1 n).filter (· ∈ p.parts) = p.parts.toFinset := by
-    ext m
-    simp only [mem_filter, mem_Icc, Multiset.mem_toFinset]
-    exact ⟨And.right, fun hm => ⟨⟨p.parts_pos hm, p.le_of_mem_parts hm⟩, hm⟩⟩
-  have countBySize (P : Nat.Partition n → ℕ → Prop) [DecidableRel P] :
-      (∑ p : Nat.Partition n, ((Icc 1 n).filter (P p)).card) =
-        ∑ m ∈ Icc 1 n, Fintype.card {p : Nat.Partition n // P p m} := by
-    simp only [Fintype.card_subtype, card_eq_sum_ones, sum_filter]
-    exact sum_comm
-  calc
-    _ = ∑ p : Nat.Partition n, ((Icc 1 n).filter (· ≤ p.parts.count 1)).card := by
-      simp only [ones]
-    _ = ∑ m ∈ Icc 1 n, Fintype.card {p : Nat.Partition n // m ≤ p.parts.count 1} :=
-      countBySize _
-    _ = ∑ m ∈ Icc 1 n, Fintype.card {p : Nat.Partition n // m ∈ p.parts} := by
-      refine sum_congr rfl fun m hm => ?_
-      obtain ⟨hm₁, hmn⟩ := mem_Icc.mp hm
-      -- Remove `m` ones on the left and one part of size `m` on the right.
-      calc
-        _ = Fintype.card (Nat.Partition (n - m)) := by
-          simpa only [mul_one] using
-            (Nat.Partition.card_count_ge (v := 1) (k := m) (by decide)
-              (by simpa only [mul_one] using hmn))
-        _ = _ := (Fintype.card_congr (Nat.Partition.partitionWithPartEquiv hm₁ hmn)).symm
-    _ = ∑ p : Nat.Partition n, ((Icc 1 n).filter (· ∈ p.parts)).card :=
-      (countBySize _).symm
-    _ = _ := by simp only [distinctParts]
-
-open Finset in
 /-- **Elder's theorem.** Let $n$ and $k$ be natural numbers with $k \ge 1$. The total number of
 times the part $k$ occurs, counted with multiplicity, over all partitions of $n$ equals the sum,
 over all partitions $\lambda$ of $n$, of the number of distinct parts of $\lambda$ that occur at
@@ -149,6 +100,19 @@ public theorem sum_count_eq_sum_card_parts_count_ge (n k : ℕ) (hk : 1 ≤ k) :
     _ = ∑ p : Nat.Partition n, ((Icc 1 n).filter (fun m => k ≤ p.parts.count m)).card :=
       (countBySize _).symm
     _ = _ := by simp only [countSizes]
+
+open Finset in
+/-- **Stanley's theorem.** For every natural number $n$, the total number of parts equal to $1$,
+counted with multiplicity, over all partitions of $n$ equals the sum, over all partitions
+$\lambda$ of $n$, of the number of distinct parts of $\lambda$.
+
+Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
+INTEGERS 25 (2025), Article A94, Theorem 1 (Stanley's theorem). -/
+public theorem sum_count_one_eq_sum_card_toFinset (n : ℕ) :
+    ∑ p : Nat.Partition n, p.parts.count 1 = ∑ p : Nat.Partition n, p.parts.toFinset.card := by
+  rw [sum_count_eq_sum_card_parts_count_ge n 1 le_rfl]
+  refine sum_congr rfl fun p _ => congrArg Finset.card (filter_eq_self.mpr ?_)
+  exact fun i hi => Multiset.one_le_count_iff_mem.mpr (Multiset.mem_toFinset.mp hi)
 
 @[expose] public section
 
