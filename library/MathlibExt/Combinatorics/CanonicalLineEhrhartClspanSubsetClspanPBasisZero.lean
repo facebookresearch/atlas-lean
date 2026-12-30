@@ -41,120 +41,12 @@ private theorem model_phase_lt (d : ℕ) (hd : 0 < d) (t T : ℝ)
   apply Real.arctan_strictMono
   exact div_lt_div_of_pos_left (by positivity) hT ht
 
-private theorem one_sub_pow_coeff (m j : ℕ) :
-    PowerSeries.coeff j ((1 - PowerSeries.X : PowerSeries ℂ) ^ m) =
-      (-1 : ℂ) ^ j * (m.choose j : ℂ) := by
-  have hp : (1 - X : Polynomial ℂ) ^ m =
-      C ((-1 : ℂ) ^ m) * (X + C (-1)) ^ m := by
-    rw [show C ((-1 : ℂ) ^ m) = (C (-1)) ^ m by simp, ← mul_pow]
-    congr 1
-    simp [sub_eq_add_neg]
-  have he : (1 - PowerSeries.X : PowerSeries ℂ) ^ m =
-      ((1 - X : Polynomial ℂ) ^ m : Polynomial ℂ) := by simp
-  rw [he, Polynomial.coeff_coe, hp, coeff_C_mul, coeff_X_add_C_pow]
-  by_cases hj : j ≤ m
-  · have hm : (-1 : ℂ) ^ m = (-1) ^ j * (-1) ^ (m - j) := by
-      rw [← pow_add, Nat.add_sub_of_le hj]
-    have hsq : (-1 : ℂ) ^ (m - j) * (-1) ^ (m - j) = 1 := by
-      rw [← mul_pow]
-      simp
-    rw [hm, mul_assoc, ← mul_assoc ((-1 : ℂ) ^ (m - j)), hsq, one_mul]
-  · simp [Nat.choose_eq_zero_of_lt (by omega : m < j)]
-
-private theorem hstar_series_coeff (f : Polynomial ℂ) (n : ℕ) :
-    PowerSeries.coeff n ((1 - PowerSeries.X) ^ (f.natDegree + 1) *
-      PowerSeries.mk (fun k => f.eval (k : ℂ))) = hStarCoeff f n := by
-  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hj' : j ≤ n := by simpa using Finset.mem_range.mp hj
-  simp only [one_sub_pow_coeff, PowerSeries.coeff_mk]
-  rw [Nat.cast_sub hj']
-
-private theorem eval_eq_hstar_choose (f : Polynomial ℂ) (n : ℕ) :
-    f.eval (n : ℂ) = ∑ i ∈ Finset.range (n + 1),
-      hStarCoeff f i * ((f.natDegree + n - i).choose f.natDegree : ℂ) := by
-  let F : PowerSeries ℂ := PowerSeries.mk (fun k => f.eval (k : ℂ))
-  let H : PowerSeries ℂ := (1 - PowerSeries.X) ^ (f.natDegree + 1) * F
-  have he : F = H * PowerSeries.mk (fun k => ((f.natDegree + k).choose f.natDegree : ℂ)) := by
-    dsimp [H]
-    rw [mul_right_comm, mul_comm ((1 - PowerSeries.X) ^ (f.natDegree + 1)),
-      PowerSeries.mk_add_choose_mul_one_sub_pow_eq_one ℂ f.natDegree, one_mul]
-  have hn := congrArg (PowerSeries.coeff n) he
-  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hn
-  simp only [F, PowerSeries.coeff_mk] at hn
-  refine hn.trans ?_
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hi' : i ≤ n := by simpa using Finset.mem_range.mp hi
-  change PowerSeries.coeff i H * _ = _
-  rw [show PowerSeries.coeff i H = hStarCoeff f i from hstar_series_coeff f i,
-    Nat.add_sub_assoc hi']
-
-private theorem basis_eval_nat (d i n : ℕ) (hi : i ≤ d) :
-    (bBasis d i).eval (n : ℂ) =
-      (d.factorial : ℂ) * ((d + n - i).choose d : ℂ) := by
-  have hidx : i ≤ d + n := by omega
-  have hk : ((d + n - i : ℕ) : ℂ) = (d : ℂ) + n - i := by
-    rw [Nat.cast_sub hidx, Nat.cast_add]
-  rw [← Nat.cast_mul, ← Nat.descFactorial_eq_factorial_mul_choose,
-    ← descPochhammer_eval_eq_descFactorial ℂ, descPochhammer_eval_eq_prod_range]
-  simp only [bBasis, eval_prod, eval_add, eval_X, eval_C, Int.cast_sub, Int.cast_natCast, hk]
-  apply Finset.prod_congr rfl
-  intro j hj
-  ring
-
-private theorem hstar_basis_expansion (f : Polynomial ℂ) :
-    f = ∑ i ∈ Finset.range (f.natDegree + 1),
-      C (hStarCoeff f i / (f.natDegree.factorial : ℂ)) * bBasis f.natDegree i := by
-  classical
-  let d := f.natDegree
-  let g : Polynomial ℂ := ∑ i ∈ Finset.range (d + 1),
-    C (hStarCoeff f i / (d.factorial : ℂ)) * bBasis d i
-  have hdeg : g.natDegree ≤ d := by
-    apply natDegree_sum_le_of_forall_le
-    intro i hi
-    refine (natDegree_mul_le).trans ?_
-    simp only [natDegree_C, zero_add]
-    unfold bBasis
-    rw [natDegree_prod_of_monic _ _ (fun i hi => monic_X_add_C _)]
-    simp only [natDegree_X_add_C]
-    simp
-  apply eq_of_natDegree_lt_card_of_eval_eq f g
-    (f := fun i : Fin (d + 1) => (i.val : ℂ))
-  · intro i j h
-    apply Fin.ext
-    change (i.val : ℂ) = (j.val : ℂ) at h
-    exact_mod_cast h
-  · intro n
-    have hn : n.val ≤ d := by omega
-    have hfac : (d.factorial : ℂ) ≠ 0 := by exact_mod_cast d.factorial_ne_zero
-    change f.eval (n.val : ℂ) = g.eval (n.val : ℂ)
-    calc
-      f.eval (n.val : ℂ) = ∑ i ∈ Finset.range (n.val + 1),
-          hStarCoeff f i * ((d + n.val - i).choose d : ℂ) := eval_eq_hstar_choose f n.val
-      _ = ∑ i ∈ Finset.range (d + 1),
-          hStarCoeff f i * ((d + n.val - i).choose d : ℂ) := by
-        apply Finset.sum_subset (Finset.range_mono (by omega : n.val + 1 ≤ d + 1))
-        intro i hi hin
-        have hi' : i ≤ d := by simpa using Finset.mem_range.mp hi
-        have hn' : n.val < i := by simpa using hin
-        simp [Nat.choose_eq_zero_of_lt (by omega : d + n.val - i < d)]
-      _ = g.eval (n.val : ℂ) := by
-        dsimp only [g]
-        simp only [eval_finsetSum, eval_mul, eval_C]
-        apply Finset.sum_congr rfl
-        intro i hi
-        rw [basis_eval_nat d i n.val (by simpa using Finset.mem_range.mp hi)]
-        field_simp
-  · simpa [d] using (show max f.natDegree g.natDegree < d + 1 by omega)
-
 private theorem snn_positive_coeff (f : Polynomial ℂ) (hf : IsSNN f) :
     ∃ i ≤ f.natDegree, 0 < (hStarCoeff f i).re := by
   by_contra h
   push Not at h
   apply hf.1
-  rw [hstar_basis_expansion f]
+  rw [eq_sum_hStarCoeff_mul_bBasis f]
   apply Finset.sum_eq_zero
   intro i hi
   have hi' : i ≤ f.natDegree := by simpa using Finset.mem_range.mp hi
@@ -177,7 +69,7 @@ private theorem snn_rotated_eval_re_pos (f : Polynomial ℂ) (hf : IsSNN f)
     congr 1
     apply Complex.ext <;> simp [(hf.2 i hi).2]
   have he := congrArg (fun p : Polynomial ℂ => p.eval ⟨-(1 / 2), t⟩)
-    (hstar_basis_expansion f)
+    (eq_sum_hStarCoeff_mul_bBasis f)
   simp only [eval_finsetSum, eval_mul, eval_C] at he
   rw [he, Finset.mul_sum]
   change 0 < Complex.reAddGroupHom (∑ i ∈ Finset.range (f.natDegree + 1),
