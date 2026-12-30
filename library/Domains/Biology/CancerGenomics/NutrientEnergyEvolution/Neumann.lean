@@ -112,6 +112,11 @@ theorem pairing {α : Type} [MeasurableSpace α] {μ : Measure α} {a b : Lp ℝ
   filter_upwards [ha, hb] with x hx hy
   rw [Real.inner_apply, hx, hy]
 
+private theorem norm_sq_of_ae {u : H Ω} {f : E 3 → ℝ} (hu : ⇑u =ᵐ[volume.restrict Ω] f) :
+    ‖u‖ ^ 2 = ∫ x in Ω, f x ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq, pairing hu hu]
+  simp only [sq]
+
 /-- On representatives of the four slots, graph membership is equivalent to the
 model's square-integrable weak-gradient condition. -/
 theorem mem_iff {w : Slots Ω} {u : E 3 → ℝ} {Du : Fin 3 → E 3 → ℝ}
@@ -174,16 +179,11 @@ theorem norm_sq (v : V Ω) : ‖v‖ ^ 2 = ‖value Ω v‖ ^ 2 + ∑ i, ‖grad
 /-- The graph norm squared as a single integral over the spatial domain. -/
 theorem bundle_norm_sq {u : E 3 → ℝ} {Du : Fin 3 → E 3 → ℝ} (h : IsL2WeakGradientOn Ω u Du) :
     ‖bundle h‖ ^ 2 = ∫ x in Ω, (u x ^ 2 + ∑ i, Du i x ^ 2) := by
-  have sqint {g : E 3 → ℝ} (hg : MemLp g 2 (volume.restrict Ω)) :=
-    (memLp_two_iff_integrable_sq hg.aestronglyMeasurable).1 hg
-  have sqeq {g : E 3 → ℝ} (hg : MemLp g 2 (volume.restrict Ω)) :
-      ‖hg.toLp g‖ ^ 2 = ∫ x in Ω, g x ^ 2 := by
-    rw [← real_inner_self_eq_norm_sq, pairing hg.coeFn_toLp hg.coeFn_toLp]
-    simp only [sq]
   have hd : ∀ i ∈ Finset.univ, Integrable (fun x => Du i x ^ 2) (volume.restrict Ω) :=
-    fun i _ => sqint (h.2 i).1
-  rw [norm_sq, integral_add (sqint h.1) (integrable_finsetSum _ hd), integral_finsetSum _ hd]
-  exact congrArg₂ (· + ·) (sqeq h.1) (Finset.sum_congr rfl fun i _ => sqeq (h.2 i).1)
+    fun i _ => (h.2 i).1.integrable_sq
+  rw [norm_sq, integral_add h.1.integrable_sq (integrable_finsetSum _ hd), integral_finsetSum _ hd]
+  exact congrArg₂ (· + ·) (norm_sq_of_ae h.1.coeFn_toLp)
+    (Finset.sum_congr rfl fun i _ => norm_sq_of_ae (h.2 i).1.coeFn_toLp)
 
 private theorem continuous_l2 (hb : Bornology.IsBounded Ω) {f : E 3 → ℝ} (hf : Continuous f) :
     MemLp f 2 (volume.restrict Ω) := by
@@ -379,39 +379,72 @@ private structure Kernel where
   pos : ∀ x, 0 ≤ k x
   mass : ∫ x, k x = 1
 
+private theorem Patch.scaled (P : Patch Ω) :
+    ∃ C > (0 : ℝ), ∀ t ∈ Ioc (0 : ℝ) 1, ∃ K : Kernel,
+      (∀ y, K.k y ≤ C / t ^ 3) ∧ ∀ y ∈ tsupport K.k, ‖y‖ ^ 2 ≤ C * t ^ 2 ∧
+        ∀ x ∈ Ω ∩ P.U, ∀ s ∈ Icc (0 : ℝ) 1, x - s • y ∈ Ω := by
+  let M := 1 / volume.real (closedBall (0 : E 3) (P.r * P.d / 2))
+  let N := (P.r * (‖P.a‖ + P.d)) ^ 2
+  have hM : 0 ≤ M := by unfold M; positivity
+  refine ⟨M + N + 1, by unfold N; positivity, fun t ht => ?_⟩
+  let b := t * P.r
+  have hb : 0 < b := mul_pos ht.1 P.hr
+  let B : ContDiffBump (b • P.a) :=
+    ⟨b * P.d / 2, b * P.d, half_pos (mul_pos hb P.hd), half_lt_self (mul_pos hb P.hd)⟩
+  refine ⟨⟨B.normed volume, B.contDiff_normed, B.hasCompactSupport_normed, B.nonneg_normed,
+    B.integral_normed⟩, fun y => ?_, fun y hy => ?_⟩
+  · have hd := P.hd
+    have hr := P.hr
+    have ht' := ht.1
+    have hm : volume.real (closedBall (b • P.a) B.rIn) =
+        t ^ 3 * volume.real (closedBall (0 : E 3) (P.r * P.d / 2)) := by
+      rw [Measure.addHaar_real_closedBall volume _ B.rIn_pos.le,
+        Measure.addHaar_real_closedBall volume _ (by positivity)]
+      simp only [B, b, finrank_euclideanSpace, Fintype.card_fin]
+      ring
+    refine (B.normed_le_div_measure_closedBall_rIn volume y).trans ?_
+    rw [hm, mul_comm (t ^ 3), ← div_div]
+    exact div_le_div_of_nonneg_right (show M ≤ M + N + 1 by unfold N; nlinarith) (by positivity)
+  · rw [ContDiffBump.tsupport_normed_eq] at hy
+    constructor
+    · have hle : ‖y‖ ≤ t * (P.r * (‖P.a‖ + P.d)) := by
+        apply (norm_le_of_mem_closedBall hy).trans
+        rw [norm_smul, Real.norm_of_nonneg hb.le]
+        dsimp [B, b]
+        exact le_of_eq (by ring)
+      refine (pow_le_pow_left₀ (norm_nonneg _) hle 2).trans ?_
+      rw [mul_pow, mul_comm]
+      exact mul_le_mul_of_nonneg_right (show N ≤ M + N + 1 by linarith) (sq_nonneg _)
+    · intro x hx s hs
+      have hv : b⁻¹ • y ∈ closedBall P.a P.d := by
+        rw [mem_closedBall, ← mul_le_mul_iff_right₀ hb]
+        have eq := dist_smul₀ b (b⁻¹ • y) P.a
+        rw [smul_inv_smul₀ hb.ne', Real.norm_of_nonneg hb.le] at eq
+        rw [← eq]
+        exact mem_closedBall.1 hy
+      have hsb : s * b ≤ P.r := (mul_le_of_le_one_left hb.le hs.2).trans
+        (mul_le_of_le_one_left P.hr.le ht.2)
+      simpa only [mul_smul, smul_inv_smul₀ hb.ne'] using
+        P.inside x hx _ hv _ ⟨mul_nonneg hs.1 hb.le, hsb⟩
+
 private theorem Patch.kernels (P : Patch Ω) :
     ∃ K : ℕ → Kernel, (∀ n, ∀ x ∈ Ω ∩ P.U, ∀ y ∈ tsupport (K n).k, x - y ∈ Ω) ∧
       ∀ U ∈ 𝓝 (0 : E 3), ∀ᶠ n in atTop, tsupport (K n).k ⊆ U := by
-  let t (n : ℕ) := P.r * (1 / ((n : ℝ) + 1))
-  have ht (n : ℕ) : 0 < t n := mul_pos P.hr (by positivity)
-  have ht' (n : ℕ) : t n ≤ P.r := mul_le_of_le_one_right P.hr.le
-    ((div_le_iff₀ (by positivity : (0 : ℝ) < n + 1)).2 (by simp))
-  have ht0 : Tendsto t atTop (𝓝 0) := by
-    simpa [t] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul P.r
-  let B (n : ℕ) : ContDiffBump (t n • P.a) :=
-    ⟨t n * P.d / 2, t n * P.d, half_pos (mul_pos (ht n) P.hd), half_lt_self (mul_pos (ht n) P.hd)⟩
-  refine ⟨fun n => ⟨(B n).normed volume, (B n).contDiff_normed, (B n).hasCompactSupport_normed,
-    (B n).nonneg_normed, (B n).integral_normed⟩, ?_, ?_⟩
-  · intro n x hx y hy
-    rw [ContDiffBump.tsupport_normed_eq] at hy
-    have hv : (t n)⁻¹ • y ∈ closedBall P.a P.d := by
-      rw [mem_closedBall, ← mul_le_mul_iff_right₀ (ht n)]
-      have eq := dist_smul₀ (t n) ((t n)⁻¹ • y) P.a
-      rw [smul_inv_smul₀ (ht n).ne', Real.norm_of_nonneg (ht n).le] at eq
-      rw [← eq]
-      exact mem_closedBall.1 hy
-    simpa [smul_inv_smul₀ (ht n).ne'] using
-      P.inside x hx _ hv (t n) ⟨(ht n).le, ht' n⟩
-  · intro U hU
-    obtain ⟨ε, hε, hs⟩ := Metric.mem_nhds_iff.1 hU
-    have lim : Tendsto (fun n => t n * (‖P.a‖ + P.d)) atTop (𝓝 0) := by
-      simpa using ht0.mul_const (‖P.a‖ + P.d)
-    filter_upwards [lim.eventually (gt_mem_nhds hε)] with n hn y hy
-    rw [ContDiffBump.tsupport_normed_eq] at hy
-    apply hs
+  obtain ⟨C, -, hk⟩ := P.scaled
+  let t (n : ℕ) := 1 / ((n : ℝ) + 1)
+  have ht (n : ℕ) : t n ∈ Ioc (0 : ℝ) 1 :=
+    ⟨by unfold t; positivity, (div_le_one (by positivity : (0 : ℝ) < n + 1)).2 (by simp)⟩
+  choose K _hm hs using fun n => hk (t n) (ht n)
+  refine ⟨K, fun n x hx y hy => ?_, fun U hU => ?_⟩
+  · simpa using (hs n y hy).2 x hx 1 ⟨zero_le_one, le_rfl⟩
+  · obtain ⟨ε, hε, hsub⟩ := Metric.mem_nhds_iff.1 hU
+    have ht0 : Tendsto t atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+    have lim : Tendsto (fun n => C * t n ^ 2) atTop (𝓝 0) := by
+      simpa using (ht0.pow 2).const_mul C
+    filter_upwards [lim.eventually (gt_mem_nhds (pow_pos hε 2))] with n hn y hy
+    apply hsub
     rw [mem_ball, dist_zero_right]
-    refine (norm_le_of_mem_closedBall hy).trans_lt ?_
-    simpa [B, norm_smul, Real.norm_of_nonneg (ht n).le, mul_add] using hn
+    exact lt_of_pow_lt_pow_left₀ 2 hε.le ((hs n y hy).1.trans_lt hn)
 
 private def average (K : Kernel) (f : H Ω) : E 3 → ℝ :=
   Ω.indicator (⇑f) ⋆[ContinuousLinearMap.mul ℝ ℝ, volume] K.k
@@ -471,8 +504,7 @@ private theorem average_bound (ho : IsOpen Ω) (K : Kernel) (f : H Ω) {ε : ℝ
     have hy := ((zero_ext ho f).comp_measurePreserving
       (measurePreserving_sub_right volume y)).restrict D
     have hx := (Lp.memLp f).mono_measure (Measure.restrict_mono_set _ hD)
-    exact ((memLp_two_iff_integrable_sq (hy.sub hx).aestronglyMeasurable).1
-      (hy.sub hx)).const_mul (K.k y)
+    exact (hy.sub hx).integrable_sq.const_mul (K.k y)
   have hu (y) : ∫ x in D, W y x ≤ K.k y * ε := by
     unfold W
     rw [integral_const_mul]
@@ -522,58 +554,46 @@ private theorem average_bound (ho : IsOpen Ω) (K : Kernel) (f : H Ω) {ε : ℝ
     _ ≤ ∫ y, K.k y * ε := integral_mono hW.integral_prod_left (hk.mul_const _) hu
     _ = ε := by rw [integral_mul_const, K.mass, one_mul]
 
+private theorem translated_restrictions (Ω : Set (E 3)) {F : E 3 → ℝ} (hf : MemLp F 2 volume) :
+    ∃ T : E 3 → H Ω, Continuous T ∧ ∀ y, ⇑(T y) =ᵐ[volume.restrict Ω] fun x => F (x - y) := by
+  let tr : E 3 → C(E 3, E 3) := fun y => ⟨fun x => x - y, continuous_id.sub continuous_const⟩
+  have ht : Continuous tr := ContinuousMap.continuous_of_continuous_uncurry tr
+    (continuous_snd.sub continuous_fst)
+  have hc := (continuous_const (y := hf.toLp F)).compMeasurePreservingLp ht
+    (fun y => measurePreserving_sub_right volume y) (by simp)
+  have hl : volume.restrict Ω ≤ (1 : ENNReal) • (volume : Measure (E 3)) := by
+    rw [one_smul]; exact Measure.restrict_le_self
+  let R : Lp ℝ 2 (volume : Measure (E 3)) →L[ℝ] H Ω :=
+    Lp.LpToLpOfMeasureLeSMul ENNReal.one_ne_top hl
+  refine ⟨_, R.continuous.comp hc, fun y => ?_⟩
+  have mp := measurePreserving_sub_right (volume : Measure (E 3)) y
+  exact (Lp.coeFn_LpToLpOfMeasureLeSMul ENNReal.one_ne_top hl _).trans
+    (ae_mono Measure.restrict_le_self ((Lp.coeFn_compMeasurePreserving (hf.toLp F) mp).trans
+      (mp.quasiMeasurePreserving.ae_eq_comp hf.coeFn_toLp)))
+
 private theorem average_limit (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω) (f : H Ω)
     {K : ℕ → Kernel} (hs : ∀ U ∈ 𝓝 (0 : E 3), ∀ᶠ n in atTop, tsupport (K n).k ⊆ U) :
     Tendsto (fun n => (continuous_l2 hb (average_smooth ho (K n) f).continuous).toLp _)
       atTop (𝓝 f) := by
-  let F := Ω.indicator (⇑f)
-  have hf : MemLp F 2 volume := zero_ext ho f
-  let u := hf.toLp F
-  let T (y : E 3) := Lp.compMeasurePreserving _ (measurePreserving_sub_right volume y) u
-  let tr : E 3 → C(E 3, E 3) := fun y => ⟨fun x => x - y, continuous_id.sub continuous_const⟩
-  have ht : Continuous tr := ContinuousMap.continuous_of_continuous_uncurry tr
-    (continuous_snd.sub continuous_fst)
-  have hc : Continuous T := (continuous_const (y := u)).compMeasurePreservingLp ht
-    (fun y => measurePreserving_sub_right volume y) (by simp)
-  have hT (y : E 3) : ⇑(T y) =ᵐ[volume] fun x => F (x - y) := by
-    have mp := measurePreserving_sub_right (volume : Measure (E 3)) y
-    exact (Lp.coeFn_compMeasurePreserving u mp).trans
-      (mp.quasiMeasurePreserving.ae_eq_comp hf.coeFn_toLp)
-  have h0 : T 0 = u := Lp.ext ((hT 0).trans (by simpa [u] using hf.coeFn_toLp.symm))
-  have hbnd (y : E 3) : (∫ x in Ω, (F (x - y) - f x) ^ 2) ≤ ‖T y - u‖ ^ 2 := by
-    have hh : ⇑(T y - u) =ᵐ[volume] fun x => F (x - y) - F x :=
-      (Lp.coeFn_sub _ _).trans ((hT y).sub hf.coeFn_toLp)
-    have hh' := (Lp.memLp _).ae_eq hh
-    rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-    calc
-      _ = ∫ x in Ω, (F (x - y) - F x) ^ 2 := by
-        apply integral_congr_ae
-        filter_upwards [ae_restrict_mem ho.measurableSet] with x hx
-        rw [show F x = f x from indicator_of_mem hx _]
-      _ ≤ ∫ x, (F (x - y) - F x) ^ 2 := setIntegral_le_integral
-        ((memLp_two_iff_integrable_sq hh'.aestronglyMeasurable).1 hh')
-        (ae_of_all _ fun _ => sq_nonneg _)
-      _ = _ := by
-        apply integral_congr_ae
-        filter_upwards [hh] with x hx
-        rw [Real.inner_apply, hx, sq]
+  obtain ⟨T, hc, hT⟩ := translated_restrictions Ω (zero_ext ho f)
+  have h0 : T 0 = f := by
+    apply Lp.ext
+    filter_upwards [hT 0, ae_restrict_mem ho.measurableSet] with x hx hxΩ
+    simpa only [sub_zero, indicator_of_mem hxΩ] using hx
+  have err {a : H Ω} {g : E 3 → ℝ} (ha : ⇑a =ᵐ[volume.restrict Ω] g) :
+      dist a f ^ 2 = ∫ x in Ω, (g x - f x) ^ 2 := by
+    rw [dist_eq_norm]
+    exact norm_sq_of_ae ((Lp.coeFn_sub a f).trans (ha.sub EventuallyEq.rfl))
   apply Metric.tendsto_nhds.2
   intro ε he
-  have hU : {y | ‖T y - u‖ < ε / 2} ∈ 𝓝 (0 : E 3) :=
-    (isOpen_lt (hc.sub continuous_const).norm continuous_const).mem_nhds
-      (by change ‖T 0 - u‖ < ε / 2; rw [h0, sub_self, norm_zero]; exact half_pos he)
+  have hU := Metric.tendsto_nhds.1 (h0 ▸ hc.tendsto 0 : Tendsto T (𝓝 0) (𝓝 f)) _ (half_pos he)
   filter_upwards [hs _ hU] with n hn
-  have e := average_bound ho (K n) f (D := Ω) Subset.rfl (ε := (ε / 2) ^ 2)
-    (fun y hy => (hbnd y).trans (pow_le_pow_left₀ (norm_nonneg _) (le_of_lt (hn hy)) 2))
-  let a := (continuous_l2 hb (average_smooth ho (K n) f).continuous).toLp _
-  have ha : ⇑(a - f) =ᵐ[volume.restrict Ω] fun x => average (K n) f x - f x :=
-    (Lp.coeFn_sub a f).trans (EventuallyEq.sub (MemLp.coeFn_toLp _) EventuallyEq.rfl)
-  change dist a f < ε
-  rw [dist_eq_norm]
-  have hv : ‖a - f‖ ^ 2 ≤ (ε / 2) ^ 2 := by
-    rw [← real_inner_self_eq_norm_sq, pairing ha ha]
-    simpa only [sq] using e
-  nlinarith
+  refine lt_of_le_of_lt ?_ (half_lt_self he)
+  apply le_of_sq_le_sq _ (half_pos he).le
+  rw [err (MemLp.coeFn_toLp _)]
+  refine average_bound ho (K n) f Subset.rfl fun y hy => ?_
+  rw [← err (hT y)]
+  exact pow_le_pow_left₀ dist_nonneg (le_of_lt (hn hy)) 2
 
 private def weight {b : E 3 → ℝ} (h : MemLp b ⊤ (volume.restrict Ω)) : H Ω →L[ℝ] H Ω :=
   (ContinuousLinearMap.mul ℝ ℝ).holderL _ ⊤ 2 2 (h.toLp _)
@@ -584,6 +604,14 @@ private theorem weight_ae {b : E 3 → ℝ} (h : MemLp b ⊤ (volume.restrict Ω
   filter_upwards [h.coeFn_toLp] with x hx
   rw [hx]; rfl
 
+private theorem weight_sum_ae {ι : Type} [inst : Fintype ι] {b : ι → E 3 → ℝ}
+    (h : ∀ i, MemLp (b i) ⊤ (volume.restrict Ω)) {u : ι → H Ω} {g : ι → E 3 → ℝ}
+    (hu : ∀ i, ⇑(u i) =ᵐ[volume.restrict Ω] g i) :
+    ⇑(∑ i, weight (h i) (u i)) =ᵐ[volume.restrict Ω] fun x => ∑ i, b i x * g i x := by
+  refine (Lp.coeFn_fun_finsetSum _ _).trans ?_
+  filter_upwards [ae_all_iff.2 (fun i => weight_ae (h i) (u i)), ae_all_iff.2 hu] with x hw hx
+  exact Finset.sum_congr rfl fun i _ => (hw i).trans (congrArg (b i x * ·) (hx i))
+
 private theorem sum_limit {ι : Type} [Fintype ι] (ho : IsOpen Ω)
     {b : ι → E 3 → ℝ} (h : ∀ i, MemLp (b i) ⊤ (volume.restrict Ω))
     {c : ℝ} (he : ∀ x ∈ Ω, ∑ i, b i x = c) {f : ι → ℕ → H Ω} {u : H Ω}
@@ -591,12 +619,9 @@ private theorem sum_limit {ι : Type} [Fintype ι] (ho : IsOpen Ω)
     Tendsto (fun n => ∑ i, weight (h i) (f i n)) atTop (𝓝 (c • u)) := by
   have eq : (∑ i, weight (h i) u) = c • u := by
     apply Lp.ext
-    filter_upwards [Lp.coeFn_finsetSum Finset.univ (fun i => weight (h i) u),
-      Lp.coeFn_smul c u, ae_all_iff.2 (fun i => weight_ae (h i) u),
-      ae_restrict_mem ho.measurableSet]
-      with x hx hy hz hxΩ
-    rw [hx, hy, Finset.sum_apply]
-    simp only [hz, ← Finset.sum_mul, he x hxΩ, Pi.smul_apply, smul_eq_mul]
+    refine (weight_sum_ae h (u := fun _ => u) (fun _ => EventuallyEq.rfl)).trans ?_
+    filter_upwards [Lp.coeFn_smul c u, ae_restrict_mem ho.measurableSet] with x hx hxΩ
+    rw [hx, ← Finset.sum_mul, he x hxΩ]; rfl
   rw [← eq]
   exact tendsto_finsetSum _ fun i _ => ((weight (h i)).continuous.tendsto _).comp (hf i)
 
@@ -641,13 +666,8 @@ theorem dense (hΩ : IsBoundedC2Domain Ω) : DenseRange (smooth hΩ.2.1) := by
     simpa only [one_smul] using sum_limit ho hm he (ha u)
   have hv : Tendsto (fun n => value Ω (w n)) atTop (𝓝 (value Ω v)) := by
     refine (ht (value Ω v)).congr fun n => ?_
-    apply Lp.ext
-    refine (Lp.coeFn_finsetSum _ _).trans (EventuallyEq.trans ?_
+    exact Lp.ext ((weight_sum_ae hm (fun i => rep (value Ω v) i n)).trans
       (smooth_weak hb (hf n)).1.coeFn_toLp.symm)
-    filter_upwards [ae_all_iff.2 (fun i => weight_ae (hm i) (A (value Ω v) i n)),
-      ae_all_iff.2 (fun i => rep (value Ω v) i n)] with x hx hy
-    rw [Finset.sum_apply]
-    simp only [hx, hy, f, F]
   have hd (j) : Tendsto (fun n => grad Ω j (w n)) atTop (𝓝 (grad Ω j v)) := by
     have hm' (i : I) : MemLp (partialDeriv j (φ i)) ⊤ (volume.restrict Ω) :=
       (partial_cont (φ i).contDiff j).memLp_of_hasCompactSupport
@@ -663,24 +683,18 @@ theorem dense (hΩ : IsBoundedC2Domain Ω) : DenseRange (smooth hΩ.2.1) := by
     have ht' := (ht (grad Ω j v)).add (sum_limit ho hm' he' (ha (value Ω v)))
     rw [zero_smul, add_zero] at ht'
     refine ht'.congr fun n => ?_
-    let G (i : I) := weight (hm i) (A (grad Ω j v) i n)
-    let B (i : I) := weight (hm' i) (A (value Ω v) i n)
+    have hG := weight_sum_ae hm (fun i => rep (grad Ω j v) i n)
+    have hB := weight_sum_ae hm' (fun i => rep (value Ω v) i n)
     apply Lp.ext
-    refine (Lp.coeFn_add (∑ i, G i) (∑ i, B i)).trans (EventuallyEq.trans ?_
+    refine ((Lp.coeFn_add _ _).trans (hG.add hB)).trans (EventuallyEq.trans ?_
       ((smooth_weak hb (hf n)).2 j).1.coeFn_toLp.symm)
-    filter_upwards [Lp.coeFn_finsetSum Finset.univ G, Lp.coeFn_finsetSum Finset.univ B,
-      ae_all_iff.2 (fun i => weight_ae (hm i) (A (grad Ω j v) i n)),
-      ae_all_iff.2 (fun i => weight_ae (hm' i) (A (value Ω v) i n)),
-      ae_all_iff.2 (fun i => rep (grad Ω j v) i n), ae_all_iff.2 (fun i => rep (value Ω v) i n),
-      ae_restrict_mem ho.measurableSet] with x hG hB h₁ h₂ h₃ h₄ hx
-    rw [Pi.add_apply, hG, hB, Finset.sum_apply, Finset.sum_apply, ← Finset.sum_add_distrib]
+    filter_upwards [ae_restrict_mem ho.measurableSet] with x hx
+    rw [Pi.add_apply, ← Finset.sum_add_distrib]
     change _ = fderiv ℝ (fun y => ∑ i : I, φ i y * F i n y) x (EuclideanSpace.single j 1)
     rw [fderiv_fun_sum (fun i _ => ((φ i).contDiff.mul (hF i n)).differentiable (by simp) x),
       sum_apply]
     apply Finset.sum_congr rfl
     intro i _
-    dsimp only [G, B]
-    rw [h₁, h₂, h₃, h₄]
     exact patch_product ho (K i n) v j (φ i) x fun h => hin i n x ⟨hx, hs i h⟩
   have hw : Tendsto w atTop (𝓝 v) := by
     apply tendsto_subtype_rng.2
@@ -758,13 +772,8 @@ private theorem smooth_segment {D : Set (E 3)} (hb : Bornology.IsBounded Ω) (hd
         EuclideanSpace.basisFun_apply, LinearIsometryEquiv.norm_map] using e.symm
     have hint (i : Fin 3) := (smooth_weak hb hf).2 i |>.1
     simp_rw [hg']
-    rw [integral_finsetSum _ fun i _ =>
-      (memLp_two_iff_integrable_sq (hint i).aestronglyMeasurable).1 (hint i)]
-    apply Finset.sum_congr rfl
-    intro i _
-    change _ = ‖(hint i).toLp _‖ ^ 2
-    rw [← real_inner_self_eq_norm_sq, pairing (hint i).coeFn_toLp (hint i).coeFn_toLp]
-    simp only [sq]
+    rw [integral_finsetSum _ fun i _ => (hint i).integrable_sq]
+    exact Finset.sum_congr rfl fun i _ => (norm_sq_of_ae (hint i).coeFn_toLp).symm
   let G (x : E 3) (t : ℝ) := g (x - t • y) * ‖y‖ ^ 2
   have hG : Integrable (Function.uncurry G)
       ((volume.restrict D).prod (volume.restrict (Icc 0 1))) := by
@@ -812,10 +821,8 @@ private theorem segment {D : Set (E 3)} (hΩ : IsBoundedC2Domain Ω) (hd : D ⊆
   obtain ⟨R, hR⟩ := trans 0 (fun x hx => by simpa using hd hx)
   have he (u : H Ω) (f : E 3 → ℝ) (hf : ⇑u =ᵐ[volume.restrict Ω] f) :
       ‖T u - R u‖ ^ 2 = ∫ x in D, (f (x - y) - f x) ^ 2 := by
-    have h : ⇑(T u - R u) =ᵐ[volume.restrict D] fun x => f (x - y) - f x :=
-      (Lp.coeFn_sub _ _).trans ((hT u f hf).sub (by simpa using hR u f hf))
-    rw [← real_inner_self_eq_norm_sq, pairing h h]
-    simp only [sq]
+    apply norm_sq_of_ae
+    exact (Lp.coeFn_sub _ _).trans ((hT u f hf).sub (by simpa using hR u f hf))
   have ind : ‖T (value Ω v) - R (value Ω v)‖ ^ 2 ≤ ‖y‖ ^ 2 * dirichlet v := by
     refine (dense hΩ).induction_on (p := fun w =>
       ‖T (value Ω w) - R (value Ω w)‖ ^ 2 ≤ ‖y‖ ^ 2 * dirichlet w) v
@@ -829,54 +836,6 @@ private theorem segment {D : Set (E 3)} (hΩ : IsBoundedC2Domain Ω) (hd : D ⊆
   filter_upwards [ae_mono (Measure.restrict_mono_set volume hd) hrep] with x hx
   rw [← hx]
 
-private theorem Patch.scaled (P : Patch Ω) :
-    ∃ C > (0 : ℝ), ∀ t ∈ Ioc (0 : ℝ) 1, ∃ K : Kernel,
-      (∀ y, K.k y ≤ C / t ^ 3) ∧ ∀ y ∈ tsupport K.k, ‖y‖ ^ 2 ≤ C * t ^ 2 ∧
-        ∀ x ∈ Ω ∩ P.U, ∀ s ∈ Icc (0 : ℝ) 1, x - s • y ∈ Ω := by
-  let M := 1 / volume.real (closedBall (0 : E 3) (P.r * P.d / 2))
-  let N := (P.r * (‖P.a‖ + P.d)) ^ 2
-  have hM : 0 ≤ M := by unfold M; positivity
-  refine ⟨M + N + 1, by unfold N; positivity, fun t ht => ?_⟩
-  let b := t * P.r
-  have hb : 0 < b := mul_pos ht.1 P.hr
-  let B : ContDiffBump (b • P.a) :=
-    ⟨b * P.d / 2, b * P.d, half_pos (mul_pos hb P.hd), half_lt_self (mul_pos hb P.hd)⟩
-  refine ⟨⟨B.normed volume, B.contDiff_normed, B.hasCompactSupport_normed, B.nonneg_normed,
-    B.integral_normed⟩, fun y => ?_, fun y hy => ?_⟩
-  · have hd := P.hd
-    have hr := P.hr
-    have ht' := ht.1
-    have hm : volume.real (closedBall (b • P.a) B.rIn) =
-        t ^ 3 * volume.real (closedBall (0 : E 3) (P.r * P.d / 2)) := by
-      rw [Measure.addHaar_real_closedBall volume _ B.rIn_pos.le,
-        Measure.addHaar_real_closedBall volume _ (by positivity)]
-      simp only [B, b, finrank_euclideanSpace, Fintype.card_fin]
-      ring
-    refine (B.normed_le_div_measure_closedBall_rIn volume y).trans ?_
-    rw [hm, mul_comm (t ^ 3), ← div_div]
-    exact div_le_div_of_nonneg_right (show M ≤ M + N + 1 by unfold N; nlinarith) (by positivity)
-  · rw [ContDiffBump.tsupport_normed_eq] at hy
-    constructor
-    · have hle : ‖y‖ ≤ t * (P.r * (‖P.a‖ + P.d)) := by
-        apply (norm_le_of_mem_closedBall hy).trans
-        rw [norm_smul, Real.norm_of_nonneg hb.le]
-        dsimp [B, b]
-        exact le_of_eq (by ring)
-      refine (pow_le_pow_left₀ (norm_nonneg _) hle 2).trans ?_
-      rw [mul_pow, mul_comm]
-      exact mul_le_mul_of_nonneg_right (show N ≤ M + N + 1 by linarith) (sq_nonneg _)
-    · intro x hx s hs
-      have hv : b⁻¹ • y ∈ closedBall P.a P.d := by
-        rw [mem_closedBall, ← mul_le_mul_iff_right₀ hb]
-        have eq := dist_smul₀ b (b⁻¹ • y) P.a
-        rw [smul_inv_smul₀ hb.ne', Real.norm_of_nonneg hb.le] at eq
-        rw [← eq]
-        exact mem_closedBall.1 hy
-      have hsb : s * b ≤ P.r := (mul_le_of_le_one_left hb.le hs.2).trans
-        (mul_le_of_le_one_left P.hr.le ht.2)
-      simpa only [mul_smul, smul_inv_smul₀ hb.ne'] using
-        P.inside x hx _ hv _ ⟨mul_nonneg hs.1 hb.le, hsb⟩
-
 private theorem samples (hb : Bornology.IsBounded Ω) (ho : IsOpen Ω) (K : Kernel)
     {M : ℝ} (hm : ∀ y, K.k y ≤ M) :
     ∃ S : Set (H Ω), IsCompact S ∧
@@ -886,31 +845,15 @@ private theorem samples (hb : Bornology.IsBounded Ω) (ho : IsOpen Ω) (K : Kern
   have hk : MemLp k 2 volume :=
     (K.diff.continuous.comp continuous_neg).memLp_of_hasCompactSupport
       (K.compact.comp_homeomorph (Homeomorph.neg _))
-  let u := hk.toLp k
-  let T (x : E 3) := Lp.compMeasurePreserving _ (measurePreserving_sub_right volume x) u
-  let tr : E 3 → C(E 3, E 3) := fun x => ⟨fun y => y - x, continuous_id.sub continuous_const⟩
-  have ht : Continuous tr := ContinuousMap.continuous_of_continuous_uncurry tr
-    (continuous_snd.sub continuous_fst)
-  have hc : Continuous T := (continuous_const (y := u)).compMeasurePreservingLp ht
-    (fun x => measurePreserving_sub_right volume x) (by simp)
-  have hl : volume.restrict Ω ≤ (1 : ENNReal) • (volume : Measure (E 3)) := by
-    rw [one_smul]; exact Measure.restrict_le_self
-  let R : Lp ℝ 2 (volume : Measure (E 3)) →L[ℝ] H Ω :=
-    Lp.LpToLpOfMeasureLeSMul ENNReal.one_ne_top hl
-  have rep (x : E 3) : ⇑(R (T x)) =ᵐ[volume.restrict Ω] fun y => K.k (x - y) := by
-    have mp := measurePreserving_sub_right (volume : Measure (E 3)) x
-    refine (Lp.coeFn_LpToLpOfMeasureLeSMul ENNReal.one_ne_top hl (T x)).trans ?_
-    apply ae_mono Measure.restrict_le_self
-    change ⇑(T x) =ᵐ[volume] fun y => K.k (x - y)
-    refine (Lp.coeFn_compMeasurePreserving u mp).trans ?_
-    refine (mp.quasiMeasurePreserving.ae_eq_comp hk.coeFn_toLp).trans ?_
-    exact ae_of_all _ fun y => by simp [k]
-  refine ⟨(R ∘ T) '' closure Ω, hb.isCompact_closure.image (R.continuous.comp hc), ?_, ?_⟩
+  obtain ⟨T, hc, hT⟩ := translated_restrictions Ω hk
+  have rep (x : E 3) : ⇑(T x) =ᵐ[volume.restrict Ω] fun y => K.k (x - y) := by
+    simpa only [k, neg_sub] using hT x
+  refine ⟨T '' closure Ω, hb.isCompact_closure.image hc, ?_, ?_⟩
   · rintro _ ⟨x, -, rfl⟩
     exact ⟨fun y => K.k (x - y), K.diff.comp (contDiff_const.sub contDiff_id), rep x,
       fun y => (abs_of_nonneg (K.pos _)).trans_le (hm _)⟩
   · intro x hx
-    refine ⟨R (T x), ⟨x, subset_closure hx, rfl⟩, fun f => ?_⟩
+    refine ⟨T x, ⟨x, subset_closure hx, rfl⟩, fun f => ?_⟩
     rw [pairing (u := ⇑f) EventuallyEq.rfl (rep x), ← integral_indicator ho.measurableSet]
     simp only [indicator_mul_left]
     rfl
@@ -937,8 +880,7 @@ private theorem patch_bound (hΩ : IsBoundedC2Domain Ω) (P : Patch Ω) :
     (segment hΩ hd (hs y hy).2 v).trans (mul_le_mul_of_nonneg_right (hs y hy).1 hg)
   have ha := continuous_l2 hΩ.2.1 (average_smooth ho K f).continuous
   have hi : IntegrableOn (fun x => (average K f x - f x) ^ 2) D :=
-    ((memLp_two_iff_integrable_sq (ha.sub (Lp.memLp f)).aestronglyMeasurable).1
-      (ha.sub (Lp.memLp f))).mono_measure (Measure.restrict_mono_set _ hd)
+    (ha.sub (Lp.memLp f)).integrable_sq.mono_measure (Measure.restrict_mono_set _ hd)
   have hf : IntegrableOn (fun x => |f x|) Ω := ((Lp.memLp f).integrable (by norm_num)).abs
   calc
     _ ≤ ∫ x in D, ((average K f x - f x) ^ 2 + 2 * B * |f x|) := by
@@ -1003,11 +945,9 @@ theorem sampling (hΩ : IsBoundedC2Domain Ω) :
     rw [← Measure.sum_fintype]
     exact (Measure.restrict_mono_set _ hcov).trans Measure.restrict_iUnion_le
   have hi (i) (_ : i ∈ Finset.univ) : Integrable (fun x => f x ^ 2) (μ i) :=
-    ((memLp_two_iff_integrable_sq (Lp.aestronglyMeasurable f)).1 (Lp.memLp f)).mono_measure
-      (Measure.restrict_mono_set _ inter_subset_left)
+    (Lp.memLp f).integrable_sq.mono_measure (Measure.restrict_mono_set _ inter_subset_left)
   calc
-    _ = ∫ x in Ω, f x ^ 2 := by
-      rw [← real_inner_self_eq_norm_sq, L2.inner_def]; simp only [Real.inner_apply, sq, f]
+    _ = ∫ x in Ω, f x ^ 2 := norm_sq_of_ae (u := f) EventuallyEq.rfl
     _ ≤ ∫ x, f x ^ 2 ∂(∑ i, μ i) := integral_mono_measure hμ (ae_of_all _ fun _ => sq_nonneg _)
       (integrable_finsetSum_measure.2 hi)
     _ = ∑ i, ∫ x, f x ^ 2 ∂μ i := integral_finsetSum_measure hi
