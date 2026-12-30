@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.CompletelyAdditiveHeight
 import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Analysis.MellinInversion
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
+import MathlibExt.Analysis.Complex.HadamardProduct.NormalizedJets
 import MathlibExt.Analysis.Complex.HaymanAdmissibility
 import MathlibExt.Analysis.Complex.RectangleIntegralMulInvSubSq
 import MathlibExt.Analysis.SpecialFunctions.Gamma.StripUpperBound
@@ -37,7 +38,7 @@ open Filter
 
 section Helpers
 
-open Asymptotics MeasureTheory Metric Set
+open Asymptotics MathlibExt.Analysis.Complex.HadamardProduct MeasureTheory Metric Set
 open scoped Topology
 
 /-! ### Power series with nonnegative coefficients of polynomial growth -/
@@ -64,6 +65,9 @@ variable {c : ℕ → ℝ}
 private lemma Tame.mul_pow_nonneg (hc : Tame c) (j : ℕ) {r : ℝ} (hr : 0 ≤ r) (m : ℕ) :
     0 ≤ c m * (m : ℝ) ^ j * r ^ m :=
   mul_nonneg (mul_nonneg (hc.nonneg m) (by positivity)) (by positivity)
+
+private lemma exp_neg_mem {y : ℝ} (hy : 0 < y) : Real.exp (-y) ∈ Ioo (0 : ℝ) 1 :=
+  ⟨Real.exp_pos _, by simpa using hy⟩
 
 private lemma summable_realSum (hc : Tame c) (j : ℕ) {r : ℝ} (h0 : 0 ≤ r) (h1 : r < 1) :
     Summable fun m : ℕ => c m * (m : ℝ) ^ j * r ^ m := by
@@ -102,8 +106,11 @@ private lemma differentiableOn_powerSum (hc : Tame c) (j : ℕ) :
   have h := (hasFPowerSeriesOnBall_powerSum hc j).differentiableOn
   rwa [← ENNReal.ofReal_one, eball_ofReal] at h
 
-private lemma mul_deriv_powerSum (hc : Tame c) (j : ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
-    z * deriv (powerSum c j) z = powerSum c (j + 1) z := by
+private lemma hasDerivAt_powerSum (hc : Tame c) (j : ℕ) {z : ℂ} (hz0 : z ≠ 0) (hz : ‖z‖ < 1) :
+    HasDerivAt (powerSum c j) (powerSum c (j + 1) z / z) z := by
+  refine ((differentiableOn_powerSum hc j).differentiableAt
+    (isOpen_ball.mem_nhds (mem_ball_zero_iff.mpr hz))).hasDerivAt.congr_deriv ?_
+  rw [eq_div_iff hz0, mul_comm]
   obtain ⟨ρ, hρ, hρ1⟩ := exists_between hz
   have h := (Complex.hasSum_deriv_of_summable_norm
     (summable_realSum hc j ((norm_nonneg z).trans hρ.le) hρ1)
@@ -123,10 +130,7 @@ private lemma mul_deriv_powerSum (hc : Tame c) (j : ℕ) {z : ℂ} (hz : ‖z‖
 private lemma hasDerivAt_realSum (hc : Tame c) (j : ℕ) {r : ℝ} (h0 : 0 < r) (h1 : r < 1) :
     HasDerivAt (realSum c j) (realSum c (j + 1) r / r) r := by
   have hr : ‖(r : ℂ)‖ < 1 := by rwa [Complex.norm_of_nonneg h0.le]
-  have h := ((differentiableOn_powerSum hc j).differentiableAt
-    (isOpen_ball.mem_nhds (mem_ball_zero_iff.mpr hr))).hasDerivAt.real_of_complex
-  rw [← mul_div_cancel_left₀ (deriv (powerSum c j) r) (Complex.ofReal_ne_zero.mpr h0.ne'),
-    mul_deriv_powerSum hc j hr] at h
+  have h := (hasDerivAt_powerSum hc j (Complex.ofReal_ne_zero.mpr h0.ne') hr).real_of_complex
   simpa only [powerSum_ofReal, ← Complex.ofReal_div, Complex.ofReal_re] using h
 
 private lemma strictMonoOn_realSum (hc : Tame c) {n : ℕ} (hn : 0 < c n) (j : ℕ) :
@@ -145,7 +149,7 @@ private lemma realSum_tangent (hc : Tame c) {x y : ℝ} (hx : 0 < x) (hy : 0 < y
     realSum c 0 (Real.exp (-x)) + (x - y) * realSum c 1 (Real.exp (-x)) ≤
       realSum c 0 (Real.exp (-y)) := by
   have hs {x : ℝ} (hx : 0 < x) (j : ℕ) :=
-    (summable_realSum hc j (Real.exp_pos (-x)).le (by simpa using hx)).hasSum
+    (summable_realSum hc j (exp_neg_mem hx).1.le (exp_neg_mem hx).2).hasSum
   refine hasSum_le (fun m => ?_) ((hs hx 0).add ((hs hx 1).mul_left (x - y))) (hs hy 0)
   have h1 : Real.exp (-y) ^ m = Real.exp (-x) ^ m * Real.exp (m * (x - y)) := by
     rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_add]
@@ -184,17 +188,6 @@ private lemma norm_powerSum_taylor (hc : Tame c) {r : ℝ} (h0 : 0 ≤ r) (h1 : 
         rw [abs_mul, abs_of_nonneg m.cast_nonneg]
         ring
 
--- Larger coefficients lose more off the positive axis.
-private lemma re_powerSum_sub_le {a : ℕ → ℝ} (hc : Tame c) (ha : Tame a) (hac : ∀ m, a m ≤ c m)
-    {z : ℂ} (hz : ‖z‖ < 1) : (powerSum c 0 z).re - realSum c 0 ‖z‖ ≤
-      (powerSum a 0 z).re - realSum a 0 ‖z‖ := by
-  have h {a : ℕ → ℝ} (ha : Tame a) := (Complex.hasSum_re (hasSum_powerSum ha 0 hz)).sub
-    (summable_realSum ha 0 (norm_nonneg z) hz).hasSum
-  refine hasSum_le (fun m => ?_) (h hc) (h ha)
-  simp only [pow_zero, mul_one, Complex.re_ofReal_mul]
-  have h1 : (z ^ m).re ≤ ‖z‖ ^ m := (Complex.re_le_norm _).trans_eq (norm_pow z m)
-  nlinarith [mul_le_mul_of_nonneg_right (hac m) (sub_nonneg.mpr h1)]
-
 /-! ### The generating function -/
 
 -- The logarithmic-derivative recurrence determines the coefficients of `gen c`.
@@ -206,36 +199,27 @@ private lemma hasSum_gen {a : ℕ → ℝ} (hc : Tame c) (h0 : a 0 = 1)
   have hd := differentiableOn_powerSum hc 0
   have hE : DifferentiableOn ℂ (gen c) (ball 0 1) := hd.cexp
   have hda := hd.analyticAt hball
-  have hdn (n : ℕ) : iteratedDeriv n (powerSum c 0) 0 = n.factorial * c n := by
-    have h := congrArg (fun p => FormalMultilinearSeries.coeff p n)
-      ((hasFPowerSeriesOnBall_powerSum hc 0).hasFPowerSeriesAt.eq_formalMultilinearSeries
-        hda.hasFPowerSeriesAt)
-    simp only [FormalMultilinearSeries.coeff_ofScalars, pow_zero, mul_one] at h
-    rw [h, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr n.factorial_ne_zero)]
-  have hEn (n : ℕ) : iteratedDeriv n (gen c) 0 = n.factorial * a n := by
+  have hdn (n : ℕ) : Complex.wimanTaylorCoefficient (powerSum c 0) n = c n := by
+    simpa [Complex.wimanTaylorCoefficient] using congrArg (·.coeff n)
+      (hda.hasFPowerSeriesAt.eq_formalMultilinearSeries
+        (hasFPowerSeriesOnBall_powerSum hc 0).hasFPowerSeriesAt)
+  have hEn (n : ℕ) : Complex.wimanTaylorCoefficient (gen c) n = a n := by
     induction n using Nat.strong_induction_on with
     | ind n ih =>
       rcases n with _ | n
-      · simp [gen, h0, powerSum, hc.zero, zero_pow_eq]
-      have h : deriv (gen c) =ᶠ[𝓝 0] deriv (powerSum c 0) * gen c := by
+      · simp [coeff_zero, gen, h0, powerSum, hc.zero, zero_pow_eq]
+      have h : deriv (gen c) =ᶠ[𝓝 0] fun w => deriv (powerSum c 0) w * gen c w := by
         filter_upwards [hball] with w hw
-        rw [Pi.mul_apply, mul_comm]
+        rw [mul_comm]
         exact (hd.differentiableAt (isOpen_ball.mem_nhds hw)).hasDerivAt.cexp.deriv
-      have hsum := congrArg (fun x : ℝ => (n.factorial : ℂ) * (x : ℂ)) (hrec n)
+      have hsum := congrArg Complex.ofReal (hrec n)
       push_cast at hsum
-      rw [iteratedDeriv_succ', h.iteratedDeriv_eq, iteratedDeriv_mul hda.deriv.contDiffAt
-        (hE.analyticAt hball).contDiffAt, Nat.factorial_succ,
-        Nat.cast_mul, Nat.cast_succ, mul_comm ((n : ℂ) + 1), mul_assoc, hsum, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i hi => ?_
-      have hi' : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-      rw [← iteratedDeriv_succ', hdn, ih (n - i) (by omega),
-        ← Nat.choose_mul_factorial_mul_factorial hi', Nat.factorial_succ]
-      push_cast
-      ring
+      apply mul_left_cancel₀ (Nat.cast_add_one_ne_zero (R := ℂ) n)
+      rw [← coeff_deriv, coeff_congr h, coeff_mul hda.deriv (hE.analyticAt hball), hsum]
+      exact Finset.sum_congr rfl fun i _ => by rw [coeff_deriv, hdn, ih (n - i) (by omega)]
   refine (Complex.hasSum_taylorSeries_on_ball hE (mem_ball_zero_iff.mpr hz)).congr_fun fun n => ?_
-  have := Nat.cast_ne_zero (R := ℂ).mpr n.factorial_ne_zero
-  simp only [hEn, sub_zero, smul_eq_mul]
-  field_simp
+  rw [← hEn, Complex.wimanTaylorCoefficient, sub_zero, smul_eq_mul, smul_eq_mul]
+  ring
 
 private lemma gen_ofReal (r : ℝ) : gen c r = (Real.exp (realSum c 0 r) : ℂ) := by
   rw [gen, powerSum_ofReal, Complex.ofReal_exp]
@@ -243,10 +227,9 @@ private lemma gen_ofReal (r : ℝ) : gen c r = (Real.exp (realSum c 0 r) : ℂ) 
 private lemma mul_deriv_gen_div (hc : Tame c) {r : ℝ} (h0 : 0 < r) (h1 : r < 1) :
     (r : ℂ) * deriv (gen c) r / gen c r = realSum c 1 r := by
   have hr : ‖(r : ℂ)‖ < 1 := by rwa [Complex.norm_of_nonneg h0.le]
-  have h : deriv (gen c) r = gen c r * deriv (powerSum c 0) r :=
-    ((differentiableOn_powerSum hc 0).differentiableAt
-      (isOpen_ball.mem_nhds (mem_ball_zero_iff.mpr hr))).hasDerivAt.cexp.deriv
-  rw [h, ← powerSum_ofReal, ← mul_deriv_powerSum hc 0 hr]
+  have h0' := Complex.ofReal_ne_zero.mpr h0.ne'
+  rw [show deriv (gen c) r = _ from (hasDerivAt_powerSum hc 0 h0' hr).cexp.deriv, ← gen,
+    ← powerSum_ofReal]
   field_simp [gen, Complex.exp_ne_zero]
 
 private lemma haymanAuxiliaryA_gen (hc : Tame c) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
@@ -288,6 +271,10 @@ private lemma re_powerSum_le (hc : Tame c) {r : ℝ} (h0 : 0 ≤ r) (h1 : r < 1)
     sub_self] at h2
   rw [← sq_abs θ] at h2 ⊢
   nlinarith [mul_le_mul_of_nonneg_left h (sq_nonneg |θ|)]
+
+private lemma rpow_mul_rpow_eq_pow {y p q x : ℝ} {n : ℕ} (hy : 0 < y) (h : p + q = x * n) :
+    y ^ p * y ^ q = (y ^ x) ^ n := by
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hy.le, ← Real.rpow_add hy, h]
 
 private lemma tendsto_rpow_nhdsGT {p : ℝ} (hp : 0 < p) :
     Tendsto (fun y : ℝ => y ^ p) (𝓝[>] 0) (𝓝 0) := by
@@ -343,8 +330,7 @@ private lemma norm_gen_le (hc : Tame c) {α M₂ M₃ : ℝ} (hα : 0 < α) (hM�
       h2).eventually_le_const hε,
     (tendsto_sqrt_mul_exp hC₃ he h2).eventually_le_const hε]
     with y (hy : 0 < y) hs hB hyy₀ hyη hlim1 hlim2 θ hθ hθπ
-  have hr0 := Real.exp_pos (-y)
-  have hr1 : Real.exp (-y) < 1 := by simpa using hy
+  obtain ⟨hr0, hr1⟩ := exp_neg_mem hy
   have hyα : 0 < y ^ (α + 2) := Real.rpow_pos_of_pos hy _
   have hB0 : 0 < realSum c 2 (Real.exp (-y)) :=
     pos_of_mul_pos_left ((half_pos hM₂).trans_le hB) hyα.le
@@ -369,11 +355,8 @@ private lemma norm_gen_le (hc : Tame c) {α M₂ M₃ : ℝ} (hα : 0 < α) (hM�
       rw [show α + 3 = α + 2 + 1 by ring, Real.rpow_add_one hy.ne'] at hs
       calc _ ≤ 16 * (η * y) * realSum c 3 (Real.exp (-y)) * y ^ (α + 2) := by gcongr
         _ ≤ _ := by linarith
-    · have h4 : y ^ (-(α / 6)) * y ^ (α + 2) = (y ^ (1 + 5 * α / 12)) ^ 2 := by
-        rw [← Real.rpow_natCast, ← Real.rpow_mul hy.le, ← Real.rpow_add hy]
-        congr 1
-        push_cast
-        ring
+    · have h4 : y ^ (-(α / 6)) * y ^ (α + 2) = (y ^ (1 + 5 * α / 12)) ^ 2 :=
+        rpow_mul_rpow_eq_pow hy (by push_cast; ring)
       calc _ = (y ^ (1 + 5 * α / 12)) ^ 2 * (M₂ / 2) / 4 := by rw [mul_assoc, h4]; ring
         _ ≤ |θ| ^ 2 * (realSum c 2 (Real.exp (-y)) * y ^ (α + 2)) / 4 := by gcongr
         _ = _ := by rw [sq_abs]; ring
@@ -426,11 +409,7 @@ private lemma isHaymanAdmissible_gen (hc : Tame c) {α M₁ M₂ M₃ : ℝ} (h�
     rw [haymanAuxiliaryA_gen hc (hr h), haymanAuxiliaryB_gen hc (hr h)]
     refine norm_gen_sub_le hc (hr h).1.le h.2 (le_trans ?_ hs)
     have h4 : (-Real.log r) ^ (α + 3) * (-Real.log r) ^ (α / 4) =
-        ((-Real.log r) ^ (1 + 5 * α / 12)) ^ 3 := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul hy.le, ← Real.rpow_add hy]
-      congr 1
-      push_cast
-      ring
+        ((-Real.log r) ^ (1 + 5 * α / 12)) ^ 3 := rpow_mul_rpow_eq_pow hy (by push_cast; ring)
     have h5 : 0 ≤ realSum c 3 r := tsum_nonneg (hc.mul_pow_nonneg 3 (hr h).1.le)
     calc _ ≤ 4 * ((-Real.log r) ^ (1 + 5 * α / 12)) ^ 3 * realSum c 3 r := by gcongr
       _ = _ := by rw [mul_assoc (realSum c 3 r), h4]; ring
@@ -550,12 +529,10 @@ private lemma exists_saddle (hc : Tame c) {n₀ : ℕ} (hn₀ : 0 < c n₀)
     (hv : Tendsto (fun y => realSum c 1 (Real.exp (-y))) (𝓝[>] 0) atTop) :
     ∃ Y : ℕ → ℝ, Tendsto Y atTop (𝓝[>] 0) ∧
       ∀ᶠ n : ℕ in atTop, realSum c 1 (Real.exp (-Y n)) = n := by
-  have hexp {y : ℝ} (hy : 0 < y) : Real.exp (-y) ∈ Ioo (0 : ℝ) 1 :=
-    ⟨Real.exp_pos _, by simpa using hy⟩
   have hanti : StrictAntiOn (fun y => realSum c 1 (Real.exp (-y))) (Ioi 0) := fun x hx y hy hxy =>
-    strictMonoOn_realSum hc hn₀ 1 (hexp hy) (hexp hx) (Real.exp_lt_exp.mpr (neg_lt_neg hxy))
+    strictMonoOn_realSum hc hn₀ 1 (exp_neg_mem hy) (exp_neg_mem hx) (by simpa using hxy)
   have hcont : ContinuousOn (fun y => realSum c 1 (Real.exp (-y))) (Ioi 0) := fun y hy =>
-    ((hasDerivAt_realSum hc 1 (hexp hy).1 (hexp hy).2).continuousAt.comp
+    ((hasDerivAt_realSum hc 1 (exp_neg_mem hy).1 (exp_neg_mem hy).2).continuousAt.comp
       (f := fun y : ℝ => Real.exp (-y)) (by fun_prop)).continuousWithinAt
   have hn : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
   have hex : ∀ᶠ n : ℕ in atTop, ∃ y : ℝ, 0 < y ∧ realSum c 1 (Real.exp (-y)) = n := by
@@ -586,18 +563,16 @@ private lemma coeff_asymptotic (hc : Tame c) {n₀ : ℕ} (hn₀ : 0 < c n₀) {
   obtain ⟨Y, hY, hYn⟩ :=
     exists_saddle hc hn₀ (tendsto_atTop_of_mul_rpow (by positivity) hM hv)
   have hY0 : ∀ᶠ n : ℕ in atTop, 0 < Y n := hY.eventually self_mem_nhdsWithin
-  have hexp {y : ℝ} (hy : 0 < y) : Real.exp (-y) ∈ Ioo (0 : ℝ) 1 :=
-    ⟨Real.exp_pos _, by simpa using hy⟩
   have hsaddle : ∀ᶠ n : ℕ in atTop, Real.exp (-Y n) ∈ Ioo (1 / 2 : ℝ) 1 ∧
       haymanAuxiliaryA (gen c) (Real.exp (-Y n)) = n ∧
       ∀ r ∈ Ioo (1 / 2 : ℝ) 1, haymanAuxiliaryA (gen c) r = n → r = Real.exp (-Y n) := by
     filter_upwards [hY0, hYn, hY.eventually (Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 2 by norm_num))]
       with n hy hyn hy2
-    refine ⟨⟨by linarith [Real.add_one_le_exp (-Y n), hy2.2], (hexp hy).2⟩,
-      (haymanAuxiliaryA_gen hc (hexp hy)).trans hyn, fun r hr hrn => ?_⟩
+    refine ⟨⟨by linarith [Real.add_one_le_exp (-Y n), hy2.2], (exp_neg_mem hy).2⟩,
+      (haymanAuxiliaryA_gen hc (exp_neg_mem hy)).trans hyn, fun r hr hrn => ?_⟩
     have hr' : r ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hr.1], hr.2⟩
     rw [haymanAuxiliaryA_gen hc hr'] at hrn
-    exact (strictMonoOn_realSum hc hn₀ 1).injOn hr' (hexp hy) (hrn.trans hyn.symm)
+    exact (strictMonoOn_realSum hc hn₀ 1).injOn hr' (exp_neg_mem hy) (hrn.trans hyn.symm)
   have hhay := hayman_coefficient_asymptotic _ (fun n => (a n : ℂ)) _ _ _ hadm
     (fun z hz => hasSum_gen hc h0 hrec hz) hsaddle
   have hreal : a ~[atTop] fun n : ℕ => Real.exp (realSum c 0 (Real.exp (-Y n)) + n * Y n) /
@@ -606,8 +581,9 @@ private lemma coeff_asymptotic (hc : Tame c) {n₀ : ℕ} (hn₀ : 0 < c n₀) {
       ((Real.exp (realSum c 0 (Real.exp (-Y n)) + n * Y n) /
         √(2 * Real.pi * realSum c 2 (Real.exp (-Y n))) : ℝ) : ℂ)) <| by
       filter_upwards [hY0] with n hy
-      rw [gen_ofReal, haymanAuxiliaryB_gen hc (hexp hy), ← Complex.ofReal_pow, ← Complex.ofReal_mul,
-        ← Complex.ofReal_div, ← Real.exp_nat_mul, Real.exp_add, mul_neg, Real.exp_neg (n * Y n)]
+      rw [gen_ofReal, haymanAuxiliaryB_gen hc (exp_neg_mem hy), ← Complex.ofReal_pow,
+        ← Complex.ofReal_mul, ← Complex.ofReal_div, ← Real.exp_nat_mul, Real.exp_add, mul_neg,
+        Real.exp_neg (n * Y n)]
       congr 1
       field_simp
     rw [IsEquivalent, ← Complex.isLittleO_ofReal_left, ← Complex.isLittleO_ofReal_right]
@@ -705,10 +681,9 @@ private lemma integral_vertical_shift {ψ : ℂ → ℂ} {Ω : Set ℂ} (hΩ : I
     rw [le_div_iff₀ (by positivity)]
     simpa [hv V hV0.le] using hC (x + (v V : ℂ) * I) (by simpa using hx.1.le) (by simpa using hx.2)
       (by simpa [hv V hV0.le] using hVT)
-  have hL := ((intervalIntegral_tendsto_integral (hint r (by linarith) le_rfl hpr.ne')
-      tendsto_neg_atTop_atBot tendsto_id).const_mul I).sub
-    ((intervalIntegral_tendsto_integral (hint a le_rfl (by linarith) hap.ne)
-      tendsto_neg_atTop_atBot tendsto_id).const_mul I)
+  have hver (x : ℝ) (hx : a ≤ x) (hx' : x ≤ r) (hxp : x ≠ p) := (intervalIntegral_tendsto_integral
+    (hint x hx hx' hxp) tendsto_neg_atTop_atBot tendsto_id).const_mul I
+  have hL := (hver r (by linarith) le_rfl hpr.ne').sub (hver a le_rfl (by linarith) hap.ne)
   have hR := (tendsto_const_nhds (x := 2 * Real.pi * I * deriv ψ p)).sub
     ((hhor (v := fun V => -V) fun V hV => by rw [abs_neg, abs_of_nonneg hV]).sub
       (hhor (v := id) fun V hV => abs_of_nonneg hV))
@@ -802,8 +777,7 @@ private lemma realSum_eq_lineIntegral (hc : Tame c) {n₀ : ℕ} (hn₀ : 0 < c 
     · rcases eq_or_ne m 0 with rfl | hm
       · simp [hc.zero]
       · exact Or.inr (by positivity)
-    · have h := (summable_realSum hc j (Real.exp_pos (-x)).le
-        (by simpa using mem_Ioi.mp hx)).hasSum
+    · have h := (summable_realSum hc j (exp_neg_mem hx).1.le (exp_neg_mem hx).2).hasSum
       refine (hasSum_ofReal.mpr h).congr_fun fun m => ?_
       rw [← Real.exp_nat_mul]
       push_cast
@@ -824,10 +798,9 @@ private lemma realSum_eq_lineIntegral (hc : Tame c) {n₀ : ℕ} (hn₀ : 0 < c 
       (fun m => LSeries.term_nonneg (by exact_mod_cast hc.nonneg m) σ) n₀
       (LSeries.term_pos (fun h => ?_) (by exact_mod_cast hn₀) σ)).ne'
     exact hn₀.ne' (h ▸ hc.zero)
-  have hcont : ContinuousAt F y := by
-    have hy1 : Real.exp (-y) < 1 := by simpa using hy
-    exact (continuous_ofReal.continuousAt.comp ((hasDerivAt_realSum hc j (Real.exp_pos _)
-      hy1).continuousAt.comp (f := fun y : ℝ => Real.exp (-y)) (by fun_prop)) :)
+  have hcont : ContinuousAt F y := (continuous_ofReal.continuousAt.comp
+    ((hasDerivAt_realSum hc j (exp_neg_mem hy).1 (exp_neg_mem hy).2).continuousAt.comp
+      (f := fun y : ℝ => Real.exp (-y)) (by fun_prop)) :)
   have h := mellinInv_mellin_eq (σ + j) F hy hconv
     (by unfold VerticalIntegrable; simpa only [hmellin] using hint) hcont
   rw [mellinInv] at h
@@ -879,11 +852,8 @@ private lemma lseries_logCoeff {b : ℕ → ℝ} {s : ℂ} (hs : 0 < s.re)
     push_cast
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun k hk => ?_
-    obtain ⟨⟨d, rfl⟩, hn⟩ := Nat.mem_divisors.mp hk
-    have hk0 : k ≠ 0 := left_ne_zero_of_mul hn
-    have hd0 : d ≠ 0 := right_ne_zero_of_mul hn
-    rw [Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero hk0)]
-    push_cast
+    have hk0 : (k : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_of_mem_divisors hk).ne'
+    rw [Nat.cast_div (Nat.dvd_of_mem_divisors hk) hk0]
     field_simp
   have h2 : LSeries.term (fun k : ℕ => (k : ℂ)⁻¹) s = LSeries.term 1 (s + 1) := by
     ext n
@@ -1101,46 +1071,44 @@ private lemma minor_arcs {b : ℕ → ℝ} (hb : ∀ k, 0 ≤ b k) (hc : Tame (l
     (powerSum (logCoeff b) 0 (Real.exp (-y) * Complex.exp (Complex.I * θ))).re -
       realSum (logCoeff b) 0 (Real.exp (-y)) ≤ -(C₃ * y ^ (-e)) := by
   have hπ := Real.pi_pos
-  let a : ℕ → ℝ := fun m => if m = 0 then 0 else b m
-  have hac (m : ℕ) : a m ≤ logCoeff b m := by
-    rcases eq_or_ne m 0 with rfl | hm
-    · simp [a, hc.zero]
-    · simpa [a, hm] using le_logCoeff hb hm
-  have ha : Tame a := by
-    obtain ⟨C, N, hC⟩ := hc.growth
-    exact ⟨fun m => by simp only [a]; split_ifs <;> simp [hb], by simp [a], C, N,
-      fun m => (hac m).trans (hC m)⟩
-  have hr0 := Real.exp_pos (-y)
-  have hr1 : Real.exp (-y) < 1 := by simpa using hy
-  have hz : ‖(Real.exp (-y) : ℂ) * Complex.exp (Complex.I * θ)‖ = Real.exp (-y) := by
-    rw [norm_mul, Complex.norm_exp_I_mul_ofReal, mul_one, Complex.norm_of_nonneg hr0.le]
-  have h1 := re_powerSum_sub_le hc ha hac (hz.trans_lt hr1)
+  obtain ⟨hr0, hr1⟩ := exp_neg_mem hy
   have hx : |-θ / (2 * Real.pi)| = |θ| / (2 * Real.pi) := by
     rw [abs_div, abs_neg, abs_of_pos (by positivity : 0 < 2 * Real.pi)]
   have h2 := h y (-θ / (2 * Real.pi)) hy hy' (by rw [hx, le_div_iff₀ (by positivity)]; linarith)
     (by rw [hx, div_le_iff₀ (by positivity)]; linarith)
-  rw [hz] at h1
-  rw [← neg_mul]
-  refine h1.trans (le_of_eq_of_le ?_ h2)
-  congr 2
-  · rw [powerSum, (hasSum_powerSum ha 0 (hz.trans_lt hr1)).summable.tsum_eq_zero_add]
-    simp only [a, ite_true, Complex.ofReal_zero, zero_add, Nat.add_eq_zero_iff, one_ne_zero,
-      and_false, ite_false, pow_zero, mul_one]
-    refine tsum_congr fun k => ?_
-    rw [mul_pow, ← Complex.ofReal_pow, ← Real.exp_nat_mul, Complex.ofReal_exp,
-      ← Complex.exp_nat_mul, ← Complex.exp_add]
-    congr 2
-    have : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hπ.ne'
-    push_cast
-    field_simp
-    ring
-  · rw [realSum, (summable_realSum ha 0 hr0.le hr1).tsum_eq_zero_add]
-    simp only [a, ite_true, zero_add, Nat.add_eq_zero_iff, one_ne_zero, and_false, ite_false,
-      pow_zero, mul_one]
-    refine tsum_congr fun k => ?_
+  have hr (k : ℕ) : Real.exp (-((k : ℝ) + 1) * y) = Real.exp (-y) ^ (k + 1) := by
     rw [← Real.exp_nat_mul]
     push_cast
     ring_nf
+  have hw (k : ℕ) : Complex.exp (-((k : ℂ) + 1) * ((y : ℂ) + 2 * Real.pi * Complex.I *
+      (-θ / (2 * Real.pi) : ℝ))) = (Real.exp (-y) * Complex.exp (Complex.I * θ)) ^ (k + 1) := by
+    rw [Complex.ofReal_exp, ← Complex.exp_add, ← Complex.exp_nat_mul]
+    have : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hπ.ne'
+    push_cast
+    field_simp
+    ring_nf
+  simp only [hr, hw] at h2
+  set z : ℂ := Real.exp (-y) * Complex.exp (Complex.I * θ)
+  have hz : ‖z‖ = Real.exp (-y) := by
+    rw [norm_mul, Complex.norm_exp_I_mul_ofReal, mul_one, Complex.norm_of_nonneg hr0.le]
+  have hs : HasSum _ (realSum _ 0 _) := (summable_realSum hc 0 hr0.le hr1).hasSum
+  have hb' : Summable fun k : ℕ => b (k + 1) * Real.exp (-y) ^ (k + 1) :=
+    .of_nonneg_of_le (fun k => mul_nonneg (hb _) (by positivity)) (fun k => by
+      simpa using mul_le_mul_of_nonneg_right (le_logCoeff hb k.succ_ne_zero) (by positivity))
+      ((summable_nat_add_iff 1).mpr hs.summable)
+  have hbz : Summable fun k : ℕ => (b (k + 1) : ℂ) * z ^ (k + 1) := .of_norm (hb'.congr fun k => by
+    rw [norm_mul, norm_pow, hz, Complex.norm_of_nonneg (hb _)])
+  -- both sides are sums over `k ≥ 1`, and the summands compare because `b k ≤ logCoeff b k`
+  have h1 := (hasSum_nat_add_iff' 1).mpr
+    ((Complex.hasSum_re (hasSum_powerSum hc 0 (hz.trans_lt hr1))).sub hs)
+  simp only [Finset.sum_range_one, hc.zero, zero_mul, sub_zero, pow_zero, mul_one,
+    Complex.re_ofReal_mul] at h1
+  rw [← neg_mul]
+  refine (hasSum_le (fun k => ?_) h1 ((Complex.hasSum_re hbz.hasSum).sub hb'.hasSum)).trans h2
+  have h3 : (z ^ (k + 1)).re ≤ Real.exp (-y) ^ (k + 1) :=
+    (Complex.re_le_norm _).trans_eq (by rw [norm_pow, hz])
+  rw [Complex.re_ofReal_mul]
+  nlinarith [mul_le_mul_of_nonneg_right (le_logCoeff hb k.succ_ne_zero) (sub_nonneg.mpr h3)]
 
 end Helpers
 
