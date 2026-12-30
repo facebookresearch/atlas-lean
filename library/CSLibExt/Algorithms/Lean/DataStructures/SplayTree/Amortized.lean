@@ -245,21 +245,6 @@ theorem weight_splay [LinearOrder α] (w : α → ℝ) (x : α) (t : BinaryTree 
     weight w (splay x t) = weight w t := by
   rw [weight_eq_sum_inorder, weight_eq_sum_inorder, inorder_splay]
 
-private theorem splay_eq_node_of_node_w [LinearOrder α] (w : α → ℝ) (x a : α)
-    (b c : BinaryTree α) :
-    ∃ d A B, splay x (.node a b c) = .node d A B ∧
-      weight w A + w d + weight w B = weight w (.node a b c) := by
-  cases hs : splay x (.node a b c) with
-  | nil =>
-      have h := numNodes_splay (x := x) (t := .node a b c)
-      rw [hs] at h
-      simp at h
-  | node d A B =>
-      refine ⟨d, A, B, rfl, ?_⟩
-      have h := weight_splay w x (.node a b c)
-      rw [hs] at h
-      exact h
-
 private theorem lgR_mono {a b : ℝ} (ha : 0 < a) (h : a ≤ b) :
     Real.logb 2 a ≤ Real.logb 2 b :=
   Real.logb_le_logb_of_le (by norm_num) ha h
@@ -278,429 +263,15 @@ private theorem lgR_add_le {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (h : a + b �
   push_cast at hlog
   linarith
 
-private theorem zig_stepW {T K L : ℝ} (hK : 0 < K) (hKT : K ≤ T) (hL : 0 < L) (hLT : L ≤ T) :
-    Real.logb 2 K - Real.logb 2 L ≤ 3 * (Real.logb 2 T - Real.logb 2 L) := by
-  have h1 := lgR_mono hK hKT
-  have h2 := lgR_mono hL hLT
-  linarith
+local grind_pattern lgR_mono => Real.logb 2 a, Real.logb 2 b
 
-private theorem zigzig_stepW {T L M K N : ℝ} (hL : 0 < L) (hLM : L ≤ M) (hN : 0 < N)
-    (hNT : N ≤ T) (hK : 0 < K) (hLK : L + K ≤ T) :
-    2 + Real.logb 2 K + Real.logb 2 N - Real.logb 2 L - Real.logb 2 M ≤
-      3 * (Real.logb 2 T - Real.logb 2 L) := by
-  have h1 := lgR_mono hL hLM
-  have h2 := lgR_mono hN hNT
-  have h3 := lgR_add_le hL hK hLK
-  linarith
+private theorem focus_left [LinearOrder α] {x k : α} {l : BinaryTree α} (r : BinaryTree α)
+    (hl : l ≠ .nil) (hk : x < k) : focus x (.node k l r) = focus x l := by
+  cases l <;> simp_all [focus, hk.ne]
 
-private theorem zigzag_stepW {T L M K N : ℝ} (hL : 0 < L) (hLM : L ≤ M) (hLT : L ≤ T)
-    (hN : 0 < N) (hK : 0 < K) (hNK : N + K ≤ T) :
-    2 + Real.logb 2 N + Real.logb 2 K - Real.logb 2 L - Real.logb 2 M ≤
-      3 * (Real.logb 2 T - Real.logb 2 L) := by
-  have h1 := lgR_mono hL hLM
-  have h2 := lgR_mono hL hLT
-  have h3 := lgR_add_le hN hK hNK
-  linarith
-
-private theorem access_aux [LinearOrder α] {w : α → ℝ} (hw : ∀ a, 0 < w a) (x : α) (n : ℕ) :
-    ∀ t : BinaryTree α, t.numNodes ≤ n →
-      (cost x t : ℝ) + potentialW w (splay x t) - potentialW w t ≤
-        3 * (Real.logb 2 (weight w t) - Real.logb 2 (weight w (focus x t))) + 1 := by
-  induction n with
-  | zero =>
-      intro t ht
-      cases t with
-      | nil => rw [cost, rotations.eq_def]; simp [focus, potentialW, weight]
-      | node _ _ _ => simp at ht
-  | succ n ih =>
-      intro t ht
-      cases t with
-      | nil => rw [cost, rotations.eq_def]; simp [focus, potentialW, weight]
-      | node k l r =>
-      by_cases hxk : x = k
-      · -- the key is at the root: nothing happens
-        subst hxk
-        have hs : splay x (.node x l r) = .node x l r := by unfold splay; simp
-        have hc : cost x (.node x l r) = 1 := by rw [cost, rotations.eq_def]; simp
-        simp [hs, hc, focus]
-      by_cases hlt : x < k
-      · cases l with
-        | nil =>
-            have hs : splay x (.node k .nil r) = .node k .nil r := by
-              unfold splay; simp [hxk, hlt]
-            rw [cost, rotations.eq_def]; simp [focus, hs, hxk, hlt]
-        | node lk ll lr =>
-          by_cases hxl : x = lk
-          · -- zig
-            subst hxl
-            have hs : splay x (.node k (.node x ll lr) r) = .node x ll (.node k lr r) := by
-              unfold splay; simp [hxk, hlt]
-            have hc : cost x (.node k (.node x ll lr) r) = 1 := by
-              rw [cost, rotations.eq_def]; simp [hxk, hlt]
-            have hf : focus x (.node k (.node x ll lr) r) = .node x ll lr := by
-              simp [focus, hxk, hlt]
-            rw [hs, hc, hf]
-            have := weight_nonneg hw ll
-            have := weight_nonneg hw lr
-            have := weight_nonneg hw r
-            have := hw x
-            have := hw k
-            have := zig_stepW (T := weight w (BinaryTree.node k (.node x ll lr) r))
-              (K := weight w (BinaryTree.node k lr r)) (L := weight w (BinaryTree.node x ll lr))
-              (by simp only [weight]; linarith)
-              (by simp only [weight]; linarith)
-              (by simp only [weight]; linarith)
-              (by simp only [weight]; linarith)
-            have hT : weight w (BinaryTree.node x ll (.node k lr r)) =
-                weight w (BinaryTree.node k (.node x ll lr) r) := by simp only [weight]; linarith
-            simp only [potentialW, hT]
-            push_cast
-            linarith
-          by_cases hll : x < lk
-          · cases ll with
-            | nil =>
-                -- fallback zig on `lk`
-                have hs : splay x (.node k (.node lk .nil lr) r) =
-                    .node lk .nil (.node k lr r) := by
-                  unfold splay; simp [hxk, hlt, hxl, hll]
-                have hc : cost x (.node k (.node lk .nil lr) r) = 1 := by
-                  rw [cost, rotations.eq_def]; simp [hxk, hlt, hxl, hll]
-                have hf : focus x (.node k (.node lk .nil lr) r) = .node lk .nil lr := by
-                  simp [focus, hxk, hlt, hxl, hll]
-                rw [hs, hc, hf]
-                have := weight_nonneg hw lr
-                have := weight_nonneg hw r
-                have := hw lk
-                have := hw k
-                have := zig_stepW (T := weight w (BinaryTree.node k (.node lk .nil lr) r))
-                  (K := weight w (BinaryTree.node k lr r))
-                  (L := weight w (BinaryTree.node lk .nil lr))
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                have hT : weight w (BinaryTree.node lk .nil (.node k lr r)) =
-                    weight w (BinaryTree.node k (.node lk .nil lr) r) := by
-                  simp only [weight]; linarith
-                simp only [potentialW, hT]
-                push_cast
-                linarith
-            | node a b c =>
-                -- zig-zig
-                obtain ⟨d, A, B, hsp, hAB⟩ := splay_eq_node_of_node_w w x a b c
-                have hs : splay x (.node k (.node lk (.node a b c) lr) r) =
-                    .node d A (.node lk B (.node k lr r)) := by
-                  unfold splay; simp [hxk, hlt, hxl, hll, hsp]
-                have hrot : rotations x (.node k (.node lk (.node a b c) lr) r) =
-                    rotations x (.node a b c) + 2 := by
-                  rw [rotations.eq_def]; simp [hxk, hlt, hxl, hll]
-                have hc : cost x (.node k (.node lk (.node a b c) lr) r) =
-                    rotations x (.node a b c) + 2 := by
-                  rw [cost, hrot]; omega
-                have hf : focus x (.node k (.node lk (.node a b c) lr) r) =
-                    focus x (.node a b c) := by
-                  simp [focus, hxk, hlt, hxl, hll]
-                have hsize : (BinaryTree.node a b c).numNodes ≤ n := by
-                  simp only [BinaryTree.numNodes] at ht ⊢; omega
-                have hih := ih (.node a b c) hsize
-                have hcle : (rotations x (.node a b c) : ℝ) ≤ cost x (.node a b c) := by
-                  exact_mod_cast le_max_right _ _
-                rw [hsp] at hih
-                rw [hs, hc, hf]
-                set ll : BinaryTree α := .node a b c with hlldef
-                have hll1 : 0 < weight w ll := weight_node_pos hw a b c
-                have := weight_nonneg hw A
-                have := weight_nonneg hw B
-                have := weight_nonneg hw ll
-                have := weight_nonneg hw lr
-                have := weight_nonneg hw r
-                have := hw d
-                have := hw lk
-                have := hw k
-                have := zigzig_stepW (T := weight w (BinaryTree.node k (.node lk ll lr) r))
-                  (L := weight w ll) (M := weight w (BinaryTree.node lk ll lr))
-                  (K := weight w (BinaryTree.node k lr r))
-                  (N := weight w (BinaryTree.node lk B (.node k lr r)))
-                  hll1 (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                have hT : weight w (BinaryTree.node d A (.node lk B (.node k lr r))) =
-                    weight w (BinaryTree.node k (.node lk ll lr) r) := by
-                  simp only [weight]; linarith
-                have hD : weight w (BinaryTree.node d A B) = weight w ll := by
-                  simp only [weight]; linarith
-                simp only [potentialW, hT] at hih ⊢
-                rw [hD] at hih
-                push_cast at hih ⊢
-                linarith
-          · cases lr with
-            | nil =>
-                have hs : splay x (.node k (.node lk ll .nil) r) =
-                    .node lk ll (.node k .nil r) := by
-                  unfold splay; simp [hxk, hlt, hxl, hll]
-                have hc : cost x (.node k (.node lk ll .nil) r) = 1 := by
-                  rw [cost, rotations.eq_def]; simp [hxk, hlt, hxl, hll]
-                have hf : focus x (.node k (.node lk ll .nil) r) = .node lk ll .nil := by
-                  simp [focus, hxk, hlt, hxl, hll]
-                rw [hs, hc, hf]
-                have := weight_nonneg hw ll
-                have := weight_nonneg hw r
-                have := hw lk
-                have := hw k
-                have := zig_stepW (T := weight w (BinaryTree.node k (.node lk ll .nil) r))
-                  (K := weight w (BinaryTree.node k .nil r))
-                  (L := weight w (BinaryTree.node lk ll .nil))
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                have hT : weight w (BinaryTree.node lk ll (.node k .nil r)) =
-                    weight w (BinaryTree.node k (.node lk ll .nil) r) := by
-                  simp only [weight]; linarith
-                simp only [potentialW, hT]
-                push_cast
-                linarith
-            | node a b c =>
-                -- zig-zag
-                obtain ⟨d, A, B, hsp, hAB⟩ := splay_eq_node_of_node_w w x a b c
-                have hs : splay x (.node k (.node lk ll (.node a b c)) r) =
-                    .node d (.node lk ll A) (.node k B r) := by
-                  unfold splay; simp [hxk, hlt, hxl, hll, hsp]
-                have hrot : rotations x (.node k (.node lk ll (.node a b c)) r) =
-                    rotations x (.node a b c) + 2 := by
-                  rw [rotations.eq_def]; simp [hxk, hlt, hxl, hll]
-                have hc : cost x (.node k (.node lk ll (.node a b c)) r) =
-                    rotations x (.node a b c) + 2 := by
-                  rw [cost, hrot]; omega
-                have hf : focus x (.node k (.node lk ll (.node a b c)) r) =
-                    focus x (.node a b c) := by
-                  simp [focus, hxk, hlt, hxl, hll]
-                have hsize : (BinaryTree.node a b c).numNodes ≤ n := by
-                  simp only [BinaryTree.numNodes] at ht ⊢; omega
-                have hih := ih (.node a b c) hsize
-                have hcle : (rotations x (.node a b c) : ℝ) ≤ cost x (.node a b c) := by
-                  exact_mod_cast le_max_right _ _
-                rw [hsp] at hih
-                rw [hs, hc, hf]
-                set lr : BinaryTree α := .node a b c with hlrdef
-                have hlr1 : 0 < weight w lr := weight_node_pos hw a b c
-                have := weight_nonneg hw ll
-                have := weight_nonneg hw A
-                have := weight_nonneg hw B
-                have := weight_nonneg hw lr
-                have := weight_nonneg hw r
-                have := hw d
-                have := hw lk
-                have := hw k
-                have := zigzag_stepW (T := weight w (BinaryTree.node k (.node lk ll lr) r))
-                  (L := weight w lr) (M := weight w (BinaryTree.node lk ll lr))
-                  (N := weight w (BinaryTree.node lk ll A))
-                  (K := weight w (BinaryTree.node k B r))
-                  hlr1 (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                have hT : weight w (BinaryTree.node d (.node lk ll A) (.node k B r)) =
-                    weight w (BinaryTree.node k (.node lk ll lr) r) := by
-                  simp only [weight]; linarith
-                have hD : weight w (BinaryTree.node d A B) = weight w lr := by
-                  simp only [weight]; linarith
-                simp only [potentialW, hT] at hih ⊢
-                rw [hD] at hih
-                push_cast at hih ⊢
-                linarith
-      · cases r with
-        | nil =>
-            have hs : splay x (.node k l .nil) = .node k l .nil := by
-              unfold splay; simp [hxk, hlt]
-            rw [cost, rotations.eq_def]; simp [focus, hs, hxk, hlt]
-        | node rk rl rr =>
-          by_cases hxr : x = rk
-          · -- zig
-            subst hxr
-            have hs : splay x (.node k l (.node x rl rr)) = .node x (.node k l rl) rr := by
-              unfold splay; simp [hxk, hlt]
-            have hc : cost x (.node k l (.node x rl rr)) = 1 := by
-              rw [cost, rotations.eq_def]; simp [hxk, hlt]
-            have hf : focus x (.node k l (.node x rl rr)) = .node x rl rr := by
-              simp [focus, hxk, hlt]
-            rw [hs, hc, hf]
-            have := weight_nonneg hw l
-            have := weight_nonneg hw rl
-            have := weight_nonneg hw rr
-            have := hw x
-            have := hw k
-            have := zig_stepW (T := weight w (BinaryTree.node k l (.node x rl rr)))
-              (K := weight w (BinaryTree.node k l rl)) (L := weight w (BinaryTree.node x rl rr))
-              (by simp only [weight]; linarith)
-              (by simp only [weight]; linarith)
-              (by simp only [weight]; linarith)
-              (by simp only [weight]; linarith)
-            have hT : weight w (BinaryTree.node x (.node k l rl) rr) =
-                weight w (BinaryTree.node k l (.node x rl rr)) := by simp only [weight]; linarith
-            simp only [potentialW, hT]
-            push_cast
-            linarith
-          by_cases hrr : rk < x
-          · have hnot : ¬ x < rk := not_lt.mpr hrr.le
-            cases rr with
-            | nil =>
-                have hs : splay x (.node k l (.node rk rl .nil)) =
-                    .node rk (.node k l rl) .nil := by
-                  unfold splay; simp [hxk, hlt, hxr, hrr]
-                have hc : cost x (.node k l (.node rk rl .nil)) = 1 := by
-                  rw [cost, rotations.eq_def]; simp [hxk, hlt, hxr, hrr]
-                have hf : focus x (.node k l (.node rk rl .nil)) = .node rk rl .nil := by
-                  simp [focus, hxk, hlt, hxr, hnot]
-                rw [hs, hc, hf]
-                have := weight_nonneg hw l
-                have := weight_nonneg hw rl
-                have := hw rk
-                have := hw k
-                have := zig_stepW (T := weight w (BinaryTree.node k l (.node rk rl .nil)))
-                  (K := weight w (BinaryTree.node k l rl))
-                  (L := weight w (BinaryTree.node rk rl .nil))
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                have hT : weight w (BinaryTree.node rk (.node k l rl) .nil) =
-                    weight w (BinaryTree.node k l (.node rk rl .nil)) := by
-                  simp only [weight]; linarith
-                simp only [potentialW, hT]
-                push_cast
-                linarith
-            | node a b c =>
-                -- zig-zig
-                obtain ⟨d, A, B, hsp, hAB⟩ := splay_eq_node_of_node_w w x a b c
-                have hs : splay x (.node k l (.node rk rl (.node a b c))) =
-                    .node d (.node rk (.node k l rl) A) B := by
-                  unfold splay; simp [hxk, hlt, hxr, hrr, hsp]
-                have hrot : rotations x (.node k l (.node rk rl (.node a b c))) =
-                    rotations x (.node a b c) + 2 := by
-                  rw [rotations.eq_def]; simp [hxk, hlt, hxr, hrr]
-                have hc : cost x (.node k l (.node rk rl (.node a b c))) =
-                    rotations x (.node a b c) + 2 := by
-                  rw [cost, hrot]; omega
-                have hf : focus x (.node k l (.node rk rl (.node a b c))) =
-                    focus x (.node a b c) := by
-                  simp [focus, hxk, hlt, hxr, hnot]
-                have hsize : (BinaryTree.node a b c).numNodes ≤ n := by
-                  simp only [BinaryTree.numNodes] at ht ⊢; omega
-                have hih := ih (.node a b c) hsize
-                have hcle : (rotations x (.node a b c) : ℝ) ≤ cost x (.node a b c) := by
-                  exact_mod_cast le_max_right _ _
-                rw [hsp] at hih
-                rw [hs, hc, hf]
-                set rr : BinaryTree α := .node a b c with hrrdef
-                have hrr1 : 0 < weight w rr := weight_node_pos hw a b c
-                have := weight_nonneg hw l
-                have := weight_nonneg hw rl
-                have := weight_nonneg hw A
-                have := weight_nonneg hw B
-                have := weight_nonneg hw rr
-                have := hw d
-                have := hw rk
-                have := hw k
-                have := zigzig_stepW (T := weight w (BinaryTree.node k l (.node rk rl rr)))
-                  (L := weight w rr) (M := weight w (BinaryTree.node rk rl rr))
-                  (K := weight w (BinaryTree.node k l rl))
-                  (N := weight w (BinaryTree.node rk (.node k l rl) A))
-                  hrr1 (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                have hT : weight w (BinaryTree.node d (.node rk (.node k l rl) A) B) =
-                    weight w (BinaryTree.node k l (.node rk rl rr)) := by
-                  simp only [weight]; linarith
-                have hD : weight w (BinaryTree.node d A B) = weight w rr := by
-                  simp only [weight]; linarith
-                simp only [potentialW, hT] at hih ⊢
-                rw [hD] at hih
-                push_cast at hih ⊢
-                linarith
-          · have hlt' : x < rk := lt_of_le_of_ne (not_lt.mp hrr) hxr
-            cases rl with
-            | nil =>
-                have hs : splay x (.node k l (.node rk .nil rr)) =
-                    .node rk (.node k l .nil) rr := by
-                  unfold splay; simp [hxk, hlt, hxr, hrr]
-                have hc : cost x (.node k l (.node rk .nil rr)) = 1 := by
-                  rw [cost, rotations.eq_def]; simp [hxk, hlt, hxr, hrr]
-                have hf : focus x (.node k l (.node rk .nil rr)) = .node rk .nil rr := by
-                  simp [focus, hxk, hlt, hxr, hlt']
-                rw [hs, hc, hf]
-                have := weight_nonneg hw l
-                have := weight_nonneg hw rr
-                have := hw rk
-                have := hw k
-                have := zig_stepW (T := weight w (BinaryTree.node k l (.node rk .nil rr)))
-                  (K := weight w (BinaryTree.node k l .nil))
-                  (L := weight w (BinaryTree.node rk .nil rr))
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                have hT : weight w (BinaryTree.node rk (.node k l .nil) rr) =
-                    weight w (BinaryTree.node k l (.node rk .nil rr)) := by
-                  simp only [weight]; linarith
-                simp only [potentialW, hT]
-                push_cast
-                linarith
-            | node a b c =>
-                -- zig-zag
-                obtain ⟨d, A, B, hsp, hAB⟩ := splay_eq_node_of_node_w w x a b c
-                have hs : splay x (.node k l (.node rk (.node a b c) rr)) =
-                    .node d (.node k l A) (.node rk B rr) := by
-                  unfold splay; simp [hxk, hlt, hxr, hrr, hsp]
-                have hrot : rotations x (.node k l (.node rk (.node a b c) rr)) =
-                    rotations x (.node a b c) + 2 := by
-                  rw [rotations.eq_def]; simp [hxk, hlt, hxr, hrr]
-                have hc : cost x (.node k l (.node rk (.node a b c) rr)) =
-                    rotations x (.node a b c) + 2 := by
-                  rw [cost, hrot]; omega
-                have hf : focus x (.node k l (.node rk (.node a b c) rr)) =
-                    focus x (.node a b c) := by
-                  simp [focus, hxk, hlt, hxr, hlt']
-                have hsize : (BinaryTree.node a b c).numNodes ≤ n := by
-                  simp only [BinaryTree.numNodes] at ht ⊢; omega
-                have hih := ih (.node a b c) hsize
-                have hcle : (rotations x (.node a b c) : ℝ) ≤ cost x (.node a b c) := by
-                  exact_mod_cast le_max_right _ _
-                rw [hsp] at hih
-                rw [hs, hc, hf]
-                set rl : BinaryTree α := .node a b c with hrldef
-                have hrl1 : 0 < weight w rl := weight_node_pos hw a b c
-                have := weight_nonneg hw l
-                have := weight_nonneg hw A
-                have := weight_nonneg hw B
-                have := weight_nonneg hw rl
-                have := weight_nonneg hw rr
-                have := hw d
-                have := hw rk
-                have := hw k
-                have := zigzag_stepW (T := weight w (BinaryTree.node k l (.node rk rl rr)))
-                  (L := weight w rl) (M := weight w (BinaryTree.node rk rl rr))
-                  (N := weight w (BinaryTree.node k l A))
-                  (K := weight w (BinaryTree.node rk B rr))
-                  hrl1 (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                  (by simp only [weight]; linarith)
-                have hT : weight w (BinaryTree.node d (.node k l A) (.node rk B rr)) =
-                    weight w (BinaryTree.node k l (.node rk rl rr)) := by
-                  simp only [weight]; linarith
-                have hD : weight w (BinaryTree.node d A B) = weight w rl := by
-                  simp only [weight]; linarith
-                simp only [potentialW, hT] at hih ⊢
-                rw [hD] at hih
-                push_cast at hih ⊢
-                linarith
+private theorem focus_right [LinearOrder α] {x k : α} (l : BinaryTree α) {r : BinaryTree α}
+    (hr : r ≠ .nil) (hxk : x ≠ k) (hk : ¬x < k) : focus x (.node k l r) = focus x r := by
+  cases r <;> simp_all [focus]
 
 /-- **Access lemma for splay trees.** For every assignment of positive weights `w` to the keys,
 every binary tree `t` and every key `x`, the amortized cost of splaying `t` at `x`, namely its
@@ -712,8 +283,45 @@ No search-tree ordering is needed. -/
 theorem access_lemma_weighted [LinearOrder α] {w : α → ℝ} (hw : ∀ a, 0 < w a) (x : α)
     (t : BinaryTree α) :
     (cost x t : ℝ) + potentialW w (splay x t) - potentialW w t ≤
-      3 * (Real.logb 2 (weight w t) - Real.logb 2 (weight w (focus x t))) + 1 :=
-  access_aux hw x t.numNodes t le_rfl
+      3 * (Real.logb 2 (weight w t) - Real.logb 2 (weight w (focus x t))) + 1 := by
+  have hW := weight_nonneg hw
+  have hlt : ∀ k, k < x → ¬x < k := fun _ => lt_asymm
+  have hgt : ∀ k, ¬x = k → ¬k < x → x < k := fun _ hne h => lt_of_le_of_ne (not_lt.mp h) hne
+  fun_induction splay x t
+  -- no rotation
+  case case1 | case2 | case3 | case9 => rw [cost, rotations.eq_def]; simp [focus, *]
+  -- a zig, on the node holding `x` or at the end of the search path
+  case case4 | case5 h _ | case7 h _ | case10 | case11 h _ | case13 h _ =>
+    try obtain rfl := splay_eq_nil.mp h
+    rw [cost, rotations.eq_def]
+    simp [focus, potentialW, weight, *]
+    grind
+  -- a zig-zig or a zig-zag above the splayed subtree `s`: two of the ranks add up to at most
+  -- `2 log₂ W(t) - 2`
+  case' case6 k r _ _ a s b _ _ d c c' h ih =>
+    have hlog := @lgR_add_le (weight w s) (weight w (.node k b r))
+      (weight w (.node k (.node a s b) r))
+  case' case8 k r _ _ a b s _ _ d c c' h ih =>
+    have hlog := @lgR_add_le (weight w (.node a b c)) (weight w (.node k c' r))
+      (weight w (.node k (.node a b s) r))
+  case' case12 k l _ _ a b s _ _ d c c' h ih =>
+    have hlog := @lgR_add_le (weight w s) (weight w (.node k l b))
+      (weight w (.node k l (.node a b s)))
+  case' case14 k l _ _ a s b _ _ d c c' h ih =>
+    have hlog := @lgR_add_le (weight w (.node k l c)) (weight w (.node a c' b))
+      (weight w (.node k l (.node a s b)))
+  all_goals
+    have hs := congrArg (weight w) h
+    have hc : (rotations x s : ℝ) ≤ cost x s := mod_cast le_max_right _ _
+    rw [weight_splay] at hs
+    rw [h] at ih
+    cases s with
+    | nil => cases h
+    | node e u v =>
+      rw [cost, rotations.eq_def]
+      simp only [potentialW, weight] at ih hs hlog ⊢
+      simp [focus_left, focus_right, *]
+      grind
 
 /-- **Unit weights give the number of nodes.**
 With every weight equal to one, the weight of a binary tree is its number of nodes: $W(t) = |t|$. -/
@@ -770,6 +378,27 @@ theorem potential_nonneg : ∀ t : BinaryTree α, 0 ≤ potential t
       simp only [potential]
       linarith
 
+theorem potentialW_le_card_mul {w : α → ℝ} (hw : ∀ a, 0 < w a) : ∀ t : BinaryTree α,
+    potentialW w t ≤ (t.numNodes : ℝ) * Real.logb 2 (weight w t)
+  | .nil => by simp [potentialW]
+  | .node k l r => by
+      have hl := potentialW_le_card_mul hw l
+      have hr := potentialW_le_card_mul hw r
+      have hle : ∀ s : BinaryTree α, weight w s ≤ weight w (.node k l r) →
+          (s.numNodes : ℝ) * Real.logb 2 (weight w s) ≤
+            s.numNodes * Real.logb 2 (weight w (.node k l r)) := by
+        intro s hs
+        cases s with
+        | nil => simp
+        | node a b c =>
+            exact mul_le_mul_of_nonneg_left (lgR_mono (weight_node_pos hw a b c) hs)
+              (by positivity)
+      have hlT := hle l (by simp only [weight]; linarith [weight_nonneg hw r, hw k])
+      have hrT := hle r (by simp only [weight]; linarith [weight_nonneg hw l, hw k])
+      rw [potentialW]
+      push_cast [BinaryTree.numNodes]
+      nlinarith
+
 /-- **Upper bound on the splay-tree potential.**
 A binary tree with $n$ nodes has potential at most $n \log_2 n$ (which is $0$ for $n = 0$): each of
 its $n$ subtrees has at most $n$ nodes.
@@ -778,28 +407,9 @@ Source: D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J.
 652–686, §2, the remark before Theorem 1 (net decrease in potential at most $\sum_i \log_2(W/w(i))$,
 which is $n \log_2 n$ for unit weights). -/
 theorem potential_le : ∀ t : BinaryTree α,
-    potential t ≤ (t.numNodes : ℝ) * Real.logb 2 (t.numNodes : ℝ)
-  | .nil => by simp [potential]
-  | .node k l r => by
-      have hl := potential_le l
-      have hr := potential_le r
-      have hT : 1 ≤ (BinaryTree.node k l r).numNodes := by simp
-      have hlT : l.numNodes * Real.logb 2 (l.numNodes : ℝ) ≤
-          l.numNodes * Real.logb 2 ((BinaryTree.node k l r).numNodes : ℝ) := by
-        rcases Nat.eq_zero_or_pos l.numNodes with h0 | h0
-        · simp [h0]
-        · exact mul_le_mul_of_nonneg_left (lg_mono h0 (by simp; omega)) (by positivity)
-      have hrT : r.numNodes * Real.logb 2 (r.numNodes : ℝ) ≤
-          r.numNodes * Real.logb 2 ((BinaryTree.node k l r).numNodes : ℝ) := by
-        rcases Nat.eq_zero_or_pos r.numNodes with h0 | h0
-        · simp [h0]
-        · exact mul_le_mul_of_nonneg_left (lg_mono h0 (by simp; omega)) (by positivity)
-      have hsum : ((BinaryTree.node k l r).numNodes : ℝ) =
-          (l.numNodes : ℝ) + r.numNodes + 1 := by simp
-      simp only [potential]
-      rw [hsum] at ⊢
-      rw [hsum] at hlT hrT
-      nlinarith
+    potential t ≤ (t.numNodes : ℝ) * Real.logb 2 (t.numNodes : ℝ) := fun t => by
+  simpa only [potential_eq_potentialW_one, weight_one] using
+    potentialW_le_card_mul (fun _ : α => one_pos) t
 
 /-- **Trees of a run of splays.**
 Over a linear order, for a sequence of keys $x_0, x_1, \dots$ and a binary tree $t$, the trees
@@ -878,21 +488,6 @@ individual rotations (with a minimum of one), whereas the reference counts
 time-function steps. -/
 def costInsert [LinearOrder α] (x : α) (t : BinaryTree α) : ℕ :=
   cost x t
-
-private theorem rotationsMax_node_node_of_nil {k rk : α} {l rl rr : BinaryTree α}
-    (h : splayMax rr = .nil) :
-    rotationsMax (.node k l (.node rk rl rr)) = 1 := by
-  unfold rotationsMax
-  simp [h]
-
-private theorem rotationsMax_node_node_of_node {k rk c : α} {l rl rr C D : BinaryTree α}
-    (h : splayMax rr = .node c C D) :
-    rotationsMax (.node k l (.node rk rl rr)) = rotationsMax rr + 2 := by
-  have heq : rotationsMax (.node k l (.node rk rl rr)) =
-      match splayMax rr with
-      | .nil => 1
-      | .node _ _ _ => rotationsMax rr + 2 := rfl
-  rw [heq, h]
 
 private theorem costDelete_eq_of_nil [LinearOrder α] {x : α} {t : BinaryTree α}
     (hsp : splay x t = .nil) : costDelete x t = 1 := by
@@ -987,98 +582,37 @@ private theorem potential_delete_eq_of_eq_node [LinearOrder α] {x a m : α}
   rw [delete_eq_of_eq_node hsp hxa hmax]
   simp only [potential, hnum]
 
-/-- **Splaying for the maximum costs as many rotations as splaying for that key.**
-On a search tree, `splayMax t` performs exactly the rotations that `splay a t`
-performs when `a` is at least every key of `t`: the search for `a` always turns
-right, so the two recursions take the same zig-zig steps. -/
-private theorem rotationsMax_eq_rotations_aux [LinearOrder α] (n : Nat) (t : BinaryTree α)
-    (h : t.numNodes ≤ n) (hOrd : BinarySearchTree.Ordered t) {a : α}
-    (ha : ∀ y ∈ t, y ≤ a) :
-    rotationsMax t = rotations a t := by
-  induction n generalizing t with
-  | zero =>
-      cases t with
-      | nil => rfl
-      | node k l r => simp only [BinaryTree.numNodes] at h; omega
-  | succ n ih =>
-      cases t with
-      | nil => rfl
-      | node k l r =>
-          cases r with
-          | nil =>
-              have hk : k ≤ a := ha k (Or.inr (Or.inl rfl))
-              have hrot : rotations a (.node k l .nil) = 0 := by
-                rw [rotations.eq_def]
-                by_cases hak : a = k
-                · simp [hak]
-                · have hka : k < a := lt_of_le_of_ne hk (fun hh => hak hh.symm)
-                  simp [hak, not_lt.mpr (le_of_lt hka)]
-              calc rotationsMax (.node k l .nil) = 0 := rfl
-                _ = rotations a (.node k l .nil) := hrot.symm
-          | node rk rl rr =>
-              obtain ⟨hOrdL, hOrdR, hAllL, hAllR⟩ := hOrd
-              obtain ⟨-, hkrk, -⟩ := hAllR
-              have hka : k < a :=
-                lt_of_lt_of_le hkrk (ha rk (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-              have hrka : rk ≤ a := ha rk (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
-              rcases lt_trichotomy a rk with hlt | heq | hgt
-              · exact absurd (lt_of_lt_of_le hlt hrka) (lt_irrefl a)
-              · have hrr : rr = .nil := by
-                  cases rr with
-                  | nil => rfl
-                  | node s b c =>
-                      exfalso
-                      have hsle : s ≤ a :=
-                        ha s (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
-                      obtain ⟨-, -, -, hAllR2⟩ := hOrdR
-                      obtain ⟨-, hrks, -⟩ := hAllR2
-                      rw [heq] at hsle
-                      exact absurd (lt_of_lt_of_le hrks hsle) (lt_irrefl rk)
-                subst hrr
-                have hrot : rotations a (.node k l (.node rk rl .nil)) = 1 := by
-                  rw [rotations.eq_def]
-                  simp [ne_of_gt hkrk, not_lt.mpr (le_of_lt hkrk), heq]
-                calc rotationsMax (.node k l (.node rk rl .nil)) = 1 :=
-                      rotationsMax_node_node_of_nil rfl
-                  _ = rotations a (.node k l (.node rk rl .nil)) := hrot.symm
-              · cases rr with
-                | nil =>
-                    have hrot : rotations a (.node k l (.node rk rl .nil)) = 1 := by
-                      rw [rotations.eq_def]
-                      simp [ne_of_gt hka, not_lt.mpr (le_of_lt hka), ne_of_gt hgt, hgt]
-                    calc rotationsMax (.node k l (.node rk rl .nil)) = 1 :=
-                          rotationsMax_node_node_of_nil rfl
-                      _ = rotations a (.node k l (.node rk rl .nil)) := hrot.symm
-                | node s b c =>
-                    cases hsp : splayMax (.node s b c) with
-                    | nil => exact absurd hsp (splayMax_ne_nil (by simp))
-                    | node cc C D =>
-                        have hrot : rotations a (.node k l (.node rk rl (.node s b c))) =
-                            rotations a (.node s b c) + 2 := by
-                          rw [rotations.eq_def]
-                          simp [ne_of_gt hka, not_lt.mpr (le_of_lt hka), ne_of_gt hgt, hgt]
-                        have hih : rotationsMax (.node s b c) = rotations a (.node s b c) := by
-                          apply ih
-                          · simp only [BinaryTree.numNodes] at h ⊢
-                            omega
-                          · obtain ⟨-, hOrdRR, -, -⟩ := hOrdR
-                            exact hOrdRR
-                          · intro y hy
-                            exact ha y (Or.inr (Or.inr (Or.inr (Or.inr hy))))
-                        calc rotationsMax (.node k l (.node rk rl (.node s b c)))
-                            = rotationsMax (.node s b c) + 2 :=
-                              rotationsMax_node_node_of_node hsp
-                          _ = rotations a (.node s b c) + 2 := by rw [hih]
-                          _ = rotations a (.node k l (.node rk rl (.node s b c))) :=
-                              hrot.symm
-
 /-- **Splaying for the rightmost key costs as many rotations as splaying for an upper bound.**
 For a search tree `t` and a key `a` at least every key of
 `t`, splaying for the rightmost key costs as many rotations as splaying for `a`. -/
 public theorem rotationsMax_eq_rotations [LinearOrder α] {t : BinaryTree α}
     (hOrd : BinarySearchTree.Ordered t) {a : α} (ha : ∀ y ∈ t, y ≤ a) :
-    rotationsMax t = rotations a t :=
-  rotationsMax_eq_rotations_aux t.numNodes t (by omega) hOrd ha
+    rotationsMax t = rotations a t := by
+  -- the search for `a` always turns right, so the two recursions take the same steps
+  fun_induction rotationsMax t with
+  | case1 => rfl
+  | case2 k l =>
+      rw [rotations.eq_def]
+      rcases (ha k (by simp)).eq_or_lt with rfl | hka
+      · simp
+      · simp [hka.ne', hka.not_gt]
+  | case3 k l b c s h =>
+      obtain rfl := splayMax_eq_nil.mp h
+      obtain ⟨-, -, -, -, hkb, -⟩ := hOrd
+      rw [rotations.eq_def]
+      rcases (ha b (by simp)).eq_or_lt with rfl | hba
+      · simp [hkb.ne', hkb.not_gt]
+      · simp [(hkb.trans hba).ne', (hkb.trans hba).not_gt, hba.ne', hba]
+  | case4 k l b c s _ _ _ h ih =>
+      cases s with
+      | nil => cases h
+      | node d u v =>
+          obtain ⟨-, ⟨-, hs, -, -, hbd, -⟩, -, -, hkb, -⟩ := hOrd
+          have hba := hbd.trans_le (ha d (by simp))
+          have hka := hkb.trans hba
+          rw [ih hs fun y hy => ha y (.inr (.inr (.inr (.inr hy)))),
+            rotations.eq_def a (.node k _ _)]
+          simp [hka.ne', hka.not_gt, hba.ne', hba]
 
 /-- **Amortized cost of `splayMax` is at most `3 log₂ n + 1`.** Splaying the maximum
 to the root costs, in the amortized sense, at most `3 log₂ n + 1` on an `n`-node
@@ -1211,56 +745,31 @@ public theorem amortized_nipkowInsert_le [LinearOrder α] (x : α) (t : BinaryTr
         simp only [BinaryTree.numNodes] at hnum
         omega
       have hlogT := lg_nonneg t.numNodes
+      have hlog : Real.logb 2 (((t.numNodes + 1 : ℕ) : ℝ)) ≤ Real.logb 2 (t.numNodes : ℝ) + 1 :=
+        logb_succ_le (by omega)
       rcases lt_trichotomy x a with hxa | hxa | hxa
-      · rw [nipkowInsert_eq_of_lt hs hxa]
-        have hnumR : (BinaryTree.node a .nil r).numNodes = r.numNodes + 1 := by
-          simp [BinaryTree.numNodes]
-        have hnumN : (BinaryTree.node x l (.node a .nil r)).numNodes = t.numNodes + 1 := by
+      · have hnumN : (BinaryTree.node x l (.node a .nil r)).numNodes = t.numNodes + 1 := by
           simp only [BinaryTree.numNodes]
           omega
-        have hpot : potential (.node x l (.node a .nil r) : BinaryTree α) =
-            potential l + (potential r + Real.logb 2 ((r.numNodes + 1 : ℕ) : ℝ)) +
-              Real.logb 2 (((t.numNodes + 1 : ℕ) : ℝ)) := by
-          simp only [potential, hnumR, hnumN, zero_add]
-        have hlog1 : Real.logb 2 ((r.numNodes + 1 : ℕ) : ℝ) ≤
-            Real.logb 2 (t.numNodes : ℝ) := by
-          apply logb_mono_zero
-          omega
-        have hlog2 : Real.logb 2 (((t.numNodes + 1 : ℕ) : ℝ)) ≤
-            Real.logb 2 (t.numNodes : ℝ) + 1 := by
-          apply logb_succ_le
-          omega
+        have hlog1 : Real.logb 2 ((BinaryTree.node a .nil r).numNodes : ℝ) ≤
+            Real.logb 2 (t.numNodes : ℝ) := logb_mono_zero (by simp; omega)
+        rw [nipkowInsert_eq_of_lt hs hxa]
+        simp only [potential, hnumN, zero_add]
         linarith
       · rw [nipkowInsert_eq_of_eq hs hxa, ← hs]
         linarith
-      · rw [nipkowInsert_eq_of_gt hs hxa]
-        have hnumL : (BinaryTree.node a l .nil).numNodes = l.numNodes + 1 := by
-          simp [BinaryTree.numNodes]
-        have hnumN : (BinaryTree.node x (.node a l .nil) r).numNodes = t.numNodes + 1 := by
+      · have hnumN : (BinaryTree.node x (.node a l .nil) r).numNodes = t.numNodes + 1 := by
           simp only [BinaryTree.numNodes]
           omega
-        have hpot : potential (.node x (.node a l .nil) r : BinaryTree α) =
-            (potential l + Real.logb 2 ((l.numNodes + 1 : ℕ) : ℝ)) + potential r +
-              Real.logb 2 (((t.numNodes + 1 : ℕ) : ℝ)) := by
-          simp only [potential, hnumL, hnumN, add_zero]
-        have hlog1 : Real.logb 2 ((l.numNodes + 1 : ℕ) : ℝ) ≤
-            Real.logb 2 (t.numNodes : ℝ) := by
-          apply logb_mono_zero
-          omega
-        have hlog2 : Real.logb 2 (((t.numNodes + 1 : ℕ) : ℝ)) ≤
-            Real.logb 2 (t.numNodes : ℝ) + 1 := by
-          apply logb_succ_le
-          omega
+        have hlog1 : Real.logb 2 ((BinaryTree.node a l .nil).numNodes : ℝ) ≤
+            Real.logb 2 (t.numNodes : ℝ) := logb_mono_zero (by simp; omega)
+        rw [nipkowInsert_eq_of_gt hs hxa]
+        simp only [potential, hnumN, add_zero]
         linarith
 
 section Weighted
 
 variable [LinearOrder α]
-
-omit [LinearOrder α] in
-private theorem mem_node_iff {x k : α} {l r : BinaryTree α} :
-    x ∈ BinaryTree.node k l r ↔ x ∈ l ∨ x = k ∨ x ∈ r :=
-  Iff.rfl
 
 /-- **In a search tree the search for a present key ends at its node.**
 If $t$ is a binary search tree containing the key $x$, the subtree at the end of the search path
@@ -1270,28 +779,13 @@ theorem focus_eq_node_of_mem {x : α} :
   | .nil, _, hx => False.elim hx
   | .node k l r, hord, hx => by
       obtain ⟨hl, hr, hlk, hkr⟩ := hord
-      rcases mem_node_iff.mp hx with hxl | rfl | hxr
-      · have hxk : x < k := (BinarySearchTree.all_iff_forall_mem.mp hlk) x hxl
-        cases l with
-        | nil => exact False.elim hxl
-        | node a b c =>
-            obtain ⟨l', r', h⟩ := focus_eq_node_of_mem hl hxl
-            refine ⟨l', r', ?_⟩
-            have hf : focus x (.node k (.node a b c) r) = focus x (.node a b c) := by
-              simp [focus, hxk.ne, hxk]
-            rw [hf]
-            exact h
+      rw [BinarySearchTree.all_iff_forall_mem] at hlk hkr
+      rcases BinarySearchTree.mem_node.mp hx with hxl | rfl | hxr
+      · rw [focus_left r (by rintro rfl; exact hxl) (hlk x hxl)]
+        exact focus_eq_node_of_mem hl hxl
       · exact ⟨l, r, by simp [focus]⟩
-      · have hkx : k < x := (BinarySearchTree.all_iff_forall_mem.mp hkr) x hxr
-        cases r with
-        | nil => exact False.elim hxr
-        | node a b c =>
-            obtain ⟨l', r', h⟩ := focus_eq_node_of_mem hr hxr
-            refine ⟨l', r', ?_⟩
-            have hf : focus x (.node k l (.node a b c)) = focus x (.node a b c) := by
-              simp [focus, hkx.ne', not_lt.mpr hkx.le]
-            rw [hf]
-            exact h
+      · rw [focus_right l (by rintro rfl; exact hxr) (hkr x hxr).ne' (hkr x hxr).not_gt]
+        exact focus_eq_node_of_mem hr hxr
 
 /-- **Amortized cost of accessing a present key.** For positive weights and a search tree `t`
 containing `x`, the amortized cost of splaying `t` at `x` is at most `3 (log₂ W(t) - log₂ w(x)) + 1`
@@ -1328,40 +822,6 @@ theorem sum_logb_le_potentialW {w : α → ℝ} (hw : ∀ a, 0 < w a) : ∀ t : 
       rw [BinarySearchTree.inorder_node, potentialW]
       simp only [List.map_append, List.map_cons, List.sum_append, List.sum_cons]
       linarith
-
-omit [LinearOrder α] in
-theorem potentialW_le_card_mul {w : α → ℝ} (hw : ∀ a, 0 < w a) : ∀ t : BinaryTree α,
-    potentialW w t ≤ (t.numNodes : ℝ) * Real.logb 2 (weight w t)
-  | .nil => by simp [potentialW]
-  | .node k l r => by
-      have hl := potentialW_le_card_mul hw l
-      have hr := potentialW_le_card_mul hw r
-      have hT : 0 < weight w (.node k l r) := weight_node_pos hw k l r
-      have hlT : (l.numNodes : ℝ) * Real.logb 2 (weight w l) ≤
-          l.numNodes * Real.logb 2 (weight w (.node k l r)) := by
-        cases l with
-        | nil => simp
-        | node a b c =>
-            apply mul_le_mul_of_nonneg_left _ (by positivity)
-            apply lgR_mono (weight_node_pos hw a b c)
-            have := weight_nonneg hw r
-            have := hw k
-            simp only [weight] at *
-            linarith
-      have hrT : (r.numNodes : ℝ) * Real.logb 2 (weight w r) ≤
-          r.numNodes * Real.logb 2 (weight w (.node k l r)) := by
-        cases r with
-        | nil => simp
-        | node a b c =>
-            apply mul_le_mul_of_nonneg_left _ (by positivity)
-            apply lgR_mono (weight_node_pos hw a b c)
-            have := weight_nonneg hw l
-            have := hw k
-            simp only [weight] at *
-            linarith
-      rw [potentialW]
-      push_cast [BinaryTree.numNodes]
-      nlinarith
 
 theorem inorder_splayRun (xs : ℕ → α) (t : BinaryTree α) :
     ∀ i, BinarySearchTree.inorder (splayRun xs t i) = BinarySearchTree.inorder t
@@ -1415,12 +875,8 @@ theorem access_sequence_le_weighted {w : α → ℝ} (hw : ∀ a, 0 < w a) (xs :
       (fun i => Real.logb 2 (weight w t) - Real.logb 2 (w i))).sum =
       ((BinarySearchTree.inorder t).map (fun _ => Real.logb 2 (weight w t))).sum -
         ((BinarySearchTree.inorder t).map (fun i => Real.logb 2 (w i))).sum := by
-    induction BinarySearchTree.inorder t with
-    | nil => simp
-    | cons a l ih =>
-        simp only [List.map_cons, List.sum_cons] at ih ⊢
-        rw [ih]
-        ring
+    simpa using Multiset.sum_map_sub (m := (BinarySearchTree.inorder t : Multiset α))
+      (f := fun _ => Real.logb 2 (weight w t)) (g := fun i => Real.logb 2 (w i))
   rw [hsplit]
   linarith
 
@@ -1447,17 +903,6 @@ private theorem sum_range_eq_sum_inorder (xs : ℕ → α) {t : BinaryTree α}
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.sum_const, nsmul_eq_mul]
   rfl
-
-omit [LinearOrder α] in
-private theorem list_sum_aux (l : List α) (q a : α → ℝ) :
-    (l.map (fun i => q i * (3 * a i + 1))).sum =
-      (l.map (fun i => q i * 1)).sum + 3 * (l.map (fun i => q i * a i)).sum := by
-  induction l with
-  | nil => simp
-  | cons b l ih =>
-      simp only [List.map_cons, List.sum_cons] at ih ⊢
-      rw [ih]
-      ring
 
 /-- **Static optimality of splay trees.** Let `t` be a search tree and `x₀, …, x_{m-1}` keys of
 `t` such that every key of `t` is accessed, `q(i) ≥ 1` times. Then splaying successively at
@@ -1521,8 +966,7 @@ theorem static_optimality (xs : ℕ → α) {t : BinaryTree α} (hord : BinarySe
     have h3 : (m : ℝ) = ((BinarySearchTree.inorder t).map (fun i => (q i : ℝ) * 1)).sum := by
       rw [← sum_range_eq_sum_inorder xs hord m hmem (fun _ => 1)]
       simp
-    rw [list_sum_aux (BinarySearchTree.inorder t) (fun i => (q i : ℝ))
-      (fun i => Real.logb 2 m - Real.logb 2 (q i))]
+    simp only [mul_add, mul_left_comm _ (3 : ℝ), List.sum_map_add, List.sum_map_mul_left]
     linarith
   rw [hsum, hF (fun z => Real.logb 2 m - Real.logb 2 z)] at key
   exact key
