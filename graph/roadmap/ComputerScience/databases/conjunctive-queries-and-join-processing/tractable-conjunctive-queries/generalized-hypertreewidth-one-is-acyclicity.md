@@ -1,10 +1,10 @@
 # Generalized hypertreewidth at most one is acyclicity
 
-A conjunctive query has generalized hypertreewidth at most $1$ if and only if it is acyclic, that is, its hypergraph $H_q$
+A conjunctive query whose body has at least one atom has generalized hypertreewidth at most $1$ if and only if it is acyclic, that is, its hypergraph $H_q$
 (variables as vertices, the variable sets of the atoms as hyperedges) has a join tree: a tree on the hyperedges in
-which, for every variable, the hyperedges containing it form a connected subtree. So $\mathrm{GHW}(1)$ is the class
-of acyclic conjunctive queries. A query whose atoms have no variables, such as $\mathrm{Answer}() \mathrel{:-} R(a)$, has
-width $0$.
+which, for each variable that occurs in the body, the hyperedges containing it form a connected subtree. So, among conjunctive queries whose body has at least one atom, $\mathrm{GHW}(1)$ is the class
+of acyclic ones. A query whose atoms have no variables, such as $\mathrm{Answer}() \mathrel{:-} R(a)$, has
+width $0$. The query with an empty body also has width $0$, but its hypergraph has no hyperedge and so no join tree.
 
 ## Depends on
 

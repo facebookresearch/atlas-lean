@@ -5,7 +5,6 @@
 - [Cantor's theorem: no surjection from a set onto its power set](cantor-power-set.md)
 - [A function on a nonempty set has a left inverse if and only if it is injective](one-sided-inverses.md)
 - [Bijective function](bijective-function.md)
-- [Postcomposition with a bijection preserves and reflects bijectivity](bijective-postcomposition.md)
 - [Testing bijectivity after composing with a bijection](bijectivity-after-postcomposition-with-a-bijection.md)
 
 - [Partial bijections by optional values](partial-bijections-by-optional-values/README.md)
