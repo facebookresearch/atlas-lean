@@ -53,16 +53,13 @@ At the critical inclination $\alpha=\theta$ there is no outgoing plane wave of t
 
 ## Proof depends on
 
-None.
+- [Cancellation of two plane-wave normal velocities on a line](canceling-two-plane-wave-traces.md)
+- [Signed ray branches for internal waves at a slope](signed-ray-branches-at-a-slope.md)
+- The identity $\sin^2(\theta+\alpha)-\sin^2(\theta-\alpha)=\sin(2\theta)\sin(2\alpha)$.
 
 ## Expansion
 
-Split the result into four steps:
-
-1. Match the wall traces in frequency and signed tangential wavenumber.
-2. Classify the outgoing wavevector on the branch with the opposite ray slope.
-3. Relate peak speed to wavenumber and state the reciprocal gains for focusing and defocusing.
-4. Exclude an outgoing match at critical inclination.
+Check the source for the dispersion and wall conventions. Substitute the plane wave into the streamfunction equation. Use the nonzero incident normal ray component to rule out zero tangential wavenumber, then match the traces. At fixed signed tangential wavenumber classify the outgoing branch, compare peak speeds and handle critical inclination separately.
 
 ## Remarks
 
