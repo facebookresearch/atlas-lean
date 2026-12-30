@@ -17,22 +17,22 @@ No homogeneity assumption on $I$ is needed.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [The quotient projection as an algebra homomorphism](../../../commutative-rings/ideals-and-ideal-operations/quotient-algebra-projection.md), for the algebra structures of the quotients over $K$ and over $K[t]$.
 - [Weight homogenization of a polynomial](weight-homogenization-of-a-polynomial.md)
 - [Projection onto a single weighted component](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/weighted-homogeneous-components/component-projection.md), for the top-weight forms.
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- Flatness of the quotient as a module over the parameter ring $K[t]$ (`Module.Flat`).
+- [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md), for flatness over $K[t]$.
 
 ## Proof depends on
 
 - [Weight homogenization of a polynomial subspace](weight-homogenization-of-a-subspace.md), with the ideal property from (2) and the paragraph following it on p. 27.
 - [A basis over the homogenizing parameter](basis-over-the-homogenizing-parameter.md)
+- [Free semimodules are flat](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/module-flat-of-free.md)
+- [Degree gives Euclidean division over a field](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/euclidean-division-over-a-field.md), for $K[t]$ being a domain.
 - [Specializing a weight homogenization at a scalar](specialization-of-a-weight-homogenization.md)
 - [The factor theorem for a linear polynomial](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/factor-theorem.md), for the kernel of evaluation in the parameter.
-- Flatness of free modules (`Module.Flat.of_free`) and injectivity of multiplication by a nonzero scalar on a free module over a domain.
-
-## Expansion
-
-Identify the module $H_a(I)$ with the ideal $H$ and specialize the basis theorem to $V=I$. For the two fiber isomorphisms compute the image of the whole generating family under evaluation. In the nonzero fiber keep track of the direction of the diagonal change of variables.
+- [The map of quotient rings induced by a ring homomorphism](../../../commutative-rings/ideals-and-ideal-operations/induced-map-of-quotient-rings.md), for the maps from the fibers to quotients of $R$.
+- [Injectivity of the induced map on quotient rings](../../../commutative-rings/ideals-and-ideal-operations/quotient-rings-and-their-universal-property/injectivity-of-the-induced-map-on-quotient-rings.md), for the same maps.
 
 ## Related results
 
