@@ -57,7 +57,7 @@ open scoped Interval
 
 namespace MathlibExt.SeveralComplexVariables
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+variable {E : Type*}
 
 variable (E) in
 /-- The set `{z₀ = z₁ = 0}` of `ℂ × ℂ × E`; when `E` is a complex vector space, it is a complex
@@ -65,16 +65,59 @@ linear subspace of codimension two. -/
 def codimTwoLocus : Set (ℂ × ℂ × E) :=
   {p | p.1 = 0 ∧ p.2.1 = 0}
 
-omit [NormedAddCommGroup E] [NormedSpace ℂ E] in
 /-- A point lies in `codimTwoLocus E` exactly when its first two coordinates vanish. -/
 theorem mem_codimTwoLocus {p : ℂ × ℂ × E} : p ∈ codimTwoLocus E ↔ p.1 = 0 ∧ p.2.1 = 0 :=
   Iff.rfl
 
-omit [NormedSpace ℂ E] in
-/-- For a normed additive commutative group `E`, the set `codimTwoLocus E` is closed. -/
+section Topological
+
+variable [TopologicalSpace E]
+
+/-- For a topological space `E`, the set `codimTwoLocus E` is closed. The case of a normed additive
+commutative group `E` is the special case. -/
 theorem isClosed_codimTwoLocus : IsClosed (codimTwoLocus E) :=
   (isClosed_eq continuous_fst continuous_const).inter
     (isClosed_eq (continuous_fst.comp continuous_snd) continuous_const)
+
+/-- Every point is a limit of points off the subspace of codimension two, through points of the
+form `(p₀, p₁ + ε, p₂)`. -/
+private theorem neBot_nhdsWithin_compl (p : ℂ × ℂ × E) :
+    (𝓝[(codimTwoLocus E)ᶜ] p).NeBot := by
+  have ht : Tendsto (fun ε : ℂ => ((p.1, p.2.1 + ε, p.2.2) : ℂ × ℂ × E)) (𝓝[≠] 0)
+      (𝓝[(codimTwoLocus E)ᶜ] p) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+    · have : Continuous fun ε : ℂ => ((p.1, p.2.1 + ε, p.2.2) : ℂ × ℂ × E) := by fun_prop
+      have h := (this.tendsto 0).mono_left (nhdsWithin_le_nhds (s := {(0 : ℂ)}ᶜ))
+      simpa using h
+    · by_cases hp : p.2.1 = 0
+      · filter_upwards [self_mem_nhdsWithin] with ε hε h
+        exact hε (by simpa [hp] using h.2)
+      · have : ∀ᶠ ε : ℂ in 𝓝 0, p.2.1 + ε ≠ 0 :=
+          (continuous_const.add continuous_id).continuousAt.eventually_ne (by simpa using hp)
+        filter_upwards [nhdsWithin_le_nhds this] with ε hε h
+        exact hε (by simpa using h.2)
+  exact ht.neBot
+
+/-- **Uniqueness.** Let `E` be a topological space (no group structure, complex structure or finite
+dimension is needed) and `U ⊆ ℂ × ℂ × E` open. Two functions `ℂ × ℂ × E → ℂ` continuous on `U`
+that agree on `U \ {z₀ = z₁ = 0}` agree on `U`. The case of a normed additive commutative group `E`
+is the special case. -/
+theorem eqOn_of_eqOn_diff_codimTwo {U : Set (ℂ × ℂ × E)} (hU : IsOpen U) {F G : ℂ × ℂ × E → ℂ}
+    (hF : ContinuousOn F U) (hG : ContinuousOn G U) (h : EqOn F G (U \ codimTwoLocus E)) :
+    EqOn F G U := by
+  intro p hp
+  have := neBot_nhdsWithin_compl p
+  have hev : F =ᶠ[𝓝[(codimTwoLocus E)ᶜ] p] G := by
+    filter_upwards [nhdsWithin_le_nhds (hU.mem_nhds hp), self_mem_nhdsWithin] with q hq hqP
+    exact h ⟨hq, hqP⟩
+  exact tendsto_nhds_unique
+    (((hF p hp).continuousAt (hU.mem_nhds hp)).tendsto.mono_left nhdsWithin_le_nhds)
+    ((((hG p hp).continuousAt (hU.mem_nhds hp)).tendsto.mono_left nhdsWithin_le_nhds).congr'
+      hev.symm)
+
+end Topological
+
+variable [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 omit [NormedSpace ℂ E] in
 /-- Every point is a limit of points off the subspace of codimension two, through points of the
@@ -92,28 +135,6 @@ private theorem tendsto_add_inr (p : ℂ × ℂ × E) :
         (continuous_const.add continuous_id).continuousAt.eventually_ne (by simpa using hp)
       filter_upwards [nhdsWithin_le_nhds this] with ε hε h
       exact hε (by simpa using h.2)
-
-omit [NormedSpace ℂ E] in
-private theorem neBot_nhdsWithin_compl (p : ℂ × ℂ × E) :
-    (𝓝[(codimTwoLocus E)ᶜ] p).NeBot :=
-  (tendsto_add_inr p).neBot
-
-omit [NormedSpace ℂ E] in
-/-- **Uniqueness.** Let `E` be a normed additive commutative group (no complex structure or finite
-dimension is needed) and `U ⊆ ℂ × ℂ × E` open. Two functions `ℂ × ℂ × E → ℂ` continuous on `U`
-that agree on `U \ {z₀ = z₁ = 0}` agree on `U`. -/
-theorem eqOn_of_eqOn_diff_codimTwo {U : Set (ℂ × ℂ × E)} (hU : IsOpen U) {F G : ℂ × ℂ × E → ℂ}
-    (hF : ContinuousOn F U) (hG : ContinuousOn G U) (h : EqOn F G (U \ codimTwoLocus E)) :
-    EqOn F G U := by
-  intro p hp
-  have := neBot_nhdsWithin_compl p
-  have hev : F =ᶠ[𝓝[(codimTwoLocus E)ᶜ] p] G := by
-    filter_upwards [nhdsWithin_le_nhds (hU.mem_nhds hp), self_mem_nhdsWithin] with q hq hqP
-    exact h ⟨hq, hqP⟩
-  exact tendsto_nhds_unique
-    (((hF p hp).continuousAt (hU.mem_nhds hp)).tendsto.mono_left nhdsWithin_le_nhds)
-    ((((hG p hp).continuousAt (hU.mem_nhds hp)).tendsto.mono_left nhdsWithin_le_nhds).congr'
-      hev.symm)
 
 /-! ### The local extension by a Cauchy integral -/
 
@@ -151,12 +172,13 @@ private theorem hasFDerivAt_cauchyIntegrand {f : ℂ × ℂ × E → ℂ} {ρ : 
     ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul]
   ring
 
-/-- **Local extension.** Near a point of the subspace of codimension two, a function complex
-differentiable on `U` minus that subspace agrees, off the subspace, with a function complex
-differentiable on a neighbourhood of the point. -/
-private theorem exists_local_extension {U : Set (ℂ × ℂ × E)} (hU : IsOpen U) {f : ℂ × ℂ × E → ℂ}
+/-- **Local extension.** Let `p` be a point with `p₀ = 0`, `0 < R` and `ball p R ⊆ U`. A function
+complex differentiable on `U` minus the subspace of codimension two agrees, off the subspace, with a
+function complex differentiable on a neighbourhood of `p` inside `U`; `U` need not be open. A point
+of the subspace is the special case. -/
+private theorem exists_local_extension {U : Set (ℂ × ℂ × E)} {f : ℂ × ℂ × E → ℂ}
     (hf : DifferentiableOn ℂ f (U \ codimTwoLocus E)) {p : ℂ × ℂ × E}
-    (hp : p ∈ codimTwoLocus E) {R : ℝ} (hR : 0 < R) (hRU : ball p R ⊆ U) :
+    (hp : p.1 = 0) {R : ℝ} (hR : 0 < R) (hRU : ball p R ⊆ U) :
     ∃ V : Set (ℂ × ℂ × E), IsOpen V ∧ p ∈ V ∧ V ⊆ U ∧ ∃ G : ℂ × ℂ × E → ℂ,
       DifferentiableOn ℂ G V ∧ EqOn G f (V \ codimTwoLocus E) := by
   set P := codimTwoLocus E
@@ -165,23 +187,26 @@ private theorem exists_local_extension {U : Set (ℂ × ℂ × E)} (hU : IsOpen 
   have hρR : ρ < R := by linarith
   set V : Set (ℂ × ℂ × E) := ball (0 : ℂ) ρ ×ˢ ball p.2 R
   have hVo : IsOpen V := isOpen_ball.prod isOpen_ball
-  have hpV : p ∈ V := ⟨by simp [hp.1, hρ0], mem_ball_self hR⟩
+  have hpV : p ∈ V := ⟨by simp [hp, hρ0], mem_ball_self hR⟩
   -- points `(ζ, y)` with `|ζ| ≤ ρ` and `y` close to `p.2` lie in `ball p R`
-  have hmemU : ∀ ζ ∈ closedBall (0 : ℂ) ρ, ∀ y ∈ ball p.2 R, ((ζ, y) : ℂ × ℂ × E) ∈ U := by
+  have hmemB : ∀ ζ ∈ closedBall (0 : ℂ) ρ, ∀ y ∈ ball p.2 R,
+      ((ζ, y) : ℂ × ℂ × E) ∈ ball p R := by
     intro ζ hζ y hy
-    apply hRU
     rw [mem_ball, Prod.dist_eq]
     refine max_lt ?_ hy
-    rw [hp.1]
+    rw [hp]
     exact (mem_closedBall.1 hζ).trans_lt hρR
-  have hVU : V ⊆ U := fun x hx => by
-    have := hmemU x.1 (ball_subset_closedBall hx.1) x.2 hx.2
+  have hVB : V ⊆ ball p R := fun x hx => by
+    have := hmemB x.1 (ball_subset_closedBall hx.1) x.2 hx.2
     simpa using this
+  have hVU : V ⊆ U := hVB.trans hRU
   -- the open set off `P` on which `f` is differentiable
-  set W := U \ P
+  set W := ball p R \ P
+  have hWU : W ⊆ U \ P := fun q hq => ⟨hRU hq.1, hq.2⟩
+  have hf : DifferentiableOn ℂ f W := hf.mono hWU
   have hWo' : ∀ θ : ℝ, ∀ y ∈ ball p.2 R, ((circleMap 0 ρ θ, y) : ℂ × ℂ × E) ∈ W := by
     intro θ y hy
-    refine ⟨hmemU _ (by simp [abs_of_pos hρ0]) y hy, fun h => ?_⟩
+    refine ⟨hmemB _ (by simp [abs_of_pos hρ0]) y hy, fun h => ?_⟩
     exact circleMap_ne_center hρ0.ne' h.1
   have hne : ∀ θ : ℝ, ∀ x ∈ V, circleMap 0 ρ θ - x.1 ≠ 0 := by
     intro θ x hx h
@@ -189,7 +214,9 @@ private theorem exists_local_extension {U : Set (ℂ × ℂ × E)} (hU : IsOpen 
     rw [sub_eq_zero] at h
     rw [← h, norm_circleMap_zero, abs_of_pos hρ0] at h1
     exact lt_irrefl _ h1
-  have hWo : IsOpen W := hU.sdiff isClosed_codimTwoLocus
+  have hWo : IsOpen W := isOpen_ball.sdiff isClosed_codimTwoLocus
+  have hWmem : ∀ q ∈ ball p R, q ∉ P → q ∈ W := fun q h1 h2 => ⟨h1, h2⟩
+  clear_value W
   have hfd : ∀ q ∈ W, DifferentiableAt ℂ f q := fun q hq => (hf q hq).differentiableAt
     (hWo.mem_nhds hq)
   have hfc : ContinuousOn f W := hf.continuousOn
@@ -245,7 +272,7 @@ private theorem exists_local_extension {U : Set (ℂ × ℂ × E)} (hU : IsOpen 
   have hGf : ∀ x ∈ V, x.2.1 ≠ 0 → G x = f x := by
     intro x hx hx1
     have hW : ∀ ζ ∈ closedBall (0 : ℂ) ρ, ((ζ, x.2) : ℂ × ℂ × E) ∈ W := fun ζ hζ =>
-      ⟨hmemU ζ hζ x.2 hx.2, fun h => hx1 h.2⟩
+      hWmem _ (hmemB ζ hζ x.2 hx.2) fun h => hx1 h.2
     have := two_pi_I_inv_smul_circleIntegral_sub_inv_smul_of_differentiable_on_off_countable
       (f := fun ζ => f (ζ, x.2)) countable_empty hx.1
       (hfc.comp (Continuous.prodMk_left x.2).continuousOn fun ζ hζ => hW ζ hζ)
@@ -260,7 +287,7 @@ private theorem exists_local_extension {U : Set (ℂ × ℂ × E)} (hU : IsOpen 
       filter_upwards [ht (hVo.mem_nhds hx.1), self_mem_nhdsWithin] with ε hε hε0
       exact hGf _ hε (by simpa [hx1] using hε0)
     have hGc := ((hGd x hx.1).differentiableAt (hVo.mem_nhds hx.1)).continuousAt
-    have hfc' := (hfd x ⟨hVU hx.1, hx.2⟩).continuousAt
+    have hfc' := (hfd x (hWmem x (hVB hx.1) hx.2)).continuousAt
     exact tendsto_nhds_unique (hGc.tendsto.comp ht) ((hfc'.tendsto.comp ht).congr' hev.symm)
   · exact hGf x hx.1 hx1
 
@@ -280,7 +307,7 @@ theorem exists_differentiableOn_eqOn_diff_codimTwo {U : Set (ℂ × ℂ × E)} (
   refine ⟨F, fun p hp => ?_, fun x hx => by simp [F, hx.2]⟩
   by_cases hpP : p ∈ P
   · obtain ⟨R, hR, hRU⟩ := Metric.isOpen_iff.1 hU p hp
-    obtain ⟨V, hVo, hpV, hVU, G, hGd, hGf⟩ := exists_local_extension hU hf hpP hR hRU
+    obtain ⟨V, hVo, hpV, hVU, G, hGd, hGf⟩ := exists_local_extension hf hpP.1 hR hRU
     -- `F = G` on `V`
     have hFG : EqOn F G V := by
       intro x hx

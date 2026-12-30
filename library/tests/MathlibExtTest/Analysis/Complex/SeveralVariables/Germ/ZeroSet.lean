@@ -41,6 +41,6 @@ example {n : ℕ} (f : holomorphicGerms n) (hf : VanishesOn f Set.univ) : f = 0 
 
 example (I : Ideal (holomorphicGerms 0)) : vanishingIdeal (zeroSet I) = I.radical :=
   vanishingIdeal_zeroSet_eq_radical_of_forall_isPrime
-    (fun _ h𝔭 => (vanishingIdeal_zeroSet_of_isPrime_of_dim_zero h𝔭).le) I
+    (fun _ _ => vanishingIdeal_zeroSet_of_isPrime_of_dim_zero.le) I
 
 end MathlibExtTest.SeveralComplexVariables

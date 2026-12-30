@@ -19,14 +19,16 @@ These germs form the ideal `holomorphicGerms.vanishingIdeal X`, written `I(X)`.
 Since `𝒪ₙ` is Noetherian, an ideal `𝔞` has a finite generating set; the common zeros of
 representatives of the elements of such a set form a set `holomorphicGerms.zeroSet 𝔞`, written
 `Z(𝔞)`. Only its
-germ at the origin is meaningful: for any finite generating set the common zero set is the same
-near `0` (`holomorphicGerms.eventually_mem_zeroSet_iff_of_span_eq`).
+germ at the origin is meaningful: for any finite set whose span has the same radical as `𝔞`, in
+particular for any finite generating set, the common zero set is the same near `0`
+(`holomorphicGerms.eventually_mem_zeroSet_iff_of_span_eq`).
 
 We prove the elementary half of the analytic Nullstellensatz, `√𝔞 ⊆ I(Z(𝔞))`, and reduce the
 other half to prime ideals: if `I(Z(𝔭)) ⊆ 𝔭` for every prime `𝔭`, then `I(Z(𝔞)) = √𝔞` for every
 ideal `𝔞` (`holomorphicGerms.vanishingIdeal_zeroSet_eq_radical_of_forall_isPrime`). The prime
-case is proved for `𝔭 = 0`, hence for every prime of `𝒪₀`. We also show how zero sets and vanishing
-transform under a linear change of coordinates.
+case is proved for `𝔭 = 0`; for `n = 0` we prove `I(Z(𝔞)) = 𝔞` for every ideal of `𝒪₀`, whose
+only prime ideal is `0`. We also show how zero sets and vanishing transform under a linear change of
+coordinates.
 
 ## Main declarations
 
@@ -162,54 +164,60 @@ theorem le_vanishingIdeal_zeroSet (I : Ideal (holomorphicGerms n)) :
   intro g hg
   exact Eventually.of_forall fun z hz => hz g hg
 
-/-- For any finite set `S` of elements of `I`, near the origin `Z(I)` lies in the common zero set
-of the representatives of `S`. -/
-theorem eventually_mem_zeroSet_imp {I : Ideal (holomorphicGerms n)}
-    {S : Finset (holomorphicGerms n)}
-    (hS : (S : Set (holomorphicGerms n)) ⊆ I) :
-    ∀ᶠ z in 𝓝 (0 : Fin n → ℂ), z ∈ zeroSet I → ∀ g ∈ S, analyticRep g z = 0 := by
-  have h : ∀ g ∈ S, ∀ᶠ z in 𝓝 (0 : Fin n → ℂ), z ∈ zeroSet I → analyticRep g z = 0 :=
-    fun g hg => le_vanishingIdeal_zeroSet I (hS hg)
-  filter_upwards [(Finset.eventually_all S).2 h] with z hz hzI g hg
-  exact hz g hg hzI
-
-/-- Near the origin, `Z(I)` is the common zero set of the representatives of any finite generating
-set of `I`. -/
-theorem eventually_mem_zeroSet_iff_of_span_eq {I : Ideal (holomorphicGerms n)}
-    {S : Finset (holomorphicGerms n)} (hS : Ideal.span (S : Set (holomorphicGerms n)) = I) :
-    ∀ᶠ z in 𝓝 (0 : Fin n → ℂ), z ∈ zeroSet I ↔ ∀ g ∈ S, analyticRep g z = 0 := by
-  have h1 := eventually_mem_zeroSet_imp (I := I) (S := S) (hS ▸ Ideal.subset_span)
-  -- conversely, each chosen generator vanishes on the zero set of `S`
-  have h2 : ∀ g ∈ generators I, ∀ᶠ z in 𝓝 (0 : Fin n → ℂ),
-      (∀ s ∈ S, analyticRep s z = 0) → analyticRep g z = 0 := by
-    intro g hg
-    have hgI : g ∈ Ideal.span (S : Set (holomorphicGerms n)) :=
-      hS ▸ (span_generators I) ▸ Ideal.subset_span hg
-    have : Ideal.span (S : Set (holomorphicGerms n)) ≤
-        vanishingIdeal {z | ∀ s ∈ S, analyticRep s z = 0} := by
-      rw [Ideal.span_le]
-      intro s hs
-      exact Eventually.of_forall fun z hz => hz s hs
-    exact this hgI
-  filter_upwards [h1, (Finset.eventually_all _).2 h2] with z hz1 hz2
-  exact ⟨hz1, fun hz g hg => hz2 g hg hz⟩
-
-/-- `Z` reverses inclusions, near the origin. -/
-theorem eventually_mem_zeroSet_of_le {I J : Ideal (holomorphicGerms n)} (h : I ≤ J) :
-    ∀ᶠ z in 𝓝 (0 : Fin n → ℂ), z ∈ zeroSet J → z ∈ zeroSet I := by
-  filter_upwards [eventually_mem_zeroSet_imp (I := J) (S := generators I)
-    (fun g hg => h ((span_generators I) ▸ Ideal.subset_span hg))] with z hz hzJ
-  exact hz hzJ
-
-theorem vanishingIdeal_zeroSet_mono {I J : Ideal (holomorphicGerms n)} (h : I ≤ J) :
-    vanishingIdeal (zeroSet I) ≤ vanishingIdeal (zeroSet J) :=
-  fun _ hf => VanishesOn.mono hf (eventually_mem_zeroSet_of_le h)
-
 /-- **Analytic Nullstellensatz, easy half.** `√I ⊆ I(Z(I))`. -/
 theorem radical_le_vanishingIdeal_zeroSet (I : Ideal (holomorphicGerms n)) :
     I.radical ≤ vanishingIdeal (zeroSet I) := by
   rintro f ⟨k, hk⟩
   exact VanishesOn.of_pow (le_vanishingIdeal_zeroSet I hk)
+
+/-- For any finite set `S` of elements of the radical `√I`, near the origin `Z(I)` lies in the
+common zero set of the representatives of `S`. A finite set of elements of `I` is the special
+case. -/
+theorem eventually_mem_zeroSet_imp {I : Ideal (holomorphicGerms n)}
+    {S : Finset (holomorphicGerms n)}
+    (hS : (S : Set (holomorphicGerms n)) ⊆ I.radical) :
+    ∀ᶠ z in 𝓝 (0 : Fin n → ℂ), z ∈ zeroSet I → ∀ g ∈ S, analyticRep g z = 0 := by
+  have h : ∀ g ∈ S, ∀ᶠ z in 𝓝 (0 : Fin n → ℂ), z ∈ zeroSet I → analyticRep g z = 0 :=
+    fun g hg => radical_le_vanishingIdeal_zeroSet I (hS hg)
+  filter_upwards [(Finset.eventually_all S).2 h] with z hz hzI g hg
+  exact hz g hg hzI
+
+/-- Near the origin, `Z(I)` is the common zero set of the representatives of any finite set `S`
+whose span has the same radical as `I`. A finite generating set of `I` is the special case. -/
+theorem eventually_mem_zeroSet_iff_of_span_eq {I : Ideal (holomorphicGerms n)}
+    {S : Finset (holomorphicGerms n)}
+    (hS : (Ideal.span (S : Set (holomorphicGerms n))).radical = I.radical) :
+    ∀ᶠ z in 𝓝 (0 : Fin n → ℂ), z ∈ zeroSet I ↔ ∀ g ∈ S, analyticRep g z = 0 := by
+  have h1 := eventually_mem_zeroSet_imp (I := I) (S := S) (fun g hg => by
+    rw [← hS]; exact Ideal.le_radical (Ideal.subset_span hg))
+  -- conversely, each chosen generator vanishes on the zero set of `S`
+  have hT : Ideal.span (S : Set (holomorphicGerms n)) ≤
+      vanishingIdeal {z | ∀ s ∈ S, analyticRep s z = 0} := by
+    rw [Ideal.span_le]
+    intro s hs
+    exact Eventually.of_forall fun z hz => hz s hs
+  have h2 : ∀ g ∈ generators I, ∀ᶠ z in 𝓝 (0 : Fin n → ℂ),
+      (∀ s ∈ S, analyticRep s z = 0) → analyticRep g z = 0 := by
+    intro g hg
+    have hgI : g ∈ I := (span_generators I) ▸ Ideal.subset_span hg
+    have hgr : g ∈ (Ideal.span (S : Set (holomorphicGerms n))).radical := by
+      rw [hS]; exact Ideal.le_radical hgI
+    obtain ⟨k, hk⟩ := hgr
+    exact VanishesOn.of_pow (hT hk)
+  filter_upwards [h1, (Finset.eventually_all _).2 h2] with z hz1 hz2
+  exact ⟨hz1, fun hz g hg => hz2 g hg hz⟩
+
+/-- `Z` reverses inclusions, near the origin: if `I ⊆ √J`, then near the origin `Z(J)` lies in
+`Z(I)`. The inclusion `I ⊆ J` is the special case. -/
+theorem eventually_mem_zeroSet_of_le {I J : Ideal (holomorphicGerms n)} (h : I ≤ J.radical) :
+    ∀ᶠ z in 𝓝 (0 : Fin n → ℂ), z ∈ zeroSet J → z ∈ zeroSet I := by
+  filter_upwards [eventually_mem_zeroSet_imp (I := J) (S := generators I)
+    (fun g hg => h ((span_generators I) ▸ Ideal.subset_span hg))] with z hz hzJ
+  exact hz hzJ
+
+theorem vanishingIdeal_zeroSet_mono {I J : Ideal (holomorphicGerms n)} (h : I ≤ J.radical) :
+    vanishingIdeal (zeroSet I) ≤ vanishingIdeal (zeroSet J) :=
+  fun _ hf => VanishesOn.mono hf (eventually_mem_zeroSet_of_le h)
 
 /-- **Reduction of the analytic Nullstellensatz to prime ideals.** If `I(Z(𝔭)) ⊆ 𝔭` for every
 prime ideal `𝔭` of `𝒪ₙ`, then `I(Z(I)) = √I` for every ideal `I`. -/
@@ -219,7 +227,7 @@ theorem vanishingIdeal_zeroSet_eq_radical_of_forall_isPrime
   refine le_antisymm ?_ (radical_le_vanishingIdeal_zeroSet I)
   rw [Ideal.radical_eq_sInf]
   refine le_sInf fun 𝔭 h𝔭 => ?_
-  exact (vanishingIdeal_zeroSet_mono h𝔭.1).trans (h 𝔭 h𝔭.2)
+  exact (vanishingIdeal_zeroSet_mono (h𝔭.1.trans Ideal.le_radical)).trans (h 𝔭 h𝔭.2)
 
 /-! ### The zero ideal and the case `n = 0` -/
 
@@ -246,18 +254,19 @@ theorem vanishingIdeal_zeroSet_bot :
   filter_upwards [hf, hZ] with z hz hzZ
   exact hz hzZ
 
-/-- **Analytic Nullstellensatz for prime ideals of `𝒪₀`.** The only prime ideal of `𝒪₀ ≃+* ℂ` is
-`0`, and `I(Z(0)) = 0`. -/
-theorem vanishingIdeal_zeroSet_of_isPrime_of_dim_zero {𝔭 : Ideal (holomorphicGerms 0)}
-    (h𝔭 : 𝔭.IsPrime) : vanishingIdeal (zeroSet 𝔭) = 𝔭 := by
-  have hbot : 𝔭 = ⊥ := by
-    by_contra hne
-    obtain ⟨g, hg𝔭, hg0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-    have hu : IsUnit g := by
-      rw [isUnit_iff_evalAtZero_ne_zero]
-      exact fun h0 => hg0 (evalAtZero_injective_zero (h0.trans (map_zero _).symm))
-    exact h𝔭.ne_top (Ideal.eq_top_of_isUnit_mem _ hg𝔭 hu)
-  rw [hbot, vanishingIdeal_zeroSet_bot]
+/-- **Analytic Nullstellensatz for `𝒪₀`.** Every ideal `𝔭` of `𝒪₀ ≃+* ℂ` satisfies
+`I(Z(𝔭)) = 𝔭`: it is `0`, where `I(Z(0)) = 0`, or all of `𝒪₀`. The prime case, where the only prime
+ideal is `0`, is the special case. -/
+theorem vanishingIdeal_zeroSet_of_isPrime_of_dim_zero {𝔭 : Ideal (holomorphicGerms 0)} :
+    vanishingIdeal (zeroSet 𝔭) = 𝔭 := by
+  by_cases hbot : 𝔭 = ⊥
+  · rw [hbot, vanishingIdeal_zeroSet_bot]
+  obtain ⟨g, hg𝔭, hg0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
+  have hu : IsUnit g := by
+    rw [isUnit_iff_evalAtZero_ne_zero]
+    exact fun h0 => hg0 (evalAtZero_injective_zero (h0.trans (map_zero _).symm))
+  have htop : 𝔭 = ⊤ := Ideal.eq_top_of_isUnit_mem _ hg𝔭 hu
+  exact le_antisymm (le_top.trans_eq htop.symm) (le_vanishingIdeal_zeroSet 𝔭)
 
 /-! ### Linear changes of coordinates -/
 
@@ -294,7 +303,7 @@ theorem eventually_mem_zeroSet_map_iff (A : (Fin n → ℂ) ≃L[ℂ] (Fin n →
   have hrep : ∀ g ∈ generators I, ∀ᶠ z in 𝓝 (0 : Fin n → ℂ),
       analyticRep (comapEquiv A g) z = analyticRep g (A z) :=
     fun g _ => analyticRep_comapEquiv_eventuallyEq A g
-  filter_upwards [eventually_mem_zeroSet_iff_of_span_eq hspan,
+  filter_upwards [eventually_mem_zeroSet_iff_of_span_eq (congrArg Ideal.radical hspan),
     (Finset.eventually_all _).2 hrep] with z hz hrz
   rw [hz]
   simp only [Finset.mem_image, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
