@@ -91,6 +91,20 @@ theorem isNode_of_seed {xs : List (Formula Atom)} {T : Tree Atom} {q : List Bool
     (hq : (seed xs).IsNode q) (hsub : (seed xs).labels ⊆ T.labels) : T.IsNode q :=
   hq.imp id fun ⟨G, hG⟩ => ⟨G, hsub hG⟩
 
+-- In a tree that keeps the labels of the initial chain for `xs`, an address with no node at its
+-- left child that is comparable with the last address of the chain is that address or extends it.
+private theorem seed_prefix_of_comparable {xs : List (Formula Atom)} {T : Tree Atom}
+    (hsub : (seed xs).labels ⊆ T.labels) {p : List Bool}
+    (hcmp : p <+: List.replicate xs.length false ∨ List.replicate xs.length false <+: p)
+    (hpf : ¬ T.IsNode (p ++ [false])) : List.replicate xs.length false <+: p := by
+  rcases hcmp with h | h
+  · obtain ⟨hlen, hpeq⟩ := List.prefix_replicate_iff.mp h
+    rcases hlen.lt_or_eq with hlt | heq
+    · refine absurd (isNode_of_seed ((isNode_seed xs _).mpr ⟨p.length + 1, hlt, ?_⟩) hsub) hpf
+      rw [List.replicate_succ', ← hpeq]
+    · rw [← heq, ← hpeq]
+  · exact h
+
 -- In a graft at a node `p` of a tree whose nodes are closed under prefixes, the nodes are again
 -- closed under prefixes.
 theorem graft_prefix_closed {T : Tree Atom}
@@ -98,38 +112,23 @@ theorem graft_prefix_closed {T : Tree Atom}
     (F : Formula Atom) (r : Rule Atom) :
     ∀ q' q, (T.graft p F r).IsNode q' → q <+: q' → (T.graft p F r).IsNode q := by
   intro q' q hq' hq
-  have old : q <+: p → (T.graft p F r).IsNode q := fun h => (hpre p q hp h).graft p F r
-  cases r with
-  | unary G =>
-    simp only [isNode_graft] at hq' ⊢
-    rcases hq' with hq' | rfl
-    · exact .inl (hpre _ _ hq' hq)
-    · rcases List.prefix_concat_iff.mp hq with rfl | h
-      · exact .inr rfl
-      · simpa [isNode_graft] using old h
-  | alpha G H =>
-    simp only [isNode_graft] at hq' ⊢
-    rcases hq' with hq' | rfl | rfl
-    · exact .inl (hpre _ _ hq' hq)
-    · rcases List.prefix_concat_iff.mp hq with rfl | h
-      · exact .inr (.inl rfl)
-      · simpa [isNode_graft] using old h
-    · rw [show p ++ [false, false] = (p ++ [false]) ++ [false] by simp] at hq
-      rcases List.prefix_concat_iff.mp hq with rfl | h
-      · exact .inr (.inr (by simp))
-      · rcases List.prefix_concat_iff.mp h with rfl | h
-        · exact .inr (.inl rfl)
-        · simpa [isNode_graft] using old h
-  | beta G H =>
-    simp only [isNode_graft] at hq' ⊢
-    rcases hq' with hq' | rfl | rfl
-    · exact .inl (hpre _ _ hq' hq)
-    · rcases List.prefix_concat_iff.mp hq with rfl | h
-      · exact .inr (.inl rfl)
-      · simpa [isNode_graft] using old h
-    · rcases List.prefix_concat_iff.mp hq with rfl | h
-      · exact .inr (.inr rfl)
-      · simpa [isNode_graft] using old h
+  have concat : ∀ c, (T.graft p F r).IsNode (p ++ [c]) → q <+: p ++ [c] →
+      (T.graft p F r).IsNode q := fun c hc h => by
+    rcases List.prefix_concat_iff.mp h with rfl | h
+    · exact hc
+    · exact (hpre p q hp h).graft p F r
+  rcases (isNode_graft ..).mp hq' with h | h
+  · exact (hpre _ _ h hq).graft p F r
+  · cases r with
+    | unary G => subst h; exact concat _ hq' hq
+    | alpha G H =>
+      rcases h with rfl | rfl
+      · exact concat _ hq' hq
+      · rw [show p ++ [false, false] = (p ++ [false]) ++ [false] by simp] at hq
+        rcases List.prefix_concat_iff.mp hq with rfl | hq
+        · simpa using hq'
+        · exact concat _ ((isNode_graft ..).mpr (.inr (.inl rfl))) hq
+    | beta G H => rcases h with rfl | rfl <;> exact concat _ hq' hq
 
 end Tree
 
@@ -159,34 +158,12 @@ theorem shape_of_reflTransGen {xs : List (Formula Atom)} {T : Tree Atom}
     obtain ⟨hsub, hpre, hcmp⟩ := ih
     obtain ⟨p, F, r, ⟨hp, hpf, -⟩, -, -, rfl⟩ := hstep
     -- The expanded leaf extends the last address of the initial chain.
-    have hsp : List.replicate xs.length false <+: p := by
-      rcases hcmp p hp with h | h
-      · obtain ⟨hlen, hpeq⟩ := List.prefix_replicate_iff.mp h
-        generalize hk : p.length = k at hlen hpeq
-        subst hpeq
-        rcases Nat.lt_or_ge k xs.length with hlt | hge
-        · exfalso
-          apply hpf
-          rw [← List.replicate_succ']
-          exact Tree.isNode_of_seed ((Tree.isNode_seed xs _).mpr ⟨k + 1, hlt, rfl⟩) hsub
-        · rw [le_antisymm hlen hge]
-      · exact h
+    have hsp := Tree.seed_prefix_of_comparable hsub (hcmp p hp) hpf
     refine ⟨hsub.trans (Tree.labels_subset_graft _ p F r), Tree.graft_prefix_closed hpre hp F r,
       fun q hq => ?_⟩
-    have hext : ∀ l, List.replicate xs.length false <+: p ++ l := fun l =>
-      hsp.trans (List.prefix_append p l)
-    cases r <;> simp only [Tree.isNode_graft] at hq
-    · rcases hq with hq | rfl
-      · exact hcmp q hq
-      · exact .inr (hext _)
-    · rcases hq with hq | rfl | rfl
-      · exact hcmp q hq
-      · exact .inr (hext _)
-      · exact .inr (hext _)
-    · rcases hq with hq | rfl | rfl
-      · exact hcmp q hq
-      · exact .inr (hext _)
-      · exact .inr (hext _)
+    rcases (Tree.isNode_graft ..).mp hq with hq | hq
+    · exact hcmp q hq
+    · cases r <;> rcases hq with rfl | rfl <;> exact .inr (hsp.trans (List.prefix_append p _))
 
 -- Every branch of a finite tableau for `Γ` contains every formula of `Γ`.
 theorem branch_has_input {Γ : Set (Formula Atom)} {T : Tree Atom} (hT : C.IsTableau Γ T)
@@ -196,21 +173,11 @@ theorem branch_has_input {Γ : Set (Formula Atom)} {T : Tree Atom} (hT : C.IsTab
   obtain ⟨hsub, -, hcmp⟩ := C.shape_of_reflTransGen hreach
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ((hmem F).mp hF)
   refine ⟨List.replicate (i + 1) false, ?_, hsub ⟨i, rfl, List.getElem?_eq_getElem hi⟩⟩
-  have hseed : ∀ k ≤ xs.length, T.IsNode (List.replicate k false) := fun k hk =>
-    Tree.isNode_of_seed ((Tree.isNode_seed xs _).mpr ⟨k, hk, rfl⟩) hsub
   have hpre : List.replicate (i + 1) false <+: List.replicate xs.length false :=
     List.prefix_replicate_iff.mpr ⟨by simp; omega, by simp⟩
   rcases hpath with ⟨p, ⟨hp, hpf, -⟩, rfl⟩ | ⟨b, hb, rfl⟩
   · -- A finite branch: its leaf extends the last address of the initial chain.
-    change List.replicate (i + 1) false <+: p
-    rcases hcmp p hp with h | h
-    · obtain ⟨hlen, hpeq⟩ := List.prefix_replicate_iff.mp h
-      generalize hk : p.length = k at hlen hpeq
-      subst hpeq
-      rcases Nat.lt_or_ge k xs.length with hlt | hge
-      · exact absurd (by rw [← List.replicate_succ']; exact hseed _ hlt) hpf
-      · rwa [le_antisymm hlen hge]
-    · exact hpre.trans h
+    exact hpre.trans (Tree.seed_prefix_of_comparable hsub (hcmp p hp) hpf)
   · -- An infinite branch: its first `xs.length` bits are false.
     have heq : (List.ofFn fun j : Fin xs.length => b j) = List.replicate xs.length false := by
       rcases hcmp _ (hb xs.length) with h | h
@@ -290,23 +257,34 @@ theorem not_isNode_append (hpre : ∀ p q, T.IsNode p → q <+: p → T.IsNode q
 variable (hpre : ∀ p q, T.IsNode p → q <+: p → T.IsNode q) (hp : T.IsLeaf p)
 include hpre hp
 
+-- After a graft at a leaf `p`, a new address is a leaf, unless it is the first of the two that an
+-- alpha graft adds.
+private theorem isLeaf_graft {F : Formula Atom} {r : Rule Atom} {c : Bool} {l : List Bool}
+    (h : (T.graft p F r).IsNode (p ++ c :: l)) (hr : ∀ G K, r = .alpha G K → l ≠ []) :
+    (T.graft p F r).IsLeaf (p ++ c :: l) := by
+  have hchild : ∀ b, ¬ (T.graft p F r).IsNode (p ++ c :: l ++ [b]) := fun b hb => by
+    rcases (isNode_graft ..).mp hb with hb | hb
+    · exact not_isNode_append hpre hp c (l ++ [b]) (by simpa using hb)
+    · cases r <;> simp_all [List.append_eq_singleton_iff]
+  exact ⟨h, hchild false, hchild true⟩
+
+-- After a graft at a leaf `p`, a formula on the path to `p ++ [c]` lies on the path to `p` in the
+-- old tree or is the label of `p ++ [c]`, which was no node.
+private theorem hasOn_graft_concat {F : Formula Atom} {r : Rule Atom} {c : Bool} {H : Formula Atom}
+    (hH : (T.graft p F r).HasOn {q | q <+: p ++ [c]} H) :
+    T.HasOn {q | q <+: p} H ∨ (p ++ [c], H) ∈ (T.graft p F r).labels ∧ ¬ T.IsNode (p ++ [c]) := by
+  rw [hasOn_prefix_concat, hasOn_graft_prefix] at hH
+  exact hH.imp_right (⟨·, not_isNode_append hpre hp c []⟩)
+
 -- After a unary graft at a leaf `p`, `p ++ [false]` is a leaf, and the formulas on its path are
 -- those on the path to `p` and the conclusion.
 theorem graft_unary_leaf (F G : Formula Atom) :
     (T.graft p F (.unary G)).IsLeaf (p ++ [false]) ∧
       ∀ H, (T.graft p F (.unary G)).HasOn {q | q <+: p ++ [false]} H →
         T.HasOn {q | q <+: p} H ∨ H = G := by
-  refine ⟨⟨(isNode_graft ..).mpr (.inr rfl), ?_, ?_⟩, fun H hH => ?_⟩
-  all_goals first
-    | (rw [hasOn_prefix_concat, hasOn_graft_prefix] at hH
-       rcases hH with hH | hH
-       · exact .inl hH
-       · exact .inr (mem_labels_graft_of_not_isNode hH (not_isNode_append hpre hp
-          false [])).2)
-    | (rw [isNode_graft]
-       rintro (h | h)
-       · exact not_isNode_append hpre hp false _ (by simpa using h)
-       · simpa using congrArg List.length h)
+  refine ⟨isLeaf_graft hpre hp ((isNode_graft ..).mpr (.inr rfl)) (by simp), fun H hH => ?_⟩
+  refine (hasOn_graft_concat hpre hp hH).imp_right fun h => ?_
+  simpa using mem_labels_graft_of_not_isNode h.1 h.2
 
 -- After an alpha graft at a leaf `p`, `p ++ [false, false]` is a leaf, and the formulas on its
 -- path are those on the path to `p` and the two conclusions.
@@ -314,29 +292,15 @@ theorem graft_alpha_leaf (F G K : Formula Atom) :
     (T.graft p F (.alpha G K)).IsLeaf (p ++ [false, false]) ∧
       ∀ H, (T.graft p F (.alpha G K)).HasOn {q | q <+: p ++ [false, false]} H →
         T.HasOn {q | q <+: p} H ∨ H = G ∨ H = K := by
-  have hpp : p ++ [false, false] = p ++ [false] ++ [false] := by simp
-  refine ⟨⟨(isNode_graft ..).mpr (.inr (.inr rfl)), ?_, ?_⟩, fun H hH => ?_⟩
-  · rw [isNode_graft]
-    rintro (h | h | h)
-    · exact not_isNode_append hpre hp false _ (by simpa using h)
-    · simpa using congrArg List.length h
-    · simpa using congrArg List.length h
-  · rw [isNode_graft]
-    rintro (h | h | h)
-    · exact not_isNode_append hpre hp false _ (by simpa using h)
-    · simpa using congrArg List.length h
-    · simpa using congrArg List.length h
-  · rw [hpp, hasOn_prefix_concat, hasOn_prefix_concat, hasOn_graft_prefix] at hH
-    rcases hH with (hH | hH) | hH
-    · exact .inl hH
-    · rcases mem_labels_graft_of_not_isNode hH (not_isNode_append hpre hp false [])
-        with ⟨-, rfl⟩ | ⟨h, -⟩
-      · exact .inr (.inl rfl)
-      · simpa using congrArg List.length h
-    · rcases mem_labels_graft_of_not_isNode hH
-        (by simpa using not_isNode_append hpre hp false [false]) with ⟨h, -⟩ | ⟨-, rfl⟩
-      · simpa using congrArg List.length h
-      · exact .inr (.inr rfl)
+  refine ⟨isLeaf_graft hpre hp ((isNode_graft ..).mpr (.inr (.inr rfl))) (by simp),
+    fun H hH => ?_⟩
+  rw [show p ++ [false, false] = p ++ [false] ++ [false] by simp, hasOn_prefix_concat] at hH
+  rcases hH with hH | hH
+  · refine (hasOn_graft_concat hpre hp hH).imp_right fun h => .inl ?_
+    simpa using mem_labels_graft_of_not_isNode h.1 h.2
+  · refine .inr (.inr ?_)
+    simpa using mem_labels_graft_of_not_isNode hH
+      (by simpa using not_isNode_append hpre hp false [false])
 
 -- After a beta graft at a leaf `p`, `p ++ [false]` is a leaf, and the formulas on its path are
 -- those on the path to `p` and the first conclusion.
@@ -344,24 +308,9 @@ theorem graft_beta_leaf_false (F G K : Formula Atom) :
     (T.graft p F (.beta G K)).IsLeaf (p ++ [false]) ∧
       ∀ H, (T.graft p F (.beta G K)).HasOn {q | q <+: p ++ [false]} H →
         T.HasOn {q | q <+: p} H ∨ H = G := by
-  refine ⟨⟨(isNode_graft ..).mpr (.inr (.inl rfl)), ?_, ?_⟩, fun H hH => ?_⟩
-  · rw [isNode_graft]
-    rintro (h | h | h)
-    · exact not_isNode_append hpre hp false _ (by simpa using h)
-    · simpa using congrArg List.length h
-    · simpa using congrArg List.length h
-  · rw [isNode_graft]
-    rintro (h | h | h)
-    · exact not_isNode_append hpre hp false _ (by simpa using h)
-    · simpa using congrArg List.length h
-    · simpa using congrArg List.length h
-  · rw [hasOn_prefix_concat, hasOn_graft_prefix] at hH
-    rcases hH with hH | hH
-    · exact .inl hH
-    · rcases mem_labels_graft_of_not_isNode hH (not_isNode_append hpre hp false [])
-        with ⟨-, rfl⟩ | ⟨h, -⟩
-      · exact .inr rfl
-      · simp at h
+  refine ⟨isLeaf_graft hpre hp ((isNode_graft ..).mpr (.inr (.inl rfl))) (by simp), fun H hH => ?_⟩
+  refine (hasOn_graft_concat hpre hp hH).imp_right fun h => ?_
+  simpa using mem_labels_graft_of_not_isNode h.1 h.2
 
 -- After a beta graft at a leaf `p`, `p ++ [true]` is a leaf, and the formulas on its path are
 -- those on the path to `p` and the second conclusion.
@@ -369,24 +318,9 @@ theorem graft_beta_leaf_true (F G K : Formula Atom) :
     (T.graft p F (.beta G K)).IsLeaf (p ++ [true]) ∧
       ∀ H, (T.graft p F (.beta G K)).HasOn {q | q <+: p ++ [true]} H →
         T.HasOn {q | q <+: p} H ∨ H = K := by
-  refine ⟨⟨(isNode_graft ..).mpr (.inr (.inr rfl)), ?_, ?_⟩, fun H hH => ?_⟩
-  · rw [isNode_graft]
-    rintro (h | h | h)
-    · exact not_isNode_append hpre hp true _ (by simpa using h)
-    · simpa using congrArg List.length h
-    · simpa using congrArg List.length h
-  · rw [isNode_graft]
-    rintro (h | h | h)
-    · exact not_isNode_append hpre hp true _ (by simpa using h)
-    · simpa using congrArg List.length h
-    · simpa using congrArg List.length h
-  · rw [hasOn_prefix_concat, hasOn_graft_prefix] at hH
-    rcases hH with hH | hH
-    · exact .inl hH
-    · rcases mem_labels_graft_of_not_isNode hH (not_isNode_append hpre hp true [])
-        with ⟨h, -⟩ | ⟨-, rfl⟩
-      · simp at h
-      · exact .inr rfl
+  refine ⟨isLeaf_graft hpre hp ((isNode_graft ..).mpr (.inr (.inr rfl))) (by simp), fun H hH => ?_⟩
+  refine (hasOn_graft_concat hpre hp hH).imp_right fun h => ?_
+  simpa using mem_labels_graft_of_not_isNode h.1 h.2
 
 end Tree
 
@@ -437,25 +371,16 @@ theorem exists_leaf_satisfied {xs : List (Formula Atom)} {T : Tree Atom}
         obtain ⟨hleaf, hon⟩ := Tree.graft_alpha_leaf hpre hp0 F G K
         have hGK : G.evalBool v = true ∧ K.evalBool v = true := by
           rcases hr with rfl | ⟨A, B, rfl, rfl, rfl⟩ | ⟨B, rfl, rfl⟩ <;> simpa using hFv
-        refine ⟨_, hleaf, fun H hH => ?_⟩
-        rcases hon H hH with hH | rfl | rfl
-        · exact hsat H hH
-        · exact hGK.1
-        · exact hGK.2
+        exact ⟨_, hleaf, fun H hH => (hon H hH).elim (hsat H)
+          (·.elim (· ▸ hGK.1) (· ▸ hGK.2))⟩
       | beta G K =>
         have hGK : G.evalBool v = true ∨ K.evalBool v = true := by
           rcases hr with ⟨A, B, rfl, rfl, rfl⟩ | rfl | ⟨A, rfl, rfl⟩ <;> simpa using hFv
         rcases hGK with hG | hK
         · obtain ⟨hleaf, hon⟩ := Tree.graft_beta_leaf_false hpre hp0 F G K
-          refine ⟨_, hleaf, fun H hH => ?_⟩
-          rcases hon H hH with hH | rfl
-          · exact hsat H hH
-          · exact hG
+          exact ⟨_, hleaf, fun H hH => (hon H hH).elim (hsat H) (· ▸ hG)⟩
         · obtain ⟨hleaf, hon⟩ := Tree.graft_beta_leaf_true hpre hp0 F G K
-          refine ⟨_, hleaf, fun H hH => ?_⟩
-          rcases hon H hH with hH | rfl
-          · exact hsat H hH
-          · exact hK
+          exact ⟨_, hleaf, fun H hH => (hon H hH).elim (hsat H) (· ▸ hK)⟩
     · -- A step at another leaf: `p0` stays a leaf, with the same formulas on its path.
       have hnew : ∀ c l, ¬ p ++ c :: l <+: p0 := fun c l h =>
         Tree.not_isNode_append hpre hp c l (hpre p0 _ hp0.1 h)
