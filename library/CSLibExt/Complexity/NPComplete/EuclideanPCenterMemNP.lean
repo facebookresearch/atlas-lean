@@ -10,20 +10,14 @@ module
 
 public import CSLibExt.Complexity.NPComplete.EuclideanPCenterDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.NatPair
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Analysis.Convex.Caratheodory
 import Mathlib.Analysis.Convex.Hull
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Data.List.Sort
 import Mathlib.LinearAlgebra.AffineSpace.Independent
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.Topology.Order.Lattice
@@ -54,16 +48,15 @@ of `a` and `b` (covering both singletons `a = b` and two-point diameters); other
 circumcenter of `(a, b, d)`. Clearing the rational denominators turns the squared-distance test
 `‖q - c‖² ≤ (num / den)²` into an exact polynomial inequality over `ℤ` (`inDisk`, `inDisk_iff`).
 
-A certificate `((init, last), disks)` consists of:
-* a strictly lexicographically sorted copy `init ++ [last]` of the input points (ignored when the
-  point list is empty), which certifies that the decoded integer points are distinct without
-  iterating over the input list;
-* a list `disks` of at most `min(p, |P|)` triples of input points whose disks cover every point of
-  `P`, keeping the certificate polynomially bounded even when the binary budget `p` is huge.
+A certificate is a list of triples of encoded points. The verifier `check` tests that the points of
+the instance are distinct, that `p`, `num` and `den` are positive, that the certificate has at most
+`p` triples, and that every point of the instance lies in the disk of radius `num / den` around the
+center given by some triple. A yes-instance has an accepted certificate of at most `|P|` triples of
+points of the instance (`check_complete`), however large the binary budget `p` is.
 
-The verifier operates directly on raw bit strings using the frame combinators of
-`Cslib.Complexity.PolynomialEncoding.FrameLoop` and the signed binary arithmetic of
-`Cslib.Complexity.PolynomialEncoding.BinaryArithmetic`.
+The verifier is a Boolean program on the decoded instance and certificate, and
+`Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw` turns it into membership in NP. Its integer
+arithmetic runs on pairs `(a, b)` of natural numbers standing for `a - b` (`PolyInt`).
 
 ## Sources
 
@@ -77,14 +70,11 @@ The verifier operates directly on raw bit strings using the frame combinators of
 namespace MetaMathlibExt.Complexity.NPComplete.EuclideanPCenter
 
 open GeometricTravelingSalesman (point toInt)
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
-private abbrev Bits := List Bool
 private abbrev Pt := (ℕ × ℕ) × (ℕ × ℕ)
 private abbrev Triple := Pt × Pt × Pt
-private abbrev Cert := (List Pt × Pt) × List Triple
 
 /-! ### Plane geometry: smallest enclosing disk from at most three points -/
 
@@ -482,185 +472,22 @@ private theorem exists_triple_disk {S : Finset (ℤ × ℤ)} (hS : S.Nonempty) {
     rw [hcenter]
     exact (hF_le q hq cstar).trans hcstar_le_r
 
-/-! ### Lexicographic order and decoded certificate check -/
+/-! ### The certificate check -/
 
-private def lexLt (p q : ℤ × ℤ) : Bool :=
-  decide (p.1 < q.1) || (decide (p.1 = q.1) && decide (p.2 < q.2))
+private def check (z : EuclideanPCenterInstance × List Triple) : Bool :=
+  decide (z.1.1.map point).Nodup && decide (0 < z.1.2.1) && decide (0 < z.1.2.2.1) &&
+    decide (0 < z.1.2.2.2) && decide (z.2.length ≤ z.1.2.1) &&
+    z.1.1.all fun q => z.2.any fun t =>
+      inDisk z.1.2.2.1 z.1.2.2.2 (point q) (point t.1) (point t.2.1) (point t.2.2)
 
-private def lexLe (a b : Pt) : Bool :=
-  decide ((point a).1 < (point b).1) ||
-    (decide ((point a).1 = (point b).1) && decide ((point a).2 ≤ (point b).2))
-
-private theorem lexLt_irrefl (p : ℤ × ℤ) : lexLt p p = false := by
-  simp [lexLt]
-
-private theorem lexLt_trans {p q r : ℤ × ℤ} (h1 : lexLt p q = true) (h2 : lexLt q r = true) :
-    lexLt p r = true := by
-  simp only [lexLt, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h1 h2 ⊢
-  rcases h1 with h1 | ⟨e1, h1⟩ <;> rcases h2 with h2 | ⟨e2, h2⟩
-  · left; omega
-  · left; omega
-  · left; omega
-  · right; exact ⟨e1.trans e2, by omega⟩
-
-private theorem lexLt_of_lexLe_ne {a b : Pt} (hle : lexLe a b = true) (hne : point a ≠ point b) :
-    lexLt (point a) (point b) = true := by
-  simp only [lexLe, lexLt, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hle ⊢
-  rcases hle with h | ⟨e, h⟩
-  · exact Or.inl h
-  · right
-    refine ⟨e, lt_of_le_of_ne h fun h2 => hne (Prod.ext e h2)⟩
-
-private theorem pairwise_of_zip_tail {α : Type*} {r : α → α → Prop}
-    (htrans : ∀ a b c, r a b → r b c → r a c) :
-    ∀ (init : List α) (last : α),
-      (∀ p ∈ init.zip (init ++ [last]).tail, r p.1 p.2) →
-      (init ++ [last]).Pairwise r
-  | [], last, _ => List.pairwise_singleton r last
-  | a :: rest, last, h => by
-    have htail : (rest ++ [last]).Pairwise r :=
-      pairwise_of_zip_tail htrans rest last fun p hp =>
-        h p (by
-          cases rest with
-          | nil => simp at hp
-          | cons b rest' => exact List.mem_cons_of_mem _ hp)
-    cases rest with
-    | nil =>
-      have hab : r a last := h (a, last) (by simp)
-      refine List.Pairwise.cons (fun x hx => ?_) htail
-      change x ∈ [last] at hx
-      rw [List.mem_singleton.mp hx]
-      exact hab
-    | cons b rest' =>
-      have hab : r a b := h (a, b) (by simp)
-      refine List.Pairwise.cons (fun x hx => ?_) htail
-      rcases List.mem_cons.mp hx with rfl | hx'
-      · exact hab
-      · exact htrans a b x hab ((List.pairwise_cons.mp htail).1 x hx')
-
-private theorem zip_tail_of_pairwise {α : Type*} {r : α → α → Prop} :
-    ∀ (init : List α) (last : α),
-      (init ++ [last]).Pairwise r →
-      ∀ p ∈ init.zip (init ++ [last]).tail, r p.1 p.2
-  | [], _, _, _, hp => by simp at hp
-  | a :: rest, last, hpw, p, hp => by
-    cases rest with
-    | nil =>
-      simp only [List.cons_append, List.nil_append, List.tail_cons, List.zip_cons_cons,
-        List.zip_nil_left, List.mem_singleton] at hp
-      subst hp
-      exact (List.pairwise_cons.mp hpw).1 last (by simp)
-    | cons b rest' =>
-      simp only [List.cons_append, List.tail_cons, List.zip_cons_cons, List.mem_cons] at hp
-      rcases hp with rfl | hp'
-      · exact (List.pairwise_cons.mp hpw).1 b (by simp)
-      · exact zip_tail_of_pairwise (b :: rest') last (List.pairwise_cons.mp hpw).2 p hp'
-
-private def orderOk (P : List Pt) (init : List Pt) (last : Pt) : Bool :=
-  P.isEmpty ||
-    let S := init ++ [last]
-    decide (S.length = P.length) &&
-      S.all (fun s => P.any fun q => decide (point s = point q)) &&
-      (init.zip S.tail).all fun p => lexLt (point p.1) (point p.2)
-
-private theorem nodup_of_orderOk {P init : List Pt} {last : Pt} (h : orderOk P init last = true) :
-    (P.map point).Nodup := by
-  classical
-  cases P with
-  | nil => exact List.nodup_nil
-  | cons q₀ Ps =>
-    simp only [orderOk, List.isEmpty_cons, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq,
-      List.all_eq_true, List.any_eq_true] at h
-    obtain ⟨⟨hlen, hsub⟩, hchain⟩ := h
-    let S := init ++ [last]
-    have hpw : S.Pairwise fun u v => lexLt (point u) (point v) = true :=
-      pairwise_of_zip_tail (r := fun u v => lexLt (point u) (point v) = true)
-        (fun _ _ _ h1 h2 => lexLt_trans h1 h2) init last hchain
-    have hSnodup : (S.map point).Nodup := by
-      rw [List.Nodup, List.pairwise_map]
-      exact hpw.imp fun hne heq => by
-        rw [heq, lexLt_irrefl] at hne
-        exact Bool.false_ne_true hne
-    have hfin_sub : (S.map point).toFinset ⊆ ((q₀ :: Ps).map point).toFinset := by
-      intro p hp
-      obtain ⟨s, hs, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hp)
-      obtain ⟨q, hq, heq⟩ := hsub s hs
-      exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨q, hq, heq.symm⟩)
-    have hcard : ((q₀ :: Ps).map point).toFinset.card = ((q₀ :: Ps).map point).length := by
-      have hSlen : S.length = (q₀ :: Ps).length := hlen
-      have h1 : (S.map point).toFinset.card = S.length := by
-        rw [List.toFinset_card_of_nodup hSnodup, List.length_map]
-      have h2 : (S.map point).toFinset.card ≤ ((q₀ :: Ps).map point).toFinset.card :=
-        Finset.card_le_card hfin_sub
-      have h3 : ((q₀ :: Ps).map point).toFinset.card ≤ ((q₀ :: Ps).map point).length :=
-        List.toFinset_card_le _
-      rw [List.length_map] at h3 ⊢
-      omega
-    rw [List.card_toFinset] at hcard
-    have heq := ((q₀ :: Ps).map point).dedup_sublist.eq_of_length hcard
-    rw [← heq]
-    exact List.nodup_dedup _
-
-private theorem exists_orderOk {P : List Pt} (hnd : (P.map point).Nodup) :
-    ∃ init last, orderOk P init last = true ∧
-      init.length ≤ P.length ∧ (∀ a ∈ init, a ∈ P) ∧ (P ≠ [] → last ∈ P) := by
-  cases P with
-  | nil =>
-    exact ⟨[], ((0, 0), (0, 0)), by simp [orderOk], by simp, by simp, by simp⟩
-  | cons q₀ Ps =>
-    let S := (q₀ :: Ps).mergeSort lexLe
-    have hperm : S.Perm (q₀ :: Ps) := List.mergeSort_perm (q₀ :: Ps) lexLe
-    have hSlen : S.length = (q₀ :: Ps).length := hperm.length_eq
-    have hSne : S ≠ [] := by intro h; simp [h] at hSlen
-    let init := S.dropLast
-    let last := S.getLast hSne
-    have hS_eq : init ++ [last] = S := List.dropLast_append_getLast hSne
-    have hpw_le : S.Pairwise (fun a b => lexLe a b = true) := by
-      refine List.pairwise_mergeSort (le := lexLe)
-        (fun a b c h1 h2 => ?_) (fun a b => ?_) (q₀ :: Ps)
-      · simp only [lexLe, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h1 h2 ⊢
-        rcases h1 with h1 | ⟨e1, h1⟩ <;> rcases h2 with h2 | ⟨e2, h2⟩
-        · left; omega
-        · left; omega
-        · left; omega
-        · right; exact ⟨e1.trans e2, by omega⟩
-      · simp only [lexLe, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-        rcases lt_trichotomy (point a).1 (point b).1 with h | h | h
-        · exact Or.inl (Or.inl h)
-        · rcases le_total (point a).2 (point b).2 with h2 | h2
-          · exact Or.inl (Or.inr ⟨h, h2⟩)
-          · exact Or.inr (Or.inr ⟨h.symm, h2⟩)
-        · exact Or.inr (Or.inl h)
-    have hSnodup : (S.map point).Nodup := (hperm.map point).nodup_iff.mpr hnd
-    have hpw_lt : S.Pairwise (fun a b => lexLt (point a) (point b) = true) := by
-      rw [List.Nodup, List.pairwise_map] at hSnodup
-      exact (hpw_le.and hSnodup).imp fun ⟨hle, hne⟩ => lexLt_of_lexLe_ne hle hne
-    refine ⟨init, last, ?_, ?_, ?_, ?_⟩
-    · simp only [orderOk, List.isEmpty_cons, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq,
-        List.all_eq_true, List.any_eq_true, hS_eq]
-      refine ⟨⟨hSlen, fun s hs => ⟨s, hperm.subset hs, rfl⟩⟩, ?_⟩
-      intro p hp
-      exact zip_tail_of_pairwise init last (hS_eq ▸ hpw_lt) p (hS_eq ▸ hp)
-    · rw [← hSlen]; exact List.length_dropLast.trans_le (Nat.sub_le _ _)
-    · intro a ha
-      exact hperm.subset (hS_eq ▸ List.mem_append_left _ ha)
-    · intro _
-      exact hperm.subset (List.getLast_mem hSne)
-
-private def check (i : EuclideanPCenterInstance) (c : Cert) : Bool :=
-  decide (0 < i.2.1) && decide (0 < i.2.2.1) && decide (0 < i.2.2.2) &&
-    orderOk i.1 c.1.1 c.1.2 && decide (c.2.length ≤ i.2.1) &&
-    i.1.all fun q => c.2.any fun t =>
-      inDisk i.2.2.1 i.2.2.2 (point q) (point t.1) (point t.2.1) (point t.2.2)
-
-private theorem check_sound {i : EuclideanPCenterInstance} {c : Cert} (h : check i c = true) :
-    WellFormed i ∧ EuclideanPCenterFeasible i := by
+private theorem check_sound {i : EuclideanPCenterInstance} {c : List Triple}
+    (h : check (i, c) = true) : WellFormed i ∧ EuclideanPCenterFeasible i := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
     List.any_eq_true] at h
-  obtain ⟨⟨⟨⟨⟨hp, hnum⟩, hden⟩, hord⟩, hlen⟩, hcov⟩ := h
-  refine ⟨⟨nodup_of_orderOk hord, hp, hden, hnum⟩, ?_⟩
+  obtain ⟨⟨⟨⟨⟨hnd, hp⟩, hnum⟩, hden⟩, hlen⟩, hcov⟩ := h
+  refine ⟨⟨hnd, hp, hden, hnum⟩, ?_⟩
   let pick (j : Fin i.2.1) : ℝ × ℝ :=
-    match c.2[j.val]? with
+    match c[j.val]? with
     | some t => diskCenter (point t.1) (point t.2.1) (point t.2.2)
     | none => (0, 0)
   refine ⟨pick, fun q hq => ?_⟩
@@ -668,281 +495,181 @@ private theorem check_sound {i : EuclideanPCenterInstance} {c : Cert} (h : check
   obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp ht
   refine ⟨⟨k, hk.trans_le hlen⟩, ?_⟩
   have hpick : pick ⟨k, hk.trans_le hlen⟩ =
-      diskCenter (point c.2[k].1) (point c.2[k].2.1) (point c.2[k].2.2) := by
+      diskCenter (point c[k].1) (point c[k].2.1) (point c[k].2.2) := by
     simp [pick, List.getElem?_eq_getElem hk]
   rw [hpick]
-  exact (inDisk_iff hden (point q) (point c.2[k].1) (point c.2[k].2.1) (point c.2[k].2.2)).mp hin
+  exact (inDisk_iff hden (point q) (point c[k].1) (point c[k].2.1) (point c[k].2.2)).mp hin
 
 private theorem check_complete {i : EuclideanPCenterInstance}
     (hw : WellFormed i) (hf : EuclideanPCenterFeasible i) :
-    ∃ c : Cert, check i c = true ∧ c.1.1.length ≤ i.1.length ∧ c.2.length ≤ i.1.length ∧
-      (∀ a ∈ c.1.1, a ∈ i.1) ∧ (i.1 ≠ [] → c.1.2 ∈ i.1) ∧
-      (i.1 = [] → c.1.2 = ((0, 0), (0, 0))) ∧
-      (∀ t ∈ c.2, t.1 ∈ i.1 ∧ t.2.1 ∈ i.1 ∧ t.2.2 ∈ i.1) := by
+    ∃ c : List Triple, check (i, c) = true ∧ c.length ≤ i.1.length ∧
+      ∀ t ∈ c, t.1 ∈ i.1 ∧ t.2.1 ∈ i.1 ∧ t.2.2 ∈ i.1 := by
   classical
   obtain ⟨hnd, hp, hden, hnum⟩ := hw
-  obtain ⟨init, last, hord, hinit_len, hinit_mem, hlast_mem⟩ := exists_orderOk hnd
-  by_cases hemp : i.1 = []
-  · refine ⟨(([], ((0, 0), (0, 0))), []), ?_, by simp, by simp, by simp, by simp [hemp],
-      fun _ => rfl, by simp⟩
-    simp [check, hemp, orderOk, hp, hnum, hden]
-  · obtain ⟨centers, hcenters⟩ := hf
-    let : Nonempty (Fin i.2.1) := ⟨⟨0, hp⟩⟩
-    choose! assign hassign using hcenters
-    let used : Finset (Fin i.2.1) := i.1.toFinset.image assign
-    have hrep : ∀ k ∈ used, ∃ t : Triple,
-        (t.1 ∈ i.1 ∧ t.2.1 ∈ i.1 ∧ t.2.2 ∈ i.1) ∧
-        ∀ q ∈ i.1, assign q = k →
-          inDisk i.2.2.1 i.2.2.2 (point q) (point t.1) (point t.2.1) (point t.2.2) = true := by
-      intro k hk
-      let G := i.1.toFinset.filter fun q => assign q = k
-      have hG_ne : G.Nonempty := by
-        obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hk
-        exact ⟨q, Finset.mem_filter.mpr ⟨hq, rfl⟩⟩
-      let S : Finset (ℤ × ℤ) := G.image point
-      have hS_ne : S.Nonempty := hG_ne.image point
-      have hScov : ∃ c : ℝ × ℝ, ∀ p ∈ S, sqDist (toR p) c ≤ radius i ^ 2 := by
-        refine ⟨centers k, fun p hp => ?_⟩
-        obtain ⟨q, hqG, rfl⟩ := Finset.mem_image.mp hp
-        obtain ⟨hq, hqk⟩ := Finset.mem_filter.mp hqG
-        rw [← hqk]
-        exact hassign q (List.mem_toFinset.mp hq)
-      obtain ⟨pa, hpa, pb, hpb, pd, hpd, htriple⟩ := exists_triple_disk hS_ne hScov
-      obtain ⟨a, haG, rfl⟩ := Finset.mem_image.mp hpa
-      obtain ⟨b, hbG, rfl⟩ := Finset.mem_image.mp hpb
-      obtain ⟨d, hdG, rfl⟩ := Finset.mem_image.mp hpd
-      refine ⟨(a, b, d),
-        ⟨List.mem_toFinset.mp (Finset.mem_filter.mp haG).1,
-         List.mem_toFinset.mp (Finset.mem_filter.mp hbG).1,
-         List.mem_toFinset.mp (Finset.mem_filter.mp hdG).1⟩,
-        fun q hq hqk => ?_⟩
-      rw [inDisk_iff hden]
-      exact htriple (point q) (Finset.mem_image_of_mem _
-        (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hq, hqk⟩))
-    choose! pick hpick_mem hpick_cov using hrep
-    let disks : List Triple := used.toList.map pick
-    refine ⟨((init, last), disks), ?_, hinit_len, ?_, hinit_mem, hlast_mem,
-      fun h => absurd h hemp, ?_⟩
-    · simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.any_eq_true]
-      refine ⟨⟨⟨⟨⟨hp, hnum⟩, hden⟩, hord⟩, ?_⟩, fun q hq => ?_⟩
-      · simpa [disks] using Finset.card_le_univ used
-      · have hqu : assign q ∈ used :=
-          Finset.mem_image_of_mem assign (List.mem_toFinset.mpr hq)
-        exact ⟨pick (assign q), List.mem_map_of_mem (Finset.mem_toList.mpr hqu),
-          hpick_cov _ hqu q hq rfl⟩
-    · simpa [disks] using (Finset.card_image_le (s := i.1.toFinset) (f := assign)).trans
-        (List.toFinset_card_le _)
-    · intro t ht
-      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp ht
-      exact hpick_mem k (Finset.mem_toList.mp hk)
+  obtain ⟨centers, hcenters⟩ := hf
+  let : Nonempty (Fin i.2.1) := ⟨⟨0, hp⟩⟩
+  choose! assign hassign using hcenters
+  let used : Finset (Fin i.2.1) := i.1.toFinset.image assign
+  have hrep : ∀ k ∈ used, ∃ t : Triple,
+      (t.1 ∈ i.1 ∧ t.2.1 ∈ i.1 ∧ t.2.2 ∈ i.1) ∧
+      ∀ q ∈ i.1, assign q = k →
+        inDisk i.2.2.1 i.2.2.2 (point q) (point t.1) (point t.2.1) (point t.2.2) = true := by
+    intro k hk
+    let G := i.1.toFinset.filter fun q => assign q = k
+    have hG_ne : G.Nonempty := by
+      obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hk
+      exact ⟨q, Finset.mem_filter.mpr ⟨hq, rfl⟩⟩
+    let S : Finset (ℤ × ℤ) := G.image point
+    have hS_ne : S.Nonempty := hG_ne.image point
+    have hScov : ∃ c : ℝ × ℝ, ∀ p ∈ S, sqDist (toR p) c ≤ radius i ^ 2 := by
+      refine ⟨centers k, fun p hp => ?_⟩
+      obtain ⟨q, hqG, rfl⟩ := Finset.mem_image.mp hp
+      obtain ⟨hq, hqk⟩ := Finset.mem_filter.mp hqG
+      rw [← hqk]
+      exact hassign q (List.mem_toFinset.mp hq)
+    obtain ⟨pa, hpa, pb, hpb, pd, hpd, htriple⟩ := exists_triple_disk hS_ne hScov
+    obtain ⟨a, haG, rfl⟩ := Finset.mem_image.mp hpa
+    obtain ⟨b, hbG, rfl⟩ := Finset.mem_image.mp hpb
+    obtain ⟨d, hdG, rfl⟩ := Finset.mem_image.mp hpd
+    refine ⟨(a, b, d),
+      ⟨List.mem_toFinset.mp (Finset.mem_filter.mp haG).1,
+       List.mem_toFinset.mp (Finset.mem_filter.mp hbG).1,
+       List.mem_toFinset.mp (Finset.mem_filter.mp hdG).1⟩,
+      fun q hq hqk => ?_⟩
+    rw [inDisk_iff hden]
+    exact htriple (point q) (Finset.mem_image_of_mem _
+      (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hq, hqk⟩))
+  choose! pick hpick_mem hpick_cov using hrep
+  let disks : List Triple := used.toList.map pick
+  refine ⟨disks, ?_, ?_, ?_⟩
+  · simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.any_eq_true]
+    refine ⟨⟨⟨⟨⟨hnd, hp⟩, hnum⟩, hden⟩, ?_⟩, fun q hq => ?_⟩
+    · simpa [disks] using Finset.card_le_univ used
+    · have hqu : assign q ∈ used :=
+        Finset.mem_image_of_mem assign (List.mem_toFinset.mpr hq)
+      exact ⟨pick (assign q), List.mem_map_of_mem (Finset.mem_toList.mpr hqu),
+        hpick_cov _ hqu q hq rfl⟩
+  · simpa [disks] using (Finset.card_image_le (s := i.1.toFinset) (f := assign)).trans
+      (List.toFinset_card_le _)
+  · intro t ht
+    obtain ⟨k, hk, rfl⟩ := List.mem_map.mp ht
+    exact hpick_mem k (Finset.mem_toList.mp hk)
 
-/-! ### Testing the order and disk coverage on decoded inputs -/
+/-! ### The check runs in polynomial time -/
 
-private def rawPoint (w : Bits) : ℤ × ℤ :=
-  (rawInt (firstFrame w), rawInt (afterFrame w))
+attribute [local fun_prop] PolyRaw.le
 
-private theorem rawPoint_decode {w : Bits} {a : Pt} (h : bitDecode w = some a) :
-    rawPoint w = point a :=
-  Prod.ext (rawInt_decode (decode_pair_fields h).1) (rawInt_decode (decode_pair_fields h).2)
+section PolyInt
 
-private def rawPtEq (a b : Bits) : Bool :=
-  decide (rawPoint a = rawPoint b)
+variable {α : Type} [BitstringEncoding α] {f g : α → ℤ}
 
-private theorem polyRawPtEq : IsPolyTime fun s => rawPtEq (firstFrame s) (afterFrame s) := by
-  have h := combine Bool.and
-    ((PolySigned.ofRawInt (polyFirstFrame.comp polyFirstFrame)).eq
-      (PolySigned.ofRawInt (polyAfterFrame.comp polyFirstFrame)))
-    ((PolySigned.ofRawInt (polyFirstFrame.comp polyAfterFrame)).eq
-      (PolySigned.ofRawInt (polyAfterFrame.comp polyAfterFrame)))
-  convert h using 2 with s
-  simp [rawPtEq, rawPoint, Prod.ext_iff]
+/-- There is a raw polynomial-time map `F : α → ℕ × ℕ` with `f a = (F a).1 - (F a).2` in `ℤ` for
+every `a`. -/
+@[fun_prop]
+private def PolyInt (f : α → ℤ) : Prop := ∃ F : α → ℕ × ℕ, PolyRaw F ∧ ∀ a, f a = toInt (F a)
 
-private def rawLexLt (a b : Bits) : Bool :=
-  lexLt (rawPoint a) (rawPoint b)
+@[fun_prop]
+private theorem PolyInt.ofPair {F : α → ℕ × ℕ} (hF : PolyRaw F) :
+    PolyInt fun a => toInt (F a) := ⟨F, hF, fun _ => rfl⟩
 
-private theorem polyRawLexLt : IsPolyTime fun s => rawLexLt (firstFrame s) (afterFrame s) := by
-  have ax := PolySigned.ofRawInt (polyFirstFrame.comp polyFirstFrame)
-  have ay := PolySigned.ofRawInt (polyFirstFrame.comp polyAfterFrame)
-  have bx := PolySigned.ofRawInt (polyAfterFrame.comp polyFirstFrame)
-  have by' := PolySigned.ofRawInt (polyAfterFrame.comp polyAfterFrame)
-  exact combine Bool.or (ax.lt bx) (combine Bool.and (ax.eq bx) (ay.lt by'))
+@[fun_prop]
+private theorem PolyInt.natCast {n : α → ℕ} (hn : PolyRaw n) : PolyInt fun a => (n a : ℤ) :=
+  ⟨fun a => (n a, 0), by fun_prop, fun a => by simp [toInt]⟩
 
-private def hitRaw (rq t : Bits) : Bool :=
-  let rad := firstFrame rq
-  let q := afterFrame rq
-  let a := firstFrame t
-  let b := firstFrame (afterFrame t)
-  let d := afterFrame (afterFrame t)
-  inDisk (decodeNat (firstFrame rad)) (decodeNat (afterFrame rad))
-    (rawPoint q) (rawPoint a) (rawPoint b) (rawPoint d)
+@[fun_prop]
+private theorem PolyInt.const (z : ℤ) : PolyInt fun _ : α => z :=
+  ⟨fun _ => (z.toNat, (-z).toNat), .const _, fun _ => (Int.toNat_sub_toNat_neg z).symm⟩
 
-private theorem polyHitRaw : IsPolyTime fun s => hitRaw (firstFrame s) (afterFrame s) := by
-  have rq := polyFirstFrame
-  have rad := rq.comp polyFirstFrame
-  have numZ := PolySigned.ofNat (rad.comp polyFirstFrame)
-  have denZ := PolySigned.ofNat (rad.comp polyAfterFrame)
-  have q := rq.comp polyAfterFrame
-  have t := polyAfterFrame
-  have a := t.comp polyFirstFrame
-  have b := (t.comp polyAfterFrame).comp polyFirstFrame
-  have d := (t.comp polyAfterFrame).comp polyAfterFrame
-  have qx := PolySigned.ofRawInt (q.comp polyFirstFrame)
-  have qy := PolySigned.ofRawInt (q.comp polyAfterFrame)
-  have ax := PolySigned.ofRawInt (a.comp polyFirstFrame)
-  have ay := PolySigned.ofRawInt (a.comp polyAfterFrame)
-  have bx := PolySigned.ofRawInt (b.comp polyFirstFrame)
-  have by' := PolySigned.ofRawInt (b.comp polyAfterFrame)
-  have dx := PolySigned.ofRawInt (d.comp polyFirstFrame)
-  have dy := PolySigned.ofRawInt (d.comp polyAfterFrame)
-  have u₂ := bx.sub ax
-  have v₂ := by'.sub ay
-  have u₃ := dx.sub ax
-  have v₃ := dy.sub ay
-  have Δ := (u₂.mul v₃).sub (v₂.mul u₃)
-  have ex0 := denZ.mul ((qx.add qx).sub (ax.add bx))
-  have ey0 := denZ.mul ((qy.add qy).sub (ay.add by'))
-  have rhs0 := numZ.add numZ
-  have ok0 := ((ex0.mul ex0).add (ey0.mul ey0)).le (rhs0.mul rhs0)
-  have s₂ := (u₂.mul u₂).add (v₂.mul v₂)
-  have s₃ := (u₃.mul u₃).add (v₃.mul v₃)
-  have D := Δ.add Δ
-  have cx := (D.mul (qx.sub ax)).sub ((s₂.mul v₃).sub (s₃.mul v₂))
-  have cy := (D.mul (qy.sub ay)).sub ((u₂.mul s₃).sub (u₃.mul s₂))
-  have ex1 := denZ.mul cx
-  have ey1 := denZ.mul cy
-  have rhs1 := numZ.mul D
-  have ok1 := ((ex1.mul ex1).add (ey1.mul ey1)).le (rhs1.mul rhs1)
-  have h := polyIteB (Δ.eq PolySigned.zero) ok0 ok1
-  convert h using 2 with s
-  simp only [Function.comp_apply, hitRaw, inDisk, rawPoint, two_mul, sq, decide_eq_true_eq]
+@[fun_prop]
+private theorem PolyInt.add (hf : PolyInt f) (hg : PolyInt g) : PolyInt fun a => f a + g a := by
+  obtain ⟨F, hF, hf⟩ := hf
+  obtain ⟨G, hG, hg⟩ := hg
+  refine ⟨fun a => ((F a).1 + (G a).1, (F a).2 + (G a).2), by fun_prop, fun a => ?_⟩
+  simp only [hf, hg, toInt]
+  push_cast
+  ring
 
-open Decoded
+@[fun_prop]
+private theorem PolyInt.sub (hf : PolyInt f) (hg : PolyInt g) : PolyInt fun a => f a - g a := by
+  obtain ⟨F, hF, hf⟩ := hf
+  obtain ⟨G, hG, hg⟩ := hg
+  refine ⟨fun a => ((F a).1 + (G a).2, (F a).2 + (G a).1), by fun_prop, fun a => ?_⟩
+  simp only [hf, hg, toInt]
+  push_cast
+  ring
 
-private theorem checkPoly : Test (fun z : EuclideanPCenterInstance × Cert =>
-    check z.1 z.2 = true) := by
-  let Z := EuclideanPCenterInstance × Cert
-  have h := Readable.input (Γ := Z)
-  have points := h.fst.fst
-  have p := h.fst.snd.fst
-  have rad := h.fst.snd.snd
-  have init := h.snd.fst.fst
-  have disks := h.snd.snd
-  have sorted : Readable (fun z : Z => z.2.1.1 ++ [z.2.1.2]) :=
-    BusRouting.Reads.snoc init h.snd.fst.snd
-  have tail : Readable (fun z : Z => (z.2.1.1 ++ [z.2.1.2]).tail) := by
-    obtain ⟨S, hS, he⟩ := sorted
-    refine ⟨_, hS.comp polyAfterFrame, fun s z hz => ?_⟩
-    obtain ⟨bs, hb, hm⟩ := (KAnonymity.bitDecode_list_iff _ _).mp (he s z hz)
-    refine (KAnonymity.bitDecode_list_iff _ _).mpr ⟨bs.tail, ?_, ?_⟩
-    · rw [Function.comp_apply, hb]
-      cases bs with
-      | nil => rfl
-      | cons => simp
-    · simpa using List.forall₂_drop 1 hm
-  have sub : Test (fun z : Z => ∀ s ∈ z.2.1.1 ++ [z.2.1.2], ∃ q ∈ z.1.1, point s = point q) := by
-    apply Test.all sorted
-    apply Test.ex points.lift
-    have pair := Readable.input (Γ := (Z × Pt) × Pt)
-    obtain ⟨_, hp, he⟩ := pair.fst.snd.pair pair.snd
-    refine ⟨_, hp.comp polyRawPtEq, fun s z hz => ?_⟩
-    obtain ⟨hu, hv⟩ := decode_pair_fields (he s z hz)
-    simp only [Function.comp_apply, rawPtEq, rawPoint_decode hu, rawPoint_decode hv,
-      decide_eq_true_eq]
-  have chain : Test (fun z : Z => List.Forall₂ (fun u v => lexLt (point u) (point v) = true)
-      z.2.1.1 (z.2.1.1 ++ [z.2.1.2]).tail) := by
-    apply BusRouting.Reads.zip init tail
-    obtain ⟨_, hp, he⟩ := (Readable.input (Γ := Z × Pt × Pt)).snd
-    refine ⟨_, hp.comp polyRawLexLt, fun s z hz => ?_⟩
-    obtain ⟨hu, hv⟩ := decode_pair_fields (he s z hz)
-    simp only [Function.comp_apply, rawLexLt, rawPoint_decode hu, rawPoint_decode hv]
-  have order : Test (fun z : Z => orderOk z.1.1 z.2.1.1 z.2.1.2 = true) := by
-    have empty := Test.eq points.len (.const 0)
-    simpa only [orderOk, Bool.or_eq_true, Bool.and_eq_true, List.isEmpty_iff,
-      List.length_eq_zero_iff, decide_eq_true_eq, List.all_eq_true, List.any_eq_true,
-      List.forall₂_iff_zip, Prod.forall, List.length_tail, List.length_append,
-      List.length_singleton, Nat.add_sub_cancel, true_and] using
-      empty.or (((Test.eq sorted.len points.len).and sub).and chain)
-  have cover : Test (fun z : Z => ∀ q ∈ z.1.1, ∃ t ∈ z.2.2,
-      inDisk z.1.2.2.1 z.1.2.2.2 (point q) (point t.1) (point t.2.1) (point t.2.2) = true) := by
-    apply Test.all points
-    apply Test.ex disks.lift
-    have pair := Readable.input (Γ := (Z × Pt) × Triple)
-    obtain ⟨_, hp, he⟩ := (rad.lift.lift.pair pair.fst.snd).pair pair.snd
-    refine ⟨_, hp.comp polyHitRaw, fun s z hz => ?_⟩
-    obtain ⟨hrq, ht⟩ := decode_pair_fields (he s z hz)
-    obtain ⟨hr, hq⟩ := decode_pair_fields hrq
-    obtain ⟨hn, hd⟩ := decode_pair_fields hr
-    obtain ⟨ha, hbc⟩ := decode_pair_fields ht
-    obtain ⟨hb, hc⟩ := decode_pair_fields hbc
-    simp only [Function.comp_apply, hitRaw, Option.some.inj hn, Option.some.inj hd,
-      rawPoint_decode hq, rawPoint_decode ha, rawPoint_decode hb, rawPoint_decode hc]
-  have pos := ((Test.lt (.const 0) p).and (Test.lt (.const 0) rad.fst)).and
-    (Test.lt (.const 0) rad.snd)
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.any_eq_true]
-  exact ((pos.and order).and (DecodedInputTests.Checks.lengthLe disks p)).and cover
+@[fun_prop]
+private theorem PolyInt.mul (hf : PolyInt f) (hg : PolyInt g) : PolyInt fun a => f a * g a := by
+  obtain ⟨F, hF, hf⟩ := hf
+  obtain ⟨G, hG, hg⟩ := hg
+  refine ⟨fun a => ((F a).1 * (G a).1 + (F a).2 * (G a).2, (F a).1 * (G a).2 + (F a).2 * (G a).1),
+    by fun_prop, fun a => ?_⟩
+  simp only [hf, hg, toInt]
+  push_cast
+  ring
 
-/-! ### Bounding the certificate length -/
-
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod)
-
--- Bound each coordinate by the lengths of its received payloads, not their canonical encodings.
-private theorem point_bound {x : Bits} {i : EuclideanPCenterInstance} (hx : bitDecode x = some i)
-    (a : Pt) (ha : a ∈ i.1) : (bitEncode a).length ≤ 2 * x.length + 9 := by
-  obtain ⟨bs, hb, hm⟩ := (KAnonymity.bitDecode_list_iff _ _).mp (decode_pair_fields hx).1
-  obtain ⟨j, he⟩ := List.mem_iff_get.mp ha
-  have hj : j.val < bs.length := hm.length_eq.symm ▸ j.isLt
-  have hlen : (delimit (bs.get ⟨j.val, hj⟩)).length ≤ (firstFrame x).length := by
-    rw [hb, List.length_flatten]
-    exact List.le_sum_of_mem (List.mem_map_of_mem (List.mem_map_of_mem (bs.get_mem _)))
-  have hd : bitDecode (bs.get ⟨j.val, hj⟩) = some a := (hm.get hj j.isLt).trans (congrArg some he)
-  rcases a with ⟨⟨a, b⟩, ⟨c, d⟩⟩
-  obtain ⟨hp, hq⟩ := decode_pair_fields hd
-  have h₁ := NatPair.decoded_payload_length_le hp
-  have h₂ := NatPair.decoded_payload_length_le hq
-  have hpoint := length_frames (bs.get ⟨j.val, hj⟩)
-  have hinput := length_frames x
-  rw [length_delimit] at hlen
-  simp only [BinaryNatEncoding.length_encodeNat] at h₁ h₂
-  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+@[fun_prop]
+private theorem PolyInt.le (hf : PolyInt f) (hg : PolyInt g) :
+    PolyRaw fun a => decide (f a ≤ g a) := by
+  obtain ⟨F, hF, hf⟩ := hf
+  obtain ⟨G, hG, hg⟩ := hg
+  refine (show PolyRaw fun a => decide ((F a).1 + (G a).2 ≤ (G a).1 + (F a).2) by
+    fun_prop).congr fun a => decide_eq_decide.mpr ?_
+  simp only [hf, hg, toInt]
   omega
+
+@[fun_prop]
+private theorem PolyInt.eq (hf : PolyInt f) (hg : PolyInt g) :
+    PolyRaw fun a => decide (f a = g a) :=
+  (show PolyRaw fun a => decide (f a ≤ g a) && decide (g a ≤ f a) by fun_prop).congr fun a => by
+    rw [← Bool.decide_and, decide_eq_decide]
+    exact le_antisymm_iff.symm
+
+end PolyInt
+
+private theorem polyRaw_check : PolyRaw check := by
+  have hnd : PolyRaw fun z : EuclideanPCenterInstance × List Triple =>
+      decide (z.1.1.map point).Nodup := by
+    refine (PolyRaw.listPairwise (h := fun z : EuclideanPCenterInstance × List Triple => z.1.1)
+      (R := fun _ a b => !decide (toInt a.1 = toInt b.1 ∧ toInt a.2 = toInt b.2))
+      (by fun_prop) (by fun_prop)).congr fun z => decide_eq_decide.mpr ?_
+    simp [List.Nodup, List.pairwise_map, point, imp_iff_not_or]
+  have hdisk : PolyRaw fun w : ((EuclideanPCenterInstance × List Triple) × Pt) × Triple =>
+      inDisk w.1.1.1.2.2.1 w.1.1.1.2.2.2 (point w.1.2) (point w.2.1) (point w.2.2.1)
+        (point w.2.2.2) := by
+    simp only [inDisk, point, sq]
+    fun_prop
+  unfold check
+  fun_prop
 
 /-- **EUCLIDEAN p-CENTER belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem euclideanPCenter_mem_NP :
     euclideanPCenterDec ∈ Cslib.Complexity.NP := by
-  classical
   have hc := polyDecodable_prod polyDecodable_nat polyDecodable_nat
   have hp := polyDecodable_prod hc hc
-  have ht := polyDecodable_prod hp (polyDecodable_prod hp hp)
-  have hi : PolyDecodable EuclideanPCenterInstance :=
-    polyDecodable_prod (polyDecodable_list hp)
-      (polyDecodable_prod polyDecodable_nat hc)
-  have hw : PolyDecodable Cert :=
-    polyDecodable_prod (polyDecodable_prod (polyDecodable_list hp) hp) (polyDecodable_list ht)
-  refine DecodedInputTests.mem_NP_of_checks
-    (good := fun i => WellFormed i ∧ EuclideanPCenterFeasible i)
-    (check := fun i c => check i c = true) hi hw
-    (Polynomial.C 36 * Polynomial.X ^ 2 + Polynomial.C 175 * Polynomial.X + Polynomial.C 21)
-    (fun x => ?_) checkPoly (fun _ _ => check_sound) ?_
+  have kc := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have kp := polyCanonical_prod kc kc
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ EuclideanPCenterFeasible i)
+    (polyCanonical_prod (polyCanonical_list kp) (polyCanonical_prod polyCanonical_nat kc))
+    (polyDecodable_prod (polyDecodable_list hp) (polyDecodable_prod polyDecodable_nat hc))
+    (polyCanonical_list (polyCanonical_prod kp (polyCanonical_prod kp kp)))
+    (polyDecodable_list (polyDecodable_prod hp (polyDecodable_prod hp hp)))
+    (fun x => ?_) polyRaw_check (fun _ _ => check_sound)
+    (Polynomial.X * (Polynomial.C 10 * Polynomial.X + Polynomial.C 5)) fun i ⟨hw, hf⟩ => ?_
   · cases hx : bitDecode (α := EuclideanPCenterInstance) x <;> simp [euclideanPCenterDec, hx]
-  · rintro x i hx ⟨hw, hf⟩
-    obtain ⟨c, hc, h1, h2, h3, h4, h5, h6⟩ := check_complete hw hf
+  · obtain ⟨c, hc, hlen, hmem⟩ := check_complete hw hf
     refine ⟨c, hc, ?_⟩
-    have hP := decoded_fst_list_length_le hx
-    have hpt := point_bound hx
-    have last : (bitEncode c.1.2).length ≤ 2 * x.length + 9 := by
-      by_cases hemp : i.1 = []
-      · rw [h5 hemp]
-        exact le_trans (by decide : (bitEncode (((0, 0), (0, 0)) : Pt)).length ≤ 9)
-          (Nat.le_add_left _ _)
-      · exact hpt _ (h4 hemp)
-    have init := list_bound (h1.trans hP) (fun a ha => hpt a (h3 a ha))
-    have disks := list_bound (h2.trans hP) fun t ht => by
-      obtain ⟨ha, hb, hd⟩ := h6 t ht
-      exact pair_bound (hpt _ ha) (pair_bound (hpt _ hb) (hpt _ hd))
-    refine (pair_bound (pair_bound init last) disks).trans ?_
-    simp only [listSize, pairSize, Polynomial.eval_add, Polynomial.eval_mul,
-      Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C]
-    nlinarith
+    have hi := PolyRaw.length_encode_fst_le i
+    have hpt (a : Pt) (ha : a ∈ i.1) := (PolyRaw.length_encode_mem_le ha).trans hi
+    refine (PolyRaw.length_encode_list_le c (5 * (bitEncode i).length + 2) fun t ht => ?_).trans ?_
+    · obtain ⟨ha, hb, hd⟩ := hmem t ht
+      have h₁ := hpt _ ha
+      have h₂ := hpt _ hb
+      have h₃ := hpt _ hd
+      rw [PolyRaw.length_encode_prod t, PolyRaw.length_encode_prod t.2]
+      omega
+    · simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_C]
+      exact Nat.mul_le_mul (hlen.trans ((PolyRaw.length_le_encode_list _).trans hi)) (by omega)
 
 end MetaMathlibExt.Complexity.NPComplete.EuclideanPCenter
