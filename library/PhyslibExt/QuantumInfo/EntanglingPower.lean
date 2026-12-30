@@ -479,45 +479,9 @@ private lemma component_cont (i : Fin 3) (j : Fin 4) : Continuous (component i j
 private lemma orth (i : Fin 3) (a b : Fin 4) :
     (∫ r, component i a r * component i b r ∂μ) =
       if a = b then (if a = 0 then 1 else 1 / 3) else 0 := by
-  have z (j : Fin 3) := mean_zero j
-  have h (j : Fin 3) : (∫ r, x j r * x j r ∂μ) = 1 / 3 := by simpa only [← sq] using mean_square j
-  fin_cases a <;> fin_cases b
-  · change (∫ r : BlochSphere, 1 * 1 ∂μ) = 1
-    simp only [mul_one, integral_const, probReal_univ, one_smul]
-  · change (∫ r : BlochSphere, 1 * x i r ∂μ) = 0
-    rw [show (fun r : BlochSphere ↦ 1 * x i r) = (fun r ↦ x i r) by funext r; ring]; exact z _
-  · change (∫ r : BlochSphere, 1 * x (i + 1) r ∂μ) = 0
-    rw [show (fun r : BlochSphere ↦ 1 * x (i + 1) r) = (fun r ↦ x (i + 1) r) by funext r; ring]
-    exact z _
-  · change (∫ r : BlochSphere, 1 * x (i + 2) r ∂μ) = 0
-    rw [show (fun r : BlochSphere ↦ 1 * x (i + 2) r) = (fun r ↦ x (i + 2) r) by funext r; ring]
-    exact z _
-  · change (∫ r : BlochSphere, x i r * 1 ∂μ) = 0
-    rw [show (fun r : BlochSphere ↦ x i r * 1) = (fun r ↦ x i r) by funext r; ring]; exact z _
-  · change (∫ r : BlochSphere, x i r * x i r ∂μ) = 1 / 3
-    exact h _
-  · change (∫ r : BlochSphere, x i r * x (i + 1) r ∂μ) = 0
-    exact mean_cross _ _ (by omega)
-  · change (∫ r : BlochSphere, x i r * x (i + 2) r ∂μ) = 0
-    exact mean_cross _ _ (by omega)
-  · change (∫ r : BlochSphere, x (i + 1) r * 1 ∂μ) = 0
-    rw [show (fun r : BlochSphere ↦ x (i + 1) r * 1) = (fun r ↦ x (i + 1) r) by funext r; ring]
-    exact z _
-  · change (∫ r : BlochSphere, x (i + 1) r * x i r ∂μ) = 0
-    exact mean_cross _ _ (by omega)
-  · change (∫ r : BlochSphere, x (i + 1) r * x (i + 1) r ∂μ) = 1 / 3
-    exact h _
-  · change (∫ r : BlochSphere, x (i + 1) r * x (i + 2) r ∂μ) = 0
-    exact mean_cross _ _ (by omega)
-  · change (∫ r : BlochSphere, x (i + 2) r * 1 ∂μ) = 0
-    rw [show (fun r : BlochSphere ↦ x (i + 2) r * 1) = (fun r ↦ x (i + 2) r) by funext r; ring]
-    exact z _
-  · change (∫ r : BlochSphere, x (i + 2) r * x i r ∂μ) = 0
-    exact mean_cross _ _ (by omega)
-  · change (∫ r : BlochSphere, x (i + 2) r * x (i + 1) r ∂μ) = 0
-    exact mean_cross _ _ (by omega)
-  · change (∫ r : BlochSphere, x (i + 2) r * x (i + 2) r ∂μ) = 1 / 3
-    exact h _
+  fin_cases a <;> fin_cases b <;>
+    simp (disch := omega) [component, ← sq, mean_zero, mean_square, mean_cross,
+      -integral_smul_measure]
 private lemma affine_square (i : Fin 3) (a b c d : ℝ) :
     (∫ r, (a + b * x i r + c * x (i + 1) r + d * x (i + 2) r) ^ 2 ∂μ) =
       a ^ 2 + (b ^ 2 + c ^ 2 + d ^ 2) / 3 := by
