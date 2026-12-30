@@ -1900,7 +1900,8 @@ private theorem scale_pos_nat : 0 < scale := by
   unfold scale
   positivity
 
-private theorem scale_pos : (0 : ℝ) < scale := by exact_mod_cast scale_pos_nat
+/-- The denominator of the complex balls is positive as a real number. -/
+public theorem scale_pos : (0 : ℝ) < scale := by exact_mod_cast scale_pos_nat
 
 private theorem scale_pos' : (0 : ℤ) < scale := by exact_mod_cast scale_pos_nat
 
@@ -1928,21 +1929,22 @@ private theorem norm_le_n1 (z : ℂ) : ‖z‖ ≤ n1 z := by
   unfold n1
   exact Complex.norm_le_abs_re_add_abs_im z
 
--- A complex ball.
-private structure CBall where
+/-- A complex ball with center `(re + im * I) / scale` and radius `rad / scale`
+for the sum of absolute real and imaginary parts. -/
+public structure CBall where
   re : ℤ
   im : ℤ
   rad : ℕ
 
--- The integer `ℓ¹` size of a center.
-private def l1 (a b : ℤ) : ℕ := a.natAbs + b.natAbs
+/-- The sum of the absolute values of two integer coordinates. -/
+@[expose] public def l1 (a b : ℤ) : ℕ := a.natAbs + b.natAbs
 
 private theorem l1_cast (a b : ℤ) : ((l1 a b : ℕ) : ℝ) = |(a : ℝ)| + |(b : ℝ)| := by
   unfold l1
   rw [Nat.cast_add, Nat.cast_natAbs, Nat.cast_natAbs, Int.cast_abs, Int.cast_abs]
 
--- The center of a ball.
-private noncomputable def CBall.center (B : CBall) : ℂ := ⟨B.re / scale, B.im / scale⟩
+/-- The complex center obtained by dividing both integer coordinates by `scale`. -/
+@[expose] public noncomputable def CBall.center (B : CBall) : ℂ := ⟨B.re / scale, B.im / scale⟩
 
 private theorem n1_center (B : CBall) : n1 B.center = (l1 B.re B.im : ℝ) / scale := by
   unfold n1 CBall.center
@@ -1985,8 +1987,8 @@ private theorem nat_div_scale_le (X : ℕ) :
   rw [hX, div_le_div_iff₀ (by positivity) hs]
   nlinarith
 
--- Product of balls.
-private def CBall.mul (A B : CBall) : CBall where
+/-- Enclose the product by rounding both coordinates down and increasing the radius. -/
+@[expose] public def CBall.mul (A B : CBall) : CBall where
   re := (A.re * B.re - A.im * B.im) / scale
   im := (A.re * B.im + A.im * B.re) / scale
   rad := (A.rad * (l1 B.re B.im + B.rad) + l1 A.re A.im * B.rad) / scale + 3
@@ -2066,8 +2068,8 @@ private theorem CBall.conj_mem {A : CBall} {z : ℂ} (hz : A.Mem z) :
   rw [e]
   exact hz
 
--- The exact ball of an integer.
-private def CBall.ofInt (k : ℤ) : CBall := ⟨k * scale, 0, 0⟩
+/-- The ball of radius zero centered at the given integer. -/
+@[expose] public def CBall.ofInt (k : ℤ) : CBall := ⟨k * scale, 0, 0⟩
 
 private theorem CBall.ofInt_mem (k : ℤ) : (CBall.ofInt k).Mem (k : ℂ) := by
   unfold CBall.Mem
@@ -2078,8 +2080,9 @@ private theorem CBall.ofInt_mem (k : ℤ) : (CBall.ofInt k).Mem (k : ℂ) := by
   unfold n1
   simp [CBall.ofInt]
 
--- Powers by binary exponentiation, with fuel.
-private def CBall.powAux : ℕ → CBall → CBall → ℕ → CBall
+/-- Binary exponentiation with an accumulator. Each unit of fuel processes one
+low bit of the exponent. When the fuel runs out, return the accumulator. -/
+@[expose] public def CBall.powAux : ℕ → CBall → CBall → ℕ → CBall
   | 0, _, acc, _ => acc
   | f + 1, A, acc, n =>
     if n = 0 then acc else
@@ -2115,8 +2118,8 @@ private theorem CBall.powAux_mem (f : ℕ) :
         omega
       rwa [e] at this
 
--- The power of a ball, for exponents below `2 ^ 400`.
-private def CBall.pow (A : CBall) (n : ℕ) : CBall := CBall.powAux 400 A (CBall.ofInt 1) n
+/-- Enclose the power of a ball for exponents below `2 ^ 400` by binary exponentiation. -/
+@[expose] public def CBall.pow (A : CBall) (n : ℕ) : CBall := CBall.powAux 400 A (CBall.ofInt 1) n
 
 private theorem CBall.pow_mem {A : CBall} {x : ℂ} (hx : A.Mem x) (n : ℕ) (hn : n < 2 ^ 400) :
     (A.pow n).Mem (x ^ n) := by
@@ -2126,8 +2129,8 @@ private theorem CBall.pow_mem {A : CBall} {x : ℂ} (hx : A.Mem x) (n : ℕ) (hn
 
 /- ### Reading bounds off a ball -/
 
--- An upper bound for `‖z - 1‖`.
-private def CBall.distOneUpper (B : CBall) : ℕ := l1 (B.re - scale) B.im + B.rad
+/-- An integer upper bound for `scale * ‖z - 1‖` for points `z` in the ball. -/
+@[expose] public def CBall.distOneUpper (B : CBall) : ℕ := l1 (B.re - scale) B.im + B.rad
 
 private theorem CBall.norm_sub_one_le {B : CBall} {z : ℂ} (hz : B.Mem z) :
     ‖z - 1‖ ≤ (B.distOneUpper : ℝ) / scale := by
@@ -2150,6 +2153,17 @@ private theorem CBall.norm_sub_one_le {B : CBall} {z : ℂ} (hz : B.Mem z) :
         push_cast
         rw [add_div]
         linarith
+
+/-- If twice the Euclidean distance from `z` to the center of `B` is at most its
+radius, the computed ball for `t * z ^ n` bounds its distance to one. Here `t`
+is an integer and the natural exponent `n` is less than `2 ^ 400`. -/
+public theorem CBall.norm_mul_pow_sub_one_le {B : CBall} {z : ℂ}
+    (h : 2 * ‖z - B.center‖ ≤ B.rad / (scale : ℝ)) (t : ℤ) (n : ℕ) (hn : n < 2 ^ 400) :
+    ‖(t : ℂ) * z ^ n - 1‖ ≤ (((ofInt t).mul (B.pow n)).distOneUpper : ℝ) / scale := by
+  have hz : B.Mem z := by
+    rw [two_mul] at h
+    exact (add_le_add (Complex.abs_re_le_norm _) (Complex.abs_im_le_norm _)).trans h
+  exact norm_sub_one_le (mul_mem (ofInt_mem t) (pow_mem hz n hn))
 
 end
 
