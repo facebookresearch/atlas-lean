@@ -12,11 +12,16 @@ A *Boolean query* on a class $\mathcal K$ of finite $\sigma$-structures is a sub
 
 ## Proof depends on
 
-None.
+- [Truth depends only on the free variables](../../../../Logic/first-order-logic/first-order-syntax/realize-congr.md), for the truth of a sentence
+
+## Related results
+
+- [First-order satisfaction is invariant under isomorphism](first-order-satisfaction-is-invariant-under-isomorphism.md), the reason why a sentence defines a Boolean query
+- [A first-order sentence describes a finite structure up to isomorphism](a-sentence-describes-a-finite-structure-up-to-isomorphism.md), with the closure of the definable queries under Boolean operations
 
 ## Expansion
 
-First compare the conventions with L. Libkin, *Elements of Finite Model Theory* (Springer, 2004) (not read; unverified). A good expansion gives a page to the invariance of satisfaction under isomorphisms, by induction on the formula.
+The invariance of satisfaction under isomorphisms and the first facts on definable queries have pages, listed above. It remains to compare the conventions with L. Libkin, *Elements of Finite Model Theory* (Springer, 2004) (not read; unverified).
 
 ## Sources
 
