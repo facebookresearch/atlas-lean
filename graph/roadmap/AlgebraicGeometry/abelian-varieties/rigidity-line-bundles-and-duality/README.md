@@ -21,6 +21,8 @@ Basic theory of abelian varieties over a field: rigidity and commutativity, proj
 - [Line bundles on abelian varieties](line-bundles-on-abelian-varieties.md)
 - [Riemann–Roch for a line bundle on an abelian variety](riemann-roch-for-a-line-bundle.md)
 - [Degree of the homomorphism associated to a line bundle](degree-of-the-homomorphism-associated-to-a-line-bundle.md)
+- [Euler characteristic of the Mumford bundle](euler-characteristic-of-the-mumford-bundle.md)
+- [Euler characteristic of the normalized Poincaré bundle](euler-characteristic-of-the-normalized-poincare-bundle.md)
 - [Vanishing theorem for a line bundle on an abelian variety](vanishing-for-a-line-bundle.md)
 - [Translation stabilizer and the kernel after field extension](translation-stabilizer-and-the-kernel-after-field-extension.md)
 - [Acyclicity of a nontrivial translation-invariant line bundle](acyclicity-of-a-nontrivial-translation-invariant-line-bundle.md)
