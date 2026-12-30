@@ -130,6 +130,18 @@ theorem cayInv_cay {b z : ℂ} (hb : b ∈ rhp) (hz : z ∈ rhp) : cayInv b (cay
   rw [cayInv, div_eq_iff h0, cay]
   field_simp; ring
 
+/-- For `b` in the right half-plane, `cay b` is complex differentiable on the right half-plane. -/
+private theorem differentiableOn_cay {b : ℂ} (hb : b ∈ rhp) : DifferentiableOn ℂ (cay b) rhp := by
+  unfold cay
+  exact (by fun_prop : DifferentiableOn ℂ (fun z : ℂ => z - b) _).div (by fun_prop)
+    fun z hz => add_conj_ne_zero hb hz
+
+/-- For every `b`, `cayInv b` is complex differentiable on the open unit disc. -/
+private theorem differentiableOn_cayInv (b : ℂ) : DifferentiableOn ℂ (cayInv b) (ball 0 1) := by
+  unfold cayInv
+  exact (by fun_prop : DifferentiableOn ℂ (fun w : ℂ => b + (starRingEnd ℂ) b * w) _).div
+    (by fun_prop) fun w hw => one_sub_ne_zero (by simpa using hw)
+
 theorem exists_notMem_rhp (lam : ℂ) : ∃ z ∈ rhp, cub lam z ∉ rhp := by
   set T : ℝ := ‖lam‖ + 1 with hT
   have hT0 : 0 < T := by positivity
@@ -175,18 +187,9 @@ theorem exists_contract {lam : ℂ} (hlam : 0 < lam.re) {r : ℝ} (hr0 : 0 ≤ r
     have h2 : invBranch lam b = b := invBranch_betaPt hlam
     simp only [hφ, h1, h2]
     simp [cay]
-  have hφd : DifferentiableOn ℂ φ (ball 0 1) := by
-    have h1 : DifferentiableOn ℂ (cayInv b) (ball 0 1) := by
-      unfold cayInv
-      exact (by fun_prop : DifferentiableOn ℂ (fun w : ℂ => b + (starRingEnd ℂ) b * w) _).div
-        (by fun_prop) fun w hw => one_sub_ne_zero (by simpa using hw)
-    have h2 := (differentiableOn_invBranch hlam).comp h1
-      fun w hw => cayInv_mem hbm (by simpa using hw)
-    have h3 : DifferentiableOn ℂ (cay b) rhp := by
-      unfold cay
-      exact (by fun_prop : DifferentiableOn ℂ (fun z : ℂ => z - b) _).div (by fun_prop)
-        fun z hz => add_conj_ne_zero hbm hz
-    exact h3.comp h2 hmap
+  have hφd : DifferentiableOn ℂ φ (ball 0 1) :=
+    (differentiableOn_cay hbm).comp ((differentiableOn_invBranch hlam).comp
+      (differentiableOn_cayInv b) fun w hw => cayInv_mem hbm (by simpa using hw)) hmap
   have hφm : MapsTo φ (ball 0 1) (ball 0 1) := fun w hw => by
     rw [mem_ball_zero_iff]; exact norm_cay_lt_one hbm (hmap w hw)
   -- the derivative quotient has modulus less than `1`
@@ -260,6 +263,15 @@ theorem tendsto_iterate_invBranch {lam z : ℂ} (hlam : 0 < lam.re) (hz : z ∈ 
   refine squeeze_zero_norm h1 ?_
   simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hc0 hc1).mul_const ‖cay (betaPt lam) z‖
 
+/-- For `lam` with positive real part and `z` in the right half-plane, the iterates of the inverse
+branch at `z` converge to the fixed point `betaPt lam`. -/
+private theorem tendsto_iterate_invBranch_betaPt {lam z : ℂ} (hlam : 0 < lam.re) (hz : z ∈ rhp) :
+    Tendsto (fun n => (invBranch lam)^[n] z) atTop (𝓝 (betaPt lam)) := by
+  have h1 := ((differentiableOn_cayInv (betaPt lam)).continuousOn.continuousAt
+    (ball_mem_nhds 0 one_pos)).tendsto.comp (tendsto_iterate_invBranch hlam hz)
+  rw [show cayInv (betaPt lam) 0 = betaPt lam by simp [cayInv]] at h1
+  exact h1.congr fun n => cayInv_cay (betaPt_mem hlam) ((invBranch_mapsTo hlam).iterate n hz)
+
 /- The iterates of the inverse branch converge to the fixed point, locally uniformly in the point
 and in the parameter: each neighbourhood of the fixed point contains a compact neighbourhood which
 is mapped into itself for all nearby parameters. -/
@@ -269,14 +281,7 @@ theorem exists_trap_beta {lam : ℂ} (hlam : 0 < lam.re) {O : Set ℂ} (hO : IsO
       ∀ᶠ μ in 𝓝 lam, 0 < μ.re ∧ MapsTo (invBranch μ) B B ∧ betaPt μ ∈ B := by
   set b := betaPt lam with hbdef
   have hbm : b ∈ rhp := betaPt_mem hlam
-  have hcc : ContinuousOn (cay b) rhp := by
-    unfold cay
-    exact (by fun_prop : ContinuousOn (fun z : ℂ => z - b) _).div (by fun_prop)
-      fun z hz => add_conj_ne_zero hbm hz
-  have hci : ContinuousOn (cayInv b) (ball 0 1) := by
-    unfold cayInv
-    exact (by fun_prop : ContinuousOn (fun w : ℂ => b + (starRingEnd ℂ) b * w) _).div
-      (by fun_prop) fun w hw => one_sub_ne_zero (by simpa using hw)
+  have hci : ContinuousOn (cayInv b) (ball 0 1) := (differentiableOn_cayInv b).continuousOn
   have hci0 : cayInv b 0 = b := by simp [cayInv]
   have hcb : cay b b = 0 := by simp [cay]
   -- a small disc in the disc model
@@ -308,7 +313,8 @@ theorem exists_trap_beta {lam : ℂ} (hlam : 0 < lam.re) {O : Set ℂ} (hO : IsO
     linarith
   -- the interior part
   set B' : Set ℂ := {z | z ∈ rhp ∧ ‖cay b z‖ < s} with hB'
-  have hB'o : IsOpen B' := hcc.norm.isOpen_inter_preimage isOpen_rhp (isOpen_Iio (a := s))
+  have hB'o : IsOpen B' := (differentiableOn_cay hbm).continuousOn.norm.isOpen_inter_preimage
+    isOpen_rhp (isOpen_Iio (a := s))
   have hB'B : B' ⊆ B := fun z hz => (hBchar z hz.1).2 hz.2.le
   have hbB' : b ∈ B' := ⟨hbm, by rw [hcb, norm_zero]; exact hs0⟩
   refine ⟨B, hBc, fun z hz => ⟨hBO hz, hBr hz⟩, mem_of_superset (hB'o.mem_nhds hbB') hB'B, ?_⟩
@@ -327,23 +333,8 @@ theorem exists_trap_beta {lam : ℂ} (hlam : 0 < lam.re) {O : Set ℂ} (hO : IsO
   have hmaps : MapsTo (invBranch μ) B B := fun z hz => hB'B (a z hz)
   refine ⟨d, hmaps, ?_⟩
   -- the orbit of a point of `B` stays in `B` and converges to the fixed point
-  have hbB : b ∈ B := hB'B hbB'
-  have h5 : ∀ n, (invBranch μ)^[n] b ∈ B := fun n => by
-    induction n with
-    | zero => exact hbB
-    | succ n ih => rw [Function.iterate_succ_apply']; exact hmaps ih
-  have hbμ := betaPt_mem d
-  have h6 : Tendsto (fun n => (invBranch μ)^[n] b) atTop (𝓝 (betaPt μ)) := by
-    have h7 := tendsto_iterate_invBranch d hbm
-    have hci' : ContinuousAt (cayInv (betaPt μ)) 0 := by
-      unfold cayInv
-      exact (by fun_prop : ContinuousAt (fun w : ℂ =>
-        betaPt μ + (starRingEnd ℂ) (betaPt μ) * w) 0).div (by fun_prop) (by simp)
-    have h8 := hci'.tendsto.comp h7
-    have h9 : cayInv (betaPt μ) 0 = betaPt μ := by simp [cayInv]
-    rw [h9] at h8
-    exact h8.congr fun n => cayInv_cay hbμ ((invBranch_mapsTo d).iterate n hbm)
-  exact hBc.isClosed.mem_of_tendsto h6 (Eventually.of_forall h5)
+  exact hBc.isClosed.mem_of_tendsto (tendsto_iterate_invBranch_betaPt d hbm)
+    (Eventually.of_forall fun n => hmaps.iterate n (hB'B hbB'))
 
 theorem continuousAt_betaPt {lam : ℂ} (hlam : 0 < lam.re) : ContinuousAt betaPt lam := by
   rw [ContinuousAt, tendsto_def]
@@ -370,19 +361,8 @@ theorem eventually_iterate_invBranch_mem {lam : ℂ} (hlam : 0 < lam.re) {O K : 
     (hO : IsOpen O) (hb : betaPt lam ∈ O) (hK : IsCompact K) (hKr : K ⊆ rhp) :
     ∃ N, ∀ᶠ μ in 𝓝 lam, ∀ n ≥ N, ∀ z ∈ K, (invBranch μ)^[n] z ∈ O := by
   obtain ⟨B, hBc, hBO, hBn, hev⟩ := exists_trap_beta hlam hO hb
-  have hbm := betaPt_mem hlam
-  have hint : ∀ z ∈ K, ∃ n, (invBranch lam)^[n] z ∈ interior B := fun z hz => by
-    have h7 := tendsto_iterate_invBranch hlam (hKr hz)
-    have hci' : ContinuousAt (cayInv (betaPt lam)) 0 := by
-      unfold cayInv
-      exact (by fun_prop : ContinuousAt (fun w : ℂ =>
-        betaPt lam + (starRingEnd ℂ) (betaPt lam) * w) 0).div (by fun_prop) (by simp)
-    have h8 := hci'.tendsto.comp h7
-    have h9 : cayInv (betaPt lam) 0 = betaPt lam := by simp [cayInv]
-    rw [h9] at h8
-    have h10 : Tendsto (fun n => (invBranch lam)^[n] z) atTop (𝓝 (betaPt lam)) :=
-      h8.congr fun n => cayInv_cay hbm ((invBranch_mapsTo hlam).iterate n (hKr hz))
-    exact (h10.eventually (interior_mem_nhds.2 hBn)).exists
+  have hint : ∀ z ∈ K, ∃ n, (invBranch lam)^[n] z ∈ interior B := fun z hz =>
+    ((tendsto_iterate_invBranch_betaPt hlam (hKr hz)).eventually (interior_mem_nhds.2 hBn)).exists
   -- finitely many times suffice
   choose! m hm using hint
   have hloc : ∀ z ∈ K, ∀ᶠ q : ℂ × ℂ in 𝓝 (lam, z), (invBranch q.1)^[m z] q.2 ∈ B := fun z hz =>
@@ -401,11 +381,7 @@ theorem eventually_iterate_invBranch_mem {lam : ℂ} (hlam : 0 < lam.re) {O K : 
     (Filter.eventually_all_finset t).2 fun z hz => hVe z (htK z hz)
   filter_upwards [hall, hev] with μ a b n hn x hx
   obtain ⟨z, hz, hxz⟩ := mem_iUnion₂.1 (htc hx)
-  have h1 : ∀ k, (invBranch μ)^[k] ((invBranch μ)^[m z] x) ∈ B := fun k => by
-    induction k with
-    | zero => exact a z hz x hxz
-    | succ k ih => rw [Function.iterate_succ_apply']; exact b.2.1 ih
-  have h2 := h1 (n - m z)
+  have h2 := b.2.1.iterate (n - m z) (a z hz x hxz)
   rw [← Function.iterate_add_apply, Nat.sub_add_cancel ((Finset.le_sup hz).trans hn)] at h2
   exact (hBO h2).1
 
@@ -638,17 +614,9 @@ theorem isConnected_orbit {lam : ℂ} (hlam : 0 < lam.re) {S : Set ℂ} (hS : Is
     change (invBranch lam)^[n + 1] y = _
     rw [Function.iterate_succ_apply]
   obtain ⟨x, hx⟩ := hS.nonempty
-  have hlim : Tendsto (fun n => (invBranch lam)^[n] x) atTop (𝓝 (betaPt lam)) := by
-    rw [tendsto_def]
-    intro s hs
-    obtain ⟨O, hOs, hO, hbO⟩ := _root_.mem_nhds_iff.1 hs
-    obtain ⟨N, hN⟩ := eventually_iterate_invBranch_mem hlam hO hbO (isCompact_singleton (x := x))
-      (singleton_subset_iff.2 (hSr hx))
-    filter_upwards [eventually_ge_atTop N] with n hn
-    exact hOs (hN.self_of_nhds n hn x rfl)
   refine hU.subset_closure (subset_insert _ _) (insert_subset ?_ subset_closure)
-  exact mem_closure_of_tendsto hlim (Eventually.of_forall fun n =>
-    mem_iUnion.2 ⟨n, x, hx, rfl⟩)
+  exact mem_closure_of_tendsto (tendsto_iterate_invBranch_betaPt hlam (hSr hx))
+    (Eventually.of_forall fun n => mem_iUnion.2 ⟨n, x, hx, rfl⟩)
 
 theorem isConnected_outSeg (lam : ℂ) : IsConnected (outSeg lam) :=
   (convex_segment _ _).isConnected ⟨_, left_mem_segment _ _ _⟩
@@ -795,6 +763,45 @@ theorem cub_mem_cut {lam z : ℂ} (hlam : 0 < lam.re) (hz : z ∈ cut lam) : cub
   · exact Or.inr (cub_mem_arc hlam hz)
   · exact Or.inr (Or.inr (cub_mem_outer hz))
 
+/-- Let `lam` have positive real part, let `z` differ from the fixed point `betaPt lam`, and let
+`c` be continuous at `(lam, u)` for each `u` in the compact set `I`, with `c (lam, u)` in the right
+half-plane. If no iterate of the inverse branch for `lam` maps a point `c (lam, u)` with `u ∈ I` to
+`z`, then for all `(μ, w)` near `(lam, z)` no iterate of the inverse branch for `μ` maps a point
+`c (μ, u)` with `u ∈ I` to `w`. -/
+private theorem eventually_iterate_invBranch_ne {lam z : ℂ} (hlam : 0 < lam.re)
+    (hzb : betaPt lam ≠ z) {I : Set ℝ} (hI : IsCompact I) {c : ℂ × ℝ → ℂ}
+    (hc : ∀ u ∈ I, ContinuousAt c (lam, u)) (hcr : ∀ u ∈ I, c (lam, u) ∈ rhp)
+    (hcz : ∀ n, ∀ u ∈ I, (invBranch lam)^[n] (c (lam, u)) ≠ z) :
+    ∀ᶠ q : ℂ × ℂ in 𝓝 (lam, z), ∀ n, ∀ u ∈ I, (invBranch q.1)^[n] (c (q.1, u)) ≠ q.2 := by
+  -- separate the fixed point from `z`
+  obtain ⟨O, O', hO, hO', hbO, hzO', hOO⟩ := t2_separation hzb
+  -- a compact set that contains the points `c (μ, u)` for nearby parameters
+  obtain ⟨K, hK, hcK, hKr⟩ := exists_compact_between
+    (hI.image_of_continuousOn (f := fun u => c (lam, u)) fun u hu =>
+      ((hc u hu).comp (f := fun u : ℝ => (lam, u)) (by fun_prop)).continuousWithinAt)
+    isOpen_rhp (image_subset_iff.2 hcr)
+  obtain ⟨N, hN⟩ := eventually_iterate_invBranch_mem hlam hO hbO hK hKr
+  have hin : ∀ᶠ μ in 𝓝 lam, ∀ u ∈ I, c (μ, u) ∈ K :=
+    hI.eventually_forall_of_forall_eventually fun u hu =>
+      (hc u hu).eventually (mem_interior_iff_mem_nhds.1 (hcK ⟨u, hu, rfl⟩))
+  -- finitely many images avoid a neighbourhood of `z`
+  have hfin : ∀ᶠ q : ℂ × ℂ in 𝓝 (lam, z), ∀ n ∈ Finset.range N, ∀ u ∈ I,
+      (invBranch q.1)^[n] (c (q.1, u)) ≠ q.2 :=
+    (Filter.eventually_all_finset _).2 fun n _ =>
+      hI.eventually_forall_of_forall_eventually fun u hu =>
+        (ContinuousAt.ne_iff_eventually_ne
+          (ContinuousAt.comp (g := fun q : ℂ × ℂ => (invBranch q.1)^[n] q.2)
+            (f := fun x : (ℂ × ℂ) × ℝ => (x.1.1, c (x.1.1, x.2))) (x := ((lam, z), u))
+            (continuousAt_iterate_invBranch hlam (hcr u hu) n)
+            ((by fun_prop : ContinuousAt (fun x : (ℂ × ℂ) × ℝ => x.1.1) _).prodMk
+              (ContinuousAt.comp (g := c) (hc u hu) (by fun_prop))))
+          (by fun_prop : ContinuousAt (fun x : (ℂ × ℂ) × ℝ => x.1.2) _)).1 (hcz n u hu)
+  filter_upwards [hfin, continuousAt_fst.eventually hN, continuousAt_fst.eventually hin,
+    continuousAt_snd.eventually (hO'.mem_nhds hzO')] with q a1 a2 a3 a4 n u hu h
+  by_cases hn : n < N
+  · exact a1 n (Finset.mem_range.2 hn) u hu h
+  · exact Set.disjoint_left.1 hOO (a2 n (not_lt.1 hn) _ (a3 u hu)) (h ▸ a4)
+
 /- The complement of the cut set is open, jointly in the parameter and the point. -/
 theorem eventually_notMem_cut {lam z : ℂ} (hlam : 0 < lam.re) (hz : z ∉ cut lam) :
     ∀ᶠ q : ℂ × ℂ in 𝓝 (lam, z), q.2 ∉ cut q.1 := by
@@ -804,18 +811,16 @@ theorem eventually_notMem_cut {lam z : ℂ} (hlam : 0 < lam.re) (hz : z ∉ cut 
   have hzout : z ∉ outer lam := fun h => hz (Or.inr (Or.inr h))
   have hzb : betaPt lam ≠ z := fun h => hzarc (Or.inl h.symm)
   obtain ⟨s, hs0, hsr⟩ := exists_between (rad_pos hne)
-  have hs1 : s < 1 := hsr.trans_le (rad_le_one hne)
   -- the fundamental compact pieces as images of intervals
   set c₁ : ℂ × ℝ → ℂ := fun x => psi x.1 x.2 with hc₁
   set c₂ : ℂ × ℝ → ℂ := fun x =>
     (1 - x.2 : ℝ) • (outR x.1 : ℂ) + x.2 • cub x.1 (outR x.1) with hc₂
-  have hcub : Continuous fun q : ℂ × ℂ => cub q.1 q.2 := continuous_uncurry_cub
   have hoR : Continuous outR := by unfold outR; fun_prop
   have hc₂c : Continuous c₂ := by
     have h1 : Continuous fun x : ℂ × ℝ => (outR x.1 : ℂ) :=
       Complex.continuous_ofReal.comp (hoR.comp continuous_fst)
     have h2 : Continuous fun x : ℂ × ℝ => cub x.1 (outR x.1) :=
-      hcub.comp (continuous_fst.prodMk h1)
+      continuous_uncurry_cub.comp (continuous_fst.prodMk h1)
     simp only [hc₂]; fun_prop
   have hc₁c : ∀ u ∈ Icc (0 : ℝ) s, ContinuousAt c₁ (lam, u) := fun u hu =>
     ContinuousAt.comp (g := Function.uncurry psi) (f := fun x : ℂ × ℝ => (x.1, (x.2 : ℂ)))
@@ -827,66 +832,16 @@ theorem eventually_notMem_cut {lam z : ℂ} (hlam : 0 < lam.re) (hz : z ∉ cut 
     unfold outSeg
     rw [segment_eq_image]
     simp [hc₂]
-  -- separate the fixed point from `z`
-  obtain ⟨O, O', hO, hO', hbO, hzO', hOO⟩ := t2_separation hzb
-  -- compact sets that contain the pieces for nearby parameters
-  have hK₁ : IsCompact ((fun u : ℝ => psi lam u) '' Icc (s ^ 2) s) :=
-    isCompact_Icc.image_of_continuousOn ((isInvCoord_psi hne).diff.continuousOn.comp (by fun_prop)
-      fun u hu => ofReal_mem_ball ((sq_nonneg s).trans hu.1) (hu.2.trans_lt hsr))
-  have hK₂ : IsCompact (outSeg lam) := by
-    have h1 : outSeg lam = (fun u : ℝ => c₂ (lam, u)) '' Icc 0 1 := by
-      ext w; rw [hsegm]; rfl
-    rw [h1]; exact isCompact_Icc.image (hc₂c.comp (by fun_prop))
-  set K₀ := (fun u : ℝ => psi lam u) '' Icc (s ^ 2) s ∪ outSeg lam with hK₀
-  have hK₀c : IsCompact K₀ := hK₁.union hK₂
-  have hK₀r : K₀ ⊆ rhp := by
-    rintro w (⟨u, hu, rfl⟩ | hw)
-    · exact psi_mem_rhp hlam ((by positivity : (0 : ℝ) < s ^ 2).trans_le hu.1) (hu.2.trans_lt hsr)
-    · exact (outSeg_subset hlam hw).1
-  obtain ⟨K, hK, hK₀K, hKr⟩ := exists_compact_between hK₀c isOpen_rhp hK₀r
-  obtain ⟨N, hN⟩ := eventually_iterate_invBranch_mem hlam hO hbO hK hKr
-  have hin₁ : ∀ᶠ μ in 𝓝 lam, ∀ u ∈ Icc (s ^ 2) s, psi μ u ∈ K :=
-    isCompact_Icc.eventually_forall_of_forall_eventually fun u hu =>
-      (hc₁c u ⟨(sq_nonneg s).trans hu.1, hu.2⟩).eventually
-        (mem_interior_iff_mem_nhds.1 (hK₀K (Or.inl ⟨u, hu, rfl⟩)))
-  have hin₂ : ∀ᶠ μ in 𝓝 lam, ∀ u ∈ Icc (0 : ℝ) 1, c₂ (μ, u) ∈ K :=
-    isCompact_Icc.eventually_forall_of_forall_eventually fun u hu =>
-      hc₂c.continuousAt.eventually (mem_interior_iff_mem_nhds.1
-        (hK₀K (Or.inr ((hsegm _ _).2 ⟨u, hu, rfl⟩))))
-  -- finitely many images avoid a neighbourhood of `z`
-  have hfin₁ : ∀ n : ℕ, ∀ᶠ q : ℂ × ℂ in 𝓝 (lam, z), ∀ u ∈ Icc (s ^ 2) s,
-      (invBranch q.1)^[n] (psi q.1 u) ≠ q.2 := fun n =>
-    isCompact_Icc.eventually_forall_of_forall_eventually fun u hu => by
-      have hu0 : 0 < u := (by positivity : (0 : ℝ) < s ^ 2).trans_le hu.1
-      have hur : u < rad lam := hu.2.trans_lt hsr
-      have h1 : ContinuousAt (fun x : (ℂ × ℂ) × ℝ => (invBranch x.1.1)^[n] (psi x.1.1 x.2))
-          ((lam, z), u) :=
-        ContinuousAt.comp (g := fun q : ℂ × ℂ => (invBranch q.1)^[n] q.2)
-          (f := fun x : (ℂ × ℂ) × ℝ => (x.1.1, psi x.1.1 x.2))
-          (continuousAt_iterate_invBranch hlam (psi_mem_rhp hlam hu0 hur) n)
-          ((by fun_prop : ContinuousAt (fun x : (ℂ × ℂ) × ℝ => x.1.1) _).prodMk
-            (ContinuousAt.comp (g := c₁) (f := fun x : (ℂ × ℂ) × ℝ => (x.1.1, x.2))
-              (hc₁c u ⟨hu0.le, hu.2⟩) (by fun_prop)))
-      have h2 : (invBranch lam)^[n] (psi lam u) ≠ z := fun h =>
-        hzarc (Or.inr (mem_iUnion.2 ⟨n, _, Or.inl ⟨u, ⟨hu0, hur⟩, rfl⟩, h⟩))
-      exact (h1.prodMk (by fun_prop : ContinuousAt (fun x : (ℂ × ℂ) × ℝ => x.1.2) _)).eventually
-        ((isClosed_diagonal (X := ℂ)).isOpen_compl.mem_nhds h2)
-  have hfin₂ : ∀ n : ℕ, ∀ᶠ q : ℂ × ℂ in 𝓝 (lam, z), ∀ u ∈ Icc (0 : ℝ) 1,
-      (invBranch q.1)^[n] (c₂ (q.1, u)) ≠ q.2 := fun n =>
-    isCompact_Icc.eventually_forall_of_forall_eventually fun u hu => by
-      have hw : c₂ (lam, u) ∈ outSeg lam := (hsegm _ _).2 ⟨u, hu, rfl⟩
-      have h1 : ContinuousAt (fun x : (ℂ × ℂ) × ℝ => (invBranch x.1.1)^[n] (c₂ (x.1.1, x.2)))
-          ((lam, z), u) :=
-        ContinuousAt.comp (g := fun q : ℂ × ℂ => (invBranch q.1)^[n] q.2)
-          (f := fun x : (ℂ × ℂ) × ℝ => (x.1.1, c₂ (x.1.1, x.2)))
-          (continuousAt_iterate_invBranch hlam (outSeg_subset hlam hw).1 n)
-          ((by fun_prop : ContinuousAt (fun x : (ℂ × ℂ) × ℝ => x.1.1) _).prodMk
-            (hc₂c.comp (by fun_prop : Continuous fun x : (ℂ × ℂ) × ℝ =>
-              (x.1.1, x.2))).continuousAt)
-      have h2 : (invBranch lam)^[n] (c₂ (lam, u)) ≠ z := fun h =>
-        hzarc (Or.inr (mem_iUnion.2 ⟨n, _, Or.inr hw, h⟩))
-      exact (h1.prodMk (by fun_prop : ContinuousAt (fun x : (ℂ × ℂ) × ℝ => x.1.2) _)).eventually
-        ((isClosed_diagonal (X := ℂ)).isOpen_compl.mem_nhds h2)
+  -- the backward orbits of the pieces avoid a neighbourhood of `z`
+  have hu0 : ∀ u ∈ Icc (s ^ 2) s, 0 < u := fun u hu => (pow_pos hs0 2).trans_le hu.1
+  have horb₁ := eventually_iterate_invBranch_ne hlam hzb (isCompact_Icc (a := s ^ 2) (b := s))
+    (fun u hu => hc₁c u ⟨(hu0 u hu).le, hu.2⟩)
+    (fun u hu => psi_mem_rhp hlam (hu0 u hu) (hu.2.trans_lt hsr)) fun n u hu h =>
+      hzarc (Or.inr (mem_iUnion.2 ⟨n, _, Or.inl ⟨u, ⟨hu0 u hu, hu.2.trans_lt hsr⟩, rfl⟩, h⟩))
+  have horb₂ := eventually_iterate_invBranch_ne hlam hzb (isCompact_Icc (a := (0 : ℝ)) (b := 1))
+    (fun u _ => hc₂c.continuousAt)
+    (fun u hu => (outSeg_subset hlam ((hsegm _ _).2 ⟨u, hu, rfl⟩)).1) fun n u hu h =>
+      hzarc (Or.inr (mem_iUnion.2 ⟨n, _, Or.inr ((hsegm _ _).2 ⟨u, hu, rfl⟩), h⟩))
   have hshort : ∀ᶠ q : ℂ × ℂ in 𝓝 (lam, z), ∀ u ∈ Icc (0 : ℝ) s, psi q.1 u ≠ q.2 :=
     isCompact_Icc.eventually_forall_of_forall_eventually fun u hu => by
       have h1 : ContinuousAt (fun x : (ℂ × ℂ) × ℝ => psi x.1.1 x.2) ((lam, z), u) :=
@@ -897,40 +852,27 @@ theorem eventually_notMem_cut {lam z : ℂ} (hlam : 0 < lam.re) (hz : z ∉ cut 
         · rw [← h0, Complex.ofReal_zero, (isInvCoord_psi hne).zero]; exact hz0.symm
         · exact fun h => hzarc (Or.inr (mem_iUnion.2 ⟨0, _, Or.inl
             ⟨u, ⟨h0, hu.2.trans_lt hsr⟩, rfl⟩, h⟩))
-      exact (h1.prodMk (by fun_prop : ContinuousAt (fun x : (ℂ × ℂ) × ℝ => x.1.2) _)).eventually
-        ((isClosed_diagonal (X := ℂ)).isOpen_compl.mem_nhds h2)
+      exact (h1.ne_iff_eventually_ne (by fun_prop)).1 h2
   have hfst : Tendsto Prod.fst (𝓝 (lam, z)) (𝓝 lam) := continuous_fst.tendsto _
   have hsnd : Tendsto Prod.snd (𝓝 (lam, z)) (𝓝 z) := continuous_snd.tendsto _
   have hout : ∀ᶠ q : ℂ × ℂ in 𝓝 (lam, z), ‖q.2‖ < outR q.1 :=
     (isOpen_lt continuous_snd.norm (hoR.comp continuous_fst)).mem_nhds (not_le.1 hzout)
-  have hall₁ : ∀ᶠ q : ℂ × ℂ in 𝓝 (lam, z), ∀ n ∈ Finset.range N, ∀ u ∈ Icc (s ^ 2) s,
-      (invBranch q.1)^[n] (psi q.1 u) ≠ q.2 :=
-    (Filter.eventually_all_finset _).2 fun n _ => hfin₁ n
-  have hall₂ : ∀ᶠ q : ℂ × ℂ in 𝓝 (lam, z), ∀ n ∈ Finset.range N, ∀ u ∈ Icc (0 : ℝ) 1,
-      (invBranch q.1)^[n] (c₂ (q.1, u)) ≠ q.2 :=
-    (Filter.eventually_all_finset _).2 fun n _ => hfin₂ n
-  obtain ⟨-, -, -, -, hev⟩ := exists_trap_beta hlam hO hbO
-  have hbev : ∀ᶠ μ in 𝓝 lam, betaPt μ ∈ O :=
-    (continuousAt_betaPt hlam).eventually (hO.mem_nhds hbO)
   have hre : ∀ᶠ μ : ℂ in 𝓝 lam, 0 < μ.re :=
     (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hlam
-  filter_upwards [hall₁, hall₂, hshort, hout, hfst.eventually hN, hfst.eventually hin₁,
-    hfst.eventually hin₂, hfst.eventually hbev, hfst.eventually hre,
-    hfst.eventually (eventually_lt_rad hne hsr), hsnd.eventually (hO'.mem_nhds hzO'),
-    hsnd.eventually (isOpen_ne.mem_nhds hz0)] with q a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12
-  have hnO : ∀ w ∈ O, w ≠ q.2 := fun w hw h => Set.disjoint_left.1 hOO hw (h ▸ a11)
+  have hbne : ∀ᶠ q : ℂ × ℂ in 𝓝 (lam, z), betaPt q.1 ≠ q.2 :=
+    (ContinuousAt.ne_iff_eventually_ne (ContinuousAt.comp (g := betaPt) (x := (lam, z))
+      (continuousAt_betaPt hlam) continuousAt_fst) continuousAt_snd).1 hzb
+  filter_upwards [horb₁, horb₂, hshort, hout, hfst.eventually hre,
+    hfst.eventually (eventually_lt_rad hne hsr), hsnd.eventually (isOpen_ne.mem_nhds hz0),
+    hbne] with q a1 a2 a3 a4 a5 a6 a7 a8
   rintro (h | h | h)
-  · exact a12 h
-  · rcases arc_cases a9 hs0 a10 h with h | ⟨u, hu, -, h⟩ | ⟨n, ⟨u, hu, -, h⟩ | ⟨w, hw, h⟩⟩
-    · exact hnO _ a8 h.symm
+  · exact a7 h
+  · rcases arc_cases a5 hs0 a6 h with h | ⟨u, hu, -, h⟩ | ⟨n, ⟨u, hu, -, h⟩ | ⟨w, hw, h⟩⟩
+    · exact a8 h.symm
     · exact a3 u hu h.symm
-    · by_cases hn : n < N
-      · exact a1 n (Finset.mem_range.2 hn) u hu h.symm
-      · exact hnO _ (a5 n (not_lt.1 hn) _ (a6 u hu)) h.symm
+    · exact a1 n u hu h.symm
     · obtain ⟨u, hu, rfl⟩ := (hsegm _ _).1 hw
-      by_cases hn : n < N
-      · exact a2 n (Finset.mem_range.2 hn) u hu h.symm
-      · exact hnO _ (a5 n (not_lt.1 hn) _ (a7 u hu)) h.symm
+      exact a2 n u hu h.symm
   · exact absurd a4 (not_lt.2 h)
 
 end MathlibExt.Dynamics.CubicParameterJordanBoundary
